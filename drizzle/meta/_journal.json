@@ -197,6 +197,41 @@
       "when": 1797268653116,
       "tag": "0028_add_online_versus_matches",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "6",
+      "when": 1797346356998,
+      "tag": "0029_add_summon_energy",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "6",
+      "when": 1797347549220,
+      "tag": "0030_add_premium_seal",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "6",
+      "when": 1797351662061,
+      "tag": "0031_add_art_box_claims",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "6",
+      "when": 1797355438902,
+      "tag": "0032_add_canonical_cards",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "6",
+      "when": 1797356641670,
+      "tag": "0033_add_score_attack",
+      "breakpoints": true
     }
   ]
 }

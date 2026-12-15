@@ -31,6 +31,25 @@
 // Fixed characters and catalog items wear their built-in
 // illustrations (FULL_CARD_ART / ITEM_ART, served from the
 // art CDN on Pages); those are awaited until decoded too.
+// Original cards first take a matching unused illustration
+// from the pre-made original art box (server/src/art-box.ts,
+// claimed per name and never reused); only names the box
+// cannot cover are generated below.
+//
+// Dot-art guarantee (2026-12-15, 「生成される画像がいつもの
+// ドットじゃない」): the free service's anonymous model is
+// Sana, which ignores "pixel art" in the prompt and returns
+// a painterly / photo-like picture (verified by generating
+// with the exact production prompt — model=flux is ignored,
+// the EXIF still says sana). Prompt wording alone therefore
+// cannot make it dot art, so every picture that comes from
+// that service is finished on a canvas here: frame border
+// and signature strip cropped away, downscaled to a
+// 160-dot grid, colours posterised and saturated, then
+// upscaled with nearest-neighbour so each dot is a crisp
+// square — the same ultra-detailed dot look as the fixed
+// cards, whatever the model drew. Muse's own generation
+// already returns real dot art and is never re-processed.
 
 import { api } from "./api";
 import type { Card } from "./game";
@@ -52,6 +71,16 @@ function browserGeneratesArt(): boolean {
 }
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+// Rate-limit waiting is surfaced to the summon screen
+// (「召喚中…」のまま、目安表示つきで自動継続。キャンセル可).
+// Energy is spent only on success: cancelling refunds it
+// through the cancelSummon action.
+export function announceArtWait(seconds: number): void {
+  window.dispatchEvent(
+    new CustomEvent("nda-art-wait", { detail: { seconds } }),
+  );
+}
 
 // Waits until an illustration has fully loaded AND decoded,
 // so a card is never output with a half-loaded picture.
@@ -139,29 +168,34 @@ const FORM_WORDS: Record<string, string> = {
   shrimp: "a shrimp-sushi character",
 };
 
+// Pixel-art wording leads the prompt and "trading card" is
+// gone (it invited a drawn card frame). The canvas dotify
+// below is what guarantees the dot look; this wording just
+// steers the subject and palette.
+const DOT_LEAD =
+  "16-bit retro JRPG pixel art, visible square pixels, limited color palette, dithering shading, crisp dot art like a classic monster-collecting RPG illustration, not photorealistic, not a photograph, not painterly, not 3D render.";
+const DOT_TAIL =
+  "One single full-bleed vertical scene filling the whole picture edge to edge, fully opaque, vibrant colors, no text, no letters, no numbers, no logos, no watermark, no border, no frame, no empty margins.";
+
 function artPrompt(card: Card): string {
   const a = card.appearance as Appearance;
   if (card.classId === "item") {
     return [
-      "Ultra-detailed pixel art (dot art) trading-card illustration, one single full-bleed vertical scene.",
-      `The subject is a magical item called "${card.name}" (${card.epithet}), shown large and glowing in the center.`,
-      "Read the meaning of that Japanese name and let the item's design express it.",
-      "The background is a rich fantasy place that fits the item and fills the entire frame edge to edge.",
-      "Exactly one item, appearing once only, fully opaque, no transparency, no empty margins, no text, no letters, no numbers, no logos, no watermark, no card frame, no border.",
-      "High resolution, crisp detailed dot art, vibrant colors.",
+      DOT_LEAD,
+      `The subject is a magical item called "${card.name}" (${card.epithet}), shown large and glowing in the center of a rich fantasy place that fits the item.`,
+      "Read the meaning of that Japanese name and let the item's design express it. Exactly one item, appearing once only.",
+      DOT_TAIL,
     ].join(" ");
   }
   const form = FORM_WORDS[a.form ?? "humanoid"] ?? "a humanoid character";
   const element = ELEMENT_WORDS[card.elementId] ?? card.elementId;
   return [
-    "Ultra-detailed pixel art (dot art) trading-card illustration, one single full-bleed vertical scene.",
-    `The character is ${form}, the one and only being summoned by the Japanese name "${card.name}" (title: ${card.epithet}), with ${element} power.`,
+    DOT_LEAD,
+    `The character is ${form}, the one and only being summoned by the Japanese name "${card.name}" (title: ${card.epithet}), with ${element} power, standing in a rich place that fits the character.`,
     "Read the meaning, sound and mood of that name and let the character's design express it.",
-    "The character stands in a rich place that fits the character, and the background fills the entire frame edge to edge.",
     `Body and costume colors: main ${a.primary}, secondary ${a.secondary}, accent ${a.accent}, hair or mane ${a.hair}, skin or body highlight ${a.skin}.`,
-    "Draw exactly one character, appearing once only: no mirrored copies, no tiled or repeated patterns, no stacked panels, no split screens, no black divider lines, and no reflection of the character above or below.",
-    "The picture is fully opaque — no transparency, no empty margins, no text, no letters, no numbers, no logos, no watermark, no card frame, no border.",
-    "High resolution, crisp detailed dot art, vibrant colors.",
+    "Draw exactly one character, appearing once only: no mirrored copies, no tiled or repeated patterns, no stacked panels, no split screens, and no reflection of the character above or below.",
+    DOT_TAIL,
   ].join(" ");
 }
 
@@ -205,37 +239,165 @@ async function generateOnce(card: Card): Promise<string> {
   if (!blob.type.startsWith("image/") || blob.size < 8_000) {
     throw new ArtWaitError(10);
   }
-  // Re-encode through a canvas: crops the service's small
-  // bottom-right signature strip and normalises the picture
-  // to a compact JPEG the device can keep.
-  const bitmap = await createImageBitmap(blob);
-  const canvas = document.createElement("canvas");
-  canvas.width = 640;
-  canvas.height = 896;
-  const g = canvas.getContext("2d");
-  if (!g) throw new ArtWaitError(5);
-  const cropH = Math.floor(bitmap.height * 0.93);
-  g.drawImage(bitmap, 0, 0, bitmap.width, cropH, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  const dataUrl = canvas.toDataURL("image/jpeg", 0.86);
+  const dataUrl = await dotifyBlob(blob);
   if (!(await preloadArt(dataUrl))) throw new ArtWaitError(5);
   return dataUrl;
 }
 
-// Generates until the real picture is complete. Rate-limit
-// waits are honoured in full; other failures back off.
-// Gives up only after many attempts so the summon screen
-// can offer a manual retry instead of waiting forever on
-// a dead service — still never showing a fake picture.
-async function generateRealArt(card: Card): Promise<string> {
+// Turns a free-service picture into real dot art: crop the
+// drawn frame border and the signature strip, shrink to a
+// 160×224 dot grid, posterise + saturate the colours, then
+// upscale nearest-neighbour to 640×896 so every dot stays a
+// crisp square. PNG, because JPEG would blur the dots back
+// into a photograph.
+const DOT_GRID_W = 160;
+const DOT_GRID_H = 224;
+
+export async function dotifyBlob(blob: Blob): Promise<string> {
+  const bitmap = await createImageBitmap(blob);
+  // Quality floor on every route: a below-standard picture
+  // (tiny or thumbnail-sized) is rejected and the fallback
+  // chain moves on — never adopted, never faked.
+  if (bitmap.width < 320 || bitmap.height < 448) {
+    bitmap.close();
+    throw new ArtWaitError(10);
+  }
+  try {
+    const sx = Math.floor(bitmap.width * 0.055);
+    const sy = Math.floor(bitmap.height * 0.04);
+    const sw = Math.floor(bitmap.width * 0.89);
+    const sh = Math.floor(bitmap.height * 0.89);
+    const small = document.createElement("canvas");
+    small.width = DOT_GRID_W;
+    small.height = DOT_GRID_H;
+    const sg = small.getContext("2d");
+    if (!sg) throw new ArtWaitError(5);
+    sg.imageSmoothingEnabled = true;
+    sg.imageSmoothingQuality = "high";
+    sg.drawImage(bitmap, sx, sy, sw, sh, 0, 0, DOT_GRID_W, DOT_GRID_H);
+    const pixels = sg.getImageData(0, 0, DOT_GRID_W, DOT_GRID_H);
+    const d = pixels.data;
+    for (let i = 0; i < d.length; i += 4) {
+      let r = d[i] ?? 0;
+      let g = d[i + 1] ?? 0;
+      let b = d[i + 2] ?? 0;
+      // Saturation + contrast lift, then posterise to
+      // 32 levels per channel (5 bits) for a game palette.
+      const avg = (r + g + b) / 3;
+      r = avg + (r - avg) * 1.3;
+      g = avg + (g - avg) * 1.3;
+      b = avg + (b - avg) * 1.3;
+      const lift = (v: number) => {
+        const c = Math.max(0, Math.min(255, (v - 128) * 1.1 + 128));
+        return (Math.round(c) >> 3) << 3 | (Math.round(c) >> 5);
+      };
+      d[i] = lift(r);
+      d[i + 1] = lift(g);
+      d[i + 2] = lift(b);
+      d[i + 3] = 255;
+    }
+    sg.putImageData(pixels, 0, 0);
+    const out = document.createElement("canvas");
+    out.width = 640;
+    out.height = 896;
+    const og = out.getContext("2d");
+    if (!og) throw new ArtWaitError(5);
+    og.imageSmoothingEnabled = false;
+    og.drawImage(small, 0, 0, out.width, out.height);
+    // Storage: WebP at the card's proper size (640x896)
+    // instead of a multi-MB PNG; PNG only where WebP
+    // encoding is unavailable. One canonical copy per name
+    // is kept server-side, deduped by hash.
+    const webp = out.toDataURL("image/webp", 0.85);
+    return webp.startsWith("data:image/webp")
+      ? webp
+      : out.toDataURL("image/png");
+  } finally {
+    bitmap.close();
+  }
+}
+
+// Third generator for the browser-local build: AI Horde
+// (community GPUs, anonymous key — no secret ever reaches
+// the client; the second generator, Cloudflare Workers AI,
+// needs a server-side token so it only runs on the
+// standalone server). Queueing can take a while, so the
+// wait is capped; the finished picture is dotified exactly
+// like a Pollinations one.
+async function generateViaAiHorde(card: Card): Promise<string> {
+  const headers = {
+    apikey: "0000000000",
+    "content-type": "application/json",
+    "client-agent": "name-dot-arena:1.0:unknown",
+  };
+  const submit = await fetch("https://aihorde.net/api/v2/generate/async", {
+    method: "POST",
+    headers,
+    body: JSON.stringify({
+      prompt: artPrompt(card).slice(0, 1024),
+      params: { width: 640, height: 896, steps: 20, cfg_scale: 7, n: 1 },
+      nsfw: false,
+      censor_nsfw: true,
+      r2: true,
+    }),
+  });
+  if (!submit.ok) throw new ArtWaitError(10);
+  const { id } = (await submit.json().catch(() => ({}))) as { id?: string };
+  if (!id) throw new ArtWaitError(10);
+  for (let poll = 0; poll < 30; poll++) {
+    await wait(5_000);
+    const statusRes = await fetch(
+      `https://aihorde.net/api/v2/generate/status/${encodeURIComponent(id)}`,
+      { headers },
+    );
+    if (!statusRes.ok) continue;
+    const status = (await statusRes.json().catch(() => null)) as {
+      done?: boolean;
+      faulted?: boolean;
+      generations?: { img?: string; censored?: boolean }[];
+    } | null;
+    if (!status || status.faulted) throw new ArtWaitError(10);
+    if (!status.done) continue;
+    const img = status.generations?.find((g) => g.img && !g.censored)?.img;
+    if (!img) throw new ArtWaitError(10);
+    const blob = /^https?:\/\//.test(img)
+      ? await (await fetch(img)).blob()
+      : await (await fetch(`data:image/jpeg;base64,${img}`)).blob();
+    if (blob.size < 8_000) throw new ArtWaitError(10);
+    const dataUrl = await dotifyBlob(blob);
+    if (!(await preloadArt(dataUrl))) throw new ArtWaitError(5);
+    return dataUrl;
+  }
+  throw new ArtWaitError(10);
+}
+
+// Generates until the real picture is complete. Priority:
+// the usual free service first (rate-limit waits honoured),
+// then AI Horde, then the free service again. Gives up only
+// after all of that so the summon screen can offer a manual
+// retry instead of waiting forever on dead services —
+// still never showing a fake picture.
+// The first free generator, called directly from this
+// device: its anonymous per-IP limit is spread across
+// players instead of concentrating on one server IP. (No
+// IP rotation or multi-account tricks — just the normal
+// client-side call from the player's own connection.)
+async function generateViaDeviceFree(card: Card): Promise<string> {
   let lastError: unknown = null;
-  for (let attempt = 0; attempt < 12; attempt++) {
+  for (let attempt = 0; attempt < 6; attempt++) {
     try {
       return await generateOnce(card);
     } catch (e) {
       lastError = e;
       const waitSeconds = e instanceof ArtWaitError ? e.waitSeconds : 8;
-      if (attempt < 11) await wait(waitSeconds * 1000);
+      // Two long rate-limit waits in a row mean this
+      // device's free quota is spent for now: fall through
+      // to the next generator instead of sitting it out.
+      if (attempt >= 1 && waitSeconds > 20) break;
+      if (attempt < 5) {
+        announceArtWait(waitSeconds);
+        await wait(waitSeconds * 1000);
+      }
     }
   }
   throw lastError instanceof Error
@@ -243,12 +405,55 @@ async function generateRealArt(card: Card): Promise<string> {
     : new Error("イラスト生成に失敗しました");
 }
 
+async function generateRealArt(card: Card): Promise<string> {
+  let lastError: unknown = null;
+  try {
+    return await generateViaDeviceFree(card);
+  } catch (e) {
+    lastError = e;
+  }
+  try {
+    return await generateViaAiHorde(card);
+  } catch (e) {
+    lastError = e;
+  }
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      return await generateOnce(card);
+    } catch (e) {
+      lastError = e;
+      const waitSeconds = e instanceof ArtWaitError ? e.waitSeconds : 8;
+      if (attempt < 3) await wait(waitSeconds * 1000);
+    }
+  }
+  throw lastError instanceof Error
+    ? lastError
+    : new Error("イラスト生成に失敗しました");
+}
+
+// True when a card still needs ensureIllustration to run:
+// no real picture yet, or a raw free-service picture that
+// has not been finished into dot art. Fixed characters and
+// catalog items wear built-in art and never need it. The
+// app root queues these one at a time so a card left at
+// 「イラスト生成中…」 in the collection always finishes.
+export function cardNeedsArt(card: Card): boolean {
+  if (card.artNeedsDot) return true;
+  if (card.artUrl) return false;
+  if (card.classId === "item") return !ITEM_ART[card.name];
+  const species = (card.appearance as Appearance).species ?? "";
+  return !(species && FULL_CARD_ART[species]);
+}
+
 // ---- Keeping browser-generated pictures on this device ----
 // IndexedDB, keyed by card name: the same name always shows
 // the same generated picture, across reloads, without
 // bloating the localStorage save.
 
-const IDB_NAME = "nda-real-art-v1";
+// v2: v1 stored the free service's raw painterly pictures;
+// those are not dot art, so they are abandoned and every
+// such card regenerates through the dotify pipeline.
+const IDB_NAME = "nda-real-art-v2";
 const IDB_STORE = "art";
 
 function openArtDb(): Promise<IDBDatabase | null> {
@@ -368,9 +573,48 @@ export async function ensureIllustration(card: Card): Promise<Card> {
   }
 
   // A stored generated picture from an earlier summon.
+  // artNeedsDot marks a raw free-service picture stored by
+  // the standalone server before dotify existed: finish it
+  // into dot art here and store the finished picture back.
+  if (card.artUrl && card.artNeedsDot) {
+    try {
+      const res = await fetch(card.artUrl);
+      if (res.ok) {
+        const dataUrl = await dotifyBlob(await res.blob());
+        if (await preloadArt(dataUrl)) {
+          try {
+            const saved = await api.saveCardArt({ id: card.id, dataUrl });
+            if (saved.artUrl && (await loadWithRetry(saved.artUrl))) {
+              return { ...card, artUrl: saved.artUrl, artNeedsDot: false };
+            }
+          } catch {
+            // Keeping the dotified picture for this session
+            // still beats showing the raw one.
+          }
+          return { ...card, artUrl: dataUrl, artNeedsDot: false };
+        }
+      }
+    } catch {
+      // Fall through to the stored picture below.
+    }
+  }
   if (card.artUrl && (await loadWithRetry(card.artUrl))) return card;
 
   if (browserGeneratesArt()) {
+    // オリジナルイラスト箱 first: the browser-local backend
+    // claims a matching unused pre-made illustration for this
+    // name when the box has one, so no new picture is
+    // generated (and no generation limit is spent) at all.
+    // Only a name the box cannot cover falls through to the
+    // free image service below.
+    try {
+      const boxed = await api.generateCardArt({ id: card.id });
+      if (boxed.artUrl && (await loadWithRetry(boxed.artUrl))) {
+        return { ...card, artUrl: boxed.artUrl };
+      }
+    } catch {
+      // Box unavailable: generate as before.
+    }
     const stored = await loadStoredArt(card.name);
     if (stored && (await preloadArt(stored))) {
       return { ...card, artUrl: stored };
@@ -382,19 +626,86 @@ export async function ensureIllustration(card: Card): Promise<Card> {
 
   // Server generation (Muse, or the standalone server):
   // ask, wait for the finished picture, and only then
-  // output the card. Repeated attempts with backoff; the
-  // server stores the picture under the card, so a retry
-  // after a lost response returns the same picture.
+  // output the card. The server stores the picture under
+  // the card, so a retry after a lost response returns the
+  // same picture.
+  //
+  // Standalone server priority after the art box:
+  //   1. Pollinations called directly from this device
+  //      (clientGenerate) — per-player IP, not the server's.
+  //   2. Cloudflare Workers AI on the server (stage
+  //      "cloudflare", server-side env credentials).
+  //   3. AI Horde from this device, then the server's last
+  //      stage (AI Horde, then server-side Pollinations).
+  // Exhausted everywhere = throw and let the summon wait /
+  // retry; never a placeholder.
+  const finishServerArt = async (
+    data: { artUrl: string | null; needsDot: boolean },
+  ): Promise<Card | null> => {
+    if (!data.artUrl) return null;
+    if (data.needsDot) {
+      // Raw free-service picture: finish it into dot art
+      // and store it back.
+      return ensureIllustration({
+        ...card,
+        artUrl: data.artUrl,
+        artNeedsDot: true,
+      });
+    }
+    if (await loadWithRetry(data.artUrl)) {
+      return { ...card, artUrl: data.artUrl };
+    }
+    return null;
+  };
+  const storeDeviceArt = async (dataUrl: string): Promise<Card> => {
+    try {
+      const saved = await api.saveCardArt({ id: card.id, dataUrl });
+      if (saved.artUrl && (await loadWithRetry(saved.artUrl))) {
+        return { ...card, artUrl: saved.artUrl };
+      }
+    } catch {
+      // Keeping the finished picture for this session still
+      // beats failing the summon.
+    }
+    return { ...card, artUrl: dataUrl };
+  };
+
   let lastError: unknown = null;
   for (let attempt = 0; attempt < 8; attempt++) {
     try {
       const data = await api.generateCardArt({ id: card.id });
-      if (data.artUrl && (await loadWithRetry(data.artUrl))) {
-        return { ...card, artUrl: data.artUrl };
+      const finished = await finishServerArt(data);
+      if (finished) return finished;
+      if (data.clientGenerate) {
+        try {
+          return await storeDeviceArt(await generateViaDeviceFree(card));
+        } catch (e) {
+          lastError = e;
+        }
+        const cf = await finishServerArt(
+          await api.generateCardArt({ id: card.id, stage: "cloudflare" }),
+        );
+        if (cf) return cf;
+        try {
+          return await storeDeviceArt(await generateViaAiHorde(card));
+        } catch (e) {
+          lastError = e;
+        }
+        const last = await finishServerArt(
+          await api.generateCardArt({ id: card.id, stage: "last" }),
+        );
+        if (last) return last;
+        throw lastError instanceof Error
+          ? lastError
+          : new Error("イラスト生成に失敗しました");
       }
       lastError = new Error("イラスト生成に失敗しました");
     } catch (e) {
       lastError = e;
+      // The staged fallback above already exhausted every
+      // generator; retrying the whole chain immediately
+      // would just burn the same quotas.
+      if (attempt >= 1) break;
     }
     if (attempt < 7) await wait(2500 * (attempt + 1));
   }

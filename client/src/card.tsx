@@ -940,9 +940,10 @@ export function CardTile({
         (fighter.artUrl
           ? { src: fighter.artUrl, objectPosition: "50% 50%" }
           : undefined));
-  const rc = RARITY_COLOR[fighter.rarity] ?? "#8d99b8";
+  const premium = !!(fighter as { premium?: boolean }).premium;
+  const rc = premium ? "#f4c92f" : (RARITY_COLOR[fighter.rarity] ?? "#8d99b8");
   const ec = ELEMENT_COLORS[fighter.elementId] ?? "#8d99b8";
-  const grand = fighter.rarity === "splr" || fighter.rarity === "sp" || fighter.rarity === "legend";
+  const grand = premium || fighter.rarity === "splr" || fighter.rarity === "sp" || fighter.rarity === "legend";
   // Sized so the full name always fits the narrowest
   // (4-across) tile instead of truncating (2026-12-12).
   const nameLen = [...fighter.name].length;
@@ -950,7 +951,7 @@ export function CardTile({
     nameLen <= 4 ? 12.5 : nameLen <= 6 ? 10.5 : nameLen <= 8 ? 9.5 : nameLen <= 11 ? 8.5 : 7.5;
   return (
     <span
-      className={`relative block overflow-hidden text-left ${fillHeight ? "h-full" : "w-full"}`}
+      className={`relative block overflow-hidden text-left ${fillHeight ? "h-full" : "w-full"}${premium ? " card-frame--premium" : ""}`}
       style={{
         aspectRatio: "5 / 7",
         ...(fillHeight ? { width: "auto", maxWidth: "100%" } : null),
@@ -995,8 +996,23 @@ export function CardTile({
         className="absolute inset-x-0 top-0 h-[4px]"
         style={{ background: `linear-gradient(90deg, transparent, ${ec}, #ffffff, ${ec}, transparent)` }}
       />
-      <span className="absolute left-1 top-1.5 z-10">
+      <span className="absolute left-1 top-1.5 z-10 flex items-center gap-1">
         <RarityBadge rarity={fighter.rarity} small />
+        {premium && (
+          <span
+            aria-label="プレミアムカード"
+            className="font-dot flex h-[15px] w-[15px] items-center justify-center rounded-full text-[9px] font-black"
+            style={{
+              color: "#5a3a00",
+              background: "radial-gradient(circle at 35% 30%, #fffbe0 0%, #ffe9a8 38%, #f4c92f 68%, #b8860b 100%)",
+              border: "1px solid rgba(90,58,0,0.85)",
+              boxShadow: "0 0 7px rgba(244,201,47,0.9)",
+              transform: "rotate(-12deg)",
+            }}
+          >
+            P
+          </span>
+        )}
       </span>
       {fighter.classId !== "item" && (
         <span
@@ -1650,8 +1666,13 @@ export function CardView({
       wasArtPendingRef.current = false;
     }
   }, [artPending, fullArt]);
-  const frameBg =
-    fighter.rarity === "splr"
+  // プレミアム化 (プレミアムシール): the frame becomes a
+  // flowing gold-rainbow foil whatever the rarity, with a
+  // PREMIUM seal badge — the shop's 5000CP prize.
+  const premium = !!(fighter as { premium?: boolean }).premium;
+  const frameBg = premium
+    ? "linear-gradient(115deg,#8a5a00,#f4c92f,#fff3b0,#f06292,#9a5cf0,#38bdf8,#3ecf5a,#f4c92f,#fff3b0,#8a5a00)"
+    : fighter.rarity === "splr"
       ? "linear-gradient(115deg,#9a5cf0,#7cc7ff,#f4f6fb,#ffd7ec,#b18cff,#7cc7ff,#f4f6fb,#ffd7ec)"
       : fighter.rarity === "legend"
         ? // UR wears crimson （紅色）.
@@ -1745,7 +1766,7 @@ export function CardView({
 
   const frame = (
     <div
-      className="card-frame-live relative rounded-[18px]"
+      className={`card-frame-live relative rounded-[18px]${premium ? " card-frame--premium" : ""}`}
       // Card text is never selectable: long-pressing or dragging
       // over the card must not select text or raise the copy /
       // callout menu.
@@ -1796,6 +1817,28 @@ export function CardView({
         className={`card-frame-marquee pointer-events-none absolute inset-0 rounded-[18px]${compact ? " card-frame-marquee--compact" : ""}`}
         style={{ zIndex: 4 }}
       />
+      {premium && (
+        <span
+          aria-label="プレミアムカード"
+          className="font-dot pointer-events-none absolute flex items-center justify-center rounded-full font-black"
+          style={{
+            zIndex: 6,
+            top: compact ? 2 : 5,
+            left: compact ? 2 : 5,
+            width: compact ? 20 : 30,
+            height: compact ? 20 : 30,
+            fontSize: compact ? 10 : 15,
+            color: "#5a3a00",
+            background: "radial-gradient(circle at 35% 30%, #fffbe0 0%, #ffe9a8 38%, #f4c92f 68%, #b8860b 100%)",
+            border: "1.5px solid rgba(90,58,0,0.85)",
+            boxShadow: "0 0 10px rgba(244,201,47,0.9), inset 0 1px 2px rgba(255,255,255,0.9)",
+            transform: "rotate(-12deg)",
+            textShadow: "0 1px 0 rgba(255,255,255,0.7)",
+          }}
+        >
+          P
+        </span>
+      )}
       {([0, 1, 2, 3] as const).map((i) => (
         <span
           key={i}
@@ -2355,7 +2398,7 @@ export function CardView({
             <SkillBanner
               name={fighter.skill1Name}
               power={fighter.skill1Power}
-              desc={normalizeDescText(fighter.skill1Desc)}
+              desc={normalizeDescText(skillDescOrFallback(fighter.skill1Desc, fighter.skill1Name))}
               element={fighter.skill1Element}
               species={species}
               color="#d43a2a"
@@ -2378,7 +2421,7 @@ export function CardView({
             <SkillBanner
               name={fighter.skill2Name}
               power={fighter.skill2Power}
-              desc={normalizeDescText(fighter.skill2Desc)}
+              desc={normalizeDescText(skillDescOrFallback(fighter.skill2Desc, fighter.skill2Name))}
               element={fighter.skill2Element}
               species={species}
               color="#2a6ad4"
@@ -2404,7 +2447,7 @@ export function CardView({
                 <SkillBanner
                   name={third.name}
                   power={third.power}
-                  desc={third.desc}
+                  desc={normalizeDescText(skillDescOrFallback(third.desc, third.name))}
                   element={third.element}
                   species={species}
                   color="#6a3ab0"
@@ -2477,7 +2520,7 @@ export function CardView({
                 textShadow: "0 1px 0 #000, 0 0 5px rgba(244,201,47,0.65)",
               }}
             >
-              {RARITY_STARS[fighter.rarity] ?? (fighter.rarity === "sp" ? "★★★★★★" : "★★★★★★★")}
+              {RARITY_STARS[fighter.rarity] ?? "★★★★★★"}
             </span>
           </div>
           </div>

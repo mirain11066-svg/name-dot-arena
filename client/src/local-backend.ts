@@ -39,6 +39,12 @@ import {
   mailReadKey,
   passwordKey,
 } from "../../server/src/extras";
+import {
+  ART_BOX,
+  artBoxRemaining,
+  pickArtBoxEntry,
+} from "../../server/src/art-box";
+import { BOX_ART } from "../../client/src/art/art-box";
 
 interface StoredCard extends GeneratedCard {
   id: number;
@@ -48,6 +54,9 @@ interface StoredCard extends GeneratedCard {
   losses: number;
   createdAt: string;
   artUrl: string | null;
+  // オリジナルイラスト箱から取り出した絵のID (box001…)。割り当ては
+  // Store.boxClaims に名前キーで残り、同じ名前は同じ絵に固定される。
+  boxArtId?: string | null;
 }
 
 interface StoredDeck {
@@ -71,6 +80,10 @@ interface Store {
   rankLosses: number;
   rankStreak: number;
   nextId: number;
+  // オリジナルイラスト箱の割り当て記録: カード名 -> boxID。
+  // 一度割り当てた絵は未使用箱に戻らず、別の名前に流用されない。
+  // データ初期化でも保持する (同じ名前は同じ絵)。
+  boxClaims?: Record<string, string>;
 }
 
 const KEY = "nda:local-store:v1";
@@ -109,7 +122,7 @@ function fresh(): Store {
     cards: [], decks: [], claimedQuests: [], coins: 0,
     userId: newUserId(), playerName: null, avatarId: null,
     rankRate: 1200, rankWins: 0, rankLosses: 0, rankStreak: 0,
-    nextId: 1,
+    nextId: 1, boxClaims: {},
   };
 }
 
@@ -169,6 +182,49 @@ function insertCard(gen: GeneratedCard): StoredCard {
     wins: 0, losses: 0, createdAt: new Date().toISOString(), artUrl: null,
   };
   s.cards.push(card);
+  return card;
+}
+
+// ---- オリジナルイラスト箱 ----
+// Original summons first take the best-matching unused
+// pre-made illustration out of the box (server/src/art-box.ts)
+// instead of generating a new picture through the free image
+// service; generation is only for names the box cannot cover.
+function withBoxArt(card: StoredCard): StoredCard {
+  const src = card.boxArtId ? BOX_ART[card.boxArtId]?.src : undefined;
+  return src ? { ...card, artUrl: src } : card;
+}
+
+function ensureBoxArt(card: StoredCard): StoredCard {
+  if (card.classId === "item" || card.appearance.species) return card;
+  if (card.boxArtId) return card;
+  const s = db();
+  s.boxClaims ??= {};
+  const prior = s.boxClaims[card.name];
+  if (prior) {
+    card.boxArtId = prior;
+    save();
+    return card;
+  }
+  if (card.artUrl) return card;
+  const entry = pickArtBoxEntry(
+    {
+      name: card.name,
+      epithet: card.epithet,
+      classId: card.classId,
+      elementId: card.elementId,
+      subElementId: card.subElementId,
+      skill1Element: card.skill1Element,
+      skill2Element: card.skill2Element,
+      form: card.appearance.form ?? "humanoid",
+      primaryColor: card.appearance.primary,
+    },
+    new Set(Object.values(s.boxClaims)),
+  );
+  if (!entry) return card;
+  s.boxClaims[card.name] = entry.id;
+  card.boxArtId = entry.id;
+  save();
   return card;
 }
 
@@ -254,7 +310,9 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
       throw new Error("そのカードはあいことば限定だよ。その他→あいことばから入力してね");
     }
     const existing = s.cards.find((c) => c.name === name);
-    if (existing) return { card: existing, alreadyOwned: true, cpGained: 0 };
+    if (existing) {
+      return { card: withBoxArt(ensureBoxArt(existing)), alreadyOwned: true, cpGained: 0 };
+    }
     let gen = applySushiDesign(generateFromName(name));
     if (mode === "item") {
       gen = {
@@ -263,11 +321,11 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
         appearance: { ...gen.appearance, species: "" },
       };
     }
-    const card = insertCard(gen);
+    const card = ensureBoxArt(insertCard(gen));
     const cpGained = CP_BY_RARITY[card.rarity] ?? 10;
     s.coins += cpGained;
     save();
-    return { card, alreadyOwned: false, cpGained };
+    return { card: withBoxArt(card), alreadyOwned: false, cpGained };
   },
 
   async ensureFixedCards() {
@@ -285,11 +343,73 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
   },
 
   async generateCardArt(args) {
-    // The browser generates the real illustration itself
-    // (free Pollinations image service, kept in IndexedDB —
-    // see client/src/real-art.ts) and the reveal waits for
-    // it to complete, so the backend stores no picture.
-    // Answer with any artUrl already on the card.
+    // オリジナルイラスト箱 first: claim a matching unused
+    // pre-made illustration for this name if the box has one.
+    // Only when it returns no picture does the browser
+    // generate the real illustration itself (free Pollinations
+    // image service, kept in IndexedDB — see
+    // client/src/real-art.ts), awaited to completion.
+    const found = db().cards.find((c) => c.id === args.id);
+    const card = found ? ensureBoxArt(found) : undefined;
+    return {
+      artUrl: card ? (withBoxArt(card).artUrl ?? null) : null,
+      needsDot: false,
+      // No server here: the device already calls the first
+      // free generator itself (real-art.ts), per-player IP.
+      clientGenerate: false,
+    };
+  },
+
+  async submitScoreAttack(args) {
+    const weekKey = scoreWeekKeyLocal(new Date());
+    const s = db();
+    s.scoreAttack = s.scoreAttack ?? {};
+    const prev = s.scoreAttack[weekKey];
+    if (!prev || args.score > prev.score) {
+      s.scoreAttack[weekKey] = { name: args.playerName, score: args.score };
+    }
+    save();
+    const best = s.scoreAttack[weekKey].score;
+    return { weekKey, best, rank: 1, total: 1, top: [{ rank: 1, name: args.playerName, score: best }] };
+  },
+  async scoreAttackRanking() {
+    const weekKey = scoreWeekKeyLocal(new Date());
+    const row = db().scoreAttack?.[weekKey];
+    return {
+      weekKey, best: row?.score ?? null, rank: row ? 1 : null, total: row ? 1 : 0,
+      top: row ? [{ rank: 1, name: row.name, score: row.score }] : [],
+    };
+  },
+  async claimScoreAttackReward() {
+    return { claimed: false, rank: null, cards: [], title: null };
+  },
+
+  async artBoxStatus() {
+    const used = new Set(Object.values(db().boxClaims ?? {}));
+    return {
+      total: ART_BOX.length,
+      used: ART_BOX.length - artBoxRemaining(used),
+      remaining: artBoxRemaining(used),
+    };
+  },
+
+  async cancelSummon(args) {
+    // Browser-local: energy is spent only on success, so a
+    // cancelled art-less summon is removed and refunded.
+    const s = db();
+    const idx = s.cards.findIndex((c) => c.id === args.id);
+    const card = idx >= 0 ? s.cards[idx] : null;
+    if (!card || card.artUrl || card.boxArtId) {
+      return { cancelled: false, summonEnergy: 50 };
+    }
+    s.cards.splice(idx, 1);
+    save();
+    return { cancelled: true, summonEnergy: 50 };
+  },
+
+  async saveCardArt(args) {
+    // Browser-local build: dotified pictures live in
+    // IndexedDB (real-art.ts); nothing to store here.
     const card = db().cards.find((c) => c.id === args.id);
     return { artUrl: card?.artUrl ?? null };
   },
@@ -335,7 +455,9 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
   },
 
   async listCards() {
-    return { cards: [...db().cards].sort((a, b) => b.id - a.id) };
+    return {
+      cards: [...db().cards].sort((a, b) => b.id - a.id).map(withBoxArt),
+    };
   },
 
   async listDecks() {
@@ -475,7 +597,13 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
 
   async resetAllData() {
     const s = db();
-    const keep = { userId: s.userId, playerName: s.playerName, avatarId: s.avatarId, nextId: s.nextId };
+    const keep = {
+      userId: s.userId, playerName: s.playerName, avatarId: s.avatarId,
+      nextId: s.nextId,
+      // Box claims survive: a used illustration never returns
+      // to the unused box, and the same name keeps its picture.
+      boxClaims: s.boxClaims ?? {},
+    };
     store = { ...fresh(), ...keep };
     save();
     return { ok: true as const };
@@ -595,4 +723,13 @@ for (const name of [
   localActions[name] = async () => {
     throw new Error(ONLINE_ERROR);
   };
+}
+
+function scoreWeekKeyLocal(d) {
+  const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const day = date.getUTCDay() || 7;
+  date.setUTCDate(date.getUTCDate() + 4 - day);
+  const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
+  const week = Math.ceil(((date.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
+  return `${date.getUTCFullYear()}-W${String(week).padStart(2, "0")}`;
 }

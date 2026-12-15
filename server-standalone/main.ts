@@ -14,9 +14,14 @@
 //     image service and store the bytes (see
 //     generateAndStoreArt in server/src/actions.ts), and the
 //     client reveal waits for it to complete.
-//   - One shared save (one profile / collection), exactly like
-//     the shared Muse space. Online players are still told
-//     apart by their device token.
+//   - Personal data is per device (2026-12-16): collection,
+//     decks, profile, energy, name, avatar, rank and CP live
+//     in a database keyed by the device id header
+//     (x-nda-device), one save per device, never shared or
+//     synced between devices. Only the canonical original
+//     card registry, the art-box claims, online matches and
+//     score-attack rankings are shared (synced through
+//     shared.db before/after every action).
 //   - Browser access is restricted by CORS to the owner's
 //     GitHub Pages origin (plus localhost for development), so
 //     other websites cannot read or modify the save from a
@@ -37,6 +42,7 @@ import { drizzle } from "drizzle-orm/bun-sqlite";
 import { existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { basename, join, normalize } from "node:path";
 import { Actions } from "../server/src/actions";
+import { putObjectStorage } from "../server/src/object-storage";
 import * as schema from "../server/src/schema";
 
 const ROOT = join(import.meta.dir, "..");
@@ -45,29 +51,94 @@ const ART_DIR = process.env.ART_DIR ?? join(ROOT, "client", "src", "assets");
 const DIST_DIR = join(ROOT, "dist");
 mkdirSync(join(DATA_DIR, "blobs"), { recursive: true });
 
-// ---- Database: same schema + migrations as the Muse space ----
-const sqlite = new Database(join(DATA_DIR, "app.db"));
-sqlite.exec("PRAGMA journal_mode = WAL;");
-sqlite.exec(
-  "CREATE TABLE IF NOT EXISTS _migrations (name TEXT PRIMARY KEY, applied_at INTEGER NOT NULL)",
-);
-const applied = new Set(
-  (sqlite.query("SELECT name FROM _migrations").all() as { name: string }[]).map((r) => r.name),
-);
+// ---- Databases: one personal save per device + shared ----
+// Personal tables (cards, decks, profile, quests, blanks)
+// stay in the device database. Shared tables (canonical
+// registry, art-box claims, online players/matches, score
+// attack) are synced with shared.db around every action:
+// first-wins insert-ignore for canonical/box, newer-wins
+// for online/score rows.
 const migrationDir = join(ROOT, "drizzle");
-for (const file of readdirSync(migrationDir).filter((f) => f.endsWith(".sql")).sort()) {
-  if (applied.has(file)) continue;
-  const sql = readFileSync(join(migrationDir, file), "utf8");
-  for (const stmt of sql.split("--> statement-breakpoint")) {
-    if (stmt.trim()) sqlite.exec(stmt);
+function openDb(path: string) {
+  const sqlite = new Database(path);
+  sqlite.exec("PRAGMA journal_mode = WAL;");
+  sqlite.exec(
+    "CREATE TABLE IF NOT EXISTS _migrations (name TEXT PRIMARY KEY, applied_at INTEGER NOT NULL)",
+  );
+  const applied = new Set(
+    (sqlite.query("SELECT name FROM _migrations").all() as { name: string }[]).map((r) => r.name),
+  );
+  for (const file of readdirSync(migrationDir).filter((f) => f.endsWith(".sql")).sort()) {
+    if (applied.has(file)) continue;
+    const sql = readFileSync(join(migrationDir, file), "utf8");
+    for (const stmt of sql.split("--> statement-breakpoint")) {
+      if (stmt.trim()) sqlite.exec(stmt);
+    }
+    sqlite.query("INSERT INTO _migrations (name, applied_at) VALUES (?, ?)").run(file, Date.now());
   }
-  sqlite.query("INSERT INTO _migrations (name, applied_at) VALUES (?, ?)").run(file, Date.now());
-  console.log(`migration applied: ${file}`);
+  return sqlite;
 }
-const db = drizzle(sqlite, { schema });
+mkdirSync(join(DATA_DIR, "devices"), { recursive: true });
+const sharedSqlite = openDb(join(DATA_DIR, "shared.db"));
+const deviceDbs = new Map<string, ReturnType<typeof drizzle>>();
+const deviceSqlites = new Map<string, Database>();
+function deviceDb(deviceId: string) {
+  const safe = deviceId.replace(/[^a-zA-Z0-9-]/g, "").slice(0, 64) || "unknown";
+  let db = deviceDbs.get(safe);
+  if (!db) {
+    const sqlite = openDb(join(DATA_DIR, "devices", `${safe}.db`));
+    // Random id base for online matches so two devices
+    // creating matches locally do not collide when synced.
+    try {
+      sqlite.exec(
+        `INSERT OR IGNORE INTO sqlite_sequence(name, seq) VALUES('online_matches', ${Math.floor(Math.random() * 1e9)})`,
+      );
+    } catch { /* table may not exist on very old saves */ }
+    deviceSqlites.set(safe, sqlite);
+    db = drizzle(sqlite, { schema });
+    deviceDbs.set(safe, db);
+  }
+  return { db, sqlite: deviceSqlites.get(safe)! };
+}
+const SHARED_TABLES: { table: string; pk: string; newer?: string }[] = [
+  { table: "canonical_cards", pk: "name_key" },
+  { table: "art_box_claims", pk: "box_id" },
+  { table: "online_players", pk: "key", newer: "updated_at" },
+  { table: "online_matches", pk: "id", newer: "updated_at" },
+  { table: "score_attack", pk: "id", newer: "updated_at" },
+];
+function syncShared(sqlite: Database, direction: "pull" | "push") {
+  const [from, to] = direction === "pull" ? [sharedSqlite, sqlite] : [sqlite, sharedSqlite];
+  for (const { table, pk, newer } of SHARED_TABLES) {
+    try {
+      const rows = from.query(`SELECT * FROM ${table}`).all() as Record<string, unknown>[];
+      for (const row of rows) {
+        const cols = Object.keys(row);
+        const placeholders = cols.map(() => "?").join(",");
+        const values = cols.map((c) => row[c] as string | number | null);
+        if (newer) {
+          const existing = to
+            .query(`SELECT ${newer} AS u FROM ${table} WHERE ${pk} = ?`)
+            .get(row[pk] as string | number) as { u: number } | null;
+          if (existing && Number(existing.u) >= Number(row[newer])) continue;
+          to.query(
+            `INSERT OR REPLACE INTO ${table} (${cols.join(",")}) VALUES (${placeholders})`,
+          ).run(...values);
+        } else {
+          to.query(
+            `INSERT OR IGNORE INTO ${table} (${cols.join(",")}) VALUES (${placeholders})`,
+          ).run(...values);
+        }
+      }
+    } catch {
+      // Table missing on an old save: skip, migrations create it.
+    }
+  }
+}
 
 // ---- ctx shim: the shape the action handlers expect ----
-function makeCtx(origin: string) {
+function makeCtx(origin: string, deviceId: string) {
+  const { db } = deviceDb(deviceId);
   return {
     db: () => db,
     blobs: {
@@ -90,7 +161,34 @@ function makeCtx(origin: string) {
         throw new Error("AI illustration is only available inside Muse");
       },
     },
-    async executePrivileged(_contract: unknown, args: { fileName?: string }) {
+    async executePrivileged(
+      contract: { name?: string } | unknown,
+      args: { fileName?: string },
+    ) {
+      // Generator credentials: server-side env only, handed
+      // to the action that calls the generator APIs. Never
+      // sent to the client.
+      if ((contract as { name?: string })?.name === "readGeneratorEnv") {
+        return {
+          cfAccountId: (process.env.CF_ACCOUNT_ID || process.env.CLOUDFLARE_ACCOUNT_ID || "").trim(),
+          cfApiToken: (process.env.CF_API_TOKEN || process.env.CLOUDFLARE_API_TOKEN || "").trim(),
+          aiHordeApiKey: (process.env.AI_HORDE_API_KEY || "").trim(),
+          hfApiToken: (process.env.HF_API_TOKEN || process.env.HUGGINGFACE_API_TOKEN || "").trim(),
+        };
+      }
+      if ((contract as { name?: string })?.name === "putCanonicalArt") {
+        const a = args as unknown as {
+          key?: string; dataBase64?: string; contentType?: string;
+        };
+        const key = String(a.key ?? "").replace(/[^a-zA-Z0-9/_.-]/g, "");
+        if (!key.startsWith("canonical-art/")) return { url: null };
+        const url = await putObjectStorage(
+          key,
+          Buffer.from(String(a.dataBase64 ?? ""), "base64"),
+          String(a.contentType ?? "image/webp"),
+        );
+        return { url };
+      }
       const name = basename(args?.fileName ?? "");
       if (!/^[a-z0-9-]+-art\.webp$/.test(name)) throw new Error("許可されていないイラストファイルです");
       const path = join(ART_DIR, name);
@@ -123,7 +221,7 @@ function corsHeaders(req: Request): Record<string, string> {
   return {
     "access-control-allow-origin": origin,
     "access-control-allow-methods": "GET, POST, OPTIONS",
-    "access-control-allow-headers": "content-type, x-nda-token",
+    "access-control-allow-headers": "content-type, x-nda-token, x-nda-device",
     vary: "origin",
   };
 }
@@ -150,8 +248,17 @@ async function handleAction(req: Request): Promise<Response> {
   const origin = new URL(req.url).origin;
   try {
     const args = def.request ? def.request.parse(payload.args ?? {}) : payload.args;
-    const result = await def.handler(makeCtx(origin), args);
-    return json(req, { ok: true, result });
+    const deviceId = req.headers.get("x-nda-device") ?? "unknown";
+    const { sqlite } = deviceDb(deviceId);
+    syncShared(sqlite, "pull");
+    try {
+      const result = await def.handler(makeCtx(origin, deviceId), args);
+      syncShared(sqlite, "push");
+      return json(req, { ok: true, result });
+    } catch (e) {
+      syncShared(sqlite, "push");
+      throw e;
+    }
   } catch (e) {
     const message = e instanceof Error ? e.message : "サーバーエラー";
     return json(req, { ok: false, error: message }, 400);

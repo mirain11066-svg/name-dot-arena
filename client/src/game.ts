@@ -9120,24 +9120,31 @@ export function elementMultiplierVs(
   return main * sub;
 }
 
+// レアリティは N / R / SR / SSR / UR / LR の6段階
+// (player request 2026-12-15), assigned by card strength
+// on the server. super/sp are legacy ids that are never
+// assigned anymore; they read as SSR/UR if an old QR code
+// or form definition still carries them.
 export const RARITY_LABEL: Record<string, string> = {
   normal: "N",
   rare: "R",
   sr: "SR",
-  super: "SRI",
+  super: "SSR",
   ultra: "SSR",
   legend: "UR",
-  sp: "SP",
-  splr: "SPLR",
+  sp: "UR",
+  splr: "LR",
 };
 
 export const RARITY_STARS: Record<string, string> = {
   normal: "★",
   rare: "★★",
   sr: "★★★",
-  super: "★★★",
+  super: "★★★★",
   ultra: "★★★★",
   legend: "★★★★★",
+  sp: "★★★★★",
+  splr: "★★★★★★",
 };
 
 // ---- Card exchange codes (QR) -------------------------------------------
@@ -9157,6 +9164,11 @@ export function encodeCardCode(f: Fighter): string {
     f.subElementId ?? "",
     f.abilityName ?? "",
     f.abilityDesc ?? "",
+    // Canonical registry reference: normalized name id +
+    // canonical art hash. The importer resolves the shared
+    // canonical card / illustration from these.
+    f.canonicalId ?? f.name.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase(),
+    f.artHash ?? "",
   ];
   const bytes = new TextEncoder().encode(JSON.stringify(data));
   let bin = "";
@@ -9212,6 +9224,8 @@ export function decodeCardCode(text: string): Fighter | null {
       skill2Power: codeNum(sk2[1]),
       skill2Desc: typeof sk2[2] === "string" ? sk2[2] : null,
       skill2Element: codeStr(sk2[3], codeStr(data[4], "normal")),
+      canonicalId: codeStr(data[16]) || undefined,
+      artHash: codeStr(data[17]) || undefined,
       subElementId: codeStr(data[13]) || null,
       abilityName: codeStr(data[14]) || null,
       abilityDesc: codeStr(data[15]) || null,
