@@ -1,0 +1,1195 @@
+// @ts-nocheck
+// 固定カード（鬼武者・ポケモンほか）（続き）
+// カードデータ（作品別ファイル。旧 generate.ts L68513-L69701）。
+// 対戦・召喚では generate.ts が全作品ファイルを読み込むため、
+// この作品のカードも常に対戦に反映される。
+
+export function espathraCard(name) {
+  return {
+    name,
+    epithet: "神秘の駝鳥",
+    classId: "monster",
+    elementId: "light",
+    rarity: "sp",
+    hp: 148,
+    atk: 23,
+    intel: 28,
+    def: 22,
+    spd: 29,
+    skill1Name: "ラスターパージ",
+    skill1Power: 230,
+    skill1Desc: null,
+    skill1Element: "light",
+    skill2Name: "エアスラッシュ",
+    skill2Power: 195,
+    skill2Desc: null,
+    skill2Element: "wind",
+    abilityName: null,
+    abilityDesc: null,
+    subElementId: null,
+    appearance: {
+      species: "espathra",
+      form: "bird",
+      skin: "#ffd54f",
+      hairStyle: 0,
+      hair: "#4a148c",
+      primary: "#ffd54f",
+      secondary: "#4a148c",
+      accent: "#ffb300",
+      headgear: "none",
+      weapon: "none",
+      back: "none",
+      eye: "#20242e"
+    },
+    scene: { bgTop: "#4d3d05", bgBottom: "#171204", pattern: "rays", effect: "sparkles", effectColor: "#ffe9a8" }
+  };
+}
+export var TINKATINK_NAMES = ["カヌチャン", "Tinkatink"];
+export function tinkatinkCard(name) {
+  return {
+    name,
+    epithet: "鉄屑集めの小妖精",
+    classId: "monster",
+    elementId: "lovely",
+    rarity: "sp",
+    hp: 106,
+    atk: 15,
+    intel: 16,
+    def: 18,
+    spd: 18,
+    skill1Name: "ようせいのかぜ",
+    skill1Power: 125,
+    skill1Desc: null,
+    skill1Element: "lovely",
+    skill2Name: "メタルクロー",
+    skill2Power: 140,
+    skill2Desc: null,
+    skill2Element: "metal",
+    abilityName: null,
+    abilityDesc: null,
+    subElementId: "metal",
+    appearance: {
+      species: "tinkatink",
+      form: "humanoid",
+      skin: "#f8bbd0",
+      hairStyle: 0,
+      hair: "#b0bec5",
+      primary: "#f8bbd0",
+      secondary: "#b0bec5",
+      accent: "#ec407a",
+      headgear: "none",
+      weapon: "none",
+      back: "none",
+      eye: "#20242e"
+    },
+    scene: { bgTop: "#66264a", bgBottom: "#200a18", pattern: "rings", effect: "petals", effectColor: "#ffb3d9" }
+  };
+}
+export var TINKATUFF_NAMES = ["ナカヌチャン", "Tinkatuff"];
+export function tinkatuffCard(name) {
+  return {
+    name,
+    epithet: "槌鍛えの妖精",
+    classId: "monster",
+    elementId: "lovely",
+    rarity: "sp",
+    hp: 132,
+    atk: 21,
+    intel: 21,
+    def: 23,
+    spd: 22,
+    skill1Name: "じゃれつく",
+    skill1Power: 180,
+    skill1Desc: null,
+    skill1Element: "lovely",
+    skill2Name: "アイアンヘッド",
+    skill2Power: 195,
+    skill2Desc: null,
+    skill2Element: "metal",
+    abilityName: null,
+    abilityDesc: null,
+    subElementId: "metal",
+    appearance: {
+      species: "tinkatuff",
+      form: "humanoid",
+      skin: "#f48fb1",
+      hairStyle: 0,
+      hair: "#90a4ae",
+      primary: "#f48fb1",
+      secondary: "#90a4ae",
+      accent: "#e91e63",
+      headgear: "none",
+      weapon: "none",
+      back: "none",
+      eye: "#20242e"
+    },
+    scene: { bgTop: "#5e2340", bgBottom: "#1c0814", pattern: "stars", effect: "petals", effectColor: "#ff9ec7" }
+  };
+}
+export var TINKATON_NAMES = ["デカヌチャン", "Tinkaton"];
+export function tinkatonCard(name) {
+  return {
+    name,
+    epithet: "巨大槌の妖精",
+    classId: "monster",
+    elementId: "lovely",
+    rarity: "sp",
+    hp: 158,
+    atk: 27,
+    intel: 25,
+    def: 27,
+    spd: 25,
+    skill1Name: "デカハンマー",
+    skill1Power: 260,
+    skill1Desc: null,
+    skill1Element: "lovely",
+    skill2Name: "アイアンヘッド",
+    skill2Power: 210,
+    skill2Desc: null,
+    skill2Element: "metal",
+    abilityName: null,
+    abilityDesc: null,
+    subElementId: "metal",
+    appearance: {
+      species: "tinkaton",
+      form: "humanoid",
+      skin: "#f06292",
+      hairStyle: 0,
+      hair: "#78909c",
+      primary: "#f06292",
+      secondary: "#78909c",
+      accent: "#d81b60",
+      headgear: "none",
+      weapon: "none",
+      back: "none",
+      eye: "#20242e"
+    },
+    scene: { bgTop: "#66264a", bgBottom: "#200a18", pattern: "rings", effect: "petals", effectColor: "#ffb3d9" }
+  };
+}
+export var WIGLETT_NAMES = ["ウミディグダ", "Wiglett"];
+export function wiglettCard(name) {
+  return {
+    name,
+    epithet: "海の穴子もどき",
+    classId: "monster",
+    elementId: "water",
+    rarity: "sp",
+    hp: 100,
+    atk: 18,
+    intel: 14,
+    def: 12,
+    spd: 26,
+    skill1Name: "みずでっぽう",
+    skill1Power: 120,
+    skill1Desc: null,
+    skill1Element: "water",
+    skill2Name: "たいあたり",
+    skill2Power: 95,
+    skill2Desc: null,
+    skill2Element: "normal",
+    abilityName: null,
+    abilityDesc: null,
+    subElementId: null,
+    appearance: {
+      species: "wiglett",
+      form: "serpent",
+      skin: "#ffffff",
+      hairStyle: 0,
+      hair: "#f8bbd0",
+      primary: "#ffffff",
+      secondary: "#f8bbd0",
+      accent: "#ec407a",
+      headgear: "none",
+      weapon: "none",
+      back: "none",
+      eye: "#20242e"
+    },
+    scene: { bgTop: "#0a2e4a", bgBottom: "#04101c", pattern: "waves", effect: "bubbles", effectColor: "#6fd3ff" }
+  };
+}
+export var WUGTRIO_NAMES = ["ウミトリオ", "Wugtrio"];
+export function wugtrioCard(name) {
+  return {
+    name,
+    epithet: "三つ子の海穴子",
+    classId: "monster",
+    elementId: "water",
+    rarity: "sp",
+    hp: 138,
+    atk: 26,
+    intel: 20,
+    def: 18,
+    spd: 30,
+    skill1Name: "アクアカッター",
+    skill1Power: 195,
+    skill1Desc: null,
+    skill1Element: "water",
+    skill2Name: "トリプルダイブ",
+    skill2Power: 220,
+    skill2Desc: null,
+    skill2Element: "water",
+    abilityName: null,
+    abilityDesc: null,
+    subElementId: null,
+    appearance: {
+      species: "wugtrio",
+      form: "serpent",
+      skin: "#fafafa",
+      hairStyle: 0,
+      hair: "#f48fb1",
+      primary: "#fafafa",
+      secondary: "#f48fb1",
+      accent: "#e91e63",
+      headgear: "none",
+      weapon: "none",
+      back: "none",
+      eye: "#20242e"
+    },
+    scene: { bgTop: "#0b3a5c", bgBottom: "#051423", pattern: "rings", effect: "bubbles", effectColor: "#4fc3f7" }
+  };
+}
+export var BOMBIRDIER_NAMES = ["オトシドリ", "Bombirdier"];
+export function bombirdierCard(name) {
+  return {
+    name,
+    epithet: "運び屋コウノトリ",
+    classId: "monster",
+    elementId: "wind",
+    rarity: "sp",
+    hp: 146,
+    atk: 26,
+    intel: 21,
+    def: 22,
+    spd: 26,
+    skill1Name: "ブレイブバード",
+    skill1Power: 235,
+    skill1Desc: null,
+    skill1Element: "wind",
+    skill2Name: "いわおとし",
+    skill2Power: 160,
+    skill2Desc: null,
+    skill2Element: "earth",
+    abilityName: null,
+    abilityDesc: null,
+    subElementId: "dark",
+    appearance: {
+      species: "bombirdier",
+      form: "bird",
+      skin: "#eceff1",
+      hairStyle: 0,
+      hair: "#37474f",
+      primary: "#eceff1",
+      secondary: "#37474f",
+      accent: "#90a4ae",
+      headgear: "none",
+      weapon: "none",
+      back: "none",
+      eye: "#20242e"
+    },
+    scene: { bgTop: "#0d3d33", bgBottom: "#051713", pattern: "aurora", effect: "leaves", effectColor: "#5ad2c8" }
+  };
+}
+export var FINIZEN_NAMES = ["ナミイルカ", "Finizen"];
+export function finizenCard(name) {
+  return {
+    name,
+    epithet: "波乗りのイルカ",
+    classId: "monster",
+    elementId: "water",
+    rarity: "sp",
+    hp: 146,
+    atk: 21,
+    intel: 20,
+    def: 20,
+    spd: 28,
+    skill1Name: "アクアジェット",
+    skill1Power: 150,
+    skill1Desc: null,
+    skill1Element: "water",
+    skill2Name: "みずのはどう",
+    skill2Power: 170,
+    skill2Desc: null,
+    skill2Element: "water",
+    abilityName: null,
+    abilityDesc: null,
+    subElementId: null,
+    appearance: {
+      species: "finizen",
+      form: "fish",
+      skin: "#4fc3f7",
+      hairStyle: 0,
+      hair: "#e1f5fe",
+      primary: "#4fc3f7",
+      secondary: "#e1f5fe",
+      accent: "#0288d1",
+      headgear: "none",
+      weapon: "none",
+      back: "none",
+      eye: "#20242e"
+    },
+    scene: { bgTop: "#0b3a5c", bgBottom: "#051423", pattern: "rings", effect: "bubbles", effectColor: "#4fc3f7" }
+  };
+}
+export var PALAFIN_NAMES = ["イルカマン", "Palafin"];
+export function palafinCard(name) {
+  return {
+    name,
+    epithet: "変身ヒーローイルカ",
+    classId: "monster",
+    elementId: "water",
+    rarity: "sp",
+    hp: 168,
+    atk: 32,
+    intel: 24,
+    def: 24,
+    spd: 30,
+    skill1Name: "ウェーブタックル",
+    skill1Power: 240,
+    skill1Desc: null,
+    skill1Element: "water",
+    skill2Name: "ジェットパンチ",
+    skill2Power: 230,
+    skill2Desc: null,
+    skill2Element: "water",
+    abilityName: null,
+    abilityDesc: null,
+    subElementId: null,
+    appearance: {
+      species: "palafin",
+      form: "fish",
+      skin: "#039be5",
+      hairStyle: 0,
+      hair: "#b3e5fc",
+      primary: "#039be5",
+      secondary: "#b3e5fc",
+      accent: "#01579b",
+      headgear: "none",
+      weapon: "none",
+      back: "none",
+      eye: "#20242e"
+    },
+    scene: { bgTop: "#0a2e4a", bgBottom: "#04101c", pattern: "waves", effect: "bubbles", effectColor: "#6fd3ff" }
+  };
+}
+export var VAROOM_NAMES = ["ブロロン", "Varoom"];
+export function varoomCard(name) {
+  return {
+    name,
+    epithet: "単気筒エンジン",
+    classId: "monster",
+    elementId: "metal",
+    rarity: "sp",
+    hp: 108,
+    atk: 18,
+    intel: 15,
+    def: 20,
+    spd: 16,
+    skill1Name: "アイアンヘッド",
+    skill1Power: 160,
+    skill1Desc: null,
+    skill1Element: "metal",
+    skill2Name: "スモッグ",
+    skill2Power: 120,
+    skill2Desc: null,
+    skill2Element: "dark",
+    abilityName: null,
+    abilityDesc: null,
+    subElementId: "dark",
+    appearance: {
+      species: "varoom",
+      form: "robot",
+      skin: "#90a4ae",
+      hairStyle: 0,
+      hair: "#ff7043",
+      primary: "#90a4ae",
+      secondary: "#ff7043",
+      accent: "#607d8b",
+      headgear: "none",
+      weapon: "none",
+      back: "none",
+      eye: "#20242e"
+    },
+    scene: { bgTop: "#232c3d", bgBottom: "#0a0d13", pattern: "rays", effect: "motes", effectColor: "#cfd9ea" }
+  };
+}
+export var REVAVROOM_NAMES = ["ブロロローム", "Revavroom"];
+export function revavroomCard(name) {
+  return {
+    name,
+    epithet: "多気筒の暴走機関",
+    classId: "monster",
+    elementId: "metal",
+    rarity: "sp",
+    hp: 152,
+    atk: 28,
+    intel: 22,
+    def: 27,
+    spd: 24,
+    skill1Name: "ギアチェンジ",
+    skill1Power: 0,
+    skill1Desc: null,
+    skill1Element: "metal",
+    skill2Name: "アイアンヘッド",
+    skill2Power: 215,
+    skill2Desc: null,
+    skill2Element: "metal",
+    abilityName: null,
+    abilityDesc: null,
+    subElementId: "dark",
+    appearance: {
+      species: "revavroom",
+      form: "robot",
+      skin: "#78909c",
+      hairStyle: 0,
+      hair: "#ff5722",
+      primary: "#78909c",
+      secondary: "#ff5722",
+      accent: "#455a64",
+      headgear: "none",
+      weapon: "none",
+      back: "none",
+      eye: "#20242e"
+    },
+    scene: { bgTop: "#2b3444", bgBottom: "#0d1017", pattern: "grid", effect: "sparkles", effectColor: "#b8c4d8" }
+  };
+}
+export var CYCLIZAR_NAMES = ["モトトカゲ", "Cyclizar"];
+export function cyclizarCard(name) {
+  return {
+    name,
+    epithet: "騎乗トカゲ",
+    classId: "monster",
+    elementId: "dragon",
+    rarity: "sp",
+    hp: 148,
+    atk: 26,
+    intel: 22,
+    def: 22,
+    spd: 32,
+    skill1Name: "ドラゴンクロー",
+    skill1Power: 210,
+    skill1Desc: null,
+    skill1Element: "dragon",
+    skill2Name: "とっしん",
+    skill2Power: 185,
+    skill2Desc: null,
+    skill2Element: "normal",
+    abilityName: null,
+    abilityDesc: null,
+    subElementId: "normal",
+    appearance: {
+      species: "cyclizar",
+      form: "beast",
+      skin: "#a5d6a7",
+      hairStyle: 0,
+      hair: "#ffcc80",
+      primary: "#a5d6a7",
+      secondary: "#ffcc80",
+      accent: "#66bb6a",
+      headgear: "none",
+      weapon: "none",
+      back: "none",
+      eye: "#20242e"
+    },
+    scene: { bgTop: "#33195e", bgBottom: "#0e0719", pattern: "vortex", effect: "motes", effectColor: "#b18cff" }
+  };
+}
+export var ORTHWORM_NAMES = ["ミミズズ", "Orthworm"];
+export function orthwormCard(name) {
+  return {
+    name,
+    epithet: "地底の大ミミズ",
+    classId: "monster",
+    elementId: "metal",
+    rarity: "sp",
+    hp: 148,
+    atk: 24,
+    intel: 20,
+    def: 30,
+    spd: 20,
+    skill1Name: "アイアンヘッド",
+    skill1Power: 200,
+    skill1Desc: null,
+    skill1Element: "metal",
+    skill2Name: "じしん",
+    skill2Power: 130,
+    skill2Desc: null,
+    skill2Element: "earth",
+    abilityName: null,
+    abilityDesc: null,
+    subElementId: null,
+    appearance: {
+      species: "orthworm",
+      form: "serpent",
+      skin: "#f48fb1",
+      hairStyle: 0,
+      hair: "#880e4f",
+      primary: "#f48fb1",
+      secondary: "#880e4f",
+      accent: "#ec407a",
+      headgear: "none",
+      weapon: "none",
+      back: "none",
+      eye: "#20242e"
+    },
+    scene: { bgTop: "#2b3444", bgBottom: "#0d1017", pattern: "grid", effect: "sparkles", effectColor: "#b8c4d8" }
+  };
+}
+export var GLIMMET_NAMES = ["キラーメ", "Glimmet"];
+export function glimmetCard(name) {
+  return {
+    name,
+    epithet: "毒結晶の花",
+    classId: "monster",
+    elementId: "earth",
+    rarity: "sp",
+    hp: 104,
+    atk: 15,
+    intel: 22,
+    def: 18,
+    spd: 22,
+    skill1Name: "がんせきふうじ",
+    skill1Power: 150,
+    skill1Desc: null,
+    skill1Element: "earth",
+    skill2Name: "どくばり",
+    skill2Power: 125,
+    skill2Desc: null,
+    skill2Element: "dark",
+    abilityName: null,
+    abilityDesc: null,
+    subElementId: "dark",
+    appearance: {
+      species: "glimmet",
+      form: "golem",
+      skin: "#4db6ac",
+      hairStyle: 0,
+      hair: "#7e57c2",
+      primary: "#4db6ac",
+      secondary: "#7e57c2",
+      accent: "#26a69a",
+      headgear: "none",
+      weapon: "none",
+      back: "none",
+      eye: "#20242e"
+    },
+    scene: { bgTop: "#453114", bgBottom: "#170f05", pattern: "rays", effect: "embers", effectColor: "#e0aa5e" }
+  };
+}
+export var GLIMMORA_NAMES = ["キラフロル", "Glimmora"];
+export function glimmoraCard(name) {
+  return {
+    name,
+    epithet: "毒晶の大輪",
+    classId: "monster",
+    elementId: "earth",
+    rarity: "sp",
+    hp: 152,
+    atk: 23,
+    intel: 30,
+    def: 24,
+    spd: 26,
+    skill1Name: "パワージェム",
+    skill1Power: 210,
+    skill1Desc: null,
+    skill1Element: "earth",
+    skill2Name: "ヘドロウェーブ",
+    skill2Power: 215,
+    skill2Desc: null,
+    skill2Element: "dark",
+    abilityName: null,
+    abilityDesc: null,
+    subElementId: "dark",
+    appearance: {
+      species: "glimmora",
+      form: "plant",
+      skin: "#26a69a",
+      hairStyle: 0,
+      hair: "#5e35b1",
+      primary: "#26a69a",
+      secondary: "#5e35b1",
+      accent: "#00897b",
+      headgear: "none",
+      weapon: "none",
+      back: "none",
+      eye: "#20242e"
+    },
+    scene: { bgTop: "#3d2a10", bgBottom: "#140d04", pattern: "rings", effect: "motes", effectColor: "#d9a05a" }
+  };
+}
+export var GREAVARD_NAMES = ["ボチ", "Greavard"];
+export function greavardCard(name) {
+  return {
+    name,
+    epithet: "墓守の子犬",
+    classId: "monster",
+    elementId: "horror",
+    rarity: "sp",
+    hp: 108,
+    atk: 18,
+    intel: 15,
+    def: 20,
+    spd: 15,
+    skill1Name: "かみつく",
+    skill1Power: 130,
+    skill1Desc: null,
+    skill1Element: "dark",
+    skill2Name: "シャドークロー",
+    skill2Power: 150,
+    skill2Desc: null,
+    skill2Element: "horror",
+    abilityName: null,
+    abilityDesc: null,
+    subElementId: null,
+    appearance: {
+      species: "greavard",
+      form: "beast",
+      skin: "#bcaaa4",
+      hairStyle: 0,
+      hair: "#fff59d",
+      primary: "#bcaaa4",
+      secondary: "#fff59d",
+      accent: "#8d6e63",
+      headgear: "none",
+      weapon: "none",
+      back: "none",
+      eye: "#20242e"
+    },
+    scene: { bgTop: "#241447", bgBottom: "#0a0514", pattern: "stars", effect: "embers", effectColor: "#8a6ac8" }
+  };
+}
+export var HOUNDSTONE_NAMES = ["ハカドッグ", "Houndstone"];
+export function houndstoneCard(name) {
+  return {
+    name,
+    epithet: "墓標の大犬",
+    classId: "monster",
+    elementId: "horror",
+    rarity: "sp",
+    hp: 150,
+    atk: 26,
+    intel: 21,
+    def: 28,
+    spd: 20,
+    skill1Name: "おはかまいり",
+    skill1Power: 225,
+    skill1Desc: null,
+    skill1Element: "horror",
+    skill2Name: "シャドークロー",
+    skill2Power: 190,
+    skill2Desc: null,
+    skill2Element: "horror",
+    abilityName: null,
+    abilityDesc: null,
+    subElementId: null,
+    appearance: {
+      species: "houndstone",
+      form: "beast",
+      skin: "#a1887f",
+      hairStyle: 0,
+      hair: "#eceff1",
+      primary: "#a1887f",
+      secondary: "#eceff1",
+      accent: "#6d4c41",
+      headgear: "none",
+      weapon: "none",
+      back: "none",
+      eye: "#20242e"
+    },
+    scene: { bgTop: "#2c1a5e", bgBottom: "#0d0618", pattern: "vortex", effect: "motes", effectColor: "#9a7bff" }
+  };
+}
+export var FLAMIGO_NAMES = ["カラミンゴ", "Flamigo"];
+export function flamigoCard(name) {
+  return {
+    name,
+    epithet: "群舞のフラミンゴ",
+    classId: "monster",
+    elementId: "wind",
+    rarity: "sp",
+    hp: 150,
+    atk: 27,
+    intel: 22,
+    def: 20,
+    spd: 30,
+    skill1Name: "ブレイブバード",
+    skill1Power: 230,
+    skill1Desc: null,
+    skill1Element: "wind",
+    skill2Name: "とびひざげり",
+    skill2Power: 215,
+    skill2Desc: null,
+    skill2Element: "battle",
+    abilityName: null,
+    abilityDesc: null,
+    subElementId: "battle",
+    appearance: {
+      species: "flamigo",
+      form: "bird",
+      skin: "#f48fb1",
+      hairStyle: 0,
+      hair: "#ffffff",
+      primary: "#f48fb1",
+      secondary: "#ffffff",
+      accent: "#ec407a",
+      headgear: "none",
+      weapon: "none",
+      back: "none",
+      eye: "#20242e"
+    },
+    scene: { bgTop: "#123f2a", bgBottom: "#071a10", pattern: "rays", effect: "leaves", effectColor: "#7be495" }
+  };
+}
+export var CETODDLE_NAMES = ["アルクジラ", "Cetoddle"];
+export function cetoddleCard(name) {
+  return {
+    name,
+    epithet: "雪原の子クジラ",
+    classId: "monster",
+    elementId: "ice",
+    rarity: "sp",
+    hp: 150,
+    atk: 20,
+    intel: 16,
+    def: 22,
+    spd: 16,
+    skill1Name: "こおりのつぶて",
+    skill1Power: 130,
+    skill1Desc: null,
+    skill1Element: "ice",
+    skill2Name: "たいあたり",
+    skill2Power: 105,
+    skill2Desc: null,
+    skill2Element: "normal",
+    abilityName: null,
+    abilityDesc: null,
+    subElementId: null,
+    appearance: {
+      species: "cetoddle",
+      form: "beast",
+      skin: "#eceff1",
+      hairStyle: 0,
+      hair: "#b3e5fc",
+      primary: "#eceff1",
+      secondary: "#b3e5fc",
+      accent: "#90a4ae",
+      headgear: "none",
+      weapon: "none",
+      back: "none",
+      eye: "#20242e"
+    },
+    scene: { bgTop: "#12384a", bgBottom: "#06141c", pattern: "stars", effect: "snow", effectColor: "#aee6ff" }
+  };
+}
+export var CETITAN_NAMES = ["ハルクジラ", "Cetitan"];
+export function cetitanCard(name) {
+  return {
+    name,
+    epithet: "氷原の巨クジラ",
+    classId: "monster",
+    elementId: "ice",
+    rarity: "sp",
+    hp: 175,
+    atk: 30,
+    intel: 22,
+    def: 30,
+    spd: 19,
+    skill1Name: "ゆきなだれ",
+    skill1Power: 220,
+    skill1Desc: null,
+    skill1Element: "ice",
+    skill2Name: "じしん",
+    skill2Power: 130,
+    skill2Desc: null,
+    skill2Element: "earth",
+    abilityName: null,
+    abilityDesc: null,
+    subElementId: null,
+    appearance: {
+      species: "cetitan",
+      form: "beast",
+      skin: "#cfd8dc",
+      hairStyle: 0,
+      hair: "#81d4fa",
+      primary: "#cfd8dc",
+      secondary: "#81d4fa",
+      accent: "#607d8b",
+      headgear: "none",
+      weapon: "none",
+      back: "none",
+      eye: "#20242e"
+    },
+    scene: { bgTop: "#164058", bgBottom: "#081a24", pattern: "aurora", effect: "snow", effectColor: "#c8efff" }
+  };
+}
+export var VELUZA_NAMES = ["ミガルーサ", "Veluza"];
+export function veluzaCard(name) {
+  return {
+    name,
+    epithet: "切り身の鋭魚",
+    classId: "monster",
+    elementId: "water",
+    rarity: "sp",
+    hp: 144,
+    atk: 26,
+    intel: 24,
+    def: 19,
+    spd: 28,
+    skill1Name: "アクアカッター",
+    skill1Power: 200,
+    skill1Desc: null,
+    skill1Element: "water",
+    skill2Name: "サイコカッター",
+    skill2Power: 180,
+    skill2Desc: null,
+    skill2Element: "light",
+    abilityName: null,
+    abilityDesc: null,
+    subElementId: "light",
+    appearance: {
+      species: "veluza",
+      form: "fish",
+      skin: "#b39ddb",
+      hairStyle: 0,
+      hair: "#eceff1",
+      primary: "#b39ddb",
+      secondary: "#eceff1",
+      accent: "#7e57c2",
+      headgear: "none",
+      weapon: "none",
+      back: "none",
+      eye: "#20242e"
+    },
+    scene: { bgTop: "#0a2e4a", bgBottom: "#04101c", pattern: "waves", effect: "bubbles", effectColor: "#6fd3ff" }
+  };
+}
+export var DONDOZO_NAMES = ["ヘイラッシャ", "Dondozo"];
+export function dondozoCard(name) {
+  return {
+    name,
+    epithet: "大口の巨ナマズ",
+    classId: "monster",
+    elementId: "water",
+    rarity: "sp",
+    hp: 175,
+    atk: 29,
+    intel: 24,
+    def: 30,
+    spd: 16,
+    skill1Name: "ウェーブタックル",
+    skill1Power: 230,
+    skill1Desc: null,
+    skill1Element: "water",
+    skill2Name: "じしん",
+    skill2Power: 130,
+    skill2Desc: null,
+    skill2Element: "earth",
+    abilityName: null,
+    abilityDesc: null,
+    subElementId: null,
+    appearance: {
+      species: "dondozo",
+      form: "fish",
+      skin: "#5c6bc0",
+      hairStyle: 0,
+      hair: "#ffcc80",
+      primary: "#5c6bc0",
+      secondary: "#ffcc80",
+      accent: "#3949ab",
+      headgear: "none",
+      weapon: "none",
+      back: "none",
+      eye: "#20242e"
+    },
+    scene: { bgTop: "#0b3a5c", bgBottom: "#051423", pattern: "rings", effect: "bubbles", effectColor: "#4fc3f7" }
+  };
+}
+export var TATSUGIRI_NAMES = ["シャリタツ", "Tatsugiri"];
+export function tatsugiriCard(name) {
+  return {
+    name,
+    epithet: "擬態の小竜",
+    classId: "monster",
+    elementId: "dragon",
+    rarity: "sp",
+    hp: 110,
+    atk: 17,
+    intel: 24,
+    def: 16,
+    spd: 28,
+    skill1Name: "りゅうのはどう",
+    skill1Power: 185,
+    skill1Desc: null,
+    skill1Element: "dragon",
+    skill2Name: "みずのはどう",
+    skill2Power: 170,
+    skill2Desc: null,
+    skill2Element: "water",
+    abilityName: null,
+    abilityDesc: null,
+    subElementId: "water",
+    appearance: {
+      species: "tatsugiri",
+      form: "fish",
+      skin: "#ffb74d",
+      hairStyle: 0,
+      hair: "#ffffff",
+      primary: "#ffb74d",
+      secondary: "#ffffff",
+      accent: "#ff8f00",
+      headgear: "none",
+      weapon: "none",
+      back: "none",
+      eye: "#20242e"
+    },
+    scene: { bgTop: "#2a1450", bgBottom: "#0c0618", pattern: "rays", effect: "embers", effectColor: "#9a7bff" }
+  };
+}
+export var ANNIHILAPE_NAMES = ["コノヨザル", "Annihilape"];
+export function annihilapeCard(name) {
+  return {
+    name,
+    epithet: "怒りの亡霊猿",
+    classId: "monster",
+    elementId: "battle",
+    rarity: "sp",
+    hp: 152,
+    atk: 30,
+    intel: 23,
+    def: 24,
+    spd: 27,
+    skill1Name: "ふんどのこぶし",
+    skill1Power: 250,
+    skill1Desc: null,
+    skill1Element: "battle",
+    skill2Name: "シャドークロー",
+    skill2Power: 195,
+    skill2Desc: null,
+    skill2Element: "horror",
+    abilityName: null,
+    abilityDesc: null,
+    subElementId: "horror",
+    appearance: {
+      species: "annihilape",
+      form: "beast",
+      skin: "#eceff1",
+      hairStyle: 0,
+      hair: "#37474f",
+      primary: "#eceff1",
+      secondary: "#37474f",
+      accent: "#b0bec5",
+      headgear: "none",
+      weapon: "none",
+      back: "none",
+      eye: "#20242e"
+    },
+    scene: { bgTop: "#54381a", bgBottom: "#1a0f05", pattern: "rings", effect: "embers", effectColor: "#e8a04c" }
+  };
+}
+export var CLODSIRE_NAMES = ["ドオー", "Clodsire"];
+export function clodsireCard(name) {
+  return {
+    name,
+    epithet: "毒沼の両生類",
+    classId: "monster",
+    elementId: "dark",
+    rarity: "sp",
+    hp: 168,
+    atk: 24,
+    intel: 22,
+    def: 30,
+    spd: 14,
+    skill1Name: "どくづき",
+    skill1Power: 200,
+    skill1Desc: null,
+    skill1Element: "dark",
+    skill2Name: "じしん",
+    skill2Power: 130,
+    skill2Desc: null,
+    skill2Element: "earth",
+    abilityName: null,
+    abilityDesc: null,
+    subElementId: "earth",
+    appearance: {
+      species: "clodsire",
+      form: "beast",
+      skin: "#6d4c41",
+      hairStyle: 0,
+      hair: "#4e342e",
+      primary: "#6d4c41",
+      secondary: "#4e342e",
+      accent: "#a1887f",
+      headgear: "none",
+      weapon: "none",
+      back: "none",
+      eye: "#20242e"
+    },
+    scene: { bgTop: "#27124d", bgBottom: "#090514", pattern: "vortex", effect: "motes", effectColor: "#9a5cf0" }
+  };
+}
+export var GREATTUSK_NAMES = ["イダイナキバ", "Great Tusk"];
+export function greattuskCard(name) {
+  return {
+    name,
+    epithet: "古代の巨牙",
+    classId: "monster",
+    elementId: "earth",
+    rarity: "sp",
+    hp: 172,
+    atk: 32,
+    intel: 24,
+    def: 30,
+    spd: 25,
+    skill1Name: "じしん",
+    skill1Power: 130,
+    skill1Desc: null,
+    skill1Element: "earth",
+    skill2Name: "インファイト",
+    skill2Power: 230,
+    skill2Desc: null,
+    skill2Element: "battle",
+    abilityName: null,
+    abilityDesc: null,
+    subElementId: "battle",
+    appearance: {
+      species: "greattusk",
+      form: "beast",
+      skin: "#8d6e63",
+      hairStyle: 0,
+      hair: "#d84315",
+      primary: "#8d6e63",
+      secondary: "#d84315",
+      accent: "#5d4037",
+      headgear: "none",
+      weapon: "none",
+      back: "none",
+      eye: "#20242e"
+    },
+    scene: { bgTop: "#453114", bgBottom: "#170f05", pattern: "rays", effect: "embers", effectColor: "#e0aa5e" }
+  };
+}
+export var SCREAMTAIL_NAMES = ["サケブシッポ", "Scream Tail"];
+export function screamtailCard(name) {
+  return {
+    name,
+    epithet: "古代の叫び玉",
+    classId: "monster",
+    elementId: "lovely",
+    rarity: "sp",
+    hp: 168,
+    atk: 20,
+    intel: 28,
+    def: 26,
+    spd: 30,
+    skill1Name: "じゃれつく",
+    skill1Power: 205,
+    skill1Desc: null,
+    skill1Element: "lovely",
+    skill2Name: "ハイパーボイス",
+    skill2Power: 215,
+    skill2Desc: null,
+    skill2Element: "normal",
+    abilityName: null,
+    abilityDesc: null,
+    subElementId: "light",
+    appearance: {
+      species: "screamtail",
+      form: "beast",
+      skin: "#f8bbd0",
+      hairStyle: 0,
+      hair: "#fff59d",
+      primary: "#f8bbd0",
+      secondary: "#fff59d",
+      accent: "#ec407a",
+      headgear: "none",
+      weapon: "none",
+      back: "none",
+      eye: "#20242e"
+    },
+    scene: { bgTop: "#5e2340", bgBottom: "#1c0814", pattern: "stars", effect: "petals", effectColor: "#ff9ec7" }
+  };
+}
+export var BRUTEBONNET_NAMES = ["アラブルタケ", "Brute Bonnet"];
+export function brutebonnetCard(name) {
+  return {
+    name,
+    epithet: "古代の荒茸",
+    classId: "monster",
+    elementId: "leaf",
+    rarity: "sp",
+    hp: 168,
+    atk: 28,
+    intel: 24,
+    def: 28,
+    spd: 17,
+    skill1Name: "パワーウィップ",
+    skill1Power: 225,
+    skill1Desc: null,
+    skill1Element: "leaf",
+    skill2Name: "ふいうち",
+    skill2Power: 190,
+    skill2Desc: null,
+    skill2Element: "dark",
+    abilityName: null,
+    abilityDesc: null,
+    subElementId: "dark",
+    appearance: {
+      species: "brutebonnet",
+      form: "plant",
+      skin: "#7cb342",
+      hairStyle: 0,
+      hair: "#d84315",
+      primary: "#7cb342",
+      secondary: "#d84315",
+      accent: "#558b2f",
+      headgear: "none",
+      weapon: "none",
+      back: "none",
+      eye: "#20242e"
+    },
+    scene: { bgTop: "#123f2a", bgBottom: "#071a10", pattern: "rays", effect: "leaves", effectColor: "#7be495" }
+  };
+}
+export var FLUTTERMANE_NAMES = ["ハバタクカミ", "Flutter Mane"];
+export function fluttermaneCard(name) {
+  return {
+    name,
+    epithet: "古代の羽幽霊",
+    classId: "monster",
+    elementId: "horror",
+    rarity: "sp",
+    hp: 146,
+    atk: 22,
+    intel: 32,
+    def: 20,
+    spd: 32,
+    skill1Name: "シャドーボール",
+    skill1Power: 225,
+    skill1Desc: null,
+    skill1Element: "horror",
+    skill2Name: "マジカルシャイン",
+    skill2Power: 220,
+    skill2Desc: null,
+    skill2Element: "lovely",
+    abilityName: null,
+    abilityDesc: null,
+    subElementId: "lovely",
+    appearance: {
+      species: "fluttermane",
+      form: "ghost",
+      skin: "#fff59d",
+      hairStyle: 0,
+      hair: "#f48fb1",
+      primary: "#fff59d",
+      secondary: "#f48fb1",
+      accent: "#ffee58",
+      headgear: "none",
+      weapon: "none",
+      back: "none",
+      eye: "#20242e"
+    },
+    scene: { bgTop: "#2c1a5e", bgBottom: "#0d0618", pattern: "vortex", effect: "motes", effectColor: "#9a7bff" }
+  };
+}
+export var SLITHERWING_NAMES = ["チヲハウハネ", "Slither Wing"];
