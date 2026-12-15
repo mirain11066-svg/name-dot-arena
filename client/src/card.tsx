@@ -925,7 +925,12 @@ export function CardTile({
   const species = (fighter.appearance as Appearance).species ?? "";
   const art =
     fighter.classId === "item"
-      ? ITEM_ART[fighter.name]
+      ? (ITEM_ART[fighter.name] ??
+        (fighter.artUrl
+          ? { src: fighter.artUrl, objectPosition: "50% 50%" }
+          : isHostedBuild()
+            ? { src: generateLocalArt(fighter), objectPosition: "50% 50%" }
+            : undefined))
       : (FULL_CARD_ART[species] ??
         (fighter.artUrl
           ? { src: fighter.artUrl, objectPosition: "50% 50%" }
@@ -6706,12 +6711,20 @@ export function CardView({
   // name and the effect are carried — item cards wear no
   // epithet, no HP, no stats, no skills: an item is not a
   // fighter. The
-  // art comes only from ITEM_ART (never a generated or
-  // monster illustration); an item without a dedicated
-  // illustration wears a gold gem over a dark burst.
+  // art comes from ITEM_ART; an item without a dedicated
+  // illustration (or whose picture failed to load, in which
+  // case the summon gate stores a generated one in artUrl)
+  // wears the illustration generated from its own design —
+  // a card is never output without a picture.
   if (fighter.classId === "item") {
     const fx = itemEffectFor(fighter.name);
-    const itemArt = ITEM_ART[fighter.name];
+    const itemArt =
+      ITEM_ART[fighter.name] ??
+      (fighter.artUrl
+        ? { src: fighter.artUrl, objectPosition: "50% 50%" }
+        : isHostedBuild()
+          ? { src: generateLocalArt(fighter), objectPosition: "50% 50%" }
+          : undefined);
     const fs = compact ? 0.62 : 1;
     const megaTarget =
       fx.kind === "megaX"

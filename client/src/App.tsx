@@ -325,8 +325,9 @@ async function ensureIllustration(card: Card): Promise<Card> {
 
   if (card.classId === "item") {
     const src = ITEM_ART[card.name]?.src;
-    if (src) await loadWithRetry(src);
-    return card;
+    if (src && (await loadWithRetry(src))) return card;
+    if (card.artUrl && (await loadWithRetry(card.artUrl))) return card;
+    return localArt();
   }
   const species = (card.appearance as Appearance).species ?? "";
   const builtIn = species ? FULL_CARD_ART[species] : undefined;
