@@ -1,0 +1,5253 @@
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import jsQR from "jsqr";
+import { toBlob } from "html-to-image";
+import { SafeAreaTopScrim } from "@hatch/space-sdk/client";
+import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
+import type { Actions } from "../../server/src/actions";
+import { api, type ApiResponse } from "./api";
+import { FULL_CARD_ART, type Appearance } from "./sprite";
+import titleBgArt from "./assets/title-bg-art.webp";
+import takadaThemeUrl from "./assets/takada-theme.mp3";
+// The player's own MP3 for everywhere OUTSIDE a battle.
+import menuBgmUrl from "./assets/menu-bgm.mp3";
+import { LoopPlayer, audioCtx, evictAudioBuffer, installAudioUnlock } from "./audio";
+import navSummonIcon from "./assets/nav-summon-icon.webp";
+import navCardIcon from "./assets/nav-card-icon.webp";
+import navBattleIcon from "./assets/nav-battle-icon.webp";
+import { CardTile, CardView, MagicCircle, RarityBadge, StatusText } from "./card";
+import { AVATARS, avatarById } from "./avatars";
+import { BattleView } from "./battle";
+import { CLASS_NAMES, RARITY_COLOR, RARITY_LABEL, ELEMENT_COLORS, ELEMENT_NAMES, TYPE_BEATS, TYPE_CHART_ORDER, decodeCardCode, encodeCardCode, hasFusionPreview, isHealSkill, isReviveSkill, itemEffectFor, openViaApp, skillPowerLabel, skillRangeMarkFor, skillScopeMarkFor, thirdSkillOfSpecies, skillDescOrFallback, abilityDescOrFallback, typeWeakTo, omakaseDeck, type Card, type Fighter } from "./game";
+
+// 高田健志's theme plays ONLY when he is actually summoned:
+// the moment the 召喚する button is pressed with one of his
+// names in the box (a real user gesture, so playback starts
+// immediately), or when a code summon newly obtains his card.
+// It must never start at any other time — an earlier build
+// "primed" the element with a muted play/pause on unrelated
+// taps and re-armed failed plays on the next tap anywhere,
+// which made the theme burst out during battles and browsing
+// even though 高田健志 had not been summoned. Both mechanisms
+// are gone: nothing touches this audio except the two summon
+// paths above.
+// Mirrors TAKADA_NAMES in server/src/generate.ts.
+const TAKADA_NAMES = [
+  "高田健志",
+  "高田",
+  "太陽神",
+  "神",
+  "高田健志の伝説",
+  "高田健志伝説",
+  "高田村",
+  "どんもー",
+  "確かにカニカニ",
+  "てぇつ学",
+  "てーん",
+  "ザナルカンドにて",
+  "タコ田",
+  "ぱちょん",
+  "高田健志（配信者）",
+  "Takada Kenshi",
+  "TKD",
+  "たかだけんし",
+  "タカダケンシ",
+  "たかだ",
+  "タカダ",
+  "たいようしん",
+  "タイヨウシン",
+];
+// True while his theme is sounding: the menu BGM must yield
+// (its retries were re-playing over / pausing the theme on
+// phones, where only one stream is audible).
+let takadaThemePlaying = false;
+function isTakadaThemePlaying(): boolean {
+  // Trust the flag alone: while the mp3 is still decoding
+  // nothing reports as playing, and the menu BGM restarting
+  // in that window silenced the theme before it could start
+  // (player report 2026-12-12).
+  return takadaThemePlaying;
+}
+// Played through the shared WebAudio path (audio.ts): the
+// old <audio> element + OGG error-swap was silent in the
+// browser (autoplay rules / MIME sniffing / iOS having no
+// OGG decoder). Buffer playback starts reliably from the
+// 召喚する press and from the reveal alike.
+let takadaPlayer: LoopPlayer | null = null;
+function playTakadaTheme() {
+  try {
+    if (!takadaPlayer) {
+      takadaPlayer = new LoopPlayer(takadaThemeUrl, 1, false);
+      takadaPlayer.onEnded = () => {
+        takadaThemePlaying = false;
+        evictAudioBuffer(takadaThemeUrl);
+        // Hand the speaker back to the menu BGM.
+        window.dispatchEvent(new Event("nda-takada-ended"));
+      };
+    }
+    takadaThemePlaying = true;
+    // Tell the menu BGM to step aside right now.
+    window.dispatchEvent(new Event("nda-takada-theme"));
+    takadaPlayer.playFromStart();
+  } catch {
+    takadaThemePlaying = false;
+  }
+}
+function isTakadaCard(card: { appearance: unknown }): boolean {
+  return (card.appearance as Appearance | undefined)?.species === "takada";
+}
+
+
+// ---- Summon / acquisition SE (synthesised, rarity-scaled) ----
+// No audio files: a shared WebAudio graph layers a rising
+// charge sweep, a pentatonic chime arpeggio, sparkle noise
+// and — for the grand rarities — a sub boom and a detuned
+// choir pad. The rarer the card, the more notes, the wider
+// the sparkle and the deeper the boom: ドパれる入手音.
+// One shared AudioContext for SEs, BGM and the theme
+// (audio.ts), unlocked by the first tap anywhere.
+function ensureSeCtx(): AudioContext | null {
+  return audioCtx();
+}
+
+function seMaster(ctx: AudioContext): GainNode {
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -18;
+  comp.ratio.value = 6;
+  const gain = ctx.createGain();
+  gain.gain.value = 0.9;
+  gain.connect(comp);
+  comp.connect(ctx.destination);
+  return gain;
+}
+
+function seTone(
+  ctx: AudioContext,
+  out: GainNode,
+  freq: number,
+  at: number,
+  dur: number,
+  type: OscillatorType,
+  peak: number,
+  glideTo?: number,
+) {
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, at);
+  if (glideTo) osc.frequency.exponentialRampToValueAtTime(glideTo, at + dur);
+  g.gain.setValueAtTime(0, at);
+  g.gain.linearRampToValueAtTime(peak, at + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  osc.connect(g);
+  g.connect(out);
+  osc.start(at);
+  osc.stop(at + dur + 0.05);
+}
+
+function seNoise(
+  ctx: AudioContext,
+  out: GainNode,
+  at: number,
+  dur: number,
+  filterType: BiquadFilterType,
+  from: number,
+  to: number,
+  peak: number,
+) {
+  const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const ch = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  const filter = ctx.createBiquadFilter();
+  filter.type = filterType;
+  filter.Q.value = 1.1;
+  filter.frequency.setValueAtTime(from, at);
+  filter.frequency.exponentialRampToValueAtTime(Math.max(40, to), at + dur);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0, at);
+  g.gain.linearRampToValueAtTime(peak, at + dur * 0.25);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  src.connect(filter);
+  filter.connect(g);
+  g.connect(out);
+  src.start(at);
+}
+
+// The charge: a whoosh and a rising shimmer while the circle
+// gathers light (rarity still unknown, so it stays neutral).
+function playSummonChargeSe() {
+  const ctx = ensureSeCtx();
+  if (!ctx) return;
+  const out = seMaster(ctx);
+  const t = ctx.currentTime + 0.01;
+  seNoise(ctx, out, t, 1.05, "bandpass", 320, 3400, 0.16);
+  seTone(ctx, out, 392, t, 1.0, "sine", 0.05, 1568);
+  seTone(ctx, out, 587, t + 0.18, 0.85, "triangle", 0.035, 2349);
+  for (let i = 0; i < 6; i++) {
+    seTone(ctx, out, 2093 * Math.pow(1.122, i), t + 0.12 + i * 0.13, 0.32, "sine", 0.028);
+  }
+}
+
+const SE_TIER: Record<string, number> = {
+  normal: 0,
+  rare: 1,
+  super: 2,
+  ultra: 3,
+  legend: 4,
+  sp: 4,
+  splr: 5,
+};
+
+// The acquisition fanfare, scaled by rarity tier.
+function playAcquisitionSe(rarity: string, alreadyOwned = false) {
+  const ctx = ensureSeCtx();
+  if (!ctx) return;
+  const out = seMaster(ctx);
+  const t = ctx.currentTime + 0.01;
+  if (alreadyOwned) {
+    seTone(ctx, out, 523, t, 0.35, "triangle", 0.09);
+    seTone(ctx, out, 392, t + 0.16, 0.45, "triangle", 0.09);
+    return;
+  }
+  const tier = SE_TIER[rarity] ?? 0;
+  // Pentatonic chime arpeggio, longer and higher per tier,
+  // each note doubled an octave up for glassiness.
+  const scale = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51, 1567.98, 1760, 2093];
+  const notes = 3 + tier * 1.4;
+  const step = 0.085;
+  for (let i = 0; i < notes; i++) {
+    const f = scale[Math.min(scale.length - 1, i)] ?? 2093;
+    const at = t + i * step;
+    seTone(ctx, out, f, at, 0.85, "triangle", 0.16);
+    seTone(ctx, out, f * 2, at, 0.55, "sine", 0.07);
+    seTone(ctx, out, f * 3, at + 0.01, 0.3, "sine", 0.025);
+  }
+  const land = t + notes * step;
+  // Sparkle rain over the landing.
+  seNoise(ctx, out, t, 0.5 + tier * 0.22, "highpass", 5200, 9000, 0.05 + tier * 0.012);
+  for (let i = 0; i < 4 + tier * 3; i++) {
+    seTone(ctx, out, 2637 * Math.pow(1.059, (i * 7) % 12), land + i * 0.055, 0.4, "sine", 0.035);
+  }
+  // Final chord.
+  const chord = tier >= 4 ? [523.25, 659.25, 783.99, 1046.5] : [523.25, 783.99, 1046.5];
+  for (const f of chord) seTone(ctx, out, f, land, 1.25 + tier * 0.18, "triangle", 0.11);
+  if (tier >= 2) {
+    // Sub boom under the landing.
+    seTone(ctx, out, 130, land - 0.02, 0.9, "sine", 0.34, 42);
+    seNoise(ctx, out, land - 0.02, 0.55, "lowpass", 900, 120, 0.14);
+  }
+  if (tier >= 4) {
+    // Detuned choir pad swelling behind the chord.
+    for (const f of [261.63, 392, 523.25]) {
+      for (const det of [-6, 5]) {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.value = f;
+        osc.detune.value = det;
+        const filter = ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.value = 1400;
+        g.gain.setValueAtTime(0, land);
+        g.gain.linearRampToValueAtTime(0.028, land + 0.35);
+        g.gain.exponentialRampToValueAtTime(0.0001, land + 1.9);
+        osc.connect(filter);
+        filter.connect(g);
+        g.connect(out);
+        osc.start(land);
+        osc.stop(land + 2);
+      }
+    }
+    // One last high bell for SPLR.
+    if (tier >= 5) seTone(ctx, out, 3135.96, land + 0.42, 1.4, "sine", 0.09);
+  }
+}
+
+// Share a card (native sheet, clipboard fallback): the text
+// carries its exchange code for コード召喚.
+async function shareCard(card: Card) {
+  const code = encodeCardCode(card as unknown as Fighter);
+  const text = `【ネームドットアリーナ】${card.epithet} ${card.name}（HP${card.hp}）のカードを手に入れた！\nコード召喚でゲット：${code}`;
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: "ネームドットアリーナ", text });
+      return;
+    } catch {
+      // sheet dismissed or unavailable: fall through to copy
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    // clipboard unavailable; nothing more to try
+  }
+}
+
+const FIELDS = actionFields<typeof Actions>();
+type SummonResult = ApiResponse<typeof api, "generateCard">;
+type ImportResult = ApiResponse<typeof api, "importCard">;
+
+
+// The card-acquisition celebration shared by name summon and
+// code summon: two counter-rotating rarity ray wheels, a
+// pillar of light, shockwave rings, a radial burst of star
+// sparks, swaying dot confetti, lingering twinkles and a
+// NEW! stamp — grander for SP / SPLR / UR.
+function AcquisitionCelebration({ card, alreadyOwned }: { card: Card; alreadyOwned: boolean }) {
+  const rc = RARITY_COLOR[card.rarity] ?? "#38bdf8";
+  const grand = card.rarity === "splr" || card.rarity === "sp" || card.rarity === "legend";
+  const confettiColors = [rc, "#f4c92f", "#ffffff", ELEMENT_COLORS[card.elementId] ?? "#38bdf8", "#f06292", "#3ecf8a"];
+  const burstCount = grand ? 30 : 18;
+  return (
+    <>
+      <span
+        aria-hidden="true"
+        className="reveal-rays"
+        style={{
+          background: `repeating-conic-gradient(from 0deg, ${rc}${grand ? "59" : "33"} 0deg 7deg, transparent 7deg 16deg)`,
+        }}
+      />
+      <span
+        aria-hidden="true"
+        className="reveal-rays-rev"
+        style={{
+          background: `repeating-conic-gradient(from 8deg, #ffffff${grand ? "40" : "26"} 0deg 3deg, transparent 3deg 11deg)`,
+        }}
+      />
+      <span
+        aria-hidden="true"
+        className="reveal-pillar"
+        style={{
+          background: `linear-gradient(180deg, transparent 0%, ${rc}55 34%, #ffffffcc 78%, #ffffff 100%)`,
+        }}
+      />
+      <span aria-hidden="true" className="reveal-flash" />
+      {[0, 1, 2].map((i) => (
+        <span
+          key={`shock-${i}`}
+          aria-hidden="true"
+          className="reveal-shock"
+          style={{
+            border: `${grand ? 5 : 3}px solid ${i === 1 ? "#ffffff" : rc}`,
+            boxShadow: `0 0 26px ${rc}, inset 0 0 26px ${rc}88`,
+            animationDelay: `${0.08 + i * 0.17}s`,
+          }}
+        />
+      ))}
+      {Array.from({ length: burstCount }, (_, i) => {
+        const angle = (i / burstCount) * Math.PI * 2 + (i % 3) * 0.13;
+        const dist = (grand ? 190 : 150) + ((i * 29) % 90);
+        const size = 12 + ((i * 17) % 16);
+        return (
+          <span
+            key={`burst-${i}`}
+            aria-hidden="true"
+            className="reveal-burst"
+            style={
+              {
+                width: size,
+                height: size,
+                background: confettiColors[i % confettiColors.length],
+                filter: `drop-shadow(0 0 7px ${rc})`,
+                animationDelay: `${0.12 + (i % 6) * 0.045}s`,
+                "--dx": `${Math.round(Math.cos(angle) * dist)}px`,
+                "--dy": `${Math.round(Math.sin(angle) * dist * 1.18)}px`,
+              } as CSSProperties
+            }
+          />
+        );
+      })}
+      {Array.from({ length: grand ? 72 : 42 }, (_, i) => {
+        const size = 5 + ((i * 13) % 8);
+        const star = i % 5 === 0;
+        return (
+          <span
+            key={i}
+            aria-hidden="true"
+            className="reveal-confetti"
+            style={
+              {
+                left: `${(i * 37 + 11) % 100}%`,
+                width: star ? size * 1.9 : size,
+                height: star ? size * 1.9 : i % 3 === 0 ? size * 0.45 : size,
+                borderRadius: i % 4 === 0 ? "50%" : 2,
+                clipPath: star
+                  ? "polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%)"
+                  : undefined,
+                background: confettiColors[i % confettiColors.length],
+                boxShadow: "0 0 6px rgba(255,255,255,0.35)",
+                animationDelay: `${(i % 16) * 0.09}s`,
+                animationDuration: `${2.2 + (i % 5) * 0.3}s`,
+                "--sway": `${((i * 23) % 44) - 22}px`,
+              } as React.CSSProperties
+            }
+          />
+        );
+      })}
+      {Array.from({ length: grand ? 16 : 10 }, (_, i) => {
+        const size = 10 + ((i * 19) % 14);
+        return (
+          <span
+            key={`tw-${i}`}
+            aria-hidden="true"
+            className="reveal-twinkle"
+            style={{
+              left: `${4 + ((i * 53) % 92)}%`,
+              top: `${2 + ((i * 31) % 62)}%`,
+              width: size,
+              height: size,
+              background: i % 3 === 0 ? "#ffe98a" : "#ffffff",
+              filter: `drop-shadow(0 0 6px ${rc})`,
+              animationDelay: `${0.7 + (i % 8) * 0.24}s`,
+            }}
+          />
+        );
+      })}
+      <span
+        aria-hidden="true"
+        className="reveal-rarity-banner font-dot"
+        style={{
+          color: "#fff",
+          background: `linear-gradient(90deg, transparent, ${rc} 18%, ${rc} 82%, transparent)`,
+          textShadow: "0 2px 0 rgba(0,0,0,0.55), 0 0 18px rgba(255,255,255,0.8)",
+          boxShadow: `0 0 34px ${rc}aa`,
+        }}
+      >
+        {RARITY_LABEL[card.rarity] ?? card.rarity}
+      </span>
+      {Array.from({ length: grand ? 36 : 22 }, (_, i) => {
+        const size = 3 + ((i * 11) % 6);
+        return (
+          <span
+            key={`fountain-${i}`}
+            aria-hidden="true"
+            className="reveal-fountain"
+            style={
+              {
+                left: `${50 + ((i * 29) % 41) - 20}%`,
+                width: size,
+                height: size,
+                background: confettiColors[i % confettiColors.length],
+                animationDelay: `${0.25 + (i % 9) * 0.11}s`,
+                "--fx": `${((i * 37) % 130) - 65}px`,
+              } as React.CSSProperties
+            }
+          />
+        );
+      })}
+      {!alreadyOwned && (
+        <span
+          aria-hidden="true"
+          className="reveal-stamp font-dot absolute -right-2 top-3 z-20 px-3 py-1 text-[17px] font-bold"
+          style={{
+            background:
+              card.rarity === "splr"
+                ? "linear-gradient(100deg,#b06af0,#7ac7ff 40%,#ffffff 62%,#f49ac1)"
+                : card.rarity === "sp"
+                  ? "linear-gradient(100deg,#f4532a,#f4c92f 30%,#3ecf8a 55%,#38bdf8 78%,#b06af0)"
+                  : `linear-gradient(180deg,#ffe98a,${rc})`,
+            color: "#1a0f2e",
+            border: "2.5px solid #0b0f22",
+            borderRadius: 10,
+            boxShadow: "4px 4px 0 rgba(0,0,0,0.55), 0 0 20px rgba(244,201,47,0.65), inset 0 1px 0 rgba(255,255,255,0.75)",
+            letterSpacing: "0.08em",
+          }}
+        >
+          NEW! {RARITY_LABEL[card.rarity] ?? ""}
+        </span>
+      )}
+    </>
+  );
+}
+
+// Code summon: scan another player's card QR (camera or image) or paste
+// its code text to obtain that exact card. Cards already in the
+// collection cannot be obtained again (the server answers alreadyOwned).
+// Card detail panel for the summon result screen: opened from
+// the カードの詳細 button sitting to the RIGHT of the プレビュー
+// button, so a freshly summoned card's epithet, stats, ability
+// and both skills can be read without leaving the reveal.
+// Item cards show name and effect only, like everywhere else.
+// A preview transform form merged over its base card, so the
+// detail panel shows the メガ・変身・オルギア・合体・覚醒 form
+// the card face is currently wearing.
+function withForm(card: Card, form: Fighter | null): Card {
+  return form && form.name !== card.name ? ({ ...card, ...form } as Card) : card;
+}
+
+// Phone reveal strip: the whole result (card + this strip +
+// message + buttons) fits one screen with no swipe, so the
+// full detail panel only rides beside the card on wider
+// screens. One line each: name, stats, ability, skills.
+function SummonRevealStrip({ card }: { card: Card }) {
+  if (card.classId === "item") {
+    return (
+      <div className="excite-panel mt-2 text-center sm:hidden" aria-label={`${card.name}の詳細`}>
+        <p className="font-pop text-[16px] leading-snug text-[#ffe9a8]">{card.name}</p>
+        <p className="font-dot mt-0.5 text-[13px] font-bold" style={{ color: "#b5e048" }}>
+          {itemEffectFor(card.name).label}
+        </p>
+      </div>
+    );
+  }
+  return (
+    <div className="excite-panel mt-2 text-center sm:hidden" aria-label={`${card.name}の詳細`}>
+      <p className="font-pop truncate text-[16px] leading-snug text-[#ffe9a8]">
+        {card.name}
+        <span className="ml-2 text-[11px] font-normal text-[#9fb2d8]">{card.epithet}</span>
+      </p>
+      <p className="font-dot mt-0.5 text-[12.5px] text-[#cfe0ff]">
+        <span className="text-[#8affc9]">HP {card.hp}</span>
+        {" ／ "}
+        <span className="text-[#ffb26b]">こうげき {card.atk}</span>
+        {" ／ "}
+        <span className="text-[#7ac7ff]">すばやさ {card.spd}</span>
+      </p>
+      {card.abilityName && (
+        <p className="font-dot mt-0.5 truncate text-[12.5px] font-bold" style={{ color: "#b5e048" }}>
+          ★{card.abilityName}
+        </p>
+      )}
+      <p className="mt-0.5 truncate text-[12.5px] font-bold text-white">
+        {card.skill1Name}
+        <span className="font-dot ml-1.5 text-[#ff9a3d]">{skillPowerLabel(card.skill1Name, card.skill1Power)}</span>
+        <span className="mx-1.5 text-[#5b6a94]">／</span>
+        {card.skill2Name}
+        <span className="font-dot ml-1.5 text-[#ff9a3d]">{skillPowerLabel(card.skill2Name, card.skill2Power)}</span>
+      </p>
+    </div>
+  );
+}
+
+function SummonCardDetail({ card }: { card: Card }) {
+  if (card.classId === "item") {
+    return (
+      <div className="excite-panel text-left sm:max-h-[72dvh] sm:overflow-y-auto" aria-label={`${card.name}の詳細`}>
+        <p className="font-pop text-[19px] leading-snug text-[#ffe9a8]">{card.name}</p>
+        <p className="mt-2 text-[12px] font-bold text-[#8fa876]">効果</p>
+        <p className="font-dot mt-0.5 text-[15px] font-bold" style={{ color: "#b5e048" }}>
+          {itemEffectFor(card.name).label}
+        </p>
+        <p className="mt-0.5 text-[13px] leading-relaxed text-[#e8f2d8]">{itemEffectFor(card.name).desc}</p>
+      </div>
+    );
+  }
+  const species = (card.appearance as Appearance).species;
+  return (
+    <div className="excite-panel text-left sm:max-h-[72dvh] sm:overflow-y-auto" aria-label={`${card.name}の詳細`}>
+      <p className="font-pop text-[19px] leading-snug text-[#ffe9a8]">{card.name}</p>
+      <p className="mt-0.5 text-[12px] text-[#9fb2d8]">{card.epithet}</p>
+      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+        <RarityBadge rarity={card.rarity} />
+        <span
+          className="font-dot whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold"
+          style={{ background: ELEMENT_COLORS[card.elementId] ?? "#8d99b8", color: "#0a0f24" }}
+        >
+          {ELEMENT_NAMES[card.elementId] ?? card.elementId}
+        </span>
+        {card.subElementId && (
+          <span
+            className="font-dot whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold"
+            style={{ background: ELEMENT_COLORS[card.subElementId] ?? "#8d99b8", color: "#0a0f24" }}
+          >
+            {ELEMENT_NAMES[card.subElementId] ?? card.subElementId}
+          </span>
+        )}
+      </div>
+      <p className="font-dot mt-2 text-[13px] text-[#cfe0ff]">
+        <span className="text-[#8affc9]">HP {card.hp}</span>
+        {" ／ "}
+        <span className="text-[#ffb26b]">こうげき {card.atk}</span>
+        {" ／ "}
+        <span className="text-[#7ac7ff]">すばやさ {card.spd}</span>
+      </p>
+      <div className="mt-3">
+        <p className="text-[12px] font-bold text-[#8fa876]">アビリティ</p>
+        <p className="font-dot mt-0.5 text-[15px] font-bold" style={{ color: "#b5e048" }}>
+          {card.abilityName ?? `${card.name.replace(/（[^）]*）/g, "")}の意地`}
+        </p>
+        <StatusText text={abilityDescOrFallback(card.abilityDesc)} className="mt-0.5 block text-[13px] leading-relaxed text-[#e8f2d8]" />
+      </div>
+      {(
+        [
+          { name: card.skill1Name, power: card.skill1Power, desc: card.skill1Desc, element: card.skill1Element },
+          { name: card.skill2Name, power: card.skill2Power, desc: card.skill2Desc, element: card.skill2Element },
+          ...(thirdSkillOfSpecies(species, card.name)
+            ? [{ name: thirdSkillOfSpecies(species, card.name)!.name, power: thirdSkillOfSpecies(species, card.name)!.power, desc: thirdSkillOfSpecies(species, card.name)!.desc, element: thirdSkillOfSpecies(species, card.name)!.element }]
+            : []),
+        ] as const
+      ).map((sk, i) =>
+        sk.name ? (
+          <div key={i} className="mt-3">
+            <p className="text-[12px] font-bold text-[#8fa876]">わざ{i + 1}</p>
+            <p className="mt-0.5 text-[14px] font-bold text-white">
+              {sk.name}
+              <span
+                className="font-dot ml-2 text-[15px] font-bold"
+                style={{ color: isHealSkill(sk.name) || isReviveSkill(sk.name) ? "#b5e048" : "#ff9a3d" }}
+              >
+                {sk.power > 0 ? skillPowerLabel(sk.name, sk.power, species) : "―"}
+              </span>
+              <span className="ml-2 text-[12px] font-normal text-[#9fb2d8]">
+                {ELEMENT_NAMES[sk.element ?? card.elementId] ?? sk.element ?? card.elementId} ／{" "}
+                {isHealSkill(sk.name)
+                  ? "回復"
+                  : `${skillRangeMarkFor(sk.name, species)}・${skillScopeMarkFor(sk.name, species)}`}
+              </span>
+            </p>
+            <StatusText text={skillDescOrFallback(sk.desc, sk.name)} className="mt-0.5 block text-[13px] leading-relaxed text-[#e8f2d8]" />
+          </div>
+        ) : null,
+      )}
+    </div>
+  );
+}
+
+function CodeSummonView({ onDeck }: { onDeck: () => void }) {
+  const queryClient = useQueryClient();
+  const [codeText, setCodeText] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<ImportResult | null>(null);
+  const [formCard, setFormCard] = useState<Fighter | null>(null);
+  const [preview, setPreview] = useState(false);
+  const [, setShowDetail] = useState(false);
+  const [scanning, setScanning] = useState(false);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const timerRef = useRef<number | null>(null);
+  const fileRef = useRef<HTMLInputElement | null>(null);
+
+  const imp = useMutation({
+    mutationFn: async (fighter: Fighter) => await api.importCard({ card: fighter }),
+    onSuccess: (data) => {
+      if (!data.alreadyOwned && isTakadaCard(data.card)) playTakadaTheme();
+      playAcquisitionSe(data.card.rarity, data.alreadyOwned);
+      setPreview(false);
+      setResult(data);
+      void queryClient.invalidateQueries();
+    },
+    onError: () => setError("入手に失敗しました。もう一度試してください。"),
+  });
+
+  function stopScan() {
+    if (timerRef.current != null) {
+      window.clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+    streamRef.current?.getTracks().forEach((t) => t.stop());
+    streamRef.current = null;
+    setScanning(false);
+  }
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current != null) window.clearInterval(timerRef.current);
+      streamRef.current?.getTracks().forEach((t) => t.stop());
+    };
+  }, []);
+
+  function submitCode(text: string) {
+    const fighter = decodeCardCode(text);
+    if (!fighter) {
+      setError("コードが読み取れなかった");
+      return;
+    }
+    setError(null);
+    setResult(null);
+    setCodeText(text.trim());
+    imp.mutate(fighter);
+  }
+
+  async function startScan() {
+    setError(null);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "environment" },
+      });
+      streamRef.current = stream;
+      setScanning(true);
+      requestAnimationFrame(() => {
+        const video = videoRef.current;
+        if (!video) return;
+        video.srcObject = stream;
+        void video.play().catch(() => {});
+        timerRef.current = window.setInterval(() => {
+          const v = videoRef.current;
+          if (!v || v.readyState < 2 || v.videoWidth === 0) return;
+          const canvas = document.createElement("canvas");
+          canvas.width = v.videoWidth;
+          canvas.height = v.videoHeight;
+          const g = canvas.getContext("2d");
+          if (!g) return;
+          g.drawImage(v, 0, 0);
+          const img = g.getImageData(0, 0, canvas.width, canvas.height);
+          const found = jsQR(img.data, img.width, img.height);
+          if (found && found.data) {
+            const text = found.data;
+            stopScan();
+            submitCode(text);
+          }
+        }, 300);
+      });
+    } catch {
+      setError("カメラを使えなかった。コードの貼り付けか画像で読み取ってください。");
+    }
+  }
+
+  async function onImageFile(file: File) {
+    setError(null);
+    try {
+      const bmp = await createImageBitmap(file);
+      const canvas = document.createElement("canvas");
+      canvas.width = bmp.width;
+      canvas.height = bmp.height;
+      const g = canvas.getContext("2d");
+      if (!g) throw new Error("no canvas");
+      g.drawImage(bmp, 0, 0);
+      const img = g.getImageData(0, 0, canvas.width, canvas.height);
+      const found = jsQR(img.data, img.width, img.height);
+      if (found && found.data) submitCode(found.data);
+      else setError("画像からQRコードが見つからなかった");
+    } catch {
+      setError("画像を読み込めなかった");
+    }
+  }
+
+  if (result) {
+    return (
+      <div
+        className={`summon-reveal relative mx-auto mt-1 w-full summon-reveal--detail`}
+        {...(preview
+          ? { role: "button" as const, "aria-label": "プレビューを閉じる" }
+          : {})}
+        onClick={() => {
+          // Same sheet in both modes and the card always sits at
+          // its top, so toggling the preview never moves the
+          // card. In preview a tap anywhere returns to the menu.
+          if (preview) setPreview(false);
+        }}
+      >
+        {!preview && (
+          <AcquisitionCelebration card={result.card} alreadyOwned={result.alreadyOwned} />
+        )}
+        <div className="summon-reveal-row flex flex-col items-center gap-3 sm:flex-row sm:items-start sm:gap-2">
+        <div className="summon-reveal-cardcol w-full max-w-[min(97vw,470px)] sm:min-w-0 sm:max-w-none sm:flex-1">
+        {/* Preview shows the card alone: the bare card face
+            (frame and illustration only), like the collection. */}
+        <div className={preview ? undefined : "reveal-card-in relative"}>
+          <CardView tight onFormChange={setFormCard} fighter={result.card} bare={preview} startFused={preview && hasFusionPreview(result.card)} wins={result.card.wins} losses={result.card.losses} />
+        </div>
+        </div>
+        {(
+          <aside className="summon-reveal-detail hidden w-full shrink-0 sm:block sm:w-[340px]">
+            <SummonCardDetail card={withForm(result.card, formCard)} />
+          </aside>
+        )}
+        </div>
+        {!preview && <SummonRevealStrip card={withForm(result.card, formCard)} />}
+        {!preview && (
+        <>
+        <p className="mt-2 text-center text-[14px] font-bold" style={{ color: result.alreadyOwned ? "#f28a8a" : "#3ecf5a" }}>
+          {result.alreadyOwned ? "そのカードはもう持っているので入手できない" : `カードを入手した！ CP +${result.cpGained}`}
+        </p>
+        <div className="summon-reveal-actions mx-auto mt-3 grid w-full max-w-md grid-cols-2 gap-2">
+          <button type="button" onClick={onDeck} className="min-h-[50px] rounded-xl bg-[#f4532a] text-[16px] font-bold text-white">
+            デッキ編成
+          </button>
+          <button type="button" onClick={() => void shareCard(result.card)} aria-label={`${result.card.name}をシェアする`} className="min-h-[50px] rounded-xl text-[16px] font-bold text-white" style={{ background: "linear-gradient(90deg,#f06292,#9a5cf0)" }}>
+            シェア
+          </button>
+          <button type="button" onClick={() => setPreview(true)} aria-label={`${result.card.name}のプレビューを見る`} className="min-h-[50px] rounded-xl text-[16px] font-bold text-white" style={{ background: "linear-gradient(180deg,#7b2fbf,#4a1d7a)" }}>
+            プレビュー
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setPreview(false);
+              setShowDetail(false);
+              setResult(null);
+              setCodeText("");
+            }}
+            className="min-h-[50px] rounded-xl bg-[#1d2c5c] text-[16px] font-bold text-white"
+          >
+            もう一度読み取る
+          </button>
+        </div>
+        </>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="summon-code-form mx-auto mt-1 w-full max-w-sm md:max-w-[600px]">
+      {scanning ? (
+        <div>
+          <video
+            ref={videoRef}
+            className="max-h-[26dvh] w-full rounded-xl object-cover"
+            style={{ border: "1px solid #26336b", background: "#000" }}
+            playsInline
+            muted
+            aria-label="QRコード読み取りカメラ"
+          />
+          <button
+            type="button"
+            onClick={stopScan}
+            className="dot-chip-btn mt-1.5 min-h-[42px] w-full rounded-xl bg-[#1d2c5c] text-[15px] font-bold text-white"
+          >
+            読み取りをやめる
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => void startScan()}
+          className="dot-summon-btn dot-summon-btn--compact"
+        >
+          <span aria-hidden="true" className="dot-summon-spark" />
+          <span>カメラでQRコードを読み取る</span>
+          <span aria-hidden="true" className="dot-summon-spark dot-summon-spark--gold" />
+        </button>
+      )}
+      <button
+        type="button"
+        onClick={() => fileRef.current?.click()}
+        className="dot-chip-btn mt-1.5 min-h-[40px] w-full rounded-xl bg-[#1d2c5c] text-[14px] font-bold text-white"
+      >
+        画像から読み取る
+      </button>
+      <input
+        ref={fileRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        aria-label="QRコードの画像を選ぶ"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) void onImageFile(f);
+          e.target.value = "";
+        }}
+      />
+      <label htmlFor="summon-code" className="mt-2 block text-[13px] font-bold text-[#9fb2d8]">
+        コード
+      </label>
+      <textarea
+        id="summon-code"
+        value={codeText}
+        onChange={(e) => setCodeText(e.target.value)}
+        rows={2}
+        placeholder="NC1.から始まるコードを貼り付け"
+        className="mt-1 w-full rounded-xl bg-[#0a0f22] px-4 py-3 text-[13px] text-white placeholder:text-[#44548a]"
+        style={{ border: "1px solid #26336b" }}
+      />
+      {error && <p className="mt-1 text-[12px] text-[#f28a8a]">{error}</p>}
+      <button
+        type="button"
+        onClick={() => submitCode(codeText)}
+        disabled={imp.isPending || !codeText.trim()}
+        className="dot-summon-btn dot-summon-btn--code dot-summon-btn--compact mt-2"
+      >
+        <span aria-hidden="true" className="dot-summon-spark" />
+        <span>{imp.isPending ? "入手中…" : "コードで召喚する"}</span>
+        <span aria-hidden="true" className="dot-summon-spark dot-summon-spark--gold" />
+      </button>
+    </div>
+  );
+}
+
+type Tab = "summon" | "cards" | "collection" | "deck" | "battle";
+
+// Type effectiveness chart (renewed 2026-12-12): one row
+// per element — its glowing chip, the elements it beats
+// (▲ ×1.25) and the ones it is weak to (▼ ×0.8) — derived
+// from TYPE_BEATS / typeWeakTo in game.ts, the same tables
+// battles fight by. Tapping a row spotlights that element
+// (others dim) so a single matchup reads at a glance.
+function TypeChart({ onClose }: { onClose: () => void }) {
+  const [spot, setSpot] = useState<string | null>(null);
+  const label = (id: string) =>
+    id === "fire" ? "ファイア" : (ELEMENT_NAMES[id] ?? id);
+  const chip = (id: string, big = false) => (
+    <span
+      key={id}
+      className="font-dot shrink-0 rounded-full text-center"
+      style={{
+        background: `linear-gradient(180deg, ${ELEMENT_COLORS[id] ?? "#8d99b8"} 0%, ${ELEMENT_COLORS[id] ?? "#8d99b8"}cc 100%)`,
+        color: "#0a0f24",
+        fontSize: big ? 10.5 : 9,
+        fontWeight: 800,
+        lineHeight: big ? "17px" : "14px",
+        padding: big ? "0 6px" : "0 4px",
+        minWidth: big ? 54 : undefined,
+        whiteSpace: "nowrap",
+        boxShadow: big
+          ? `0 0 12px ${ELEMENT_COLORS[id] ?? "#8d99b8"}88, inset 0 1px 0 rgba(255,255,255,0.55)`
+          : "0 1px 3px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.45)",
+      }}
+    >
+      {label(id)}
+    </span>
+  );
+  return (
+    <div
+      className="max-h-[calc(100dvh-20px)] overflow-y-auto rounded-2xl px-3 py-2.5"
+      style={{
+        background:
+          "linear-gradient(180deg, rgba(18,24,54,0.97) 0%, rgba(8,11,28,0.97) 100%)",
+        border: "1px solid #3a4a8f",
+        boxShadow: "0 12px 40px rgba(0,0,0,0.65), inset 0 1px 0 rgba(160,190,255,0.25)",
+        width: "min(97vw, 1040px)",
+      }}
+      aria-label="タイプ相性表"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <p className="font-dot text-[15px] text-white" style={{ textShadow: "0 0 10px rgba(56,189,248,0.8)" }}>
+          属性相性表
+        </p>
+        <div className="flex gap-1.5 text-[10px] font-bold">
+          <span className="rounded-full px-2 py-0.5" style={{ background: "rgba(62,207,90,0.2)", color: "#7dff9a", border: "1px solid rgba(62,207,90,0.55)" }}>
+            ▲ 有利 ×1.25
+          </span>
+          <span className="rounded-full px-2 py-0.5" style={{ background: "rgba(244,83,42,0.18)", color: "#ffa08a", border: "1px solid rgba(244,83,42,0.55)" }}>
+            ▼ 不利 ×0.8
+          </span>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="属性相性表を閉じる"
+            className="font-dot shrink-0 rounded-full px-3 py-0.5 text-[11px] text-[#cfe0ff]"
+            style={{ background: "rgba(10,15,34,0.88)", border: "1px solid #26336b" }}
+          >
+            ✕ 閉じる
+          </button>
+        </div>
+      </div>
+      <div className="type-chart-scroll mt-1.5 grid grid-cols-1 gap-1 sm:grid-cols-2 xl:grid-cols-3">
+        {TYPE_CHART_ORDER.map((id) => {
+          const strong = TYPE_BEATS[id] ?? [];
+          const weak = typeWeakTo(id);
+          const dim = spot != null && spot !== id;
+          const color = ELEMENT_COLORS[id] ?? "#8d99b8";
+          return (
+            <button
+              key={id}
+              type="button"
+              aria-label={`${label(id)}の相性`}
+              aria-pressed={spot === id}
+              onClick={() => setSpot(spot === id ? null : id)}
+              className="flex w-full flex-nowrap items-center gap-x-1 overflow-hidden rounded-lg px-1.5 py-0.5 text-left transition-all duration-200"
+              style={{
+                background: `linear-gradient(90deg, ${color}${spot === id ? "3d" : "1f"} 0%, rgba(10,15,34,0.25) 70%)`,
+                border: `1px solid ${spot === id ? color : "rgba(58,74,143,0.45)"}`,
+                boxShadow: spot === id ? `0 0 14px ${color}66` : "none",
+                opacity: dim ? 0.32 : 1,
+                transform: spot === id ? "scale(1.015)" : "scale(1)",
+              }}
+            >
+              {chip(id, true)}
+              <span className="text-[11px] font-black" style={{ color: "#3ecf5a", textShadow: "0 0 6px rgba(62,207,90,0.9)" }}>▲</span>
+              {strong.length ? strong.map((s) => chip(s)) : (
+                <span className="text-[10px] text-[#5b6a94]">―</span>
+              )}
+              <span className="text-[11px] font-black" style={{ color: "#f4532a", textShadow: "0 0 6px rgba(244,83,42,0.9)" }}>▼</span>
+              {weak.length ? weak.map((s) => chip(s)) : (
+                <span className="text-[10px] text-[#5b6a94]">―</span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function SummonView({
+  onDeck,
+  cards,
+}: {
+  onDeck: () => void;
+  cards: Card[];
+}) {
+  const queryClient = useQueryClient();
+  const [mode, setMode] = useState<"name" | "code">("name");
+  const [name, setName] = useState("");
+  const [nameError, setNameError] = useState<string | null>(null);
+  const [phase, setPhase] = useState<"idle" | "charge" | "materialize" | "revealed">("idle");
+  const [summoned, setSummoned] = useState<SummonResult | null>(null);
+  const [formCard, setFormCard] = useState<Fighter | null>(null);
+  const [preview, setPreview] = useState(false);
+  const [, setShowDetail] = useState(false);
+  const [summonKind, setSummonKind] = useState<"monster" | "item">("monster");
+  const [summonChoices, setSummonChoices] = useState<{
+    name: string;
+    candidates: { name: string; work: string }[];
+  } | null>(null);
+  const [summonPress, setSummonPress] = useState(false);
+  const [chartOpen, setChartOpen] = useState(false);
+  // PC right side showcase: one favourite card's artwork
+  // alone (no card UI) decorating the summon screen under
+  // the avatar. The choice persists on this device, like
+  // the favourites themselves.
+  const [showcaseId, setShowcaseId] = useState<number | null>(() => {
+    try {
+      const raw = window.localStorage.getItem("nda-showcase-card-v1");
+      const n = raw ? Number(raw) : NaN;
+      return Number.isFinite(n) ? n : null;
+    } catch {
+      return null;
+    }
+  });
+  const [showcasePickerOpen, setShowcasePickerOpen] = useState(false);
+  // The picker opens as its own collection frame (player
+  // request 2026-12-15): the album of owned cards in a
+  // separate window, ★ favourites first, with a name search
+  // and an all-cards toggle so any owned card can be picked
+  // (picking one also marks it ★).
+  const [pickerQuery, setPickerQuery] = useState("");
+  const [pickerFavOnly, setPickerFavOnly] = useState(true);
+  // Render the album a page at a time so a 300-card
+  // collection does not mount every illustration at once.
+  const [pickerLimit, setPickerLimit] = useState(72);
+  const showcaseCard = cards.find((c) => c.id === showcaseId) ?? null;
+  const favoriteIds = loadFavorites();
+  const favoriteCards = cards.filter((c) => favoriteIds.has(c.id));
+  const pickerCards = (pickerFavOnly ? favoriteCards : cards).filter(
+    (c) => !pickerQuery.trim() || c.name.includes(pickerQuery.trim()),
+  );
+  function openShowcasePicker() {
+    setPickerQuery("");
+    setPickerLimit(72);
+    setPickerFavOnly(favoriteCards.length > 0);
+    setShowcasePickerOpen(true);
+  }
+  function pickShowcase(id: number | null) {
+    setShowcaseId(id);
+    setShowcasePickerOpen(false);
+    if (id != null && !favoriteIds.has(id)) {
+      saveFavorites(new Set([...favoriteIds, id]));
+    }
+    try {
+      if (id == null) window.localStorage.removeItem("nda-showcase-card-v1");
+      else window.localStorage.setItem("nda-showcase-card-v1", String(id));
+    } catch {
+      // Storage unavailable; the choice just won't persist.
+    }
+  }
+  const questsQuery = useQuery({ queryKey: ["quests"], queryFn: () => api.listQuests({}) });
+  const itemUnlocked = questsQuery.data?.itemSummonUnlocked ?? false;
+
+  const particles = useMemo(
+    () =>
+      Array.from({ length: 16 }, (_, i) => ({
+        id: i,
+        left: 8 + Math.random() * 84,
+        delay: Math.random() * 0.7,
+        size: 3 + Math.random() * 4,
+      })),
+    [summoned?.card.id],
+  );
+
+  // A freshly summoned non-fixed card's illustration is made
+  // by this mutation, fired the moment the summon returns: the
+  // server no longer waits for image generation inside the
+  // summon (that wait is what made original summons take so
+  // long). Until the picture lands, the revealed card waits in
+  // its art-pending state — scene and summon ring, never the
+  // procedural placeholder sprite — and the real illustration
+  // swaps in with a materialise flash when it is ready. A
+  // failed attempt retries quietly a couple of times; after
+  // that the card keeps its pending scene (still no sprite)
+  // and opening it in the collection generates the picture.
+  const [artFailed, setArtFailed] = useState(false);
+  const artAttemptsRef = useRef(0);
+  const artGen = useMutation({
+    mutationFn: async (id: number) => await api.generateCardArt({ id }),
+    onSuccess: (data, id) => {
+      if (data.artUrl) {
+        setArtFailed(false);
+        setSummoned((s) =>
+          s && s.card.id === id ? { ...s, card: { ...s.card, artUrl: data.artUrl } } : s,
+        );
+      } else {
+        retryArt(id);
+      }
+      void queryClient.invalidateQueries();
+    },
+    onError: (_error, id) => {
+      retryArt(id);
+    },
+  });
+
+  function retryArt(id: number) {
+    if (artAttemptsRef.current < 2) {
+      artAttemptsRef.current += 1;
+      window.setTimeout(() => artGen.mutate(id), 1600);
+    } else {
+      setArtFailed(true);
+    }
+  }
+
+  const summon = useMutation({
+    mutationFn: async (n: string) => await api.generateCard({ name: n, mode: summonKind }),
+    onSuccess: (data) => {
+      // 高田健志's theme is not started here anymore: it
+      // starts in submit(), at the 召喚する press itself.
+      setPreview(false);
+      setSummoned(data);
+      setPhase("charge");
+      void queryClient.invalidateQueries();
+      artAttemptsRef.current = 0;
+      setArtFailed(false);
+      if (data.card.classId !== "item" && !data.card.artUrl && !(data.card.appearance as Appearance).species) {
+        artGen.mutate(data.card.id);
+      }
+      setTimeout(() => setPhase("materialize"), 1100);
+      // The reveal itself is gated on the illustration
+      // (see the effect below): the card is only output
+      // once its real picture has loaded — never before,
+      // and never as a placeholder.
+    },
+    onError: () => {
+      setNameError("召喚に失敗しました。もう一度試してください。");
+      setPhase("idle");
+    },
+  });
+
+  // Illustration-first reveal: while the summoned card's
+  // real picture is still being generated, the summon
+  // stays in its materialize phase — the card is output
+  // only after the illustration has loaded, or after
+  // generation has definitively failed (the revealed card
+  // then shows the failure veil). There is deliberately
+  // no time-based fallback: a card is never output early
+  // with a placeholder, however long generation takes.
+  useEffect(() => {
+    if (phase !== "materialize" || !summoned) return;
+    const c = summoned.card;
+    const artReady =
+      c.classId === "item" ||
+      !!c.artUrl ||
+      !!(c.appearance as Appearance).species ||
+      artFailed;
+    if (artReady) {
+      setPhase("revealed");
+    }
+  }, [phase, summoned, artFailed]);
+
+  const sePlayedForRef = useRef<number | null>(null);
+  useEffect(() => {
+    if (phase === "revealed" && summoned && sePlayedForRef.current !== summoned.card.id) {
+      sePlayedForRef.current = summoned.card.id;
+      // Land on the very top of the card first (player report
+      // 2026-12-12: it opened slightly scrolled, half-hearted).
+      document.querySelector(".summon-screen")?.scrollTo({ top: 0 });
+      window.scrollTo({ top: 0 });
+      playAcquisitionSe(summoned.card.rarity, summoned.alreadyOwned);
+      // 高田健志 summoned through any alias / candidate pick:
+      // if the press-start did not take (name variant, muted
+      // element, BGM race), start his theme at the reveal of
+      // this same summon — never at any other time.
+      if (isTakadaCard(summoned.card) && !isTakadaThemePlaying()) playTakadaTheme();
+    }
+    if (phase === "idle") sePlayedForRef.current = null;
+  }, [phase, summoned]);
+
+  async function submit() {
+    const n = name.trim();
+    if (!n) {
+      setNameError("名前を入力してください");
+      return;
+    }
+    // 高田健志's theme starts with this very press, and only
+    // when one of his names is being summoned. Any other name
+    // never touches the theme audio at all.
+    if (TAKADA_NAMES.some((t) => t.replace(/\s/g, "") === n.replace(/\s/g, ""))) playTakadaTheme();
+    playSummonChargeSe();
+    setNameError(null);
+    setPreview(false);
+    setSummoned(null);
+    setSummonChoices(null);
+    setArtFailed(false);
+    artAttemptsRef.current = 0;
+    // Name collisions across works: when the typed name
+    // belongs to fixed characters from more than one work,
+    // the work titles float above the summoning circle and
+    // the player picks which one to summon before anything
+    // is generated.
+    if (summonKind === "monster" && mode === "name") {
+      try {
+        const res = await api.summonCandidates({ name: n });
+        if (res.candidates.length >= 2) {
+          setSummonChoices({ name: n, candidates: res.candidates });
+          setPhase("idle");
+          return;
+        }
+      } catch {
+        // If the check itself fails, summon as before.
+      }
+    }
+    setPhase("charge");
+    summon.mutate(n);
+  }
+
+  function pickCandidate(candidateName: string) {
+    playSummonChargeSe();
+    setSummonChoices(null);
+    setPhase("charge");
+    summon.mutate(candidateName);
+  }
+
+  function reset() {
+    setPhase("idle");
+    setPreview(false);
+    setShowDetail(false);
+    setSummoned(null);
+    setSummonChoices(null);
+    setName("");
+  }
+
+  const accent = summoned
+    ? summoned.card.rarity === "normal" || summoned.card.rarity === "rare"
+      ? (ELEMENT_COLORS[summoned.card.elementId] ?? "#38bdf8")
+      : summoned.card.scene.effectColor
+    : "#38bdf8";
+
+  return (
+    <div className="summon-screen relative px-4">
+      {/* Exciting summon backdrop: rotating rays, twinkling
+          dot stars, spotlight cones and a glowing floor ring
+          behind everything (pure decoration). */}
+
+      {!(phase === "revealed" && summoned) && (
+        <div className="summon-chart-row relative z-20">
+          <button
+            type="button"
+            onClick={() => setChartOpen((o) => !o)}
+            aria-expanded={chartOpen}
+            aria-label={chartOpen ? "タイプ相性図を閉じる" : "タイプ相性図を開く"}
+            className="dot-chip-btn min-h-[32px] rounded-full px-4 font-dot text-[12px] text-[#cfe0ff]"
+            style={{ background: "rgba(10,15,34,0.88)", border: "1px solid #26336b" }}
+          >
+            相性表 {chartOpen ? "▴" : "▾"}
+          </button>
+          {chartOpen && createPortal(
+            // One-screen overlay (player report 2026-12-15:
+            // the dropdown ran off the bottom of the summon
+            // screen and was clipped). Centred in the whole
+            // viewport, capped to its height, so every row
+            // is visible at once; tap outside to close.
+            <div
+              className="fixed inset-0 z-50 flex items-center justify-center px-2 py-2"
+              role="dialog"
+              aria-modal="true"
+              aria-label="属性相性表"
+              style={{ background: "rgba(4,6,16,0.72)", touchAction: "pan-y" }}
+              onClick={() => setChartOpen(false)}
+            >
+              <div onClick={(e) => e.stopPropagation()}>
+                <TypeChart onClose={() => setChartOpen(false)} />
+              </div>
+            </div>,
+            document.body,
+          )}
+        </div>
+      )}
+      {/* PC only (see theme.css): the right of the summon
+          screen is the favourite-card showcase alone, full
+          height from near the top to just above the bottom
+          nav (player request 2026-12-15: the player name /
+          avatar plate that sat above it is gone — the top
+          bar's top-left plate is the only one). The artwork
+          alone is the display, no card frame or stats. On
+          phones this stays hidden. */}
+      {!(phase === "revealed" && summoned) && (
+        <div className="summon-side-panel">
+          {/* Favourite card showcase: the whole card, picked
+              from the collection frame. */}
+          <section className="summon-showcase-panel" aria-label="お気に入りカードの飾り">
+            {showcaseCard ? (
+              // The card itself, whole (player request
+              // 2026-12-15), at plain card size: the frame is
+              // exactly one card (5:7), never a tall slab.
+              <>
+                <div className="summon-showcase-cardwrap">
+                  <div className="summon-showcase-card">
+                    <CardView fighter={showcaseCard} compact />
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={openShowcasePicker}
+                  aria-label="飾るお気に入りカードをコレクションから選ぶ"
+                  className="summon-showcase-change font-dot rounded-full px-4 py-1.5 text-[12px] text-[#cfe0ff]"
+                  style={{ background: "rgba(10,15,34,0.88)", border: "1px solid #26336b" }}
+                >
+                  変更
+                </button>
+              </>
+            ) : (
+              // Empty slot: one card-sized frame with a
+              // single ＋ in the middle (player request
+              // 2026-12-15) — tap it to pick a card.
+              <button
+                type="button"
+                onClick={openShowcasePicker}
+                aria-label="飾るお気に入りカードをコレクションから選ぶ"
+                className="summon-showcase-empty"
+              >
+                <span aria-hidden="true" className="summon-showcase-plus">＋</span>
+              </button>
+            )}
+          </section>
+        </div>
+      )}
+
+      {showcasePickerOpen && createPortal(
+        <div
+          className="summon-picker-overlay fixed inset-0 z-50 flex items-center justify-center px-3 py-4 sm:px-6"
+          role="dialog"
+          aria-modal="true"
+          aria-label="コレクションから飾るお気に入りカードを選ぶ"
+          style={{ background: "rgba(4,6,16,0.88)", touchAction: "pan-y" }}
+          onClick={() => setShowcasePickerOpen(false)}
+        >
+          {/* The collection opens as its own framed window
+              over the summon screen (player request
+              2026-12-15): album header, ★/all toggle, name
+              search and the parchment card album inside one
+              separate frame — tap a card to display it on
+              the summon screen's right side. */}
+          <div
+            className="flex max-h-full w-full max-w-4xl flex-col overflow-hidden rounded-3xl"
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              background: "linear-gradient(180deg,#141e4d,#0a0f2c)",
+              border: "2px solid rgba(244,201,47,0.65)",
+              boxShadow: "0 24px 70px rgba(0,0,0,0.75), inset 0 1px 0 rgba(255,255,255,0.18)",
+            }}
+          >
+            <div className="flex flex-wrap items-center gap-2 px-4 pb-3 pt-4 sm:px-5">
+              <h2 className="font-dot text-[22px] text-white" style={{ textShadow: "0 3px 0 rgba(0,0,0,0.55)" }}>
+                コレクション
+              </h2>
+              <span
+                className="font-dot rounded-full px-3 py-1 text-[13px]"
+                style={{
+                  color: "#2a1c00",
+                  background: "linear-gradient(180deg,#ffe98a,#f4c92f)",
+                  boxShadow: "0 2px 8px rgba(244,201,47,0.45), inset 0 1px 0 rgba(255,255,255,0.7)",
+                }}
+              >
+                全{cards.length}枚
+              </span>
+              <p className="w-full text-[12.5px] text-[#9fb2d8] sm:w-auto sm:flex-1">
+                召喚画面の右側に飾るカードを選ぼう。選んだカードは★お気に入りになるよ。
+              </p>
+              <button
+                type="button"
+                onClick={() => setShowcasePickerOpen(false)}
+                aria-label="コレクションを閉じる"
+                className="font-dot shrink-0 rounded-full px-4 py-2 text-[13px] text-[#cfe0ff]"
+                style={{ background: "rgba(10,15,34,0.88)", border: "1px solid #26336b" }}
+              >
+                ✕ 閉じる
+              </button>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 px-4 pb-3 sm:px-5">
+              <div className="flex gap-1.5" role="tablist" aria-label="表示するカード">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={pickerFavOnly}
+                  onClick={() => { setPickerFavOnly(true); setPickerLimit(72); }}
+                  className="font-dot min-h-[36px] rounded-full px-4 text-[13.5px]"
+                  style={{
+                    background: pickerFavOnly ? "linear-gradient(180deg,#ffe98a,#f4c92f)" : "rgba(10,15,34,0.88)",
+                    color: pickerFavOnly ? "#2a1c00" : "#cfe0ff",
+                    border: "1px solid #26336b",
+                    fontWeight: pickerFavOnly ? 800 : 400,
+                  }}
+                >
+                  ★ お気に入り {favoriteCards.length}
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={!pickerFavOnly}
+                  onClick={() => { setPickerFavOnly(false); setPickerLimit(72); }}
+                  className="font-dot min-h-[36px] rounded-full px-4 text-[13.5px]"
+                  style={{
+                    background: !pickerFavOnly ? "#38bdf8" : "rgba(10,15,34,0.88)",
+                    color: !pickerFavOnly ? "#06283f" : "#cfe0ff",
+                    border: "1px solid #26336b",
+                    fontWeight: !pickerFavOnly ? 800 : 400,
+                  }}
+                >
+                  全部 {cards.length}
+                </button>
+              </div>
+              <input
+                type="search"
+                value={pickerQuery}
+                onChange={(e) => { setPickerQuery(e.target.value); setPickerLimit(72); }}
+                placeholder="名前で探す"
+                aria-label="飾るカードを名前で探す"
+                className="font-dot min-h-[36px] min-w-0 flex-1 rounded-full px-4 text-[14px] text-white outline-none placeholder:text-[#5f7fb8]"
+                style={{ background: "rgba(10,15,34,0.88)", border: "1px solid #26336b", caretColor: "#38bdf8" }}
+              />
+              {showcaseId != null && (
+                <button
+                  type="button"
+                  onClick={() => pickShowcase(null)}
+                  className="font-dot shrink-0 rounded-full px-4 py-2 text-[12.5px] text-[#cfe0ff]"
+                  style={{ background: "rgba(10,15,34,0.88)", border: "1px solid #26336b" }}
+                >
+                  飾るのをやめる
+                </button>
+              )}
+            </div>
+            <div
+              className="min-h-0 flex-1 overflow-y-auto px-3 py-3 sm:px-4"
+              style={{
+                background:
+                  "linear-gradient(90deg,#e6d3a3 0%,#f7ecd2 46%,#d9c491 50%,#f7ecd2 54%,#e6d3a3 100%)",
+                boxShadow: "inset 0 0 24px rgba(120,85,20,0.35)",
+                touchAction: "pan-y",
+              }}
+            >
+              {pickerCards.length === 0 ? (
+                <p className="font-dot py-16 text-center text-[15px] font-bold text-[#8a6d3a]">
+                  {pickerQuery.trim()
+                    ? "その名前のカードはない"
+                    : pickerFavOnly
+                      ? "お気に入りはまだない。「全部」から選ぶと★が付くよ。"
+                      : "カードがまだない。まずは召喚してみよう。"}
+                </p>
+              ) : (
+                <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6">
+                  {pickerCards.slice(0, pickerLimit).map((c) => {
+                    const selected = showcaseId === c.id;
+                    return (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={() => pickShowcase(c.id)}
+                        aria-label={`${c.name}を召喚画面の右側に飾る`}
+                        aria-pressed={selected}
+                        className="relative block w-full transition-transform duration-150 active:scale-95"
+                      >
+                        <CardTile fighter={c} selected={selected} />
+                        {favoriteIds.has(c.id) && (
+                          <span
+                            aria-hidden="true"
+                            className="absolute right-1 top-7 z-20 flex h-5 w-5 items-center justify-center rounded-full text-[11px]"
+                            style={{
+                              background: "linear-gradient(180deg,#ffe98a,#f4c92f)",
+                              color: "#7a5200",
+                              border: "1.5px solid #0b0f22",
+                              boxShadow: "0 2px 6px rgba(0,0,0,0.45), 0 0 8px rgba(244,201,47,0.7)",
+                            }}
+                          >
+                            ★
+                          </span>
+                        )}
+                        {selected && (
+                          <span
+                            aria-hidden="true"
+                            className="font-dot absolute bottom-1.5 right-1.5 z-20 flex h-6 w-6 items-center justify-center rounded-full text-[13px] font-bold text-[#2a1c00]"
+                            style={{ background: "#ffd76a", border: "1.5px solid #0b0f22" }}
+                          >
+                            ✓
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+              {pickerCards.length > pickerLimit && (
+                <button
+                  type="button"
+                  onClick={() => setPickerLimit((n) => n + 72)}
+                  className="font-dot mx-auto mt-4 block min-h-[42px] rounded-full px-6 text-[13.5px] font-bold text-white"
+                  style={{ background: "linear-gradient(180deg,#4da33f,#2e6b24)", border: "2px solid #1d4716" }}
+                >
+                  もっと見る（あと{pickerCards.length - pickerLimit}枚）
+                </button>
+              )}
+            </div>
+          </div>
+        </div>,
+        document.body,
+      )}
+      {!(phase === "revealed" && summoned) && (
+      <div className="summon-stage relative flex flex-col items-center pt-1">
+        {summonChoices && (
+          <div className="absolute inset-x-0 top-1 z-30 flex flex-col items-center gap-2">
+            <p
+              className="font-dot rounded-full px-4 py-1 text-[14px] text-[#ffe95e]"
+              style={{ background: "rgba(10,15,34,0.88)", border: "1px solid #a87b14" }}
+            >
+              どちらの「{summonChoices.name}」を召喚する？
+            </p>
+            <div className="flex flex-wrap items-start justify-center gap-3 px-2 pt-1">
+              {summonChoices.candidates.map((c, i) => (
+                <button
+                  key={c.name}
+                  type="button"
+                  onClick={() => pickCandidate(c.name)}
+                  aria-label={`${c.work}の${c.name}を召喚する`}
+                  className="font-dot rounded-2xl px-4 py-3 text-[16px] font-bold text-white shadow-[0_10px_24px_rgba(0,0,0,0.5)]"
+                  style={{
+                    background: "linear-gradient(180deg,#3d5a99,#1d2c5c 60%,#101a3d)",
+                    border: "2px solid #9adcff",
+                    animation: `floaty 2.8s ease-in-out ${i * 0.5}s infinite`,
+                  }}
+                >
+                  {c.work}
+                  <span className="mt-0.5 block text-[11px] font-normal text-[#9fb2d8]">{c.name}</span>
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => setSummonChoices(null)}
+              className="font-dot mt-1 rounded-full px-4 py-1 text-[12px] text-[#9fb2d8]"
+              style={{ background: "rgba(10,15,34,0.88)", border: "1px solid #26336b" }}
+            >
+              やめる
+            </button>
+          </div>
+        )}
+        <div
+          className="pointer-events-none absolute left-1/2 top-10 h-56 w-24 -translate-x-1/2 rounded-full"
+          style={{
+            background: "linear-gradient(to top, rgba(56,189,248,0.30), rgba(56,189,248,0.02))",
+            filter: "blur(6px)",
+            opacity: phase === "idle" ? 0.25 : 1,
+            transition: "opacity 0.6s",
+          }}
+        />
+        <div className="summon-stage-box relative mt-1 w-[250px]">
+          {phase === "materialize" && summoned && (
+            <div
+              className="absolute inset-x-0 bottom-6 flex justify-center"
+              style={{ animation: "materialize 1s steps(12) both" }}
+            >
+              {/* The materializing figure is the card's
+                  real illustration — its generated picture
+                  or its built-in full art — never the
+                  procedural placeholder sprite. A card
+                  whose picture could not be made shows
+                  only the light and particles instead. */}
+              {(() => {
+                const species = (summoned.card.appearance as Appearance).species ?? "";
+                const builtIn = species ? FULL_CARD_ART[species] : undefined;
+                const src = builtIn?.src ?? summoned.card.artUrl;
+                return src ? (
+                  <img
+                    src={src}
+                    alt=""
+                    className="h-44 w-auto rounded-lg object-contain"
+                    style={builtIn ? { objectPosition: builtIn.objectPosition } : undefined}
+                  />
+                ) : null;
+              })()}
+            </div>
+          )}
+          {phase === "materialize" &&
+            particles.map((p) => (
+              <span
+                key={p.id}
+                className="absolute bottom-4 rounded-[2px] bg-[#9adcff]"
+                style={{
+                  left: `${p.left}%`,
+                  width: p.size,
+                  height: p.size,
+                  animation: `rise-particle 1s ease-out ${p.delay}s infinite`,
+                  boxShadow: "0 0 6px #38bdf8",
+                }}
+              />
+            ))}
+          {phase === "charge" && (
+            <p
+              className="absolute inset-x-0 bottom-20 whitespace-nowrap text-center font-dot text-[18px] text-[#9adcff]"
+              style={{ writingMode: "horizontal-tb" }}
+            >
+              召喚中…
+            </p>
+          )}
+        </div>
+        {(phase === "charge" || phase === "materialize") &&
+          [0, 1, 2].map((i) => (
+            <span
+              key={i}
+              aria-hidden="true"
+              className="charge-ring"
+              style={{
+                width: 230,
+                height: 230,
+                border: `3px solid ${accent}`,
+                boxShadow: `0 0 22px ${accent}, inset 0 0 22px ${accent}66`,
+                animationDelay: `${i * 0.38}s`,
+              }}
+            />
+          ))}
+        <div className="summon-circle-wrap summon-circle-scale" style={{ transform: "perspective(340px) rotateX(58deg)" }}>
+          <MagicCircle size={250} color={accent} />
+        </div>
+      </div>
+      )}
+
+      {!(phase === "revealed" && summoned) && (
+        <div className="summon-mode-tabs mx-auto mt-1 flex w-full max-w-sm gap-2 md:max-w-[600px]" role="tablist" aria-label="召喚方法">
+          {(
+            [
+              { id: "name", label: "名前召喚" },
+              { id: "code", label: "コード召喚" },
+            ] as const
+          ).map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={mode === t.id}
+              onClick={() => setMode(t.id)}
+              className="dot-chip-btn min-h-[38px] flex-1 rounded-xl font-dot text-[15px]"
+              style={{
+                background: mode === t.id ? "#38bdf8" : "#101736",
+                color: mode === t.id ? "#06283f" : "#7d8db0",
+                border: "1px solid #26336b",
+              }}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {phase === "revealed" && summoned ? (
+        <div
+          className={`summon-reveal relative mx-auto mt-1 w-full summon-reveal--detail`}
+          style={{
+            // After a summon, ONLY the card (and its action
+            // buttons) is on screen, sized so the whole thing
+            // fits the viewport with no scrolling: the width is
+            // capped by the height the card may take (5:7) —
+            // see .summon-reveal in theme.css, which grows the
+            // card much larger on desktop screens.
+          }}
+          {...(preview
+            ? { role: "button" as const, "aria-label": "プレビューを閉じる" }
+            : {})}
+          onClick={() => {
+            // The revealed sheet is the same box in both modes
+            // and the card always sits at its top, so toggling
+            // the preview never moves the card — the same rule
+            // the collection detail follows. In preview a tap
+            // anywhere returns to the summon result.
+            if (preview) setPreview(false);
+          }}
+        >
+          {/* Acquisition celebration (never in preview): rotating
+              rarity rays, a white flash, falling dot confetti
+              and the card flipping in — the rarer the card,
+              the louder the party. */}
+          {!preview && (
+            <AcquisitionCelebration card={summoned.card} alreadyOwned={summoned.alreadyOwned} />
+          )}
+          <div className="summon-reveal-row flex flex-col items-center gap-3 sm:flex-row sm:items-start sm:gap-2">
+          <div className="summon-reveal-cardcol w-full max-w-[min(97vw,470px)] sm:min-w-0 sm:max-w-none sm:flex-1">
+          {/* Preview shows the card alone: the bare card face
+              (frame and illustration only) — no HP, no stats,
+              no skill banners, no buttons or any other UI
+              painted over or around it. */}
+          <div className={preview ? undefined : "reveal-card-in relative"}>
+          <CardView
+            tight
+            onFormChange={setFormCard}
+            fighter={summoned.card}
+            bare={preview}
+            startFused={preview && hasFusionPreview(summoned.card)}
+            wins={summoned.card.wins}
+            losses={summoned.card.losses}
+            artPending={!summoned.card.artUrl && !(summoned.card.appearance as Appearance).species}
+            artPendingFailed={artFailed}
+          />
+          </div>
+          </div>
+          {(
+            <aside className="summon-reveal-detail hidden w-full shrink-0 sm:block sm:w-[340px]">
+              <SummonCardDetail card={withForm(summoned.card, formCard)} />
+            </aside>
+          )}
+          </div>
+          {!preview && <SummonRevealStrip card={withForm(summoned.card, formCard)} />}
+          {!preview && (
+          <>
+          {summoned.alreadyOwned ? (
+            <p className="mt-2 text-center text-[13px] text-[#9fb2d8]">
+              その名前のカードはもう持っている
+            </p>
+          ) : (
+            <p className="mt-2 text-center text-[14px] font-bold text-[#3ecf5a]">
+              カードを入手した！ CP +{summoned.cpGained}
+            </p>
+          )}
+          <div className="summon-reveal-actions mx-auto mt-3 grid w-full max-w-md grid-cols-2 gap-2">
+            <button type="button" onClick={onDeck} className="min-h-[50px] rounded-xl bg-[#f4532a] text-[16px] font-bold text-white">
+              デッキ編成
+            </button>
+            <button type="button" onClick={() => void shareCard(summoned.card)} aria-label={`${summoned.card.name}をシェアする`} className="min-h-[50px] rounded-xl text-[16px] font-bold text-white" style={{ background: "linear-gradient(90deg,#f06292,#9a5cf0)" }}>
+              シェア
+            </button>
+            <button type="button" onClick={() => setPreview(true)} aria-label={`${summoned.card.name}のプレビューを見る`} className="min-h-[50px] rounded-xl text-[16px] font-bold text-white" style={{ background: "linear-gradient(180deg,#7b2fbf,#4a1d7a)" }}>
+              プレビュー
+            </button>
+            <button type="button" onClick={reset} className="min-h-[50px] rounded-xl bg-[#1d2c5c] text-[16px] font-bold text-white">
+              もう一度召喚
+            </button>
+          </div>
+          </>
+          )}
+        </div>
+      ) : mode === "code" ? (
+        <CodeSummonView onDeck={onDeck} />
+      ) : (
+        <div className="summon-name-form mx-auto mt-1 w-full max-w-sm md:max-w-[600px]">
+          <label
+            htmlFor="summon-name"
+            className="flex items-center gap-2 font-dot text-[14px] tracking-[0.25em] text-[#9adcff]"
+          >
+            <span
+              aria-hidden="true"
+              style={{ width: 7, height: 7, background: "#f4c92f", boxShadow: "2px 2px 0 #b8860b" }}
+            />
+            名前
+            <span
+              aria-hidden="true"
+              style={{ width: 7, height: 7, background: "#38bdf8", boxShadow: "2px 2px 0 #1d6fa5" }}
+            />
+          </label>
+          <div className="dot-name-field mt-1">
+            <span aria-hidden="true" className="dot-name-arrow">
+              ▶
+            </span>
+            <input
+              id="summon-name"
+              {...FIELDS.generateCard.name}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") submit();
+              }}
+              placeholder="例：たろう、ドラゴン、すし"
+              className="font-dot min-w-0 flex-1 bg-transparent text-[18px] tracking-[0.08em] text-white outline-none placeholder:text-[#5f7fb8]"
+              style={{ caretColor: "#38bdf8" }}
+            />
+            <span
+              aria-hidden="true"
+              style={{
+                width: 8,
+                height: 8,
+                flexShrink: 0,
+                background: "#f06292",
+                boxShadow: "2px 2px 0 rgba(0,0,0,0.45)",
+                animation: "twinkle 1.6s ease-in-out infinite",
+              }}
+            />
+            <span
+              aria-hidden="true"
+              style={{
+                width: 6,
+                height: 6,
+                flexShrink: 0,
+                background: "#3ecf5a",
+                boxShadow: "2px 2px 0 rgba(0,0,0,0.45)",
+                animation: "twinkle 1.6s ease-in-out 0.55s infinite",
+              }}
+            />
+          </div>
+          {nameError && <p className="mt-1 text-[12px] text-[#f28a8a]">{nameError}</p>}
+          <div className="mt-2">
+            <div className="flex gap-1.5" role="radiogroup" aria-label="召喚の種類">
+              <button
+                type="button"
+                role="radio"
+                aria-checked={summonKind === "monster"}
+                onClick={() => setSummonKind("monster")}
+                className="dot-chip-btn min-h-[36px] flex-1 rounded-lg text-[14px] font-bold"
+                style={{
+                  background: summonKind === "monster" ? "#38bdf8" : "#101736",
+                  color: summonKind === "monster" ? "#06283f" : "#7d8db0",
+                  border: "1px solid #26336b",
+                }}
+              >
+                モンスター召喚
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={summonKind === "item"}
+                disabled={!itemUnlocked}
+                onClick={() => setSummonKind("item")}
+                className="dot-chip-btn relative min-h-[36px] flex-1 rounded-lg text-[14px] font-bold disabled:opacity-70"
+                style={{
+                  background: summonKind === "item" ? "#f4c92f" : "#101736",
+                  color: summonKind === "item" ? "#2a1c00" : "#aebadd",
+                  border: "1px solid #26336b",
+                }}
+              >
+                <span className="relative z-[2]">アイテム召喚</span>
+                {!itemUnlocked && (
+                  <span aria-hidden="true" className="dot-chain-cross z-[1]">
+                    <span className="dot-chain-bar dot-chain-bar--a" />
+                    <span className="dot-chain-bar dot-chain-bar--b" />
+                    <span className="dot-chain-knot" />
+                  </span>
+                )}
+              </button>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={submit}
+            onPointerDown={() => setSummonPress(true)}
+            onPointerUp={() => setSummonPress(false)}
+            onPointerLeave={() => setSummonPress(false)}
+            onPointerCancel={() => setSummonPress(false)}
+            onBlur={() => setSummonPress(false)}
+            disabled={phase === "charge" || phase === "materialize" || summon.isPending}
+            className={`dot-summon-btn mt-2${summonPress ? " is-pressing" : ""}`}
+            aria-label={phase === "charge" || phase === "materialize" || summon.isPending ? "召喚中" : "召喚する"}
+          >
+            <span aria-hidden="true" className="dot-summon-spark" />
+            <span>{phase === "charge" || phase === "materialize" || summon.isPending ? "召喚中…" : "召喚する"}</span>
+            <span aria-hidden="true" className="dot-summon-spark dot-summon-spark--gold" />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+
+// ---- Card sort & filter (shared by コレクション / デッキ編成) ----
+// Wide conditions: free text (name / epithet / skill / ability),
+// rarity, element (main or sub), class, and trait toggles
+// （回復・蘇生持ち / 全体技持ち / アビリティあり）, plus sorting
+// by 入手順 / 名前 / HP / こうげき / すばやさ / 技威力 /
+// レアリティ / 勝利数 in either direction.
+type SortKey = "new" | "name" | "hp" | "atk" | "spd" | "power" | "rarity" | "wins";
+type CardFilterState = {
+  query: string;
+  rarities: string[];
+  elements: string[];
+  classes: string[];
+  healOnly: boolean;
+  allTargetOnly: boolean;
+  abilityOnly: boolean;
+  favOnly: boolean;
+  sort: SortKey;
+  dir: 1 | -1;
+};
+const EMPTY_FILTER: CardFilterState = {
+  query: "",
+  rarities: [],
+  elements: [],
+  classes: [],
+  healOnly: false,
+  allTargetOnly: false,
+  abilityOnly: false,
+  favOnly: false,
+  sort: "new",
+  dir: -1,
+};
+const RARITY_ORDER: Record<string, number> = {
+  normal: 0, rare: 1, sr: 2, super: 3, ultra: 4, legend: 5, sp: 6, splr: 7,
+};
+function filterActiveCount(f: CardFilterState): number {
+  return (
+    (f.query.trim() ? 1 : 0) +
+    f.rarities.length +
+    f.elements.length +
+    f.classes.length +
+    (f.healOnly ? 1 : 0) +
+    (f.allTargetOnly ? 1 : 0) +
+    (f.abilityOnly ? 1 : 0) +
+    (f.favOnly ? 1 : 0)
+  );
+}
+function applyCardFilter(cards: Card[], f: CardFilterState, favorites?: ReadonlySet<number>): Card[] {
+  const q = f.query.trim();
+  const out = cards.filter((c) => {
+    if (q) {
+      const hay = [c.name, c.epithet, c.skill1Name, c.skill2Name, c.abilityName ?? "", ELEMENT_NAMES[c.elementId] ?? "", c.subElementId ? (ELEMENT_NAMES[c.subElementId] ?? "") : "", RARITY_LABEL[c.rarity] ?? "", CLASS_NAMES[c.classId] ?? ""].join(" ");
+      if (!hay.includes(q)) return false;
+    }
+    if (f.rarities.length && !f.rarities.includes(c.rarity)) return false;
+    if (
+      f.elements.length &&
+      !f.elements.includes(c.elementId) &&
+      !(c.subElementId && f.elements.includes(c.subElementId))
+    )
+      return false;
+    if (f.classes.length && !f.classes.includes(c.classId)) return false;
+    if (
+      f.healOnly &&
+      !isHealSkill(c.skill1Name) &&
+      !isHealSkill(c.skill2Name) &&
+      !isReviveSkill(c.skill1Name) &&
+      !isReviveSkill(c.skill2Name)
+    )
+      return false;
+    if (f.allTargetOnly) {
+      const species = (c.appearance as Appearance).species;
+      if (
+        skillScopeMarkFor(c.skill1Name, species) !== "全" &&
+        skillScopeMarkFor(c.skill2Name, species) !== "全"
+      )
+        return false;
+    }
+    if (f.abilityOnly && !c.abilityName) return false;
+    if (f.favOnly && !(favorites?.has(c.id))) return false;
+    return true;
+  });
+  const keyOf = (c: Card): number | string => {
+    switch (f.sort) {
+      case "name": return c.name;
+      case "hp": return c.hp;
+      case "atk": return c.atk;
+      case "spd": return c.spd;
+      case "power": return c.skill1Power + c.skill2Power;
+      case "rarity": return RARITY_ORDER[c.rarity] ?? 0;
+      case "wins": return c.wins;
+      default: return c.id;
+    }
+  };
+  return out.sort((a, b) => {
+    const ka = keyOf(a);
+    const kb = keyOf(b);
+    const cmp =
+      typeof ka === "string" && typeof kb === "string"
+        ? ka.localeCompare(kb, "ja")
+        : Number(ka) - Number(kb);
+    return cmp * f.dir || b.id - a.id;
+  });
+}
+
+function CardFilterBar({
+  cards,
+  value,
+  onChange,
+  resultCount,
+}: {
+  cards: Card[];
+  value: CardFilterState;
+  onChange: (f: CardFilterState) => void;
+  resultCount: number;
+}) {
+  const [open, setOpen] = useState(false);
+  const active = filterActiveCount(value);
+  const present = (pick: (c: Card) => (string | null | undefined)[]) => {
+    const seen = new Set<string>();
+    for (const c of cards) for (const v of pick(c)) if (v) seen.add(v);
+    return [...seen];
+  };
+  const rarities = present((c) => [c.rarity]).sort(
+    (a, b) => (RARITY_ORDER[b] ?? 0) - (RARITY_ORDER[a] ?? 0),
+  );
+  const elements = present((c) => [c.elementId, c.subElementId]);
+  const classes = present((c) => [c.classId]);
+  const toggleIn = (list: string[], v: string) =>
+    list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
+  const chip = (label: string, on: boolean, onClick: () => void, color?: string) => (
+    <button
+      key={label}
+      type="button"
+      aria-pressed={on}
+      aria-label={`${label}で絞り込む`}
+      onClick={onClick}
+      className="min-h-[32px] rounded-full px-2.5 font-dot text-[12px]"
+      style={{
+        background: on ? (color ?? "#38bdf8") : "#101736",
+        color: on ? "#0a0f24" : "#9fb2d8",
+        border: `1px solid ${on ? (color ?? "#38bdf8") : "#26336b"}`,
+        fontWeight: on ? 800 : 400,
+      }}
+    >
+      {label}
+    </button>
+  );
+  const sortOptions: { id: SortKey; label: string }[] = [
+    { id: "new", label: "入手順" },
+    { id: "name", label: "名前" },
+    { id: "hp", label: "HP" },
+    { id: "atk", label: "こうげき" },
+    { id: "spd", label: "すばやさ" },
+    { id: "power", label: "技威力合計" },
+    { id: "rarity", label: "レアリティ" },
+    { id: "wins", label: "勝利数" },
+  ];
+  return (
+    <div className="mb-3">
+      <div className="flex gap-2">
+        <input
+          type="search"
+          value={value.query}
+          onChange={(e) => onChange({ ...value, query: e.target.value })}
+          placeholder="名前・二つ名・技・アビリティで検索"
+          aria-label="カードを検索"
+          className="min-h-[42px] min-w-0 flex-1 rounded-xl px-3 text-[14px] text-white placeholder:text-[#5f7099]"
+          style={{ background: "#101736", border: "1px solid #26336b" }}
+        />
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-label="絞り込みと並び替えを開く"
+          onClick={() => setOpen((o) => !o)}
+          className="min-h-[42px] shrink-0 rounded-xl px-3 font-dot text-[13px]"
+          style={{
+            background: active ? "#f4c92f" : "#101736",
+            color: active ? "#2a1c00" : "#9fb2d8",
+            border: `1px solid ${active ? "#f4c92f" : "#26336b"}`,
+          }}
+        >
+          絞り込み{active ? ` ${active}` : ""} {open ? "▴" : "▾"}
+        </button>
+      </div>
+      {open && (
+        <div
+          className="mt-2 rounded-2xl p-3"
+          style={{ background: "rgba(10,15,34,0.92)", border: "1px solid #26336b" }}
+        >
+          <p className="font-dot text-[12px] text-[#7d8db0]">並び替え（{resultCount}枚表示中）</p>
+          <div className="mt-1.5 flex flex-wrap gap-1.5">
+            {sortOptions.map((o) =>
+              chip(o.label, value.sort === o.id, () => onChange({ ...value, sort: o.id }), "#7ac7ff"),
+            )}
+            <button
+              type="button"
+              aria-label={value.dir === -1 ? "降順。押すと昇順" : "昇順。押すと降順"}
+              onClick={() => onChange({ ...value, dir: value.dir === -1 ? 1 : -1 })}
+              className="min-h-[32px] rounded-full px-2.5 font-dot text-[12px] font-bold"
+              style={{ background: "#1d2c5c", color: "#cfe0ff", border: "1px solid #38bdf8" }}
+            >
+              {value.dir === -1 ? "降順 ↓" : "昇順 ↑"}
+            </button>
+          </div>
+          <p className="mt-3 font-dot text-[12px] text-[#7d8db0]">レアリティ</p>
+          <div className="mt-1.5 flex flex-wrap gap-1.5">
+            {rarities.map((r) =>
+              chip(RARITY_LABEL[r] ?? r, value.rarities.includes(r), () =>
+                onChange({ ...value, rarities: toggleIn(value.rarities, r) }),
+                RARITY_COLOR[r],
+              ),
+            )}
+          </div>
+          <p className="mt-3 font-dot text-[12px] text-[#7d8db0]">属性（メイン・サブ）</p>
+          <div className="mt-1.5 flex flex-wrap gap-1.5">
+            {elements.map((el) =>
+              chip(ELEMENT_NAMES[el] ?? el, value.elements.includes(el), () =>
+                onChange({ ...value, elements: toggleIn(value.elements, el) }),
+                ELEMENT_COLORS[el],
+              ),
+            )}
+          </div>
+          <p className="mt-3 font-dot text-[12px] text-[#7d8db0]">種類</p>
+          <div className="mt-1.5 flex flex-wrap gap-1.5">
+            {classes.map((cl) =>
+              chip(CLASS_NAMES[cl] ?? cl, value.classes.includes(cl), () =>
+                onChange({ ...value, classes: toggleIn(value.classes, cl) }),
+              ),
+            )}
+          </div>
+          <p className="mt-3 font-dot text-[12px] text-[#7d8db0]">特徴</p>
+          <div className="mt-1.5 flex flex-wrap gap-1.5">
+            {chip("回復・蘇生持ち", value.healOnly, () => onChange({ ...value, healOnly: !value.healOnly }), "#b5e048")}
+            {chip("全体技持ち", value.allTargetOnly, () => onChange({ ...value, allTargetOnly: !value.allTargetOnly }), "#f49ac1")}
+            {chip("アビリティあり", value.abilityOnly, () => onChange({ ...value, abilityOnly: !value.abilityOnly }), "#a3cc2e")}
+          </div>
+          {active > 0 && (
+            <button
+              type="button"
+              onClick={() => onChange({ ...EMPTY_FILTER, sort: value.sort, dir: value.dir })}
+              className="mt-3 min-h-[36px] w-full rounded-xl font-dot text-[13px] font-bold text-white"
+              style={{ background: "#1d2c5c", border: "1px solid #26336b" }}
+            >
+              絞り込みをリセット
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+type AlbumTab = "monster" | "item" | "sp";
+
+// ---- Collection joy helpers ----------------------------------
+// Favourites live on this device only (localStorage): a ★ the
+// player can pin on the cards they love, then filter to just
+// those when the collection grows past easy browsing.
+const FAVORITES_KEY = "nda-favorites-v1";
+function loadFavorites(): Set<number> {
+  try {
+    const raw = window.localStorage.getItem(FAVORITES_KEY);
+    const arr = raw ? (JSON.parse(raw) as unknown) : [];
+    return new Set(Array.isArray(arr) ? arr.filter((n): n is number => typeof n === "number") : []);
+  } catch {
+    return new Set();
+  }
+}
+function saveFavorites(favs: ReadonlySet<number>) {
+  try {
+    window.localStorage.setItem(FAVORITES_KEY, JSON.stringify([...favs]));
+  } catch {
+    // Storage unavailable; favourites just won't persist.
+  }
+}
+
+// Collection milestones: the next round number to chase, so
+// every new card visibly moves the bar.
+const COLLECTION_MILESTONES = [10, 25, 50, 75, 100, 150, 200, 250, 300, 400, 500, 750, 1000];
+function milestoneFor(count: number): { prev: number; next: number | null; pct: number } {
+  const next = COLLECTION_MILESTONES.find((m) => count < m) ?? null;
+  const prev = [...COLLECTION_MILESTONES].reverse().find((m) => count >= m) ?? 0;
+  const pct = next ? Math.min(100, Math.round(((count - prev) / (next - prev)) * 100)) : 100;
+  return { prev, next, pct };
+}
+
+// The canonical element set for the 属性コレクション: legacy
+// ids (fire / forest / holy) fold into their modern twins so
+// the coverage count never double-counts one element.
+const CANONICAL_ELEMENTS = [
+  "normal", "flame", "water", "wind", "leaf", "thunder", "light",
+  "psycho", "dark", "metal", "lovely", "horror", "brave", "battle",
+  "faker", "creepy", "dragon", "earth", "ice",
+];
+function canonicalElement(id: string): string {
+  if (id === "fire") return "flame";
+  if (id === "forest") return "leaf";
+  if (id === "holy") return "light";
+  return id;
+}
+function ownedElements(cards: Card[]): Set<string> {
+  const owned = new Set<string>();
+  for (const c of cards) {
+    if (c.classId === "item") continue;
+    owned.add(canonicalElement(c.elementId));
+    if (c.subElementId) owned.add(canonicalElement(c.subElementId));
+  }
+  return owned;
+}
+
+// The milestone progress bar shared by the カード hub and the
+// collection: how far the haul has come and what is next.
+function MilestoneBar({ count }: { count: number }) {
+  const { next, pct } = milestoneFor(count);
+  return (
+    <div aria-label={next ? `次の節目${next}枚まであと${next - count}枚` : "コレクションの節目をすべて達成"}>
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="font-dot text-[12px] text-[#ffe9a8]">
+          {next ? `あと${next - count}枚で ${next}枚達成！` : "節目をすべて達成！"}
+        </span>
+        <span className="font-dot text-[11px] text-[#7d8db0]">{count}枚</span>
+      </div>
+      <div
+        className="mt-1 h-2.5 overflow-hidden rounded-full"
+        style={{ background: "rgba(10,15,34,0.85)", border: "1px solid #26336b" }}
+        role="progressbar"
+        aria-valuenow={pct}
+        aria-valuemin={0}
+        aria-valuemax={100}
+      >
+        <div
+          className="h-full rounded-full transition-all duration-500"
+          style={{
+            width: `${Math.max(pct, count > 0 ? 4 : 0)}%`,
+            background: "linear-gradient(90deg,#38bdf8,#3ecf8a 55%,#f4c92f)",
+            boxShadow: "0 0 10px rgba(244,201,47,0.65)",
+          }}
+        />
+      </div>
+    </div>
+  );
+}
+
+function CollectionView({
+  cards,
+  onSummon,
+  openCard,
+}: {
+  cards: Card[];
+  onSummon?: () => void;
+  // A card picked on the カード hub (recent strip / showcase):
+  // open its detail straight away. The nonce lets the same
+  // card be opened again after closing.
+  openCard?: { id: number; nonce: number } | null;
+}) {
+  const queryClient = useQueryClient();
+  const [detailId, setDetailId] = useState<number | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [albumTab, setAlbumTab] = useState<AlbumTab>(() =>
+    cards.some((c) => c.rarity !== "sp" && c.rarity !== "splr" && c.classId !== "item")
+      ? "monster"
+      : cards.some((c) => c.rarity === "sp" || c.rarity === "splr")
+        ? "sp"
+        : "item",
+  );
+  const [filter, setFilter] = useState<CardFilterState>(EMPTY_FILTER);
+  const [page, setPage] = useState(0);
+  const [favorites, setFavorites] = useState<ReadonlySet<number>>(() => loadFavorites());
+  const toggleFavorite = (id: number) => {
+    setFavorites((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      saveFavorites(next);
+      return next;
+    });
+  };
+  // Album density (phone max ~9 cards on screen, like
+  // ポケポケ, 2026-12-12): 大きく 2 across / ふつう・たくさん
+  // 3 across — never 4 on a phone.
+  const [density, setDensity] = useState<"large" | "normal" | "many">(() => {
+    try {
+      const v = window.localStorage.getItem("nda-album-density");
+      return v === "large" || v === "many" ? v : "normal";
+    } catch {
+      return "normal";
+    }
+  });
+  const pickDensity = (d: "large" | "normal" | "many") => {
+    setDensity(d);
+    setPage(0);
+    albumScrollRef.current?.scrollTo({ left: 0 });
+    try {
+      window.localStorage.setItem("nda-album-density", d);
+    } catch {
+      // Density just won't persist.
+    }
+  };
+  const pageSize = density === "large" ? 6 : 9;
+  const gridClass =
+    density === "large"
+      ? "grid w-full shrink-0 grid-cols-2 gap-2.5 px-0.5 sm:grid-cols-3"
+      : density === "many"
+        ? "grid w-full shrink-0 grid-cols-3 gap-1.5 px-0.5 sm:grid-cols-6"
+        : "grid w-full shrink-0 grid-cols-3 gap-2 px-0.5 sm:grid-cols-4 lg:grid-cols-6";
+  const [elementsOpen, setElementsOpen] = useState(false);
+  // Phone card detail: the panel lives BELOW the card and
+  // opens/closes from a toggle (player request 2026-12-11),
+  // so the card itself gets the width. Desktop keeps the
+  // detail open on the right as before.
+  const [detailOpen, setDetailOpen] = useState(false);
+  const albumScrollRef = useRef<HTMLDivElement>(null);
+  const scrollAlbum = (dir: 1 | -1) => {
+    const el = albumScrollRef.current;
+    if (el) el.scrollBy({ left: dir * el.clientWidth, behavior: "smooth" });
+  };
+  const [copied, setCopied] = useState(false);
+  const [formCard, setFormCard] = useState<Fighter | null>(null);
+  const [preview, setPreview] = useState(false);
+  const [, setShowDetail] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [saveOpen, setSaveOpen] = useState(false);
+  const [saveJob, setSaveJob] = useState<{ bare: boolean; n: number } | null>(null);
+  const [saveError, setSaveError] = useState(false);
+  const saveCaptureRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setPreview(false);
+    setFormCard(null);
+    setShowDetail(false);
+    setShareOpen(false);
+    setSaveOpen(false);
+    setSaveError(false);
+    setConfirmDelete(false);
+    setCopied(false);
+  }, [detailId]);
+
+  // While a card detail is open the background must not move:
+  // lock page scroll behind the modal.
+  useEffect(() => {
+    if (detailId == null) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [detailId]);
+
+  useEffect(() => {
+    if (openCard) setDetailId(openCard.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openCard?.nonce]);
+
+  // PNG save: the chosen card face is rendered once off-screen
+  // in CardView's `still` mode (full face for UIあり, the bare
+  // illustration face for UIなし) and rasterised with
+  // html-to-image into a PNG blob. On phones
+  // a download link does nothing inside most app webviews, so
+  // the blob goes through the share sheet first — its
+  // 「画像を保存」 is the route into the photo library on both
+  // iPhone and Android — and only falls back to a plain
+  // download where file sharing is unavailable.
+  useEffect(() => {
+    if (!saveJob) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        await document.fonts.ready;
+        const node = saveCaptureRef.current;
+        if (!node || cancelled) return;
+        // Wait until every image inside the capture node has
+        // actually loaded — rasterising early drops the art.
+        const imgs = Array.from(node.querySelectorAll("img"));
+        await Promise.all(
+          imgs.map((img) =>
+            img.complete
+              ? Promise.resolve()
+              : new Promise<void>((res) => {
+                  img.addEventListener("load", () => res(), { once: true });
+                  img.addEventListener("error", () => res(), { once: true });
+                }),
+          ),
+        );
+        // Inline every image as a data URL before rasterising.
+        // html-to-image re-fetches each <img> src while cloning;
+        // when that fetch fails (blob URLs served with sandbox
+        // headers are the known case) it silently drops the
+        // image, and the saved PNG came out as the blank card
+        // frame with no illustration. A data URL is
+        // self-contained, so the art always survives the clone.
+        await Promise.all(
+          imgs.map(async (img) => {
+            const src = img.currentSrc || img.src;
+            if (!src || src.startsWith("data:")) return;
+            try {
+              const res = await fetch(src);
+              if (!res.ok) return;
+              const blob = await res.blob();
+              const dataUrl = await new Promise<string>((res2, rej) => {
+                const fr = new FileReader();
+                fr.onload = () => res2(String(fr.result));
+                fr.onerror = () => rej(new Error("read failed"));
+                fr.readAsDataURL(blob);
+              });
+              img.src = dataUrl;
+              await img.decode().catch(() => undefined);
+            } catch {
+              // Keep the original src; html-to-image may still
+              // manage to embed it.
+            }
+          }),
+        );
+        // Force every capture image fully opaque (the gated
+        // fade-in must not leak into the PNG) and give the
+        // clone a beat to paint before rasterising.
+        for (const img of imgs) {
+          img.style.opacity = "1";
+          img.style.transition = "none";
+        }
+        await new Promise((r) => setTimeout(r, 120));
+        if (cancelled) return;
+        const blob = await toBlob(node, { pixelRatio: 2 });
+        if (cancelled) return;
+        if (!blob) throw new Error("png rasterise failed");
+        const filename = `${detail?.name ?? "カード"}${saveJob.bare ? "-イラスト" : ""}.png`;
+        const file = new File([blob], filename, { type: "image/png" });
+        const nav = navigator as Navigator & {
+          canShare?: (data: { files: File[] }) => boolean;
+          share?: (data: { files: File[] }) => Promise<void>;
+        };
+        if (nav.share && nav.canShare && nav.canShare({ files: [file] })) {
+          try {
+            await nav.share({ files: [file] });
+            return;
+          } catch (e) {
+            // The user dismissing the sheet is not a failure.
+            if ((e as Error)?.name === "AbortError") return;
+            // Any other share failure falls through to download.
+          }
+        }
+        if (cancelled) return;
+        const objUrl = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.download = filename;
+        a.href = objUrl;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.setTimeout(() => URL.revokeObjectURL(objUrl), 10000);
+      } catch {
+        if (!cancelled) setSaveError(true);
+      } finally {
+        if (!cancelled) setSaveJob(null);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [saveJob]);
+
+  // Share text carries the card's exchange code, so anyone who
+  // receives it can summon the same card via コード召喚.
+  function shareText(card: Card): string {
+    const code = encodeCardCode(card as unknown as Fighter);
+    return `【ネームドットアリーナ】${card.epithet} ${card.name}（HP${card.hp}）のカードを手に入れた！\nコード召喚でゲット：${code}`;
+  }
+
+  async function shareNative(card: Card) {
+    const text = shareText(card);
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: "ネームドットアリーナ", text });
+      } catch {
+        // share sheet dismissed; nothing to do
+      }
+    } else {
+      await copyCardCode(card);
+    }
+  }
+
+  // Copy the card's exchange code (the same NC1. text its QR
+  // carries) so it can be pasted into コード召喚 elsewhere.
+  async function copyCardCode(card: Card) {
+    const text = encodeCardCode(card as unknown as Fighter);
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+      } catch {
+        // clipboard unavailable; nothing more to try
+      }
+      document.body.removeChild(ta);
+    }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1600);
+  }
+  const detailBase = cards.find((c) => c.id === detailId) ?? null;
+  const detail = detailBase ? withForm(detailBase, formCard) : null;
+
+  // Opening a card that has no stored illustration yet (an older
+  // summon, or one whose first generation did not finish) makes
+  // it now — once per card per session — and the query refresh
+  // swaps the picture in when it lands. Fixed characters carry
+  // built-in scene art instead of a stored illustration.
+  const artGen = useMutation({
+    mutationFn: async (id: number) => await api.generateCardArt({ id }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries();
+    },
+    onError: () => {
+      // The card stays fully usable with its pixel sprite.
+    },
+  });
+  const artTriedRef = useRef<Set<number>>(new Set());
+  useEffect(() => {
+    if (!detail || detail.classId === "item" || detail.artUrl || (detail.appearance as Appearance).species) return;
+    if (artTriedRef.current.has(detail.id)) return;
+    artTriedRef.current.add(detail.id);
+    artGen.mutate(detail.id);
+  }, [detail]);
+
+  const del = useMutation({
+    mutationFn: async (id: number) => await api.deleteCard({ id }),
+    onSuccess: () => {
+      setDetailId(null);
+      setConfirmDelete(false);
+      void queryClient.invalidateQueries();
+    },
+  });
+
+  if (cards.length === 0) {
+    return (
+      <div className="mx-auto w-full max-w-md px-4 py-14 text-center">
+        <p className="font-dot text-[20px] text-[#ffe9a8]">コレクションはまだ空っぽ</p>
+        <p className="mt-2 text-[14px] leading-relaxed text-[#9fb2d8]">
+          名前を呼んで召喚すると、その名前のカードがここに集まっていく。
+          まずは10枚集めてみよう！
+        </p>
+        <div className="mt-5 text-left">
+          <MilestoneBar count={0} />
+        </div>
+        {onSummon && (
+          <button
+            type="button"
+            onClick={onSummon}
+            className="dot-summon-btn mt-6"
+            aria-label="召喚画面へ行く"
+          >
+            <span aria-hidden="true" className="dot-summon-spark" />
+            <span>召喚しに行く</span>
+            <span aria-hidden="true" className="dot-summon-spark dot-summon-spark--gold" />
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  const tabFiltered =
+    albumTab === "sp"
+      ? cards.filter((c) => c.rarity === "sp" || c.rarity === "splr")
+      : albumTab === "item"
+        ? cards.filter((c) => c.classId === "item")
+        : cards.filter((c) => c.rarity !== "sp" && c.rarity !== "splr" && c.classId !== "item");
+  const tabCounts: Record<AlbumTab, number> = {
+    monster: cards.filter((c) => c.rarity !== "sp" && c.rarity !== "splr" && c.classId !== "item").length,
+    item: cards.filter((c) => c.classId === "item").length,
+    sp: cards.filter((c) => c.rarity === "sp" || c.rarity === "splr").length,
+  };
+  // Every rarity tier the player holds, rarest first: each
+  // chip is also a one-tap filter, so the haul summary and
+  // the hunt for a tier are the same control.
+  const rarityCounts = ["splr", "sp", "legend", "ultra", "super", "sr", "rare", "normal"]
+    .map((key) => ({ key, label: RARITY_LABEL[key] ?? key, n: cards.filter((c) => c.rarity === key).length }))
+    .filter((r) => r.n > 0);
+  const elementsOwned = ownedElements(cards);
+  const missingElements = CANONICAL_ELEMENTS.filter((el) => !elementsOwned.has(el));
+  // The three newest cards wear a 新着 stamp in the album.
+  const newestIds = new Set([...cards].sort((a, b) => b.id - a.id).slice(0, 3).map((c) => c.id));
+  const favCount = cards.filter((c) => favorites.has(c.id)).length;
+  // Any active sort/filter condition looks across every
+  // collected card, whichever album tab is open, so a card
+  // can always be found; with no condition the album tabs
+  // rule as before. Sorting applies either way.
+  const searching = filterActiveCount(filter) > 0;
+  const filtered = applyCardFilter(searching ? cards : tabFiltered, filter, favorites);
+  const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const applyFilter = (f: CardFilterState) => {
+    setFilter(f);
+    setPage(0);
+    albumScrollRef.current?.scrollTo({ left: 0 });
+  };
+  const clearFilter = () => applyFilter({ ...EMPTY_FILTER, sort: filter.sort, dir: filter.dir });
+  const safePage = Math.min(page, pageCount - 1);
+
+  const albumTabs: { id: AlbumTab; label: string }[] = [
+    { id: "monster", label: "モンスター" },
+    { id: "item", label: "アイテム" },
+    { id: "sp", label: "SP" },
+  ];
+
+  // Detail browsing: 前のカード / 次のカード walks the list
+  // the player is looking at (the filtered album, or the
+  // whole collection when opened from the hub), wrapping at
+  // both ends so flipping through the haul never dead-ends.
+  const detailList = filtered.some((c) => c.id === detailId) ? filtered : cards;
+  const detailIndex = detailList.findIndex((c) => c.id === detailId);
+  const stepDetail = (dir: 1 | -1) => {
+    if (detailIndex < 0 || detailList.length < 2) return;
+    const next = detailList[(detailIndex + dir + detailList.length) % detailList.length];
+    if (next) setDetailId(next.id);
+  };
+
+  return (
+    <div className="mx-auto w-full max-w-4xl px-4 pb-6">
+      {/* Collection header: the haul at a glance, the next
+          milestone to chase, rarity chips that double as
+          filters, and the 属性コレクション coverage. */}
+      <section
+        aria-label="コレクションの進み具合"
+        className="mb-3 rounded-2xl px-3.5 py-3"
+        style={{
+          background:
+            "radial-gradient(120% 100% at 50% -20%, rgba(244,201,47,0.22), transparent 60%), linear-gradient(180deg,#141e4d,#0a0f2c)",
+          border: "1.5px solid rgba(244,201,47,0.55)",
+          boxShadow: "0 10px 26px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.16)",
+        }}
+      >
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span
+            className="font-dot rounded-full px-3 py-1 text-[14px]"
+            style={{
+              color: "#2a1c00",
+              background: "linear-gradient(180deg,#ffe98a,#f4c92f)",
+              boxShadow: "0 2px 8px rgba(244,201,47,0.45), inset 0 1px 0 rgba(255,255,255,0.7)",
+            }}
+          >
+            全{cards.length}枚
+          </span>
+          {rarityCounts.map((r) => {
+            const on = filter.rarities.includes(r.key);
+            return (
+              <button
+                key={r.key}
+                type="button"
+                aria-pressed={on}
+                aria-label={`${r.label}のカード${r.n}枚だけ表示`}
+                onClick={() =>
+                  applyFilter({
+                    ...filter,
+                    rarities: on ? filter.rarities.filter((x) => x !== r.key) : [...filter.rarities, r.key],
+                  })
+                }
+                className="font-dot min-h-[30px] rounded-full px-2.5 py-1 text-[12px]"
+                style={{
+                  color: "#0a0f24",
+                  background: RARITY_COLOR[r.key] ?? "#8d99b8",
+                  opacity: on || filter.rarities.length === 0 ? 1 : 0.45,
+                  outline: on ? "2px solid #ffffff" : "none",
+                  outlineOffset: 1,
+                  boxShadow: `0 0 10px ${RARITY_COLOR[r.key] ?? "#8d99b8"}88, inset 0 1px 0 rgba(255,255,255,0.55)`,
+                  fontWeight: on ? 800 : 400,
+                }}
+              >
+                {r.label} {r.n}
+              </button>
+            );
+          })}
+          <span className="ml-auto font-dot text-[12px] text-[#7d8db0]">
+            {safePage + 1} / {pageCount} ページ
+          </span>
+        </div>
+        <div className="mt-2.5">
+          <MilestoneBar count={cards.length} />
+        </div>
+        <button
+          type="button"
+          aria-expanded={elementsOpen}
+          aria-label={`属性コレクション ${elementsOwned.size}種集めた。全${CANONICAL_ELEMENTS.length}種`}
+          onClick={() => setElementsOpen((o) => !o)}
+          className="mt-2.5 flex min-h-[34px] w-full items-center justify-between gap-2 rounded-xl px-3 text-left"
+          style={{ background: "rgba(10,15,34,0.7)", border: "1px solid #26336b" }}
+        >
+          <span className="font-dot text-[12.5px] text-[#cfe0ff]">
+            属性コレクション {elementsOwned.size} / {CANONICAL_ELEMENTS.length}種
+            {missingElements.length > 0 && (
+              <span className="text-[#7d8db0]">
+                {" "}・まだ無い：{missingElements.slice(0, 4).map((el) => ELEMENT_NAMES[el] ?? el).join("、")}
+                {missingElements.length > 4 ? "…" : ""}
+              </span>
+            )}
+            {missingElements.length === 0 && <span className="text-[#f4c92f]"> 全属性コンプリート！</span>}
+          </span>
+          <span aria-hidden="true" className="font-dot text-[12px] text-[#7d8db0]">{elementsOpen ? "▴" : "▾"}</span>
+        </button>
+        {elementsOpen && (
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {CANONICAL_ELEMENTS.map((el) => {
+              const owned = elementsOwned.has(el);
+              const on = filter.elements.includes(el);
+              const n = cards.filter(
+                (c) => c.classId !== "item" && (canonicalElement(c.elementId) === el || (c.subElementId && canonicalElement(c.subElementId) === el)),
+              ).length;
+              return (
+                <button
+                  key={el}
+                  type="button"
+                  disabled={!owned}
+                  aria-pressed={on}
+                  aria-label={owned ? `${ELEMENT_NAMES[el] ?? el}のカード${n}枚だけ表示` : `${ELEMENT_NAMES[el] ?? el}のカードはまだ無い`}
+                  onClick={() =>
+                    applyFilter({
+                      ...filter,
+                      elements: on ? filter.elements.filter((x) => x !== el) : [...filter.elements, el],
+                    })
+                  }
+                  className="font-dot min-h-[30px] rounded-full px-2.5 py-1 text-[12px]"
+                  style={{
+                    background: owned ? (ELEMENT_COLORS[el] ?? "#8d99b8") : "rgba(16,23,54,0.8)",
+                    color: owned ? "#0a0f24" : "#4a5878",
+                    border: owned ? "none" : "1px dashed #26336b",
+                    outline: on ? "2px solid #ffffff" : "none",
+                    outlineOffset: 1,
+                    fontWeight: on ? 800 : 400,
+                  }}
+                >
+                  {ELEMENT_NAMES[el] ?? el}{owned ? ` ${n}` : " ？"}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </section>
+      <CardFilterBar
+        cards={cards}
+        value={filter}
+        resultCount={filtered.length}
+        onChange={applyFilter}
+      />
+      {/* Quick controls: the sorts and views a big collection
+          needs every visit, without opening the filter panel. */}
+      <div className="mb-3 flex flex-wrap items-center gap-1.5" aria-label="並び替えと表示">
+        {(
+          [
+            { id: "new", label: "新着順", dir: -1 },
+            { id: "rarity", label: "レア順", dir: -1 },
+            { id: "hp", label: "HP順", dir: -1 },
+            { id: "name", label: "名前順", dir: 1 },
+          ] as const
+        ).map((o) => {
+          const on = filter.sort === o.id;
+          return (
+            <button
+              key={o.id}
+              type="button"
+              aria-pressed={on}
+              aria-label={`${o.label}に並び替える`}
+              onClick={() => applyFilter({ ...filter, sort: o.id, dir: o.dir })}
+              className="font-dot min-h-[34px] rounded-full px-3 text-[12.5px]"
+              style={{
+                background: on ? "#38bdf8" : "#101736",
+                color: on ? "#06283f" : "#9fb2d8",
+                border: `1px solid ${on ? "#38bdf8" : "#26336b"}`,
+                fontWeight: on ? 800 : 400,
+              }}
+            >
+              {o.label}
+            </button>
+          );
+        })}
+        <button
+          type="button"
+          aria-pressed={filter.favOnly}
+          aria-label={`お気に入り${favCount}枚だけ表示`}
+          onClick={() => applyFilter({ ...filter, favOnly: !filter.favOnly })}
+          className="font-dot min-h-[34px] rounded-full px-3 text-[12.5px]"
+          style={{
+            background: filter.favOnly ? "#f4c92f" : "#101736",
+            color: filter.favOnly ? "#2a1c00" : "#e8d9a8",
+            border: `1px solid ${filter.favOnly ? "#f4c92f" : "#8a6d1f"}`,
+            fontWeight: filter.favOnly ? 800 : 400,
+          }}
+        >
+          ★ お気に入り {favCount}
+        </button>
+        <span className="ml-auto flex items-center gap-1" role="group" aria-label="カードの表示サイズ">
+          {(
+            [
+              { id: "large", label: "大きく" },
+              { id: "normal", label: "ふつう" },
+              { id: "many", label: "たくさん" },
+            ] as const
+          ).map((d) => (
+            <button
+              key={d.id}
+              type="button"
+              aria-pressed={density === d.id}
+              aria-label={`カードを${d.label}表示`}
+              onClick={() => pickDensity(d.id)}
+              className="font-dot min-h-[34px] rounded-lg px-2 text-[12px]"
+              style={{
+                background: density === d.id ? "#1d2c5c" : "transparent",
+                color: density === d.id ? "#cfe0ff" : "#5f7099",
+                border: `1px solid ${density === d.id ? "#38bdf8" : "#26336b"}`,
+              }}
+            >
+              {d.label}
+            </button>
+          ))}
+        </span>
+      </div>
+      {searching && (
+        <div
+          className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl px-3 py-2"
+          style={{ background: "rgba(244,201,47,0.12)", border: "1px solid rgba(244,201,47,0.55)" }}
+          role="status"
+        >
+          <span className="font-dot text-[12.5px] text-[#ffe9a8]">
+            全カードから絞り込み中：{filtered.length}枚
+          </span>
+          <button
+            type="button"
+            onClick={clearFilter}
+            className="font-dot min-h-[32px] rounded-full px-3 text-[12.5px] font-bold"
+            style={{ background: "#f4c92f", color: "#2a1c00" }}
+          >
+            絞り込みを解除
+          </button>
+        </div>
+      )}
+      {/* album category tabs */}
+      <div className="flex items-end gap-1 px-1" role="tablist" aria-label="アルバムの分類">
+        {albumTabs.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            aria-selected={albumTab === t.id}
+            onClick={() => {
+              setAlbumTab(t.id);
+              setPage(0);
+              albumScrollRef.current?.scrollTo({ left: 0 });
+            }}
+            className="min-h-[40px] flex-1 rounded-t-xl font-dot text-[15px]"
+            style={{
+              background:
+                albumTab === t.id
+                  ? "linear-gradient(180deg,#e8c33a,#b8860b)"
+                  : "linear-gradient(180deg,#5a4a26,#3d3016)",
+              color: albumTab === t.id ? "#2a1c00" : "#cbbd97",
+              border: "1px solid #8a6d1f",
+              borderBottom: "none",
+            }}
+          >
+            {t.label}
+            <span
+              className="ml-1.5 rounded-full px-1.5 py-0.5 align-middle font-dot text-[11px]"
+              style={{
+                background: albumTab === t.id ? "rgba(42,28,0,0.22)" : "rgba(232,195,58,0.20)",
+                color: albumTab === t.id ? "#2a1c00" : "#e8d9a8",
+              }}
+            >
+              {tabCounts[t.id]}
+            </span>
+          </button>
+        ))}
+      </div>
+
+      {/* open book */}
+      <div
+        className="relative rounded-b-2xl rounded-tr-2xl p-2"
+        style={{
+          background: "linear-gradient(160deg,#8a6a2c,#54390f 55%,#3d2708)",
+          border: "1px solid #a8842f",
+          boxShadow:
+            "0 14px 34px rgba(0,0,0,0.6), 0 0 22px rgba(244,201,47,0.16), inset 0 1px 0 rgba(255,235,170,0.55), inset 0 -3px 0 rgba(0,0,0,0.4)",
+        }}
+      >
+        {/* gold corner ornaments on the cover */}
+        {([0, 1, 2, 3] as const).map((i) => (
+          <span
+            key={i}
+            aria-hidden="true"
+            className="pointer-events-none absolute"
+            style={{
+              zIndex: 2,
+              width: 16,
+              height: 16,
+              top: i < 2 ? 3 : undefined,
+              bottom: i >= 2 ? 3 : undefined,
+              left: i % 2 === 0 ? 3 : undefined,
+              right: i % 2 === 1 ? 3 : undefined,
+              borderTop: i < 2 ? "3px solid #f4c92f" : undefined,
+              borderBottom: i >= 2 ? "3px solid #f4c92f" : undefined,
+              borderLeft: i % 2 === 0 ? "3px solid #f4c92f" : undefined,
+              borderRight: i % 2 === 1 ? "3px solid #f4c92f" : undefined,
+              borderTopLeftRadius: i === 0 ? 8 : undefined,
+              borderTopRightRadius: i === 1 ? 8 : undefined,
+              borderBottomLeftRadius: i === 2 ? 8 : undefined,
+              borderBottomRightRadius: i === 3 ? 8 : undefined,
+              filter: "drop-shadow(0 0 4px rgba(244,201,47,0.6))",
+            }}
+          />
+        ))}
+        {/* sparkles drifting over the open pages */}
+        {([
+          [6, 12], [22, 68], [38, 22], [55, 80], [70, 14], [86, 58], [93, 30], [48, 44],
+        ] as const).map(([x, y], i) => (
+          <span
+            key={i}
+            aria-hidden="true"
+            className="pointer-events-none absolute"
+            style={{
+              zIndex: 2,
+              left: `${x}%`,
+              top: `${y}%`,
+              width: 5,
+              height: 5,
+              background: "#fff3b0",
+              transform: "rotate(45deg)",
+              boxShadow: "0 0 7px rgba(244,201,47,0.95)",
+              animation: `twinkle ${2.2 + (i % 3) * 0.7}s ease-in-out ${i * 0.4}s infinite`,
+            }}
+          />
+        ))}
+        <div
+          className="relative rounded-xl px-2 py-3 sm:px-3"
+          style={{
+            background:
+              "linear-gradient(90deg,#e6d3a3 0%,#f7ecd2 46%,#d9c491 50%,#f7ecd2 54%,#e6d3a3 100%)",
+            boxShadow: "inset 0 0 24px rgba(120,85,20,0.35)",
+            minHeight: 300,
+          }}
+        >
+          {filtered.length === 0 ? (
+            <div className="py-16 text-center">
+              <p className="text-[14px] font-bold text-[#8a6d3a]">
+                {filter.favOnly
+                  ? "お気に入りはまだない。カード詳細の★で付けられる"
+                  : searching
+                    ? "条件に合うカードがない"
+                    : "この分類はまだ空っぽ。上のタブで切り替えてみよう"}
+              </p>
+              {searching && (
+                <button
+                  type="button"
+                  onClick={clearFilter}
+                  className="font-dot mt-4 min-h-[40px] rounded-full px-5 text-[13px] font-bold text-white"
+                  style={{ background: "linear-gradient(180deg,#4da33f,#2e6b24)", border: "2px solid #1d4716" }}
+                >
+                  絞り込みを解除して全部見る
+                </button>
+              )}
+            </div>
+          ) : (
+            <div
+              ref={albumScrollRef}
+              onScroll={(e) => {
+                const el = e.currentTarget;
+                if (el.clientWidth > 0) {
+                  setPage(Math.round(el.scrollLeft / el.clientWidth));
+                }
+              }}
+              className="flex overflow-x-auto pb-1"
+              style={{ scrollSnapType: "x mandatory", scrollbarWidth: "none" }}
+            >
+              {Array.from({ length: pageCount }, (_, pi) => {
+                // Only the open page and its neighbours render
+                // real tiles: a 300-card album would otherwise
+                // mount every illustration at once and crawl on
+                // phones. Far pages keep their shape with empty
+                // 5:7 slots so paging geometry never shifts.
+                const near = Math.abs(pi - safePage) <= 1;
+                const pageCards = filtered.slice(pi * pageSize, (pi + 1) * pageSize);
+                return (
+              <div
+                key={pi}
+                className={gridClass}
+                style={{ scrollSnapAlign: "start" }}
+                aria-hidden={!near}
+              >
+              {near
+                ? pageCards.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  aria-label={`${c.name}の詳細を見る${favorites.has(c.id) ? "（お気に入り）" : ""}${newestIds.has(c.id) ? "（新着）" : ""}`}
+                  onClick={() => {
+                    setDetailId(c.id);
+                    setConfirmDelete(false);
+                    setCopied(false);
+                  }}
+                  className="relative block w-full transition-transform duration-150 active:scale-95"
+                >
+                  <CardTile fighter={c} />
+                  {newestIds.has(c.id) && (
+                    <span
+                      aria-hidden="true"
+                      className="font-dot absolute left-1 top-7 z-20 -rotate-6 rounded-md px-1 py-px text-[9px] font-bold"
+                      style={{
+                        background: "linear-gradient(100deg,#f4532a,#f4c92f)",
+                        color: "#1a0f2e",
+                        border: "1.5px solid #0b0f22",
+                        boxShadow: "2px 2px 0 rgba(0,0,0,0.45)",
+                      }}
+                    >
+                      新着
+                    </span>
+                  )}
+                  {favorites.has(c.id) && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute right-1 top-7 z-20 flex h-5 w-5 items-center justify-center rounded-full text-[11px]"
+                      style={{
+                        background: "linear-gradient(180deg,#ffe98a,#f4c92f)",
+                        color: "#7a5200",
+                        border: "1.5px solid #0b0f22",
+                        boxShadow: "0 2px 6px rgba(0,0,0,0.45), 0 0 8px rgba(244,201,47,0.7)",
+                      }}
+                    >
+                      ★
+                    </span>
+                  )}
+                </button>
+                  ))
+                : pageCards.map((c) => (
+                    <span key={c.id} aria-hidden="true" className="block w-full" style={{ aspectRatio: "5 / 7" }} />
+                  ))}
+              </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        <div className="flex items-center justify-center gap-2 pt-2">
+          <button
+            type="button"
+            aria-label="前のページ"
+            disabled={safePage <= 0}
+            onClick={() => scrollAlbum(-1)}
+            className="flex h-9 w-11 items-center justify-center rounded-lg disabled:opacity-30"
+            style={{
+              background: "linear-gradient(180deg,#4da33f,#2e6b24)",
+              border: "2px solid #1d4716",
+              boxShadow: "0 3px 8px rgba(0,0,0,0.4)",
+            }}
+          >
+            <svg viewBox="0 0 24 24" width={18} height={18} fill="none" stroke="#fff" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M15 4 L7 12 L15 20" />
+            </svg>
+          </button>
+          <span className="font-dot text-[13px] text-[#e8d9a8]">
+            {safePage + 1} / {pageCount} ページ
+          </span>
+          {pageCount > 1 && pageCount <= 10 && (
+            <span className="flex max-w-[46vw] flex-wrap items-center justify-center gap-1" aria-hidden="true">
+              {Array.from({ length: pageCount }, (_, i) => (
+                <span
+                  key={i}
+                  className="rounded-full transition-all duration-200"
+                  style={{
+                    width: i === safePage ? 14 : 5,
+                    height: 5,
+                    background: i === safePage ? "#f4c92f" : "rgba(232,217,168,0.35)",
+                    boxShadow: i === safePage ? "0 0 8px rgba(244,201,47,0.9)" : undefined,
+                  }}
+                />
+              ))}
+            </span>
+          )}
+          {pageCount > 10 && (
+            <select
+              aria-label="ページを選ぶ"
+              value={safePage}
+              onChange={(e) => {
+                const target = Number(e.target.value);
+                const el = albumScrollRef.current;
+                if (el) el.scrollTo({ left: target * el.clientWidth, behavior: "smooth" });
+                setPage(target);
+              }}
+              className="font-dot min-h-[36px] rounded-lg px-2 text-[13px]"
+              style={{ background: "#101736", color: "#e8d9a8", border: "1px solid #8a6d1f" }}
+            >
+              {Array.from({ length: pageCount }, (_, i) => (
+                <option key={i} value={i}>
+                  {i + 1}ページ
+                </option>
+              ))}
+            </select>
+          )}
+          <span className="font-dot text-[11px] text-[#cbbd97]">{filtered.length}枚表示中</span>
+          <button
+            type="button"
+            aria-label="次のページ"
+            disabled={safePage >= pageCount - 1}
+            onClick={() => scrollAlbum(1)}
+            className="flex h-9 w-11 items-center justify-center rounded-lg disabled:opacity-30"
+            style={{
+              background: "linear-gradient(180deg,#4da33f,#2e6b24)",
+              border: "2px solid #1d4716",
+              boxShadow: "0 3px 8px rgba(0,0,0,0.4)",
+            }}
+          >
+            <svg viewBox="0 0 24 24" width={18} height={18} fill="none" stroke="#fff" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M9 4 L17 12 L9 20" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      {saveJob && detail && (
+        <div
+          aria-hidden="true"
+          style={{ position: "fixed", left: -10000, top: 0, width: 400, pointerEvents: "none" }}
+        >
+          <div ref={saveCaptureRef}>
+            {/* still: the capture face is a flat front-only sheet.
+                Capturing the live card instead would bake its
+                3D flip back face — mirrored — over the front. */}
+            <CardView fighter={detail} bare={saveJob.bare} still wins={detail.wins} losses={detail.losses} />
+          </div>
+        </div>
+      )}
+
+      {detail && (
+        <div
+          className="fixed inset-0 z-40 flex items-end justify-center bg-black/70 p-2 shell-pb-4 sm:items-center sm:p-4"
+          role="dialog"
+          aria-label={`${detail.name}の詳細`}
+          onClick={() => setDetailId(null)}
+        >
+          <div
+            className="h-[calc(92dvh_-_var(--shell-bottom,0px))] w-full max-w-3xl overflow-y-auto px-2 py-2 lg:max-h-[calc(94dvh_-_var(--shell-bottom,0px))]"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setDetailId(null);
+              else e.stopPropagation();
+            }}
+          >
+            {/* Desktop: card left, detail open on the right.
+                Phone: card big on top, detail below it behind
+                an open/close toggle. Menu UI below, centred. */}
+            <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-start sm:gap-3">
+            <div className={preview ? "mx-auto w-full max-w-[min(97vw,470px)]" : "mx-auto w-full max-w-[min(80vw,340px)] shrink-0 sm:mx-0 sm:w-[55%] sm:max-w-none lg:w-[360px]"}>
+              <CardView
+                tight
+                bare={preview}
+                startFused={preview && hasFusionPreview(detailBase ?? detail)}
+                onFormChange={setFormCard}
+                fighter={detailBase ?? detail}
+                wins={detail.wins}
+                losses={detail.losses}
+                artPending={!detail.artUrl && !(detail.appearance as Appearance).species}
+                artPendingFailed={!artGen.isPending && artGen.isError}
+              />
+            </div>
+            {!preview && (
+            <div className="min-w-0 flex-1">
+            <button
+              type="button"
+              onClick={() => setDetailOpen((o) => !o)}
+              aria-expanded={detailOpen}
+              aria-label={detailOpen ? `${detail.name}の詳細を閉じる` : `${detail.name}の詳細を開く`}
+              className="font-dot mb-2 flex min-h-[44px] w-full items-center justify-between rounded-xl px-4 text-[14px] text-[#ffe9a8] sm:hidden"
+              style={{ background: "rgba(16,23,54,0.92)", border: "1.5px solid rgba(244,201,47,0.6)" }}
+            >
+              <span>{detail.name}の詳細</span>
+              <span aria-hidden="true">{detailOpen ? "閉じる ▴" : "開く ▾"}</span>
+            </button>
+            <div className={detailOpen ? "block sm:block" : "hidden sm:block"}>
+            {detail.classId === "item" && (
+              <div className="excite-panel mt-2 text-left" style={{ animationDelay: "0.02s" }}>
+                {/* アイテムカードの詳細は名前と効果だけ
+                    (player fix 2026-12-09): an item is not a
+                    fighter, so no epithet, no 属性, no
+                    HP/こうげき/すばやさ, no わざ and no
+                    アビリティ ever render here. */}
+                <p
+                  className="font-pop"
+                  style={{
+                    fontSize: 21,
+                    lineHeight: 1.35,
+                    background: "linear-gradient(90deg,#fff6c4 0%,#ffd94d 45%,#f4a92f 75%,#ffe95e 100%)",
+                    WebkitBackgroundClip: "text",
+                    backgroundClip: "text",
+                    color: "transparent",
+                    filter: "drop-shadow(0 2px 0 rgba(60,35,0,0.9))",
+                  }}
+                >
+                  {detail.name}
+                </p>
+                <div className="mt-3">
+                  <p className="text-[12px] font-bold text-[#8fa876]">効果</p>
+                  <p className="font-dot mt-0.5 text-[15px] font-bold" style={{ color: "#b5e048" }}>
+                    {itemEffectFor(detail.name).label}
+                  </p>
+                  <p className="mt-0.5 text-[13px] leading-relaxed text-[#e8f2d8]">
+                    {itemEffectFor(detail.name).desc}
+                  </p>
+                </div>
+              </div>
+            )}
+            {detail.classId !== "item" && (
+              <div className="excite-panel mt-2 text-left" style={{ animationDelay: "0.02s" }}>
+                <p
+                  className="font-pop"
+                  style={{
+                    fontSize: 21,
+                    lineHeight: 1.35,
+                    background: "linear-gradient(90deg,#fff6c4 0%,#ffd94d 45%,#f4a92f 75%,#ffe95e 100%)",
+                    WebkitBackgroundClip: "text",
+                    backgroundClip: "text",
+                    color: "transparent",
+                    filter: "drop-shadow(0 2px 0 rgba(60,35,0,0.9))",
+                  }}
+                >
+                  {detail.name}
+                </p>
+                <p className="mt-0.5 text-[12px] text-[#9fb2d8]">{detail.epithet}</p>
+                <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                  <RarityBadge rarity={detail.rarity} />
+                  <span className="font-dot text-[11px] text-[#7d8db0]">No.{detail.serial}</span>
+                  {(detail.wins > 0 || detail.losses > 0) && (
+                    <span className="font-dot text-[11px] text-[#cfe0ff]">
+                      戦績 {detail.wins}勝{detail.losses}敗
+                    </span>
+                  )}
+                  {favorites.has(detail.id) && (
+                    <span className="font-dot text-[11px] text-[#f4c92f]">★ お気に入り</span>
+                  )}
+                </div>
+                <p className="mt-2 text-[13px] text-[#cfe0ff]">
+                  属性：{ELEMENT_NAMES[detail.elementId] ?? detail.elementId}
+                  {detail.subElementId ? ` / ${ELEMENT_NAMES[detail.subElementId] ?? detail.subElementId}` : ""}
+                </p>
+                <p className="mt-1 text-[13px] text-[#cfe0ff]">
+                  HP {detail.hp} ／ こうげき {detail.atk} ／ すばやさ {detail.spd}
+                </p>
+                <div className="mt-3">
+                  <p className="text-[12px] font-bold text-[#8fa876]">アビリティ</p>
+                  <p className="font-dot mt-0.5 text-[15px] font-bold" style={{ color: "#b5e048" }}>
+                    {detail.abilityName ?? `${detail.name.replace(/（[^）]*）/g, "")}の意地`}
+                  </p>
+                  <StatusText text={abilityDescOrFallback(detail.abilityDesc)} className="mt-0.5 block text-[13px] leading-relaxed text-[#e8f2d8]" />
+                </div>
+                {(
+                  [
+                    { name: detail.skill1Name, power: detail.skill1Power, desc: detail.skill1Desc, element: detail.skill1Element },
+                    { name: detail.skill2Name, power: detail.skill2Power, desc: detail.skill2Desc, element: detail.skill2Element },
+                    ...(thirdSkillOfSpecies((detail.appearance as Appearance).species, detail.name)
+                      ? [{ name: thirdSkillOfSpecies((detail.appearance as Appearance).species, detail.name)!.name, power: thirdSkillOfSpecies((detail.appearance as Appearance).species, detail.name)!.power, desc: thirdSkillOfSpecies((detail.appearance as Appearance).species, detail.name)!.desc, element: thirdSkillOfSpecies((detail.appearance as Appearance).species, detail.name)!.element }]
+                      : []),
+                  ] as const
+                ).map((sk, i) => (
+                  <div key={i} className="mt-3">
+                    <p className="text-[12px] font-bold text-[#8fa876]">わざ{i + 1}</p>
+                    <p className="mt-0.5 text-[14px] font-bold text-white">
+                      {sk.name}
+                      <span
+                        className="ml-2 font-dot text-[15px] font-bold"
+                        style={{ color: isHealSkill(sk.name) || isReviveSkill(sk.name) ? "#b5e048" : "#ff9a3d" }}
+                      >
+                        {sk.power > 0 ? skillPowerLabel(sk.name, sk.power, (detail.appearance as Appearance).species) : "―"}
+                      </span>
+                      <span className="ml-2 text-[12px] font-normal text-[#9fb2d8]">
+                        {ELEMENT_NAMES[sk.element ?? detail.elementId] ?? sk.element ?? detail.elementId} ／{" "}
+                        {isHealSkill(sk.name)
+                          ? "回復"
+                          : `${skillRangeMarkFor(sk.name, (detail.appearance as Appearance).species)}・${skillScopeMarkFor(sk.name, (detail.appearance as Appearance).species)}`}
+                      </span>
+                    </p>
+                    <StatusText text={skillDescOrFallback(sk.desc, sk.name)} className="mt-0.5 block text-[13px] leading-relaxed text-[#e8f2d8]" />
+                  </div>
+                ))}
+                <p className="mt-3 text-[11px] leading-relaxed text-[#8fa876]">
+                  黄緑色の状態異常の名前をタップすると、その効果を確認できます。
+                </p>
+              </div>
+            )}
+            </div>
+            </div>
+            )}
+            </div>
+            {!preview && detailList.length > 1 && (
+              <div className="mx-auto mt-3 flex w-full max-w-md items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => stepDetail(-1)}
+                  aria-label="前のカードを見る"
+                  className="font-dot min-h-[44px] flex-1 rounded-xl text-[13.5px] text-[#cfe0ff]"
+                  style={{ background: "#101736", border: "1px solid #26336b" }}
+                >
+                  ◀ 前のカード
+                </button>
+                <span className="font-dot shrink-0 text-[12px] text-[#7d8db0]" aria-label={`${detailList.length}枚中${detailIndex + 1}枚目`}>
+                  {detailIndex + 1} / {detailList.length}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => stepDetail(1)}
+                  aria-label="次のカードを見る"
+                  className="font-dot min-h-[44px] flex-1 rounded-xl text-[13.5px] text-[#cfe0ff]"
+                  style={{ background: "#101736", border: "1px solid #26336b" }}
+                >
+                  次のカード ▶
+                </button>
+              </div>
+            )}
+            {preview ? (
+            <div className="mx-auto w-full max-w-md">
+              <button
+                type="button"
+                onClick={() => setPreview(false)}
+                className="excite-btn excite-btn--close mt-3 w-full"
+              >
+                <span>プレビューを閉じる</span>
+              </button>
+            </div>
+            ) : (
+            <div className="mx-auto w-full max-w-md">
+            <div className="mt-3 flex gap-2">
+              <button
+                type="button"
+                onClick={() => setSaveOpen((v) => !v)}
+                className="excite-btn excite-btn--save flex-1"
+                style={{ animationDelay: "0s, 0s, 0.05s" }}
+              >
+                <span aria-hidden="true" className="excite-spark" />
+                <span>保存</span>
+                <span aria-hidden="true" className="excite-spark excite-spark--gold" />
+              </button>
+              {confirmDelete ? (
+                <button
+                  type="button"
+                  onClick={() => del.mutate(detail.id)}
+                  disabled={del.isPending}
+                  className="excite-btn excite-btn--delete excite-btn--delete-armed flex-1"
+                >
+                  <span aria-hidden="true" className="excite-spark" />
+                  <span>本当に削除する</span>
+                  <span aria-hidden="true" className="excite-spark excite-spark--gold" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmDelete(true)}
+                  className="excite-btn excite-btn--delete flex-1"
+                  style={{ animationDelay: "0s, 0s, 0.1s" }}
+                >
+                  <span aria-hidden="true" className="excite-spark" />
+                  <span>削除</span>
+                  <span aria-hidden="true" className="excite-spark excite-spark--gold" />
+                </button>
+              )}
+            </div>
+            {saveOpen && (
+              <div className="excite-panel mt-2" style={{ animationDelay: "0.02s" }}>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    disabled={saveJob !== null}
+                    onClick={() => { setSaveError(false); setSaveJob({ bare: false, n: Date.now() }); }}
+                    className="excite-btn excite-btn--sub flex-1"
+                    style={{ background: "linear-gradient(180deg,#f5a83d,#e8862a 55%,#b85e10) padding-box, repeating-linear-gradient(90deg,#f4c92f 0 10px,#fff 10px 20px,transparent 20px 30px) border-box" }}
+                  >
+                    <span>UIありで保存</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={saveJob !== null}
+                    onClick={() => { setSaveError(false); setSaveJob({ bare: true, n: Date.now() }); }}
+                    className="excite-btn excite-btn--sub flex-1"
+                    style={{ background: "linear-gradient(180deg,#3cb371,#2a7d4f 55%,#1c5c39) padding-box, repeating-linear-gradient(90deg,#f4c92f 0 10px,#fff 10px 20px,transparent 20px 30px) border-box" }}
+                  >
+                    <span>UIなしで保存</span>
+                  </button>
+                </div>
+                <p className="pt-2 text-center text-[12px] text-[#9fb2d8]">スマホでは共有メニューの「画像を保存」で写真フォルダに入ります</p>
+                {saveJob !== null && (
+                  <p className="pt-2 text-center font-dot text-[14px] text-[#ffe95e]">PNGを作成しています…</p>
+                )}
+                {saveError && (
+                  <p className="pt-2 text-center text-[13px] text-[#ff9a9a]">保存に失敗しました。もう一度お試しください。</p>
+                )}
+              </div>
+            )}
+            <div className="mt-2 flex gap-2">
+              <button
+                type="button"
+                onClick={() => void copyCardCode(detail)}
+                className={`excite-btn flex-1 ${copied ? "excite-btn--copied" : "excite-btn--copy"}`}
+                style={{ animationDelay: "0s, 0s, 0.15s" }}
+              >
+                <span aria-hidden="true" className="excite-spark" />
+                <span>{copied ? "コピーした！" : "コードをコピー"}</span>
+                <span aria-hidden="true" className="excite-spark excite-spark--gold" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setPreview(true)}
+                aria-label={`${detail.name}のプレビューを見る`}
+                className="excite-btn flex-1"
+                style={{
+                  animationDelay: "0s, 0s, 0.18s",
+                  background: "linear-gradient(180deg,#9a5cf0,#6d28c9 55%,#4a1d7a)",
+                  color: "#fff",
+                }}
+              >
+                <span aria-hidden="true" className="excite-spark" />
+                <span>プレビュー</span>
+                <span aria-hidden="true" className="excite-spark excite-spark--pink" />
+              </button>
+            </div>
+            <div className="mt-2 flex gap-2">
+              <button
+                type="button"
+                onClick={() => toggleFavorite(detail.id)}
+                aria-pressed={favorites.has(detail.id)}
+                aria-label={favorites.has(detail.id) ? `${detail.name}をお気に入りから外す` : `${detail.name}をお気に入りにする`}
+                className="excite-btn flex-1"
+                style={{
+                  animationDelay: "0s, 0s, 0.19s",
+                  background: favorites.has(detail.id)
+                    ? "linear-gradient(180deg,#ffe98a,#f4c92f 55%,#d9a91f)"
+                    : "linear-gradient(180deg,#3d3410,#241d08 55%,#171204)",
+                  color: favorites.has(detail.id) ? "#2a1c00" : "#e8d9a8",
+                }}
+              >
+                <span>{favorites.has(detail.id) ? "★ お気に入り中" : "☆ お気に入り"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setShareOpen((v) => !v)}
+                className="excite-btn excite-btn--share flex-1"
+                style={{ animationDelay: "0s, 0s, 0.2s, 0s" }}
+              >
+                <span aria-hidden="true" className="excite-spark" />
+                <span>シェア</span>
+                <span aria-hidden="true" className="excite-spark excite-spark--pink" />
+              </button>
+            </div>
+            {shareOpen && (
+              <div className="excite-panel mt-2" style={{ animationDelay: "0.02s" }}>
+                <div className="flex gap-2">
+                <button
+                  type="button"
+                  aria-label="Xアプリでシェア"
+                  onClick={() =>
+                    openViaApp(
+                      `twitter://post?message=${encodeURIComponent(shareText(detail))}`,
+                      `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText(detail))}`,
+                    )
+                  }
+                  className="excite-btn excite-btn--sub flex-1"
+                  style={{ background: "linear-gradient(180deg,#3a3a3a,#000 60%,#000) padding-box, repeating-linear-gradient(90deg,#9fb2d8 0 10px,#fff 10px 20px,transparent 20px 30px) border-box" }}
+                >
+                  <span>X</span>
+                </button>
+                <button
+                  type="button"
+                  aria-label="LINEアプリでシェア"
+                  onClick={() =>
+                    openViaApp(
+                      `line://msg/text/${encodeURIComponent(shareText(detail))}`,
+                      `https://line.me/R/msg/text/?${encodeURIComponent(shareText(detail))}`,
+                    )
+                  }
+                  className="excite-btn excite-btn--sub flex-1"
+                  style={{ background: "linear-gradient(180deg,#2ee06f,#06c755 55%,#04963f) padding-box, repeating-linear-gradient(90deg,#f4c92f 0 10px,#fff 10px 20px,transparent 20px 30px) border-box" }}
+                >
+                  <span>LINE</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void shareNative(detail)}
+                  className="excite-btn excite-btn--sub flex-1"
+                  style={{ background: "linear-gradient(180deg,#33477f,#1d2c5c 55%,#101a3d) padding-box, repeating-linear-gradient(90deg,#7d8db0 0 10px,#fff 10px 20px,transparent 20px 30px) border-box" }}
+                >
+                  <span>その他</span>
+                </button>
+                </div>
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={() => setDetailId(null)}
+              className="excite-btn excite-btn--close mt-3 w-full"
+            >
+              <span>閉じる</span>
+            </button>
+            </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---- デッキ編成 -------------------------------------------------
+// A dedicated deck-building screen (it used to jump straight
+// into the battle deployment picker): decks are built ahead of
+// time, carry a name, and are created from the ＋新規作成
+// button. A deck is up to three monster cards plus up to three
+// item cards; the battle screen can deploy a saved deck as-is.
+type Deck = ApiResponse<typeof api, "listDecks">["decks"][number];
+
+function DeckThumb({ card, size = 52 }: { card: Card | undefined; size?: number }) {
+  // A miniature proper card (5:7), never a square icon.
+  if (!card) {
+    return (
+      <span
+        className="relative flex shrink-0 items-center justify-center overflow-hidden rounded-lg"
+        style={{
+          width: size,
+          height: Math.round((size * 7) / 5),
+          background: "rgba(16,23,54,0.6)",
+          border: "1.5px dashed #26336b",
+        }}
+      >
+        <span aria-hidden="true" className="font-dot text-[16px] text-[#3d4c78]">＋</span>
+      </span>
+    );
+  }
+  return (
+    <span className="block shrink-0" style={{ width: size }}>
+      <CardTile fighter={card} />
+    </span>
+  );
+}
+
+function DeckView({
+  cards,
+  onBattleDeck,
+}: {
+  cards: Card[];
+  onBattleDeck: (deck: Deck) => void;
+}) {
+  const queryClient = useQueryClient();
+  const decksQuery = useQuery({ queryKey: ["decks"], queryFn: () => api.listDecks({}) });
+  const decks = decksQuery.data?.decks ?? [];
+  const byId = new Map(cards.map((c) => [c.id, c] as const));
+  const [editing, setEditing] = useState<{
+    id?: number;
+    name: string;
+    cardIds: number[];
+    itemIds: number[];
+  } | null>(null);
+  const [pickTab, setPickTab] = useState<"monster" | "item">("monster");
+  const [filter, setFilter] = useState<CardFilterState>(EMPTY_FILTER);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
+  // The card whose full detail is open while building: tapping
+  // a card in the picker shows its whole face (stats, skills,
+  // ability) before deciding, with the add/remove action
+  // right there in the dialog.
+  const [detailCard, setDetailCard] = useState<Card | null>(null);
+  const [formCard, setFormCard] = useState<Fighter | null>(null);
+  const [, setDeckShowDetail] = useState(false);
+  const [, setDeckPreview] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  // Card-set演出: the just-added card pops into its slot
+  // with a flash ring (keyed remount replays the animation).
+  const [lastSet, setLastSet] = useState<{ id: number; n: number } | null>(null);
+
+  const save = useMutation({
+    mutationFn: async (d: { id?: number; name: string; cardIds: number[]; itemIds: number[] }) =>
+      await api.saveDeck(d),
+    onSuccess: () => {
+      setEditing(null);
+      setSaveError(null);
+      void queryClient.invalidateQueries({ queryKey: ["decks"] });
+    },
+    onError: (e) => setSaveError(e instanceof Error ? e.message : "保存に失敗しました"),
+  });
+  const del = useMutation({
+    mutationFn: async (id: number) => await api.deleteDeck({ id }),
+    onSuccess: () => {
+      setConfirmDeleteId(null);
+      void queryClient.invalidateQueries({ queryKey: ["decks"] });
+    },
+  });
+
+  // おまかせ編成: auto-build and save a fresh deck in
+  // one tap (2026-12-12).
+  function omakaseCreate() {
+    const built = omakaseDeck(cards);
+    if (built.cardIds.length === 0) {
+      setNotice("モンスターカードがない");
+      return;
+    }
+    save.mutate({
+      name: `おまかせデッキ${decks.filter((d) => d.name.startsWith("おまかせ")).length + 1}`,
+      cardIds: built.cardIds,
+      itemIds: built.itemIds,
+    });
+  }
+  function startNew() {
+    setNotice(null);
+    setSaveError(null);
+    setPickTab("monster");
+    setEditing({ name: `デッキ${decks.length + 1}`, cardIds: [], itemIds: [] });
+  }
+  function startEdit(deck: Deck) {
+    setNotice(null);
+    setSaveError(null);
+    setPickTab("monster");
+    setEditing({ id: deck.id, name: deck.name, cardIds: [...deck.cardIds], itemIds: [...deck.itemIds] });
+  }
+
+  // The same deployment rules the battle picker enforces:
+  // SPLR and the solo streamers fight alone, アクジキング
+  // counts as two cards.
+  function toggleMonster(id: number) {
+    if (!editing) return;
+    const speciesOf = (cid: number) =>
+      (byId.get(cid)?.appearance as Appearance | undefined)?.species;
+    const isSolo = (cid: number) => speciesOf(cid) === "hanjou" || speciesOf(cid) === "takada";
+    const isSplr = (cid: number) => byId.get(cid)?.rarity === "splr";
+    const weightOf = (cid: number) => (speciesOf(cid) === "guzzlord" ? 2 : 1);
+    if (editing.cardIds.includes(id)) {
+      setNotice(null);
+      setEditing({ ...editing, cardIds: editing.cardIds.filter((x) => x !== id) });
+      return;
+    }
+    if (isSolo(id) || isSplr(id)) {
+      setNotice(isSplr(id) ? "SPLRカードは1枚だけ出陣できる" : "このカードは1枚だけで出陣する");
+      setLastSet({ id, n: Date.now() });
+      setEditing({ ...editing, cardIds: [id] });
+      return;
+    }
+    const base = editing.cardIds.filter((x) => !isSolo(x) && !isSplr(x));
+    const weight = base.reduce((a, x) => a + weightOf(x), 0);
+    if (weight + weightOf(id) > 3) {
+      setNotice(
+        speciesOf(id) === "guzzlord"
+          ? "アクジキングはカード2枚分として扱われるため、枠が足りない"
+          : "モンスターは最大3枚まで",
+      );
+      return;
+    }
+    setNotice(null);
+    setLastSet({ id, n: Date.now() });
+    setEditing({ ...editing, cardIds: [...base, id] });
+  }
+  function toggleItem(id: number) {
+    if (!editing) return;
+    if (editing.itemIds.includes(id)) {
+      setEditing({ ...editing, itemIds: editing.itemIds.filter((x) => x !== id) });
+    } else if (editing.itemIds.length >= 3) {
+      setNotice("アイテムは最大3枚まで");
+    } else {
+      setNotice(null);
+      setLastSet({ id, n: Date.now() });
+      setEditing({ ...editing, itemIds: [...editing.itemIds, id] });
+    }
+  }
+
+  if (!editing) {
+    return (
+      <div className="deck-edit-screen px-4 pb-6 pt-2">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="font-dot text-[20px] text-white">デッキ編成</h2>
+          <span className="font-dot text-[12px] text-[#7d8db0]">{decks.length}デッキ</span>
+        </div>
+        <p className="mt-0.5 text-[12px] text-[#7d8db0]">
+          バトルの前にデッキを組んでおける。出撃選択でそのまま使える。
+        </p>
+        <button
+          type="button"
+          onClick={startNew}
+          aria-label="新しいデッキを作成する"
+          className="mt-3 flex min-h-[64px] w-full items-center justify-center gap-2 rounded-2xl font-dot text-[17px] font-bold"
+          style={{
+            background: "linear-gradient(180deg, rgba(56,189,248,0.22), rgba(56,189,248,0.08))",
+            border: "2px dashed #38bdf8",
+            color: "#7ac7ff",
+          }}
+        >
+          <span aria-hidden="true" className="text-[24px] leading-none">＋</span>
+          新規作成
+        </button>
+        <button
+          type="button"
+          onClick={omakaseCreate}
+          disabled={save.isPending}
+          aria-label="おまかせ編成でデッキを作る"
+          className="font-dot mt-2 flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl text-[16px] font-bold text-white transition-transform duration-150 active:scale-95 disabled:opacity-50"
+          style={{
+            background: "linear-gradient(120deg,#7a3ab0,#3a6ad8 55%,#2a9db0)",
+            border: "2px solid #b5a1ff",
+            boxShadow: "0 0 18px rgba(122,58,176,0.55), inset 0 1px 0 rgba(255,255,255,0.4)",
+            textShadow: "0 2px 0 rgba(0,0,0,0.5)",
+          }}
+        >
+          ★ おまかせ編成 ★
+        </button>
+        {decksQuery.isPending && (
+          <p className="mt-6 text-center text-[13px] text-[#7d8db0]">読み込み中…</p>
+        )}
+        {!decksQuery.isPending && decks.length === 0 && (
+          <p className="mt-6 text-center text-[13px] leading-relaxed text-[#7d8db0]">
+            まだデッキがない。
+            <br />
+            「＋新規作成」から最初のデッキを組もう。
+          </p>
+        )}
+        <div className="deck-edit-list mt-3 grid gap-3">
+          {decks.map((deck) => (
+            <div
+              key={deck.id}
+              className="rounded-2xl p-3"
+              style={{
+                background: "linear-gradient(160deg,#131b3d,#0a0f24)",
+                border: "1px solid #26336b",
+                boxShadow: "0 8px 22px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.12)",
+              }}
+            >
+              <div className="flex items-baseline justify-between gap-2">
+                <p className="min-w-0 truncate font-dot text-[18px] font-bold text-white">{deck.name}</p>
+                <span className="shrink-0 font-dot text-[12px] text-[#9fb2d8]">
+                  合計HP{deck.cardIds.reduce((a, id) => a + (byId.get(id)?.hp ?? 0), 0)}
+                </span>
+              </div>
+              {/* Members big (2026-12-12): three full-width
+                  cards with the full name + HP under each, so
+                  who is in the deck reads at a glance. Empty
+                  item slots are not shown at all. */}
+              <div className="mt-2.5 grid grid-cols-3 gap-2.5">
+                {[0, 1, 2].map((i) => {
+                  const member = byId.get(deck.cardIds[i] ?? -1);
+                  return (
+                    <div key={i} className="min-w-0">
+                      {member ? (
+                        <CardTile fighter={member} />
+                      ) : (
+                        <div
+                          aria-hidden="true"
+                          className="flex items-center justify-center rounded-xl font-dot text-[22px] text-[#3d4c78]"
+                          style={{ aspectRatio: "5 / 7", border: "2px dashed #26336b", background: "rgba(16,23,54,0.6)" }}
+                        >
+                          ＋
+                        </div>
+                      )}
+                      <p className="mt-1 text-center text-[12px] font-bold leading-snug text-white">
+                        {member ? member.name : "空き枠"}
+                      </p>
+                      {member && (
+                        <p className="font-dot text-center text-[11px] leading-snug text-[#9fb2d8]">
+                          HP{member.hp} 攻{member.atk} 速{member.spd}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+              {deck.itemIds.length > 0 && (
+                <div className="mt-2.5 flex items-center gap-2">
+                  <span className="font-dot shrink-0 text-[12px] text-[#f4c92f]">アイテム</span>
+                  {deck.itemIds.map((id) => {
+                    const item = byId.get(id);
+                    return item ? (
+                      <span key={id} className="flex min-w-0 items-center gap-1.5">
+                        <span className="block w-[34px] shrink-0">
+                          <CardTile fighter={item} />
+                        </span>
+                        <span className="truncate text-[12px] font-bold text-[#dbe7ff]">{item.name}</span>
+                      </span>
+                    ) : null;
+                  })}
+                </div>
+              )}
+              {confirmDeleteId === deck.id ? (
+                <div className="mt-2 flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => del.mutate(deck.id)}
+                    className="min-h-[42px] flex-1 rounded-xl font-dot text-[13px] font-bold text-white"
+                    style={{ background: "#c0272d" }}
+                  >
+                    本当に削除する
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDeleteId(null)}
+                    className="min-h-[42px] flex-1 rounded-xl font-dot text-[13px] font-bold text-white"
+                    style={{ background: "#1d2c5c", border: "1px solid #26336b" }}
+                  >
+                    やめる
+                  </button>
+                </div>
+              ) : (
+                <div className="mt-2 flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onBattleDeck(deck)}
+                    disabled={deck.cardIds.length === 0}
+                    aria-label={`デッキ「${deck.name}」でバトルへ`}
+                    className="min-h-[42px] flex-[2] rounded-xl font-dot text-[14px] font-bold disabled:opacity-40"
+                    style={{ background: "linear-gradient(180deg,#ff7a4d,#e84a1f)", color: "#fff", border: "2px solid #ffb08a" }}
+                  >
+                    このデッキでバトル
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => startEdit(deck)}
+                    aria-label={`デッキ「${deck.name}」を編集する`}
+                    className="min-h-[42px] flex-1 rounded-xl font-dot text-[13px] font-bold text-white"
+                    style={{ background: "#1d2c5c", border: "1px solid #38bdf8" }}
+                  >
+                    編集
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDeleteId(deck.id)}
+                    aria-label={`デッキ「${deck.name}」を削除する`}
+                    className="min-h-[42px] rounded-xl px-3 font-dot text-[13px] font-bold"
+                    style={{ background: "#101736", color: "#ff9a8a", border: "1px solid #5c2636" }}
+                  >
+                    削除
+                  </button>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  const pool = cards.filter((c) => (pickTab === "item" ? c.classId === "item" : c.classId !== "item"));
+  const shown = applyCardFilter(pool, filter);
+  const canSave = editing.name.trim().length > 0 && editing.cardIds.length > 0 && !save.isPending;
+  return (
+    <div className="px-4 pb-6 pt-2">
+      <h2 className="font-dot text-[20px] text-white">
+        {editing.id != null ? "デッキ編集" : "新規デッキ作成"}
+      </h2>
+      <label className="mt-3 block">
+        <span className="font-dot text-[12px] text-[#7d8db0]">デッキ名</span>
+        <input
+          {...FIELDS.saveDeck.name}
+          type="text"
+          value={editing.name}
+          onChange={(e) => setEditing({ ...editing, name: e.target.value })}
+          placeholder="デッキ名を入力"
+          aria-label="デッキ名"
+          className="mt-1 min-h-[46px] w-full rounded-xl px-3 font-dot text-[16px] text-white placeholder:text-[#5f7099]"
+          style={{ background: "#101736", border: "1px solid #38bdf8" }}
+        />
+      </label>
+      <div
+        className="mt-3 rounded-2xl p-3"
+        style={{ background: "rgba(10,15,34,0.92)", border: "1px solid #26336b" }}
+      >
+        <p className="font-dot text-[12px] text-[#7d8db0]">出撃モンスター（最大3枚・タップで詳細）</p>
+        <div className="mt-1.5 flex gap-2">
+          {[0, 1, 2].map((i) => {
+            const id = editing.cardIds[i];
+            const card = id != null ? byId.get(id) : undefined;
+            return (
+              <button
+                key={i}
+                type="button"
+                disabled={!card}
+                aria-label={card ? `${card.name}の詳細を見る` : `モンスター枠${i + 1}（空き）`}
+                onClick={() => { if (card) { setFormCard(null); setDetailCard(card); } }}
+                className="flex flex-col items-center gap-0.5"
+              >
+                <span
+                  key={card && lastSet?.id === card.id ? `set-${lastSet.n}` : "slot"}
+                  className={card && lastSet?.id === card.id ? "deck-set-pop block" : "block"}
+                >
+                  <DeckThumb card={card} size={78} />
+                </span>
+                <span className="max-w-[84px] truncate text-[11px] text-[#9fb2d8]">
+                  {card?.name ?? "空き"}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <p className="mt-2.5 font-dot text-[12px] text-[#7d8db0]">持ち込みアイテム（最大3枚・タップで詳細）</p>
+        <div className="mt-1.5 flex gap-2">
+          {[0, 1, 2].map((i) => {
+            const id = editing.itemIds[i];
+            const card = id != null ? byId.get(id) : undefined;
+            return (
+              <button
+                key={i}
+                type="button"
+                disabled={!card}
+                aria-label={card ? `アイテム${card.name}の詳細を見る` : `アイテム枠${i + 1}（空き）`}
+                onClick={() => { if (card) { setFormCard(null); setDetailCard(card); } }}
+                className="flex flex-col items-center gap-0.5"
+              >
+                <span
+                  key={card && lastSet?.id === card.id ? `set-${lastSet.n}` : "slot"}
+                  className={card && lastSet?.id === card.id ? "deck-set-pop block" : "block"}
+                >
+                  <DeckThumb card={card} size={56} />
+                </span>
+                <span className="max-w-[64px] truncate text-[11px] text-[#9fb2d8]">
+                  {card?.name ?? "空き"}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        {notice && <p className="mt-2 text-[12px] font-bold text-[#f4c92f]">{notice}</p>}
+      </div>
+      <div className="mt-3 flex gap-2" role="tablist" aria-label="カード一覧の切り替え">
+        {(
+          [
+            { id: "monster", label: `モンスター（${editing.cardIds.length}/3）` },
+            { id: "item", label: `アイテム（${editing.itemIds.length}/3）` },
+          ] as const
+        ).map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            aria-selected={pickTab === t.id}
+            onClick={() => setPickTab(t.id)}
+            className="min-h-[40px] flex-1 rounded-xl font-dot text-[14px] font-bold"
+            style={{
+              background: pickTab === t.id ? "linear-gradient(180deg,#2a7ab0,#1d4e79)" : "#101736",
+              color: pickTab === t.id ? "#fff" : "#9fb2d8",
+              border: pickTab === t.id ? "2px solid #7ac7ff" : "1px solid #26336b",
+            }}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+      <p className="mt-2 text-[11px] text-[#7d8db0]">
+        カードをタップすると詳細が見れる。右上の＋でそのままデッキに入れられる。
+      </p>
+      <div className="mt-2">
+        <CardFilterBar cards={pool} value={filter} resultCount={shown.length} onChange={setFilter} />
+      </div>
+      {shown.length === 0 ? (
+        <p className="py-10 text-center text-[13px] text-[#7d8db0]">
+          {pool.length === 0
+            ? pickTab === "item"
+              ? "アイテムはアイテム召喚で手に入る（博士のお題で解放）"
+              : "まだカードがない。召喚で集めよう。"
+            : "条件に合うカードがない"}
+        </p>
+      ) : (
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-5">
+          {shown.map((c) => {
+            const chosen =
+              pickTab === "item" ? editing.itemIds.includes(c.id) : editing.cardIds.includes(c.id);
+            const order =
+              pickTab === "item" ? editing.itemIds.indexOf(c.id) : editing.cardIds.indexOf(c.id);
+            return (
+              <div key={c.id} className="relative">
+                <button
+                  type="button"
+                  aria-label={`${c.name}の詳細を見る`}
+                  onClick={() => { setFormCard(null); setDetailCard(c); setDeckShowDetail(false); setDeckPreview(false); }}
+                  className="block w-full transition-transform duration-150 active:scale-95"
+                >
+                  <CardTile fighter={c} selected={chosen} />
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={chosen}
+                  aria-label={`${c.name}を${chosen ? "デッキから外す" : "デッキに入れる"}`}
+                  onClick={() => (pickTab === "item" ? toggleItem(c.id) : toggleMonster(c.id))}
+                  className="absolute right-1 top-1 z-10 flex h-10 w-10 items-center justify-center rounded-full font-dot text-[17px] font-bold"
+                  style={{
+                    background: chosen ? "#38bdf8" : "rgba(10,15,34,0.9)",
+                    color: chosen ? "#06283f" : "#7ac7ff",
+                    border: "1.5px solid #38bdf8",
+                    boxShadow: "0 2px 8px rgba(0,0,0,0.5)",
+                  }}
+                >
+                  {chosen ? order + 1 : "＋"}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      )}
+      {saveError && <p className="mt-3 text-[13px] font-bold text-[#ff9a8a]">{saveError}</p>}
+      {editing.cardIds.length === 0 && (
+        <p className="mt-3 text-center text-[12px] text-[#7d8db0]">モンスターを1枚以上選ぶと保存できる</p>
+      )}
+      <div className="sticky shell-sticky-bottom mt-4 flex gap-2">
+        <button
+          type="button"
+          disabled={!canSave}
+          onClick={() =>
+            save.mutate({
+              id: editing.id,
+              name: editing.name.trim(),
+              cardIds: editing.cardIds,
+              itemIds: editing.itemIds,
+            })
+          }
+          className="min-h-[52px] flex-[2] rounded-2xl font-dot text-[16px] font-bold disabled:opacity-40"
+          style={{
+            background: "linear-gradient(180deg,#3ecf8a,#1d9e5f)",
+            color: "#06281a",
+            border: "2px solid #8affc9",
+            boxShadow: "0 10px 24px rgba(0,0,0,0.5)",
+          }}
+        >
+          {save.isPending ? "保存中…" : "デッキを保存"}
+        </button>
+        <button
+          type="button"
+          onClick={() => setEditing(null)}
+          className="min-h-[52px] flex-1 rounded-2xl font-dot text-[14px] font-bold text-white"
+          style={{ background: "#1d2c5c", border: "1px solid #26336b", boxShadow: "0 10px 24px rgba(0,0,0,0.5)" }}
+        >
+          やめる
+        </button>
+      </div>
+      {detailCard && (
+        <div
+          className="fixed inset-0 z-[70] flex items-end justify-center bg-black/75 px-3 pt-3 shell-pb-3 sm:items-center sm:p-4"
+          role="dialog"
+          aria-label={`${detailCard.name}の詳細`}
+          onClick={() => setDetailCard(null)}
+        >
+          {/* Phone layout: only the card + detail scroll; the
+              add/remove and close buttons live in a pinned
+              footer below, so they can never fall off the
+              bottom of the screen (they used to sit after the
+              tall detail text, unreachable without scrolling
+              inside the dialog). */}
+          <div
+            className="detail-pop flex max-h-[calc(94dvh_-_var(--shell-bottom,0px))] w-full max-w-3xl flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="min-h-0 flex-1 overflow-y-auto px-1">
+            <div className="flex items-start gap-3">
+            <div className="w-[48%] shrink-0 lg:w-[340px]">
+              <CardView
+                tight
+                onFormChange={setFormCard}
+                fighter={detailCard}
+                wins={detailCard.wins}
+                losses={detailCard.losses}
+                artPending={
+                  !detailCard.artUrl && !(detailCard.appearance as Appearance).species
+                }
+              />
+            </div>
+            <aside className="min-w-0 flex-1">
+              <SummonCardDetail card={withForm(detailCard, formCard)} />
+            </aside>
+            </div>
+            </div>
+            <div className="shrink-0 px-1 pt-3">
+            {(() => {
+              const inDeck =
+                detailCard.classId === "item"
+                  ? editing.itemIds.includes(detailCard.id)
+                  : editing.cardIds.includes(detailCard.id);
+              return (
+                <button
+                  type="button"
+                  aria-pressed={inDeck}
+                  onClick={() => {
+                    if (detailCard.classId === "item") toggleItem(detailCard.id);
+                    else toggleMonster(detailCard.id);
+                    setDetailCard(null);
+                  }}
+                  className="mx-auto block min-h-[54px] w-full max-w-md rounded-2xl font-dot text-[16px] font-bold"
+                  style={
+                    inDeck
+                      ? { background: "#5c2636", color: "#ffb0a0", border: "2px solid #c0272d" }
+                      : {
+                          background: "linear-gradient(180deg,#3ecf8a,#1d9e5f)",
+                          color: "#06281a",
+                          border: "2px solid #8affc9",
+                        }
+                  }
+                >
+                  {inDeck ? "デッキから外す" : "このカードをデッキに入れる"}
+                </button>
+              );
+            })()}
+            <button
+              type="button"
+              onClick={() => setDetailCard(null)}
+              className="mx-auto mt-2 block min-h-[46px] w-full max-w-md rounded-2xl font-dot text-[14px] font-bold text-white"
+              style={{ background: "#1d2c5c", border: "1px solid #26336b" }}
+            >
+              閉じる
+            </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// The カード hub: the bottom nav's card home, with the two
+// doors a player actually comes here for — deck building
+// (the battle screen's deployment selection) and the
+// collection — plus the read-only internal-data report.
+function CardsHubView({
+  cards,
+  onDeck,
+  onCollection,
+  onOpenCard,
+}: {
+  cards: Card[];
+  onDeck: () => void;
+  onCollection: () => void;
+  onOpenCard: (id: number) => void;
+}) {
+  const monsters = cards.filter((c) => c.classId !== "item").length;
+  const items = cards.length - monsters;
+  const splr = cards.filter((c) => c.rarity === "splr").length;
+  const sp = cards.filter((c) => c.rarity === "sp").length;
+  // The three proudest cards fan out over the hub hero:
+  // rarest first, then the biggest HP.
+  const rarityRank: Record<string, number> = { splr: 6, sp: 5, legend: 4, ultra: 3, super: 2, rare: 1, normal: 0 };
+  const showcase = [...cards]
+    .filter((c) => c.classId !== "item")
+    .sort((a, b) => (rarityRank[b.rarity] ?? 0) - (rarityRank[a.rarity] ?? 0) || b.hp - a.hp)
+    .slice(0, 3);
+  const fanRot = ["-9deg", "0deg", "9deg"];
+  // Newest first (listCards order): the freshest haul, one
+  // tap from its detail, plus the collection's vital signs.
+  const recent = cards.slice(0, 8);
+  const elementsOwned = ownedElements(cards);
+  const favSet = loadFavorites();
+  const favCount = cards.filter((c) => favSet.has(c.id)).length;
+  return (
+    <div className="px-4 pt-4">
+      <div className="mx-auto grid w-full max-w-sm gap-3 [&>*]:min-w-0 lg:max-w-4xl lg:grid-cols-2 lg:gap-4">
+        {/* Hero: the collection at a glance — top cards fanned
+            over the arena wash, counts as glowing chips. */}
+        <section
+          aria-label="コレクションのまとめ"
+          className="relative overflow-hidden rounded-2xl px-4 pb-4 pt-3 lg:col-span-2"
+          style={{
+            background:
+              "radial-gradient(120% 90% at 50% -10%, rgba(244,201,47,0.28), transparent 60%), radial-gradient(rgba(140,170,255,0.16) 1.2px, transparent 1.5px) 0 0 / 18px 18px, linear-gradient(180deg,#16215c,#0a0f2c)",
+            border: "1.5px solid rgba(244,201,47,0.6)",
+            boxShadow: "0 14px 32px rgba(0,0,0,0.55), 0 0 24px rgba(244,201,47,0.18), inset 0 1px 0 rgba(255,255,255,0.18)",
+          }}
+        >
+          <p className="font-dot text-center text-[15px] text-[#ffe9a8]" style={{ textShadow: "0 2px 0 #000" }}>
+            集めたカード {cards.length}枚
+          </p>
+          {showcase.length > 0 ? (
+            <div className="mt-2 flex items-end justify-center" aria-hidden="true">
+              {showcase.map((c, i) => {
+                return (
+                  <div
+                    className="hub-fan-card relative"
+                    style={{
+                      width: i === 1 ? 104 : 88,
+                      marginLeft: i === 0 ? 0 : -18,
+                      zIndex: i === 1 ? 2 : 1,
+                      ["--hub-rot" as string]: fanRot[i] ?? "0deg",
+                      animationDelay: `${i * 0.35}s`,
+                    }}
+                  >
+                    <CardTile fighter={c} />
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="mt-3 text-center text-[13px] text-[#9fb2d8]">召喚で名前を呼ぶと、カードが集まっていく</p>
+          )}
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5" aria-label="レアリティ別の枚数">
+            {[
+              { label: `モンスター ${monsters}`, bg: "linear-gradient(180deg,#7dd3fc,#2a7ab0)", fg: "#06283f" },
+              ...(splr > 0 ? [{ label: `SPLR ${splr}`, bg: RARITY_COLOR.splr ?? "#c9a6ff", fg: "#0a0f24" }] : []),
+              ...(sp > 0 ? [{ label: `SP ${sp}`, bg: RARITY_COLOR.sp ?? "#f06292", fg: "#0a0f24" }] : []),
+              { label: `アイテム ${items}`, bg: "linear-gradient(180deg,#ffe98a,#d9a91f)", fg: "#2a1c00" },
+            ].map((chip) => (
+              <span
+                key={chip.label}
+                className="font-dot rounded-full px-2.5 py-1 text-[12px]"
+                style={{ background: chip.bg, color: chip.fg, boxShadow: "inset 0 1px 0 rgba(255,255,255,0.6), 0 2px 6px rgba(0,0,0,0.4)" }}
+              >
+                {chip.label}
+              </span>
+            ))}
+          </div>
+          {cards.length > 0 && (
+            <div className="mt-3.5 text-left">
+              <MilestoneBar count={cards.length} />
+              <p className="font-dot mt-2 text-center text-[12px] text-[#9fb2d8]">
+                属性 {elementsOwned.size} / {CANONICAL_ELEMENTS.length}種
+                {favCount > 0 ? ` ・ ★お気に入り ${favCount}枚` : ""}
+              </p>
+            </div>
+          )}
+        </section>
+        {recent.length > 0 && (
+          <section aria-label="最近手に入れたカード" className="lg:col-span-2">
+            <div className="flex items-baseline justify-between px-0.5">
+              <p className="font-dot text-[14px] text-[#ffe9a8]">最近手に入れたカード</p>
+              <button
+                type="button"
+                onClick={onCollection}
+                className="font-dot min-h-[32px] text-[12px] text-[#7ac7ff]"
+                aria-label="コレクションを全部見る"
+              >
+                全部見る ▶
+              </button>
+            </div>
+            <div
+              className="flex gap-2 overflow-x-auto pb-1 pt-1"
+              style={{ scrollSnapType: "x proximity", scrollbarWidth: "none" }}
+            >
+              {recent.map((c, i) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => onOpenCard(c.id)}
+                  aria-label={`${c.name}の詳細を見る`}
+                  className="relative block shrink-0 transition-transform duration-150 active:scale-95"
+                  style={{ width: 86, scrollSnapAlign: "start" }}
+                >
+                  <CardTile fighter={c} />
+                  {i < 3 && (
+                    <span
+                      aria-hidden="true"
+                      className="font-dot absolute left-1 top-7 z-20 -rotate-6 rounded-md px-1 py-px text-[9px] font-bold"
+                      style={{
+                        background: "linear-gradient(100deg,#f4532a,#f4c92f)",
+                        color: "#1a0f2e",
+                        border: "1.5px solid #0b0f22",
+                        boxShadow: "2px 2px 0 rgba(0,0,0,0.45)",
+                      }}
+                    >
+                      新着
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+        <button
+          type="button"
+          onClick={onCollection}
+          className="hub-entry w-full px-4 py-4 text-left"
+          style={{
+            minHeight: 76,
+            borderRadius: 14,
+            border: "2px solid #b06af0",
+            background:
+              "radial-gradient(rgba(255,255,255,0.14) 1.2px, transparent 1.5px) 0 0 / 12px 12px, linear-gradient(120deg, rgba(124,58,237,0.55), rgba(176,106,240,0.22) 60%, rgba(16,23,54,0.9))",
+            boxShadow: "0 5px 0 rgba(46,16,101,0.8), 0 12px 24px rgba(124,58,237,0.35), inset 0 1px 0 rgba(255,255,255,0.35)",
+          }}
+        >
+          <span className="flex items-center justify-between">
+            <span className="font-dot text-[21px] text-white" style={{ textShadow: "0 2px 0 rgba(0,0,0,0.5)" }}>コレクション</span>
+            <span aria-hidden="true" className="font-dot text-[18px] text-[#e6d5ff]">▶</span>
+          </span>
+          <span className="mt-1 block text-[12px] leading-relaxed text-[#d9ccff]">
+            集めたカード {cards.length}枚（カード {monsters}枚 / アイテム {items}枚）を見る
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={onDeck}
+          className="hub-entry w-full px-4 py-4 text-left"
+          style={{
+            minHeight: 76,
+            borderRadius: 14,
+            border: "2px solid #38bdf8",
+            background:
+              "radial-gradient(rgba(255,255,255,0.14) 1.2px, transparent 1.5px) 0 0 / 12px 12px, linear-gradient(120deg, rgba(14,116,233,0.5), rgba(56,189,248,0.20) 60%, rgba(16,23,54,0.9))",
+            boxShadow: "0 5px 0 rgba(6,40,63,0.8), 0 12px 24px rgba(56,189,248,0.30), inset 0 1px 0 rgba(255,255,255,0.35)",
+          }}
+        >
+          <span className="flex items-center justify-between">
+            <span className="font-dot text-[21px] text-white" style={{ textShadow: "0 2px 0 rgba(0,0,0,0.5)" }}>デッキ編成</span>
+            <span aria-hidden="true" className="font-dot text-[18px] text-[#bfe9ff]">▶</span>
+          </span>
+          <span className="mt-1 block text-[12px] leading-relaxed text-[#c9e9ff]">
+            バトルに出すカードとアイテムを選んで、デッキを組む
+          </span>
+        </button>
+      </div>
+      <DataStatsPanel />
+    </div>
+  );
+}
+
+// Read-only report of the game's internal definition data,
+// aggregated programmatically from the source definition
+// tables by scripts/count-data.mjs and served by the
+// dataStats action. The player's collection is not counted
+// here, and opening this panel changes nothing.
+function DataStatsPanel() {
+  const statsQuery = useQuery({
+    queryKey: ["dataStats"],
+    queryFn: () => api.dataStats({}),
+  });
+  const s = statsQuery.data;
+  const num = (n: number) => n.toLocaleString("ja-JP");
+  const row = (label: string, value: string) => (
+    <div className="flex items-baseline justify-between gap-3 py-0.5">
+      <span className="text-[12px] text-[#9fb2d8]">{label}</span>
+      <span className="font-dot text-[14px] text-white">{value}</span>
+    </div>
+  );
+  return (
+    <details
+      aria-label="内部データ集計"
+      className="mx-auto mt-6 max-w-sm border px-4 py-3 lg:max-w-4xl"
+      style={{ borderColor: "#26336b", background: "rgba(13,20,44,0.55)", borderRadius: 12 }}
+    >
+      <summary className="font-dot cursor-pointer text-[14px] text-[#7d8db0]">内部データ集計（タップで開く）</summary>
+      <p className="mt-1 text-[11px] leading-relaxed text-[#7d8db0]">
+        ゲーム内部の定義データを集計した読み取り専用のレポートです。所持カード（コレクション）は含みません。
+      </p>
+      {!s && (
+        <p className="mt-2 text-[12px] text-[#9fb2d8]">
+          {statsQuery.isError ? "集計を読み込めませんでした" : "読み込み中…"}
+        </p>
+      )}
+      {s && (
+        <div className="mt-2">
+          {row("固定カード定義（本体）", `${num(s.fixedCards.total)}件`)}
+          {row("　名前配列方式の登録", `${num(s.fixedCards.namesArrays)}件`)}
+          {row("　定義表（DEFS）の表 / カード", `${num(s.fixedCards.defsTables)}表 / ${num(s.fixedCards.defsCards)}件`)}
+          {row("　直接指定の名前", `${num(s.fixedCards.directNames)}件`)}
+          {row("　勇者の番号違い", `${num(s.fixedCards.yushaVariants)}種`)}
+          {row("別名の総数", `${num(s.aliases.total)}件`)}
+          {row("　名前配列から", `${num(s.aliases.fromNamesArrays)}件`)}
+          {row("　定義表から", `${num(s.aliases.fromDefsTables)}件`)}
+          {row("　登録名の総数（本体＋別名）", `${num(s.aliases.totalRegisteredNames)}件`)}
+          {row("アイテムカード定義", `${num(s.items.total)}件`)}
+          {row("　効果カタログ / メガストーン / 固定アイテム", `${num(s.items.catalog)} / ${num(s.items.megaStones)} / ${num(s.items.otherFixed)}`)}
+          {row("形態定義（メガシンカ・合体など）", `${num(s.forms.total)}件`)}
+          {row("　メガシンカ / 合体 / オルゴデミーラ形態", `${num(s.forms.mega)} / ${num(s.forms.fusion)} / ${num(s.forms.orgo)}`)}
+          {row("　ゴンさん / スーパーサイヤ人 / メガジガルデ / パーフェクト", `${num(s.forms.gonSan)} / ${num(s.forms.superSaiyan)} / ${num(s.forms.megaZygarde)} / ${num(s.forms.zygardePerfect)}`)}
+          {row("ランダム生成パターンテーブル", `${num(s.patterns.total)}件`)}
+          {s.patterns.tables.map((t) => (
+            <div key={t.name}>
+              {row(`　${t.name}${t.subset ? "（内訳）" : ""}`, `${num(t.count)}件`)}
+            </div>
+          ))}
+          {row("　組合せ：敵の名前", `${num(s.patterns.combinations.enemyNames)}通り`)}
+          {row("　組合せ：ランダム生成の外見", `${num(s.patterns.combinations.appearance)}通り`)}
+          {row("　組合せ：アートシーン", `${num(s.patterns.combinations.artScenes)}通り`)}
+          <div className="mt-2 border-t pt-2" style={{ borderColor: "#26336b" }}>
+            {row("総合計", `${num(s.grandTotal)}件`)}
+          </div>
+          <DataCheckSection check={s.check} num={num} />
+        </div>
+      )}
+    </details>
+  );
+}
+
+// Automatic data check results (scripts/check-data.mjs, served
+// inside dataStats): duplicates, missing art (pending),
+// registration gaps, description gaps and rule violations over
+// the whole fixed-card catalog. Read-only; examples are capped
+// in the summary, the full lists live in scripts/check-report.md.
+function DataCheckSection({
+  check,
+  num,
+}: {
+  check: {
+    generatedAt: string;
+    totals: {
+      canonicalCards: number;
+      aliasClaims: number;
+      species: number;
+      artKeys: number;
+      pendingArtCards: number;
+    };
+    severityTotals: { error: number; warn: number; info: number };
+    categories: {
+      id: string;
+      severity: string;
+      label: string;
+      count: number;
+      examples: string[];
+    }[];
+    pendingArtNames: string[];
+  };
+  num: (n: number) => string;
+}) {
+  const sevLabel: Record<string, string> = {
+    error: "エラー",
+    warn: "注意",
+    info: "情報",
+  };
+  const sevColor: Record<string, string> = {
+    error: "#ff8a8a",
+    warn: "#ffd97a",
+    info: "#8fd0ff",
+  };
+  const date = new Date(check.generatedAt).toLocaleString("ja-JP", {
+    timeZone: "Asia/Tokyo",
+    month: "numeric",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  return (
+    <div className="mt-3 border-t pt-2" style={{ borderColor: "#26336b" }}>
+      <p className="font-dot text-[14px] text-white">
+        自動チェック結果（{date}時点）
+      </p>
+      <p className="mt-1 text-[11px] leading-relaxed text-[#7d8db0]">
+        固定カード{num(check.totals.canonicalCards)}件・別名
+        {num(check.totals.aliasClaims)}件・絵キー{num(check.totals.artKeys)}
+        件を対象に、重複・絵未生成・登録漏れ・説明欠落・ルール違反を検出します。
+      </p>
+      <p className="font-dot mt-2 text-[14px]">
+        <span style={{ color: sevColor.error }}>
+          エラー {num(check.severityTotals.error)}件
+        </span>
+        <span className="text-[#7d8db0]"> / </span>
+        <span style={{ color: sevColor.warn }}>
+          注意 {num(check.severityTotals.warn)}件
+        </span>
+        <span className="text-[#7d8db0]"> / </span>
+        <span style={{ color: sevColor.info }}>
+          情報 {num(check.severityTotals.info)}件
+        </span>
+      </p>
+      <div className="mt-2">
+        {check.categories.map((c) => (
+          <details key={c.id} className="py-0.5">
+            <summary
+              className="flex cursor-pointer items-baseline justify-between gap-3"
+              aria-label={`${c.label} ${num(c.count)}件`}
+            >
+              <span className="text-[12px] text-[#9fb2d8]">
+                <span style={{ color: sevColor[c.severity] }}>
+                  [{sevLabel[c.severity] ?? c.severity}]
+                </span>{" "}
+                {c.label}
+              </span>
+              <span
+                className="font-dot text-[14px]"
+                style={{
+                  color: c.count > 0 ? sevColor[c.severity] : "#5f7099",
+                }}
+              >
+                {num(c.count)}件
+              </span>
+            </summary>
+            {c.count === 0 ? (
+              <p className="py-1 pl-3 text-[11px] text-[#7be495]">問題なし</p>
+            ) : (
+              <ul className="py-1 pl-3">
+                {c.examples.map((ex, i) => (
+                  <li
+                    key={i}
+                    className="text-[11px] leading-relaxed text-[#c9d6f2]"
+                  >
+                    {ex}
+                  </li>
+                ))}
+                {c.count > c.examples.length && (
+                  <li className="text-[11px] text-[#7d8db0]">
+                    …ほか{num(c.count - c.examples.length)}件
+                  </li>
+                )}
+              </ul>
+            )}
+          </details>
+        ))}
+      </div>
+      {check.pendingArtNames.length > 0 && (
+        <details className="mt-2">
+          <summary
+            className="font-dot cursor-pointer text-[13px]"
+            style={{ color: sevColor.error }}
+            aria-label={`絵未生成カード一覧 ${num(check.totals.pendingArtCards)}枚`}
+          >
+            絵未生成カード一覧（{num(check.totals.pendingArtCards)}枚）
+          </summary>
+          <p className="py-1 text-[11px] leading-relaxed text-[#c9d6f2]">
+            {check.pendingArtNames.join("、")}
+            {check.totals.pendingArtCards > check.pendingArtNames.length &&
+              `、…ほか${num(check.totals.pendingArtCards - check.pendingArtNames.length)}枚`}
+          </p>
+        </details>
+      )}
+    </div>
+  );
+}
+
+// Debug-only data reset: wipes every collected card, quest
+// claim and the coin wallet via the resetAllData action so the
+// game returns to its initial state. Two taps are required —
+// the first arms the button, the second actually resets — so a
+// stray tap can never erase the collection.
+function DebugReset() {
+  const queryClient = useQueryClient();
+  const [armed, setArmed] = useState(false);
+  const [done, setDone] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const reset = useMutation({
+    mutationFn: async () => await api.resetAllData({}),
+    onSuccess: () => {
+      setArmed(false);
+      setDone(true);
+      setError(null);
+      void queryClient.invalidateQueries();
+    },
+    onError: (e) => {
+      setArmed(false);
+      setError(e instanceof Error ? e.message : "初期化に失敗しました");
+    },
+  });
+
+  return (
+    <section
+      aria-label="デバッグ"
+      className="mx-auto mt-10 max-w-sm border border-dashed px-4 py-3"
+      style={{ borderColor: "#5b2333", background: "rgba(60,10,24,0.25)" }}
+    >
+      <p className="font-dot text-[13px] text-[#e08aa0]">デバッグ用</p>
+      <p className="mt-1 text-[12px] leading-relaxed text-[#9fb2d8]">
+        カード・お題・CPをすべて消して初期状態に戻します。元に戻せません。
+      </p>
+      {done && (
+        <p className="mt-2 text-[13px] text-[#7be495]" role="status">
+          データを初期化しました
+        </p>
+      )}
+      {error && (
+        <p className="mt-2 text-[13px] text-[#ff7b7b]" role="alert">
+          {error}
+        </p>
+      )}
+      <button
+        type="button"
+        disabled={reset.isPending}
+        onClick={() => {
+          if (!armed) {
+            setArmed(true);
+            setDone(false);
+            return;
+          }
+          reset.mutate();
+        }}
+        className="mt-3 w-full font-dot text-[15px]"
+        style={{
+          minHeight: 40,
+          borderRadius: 8,
+          border: "1px solid #a33",
+          background: armed ? "#a31621" : "rgba(163,22,33,0.18)",
+          color: armed ? "#fff" : "#ff9d9d",
+        }}
+      >
+        {reset.isPending
+          ? "初期化中…"
+          : armed
+            ? "本当に初期化する（もう一度タップ）"
+            : "データを初期化する"}
+      </button>
+      {armed && !reset.isPending && (
+        <button
+          type="button"
+          onClick={() => setArmed(false)}
+          className="mt-2 w-full text-[13px] text-[#9fb2d8]"
+          style={{ minHeight: 32 }}
+        >
+          やめる
+        </button>
+      )}
+    </section>
+  );
+}
+
+// Player identity setup: on first launch the player first
+// decides their own in-game name, then picks an avatar
+// type (60 dot-art standing figures, 30 male /
+// 30 female). The same screen reopens from the top bar to
+// change either later; saving persists both server-side.
+function ProfileSetup({
+  initialName,
+  initialAvatarId,
+  editing,
+  onDone,
+  onCancel,
+}: {
+  initialName: string;
+  initialAvatarId: string | null;
+  editing: boolean;
+  onDone: () => void;
+  onCancel?: () => void;
+}) {
+  const queryClient = useQueryClient();
+  const [step, setStep] = useState<1 | 2>(1);
+  const [name, setName] = useState(initialName);
+  const [nameError, setNameError] = useState<string | null>(null);
+  const [gender, setGender] = useState<"male" | "female">(
+    avatarById(initialAvatarId)?.gender ?? "male",
+  );
+  const [avatarId, setAvatarId] = useState<string | null>(initialAvatarId);
+  const save = useMutation({
+    mutationFn: async () =>
+      await api.setPlayerProfile({ name: name.trim(), avatarId: avatarId ?? "m01" }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["profile"] });
+      onDone();
+    },
+    onError: () => setNameError("保存に失敗しました。もう一度試してください。"),
+  });
+  const picked = avatarById(avatarId);
+
+  function toAvatarStep() {
+    if (!name.trim()) {
+      setNameError("名前を入力してください");
+      return;
+    }
+    setNameError(null);
+    setStep(2);
+  }
+
+  return (
+    <div
+      className="profile-setup fixed inset-0 z-50 flex flex-col items-center overflow-y-auto px-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label={editing ? "名前とアバターを変更" : "名前とアバターを決める"}
+      style={{
+        background:
+          "radial-gradient(ellipse 90% 55% at 50% 0%, rgba(56,189,248,0.22), transparent 65%), linear-gradient(180deg, #0b1230 0%, #070b1a 70%)",
+        paddingTop: "calc(var(--shell-top, 0px) + 18px)",
+        paddingBottom: "calc(var(--shell-bottom, 0px) + 22px)",
+        touchAction: "pan-y",
+      }}
+    >
+      <div className="w-full max-w-3xl">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="font-dot text-[12px] tracking-[0.3em] text-[#7dd3fc]">
+              {step === 1 ? "STEP 1 / 2" : "STEP 2 / 2"}
+            </p>
+            <h2
+              className="font-dot mt-1 text-[26px] leading-tight text-white sm:text-[32px]"
+              style={{ textShadow: "0 3px 0 rgba(0,0,0,0.55), 0 0 18px rgba(56,189,248,0.55)" }}
+            >
+              {step === 1
+                ? editing
+                  ? "名前を変更しよう"
+                  : "きみの名前は？"
+                : "見た目タイプを選ぼう"}
+            </h2>
+            <p className="mt-1 text-[13px] text-[#9fb2d8]">
+              {step === 1
+                ? "ゲームの中で呼ばれる名前を決めよう。あとから変更もできるよ。"
+                : `${name.trim()} の姿を選ぼう。あとから変更もできるよ。`}
+            </p>
+          </div>
+          {editing && onCancel && (
+            <button
+              type="button"
+              onClick={onCancel}
+              aria-label="変更をやめる"
+              className="font-dot shrink-0 rounded-full px-4 py-2 text-[13px] text-[#cfe0ff]"
+              style={{ background: "rgba(10,15,34,0.88)", border: "1px solid #26336b" }}
+            >
+              ✕ 閉じる
+            </button>
+          )}
+        </div>
+
+        {/* Step dots */}
+        <div className="mt-4 flex items-center gap-2" aria-hidden="true">
+          {[1, 2].map((s) => (
+            <span
+              key={s}
+              className="h-[8px] rounded-full transition-all duration-300"
+              style={{
+                width: step === s ? 44 : 18,
+                background: step >= s ? "#38bdf8" : "#26336b",
+                boxShadow: step >= s ? "0 0 10px rgba(56,189,248,0.8)" : "none",
+              }}
+            />
+          ))}
+        </div>
+
+        {step === 1 ? (
+          <div className="mx-auto mt-8 w-full max-w-md">
+            <label
+              htmlFor="player-name"
+              className="flex items-center gap-2 font-dot text-[14px] tracking-[0.25em] text-[#9adcff]"
+            >
+              <span aria-hidden="true" style={{ width: 7, height: 7, background: "#f4c92f", boxShadow: "2px 2px 0 #b8860b" }} />
+              名前
+              <span aria-hidden="true" style={{ width: 7, height: 7, background: "#38bdf8", boxShadow: "2px 2px 0 #1d6fa5" }} />
+            </label>
+            <div className="dot-name-field mt-2">
+              <span aria-hidden="true" className="dot-name-arrow">▶</span>
+              <input
+                id="player-name"
+                {...FIELDS.setPlayerProfile.name}
+                value={name}
+                autoFocus
+                onChange={(e) => setName(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") toAvatarStep();
+                }}
+                placeholder="例：ミライ"
+                className="font-dot min-w-0 flex-1 bg-transparent text-[20px] tracking-[0.08em] text-white outline-none placeholder:text-[#5f7fb8]"
+                style={{ caretColor: "#38bdf8" }}
+              />
+              <span className="shrink-0 text-[11px] text-[#5f7fb8]">{name.trim().length}/12</span>
+            </div>
+            {nameError && <p className="mt-2 text-[13px] text-[#f28a8a]">{nameError}</p>}
+            <button
+              type="button"
+              onClick={toAvatarStep}
+              className="dot-summon-btn mt-5"
+              aria-label="名前を決めてアバター選択へ進む"
+            >
+              <span aria-hidden="true" className="dot-summon-spark" />
+              <span>この名前で決定</span>
+              <span aria-hidden="true" className="dot-summon-spark dot-summon-spark--gold" />
+            </button>
+          </div>
+        ) : (
+          <div className="mt-5">
+            {/* Male / female sort */}
+            <div className="mx-auto flex w-full max-w-md gap-2" role="tablist" aria-label="アバターの分類">
+              {(
+                [
+                  { id: "male", label: "男の子" },
+                  { id: "female", label: "女の子" },
+                ] as const
+              ).map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={gender === t.id}
+                  onClick={() => setGender(t.id)}
+                  className="dot-chip-btn min-h-[42px] flex-1 rounded-xl font-dot text-[16px]"
+                  style={{
+                    background: gender === t.id ? (t.id === "male" ? "#38bdf8" : "#f06292") : "#101736",
+                    color: gender === t.id ? "#0a0f24" : "#7d8db0",
+                    border: "1px solid #26336b",
+                  }}
+                >
+                  {t.label}・{AVATARS.filter((a) => a.gender === t.id).length}種
+                </button>
+              ))}
+            </div>
+
+            <div className="mt-4 flex flex-col gap-4 md:flex-row md:items-start">
+              {/* Picked preview: name top-left, standing figure below */}
+              <div
+                className="relative mx-auto w-full max-w-[300px] shrink-0 overflow-hidden rounded-3xl md:sticky md:top-0"
+                style={{
+                  background:
+                    "radial-gradient(ellipse 80% 60% at 50% 88%, rgba(56,189,248,0.28), transparent 70%), linear-gradient(180deg, rgba(18,24,54,0.92), rgba(8,11,28,0.92))",
+                  border: "1.5px solid #3a4a8f",
+                  boxShadow: "0 14px 36px rgba(0,0,0,0.55), inset 0 1px 0 rgba(160,190,255,0.25)",
+                }}
+              >
+                <div className="absolute left-4 top-3 z-10">
+                  <p className="font-dot text-[10px] tracking-[0.3em] text-[#7dd3fc]">プレイヤー</p>
+                  <p
+                    className="font-dot max-w-[220px] truncate text-[24px] leading-tight text-white"
+                    style={{ textShadow: "0 2px 0 rgba(0,0,0,0.6)" }}
+                  >
+                    {name.trim()}
+                  </p>
+                  <p className="mt-0.5 text-[12px] font-bold text-[#ffd76a]">
+                    {picked ? picked.label : "姿を選んでね"}
+                  </p>
+                </div>
+                <div className="flex h-[185px] items-end justify-center pt-16 sm:h-[300px]">
+                  {picked ? (
+                    <img
+                      key={picked.id}
+                      src={picked.src}
+                      alt={`${picked.label}のアバター`}
+                      className="avatar-bob h-full w-auto object-contain"
+                      style={{ filter: "drop-shadow(0 10px 14px rgba(0,0,0,0.55))" }}
+                    />
+                  ) : (
+                    <p className="font-dot pb-16 text-[15px] text-[#5f7fb8]">？？？</p>
+                  )}
+                </div>
+                <div
+                  aria-hidden="true"
+                  className="mx-auto mb-3 h-[14px] w-[55%] rounded-[50%]"
+                  style={{ background: "radial-gradient(ellipse, rgba(56,189,248,0.45), transparent 70%)" }}
+                />
+              </div>
+
+              {/* Avatar grid */}
+              <div className="grid flex-1 grid-cols-5 gap-2" role="radiogroup" aria-label="アバター選択">
+                {AVATARS.filter((a) => a.gender === gender).map((a) => {
+                  const selected = avatarId === a.id;
+                  return (
+                    <button
+                      key={a.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      aria-label={`${a.label}のアバターを選ぶ`}
+                      onClick={() => setAvatarId(a.id)}
+                      className="relative flex flex-col items-center rounded-2xl px-1 pb-1.5 pt-2 transition-transform duration-150"
+                      style={{
+                        background: selected
+                          ? "linear-gradient(180deg, rgba(56,189,248,0.34), rgba(16,23,54,0.92))"
+                          : "rgba(16,23,54,0.72)",
+                        border: selected ? "2px solid #ffd76a" : "1.5px solid #26336b",
+                        boxShadow: selected
+                          ? "0 0 16px rgba(255,215,106,0.55), inset 0 1px 0 rgba(255,255,255,0.35)"
+                          : "inset 0 1px 0 rgba(160,190,255,0.14)",
+                        transform: selected ? "translateY(-3px)" : "none",
+                      }}
+                    >
+                      {selected && (
+                        <span
+                          aria-hidden="true"
+                          className="font-dot absolute -right-1.5 -top-1.5 z-10 flex h-6 w-6 items-center justify-center rounded-full text-[13px] font-bold text-[#2a1c00]"
+                          style={{ background: "#ffd76a", boxShadow: "0 2px 8px rgba(0,0,0,0.5)" }}
+                        >
+                          ✓
+                        </span>
+                      )}
+                      <img
+                        src={a.src}
+                        alt=""
+                        aria-hidden="true"
+                        loading="lazy"
+                        className="h-[72px] w-auto object-contain sm:h-[118px]"
+                        style={{ filter: "drop-shadow(0 4px 6px rgba(0,0,0,0.5))" }}
+                      />
+                      <span
+                        className="mt-1 w-full truncate text-center text-[9.5px] font-bold leading-tight sm:text-[10.5px]"
+                        style={{ color: selected ? "#ffe95e" : "#9fb2d8" }}
+                      >
+                        {a.label}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {nameError && <p className="mt-3 text-center text-[13px] text-[#f28a8a]">{nameError}</p>}
+            <div className="mx-auto mt-5 grid w-full max-w-md grid-cols-[110px_1fr] gap-2">
+              <button
+                type="button"
+                onClick={() => setStep(1)}
+                className="min-h-[54px] rounded-xl bg-[#1d2c5c] font-dot text-[15px] font-bold text-white"
+              >
+                ← 名前へ
+              </button>
+              <button
+                type="button"
+                disabled={!picked || save.isPending}
+                onClick={() => save.mutate()}
+                className="dot-summon-btn disabled:opacity-45"
+                aria-label={picked ? `${picked.label}の姿で決定する` : "アバターを選んでください"}
+              >
+                <span aria-hidden="true" className="dot-summon-spark" />
+                <span>{save.isPending ? "保存中…" : picked ? "この姿で決定！" : "姿を選んでね"}</span>
+                <span aria-hidden="true" className="dot-summon-spark dot-summon-spark--gold" />
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// Title screen: a full-screen dot-art splash over a pixel
+// arena, shown when the game opens. The logo's 「ド」 is
+// drawn as 「ト」 wearing two miniature cards as its dakuten
+// (the user's idea), bobbing in choppy dot steps. A tap
+// anywhere starts the game; the splash fades out as it goes.
+function TitleScreen({ leaving, onStart }: { leaving: boolean; onStart: () => void }) {
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      aria-label="タップしてゲームをはじめる"
+      className={leaving ? "title-screen title-screen--leaving" : "title-screen"}
+      style={{ backgroundImage: `url(${titleBgArt})` }}
+      onClick={onStart}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onStart();
+        }
+      }}
+    >
+      <div className="title-screen-shade" />
+      <span className="title-float-card" style={{ left: "7%", top: "21%", transform: "rotate(-13deg)" }} />
+      <span className="title-float-card" style={{ right: "8%", top: "30%", transform: "rotate(11deg)", animationDelay: "0.6s" }} />
+      <div className="title-logo font-dot" role="img" aria-label="ネームドットアリーナ">
+        <span aria-hidden="true">
+          ネーム
+          <span className="title-do">
+            ト
+            <span className="title-dakuten-card title-dakuten-card--a" />
+            <span className="title-dakuten-card title-dakuten-card--b" />
+          </span>
+          ットアリーナ
+        </span>
+        <div className="title-logo-bar" aria-hidden="true" />
+      </div>
+      <p className="title-sub font-dot">なまえを呼ぶと、カードが目覚める！</p>
+      <div className="title-tap font-dot">
+        <span aria-hidden="true">▶</span>
+        <span>タップではじめる</span>
+      </div>
+    </div>
+  );
+}
+
+// Fine square pixel dots rising from the bottom at random
+// positions — the shared backdrop for summon / cards /
+// quests / battle selection screens. Three depth layers
+// (tiny far motes, mid dots, rare near sparks), hard
+// pixel edges with a one-pixel top light, no blur/glow
+// shadows: realistic dot texture that stays light on
+// phones (2026-12-12).
+function RisingDots() {
+  const dots = useMemo(
+    () =>
+      Array.from({ length: 190 }, (_, i) => {
+        const layer = i % 10;
+        const size =
+          layer < 3 ? 1 + Math.floor(Math.random() * 2)
+          : layer < 6 ? 2 + Math.floor(Math.random() * 2)
+          : layer < 9 ? 3 + Math.floor(Math.random() * 3)
+          : 6 + Math.floor(Math.random() * 3);
+        const hue = [48, 190, 320, 140, 265, 200][i % 6];
+        const light = layer < 6 ? 72 : layer < 9 ? 80 : 88;
+        return {
+          left: `${Math.random() * 100}%`,
+          width: size,
+          height: size,
+          background: `linear-gradient(180deg, hsla(${hue},100%,${light + 12}%,0.98) 0 1px, hsla(${hue},95%,${light}%,0.92) 1px)`,
+          animationDuration: `${layer < 6 ? 16 + Math.random() * 14 : layer < 9 ? 11 + Math.random() * 9 : 8 + Math.random() * 6}s`,
+          animationDelay: `${-Math.random() * 26}s`,
+          ["--dot-o" as string]: `${layer < 6 ? 0.3 + Math.random() * 0.35 : layer < 9 ? 0.5 + Math.random() * 0.4 : 0.75 + Math.random() * 0.25}`,
+          ["--dot-sway" as string]: `${(Math.random() - 0.5) * (layer < 6 ? 36 : 70)}px`,
+          ["--dot-tw" as string]: `${1.6 + Math.random() * 2.8}s`,
+          clipPath: layer === 9 && i % 30 === 9
+            ? "polygon(42% 0, 58% 0, 58% 42%, 100% 42%, 100% 58%, 58% 58%, 58% 100%, 42% 100%, 42% 58%, 0 58%, 0 42%, 42% 42%)"
+            : undefined,
+        } as React.CSSProperties;
+      }),
+    [],
+  );
+  return (
+    <div className="rising-dots" aria-hidden="true">
+      {dots.map((style, i) => (
+        <span key={i} className="rising-dot" style={style} />
+      ))}
+    </div>
+  );
+}
+
+export function App() {
+  useEffect(() => {
+    installAudioUnlock();
+  }, []);
+  const [tab, setTab] = useState<Tab>("summon");
+  // Every screen starts at its top: without this the page
+  // kept the previous screen's scroll offset, so returning
+  // to summon (a one-screen layout) landed shifted down.
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }, [tab]);
+  // True only while an actual battle is running (BattleView
+  // reports it via onBattleActiveChange): the menu BGM plays
+  // on the battle tab's mode/deployment screens too and
+  // yields only once the fight itself starts.
+  const [battleActive, setBattleActive] = useState(false);
+  const [profileEditing, setProfileEditing] = useState(false);
+  const [titleState, setTitleState] = useState<"show" | "leaving" | "gone">("show");
+  const [battleCardId, setBattleCardId] = useState<number | null>(null);
+  const [collectionOpen, setCollectionOpen] = useState<{ id: number; nonce: number } | null>(null);
+  const [battleDeck, setBattleDeck] = useState<{
+    cardIds: number[];
+    itemIds: number[];
+    nonce: number;
+  } | null>(null);
+  const queryClient = useQueryClient();
+  const syncStarted = useRef(false);
+
+  // Fixed characters are NOT auto-registered into the collection
+  // (the player asked for an empty, initialized collection): a
+  // fixed card joins the collection only when its name is actually
+  // summoned, exactly like any other name — generateFromName
+  // resolves every fixed name at summon time. Cards already owned
+  // are re-synced to the current fixed definitions once on open
+  // (for example ヴォルデモート's HP becoming 110), without adding
+  // anything new.
+  useEffect(() => {
+    if (syncStarted.current) return;
+    syncStarted.current = true;
+    void api
+      .ensureFixedCards({})
+      .then(() => queryClient.invalidateQueries())
+      .catch(() => {});
+  }, [queryClient]);
+
+  const profile = useQuery({
+    queryKey: ["profile"],
+    queryFn: () => api.getProfile({}),
+  });
+  const cardsQuery = useQuery({
+    queryKey: ["cards"],
+    queryFn: () => api.listCards({}),
+  });
+  const cards = cardsQuery.data?.cards ?? [];
+
+  function goDeck() {
+    // Deck building has its own dedicated screen now: decks
+    // are named and built ahead of time, never by jumping
+    // into the battle deployment picker.
+    setTab("deck");
+  }
+
+  function goBattleDeck(deck: Deck) {
+    setBattleCardId(null);
+    setBattleDeck({ cardIds: deck.cardIds, itemIds: deck.itemIds, nonce: Date.now() });
+    setTab("battle");
+  }
+
+  // The bottom nav carries no コレクション tab of its
+  // own (the player asked for it to go): the collection
+  // lives one tap inside the カード hub, and the card
+  // count rides on the カード tab instead.
+  // First launch: name first, then avatar. The setup
+  // screen appears once the title is tapped away and the
+  // profile has no name/avatar yet; afterwards the top
+  // bar plate reopens it for changes.
+  const playerName = profile.data?.playerName ?? null;
+  const playerAvatar = avatarById(profile.data?.avatarId);
+  const needsProfileSetup =
+    !!profile.data && (!playerName || !playerAvatar) && titleState === "gone";
+  const monsterCount = cards.filter((c) => c.classId !== "item").length;
+  const itemCount = cards.length - monsterCount;
+  const tabs: { id: Tab; label: string; icon: string }[] = [
+    { id: "summon", label: "召喚", icon: navSummonIcon },
+    { id: "cards", label: `カード${cards.length ? ` ${cards.length}` : ""}`, icon: navCardIcon },
+    { id: "battle", label: "バトル", icon: navBattleIcon },
+  ];
+
+  // Non-battle BGM: the player's mp3 everywhere outside an
+  // actual battle — including the battle tab's mode and
+  // deployment screens. It pauses only while a fight is
+  // running (battleActive), when battle.tsx runs the
+  // battle BGM.
+  const menuBgmRef = useRef<LoopPlayer | null>(null);
+  useEffect(() => {
+    const inBattle = tab === "battle" && battleActive;
+    if (!menuBgmRef.current) {
+      menuBgmRef.current = new LoopPlayer(menuBgmUrl, 0.32, true);
+    }
+    const player = menuBgmRef.current;
+    // WebAudio buffer playback (audio.ts): starts as soon as
+    // the browser allows — immediately in the app webview,
+    // and in a browser from the first tap (the title tap),
+    // which unlocks the shared context and retries every
+    // waiting player. The old muted-autoplay-then-unmute
+    // element trick was paused by Chrome and the OGG error
+    // fallback was undecodable on iOS: the browser silence.
+    const start = () => {
+      if (inBattle) return;
+      // 高田健志's theme owns the speaker while it plays.
+      if (isTakadaThemePlaying()) {
+        player.pause();
+        return;
+      }
+      player.play();
+    };
+    if (inBattle) {
+      player.pause();
+      // Free the decoded menu buffer while the battle BGM
+      // holds its own; it re-decodes on the way back.
+      evictAudioBuffer(menuBgmUrl);
+      return;
+    }
+    start();
+    const events = ["pointerdown", "touchend", "click", "keydown"] as const;
+    for (const ev of events) window.addEventListener(ev, start, { passive: true });
+    const yieldToTakada = () => player.pause();
+    window.addEventListener("nda-takada-theme", yieldToTakada);
+    window.addEventListener("nda-takada-ended", start);
+    window.addEventListener("focus", start);
+    window.addEventListener("pageshow", start);
+    document.addEventListener("visibilitychange", start);
+    return () => {
+      for (const ev of events) window.removeEventListener(ev, start);
+      window.removeEventListener("nda-takada-theme", yieldToTakada);
+      window.removeEventListener("nda-takada-ended", start);
+      window.removeEventListener("focus", start);
+      window.removeEventListener("pageshow", start);
+      document.removeEventListener("visibilitychange", start);
+    };
+  }, [tab, battleActive]);
+
+  return (
+    <div className={`relative bg-[var(--bg)] text-[var(--text)] ${tab === "summon" ? "app-root--summon" : "min-h-screen"}`}>
+      <RisingDots />
+      <SafeAreaTopScrim backgroundColor="var(--bg)" />
+      {!(tab === "battle" && battleActive) && (
+      <header
+        className="topbar relative z-20 overflow-hidden"
+        aria-label={`CP ${profile.data?.coins ?? 0}、カード ${cards.length}枚（モンスター ${monsterCount}枚、アイテム ${itemCount}枚）`}
+      >
+        <div className="relative mx-auto flex max-w-3xl items-stretch gap-1.5 px-2 py-1.5 lg:max-w-5xl">
+          {/* Player identity: avatar + name, tucked at the
+              top-left of the bar; tapping reopens the
+              name/avatar setup to change either. */}
+          <button
+            type="button"
+            onClick={() => setProfileEditing(true)}
+            aria-label={
+              playerName
+                ? `プレイヤー ${playerName}。名前とアバターを変更する`
+                : "名前とアバターを決める"
+            }
+            className="topbar-plate flex min-w-0 shrink-0 items-center gap-1 py-0.5 pl-1 pr-2 text-left sm:gap-1.5 sm:pl-1.5 sm:pr-2.5"
+          >
+            {playerAvatar ? (
+              <img
+                src={playerAvatar.src}
+                alt=""
+                aria-hidden="true"
+                className="h-[36px] w-[26px] shrink-0 object-contain object-bottom sm:h-[42px] sm:w-[34px]"
+                style={{ filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.55))" }}
+              />
+            ) : (
+              <span
+                aria-hidden="true"
+                className="font-dot flex h-[36px] w-[26px] shrink-0 items-center justify-center text-[18px] text-[#5f7fb8] sm:h-[42px] sm:w-[34px]"
+              >
+                ？
+              </span>
+            )}
+            <span className="min-w-0">
+              <span className="font-dot block text-[8.5px] leading-none tracking-[0.24em] text-[#7dd3fc]">
+                プレイヤー
+              </span>
+              <span
+                className="font-dot block max-w-[48px] truncate text-[13px] leading-tight text-white sm:max-w-[150px] sm:text-[15px]"
+                style={{ textShadow: "0 2px 0 rgba(0,0,0,0.65)" }}
+              >
+                {playerName ?? "名前を決める"}
+              </span>
+            </span>
+          </button>
+
+          {/* CP: gold-coin pill on a navy plate (モンストのゴールド表示風) */}
+          <div className="topbar-plate flex min-w-0 flex-[1.1] items-center gap-1 px-2 py-1 sm:gap-1.5 sm:px-2.5">
+            <span className="topbar-coin font-dot flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[9px] font-bold sm:h-6 sm:w-6 sm:text-[10px]" aria-hidden="true">
+              CP
+            </span>
+            <span className="font-dot truncate text-[15px] leading-none text-[#ffd76a] sm:text-[17px]" style={{ textShadow: "0 2px 0 rgba(0,0,0,0.65)" }}>
+              {(profile.data?.coins ?? 0).toLocaleString()}
+            </span>
+          </div>
+
+          {/* Card total in a blue hexagon badge (モンストのランク表示風) */}
+          <div className="topbar-orb flex h-[42px] w-[42px] shrink-0 sm:h-[46px] sm:w-[46px] flex-col items-center justify-center self-center px-1" aria-hidden="true">
+            <span className="font-dot text-[9px] leading-none text-[#bfe6ff]">カード</span>
+            <span className="font-dot text-[19px] leading-none text-white" style={{ textShadow: "0 2px 0 rgba(0,0,0,0.6)" }}>
+              {cards.length}
+            </span>
+          </div>
+
+          {/* Monster / item split with a segmented gauge (パズドラのスタミナゲージ風) */}
+          <div className="topbar-plate flex min-w-0 flex-[1.2] flex-col justify-center gap-1 px-2 py-1 sm:px-2.5">
+            <span className="font-dot flex items-baseline justify-between gap-1 text-[9px] leading-none text-[#cfe0ff] sm:text-[10.5px]">
+              <span>モンスター <span className="text-[12px] text-[#7dd3fc] sm:text-[13px]">{monsterCount}</span></span>
+              <span>アイテム <span className="text-[12px] text-[#ffb3e6] sm:text-[13px]">{itemCount}</span></span>
+            </span>
+            <span className="topbar-gauge flex h-[9px] w-full rounded-full" aria-hidden="true">
+              <span
+                className="topbar-gauge-monster h-full transition-all duration-500"
+                style={{ width: `${cards.length ? (monsterCount / cards.length) * 100 : 0}%` }}
+              />
+              <span
+                className="topbar-gauge-item h-full transition-all duration-500"
+                style={{ width: `${cards.length ? (itemCount / cards.length) * 100 : 0}%` }}
+              />
+            </span>
+          </div>
+        </div>
+      </header>
+      )}
+
+      <main className={tab === "summon" ? "relative z-10 mx-auto w-full max-w-3xl min-h-0 flex-1 lg:max-w-[1440px]" : "relative z-10 mx-auto max-w-3xl shell-main-pb lg:max-w-5xl"}>
+        {tab === "summon" && (
+          <SummonView onDeck={() => setTab("deck")} cards={cards} />
+        )}
+        {tab === "cards" && (
+          <CardsHubView
+            cards={cards}
+            onDeck={goDeck}
+            onCollection={() => setTab("collection")}
+            onOpenCard={(id) => {
+              setCollectionOpen({ id, nonce: Date.now() });
+              setTab("collection");
+            }}
+          />
+        )}
+        {tab === "collection" && (
+          <CollectionView cards={cards} onSummon={() => setTab("summon")} openCard={collectionOpen} />
+        )}
+        {tab === "deck" && <DeckView cards={cards} onBattleDeck={goBattleDeck} />}
+        {tab === "battle" && (
+          <BattleView
+            cards={cards}
+            initialCardId={battleCardId}
+            initialDeck={battleDeck}
+            onGoSummon={() => setTab("summon")}
+            onBattleActiveChange={setBattleActive}
+          />
+        )}
+        {/* The debug reset lives below the other tabs only: on
+            the summon tab it would push the one-screen summon
+            layout into scrolling. It stays reachable from
+            コレクション / バトル / お題. */}
+        {tab !== "summon" && tab !== "battle" && <DebugReset />}
+      </main>
+
+      {!(tab === "battle" && battleActive) && (
+      <nav
+        className="fixed inset-x-0 bottom-0 z-30 shell-pb"
+        style={{ background: "rgba(7,11,26,0.94)", borderTop: "1px solid #26336b" }}
+        aria-label="画面切り替え"
+      >
+        <div className="mx-auto grid max-w-3xl grid-cols-3 lg:max-w-5xl">
+          {tabs.map((t) => {
+            // コレクション / デッキ編成 are sub-screens of the
+            // カード hub, so the カード tab stays lit there too.
+            const active =
+              tab === t.id ||
+              (t.id === "cards" && (tab === "collection" || tab === "deck"));
+            return (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => { setTab(t.id); }}
+              aria-current={active ? "page" : undefined}
+              className="flex min-h-[64px] flex-col items-center justify-center gap-0.5 py-1 font-dot text-[14px]"
+              style={{ color: active ? "#38bdf8" : "#7d8db0" }}
+            >
+              <img
+                src={t.icon}
+                alt=""
+                aria-hidden="true"
+                className="h-[34px] w-[34px] object-contain transition-all duration-200"
+                style={{
+                  opacity: active ? 1 : 0.55,
+                  transform: active ? "scale(1.12)" : "scale(1)",
+                  filter: active ? "drop-shadow(0 0 8px rgba(56,189,248,0.8))" : "none",
+                }}
+              />
+              {t.label}
+            </button>
+            );
+          })}
+        </div>
+      </nav>
+      )}
+
+      {(needsProfileSetup || profileEditing) && (
+        <ProfileSetup
+          initialName={playerName ?? ""}
+          initialAvatarId={profile.data?.avatarId ?? null}
+          editing={profileEditing && !!playerName}
+          onDone={() => setProfileEditing(false)}
+          onCancel={() => setProfileEditing(false)}
+        />
+      )}
+
+      {titleState !== "gone" && (
+        <TitleScreen
+          leaving={titleState === "leaving"}
+          onStart={() => {
+            if (titleState !== "show") return;
+            setTitleState("leaving");
+            window.setTimeout(() => setTitleState("gone"), 480);
+          }}
+        />
+      )}
+    </div>
+  );
+}
