@@ -20,6 +20,97 @@
 
 let sharedCtx: AudioContext | null = null;
 
+// ---- Player sound settings （その他 → 設定 → サウンド) ----
+// Master / music / SE volumes, 0..1, persisted on this device.
+// Every sound in the game routes through one of two buses on
+// the shared context — musicBus for BGM and themes, seBus for
+// synthesized and file SEs — and both buses feed masterBus,
+// so the three sliders govern everything that can sound.
+// (The <audio>-element fallback in LoopPlayer cannot route
+// through WebAudio, so its element volume is scaled by
+// master × music directly and kept live below.)
+export interface SoundSettings {
+  master: number;
+  music: number;
+  se: number;
+}
+
+const SOUND_KEY = "nda-sound-settings-v1";
+let soundSettings: SoundSettings = { master: 1, music: 1, se: 1 };
+try {
+  const raw = window.localStorage.getItem(SOUND_KEY);
+  if (raw) {
+    const parsed = JSON.parse(raw) as Partial<SoundSettings>;
+    const clamp01 = (v: unknown, fallback: number) =>
+      typeof v === "number" && Number.isFinite(v)
+        ? Math.min(1, Math.max(0, v))
+        : fallback;
+    soundSettings = {
+      master: clamp01(parsed.master, 1),
+      music: clamp01(parsed.music, 1),
+      se: clamp01(parsed.se, 1),
+    };
+  }
+} catch {
+  // Storage unavailable: defaults for this session.
+}
+
+export function getSoundSettings(): SoundSettings {
+  return { ...soundSettings };
+}
+
+let masterBus: GainNode | null = null;
+let musicBus: GainNode | null = null;
+let seBusNode: GainNode | null = null;
+
+function ensureBuses(ctx: AudioContext): void {
+  if (masterBus && musicBus && seBusNode) return;
+  masterBus = ctx.createGain();
+  masterBus.gain.value = soundSettings.master;
+  masterBus.connect(ctx.destination);
+  musicBus = ctx.createGain();
+  musicBus.gain.value = soundSettings.music;
+  musicBus.connect(masterBus);
+  seBusNode = ctx.createGain();
+  seBusNode.gain.value = soundSettings.se;
+  seBusNode.connect(masterBus);
+}
+
+// The node every SE connects to instead of ctx.destination.
+export function seBus(ctx: AudioContext): GainNode {
+  ensureBuses(ctx);
+  return seBusNode ?? ctx.destination as unknown as GainNode;
+}
+
+// Effective SE level for element-played file SEs, which
+// cannot route through the buses.
+export function seElementVolume(volume: number): number {
+  return Math.min(1, Math.max(0, volume * soundSettings.master * soundSettings.se));
+}
+
+const livePlayers = new Set<LoopPlayer>();
+
+export function setSoundSettings(next: SoundSettings): void {
+  const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+  soundSettings = {
+    master: clamp01(next.master),
+    music: clamp01(next.music),
+    se: clamp01(next.se),
+  };
+  try {
+    window.localStorage.setItem(SOUND_KEY, JSON.stringify(soundSettings));
+  } catch {
+    // Keep playing with the in-memory values.
+  }
+  if (sharedCtx && masterBus && musicBus && seBusNode) {
+    const t = sharedCtx.currentTime;
+    masterBus.gain.setTargetAtTime(soundSettings.master, t, 0.03);
+    musicBus.gain.setTargetAtTime(soundSettings.music, t, 0.03);
+    seBusNode.gain.setTargetAtTime(soundSettings.se, t, 0.03);
+  }
+  for (const player of livePlayers) player.applyElementVolume();
+}
+
 export function audioCtx(): AudioContext | null {
   try {
     if (!sharedCtx || sharedCtx.state === "closed") {
@@ -29,7 +120,11 @@ export function audioCtx(): AudioContext | null {
           .webkitAudioContext;
       if (!AC) return null;
       sharedCtx = new AC();
+      masterBus = null;
+      musicBus = null;
+      seBusNode = null;
     }
+    ensureBuses(sharedCtx);
     if (sharedCtx.state === "suspended") {
       void sharedCtx.resume().catch(() => {});
     }
@@ -129,7 +224,21 @@ export class LoopPlayer {
     private url: string,
     private volume: number,
     private loop: boolean,
-  ) {}
+  ) {
+    livePlayers.add(this);
+  }
+
+  // The element fallback cannot route through the music bus,
+  // so master × music is folded into its volume directly and
+  // refreshed whenever the player moves a slider.
+  applyElementVolume(): void {
+    if (this.element) {
+      this.element.volume = Math.min(
+        1,
+        Math.max(0, this.volume * soundSettings.master * soundSettings.music),
+      );
+    }
+  }
 
   play(): void {
     this.wanted = true;
@@ -188,7 +297,9 @@ export class LoopPlayer {
     const gain = ctx.createGain();
     gain.gain.value = this.volume;
     source.connect(gain);
-    gain.connect(ctx.destination);
+    // Through the music bus: 設定のマスター／音楽音量が効く。
+    ensureBuses(ctx);
+    gain.connect(musicBus ?? ctx.destination);
     source.onended = () => {
       if (this.source !== source) return;
       this.source = null;
@@ -219,7 +330,7 @@ export class LoopPlayer {
       if (!this.element) {
         this.element = new Audio(this.url);
         this.element.loop = this.loop;
-        this.element.volume = this.volume;
+        this.applyElementVolume();
         this.element.preload = "auto";
         this.element.addEventListener("ended", () => {
           this.playing = false;
