@@ -5,8 +5,9 @@
 // exactly as before: actions go to the space's own server and
 // card art comes from the bundled assets.
 //
-// On GitHub Pages, public/config.js (loaded before the bundle)
-// sets window.__NDA_CONFIG__ = { apiBase, artBase }:
+// On GitHub Pages, public/config.js (loaded before the bundle,
+// committed by the repository owner) sets
+// window.__NDA_CONFIG__ = { apiBase, artBase }:
 //   apiBase — origin of the standalone server that hosts the
 //             save / online actions (e.g. a Render free web
 //             service). Empty = no server: the standalone
@@ -19,35 +20,38 @@
 //             /art, a release asset unpacked by the Pages
 //             workflow, or any static host). A trailing slash
 //             is added when missing.
-// For quick checks both can also be overridden per browser:
-//   ?api=https://example.onrender.com  /  ?art=https://…/art/
-// or localStorage keys "nda:api-base" / "nda:art-base".
+//
+// Only that owner-committed config.js is trusted. There is
+// deliberately no query-string or localStorage override: a
+// crafted link must never be able to redirect save / online
+// traffic (or art loads) to an arbitrary origin. Values must
+// be https URLs (http only for localhost development).
 
 export interface NdaConfig {
   apiBase: string;
   artBase: string;
+  apiToken: string;
 }
 
 declare global {
   interface Window {
-    __NDA_CONFIG__?: { apiBase?: string; artBase?: string };
+    __NDA_CONFIG__?: { apiBase?: string; artBase?: string; apiToken?: string };
   }
 }
 
-function pick(queryKey: string, storageKey: string, fromWindow?: string): string {
+function trustedUrl(value: string | undefined): string {
+  if (!value) return "";
   try {
-    const q = new URLSearchParams(window.location.search).get(queryKey);
-    if (q) return q;
-    const stored = window.localStorage.getItem(storageKey);
-    if (stored) return stored;
+    const url = new URL(value);
+    const local =
+      url.hostname === "localhost" || url.hostname === "127.0.0.1";
+    if (url.protocol !== "https:" && !(local && url.protocol === "http:")) {
+      return "";
+    }
+    return value;
   } catch {
-    // No window / storage (build-time, privacy mode): fall through.
+    return "";
   }
-  return fromWindow ?? "";
-}
-
-function withSlash(v: string): string {
-  return v && !v.endsWith("/") ? `${v}/` : v;
 }
 
 let cached: NdaConfig | null = null;
@@ -55,9 +59,11 @@ let cached: NdaConfig | null = null;
 export function ndaConfig(): NdaConfig {
   if (cached) return cached;
   const w = typeof window !== "undefined" ? window.__NDA_CONFIG__ : undefined;
+  const artBase = trustedUrl(w?.artBase);
   cached = {
-    apiBase: pick("api", "nda:api-base", w?.apiBase).replace(/\/+$/, ""),
-    artBase: withSlash(pick("art", "nda:art-base", w?.artBase)),
+    apiBase: trustedUrl(w?.apiBase).replace(/\/+$/, ""),
+    artBase: artBase && !artBase.endsWith("/") ? `${artBase}/` : artBase,
+    apiToken: typeof w?.apiToken === "string" ? w.apiToken : "",
   };
   return cached;
 }

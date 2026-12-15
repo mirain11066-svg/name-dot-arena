@@ -13,4 +13,6 @@
 window.__NDA_CONFIG__ = {
   apiBase: "",
   artBase: "",
+  // サーバーに NDA_API_TOKEN を設定した場合だけ、同じ値を入れる。
+  apiToken: "",
 };

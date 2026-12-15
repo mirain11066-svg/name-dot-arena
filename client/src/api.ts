@@ -17,12 +17,15 @@ type Api = {
     : (args?: Record<string, never>) => Promise<unknown>;
 };
 
-const { apiBase } = ndaConfig();
+const { apiBase, apiToken } = ndaConfig();
 
 async function callRemote(action: string, args: unknown): Promise<unknown> {
   const res = await fetch(`${apiBase}/actions`, {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: {
+      "content-type": "application/json",
+      ...(apiToken ? { "x-nda-token": apiToken } : {}),
+    },
     body: JSON.stringify({ action, args: args ?? {} }),
   });
   const data = (await res.json().catch(() => null)) as

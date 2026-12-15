@@ -12,12 +12,20 @@
 //   - One shared save (one profile / collection), exactly like
 //     the shared Muse space. Online players are still told
 //     apart by their device token.
-//   - No login: anyone who knows the URL can play and share
-//     the save. Keep the URL to people you trust, or put the
-//     host's access control in front of it.
+//   - Browser access is restricted by CORS to the owner's
+//     GitHub Pages origin (plus localhost for development), so
+//     other websites cannot read or modify the save from a
+//     player's browser. Set ALLOWED_ORIGINS (comma-separated)
+//     to change that. There is still no per-player login —
+//     anyone who knows the URL can play and share the save,
+//     like the shared Muse space; set NDA_API_TOKEN and the
+//     matching apiToken in config.js to require a shared
+//     token on every action call, or put the host's access
+//     control in front of it.
 //
 // Env: PORT (default 8787), DATA_DIR (default ./data),
-//      ART_DIR (default ./client/src/assets) for /art files.
+//      ART_DIR (default ./client/src/assets) for /art files,
+//      ALLOWED_ORIGINS, NDA_API_TOKEN (optional).
 
 import { Database } from "bun:sqlite";
 import { drizzle } from "drizzle-orm/bun-sqlite";
@@ -92,43 +100,63 @@ function makeCtx(origin: string) {
   };
 }
 
-const CORS = {
-  "access-control-allow-origin": "*",
-  "access-control-allow-methods": "GET, POST, OPTIONS",
-  "access-control-allow-headers": "content-type",
-};
+// Only the owner's Pages site (and localhost in development)
+// may call this server from a browser; other websites get no
+// CORS grant and cannot read or modify the shared save.
+const ALLOWED_ORIGINS = new Set(
+  (process.env.ALLOWED_ORIGINS ??
+    "https://mirain11066-svg.github.io,http://localhost:8787,http://127.0.0.1:8787")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean),
+);
+const API_TOKEN = process.env.NDA_API_TOKEN ?? "";
 
-function json(body: unknown, status = 200): Response {
+function corsHeaders(req: Request): Record<string, string> {
+  const origin = req.headers.get("origin") ?? "";
+  if (!ALLOWED_ORIGINS.has(origin)) return {};
+  return {
+    "access-control-allow-origin": origin,
+    "access-control-allow-methods": "GET, POST, OPTIONS",
+    "access-control-allow-headers": "content-type, x-nda-token",
+    vary: "origin",
+  };
+}
+
+function json(req: Request, body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { "content-type": "application/json", ...CORS },
+    headers: { "content-type": "application/json", ...corsHeaders(req) },
   });
 }
 
 async function handleAction(req: Request): Promise<Response> {
+  if (API_TOKEN && req.headers.get("x-nda-token") !== API_TOKEN) {
+    return json(req, { ok: false, error: "認証が必要です" }, 401);
+  }
   let payload: { action?: string; args?: unknown };
   try {
     payload = (await req.json()) as typeof payload;
   } catch {
-    return json({ ok: false, error: "リクエストが正しくありません" }, 400);
+    return json(req, { ok: false, error: "リクエストが正しくありません" }, 400);
   }
   const def = (Actions as Record<string, any>)[payload.action ?? ""];
-  if (!def) return json({ ok: false, error: `未対応の操作です: ${payload.action}` }, 404);
+  if (!def) return json(req, { ok: false, error: `未対応の操作です: ${payload.action}` }, 404);
   const origin = new URL(req.url).origin;
   try {
     const args = def.request ? def.request.parse(payload.args ?? {}) : payload.args;
     const result = await def.handler(makeCtx(origin), args);
-    return json({ ok: true, result });
+    return json(req, { ok: true, result });
   } catch (e) {
     const message = e instanceof Error ? e.message : "サーバーエラー";
-    return json({ ok: false, error: message }, 400);
+    return json(req, { ok: false, error: message }, 400);
   }
 }
 
-function serveFile(baseDir: string, rel: string): Response | null {
+function serveFile(req: Request, baseDir: string, rel: string): Response | null {
   const path = join(baseDir, normalize(rel).replace(/^(\.\.[/\\])+/, ""));
   if (!path.startsWith(baseDir) || !existsSync(path)) return null;
-  return new Response(Bun.file(path), { headers: CORS });
+  return new Response(Bun.file(path), { headers: corsHeaders(req) });
 }
 
 const port = Number(process.env.PORT ?? 8787);
@@ -136,25 +164,25 @@ Bun.serve({
   port,
   async fetch(req) {
     const url = new URL(req.url);
-    if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
-    if (url.pathname === "/health") return json({ ok: true, game: "name-dot-arena" });
+    if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders(req) });
+    if (url.pathname === "/health") return json(req, { ok: true, game: "name-dot-arena" });
     if (url.pathname === "/actions" && req.method === "POST") return handleAction(req);
     if (url.pathname.startsWith("/blobs/")) {
-      return serveFile(join(DATA_DIR, "blobs"), url.pathname.slice("/blobs/".length)) ??
-        json({ ok: false, error: "not found" }, 404);
+      return serveFile(req, join(DATA_DIR, "blobs"), url.pathname.slice("/blobs/".length)) ??
+        json(req, { ok: false, error: "not found" }, 404);
     }
     if (url.pathname.startsWith("/art/")) {
-      return serveFile(ART_DIR, url.pathname.slice("/art/".length)) ??
-        json({ ok: false, error: "not found" }, 404);
+      return serveFile(req, ART_DIR, url.pathname.slice("/art/".length)) ??
+        json(req, { ok: false, error: "not found" }, 404);
     }
     // The built game itself, when dist/ exists next to the server
     // (one free host can then serve everything, no Pages needed).
     if (existsSync(DIST_DIR)) {
       const rel = url.pathname === "/" ? "index.html" : url.pathname.slice(1);
-      return serveFile(DIST_DIR, rel) ?? serveFile(DIST_DIR, "index.html") ??
-        json({ ok: false, error: "not found" }, 404);
+      return serveFile(req, DIST_DIR, rel) ?? serveFile(req, DIST_DIR, "index.html") ??
+        json(req, { ok: false, error: "not found" }, 404);
     }
-    return json({ ok: true, game: "name-dot-arena", hint: "POST /actions" });
+    return json(req, { ok: true, game: "name-dot-arena", hint: "POST /actions" });
   },
 });
 
