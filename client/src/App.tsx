@@ -8,12 +8,13 @@ import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import type { Actions } from "../../server/src/actions";
 import { api, type ApiResponse } from "./api";
 import { FULL_CARD_ART, ITEM_ART, type Appearance } from "./sprite";
-import { generateLocalArt, isHostedBuild, preloadArt } from "./local-art";
+import { ensureIllustration, isHostedBuild, loadAllStoredArt } from "./real-art";
+import { OtherView } from "./other";
 import titleBgArt from "./assets/title-bg-art.webp";
 import takadaThemeUrl from "./assets/takada-theme.mp3";
 // The player's own MP3 for everywhere OUTSIDE a battle.
 import menuBgmUrl from "./assets/menu-bgm.mp3";
-import { LoopPlayer, audioCtx, evictAudioBuffer, installAudioUnlock } from "./audio";
+import { LoopPlayer, audioCtx, evictAudioBuffer, installAudioUnlock, seBus } from "./audio";
 import navSummonIcon from "./assets/nav-summon-icon.webp";
 import navCardIcon from "./assets/nav-card-icon.webp";
 import navBattleIcon from "./assets/nav-battle-icon.webp";
@@ -119,7 +120,7 @@ function seMaster(ctx: AudioContext): GainNode {
   const gain = ctx.createGain();
   gain.gain.value = 0.9;
   gain.connect(comp);
-  comp.connect(ctx.destination);
+  comp.connect(seBus(ctx));
   return gain;
 }
 
@@ -291,69 +292,6 @@ async function shareCard(card: Card) {
 const FIELDS = actionFields<typeof Actions>();
 type SummonResult = ApiResponse<typeof api, "generateCard">;
 type ImportResult = ApiResponse<typeof api, "importCard">;
-
-// Illustration-first rule (player, 2026-12-15): a card is
-// output only after its illustration has been completely
-// generated AND loaded/decoded — an art-less card is never
-// shown first, in any build. This resolves with a card whose
-// picture is ready to paint:
-//   - fixed character: its built-in art, awaited until decoded
-//     (retried, since the hosted build loads it from a CDN);
-//   - original with a stored picture: that picture, awaited;
-//   - original without one: inside Muse the server generates
-//     the AI illustration and we wait for it; on the hosted
-//     (GitHub Pages) build there is no AI service, so the
-//     illustration is generated locally from the card's own
-//     design (local-art.ts) and awaited the same way.
-// If every generation/loading attempt fails, the locally
-// generated illustration is used rather than ever outputting
-// the card without a picture.
-async function ensureIllustration(card: Card): Promise<Card> {
-  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-  const loadWithRetry = async (src: string): Promise<boolean> => {
-    for (let attempt = 0; attempt < 3; attempt++) {
-      if (await preloadArt(src)) return true;
-      if (attempt < 2) await wait(700);
-    }
-    return false;
-  };
-  const localArt = async (): Promise<Card> => {
-    const src = generateLocalArt(card);
-    await preloadArt(src);
-    return { ...card, artUrl: src };
-  };
-
-  if (card.classId === "item") {
-    const src = ITEM_ART[card.name]?.src;
-    if (src && (await loadWithRetry(src))) return card;
-    if (card.artUrl && (await loadWithRetry(card.artUrl))) return card;
-    return localArt();
-  }
-  const species = (card.appearance as Appearance).species ?? "";
-  const builtIn = species ? FULL_CARD_ART[species] : undefined;
-  if (builtIn) {
-    return (await loadWithRetry(builtIn.src)) ? card : localArt();
-  }
-  if (card.artUrl) {
-    return (await loadWithRetry(card.artUrl)) ? card : localArt();
-  }
-  if (isHostedBuild()) {
-    return localArt();
-  }
-  for (let attempt = 0; attempt < 3; attempt++) {
-    try {
-      const data = await api.generateCardArt({ id: card.id });
-      if (data.artUrl && (await loadWithRetry(data.artUrl))) {
-        return { ...card, artUrl: data.artUrl };
-      }
-    } catch {
-      // Generation failed; retry below.
-    }
-    if (attempt < 2) await wait(1600);
-  }
-  return localArt();
-}
-
 
 // The card-acquisition celebration shared by name summon and
 // code summon: two counter-rotating rarity ray wheels, a
@@ -684,18 +622,35 @@ function CodeSummonView({ onDeck }: { onDeck: () => void }) {
   const timerRef = useRef<number | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
 
-  const imp = useMutation({
-    mutationFn: async (fighter: Fighter) => await api.importCard({ card: fighter }),
-    onSuccess: async (data) => {
-      // The card is output only after its illustration has
-      // been completely generated and loaded (see
-      // ensureIllustration) — never art-less first.
+  // The card is output only after its real illustration has
+  // been completely generated and loaded (ensureIllustration
+  // in real-art.ts) — never art-less, never a stand-in. If
+  // generation cannot complete, the card stays hidden and a
+  // retry is offered instead.
+  const [artWaiting, setArtWaiting] = useState(false);
+  const [pendingImport, setPendingImport] = useState<ImportResult | null>(null);
+  async function revealImported(data: ImportResult) {
+    setArtWaiting(true);
+    setError(null);
+    try {
       const card = await ensureIllustration(data.card);
       if (!data.alreadyOwned && isTakadaCard(card)) playTakadaTheme();
       playAcquisitionSe(card.rarity, data.alreadyOwned);
       setPreview(false);
+      setPendingImport(null);
       setResult({ ...data, card });
       void queryClient.invalidateQueries();
+    } catch {
+      setPendingImport(data);
+      setError("イラスト生成が完了しなかった。カードはまだ出ていないよ。もう一度生成してね。");
+    } finally {
+      setArtWaiting(false);
+    }
+  }
+  const imp = useMutation({
+    mutationFn: async (fighter: Fighter) => await api.importCard({ card: fighter }),
+    onSuccess: (data) => {
+      void revealImported(data);
     },
     onError: () => setError("入手に失敗しました。もう一度試してください。"),
   });
@@ -913,21 +868,30 @@ function CodeSummonView({ onDeck }: { onDeck: () => void }) {
         style={{ border: "1px solid #26336b" }}
       />
       {error && <p className="mt-1 text-[12px] text-[#f28a8a]">{error}</p>}
+      {pendingImport && !artWaiting && (
+        <button
+          type="button"
+          onClick={() => void revealImported(pendingImport)}
+          className="dot-chip-btn mt-1.5 min-h-[42px] w-full rounded-xl bg-[#1d2c5c] text-[15px] font-bold text-white"
+        >
+          イラストをもう一度生成する
+        </button>
+      )}
       <button
         type="button"
         onClick={() => submitCode(codeText)}
-        disabled={imp.isPending || !codeText.trim()}
+        disabled={imp.isPending || artWaiting || !codeText.trim()}
         className="dot-summon-btn dot-summon-btn--code dot-summon-btn--compact mt-2"
       >
         <span aria-hidden="true" className="dot-summon-spark" />
-        <span>{imp.isPending ? "入手中…" : "コードで召喚する"}</span>
+        <span>{artWaiting ? "イラスト生成中…" : imp.isPending ? "入手中…" : "コードで召喚する"}</span>
         <span aria-hidden="true" className="dot-summon-spark dot-summon-spark--gold" />
       </button>
     </div>
   );
 }
 
-type Tab = "summon" | "cards" | "collection" | "deck" | "battle";
+type Tab = "summon" | "cards" | "collection" | "deck" | "battle" | "other";
 
 // Type effectiveness chart (renewed 2026-12-12): one row
 // per element — its glowing chip, the elements it beats
@@ -1120,15 +1084,32 @@ function SummonView({
   );
 
   // Illustration-first reveal (player, 2026-12-15): the card
-  // is output only after its illustration has been completely
-  // generated and loaded/decoded — an art-less card is never
-  // shown first, however long generation takes, and there is
-  // no failure path that reveals one either
-  // (ensureIllustration falls back to a locally generated
-  // illustration instead). While waiting, the summon stays in
-  // its charge/materialize phases over the magic circle.
+  // is output only after its real illustration has been
+  // completely generated and loaded/decoded — never
+  // art-less, never a 仮イラスト, however long generation
+  // takes. If generation cannot complete after repeated
+  // attempts, the summon stays on the magic circle and
+  // offers a retry; the card is still not shown. While
+  // waiting, the summon stays in its charge/materialize
+  // phases over the magic circle.
   const [artReady, setArtReady] = useState(false);
+  const [artFailed, setArtFailed] = useState(false);
   const summonTokenRef = useRef(0);
+
+  function awaitIllustration(data: SummonResult, token: number) {
+    setArtFailed(false);
+    void ensureIllustration(data.card)
+      .then((card) => {
+        if (summonTokenRef.current !== token) return;
+        setSummoned((s) => (s && s.card.id === card.id ? { ...s, card } : s));
+        setArtReady(true);
+        void queryClient.invalidateQueries();
+      })
+      .catch(() => {
+        if (summonTokenRef.current !== token) return;
+        setArtFailed(true);
+      });
+  }
 
   const summon = useMutation({
     mutationFn: async (n: string) => await api.generateCard({ name: n, mode: summonKind }),
@@ -1141,12 +1122,7 @@ function SummonView({
       setSummoned(data);
       setPhase("charge");
       void queryClient.invalidateQueries();
-      void ensureIllustration(data.card).then((card) => {
-        if (summonTokenRef.current !== token) return;
-        setSummoned((s) => (s && s.card.id === card.id ? { ...s, card } : s));
-        setArtReady(true);
-        void queryClient.invalidateQueries();
-      });
+      awaitIllustration(data, token);
       setTimeout(() => {
         if (summonTokenRef.current === token) setPhase("materialize");
       }, 1100);
@@ -1197,6 +1173,7 @@ function SummonView({
     setSummoned(null);
     setSummonChoices(null);
     setArtReady(false);
+    setArtFailed(false);
     summonTokenRef.current += 1;
     // Name collisions across works: when the typed name
     // belongs to fixed characters from more than one work,
@@ -1233,6 +1210,7 @@ function SummonView({
     setSummoned(null);
     setSummonChoices(null);
     setArtReady(false);
+    setArtFailed(false);
     summonTokenRef.current += 1;
     setName("");
   }
@@ -1570,7 +1548,7 @@ function SummonView({
                   and this label show — the card itself is
                   output only once the picture is complete
                   (ensureIllustration), never art-less first. */}
-              {!artReady && (
+              {!artReady && !artFailed && (
                 <p
                   className="whitespace-nowrap text-center font-dot text-[18px] text-[#9adcff]"
                   style={{ writingMode: "horizontal-tb" }}
@@ -1578,6 +1556,34 @@ function SummonView({
                 >
                   イラスト生成中…
                 </p>
+              )}
+              {artFailed && (
+                <span className="flex flex-col items-center gap-1.5">
+                  <span
+                    className="whitespace-nowrap text-center font-dot text-[15px] text-[#f28a8a]"
+                    role="alert"
+                  >
+                    イラスト生成が完了しなかった
+                  </span>
+                  <span className="flex gap-1.5">
+                    <button
+                      type="button"
+                      className="dot-chip-btn min-h-[40px] rounded-xl bg-[#1d2c5c] px-4 text-[14px] font-bold text-white"
+                      onClick={() => {
+                        if (summoned) awaitIllustration(summoned, summonTokenRef.current);
+                      }}
+                    >
+                      もう一度生成する
+                    </button>
+                    <button
+                      type="button"
+                      className="dot-chip-btn min-h-[40px] rounded-xl bg-[#101736] px-4 text-[14px] font-bold text-[#9fb2d8]"
+                      onClick={reset}
+                    >
+                      やめる
+                    </button>
+                  </span>
+                </span>
               )}
             </div>
           )}
@@ -2470,20 +2476,23 @@ function CollectionView({
   // swaps the picture in when it lands. Fixed characters carry
   // built-in scene art instead of a stored illustration.
   const artGen = useMutation({
-    mutationFn: async (id: number) => await api.generateCardArt({ id }),
+    // The real generated illustration, awaited to completion
+    // in every build (real-art.ts) — never a stand-in. On
+    // success the stored picture hydrates into the list.
+    mutationFn: async (card: Card) => await ensureIllustration(card),
     onSuccess: () => {
       void queryClient.invalidateQueries();
-    },
-    onError: () => {
-      // The card stays fully usable with its pixel sprite.
     },
   });
   const artTriedRef = useRef<Set<number>>(new Set());
   useEffect(() => {
-    if (!detail || detail.classId === "item" || detail.artUrl || (detail.appearance as Appearance).species) return;
+    if (!detail || detail.artUrl) return;
+    const species = (detail.appearance as Appearance).species ?? "";
+    if (species && FULL_CARD_ART[species]) return;
+    if (detail.classId === "item" && ITEM_ART[detail.name]) return;
     if (artTriedRef.current.has(detail.id)) return;
     artTriedRef.current.add(detail.id);
-    artGen.mutate(detail.id);
+    artGen.mutate(detail);
   }, [detail]);
 
   const del = useMutation({
@@ -3119,6 +3128,18 @@ function CollectionView({
                 artPending={!detail.artUrl && !(detail.appearance as Appearance).species}
                 artPendingFailed={!artGen.isPending && artGen.isError}
               />
+              {!artGen.isPending && artGen.isError && !detail.artUrl && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    artTriedRef.current.delete(detail.id);
+                    artGen.mutate(detail);
+                  }}
+                  className="dot-chip-btn mt-2 min-h-[42px] w-full rounded-xl bg-[#1d2c5c] text-[14px] font-bold text-white"
+                >
+                  イラストをもう一度生成する
+                </button>
+              )}
             </div>
             {!preview && (
             <div className="min-w-0 flex-1">
@@ -4992,7 +5013,47 @@ export function App() {
     queryKey: ["cards"],
     queryFn: () => api.listCards({}),
   });
-  const cards = cardsQuery.data?.cards ?? [];
+  // GitHub Pages with no server: real illustrations are
+  // generated in the browser and kept in IndexedDB on this
+  // device (real-art.ts). Hydrate them into the card list
+  // so collection / deck / battle all wear the finished
+  // picture; new generations announce themselves with the
+  // nda-art-ready event and fill in everywhere at once.
+  const [storedArt, setStoredArt] = useState<Map<string, string>>(new Map());
+  useEffect(() => {
+    if (!isHostedBuild()) return;
+    let live = true;
+    void loadAllStoredArt().then((map) => {
+      if (live && map.size) setStoredArt(map);
+    });
+    const onArtReady = (e: Event) => {
+      const detail = (e as CustomEvent<{ name: string; artUrl: string }>).detail;
+      if (!detail?.name || !detail.artUrl) return;
+      setStoredArt((prev) => {
+        const next = new Map(prev);
+        next.set(detail.name, detail.artUrl);
+        return next;
+      });
+    };
+    window.addEventListener("nda-art-ready", onArtReady);
+    return () => {
+      live = false;
+      window.removeEventListener("nda-art-ready", onArtReady);
+    };
+  }, []);
+  const cards = (cardsQuery.data?.cards ?? []).map((c) =>
+    !c.artUrl && storedArt.has(c.name)
+      ? { ...c, artUrl: storedArt.get(c.name) ?? null }
+      : c,
+  );
+  // Unread mail / unclaimed presents badge the その他 tab.
+  const mailHubQuery = useQuery({
+    queryKey: ["mail-hub"],
+    queryFn: () => api.listMail({}),
+  });
+  const mailBadge = (mailHubQuery.data?.mails ?? []).filter(
+    (m) => !m.read || (m.presentCp > 0 && !m.presentClaimed),
+  ).length;
 
   function goDeck() {
     // Deck building has its own dedicated screen now: decks
@@ -5021,10 +5082,11 @@ export function App() {
     !!profile.data && (!playerName || !playerAvatar) && titleState === "gone";
   const monsterCount = cards.filter((c) => c.classId !== "item").length;
   const itemCount = cards.length - monsterCount;
-  const tabs: { id: Tab; label: string; icon: string }[] = [
+  const tabs: { id: Tab; label: string; icon: string | null }[] = [
     { id: "summon", label: "召喚", icon: navSummonIcon },
     { id: "cards", label: `カード${cards.length ? ` ${cards.length}` : ""}`, icon: navCardIcon },
     { id: "battle", label: "バトル", icon: navBattleIcon },
+    { id: "other", label: "その他", icon: null },
   ];
 
   // Non-battle BGM: the player's mp3 everywhere outside an
@@ -5200,11 +5262,12 @@ export function App() {
             onBattleActiveChange={setBattleActive}
           />
         )}
+        {tab === "other" && <OtherView />}
         {/* The debug reset lives below the other tabs only: on
             the summon tab it would push the one-screen summon
             layout into scrolling. It stays reachable from
             コレクション / バトル / お題. */}
-        {tab !== "summon" && tab !== "battle" && <DebugReset />}
+        {tab !== "summon" && tab !== "battle" && tab !== "other" && <DebugReset />}
       </main>
 
       {!(tab === "battle" && battleActive) && (
@@ -5213,7 +5276,7 @@ export function App() {
         style={{ background: "rgba(7,11,26,0.94)", borderTop: "1px solid #26336b" }}
         aria-label="画面切り替え"
       >
-        <div className="mx-auto grid max-w-3xl grid-cols-3 lg:max-w-5xl">
+        <div className="mx-auto grid max-w-3xl grid-cols-4 lg:max-w-5xl">
           {tabs.map((t) => {
             // コレクション / デッキ編成 are sub-screens of the
             // カード hub, so the カード tab stays lit there too.
@@ -5226,20 +5289,59 @@ export function App() {
               type="button"
               onClick={() => { setTab(t.id); }}
               aria-current={active ? "page" : undefined}
-              className="flex min-h-[64px] flex-col items-center justify-center gap-0.5 py-1 font-dot text-[14px]"
+              aria-label={
+                t.id === "other" && mailBadge
+                  ? `その他（メール未読・未受取 ${mailBadge}件）`
+                  : t.label
+              }
+              className="relative flex min-h-[64px] flex-col items-center justify-center gap-0.5 py-1 font-dot text-[14px]"
               style={{ color: active ? "#38bdf8" : "#7d8db0" }}
             >
-              <img
-                src={t.icon}
-                alt=""
-                aria-hidden="true"
-                className="h-[34px] w-[34px] object-contain transition-all duration-200"
-                style={{
-                  opacity: active ? 1 : 0.55,
-                  transform: active ? "scale(1.12)" : "scale(1)",
-                  filter: active ? "drop-shadow(0 0 8px rgba(56,189,248,0.8))" : "none",
-                }}
-              />
+              {t.icon ? (
+                <img
+                  src={t.icon}
+                  alt=""
+                  aria-hidden="true"
+                  className="h-[34px] w-[34px] object-contain transition-all duration-200"
+                  style={{
+                    opacity: active ? 1 : 0.55,
+                    transform: active ? "scale(1.12)" : "scale(1)",
+                    filter: active ? "drop-shadow(0 0 8px rgba(56,189,248,0.8))" : "none",
+                  }}
+                />
+              ) : (
+                // その他 icon: a dot-art gear + envelope drawn
+                // as inline SVG, so the GitHub Pages build
+                // needs no new binary asset in the art pack.
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 34 34"
+                  className="h-[34px] w-[34px] transition-all duration-200"
+                  style={{
+                    opacity: active ? 1 : 0.55,
+                    transform: active ? "scale(1.12)" : "scale(1)",
+                    filter: active ? "drop-shadow(0 0 8px rgba(56,189,248,0.8))" : "none",
+                  }}
+                >
+                  <path
+                    fill="#f4c92f"
+                    d="M14 2h6v4.2l3.7-1.5 3 5.2-3.6 2.1 1.5 3.7-5.2 3L17.9 15h-1.8l-1.5 3.7-5.2-3L10.9 12 7.3 9.9l3-5.2L14 6.2z"
+                    transform="translate(0 1) scale(0.94)"
+                  />
+                  <rect x="5" y="17" width="24" height="14" rx="2" fill="#38bdf8" />
+                  <path d="M5 19l12 8 12-8v-2H5z" fill="#bfe6ff" />
+                  <rect x="5" y="17" width="24" height="14" rx="2" fill="none" stroke="#0a0f24" strokeWidth="1.6" />
+                </svg>
+              )}
+              {t.id === "other" && mailBadge > 0 && (
+                <span
+                  aria-hidden="true"
+                  className="font-dot absolute right-[18%] top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] font-bold text-white"
+                  style={{ background: "#e60033", boxShadow: "0 0 8px rgba(230,0,51,0.7)" }}
+                >
+                  {mailBadge}
+                </span>
+              )}
               {t.label}
             </button>
             );
