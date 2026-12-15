@@ -10,7 +10,7 @@ Muse で開発しているゲームの公開版です。
 | 部分 | 置き場所 | 役割 |
 | --- | --- | --- |
 | 画面 | GitHub Pages（このリポジトリ） | ゲーム本体。`main` へ push するたび自動で再公開 |
-| 保存・オンライン対戦 | 無料サーバー（任意） | `server-standalone/` を Render 等に置き、`public/config.js` の `apiBase` にそのURLを設定 |
+| 保存・オンライン対戦 | Cloudflare（任意） | Workers + D1 + R2 + Workers AI（`cloudflare/`、手順は `cloudflare/README.md`）。`public/config.js` の `apiBase` に Worker のURLを設定。Render 等の `server-standalone/` でも可 |
 | カード絵・音声 | 同リポジトリの `art-0` / `art-1` ブランチ＋無料CDN jsDelivr | 約1.7GBあるため Pages サイトには入れず、別置きで読み込みます（下記） |
 
 サーバー未接続の間も、ブラウザ内保存（localStorage）で
@@ -30,7 +30,20 @@ Muse の GitHub 連携にはワークフローファイルを書き込む権限�
 これで公開され、以後は `main` へ push するたび自動で再公開されます。
 初回実行時にカード絵も自動で用意されます（下記）。
 
-## 無料サーバーの組み込み
+## サーバーの組み込み（Cloudflare 推奨）
+
+オンライン対戦・ランク・スコアアタックランキング・オリジナル
+カードの正規登録は、Cloudflare Workers + D1 + R2 + Workers AI
+で動かせます。手順は [`cloudflare/README.md`](cloudflare/README.md)
+（アカウント作成 → `wrangler login` → D1/R2 作成 → デプロイ →
+`public/config.js` の `apiBase` に Worker URL）。
+秘密情報は GitHub に入れず、`wrangler secret put` で
+Cloudflare 側だけに置きます。個人セーブは端末ごとに1つで、
+共有されるのは正規カード・箱の割当・オンライン対戦・
+スコアランキングだけです。
+
+Render 等の無料サーバー（`server-standalone/`）でも同じ
+アクションが動きます:
 
 1. [Render](https://render.com) で **New → Blueprint** からこのリポジトリを選ぶ
    （`render.yaml` / `Dockerfile` 済み。Fly.io・Koyeb 等でも同じ Dockerfile で動きます）

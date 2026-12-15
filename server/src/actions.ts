@@ -28,28 +28,28 @@ import { DATA_STATS } from "./data-stats";
 import { CHECK_SUMMARY } from "./check-summary";
 import { onlineActions } from "./online";
 import {
-  artKeyUrl,
-  canonicalNameKey,
-  getCanonical,
-  registerCanonical,
-  sha256Hex,
-  validateArtBytes,
+artKeyUrl,
+canonicalNameKey,
+getCanonical,
+registerCanonical,
+sha256Hex,
+validateArtBytes,
 } from "./canonical";
 import {
-  ART_BOX,
-  artBoxFile,
-  artBoxRemaining,
-  pickArtBoxEntry,
+ART_BOX,
+artBoxFile,
+artBoxRemaining,
+pickArtBoxEntry,
 } from "./art-box";
 import {
-  CAMPAIGN_DEFS,
-  LIMITED_CARD,
-  MAIL_DEFS,
-  findPassword,
-  isLimitedCardName,
-  mailPresentKey,
-  mailReadKey,
-  passwordKey,
+CAMPAIGN_DEFS,
+LIMITED_CARD,
+MAIL_DEFS,
+findPassword,
+isLimitedCardName,
+mailPresentKey,
+mailReadKey,
+passwordKey,
 } from "./extras";
 
 const appearanceSchema = z.object({
@@ -2337,6 +2337,25 @@ async function generateArtViaCloudflare(
   const env = await readGeneratorEnv(ctx);
   const accountId = env.cfAccountId;
   const apiToken = env.cfApiToken;
+  // Cloudflare Workers deployment (github/cloudflare): the
+  // Worker has a Workers AI binding, so no account id / API
+  // token exist at all — readGeneratorEnv answers the marker
+  // below and the picture is generated through the host's
+  // media channel, which the Worker implements with the AI
+  // binding and stores under a generated-art/*.jpg key (so
+  // the client dot-finishes it like every free-service
+  // picture). Inside Muse and on the standalone server the
+  // marker never appears and nothing changes.
+  if (accountId === "workers-ai-binding") {
+    try {
+      const media = await ctx.tool.generate_media(prompt, {
+        orientation: "portrait",
+      });
+      return media.blobKey;
+    } catch {
+      return null;
+    }
+  }
   if (!accountId || !apiToken) return null;
   try {
     const res = await fetch(

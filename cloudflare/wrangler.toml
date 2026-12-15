@@ -1,0 +1,60 @@
+# Cloudflare Workers + D1 + R2 + Workers AI for
+# ネームドットアリーナ. Deploy procedure: cloudflare/README.md
+#
+# This file contains NO secrets. The D1 database_id below is
+# an identifier, not a credential; API tokens / secrets are
+# set with `wrangler secret put` and never committed.
+
+name = "name-dot-arena"
+main = "worker.ts"
+compatibility_date = "2025-01-01"
+# The shared action handlers use Buffer (base64 art bytes).
+compatibility_flags = ["nodejs_compat"]
+# Card definitions make the bundle large (~2.0MiB gzip,
+# under the 3MiB free-plan script limit); minifying keeps
+# cold-start CPU down.
+minify = true
+
+# The action handlers import the Muse space SDK surface;
+# outside Muse the shims in ../shims stand in for it (same
+# as the standalone Bun server / Pages build).
+[alias]
+"@hatch/space-sdk" = "../shims/space-sdk.ts"
+"@space/privileged" = "../shims/privileged.ts"
+
+[vars]
+# Browsers allowed to call /actions (the Pages origin).
+ALLOWED_ORIGINS = "https://mirain11066-svg.github.io,http://localhost:8787,http://127.0.0.1:8787"
+# Repository whose art-0 / art-1 branches hold the bundled
+# illustration files the Worker fetches + caches in R2.
+ART_REPO = "mirain11066-svg/name-dot-arena"
+# Workers AI models (change here, no code edit needed).
+AI_TEXT_MODEL = "@cf/meta/llama-3.1-8b-instruct-fast"
+AI_IMAGE_MODEL = "@cf/black-forest-labs/flux-1-schnell"
+
+# D1: personal saves (per-device tables) + shared tables
+# (canonical registry, art box, online matches, score
+# ranking). Create once:
+#   bunx wrangler d1 create name-dot-arena
+# then paste the printed database_id over the placeholder.
+[[d1_databases]]
+binding = "DB"
+database_name = "name-dot-arena"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+# R2: generated / canonical / box illustration bytes.
+# Create once:
+#   bunx wrangler r2 bucket create name-dot-arena-art
+[[r2_buckets]]
+binding = "ART"
+bucket_name = "name-dot-arena-art"
+
+# Workers AI: FLUX illustrations + name-intent/design
+# inference through the binding (no API token anywhere).
+[ai]
+binding = "AI"
+
+# Optional secrets — set only if wanted, never commit values:
+#   bunx wrangler secret put NDA_API_TOKEN      # require x-nda-token
+#   bunx wrangler secret put AI_HORDE_API_KEY   # Horde priority
+#   bunx wrangler secret put HF_API_TOKEN       # emergency generator

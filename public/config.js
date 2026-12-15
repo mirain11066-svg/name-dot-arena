@@ -3,8 +3,11 @@
 // apiBase: 保存・オンライン対戦サーバーのURL。
 //   空文字 "" の間はブラウザ内保存 (localStorage) で遊べます
 //   (ひとりで対戦まで。オンライン対戦はサーバーが必要です)。
-//   無料サーバー (Render等) にデプロイしたら、そのURLを入れて
-//   コミットしてください。例: "https://name-dot-arena.onrender.com"
+//   サーバーにデプロイしたら、そのURLを入れてコミットして
+//   ください。Cloudflare (Workers+D1+R2+Workers AI) の手順は
+//   cloudflare/README.md。例:
+//   "https://name-dot-arena.<サブドメイン>.workers.dev"
+//   (Render等のスタンドアロンサーバーでも可)
 // artBase: カード絵・音声ファイルの置き場所 (別置き)。
 //   絵は約1.7GBあり Pages の上限 (1GB) を超えるため、同じ
 //   リポジトリの art-0 / art-1 ブランチに置き、無料CDN

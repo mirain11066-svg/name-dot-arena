@@ -53,7 +53,7 @@
 
 import { api } from "./api";
 import type { Card } from "./game";
-import { ndaConfig } from "./nda-config";
+import { artFallbackUrl, ndaConfig } from "./nda-config";
 import { FULL_CARD_ART, ITEM_ART, type Appearance } from "./sprite";
 
 // The hosted (GitHub Pages) build is recognised by its
@@ -108,6 +108,16 @@ export function preloadArt(src: string): Promise<boolean> {
       }
     };
     img.onerror = () => {
+      // A jsDelivr 403 on one art file must not block the
+      // summon: retry the same file from the GitHub-raw
+      // mirror once before giving up (box014/box019,
+      // 2026-12-16). The displayed <img> does the same via
+      // installArtFallback in nda-config.ts.
+      const fallback = artFallbackUrl(src);
+      if (fallback !== src && img.src !== fallback) {
+        img.src = fallback;
+        return;
+      }
       window.clearTimeout(timer);
       done(false);
     };

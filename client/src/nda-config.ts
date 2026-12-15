@@ -104,3 +104,46 @@ export function artUrl(src: string): string {
     : file;
   return artBase.replace("%s", String(artShard(unhashed))) + unhashed;
 }
+
+// jsDelivr occasionally answers 403 for individual files on
+// the art branches (seen 2026-12-16 for box014/box019 while
+// neighbouring files loaded fine), which left those cards
+// picture-less even though the file exists. The same file on
+// the same branch is always reachable straight from GitHub,
+// so a failed jsDelivr art load retries once against
+// raw.githubusercontent.com. Only the exact jsDelivr GitHub
+// URL shape is rewritten; every other URL is untouched.
+export function artFallbackUrl(src: string): string {
+  const match =
+    /^https:\/\/cdn\.jsdelivr\.net\/gh\/([^/]+)\/([^/@]+)@([^/]+)\/(.+)$/.exec(
+      src,
+    );
+  if (!match) return src;
+  const [, owner, repo, branch, file] = match;
+  return `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${file}`;
+}
+
+let artFallbackInstalled = false;
+
+// One capture-phase listener for every <img> in the game:
+// when a hosted art file fails to load (jsDelivr 403 etc.)
+// the element retries once from the GitHub-raw mirror above.
+// Inside Muse art URLs are same-origin bundle files and
+// never match, so this is inert there.
+export function installArtFallback(): void {
+  if (artFallbackInstalled || typeof document === "undefined") return;
+  artFallbackInstalled = true;
+  document.addEventListener(
+    "error",
+    (event) => {
+      const el = event.target;
+      if (!(el instanceof HTMLImageElement)) return;
+      if (el.dataset.ndaArtFallback) return;
+      const fallback = artFallbackUrl(el.src);
+      if (fallback === el.src) return;
+      el.dataset.ndaArtFallback = "1";
+      el.src = fallback;
+    },
+    true,
+  );
+}

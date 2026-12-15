@@ -6,3 +6,8 @@ data/
 *.db-wal
 client/src/assets/*.json
 .DS_Store
+.wrangler/
+cloudflare/.wrangler/
+cloudflare/dist/
+.dev.vars
+cloudflare/.dev.vars

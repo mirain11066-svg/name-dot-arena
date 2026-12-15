@@ -1,0 +1,601 @@
+// Cloudflare Worker server for ネームドットアリーナ.
+//
+// The GitHub Pages client points public/config.js apiBase at
+// this Worker's URL and then talks to it exactly as it talks
+// to the standalone Bun server (POST /actions {action,args}).
+// It runs the very same action handlers as the Muse space
+// (server/src/actions.ts + online.ts), so online versus,
+// rank match, the score-attack weekly ranking and the
+// canonical original-card registry all work from Pages.
+//
+//   Workers  this file (CORS, /actions, /blobs, /art)
+//   D1       env.DB    — one database for everything:
+//             personal tables (cards/profile/decks/…) are
+//             created per device with a hashed table prefix
+//             (d_<hash>_cards …) so one device = one save,
+//             never shared or synced between devices;
+//             shared tables (canonical_cards, art_box_claims,
+//             online_players, online_matches, score_attack)
+//             are single tables everyone shares.
+//   R2       env.ART   — generated / canonical / box art
+//             bytes (ctx.blobs), served back at /blobs/<key>.
+//   Workers AI env.AI  — FLUX illustration generation (the
+//             "cloudflare" stage of the generator chain) and
+//             the name-intent / original-design inference.
+//             No API token is needed: the binding is the
+//             credential, and it never reaches GitHub or the
+//             client.
+//
+// Secrets (NDA_API_TOKEN, AI_HORDE_API_KEY, HF_API_TOKEN)
+// are set with `wrangler secret put` and live only in
+// Cloudflare — never in this repository. See
+// cloudflare/README.md for the deploy procedure.
+//
+// Bundled illustration files (box art etc.) are not in the
+// Worker: readBundledArt fetches them from the repository's
+// art branches (jsDelivr first, GitHub-raw mirror when
+// jsDelivr answers 403 — seen for box014/box019) and caches
+// the bytes in R2, so each file is fetched at most once.
+
+import { drizzle } from "drizzle-orm/sqlite-proxy";
+import { Actions } from "../server/src/actions";
+import * as schema from "../server/src/schema";
+
+// ---- Minimal binding shapes (no workers-types dependency) ----
+
+interface D1Prepared {
+  bind(...values: unknown[]): D1Prepared;
+  run(): Promise<unknown>;
+  raw(): Promise<unknown[][]>;
+  first<T>(): Promise<T | null>;
+}
+interface D1 {
+  prepare(sql: string): D1Prepared;
+  batch(statements: D1Prepared[]): Promise<unknown[]>;
+}
+interface R2Object {
+  body: ReadableStream;
+  httpMetadata?: { contentType?: string };
+  arrayBuffer(): Promise<ArrayBuffer>;
+}
+interface R2 {
+  put(
+    key: string,
+    value: Uint8Array | ArrayBuffer,
+    opts?: { httpMetadata?: { contentType?: string } },
+  ): Promise<unknown>;
+  get(key: string): Promise<R2Object | null>;
+  head(key: string): Promise<unknown | null>;
+}
+interface Ai {
+  run(model: string, input: Record<string, unknown>): Promise<unknown>;
+}
+export interface Env {
+  DB: D1;
+  ART: R2;
+  AI?: Ai;
+  // Vars (wrangler.toml [vars]) — not secret.
+  ALLOWED_ORIGINS?: string;
+  ART_REPO?: string; // "owner/repo" holding the art-0/art-1 branches
+  AI_TEXT_MODEL?: string;
+  AI_IMAGE_MODEL?: string;
+  // Secrets (wrangler secret put) — never committed.
+  NDA_API_TOKEN?: string;
+  AI_HORDE_API_KEY?: string;
+  HF_API_TOKEN?: string;
+}
+
+const DEFAULT_ORIGINS =
+  "https://mirain11066-svg.github.io,http://localhost:8787,http://127.0.0.1:8787";
+const DEFAULT_ART_REPO = "mirain11066-svg/name-dot-arena";
+const DEFAULT_TEXT_MODEL = "@cf/meta/llama-3.1-8b-instruct-fast";
+const DEFAULT_IMAGE_MODEL = "@cf/black-forest-labs/flux-1-schnell";
+
+// ---- Schema (final state of drizzle/*.sql, server/src/schema.ts) ----
+// Personal tables get the per-device prefix; shared tables
+// keep their plain names. Keep in sync with schema.ts when a
+// table/column is added (new columns also need an
+// ensureColumn below for databases created earlier).
+
+const PERSONAL_TABLES = [
+  "cards",
+  "profile",
+  "blank_cards",
+  "decks",
+  "quest_claims",
+] as const;
+
+function personalDdl(p: string): string[] {
+  return [
+    `CREATE TABLE IF NOT EXISTS "${p}cards" (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL UNIQUE, epithet TEXT NOT NULL,
+      class_id TEXT NOT NULL, element_id TEXT NOT NULL,
+      rarity TEXT NOT NULL,
+      level INTEGER NOT NULL DEFAULT 1, exp INTEGER NOT NULL DEFAULT 0,
+      hp INTEGER NOT NULL, atk INTEGER NOT NULL,
+      intel INTEGER NOT NULL DEFAULT 10,
+      def INTEGER NOT NULL, spd INTEGER NOT NULL,
+      skill1_name TEXT NOT NULL, skill1_power INTEGER NOT NULL,
+      skill1_desc TEXT, skill1_element TEXT,
+      skill2_name TEXT NOT NULL, skill2_power INTEGER NOT NULL,
+      skill2_desc TEXT, skill2_element TEXT,
+      ability_name TEXT, ability_desc TEXT, sub_element_id TEXT,
+      appearance TEXT NOT NULL, scene TEXT, art_blob_key TEXT,
+      serial_no INTEGER, cert_code TEXT,
+      premium INTEGER NOT NULL DEFAULT 0,
+      wins INTEGER NOT NULL DEFAULT 0, losses INTEGER NOT NULL DEFAULT 0,
+      created_at INTEGER NOT NULL)`,
+    `CREATE UNIQUE INDEX IF NOT EXISTS "${p}cards_serial_no_unique" ON "${p}cards" (serial_no)`,
+    `CREATE UNIQUE INDEX IF NOT EXISTS "${p}cards_cert_code_unique" ON "${p}cards" (cert_code)`,
+    `CREATE TABLE IF NOT EXISTS "${p}profile" (
+      id INTEGER PRIMARY KEY, coins INTEGER NOT NULL DEFAULT 0,
+      user_id TEXT,
+      rank_rate INTEGER NOT NULL DEFAULT 1200,
+      rank_wins INTEGER NOT NULL DEFAULT 0,
+      rank_losses INTEGER NOT NULL DEFAULT 0,
+      rank_streak INTEGER NOT NULL DEFAULT 0,
+      player_name TEXT, avatar_id TEXT,
+      summon_energy INTEGER NOT NULL DEFAULT 50, summon_energy_at INTEGER,
+      premium_seals INTEGER NOT NULL DEFAULT 0)`,
+    `CREATE UNIQUE INDEX IF NOT EXISTS "${p}profile_user_id_unique" ON "${p}profile" (user_id)`,
+    `CREATE TABLE IF NOT EXISTS "${p}blank_cards" (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      rarity TEXT NOT NULL, created_at INTEGER NOT NULL)`,
+    `CREATE TABLE IF NOT EXISTS "${p}decks" (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL,
+      card_ids TEXT NOT NULL DEFAULT '[]',
+      item_ids TEXT NOT NULL DEFAULT '[]',
+      created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)`,
+    `CREATE TABLE IF NOT EXISTS "${p}quest_claims" (
+      quest_key TEXT PRIMARY KEY NOT NULL, claimed_at INTEGER NOT NULL)`,
+  ];
+}
+
+const SHARED_DDL = [
+  `CREATE TABLE IF NOT EXISTS online_players (
+    key TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL,
+    rating INTEGER NOT NULL DEFAULT 1200,
+    wins INTEGER NOT NULL DEFAULT 0, losses INTEGER NOT NULL DEFAULT 0,
+    streak INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS online_matches (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT,
+    mode TEXT NOT NULL, status TEXT NOT NULL,
+    host_key TEXT NOT NULL, guest_key TEXT,
+    host_name TEXT NOT NULL, guest_name TEXT,
+    host_deck TEXT NOT NULL, guest_deck TEXT,
+    round INTEGER NOT NULL DEFAULT 1, phase TEXT NOT NULL DEFAULT 'select',
+    state_json TEXT, host_submit_json TEXT, guest_submit_json TEXT,
+    playback_json TEXT, playback_round INTEGER NOT NULL DEFAULT 0,
+    winner_side TEXT, rank_json TEXT,
+    host_seen_at INTEGER NOT NULL, guest_seen_at INTEGER,
+    created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS online_matches_code_unique ON online_matches (code)`,
+  `CREATE TABLE IF NOT EXISTS art_box_claims (
+    box_id TEXT PRIMARY KEY NOT NULL,
+    card_name TEXT NOT NULL UNIQUE, claimed_at INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS canonical_cards (
+    name_key TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL,
+    card_json TEXT NOT NULL, art_blob_key TEXT, art_hash TEXT,
+    source TEXT NOT NULL DEFAULT 'summon', created_at INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS score_attack (
+    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+    week_key TEXT NOT NULL, player_key TEXT NOT NULL,
+    player_name TEXT NOT NULL, score INTEGER NOT NULL DEFAULT 0,
+    reward_claimed INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL)`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS score_attack_week_player ON score_attack (week_key, player_key)`,
+];
+
+// Tables already ensured in this isolate (schema creation is
+// idempotent; this only saves the round trips).
+const ensured = new Set<string>();
+
+async function ensureSchema(env: Env, prefix: string): Promise<void> {
+  const jobs: Promise<unknown>[] = [];
+  if (!ensured.has("shared")) {
+    ensured.add("shared");
+    jobs.push(env.DB.batch(SHARED_DDL.map((sql) => env.DB.prepare(sql))));
+  }
+  if (!ensured.has(prefix)) {
+    ensured.add(prefix);
+    jobs.push(
+      env.DB.batch(personalDdl(prefix).map((sql) => env.DB.prepare(sql))),
+    );
+  }
+  await Promise.all(jobs);
+}
+
+// Drizzle quotes every table name ("cards", "cards"."id"),
+// so personal tables are redirected to this device's copies
+// by exact quoted-name replacement. Shared tables and column
+// names pass through untouched.
+function rewriteSql(sql: string, prefix: string): string {
+  let out = sql;
+  for (const table of PERSONAL_TABLES) {
+    out = out.split(`"${table}"`).join(`"${prefix}${table}"`);
+  }
+  return out;
+}
+
+async function devicePrefix(deviceId: string): Promise<string> {
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(deviceId || "unknown"),
+  );
+  const hex = [...new Uint8Array(digest)]
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+  return `d_${hex.slice(0, 16)}_`;
+}
+
+function makeDb(env: Env, prefix: string) {
+  return drizzle(
+    async (sql, params, method) => {
+      const stmt = env.DB.prepare(rewriteSql(sql, prefix)).bind(
+        ...params.map((v) =>
+          v === undefined ? null : typeof v === "boolean" ? (v ? 1 : 0) : v,
+        ),
+      );
+      if (method === "run") {
+        await stmt.run();
+        return { rows: [] };
+      }
+      const rows = await stmt.raw();
+      // sqlite-proxy "get" expects the single row itself.
+      if (method === "get") return { rows: (rows[0] ?? undefined) as never };
+      return { rows };
+    },
+    { schema },
+  );
+}
+
+// ---- Bundled art (box pictures etc.) from the art branches ----
+
+function artShard(file: string): number {
+  let sum = 0;
+  for (let i = 0; i < file.length; i++) sum += file.charCodeAt(i);
+  return sum % 2;
+}
+
+function base64(bytes: Uint8Array): string {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(binary);
+}
+
+async function readBundledArt(
+  env: Env,
+  fileName: string,
+): Promise<{ dataBase64: string; contentType: string }> {
+  const name = fileName.split("/").pop() ?? "";
+  if (!/^[a-z0-9-]+-art\.webp$/.test(name)) {
+    throw new Error("許可されていないイラストファイルです");
+  }
+  const cacheKey = `bundled-art/${name}`;
+  const cached = await env.ART.get(cacheKey);
+  if (cached) {
+    return {
+      dataBase64: base64(new Uint8Array(await cached.arrayBuffer())),
+      contentType: "image/webp",
+    };
+  }
+  const repo = (env.ART_REPO || DEFAULT_ART_REPO).trim();
+  const shard = artShard(name);
+  // jsDelivr first (CDN), GitHub-raw mirror second: jsDelivr
+  // has answered 403 for individual files that exist
+  // (box014/box019, 2026-12-16) while raw served them fine.
+  const urls = [
+    `https://cdn.jsdelivr.net/gh/${repo}@art-${shard}/${name}`,
+    `https://raw.githubusercontent.com/${repo}/art-${shard}/${name}`,
+  ];
+  for (const url of urls) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) continue;
+      const bytes = new Uint8Array(await res.arrayBuffer());
+      const isWebp =
+        bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[8] === 0x57;
+      if (!isWebp || bytes.length < 1_000) continue;
+      await env.ART.put(cacheKey, bytes, {
+        httpMetadata: { contentType: "image/webp" },
+      });
+      return { dataBase64: base64(bytes), contentType: "image/webp" };
+    } catch {
+      // Try the mirror.
+    }
+  }
+  throw new Error("イラストファイルがありません");
+}
+
+// ---- ctx: the shape the action handlers expect ----
+
+function makeCtx(env: Env, origin: string, prefix: string) {
+  const db = makeDb(env, prefix);
+  // The primary generation stage must answer clientGenerate
+  // (the device calls Pollinations itself, spreading its
+  // per-IP limit across players), so generate_media refuses
+  // until the cloudflare stage has asked for the generator
+  // env — that is the signal the Workers AI binding may be
+  // spent. See generateArtViaCloudflare in actions.ts.
+  let aiStageArmed = false;
+  return {
+    db: () => db,
+    blobs: {
+      async put(
+        key: string,
+        bytes: Uint8Array,
+        opts?: { contentType?: string },
+      ) {
+        await env.ART.put(key, bytes, {
+          httpMetadata: { contentType: opts?.contentType ?? "application/octet-stream" },
+        });
+      },
+      async getUrl(key: string) {
+        return `${origin}/blobs/${key}`;
+      },
+    },
+    inference: {
+      // Name-intent reading / original-card design on Workers
+      // AI. The caller validates with its zod schema; any
+      // failure throws and the action falls back to the
+      // deterministic generator, exactly as outside Muse.
+      async complete(
+        prompt: string,
+        opts: { schema: { parse(value: unknown): unknown }; timeout_secs?: number },
+      ): Promise<unknown> {
+        if (!env.AI) throw new Error("Workers AI is not bound");
+        const model = env.AI_TEXT_MODEL || DEFAULT_TEXT_MODEL;
+        const run = env.AI.run(model, {
+          messages: [
+            {
+              role: "system",
+              content:
+                "You answer with a single JSON object only. No prose, no code fence.",
+            },
+            { role: "user", content: prompt },
+          ],
+          max_tokens: 1024,
+        });
+        const timeoutMs = (opts.timeout_secs ?? 20) * 1000;
+        const result = (await Promise.race([
+          run,
+          new Promise((_, reject) =>
+            setTimeout(() => reject(new Error("inference timeout")), timeoutMs),
+          ),
+        ])) as { response?: unknown };
+        const text =
+          typeof result?.response === "string"
+            ? result.response
+            : JSON.stringify(result?.response ?? "");
+        const start = text.indexOf("{");
+        const end = text.lastIndexOf("}");
+        if (start < 0 || end <= start) throw new Error("inference: no JSON");
+        return opts.schema.parse(JSON.parse(text.slice(start, end + 1)));
+      },
+    },
+    tool: {
+      async generate_media(prompt: string): Promise<{ blobKey: string }> {
+        if (!aiStageArmed || !env.AI) {
+          throw new Error("AI illustration is only available inside Muse");
+        }
+        const model = env.AI_IMAGE_MODEL || DEFAULT_IMAGE_MODEL;
+        const result = (await env.AI.run(model, {
+          prompt: prompt.slice(0, 2048),
+          steps: 4,
+        })) as { image?: string };
+        if (!result?.image) throw new Error("Workers AI returned no picture");
+        const bytes = Uint8Array.from(atob(result.image), (c) =>
+          c.charCodeAt(0),
+        );
+        // Same quality floor as every other generator route.
+        const isJpeg = bytes[0] === 0xff && bytes[1] === 0xd8;
+        const isPng = bytes[0] === 0x89 && bytes[1] === 0x50;
+        if (bytes.length < 20_000 || (!isJpeg && !isPng)) {
+          throw new Error("Workers AI picture below quality floor");
+        }
+        const digest = await crypto.subtle.digest(
+          "SHA-256",
+          bytes as unknown as ArrayBuffer,
+        );
+        const hash = [...new Uint8Array(digest)]
+          .map((b) => b.toString(16).padStart(2, "0"))
+          .join("")
+          .slice(0, 24);
+        // generated-art/*.jpg marks a raw free-service picture
+        // the client dot-finishes (artNeedsDot), like the
+        // Pollinations / REST-Cloudflare routes.
+        const key = `generated-art/cf-${hash}.jpg`;
+        await env.ART.put(key, bytes, {
+          httpMetadata: { contentType: "image/jpeg" },
+        });
+        return { blobKey: key };
+      },
+    },
+    async executePrivileged(
+      contract: { name?: string } | unknown,
+      args: Record<string, string>,
+    ): Promise<unknown> {
+      const name = (contract as { name?: string })?.name;
+      if (name === "readGeneratorEnv") {
+        aiStageArmed = true;
+        return {
+          // Marker: generate through the AI binding, no
+          // account id / token anywhere (see actions.ts).
+          cfAccountId: env.AI ? "workers-ai-binding" : "",
+          cfApiToken: "",
+          aiHordeApiKey: (env.AI_HORDE_API_KEY ?? "").trim(),
+          hfApiToken: (env.HF_API_TOKEN ?? "").trim(),
+        };
+      }
+      if (name === "putCanonicalArt") {
+        const key = String(args.key ?? "").replace(/[^a-zA-Z0-9/_.-]/g, "");
+        if (!key.startsWith("canonical-art/")) return { url: null };
+        const bytes = Uint8Array.from(atob(String(args.dataBase64 ?? "")), (c) =>
+          c.charCodeAt(0),
+        );
+        await env.ART.put(key, bytes, {
+          httpMetadata: {
+            contentType: String(args.contentType ?? "image/webp"),
+          },
+        });
+        // Served by this Worker at /blobs/<key>; returning the
+        // plain key (url null) keeps artKeyUrl on that path.
+        return { url: null };
+      }
+      // readBundledArt
+      return readBundledArt(env, String(args.fileName ?? ""));
+    },
+    invalidateQueries() {},
+    spaceDir: "",
+  };
+}
+
+// ---- HTTP surface (same as server-standalone/main.ts) ----
+
+function allowedOrigins(env: Env): Set<string> {
+  return new Set(
+    (env.ALLOWED_ORIGINS ?? DEFAULT_ORIGINS)
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean),
+  );
+}
+
+function corsHeaders(req: Request, env: Env): Record<string, string> {
+  const origin = req.headers.get("origin") ?? "";
+  if (!allowedOrigins(env).has(origin)) return {};
+  return {
+    "access-control-allow-origin": origin,
+    "access-control-allow-methods": "GET, POST, OPTIONS",
+    "access-control-allow-headers": "content-type, x-nda-token, x-nda-device",
+    vary: "origin",
+  };
+}
+
+function json(
+  req: Request,
+  env: Env,
+  body: unknown,
+  status = 200,
+): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json", ...corsHeaders(req, env) },
+  });
+}
+
+async function handleAction(req: Request, env: Env): Promise<Response> {
+  if (env.NDA_API_TOKEN && req.headers.get("x-nda-token") !== env.NDA_API_TOKEN) {
+    return json(req, env, { ok: false, error: "認証が必要です" }, 401);
+  }
+  let payload: { action?: string; args?: unknown };
+  try {
+    payload = (await req.json()) as typeof payload;
+  } catch {
+    return json(req, env, { ok: false, error: "リクエストが正しくありません" }, 400);
+  }
+  const def = (
+    Actions as Record<
+      string,
+      | {
+          request?: { parse(value: unknown): unknown };
+          handler(ctx: unknown, args: unknown): Promise<unknown>;
+        }
+      | undefined
+    >
+  )[payload.action ?? ""];
+  if (!def) {
+    return json(
+      req,
+      env,
+      { ok: false, error: `未対応の操作です: ${payload.action}` },
+      404,
+    );
+  }
+  try {
+    const args = def.request
+      ? def.request.parse(payload.args ?? {})
+      : payload.args;
+    const deviceId = req.headers.get("x-nda-device") ?? "unknown";
+    const prefix = await devicePrefix(deviceId);
+    await ensureSchema(env, prefix);
+    const origin = new URL(req.url).origin;
+    const result = await def.handler(makeCtx(env, origin, prefix), args);
+    return json(req, env, { ok: true, result });
+  } catch (e) {
+    const message = e instanceof Error ? e.message : "サーバーエラー";
+    return json(req, env, { ok: false, error: message }, 400);
+  }
+}
+
+async function serveBlob(
+  req: Request,
+  env: Env,
+  key: string,
+): Promise<Response> {
+  const object = await env.ART.get(key);
+  if (!object) return json(req, env, { ok: false, error: "not found" }, 404);
+  return new Response(object.body, {
+    headers: {
+      "content-type":
+        object.httpMetadata?.contentType ?? "application/octet-stream",
+      // Art bytes under a key never change (canonical art is
+      // content-hashed, box art is fixed per name).
+      "cache-control": "public, max-age=31536000, immutable",
+      "x-content-type-options": "nosniff",
+      ...corsHeaders(req, env),
+    },
+  });
+}
+
+export default {
+  async fetch(req: Request, env: Env): Promise<Response> {
+    const url = new URL(req.url);
+    if (req.method === "OPTIONS") {
+      return new Response(null, { headers: corsHeaders(req, env) });
+    }
+    if (url.pathname === "/health") {
+      return json(req, env, {
+        ok: true,
+        game: "name-dot-arena",
+        runtime: "cloudflare-workers",
+        ai: !!env.AI,
+      });
+    }
+    if (url.pathname === "/actions" && req.method === "POST") {
+      return handleAction(req, env);
+    }
+    if (url.pathname.startsWith("/blobs/")) {
+      return serveBlob(req, env, decodeURIComponent(url.pathname.slice(7)));
+    }
+    // Bundled art file by name, cached in R2 after the first
+    // fetch (jsDelivr -> GitHub-raw fallback inside).
+    if (url.pathname.startsWith("/art/")) {
+      const file = decodeURIComponent(url.pathname.slice(5));
+      try {
+        const art = await readBundledArt(env, file);
+        const bytes = Uint8Array.from(atob(art.dataBase64), (c) =>
+          c.charCodeAt(0),
+        );
+        return new Response(bytes, {
+          headers: {
+            "content-type": art.contentType,
+            "cache-control": "public, max-age=31536000, immutable",
+            "x-content-type-options": "nosniff",
+            ...corsHeaders(req, env),
+          },
+        });
+      } catch {
+        return json(req, env, { ok: false, error: "not found" }, 404);
+      }
+    }
+    return json(req, env, {
+      ok: true,
+      game: "name-dot-arena",
+      hint: "POST /actions",
+    });
+  },
+};

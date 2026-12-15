@@ -19,12 +19,34 @@ type Api = {
 
 const { apiBase, apiToken } = ndaConfig();
 
+// Personal data is per device (2026-12-16): collection,
+// decks, profile, energy, name, avatar, rank and CP live in
+// a save keyed by this device id on the server (standalone
+// Bun server and Cloudflare Worker alike). Only canonical
+// original-card data, the art box, online matches and score
+// rankings are shared. Same localStorage key as the Muse
+// client's api.ts so one browser keeps one save.
+function deviceId(): string {
+  try {
+    const key = "nda-device-id-v1";
+    let id = window.localStorage.getItem(key);
+    if (!id) {
+      id = `dev-${crypto.randomUUID()}`;
+      window.localStorage.setItem(key, id);
+    }
+    return id;
+  } catch {
+    return "dev-unknown";
+  }
+}
+
 async function callRemote(action: string, args: unknown): Promise<unknown> {
   const res = await fetch(`${apiBase}/actions`, {
     method: "POST",
     headers: {
       "content-type": "application/json",
       ...(apiToken ? { "x-nda-token": apiToken } : {}),
+      "x-nda-device": deviceId(),
     },
     body: JSON.stringify({ action, args: args ?? {} }),
   });

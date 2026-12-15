@@ -3,7 +3,12 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
+import { installArtFallback } from "./nda-config";
 import "./theme.css";
+
+// Hosted-build art files that fail on the CDN (jsDelivr 403)
+// retry once from the GitHub-raw mirror; inert inside Muse.
+installArtFallback();
 
 const rootEl = document.querySelector<HTMLElement>("[data-generated-space-root]");
 if (!rootEl) {
