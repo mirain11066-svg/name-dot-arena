@@ -1,0 +1,3151 @@
+// Actions for the name card game: summon (generate + collect), collection
+// management, enemy generation and battle result recording.
+
+import { defineAction, z, type ActionsModule, type Ctx } from "@hatch/space-sdk";
+import { privileged } from "@space/privileged";
+import { desc, eq, sql } from "drizzle-orm";
+import * as schema from "./schema";
+import {
+canonicalNameFor,
+applySushiDesign,
+applyGenericMechanics,
+artPromptForCard,
+formForName,
+generateFromName,
+fallbackSkillDesc,
+isPsychicSpecies,
+remapRawHp,
+remapStoredHp,
+randomEnemyName,
+sceneForElement,
+SPECIAL_ENEMY_NAMES,
+sushiKindForName,
+type CardScene,
+type GeneratedCard,
+} from "./generate";
+import { SUMMON_NAME_COLLISIONS } from "./collisions";
+import { DATA_STATS } from "./data-stats";
+import { CHECK_SUMMARY } from "./check-summary";
+import { onlineActions } from "./online";
+
+const appearanceSchema = z.object({
+  species: z.string().optional(),
+  form: z.string().optional(),
+  skin: z.string(),
+  hairStyle: z.number(),
+  hair: z.string(),
+  primary: z.string(),
+  secondary: z.string(),
+  accent: z.string(),
+  headgear: z.string(),
+  weapon: z.string(),
+  back: z.string(),
+  eye: z.string(),
+});
+
+const sceneSchema = z.object({
+  bgTop: z.string(),
+  bgBottom: z.string(),
+  pattern: z.enum(["rays", "stars", "waves", "flames", "aurora", "vortex", "grid", "rings"]),
+  effect: z.enum(["sparkles", "embers", "bubbles", "snow", "leaves", "petals", "bolts", "motes", "none"]),
+  effectColor: z.string(),
+});
+
+const fighterSchema = z.object({
+  name: z.string(),
+  epithet: z.string(),
+  classId: z.string(),
+  elementId: z.string(),
+  rarity: z.enum(["normal", "rare", "sr", "super", "ultra", "legend", "sp", "splr"]),
+  hp: z.number(),
+  atk: z.number(),
+  spd: z.number(),
+  skill1Name: z.string(),
+  skill1Power: z.number(),
+  skill1Desc: z.string().nullable(),
+  skill1Element: z.string(),
+  skill2Name: z.string(),
+  skill2Power: z.number(),
+  skill2Desc: z.string().nullable(),
+  skill2Element: z.string(),
+  abilityName: z.string().nullable().optional(),
+  abilityDesc: z.string().nullable().optional(),
+  subElementId: z.string().nullable().optional(),
+  appearance: appearanceSchema,
+  scene: sceneSchema,
+  // The card's stored generated illustration (own-origin blob URL),
+  // when one has been made for it; fixed characters carry built-in
+  // art instead and wild enemies have none.
+  artUrl: z.string().nullable().optional(),
+});
+
+const cardSchema = fighterSchema.extend({
+  id: z.number(),
+  serial: z.number(),
+  certCode: z.string(),
+  wins: z.number(),
+  losses: z.number(),
+  createdAt: z.string(),
+});
+
+// Every card is one of a kind: its serial number is its row id and its
+// certificate code is a hash of id + name, so no two cards can share one.
+function makeCertCode(id: number, name: string): string {
+  let h = 0x811c9dc5;
+  const s = `${id}:${name}`;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  const code = (h >>> 0).toString(36).toUpperCase().padStart(7, "0").slice(0, 6);
+  return `NC-${code}-${String(id).padStart(4, "0")}`;
+}
+
+type CardRow = typeof schema.cards.$inferSelect;
+
+// ポケモン人間キャラ第5弾 (batch 5) ships its dedicated
+// illustrations as bundled client assets (client/src/assets/
+// pkhu*-art.webp, wired into sprite.tsx FULL_CARD_ART). Those
+// pictures must also reach the card response as artUrl — the
+// field every other illustrated card carries — so the exact
+// bundled bytes are mirrored into blob storage under a
+// "builtin-art/<species>" key the first time the card is
+// summoned or re-synced, and toCard honours a blob on a fixed
+// card only when its key carries that prefix (a stale generated
+// picture stored before a character became fixed still never
+// shadows its built-in art).
+const BUNDLED_ART_FILES: Record<string, string> = {
+  pkhuararagi: "pkhuararagi-art.webp",
+  pkhubell: "pkhubell-art.webp",
+  pkhuwally: "pkhuwally-art.webp",
+  pkhuzinnia: "pkhuzinnia-art.webp",
+  pkhupryce: "pkhupryce-art.webp",
+  pkhublaine: "pkhublaine-art.webp",
+  pkhusurge: "pkhusurge-art.webp",
+  pkhuerika: "pkhuerika-art.webp",
+  pkhusabrina: "pkhusabrina-art.webp",
+  pkhukoga: "pkhukoga-art.webp",
+  pkhulorelei: "pkhulorelei-art.webp",
+  pkhubruno: "pkhubruno-art.webp",
+  pkhuskyla: "pkhuskyla-art.webp",
+  pkhuelesa: "pkhuelesa-art.webp",
+  pkhunanu: "pkhunanu-art.webp",
+  pkhumilo: "pkhumilo-art.webp",
+  // ポケモン人間キャラ第6弾 (batch 6) — same mechanism as batch 5.
+  pkhumagnolia: "pkhumagnolia-art.webp",
+  pkhusonia: "pkhusonia-art.webp",
+  pkhuagatha: "pkhuagatha-art.webp",
+  pkhuphoebe: "pkhuphoebe-art.webp",
+  pkhulana: "pkhulana-art.webp",
+  pkhukamado: "pkhukamado-art.webp",
+  pkhumustard: "pkhumustard-art.webp",
+  pkhuhau: "pkhuhau-art.webp",
+  pkhugladion: "pkhugladion-art.webp",
+  pkhumolayne: "pkhumolayne-art.webp",
+  pkhukabu: "pkhukabu-art.webp",
+  pkhuallister: "pkhuallister-art.webp",
+  pkhubede: "pkhubede-art.webp",
+  pkhuavery: "pkhuavery-art.webp",
+  pkhuklara: "pkhuklara-art.webp",
+  pkhurose: "pkhurose-art.webp",
+  // ポケモン人間キャラ第7弾 (batch 7) — same mechanism as batch 6.
+  pkhuoleana: "pkhuoleana-art.webp",
+  pkhypeony: "pkhypeony-art.webp",
+  pkhuhala: "pkhuhala-art.webp",
+  pkhuolivia: "pkhuolivia-art.webp",
+  pkhuhapu: "pkhuhapu-art.webp",
+  pkhugordie: "pkhugordie-art.webp",
+  pkhumelony: "pkhumelony-art.webp",
+  pkhuadaman: "pkhuadaman-art.webp",
+  pkhuirida: "pkhuirida-art.webp",
+  pkhubrassius: "pkhubrassius-art.webp",
+  pkhuiono: "pkhuiono-art.webp",
+  pkhukaty: "pkhukaty-art.webp",
+  pkhutulip: "pkhutulip-art.webp",
+  pkhuryme: "pkhuryme-art.webp",
+  pkhuturo: "pkhuturo-art.webp",
+  pkhusada: "pkhusada-art.webp",
+  // ポケモン人間キャラ第8弾 (batch 8) — same mechanism as batch 7.
+  pkhubarry: "pkhubarry-art.webp",
+  pkhucalem: "pkhucalem-art.webp",
+  pkhutierno: "pkhutierno-art.webp",
+  pkhushauna: "pkhushauna-art.webp",
+  pkhutrevor: "pkhutrevor-art.webp",
+  pkhucalaba: "pkhucalaba-art.webp",
+  pkhukofu: "pkhukofu-art.webp",
+  pkhudendra: "pkhudendra-art.webp",
+  pkhuacerola: "pkhuacerola-art.webp",
+  pkhukahili: "pkhukahili-art.webp",
+  pkhupoppy: "pkhupoppy-art.webp",
+  pkhulacey: "pkhulacey-art.webp",
+  pkhuvolo: "pkhuvolo-art.webp",
+  pkhulaventon: "pkhulaventon-art.webp",
+  pkhumina: "pkhumina-art.webp",
+  pkhucaitlin: "pkhucaitlin-art.webp",
+  pkhuvalerie: "pkhuvalerie-art.webp",
+  pkhuwinona: "pkhuwinona-art.webp",
+  pkhuflannery: "pkhuflannery-art.webp",
+  pkhuroxanne: "pkhuroxanne-art.webp",
+  pkhuroark: "pkhuroark-art.webp",
+  pkhugardenia: "pkhugardenia-art.webp",
+  pkhumaylene: "pkhumaylene-art.webp",
+  pkhuvolkner: "pkhuvolkner-art.webp",
+  pkhufantina: "pkhufantina-art.webp",
+  pkhucandice: "pkhucandice-art.webp",
+  pkhuaaron: "pkhuaaron-art.webp",
+  pkhubertha: "pkhubertha-art.webp",
+  pkhuflint: "pkhuflint-art.webp",
+  pkhulucian: "pkhulucian-art.webp",
+  pkhuelm: "pkhuelm-art.webp",
+  pkhuclay: "pkhuclay-art.webp",
+  // ポケモン人間キャラ第10弾 (batch 10) — same mechanism as batch 9.
+  pkhubrawly: "pkhubrawly-art.webp",
+  pkhuwattson: "pkhuwattson-art.webp",
+  pkhujuan: "pkhujuan-art.webp",
+  pkhusidney: "pkhusidney-art.webp",
+  pkhuglacia: "pkhuglacia-art.webp",
+  pkhuilima: "pkhuilima-art.webp",
+  pkhumallow: "pkhumallow-art.webp",
+  pkhusabi: "pkhusabi-art.webp",
+  pkhulian: "pkhulian-art.webp",
+  pkhumarley: "pkhumarley-art.webp",
+  pkhumelli: "pkhumelli-art.webp",
+  pkhuarezu: "pkhuarezu-art.webp",
+  pkhubeni: "pkhubeni-art.webp",
+  pkhuingo: "pkhuingo-art.webp",
+  pkhucogita: "pkhucogita-art.webp",
+  pkhuraifort: "pkhuraifort-art.webp",
+  // ポケモン人間キャラ第11弾 (batch 11) — same mechanism as batch 10.
+  pkhutyme: "pkhutyme-art.webp",
+  pkhumiriam: "pkhumiriam-art.webp",
+  pkhusaguaro: "pkhusaguaro-art.webp",
+  pkhubriar: "pkhubriar-art.webp",
+  pkhucyrano: "pkhucyrano-art.webp",
+  pkhuroxie: "pkhuroxie-art.webp",
+  pkhumarlon: "pkhumarlon-art.webp",
+  pkhubrycen: "pkhubrycen-art.webp",
+  pkhugrimsley: "pkhugrimsley-art.webp",
+  pkhumarshal: "pkhumarshal-art.webp",
+  pkhushauntal: "pkhushauntal-art.webp",
+  pkhuhugh: "pkhuhugh-art.webp",
+  pkhudrayden: "pkhudrayden-art.webp",
+  // 女神転生・ペルソナ第1弾 (batch 1) — same mechanism.
+  smtjoker: "smtjoker-art.webp",
+  smtnarukami: "smtnarukami-art.webp",
+  smtyuki: "smtyuki-art.webp",
+  // 女神転生・ペルソナ第2弾 (batch 2) — same mechanism.
+  smtmorgana: "smtmorgana-art.webp",
+  smtryuji: "smtryuji-art.webp",
+  smtann: "smtann-art.webp",
+  smtyusuke: "smtyusuke-art.webp",
+  smtmakoto: "smtmakoto-art.webp",
+  smtfutaba: "smtfutaba-art.webp",
+  smtharu: "smtharu-art.webp",
+  smtakechi: "smtakechi-art.webp",
+  smtyosuke: "smtyosuke-art.webp",
+  smtchie: "smtchie-art.webp",
+  smtyukiko: "smtyukiko-art.webp",
+  smtnaoto: "smtnaoto-art.webp",
+  smtyukari: "smtyukari-art.webp",
+  yukari: "yukari-art.webp",
+  smtjunpei: "smtjunpei-art.webp",
+  junpei: "junpei-art.webp",
+  fuuka: "fuuka-art.webp",
+  mitsuru: "mitsuru-art.webp",
+  akihiko: "akihiko-art.webp",
+  shinjiro: "shinjiro-art.webp",
+  smtmitsuru: "smtmitsuru-art.webp",
+  smtakihiko: "smtakihiko-art.webp",
+  // 女神転生・ペルソナ第3弾 (batch 3) — same mechanism.
+  smtaigis: "smtaigis-art.webp",
+  aigis: "aigis-art.webp",
+  "aigis-orgia": "aigis-orgia-art.webp",
+  smtkoromaru: "smtkoromaru-art.webp",
+  smtshinjiro: "smtshinjiro-art.webp",
+  smtfuuka: "smtfuuka-art.webp",
+  smtken: "smtken-art.webp",
+  ken: "ken-art.webp",
+  koromaru: "koromaru-art.webp",
+  sunsun: "sunsun-art.webp",
+  smtryoji: "smtryoji-art.webp",
+  smtadachi: "smtadachi-art.webp",
+  smtrise: "smtrise-art.webp",
+  smtkanji: "smtkanji-art.webp",
+  smtkuma: "smtkuma-art.webp",
+  smtnanako: "smtnanako-art.webp",
+  smtkasumi: "smtkasumi-art.webp",
+  smtmaruki: "smtmaruki-art.webp",
+  smtkawakami: "smtkawakami-art.webp",
+  smttakemi: "smttakemi-art.webp",
+  smtmishima: "smtmishima-art.webp",
+  smtohya: "smtohya-art.webp",
+  // 女神転生・ペルソナ第4弾 (batch 4) — same mechanism.
+  smtikutsuki: "smtikutsuki-art.webp",
+  smttakeharu: "smttakeharu-art.webp",
+  smtryotaro: "smtryotaro-art.webp",
+  smtsaki: "smtsaki-art.webp",
+  smtmitsuo: "smtmitsuo-art.webp",
+  smtsojiro: "smtsojiro-art.webp",
+  smtkunikazu: "smtkunikazu-art.webp",
+  smtsae: "smtsae-art.webp",
+  smtraidou: "smtraidou-art.webp",
+  smtnarumi: "smtnarumi-art.webp",
+  smtkaya: "smtkaya-art.webp",
+  smtmaki: "smtmaki-art.webp",
+  smteriko: "smteriko-art.webp",
+  smtmaya: "smtmaya-art.webp",
+  smtlavenza: "smtlavenza-art.webp",
+  smtkyoji: "smtkyoji-art.webp",
+  // 女神転生・ペルソナ第5弾 (batch 5) — same mechanism.
+  smttatsuya: "smttatsuya-art.webp",
+  smtlisa: "smtlisa-art.webp",
+  smtyukino: "smtyukino-art.webp",
+  smtreiji: "smtreiji-art.webp",
+  smtkei: "smtkei-art.webp",
+  smteikichi: "smteikichi-art.webp",
+  smthidehiko: "smthidehiko-art.webp",
+  smtigor: "smtigor-art.webp",
+  smtmargaret: "smtmargaret-art.webp",
+  smtelizabeth: "smtelizabeth-art.webp",
+  smtwalter: "smtwalter-art.webp",
+  smtjonathan: "smtjonathan-art.webp",
+  smtisabeau: "smtisabeau-art.webp",
+  smtdemifiend: "smtdemifiend-art.webp",
+  smtflynn: "smtflynn-art.webp",
+  smtsudou: "smtsudou-art.webp",
+  // メタファー：リファンタジオ第1弾 — same mechanism.
+  mrfwill: "mrfwill-art.webp",
+  mrfgallica: "mrfgallica-art.webp",
+  mrfstrohl: "mrfstrohl-art.webp",
+  mrfhulkenberg: "mrfhulkenberg-art.webp",
+  mrfheismay: "mrfheismay-art.webp",
+  mrfjunah: "mrfjunah-art.webp",
+  mrfbasilio: "mrfbasilio-art.webp",
+  mrfcatherina: "mrfcatherina-art.webp",
+  mrfneuras: "mrfneuras-art.webp",
+  mrflouis: "mrflouis-art.webp",
+  mrfzorba: "mrfzorba-art.webp",
+  mrfmore: "mrfmore-art.webp",
+  mrfeupha: "mrfeupha-art.webp",
+  mrffidelio: "mrffidelio-art.webp",
+  mrfglodell: "mrfglodell-art.webp",
+  mrfjoanna: "mrfjoanna-art.webp",
+  // メタファー：リファンタジオ第2弾 — same mechanism.
+  mrfrella: "mrfrella-art.webp",
+  mrfhector: "mrfhector-art.webp",
+  mrfalonzo: "mrfalonzo-art.webp",
+  mrfbardon: "mrfbardon-art.webp",
+  mrffabienne: "mrffabienne-art.webp",
+  mrfforden: "mrfforden-art.webp",
+  mrfgrius: "mrfgrius-art.webp",
+  mrfmaria: "mrfmaria-art.webp",
+  mrfedeni: "mrfedeni-art.webp",
+  mrfgideaux: "mrfgideaux-art.webp",
+  mrfmilo: "mrfmilo-art.webp",
+  mrfloveless: "mrfloveless-art.webp",
+  mrfrudolf: "mrfrudolf-art.webp",
+  mrflina: "mrflina-art.webp",
+  mrfgoddard: "mrfgoddard-art.webp",
+  mrfroger: "mrfroger-art.webp",
+  // 星のカービィ第1弾 — same mechanism.
+  kbdedede: "kbdedede-art.webp",
+  kbmetaknight: "kbmetaknight-art.webp",
+  kbbandana: "kbbandana-art.webp",
+  kbwaddledee: "kbwaddledee-art.webp",
+  kbmarx: "kbmarx-art.webp",
+  kbmagolor: "kbmagolor-art.webp",
+  kbtaranza: "kbtaranza-art.webp",
+  kbsectonia: "kbsectonia-art.webp",
+  kbsusie: "kbsusie-art.webp",
+  kbadelene: "kbadelene-art.webp",
+  kbribbon: "kbribbon-art.webp",
+  kbgooey: "kbgooey-art.webp",
+  kbefilin: "kbefilin-art.webp",
+  kbleongar: "kbleongar-art.webp",
+  kbkracko: "kbkracko-art.webp",
+  kbdarkmetaknight: "kbdarkmetaknight-art.webp",
+  // 星のカービィ第2弾 — same mechanism.
+  kb2wispy: "kb2wispy-art.webp",
+  kb2dynablade: "kb2dynablade-art.webp",
+  kb2daroach: "kb2daroach-art.webp",
+  kb2francisca: "kb2francisca-art.webp",
+  kb2flamberge: "kb2flamberge-art.webp",
+  kb2zan: "kb2zan-art.webp",
+  kb2hyness: "kb2hyness-art.webp",
+  kb2void: "kb2void-art.webp",
+  kb2morpho: "kb2morpho-art.webp",
+  kb2galacta: "kb2galacta-art.webp",
+  kb2aeon: "kb2aeon-art.webp",
+  kb2zero: "kb2zero-art.webp",
+  kb2zero2: "kb2zero2-art.webp",
+  kb2darkmatter: "kb2darkmatter-art.webp",
+  kb2miraclematter: "kb2miraclematter-art.webp",
+  kb2nightmare: "kb2nightmare-art.webp",
+  // マリオ第1弾 — same mechanism.
+  mr1daisy: "mr1daisy-art.webp",
+  mr1rosetta: "mr1rosetta-art.webp",
+  mr1kinopico: "mr1kinopico-art.webp",
+  mr1bowserjr: "mr1bowserjr-art.webp",
+  mr1kamek: "mr1kamek-art.webp",
+  mr1goomba: "mr1goomba-art.webp",
+  mr1koopa: "mr1koopa-art.webp",
+  mr1piranha: "mr1piranha-art.webp",
+  mr1boo: "mr1boo-art.webp",
+  mr1kingboo: "mr1kingboo-art.webp",
+  mr1shyguy: "mr1shyguy-art.webp",
+  mr1lakitu: "mr1lakitu-art.webp",
+  mr1hammerbro: "mr1hammerbro-art.webp",
+  mr1boomboom: "mr1boomboom-art.webp",
+  mr1pompom: "mr1pompom-art.webp",
+  mr1birdo: "mr1birdo-art.webp",
+  // マリオ第2弾 — same mechanism.
+  mr2waluigi: "mr2waluigi-art.webp",
+  mr2diddy: "mr2diddy-art.webp",
+  mr2captain: "mr2captain-art.webp",
+  mr2pauline: "mr2pauline-art.webp",
+  mr2bobomb: "mr2bobomb-art.webp",
+  mr2spiny: "mr2spiny-art.webp",
+  mr2bullet: "mr2bullet-art.webp",
+  mr2bosspiranha: "mr2bosspiranha-art.webp",
+  mr2blooper: "mr2blooper-art.webp",
+  mr2chainchomp: "mr2chainchomp-art.webp",
+  mr2thwomp: "mr2thwomp-art.webp",
+  mr2met: "mr2met-art.webp",
+  mr2cheep: "mr2cheep-art.webp",
+  mr2hanachan: "mr2hanachan-art.webp",
+  mr2battan: "mr2battan-art.webp",
+  mr2choropoo: "mr2choropoo-art.webp",
+  // モンスターハンター第1弾 — same mechanism.
+  mh1rathalos: "mh1rathalos-art.webp",
+  mh1rathian: "mh1rathian-art.webp",
+  mh1tigrex: "mh1tigrex-art.webp",
+  mh1zinogre: "mh1zinogre-art.webp",
+  mh1nargacuga: "mh1nargacuga-art.webp",
+  mh1lagiacrus: "mh1lagiacrus-art.webp",
+  mh1deviljho: "mh1deviljho-art.webp",
+  mh1brachydios: "mh1brachydios-art.webp",
+  mh1goremagala: "mh1goremagala-art.webp",
+  mh1seregios: "mh1seregios-art.webp",
+  mh1glavenus: "mh1glavenus-art.webp",
+  mh1mizutsune: "mh1mizutsune-art.webp",
+  mh1amatsu: "mh1amatsu-art.webp",
+  mh1kushala: "mh1kushala-art.webp",
+  mh1teostra: "mh1teostra-art.webp",
+  mh1kirin: "mh1kirin-art.webp",
+  // モンスターハンター第2弾 — same mechanism.
+  mh2nergigante: "mh2nergigante-art.webp",
+  mh2fatalis: "mh2fatalis-art.webp",
+  mh2alatreon: "mh2alatreon-art.webp",
+  mh2rajang: "mh2rajang-art.webp",
+  mh2diablos: "mh2diablos-art.webp",
+  mh2kutku: "mh2kutku-art.webp",
+  mh2gypceros: "mh2gypceros-art.webp",
+  mh2khezu: "mh2khezu-art.webp",
+  mh2basarios: "mh2basarios-art.webp",
+  mh2gravios: "mh2gravios-art.webp",
+  mh2chameleos: "mh2chameleos-art.webp",
+  mh2lunastra: "mh2lunastra-art.webp",
+  mh2shagaru: "mh2shagaru-art.webp",
+  mh2valstrax: "mh2valstrax-art.webp",
+  mh2magnamalo: "mh2magnamalo-art.webp",
+  mh2malzeno: "mh2malzeno-art.webp",
+  // ウィッチャー第1弾 — same mechanism.
+  wt1geralt: "wt1geralt-art.webp",
+  wt1ciri: "wt1ciri-art.webp",
+  wt1yennefer: "wt1yennefer-art.webp",
+  wt1triss: "wt1triss-art.webp",
+  wt1vesemir: "wt1vesemir-art.webp",
+  wt1lambert: "wt1lambert-art.webp",
+  wt1eskel: "wt1eskel-art.webp",
+  wt1dandelion: "wt1dandelion-art.webp",
+  wt1regis: "wt1regis-art.webp",
+  wt1letho: "wt1letho-art.webp",
+  wt1milva: "wt1milva-art.webp",
+  wt1philippa: "wt1philippa-art.webp",
+  wt1emhyr: "wt1emhyr-art.webp",
+  wt1zoltan: "wt1zoltan-art.webp",
+  wt1priscilla: "wt1priscilla-art.webp",
+  wt1vilgefortz: "wt1vilgefortz-art.webp",
+  // ドラゴンクエスト batch 3.
+  dqm3lycanto: "dqm3lycanto-art.webp",
+  dqm3matango: "dqm3matango-art.webp",
+  dqm3oomedama: "dqm3oomedama-art.webp",
+  dqm3merman: "dqm3merman-art.webp",
+  dqm3silverdevil: "dqm3silverdevil-art.webp",
+  dqm3shinigami: "dqm3shinigami-art.webp",
+  dqm3skullgon: "dqm3skullgon-art.webp",
+  dqm3anklehorn: "dqm3anklehorn-art.webp",
+  dqm3demonpot: "dqm3demonpot-art.webp",
+  dqm3evilturtle: "dqm3evilturtle-art.webp",
+  dqm3seagolem: "dqm3seagolem-art.webp",
+  dqm3queenslime: "dqm3queenslime-art.webp",
+  dqm3dhuran: "dqm3dhuran-art.webp",
+  dqm3baramoszombie: "dqm3baramoszombie-art.webp",
+  dqm3shinryu: "dqm3shinryu-art.webp",
+  dqm3ramia: "dqm3ramia-art.webp",
+  dqm4slimeemperor: "dqm4slimeemperor-art.webp",
+  dqm4slimemadura: "dqm4slimemadura-art.webp",
+  dqm4darkslime: "dqm4darkslime-art.webp",
+  dqm4darkking: "dqm4darkking-art.webp",
+  dqm4baalzebub: "dqm4baalzebub-art.webp",
+  dqm4dragongaia: "dqm4dragongaia-art.webp",
+  dqm4goldengolem: "dqm4goldengolem-art.webp",
+  dqm4goldentotem: "dqm4goldentotem-art.webp",
+  dqm4wightking: "dqm4wightking-art.webp",
+  dqm4dragonrider: "dqm4dragonrider-art.webp",
+  dqm4hitokuisaberu: "dqm4hitokuisaberu-art.webp",
+  dqm4abarezaru: "dqm4abarezaru-art.webp",
+  dqm4demonking: "dqm4demonking-art.webp",
+  dqm4majimatango: "dqm4majimatango-art.webp",
+  dqm4kingmerman: "dqm4kingmerman-art.webp",
+  dqm4dragonzombie: "dqm4dragonzombie-art.webp",
+  dqm5metalkaiser: "dqm5metalkaiser-art.webp",
+  dqm5slimestack: "dqm5slimestack-art.webp",
+  dqm5darkslimeknight: "dqm5darkslimeknight-art.webp",
+  dqm5bebil: "dqm5bebil-art.webp",
+  dqm5killerdemon: "dqm5killerdemon-art.webp",
+  dqm5minidemon: "dqm5minidemon-art.webp",
+  dqm5skulldon: "dqm5skulldon-art.webp",
+  dqm5dragoncorpse: "dqm5dragoncorpse-art.webp",
+  dqm5titanis: "dqm5titanis-art.webp",
+  dqm5kong: "dqm5kong-art.webp",
+  dqm5killerape: "dqm5killerape-art.webp",
+  dqm5mantigor: "dqm5mantigor-art.webp",
+  dqm5shadowslime: "dqm5shadowslime-art.webp",
+  dqm5mermandine: "dqm5mermandine-art.webp",
+  dqm5killingmachine2: "dqm5killingmachine2-art.webp",
+  dqm5hellcrusher: "dqm5hellcrusher-art.webp",
+  dqm6deathpriest: "dqm6deathpriest-art.webp",
+  dqm6balzack: "dqm6balzack-art.webp",
+  dqm6metalkaiserslime: "dqm6metalkaiserslime-art.webp",
+  dqm6killingmachine3: "dqm6killingmachine3-art.webp",
+  dqm6konghead: "dqm6konghead-art.webp",
+  dqm6muscleutan: "dqm6muscleutan-art.webp",
+  dqm6snowape: "dqm6snowape-art.webp",
+  dqm6mandrill: "dqm6mandrill-art.webp",
+  dqm6baboon: "dqm6baboon-art.webp",
+  dqm6hibabango: "dqm6hibabango-art.webp",
+  dqm6greatmerman: "dqm6greatmerman-art.webp",
+  dqm6zaban: "dqm6zaban-art.webp",
+  dqm6kingminidemon: "dqm6kingminidemon-art.webp",
+  dqm6babygoyle: "dqm6babygoyle-art.webp",
+  dqm6babydevil: "dqm6babydevil-art.webp",
+  dqm6smalldead: "dqm6smalldead-art.webp",
+  dqm7gigademon: "dqm7gigademon-art.webp",
+  dqm7gemon: "dqm7gemon-art.webp",
+  dqm7jamirus: "dqm7jamirus-art.webp",
+  dqm7shinigami: "dqm7shinigami-art.webp",
+  dqm7mummy: "dqm7mummy-art.webp",
+  dqm7hocuschimera: "dqm7hocuschimera-art.webp",
+  dqm7snowbird: "dqm7snowbird-art.webp",
+  dqm7infernalarmour: "dqm7infernalarmour-art.webp",
+  dqm7walkingcorpse: "dqm7walkingcorpse-art.webp",
+  dqm7drohldrone: "dqm7drohldrone-art.webp",
+  dqm7bloodyhand: "dqm7bloodyhand-art.webp",
+  dqm7drackyma: "dqm7drackyma-art.webp",
+  dqm7clockworkcuckoo: "dqm7clockworkcuckoo-art.webp",
+  dqm7greatcrow: "dqm7greatcrow-art.webp",
+  dqm7cosmicchimera: "dqm7cosmicchimera-art.webp",
+  dqm7treeface: "dqm7treeface-art.webp",
+  dqm8heavyhood: "dqm8heavyhood-art.webp",
+  dqm8shadow: "dqm8shadow-art.webp",
+  dqm8funghoul: "dqm8funghoul-art.webp",
+  dqm8ravenlunatic: "dqm8ravenlunatic-art.webp",
+  dqm8megazarock: "dqm8megazarock-art.webp",
+  dqm8heyedra: "dqm8heyedra-art.webp",
+  dqm8guaardvark: "dqm8guaardvark-art.webp",
+  dqm8demonatarms: "dqm8demonatarms-art.webp",
+  dqm8hadesknight: "dqm8hadesknight-art.webp",
+  dqm8deathhole: "dqm8deathhole-art.webp",
+  dqm8shade: "dqm8shade-art.webp",
+  dqm8lostsoul: "dqm8lostsoul-art.webp",
+  dqm8metalscorpion: "dqm8metalscorpion-art.webp",
+  dqm8mummyboy: "dqm8mummyboy-art.webp",
+  dqm8scorpion: "dqm8scorpion-art.webp",
+  dqm8liegelizard: "dqm8liegelizard-art.webp",
+  dqm9gigalumph: "dqm9gigalumph-art.webp",
+  dqm9magicarmour: "dqm9magicarmour-art.webp",
+  dqm9hellnino: "dqm9hellnino-art.webp",
+  dqm9wyverndog: "dqm9wyverndog-art.webp",
+  dqm9cloudsurfer: "dqm9cloudsurfer-art.webp",
+  dqm9stumpchamp: "dqm9stumpchamp-art.webp",
+  dqm9kingcureslime: "dqm9kingcureslime-art.webp",
+  dqm9devilroad: "dqm9devilroad-art.webp",
+  dqm9valencia: "dqm9valencia-art.webp",
+  dqm9floatocopier: "dqm9floatocopier-art.webp",
+  dqm9gargoyle: "dqm9gargoyle-art.webp",
+  dqm9freezingfog: "dqm9freezingfog-art.webp",
+  dqm9lowdjinks: "dqm9lowdjinks-art.webp",
+  dqm9armlion: "dqm9armlion-art.webp",
+  dqm9devilmoth: "dqm9devilmoth-art.webp",
+  dqm9livingstatue: "dqm9livingstatue-art.webp",
+  dqm10sorrowgiant: "dqm10sorrowgiant-art.webp",
+  dqm10darkgizmo: "dqm10darkgizmo-art.webp",
+  dqm10cumulusrex: "dqm10cumulusrex-art.webp",
+  dqm10horsedevil: "dqm10horsedevil-art.webp",
+  dqm10samigina: "dqm10samigina-art.webp",
+  dqm10barbarossa: "dqm10barbarossa-art.webp",
+  dqm10pocuspoppet: "dqm10pocuspoppet-art.webp",
+  dqm10terracotta: "dqm10terracotta-art.webp",
+  dqm10drakeslime: "dqm10drakeslime-art.webp",
+  dqm10livingicestatue: "dqm10livingicestatue-art.webp",
+  dqm11golem: "dqm11golem-art.webp",
+  dqm11killerpanther: "dqm11killerpanther-art.webp",
+  dqm11hoimislime: "dqm11hoimislime-art.webp",
+  dqm11archdemon: "dqm11archdemon-art.webp",
+  dqm11gigantes: "dqm11gigantes-art.webp",
+  dqm11slimeknight: "dqm11slimeknight-art.webp",
+  dqm11bubbleslime: "dqm11bubbleslime-art.webp",
+  dqm11magician: "dqm11magician-art.webp",
+  dqm11chimera: "dqm11chimera-art.webp",
+  dqm11metalhunter: "dqm11metalhunter-art.webp",
+  gs1tir: "gs1tir-art.webp",
+  gs1gremio: "gs1gremio-art.webp",
+  gs1ted: "gs1ted-art.webp",
+  gs1viktor: "gs1viktor-art.webp",
+  gs1flik: "gs1flik-art.webp",
+  gs1riou: "gs1riou-art.webp",
+  gs2jowy: "gs2jowy-art.webp",
+  gs2nanami: "gs2nanami-art.webp",
+  gs2luc: "gs2luc-art.webp",
+  gs2odessa: "gs2odessa-art.webp",
+  gs2camus: "gs2camus-art.webp",
+  gs2mina: "gs2mina-art.webp",
+  gs2sheena: "gs2sheena-art.webp",
+  gs2leon: "gs2leon-art.webp",
+  gs2shu: "gs2shu-art.webp",
+  gs2clive: "gs2clive-art.webp",
+  gs2georg: "gs2georg-art.webp",
+  gs2kiba: "gs2kiba-art.webp",
+  gs2ridley: "gs2ridley-art.webp",
+  gs2eilie: "gs2eilie-art.webp",
+  gs2bob: "gs2bob-art.webp",
+  gs2joshua: "gs2joshua-art.webp",
+  gs3leknaat: "gs3leknaat-art.webp",
+  gs3kasumi: "gs3kasumi-art.webp",
+  gs3teo: "gs3teo-art.webp",
+  gs3milich: "gs3milich-art.webp",
+  gs3luca: "gs3luca-art.webp",
+  gs3miklotov: "gs3miklotov-art.webp",
+  gs3karen: "gs3karen-art.webp",
+  gs3hugo: "gs3hugo-art.webp",
+  gs3chris: "gs3chris-art.webp",
+  gs3geddoe: "gs3geddoe-art.webp",
+  gs3lazlo: "gs3lazlo-art.webp",
+  gs3snowe: "gs3snowe-art.webp",
+  gs3mizuki: "gs3mizuki-art.webp",
+  gs3freyjadour: "gs3freyjadour-art.webp",
+  gs3lyon: "gs3lyon-art.webp",
+  gs3miakis: "gs3miakis-art.webp",
+  gs4futch: "gs4futch-art.webp",
+  gs4yuber: "gs4yuber-art.webp",
+  gs4neclord: "gs4neclord-art.webp",
+  gs4sarah: "gs4sarah-art.webp",
+  gs4lucia: "gs4lucia-art.webp",
+  gs4jeane: "gs4jeane-art.webp",
+  gs4viki: "gs4viki-art.webp",
+  gs4oboro: "gs4oboro-art.webp",
+  gs4kyle: "gs4kyle-art.webp",
+  gs4sialeeds: "gs4sialeeds-art.webp",
+  gs4lymsleia: "gs4lymsleia-art.webp",
+  gs4elenor: "gs4elenor-art.webp",
+  gs4kika: "gs4kika-art.webp",
+  gs4lino: "gs4lino-art.webp",
+  gs4anita: "gs4anita-art.webp",
+  gs4tengaar: "gs4tengaar-art.webp",
+  gs5pesmerga: "gs5pesmerga-art.webp",
+  gs5sierra: "gs5sierra-art.webp",
+  gs5kahn: "gs5kahn-art.webp",
+  gs5hix: "gs5hix-art.webp",
+  gs5valeria: "gs5valeria-art.webp",
+  gs5flare: "gs5flare-art.webp",
+  gs5albert: "gs5albert-art.webp",
+  gs5sasarai: "gs5sasarai-art.webp",
+  gs5zerase: "gs5zerase-art.webp",
+  gs5lucretia: "gs5lucretia-art.webp",
+  gs5ferid: "gs5ferid-art.webp",
+  gs5arshtat: "gs5arshtat-art.webp",
+  gs5humphrey: "gs5humphrey-art.webp",
+  gs5milia: "gs5milia-art.webp",
+  gs5windy: "gs5windy-art.webp",
+  gs5mathiu: "gs5mathiu-art.webp",
+  gs6sonia: "gs6sonia-art.webp",
+  gs6kasim: "gs6kasim-art.webp",
+  gs6lepant: "gs6lepant-art.webp",
+  gs6cleo: "gs6cleo-art.webp",
+  gs6pahn: "gs6pahn-art.webp",
+  gs6apple: "gs6apple-art.webp",
+  gs6hauser: "gs6hauser-art.webp",
+  gs6elza: "gs6elza-art.webp",
+  gs6caesar: "gs6caesar-art.webp",
+  gs6thomas: "gs6thomas-art.webp",
+  gs6nash: "gs6nash-art.webp",
+  gs6aila: "gs6aila-art.webp",
+  gs6setsu: "gs6setsu-art.webp",
+  gs6galleon: "gs6galleon-art.webp",
+  gs6raja: "gs6raja-art.webp",
+  gs6lorelai: "gs6lorelai-art.webp",
+  gs7millie: "gs7millie-art.webp",
+  gs7camille: "gs7camille-art.webp",
+  gs7kai: "gs7kai-art.webp",
+  gs7kwanda: "gs7kwanda-art.webp",
+  gs7ain: "gs7ain-art.webp",
+  gs7allen: "gs7allen-art.webp",
+  gs7glenshiel: "gs7glenshiel-art.webp",
+  gs7klaus: "gs7klaus-art.webp",
+  gs7jess: "gs7jess-art.webp",
+  gs7teresa: "gs7teresa-art.webp",
+  gs7gilbert: "gs7gilbert-art.webp",
+  gs7salome: "gs7salome-art.webp",
+  gs7cecil: "gs7cecil-art.webp",
+  gs7piccolo: "gs7piccolo-art.webp",
+  gs7zweig: "gs7zweig-art.webp",
+  gs7killey: "gs7killey-art.webp",
+  gs8bahram: "gs8bahram-art.webp",
+  gs8zahhak: "gs8zahhak-art.webp",
+  gs8silva: "gs8silva-art.webp",
+  gs8juan: "gs8juan-art.webp",
+  gs8maximillian: "gs8maximillian-art.webp",
+  gs8kirkis: "gs8kirkis-art.webp",
+  gs8stallion: "gs8stallion-art.webp",
+  gs8crowley: "gs8crowley-art.webp",
+  gs8meg: "gs8meg-art.webp",
+  gs8rikimaru: "gs8rikimaru-art.webp",
+  gs8chaco: "gs8chaco-art.webp",
+  gs8percival: "gs8percival-art.webp",
+  gs8borus: "gs8borus-art.webp",
+  gs8kenji: "gs8kenji-art.webp",
+  gs8juppo: "gs8juppo-art.webp",
+  gs8mazus: "gs8mazus-art.webp",
+  gs9sylvina: "gs9sylvina-art.webp",
+  gs9yamkoo: "gs9yamkoo-art.webp",
+  gs9emilia: "gs9emilia-art.webp",
+  gs9mamie: "gs9mamie-art.webp",
+  gs9sancho: "gs9sancho-art.webp",
+  gs9fred: "gs9fred-art.webp",
+  gs9alenia: "gs9alenia-art.webp",
+  gs9dolph: "gs9dolph-art.webp",
+  gs9gizel: "gs9gizel-art.webp",
+  gs9marscal: "gs9marscal-art.webp",
+  gs9jidan: "gs9jidan-art.webp",
+  gs9dilber: "gs9dilber-art.webp",
+  gs9roc: "gs9roc-art.webp",
+  gs9katarina: "gs9katarina-art.webp",
+  gs9nikea: "gs9nikea-art.webp",
+  gs9norma: "gs9norma-art.webp",
+  gs10sharon: "gs10sharon-art.webp",
+  gs10eikei: "gs10eikei-art.webp",
+  gs10hans: "gs10hans-art.webp",
+  gs10rico: "gs10rico-art.webp",
+  gs10kimberly: "gs10kimberly-art.webp",
+  gs10yugo: "gs10yugo-art.webp",
+  gs10ernst: "gs10ernst-art.webp",
+  gs10maha: "gs10maha-art.webp",
+  gs10childerich: "gs10childerich-art.webp",
+  gs10belcoot: "gs10belcoot-art.webp",
+  gs10orok: "gs10orok-art.webp",
+  gs10sagiri: "gs10sagiri-art.webp",
+  gs10dinn: "gs10dinn-art.webp",
+  gs10genshu: "gs10genshu-art.webp",
+  gs10bolgan: "gs10bolgan-art.webp",
+  gs10nina: "gs10nina-art.webp",
+  gtxcurly: "gtxcurly-art.webp",
+  gtxtanner: "gtxtanner-art.webp",
+  gtxkamb: "gtxkamb-art.webp",
+  gtxleon: "gtxleon-art.webp",
+  gtxking: "gtxking-art.webp",
+  gtxdice: "gtxdice-art.webp",
+  gtxsam: "gtxsam-art.webp",
+  gtxvictor: "gtxvictor-art.webp",
+  gtxmercedes: "gtxmercedes-art.webp",
+  gtxumberto: "gtxumberto-art.webp",
+  gtxmitch: "gtxmitch-art.webp",
+  gtxjezz: "gtxjezz-art.webp",
+  gtxcandy: "gtxcandy-art.webp",
+  gtxbj: "gtxbj-art.webp",
+  gtxauntie: "gtxauntie-art.webp",
+  gtxsteve: "gtxsteve-art.webp",
+  gtxdoris: "gtxdoris-art.webp",
+  gtxblack: "gtxblack-art.webp",
+  gtxgonzalez: "gtxgonzalez-art.webp",
+  gtxhillary: "gtxhillary-art.webp",
+  gtxshrub: "gtxshrub-art.webp",
+  gtxkelly: "gtxkelly-art.webp",
+  gtxcam: "gtxcam-art.webp",
+  gtxpsycho: "gtxpsycho-art.webp",
+  gtxhanson: "gtxhanson-art.webp",
+  gtxjethro: "gtxjethro-art.webp",
+  gtxdwaine: "gtxdwaine-art.webp",
+  gtxrichards: "gtxrichards-art.webp",
+  gtxteal: "gtxteal-art.webp",
+  gtxharry: "gtxharry-art.webp",
+  gtxlee: "gtxlee-art.webp",
+  gtxpierre: "gtxpierre-art.webp",
+  gtxpercy: "gtxpercy-art.webp",
+  gtxwilly: "gtxwilly-art.webp",
+  gtxalberto: "gtxalberto-art.webp",
+  gtxpepe: "gtxpepe-art.webp",
+  gtxrico: "gtxrico-art.webp",
+  gtxted: "gtxted-art.webp",
+  gtxfranco: "gtxfranco-art.webp",
+  gtxdawson: "gtxdawson-art.webp",
+  gtxcharlie: "gtxcharlie-art.webp",
+  gtxpedro: "gtxpedro-art.webp",
+  gtxpearson: "gtxpearson-art.webp",
+  gtxgriffin: "gtxgriffin-art.webp",
+  gtxmarcus: "gtxmarcus-art.webp",
+  gtxnick: "gtxnick-art.webp",
+  gtxzeppelin: "gtxzeppelin-art.webp",
+  gtxdick: "gtxdick-art.webp",
+  gtxdicktanner: "gtxdicktanner-art.webp",
+  gtxcougar: "gtxcougar-art.webp",
+  gtxbanco: "gtxbanco-art.webp",
+  gtxcandyagent: "gtxcandyagent-art.webp",
+  gtxstreetleader: "gtxstreetleader-art.webp",
+  gtxogloc: "gtxogloc-art.webp",
+  gtxjizzy: "gtxjizzy-art.webp",
+  gtxtbone: "gtxtbone-art.webp",
+  gtxzero: "gtxzero-art.webp",
+  gtxmaccer: "gtxmaccer-art.webp",
+  gtxemmet: "gtxemmet-art.webp",
+  gtxranfali: "gtxranfali-art.webp",
+  gtxsnakehead: "gtxsnakehead-art.webp",
+  gtxhernandez: "gtxhernandez-art.webp",
+  gtxsindacco: "gtxsindacco-art.webp",
+  gtxreece: "gtxreece-art.webp",
+  gtxdenise: "gtxdenise-art.webp",
+  gtxmillie: "gtxmillie-art.webp",
+  gtxhelena: "gtxhelena-art.webp",
+  gtxkatie: "gtxkatie-art.webp",
+  gtxmichelle: "gtxmichelle-art.webp",
+  gtxbarbara: "gtxbarbara-art.webp",
+  gtxalan: "gtxalan-art.webp",
+  gtxandre: "gtxandre-art.webp",
+  gtxbdup: "gtxbdup-art.webp",
+  gtxbenny: "gtxbenny-art.webp",
+  gtxbettina: "gtxbettina-art.webp",
+  gtxberkley: "gtxberkley-art.webp",
+  gtxbigbear: "gtxbigbear-art.webp",
+  gtxbigpoppa: "gtxbigpoppa-art.webp",
+  gtxbogman: "gtxbogman-art.webp",
+  gtxfuhrberger: "gtxfuhrberger-art.webp",
+  gtxmadddogg: "gtxmadddogg-art.webp",
+  gtxsuximu: "gtxsuximu-art.webp",
+  gtxbeverly: "gtxbeverly-art.webp",
+  gtxbrianjohnson: "gtxbrianjohnson-art.webp",
+  gtxguppy: "gtxguppy-art.webp",
+  gtxkane: "gtxkane-art.webp",
+  gtxlittleweasel: "gtxlittleweasel-art.webp",
+  gtxlittlelion: "gtxlittlelion-art.webp",
+  gtxjose: "gtxjose-art.webp",
+  gtxfreddy: "gtxfreddy-art.webp",
+  gtxderek: "gtxderek-art.webp",
+  gtxwhittaker: "gtxwhittaker-art.webp",
+  gtxmikeleone: "gtxmikeleone-art.webp",
+  gtxtony: "gtxtony-art.webp",
+  gtxsilverman: "gtxsilverman-art.webp",
+  gtxgal: "gtxgal-art.webp",
+  // NARUTO 後続バッチ#1.
+  nrt2kiho: "nrt2kiho-art.webp",
+  nrt2bisuke: "nrt2bisuke-art.webp",
+  nrt2urushi: "nrt2urushi-art.webp",
+  nrt2shiba: "nrt2shiba-art.webp",
+  nrt2gamahiro: "nrt2gamahiro-art.webp",
+  nrt2mizore: "nrt2mizore-art.webp",
+  nrt2log: "nrt2log-art.webp",
+  nrt2rinji: "nrt2rinji-art.webp",
+  nrt2gozu: "nrt2gozu-art.webp",
+  nrt2yuura: "nrt2yuura-art.webp",
+  nrt2maki: "nrt2maki-art.webp",
+  nrt2toroi: "nrt2toroi-art.webp",
+  nrt2kinkaku: "nrt2kinkaku-art.webp",
+  nrt2ginkaku: "nrt2ginkaku-art.webp",
+  nrt2reto: "nrt2reto-art.webp",
+  nrt2shamon: "nrt2shamon-art.webp",
+  // NARUTO 後続バッチ#2.
+  nrt2ishikawa: "nrt2ishikawa-art.webp",
+  nrt2shodairaikage: "nrt2shodairaikage-art.webp",
+  nrt2sandaimemizukage: "nrt2sandaimemizukage-art.webp",
+  // モンスト後続バッチ#1.
+  mst2affledein: "mst2affledein-art.webp",
+  mst2ipecti: "mst2ipecti-art.webp",
+  mst2caronne: "mst2caronne-art.webp",
+  mst2copornes: "mst2copornes-art.webp",
+  mst2propobate: "mst2propobate-art.webp",
+  mst2codiegos: "mst2codiegos-art.webp",
+  mst2detiacle: "mst2detiacle-art.webp",
+  mst2peguir: "mst2peguir-art.webp",
+  mst2bilimisc: "mst2bilimisc-art.webp",
+  mst2abpisha: "mst2abpisha-art.webp",
+  mst2embezzler: "mst2embezzler-art.webp",
+  mst2arrestor: "mst2arrestor-art.webp",
+  mst2forcer: "mst2forcer-art.webp",
+  // モンスト後続バッチ#2.
+  mst2kushinadazero: "mst2kushinadazero-art.webp",
+  mst2yamatotakeruzero: "mst2yamatotakeruzero-art.webp",
+  mst2izanamizero: "mst2izanamizero-art.webp",
+  mst2tsukuyomizero: "mst2tsukuyomizero-art.webp",
+  mst2izanagizero: "mst2izanagizero-art.webp",
+  mst2raphael: "mst2raphael-art.webp",
+  mst2michelangelo: "mst2michelangelo-art.webp",
+  mst2davinci: "mst2davinci-art.webp",
+  mst2newton: "mst2newton-art.webp",
+  mst2galileo: "mst2galileo-art.webp",
+  mst2jun: "mst2jun-art.webp",
+  mst2sakura: "mst2sakura-art.webp",
+  mst2bahamut: "mst2bahamut-art.webp",
+  mst2unfair: "mst2unfair-art.webp",
+  mst2rover: "mst2rover-art.webp",
+  mst2davincix: "mst2davincix-art.webp",
+  // モンスト後続バッチ#3.
+  mst2division: "mst2division-art.webp",
+  mst2ignore: "mst2ignore-art.webp",
+  mst2laudra: "mst2laudra-art.webp",
+  mst2adubuta: "mst2adubuta-art.webp",
+  mst2eliminator: "mst2eliminator-art.webp",
+  mst2doubt: "mst2doubt-art.webp",
+  mst2march: "mst2march-art.webp",
+  mst2agitator: "mst2agitator-art.webp",
+  mst2philosophia: "mst2philosophia-art.webp",
+  mst2tirnanog: "mst2tirnanog-art.webp",
+  mst2catastrophe: "mst2catastrophe-art.webp",
+  mst2xanadu: "mst2xanadu-art.webp",
+  mst2elysion: "mst2elysion-art.webp",
+  mst2agartha: "mst2agartha-art.webp",
+  mst2diesirae: "mst2diesirae-art.webp",
+  mst2kaliyuga: "mst2kaliyuga-art.webp",
+  // モンスト後続バッチ#4.
+  mst2scherzando: "mst2scherzando-art.webp",
+  mst2agitato: "mst2agitato-art.webp",
+  mst2nobile: "mst2nobile-art.webp",
+  mst2tempestoso: "mst2tempestoso-art.webp",
+  mst2largamente: "mst2largamente-art.webp",
+  mst2kushimitama: "mst2kushimitama-art.webp",
+  mst2fight: "mst2fight-art.webp",
+  mst2strategy: "mst2strategy-art.webp",
+  mst2horror: "mst2horror-art.webp",
+  mst2terra: "mst2terra-art.webp",
+  mst2naohi: "mst2naohi-art.webp",
+  mst2candela: "mst2candela-art.webp",
+  mst2abi: "mst2abi-art.webp",
+  mst2shakespeare: "mst2shakespeare-art.webp",
+  mst2gogh: "mst2gogh-art.webp",
+  mst2dante: "mst2dante-art.webp",
+  // モンスト後続バッチ#5.
+  mst2grandioso: "mst2grandioso-art.webp",
+  mst2roll: "mst2roll-art.webp",
+  mst2love: "mst2love-art.webp",
+  mst2puzzle: "mst2puzzle-art.webp",
+  mst2cocytus: "mst2cocytus-art.webp",
+  mst2helheim: "mst2helheim-art.webp",
+  mst2teinemoshiri: "mst2teinemoshiri-art.webp",
+  mst2gehenna: "mst2gehenna-art.webp",
+  mst2zipangu: "mst2zipangu-art.webp",
+  mst2kanro: "mst2kanro-art.webp",
+  mst2craft: "mst2craft-art.webp",
+  mst2kairi: "mst2kairi-art.webp",
+  mst2izanamikai: "mst2izanamikai-art.webp",
+  mst2nightingale: "mst2nightingale-art.webp",
+  mst2andersen: "mst2andersen-art.webp",
+  mst2goethe: "mst2goethe-art.webp",
+  // ヒロアカ バッチ#1.
+  mhamidoriya: "mhamidoriya-art.webp",
+  mhabakugo: "mhabakugo-art.webp",
+  mhatodoroki: "mhatodoroki-art.webp",
+  mhauraraka: "mhauraraka-art.webp",
+  mhaiida: "mhaiida-art.webp",
+  mhaallmight: "mhaallmight-art.webp",
+  mhashigaraki: "mhashigaraki-art.webp",
+  mhadabi: "mhadabi-art.webp",
+  mhatoga: "mhatoga-art.webp",
+  mhaaizawa: "mhaaizawa-art.webp",
+  mhaallforone: "mhaallforone-art.webp",
+  mhakirishima: "mhakirishima-art.webp",
+  mhatsuyu: "mhatsuyu-art.webp",
+  mhayaoyorozu: "mhayaoyorozu-art.webp",
+  mhatokoyami: "mhatokoyami-art.webp",
+  mhaendeavor: "mhaendeavor-art.webp",
+  // ヒロアカ バッチ#2.
+  mhakaminari: "mhakaminari-art.webp",
+  mhasero: "mhasero-art.webp",
+  mhaojiro: "mhaojiro-art.webp",
+  mhaashido: "mhaashido-art.webp",
+  mhamineta: "mhamineta-art.webp",
+  mhaaoyama: "mhaaoyama-art.webp",
+  mhahagakure: "mhahagakure-art.webp",
+  mhashoji: "mhashoji-art.webp",
+  mhasato: "mhasato-art.webp",
+  mhakoda: "mhakoda-art.webp",
+  mhahawks: "mhahawks-art.webp",
+  mhamirko: "mhamirko-art.webp",
+  mhabestjeanist: "mhabestjeanist-art.webp",
+  mhamidnight: "mhamidnight-art.webp",
+  mhamic: "mhamic-art.webp",
+  mhagrantorino: "mhagrantorino-art.webp",
+
+  mha3recoverygirl: "mha3recoverygirl-art.webp",
+  mha3nighteye: "mha3nighteye-art.webp",
+  mha3fatgum: "mha3fatgum-art.webp",
+  mha3mirio: "mha3mirio-art.webp",
+  mha3tamaki: "mha3tamaki-art.webp",
+  mha3stain: "mha3stain-art.webp",
+  mha3overhaul: "mha3overhaul-art.webp",
+  mha3twice: "mha3twice-art.webp",
+  mha3spinner: "mha3spinner-art.webp",
+  mha3compress: "mha3compress-art.webp",
+  mha3eri: "mha3eri-art.webp",
+  // パズドラ後続バッチ#1 — same mechanism as the batches above.
+  pzd2koshumaru: "pzd2koshumaru-art.webp",
+  pzd2darkknight: "pzd2darkknight-art.webp",
+  pzd2diara: "pzd2diara-art.webp",
+  pzd2manticore: "pzd2manticore-art.webp",
+  pzd2ena: "pzd2ena-art.webp",
+  pzd2demonias: "pzd2demonias-art.webp",
+  pzd2dotzeus: "pzd2dotzeus-art.webp",
+  pzd2dotthera: "pzd2dotthera-art.webp",
+  pzd2machinezeus: "pzd2machinezeus-art.webp",
+  pzd2machinehera: "pzd2machinehera-art.webp",
+  pzd2machineathena: "pzd2machineathena-art.webp",
+  pzd2orpharion: "pzd2orpharion-art.webp",
+  pzd2enoch: "pzd2enoch-art.webp",
+  pzd2grato: "pzd2grato-art.webp",
+  pzd2wallace: "pzd2wallace-art.webp",
+  pzd2amunel: "pzd2amunel-art.webp",
+  gb2bahamut: "gb2bahamut-art.webp",
+  gb2protobahamut: "gb2protobahamut-art.webp",
+  gb2beelzebub: "gb2beelzebub-art.webp",
+  gb2fediel: "gb2fediel-art.webp",
+  gb2blackknight: "gb2blackknight-art.webp",
+  gb2orchis: "gb2orchis-art.webp",
+  gb2alec: "gb2alec-art.webp",
+  gb2helnar: "gb2helnar-art.webp",
+  gb2aristera: "gb2aristera-art.webp",
+  gb2wilnas: "gb2wilnas-art.webp",
+  gb2galleon: "gb2galleon-art.webp",
+  gb2wamdus: "gb2wamdus-art.webp",
+  gb2luwoh: "gb2luwoh-art.webp",
+  gb2michael: "gb2michael-art.webp",
+  gb2raphael: "gb2raphael-art.webp",
+  gb2uriel: "gb2uriel-art.webp",
+  // シャドウバース後続バッチ#1 — same mechanism as the batches above.
+  sv2hiro: "sv2hiro-art.webp",
+  sv2lucia: "sv2lucia-art.webp",
+  sv2mimori: "sv2mimori-art.webp",
+  sv2kazuki: "sv2kazuki-art.webp",
+  sv2kai: "sv2kai-art.webp",
+  sv2alice: "sv2alice-art.webp",
+  sv2leon: "sv2leon-art.webp",
+  sv2light: "sv2light-art.webp",
+  sv2subaru: "sv2subaru-art.webp",
+  sv2albert: "sv2albert-art.webp",
+  sv2cerberus: "sv2cerberus-art.webp",
+  sv2orchis: "sv2orchis-art.webp",
+  sv2titania: "sv2titania-art.webp",
+  sv2zecilwenshe: "sv2zecilwenshe-art.webp",
+  sv2munyar: "sv2munyar-art.webp",
+  sv2grea: "sv2grea-art.webp",
+  sv3aether: "sv3aether-art.webp",
+  sv3daria: "sv3daria-art.webp",
+  sv3filene: "sv3filene-art.webp",
+  sv3tsubasa: "sv3tsubasa-art.webp",
+  sv3seira: "sv3seira-art.webp",
+  sv3itsuki: "sv3itsuki-art.webp",
+  sv3vincent: "sv3vincent-art.webp",
+  sv3fleauesse: "sv3fleauesse-art.webp",
+  sv3tsukikage: "sv3tsukikage-art.webp",
+  sv3cornelius: "sv3cornelius-art.webp",
+  sv3alicia: "sv3alicia-art.webp",
+  sv3lilium: "sv3lilium-art.webp",
+  sv3maura: "sv3maura-art.webp",
+  sv3seiya: "sv3seiya-art.webp",
+  sv3ren: "sv3ren-art.webp",
+  sv3andrea: "sv3andrea-art.webp",
+  sv4haruma: "sv4haruma-art.webp",
+  sv4mikado: "sv4mikado-art.webp",
+  sv4ryuga: "sv4ryuga-art.webp",
+  sv4shion: "sv4shion-art.webp",
+  sv4marguerite: "sv4marguerite-art.webp",
+  sv4takuma: "sv4takuma-art.webp",
+  sv4hina: "sv4hina-art.webp",
+  sv4galmieux: "sv4galmieux-art.webp",
+  sv4sinciro: "sv4sinciro-art.webp",
+  sv4nio: "sv4nio-art.webp",
+  sv4valdain: "sv4valdain-art.webp",
+  sv4aenea: "sv4aenea-art.webp",
+  sv4shinobu: "sv4shinobu-art.webp",
+  sv4tatsumi: "sv4tatsumi-art.webp",
+  sv4kandima: "sv4kandima-art.webp",
+  sv4imari: "sv4imari-art.webp",
+  sv5kaguya: "sv5kaguya-art.webp",
+  sv5warden: "sv5warden-art.webp",
+  sv5belial: "sv5belial-art.webp",
+  sv5dreizehn: "sv5dreizehn-art.webp",
+  sv5fuwari: "sv5fuwari-art.webp",
+  sv5shymm: "sv5shymm-art.webp",
+  sv5gildaria: "sv5gildaria-art.webp",
+  sv5adahime: "sv5adahime-art.webp",
+  sv5vampy: "sv5vampy-art.webp",
+  sv5ceres: "sv5ceres-art.webp",
+  sv5jeanne: "sv5jeanne-art.webp",
+  sv5fafnir: "sv5fafnir-art.webp",
+  sv5olivier: "sv5olivier-art.webp",
+  sv5unkei: "sv5unkei-art.webp",
+  sv5magachiyo: "sv5magachiyo-art.webp",
+  sv5aisha: "sv5aisha-art.webp",
+  sv6ewiyar: "sv6ewiyar-art.webp",
+  sv6barbaros: "sv6barbaros-art.webp",
+  sv6zoe: "sv6zoe-art.webp",
+  sv6lumiore: "sv6lumiore-art.webp",
+  sv6noinhowell: "sv6noinhowell-art.webp",
+  sv6rapidhat: "sv6rapidhat-art.webp",
+  sv6sephie: "sv6sephie-art.webp",
+  sv6velharia: "sv6velharia-art.webp",
+  sv6milaria: "sv6milaria-art.webp",
+  sv6eudie: "sv6eudie-art.webp",
+  sv6mordecai: "sv6mordecai-art.webp",
+  sv6astaroth: "sv6astaroth-art.webp",
+  sv6hector: "sv6hector-art.webp",
+  sv6elana: "sv6elana-art.webp",
+  sv6alice: "sv6alice-art.webp",
+  sv6kagemitsu: "sv6kagemitsu-art.webp",
+  sv7ginsetsu: "sv7ginsetsu-art.webp",
+  sv7yuzuki: "sv7yuzuki-art.webp",
+  sv7kuon: "sv7kuon-art.webp",
+  sv7rola: "sv7rola-art.webp",
+  sv7santateresa: "sv7santateresa-art.webp",
+  sv7omnis: "sv7omnis-art.webp",
+  sv7ladica: "sv7ladica-art.webp",
+  sv7marwynn: "sv7marwynn-art.webp",
+  sv7lapis: "sv7lapis-art.webp",
+  sv7valnareik: "sv7valnareik-art.webp",
+  sv7rulenye: "sv7rulenye-art.webp",
+  sv7aragavy: "sv7aragavy-art.webp",
+  sv7aurelia: "sv7aurelia-art.webp",
+  sv7darkjeanne: "sv7darkjeanne-art.webp",
+  sv7moonalmirage: "sv7moonalmirage-art.webp",
+  sv7liza: "sv7liza-art.webp",
+  sv8milteo: "sv8milteo-art.webp",
+  sv8gilnelise: "sv8gilnelise-art.webp",
+  sv8zirnitra: "sv8zirnitra-art.webp",
+  sv8mjerrabaine: "sv8mjerrabaine-art.webp",
+  sv8izudia: "sv8izudia-art.webp",
+  sv8octrice: "sv8octrice-art.webp",
+  sv8raio: "sv8raio-art.webp",
+  sv8celia: "sv8celia-art.webp",
+  sv8sahaquiel: "sv8sahaquiel-art.webp",
+  sv8lucifer: "sv8lucifer-art.webp",
+  sv8ancientelf: "sv8ancientelf-art.webp",
+  sv8cassiopeia: "sv8cassiopeia-art.webp",
+  sv8lococo: "sv8lococo-art.webp",
+  sv8belphegor: "sv8belphegor-art.webp",
+  sv8alexiel: "sv8alexiel-art.webp",
+  sv8grimnir: "sv8grimnir-art.webp",
+  sv9yurius: "sv9yurius-art.webp",
+  sv9ishmir: "sv9ishmir-art.webp",
+  sv9gabriel: "sv9gabriel-art.webp",
+  sv9flauros: "sv9flauros-art.webp",
+  sv9baphomet: "sv9baphomet-art.webp",
+  sv9gabrielgb: "sv9gabrielgb-art.webp",
+  sv9anila: "sv9anila-art.webp",
+  sv9tina: "sv9tina-art.webp",
+  sv9karen: "sv9karen-art.webp",
+  sv9marie: "sv9marie-art.webp",
+  sv9noah: "sv9noah-art.webp",
+  sv9sturm: "sv9sturm-art.webp",
+  sv9ejelly: "sv9ejelly-art.webp",
+  sv9gaine: "sv9gaine-art.webp",
+  sv9mimlemel: "sv9mimlemel-art.webp",
+  sv9arsha: "sv9arsha-art.webp",
+  sv10rosine: "sv10rosine-art.webp",
+  sv10karva: "sv10karva-art.webp",
+  sv10hazen: "sv10hazen-art.webp",
+  sv10eso: "sv10eso-art.webp",
+  sv10tyre: "sv10tyre-art.webp",
+  sv10veritore: "sv10veritore-art.webp",
+  sv10daetta: "sv10daetta-art.webp",
+  sv10jj: "sv10jj-art.webp",
+  sv10maim: "sv10maim-art.webp",
+  sv10owen: "sv10owen-art.webp",
+  sv10cailana: "sv10cailana-art.webp",
+  sv10ulamnuran: "sv10ulamnuran-art.webp",
+  sv10claudia: "sv10claudia-art.webp",
+  sv10almeida: "sv10almeida-art.webp",
+  sv10vanzza: "sv10vanzza-art.webp",
+  sv10lacoiffe: "sv10lacoiffe-art.webp",
+  sv11karteira: "sv11karteira-art.webp",
+  sv11milleore: "sv11milleore-art.webp",
+  sv11sahlilao: "sv11sahlilao-art.webp",
+  sv11galadar: "sv11galadar-art.webp",
+  sv11redluck: "sv11redluck-art.webp",
+  sv11vidal: "sv11vidal-art.webp",
+  sv11drachrist: "sv11drachrist-art.webp",
+  sv11weldor: "sv11weldor-art.webp",
+  sv11raguel: "sv11raguel-art.webp",
+  sv11eldorado: "sv11eldorado-art.webp",
+  sv11mcboo: "sv11mcboo-art.webp",
+  sv11mummie: "sv11mummie-art.webp",
+  sv11witchie: "sv11witchie-art.webp",
+  sv11mcnuggula: "sv11mcnuggula-art.webp",
+  sv11monster: "sv11monster-art.webp",
+  sv11pumpkin: "sv11pumpkin-art.webp",
+  sv12ezecrain: "sv12ezecrain-art.webp",
+  sv12sarya: "sv12sarya-art.webp",
+  sv12barawa: "sv12barawa-art.webp",
+  sv12dorothy: "sv12dorothy-art.webp",
+  sv12ryan: "sv12ryan-art.webp",
+  sv12kihar: "sv12kihar-art.webp",
+  sv12kluey: "sv12kluey-art.webp",
+  sv12elta: "sv12elta-art.webp",
+  sv12astell: "sv12astell-art.webp",
+  sv12sig: "sv12sig-art.webp",
+  sv12leona: "sv12leona-art.webp",
+  sv12mariah: "sv12mariah-art.webp",
+  sv12philosophia: "sv12philosophia-art.webp",
+  sv12johan: "sv12johan-art.webp",
+  sv12zaza: "sv12zaza-art.webp",
+  sv12ludmilla: "sv12ludmilla-art.webp",
+  scp2bigfoot: "scp2bigfoot-art.webp",
+  scp2season: "scp2season-art.webp",
+  scp2deus: "scp2deus-art.webp",
+  scp2bride: "scp2bride-art.webp",
+  scp2witch: "scp2witch-art.webp",
+  scp2nameless: "scp2nameless-art.webp",
+  scp2eel: "scp2eel-art.webp",
+  scp2nines: "scp2nines-art.webp",
+  scp2taboo: "scp2taboo-art.webp",
+  scp2admin: "scp2admin-art.webp",
+  scp2crow: "scp2crow-art.webp",
+  scp2light: "scp2light-art.webp",
+  scp2goc: "scp2goc-art.webp",
+  scp2fifth: "scp2fifth-art.webp",
+  scp2sarkic: "scp2sarkic-art.webp",
+  scp2gate: "scp2gate-art.webp",
+
+  scp3dragons: "scp3dragons-art.webp",
+  scp3deer: "scp3deer-art.webp",
+  scp3factory: "scp3factory-art.webp",
+  scp3daybreak: "scp3daybreak-art.webp",
+  scp3alexylva: "scp3alexylva-art.webp",
+
+  scp4scarlet: "scp4scarlet-art.webp",
+  scp4spiral: "scp4spiral-art.webp",
+  scp4sheaf: "scp4sheaf-art.webp",
+  scp4proto: "scp4proto-art.webp",
+  scp4lock: "scp4lock-art.webp",
+  scp4swann: "scp4swann-art.webp",
+  scp4anderson: "scp4anderson-art.webp",
+  scp4ambrose: "scp4ambrose-art.webp",
+  scp4chicago: "scp4chicago-art.webp",
+  scp4nobody: "scp4nobody-art.webp",
+  scp4kondraki: "scp4kondraki-art.webp",
+  scp4strelnikov: "scp4strelnikov-art.webp",
+  scp4o501: "scp4o501-art.webp",
+  scp4o505: "scp4o505-art.webp",
+  scp4o511: "scp4o511-art.webp",
+  scp4o513: "scp4o513-art.webp",
+  pk2titan: "pk2titan-art.webp",
+  pk2flutter: "pk2flutter-art.webp",
+  pk2porquillion: "pk2porquillion-art.webp",
+  pk2masterhop: "pk2masterhop-art.webp",
+  pk2bloomcap: "pk2bloomcap-art.webp",
+  pk2groovy: "pk2groovy-art.webp",
+  pk2foolix: "pk2foolix-art.webp",
+  pk2grubchucker: "pk2grubchucker-art.webp",
+  pk2longdumple: "pk2longdumple-art.webp",
+  pk2armurk: "pk2armurk-art.webp",
+  pk2cottonade: "pk2cottonade-art.webp",
+  pk2drake: "pk2drake-art.webp",
+  pk2schnauz: "pk2schnauz-art.webp",
+  pk2donbergman: "pk2donbergman-art.webp",
+  pk2nelle: "pk2nelle-art.webp",
+  pk2yorke: "pk2yorke-art.webp",
+
+  pk3shearwig: "pk3shearwig-art.webp",
+  pk3slurker: "pk3slurker-art.webp",
+  pk3scorch: "pk3scorch-art.webp",
+  pk3francois: "pk3francois-art.webp",
+  pk3dalmo: "pk3dalmo-art.webp",
+  pk3pitunia: "pk3pitunia-art.webp",
+  pk3puddle: "pk3puddle-art.webp",
+  pk3sheeba: "pk3sheeba-art.webp",
+  pk3kaia: "pk3kaia-art.webp",
+  pk3muggs: "pk3muggs-art.webp",
+  pk3dash: "pk3dash-art.webp",
+  pk3jin: "pk3jin-art.webp",
+  pk3chewy: "pk3chewy-art.webp",
+  pk3molly: "pk3molly-art.webp",
+  pk3chet: "pk3chet-art.webp",
+  pk3grace: "pk3grace-art.webp",
+
+  pk4kingsly: "pk4kingsly-art.webp",
+  pk4sy: "pk4sy-art.webp",
+  pk4mika: "pk4mika-art.webp",
+  pk4osa: "pk4osa-art.webp",
+  pk4frise: "pk4frise-art.webp",
+  pk4keesh: "pk4keesh-art.webp",
+  pk4vonda: "pk4vonda-art.webp",
+  pk4twyla: "pk4twyla-art.webp",
+  pk4bernise: "pk4bernise-art.webp",
+  pk4horatio: "pk4horatio-art.webp",
+  pk4sammy: "pk4sammy-art.webp",
+  pk4wolfgang: "pk4wolfgang-art.webp",
+  pk4corgwin: "pk4corgwin-art.webp",
+  pk4toxstool: "pk4toxstool-art.webp",
+  pk4shock: "pk4shock-art.webp",
+  pk4freeze: "pk4freeze-art.webp",
+
+  tgkaneki: "tgkaneki-art.webp",
+  tgtouka: "tgtouka-art.webp",
+  tgyoshimura: "tgyoshimura-art.webp",
+  tgnishiki: "tgnishiki-art.webp",
+  tgtsukiyama: "tgtsukiyama-art.webp",
+  tgrize: "tgrize-art.webp",
+  tghide: "tghide-art.webp",
+  tgyomo: "tgyomo-art.webp",
+  tgamon: "tgamon-art.webp",
+  tgmado: "tgmado-art.webp",
+
+  tg2hinami: "tg2hinami-art.webp",
+  tg2ryoko: "tg2ryoko-art.webp",
+  tg2kaya: "tg2kaya-art.webp",
+  tg2koma: "tg2koma-art.webp",
+  tg2itori: "tg2itori-art.webp",
+  tg2uta: "tg2uta-art.webp",
+  tg2niko: "tg2niko-art.webp",
+  tg2yamori: "tg2yamori-art.webp",
+  tg2takizawa: "tg2takizawa-art.webp",
+  tg2akira: "tg2akira-art.webp",
+
+  tg3shinohara: "tg3shinohara-art.webp",
+  tg3suzuya: "tg3suzuya-art.webp",
+  tg3eto: "tg3eto-art.webp",
+  tg3tatara: "tg3tatara-art.webp",
+  tg3noro: "tg3noro-art.webp",
+  tg3arima: "tg3arima-art.webp",
+  tg3ayato: "tg3ayato-art.webp",
+  tg3kuro: "tg3kuro-art.webp",
+  tg3shiro: "tg3shiro-art.webp",
+  tg3matsuri: "tg3matsuri-art.webp",
+  fgorikyu: "fgorikyu-art.webp",
+  myakumyaku: "myakumyaku-art.webp",
+  atluscuchulainn: "atluscuchulainn-art.webp",
+  mdn2corny: "mdn2corny-art.webp",
+  mdn2firstclass: "mdn2firstclass-art.webp",
+  mdn2drummer: "mdn2drummer-art.webp",
+  mdn2sarge: "mdn2sarge-art.webp",
+  mdn2sparky: "mdn2sparky-art.webp",
+  mdn2rocker: "mdn2rocker-art.webp",
+  mdn2volley: "mdn2volley-art.webp",
+  mdn2boomerang: "mdn2boomerang-art.webp",
+  mdn2cowpoke: "mdn2cowpoke-art.webp",
+  mdn2snorkel: "mdn2snorkel-art.webp",
+  mdn2cactus: "mdn2cactus-art.webp",
+  mdn2tika: "mdn2tika-art.webp",
+  apluc: "apluc-art.webp",
+  mwmiria: "mwmiria-art.webp",
+  mwmargo: "mwmargo-art.webp",
+  mwnanoka: "mwnanoka-art.webp",
+  gonaishin: "gonaishin-art.webp",
+};
+const BUNDLED_ART_KEY_PREFIX = "builtin-art/";
+
+// Mirrors the bundled dedicated illustration of a
+// Pokémon-human card into blob storage and points the
+// row's artBlobKey at it, returning the updated row. The
+// blob bytes are re-read from the current bundled file on
+// every call — NOT only the first time: a bundled picture
+// that is later replaced (マリア's regenerated smile art)
+// must reach cards already holding the "builtin-art/" key,
+// whose stored blob otherwise froze the old illustration
+// forever (player report: マリアのイラスト変わってない).
+// Any other card — and any failure to read the bundled
+// file — returns the row untouched, so a summon never
+// fails over its picture.
+async function attachBundledArt(ctx: Ctx, row: CardRow): Promise<CardRow> {
+  const species = generateFromName(row.name).appearance.species;
+  if (!species) return row;
+  const fileName = BUNDLED_ART_FILES[species];
+  if (!fileName) return row;
+  const key = `${BUNDLED_ART_KEY_PREFIX}${species}`;
+  try {
+    const art = await ctx.executePrivileged(privileged.readBundledArt, {
+      spaceDir: ctx.spaceDir,
+      fileName,
+    });
+    await ctx.blobs.put(key, Buffer.from(art.dataBase64, "base64"), {
+      contentType: art.contentType,
+    });
+  } catch {
+    return row;
+  }
+  if (row.artBlobKey === key) return row;
+  const db = ctx.db<typeof schema>();
+  const updated = await db
+    .update(schema.cards)
+    .set({ artBlobKey: key })
+    .where(eq(schema.cards.id, row.id))
+    .returning();
+  return updated[0] ?? { ...row, artBlobKey: key };
+}
+
+// Cards stored before scenes existed derive theirs from their element.
+function parseScene(row: CardRow): CardScene {
+  if (row.scene) {
+    try {
+      const parsed = sceneSchema.safeParse(JSON.parse(row.scene));
+      if (parsed.success) return parsed.data;
+    } catch {
+      // fall through to the element scene
+    }
+  }
+  return sceneForElement(row.elementId);
+}
+
+// ---- CPU enemy pool ---------------------------------------------------------
+// In リーグ対戦 / ランダム対戦, CPU teams are built from
+// fixed characters that carry a real generated illustration
+// (the client's full-card art), never from the syllable-name
+// wild monsters whose only picture is the procedural
+// code-drawn sprite. (CPU対戦 bans SP / SPLR outright, and
+// every illustrated fixed character is SP or SPLR, so that
+// mode keeps its wild enemies — see createEnemy.) The pool
+// is the special
+// enemy name list minus サイタマ (he walks out at battle
+// start), minus SPLR cards (they enter only through the
+// capped special paths in createEnemy), minus the two names
+// whose species have no full-card art. Verified against the
+// client's art table: 915 of the 921 unique names qualify.
+// Built once per process; generateFromName is deterministic
+// and the scaling in createEnemy never mutates the card.
+const NO_ART_ENEMY_NAMES = new Set(["プリン", "天野ケータ"]);
+let illustratedEnemyPoolCache: { name: string; gen: GeneratedCard }[] | null =
+  null;
+function illustratedEnemyPool(): { name: string; gen: GeneratedCard }[] {
+  if (illustratedEnemyPoolCache) return illustratedEnemyPoolCache;
+  const seen = new Set<string>();
+  const pool: { name: string; gen: GeneratedCard }[] = [];
+  for (const name of SPECIAL_ENEMY_NAMES) {
+    if (name === "サイタマ" || NO_ART_ENEMY_NAMES.has(name) || seen.has(name)) {
+      continue;
+    }
+    seen.add(name);
+    const gen = generateFromName(name);
+    if (gen.rarity === "splr") continue;
+    pool.push({ name, gen });
+  }
+  illustratedEnemyPoolCache = pool;
+  return pool;
+}
+
+// ---- お題 (quests from the Professor) --------------------------------------
+// Completing a quest and claiming it here hands out its
+// reward: claiming "collect10" unlocks item summoning, the
+// other quests pay coins. Progress is always derived live
+// from the collection / battle record, never stored.
+const QUEST_DEFS: {
+  key: string;
+  title: string;
+  kind: "cards" | "wins";
+  target: number;
+  rewardCoins: number;
+  rewardLabel: string;
+}[] = [
+  { key: "collect10", title: "カードを10枚集める", kind: "cards", target: 10, rewardCoins: 0, rewardLabel: "アイテム召喚の解放" },
+  { key: "wins5", title: "バトルで5勝する", kind: "wins", target: 5, rewardCoins: 500, rewardLabel: "CP500" },
+  { key: "collect30", title: "カードを30枚集める", kind: "cards", target: 30, rewardCoins: 1000, rewardLabel: "CP1000" },
+  { key: "wins20", title: "バトルで20勝する", kind: "wins", target: 20, rewardCoins: 2000, rewardLabel: "CP2000" },
+  { key: "collect60", title: "カードを60枚集める", kind: "cards", target: 60, rewardCoins: 3000, rewardLabel: "CP3000" },
+];
+
+async function questProgress(ctx: Ctx): Promise<{ cards: number; wins: number }> {
+  const db = ctx.db<typeof schema>();
+  const rows = await db
+    .select({ n: sql<number>`count(*)`, w: sql<number>`coalesce(sum(${schema.cards.wins}), 0)` })
+    .from(schema.cards);
+  return { cards: rows[0]?.n ?? 0, wins: rows[0]?.w ?? 0 };
+}
+
+async function claimedQuestKeys(ctx: Ctx): Promise<Set<string>> {
+  const db = ctx.db<typeof schema>();
+  const rows = await db.select().from(schema.questClaims);
+  return new Set(rows.map((r) => r.questKey));
+}
+
+// ホーリー was restored at the player's request: rows
+// carrying its current id ("light") keep it, and rows
+// with the even older "holy" id are unified to "light"
+// so the element surfaces as ホーリー everywhere again.
+const unifyElementId = (el: string): string => (el === "holy" ? "light" : el);
+
+async function toCard(ctx: Ctx, row: CardRow) {
+  // Fixed characters always show their current fixed skill descriptions
+  // (a stored サイタマ still carries the old supermarket-sale text).
+  const fixed = generateFromName(row.name);
+  const isFixed = !!fixed.appearance.species;
+  const sushi = sushiKindForName(row.name);
+  // サイコ (psychic) restoration: a stored psychic
+  // character's row still carries the pre-サイコ mapping
+  // (light / normal), so its element and its light
+  // skills read as サイコ here, matching the fresh
+  // definition generateFromName now returns.
+  const psychoSpecies = isFixed && isPsychicSpecies(fixed.appearance.species);
+  const elOf = (el: string): string =>
+    psychoSpecies && (el === "light" || el === "normal") ? "psycho" : unifyElementId(el);
+  const skillElOf = (el: string): string =>
+    psychoSpecies && el === "light" ? "psycho" : unifyElementId(el);
+  return {
+    id: row.id,
+    name: row.name,
+    epithet: sushi && !isFixed ? sushi.epithet : row.epithet,
+    classId: row.classId,
+    elementId: elOf(row.elementId),
+    rarity: row.rarity,
+    // HP bands (2026-12-10): LR/SPLR 2500-3000, others
+    // 800-1100. Stored rows from before the renewal still
+    // carry old-scale HP, so fixed cards show their current
+    // definition HP and the rest are remapped into band.
+    hp: isFixed ? fixed.hp : remapStoredHp(row.hp, row.rarity),
+    atk: row.atk,
+    spd: row.spd,
+    skill1Name: sushi && !isFixed ? sushi.skill : row.skill1Name,
+    skill1Power: row.skill1Power,
+    skill1Desc: isFixed ? fixed.skill1Desc : (row.skill1Desc ?? fallbackSkillDesc(row.skill1Name)),
+    // Cards stored before skill elements existed count as type-matched.
+    skill1Element: skillElOf(row.skill1Element ?? row.elementId),
+    skill2Name: row.skill2Name,
+    skill2Power: row.skill2Power,
+    skill2Desc: isFixed ? fixed.skill2Desc : (row.skill2Desc ?? (row.skill2Name ? fallbackSkillDesc(row.skill2Name) : null)),
+    skill2Element: skillElOf(row.skill2Element ?? row.elementId),
+    abilityName: isFixed ? fixed.abilityName : (row.abilityName ?? (row.classId === "item" ? null : `${row.name.replace(/（[^）]*）/g, "")}の意地`)),
+    abilityDesc: isFixed ? fixed.abilityDesc : (row.abilityDesc ?? (row.classId === "item" ? null : "攻撃後に追加で1ダメージを与える。")),
+    subElementId: isFixed ? fixed.subElementId : row.subElementId ? unifyElementId(row.subElementId) : null,
+    appearance: (() => {
+      const app = JSON.parse(row.appearance) as GeneratedCard["appearance"];
+      // Sushi names always show their sushi design, even for cards
+      // stored before sushi designs existed.
+      if (sushi && !isFixed) {
+        return {
+          ...app,
+          form: sushi.form,
+          skin: sushi.skin,
+          primary: sushi.primary,
+          secondary: sushi.secondary,
+          accent: sushi.accent,
+          hair: sushi.hair,
+          headgear: "none",
+          weapon: "none",
+          back: "none",
+        };
+      }
+      // Cards stored before body shapes existed derive theirs from the
+      // name, the same way the seeded generator does.
+      return app.form ? app : { ...app, form: formForName(row.name) };
+    })(),
+    scene: parseScene(row),
+    // Fixed characters always wear their built-in full-card art; a
+    // generated picture stored before the character became fixed
+    // (メロ's first stored illustration was not even a cat) must
+    // never shadow it. The one exception is a "builtin-art/" key:
+    // that blob IS the character's own bundled illustration,
+    // mirrored into storage by attachBundledArt, so it is served
+    // as the card's artUrl like any other card's picture.
+    artUrl:
+      row.artBlobKey &&
+      (!isFixed || row.artBlobKey.startsWith(BUNDLED_ART_KEY_PREFIX))
+        ? await ctx.blobs.getUrl(row.artBlobKey)
+        : null,
+    serial: row.serialNo ?? row.id,
+    certCode: row.certCode ?? makeCertCode(row.id, row.name),
+    wins: row.wins,
+    losses: row.losses,
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
+async function insertGenerated(ctx: Ctx, gen: GeneratedCard) {
+  const db = ctx.db<typeof schema>();
+  const result = await db
+    .insert(schema.cards)
+    .values({
+      name: gen.name,
+      epithet: gen.epithet,
+      classId: gen.classId,
+      elementId: gen.elementId,
+      rarity: gen.rarity,
+      hp: gen.hp,
+      atk: gen.atk,
+      intel: gen.intel,
+      def: gen.def,
+      spd: gen.spd,
+      skill1Name: gen.skill1Name,
+      skill1Power: gen.skill1Power,
+      skill1Desc: gen.skill1Desc,
+      skill1Element: gen.skill1Element,
+      skill2Name: gen.skill2Name,
+      skill2Power: gen.skill2Power,
+      skill2Desc: gen.skill2Desc,
+      skill2Element: gen.skill2Element,
+      abilityName: gen.abilityName,
+      abilityDesc: gen.abilityDesc,
+      subElementId: gen.subElementId,
+      appearance: JSON.stringify(gen.appearance),
+      scene: JSON.stringify(gen.scene),
+    })
+    .returning();
+  const row = result[0];
+  if (!row) throw new Error("カードの保存に失敗しました");
+  const stamped = await db
+    .update(schema.cards)
+    .set({ serialNo: row.id, certCode: makeCertCode(row.id, row.name) })
+    .where(eq(schema.cards.id, row.id))
+    .returning();
+  return stamped[0] ?? row;
+}
+
+// AI-designed original character: the model invents the character from
+// the name (title, class, element, rarity, stats, two skills and the
+// pixel-art palette). The result is stored under that name, so the same
+// name always summons the same one-of-a-kind card. Fixed characters
+// (ピカチュウなど) and any AI failure fall back to the seeded generator.
+//
+// The schema is deliberately permissive (plain strings and wide numeric
+// ranges, sanitized in code below): a strict schema made the inference
+// layer reject plausible designs (an out-of-enum element such as
+// "flame"/"grass", a long epithet, an out-of-range stat), and the retry
+// loop plus the old 60s timeout stretched a summon past the client's
+// wait, surfacing as 「召喚に失敗しました」. A summon must always finish
+// quickly — AI design when it answers in time, seeded fallback otherwise.
+const aiDesignSchema = z.object({
+  epithet: z.string().min(1).max(24),
+  classId: z.string(),
+  elementId: z.string(),
+  rarity: z.string(),
+  hp: z.number().min(30).max(600),
+  atk: z.number().min(1).max(150),
+  spd: z.number().min(1).max(120),
+  skill1Name: z.string().min(1).max(24),
+  skill1Power: z.number().min(10).max(600),
+  skill1Element: z.string(),
+  skill2Name: z.string().min(1).max(24),
+  skill2Power: z.number().min(10).max(700),
+  skill2Element: z.string(),
+  form: z.string(),
+  skin: z.string(),
+  hair: z.string(),
+  primary: z.string(),
+  secondary: z.string(),
+  accent: z.string(),
+  eye: z.string(),
+  hairStyle: z.number().min(0).max(9),
+  headgear: z.string(),
+  weapon: z.string(),
+  back: z.string(),
+  bgTop: z.string(),
+  bgBottom: z.string(),
+  bgPattern: z.string(),
+  effect: z.string(),
+  effectColor: z.string(),
+});
+
+const HEX = /^#[0-9a-fA-F]{6}$/;
+
+const AI_CLASS_IDS = [
+  "swordsman", "mage", "knight", "ranger", "priest", "assassin",
+  "dragoon", "alchemist", "monster", "trainer", "hero", "robot",
+] as const;
+const AI_RARITIES = ["normal", "rare", "super", "ultra", "legend"] as const;
+const AI_FORMS = ["humanoid", "slime", "dragon", "beast", "bird", "serpent", "golem", "ghost", "fish", "octopus", "plant", "robot", "cat", "sushi_nigiri", "sushi_maki", "shrimp"] as const;
+const AI_HEADGEAR = ["none", "helmet", "hood", "hat", "crown", "circlet", "horns", "mask", "horned"] as const;
+const AI_WEAPONS = ["sword", "staff", "bow", "dagger", "spear", "mace", "flask", "greatsword", "none"] as const;
+const AI_BACKS = ["none", "cape", "wings"] as const;
+const AI_PATTERNS = ["rays", "stars", "waves", "flames", "aurora", "vortex", "grid", "rings"] as const;
+const AI_EFFECTS = ["sparkles", "embers", "bubbles", "snow", "leaves", "petals", "bolts", "motes", "none"] as const;
+// Element names the model may use that mean one of the game's elements.
+const AI_ELEMENT_ALIASES: Record<string, string> = {
+  flame: "fire",
+  heat: "fire",
+  grass: "wind",
+  forest: "wind",
+  leaf: "wind",
+  snow: "ice",
+  ground: "earth",
+  rock: "earth",
+  electric: "thunder",
+  lightning: "thunder",
+  holy: "normal",
+  light: "normal",
+  shadow: "dark",
+  darkness: "dark",
+  ghost: "horror",
+  fairy: "lovely",
+};
+
+function pickEnum<T extends string>(
+  value: string,
+  allowed: readonly T[],
+  fallbackValue: T,
+): T {
+  return (allowed as readonly string[]).includes(value)
+    ? (value as T)
+    : fallbackValue;
+}
+
+function clampInt(value: number, min: number, max: number): number {
+  if (!Number.isFinite(value)) return min;
+  return Math.max(min, Math.min(max, Math.round(value)));
+}
+
+async function generateWithAi(
+  ctx: Ctx,
+  name: string,
+): Promise<GeneratedCard | null> {
+  const fallback = generateFromName(name);
+  if (fallback.appearance.species) return null; // fixed character
+  try {
+    const d = await ctx.inference.complete(
+      `名前「${name}」の意味・響き・語感をよく推測して、その名前にふさわしい世界に一体だけのオリジナルキャラクターをデザインしてください。適当に決めず、名前から連想できるモチーフ（生き物、物、自然、食べ物、職業、色、季節など）を必ず反映してください。二つ名、職業、属性、レアリティ、ステータスに加え、イラストの見た目を名前のイメージに合わせて決めてください。まず体の形（form）を次の8種類からモチーフに合うものを選んでください：humanoid（人型）、slime（スライム）、dragon（ドラゴン）、beast（四足の動物・けもの）、bird（鳥）、serpent（ヘビ）、golem（ゴーレム）、ghost（おばけ）、fish（魚）、octopus（タコ）、plant（植物）、robot（ロボット）、cat（ねこ）、sushi_nigiri（にぎり寿司）、sushi_maki（巻き寿司）、shrimp（エビ）。人型ばかりにせず、生き物やモンスターを思わせる名前にはそれに合った人型以外の形を選んでください。人型以外では配色は体の色として使われます（skinが体のハイライト色、primaryが体の主色、secondaryが腹や裏側の色、accentが模様や角などの色、hairがたてがみや冠羽の色）。人型の場合は従来どおり肌・髪・服2色・アクセント・目、髪型、頭装備、武器、背中装備として決めてください。2つの技もそのモチーフに合ったオリジナルの名前と威力にしてください。ただし2つの技を似たような高威力の攻撃技ばかりにしないでください：片方だけを主力の攻撃技（威力200〜300）とし、もう片方は性格の違う技にしてください。たとえば遠くから当てる魔法や飛び道具、敵全体に当たる技、味方を回復する技（名前に「回復」を含め、威力は回復量として150〜220）、足止めや応援などの補助技（威力は低め、または0）など、モチーフに合うものを選んでください。威力にも幅を持たせ、両方とも250以上にはしないでください。各技には属性（skill1Element、skill2Element）も付けてください：fire、water、wind、thunder、dark、normal、metalのいずれかから、その技のイメージに合うものを選んでください（片方をキャラ自身の属性elementIdと一致させるとタイプ一致で威力が上がります）。さらにカードの背景とエフェクトもそのモチーフに合わせてデザインしてください：背景はカード面のグラデーション2色（bgTopが上、bgBottomが下）と模様（bgPattern）、エフェクトはカードの上を漂う粒子の種類（effect）とその色（effectColor）です。たとえば海や水を思わせる名前なら青系の見た目と水の技、背景は深い青のグラデーションに波模様、泡のエフェクトにしてください。炎や太陽を思わせる名前なら赤系の見た目と炎の技、背景は暗赤色に炎模様、火の粉のエフェクトにしてください。`,
+      { schema: aiDesignSchema, timeout_secs: 20 },
+    );
+    const color = (v: string, fb: string) => (HEX.test(v) ? v : fb);
+    const elementId =
+      AI_ELEMENT_ALIASES[d.elementId] ??
+      (["fire", "water", "wind", "thunder", "light", "dark", "normal", "metal", "lovely", "horror", "battle", "faker", "creepy", "dragon", "earth", "ice"].includes(d.elementId)
+        ? d.elementId
+        : fallback.elementId);
+    // こうげき is capped at 40 for every card, however it is made.
+    const atk = clampInt(d.atk, 5, 40);
+    const skillElement = (v: string, fb: string) =>
+      AI_ELEMENT_ALIASES[v] ??
+      (["fire", "water", "wind", "thunder", "light", "dark", "normal", "flame", "metal", "lovely", "horror", "battle", "faker", "creepy", "dragon", "earth", "ice"].includes(v) ? v : fb);
+    return applyGenericMechanics({
+      name,
+      epithet: d.epithet.slice(0, 12),
+      classId: pickEnum(d.classId, AI_CLASS_IDS, fallback.classId as (typeof AI_CLASS_IDS)[number]),
+      elementId,
+      rarity: pickEnum(d.rarity, AI_RARITIES, fallback.rarity),
+      // HP joins the current bands (LR/SPLR 2500-3000, others
+      // 800-1100): the AI's design-scale HP is remapped by rarity.
+      hp: remapRawHp(clampInt(d.hp, 50, 200), pickEnum(d.rarity, AI_RARITIES, fallback.rarity)),
+      atk,
+      intel: atk,
+      def: 10,
+      spd: clampInt(d.spd, 5, 60),
+      skill1Name: d.skill1Name,
+      skill1Power: clampInt(d.skill1Power, 60, 300),
+      skill1Desc: null,
+      skill1Element: skillElement(d.skill1Element, fallback.skill1Element),
+      skill2Name: d.skill2Name,
+      skill2Power: clampInt(d.skill2Power, 60, 300),
+      skill2Desc: null,
+      skill2Element: skillElement(d.skill2Element, fallback.skill2Element),
+      abilityName: fallback.abilityName,
+      abilityDesc: fallback.abilityDesc,
+      subElementId: fallback.subElementId,
+      appearance: {
+        form: pickEnum(d.form, AI_FORMS, fallback.appearance.form ?? "humanoid"),
+        skin: color(d.skin, fallback.appearance.skin),
+        hairStyle: clampInt(d.hairStyle, 0, 9),
+        hair: color(d.hair, fallback.appearance.hair),
+        primary: color(d.primary, fallback.appearance.primary),
+        secondary: color(d.secondary, fallback.appearance.secondary),
+        accent: color(d.accent, fallback.appearance.accent),
+        headgear: pickEnum(d.headgear, AI_HEADGEAR, fallback.appearance.headgear as (typeof AI_HEADGEAR)[number]),
+        weapon: pickEnum(d.weapon, AI_WEAPONS, fallback.appearance.weapon as (typeof AI_WEAPONS)[number]),
+        back: pickEnum(d.back, AI_BACKS, fallback.appearance.back as (typeof AI_BACKS)[number]),
+        eye: color(d.eye, fallback.appearance.eye),
+      },
+      scene: {
+        bgTop: color(d.bgTop, fallback.scene.bgTop),
+        bgBottom: color(d.bgBottom, fallback.scene.bgBottom),
+        pattern: pickEnum(d.bgPattern, AI_PATTERNS, fallback.scene.pattern),
+        effect: pickEnum(d.effect, AI_EFFECTS, fallback.scene.effect),
+        effectColor: color(d.effectColor, fallback.scene.effectColor),
+      },
+    });
+  } catch {
+    return null;
+  }
+}
+
+// AI intent reading for summons (free and unlimited for the
+// player; it runs on the game's own inference channel). Given
+// what the player typed, the AI separates the two intents the
+// game cares about: "character" — they want a specific
+// character from a work (an SP fixed card), including when the
+// name is misspelled, written in another script, given as a
+// nickname, or described in words — and "original" — they
+// want a brand-new original character created from that name.
+// The verdict is only ever a hint: generateCard honours a
+// "character" verdict solely when the name resolves to a real
+// fixed card, so the AI can never mint the wrong card.
+const summonIntentSchema = z.object({
+  kind: z.enum(["character", "original", "unclear"]),
+  name: z.string().nullable(),
+});
+
+async function readSummonIntent(
+  ctx: Ctx,
+  input: string,
+): Promise<{ kind: "character" | "original" | "unclear"; name: string | null } | null> {
+  try {
+    const r = await ctx.inference.complete(
+      `カードゲーム「ネームドットアリーナ」の召喚で、プレイヤーが「${input}」と入力しました。この入力の意図を正確に判定してください。\n` +
+        `・既存の作品（アニメ、漫画、ゲーム、映画、小説、配信者など）に登場する実在のキャラクターを召喚したいと考えられる場合は kind を "character" とし、そのキャラクターの最も標準的な日本語名（フルネームが分かればフルネーム）を name に入れてください。誤字・脱字、ひらがな/カタカナ/漢字の表記ゆれ、略称、あだ名、そのキャラクターを説明する文章（例：「呪術廻戦の最強の先生」「キングとゲームする約束をしていたヒーロー」）の場合も、指しているキャラクターが確実に分かるなら "character" としてください。\n` +
+        `・実在のキャラクターではなく、プレイヤーが考えたオリジナルの名前・造語・食べ物や動物などの一般名詞で、その名前から新しいオリジナルキャラクターを作るべき場合は kind を "original" とし、name は null にしてください。\n` +
+        `・実在のキャラクターかオリジナルか判断がつかない場合、または指しているキャラクターが特定できない場合は、無理に決めず kind を "unclear"、name は null にしてください。`,
+      { schema: summonIntentSchema, timeout_secs: 20 },
+    );
+    const name = r.name?.trim() ? r.name.trim().slice(0, 48) : null;
+    return { kind: r.kind, name: r.kind === "character" ? name : null };
+  } catch {
+    return null;
+  }
+}
+
+// A fixed character summoned before its fixed definition
+// existed (or before a rebalance) is upgraded in place to the
+// current fixed card, keeping its serial, certificate and
+// battle record. Non-fixed rows are returned untouched.
+async function upgradeToFixed(ctx: Ctx, row: CardRow): Promise<CardRow> {
+  const db = ctx.db<typeof schema>();
+  const gen = generateFromName(row.name);
+  if (!gen.appearance.species) return row;
+  let app: GeneratedCard["appearance"];
+  try {
+    app = JSON.parse(row.appearance) as GeneratedCard["appearance"];
+  } catch {
+    return row;
+  }
+  const stale =
+    row.name !== gen.name ||
+    app.species !== gen.appearance.species ||
+    row.skill1Desc !== gen.skill1Desc ||
+    row.skill1Name !== gen.skill1Name ||
+    row.skill2Name !== gen.skill2Name ||
+    row.skill2Power !== gen.skill2Power ||
+    row.epithet !== gen.epithet ||
+    row.rarity !== gen.rarity ||
+    row.elementId !== gen.elementId ||
+    row.subElementId !== gen.subElementId ||
+    row.skill1Element !== gen.skill1Element ||
+    row.skill2Element !== gen.skill2Element ||
+    row.hp !== gen.hp ||
+    row.atk !== gen.atk ||
+    row.spd !== gen.spd;
+  if (!stale) return row;
+  const updated = await db
+    .update(schema.cards)
+    .set({
+      name: gen.name,
+      epithet: gen.epithet,
+      classId: gen.classId,
+      elementId: gen.elementId,
+      rarity: gen.rarity,
+      hp: gen.hp,
+      atk: gen.atk,
+      intel: gen.intel,
+      def: gen.def,
+      spd: gen.spd,
+      skill1Name: gen.skill1Name,
+      skill1Power: gen.skill1Power,
+      skill1Desc: gen.skill1Desc,
+      skill1Element: gen.skill1Element,
+      skill2Name: gen.skill2Name,
+      skill2Power: gen.skill2Power,
+      skill2Desc: gen.skill2Desc,
+      skill2Element: gen.skill2Element,
+      abilityName: gen.abilityName,
+      abilityDesc: gen.abilityDesc,
+      subElementId: gen.subElementId,
+      appearance: JSON.stringify(gen.appearance),
+      scene: JSON.stringify(gen.scene),
+    })
+    .where(eq(schema.cards.id, row.id))
+    .returning();
+  return updated[0] ?? row;
+}
+
+// Generates the card's full-scene illustration and stores it
+// under the card, returning the updated row. Fixed characters
+// carry built-in art and rows that already have art are
+// returned untouched, so the same name always shows the same
+// picture. Used by generateCardArt only: generateCard
+// deliberately does NOT wait for this — image generation
+// dominated the summon's whole runtime, which is what made
+// original summons feel so slow. The client fires
+// generateCardArt in the background the moment a summon
+// returns, and the card face waits in its art-pending state
+// (never the procedural placeholder sprite) until the real
+// picture lands and swaps in.
+async function generateAndStoreArt(ctx: Ctx, row: CardRow): Promise<CardRow> {
+  if (row.artBlobKey) return row;
+  const fixed = generateFromName(row.name);
+  if (fixed.appearance.species) return row;
+  const db = ctx.db<typeof schema>();
+  const appearance = JSON.parse(row.appearance) as GeneratedCard["appearance"];
+  const prompt = artPromptForCard({
+    name: row.name,
+    epithet: row.epithet,
+    elementId: row.elementId,
+    appearance,
+  });
+  // Outside Muse (the standalone free server — see GITHUB.md)
+  // there is no image generation: the card simply keeps its
+  // art-pending face instead of the summon failing.
+  let media: { blobKey: string };
+  try {
+    media = await ctx.tool.generate_media(prompt, { orientation: "portrait" });
+  } catch {
+    return row;
+  }
+  const updated = await db
+    .update(schema.cards)
+    .set({ artBlobKey: media.blobKey })
+    .where(eq(schema.cards.id, row.id))
+    .returning();
+  return updated[0] ?? row;
+}
+
+const resetResponse = z.object({ ok: z.literal(true) });
+
+const dataStatsResponse = z.object({
+  fixedCards: z.object({
+    total: z.number(),
+    canonicalRegistered: z.number(),
+    namesArrays: z.number(),
+    defsTables: z.number(),
+    defsCards: z.number(),
+    directNames: z.number(),
+    yushaVariants: z.number(),
+  }),
+  aliases: z.object({
+    total: z.number(),
+    distinctStrings: z.number(),
+    fromNamesArrays: z.number(),
+    fromDefsTables: z.number(),
+    extraRegistrations: z.number(),
+    totalRegisteredNames: z.number(),
+  }),
+  items: z.object({
+    total: z.number(),
+    catalog: z.number(),
+    megaStones: z.number(),
+    otherFixed: z.number(),
+  }),
+  forms: z.object({
+    total: z.number(),
+    mega: z.number(),
+    fusion: z.number(),
+    orgo: z.number(),
+    gonSan: z.number(),
+    superSaiyan: z.number(),
+    megaZygarde: z.number(),
+    zygardePerfect: z.number(),
+  }),
+  patterns: z.object({
+    total: z.number(),
+    tables: z.array(
+      z.object({ name: z.string(), count: z.number(), subset: z.boolean() }),
+    ),
+    combinations: z.object({
+      enemyNames: z.number(),
+      appearance: z.number(),
+      artScenes: z.number(),
+    }),
+  }),
+  grandTotal: z.number(),
+  // Automatic data check summary (scripts/check-data.mjs):
+  // duplicates, missing art, registration gaps, description
+  // gaps and rule violations across the fixed-card catalog.
+  check: z.object({
+    generatedAt: z.string(),
+    totals: z.object({
+      canonicalCards: z.number(),
+      namesArrays: z.number(),
+      defsTables: z.number(),
+      defsCards: z.number(),
+      aliasClaims: z.number(),
+      aliasRegistered: z.number(),
+      collisionKeys: z.number(),
+      species: z.number(),
+      artKeys: z.number(),
+      serverCardFiles: z.number(),
+      clientArtFiles: z.number(),
+      pendingArtCards: z.number(),
+    }),
+    severityTotals: z.object({
+      error: z.number(),
+      warn: z.number(),
+      info: z.number(),
+    }),
+    categories: z.array(
+      z.object({
+        id: z.string(),
+        severity: z.string(),
+        label: z.string(),
+        count: z.number(),
+        examples: z.array(z.string()),
+      }),
+    ),
+    pendingArtNames: z.array(z.string()),
+  }),
+});
+
+// カードポイント (CP): summoning a new card pays CP by rarity.
+// Stored in the profile wallet column (formerly coins).
+const CP_BY_RARITY: Record<string, number> = {
+  normal: 10, rare: 20, super: 40, ultra: 80, legend: 150, sp: 200, splr: 500,
+};
+async function awardCp(ctx: Ctx, rarity: string): Promise<number> {
+  const cp = CP_BY_RARITY[rarity] ?? 10;
+  const db = ctx.db<typeof schema>();
+  const prof = await db.select().from(schema.profile).limit(1);
+  if (prof[0]) {
+    await db.update(schema.profile).set({ coins: sql`${schema.profile.coins} + ${cp}` }).where(eq(schema.profile.id, 1));
+  } else {
+    await db.insert(schema.profile).values({ id: 1, coins: cp });
+  }
+  return cp;
+}
+
+// ---- Player identity & ランクマッチ ladder ----
+// Every player gets one unique, permanent user ID
+// (NDA-XXXX-XXXX), assigned on first sight of the profile
+// and stored on the profile row; it is never reassigned,
+// not even by resetAllData. The unique index on user_id is
+// the guarantee against collisions — generation retries
+// until the insert/update lands.
+function newUserId(): string {
+  const alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  const bytes = new Uint8Array(8);
+  globalThis.crypto.getRandomValues(bytes);
+  const chars = [...bytes].map((b) => alphabet[b % alphabet.length]).join("");
+  return `NDA-${chars.slice(0, 4)}-${chars.slice(4)}`;
+}
+
+type ProfileRow = typeof schema.profile.$inferSelect;
+
+async function ensureProfile(ctx: Ctx): Promise<ProfileRow> {
+  const db = ctx.db<typeof schema>();
+  for (let attempt = 0; attempt < 20; attempt++) {
+    const rows = await db.select().from(schema.profile).limit(1);
+    const row = rows[0];
+    if (row?.userId) return row;
+    try {
+      if (row) {
+        const updated = await db
+          .update(schema.profile)
+          .set({ userId: newUserId() })
+          .where(eq(schema.profile.id, row.id))
+          .returning();
+        if (updated[0]?.userId) return updated[0];
+      } else {
+        const inserted = await db
+          .insert(schema.profile)
+          .values({ id: 1, coins: 0, userId: newUserId() })
+          .returning();
+        if (inserted[0]?.userId) return inserted[0];
+      }
+    } catch {
+      // Unique collision on user_id (or a racing insert):
+      // roll a fresh ID and try again.
+    }
+  }
+  throw new Error("ユーザーIDの割り当てに失敗しました");
+}
+
+// Rank tiers by rating, lowest first. The sub-rank
+// (III -> II -> I) tracks progress through the tier band.
+const RANK_TIERS: { min: number; name: string }[] = [
+  { min: 1000, name: "ルーキー級" },
+  { min: 1400, name: "ブロンズ級" },
+  { min: 1550, name: "シルバー級" },
+  { min: 1700, name: "ゴールド級" },
+  { min: 1850, name: "プラチナ級" },
+  { min: 2000, name: "ダイヤモンド級" },
+  { min: 2150, name: "マスター級" },
+  { min: 2300, name: "グランドマスター級" },
+];
+
+function rankStanding(rate: number): { tier: string; subRank: string; position: number } {
+  let idx = 0;
+  for (let i = 0; i < RANK_TIERS.length; i++) {
+    if (rate >= RANK_TIERS[i]!.min) idx = i;
+  }
+  const tier = RANK_TIERS[idx]!;
+  const next = RANK_TIERS[idx + 1];
+  let subRank = "I";
+  if (next) {
+    const progress = (rate - tier.min) / (next.min - tier.min);
+    subRank = progress >= 2 / 3 ? "I" : progress >= 1 / 3 ? "II" : "III";
+  }
+  // Ladder position: a smooth, strictly rate-driven curve
+  // over the season field — every rating point moves the
+  // position, wins climb and losses slip.
+  const position = Math.max(1, Math.round(30000 * Math.exp(-(rate - 1000) / 450)));
+  return { tier: tier.name, subRank, position };
+}
+
+function profileView(row: ProfileRow, cardCount: number) {
+  const standing = rankStanding(row.rankRate);
+  return {
+    coins: row.coins,
+    cardCount,
+    userId: row.userId ?? "",
+    rankRate: row.rankRate,
+    rankWins: row.rankWins,
+    rankLosses: row.rankLosses,
+    rankStreak: row.rankStreak,
+    rankTier: standing.tier,
+    rankSubRank: standing.subRank,
+    rankPosition: standing.position,
+    playerName: row.playerName,
+    avatarId: row.avatarId,
+  };
+}
+
+const profileResponse = z.object({
+  coins: z.number(),
+  cardCount: z.number(),
+  userId: z.string(),
+  rankRate: z.number(),
+  rankWins: z.number(),
+  rankLosses: z.number(),
+  rankStreak: z.number(),
+  rankTier: z.string(),
+  rankSubRank: z.string(),
+  rankPosition: z.number(),
+  playerName: z.string().nullable(),
+  avatarId: z.string().nullable(),
+});
+
+export const Actions = {
+  ...onlineActions,
+  getProfile: defineAction({
+    description:
+      "Returns the player's CP balance, collection size, permanent unique user ID and ランクマッチ standing (tier, sub-rank, ladder position, rating and record), assigning the user ID on first use.",
+    request: z.object({}),
+    response: profileResponse,
+    async handler(ctx) {
+      const db = ctx.db<typeof schema>();
+      const prof = await ensureProfile(ctx);
+      const count = await db
+        .select({ n: sql<number>`count(*)` })
+        .from(schema.cards);
+      return profileView(prof, count[0]?.n ?? 0);
+    },
+  }),
+
+  setPlayerProfile: defineAction({
+    description:
+      "Saves the player's own in-game name and chosen avatar type (m01-m30 / f01-f30), decided name-first then avatar on first launch and changeable any time afterwards; persisted on the profile row.",
+    request: z.object({
+      name: z.string().trim().min(1).max(12),
+      avatarId: z.string().regex(/^[mf](0[1-9]|[12][0-9]|30)$/),
+    }),
+    response: z.object({
+      playerName: z.string(),
+      avatarId: z.string(),
+    }),
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      const prof = await ensureProfile(ctx);
+      const updated = await db
+        .update(schema.profile)
+        .set({ playerName: args.name, avatarId: args.avatarId })
+        .where(eq(schema.profile.id, prof.id))
+        .returning();
+      ctx.invalidateQueries();
+      return {
+        playerName: updated[0]?.playerName ?? args.name,
+        avatarId: updated[0]?.avatarId ?? args.avatarId,
+      };
+    },
+  }),
+
+  listQuests: defineAction({
+    description: "Lists the Professor's quests （お題） with live progress, completion and claim state, plus whether item summoning is unlocked.",
+    request: z.object({}),
+    response: z.object({
+      quests: z.array(
+        z.object({
+          key: z.string(),
+          title: z.string(),
+          target: z.number(),
+          progress: z.number(),
+          completed: z.boolean(),
+          claimed: z.boolean(),
+          rewardLabel: z.string(),
+        }),
+      ),
+      itemSummonUnlocked: z.boolean(),
+    }),
+    async handler(ctx) {
+      const progress = await questProgress(ctx);
+      const claimed = await claimedQuestKeys(ctx);
+      return {
+        quests: QUEST_DEFS.map((q) => {
+          const value = q.kind === "cards" ? progress.cards : progress.wins;
+          return {
+            key: q.key,
+            title: q.title,
+            target: q.target,
+            progress: Math.min(value, q.target),
+            completed: value >= q.target,
+            claimed: claimed.has(q.key),
+            rewardLabel: q.rewardLabel,
+          };
+        }),
+        itemSummonUnlocked: claimed.has("collect10"),
+      };
+    },
+  }),
+
+  claimQuest: defineAction({
+    description: "Claims a completed quest's reward: claiming collect10 unlocks item summoning; other quests pay their coins into the wallet.",
+    request: z.object({ questKey: z.string().min(1).max(32) }),
+    response: z.object({
+      ok: z.literal(true),
+      coins: z.number(),
+      itemSummonUnlocked: z.boolean(),
+    }),
+    async handler(ctx, args): Promise<{ ok: true; coins: number; itemSummonUnlocked: boolean }> {
+      const def = QUEST_DEFS.find((q) => q.key === args.questKey);
+      if (!def) throw new Error("そのお題はない");
+      const db = ctx.db<typeof schema>();
+      const claimed = await claimedQuestKeys(ctx);
+      if (claimed.has(def.key)) throw new Error("もう受け取っている");
+      const progress = await questProgress(ctx);
+      const value = def.kind === "cards" ? progress.cards : progress.wins;
+      if (value < def.target) throw new Error("お題がまだ達成できていない");
+      await db.insert(schema.questClaims).values({ questKey: def.key });
+      if (def.rewardCoins > 0) {
+        const prof = await db.select().from(schema.profile).limit(1);
+        if (prof[0]) {
+          await db
+            .update(schema.profile)
+            .set({ coins: sql`${schema.profile.coins} + ${def.rewardCoins}` })
+            .where(eq(schema.profile.id, 1));
+        } else {
+          await db.insert(schema.profile).values({ id: 1, coins: def.rewardCoins });
+        }
+      }
+      ctx.invalidateQueries();
+      const after = await db.select().from(schema.profile).limit(1);
+      const claimedAfter = await claimedQuestKeys(ctx);
+      return {
+        ok: true,
+        coins: after[0]?.coins ?? def.rewardCoins,
+        itemSummonUnlocked: claimedAfter.has("collect10"),
+      };
+    },
+  }),
+
+  summonCandidates: defineAction({
+    description:
+      "Checks whether a typed summon name belongs to fixed characters from more than one work (a name collision). When it does, returns the candidate cards with their work titles so the summon screen can float the titles above the summoning circle and let the player choose; otherwise returns an empty list and the summon proceeds normally.",
+    request: z.object({ name: z.string().trim().min(1).max(96) }),
+    response: z.object({
+      candidates: z.array(z.object({ name: z.string(), work: z.string() })),
+    }),
+    async handler(_ctx, args) {
+      const group = SUMMON_NAME_COLLISIONS[args.name];
+      if (!group) return { candidates: [] };
+      // Only fixed cards that really exist are offered; a
+      // stale registry entry can never send the player to a
+      // card the game cannot summon.
+      const candidates = group.filter((c) => generateFromName(c.name).appearance.species);
+      return { candidates: candidates.length >= 2 ? candidates : [] };
+    },
+  }),
+
+  generateCard: defineAction({
+    description:
+      "Summons the character determined by the given name and adds it to the collection (returns the existing card if that name was already summoned). Exact aliases resolve directly; any other input is read by the game's AI, which judges whether the player means a specific character from a work (summoning that fixed SP card, even from a typo, alternate writing, nickname or description) or wants an original character created from the name. With mode \"item\" (unlocked by claiming the collect-10 quest) the summoned card is stored as an item card instead of a monster card.",
+    request: z.object({ name: z.string().trim().min(1).max(96), mode: z.enum(["monster", "item"]).optional() }),
+    response: z.object({
+      card: cardSchema,
+      alreadyOwned: z.boolean(),
+      cpGained: z.number(),
+    }),
+    privileged: [privileged.readBundledArt],
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      const mode = args.mode ?? "monster";
+      // Every summon answer passes through here so a
+      // Pokémon-human card always leaves with its dedicated
+      // bundled illustration attached as artUrl.
+      const finish = async (row: CardRow, alreadyOwned: boolean) => ({
+        card: await toCard(ctx, await attachBundledArt(ctx, row)),
+        alreadyOwned,
+        cpGained: alreadyOwned ? 0 : await awardCp(ctx, row.rarity),
+      });
+      if (mode === "item") {
+        const claimed = await claimedQuestKeys(ctx);
+        if (!claimed.has("collect10")) throw new Error("アイテム召喚はまだ解放されていない");
+      }
+      // Fixed characters summoned by an alias （ハンターハンター,
+      // スタープラチナ…) are stored under the canonical name, so
+      // an alias summon finds the card already owned instead of
+      // adding a second copy under the alias.
+      const name = canonicalNameFor(args.name);
+      const existing = await db
+        .select()
+        .from(schema.cards)
+        .where(eq(schema.cards.name, name))
+        .limit(1);
+      if (existing[0]) {
+        const fresh = await upgradeToFixed(ctx, existing[0]);
+        return finish(fresh, true);
+      }
+      // 風巻祭里 was renamed 風巻祭里（♂） (player spec
+      // 2026-12-13): an already-owned row under the old name
+      // is renamed and upgraded instead of minting a second
+      // copy. Summoning 「風巻祭里」 still hits the ♂ form.
+      if (name === "風巻祭里（♂）") {
+        const legacy = await db
+          .select()
+          .from(schema.cards)
+          .where(eq(schema.cards.name, "風巻祭里"))
+          .limit(1);
+        if (legacy[0]) {
+          const fresh = await upgradeToFixed(ctx, legacy[0]);
+          return finish(fresh, true);
+        }
+      }
+      // AI intent reading (this replaced fuzzy / near-miss
+      // matching, which was abolished): when the typed name is
+      // neither an exact alias nor an already-owned card, the
+      // AI judges what the player means — a specific character
+      // from a work they want to summon (SP), or an original
+      // character they want created. A "character" verdict is
+      // honoured only when the name the AI gives resolves to a
+      // real fixed card, so a wrong guess can never mint the
+      // wrong card; when the AI names a real character this
+      // game has no fixed card for, the original is designed
+      // from that corrected name instead of the raw input.
+      let summonName = name;
+      // The intent reading and the AI character design run
+      // concurrently: they used to run one after the other,
+      // so an original summon sat on 召喚中 for both
+      // inference waits in a row. The design is made from
+      // the typed name; when the intent reading renames the
+      // summon to a non-fixed character, the design is redone
+      // from that name (the rarer path keeps the old cost).
+      let aiCard: GeneratedCard | null = null;
+      let aiCardFor: string | null = null;
+      if (mode === "monster" && name === args.name.trim() && !generateFromName(name).appearance.species) {
+        const [intent, designed] = await Promise.all([
+          readSummonIntent(ctx, args.name),
+          generateWithAi(ctx, name),
+        ]);
+        aiCard = designed;
+        aiCardFor = name;
+        if (intent?.kind === "character" && intent.name) {
+          const canonical = canonicalNameFor(intent.name);
+          const fixedGen = generateFromName(canonical);
+          if (fixedGen.appearance.species) {
+            const ownedFixed = await db
+              .select()
+              .from(schema.cards)
+              .where(eq(schema.cards.name, canonical))
+              .limit(1);
+            if (ownedFixed[0]) {
+              const fresh = await upgradeToFixed(ctx, ownedFixed[0]);
+              return finish(fresh, true);
+            }
+            try {
+              const row = await insertGenerated(ctx, fixedGen);
+              ctx.invalidateQueries();
+              return finish(row, false);
+            } catch {
+              const raced = await db
+                .select()
+                .from(schema.cards)
+                .where(eq(schema.cards.name, canonical))
+                .limit(1);
+              if (raced[0]) return finish(raced[0], true);
+              throw new Error("カードの保存に失敗しました");
+            }
+          }
+          summonName = canonical;
+        }
+      }
+      // Item summons never wait for the AI design: an item
+      // card's face is its name, epithet and catalog effect,
+      // so the deterministic design is all it needs — waiting
+      // on inference here was what left item summons sitting
+      // on 召喚中 long after the card had effectively been
+      // decided, with the reveal never playing.
+      if (mode === "monster" && aiCardFor !== summonName) {
+        aiCard = await generateWithAi(ctx, summonName);
+      }
+      let gen = applySushiDesign(aiCard ?? generateFromName(summonName));
+      if (mode === "item") {
+        // Item summoning: the card joins the collection's item
+        // album, so it is stored with the item class, no fixed
+        // character art and no SP/SPLR rarity.
+        gen = {
+          ...gen,
+          classId: "item",
+          rarity: gen.rarity === "sp" || gen.rarity === "splr" ? "rare" : gen.rarity,
+          appearance: { ...gen.appearance, species: "" },
+        };
+      }
+      try {
+        const row = await insertGenerated(ctx, gen);
+        // The illustration is NOT made here: generating the
+        // picture inside the summon stretched every original
+        // summon by the image model's whole runtime, which is
+        // what made summoning take so long. The summon returns
+        // as soon as the card itself is designed and stored;
+        // the client fires generateCardArt in the background
+        // and the card face waits in its art-pending state
+        // (never the procedural placeholder sprite) until the
+        // real picture lands and swaps in.
+        ctx.invalidateQueries();
+        return finish(row, false);
+      } catch {
+        const raced = await db
+          .select()
+          .from(schema.cards)
+          .where(eq(schema.cards.name, summonName))
+          .limit(1);
+        if (raced[0]) return finish(raced[0], true);
+        throw new Error("カードの保存に失敗しました");
+      }
+    },
+  }),
+
+  ensureFixedCards: defineAction({
+    description:
+      "Re-syncs every fixed character already in the collection to its current fixed definition (stats, skills, elements, ability, appearance), keeping its serial, certificate and battle record. Cards that are not fixed characters are untouched, and fixed characters that have not been summoned yet are NOT added — the collection only ever holds cards the player actually summoned.",
+    request: z.object({}),
+    response: z.object({ registered: z.array(z.string()) }),
+    privileged: [privileged.readBundledArt],
+    async handler(ctx) {
+      const db = ctx.db<typeof schema>();
+      const owned = await db.select().from(schema.cards);
+      const registered: string[] = [];
+      for (let row of owned) {
+        // Batch-5 Pokémon-human cards first mirror their bundled
+        // dedicated illustration into storage, so the re-sync
+        // below preserves it instead of dropping it as drift.
+        row = await attachBundledArt(ctx, row);
+        const gen = generateFromName(row.name);
+        if (!gen.appearance.species) continue;
+        // Fixed characters wear their built-in full-card art; a
+        // generated illustration stored before the character became
+        // fixed (or before its built-in art was replaced) would
+        // shadow it forever, so a stored blob on a fixed card is
+        // itself a sync drift and is dropped below. A "builtin-art/"
+        // key is the exception: it holds the character's own
+        // bundled illustration, so it counts as in-sync and is
+        // preserved by the update below.
+        if (
+          (!row.artBlobKey || row.artBlobKey.startsWith(BUNDLED_ART_KEY_PREFIX)) &&
+          row.epithet === gen.epithet &&
+          row.classId === gen.classId &&
+          row.elementId === gen.elementId &&
+          row.rarity === gen.rarity &&
+          row.hp === gen.hp &&
+          row.atk === gen.atk &&
+          row.intel === gen.intel &&
+          row.def === gen.def &&
+          row.spd === gen.spd &&
+          row.skill1Name === gen.skill1Name &&
+          row.skill1Power === gen.skill1Power &&
+          row.skill1Desc === gen.skill1Desc &&
+          row.skill1Element === gen.skill1Element &&
+          row.skill2Name === gen.skill2Name &&
+          row.skill2Power === gen.skill2Power &&
+          row.skill2Desc === gen.skill2Desc &&
+          row.skill2Element === gen.skill2Element &&
+          row.abilityName === gen.abilityName &&
+          row.abilityDesc === gen.abilityDesc &&
+          row.subElementId === gen.subElementId &&
+          row.appearance === JSON.stringify(gen.appearance) &&
+          row.scene === JSON.stringify(gen.scene)
+        ) {
+          continue;
+        }
+        await db
+          .update(schema.cards)
+          .set({
+            epithet: gen.epithet,
+            classId: gen.classId,
+            elementId: gen.elementId,
+            rarity: gen.rarity,
+            hp: gen.hp,
+            atk: gen.atk,
+            intel: gen.intel,
+            def: gen.def,
+            spd: gen.spd,
+            skill1Name: gen.skill1Name,
+            skill1Power: gen.skill1Power,
+            skill1Desc: gen.skill1Desc,
+            skill1Element: gen.skill1Element,
+            skill2Name: gen.skill2Name,
+            skill2Power: gen.skill2Power,
+            skill2Desc: gen.skill2Desc,
+            skill2Element: gen.skill2Element,
+            abilityName: gen.abilityName,
+            abilityDesc: gen.abilityDesc,
+            subElementId: gen.subElementId,
+            appearance: JSON.stringify(gen.appearance),
+            scene: JSON.stringify(gen.scene),
+            artBlobKey: row.artBlobKey?.startsWith(BUNDLED_ART_KEY_PREFIX)
+              ? row.artBlobKey
+              : null,
+          })
+          .where(eq(schema.cards.id, row.id));
+        registered.push(row.name);
+      }
+      if (registered.length) ctx.invalidateQueries();
+      return { registered };
+    },
+  }),
+
+  generateCardArt: defineAction({
+    description:
+      "Generates the card's full-scene illustration from its name-derived design and stores it under the card (once — later calls return the stored picture, so the same name always shows the same art). Fixed characters carry built-in art and return null.",
+    request: z.object({ id: z.number().int().positive() }),
+    response: z.object({ artUrl: z.string().nullable() }),
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      const rows = await db
+        .select()
+        .from(schema.cards)
+        .where(eq(schema.cards.id, args.id))
+        .limit(1);
+      const row = rows[0];
+      if (!row) throw new Error("カードが見つかりません");
+      // Item cards never carry a generated illustration: their
+      // face shows the built-in item art (or the gold gem), so
+      // a monster picture must never be made or stored for one.
+      if (row.classId === "item") return { artUrl: null };
+      // A Pokémon-human card whose bundled illustration
+      // has been mirrored into storage serves that picture.
+      if (row.artBlobKey?.startsWith(BUNDLED_ART_KEY_PREFIX)) {
+        return { artUrl: await ctx.blobs.getUrl(row.artBlobKey) };
+      }
+      // Fixed characters (ピカチュウなど) ship with built-in full-card
+      // art, so there is nothing to generate for them — and a stale
+      // generated picture stored earlier must never shadow it.
+      const fixed = generateFromName(row.name);
+      if (fixed.appearance.species) return { artUrl: null };
+      if (row.artBlobKey) return { artUrl: await ctx.blobs.getUrl(row.artBlobKey) };
+      const withArt = await generateAndStoreArt(ctx, row);
+      if (!withArt.artBlobKey) return { artUrl: null };
+      ctx.invalidateQueries();
+      return { artUrl: await ctx.blobs.getUrl(withArt.artBlobKey) };
+    },
+  }),
+
+  importCard: defineAction({
+    description:
+      "Imports another player's card from the payload carried by its QR exchange code and adds it to the collection; returns alreadyOwned (and adds nothing) when a card with that name is already owned.",
+    request: z.object({ card: fighterSchema }),
+    response: z.object({
+      card: cardSchema,
+      alreadyOwned: z.boolean(),
+      cpGained: z.number(),
+    }),
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      const f = args.card;
+      const name = f.name.trim();
+      if (!name) throw new Error("コードが正しくありません");
+      const existing = await db
+        .select()
+        .from(schema.cards)
+        .where(eq(schema.cards.name, name))
+        .limit(1);
+      if (existing[0]) return { card: await toCard(ctx, existing[0]), alreadyOwned: true, cpGained: 0 };
+      // The payload comes from another player's card, so every field is
+      // sanitized/clamped exactly like an AI design before it is stored.
+      const color = (v: string, fb: string) => (HEX.test(v) ? v : fb);
+      // こうげき is capped at 40 for every card, however it is made.
+      const atk = clampInt(f.atk, 1, 40);
+      const knownSpecies = ["pikachu", "satoshi", "bulbasaur", "ivysaur", "venusaur", "charmander", "charmeleon", "charizard", "squirtle", "wartortle", "blastoise", "chikorita", "bayleef", "meganium", "cyndaquil", "quilava", "typhlosion", "totodile", "croconaw", "feraligatr", "sentret", "furret", "hoothoot", "noctowl", "ledyba", "ledian", "spinarak", "ariados", "crobat", "chinchou", "lanturn", "pichu", "cleffa", "igglybuff", "togepi", "togetic", "togekiss", "natu", "xatu", "mareep", "flaaffy", "ampharos", "bellossom", "marill", "azumarill", "sudowoodo", "politoed", "hoppip", "skiploom", "jumpluff", "aipom", "ambipom", "sunkern", "sunflora", "yanma", "yanmega", "wooper", "pwooper", "quagsire", "espeon", "umbreon", "murkrow", "honchkrow", "slowking", "gslowking", "misdreavus", "mismagius", "unown", "wobbuffet", "girafarig", "farigiraf", "pineco", "forretress", "dunsparce", "dudunsparce", "gligar", "gliscor", "steelix", "snubbull", "granbull", "qwilfish", "hqwilfish", "overqwil", "scizor", "shuckle", "heracross", "sneasel", "hsneasel", "weavile", "teddiursa", "ursaring", "ursaluna", "slugma", "magcargo", "swinub", "piloswine", "mamoswine", "corsola", "gcorsola", "remoraid", "octillery", "delibird", "mantine", "skarmory", "houndour", "houndoom", "kingdra", "phanpy", "donphan", "porygon2", "porygonz", "stantler", "wyrdeer", "smeargle", "tyrogue", "hitmontop", "smoochum", "elekid", "magby", "miltank", "blissey", "raikou", "entei", "suicune", "larvitar", "pupitar", "tyranitar", "lugia", "hooh", "celebi", "treecko", "grovyle", "sceptile", "torchic", "combusken", "blaziken", "mudkip", "marshtomp", "swampert", "poochyena", "mightyena", "zigzagoon", "linoone", "gzigzagoon", "glinoone", "obstagoon", "wurmple", "silcoon", "beautifly", "cascoon", "dustox", "lotad", "lombre", "ludicolo", "seedot", "nuzleaf", "shiftry", "taillow", "swellow", "wingull", "pelipper", "ralts", "kirlia", "gardevoir", "gallade", "surskit", "masquerain", "shroomish", "breloom", "slakoth", "vigoroth", "slaking", "nincada", "ninjask", "shedinja", "whismur", "loudred", "exploud", "makuhita", "hariyama", "azurill", "nosepass", "probopass", "skitty", "delcatty", "sableye", "mawile", "aron", "lairon", "aggron", "meditite", "medicham", "electrike", "manectric", "plusle", "minun", "volbeat", "illumise", "roselia", "roserade", "gulpin", "swalot", "carvanha", "sharpedo", "wailmer", "wailord", "numel", "camerupt", "torkoal", "spoink", "grumpig", "spinda", "trapinch", "vibrava", "flygon", "cacnea", "cacturne", "swablu", "altaria", "zangoose", "seviper", "lunatone", "solrock", "barboach", "whiscash", "corphish", "crawdaunt", "baltoy", "claydol", "lileep", "cradily", "anorith", "armaldo", "feebas", "milotic", "castform", "kecleon", "shuppet", "banette", "duskull", "dusclops", "dusknoir", "tropius", "chimecho", "absol", "wynaut", "snorunt", "glalie", "froslass", "spheal", "sealeo", "walrein", "clamperl", "huntail", "gorebyss", "relicanth", "luvdisc", "bagon", "shelgon", "salamence", "beldum", "metang", "regirock", "regice", "registeel", "latias", "latios", "kyogre", "groudon", "rayquaza", "jirachi", "deoxys", "mateo", "raichu", "pidgey", "pidgeotto", "pidgeot", "rattata", "raticate", "caterpie", "metapod", "butterfree", "spearow", "fearow", "weedle", "kakuna", "beedrill", "ekans", "arbok", "koffing", "weezing", "sandshrew", "sandslash", "nidoranf", "nidoranm", "nidorino", "nidorina", "nidoqueen", "nidoking", "asandshrew", "asandslash", "clefairy", "clefable", "vulpix", "ninetales", "avulpix", "aninetales", "jigglypuff", "wigglytuff", "zubat", "golbat", "oddish", "gloom", "vileplume", "paras", "parasect", "venonat", "venomoth", "diglett", "dugtrio", "adiglett", "adugtrio", "meowth", "persian", "ameowth", "apersian", "psyduck", "golduck", "mankey", "primeape", "growlithe", "hgrowlithe", "arcanine", "harcanine", "poliwag", "poliwhirl", "poliwrath", "abra", "kadabra", "alakazam", "machop", "machoke", "machamp", "bellsprout", "weepinbell", "victreebel", "tentacool", "tentacruel", "geodude", "ageodude", "graveler", "agraveler", "golem", "agolem", "ponyta", "rapidash", "gponyta", "grapidash", "slowpoke", "gslowpoke", "slowbro", "gslowbro", "magnemite", "magneton", "farfetchd", "gfarfetchd", "doduo", "dodrio", "seel", "dewgong", "grimer", "agrimer", "muk", "amuk", "shellder", "cloyster", "gastly", "haunter", "gengar", "onix", "drowzee", "hypno", "krabby", "kingler", "voltorb", "hvoltorb", "electrode", "helectrode", "exeggcute", "exeggutor", "aexeggutor", "cubone", "marowak", "amarowak", "hitmonlee", "hitmonchan", "lickitung", "gweezing", "rhyhorn", "rhydon", "chansey", "tangela", "kangaskhan", "horsea", "seadra", "goldeen", "seaking", "staryu", "starmie", "mrmime", "gmrmime", "scyther", "jynx", "electabuzz", "magmar", "pinsir", "tauros", "ptauroscombat", "ptaurosblaze", "ptaurosaqua", "magikarp", "gyarados", "lapras", "ditto", "eevee", "vaporeon", "jolteon", "flareon", "porygon", "omanyte", "omastar", "kabuto", "kabutops", "aerodactyl", "snorlax", "articuno", "garticuno", "zapdos", "gzapdos", "moltres", "gmoltres", "dratini", "dragonair", "dragonite", "mewtwo", "mew", "armoredmewtwo", "saitama", "doraemon", "kirby", "tornadus", "mimikyu", "goku", "slime", "yusha", "yusha11", "noctis", "ayanokoji", "lusamine", "hunter", "link", "hanakappa", "metagross", "nana", "hanako", "terrakion", "duo", "jibanyan", "whisper", "buchinyan", "keita", "futon", "mokou", "hanjou", "takada", "enderdragon", "jotaro", "kakyoin", "gon", "musashi", "ganryu", "turtwig", "grotle", "torterra", "chimchar", "monferno", "infernape", "piplup", "prinplup", "empoleon", "starly", "staravia", "staraptor", "bidoof", "bibarel", "kricketot", "kricketune", "shinx", "luxio", "luxray", "budew", "cranidos", "rampardos", "shieldon", "bastiodon", "burmy", "wormadam", "mothim", "combee", "vespiquen", "pachirisu", "buizel", "floatzel", "cherubi", "cherrim", "shellos", "gastrodon", "drifloon", "drifblim", "buneary", "lopunny", "glameow", "purugly", "chingling", "stunky", "skuntank", "bronzor", "bronzong", "bonsly", "mimejr", "happiny", "chatot", "spiritomb", "gible", "gabite", "garchomp", "munchlax", "riolu", "lucario", "hippopotas", "hippowdon", "skorupi", "drapion", "croagunk", "toxicroak", "finneon", "lumineon", "snover", "abomasnow", "magnezone", "lickilicky", "rhyperior", "tangrowth", "electivire", "magmortar", "leafeon", "glaceon", "rotom", "uxie", "mesprit", "azelf", "dialga", "palkia", "heatran", "regigigas", "giratina", "cresselia", "phione", "manaphy", "darkrai", "shaymin", "arceus", "victini", "snivy", "servine", "serperior", "tepig", "pignite", "emboar", "oshawott", "dewott", "samurott", "hsamurott", "patrat", "watchog", "lillipup", "herdier", "stoutland", "purrloin", "liepard", "pansage", "simisage", "pansear", "simisear", "panpour", "simipour", "munna", "musharna", "pidove", "tranquill", "unfezant", "blitzle", "zebstrika", "roggenrola", "boldore", "gigalith", "woobat", "swoobat", "drilbur", "excadrill", "audino", "timburr", "gurdurr", "conkeldurr", "tympole", "palpitoad", "seismitoad", "throh", "sawk", "sewaddle", "swadloon", "leavanny", "venipede", "whirlipede", "scolipede", "cottonee", "whimsicott", "petilil", "lilligant", "hlilligant", "basculin", "basculegion", "sandile", "krokorok", "krookodile", "darumaka", "darmanitan", "gdarumaka", "gdarmanitan", "maractus", "dwebble", "crustle", "scraggy", "scrafty", "sigilyph", "yamask", "cofagrigus", "gyamask", "runerigus", "tirtouga", "carracosta", "archen", "archeops", "trubbish", "garbodor", "zorua", "zoroark", "hzorua", "hzoroark", "minccino", "cinccino", "gothita", "gothorita", "gothitelle", "solosis", "duosion", "reuniclus", "ducklett", "swanna", "vanillite", "vanillish", "vanilluxe", "deerling", "sawsbuck", "emolga", "karrablast", "escavalier", "foongus", "amoonguss", "frillish", "jellicent", "alomomola", "joltik", "galvantula", "ferroseed", "ferrothorn", "klink", "klang", "klinklang", "tynamo", "eelektrik", "eelektross", "elgyem", "beheeyem", "litwick", "lampent", "chandelure", "axew", "fraxure", "haxorus", "cubchoo", "beartic", "cryogonal", "shelmet", "accelgor", "stunfisk", "gstunfisk", "mienfoo", "mienshao", "druddigon", "golett", "golurk", "pawniard", "bisharp", "kingambit", "bouffalant", "rufflet", "braviary", "hbraviary", "vullaby", "mandibuzz", "heatmor", "durant", "deino", "zweilous", "hydreigon", "larvesta", "volcarona", "cobalion", "virizion", "thundurus", "landorus", "reshiram", "zekrom", "kyurem", "calyrex", "spectrier", "glastrier", "keldeo", "meloetta", "genesect", "chespin", "quilladin", "chesnaught", "fennekin", "braixen", "delphox", "froakie", "frogadier", "greninja", "bunnelby", "diggersby", "fletchling", "fletchinder", "talonflame", "scatterbug", "spewpa", "vivillon", "litleo", "pyroar", "flabebe", "floette", "florges", "skiddo", "gogoat", "pancham", "pangoro", "furfrou", "espurr", "meowstic", "honedge", "doublade", "aegislash", "spritzee", "aromatisse", "swirlix", "slurpuff", "inkay", "malamar", "binacle", "barbaracle", "skrelp", "dragalge", "clauncher", "clawitzer", "helioptile", "heliolisk", "tyrunt", "tyrantrum", "amaura", "aurorus", "sylveon", "hawlucha", "dedenne", "carbink", "goomy", "sliggoo", "goodra", "hgoodra", "klefki", "phantump", "trevenant", "pumpkaboo", "gourgeist", "bergmite", "avalugg", "havalugg", "noibat", "noivern", "xerneas", "yveltal", "zygarde", "diancie", "hoopa", "volcanion", "rowlet", "dartrix", "decidueye", "hdecidueye", "litten", "torracat", "incineroar", "popplio", "brionne", "primarina", "pikipek", "trumbeak", "toucannon", "yungoos", "gumshoos", "grubbin", "charjabug", "vikavolt", "crabrawler", "crabominable", "oricorio", "cutiefly", "ribombee", "rockruff", "lycanrocmidday", "lycanrocmidnight", "lycanrocdusk", "wishiwashi", "mareanie", "toxapex", "mudbray", "mudsdale", "dewpider", "araquanid", "fomantis", "lurantis", "morelull", "shiinotic", "salandit", "salazzle", "stufful", "bewear", "bounsweet", "steenee", "tsareena", "comfey", "oranguru", "passimian", "wimpod", "golisopod", "sandygast", "palossand", "pyukumuku", "typenull", "silvally", "minior", "komala", "turtonator", "togedemaru", "bruxish", "drampa", "dhelmise", "jangmoo", "hakamoo", "kommoo", "tapukoko", "tapulele", "tapubulu", "tapufini", "cosmog", "cosmoem", "solgaleo", "lunala", "nihilego", "buzzwole", "pheromosa", "xurkitree", "celesteela", "kartana", "guzzlord", "necrozma", "magearna", "marshadow", "grookey", "thwackey", "rillaboom", "scorbunny", "raboot", "cinderace", "sobble", "drizzile", "inteleon", "skwovet", "greedent", "rookidee", "corvisquire", "corviknight", "blipbug", "dottler", "orbeetle", "nickit", "thievul", "gossifleur", "eldegoss", "wooloo", "dubwool", "chewtle", "drednaw", "yamper", "boltund", "rolycoly", "carkol", "coalossal", "applin", "flapple", "appletun", "silicobra", "sandaconda", "cramorant", "arrokuda", "barraskewda", "toxel", "toxtricity", "sizzlipede", "centiskorch", "clobbopus", "grapploct", "sinistea", "polteageist", "hatenna", "hattrem", "hatterene", "impidimp", "morgrem", "grimmsnarl", "perrserker", "cursola", "sirfetchd", "mrrime", "milcery", "alcremie", "falinks", "pincurchin", "snom", "frosmoth", "stonjourner", "eiscue", "indeedee", "morpeko", "cufant", "copperajah", "duraludon", "archaludon", "dreepy", "drakloak", "dragapult", "zacian", "zamazenta", "eternatus", "kubfu", "urshifu", "zarude", "gmeowth", "gsandslash", "gninetales", "ultranecrozma", "sprigatito", "floragato", "meowscarada", "fuecoco", "crocalor", "skeledirge", "quaxly", "quaxwell", "quaquaval", "lechonk", "oinkologne", "tarountula", "spidops", "nymble", "lokix", "pawmi", "pawmo", "pawmot", "tandemaus", "maushold", "fidough", "dachsbun", "smoliv", "dolliv", "arboliva", "squawkabilly", "nacli", "naclstack", "garganacl", "charcadet", "armarouge", "ceruledge", "tadbulb", "bellibolt", "wattrel", "kilowattrel", "maschiff", "mabosstiff", "shroodle", "grafaiai", "bramblin", "brambleghast", "toedscool", "toedscruel", "klawf", "capsakid", "scovillain", "rellor", "rabsca", "flittle", "espathra", "tinkatink", "tinkatuff", "tinkaton", "wiglett", "wugtrio", "bombirdier", "finizen", "palafin", "varoom", "revavroom", "cyclizar", "orthworm", "glimmet", "glimmora", "greavard", "houndstone", "flamigo", "cetoddle", "cetitan", "veluza", "dondozo", "tatsugiri", "annihilape", "clodsire", "greattusk", "screamtail", "brutebonnet", "fluttermane", "slitherwing", "sandyshocks", "irontreads", "ironbundle", "ironhands", "ironjugulis", "ironmoth", "ironthorns", "frigibax", "arctibax", "baxcalibur", "gimmighoul", "gholdengo", "wochien", "chienpao", "tinglu", "chiyu", "roaringmoon", "ironvaliant", "koraidon", "miraidon", "walkingwake", "ironleaves", "poltchageist", "sinistcha", "dipplin", "hydrapple", "pecharunt", "ogerpon", "okidogi", "munkidori", "fezandipiti", "terapagos", "pomuken", "miori", "haburou", "ranma", "ranmaonna", "akane", "shampoo", "ryoga", "ukyo", "tatewaki", "mousse", "happosai", "genma", "takopi", "shizuka", "marina", "naoki", "genos", "king", "garou", "tatsumaki", "fubuki", "mumen", "bang", "atomic", "shinji", "rei", "asuka", "kaworu", "misato", "gendo", "eva01", "eva02", "kizunaai", "mito", "pekora", "houshou", "shirakami", "suisei", "miko", "korone", "samanosuke", "jubei", "jacques", "kaede", "nobunaga", "hideyoshi", "rathalos", "rathian", "tigrex", "nargacuga", "zinogre", "fatalis", "saiki", "nendou", "kaidou", "teruhashi", "kuboyasu", "toritsuka", "harry", "ron", "hermione", "neville", "ganyu", "dumbledore", "snape", "voldemort", "draco", "hagrid", "maomao", "jinshi", "gaoshun", "gyokuyou", "rifa", "shaoran", "rihaku", "rouran", "mario", "luigi", "peach", "bowser", "yoshi", "donkeykong", "wario", "kinopio", "chiikawa", "hachiware", "usagi", "momonga", "kurimanju", "shisa", "rakko", "furuhonya", "ryuou", "zoma", "baramos", "pisaro", "estark", "terry", "arena", "clift", "nogi", "nozaki", "drum", "beki", "nokoru", "jamine", "kurosu", "shinjo", "zelda", "ganondorf", "midna", "tetra", "mipha", "urbosa", "impa", "shin", "eisei", "ouki", "kyoukai", "riboku", "kanki", "youtanwa", "karyouten", "sugimoto", "asirpa", "shiraishi", "ogata", "hijikata", "tsurumi", "tanigaki", "tsukishima", "eren", "mikasa", "armin", "levi", "erwin", "hange", "sasha", "reiner", "drmikado", "drmasaomi", "dranri", "drizaya", "drshizuo", "drcelty", "drshinra", "drerika", "drkyohei", "drwalker", "drsaburo", "drchikage", "drkururi", "drmairu", "drakane", "drshingen", "drsimon", "drtom", "drruri", "drmika", "draoba", "drkanra", "drran", "drkinnosuke", "dryodogiri", "drmikiya", "drmiei", "drkasuka", "drmimizu", "dregor", "drsloan", "drvarona", "drmax", "drnamie", "drseiji", "drharuna", "drnasujima", "drsaki", "drakabayashi", "drdennis", "dremilia", "owtracer", "owreaper", "owwidow", "owpharah", "owreinhardt", "owmercy", "owhanzo", "owtorbjorn", "owdva", "owmei", "owgenji", "owhog", "owjunkrat", "owzenyatta", "owsymmetra", "owbastion", "owzarya", "owcassidy", "owsoldier", "owlucio", "owwinston", "owsombra", "owdoomfist", "owana", "oworisa", "owmoira", "owbrigitte", "owball", "owashe", "owbaptiste", "owsigma", "owecho", "owsojourn", "owjunkerqueen", "owkiriko", "owramattra", "owlifeweaver", "owillari", "owmauga", "owventure", "owjuno", "owhazard", "vlbrimstone", "vlviper", "vlomen", "vlkilljoy", "vlcypher", "vlsova", "vlsage", "vlphoenix", "vlreyna", "vlraze", "vljett", "vlbreach", "vlskye", "vlyoru", "vlastra", "vlkayo", "vlchamber", "vlneon", "vlfade", "vlharbor", "vlgekko", "vldeadlock", "vliso", "vlclove", "vlvyse", "vltejo", "vlwaylay", "vlveto", "vlwingman", "vldizzy", "vlthrash", "vlmosh", "rkbojji", "rkkage", "rkdaida", "rkhiling", "rkbosse", "rkdomas", "rkbebin", "rkapeas", "rkdorshe", "rkhokuro", "rkmitsumata", "rkdespa", "rkdesha", "rkouken", "rkmiranjo", "rkgigan", "rksheena", "rksatun", "rkann", "rksorii", "rkcaptain", "rkblack", "rkred", "rkbaba", "rkgesler", "rkfren", "rkmajin", "rkpoise", "hghikaru", "hgsai", "hgakira", "hgkoyo", "hgogata", "hgkuwabara", "hgmorishita", "hgwaya", "hgisumi", "hgochi", "hghonda", "hgnase", "hgfukui", "hgsaeki", "hgmashiba", "hgashiwara", "hgkurata", "hgyashiro", "hgtsubaki", "hgkadowaki", "hgshinoda", "hgshirakawa", "hghidaka", "hgkaga", "hgmitani", "hgakari", "hgtsutsui", "hgkaneko", "hgkishimoto", "hgyoshiko", "hgyoon", "hgichikawa", "hgakiko", "hgmitsuko", "hgheihachi", "hgakiyama", "hghong", "hgahn", "hgko", "hgleping", "hgzhao", "hgyanghai", "hgwang", "hgfunakoshi", "hgmurase", "hgshusaku", "hgtorajiro", "hgzama", "stshinpei", "stushio", "stmio", "sthizuru", "stryunosuke", "stsou", "sttokiko", "stseidou", "stchitose", "stginjirou", "sttetsu", "stmasahito", "stalan", "sthaine", "stshide", "sthiruko", "stushiokage", "otodokawa", "otshirakawa", "otgouriki", "otkakihana", "otnikaidou", "otichimura", "otmitsuya", "ottanaka", "otdaimonani", "otdaimonotouto", "otdobu", "otyano", "otsekiguchi", "otimai", "otkabasawa", "otyamamoto", "otbaba", "otshibagaki", "otdonraku", "btlegoshi", "btharu", "btlouis", "btjuno", "btjack", "btgosha", "btyafya", "btmelon", "btbill", "btels", "bttem", "btpina", "btlegom", "btmizuchi", "btriz", "btsanu", "btibuki", "btagata", "btmiguno", "btdurham", "btcollot", "btvoss", "btkai", "btaoba", "bttao", "btkibi", "btzoe", "btellen", "btsally", "btsheila", "btsagwan", "btsebun", "btoguma", "bttoki", "btkyu", "btdolph", "btfree", "njyuuko", "njmio", "njmai", "njnano", "njhakase", "njsakamoto", "njannaka", "njsasahara", "njmisato", "njnakanojo", "njtakasaki", "njsakurai", "njnakamura", "njsekiguchi", "njmakoto", "njyoshino", "njmihoshi", "njweboshi", "njfecchan", "njbiscuit", "njprincipal", "njdeer", "njmaeda", "njdaiku", "knkino", "knhermes", "knshizu", "knriku", "knti", "knshishou", "knaibou", "knsakura", "knootonakino", "knphoto", "knsou", "knnimya", "knemily", "knking", "knrailman", "kntowerman", "wjelaina", "wjfran", "wjsaya", "wjsheila", "wjmina", "wjamnesia", "wjavilia", "wjestelle", "wjselena", "wjnino", "wjemil", "wjmiraros", "wjrosemary", "wjanother", "wjmother", "wjbroom", "sktaki", "skmitsuha", "skyotsuha", "skokudera", "sktsukasa", "skhitoha", "sktesshi", "sksayaka", "skhodaka", "skhina", "sknagi", "sksuga", "sknatsumi", "sksuzume", "sksouta", "sktamaki", "skserizawa", "skchika", "skdaijin", "sksadaijin", "sktakaki", "skakari", "skkanae", "sktakao", "skyukino", "skasuna", "skmorisaki", "skhiroki", "sksayuri", "skmikako", "jrgabimaru", "jrsagiri", "jryui", "jrchobe", "jrtoma", "jryuzuriha", "jrsenta", "jrnurugai", "jrtenta", "jrgantetsu", "jrfuchi", "jrshion", "jrjikka", "jrkisho", "jreizen", "jrkiyomaru", "jrisuzu", "jrrokurota", "jrhorubo", "jrkeun", "jrmakiya", "jrakaginu", "jrrien", "jrjufa", "jrtaofa", "jrmudan", "jrguihua", "jrran", "jrmei", "jrhoko", "jrshija", "jrsatoosa", "hwkeiichi", "hwrena", "hwmion", "hwshion", "hwsatoko", "hwrika", "hwhanyu", "hwooishi", "hwtomitake", "hwtakano", "hwirie", "hwchie", "hwakasaka", "hworyou", "hwakane", "hwteppei", "hwsatoshi", "hwkasai", "hwrina", "hwokonogi", "hwkiichiro", "hwtamae", "hwhifumi", "hwkumagai", "hwbern", "hweua", "hwhimeno", "hwnatsumi", "hwnomura", "brkseishu", "brknaru", "brkhina", "brkmisaki", "brkkosuke", "brkhiroshi", "brktama", "brktakao", "brkkensaku", "brkkosaku", "brksei", "brkyujiro", "brkakki", "brkkancho", "shkate", "shemilico", "shjohn", "shshaun", "shlouise", "shlou", "shpatrick", "shricky", "shbarbara", "shbarbie", "shsara", "shmia", "shrosemary", "shmaryrose", "shedward", "shgerald", "shaileen", "shsophie", "shjoseph", "shryan", "shdorothy", "shgrandfather", "shanthony", "shchristopher", "shdouglas", "shdoug", "sholiver", "sholly", "shbenjamin", "shben", "shsusie", "shsusanna", "shrum", "shshirley", "shevelyn", "shbelle", "mpmob", "mpreigen", "mprits", "mpteru", "mpekubo", "mpmezato", "mptsubomi", "mponigawara", "mpkamuro", "mptokugawa", "mpkuro", "mpserizawa", "mptome", "mptouichirou", "mpshou", "mpshimazaki", "mpminegishi", "mpshibata", "mphatori", "mpmogami", "mpminori", "mpmasashi", "mpgouda", "mptakenaka", "mpasahi", "mpishiguro", "mpmatsuo", "mpmiyagawa", "mpterada", "mptsutsui", "mpmuraki", "mpemi", "mpsaruta", "mphoshino", "mpinukawa", "mpshirot", "wtosamu", "wtyuma", "wtchika", "wthyuse", "wtreplica", "wtreiji", "wtkirie", "wtkyosuke", "wtjin", "wttachikawa", "wtkazama", "wtmiwa", "wtyoneya", "wtnarasaka", "wtkitora", "wtarashiyama", "wtsatori", "wtmurakami", "wtizumi", "wtninomiya", "wtinukai", "wtazuma", "wtarafune", "wtsuwa", "wtikoma", "wtmizukami", "wtouji", "wtkatori", "wtnasu", "wttoma", "wtrindo", "wtkido", "wtviza", "wthairein", "wtmira", "wtenedora", "saokirito", "saoasuna", "saoleafa", "saosinon", "saoyuuki", "saoyui", "saosilica", "saolisbeth", "saoklein", "saoagil", "saosachi", "saodiabel", "saokibaou", "saokuradeel", "saoargo", "saokayaba", "saosugou", "saopoh", "saodeathgun", "saollenn", "saopitohui", "saofukaziro", "saom", "saoeugeo", "saoalice", "saobercouli", "saofanatio", "saoquinella", "saocardinal", "saoronie", "saotiese", "saosolterina", "saogabriel", "saoyuna", "saoeiji", "saokikuoka", "fmedward", "fmalphonse", "fmwinry", "fmmustang", "fmhawkeye", "fmarmstrong", "fmolivier", "fmhughes", "fmhavoc", "fmross", "fmsheska", "fmmarcoh", "fmizumi", "fmsig", "fmpinako", "fmhohenheim", "fmtrisha", "fmenvy", "fmlust", "fmgluttony", "fmgreed", "fmbradley", "fmselim", "fmsloth", "fmfather", "fmscar", "fmmay", "fmling", "fmlanfan", "fmfu", "fmkimblee", "fmtucker", "fmnina", "fmbarry", "fmcornello", "fmrose", "fmyoki", "fmpaninya", "fmgracia", "fmelicia", "fmheinkel", "fmdarius", "fmzampano", "fmjerso", "fmknox", "fmgrumman", "fmrebecca", "fmbrosh", "dnbell", "dnhestia", "dnais", "dnlili", "dnwelf", "dnmikoto", "dnhime", "dnryu", "dnsyr", "dnhepha", "dnloki", "dnfinn", "dnriveria", "dngareth", "dntiona", "dntione", "dnbeete", "dnlefiya", "dnaisha", "dndaphne", "dncassandra", "dnasfi", "dnhermes", "dntake", "dnouka", "dnapollo", "dnfreya", "dnottar", "dnallen", "dnanya", "dnchloe", "dnmia", "dneina", "dnwiene", "dnlido", "dnmino", "tsmukoda", "tsfel", "tssui", "tsdora", "tsninlil", "tskishar", "tsagni", "tsrusalka", "tsdemi", "tshepha", "tsvahagun", "tslambert", "tsyoland", "tsrockbird", "tswyvern", "tsredogre", "tsorc", "tskobold", "tsgoblin", "tsminotaur", "tsearthdragon", "tskraken", "tsbehemoth", "tschimera", "tsgriffon", "tscockatrice", "tsbasilisk", "tshippogriff", "tsboar", "tsscorpion", "tstroll", "tswarg", "tsmimic", "tsfiredragon", "tsbee", "tsorcking", "ycrin", "ycnadeshiko", "ycchiaki", "ycaoi", "ycena", "ycsakura", "yctoba", "ycakari", "ycayano", "ycchikuwa", "ychajime", "ycwataru", "ycsaki", "ycshizuka", "ycshuichiro", "ycmei", "ycmai", "kschris", "ksiris", "ksverdier", "kshans", "kssylvia", "kswolbach", "ksmitsurugi", "ksdust", "kslean", "ksluna", "kssena", "ksclaire", "ksrain", "kskomekko", "kschomusuke", "kscecily", "kstaylor", "kskeith", "ksalderp", "ksfunifura", "gmyuta", "gmgridman", "gmrikka", "gmutsumi", "gmakane", "gmalexis", "gmanti", "gmcalibur", "gmmax", "gmborr", "gmvit", "gmanosillus", "gmghoul", "gmdeva", "gmnanashi", "gmknight", "gmyomogi", "gmyume", "gmkoyomi", "gmchise", "gmgauma", "gmdynazenon", "gmdynarex", "gmgoldburn", "gmjuuga", "gmonija", "gmmujina", "gmsizumu", "udazami", "udmeguru", "udjasmine", "udtomiiri", "udhasshaku", "udkisaragi", "udkotori", "udsaruyume", "udteketeke", "udkuchisake", "udmary", "udkunekune", "udturbo", "udjinmen", "udakaionna", "udhanako", "udelevator", "uddoppel", "exwalker", "exojisan", "exturnojisan", "exexit8", "extunnel", "exposter", "exstraps", "exredlight", "exdoor", "exceilingface", "exfloorface", "exredwater", "exsign", "exvent", "excamera", "exmosaic", "mnyukiteru", "mnyuno", "mntakao", "mnkeigo", "mnreisuke", "mntsubaki", "mnmarco", "mnai", "mnkamado", "mnminene", "mnkarito", "mnjohn", "mnyomotsu", "mnakise", "mndeus", "mnmurumuru", "tnrigurd", "tngabiru", "tngerudo", "tnkurobee", "tnkaijin", "tnsoka", "tndiablo", "tnshizue", "tnhinata", "tnramiris", "tnguy", "tnleon", "tndagruel", "tnvelzard", "tnvelgrynd", "tnluminous", "tnyuuki", "tnclayman", "tncarrion", "tnfrey", "tntreyni", "tnberetta", "tnadalman", "tncabal", "tngido", "tnmjurran", "kjkaiji", "kjtonegawa", "kjhyodo", "kjkazuya", "kjendo", "kjotsuki", "kjichijo", "kjmuraoka", "kjukurosaki", "kjsahara", "kjando", "kjfuruhata", "kjmiyoshi", "kjmaeda", "kjishida", "kjsakazaki", "kjfunai", "kjnumakawa", "kjkurofuku", "kjnuma", "kjchan", "kjmario", "kjmitsuyama", "gtgintoki", "gtshinpachi", "gtkagura", "gtsadaharu", "gtkondo", "gthijikata", "gtokita", "gtyamazaki", "gtkatsura", "gtelizabeth", "gttakasugi", "gtsakamoto", "gtmutsu", "gtkamui", "gtabuto", "gtshoyo", "gtutsuro", "gttae", "gtsarutobi", "gttsukuyo", "gtkyubei", "gttojo", "gthasegawa", "gtotose", "gtcatherine", "gttama", "gtgengai", "gthata", "gtnobume", "gtisaburo", "gtmatsudaira", "gtshigeshige", "gtzenzo", "gtbansai", "gthenpeita", "gtmatako", "actanukichi", "acshizue", "acmamekichi", "actsubukichi", "actotakeke", "acfuta", "acfuko", "actsunekichi", "acasami", "ackinuyo", "ackeito", "acroran", "acuri", "ackaburiba", "acjustin", "acrex", "acyutaro", "acrakosuke", "acjohnny", "ackappei", "acreset", "achakkemii", "acshank", "acgrace", "acyumemi", "achaniwa", "ackaizo", "acrisa", "acperio", "acjun", "acmitchell", "acchachamaru", "acrem", "acmonika", "acjack", "acmisuzu", "smusagi", "smami", "smrei", "smmakoto", "smminako", "smchibiusa", "smharuka", "smmichiru", "smsetsuna", "smhotaru", "smmamoru", "smluna", "smartemis", "smdiana", "smserenity", "smkakyuu", "smseiya", "smtaiki", "smyaten", "smchibichibi", "smberyl", "smjadeite", "smnephrite", "smzoisite", "smkunzite", "smdemand", "smsaphir", "smesmeraude", "smrubeus", "smblacklady", "smwiseman", "smkaolinite", "smgalaxia", "smeil", "smann", "smnehelenia", "nbnuube", "nbtamamo", "nbyukime", "nbizuna", "nbhiro", "nbmiki", "nbkyoko", "nbmakoto", "nbakira", "nbritsuko", "nbbaki", "nbzekki", "nbminki", "nbkirin", "nbminako", "nbzashiki", "nbteketeke", "nbkuchisake", "nbmodel", "nbmary", "nbmakura", "nbfutakuchi", "nbkarakasa", "nbittan", "nbkappa", "nbnekomata", "nbkyubi", "nbkinjiro", "nbmothman", "nbtanuki", "dalarhart", "daborahorn", "dagaldandy", "dabrass", "dabartos", "dakigiro", "dagangadia", "damatoriv", "daroka", "daleila", "dajank", "dasteinu", "damerle", "danova", "dalonberuk", "dachiu", "dahym", "dasigma", "daalbinass", "dafenbren", "damaximum", "dablock", "dasoala", "dazamza", "daapollo", "damarin", "daamy", "daking", "daromos", "dateran", "dabadakku", "dapiroro", "dadragonoid", "davelther", "szsazae", "szmasuo", "sztarao", "szkatsuo", "szwakame", "sznamihei", "szfune", "szumihei", "sztama", "sznorisuke", "sztaiko", "szikura", "sznanbutsu", "szokaru", "szukie", "szjinroku", "szanago", "szhanazawa", "sznakajima", "szhorikawa", "szhayakawa", "szkaori", "szsabu", "szsaburo", "sihharry", "sihcybil", "sihdahlia", "sihalessa", "sihcheryl", "sihlisa", "sihkaufmann", "sihjames", "sihmary", "sihmaria", "sihlaura", "sihangela", "siheddie", "sihpyramid", "sihheather", "sihdouglas", "sihvincent", "sihclaudia", "sihleonard", "sihstanley", "sihhenry", "siheileen", "sihcynthia", "sihjasper", "sihandrew", "sihrichardb", "sihwalter", "sihjoseph", "sihfrank", "sihtravis", "sihhelen", "sihrichardg", "sihalex", "sihelle", "sihjoshua", "sihadom", "sihlillian", "sihcurtis", "sihmargaret", "sihwheeler", "sihmurphy", "sihanne", "sihhoward", "sihcoleridge", "sihsater", "sihsewell", "sihnapier", "sihmichelle", "sihhinako", "sihshu", "sihrinko", "sihsakuko", "sihjunko", "sihkotoyuki", "sihkanta", "sihkimie", "sihrose", "sihchris", "aured", "aublue", "augreen", "aupink", "auorange", "auyellow", "aublack", "auwhite", "aupurple", "aubrown", "aucyan", "aulime", "aumaroon", "aurose", "aubanana", "augray", "autan", "aucoral", "auimpostor", "aucrewmate", "aumini", "auhenry", "augaleforce", "aucharles", "aurupert", "aureginald", "aurighthand", "augeoffrey", "ausledge", "auhanz", "auhatchman", "auslice", "auwinston", "aumagnus", "aufloyd", "auderbert", "audouglass", "auwilhelm", "auharold", "aualkohaul", "aumatthew", "aubenjamin", "authomas", "auoldmin", "auherb", "aukatie", "autony", "aucuppa", "auterrence", "auwilford", "aubillyg", "autrnk", "aujarsh", "aumanuel", "auharryv", "aurhounda", "aublanc", "aumac", "auphlex", "aunerto", "aubob", "aujoehunter", "aurai", "aukent", "ausamuel", "aujaque", "aubrimley", "ausammy", "aunate", "auquickdraw", "augooguy", "auwilson", "aularry", "auabigail", "autimmy", "aumert", "aukert", "aumortdecai", "audave", "auted", "aufelix", "auzach", "autimothy", "augadget", "auellie", "audmitri", "augrigori", "ausven", "auburt", "sbmasterhand", "sbcrazyhand", "sbgigabowser", "sbsandbag", "sbtabuu", "sbtabuuw", "sbgalleom", "sbgalleomt", "sbduon", "sbminister", "sbshadowbug", "sbgaleem", "sbdharkon", "sbmastercore", "sbmasteredge", "sbmastergiant", "sbmasterbeast", "sbmasterfort", "sbmastershadow", "sbmiibrawler", "sbmiisword", "sbmiigunner", "sbprimid", "sbswordprimid", "sbboomprimid", "sbscopeprimid", "sbbigprimid", "sbmetalprimid", "sbfireprimid", "sbglire", "sbglice", "sbglunder", "sbpoppant", "sbbytan", "sbroader", "sbbombed", "sbgreap", "sbbucculus", "sbtowtow", "sbfloow", "sbauroros", "sbbotron", "sbjyk", "sbgamyga", "sbfeyesh", "sbtrowlon", "sbroturret", "sbspaak", "sbpuppit", "sbshaydas", "sbmite", "sbshellpod", "sbshellpodna", "sbnagagog", "sbcymul", "sbticken", "sbarmight", "sbborboras", "sbautolance", "sbarmank", "sbrobsentry", "sbroblauncher", "sbrobblaster", "sbmizzo", "sbredalloy", "sbbluealloy", "sbyellowalloy", "sbgreenalloy", "apbloodhound", "apgibraltar", "aplifeline", "appathfinder", "apwraith", "apbangalore", "apcaustic", "apmirage", "apoctane", "apwattson", "apcrypto", "aprevenant", "aploba", "aprampart", "aphorizon", "apfuse", "apvalkyrie", "apseer", "apash", "apmaggie", "apnewcastle", "apvantage", "apcatalyst", "apballistic", "apconduit", "apalter", "apsparrow", "apaxle", "apfade", "aprhapsody", "apblisk", "apcooper", "apbt", "apbriggs", "apviper", "apbigsister", "aptorres", "apduardo", "apmila", "apmystik", "apamelie", "apnewton", "apevelyn", "apartur", "apforge", "apdoc", "pkolimar", "pklouie", "pkpresident", "pkalf", "pkbritney", "pkcharlie", "pkcollin", "pkyonny", "pkruss", "pkshepherd", "pkdingo", "pkbernard", "pkoatchi", "pkmoss", "pksageleaf", "pkred", "pkblue", "pkyellow", "pkpurple", "pkwhite", "pkrock", "pkwinged", "pkice", "pkglow", "pkbulblax", "pkqueen", "pksovereign", "pksnagret", "pkpileated", "pkbeady", "pkraging", "pktitan", "pkshaggy", "pkbaldy", "pkbreadbug", "pkmanatlegs", "pkhorned", "pkarctic", "pkpuffstool", "pksmoky", "pkgoolix", "pkmamuta", "pkbloyster", "pkcrawbster", "pkwaterwraith", "pkphosbat", "pkmeerslug", "pkscornet", "pkmireclops", "pkplasm", "pkmawdad", "pkcrushblat", "pkcrawmad", "pkgildemander", "pksirehound", "pkhydroe", "bbclericbeast", "bbgascoigne", "bbbloodstarved", "bbamelia", "bbwitch", "bbshadows", "bbrom", "bbpaarl", "bbonereborn", "bblogarius", "bbamygdala", "bbemissary", "bbebrietas", "bbmicolash", "bbwetnurse", "bbgehrman", "bbmoonpresence", "bbludwig", "bbholyblade", "bblivingfailures", "bbmaria", "bblaurence", "bborphan", "bbdoll", "bbiosefka", "bbfakeyosefka", "bbbloodminister", "bbgilbert", "bboldwoman", "bbyoungirl", "bboldersister", "bbeileen", "bbhenryk", "bbalfred", "bbarianna", "bbskeptical", "bbchapeldweller", "bbgatekeeper", "bbjura", "bbadella", "bbbeggar", "bbvaltr", "bbyoungermadaras", "bbspiderpatches", "bbwillem", "bbannalise", "bbbloodycrow", "bbmessengers", "bbyharnam", "bbsimon", "bbbrador", "bbyamamura", "bbadeline", "dsasylumdemon", "dstaurus", "dscapra", "dsbells", "dsbutterfly", "dsgaping", "dsstray", "dsquelaag", "dsirongolem", "dssif", "dsnito", "dsfourkings", "dsseath", "dspinwheel", "dsbedofchaos", "dsfiresage", "dscentipede", "dsceaseless", "dsgwyndolin", "dspriscilla", "dsornstein", "dssmough", "dsgwyn", "dsguardian", "dsartorias", "dskalameet", "dsmanus", "dsoscar", "dsanastacia", "dslautrec", "dssolaire", "dssiegmeyer", "dsgwynevere", "dsframpt", "dskaathe", "dsandre", "dslogan", "dslastgiant", "dspursuer", "dsdragonrider", "dsolddragonslayer", "dsflexile", "dsruinsentinels", "dsbelfry", "dslostsinner", "dschariot", "dsskeletonlords", "dscovetous", "dsmytha", "dssmelter", "dsironking", "dsnajka", "dsmagus", "dsfreja", "dsratvanguard", "dsrotten", "dsratauthority", "dsguardiandragon", "dsancientdragon", "dsgiantlord", "dstwindragonriders", "dslookingglass", "dssongdemon", "dsvelstadt", "dsvendrick", "dsdarklurker", "dsthrone", "dsnashandra", "dsaldia", "dselana", "dssinh", "dsgraverobber", "dsfumeknight", "dsalonne", "dsbluesmelter", "dsaava", "dsivoryking", "dsludzallen", "dsshanalotte", "dslucatiel", "dsbenhart", "dspate", "dscreighton", "dsagdayne", "dsgrandahl", "dsnavlaan", "dsalsanna", "dsloyceknight", "dsiudex", "dsvordt", "dsgreatwood", "dscrystalsage", "dsdeacons", "dsabysswatchers", "dswolnir", "dsolddemonking", "dssulyvahn", "dsaldrich", "dsyorm", "dsdancer", "dsarmour", "dsoceiros", "dschampiongundyr", "dslorianlothric", "dswyvern", "dsnamelessking", "dssoulofcinder", "dsgravetender", "dsfriede", "dsdemonprince", "dshalflight", "dsmidir", "dsgael", "dsfirekeeper", "dshawkwood", "dsludleth", "dsemma", "dsyuria", "dssiegward", "dsanri", "dssirris", "dsorbeck", "dsunpatches", "eldmelina", "eldtorrent", "eldvarre", "eldkale", "eldboc", "eldsellen", "eldyura", "eldalexander", "eldhootpatches", "eldblaidd", "eldkenneth", "eldd", "eldirina", "eldedgar", "eldroderika", "eldbernahl", "eldgostoc", "eldrogier", "eldnepheli", "eldgideon", "eldcorhyn", "elddiallos", "eldhewg", "eldfia", "eldensha", "elddungeater", "eldenia", "eldhyetta", "eldthops", "eldjarbairn", "eldmiriel", "eldrya", "eldboggart", "eldalbus", "eldlatenna", "eldiji", "eldseluvis", "eldpidia", "eldgowry", "eldmillicent", "eldjerren", "eldgurranq", "eldgoldmask", "eldtanith", "eldshabriri", "eldranni", "eldmarika", "eldmiquella", "eldgoldwyn", "eldtwinmaiden", "eldgoldrick", "eldrennala", "eldradahn", "eldrycard", "eldmorgott", "eldmohg", "eldmalenia", "eldradagon", "eldbeast", "eldfiregiant", "eldmaliketh", "eldplacidusax", "eldregalancestor", "eldastel", "eldfortissax", "eldgoldfrey", "eldmargit", "eldleonine", "eldredwolf", "eldloretta", "eldroyalloretta", "eldgoldskinduo", "eldomemmohg", "eldmimic", "eldancestor", "elddarkastel", "eldfallingstar", "elddragonkin", "eldelemer", "eldniall", "eldmakar", "eldsmarag", "eldleda", "eldfreyja", "eldhornsent", "eldansbach", "eldmoore", "eldthiollier", "eldtrina", "eldigon", "elddragonpriestess", "elddane", "eldymir", "eldjolan", "eldanna", "eldqueelign", "eldgrandam", "eldliondance", "eldrellana", "eldgoldenhippo", "eldmessmer", "eldromina", "eldconsortradahn", "eldputrescent", "eldscadutree", "eldgaius", "eldmidra", "eldmetyr", "eldbayle", "eldsenessax", "elddragonman", "eldblackgaol", "eldrakshasa", "eldranah", "eldjori", "ctcrono", "ctmarle", "ctlucca", "ctfrog", "ctrobo", "ctayla", "ctmagus", "ctschala", "ctjanus", "ctzeal", "ctgaspar", "ctmelchior", "ctbelthasar", "ctnu", "ctspekkio", "ctdalton", "ctcyrus", "ctozzie", "ctflea", "ctslash", "cttata", "ctleene", "ctazala", "ctnizbel", "ctkino", "cttaban", "ctgina", "cttoma", "ctfiona", "ctjohnny", "ctatropos", "ctmotherbrain", "ctmasa", "ctmune", "ctdoreen", "ctlavos", "mwemma", "mwhiro", "mwyuki", "mwanan", "mwnoah", "mwleia", "mwmiria", "mwmargo", "mwnanoka", "mwalisa", "mwshelly", "mwhanna", "mwcoco", "mwmeruru", "mwgokucho", "mwhonoka", "mtninten", "mtana", "mtlloyd", "mtteddy", "mtpippi", "mtminnie", "mtmimmie", "mtmary", "mtgeorge", "mtmaria", "mteve", "mtflyingman", "mtstarman", "mtgiygas", "mtness", "mtpaula", "mtjeff", "mtpoo", "mtpokey", "mtpickey", "mtbuzzbuzz", "mtfrank", "mtking", "mttracy", "mtsaturn", "mtandonuts", "mtapplekid", "mtorangekid", "mtrunaway", "mteverdred", "mtmonotoli", "mtcarpainter", "mtbelch", "mttony", "mtmaxwell", "mtbrickroad", "mttitanicant", "mtmondomole", "mtdiamonddog", "mtlucas", "mtclaus", "mtflint", "mthinawa", "mtboney", "mtkumatora", "mtduster", "mtsalsa", "mtwess", "mtalec", "mtyokuba", "mtmaskedman", "mtaeolia", "mtdoria", "mtionia", "mtphrygia", "mtlydia", "mtmixolydia", "mtlocria", "mtpigmask", "mthatchi", "mtsamba", "mtthomas", "mtdarkdragon", "gbgawain", "gbaltair", "gbaletheia", "gbnezahual", "gblecia", "gbladygrey", "gbyuel", "gblily", "gbsalsal", "gbcagliostro", "gbcharlotta", "gbmagisa", "gbmetera", "gbseruel", "gbcerberus", "gbagielba", "gbchristina", "gbarulumaya", "gbrena", "gbmeru", "gblancelot", "gbsophia", "gbsiegfried", "gbzeta", "gbvaseraga", "gbuno", "gbthreo", "gbsarasa", "gbquatre", "gbfif", "gbseox", "gbseofon", "gbeahta", "gbniyon", "gbtien", "gbjeanne", "gbsara", "gbcarmelina", "gbvira", "gbsociette", "gbalbert", "gbclarisse", "gbpetra", "gbsilva", "gbpercival", "gbamira", "gbghandagoza", "gbvampy", "gbanriette", "gbheles", "gbfeena", "gbnarmaya", "gbyodarha", "gblilele", "gbeustace", "gbbeatrix", "gbferry", "gbcatherine", "gbzalhamelina", "gbaoidos", "gbzooey", "gbhalezna", "gbkorwa", "gbaliza", "gbayer", "gbnemone", "gbforte", "gbrosamia", "gbingvey", "gbchatnoir", "gbveight", "gbjuliet", "gbromeo", "gbishmir", "gbmellisabelle", "gbanthuria", "gbeuisis", "gbmarquiares", "gbrustina", "gbcaterinavira", "gbvane", "gbscathacha", "gbmedusa", "gbbautaorda", "gbyggdrasil", "gbgrea", "gbanne", "gbnina", "gbdorothyclaudia", "gbazazel", "gbcharioce", "gbilsa", "gbtherese", "gbtiamat", "gbsandalphon", "gbromi", "gbshiro", "gbkukuru", "gbmariatheresa", "gbfrau", "gbgeisenborger", "gbestarriola", "gbcaim", "gblobelia", "gbkatzelia", "gbalanaan", "gbhaze", "gbnier", "gbsoriz", "gblunalu", "gbwoflenny", "gbserefira", "gbtsubasa", "gbfuchan", "gbmonika", "gblancelotvane", "gbaglovale", "gblevinsisters", "gbjulius", "gbathena", "gbtanya", "gbsen", "gbdauntflyheight", "gbmacula", "gbbaal", "gbfastiva", "gbvaivakha", "gbkorulu", "gbstanaliza", "gbtavina", "gbcolossus", "gbkou", "gbcitri", "gblucius", "gbdanua", "gbjin", "gbvampyves", "gbknightorchis", "gbhelia", "gbmiraorzariel", "gbshura", "gbilnot", "gbpredator", "gbsatyr", "gbnaoise", "gbpengy", "gbabby", "gbdiansa", "gbflorence", "gbmireillelisette", "gbsutera", "gbfeather", "gbfiorito", "gbfilene", "gbzehek", "gbmyshela", "gbnectar", "gblamretta", "gbfarrahyuri", "gbcassius", "gbisaac", "gbnataku", "gbshion", "gbtrue", "gbtycho", "gbshou", "gbmiranda", "gbelmott", "gbarthur", "gbazusa", "gbenyo", "gbbenjamin", "gbrandall", "gbewiyar", "gbcupitan", "gbippatsu", "gbfrey", "gbsylph", "gbyou", "gbragna", "gbskullbalurga", "gbmanamaru", "gbanna", "gbeirea", "gbjamil", "gbgwyn", "gberika", "gbanderson", "gbjessica", "gbbowman", "gbaglovaletor", "gbyuelsociette", "gbaria", "gbadam", "gberin", "gbufriday", "gbemilia", "gbcendrillon", "gbhecate", "gbyaia", "gbjasmine", "gbcalo", "gbcantate", "gbicarus", "gbdrossel", "gbragazzo", "gbmegmarippe", "gbparis", "gbsabirbara", "gbutsusemi", "gbbarowasaya", "gbboremia", "gblowain", "gbtyra", "gbdeliford", "gbyuri", "gbrobertina", "gbrichard", "gbsabrina", "gbraziel", "gbspinnah", "gbchichiri", "gbchloe", "gbsui", "gbsato", "gbmirin", "gbami", "gbshushuku", "gbsebastian", "gbnoir", "gbnerve", "gburuki", "gbwill", "gbminigob", "gbkoku", "gbmeleagance", "gbtsukuyomi", "gbjoy", "gbshukura", "gbsherine", "gbpijiu", "gblavilita", "gbmars", "gbcaglioclarisse", "gbskuld", "gbhauhet", "gbberso", "gbjoel", "gblamorak", "gbdaridara", "gbamaterasu", "gblulowhollow", "gbconstanze", "gbmccoy", "gbange", "gblyria", "gbechidna", "gbparashurama", "gbfilkis", "gbferuruca", "gbmanuponumau", "gbxiao", "gbnotos", "gbmordred", "gbkokopio", "gbalba", "gbfarrah", "gbgran", "gbdjeeta", "gbvyrn", "gbkatalina", "gbrakam", "gbio", "gbeugen", "gbrosetta", "gbsierokarte", "gblucifer", "svarisa", "svisabelle", "svrowen", "svurias", "sviris", "svyuwan", "svmorningstar", "svnexus", "svnerva", "svlosaria", "svkyle", "svrachel", "svnatalie", "svmeicia", "sveleanor", "svmarlon", "svsetus", "svnicola", "svbunny", "svbaron", "svmaiser", "svselena", "svillganeau", "svsekka", "svdrache", "svkagero", "svaluzard", "svbelphomet", "svtetra", "svmono", "svlishenna", "svitsurugi", "svmizuchi", "svsilong", "svanisage", "svtaketsumi", "svkunitsuamachi", "svverdilia", "svlyelth", "svamaryllis", "svcastelle", "svasher", "svelena", "svdorothy", "svlovesign", "svmarie", "svkaori", "svgalan", "svdiawl", "svesperanza", "svdreizehn", "sverika", "svluna", "scp173", "scp096", "scp682", "scp049", "scp999", "scp106", "scp079", "scp035", "scp343", "scp914", "scp131", "scp1048", "scp008", "scp012", "scp055", "scp087", "scp093", "scp294", "scp3008", "scp4999", "scp5000", "scp001", "scp2317", "scp076", "scp073", "scp953", "scp811", "scp1504", "scpbright", "scpclef", "scpkondraki", "scpgears", "scpgerald", "scprobinson", "scp105", "scpo5", "scpmcd", "scpchaos", "scpchurch", "scpserpent", "hokain", "hokairi", "hokakashachi", "hokamiba", "hokasuka", "hokbat", "hokborge", "hokclub", "hokcolonel", "hokdagal", "hokdevil", "hokdia", "hokfalco", "hokfox", "hokfudo", "hokhabu", "hokhan", "hokheart", "hokhuey", "hokhyo", "hokjackal", "hokjagi", "hokjako", "hokjukei", "hokjuza", "hokkaioh", "hokkaizer", "hokkenshiro", "hokkiba", "hokkomaku", "hokkoryu", "hokkuroyasha", "hokleia", "hoklui", "hokmad", "hokmamiya", "hokmisumi", "hokogai", "hokoka", "hokraoh", "hokrei", "hokrihaku", "hokrin", "hokryu", "hokryuga", "hokryuken", "hokryuo", "hoksauser", "hoksayaka", "hokshachi", "hokshiba", "hokshin", "hokshu", "hokshuken", "hokshume", "hokshuren", "hoksoria", "hokspade", "hoksunagumo", "hoktao", "hoktoki", "hoktoyo", "hokwiggle", "hokyuda", "hokyuria", "hokzeed", "knmabdullah", "knmabyssman", "knmakumashogun", "knmaristera", "knmashuraman", "knmatlantis", "knmbenkiman", "knmbibinba", "knmbigbody", "knmbikeman", "knmblackhole", "knmbrockenjr", "knmbrockenman", "knmbuffaloman", "knmcanadianman", "knmcannon", "knmconstellation", "knmcrashman", "knmcrowman", "knmcrystalman", "knmcubeman", "knmcurrycook", "knmdalmatiman", "knmdevilmagician", "knmdynamite", "knmganman", "knmgearmaster", "knmgeppaland", "knmgeronimo", "knmgolemman", "knmhailman", "knmharabote", "knmhawkman", "knmiwao", "knmjackchi", "knmjesse", "knmjunkman", "knmjusticeman", "knmkamehame", "knmkendaman", "knmking100", "knmkinkotsu", "knmkinnikuman", "knmleopaldon", "knmlunaight", "knmmammothman", "knmmanriki", "knmmari", "knmmariposa", "knmmariquitaman", "knmmarlinman", "knmmarvellous", "knmmaxradial", "knmmayumi", "knmmeat", "knmmeltdown", "knmmirageman", "knmmixer", "knmmotorman", "knmmount", "knmmrkamen", "knmmrvtr", "knmnachiguron", "knmnakano", "knmnatsuko", "knmnemesis", "knmneptunek", "knmneptuneman", "knmninja", "knmomegaman", "knmpainman", "knmpartheon", "knmpeekaboo", "knmpentagon", "knmphoenix", "knmpinchman", "knmpirateman", "knmplanetman", "knmpolarman", "knmprisman", "knmpsychoman", "knmramenman", "knmrobin", "knmrodes", "knmsatan", "knmsatancross", "knmsayuri", "knmscrewkid", "knmsilverman", "knmskullbow", "knmskyman", "knmsneagator", "knmsoldier", "knmspecialman", "knmsphinxman", "knmspringman", "knmstecas", "knmsunshine", "knmtatsunori", "knmtattooman", "knmteapackman", "knmterryman", "knmtheman", "knmthingman", "knmturboman", "knmuldman", "knmvoltman", "knmwarsman", "knmwolfman", "knmzebra", "mdnronald", "mdngrimace", "mdnhamburglar", "mdnbirdie", "mdnmayor", "mdnbigmac", "mdnprofessor", "mdnfrykids", "mdncaptain", "mdnhappy", "mdnmactonight", "mdnspeedee", "mdnnuggets", "mdncosmc", "mdnuncle", "mdnbernice", "mdnsundae", "mdnhungry", "mdnmike", "mdnmillie", "mdntillie", "mdnpatch", "mdnburger", "mdnfries", "mdndrink", "mdnkerwin", "mdndonbernice", "mdnmoe", "mdnwaffutu", "mdnbrick", "mdndarla", "mdnmick", "mdnmack", "mdntabemi", "mdnsamuraitabemi", "mhanejire", "mhajiro", "mdntaesuke", "gtxclaude", "gtxcatalina", "gtxsalvatore", "gtx8ball", "gtxdonaldlove", "gtxasuka", "gtxtoni", "gtxjoey", "gtxtommy", "gtxsonny", "gtxken", "gtxlance", "gtxdiaz", "gtxcortez", "gtxphil", "gtxavery", "gtxkent", "gtxcj", "gtxsmoke", "gtxsweet", "gtxryder", "gtxkendl", "gtxcesar", "gtxtenpenny", "gtxpulaski", "gtxwoozie", "gtxtruth", "gtxtoreno", "gtxniko", "gtxroman", "gtxjacob", "gtxbrucie", "gtxpackie", "gtxdimitri", "gtxpegorino", "gtxdwayne", "gtxjohnny", "gtxluis", "gtxmichael", "gtxfranklin", "gtxtrevor", "gtxlester", "gtxlamar", "gtxnorton", "gtxhaines", "gtxweston", "gtxmadrazo", "gtxamanda", "gtxjimmy", "gtxjason", "gtxlucia", "gtxcal", "gtxbrian", "gtxraul", "gtxboobie", "gtxdre", "gtxrealdimez", "gtxgerald", "gtxagent14", "nrtboruto", "nrthimawari", "nrtsarada", "nrtmitsuki", "nrtshikadai", "nrtchocho", "nrtinojin", "nrtmetal", "nrtdenki", "nrtiwabee", "nrtsumire", "nrtwasabi", "nrtnamida", "nrttsubaki", "nrtkawaki", "nrteida", "nrtdaemon", "nrtkagura", "nrtmomoshiki", "nrtkinshiki", "nrturashiki", "nrtisshiki", "nrttoneri", "nrthamura", "nrtjigen", "nrtcode", "nrtamado", "nrtdelta", "nrtboro", "nrtkoji", "nrtdeepa", "nrtvictor", "nrtgarou", "nrtshin", "nrtsakumo", "nrtsasukes", "nrtkagami", "nrtmikoto", "nrtyashiro", "nrtinabi", "nrthizashi", "nrtkou", "nrtyoshino", "nrttorifu", "nrtmuta", "nrttorune", "nrtfu", "nrttsume", "nrtbaki", "nrtebizo", "nrtonoki", "nrtkurotsuchi", "nrtakatsuchi", "nrtkitsuchi", "nrtao", "nrtyagura", "nrtraikage2", "nrtomoi", "nrtkarui", "nrtsamui", "nrtatsui", "nrtmabui", "nrtc", "nrtdodai", "nrtsuiren", "nrtbyakuren", "nrtraiga", "nrtjinpachi", "nrtkushimaru", "nrtjinin", "nrtfuguki", "nrtmangetsu", "nrtringo", "nrtkimimaro", "nrttayuya", "nrtjirobo", "nrtsakon", "nrtkidomaru", "nrtguren", "nrtyukimaro", "nrtgamabunta", "nrtgamakichi", "nrtgamatatsu", "nrtgamaken", "nrtfukasaku", "nrtshima", "nrtmanda", "nrtaoda", "nrtkatsuyu", "nrtpakkun", "nrtakamaru", "nrtenma", "nrtreibi", "nrtshion", "nrtmiroku", "nrtyomi", "nrthiruko", "nrtshinnou", "nrtamaru", "nrtsara", "nrtmukade", "nrtyukie", "nrtdoto", "nrtnadare", "nrtfubuki", "nrtmuku", "ntryuzetsu", "nrtmui", "nrtmenma", "nrtaoba", "nrtkotetsu", "nrtizumo", "nrtdai", "nrtchen", "nrtyugito", "nrtroshi", "nrthan", "nrtutakata", "nrtfu7", "nrtajisai", "nrt2kiho", "nrt2bisuke", "nrt2urushi", "nrt2shiba", "nrt2gamahiro", "nrt2mizore", "nrt2log", "nrt2rinji", "nrt2gozu", "nrt2yuura", "nrt2maki", "nrt2toroi", "nrt2kinkaku", "nrt2ginkaku", "nrt2reto", "nrt2shamon", "nrt2ishikawa", "nrt2shodairaikage", "nrt2sandaimemizukage", "mst2affledein", "mst2ipecti", "mst2caronne", "mst2copornes", "mst2propobate", "mst2codiegos", "mst2detiacle", "mst2peguir", "mst2bilimisc", "mst2abpisha", "mst2embezzler", "mst2arrestor", "mst2forcer", "mst2kushinadazero", "mst2yamatotakeruzero", "mst2izanamizero", "mst2tsukuyomizero", "mst2izanagizero", "mst2raphael", "mst2michelangelo", "mst2davinci", "mst2newton", "mst2galileo", "mst2jun", "mst2sakura", "mst2bahamut", "mst2unfair", "mst2rover", "mst2davincix", "mst2division", "mst2ignore", "mst2laudra", "mst2adubuta", "mst2eliminator", "mst2doubt", "mst2march", "mst2agitator", "mst2philosophia", "mst2tirnanog", "mst2catastrophe", "mst2xanadu", "mst2elysion", "mst2agartha", "mst2diesirae", "mst2kaliyuga", "mst2scherzando", "mst2agitato", "mst2nobile", "mst2tempestoso", "mst2largamente", "mst2kushimitama", "mst2fight", "mst2strategy", "mst2horror", "mst2terra", "mst2naohi", "mst2candela", "mst2abi", "mst2shakespeare", "mst2gogh", "mst2dante", "mst2grandioso", "mst2roll", "mst2love", "mst2puzzle", "mst2cocytus", "mst2helheim", "mst2teinemoshiri", "mst2gehenna", "mst2zipangu", "mst2kanro", "mst2craft", "mst2kairi", "mst2izanamikai", "mst2nightingale", "mst2andersen", "mst2goethe", "mhamidoriya", "mhabakugo", "mhatodoroki", "mhauraraka", "mhaiida", "mhaallmight", "mhashigaraki", "mhadabi", "mhatoga", "mhaaizawa", "mhaallforone", "mhakirishima", "mhatsuyu", "mhayaoyorozu", "mhatokoyami", "mhaendeavor", "mhakaminari", "mhasero", "mhaojiro", "mhaashido", "mhamineta", "mhaaoyama", "mhahagakure", "mhashoji", "mhasato", "mhakoda", "mhahawks", "mhamirko", "mhabestjeanist", "mhamidnight", "mhamic", "mhagrantorino", "mha3recoverygirl", "mha3nighteye", "mha3fatgum", "mha3mirio", "mha3tamaki", "mha3stain", "mha3overhaul", "mha3twice", "mha3spinner", "mha3compress", "mha3eri",  "mstlucifer", "mstmichael", "mstraphael", "mstgabriel", "msturiel", "mstmetatron", "mstsandalphon", "mstkamael", "mstramiel", "mstzadkiel", "mstyakumo", "mstneo", "mstkirinji", "msthallelujah", "mstmagia", "mstarslan", "mstabyss", "mstarsene", "mstkanon", "mstbasara", "mstamada", "mstmasamune", "mstel", "mstrinne", "mstnightmare", "mstnike", "mstkuon", "mstmebius", "mstkaguya", "mstebonyivory", "mstsolomon", "mstmoses", "mstnoah", "mstmana", "mstpandora", "mstnostradamus", "msteris", "mstabel", "msttempest", "mstsherlock", "mstsatan", "mstlilith", "mstbelzebuth", "mstastaroth", "mstbelial", "mstasmodeus", "mstleviathan", "mstmammon", "mstazazel", "mstmoloch", "mstbaal", "mstsamael", "mstabbadon", "mstmephisto", "mstechidna", "msttiamat", "mstenma", "mstbusokuten", "mstdevilspunk", "mstharleyx", "mstamaterasu", "msttsukuyomi", "mstsusanoo", "mstizanami", "mstizanagi", "mstkagutsuchi", "msttomoe", "mstebisu", "mstbishamonten", "mstyamatotakeru", "mstkushinada", "mstdakki", "msttamamo", "mstshutendoji", "mstibaraki", "mstseimei", "mstyoshitsune", "mstbenkei", "mstmusashi", "mstnobunaga", "msthideyoshi", "mstieyasu", "mstyukimura", "mstdate", "mstkenshin", "mstshingen", "mstmitsuhide", "mstryoma", "msthijikata", "mstokita", "mstkondo", "mstgoemon", "msthimiko", "mstshiro", "mstsaizo", "mstsasuke", "msthanzo", "msttakiyasha", "mstsesshu", "mstkomachi", "mstodin", "mstthor", "mstloki", "mstfreya", "mstheimdall", "mstvalkyrie", "mstsiegfried", "mstbeowulf", "mstarthur", "mstlancelot", "mstnapoleon", "mstcaesar", "mstalexander", "msthannibal", "mstcleopatra", "mstjeanne", "mstrobinhood", "mstwilliamtell", "mstdonquixote", "mstscheherazade", "mstalibaba", "mstsindbad", "mstaladdin", "mstapollon", "mstathena", "mstzeus", "msthera", "mstposeidon", "msthades", "mstares", "mstartemis", "msthermes", "mstdionysus", "mstdemeter", "mstpersephone", "msthestia", "mstaphrodite", "msteros", "mstpan", "mstnemesis", "mstavalon", "mstniraikanai", "mstshambhala", "msteden", "mstkarma", "msthorai", "mstakasha", "mstarcadia", "mstyomi", "mstkanaan", "mstapocalypse", "msteldorado", "mstcatastrophe", "mstmagmel", "msteschatology", "mstragnarok", "mstarmageddon", "mstashura", "mstfudomyo", "mstdaikokuten", "mstdaiitoku", "mstmarishiten", "msttaishakuten", "mstkongoyasha", "mstidaten", "mstenmaten", "mstnirvana", "mstdoom", "mstlubu", "mstbrutus", "mstmementomori", "mstjudas", "mstdevadatta", "mstkain", "msthakua", "mstidea", "mstantithese", "mstcomplex", "mstparadox", "mstkyokan", "mstlooselips", "mstvayne", "mstpotstirrer", "mststarburn", "mstdigen", "mstnoepital", "mstsavaille", "mstancoru", "mstscaretra", "mstaupolen", "mstgerm", "mstdismorpho", "mstpedio", "mstaikumo", "mstcorro", "mstkakagosek", "mstyubiregiri", "mstmamagoashi", "mstdokesokotori", "msthanarekogni", "mstdiquex", "mstvegetpara", "mstharbiseru", "mstcarnibe", "mstpredevior", "mstmurakusha", "mstkshanti", "mstsama", "mstabinibesha", "mstkaushidya", "mstaria", "mstserenade", "mstnocturne", "mstrequiem", "mstmoral", "mstkarna", "mstshringara", "mstcerevola", "mstfogirue", "mstconsaligio", "mstren", "mstaoi", "mstakira", "mstminami", "mstoragon", "mstaltragon", "mstkamui", "mstfenrirx", "mstvizela", "mstfoxmetal", "mstsirius", "mstharuma", "mstoshokun", "mstbenzaiten", "mstkiskill", "mstsatori", "mstklimt", "mstgekirin", "mstluminous", "mstjack", "mstshoki", "mstodenta", "mstmononoke", "mstonyankopon", "mstschrodinger", "mstkicho", "mstluna", "mstbabylon", "mstmemory", "mstsanzu", "mstalice", "mstagnamut", "mstagnamutx", "mstlancelotx", "mstpirika", "mstchihaya", "mstcharlemagne", "mstgenghis", "mstdeadrabbits", "msthaitoku", "mstwalpurgis", "mstnobunagax", "mstmiroku", "msttequila", "mstlily", "mstqueenbutterfly", "mstribbon", "mstromio", "msttampopo", "mstbabyark", "mstageha", "msturds", "mstoberon", "mstlovedly", "mstshion", "mstkulon", "msttakasugi", "mstnagakura", "msthotori", "mstjugemu", "mstunderworld", "mstmaxwell", "mstmito", "mstseiso", "mstpangu", "mstiroha", "mstarka", "mstgetsurei", "mstjekyll", "msttwoforall", "mstkhubilai", "mstjuzumaru", "mstshumatsu", "mstmerurun", "mststrike", "mstyabai", "mstexcalibur", "mstbinah", "mstbeethoven", "mstmozart", "pzdtyra", "pzdprescy", "pzdburakki", "pzdptera", "pzdspinon", "pzdvampire", "pzdlilith", "pzdechidna", "pzdseiren", "pzdalraune", "pzdangel", "pzdvalkyrie", "pzdfenrir", "pzdbahamut", "pzdifrit", "pzdleviathan", "pzdfafnir", "pzdshenlong", "pzdtiamat", "pzdgigantes", "pzdminerva", "pzdneptune", "pzdceres", "pzdvenus", "pzdhades", "pzdares", "pzdhermes", "pzdartemis", "pzdapollon", "pzdpersephone", "pzdhestia", "pzdthethys", "pzdchronos", "pzdastraea", "pzduranus", "pzdfrey", "pzdizun", "pzdfreya", "pzdthor", "pzdloki", "pzdkagutsuchi", "pzdyamata", "pzdsusanoo", "pzdamaterasu", "pzdtsukuyomi", "pzdameuzume", "pzdumisachi", "pzdkushinada", "pzdizanagi", "pzdookuninushi", "pzdhorus", "pzdisis", "pzdbastet", "pzdra", "pzdanubis", "pzdset", "pzdnut", "pzdosiris", "pzdhathor", "pzdnephthys", "pzdshiva", "pzdlakshmi", "pzdparvati", "pzdindra", "pzdvritra", "pzdkrishna", "pzdsarasvati", "pzdvishnu", "pzdganesha", "pzddurga", "pzdmichael", "pzdraphael", "pzdgabriel", "pzduriel", "pzdlucifer", "pzdrozuel", "pzdfamiel", "pzduel", "pzdariel", "pzdlumiel", "pzdbelial", "pzdamon", "pzdastaroth", "pzdbaal", "pzdlucifer2", "pzdleilan", "pzdkarin", "pzdmeimei", "pzdsakuya", "pzdhaku", "pzdyamatotakeru", "pzdandromeda", "pzdperseus", "pzdsonwukong", "pzdpandora", "pzdodysseus", "pzdtheseus", "pzdcaocao", "pzdsunquan", "pzdliubei", "pzddaqiao", "pzdlubu", "pzdkakouton", "pzdganning", "pzdmachao", "pzddiaochan", "pzdsimayi", "pzdyukimura", "pzdmotomori", "pzdmitsunari", "pzdkeiji", "pzdmitsuhide", "pzdkanetsugu", "pzdmotochika", "pzdinahime", "pzdnene", "pzdoichi", "pzdginchiyo", "pzdnohime", "pzdshingen", "pzdkenshin", "pzddate", "pzdnobunaga", "pzdhideyoshi", "pzdieyasu", "pzdnapoleon", "pzdcaesar", "pzdalexander", "pzdhannibal", "pzdcleopatra", "pzdjeanne", "pzdantares", "pzdalesha", "pzdspica", "pzdpollux", "pzdcastor", "pzddenebola", "pzdregulus", "pzdaldebaran", "pzdfudomyo", "pzddaiitoku", "pzdmarishiten", "pzdtaishakuten", "pzdkongoyasha", "pzdcuchulainn", "pzdscathach", "pzdlugh", "pzdmorrigan", "pzdbrigit", "pzdgilgamesh", "pzdenkidu", "pzdishtar", "pzdmarduk", "pzdfreyed", "pzdnidhogg", "pzdhanzo", "pzdfuma", "pzdsasuke", "pzdsaizo", "pzdgoemon", "pzdwisp", "pzdkelpie", "pzdtreant", "pzdpixie", "pzdwerewolf", "pzdshaitan", "pzdundine", "pzdsylph", "pzdgenia", "pzdthanatos", "pzdcarat", "pzdsilk", "pzdcameo", "pzdshangxiang", "pzdguanping", "pzdzeus", "pzdhera", "pzdathena", "pzdsatan", "pzdbelzebuth", "pzdizanami", "pzdmedjedra", "pzdheracles", "pzdwadatsumi", "pzdtakeminakata", "pzdsurt", "pzdnoah", "pzdthoth", "pzdsothis", "pzdsphinx", "pzdkaguya", "pzdamil", "pzdmephisto", "pzddiagoldos", "pzdsoniagran", "pzdshuten", "pzdhanuman", "pzdseraphis", "pzdagni", "pzdindigo", "pzdlegelonte", "pzdgrimoire", "pzdzhaoyun", "pzdouyu", "pzdzhangfei", "pzddaitengu", "pzdmyr", "pzdgainaut", "pzdlinathia", "pzdvolsung", "pzdscarlet", "pzdnordis", "pzdzerog", "pzdhel", "pzdheimdall", "pzdyamatsumi", "pzdtakemikazuchi", "pzdhephaestus", "pzdgranreverse", "pzdyormungandr", "pzdaegir", "pzddeus", "pzdyorozu", "pzdkhepri", "pzdrushana", "pzdzeusdios", "pzdzeusvulcan", "pzdzeusmercury", "pzdherais", "pzdheraurusu", "pzdherabeorc", "pzdherasowilo", "pzdsandalphon", "pzdzeushera", "pzdazazel", "pzdodin", "pzdmetatron", "pzdsonia", "pzdkali", "pzdurd", "pzdverdandi", "pzdskuld", "pzdfujin", "pzdraijin", "pzdamenominakanushi", "pzdkamimusubi", "pzdyog", "pzdney", "pzdcotton", "pzdilm", "pzdzuoh", "pzdgremory", "pzdsherias", "pzdeschamali", "pzdkaede", "pzdkanna", "pzdtiphon", "pzdbaldin", "pzddantalion", "pzdpaimon", "pzdatten", "pzdscheat", "pzdroots", "pzdjulie", "pzdelgenubi", "pzdideal", "pzdsuou", "pzdkiri", "pzdtardis", "pzdli", "pzdkuria", "pzdryune", "pzdsylvie", "pzdsalene", "pzdveroa", "pzdzela", "pzdmadoo", "pzdreeche", "pzdseina", "pzdryumei", "pzdmikage", "pzdnatsuru", "pzdphyllis", "pzdrosetta", "pzdatri", "pzdkaishu", "pzdeliza", "pzdmariel", "pzdvione", "pzdmion", "pzddrahl", "pzdshardra", "pzdtoytops", "pzdfelio", "pzdpiedra", "pzdhepdragon", "pzdnoadragon", "pzdgaiadragon", "pzdzeusdragon", "pzdheradragon", "jjkyuji", "jjkmegumi", "jjknobara", "jjkgojo", "jjksukuna", "jjkyuta", "jjkmaki", "jjktoge", "jjkpanda", "jjktodo", "jjknanami", "jjkmahito", "jjkgeto", "jjkchoso", "jjkieiri", "jjkyaga", "jjkmeimei", "jjkuiui", "jjkkusakabe", "jjkino", "jjkijichi", "jjknittaakari", "jjkmakimura", "jjktanabe", "jjkusami", "jjkkamo", "jjknishimiya", "jjkzeninmai", "jjkmiwa", "jjkmuta", "jjkmahoraga", "jjkhiguruma", "jjktoji", "jjkriko", "jjktengen", "jjkreggie", "jjktakaba", "jjkawasaka", "jjkjogo", "jjkdagon", "jjkhanami", "jjkgakuganji", "jjkhakari", "jjkutahime", "jjkgakuganji2", "jjknittaarata", "jjksuda", "jjklarue", "jjkmiguel", "jjknegi", "jjkhasabamimiko", "jjkhasabananako", "jjkshigemo", "jjkkumiya", "jjkkong", "jjkogami", "jjkorimoto", "jjkjogo2", "jjkhanami2", "jjkkenjaku", "jjkuraume", "jjkeso", "jjkkechizu", "jjkkoryu", "jjktamamo", "jjkyasohashi", "jjkkuroi", "jjktsukumo", "jjktsumiki", "jjkwasuke", "jjkjin", "jjksaori", "jjknaobito", "jjkogi", "jjkjinichi", "jjknaoya", "jjkranta", "jjkchojuro", "jjknobuaki", "jjkkashimo", "jjkkurusu", "jjkangel", "jjkishigori", "jjkuro", "jjkamai", "jjkdhruv", "jjkcharles", "jjkhazenoki", "jjkremi", "jjkhaba", "jjkdaido", "jjkmiyo", "jjkkirara", "jjkyorozu", "jjkhanyu", "jjkkurourushi", "jjkhari", "jjktakada", "jjkkozawa", "jjksasaki", "jjkiguchi", "jjkfumi", "jjkhaibara", "jjkyoshinojunpei", "jjkyoshinonagi", "jjkfurudate", "jjktakagi", "jjkrindo", "jjkyuki", "jjknagino", "jjkdivinedog", "jjknue", "jjkorochi", "jjkmaxelephant", "jjkrabbit", "jjkrounddeer", "jjkpiercingox", "jjktigerfuneral", "yyhyusuke", "yyhkuwabara", "yyhkurama", "yyhhiei", "yyhbotan", "yyhtoguro", "yyhgenkai", "yyhtoguroani", "yyhsensui", "yyhkeiko", "yyhkoenma", "yyhkarasu", "yyhbui", "yyhchu", "yyhjin", "yyhtouya", "yyhhagiri", "yyhshishiwakamaru", "yyhsuzuki", "yyhmitarai", "yyhitsuki", "yyhraizen", "yyhyomi", "yyhmukuro", "yyhatsuko", "yyhshizuru", "yyhyukina", "yyhtarukane", "yyhsakyo", "yyhkaito", "yyhkido", "yyhyanagisawa", "yyhmurota", "yyhkuromomotaro", "yyhrando", "yyhshigure", "yyhenma", "yyhrinku", "yyhroto", "yyhzeru", "yyhimajin", "yyhgaou", "yyhmakintaro", "yyhjuou", "yyhuraurashima", "yyhbyakko", "yyhseiryu", "yyhsuzaku", "yyhgenbu", "yyhkamiya", "yyhamanuma", "yyhmakihara", "yyhgouki", "yyhshura", "yyhenki", "yyhkokou", "yyhhokushin", "yyhshachi", "yyhkirin", "yyhootake", "yyhkoto", "yyhnatsume", "yyhsasuga", "yyhkujou", "yyhsaizou", "yyhsouketsu", "yyhshuu", "yyhtouou", "yyhjuri", "yyhruka", "yyhyouda", "yyhkara", "yyhseizan", "yyhnankai", "yyhtetsuzan", "yyhdenhou", "yyhen", "yyhryou", "yyhkai", "yyhrishou", "yyhakarenja", "yyhzakuro", "yyhnekobaba", "yyhsaotome", "yyhichigaki", "yyhtoboso", "yyhgama", "yyhbakken", "yyhbutajiri", "yyhmitamura", "yyhmomorenja", "yyhaorenja", "yyhkirenja", "yyhmidorenja", "yyhgatasubal", "yyhkairen", "yyhsanadakuroko", "yyhshokudatsu", "yyhhikariyoukai", "yyhakashi", "ssseiya", "ssshiryu", "sshyoga", "ssshun", "ssikki", "ssjabu", "ssban", "ssnachi", "ssgeki", "ssichi", "ssjune", "ssmarin", "ssshaina", "ssmisty", "ssbabel", "ssmoses", "ssasterion", "ssjamian", "ssdante", "sscapella", "ssalgol", "sssirius", "ssalgethi", "ssdio", "ssptolemy", "ssdaidalos", "ssorphee", "ssshiva", "ssagora", "ssarachne", "ssmu", "ssshion", "ssaldebaran", "sssaga", "sskanon", "ssdeathmask", "ssaiolia", "ssshaka", "ssdohko", "ssmilo", "ssaiolos", "ssshura", "sscamus", "ssaphrodite", "ssjango", "ssblackpegasus", "ssblackdragon", "ssblackandromeda", "ssblackswan", "ssblackphoenix", "ssdqthree", "ssritahoa", "sskenuma", "ssjido", "ssshinadekuro", "ssguilty", "ssposeidon", "ssthetis", "sssorrento", "ssbaian", "ssio", "sskasa", "ssisaac", "sskrishna", "sshades", "ncbkenji", "ncbkanna", "ncboccho", "ncbyukiji", "ncbyoshitsune", "ncbmaruo", "ncbmonchan", "ncbkeroyon", "ncbfukubee", "ncbtomodachi", "sshypnos", "ssthanatos", "sspandora", "ssrhadamanthys", "ssaiakos", "ssminos", "ssvalentine", "sssylphid", "ssgordon", "ssqueen", "sscharon", "ssrune", "sspharaoh", "ssrock", "ssivan", "ssphlegyas", "ssstand", "sszeros", "ssgiganto", "ssniobe", "ssmyu", "ssraimi", "sscube", "ssmills", "ssochs", "ssmarchino", "sshilda", "sssiegfried", "sshagen", "ssthor", "ssalberich", "ssfenrir", "sssyd", "ssbud", "ssmime", "zlnabooru", "zldarunia", "zlrauru", "zlmedli", "zlmakar", "zlravio", "zlhilda", "zlskullkid", "zlghirahim", "zlzant", "zlfi", "zlkass", "zlpaya", "zlhyruleking", "zlmarin", "zlhestu", "zlkilton", "zllinebeck", "zlgroose", "zlmineru", "zlsonia", "zlkafei", "zlanju", "zlezlo", "zlnayru", "zldin", "zldekutree", "zlgohma", "zlstalfos", "zltingle", "zlmask", "zldampe", "zlphantom", "zlgleeok", "zlmolduga", "zlvaati", "zldarknut", "zlironknuckle", "zlpoe", "zldekubaba", "zloctorok", "zlfarosh", "zlnaydra", "zldinraal", "zlgreatfairy", "zlvolvagia", "zlmorpha", "zltwinrova", "zlbongo", "zlkingdodongo", "zldarklink", "zlwizzrobe", "zlredead", "zlgibdo", "zlarmos", "zllikelike", "zlwallmaster", "zlmalon", "zltalon", "zlromani", "zlepona", "zlnavi", "zltatl", "zljabujabu", "zlbarinade", "zlgohma2", "zlskulltula", "zlstalchild", "zlkeese", "zldekuscrub", "zldorephan", "zltulin", "zljabun", "zldongera", "zlsenza", "zlrobbie", "zlmajora", "zlwolflink", "zlmarlon", "zlyiga", "zlyuga", "zldemise", "zlshadowlink", "zlbellum", "zlyona", "zlbeastganon", "zlcalamity", "zlhylia", "zlbud", "zlmaster", "zlkorok", "zlgerudo", "zlsoldier", "zlsheikah", "zlsprout", "zlzonai", "zlilia", "zlcolin", "zlrusl", "zltelma", "zlooccoo", "zldotour", "zlpostman", "zlgorman", "zljosha", "zlbolson", "zlstalhorse", "zlscout", "zlhelmaroc", "zlshadowbeast", "zlstalizalfos", "zlbubble", "zlagitha", "zlbeedle", "zlgonzo", "zlniko", "zlkomali", "zlvaloo", "zlscarecrow", "zlfairyqueen", "zllanayru", "zlordin", "zlfirone", "zleldin", "zltarin", "zlbowwow", "zljolene", "zlbiggoron", "zlsuppa", "zlastor", "zlredlion", "zlcremia", "zlgiant", "zlkaepora", "zlnightmare", "zlagahnim", "zlonox", "zlveran", "zlciela", "zllana", "zlcia", "zlvolga", "zlwizzro", "zlsahasrahla", "zltri", "zllinkle", "zlwindfish", "zlmikau", "zldarmani", "zllulu", "zlmoldoa", "zlgufu", "zlfado", "zlfarore", "zlralph", "zlambi", "zlulrira", "zlmoldome", "zltorreruf", "zlmuzu", "zlingo", "zlmido", "zlkamaro", "zlhena", "zlrichard", "zlmeowmeow", "zlsymin", "zltauro", "zlreede", "zlpipit", "zlkarane", "zlgaepora", "zldodongo", "zltektite", "zlfortune", "zldongero", "zlkoume", "zlkotake", "zlzora", "zligos", "zlpamela", "zlaveil", "zlbeaver", "zlgaro", "zlmambo", "zlmaggie", "zlsalvatore", "zloceanking", "zlashei", "zlheroshade", "zldarkhammer", "zllevias", "zlsaria", "zlaryll", "zlpura", "zlteba", "zlsidon", "zlkohga", "zldarbus", "zlilari", "zllynel", "zlmoblin", "zlchuchu", "zlguardian", "zlhinox", "zlbigokuta", "zlcocco", "zlmoe", "zlyunobo", "zlgoht", "zlsharp", "zldekuking", "zldekuprincess", "zlorca", "zltwinmold", "zlodolwa", "zlwart", "zlkeeta", "zlpoesisters", "zldinolfos", "zlaeralfos", "zlgomess", "zlbaba", "zlflat", "zlblind", "zlbeamos", "zlfloormaster", "zlfreezard", "zlmoonchild", "zlmercari", "zlgentari", "zlfestari", "zlibreri", "zltartnack", "zlsheikahtower", "zlparaglider", "zlultrahand", "zljonari", "zlhylianshield", "zlhookshot", "mkmameko", "mkkomachi", "mkmero", "mktabi", "frfrieren", "frfern", "frstark", "frhimmel", "frheiter", "freisen", "frflamme", "frserie", "frqual", "fraura", "frlinie", "frdraht", "frlugner", "frdenken", "frubel", "frwirbel", "frsein", "frkanne", "frlawine", "frrichter", "frlaufen", "freher", "frgenau", "frmethode", "frland", "frscharf", "frlernen", "frmacht", "frsolitaire", "frgluck", "fredel", "frkraft", "frwolf", "frgrausam", "frspiegel", "frfalsch", "frschlacht", "frbose", "frrivale", "frtot", "frton", "frsense", "frburg", "frzart", "frdunste", "frblei", "frvoll", "frlineal", "frschritt", "frrevolte", "frlange", "frlowe", "friris", "frroutine", "frclematis", "frrolle", "frwehrlos", "frkreis", "frfruh", "frwahrheit", "frfrase", "frkiesel", "frkanone", "frneu", "frweg", "frradar", "frstolz", "frlekture", "frewig", "frbasalt", "frschreck", "frminus", "frlager", "frgrau", "frgranat", "frorden", "frminami", "frwirt", "frmut", "frgabel", "frlecker", "frfass", "frnorm", "frgehen", "frdach", "frarmee", "frhemon", "frzorida", "fryun", "frmilliarde", "frgoddess", "frmaou", "frkennomazoku", "frkoutei", "frrera", "frgenei", "frkoukyouryuu", "frnageru", "frirebun", "frkekuse", "frtorute", "frbonbon", "frkuhen", "frousama", "frsennorumu", "frarumehaku", "frmahouten", "frwaarujoudai", "frgurantsusonchou", "frgazere", "frturknoufu", "frturkyakusouka", "frmugiwara", "frgurantsupanya", "frwaarueihei", "frwaarumaster", "frengshounin", "frmazokusonchou", "frguranatoshinpu", "frguranatoniwashi", "pkhukasumi", "pkhutakeshi", "pkhushirona", "pkhudande", "pkhuririe", "pkhukibana", "pkhumarnie", "pkhuhop", "pkhunemona", "pkhubotan", "pkhuarven", "pkhubrendan", "pkhuharuka", "pkhugloria", "pkhugrusha", "pkhukieran", "pkhucarmine", "pkhulance", "pkhumikan", "pkhualder", "pkhughetsis", "pkhudiantha", "pkhukukui", "pkhuokido", "pkhudaigo", "pkhumikuri", "pkhusakaki", "pkhuen", "pkhuguzma", "pkhukorrina", "pkhururina", "pkhusaito", "pkhuomodaka", "pkhuhassaku", "pkhuchiri", "pkhumatsuba", "pkhuheren", "pkhunorman", "pkhusycamore", "pkhupiers", "pkhuopal", "pkhularry", "pkhuclair", "pkhuwhitney", "pkhufalkner", "pkhubugsy", "pkhujanine", "pkhuchuck", "pkhukaren", "pkhuwill", "pkhudrake", "pkhurowan", "pkhubirch", "pkhuararagi", "pkhubell", "pkhuwally", "pkhuzinnia", "pkhupryce", "pkhublaine", "pkhusurge", "pkhuerika", "pkhusabrina", "pkhukoga", "pkhulorelei", "pkhubruno", "pkhuskyla", "pkhuelesa", "pkhunanu", "pkhumilo", "pkhumagnolia", "pkhusonia", "pkhuagatha", "pkhuphoebe", "pkhulana", "pkhukamado", "pkhumustard", "pkhuhau", "pkhugladion", "pkhumolayne", "pkhukabu", "pkhuallister", "pkhubede", "pkhuavery", "pkhuklara", "pkhurose", "pkhuoleana", "pkhypeony", "pkhuhala", "pkhuolivia", "pkhuhapu", "pkhugordie", "pkhumelony", "pkhuadaman", "pkhuirida", "pkhubrassius", "pkhuiono", "pkhukaty", "pkhutulip", "pkhuryme", "pkhuturo", "pkhusada", "pkhubarry", "pkhucalem", "pkhutierno", "pkhushauna", "pkhutrevor", "pkhucalaba", "pkhukofu", "pkhudendra", "pkhuacerola", "pkhukahili", "pkhupoppy", "pkhulacey", "pkhuvolo", "pkhulaventon", "pkhumina", "pkhucaitlin", "pkhuvalerie", "pkhuwinona", "pkhuflannery", "pkhuroxanne", "pkhuroark", "pkhugardenia", "pkhumaylene", "pkhuvolkner", "pkhufantina", "pkhucandice", "pkhuaaron", "pkhubertha", "pkhuflint", "pkhulucian", "pkhuelm", "pkhuclay", "zlbigpoe", "zlsakurada", "zlerror", "zlraurutotk", "zljovani", "zlgrandma", "zlsmith", "zlhetsu", "zlpenn", "zlrutela", "zlqueengibdo", "zlbug", "zlfrox", "zlstalmaster", "zlgoronelder", "zlbubbulfrog", "zlsaki", "zlganondorftotk", "zlterrako", "zlkarga", "zlshad", "zlgustaf", "zlricky", "zldimitri", "zltracy", "zlthunderbird", "zlhelmethead", "zlleaf", "zlkurow", "zlmalo", "zlalfonzo", "zlbarnes", "dqm3lycanto", "dqm3matango", "dqm3oomedama", "dqm3merman", "dqm3silverdevil", "dqm3shinigami", "dqm3skullgon", "dqm3anklehorn", "dqm3demonpot", "dqm3evilturtle", "dqm3seagolem", "dqm3queenslime", "dqm3dhuran", "dqm3baramoszombie", "dqm3shinryu", "dqm3ramia", "dqm4slimeemperor", "dqm4slimemadura", "dqm4darkslime", "dqm4darkking", "dqm4baalzebub", "dqm4dragongaia", "dqm4goldengolem", "dqm4goldentotem", "dqm4wightking", "dqm4dragonrider", "dqm4hitokuisaberu", "dqm4abarezaru", "dqm4demonking", "dqm4majimatango", "dqm4kingmerman", "dqm4dragonzombie", "dqm5metalkaiser", "dqm5slimestack", "dqm5darkslimeknight", "dqm5bebil", "dqm5killerdemon", "dqm5minidemon", "dqm5skulldon", "dqm5dragoncorpse", "dqm5titanis", "dqm5kong", "dqm5killerape", "dqm5mantigor", "dqm5shadowslime", "dqm5mermandine", "dqm5killingmachine2", "dqm5hellcrusher", "dqm6deathpriest", "dqm6balzack", "dqm6metalkaiserslime", "dqm6killingmachine3", "dqm6konghead", "dqm6muscleutan", "dqm6snowape", "dqm6mandrill", "dqm6baboon", "dqm6hibabango", "dqm6greatmerman", "dqm6zaban", "dqm6kingminidemon", "dqm6babygoyle", "dqm6babydevil", "dqm6smalldead", "dqm7gigademon", "dqm7gemon", "dqm7jamirus", "dqm7shinigami", "dqm7mummy", "dqm7hocuschimera", "dqm7snowbird", "dqm7infernalarmour", "dqm7walkingcorpse", "dqm7drohldrone", "dqm7bloodyhand", "dqm7drackyma", "dqm7clockworkcuckoo", "dqm7greatcrow", "dqm7cosmicchimera", , "dqm8heavyhood", "dqm8shadow", "dqm8funghoul", "dqm8ravenlunatic", "dqm8megazarock", "dqm8heyedra", "dqm8guaardvark", "dqm8demonatarms", "dqm8hadesknight", "dqm8deathhole", "dqm8shade", "dqm8lostsoul", "dqm8metalscorpion", "dqm8mummyboy", "dqm8scorpion", "dqm8liegelizard", "dqm9gigalumph", "dqm9magicarmour", "dqm9hellnino", "dqm9wyverndog", "dqm9cloudsurfer", "dqm9stumpchamp", "dqm9kingcureslime", "dqm9devilroad", "dqm9valencia", "dqm9floatocopier", "dqm9gargoyle", "dqm9freezingfog", "dqm9lowdjinks", "dqm9armlion", "dqm9devilmoth", "dqm9livingstatue", "dqm10sorrowgiant", "dqm10darkgizmo", "dqm10cumulusrex", "dqm10horsedevil", "dqm10samigina", "dqm10barbarossa", "dqm10pocuspoppet", "dqm10terracotta", "dqm10drakeslime", "dqm10livingicestatue", "gs1tir", "gs1gremio", "gs1ted", "gs1viktor", "gs1flik", "gs1riou", "gs2jowy", "gs2nanami", "gs2luc", "gs2odessa", "gs2camus", "gs2mina", "gs2sheena", "gs2leon", "gs2shu", "gs2clive", "gs2georg", "gs2kiba", "gs2ridley", "gs2eilie", "gs2bob", "gs2joshua", "gs3leknaat", "gs3kasumi", "gs3teo", "gs3milich", "gs3luca", "gs3miklotov", "gs3karen", "gs3hugo", "gs3chris", "gs3geddoe", "gs3lazlo", "gs3snowe", "gs3mizuki", "gs3freyjadour", "gs3lyon", "gs3miakis", "gs4futch", "gs4yuber", "gs4neclord", "gs4sarah", "gs4lucia", "gs4jeane", "gs4viki", "gs4oboro", "gs4kyle", "gs4sialeeds", "gs4lymsleia", "gs4elenor", "gs4kika", "gs4lino", "gs4anita", "gs4tengaar", "gs5pesmerga", "gs5sierra", "gs5kahn", "gs5hix", "gs5valeria", "gs5flare", "gs5albert", "gs5sasarai", "gs5zerase", "gs5lucretia", "gs5ferid", "gs5arshtat", "gs5humphrey", "gs5milia", "gs5windy", "gs5mathiu", "gs6sonia", "gs6kasim", "gs6lepant", "gs6cleo", "gs6pahn", "gs6apple", "gs6hauser", "gs6elza", "gs6caesar", "gs6thomas", "gs6nash", "gs6aila", "gs6setsu", "gs6galleon", "gs6raja", "gs6lorelai", "gs7millie", "gs7camille", "gs7kai", "gs7kwanda", "gs7ain", "gs7allen", "gs7glenshiel", "gs7klaus", "gs7jess", "gs7teresa", "gs7gilbert", "gs7salome", "gs7cecil", "gs7piccolo", "gs7zweig", "gs7killey", "gs8bahram", "gs8zahhak", "gs8silva", "gs8juan", "gs8maximillian", "gs8kirkis", "gs8stallion", "gs8crowley", "gs8meg", "gs8rikimaru", "gs8chaco", "gs8percival", "gs8borus", "gs8kenji", "gs8juppo", "gs8mazus", "gs9sylvina", "gs9yamkoo", "gs9emilia", "gs9mamie", "gs9sancho", "gs9fred", "gs9alenia", "gs9dolph", "gs9gizel", "gs9marscal", "gs9jidan", "gs9dilber", "gs9roc", "gs9katarina", "gs9nikea", "gs9norma", "gs10sharon", "gs10eikei", "gs10hans", "gs10rico", "gs10kimberly", "gs10yugo", "gs10ernst", "gs10maha", "gs10childerich", "gs10belcoot", "gs10orok", "gs10sagiri", "gs10dinn", "gs10genshu", "gs10bolgan", "gs10nina", "gtxcurly", "gtxtanner", "gtxkamb", "gtxleon", "gtxking", "gtxdice", "gtxsam", "gtxvictor", "gtxmercedes", "gtxumberto", "gtxmitch", "gtxjezz", "gtxcandy", "gtxbj", "gtxauntie", "gtxsteve", "gtxdoris", "gtxblack", "gtxgonzalez", "gtxhillary", "gtxshrub", "gtxkelly", "gtxcam", "gtxpsycho", "gtxhanson", "gtxjethro", "gtxdwaine", "gtxrichards", "gtxteal", "gtxharry", "gtxlee", "gtxpierre", "gtxpercy", "gtxwilly", "gtxalberto", "gtxpepe", "gtxrico", "gtxted", "gtxfranco", "gtxdawson", "gtxcharlie", "gtxpedro", "gtxpearson", "gtxgriffin", "gtxmarcus", "gtxnick", "gtxzeppelin", "gtxdick", "gtxdicktanner", "gtxcougar", "gtxbanco", "gtxcandyagent", "gtxstreetleader", "gtxogloc", "gtxjizzy", "gtxtbone", "gtxzero", "gtxmaccer", "gtxemmet", "gtxranfali", "gtxsnakehead", "gtxhernandez", "gtxsindacco", "gtxreece", "gtxdenise", "gtxmillie", "gtxhelena", "gtxkatie", "gtxmichelle", "gtxbarbara", "gtxalan", "gtxandre", "gtxbdup", "gtxbenny", "gtxbettina", "gtxberkley", "gtxbigbear", "gtxbigpoppa", "gtxbogman", "gtxfuhrberger", "gtxmadddogg", "gtxsuximu", "gtxbeverly", "gtxbrianjohnson", "gtxguppy", "gtxkane", "gtxlittleweasel", "gtxlittlelion", "gtxjose", "gtxfreddy", "gtxderek", "gtxwhittaker", "gtxmikeleone", "gtxtony", "gtxsilverman", "gtxgal", "dqm11golem", "dqm11killerpanther", "dqm11hoimislime", "dqm11archdemon", "dqm11gigantes", "dqm11slimeknight", "dqm11bubbleslime", "dqm11magician", "dqm11chimera", "dqm11metalhunter", "gonaishin", "pzd2koshumaru", "pzd2darkknight", "pzd2diara", "pzd2manticore", "pzd2ena", "pzd2demonias", "pzd2dotzeus", "pzd2dotthera", "pzd2machinezeus", "pzd2machinehera", "pzd2machineathena", "pzd2orpharion", "pzd2enoch", "pzd2grato", "pzd2wallace", "pzd2amunel", "gb2bahamut", "gb2protobahamut", "gb2beelzebub", "gb2fediel", "gb2blackknight", "gb2orchis", "gb2alec", "gb2helnar", "gb2aristera", "gb2wilnas", "gb2galleon", "gb2wamdus", "gb2luwoh", "gb2michael", "gb2raphael", "gb2uriel", "sv2hiro", "sv2lucia", "sv2mimori", "sv2kazuki", "sv2kai", "sv2alice", "sv2leon", "sv2light", "sv2subaru", "sv2albert", "sv2cerberus", "sv2orchis", "sv2titania", "sv2zecilwenshe", "sv2munyar", "sv2grea", "sv3aether", "sv3daria", "sv3filene", "sv3tsubasa", "sv3seira", "sv3itsuki", "sv3vincent", "sv3fleauesse", "sv3tsukikage", "sv3cornelius", "sv3alicia", "sv3lilium", "sv3maura", "sv3seiya", "sv3ren", "sv3andrea", "sv4haruma", "sv4mikado", "sv4ryuga", "sv4shion", "sv4marguerite", "sv4takuma", "sv4hina", "sv4galmieux", "sv4sinciro", "sv4nio", "sv4valdain", "sv4aenea", "sv4shinobu", "sv4tatsumi", "sv4kandima", "sv4imari", "sv5kaguya", "sv5warden", "sv5belial", "sv5dreizehn", "sv5fuwari", "sv5shymm", "sv5gildaria", "sv5adahime", "sv5vampy", "sv5ceres", "sv5jeanne", "sv5fafnir", "sv5olivier", "sv5unkei", "sv5magachiyo", "sv5aisha", "sv6ewiyar", "sv6barbaros", "sv6zoe", "sv6lumiore", "sv6noinhowell", "sv6rapidhat", "sv6sephie", "sv6velharia", "sv6milaria", "sv6eudie", "sv6mordecai", "sv6astaroth", "sv6hector", "sv6elana", "sv6alice", "sv6kagemitsu", "sv7ginsetsu", "sv7yuzuki", "sv7kuon", "sv7rola", "sv7santateresa", "sv7omnis", "sv7ladica", "sv7marwynn", "sv7lapis", "sv7valnareik", "sv7rulenye", "sv7aragavy", "sv7aurelia", "sv7darkjeanne", "sv7moonalmirage", "sv7liza", "sv8milteo", "sv8gilnelise", "sv8zirnitra", "sv8mjerrabaine", "sv8izudia", "sv8octrice", "sv8raio", "sv8celia", "sv8sahaquiel", "sv8lucifer", "sv8ancientelf", "sv8cassiopeia", "sv8lococo", "sv8belphegor", "sv8alexiel", "sv8grimnir", "sv9yurius", "sv9ishmir", "sv9gabriel", "sv9flauros", "sv9baphomet", "sv9gabrielgb", "sv9anila", "sv9tina", "sv9karen", "sv9marie", "sv9noah", "sv9sturm", "sv9ejelly", "sv9gaine", "sv9mimlemel", "sv9arsha", "sv10rosine", "sv10karva", "sv10hazen", "sv10eso", "sv10tyre", "sv10veritore", "sv10daetta", "sv10jj", "sv10maim", "sv10owen", "sv10cailana", "sv10ulamnuran", "sv10claudia", "sv10almeida", "sv10vanzza", "sv10lacoiffe", "sv11karteira", "sv11milleore", "sv11sahlilao", "sv11galadar", "sv11redluck", "sv11vidal", "sv11drachrist", "sv11weldor", "sv11raguel", "sv11eldorado", "sv11mcboo", "sv11mummie", "sv11witchie", "sv11mcnuggula", "sv11monster", "sv11pumpkin", "sv12ezecrain", "sv12sarya", "sv12barawa", "sv12dorothy", "sv12ryan", "sv12kihar", "sv12kluey", "sv12elta", "sv12astell", "sv12sig", "sv12leona", "sv12mariah", "sv12philosophia", "sv12johan", "sv12zaza", "sv12ludmilla", "junpei", "fuuka", "mitsuru", "akihiko", "shinjiro", "yukari", "scp2bigfoot", "scp2season", "scp2deus", "scp2bride", "scp2witch", "scp2nameless", "scp2eel", "scp2nines", "scp2taboo", "scp2admin", "scp2crow", "scp2light", "scp2goc", "scp2fifth", "scp2sarkic", "scp2gate", "scp3dragons", "scp3deer", "scp3factory", "scp3daybreak", "scp3alexylva", "scp4scarlet", "scp4spiral", "scp4sheaf", "scp4proto", "scp4lock", "scp4swann", "scp4anderson", "scp4ambrose", "scp4chicago", "scp4nobody", "scp4kondraki", "scp4strelnikov", "scp4o501", "scp4o505", "scp4o511", "scp4o513", "pk2titan", "pk2flutter", "pk2porquillion", "pk2masterhop", "pk2bloomcap", "pk2groovy", "pk2foolix", "pk2grubchucker", "pk2longdumple", "pk2armurk", "pk2cottonade", "pk2drake", "pk2schnauz", "pk2donbergman", "pk2nelle", "pk2yorke", "pk3shearwig", "pk3slurker", "pk3scorch", "pk3francois", "pk3dalmo", "pk3pitunia", "pk3puddle", "pk3sheeba", "pk3kaia", "pk3muggs", "pk3dash", "pk3jin", "pk3chewy", "pk3molly", "pk3chet", "pk3grace", "pk4kingsly", "pk4sy", "pk4mika", "pk4osa", "pk4frise", "pk4keesh", "pk4vonda", "pk4twyla", "pk4bernise", "pk4horatio", "pk4sammy", "pk4wolfgang", "pk4corgwin", "pk4toxstool", "pk4shock", "pk4freeze", "tgkaneki", "tgtouka", "tgyoshimura", "tgnishiki", "tgtsukiyama", "tgrize", "tghide", "tgyomo", "tgamon", "tgmado", "mdn2corny", "mdn2firstclass", "mdn2drummer", "mdn2sarge", "mdn2sparky", "mdn2rocker", "mdn2volley", "mdn2boomerang", "mdn2cowpoke", "mdn2snorkel", "mdn2cactus", "mdn2tika", "apluc", "tg2hinami", "tg2ryoko", "tg2kaya", "tg2koma", "tg2itori", "tg2uta", "tg2niko", "tg2yamori", "tg2takizawa", "tg2akira", "tg3shinohara", "tg3suzuya", "tg3eto", "tg3tatara", "tg3noro", "tg3arima", "tg3ayato", "tg3kuro", "tg3shiro", "tg3matsuri", "heavypokey", "fgorikyu", "myakumyaku", "atluscuchulainn"];
+      const gen: GeneratedCard = {
+        name: name.slice(0, 24),
+        epithet: f.epithet.slice(0, 12),
+        classId: pickEnum(f.classId, AI_CLASS_IDS, "monster"),
+        elementId:
+          AI_ELEMENT_ALIASES[f.elementId] ??
+          (["fire", "water", "wind", "thunder", "light", "dark", "normal", "flame", "metal", "lovely", "horror", "battle", "faker", "creepy", "dragon", "earth", "ice"].includes(f.elementId)
+            ? f.elementId
+            : "normal"),
+        rarity: f.rarity,
+        // Imported HP arrives on the previous bands' scale (or
+        // already renewed): remap it into the renewed bands
+        // (LR/SPLR 2500-3000, others 800-1100), keeping any value
+        // that already sits inside its band.
+        hp: remapStoredHp(f.hp, f.rarity),
+        atk,
+        intel: atk,
+        def: 10,
+        spd: clampInt(f.spd, 1, 80),
+        skill1Name: f.skill1Name.slice(0, 24),
+        skill1Power: clampInt(f.skill1Power, 0, name === "サイタマ" ? 1000 : 300),
+        skill1Desc: f.skill1Desc ? f.skill1Desc.slice(0, 60) : null,
+        skill1Element:
+          AI_ELEMENT_ALIASES[f.skill1Element] ??
+          (["fire", "water", "wind", "thunder", "light", "dark", "normal", "flame", "metal", "lovely", "horror", "battle", "faker", "creepy", "dragon", "earth", "ice"].includes(f.skill1Element)
+            ? f.skill1Element
+            : f.elementId),
+        skill2Name: f.skill2Name.slice(0, 24),
+        skill2Power: clampInt(f.skill2Power, 0, name === "サイタマ" ? 1000 : 300),
+        skill2Desc: f.skill2Desc ? f.skill2Desc.slice(0, 60) : null,
+        skill2Element:
+          AI_ELEMENT_ALIASES[f.skill2Element] ??
+          (["fire", "water", "wind", "thunder", "light", "dark", "normal", "flame", "metal", "lovely", "horror", "battle", "faker", "creepy", "dragon", "earth", "ice"].includes(f.skill2Element)
+            ? f.skill2Element
+            : f.elementId),
+        abilityName: f.abilityName ? f.abilityName.slice(0, 24) : null,
+        abilityDesc: f.abilityDesc ? f.abilityDesc.slice(0, 60) : null,
+        subElementId:
+          f.subElementId &&
+          ["fire", "water", "wind", "thunder", "light", "dark", "normal", "flame", "metal", "lovely", "horror", "battle", "faker", "creepy", "dragon", "earth", "ice"].includes(f.subElementId)
+            ? f.subElementId
+            : null,
+        appearance: {
+          form: pickEnum(f.appearance.form ?? "", AI_FORMS, formForName(name)),
+          ...(f.appearance.species && knownSpecies.includes(f.appearance.species)
+            ? { species: f.appearance.species }
+            : {}),
+          skin: color(f.appearance.skin, "#f2c79b"),
+          hairStyle: clampInt(f.appearance.hairStyle, 0, 9),
+          hair: color(f.appearance.hair, "#3a2a1a"),
+          primary: color(f.appearance.primary, "#5a5a72"),
+          secondary: color(f.appearance.secondary, "#5a5a72"),
+          accent: color(f.appearance.accent, "#c8ccd8"),
+          headgear: pickEnum(f.appearance.headgear, AI_HEADGEAR, "none" as (typeof AI_HEADGEAR)[number]),
+          weapon: pickEnum(f.appearance.weapon, AI_WEAPONS, "none" as (typeof AI_WEAPONS)[number]),
+          back: pickEnum(f.appearance.back, AI_BACKS, "none" as (typeof AI_BACKS)[number]),
+          eye: color(f.appearance.eye, "#20242e"),
+        },
+        scene: {
+          bgTop: color(f.scene.bgTop, "#232c4a"),
+          bgBottom: color(f.scene.bgBottom, "#0a0f24"),
+          pattern: f.scene.pattern,
+          effect: f.scene.effect,
+          effectColor: color(f.scene.effectColor, "#c8ccd8"),
+        },
+      };
+      const row = await insertGenerated(ctx, gen);
+      ctx.invalidateQueries();
+      return { card: await toCard(ctx, row), alreadyOwned: false, cpGained: await awardCp(ctx, row.rarity) };
+    },
+  }),
+
+  listCards: defineAction({
+    description: "Lists every collected card, newest first.",
+    request: z.object({}),
+    response: z.object({ cards: z.array(cardSchema) }),
+    async handler(ctx) {
+      const db = ctx.db<typeof schema>();
+      const rows = await db
+        .select()
+        .from(schema.cards)
+        .orderBy(desc(schema.cards.id));
+      return { cards: await Promise.all(rows.map((r) => toCard(ctx, r))) };
+    },
+  }),
+
+  listDecks: defineAction({
+    description:
+      "Lists the player's named decks (each up to three monster cards and three item cards, in deployment order), newest first. Card ids that no longer exist in the collection are dropped from the answer.",
+    request: z.object({}),
+    response: z.object({
+      decks: z.array(
+        z.object({
+          id: z.number(),
+          name: z.string(),
+          cardIds: z.array(z.number()),
+          itemIds: z.array(z.number()),
+          updatedAt: z.string(),
+        }),
+      ),
+    }),
+    async handler(ctx) {
+      const db = ctx.db<typeof schema>();
+      const rows = await db
+        .select()
+        .from(schema.decks)
+        .orderBy(desc(schema.decks.id));
+      const owned = new Map(
+        (await db.select({ id: schema.cards.id, classId: schema.cards.classId }).from(schema.cards)).map(
+          (c) => [c.id, c.classId] as const,
+        ),
+      );
+      const parseIds = (raw: string, wantItem: boolean): number[] => {
+        try {
+          const v = JSON.parse(raw) as unknown;
+          if (!Array.isArray(v)) return [];
+          return v
+            .filter((x): x is number => typeof x === "number" && owned.has(x))
+            .filter((x) => (owned.get(x) === "item") === wantItem)
+            .slice(0, 3);
+        } catch {
+          return [];
+        }
+      };
+      return {
+        decks: rows.map((r) => ({
+          id: r.id,
+          name: r.name,
+          cardIds: parseIds(r.cardIds, false),
+          itemIds: parseIds(r.itemIds, true),
+          updatedAt: r.updatedAt.toISOString(),
+        })),
+      };
+    },
+  }),
+
+  saveDeck: defineAction({
+    description:
+      "Creates a named deck, or updates the deck with the given id: up to three monster cards and three item cards from the collection, in deployment order.",
+    request: z.object({
+      id: z.number().int().positive().optional(),
+      name: z.string().trim().min(1).max(40),
+      cardIds: z.array(z.number().int().positive()).max(3),
+      itemIds: z.array(z.number().int().positive()).max(3),
+    }),
+    response: z.object({ id: z.number() }),
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      const owned = new Map(
+        (await db.select({ id: schema.cards.id, classId: schema.cards.classId }).from(schema.cards)).map(
+          (c) => [c.id, c.classId] as const,
+        ),
+      );
+      const clean = (ids: number[], wantItem: boolean): number[] =>
+        [...new Set(ids)]
+          .filter((x) => owned.has(x) && (owned.get(x) === "item") === wantItem)
+          .slice(0, 3);
+      const values = {
+        name: args.name,
+        cardIds: JSON.stringify(clean(args.cardIds, false)),
+        itemIds: JSON.stringify(clean(args.itemIds, true)),
+        updatedAt: new Date(),
+      };
+      if (args.id != null) {
+        const updated = await db
+          .update(schema.decks)
+          .set(values)
+          .where(eq(schema.decks.id, args.id))
+          .returning({ id: schema.decks.id });
+        if (!updated[0]) throw new Error("そのデッキはない");
+        ctx.invalidateQueries();
+        return { id: updated[0].id };
+      }
+      const inserted = await db
+        .insert(schema.decks)
+        .values(values)
+        .returning({ id: schema.decks.id });
+      const row = inserted[0];
+      if (!row) throw new Error("デッキの保存に失敗しました");
+      ctx.invalidateQueries();
+      return { id: row.id };
+    },
+  }),
+
+  deleteDeck: defineAction({
+    description: "Deletes one named deck by id. The cards in it stay in the collection.",
+    request: z.object({ id: z.number().int().positive() }),
+    response: z.object({ ok: z.literal(true) }),
+    async handler(ctx, args): Promise<{ ok: true }> {
+      const db = ctx.db<typeof schema>();
+      await db.delete(schema.decks).where(eq(schema.decks.id, args.id));
+      ctx.invalidateQueries();
+      return { ok: true };
+    },
+  }),
+
+  deleteCard: defineAction({
+    description: "Removes one card from the collection by id.",
+    request: z.object({ id: z.number().int().positive() }),
+    response: z.object({ ok: z.literal(true) }),
+    async handler(ctx, args): Promise<{ ok: true }> {
+      const db = ctx.db<typeof schema>();
+      await db.delete(schema.cards).where(eq(schema.cards.id, args.id));
+      ctx.invalidateQueries();
+      return { ok: true };
+    },
+  }),
+
+  createEnemy: defineAction({
+    description:
+      "Generates three enemy fighters whose combined strength matches the player's party (1-3 cards), without saving them. CPU battles field only wild enemies — SP / SPLR cards are strictly banned there, even against an SPLR party (answered with stronger stat scaling instead). League and random battles field fixed characters that carry a real generated illustration (never the procedural-sprite wild monsters), can field special picks including サイタマ (who leaves at battle start), and answer an SPLR party with a strong high-rarity team — SPLR capped at one per CPU team in every mode.",
+    request: z.object({
+      cardIds: z.array(z.number().int().positive()).min(1).max(3),
+      seed: z.number().int().min(0),
+      mode: z.enum(["cpu", "league", "random", "custom"]).optional(),
+    }),
+    response: z.object({ enemies: z.array(fighterSchema).length(3) }),
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      const power = (s: { hp: number; atk: number; spd: number }) =>
+        s.hp / 4 + s.atk + s.spd;
+      let partyPower = 0;
+      let splrCount = 0;
+      for (const id of args.cardIds) {
+        const rows = await db
+          .select()
+          .from(schema.cards)
+          .where(eq(schema.cards.id, id))
+          .limit(1);
+        if (!rows[0]) throw new Error("カードが見つかりません");
+        if (rows[0].rarity === "splr") splrCount++;
+        partyPower += power(rows[0]);
+      }
+      // SPLR cards deploy only one per party.
+      if (splrCount > 1) throw new Error("SPLRカードは1枚だけ出陣できます");
+
+      // The CPU team rules, strictly:
+      // - CPU対戦 never fields SP / SPLR cards. No exceptions —
+      //   not even as an answer to the player's SPLR (there the
+      //   reply is stronger stat scaling, below, with ordinary
+      //   wild enemies). Every illustrated fixed character is
+      //   SP or SPLR rarity, so this mode cannot use the
+      //   illustrated pool at all.
+      // - リーグ対戦 / ランダム対戦 may field special picks
+      //   (サイタマ included; he leaves at battle start) and
+      //   answer an SPLR party in kind — but SPLR is capped at
+      //   one per CPU team in every mode.
+      const playerHasSplr = splrCount > 0;
+      const specialChance =
+        args.mode === "cpu"
+          ? 0
+          : playerHasSplr
+            ? 1
+            : args.mode === "league"
+              ? 0.45
+              : 0.3;
+      // Deterministic 0..1 rolls from the battle seed, so a given
+      // seed always produces the same enemy team.
+      const rollFor = (salt: number) => {
+        let h = (args.seed ^ Math.imul(salt, 0x9e3779b9)) >>> 0;
+        h = Math.imul(h ^ (h >>> 15), 0x85ebca6b) >>> 0;
+        h ^= h >>> 13;
+        return (h >>> 0) / 4294967296;
+      };
+
+      const usedNames = new Set<string>();
+      // SPLR is capped at one per team — for the CPU too,
+      // strictly: once an SPLR takes a slot, no later slot
+      // may resolve to an SPLR, however the rolls fall.
+      let cpuSplrUsed = false;
+      const enemies = [];
+      for (let i = 0; i < 3; i++) {
+        let seed = args.seed + i * 7919;
+        let name: string;
+        let gen: GeneratedCard;
+        let specialPick: { name: string; gen: GeneratedCard } | null = null;
+        if (rollFor(1000 + i) < specialChance) {
+          // A fixed special character takes this slot.
+          if (playerHasSplr) {
+            // The player fielded an SPLR: answer in kind.
+            // Hunt the special pool for an SPLR of our own
+            // (Saitama excluded - he would walk out at battle
+            // start), falling back to the first SP the rolls
+            // offer, so the whole team is high-rarity and strong.
+            let bestSp: { name: string; gen: GeneratedCard } | null = null;
+            let bestSpPower = -1;
+            for (let attempt = 0; attempt < 200 && !specialPick; attempt++) {
+              const candIdx = Math.floor(
+                rollFor(3000 + i * 1000 + attempt) * SPECIAL_ENEMY_NAMES.length,
+              );
+              const candName =
+                SPECIAL_ENEMY_NAMES[candIdx % SPECIAL_ENEMY_NAMES.length] ?? "";
+              if (!candName || candName === "サイタマ" || usedNames.has(candName)) continue;
+              const candGen = generateFromName(candName);
+              if (candGen.rarity === "splr" && !cpuSplrUsed) {
+                specialPick = { name: candName, gen: candGen };
+              } else if (candGen.rarity === "sp" && power(candGen) > bestSpPower) {
+                bestSp = { name: candName, gen: candGen };
+                bestSpPower = power(candGen);
+              }
+            }
+            if (!specialPick && bestSp) specialPick = bestSp;
+          }
+          if (!specialPick) {
+            let idx = Math.floor(rollFor(2000 + i) * SPECIAL_ENEMY_NAMES.length);
+            let guardSpecial = 0;
+            let candidate: { name: string; gen: GeneratedCard } | null = null;
+            while (guardSpecial < SPECIAL_ENEMY_NAMES.length * 2) {
+              const pickName =
+                SPECIAL_ENEMY_NAMES[idx % SPECIAL_ENEMY_NAMES.length] ?? "サイタマ";
+              idx++;
+              guardSpecial++;
+              if (usedNames.has(pickName)) continue;
+              const pickGen = generateFromName(pickName);
+              // The one-SPLR cap binds here too: a second
+              // SPLR name is skipped over, never fielded.
+              if (pickGen.rarity === "splr" && cpuSplrUsed) continue;
+              candidate = { name: pickName, gen: pickGen };
+              break;
+            }
+            // If the whole pool was unusable, this slot
+            // falls through to a wild enemy below.
+            if (candidate) specialPick = candidate;
+          }
+          if (specialPick) {
+            usedNames.add(specialPick.name);
+            if (specialPick.gen.rarity === "splr") cpuSplrUsed = true;
+          }
+        }
+        if (specialPick) {
+          name = specialPick.name;
+          gen = specialPick.gen;
+        } else if (args.mode === "cpu") {
+          // CPU対戦: illustrated fixed characters too (the
+          // player asked for real art on CPU foes), but never
+          // SP / SPLR rarity — the pick's rarity is presented
+          // as ultra and SPLR names are skipped outright.
+          const pool = illustratedEnemyPool();
+          const start = Math.floor(rollFor(5000 + i) * pool.length);
+          let pick: { name: string; gen: GeneratedCard } | undefined;
+          for (let k = 0; k < pool.length; k++) {
+            const cand = pool[(start + k) % pool.length];
+            if (cand && !usedNames.has(cand.name) && cand.gen.rarity !== "splr") {
+              pick = cand;
+              break;
+            }
+          }
+          if (pick) {
+            name = pick.name;
+            gen = { ...pick.gen, rarity: "ultra" };
+            usedNames.add(name);
+          } else {
+            name = randomEnemyName(seed);
+            usedNames.add(name);
+            gen = generateFromName(name);
+          }
+        } else {
+          // リーグ / ランダム regular slots field illustrated
+          // fixed characters from the pool above — real
+          // generated art only, never the syllable-name wild
+          // monsters that render as procedural sprites.
+          const pool = illustratedEnemyPool();
+          const start = Math.floor(rollFor(4000 + i) * pool.length);
+          let pick: { name: string; gen: GeneratedCard } | undefined;
+          for (let k = 0; k < pool.length; k++) {
+            const cand = pool[(start + k) % pool.length];
+            if (cand && !usedNames.has(cand.name)) {
+              pick = cand;
+              break;
+            }
+          }
+          if (pick) {
+            name = pick.name;
+            gen = pick.gen;
+            usedNames.add(name);
+          } else {
+            // Defensive fallback; the pool is never empty in
+            // practice (915 illustrated characters).
+            name = randomEnemyName(seed);
+            usedNames.add(name);
+            gen = generateFromName(name);
+          }
+        }
+        const jitter = 0.9 + (((seed >> 7) % 21) / 100);
+        // The three enemies together match the party's combined power.
+        let factor = Math.min(
+          3,
+          Math.max(0.3, (partyPower / 3 / power(gen)) * jitter),
+        );
+        // リーグ対戦: every foe is scaled up well past the party.
+        // ランダム対戦: each foe's strength is rolled freely,
+        // ignoring the party's power entirely.
+        if (args.mode === "league") factor = Math.min(4, factor * 1.45);
+        if (args.mode === "random") {
+          factor = 0.5 + (((seed >> 11) % 100) / 100) * 1.4;
+        }
+        // Facing the player's SPLR, every foe also scales up
+        // beyond the plain power match, and never below its
+        // own base strength.
+        if (playerHasSplr && args.mode !== "random") {
+          factor = Math.min(4, Math.max(1.1, factor * 1.3));
+        }
+        enemies.push({
+          name: gen.name,
+          epithet: gen.epithet,
+          classId: gen.classId,
+          elementId: gen.elementId,
+          rarity: gen.rarity,
+          hp: Math.round(gen.hp * factor),
+          // Enemy こうげき is capped at 40 too, however strong
+          // the party scaling makes the foe.
+          atk: Math.min(40, Math.round(gen.atk * factor)),
+          spd: gen.spd,
+          skill1Name: gen.skill1Name,
+          skill1Power: gen.skill1Power,
+          skill1Desc: gen.skill1Desc,
+          skill1Element: gen.skill1Element,
+          skill2Name: gen.skill2Name,
+          skill2Power: gen.skill2Power,
+          skill2Desc: gen.skill2Desc,
+          skill2Element: gen.skill2Element,
+          abilityName: gen.abilityName,
+          abilityDesc: gen.abilityDesc,
+          subElementId: gen.subElementId,
+          appearance: gen.appearance,
+          scene: gen.scene,
+          artUrl: null,
+        });
+      }
+      // No boss swap. CPU対戦 teams are always three wild enemies;
+      // リーグ対戦 / ランダム対戦 teams may include fixed special
+      // characters (SP / SPLR) rolled above.
+      return { enemies };
+    },
+  }),
+
+  recordBattle: defineAction({
+    description:
+      "Records a battle outcome: updates wins/losses for every card in the party and pays coins once. Defeated enemies are never added to the collection. In ランクマッチ (mode league) the result also moves the player's rating, ladder position and record.",
+    request: z.object({
+      cardIds: z.array(z.number().int().positive()).min(1).max(3),
+      won: z.boolean(),
+      enemyNames: z.array(z.string().trim().min(1).max(20)).min(1).max(3),
+      mode: z.enum(["cpu", "practice", "league", "random", "custom"]).optional(),
+    }),
+    response: z.object({
+      cards: z.array(cardSchema),
+      coins: z.number(),
+      coinsGained: z.number(),
+      // Present only for ランクマッチ results.
+      rank: z
+        .object({
+          rateBefore: z.number(),
+          rateAfter: z.number(),
+          rateDelta: z.number(),
+          positionBefore: z.number(),
+          positionAfter: z.number(),
+          tier: z.string(),
+          subRank: z.string(),
+          wins: z.number(),
+          losses: z.number(),
+          streak: z.number(),
+        })
+        .nullable(),
+    }),
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      const coinsGained = args.won ? 30 : 5;
+      const updatedCards = [];
+      for (const id of args.cardIds) {
+        const rows = await db
+          .select()
+          .from(schema.cards)
+          .where(eq(schema.cards.id, id))
+          .limit(1);
+        const card = rows[0];
+        if (!card) throw new Error("カードが見つかりません");
+        const updated = await db
+          .update(schema.cards)
+          .set({
+            wins: card.wins + (args.won ? 1 : 0),
+            losses: card.losses + (args.won ? 0 : 1),
+          })
+          .where(eq(schema.cards.id, id))
+          .returning();
+        if (updated[0]) updatedCards.push(await toCard(ctx, updated[0]));
+      }
+
+      const prof = await ensureProfile(ctx);
+      // ランクマッチ: a win pays +24 rating (plus a streak
+      // bonus of +2 per consecutive win, capped at +10), a
+      // loss costs 18; the rating never drops below 1000.
+      let rank: {
+        rateBefore: number;
+        rateAfter: number;
+        rateDelta: number;
+        positionBefore: number;
+        positionAfter: number;
+        tier: string;
+        subRank: string;
+        wins: number;
+        losses: number;
+        streak: number;
+      } | null = null;
+      const patch: Partial<ProfileRow> = { coins: prof.coins + coinsGained };
+      if (args.mode === "league") {
+        const rateBefore = prof.rankRate;
+        const streakAfter = args.won ? prof.rankStreak + 1 : 0;
+        const delta = args.won
+          ? 24 + Math.min(10, Math.max(0, prof.rankStreak) * 2)
+          : -18;
+        const rateAfter = Math.max(1000, rateBefore + delta);
+        const standingAfter = rankStanding(rateAfter);
+        const winsAfter = prof.rankWins + (args.won ? 1 : 0);
+        const lossesAfter = prof.rankLosses + (args.won ? 0 : 1);
+        patch.rankRate = rateAfter;
+        patch.rankWins = winsAfter;
+        patch.rankLosses = lossesAfter;
+        patch.rankStreak = streakAfter;
+        rank = {
+          rateBefore,
+          rateAfter,
+          rateDelta: rateAfter - rateBefore,
+          positionBefore: rankStanding(rateBefore).position,
+          positionAfter: standingAfter.position,
+          tier: standingAfter.tier,
+          subRank: standingAfter.subRank,
+          wins: winsAfter,
+          losses: lossesAfter,
+          streak: streakAfter,
+        };
+      }
+      const updated = await db
+        .update(schema.profile)
+        .set(patch)
+        .where(eq(schema.profile.id, prof.id))
+        .returning();
+
+      ctx.invalidateQueries();
+      return {
+        cards: updatedCards,
+        coins: updated[0]?.coins ?? prof.coins + coinsGained,
+        coinsGained,
+        rank,
+      };
+    },
+  }),
+
+  resetAllData: defineAction({
+    description:
+      "Initializes the game data at the player's request: deletes every collected card and quest claim and resets the coin wallet to zero, returning the game to its initial state.",
+    request: z.object({}),
+    response: resetResponse,
+    async handler(ctx): Promise<z.infer<typeof resetResponse>> {
+      const db = ctx.db<typeof schema>();
+      // The user ID is permanent: it survives the reset
+      // while coins and the rank ladder start over.
+      const prof = await ensureProfile(ctx);
+      await db.delete(schema.cards);
+      await db.delete(schema.decks);
+      await db.delete(schema.blankCards);
+      await db.delete(schema.questClaims);
+      await db
+        .update(schema.profile)
+        .set({ coins: 0, rankRate: 1200, rankWins: 0, rankLosses: 0, rankStreak: 0 })
+        .where(eq(schema.profile.id, prof.id));
+      ctx.invalidateQueries();
+      return { ok: true };
+    },
+  }),
+
+  dataStats: defineAction({
+    description:
+      "Returns the read-only aggregated counts of the game's internal definition data — fixed card bodies, aliases, item definitions, form definitions and random-generation pattern tables with their combination counts — computed from the source definition tables by scripts/count-data.mjs, plus the automatic data check summary (duplicates, missing art, registration gaps, description gaps, rule violations) from scripts/check-data.mjs. The player's collection is not part of the aggregation and nothing is modified.",
+    request: z.object({}),
+    response: dataStatsResponse,
+    async handler(): Promise<z.infer<typeof dataStatsResponse>> {
+      return { ...DATA_STATS, check: CHECK_SUMMARY };
+    },
+  }),
+} satisfies ActionsModule;
