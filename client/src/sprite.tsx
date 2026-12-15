@@ -2882,10 +2882,10 @@ function layerRects(
 
 // The layered pixel composition for a non-fixed character
 // (body form, or humanoid body + hair + headgear + weapon +
-// back), as shaded rects on the 30x36 grid. The hosted
-// (GitHub Pages) build paints these into a full generated
-// illustration on a canvas (see local-art.ts), since no AI
-// illustration service exists outside Muse.
+// back), as shaded rects on the 30x36 grid. This is only
+// the small cut-out silhouette for battle pop-ups — never a
+// card illustration (player rule 2026-12-15: card faces wear
+// real generated pictures only, in every build).
 export interface SpriteRect {
   x: number;
   y: number;

@@ -7,7 +7,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import QRCode from "react-qr-code";
 import { FULL_CARD_ART, ITEM_ART, type Appearance } from "./sprite";
-import { generateLocalArt, isHostedBuild } from "./local-art";
 import megaMark from "./assets/mega-mark.webp";
 import {
 CLASS_NAMES,
@@ -895,6 +894,9 @@ export function GatedArtImg({
       style={{
         ...style,
         objectPosition,
+        transform: src.includes("/generated-art/")
+          ? "scale(1.09) translateY(-2%)"
+          : undefined,
         opacity: loadedSrc === src ? 1 : 0,
         transition: "opacity 0.3s ease",
       }}
@@ -923,24 +925,21 @@ export function CardTile({
   fillHeight?: boolean;
 }) {
   const species = (fighter.appearance as Appearance).species ?? "";
+  // Real illustrations only (player rule 2026-12-15): the
+  // built-in picture, or the generated picture stored for
+  // this card. No procedural scene, no stand-in — a card
+  // whose picture is not made yet shows the empty frame
+  // with an イラスト生成中 label until the real one exists.
   const art =
     fighter.classId === "item"
       ? (ITEM_ART[fighter.name] ??
         (fighter.artUrl
           ? { src: fighter.artUrl, objectPosition: "50% 50%" }
-          : isHostedBuild()
-            ? { src: generateLocalArt(fighter), objectPosition: "50% 50%" }
-            : undefined))
+          : undefined))
       : (FULL_CARD_ART[species] ??
         (fighter.artUrl
           ? { src: fighter.artUrl, objectPosition: "50% 50%" }
-          : // Hosted (GitHub Pages) build: no AI illustration
-            // service exists, so an original card wears the
-            // illustration generated from its own design
-            // (local-art.ts) instead of an empty frame.
-            isHostedBuild()
-            ? { src: generateLocalArt(fighter), objectPosition: "50% 50%" }
-            : undefined));
+          : undefined));
   const rc = RARITY_COLOR[fighter.rarity] ?? "#8d99b8";
   const ec = ELEMENT_COLORS[fighter.elementId] ?? "#8d99b8";
   const grand = fighter.rarity === "splr" || fighter.rarity === "sp" || fighter.rarity === "legend";
@@ -964,12 +963,23 @@ export function CardTile({
         opacity: dimmed ? 0.45 : 1,
       }}
     >
-      {art && (
+      {art ? (
         <GatedArtImg
           src={art.src}
           objectPosition={art.objectPosition}
           className="absolute inset-0 h-full w-full object-cover"
         />
+      ) : (
+        // No real illustration yet: an honest waiting label,
+        // never a stand-in picture. Opening the card (or
+        // summoning the name again) generates the real one
+        // and the tile fills in when it is complete.
+        <span
+          className="font-dot absolute inset-x-0 top-[38%] z-[5] text-center text-[10px] font-bold text-[#9adcff]"
+          style={{ textShadow: "0 1px 0 #000, 0 0 8px rgba(0,0,0,0.8)" }}
+        >
+          イラスト生成中…
+        </span>
       )}
       {/* Holo sheen + top light line, like the full card face. */}
       <span
@@ -1618,15 +1628,11 @@ export function CardView({
         (FULL_CARD_ART[species] ??
           (fighter.artUrl
             ? { src: fighter.artUrl, objectPosition: "50% 50%" }
-            : // Hosted (GitHub Pages) build: no AI
-              // illustration service exists, so an original
-              // card wears the illustration generated from
-              // its own design (local-art.ts) — a finished
-              // picture, never an empty frame. Inside Muse
-              // this never runs: the AI picture is awaited.
-              isHostedBuild() && fighter.classId !== "item"
-              ? { src: generateLocalArt(fighter), objectPosition: "50% 50%" }
-              : undefined)));
+            : // No real illustration yet: the face waits in
+              // its art-pending state. A procedural scene is
+              // never painted in its place (player rule
+              // 2026-12-15: 仮イラスト禁止).
+              undefined)));
   // When a background-generated illustration lands on a card
   // that was waiting in its art-pending state, it materialises
   // with a brief flash instead of popping in flat.
@@ -1918,6 +1924,9 @@ export function CardView({
               style={{
                 objectFit: "cover",
                 objectPosition: fullArt.objectPosition,
+                transform: fullArt.src.includes("/generated-art/")
+                  ? "scale(1.09) translateY(-2%)"
+                  : undefined,
                 zIndex: 1,
                 // still (PNG capture): always fully opaque with
                 // no fade — the rasteriser must never catch the
@@ -6712,19 +6721,15 @@ export function CardView({
   // epithet, no HP, no stats, no skills: an item is not a
   // fighter. The
   // art comes from ITEM_ART; an item without a dedicated
-  // illustration (or whose picture failed to load, in which
-  // case the summon gate stores a generated one in artUrl)
-  // wears the illustration generated from its own design —
-  // a card is never output without a picture.
+  // illustration wears the real generated picture the
+  // summon gate stored in artUrl — never a stand-in scene.
   if (fighter.classId === "item") {
     const fx = itemEffectFor(fighter.name);
     const itemArt =
       ITEM_ART[fighter.name] ??
       (fighter.artUrl
         ? { src: fighter.artUrl, objectPosition: "50% 50%" }
-        : isHostedBuild()
-          ? { src: generateLocalArt(fighter), objectPosition: "50% 50%" }
-          : undefined);
+        : undefined);
     const fs = compact ? 0.62 : 1;
     const megaTarget =
       fx.kind === "megaX"

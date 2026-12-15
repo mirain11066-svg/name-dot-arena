@@ -4,11 +4,16 @@
 // Single-player works fully and saves in localStorage:
 // summoning (fixed characters resolve exactly as on the
 // server; original names use the same deterministic generator
-// the server falls back to — the AI name-reading / AI design /
-// AI illustration are Muse-only), collection, decks, quests,
-// CPU battles and the rank ladder numbers. Online versus
-// （だれかと) needs the standalone server: connect one by
-// setting apiBase in config.js (see README.md).
+// the server falls back to — the AI name-reading / AI design
+// are Muse-only, while the illustration is a real generated
+// picture the browser makes through the free Pollinations
+// image service and keeps in IndexedDB, awaited to
+// completion before the card is output — never a stand-in),
+// collection, decks, quests, the その他 hub （メール /
+// あいことば / キャンペーン), CPU battles and the rank
+// ladder numbers. Online versus （だれかと) needs the
+// standalone server: connect one by setting apiBase in
+// config.js (see README.md).
 //
 // This file only exists in the GitHub export; inside Muse the
 // real server actions answer every call.
@@ -24,6 +29,16 @@ import {
 import { SUMMON_NAME_COLLISIONS } from "../../server/src/collisions";
 import { DATA_STATS } from "../../server/src/data-stats";
 import { CHECK_SUMMARY } from "../../server/src/check-summary";
+import {
+  CAMPAIGN_DEFS,
+  LIMITED_CARD,
+  MAIL_DEFS,
+  findPassword,
+  isLimitedCardName,
+  mailPresentKey,
+  mailReadKey,
+  passwordKey,
+} from "../../server/src/extras";
 
 interface StoredCard extends GeneratedCard {
   id: number;
@@ -235,6 +250,9 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
       throw new Error("アイテム召喚はまだ解放されていない");
     }
     const name = canonicalNameFor(String(args.name).trim());
+    if (isLimitedCardName(name) || isLimitedCardName(String(args.name))) {
+      throw new Error("そのカードはあいことば限定だよ。その他→あいことばから入力してね");
+    }
     const existing = s.cards.find((c) => c.name === name);
     if (existing) return { card: existing, alreadyOwned: true, cpGained: 0 };
     let gen = applySushiDesign(generateFromName(name));
@@ -266,13 +284,14 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     return { registered };
   },
 
-  async generateCardArt() {
-    // No AI illustration outside Muse. Fixed cards wear their
-    // built-in art; originals wear the illustration the client
-    // generates from the card's own design (local-art.ts),
-    // which the summon reveal waits for before outputting the
-    // card — so there is nothing for the backend to store.
-    return { artUrl: null };
+  async generateCardArt(args) {
+    // The browser generates the real illustration itself
+    // (free Pollinations image service, kept in IndexedDB —
+    // see client/src/real-art.ts) and the reveal waits for
+    // it to complete, so the backend stores no picture.
+    // Answer with any artUrl already on the card.
+    const card = db().cards.find((c) => c.id === args.id);
+    return { artUrl: card?.artUrl ?? null };
   },
 
   async importCard(args) {
@@ -280,6 +299,9 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     const f = args.card;
     const name = String(f?.name ?? "").trim();
     if (!name) throw new Error("コードが正しくありません");
+    if (isLimitedCardName(name)) {
+      throw new Error("そのカードはあいことば限定だよ");
+    }
     const existing = s.cards.find((c) => c.name === name);
     if (existing) return { card: existing, alreadyOwned: true, cpGained: 0 };
     const clamp = (v: unknown, lo: number, hi: number) =>
@@ -381,20 +403,27 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     const mode = args.mode ?? "cpu";
     const enemies: GeneratedCard[] = [];
     let splrUsed = false;
+    const usedNames = new Set<string>();
     for (let i = 0; i < 3; i++) {
+      // Every mode fields illustrated fixed characters only
+      // (real built-in art; never an art-less original),
+      // SPLR at most one. CPU対戦 never fields SP / SPLR
+      // rarity: SPLR names are skipped and the pick is
+      // presented as ultra, exactly like the server.
       let gen: GeneratedCard | null = null;
-      if (mode !== "cpu") {
-        // League/random CPU teams field illustrated fixed
-        // characters, SPLR at most one (same rule as the server).
-        for (let t = 0; t < 40 && !gen; t++) {
-          const name = SPECIAL_ENEMY_NAMES[(args.seed + i * 131 + t * 17) % SPECIAL_ENEMY_NAMES.length]!;
-          const cand = generateFromName(name);
-          if (!cand.appearance.species) continue;
-          if (cand.rarity === "splr" && splrUsed) continue;
-          gen = cand;
-        }
+      for (let t = 0; t < SPECIAL_ENEMY_NAMES.length && !gen; t++) {
+        const name = SPECIAL_ENEMY_NAMES[(args.seed + i * 131 + t * 17) % SPECIAL_ENEMY_NAMES.length]!;
+        if (usedNames.has(name)) continue;
+        const cand = generateFromName(name);
+        if (!cand.appearance.species) continue;
+        if (mode === "cpu" && cand.rarity === "splr") continue;
+        if (cand.rarity === "splr" && splrUsed) continue;
+        gen = mode === "cpu" ? { ...cand, rarity: "ultra" } : cand;
+        usedNames.add(name);
       }
       if (!gen) {
+        // Defensive fallback; the illustrated pool is never
+        // empty in practice.
         gen = generateFromName(randomEnemyName((args.seed >>> 0) + i * 7919));
         if (gen.rarity === "sp" || gen.rarity === "splr") gen = { ...gen, rarity: "legend" };
       }
@@ -450,6 +479,106 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     store = { ...fresh(), ...keep };
     save();
     return { ok: true as const };
+  },
+
+  // ---- その他 hub: メール / あいことば / キャンペーン ----
+  // Same definitions as the server (server/src/extras.ts);
+  // read / claimed / redeemed state rides claimedQuests keys.
+  async listMail() {
+    const claimed = new Set(db().claimedQuests);
+    return {
+      mails: MAIL_DEFS.map((mail) => ({
+        id: mail.id,
+        title: mail.title,
+        body: mail.body,
+        presentCp: mail.presentCp,
+        dateLabel: mail.dateLabel,
+        read: claimed.has(mailReadKey(mail.id)),
+        presentClaimed: claimed.has(mailPresentKey(mail.id)),
+      })),
+      campaigns: CAMPAIGN_DEFS.map((campaign) => ({
+        id: campaign.id,
+        title: campaign.title,
+        body: campaign.body,
+        periodLabel: campaign.periodLabel,
+        passwordId: campaign.passwordId,
+        redeemed: campaign.passwordId
+          ? claimed.has(passwordKey(campaign.passwordId))
+          : false,
+      })),
+    };
+  },
+
+  async markMailRead(args) {
+    const s = db();
+    if (!MAIL_DEFS.some((m) => m.id === args.mailId)) {
+      throw new Error("そのメールはない");
+    }
+    const key = mailReadKey(String(args.mailId));
+    if (!s.claimedQuests.includes(key)) s.claimedQuests.push(key);
+    save();
+    return { ok: true as const };
+  },
+
+  async claimMailPresent(args) {
+    const s = db();
+    const mail = MAIL_DEFS.find((m) => m.id === args.mailId);
+    if (!mail || mail.presentCp <= 0) throw new Error("そのメールにプレゼントはない");
+    if (s.claimedQuests.includes(mailPresentKey(mail.id))) {
+      throw new Error("もう受け取っている");
+    }
+    s.claimedQuests.push(mailPresentKey(mail.id));
+    if (!s.claimedQuests.includes(mailReadKey(mail.id))) {
+      s.claimedQuests.push(mailReadKey(mail.id));
+    }
+    s.coins += mail.presentCp;
+    save();
+    return { ok: true as const, cpGained: mail.presentCp };
+  },
+
+  async redeemPassword(args) {
+    const s = db();
+    const def = findPassword(String(args.password ?? ""));
+    if (!def) throw new Error("あいことばが合わなかった");
+    if (def.limitedCard) {
+      const existing = s.cards.find((c) => c.name === LIMITED_CARD.name);
+      if (existing) {
+        return {
+          rewardLabel: def.rewardLabel,
+          cpGained: 0,
+          alreadyOwned: true,
+          card: existing,
+        };
+      }
+      const card = insertCard(LIMITED_CARD);
+      if (!s.claimedQuests.includes(passwordKey(def.id))) {
+        s.claimedQuests.push(passwordKey(def.id));
+      }
+      save();
+      return {
+        rewardLabel: def.rewardLabel,
+        cpGained: 0,
+        alreadyOwned: false,
+        card,
+      };
+    }
+    if (s.claimedQuests.includes(passwordKey(def.id))) {
+      return {
+        rewardLabel: def.rewardLabel,
+        cpGained: 0,
+        alreadyOwned: true,
+        card: null,
+      };
+    }
+    s.claimedQuests.push(passwordKey(def.id));
+    s.coins += def.cp;
+    save();
+    return {
+      rewardLabel: def.rewardLabel,
+      cpGained: def.cp,
+      alreadyOwned: false,
+      card: null,
+    };
   },
 
   async dataStats() {

@@ -6,9 +6,14 @@
 // (server/src/actions.ts + online.ts) against a local SQLite
 // file, so the GitHub Pages client only needs config.js
 // apiBase pointed here. Differences from Muse, by design:
-//   - No AI name-reading / AI card design / AI illustration
-//     (those are Muse channels): summoning falls back to the
-//     deterministic generator, fixed characters resolve as-is.
+//   - No AI name-reading / AI card design (those are Muse
+//     channels): summoning falls back to the deterministic
+//     generator, fixed characters resolve as-is. The card
+//     illustration is still a real generated picture: the
+//     action handlers fall back to the free Pollinations
+//     image service and store the bytes (see
+//     generateAndStoreArt in server/src/actions.ts), and the
+//     client reveal waits for it to complete.
 //   - One shared save (one profile / collection), exactly like
 //     the shared Muse space. Online players are still told
 //     apart by their device token.
