@@ -1,0 +1,3974 @@
+/* DotGothic16 is loaded via a font link in index.html. */
+@import "tailwindcss" source(none);
+@import "tailwindcss-safe-area";
+/* Scan only real markup sources: the assets folder holds hundreds of
+   generated binary images whose bytes corrupt automatic detection. */
+@source "../index.html";
+@source "./**/*.tsx";
+@source "./**/*.ts";
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 40px;
+  --text-5xl: 48px;
+  --text-5xl--line-height: 52px;
+}
+
+:root {
+  color-scheme: dark;
+  --bg: #070b1a;
+  --surface: #101736;
+  --text: #e8efff;
+  --dim: #7d8db0;
+  --border: #26336b;
+  --accent: #38bdf8;
+  --on-accent: #06283f;
+  --radius: 12px;
+  --space-surface: var(--surface);
+  --space-surface-alt: #0a0f24;
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+/* Host shell bottom bar (Muse's bottom UI): in the browser
+   version it overlays the page bottom, and the raw
+   env(safe-area-inset-bottom) does NOT include it — bottom
+   UI sized from env() alone slides underneath and becomes
+   invisible/untappable. The shell reports its bar through
+   --bottom-padding and/or the --twsa-safe-area-inset-bottom
+   override (the same pair OneScreen uses), so every bottom
+   reserve in this game is measured from --shell-bottom.
+   Defined on the hatch root as well as :root so a shell
+   override scoped to the root element is picked up. */
+:root,
+.hatch-space-root[data-hatch-space-root] {
+  --shell-bottom: max(var(--bottom-padding, 0px), var(--twsa-safe-area-inset-bottom, 0px));
+  --shell-top: var(--twsa-safe-area-inset-top, 0px);
+}
+.shell-pb { padding-bottom: var(--shell-bottom, 0px); }
+.shell-pb-3 { padding-bottom: calc(var(--shell-bottom, 0px) + 12px); }
+.shell-pb-4 { padding-bottom: calc(var(--shell-bottom, 0px) + 16px); }
+.shell-pb-6 { padding-bottom: calc(var(--shell-bottom, 0px) + 24px); }
+/* Scrollable tabs: clear the fixed bottom nav (64px) plus
+   the shell bar, with the same breathing room pb-24 gave. */
+.shell-main-pb { padding-bottom: calc(96px + var(--shell-bottom, 0px)); }
+/* Sticky action row: sit above nav + shell bar. */
+.shell-sticky-bottom { bottom: calc(var(--shell-bottom, 0px) + 72px); }
+
+/* Dot-style display font for headings and numbers. */
+.font-dot {
+  font-family: "DotGothic16", "Hiragino Kaku Gothic ProN", sans-serif;
+  letter-spacing: 0.02em;
+}
+
+/* Rounded bold font for skill power numbers next to skill names. */
+.font-round {
+  font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Kaku Gothic ProN", sans-serif;
+  font-weight: 800;
+}
+
+/* Pop display font for card names: Mochiy Pop One's chunky
+   rounded letterforms read like an arcade logo strip, so a
+   name feels like a title, not a label. Glyphs the font
+   lacks fall back to the rounded bold, then the dot font. */
+.font-pop {
+  font-family: "Mochiy Pop One", "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "DotGothic16", sans-serif;
+  font-weight: 400;
+}
+
+
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes spin-rev {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+@keyframes dmg-float {
+  0% { opacity: 0; transform: translate(-50%, 6px) scale(0.7); }
+  18% { opacity: 1; transform: translate(-50%, 0) scale(1.15); }
+  100% { opacity: 0; transform: translate(-50%, -34px) scale(1); }
+}
+@keyframes hit-shake {
+  0%, 100% { transform: translateX(0); filter: none; }
+  20% { transform: translateX(-7px); filter: brightness(2.2) sepia(1) hue-rotate(-45deg); }
+  45% { transform: translateX(6px); filter: brightness(1.6); }
+  70% { transform: translateX(-4px); }
+}
+/* Attack motion: the acting card crouches a breath, then
+   lunges at its opponent and springs back — up for the
+   player's cards (the enemy stands above), down for the
+   enemy's. */
+@keyframes lunge-up {
+  0% { transform: translateY(0) scale(1); }
+  25% { transform: translateY(5px) scale(0.98); }
+  55% { transform: translateY(-18px) scale(1.05); }
+  78% { transform: translateY(-12px) scale(1.02); }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes lunge-down {
+  0% { transform: translateY(0) scale(1); }
+  25% { transform: translateY(-5px) scale(0.98); }
+  55% { transform: translateY(18px) scale(1.05); }
+  78% { transform: translateY(12px) scale(1.02); }
+  100% { transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .attack-lunge { animation: none !important; }
+}
+@keyframes rise-particle {
+  0% { opacity: 0; transform: translateY(0); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-120px); }
+}
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes materialize {
+  0% { opacity: 0; transform: translateY(12px); filter: brightness(4) saturate(0.2); }
+  35% { opacity: 0.9; filter: brightness(2.6) saturate(0.5); }
+  55% { opacity: 0.35; filter: brightness(3.4); }
+  75% { opacity: 1; filter: brightness(1.7); }
+  100% { opacity: 1; transform: translateY(0); filter: brightness(1); }
+}
+
+@keyframes ray-spin {
+  to { transform: rotate(360deg); }
+}
+/* 一閃's soul absorption: a genma soul orb starts out at its
+   (--sx, --sy) offset — spilled from the stricken enemy — and
+   streams into the gauntlet's gauge at the center. */
+@keyframes soul-absorb {
+  0% { transform: translate(var(--sx, 0px), var(--sy, 0px)) scale(1); opacity: 0; }
+  18% { opacity: 1; }
+  100% { transform: translate(0px, 0px) scale(0.25); opacity: 0; }
+}
+@keyframes holo-pan {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+/* HP number shine: a bright band sweeps down the gold digits
+   and back, so the number keeps glinting like fresh foil. */
+@keyframes gold-shimmer {
+  0%, 100% { background-position: 50% 0%; }
+  50% { background-position: 50% 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hp-gold-anim { animation: none !important; }
+}
+@keyframes holo-sheen {
+  0% { left: -35%; }
+  55%, 100% { left: 115%; }
+}
+/* Critical HP: the bar pulses with a hot glow while its owner
+   is still standing. */
+@keyframes hp-critical {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.45); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hp-critical-anim { animation: none !important; }
+}
+/* Cards drift slowly up and down in discrete jumps (カクカク):
+   the steps() timing in .card-bob chops the glide into frames. */
+@keyframes floaty {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .summon-stage [style*="floaty"] { animation: none !important; }
+}
+@keyframes card-bob {
+  from { transform: translateY(4px); }
+  to { transform: translateY(-5px); }
+}
+/* 覚醒オーラ (ボア・ハンコック(覚醒), player spec
+   2026-12-09・本格仕様): a full rainbow high-dot flame
+   aura burning upward around the awakened card's outer
+   frame, in three layers —
+   the base is a vertical rainbow wash (red at the foot
+   through violet at the crown) with a breathing outer
+   glow; ::before carries the flame tongues themselves,
+   dense clusters of chunky pixel dots in six flame
+   colours that stream upward in choppy steps() jumps
+   and thin out toward the top under a mask, swaying as
+   they climb; ::after throws sparse bright embers that
+   race up faster and wink out. The whole aura flickers
+   and leans like a living flame while its hue cycles
+   through the rainbow. */
+.awaken-aura {
+  border-radius: 26px;
+  background-image:
+    linear-gradient(0deg,
+      rgba(255, 45, 85, 0.50) 0%, rgba(255, 122, 26, 0.44) 18%,
+      rgba(255, 205, 0, 0.38) 38%, rgba(64, 224, 120, 0.32) 58%,
+      rgba(40, 150, 255, 0.34) 78%, rgba(176, 102, 255, 0.42) 100%);
+  box-shadow:
+    0 0 18px rgba(255, 45, 85, 0.55),
+    0 0 34px rgba(255, 160, 0, 0.45),
+    0 -10px 34px rgba(120, 120, 255, 0.50),
+    0 10px 26px rgba(255, 0, 110, 0.40),
+    inset 0 0 18px rgba(255, 255, 255, 0.18);
+  transform-origin: 50% 100%;
+  animation:
+    awaken-aura-flicker 1.5s ease-in-out infinite,
+    awaken-aura-breathe 2.3s ease-in-out infinite;
+}
+.awaken-aura::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image:
+    radial-gradient(circle, rgba(255, 70, 60, 1) 2.6px, transparent 3.6px),
+    radial-gradient(circle, rgba(255, 140, 20, 0.98) 2.3px, transparent 3.3px),
+    radial-gradient(circle, rgba(255, 214, 0, 0.98) 2.5px, transparent 3.5px),
+    radial-gradient(circle, rgba(80, 230, 130, 0.95) 2.2px, transparent 3.2px),
+    radial-gradient(circle, rgba(50, 160, 255, 0.95) 2.4px, transparent 3.4px),
+    radial-gradient(circle, rgba(190, 110, 255, 0.98) 2.6px, transparent 3.6px),
+    radial-gradient(circle, rgba(255, 110, 200, 0.95) 2.1px, transparent 3.1px);
+  background-size: 17px 23px, 21px 27px, 15px 21px, 24px 29px, 19px 25px, 22px 28px, 26px 31px;
+  -webkit-mask-image: linear-gradient(0deg, #000 26%, rgba(0, 0, 0, 0.75) 62%, transparent 98%);
+  mask-image: linear-gradient(0deg, #000 26%, rgba(0, 0, 0, 0.75) 62%, transparent 98%);
+  transform-origin: 50% 100%;
+  animation:
+    awaken-flames-rise 0.85s steps(7) infinite,
+    awaken-flames-sway 1.7s ease-in-out infinite;
+}
+.awaken-aura::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0 0;
+  border-radius: inherit;
+  background-image:
+    radial-gradient(circle, rgba(255, 240, 180, 1) 1.7px, transparent 2.5px),
+    radial-gradient(circle, rgba(255, 160, 220, 0.95) 1.5px, transparent 2.3px),
+    radial-gradient(circle, rgba(160, 230, 255, 0.95) 1.6px, transparent 2.4px);
+  background-size: 29px 37px, 34px 43px, 38px 47px;
+  -webkit-mask-image: linear-gradient(0deg, #000 10%, transparent 92%);
+  mask-image: linear-gradient(0deg, #000 10%, transparent 92%);
+  animation: awaken-embers-rise 0.55s steps(5) infinite;
+}
+@keyframes awaken-flames-rise {
+  from { background-position: 0 23px, 6px 34px, 3px 21px, 11px 40px, 8px 25px, 5px 36px, 13px 31px; }
+  to { background-position: 0 0, 6px 7px, 3px 0, 11px 11px, 8px 0, 5px 8px, 13px 0; }
+}
+@keyframes awaken-flames-sway {
+  0%, 100% { transform: skewX(0deg) scaleY(1); }
+  30% { transform: skewX(-1.6deg) scaleY(1.025); }
+  55% { transform: skewX(1.1deg) scaleY(0.99); }
+  78% { transform: skewX(-0.7deg) scaleY(1.04); }
+}
+@keyframes awaken-embers-rise {
+  from { background-position: 0 37px, 9px 43px, 17px 47px; opacity: 0.95; }
+  to { background-position: 0 0, 9px 0, 17px 0; opacity: 0.75; }
+}
+@keyframes awaken-aura-flicker {
+  0%, 100% { transform: translateY(0) scaleY(1) skewX(0deg); filter: hue-rotate(0deg) saturate(1.15); }
+  22% { transform: translateY(-3px) scaleY(1.035) skewX(-1.1deg); filter: hue-rotate(55deg) saturate(1.3); }
+  47% { transform: translateY(-6px) scaleY(1.06) skewX(0.9deg); filter: hue-rotate(140deg) saturate(1.2); }
+  71% { transform: translateY(-2px) scaleY(1.02) skewX(-0.5deg); filter: hue-rotate(235deg) saturate(1.35); }
+  88% { transform: translateY(-4px) scaleY(1.045) skewX(0.6deg); filter: hue-rotate(310deg) saturate(1.25); }
+}
+@keyframes awaken-aura-breathe {
+  0%, 100% { opacity: 0.88; }
+  50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .awaken-aura, .awaken-aura::before, .awaken-aura::after { animation: none; }
+}
+.card-bob {
+  animation: card-bob 2.6s steps(6) infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-bob { animation: none; }
+}
+@keyframes fx-fall {
+  0% { opacity: 0; top: -4%; transform: translateX(0) rotate(0deg); }
+  12% { opacity: 0.95; }
+  50% { transform: translateX(12px) rotate(160deg); }
+  88% { opacity: 0.95; }
+  100% { opacity: 0; top: 96%; transform: translateX(-8px) rotate(320deg); }
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0.1; transform: scale(0.7) rotate(0deg); }
+  50% { opacity: 0.5; transform: scale(1.02) rotate(45deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01s !important;
+  }
+}
+
+/* Summon reveal sizing: after a summon only the card and its
+   action buttons are on screen, sized so the whole thing fits
+   the viewport with no scrolling — the width is capped by the
+   height the 5:7 card may take. On desktop (Windows) screens
+   the card grows much larger so it does not sit tiny in a sea
+   of empty space; the height cap still guarantees no scroll. */
+.summon-reveal {
+  max-width: min(28rem, 92vw, calc((100dvh - 452px) * 5 / 7));
+}
+/* Desktop: the card is sized by WIDTH, never by the window
+   height. The old height-derived cap crushed the card to
+   ~200px on scaled / short PC windows while the card face's
+   fixed-size internals (HP numerals, skill banners) stayed
+   phone-sized, so everything overflowed the frame. A wide
+   card keeps the exact phone proportions; when the window
+   is too short for it, the reveal screen grows and the page
+   scrolls instead (see .summon-screen:has below). */
+@media (min-width: 768px) {
+  .summon-reveal {
+    max-width: min(40rem, 100%);
+  }
+}
+@media (min-width: 1200px) and (min-height: 850px) {
+  .summon-reveal {
+    max-width: min(46rem, 100%);
+  }
+}
+
+/* The name field wears the game's dot aesthetic: a marching
+   dotted border (sky → gold → gap, looping seamlessly), a
+   dot-grid interior, a blinking pixel-arrow prompt and a
+   focus glow — typing a name should feel like standing at
+   the summoning circle's front door. */
+@keyframes dot-march {
+  from { background-position: 0 0, 0 0, 0 0; }
+  to { background-position: 0 0, 0 0, 30px 0; }
+}
+@keyframes cursor-blink {
+  0%, 60% { opacity: 1; }
+  61%, 100% { opacity: 0.12; }
+}
+.dot-name-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 58px;
+  border-radius: 12px;
+  padding: 0 12px;
+  border: 3px solid transparent;
+  background:
+    radial-gradient(rgba(56, 189, 248, 0.16) 1.5px, transparent 1.7px) 0 0 / 12px 12px padding-box,
+    linear-gradient(#0a0f22, #0a0f22) padding-box,
+    repeating-linear-gradient(90deg, #38bdf8 0 10px, #f4c92f 10px 20px, transparent 20px 30px) border-box;
+  animation: dot-march 0.9s linear infinite;
+  transition: box-shadow 0.25s;
+}
+.dot-name-field:focus-within {
+  box-shadow:
+    0 0 0 2px rgba(56, 189, 248, 0.35),
+    0 0 22px rgba(56, 189, 248, 0.5),
+    inset 0 0 18px rgba(56, 189, 248, 0.12);
+}
+.dot-name-arrow {
+  color: #f4c92f;
+  font-size: 13px;
+  line-height: 1;
+  text-shadow: 2px 2px 0 #b8860b;
+  animation: cursor-blink 1.1s steps(1) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dot-name-field { animation: none; }
+  .dot-name-arrow { animation: none; }
+}
+
+/* The whole summon screen is one self-contained screenful:
+   header + this column + the fixed bottom nav add up to
+   exactly 100dvh, so nothing ever needs scrolling — the magic
+   stage flexes and the circle scales down on short screens
+   instead of pushing the form off the bottom. */
+.summon-screen {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  touch-action: none;
+  overscroll-behavior: none;
+  /* Reserve the fixed bottom nav's height so the summon
+     button always sits fully above it, tappable. */
+  padding-bottom: calc(84px + var(--shell-bottom, 0px));
+}
+.summon-screen .type-chart-scroll {
+  touch-action: pan-y;
+}
+@media (min-width: 768px) {
+  .summon-screen {
+    height: calc(100dvh - 56px - var(--shell-bottom, 0px));
+    touch-action: auto;
+  }
+}
+/* While a summoned card is revealed, the screen uncaps: it
+   grows past one viewport height and the page scrolls, so a
+   large desktop card is never clipped by the fixed-height
+   summon stage. The bottom padding keeps the action buttons
+   clear of the fixed bottom nav. On phones the reveal still
+   fits one screen (the .summon-reveal height cap above), so
+   nothing scrolls there in practice. */
+.summon-screen:has(.summon-reveal) {
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: calc(84px + var(--shell-bottom, 0px));
+  /* The revealed card sits low on the screen (the player
+     asked for it lower, then lower still): in this state
+     the reveal block is the screen's only child, so
+     end-aligning the column drops the card — and the
+     action buttons travelling with it — toward the
+     bottom of the screen, kept clear of the fixed
+     bottom nav by the padding above. */
+  justify-content: center;
+}
+@media (min-width: 768px) {
+  .summon-screen:has(.summon-reveal) {
+    height: auto;
+    min-height: calc(100dvh - 56px - var(--shell-bottom, 0px));
+    overflow: visible;
+    padding-bottom: 104px;
+  }
+}
+.summon-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.summon-stage-box {
+  height: clamp(64px, 14dvh, 150px);
+}
+.summon-circle-wrap {
+  margin-top: clamp(-64px, -7dvh, -28px);
+}
+.summon-circle-scale {
+  scale: 1;
+}
+@media (max-height: 840px) {
+  .summon-circle-scale { scale: 0.84; }
+}
+@media (max-height: 700px) {
+  .summon-circle-scale { scale: 0.68; }
+}
+@media (min-width: 768px) and (min-height: 920px) {
+  .summon-circle-scale { scale: 1.18; }
+}
+
+/* 召喚する button: the same marching dotted border and dot-grid
+   as the name field, on a chunky sky slab with a thick bottom
+   edge. Pressing it squishes it mochi-style — it sinks, spreads
+   wide and flattens while the bottom edge collapses — and on
+   release it springs back with an elastic overshoot. */
+@keyframes dot-summon-glow {
+  0%, 100% {
+    box-shadow:
+      0 6px 0 #0369a1,
+      0 12px 24px rgba(56, 189, 248, 0.32),
+      inset 0 3px 0 rgba(255, 255, 255, 0.6),
+      inset 0 -5px 0 rgba(3, 105, 161, 0.35);
+  }
+  50% {
+    box-shadow:
+      0 6px 0 #0369a1,
+      0 12px 34px rgba(56, 189, 248, 0.6),
+      inset 0 3px 0 rgba(255, 255, 255, 0.75),
+      inset 0 -5px 0 rgba(3, 105, 161, 0.35);
+  }
+}
+.dot-summon-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 62px;
+  padding: 0 16px;
+  border-radius: 14px;
+  border: 3px solid transparent;
+  font-family: "DotGothic16", "Hiragino Kaku Gothic ProN", sans-serif;
+  font-size: 21px;
+  letter-spacing: 0.14em;
+  color: #06283f;
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.35) 1.5px, transparent 1.7px) 0 0 / 12px 12px padding-box,
+    linear-gradient(180deg, #7dd3fc, #38bdf8 55%, #0ea5e9) padding-box,
+    repeating-linear-gradient(90deg, #f4c92f 0 10px, #ffffff 10px 20px, transparent 20px 30px) border-box;
+  animation: dot-march 0.9s linear infinite, dot-summon-glow 1.8s ease-in-out infinite;
+  transform-origin: 50% 100%;
+  transition:
+    transform 0.38s cubic-bezier(0.34, 1.9, 0.64, 1),
+    box-shadow 0.18s ease,
+    filter 0.18s ease;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+.dot-summon-btn:hover {
+  filter: brightness(1.07);
+}
+.dot-summon-btn:active,
+.dot-summon-btn.is-pressing {
+  transform: translateY(6px) scale(1.07, 0.78);
+  box-shadow:
+    0 1px 0 #0369a1,
+    0 4px 10px rgba(56, 189, 248, 0.3),
+    inset 0 2px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -2px 0 rgba(3, 105, 161, 0.3);
+  transition:
+    transform 0.07s ease-out,
+    box-shadow 0.07s ease-out,
+    filter 0.07s ease-out;
+}
+.dot-summon-btn:disabled {
+  opacity: 0.55;
+  animation: none;
+  transform: none;
+  box-shadow: 0 3px 0 #0369a1;
+  cursor: default;
+}
+.dot-summon-btn:disabled:active {
+  transform: none;
+}
+.dot-summon-btn--compact {
+  min-height: 52px;
+  font-size: 17px;
+}
+.dot-summon-btn--code {
+  color: #ffffff;
+  text-shadow: 2px 2px 0 rgba(124, 45, 18, 0.55);
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.3) 1.5px, transparent 1.7px) 0 0 / 12px 12px padding-box,
+    linear-gradient(180deg, #fb923c, #f4532a 60%, #ea580c) padding-box,
+    repeating-linear-gradient(90deg, #f4c92f 0 10px, #ffffff 10px 20px, transparent 20px 30px) border-box;
+  box-shadow:
+    0 6px 0 #7c2d12,
+    0 12px 24px rgba(244, 83, 42, 0.35),
+    inset 0 3px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -5px 0 rgba(124, 45, 18, 0.35);
+  animation: dot-march 0.9s linear infinite;
+}
+.dot-summon-btn--code:active,
+.dot-summon-btn--code.is-pressing {
+  box-shadow:
+    0 1px 0 #7c2d12,
+    0 4px 10px rgba(244, 83, 42, 0.3),
+    inset 0 2px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -2px 0 rgba(124, 45, 18, 0.3);
+}
+.dot-summon-btn--code:disabled {
+  box-shadow: 0 3px 0 #7c2d12;
+}
+.dot-summon-spark {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  background: #ffffff;
+  box-shadow: 2px 2px 0 rgba(6, 40, 63, 0.35);
+  animation: twinkle 1.3s ease-in-out infinite;
+}
+.dot-summon-spark--gold {
+  background: #f4c92f;
+  animation-delay: 0.45s;
+}
+
+/* Smaller dot chips (summon-mode tabs, monster/item selector,
+   the type-chart toggle): a hard bottom edge that collapses
+   with the same mochi squish, just shallower. */
+.dot-chip-btn {
+  box-shadow:
+    0 3px 0 rgba(2, 12, 27, 0.55),
+    inset 0 2px 0 rgba(255, 255, 255, 0.22);
+  transform-origin: 50% 100%;
+  transition:
+    transform 0.3s cubic-bezier(0.34, 1.9, 0.64, 1),
+    box-shadow 0.15s ease;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.dot-chip-btn:active {
+  transform: translateY(3px) scale(1.05, 0.84);
+  box-shadow:
+    0 0 0 rgba(2, 12, 27, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  transition:
+    transform 0.07s ease-out,
+    box-shadow 0.07s ease-out;
+}
+.dot-chip-btn:disabled:active {
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dot-summon-btn { animation: none; transition: none; }
+  .dot-summon-btn:active, .dot-summon-btn.is-pressing { transform: translateY(3px); }
+  .dot-chip-btn { transition: none; }
+  .dot-chip-btn:active { transform: none; }
+  .dot-summon-spark { animation: none; }
+}
+
+/* Locked item summon: two dot-pixel chains crossed in an X
+   (バッテン) over the button, knotted with a gold pixel seal
+   at the centre. The cross is clipped to the button's own
+   inner box (inset + overflow hidden + matching radius), so
+   the chains end at the button's edges and read as sealed
+   onto it — never sticking out or floating. A translucent
+   dark veil under the chains dims the button as one piece,
+   and the steel links use the UI's own navy/slate palette
+   (no stark black-and-white tape look), sitting still. */
+.dot-chain-cross {
+  position: absolute;
+  inset: 3px;
+  overflow: hidden;
+  border-radius: 7px;
+  background: rgba(4, 8, 18, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(11, 17, 32, 0.55);
+  pointer-events: none;
+}
+/* The cross sits behind the label text (the label span
+   carries a higher z-index), so the seal reads as locked
+   while 「アイテム召喚」 stays legible in front of it. */
+.dot-chain-bar {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 130%;
+  height: 6px;
+  border: 1px solid #0b1120;
+  border-radius: 2px;
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.35) 1.2px, transparent 1.5px) 3px 50% / 16px 7px repeat-x,
+    repeating-linear-gradient(90deg, #8fa3c8 0 8px, #54678f 8px 11px, #232f52 11px 16px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.dot-chain-bar--a {
+  transform: translate(-50%, -50%) rotate(12deg);
+}
+.dot-chain-bar--b {
+  transform: translate(-50%, -50%) rotate(-12deg);
+}
+.dot-chain-knot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  transform: translate(-50%, -50%);
+  background:
+    radial-gradient(#0b1120 2px, transparent 2.6px) 50% 60% / 13px 13px no-repeat,
+    #d9a91f;
+  border: 2px solid #0b1120;
+  border-radius: 3px;
+  box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.4);
+}
+
+/* Battle skill buttons: a chunky game-pad feel — a bright
+   rim, an inset top highlight, a deep bottom edge and a soft
+   outer glow — with the same mochi press-squish as the
+   summon buttons when tapped. The background (colour /
+   gradient) stays with each button's own style. */
+.battle-skill-btn {
+  border: 2px solid rgba(255, 255, 255, 0.30);
+  box-shadow:
+    0 4px 0 rgba(2, 8, 24, 0.55),
+    0 12px 24px rgba(0, 0, 0, 0.45),
+    inset 0 2px 0 rgba(255, 255, 255, 0.38),
+    inset 0 -6px 0 rgba(0, 0, 0, 0.22);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+  transform-origin: 50% 100%;
+  transition:
+    transform 0.28s cubic-bezier(0.34, 1.9, 0.64, 1),
+    box-shadow 0.15s ease,
+    filter 0.15s ease;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.battle-skill-btn:hover {
+  filter: brightness(1.08);
+}
+.battle-skill-btn:active {
+  transform: translateY(4px) scale(1.03, 0.9);
+  box-shadow:
+    0 0 0 rgba(2, 8, 24, 0.55),
+    0 4px 10px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.2);
+  transition:
+    transform 0.07s ease-out,
+    box-shadow 0.07s ease-out,
+    filter 0.07s ease-out;
+}
+.battle-skill-btn:disabled {
+  box-shadow:
+    0 2px 0 rgba(2, 8, 24, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+.battle-skill-btn:disabled:active {
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .battle-skill-btn { transition: none; }
+  .battle-skill-btn:active { transform: none; }
+}
+
+/* Skill banners / ability ribbon / detail plates: a slow foil
+   sheen sweeps the command plates, the ability star breathes,
+   and detail plates pop in with a springy overshoot so the
+   move and ability text feels like a reward, not a footnote. */
+.skill-plate {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.skill-plate::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: -35%;
+  width: 26%;
+  transform: skewX(-18deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.20), transparent);
+  animation: holo-sheen 3.8s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+.skill-plate > * {
+  position: relative;
+  z-index: 2;
+}
+@keyframes ability-star-pulse {
+  0%, 100% { transform: scale(1) rotate(0deg); filter: brightness(1); }
+  50% { transform: scale(1.18) rotate(20deg); filter: brightness(1.35); }
+}
+.ability-star {
+  animation: ability-star-pulse 1.9s ease-in-out infinite;
+  transform-origin: 50% 50%;
+}
+@keyframes detail-pop {
+  0% { opacity: 0; transform: translateY(10px) scale(0.92); }
+  60% { opacity: 1; transform: translateY(-2px) scale(1.02); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.detail-pop {
+  animation: detail-pop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  transform-origin: 50% 0%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skill-plate::after { animation: none; }
+  .ability-star { animation: none; }
+  .detail-pop { animation: none; }
+}
+
+/* Card acquisition celebration: rotating rarity rays, a white
+   flash, falling dot confetti and a springy NEW stamp around
+   the revealed card; the card itself flips in with overshoot. */
+@keyframes reveal-rays-spin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+.reveal-rays {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: 170vmin;
+  height: 170vmin;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: reveal-rays-spin 26s linear infinite;
+  -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.55) 42%, transparent 68%);
+  mask-image: radial-gradient(circle, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.55) 42%, transparent 68%);
+}
+@keyframes reveal-flash {
+  0% { opacity: 0.95; }
+  100% { opacity: 0; }
+}
+.reveal-flash {
+  position: absolute;
+  inset: -12% -30%;
+  background: radial-gradient(circle at 50% 42%, #ffffff 0%, rgba(255,255,255,0.55) 34%, transparent 68%);
+  pointer-events: none;
+  animation: reveal-flash 0.85s ease-out both;
+}
+@keyframes reveal-confetti-fall {
+  0% { transform: translate(0, -6vh) rotate(0deg); opacity: 0; }
+  8% { opacity: 1; }
+  30% { transform: translate(var(--sway, 18px), 18vh) rotate(210deg); }
+  55% { transform: translate(calc(var(--sway, 18px) * -1), 38vh) rotate(420deg); }
+  82% { opacity: 1; }
+  100% { transform: translate(var(--sway, 18px), 72vh) rotate(680deg); opacity: 0; }
+}
+/* Counter-rotating second ray layer, tighter and faster. */
+.reveal-rays-rev {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: 120vmin;
+  height: 120vmin;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: reveal-rays-spin 13s linear infinite reverse;
+  -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.4) 45%, transparent 66%);
+  mask-image: radial-gradient(circle, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.4) 45%, transparent 66%);
+}
+/* A pillar of light that shoots up behind the card, then fades. */
+@keyframes reveal-pillar {
+  0% { transform: translateX(-50%) scaleY(0); opacity: 0; }
+  18% { opacity: 0.9; }
+  45% { transform: translateX(-50%) scaleY(1); opacity: 0.75; }
+  100% { transform: translateX(-50%) scaleY(1.06); opacity: 0; }
+}
+.reveal-pillar {
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  width: 46%;
+  height: 118%;
+  transform-origin: 50% 100%;
+  pointer-events: none;
+  filter: blur(2px);
+  animation: reveal-pillar 1.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+/* Shockwave rings bursting out from the card's heart. */
+@keyframes reveal-shock {
+  0% { transform: translate(-50%, -50%) scale(0.18); opacity: 0.95; }
+  100% { transform: translate(-50%, -50%) scale(1.9); opacity: 0; }
+}
+.reveal-shock {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: 78vmin;
+  height: 78vmin;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: reveal-shock 1.05s cubic-bezier(0.16, 0.84, 0.44, 1) both;
+}
+/* Star sparks flung radially outward, twinkling as they fly. */
+@keyframes reveal-burst {
+  0% { transform: translate(-50%, -50%) scale(0.2) rotate(0deg); opacity: 0; }
+  12% { opacity: 1; }
+  70% { opacity: 1; }
+  100% {
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.15) rotate(240deg);
+    opacity: 0;
+  }
+}
+.reveal-burst {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  pointer-events: none;
+  clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+  animation: reveal-burst 1.35s cubic-bezier(0.16, 0.84, 0.44, 1) both;
+}
+/* Slow twinkles that keep sparkling around the card after the burst. */
+@keyframes reveal-twinkle {
+  0%, 100% { transform: scale(0.25) rotate(0deg); opacity: 0; }
+  50% { transform: scale(1) rotate(90deg); opacity: 0.95; }
+}
+.reveal-twinkle {
+  position: absolute;
+  pointer-events: none;
+  clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+  animation: reveal-twinkle 1.9s ease-in-out infinite;
+}
+.reveal-confetti {
+  position: absolute;
+  top: 0;
+  pointer-events: none;
+  animation: reveal-confetti-fall 2.6s cubic-bezier(0.2, 0.6, 0.4, 1) both;
+}
+@keyframes reveal-card-in {
+  0% { opacity: 0; transform: perspective(900px) translateY(46px) rotateY(88deg) scale(0.66); filter: brightness(2.8) drop-shadow(0 0 34px rgba(255,255,255,0.85)); }
+  42% { opacity: 1; transform: perspective(900px) translateY(-12px) rotateY(-18deg) scale(1.09); filter: brightness(1.6) drop-shadow(0 0 30px rgba(255,226,130,0.8)); }
+  58% { transform: perspective(900px) translateY(3px) rotateY(7deg) scale(0.985); filter: brightness(1.18); }
+  70% { transform: perspective(900px) translateY(-2px) rotateY(-3deg) scale(1.012); }
+  84% { transform: perspective(900px) translateY(1px) rotateY(1deg) scale(0.998); filter: brightness(1.05); }
+  100% { opacity: 1; transform: perspective(900px) translateY(0) rotateY(0deg) scale(1); filter: brightness(1); }
+}
+.reveal-card-in {
+  animation: reveal-card-in 0.95s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+  transform-origin: 50% 45%;
+}
+@keyframes reveal-stamp-in {
+  0% { opacity: 0; transform: rotate(-24deg) scale(2.6); }
+  60% { opacity: 1; transform: rotate(-13deg) scale(0.92); }
+  100% { opacity: 1; transform: rotate(-13deg) scale(1); }
+}
+.reveal-stamp {
+  animation: reveal-stamp-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.55s both;
+}
+@keyframes charge-ring {
+  0% { transform: translate(-50%, -50%) scale(0.35); opacity: 0.9; }
+  100% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; }
+}
+.charge-ring {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: charge-ring 1.15s ease-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal-rays, .reveal-rays-rev, .reveal-flash, .reveal-confetti, .reveal-card-in, .reveal-stamp, .charge-ring,
+  .reveal-pillar, .reveal-shock, .reveal-burst, .reveal-twinkle {
+    animation: none !important;
+  }
+  .reveal-flash, .reveal-confetti, .reveal-pillar, .reveal-shock, .reveal-burst, .reveal-twinkle { display: none; }
+}
+
+/* Phone tap targets: at least 32px tall. */
+@layer base {
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2rem;
+  }
+}
+
+/* No browser-native selection anywhere in the game: click-drags
+   and long-presses must never paint the page blue, drag image
+   ghosts, or raise the copy callout. Inputs and textareas stay
+   selectable so names and card codes can still be typed,
+   pasted and edited; the one deliberate exception (the card
+   code in the QR dialog) opts back in with its own class. */
+@layer base {
+  html, body {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  img {
+    -webkit-user-drag: none;
+  }
+  input, textarea {
+    user-select: text;
+    -webkit-user-select: text;
+    -webkit-touch-callout: default;
+  }
+}
+
+@keyframes door-appear {
+  0% { opacity: 0; transform: scale(0.4) rotateY(70deg); }
+  35% { opacity: 1; transform: scale(1.08) rotateY(0deg); }
+  55% { transform: scale(1) rotateY(0deg); }
+  80% { opacity: 1; transform: scale(1) rotateY(-18deg); }
+  100% { opacity: 1; transform: scale(1) rotateY(0deg); }
+}
+@keyframes warp-vanish {
+  0% { opacity: 1; transform: scale(1); filter: brightness(1); }
+  40% { opacity: 0.9; transform: scale(0.92) translateX(6px); filter: brightness(2.4) hue-rotate(40deg); }
+  100% { opacity: 0; transform: scale(0.55) translateX(18px); filter: brightness(3); }
+}
+@keyframes door-glow {
+  0%,100% { box-shadow: 0 0 10px 3px rgba(255,140,200,0.65), 0 0 34px 10px rgba(120,200,255,0.35); }
+  50% { box-shadow: 0 0 18px 7px rgba(255,140,200,0.95), 0 0 52px 18px rgba(120,200,255,0.55); }
+}
+@keyframes warp-sparkle {
+  0% { opacity: 0; transform: translateY(8px) scale(0.5) rotate(0deg); }
+  35% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-26px) scale(1.25) rotate(70deg); }
+}
+@keyframes evade-shimmer {
+  0%,100% { opacity: 0.25; }
+  50% { opacity: 0.7; }
+}
+@keyframes head-flop {
+  0% { transform: rotate(0deg); }
+  45% { transform: rotate(-25deg); }
+  70% { transform: rotate(-12deg); }
+  100% { transform: rotate(-18deg); }
+}
+@keyframes kame-charge {
+  from { filter: brightness(1.15) drop-shadow(0 0 4px rgba(122,184,244,0.8)); transform: scale(1); }
+  to { filter: brightness(1.85) drop-shadow(0 0 18px rgba(244,201,47,0.95)); transform: scale(1.05); }
+}
+@keyframes beam-blast {
+  0% { opacity: 0; transform: scaleY(0.3); }
+  18% { opacity: 1; transform: scaleY(1.04); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: scaleY(1); }
+}
+@keyframes sla-lunge-up {
+  0% { transform: translateY(0) scale(1, 1); }
+  35% { transform: translateY(4px) scale(1.12, 0.82); }
+  62% { transform: translateY(-16px) scale(0.94, 1.1); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+@keyframes sla-lunge-down {
+  0% { transform: translateY(0) scale(1, 1); }
+  35% { transform: translateY(-4px) scale(1.12, 0.82); }
+  62% { transform: translateY(16px) scale(0.94, 1.1); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+@keyframes burst-pop {
+  0% { opacity: 0; transform: scale(0.3) rotate(-14deg); }
+  35% { opacity: 1; transform: scale(1.12) rotate(4deg); }
+  100% { opacity: 0; transform: scale(1.3) rotate(10deg); }
+}
+@keyframes giga-swing {
+  0% { transform: rotate(0deg) scale(1); }
+  40% { transform: rotate(-7deg) scale(1.07); }
+  70% { transform: rotate(5deg) scale(1.03); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+@keyframes slash-sweep {
+  0% { opacity: 0; transform: translateX(-16px); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(16px); }
+}
+@keyframes heal-glow {
+  0% { opacity: 0; }
+  30% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes dark-flash {
+  0% { opacity: 0; }
+  18% { opacity: 0.85; }
+  68% { opacity: 0.85; }
+  100% { opacity: 0; }
+}
+@keyframes moon-shine {
+  0% { opacity: 0; transform: scale(0.85); }
+  30% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.07); }
+}
+@keyframes spin-once {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes shock-ring {
+  0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.35); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.3); }
+}
+@keyframes backstab-vanish {
+  0% { opacity: 1; transform: translateX(0) scale(1); filter: none; }
+  100% { opacity: 0; transform: translateX(12px) scale(0.88); filter: blur(2px) brightness(1.6); }
+}
+@keyframes wisp-float {
+  0% { opacity: 0; transform: translateY(8px) scale(0.6); }
+  30% { opacity: 1; }
+  100% { opacity: 0.85; transform: translateY(-16px) scale(1.1); }
+}
+@keyframes flame-flicker {
+  0% { opacity: 0; transform: scale(0.55); }
+  30% { opacity: 1; transform: scale(1.12); }
+  60% { opacity: 0.9; transform: scale(0.94); }
+  100% { opacity: 0; transform: scale(1.18); }
+}
+@keyframes rock-fall {
+  0% { opacity: 0; transform: translateY(-52px) rotate(0deg); }
+  22% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(58px) rotate(26deg); }
+}
+@keyframes quake-shake {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-3px, 1px); }
+  40% { transform: translate(3px, -1px); }
+  60% { transform: translate(-2px, -1px); }
+  80% { transform: translate(2px, 1px); }
+}
+@keyframes face-zoom {
+  0% { opacity: 0; transform: scale(0.45); }
+  18% { opacity: 1; transform: scale(1.07); }
+  32% { transform: scale(1); }
+  100% { opacity: 1; transform: scale(1.03); }
+}
+@keyframes glitch-jitter {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-3px, 1px); }
+  50% { transform: translate(3px, -2px); }
+  75% { transform: translate(-2px, -1px); }
+  100% { transform: translate(2px, 2px); }
+}
+@keyframes glitch-bar-a {
+  0% { transform: translateX(-14px); opacity: 0.9; }
+  50% { transform: translateX(10px); opacity: 0.5; }
+  100% { transform: translateX(-6px); opacity: 0.95; }
+}
+@keyframes glitch-bar-b {
+  0% { transform: translateX(12px); opacity: 0.6; }
+  50% { transform: translateX(-12px); opacity: 0.95; }
+  100% { transform: translateX(5px); opacity: 0.55; }
+}
+@keyframes pack-flutter {
+  0% { opacity: 0; transform: translateY(-14px) rotate(-9deg) scale(0.8); }
+  30% { opacity: 1; }
+  60% { transform: translateY(4px) rotate(6deg) scale(1.04); }
+  100% { opacity: 1; transform: translateY(0) rotate(-3deg) scale(1); }
+}
+@keyframes pillar-fall {
+  0% { opacity: 0; transform: scaleY(0.15); transform-origin: top; }
+  25% { opacity: 1; transform: scaleY(1.05); transform-origin: top; }
+  100% { opacity: 0.92; transform: scaleY(1); transform-origin: top; }
+}
+@keyframes sun-rise {
+  0% { opacity: 0; transform: translateX(-50%) translateY(26px) scale(0.7); }
+  100% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
+@keyframes legend-line {
+  0% { opacity: 0; transform: translateY(12px); filter: blur(2px); }
+  100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+/* Saitama remembers the supermarket sale and walks home:
+   he strides off to the right and fades out of the battle. */
+@keyframes saitama-walk-home {
+  0% { transform: translateX(0); opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translateX(52vw); opacity: 0; }
+}
+@keyframes fuse-in-left {
+  0% { opacity: 1; transform: translateX(-48px) scale(1); }
+  70% { opacity: 1; transform: translateX(6px) scale(0.96); }
+  100% { opacity: 0; transform: translateX(28px) scale(0.7); filter: brightness(2.6); }
+}
+@keyframes fuse-in-right {
+  0% { opacity: 1; transform: translateX(48px) scale(1); }
+  70% { opacity: 1; transform: translateX(-6px) scale(0.96); }
+  100% { opacity: 0; transform: translateX(-28px) scale(0.7); filter: brightness(2.6); }
+}
+
+/* Item cut-in: when an item card is used in battle, a
+   full-screen cut-in announces it — rotating rays, a card
+   that slams in with an overshoot, and a shine sweep — so
+   which item was used is unmistakable at a glance. */
+@keyframes item-cutin-pop {
+  0% { opacity: 0; transform: scale(0.55) rotate(-5deg); }
+  55% { opacity: 1; transform: scale(1.06) rotate(1deg); }
+  75% { transform: scale(0.98) rotate(0deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+@keyframes item-cutin-title {
+  0% { opacity: 0; transform: translateY(16px) scale(0.8); letter-spacing: 0.6em; }
+  60% { opacity: 1; transform: translateY(0) scale(1.08); }
+  100% { opacity: 1; transform: translateY(0) scale(1); letter-spacing: 0.18em; }
+}
+@keyframes item-cutin-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.item-cutin-card { animation: item-cutin-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.item-cutin-title { animation: item-cutin-title 0.5s ease-out 0.12s both; }
+.item-cutin-wrap { animation: item-cutin-in 0.18s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .item-cutin-card, .item-cutin-title, .item-cutin-wrap { animation: none; }
+}
+
+/* Diagonal cut-in (player steer 2026-12-11): the ability /
+   item cut-in now slashes in on diagonal bands — a slanted
+   panel with clipped corners, a tilted title ribbon,
+   speed lines racing behind it, and the art in a slanted
+   frame. Your side slashes in from the lower left, the
+   opponent's from the upper right, so whose activation it
+   is reads from the motion alone. */
+@keyframes diag-band-in {
+  0% { opacity: 0; transform: translateX(-130%) skewX(-18deg); }
+  55% { opacity: 1; }
+  100% { opacity: 1; transform: translateX(0) skewX(-18deg); }
+}
+@keyframes diag-band-in-foe {
+  0% { opacity: 0; transform: translateX(130%) skewX(-18deg); }
+  55% { opacity: 1; }
+  100% { opacity: 1; transform: translateX(0) skewX(-18deg); }
+}
+@keyframes diag-panel-in {
+  0% { opacity: 0; transform: translate(-72px, 42px) skewX(-7deg) scale(0.92); }
+  60% { opacity: 1; transform: translate(8px, -5px) skewX(-2deg) scale(1.02); }
+  100% { opacity: 1; transform: translate(0, 0) skewX(0deg) scale(1); }
+}
+@keyframes diag-panel-in-foe {
+  0% { opacity: 0; transform: translate(72px, -42px) skewX(-7deg) scale(0.92); }
+  60% { opacity: 1; transform: translate(-8px, 5px) skewX(-2deg) scale(1.02); }
+  100% { opacity: 1; transform: translate(0, 0) skewX(0deg) scale(1); }
+}
+@keyframes diag-speedline {
+  0% { opacity: 0; transform: translateX(46vw) rotate(-14deg); }
+  25% { opacity: 0.85; }
+  100% { opacity: 0; transform: translateX(-46vw) rotate(-14deg); }
+}
+@keyframes diag-ribbon-in {
+  0% { opacity: 0; transform: rotate(-4deg) translateX(-46px) scale(0.8); }
+  60% { opacity: 1; transform: rotate(-4deg) translateX(5px) scale(1.07); }
+  100% { opacity: 1; transform: rotate(-4deg) translateX(0) scale(1); }
+}
+.diag-cutin-wrap { overflow: hidden; }
+.diag-cutin-band {
+  position: absolute;
+  left: -18%;
+  width: 136%;
+  pointer-events: none;
+  animation: diag-band-in 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.diag-cutin-band--foe { animation-name: diag-band-in-foe; }
+.diag-cutin-speedline {
+  position: absolute;
+  left: 50%;
+  width: 62vw;
+  height: 3px;
+  border-radius: 999px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.9), transparent);
+  animation: diag-speedline 0.62s ease-out both;
+}
+.diag-cutin-panel {
+  clip-path: polygon(7% 0, 100% 0, 93% 100%, 0 100%);
+  animation: diag-panel-in 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.diag-cutin-panel--foe { animation-name: diag-panel-in-foe; }
+.diag-cutin-ribbon {
+  clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%);
+  animation: diag-ribbon-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s both;
+}
+.diag-cutin-frame {
+  clip-path: polygon(9% 0, 100% 0, 91% 100%, 0 100%);
+  padding: 3px;
+}
+.diag-cutin-frame > img { clip-path: polygon(9% 0, 100% 0, 91% 100%, 0 100%); }
+@media (prefers-reduced-motion: reduce) {
+  .diag-cutin-band, .diag-cutin-speedline, .diag-cutin-panel, .diag-cutin-ribbon { animation: none; }
+}
+
+/* 攻撃ズームカットイン (player request 2026-12-15, from
+   their reference video): the attacking card rushes from
+   its slot toward the viewer — small and tilted, swelling
+   past full size with an overshoot, holding while the
+   diagonal move-name band slashes across, then rushing
+   back out so the damage can land. Your card comes from
+   the lower left, the foe's from the upper right. Pure
+   transform/opacity so phones stay smooth. The whole
+   timeline is ~2s, matching presentAttackZoom. */
+@keyframes attack-zoom-in {
+  0% { opacity: 0; transform: translate(-34vw, 26vh) scale(0.32) rotate(-9deg); }
+  20% { opacity: 1; transform: translate(0, -1.5vh) scale(1.07) rotate(1.6deg); }
+  27% { transform: translate(0, 0) scale(1) rotate(0deg); }
+  88% { opacity: 1; transform: translate(0, 0) scale(1.015) rotate(0deg); }
+  100% { opacity: 0; transform: translate(6vw, -9vh) scale(1.22) rotate(2.5deg); }
+}
+@keyframes attack-zoom-in-foe {
+  0% { opacity: 0; transform: translate(34vw, -26vh) scale(0.32) rotate(9deg); }
+  20% { opacity: 1; transform: translate(0, 1.5vh) scale(1.07) rotate(-1.6deg); }
+  27% { transform: translate(0, 0) scale(1) rotate(0deg); }
+  88% { opacity: 1; transform: translate(0, 0) scale(1.015) rotate(0deg); }
+  100% { opacity: 0; transform: translate(-6vw, 9vh) scale(1.22) rotate(-2.5deg); }
+}
+.attack-zoom-card {
+  animation: attack-zoom-in 2s cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+.attack-zoom-card--foe { animation-name: attack-zoom-in-foe; }
+@keyframes attack-zoom-band-in {
+  0% { opacity: 0; transform: translateX(-58vw) rotate(-4deg); }
+  18% { opacity: 1; transform: translateX(2.5vw) rotate(-4deg); }
+  25% { transform: translateX(0) rotate(-4deg); }
+  88% { opacity: 1; transform: translateX(0) rotate(-4deg); }
+  100% { opacity: 0; transform: translateX(46vw) rotate(-4deg); }
+}
+.attack-zoom-band {
+  animation: attack-zoom-band-in 1.9s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+  will-change: transform, opacity;
+}
+@keyframes attack-zoom-wrap-in {
+  0% { opacity: 0; }
+  8% { opacity: 1; }
+  92% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.attack-zoom-wrap { animation: attack-zoom-wrap-in 2s ease-out both; }
+
+/* 倒れたカードの消滅 (player request 2026-12-15): the
+   fallen card flashes white, swells, blurs and breaks
+   away upward while a cyan burst blooms and its sparks
+   rise — then it settles to the faint fallen state the
+   slot keeps. */
+@keyframes ko-dissolve {
+  0% { opacity: 1; filter: brightness(1); transform: scale(1); }
+  14% { opacity: 1; filter: brightness(2.6) saturate(0.4); transform: scale(1.045); }
+  34% { opacity: 0.92; filter: brightness(1.9) blur(1.5px); transform: scale(1.03) translateY(-4px); }
+  68% { opacity: 0.4; filter: brightness(1.5) blur(4px); transform: scale(0.97) translateY(-14px); }
+  100% { opacity: 0.35; filter: grayscale(0.7) blur(0); transform: scale(1) translateY(0); }
+}
+@keyframes ko-burst {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.25); }
+  22% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.25); }
+}
+@keyframes ko-spark-rise {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+  18% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--ko-drift, 0px), -120px) scale(1.15); }
+}
+.ko-spark { animation: ko-spark-rise 1.05s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .attack-zoom-card, .attack-zoom-band, .attack-zoom-wrap, .ko-spark { animation-duration: 0.01s; }
+}
+
+/* Ability cut-in, second pass (2026-12-12): an opening
+   flash, cinema letterbox bars sliding in, sparks raining
+   around the panel and the ability name popping in with a
+   bounce — the 発動音 (playAbilitySe) lands on the same
+   beat. Pure decoration; the panel, band and ribbon above
+   carry the information. */
+.ability-cutin-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 46%, rgba(255,255,240,0.95), rgba(216,247,106,0.45) 42%, transparent 72%);
+  animation: ability-flash 0.55s ease-out both;
+}
+@keyframes ability-flash {
+  0% { opacity: 0; }
+  18% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.ability-cutin-letterbox {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 7vh;
+  pointer-events: none;
+  background: linear-gradient(180deg, #000 62%, rgba(216,247,106,0.55) 88%, rgba(216,247,106,0.9));
+  animation: ability-letterbox-top 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.ability-cutin-letterbox--top { top: 0; }
+.ability-cutin-letterbox--bottom {
+  bottom: 0;
+  transform: scaleY(-1);
+  animation-name: ability-letterbox-bottom;
+}
+@keyframes ability-letterbox-top {
+  from { transform: translateY(-102%); }
+  to { transform: translateY(0); }
+}
+@keyframes ability-letterbox-bottom {
+  from { transform: scaleY(-1) translateY(-102%); }
+  to { transform: scaleY(-1) translateY(0); }
+}
+.ability-cutin-spark {
+  position: absolute;
+  top: 12%;
+  width: 5px;
+  height: 5px;
+  pointer-events: none;
+  background: #fff7c4;
+  box-shadow: 0 0 8px 2px rgba(216,247,106,0.85);
+  animation: ability-spark-fall 1.15s ease-in both;
+}
+@keyframes ability-spark-fall {
+  0% { opacity: 0; transform: translateY(-4vh) rotate(0deg) scale(0.6); }
+  16% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(56vh) rotate(220deg) scale(1.15); }
+}
+.ability-cutin-name {
+  animation: ability-name-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 0.16s both;
+}
+@keyframes ability-name-pop {
+  0% { opacity: 0; transform: scale(0.55) translateY(10px); }
+  60% { opacity: 1; transform: scale(1.14) translateY(0); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ability-cutin-flash, .ability-cutin-letterbox, .ability-cutin-spark, .ability-cutin-name { animation: none; }
+  .ability-cutin-flash, .ability-cutin-spark { opacity: 0; }
+}
+
+/* Card frame, carnival edition (2026-12-12): the rarity
+   gradient slowly drifts behind the band, dot marquee bulbs
+   chase around all four edges (white and gold alternating,
+   marching in opposite directions on facing sides), and the
+   four corner gems twinkle in turn. One overlay div and
+   background-position animation only, so a collection full
+   of cards stays cheap; --frame-rc carries the rarity
+   colour in from card.tsx. */
+.card-frame-live {
+  animation: card-frame-drift 9s ease-in-out infinite alternate;
+}
+@keyframes card-frame-drift {
+  from { background-position: 0% 18%; }
+  to { background-position: 100% 82%; }
+}
+.card-frame-marquee {
+  --bulb: 14px;
+  background-image:
+    radial-gradient(circle, #ffffff 0 1.7px, rgba(255,255,255,0) 2.4px),
+    radial-gradient(circle, #ffd94a 0 1.7px, rgba(255,217,74,0) 2.4px),
+    radial-gradient(circle, #ffffff 0 1.7px, rgba(255,255,255,0) 2.4px),
+    radial-gradient(circle, #ffd94a 0 1.7px, rgba(255,217,74,0) 2.4px),
+    radial-gradient(circle, var(--frame-rc, #ffd94a) 0 1.5px, transparent 2.2px),
+    radial-gradient(circle, var(--frame-rc, #ffd94a) 0 1.5px, transparent 2.2px);
+  background-size:
+    var(--bulb) 7px, var(--bulb) 7px,
+    var(--bulb) 7px, var(--bulb) 7px,
+    7px var(--bulb), 7px var(--bulb);
+  background-position:
+    0 0, 7px 0,
+    0 100%, 7px 100%,
+    0 0, 100% 0;
+  background-repeat: repeat-x, repeat-x, repeat-x, repeat-x, repeat-y, repeat-y;
+  filter: drop-shadow(0 0 3px rgba(255, 230, 140, 0.9));
+  animation: card-marquee-chase 0.9s linear infinite;
+}
+.card-frame-marquee--compact {
+  --bulb: 10px;
+  background-size:
+    var(--bulb) 5px, var(--bulb) 5px,
+    var(--bulb) 5px, var(--bulb) 5px,
+    5px var(--bulb), 5px var(--bulb);
+  filter: drop-shadow(0 0 2px rgba(255, 230, 140, 0.8));
+}
+@keyframes card-marquee-chase {
+  from {
+    background-position:
+      0 0, calc(var(--bulb) / 2) 0,
+      0 100%, calc(var(--bulb) / 2) 100%,
+      0 0, 100% 0;
+  }
+  to {
+    background-position:
+      var(--bulb) 0, calc(var(--bulb) * 1.5) 0,
+      calc(var(--bulb) * -1) 100%, calc(var(--bulb) / -2) 100%,
+      0 var(--bulb), 100% calc(var(--bulb) * -1);
+  }
+}
+.card-frame-gem {
+  animation: card-gem-twinkle 1.4s ease-in-out infinite;
+}
+@keyframes card-gem-twinkle {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.65); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-frame-live, .card-frame-marquee, .card-frame-gem { animation: none; }
+}
+
+/* ペルソナギミック演出 (2026-12-12): WEAK / 1MORE badges
+   slam in tilted with a hard shadow, the 総攻撃 finish
+   splash bursts full-width with the title punching in —
+   red/black/white pop-art over the generated art. The
+   DOWN mark rides under the HP name as a slanted badge. */
+.persona-fx-wrap { background: rgba(8, 2, 4, 0.45); }
+.persona-fx-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 0 18px;
+  animation: persona-badge-slam 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.persona-fx-badge img {
+  width: min(62vw, 320px);
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: 3px solid #fff;
+  box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.85), 0 0 42px rgba(226, 0, 26, 0.55);
+  transform: rotate(-4deg);
+}
+@keyframes persona-badge-slam {
+  0% { opacity: 0; transform: scale(1.7) rotate(3deg); }
+  55% { opacity: 1; transform: scale(0.94) rotate(-1deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+.persona-fx-line {
+  max-width: 92vw;
+  padding: 5px 14px;
+  background: #0a0a0c;
+  border-left: 6px solid #e2001a;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  transform: skewX(-8deg);
+  box-shadow: 5px 5px 0 rgba(226, 0, 26, 0.75);
+  text-align: center;
+}
+.persona-allout {
+  position: relative;
+  width: min(96vw, 640px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: persona-badge-slam 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.persona-allout-bg {
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+  border-top: 4px solid #fff;
+  border-bottom: 4px solid #e2001a;
+  box-shadow: 0 0 60px rgba(226, 0, 26, 0.65);
+}
+.persona-allout-title {
+  position: absolute;
+  top: 16%;
+  font-size: clamp(44px, 13vw, 84px);
+  color: #fff;
+  letter-spacing: 0.04em;
+  transform: rotate(-4deg);
+  text-shadow: 4px 4px 0 #e2001a, 8px 8px 0 rgba(0, 0, 0, 0.9);
+  animation: persona-title-punch 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.18s both;
+}
+.persona-allout-sub {
+  position: absolute;
+  top: 58%;
+  font-size: clamp(13px, 3.6vw, 20px);
+  color: #ffd7dc;
+  letter-spacing: 0.42em;
+  transform: rotate(-4deg);
+  text-shadow: 2px 2px 0 #000;
+}
+.persona-allout .persona-fx-line { margin-top: 14px; }
+@keyframes persona-title-punch {
+  0% { opacity: 0; transform: rotate(-4deg) scale(2.1); }
+  60% { opacity: 1; transform: rotate(-4deg) scale(0.92); }
+  100% { opacity: 1; transform: rotate(-4deg) scale(1); }
+}
+.persona-down-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 2px;
+  animation: persona-down-pulse 0.9s ease-in-out infinite;
+}
+.persona-down-badge img {
+  width: 30px;
+  height: 30px;
+  object-fit: cover;
+  border: 1.5px solid #fff;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.8);
+  transform: rotate(-5deg);
+}
+.persona-down-badge span {
+  padding: 1px 7px;
+  background: #e2001a;
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 800;
+  transform: skewX(-10deg);
+  box-shadow: 2.5px 2.5px 0 rgba(0, 0, 0, 0.8);
+  white-space: nowrap;
+}
+@keyframes persona-down-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.07); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .persona-fx-badge, .persona-allout, .persona-allout-title, .persona-down-badge { animation: none; }
+}
+
+
+/* Card menu action buttons (プレビュー / 保存 / 削除 /
+   コードをコピー / シェア): super-exciting edition.
+   Every button is a chunky dot-game slab: a marching
+   gold/white dotted frame, a dot-grid skin, a thick hard
+   bottom edge that collapses with the mochi squish on tap,
+   a pulsing coloured aura, a shine band that keeps sweeping
+   across, and twinkling pixel sparks flanking the label.
+   Each action keeps its own colour identity so the menu
+   still reads at a glance. */
+@keyframes excite-aura {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.13); }
+}
+@keyframes excite-shine {
+  0% { left: -42%; }
+  55%, 100% { left: 118%; }
+}
+@keyframes excite-pop-in {
+  0% { opacity: 0; transform: translateY(12px) scale(0.92); }
+  60% { opacity: 1; transform: translateY(-2px) scale(1.03); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes excite-panel-in {
+  0% { opacity: 0; transform: translateY(10px) scale(0.97); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.excite-panel {
+  animation: excite-panel-in 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  border-radius: 18px;
+  padding: 10px;
+  background:
+    radial-gradient(rgba(56, 189, 248, 0.13) 1.5px, transparent 1.7px) 0 0 / 12px 12px,
+    linear-gradient(180deg, rgba(16, 23, 54, 0.92), rgba(7, 11, 26, 0.94));
+  border: 2px solid rgba(244, 201, 47, 0.55);
+  box-shadow:
+    0 0 0 1px rgba(2, 8, 24, 0.7),
+    0 0 22px rgba(244, 201, 47, 0.22),
+    0 14px 30px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.excite-btn {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 3px solid transparent;
+  font-family: "DotGothic16", "Hiragino Kaku Gothic ProN", sans-serif;
+  letter-spacing: 0.1em;
+  text-shadow: 0 2px 0 rgba(2, 8, 24, 0.55);
+  transform-origin: 50% 100%;
+  transition:
+    transform 0.34s cubic-bezier(0.34, 1.9, 0.64, 1),
+    box-shadow 0.16s ease,
+    filter 0.16s ease;
+  animation: dot-march 0.9s linear infinite, excite-aura 1.7s ease-in-out infinite, excite-pop-in 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+.excite-btn::after {
+  content: "";
+  position: absolute;
+  top: -12%;
+  bottom: -12%;
+  width: 34%;
+  left: -42%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+  transform: skewX(-18deg);
+  animation: excite-shine 2.6s ease-in-out infinite;
+  pointer-events: none;
+}
+.excite-btn:hover { filter: brightness(1.1); }
+.excite-btn:active {
+  transform: translateY(5px) scale(1.06, 0.8);
+  transition: transform 0.07s ease-out, box-shadow 0.07s ease-out, filter 0.07s ease-out;
+}
+.excite-btn:disabled { opacity: 0.55; animation: none; cursor: default; }
+.excite-btn:disabled:active { transform: none; }
+.excite-btn:disabled::after { animation: none; }
+.excite-spark {
+  width: 8px; height: 8px; flex-shrink: 0;
+  background: #fff;
+  box-shadow: 2px 2px 0 rgba(2, 8, 24, 0.4);
+  animation: twinkle 1.25s ease-in-out infinite;
+}
+.excite-spark--gold { background: #f4c92f; animation-delay: 0.4s; }
+.excite-spark--pink { background: #f9a8d4; animation-delay: 0.7s; }
+/* プレビュー: royal violet pill, gold dotted frame */
+.excite-btn--preview {
+  min-height: 56px;
+  border-radius: 999px;
+  padding: 0 34px;
+  font-size: 19px;
+  color: #fff;
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.32) 1.5px, transparent 1.7px) 0 0 / 12px 12px padding-box,
+    linear-gradient(180deg, #a78bfa, #7c3aed 55%, #5b21b6) padding-box,
+    repeating-linear-gradient(90deg, #f4c92f 0 10px, #fff 10px 20px, transparent 20px 30px) border-box;
+  box-shadow: 0 6px 0 #2e1065, 0 14px 28px rgba(124, 58, 237, 0.6), inset 0 3px 0 rgba(255,255,255,0.55), inset 0 -5px 0 rgba(46,16,101,0.4);
+}
+.excite-btn--preview:active { box-shadow: 0 1px 0 #2e1065, 0 5px 12px rgba(124,58,237,0.45), inset 0 2px 0 rgba(255,255,255,0.4), inset 0 -2px 0 rgba(46,16,101,0.35); }
+/* 保存: blazing orange-red */
+.excite-btn--save {
+  min-height: 58px; border-radius: 14px; font-size: 18px; color: #fff;
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.3) 1.5px, transparent 1.7px) 0 0 / 12px 12px padding-box,
+    linear-gradient(180deg, #fda04b, #f4532a 55%, #c22e0c) padding-box,
+    repeating-linear-gradient(90deg, #f4c92f 0 10px, #fff 10px 20px, transparent 20px 30px) border-box;
+  box-shadow: 0 6px 0 #7c1d05, 0 14px 26px rgba(244, 83, 42, 0.5), inset 0 3px 0 rgba(255,255,255,0.5), inset 0 -5px 0 rgba(124,29,5,0.4);
+}
+.excite-btn--save:active { box-shadow: 0 1px 0 #7c1d05, 0 5px 12px rgba(244,83,42,0.4), inset 0 2px 0 rgba(255,255,255,0.35), inset 0 -2px 0 rgba(124,29,5,0.3); }
+/* 削除: deep navy slab; the armed confirm state turns hot red */
+.excite-btn--delete {
+  min-height: 58px; border-radius: 14px; font-size: 18px; color: #dbe7ff;
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.18) 1.5px, transparent 1.7px) 0 0 / 12px 12px padding-box,
+    linear-gradient(180deg, #33477f, #1d2c5c 55%, #101a3d) padding-box,
+    repeating-linear-gradient(90deg, #7d8db0 0 10px, #fff 10px 20px, transparent 20px 30px) border-box;
+  box-shadow: 0 6px 0 #060d24, 0 14px 26px rgba(10, 18, 48, 0.6), inset 0 3px 0 rgba(255,255,255,0.3), inset 0 -5px 0 rgba(3,7,20,0.5);
+}
+.excite-btn--delete:active { box-shadow: 0 1px 0 #060d24, 0 5px 12px rgba(10,18,48,0.5), inset 0 2px 0 rgba(255,255,255,0.22), inset 0 -2px 0 rgba(3,7,20,0.4); }
+.excite-btn--delete-armed {
+  color: #fff;
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.3) 1.5px, transparent 1.7px) 0 0 / 12px 12px padding-box,
+    linear-gradient(180deg, #f87171, #dc2626 55%, #991b1b) padding-box,
+    repeating-linear-gradient(90deg, #f4c92f 0 10px, #fff 10px 20px, transparent 20px 30px) border-box;
+  box-shadow: 0 6px 0 #450a0a, 0 14px 28px rgba(220, 38, 38, 0.6), inset 0 3px 0 rgba(255,255,255,0.5), inset 0 -5px 0 rgba(69,10,10,0.45);
+}
+.excite-btn--delete-armed:active { box-shadow: 0 1px 0 #450a0a, 0 5px 12px rgba(220,38,38,0.45), inset 0 2px 0 rgba(255,255,255,0.35), inset 0 -2px 0 rgba(69,10,10,0.35); }
+/* コードをコピー: bright sky, dark text like the summon button */
+.excite-btn--copy {
+  min-height: 58px; border-radius: 14px; font-size: 17px; color: #06283f; text-shadow: 0 1px 0 rgba(255,255,255,0.45);
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.35) 1.5px, transparent 1.7px) 0 0 / 12px 12px padding-box,
+    linear-gradient(180deg, #7dd3fc, #38bdf8 55%, #0284c7) padding-box,
+    repeating-linear-gradient(90deg, #f4c92f 0 10px, #fff 10px 20px, transparent 20px 30px) border-box;
+  box-shadow: 0 6px 0 #075985, 0 14px 26px rgba(56, 189, 248, 0.5), inset 0 3px 0 rgba(255,255,255,0.6), inset 0 -5px 0 rgba(7,89,133,0.35);
+}
+.excite-btn--copy:active { box-shadow: 0 1px 0 #075985, 0 5px 12px rgba(56,189,248,0.4), inset 0 2px 0 rgba(255,255,255,0.4), inset 0 -2px 0 rgba(7,89,133,0.3); }
+.excite-btn--copied {
+  color: #052e12;
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.35) 1.5px, transparent 1.7px) 0 0 / 12px 12px padding-box,
+    linear-gradient(180deg, #86efac, #22c55e 55%, #15803d) padding-box,
+    repeating-linear-gradient(90deg, #f4c92f 0 10px, #fff 10px 20px, transparent 20px 30px) border-box;
+  box-shadow: 0 6px 0 #14532d, 0 14px 26px rgba(34, 197, 94, 0.55), inset 0 3px 0 rgba(255,255,255,0.55), inset 0 -5px 0 rgba(20,83,45,0.4);
+}
+/* シェア: pink → violet holo pan */
+.excite-btn--share {
+  min-height: 58px; border-radius: 14px; font-size: 18px; color: #fff;
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.3) 1.5px, transparent 1.7px) 0 0 / 12px 12px padding-box,
+    linear-gradient(100deg, #ec4899, #a855f7, #6366f1, #ec4899) padding-box,
+    repeating-linear-gradient(90deg, #f4c92f 0 10px, #fff 10px 20px, transparent 20px 30px) border-box;
+  background-size: auto, 220% 100%, auto;
+  box-shadow: 0 6px 0 #4c0519, 0 14px 28px rgba(168, 85, 247, 0.55), inset 0 3px 0 rgba(255,255,255,0.5), inset 0 -5px 0 rgba(76,5,25,0.4);
+  animation: dot-march 0.9s linear infinite, excite-aura 1.7s ease-in-out infinite, excite-pop-in 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) both, holo-pan 3.2s ease-in-out infinite;
+}
+.excite-btn--share:active { box-shadow: 0 1px 0 #4c0519, 0 5px 12px rgba(168,85,247,0.45), inset 0 2px 0 rgba(255,255,255,0.35), inset 0 -2px 0 rgba(76,5,25,0.3); }
+/* Sub-options (UIあり/なし, X / LINE / その他): compact slabs */
+.excite-btn--sub {
+  min-height: 52px; border-radius: 12px; font-size: 16px; color: #fff;
+  box-shadow: 0 5px 0 rgba(2, 8, 24, 0.65), 0 10px 20px rgba(0,0,0,0.4), inset 0 2px 0 rgba(255,255,255,0.4), inset 0 -4px 0 rgba(0,0,0,0.25);
+}
+.excite-btn--sub:active { box-shadow: 0 1px 0 rgba(2, 8, 24, 0.65), 0 4px 10px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.3), inset 0 -2px 0 rgba(0,0,0,0.2); }
+.excite-btn--close {
+  min-height: 48px; border-radius: 12px; font-size: 15px; color: #c9d8ff;
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.14) 1.5px, transparent 1.7px) 0 0 / 12px 12px padding-box,
+    linear-gradient(180deg, #1c2a52, #0d1734) padding-box,
+    repeating-linear-gradient(90deg, #54678f 0 10px, #9fb2d8 10px 20px, transparent 20px 30px) border-box;
+  box-shadow: 0 4px 0 #040918, 0 8px 18px rgba(0,0,0,0.4), inset 0 2px 0 rgba(255,255,255,0.22), inset 0 -4px 0 rgba(2,6,18,0.5);
+}
+.excite-btn--close:active { box-shadow: 0 1px 0 #040918, 0 4px 10px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.18), inset 0 -2px 0 rgba(2,6,18,0.4); }
+@media (prefers-reduced-motion: reduce) {
+  .excite-btn, .excite-btn--share, .excite-panel { animation: none; transition: none; }
+  .excite-btn::after, .excite-spark { animation: none; }
+  .excite-btn:active { transform: translateY(3px); }
+}
+
+/* Title screen: a full-screen dot-art splash shown on open;
+   any tap starts the game. The logo's 「ド」 is drawn as
+   「ト」 plus two miniature cards standing in for its
+   dakuten (濁点), bobbing in choppy dot steps so the mark
+   itself feels alive. */
+.title-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  cursor: pointer;
+  background-size: cover;
+  background-position: center 32%;
+  image-rendering: pixelated;
+  padding: calc(var(--shell-top, 0px) + 9dvh) 16px calc(var(--shell-bottom, 0px) + 5dvh);
+  -webkit-tap-highlight-color: transparent;
+}
+.title-screen--leaving {
+  animation: title-fade-out 0.45s ease-in both;
+  pointer-events: none;
+}
+@keyframes title-fade-out {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.07); }
+}
+.title-screen-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(4, 8, 20, 0.62) 0%, rgba(4, 8, 20, 0.12) 34%, rgba(4, 8, 20, 0) 55%, rgba(4, 8, 20, 0.55) 100%);
+  pointer-events: none;
+}
+.title-logo {
+  position: relative;
+  text-align: center;
+  font-size: clamp(42px, 12.5vw, 104px);
+  line-height: 1.15;
+  color: #ffffff;
+  text-shadow:
+    0.05em 0.05em 0 rgba(3, 20, 50, 0.9),
+    0 0 0.35em rgba(56, 189, 248, 0.55);
+  animation: title-logo-drop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes title-logo-drop {
+  0% { opacity: 0; transform: translateY(-26px) scale(0.92); }
+  60% { opacity: 1; transform: translateY(3px) scale(1.02); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.title-do {
+  position: relative;
+  display: inline-block;
+  margin-right: 0.14em;
+}
+.title-dakuten-card {
+  position: absolute;
+  width: 0.30em;
+  height: 0.42em;
+  border-radius: 0.06em;
+  border: 0.045em solid #ffffff;
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.4) 1.5px, transparent 1.8px) 0 0 / 0.11em 0.11em,
+    linear-gradient(160deg, #7dd3fc, #a855f7 55%, #f4c92f);
+  box-shadow:
+    0.035em 0.035em 0 rgba(2, 8, 24, 0.55),
+    inset 0 0 0 0.035em rgba(2, 8, 24, 0.35),
+    0 0 0.22em rgba(168, 85, 247, 0.65);
+  pointer-events: none;
+}
+.title-dakuten-card::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.11em;
+  height: 0.11em;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: #ffffff;
+  box-shadow: 0 0 0.12em #ffffff;
+}
+.title-dakuten-card--a {
+  right: -0.13em;
+  top: -0.02em;
+  transform: rotate(-16deg);
+  animation: title-card-bob 1.5s steps(4) infinite alternate;
+}
+.title-dakuten-card--b {
+  right: -0.28em;
+  top: 0.17em;
+  transform: rotate(9deg);
+  animation: title-card-bob 1.5s steps(4) 0.45s infinite alternate-reverse;
+}
+@keyframes title-card-bob {
+  from { translate: 0 0; }
+  to { translate: 0 -0.05em; }
+}
+.title-logo-bar {
+  height: 0.09em;
+  margin: 0.14em auto 0;
+  width: 92%;
+  border-radius: 2px;
+  background: repeating-linear-gradient(90deg, #f4c92f 0 14px, #38bdf8 14px 28px, #a855f7 28px 42px, transparent 42px 52px);
+  box-shadow: 0 2px 0 rgba(2, 8, 24, 0.6);
+  animation: dot-march 0.9s linear infinite;
+}
+.title-sub {
+  margin-top: 18px;
+  font-size: clamp(14px, 4vw, 19px);
+  letter-spacing: 0.12em;
+  color: #ffe9a8;
+  text-shadow: 2px 2px 0 rgba(3, 20, 50, 0.9);
+  text-align: center;
+  animation: rise-in 0.6s ease-out 0.25s both;
+}
+.title-tap {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: clamp(19px, 5.6vw, 26px);
+  letter-spacing: 0.22em;
+  color: #ffffff;
+  text-shadow: 2px 2px 0 rgba(3, 20, 50, 0.9), 0 0 18px rgba(56, 189, 248, 0.8);
+  animation: cursor-blink 1.1s steps(1) infinite;
+}
+.title-float-card {
+  position: absolute;
+  width: 34px;
+  height: 48px;
+  border-radius: 5px;
+  border: 2.5px solid #ffffff;
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.4) 1.5px, transparent 1.8px) 0 0 / 9px 9px,
+    linear-gradient(160deg, #7dd3fc, #a855f7 55%, #f4c92f);
+  box-shadow: 3px 3px 0 rgba(2, 8, 24, 0.55), 0 0 18px rgba(168, 85, 247, 0.55);
+  pointer-events: none;
+  animation: title-card-bob 2.2s steps(5) infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .title-logo, .title-sub, .title-tap, .title-dakuten-card, .title-float-card, .title-logo-bar { animation: none; }
+  .title-screen--leaving { animation: none; }
+}
+
+/* Battle finish cinematic: the camera rushes in on the last
+   fallen fighter, which then topples in slow motion before
+   the camera pulls back to the result screen. */
+@keyframes finish-zoom {
+  0% { transform: scale(0.92); }
+  26% { transform: scale(1.62); }
+  78% { transform: scale(1.62); }
+  100% { transform: scale(0.94); }
+}
+@keyframes finish-fall {
+  0% { transform: rotate(0deg) translateY(0); opacity: 1; filter: none; }
+  100% { transform: rotate(-9deg) translateY(52px); opacity: 0.45; filter: grayscale(0.8) brightness(0.75); }
+}
+
+/* Desktop battle screen: fighter names and HP numbers step
+   up with the wider under-card blocks, so long names stay
+   fully readable next to the HP count. */
+@media (min-width: 768px) {
+  .hp-name { font-size: 15.5px !important; }
+  .hp-cur { font-size: 16px !important; }
+}
+
+/* Desktop battle layout (lg and up): the two fighter rows
+   split the arena height that is left after the banner and
+   the skill picker, and each card is sized BY HEIGHT inside
+   its row (flex-1 area + 5/7 aspect), never by a fixed dvh
+   budget that assumed a tall window. Enemy row, banner,
+   skill picker and ally row therefore always fit inside
+   100dvh together — no card is ever clipped at the bottom
+   again, however short the window is; the card just gets
+   smaller. Below lg the inline width sizing is untouched. */
+@media (min-width: 1024px) {
+  .fighter-card-box {
+    width: auto !important;
+    flex: 1 1 auto;
+    min-height: 0;
+    aspect-ratio: 5 / 7;
+    max-width: 100%;
+  }
+}
+
+/* Horizontal-scroll card lists (Shadowverse/Rivals style):
+   the collection album and the battle deployment picker are
+   grids that flow in columns and scroll sideways, five
+   album columns (three picker columns, four on lg) to a
+   view, with the next column peeking in at the edge and
+   each column snapping into place. */
+.album-scroll-grid {
+  grid-auto-columns: calc((100% - 24px) / 4);
+}
+.album-scroll-grid > * {
+  scroll-snap-align: start;
+}
+.select-scroll-grid {
+  grid-auto-columns: calc((100% - 24px) / 3);
+}
+.select-scroll-grid > * {
+  scroll-snap-align: start;
+}
+@media (min-width: 1024px) {
+  .select-scroll-grid {
+    grid-auto-columns: calc((100% - 32px) / 4);
+  }
+}
+
+/* ---- 整理＆ワクワク pass (battle / selection / card screens) ---- */
+
+/* Card-menu buttons never wrap their label mid-word. */
+.excite-btn { white-space: nowrap; }
+.excite-btn--copy { font-size: 15.5px; letter-spacing: 0.04em; }
+
+/* Battle guide plaque in the arena's middle band: whose move
+   it is and who is being aimed at, at a glance. */
+@keyframes guide-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+.battle-guide {
+  animation: guide-bob 2.2s ease-in-out infinite;
+  background:
+    radial-gradient(rgba(244, 201, 47, 0.14) 1.5px, transparent 1.7px) 0 0 / 12px 12px,
+    linear-gradient(180deg, rgba(26, 36, 80, 0.92), rgba(10, 15, 38, 0.94));
+  border: 1.5px solid rgba(244, 201, 47, 0.65);
+  box-shadow:
+    0 0 22px rgba(244, 201, 47, 0.22),
+    0 12px 26px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+@media (prefers-reduced-motion: reduce) {
+  .battle-guide { animation: none; }
+}
+
+/* Deployment party tray slots on the battle selection screen. */
+.party-slot {
+  transition: transform 0.25s cubic-bezier(0.34, 1.9, 0.64, 1), box-shadow 0.2s ease;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.party-slot:active { transform: scale(0.94); }
+@keyframes slot-pop {
+  0% { transform: scale(0.82); }
+  60% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+.party-slot--filled { animation: slot-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .party-slot { transition: none; }
+  .party-slot--filled { animation: none; }
+}
+
+/* Battle-start button: ready state breathes with a hot glow. */
+@keyframes start-pulse {
+  0%, 100% { box-shadow: 0 5px 0 #7c1d05, 0 10px 24px rgba(244, 83, 42, 0.45), inset 0 2px 0 rgba(255,255,255,0.5); }
+  50% { box-shadow: 0 5px 0 #7c1d05, 0 10px 34px rgba(244, 83, 42, 0.85), inset 0 2px 0 rgba(255,255,255,0.6); }
+}
+.battle-start-ready { animation: start-pulse 1.4s ease-in-out infinite; }
+.battle-start-ready:active { transform: translateY(4px); }
+@media (prefers-reduced-motion: reduce) {
+  .battle-start-ready { animation: none; }
+}
+
+/* Cards hub hero: fanned top cards over a dot-grid arena wash. */
+@keyframes hub-float {
+  0%, 100% { transform: translateY(0) rotate(var(--hub-rot, 0deg)); }
+  50% { transform: translateY(-6px) rotate(var(--hub-rot, 0deg)); }
+}
+.hub-fan-card {
+  animation: hub-float 3s ease-in-out infinite;
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.55), 0 0 18px rgba(244, 201, 47, 0.25);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hub-fan-card { animation: none; }
+}
+.hub-entry {
+  transition: transform 0.25s cubic-bezier(0.34, 1.9, 0.64, 1), filter 0.15s ease;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.hub-entry:hover { filter: brightness(1.1); }
+.hub-entry:active { transform: translateY(3px) scale(0.99); }
+@media (prefers-reduced-motion: reduce) {
+  .hub-entry { transition: none; }
+}
+
+/* Summon result with the detail panel open: the sheet widens
+   so the card column keeps a readable width while the detail
+   UI sits to its right. */
+.summon-reveal--detail {
+  max-width: min(64rem, 100%);
+}
+
+/* Desktop battle: cards big, picker compact. The under-card
+   blocks (name / HP / chips / ability / target) are squeezed
+   so the fighter rows' flexible height goes to the card art,
+   and the skill buttons stop spanning the whole arena. */
+@media (min-width: 1024px) {
+  .fighter-card-box {
+    max-height: 100%;
+    margin-inline: auto;
+  }
+  .ability-chip-wrap {
+    width: min(100%, 260px) !important;
+  }
+  .battle-skill-btn {
+    min-height: 58px !important;
+  }
+}
+@media (min-width: 1024px) {
+  .hp-block {
+    max-width: 320px;
+  }
+}
+
+/* ---- Battle stage renewal: stadium command deck ----
+   Spotlit arena tiers, a perspective floor, glass name
+   plates under each card, an angled turn banner and a
+   floating command deck for the skill picker. */
+.battle-stage {
+  background:
+    radial-gradient(90% 42% at 50% -8%, rgba(255, 214, 110, 0.20), transparent 60%),
+    radial-gradient(120% 55% at 50% 108%, rgba(62, 207, 90, 0.16), transparent 62%),
+    radial-gradient(70% 38% at 12% 0%, rgba(240, 98, 146, 0.20), transparent 65%),
+    radial-gradient(70% 38% at 88% 0%, rgba(96, 130, 255, 0.22), transparent 65%),
+    repeating-radial-gradient(ellipse 120% 46% at 50% -18%, rgba(150, 180, 255, 0.07) 0 2px, transparent 2px 54px),
+    linear-gradient(180deg, #141a45 0%, #0a0f2e 42%, #05070f 100%) !important;
+}
+.battle-stage::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 34%;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(90deg, rgba(122, 199, 255, 0.13) 0 1.5px, transparent 1.5px 64px),
+    repeating-linear-gradient(0deg, rgba(122, 199, 255, 0.10) 0 1.5px, transparent 1.5px 30px);
+  transform: perspective(420px) rotateX(58deg);
+  transform-origin: bottom;
+  mask-image: linear-gradient(180deg, transparent, #000 30%);
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 30%);
+}
+.turn-banner {
+  clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+  background: linear-gradient(90deg, rgba(244, 83, 42, 0.35), rgba(38, 52, 110, 0.95) 22%, rgba(13, 19, 44, 0.97) 78%, rgba(62, 207, 90, 0.32)) !important;
+  border: none !important;
+  padding-inline: 22px !important;
+}
+.command-deck {
+  margin-top: 6px;
+  border-radius: 18px;
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.10) 1.2px, transparent 1.6px) 0 0 / 12px 12px,
+    linear-gradient(180deg, rgba(30, 42, 96, 0.92), rgba(8, 12, 34, 0.96));
+  border: 1.5px solid rgba(244, 201, 47, 0.55);
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.6),
+    0 0 26px rgba(244, 201, 47, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(6px);
+}
+.battle-skill-btn {
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  min-height: 60px;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+.battle-skill-btn:active:not(:disabled) {
+  transform: scale(0.97);
+  filter: brightness(1.25);
+}
+.hp-block {
+  border-radius: 12px;
+  padding: 3px 6px 5px;
+  background: linear-gradient(180deg, rgba(16, 23, 54, 0.72), rgba(6, 9, 26, 0.82));
+  border: 1px solid rgba(150, 180, 255, 0.28);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(4px);
+}
+.fighter-card-box {
+  filter: drop-shadow(0 14px 16px rgba(0, 0, 0, 0.55));
+}
+.battle-guide {
+  clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 16px 100%, 0 50%);
+  padding-inline: 30px !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .battle-skill-btn { transition: none; }
+}
+
+/* Damage burst: a starburst badge that slams in over the
+   struck card — huge pop numerals, ダメージ under them,
+   gold + 会心！ on a critical. Words （回避/ミス/無効化）
+   ride the same badge in their own colours. */
+@keyframes dmg-pop {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3) rotate(-14deg); }
+  16% { opacity: 1; transform: translate(-50%, -50%) scale(1.28) rotate(3deg); }
+  30% { transform: translate(-50%, -52%) scale(1) rotate(-2deg); }
+  82% { opacity: 1; transform: translate(-50%, -66%) scale(1.04) rotate(-2deg); }
+  100% { opacity: 0; transform: translate(-50%, -96%) scale(0.94) rotate(-2deg); }
+}
+.dmg-burst {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 92px;
+  padding: 16px 20px 14px;
+  pointer-events: none;
+  color: #fff;
+  background: radial-gradient(circle at 50% 42%, #f4532a 0%, #d92b1e 55%, #9c1414 100%);
+  clip-path: polygon(50% 0%, 60% 12%, 74% 4%, 78% 18%, 94% 14%, 92% 30%, 100% 42%, 90% 52%, 98% 66%, 84% 70%, 86% 86%, 70% 82%, 62% 96%, 50% 86%, 38% 96%, 30% 82%, 14% 86%, 16% 70%, 2% 66%, 10% 52%, 0% 42%, 8% 30%, 6% 14%, 22% 18%, 26% 4%, 40% 12%);
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 16px rgba(244, 83, 42, 0.75));
+  animation: dmg-pop 1.65s cubic-bezier(0.2, 1.4, 0.4, 1) forwards;
+}
+.dmg-burst--crit {
+  background: radial-gradient(circle at 50% 42%, #ffd94d 0%, #f48c1a 55%, #c25e00 100%);
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 22px rgba(244, 201, 47, 0.95));
+}
+.dmg-burst--word {
+  background: radial-gradient(circle at 50% 42%, #7ac7ff 0%, #2a6ad4 58%, #1d3a8a 100%);
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 16px rgba(56, 189, 248, 0.8));
+}
+.dmg-burst-num {
+  font-family: "Mochiy Pop One", "M PLUS Rounded 1c", sans-serif;
+  font-size: 34px;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 3px 0 rgba(90, 10, 0, 0.9), 0 0 14px rgba(255, 255, 255, 0.45);
+}
+.dmg-burst--crit .dmg-burst-num {
+  font-size: 40px;
+  color: #fffbe8;
+  text-shadow: 0 3px 0 rgba(120, 60, 0, 0.95), 0 0 18px rgba(255, 240, 160, 0.9);
+}
+.dmg-burst--word .dmg-burst-num {
+  font-size: 24px;
+  text-shadow: 0 3px 0 rgba(4, 24, 70, 0.9);
+}
+.dmg-burst-label {
+  margin-top: 2px;
+  font-family: "DotGothic16", monospace;
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  color: #ffe9a8;
+  text-shadow: 0 1px 0 #000;
+}
+.dmg-burst-crit {
+  font-family: "DotGothic16", monospace;
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  color: #7a2a00;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dmg-burst { animation-duration: 0.01s; }
+}
+.dmg-burst--heal {
+  background: radial-gradient(circle at 50% 42%, #3ecf5a 0%, #1f9d4c 55%, #14663a 100%);
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 18px rgba(62, 207, 90, 0.85));
+}
+.dmg-burst--heal .dmg-burst-num {
+  text-shadow: 0 3px 0 rgba(6, 60, 26, 0.9), 0 0 14px rgba(200, 255, 190, 0.7);
+}
+
+/* Damage numerals, lightened (2026-12-12): the number is
+   one inline SVG pixel path (PixelDigits in battle.tsx).
+   No filters, no halftone layers, no per-digit animation
+   — a single cheap paint, big white pixels with a dark
+   outline that read clearly over the burst. */
+.pixel-digits {
+  display: block;
+  flex: none;
+}
+.dmg-burst {
+  filter: drop-shadow(0 5px 7px rgba(0, 0, 0, 0.6));
+}
+.dmg-burst--crit {
+  filter: drop-shadow(0 5px 9px rgba(0, 0, 0, 0.6));
+}
+.dmg-burst--word,
+.dmg-burst--heal {
+  filter: drop-shadow(0 5px 7px rgba(0, 0, 0, 0.6));
+}
+
+/* Summon backdrop: a festival stage behind the circle —
+   slowly turning light rays, twinkling dot stars, two
+   spotlight cones and a glowing perspective floor. */
+.summon-backdrop {
+  position: absolute;
+  inset: -16px -16px 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(80% 46% at 50% 30%, rgba(56, 189, 248, 0.20), transparent 65%),
+    radial-gradient(60% 34% at 50% 88%, rgba(244, 201, 47, 0.16), transparent 65%),
+    radial-gradient(46% 30% at 8% 6%, rgba(240, 98, 146, 0.18), transparent 70%),
+    radial-gradient(46% 30% at 92% 6%, rgba(154, 92, 240, 0.20), transparent 70%),
+    linear-gradient(180deg, #101736 0%, #0a0f2c 48%, #05070f 100%);
+}
+.summon-rays {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  width: 150vmax;
+  height: 150vmax;
+  transform: translate(-50%, -50%);
+  background: repeating-conic-gradient(from 0deg, rgba(150, 200, 255, 0.075) 0deg 6deg, transparent 6deg 15deg);
+  mask-image: radial-gradient(circle, #000 0%, transparent 58%);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 58%);
+  animation: ray-spin 70s linear infinite;
+}
+.summon-stars {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(rgba(255, 233, 168, 0.9) 1.4px, transparent 1.9px) 12px 18px / 92px 92px,
+    radial-gradient(rgba(154, 220, 255, 0.85) 1.2px, transparent 1.7px) 48px 64px / 128px 128px,
+    radial-gradient(rgba(255, 255, 255, 0.75) 1px, transparent 1.5px) 84px 30px / 74px 74px;
+  animation: twinkle 2.6s ease-in-out infinite alternate;
+}
+.summon-spot {
+  position: absolute;
+  top: -6%;
+  width: 46%;
+  height: 72%;
+  background: linear-gradient(180deg, rgba(255, 240, 190, 0.20), rgba(255, 240, 190, 0.02) 78%, transparent);
+  clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%);
+  filter: blur(2px);
+}
+.summon-spot--left { left: 2%; transform: rotate(9deg); transform-origin: top center; }
+.summon-spot--right { right: 2%; transform: rotate(-9deg); transform-origin: top center; }
+.summon-floor {
+  position: absolute;
+  left: 50%;
+  bottom: -12%;
+  width: 130%;
+  height: 46%;
+  transform: translateX(-50%) perspective(420px) rotateX(62deg);
+  transform-origin: bottom;
+  background:
+    repeating-radial-gradient(ellipse 60% 60% at 50% 50%, rgba(56, 189, 248, 0.20) 0 2px, transparent 2px 46px),
+    repeating-linear-gradient(90deg, rgba(122, 199, 255, 0.10) 0 1.5px, transparent 1.5px 56px);
+  mask-image: radial-gradient(ellipse 62% 70% at 50% 50%, #000 30%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse 62% 70% at 50% 50%, #000 30%, transparent 78%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .summon-rays, .summon-stars { animation: none; }
+}
+.summon-screen > *:not(.summon-backdrop) {
+  position: relative;
+  z-index: 1;
+}
+
+/* BW-style diagonal battle composition: foes stand upper-
+   right, allies lower-left, each on a ground ellipse, with
+   slanted name/HP plates and a big message window. */
+.foe-row { padding-left: 9%; }
+.ally-row { padding-right: 9%; }
+.foe-row > *:nth-child(1) { transform: translateY(10px); }
+.foe-row > *:nth-child(3) { transform: translateY(-4px); }
+.ally-row > *:nth-child(1) { transform: translateY(-4px); }
+.ally-row > *:nth-child(3) { transform: translateY(4px); }
+.fighter-card-box::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -7%;
+  width: 118%;
+  height: 17%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(190, 205, 235, 0.34) 0%, rgba(120, 140, 190, 0.18) 55%, transparent 72%);
+  z-index: -1;
+}
+.hp-block {
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  border: none;
+  background: linear-gradient(180deg, rgba(248, 250, 255, 0.94), rgba(206, 218, 240, 0.92));
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5);
+}
+.hp-block .hp-name {
+  color: #16224a !important;
+  text-shadow: none !important;
+  text-align: left;
+  padding-left: 6px;
+}
+.battle-guide {
+  clip-path: none;
+  border-radius: 12px;
+  border: 3px double rgba(255, 255, 255, 0.85);
+  background: linear-gradient(180deg, rgba(24, 36, 92, 0.96), rgba(8, 12, 38, 0.98));
+  padding: 10px 22px !important;
+  font-size: 16px;
+}
+@media (min-width: 1024px) {
+  .foe-row { padding-left: 14%; }
+  .ally-row { padding-right: 14%; }
+}
+.hp-block {
+  background: linear-gradient(180deg, rgba(30, 42, 96, 0.94), rgba(10, 15, 40, 0.96));
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5), inset 0 0 0 1.5px rgba(255, 255, 255, 0.55);
+}
+.hp-block .hp-name {
+  color: #ffffff !important;
+  text-shadow: 0 1px 0 #000 !important;
+}
+
+/* Battle stage sits under the shell tab bar: keep the ally
+   row (and its ability chips) clear of it. */
+.battle-stage { padding-bottom: calc(62px + var(--shell-bottom, 0px)); }
+@media (min-width: 1024px) { .battle-stage { padding-bottom: calc(8px + var(--shell-bottom, 0px)); } }
+
+/* Rising dots backdrop: fine square pixel dots drift up
+   from the bottom at random positions, gently swaying —
+   crisp hard-edged pixels in three depth layers (tiny far
+   motes, mid dots, a few near sparks), no blur or glow
+   shadows, so phones stay light (2026-12-12). */
+.rising-dots { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.rising-dot {
+  position: absolute; bottom: -4vh; border-radius: 1px;
+  animation-name: dot-rise; animation-timing-function: linear; animation-iteration-count: infinite;
+}
+@keyframes dot-rise {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  8% { opacity: var(--dot-o, 0.7); }
+  50% { transform: translate3d(var(--dot-sway, 24px), -55vh, 0); }
+  92% { opacity: var(--dot-o, 0.7); }
+  100% { transform: translate3d(calc(var(--dot-sway, 24px) * -0.6), -112vh, 0); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .rising-dot { animation: none; opacity: 0.35; } }
+
+/* Deck building: a card just set into its slot pops in with
+   a flash ring — the little カードセット演出. */
+@keyframes deck-set-pop {
+  0% { transform: scale(0.55) rotate(-5deg); filter: brightness(2.2); }
+  55% { transform: scale(1.14) rotate(2deg); filter: brightness(1.5); }
+  100% { transform: scale(1) rotate(0deg); filter: brightness(1); }
+}
+.deck-set-pop {
+  animation: deck-set-pop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.85));
+}
+@media (prefers-reduced-motion: reduce) {
+  .deck-set-pop { animation: none; }
+}
+
+/* ---- Desktop battle, card-first (player report 2026-12-11) ----
+   The old lg sizing let .fighter-card-box shrink-to-fit inside
+   its flex column, so on PC the illustration collapsed to a
+   thumbnail while the HP plate stayed wide and the skill deck
+   ate the middle. Now the card width is derived from the
+   viewport height budget: banner + guide + compact command
+   deck (~230px) and the under-card plates (~92px a side) are
+   reserved first, and everything left goes to the two card
+   rows at 5:7. At 830px tall that is a ~148px-wide card
+   (was ~40px); at 1080px it caps at 230px. The HP / ability
+   plates match the card width instead of dwarfing it, the
+   diagonal row offsets calm down so columns stay even, and
+   the skill buttons stop spanning the arena. */
+@media (min-width: 1024px) {
+  .fighter-card-box {
+    width: clamp(104px, calc((100dvh - 414px) * 0.357), 230px) !important;
+    flex: none !important;
+    aspect-ratio: 5 / 7;
+    max-width: 92%;
+    margin-inline: auto;
+  }
+  .fighter-card-box--solo {
+    width: clamp(170px, calc((100dvh - 414px) * 0.52), 340px) !important;
+  }
+  .hp-wrap,
+  .ability-chip-wrap {
+    width: clamp(150px, calc((100dvh - 414px) * 0.357 + 52px), 282px) !important;
+    max-width: 96%;
+  }
+  .hp-block { max-width: none; padding: 2px 8px 4px; }
+  .foe-row { padding-left: 4%; }
+  .ally-row { padding-right: 4%; }
+  .foe-row > *:nth-child(1),
+  .foe-row > *:nth-child(3),
+  .ally-row > *:nth-child(1),
+  .ally-row > *:nth-child(3) { transform: none; }
+  .battle-guide { padding: 5px 20px !important; }
+  .command-deck { margin-top: 4px; padding-top: 6px; padding-bottom: 8px; }
+  .battle-skill-btn {
+    min-height: 50px !important;
+    padding-top: 5px !important;
+    padding-bottom: 5px !important;
+  }
+}
+
+/* Phone card stage: no reserved gutter for the form UI.
+   The メガ・合体・変身 buttons used to sit in a 48px column
+   reserved on the card's left for EVERY card, pushing the
+   card right and shrinking it; on phones the card now hugs
+   the left edge at full column width and the form buttons
+   ride as tabs overlapping the card's left frame. */
+@media (max-width: 767px) {
+  .card-stage { padding: 8px 2px 12px 6px !important; }
+}
+
+/* Phone battle compaction (player report 2026-12-11): the
+   command deck was eating the middle and the ally row fell
+   off the bottom. Smaller skill buttons, a one-line guide,
+   tighter HP plates and no diagonal row offsets give the
+   height back to the cards. */
+@media (max-width: 767px) {
+  .foe-row { padding-left: 1%; }
+  .ally-row { padding-right: 1%; }
+  .foe-row > *:nth-child(1),
+  .foe-row > *:nth-child(3),
+  .ally-row > *:nth-child(1),
+  .ally-row > *:nth-child(3) { transform: none; }
+  .battle-guide { padding: 4px 14px !important; }
+  .command-deck { margin-top: 4px; padding: 6px 8px 8px; }
+  .battle-skill-btn {
+    min-height: 46px !important;
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+  }
+  .hp-block { padding: 2px 5px 4px; }
+  .turn-banner { margin-top: 4px; }
+}
+
+/* No white frame, no sideways drift (player report
+   2026-12-11): the page background is the arena navy all the
+   way to the edges, horizontal overscroll is locked, and
+   nothing may widen the page past the viewport — wide
+   decorations (rays, auras, form tabs) clip instead of
+   dragging the whole background sideways. Vertical page
+   scroll stays; inner horizontal scrollers keep their own
+   pan-x via their inline touch-action where needed. */
+html, body {
+  background: #070b1a;
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+  overscroll-behavior-y: none;
+  max-width: 100vw;
+}
+body > div {
+  overflow-x: clip;
+  max-width: 100vw;
+}
+
+/* The screen itself never follows the finger sideways
+   (player, twice): only vertical page scroll is allowed at
+   the root; horizontal swipes move nothing — no UI sway, no
+   rubber-band. Inner horizontal scrollers (album pages,
+   recent strip) still pan-x inside themselves. */
+html, body {
+  touch-action: pan-y;
+}
+body > div {
+  touch-action: pan-y;
+}
+
+/* Victory result (2026-12-12): panel slam, title pop,
+   party bounce, CP pop, rematch pulse. */
+@keyframes win-panel-in {
+  0% { transform: scale(0.7) translateY(30px); opacity: 0; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+@keyframes win-title-pop {
+  0% { transform: scale(0.3) rotate(-6deg); opacity: 0; }
+  60% { transform: scale(1.18) rotate(2deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+@keyframes win-card-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+@keyframes win-cp-pop {
+  0% { transform: scale(0.4); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes win-rematch-pulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 14px rgba(244,83,42,0.55); }
+  50% { transform: scale(1.045); box-shadow: 0 0 30px rgba(244,83,42,0.95); }
+}
+
+/* Top status bar (2026-12-12): this game's own look —
+   deep-navy dot field, cyan magic-circle ring, gold/pink
+   pixel accents and a marching dotted bottom edge, the
+   same language as the summon screen. No orange metal. */
+.topbar {
+  background:
+    radial-gradient(rgba(56,189,248,0.20) 1.5px, transparent 1.7px) 0 0 / 14px 14px,
+    linear-gradient(180deg, #16265c 0%, #0d183f 58%, #0a1230 100%);
+  border-bottom: 3px solid transparent;
+  border-image: repeating-linear-gradient(90deg, #38bdf8 0 12px, #f4c92f 12px 24px, #f06292 24px 36px, transparent 36px 44px) 3;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+}
+.topbar-plate {
+  background: rgba(7,11,26,0.72);
+  border: 1.5px solid #2b4a8f;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px rgba(56,189,248,0.18), inset 0 -3px 0 rgba(0,0,0,0.4);
+}
+.topbar-coin {
+  background: radial-gradient(circle at 35% 30%, #fff3b0 0%, #ffd76a 38%, #f4a91f 72%, #b96f06 100%);
+  border: 2px solid #8a5203;
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,0.55), 0 1px 0 rgba(0,0,0,0.4);
+  color: #7a4303;
+}
+.topbar-orb {
+  position: relative;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 50% 42%, #1d4e89 0%, #10275e 62%, #0a183f 100%);
+  border: 2px solid #38bdf8;
+  box-shadow: 0 0 14px rgba(56,189,248,0.55), inset 0 0 12px rgba(56,189,248,0.35);
+}
+.topbar-orb::after {
+  content: "";
+  position: absolute; inset: 3px;
+  border-radius: 9999px;
+  border: 1.5px dashed rgba(154,220,255,0.8);
+  animation: topbar-orb-spin 14s linear infinite;
+  pointer-events: none;
+}
+@keyframes topbar-orb-spin { to { transform: rotate(360deg); } }
+.topbar-gauge {
+  background: #05081a;
+  border: 1.5px solid #2b4a8f;
+  box-shadow: inset 0 2px 3px rgba(0,0,0,0.8);
+  overflow: hidden;
+}
+.topbar-gauge-monster {
+  background: repeating-linear-gradient(90deg, #38bdf8 0 6px, #1d8fd1 6px 8px);
+}
+.topbar-gauge-item {
+  background: repeating-linear-gradient(90deg, #f06292 0 6px, #c93a72 6px 8px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .topbar-orb::after { animation: none; }
+}
+
+/* Summon tab root: exactly one screenful, no vertical
+   swipe at all (player, 2026-12-12). The column is
+   topbar + summon screen; the fixed bottom nav overlays
+   the reserved padding at the summon screen's bottom. */
+.app-root--summon {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+@media (min-width: 768px) {
+  .app-root--summon {
+    display: block;
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+}
+
+/* Battle lock-on reticle pulse + 技選択中 badge bounce
+   (2026-12-12). */
+@keyframes aim-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.07); opacity: 0.88; }
+}
+@keyframes selecting-badge-bounce {
+  0%, 100% { transform: translate(-50%, 0); }
+  50% { transform: translate(-50%, -4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aim-reticle { animation: none !important; }
+}
+
+/* Scroll bounds (2026-12-12): screens that scroll (カード /
+   コレクション / デッキ) stop dead at their top and bottom
+   limits — no rubber-band overscroll past either end. */
+html, body {
+  overscroll-behavior-y: none;
+}
+@keyframes lockon-breathe {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(0.92); opacity: 0.82; }
+}
+
+/* Deck picker list: always swipe-scrollable between its
+   top and bottom limits, with a visible thin scrollbar. */
+.deck-scroll-list {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(122,199,255,0.65) rgba(16,23,54,0.6);
+}
+.deck-scroll-list::-webkit-scrollbar { width: 6px; }
+.deck-scroll-list::-webkit-scrollbar-thumb {
+  background: rgba(122,199,255,0.65);
+  border-radius: 9999px;
+}
+.deck-scroll-list::-webkit-scrollbar-track {
+  background: rgba(16,23,54,0.6);
+  border-radius: 9999px;
+}
+
+/* No browser scrollbars anywhere (2026-12-12): scrolling
+   still works by wheel / swipe, the chrome bar is hidden. */
+* { scrollbar-width: none !important; -ms-overflow-style: none; }
+*::-webkit-scrollbar { width: 0 !important; height: 0 !important; display: none !important; }
+.deck-scroll-list { scrollbar-width: none !important; }
+
+/* PC summon screen, organised (2026-12-12): one centred
+   column — chart button, circle stage, mode tabs and the
+   form share the same width and sit together in the
+   middle of the window instead of drifting apart. */
+@media (min-width: 768px) {
+  .summon-screen {
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding-top: 8px;
+  }
+  .summon-screen > * { width: min(620px, 100%); }
+  .summon-screen .summon-stage { flex: 0 0 auto; }
+  .summon-screen .summon-stage-box { height: 190px; }
+  .summon-screen .summon-circle-scale { scale: 1.35; }
+  .summon-screen .summon-mode-tabs,
+  .summon-screen .summon-name-form { max-width: 620px; }
+  .summon-screen:has(.summon-reveal) { justify-content: flex-start; }
+  .summon-screen:has(.summon-reveal) > * { width: 100%; }
+}
+
+.summon-screen > .summon-chart-row { z-index: 40; }
+
+/* Summon tab: no swipe anywhere on phones, top bar
+   included (2026-12-12) — taps still work. */
+@media (max-width: 767px) {
+  .app-root--summon, .app-root--summon header, .app-root--summon main {
+    touch-action: none;
+    overscroll-behavior: none;
+  }
+}
+
+/* Phone exception: the type chart itself swipe-scrolls
+   (2026-12-12), everything else on summon stays fixed. */
+@media (max-width: 767px) {
+  .app-root--summon .summon-screen .type-chart-scroll {
+    max-height: 62dvh;
+    overflow-y: auto;
+    touch-action: pan-y;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* PC battle, organised (player report 2026-12-12): the
+   selection/target outline hugs the card instead of the
+   whole flex column, cards grow to fill the height budget,
+   and both rows centre as one group. */
+@media (min-width: 1024px) {
+  .fighter-card-box {
+    width: clamp(150px, calc((100dvh - 348px) * 0.40), 278px) !important;
+  }
+  .fighter-card-box--solo {
+    width: clamp(200px, calc((100dvh - 348px) * 0.56), 380px) !important;
+  }
+  .fighter-slot {
+    flex: 0 0 auto !important;
+    width: calc(clamp(150px, calc((100dvh - 348px) * 0.40), 278px) + 20px);
+    padding-inline: 10px;
+  }
+  .foe-row, .ally-row {
+    justify-content: center;
+    gap: clamp(18px, 4vw, 64px) !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+  .hp-wrap, .ability-chip-wrap {
+    width: clamp(150px, calc((100dvh - 348px) * 0.40), 278px) !important;
+    margin-inline: auto;
+  }
+  .command-deck { max-width: 980px; margin-inline: auto; width: 100%; }
+}
+
+/* PC summon fits one screen (player report 2026-12-12):
+   header + this column + fixed bottom nav = 100dvh, the
+   circle stage flexes down on short windows so the name
+   field and summon buttons never sink under the nav. */
+@media (min-width: 768px) {
+  .summon-screen {
+    height: calc(100dvh - 158px - var(--shell-bottom, 0px));
+    max-height: calc(100dvh - 158px - var(--shell-bottom, 0px));
+    padding-bottom: 6px;
+    gap: 6px;
+    overflow: hidden;
+  }
+  .summon-screen .summon-stage { flex: 1 1 auto; min-height: 0; }
+  .summon-screen .summon-stage-box { height: clamp(110px, 21dvh, 185px); }
+  .summon-screen .summon-circle-scale { scale: 1.12; }
+  .summon-screen:has(.summon-reveal) {
+    height: calc(100dvh - 158px - var(--shell-bottom, 0px));
+    min-height: 0;
+    overflow-y: auto;
+    padding-bottom: 12px;
+  }
+}
+@media (min-width: 768px) and (max-height: 760px) {
+  .summon-screen .summon-stage-box { height: clamp(84px, 16dvh, 130px); }
+  .summon-screen .summon-circle-scale { scale: 0.92; }
+}
+
+/* PC battle balance v2 (player report 2026-12-12): cards
+   are the stars — bigger — and the centre command deck
+   shrinks to a modest console between the rows. */
+@media (min-width: 1024px) {
+  .fighter-card-box {
+    width: clamp(168px, calc((100dvh - 286px) * 0.42), 300px) !important;
+  }
+  .fighter-card-box--solo {
+    width: clamp(220px, calc((100dvh - 286px) * 0.58), 410px) !important;
+  }
+  .fighter-slot {
+    width: calc(clamp(168px, calc((100dvh - 286px) * 0.42), 300px) + 20px);
+  }
+  .hp-wrap, .ability-chip-wrap {
+    width: clamp(168px, calc((100dvh - 286px) * 0.42), 300px) !important;
+  }
+  .foe-row { margin-top: 14px !important; }
+  .command-deck {
+    max-width: 780px !important;
+    margin: 2px auto 4px !important;
+    padding: 6px 10px 7px !important;
+    border-radius: 16px;
+  }
+  .command-deck .battle-skill-btn {
+    min-height: 44px !important;
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+    font-size: 14.5px;
+  }
+  .command-deck button { min-height: 0; }
+}
+
+/* Reveal lands at the card top (2026-12-12). */
+.summon-screen:has(.summon-reveal) { justify-content: flex-start; }
+
+/* Rising dots v3: per-dot twinkle layered over the rise —
+   opacity/transform only, still light on phones. */
+.rising-dot {
+  animation-name: dot-rise, dot-twinkle;
+  animation-timing-function: linear, ease-in-out;
+  animation-iteration-count: infinite, infinite;
+  animation-duration: inherit, var(--dot-tw, 2.6s);
+}
+@keyframes dot-twinkle {
+  0%, 100% { filter: brightness(0.75); }
+  50% { filter: brightness(1.45); }
+}
+@media (prefers-reduced-motion: reduce) { .rising-dot { animation: none; } }
+
+/* Acquisition celebration v3: rarity banner slam + a
+   fountain of dots erupting from under the card. */
+.reveal-rarity-banner {
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  z-index: 25;
+  transform: translateX(-50%);
+  padding: 4px 34px;
+  font-size: clamp(19px, 5.4vw, 27px);
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: reveal-banner-slam 0.62s cubic-bezier(0.16, 1.4, 0.3, 1) 0.38s both;
+}
+@keyframes reveal-banner-slam {
+  0% { opacity: 0; transform: translateX(-50%) translateY(-34px) scale(2.1); }
+  55% { opacity: 1; transform: translateX(-50%) translateY(3px) scale(0.94); }
+  75% { transform: translateX(-50%) translateY(-1px) scale(1.03); }
+  100% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
+.reveal-fountain {
+  position: absolute;
+  bottom: 4%;
+  z-index: 5;
+  border-radius: 1px;
+  pointer-events: none;
+  animation: reveal-fountain-up 1.7s cubic-bezier(0.16, 0.84, 0.44, 1) both;
+}
+@keyframes reveal-fountain-up {
+  0% { transform: translate(0, 0) scale(0.4); opacity: 0; }
+  14% { opacity: 1; }
+  100% { transform: translate(var(--fx, 0px), -62vh) scale(1.1) rotate(200deg); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal-rarity-banner, .reveal-fountain { animation: none !important; }
+  .reveal-fountain { display: none; }
+}
+
+/* ---- Deck select scroll fix + PC tidy (player report
+   2026-12-13): the deck picker used to be a fixed-height
+   column whose deck list was a thin inner scroller under a
+   big party row — on PC and phone alike the list was a
+   sliver that would not scroll into view, so decks could
+   neither be checked nor picked. The screen now flows at
+   natural height and the PAGE scrolls (wheel / swipe
+   anywhere) through the whole deck list, with the start
+   button sticky above the bottom nav so it is always
+   reachable. On PC the decks sit in two columns. ---- */
+.deck-select-screen {
+  min-height: calc(100dvh - 154px - var(--shell-bottom, 0px));
+  padding-bottom: 14px;
+  overscroll-behavior-y: auto;
+}
+.deck-select-screen .deck-scroll-list {
+  overflow: visible;
+  touch-action: pan-y;
+}
+.deck-start-btn {
+  position: sticky;
+  bottom: calc(74px + var(--shell-bottom, 0px));
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+}
+/* Short windows: shrink the party row so the first decks
+   are visible without scrolling. */
+@media (max-height: 700px) {
+  .deck-party-row { max-width: min(430px, 62dvh) !important; }
+}
+
+/* ---- PC summon, organised (player report 2026-12-13):
+   one centred 660px column aligned with the widened
+   topbar/nav frame; the magic circle sits wholly above
+   the mode tabs instead of sliding behind them, and the
+   tabs + form read as one panel. ---- */
+@media (min-width: 1024px) {
+  .summon-screen { gap: 0; padding-top: 10px; }
+  .summon-screen > * { width: min(660px, 100%); }
+  .summon-screen .summon-mode-tabs,
+  .summon-screen .summon-name-form,
+  .summon-screen .summon-code-form { max-width: 660px; }
+  .summon-screen .summon-stage-box { height: clamp(96px, 16dvh, 150px); }
+  .summon-screen .summon-circle-wrap { margin-top: -30px; }
+  .summon-screen .summon-circle-scale { scale: 1.05; }
+  .summon-screen .summon-mode-tabs {
+    margin-top: 14px;
+    padding: 12px 12px 0;
+    background: rgba(10, 15, 34, 0.72);
+    border: 1.5px solid #26336b;
+    border-bottom: none;
+    border-radius: 18px 18px 0 0;
+  }
+  .summon-screen .summon-name-form,
+  .summon-screen .summon-code-form {
+    margin-top: 0;
+    padding: 12px;
+    background: rgba(10, 15, 34, 0.72);
+    border: 1.5px solid #26336b;
+    border-top: none;
+    border-radius: 0 0 18px 18px;
+  }
+  .summon-screen:has(.summon-reveal) > * { width: 100%; }
+}
+
+/* ---- PC summon, fixed for real (player report 2026-12-14,
+   screenshot-verified): the old stage was a flex child that
+   shrank below its content on PC windows, so the 250px-tall
+   magic-circle box spilled out of the stage and painted
+   over the mode tabs and name field, and the tabs/form
+   stretched the full 1024px frame. Now the stage has a
+   fixed height, the circle's layout box is exactly its
+   visible ellipse (big, centred, wholly inside the stage),
+   and tabs + form form one centred 600px panel below it.
+   Nothing can overlap: if a PC window is too short, the
+   column scrolls instead of compressing. ---- */
+@media (min-width: 768px) {
+  .summon-screen {
+    justify-content: center;
+    overflow-y: auto;
+    gap: 0;
+    padding-top: 12px;
+  }
+  .summon-screen > * { width: min(600px, 100%) !important; }
+  .summon-screen:has(.summon-reveal) { justify-content: flex-start; }
+  .summon-screen:has(.summon-reveal) > * { width: 100% !important; }
+  .summon-screen .summon-stage {
+    flex: 0 0 auto;
+    height: 300px;
+  }
+  .summon-screen .summon-stage-box { height: 176px; }
+  .summon-screen .summon-circle-wrap {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    margin: 0 auto;
+    width: 408px;
+    height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .summon-screen .summon-circle-wrap svg {
+    width: 408px;
+    height: 408px;
+    flex: none;
+  }
+  .summon-screen .summon-circle-scale { scale: 1; }
+  .summon-screen .summon-mode-tabs {
+    margin-top: 12px;
+    padding: 12px 12px 0;
+    background: rgba(10, 15, 34, 0.78);
+    border: 1.5px solid #26336b;
+    border-bottom: none;
+    border-radius: 18px 18px 0 0;
+  }
+  .summon-screen .summon-name-form,
+  .summon-screen .summon-code-form {
+    margin-top: 0;
+    padding: 12px;
+    background: rgba(10, 15, 34, 0.78);
+    border: 1.5px solid #26336b;
+    border-top: none;
+    border-radius: 0 0 18px 18px;
+  }
+}
+@media (min-width: 1024px) {
+  .summon-screen .summon-stage { height: 322px; }
+  .summon-screen .summon-stage-box { height: 192px; }
+  .summon-screen .summon-circle-wrap { width: 448px; height: 216px; }
+  .summon-screen .summon-circle-wrap svg { width: 448px; height: 448px; }
+}
+@media (min-width: 1024px) and (min-height: 920px) {
+  .summon-screen .summon-stage { height: 366px; }
+  .summon-screen .summon-stage-box { height: 224px; }
+  .summon-screen .summon-circle-wrap { width: 500px; height: 240px; }
+  .summon-screen .summon-circle-wrap svg { width: 500px; height: 500px; }
+}
+@media (min-width: 768px) and (max-height: 760px) {
+  .summon-screen .summon-stage { height: 248px; }
+  .summon-screen .summon-stage-box { height: 140px; }
+  .summon-screen .summon-circle-wrap { width: 356px; height: 178px; }
+  .summon-screen .summon-circle-wrap svg { width: 356px; height: 356px; }
+}
+
+/* ---- PC battle entry, organised (2026-12-14): the mode
+   panels used to stretch the full frame height into two
+   giant slabs. Cap the column and the panel grid so the
+   choice reads as one centred console. ---- */
+@media (min-width: 1024px) {
+  .battle-entry {
+    max-width: 880px !important;
+    height: auto !important;
+    min-height: calc(100dvh - 190px);
+    justify-content: center;
+    padding-bottom: 24px;
+  }
+  .battle-entry-grid {
+    flex: 0 0 auto !important;
+    height: min(46dvh, 420px);
+    width: 100%;
+  }
+}
+
+/* ---- PC deck select, organised (2026-12-14): party row a
+   little larger, deck panels keep two columns inside the
+   frame, start button stays reachable above the nav. ---- */
+@media (min-width: 1024px) {
+  .deck-select-screen .deck-party-row { max-width: 452px !important; }
+  .deck-select-screen .deck-scroll-list { width: 100%; }
+}
+
+/* PC deck editing (2026-12-14): decks in two columns inside
+   a centred column instead of one full-frame-width slab. */
+@media (min-width: 1024px) {
+  .deck-edit-screen { max-width: 920px; margin-inline: auto; }
+  .deck-edit-list { grid-template-columns: 1fr 1fr; }
+}
+
+/* Circle fit correction (screenshot-verified 2026-12-14):
+   the inline perspective(340px) magnified the ellipse's
+   near edge past its layout box, so it still licked the
+   panel top. A gentler perspective plus a layout box that
+   matches the projected ellipse keeps it wholly in stage. */
+@media (min-width: 768px) {
+  .summon-screen .summon-circle-wrap {
+    transform: perspective(900px) rotateX(58deg) !important;
+    height: 222px;
+  }
+  .summon-screen .summon-mode-tabs { margin-top: 16px; }
+}
+@media (min-width: 1024px) {
+  .summon-screen .summon-stage { height: 340px; }
+  .summon-screen .summon-stage-box { height: 200px; }
+  .summon-screen .summon-circle-wrap { height: 254px; }
+}
+@media (min-width: 1024px) and (min-height: 920px) {
+  .summon-screen .summon-stage { height: 380px; }
+  .summon-screen .summon-circle-wrap { height: 282px; }
+}
+@media (min-width: 768px) and (max-height: 820px) {
+  .summon-screen .summon-stage { height: 252px; }
+  .summon-screen .summon-stage-box { height: 142px; }
+  .summon-screen .summon-circle-wrap { width: 356px; height: 196px; }
+  .summon-screen .summon-circle-wrap svg { width: 356px; height: 356px; }
+}
+
+/* ---- PC summon fits ONE screen, no scroll (player report
+   2026-12-14, screenshot 1795x823): the fixed-height stage
+   (340px) + chart row + panel added up to more than the
+   summon column's calc(100dvh - 158px), so the column
+   scrolled internally and, being centre-justified, the
+   chart button and the top of the magic circle were cut
+   off above the scroll origin. Now the PC summon tab is
+   a true one-screen flex column like the phone layout:
+   topbar in flow, the summon column fills the rest, the
+   bottom nav overlays reserved padding, and the stage is
+   the flexible part. The circle's size is derived from
+   the viewport height (budgeted against the TALLER code
+   form, so switching tabs never clips it), so the whole
+   circle, panel and nav are always on screen together.
+   The revealed-card state still scrolls internally. ---- */
+@media (min-width: 768px) {
+  .app-root--summon {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .summon-screen {
+    height: 100%;
+    max-height: none;
+    justify-content: flex-start;
+    overflow: hidden;
+    padding-top: 10px;
+    padding-bottom: calc(74px + var(--shell-bottom, 0px));
+  }
+  .summon-screen:has(.summon-reveal) {
+    height: 100%;
+    overflow-y: auto;
+    padding-bottom: calc(84px + var(--shell-bottom, 0px));
+  }
+  .summon-screen .summon-stage {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+  }
+  .summon-screen .summon-stage-box {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+  }
+  .summon-screen .summon-circle-wrap {
+    width: clamp(150px, calc((100dvh - 540px) * 1.76), 500px);
+    height: clamp(86px, calc(100dvh - 540px), 282px);
+  }
+  .summon-screen .summon-circle-wrap svg {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+  }
+}
+/* Short PC windows: compact the panel a little so the
+   circle keeps a decent size instead of shrinking to a
+   coin, and give the saved height back to the circle. */
+@media (min-width: 768px) and (max-height: 760px) {
+  .summon-screen { padding-top: 6px; }
+  .summon-screen .summon-chart-row .dot-chip-btn { min-height: 28px; }
+  .summon-screen .summon-mode-tabs {
+    margin-top: 10px;
+    padding: 10px 12px 0;
+  }
+  .summon-screen .summon-mode-tabs .dot-chip-btn { min-height: 34px; }
+  .summon-screen .summon-name-form,
+  .summon-screen .summon-code-form { padding: 10px 12px; }
+  .summon-screen .dot-name-field { min-height: 50px; }
+  .summon-screen .summon-name-form [role="radiogroup"] button { min-height: 32px; }
+  .summon-screen .summon-name-form .dot-summon-btn { min-height: 54px; }
+  .summon-screen .summon-circle-wrap {
+    width: clamp(150px, calc((100dvh - 508px) * 1.76), 500px);
+    height: clamp(86px, calc(100dvh - 508px), 282px);
+  }
+}
+
+/* Circle centring correction (probe screenshot 1440x900):
+   bottom-anchoring let the projected ellipse's near edge
+   dip behind the panel top and left a big empty band
+   under the chart button on tall windows. Centre the
+   circle in the flexible stage and narrow it slightly so
+   the whole ellipse always clears the panel. */
+@media (min-width: 768px) {
+  .summon-screen .summon-stage { justify-content: center; }
+  .summon-screen .summon-stage-box {
+    flex: 0 1 auto;
+    height: min(220px, 100%);
+  }
+  .summon-screen .summon-circle-wrap {
+    top: 50%;
+    bottom: auto;
+    width: clamp(140px, calc((100dvh - 540px) * 1.62), 470px);
+    transform: translateY(-50%) perspective(900px) rotateX(58deg) !important;
+  }
+}
+@media (min-width: 768px) and (max-height: 760px) {
+  .summon-screen .summon-circle-wrap {
+    width: clamp(140px, calc((100dvh - 508px) * 1.62), 470px);
+  }
+}
+
+/* ---- Player name + avatar (2026-12-14): first launch the
+   player decides their name, then picks one of 20 dot-art
+   avatar types (male / female). The top bar carries a
+   compact avatar + name plate; on PC the summon screen
+   shows the standing avatar large on the right. ---- */
+@keyframes avatar-bob {
+  from { transform: translateY(0); }
+  to { transform: translateY(-7px); }
+}
+.avatar-bob {
+  animation: avatar-bob 1.7s steps(3) infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .avatar-bob { animation: none; }
+}
+/* The standing-avatar panel is PC-only; phones keep the
+   summon screen exactly as it was. */
+.summon-avatar-panel { display: none; }
+/* The setup overlay must scroll on phones even though the
+   summon root locks touch panning. */
+@media (max-width: 767px) {
+  .app-root--summon:has(.profile-setup) { touch-action: pan-y; }
+}
+
+/* ---- PC summon layout (player request 2026-12-14): the
+   control panel (name/code tabs, name field, monster/item
+   choice, summon button) gathers into the LEFT column,
+   the magic circle sits big in the centre (a touch right
+   of middle, since the left column is wider), and the
+   player's standing avatar + name stand on the RIGHT,
+   name written at the panel's top-left. Phones and the
+   revealed-card state keep their existing layouts. ---- */
+@media (min-width: 1024px) {
+  .summon-screen:not(:has(.summon-reveal)) {
+    display: grid;
+    grid-template-columns: minmax(370px, 450px) minmax(0, 1fr) minmax(250px, 330px);
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    column-gap: 20px;
+    align-items: stretch;
+    padding-inline: 24px;
+  }
+  .summon-screen:not(:has(.summon-reveal)) > * {
+    width: auto !important;
+  }
+  .summon-screen .summon-chart-row {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+    align-self: start;
+  }
+  /* The chart dropdown opens rightward from the left
+     column instead of centring on the button (which would
+     push it off the left edge of the window). */
+  .summon-screen .summon-chart-row > div {
+    left: 0 !important;
+    translate: 0 0 !important;
+    transform: none !important;
+  }
+  .summon-screen .summon-stage {
+    grid-column: 2;
+    grid-row: 1 / 5;
+    min-height: 0;
+  }
+  .summon-screen .summon-stage-box {
+    height: min(260px, 100%);
+    width: min(340px, 90%);
+  }
+  .summon-screen .summon-circle-wrap {
+    width: min(610px, 98%, calc((100dvh - 350px) * 1.62));
+  }
+  .summon-screen .summon-mode-tabs {
+    grid-column: 1;
+    grid-row: 3;
+    align-self: end;
+    margin-top: 0;
+    max-width: none;
+  }
+  .summon-screen .summon-name-form,
+  .summon-screen .summon-code-form {
+    grid-column: 1;
+    grid-row: 4;
+    align-self: end;
+    max-width: none;
+  }
+  .summon-avatar-panel {
+    grid-column: 3;
+    grid-row: 1 / 5;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 18px 18px 16px;
+    border-radius: 24px;
+    background:
+      radial-gradient(ellipse 85% 55% at 50% 92%, rgba(56, 189, 248, 0.26), transparent 70%),
+      linear-gradient(180deg, rgba(18, 24, 54, 0.55), rgba(8, 11, 28, 0.55));
+    border: 1.5px solid rgba(58, 74, 143, 0.75);
+    box-shadow: inset 0 1px 0 rgba(160, 190, 255, 0.2);
+    overflow: hidden;
+  }
+  .summon-avatar-name {
+    align-self: flex-start;
+    text-align: left;
+    max-width: 100%;
+  }
+  .summon-avatar-img {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    object-fit: contain;
+    object-position: bottom center;
+    margin-top: 8px;
+    filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.55));
+  }
+  .summon-avatar-ground {
+    flex: none;
+    align-self: center;
+    width: 62%;
+    height: 16px;
+    margin-top: 2px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(56, 189, 248, 0.5), transparent 70%);
+  }
+  .summon-avatar-edit {
+    flex: none;
+    align-self: center;
+    margin-top: 10px;
+    background: rgba(10, 15, 34, 0.88);
+    border: 1px solid #26336b;
+  }
+  .summon-avatar-edit:hover {
+    border-color: #38bdf8;
+    color: #fff;
+  }
+}
+
+/* ---- PC summon balance fix (player screenshot 2026-12-14):
+   the left panel's tabs/form kept their phone mx-auto +
+   max-w classes inside the grid, so they shrank to
+   fit-content — 「コード召喚」 wrapped and the panel
+   looked crushed next to the full-height avatar slab.
+   Now every column fills its track, the tabs never wrap,
+   the avatar panel is a centred plate instead of a
+   full-height slab, and the circle grows to fill the
+   centre column. ---- */
+@media (min-width: 1024px) {
+  .summon-screen:not(:has(.summon-reveal)) {
+    grid-template-columns: minmax(400px, 470px) minmax(0, 1fr) minmax(280px, 340px);
+    column-gap: 24px;
+    padding-inline: 28px;
+  }
+  .summon-screen:not(:has(.summon-reveal)) > * {
+    width: 100% !important;
+  }
+  .summon-screen .summon-mode-tabs,
+  .summon-screen .summon-name-form,
+  .summon-screen .summon-code-form {
+    margin-inline: 0 !important;
+    max-width: none !important;
+  }
+  .summon-screen .summon-mode-tabs button,
+  .summon-screen .summon-name-form button,
+  .summon-screen .summon-code-form button {
+    white-space: nowrap;
+  }
+  .summon-screen .summon-name-form,
+  .summon-screen .summon-code-form {
+    margin-bottom: 22px;
+  }
+  .summon-screen .summon-stage-box {
+    width: min(360px, 92%);
+  }
+  .summon-screen .summon-circle-wrap {
+    width: min(640px, 100%, calc((100dvh - 330px) * 1.7));
+  }
+  .summon-avatar-panel {
+    align-self: center;
+    height: min(660px, calc(100% - 8px));
+  }
+}
+
+/* ---- PC summon right side: name plate + favourite
+   showcase (player request 2026-12-14). The right column
+   stacks a tidy player name plate (name top-left, avatar
+   type, change button — no standing avatar figure) over
+   a favourite card's artwork alone — no card frame, no
+   stats — picked from the ★ favourites, filling the
+   rest of the column. Phones hide the whole side column,
+   as before. ---- */
+.summon-side-panel { display: none; }
+@media (min-width: 1024px) {
+  .summon-side-panel {
+    grid-column: 3;
+    grid-row: 1 / 5;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 0;
+    align-self: center;
+    height: min(730px, calc(100% - 8px));
+  }
+  .summon-avatar-panel {
+    grid-column: auto;
+    grid-row: auto;
+    flex: none;
+    min-height: 0;
+    height: auto;
+    align-self: stretch;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+  }
+  .summon-avatar-panel .summon-avatar-name {
+    min-width: 0;
+  }
+  .summon-avatar-panel .summon-avatar-edit {
+    margin-top: 0;
+    flex: none;
+    white-space: nowrap;
+  }
+  .summon-showcase-panel {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    border-radius: 24px;
+    overflow: hidden;
+    background: linear-gradient(180deg, rgba(18, 24, 54, 0.55), rgba(8, 11, 28, 0.55));
+    border: 1.5px solid rgba(58, 74, 143, 0.75);
+    box-shadow: inset 0 1px 0 rgba(160, 190, 255, 0.2);
+  }
+  .summon-showcase-img {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    object-fit: cover;
+  }
+  .summon-showcase-empty {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 16px;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 45%, rgba(244, 201, 47, 0.14), transparent 70%);
+  }
+  .summon-showcase-bar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 12px;
+    background: rgba(8, 11, 28, 0.72);
+    border-top: 1px solid rgba(58, 74, 143, 0.6);
+  }
+  .summon-showcase-bar button:hover {
+    border-color: #ffd76a;
+    color: #fff;
+  }
+}
+
+/* ---- PC summon layout, rearranged (player request +
+   red-line sketch 2026-12-15): the left control panel hugs
+   the left edge and stretches from under the 相性表 button
+   down to just above the bottom nav (tabs at its top, name
+   field under them, monster/item choice + summon button
+   anchored at its foot); the magic circle sits big, a
+   little left of centre and a little below the middle; the
+   right-top player name/avatar plate is gone (the top
+   bar's top-left plate remains) and the favourite-card
+   showcase stretches the full height instead, from near
+   the top to just above the bottom nav. ---- */
+@media (min-width: 1024px) {
+  .summon-screen:not(:has(.summon-reveal)) {
+    grid-template-columns: minmax(350px, 420px) minmax(0, 1fr) minmax(270px, 345px);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    column-gap: 18px;
+    row-gap: 10px;
+    padding-inline: 16px;
+    padding-top: 12px;
+  }
+  .summon-screen .summon-stage {
+    grid-column: 2;
+    grid-row: 1 / 4;
+    transform: translate(-3.2vw, 6dvh);
+    pointer-events: none;
+  }
+  .summon-screen .summon-stage button {
+    pointer-events: auto;
+  }
+  .summon-screen .summon-circle-wrap {
+    width: min(700px, 104%, calc((100dvh - 300px) * 1.72));
+  }
+  .summon-screen .summon-mode-tabs {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: stretch;
+    margin-top: 2px;
+    padding: 14px 14px 0;
+  }
+  .summon-screen .summon-mode-tabs .dot-chip-btn {
+    min-height: 46px;
+  }
+  .summon-screen .summon-name-form,
+  .summon-screen .summon-code-form {
+    grid-column: 1;
+    grid-row: 3;
+    align-self: stretch;
+    margin-bottom: 0;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+  }
+  .summon-screen .summon-name-form .dot-name-field {
+    min-height: 64px;
+  }
+  /* Monster/item choice + summon button anchor the tall
+     panel's foot; the name field stays up top. */
+  .summon-screen .summon-name-form > div:has([role="radiogroup"]) {
+    margin-top: auto;
+  }
+  .summon-screen .summon-name-form [role="radiogroup"] button {
+    min-height: 46px;
+  }
+  .summon-screen .summon-name-form .dot-summon-btn {
+    min-height: 68px;
+    margin-top: 10px;
+  }
+  .summon-screen .summon-code-form .dot-summon-btn--code {
+    margin-top: auto;
+  }
+  .summon-side-panel {
+    grid-column: 3;
+    grid-row: 1 / 4;
+    align-self: stretch;
+    height: auto;
+  }
+  .summon-showcase-panel {
+    flex: 1 1 0;
+  }
+}
+
+/* The collection picker frame is a fixed overlay, not a
+   summon-screen grid column: the grid's child-width rules
+   must not squeeze it into the left panel's track. */
+.summon-screen > .summon-picker-overlay {
+  width: auto !important;
+}
+
+/* Favourite showcase shows the whole card (player request
+   2026-12-15), fitted inside the panel by container size so
+   the face is never cropped: width follows whichever of the
+   panel's width / height is the tighter bound for a 5:7 card. */
+@media (min-width: 1024px) {
+  .summon-showcase-cardwrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    container-type: size;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 45%, rgba(244, 201, 47, 0.12), transparent 70%);
+  }
+  .summon-showcase-card {
+    width: min(98cqw, calc((100cqh - 8px) * 5 / 7));
+    filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.65));
+  }
+}
+
+/* ---- Battle command layout v3 (player request 2026-12-15) ----
+   The middle of the arena is OPEN: foe row on top, ally row
+   under it, and the coloured aim arrows (AimArrows) cross
+   the empty band between them. The skill picker leaves the
+   centre — on PC it is a vertical console at the lower
+   left (わざ1 / わざ2 / アイテム stacked, per the player's
+   sketch) with both card rows shifted right of it; on
+   phones it sits at the very bottom, below the ally row,
+   so the arrows still own the middle. */
+.battle-arena .foe-row { order: 1; }
+.battle-arena .battle-mid { order: 2; }
+.battle-arena .ally-row { order: 3; }
+.battle-arena .command-deck { order: 4; }
+.skill-wrap .battle-skill-btn { padding-right: 32px !important; }
+.skill-info-btn { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.skill-info-btn:active { transform: scale(0.9); }
+@keyframes aim-dash-move { to { stroke-dashoffset: -32; } }
+.aim-arrow-dash { animation: aim-dash-move 0.7s linear infinite; }
+@keyframes pickable-pulse {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.22); }
+}
+.pickable-glow { animation: pickable-pulse 0.9s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .aim-arrow-dash, .pickable-glow { animation: none; }
+}
+
+/* Phone / tablet: picker at the bottom, cards a touch
+   shorter so the arrow band between the rows stays open. */
+@media (max-width: 1023px) {
+  .fighter-card-box { width: min(100%, 31vw, 19dvh) !important; }
+  .fighter-card-box--solo { width: min(68vw, 24dvh) !important; }
+  .command-deck {
+    width: 100%;
+    max-height: 38dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+@media (max-width: 767px) {
+  .command-deck .battle-skill-btn { min-height: 54px !important; }
+}
+
+/* PC: lower-left vertical console, rows shifted right,
+   card size re-budgeted for the narrower field. */
+@media (min-width: 1024px) {
+  .battle-arena .foe-row,
+  .battle-arena .ally-row {
+    margin-left: 318px;
+    gap: clamp(14px, 2.6vw, 44px) !important;
+  }
+  .battle-arena .command-deck {
+    position: absolute;
+    left: 6px;
+    bottom: 6px;
+    z-index: 30;
+    width: 302px;
+    max-width: 302px !important;
+    margin: 0 !important;
+    padding: 12px !important;
+    max-height: calc(100dvh - 130px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .command-deck .skill-grid { grid-template-columns: 1fr !important; }
+  .command-deck .item-row { flex-direction: column; align-items: stretch; }
+  .command-deck .item-btn { width: 100%; min-height: 44px; }
+  .command-deck .battle-skill-btn { min-height: 58px !important; }
+  .fighter-card-box {
+    width: clamp(150px, calc((100dvh - 330px) * 0.40), 262px) !important;
+  }
+  .fighter-card-box--solo {
+    width: clamp(210px, calc((100dvh - 330px) * 0.56), 370px) !important;
+  }
+  .fighter-slot {
+    width: calc(clamp(150px, calc((100dvh - 330px) * 0.40), 262px) + 20px);
+  }
+  .hp-wrap, .ability-chip-wrap {
+    width: clamp(150px, calc((100dvh - 330px) * 0.40), 262px) !important;
+  }
+}
+
+/* ---- Phone attack-zoom rendering fix (player report
+   2026-12-15: スマホで攻撃演出が出ない・描画がバグる) ----
+   Three phone-hostile pieces came out: the double
+   drop-shadow filter on a near-full-screen card (iOS
+   Safari rasterises that huge filtered layer every frame
+   and can drop / garble it), backdrop-filter blurs over
+   the animated arena, and the reduced-motion rule that
+   collapsed the zoom to 0.01s — with Reduce Motion on,
+   the card flashed to its opacity-0 end state and the
+   whole 2s beat played as a blank dark screen. Phones
+   now get a plain composited transform with no filter,
+   and reduced motion shows the card standing still for
+   the beat instead of hiding it. */
+.attack-zoom-card {
+  width: min(88vw, 54vh);
+  width: min(88vw, 54dvh);
+  filter: drop-shadow(0 24px 44px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 34px var(--zoom-glow, rgba(244, 122, 42, 0.53)));
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+@media (max-width: 767px) {
+  .attack-zoom-card { filter: none; }
+  .command-deck, .hp-block { backdrop-filter: none; -webkit-backdrop-filter: none; }
+  /* Keep the deck the same height while executing so the
+     ally row does not jump when the skill buttons swap
+     for the 実行中 line. */
+  .command-deck { min-height: 124px; }
+  .command-deck .battle-skill-btn { min-height: 58px !important; }
+  .fighter-card-box { width: min(100%, 32.5vw, 21dvh) !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .attack-zoom-card, .attack-zoom-band, .attack-zoom-wrap {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+}
+
+.command-deck .pass-btn { min-height: 42px !important; }
+
+/* バトル開始時の登場演出: カードが味方から順に1枚1枚登場する。
+   味方は下から、相手は上から、光をまとって飛び込んでくる。
+   待機中のスロットには召喚陣の輪だけが残る。 */
+@keyframes entrance-in-me {
+  0% {
+    opacity: 0;
+    transform: translateY(64px) scale(0.72) rotate(-4deg);
+    filter: brightness(2.4) drop-shadow(0 0 26px rgba(62, 207, 90, 0.95));
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(-10px) scale(1.07) rotate(1.5deg);
+    filter: brightness(1.45) drop-shadow(0 0 20px rgba(62, 207, 90, 0.8));
+  }
+  78% {
+    transform: translateY(3px) scale(0.985) rotate(0deg);
+    filter: brightness(1.12) drop-shadow(0 0 12px rgba(62, 207, 90, 0.55));
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0deg);
+    filter: brightness(1) drop-shadow(0 0 0 rgba(62, 207, 90, 0));
+  }
+}
+@keyframes entrance-in-foe {
+  0% {
+    opacity: 0;
+    transform: translateY(-64px) scale(0.72) rotate(4deg);
+    filter: brightness(2.4) drop-shadow(0 0 26px rgba(240, 98, 146, 0.95));
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(10px) scale(1.07) rotate(-1.5deg);
+    filter: brightness(1.45) drop-shadow(0 0 20px rgba(240, 98, 146, 0.8));
+  }
+  78% {
+    transform: translateY(-3px) scale(0.985) rotate(0deg);
+    filter: brightness(1.12) drop-shadow(0 0 12px rgba(240, 98, 146, 0.55));
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0deg);
+    filter: brightness(1) drop-shadow(0 0 0 rgba(240, 98, 146, 0));
+  }
+}
+@keyframes entrance-banner {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.86);
+  }
+  45% {
+    opacity: 1;
+    transform: translateY(0) scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.entrance-banner {
+  animation: entrance-banner 0.34s cubic-bezier(0.2, 1.4, 0.35, 1) both;
+}
+@keyframes entrance-ring-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translateX(-50%) scale(0.92);
+  }
+  50% {
+    opacity: 0.8;
+    transform: translateX(-50%) scale(1.05);
+  }
+}
+.fighter-slot--entrance-waiting::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  width: 72%;
+  aspect-ratio: 2.6;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 233, 94, 0.75);
+  box-shadow:
+    0 0 16px rgba(255, 217, 77, 0.55),
+    inset 0 0 14px rgba(255, 217, 77, 0.35);
+  animation: entrance-ring-pulse 0.9s ease-in-out infinite;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .entrance-banner,
+  .fighter-slot--entrance-waiting::after {
+    animation: none;
+  }
+}
+.fighter-slot--entrance-waiting > * {
+  opacity: 0 !important;
+}
+
+/* ---- Magic circle motion (player report 2026-12-15:
+   「召喚陣も動いていない」): the rings are rotationally
+   symmetric, so their spin was invisible. card.tsx now
+   rides bright orbs / comet arcs / a gold diamond on the
+   counter-rotating rings; here the whole circle breathes
+   with a glow pulse and its core throbs, so it plainly
+   lives even at a glance. ---- */
+@keyframes mc-glow {
+  0%, 100% { filter: drop-shadow(0 0 8px var(--mc-color, #38bdf8)) brightness(1); }
+  50% { filter: drop-shadow(0 0 22px var(--mc-color, #38bdf8)) brightness(1.28); }
+}
+.magic-circle-svg {
+  overflow: visible;
+  animation: mc-glow 2.8s ease-in-out infinite;
+}
+@keyframes mc-core {
+  0%, 100% { opacity: 0.55; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.35); }
+}
+.magic-circle-core {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mc-core 1.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .magic-circle-svg, .magic-circle-core { animation: none; }
+}
+
+/* ---- PC summon balance, rebalanced (player screenshot
+   2026-12-15): the left panel stretched full height with
+   a huge empty middle, the circle sat low and spilled
+   over the left panel (104% width + a leftward shift),
+   and the favourite frame was a tall empty slab. Now the
+   control panel is one compact console centred in its
+   column, the circle is centred in the middle column and
+   never wider than it, and the favourite slot is exactly
+   one card (5:7) — empty, it is just a ＋ in the middle. */
+@media (min-width: 1024px) {
+  .summon-screen:not(:has(.summon-reveal)) {
+    grid-template-columns: minmax(350px, 400px) minmax(0, 1fr) minmax(260px, 320px);
+    grid-template-rows: auto minmax(0, 1fr) auto auto minmax(0, 1fr);
+    column-gap: 22px;
+    row-gap: 0;
+    padding-inline: 24px;
+  }
+  .summon-screen .summon-chart-row {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .summon-screen .summon-stage {
+    grid-column: 2;
+    grid-row: 1 / 6;
+    transform: none;
+    justify-content: center;
+  }
+  .summon-screen .summon-circle-wrap {
+    width: min(600px, 97%, calc((100dvh - 290px) * 1.55));
+  }
+  .summon-screen .summon-mode-tabs {
+    grid-column: 1;
+    grid-row: 3;
+    align-self: stretch;
+    margin-top: 0;
+    padding: 14px 14px 0;
+  }
+  .summon-screen .summon-name-form,
+  .summon-screen .summon-code-form {
+    grid-column: 1;
+    grid-row: 4;
+    align-self: stretch;
+    margin-bottom: 0;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+  }
+  /* No more anchored-to-the-foot gap: the controls stack
+     with even spacing inside the compact console. */
+  .summon-screen .summon-name-form > div:has([role="radiogroup"]) {
+    margin-top: 14px;
+  }
+  .summon-screen .summon-code-form .dot-summon-btn--code {
+    margin-top: 12px;
+  }
+  .summon-screen .summon-name-form .dot-summon-btn {
+    min-height: 64px;
+    margin-top: 12px;
+  }
+  /* Favourite slot: one card, centred in the right column. */
+  .summon-side-panel {
+    grid-column: 3;
+    grid-row: 1 / 6;
+    align-self: center;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .summon-showcase-panel {
+    flex: none;
+    width: min(310px, 100%, calc((100dvh - 300px) * 5 / 7));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    background: none;
+    border: none;
+    box-shadow: none;
+    overflow: visible;
+  }
+  .summon-showcase-empty {
+    flex: none;
+    width: 100%;
+    aspect-ratio: 5 / 7;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border-radius: 18px;
+    border: 2px dashed rgba(244, 201, 47, 0.55);
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 45%, rgba(244, 201, 47, 0.10), transparent 70%),
+      rgba(10, 15, 34, 0.45);
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .summon-showcase-empty:hover {
+    border-color: rgba(255, 217, 106, 0.95);
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 45%, rgba(244, 201, 47, 0.18), transparent 70%),
+      rgba(10, 15, 34, 0.6);
+  }
+  .summon-showcase-plus {
+    font-size: 72px;
+    line-height: 1;
+    font-weight: 700;
+    color: #ffe9a8;
+    text-shadow: 0 0 18px rgba(244, 201, 47, 0.65), 0 3px 0 rgba(0, 0, 0, 0.5);
+    transition: transform 0.2s;
+  }
+  .summon-showcase-empty:hover .summon-showcase-plus {
+    transform: scale(1.12);
+  }
+  .summon-showcase-cardwrap {
+    flex: none;
+    width: 100%;
+    aspect-ratio: 5 / 7;
+    container-type: normal;
+    padding: 0;
+    background: none;
+    display: block;
+  }
+  .summon-showcase-card {
+    width: 100%;
+  }
+  .summon-showcase-change:hover {
+    border-color: #ffd76a;
+    color: #fff;
+  }
+}
+
+/* ---- Summon reveal fits ONE screen on PC (player
+   screenshot 2026-12-15): the card was sized by width
+   alone (up to ~600px, ~840px tall), so the message and
+   action buttons slid under the bottom nav and the
+   detail panel floated small beside a giant card. Now
+   the card's width is budgeted from the viewport height
+   (top bar + message + two button rows + nav reserved),
+   the detail stretches to the card's height, and the
+   whole sheet centres in the screen. ---- */
+@media (min-width: 768px) {
+  .summon-screen:has(.summon-reveal) {
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    justify-content: safe center;
+    padding-bottom: calc(84px + var(--shell-bottom, 0px));
+  }
+  .summon-reveal,
+  .summon-reveal--detail {
+    max-width: min(960px, 100%);
+    margin-inline: auto;
+  }
+  .summon-reveal-row {
+    justify-content: center;
+    align-items: stretch;
+    gap: 20px;
+  }
+  .summon-reveal-cardcol {
+    flex: none !important;
+    width: min(480px, 50vw, calc((100dvh - 335px) * 5 / 7));
+    min-width: 230px;
+  }
+  .summon-reveal-detail {
+    width: clamp(270px, 26vw, 350px);
+    align-self: stretch;
+  }
+  .summon-reveal-detail .excite-panel {
+    height: 100%;
+    max-height: none;
+    overflow-y: auto;
+  }
+  .summon-reveal-actions {
+    max-width: min(560px, 100%);
+  }
+  .summon-reveal-actions button {
+    min-height: 52px;
+  }
+}

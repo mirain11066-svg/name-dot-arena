@@ -1,0 +1,17 @@
+# Render (free tier) blueprint for the save / online server.
+# Render dashboard -> New -> Blueprint -> pick this repository.
+# Then put the service URL into public/config.js apiBase.
+# Note: the free tier disk is ephemeral — the SQLite save
+# resets when the service restarts/redeploys. For a permanent
+# save use a host with a persistent volume (Fly.io, Koyeb,
+# or any always-on machine) and set DATA_DIR to that volume.
+services:
+  - type: web
+    name: name-dot-arena
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: DATA_DIR
+        value: /data

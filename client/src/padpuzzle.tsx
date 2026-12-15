@@ -1,0 +1,426 @@
+// パズドラ攻撃時パズル (player spec 2026-12-11): when a
+// パズル&ドラゴンズ character first attacks in a round, a
+// PAD-style orb puzzle starts for that side — once per side
+// per round (at most two puzzles a round). Drag an orb to
+// swap it through the board; on release (or when the timer
+// runs out) matched orbs vanish, the rest fall, new orbs
+// skyfall in （落ちコン）, and matching repeats until nothing
+// connects. Every combo raises the side's PAD attackers'
+// power for the round: a combo of the attacking skill's own
+// element multiplies by 1.05, any other combo by 1.02.
+// The opponent's board shows small above the active one
+// only when the other side actually has a パズドラ
+// character (player steer 2026-12-11): with none on the
+// other side there is no opponent board at all, and when
+// only the opponent has one, only their board is shown.
+// Each orb is its own generated image.
+
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import orbFire from "./assets/orb-fire.webp";
+import orbWater from "./assets/orb-water.webp";
+import orbWood from "./assets/orb-wood.webp";
+import orbLight from "./assets/orb-light.webp";
+import orbDark from "./assets/orb-dark.webp";
+import orbHeal from "./assets/orb-heal.webp";
+
+export const PAD_COLS = 6;
+export const PAD_ROWS = 5;
+// 0 fire, 1 water, 2 wood, 3 light, 4 dark, 5 heal.
+const ORB_SRC = [orbFire, orbWater, orbWood, orbLight, orbDark, orbHeal];
+const ORB_NAMES = ["火", "水", "木", "光", "闇", "回復"];
+
+export type PadBoard = number[][];
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const randOrb = () => Math.floor(Math.random() * 6);
+
+// A fresh board with no ready-made matches, so every combo
+// is earned by the drag (skyfall combos still happen).
+export function newPadBoard(): PadBoard {
+  const board: PadBoard = [];
+  for (let y = 0; y < PAD_ROWS; y++) {
+    const row: number[] = [];
+    for (let x = 0; x < PAD_COLS; x++) {
+      let orb = randOrb();
+      while (
+        (x >= 2 && row[x - 1] === orb && row[x - 2] === orb) ||
+        (y >= 2 && board[y - 1]?.[x] === orb && board[y - 2]?.[x] === orb)
+      ) {
+        orb = randOrb();
+      }
+      row.push(orb);
+    }
+    board.push(row);
+  }
+  return board;
+}
+
+// Game element id -> orb index (null = no orb element, so
+// every combo counts as a different-element combo).
+export function padOrbForElement(elementId: string): number | null {
+  switch (elementId) {
+    case "flame":
+    case "fire":
+      return 0;
+    case "water":
+    case "ice":
+      return 1;
+    case "earth":
+    case "wind":
+      return 2;
+    case "light":
+    case "holy":
+      return 3;
+    case "dark":
+    case "horror":
+      return 4;
+    default:
+      return null;
+  }
+}
+
+// Connected groups of 3+ same orbs: each group is one combo.
+function findCombos(board: PadBoard): { cells: [number, number][]; orb: number }[] {
+  const seen = new Set<string>();
+  const combos: { cells: [number, number][]; orb: number }[] = [];
+  for (let y = 0; y < PAD_ROWS; y++) {
+    for (let x = 0; x < PAD_COLS; x++) {
+      const key = `${x},${y}`;
+      if (seen.has(key)) continue;
+      const orb = board[y]?.[x];
+      if (orb == null || orb < 0) continue;
+      const cells: [number, number][] = [];
+      const stack: [number, number][] = [[x, y]];
+      seen.add(key);
+      while (stack.length > 0) {
+        const cur = stack.pop();
+        if (!cur) break;
+        cells.push(cur);
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+          const nx = cur[0] + dx;
+          const ny = cur[1] + dy;
+          const nk = `${nx},${ny}`;
+          if (nx < 0 || ny < 0 || nx >= PAD_COLS || ny >= PAD_ROWS || seen.has(nk)) continue;
+          if (board[ny]?.[nx] !== orb) continue;
+          seen.add(nk);
+          stack.push([nx, ny]);
+        }
+      }
+      if (cells.length >= 3) combos.push({ cells, orb });
+    }
+  }
+  return combos;
+}
+
+function applyGravity(board: PadBoard, cleared: Set<string>): PadBoard {
+  const next: PadBoard = Array.from({ length: PAD_ROWS }, () =>
+    Array.from({ length: PAD_COLS }, () => -1),
+  );
+  for (let x = 0; x < PAD_COLS; x++) {
+    const kept: number[] = [];
+    for (let y = PAD_ROWS - 1; y >= 0; y--) {
+      if (!cleared.has(`${x},${y}`)) {
+        const orb = board[y]?.[x];
+        if (orb != null && orb >= 0) kept.push(orb);
+      }
+    }
+    let writeY = PAD_ROWS - 1;
+    for (const orb of kept) {
+      const row = next[writeY];
+      if (row) row[x] = orb;
+      writeY--;
+    }
+    // 落ちコン: fresh orbs skyfall into the gaps.
+    while (writeY >= 0) {
+      const row = next[writeY];
+      if (row) row[x] = randOrb();
+      writeY--;
+    }
+  }
+  return next;
+}
+
+function OrbCell({ orb, size, dim, held }: { orb: number; size: number; dim?: boolean; held?: boolean }) {
+  return (
+    <div
+      className="overflow-hidden rounded-full"
+      style={{
+        width: size,
+        height: size,
+        opacity: dim ? 0.25 : 1,
+        transform: held ? "scale(1.18)" : undefined,
+        boxShadow: held ? "0 0 14px rgba(244,201,47,0.95)" : "0 1px 3px rgba(0,0,0,0.55)",
+        transition: "opacity 0.18s, transform 0.12s",
+      }}
+    >
+      <img
+        src={ORB_SRC[orb] ?? ORB_SRC[0]}
+        alt={ORB_NAMES[orb] ?? ""}
+        draggable={false}
+        className="h-full w-full select-none object-cover"
+        style={{ transform: "scale(1.55)" }}
+      />
+    </div>
+  );
+}
+
+function MiniBoard({ board, label }: { board: PadBoard; label: string }) {
+  return (
+    <div className="flex flex-col items-center gap-1">
+      <p className="text-[11px] font-bold text-[#d9e6ff]">{label}</p>
+      <div
+        className="grid gap-[2px] rounded-lg p-1"
+        style={{
+          gridTemplateColumns: `repeat(${PAD_COLS}, 22px)`,
+          background: "rgba(10,16,38,0.85)",
+          border: "2px solid rgba(124,199,255,0.5)",
+        }}
+      >
+        {board.flatMap((row, y) =>
+          row.map((orb, x) => <OrbCell key={`${x}-${y}`} orb={orb} size={22} />),
+        )}
+      </div>
+    </div>
+  );
+}
+
+export interface PadPuzzleResult {
+  mult: number;
+  combos: number;
+  sameCombos: number;
+  board: PadBoard;
+}
+
+export function PadPuzzleOverlay({
+  side,
+  actorName,
+  skillElement,
+  board,
+  otherBoard,
+  onDone,
+}: {
+  side: "me" | "foe";
+  actorName: string;
+  skillElement: string;
+  board: PadBoard;
+  otherBoard: PadBoard | null;
+  onDone: (result: PadPuzzleResult) => void;
+}) {
+  const [cur, setCur] = useState<PadBoard>(board);
+  const [phase, setPhase] = useState<"drag" | "resolve" | "done">("drag");
+  const [timeLeft, setTimeLeft] = useState(8);
+  const [held, setHeld] = useState<[number, number] | null>(null);
+  const [matched, setMatched] = useState<Set<string>>(new Set());
+  const [comboInfo, setComboInfo] = useState<{ combos: number; same: number; mult: number } | null>(null);
+  const curRef = useRef(cur);
+  curRef.current = cur;
+  const phaseRef = useRef(phase);
+  phaseRef.current = phase;
+  const boardRef = useRef<HTMLDivElement>(null);
+  const doneRef = useRef(false);
+  const sameOrb = padOrbForElement(skillElement);
+
+  async function resolve(start: PadBoard) {
+    if (phaseRef.current !== "drag") return;
+    setPhase("resolve");
+    setHeld(null);
+    let b = start;
+    let combos = 0;
+    let same = 0;
+    for (;;) {
+      const found = findCombos(b);
+      if (found.length === 0) break;
+      combos += found.length;
+      same += found.filter((c) => sameOrb != null && c.orb === sameOrb).length;
+      const cleared = new Set<string>();
+      for (const c of found) for (const [x, y] of c.cells) cleared.add(`${x},${y}`);
+      setMatched(cleared);
+      setComboInfo({ combos, same, mult: Math.pow(1.05, same) * Math.pow(1.02, combos - same) });
+      await sleep(520);
+      b = applyGravity(b, cleared);
+      setCur(b);
+      setMatched(new Set());
+      await sleep(420);
+    }
+    const mult = Math.pow(1.05, same) * Math.pow(1.02, combos - same);
+    setComboInfo({ combos, same, mult });
+    setPhase("done");
+    await sleep(1100);
+    if (!doneRef.current) {
+      doneRef.current = true;
+      onDone({ mult, combos, sameCombos: same, board: b });
+    }
+  }
+
+  // Player drag timer: 8 seconds from the first touch (the
+  // board waits untouched until then, PAD-style thinking
+  // time), then the puzzle resolves wherever it stands.
+  const timerStartedRef = useRef(false);
+  useEffect(() => {
+    if (side !== "me") return;
+    const iv = setInterval(() => {
+      if (!timerStartedRef.current || phaseRef.current !== "drag") return;
+      setTimeLeft((t) => {
+        const next = Math.max(0, t - 0.1);
+        if (next <= 0) void resolve(curRef.current);
+        return next;
+      });
+    }, 100);
+    return () => clearInterval(iv);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [side]);
+
+  // CPU puzzle: a visible random-walk drag, then resolve.
+  useEffect(() => {
+    if (side !== "foe") return;
+    let cancelled = false;
+    void (async () => {
+      await sleep(650);
+      let b = curRef.current.map((row) => [...row]);
+      let x = Math.floor(Math.random() * PAD_COLS);
+      let y = Math.floor(Math.random() * PAD_ROWS);
+      setHeld([x, y]);
+      for (let step = 0; step < 14 && !cancelled; step++) {
+        const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(
+          ([dx, dy]) => x + (dx ?? 0) >= 0 && x + (dx ?? 0) < PAD_COLS && y + (dy ?? 0) >= 0 && y + (dy ?? 0) < PAD_ROWS,
+        );
+        const dir = dirs[Math.floor(Math.random() * dirs.length)] ?? [0, 0];
+        const nx = x + (dir[0] ?? 0);
+        const ny = y + (dir[1] ?? 0);
+        const rowA = b[y];
+        const rowB = b[ny];
+        if (rowA && rowB) {
+          const tmp = rowA[x] ?? 0;
+          rowA[x] = rowB[nx] ?? 0;
+          rowB[nx] = tmp;
+        }
+        x = nx;
+        y = ny;
+        b = b.map((row) => [...row]);
+        setCur(b);
+        setHeld([x, y]);
+        await sleep(190);
+      }
+      if (!cancelled) void resolve(b);
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [side]);
+
+  function cellFromEvent(e: ReactPointerEvent): [number, number] | null {
+    const el = boardRef.current;
+    if (!el) return null;
+    const rect = el.getBoundingClientRect();
+    const x = Math.floor(((e.clientX - rect.left) / rect.width) * PAD_COLS);
+    const y = Math.floor(((e.clientY - rect.top) / rect.height) * PAD_ROWS);
+    if (x < 0 || y < 0 || x >= PAD_COLS || y >= PAD_ROWS) return null;
+    return [x, y];
+  }
+
+  function onPointerDown(e: ReactPointerEvent) {
+    if (side !== "me" || phaseRef.current !== "drag") return;
+    const cell = cellFromEvent(e);
+    if (!cell) return;
+    timerStartedRef.current = true;
+    setHeld(cell);
+    (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
+  }
+
+  function onPointerMove(e: ReactPointerEvent) {
+    if (side !== "me" || phaseRef.current !== "drag" || !held) return;
+    const cell = cellFromEvent(e);
+    if (!cell || (cell[0] === held[0] && cell[1] === held[1])) return;
+    // Swap step by step toward the pointer cell.
+    let [hx, hy] = held;
+    const b = curRef.current.map((row) => [...row]);
+    while (hx !== cell[0] || hy !== cell[1]) {
+      const nx = hx + Math.sign(cell[0] - hx);
+      const ny = hy + (hx === cell[0] ? Math.sign(cell[1] - hy) : 0);
+      const rowA = b[hy];
+      const rowB = b[ny];
+      if (rowA && rowB) {
+        const tmp = rowA[hx] ?? 0;
+        rowA[hx] = rowB[nx] ?? 0;
+        rowB[nx] = tmp;
+      }
+      hx = nx;
+      hy = ny;
+    }
+    setCur(b);
+    setHeld([hx, hy]);
+  }
+
+  function onPointerUp() {
+    if (side !== "me" || phaseRef.current !== "drag" || !held) return;
+    void resolve(curRef.current);
+  }
+
+  const cellSize = 52;
+  return (
+    <div
+      className="fixed inset-0 z-[96] flex flex-col items-center justify-center gap-2 bg-black/80 px-3 py-3 shell-pb-3"
+      role="alertdialog"
+      aria-label={`パズドラパズル ${actorName}`}
+    >
+      <p className="font-dot text-[22px] text-[#f4c92f]" style={{ textShadow: "0 0 14px rgba(244,201,47,0.85)" }}>
+        パズドラパズル！
+      </p>
+      <p className="text-[12px] font-bold text-white">
+        {side === "me" ? "あなた" : "相手"}の{actorName}の攻撃！
+        {sameOrb != null ? ` ${ORB_NAMES[sameOrb]}コンボで威力1.05倍、他属性1.02倍` : " 1コンボで威力1.02倍"}
+      </p>
+      {otherBoard && (
+        <MiniBoard board={otherBoard} label={side === "me" ? "相手のパズル" : "あなたのパズル"} />
+      )}
+      <div
+        ref={boardRef}
+        className="grid touch-none gap-[3px] rounded-xl p-[6px]"
+        style={{
+          gridTemplateColumns: `repeat(${PAD_COLS}, ${cellSize}px)`,
+          background: "linear-gradient(180deg,#1b2450,#0a1026)",
+          border: "3px solid #f4c92f",
+          boxShadow: "0 0 30px rgba(244,201,47,0.45)",
+        }}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+      >
+        {cur.flatMap((row, y) =>
+          row.map((orb, x) => (
+            <OrbCell
+              key={`${x}-${y}`}
+              orb={orb}
+              size={cellSize}
+              dim={matched.has(`${x},${y}`)}
+              held={held != null && held[0] === x && held[1] === y}
+            />
+          )),
+        )}
+      </div>
+      {side === "me" && phase === "drag" && (
+        <div className="h-2 w-[320px] max-w-[86vw] overflow-hidden rounded-full bg-white/20">
+          <div
+            className="h-full rounded-full"
+            style={{
+              width: `${(timeLeft / 8) * 100}%`,
+              background: timeLeft < 2.5 ? "#e83e3e" : "#3ecf5a",
+              transition: "width 0.1s linear",
+            }}
+          />
+        </div>
+      )}
+      <p className="min-h-[22px] text-[14px] font-bold text-white">
+        {phase === "drag"
+          ? side === "me"
+            ? "ドロップを引っぱって入れ替えよう！"
+            : "相手がパズル中…"
+          : comboInfo
+            ? `${comboInfo.combos}コンボ！（同属性${comboInfo.same}）威力${comboInfo.mult.toFixed(2)}倍！`
+            : "コンボ判定中…"}
+      </p>
+    </div>
+  );
+}

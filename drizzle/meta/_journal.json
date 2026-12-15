@@ -1,0 +1,202 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1796306541033,
+      "tag": "0001_initial",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1796306541033,
+      "tag": "0002_cards_and_profile_tables",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796306745951,
+      "tag": "0003_add_intelligence_stat",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796308139868,
+      "tag": "0004_add_skill_descriptions",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1796309020815,
+      "tag": "0005_add_card_serial_and_cert",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796309313331,
+      "tag": "0006_add_card_scene",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1796310624716,
+      "tag": "0007_add_skill_elements",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1796311821566,
+      "tag": "0008_add_blank_cards_for_gacha",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1796312776778,
+      "tag": "0009_add_ability_sub_element_and_mimikyu_support",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1796314006672,
+      "tag": "0010_anime_manga_characters_become_sp_rarity",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1796320363356,
+      "tag": "0011_hanjou_becomes_splr_rarity",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1796321122142,
+      "tag": "0012_futon_epithet_becomes_shihai_no_majin",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1796321851538,
+      "tag": "0013_cap_hp_at_200_except_splr_and_buchinyan",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1796323619920,
+      "tag": "0014_ayanokoji_epithet_whiteroom",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "6",
+      "when": 1796324276018,
+      "tag": "0015_bulbasaur_epithet_zukan_number_1",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "6",
+      "when": 1796324358901,
+      "tag": "0016_buchinyan_hp_250",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "6",
+      "when": 1796327351940,
+      "tag": "0017_add_card_art_blob_key",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1796352145332,
+      "tag": "0018_musashi_hp_100",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1796352847325,
+      "tag": "0019_cap_atk_at_40",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1796413587194,
+      "tag": "0020_rescale_card_hp_to_balance_band",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "6",
+      "when": 1796502389552,
+      "tag": "0021_add_quest_claims",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "6",
+      "when": 1796732264509,
+      "tag": "0022_zygarde_hp_340",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "6",
+      "when": 1796733308246,
+      "tag": "0023_zygarde_hp_460",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "6",
+      "when": 1796887492835,
+      "tag": "0024_renew_card_hp_bands",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "6",
+      "when": 1796906605558,
+      "tag": "0025_add_decks",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "6",
+      "when": 1797174512384,
+      "tag": "0026_add_user_id_and_rank_ladder",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "6",
+      "when": 1797184161278,
+      "tag": "0027_add_player_name_and_avatar",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "6",
+      "when": 1797268653116,
+      "tag": "0028_add_online_versus_matches",
+      "breakpoints": true
+    }
+  ]
+}

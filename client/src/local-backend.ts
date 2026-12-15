@@ -1,0 +1,466 @@
+// Browser-local backend for the GitHub Pages build when no
+// free server is connected yet (config.js apiBase is empty).
+//
+// Single-player works fully and saves in localStorage:
+// summoning (fixed characters resolve exactly as on the
+// server; original names use the same deterministic generator
+// the server falls back to — the AI name-reading / AI design /
+// AI illustration are Muse-only), collection, decks, quests,
+// CPU battles and the rank ladder numbers. Online versus
+// （だれかと) needs the standalone server: connect one by
+// setting apiBase in config.js (see README.md).
+//
+// This file only exists in the GitHub export; inside Muse the
+// real server actions answer every call.
+
+import {
+  applySushiDesign,
+  canonicalNameFor,
+  generateFromName,
+  randomEnemyName,
+  SPECIAL_ENEMY_NAMES,
+  type GeneratedCard,
+} from "../../server/src/generate";
+import { SUMMON_NAME_COLLISIONS } from "../../server/src/collisions";
+import { DATA_STATS } from "../../server/src/data-stats";
+import { CHECK_SUMMARY } from "../../server/src/check-summary";
+
+interface StoredCard extends GeneratedCard {
+  id: number;
+  serial: number;
+  certCode: string;
+  wins: number;
+  losses: number;
+  createdAt: string;
+  artUrl: string | null;
+}
+
+interface StoredDeck {
+  id: number;
+  name: string;
+  cardIds: number[];
+  itemIds: number[];
+  updatedAt: string;
+}
+
+interface Store {
+  cards: StoredCard[];
+  decks: StoredDeck[];
+  claimedQuests: string[];
+  coins: number;
+  userId: string;
+  playerName: string | null;
+  avatarId: string | null;
+  rankRate: number;
+  rankWins: number;
+  rankLosses: number;
+  rankStreak: number;
+  nextId: number;
+}
+
+const KEY = "nda:local-store:v1";
+const CP_BY_RARITY: Record<string, number> = {
+  normal: 10, rare: 20, super: 40, ultra: 80, legend: 150, sp: 200, splr: 500, sr: 40,
+};
+
+const QUEST_DEFS = [
+  { key: "collect10", title: "カードを10枚集める", kind: "cards", target: 10, rewardCoins: 0, rewardLabel: "アイテム召喚の解放" },
+  { key: "wins5", title: "バトルで5勝する", kind: "wins", target: 5, rewardCoins: 500, rewardLabel: "CP500" },
+  { key: "collect30", title: "カードを30枚集める", kind: "cards", target: 30, rewardCoins: 1000, rewardLabel: "CP1000" },
+  { key: "wins20", title: "バトルで20勝する", kind: "wins", target: 20, rewardCoins: 2000, rewardLabel: "CP2000" },
+  { key: "collect60", title: "カードを60枚集める", kind: "cards", target: 60, rewardCoins: 3000, rewardLabel: "CP3000" },
+] as const;
+
+function newUserId(): string {
+  const alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  const bytes = new Uint8Array(8);
+  crypto.getRandomValues(bytes);
+  const chars = [...bytes].map((b) => alphabet[b % alphabet.length]).join("");
+  return `NDA-${chars.slice(0, 4)}-${chars.slice(4)}`;
+}
+
+function load(): Store {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) return { ...fresh(), ...(JSON.parse(raw) as Store) };
+  } catch {
+    // Corrupt / unavailable storage: start fresh in memory.
+  }
+  return fresh();
+}
+
+function fresh(): Store {
+  return {
+    cards: [], decks: [], claimedQuests: [], coins: 0,
+    userId: newUserId(), playerName: null, avatarId: null,
+    rankRate: 1200, rankWins: 0, rankLosses: 0, rankStreak: 0,
+    nextId: 1,
+  };
+}
+
+let store: Store | null = null;
+function db(): Store {
+  if (!store) store = load();
+  return store;
+}
+function save(): void {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(db()));
+  } catch {
+    // Storage full/blocked: keep playing in memory.
+  }
+}
+
+function makeCertCode(id: number, name: string): string {
+  let h = 0x811c9dc5;
+  const s = `${id}:${name}`;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  const code = (h >>> 0).toString(36).toUpperCase().padStart(7, "0").slice(0, 6);
+  return `NC-${code}-${String(id).padStart(4, "0")}`;
+}
+
+const RANK_TIERS = [
+  { min: 1000, name: "ルーキー級" }, { min: 1400, name: "ブロンズ級" },
+  { min: 1550, name: "シルバー級" }, { min: 1700, name: "ゴールド級" },
+  { min: 1850, name: "プラチナ級" }, { min: 2000, name: "ダイヤモンド級" },
+  { min: 2150, name: "マスター級" }, { min: 2300, name: "グランドマスター級" },
+];
+
+function rankStanding(rate: number) {
+  let idx = 0;
+  for (let i = 0; i < RANK_TIERS.length; i++) if (rate >= RANK_TIERS[i]!.min) idx = i;
+  const tier = RANK_TIERS[idx]!;
+  const next = RANK_TIERS[idx + 1];
+  let subRank = "I";
+  if (next) {
+    const p = (rate - tier.min) / (next.min - tier.min);
+    subRank = p >= 2 / 3 ? "I" : p >= 1 / 3 ? "II" : "III";
+  }
+  return {
+    tier: tier.name,
+    subRank,
+    position: Math.max(1, Math.round(30000 * Math.exp(-(rate - 1000) / 450))),
+  };
+}
+
+function insertCard(gen: GeneratedCard): StoredCard {
+  const s = db();
+  const id = s.nextId++;
+  const card: StoredCard = {
+    ...gen, id, serial: id, certCode: makeCertCode(id, gen.name),
+    wins: 0, losses: 0, createdAt: new Date().toISOString(), artUrl: null,
+  };
+  s.cards.push(card);
+  return card;
+}
+
+function questProgress() {
+  const s = db();
+  return { cards: s.cards.length, wins: s.cards.reduce((a, c) => a + c.wins, 0) };
+}
+
+const ONLINE_ERROR =
+  "オンライン対戦にはサーバーが必要です。config.js の apiBase に無料サーバーのURLを設定してください";
+
+export const localActions: Record<string, (args: any) => Promise<any>> = {
+  async getProfile() {
+    const s = db();
+    const standing = rankStanding(s.rankRate);
+    return {
+      coins: s.coins, cardCount: s.cards.length, userId: s.userId,
+      rankRate: s.rankRate, rankWins: s.rankWins, rankLosses: s.rankLosses,
+      rankStreak: s.rankStreak, rankTier: standing.tier,
+      rankSubRank: standing.subRank, rankPosition: standing.position,
+      playerName: s.playerName, avatarId: s.avatarId,
+    };
+  },
+
+  async setPlayerProfile(args) {
+    const s = db();
+    s.playerName = String(args.name).trim().slice(0, 12);
+    s.avatarId = String(args.avatarId);
+    save();
+    return { playerName: s.playerName, avatarId: s.avatarId };
+  },
+
+  async listQuests() {
+    const s = db();
+    const progress = questProgress();
+    const claimed = new Set(s.claimedQuests);
+    return {
+      quests: QUEST_DEFS.map((q) => {
+        const value = q.kind === "cards" ? progress.cards : progress.wins;
+        return {
+          key: q.key, title: q.title, target: q.target,
+          progress: Math.min(value, q.target),
+          completed: value >= q.target, claimed: claimed.has(q.key),
+          rewardLabel: q.rewardLabel,
+        };
+      }),
+      itemSummonUnlocked: claimed.has("collect10"),
+    };
+  },
+
+  async claimQuest(args) {
+    const s = db();
+    const def = QUEST_DEFS.find((q) => q.key === args.questKey);
+    if (!def) throw new Error("そのお題はない");
+    if (s.claimedQuests.includes(def.key)) throw new Error("もう受け取っている");
+    const progress = questProgress();
+    const value = def.kind === "cards" ? progress.cards : progress.wins;
+    if (value < def.target) throw new Error("お題がまだ達成できていない");
+    s.claimedQuests.push(def.key);
+    s.coins += def.rewardCoins;
+    save();
+    return {
+      ok: true as const, coins: s.coins,
+      itemSummonUnlocked: s.claimedQuests.includes("collect10"),
+    };
+  },
+
+  async summonCandidates(args) {
+    const group = SUMMON_NAME_COLLISIONS[String(args.name).trim()];
+    if (!group) return { candidates: [] };
+    const candidates = group.filter((c) => generateFromName(c.name).appearance.species);
+    return { candidates: candidates.length >= 2 ? candidates : [] };
+  },
+
+  async generateCard(args) {
+    const s = db();
+    const mode = args.mode ?? "monster";
+    if (mode === "item" && !s.claimedQuests.includes("collect10")) {
+      throw new Error("アイテム召喚はまだ解放されていない");
+    }
+    const name = canonicalNameFor(String(args.name).trim());
+    const existing = s.cards.find((c) => c.name === name);
+    if (existing) return { card: existing, alreadyOwned: true, cpGained: 0 };
+    let gen = applySushiDesign(generateFromName(name));
+    if (mode === "item") {
+      gen = {
+        ...gen, classId: "item",
+        rarity: gen.rarity === "sp" || gen.rarity === "splr" ? "rare" : gen.rarity,
+        appearance: { ...gen.appearance, species: "" },
+      };
+    }
+    const card = insertCard(gen);
+    const cpGained = CP_BY_RARITY[card.rarity] ?? 10;
+    s.coins += cpGained;
+    save();
+    return { card, alreadyOwned: false, cpGained };
+  },
+
+  async ensureFixedCards() {
+    const s = db();
+    const registered: string[] = [];
+    for (const card of s.cards) {
+      const gen = generateFromName(card.name);
+      if (!gen.appearance.species) continue;
+      if (card.hp === gen.hp && card.skill1Name === gen.skill1Name && card.epithet === gen.epithet) continue;
+      Object.assign(card, gen, { id: card.id, serial: card.serial, certCode: card.certCode, wins: card.wins, losses: card.losses, createdAt: card.createdAt, artUrl: null });
+      registered.push(card.name);
+    }
+    if (registered.length) save();
+    return { registered };
+  },
+
+  async generateCardArt() {
+    // No AI illustration outside Muse; fixed cards wear their
+    // built-in art and originals keep the art-pending face.
+    return { artUrl: null };
+  },
+
+  async importCard(args) {
+    const s = db();
+    const f = args.card;
+    const name = String(f?.name ?? "").trim();
+    if (!name) throw new Error("コードが正しくありません");
+    const existing = s.cards.find((c) => c.name === name);
+    if (existing) return { card: existing, alreadyOwned: true, cpGained: 0 };
+    const clamp = (v: unknown, lo: number, hi: number) =>
+      Math.max(lo, Math.min(hi, Math.round(Number(v) || lo)));
+    const gen = generateFromName(name);
+    const card = insertCard({
+      ...gen,
+      epithet: String(f.epithet ?? gen.epithet).slice(0, 24),
+      classId: String(f.classId ?? gen.classId),
+      elementId: String(f.elementId ?? gen.elementId),
+      rarity: f.rarity ?? gen.rarity,
+      hp: clamp(f.hp, 1, 3000), atk: clamp(f.atk, 1, 40), spd: clamp(f.spd, 1, 99),
+      skill1Name: String(f.skill1Name ?? gen.skill1Name),
+      skill1Power: clamp(f.skill1Power, 0, 300),
+      skill1Desc: f.skill1Desc ?? gen.skill1Desc,
+      skill1Element: String(f.skill1Element ?? gen.skill1Element),
+      skill2Name: String(f.skill2Name ?? gen.skill2Name),
+      skill2Power: clamp(f.skill2Power, 0, 300),
+      skill2Desc: f.skill2Desc ?? gen.skill2Desc,
+      skill2Element: String(f.skill2Element ?? gen.skill2Element),
+      abilityName: f.abilityName ?? gen.abilityName,
+      abilityDesc: f.abilityDesc ?? gen.abilityDesc,
+      subElementId: f.subElementId ?? gen.subElementId,
+      appearance: f.appearance ?? gen.appearance,
+      scene: f.scene ?? gen.scene,
+    });
+    const cpGained = CP_BY_RARITY[card.rarity] ?? 10;
+    s.coins += cpGained;
+    save();
+    return { card, alreadyOwned: false, cpGained };
+  },
+
+  async listCards() {
+    return { cards: [...db().cards].sort((a, b) => b.id - a.id) };
+  },
+
+  async listDecks() {
+    const s = db();
+    const owned = new Map(s.cards.map((c) => [c.id, c.classId] as const));
+    const clean = (ids: number[], wantItem: boolean) =>
+      ids.filter((id) => owned.has(id) && (owned.get(id) === "item") === wantItem).slice(0, 3);
+    return {
+      decks: [...s.decks].sort((a, b) => b.id - a.id).map((d) => ({
+        ...d, cardIds: clean(d.cardIds, false), itemIds: clean(d.itemIds, true),
+      })),
+    };
+  },
+
+  async saveDeck(args) {
+    const s = db();
+    const owned = new Map(s.cards.map((c) => [c.id, c.classId] as const));
+    const clean = (ids: number[], wantItem: boolean) =>
+      [...new Set(ids)].filter((id) => owned.has(id) && (owned.get(id) === "item") === wantItem).slice(0, 3);
+    const values = {
+      name: String(args.name).trim().slice(0, 40),
+      cardIds: clean(args.cardIds ?? [], false),
+      itemIds: clean(args.itemIds ?? [], true),
+      updatedAt: new Date().toISOString(),
+    };
+    if (args.id != null) {
+      const deck = s.decks.find((d) => d.id === args.id);
+      if (!deck) throw new Error("そのデッキはない");
+      Object.assign(deck, values);
+      save();
+      return { id: deck.id };
+    }
+    const deck: StoredDeck = { id: s.nextId++, ...values };
+    s.decks.push(deck);
+    save();
+    return { id: deck.id };
+  },
+
+  async deleteDeck(args) {
+    const s = db();
+    s.decks = s.decks.filter((d) => d.id !== args.id);
+    save();
+    return { ok: true as const };
+  },
+
+  async deleteCard(args) {
+    const s = db();
+    s.cards = s.cards.filter((c) => c.id !== args.id);
+    save();
+    return { ok: true as const };
+  },
+
+  async createEnemy(args) {
+    const s = db();
+    const party = (args.cardIds as number[]).map((id) => {
+      const card = s.cards.find((c) => c.id === id);
+      if (!card) throw new Error("カードが見つかりません");
+      return card;
+    });
+    if (party.filter((c) => c.rarity === "splr").length > 1) {
+      throw new Error("SPLRカードは1枚だけ出陣できます");
+    }
+    const power = (c: { hp: number; atk: number; spd: number }) => c.hp / 4 + c.atk + c.spd;
+    const partyPower = party.reduce((a, c) => a + power(c), 0);
+    const mode = args.mode ?? "cpu";
+    const enemies: GeneratedCard[] = [];
+    let splrUsed = false;
+    for (let i = 0; i < 3; i++) {
+      let gen: GeneratedCard | null = null;
+      if (mode !== "cpu") {
+        // League/random CPU teams field illustrated fixed
+        // characters, SPLR at most one (same rule as the server).
+        for (let t = 0; t < 40 && !gen; t++) {
+          const name = SPECIAL_ENEMY_NAMES[(args.seed + i * 131 + t * 17) % SPECIAL_ENEMY_NAMES.length]!;
+          const cand = generateFromName(name);
+          if (!cand.appearance.species) continue;
+          if (cand.rarity === "splr" && splrUsed) continue;
+          gen = cand;
+        }
+      }
+      if (!gen) {
+        gen = generateFromName(randomEnemyName((args.seed >>> 0) + i * 7919));
+        if (gen.rarity === "sp" || gen.rarity === "splr") gen = { ...gen, rarity: "legend" };
+      }
+      if (gen.rarity === "splr") splrUsed = true;
+      // Scale toward the party's strength, like the server.
+      const target = (partyPower / Math.max(1, party.length)) * (0.85 + i * 0.12);
+      const ratio = Math.max(0.5, Math.min(1.8, target / Math.max(1, power(gen))));
+      enemies.push({
+        ...gen,
+        hp: Math.max(100, Math.round(gen.hp * ratio)),
+        artUrl: null,
+      } as GeneratedCard);
+    }
+    return { enemies };
+  },
+
+  async recordBattle(args) {
+    const s = db();
+    const coinsGained = args.won ? 30 : 5;
+    const cards: StoredCard[] = [];
+    for (const id of args.cardIds as number[]) {
+      const card = s.cards.find((c) => c.id === id);
+      if (!card) throw new Error("カードが見つかりません");
+      if (args.won) card.wins++;
+      else card.losses++;
+      cards.push(card);
+    }
+    s.coins += coinsGained;
+    let rank = null;
+    if (args.mode === "league") {
+      const rateBefore = s.rankRate;
+      const delta = args.won ? 24 + Math.min(10, Math.max(0, s.rankStreak) * 2) : -18;
+      s.rankRate = Math.max(1000, rateBefore + delta);
+      s.rankStreak = args.won ? s.rankStreak + 1 : 0;
+      if (args.won) s.rankWins++;
+      else s.rankLosses++;
+      const standing = rankStanding(s.rankRate);
+      rank = {
+        rateBefore, rateAfter: s.rankRate, rateDelta: s.rankRate - rateBefore,
+        positionBefore: rankStanding(rateBefore).position,
+        positionAfter: standing.position, tier: standing.tier,
+        subRank: standing.subRank, wins: s.rankWins,
+        losses: s.rankLosses, streak: s.rankStreak,
+      };
+    }
+    save();
+    return { cards, coins: s.coins, coinsGained, rank };
+  },
+
+  async resetAllData() {
+    const s = db();
+    const keep = { userId: s.userId, playerName: s.playerName, avatarId: s.avatarId, nextId: s.nextId };
+    store = { ...fresh(), ...keep };
+    save();
+    return { ok: true as const };
+  },
+
+  async dataStats() {
+    return { ...DATA_STATS, check: CHECK_SUMMARY };
+  },
+};
+
+// Online versus needs the standalone server.
+for (const name of [
+  "onlineProfile", "onlineJoin", "onlineMatch", "onlineCancel",
+  "onlinePublishState", "onlineSubmitRound", "onlinePublishRound",
+  "onlineSurrender", "onlineClaimTimeout",
+]) {
+  localActions[name] = async () => {
+    throw new Error(ONLINE_ERROR);
+  };
+}

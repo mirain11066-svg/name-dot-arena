@@ -1,0 +1,5 @@
+CREATE TABLE blank_cards (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  rarity TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);

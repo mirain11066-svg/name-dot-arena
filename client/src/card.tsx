@@ -1,0 +1,7164 @@
+// Card visuals in the style of a holographic monster trading card: big HP
+// number, four stats down the left, the name written vertically on the
+// right, two skill banners at the bottom, and a large pixel-art character
+// over a burst of rays inside a sparkling holo frame. Also exports the
+// summoning circle used on the summon screen.
+
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import QRCode from "react-qr-code";
+import { FULL_CARD_ART, ITEM_ART, type Appearance } from "./sprite";
+import megaMark from "./assets/mega-mark.webp";
+import {
+CLASS_NAMES,
+ELEMENT_COLORS,
+ELEMENT_NAMES,
+RARITY_COLOR,
+RARITY_LABEL,
+RARITY_STARS,
+TAKADA_YOUTUBE_APP_URL,
+TAKADA_YOUTUBE_URL,
+encodeCardCode,
+STATUS_INFO,
+STATUS_NAME_PATTERN,
+fusionFormsFor,
+hancockAwakenedForm,
+orgiaAigisForm,
+yakumoDaikojinForm,
+gogetaBlueForm,
+matsuriFemaleForm,
+ssjGokuForm,
+ssjVegetaForm,
+yoshitsuneUltimateFighter,
+isMegaFormSpecies,
+openViaApp,
+isHealSkill,
+isReviveSkill,
+itemEffectFor,
+skillMarkTextFor, skillPowerLabel, skillRubyOf, normalizeDescText, thirdSkillOfSpecies, skillDescOrFallback, abilityDescOrFallback,
+skillRangeMarkFor,
+skillCooldownTurnsFor,
+skillScopeMark,
+megaCharizardFighter,
+megaBlastoiseFighter,
+megaVenusaurFighter,
+megaAudinoFighter,
+megaBeedrillFighter,
+megaPidgeotFighter,
+megaRaichuXFighter,
+megaRaichuYFighter,
+megaClefableFighter,
+megaVictreebelFighter,
+megaAlakazamFighter,
+megaGengarFighter,
+megaStarmieFighter,
+megaGyaradosFighter,
+megaAerodactylFighter,
+megaMewtwoXFighter,
+megaMewtwoYFighter,
+megaPinsirFighter,
+megaMeganiumFighter,
+megaFeraligatrFighter,
+megaAmpharosFighter,
+megaSteelixFighter,
+megaScizorFighter,
+megaHeracrossFighter,
+megaSkarmoryFighter,
+megaHoundoomFighter,
+megaTyranitarFighter,
+megaSceptileFighter,
+megaBlazikenFighter,
+megaSwampertFighter,
+megaGardevoirFighter,
+megaSableyeFighter,
+megaMawileFighter,
+megaAggronFighter,
+megaMedichamFighter,
+megaManectricFighter,
+megaSharpedoFighter,
+megaCameruptFighter,
+megaAltariaFighter,
+megaBanetteFighter,
+megaChimechoFighter,
+megaAbsolFighter,
+megaAbsolZFighter,
+megaSalamenceFighter,
+megaMetagrossFighter,
+megaLatiasFighter,
+megaLatiosFighter,
+megaRayquazaFighter,
+megaStaraptorFighter,
+megaLopunnyFighter,
+megaGarchompFighter,
+megaGarchompZFighter,
+megaLucarioFighter,
+megaLucarioZFighter,
+megaAbomasnowFighter,
+megaGalladeFighter,
+megaFroslassFighter,
+megaEmboarFighter,
+megaDarkraiFighter,
+megaExcadrillFighter,
+megaScolipedeFighter,
+megaScraftyFighter,
+megaEelektrossFighter,
+megaChandelureFighter,
+megaGolurkFighter,
+megaChesnaughtFighter,
+megaDelphoxFighter,
+megaGreninjaFighter,
+megaPyroarFighter,
+megaDragalgeFighter,
+megaMagearnaFighter,
+megaZeraoraFighter,
+megaFalinksFighter,
+megaScovillainFighter,
+megaGlimmoraFighter,
+megaTatsugiriFighter,
+megaBaxcaliburFighter,
+megaGlalieFighter,
+megaHawluchaFighter,
+megaBarbaracleFighter,
+megaMeowsticFighter,
+megaFloetteFighter,
+megaMalamarFighter,
+megaKangaskhanFighter,
+megaSlowbroFighter,
+perfectZygardeFighter,
+megaZygardeFighter,
+megaDiancieFighter,
+megaCrabrawlerFighter,
+megaGolisopodFighter,
+megaDrampaFighter,
+type CardScene,
+type Fighter,
+} from "./game";
+
+// Cooldown badge: a rounded pill in a vertical yellow-to-orange
+// gradient with the rounded display font, reading CT<n> — placed
+// right beside a skill's 近/遠・単/全 marks wherever they show.
+// Description text with status-ailment names highlighted in
+// yellow-green: tapping a status name opens a small popup
+// explaining what that status does (STATUS_INFO in game.ts).
+// Used by the card detail panels so すくみ・麻痺・混乱・幻・
+// ずぶ濡れ etc. are always tappable, wherever they appear.
+export function StatusText({ text, className }: { text: string; className?: string }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const parts = text.split(STATUS_NAME_PATTERN);
+  return (
+    <span className={className}>
+      {parts.map((part, i) =>
+        STATUS_INFO[part] ? (
+          <button
+            key={i}
+            type="button"
+            aria-label={`状態異常「${part}」の効果`}
+            onClick={(e) => {
+              e.stopPropagation();
+              setOpen(part);
+            }}
+            className="font-bold underline decoration-dotted underline-offset-2"
+            style={{ color: "#b5e048" }}
+          >
+            {part}
+          </button>
+        ) : (
+          <span key={i}>{part}</span>
+        ),
+      )}
+      {open && STATUS_INFO[open] && (
+        <span
+          className="fixed inset-0 z-[90] flex items-center justify-center bg-black/60 p-6 shell-pb-6"
+          role="dialog"
+          aria-label={`${open}の効果`}
+          onClick={(e) => {
+            e.stopPropagation();
+            setOpen(null);
+          }}
+        >
+          <span className="block w-full max-w-xs rounded-2xl border border-[#3c5222] bg-[#10160a] px-5 py-4 text-left shadow-2xl">
+            <span className="font-dot block text-[17px] font-bold" style={{ color: "#b5e048" }}>
+              {open}
+            </span>
+            <span className="mt-2 block text-[14px] leading-relaxed text-[#e8f2d8]">{STATUS_INFO[open]}</span>
+            <span className="mt-3 block text-center text-[12px] text-[#8fa876]">タップで閉じる</span>
+          </span>
+        </span>
+      )}
+    </span>
+  );
+}
+
+// A skill name with its ruby reading (SKILL_RUBY) shown in
+// small type above it, when the skill has one.
+export function SkillRubyName({ name }: { name: string }) {
+  const ruby = skillRubyOf(name);
+  if (!ruby) return <>{name}</>;
+  return (
+    <ruby>
+      {name}
+      <rt style={{ fontSize: "0.52em", letterSpacing: "0.08em", fontWeight: 700 }}>{ruby}</rt>
+    </ruby>
+  );
+}
+
+export function CooldownBadge({ skillName, species }: { skillName: string; species?: string }) {
+  const ct = skillCooldownTurnsFor(skillName, species);
+  if (!ct) return null;
+  return (
+    <span
+      className="font-round"
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        marginLeft: 6,
+        padding: "1px 7px",
+        borderRadius: 999,
+        background: "linear-gradient(180deg, #ffe14d 0%, #ffb01a 55%, #ff7a1a 100%)",
+        color: "#5b2d00",
+        fontSize: 11,
+        lineHeight: 1.35,
+        textShadow: "0 1px 0 rgba(255,255,255,0.45)",
+        verticalAlign: "middle",
+        whiteSpace: "nowrap",
+      }}
+      aria-label={`クールタイム${ct}ターン`}
+    >
+      CT{ct}
+    </span>
+  );
+}
+
+export function MagicCircle({
+  size = 260,
+  color = "#38bdf8",
+  spinning = true,
+}: {
+  size?: number;
+  color?: string;
+  spinning?: boolean;
+}) {
+  const ticks = Array.from({ length: 24 }, (_, i) => (i * 360) / 24);
+  const star = Array.from({ length: 6 }, (_, i) => {
+    const a = (i * 60 * Math.PI) / 180;
+    return `${50 + 30 * Math.cos(a)},${50 + 30 * Math.sin(a)}`;
+  }).join(" ");
+  const star2 = Array.from({ length: 6 }, (_, i) => {
+    const a = ((i * 60 + 30) * Math.PI) / 180;
+    return `${50 + 30 * Math.cos(a)},${50 + 30 * Math.sin(a)}`;
+  }).join(" ");
+  // Asymmetric markers (player report 2026-12-15: the
+  // circle looked frozen): the rings themselves are
+  // rotationally symmetric, so their spin was invisible.
+  // Bright orbs, one gold diamond and comet arcs ride the
+  // rings so the counter-rotation reads at a glance, and
+  // the whole circle breathes with a glow pulse.
+  const orb = (deg: number, r: number) => {
+    const a = (deg * Math.PI) / 180;
+    return { cx: 50 + r * Math.cos(a), cy: 50 + r * Math.sin(a) };
+  };
+  return (
+    <svg
+      viewBox="0 0 100 100"
+      width={size}
+      height={size}
+      aria-hidden="true"
+      className="magic-circle-svg"
+      style={{ "--mc-color": color } as CSSProperties}
+    >
+      <g
+        style={{
+          transformOrigin: "50px 50px",
+          transformBox: "view-box",
+          animation: spinning ? "spin 11s linear infinite" : undefined,
+        }}
+      >
+        <circle cx="50" cy="50" r="48" fill="none" stroke={color} strokeWidth="1.4" opacity="0.9" />
+        <circle cx="50" cy="50" r="43" fill="none" stroke={color} strokeWidth="0.7" strokeDasharray="3 2" opacity="0.8" />
+        {ticks.map((deg) => (
+          <line
+            key={deg}
+            x1="50"
+            y1="3.5"
+            x2="50"
+            y2="6.5"
+            stroke={color}
+            strokeWidth="1.1"
+            transform={`rotate(${deg} 50 50)`}
+          />
+        ))}
+        {/* Comet arc + orbs on the outer ring. */}
+        <circle
+          cx="50" cy="50" r="45.5" fill="none" stroke="#ffffff" strokeWidth="2"
+          strokeLinecap="round" strokeDasharray="26 260" opacity="0.95"
+        />
+        <circle {...orb(-90, 45.5)} r="2.6" fill="#ffffff" />
+        <circle {...orb(35, 45.5)} r="1.7" fill={color} />
+        <circle {...orb(160, 45.5)} r="1.3" fill={color} opacity="0.85" />
+      </g>
+      <g
+        style={{
+          transformOrigin: "50px 50px",
+          transformBox: "view-box",
+          animation: spinning ? "spin-rev 7s linear infinite" : undefined,
+        }}
+      >
+        <circle cx="50" cy="50" r="36" fill="none" stroke={color} strokeWidth="0.9" opacity="0.85" />
+        <polygon points={star} fill="none" stroke={color} strokeWidth="0.9" opacity="0.9" />
+        <polygon points={star2} fill="none" stroke={color} strokeWidth="0.9" opacity="0.9" />
+        <circle cx="50" cy="50" r="12" fill="none" stroke={color} strokeWidth="0.8" opacity="0.8" />
+        {/* Counter-comet + gold diamond on the inner ring. */}
+        <circle
+          cx="50" cy="50" r="36" fill="none" stroke="#ffe95e" strokeWidth="1.8"
+          strokeLinecap="round" strokeDasharray="18 208" opacity="0.95"
+          transform="rotate(140 50 50)"
+        />
+        <polygon
+          points="50,16.5 53,20 50,23.5 47,20"
+          fill="#ffe95e"
+        />
+        <circle {...orb(90, 30)} r="1.8" fill="#ffffff" />
+        <circle {...orb(215, 30)} r="1.3" fill={color} />
+      </g>
+      <circle cx="50" cy="50" r="3.2" fill={color} className="magic-circle-core" />
+    </svg>
+  );
+}
+
+// Shades a #rrggbb color toward white (positive pct) or black (negative).
+function shade(hex: string, pct: number): string {
+  const n = parseInt(hex.slice(1), 16);
+  if (Number.isNaN(n)) return hex;
+  const f = (v: number) =>
+    Math.max(0, Math.min(255, Math.round(pct >= 0 ? v + (255 - v) * (pct / 100) : v * (1 + pct / 100))));
+  const r = f((n >> 16) & 255);
+  const g = f((n >> 8) & 255);
+  const b = f(n & 255);
+  return `#${((r << 16) | (g << 8) | b).toString(16).padStart(6, "0")}`;
+}
+
+// The gold gradient high-rarity card names wear, flowing
+// down the whole name column.
+const GOLD_NAME_GRADIENT =
+  "linear-gradient(180deg,#fff6c4 0%,#ffd94d 45%,#f4a92f 70%,#9c6408 100%)";
+
+// Hard black frame for gradient-clipped name text: four
+// drop-shadow silhouettes (text-shadow cannot outline
+// gradient-clipped text), plus a deep cast shadow so the
+// name punches off any artwork behind it.
+const NAME_OUTLINE_FILTER =
+  "drop-shadow(1.8px 0 0 #000) drop-shadow(-1.8px 0 0 #000) drop-shadow(0 1.8px 0 #000) drop-shadow(0 -1.8px 0 #000) drop-shadow(0 4px 7px rgba(0,0,0,0.85))";
+
+// The HP number gets the full arcade treatment: a taller gold
+// gradient with a bright shine band that keeps sweeping down
+// the digits (gold-shimmer), a hard dark-brown outline on all
+// four sides so the number punches off any artwork, and a warm
+// golden aura behind it.
+const HP_GOLD_TEXT: CSSProperties = {
+  background:
+    "linear-gradient(180deg,#fffbe0 0%,#ffe95e 28%,#ffc61a 50%,#ff9d00 72%,#d97c06 88%,#8a4d00 100%)",
+  backgroundSize: "100% 230%",
+  WebkitBackgroundClip: "text",
+  backgroundClip: "text",
+  color: "transparent",
+  filter:
+    "drop-shadow(2px 0 0 #40260a) drop-shadow(-2px 0 0 #40260a) drop-shadow(0 2px 0 #40260a) drop-shadow(0 -2px 0 #40260a) drop-shadow(0 4px 5px rgba(0,0,0,0.55)) drop-shadow(0 0 13px rgba(255,170,0,0.7))",
+};
+
+function Sparkle({ size, color = "#fffbe8" }: { size: number; color?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
+      <path
+        d="M12 0 L14.5 9.5 L24 12 L14.5 14.5 L12 24 L9.5 14.5 L0 12 L9.5 9.5 Z"
+        fill={color}
+      />
+    </svg>
+  );
+}
+
+
+// The AI-designed background pattern painted behind the character.
+function PatternLayer({ scene }: { scene: CardScene }) {
+  const c = scene.effectColor;
+  const fade: CSSProperties = {
+    WebkitMaskImage: "radial-gradient(circle at 50% 42%, black 0%, transparent 78%)",
+    maskImage: "radial-gradient(circle at 50% 42%, black 0%, transparent 78%)",
+  };
+  switch (scene.pattern) {
+    case "rays":
+      return (
+        <div className="absolute left-1/2 top-[40%] aspect-square w-[135%] -translate-x-1/2 -translate-y-1/2">
+          <div
+            className="h-full w-full opacity-35"
+            style={{
+              background: `repeating-conic-gradient(from 0deg, ${c} 0deg 7deg, transparent 7deg 15deg)`,
+              ...fade,
+              animation: "ray-spin 46s linear infinite",
+            }}
+          />
+        </div>
+      );
+    case "stars":
+      return (
+        <div
+          className="absolute inset-0 opacity-70"
+          style={{
+            backgroundImage: `radial-gradient(circle, ${c}cc 1.3px, transparent 1.8px), radial-gradient(circle, #ffffffb3 1px, transparent 1.5px)`,
+            backgroundSize: "46px 46px, 74px 74px",
+            backgroundPosition: "0 0, 23px 31px",
+          }}
+        />
+      );
+    case "waves":
+      return (
+        <div
+          className="absolute inset-0"
+          style={{
+            background: `repeating-radial-gradient(circle at 50% 118%, transparent 0 24px, ${c}30 24px 27px)`,
+          }}
+        />
+      );
+    case "flames":
+      return (
+        <div
+          className="absolute inset-0"
+          style={{
+            background: `radial-gradient(ellipse 62% 36% at 16% 102%, ${c}66, transparent 70%), radial-gradient(ellipse 58% 44% at 54% 104%, ${c}47, transparent 70%), radial-gradient(ellipse 52% 32% at 90% 102%, ${c}66, transparent 70%)`,
+          }}
+        />
+      );
+    case "aurora":
+      return (
+        <div
+          className="absolute inset-0 opacity-70"
+          style={{
+            background: `linear-gradient(115deg, transparent 26%, ${c}40 44%, transparent 60%, ${c}2b 72%, transparent 90%)`,
+            filter: "blur(2px)",
+          }}
+        />
+      );
+    case "vortex":
+      return (
+        <div
+          className="absolute inset-0"
+          style={{
+            background: `repeating-radial-gradient(circle at 50% 42%, transparent 0 19px, ${c}30 19px 22px)`,
+            ...fade,
+          }}
+        />
+      );
+    case "grid":
+      return (
+        <div
+          className="absolute inset-0"
+          style={{
+            backgroundImage: `linear-gradient(${c}2e 1px, transparent 1px), linear-gradient(90deg, ${c}2e 1px, transparent 1px)`,
+            backgroundSize: "26px 26px",
+            ...fade,
+          }}
+        />
+      );
+    case "rings":
+      return (
+        <div
+          className="absolute inset-0"
+          style={{
+            background: `repeating-radial-gradient(circle at 86% 6%, transparent 0 15px, ${c}36 15px 18px)`,
+          }}
+        />
+      );
+  }
+}
+
+// The AI-designed particles drifting over the card face.
+function EffectLayer({ scene, compact }: { scene: CardScene; compact: boolean }) {
+  // The drifting particle effects (twinkles, rising embers,
+  // falling snow) were abolished by the player (2026-12-09):
+  // their endless animations made the preview / save / copy /
+  // detail UI heavy. The card face now shows the scene and
+  // the illustration only, with no animated overlay.
+  void scene;
+  void compact;
+  return null;
+}
+
+function StatBadge({
+  label,
+  value,
+  baseValue,
+  color,
+  compact,
+  icon,
+  scale = 1,
+}: {
+  label: string;
+  value: number;
+  // Battle only: the printed (unmodified) value. When the effective
+  // value differs, the number itself changes and turns yellow-green
+  // when raised, red when lowered.
+  baseValue?: number;
+  color: string;
+  compact: boolean;
+  icon: ReactNode;
+  // CardView measures the middle band the stats live in and
+  // passes a shrink factor when the band is too short for the
+  // full-size badges, so すばやさ is scaled down to fit instead
+  // of being clipped away by the column's overflow.
+  scale?: number;
+}) {
+  const changed = baseValue != null && value !== baseValue;
+  const valueColor = !changed ? "#fff" : value > (baseValue ?? value) ? "#b5e048" : "#f4532a";
+  return (
+    <div className="flex items-center" style={{ gap: Math.max(3, (compact ? 4 : 7) * scale) }}>
+      <span
+        className="flex shrink-0 items-center justify-center rounded-full"
+        style={{
+          width: (compact ? 18 : 20) * scale,
+          height: (compact ? 18 : 20) * scale,
+          background: `radial-gradient(circle at 35% 30%, #ffffff55, transparent 55%), ${color}`,
+          border: "2px solid #0b0f22",
+          boxShadow:
+            "0 0 0 1.5px #e8c33a, 0 2px 5px rgba(0,0,0,0.55), inset 0 1px 2px rgba(255,255,255,0.65), inset 0 -3px 5px rgba(0,0,0,0.35)",
+          color: "#fff",
+        }}
+      >
+        {icon}
+      </span>
+      <span className="leading-none">
+        <span
+          className="block font-dot"
+          style={{ fontSize: (compact ? 13 : 17) * scale, color: valueColor, textShadow: `0 2px 0 #000, 0 0 7px ${color}88, 0 0 6px rgba(0,0,0,0.6)` }}
+        >
+          {value}
+        </span>
+        <span
+          className="block font-bold"
+          style={{ fontSize: Math.max(6.5, (compact ? 7 : 9) * scale), color: "#ffe9a8", textShadow: "0 1px 0 #000" }}
+        >
+          {label}
+        </span>
+      </span>
+    </div>
+  );
+}
+
+const iconProps = {
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 2.2,
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+} as const;
+
+// The ability ribbon: a full-width dot-game plate in yellow-green
+// — dot-grid texture over a chunky gradient, a hard black frame
+// and an offset pixel shadow — so the ability reads as its own
+// exciting band under the element badges instead of a chip
+// squeezed onto their row (where long names were clipped at the
+// card's right edge).
+const ABILITY_RIBBON_STYLE: CSSProperties = {
+  display: "flex",
+  alignItems: "center",
+  gap: 5,
+  width: "100%",
+  marginBottom: 3,
+  padding: "1px 6px 1px 3px",
+  borderRadius: 7,
+  background:
+    "radial-gradient(rgba(22,36,10,0.16) 1.2px, transparent 1.6px) 0 0 / 8px 8px, linear-gradient(100deg, #e4ff7a 0%, #c9ec4a 34%, #a3cc2e 62%, #84ad1d 100%)",
+  border: "2px solid #0b0f22",
+  boxShadow:
+    "3px 3px 0 rgba(0,0,0,0.55), 0 0 12px rgba(163,204,46,0.45), inset 0 2px 0 rgba(255,255,255,0.65), inset 0 -3px 0 rgba(22,36,10,0.25)",
+  minHeight: 0,
+  textAlign: "left",
+};
+
+function AbilityRibbonFace({ name, tail }: { name: string; tail: string }) {
+  return (
+    <>
+      <span
+        aria-hidden="true"
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          width: 17,
+          height: 17,
+          flexShrink: 0,
+          borderRadius: 5,
+          background: "#1d2b08",
+          border: "1.5px solid rgba(0,0,0,0.6)",
+          boxShadow: "inset 0 1px 0 rgba(255,255,255,0.25)",
+        }}
+      >
+        <svg viewBox="0 0 24 24" width={11} height={11} aria-hidden="true" className="ability-star">
+          <path d="M12 1 L14.6 9.4 L23 12 L14.6 14.6 L12 23 L9.4 14.6 L1 12 L9.4 9.4 Z" fill="#eaffb0" />
+        </svg>
+      </span>
+      <span
+        aria-hidden="true"
+        className="font-dot"
+        style={{
+          flexShrink: 0,
+          padding: "1px 4px",
+          borderRadius: 4,
+          background: "#16240a",
+          color: "#c9ec4a",
+          fontSize: 8.5,
+          letterSpacing: "0.14em",
+          lineHeight: 1.3,
+        }}
+      >
+        アビリティ
+      </span>
+      <span
+        className="font-dot"
+        style={{
+          // The ribbon owns the card's full width; the font
+          // still steps down with length so even the longest
+          // ability name fits on the one line, whole.
+          fontSize:
+            name.length > 18
+              ? 10
+              : name.length > 14
+                ? 10.5
+                : name.length > 11
+                  ? 11.5
+                  : name.length > 8
+                    ? 12.5
+                    : 14,
+          color: "#16240a",
+          letterSpacing: "0.05em",
+          whiteSpace: "nowrap",
+          lineHeight: 1.15,
+          textShadow: "0 1px 0 rgba(255,255,255,0.35)",
+        }}
+      >
+        {name}
+      </span>
+      <span
+        aria-hidden="true"
+        style={{
+          marginLeft: "auto",
+          flexShrink: 0,
+          fontSize: 9.5,
+          fontWeight: 800,
+          color: "rgba(22,36,10,0.6)",
+          letterSpacing: "0.08em",
+        }}
+      >
+        {tail}
+      </span>
+    </>
+  );
+}
+
+function SkillBanner({
+  name,
+  power,
+  desc,
+  element,
+  color,
+  compact,
+  icon,
+  onPress,
+  species,
+}: {
+  name: string;
+  power: number;
+  desc?: string | null;
+  element: string;
+  color: string;
+  compact: boolean;
+  icon: ReactNode;
+  // The card owner's species: a few cooldowns (円堂守's keeper
+  // skills) belong to one character, not to the skill name.
+  species?: string;
+  // Full cards only: tapping the banner opens the skill detail
+  // panel, where the full skill name is readable even when the
+  // banner itself has to truncate it.
+  onPress?: () => void;
+}) {
+  const elColor = ELEMENT_COLORS[element] ?? color;
+  const bannerStyle = {
+    gap: compact ? 4 : 5,
+    padding: compact ? "2px 5px" : "3px 6px",
+    // Dot-grid texture over element-washed dark glass with a
+    // foil sheen sweep (.skill-plate), so the banner reads as
+    // a glowing dot-game command plate in the skill's element.
+    background: `radial-gradient(rgba(255,255,255,0.10) 1.2px, transparent 1.6px) 0 0 / 9px 9px, linear-gradient(100deg, ${elColor}4d 0%, ${color}2e 26%, rgba(8,10,26,0.78) 58%, rgba(8,10,26,0.62) 100%)`,
+    border: `1.5px solid ${elColor}b3`,
+    borderLeft: `4px solid ${color}`,
+    boxShadow: `inset 0 1px 0 rgba(255,255,255,0.28), inset 0 -8px 14px rgba(0,0,0,0.35), 0 2px 8px rgba(0,0,0,0.5), 0 0 10px ${elColor}40`,
+  } as const;
+  const elementChip = (
+    <span
+      className="shrink-0 font-bold"
+      style={{
+        padding: compact ? "1px 4px" : "1px 4px",
+        fontSize: compact ? 8.5 : 9.5,
+        borderRadius: 5,
+        background: `linear-gradient(180deg, rgba(255,255,255,0.42), transparent 48%), ${ELEMENT_COLORS[element] ?? "#5a6890"}`,
+        border: "2px solid #0b0f22",
+        boxShadow: "2px 2px 0 rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.45)",
+        color: "#0a0f24",
+      }}
+    >
+      {ELEMENT_NAMES[element] ?? element}
+    </span>
+  );
+  const inner = (
+    <>
+      <span
+        className="flex shrink-0 items-center justify-center text-white"
+        style={{
+          // A chunky square dot tile instead of a round medal:
+          // thick black frame, silver ring and a hard offset
+          // pixel shadow.
+          width: compact ? 19 : 19,
+          height: compact ? 19 : 19,
+          borderRadius: compact ? 5 : 7,
+          background: `radial-gradient(circle at 35% 30%, #ffffff66, transparent 55%), ${color}`,
+          border: "2px solid #0b0f22",
+          boxShadow:
+            "0 0 0 1.5px #dfe6f5, 2px 2px 0 rgba(0,0,0,0.55), inset 0 2px 2px rgba(255,255,255,0.55), inset 0 -3px 4px rgba(0,0,0,0.3)",
+        }}
+      >
+        {icon}
+      </span>
+      <span className="min-w-0 flex-1 leading-tight">
+        <span className="flex items-baseline" style={{ gap: 4 }}>
+          <span
+            className="truncate font-bold text-white"
+            style={{
+              // Longer skill names shrink so the full name stays
+              // readable on the banner without opening the details.
+              fontSize: compact
+                ? 10.5
+                : name.length > 12
+                  ? 8
+                  : name.length > 9
+                    ? 9
+                    : name.length > 6
+                      ? 9.5
+                      : name.length > 4
+                        ? 10.5
+                        : 13,
+              textShadow: "0 1px 0 #000",
+            }}
+          >
+            <SkillRubyName name={name} />
+          </span>
+          <span
+            className="font-round shrink-0"
+            style={{
+              // The power rides in its own burst badge: orange
+              // for attacks, yellow-green for heals/revives.
+              fontSize: compact ? 11.5 : 15,
+              lineHeight: 1,
+              padding: compact ? "1px 5px" : "2px 6px",
+              borderRadius: 999,
+              background:
+                isHealSkill(name) || isReviveSkill(name)
+                  ? "linear-gradient(180deg,#eaffb0,#a3cc2e)"
+                  : "linear-gradient(180deg,#ffd76e,#ff8c1a 70%,#f4532a)",
+              border: "1.5px solid #0b0f22",
+              boxShadow:
+                "2px 2px 0 rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.7), 0 0 8px rgba(255,140,26,0.45)",
+              color: "#2a1400",
+              textShadow: "0 1px 0 rgba(255,255,255,0.45)",
+            }}
+            aria-label={power ? `威力${skillPowerLabel(name, power, species)}` : "威力なし"}
+          >
+            {skillPowerLabel(name, power, species)}
+          </span>
+          <span
+            className="font-dot shrink-0"
+            style={{
+              fontSize: compact ? 9 : 10,
+              lineHeight: 1,
+              padding: "2px 5px",
+              borderRadius: 5,
+              background: "rgba(10,15,34,0.85)",
+              border: "1px solid #3d5a99",
+              color: "#cfe0ff",
+              textShadow: "0 1px 0 #000",
+              letterSpacing: "0.08em",
+            }}
+            aria-label={
+              isHealSkill(name) || isReviveSkill(name)
+                ? skillScopeMark(name) === "全"
+                  ? "全体"
+                  : "単体"
+                : `${skillRangeMarkFor(name, species) === "近" ? "近距離" : "遠距離"}・${skillScopeMark(name) === "全" ? "全体攻撃" : "単体攻撃"}`
+            }
+          >
+            {skillMarkTextFor(name, species)}
+          </span>
+          <CooldownBadge skillName={name} species={species} />
+        </span>
+      </span>
+      {/* The element chip sits at the banner's right edge and
+          the description stays off the face entirely (one tap
+          opens the detail panel): the banner is a single slim
+          line, so the illustration shows through and around it
+          instead of hiding behind two stacked rows. */}
+      {elementChip}
+    </>
+  );
+  if (onPress) {
+    return (
+      <button
+        type="button"
+        aria-label={`技「${name}」の詳細を見る`}
+        onClick={(e) => {
+          e.stopPropagation();
+          onPress();
+        }}
+        className="skill-plate flex w-full items-center rounded-lg text-left"
+        title={desc ?? undefined}
+        style={{ ...bannerStyle, cursor: "pointer", minHeight: 0 }}
+      >
+        {inner}
+      </button>
+    );
+  }
+  return (
+    <div className="skill-plate flex items-center rounded-lg" style={bannerStyle}>
+      {inner}
+    </div>
+  );
+}
+
+// Small rarity tag matching the one on the card face, used where
+// cards are listed as thumbnails (collection album, battle party
+// selection) so the rarity reads at the top-left of each cell.
+export function RarityBadge({ rarity, small = false }: { rarity: string; small?: boolean }) {
+  const rc = RARITY_COLOR[rarity] ?? "#8d99b8";
+  return (
+    <span
+      className="rounded-md text-center font-bold"
+      style={{
+        padding: small ? "1px 3px" : "2px 5px",
+        fontSize: small ? 8 : 9.5,
+        lineHeight: 1.25,
+        color: "#0a0f24",
+        background:
+          rarity === "sp"
+            ? "linear-gradient(90deg,#f4b92f,#f06292,#9a5cf0,#38bdf8,#3ecf5a,#f4b92f)"
+            : rarity === "splr"
+              ? "linear-gradient(90deg,#9a5cf0,#7cc7ff,#f4f6fb,#ffd7ec,#c9a6ff)"
+              : `linear-gradient(180deg,#ffffffcc,${rc})`,
+        border: "1.5px solid #0b0f22",
+        boxShadow: "0 2px 5px rgba(0,0,0,0.5)",
+      }}
+    >
+      {RARITY_LABEL[rarity] ?? rarity}
+    </span>
+  );
+}
+
+// A card illustration thumbnail that outputs nothing until the
+// picture has fully loaded: no placeholder, no dashed ring, no
+// half-painted image — the picture fades in only once its load
+// completes (player rule: placeholder art is abolished
+// outright, in every display location). Callers reserve the
+// layout box themselves and render an empty box while a card
+// has no illustration at all.
+export function GatedArtImg({
+  src,
+  objectPosition,
+  className,
+  style,
+}: {
+  src: string;
+  objectPosition?: string;
+  className?: string;
+  style?: CSSProperties;
+}) {
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
+  return (
+    <img
+      src={src}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      aria-hidden="true"
+      ref={(el) => {
+        // A cached picture can finish before the load event
+        // is observed; treat an already-complete image as
+        // loaded so it is never held back forever.
+        if (el && el.complete && el.naturalWidth > 0) setLoadedSrc(src);
+      }}
+      onLoad={() => setLoadedSrc(src)}
+      className={className}
+      style={{
+        ...style,
+        objectPosition,
+        opacity: loadedSrc === src ? 1 : 0,
+        transition: "opacity 0.3s ease",
+      }}
+    />
+  );
+}
+
+// A proper little trading card for every list in the game
+// (collection album, battle deployment picker, deck building):
+// 5:7 card proportions, full-bleed illustration inside a
+// rarity frame, rarity + element tags on top, and the name
+// with HP/こうげき/すばやさ on a plate at the bottom — never a
+// square icon with text under it. Cards without an
+// illustration yet show the empty frame (no placeholder art).
+export function CardTile({
+  fighter,
+  selected = false,
+  dimmed = false,
+  fillHeight = false,
+}: {
+  fighter: Fighter;
+  selected?: boolean;
+  dimmed?: boolean;
+  // In fixed-height grid cells the card is sized by height
+  // (width follows from the 5:7 aspect) instead of by width.
+  fillHeight?: boolean;
+}) {
+  const species = (fighter.appearance as Appearance).species ?? "";
+  const art =
+    fighter.classId === "item"
+      ? ITEM_ART[fighter.name]
+      : (FULL_CARD_ART[species] ??
+        (fighter.artUrl ? { src: fighter.artUrl, objectPosition: "50% 50%" } : undefined));
+  const rc = RARITY_COLOR[fighter.rarity] ?? "#8d99b8";
+  const ec = ELEMENT_COLORS[fighter.elementId] ?? "#8d99b8";
+  const grand = fighter.rarity === "splr" || fighter.rarity === "sp" || fighter.rarity === "legend";
+  // Sized so the full name always fits the narrowest
+  // (4-across) tile instead of truncating (2026-12-12).
+  const nameLen = [...fighter.name].length;
+  const nameSize =
+    nameLen <= 4 ? 12.5 : nameLen <= 6 ? 10.5 : nameLen <= 8 ? 9.5 : nameLen <= 11 ? 8.5 : 7.5;
+  return (
+    <span
+      className={`relative block overflow-hidden text-left ${fillHeight ? "h-full" : "w-full"}`}
+      style={{
+        aspectRatio: "5 / 7",
+        ...(fillHeight ? { width: "auto", maxWidth: "100%" } : null),
+        borderRadius: 10,
+        border: `${selected ? 3 : 2}px solid ${selected ? "#38bdf8" : rc}`,
+        background: `linear-gradient(180deg, ${ec}55 0%, rgba(19,27,61,0.98) 42%, rgba(8,10,26,0.98) 100%)`,
+        boxShadow: selected
+          ? "0 0 0 2px rgba(56,189,248,0.55), 0 0 18px rgba(56,189,248,0.75), inset 0 0 14px rgba(0,0,0,0.55)"
+          : `inset 0 0 14px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.25), 0 3px 10px rgba(0,0,0,0.45), 0 0 ${grand ? 14 : 8}px ${rc}${grand ? "99" : "55"}`,
+        opacity: dimmed ? 0.45 : 1,
+      }}
+    >
+      {art && (
+        <GatedArtImg
+          src={art.src}
+          objectPosition={art.objectPosition}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      )}
+      {/* Holo sheen + top light line, like the full card face. */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "linear-gradient(115deg, rgba(255,255,255,0.20) 0%, transparent 32%, transparent 68%, rgba(255,255,255,0.10) 100%)",
+        }}
+      />
+      <span
+        aria-hidden="true"
+        className="absolute inset-x-0 top-0 h-[4px]"
+        style={{ background: `linear-gradient(90deg, transparent, ${ec}, #ffffff, ${ec}, transparent)` }}
+      />
+      <span className="absolute left-1 top-1.5 z-10">
+        <RarityBadge rarity={fighter.rarity} small />
+      </span>
+      {fighter.classId !== "item" && (
+        <span
+          aria-hidden="true"
+          className="font-dot absolute right-1 top-1.5 z-10 whitespace-nowrap rounded-full px-1 py-px text-[8px] font-bold"
+          style={{ color: "#0a0f24", background: ec, boxShadow: `0 0 8px ${ec}99, inset 0 1px 0 rgba(255,255,255,0.6)` }}
+        >
+          {ELEMENT_NAMES[fighter.elementId] ?? fighter.elementId}
+        </span>
+      )}
+      {/* Name + stats plate over the art's foot. */}
+      <span
+        className="absolute inset-x-0 bottom-0 z-10 block px-1 pb-1.5 pt-5"
+        style={{
+          background:
+            "linear-gradient(180deg, transparent 0%, rgba(4,6,18,0.55) 34%, rgba(4,6,18,0.92) 68%, rgba(4,6,18,0.97) 100%)",
+        }}
+      >
+        <span
+          className="font-pop block whitespace-nowrap text-center leading-tight text-white"
+          style={{ fontSize: nameSize, textShadow: "0 1px 0 #000, 0 0 8px rgba(0,0,0,0.8)" }}
+        >
+          {fighter.name}
+        </span>
+        <span className="font-dot mt-0.5 block whitespace-nowrap text-center text-[8.5px] leading-none" style={{ letterSpacing: "-0.04em" }}>
+          {fighter.classId === "item" ? (
+            <span className="text-[#f4c92f]">{itemEffectFor(fighter.name).label}</span>
+          ) : (
+            <>
+              <span className="text-[#8affc9]">HP{fighter.hp}</span>
+              <span className="text-[#ffb26b]"> 攻{fighter.atk}</span>
+              <span className="text-[#7ac7ff]"> 速{fighter.spd}</span>
+            </>
+          )}
+        </span>
+      </span>
+    </span>
+  );
+}
+
+export function CardView({
+  fighter: baseFighter,
+  compact = false,
+  tight = false,
+  onFormChange,
+  bare = false,
+  still = false,
+  disguiseBroken = false,
+  superSaiyan = false,
+  kaioken = false,
+  talentReleased = false,
+  bloomed = false,
+  startFused = false,
+  artPending = false,
+  artPendingFailed = false,
+  effAtk,
+  effSpd,
+}: {
+  fighter: Fighter;
+  // Kept in the props for callers, but the win/loss record is no
+  // longer shown on the card face — the ability sits in its place.
+  wins?: number;
+  losses?: number;
+  compact?: boolean;
+  // Narrow side-by-side columns (detail dialogs, summon result):
+  // slim stage padding so the card itself fills its column.
+  tight?: boolean;
+  // Preview transforms (メガ・変身・オルギア・合体・覚醒) report
+  // the shown form so a side detail panel can follow it.
+  onFormChange?: (fighter: Fighter) => void;
+  // PNG capture only: render the front face alone as a flat,
+  // motionless sheet — no tilt/flip stage, no back face, no
+  // holo-pan / sheen / bob animations, no preview buttons.
+  // html-to-image cannot rasterise the live card's preserve-3d
+  // flip stack: it flattens both faces into one plane and the
+  // 180°-rotated back lands mirrored on top of the front,
+  // hiding the art and stats — exactly the garbled PNG this
+  // mode exists to prevent.
+  still?: boolean;
+  // Battle only: the card face shows the illustration alone —
+  // no HP, stats, skill banners, name or codes painted over it.
+  // The battle screen prints all of that neatly below the card.
+  bare?: boolean;
+  // Battle only: Mimikyu's ばけのかわ has triggered, so its head
+  // flops backwards in the sprite.
+  disguiseBroken?: boolean;
+  // Battle only: Goku's transformation states, each with its own
+  // dedicated sprite.
+  superSaiyan?: boolean;
+  kaioken?: boolean;
+  // Battle only: Ayanokoji's 能ある鷹 has released, swapping in the
+  // sharp-eyed sprite.
+  talentReleased?: boolean;
+  // Battle only: Hanakappa's ability has triggered, so the flower
+  // on his head blooms wide in the sprite.
+  bloomed?: boolean;
+  // Summon / collection detail only: this original card's real
+  // illustration is being generated in the background. While it
+  // is pending (and after a failed attempt) the card face shows
+  // its scene with a turning summon ring instead of the
+  // procedural placeholder sprite, so the 仮イラスト never
+  // floats up before the real picture.
+  artPending?: boolean;
+  artPendingFailed?: boolean;
+  // Battle only: effective こうげき / すばやさ after in-battle
+  // modifiers. Shown instead of the printed values, colored
+  // yellow-green when raised and red when lowered.
+  // Menu preview only: open the bare preview already
+  // fused (the menu's 合体 button on fusion-form cards —
+  // the preview button's slot is allocated to 合体 for
+  // those cards). Clearing it releases the fusion.
+  startFused?: boolean;
+  effAtk?: number;
+  effSpd?: number;
+}) {
+  // Ability fusion preview: a card whose ability fuses it into
+  // another card （ゲッコウガ's きずなへんげ → サトシゲッコウガ)
+  // can be viewed in its fused form from the 合体
+  // button, and tapping 解除 releases the fusion back to the
+  // base card. The fused form only ever replaces the shown
+  // fighter inside this CardView (non-compact); leaving the
+  // view always returns to the real card, QR code included.
+  const [fusionFormName, setFusionFormName] = useState<string | null>(null);
+  const fusionForms = fusionFormsFor(baseFighter);
+  const fusionForm = fusionForms[0] ?? null;
+  const activeFusionForm = fusionForms.find((fm) => fm.name === fusionFormName) ?? null;
+  // The menu's 合体 button opens the preview already
+  // fused; when the preview closes (startFused clears)
+  // the fusion releases back to the real card.
+  useEffect(() => {
+    if (startFused && fusionForm) setFusionFormName(fusionForm.name);
+    else if (!startFused) setFusionFormName(null);
+  }, [startFused]);
+  // Fusion forms are previewed exactly like mega
+  // evolutions (player request 2026-12-09 for
+  // ブラックキュレム / ホワイトキュレム): the swap
+  // applies in every non-compact full-card view — the
+  // collection detail and the bare illustration preview
+  // alike — not only in the bare preview as before.
+  const fusedActive = activeFusionForm != null;
+  // Mega evolution preview: リザードン's card carries X / Y
+  // buttons that swap the shown fighter to its mega form
+  // (name, HP, stats, skills and art), like the fusion
+  // preview; tapping the active form's button releases it.
+  const [megaPreview, setMegaPreview] = useState<"x" | "y" | "b" | "v" | "a" | "s" | "p" | "rx" | "ry" | "c" | "vb" | "ak" | "g" | "st" | "gy" | "ae" | "mx" | "my" | "pn" | "mg" | "fr" | "am" | "sx" | "sz" | "hr" | "sk" | "hg" | "tt" | "sp" | "bz" | "sw" | "gn" | "sb" | "mw" | "ag" | "md" | "mn" | "sh" | "cm" | "al" | "bn" | "ch" | "ab" | "abz" | "sm" | "mt" | "la" | "lo" | "rq" | "sr" | "lp" | "gc" | "gcz" | "lc" | "lcz" | "yn" | "gl" | "yk" | "eb" | "dk" | "ex" | "sc" | "zk" | "el" | "cn" | "gg" | "br" | "dp" | "gr" | "py" | "dg" | "dc" | "kb" | "gs" | "dr" | "ma" | "zr" | "fl" | "sv" | "gm" | "tg" | "bx" | "ga" | "hw" | "bc" | "nk" | "ft" | "ml" | "zp" | "zm" | "yu" | "kh" | "yd" | null>(null);
+  // ハンコック awakening preview (player spec
+  // 2026-12-09): like the mega previews, the preview's
+  // 覚醒 button swaps the shown fighter to
+  // ボア・ハンコック(覚醒) — name, art, 40% skill text
+  // and the rainbow aura — and tapping it again releases
+  // back to the base card.
+  const [awakenPreview, setAwakenPreview] = useState(false);
+  const isHancock = (baseFighter.appearance as Appearance).species === "hancock";
+  // アイギス Orgia transformation preview (player fix
+  // 2026-12-09): オルギアモード is a 変身, not a 合体 —
+  // like the mega / 覚醒 previews, the preview's
+  // オルギア button swaps the shown fighter to
+  // アイギス（オルギアモード） (name, stats, skills and
+  // her own dedicated art) and tapping it again
+  // releases back to the base card.
+  const [orgiaPreview, setOrgiaPreview] = useState(false);
+  const isAigis = (baseFighter.appearance as Appearance).species === "aigis" && baseFighter.abilityName === "兵装";
+  // ヤクモ 大荒神武装 preview (player spec 2026-12-13):
+  // like the オルギア preview, the 大荒神 button swaps the
+  // shown fighter to ヤクモ（大荒神武装） and back.
+  const [yakumoPreview, setYakumoPreview] = useState(false);
+  const isYakumo = (baseFighter.appearance as Appearance).species === "mstyakumoreiso" && baseFighter.abilityName === "大荒神武装";
+  // ゴジータ 超サイヤ人ブルー preview (player spec
+  // 2026-12-13): like the 大荒神 preview, the ブルー
+  // button swaps the shown fighter to
+  // ゴジータ（超サイヤ人ブルー） and back.
+  const [gogetaPreview, setGogetaPreview] = useState(false);
+  const isGogeta = (baseFighter.appearance as Appearance).species === "gogeta" && baseFighter.abilityName === "超サイヤ人ブルーへの覚醒";
+  // 風巻祭里 ♀ preview (player spec 2026-12-13): like the
+  // ブルー preview, the ♀ button swaps the shown fighter
+  // to 風巻祭里（♀） and back.
+  const [matsuriPreview, setMatsuriPreview] = useState(false);
+  const isMatsuri = (baseFighter.appearance as Appearance).species === "atmatsuri" && baseFighter.abilityName === "性転換の術";
+  // 孫悟空 / ベジータ 超サイヤ人 preview (player fix
+  // 2026-12-11): a 変身, not a 合体 — the gold 変身 button
+  // swaps the shown fighter to 超サイヤ人孫悟空 /
+  // 超サイヤ人ベジータ and tapping it again releases.
+  const [ssjPreview, setSsjPreview] = useState(false);
+  const ssjSpecies = (baseFighter.appearance as Appearance).species;
+  const isSsj =
+    ssjSpecies === "vegeta" ||
+    (ssjSpecies === "goku" && baseFighter.abilityName === "瞬間移動");
+  const isCharizard = (baseFighter.appearance as Appearance).species === "charizard";
+  const isBlastoise = (baseFighter.appearance as Appearance).species === "blastoise";
+  const isVenusaur = (baseFighter.appearance as Appearance).species === "venusaur";
+  const isAudino = (baseFighter.appearance as Appearance).species === "audino";
+  const isBeedrill = (baseFighter.appearance as Appearance).species === "beedrill";
+  const isPidgeot = (baseFighter.appearance as Appearance).species === "pidgeot";
+  const isRaichu = (baseFighter.appearance as Appearance).species === "raichu";
+  const isClefable = (baseFighter.appearance as Appearance).species === "clefable";
+  const isVictreebel = (baseFighter.appearance as Appearance).species === "victreebel";
+  const isAlakazam = (baseFighter.appearance as Appearance).species === "alakazam";
+  const isGengar = (baseFighter.appearance as Appearance).species === "gengar";
+  const isStarmie = (baseFighter.appearance as Appearance).species === "starmie";
+  const isGyarados = (baseFighter.appearance as Appearance).species === "gyarados";
+  const isAerodactyl = (baseFighter.appearance as Appearance).species === "aerodactyl";
+  const isMewtwo = (baseFighter.appearance as Appearance).species === "mewtwo";
+  const isPinsir = (baseFighter.appearance as Appearance).species === "pinsir";
+  const isMeganium = (baseFighter.appearance as Appearance).species === "meganium";
+  const isFeraligatr = (baseFighter.appearance as Appearance).species === "feraligatr";
+  const isAmpharos = (baseFighter.appearance as Appearance).species === "ampharos";
+  const isSteelix = (baseFighter.appearance as Appearance).species === "steelix";
+  const isScizor = (baseFighter.appearance as Appearance).species === "scizor";
+  const isHeracross = (baseFighter.appearance as Appearance).species === "heracross";
+  const isSkarmory = (baseFighter.appearance as Appearance).species === "skarmory";
+  const isHoundoom = (baseFighter.appearance as Appearance).species === "houndoom";
+  const isTyranitar = (baseFighter.appearance as Appearance).species === "tyranitar";
+  const isSceptile = (baseFighter.appearance as Appearance).species === "sceptile";
+  const isBlaziken = (baseFighter.appearance as Appearance).species === "blaziken";
+  const isSwampert = (baseFighter.appearance as Appearance).species === "swampert";
+  const isGardevoir = (baseFighter.appearance as Appearance).species === "gardevoir";
+  const isSableye = (baseFighter.appearance as Appearance).species === "sableye";
+  const isMawile = (baseFighter.appearance as Appearance).species === "mawile";
+  const isAggron = (baseFighter.appearance as Appearance).species === "aggron";
+  const isMedicham = (baseFighter.appearance as Appearance).species === "medicham";
+  const isManectric = (baseFighter.appearance as Appearance).species === "manectric";
+  const isSharpedo = (baseFighter.appearance as Appearance).species === "sharpedo";
+  const isCamerupt = (baseFighter.appearance as Appearance).species === "camerupt";
+  const isAltaria = (baseFighter.appearance as Appearance).species === "altaria";
+  const isBanette = (baseFighter.appearance as Appearance).species === "banette";
+  const isChimecho = (baseFighter.appearance as Appearance).species === "chimecho";
+  const isAbsol = (baseFighter.appearance as Appearance).species === "absol";
+  const isSalamence = (baseFighter.appearance as Appearance).species === "salamence";
+  const isMetagross = (baseFighter.appearance as Appearance).species === "metagross";
+  const isLatias = (baseFighter.appearance as Appearance).species === "latias";
+  const isLatios = (baseFighter.appearance as Appearance).species === "latios";
+  const isRayquaza = (baseFighter.appearance as Appearance).species === "rayquaza";
+  const isStaraptor = (baseFighter.appearance as Appearance).species === "staraptor";
+  const isLopunny = (baseFighter.appearance as Appearance).species === "lopunny";
+  const isGarchomp = (baseFighter.appearance as Appearance).species === "garchomp";
+  const isLucario = (baseFighter.appearance as Appearance).species === "lucario";
+  const isAbomasnow = (baseFighter.appearance as Appearance).species === "abomasnow";
+  const isGallade = (baseFighter.appearance as Appearance).species === "gallade";
+  const isFroslass = (baseFighter.appearance as Appearance).species === "froslass";
+  const isEmboar = (baseFighter.appearance as Appearance).species === "emboar";
+  const isDarkrai = (baseFighter.appearance as Appearance).species === "darkrai";
+  const isExcadrill = (baseFighter.appearance as Appearance).species === "excadrill";
+  const isScolipede = (baseFighter.appearance as Appearance).species === "scolipede";
+  const isScrafty = (baseFighter.appearance as Appearance).species === "scrafty";
+  const isEelektross = (baseFighter.appearance as Appearance).species === "eelektross";
+  const isChandelure = (baseFighter.appearance as Appearance).species === "chandelure";
+  const isGolurk = (baseFighter.appearance as Appearance).species === "golurk";
+  const isChesnaught = (baseFighter.appearance as Appearance).species === "chesnaught";
+  const isDelphox = (baseFighter.appearance as Appearance).species === "delphox";
+  const isGreninja = (baseFighter.appearance as Appearance).species === "greninja";
+  const isPyroar = (baseFighter.appearance as Appearance).species === "pyroar";
+  const isDragalge = (baseFighter.appearance as Appearance).species === "dragalge";
+  const isDiancie = (baseFighter.appearance as Appearance).species === "diancie";
+  const isCrabrawler = (baseFighter.appearance as Appearance).species === "crabominable";
+  const isGolisopod = (baseFighter.appearance as Appearance).species === "golisopod";
+  const isDrampa = (baseFighter.appearance as Appearance).species === "drampa";
+  const isMagearna = (baseFighter.appearance as Appearance).species === "magearna";
+  const isZeraora = (baseFighter.appearance as Appearance).species === "zeraora";
+  const isFalinks = (baseFighter.appearance as Appearance).species === "falinks";
+  const isScovillain = (baseFighter.appearance as Appearance).species === "scovillain";
+  const isGlimmora = (baseFighter.appearance as Appearance).species === "glimmora";
+  const isTatsugiri = (baseFighter.appearance as Appearance).species === "tatsugiri";
+  const isBaxcalibur = (baseFighter.appearance as Appearance).species === "baxcalibur";
+  const isGlalie = (baseFighter.appearance as Appearance).species === "glalie";
+  const isHawlucha = (baseFighter.appearance as Appearance).species === "hawlucha";
+  const isBarbaracle = (baseFighter.appearance as Appearance).species === "barbaracle";
+  const isMeowstic = (baseFighter.appearance as Appearance).species === "meowstic";
+  const isAzFloette = (baseFighter.appearance as Appearance).species === "azfloette";
+  const isMalamar = (baseFighter.appearance as Appearance).species === "malamar";
+  const isKangaskhan = (baseFighter.appearance as Appearance).species === "kangaskhan";
+  const isSlowbro = (baseFighter.appearance as Appearance).species === "slowbro";
+  const isZygarde = (baseFighter.appearance as Appearance).species === "zygarde";
+  const isYoshitsune = (baseFighter.appearance as Appearance).species === "yoshitsune";
+  const megaFighter =
+    megaPreview === "b" && isBlastoise
+      ? megaBlastoiseFighter(baseFighter)
+      : megaPreview === "v" && isVenusaur
+        ? megaVenusaurFighter(baseFighter)
+        : megaPreview === "a" && isAudino
+          ? megaAudinoFighter(baseFighter)
+          : megaPreview === "s" && isBeedrill
+            ? megaBeedrillFighter(baseFighter)
+            : megaPreview === "p" && isPidgeot
+              ? megaPidgeotFighter(baseFighter)
+              : megaPreview === "rx" && isRaichu
+                ? megaRaichuXFighter(baseFighter)
+                : megaPreview === "ry" && isRaichu
+                  ? megaRaichuYFighter(baseFighter)
+                  : megaPreview === "c" && isClefable
+                    ? megaClefableFighter(baseFighter)
+                    : megaPreview === "vb" && isVictreebel
+                      ? megaVictreebelFighter(baseFighter)
+                      : megaPreview === "ak" && isAlakazam
+                        ? megaAlakazamFighter(baseFighter)
+                        : megaPreview === "g" && isGengar
+                          ? megaGengarFighter(baseFighter)
+                          : megaPreview === "st" && isStarmie
+                            ? megaStarmieFighter(baseFighter)
+                            : megaPreview === "gy" && isGyarados
+                              ? megaGyaradosFighter(baseFighter)
+                              : megaPreview === "ae" && isAerodactyl
+                                ? megaAerodactylFighter(baseFighter)
+                                : megaPreview === "mx" && isMewtwo
+                                  ? megaMewtwoXFighter(baseFighter)
+                                  : megaPreview === "my" && isMewtwo
+                                    ? megaMewtwoYFighter(baseFighter)
+                                    : megaPreview === "pn" && isPinsir
+                                      ? megaPinsirFighter(baseFighter)
+                                      : megaPreview === "mg" && isMeganium
+                                        ? megaMeganiumFighter(baseFighter)
+                                        : megaPreview === "fr" && isFeraligatr
+                                          ? megaFeraligatrFighter(baseFighter)
+                                          : megaPreview === "am" && isAmpharos
+                                            ? megaAmpharosFighter(baseFighter)
+                                            : megaPreview === "sx" && isSteelix
+                                              ? megaSteelixFighter(baseFighter)
+                                              : megaPreview === "sz" && isScizor
+                                                ? megaScizorFighter(baseFighter)
+                                                : megaPreview === "hr" && isHeracross
+                                                  ? megaHeracrossFighter(baseFighter)
+                                                  : megaPreview === "sk" && isSkarmory
+                                                    ? megaSkarmoryFighter(baseFighter)
+                                                    : megaPreview === "hg" && isHoundoom
+                                                      ? megaHoundoomFighter(baseFighter)
+                                                      : megaPreview === "tt" && isTyranitar
+                                                        ? megaTyranitarFighter(baseFighter)
+                                                        : megaPreview === "sp" && isSceptile
+                                                          ? megaSceptileFighter(baseFighter)
+                                                          : megaPreview === "bz" && isBlaziken
+                                                            ? megaBlazikenFighter(baseFighter)
+                                                            : megaPreview === "sw" && isSwampert
+                                                              ? megaSwampertFighter(baseFighter)
+                                                              : megaPreview === "gn" && isGardevoir
+                                                                ? megaGardevoirFighter(baseFighter)
+                                                                : megaPreview === "sb" && isSableye
+                                                                  ? megaSableyeFighter(baseFighter)
+                                                                  : megaPreview === "mw" && isMawile
+                                                                    ? megaMawileFighter(baseFighter)
+                                                                    : megaPreview === "ag" && isAggron
+                                                                      ? megaAggronFighter(baseFighter)
+                                                                      : megaPreview === "md" && isMedicham
+                                                                        ? megaMedichamFighter(baseFighter)
+                                                                        : megaPreview === "mn" && isManectric
+                                                                          ? megaManectricFighter(baseFighter)
+                                                                          : megaPreview === "sh" && isSharpedo
+                                                                            ? megaSharpedoFighter(baseFighter)
+                                                                            : megaPreview === "cm" && isCamerupt
+                                                                              ? megaCameruptFighter(baseFighter)
+                                                                              : megaPreview === "al" && isAltaria
+                                                                                ? megaAltariaFighter(baseFighter)
+                                                                                : megaPreview === "bn" && isBanette
+                                                                                  ? megaBanetteFighter(baseFighter)
+                                                                                  : megaPreview === "ch" && isChimecho
+                                                                                    ? megaChimechoFighter(baseFighter)
+                                                                                    : megaPreview === "ab" && isAbsol
+                                                                                      ? megaAbsolFighter(baseFighter)
+                                                                                      : megaPreview === "abz" && isAbsol
+                                                                                        ? megaAbsolZFighter(baseFighter)
+                                                                                        : megaPreview === "sm" && isSalamence
+                                                                                          ? megaSalamenceFighter(baseFighter)
+                                                                                          : megaPreview === "mt" && isMetagross
+                                                                                            ? megaMetagrossFighter(baseFighter)
+                                                                                            : megaPreview === "la" && isLatias
+                                                                                              ? megaLatiasFighter(baseFighter)
+                                                                                              : megaPreview === "lo" && isLatios
+                                                                                                ? megaLatiosFighter(baseFighter)
+                                                                                                : megaPreview === "rq" && isRayquaza
+                                                                                                  ? megaRayquazaFighter(baseFighter)
+                                                                                                  : megaPreview === "sr" && isStaraptor
+                                                                                                    ? megaStaraptorFighter(baseFighter)
+                                                                                                    : megaPreview === "lp" && isLopunny
+                                                                                                      ? megaLopunnyFighter(baseFighter)
+                                                                                                      : megaPreview === "gc" && isGarchomp
+                                                                                                        ? megaGarchompFighter(baseFighter)
+                                                                                                        : megaPreview === "gcz" && isGarchomp
+                                                                                                          ? megaGarchompZFighter(baseFighter)
+                                                                                                          : megaPreview === "lc" && isLucario
+                                                                                                            ? megaLucarioFighter(baseFighter)
+                                                                                                            : megaPreview === "lcz" && isLucario
+                                                                                                              ? megaLucarioZFighter(baseFighter)
+                                                                                                              : megaPreview === "yn" && isAbomasnow
+                                                                                                                ? megaAbomasnowFighter(baseFighter)
+                                                                                                                : megaPreview === "gl" && isGallade
+                                                                                                                  ? megaGalladeFighter(baseFighter)
+                                                                                                                  : megaPreview === "yk" && isFroslass
+                                                                                                                    ? megaFroslassFighter(baseFighter)
+                                                                                                                    : megaPreview === "eb" && isEmboar
+                                                                                                                      ? megaEmboarFighter(baseFighter)
+                                                                                                                    : megaPreview === "dk" && isDarkrai
+                                                                                                                      ? megaDarkraiFighter(baseFighter)
+                                                                                                                    : megaPreview === "ex" && isExcadrill
+                                                                                                                      ? megaExcadrillFighter(baseFighter)
+                                                                                                                    : megaPreview === "sc" && isScolipede
+                                                                                                                      ? megaScolipedeFighter(baseFighter)
+                                                                                                                    : megaPreview === "zk" && isScrafty
+                                                                                                                      ? megaScraftyFighter(baseFighter)
+                                                                                                                    : megaPreview === "el" && isEelektross
+                                                                                                                      ? megaEelektrossFighter(baseFighter)
+                                                                                                                    : megaPreview === "cn" && isChandelure
+                                                                                                                      ? megaChandelureFighter(baseFighter)
+                                                                                                                    : megaPreview === "gg" && isGolurk
+                                                                                                                      ? megaGolurkFighter(baseFighter)
+                                                                                                                    : megaPreview === "br" && isChesnaught
+                                                                                                                      ? megaChesnaughtFighter(baseFighter)
+                                                                                                                    : megaPreview === "dp" && isDelphox
+                                                                                                                      ? megaDelphoxFighter(baseFighter)
+                                                                                                                    : megaPreview === "gr" && isGreninja
+                                                                                                                      ? megaGreninjaFighter(baseFighter)
+                                                                                                                    : megaPreview === "py" && isPyroar
+                                                                                                                      ? megaPyroarFighter(baseFighter)
+                                                                                                                      : megaPreview === "dg" && isDragalge
+                                                                                                                        ? megaDragalgeFighter(baseFighter)
+                                                                                                                        : megaPreview === "dc" && isDiancie
+                                                                                                                          ? megaDiancieFighter(baseFighter)
+                                                                                                                          : megaPreview === "kb" && isCrabrawler
+                                                                                                                            ? megaCrabrawlerFighter(baseFighter)
+                                                                                                                            : megaPreview === "gs" && isGolisopod
+                                                                                                                              ? megaGolisopodFighter(baseFighter)
+                                                                                                                              : megaPreview === "dr" && isDrampa
+                                                                                                                                ? megaDrampaFighter(baseFighter)
+                                                                                                                                : megaPreview === "ma" && isMagearna
+                                                                                                                                  ? megaMagearnaFighter(baseFighter)
+                                                                                                                                  : megaPreview === "zr" && isZeraora
+                                                                                                                                    ? megaZeraoraFighter(baseFighter)
+                                                                                                                                    : megaPreview === "fl" && isFalinks
+                                                                                                                                      ? megaFalinksFighter(baseFighter)
+                                                                                                                                      : megaPreview === "sv" && isScovillain
+                                                                                                                                        ? megaScovillainFighter(baseFighter)
+                                                                                                                                        : megaPreview === "gm" && isGlimmora
+                                                                                                                                          ? megaGlimmoraFighter(baseFighter)
+                                                                                                                                          : megaPreview === "tg" && isTatsugiri
+                                                                                                                                            ? megaTatsugiriFighter(baseFighter)
+                                                                                                                                            : megaPreview === "bx" && isBaxcalibur
+                                                                                                                                              ? megaBaxcaliburFighter(baseFighter)
+                                                                                                                                              : megaPreview === "ga" && isGlalie
+                                                                                                                                                ? megaGlalieFighter(baseFighter)
+                                                                                                                                                : megaPreview === "hw" && isHawlucha
+                                                                                                                                                  ? megaHawluchaFighter(baseFighter)
+                                                                                                                                                  : megaPreview === "bc" && isBarbaracle
+                                                                                                                                                    ? megaBarbaracleFighter(baseFighter)
+                                                                                                                                                    : megaPreview === "nk" && isMeowstic
+                                                                                                                                                      ? megaMeowsticFighter(baseFighter)
+                                                                                                                                                      : megaPreview === "ft" && isAzFloette
+                                                                                                                                                        ? megaFloetteFighter(baseFighter)
+                                                                                                                                                        : megaPreview === "ml" && isMalamar
+                                                                                                                                                          ? megaMalamarFighter(baseFighter)
+                                                                                                                                                        : megaPreview === "kh" && isKangaskhan
+                                                                                                                                                          ? megaKangaskhanFighter(baseFighter)
+                                                                                                                                                        : megaPreview === "yd" && isSlowbro
+                                                                                                                                                          ? megaSlowbroFighter(baseFighter)
+                                                                                                                                                          : megaPreview === "zp" && isZygarde
+                                                                                                                                                          ? perfectZygardeFighter(baseFighter)
+                                                                                                                                                          : megaPreview === "zm" && isZygarde
+                                                                                                                                                            ? megaZygardeFighter(perfectZygardeFighter(baseFighter))
+                                                                                                                                                            : megaPreview === "yu" && isYoshitsune
+                                                                                                                                                              ? yoshitsuneUltimateFighter(baseFighter)
+                                      : (megaPreview === "x" || megaPreview === "y") && isCharizard
+                      ? megaCharizardFighter(baseFighter, megaPreview)
+                      : null;
+  const fighter: Fighter = megaFighter ?? (ssjPreview && isSsj ? (ssjSpecies === "vegeta" ? ssjVegetaForm(baseFighter) : ssjGokuForm(baseFighter)) : orgiaPreview && isAigis ? orgiaAigisForm(baseFighter) : yakumoPreview && isYakumo ? yakumoDaikojinForm(baseFighter) : gogetaPreview && isGogeta ? gogetaBlueForm(baseFighter) : matsuriPreview && isMatsuri ? matsuriFemaleForm(baseFighter) : awakenPreview && isHancock ? hancockAwakenedForm(baseFighter) : fusedActive && activeFusionForm ? activeFusionForm : baseFighter);
+  const formSigRef = useRef("");
+  useEffect(() => {
+    if (!onFormChange) return;
+    const sig = [fighter.name, fighter.hp, fighter.atk, fighter.spd, fighter.skill1Name, fighter.skill2Name, fighter.abilityName ?? ""].join("|");
+    if (sig === formSigRef.current) return;
+    formSigRef.current = sig;
+    onFormChange(fighter);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fighter]);
+  const rc = RARITY_COLOR[fighter.rarity] ?? "#8d99b8";
+  const ec = ELEMENT_COLORS[fighter.elementId] ?? "#38bdf8";
+  // ノーマル/レア cards always wear their element color as the background;
+  // レア cards always sparkle. Higher rarities keep their AI-designed scene.
+  const scene: CardScene =
+    fighter.rarity === "normal" || fighter.rarity === "rare"
+      ? {
+          bgTop: shade(ec, 22),
+          bgBottom: shade(ec, -58),
+          pattern: fighter.scene.pattern,
+          effect: fighter.rarity === "rare" ? "sparkles" : fighter.scene.effect,
+          effectColor: ec,
+        }
+      : fighter.scene;
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
+  // Tactile press: while a finger or mouse holds the card it
+  // settles a breath deeper and its shadow tightens, the way
+  // a real card presses into the palm.
+  const [pressed, setPressed] = useState(false);
+  const [qrOpen, setQrOpen] = useState(false);
+  const [abilityOpen, setAbilityOpen] = useState(false);
+  // Which skill's detail panel is open on the card face (1 or 2).
+  // Tapping a skill banner opens it: the banner truncates long
+  // names, but the panel always shows the full name and text.
+  const [skillDetail, setSkillDetail] = useState<1 | 2 | 3 | null>(null);
+  // The middle band (stats down the left, the vertical name on
+  // the right) is whatever height the header and the bottom
+  // block leave behind, and that leftover shrinks fast when the
+  // card itself is rendered small (collection detail, summon
+  // reveal). Fixed font budgets assumed a big card, so on small
+  // cards the name's last characters and the whole すばやさ
+  // badge fell off the band's bottom edge and were clipped by
+  // its overflow. Measure the band's real height and budget
+  // every size in it from that measurement instead.
+  const bandRef = useRef<HTMLDivElement>(null);
+  const [bandH, setBandH] = useState(0);
+  useEffect(() => {
+    const el = bandRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver((entries) => {
+      const h = entries[0]?.contentRect.height ?? 0;
+      setBandH((prev) => (Math.abs(prev - h) > 0.5 ? h : prev));
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  // Vertical room the name / epithet columns may use: the band
+  // minus the name plate's own vertical padding, with a small
+  // safety margin for letter spacing. Before the first
+  // measurement lands, fall back to the old fixed budgets.
+  const nameBudget =
+    bandH > 0 ? Math.max(18, (bandH - (compact ? 10 : 16)) * 0.94) : compact ? 104 : 196;
+
+  // The two stat badges at full size need ~74px of band (46px
+  // on compact cards); below that they scale down smoothly so
+  // both badges always fit whole inside the band.
+  const statScale =
+    bandH > 0
+      ? Math.min(1, Math.max(0.5, (bandH - (compact ? 2 : 4)) / (compact ? 46 : 74)))
+      : 1;
+  // The budget above is only an estimate — the dot font's real
+  // glyph advance, the webview's exact band height and the
+  // plate's padding all conspire to leave long names a few
+  // pixels too tall, and the plate then silently clips the
+  // last characters (the ユーベル bug: only ユー ever showed).
+  // So after every render the two vertical columns are
+  // MEASURED against the plate's real inner height and their
+  // font is scaled down by exactly the overflow ratio. Text
+  // height scales linearly with font size, so one correction
+  // lands the whole column inside the plate; the epsilon guard
+  // keeps the loop from oscillating.
+  const plateRef = useRef<HTMLDivElement>(null);
+  const nameSpanRef = useRef<HTMLSpanElement>(null);
+  const epithetSpanRef = useRef<HTMLSpanElement>(null);
+  const [nameFit, setNameFit] = useState(1);
+  const [epithetFit, setEpithetFit] = useState(1);
+  // The name is the card's title and always stands clearly
+  // larger than the epithet (player fix 2026-12-10: the
+  // epithet often read bigger than the name). The epithet
+  // caps at roughly half the name's size.
+  const nameFontSize =
+    (compact
+      ? Math.min(17, Math.floor(nameBudget / Math.max(1, fighter.name.length)))
+      : Math.min(38, Math.floor(nameBudget / Math.max(1, fighter.name.length)))) * nameFit;
+  const epithetFontSize =
+    Math.min(13, nameFontSize * 0.5, Math.floor(nameBudget / Math.max(1, fighter.epithet.length))) *
+    epithetFit;
+  useEffect(() => {
+    setNameFit(1);
+    setEpithetFit(1);
+  }, [fighter.name, fighter.epithet, compact]);
+  useLayoutEffect(() => {
+    const plate = plateRef.current;
+    if (!plate) return;
+    const avail = plate.clientHeight - (compact ? 10 : 16);
+    if (avail <= 0) return;
+    const adjust = (
+      span: HTMLSpanElement | null,
+      cur: number,
+      set: (v: number) => void,
+    ) => {
+      if (!span) return;
+      const h = span.scrollHeight;
+      if (h <= 0) return;
+      const next = Math.min(1, Math.max(0.3, cur * (avail / h)));
+      if (Math.abs(next - cur) > 0.02) set(next);
+    };
+    adjust(nameSpanRef.current, nameFit, setNameFit);
+    adjust(epithetSpanRef.current, epithetFit, setEpithetFit);
+  });
+  // The name wears a calm rarity gradient flowing down the
+  // whole column (player fix 2026-12-09: the first pop
+  // edition's saturated rainbow read as garish, so the
+  // colours are muted — a soft pastel sheen for SP, the
+  // SPLR pastel prism, gold for the high rarities, and a
+  // white-to-element tint for the rest). High rarities get
+  // a slow shine sweep (gold-shimmer), nothing more.
+  const nameGradient =
+    fighter.rarity === "sp"
+      ? "linear-gradient(180deg,#f6d98a 0%,#f2c4ce 26%,#cdbcf0 48%,#b3d2f0 70%,#bfe3cc 88%,#f6d98a 100%)"
+      : fighter.rarity === "splr"
+        ? "linear-gradient(180deg,#c9a6ff 0%,#9a5cf0 24%,#7cc7ff 46%,#f4f6fb 62%,#ffd7ec 82%,#c9a6ff 100%)"
+        : (fighter.rarity === "super" || fighter.rarity === "sr") || fighter.rarity === "ultra" || fighter.rarity === "legend"
+          ? GOLD_NAME_GRADIENT
+          : `linear-gradient(180deg,#ffffff 0%,#ffffff 32%,${shade(ec, 45)} 76%,${ec} 100%)`;
+  const code = encodeCardCode(fighter);
+  // Full-bleed generated art (see FULL_CARD_ART in sprite.tsx):
+  // every fixed character wears a complete scene picture — the
+  // character in a place that fits them, opaque edge to edge —
+  // and a non-fixed card wears the illustration generated and
+  // stored for its name (fighter.artUrl) once it exists. Battle
+  // states with their own scene picture (Super Saiyan / Kaioken
+  // Goku, sharp-eyed Ayanokoji, bloomed Hanakappa) swap it in;
+  // Mimikyu's broken disguise keeps the layered pixel sprite so
+  // its head can still flop backwards.
+  const species = (fighter.appearance as Appearance).species ?? "";
+  const variantArt =
+    superSaiyan && species === "goku"
+      ? FULL_CARD_ART["goku-ssj"]
+      : kaioken && species === "goku"
+        ? FULL_CARD_ART["goku-kaioken"]
+        : talentReleased && species === "ayanokoji"
+          ? FULL_CARD_ART["ayanokoji-sharp"]
+          : bloomed && species === "hanakappa"
+            ? FULL_CARD_ART["hanakappa-bloom"]
+            : undefined;
+  const fullArt =
+    disguiseBroken && species === "mimikyu"
+      ? undefined
+      : (variantArt ??
+        // A species with built-in full-card art always wears
+        // the CURRENT bundled picture: a fighter's artUrl for
+        // such a species can only be the "builtin-art/" blob
+        // mirrored from an older copy of the same file, and
+        // letting it win froze replaced illustrations forever
+        // (マリア / ヴォルデモートのイラスト変わってない).
+        // アイギス（オルギアモード） is covered by the same
+        // rule — her form's own dedicated art always wins over
+        // the base card's artUrl.
+        (FULL_CARD_ART[species] ??
+          (fighter.artUrl
+            ? { src: fighter.artUrl, objectPosition: "50% 50%" }
+            : undefined)));
+  // When a background-generated illustration lands on a card
+  // that was waiting in its art-pending state, it materialises
+  // with a brief flash instead of popping in flat.
+  const wasArtPendingRef = useRef(false);
+  // The illustration is output only once its load has fully
+  // completed: until then the face shows just its scene, with
+  // no placeholder of any kind painted over it.
+  const [artLoadedSrc, setArtLoadedSrc] = useState<string | null>(null);
+  useEffect(() => {
+    if (artPending) {
+      wasArtPendingRef.current = true;
+      return;
+    }
+    if (wasArtPendingRef.current && fullArt) {
+      wasArtPendingRef.current = false;
+    }
+  }, [artPending, fullArt]);
+  const frameBg =
+    fighter.rarity === "splr"
+      ? "linear-gradient(115deg,#9a5cf0,#7cc7ff,#f4f6fb,#ffd7ec,#b18cff,#7cc7ff,#f4f6fb,#ffd7ec)"
+      : fighter.rarity === "legend"
+        ? // UR wears crimson （紅色）.
+          "linear-gradient(115deg,#8f0020,#e60033,#ff5c7a,#b3001b,#8f0020,#e60033,#ff8fa3)"
+        : fighter.rarity === "ultra" || fighter.rarity === "sp"
+          ? "linear-gradient(115deg,#f4b92f,#f06292,#9a5cf0,#38bdf8,#3ecf5a,#f4b92f,#f06292)"
+      : (fighter.rarity === "super" || fighter.rarity === "sr")
+        ? "linear-gradient(115deg,#9a5cf0,#f06292,#38bdf8,#9a5cf0,#f06292)"
+        : fighter.rarity === "rare"
+          ? "linear-gradient(115deg,#3fa7f5,#9adcff,#3fa7f5,#7ab8f5)"
+          : "linear-gradient(115deg,#5a6890,#8d99b8,#5a6890,#8d99b8)";
+
+  const tiltRef = useRef<HTMLDivElement>(null);
+  function onTiltMove(e: ReactPointerEvent) {
+    const el = tiltRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) return;
+    const px = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+    const py = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+    setTilt({ rx: (0.5 - py) * 22, ry: (px - 0.5) * 26, gx: px * 100, gy: py * 100, active: true });
+  }
+  function onTiltEnd() {
+    setTilt((t) => ({ ...t, rx: 0, ry: 0, active: false }));
+  }
+
+  // Card flip: a long-press arms the flip, then a horizontal
+  // swipe rotates the card around its Y axis — past 90° it
+  // settles smoothly onto its back, and swiping back from the
+  // back returns it to the front. flipDeg is 0 on the front and
+  // ±180 on the back (the sign follows the swipe direction).
+  const [flipDeg, setFlipDeg] = useState(0);
+  const [flipDrag, setFlipDrag] = useState(false);
+  const pressRef = useRef<{ x: number; y: number; armed: boolean; timer: number | null; startDeg: number }>({
+    x: 0, y: 0, armed: false, timer: null, startDeg: 0,
+  });
+  const suppressClickRef = useRef(0);
+  // While the card is mid-flip the light sweeps across the face
+  // with the rotation, like a real foil card turning in the hand.
+  const flipping = flipDrag || (flipDeg !== 0 && Math.abs(flipDeg) !== 180);
+  const glareGx = flipping ? 50 + 50 * Math.sin((flipDeg * Math.PI) / 180) : tilt.gx;
+  const glareOn = tilt.active || flipping;
+
+  function onCardPointerDown(e: ReactPointerEvent) {
+    const p = pressRef.current;
+    setPressed(true);
+    p.x = e.clientX;
+    p.y = e.clientY;
+    p.armed = false;
+    p.startDeg = flipDeg;
+    if (p.timer) window.clearTimeout(p.timer);
+    p.timer = null;
+    // A press that starts on a button (わざ pills, chips…)
+    // never arms the flip.
+    if ((e.target as HTMLElement).closest("button")) return;
+    p.timer = window.setTimeout(() => {
+      p.armed = true;
+      setFlipDrag(true);
+    }, 380);
+  }
+  function onCardPointerMove(e: ReactPointerEvent) {
+    const p = pressRef.current;
+    if (p.armed) {
+      const dx = e.clientX - p.x;
+      setFlipDeg(Math.min(180, Math.max(-180, p.startDeg + dx * 0.6)));
+      return;
+    }
+    // Drifting before the hold fires cancels the arming and
+    // falls back to the usual tilt.
+    if (p.timer && (Math.abs(e.clientX - p.x) > 10 || Math.abs(e.clientY - p.y) > 10)) {
+      window.clearTimeout(p.timer);
+      p.timer = null;
+    }
+    onTiltMove(e);
+  }
+  function onCardPointerEnd() {
+    const p = pressRef.current;
+    setPressed(false);
+    if (p.timer) {
+      window.clearTimeout(p.timer);
+      p.timer = null;
+    }
+    if (p.armed) {
+      p.armed = false;
+      setFlipDrag(false);
+      suppressClickRef.current = Date.now();
+      setFlipDeg((d) => (Math.abs(d) > 90 ? (d >= 0 ? 180 : -180) : 0));
+    }
+    onTiltEnd();
+  }
+
+  const frame = (
+    <div
+      className="card-frame-live relative rounded-[18px]"
+      // Card text is never selectable: long-pressing or dragging
+      // over the card must not select text or raise the copy /
+      // callout menu.
+      onContextMenu={(e) => e.preventDefault()}
+      style={{
+        userSelect: "none",
+        WebkitUserSelect: "none",
+        WebkitTouchCallout: "none",
+        padding: compact ? 4 : 7,
+        background: frameBg,
+        backgroundSize: "220% 220%",
+        // The marquee bulbs marching around the frame band
+        // glow in the rarity colour (theme.css reads this).
+        ["--frame-rc" as string]: rc,
+        // Card-stock presence: two hard offset steps under the
+        // soft shadows read as the slab's edge (the layered
+        // stock a real card is cut from), bevel highlights run
+        // down the left and top rims with shade on the right
+        // and bottom, and while the card is pressed the whole
+        // shadow tightens toward the surface like a card laid
+        // into the palm.
+        boxShadow: pressed
+          ? `1px 1.5px 0 -0.5px rgba(12,12,20,0.55), 2px 3px 0 -0.5px rgba(12,12,20,0.30), 0 7px 16px rgba(0,0,0,0.66), 0 3px 12px ${rc}55, 0 0 12px ${rc}33, 0 0 0 1px rgba(255,255,255,0.30), inset 1px 0 0 rgba(255,255,255,0.28), inset -1px 0 0 rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.65), inset 0 -2px 0 rgba(0,0,0,0.38)`
+          : `1.5px 2px 0 -0.5px rgba(12,12,20,0.55), 3px 4.5px 0 -0.5px rgba(12,12,20,0.30), 0 16px 38px rgba(0,0,0,0.6), 0 6px 26px ${rc}66, 0 0 18px ${rc}44, 0 0 0 1px rgba(255,255,255,0.30), 0 2px 8px rgba(0,0,0,0.6), inset 1px 0 0 rgba(255,255,255,0.28), inset -1px 0 0 rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.65), inset 0 -2px 0 rgba(0,0,0,0.38)`,
+        transition: "box-shadow 0.18s ease-out",
+      }}
+    >
+      {/* 覚醒オーラ (ボア・ハンコック(覚醒)): a rainbow
+          high-dot flame aura wavering upward around the
+          outer frame while she is awakened — in battle
+          after the real awakening, and in the preview
+          while the 覚醒 preview is on (the shown fighter's
+          species is hancock-awakened in both). */}
+      {(fighter.appearance as Appearance).species === "hancock-awakened" && (
+        <div
+          aria-hidden="true"
+          className="awaken-aura pointer-events-none absolute"
+          style={{ inset: compact ? -6 : -9, zIndex: 0 }}
+        />
+      )}
+      {/* corner rivets: four dot studs pinned over the frame
+          band's corners, twinkling in the rarity colour */}
+      {/* Marquee bulbs: dot lamps chasing around all four
+          edges of the frame band, carnival-style, so the
+          border itself feels alive (pure CSS, theme.css). */}
+      <div
+        aria-hidden="true"
+        className={`card-frame-marquee pointer-events-none absolute inset-0 rounded-[18px]${compact ? " card-frame-marquee--compact" : ""}`}
+        style={{ zIndex: 4 }}
+      />
+      {([0, 1, 2, 3] as const).map((i) => (
+        <span
+          key={i}
+          aria-hidden="true"
+          className="card-frame-gem pointer-events-none absolute"
+          style={{
+            zIndex: 5,
+            width: compact ? 5 : 8,
+            height: compact ? 5 : 8,
+            top: i < 2 ? (compact ? 1 : 2) : undefined,
+            bottom: i >= 2 ? (compact ? 1 : 2) : undefined,
+            left: i % 2 === 0 ? (compact ? 1 : 2) : undefined,
+            right: i % 2 === 1 ? (compact ? 1 : 2) : undefined,
+            transform: "rotate(45deg)",
+            borderRadius: 1.5,
+            background: `radial-gradient(circle at 35% 30%, #ffffff 0%, ${rc} 58%, rgba(0,0,0,0.55) 100%)`,
+            border: "1px solid rgba(0,0,0,0.5)",
+            boxShadow: `0 0 6px ${rc}aa, inset 0 0 2px rgba(255,255,255,0.8)`,
+            animationDelay: `${i * 0.35}s`,
+          }}
+        />
+      ))}
+      {/* Frame stock texture: guilloche cross-hatch, a diagonal
+          coat sheen and paper grain laid over the rarity frame
+          gradient. The inner face paints after this layer, so
+          the texture shows on the frame band itself — the foil
+          material stays visible around the illustration instead
+          of hiding behind it. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 rounded-[18px]"
+        style={{
+          backgroundImage:
+            "linear-gradient(155deg, rgba(255,255,255,0.38) 0%, rgba(255,255,255,0.08) 30%, transparent 52%, rgba(0,0,0,0.14) 82%, rgba(0,0,0,0.24) 100%), repeating-linear-gradient(45deg, rgba(255,255,255,0.20) 0 1px, transparent 1px 5px), repeating-linear-gradient(-45deg, rgba(0,0,0,0.16) 0 1px, transparent 1px 5px)",
+          boxShadow:
+            "inset 0 1px 0 rgba(255,255,255,0.75), inset 0 -2px 3px rgba(0,0,0,0.45), inset 1px 0 2px rgba(255,255,255,0.35), inset -1px 0 2px rgba(0,0,0,0.35)",
+        }}
+      />
+      <div
+        className="relative w-full overflow-hidden rounded-[14px]"
+        style={{
+          aspectRatio: "5 / 7",
+          background: "#0a0f24",
+          boxShadow:
+            "inset 0 0 0 2.5px rgba(255,243,176,0.85), inset 0 0 0 4.5px rgba(0,0,0,0.45), inset 0 0 0 6px rgba(255,243,176,0.45), inset 0 0 0 8px rgba(0,0,0,0.32), inset 0 0 46px rgba(0,0,0,0.55)",
+        }}
+      >
+        {/* AI-designed background: its own gradient, pattern and glow,
+            with a faint holo prism wash over it, deepened by a top
+            light and an edge vignette for a premium printed feel */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background: `
+              radial-gradient(ellipse at 50% 42%, transparent 50%, rgba(0,0,0,0.48) 100%),
+              linear-gradient(180deg, rgba(255,255,255,0.17) 0%, transparent 30%),
+              radial-gradient(circle at 50% 38%, ${scene.effectColor}59 0%, transparent 65%),
+              linear-gradient(170deg, ${scene.bgTop} 0%, ${scene.bgBottom} 100%)`,
+          }}
+        />
+        <PatternLayer scene={scene} />
+        <div
+          className="pointer-events-none absolute inset-0 opacity-45"
+          style={{
+            background:
+              "repeating-linear-gradient(115deg, rgba(244,83,42,0.13) 0 14px, rgba(244,201,47,0.10) 14px 28px, rgba(62,207,90,0.09) 28px 42px, rgba(47,157,244,0.12) 42px 56px, rgba(154,92,240,0.13) 56px 70px)",
+          }}
+        />
+        {/* fine guilloche cross-hatch texture, like real foil stock */}
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            opacity: 0.05,
+            backgroundImage:
+              "repeating-linear-gradient(45deg, #fff 0 1px, transparent 1px 5px), repeating-linear-gradient(-45deg, #fff 0 1px, transparent 1px 5px)",
+          }}
+        />
+        {/* AI-designed drifting effect */}
+        <EffectLayer scene={scene} compact={compact} />
+
+        {/* left spine */}
+        {!bare && (
+        <div
+          className="absolute inset-y-0 left-0 flex items-center justify-center"
+          style={{
+            zIndex: 2,
+            width: compact ? 15 : 21,
+            background: "linear-gradient(180deg,#131c3d,#05070f)",
+            borderRight: "1px solid rgba(232,195,58,0.5)",
+          }}
+        >
+          <span
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              fontSize: compact ? 8 : 11,
+              letterSpacing: "0.32em",
+              color: "#e8c33a",
+              whiteSpace: "nowrap",
+            }}
+          >
+            NAME DOT ARENA
+          </span>
+        </div>
+        )}
+
+        {/* Full-bleed art: the generated scene picture covers the
+            entire card face (object-fit: cover keeps the aspect
+            ratio and crops any overflow), and the stats, names and
+            skill banners paint over it. The picture is a complete
+            opaque scene — the character in a place that fits them —
+            so nothing transparent ever shows through. */}
+        {fullArt ? (
+          <>
+            <img
+              src={fullArt.src}
+              alt=""
+              aria-hidden="true"
+              loading={still ? "eager" : "lazy"}
+              decoding="async"
+              ref={(el) => {
+                if (el && el.complete && el.naturalWidth > 0) setArtLoadedSrc(fullArt.src);
+              }}
+              onLoad={() => setArtLoadedSrc(fullArt.src)}
+              className="absolute inset-0 h-full w-full"
+              style={{
+                objectFit: "cover",
+                objectPosition: fullArt.objectPosition,
+                zIndex: 1,
+                // still (PNG capture): always fully opaque with
+                // no fade — the rasteriser must never catch the
+                // art mid-fade and save a blank illustration.
+                opacity: still || artLoadedSrc === fullArt.src ? 1 : 0,
+                transition: still ? "none" : "opacity 0.3s ease",
+              }}
+            />
+            {/* gentle top/bottom shading so the HP, stats and skill
+                banners stay readable over the photograph — bare
+                (battle) cards show the picture clean, with nothing
+                painted over it at all */}
+            {!bare && (
+            <div
+              className="pointer-events-none absolute inset-0"
+              style={{
+                zIndex: 1,
+                background:
+                  "linear-gradient(180deg, rgba(4,6,16,0.18) 0%, transparent 22%, transparent 66%, rgba(4,6,16,0.32) 100%)",
+              }}
+            />
+            )}
+          </>
+        ) : (
+          <>
+            {/* No image art yet: the face shows only its scene
+                and a horizontal status label — no ring, no
+                placeholder of any kind. The procedural
+                placeholder sprite (仮イラスト) is never drawn
+                as a card's illustration anywhere, and no
+                dashed-circle stand-in is shown either: a card
+                without a real picture waits in this state until
+                its generated or built-in illustration is ready
+                and fully loaded (player rule: placeholder art
+                is abolished outright, completely). */}
+            <div
+              className="pointer-events-none absolute -translate-x-1/2 rounded-full"
+              style={{
+                left: "50%",
+                bottom: compact ? "4%" : "5%",
+                width: "74%",
+                height: "21%",
+                background: `radial-gradient(ellipse, ${scene.effectColor}70 0%, transparent 70%)`,
+                filter: "blur(5px)",
+              }}
+            />
+            <div
+              className="absolute flex flex-col items-center justify-center"
+              style={{
+                top: "1.5%",
+                bottom: "1.5%",
+                left: bare ? 0 : compact ? 15 : 21,
+                right: 0,
+                zIndex: 1,
+                gap: 14,
+              }}
+            >
+              {!compact && (
+                <p
+                  className="font-dot"
+                  style={{
+                    writingMode: "vertical-rl",
+                    whiteSpace: "nowrap",
+                    fontSize: 14,
+                    letterSpacing: "0.14em",
+                    color: "#dbeafe",
+                    textShadow: "0 1px 0 #000, 0 0 8px rgba(0,0,0,0.8)",
+                  }}
+                >
+                  {artPendingFailed ? "イラスト生成に失敗しました" : artPending ? "イラスト生成中…" : "イラスト準備中"}
+                </p>
+              )}
+            </div>
+          </>
+        )}
+
+        {/* Face layout: one column flow — a header band (HP left,
+            QR right), a flexible middle band (stats down the left,
+            the vertical name on the right) and the bottom block
+            (element / serial / ability row, skill banners, rarity
+            tag). The bands stack in flow instead of being
+            absolutely positioned over one another, so no two
+            elements can ever overlap: the name always starts
+            below the QR code, and however tall the bottom block
+            grows (dual elements, an ability, a serial line, long
+            skill text) it only ever shrinks the middle band. */}
+        {!bare && (
+        <div
+          className="absolute inset-0 flex flex-col"
+          style={{
+            zIndex: 2,
+            padding: compact ? "5px 5px 5px 20px" : "7px 7px 7px 27px",
+          }}
+        >
+          {/* header band: HP on the left, QR code on the right */}
+          <div className="flex items-start justify-between" style={{ gap: 8 }}>
+            <div
+              style={{
+                flexShrink: 0,
+                padding: compact ? "1px 6px 2px" : "1px 6px 2px",
+                borderRadius: 10,
+                background: "linear-gradient(180deg, rgba(0,0,0,0.30), rgba(0,0,0,0.08))",
+                border: "1px solid rgba(255,255,255,0.16)",
+                boxShadow: "inset 0 1px 0 rgba(255,255,255,0.14), 0 2px 6px rgba(0,0,0,0.35)",
+              }}
+            >
+              <span
+                className="font-dot italic"
+                style={{
+                  fontSize: compact ? 12 : 14,
+                  color: "#ffe95e",
+                  textShadow: "0 2px 0 #000, 0 0 8px rgba(255,170,0,0.55)",
+                }}
+              >
+                HP
+              </span>
+              <span
+                className="font-dot hp-gold-anim leading-none"
+                style={{
+                  ...HP_GOLD_TEXT,
+                  fontSize: compact ? 24 : 36,
+                  marginLeft: 4,
+                }}
+              >
+                {fighter.hp}
+              </span>
+            </div>
+            {/* QR exchange code: another player scans this to
+                summon this very card; tap to enlarge on the
+                full card */}
+            <div style={{ flexShrink: 0 }}>
+              {compact ? (
+                <div
+                  className="rounded-[4px] bg-white"
+                  style={{ padding: 2, lineHeight: 0 }}
+                  aria-hidden="true"
+                >
+                  <QRCode value={code} size={18} />
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  aria-label={`${fighter.name}のQRコードを大きく表示`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setQrOpen(true);
+                  }}
+                  className="rounded-[6px] bg-white"
+                  style={{ padding: 2, lineHeight: 0, minHeight: 0, cursor: "pointer" }}
+                >
+                  <QRCode value={code} size={36} />
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* middle band: stats down the left, vertical name on
+              the right, both confined to this band */}
+          <div
+            ref={bandRef}
+            className="relative min-h-0 flex-1"
+            style={{ marginTop: compact ? 3 : 4 }}
+          >
+            <div
+              className="absolute flex flex-col"
+              style={{
+                left: 0,
+                top: compact ? 2 : 4,
+                gap: Math.max(3, (compact ? 4 : 10) * statScale),
+                maxHeight: "100%",
+                overflow: "hidden",
+              }}
+            >
+              <StatBadge
+                label="こうげき"
+                value={effAtk ?? fighter.atk}
+                baseValue={effAtk != null ? fighter.atk : undefined}
+                color="#9a5cf0"
+                compact={compact}
+                scale={statScale}
+                icon={
+                  <svg viewBox="0 0 24 24" width={Math.round((compact ? 11 : 14) * statScale)} height={Math.round((compact ? 11 : 14) * statScale)} {...iconProps}>
+                    <path d="M12 3 L13.8 9.2 L20 10 L13.8 11.8 L12 18 L10.2 11.8 L4 10 L10.2 9.2 Z M18 15 L18.8 17.7 L21.5 18.5 L18.8 19.3 L18 22 L17.2 19.3 L14.5 18.5 L17.2 17.7 Z" />
+                  </svg>
+                }
+              />
+              <StatBadge
+                label="すばやさ"
+                value={effSpd ?? fighter.spd}
+                baseValue={effSpd != null ? fighter.spd : undefined}
+                color="#3ecf5a"
+                compact={compact}
+                scale={statScale}
+                icon={
+                  <svg viewBox="0 0 24 24" width={Math.round((compact ? 11 : 14) * statScale)} height={Math.round((compact ? 11 : 14) * statScale)} {...iconProps}>
+                    <path d="M3 8 H13 M5 12.5 H16 M3 17 H11 M15 5 C17.5 7 18.5 9.5 18 12.5 C17.6 15.5 15.5 18 12.5 19.5" />
+                  </svg>
+                }
+              />
+            </div>
+            <div
+              ref={plateRef}
+              className="absolute flex"
+              style={{
+                right: 0,
+                top: 0,
+                bottom: 0,
+                overflow: "hidden",
+                alignItems: "flex-start",
+                gap: compact ? 1 : 2,
+                // Name plate: a dot-textured banner down the
+                // right edge with a solid gold spine, so the
+                // vertical name and epithet always read as one
+                // proud title strip standing on the plate —
+                // never scattered bare across the character's
+                // face or the scenery.
+                padding: compact ? "5px 1px" : "7px 2px",
+                borderRadius: 10,
+                background:
+                  "radial-gradient(rgba(244,201,47,0.10) 1.2px, transparent 1.6px) 0 0 / 8px 8px, linear-gradient(270deg, rgba(5,8,20,0.55) 0%, rgba(5,8,20,0.30) 72%, rgba(5,8,20,0) 100%)",
+                borderLeft: "1.5px solid rgba(232,195,58,0.75)",
+                boxShadow:
+                  "inset 0 0 14px rgba(0,0,0,0.5), inset 1px 0 0 rgba(255,246,196,0.5), -4px 0 12px rgba(0,0,0,0.35)",
+              }}
+            >
+              {/* Twinkling stars pin the banner's two ends. */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute"
+                style={{
+                  top: compact ? 0 : 2,
+                  left: `calc(50% - ${compact ? 3.5 : 5.5}px)`,
+                  zIndex: 1,
+                }}
+              >
+                <Sparkle size={compact ? 7 : 11} color="#ffd94d" />
+              </span>
+              {!compact && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute"
+                  style={{
+                    bottom: 2,
+                    left: "calc(50% - 4.5px)",
+                    zIndex: 1,
+                  }}
+                >
+                  <Sparkle size={9} color="#ffd94d" />
+                </span>
+              )}
+              {/* Compact (battle) cards omit the epithet column:
+                  the name alone runs down the right edge, and the
+                  epithet is one tap away in the detail view. */}
+              {!compact && (
+              <span
+                ref={epithetSpanRef}
+                className="font-pop"
+                style={{
+                  writingMode: "vertical-rl",
+                  // One single column, always: without nowrap a
+                  // long epithet wraps into a second column and
+                  // the letters scatter across the art. The
+                  // epithet stands nearly as tall as the name
+                  // (player fix 2026-12-09: it was too small to
+                  // read), in the same pop font.
+                  whiteSpace: "nowrap",
+                  fontSize: epithetFontSize,
+                  fontWeight: 700,
+                  color: ec,
+                  textShadow: "0 1px 0 #000, 0 0 5px rgba(0,0,0,0.8)",
+                  letterSpacing: "0.06em",
+                }}
+              >
+                {fighter.epithet}
+                {/* The class name completes a short modifier-style
+                    epithet (〜の, up to 3 characters). A complete
+                    title (歩くブラックホール, 選ばれしもの etc.)
+                    stands alone. */}
+                {fighter.epithet.length <= 3 && /[ぁ-ん]$/.test(fighter.epithet)
+                  ? (CLASS_NAMES[fighter.classId] ?? "")
+                  : ""}
+              </span>
+              )}
+              <span
+                ref={nameSpanRef}
+                className="font-pop"
+                style={{
+                  writingMode: "vertical-rl",
+                  // One single column, always: without nowrap a
+                  // long name wraps into extra columns and the
+                  // letters scatter across the art (the
+                  // ミッション・ドト・ネーア bug). The font size
+                  // budgets the measured band height (nameBudget)
+                  // so the whole name fits the column at whatever
+                  // size the card is rendered — and the measured
+                  // nameFit correction then shrinks it by the
+                  // real overflow, so the last character can
+                  // never be clipped again. The characters stand
+                  // upright in one calm column (player fix
+                  // 2026-12-09: per-character zigzag tiles read
+                  // as messy); the excitement comes from the
+                  // pop font, the size and the soft gradient.
+                  whiteSpace: "nowrap",
+                  fontSize: nameFontSize,
+                  lineHeight: 1.08,
+                  letterSpacing: "0.03em",
+                  background: nameGradient,
+                  backgroundSize: "100% 230%",
+                  WebkitBackgroundClip: "text",
+                  backgroundClip: "text",
+                  color: "transparent",
+                  filter: NAME_OUTLINE_FILTER,
+                }}
+              >
+                {fighter.name}
+              </span>
+            </div>
+          </div>
+
+          {/* bottom block: a chunky dot-badge row for the element
+              badges and the serial / certificate, then the ability
+              on its own full-width dot ribbon, then the skill
+              banners and the rarity tag. The ability used to share
+              the badge row and got pushed off the card's right
+              edge whenever the badges ran wide （コッコの逆襲
+              clipped to コッコの逆…); on its own ribbon it owns
+              the full width, and its font shrinks with length, so
+              the whole name always fits. The certificate is the
+              only flexible piece of the badge row and truncates
+              first. */}
+          <div>
+          {!compact && (
+          <>
+          <div
+            className="flex items-center"
+            style={{ gap: 4, marginBottom: 2 }}
+          >
+            <span
+              className="px-1.5 py-0.5 font-bold"
+              style={{
+                flexShrink: 0,
+                whiteSpace: "nowrap",
+                fontSize: 9.5,
+                borderRadius: 6,
+                background: `linear-gradient(180deg, rgba(255,255,255,0.42), transparent 48%), ${ec}`,
+                border: "2px solid #0b0f22",
+                boxShadow: "2px 2px 0 rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.45)",
+                color: "#0a0f24",
+              }}
+            >
+              {ELEMENT_NAMES[fighter.elementId] ?? fighter.elementId}
+            </span>
+            {fighter.subElementId && (
+              <span
+                className="px-1.5 py-0.5 font-bold"
+                style={{
+                  flexShrink: 0,
+                  whiteSpace: "nowrap",
+                  fontSize: 9.5,
+                  borderRadius: 6,
+                  background: `linear-gradient(180deg, rgba(255,255,255,0.42), transparent 48%), ${ELEMENT_COLORS[fighter.subElementId] ?? "#5a6890"}`,
+                  border: "2px solid #0b0f22",
+                  boxShadow: "2px 2px 0 rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.45)",
+                  color: "#0a0f24",
+                }}
+              >
+                {ELEMENT_NAMES[fighter.subElementId] ?? fighter.subElementId}
+              </span>
+            )}
+            {typeof (fighter as { serial?: number }).serial === "number" && (
+              <>
+                <span
+                  className="px-1.5 py-0.5 font-dot"
+                  style={{
+                    flexShrink: 0,
+                    whiteSpace: "nowrap",
+                    fontSize: 9.5,
+                    borderRadius: 6,
+                    background: "linear-gradient(180deg, #ffe97a, #e8c33a)",
+                    border: "2px solid #0b0f22",
+                    boxShadow: "2px 2px 0 rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.5)",
+                    color: "#0a0f24",
+                  }}
+                >
+                  No.{String((fighter as { serial?: number }).serial).padStart(4, "0")}
+                </span>
+
+              </>
+            )}
+          </div>
+          {fighter.abilityName === "てーん" ? (
+              // てーん hides its effect: tapping it opens the
+              // designated YouTube video in the YouTube app
+              // (openViaApp tries the app scheme first and falls
+              // back to the web link — the user asked for the
+              // app, not the browser).
+              <button
+                type="button"
+                aria-label="アビリティ「てーん」：YouTubeアプリで開く"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  openViaApp(TAKADA_YOUTUBE_APP_URL, TAKADA_YOUTUBE_URL);
+                }}
+                style={{ ...ABILITY_RIBBON_STYLE, cursor: "pointer" }}
+              >
+                <AbilityRibbonFace name={fighter.abilityName} tail="▶" />
+              </button>
+            ) : fighter.abilityName ? (
+              <button
+                type="button"
+                aria-expanded={abilityOpen}
+                aria-label={`アビリティ「${fighter.abilityName}」の詳細を${abilityOpen ? "閉じる" : "見る"}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSkillDetail(null);
+                  setAbilityOpen((o) => !o);
+                }}
+                style={{ ...ABILITY_RIBBON_STYLE, cursor: "pointer" }}
+              >
+                <AbilityRibbonFace name={fighter.abilityName} tail="詳細" />
+              </button>
+            ) : null}
+          </>
+          )}
+          <div className="flex flex-col" style={{ gap: compact ? 3 : 4 }}>
+            <SkillBanner
+              name={fighter.skill1Name}
+              power={fighter.skill1Power}
+              desc={normalizeDescText(fighter.skill1Desc)}
+              element={fighter.skill1Element}
+              species={species}
+              color="#d43a2a"
+              compact={compact}
+              onPress={
+                compact
+                  ? undefined
+                  : () => {
+                      setAbilityOpen(false);
+                      setSkillDetail((s) => (s === 1 ? null : 1));
+                    }
+              }
+              icon={
+                <svg viewBox="0 0 24 24" width={compact ? 10 : 13} height={compact ? 10 : 13} {...iconProps}>
+                  <path d="M5 19 L15.5 8.5 M15 4 L20 9 L17 12 L12 7 Z" />
+                </svg>
+              }
+            />
+            {fighter.skill2Name && (
+            <SkillBanner
+              name={fighter.skill2Name}
+              power={fighter.skill2Power}
+              desc={normalizeDescText(fighter.skill2Desc)}
+              element={fighter.skill2Element}
+              species={species}
+              color="#2a6ad4"
+              compact={compact}
+              onPress={
+                compact
+                  ? undefined
+                  : () => {
+                      setAbilityOpen(false);
+                      setSkillDetail((s) => (s === 2 ? null : 2));
+                    }
+              }
+              icon={
+                <svg viewBox="0 0 24 24" width={compact ? 10 : 13} height={compact ? 10 : 13} {...iconProps}>
+                  <path d="M12 3 L13.8 9.2 L20 10 L13.8 11.8 L12 18 L10.2 11.8 L4 10 L10.2 9.2 Z" />
+                </svg>
+              }
+            />
+            )}
+            {(() => {
+              const third = thirdSkillOfSpecies(species, fighter.name);
+              return third ? (
+                <SkillBanner
+                  name={third.name}
+                  power={third.power}
+                  desc={third.desc}
+                  element={third.element}
+                  species={species}
+                  color="#6a3ab0"
+                  compact={compact}
+                  onPress={
+                    compact
+                      ? undefined
+                      : () => {
+                          setAbilityOpen(false);
+                          setSkillDetail((s) => (s === 3 ? null : 3));
+                        }
+                  }
+                  icon={
+                    <svg viewBox="0 0 24 24" width={compact ? 10 : 13} height={compact ? 10 : 13} {...iconProps}>
+                      <path d="M12 2 L14.5 9.5 L22 12 L14.5 14.5 L12 22 L9.5 14.5 L2 12 L9.5 9.5 Z" />
+                    </svg>
+                  }
+                />
+              ) : null;
+            })()}
+          </div>
+          {/* rarity emblem: big metallic letters with a star
+              row under them, bottom-right of the face — the
+              letters wear a polished metal gradient per tier
+              (crimson for UR, gold for SSR, the pastel rainbow
+              for SPLR) with a dark drop outline, so the tier
+              reads at a glance like a gacha rarity crest. */}
+          <div className="flex flex-col items-end" style={{ marginTop: 1 }}>
+            <span
+              style={{
+                fontFamily: "'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif",
+                fontWeight: 900,
+                fontStyle: "italic",
+                fontSize: compact ? 13 : 19,
+                lineHeight: 1,
+                letterSpacing: "0.05em",
+                paddingRight: "0.08em",
+                backgroundImage:
+                  fighter.rarity === "splr"
+                    ? "linear-gradient(180deg,#ffffff 0%,#ffd7ec 28%,#b18cff 52%,#7cc7ff 78%,#e9d5ff 100%)"
+                    : fighter.rarity === "sp"
+                      ? "linear-gradient(180deg,#fff7cc 0%,#f4b92f 30%,#f06292 55%,#9a5cf0 80%,#38bdf8 100%)"
+                      : fighter.rarity === "legend"
+                        ? "linear-gradient(180deg,#ffd9a8 0%,#ff5c7a 35%,#e60033 62%,#8f0020 100%)"
+                        : fighter.rarity === "ultra"
+                          ? "linear-gradient(180deg,#fff3b0 0%,#f4c92f 42%,#d97706 78%,#92400e 100%)"
+                          : (fighter.rarity === "super" || fighter.rarity === "sr")
+                            ? "linear-gradient(180deg,#ffffff 0%,#dbe4f5 42%,#8d99b8 78%,#5a6890 100%)"
+                            : fighter.rarity === "rare"
+                              ? "linear-gradient(180deg,#cfeeff 0%,#3fa7f5 48%,#1d4e79 100%)"
+                              : "linear-gradient(180deg,#f4f6fb 0%,#9aa7c2 52%,#5a6890 100%)",
+                backgroundSize: "100% 220%",
+                WebkitBackgroundClip: "text",
+                backgroundClip: "text",
+                color: "transparent",
+                filter:
+                  "drop-shadow(0 1px 0 rgba(2,4,12,0.95)) drop-shadow(0 2px 3px rgba(0,0,0,0.6)) drop-shadow(0 0 6px rgba(255,255,255,0.18))",
+              }}
+            >
+              {RARITY_LABEL[fighter.rarity]}
+            </span>
+            <span
+              aria-hidden="true"
+              style={{
+                fontSize: compact ? 6.5 : 9,
+                lineHeight: 1,
+                letterSpacing: "0.18em",
+                marginTop: compact ? 0 : 1,
+                color: "#f4c92f",
+                textShadow: "0 1px 0 #000, 0 0 5px rgba(244,201,47,0.65)",
+              }}
+            >
+              {RARITY_STARS[fighter.rarity] ?? (fighter.rarity === "sp" ? "★★★★★★" : "★★★★★★★")}
+            </span>
+          </div>
+          </div>
+        </div>
+        )}
+        {/* ability detail: tap the card (or its ability chip) to open */}
+        {!compact && abilityOpen && fighter.abilityName && (
+          <div
+            className="absolute inset-x-0"
+            style={{ zIndex: 5, top: "42%", margin: "0 10%" }}
+            role="dialog"
+            aria-label={`アビリティ「${fighter.abilityName}」の詳細`}
+          >
+            <div
+              className="skill-plate detail-pop"
+              style={{
+                background:
+                  "radial-gradient(rgba(201,236,74,0.14) 1.2px, transparent 1.6px) 0 0 / 9px 9px, linear-gradient(160deg, rgba(24,38,10,0.97), rgba(6,10,24,0.96) 55%)",
+                border: "2px solid #a3cc2e",
+                borderRadius: 14,
+                padding: "10px 12px",
+                boxShadow:
+                  "0 14px 34px rgba(0,0,0,0.7), 0 0 22px rgba(163,204,46,0.4), inset 0 1px 0 rgba(255,255,255,0.25)",
+              }}
+            >
+              <p className="flex items-center gap-1.5">
+                <span
+                  aria-hidden="true"
+                  className="font-dot"
+                  style={{
+                    padding: "1px 6px",
+                    borderRadius: 5,
+                    background: "linear-gradient(180deg,#e4ff7a,#a3cc2e)",
+                    border: "1.5px solid #0b0f22",
+                    color: "#16240a",
+                    fontSize: 10,
+                    letterSpacing: "0.14em",
+                  }}
+                >
+                  アビリティ
+                </span>
+                <span className="font-dot font-bold" style={{ color: "#d8f79a", fontSize: 15, textShadow: "0 1px 0 #000, 0 0 10px rgba(163,204,46,0.55)" }}>
+                  {fighter.abilityName}
+                </span>
+              </p>
+              <p
+                className="mt-2 rounded-lg px-2.5 py-2 text-[12.5px] leading-relaxed text-[#f2ffe0]"
+                style={{ background: "rgba(6,10,24,0.72)", border: "1px solid rgba(163,204,46,0.4)" }}
+              >
+                {normalizeDescText(abilityDescOrFallback(fighter.abilityDesc))}
+              </p>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setAbilityOpen(false);
+                }}
+                className="mt-2 min-h-[36px] w-full rounded-lg bg-[#1d2c5c] text-[13px] font-bold text-white"
+              >
+                閉じる
+              </button>
+            </div>
+          </div>
+        )}
+        {/* skill detail: tap a skill banner to open. The banner
+            truncates long skill names, so the panel always shows
+            the full name (small type is fine) and the full text. */}
+        {!compact && !bare && skillDetail !== null && (
+          <div
+            className="absolute inset-x-0"
+            style={{ zIndex: 6, top: "38%", margin: "0 8%" }}
+            role="dialog"
+            aria-label={`技「${skillDetail === 1 ? fighter.skill1Name : skillDetail === 2 ? fighter.skill2Name : (thirdSkillOfSpecies(species, fighter.name)?.name ?? "")}」の詳細`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div
+              className="skill-plate detail-pop"
+              style={{
+                background: `radial-gradient(rgba(255,255,255,0.12) 1.2px, transparent 1.6px) 0 0 / 9px 9px, linear-gradient(160deg, ${(ELEMENT_COLORS[skillDetail === 1 ? fighter.skill1Element : skillDetail === 2 ? fighter.skill2Element : (thirdSkillOfSpecies(species, fighter.name)?.element ?? "normal")] ?? "#5a7bd4")}40, rgba(6,10,24,0.96) 55%)`,
+                border: `2px solid ${ELEMENT_COLORS[skillDetail === 1 ? fighter.skill1Element : skillDetail === 2 ? fighter.skill2Element : (thirdSkillOfSpecies(species, fighter.name)?.element ?? "normal")] ?? "#5a7bd4"}`,
+                borderRadius: 14,
+                padding: "10px 12px",
+                boxShadow: `0 14px 34px rgba(0,0,0,0.7), 0 0 22px ${(ELEMENT_COLORS[skillDetail === 1 ? fighter.skill1Element : skillDetail === 2 ? fighter.skill2Element : (thirdSkillOfSpecies(species, fighter.name)?.element ?? "normal")] ?? "#5a7bd4")}66, inset 0 1px 0 rgba(255,255,255,0.25)`,
+              }}
+            >
+              {(() => {
+                const third = thirdSkillOfSpecies(species, fighter.name);
+                const nm = skillDetail === 1 ? fighter.skill1Name : skillDetail === 2 ? fighter.skill2Name : (third?.name ?? "");
+                const pw = skillDetail === 1 ? fighter.skill1Power : skillDetail === 2 ? fighter.skill2Power : (third?.power ?? 0);
+                const el = skillDetail === 1 ? fighter.skill1Element : skillDetail === 2 ? fighter.skill2Element : (third?.element ?? "normal");
+                const ds = normalizeDescText(skillDescOrFallback(skillDetail === 1 ? fighter.skill1Desc : skillDetail === 2 ? fighter.skill2Desc : (third?.desc ?? ""), nm));
+                return (
+                  <>
+                    <p className="flex flex-wrap items-center gap-2">
+                      <span
+                        className="font-dot leading-snug text-white"
+                        style={{ fontSize: 16, textShadow: "0 1px 0 #000, 0 0 12px rgba(255,255,255,0.35)" }}
+                      >
+                        {nm}
+                      </span>
+                      <span
+                        className="font-round"
+                        style={{
+                          fontSize: 16,
+                          lineHeight: 1,
+                          padding: "2px 8px",
+                          borderRadius: 999,
+                          background:
+                            isHealSkill(nm) || isReviveSkill(nm)
+                              ? "linear-gradient(180deg,#eaffb0,#a3cc2e)"
+                              : "linear-gradient(180deg,#ffd76e,#ff8c1a 70%,#f4532a)",
+                          border: "1.5px solid #0b0f22",
+                          boxShadow: "2px 2px 0 rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.7)",
+                          color: "#2a1400",
+                        }}
+                        aria-label={pw ? `威力${skillPowerLabel(nm, pw, species)}` : "威力なし"}
+                      >
+                        {skillPowerLabel(nm, pw, species)}
+                      </span>
+                    </p>
+                    <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11.5px] font-bold">
+                      <span
+                        className="rounded-md px-1.5 py-0.5 font-dot"
+                        style={{
+                          background: `linear-gradient(180deg, rgba(255,255,255,0.42), transparent 48%), ${ELEMENT_COLORS[el] ?? "#5a6890"}`,
+                          border: "1.5px solid #0b0f22",
+                          color: "#0a0f24",
+                        }}
+                      >
+                        {ELEMENT_NAMES[el] ?? el}
+                      </span>
+                      <span
+                        className="rounded-md px-1.5 py-0.5 font-dot"
+                        style={{ background: "rgba(10,15,34,0.85)", border: "1px solid #3d5a99", color: "#cfe0ff" }}
+                      >
+                        {isHealSkill(nm) || isReviveSkill(nm)
+                          ? skillScopeMark(nm) === "全"
+                            ? "全体"
+                            : "単体"
+                          : `${skillRangeMarkFor(nm, species) === "近" ? "近距離" : "遠距離"}・${skillScopeMark(nm) === "全" ? "全体攻撃" : "単体攻撃"}`}
+                      </span>
+                      <CooldownBadge skillName={nm} species={species} />
+                    </p>
+                    <p
+                      className="mt-2 rounded-lg px-2.5 py-2 text-[12px] leading-relaxed text-[#eef3ff]"
+                      style={{ background: "rgba(6,10,24,0.72)", border: "1px solid rgba(255,255,255,0.18)" }}
+                    >
+                      {ds ?? "説明はまだない"}
+                    </p>
+                  </>
+                );
+              })()}
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSkillDetail(null);
+                }}
+                className="mt-2 min-h-[36px] w-full rounded-lg bg-[#1d2c5c] text-[13px] font-bold text-white"
+              >
+                閉じる
+              </button>
+            </div>
+          </div>
+        )}
+        {/* Preview (bare, non-compact) shows the card body
+            and its illustration alone: no skill UI is
+            painted over the art (the わざ detail pills that
+            used to ride on the illustration are gone, and
+            the skill detail panel above is gated !bare). */}
+        {/* Mega / fusion preview buttons: every form
+            button (メガシンカ・合体・フォルム) renders at
+            the END of this component, as children of the
+            outer frame — they sit OUTSIDE the card's left
+            frame (translateX(-100%)), never on the card
+            itself. ゲッコウガ's 合体 button rides in the
+            same left column, directly under its メガ
+            button, so the two stack and never overlap. */}
+        {isMegaFormSpecies((fighter.appearance as Appearance).species) && (
+          <img
+            src={megaMark}
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute"
+            style={{
+              zIndex: 6,
+              left: compact ? 2 : 7,
+              bottom: compact ? 2 : 7,
+              width: compact ? "24%" : 36,
+              height: "auto",
+              filter: "drop-shadow(0 1px 3px rgba(0,0,0,0.65))",
+            }}
+          />
+        )}
+        {/* corner gems on the frame, in the rarity color */}
+        {!bare && [
+          { top: compact ? 1 : 2, left: compact ? 1 : 2 },
+          { top: compact ? 1 : 2, right: compact ? 1 : 2 },
+          { bottom: compact ? 1 : 2, left: compact ? 1 : 2 },
+          { bottom: compact ? 1 : 2, right: compact ? 1 : 2 },
+        ].map((pos, i) => (
+          <span
+            key={i}
+            className="pointer-events-none absolute"
+            style={{
+              ...pos,
+              zIndex: 5,
+              width: compact ? 7 : 10,
+              height: compact ? 7 : 10,
+              transform: "rotate(45deg)",
+              background: `linear-gradient(135deg, #ffffff 0%, ${rc} 45%, ${rc} 100%)`,
+              border: "1.5px solid rgba(0,0,0,0.55)",
+              boxShadow: `0 0 7px ${rc}, inset 0 0 2px rgba(255,255,255,0.8)`,
+              borderRadius: 2,
+            }}
+          />
+        ))}
+        {/* Holo foil over the illustration: the prism wash and
+            guilloche cross-hatch used to be painted under the
+            full-bleed art, so the card's material vanished
+            behind the picture. They now lie over the art (and
+            under the UI) the way a real foil layer sits over
+            the print. */}
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            opacity: 0.55,
+            mixBlendMode: "overlay",
+            background:
+              "repeating-linear-gradient(115deg, rgba(244,83,42,0.16) 0 14px, rgba(244,201,47,0.13) 14px 28px, rgba(62,207,90,0.11) 28px 42px, rgba(47,157,244,0.15) 42px 56px, rgba(154,92,240,0.16) 56px 70px)",
+          }}
+        />
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            opacity: 0.10,
+            mixBlendMode: "overlay",
+            backgroundImage:
+              "repeating-linear-gradient(45deg, #fff 0 1px, transparent 1px 5px), repeating-linear-gradient(-45deg, #fff 0 1px, transparent 1px 5px)",
+          }}
+        />
+        {/* Lamination: a permanent soft coat sheen lies over
+            the whole face the way a real card's gloss film
+            does — bright along the top-left diagonal, settling
+            into a faint shade at the bottom-right — so the
+            card reads as coated stock even before it tilts. */}
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(155deg, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0.07) 30%, transparent 52%, rgba(255,255,255,0.05) 68%, rgba(0,0,0,0.12) 88%, rgba(0,0,0,0.20) 100%)",
+          }}
+        />
+        {/* Foil glitter: two scales of micro sparkle dusted
+            through the foil layer on super-and-above rarities,
+            the grain a real holo card catches at arm's length.
+            Kept very faint — the player asked the sparkle
+            effects to stay quiet. */}
+        {((fighter.rarity === "super" || fighter.rarity === "sr") || fighter.rarity === "ultra" || fighter.rarity === "legend" || fighter.rarity === "sp" || fighter.rarity === "splr") && (
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              opacity: 0.13,
+              mixBlendMode: "screen",
+              backgroundImage:
+                "radial-gradient(rgba(255,255,255,0.9) 0.6px, transparent 1.1px), radial-gradient(rgba(255,230,160,0.8) 0.5px, transparent 1px)",
+              backgroundSize: "9px 9px, 13px 13px",
+              backgroundPosition: "0 0, 4px 6px",
+            }}
+          />
+        )}
+        {/* Paper tooth: a fine fractal grain over the print,
+            so the surface feels like card stock rather than a
+            flat screen gradient. */}
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            opacity: 0.11,
+            mixBlendMode: "overlay",
+            backgroundImage:
+              "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E\")",
+            backgroundSize: "140px 140px",
+          }}
+        />
+        {/* Angle-true light: a specular highlight sits where a
+            light source would reflect off the foil at the current
+            tilt, a diffraction wash shifts hue as the card turns,
+            and a soft band sweeps with the angle — the three
+            layers a real holo card shows when it catches light. */}
+        {!compact && (
+          <>
+            <div
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background: `radial-gradient(480px circle at ${glareGx}% ${tilt.gy}%, rgba(255,255,255,0.55), rgba(255,255,255,0.12) 38%, transparent 62%)`,
+                mixBlendMode: "overlay",
+                opacity: glareOn ? 1 : 0,
+                transition: "opacity 0.3s",
+              }}
+            />
+            <div
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  "linear-gradient(115deg, rgba(255,0,110,0.28), rgba(255,200,0,0.24), rgba(0,255,170,0.24), rgba(0,140,255,0.28), rgba(180,0,255,0.28))",
+                backgroundSize: "300% 300%",
+                backgroundPosition: `${glareGx}% ${tilt.gy}%`,
+                filter: `hue-rotate(${tilt.ry * 3.2 + flipDeg * 0.6}deg)`,
+                mixBlendMode: "color-dodge",
+                opacity: glareOn ? 0.5 : 0,
+                transition: "opacity 0.3s",
+              }}
+            />
+            <div
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background: `linear-gradient(${100 + tilt.ry * 2.2}deg, transparent 40%, rgba(255,255,255,0.30) 50%, transparent 60%)`,
+                transform: `translateX(${(glareGx - 50) * 0.6}%)`,
+                mixBlendMode: "overlay",
+                opacity: glareOn ? 0.9 : 0,
+                transition: "opacity 0.3s",
+              }}
+            />
+          </>
+        )}
+      </div>
+      {!compact && !still && isCharizard && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          {(["x", "y"] as const).map((form) => {
+            const active = megaPreview === form;
+            return (
+              <button
+                key={form}
+                type="button"
+                aria-label={
+                  active
+                    ? "メガシンカを解除する"
+                    : `メガリザードン${form === "x" ? "X" : "Y"}のプレビューを見る`
+                }
+                aria-pressed={active}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSkillDetail(null);
+                  setAbilityOpen(false);
+                  setMegaPreview(active ? null : form);
+                }}
+                className="font-dot"
+                style={{
+                  writingMode: "vertical-rl",
+                  letterSpacing: "0.14em",
+                  padding: "12px 7px",
+                  borderRadius: 999,
+                  fontSize: 13,
+                  lineHeight: 1,
+                  color: "#fff",
+                  textShadow: "0 1px 0 #000",
+                  background:
+                    form === "x"
+                      ? "linear-gradient(180deg, rgba(38,120,220,0.95), rgba(8,30,90,0.95))"
+                      : "linear-gradient(180deg, rgba(244,120,40,0.95), rgba(140,40,4,0.95))",
+                  border: active ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+                  boxShadow: active
+                    ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                    : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(124,199,255,0.4)",
+                  cursor: "pointer",
+                  minHeight: 0,
+                }}
+              >
+                {form === "x" ? "メガX" : "メガY"}
+              </button>
+            );
+          })}
+        </div>
+      )}
+      {!compact && !still && isHancock && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={awakenPreview ? "覚醒を解除する" : "ボア・ハンコック(覚醒)のプレビューを見る"}
+            aria-pressed={awakenPreview}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setAwakenPreview(!awakenPreview);
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(255,0,110,0.95), rgba(255,196,0,0.95) 38%, rgba(64,224,160,0.95) 68%, rgba(120,60,240,0.95))",
+              border: awakenPreview ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: awakenPreview
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(255,105,180,0.45)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            覚醒
+          </button>
+        </div>
+      )}
+      {!compact && !still && isAigis && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={orgiaPreview ? "オルギアモードを解除する" : "アイギス（オルギアモード）のプレビューを見る"}
+            aria-pressed={orgiaPreview}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setOrgiaPreview(!orgiaPreview);
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(255,64,32,0.95), rgba(255,150,0,0.95) 55%, rgba(255,220,64,0.95))",
+              border: orgiaPreview ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: orgiaPreview
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(255,120,40,0.45)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            オルギア
+          </button>
+        </div>
+      )}
+      {!compact && !still && isYakumo && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={yakumoPreview ? "大荒神武装を解除する" : "ヤクモ（大荒神武装）のプレビューを見る"}
+            aria-pressed={yakumoPreview}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setYakumoPreview(!yakumoPreview);
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(42,157,106,0.95), rgba(20,102,63,0.95) 55%, rgba(125,255,200,0.95))",
+              border: yakumoPreview ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: yakumoPreview
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(125,255,200,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(42,157,106,0.45)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            大荒神
+          </button>
+        </div>
+      )}
+      {!compact && !still && isGogeta && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={gogetaPreview ? "超サイヤ人ブルーを解除する" : "ゴジータ（超サイヤ人ブルー）のプレビューを見る"}
+            aria-pressed={gogetaPreview}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setGogetaPreview(!gogetaPreview);
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(42,122,217,0.95), rgba(20,74,158,0.95) 55%, rgba(125,200,255,0.95))",
+              border: gogetaPreview ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: gogetaPreview
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(125,200,255,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(42,122,217,0.45)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            ブルー
+          </button>
+        </div>
+      )}
+      {!compact && !still && isMatsuri && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={matsuriPreview ? "♀形態のプレビューを解除する" : "風巻祭里（♀）のプレビューを見る"}
+            aria-pressed={matsuriPreview}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMatsuriPreview(!matsuriPreview);
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(217,43,122,0.95), rgba(150,20,90,0.95) 55%, rgba(255,150,200,0.95))",
+              border: matsuriPreview ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: matsuriPreview
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,150,200,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(217,43,122,0.45)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            ♀変身
+          </button>
+        </div>
+      )}
+      {!compact && !still && isSsj && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={ssjPreview ? "変身を解除する" : `${ssjSpecies === "vegeta" ? "超サイヤ人ベジータ" : "超サイヤ人孫悟空"}への変身プレビューを見る`}
+            aria-pressed={ssjPreview}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setSsjPreview(!ssjPreview);
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#2a1c00",
+              textShadow: "0 1px 0 rgba(255,255,255,0.5)",
+              background: "linear-gradient(180deg, rgba(255,233,168,0.98), rgba(244,201,47,0.98) 55%, rgba(232,134,42,0.98))",
+              border: ssjPreview ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: ssjPreview
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 18px rgba(244,201,47,0.95)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(244,201,47,0.5)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            変身
+          </button>
+        </div>
+      )}
+      {!compact && !still && isBlastoise && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "b" ? "メガシンカを解除する" : "メガカメックスのプレビューを見る"}
+            aria-pressed={megaPreview === "b"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "b" ? null : "b");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(64,164,224,0.95), rgba(10,50,110,0.95))",
+              border: megaPreview === "b" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "b"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(124,199,255,0.4)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isVenusaur && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "v" ? "メガシンカを解除する" : "メガフシギバナのプレビューを見る"}
+            aria-pressed={megaPreview === "v"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "v" ? null : "v");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(64,190,90,0.95), rgba(12,80,30,0.95))",
+              border: megaPreview === "v" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "v"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(124,255,160,0.4)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isAudino && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "a" ? "メガシンカを解除する" : "メガタブンネのプレビューを見る"}
+            aria-pressed={megaPreview === "a"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "a" ? null : "a");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(244,114,182,0.95), rgba(157,23,77,0.95))",
+              border: megaPreview === "a" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "a"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(255,160,210,0.4)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isBeedrill && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "s" ? "メガシンカを解除する" : "メガスピアーのプレビューを見る"}
+            aria-pressed={megaPreview === "s"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "s" ? null : "s");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(234,179,8,0.95), rgba(113,63,18,0.95))",
+              border: megaPreview === "s" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "s"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(250,204,21,0.4)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isPidgeot && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "p" ? "メガシンカを解除する" : "メガピジョットのプレビューを見る"}
+            aria-pressed={megaPreview === "p"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "p" ? null : "p");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(56,150,240,0.95), rgba(10,50,110,0.95))",
+              border: megaPreview === "p" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "p"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(125,211,252,0.4)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isRaichu && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          {([
+            { form: "rx", label: "メガX", name: "メガライチュウX", bg: "linear-gradient(180deg, rgba(220,60,60,0.95), rgba(90,10,10,0.95))" },
+            { form: "ry", label: "メガY", name: "メガライチュウY", bg: "linear-gradient(180deg, rgba(240,200,40,0.95), rgba(120,85,4,0.95))" },
+          ] as const).map(({ form, label, name, bg }) => {
+            const active = megaPreview === form;
+            return (
+              <button
+                key={form}
+                type="button"
+                aria-label={active ? "メガシンカを解除する" : `${name}のプレビューを見る`}
+                aria-pressed={active}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSkillDetail(null);
+                  setAbilityOpen(false);
+                  setMegaPreview(active ? null : form);
+                }}
+                className="font-dot"
+                style={{
+                  writingMode: "vertical-rl",
+                  letterSpacing: "0.14em",
+                  padding: "12px 7px",
+                  borderRadius: 999,
+                  fontSize: 13,
+                  lineHeight: 1,
+                  color: "#fff",
+                  textShadow: "0 1px 0 #000",
+                  background: bg,
+                  border: active ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+                  boxShadow: active
+                    ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                    : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(250,204,21,0.4)",
+                  cursor: "pointer",
+                  minHeight: 0,
+                }}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+      )}
+      {!compact && !still && isClefable && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "c" ? "メガシンカを解除する" : "メガピクシーのプレビューを見る"}
+            aria-pressed={megaPreview === "c"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "c" ? null : "c");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(244,140,200,0.95), rgba(140,50,110,0.95))",
+              border: megaPreview === "c" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "c"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(249,168,212,0.4)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isStarmie && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "st" ? "メガシンカを解除する" : "メガスターミーのプレビューを見る"}
+            aria-pressed={megaPreview === "st"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "st" ? null : "st");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(96,165,250,0.95), rgba(30,58,138,0.95))",
+              border: megaPreview === "st" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "st"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(96,165,250,0.4)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isGyarados && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "gy" ? "メガシンカを解除する" : "メガギャラドスのプレビューを見る"}
+            aria-pressed={megaPreview === "gy"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "gy" ? null : "gy");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(220,38,38,0.95), rgba(30,41,82,0.95))",
+              border: megaPreview === "gy" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "gy"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(220,38,38,0.4)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isAerodactyl && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "ae" ? "メガシンカを解除する" : "メガプテラのプレビューを見る"}
+            aria-pressed={megaPreview === "ae"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "ae" ? null : "ae");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(168,162,196,0.95), rgba(62,54,92,0.95))",
+              border: megaPreview === "ae" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "ae"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(168,162,196,0.4)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isMewtwo && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "mx" ? "メガシンカを解除する" : "メガミュウツーXのプレビューを見る"}
+            aria-pressed={megaPreview === "mx"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "mx" ? null : "mx");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(147,51,234,0.95), rgba(37,24,84,0.95))",
+              border: megaPreview === "mx" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "mx"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(147,51,234,0.4)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガX
+          </button>
+          <button
+            type="button"
+            aria-label={megaPreview === "my" ? "メガシンカを解除する" : "メガミュウツーYのプレビューを見る"}
+            aria-pressed={megaPreview === "my"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "my" ? null : "my");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(216,180,254,0.95), rgba(107,33,168,0.95))",
+              border: megaPreview === "my" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "my"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(216,180,254,0.4)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガY
+          </button>
+        </div>
+      )}
+      {!compact && !still && isPinsir && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "pn" ? "メガシンカを解除する" : "メガカイロスのプレビューを見る"}
+            aria-pressed={megaPreview === "pn"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "pn" ? null : "pn");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(217,119,6,0.95), rgba(92,46,4,0.95))",
+              border: megaPreview === "pn" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "pn"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(245,158,11,0.4)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isAmpharos && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "am" ? "メガシンカを解除する" : "メガデンリュウのプレビューを見る"}
+            aria-pressed={megaPreview === "am"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "am" ? null : "am");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(250,204,21,0.95), rgba(120,53,15,0.95))",
+              border: megaPreview === "am" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "am"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(250,204,21,0.4)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isSteelix && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "sx" ? "メガシンカを解除する" : "メガハガネールのプレビューを見る"}
+            aria-pressed={megaPreview === "sx"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "sx" ? null : "sx");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(148,163,184,0.95), rgba(88,28,135,0.95))",
+              border: megaPreview === "sx" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "sx"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(148,163,184,0.4)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isScizor && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "sz" ? "メガシンカを解除する" : "メガハッサムのプレビューを見る"}
+            aria-pressed={megaPreview === "sz"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "sz" ? null : "sz");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(220,38,38,0.95), rgba(30,41,59,0.95))",
+              border: megaPreview === "sz" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "sz"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(220,38,38,0.4)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isHeracross && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "hr" ? "メガシンカを解除する" : "メガヘラクロスのプレビューを見る"}
+            aria-pressed={megaPreview === "hr"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "hr" ? null : "hr");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(37,99,235,0.95), rgba(190,24,93,0.95))",
+              border: megaPreview === "hr" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "hr"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(37,99,235,0.4)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isSkarmory && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "sk" ? "メガシンカを解除する" : "メガエアームドのプレビューを見る"}
+            aria-pressed={megaPreview === "sk"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "sk" ? null : "sk");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(234,179,8,0.95), rgba(153,27,27,0.95))",
+              border: megaPreview === "sk" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "sk"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(234,179,8,0.4)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isHoundoom && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "hg" ? "メガシンカを解除する" : "メガヘルガーのプレビューを見る"}
+            aria-pressed={megaPreview === "hg"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "hg" ? null : "hg");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(147,51,234,0.95), rgba(185,28,28,0.95))",
+              border: megaPreview === "hg" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "hg"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,120,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(147,51,234,0.45)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isTyranitar && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "tt" ? "メガシンカを解除する" : "メガバンギラスのプレビューを見る"}
+            aria-pressed={megaPreview === "tt"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "tt" ? null : "tt");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(132,204,22,0.95), rgba(153,27,27,0.95))",
+              border: megaPreview === "tt" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "tt"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(132,204,22,0.45)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isSceptile && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "sp" ? "メガシンカを解除する" : "メガジュカインのプレビューを見る"}
+            aria-pressed={megaPreview === "sp"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "sp" ? null : "sp");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(34,197,94,0.95), rgba(185,28,28,0.95))",
+              border: megaPreview === "sp" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "sp"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(34,197,94,0.45)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isSharpedo && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "sh" ? "メガシンカを解除する" : "メガサメハダーのプレビューを見る"}
+            aria-pressed={megaPreview === "sh"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "sh" ? null : "sh");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(168,85,247,0.95), rgba(250,204,21,0.95))",
+              border: megaPreview === "sh" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "sh"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(168,85,247,0.45)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isManectric && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "mn" ? "メガシンカを解除する" : "メガライボルトのプレビューを見る"}
+            aria-pressed={megaPreview === "mn"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "mn" ? null : "mn");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(250,204,21,0.95), rgba(220,38,38,0.95))",
+              border: megaPreview === "mn" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "mn"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(250,204,21,0.45)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isMedicham && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "md" ? "メガシンカを解除する" : "メガチャーレムのプレビューを見る"}
+            aria-pressed={megaPreview === "md"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "md" ? null : "md");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(56,189,248,0.95), rgba(236,72,153,0.95))",
+              border: megaPreview === "md" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "md"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(56,189,248,0.45)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isAggron && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "ag" ? "メガシンカを解除する" : "メガボスゴドラのプレビューを見る"}
+            aria-pressed={megaPreview === "ag"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "ag" ? null : "ag");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(168,85,247,0.95), rgba(107,114,128,0.95))",
+              border: megaPreview === "ag" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "ag"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(168,85,247,0.45)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isGardevoir && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "gn" ? "メガシンカを解除する" : "メガサーナイトのプレビューを見る"}
+            aria-pressed={megaPreview === "gn"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "gn" ? null : "gn");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(134,239,172,0.95), rgba(236,72,153,0.95))",
+              border: megaPreview === "gn" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "gn"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(236,72,153,0.45)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isSableye && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "sb" ? "メガシンカを解除する" : "メガヤミラミのプレビューを見る"}
+            aria-pressed={megaPreview === "sb"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "sb" ? null : "sb");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(250,204,21,0.95), rgba(147,51,234,0.95))",
+              border: megaPreview === "sb" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "sb"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(250,204,21,0.45)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isMawile && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "mw" ? "メガシンカを解除する" : "メガクチートのプレビューを見る"}
+            aria-pressed={megaPreview === "mw"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "mw" ? null : "mw");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(244,114,182,0.95), rgba(234,179,8,0.95))",
+              border: megaPreview === "mw" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "mw"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(244,114,182,0.45)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isBlaziken && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "bz" ? "メガシンカを解除する" : "メガバシャーモのプレビューを見る"}
+            aria-pressed={megaPreview === "bz"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "bz" ? null : "bz");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(249,115,22,0.95), rgba(153,27,27,0.95))",
+              border: megaPreview === "bz" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "bz"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(249,115,22,0.45)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isSwampert && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "sw" ? "メガシンカを解除する" : "メガラグラージのプレビューを見る"}
+            aria-pressed={megaPreview === "sw"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "sw" ? null : "sw");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(56,189,248,0.95), rgba(194,65,12,0.95))",
+              border: megaPreview === "sw" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "sw"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(56,189,248,0.45)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isCamerupt && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "cm" ? "メガシンカを解除する" : "メガバクーダのプレビューを見る"}
+            aria-pressed={megaPreview === "cm"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "cm" ? null : "cm");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(168,85,247,0.95), rgba(250,204,21,0.95))",
+              border: megaPreview === "cm" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "cm"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(168,85,247,0.45)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isAltaria && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "al" ? "メガシンカを解除する" : "メガチルタリスのプレビューを見る"}
+            aria-pressed={megaPreview === "al"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "al" ? null : "al");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(168,85,247,0.95), rgba(250,204,21,0.95))",
+              border: megaPreview === "al" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "al"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(168,85,247,0.45)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isBanette && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "bn" ? "メガシンカを解除する" : "メガジュペッタのプレビューを見る"}
+            aria-pressed={megaPreview === "bn"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "bn" ? null : "bn");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(168,85,247,0.95), rgba(250,204,21,0.95))",
+              border: megaPreview === "bn" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "bn"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(168,85,247,0.45)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isChimecho && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "ch" ? "メガシンカを解除する" : "メガチリーンのプレビューを見る"}
+            aria-pressed={megaPreview === "ch"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "ch" ? null : "ch");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(168,85,247,0.95), rgba(250,204,21,0.95))",
+              border: megaPreview === "ch" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "ch"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(168,85,247,0.45)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isAbsol && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "ab" ? "メガシンカを解除する" : "メガアブソルのプレビューを見る"}
+            aria-pressed={megaPreview === "ab"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "ab" ? null : "ab");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(168,85,247,0.95), rgba(250,204,21,0.95))",
+              border: megaPreview === "ab" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "ab"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(168,85,247,0.45)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+          <button
+            type="button"
+            aria-label={megaPreview === "abz" ? "メガシンカを解除する" : "メガアブソルZのプレビューを見る"}
+            aria-pressed={megaPreview === "abz"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "abz" ? null : "abz");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(236,72,153,0.95), rgba(30,27,75,0.97))",
+              border: megaPreview === "abz" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "abz"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(244,114,182,0.9)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(219,39,119,0.5)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガZ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isSalamence && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "sm" ? "メガシンカを解除する" : "メガボーマンダのプレビューを見る"}
+            aria-pressed={megaPreview === "sm"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "sm" ? null : "sm");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(168,85,247,0.95), rgba(250,204,21,0.95))",
+              border: megaPreview === "sm" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "sm"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(168,85,247,0.45)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isMetagross && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "mt" ? "メガシンカを解除する" : "メガメタグロスのプレビューを見る"}
+            aria-pressed={megaPreview === "mt"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "mt" ? null : "mt");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(168,85,247,0.95), rgba(250,204,21,0.95))",
+              border: megaPreview === "mt" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "mt"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(168,85,247,0.45)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isLatias && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "la" ? "メガシンカを解除する" : "メガラティアスのプレビューを見る"}
+            aria-pressed={megaPreview === "la"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "la" ? null : "la");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(168,85,247,0.95), rgba(250,204,21,0.95))",
+              border: megaPreview === "la" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "la"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(168,85,247,0.45)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isLatios && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "lo" ? "メガシンカを解除する" : "メガラティオスのプレビューを見る"}
+            aria-pressed={megaPreview === "lo"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "lo" ? null : "lo");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(168,85,247,0.95), rgba(250,204,21,0.95))",
+              border: megaPreview === "lo" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "lo"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(168,85,247,0.45)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isRayquaza && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "rq" ? "メガシンカを解除する" : "メガレックウザのプレビューを見る"}
+            aria-pressed={megaPreview === "rq"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "rq" ? null : "rq");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(168,85,247,0.95), rgba(250,204,21,0.95))",
+              border: megaPreview === "rq" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "rq"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(168,85,247,0.45)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isStaraptor && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "sr" ? "メガシンカを解除する" : "メガムクホークのプレビューを見る"}
+            aria-pressed={megaPreview === "sr"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "sr" ? null : "sr");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(249,115,22,0.95), rgba(71,85,105,0.95))",
+              border: megaPreview === "sr" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "sr"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,180,100,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(249,115,22,0.45)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isLopunny && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "lp" ? "メガシンカを解除する" : "メガミミロップのプレビューを見る"}
+            aria-pressed={megaPreview === "lp"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "lp" ? null : "lp");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(244,114,182,0.95), rgba(146,64,14,0.95))",
+              border: megaPreview === "lp" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "lp"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,180,220,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(244,114,182,0.45)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isAbomasnow && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "yn" ? "メガシンカを解除する" : "メガユキノオーのプレビューを見る"}
+            aria-pressed={megaPreview === "yn"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "yn" ? null : "yn");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(125,211,252,0.95), rgba(13,148,136,0.95))",
+              border: megaPreview === "yn" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "yn"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(160,230,255,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(125,211,252,0.45)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isGallade && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "gl" ? "メガシンカを解除する" : "メガエルレイドのプレビューを見る"}
+            aria-pressed={megaPreview === "gl"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "gl" ? null : "gl");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(45,212,191,0.95), rgba(219,39,119,0.95))",
+              border: megaPreview === "gl" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "gl"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,150,200,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(45,212,191,0.45)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isFroslass && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "yk" ? "メガシンカを解除する" : "メガユキメノコのプレビューを見る"}
+            aria-pressed={megaPreview === "yk"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "yk" ? null : "yk");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(186,230,253,0.95), rgba(126,34,206,0.95))",
+              border: megaPreview === "yk" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "yk"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(200,180,255,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(186,230,253,0.45)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isEmboar && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "eb" ? "メガシンカを解除する" : "メガエンブオーのプレビューを見る"}
+            aria-pressed={megaPreview === "eb"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "eb" ? null : "eb");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(239,68,68,0.95), rgba(234,179,8,0.95))",
+              border: megaPreview === "eb" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "eb"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,170,80,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(239,68,68,0.45)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isDarkrai && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "dk" ? "メガシンカを解除する" : "メガダークライのプレビューを見る"}
+            aria-pressed={megaPreview === "dk"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "dk" ? null : "dk");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(88,28,135,0.95), rgba(219,39,119,0.95))",
+              border: megaPreview === "dk" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "dk"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(219,39,119,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(147,51,234,0.45)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isExcadrill && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "ex" ? "メガシンカを解除する" : "メガドリュウズのプレビューを見る"}
+            aria-pressed={megaPreview === "ex"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "ex" ? null : "ex");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(120,113,108,0.95), rgba(185,28,28,0.95))",
+              border: megaPreview === "ex" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "ex"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(239,68,68,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(120,113,108,0.5)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isScolipede && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "sc" ? "メガシンカを解除する" : "メガペンドラーのプレビューを見る"}
+            aria-pressed={megaPreview === "sc"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "sc" ? null : "sc");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(147,51,234,0.95), rgba(219,39,119,0.95))",
+              border: megaPreview === "sc" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "sc"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(45,212,191,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(147,51,234,0.5)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isScrafty && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "zk" ? "メガシンカを解除する" : "メガズルズキンのプレビューを見る"}
+            aria-pressed={megaPreview === "zk"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "zk" ? null : "zk");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(249,115,22,0.95), rgba(185,28,28,0.95))",
+              border: megaPreview === "zk" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "zk"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(249,115,22,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(120,113,108,0.5)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isEelektross && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "el" ? "メガシンカを解除する" : "メガシビルドンのプレビューを見る"}
+            aria-pressed={megaPreview === "el"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "el" ? null : "el");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(250,204,21,0.95), rgba(14,116,144,0.95))",
+              border: megaPreview === "el" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "el"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(250,204,21,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(14,116,144,0.5)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isChandelure && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "cn" ? "メガシンカを解除する" : "メガシャンデラのプレビューを見る"}
+            aria-pressed={megaPreview === "cn"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "cn" ? null : "cn");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(192,38,211,0.95), rgba(76,29,149,0.95))",
+              border: megaPreview === "cn" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "cn"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(217,70,239,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(124,58,237,0.5)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isGolurk && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "gg" ? "メガシンカを解除する" : "メガゴルーグのプレビューを見る"}
+            aria-pressed={megaPreview === "gg"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "gg" ? null : "gg");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(45,212,191,0.95), rgba(120,53,15,0.95))",
+              border: megaPreview === "gg" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "gg"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(45,212,191,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(120,53,15,0.5)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isChesnaught && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "br" ? "メガシンカを解除する" : "メガブリガロンのプレビューを見る"}
+            aria-pressed={megaPreview === "br"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "br" ? null : "br");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(74,222,128,0.95), rgba(120,53,15,0.95))",
+              border: megaPreview === "br" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "br"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(74,222,128,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(120,53,15,0.5)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isDelphox && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "dp" ? "メガシンカを解除する" : "メガマフォクシーのプレビューを見る"}
+            aria-pressed={megaPreview === "dp"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "dp" ? null : "dp");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(168,85,247,0.95), rgba(234,88,12,0.95))",
+              border: megaPreview === "dp" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "dp"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(168,85,247,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(234,88,12,0.5)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isGreninja && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "gr" ? "メガシンカを解除する" : "メガゲッコウガのプレビューを見る"}
+            aria-pressed={megaPreview === "gr"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "gr" ? null : "gr");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(37,99,235,0.95), rgba(236,72,153,0.95))",
+              border: megaPreview === "gr" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "gr"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(37,99,235,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(236,72,153,0.5)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+          {/* 合体 (きずなへんげ): stacked directly under
+              the メガ button in the same left column, so
+              the mega UI and the fusion UI never overlap.
+              A card with two fusion forms （キュレム) gets
+              one button per form. */}
+          {bare &&
+            fusionForms.map((fm) => {
+              const thisActive = fusedActive && activeFusionForm?.name === fm.name;
+              const shortLabel =
+                fm.name === "ブラックキュレム"
+                  ? "黒合体"
+                  : fm.name === "ホワイトキュレム"
+                    ? "白合体"
+                    : "合体";
+              // ブラックキュレム / ホワイトキュレム wear
+              // their own UI colors (player request): black
+              // for ブラック, pale white-blue for ホワイト.
+              const isBlackForm = fm.name === "ブラックキュレム";
+              const isWhiteForm = fm.name === "ホワイトキュレム";
+              const formBackground = thisActive
+                ? "linear-gradient(180deg, rgba(214,58,42,0.94), rgba(120,16,8,0.94))"
+                : isBlackForm
+                  ? "linear-gradient(180deg, rgba(52,52,72,0.96), rgba(4,4,10,0.96))"
+                  : isWhiteForm
+                    ? "linear-gradient(180deg, rgba(244,250,255,0.96), rgba(158,198,232,0.96))"
+                    : "linear-gradient(180deg, rgba(38,90,220,0.94), rgba(14,32,96,0.94))";
+              const formColor = !thisActive && isWhiteForm ? "#16324a" : "#fff";
+              const formShadow = !thisActive && isWhiteForm ? "0 1px 0 rgba(255,255,255,0.8)" : "0 1px 0 #000";
+              return (
+                <button
+                  key={fm.name}
+                  type="button"
+                  aria-label={
+                    thisActive
+                      ? `${baseFighter.name}の合体を解除する`
+                      : `${fm.name}の合体フォームを見る`
+                  }
+                  aria-pressed={thisActive}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSkillDetail(null);
+                    setAbilityOpen(false);
+                    setFusionFormName(thisActive ? null : fm.name);
+                  }}
+                  className="font-dot"
+                  style={{
+                    writingMode: "vertical-rl",
+                    letterSpacing: "0.18em",
+                    padding: "14px 7px",
+                    borderRadius: 999,
+                    fontSize: 14,
+                    lineHeight: 1,
+                    color: formColor,
+                    textShadow: formShadow,
+                    background: formBackground,
+                    border: "1.5px solid rgba(255,255,255,0.75)",
+                    boxShadow: "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(124,199,255,0.45)",
+                    cursor: "pointer",
+                    minHeight: 0,
+                  }}
+                >
+                  {thisActive ? "解除" : shortLabel}
+                </button>
+              );
+            })}
+        </div>
+      )}
+      {/* 合体 buttons for every non-ゲッコウガ fusion card
+          （キュレム / ゼクロム / レシラム / ベジータ):
+          the same left-outside-frame column as the メガ
+          buttons, and — like the mega previews — shown in
+          every full-card view (collection detail and the
+          bare illustration preview alike), with the mega
+          buttons' exact box metrics and position (player
+          request 2026-12-09: ブラックキュレム /
+          ホワイトキュレムもメガの要領で閲覧できるように).
+          (These used to render only inside the
+          ゲッコウガ block above, so キュレム's
+          黒合体 / 白合体 buttons never appeared at all —
+          player fix 2026-12-09.) */}
+      {!compact && !still && !isGreninja && fusionForms.length > 0 && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          {fusionForms.map((fm) => {
+            const thisActive = fusedActive && activeFusionForm?.name === fm.name;
+            const shortLabel =
+              fm.name === "ブラックキュレム"
+                ? "黒合体"
+                : fm.name === "ホワイトキュレム"
+                  ? "白合体"
+                  : "合体";
+            const isBlackForm = fm.name === "ブラックキュレム";
+            const isWhiteForm = fm.name === "ホワイトキュレム";
+            const formBackground = thisActive
+              ? "linear-gradient(180deg, rgba(214,58,42,0.94), rgba(120,16,8,0.94))"
+              : isBlackForm
+                ? "linear-gradient(180deg, rgba(52,52,72,0.96), rgba(4,4,10,0.96))"
+                : isWhiteForm
+                  ? "linear-gradient(180deg, rgba(244,250,255,0.96), rgba(158,198,232,0.96))"
+                  : "linear-gradient(180deg, rgba(38,90,220,0.94), rgba(14,32,96,0.94))";
+            const formColor = !thisActive && isWhiteForm ? "#16324a" : "#fff";
+            const formShadow = !thisActive && isWhiteForm ? "0 1px 0 rgba(255,255,255,0.8)" : "0 1px 0 #000";
+            return (
+              <button
+                key={fm.name}
+                type="button"
+                aria-label={
+                  thisActive
+                    ? `${baseFighter.name}の合体を解除する`
+                    : `${fm.name}の合体フォームを見る`
+                }
+                aria-pressed={thisActive}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSkillDetail(null);
+                  setAbilityOpen(false);
+                  setFusionFormName(thisActive ? null : fm.name);
+                }}
+                className="font-dot"
+                style={{
+                  writingMode: "vertical-rl",
+                  letterSpacing: "0.14em",
+                  padding: "12px 7px",
+                  borderRadius: 999,
+                  fontSize: 13,
+                  lineHeight: 1,
+                  color: formColor,
+                  textShadow: formShadow,
+                  background: formBackground,
+                  border: thisActive ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+                  boxShadow: thisActive
+                    ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                    : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(124,199,255,0.45)",
+                  cursor: "pointer",
+                  minHeight: 0,
+                }}
+              >
+                {thisActive ? "解除" : shortLabel}
+              </button>
+            );
+          })}
+        </div>
+      )}
+      {!compact && !still && isPyroar && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "py" ? "メガシンカを解除する" : "メガカエンジシのプレビューを見る"}
+            aria-pressed={megaPreview === "py"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "py" ? null : "py");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(220,38,38,0.95), rgba(245,158,11,0.95))",
+              border: megaPreview === "py" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "py"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(220,38,38,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(245,158,11,0.5)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isDragalge && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "dg" ? "メガシンカを解除する" : "メガドラミドロのプレビューを見る"}
+            aria-pressed={megaPreview === "dg"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "dg" ? null : "dg");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(147,51,234,0.95), rgba(236,72,153,0.95))",
+              border: megaPreview === "dg" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "dg"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(147,51,234,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(236,72,153,0.5)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isDiancie && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "dc" ? "メガシンカを解除する" : "メガディアンシーのプレビューを見る"}
+            aria-pressed={megaPreview === "dc"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "dc" ? null : "dc");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(244,114,182,0.95), rgba(168,85,247,0.95))",
+              border: megaPreview === "dc" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "dc"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(244,114,182,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(168,85,247,0.5)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isCrabrawler && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "kb" ? "メガシンカを解除する" : "メガケケンカニのプレビューを見る"}
+            aria-pressed={megaPreview === "kb"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "kb" ? null : "kb");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(56,189,248,0.95), rgba(250,204,21,0.95))",
+              border: megaPreview === "kb" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "kb"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(56,189,248,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(250,204,21,0.5)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isGolisopod && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "gs" ? "メガシンカを解除する" : "メガグソクムシャのプレビューを見る"}
+            aria-pressed={megaPreview === "gs"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "gs" ? null : "gs");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(100,116,139,0.95), rgba(147,51,234,0.95))",
+              border: megaPreview === "gs" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "gs"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(100,116,139,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(147,51,234,0.5)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isDrampa && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "dr" ? "メガシンカを解除する" : "メガジジーロンのプレビューを見る"}
+            aria-pressed={megaPreview === "dr"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "dr" ? null : "dr");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(74,222,128,0.95), rgba(100,116,139,0.95))",
+              border: megaPreview === "dr" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "dr"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(74,222,128,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(100,116,139,0.5)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isMagearna && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "ma" ? "メガシンカを解除する" : "メガマギアナのプレビューを見る"}
+            aria-pressed={megaPreview === "ma"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "ma" ? null : "ma");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(244,114,182,0.95), rgba(190,24,93,0.95))",
+              border: megaPreview === "ma" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "ma"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(244,114,182,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(190,24,93,0.5)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isZeraora && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "zr" ? "メガシンカを解除する" : "メガゼラオラのプレビューを見る"}
+            aria-pressed={megaPreview === "zr"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "zr" ? null : "zr");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(250,204,21,0.95), rgba(30,41,59,0.95))",
+              border: megaPreview === "zr" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "zr"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(250,204,21,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(250,204,21,0.5)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isFalinks && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "fl" ? "メガシンカを解除する" : "メガタイレーツのプレビューを見る"}
+            aria-pressed={megaPreview === "fl"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "fl" ? null : "fl");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(234,179,8,0.95), rgba(185,28,28,0.95))",
+              border: megaPreview === "fl" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "fl"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(234,179,8,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(185,28,28,0.5)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isScovillain && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "sv" ? "メガシンカを解除する" : "メガスコヴィランのプレビューを見る"}
+            aria-pressed={megaPreview === "sv"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "sv" ? null : "sv");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(74,222,128,0.95), rgba(185,28,28,0.95))",
+              border: megaPreview === "sv" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "sv"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(74,222,128,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(185,28,28,0.5)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isGlimmora && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "gm" ? "メガシンカを解除する" : "メガキラフロルのプレビューを見る"}
+            aria-pressed={megaPreview === "gm"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "gm" ? null : "gm");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(56,189,248,0.95), rgba(13,148,136,0.95))",
+              border: megaPreview === "gm" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "gm"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(56,189,248,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(13,148,136,0.5)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isTatsugiri && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "tg" ? "メガシンカを解除する" : "メガシャリタツのプレビューを見る"}
+            aria-pressed={megaPreview === "tg"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "tg" ? null : "tg");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(134,239,172,0.95), rgba(236,72,153,0.95))",
+              border: megaPreview === "tg" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "tg"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(134,239,172,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(236,72,153,0.5)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isBaxcalibur && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "bx" ? "メガシンカを解除する" : "メガセグレイブのプレビューを見る"}
+            aria-pressed={megaPreview === "bx"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "bx" ? null : "bx");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(56,189,248,0.95), rgba(124,58,237,0.95))",
+              border: megaPreview === "bx" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "bx"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(56,189,248,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(124,58,237,0.5)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isGlalie && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "ga" ? "メガシンカを解除する" : "メガオニゴーリのプレビューを見る"}
+            aria-pressed={megaPreview === "ga"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "ga" ? null : "ga");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(56,189,248,0.95), rgba(124,58,237,0.95))",
+              border: megaPreview === "ga" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "ga"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(56,189,248,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(124,58,237,0.5)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isHawlucha && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "hw" ? "メガシンカを解除する" : "メガルチャブルのプレビューを見る"}
+            aria-pressed={megaPreview === "hw"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "hw" ? null : "hw");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(56,189,248,0.95), rgba(124,58,237,0.95))",
+              border: megaPreview === "hw" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "hw"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(56,189,248,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(124,58,237,0.5)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isBarbaracle && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "bc" ? "メガシンカを解除する" : "メガガメノデスのプレビューを見る"}
+            aria-pressed={megaPreview === "bc"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "bc" ? null : "bc");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(56,189,248,0.95), rgba(124,58,237,0.95))",
+              border: megaPreview === "bc" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "bc"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(56,189,248,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(124,58,237,0.5)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isMeowstic && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "nk" ? "メガシンカを解除する" : "メガニャオニクスのプレビューを見る"}
+            aria-pressed={megaPreview === "nk"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "nk" ? null : "nk");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(56,189,248,0.95), rgba(124,58,237,0.95))",
+              border: megaPreview === "nk" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "nk"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(56,189,248,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(124,58,237,0.5)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isAzFloette && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "ft" ? "メガシンカを解除する" : "メガフラエッテのプレビューを見る"}
+            aria-pressed={megaPreview === "ft"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "ft" ? null : "ft");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(56,189,248,0.95), rgba(124,58,237,0.95))",
+              border: megaPreview === "ft" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "ft"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(56,189,248,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(124,58,237,0.5)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isMalamar && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "ml" ? "メガシンカを解除する" : "メガカラマネロのプレビューを見る"}
+            aria-pressed={megaPreview === "ml"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "ml" ? null : "ml");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(56,189,248,0.95), rgba(124,58,237,0.95))",
+              border: megaPreview === "ml" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "ml"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(56,189,248,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(124,58,237,0.5)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isKangaskhan && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "kh" ? "メガシンカを解除する" : "メガガルーラのプレビューを見る"}
+            aria-pressed={megaPreview === "kh"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "kh" ? null : "kh");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(56,189,248,0.95), rgba(124,58,237,0.95))",
+              border: megaPreview === "kh" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "kh"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(56,189,248,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(124,58,237,0.5)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isSlowbro && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "yd" ? "メガシンカを解除する" : "メガヤドランのプレビューを見る"}
+            aria-pressed={megaPreview === "yd"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "yd" ? null : "yd");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(56,189,248,0.95), rgba(124,58,237,0.95))",
+              border: megaPreview === "yd" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "yd"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(56,189,248,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(124,58,237,0.5)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isZygarde && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "zp" ? "パーフェクトフォルムのプレビューを解除する" : "パーフェクトフォルムのプレビューを見る"}
+            aria-pressed={megaPreview === "zp"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "zp" ? null : "zp");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(74,222,128,0.95), rgba(21,101,52,0.95))",
+              border: megaPreview === "zp" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "zp"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(74,222,128,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(21,101,52,0.5)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            パーフェクト
+          </button>
+          <button
+            type="button"
+            aria-label={megaPreview === "zm" ? "メガシンカを解除する" : "メガジガルデのプレビューを見る"}
+            aria-pressed={megaPreview === "zm"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "zm" ? null : "zm");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(56,189,248,0.95), rgba(124,58,237,0.95))",
+              border: megaPreview === "zm" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "zm"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(56,189,248,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(124,58,237,0.5)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isYoshitsune && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "yu" ? "源義経（究極体）のプレビューを解除する" : "源義経（究極体）のプレビューを見る"}
+            aria-pressed={megaPreview === "yu"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "yu" ? null : "yu");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(234,179,8,0.95), rgba(120,53,15,0.95))",
+              border: megaPreview === "yu" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "yu"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(234,179,8,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(120,53,15,0.5)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            究極体
+          </button>
+        </div>
+      )}
+      {!compact && !still && isGarchomp && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "gc" ? "メガシンカを解除する" : "メガガブリアスのプレビューを見る"}
+            aria-pressed={megaPreview === "gc"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "gc" ? null : "gc");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(220,38,38,0.95), rgba(30,27,75,0.95))",
+              border: megaPreview === "gc" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "gc"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,120,80,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(220,38,38,0.45)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+          <button
+            type="button"
+            aria-label={megaPreview === "gcz" ? "メガシンカを解除する" : "メガガブリアスZのプレビューを見る"}
+            aria-pressed={megaPreview === "gcz"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "gcz" ? null : "gcz");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(30,27,75,0.95), rgba(249,115,22,0.95))",
+              border: megaPreview === "gcz" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "gcz"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,180,100,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(30,27,75,0.45)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガZ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isLucario && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "lc" ? "メガシンカを解除する" : "メガルカリオのプレビューを見る"}
+            aria-pressed={megaPreview === "lc"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "lc" ? null : "lc");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(249,115,22,0.95), rgba(190,24,93,0.95))",
+              border: megaPreview === "lc" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "lc"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,160,90,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(249,115,22,0.45)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+          <button
+            type="button"
+            aria-label={megaPreview === "lcz" ? "メガシンカを解除する" : "メガルカリオZのプレビューを見る"}
+            aria-pressed={megaPreview === "lcz"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "lcz" ? null : "lcz");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(250,204,21,0.95), rgba(37,99,235,0.95))",
+              border: megaPreview === "lcz" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "lcz"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,230,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(250,204,21,0.45)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガZ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isMeganium && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "mg" ? "メガシンカを解除する" : "メガメガニウムのプレビューを見る"}
+            aria-pressed={megaPreview === "mg"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "mg" ? null : "mg");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(244,114,182,0.95), rgba(21,101,52,0.95))",
+              border: megaPreview === "mg" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "mg"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(244,114,182,0.4)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isFeraligatr && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "fr" ? "メガシンカを解除する" : "メガオーダイルのプレビューを見る"}
+            aria-pressed={megaPreview === "fr"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "fr" ? null : "fr");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(56,150,220,0.95), rgba(153,27,27,0.95))",
+              border: megaPreview === "fr" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "fr"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(56,150,220,0.4)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isVictreebel && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "vb" ? "メガシンカを解除する" : "メガウツボットのプレビューを見る"}
+            aria-pressed={megaPreview === "vb"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "vb" ? null : "vb");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(74,222,128,0.95), rgba(21,101,52,0.95))",
+              border: megaPreview === "vb" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "vb"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(74,222,128,0.4)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isAlakazam && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "ak" ? "メガシンカを解除する" : "メガフーディンのプレビューを見る"}
+            aria-pressed={megaPreview === "ak"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "ak" ? null : "ak");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(192,132,252,0.95), rgba(88,28,135,0.95))",
+              border: megaPreview === "ak" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "ak"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(192,132,252,0.4)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isGengar && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "g" ? "メガシンカを解除する" : "メガゲンガーのプレビューを見る"}
+            aria-pressed={megaPreview === "g"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "g" ? null : "g");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(109,40,217,0.95), rgba(30,10,60,0.95))",
+              border: megaPreview === "g" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "g"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(139,92,246,0.4)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
+    </div>
+  );
+
+  // The card's back face: a summon circle over deep navy inside
+  // the rarity frame, with the card's name, rarity, serial and
+  // its code-summon QR — shown by the long-press + swipe flip.
+  const serialNo = (fighter as { serial?: number }).serial;
+  const backFace = (
+    <div
+      className="relative h-full w-full rounded-[18px]"
+      style={{ padding: 7, background: frameBg, backgroundSize: "220% 220%", boxShadow: "0 16px 38px rgba(0,0,0,0.6)" }}
+    >
+      <div
+        className="relative flex h-full w-full flex-col items-center overflow-hidden rounded-[14px]"
+        style={{
+          background: "radial-gradient(circle at 50% 32%, #1b2650 0%, #0a0f24 62%, #05070f 100%)",
+          boxShadow: "inset 0 0 0 2px rgba(255,243,176,0.55), inset 0 0 46px rgba(0,0,0,0.55)",
+        }}
+      >
+        <div className="relative mt-[15%] flex items-center justify-center" style={{ width: "62%", aspectRatio: "1" }}>
+          <div
+            className="absolute inset-0 rounded-full"
+            style={{
+              border: `2px solid ${rc}`,
+              background: `repeating-conic-gradient(from 0deg, ${rc}55 0deg 6deg, transparent 6deg 18deg)`,
+              boxShadow: `0 0 18px ${rc}66, inset 0 0 18px ${rc}44`,
+            }}
+          />
+          <div
+            className="absolute rounded-full"
+            style={{ inset: "13%", border: `1.5px dashed ${rc}99` }}
+          />
+          <div className="absolute rounded-full" style={{ inset: "27%", border: `1.5px solid ${rc}` }} />
+          <div
+            style={{
+              width: "16%",
+              aspectRatio: "1",
+              transform: "rotate(45deg)",
+              background: `linear-gradient(135deg, #ffffff, ${rc})`,
+              boxShadow: `0 0 14px ${rc}`,
+              borderRadius: 3,
+            }}
+          />
+        </div>
+        <p className="font-dot mt-[7%] text-[17px] tracking-widest text-white" style={{ textShadow: `0 0 10px ${rc}` }}>
+          ネームドットアリーナ
+        </p>
+        <p className="mt-1.5 text-[11.5px] font-bold" style={{ color: rc }}>
+          {RARITY_LABEL[fighter.rarity]}　{fighter.name}
+        </p>
+        <div className="mb-[6%] mt-auto flex flex-col items-center gap-1.5">
+          <div className="rounded-lg bg-white p-1.5" style={{ lineHeight: 0 }}>
+            <QRCode value={code} size={62} />
+          </div>
+          <p className="text-[9.5px] text-[#7d8db0]">
+            コード召喚{typeof serialNo === "number" ? ` ・ No.${String(serialNo).padStart(4, "0")}` : ""}
+          </p>
+        </div>
+        {/* the back catches the same light, mirrored */}
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background: `radial-gradient(480px circle at ${100 - glareGx}% ${tilt.gy}%, rgba(255,255,255,0.4), rgba(255,255,255,0.08) 38%, transparent 62%)`,
+            mixBlendMode: "overlay",
+            opacity: glareOn || Math.abs(flipDeg) === 180 ? 0.9 : 0,
+            transition: "opacity 0.3s",
+          }}
+        />
+        {/* the back wears the same paper tooth and coat
+            sheen as the front, so the stock feels identical
+            on both sides */}
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            opacity: 0.05,
+            mixBlendMode: "overlay",
+            backgroundImage:
+              "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E\")",
+            backgroundSize: "140px 140px",
+          }}
+        />
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(205deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.03) 32%, transparent 55%, rgba(0,0,0,0.12) 100%)",
+          }}
+        />
+      </div>
+    </div>
+  );
+
+  // アイテムカード: like a monster card, the dot
+  // illustration fills the whole face. The name runs
+  // vertically down the right side over a dark plate, a
+  // slim effect strip hugs the bottom edge, and the QR
+  // exchange code rides the top-right corner. Only the
+  // name and the effect are carried — item cards wear no
+  // epithet, no HP, no stats, no skills: an item is not a
+  // fighter. The
+  // art comes only from ITEM_ART (never a generated or
+  // monster illustration); an item without a dedicated
+  // illustration wears a gold gem over a dark burst.
+  if (fighter.classId === "item") {
+    const fx = itemEffectFor(fighter.name);
+    const itemArt = ITEM_ART[fighter.name];
+    const fs = compact ? 0.62 : 1;
+    const megaTarget =
+      fx.kind === "megaX"
+        ? "リザードン → メガリザードンX"
+        : fx.kind === "megaY"
+          ? "リザードン → メガリザードンY"
+          : fx.kind === "megaB"
+            ? "カメックス → メガカメックス"
+            : fx.kind === "megaV"
+              ? "フシギバナ → メガフシギバナ"
+              : fx.kind === "megaA"
+                ? "タブンネ → メガタブンネ"
+                : fx.kind === "megaS"
+                  ? "スピアー → メガスピアー"
+                  : fx.kind === "megaP"
+                    ? "ピジョット → メガピジョット"
+                    : fx.kind === "megaRX"
+                      ? "ライチュウ → メガライチュウX"
+                      : fx.kind === "megaRY"
+                        ? "ライチュウ → メガライチュウY"
+                        : fx.kind === "megaC"
+                          ? "ピクシー → メガピクシー"
+                          : fx.kind === "megaVB"
+                            ? "ウツボット → メガウツボット"
+                            : fx.kind === "megaAK"
+                              ? "フーディン → メガフーディン"
+                              : fx.kind === "megaG"
+                                ? "ゲンガー → メガゲンガー"
+                                : fx.kind === "megaST"
+                                  ? "スターミー → メガスターミー"
+                                  : fx.kind === "megaGY"
+                                    ? "ギャラドス → メガギャラドス"
+                                    : fx.kind === "megaAE"
+                                      ? "プテラ → メガプテラ"
+                                      : fx.kind === "megaMX"
+                                        ? "ミュウツー → メガミュウツーX"
+                                        : fx.kind === "megaMY"
+                                          ? "ミュウツー → メガミュウツーY"
+                                          : fx.kind === "megaPN"
+                                            ? "カイロス → メガカイロス"
+                                            : fx.kind === "megaMG"
+                                              ? "メガニウム → メガメガニウム"
+                                              : fx.kind === "megaFR"
+                                                ? "オーダイル → メガオーダイル"
+                                                : fx.kind === "megaAM"
+                                                  ? "デンリュウ → メガデンリュウ"
+                                                  : fx.kind === "megaSX"
+                                                    ? "ハガネール → メガハガネール"
+                                                    : fx.kind === "megaSZ"
+                                                      ? "ハッサム → メガハッサム"
+                                                      : fx.kind === "megaHR"
+                                                        ? "ヘラクロス → メガヘラクロス"
+                                                        : fx.kind === "megaSK"
+                                                          ? "エアームド → メガエアームド"
+                                                          : null;
+    const nameFs =
+      (fighter.name.length > 10 ? 15 : fighter.name.length > 7 ? 19 : 24) * fs + (compact ? 2 : 0);
+    return (
+      <>
+        <div>
+          <div
+            className="relative rounded-[18px]"
+            onContextMenu={(e) => e.preventDefault()}
+            style={{
+              userSelect: "none",
+              WebkitUserSelect: "none",
+              WebkitTouchCallout: "none",
+              padding: compact ? 4 : 7,
+              background:
+                "linear-gradient(115deg,#f7d774,#d9a91f,#fff3b0,#b8860b,#f4c92f,#f7d774)",
+              backgroundSize: "220% 220%",
+              boxShadow:
+                "1.5px 2px 0 -0.5px rgba(12,12,20,0.55), 3px 4.5px 0 -0.5px rgba(12,12,20,0.30), 0 16px 38px rgba(0,0,0,0.6), 0 6px 26px rgba(244,201,47,0.40), 0 0 18px rgba(244,201,47,0.28), 0 0 0 1px rgba(255,255,255,0.30), 0 2px 8px rgba(0,0,0,0.6), inset 1px 0 0 rgba(255,255,255,0.28), inset -1px 0 0 rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.65), inset 0 -2px 0 rgba(0,0,0,0.38)",
+            }}
+          >
+            {([0, 1, 2, 3] as const).map((i) => (
+              <span
+                key={i}
+                aria-hidden="true"
+                className="pointer-events-none absolute"
+                style={{
+                  zIndex: 5,
+                  width: compact ? 5 : 8,
+                  height: compact ? 5 : 8,
+                  top: i < 2 ? (compact ? 1 : 2) : undefined,
+                  bottom: i >= 2 ? (compact ? 1 : 2) : undefined,
+                  left: i % 2 === 0 ? (compact ? 1 : 2) : undefined,
+                  right: i % 2 === 1 ? (compact ? 1 : 2) : undefined,
+                  transform: "rotate(45deg)",
+                  borderRadius: 1.5,
+                  background:
+                    "radial-gradient(circle at 35% 30%, #ffffff 0%, #f4c92f 58%, rgba(0,0,0,0.55) 100%)",
+                  border: "1px solid rgba(0,0,0,0.5)",
+                  boxShadow: "0 0 6px rgba(244,201,47,0.7), inset 0 0 2px rgba(255,255,255,0.8)",
+                      }}
+              />
+            ))}
+            {/* frame stock texture over the gold frame band */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 rounded-[18px]"
+              style={{
+                backgroundImage:
+                  "linear-gradient(155deg, rgba(255,255,255,0.38) 0%, rgba(255,255,255,0.08) 30%, transparent 52%, rgba(0,0,0,0.14) 82%, rgba(0,0,0,0.24) 100%), repeating-linear-gradient(45deg, rgba(255,255,255,0.20) 0 1px, transparent 1px 5px), repeating-linear-gradient(-45deg, rgba(0,0,0,0.16) 0 1px, transparent 1px 5px)",
+                boxShadow:
+                  "inset 0 1px 0 rgba(255,255,255,0.75), inset 0 -2px 3px rgba(0,0,0,0.45), inset 1px 0 2px rgba(255,255,255,0.35), inset -1px 0 2px rgba(0,0,0,0.35)",
+              }}
+            />
+            <div
+              className="relative w-full overflow-hidden rounded-[14px]"
+              style={{
+                aspectRatio: "5 / 7",
+                background: "linear-gradient(175deg, #2a1c05 0%, #171006 55%, #0d0903 100%)",
+                boxShadow:
+                  "inset 0 0 0 2.5px rgba(255,243,176,0.85), inset 0 0 0 4.5px rgba(0,0,0,0.45), inset 0 0 0 6px rgba(255,243,176,0.45), inset 0 0 0 8px rgba(0,0,0,0.32), inset 0 0 46px rgba(0,0,0,0.55)",
+              }}
+            >
+              {itemArt ? (
+                <img
+                  src={itemArt.src}
+                  alt=""
+                  className="absolute inset-0 h-full w-full object-cover"
+                  style={{ objectPosition: itemArt.objectPosition }}
+                />
+              ) : (
+                <>
+                  <div
+                    className="pointer-events-none absolute inset-0"
+                    style={{
+                      background:
+                        "radial-gradient(circle at 50% 36%, rgba(244,201,47,0.42) 0%, transparent 60%), repeating-linear-gradient(115deg, rgba(244,201,47,0.10) 0 14px, transparent 14px 28px)",
+                    }}
+                  />
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      position: "absolute",
+                      left: "50%",
+                      top: "33%",
+                      width: "32%",
+                      aspectRatio: "1",
+                      transform: "translate(-50%, -50%) rotate(45deg)",
+                      borderRadius: "18%",
+                      background: "linear-gradient(135deg, #fff7cc, #f4c92f 45%, #b8860b)",
+                      boxShadow:
+                        "0 0 34px rgba(244,201,47,0.85), inset 0 0 14px rgba(255,255,255,0.7)",
+                    }}
+                  />
+                </>
+              )}
+              {/* legibility scrims over the full-bleed art */}
+              <div
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(180deg, rgba(10,6,0,0.40) 0%, transparent 26%, transparent 52%, rgba(10,6,0,0.80) 100%)",
+                }}
+              />
+              {/* top row: the item chip and the QR code */}
+              <div
+                className="absolute inset-x-0 top-0 flex items-start justify-between"
+                style={{ padding: compact ? 6 : 10, zIndex: 3 }}
+              >
+                <span
+                  className="font-dot rounded-full px-3 py-0.5"
+                  style={{
+                    fontSize: 11 * fs + 4,
+                    letterSpacing: "0.3em",
+                    color: "#2a1c00",
+                    background: "linear-gradient(180deg, #ffe98a, #f4c92f)",
+                    boxShadow: "0 2px 8px rgba(0,0,0,0.5)",
+                  }}
+                >
+                  アイテム
+                </span>
+                {compact ? (
+                  <div
+                    className="rounded-[4px] bg-white"
+                    style={{ padding: 2, lineHeight: 0 }}
+                    aria-hidden="true"
+                  >
+                    <QRCode value={code} size={18} />
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    aria-label={`${fighter.name}のQRコードを大きく表示`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setQrOpen(true);
+                    }}
+                    className="rounded-[6px] bg-white"
+                    style={{ padding: 2, lineHeight: 0, minHeight: 0, cursor: "pointer" }}
+                  >
+                    <QRCode value={code} size={36} />
+                  </button>
+                )}
+              </div>
+              {/* vertical name plate down the right edge */}
+              <div
+                className="absolute flex"
+                style={{
+                  right: compact ? 4 : 8,
+                  top: compact ? 42 : 62,
+                  bottom: compact ? 74 : 108,
+                  zIndex: 3,
+                  padding: compact ? "3px 2px" : "7px 5px",
+                  borderRadius: 8,
+                  background:
+                    "linear-gradient(270deg, rgba(4,6,16,0.66) 0%, rgba(4,6,16,0.42) 74%, rgba(4,6,16,0) 100%)",
+                  borderLeft: "2px dotted rgba(232,195,58,0.55)",
+                }}
+              >
+                <span
+                  className="font-dot"
+                  style={{
+                    writingMode: "vertical-rl",
+                    whiteSpace: "nowrap",
+                    fontSize: nameFs,
+                    lineHeight: 1.05,
+                    letterSpacing: "0.04em",
+                    color: "#ffffff",
+                    textShadow:
+                      "0 0 4px #000, 2px 0 0 #000, -2px 0 0 #000, 0 2px 0 #000, 0 -2px 0 #000, 2px 2px 0 #000, -2px 2px 0 #000, 2px -2px 0 #000, -2px -2px 0 #000",
+                  }}
+                >
+                  {fighter.name}
+                </span>
+              </div>
+              {/* bottom: a slim effect strip hugging the lower
+                  edge — item cards wear no epithet, and the
+                  effect stays small and out of the art's way:
+                  a tiny 効果 chip and the effect name on one
+                  line, the description in small type under it. */}
+              <div
+                className="absolute inset-x-0 bottom-0"
+                style={{ padding: compact ? 4 : 6, zIndex: 3 }}
+              >
+                <div
+                  className="rounded-lg px-[4%] py-[2%]"
+                  style={{
+                    background: "linear-gradient(180deg, rgba(24,17,4,0.88), rgba(13,9,2,0.92))",
+                    border: "1px solid rgba(244,201,47,0.55)",
+                    boxShadow: "inset 0 1px 0 rgba(255,255,255,0.12)",
+                  }}
+                >
+                  <p className="flex items-baseline justify-center gap-1.5" style={{ lineHeight: 1.25 }}>
+                    <span
+                      className="font-dot shrink-0 rounded-sm px-1"
+                      style={{
+                        fontSize: 8.5 * fs + 2,
+                        letterSpacing: "0.18em",
+                        color: "#2a1c00",
+                        background: "linear-gradient(180deg, #ffe98a, #f4c92f)",
+                      }}
+                    >
+                      効果
+                    </span>
+                    <span className="font-bold text-white" style={{ fontSize: 11.5 * fs + 2.5 }}>
+                      {fx.label}
+                    </span>
+                    {megaTarget && (
+                      <span className="font-bold" style={{ fontSize: 9.5 * fs + 2, color: "#9adcff" }}>
+                        {megaTarget}
+                      </span>
+                    )}
+                  </p>
+                  <p className="mt-0.5 text-center leading-snug" style={{ fontSize: 9.5 * fs + 2, color: "#ddd2ab" }}>
+                    {fx.desc}
+                  </p>
+                </div>
+              </div>
+              {/* the same lamination coat and paper tooth as
+                  the monster cards, so item stock feels like
+                  the same physical card */}
+              <div
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(155deg, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0.07) 30%, transparent 52%, rgba(255,255,255,0.05) 68%, rgba(0,0,0,0.12) 88%, rgba(0,0,0,0.20) 100%)",
+                }}
+              />
+              <div
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  opacity: 0.055,
+                  mixBlendMode: "overlay",
+                  backgroundImage:
+                    "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E\")",
+                  backgroundSize: "140px 140px",
+                }}
+              />
+            </div>
+          </div>
+        </div>
+        {qrOpen && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 shell-pb-4"
+            role="dialog"
+            aria-label={`${fighter.name}のQRコード`}
+            onClick={() => setQrOpen(false)}
+          >
+            <div
+              className="w-full max-w-sm rounded-2xl bg-[#101736] px-4 py-4 text-center"
+              style={{ border: "1px solid #26336b" }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <p className="font-dot text-[18px] text-white">{fighter.name}</p>
+              <div className="mx-auto mt-3 w-fit rounded-xl bg-white p-3" style={{ lineHeight: 0 }}>
+                <QRCode value={code} size={232} />
+              </div>
+              <p
+                className="mx-auto mt-3 max-h-20 max-w-full select-all overflow-y-auto break-all text-left font-dot text-[10px] leading-relaxed text-[#7d8db0]"
+                aria-label="カードコード"
+              >
+                {code}
+              </p>
+              <button
+                type="button"
+                onClick={() => setQrOpen(false)}
+                className="mt-3 min-h-[44px] w-full rounded-xl bg-[#1d2c5c] text-[15px] font-bold text-white"
+              >
+                閉じる
+              </button>
+            </div>
+          </div>
+        )}
+      </>
+    );
+  }
+
+
+  if (compact) return <div>{frame}</div>;
+  // PNG capture: the front face alone, flat — never the flip
+  // stage, whose back face html-to-image would mirror over it.
+  if (still) return <div>{frame}</div>;
+  return (
+    <>
+    {/* Wide viewing stage: generous padding around the card and a longer
+        perspective, so the 3D-tilted card (plus its shadow) stays fully
+        inside the frame at any angle instead of being clipped at the edges.
+        Only the illustration inside the card bobs (see .card-bob on the
+        art layers in the frame); the card itself never moves. */}
+    <div
+      className="card-stage"
+      style={{
+        perspective: 1600,
+        padding: tight ? "10px 4px 14px 48px" : "36px 32px 40px",
+        overflow: "visible",
+      }}
+    >
+      <div
+        ref={tiltRef}
+        role="img"
+        aria-label={`${fighter.name}のカード。ドラッグで角度を変えて眺められ、長押ししてスワイプすると裏返る`}
+        onClick={() => {
+          // A flip swipe ends in a click event: swallow it so
+          // the card does not also toggle its panels.
+          if (Date.now() - suppressClickRef.current < 350) return;
+          // A tap on the card face first closes an open skill
+          // detail panel; otherwise it toggles the ability panel.
+          if (skillDetail !== null) {
+            setSkillDetail(null);
+            return;
+          }
+          // てーん has no detail dialog anywhere (collection,
+          // summon result, card detail): its only ability action
+          // is the YouTube anchor chip on the card face.
+          if (fighter.abilityName && fighter.abilityName !== "てーん") setAbilityOpen((o) => !o);
+        }}
+        onPointerDown={onCardPointerDown}
+        onPointerMove={onCardPointerMove}
+        onPointerLeave={onCardPointerEnd}
+        onPointerUp={onCardPointerEnd}
+        onPointerCancel={onCardPointerEnd}
+        onContextMenu={(e) => e.preventDefault()}
+        style={{
+          userSelect: "none",
+          WebkitUserSelect: "none",
+          WebkitTouchCallout: "none",
+          cursor: flipDrag ? "grabbing" : "grab",
+          transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry + flipDeg}deg) scale(${flipDrag ? 1 : pressed ? 0.96 : tilt.active ? 0.98 : 1})`,
+          transition: flipDrag ? "none" : tilt.active ? "transform 0.07s linear" : "transform 0.55s cubic-bezier(0.25, 1, 0.35, 1)",
+          transformStyle: "preserve-3d",
+          touchAction: "pan-y",
+        }}
+      >
+        <div style={{ position: "relative", transformStyle: "preserve-3d" }}>
+          <div
+            style={{
+              backfaceVisibility: "hidden",
+              WebkitBackfaceVisibility: "hidden",
+              transform: "translateZ(2.5px)",
+            }}
+          >
+            {frame}
+          </div>
+          {/* The card's edge: three strata of card stock
+              sandwiched between the faces — a pale paper core
+              with hairline lamination seams — so at any
+              glancing angle the card has real thickness
+              instead of two planes stuck back to back. */}
+          {[1.25, 0, -1.25].map((z) => (
+            <div
+              key={z}
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
+              style={{
+                borderRadius: 18,
+                transform: `translateZ(${z}px)`,
+                background:
+                  "repeating-linear-gradient(180deg, rgba(30,26,18,0.20) 0 1px, transparent 1px 3px), linear-gradient(180deg, #efe9d6 0%, #d9d2ba 30%, #a8a189 55%, #ddd5bd 80%, #8f8875 100%)",
+                boxShadow: "inset 0 0 0 1px rgba(20,16,8,0.5)",
+              }}
+            />
+          ))}
+          <div
+            aria-hidden={Math.abs(flipDeg) < 90}
+            style={{
+              position: "absolute",
+              inset: 0,
+              transform: "rotateY(180deg) translateZ(2.5px)",
+              backfaceVisibility: "hidden",
+              WebkitBackfaceVisibility: "hidden",
+              pointerEvents: "none",
+            }}
+          >
+            {backFace}
+          </div>
+        </div>
+      </div>
+    </div>
+    {qrOpen && (
+      <div
+        className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 shell-pb-4"
+        role="dialog"
+        aria-label={`${fighter.name}のQRコード`}
+        onClick={() => setQrOpen(false)}
+      >
+        <div
+          className="w-full max-w-sm rounded-2xl bg-[#101736] px-4 py-4 text-center"
+          style={{ border: "1px solid #26336b" }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <p className="font-dot text-[18px] text-white">{fighter.name}</p>
+          <div className="mx-auto mt-3 w-fit rounded-xl bg-white p-3" style={{ lineHeight: 0 }}>
+            <QRCode value={code} size={232} />
+          </div>
+          <p
+            className="mx-auto mt-3 max-h-20 max-w-full select-all overflow-y-auto break-all text-left font-dot text-[10px] leading-relaxed text-[#7d8db0]"
+            aria-label="カードコード"
+          >
+            {code}
+          </p>
+          <button
+            type="button"
+            onClick={() => setQrOpen(false)}
+            className="mt-3 min-h-[44px] w-full rounded-xl bg-[#1d2c5c] text-[15px] font-bold text-white"
+          >
+            閉じる
+          </button>
+        </div>
+      </div>
+    )}
+    </>
+  );
+}
