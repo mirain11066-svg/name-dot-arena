@@ -27,6 +27,16 @@ import { SUMMON_NAME_COLLISIONS } from "./collisions";
 import { DATA_STATS } from "./data-stats";
 import { CHECK_SUMMARY } from "./check-summary";
 import { onlineActions } from "./online";
+import {
+  CAMPAIGN_DEFS,
+  LIMITED_CARD,
+  MAIL_DEFS,
+  findPassword,
+  isLimitedCardName,
+  mailPresentKey,
+  mailReadKey,
+  passwordKey,
+} from "./extras";
 
 const appearanceSchema = z.object({
   species: z.string().optional(),
@@ -1869,41 +1879,109 @@ async function upgradeToFixed(ctx: Ctx, row: CardRow): Promise<CardRow> {
 // under the card, returning the updated row. Fixed characters
 // carry built-in art and rows that already have art are
 // returned untouched, so the same name always shows the same
-// picture. Used by generateCardArt only: generateCard
-// deliberately does NOT wait for this — image generation
-// dominated the summon's whole runtime, which is what made
-// original summons feel so slow. The client fires
-// generateCardArt in the background the moment a summon
-// returns, and the card face waits in its art-pending state
-// (never the procedural placeholder sprite) until the real
-// picture lands and swaps in.
+// picture. The client reveal waits for this to complete
+// (ensureIllustration in client/src/real-art.ts) — the card
+// is output only once the real picture exists and has
+// loaded, never with a placeholder or procedural scene
+// (player rule 2026-12-15).
+//
+// Inside Muse the picture is AI-generated on the game's own
+// channel. On the standalone server (GitHub Pages build with
+// a free server connected) there is no Muse channel, so the
+// same prompt goes to the free Pollinations image service
+// and the finished bytes are stored as a blob — a real
+// generated illustration there too, waited out through its
+// anonymous rate limit (about one new image per 45 seconds
+// per IP) instead of ever faking one.
 async function generateAndStoreArt(ctx: Ctx, row: CardRow): Promise<CardRow> {
   if (row.artBlobKey) return row;
   const fixed = generateFromName(row.name);
-  if (fixed.appearance.species) return row;
+  if (row.classId !== "item" && fixed.appearance.species) return row;
   const db = ctx.db<typeof schema>();
   const appearance = JSON.parse(row.appearance) as GeneratedCard["appearance"];
-  const prompt = artPromptForCard({
-    name: row.name,
-    epithet: row.epithet,
-    elementId: row.elementId,
-    appearance,
-  });
-  // Outside Muse (the standalone free server — see GITHUB.md)
-  // there is no image generation: the card simply keeps its
-  // art-pending face instead of the summon failing.
-  let media: { blobKey: string };
+  const prompt =
+    row.classId === "item"
+      ? [
+          "Ultra-detailed pixel art (dot art) trading-card illustration, one single full-bleed vertical scene.",
+          `The subject is a magical item called "${row.name}" (${row.epithet}), shown large and glowing in the center.`,
+          "Read the meaning of that Japanese name and let the item's design express it.",
+          "The background is a rich fantasy place that fits the item and fills the entire frame edge to edge.",
+          "Exactly one item, appearing once only, fully opaque, no transparency, no empty margins, no text, no letters, no numbers, no logos, no watermark, no card frame, no border.",
+          "High resolution, crisp detailed dot art, vibrant colors.",
+        ].join(" ")
+      : artPromptForCard({
+          name: row.name,
+          epithet: row.epithet,
+          elementId: row.elementId,
+          appearance,
+        });
+  let blobKey: string | null = null;
   try {
-    media = await ctx.tool.generate_media(prompt, { orientation: "portrait" });
-  } catch {
-    return row;
+    const media = await ctx.tool.generate_media(prompt, { orientation: "portrait" });
+    blobKey = media.blobKey;
+  } catch (e) {
+    // Only the standalone server's "no Muse channel" answer
+    // falls through to the free image service; a transient
+    // Muse generation failure returns the row untouched so
+    // the client retries the real generation.
+    const message = e instanceof Error ? e.message : "";
+    if (!message.includes("only available inside Muse")) return row;
+    blobKey = await generateArtViaFreeService(ctx, row, prompt);
+    if (!blobKey) return row;
   }
   const updated = await db
     .update(schema.cards)
-    .set({ artBlobKey: media.blobKey })
+    .set({ artBlobKey: blobKey })
     .where(eq(schema.cards.id, row.id))
     .returning();
   return updated[0] ?? row;
+}
+
+// Standalone-server illustration generation through the free
+// Pollinations image service (no key). Waits out its
+// anonymous rate limit via Retry-After and stores the
+// finished JPEG bytes as a blob, so the card owns its
+// picture. Returns null only after repeated failures; the
+// client then retries rather than showing a fake.
+async function generateArtViaFreeService(
+  ctx: Ctx,
+  row: CardRow,
+  prompt: string,
+): Promise<string | null> {
+  let seed = 0x811c9dc5;
+  for (let i = 0; i < row.name.length; i++) {
+    seed ^= row.name.charCodeAt(i);
+    seed = Math.imul(seed, 0x01000193);
+  }
+  const url =
+    `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}` +
+    `?width=640&height=896&seed=${(seed >>> 0) % 1_000_000}&nologo=true`;
+  for (let attempt = 0; attempt < 6; attempt++) {
+    try {
+      const res = await fetch(url);
+      if (res.status === 429 || res.status === 402) {
+        const retryAfter = Number(res.headers.get("retry-after"));
+        const waitMs =
+          Number.isFinite(retryAfter) && retryAfter > 0
+            ? Math.min(90, Math.ceil(retryAfter) + 2) * 1000
+            : 47_000;
+        if (attempt < 5) await new Promise((r) => setTimeout(r, waitMs));
+        continue;
+      }
+      if (!res.ok) throw new Error(`image service ${res.status}`);
+      const bytes = new Uint8Array(await res.arrayBuffer());
+      const contentType = res.headers.get("content-type") ?? "";
+      if (!contentType.startsWith("image/") || bytes.length < 8_000) {
+        throw new Error("image service returned no picture");
+      }
+      const key = `generated-art/${row.id}-${(seed >>> 0).toString(36)}.jpg`;
+      await ctx.blobs.put(key, bytes, { contentType: "image/jpeg" });
+      return key;
+    } catch {
+      if (attempt < 5) await new Promise((r) => setTimeout(r, 8_000));
+    }
+  }
+  return null;
 }
 
 const resetResponse = z.object({ ok: z.literal(true) });
@@ -1996,6 +2074,17 @@ const dataStatsResponse = z.object({
 const CP_BY_RARITY: Record<string, number> = {
   normal: 10, rare: 20, super: 40, ultra: 80, legend: 150, sp: 200, splr: 500,
 };
+async function awardCpAmount(ctx: Ctx, cp: number): Promise<number> {
+  const db = ctx.db<typeof schema>();
+  const prof = await db.select().from(schema.profile).limit(1);
+  if (prof[0]) {
+    await db.update(schema.profile).set({ coins: sql`${schema.profile.coins} + ${cp}` }).where(eq(schema.profile.id, 1));
+  } else {
+    await db.insert(schema.profile).values({ id: 1, coins: cp });
+  }
+  return cp;
+}
+
 async function awardCp(ctx: Ctx, rarity: string): Promise<number> {
   const cp = CP_BY_RARITY[rarity] ?? 10;
   const db = ctx.db<typeof schema>();
@@ -2289,6 +2378,14 @@ export const Actions = {
       // an alias summon finds the card already owned instead of
       // adding a second copy under the alias.
       const name = canonicalNameFor(args.name);
+      // The あいことば limited card is not obtainable by name
+      // summoning (player rule 2026-12-15): its name is
+      // refused here, owned or not — the password is the
+      // only door. (An already-owned copy stays in the
+      // collection as usual.)
+      if (isLimitedCardName(name) || isLimitedCardName(args.name)) {
+        throw new Error("そのカードはあいことば限定だよ。その他→あいことばから入力してね");
+      }
       const existing = await db
         .select()
         .from(schema.cards)
@@ -2520,10 +2617,10 @@ export const Actions = {
         .limit(1);
       const row = rows[0];
       if (!row) throw new Error("カードが見つかりません");
-      // Item cards never carry a generated illustration: their
-      // face shows the built-in item art (or the gold gem), so
-      // a monster picture must never be made or stored for one.
-      if (row.classId === "item") return { artUrl: null };
+      // Item cards with catalog art never reach here (the
+      // client gate returns first); an item without catalog
+      // art gets a real generated illustration of the item
+      // itself, awaited the same way — never a stand-in.
       // A Pokémon-human card whose bundled illustration
       // has been mirrored into storage serves that picture.
       if (row.artBlobKey?.startsWith(BUNDLED_ART_KEY_PREFIX)) {
@@ -2533,7 +2630,7 @@ export const Actions = {
       // art, so there is nothing to generate for them — and a stale
       // generated picture stored earlier must never shadow it.
       const fixed = generateFromName(row.name);
-      if (fixed.appearance.species) return { artUrl: null };
+      if (row.classId !== "item" && fixed.appearance.species) return { artUrl: null };
       if (row.artBlobKey) return { artUrl: await ctx.blobs.getUrl(row.artBlobKey) };
       const withArt = await generateAndStoreArt(ctx, row);
       if (!withArt.artBlobKey) return { artUrl: null };
@@ -2556,6 +2653,11 @@ export const Actions = {
       const f = args.card;
       const name = f.name.trim();
       if (!name) throw new Error("コードが正しくありません");
+      // The あいことば limited card cannot be copied in by
+      // code either; the password is the only door.
+      if (isLimitedCardName(name)) {
+        throw new Error("そのカードはあいことば限定だよ");
+      }
       const existing = await db
         .select()
         .from(schema.cards)
@@ -3112,6 +3214,175 @@ export const Actions = {
         coins: updated[0]?.coins ?? prof.coins + coinsGained,
         coinsGained,
         rank,
+      };
+    },
+  }),
+
+  // ---- その他 hub: メール / あいことば / キャンペーン ----
+  // Definitions live in extras.ts, shared with the GitHub
+  // Pages browser-local backend. Read / claimed / redeemed
+  // state rides quest_claims keys (mail-read:*, mail-present:*,
+  // password:*), so no extra table is needed.
+  listMail: defineAction({
+    description:
+      "Lists the operator mail （その他→メール: notices and CP presents, with read/claimed state) and the running campaigns （その他→キャンペーン, with whether their password reward was already redeemed).",
+    request: z.object({}),
+    response: z.object({
+      mails: z.array(
+        z.object({
+          id: z.string(),
+          title: z.string(),
+          body: z.string(),
+          presentCp: z.number(),
+          dateLabel: z.string(),
+          read: z.boolean(),
+          presentClaimed: z.boolean(),
+        }),
+      ),
+      campaigns: z.array(
+        z.object({
+          id: z.string(),
+          title: z.string(),
+          body: z.string(),
+          periodLabel: z.string(),
+          passwordId: z.string().nullable(),
+          redeemed: z.boolean(),
+        }),
+      ),
+    }),
+    async handler(ctx) {
+      const claimed = await claimedQuestKeys(ctx);
+      return {
+        mails: MAIL_DEFS.map((mail) => ({
+          id: mail.id,
+          title: mail.title,
+          body: mail.body,
+          presentCp: mail.presentCp,
+          dateLabel: mail.dateLabel,
+          read: claimed.has(mailReadKey(mail.id)),
+          presentClaimed: claimed.has(mailPresentKey(mail.id)),
+        })),
+        campaigns: CAMPAIGN_DEFS.map((campaign) => ({
+          id: campaign.id,
+          title: campaign.title,
+          body: campaign.body,
+          periodLabel: campaign.periodLabel,
+          passwordId: campaign.passwordId,
+          redeemed: campaign.passwordId
+            ? claimed.has(passwordKey(campaign.passwordId))
+            : false,
+        })),
+      };
+    },
+  }),
+
+  markMailRead: defineAction({
+    description: "Marks one operator mail as read.",
+    request: z.object({ mailId: z.string().min(1).max(64) }),
+    response: z.object({ ok: z.literal(true) }),
+    async handler(ctx, args): Promise<{ ok: true }> {
+      if (!MAIL_DEFS.some((m) => m.id === args.mailId)) {
+        throw new Error("そのメールはない");
+      }
+      const db = ctx.db<typeof schema>();
+      await db
+        .insert(schema.questClaims)
+        .values({ questKey: mailReadKey(args.mailId) })
+        .onConflictDoNothing();
+      ctx.invalidateQueries();
+      return { ok: true };
+    },
+  }),
+
+  claimMailPresent: defineAction({
+    description:
+      "Claims the CP present attached to one operator mail (once per mail) and pays it into the wallet.",
+    request: z.object({ mailId: z.string().min(1).max(64) }),
+    response: z.object({ ok: z.literal(true), cpGained: z.number() }),
+    async handler(ctx, args): Promise<{ ok: true; cpGained: number }> {
+      const mail = MAIL_DEFS.find((m) => m.id === args.mailId);
+      if (!mail || mail.presentCp <= 0) throw new Error("そのメールにプレゼントはない");
+      const claimed = await claimedQuestKeys(ctx);
+      if (claimed.has(mailPresentKey(mail.id))) {
+        throw new Error("もう受け取っている");
+      }
+      const db = ctx.db<typeof schema>();
+      await db
+        .insert(schema.questClaims)
+        .values({ questKey: mailPresentKey(mail.id) })
+        .onConflictDoNothing();
+      await db
+        .insert(schema.questClaims)
+        .values({ questKey: mailReadKey(mail.id) })
+        .onConflictDoNothing();
+      const cpGained = await awardCpAmount(ctx, mail.presentCp);
+      ctx.invalidateQueries();
+      return { ok: true, cpGained };
+    },
+  }),
+
+  redeemPassword: defineAction({
+    description:
+      "Redeems an あいことば password: pays its CP present, or adds the password-only limited card (which name summoning and code summoning can never produce) to the collection. Each password pays out once; redeeming the limited-card password again returns the owned card.",
+    request: z.object({ password: z.string().trim().min(1).max(48) }),
+    response: z.object({
+      rewardLabel: z.string(),
+      cpGained: z.number(),
+      alreadyOwned: z.boolean(),
+      card: cardSchema.nullable(),
+    }),
+    async handler(ctx, args) {
+      const def = findPassword(args.password);
+      if (!def) throw new Error("あいことばが合わなかった");
+      const db = ctx.db<typeof schema>();
+      const claimed = await claimedQuestKeys(ctx);
+      const alreadyRedeemed = claimed.has(passwordKey(def.id));
+      if (def.limitedCard) {
+        const existing = await db
+          .select()
+          .from(schema.cards)
+          .where(eq(schema.cards.name, LIMITED_CARD.name))
+          .limit(1);
+        if (existing[0]) {
+          return {
+            rewardLabel: def.rewardLabel,
+            cpGained: 0,
+            alreadyOwned: true,
+            card: await toCard(ctx, existing[0]),
+          };
+        }
+        const row = await insertGenerated(ctx, LIMITED_CARD);
+        await db
+          .insert(schema.questClaims)
+          .values({ questKey: passwordKey(def.id) })
+          .onConflictDoNothing();
+        ctx.invalidateQueries();
+        return {
+          rewardLabel: def.rewardLabel,
+          cpGained: 0,
+          alreadyOwned: false,
+          card: await toCard(ctx, row),
+        };
+      }
+      if (alreadyRedeemed) {
+        return {
+          rewardLabel: def.rewardLabel,
+          cpGained: 0,
+          alreadyOwned: true,
+          card: null,
+        };
+      }
+      await db
+        .insert(schema.questClaims)
+        .values({ questKey: passwordKey(def.id) })
+        .onConflictDoNothing();
+      const cpGained = await awardCpAmount(ctx, def.cp);
+      ctx.invalidateQueries();
+      return {
+        rewardLabel: def.rewardLabel,
+        cpGained,
+        alreadyOwned: false,
+        card: null,
       };
     },
   }),
