@@ -60,6 +60,7 @@ export function getSoundSettings(): SoundSettings {
 }
 
 let masterBus: GainNode | null = null;
+let spectrumNode: AnalyserNode | null = null;
 let musicBus: GainNode | null = null;
 let seBusNode: GainNode | null = null;
 
@@ -80,6 +81,23 @@ function ensureBuses(ctx: AudioContext): void {
 export function seBus(ctx: AudioContext): GainNode {
   ensureBuses(ctx);
   return seBusNode ?? ctx.destination as unknown as GainNode;
+}
+
+// Tap on the master bus for the PC-only battle spectrum
+// visualizer （音の縦グラフ, player request 2026-12-16:
+// PC版のみ、スマホには入れない). The analyser only
+// listens — it is never connected to the destination, so
+// it cannot colour or double the sound.
+export function spectrumAnalyser(): AnalyserNode | null {
+  const ctx = audioCtx();
+  if (!ctx || !masterBus) return null;
+  if (!spectrumNode) {
+    spectrumNode = ctx.createAnalyser();
+    spectrumNode.fftSize = 256;
+    spectrumNode.smoothingTimeConstant = 0.78;
+    masterBus.connect(spectrumNode);
+  }
+  return spectrumNode;
 }
 
 // Effective SE level for element-played file SEs, which
@@ -123,6 +141,7 @@ export function audioCtx(): AudioContext | null {
       masterBus = null;
       musicBus = null;
       seBusNode = null;
+      spectrumNode = null;
     }
     ensureBuses(sharedCtx);
     if (sharedCtx.state === "suspended") {
