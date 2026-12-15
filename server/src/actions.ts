@@ -3,7 +3,7 @@
 
 import { defineAction, z, type ActionsModule, type Ctx } from "@hatch/space-sdk";
 import { privileged } from "@space/privileged";
-import { desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import * as schema from "./schema";
 import {
 canonicalNameFor,
@@ -27,6 +27,20 @@ import { SUMMON_NAME_COLLISIONS } from "./collisions";
 import { DATA_STATS } from "./data-stats";
 import { CHECK_SUMMARY } from "./check-summary";
 import { onlineActions } from "./online";
+import {
+  artKeyUrl,
+  canonicalNameKey,
+  getCanonical,
+  registerCanonical,
+  sha256Hex,
+  validateArtBytes,
+} from "./canonical";
+import {
+  ART_BOX,
+  artBoxFile,
+  artBoxRemaining,
+  pickArtBoxEntry,
+} from "./art-box";
 import {
   CAMPAIGN_DEFS,
   LIMITED_CARD,
@@ -87,9 +101,22 @@ const fighterSchema = z.object({
   // when one has been made for it; fixed characters carry built-in
   // art instead and wild enemies have none.
   artUrl: z.string().nullable().optional(),
+  // True when artUrl is a raw free-service picture (the
+  // standalone server's Pollinations fallback) that the
+  // client still has to finish into dot art and store back
+  // via saveCardArt — that model ignores "pixel art".
+  artNeedsDot: z.boolean().optional(),
+  // プレミアム化済み (プレミアムシール): gold rainbow frame.
+  premium: z.boolean().optional(),
+  // 正規カード台帳のID (normalized name) and canonical art
+  // hash, carried by QR exchange codes so the importer can
+  // resolve the shared canonical card / illustration.
+  canonicalId: z.string().optional(),
+  artHash: z.string().optional(),
 });
 
 const cardSchema = fighterSchema.extend({
+  premium: z.boolean(),
   id: z.number(),
   serial: z.number(),
   certCode: z.string(),
@@ -1359,6 +1386,15 @@ const BUNDLED_ART_FILES: Record<string, string> = {
 };
 const BUNDLED_ART_KEY_PREFIX = "builtin-art/";
 
+// Raw pictures from the standalone server's free image
+// service live under generated-art/<id>-<seed>.jpg; the
+// client finishes them into dot art and stores the result
+// back as generated-art/<id>-dot.png (saveCardArt). Muse's
+// own generation uses other keys and is already dot art.
+function isRawFreeArtKey(key: string | null): boolean {
+  return !!key && key.startsWith("generated-art/") && key.endsWith(".jpg");
+}
+
 // Mirrors the bundled dedicated illustration of a
 // Pokémon-human card into blob storage and points the
 // row's artBlobKey at it, returning the updated row. The
@@ -1460,7 +1496,7 @@ const QUEST_DEFS: {
   rewardCoins: number;
   rewardLabel: string;
 }[] = [
-  { key: "collect10", title: "カードを10枚集める", kind: "cards", target: 10, rewardCoins: 0, rewardLabel: "アイテム召喚の解放" },
+  { key: "collect10", title: "カードを10枚集める", kind: "cards", target: 10, rewardCoins: 100, rewardLabel: "CP +100" },
   { key: "wins5", title: "バトルで5勝する", kind: "wins", target: 5, rewardCoins: 500, rewardLabel: "CP500" },
   { key: "collect30", title: "カードを30枚集める", kind: "cards", target: 30, rewardCoins: 1000, rewardLabel: "CP1000" },
   { key: "wins20", title: "バトルで20勝する", kind: "wins", target: 20, rewardCoins: 2000, rewardLabel: "CP2000" },
@@ -1487,6 +1523,81 @@ async function claimedQuestKeys(ctx: Ctx): Promise<Set<string>> {
 // so the element surfaces as ホーリー everywhere again.
 const unifyElementId = (el: string): string => (el === "holy" ? "light" : el);
 
+// ---- レアリティ再編 (player request 2026-12-15) ----
+// Rarity is now exactly six tiers — N / R / SR / SSR / UR /
+// LR — assigned by STRENGTH, not by origin: a low-rank card
+// that is actually strong ranks up, and former SP / SPLR
+// cards land wherever their strength puts them (the old
+// internal ids stay as tier ids: normal=N, rare=R, sr=SR,
+// ultra=SSR, legend=UR, splr=LR; super/sp never assigned
+// again). The score weighs HP, こうげき, すばやさ, both
+// skills and how strong the ability reads (multipliers,
+// revival, nullification, counters…), so a broken ability
+// pushes its card up a tier instead of hiding at low rank.
+export type StrengthInput = {
+  hp: number; atk: number; spd: number;
+  skill1Power: number; skill2Power: number;
+  abilityName?: string | null; abilityDesc?: string | null;
+  classId?: string;
+};
+function abilityStrengthScore(desc: string | null | undefined): number {
+  if (!desc) return 0;
+  let s = 10;
+  const mults = [...desc.matchAll(/(\d+(?:\.\d+)?)\s*倍/g)].map((m) => parseFloat(m[1] ?? "1"));
+  const maxMult = mults.length ? Math.max(...mults) : 1;
+  if (maxMult > 1) s += Math.min(46, (maxMult - 1) * 42);
+  if (/蘇生|復活/.test(desc)) s += 22;
+  if (/無効/.test(desc)) s += 16;
+  if (/反撃|反射/.test(desc)) s += 12;
+  if (/回避/.test(desc)) s += 11;
+  if (/必中/.test(desc)) s += 9;
+  if (/回復/.test(desc)) s += 9;
+  if (/全体/.test(desc)) s += 7;
+  if (/状態異常|毒|麻痺|凍結|石化|封印|呪い|恐怖|混乱|幻/.test(desc)) s += 7;
+  if (/段階/.test(desc)) s += 7;
+  if (/クリティカル|急所/.test(desc)) s += 7;
+  if (/追加で\d+ダメージ|追加ダメージ/.test(desc)) s += 6;
+  if (/1回だけ|1回のみ|一度だけ/.test(desc)) s -= 5;
+  return Math.max(0, Math.min(78, s));
+}
+export function strengthScore(c: StrengthInput): number {
+  const hi = Math.max(c.skill1Power, c.skill2Power);
+  const lo = Math.min(c.skill1Power, c.skill2Power);
+  return (
+    c.hp / 10 +
+    Math.min(c.atk, 48) * 4 +
+    Math.min(c.spd, 64) * 2 +
+    hi * 0.55 +
+    lo * 0.3 +
+    abilityStrengthScore(c.abilityDesc)
+  );
+}
+export type StrengthRarity = "normal" | "rare" | "sr" | "ultra" | "legend" | "splr";
+export function strengthRarity(c: StrengthInput): StrengthRarity {
+  const s = strengthScore(c);
+  if (c.classId === "item") return s >= 430 ? "sr" : "rare";
+  if (s >= 625) return "splr"; // LR
+  if (s >= 548) return "legend"; // UR
+  if (s >= 492) return "ultra"; // SSR
+  if (s >= 432) return "sr"; // SR
+  if (s >= 362) return "rare"; // R
+  return "normal"; // N
+}
+function rowStrengthRarity(row: CardRow): StrengthRarity {
+  const fixed = generateFromName(row.name);
+  const isFixed = !!fixed.appearance.species;
+  return strengthRarity({
+    hp: isFixed ? fixed.hp : remapStoredHp(row.hp, row.rarity),
+    atk: row.atk,
+    spd: row.spd,
+    skill1Power: row.skill1Power,
+    skill2Power: row.skill2Power,
+    abilityName: isFixed ? fixed.abilityName : row.abilityName,
+    abilityDesc: isFixed ? fixed.abilityDesc : row.abilityDesc,
+    classId: row.classId,
+  });
+}
+
 async function toCard(ctx: Ctx, row: CardRow) {
   // Fixed characters always show their current fixed skill descriptions
   // (a stored サイタマ still carries the old supermarket-sale text).
@@ -1509,7 +1620,8 @@ async function toCard(ctx: Ctx, row: CardRow) {
     epithet: sushi && !isFixed ? sushi.epithet : row.epithet,
     classId: row.classId,
     elementId: elOf(row.elementId),
-    rarity: row.rarity,
+    rarity: rowStrengthRarity(row),
+    premium: row.premium === 1,
     // HP bands (2026-12-10): LR/SPLR 2500-3000, others
     // 800-1100. Stored rows from before the renewal still
     // carry old-scale HP, so fixed cards show their current
@@ -1519,15 +1631,27 @@ async function toCard(ctx: Ctx, row: CardRow) {
     spd: row.spd,
     skill1Name: sushi && !isFixed ? sushi.skill : row.skill1Name,
     skill1Power: row.skill1Power,
-    skill1Desc: isFixed ? fixed.skill1Desc : (row.skill1Desc ?? fallbackSkillDesc(row.skill1Name)),
+    // Every card shows ability/skill descriptions in its
+    // detail (2026-12-16): empty stored text is filled too,
+    // not only null.
+    skill1Desc:
+      (isFixed ? fixed.skill1Desc : row.skill1Desc)?.trim() ||
+      fallbackSkillDesc(row.skill1Name),
     // Cards stored before skill elements existed count as type-matched.
     skill1Element: skillElOf(row.skill1Element ?? row.elementId),
     skill2Name: row.skill2Name,
     skill2Power: row.skill2Power,
-    skill2Desc: isFixed ? fixed.skill2Desc : (row.skill2Desc ?? (row.skill2Name ? fallbackSkillDesc(row.skill2Name) : null)),
+    skill2Desc: row.skill2Name
+      ? (isFixed ? fixed.skill2Desc : row.skill2Desc)?.trim() ||
+        fallbackSkillDesc(row.skill2Name)
+      : null,
     skill2Element: skillElOf(row.skill2Element ?? row.elementId),
     abilityName: isFixed ? fixed.abilityName : (row.abilityName ?? (row.classId === "item" ? null : `${row.name.replace(/（[^）]*）/g, "")}の意地`)),
-    abilityDesc: isFixed ? fixed.abilityDesc : (row.abilityDesc ?? (row.classId === "item" ? null : "攻撃後に追加で1ダメージを与える。")),
+    abilityDesc:
+      row.classId === "item"
+        ? null
+        : (isFixed ? fixed.abilityDesc : row.abilityDesc)?.trim() ||
+          "攻撃後に追加で1ダメージを与える。",
     subElementId: isFixed ? fixed.subElementId : row.subElementId ? unifyElementId(row.subElementId) : null,
     appearance: (() => {
       const app = JSON.parse(row.appearance) as GeneratedCard["appearance"];
@@ -1562,8 +1686,10 @@ async function toCard(ctx: Ctx, row: CardRow) {
     artUrl:
       row.artBlobKey &&
       (!isFixed || row.artBlobKey.startsWith(BUNDLED_ART_KEY_PREFIX))
-        ? await ctx.blobs.getUrl(row.artBlobKey)
+        ? await artKeyUrl(ctx, row.artBlobKey)
         : null,
+    canonicalId: canonicalNameKey(row.name),
+    artNeedsDot: isRawFreeArtKey(row.artBlobKey),
     serial: row.serialNo ?? row.id,
     certCode: row.certCode ?? makeCertCode(row.id, row.name),
     wins: row.wins,
@@ -1581,7 +1707,7 @@ async function insertGenerated(ctx: Ctx, gen: GeneratedCard) {
       epithet: gen.epithet,
       classId: gen.classId,
       elementId: gen.elementId,
-      rarity: gen.rarity,
+      rarity: strengthRarity(gen),
       hp: gen.hp,
       atk: gen.atk,
       intel: gen.intel,
@@ -1663,7 +1789,7 @@ const AI_CLASS_IDS = [
   "swordsman", "mage", "knight", "ranger", "priest", "assassin",
   "dragoon", "alchemist", "monster", "trainer", "hero", "robot",
 ] as const;
-const AI_RARITIES = ["normal", "rare", "super", "ultra", "legend"] as const;
+const AI_RARITIES = ["normal", "rare", "sr", "ultra", "legend"] as const;
 const AI_FORMS = ["humanoid", "slime", "dragon", "beast", "bird", "serpent", "golem", "ghost", "fish", "octopus", "plant", "robot", "cat", "sushi_nigiri", "sushi_maki", "shrimp"] as const;
 const AI_HEADGEAR = ["none", "helmet", "hood", "hat", "crown", "circlet", "horns", "mask", "horned"] as const;
 const AI_WEAPONS = ["sword", "staff", "bow", "dagger", "spear", "mace", "flask", "greatsword", "none"] as const;
@@ -1834,7 +1960,7 @@ async function upgradeToFixed(ctx: Ctx, row: CardRow): Promise<CardRow> {
     row.skill2Name !== gen.skill2Name ||
     row.skill2Power !== gen.skill2Power ||
     row.epithet !== gen.epithet ||
-    row.rarity !== gen.rarity ||
+    row.rarity !== strengthRarity(gen) ||
     row.elementId !== gen.elementId ||
     row.subElementId !== gen.subElementId ||
     row.skill1Element !== gen.skill1Element ||
@@ -1850,7 +1976,7 @@ async function upgradeToFixed(ctx: Ctx, row: CardRow): Promise<CardRow> {
       epithet: gen.epithet,
       classId: gen.classId,
       elementId: gen.elementId,
-      rarity: gen.rarity,
+      rarity: strengthRarity(gen),
       hp: gen.hp,
       atk: gen.atk,
       intel: gen.intel,
@@ -1893,21 +2019,157 @@ async function upgradeToFixed(ctx: Ctx, row: CardRow): Promise<CardRow> {
 // generated illustration there too, waited out through its
 // anonymous rate limit (about one new image per 45 seconds
 // per IP) instead of ever faking one.
-async function generateAndStoreArt(ctx: Ctx, row: CardRow): Promise<CardRow> {
-  if (row.artBlobKey) return row;
+
+// ---- オリジナルイラスト箱 ----
+// Before any new picture is generated for an original card,
+// the box is checked first (player request 2026-12-16): the
+// best-matching unused pre-made illustration is claimed for
+// this card name and copied into blob storage as the card's
+// picture. The claim row (art_box_claims) is what keeps the
+// same name on the same illustration forever and keeps a
+// used illustration out of the box for every other name —
+// it survives card deletion and data reset. Only when no
+// unused illustration matches well enough (or its file cannot
+// be read, e.g. a standalone server without the art files)
+// does the caller fall through to the usual generation, so
+// generation limits are spent only where the box cannot help.
+const ART_BOX_KEY_PREFIX = "art-box/";
+
+async function attachBoxArt(
+  ctx: Ctx,
+  row: CardRow,
+  boxId: string,
+): Promise<CardRow | null> {
+  let bytes: Buffer;
+  let contentType: string;
+  try {
+    const art = await ctx.executePrivileged(privileged.readBundledArt, {
+      spaceDir: ctx.spaceDir,
+      fileName: artBoxFile(boxId),
+    });
+    bytes = Buffer.from(art.dataBase64, "base64");
+    contentType = art.contentType;
+  } catch {
+    return null;
+  }
+  const key = `${ART_BOX_KEY_PREFIX}${boxId}.webp`;
+  await ctx.blobs.put(key, bytes, { contentType });
+  const db = ctx.db<typeof schema>();
+  // Never overwrite a picture another concurrent call just
+  // attached (same name must keep the same illustration).
+  const updated = await db
+    .update(schema.cards)
+    .set({ artBlobKey: key })
+    .where(and(eq(schema.cards.id, row.id), isNull(schema.cards.artBlobKey)))
+    .returning();
+  if (updated[0]) return updated[0];
+  const current = await db
+    .select()
+    .from(schema.cards)
+    .where(eq(schema.cards.id, row.id))
+    .limit(1);
+  return current[0] ?? { ...row, artBlobKey: key };
+}
+
+async function claimBoxArt(ctx: Ctx, row: CardRow): Promise<CardRow | null> {
+  if (row.classId === "item") return null;
+  const db = ctx.db<typeof schema>();
+  // Same name, same illustration: a name that already took a
+  // picture out of the box re-attaches to that very picture
+  // (after deletion / data reset), never a second one.
+  const prior = await db
+    .select()
+    .from(schema.artBoxClaims)
+    .where(eq(schema.artBoxClaims.cardName, row.name))
+    .limit(1);
+  if (prior[0]) return attachBoxArt(ctx, row, prior[0].boxId);
+
+  const appearance = JSON.parse(row.appearance) as GeneratedCard["appearance"];
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const claims = await db.select().from(schema.artBoxClaims);
+    const used = new Set(claims.map((c) => c.boxId));
+    const entry = pickArtBoxEntry(
+      {
+        name: row.name,
+        epithet: row.epithet,
+        classId: row.classId,
+        elementId: row.elementId,
+        subElementId: row.subElementId,
+        skill1Element: row.skill1Element,
+        skill2Element: row.skill2Element,
+        form: appearance.form ?? "humanoid",
+        primaryColor: appearance.primary,
+      },
+      used,
+    );
+    if (!entry) return null;
+    // Read the picture bytes before claiming: if the file is
+    // unavailable the illustration stays in the box and the
+    // summon falls through to generation instead of burning
+    // a claim on a picture that cannot be shown.
+    try {
+      await ctx.executePrivileged(privileged.readBundledArt, {
+        spaceDir: ctx.spaceDir,
+        fileName: artBoxFile(entry.id),
+      });
+    } catch {
+      return null;
+    }
+    try {
+      await db.insert(schema.artBoxClaims).values({
+        boxId: entry.id,
+        cardName: row.name,
+      });
+    } catch {
+      // A racing summon claimed this illustration (or this
+      // name) first: re-read the box and pick again.
+      continue;
+    }
+    return attachBoxArt(ctx, row, entry.id);
+  }
+  return null;
+}
+
+// Generation stages after the art box (which always runs
+// first). The first free generator (Pollinations) is called
+// from each player's own device wherever possible, so its
+// per-IP anonymous limit is spread across players instead
+// of concentrating on the standalone server's single IP —
+// no IP rotation or multi-account tricks, just the normal
+// client-side call. So the server stages are:
+//   "primary":    Muse generation (inside Muse). On the
+//                 standalone server this answers
+//                 clientGenerate=true and the device calls
+//                 Pollinations itself, storing the finished
+//                 dot art back through saveCardArt.
+//   "cloudflare": second generator, Cloudflare Workers AI
+//                 FLUX with server-side env credentials.
+//   "last":       AI Horde, then Pollinations from the
+//                 server as a final fallback for devices
+//                 that could not reach the free service.
+// If every stage is exhausted the card stays art-less and
+// the client waits / retries — never a placeholder.
+type ArtStage = "primary" | "cloudflare" | "last";
+
+async function generateAndStoreArt(
+  ctx: Ctx,
+  row: CardRow,
+  stage: ArtStage,
+): Promise<{ row: CardRow; clientGenerate: boolean }> {
+  if (row.artBlobKey) return { row, clientGenerate: false };
   const fixed = generateFromName(row.name);
-  if (row.classId !== "item" && fixed.appearance.species) return row;
+  if (row.classId !== "item" && fixed.appearance.species) {
+    return { row, clientGenerate: false };
+  }
   const db = ctx.db<typeof schema>();
   const appearance = JSON.parse(row.appearance) as GeneratedCard["appearance"];
   const prompt =
     row.classId === "item"
       ? [
-          "Ultra-detailed pixel art (dot art) trading-card illustration, one single full-bleed vertical scene.",
-          `The subject is a magical item called "${row.name}" (${row.epithet}), shown large and glowing in the center.`,
-          "Read the meaning of that Japanese name and let the item's design express it.",
-          "The background is a rich fantasy place that fits the item and fills the entire frame edge to edge.",
-          "Exactly one item, appearing once only, fully opaque, no transparency, no empty margins, no text, no letters, no numbers, no logos, no watermark, no card frame, no border.",
-          "High resolution, crisp detailed dot art, vibrant colors.",
+          "16-bit retro JRPG pixel art, visible square pixels, limited color palette, dithering shading, crisp dot art like a classic monster-collecting RPG illustration, not photorealistic, not a photograph, not painterly, not 3D render.",
+          `The subject is a magical item called "${row.name}" (${row.epithet}), shown large and glowing in the center of a rich fantasy place that fits the item.`,
+          "Read the meaning of that Japanese name and let the item's design express it. Exactly one item, appearing once only.",
+          "One single full-bleed vertical scene filling the whole picture edge to edge, fully opaque, vibrant colors, no text, no letters, no numbers, no logos, no watermark, no border, no frame, no empty margins.",
         ].join(" ")
       : artPromptForCard({
           name: row.name,
@@ -1916,25 +2178,51 @@ async function generateAndStoreArt(ctx: Ctx, row: CardRow): Promise<CardRow> {
           appearance,
         });
   let blobKey: string | null = null;
-  try {
-    const media = await ctx.tool.generate_media(prompt, { orientation: "portrait" });
-    blobKey = media.blobKey;
-  } catch (e) {
-    // Only the standalone server's "no Muse channel" answer
-    // falls through to the free image service; a transient
-    // Muse generation failure returns the row untouched so
-    // the client retries the real generation.
-    const message = e instanceof Error ? e.message : "";
-    if (!message.includes("only available inside Muse")) return row;
-    blobKey = await generateArtViaFreeService(ctx, row, prompt);
-    if (!blobKey) return row;
+  if (stage === "primary") {
+    try {
+      const media = await ctx.tool.generate_media(prompt, { orientation: "portrait" });
+      blobKey = media.blobKey;
+    } catch (e) {
+      const message = e instanceof Error ? e.message : "";
+      if (message.includes("only available inside Muse")) {
+        // Standalone server: the device calls the first free
+        // generator itself (per-player IP), then stores the
+        // finished picture back through saveCardArt.
+        return { row, clientGenerate: true };
+      }
+      // Transient Muse generation failure: the client
+      // retries the real generation.
+      return { row, clientGenerate: false };
+    }
+  } else if (stage === "cloudflare") {
+    blobKey = await generateArtViaCloudflare(ctx, row, prompt);
+  } else {
+    // "last": walk the registry after Cloudflare in
+    // priority order (AI Horde -> Hugging Face -> server
+    // Pollinations). Device-side AI Horde already ran
+    // before this stage; a second Horde attempt here uses
+    // the server's optional API key priority.
+    for (const generator of ART_GENERATOR_CHAIN.slice(1)) {
+      blobKey = await generator.run(ctx, row, prompt);
+      if (blobKey) break;
+    }
   }
+  if (!blobKey) return { row, clientGenerate: false };
+  // A concurrent call may have attached the box / canonical
+  // picture while this generation ran; that first picture
+  // stands and this duplicate is discarded.
   const updated = await db
     .update(schema.cards)
     .set({ artBlobKey: blobKey })
-    .where(eq(schema.cards.id, row.id))
+    .where(and(eq(schema.cards.id, row.id), isNull(schema.cards.artBlobKey)))
     .returning();
-  return updated[0] ?? row;
+  if (updated[0]) return { row: updated[0], clientGenerate: false };
+  const current = await db
+    .select()
+    .from(schema.cards)
+    .where(eq(schema.cards.id, row.id))
+    .limit(1);
+  return { row: current[0] ?? row, clientGenerate: false };
 }
 
 // Standalone-server illustration generation through the free
@@ -1956,7 +2244,12 @@ async function generateArtViaFreeService(
   const url =
     `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}` +
     `?width=640&height=896&seed=${(seed >>> 0) % 1_000_000}&nologo=true`;
-  for (let attempt = 0; attempt < 6; attempt++) {
+  // Server-side Pollinations is only the final fallback
+  // (the device normally calls it directly), so keep the
+  // attempts short instead of sitting out its rate limit
+  // on the server's single IP.
+  const maxAttempts = 3;
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
     try {
       const res = await fetch(url);
       if (res.status === 429 || res.status === 402) {
@@ -1965,7 +2258,7 @@ async function generateArtViaFreeService(
           Number.isFinite(retryAfter) && retryAfter > 0
             ? Math.min(90, Math.ceil(retryAfter) + 2) * 1000
             : 47_000;
-        if (attempt < 5) await new Promise((r) => setTimeout(r, waitMs));
+        if (attempt < maxAttempts - 1) await new Promise((r) => setTimeout(r, waitMs));
         continue;
       }
       if (!res.ok) throw new Error(`image service ${res.status}`);
@@ -1978,11 +2271,216 @@ async function generateArtViaFreeService(
       await ctx.blobs.put(key, bytes, { contentType: "image/jpeg" });
       return key;
     } catch {
-      if (attempt < 5) await new Promise((r) => setTimeout(r, 8_000));
+      if (attempt < maxAttempts - 1) await new Promise((r) => setTimeout(r, 8_000));
     }
   }
   return null;
 }
+
+// ---- Second / third free generators (standalone server) ----
+// Priority after the art box and Pollinations:
+//   2nd: Cloudflare Workers AI FLUX.1 Schnell — free tier is
+//        roughly 170 images/day. Credentials come ONLY from
+//        server-side environment variables
+//        (CF_ACCOUNT_ID + CF_API_TOKEN, or the
+//        CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN
+//        spellings); they are never committed to GitHub and
+//        never sent to the client. Unset = skipped silently.
+//   3rd: AI Horde — community GPUs, anonymous key by
+//        default (AI_HORDE_API_KEY env var raises priority).
+// Both return non-pixel-art pictures like Pollinations, so
+// they are stored under generated-art/*.jpg keys and the
+// client finishes them into dot art (artNeedsDot).
+interface GeneratorEnv {
+  cfAccountId: string;
+  cfApiToken: string;
+  aiHordeApiKey: string;
+  hfApiToken: string;
+}
+
+async function readGeneratorEnv(ctx: Ctx): Promise<GeneratorEnv> {
+  try {
+    return await ctx.executePrivileged(privileged.readGeneratorEnv, {});
+  } catch {
+    return { cfAccountId: "", cfApiToken: "", aiHordeApiKey: "", hfApiToken: "" };
+  }
+}
+
+async function storeGeneratedBytes(
+  ctx: Ctx,
+  row: CardRow,
+  suffix: string,
+  bytes: Uint8Array,
+): Promise<string | null> {
+  // Quality floor for every fallback route: a real,
+  // full-size picture or nothing. Tiny/error payloads and
+  // non-image bytes are rejected and the chain moves on —
+  // a below-standard picture is never adopted, and no
+  // placeholder is ever shown instead.
+  if (bytes.length < 20_000) return null;
+  const isJpeg = bytes[0] === 0xff && bytes[1] === 0xd8;
+  const isPng =
+    bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
+  const isWebp =
+    bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46;
+  if (!isJpeg && !isPng && !isWebp) return null;
+  const key = `generated-art/${row.id}-${suffix}.jpg`;
+  await ctx.blobs.put(key, bytes, { contentType: "image/jpeg" });
+  return key;
+}
+
+async function generateArtViaCloudflare(
+  ctx: Ctx,
+  row: CardRow,
+  prompt: string,
+): Promise<string | null> {
+  const env = await readGeneratorEnv(ctx);
+  const accountId = env.cfAccountId;
+  const apiToken = env.cfApiToken;
+  if (!accountId || !apiToken) return null;
+  try {
+    const res = await fetch(
+      `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/@cf/black-forest-labs/flux-1-schnell`,
+      {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${apiToken}`,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({ prompt: prompt.slice(0, 2048), steps: 4 }),
+      },
+    );
+    if (!res.ok) return null;
+    const contentType = res.headers.get("content-type") ?? "";
+    if (contentType.startsWith("image/")) {
+      return storeGeneratedBytes(ctx, row, "cf", new Uint8Array(await res.arrayBuffer()));
+    }
+    // JSON envelope variant: { result: { image: "<base64>" } }
+    const data = (await res.json().catch(() => null)) as
+      | { result?: { image?: string } }
+      | null;
+    const b64 = data?.result?.image;
+    if (!b64) return null;
+    return storeGeneratedBytes(
+      ctx, row, "cf",
+      Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)),
+    );
+  } catch {
+    return null;
+  }
+}
+
+async function generateArtViaAiHorde(
+  ctx: Ctx,
+  row: CardRow,
+  prompt: string,
+): Promise<string | null> {
+  const env = await readGeneratorEnv(ctx);
+  const apiKey = env.aiHordeApiKey || "0000000000";
+  try {
+    const submit = await fetch("https://aihorde.net/api/v2/generate/async", {
+      method: "POST",
+      headers: {
+        apikey: apiKey,
+        "content-type": "application/json",
+        "client-agent": "name-dot-arena:1.0:unknown",
+      },
+      body: JSON.stringify({
+        prompt: prompt.slice(0, 1024),
+        params: { width: 640, height: 896, steps: 20, cfg_scale: 7, n: 1 },
+        nsfw: false,
+        censor_nsfw: true,
+        r2: true,
+      }),
+    });
+    if (!submit.ok) return null;
+    const { id } = (await submit.json().catch(() => ({}))) as { id?: string };
+    if (!id) return null;
+    // Anonymous Horde jobs can queue for a while; cap the
+    // wait so a summon falls back to waiting/retry instead
+    // of hanging forever. The picture is never faked.
+    for (let poll = 0; poll < 30; poll++) {
+      await new Promise((r) => setTimeout(r, 5_000));
+      const statusRes = await fetch(
+        `https://aihorde.net/api/v2/generate/status/${encodeURIComponent(id)}`,
+        { headers: { apikey: apiKey, "client-agent": "name-dot-arena:1.0:unknown" } },
+      );
+      if (!statusRes.ok) continue;
+      const status = (await statusRes.json().catch(() => null)) as {
+        done?: boolean;
+        faulted?: boolean;
+        generations?: { img?: string; censored?: boolean }[];
+      } | null;
+      if (!status || status.faulted) return null;
+      if (!status.done) continue;
+      const img = status.generations?.find((g) => g.img && !g.censored)?.img;
+      if (!img) return null;
+      if (/^https?:\/\//.test(img)) {
+        const imgRes = await fetch(img);
+        if (!imgRes.ok) return null;
+        return storeGeneratedBytes(ctx, row, "horde", new Uint8Array(await imgRes.arrayBuffer()));
+      }
+      return storeGeneratedBytes(
+        ctx, row, "horde",
+        Uint8Array.from(atob(img), (c) => c.charCodeAt(0)),
+      );
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+// Emergency generator: Hugging Face Inference (free
+// account token / monthly credits). Env-gated like
+// Cloudflare; unset = skipped. Paid-only services that
+// need a credit card (Replicate / fal / Together etc.) are
+// deliberately not wired in.
+async function generateArtViaHuggingFace(
+  ctx: Ctx,
+  row: CardRow,
+  prompt: string,
+): Promise<string | null> {
+  const env = await readGeneratorEnv(ctx);
+  if (!env.hfApiToken) return null;
+  try {
+    const res = await fetch(
+      "https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell",
+      {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${env.hfApiToken}`,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({ inputs: prompt.slice(0, 2048) }),
+      },
+    );
+    if (!res.ok) return null;
+    const contentType = res.headers.get("content-type") ?? "";
+    if (!contentType.startsWith("image/")) return null;
+    return storeGeneratedBytes(ctx, row, "hf", new Uint8Array(await res.arrayBuffer()));
+  } catch {
+    return null;
+  }
+}
+
+// Extensible fallback registry: add a generator by adding
+// one entry here (and its env vars to readGeneratorEnv).
+// Order is priority order. Every entry must return a real
+// finished picture or null — no placeholders, no
+// limit-evasion tricks (no IP rotation, no multi-account),
+// and storeGeneratedBytes enforces the quality floor.
+const ART_GENERATOR_CHAIN: {
+  id: string;
+  run: (ctx: Ctx, row: CardRow, prompt: string) => Promise<string | null>;
+}[] = [
+  { id: "cloudflare-flux", run: generateArtViaCloudflare },
+  { id: "ai-horde", run: generateArtViaAiHorde },
+  { id: "huggingface-flux", run: generateArtViaHuggingFace },
+  // Final fallback only: the first free service from the
+  // server, for devices that could not reach it directly.
+  { id: "pollinations-server", run: generateArtViaFreeService },
+];
 
 const resetResponse = z.object({ ok: z.literal(true) });
 
@@ -2072,7 +2570,7 @@ const dataStatsResponse = z.object({
 // カードポイント (CP): summoning a new card pays CP by rarity.
 // Stored in the profile wallet column (formerly coins).
 const CP_BY_RARITY: Record<string, number> = {
-  normal: 10, rare: 20, super: 40, ultra: 80, legend: 150, sp: 200, splr: 500,
+  normal: 10, rare: 20, sr: 40, super: 80, ultra: 80, legend: 150, sp: 150, splr: 500,
 };
 async function awardCpAmount(ctx: Ctx, cp: number): Promise<number> {
   const db = ctx.db<typeof schema>();
@@ -2175,6 +2673,71 @@ function rankStanding(rate: number): { tier: string; subRank: string; position: 
   return { tier: tier.name, subRank, position };
 }
 
+// ---- サモンエナジー (player request 2026-12-15) ----
+// Summoning a NEW card (name / item / code summon) costs 1
+// energy; re-summoning an owned card is free. Max 50, and
+// 1 energy regenerates every 10 minutes, settled lazily
+// from the stored anchor timestamp whenever read or spent.
+export const SUMMON_ENERGY_MAX = 50;
+// ショップ: プレミアムシール 1枚の値段 (CP).
+const PREMIUM_SEAL_PRICE = 5000;
+export const SUMMON_ENERGY_COST = 1;
+const SUMMON_ENERGY_REGEN_MS = 10 * 60 * 1000;
+
+function settleEnergy(row: ProfileRow, now = Date.now()): { energy: number; anchor: number; nextAt: number | null } {
+  const stored = Math.max(0, Math.min(SUMMON_ENERGY_MAX, row.summonEnergy ?? SUMMON_ENERGY_MAX));
+  const anchor0 = row.summonEnergyAt ?? now;
+  if (stored >= SUMMON_ENERGY_MAX) return { energy: SUMMON_ENERGY_MAX, anchor: now, nextAt: null };
+  const gained = Math.max(0, Math.floor((now - anchor0) / SUMMON_ENERGY_REGEN_MS));
+  const energy = Math.min(SUMMON_ENERGY_MAX, stored + gained);
+  const anchor = energy >= SUMMON_ENERGY_MAX ? now : anchor0 + gained * SUMMON_ENERGY_REGEN_MS;
+  return { energy, anchor, nextAt: energy >= SUMMON_ENERGY_MAX ? null : anchor + SUMMON_ENERGY_REGEN_MS };
+}
+
+async function readEnergy(ctx: Ctx): Promise<{ energy: number; nextAt: number | null }> {
+  const prof = await ensureProfile(ctx);
+  const s = settleEnergy(prof);
+  if (s.energy !== prof.summonEnergy || s.anchor !== prof.summonEnergyAt) {
+    const db = ctx.db<typeof schema>();
+    await db.update(schema.profile)
+      .set({ summonEnergy: s.energy, summonEnergyAt: s.anchor })
+      .where(eq(schema.profile.id, prof.id));
+  }
+  return { energy: s.energy, nextAt: s.nextAt };
+}
+
+async function requireEnergy(ctx: Ctx): Promise<void> {
+  const { energy, nextAt } = await readEnergy(ctx);
+  if (energy >= SUMMON_ENERGY_COST) return;
+  const mins = nextAt ? Math.max(1, Math.ceil((nextAt - Date.now()) / 60000)) : 10;
+  throw new Error(`サモンエナジーが足りないよ。あと約${mins}分で1回復する（10分で1回復・最大${SUMMON_ENERGY_MAX}）`);
+}
+
+async function spendEnergy(ctx: Ctx): Promise<number> {
+  const prof = await ensureProfile(ctx);
+  const s = settleEnergy(prof);
+  const energy = Math.max(0, s.energy - SUMMON_ENERGY_COST);
+  const db = ctx.db<typeof schema>();
+  await db.update(schema.profile)
+    .set({ summonEnergy: energy, summonEnergyAt: s.energy >= SUMMON_ENERGY_MAX ? Date.now() : s.anchor })
+    .where(eq(schema.profile.id, prof.id));
+  return energy;
+}
+
+// Energy is spent only on a successful summon: cancelling
+// while the illustration is still generating (e.g. waiting
+// out a generation rate limit) refunds the 1 energy.
+async function refundEnergy(ctx: Ctx): Promise<number> {
+  const prof = await ensureProfile(ctx);
+  const s = settleEnergy(prof);
+  const energy = Math.min(SUMMON_ENERGY_MAX, s.energy + SUMMON_ENERGY_COST);
+  const db = ctx.db<typeof schema>();
+  await db.update(schema.profile)
+    .set({ summonEnergy: energy, summonEnergyAt: s.anchor })
+    .where(eq(schema.profile.id, prof.id));
+  return energy;
+}
+
 function profileView(row: ProfileRow, cardCount: number) {
   const standing = rankStanding(row.rankRate);
   return {
@@ -2190,6 +2753,12 @@ function profileView(row: ProfileRow, cardCount: number) {
     rankPosition: standing.position,
     playerName: row.playerName,
     avatarId: row.avatarId,
+    summonEnergy: settleEnergy(row).energy,
+    summonEnergyMax: SUMMON_ENERGY_MAX,
+    summonEnergyCost: SUMMON_ENERGY_COST,
+    summonEnergyNextAt: settleEnergy(row).nextAt,
+    premiumSeals: row.premiumSeals,
+    premiumSealPrice: PREMIUM_SEAL_PRICE,
   };
 }
 
@@ -2206,7 +2775,23 @@ const profileResponse = z.object({
   rankPosition: z.number(),
   playerName: z.string().nullable(),
   avatarId: z.string().nullable(),
+  summonEnergy: z.number(),
+  summonEnergyMax: z.number(),
+  summonEnergyCost: z.number(),
+  summonEnergyNextAt: z.number().nullable(),
+  premiumSeals: z.number(),
+  premiumSealPrice: z.number(),
 });
+
+// Weekly スコアアタック week (Monday-start, JST-naive ISO week key).
+function scoreWeekKey(d: Date): string {
+  const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const day = date.getUTCDay() || 7;
+  date.setUTCDate(date.getUTCDate() + 4 - day);
+  const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
+  const week = Math.ceil(((date.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
+  return `${date.getUTCFullYear()}-W${String(week).padStart(2, "0")}`;
+}
 
 export const Actions = {
   ...onlineActions,
@@ -2217,6 +2802,7 @@ export const Actions = {
     response: profileResponse,
     async handler(ctx) {
       const db = ctx.db<typeof schema>();
+      await readEnergy(ctx);
       const prof = await ensureProfile(ctx);
       const count = await db
         .select({ n: sql<number>`count(*)` })
@@ -2285,7 +2871,8 @@ export const Actions = {
             rewardLabel: q.rewardLabel,
           };
         }),
-        itemSummonUnlocked: claimed.has("collect10"),
+        // アイテム召喚は常時解放 (player request 2026-12-15).
+        itemSummonUnlocked: true,
       };
     },
   }),
@@ -2321,11 +2908,10 @@ export const Actions = {
       }
       ctx.invalidateQueries();
       const after = await db.select().from(schema.profile).limit(1);
-      const claimedAfter = await claimedQuestKeys(ctx);
       return {
         ok: true,
         coins: after[0]?.coins ?? def.rewardCoins,
-        itemSummonUnlocked: claimedAfter.has("collect10"),
+        itemSummonUnlocked: true,
       };
     },
   }),
@@ -2356,11 +2942,13 @@ export const Actions = {
       card: cardSchema,
       alreadyOwned: z.boolean(),
       cpGained: z.number(),
+      summonEnergy: z.number(),
     }),
     privileged: [privileged.readBundledArt],
     async handler(ctx, args) {
       const db = ctx.db<typeof schema>();
       const mode = args.mode ?? "monster";
+      await requireEnergy(ctx);
       // Every summon answer passes through here so a
       // Pokémon-human card always leaves with its dedicated
       // bundled illustration attached as artUrl.
@@ -2368,11 +2956,9 @@ export const Actions = {
         card: await toCard(ctx, await attachBundledArt(ctx, row)),
         alreadyOwned,
         cpGained: alreadyOwned ? 0 : await awardCp(ctx, row.rarity),
+        summonEnergy: alreadyOwned ? (await readEnergy(ctx)).energy : await spendEnergy(ctx),
       });
-      if (mode === "item") {
-        const claimed = await claimedQuestKeys(ctx);
-        if (!claimed.has("collect10")) throw new Error("アイテム召喚はまだ解放されていない");
-      }
+      // アイテム召喚は常時解放 (player request 2026-12-15): no quest gate.
       // Fixed characters summoned by an alias （ハンターハンター,
       // スタープラチナ…) are stored under the canonical name, so
       // an alias summon finds the card already owned instead of
@@ -2485,7 +3071,7 @@ export const Actions = {
         gen = {
           ...gen,
           classId: "item",
-          rarity: gen.rarity === "sp" || gen.rarity === "splr" ? "rare" : gen.rarity,
+          rarity: "rare",
           appearance: { ...gen.appearance, species: "" },
         };
       }
@@ -2544,7 +3130,7 @@ export const Actions = {
           row.epithet === gen.epithet &&
           row.classId === gen.classId &&
           row.elementId === gen.elementId &&
-          row.rarity === gen.rarity &&
+          row.rarity === strengthRarity(gen) &&
           row.hp === gen.hp &&
           row.atk === gen.atk &&
           row.intel === gen.intel &&
@@ -2572,7 +3158,7 @@ export const Actions = {
             epithet: gen.epithet,
             classId: gen.classId,
             elementId: gen.elementId,
-            rarity: gen.rarity,
+            rarity: strengthRarity(gen),
             hp: gen.hp,
             atk: gen.atk,
             intel: gen.intel,
@@ -2605,9 +3191,22 @@ export const Actions = {
 
   generateCardArt: defineAction({
     description:
-      "Generates the card's full-scene illustration from its name-derived design and stores it under the card (once — later calls return the stored picture, so the same name always shows the same art). Fixed characters carry built-in art and return null.",
-    request: z.object({ id: z.number().int().positive() }),
-    response: z.object({ artUrl: z.string().nullable() }),
+      "Gives the card its full-scene illustration and stores it under the card (once — later calls return the stored picture, so the same name always shows the same art). Original cards first take the best-matching unused illustration from the pre-made original art box (claimed for that name forever, never reused for another name); only when the box has no good match is a new picture generated: the first free generator is called from the player device itself where possible (clientGenerate), then Cloudflare Workers AI, then AI Horde. Fixed characters carry built-in art and return null.",
+    request: z.object({
+      id: z.number().int().positive(),
+      // Generation stage after the art box: omitted/"primary"
+      // = Muse generation, or clientGenerate=true on the
+      // standalone server so the device calls the first free
+      // generator itself; "cloudflare" = second generator;
+      // "last" = AI Horde, then server-side free service.
+      stage: z.enum(["primary", "cloudflare", "last"]).optional(),
+    }),
+    response: z.object({
+      artUrl: z.string().nullable(),
+      needsDot: z.boolean(),
+      clientGenerate: z.boolean(),
+    }),
+    privileged: [privileged.readBundledArt, privileged.readGeneratorEnv],
     async handler(ctx, args) {
       const db = ctx.db<typeof schema>();
       const rows = await db
@@ -2624,18 +3223,142 @@ export const Actions = {
       // A Pokémon-human card whose bundled illustration
       // has been mirrored into storage serves that picture.
       if (row.artBlobKey?.startsWith(BUNDLED_ART_KEY_PREFIX)) {
-        return { artUrl: await ctx.blobs.getUrl(row.artBlobKey) };
+        return { artUrl: await ctx.blobs.getUrl(row.artBlobKey), needsDot: false, clientGenerate: false };
       }
       // Fixed characters (ピカチュウなど) ship with built-in full-card
       // art, so there is nothing to generate for them — and a stale
       // generated picture stored earlier must never shadow it.
       const fixed = generateFromName(row.name);
-      if (row.classId !== "item" && fixed.appearance.species) return { artUrl: null };
-      if (row.artBlobKey) return { artUrl: await ctx.blobs.getUrl(row.artBlobKey) };
-      const withArt = await generateAndStoreArt(ctx, row);
-      if (!withArt.artBlobKey) return { artUrl: null };
+      if (row.classId !== "item" && fixed.appearance.species) {
+        return { artUrl: null, needsDot: false, clientGenerate: false };
+      }
+      if (row.artBlobKey) {
+        return {
+          artUrl: await ctx.blobs.getUrl(row.artBlobKey),
+          needsDot: isRawFreeArtKey(row.artBlobKey),
+          clientGenerate: false,
+        };
+      }
+      // 正規カード台帳 first: if this name was already
+      // registered (device-generated card integrated via QR /
+      // online / upload), its canonical illustration is the
+      // shared one for everyone — duplicates are discarded.
+      const canonical = await getCanonical(ctx, row.name);
+      if (canonical?.artBlobKey) {
+        const db2 = ctx.db<typeof schema>();
+        await db2
+          .update(schema.cards)
+          .set({ artBlobKey: canonical.artBlobKey })
+          .where(eq(schema.cards.id, row.id));
+        ctx.invalidateQueries();
+        return {
+          artUrl: await artKeyUrl(ctx, canonical.artBlobKey),
+          needsDot: isRawFreeArtKey(canonical.artBlobKey),
+          clientGenerate: false,
+        };
+      }
+      // オリジナルイラスト箱 first: a matching unused pre-made
+      // illustration is claimed for this name instead of
+      // generating a new picture. Generation below is only
+      // for names the box cannot cover.
+      const boxed = await claimBoxArt(ctx, row);
+      if (boxed?.artBlobKey) {
+        ctx.invalidateQueries();
+        return {
+          artUrl: await ctx.blobs.getUrl(boxed.artBlobKey),
+          needsDot: false,
+          clientGenerate: false,
+        };
+      }
+      const { row: withArt, clientGenerate } = await generateAndStoreArt(
+        ctx,
+        row,
+        args.stage ?? "primary",
+      );
+      if (!withArt.artBlobKey) {
+        return { artUrl: null, needsDot: false, clientGenerate };
+      }
       ctx.invalidateQueries();
-      return { artUrl: await ctx.blobs.getUrl(withArt.artBlobKey) };
+      return {
+        artUrl: await ctx.blobs.getUrl(withArt.artBlobKey),
+        needsDot: isRawFreeArtKey(withArt.artBlobKey),
+        clientGenerate: false,
+      };
+    },
+  }),
+
+  saveCardArt: defineAction({
+    description:
+      "Stores the client's dot-art-finished illustration (WebP/PNG data URL) as the card's picture and integrates it into the canonical registry: the first illustration registered for a normalized name becomes the shared canonical one (validated for format, dimensions and size, hashed for dedupe, stored once — in external object storage when configured); later duplicates are discarded and the canonical picture is returned instead.",
+    request: z.object({
+      id: z.number().int().positive(),
+      dataUrl: z.string().min(100).max(4_000_000),
+    }),
+    response: z.object({ artUrl: z.string().nullable() }),
+    privileged: [privileged.putCanonicalArt],
+    async handler(ctx, args) {
+      const match =
+        /^data:image\/(png|webp|jpeg);base64,([A-Za-z0-9+/=]+)$/.exec(args.dataUrl);
+      if (!match?.[2]) throw new Error("イラストの形式が正しくありません");
+      const db = ctx.db<typeof schema>();
+      const rows = await db
+        .select()
+        .from(schema.cards)
+        .where(eq(schema.cards.id, args.id))
+        .limit(1);
+      const row = rows[0];
+      if (!row) throw new Error("カードが見つかりません");
+      const bytes = Uint8Array.from(atob(match[2]), (c) => c.charCodeAt(0));
+      const validated = validateArtBytes(bytes);
+      if (!validated) throw new Error("イラストのサイズ・形式が基準を満たしていません");
+      const hash = await sha256Hex(bytes);
+      // Canonical first-wins: a different picture already
+      // registered for this name stands; this upload is a
+      // duplicate and is discarded.
+      const existing = await getCanonical(ctx, row.name);
+      if (existing?.artBlobKey && existing.artHash !== hash) {
+        await db
+          .update(schema.cards)
+          .set({ artBlobKey: existing.artBlobKey })
+          .where(eq(schema.cards.id, row.id));
+        ctx.invalidateQueries();
+        return { artUrl: await artKeyUrl(ctx, existing.artBlobKey) };
+      }
+      // One canonical copy per name, deduped by hash.
+      // External object storage (R2 etc.) when configured,
+      // built-in blob storage otherwise.
+      const ext = validated.format === "jpeg" ? "jpg" : validated.format;
+      const objectKey = `canonical-art/${hash}.${ext}`;
+      let artKey: string;
+      try {
+        const put = await ctx.executePrivileged(privileged.putCanonicalArt, {
+          key: objectKey,
+          dataBase64: match[2],
+          contentType: `image/${validated.format}`,
+        });
+        artKey = put.url ? `ext:${put.url}` : objectKey;
+      } catch {
+        artKey = objectKey;
+      }
+      if (!artKey.startsWith("ext:")) {
+        await ctx.blobs.put(artKey, bytes, {
+          contentType: `image/${validated.format}`,
+        });
+      }
+      const canonical = await registerCanonical(ctx, {
+        name: row.name,
+        cardJson: JSON.stringify(await toCard(ctx, row)),
+        artBlobKey: artKey,
+        artHash: hash,
+        source: "upload",
+      });
+      const finalKey = canonical.artBlobKey ?? artKey;
+      await db
+        .update(schema.cards)
+        .set({ artBlobKey: finalKey })
+        .where(eq(schema.cards.id, row.id));
+      ctx.invalidateQueries();
+      return { artUrl: await artKeyUrl(ctx, finalKey) };
     },
   }),
 
@@ -2647,6 +3370,7 @@ export const Actions = {
       card: cardSchema,
       alreadyOwned: z.boolean(),
       cpGained: z.number(),
+      summonEnergy: z.number(),
     }),
     async handler(ctx, args) {
       const db = ctx.db<typeof schema>();
@@ -2663,7 +3387,8 @@ export const Actions = {
         .from(schema.cards)
         .where(eq(schema.cards.name, name))
         .limit(1);
-      if (existing[0]) return { card: await toCard(ctx, existing[0]), alreadyOwned: true, cpGained: 0 };
+      if (existing[0]) return { card: await toCard(ctx, existing[0]), alreadyOwned: true, cpGained: 0, summonEnergy: (await readEnergy(ctx)).energy };
+      await requireEnergy(ctx);
       // The payload comes from another player's card, so every field is
       // sanitized/clamped exactly like an AI design before it is stored.
       const color = (v: string, fb: string) => (HEX.test(v) ? v : fb);
@@ -2736,9 +3461,32 @@ export const Actions = {
           effectColor: color(f.scene.effectColor, "#c8ccd8"),
         },
       };
-      const row = await insertGenerated(ctx, gen);
+      // QR統合登録: the first card registered for this
+      // normalized name becomes canonical and shared; a
+      // later QR duplicate resolves to the canonical card /
+      // illustration instead of minting a divergent copy.
+      const canonical = await registerCanonical(ctx, {
+        name,
+        cardJson: JSON.stringify(gen),
+        source: "qr",
+      });
+      let effectiveGen = gen;
+      try {
+        const parsed = JSON.parse(canonical.cardJson) as GeneratedCard;
+        if (parsed && parsed.name) effectiveGen = { ...gen, ...parsed, name: gen.name };
+      } catch {
+        // Keep the sanitized payload.
+      }
+      const row = await insertGenerated(ctx, effectiveGen);
+      if (canonical.artBlobKey) {
+        await db
+          .update(schema.cards)
+          .set({ artBlobKey: canonical.artBlobKey })
+          .where(eq(schema.cards.id, row.id));
+        row.artBlobKey = canonical.artBlobKey;
+      }
       ctx.invalidateQueries();
-      return { card: await toCard(ctx, row), alreadyOwned: false, cpGained: await awardCp(ctx, row.rarity) };
+      return { card: await toCard(ctx, row), alreadyOwned: false, cpGained: await awardCp(ctx, row.rarity), summonEnergy: await spendEnergy(ctx) };
     },
   }),
 
@@ -2900,11 +3648,11 @@ export const Actions = {
           .where(eq(schema.cards.id, id))
           .limit(1);
         if (!rows[0]) throw new Error("カードが見つかりません");
-        if (rows[0].rarity === "splr") splrCount++;
+        if (rowStrengthRarity(rows[0]) === "splr") splrCount++;
         partyPower += power(rows[0]);
       }
       // SPLR cards deploy only one per party.
-      if (splrCount > 1) throw new Error("SPLRカードは1枚だけ出陣できます");
+      if (splrCount > 1) throw new Error("LRカードは1枚だけ出陣できます");
 
       // The CPU team rules, strictly:
       // - CPU対戦 never fields SP / SPLR cards. No exceptions —
@@ -2940,7 +3688,7 @@ export const Actions = {
       // strictly: once an SPLR takes a slot, no later slot
       // may resolve to an SPLR, however the rolls fall.
       let cpuSplrUsed = false;
-      const enemies = [];
+      const enemies: z.infer<typeof fighterSchema>[] = [];
       for (let i = 0; i < 3; i++) {
         let seed = args.seed + i * 7919;
         let name: string;
@@ -2964,9 +3712,9 @@ export const Actions = {
                 SPECIAL_ENEMY_NAMES[candIdx % SPECIAL_ENEMY_NAMES.length] ?? "";
               if (!candName || candName === "サイタマ" || usedNames.has(candName)) continue;
               const candGen = generateFromName(candName);
-              if (candGen.rarity === "splr" && !cpuSplrUsed) {
+              if (strengthRarity(candGen) === "splr" && !cpuSplrUsed) {
                 specialPick = { name: candName, gen: candGen };
-              } else if (candGen.rarity === "sp" && power(candGen) > bestSpPower) {
+              } else if (strengthRarity(candGen) !== "splr" && power(candGen) > bestSpPower) {
                 bestSp = { name: candName, gen: candGen };
                 bestSpPower = power(candGen);
               }
@@ -2986,7 +3734,7 @@ export const Actions = {
               const pickGen = generateFromName(pickName);
               // The one-SPLR cap binds here too: a second
               // SPLR name is skipped over, never fielded.
-              if (pickGen.rarity === "splr" && cpuSplrUsed) continue;
+              if (strengthRarity(pickGen) === "splr" && cpuSplrUsed) continue;
               candidate = { name: pickName, gen: pickGen };
               break;
             }
@@ -2996,7 +3744,7 @@ export const Actions = {
           }
           if (specialPick) {
             usedNames.add(specialPick.name);
-            if (specialPick.gen.rarity === "splr") cpuSplrUsed = true;
+            if (strengthRarity(specialPick.gen) === "splr") cpuSplrUsed = true;
           }
         }
         if (specialPick) {
@@ -3012,14 +3760,14 @@ export const Actions = {
           let pick: { name: string; gen: GeneratedCard } | undefined;
           for (let k = 0; k < pool.length; k++) {
             const cand = pool[(start + k) % pool.length];
-            if (cand && !usedNames.has(cand.name) && cand.gen.rarity !== "splr") {
+            if (cand && !usedNames.has(cand.name) && strengthRarity(cand.gen) !== "splr") {
               pick = cand;
               break;
             }
           }
           if (pick) {
             name = pick.name;
-            gen = { ...pick.gen, rarity: "ultra" };
+            gen = { ...pick.gen, rarity: strengthRarity(pick.gen) };
             usedNames.add(name);
           } else {
             name = randomEnemyName(seed);
@@ -3072,16 +3820,29 @@ export const Actions = {
         if (playerHasSplr && args.mode !== "random") {
           factor = Math.min(4, Math.max(1.1, factor * 1.3));
         }
+        const enemyHp = Math.round(gen.hp * factor);
+        const enemyAtk = Math.min(40, Math.round(gen.atk * factor));
+        let enemyRarity = strengthRarity({
+          hp: enemyHp, atk: enemyAtk, spd: gen.spd,
+          skill1Power: gen.skill1Power, skill2Power: gen.skill2Power,
+          abilityName: gen.abilityName, abilityDesc: gen.abilityDesc,
+          classId: gen.classId,
+        });
+        // LR is capped at one per CPU team, and CPU対戦
+        // never fields an LR at all (UR is its ceiling).
+        if (enemyRarity === "splr" && (args.mode === "cpu" || enemies.some((e) => e.rarity === "splr"))) {
+          enemyRarity = "legend";
+        }
         enemies.push({
           name: gen.name,
           epithet: gen.epithet,
           classId: gen.classId,
           elementId: gen.elementId,
-          rarity: gen.rarity,
-          hp: Math.round(gen.hp * factor),
+          rarity: enemyRarity,
+          hp: enemyHp,
           // Enemy こうげき is capped at 40 too, however strong
           // the party scaling makes the foe.
-          atk: Math.min(40, Math.round(gen.atk * factor)),
+          atk: enemyAtk,
           spd: gen.spd,
           skill1Name: gen.skill1Name,
           skill1Power: gen.skill1Power,
@@ -3387,6 +4148,54 @@ export const Actions = {
     },
   }),
 
+  buyPremiumSeal: defineAction({
+    description:
+      "Buys one プレミアムシール in the ショップ for 5000 CP; the seal goes into the player's inventory until applied to a card.",
+    request: z.object({}),
+    response: z.object({ ok: z.literal(true), coins: z.number(), premiumSeals: z.number() }),
+    async handler(ctx): Promise<{ ok: true; coins: number; premiumSeals: number }> {
+      const prof = await ensureProfile(ctx);
+      if (prof.coins < PREMIUM_SEAL_PRICE) {
+        throw new Error(`CPが足りないよ。プレミアムシールは${PREMIUM_SEAL_PRICE.toLocaleString()}CP（今 ${prof.coins.toLocaleString()}CP）`);
+      }
+      const db = ctx.db<typeof schema>();
+      await db
+        .update(schema.profile)
+        .set({
+          coins: sql`${schema.profile.coins} - ${PREMIUM_SEAL_PRICE}`,
+          premiumSeals: sql`${schema.profile.premiumSeals} + 1`,
+        })
+        .where(eq(schema.profile.id, prof.id));
+      ctx.invalidateQueries();
+      return { ok: true, coins: prof.coins - PREMIUM_SEAL_PRICE, premiumSeals: prof.premiumSeals + 1 };
+    },
+  }),
+
+  applyPremiumSeal: defineAction({
+    description:
+      "Sticks one owned プレミアムシール onto a collected card, premium-izing it permanently (gold rainbow premium frame).",
+    request: z.object({ cardId: z.number().int().positive() }),
+    response: z.object({ ok: z.literal(true), premiumSeals: z.number(), cardName: z.string() }),
+    async handler(ctx, args): Promise<{ ok: true; premiumSeals: number; cardName: string }> {
+      const prof = await ensureProfile(ctx);
+      if (prof.premiumSeals < 1) {
+        throw new Error("プレミアムシールを持っていないよ。ショップで買ってね");
+      }
+      const db = ctx.db<typeof schema>();
+      const rows = await db.select().from(schema.cards).where(eq(schema.cards.id, args.cardId)).limit(1);
+      const row = rows[0];
+      if (!row) throw new Error("カードが見つかりません");
+      if (row.premium === 1) throw new Error(`「${row.name}」はもうプレミアム化済みだよ`);
+      await db.update(schema.cards).set({ premium: 1 }).where(eq(schema.cards.id, row.id));
+      await db
+        .update(schema.profile)
+        .set({ premiumSeals: sql`${schema.profile.premiumSeals} - 1` })
+        .where(eq(schema.profile.id, prof.id));
+      ctx.invalidateQueries();
+      return { ok: true, premiumSeals: prof.premiumSeals - 1, cardName: row.name };
+    },
+  }),
+
   resetAllData: defineAction({
     description:
       "Initializes the game data at the player's request: deletes every collected card and quest claim and resets the coin wallet to zero, returning the game to its initial state.",
@@ -3397,16 +4206,184 @@ export const Actions = {
       // The user ID is permanent: it survives the reset
       // while coins and the rank ladder start over.
       const prof = await ensureProfile(ctx);
+      // art_box_claims deliberately survive: a box illustration
+      // once assigned to a name never returns to the unused
+      // box, and re-summoning that name re-attaches to it.
       await db.delete(schema.cards);
       await db.delete(schema.decks);
       await db.delete(schema.blankCards);
       await db.delete(schema.questClaims);
       await db
         .update(schema.profile)
-        .set({ coins: 0, rankRate: 1200, rankWins: 0, rankLosses: 0, rankStreak: 0 })
+        .set({ coins: 0, rankRate: 1200, rankWins: 0, rankLosses: 0, rankStreak: 0, summonEnergy: SUMMON_ENERGY_MAX, summonEnergyAt: Date.now(), premiumSeals: 0 })
         .where(eq(schema.profile.id, prof.id));
       ctx.invalidateQueries();
       return { ok: true };
+    },
+  }),
+
+  cancelSummon: defineAction({
+    description:
+      "Cancels a summon whose illustration has not finished yet: removes the just-created art-less card and refunds the summon energy, so energy is spent only on successful summons. A card whose illustration already completed is kept and no refund is given.",
+    request: z.object({ id: z.number().int().positive() }),
+    response: z.object({
+      cancelled: z.boolean(),
+      summonEnergy: z.number(),
+    }),
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      const rows = await db
+        .select()
+        .from(schema.cards)
+        .where(eq(schema.cards.id, args.id))
+        .limit(1);
+      const row = rows[0];
+      if (!row || row.artBlobKey) {
+        return { cancelled: false, summonEnergy: (await readEnergy(ctx)).energy };
+      }
+      await db.delete(schema.cards).where(eq(schema.cards.id, row.id));
+      const summonEnergy = await refundEnergy(ctx);
+      ctx.invalidateQueries();
+      return { cancelled: true, summonEnergy };
+    },
+  }),
+
+  submitScoreAttack: defineAction({
+    description:
+      "Records the player's weekly スコアアタック score (best score per week is kept) and returns the top-100 ranking plus the player's own rank, even outside the top 100.",
+    request: z.object({
+      playerKey: z.string().min(8).max(128),
+      playerName: z.string().trim().min(1).max(16),
+      score: z.number().int().min(0).max(100_000_000),
+    }),
+    response: z.object({
+      weekKey: z.string(),
+      best: z.number(),
+      rank: z.number(),
+      total: z.number(),
+      top: z.array(z.object({ rank: z.number(), name: z.string(), score: z.number() })),
+    }),
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      const weekKey = scoreWeekKey(new Date());
+      const rows = await db
+        .select()
+        .from(schema.scoreAttack)
+        .where(eq(schema.scoreAttack.weekKey, weekKey));
+      const mine = rows.find((r) => r.playerKey === args.playerKey);
+      if (!mine) {
+        await db.insert(schema.scoreAttack).values({
+          weekKey, playerKey: args.playerKey,
+          playerName: args.playerName, score: args.score,
+        });
+      } else if (args.score > mine.score) {
+        await db.update(schema.scoreAttack)
+          .set({ score: args.score, playerName: args.playerName, updatedAt: new Date() })
+          .where(eq(schema.scoreAttack.id, mine.id));
+      }
+      const all = (await db.select().from(schema.scoreAttack)
+        .where(eq(schema.scoreAttack.weekKey, weekKey)))
+        .sort((a, b) => b.score - a.score);
+      const myIdx = all.findIndex((r) => r.playerKey === args.playerKey);
+      ctx.invalidateQueries();
+      return {
+        weekKey,
+        best: myIdx >= 0 ? all[myIdx]!.score : args.score,
+        rank: myIdx + 1,
+        total: all.length,
+        top: all.slice(0, 100).map((r, i) => ({ rank: i + 1, name: r.playerName, score: r.score })),
+      };
+    },
+  }),
+
+  scoreAttackRanking: defineAction({
+    description:
+      "Returns this week's スコアアタック top-100 ranking and the player's own rank/score (visible even outside the top 100).",
+    request: z.object({ playerKey: z.string().min(8).max(128) }),
+    response: z.object({
+      weekKey: z.string(),
+      best: z.number().nullable(),
+      rank: z.number().nullable(),
+      total: z.number(),
+      top: z.array(z.object({ rank: z.number(), name: z.string(), score: z.number() })),
+    }),
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      const weekKey = scoreWeekKey(new Date());
+      const all = (await db.select().from(schema.scoreAttack)
+        .where(eq(schema.scoreAttack.weekKey, weekKey)))
+        .sort((a, b) => b.score - a.score);
+      const myIdx = all.findIndex((r) => r.playerKey === args.playerKey);
+      return {
+        weekKey,
+        best: myIdx >= 0 ? all[myIdx]!.score : null,
+        rank: myIdx >= 0 ? myIdx + 1 : null,
+        total: all.length,
+        top: all.slice(0, 100).map((r, i) => ({ rank: i + 1, name: r.playerName, score: r.score })),
+      };
+    },
+  }),
+
+  claimScoreAttackReward: defineAction({
+    description:
+      "Claims last week's スコアアタック rewards: every participant gets a special card, the top 100 get an additional special card, and 1st/2nd/3rd also get a special title. Returns the granted card names and title.",
+    request: z.object({
+      playerKey: z.string().min(8).max(128),
+      playerName: z.string().trim().min(1).max(16),
+    }),
+    response: z.object({
+      claimed: z.boolean(),
+      rank: z.number().nullable(),
+      cards: z.array(z.string()),
+      title: z.string().nullable(),
+    }),
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      const lastWeek = scoreWeekKey(new Date(Date.now() - 7 * 24 * 3600 * 1000));
+      const all = (await db.select().from(schema.scoreAttack)
+        .where(eq(schema.scoreAttack.weekKey, lastWeek)))
+        .sort((a, b) => b.score - a.score);
+      const idx = all.findIndex((r) => r.playerKey === args.playerKey);
+      if (idx < 0 || all[idx]!.rewardClaimed) {
+        return { claimed: false, rank: idx >= 0 ? idx + 1 : null, cards: [], title: null };
+      }
+      const rank = idx + 1;
+      const cards = ["スコアアタック参加証カード"];
+      if (rank <= 100) cards.push("スコアアタック上位証カード");
+      const title = rank === 1 ? "スコア王" : rank === 2 ? "スコア準王" : rank === 3 ? "スコア三傑" : null;
+      for (const cardName of cards) {
+        const existing = await db.select().from(schema.cards)
+          .where(eq(schema.cards.name, cardName)).limit(1);
+        if (!existing[0]) {
+          await insertGenerated(ctx, generateFromName(cardName));
+        }
+      }
+      await db.update(schema.scoreAttack)
+        .set({ rewardClaimed: 1 })
+        .where(eq(schema.scoreAttack.id, all[idx]!.id));
+      ctx.invalidateQueries();
+      return { claimed: true, rank, cards, title };
+    },
+  }),
+
+  artBoxStatus: defineAction({
+    description:
+      "Reports the original art box: how many pre-made original illustrations it holds in total, how many have been claimed by summoned original cards, and how many unused ones remain for future original summons.",
+    request: z.object({}),
+    response: z.object({
+      total: z.number(),
+      used: z.number(),
+      remaining: z.number(),
+    }),
+    async handler(ctx) {
+      const db = ctx.db<typeof schema>();
+      const claims = await db.select().from(schema.artBoxClaims);
+      const used = new Set(claims.map((c) => c.boxId));
+      return {
+        total: ART_BOX.length,
+        used: ART_BOX.length - artBoxRemaining(used),
+        remaining: artBoxRemaining(used),
+      };
     },
   }),
 
