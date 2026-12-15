@@ -7,7 +7,8 @@ import { SafeAreaTopScrim } from "@hatch/space-sdk/client";
 import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import type { Actions } from "../../server/src/actions";
 import { api, type ApiResponse } from "./api";
-import { FULL_CARD_ART, type Appearance } from "./sprite";
+import { FULL_CARD_ART, ITEM_ART, type Appearance } from "./sprite";
+import { generateLocalArt, isHostedBuild, preloadArt } from "./local-art";
 import titleBgArt from "./assets/title-bg-art.webp";
 import takadaThemeUrl from "./assets/takada-theme.mp3";
 // The player's own MP3 for everywhere OUTSIDE a battle.
@@ -290,6 +291,67 @@ async function shareCard(card: Card) {
 const FIELDS = actionFields<typeof Actions>();
 type SummonResult = ApiResponse<typeof api, "generateCard">;
 type ImportResult = ApiResponse<typeof api, "importCard">;
+
+// Illustration-first rule (player, 2026-12-15): a card is
+// output only after its illustration has been completely
+// generated AND loaded/decoded — an art-less card is never
+// shown first, in any build. This resolves with a card whose
+// picture is ready to paint:
+//   - fixed character: its built-in art, awaited until decoded
+//     (retried, since the hosted build loads it from a CDN);
+//   - original with a stored picture: that picture, awaited;
+//   - original without one: inside Muse the server generates
+//     the AI illustration and we wait for it; on the hosted
+//     (GitHub Pages) build there is no AI service, so the
+//     illustration is generated locally from the card's own
+//     design (local-art.ts) and awaited the same way.
+// If every generation/loading attempt fails, the locally
+// generated illustration is used rather than ever outputting
+// the card without a picture.
+async function ensureIllustration(card: Card): Promise<Card> {
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const loadWithRetry = async (src: string): Promise<boolean> => {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      if (await preloadArt(src)) return true;
+      if (attempt < 2) await wait(700);
+    }
+    return false;
+  };
+  const localArt = async (): Promise<Card> => {
+    const src = generateLocalArt(card);
+    await preloadArt(src);
+    return { ...card, artUrl: src };
+  };
+
+  if (card.classId === "item") {
+    const src = ITEM_ART[card.name]?.src;
+    if (src) await loadWithRetry(src);
+    return card;
+  }
+  const species = (card.appearance as Appearance).species ?? "";
+  const builtIn = species ? FULL_CARD_ART[species] : undefined;
+  if (builtIn) {
+    return (await loadWithRetry(builtIn.src)) ? card : localArt();
+  }
+  if (card.artUrl) {
+    return (await loadWithRetry(card.artUrl)) ? card : localArt();
+  }
+  if (isHostedBuild()) {
+    return localArt();
+  }
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const data = await api.generateCardArt({ id: card.id });
+      if (data.artUrl && (await loadWithRetry(data.artUrl))) {
+        return { ...card, artUrl: data.artUrl };
+      }
+    } catch {
+      // Generation failed; retry below.
+    }
+    if (attempt < 2) await wait(1600);
+  }
+  return localArt();
+}
 
 
 // The card-acquisition celebration shared by name summon and
@@ -623,11 +685,15 @@ function CodeSummonView({ onDeck }: { onDeck: () => void }) {
 
   const imp = useMutation({
     mutationFn: async (fighter: Fighter) => await api.importCard({ card: fighter }),
-    onSuccess: (data) => {
-      if (!data.alreadyOwned && isTakadaCard(data.card)) playTakadaTheme();
-      playAcquisitionSe(data.card.rarity, data.alreadyOwned);
+    onSuccess: async (data) => {
+      // The card is output only after its illustration has
+      // been completely generated and loaded (see
+      // ensureIllustration) — never art-less first.
+      const card = await ensureIllustration(data.card);
+      if (!data.alreadyOwned && isTakadaCard(card)) playTakadaTheme();
+      playAcquisitionSe(card.rarity, data.alreadyOwned);
       setPreview(false);
-      setResult(data);
+      setResult({ ...data, card });
       void queryClient.invalidateQueries();
     },
     onError: () => setError("入手に失敗しました。もう一度試してください。"),
@@ -1052,65 +1118,37 @@ function SummonView({
     [summoned?.card.id],
   );
 
-  // A freshly summoned non-fixed card's illustration is made
-  // by this mutation, fired the moment the summon returns: the
-  // server no longer waits for image generation inside the
-  // summon (that wait is what made original summons take so
-  // long). Until the picture lands, the revealed card waits in
-  // its art-pending state — scene and summon ring, never the
-  // procedural placeholder sprite — and the real illustration
-  // swaps in with a materialise flash when it is ready. A
-  // failed attempt retries quietly a couple of times; after
-  // that the card keeps its pending scene (still no sprite)
-  // and opening it in the collection generates the picture.
-  const [artFailed, setArtFailed] = useState(false);
-  const artAttemptsRef = useRef(0);
-  const artGen = useMutation({
-    mutationFn: async (id: number) => await api.generateCardArt({ id }),
-    onSuccess: (data, id) => {
-      if (data.artUrl) {
-        setArtFailed(false);
-        setSummoned((s) =>
-          s && s.card.id === id ? { ...s, card: { ...s.card, artUrl: data.artUrl } } : s,
-        );
-      } else {
-        retryArt(id);
-      }
-      void queryClient.invalidateQueries();
-    },
-    onError: (_error, id) => {
-      retryArt(id);
-    },
-  });
-
-  function retryArt(id: number) {
-    if (artAttemptsRef.current < 2) {
-      artAttemptsRef.current += 1;
-      window.setTimeout(() => artGen.mutate(id), 1600);
-    } else {
-      setArtFailed(true);
-    }
-  }
+  // Illustration-first reveal (player, 2026-12-15): the card
+  // is output only after its illustration has been completely
+  // generated and loaded/decoded — an art-less card is never
+  // shown first, however long generation takes, and there is
+  // no failure path that reveals one either
+  // (ensureIllustration falls back to a locally generated
+  // illustration instead). While waiting, the summon stays in
+  // its charge/materialize phases over the magic circle.
+  const [artReady, setArtReady] = useState(false);
+  const summonTokenRef = useRef(0);
 
   const summon = useMutation({
     mutationFn: async (n: string) => await api.generateCard({ name: n, mode: summonKind }),
     onSuccess: (data) => {
       // 高田健志's theme is not started here anymore: it
       // starts in submit(), at the 召喚する press itself.
+      const token = ++summonTokenRef.current;
       setPreview(false);
+      setArtReady(false);
       setSummoned(data);
       setPhase("charge");
       void queryClient.invalidateQueries();
-      artAttemptsRef.current = 0;
-      setArtFailed(false);
-      if (data.card.classId !== "item" && !data.card.artUrl && !(data.card.appearance as Appearance).species) {
-        artGen.mutate(data.card.id);
-      }
-      setTimeout(() => setPhase("materialize"), 1100);
-      // The reveal itself is gated on the illustration
-      // (see the effect below): the card is only output
-      // once its real picture has loaded — never before,
-      // and never as a placeholder.
+      void ensureIllustration(data.card).then((card) => {
+        if (summonTokenRef.current !== token) return;
+        setSummoned((s) => (s && s.card.id === card.id ? { ...s, card } : s));
+        setArtReady(true);
+        void queryClient.invalidateQueries();
+      });
+      setTimeout(() => {
+        if (summonTokenRef.current === token) setPhase("materialize");
+      }, 1100);
     },
     onError: () => {
       setNameError("召喚に失敗しました。もう一度試してください。");
@@ -1118,26 +1156,11 @@ function SummonView({
     },
   });
 
-  // Illustration-first reveal: while the summoned card's
-  // real picture is still being generated, the summon
-  // stays in its materialize phase — the card is output
-  // only after the illustration has loaded, or after
-  // generation has definitively failed (the revealed card
-  // then shows the failure veil). There is deliberately
-  // no time-based fallback: a card is never output early
-  // with a placeholder, however long generation takes.
   useEffect(() => {
-    if (phase !== "materialize" || !summoned) return;
-    const c = summoned.card;
-    const artReady =
-      c.classId === "item" ||
-      !!c.artUrl ||
-      !!(c.appearance as Appearance).species ||
-      artFailed;
-    if (artReady) {
+    if (phase === "materialize" && summoned && artReady) {
       setPhase("revealed");
     }
-  }, [phase, summoned, artFailed]);
+  }, [phase, summoned, artReady]);
 
   const sePlayedForRef = useRef<number | null>(null);
   useEffect(() => {
@@ -1172,8 +1195,8 @@ function SummonView({
     setPreview(false);
     setSummoned(null);
     setSummonChoices(null);
-    setArtFailed(false);
-    artAttemptsRef.current = 0;
+    setArtReady(false);
+    summonTokenRef.current += 1;
     // Name collisions across works: when the typed name
     // belongs to fixed characters from more than one work,
     // the work titles float above the summoning circle and
@@ -1208,6 +1231,8 @@ function SummonView({
     setShowDetail(false);
     setSummoned(null);
     setSummonChoices(null);
+    setArtReady(false);
+    summonTokenRef.current += 1;
     setName("");
   }
 
@@ -1539,25 +1564,20 @@ function SummonView({
               className="absolute inset-x-0 bottom-6 flex justify-center"
               style={{ animation: "materialize 1s steps(12) both" }}
             >
-              {/* The materializing figure is the card's
-                  real illustration — its generated picture
-                  or its built-in full art — never the
-                  procedural placeholder sprite. A card
-                  whose picture could not be made shows
-                  only the light and particles instead. */}
-              {(() => {
-                const species = (summoned.card.appearance as Appearance).species ?? "";
-                const builtIn = species ? FULL_CARD_ART[species] : undefined;
-                const src = builtIn?.src ?? summoned.card.artUrl;
-                return src ? (
-                  <img
-                    src={src}
-                    alt=""
-                    className="h-44 w-auto rounded-lg object-contain"
-                    style={builtIn ? { objectPosition: builtIn.objectPosition } : undefined}
-                  />
-                ) : null;
-              })()}
+              {/* While the illustration is still being
+                  generated / loaded, only light, particles
+                  and this label show — the card itself is
+                  output only once the picture is complete
+                  (ensureIllustration), never art-less first. */}
+              {!artReady && (
+                <p
+                  className="whitespace-nowrap text-center font-dot text-[18px] text-[#9adcff]"
+                  style={{ writingMode: "horizontal-tb" }}
+                  role="status"
+                >
+                  イラスト生成中…
+                </p>
+              )}
             </div>
           )}
           {phase === "materialize" &&
@@ -1676,8 +1696,7 @@ function SummonView({
             startFused={preview && hasFusionPreview(summoned.card)}
             wins={summoned.card.wins}
             losses={summoned.card.losses}
-            artPending={!summoned.card.artUrl && !(summoned.card.appearance as Appearance).species}
-            artPendingFailed={artFailed}
+            artPending={!artReady}
           />
           </div>
           </div>
@@ -5152,7 +5171,7 @@ export function App() {
       </header>
       )}
 
-      <main className={tab === "summon" ? "relative z-10 mx-auto w-full max-w-3xl min-h-0 flex-1 lg:max-w-[1440px]" : "relative z-10 mx-auto max-w-3xl shell-main-pb lg:max-w-5xl"}>
+      <main className={tab === "summon" ? "relative z-10 mx-auto w-full max-w-3xl min-h-0 flex-1 lg:max-w-[1440px]" : tab === "battle" ? "relative z-10 mx-auto w-full max-w-3xl shell-main-pb lg:max-w-[1600px]" : "relative z-10 mx-auto max-w-3xl shell-main-pb lg:max-w-5xl"}>
         {tab === "summon" && (
           <SummonView onDeck={() => setTab("deck")} cards={cards} />
         )}

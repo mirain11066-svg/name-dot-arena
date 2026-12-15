@@ -3972,3 +3972,232 @@ html, body {
     min-height: 52px;
   }
 }
+
+/* ---- PC battle, wide & organised (player request
+   2026-12-15: パソコンのバトル画面を広くそして整理して) ----
+   The arena used to cap at 1400px with the card rows
+   left-aligned right of the command console, so on a PC
+   monitor the fighters huddled in the left-centre and the
+   right half of the screen sat empty, while the card size
+   budget left a tall dead band in the middle. Now the
+   arena spans the window (capped at 1920px so ultrawide
+   stays composed), both rows centre in the field right of
+   the console with even gaps, and one card-width variable
+   is budgeted from BOTH the window height (turn band +
+   aim-arrow band reserved, the rest to the two 5:7 rows)
+   and the field width (console + gaps reserved), so cards
+   grow with the monitor and never clip. The entry / deck /
+   rank screens widen to match, with their content columns
+   centred instead of stretched. Phones are untouched. */
+@media (min-width: 1024px) {
+  .battle-arena {
+    --battle-console-w: 320px;
+    --battle-card-w: clamp(
+      150px,
+      min(
+        calc((100dvh - 205px) * 0.357),
+        calc((100vw - var(--battle-console-w) - 190px) / 3)
+      ),
+      330px
+    );
+    --battle-card-w-solo: min(
+      calc(var(--battle-card-w) * 1.38),
+      calc((100dvh - 205px) * 0.5),
+      470px
+    );
+  }
+  /* Header band: turn pill and field badges share one line
+     at the arena's padding edge. */
+  .battle-turn-pill {
+    left: 24px;
+    top: 12px;
+    font-size: 14.5px !important;
+    padding: 4px 14px 4px 12px !important;
+  }
+  .battle-field-badges {
+    right: 24px;
+    top: 12px;
+  }
+  /* Rows centred in the field right of the console. */
+  .battle-arena .foe-row,
+  .battle-arena .ally-row {
+    margin-left: calc(var(--battle-console-w) + 40px);
+    margin-right: 8px;
+    justify-content: center;
+    gap: clamp(18px, 2.2vw, 48px) !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+  .battle-arena .foe-row { margin-top: 40px; }
+  .battle-arena .ally-row { margin-bottom: 6px; }
+  .battle-arena .fighter-slot {
+    flex: 0 1 var(--battle-card-w);
+    width: var(--battle-card-w);
+    min-width: 0;
+  }
+  .battle-arena .fighter-slot:has(.fighter-card-box--solo) {
+    flex-basis: var(--battle-card-w-solo);
+    width: var(--battle-card-w-solo);
+  }
+  .battle-arena .fighter-slot > button { width: 100%; }
+  .battle-arena .fighter-card-box {
+    width: var(--battle-card-w) !important;
+    /* The old 92% cap (of a shrink-to-fit button) quietly
+       held every card 8% under the budgeted width. */
+    max-width: none !important;
+  }
+  .battle-arena .fighter-card-box--solo {
+    width: var(--battle-card-w-solo) !important;
+  }
+  /* Command console: aligned to the arena padding, a touch
+     wider, its sections separated so アイテム / わざ / 何も
+     しない read as three tidy groups. */
+  .battle-arena .command-deck {
+    left: 24px;
+    bottom: 14px;
+    width: var(--battle-console-w);
+    max-width: var(--battle-console-w) !important;
+    padding: 14px !important;
+    border-radius: 20px;
+  }
+  .command-deck .item-row {
+    padding-bottom: 10px;
+    margin-bottom: 2px;
+    border-bottom: 1px solid rgba(244, 201, 47, 0.28);
+  }
+  .command-deck .skill-grid { gap: 10px !important; }
+  .command-deck .battle-skill-btn {
+    min-height: 64px !important;
+    border-radius: 14px;
+  }
+  .command-deck .pass-btn {
+    min-height: 46px !important;
+    margin-top: 10px !important;
+  }
+  /* The centre magic circle grows with the field. */
+  .battle-arena .arena-circle {
+    width: min(62vw, 92dvh, 920px) !important;
+    left: calc(50% + var(--battle-console-w) / 2);
+  }
+  /* Result panel steps up with the arena. */
+  .battle-result-panel {
+    max-width: 520px !important;
+    padding: 28px 28px 24px !important;
+  }
+
+  /* Entry: wide frame, centred choice column. */
+  .battle-entry {
+    max-width: 1440px !important;
+  }
+  .battle-entry h2 { font-size: 32px !important; }
+  .battle-entry-grid {
+    width: min(1180px, 100%);
+    margin-inline: auto;
+    height: min(54dvh, 520px);
+    gap: 20px !important;
+  }
+  /* Deck select: party bigger, controls in one centred
+     column, deck panels use the width. */
+  .deck-select-screen [role="tablist"] {
+    width: min(720px, 100%);
+    margin-inline: auto;
+  }
+  .deck-select-screen .deck-start-btn {
+    width: min(720px, 100%);
+    max-width: 720px;
+    min-height: 62px !important;
+  }
+  .deck-list-grid { gap: 14px !important; }
+  /* Rank screen panels step up. */
+  .battle-rank-screen .rank-panel { max-width: 680px !important; }
+}
+@media (min-width: 1024px) and (min-height: 701px) {
+  .deck-select-screen .deck-party-row { max-width: 540px !important; }
+}
+@media (min-width: 1280px) {
+  .battle-arena { --battle-console-w: 340px; }
+  .deck-list-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+}
+@media (min-width: 1024px) {
+  .deck-select-screen .omakase-btn {
+    width: min(720px, 100%);
+    max-width: 720px;
+  }
+}
+
+/* ---- Summon result fits exactly one screen (player report
+   2026-12-15, GitHub Pages PC screenshot): the card, detail
+   panel, message and action buttons all live inside the
+   height between the top bar and the fixed bottom nav — the
+   buttons can never sink under the nav and nothing scrolls.
+   The card row flexes: the card is sized by the height left
+   after the message + buttons, and the detail panel scrolls
+   internally when its text is taller than the row. ---- */
+.summon-screen:has(.summon-reveal) {
+  overflow: hidden;
+  justify-content: flex-start;
+}
+.summon-screen:has(.summon-reveal) .summon-mode-tabs,
+.summon-screen:has(.summon-reveal) .summon-chart-row {
+  display: none;
+}
+.summon-reveal {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  width: 100%;
+  margin-top: 0;
+}
+.summon-reveal-row {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+}
+.summon-reveal-cardcol {
+  display: flex;
+  justify-content: center;
+  min-height: 0;
+}
+/* The card wrapper takes the row's full height; its width
+   follows from the card's 5:7 face plus the tight stage
+   padding, so the whole card always fits the row. */
+.summon-reveal-cardcol > * {
+  height: 100%;
+  aspect-ratio: 0.72;
+  max-width: 100%;
+}
+.summon-reveal .card-stage {
+  height: 100%;
+}
+.summon-reveal-detail {
+  min-height: 0;
+  align-self: stretch;
+}
+.summon-reveal-detail > div {
+  max-height: 100%;
+  overflow-y: auto;
+}
+.summon-reveal-actions {
+  flex: none;
+}
+@media (min-width: 640px) {
+  .summon-reveal-row {
+    align-items: stretch;
+  }
+}
+@media (max-width: 639px) {
+  .summon-reveal {
+    max-width: min(28rem, 94vw);
+  }
+  .summon-reveal-cardcol {
+    flex: 1 1 auto;
+  }
+}
+@media (min-width: 768px) {
+  .summon-screen:has(.summon-reveal) {
+    height: calc(100dvh - 158px - var(--shell-bottom, 0px));
+    min-height: 0;
+    padding-bottom: 10px;
+  }
+}

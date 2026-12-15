@@ -7,6 +7,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import QRCode from "react-qr-code";
 import { FULL_CARD_ART, ITEM_ART, type Appearance } from "./sprite";
+import { generateLocalArt, isHostedBuild } from "./local-art";
 import megaMark from "./assets/mega-mark.webp";
 import {
 CLASS_NAMES,
@@ -926,7 +927,15 @@ export function CardTile({
     fighter.classId === "item"
       ? ITEM_ART[fighter.name]
       : (FULL_CARD_ART[species] ??
-        (fighter.artUrl ? { src: fighter.artUrl, objectPosition: "50% 50%" } : undefined));
+        (fighter.artUrl
+          ? { src: fighter.artUrl, objectPosition: "50% 50%" }
+          : // Hosted (GitHub Pages) build: no AI illustration
+            // service exists, so an original card wears the
+            // illustration generated from its own design
+            // (local-art.ts) instead of an empty frame.
+            isHostedBuild()
+            ? { src: generateLocalArt(fighter), objectPosition: "50% 50%" }
+            : undefined));
   const rc = RARITY_COLOR[fighter.rarity] ?? "#8d99b8";
   const ec = ELEMENT_COLORS[fighter.elementId] ?? "#8d99b8";
   const grand = fighter.rarity === "splr" || fighter.rarity === "sp" || fighter.rarity === "legend";
@@ -1604,7 +1613,15 @@ export function CardView({
         (FULL_CARD_ART[species] ??
           (fighter.artUrl
             ? { src: fighter.artUrl, objectPosition: "50% 50%" }
-            : undefined)));
+            : // Hosted (GitHub Pages) build: no AI
+              // illustration service exists, so an original
+              // card wears the illustration generated from
+              // its own design (local-art.ts) — a finished
+              // picture, never an empty frame. Inside Muse
+              // this never runs: the AI picture is awaited.
+              isHostedBuild() && fighter.classId !== "item"
+              ? { src: generateLocalArt(fighter), objectPosition: "50% 50%" }
+              : undefined)));
   // When a background-generated illustration lands on a card
   // that was waiting in its art-pending state, it materialises
   // with a brief flash instead of popping in flat.

@@ -267,8 +267,11 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
   },
 
   async generateCardArt() {
-    // No AI illustration outside Muse; fixed cards wear their
-    // built-in art and originals keep the art-pending face.
+    // No AI illustration outside Muse. Fixed cards wear their
+    // built-in art; originals wear the illustration the client
+    // generates from the card's own design (local-art.ts),
+    // which the summon reveal waits for before outputting the
+    // card — so there is nothing for the backend to store.
     return { artUrl: null };
   },
 

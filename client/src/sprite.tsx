@@ -2880,6 +2880,41 @@ function layerRects(
   return rects;
 }
 
+// The layered pixel composition for a non-fixed character
+// (body form, or humanoid body + hair + headgear + weapon +
+// back), as shaded rects on the 30x36 grid. The hosted
+// (GitHub Pages) build paints these into a full generated
+// illustration on a canvas (see local-art.ts), since no AI
+// illustration service exists outside Muse.
+export interface SpriteRect {
+  x: number;
+  y: number;
+  w: number;
+  color: string;
+}
+
+export function spriteRects(appearance: Appearance): SpriteRect[] {
+  const pal = buildPalette(appearance);
+  const formMap =
+    appearance.form && appearance.form !== "humanoid"
+      ? FORM_MAPS[appearance.form]
+      : undefined;
+  if (formMap) return layerRects(formMap.map, 0, formMap.dy, pal);
+  const rects: Rect[] = [];
+  const back = BACKS[appearance.back];
+  if (back) rects.push(...layerRects(back.map, back.dx, back.dy, pal));
+  rects.push(...layerRects(BODY, 3, 2, pal));
+  const hair = HAIR_STYLES[appearance.hairStyle] ?? HAIR_STYLES[0];
+  if (hair && appearance.headgear !== "helmet" && appearance.headgear !== "horned") {
+    rects.push(...layerRects(hair, 3, 2, pal));
+  }
+  const gear = HEADGEAR[appearance.headgear];
+  if (gear) rects.push(...layerRects(gear, 3, 2, pal));
+  const weapon = WEAPONS[appearance.weapon];
+  if (weapon) rects.push(...layerRects(weapon.map, weapon.dx, weapon.dy, pal));
+  return rects;
+}
+
 export function Sprite({
   appearance,
   className,
