@@ -19,9 +19,15 @@ Muse で開発しているゲームの公開版です。
 
 ## GitHub Pages の有効化（初回だけ）
 
-1. このリポジトリの **Settings → Pages**
-2. **Build and deployment → Source** を **GitHub Actions** にする
-3. `main` へ push（または Actions タブから手動実行）すると公開されます
+Muse の GitHub 連携にはワークフローファイルを書き込む権限が無いため、
+自動公開ワークフローだけ手動で1回設置してください:
+
+1. このリポジトリで **Add file → Create new file**
+2. ファイル名に `.github/workflows/pages.yml` と入力
+3. `docs/pages-workflow.yml` の中身をそのまま貼り付けてコミット
+4. **Settings → Pages → Build and deployment → Source** を **GitHub Actions** にする
+
+これで公開され、以後は `main` へ push するたび自動で再公開されます。
 
 ## 無料サーバーの組み込み
 

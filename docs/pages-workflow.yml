@@ -1,0 +1,58 @@
+name: Deploy to GitHub Pages
+
+# Every push to main rebuilds and republishes the game, so
+# updates exported from Muse go live on their own.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - name: Install
+        run: bun install
+      # Optional card-art pack: if a release asset named
+      # art-pack.tar.gz exists (the illustration/audio files,
+      # ~1.7GB uncompressed — keep the packed site under the
+      # 1GB Pages limit, e.g. resized webp), unpack it into
+      # the site. Without it the game still runs; cards just
+      # show no picture until artBase is pointed at a host.
+      - name: Unpack art pack (optional)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release download art-pack --pattern art-pack.tar.gz --output /tmp/art-pack.tar.gz 2>/dev/null; then
+            mkdir -p client/src/assets
+            tar -xzf /tmp/art-pack.tar.gz -C client/src/assets
+            echo "art pack unpacked: $(ls client/src/assets | wc -l) files"
+          else
+            echo "no art-pack release asset; building without bundled art"
+          fi
+      - name: Build
+        run: bun scripts/build-pages.mjs
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
