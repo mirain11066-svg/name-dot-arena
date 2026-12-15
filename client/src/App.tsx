@@ -8,7 +8,12 @@ import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import type { Actions } from "../../server/src/actions";
 import { api, type ApiResponse } from "./api";
 import { FULL_CARD_ART, ITEM_ART, type Appearance } from "./sprite";
-import { ensureIllustration, isHostedBuild, loadAllStoredArt } from "./real-art";
+import {
+  cardNeedsArt,
+  ensureIllustration,
+  isHostedBuild,
+  loadAllStoredArt,
+} from "./real-art";
 import { OtherView } from "./other";
 import titleBgArt from "./assets/title-bg-art.webp";
 import takadaThemeUrl from "./assets/takada-theme.mp3";
@@ -487,7 +492,7 @@ function withForm(card: Card, form: Fighter | null): Card {
 function SummonRevealStrip({ card }: { card: Card }) {
   if (card.classId === "item") {
     return (
-      <div className="excite-panel mt-2 text-center sm:hidden" aria-label={`${card.name}の詳細`}>
+      <div className="excite-panel summon-reveal-strip mt-2 text-center sm:hidden" aria-label={`${card.name}の詳細`}>
         <p className="font-pop text-[16px] leading-snug text-[#ffe9a8]">{card.name}</p>
         <p className="font-dot mt-0.5 text-[13px] font-bold" style={{ color: "#b5e048" }}>
           {itemEffectFor(card.name).label}
@@ -496,7 +501,7 @@ function SummonRevealStrip({ card }: { card: Card }) {
     );
   }
   return (
-    <div className="excite-panel mt-2 text-center sm:hidden" aria-label={`${card.name}の詳細`}>
+    <div className="excite-panel summon-reveal-strip mt-2 text-center sm:hidden" aria-label={`${card.name}の詳細`}>
       <p className="font-pop truncate text-[16px] leading-snug text-[#ffe9a8]">
         {card.name}
         <span className="ml-2 text-[11px] font-normal text-[#9fb2d8]">{card.epithet}</span>
@@ -652,7 +657,12 @@ function CodeSummonView({ onDeck }: { onDeck: () => void }) {
     onSuccess: (data) => {
       void revealImported(data);
     },
-    onError: () => setError("入手に失敗しました。もう一度試してください。"),
+    onError: (e) =>
+      setError(
+        e instanceof Error && e.message.includes("サモンエナジー")
+          ? e.message
+          : "入手に失敗しました。もう一度試してください。",
+      ),
   });
 
   function stopScan() {
@@ -891,7 +901,7 @@ function CodeSummonView({ onDeck }: { onDeck: () => void }) {
   );
 }
 
-type Tab = "summon" | "cards" | "collection" | "deck" | "battle" | "other";
+type Tab = "summon" | "cards" | "collection" | "deck" | "battle" | "shop" | "other";
 
 // Type effectiveness chart (renewed 2026-12-12): one row
 // per element — its glowing chip, the elements it beats
@@ -997,6 +1007,30 @@ function TypeChart({ onClose }: { onClose: () => void }) {
   );
 }
 
+// サモンエナジー (player request 2026-12-15): a new card
+// costs 1 energy, max 50, +1 every 10 minutes. The bar
+// shows the count, a segmented gauge and the countdown to
+// the next point; the profile query refetches so the count
+// ticks up on its own while the screen sits open.
+function useSummonEnergy() {
+  const q = useQuery({
+    queryKey: ["profile"],
+    queryFn: () => api.getProfile({}),
+    refetchInterval: 20000,
+  });
+  const energy = q.data?.summonEnergy ?? 50;
+  const max = q.data?.summonEnergyMax ?? 50;
+  const nextAt = q.data?.summonEnergyNextAt ?? null;
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (nextAt == null) return;
+    const t = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(t);
+  }, [nextAt]);
+  const remainMs = nextAt == null ? null : Math.max(0, nextAt - now);
+  return { energy, max, nextAt, remainMs, loaded: q.data != null };
+}
+
 function SummonView({
   onDeck,
   cards,
@@ -1069,8 +1103,10 @@ function SummonView({
       // Storage unavailable; the choice just won't persist.
     }
   }
-  const questsQuery = useQuery({ queryKey: ["quests"], queryFn: () => api.listQuests({}) });
-  const itemUnlocked = questsQuery.data?.itemSummonUnlocked ?? false;
+  const { energy: summonEnergy, loaded: energyLoaded } = useSummonEnergy();
+  const energyEmpty = energyLoaded && summonEnergy <= 0;
+  // アイテム召喚は常時解放 (player request 2026-12-15).
+  const itemUnlocked = true;
 
   const particles = useMemo(
     () =>
@@ -1095,6 +1131,43 @@ function SummonView({
   const [artReady, setArtReady] = useState(false);
   const [artFailed, setArtFailed] = useState(false);
   const summonTokenRef = useRef(0);
+  // Generation rate-limit wait (e.g. ~45s): the summon stays
+  // on 「召喚中…」, shows the rough remaining wait, resumes
+  // automatically, and can be cancelled (energy refunded —
+  // energy is spent only on a successful summon).
+  const [artWaitSec, setArtWaitSec] = useState(0);
+  useEffect(() => {
+    const onWait = (e: Event) => {
+      const seconds = (e as CustomEvent<{ seconds?: number }>).detail?.seconds;
+      if (typeof seconds === "number" && seconds > 0) setArtWaitSec(Math.ceil(seconds));
+    };
+    window.addEventListener("nda-art-wait", onWait);
+    return () => window.removeEventListener("nda-art-wait", onWait);
+  }, []);
+  useEffect(() => {
+    if (artWaitSec <= 0) return;
+    const t = window.setTimeout(() => setArtWaitSec((v) => Math.max(0, v - 1)), 1000);
+    return () => window.clearTimeout(t);
+  }, [artWaitSec]);
+
+  async function cancelSummonWait() {
+    const cardId = summoned?.card.id;
+    summonTokenRef.current += 1;
+    setArtWaitSec(0);
+    setPhase("idle");
+    setSummoned(null);
+    setArtReady(false);
+    setArtFailed(false);
+    if (cardId != null && summoned && !summoned.alreadyOwned) {
+      try {
+        await api.cancelSummon({ id: cardId });
+      } catch {
+        // Refund is best-effort; the card stays art-pending
+        // in the collection and finishes later either way.
+      }
+      void queryClient.invalidateQueries();
+    }
+  }
 
   function awaitIllustration(data: SummonResult, token: number) {
     setArtFailed(false);
@@ -1127,9 +1200,14 @@ function SummonView({
         if (summonTokenRef.current === token) setPhase("materialize");
       }, 1100);
     },
-    onError: () => {
-      setNameError("召喚に失敗しました。もう一度試してください。");
+    onError: (e) => {
+      setNameError(
+        e instanceof Error && e.message.includes("サモンエナジー")
+          ? e.message
+          : "召喚に失敗しました。もう一度試してください。",
+      );
       setPhase("idle");
+      void queryClient.invalidateQueries({ queryKey: ["profile"] });
     },
   });
 
@@ -1161,6 +1239,10 @@ function SummonView({
     const n = name.trim();
     if (!n) {
       setNameError("名前を入力してください");
+      return;
+    }
+    if (energyEmpty) {
+      setNameError("サモンエナジーが足りないよ。10分で1回復する（最大50）");
       return;
     }
     // 高田健志's theme starts with this very press, and only
@@ -1549,13 +1631,30 @@ function SummonView({
                   output only once the picture is complete
                   (ensureIllustration), never art-less first. */}
               {!artReady && !artFailed && (
-                <p
-                  className="whitespace-nowrap text-center font-dot text-[18px] text-[#9adcff]"
-                  style={{ writingMode: "horizontal-tb" }}
-                  role="status"
-                >
-                  イラスト生成中…
-                </p>
+                <span className="flex flex-col items-center gap-1.5">
+                  <p
+                    className="whitespace-nowrap text-center font-dot text-[18px] text-[#9adcff]"
+                    style={{ writingMode: "horizontal-tb" }}
+                    role="status"
+                  >
+                    召喚中…
+                  </p>
+                  {artWaitSec > 0 && (
+                    <p
+                      className="whitespace-nowrap text-center text-[13px] font-bold text-[#9fb2d8]"
+                      role="status"
+                    >
+                      生成制限のため約{artWaitSec}秒待機中…回復したら自動で続けるよ
+                    </p>
+                  )}
+                  <button
+                    type="button"
+                    className="dot-chip-btn min-h-[40px] rounded-xl bg-[#101736] px-4 text-[14px] font-bold text-[#9fb2d8]"
+                    onClick={() => void cancelSummonWait()}
+                  >
+                    キャンセル（エナジー返却）
+                  </button>
+                </span>
               )}
               {artFailed && (
                 <span className="flex flex-col items-center gap-1.5">
@@ -1848,12 +1947,12 @@ function SummonView({
             onPointerLeave={() => setSummonPress(false)}
             onPointerCancel={() => setSummonPress(false)}
             onBlur={() => setSummonPress(false)}
-            disabled={phase === "charge" || phase === "materialize" || summon.isPending}
+            disabled={phase === "charge" || phase === "materialize" || summon.isPending || energyEmpty}
             className={`dot-summon-btn mt-2${summonPress ? " is-pressing" : ""}`}
-            aria-label={phase === "charge" || phase === "materialize" || summon.isPending ? "召喚中" : "召喚する"}
+            aria-label={energyEmpty ? "サモンエナジー不足で召喚できない" : phase === "charge" || phase === "materialize" || summon.isPending ? "召喚中" : "召喚する（サモンエナジー1）"}
           >
             <span aria-hidden="true" className="dot-summon-spark" />
-            <span>{phase === "charge" || phase === "materialize" || summon.isPending ? "召喚中…" : "召喚する"}</span>
+            <span>{energyEmpty ? "エナジー不足…" : phase === "charge" || phase === "materialize" || summon.isPending ? "召喚中…" : "召喚する"}</span>
             <span aria-hidden="true" className="dot-summon-spark dot-summon-spark--gold" />
           </button>
         </div>
@@ -1895,7 +1994,7 @@ const EMPTY_FILTER: CardFilterState = {
   dir: -1,
 };
 const RARITY_ORDER: Record<string, number> = {
-  normal: 0, rare: 1, sr: 2, super: 3, ultra: 4, legend: 5, sp: 6, splr: 7,
+  normal: 0, rare: 1, sr: 2, super: 3, ultra: 3, legend: 4, sp: 4, splr: 5,
 };
 function filterActiveCount(f: CardFilterState): number {
   return (
@@ -2222,9 +2321,9 @@ function CollectionView({
   const [detailId, setDetailId] = useState<number | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [albumTab, setAlbumTab] = useState<AlbumTab>(() =>
-    cards.some((c) => c.rarity !== "sp" && c.rarity !== "splr" && c.classId !== "item")
+    cards.some((c) => c.rarity !== "legend" && c.rarity !== "splr" && c.classId !== "item")
       ? "monster"
-      : cards.some((c) => c.rarity === "sp" || c.rarity === "splr")
+      : cards.some((c) => c.rarity === "legend" || c.rarity === "splr")
         ? "sp"
         : "item",
   );
@@ -2533,19 +2632,19 @@ function CollectionView({
 
   const tabFiltered =
     albumTab === "sp"
-      ? cards.filter((c) => c.rarity === "sp" || c.rarity === "splr")
+      ? cards.filter((c) => c.rarity === "legend" || c.rarity === "splr")
       : albumTab === "item"
         ? cards.filter((c) => c.classId === "item")
-        : cards.filter((c) => c.rarity !== "sp" && c.rarity !== "splr" && c.classId !== "item");
+        : cards.filter((c) => c.rarity !== "legend" && c.rarity !== "splr" && c.classId !== "item");
   const tabCounts: Record<AlbumTab, number> = {
-    monster: cards.filter((c) => c.rarity !== "sp" && c.rarity !== "splr" && c.classId !== "item").length,
+    monster: cards.filter((c) => c.rarity !== "legend" && c.rarity !== "splr" && c.classId !== "item").length,
     item: cards.filter((c) => c.classId === "item").length,
-    sp: cards.filter((c) => c.rarity === "sp" || c.rarity === "splr").length,
+    sp: cards.filter((c) => c.rarity === "legend" || c.rarity === "splr").length,
   };
   // Every rarity tier the player holds, rarest first: each
   // chip is also a one-tap filter, so the haul summary and
   // the hunt for a tier are the same control.
-  const rarityCounts = ["splr", "sp", "legend", "ultra", "super", "sr", "rare", "normal"]
+  const rarityCounts = ["splr", "legend", "ultra", "sr", "rare", "normal"]
     .map((key) => ({ key, label: RARITY_LABEL[key] ?? key, n: cards.filter((c) => c.rarity === key).length }))
     .filter((r) => r.n > 0);
   const elementsOwned = ownedElements(cards);
@@ -2571,7 +2670,7 @@ function CollectionView({
   const albumTabs: { id: AlbumTab; label: string }[] = [
     { id: "monster", label: "モンスター" },
     { id: "item", label: "アイテム" },
-    { id: "sp", label: "SP" },
+    { id: "sp", label: "UR・LR" },
   ];
 
   // Detail browsing: 前のカード / 次のカード walks the list
@@ -3611,7 +3710,7 @@ function DeckView({
       return;
     }
     if (isSolo(id) || isSplr(id)) {
-      setNotice(isSplr(id) ? "SPLRカードは1枚だけ出陣できる" : "このカードは1枚だけで出陣する");
+      setNotice(isSplr(id) ? "LRカードは1枚だけ出陣できる" : "このカードは1枚だけで出陣する");
       setLastSet({ id, n: Date.now() });
       setEditing({ ...editing, cardIds: [id] });
       return;
@@ -3930,7 +4029,7 @@ function DeckView({
         <p className="py-10 text-center text-[13px] text-[#7d8db0]">
           {pool.length === 0
             ? pickTab === "item"
-              ? "アイテムはアイテム召喚で手に入る（博士のお題で解放）"
+              ? "アイテムはアイテム召喚で手に入る"
               : "まだカードがない。召喚で集めよう。"
             : "条件に合うカードがない"}
         </p>
@@ -4106,10 +4205,10 @@ function CardsHubView({
   const monsters = cards.filter((c) => c.classId !== "item").length;
   const items = cards.length - monsters;
   const splr = cards.filter((c) => c.rarity === "splr").length;
-  const sp = cards.filter((c) => c.rarity === "sp").length;
+  const sp = cards.filter((c) => c.rarity === "legend").length;
   // The three proudest cards fan out over the hub hero:
   // rarest first, then the biggest HP.
-  const rarityRank: Record<string, number> = { splr: 6, sp: 5, legend: 4, ultra: 3, super: 2, rare: 1, normal: 0 };
+  const rarityRank: Record<string, number> = { splr: 5, legend: 4, sp: 4, ultra: 3, super: 3, sr: 2, rare: 1, normal: 0 };
   const showcase = [...cards]
     .filter((c) => c.classId !== "item")
     .sort((a, b) => (rarityRank[b.rarity] ?? 0) - (rarityRank[a.rarity] ?? 0) || b.hp - a.hp)
@@ -4164,8 +4263,8 @@ function CardsHubView({
           <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5" aria-label="レアリティ別の枚数">
             {[
               { label: `モンスター ${monsters}`, bg: "linear-gradient(180deg,#7dd3fc,#2a7ab0)", fg: "#06283f" },
-              ...(splr > 0 ? [{ label: `SPLR ${splr}`, bg: RARITY_COLOR.splr ?? "#c9a6ff", fg: "#0a0f24" }] : []),
-              ...(sp > 0 ? [{ label: `SP ${sp}`, bg: RARITY_COLOR.sp ?? "#f06292", fg: "#0a0f24" }] : []),
+              ...(splr > 0 ? [{ label: `LR ${splr}`, bg: RARITY_COLOR.splr ?? "#c9a6ff", fg: "#0a0f24" }] : []),
+              ...(sp > 0 ? [{ label: `UR ${sp}`, bg: RARITY_COLOR.legend ?? "#e60033", fg: "#ffffff" }] : []),
               { label: `アイテム ${items}`, bg: "linear-gradient(180deg,#ffe98a,#d9a91f)", fg: "#2a1c00" },
             ].map((chip) => (
               <span
@@ -4488,6 +4587,220 @@ function DataCheckSection({
 // game returns to its initial state. Two taps are required —
 // the first arms the button, the second actually resets — so a
 // stray tap can never erase the collection.
+
+// ショップ (player request 2026-12-16): CP is spent here.
+// The プレミアムシール (5000CP) premium-izes one card —
+// gold rainbow foil frame + P seal badge everywhere.
+function ShopView({ cards }: { cards: Card[] }) {
+  const queryClient = useQueryClient();
+  const profile = useQuery({ queryKey: ["profile"], queryFn: () => api.getProfile({}) });
+  const [msg, setMsg] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+  const [confirmCard, setConfirmCard] = useState<Card | null>(null);
+  const coins = profile.data?.coins ?? 0;
+  const seals = profile.data?.premiumSeals ?? 0;
+  const price = profile.data?.premiumSealPrice ?? 5000;
+  const buy = useMutation({
+    mutationFn: async () => await api.buyPremiumSeal({}),
+    onSuccess: (data) => {
+      setError(null);
+      setMsg(`プレミアムシールを買った！（所持 ${data.premiumSeals}枚）下のカードを選んで貼ってね`);
+      void queryClient.invalidateQueries();
+    },
+    onError: (e) => {
+      setMsg(null);
+      setError(e instanceof Error ? e.message : "購入に失敗しました");
+    },
+  });
+  const apply = useMutation({
+    mutationFn: async (cardId: number) => await api.applyPremiumSeal({ cardId }),
+    onSuccess: (data) => {
+      setError(null);
+      setConfirmCard(null);
+      setMsg(`「${data.cardName}」がプレミアム化した！（シール残り ${data.premiumSeals}枚）`);
+      void queryClient.invalidateQueries();
+    },
+    onError: (e) => {
+      setMsg(null);
+      setError(e instanceof Error ? e.message : "プレミアム化に失敗しました");
+    },
+  });
+  const targets = cards.filter(
+    (c) => !c.premium && (search.trim() === "" || c.name.includes(search.trim())),
+  );
+  const premiumCards = cards.filter((c) => c.premium);
+  return (
+    <section aria-label="ショップ" className="px-3 pb-6 pt-3 sm:px-4">
+      <h2 className="font-dot text-[22px] font-black text-white" style={{ textShadow: "0 2px 0 rgba(0,0,0,0.65)" }}>
+        ショップ
+      </h2>
+      <p className="font-dot mt-1 text-[13px] text-[#9fb2d8]">
+        所持CP <span className="text-[16px] font-bold text-[#ffd76a]">{coins.toLocaleString()} CP</span>
+        <span className="mx-2 text-[#3d4a78]">|</span>
+        プレミアムシール <span className="text-[16px] font-bold text-[#f4c92f]">{seals}枚</span>
+      </p>
+      {msg && (
+        <p className="font-dot mt-3 rounded-[10px] px-3 py-2 text-[13.5px] text-[#b7f0c2]" role="status"
+          style={{ background: "rgba(20,70,40,0.55)", border: "1px solid #2e7d4f" }}>
+          {msg}
+        </p>
+      )}
+      {error && (
+        <p className="font-dot mt-3 rounded-[10px] px-3 py-2 text-[13.5px] text-[#ffb3b3]" role="alert"
+          style={{ background: "rgba(80,16,28,0.55)", border: "1px solid #a31621" }}>
+          {error}
+        </p>
+      )}
+      <div
+        className="mt-4 flex items-center gap-3 rounded-[14px] p-3 sm:gap-4 sm:p-4"
+        style={{
+          background: "linear-gradient(135deg, rgba(90,58,0,0.55), rgba(27,20,64,0.9) 55%, rgba(120,20,70,0.5))",
+          border: "1.5px solid #f4c92f",
+          boxShadow: "0 0 18px rgba(244,201,47,0.35), inset 0 1px 0 rgba(255,255,255,0.35)",
+        }}
+      >
+        <span
+          aria-hidden="true"
+          className="font-dot flex h-[64px] w-[64px] shrink-0 items-center justify-center rounded-full text-[30px] font-black sm:h-[76px] sm:w-[76px]"
+          style={{
+            color: "#5a3a00",
+            background: "radial-gradient(circle at 35% 30%, #fffbe0 0%, #ffe9a8 38%, #f4c92f 68%, #b8860b 100%)",
+            border: "2px solid rgba(90,58,0,0.9)",
+            boxShadow: "0 0 22px rgba(244,201,47,0.85), inset 0 2px 4px rgba(255,255,255,0.9)",
+            transform: "rotate(-12deg)",
+            textShadow: "0 1px 0 rgba(255,255,255,0.7)",
+          }}
+        >
+          P
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="font-dot text-[17px] font-black leading-tight text-[#ffe9a8]">プレミアムシール</p>
+          <p className="mt-1 text-[12.5px] leading-relaxed text-[#d8e2ff]">
+            カードに貼るとプレミアム化！金虹ホイルのフレームとPシールで、どこでもキラキラ光る。
+          </p>
+          <p className="font-dot mt-1 text-[15px] font-bold text-[#ffd76a]">{price.toLocaleString()} CP</p>
+        </div>
+        <button
+          type="button"
+          disabled={buy.isPending || coins < price}
+          onClick={() => buy.mutate()}
+          aria-label={`プレミアムシールを${price.toLocaleString()}CPで買う`}
+          className="font-dot shrink-0 rounded-[10px] px-3 py-2.5 text-[15px] font-black disabled:opacity-45 sm:px-5"
+          style={{
+            background: "linear-gradient(180deg,#ffe9a8,#f4c92f 55%,#c98f00)",
+            color: "#5a3a00",
+            border: "1.5px solid #8a5a00",
+            boxShadow: "0 3px 0 #8a5a00, 0 0 14px rgba(244,201,47,0.55)",
+          }}
+        >
+          {buy.isPending ? "購入中…" : coins < price ? "CP不足" : "買う"}
+        </button>
+      </div>
+
+      <h3 className="font-dot mt-6 text-[16px] font-black text-white">
+        シールを貼るカード{seals > 0 ? `（あと${seals}枚貼れる）` : ""}
+      </h3>
+      {seals === 0 && (
+        <p className="mt-1 text-[12.5px] text-[#9fb2d8]">まずプレミアムシールを買ってね。買ったらここでカードを選んで貼れるよ。</p>
+      )}
+      <label className="mt-3 block">
+        <span className="sr-only">カード名で検索</span>
+        <input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="カード名で検索"
+          className="font-dot w-full rounded-[10px] px-3 py-2 text-[14px] text-white placeholder:text-[#5f6f9e]"
+          style={{ background: "rgba(10,15,36,0.9)", border: "1px solid #26336b" }}
+        />
+      </label>
+      {targets.length === 0 ? (
+        <p className="font-dot mt-4 text-center text-[13px] text-[#7d8db0]">
+          {cards.length === 0 ? "カードがまだないよ。召喚してね" : "貼れるカードがないよ（全部プレミアム化済みか、検索に合わない）"}
+        </p>
+      ) : (
+        <div className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
+          {targets.slice(0, 60).map((card) => (
+            <button
+              key={card.id}
+              type="button"
+              disabled={seals === 0 || apply.isPending}
+              onClick={() => setConfirmCard(card)}
+              aria-label={`「${card.name}」にプレミアムシールを貼る`}
+              className="block text-left disabled:opacity-60"
+            >
+              <CardTile fighter={card} />
+            </button>
+          ))}
+        </div>
+      )}
+      {targets.length > 60 && (
+        <p className="font-dot mt-2 text-center text-[12px] text-[#7d8db0]">検索で絞ってね（{targets.length}枚中60枚表示）</p>
+      )}
+      {premiumCards.length > 0 && (
+        <>
+          <h3 className="font-dot mt-6 text-[16px] font-black text-[#ffe9a8]">プレミアムカード（{premiumCards.length}枚）</h3>
+          <div className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
+            {premiumCards.map((card) => (
+              <div key={card.id}>
+                <CardTile fighter={card} />
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+      {confirmCard && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center px-4"
+          style={{ background: "rgba(4,6,18,0.78)" }}
+          role="dialog"
+          aria-modal="true"
+          aria-label="プレミアム化の確認"
+          onClick={() => setConfirmCard(null)}
+        >
+          <div
+            className="w-full max-w-[320px] rounded-[16px] p-4 text-center"
+            style={{ background: "#101736", border: "1.5px solid #f4c92f", boxShadow: "0 0 28px rgba(244,201,47,0.5)" }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mx-auto w-[150px]">
+              <CardTile fighter={{ ...confirmCard, premium: true }} />
+            </div>
+            <p className="font-dot mt-3 text-[15px] font-bold text-white">
+              「{confirmCard.name}」をプレミアム化する？
+            </p>
+            <p className="mt-1 text-[12px] text-[#9fb2d8]">プレミアムシール1枚を使う。元に戻せないよ。</p>
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setConfirmCard(null)}
+                className="font-dot rounded-[10px] py-2.5 text-[14px] font-bold text-[#c9d6ff]"
+                style={{ background: "rgba(38,51,107,0.7)", border: "1px solid #3d4a78" }}
+              >
+                やめる
+              </button>
+              <button
+                type="button"
+                disabled={apply.isPending}
+                onClick={() => apply.mutate(confirmCard.id)}
+                aria-label={`「${confirmCard.name}」をプレミアム化する`}
+                className="font-dot rounded-[10px] py-2.5 text-[14px] font-black disabled:opacity-50"
+                style={{
+                  background: "linear-gradient(180deg,#ffe9a8,#f4c92f 55%,#c98f00)",
+                  color: "#5a3a00",
+                  border: "1.5px solid #8a5a00",
+                }}
+              >
+                {apply.isPending ? "貼ってる…" : "貼る！"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
 function DebugReset() {
   const queryClient = useQueryClient();
   const [armed, setArmed] = useState(false);
@@ -5008,6 +5321,8 @@ export function App() {
   const profile = useQuery({
     queryKey: ["profile"],
     queryFn: () => api.getProfile({}),
+    // サモンエナジー回復 (10分で1) を開いたまま反映する。
+    refetchInterval: 30000,
   });
   const cardsQuery = useQuery({
     queryKey: ["cards"],
@@ -5046,6 +5361,39 @@ export function App() {
       ? { ...c, artUrl: storedArt.get(c.name) ?? null }
       : c,
   );
+  // A card whose illustration never finished (summon left
+  // mid-generation, an older non-dot picture) must not sit
+  // in the collection at 「イラスト生成中…」 forever: queue
+  // every such card here, one at a time (the free service
+  // allows roughly one new picture per 45s), until each
+  // real dot illustration is complete and swapped in.
+  const artQueueRef = useRef<Set<number>>(new Set());
+  const artQueueRunningRef = useRef(false);
+  useEffect(() => {
+    const pending = cards.filter(
+      (c) => cardNeedsArt(c) && !artQueueRef.current.has(c.id),
+    );
+    if (pending.length === 0 || artQueueRunningRef.current) return;
+    artQueueRunningRef.current = true;
+    void (async () => {
+      try {
+        for (const card of pending) {
+          artQueueRef.current.add(card.id);
+          try {
+            await ensureIllustration(card);
+          } catch {
+            // Leave it queued-out for this session; opening
+            // the card or re-summoning retries, and the
+            // next launch queues it again.
+          }
+          void queryClient.invalidateQueries({ queryKey: ["cards"] });
+        }
+      } finally {
+        artQueueRunningRef.current = false;
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cards]);
   // Unread mail / unclaimed presents badge the その他 tab.
   const mailHubQuery = useQuery({
     queryKey: ["mail-hub"],
@@ -5080,12 +5428,11 @@ export function App() {
   const playerAvatar = avatarById(profile.data?.avatarId);
   const needsProfileSetup =
     !!profile.data && (!playerName || !playerAvatar) && titleState === "gone";
-  const monsterCount = cards.filter((c) => c.classId !== "item").length;
-  const itemCount = cards.length - monsterCount;
   const tabs: { id: Tab; label: string; icon: string | null }[] = [
     { id: "summon", label: "召喚", icon: navSummonIcon },
     { id: "cards", label: `カード${cards.length ? ` ${cards.length}` : ""}`, icon: navCardIcon },
     { id: "battle", label: "バトル", icon: navBattleIcon },
+    { id: "shop", label: "ショップ", icon: null },
     { id: "other", label: "その他", icon: null },
   ];
 
@@ -5150,7 +5497,7 @@ export function App() {
       {!(tab === "battle" && battleActive) && (
       <header
         className="topbar relative z-20 overflow-hidden"
-        aria-label={`CP ${profile.data?.coins ?? 0}、カード ${cards.length}枚（モンスター ${monsterCount}枚、アイテム ${itemCount}枚）`}
+        aria-label={`CP ${profile.data?.coins ?? 0}、カード ${cards.length}枚、サモンエナジー ${profile.data?.summonEnergy ?? 50} / ${profile.data?.summonEnergyMax ?? 50}`}
       >
         <div className="relative mx-auto flex max-w-3xl items-stretch gap-1.5 px-2 py-1.5 lg:max-w-5xl">
           {/* Player identity: avatar + name, tucked at the
@@ -5213,21 +5560,39 @@ export function App() {
             </span>
           </div>
 
-          {/* Monster / item split with a segmented gauge (パズドラのスタミナゲージ風) */}
-          <div className="topbar-plate flex min-w-0 flex-[1.2] flex-col justify-center gap-1 px-2 py-1 sm:px-2.5">
-            <span className="font-dot flex items-baseline justify-between gap-1 text-[9px] leading-none text-[#cfe0ff] sm:text-[10.5px]">
-              <span>モンスター <span className="text-[12px] text-[#7dd3fc] sm:text-[13px]">{monsterCount}</span></span>
-              <span>アイテム <span className="text-[12px] text-[#ffb3e6] sm:text-[13px]">{itemCount}</span></span>
+          {/* サモンエナジー lives here, top-right where the
+              monster/item counts used to sit (player request
+              2026-12-15): count, gauge, next-point countdown. */}
+          <div
+            className="topbar-plate flex min-w-0 flex-[1.2] flex-col justify-center gap-1 px-2 py-1 sm:px-2.5"
+            role="status"
+            aria-label={`サモンエナジー ${profile.data?.summonEnergy ?? 50} / ${profile.data?.summonEnergyMax ?? 50}。新しいカードの召喚に1使う。10分で1回復`}
+          >
+            <span className="font-dot flex items-baseline justify-between gap-1 text-[9px] leading-none text-[#9adcff] sm:text-[10.5px]">
+              <span className="truncate">サモンエナジー</span>
+              <span className="shrink-0 text-[13px] font-bold text-[#7dd3fc] sm:text-[15px]" style={{ textShadow: "0 2px 0 rgba(0,0,0,0.65)" }}>
+                {profile.data?.summonEnergy ?? 50}<span className="text-[9px] text-[#7d8db0]">/{profile.data?.summonEnergyMax ?? 50}</span>
+              </span>
             </span>
-            <span className="topbar-gauge flex h-[9px] w-full rounded-full" aria-hidden="true">
-              <span
-                className="topbar-gauge-monster h-full transition-all duration-500"
-                style={{ width: `${cards.length ? (monsterCount / cards.length) * 100 : 0}%` }}
-              />
-              <span
-                className="topbar-gauge-item h-full transition-all duration-500"
-                style={{ width: `${cards.length ? (itemCount / cards.length) * 100 : 0}%` }}
-              />
+            <span className="flex h-[9px] w-full gap-[1.5px]" aria-hidden="true">
+              {Array.from({ length: 10 }, (_, i) => (
+                <span
+                  key={i}
+                  className="h-full flex-1 rounded-[2px] transition-all duration-500"
+                  style={{
+                    background:
+                      (profile.data?.summonEnergy ?? 50) >= (i + 1) * 5
+                        ? "linear-gradient(180deg,#bfe9ff,#38bdf8 55%,#1479c4)"
+                        : (profile.data?.summonEnergy ?? 50) > i * 5
+                          ? "linear-gradient(180deg,rgba(191,233,255,0.55),rgba(56,189,248,0.55))"
+                          : "rgba(90,104,144,0.30)",
+                    boxShadow:
+                      (profile.data?.summonEnergy ?? 50) > i * 5
+                        ? "0 0 5px rgba(56,189,248,0.75)"
+                        : "inset 0 0 0 1px rgba(120,140,190,0.25)",
+                  }}
+                />
+              ))}
             </span>
           </div>
         </div>
@@ -5262,6 +5627,7 @@ export function App() {
             onBattleActiveChange={setBattleActive}
           />
         )}
+        {tab === "shop" && <ShopView cards={cards} />}
         {tab === "other" && <OtherView />}
         {/* The debug reset lives below the other tabs only: on
             the summon tab it would push the one-screen summon
@@ -5276,7 +5642,7 @@ export function App() {
         style={{ background: "rgba(7,11,26,0.94)", borderTop: "1px solid #26336b" }}
         aria-label="画面切り替え"
       >
-        <div className="mx-auto grid max-w-3xl grid-cols-4 lg:max-w-5xl">
+        <div className="mx-auto grid max-w-3xl grid-cols-5 lg:max-w-5xl">
           {tabs.map((t) => {
             // コレクション / デッキ編成 are sub-screens of the
             // カード hub, so the カード tab stays lit there too.
@@ -5309,6 +5675,24 @@ export function App() {
                     filter: active ? "drop-shadow(0 0 8px rgba(56,189,248,0.8))" : "none",
                   }}
                 />
+              ) : t.id === "shop" ? (
+                // ショップ icon: a gold coin over a shop awning,
+                // inline SVG like the その他 icon.
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 34 34"
+                  className="h-[34px] w-[34px] transition-all duration-200"
+                  style={{
+                    opacity: active ? 1 : 0.55,
+                    transform: active ? "scale(1.12)" : "scale(1)",
+                    filter: active ? "drop-shadow(0 0 8px rgba(244,201,47,0.85))" : "none",
+                  }}
+                >
+                  <path d="M4 12l2.2-7h21.6L30 12c0 2.4-1.8 4-4.2 4-1.5 0-2.8-.7-3.6-1.8C21.4 15.3 20.2 16 18.7 16c-1.5 0-2.7-.7-3.5-1.8C14.4 15.3 13.1 16 11.6 16 9.2 16 7.4 14.4 7.4 12H4z" fill="#e60033" transform="translate(-1.7 1) scale(1.05)" />
+                  <rect x="7" y="18" width="20" height="13" rx="1.5" fill="#1b2a5e" stroke="#38bdf8" strokeWidth="1.6" />
+                  <circle cx="17" cy="24.5" r="5" fill="#f4c92f" stroke="#8a5a00" strokeWidth="1.4" />
+                  <text x="17" y="27.5" textAnchor="middle" fontSize="7.5" fontWeight="900" fill="#5a3a00">CP</text>
+                </svg>
               ) : (
                 // その他 icon: a dot-art gear + envelope drawn
                 // as inline SVG, so the GitHub Pages build

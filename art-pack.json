@@ -1,226 +1,225 @@
 {
-  "packId": "art-20261215-mxojef0h",
+  "packId": "art-20261215-mxox2xrq",
   "shards": [
     {
       "branch": "art-0",
-      "sha256": "9748c180825d1e701c750c90df3f615ce0198f33a600387f44a0944809328c38",
-      "files": 6148,
-      "bytes": 831088640,
+      "sha256": "29adc065cffb6d655f4f4c20cfa4990c04ad378c21a3582cbda81d0039193a80",
+      "files": 6163,
+      "bytes": 834119680,
       "parts": [
         {
           "file": "art-0.tar.part-00",
-          "url": "https://muse.ai/files/1544331208759601/2371439426755030/5bg9f728zpq5ssaxut2ujs24/art-0.tar.part-00"
+          "url": "https://muse.ai/files/1544331208759601/2168260370446628/oa15cojoidxx8r2fnvceok17/art-0.tar.part-00"
         },
         {
           "file": "art-0.tar.part-01",
-          "url": "https://muse.ai/files/1544331208759601/1186837690495128/12rl1hhqhake73fnuw8m3mv6/art-0.tar.part-01"
+          "url": "https://muse.ai/files/1544331208759601/1174937421937672/qnpaiuvze523dfvdehsqyu0z/art-0.tar.part-01"
         },
         {
           "file": "art-0.tar.part-02",
-          "url": "https://muse.ai/files/1544331208759601/2379530432827784/qjz3ioybgtjeq7iduy0otums/art-0.tar.part-02"
+          "url": "https://muse.ai/files/1544331208759601/1813296139743133/w609w4nna737lerk6fc045i9/art-0.tar.part-02"
         },
         {
           "file": "art-0.tar.part-03",
-          "url": "https://muse.ai/files/1544331208759601/1908984500115503/fy76skjmq1tds3r87v2tfw0x/art-0.tar.part-03"
+          "url": "https://muse.ai/files/1544331208759601/1705308341132217/a8j0jrvcd3qhfoqq22tmuhsi/art-0.tar.part-03"
         },
         {
           "file": "art-0.tar.part-04",
-          "url": "https://muse.ai/files/1544331208759601/1389804133107083/27xtp8nr9ypjovrds2g4ykza/art-0.tar.part-04"
+          "url": "https://muse.ai/files/1544331208759601/1847870529870653/v2g7ccs966e11ee9v2m8f67c/art-0.tar.part-04"
         },
         {
           "file": "art-0.tar.part-05",
-          "url": "https://muse.ai/files/1544331208759601/1710519780450402/3v0mtm1ep51aryd24o40gtn4/art-0.tar.part-05"
+          "url": "https://muse.ai/files/1544331208759601/1716594180198996/bpxahif5moaijb1ua3yhycc6/art-0.tar.part-05"
         },
         {
           "file": "art-0.tar.part-06",
-          "url": "https://muse.ai/files/1544331208759601/1995405424764147/ej554nxa4lla988n7mm9qla9/art-0.tar.part-06"
+          "url": "https://muse.ai/files/1544331208759601/1973782070250536/9bnmi6k45d5101732jxkne2m/art-0.tar.part-06"
         },
         {
           "file": "art-0.tar.part-07",
-          "url": "https://muse.ai/files/1544331208759601/1016519208190548/3utubz7rn2uv0n2odca3azn4/art-0.tar.part-07"
+          "url": "https://muse.ai/files/1544331208759601/1189782740138613/zcabtavgxf3r7x1lxa1va5yj/art-0.tar.part-07"
         },
         {
           "file": "art-0.tar.part-08",
-          "url": "https://muse.ai/files/1544331208759601/1597884858734374/9qh2jvnnp9b7tins86gydgmr/art-0.tar.part-08"
+          "url": "https://muse.ai/files/1544331208759601/29554923447467953/9mg5ar29d15ma7ici369tkri/art-0.tar.part-08"
         },
         {
           "file": "art-0.tar.part-09",
-          "url": "https://muse.ai/files/1544331208759601/1168781138845250/71fsb5zkjofzost6emfwt4bd/art-0.tar.part-09"
+          "url": "https://muse.ai/files/1544331208759601/996204209914286/cfvnevpublr3dyoo0b9a0erk/art-0.tar.part-09"
         },
         {
           "file": "art-0.tar.part-10",
-          "url": "https://muse.ai/files/1544331208759601/2265023887460206/1yaebl7jgkrgvx1ropv4y6k4/art-0.tar.part-10"
+          "url": "https://muse.ai/files/1544331208759601/2273959720211936/6xkhck0cjin9hwd2puh9bu3s/art-0.tar.part-10"
         },
         {
           "file": "art-0.tar.part-11",
-          "url": "https://muse.ai/files/1544331208759601/2939834436387371/p5avhw14j1zrzz9tyzfn3iko/art-0.tar.part-11"
+          "url": "https://muse.ai/files/1544331208759601/1141077692248857/4yjthohz6qa0r4z4lxe3990n/art-0.tar.part-11"
         },
         {
           "file": "art-0.tar.part-12",
-          "url": "https://muse.ai/files/1544331208759601/2585421495286427/2qr17suk8qm4sqx57yljfol2/art-0.tar.part-12"
+          "url": "https://muse.ai/files/1544331208759601/1708132634101073/zw7z4g7z3i2bvkgewggf27wk/art-0.tar.part-12"
         },
         {
           "file": "art-0.tar.part-13",
-          "url": "https://muse.ai/files/1544331208759601/1480867990160146/1psqwaj4ve37z8pedjqvyk9p/art-0.tar.part-13"
+          "url": "https://muse.ai/files/1544331208759601/2325397324687636/xzov2d22bmezri80w9ay06fc/art-0.tar.part-13"
         },
         {
           "file": "art-0.tar.part-14",
-          "url": "https://muse.ai/files/1544331208759601/3741638136001378/m625ab88q3hctv9eikezjnan/art-0.tar.part-14"
+          "url": "https://muse.ai/files/1544331208759601/1498624025812963/44fu9mkyndydn6ujy6d7dsgn/art-0.tar.part-14"
         },
         {
           "file": "art-0.tar.part-15",
-          "url": "https://muse.ai/files/1544331208759601/4770367146516771/yinajx90brptwakgsdoqfofi/art-0.tar.part-15"
+          "url": "https://muse.ai/files/1544331208759601/1803674427952352/0aiup8i49d9strfaqw4b0p81/art-0.tar.part-15"
         },
         {
           "file": "art-0.tar.part-16",
-          "url": "https://muse.ai/files/1544331208759601/2904913706554186/l340c4zt4liv4mt14w9u8pxi/art-0.tar.part-16"
+          "url": "https://muse.ai/files/1544331208759601/1621962193037440/m5t2r62ljc0drb8hby9w3f20/art-0.tar.part-16"
         },
         {
           "file": "art-0.tar.part-17",
-          "url": "https://muse.ai/files/1544331208759601/1535900898379473/xamf0cmmnbe8v5fhc0npr4ya/art-0.tar.part-17"
+          "url": "https://muse.ai/files/1544331208759601/1722544952618309/4v0oyq9h6pxsbqk4sx78mt2v/art-0.tar.part-17"
         },
         {
           "file": "art-0.tar.part-18",
-          "url": "https://muse.ai/files/1544331208759601/1865968817880910/ycn6toadoayc6azl5alenhmm/art-0.tar.part-18"
+          "url": "https://muse.ai/files/1544331208759601/1171108888995102/j75c5laz7ry7k455jaumewmc/art-0.tar.part-18"
         },
         {
           "file": "art-0.tar.part-19",
-          "url": "https://muse.ai/files/1544331208759601/1214354834907882/ulmg0lwbftu2me1izhd2xpar/art-0.tar.part-19"
+          "url": "https://muse.ai/files/1544331208759601/1174754925521355/mi3xa1k300vzk87ba6god1fk/art-0.tar.part-19"
         },
         {
           "file": "art-0.tar.part-20",
-          "url": "https://muse.ai/files/1544331208759601/2364066531107147/n972fx3abgf1ruxeaibysclq/art-0.tar.part-20"
+          "url": "https://muse.ai/files/1544331208759601/30412122825041313/ziu7hvwkq4wolyly8bpog8uw/art-0.tar.part-20"
         },
         {
           "file": "art-0.tar.part-21",
-          "url": "https://muse.ai/files/1544331208759601/1155790403880984/rktoxxw7dbqy4swcv77ozhwe/art-0.tar.part-21"
+          "url": "https://muse.ai/files/1544331208759601/2493769708154369/jgf0y3mzvbfgdqgrkih1vi3y/art-0.tar.part-21"
         },
         {
           "file": "art-0.tar.part-22",
-          "url": "https://muse.ai/files/1544331208759601/29834534302808194/phbm9fwvs0v361idaqfz0x3z/art-0.tar.part-22"
+          "url": "https://muse.ai/files/1544331208759601/1684503790039701/j3hx3nljq60i9uuuz9l1u3xq/art-0.tar.part-22"
         },
         {
           "file": "art-0.tar.part-23",
-          "url": "https://muse.ai/files/1544331208759601/2236225303964592/szy7yn2hkevf9kd0ye4w2jqc/art-0.tar.part-23"
+          "url": "https://muse.ai/files/1544331208759601/1929291318484798/97to6ihrvjta20ytnxr8uf5y/art-0.tar.part-23"
         },
         {
           "file": "art-0.tar.part-24",
-          "url": "https://muse.ai/files/1544331208759601/1011232881605076/3bzpm8d9ghzw90mvu1g7hkab/art-0.tar.part-24"
+          "url": "https://muse.ai/files/1544331208759601/1664089672130611/wt1o02bxj5eq79bpk69i0avk/art-0.tar.part-24"
         }
       ]
     },
     {
       "branch": "art-1",
-      "sha256": "069f1343784cb2a8bad4583b0a3cbdf3fa2d991ce17f293db3b7b6a62d26203b",
-      "files": 6307,
-      "bytes": 859187200,
+      "sha256": "6cb0de62a05120efdcf5ce2eaaa3ee8e85a0ce84868185af530960443b8c2f1c",
+      "files": 6317,
+      "bytes": 860825600,
       "parts": [
         {
           "file": "art-1.tar.part-00",
-          "url": "https://muse.ai/files/1544331208759601/1728790188751949/xlb2jtcjydr9t0n2ie3245iz/art-1.tar.part-00"
+          "url": "https://muse.ai/files/1544331208759601/1199505422507324/t4ofwn11rytxh2q2jbkqcu9z/art-1.tar.part-00"
         },
         {
           "file": "art-1.tar.part-01",
-          "url": "https://muse.ai/files/1544331208759601/4776254102650783/zzuu2zkf5kf633hmz928qc5q/art-1.tar.part-01"
+          "url": "https://muse.ai/files/1544331208759601/1936345814202040/evyfmw6zk02lbvqx9lz3k6y8/art-1.tar.part-01"
         },
         {
           "file": "art-1.tar.part-02",
-          "url": "https://muse.ai/files/1544331208759601/1027238866502360/ypz7nxsp8qmr36b8rayqe38q/art-1.tar.part-02"
+          "url": "https://muse.ai/files/1544331208759601/1718245673263719/z0ztbzx6ylmbfvvw96yetd4v/art-1.tar.part-02"
         },
         {
           "file": "art-1.tar.part-03",
-          "url": "https://muse.ai/files/1544331208759601/1432669995319141/l6sq768niv27i2zubwiakhnv/art-1.tar.part-03"
+          "url": "https://muse.ai/files/1544331208759601/1833824741232489/wem8q4omosda024vvpcjm0br/art-1.tar.part-03"
         },
         {
           "file": "art-1.tar.part-04",
-          "url": "https://muse.ai/files/1544331208759601/1476205043979829/lkk9a3mbmgg7ftps74239ki6/art-1.tar.part-04"
+          "url": "https://muse.ai/files/1544331208759601/1018073321371448/karjhnt05hjw0oq0j341ohr8/art-1.tar.part-04"
         },
         {
           "file": "art-1.tar.part-05",
-          "url": "https://muse.ai/files/1544331208759601/1569522541663540/g7asxf2rotbbmq2nd1eg8q48/art-1.tar.part-05"
+          "url": "https://muse.ai/files/1544331208759601/1393932686043239/ck39py8epuxa2rznnkl6how6/art-1.tar.part-05"
         },
         {
           "file": "art-1.tar.part-06",
-          "url": "https://muse.ai/files/1544331208759601/1099635616461480/b5h0v8dpoqs72zfi3xykb70q/art-1.tar.part-06"
+          "url": "https://muse.ai/files/1544331208759601/1636665347763720/thrm3z34b1mithl8trn1pt1n/art-1.tar.part-06"
         },
         {
           "file": "art-1.tar.part-07",
-          "url": "https://muse.ai/files/1544331208759601/1502518861828627/na14c8zv9i9tpkf944byypdn/art-1.tar.part-07"
+          "url": "https://muse.ai/files/1544331208759601/1776040310744089/w6dlmncb2f1arzl88wplzpik/art-1.tar.part-07"
         },
         {
           "file": "art-1.tar.part-08",
-          "url": "https://muse.ai/files/1544331208759601/1648174096512827/y7wu2ej5ssue2e1z9srn2110/art-1.tar.part-08"
+          "url": "https://muse.ai/files/1544331208759601/1769676588057502/15lueoysfne4zz1qn1694dsg/art-1.tar.part-08"
         },
         {
           "file": "art-1.tar.part-09",
-          "url": "https://muse.ai/files/1544331208759601/1199436102422531/dfnljwtvg95hveavyhj5ow4d/art-1.tar.part-09"
+          "url": "https://muse.ai/files/1544331208759601/1664755065124610/7mtrgw68637xy9h66r356ak4/art-1.tar.part-09"
         },
         {
           "file": "art-1.tar.part-10",
-          "url": "https://muse.ai/files/1544331208759601/1474332957547566/98qizsex1aniwetwgeblhj4l/art-1.tar.part-10"
+          "url": "https://muse.ai/files/1544331208759601/1563023888990730/xdmpseidowjo2b1061hlyndh/art-1.tar.part-10"
         },
         {
           "file": "art-1.tar.part-11",
-          "url": "https://muse.ai/files/1544331208759601/1505143208443613/vo35frvkgz0gsjbrbjlevwhk/art-1.tar.part-11"
+          "url": "https://muse.ai/files/1544331208759601/1524687379567109/xxicbzd4cee9bfq3ljc450au/art-1.tar.part-11"
         },
         {
           "file": "art-1.tar.part-12",
-          "url": "https://muse.ai/files/1544331208759601/2684075722112150/5n9p0wcvczdm8xfw77ns0hih/art-1.tar.part-12"
+          "url": "https://muse.ai/files/1544331208759601/1425612942740991/nlww088vwrjxw5vl066e608k/art-1.tar.part-12"
         },
         {
           "file": "art-1.tar.part-13",
-          "url": "https://muse.ai/files/1544331208759601/1780503673012145/3bpbe3cao25fn28qxmb3eg0o/art-1.tar.part-13"
+          "url": "https://muse.ai/files/1544331208759601/2755429734927000/1oj3ke3sfnyanjwlf658gwur/art-1.tar.part-13"
         },
         {
           "file": "art-1.tar.part-14",
-          "url": "https://muse.ai/files/1544331208759601/1639603960679061/5s5q39rvzabqnikd5r0zo6wf/art-1.tar.part-14"
+          "url": "https://muse.ai/files/1544331208759601/2297215897840531/f1reb716bywj9m59bqf8pquq/art-1.tar.part-14"
         },
         {
           "file": "art-1.tar.part-15",
-          "url": "https://muse.ai/files/1544331208759601/2317773188823519/tf6hkmvppvz8aop4s19wd9id/art-1.tar.part-15"
+          "url": "https://muse.ai/files/1544331208759601/1107373575674792/iudd8da4ipkt5335op4vq346/art-1.tar.part-15"
         },
         {
           "file": "art-1.tar.part-16",
-          "url": "https://muse.ai/files/1544331208759601/1176919818071485/h09jxp7cxli5v5fih7moaf5s/art-1.tar.part-16"
+          "url": "https://muse.ai/files/1544331208759601/1715942183195137/lgpow93wxv5m5gn7z68ry5s2/art-1.tar.part-16"
         },
         {
           "file": "art-1.tar.part-17",
-          "url": "https://muse.ai/files/1544331208759601/1178943404634769/2xvl4r786w34zvu57vgxdtsf/art-1.tar.part-17"
+          "url": "https://muse.ai/files/1544331208759601/2439564866813345/eccvbn1g220yvu3wk9jmjbs1/art-1.tar.part-17"
         },
         {
           "file": "art-1.tar.part-18",
-          "url": "https://muse.ai/files/1544331208759601/1478594213797411/q8vrvytndjztkh7oyzxloh7k/art-1.tar.part-18"
+          "url": "https://muse.ai/files/1544331208759601/1640413540591470/3ferpwokv1pyj7xt29pthasb/art-1.tar.part-18"
         },
         {
           "file": "art-1.tar.part-19",
-          "url": "https://muse.ai/files/1544331208759601/2062767241071941/y48px38y2e94r300ly5f507x/art-1.tar.part-19"
+          "url": "https://muse.ai/files/1544331208759601/1014103791777752/fexkv8jjdna307r2xithsfm2/art-1.tar.part-19"
         },
         {
           "file": "art-1.tar.part-20",
-          "url": "https://muse.ai/files/1544331208759601/1430382355841358/z6025cn5bm3t9shj8fxhs9cy/art-1.tar.part-20"
+          "url": "https://muse.ai/files/1544331208759601/1463900922576991/4v1c68jmpkvl46zrkibfnz5a/art-1.tar.part-20"
         },
         {
           "file": "art-1.tar.part-21",
-          "url": "https://muse.ai/files/1544331208759601/1837972474120467/mkizq2w93cm968d3oy4o0oap/art-1.tar.part-21"
+          "url": "https://muse.ai/files/1544331208759601/2040128970014861/qfeoq0zn06zf86npcl1ep4ko/art-1.tar.part-21"
         },
         {
           "file": "art-1.tar.part-22",
-          "url": "https://muse.ai/files/1544331208759601/1113626411702595/ypqwliynsln3a3gltuc3rld3/art-1.tar.part-22"
+          "url": "https://muse.ai/files/1544331208759601/1704083884754385/cxcik0y0gnh26ngc5ho9r4n0/art-1.tar.part-22"
         },
         {
           "file": "art-1.tar.part-23",
-          "url": "https://muse.ai/files/1544331208759601/2188998488381589/ypk3y855k77z6135grmml9wy/art-1.tar.part-23"
+          "url": "https://muse.ai/files/1544331208759601/1634583204597748/kr4zmmrm2j45drff268tb7ka/art-1.tar.part-23"
         },
         {
           "file": "art-1.tar.part-24",
-          "url": "https://muse.ai/files/1544331208759601/1161409089921650/f6q28h9eafhgldz7vlygo00h/art-1.tar.part-24"
+          "url": "https://muse.ai/files/1544331208759601/2016992692302477/us1rfjwpb82c9ryx7rllyaqn/art-1.tar.part-24"
         },
         {
           "file": "art-1.tar.part-25",
-          "url": "https://muse.ai/files/1544331208759601/3136514700075149/ptdusab3w4noiod9acgqegg2/art-1.tar.part-25"
+          "url": "https://muse.ai/files/1544331208759601/2251052205755035/t0bfbms5w4iha212gvcbtkjn/art-1.tar.part-25"
         }
       ]
     }
-  ],
-  "expiresAt": "2026-12-17T10:08:43Z"
+  ]
 }
