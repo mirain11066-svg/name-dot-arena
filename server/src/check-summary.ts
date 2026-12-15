@@ -6,7 +6,7 @@
 // and scripts/check-report.json. Re-run the checker after
 // adding cards so this stays current.
 export const CHECK_SUMMARY = {
-  "generatedAt": "2026-12-15T08:13:28.698Z",
+  "generatedAt": "2026-12-15T17:42:34.981Z",
   "totals": {
     "canonicalCards": 12488,
     "namesArrays": 6406,
@@ -16,15 +16,15 @@ export const CHECK_SUMMARY = {
     "aliasRegistered": 35802,
     "collisionKeys": 1075,
     "species": 12377,
-    "artKeys": 12262,
+    "artKeys": 12282,
     "serverCardFiles": 202,
-    "clientArtFiles": 197,
+    "clientArtFiles": 198,
     "pendingArtCards": 372
   },
   "severityTotals": {
-    "error": 941,
-    "warn": 18981,
-    "info": 2476
+    "error": 943,
+    "warn": 19001,
+    "info": 2481
   },
   "categories": [
     {
@@ -169,8 +169,11 @@ export const CHECK_SUMMARY = {
       "id": "file-registration",
       "severity": "error",
       "label": "ファイル登録漏れ",
-      "count": 0,
-      "examples": []
+      "count": 2,
+      "examples": [
+        "クライアント絵 art-box.ts: 目次（client/src/art/index.ts）に未登録",
+        "クライアント絵 art-box.ts: client/src/art/index.ts から読み込まれていない"
+      ]
     },
     {
       "id": "rule-hp-band",
@@ -312,7 +315,7 @@ export const CHECK_SUMMARY = {
       "id": "art-orphan",
       "severity": "warn",
       "label": "対応カードの無い絵キー",
-      "count": 114,
+      "count": 134,
       "examples": [
         "sidon",
         "xenomithra",
@@ -365,7 +368,7 @@ export const CHECK_SUMMARY = {
       "id": "asset-orphan",
       "severity": "info",
       "label": "未使用の画像・音声ファイル",
-      "count": 1339,
+      "count": 1344,
       "examples": [
         "lusamine-sprite.png",
         "noctis-sprite.png",

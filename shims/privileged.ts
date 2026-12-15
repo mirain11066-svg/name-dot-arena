@@ -6,4 +6,6 @@
 
 export const privileged = {
   readBundledArt: { name: "readBundledArt" },
+  readGeneratorEnv: { name: "readGeneratorEnv" },
+  putCanonicalArt: { name: "putCanonicalArt" },
 };

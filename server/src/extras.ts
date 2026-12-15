@@ -102,7 +102,7 @@ export const LIMITED_CARD: GeneratedCard = {
   epithet: "開幕記念限定",
   classId: "warrior",
   elementId: "light",
-  rarity: "sp",
+  rarity: "legend",
   hp: 1000,
   atk: 40,
   intel: 30,

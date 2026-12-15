@@ -19,6 +19,7 @@
 import { defineAction, z, type Ctx } from "@hatch/space-sdk";
 import { and, asc, desc, eq, isNull, ne } from "drizzle-orm";
 import * as schema from "./schema";
+import { registerCanonical } from "./canonical";
 
 type MatchRow = typeof schema.onlineMatches.$inferSelect;
 type PlayerRow = typeof schema.onlinePlayers.$inferSelect;
@@ -161,6 +162,23 @@ async function validateDeck(ctx: Ctx, deck: Deck): Promise<void> {
     const card = rows[0];
     if (!card || card.classId === "item") throw new Error("出撃カードが見つからない");
     if (card.rarity === "splr") splr += 1;
+    // オンライン統合登録: a deck card appearing in online
+    // versus is registered into the canonical registry
+    // (first registration wins, shared by everyone). Decks
+    // reference cards by id; the opponent resolves the
+    // canonical illustration from the registry / card row.
+    const canonical = await registerCanonical(ctx, {
+      name: card.name,
+      cardJson: JSON.stringify(card),
+      artBlobKey: card.artBlobKey,
+      source: "online",
+    });
+    if (canonical.artBlobKey && canonical.artBlobKey !== card.artBlobKey) {
+      await db
+        .update(schema.cards)
+        .set({ artBlobKey: canonical.artBlobKey })
+        .where(eq(schema.cards.id, card.id));
+    }
     try {
       const species = (JSON.parse(card.appearance) as { species?: string }).species;
       if (species === "hanjou" || species === "takada") solo = true;
@@ -168,7 +186,7 @@ async function validateDeck(ctx: Ctx, deck: Deck): Promise<void> {
       // Appearance is written by the game itself; ignore.
     }
   }
-  if (splr > 1) throw new Error("SPLRカードは1枚だけ出撃できる");
+  if (splr > 1) throw new Error("LRカードは1枚だけ出撃できる");
   if (solo && cardIds.length > 1) throw new Error("はんじょう・高田健志は一枚でしか戦えない");
   for (const id of itemIds) {
     const rows = await db.select().from(schema.cards).where(eq(schema.cards.id, id)).limit(1);

@@ -34,6 +34,10 @@ export const cards = sqliteTable("cards", {
   artBlobKey: text("art_blob_key"),
   serialNo: integer("serial_no").unique(),
   certCode: text("cert_code").unique(),
+  // プレミアム化 (shop プレミアムシール, 5000CP): 1 once
+  // the seal has been stuck on — the card wears the gold
+  // rainbow premium frame everywhere it appears.
+  premium: integer("premium").notNull().default(0),
   wins: integer("wins").notNull().default(0),
   losses: integer("losses").notNull().default(0),
   createdAt: integer("created_at", { mode: "timestamp_ms" })
@@ -61,6 +65,15 @@ export const profile = sqliteTable("profile", {
   // the player has set them up.
   playerName: text("player_name"),
   avatarId: text("avatar_id"),
+  // サモンエナジー (player request 2026-12-15): summoning a
+  // new card costs 1, max 50, +1 every 10 minutes.
+  // summonEnergyAt is the ms timestamp the stored energy
+  // count was last settled at (regen remainder anchor).
+  summonEnergy: integer("summon_energy").notNull().default(50),
+  summonEnergyAt: integer("summon_energy_at"),
+  // プレミアムシール inventory bought in the ショップ
+  // (5000CP each); applying one premium-izes a card.
+  premiumSeals: integer("premium_seals").notNull().default(0),
 });
 
 export const blankCards = sqliteTable("blank_cards", {
@@ -161,6 +174,66 @@ export const onlineMatches = sqliteTable("online_matches", {
   createdAt: integer("created_at", { mode: "timestamp_ms" })
     .notNull()
     .$defaultFn(() => new Date()),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+});
+
+// ---- オリジナルイラスト箱 (2026-12-16) ----
+// One row per box illustration that has been taken out of
+// the box for an original summon (see server/src/art-box.ts).
+// boxId is the primary key so an illustration can never be
+// assigned twice; cardName is unique so the same name always
+// re-attaches to the same illustration, even after the card
+// is deleted or the save is reset (claims survive resetAllData
+// on purpose — a used illustration never returns to the box).
+export const artBoxClaims = sqliteTable("art_box_claims", {
+  boxId: text("box_id").primaryKey(),
+  cardName: text("card_name").notNull().unique(),
+  claimedAt: integer("claimed_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+});
+
+// ---- 正規カード台帳 (canonical registry, 2026-12-16) ----
+// Original cards generated on a player's device are
+// integrated into the server when they appear via QR code
+// summon or online versus (and when their picture is stored
+// through saveCardArt). The FIRST registration for a
+// normalized name is canonical and shared by everyone:
+// later duplicates for the same name are discarded and the
+// canonical card / illustration is served instead. QR codes
+// and online decks reference cards by id / canonical name
+// key, and the opponent fetches the canonical illustration.
+export const canonicalCards = sqliteTable("canonical_cards", {
+  // Normalized name (NFKC, trimmed, spaces collapsed,
+  // latin lower-cased) — the canonical identity.
+  nameKey: text("name_key").primaryKey(),
+  name: text("name").notNull(),
+  // Sanitized fighter JSON of the first-registered card.
+  cardJson: text("card_json").notNull(),
+  // Canonical illustration: blob key, or "ext:<url>" when
+  // stored in external object storage (R2 etc.).
+  artBlobKey: text("art_blob_key"),
+  // SHA-256 of the canonical illustration bytes (dedupe).
+  artHash: text("art_hash"),
+  source: text("source").notNull().default("summon"),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+});
+
+// ---- スコアアタック weekly ranking (2026-12-16) ----
+// One row per player per week (best score). Shared across
+// devices (rankings are public top-100 + own rank), unlike
+// personal collection/profile data which stays per device.
+export const scoreAttack = sqliteTable("score_attack", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  weekKey: text("week_key").notNull(),
+  playerKey: text("player_key").notNull(),
+  playerName: text("player_name").notNull(),
+  score: integer("score").notNull().default(0),
+  rewardClaimed: integer("reward_claimed").notNull().default(0),
   updatedAt: integer("updated_at", { mode: "timestamp_ms" })
     .notNull()
     .$defaultFn(() => new Date()),
