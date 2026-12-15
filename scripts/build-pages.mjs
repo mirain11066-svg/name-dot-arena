@@ -2,20 +2,17 @@
 //
 //   bun install && bun scripts/build-pages.mjs
 //
-// The card illustrations / audio (~1.7GB) are NOT in this
-// repository — GitHub Pages sites are capped at 1GB and the
-// files could not be uploaded through the connector at all.
-// Asset imports therefore become plain relative URLs
-// ("art/<file>"), resolved at runtime:
-//   - if dist/art/ holds the files (the Pages workflow unpacks
-//     an optional art-pack release asset there, or you copy
-//     client/src/assets in yourself), they just work;
-//   - or point config.js artBase at wherever the art lives
-//     (e.g. the free server's /art/);
-//   - with neither, cards show their frame without a picture
-//     and the game is still fully playable.
+// The card illustrations / audio (~1.7GB) are NOT part of the
+// Pages site — GitHub Pages sites are capped at 1GB. They live
+// apart, on this repository's art-0 / art-1 branches (filled by
+// the Pages workflow from the art pack, see art-pack.json),
+// and are served by the free jsDelivr CDN. Asset imports
+// therefore become runtime URLs resolved from config.js
+// artBase (loaded before the bundle); "%s" in artBase is the
+// file's shard number. With no artBase they fall back to a
+// relative "art/<file>" (e.g. the standalone server's /art).
 
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import tailwind from "bun-plugin-tailwind";
 
@@ -39,15 +36,26 @@ const aliasPlugin = {
         path: join(ROOT, file),
       }));
     }
-    // Illustrations & audio: URL strings, files served from art/.
+    // Illustrations & audio: resolve against config.js artBase
+    // at runtime. The shard function must match artShard in
+    // client/src/nda-config.ts and scripts/art-pack.mjs in the
+    // Muse space (sum of char codes % 2).
     build.onResolve({ filter: /\.(webp|png|jpe?g|gif|mp3|ogg|wav)$/ }, (args) => ({
       path: args.path,
       namespace: "nda-asset",
     }));
-    build.onLoad({ filter: /.*/, namespace: "nda-asset" }, (args) => ({
-      contents: `export default ${JSON.stringify(`art/${basename(args.path)}`)};`,
-      loader: "js",
-    }));
+    build.onLoad({ filter: /.*/, namespace: "nda-asset" }, (args) => {
+      const file = basename(args.path);
+      let sum = 0;
+      for (let i = 0; i < file.length; i++) sum += file.charCodeAt(i);
+      const shard = sum % 2;
+      return {
+        contents:
+          `const b = (typeof window !== "undefined" && window.__NDA_CONFIG__ && window.__NDA_CONFIG__.artBase) || "";` +
+          `export default b ? b.replace("%s", ${JSON.stringify(String(shard))}).replace(/\\/?$/, "/") + ${JSON.stringify(file)} : ${JSON.stringify(`art/${file}`)};`,
+        loader: "js",
+      };
+    });
   },
 };
 
@@ -85,15 +93,9 @@ html = html
 writeFileSync(join(DIST, "index.html"), html);
 cpSync(join(ROOT, "public/config.js"), join(DIST, "config.js"));
 
-// Art/audio files that ARE in the repo checkout (added by hand
-// or unpacked by the workflow into client/src/assets) ship too.
-const assetsDir = join(ROOT, "client/src/assets");
-if (existsSync(assetsDir)) {
-  cpSync(assetsDir, join(DIST, "art"), {
-    recursive: true,
-    filter: (src) => !src.endsWith(".json"),
-  });
-}
+// Art/audio is deliberately NOT copied into dist/: it is served
+// from the art branches via jsDelivr (config.js artBase), which
+// keeps the Pages site far under the 1GB cap.
 
 for (const out of result.outputs) {
   console.log(`built ${basename(out.path)} ${(out.size / 1024 / 1024).toFixed(1)}MB`);

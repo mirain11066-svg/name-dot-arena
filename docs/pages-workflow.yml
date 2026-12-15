@@ -2,19 +2,31 @@ name: Deploy to GitHub Pages
 
 # Every push to main rebuilds and republishes the game, so
 # updates exported from Muse go live on their own.
+#
+# The card art / audio (~1.7GB) does not fit in the Pages site
+# (1GB cap), so it lives apart on this repository's art-0 /
+# art-1 branches and is served by the free jsDelivr CDN
+# (public/config.js artBase). The "art" job below fills those
+# branches from the art pack named in art-pack.json: it
+# downloads the pack tarballs, verifies their SHA-256, and
+# force-pushes each shard as an orphan branch. It is a no-op
+# once the branches already carry the current packId, so
+# ordinary pushes stay fast. If the pack URLs have expired the
+# art job fails (red X) but the Pages deploy still succeeds;
+# re-issue the pack from Muse (new art-pack.json) and re-run.
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -24,23 +36,6 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - name: Install
         run: bun install
-      # Optional card-art pack: if a release asset named
-      # art-pack.tar.gz exists (the illustration/audio files,
-      # ~1.7GB uncompressed — keep the packed site under the
-      # 1GB Pages limit, e.g. resized webp), unpack it into
-      # the site. Without it the game still runs; cards just
-      # show no picture until artBase is pointed at a host.
-      - name: Unpack art pack (optional)
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if gh release download art-pack --pattern art-pack.tar.gz --output /tmp/art-pack.tar.gz 2>/dev/null; then
-            mkdir -p client/src/assets
-            tar -xzf /tmp/art-pack.tar.gz -C client/src/assets
-            echo "art pack unpacked: $(ls client/src/assets | wc -l) files"
-          else
-            echo "no art-pack release asset; building without bundled art"
-          fi
       - name: Build
         run: bun scripts/build-pages.mjs
       - uses: actions/configure-pages@v5
@@ -56,3 +51,58 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+  art:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sync card art branches (art-0 / art-1)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ ! -f art-pack.json ]; then
+            echo "no art-pack.json; skipping art sync"
+            exit 0
+          fi
+          pack_id=$(python3 -c "import json; print(json.load(open('art-pack.json')).get('packId', ''))")
+          if [ -z "$pack_id" ]; then
+            echo "art-pack.json has no packId; skipping art sync"
+            exit 0
+          fi
+          if git fetch --depth=1 origin art-0 2>/dev/null \
+              && git show FETCH_HEAD:manifest.json > /tmp/manifest.json 2>/dev/null; then
+            current=$(python3 -c "import json; print(json.load(open('/tmp/manifest.json')).get('packId', ''))" || true)
+            if [ "$current" = "$pack_id" ]; then
+              echo "art branches already at $pack_id; nothing to do"
+              exit 0
+            fi
+          fi
+          python3 - > /tmp/shards.txt <<'PY'
+          import json
+          for shard in json.load(open('art-pack.json'))['shards']:
+              urls = ' '.join(part['url'] for part in shard['parts'])
+              print(shard['branch'], shard['sha256'], urls)
+          PY
+          while read -r branch sha urls; do
+            echo "== $branch"
+            rm -f /tmp/pack.tar
+            for url in $urls; do
+              curl -fL --retry 3 >> /tmp/pack.tar "$url"
+            done
+            echo "$sha  /tmp/pack.tar" | sha256sum -c -
+            rm -rf /tmp/art
+            mkdir -p /tmp/art
+            tar -xf /tmp/pack.tar -C /tmp/art
+            rm -f /tmp/pack.tar
+            printf '{"packId":"%s","branch":"%s"}\n' "$pack_id" "$branch" > /tmp/art/manifest.json
+            echo "$branch: $(ls /tmp/art | wc -l) files"
+            cd /tmp/art
+            git init -q -b "$branch"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -qm "Card art $pack_id ($branch)"
+            git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$branch"
+            cd - > /dev/null
+          done < /tmp/shards.txt
+          echo "art synced: $pack_id"

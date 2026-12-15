@@ -5,14 +5,17 @@
 //   (ひとりで対戦まで。オンライン対戦はサーバーが必要です)。
 //   無料サーバー (Render等) にデプロイしたら、そのURLを入れて
 //   コミットしてください。例: "https://name-dot-arena.onrender.com"
-// artBase: カード絵ファイルの置き場所。
-//   空文字 "" の間は同じ場所の art/ フォルダを見ます
-//   (絵が無いカードは絵なしの枠で表示されます)。
-//   絵を別ホストに置いたらそのURLを入れてください。
-//   例: "https://name-dot-arena.onrender.com/art/"
+// artBase: カード絵・音声ファイルの置き場所 (別置き)。
+//   絵は約1.7GBあり Pages の上限 (1GB) を超えるため、同じ
+//   リポジトリの art-0 / art-1 ブランチに置き、無料CDN
+//   jsDelivr 経由で読み込みます。%s はファイルごとの振り分け
+//   番号 (0 か 1) に置き換わります。art ブランチは Pages
+//   ワークフローが art-pack.json を見て自動で用意します。
+//   別の置き場に移す場合はそのURLに書き換えてください
+//   (%s 無しでも可)。空文字 "" だと絵は表示されません。
 window.__NDA_CONFIG__ = {
   apiBase: "",
-  artBase: "",
+  artBase: "https://cdn.jsdelivr.net/gh/mirain11066-svg/name-dot-arena@art-%s/",
   // サーバーに NDA_API_TOKEN を設定した場合だけ、同じ値を入れる。
   apiToken: "",
 };
