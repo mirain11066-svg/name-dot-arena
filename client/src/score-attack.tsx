@@ -159,10 +159,10 @@ export function ScoreAttackView({
       </div>
 
       <div className="mt-3 rounded-2xl px-4 py-3.5" style={panelStyle}>
-        <div className="score-rule-row" aria-hidden="true"><span><b>3枚まで</b>味方3体・LR1枚まで</span><span><b>敵HP ∞</b>倒れない</span><span><b>3分</b>ダメージ＝スコア</span><span><b>+1分</b>ミッション達成</span></div>
+        <div className="score-rule-row" aria-hidden="true"><span><b>3枚まで</b>味方3体・LR1枚まで</span><span><b>ボス</b>倒れない</span><span><b>3分</b>ダメージ＝スコア</span><span><b>+1分</b>ミッション達成</span></div>
         <ul className="flex flex-col gap-1.5 text-[14px] leading-relaxed text-[#dbe7ff]">
           <li>
-            ・味方<b className="text-white">3枚まで</b>（LRは<b className="text-white">1枚まで</b>）で、HPが<b className="text-[#ffd76a]">無限（∞）</b>の敵1体に挑むよ。敵は倒れないから、与えたダメージがそのままスコアになるんだ。
+            ・味方<b className="text-white">3枚まで</b>（LRは<b className="text-white">1枚まで</b>）で、倒れないボス1体に挑むよ。与えたダメージがそのままスコアになるんだ。
           </li>
           <li>
             ・制限時間は<b className="text-white">3分</b>。3ラウンドごとにミッション（回復する／指定ダメージ／弱点を突く／場を変える）が出て、そのラウンドで達成すると<b className="text-[#8df5a8]">1分延長</b>！
@@ -175,7 +175,7 @@ export function ScoreAttackView({
           className="relative mt-3 overflow-hidden rounded-2xl"
           style={{ background: "radial-gradient(ellipse at 50% 40%, #2a1450 0%, #0a0618 70%)", border: "1.5px solid #7c3aed", boxShadow: "0 0 28px rgba(124,58,237,0.45)" }}
           role="img"
-          aria-label="今週のボス 邪神アジュロザーク。レアリティ？？？、ダークネス・ホラー、HP無限"
+          aria-label="今週のボス 邪神アジュロザーク。ダークネス・ホラー、こうげき48、すばやさ38"
         >
           <img
             src={ajurozakArt}
@@ -190,7 +190,7 @@ export function ScoreAttackView({
               邪神アジュロザーク
             </p>
             <p className="font-dot mt-1 text-[13px] text-[#ddd6fe]">
-              レアリティ ？？？ ／ ダークネス・ホラー ／ HP ∞
+              ダークネス・ホラー ／ こうげき 48 ／ すばやさ 38
             </p>
           </div>
         </div>

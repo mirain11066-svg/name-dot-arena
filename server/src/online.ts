@@ -29,6 +29,12 @@ const nameSchema = z.string().trim().min(1).max(16);
 const deckSchema = z.object({
   cardIds: z.array(z.number().int().positive()).min(1).max(3),
   itemIds: z.array(z.number().int().positive()).max(3),
+  // Full card snapshots: ids are per-device, so the host
+  // cannot resolve the guest's deck from its own collection.
+  // Sending the cards themselves makes online versus work
+  // between any two devices (including the same WiFi).
+  cards: z.array(z.record(z.string(), z.unknown())).max(3).optional(),
+  items: z.array(z.record(z.string(), z.unknown())).max(3).optional(),
 });
 type Deck = z.infer<typeof deckSchema>;
 
