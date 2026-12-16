@@ -11,6 +11,7 @@ import arrokudaArt from "../assets/arrokuda-art.webp";
 import barraskewdaArt from "../assets/barraskewda-art.webp";
 import toxelArt from "../assets/toxel-art.webp";
 import toxtricityArt from "../assets/toxtricity-art.webp";
+import toxtricityGigantamaxArt from "../assets/toxtricity-gigantamax-art.webp";
 import sizzlipedeArt from "../assets/sizzlipede-art.webp";
 import centiskorchArt from "../assets/centiskorch-art.webp";
 import clobbopusArt from "../assets/clobbopus-art.webp";
@@ -45,6 +46,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   barraskewda: { src: barraskewdaArt, objectPosition: "50% 50%" },
   toxel: { src: toxelArt, objectPosition: "50% 50%" },
   toxtricity: { src: toxtricityArt, objectPosition: "50% 50%" },
+  "toxtricity-gigantamax": { src: toxtricityGigantamaxArt, objectPosition: "50% 50%" },
   sizzlipede: { src: sizzlipedeArt, objectPosition: "50% 50%" },
   centiskorch: { src: centiskorchArt, objectPosition: "50% 50%" },
   clobbopus: { src: clobbopusArt, objectPosition: "50% 50%" },

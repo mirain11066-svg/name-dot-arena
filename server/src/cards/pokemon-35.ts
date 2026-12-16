@@ -384,6 +384,36 @@ export function toxtricityCard(name) {
     scene: { bgTop: "#33300e", bgBottom: "#100e04", pattern: "rays", effect: "bolts", effectColor: "#f4c92f" }
   };
 }
+// ストリンダー（キョダイマックス） (fixed SR, player spec 2026-12-17):
+// パンクポケモン, エレキ・クリーピー, HP1280 (pinned),
+// こうげき40, すばやさ44. パンクロック (battle.tsx).
+// Also ダイキノコ on ストリンダー (game.ts toxtricityGigantamaxForm).
+// Art embedded-art/toxtricity-gigantamax-art.webp.
+export function toxtricityGigantamaxCard(name) {
+  const base = toxtricityCard(name);
+  return {
+    ...base,
+    name: "ストリンダー（キョダイマックス）",
+    epithet: "パンクポケモン",
+    elementId: "thunder",
+    subElementId: "creepy",
+    hp: 1280,
+    atk: 40,
+    spd: 44,
+    skill1Name: "キョダイカンデン",
+    skill1Power: 250,
+    skill1Desc: "巨大な体から遠距離で相手1体へ電撃を放つ。命中した相手に30%の確率で麻痺状態にする。",
+    skill1Element: "thunder",
+    skill2Name: "ダイサンダー",
+    skill2Power: 130,
+    skill2Desc: "巨大な雷を遠距離から敵全体へ落とす。命中した相手のすばやさを30%の確率で1段階低下させる。使った後は2ターン使えない。",
+    skill2Element: "thunder",
+    abilityName: "パンクロック",
+    abilityDesc: "音のわざの与ダメが20%アップする。音の攻撃を受けた時、被ダメを30%軽減する。",
+    appearance: { ...base.appearance, species: "toxtricity-gigantamax" },
+  };
+}
+
 export function sizzlipedeCard(name) {
   return {
     name,
