@@ -123,7 +123,7 @@ export const SABO_NAMES = ["サボ", "Sabo"];
 export function saboCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "革命軍参謀総長", classId: "hero", elementId: "flame", subElementId: "battle", hp: 172, atk: 33, spd: 31, form: "humanoid", species: "sabo", skin: "#ffe0d0", hair: "#2a2018", primary: "#26355e", secondary: "#ffffff", accent: "#26355e", s1: ["竜の鉤爪", 250, "battle"], s2: ["火拳", 240, "flame"] });
 }
-export const LAW_NAMES = ["トラファルガー・ロー", "ロー", "Law", "Trafalgar Law"];
+export const LAW_NAMES = ["トラファルガー・ロー", "とらふぁるがーろー", "トラファルガーロー", "ロー（ONE PIECE）", "ロー", "Law", "Trafalgar Law"];
 export function lawCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "死の外科医", classId: "swordsman", elementId: "faker", subElementId: "dark", hp: 170, atk: 32, spd: 29, form: "humanoid", species: "law", skin: "#ffe0d0", hair: "#2a2018", primary: "#f4c92f", secondary: "#ffffff", accent: "#f4c92f", s1: ["ROOM・シャンブルズ", 250, "faker"], s2: ["ガンマナイフ", 240, "dark"] });
 }
