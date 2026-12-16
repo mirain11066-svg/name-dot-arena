@@ -760,7 +760,7 @@ HELECTRODE_NAMES, HGROWLITHE_NAMES, HITMONCHAN_NAMES, HITMONLEE_NAMES, HORSEA_NA
 HVOLTORB_NAMES, HYPNO_NAMES, JOLTEON_NAMES, JYNX_NAMES, KABUTOPS_NAMES, KABUTO_NAMES,
 KADABRA_NAMES, KANGASKHAN_NAMES, KINGLER_GMAX_NAMES, KINGLER_NAMES, KRABBY_NAMES, LAPRAS_NAMES, LICKITUNG_NAMES,
 MACHAMP_GMAX_NAMES, MACHAMP_NAMES, MACHOKE_NAMES, MACHOP_NAMES, MAGIKARP_NAMES, MAGMAR_NAMES, MAGNEMITE_NAMES,
-MAGNETON_NAMES, MANKEY_NAMES, MAROWAK_NAMES, MEOWTH_NAMES, MEWTWO_NAMES, MEW_NAMES,
+MAGNETON_NAMES, MANKEY_NAMES, MAROWAK_NAMES, MEOWTH_NAMES, MEOWTH_GMAX_NAMES, MEWTWO_NAMES, MEW_NAMES,
 MOLTRES_NAMES, MRMIME_NAMES, MUK_NAMES, OMANYTE_NAMES, OMASTAR_NAMES, ONIX_NAMES, PERSIAN_NAMES,
 PINSIR_NAMES, POLIWAG_NAMES, POLIWHIRL_NAMES, POLIWRATH_NAMES, PONYTA_NAMES, PORYGON_NAMES,
 PRIMEAPE_NAMES, PSYDUCK_NAMES, PTAUROSAQUA_NAMES, PTAUROSBLAZE_NAMES, PTAUROSCOMBAT_NAMES,
@@ -776,7 +776,7 @@ spearowCard, weedleCard, weezingCard
 import {
 adiglettCard, adugtrioCard, ameowthCard, aninetalesCard, apersianCard, asandshrewCard,
 asandslashCard, avulpixCard, clefableCard, clefairyCard, diglettCard, dugtrioCard, gloomCard,
-golbatCard, jigglypuffCard, meowthCard, nidokingCard, ninetalesCard, oddishCard, parasCard,
+golbatCard, jigglypuffCard, meowthCard, meowthGigantamaxCard, nidokingCard, ninetalesCard, oddishCard, parasCard,
 parasectCard, persianCard, venomothCard, venonatCard, vileplumeCard, vulpixCard, wigglytuffCard,
 zubatCard
 } from "./cards/pokemon-24";
@@ -4657,6 +4657,8 @@ function generateFromNameInner(rawName) {
     return adiglettCard(name);
   if (ADUGTRIO_NAMES.includes(name))
     return adugtrioCard(name);
+  if (MEOWTH_GMAX_NAMES.includes(name))
+    return meowthGigantamaxCard(name);
   if (MEOWTH_NAMES.includes(name))
     return meowthCard(name);
   if (PERSIAN_NAMES.includes(name))

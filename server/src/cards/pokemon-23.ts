@@ -7,7 +7,8 @@ import type { GeneratedCard } from "../card-core";
 
 export const ADIGLETT_NAMES = ["アローラディグダ", "ディグダ（アローラ）", "Alolan Diglett"];
 export const ADUGTRIO_NAMES = ["アローラダグトリオ", "ダグトリオ（アローラ）", "Alolan Dugtrio"];
-export const MEOWTH_NAMES = ["ニャース", "Meowth"];
+export const MEOWTH_NAMES = ["ニャース", "にゃーす", "Meowth"];
+export const MEOWTH_GMAX_NAMES = ["ニャース（キョダイマックス）", "にゃーす（きょだいまっくす）", "Gigantamax Meowth"];
 export const PERSIAN_NAMES = ["ペルシアン", "Persian"];
 export const AMEOWTH_NAMES = ["アローラニャース", "ニャース（アローラ）", "Alolan Meowth"];
 export const APERSIAN_NAMES = ["アローラペルシアン", "ペルシアン（アローラ）", "Alolan Persian"];

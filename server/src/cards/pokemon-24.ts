@@ -1120,6 +1120,41 @@ export function persianCard(name: string): GeneratedCard {
 }
 
 // アローラニャース (Alolan Meowth): element dark, かみつく and だましうち.
+// ニャース（キョダイマックス） (fixed SR, player spec
+// 2026-12-17): ばけねこポケモン, ノーン・ラブリー,
+// HP1210 (pinned), こうげき34, すばやさ42. Ability
+// ものひろい: round end, 30% heals 5% max HP
+// (battle.tsx). キョダイコバン 230 遠単 ノーン,
+// こうげき-1 30%; ダイアタック 120 近全 ノーン CT1,
+// 興奮30%. Also reached by item ダイキノコ on
+// ニャース (form in game.ts meowthGigantamaxForm,
+// remaining HP carries over). Art
+// embedded-art/meowth-gigantamax-art.webp.
+export function meowthGigantamaxCard(name: string): GeneratedCard {
+  const base = meowthCard(name);
+  return {
+    ...base,
+    name: "ニャース（キョダイマックス）",
+    epithet: "ばけねこポケモン",
+    elementId: "normal",
+    subElementId: "lovely",
+    hp: 1210,
+    atk: 34,
+    spd: 42,
+    skill1Name: "キョダイコバン",
+    skill1Power: 230,
+    skill1Desc: "巨大な小判を遠距離から相手1体へ投げつける。命中した相手のこうげきを30%の確率で1段階低下させる。",
+    skill1Element: "normal",
+    skill2Name: "ダイアタック",
+    skill2Power: 120,
+    skill2Desc: "伸びた体で近距離の敵全体へ体当たりする。命中した相手を30%の確率で興奮状態にする。使った後は1ターン使えない。",
+    skill2Element: "normal",
+    abilityName: "ものひろい",
+    abilityDesc: "ターン終了時、30%の確率で最大HPの5%回復する。",
+    appearance: { ...base.appearance, species: "meowth-gigantamax" },
+  };
+}
+
 export function ameowthCard(name: string): GeneratedCard {
   return {
     name,

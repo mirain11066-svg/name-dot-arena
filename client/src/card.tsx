@@ -43,6 +43,7 @@ matsuriFemaleForm,
   venusaurGigantamaxForm,
   kinglerGigantamaxForm,
   pikachuGigantamaxForm,
+  meowthGigantamaxForm,
   leeKyomonForm,
   gaiShimonForm,
   obitoJuubiForm,
@@ -1235,6 +1236,8 @@ export function CardView({
   const isKingler = (baseFighter.appearance as Appearance).species === "kingler";
   const [pikachuPreview, setPikachuPreview] = useState(false);
   const isPikachu = (baseFighter.appearance as Appearance).species === "pikachu";
+  const [meowthPreview, setMeowthPreview] = useState(false);
+  const isMeowth = (baseFighter.appearance as Appearance).species === "meowth";
   const [leePreview, setLeePreview] = useState(false);
   const isLee = (baseFighter.appearance as Appearance).species === "lee" && baseFighter.abilityName === "八門遁甲";
   const [gaiPreview, setGaiPreview] = useState(false);
@@ -1538,7 +1541,7 @@ export function CardView({
                                       : (megaPreview === "x" || megaPreview === "y") && isCharizard
                       ? megaCharizardFighter(baseFighter, megaPreview)
                       : null;
-  const fighter: Fighter = megaFighter ?? (ssjPreview && isSsj ? (ssjSpecies === "vegeta" ? ssjVegetaForm(baseFighter) : ssjGokuForm(baseFighter)) : orgiaPreview && isAigis ? orgiaAigisForm(baseFighter) : yakumoPreview && isYakumo ? yakumoDaikojinForm(baseFighter) : jiraiyaPreview && isJiraiya ? jiraiyaSageForm(baseFighter) : narutoPreview && isNaruto ? narutoBerserkForm(baseFighter) : chochoPreview && isChocho ? chochoButterflyForm(baseFighter) : mitsukiPreview && isMitsuki ? mitsukiSageForm(baseFighter) : chojiPreview && isChoji ? chojiButterflyForm(baseFighter) : yamatoPreview && isYamato ? yamatoHumanBeastForm(baseFighter) : kaidoPreview && isKaido ? kaidoSeiryuForm(baseFighter) : lawPreview && isLaw ? lawAwakenedForm(baseFighter) : eterPreview && isEter ? eternatusGigantamaxForm(baseFighter) : machampPreview && isMachamp ? machampGigantamaxForm(baseFighter) : butterfreePreview && isButterfree ? butterfreeGigantamaxForm(baseFighter) : charizardPreview && isCharizard ? charizardGigantamaxForm(baseFighter) : blastoisePreview && isBlastoise ? blastoiseGigantamaxForm(baseFighter) : venusaurPreview && isVenusaur ? venusaurGigantamaxForm(baseFighter) : kinglerPreview && isKingler ? kinglerGigantamaxForm(baseFighter) : pikachuPreview && isPikachu ? pikachuGigantamaxForm(baseFighter) : leePreview && isLee ? leeKyomonForm(baseFighter) : gaiPreview && isGai ? gaiShimonForm(baseFighter) : obitoPreview && isObito ? obitoJuubiForm(baseFighter) : sasukePreview && isSasuke ? sasukeCurse2Form(baseFighter) : gogetaPreview && isGogeta ? gogetaBlueForm(baseFighter) : matsuriPreview && isMatsuri ? matsuriFemaleForm(baseFighter) : awakenPreview && isHancock ? hancockAwakenedForm(baseFighter) : fusedActive && activeFusionForm ? activeFusionForm : baseFighter);
+  const fighter: Fighter = megaFighter ?? (ssjPreview && isSsj ? (ssjSpecies === "vegeta" ? ssjVegetaForm(baseFighter) : ssjGokuForm(baseFighter)) : orgiaPreview && isAigis ? orgiaAigisForm(baseFighter) : yakumoPreview && isYakumo ? yakumoDaikojinForm(baseFighter) : jiraiyaPreview && isJiraiya ? jiraiyaSageForm(baseFighter) : narutoPreview && isNaruto ? narutoBerserkForm(baseFighter) : chochoPreview && isChocho ? chochoButterflyForm(baseFighter) : mitsukiPreview && isMitsuki ? mitsukiSageForm(baseFighter) : chojiPreview && isChoji ? chojiButterflyForm(baseFighter) : yamatoPreview && isYamato ? yamatoHumanBeastForm(baseFighter) : kaidoPreview && isKaido ? kaidoSeiryuForm(baseFighter) : lawPreview && isLaw ? lawAwakenedForm(baseFighter) : eterPreview && isEter ? eternatusGigantamaxForm(baseFighter) : machampPreview && isMachamp ? machampGigantamaxForm(baseFighter) : butterfreePreview && isButterfree ? butterfreeGigantamaxForm(baseFighter) : charizardPreview && isCharizard ? charizardGigantamaxForm(baseFighter) : blastoisePreview && isBlastoise ? blastoiseGigantamaxForm(baseFighter) : venusaurPreview && isVenusaur ? venusaurGigantamaxForm(baseFighter) : kinglerPreview && isKingler ? kinglerGigantamaxForm(baseFighter) : pikachuPreview && isPikachu ? pikachuGigantamaxForm(baseFighter) : meowthPreview && isMeowth ? meowthGigantamaxForm(baseFighter) : leePreview && isLee ? leeKyomonForm(baseFighter) : gaiPreview && isGai ? gaiShimonForm(baseFighter) : obitoPreview && isObito ? obitoJuubiForm(baseFighter) : sasukePreview && isSasuke ? sasukeCurse2Form(baseFighter) : gogetaPreview && isGogeta ? gogetaBlueForm(baseFighter) : matsuriPreview && isMatsuri ? matsuriFemaleForm(baseFighter) : awakenPreview && isHancock ? hancockAwakenedForm(baseFighter) : fusedActive && activeFusionForm ? activeFusionForm : baseFighter);
   const formSigRef = useRef("");
   useEffect(() => {
     if (!onFormChange) return;
@@ -3189,6 +3192,16 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setPikachuPreview(!pikachuPreview); }}
             className="font-dot"
             style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px", borderRadius: 999, fontSize: 13, lineHeight: 1, color: "#fff", textShadow: "0 1px 0 #000", background: "linear-gradient(180deg, rgba(255,45,85,0.95), rgba(220,20,90,0.95) 55%, rgba(255,120,180,0.95))", border: pikachuPreview ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)", cursor: "pointer", minHeight: 0 }}>
+            キョダイ
+          </button>
+        </div>
+      )}
+      {!compact && !still && isMeowth && (
+        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}>
+          <button type="button" aria-label={meowthPreview ? "キョダイを解除する" : "ニャース（キョダイマックス）のプレビューを見る"} aria-pressed={meowthPreview}
+            onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setMeowthPreview(!meowthPreview); }}
+            className="font-dot"
+            style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px", borderRadius: 999, fontSize: 13, lineHeight: 1, color: "#fff", textShadow: "0 1px 0 #000", background: "linear-gradient(180deg, rgba(255,45,85,0.95), rgba(220,20,90,0.95) 55%, rgba(255,120,180,0.95))", border: meowthPreview ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)", cursor: "pointer", minHeight: 0 }}>
             キョダイ
           </button>
         </div>

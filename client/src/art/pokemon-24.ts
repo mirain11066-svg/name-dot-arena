@@ -26,6 +26,7 @@ import dugtrioArt from "../assets/dugtrio-art.webp";
 import adiglettArt from "../assets/adiglett-art.webp";
 import adugtrioArt from "../assets/adugtrio-art.webp";
 import meowthArt from "../assets/meowth-art.webp";
+import meowthGigantamaxArt from "../assets/meowth-gigantamax-art.webp";
 import persianArt from "../assets/persian-art.webp";
 import ameowthArt from "../assets/ameowth-art.webp";
 import apersianArt from "../assets/apersian-art.webp";
@@ -56,6 +57,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   adiglett: { src: adiglettArt, objectPosition: "50% 50%" },
   adugtrio: { src: adugtrioArt, objectPosition: "50% 50%" },
   meowth: { src: meowthArt, objectPosition: "50% 50%" },
+  "meowth-gigantamax": { src: meowthGigantamaxArt, objectPosition: "50% 50%" },
   persian: { src: persianArt, objectPosition: "50% 50%" },
   ameowth: { src: ameowthArt, objectPosition: "50% 50%" },
   apersian: { src: apersianArt, objectPosition: "50% 50%" },

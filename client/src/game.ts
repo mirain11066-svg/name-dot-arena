@@ -6328,6 +6328,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "venusaur-gigantamax" && skillName === "ダイソウゲン") return 2;
   if (species === "kingler-gigantamax" && skillName === "ダイストリーム") return 2;
   if (species === "pikachu-gigantamax" && skillName === "ダイサンダー") return 2;
+  if (species === "meowth-gigantamax" && skillName === "ダイアタック") return 1;
   if (species === "eternatus-gigantamax" && skillName === "ムゲンダイビーム") return 2;
   if (species === "eternatus-gigantamax" && skillName === "ダイマックスほう・拡散") return 3;
   if (species === "kaido" && skillName === "雷鳴八卦") return 1;
@@ -6436,6 +6437,8 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "kingler-gigantamax" && skillName === "キョダイホウマツ") return "近";
   if (species === "kingler-gigantamax" && skillName === "ダイストリーム") return "遠";
   if (species === "pikachu-gigantamax" && (skillName === "キョダイバンライ" || skillName === "ダイサンダー")) return "遠";
+  if (species === "meowth-gigantamax" && skillName === "キョダイコバン") return "遠";
+  if (species === "meowth-gigantamax" && skillName === "ダイアタック") return "近";
   if (species === "eternatus-gigantamax" && (skillName === "ムゲンダイビーム" || skillName === "ダイマックスほう・拡散")) return "遠";
   if (species === "kaido" && skillName === "雷鳴八卦") return "近";
   if (species === "kaido" && skillName === "熱息") return "遠";
@@ -6450,6 +6453,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
 }
 
 const ALL_TARGET_SKILL_NAMES = new Set([
+  "ダイアタック",
   "ダイサンダー",
   "ダイソウゲン",
   "ダイストリーム",
@@ -11741,7 +11745,7 @@ export const MEGA_STONE_YD: ItemEffectDef = {
 export const DAI_KINOKO: ItemEffectDef = {
   kind: "daiKinoko",
   label: "ムゲンダイマックス",
-  desc: "ムゲンダイナに使うとムゲンダイマックス形態に、カイリキー・バタフリー・リザードン・カメックス・フシギバナ・キングラー・ピカチュウに使うとキョダイマックス形態に変身する。",
+  desc: "ムゲンダイナに使うとムゲンダイマックス形態に、カイリキー・バタフリー・リザードン・カメックス・フシギバナ・キングラー・ピカチュウ・ニャースに使うとキョダイマックス形態に変身する。",
   cpuName: "ダイキノコ",
   cpuEpithet: "ダイマックスのキノコ",
 };
@@ -11938,6 +11942,41 @@ export const MEGA_FORM_SPECIES: ReadonlySet<string> = new Set([
   "megaslowbro",
 ]);
 
+// ニャース（キョダイマックス） (fixed form, player
+// spec 2026-12-17): 【SR】 item ダイキノコ transforms
+// ニャース once per battle (battle.tsx
+// applyItemEffect); remaining HP carries over, cannot
+// revert. ばけねこポケモン, ノーン・ラブリー,
+// こうげき34, すばやさ42. Ability ものひろい:
+// round end, 30% heals 5% max HP. キョダイコバン
+// （遠・単・ノーン, 230, こうげき-1 30%);
+// ダイアタック（近・全体・ノーン, 120, CT1, 興奮30%).
+// Art embedded-art/meowth-gigantamax-art.webp.
+export function meowthGigantamaxForm(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "ニャース（キョダイマックス）",
+    epithet: "ばけねこポケモン",
+    elementId: "normal",
+    subElementId: "lovely",
+    hp: f.hp,
+    atk: 34,
+    spd: 42,
+    skill1Name: "キョダイコバン",
+    skill1Power: 230,
+    skill1Desc: "巨大な小判を遠距離から相手1体へ投げつける。命中した相手のこうげきを30%の確率で1段階低下させる。",
+    skill1Element: "normal",
+    skill2Name: "ダイアタック",
+    skill2Power: 120,
+    skill2Desc: "伸びた体で近距離の敵全体へ体当たりする。命中した相手を30%の確率で興奮状態にする。使った後は1ターン使えない。",
+    skill2Element: "normal",
+    abilityName: "ものひろい",
+    abilityDesc: "ターン終了時、30%の確率で最大HPの5%回復する。",
+    appearance: { ...f.appearance, species: "meowth-gigantamax" },
+  };
+}
+
 // キョダイマックス / ムゲンダイマックス forms: the
 // dynamax X mark rides bottom-left on their cards,
 // like the mega mark (player spec 2026-12-17). Add
@@ -11951,6 +11990,7 @@ export const GIGANTAMAX_FORM_SPECIES: ReadonlySet<string> = new Set([
   "venusaur-gigantamax",
   "kingler-gigantamax",
   "pikachu-gigantamax",
+  "meowth-gigantamax",
 ]);
 export function isGigantamaxFormSpecies(species: string | undefined): boolean {
   return species != null && GIGANTAMAX_FORM_SPECIES.has(species);
