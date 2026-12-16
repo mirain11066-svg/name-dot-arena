@@ -6315,6 +6315,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "konohamaru" && skillName === "火遁・豪炎の術") return "遠";
   if (species === "pain" && (skillName === "神羅天征" || skillName === "地爆天星")) return "遠";
   if (species === "zabuza" && (skillName === "水遁・水龍弾の術" || skillName === "霧隠れの術")) return "遠";
+  if (species === "haku" && (skillName === "魔鏡氷晶" || skillName === "千殺水翔")) return "遠";
   if (species === "minato" && (skillName === "光輪冷菓発起旋毛自来也双式ノ丸" || skillName === "飛雷神・二の段")) return "近";
   if (species === "jiraiya" && skillName === "螺旋丸") return "近";
   if (species === "jiraiya" && skillName === "火遁・蝦蟇油炎弾") return "遠";
@@ -6324,6 +6325,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
 }
 
 const ALL_TARGET_SKILL_NAMES = new Set([
+  "千殺水翔",
   "霧隠れの術",
   "神羅天征",
   "火遁・豪炎の術",
@@ -8960,6 +8962,8 @@ export function skillHitCount(skillName: string, species?: string | null): numbe
       return skillName === "互乗起爆札" ? 4 : 1;
     case "sasuke-curse2":
       return skillName === "鳳仙火爪紅" ? 3 : 1;
+    case "haku":
+      return skillName === "魔鏡氷晶" ? 3 : 1;
     case "melmetal":
       // メルメタル's ダブルパンツァー (player spec
       // 2026-12-11) strikes twice at 125.
@@ -9050,6 +9054,9 @@ export const SKILL_RUBY: Record<string, string> = {
   "無音殺人術": "むおんさつじんじゅつ",
   "霧隠れの術": "きりがくれのじゅつ",
   "水遁・水龍弾の術": "すいとん・すいりゅうだんのじゅつ",
+  "氷遁の血継限界": "ひょうとんのけっけいげんかい",
+  "魔鏡氷晶": "まきょうひょうしょう",
+  "千殺水翔": "せんさつすいしょう",
 };
 // Card-name ruby readings (player spec 2026-12-16).
 export const NAME_RUBY: Record<string, string> = {
@@ -9067,6 +9074,7 @@ export const NAME_RUBY: Record<string, string> = {
   "猿飛木ノ葉丸": "さるとび このはまる",
   "ペイン": "ぺいん",
   "桃地再不斬": "ももち ざぶざ",
+  "白（NARUTO）": "はく（NARUTO）",
 };
 export function nameRubyOf(name: string): string | null {
   return NAME_RUBY[name] ?? null;

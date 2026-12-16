@@ -356,7 +356,16 @@ export function zabuzaCard(name: string): GeneratedCard {
 }
 export const HAKU_NAMES = ["白（NARUTO）", "はく（NARUTO）", "白", "ハク", "Haku"];
 export function hakuCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "氷遁の少年", classId: "hero", elementId: "ice", subElementId: "water", hp: 160, atk: 28, spd: 32, form: "humanoid", species: "haku", skin: "#ffe0d0", hair: "#1a1a22", primary: "#2e7d5b", secondary: "#ffffff", accent: "#2e7d5b", s1: ["魔鏡氷晶", 260, "ice"], s2: ["千殺水翔", 240, "ice"] });
+  // 白 (fixed SR, player spec 2026-12-16): 二つ名
+  // 血継限界を持つ少年, アイス/ウォータ, HP 880
+  // (pinned), こうげき 36, すばやさ 46. Ability
+  // 氷遁の血継限界: hits freeze at 20%. 魔鏡氷晶
+  // （遠・ランダム対象・アイス, 75x3) re-rolls its
+  // target every hit (generic random-target mechanic)
+  // and drops すばやさ 1 stage at 20% per hit;
+  // 千殺水翔 （遠・全体・ウォータ, 130) freezes at
+  // 20% (battle.tsx hakuOnHit).
+  return extraFixedCard("白（NARUTO）", { epithet: "血継限界を持つ少年", classId: "hero", elementId: "ice", subElementId: "water", hp: 880, atk: 36, spd: 46, form: "humanoid", species: "haku", skin: "#ffe0d0", hair: "#1a1a22", primary: "#2e7d5b", secondary: "#ffffff", accent: "#2e7d5b", s1: ["魔鏡氷晶", 75, "ice"], d1: "氷の鏡に映り込み、ランダムな相手へ3回攻撃する。命中した相手のすばやさを20%の確率で1段階低下させる。", s2: ["千殺水翔", 130, "water"], d2: "無数の水の千本を生み出し、遠距離から敵全体を攻撃する。20%の確率で相手を凍結状態にする。", ab: ["氷遁の血継限界", "攻撃が命中した時、20%の確率で相手を凍結状態にする。"] });
 }
 export const KILLERBEE_NAMES = ["キラービー", "Killer Bee"];
 export function killerbeeCard(name: string): GeneratedCard {
