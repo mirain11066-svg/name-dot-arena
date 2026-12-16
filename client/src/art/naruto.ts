@@ -132,6 +132,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   kotatsu: { src: kotatsuArt, objectPosition: "50% 50%" },
   neji: { src: nejiArt, objectPosition: "50% 50%" },
   lee: { src: leeArt, objectPosition: "50% 50%" },
+  "lee-kyomon": { src: leeArt, objectPosition: "50% 50%" },
   tenten: { src: tentenArt, objectPosition: "50% 50%" },
   gai: { src: gaiArt, objectPosition: "50% 50%" },
   asuma: { src: asumaArt, objectPosition: "50% 50%" },

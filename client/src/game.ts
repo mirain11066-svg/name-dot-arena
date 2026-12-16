@@ -6295,6 +6295,8 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "danzo" && skillName === "裏四象封印") return 3;
   if (species === "kiba" && skillName === "牙狼牙") return 1;
   if (species === "lee" && skillName === "裏蓮華") return 1;
+  if (species === "lee-kyomon" && skillName === "裏蓮華・極") return 1;
+  if (species === "lee-kyomon" && skillName === "木ノ葉大旋風") return 2;
   return skillCooldownTurns(skillName);
 }
 
@@ -6365,6 +6367,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "danzo" && (skillName === "風遁・真空連波" || skillName === "裏四象封印")) return "遠";
   if (species === "kiba" && (skillName === "牙通牙" || skillName === "牙狼牙")) return "近";
   if (species === "lee" && (skillName === "木ノ葉旋風" || skillName === "裏蓮華")) return "近";
+  if (species === "lee-kyomon" && (skillName === "裏蓮華・極" || skillName === "木ノ葉大旋風")) return "近";
   if (species === "minato" && (skillName === "光輪冷菓発起旋毛自来也双式ノ丸" || skillName === "飛雷神・二の段")) return "近";
   if (species === "jiraiya" && skillName === "螺旋丸") return "近";
   if (species === "jiraiya" && skillName === "火遁・蝦蟇油炎弾") return "遠";
@@ -6374,6 +6377,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
 }
 
 const ALL_TARGET_SKILL_NAMES = new Set([
+  "木ノ葉大旋風",
   "牙狼牙",
   "裏四象封印",
   "潜影多蛇手",
@@ -9188,6 +9192,9 @@ export const SKILL_RUBY: Record<string, string> = {
   "八門遁甲": "はちもんとんこう",
   "木ノ葉旋風": "このはせんぷう",
   "裏蓮華": "うられんげ",
+  "驚門": "きょうもん",
+  "裏蓮華・極": "うられんげ・きわみ",
+  "木ノ葉大旋風": "このはだいせんぷう",
 };
 // Card-name ruby readings (player spec 2026-12-16).
 export const NAME_RUBY: Record<string, string> = {
@@ -9224,6 +9231,7 @@ export const NAME_RUBY: Record<string, string> = {
   "猿飛ヒルゼン": "さるとび ひるぜん",
   "志村ダンゾウ": "しむら だんぞう",
   "犬塚キバ": "いぬづか キバ",
+  "ロック・リー（八門遁甲・驚門）": "ロック・リー（はちもんとんこう・きょうもん）",
 };
 export function nameRubyOf(name: string): string | null {
   return NAME_RUBY[name] ?? null;
@@ -9959,6 +9967,42 @@ export function chojiButterflyForm(f: Fighter): Fighter {
     abilityName: "カロリーコントロール",
     abilityDesc: "変身中、自分の与えるダメージが25%上昇し、受けるダメージが15%軽減される。",
     appearance: { ...f.appearance, species: "choji-butterfly" },
+  };
+}
+
+// ロック・リー（八門遁甲・驚門） (fixed form, player
+// spec 2026-12-17): 【SR・変身後・対戦中のみ】 —
+// 八門遁甲 transforms ロック・リー once per battle
+// at/below half HP (battle.tsx); HP carries over,
+// cannot revert. 努力の天才, バトル・ブレイブ,
+// こうげき45, すばやさ50. Ability 驚門: damage
+// dealt +25% (calcDamage), loses 5% of max HP at
+// round end. 裏蓮華・極 （近・単・バトル, 280, CT1,
+// dispels raised stages); 木ノ葉大旋風 （近・全体・
+// ウィンド, 130, CT2, 30%すくみ). Form art pending
+// player instruction — reuses lee art for now.
+export function leeKyomonForm(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "ロック・リー（八門遁甲・驚門）",
+    epithet: "努力の天才",
+    elementId: "battle",
+    subElementId: "brave",
+    hp: f.hp,
+    atk: 45,
+    spd: 50,
+    skill1Name: "裏蓮華・極",
+    skill1Power: 280,
+    skill1Desc: "驚門の力で相手を蹴り上げ、近距離から地面へ叩きつける。命中した相手の能力上昇を解除する。使った後は1ターン使えない。",
+    skill1Element: "battle",
+    skill2Name: "木ノ葉大旋風",
+    skill2Power: 130,
+    skill2Desc: "鋭い回し蹴りで近距離の敵全体を薙ぎ払う。30%の確率で相手をすくみ状態にする。使った後は2ターン使えない。",
+    skill2Element: "wind",
+    abilityName: "驚門",
+    abilityDesc: "変身中、自分の与えるダメージが25%上昇する。ターン終了時、最大HPの5%を失う。",
+    appearance: { ...f.appearance, species: "lee-kyomon" },
   };
 }
 
