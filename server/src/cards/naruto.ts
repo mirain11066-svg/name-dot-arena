@@ -236,7 +236,7 @@ export function deidaraCard(name: string): GeneratedCard {
   // C2・ドラゴン is all-target CT3 (game.ts).
   return extraFixedCard("デイダラ", { epithet: "爆遁の芸術家", classId: "hero", elementId: "flame", subElementId: null, hp: 850, atk: 38, spd: 41, form: "humanoid", species: "deidara", skin: "#ffe0d0", hair: "#f6e3c0", primary: "#23232e", secondary: "#ffffff", accent: "#c03a2a", s1: ["C3", 280, "flame"], d1: "起爆粘土の爆発で相手1体を遠距離から攻撃する。", s2: ["C2・ドラゴン", 120, "flame"], d2: "粘土のドラゴンの爆発で敵全体を遠距離から攻撃する。使った後は3ターン使えない。", ab: ["起爆粘土", "自分の遠距離攻撃で相手にダメージを与えた時、20%で相手をひるみ状態にする。"] });
 }
-export const SASORI_NAMES = ["サソリ", "赤砂のサソリ", "Sasori"];
+export const SASORI_NAMES = ["サソリ", "さそり", "赤砂のサソリ", "Sasori"];
 export function sasoriCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "赤砂のサソリ", classId: "hero", elementId: "dark", subElementId: "metal", hp: 160, atk: 31, spd: 26, form: "humanoid", species: "sasori", skin: "#ffe0d0", hair: "#c03a2a", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["三代目風影", 250, "metal"], s2: ["赤秘技・百機の操演", 270, "dark"] });
 }
