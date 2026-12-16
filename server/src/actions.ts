@@ -1536,6 +1536,7 @@ const unifyElementId = (el: string): string => (el === "holy" ? "light" : el);
 // pushes its card up a tier instead of hiding at low rank.
 export type StrengthInput = {
   hp: number; atk: number; spd: number;
+  species?: string;
   skill1Power: number; skill2Power: number;
   abilityName?: string | null; abilityDesc?: string | null;
   classId?: string;
@@ -1574,6 +1575,10 @@ export function strengthScore(c: StrengthInput): number {
 }
 export type StrengthRarity = "normal" | "rare" | "sr" | "ultra" | "legend" | "splr";
 export function strengthRarity(c: StrengthInput): StrengthRarity {
+  // Player-pinned rarity (2026-12-16): デイダラ is SR even
+  // though his strength score alone would rank him SSR.
+  const species = c.species ?? (c as { appearance?: { species?: string } }).appearance?.species;
+  if (species === "deidara") return "sr";
   const s = strengthScore(c);
   if (c.classId === "item") return s >= 430 ? "sr" : "rare";
   if (s >= 625) return "splr"; // LR
@@ -1587,6 +1592,7 @@ function rowStrengthRarity(row: CardRow): StrengthRarity {
   const fixed = generateFromName(row.name);
   const isFixed = !!fixed.appearance.species;
   return strengthRarity({
+    species: fixed.appearance.species,
     hp: isFixed ? fixed.hp : remapStoredHp(row.hp, row.rarity),
     atk: row.atk,
     spd: row.spd,

@@ -195,7 +195,12 @@ export function kisameCard(name: string): GeneratedCard {
 }
 export const DEIDARA_NAMES = ["デイダラ", "でいだら", "Deidara"];
 export function deidaraCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "芸術家", classId: "hero", elementId: "earth", subElementId: "flame", hp: 168, atk: 30, spd: 30, form: "humanoid", species: "deidara", skin: "#ffe0d0", hair: "#f6e3c0", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["C2ドラゴン", 250, "earth"], s2: ["C0・自爆", 300, "flame"] });
+  // デイダラ (fixed SR, player spec 2026-12-16): 二つ名
+  // 爆遁の芸術家, ファイア, HP 850 (pinned), こうげき 38,
+  // すばやさ 41. Ability 起爆粘土: ranged hits leave the
+  // foe すくみ (ひるみ) at 20% (battle.tsx rider);
+  // C2・ドラゴン is all-target CT3 (game.ts).
+  return extraFixedCard("デイダラ", { epithet: "爆遁の芸術家", classId: "hero", elementId: "flame", subElementId: null, hp: 850, atk: 38, spd: 41, form: "humanoid", species: "deidara", skin: "#ffe0d0", hair: "#f6e3c0", primary: "#23232e", secondary: "#ffffff", accent: "#c03a2a", s1: ["C3", 280, "flame"], d1: "起爆粘土の爆発で相手1体を遠距離から攻撃する。", s2: ["C2・ドラゴン", 120, "flame"], d2: "粘土のドラゴンの爆発で敵全体を遠距離から攻撃する。使った後は3ターン使えない。", ab: ["起爆粘土", "自分の遠距離攻撃で相手にダメージを与えた時、20%で相手をひるみ状態にする。"] });
 }
 export const SASORI_NAMES = ["サソリ", "赤砂のサソリ", "Sasori"];
 export function sasoriCard(name: string): GeneratedCard {
