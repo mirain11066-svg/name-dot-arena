@@ -6284,6 +6284,8 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "kaguya" && skillName === "膨脹求道玉") return 3;
   if (species === "nrtkinshiki" && skillName === "猛進") return 1;
   if (species === "nrtisshiki" && skillName === "大黒天") return 2;
+  if (species === "nrtmitsuki" && skillName === "風遁・突破") return 1;
+  if (species === "nrtmitsuki-sage" && skillName === "仙法・白激の術") return 2;
   return skillCooldownTurns(skillName);
 }
 
@@ -6341,6 +6343,9 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "kaguya" && (skillName === "共殺の灰骨" || skillName === "膨脹求道玉")) return "遠";
   if (species === "nrtkinshiki" && (skillName === "神斧" || skillName === "猛進")) return "近";
   if (species === "nrtisshiki" && (skillName === "黒棒" || skillName === "大黒天")) return "遠";
+  if (species === "nrtmitsuki" && skillName === "潜影蛇手") return "近";
+  if (species === "nrtmitsuki" && skillName === "風遁・突破") return "遠";
+  if (species === "nrtmitsuki-sage" && (skillName === "蛇雷" || skillName === "仙法・白激の術")) return "遠";
   if (species === "minato" && (skillName === "光輪冷菓発起旋毛自来也双式ノ丸" || skillName === "飛雷神・二の段")) return "近";
   if (species === "jiraiya" && skillName === "螺旋丸") return "近";
   if (species === "jiraiya" && skillName === "火遁・蝦蟇油炎弾") return "遠";
@@ -6350,6 +6355,8 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
 }
 
 const ALL_TARGET_SKILL_NAMES = new Set([
+  "風遁・突破",
+  "仙法・白激の術",
   "大黒天",
   "猛進",
   "膨脹求道玉",
@@ -9123,6 +9130,12 @@ export const SKILL_RUBY: Record<string, string> = {
   "少名毘古那": "すくなびこな",
   "黒棒": "こくぼう",
   "大黒天": "だいこくてん",
+  "仙人モード": "せんにんもーど",
+  "潜影蛇手": "せんえいじゃしゅ",
+  "風遁・突破": "ふうとん・とっぱ",
+  "仙術チャクラ": "せんじゅつちゃくら",
+  "蛇雷": "じゃらい",
+  "仙法・白激の術": "せんぽう・はくげきのじゅつ",
 };
 // Card-name ruby readings (player spec 2026-12-16).
 export const NAME_RUBY: Record<string, string> = {
@@ -9136,6 +9149,7 @@ export const NAME_RUBY: Record<string, string> = {
   "大筒木カグヤ": "おおつつき かぐや",
   "大筒木キンシキ": "おおつつき きんしき",
   "大筒木イッシキ": "おおつつき いっしき",
+  "ミツキ（仙人モード）": "ミツキ（せんにんモード）",
   "千手柱間": "せんじゅ はしらま",
   "千手扉間": "せんじゅ とびらま",
   "干柿鬼鮫": "ほしがき きさめ",
@@ -9816,6 +9830,41 @@ export function chochoButterflyForm(f: Fighter): Fighter {
     abilityName: "蝶のチャクラ",
     abilityDesc: "変身時にこうげきが1段階上昇し、変身中は被ダメが20%軽減される。",
     appearance: { ...f.appearance, species: "chocho-butterfly" },
+  };
+}
+
+// ミツキ（仙人モード） (fixed form, player spec
+// 2026-12-17): 【SR・変身後・対戦中のみ】 — 仙人モード
+// transforms ミツキ once per battle at/below half HP
+// (battle.tsx); HP carries over, cannot revert.
+// 月を照らす太陽の側, ウィンド・ホーリー, こうげき42,
+// すばやさ50. Ability 仙術チャクラ: damage dealt +20%
+// (calcDamage) and 3% max-HP regen at round end.
+// 蛇雷 （遠・単・エレキ, 260, 30%麻痺); 仙法・白激の術
+// （遠・全体・ホーリー, 130, CT2, 30%幻). Art
+// embedded-art/nrtmitsuki-sage-art.webp.
+export function mitsukiSageForm(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "ミツキ（仙人モード）",
+    epithet: "月を照らす太陽の側",
+    elementId: "wind",
+    subElementId: "light",
+    hp: f.hp,
+    atk: 42,
+    spd: 50,
+    skill1Name: "蛇雷",
+    skill1Power: 260,
+    skill1Desc: "蛇のような雷を遠距離から相手1体に放つ。30%の確率で相手を麻痺状態にする。",
+    skill1Element: "thunder",
+    skill2Name: "仙法・白激の術",
+    skill2Power: 130,
+    skill2Desc: "白い光と音で遠距離から敵全体を攻撃する。30%の確率で相手を幻状態にする。使った後は2ターン使えない。",
+    skill2Element: "light",
+    abilityName: "仙術チャクラ",
+    abilityDesc: "変身中、自分の与えるダメージが20%上昇する。ターン終了時、最大HPの3%を回復する。",
+    appearance: { ...f.appearance, species: "nrtmitsuki-sage" },
   };
 }
 

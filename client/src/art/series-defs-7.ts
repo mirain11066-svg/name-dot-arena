@@ -64,6 +64,7 @@ import nrtborutoArt from "../assets/nrtboruto-art.webp";
 import nrthimawariArt from "../assets/nrthimawari-art.webp";
 import nrtsaradaArt from "../assets/nrtsarada-art.webp";
 import nrtmitsukiArt from "../assets/nrtmitsuki-art.webp";
+import nrtmitsukiSageArt from "../assets/nrtmitsuki-sage-art.webp";
 import nrtshikadaiArt from "../assets/nrtshikadai-art.webp";
 import nrtchochoArt from "../assets/nrtchocho-art.webp";
 import nrtinojinArt from "../assets/nrtinojin-art.webp";
@@ -1096,6 +1097,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   nrthimawari: { src: nrthimawariArt, objectPosition: "50% 50%" },
   nrtsarada: { src: nrtsaradaArt, objectPosition: "50% 50%" },
   nrtmitsuki: { src: nrtmitsukiArt, objectPosition: "50% 50%" },
+  "nrtmitsuki-sage": { src: nrtmitsukiSageArt, objectPosition: "50% 50%" },
   nrtshikadai: { src: nrtshikadaiArt, objectPosition: "50% 50%" },
   nrtchocho: { src: nrtchochoArt, objectPosition: "50% 50%" },
   nrtinojin: { src: nrtinojinArt, objectPosition: "50% 50%" },

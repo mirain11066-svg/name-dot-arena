@@ -29,6 +29,7 @@ matsuriFemaleForm,
   jiraiyaSageForm,
   narutoBerserkForm,
   chochoButterflyForm,
+  mitsukiSageForm,
   sasukeCurse2Form,
 ssjGokuForm,
 ssjVegetaForm,
@@ -1197,6 +1198,8 @@ export function CardView({
   const isNaruto = (baseFighter.appearance as Appearance).species === "naruto" && baseFighter.abilityName === "九尾のチャクラ";
   const [chochoPreview, setChochoPreview] = useState(false);
   const isChocho = (baseFighter.appearance as Appearance).species === "chocho" && baseFighter.abilityName === "超チョウチョウ蝶モード";
+  const [mitsukiPreview, setMitsukiPreview] = useState(false);
+  const isMitsuki = (baseFighter.appearance as Appearance).species === "nrtmitsuki" && baseFighter.abilityName === "仙人モード";
   const [sasukePreview, setSasukePreview] = useState(false);
   const isSasuke = (baseFighter.appearance as Appearance).species === "sasuke" && baseFighter.abilityName === "天の呪印";
   // ゴジータ 超サイヤ人ブルー preview (player spec
@@ -1491,7 +1494,7 @@ export function CardView({
                                       : (megaPreview === "x" || megaPreview === "y") && isCharizard
                       ? megaCharizardFighter(baseFighter, megaPreview)
                       : null;
-  const fighter: Fighter = megaFighter ?? (ssjPreview && isSsj ? (ssjSpecies === "vegeta" ? ssjVegetaForm(baseFighter) : ssjGokuForm(baseFighter)) : orgiaPreview && isAigis ? orgiaAigisForm(baseFighter) : yakumoPreview && isYakumo ? yakumoDaikojinForm(baseFighter) : jiraiyaPreview && isJiraiya ? jiraiyaSageForm(baseFighter) : narutoPreview && isNaruto ? narutoBerserkForm(baseFighter) : chochoPreview && isChocho ? chochoButterflyForm(baseFighter) : sasukePreview && isSasuke ? sasukeCurse2Form(baseFighter) : gogetaPreview && isGogeta ? gogetaBlueForm(baseFighter) : matsuriPreview && isMatsuri ? matsuriFemaleForm(baseFighter) : awakenPreview && isHancock ? hancockAwakenedForm(baseFighter) : fusedActive && activeFusionForm ? activeFusionForm : baseFighter);
+  const fighter: Fighter = megaFighter ?? (ssjPreview && isSsj ? (ssjSpecies === "vegeta" ? ssjVegetaForm(baseFighter) : ssjGokuForm(baseFighter)) : orgiaPreview && isAigis ? orgiaAigisForm(baseFighter) : yakumoPreview && isYakumo ? yakumoDaikojinForm(baseFighter) : jiraiyaPreview && isJiraiya ? jiraiyaSageForm(baseFighter) : narutoPreview && isNaruto ? narutoBerserkForm(baseFighter) : chochoPreview && isChocho ? chochoButterflyForm(baseFighter) : mitsukiPreview && isMitsuki ? mitsukiSageForm(baseFighter) : sasukePreview && isSasuke ? sasukeCurse2Form(baseFighter) : gogetaPreview && isGogeta ? gogetaBlueForm(baseFighter) : matsuriPreview && isMatsuri ? matsuriFemaleForm(baseFighter) : awakenPreview && isHancock ? hancockAwakenedForm(baseFighter) : fusedActive && activeFusionForm ? activeFusionForm : baseFighter);
   const formSigRef = useRef("");
   useEffect(() => {
     if (!onFormChange) return;
@@ -3020,6 +3023,16 @@ export function CardView({
             className="font-dot"
             style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px", borderRadius: 999, fontSize: 13, lineHeight: 1, color: "#fff", textShadow: "0 1px 0 #000", background: "linear-gradient(180deg, rgba(240,140,200,0.95), rgba(200,60,120,0.95) 55%, rgba(255,210,120,0.95))", border: chochoPreview ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)", cursor: "pointer", minHeight: 0 }}>
             超蝶
+          </button>
+        </div>
+      )}
+      {!compact && !still && isMitsuki && (
+        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}>
+          <button type="button" aria-label={mitsukiPreview ? "仙人モードを解除する" : "ミツキ（仙人モード）のプレビューを見る"} aria-pressed={mitsukiPreview}
+            onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setMitsukiPreview(!mitsukiPreview); }}
+            className="font-dot"
+            style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px", borderRadius: 999, fontSize: 13, lineHeight: 1, color: "#fff", textShadow: "0 1px 0 #000", background: "linear-gradient(180deg, rgba(60,180,220,0.95), rgba(20,90,160,0.95) 55%, rgba(160,240,255,0.95))", border: mitsukiPreview ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)", cursor: "pointer", minHeight: 0 }}>
+            仙人モード
           </button>
         </div>
       )}
