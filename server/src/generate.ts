@@ -6719,6 +6719,7 @@ function remapHpForBalance(card) {
     "garbodor-gigantamax": 1330,
     "melmetal-gigantamax": 1220,
     "rillaboom-gigantamax": 1340,
+    "cinderace-gigantamax": 1310,
   };
   if (GMAX_HP_PIN[species] != null)
     return { ...card, hp: GMAX_HP_PIN[species] };

@@ -6336,6 +6336,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "garbodor-gigantamax" && skillName === "ダイアシッド") return 2;
   if (species === "melmetal-gigantamax" && skillName === "ダイスチール") return 2;
   if (species === "rillaboom-gigantamax" && skillName === "ダイソウゲン") return 2;
+  if (species === "cinderace-gigantamax" && skillName === "ダイバーン") return 2;
   if (species === "eternatus-gigantamax" && skillName === "ムゲンダイビーム") return 2;
   if (species === "eternatus-gigantamax" && skillName === "ダイマックスほう・拡散") return 3;
   if (species === "kaido" && skillName === "雷鳴八卦") return 1;
@@ -6453,6 +6454,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "garbodor-gigantamax" && (skillName === "キョダイシュウキ" || skillName === "ダイアシッド")) return "遠";
   if (species === "melmetal-gigantamax" && (skillName === "キョダイユウゲキ" || skillName === "ダイスチール")) return "近";
   if (species === "rillaboom-gigantamax" && (skillName === "キョダイコランダ" || skillName === "ダイソウゲン")) return "遠";
+  if (species === "cinderace-gigantamax" && (skillName === "キョダイカキュウ" || skillName === "ダイバーン")) return "遠";
   if (species === "eternatus-gigantamax" && (skillName === "ムゲンダイビーム" || skillName === "ダイマックスほう・拡散")) return "遠";
   if (species === "kaido" && skillName === "雷鳴八卦") return "近";
   if (species === "kaido" && skillName === "熱息") return "遠";
@@ -12243,19 +12245,38 @@ export function rillaboomGigantamaxForm(f: Fighter): Fighter {
   };
 }
 
-// エースバーン（キョダイマックス） (fixed form,
-// 2026-12-17): item ダイキノコ transforms
+// エースバーン（キョダイマックス） (fixed form, player
+// spec 2026-12-17): 【SSR】 item ダイキノコ transforms
 // エースバーン once per battle (battle.tsx
 // applyItemEffect); remaining HP carries over, cannot
-// revert. Spec pending player instruction —
-// stats/skills inherit the base card until then.
+// revert. ストライカーポケモン, ファイア・バトル,
+// こうげき44, すばやさ48. Ability リベロ: on attack
+// own element becomes the skill's, same-type +15%.
+// キョダイカキュウ（遠・単・ファイア, 270,
+// やけど30%); ダイバーン（遠・全体・ファイア, 140,
+// CT2, こうげき-1 30%).
 // Art embedded-art/cinderace-gigantamax-art.webp.
 export function cinderaceGigantamaxForm(f: Fighter): Fighter {
   return {
     ...f,
     artUrl: null,
     name: "エースバーン（キョダイマックス）",
+    epithet: "ストライカーポケモン",
+    elementId: "flame",
+    subElementId: "battle",
     hp: f.hp,
+    atk: 44,
+    spd: 48,
+    skill1Name: "キョダイカキュウ",
+    skill1Power: 270,
+    skill1Desc: "巨大な炎のボールを遠距離から相手1体へ蹴り込む。命中した相手に30%の確率でやけど状態にする。",
+    skill1Element: "flame",
+    skill2Name: "ダイバーン",
+    skill2Power: 140,
+    skill2Desc: "炎の波を遠距離から敵全体へ放つ。命中した相手のこうげきを30%の確率で1段階低下させる。使った後は2ターン使えない。",
+    skill2Element: "flame",
+    abilityName: "リベロ",
+    abilityDesc: "攻撃する時、自身の属性がそのわざの属性に変わる。同じ属性のわざの与ダメが15%アップする。",
     appearance: { ...f.appearance, species: "cinderace-gigantamax" },
   };
 }

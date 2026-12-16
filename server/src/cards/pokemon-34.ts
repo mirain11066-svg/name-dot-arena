@@ -200,18 +200,39 @@ export function cinderaceCard(name) {
     scene: { bgTop: "#4a1408", bgBottom: "#150705", pattern: "flames", effect: "embers", effectColor: "#f47a2a" }
   };
 }
-// エースバーン（キョダイマックス）: item ダイキノコ
-// transforms エースバーン once per battle (form in
-// game.ts cinderaceGigantamaxForm, remaining HP
-// carries over). Spec pending player instruction
-// 2026-12-17 — stats/skills inherit the base card
-// until then. Art
-// embedded-art/cinderace-gigantamax-art.webp.
+// エースバーン（キョダイマックス） (fixed SSR, player
+// spec 2026-12-17): ストライカーポケモン,
+// ファイア・バトル, HP1310 (pinned in
+// remapHpForBalance), こうげき44, すばやさ48. Ability
+// リベロ: on attack own element becomes the skill's
+// element, same-type skills +15% (battle.tsx
+// yorPowerLifts). キョダイカキュウ 270 遠単 ファイア,
+// やけど30%; ダイバーン 140 遠全 ファイア CT2,
+// こうげき-1 30%. Also reached by item ダイキノコ on
+// エースバーン (form in game.ts
+// cinderaceGigantamaxForm, remaining HP carries
+// over). Art embedded-art/cinderace-gigantamax-art.webp.
 export function cinderaceGigantamaxCard(name) {
   const base = cinderaceCard(name);
   return {
     ...base,
     name: "エースバーン（キョダイマックス）",
+    epithet: "ストライカーポケモン",
+    elementId: "flame",
+    subElementId: "battle",
+    hp: 1310,
+    atk: 44,
+    spd: 48,
+    skill1Name: "キョダイカキュウ",
+    skill1Power: 270,
+    skill1Desc: "巨大な炎のボールを遠距離から相手1体へ蹴り込む。命中した相手に30%の確率でやけど状態にする。",
+    skill1Element: "flame",
+    skill2Name: "ダイバーン",
+    skill2Power: 140,
+    skill2Desc: "炎の波を遠距離から敵全体へ放つ。命中した相手のこうげきを30%の確率で1段階低下させる。使った後は2ターン使えない。",
+    skill2Element: "flame",
+    abilityName: "リベロ",
+    abilityDesc: "攻撃する時、自身の属性がそのわざの属性に変わる。同じ属性のわざの与ダメが15%アップする。",
     appearance: { ...base.appearance, species: "cinderace-gigantamax" },
   };
 }
