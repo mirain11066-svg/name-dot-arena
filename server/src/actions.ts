@@ -4430,7 +4430,23 @@ export const Actions = {
         .insert(schema.questClaims)
         .values({ questKey: passwordKey(def.id) })
         .onConflictDoNothing();
-      const cpGained = await awardCpAmount(ctx, def.cp);
+      let cpGained = 0;
+      if (def.energyMax) {
+        const prof = await ensureProfile(ctx);
+        await db
+          .update(schema.profile)
+          .set({ summonEnergy: SUMMON_ENERGY_MAX, summonEnergyAt: Date.now() })
+          .where(eq(schema.profile.id, prof.id));
+      } else if (def.cpMax) {
+        const prof = await ensureProfile(ctx);
+        cpGained = Math.max(0, 99999 - prof.coins);
+        await db
+          .update(schema.profile)
+          .set({ coins: 99999 })
+          .where(eq(schema.profile.id, prof.id));
+      } else {
+        cpGained = await awardCpAmount(ctx, def.cp);
+      }
       ctx.invalidateQueries();
       return {
         rewardLabel: def.rewardLabel,

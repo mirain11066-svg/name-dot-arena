@@ -367,7 +367,7 @@ function PasswordView({
         void revealCard(data.card);
       } else {
         setMessage(
-          data.cpGained > 0
+          !data.alreadyOwned
             ? `${data.rewardLabel}を受け取った！`
             : "そのあいことばはもう使っているよ。",
         );

@@ -699,11 +699,20 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
       };
     }
     s.claimedQuests.push(passwordKey(def.id));
-    s.coins += def.cp;
+    let cpGained = def.cp;
+    if (def.cpMax) {
+      cpGained = Math.max(0, 99999 - s.coins);
+      s.coins = 99999;
+    } else if (!def.energyMax) {
+      s.coins += def.cp;
+    }
+    // Browser-local energy is always full (getProfile omits
+    // it and the UI defaults to 50/50), so energyMax is
+    // already satisfied here; the claim above records it.
     save();
     return {
       rewardLabel: def.rewardLabel,
-      cpGained: def.cp,
+      cpGained,
       alreadyOwned: false,
       card: null,
     };

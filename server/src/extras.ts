@@ -86,6 +86,20 @@ export const CAMPAIGN_DEFS: CampaignDef[] = [
     passwordId: "cp500",
   },
   {
+    id: "energy-max-password",
+    title: "エナジー全回復あいことば",
+    body: "あいことばを入力すると、サモンエナジーが最大まで全回復するよ。",
+    periodLabel: "開催中",
+    passwordId: "energy-max",
+  },
+  {
+    id: "cp-max-password",
+    title: "CPマックスあいことば",
+    body: "あいことばを入力すると、CPが99999になるよ。",
+    periodLabel: "開催中",
+    passwordId: "cp-max",
+  },
+  {
     id: "welcome-present",
     title: "ウェルカムプレゼント",
     body: "メールにCPのプレゼントが届いているよ。その他→メールから受け取ってね。",
@@ -144,6 +158,10 @@ export interface PasswordDef {
   cp: number;
   /** True when the reward is LIMITED_CARD. */
   limitedCard: boolean;
+  /** True when the reward refills summon energy to max. */
+  energyMax?: boolean;
+  /** True when the reward sets CP to 99999. */
+  cpMax?: boolean;
 }
 
 export const PASSWORD_DEFS: PasswordDef[] = [
@@ -160,6 +178,22 @@ export const PASSWORD_DEFS: PasswordDef[] = [
     rewardLabel: "CP500",
     cp: 500,
     limitedCard: false,
+  },
+  {
+    id: "energy-max",
+    words: ["えなじーまっくす", "energymax"],
+    rewardLabel: "サモンエナジー全回復",
+    cp: 0,
+    limitedCard: false,
+    energyMax: true,
+  },
+  {
+    id: "cp-max",
+    words: ["cpまっくす", "cpmax"],
+    rewardLabel: "CP99999",
+    cp: 0,
+    limitedCard: false,
+    cpMax: true,
   },
 ];
 
