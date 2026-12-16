@@ -6578,6 +6578,10 @@ function remapHpForBalance(card) {
     return { ...card, hp: 950 };
   if (species === "tsunade")
     return { ...card, hp: 1050 };
+  if (species === "itachi")
+    return { ...card, hp: 920 };
+  if (species === "madara")
+    return { ...card, hp: 2700 };
   if (species === "atmatsuri")
     return { ...card, hp: 950 };
   if (species === "smtyuki")

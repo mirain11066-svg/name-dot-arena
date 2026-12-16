@@ -171,7 +171,12 @@ export function temariCard(name: string): GeneratedCard {
 }
 export const ITACHI_NAMES = ["うちはイタチ", "イタチ", "Itachi Uchiha", "Itachi"];
 export function itachiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "暁の忍び", classId: "hero", elementId: "dark", subElementId: "flame", hp: 175, atk: 34, spd: 32, form: "humanoid", species: "itachi", skin: "#ffe0d0", hair: "#1a1a22", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["月読", 270, "faker"], s2: ["天照", 280, "flame"] });
+  // うちはイタチ (fixed UR, player spec 2026-12-16): 二つ名
+  // 暁の天才・万華鏡写輪眼の使い手, ダークネス, HP 920
+  // (pinned in remapHpForBalance), こうげき 46, すばやさ 47.
+  // Ability 天照: landed attacks burn (battle.tsx riders);
+  // 月読 drops こうげき, 十拳剣 seals 1 turn, CT3 (game.ts).
+  return extraFixedCard("うちはイタチ", { epithet: "暁の天才・万華鏡写輪眼の使い手", classId: "hero", elementId: "dark", subElementId: null, hp: 920, atk: 46, spd: 47, form: "humanoid", species: "itachi", skin: "#ffe0d0", hair: "#1a1a22", primary: "#23232e", secondary: "#ffffff", accent: "#c03a2a", s1: ["月読", 220, "dark"], d1: "相手1体を遠距離から幻術にかける。相手のこうげきを1段階低下させる。", s2: ["須佐能乎・十拳剣", 280, "light"], d2: "須佐能乎が近距離から十拳剣で相手を斬りつける。命中した相手を1ターン封印状態にする。使った後は3ターン使えない。", ab: ["天照", "自分の攻撃が命中した相手をやけど状態にする。"] });
 }
 export const KISAME_NAMES = ["干柿鬼鮫", "鬼鮫", "Kisame Hoshigaki", "Kisame"];
 export function kisameCard(name: string): GeneratedCard {
@@ -215,7 +220,13 @@ export function zetsuCard(name: string): GeneratedCard {
 }
 export const MADARA_NAMES = ["うちはマダラ", "マダラ", "Madara Uchiha", "Madara"];
 export function madaraCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "伝説の忍び", classId: "hero", elementId: "dark", subElementId: "flame", hp: 185, atk: 37, spd: 32, form: "humanoid", species: "madara", skin: "#ffe0d0", hair: "#1a1a22", primary: "#8a2a2a", secondary: "#ffffff", accent: "#8a2a2a", s1: ["須佐能乎", 290, "dark"], s2: ["天涯流星", 300, "dark"] });
+  // うちはマダラ (fixed LR, player spec 2026-12-16): 二つ名
+  // 伝説のうちは一族, ダークネス, HP 2700 (pinned in
+  // remapHpForBalance), こうげき 48, すばやさ 43.
+  // Ability うちはの伝説: first time at/below half HP,
+  // こうげき +1 stage and 20% less damage that round
+  // (battle.tsx riders).
+  return extraFixedCard("うちはマダラ", { epithet: "伝説のうちは一族", classId: "hero", elementId: "dark", subElementId: null, hp: 2700, atk: 48, spd: 43, form: "humanoid", species: "madara", skin: "#ffe0d0", hair: "#1a1a22", primary: "#8a2a2a", secondary: "#ffffff", accent: "#8a2a2a", s1: ["火遁・豪火滅却", 150, "flame"], d1: "広範囲に巨大な炎を放ち、遠距離から敵全体を攻撃する。", s2: ["須佐能乎・八坂ノ勾玉", 280, "dark"], d2: "須佐能乎から巨大な勾玉を遠距離から投げつけて攻撃する。", ab: ["うちはの伝説", "自分が初めてHP50%以下になった時、自分のこうげきを1段階上昇させる。さらに、そのターンに受けるダメージを20%軽減する。"] });
 }
 export const HASHIRAMA_NAMES = ["千手柱間", "千住柱間", "せんじゅはしらま", "せんじゅ はしらま", "初代火影", "柱間", "Hashirama Senju", "Hashirama"];
 export function hashiramaCard(name: string): GeneratedCard {

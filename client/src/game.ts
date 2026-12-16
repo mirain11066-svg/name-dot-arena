@@ -6263,6 +6263,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "yoshitsune-ultimate" && skillName === "伝説の弓射") return 2;
   if (species === "tobirama" && skillName === "互乗起爆札") return 3;
   if (species === "tsunade" && skillName === "蛞蝓大活劇") return 3;
+  if (species === "itachi" && skillName === "須佐能乎・十拳剣") return 3;
   return skillCooldownTurns(skillName);
 }
 
@@ -6286,10 +6287,14 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "tobirama" && (skillName === "水遁・水龍弾の術" || skillName === "互乗起爆札")) return "遠";
   if (species === "tsunade" && skillName === "怪力") return "近";
   if (species === "tsunade" && skillName === "蛞蝓大活劇") return "遠";
+  if (species === "itachi" && skillName === "月読") return "遠";
+  if (species === "itachi" && skillName === "須佐能乎・十拳剣") return "近";
+  if (species === "madara" && (skillName === "火遁・豪火滅却" || skillName === "須佐能乎・八坂ノ勾玉")) return "遠";
   return skillRangeMark(skillName);
 }
 
 const ALL_TARGET_SKILL_NAMES = new Set([
+  "火遁・豪火滅却",
   "木遁・樹界降誕",
   // バッチ165〜170 all-target skills (登録漏れ修正含む)。
   "免疫調節の号令", "貪食の嵐", "抗原提示の写真", "NKの索敵", "抗体の一斉射撃", "記憶の呼び覚まし", "好酸球の奮闘", "ヒスタミンの霧", "アレルギーの嵐", "単球の救援", "骨髄の特訓", "赤芽球の配達練習", "ナイーブTの覚醒", "無限増殖", "乳酸菌の大合唱", "キラの裁き", "監視カメラの網", "死神の眼", "死神の笑い声", "白い翼の守護", "SPKの包囲網", "マフィアの銃撃", "捜査本部の連携", "捜査員の奮闘", "監視の目", "捜査資料の山", "警察無線の連携", "キラの代行者", "報道の嵐", "甘いものの差し入れ", "執念の追跡", "捜査官の銃撃", "死神の翼撃", "私利私欲の謀略", "怪獣王の咆哮", "鱗粉の嵐", "モスラの守護", "引力光線", "衝撃波の旋風", "棘の甲羅回転", "フィンガーミサイル", "酸の樹液", "クリスタルの結界", "硫酸ミスト", "鉤爪の乱舞", "雷撃の角", "正義の応援", "プリズムの眼", "荒波の咆哮", "EMPパルス", "ドラミング", "背びれの光線", "紅塵の嵐", "プラズマカッター", "若き王の咆哮", "触手の再生", "漁協の連絡網", "閉じ師の祈り", "スナックのカラオケ", "ママの励まし", "友達の声援", "夕日の教室", "坂道スプリント", "人類存亡の祈り", "末っ子の応援", "方天画戟の薙ぎ払い", "ミョルニルの衝撃", "宇宙の雷", "千手無双", "ロンドンの霧", "正義の咆哮", "巨体の圧", "タンダヴァ", "蓮の悟り", "零の福音", "兵馬俑の進軍", "冥府の門", "交流電流の嵐", "蠅の群れ", "盾の壁", "竪琴の調べ", "桜花の太刀", "嵐の神威", "幻影の群れ", "鴉の群れ", "死者の行進", "雷鳴の咆哮", "世紀末の予言", "夜の双子", "眼帯の奥の光", "行商人の駆け引き", "前虎後狼", "多眼の球", "狛犬の咆哮", "愛と誠の出し入れ", "御館様の微笑み", "プリきゅん原稿回復", "山風と谷風", "東村の抜け道", "重さ付与の踏みつけ", "西ノ村の襲撃", "多眼の咆哮", "書記の議事録回復", "捨て猫のうるうる回復", "生徒会長の号令嵐", "予算の圧縮嵐", "生意気な挑発嵐", "担任の進路指導回復", "姉の帰国サプライズ", "母の手料理回復", "コンセント髪の放電嵐", "部室占拠の失敗嵐", "蜂の巣相談嵐", "軽音部の演奏嵐",
@@ -8956,6 +8961,9 @@ export const SKILL_RUBY: Record<string, string> = {
   "百豪の術": "びゃくごうのじゅつ",
   "怪力": "かいりき",
   "蛞蝓大活劇": "なめくだいかつげき",
+  "天照": "あまてらす",
+  "月読": "つくよみ",
+  "須佐能乎・十拳剣": "すさのお・とつかのつるぎ",
 };
 // Card-name ruby readings (player spec 2026-12-16).
 export const NAME_RUBY: Record<string, string> = {
