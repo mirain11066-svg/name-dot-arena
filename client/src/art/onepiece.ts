@@ -7,6 +7,7 @@ import fgorikyuArt from "../assets/fgorikyu-art.webp";
 import myakumyakuArt from "../assets/myakumyaku-art.webp";
 import atluscuchulainnArt from "../assets/atluscuchulainn-art.webp";
 import kaidoArt from "../assets/kaido-art.webp";
+import kaidoSeiryuArt from "../assets/kaido-seiryu-art.webp";
 import luffyArt from "../assets/luffy-art-v2.webp";
 import zoroArt from "../assets/zoro-art.webp";
 import namiArt from "../assets/nami-art.webp";
@@ -131,7 +132,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   myakumyaku: { src: myakumyakuArt, objectPosition: "50% 50%" },
   atluscuchulainn: { src: atluscuchulainnArt, objectPosition: "50% 50%" },
   kaido: { src: kaidoArt, objectPosition: "50% 50%" },
-  "kaido-seiryu": { src: kaidoArt, objectPosition: "50% 50%" },
+  "kaido-seiryu": { src: kaidoSeiryuArt, objectPosition: "50% 50%" },
   luffy: { src: luffyArt, objectPosition: "50% 50%" },
   zoro: { src: zoroArt, objectPosition: "50% 50%" },
   nami: { src: namiArt, objectPosition: "50% 50%" },
