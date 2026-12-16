@@ -6283,6 +6283,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "hinata" && skillName === "守護八卦六十四掌") return 1;
   if (species === "kaguya" && skillName === "膨脹求道玉") return 3;
   if (species === "nrtkinshiki" && skillName === "猛進") return 1;
+  if (species === "nrtisshiki" && skillName === "大黒天") return 2;
   return skillCooldownTurns(skillName);
 }
 
@@ -6339,6 +6340,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "hinata" && (skillName === "柔歩双獅拳" || skillName === "守護八卦六十四掌")) return "近";
   if (species === "kaguya" && (skillName === "共殺の灰骨" || skillName === "膨脹求道玉")) return "遠";
   if (species === "nrtkinshiki" && (skillName === "神斧" || skillName === "猛進")) return "近";
+  if (species === "nrtisshiki" && (skillName === "黒棒" || skillName === "大黒天")) return "遠";
   if (species === "minato" && (skillName === "光輪冷菓発起旋毛自来也双式ノ丸" || skillName === "飛雷神・二の段")) return "近";
   if (species === "jiraiya" && skillName === "螺旋丸") return "近";
   if (species === "jiraiya" && skillName === "火遁・蝦蟇油炎弾") return "遠";
@@ -6348,6 +6350,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
 }
 
 const ALL_TARGET_SKILL_NAMES = new Set([
+  "大黒天",
   "猛進",
   "膨脹求道玉",
   "雷遁・偽暗",
@@ -9117,6 +9120,9 @@ export const SKILL_RUBY: Record<string, string> = {
   "武器創造": "ぶきそうぞう",
   "神斧": "しんぷ",
   "猛進": "もうしん",
+  "少名毘古那": "すくなびこな",
+  "黒棒": "こくぼう",
+  "大黒天": "だいこくてん",
 };
 // Card-name ruby readings (player spec 2026-12-16).
 export const NAME_RUBY: Record<string, string> = {
@@ -9129,6 +9135,7 @@ export const NAME_RUBY: Record<string, string> = {
   "日向ヒナタ": "ひゅうが ひなた",
   "大筒木カグヤ": "おおつつき かぐや",
   "大筒木キンシキ": "おおつつき きんしき",
+  "大筒木イッシキ": "おおつつき いっしき",
   "千手柱間": "せんじゅ はしらま",
   "千手扉間": "せんじゅ とびらま",
   "干柿鬼鮫": "ほしがき きさめ",
