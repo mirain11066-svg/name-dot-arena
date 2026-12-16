@@ -457,18 +457,38 @@ export function garbodorCard(name: string): GeneratedCard {
   };
 }
 // ゾロア (Zorua): element dark, だましうち and ひっかく.
-// ダストダス（キョダイマックス）: item ダイキノコ
-// transforms ダストダス once per battle (form in
-// game.ts garbodorGigantamaxForm, remaining HP
-// carries over). Spec pending player instruction
-// 2026-12-17 — stats/skills inherit the base card
-// until then. Art
+// ダストダス（キョダイマックス） (fixed SR, player spec
+// 2026-12-17): ゴミすてポケモン, クリーピー・グラウンド,
+// HP1330 (pinned), こうげき38, すばやさ32. Ability
+// くだけるよろい: when hit, すばやさ+1段階 and damage
+// taken +3% cumulative (battle.tsx rikyuDamageMult).
+// キョダイシュウキ 250 遠単 クリーピー, 毒30%;
+// ダイアシッド 130 遠全 クリーピー CT2, こうげき-1
+// 30%. Also reached by item ダイキノコ on ダストダス
+// (form in game.ts garbodorGigantamaxForm, remaining
+// HP carries over). Art
 // embedded-art/garbodor-gigantamax-art.webp.
 export function garbodorGigantamaxCard(name: string): GeneratedCard {
   const base = garbodorCard(name);
   return {
     ...base,
     name: "ダストダス（キョダイマックス）",
+    epithet: "ゴミすてポケモン",
+    elementId: "creepy",
+    subElementId: "earth",
+    hp: 1330,
+    atk: 38,
+    spd: 32,
+    skill1Name: "キョダイシュウキ",
+    skill1Power: 250,
+    skill1Desc: "悪臭を遠距離から相手1体へ放つ。命中した相手に30%の確率で毒状態にする。",
+    skill1Element: "creepy",
+    skill2Name: "ダイアシッド",
+    skill2Power: 130,
+    skill2Desc: "酸の雨を遠距離から敵全体へ降らせる。命中した相手のこうげきを30%の確率で1段階低下させる。使った後は2ターン使えない。",
+    skill2Element: "creepy",
+    abilityName: "くだけるよろい",
+    abilityDesc: "攻撃を受けるたび、すばやさが1段階上昇し、被ダメが3%ずつアップしていく。",
     appearance: { ...base.appearance, species: "garbodor-gigantamax" },
   };
 }

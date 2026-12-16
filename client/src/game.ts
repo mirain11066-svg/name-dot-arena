@@ -6333,6 +6333,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "lapras-gigantamax" && skillName === "ダイアイス") return 2;
   if (species === "eevee-gigantamax" && skillName === "ダイアタック") return 1;
   if (species === "snorlax-gigantamax" && skillName === "ダイアタック") return 2;
+  if (species === "garbodor-gigantamax" && skillName === "ダイアシッド") return 2;
   if (species === "eternatus-gigantamax" && skillName === "ムゲンダイビーム") return 2;
   if (species === "eternatus-gigantamax" && skillName === "ダイマックスほう・拡散") return 3;
   if (species === "kaido" && skillName === "雷鳴八卦") return 1;
@@ -6447,6 +6448,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "lapras-gigantamax" && (skillName === "キョダイセンリツ" || skillName === "ダイアイス")) return "遠";
   if (species === "eevee-gigantamax" && (skillName === "キョダイホーヨー" || skillName === "ダイアタック")) return "近";
   if (species === "snorlax-gigantamax" && (skillName === "キョダイサイセイ" || skillName === "ダイアタック")) return "近";
+  if (species === "garbodor-gigantamax" && (skillName === "キョダイシュウキ" || skillName === "ダイアシッド")) return "遠";
   if (species === "eternatus-gigantamax" && (skillName === "ムゲンダイビーム" || skillName === "ダイマックスほう・拡散")) return "遠";
   if (species === "kaido" && skillName === "雷鳴八卦") return "近";
   if (species === "kaido" && skillName === "熱息") return "遠";
@@ -6461,6 +6463,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
 }
 
 const ALL_TARGET_SKILL_NAMES = new Set([
+  "ダイアシッド",
   "ダイアイス",
   "ダイホロウ",
   "ダイアタック",
@@ -12129,19 +12132,38 @@ export function snorlaxGigantamaxForm(f: Fighter): Fighter {
   };
 }
 
-// ダストダス（キョダイマックス） (fixed form,
-// 2026-12-17): item ダイキノコ transforms ダストダス
-// once per battle (battle.tsx applyItemEffect);
-// remaining HP carries over, cannot revert. Spec
-// pending player instruction — stats/skills inherit
-// the base card until then. Art
-// embedded-art/garbodor-gigantamax-art.webp.
+// ダストダス（キョダイマックス） (fixed form, player
+// spec 2026-12-17): 【SR】 item ダイキノコ transforms
+// ダストダス once per battle (battle.tsx
+// applyItemEffect); remaining HP carries over, cannot
+// revert. ゴミすてポケモン, クリーピー・グラウンド,
+// こうげき38, すばやさ32. Ability くだけるよろい:
+// when hit, すばやさ+1段階, damage taken +3%
+// cumulative. キョダイシュウキ（遠・単・クリーピー,
+// 250, 毒30%); ダイアシッド（遠・全体・クリーピー,
+// 130, CT2, こうげき-1 30%).
+// Art embedded-art/garbodor-gigantamax-art.webp.
 export function garbodorGigantamaxForm(f: Fighter): Fighter {
   return {
     ...f,
     artUrl: null,
     name: "ダストダス（キョダイマックス）",
+    epithet: "ゴミすてポケモン",
+    elementId: "creepy",
+    subElementId: "earth",
     hp: f.hp,
+    atk: 38,
+    spd: 32,
+    skill1Name: "キョダイシュウキ",
+    skill1Power: 250,
+    skill1Desc: "悪臭を遠距離から相手1体へ放つ。命中した相手に30%の確率で毒状態にする。",
+    skill1Element: "creepy",
+    skill2Name: "ダイアシッド",
+    skill2Power: 130,
+    skill2Desc: "酸の雨を遠距離から敵全体へ降らせる。命中した相手のこうげきを30%の確率で1段階低下させる。使った後は2ターン使えない。",
+    skill2Element: "creepy",
+    abilityName: "くだけるよろい",
+    abilityDesc: "攻撃を受けるたび、すばやさが1段階上昇し、被ダメが3%ずつアップしていく。",
     appearance: { ...f.appearance, species: "garbodor-gigantamax" },
   };
 }
