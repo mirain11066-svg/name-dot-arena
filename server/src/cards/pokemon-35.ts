@@ -954,6 +954,36 @@ export function grimmsnarlCard(name) {
     scene: { bgTop: "#27124d", bgBottom: "#090514", pattern: "stars", effect: "motes", effectColor: "#9a5cf0" }
   };
 }
+// オーロンゲ（キョダイマックス） (fixed SR, player spec 2026-12-17):
+// バルクポケモン, ダークネス・ラブリー, HP1300 (pinned),
+// こうげき42, すばやさ30. いたずらごころ (battle.tsx).
+// Also ダイキノコ on オーロンゲ (game.ts grimmsnarlGigantamaxForm).
+// Art embedded-art/grimmsnarl-gigantamax-art.webp.
+export function grimmsnarlGigantamaxCard(name) {
+  const base = grimmsnarlCard(name);
+  return {
+    ...base,
+    name: "オーロンゲ（キョダイマックス）",
+    epithet: "バルクポケモン",
+    elementId: "dark",
+    subElementId: "lovely",
+    hp: 1300,
+    atk: 42,
+    spd: 30,
+    skill1Name: "キョダイスイマ",
+    skill1Power: 260,
+    skill1Desc: "巨大な体で近距離から相手1体を締め上げる。命中した相手に30%の確率でねむけ状態にする。",
+    skill1Element: "dark",
+    skill2Name: "ダイアーク",
+    skill2Power: 130,
+    skill2Desc: "闇のエネルギーを遠距離から敵全体へ放つ。命中した相手のこうげきを30%の確率で1段階低下させる。使った後は2ターン使えない。",
+    skill2Element: "dark",
+    abilityName: "いたずらごころ",
+    abilityDesc: "威力のないわざを使う時は必ず先制する。",
+    appearance: { ...base.appearance, species: "grimmsnarl-gigantamax" },
+  };
+}
+
 export function perrserkerCard(name) {
   return {
     name,

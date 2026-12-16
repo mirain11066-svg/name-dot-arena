@@ -6348,6 +6348,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "toxtricity-gigantamax" && skillName === "ダイサンダー") return 2;
   if (species === "centiskorch-gigantamax" && skillName === "ダイバーン") return 2;
   if (species === "hatterene-gigantamax" && skillName === "ダイサイコ") return 2;
+  if (species === "grimmsnarl-gigantamax" && skillName === "ダイアーク") return 2;
   if (species === "eternatus-gigantamax" && skillName === "ムゲンダイビーム") return 2;
   if (species === "eternatus-gigantamax" && skillName === "ダイマックスほう・拡散") return 3;
   if (species === "kaido" && skillName === "雷鳴八卦") return 1;
@@ -6479,6 +6480,8 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "centiskorch-gigantamax" && skillName === "キョダイヒャッカ") return "近";
   if (species === "centiskorch-gigantamax" && skillName === "ダイバーン") return "遠";
   if (species === "hatterene-gigantamax" && (skillName === "キョダイテンバツ" || skillName === "ダイサイコ")) return "遠";
+  if (species === "grimmsnarl-gigantamax" && skillName === "キョダイスイマ") return "近";
+  if (species === "grimmsnarl-gigantamax" && skillName === "ダイアーク") return "遠";
   if (species === "eternatus-gigantamax" && (skillName === "ムゲンダイビーム" || skillName === "ダイマックスほう・拡散")) return "遠";
   if (species === "kaido" && skillName === "雷鳴八卦") return "近";
   if (species === "kaido" && skillName === "熱息") return "遠";
@@ -6506,6 +6509,7 @@ const ALL_TARGET_SKILL_NAMES = new Set([
   "ダイロック",
   "ダイドラグーン",
   "ダイアース",
+  "ダイアーク",
   "ダイバーン",
   "ダイワーム",
   "ダイナックル",
@@ -11794,7 +11798,7 @@ export const MEGA_STONE_YD: ItemEffectDef = {
 export const DAI_KINOKO: ItemEffectDef = {
   kind: "daiKinoko",
   label: "ムゲンダイマックス",
-  desc: "ムゲンダイナに使うとムゲンダイマックス形態に、カイリキー・バタフリー・リザードン・カメックス・フシギバナ・キングラー・ピカチュウ・ニャース・ゲンガー・ラプラス・イーブイ・カビゴン・ダストダス・メルメタル・ゴリランダー・エースバーン・インテレオン・アーマーガア・イオルブ・カジリガメ・セキタンザン・アップリュー・タルップル・サダイジャ・ストリンダー・マルヤクデ・ブリムオンに使うとキョダイマックス形態に変身する。",
+  desc: "ムゲンダイナに使うとムゲンダイマックス形態に、カイリキー・バタフリー・リザードン・カメックス・フシギバナ・キングラー・ピカチュウ・ニャース・ゲンガー・ラプラス・イーブイ・カビゴン・ダストダス・メルメタル・ゴリランダー・エースバーン・インテレオン・アーマーガア・イオルブ・カジリガメ・セキタンザン・アップリュー・タルップル・サダイジャ・ストリンダー・マルヤクデ・ブリムオン・オーロンゲに使うとキョダイマックス形態に変身する。",
   cpuName: "ダイキノコ",
   cpuEpithet: "ダイマックスのキノコ",
 };
@@ -12656,6 +12660,36 @@ export function hattereneGigantamaxForm(f: Fighter): Fighter {
   };
 }
 
+// オーロンゲ（キョダイマックス） (fixed form, player spec
+// 2026-12-17): SR, item ダイキノコ transforms オーロンゲ
+// once per battle; remaining HP carries over.
+// バルクポケモン, ダークネス・ラブリー, こうげき42, すばやさ30.
+// Art embedded-art/grimmsnarl-gigantamax-art.webp.
+export function grimmsnarlGigantamaxForm(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "オーロンゲ（キョダイマックス）",
+    epithet: "バルクポケモン",
+    elementId: "dark",
+    subElementId: "lovely",
+    hp: f.hp,
+    atk: 42,
+    spd: 30,
+    skill1Name: "キョダイスイマ",
+    skill1Power: 260,
+    skill1Desc: "巨大な体で近距離から相手1体を締め上げる。命中した相手に30%の確率でねむけ状態にする。",
+    skill1Element: "dark",
+    skill2Name: "ダイアーク",
+    skill2Power: 130,
+    skill2Desc: "闇のエネルギーを遠距離から敵全体へ放つ。命中した相手のこうげきを30%の確率で1段階低下させる。使った後は2ターン使えない。",
+    skill2Element: "dark",
+    abilityName: "いたずらごころ",
+    abilityDesc: "威力のないわざを使う時は必ず先制する。",
+    appearance: { ...f.appearance, species: "grimmsnarl-gigantamax" },
+  };
+}
+
 // キョダイマックス / ムゲンダイマックス forms: the
 // dynamax X mark rides bottom-left on their cards,
 // like the mega mark (player spec 2026-12-17). Add
@@ -12689,6 +12723,7 @@ export const GIGANTAMAX_FORM_SPECIES: ReadonlySet<string> = new Set([
   "toxtricity-gigantamax",
   "centiskorch-gigantamax",
   "hatterene-gigantamax",
+  "grimmsnarl-gigantamax",
 ]);
 export function isGigantamaxFormSpecies(species: string | undefined): boolean {
   return species != null && GIGANTAMAX_FORM_SPECIES.has(species);

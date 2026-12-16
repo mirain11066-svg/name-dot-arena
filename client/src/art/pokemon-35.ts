@@ -26,6 +26,7 @@ import hattereneGigantamaxArt from "../assets/hatterene-gigantamax-art.webp";
 import impidimpArt from "../assets/impidimp-art.webp";
 import morgremArt from "../assets/morgrem-art.webp";
 import grimmsnarlArt from "../assets/grimmsnarl-art.webp";
+import grimmsnarlGigantamaxArt from "../assets/grimmsnarl-gigantamax-art.webp";
 import perrserkerArt from "../assets/perrserker-art.webp";
 import cursolaArt from "../assets/cursola-art.webp";
 import sirfetchdArt from "../assets/sirfetchd-art.webp";
@@ -63,6 +64,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   impidimp: { src: impidimpArt, objectPosition: "50% 50%" },
   morgrem: { src: morgremArt, objectPosition: "50% 50%" },
   grimmsnarl: { src: grimmsnarlArt, objectPosition: "50% 50%" },
+  "grimmsnarl-gigantamax": { src: grimmsnarlGigantamaxArt, objectPosition: "50% 50%" },
   perrserker: { src: perrserkerArt, objectPosition: "50% 50%" },
   cursola: { src: cursolaArt, objectPosition: "50% 50%" },
   sirfetchd: { src: sirfetchdArt, objectPosition: "50% 50%" },
