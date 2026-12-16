@@ -1609,6 +1609,7 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   if (species === "kiba") return "sr";
   if (species === "lee" || species === "lee-kyomon") return "sr";
   if (species === "tenten") return "sr";
+  if (species === "gai" || species === "gai-shimon") return "ultra"; // SSR
   const s = strengthScore(c);
   if (c.classId === "item") return s >= 430 ? "sr" : "rare";
   if (s >= 625) return "splr"; // LR

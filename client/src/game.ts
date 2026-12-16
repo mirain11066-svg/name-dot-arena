@@ -6298,6 +6298,8 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "lee-kyomon" && skillName === "裏蓮華・極") return 1;
   if (species === "lee-kyomon" && skillName === "木ノ葉大旋風") return 2;
   if (species === "tenten" && skillName === "操具・爆龍撃") return 1;
+  if (species === "gai" && skillName === "朝孔雀") return 2;
+  if (species === "gai-shimon" && (skillName === "夜ガイ" || skillName === "昼虎")) return 3;
   return skillCooldownTurns(skillName);
 }
 
@@ -6370,6 +6372,10 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "lee" && (skillName === "木ノ葉旋風" || skillName === "裏蓮華")) return "近";
   if (species === "lee-kyomon" && (skillName === "裏蓮華・極" || skillName === "木ノ葉大旋風")) return "近";
   if (species === "tenten" && (skillName === "操具・天鎖災" || skillName === "操具・爆龍撃")) return "遠";
+  if (species === "gai" && skillName === "木ノ葉大旋風") return "近";
+  if (species === "gai" && skillName === "朝孔雀") return "遠";
+  if (species === "gai-shimon" && skillName === "夜ガイ") return "近";
+  if (species === "gai-shimon" && skillName === "昼虎") return "遠";
   if (species === "minato" && (skillName === "光輪冷菓発起旋毛自来也双式ノ丸" || skillName === "飛雷神・二の段")) return "近";
   if (species === "jiraiya" && skillName === "螺旋丸") return "近";
   if (species === "jiraiya" && skillName === "火遁・蝦蟇油炎弾") return "遠";
@@ -6379,6 +6385,8 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
 }
 
 const ALL_TARGET_SKILL_NAMES = new Set([
+  "朝孔雀",
+  "昼虎",
   "操具・爆龍撃",
   "木ノ葉大旋風",
   "牙狼牙",
@@ -8965,6 +8973,9 @@ export function skillScopeMarkFor(skillName: string, species?: string): "単" | 
   if (species === "choji" && skillName === "部分倍化の術") return "全";
   if (species === "choji-butterfly" && skillName === "蝶弾爆撃") return "単";
   if (species === "choji-butterfly" && skillName === "超倍化の術") return "全";
+  // マイト・ガイ's 木ノ葉大旋風 is 近・単; lee-kyomon's
+  // same-named move stays 近・全.
+  if (species === "gai" && skillName === "木ノ葉大旋風") return "単";
   return skillScopeMark(skillName);
 }
 
@@ -9201,6 +9212,10 @@ export const SKILL_RUBY: Record<string, string> = {
   "武器封印": "ぶきふういん",
   "操具・天鎖災": "そうぐ・てんささい",
   "操具・爆龍撃": "そうぐ・ばくりゅうげき",
+  "朝孔雀": "あさくじゃく",
+  "死門": "しもん",
+  "夜ガイ": "よるがい",
+  "昼虎": "ひるどら",
 };
 // Card-name ruby readings (player spec 2026-12-16).
 export const NAME_RUBY: Record<string, string> = {
@@ -9238,6 +9253,7 @@ export const NAME_RUBY: Record<string, string> = {
   "志村ダンゾウ": "しむら だんぞう",
   "犬塚キバ": "いぬづか キバ",
   "ロック・リー（八門遁甲・驚門）": "ロック・リー（はちもんとんこう・きょうもん）",
+  "マイト・ガイ（八門遁甲・死門）": "マイト・ガイ（はちもんとんこう・しもん）",
 };
 export function nameRubyOf(name: string): string | null {
   return NAME_RUBY[name] ?? null;
@@ -10009,6 +10025,42 @@ export function leeKyomonForm(f: Fighter): Fighter {
     abilityName: "驚門",
     abilityDesc: "変身中、自分の与えるダメージが25%上昇する。ターン終了時、最大HPの5%を失う。",
     appearance: { ...f.appearance, species: "lee-kyomon" },
+  };
+}
+
+// マイト・ガイ（八門遁甲・死門） (fixed form, player
+// spec 2026-12-17): 【SSR・変身後・対戦中のみ】 —
+// 八門遁甲 transforms マイト・ガイ once per battle
+// at/below half HP (battle.tsx); HP carries over,
+// cannot revert. 赤き蒸気, バトル・ファイア,
+// こうげき50, すばやさ50. Ability 死門: damage
+// dealt +30% (calcDamage), loses 8% of max HP at
+// round end. 夜ガイ （近・単・バトル, 300, CT3,
+// dispels raised stages); 昼虎 （遠・全体・ウィンド,
+// 150, CT3, 30%こうげき-1). Form art pending player
+// instruction — reuses gai art for now.
+export function gaiShimonForm(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "マイト・ガイ（八門遁甲・死門）",
+    epithet: "赤き蒸気",
+    elementId: "battle",
+    subElementId: "flame",
+    hp: f.hp,
+    atk: 50,
+    spd: 50,
+    skill1Name: "夜ガイ",
+    skill1Power: 300,
+    skill1Desc: "死門の赤き蒸気を纏い、近距離から相手1体へ渾身の蹴りを放つ。命中した相手の能力上昇を解除する。使った後は3ターン使えない。",
+    skill1Element: "battle",
+    skill2Name: "昼虎",
+    skill2Power: 150,
+    skill2Desc: "虎の形の衝撃波を遠距離から相手全体へ放つ。30%の確率で相手のこうげきを1段階下げる。使った後は3ターン使えない。",
+    skill2Element: "wind",
+    abilityName: "死門",
+    abilityDesc: "変身中、自分の与えるダメージが30%上昇する。ターン終了時、最大HPの8%を失う。",
+    appearance: { ...f.appearance, species: "gai-shimon" },
   };
 }
 

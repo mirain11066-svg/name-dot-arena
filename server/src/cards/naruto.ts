@@ -165,7 +165,14 @@ export function tentenCard(name: string): GeneratedCard {
 }
 export const GAI_NAMES = ["マイト・ガイ", "ガイ", "Might Guy", "Guy", "まいとがい", "マイトガイ", "ガイ先生"];
 export function gaiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "蒼い野獣", classId: "hero", elementId: "battle", subElementId: "flame", hp: 180, atk: 35, spd: 33, form: "humanoid", species: "gai", skin: "#ffe0d0", hair: "#1a1a22", primary: "#2e7d32", secondary: "#ffffff", accent: "#2e7d32", s1: ["朝孔雀", 260, "flame"], s2: ["夜ガイ", 300, "flame"] });
+  // マイト・ガイ (player spec 2026-12-17): 木ノ葉の碧い
+  // 猛獣, バトル・ブレイブ, HP 1000 (pinned), こうげき
+  // 44, すばやさ 47. 八門遁甲 transforms once at/below
+  // half HP into 死門 (game.ts gaiShimonForm; form art
+  // pending instruction, reuses gai art). 木ノ葉大旋風
+  // 30% すくみ (単 for gai; lee-kyomon's is 全);
+  // 朝孔雀 CT2 30% やけど.
+  return extraFixedCard("マイト・ガイ", { epithet: "木ノ葉の碧い猛獣", classId: "hero", elementId: "battle", subElementId: "brave", hp: 1000, atk: 44, spd: 47, form: "humanoid", species: "gai", skin: "#ffe0d0", hair: "#1a1a22", primary: "#2e7d32", secondary: "#ffffff", accent: "#2e7d32", s1: ["木ノ葉大旋風", 250, "battle"], d1: "鋭い回し蹴りを近距離から相手1体に叩き込む。30%の確率で相手をすくみ状態にする。", s2: ["朝孔雀", 130, "flame"], d2: "高速の拳で炎を生み、遠距離から相手全体を焼く。30%の確率で相手をやけど状態にする。使った後は2ターン使えない。", ab: ["八門遁甲", "HPが50%以下になった時、1試合に1回だけ八門遁甲・死門に変身する。変身後のHPは残りHPを引き継ぐ。"] });
 }
 export const ASUMA_NAMES = ["猿飛アスマ", "さるとびあすま", "アスマ", "Asuma Sarutobi", "Asuma"];
 export function asumaCard(name: string): GeneratedCard {

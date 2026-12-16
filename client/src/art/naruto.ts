@@ -136,6 +136,8 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   "lee-kyomon": { src: leeKyomonArt, objectPosition: "50% 50%" },
   tenten: { src: tentenArt, objectPosition: "50% 50%" },
   gai: { src: gaiArt, objectPosition: "50% 50%" },
+  // 死門 form art pending player instruction.
+  "gai-shimon": { src: gaiArt, objectPosition: "50% 50%" },
   asuma: { src: asumaArt, objectPosition: "50% 50%" },
   kurenai: { src: kurenaiArt, objectPosition: "50% 50%" },
   jiraiya: { src: jiraiyaArt, objectPosition: "50% 50%" },

@@ -32,6 +32,7 @@ matsuriFemaleForm,
   mitsukiSageForm,
   chojiButterflyForm,
   leeKyomonForm,
+  gaiShimonForm,
   sasukeCurse2Form,
 ssjGokuForm,
 ssjVegetaForm,
@@ -1206,6 +1207,8 @@ export function CardView({
   const isChoji = (baseFighter.appearance as Appearance).species === "choji" && baseFighter.abilityName === "蝶モード";
   const [leePreview, setLeePreview] = useState(false);
   const isLee = (baseFighter.appearance as Appearance).species === "lee" && baseFighter.abilityName === "八門遁甲";
+  const [gaiPreview, setGaiPreview] = useState(false);
+  const isGai = (baseFighter.appearance as Appearance).species === "gai" && baseFighter.abilityName === "八門遁甲";
   const [sasukePreview, setSasukePreview] = useState(false);
   const isSasuke = (baseFighter.appearance as Appearance).species === "sasuke" && baseFighter.abilityName === "天の呪印";
   // ゴジータ 超サイヤ人ブルー preview (player spec
@@ -1500,7 +1503,7 @@ export function CardView({
                                       : (megaPreview === "x" || megaPreview === "y") && isCharizard
                       ? megaCharizardFighter(baseFighter, megaPreview)
                       : null;
-  const fighter: Fighter = megaFighter ?? (ssjPreview && isSsj ? (ssjSpecies === "vegeta" ? ssjVegetaForm(baseFighter) : ssjGokuForm(baseFighter)) : orgiaPreview && isAigis ? orgiaAigisForm(baseFighter) : yakumoPreview && isYakumo ? yakumoDaikojinForm(baseFighter) : jiraiyaPreview && isJiraiya ? jiraiyaSageForm(baseFighter) : narutoPreview && isNaruto ? narutoBerserkForm(baseFighter) : chochoPreview && isChocho ? chochoButterflyForm(baseFighter) : mitsukiPreview && isMitsuki ? mitsukiSageForm(baseFighter) : chojiPreview && isChoji ? chojiButterflyForm(baseFighter) : leePreview && isLee ? leeKyomonForm(baseFighter) : sasukePreview && isSasuke ? sasukeCurse2Form(baseFighter) : gogetaPreview && isGogeta ? gogetaBlueForm(baseFighter) : matsuriPreview && isMatsuri ? matsuriFemaleForm(baseFighter) : awakenPreview && isHancock ? hancockAwakenedForm(baseFighter) : fusedActive && activeFusionForm ? activeFusionForm : baseFighter);
+  const fighter: Fighter = megaFighter ?? (ssjPreview && isSsj ? (ssjSpecies === "vegeta" ? ssjVegetaForm(baseFighter) : ssjGokuForm(baseFighter)) : orgiaPreview && isAigis ? orgiaAigisForm(baseFighter) : yakumoPreview && isYakumo ? yakumoDaikojinForm(baseFighter) : jiraiyaPreview && isJiraiya ? jiraiyaSageForm(baseFighter) : narutoPreview && isNaruto ? narutoBerserkForm(baseFighter) : chochoPreview && isChocho ? chochoButterflyForm(baseFighter) : mitsukiPreview && isMitsuki ? mitsukiSageForm(baseFighter) : chojiPreview && isChoji ? chojiButterflyForm(baseFighter) : leePreview && isLee ? leeKyomonForm(baseFighter) : gaiPreview && isGai ? gaiShimonForm(baseFighter) : sasukePreview && isSasuke ? sasukeCurse2Form(baseFighter) : gogetaPreview && isGogeta ? gogetaBlueForm(baseFighter) : matsuriPreview && isMatsuri ? matsuriFemaleForm(baseFighter) : awakenPreview && isHancock ? hancockAwakenedForm(baseFighter) : fusedActive && activeFusionForm ? activeFusionForm : baseFighter);
   const formSigRef = useRef("");
   useEffect(() => {
     if (!onFormChange) return;
@@ -3059,6 +3062,16 @@ export function CardView({
             className="font-dot"
             style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px", borderRadius: 999, fontSize: 13, lineHeight: 1, color: "#fff", textShadow: "0 1px 0 #000", background: "linear-gradient(180deg, rgba(80,200,120,0.95), rgba(20,120,60,0.95) 55%, rgba(180,240,200,0.95))", border: leePreview ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)", cursor: "pointer", minHeight: 0 }}>
             八門遁甲・驚門
+          </button>
+        </div>
+      )}
+      {!compact && !still && isGai && (
+        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}>
+          <button type="button" aria-label={gaiPreview ? "八門遁甲・死門を解除する" : "マイト・ガイ（八門遁甲・死門）のプレビューを見る"} aria-pressed={gaiPreview}
+            onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setGaiPreview(!gaiPreview); }}
+            className="font-dot"
+            style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px", borderRadius: 999, fontSize: 13, lineHeight: 1, color: "#fff", textShadow: "0 1px 0 #000", background: "linear-gradient(180deg, rgba(220,60,40,0.95), rgba(140,20,20,0.95) 55%, rgba(255,170,140,0.95))", border: gaiPreview ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)", cursor: "pointer", minHeight: 0 }}>
+            八門遁甲・死門
           </button>
         </div>
       )}
