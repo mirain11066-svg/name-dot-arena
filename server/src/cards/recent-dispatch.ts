@@ -4,14 +4,16 @@
 // 対戦・召喚では generate.ts が全作品ファイルを読み込むため、
 // この作品のカードも常に対戦に反映される。
 import {
-ARAICHU_NAMES, BEHEMOTH_NAMES, CARNIVINE_NAMES, MELMETAL_NAMES, MELTAN_NAMES,
-MRFMARIA_NAMES, YAKUMOREISO_NAMES, araichuCard, behemothCard, carnivineCard, melmetalCard,
+ARAICHU_NAMES, BEHEMOTH_NAMES, CARNIVINE_NAMES, MELMETAL_NAMES, MELMETAL_GMAX_NAMES, MELTAN_NAMES,
+MRFMARIA_NAMES, YAKUMOREISO_NAMES, araichuCard, behemothCard, carnivineCard, melmetalCard, melmetalGigantamaxCard,
 meltanCard, mrfmariaCard, yakumoreisoCard
 } from "./meltan";
 
 export function recentFixedCard(name) {
   if (MELTAN_NAMES.includes(name))
     return meltanCard(name);
+  if (MELMETAL_GMAX_NAMES.includes(name))
+    return melmetalGigantamaxCard(name);
   if (MELMETAL_NAMES.includes(name))
     return melmetalCard(name);
   if (ARAICHU_NAMES.includes(name))

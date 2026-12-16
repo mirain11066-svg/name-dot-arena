@@ -20,6 +20,42 @@ export function meltanCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "幻のポケモン", classId: "monster", elementId: "metal", subElementId: null, hp: 80, atk: 24, spd: 12, form: "slime", species: "meltan", skin: "#c0c8d4", hair: "#f4c92f", primary: "#c0c8d4", secondary: "#f4c92f", accent: "#d92b3a", s1: ["ラスターカノン", 220, "metal"], d1: "体内に集めたエネルギーを光線にして敵1体を遠距離から撃ち出す。", s2: ["でんきショック", 160, "thunder"], d2: "電気の刺激で敵1体を遠距離から攻撃する。30%の確率で相手を麻痺状態にする。", ab: ["じりょく", "相手がメタル属性の場合、その相手のすばやさを1段階低下させる。"] });
 }
 export const MELMETAL_NAMES = ["メルメタル", "めるめたる", "Melmetal"];
+export const MELMETAL_GMAX_NAMES = ["メルメタル（キョダイマックス）", "めるめたる（きょだいまっくす）", "Gigantamax Melmetal"];
+// メルメタル（キョダイマックス） (fixed SSR, player spec
+// 2026-12-17): ナットポケモン, メタル, HP1220 (pinned in
+// remapHpForBalance), こうげき45, すばやさ22. Ability
+// てつのこぶし: close-range skills +15% (battle.tsx
+// yorPowerLifts, species-checked; base メルメタル
+// keeps x1.2). キョダイユウゲキ 270 近単 メタル,
+// すくみ20%; ダイスチール 140 近全 メタル CT2,
+// こうげき-1 30%. Also reached by item ダイキノコ on
+// メルメタル (form in game.ts melmetalGigantamaxForm,
+// remaining HP carries over). Art
+// embedded-art/melmetal-gigantamax-art.webp.
+export function melmetalGigantamaxCard(name: string): GeneratedCard {
+  const base = melmetalCard(name);
+  return {
+    ...base,
+    name: "メルメタル（キョダイマックス）",
+    epithet: "ナットポケモン",
+    elementId: "metal",
+    subElementId: null,
+    hp: 1220,
+    atk: 45,
+    spd: 22,
+    skill1Name: "キョダイユウゲキ",
+    skill1Power: 270,
+    skill1Desc: "巨大な拳で近距離の相手1体を叩きつける。命中した相手に20%の確率ですくみ状態にする。",
+    skill1Element: "metal",
+    skill2Name: "ダイスチール",
+    skill2Power: 140,
+    skill2Desc: "鋼の体で近距離の敵全体を薙ぎ払う。命中した相手のこうげきを30%の確率で1段階低下させる。使った後は2ターン使えない。",
+    skill2Element: "metal",
+    abilityName: "てつのこぶし",
+    abilityDesc: "近距離のわざの与ダメが15%アップする。",
+    appearance: { ...base.appearance, species: "melmetal-gigantamax" },
+  };
+}
 export function melmetalCard(name: string): GeneratedCard {
   // 【SP】メルメタル (player spec 2026-12-11): 二つ名
   // 幻のポケモン, メタル, HP1080 (pinned in

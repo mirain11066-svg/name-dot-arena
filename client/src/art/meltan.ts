@@ -6,6 +6,7 @@ import vergoArt from "../assets/vergo-art.webp";
 import fujitoraArt from "../assets/fujitora-art.webp";
 import meltanArt from "../assets/meltan-art.webp";
 import melmetalArt from "../assets/melmetal-art.webp";
+import melmetalGigantamaxArt from "../assets/melmetal-gigantamax-art.webp";
 import araichuArt from "../assets/araichu-art.webp";
 import carnivineArt from "../assets/carnivine-art.webp";
 import mstyakumoreisoArt from "../assets/mstyakumoreiso-art.webp";
@@ -17,6 +18,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   fujitora: { src: fujitoraArt, objectPosition: "50% 50%" },
   meltan: { src: meltanArt, objectPosition: "50% 50%" },
   melmetal: { src: melmetalArt, objectPosition: "50% 50%" },
+  "melmetal-gigantamax": { src: melmetalGigantamaxArt, objectPosition: "50% 50%" },
   araichu: { src: araichuArt, objectPosition: "50% 50%" },
   carnivine: { src: carnivineArt, objectPosition: "50% 50%" },
   mstyakumoreiso: { src: mstyakumoreisoArt, objectPosition: "50% 50%" },

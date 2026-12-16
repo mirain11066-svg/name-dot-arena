@@ -6696,6 +6696,27 @@ function remapHpForBalance(card) {
     return { ...card, hp: 950 };
   if (species === "smtyuki")
     return { ...card, hp: 1000 };
+  // キョダイマックス forms (player specs 2026-12-17):
+  // HP pinned exactly as specified, above the normal
+  // 800-1100 band.
+  const GMAX_HP_PIN = {
+    "machamp-gigantamax": 1400,
+    "butterfree-gigantamax": 1300,
+    "charizard-gigantamax": 1350,
+    "blastoise-gigantamax": 1380,
+    "venusaur-gigantamax": 1360,
+    "kingler-gigantamax": 1320,
+    "pikachu-gigantamax": 1250,
+    "meowth-gigantamax": 1210,
+    "gengar-gigantamax": 1280,
+    "lapras-gigantamax": 1400,
+    "eevee-gigantamax": 1240,
+    "snorlax-gigantamax": 1400,
+    "garbodor-gigantamax": 1330,
+    "melmetal-gigantamax": 1220,
+  };
+  if (GMAX_HP_PIN[species] != null)
+    return { ...card, hp: GMAX_HP_PIN[species] };
   const finalPin = FINAL_HP_PIN[species];
   if (finalPin != null) {
     const scaled = scalePinnedHp(finalPin, card.rarity);

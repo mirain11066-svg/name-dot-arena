@@ -6334,6 +6334,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "eevee-gigantamax" && skillName === "ダイアタック") return 1;
   if (species === "snorlax-gigantamax" && skillName === "ダイアタック") return 2;
   if (species === "garbodor-gigantamax" && skillName === "ダイアシッド") return 2;
+  if (species === "melmetal-gigantamax" && skillName === "ダイスチール") return 2;
   if (species === "eternatus-gigantamax" && skillName === "ムゲンダイビーム") return 2;
   if (species === "eternatus-gigantamax" && skillName === "ダイマックスほう・拡散") return 3;
   if (species === "kaido" && skillName === "雷鳴八卦") return 1;
@@ -6449,6 +6450,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "eevee-gigantamax" && (skillName === "キョダイホーヨー" || skillName === "ダイアタック")) return "近";
   if (species === "snorlax-gigantamax" && (skillName === "キョダイサイセイ" || skillName === "ダイアタック")) return "近";
   if (species === "garbodor-gigantamax" && (skillName === "キョダイシュウキ" || skillName === "ダイアシッド")) return "遠";
+  if (species === "melmetal-gigantamax" && (skillName === "キョダイユウゲキ" || skillName === "ダイスチール")) return "近";
   if (species === "eternatus-gigantamax" && (skillName === "ムゲンダイビーム" || skillName === "ダイマックスほう・拡散")) return "遠";
   if (species === "kaido" && skillName === "雷鳴八卦") return "近";
   if (species === "kaido" && skillName === "熱息") return "遠";
@@ -6463,6 +6465,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
 }
 
 const ALL_TARGET_SKILL_NAMES = new Set([
+  "ダイスチール",
   "ダイアシッド",
   "ダイアイス",
   "ダイホロウ",
@@ -11758,7 +11761,7 @@ export const MEGA_STONE_YD: ItemEffectDef = {
 export const DAI_KINOKO: ItemEffectDef = {
   kind: "daiKinoko",
   label: "ムゲンダイマックス",
-  desc: "ムゲンダイナに使うとムゲンダイマックス形態に、カイリキー・バタフリー・リザードン・カメックス・フシギバナ・キングラー・ピカチュウ・ニャース・ゲンガー・ラプラス・イーブイ・カビゴン・ダストダスに使うとキョダイマックス形態に変身する。",
+  desc: "ムゲンダイナに使うとムゲンダイマックス形態に、カイリキー・バタフリー・リザードン・カメックス・フシギバナ・キングラー・ピカチュウ・ニャース・ゲンガー・ラプラス・イーブイ・カビゴン・ダストダス・メルメタルに使うとキョダイマックス形態に変身する。",
   cpuName: "ダイキノコ",
   cpuEpithet: "ダイマックスのキノコ",
 };
@@ -12168,6 +12171,41 @@ export function garbodorGigantamaxForm(f: Fighter): Fighter {
   };
 }
 
+// メルメタル（キョダイマックス） (fixed form, player
+// spec 2026-12-17): 【SSR】 item ダイキノコ transforms
+// メルメタル once per battle (battle.tsx
+// applyItemEffect); remaining HP carries over, cannot
+// revert. ナットポケモン, メタル, こうげき45,
+// すばやさ22. Ability てつのこぶし: close-range
+// skills +15%. キョダイユウゲキ（近・単・メタル,
+// 270, すくみ20%); ダイスチール（近・全体・メタル,
+// 140, CT2, こうげき-1 30%).
+// Art embedded-art/melmetal-gigantamax-art.webp.
+export function melmetalGigantamaxForm(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "メルメタル（キョダイマックス）",
+    epithet: "ナットポケモン",
+    elementId: "metal",
+    subElementId: null,
+    hp: f.hp,
+    atk: 45,
+    spd: 22,
+    skill1Name: "キョダイユウゲキ",
+    skill1Power: 270,
+    skill1Desc: "巨大な拳で近距離の相手1体を叩きつける。命中した相手に20%の確率ですくみ状態にする。",
+    skill1Element: "metal",
+    skill2Name: "ダイスチール",
+    skill2Power: 140,
+    skill2Desc: "鋼の体で近距離の敵全体を薙ぎ払う。命中した相手のこうげきを30%の確率で1段階低下させる。使った後は2ターン使えない。",
+    skill2Element: "metal",
+    abilityName: "てつのこぶし",
+    abilityDesc: "近距離のわざの与ダメが15%アップする。",
+    appearance: { ...f.appearance, species: "melmetal-gigantamax" },
+  };
+}
+
 // キョダイマックス / ムゲンダイマックス forms: the
 // dynamax X mark rides bottom-left on their cards,
 // like the mega mark (player spec 2026-12-17). Add
@@ -12187,6 +12225,7 @@ export const GIGANTAMAX_FORM_SPECIES: ReadonlySet<string> = new Set([
   "eevee-gigantamax",
   "snorlax-gigantamax",
   "garbodor-gigantamax",
+  "melmetal-gigantamax",
 ]);
 export function isGigantamaxFormSpecies(species: string | undefined): boolean {
   return species != null && GIGANTAMAX_FORM_SPECIES.has(species);
