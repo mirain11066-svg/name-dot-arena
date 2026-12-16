@@ -6323,6 +6323,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "machamp-gigantamax" && skillName === "キョダイシンゲキ") return 1;
   if (species === "machamp-gigantamax" && skillName === "ダイナックル") return 2;
   if (species === "butterfree-gigantamax" && skillName === "ダイワーム") return 1;
+  if (species === "charizard-gigantamax" && skillName === "ダイバーン") return 2;
   if (species === "eternatus-gigantamax" && skillName === "ムゲンダイビーム") return 2;
   if (species === "eternatus-gigantamax" && skillName === "ダイマックスほう・拡散") return 3;
   if (species === "kaido" && skillName === "雷鳴八卦") return 1;
@@ -6425,6 +6426,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "eternatus" && (skillName === "ダイマックスほう" || skillName === "ムゲンビーム")) return "遠";
   if (species === "machamp-gigantamax" && (skillName === "キョダイシンゲキ" || skillName === "ダイナックル")) return "近";
   if (species === "butterfree-gigantamax" && (skillName === "キョダイコワク" || skillName === "ダイワーム")) return "遠";
+  if (species === "charizard-gigantamax" && (skillName === "キョダイゴクエン" || skillName === "ダイバーン")) return "遠";
   if (species === "eternatus-gigantamax" && (skillName === "ムゲンダイビーム" || skillName === "ダイマックスほう・拡散")) return "遠";
   if (species === "kaido" && skillName === "雷鳴八卦") return "近";
   if (species === "kaido" && skillName === "熱息") return "遠";
@@ -6439,6 +6441,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
 }
 
 const ALL_TARGET_SKILL_NAMES = new Set([
+  "ダイバーン",
   "ダイワーム",
   "ダイナックル",
   "ムゲンビーム",
@@ -10313,6 +10316,41 @@ export function butterfreeGigantamaxForm(f: Fighter): Fighter {
   };
 }
 
+// リザードン（キョダイマックス） (fixed form, player
+// spec 2026-12-17): 【SSR】 item ダイキノコ transforms
+// リザードン once per battle (battle.tsx
+// applyItemEffect); remaining HP carries over, cannot
+// revert. かえんポケモン, ファイア・ドラゴン,
+// こうげき44, すばやさ40. Ability もうか: damage
+// dealt +20% at/below half HP. キョダイゴクエン
+// （遠・単・ファイア, 270, やけど30%); ダイバーン
+// （遠・全体・ファイア, 140, CT2, こうげき-1 30%).
+// Art embedded-art/charizard-gigantamax-art.webp.
+export function charizardGigantamaxForm(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "リザードン（キョダイマックス）",
+    epithet: "かえんポケモン",
+    elementId: "flame",
+    subElementId: "dragon",
+    hp: f.hp,
+    atk: 44,
+    spd: 40,
+    skill1Name: "キョダイゴクエン",
+    skill1Power: 270,
+    skill1Desc: "翼の炎を巨大な火柱にして遠距離から相手1体へ叩きつける。命中した相手に30%の確率でやけど状態にする。",
+    skill1Element: "flame",
+    skill2Name: "ダイバーン",
+    skill2Power: 140,
+    skill2Desc: "燃え盛る炎の渦を遠距離から敵全体へ放つ。命中した相手のこうげきを30%の確率で1段階低下させる。使った後は2ターン使えない。",
+    skill2Element: "flame",
+    abilityName: "もうか",
+    abilityDesc: "HPが50%以下の時、自分の与えるダメージが20%上昇する。",
+    appearance: { ...f.appearance, species: "charizard-gigantamax" },
+  };
+}
+
 // ロック・リー（八門遁甲・驚門） (fixed form, player
 // spec 2026-12-17): 【SR・変身後・対戦中のみ】 —
 // 八門遁甲 transforms ロック・リー once per battle
@@ -11548,7 +11586,7 @@ export const MEGA_STONE_YD: ItemEffectDef = {
 export const DAI_KINOKO: ItemEffectDef = {
   kind: "daiKinoko",
   label: "ムゲンダイマックス",
-  desc: "ムゲンダイナに使うとムゲンダイマックス形態に、カイリキー・バタフリーに使うとキョダイマックス形態に変身する。",
+  desc: "ムゲンダイナに使うとムゲンダイマックス形態に、カイリキー・バタフリー・リザードンに使うとキョダイマックス形態に変身する。",
   cpuName: "ダイキノコ",
   cpuEpithet: "ダイマックスのキノコ",
 };
@@ -11753,6 +11791,7 @@ export const GIGANTAMAX_FORM_SPECIES: ReadonlySet<string> = new Set([
   "eternatus-gigantamax",
   "machamp-gigantamax",
   "butterfree-gigantamax",
+  "charizard-gigantamax",
 ]);
 export function isGigantamaxFormSpecies(species: string | undefined): boolean {
   return species != null && GIGANTAMAX_FORM_SPECIES.has(species);

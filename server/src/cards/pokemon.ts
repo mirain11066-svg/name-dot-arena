@@ -138,7 +138,8 @@ export const IVYSAUR_NAMES = ["フシギソウ", "Ivysaur"];
 export const VENUSAUR_NAMES = ["フシギバナ", "Venusaur"];
 export const CHARMANDER_NAMES = ["ヒトカゲ", "Charmander"];
 export const CHARMELEON_NAMES = ["リザード", "Charmeleon"];
-export const CHARIZARD_NAMES = ["リザードン", "Charizard"];
+export const CHARIZARD_NAMES = ["リザードン", "りざーどん", "Charizard"];
+export const CHARIZARD_GMAX_NAMES = ["リザードン（キョダイマックス）", "りざーどん（きょだいまっくす）", "Gigantamax Charizard"];
 
 // フシギソウ: Bulbasaur's evolution — the bud on its back has
 // grown heavy. ウィンド, stronger versions of the family moves
@@ -356,6 +357,41 @@ export function charizardCard(name: string): GeneratedCard {
       eye: "#20242e",
     },
     scene: { bgTop: "#4a1408", bgBottom: "#150705", pattern: "flames", effect: "embers", effectColor: "#f47a2a" },
+  };
+}
+
+// リザードン（キョダイマックス） (fixed SSR, player
+// spec 2026-12-17): かえんポケモン, ファイア・ドラゴン,
+// HP1350 (pinned), こうげき44, すばやさ40. Ability
+// もうか: damage dealt +20% at/below half HP
+// (battle.tsx). キョダイゴクエン 270 遠単 ファイア,
+// やけど30%; ダイバーン 140 遠全 ファイア CT2,
+// こうげき1段階低下30%. Also reached by item
+// ダイキノコ on リザードン (form in game.ts
+// charizardGigantamaxForm, remaining HP carries
+// over). Art embedded-art/charizard-gigantamax-art.webp.
+export function charizardGigantamaxCard(name: string): GeneratedCard {
+  const base = charizardCard(name);
+  return {
+    ...base,
+    name: "リザードン（キョダイマックス）",
+    epithet: "かえんポケモン",
+    elementId: "flame",
+    subElementId: "dragon",
+    hp: 1350,
+    atk: 44,
+    spd: 40,
+    skill1Name: "キョダイゴクエン",
+    skill1Power: 270,
+    skill1Desc: "翼の炎を巨大な火柱にして遠距離から相手1体へ叩きつける。命中した相手に30%の確率でやけど状態にする。",
+    skill1Element: "flame",
+    skill2Name: "ダイバーン",
+    skill2Power: 140,
+    skill2Desc: "燃え盛る炎の渦を遠距離から敵全体へ放つ。命中した相手のこうげきを30%の確率で1段階低下させる。使った後は2ターン使えない。",
+    skill2Element: "flame",
+    abilityName: "もうか",
+    abilityDesc: "HPが50%以下の時、自分の与えるダメージが20%上昇する。",
+    appearance: { ...base.appearance, species: "charizard-gigantamax" },
   };
 }
 

@@ -9,6 +9,7 @@ import venusaurArt from "../assets/venusaur-art.webp";
 import charmanderArt from "../assets/charmander-art.webp";
 import charmeleonArt from "../assets/charmeleon-art.webp";
 import charizardArt from "../assets/charizard-art.webp";
+import charizardGigantamaxArt from "../assets/charizard-gigantamax-art.webp";
 import squirtleArt from "../assets/squirtle-art.webp";
 import wartortleArt from "../assets/wartortle-art.webp";
 import blastoiseArt from "../assets/blastoise-art.webp";
@@ -36,6 +37,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   charmander: { src: charmanderArt, objectPosition: "50% 50%" },
   charmeleon: { src: charmeleonArt, objectPosition: "50% 50%" },
   charizard: { src: charizardArt, objectPosition: "50% 50%" },
+  "charizard-gigantamax": { src: charizardGigantamaxArt, objectPosition: "50% 50%" },
   squirtle: { src: squirtleArt, objectPosition: "50% 50%" },
   wartortle: { src: wartortleArt, objectPosition: "50% 50%" },
   blastoise: { src: blastoiseArt, objectPosition: "50% 50%" },
