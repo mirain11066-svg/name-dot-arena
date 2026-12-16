@@ -9168,6 +9168,7 @@ export function skillMarkText(skillName: string): string {
 export function skillHitCount(skillName: string, species?: string | null): number {
   if (species === "ajurozak" && skillName === "アジュロラッシュ") return 5;
   if (species === "urshifu-rapid-gigantamax" && skillName === "キョダイレンゲキ") return 3;
+  if (species === "urshifu-rapid" && skillName === "すいりゅうれんだ") return 3;
   if (species === "neji" && skillName === "柔拳法・八卦六十四掌") return 5;
   if (skillName === "伝説の弓射") return 5;
   switch (species) {

@@ -682,6 +682,60 @@ export function urshifuCard(name) {
   };
 }
 
+
+// ウーラオス基底2形態 (player spec 2026-12-17: 召喚時に
+// いちげき／れんげきから選べる). Art
+// embedded-art/urshifu-single-art.webp /
+// urshifu-rapid-art.webp. ダイキノコで各キョダイマックスへ。
+export function urshifuSingleCard(name) {
+  const base = urshifuCard(name);
+  return {
+    ...base,
+    name: "ウーラオス（いちげきのかた）",
+    epithet: "けんぽうポケモン",
+    elementId: "dark",
+    subElementId: "battle",
+    hp: 1050,
+    atk: 43,
+    spd: 38,
+    skill1Name: "あんこくきょうだ",
+    skill1Power: 270,
+    skill1Desc: "悪のオーラを纏った拳を近距離から相手1体へ叩き込む。命中した相手の能力上昇を解除する。",
+    skill1Element: "dark",
+    skill2Name: "インファイト",
+    skill2Power: 240,
+    skill2Desc: "近距離から相手1体へ全力で殴りかかる。使った後は自分のこうげきが1段階下がる。",
+    skill2Element: "battle",
+    abilityName: "ふかしのこぶし",
+    abilityDesc: "相手の被ダメージ軽減を無視して攻撃する。",
+    appearance: { ...base.appearance, species: "urshifu-single" },
+  };
+}
+export function urshifuRapidCard(name) {
+  const base = urshifuCard(name);
+  return {
+    ...base,
+    name: "ウーラオス（れんげきのかた）",
+    epithet: "けんぽうポケモン",
+    elementId: "water",
+    subElementId: "battle",
+    hp: 1020,
+    atk: 42,
+    spd: 44,
+    skill1Name: "すいりゅうれんだ",
+    skill1Power: 80,
+    skill1Desc: "水流を纏った拳を近距離から相手1体へ3回叩き込む。命中した相手に10%の確率ですくみ状態にする。",
+    skill1Element: "water",
+    skill2Name: "インファイト",
+    skill2Power: 240,
+    skill2Desc: "近距離から相手1体へ全力で殴りかかる。使った後は自分のこうげきが1段階下がる。",
+    skill2Element: "battle",
+    abilityName: "ふかしのこぶし",
+    abilityDesc: "相手の被ダメージ軽減を無視して攻撃する。",
+    appearance: { ...base.appearance, species: "urshifu-rapid" },
+  };
+}
+
 // ウーラオス（れんげきのかた・キョダイマックス） (fixed SSR,
 // player spec 2026-12-17): けんぽうポケモン, ウォータ・バトル,
 // HP1330 (pinned), こうげき45, すばやさ46. ふかしのこぶし

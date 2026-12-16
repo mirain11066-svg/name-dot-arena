@@ -1,6 +1,7 @@
-// スコアアタック lobby (rebuilt 2026-12-16): pick ONE card
+// スコアアタック lobby (rebuilt 2026-12-16): pick up to
+// THREE cards (LR at most one, player spec 2026-12-17)
 // and fight on the real CPU battle screen (battle.tsx) —
-// one ally against one enemy with infinite HP, 3 minutes
+// against one enemy with infinite HP, 3 minutes
 // on the clock, damage dealt is score, and a mission every
 // 3 rounds extends the clock by 1 minute. This file is the
 // lobby only: rules, card pick, the weekly top-100 ranking
@@ -53,10 +54,10 @@ export function ScoreAttackView({
   cards: Card[];
   playerName: string;
   onClose: () => void;
-  onStart: (card: Card, itemIds: number[]) => void;
+  onStart: (cards: Card[], itemIds: number[]) => void;
 }) {
   const queryClient = useQueryClient();
-  const [pickedId, setPickedId] = useState<number | null>(null);
+  const [pickedIds, setPickedIds] = useState<number[]>([]);
   const [pickedItemIds, setPickedItemIds] = useState<number[]>([]);
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<SortKey>("power");
@@ -109,7 +110,23 @@ export function ScoreAttackView({
     return [...filtered].sort((a, b) => key(b) - key(a));
   }, [cards, search, sort]);
 
-  const picked = cards.find((c) => c.id === pickedId) ?? null;
+  const pickedCards = pickedIds
+    .map((id) => cards.find((c) => c.id === id))
+    .filter((c): c is Card => c != null);
+  const picked = pickedCards[0] ?? null;
+  const togglePicked = (card: Card) => {
+    setPickedIds((prev) => {
+      if (prev.includes(card.id)) return prev.filter((id) => id !== card.id);
+      if (prev.length >= 3) return prev;
+      // LR (splr) は1枚まで.
+      if (
+        card.rarity === "splr" &&
+        prev.some((id) => cards.find((c) => c.id === id)?.rarity === "splr")
+      )
+        return prev;
+      return [...prev, card.id];
+    });
+  };
   const myRank = ranking.data?.rank ?? null;
   const myBest = ranking.data?.best ?? null;
 
@@ -142,10 +159,10 @@ export function ScoreAttackView({
       </div>
 
       <div className="mt-3 rounded-2xl px-4 py-3.5" style={panelStyle}>
-        <div className="score-rule-row" aria-hidden="true"><span><b>1対1</b>味方1体</span><span><b>敵HP ∞</b>倒れない</span><span><b>3分</b>ダメージ＝スコア</span><span><b>+1分</b>ミッション達成</span></div>
+        <div className="score-rule-row" aria-hidden="true"><span><b>3枚まで</b>味方3体・LR1枚まで</span><span><b>敵HP ∞</b>倒れない</span><span><b>3分</b>ダメージ＝スコア</span><span><b>+1分</b>ミッション達成</span></div>
         <ul className="flex flex-col gap-1.5 text-[14px] leading-relaxed text-[#dbe7ff]">
           <li>
-            ・味方<b className="text-white">1体</b>で、HPが<b className="text-[#ffd76a]">無限（∞）</b>の敵1体に挑むよ。敵は倒れないから、与えたダメージがそのままスコアになるんだ。
+            ・味方<b className="text-white">3枚まで</b>（LRは<b className="text-white">1枚まで</b>）で、HPが<b className="text-[#ffd76a]">無限（∞）</b>の敵1体に挑むよ。敵は倒れないから、与えたダメージがそのままスコアになるんだ。
           </li>
           <li>
             ・制限時間は<b className="text-white">3分</b>。3ラウンドごとにミッション（回復する／指定ダメージ／弱点を突く／場を変える）が出て、そのラウンドで達成すると<b className="text-[#8df5a8]">1分延長</b>！
@@ -313,7 +330,7 @@ export function ScoreAttackView({
             <div className="rounded-2xl px-4 py-5 text-center" style={panelStyle}>
               <p className="font-dot text-[16px] text-white">まだカードを持っていないよ</p>
               <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#9fb2d8]">
-                まずは召喚でカードを1枚手に入れてから挑戦しよう。
+                まずは召喚でカードを手に入れてから挑戦しよう。
               </p>
             </div>
           ) : (
@@ -369,16 +386,23 @@ export function ScoreAttackView({
                   }}
                 >
                   <p className="font-dot text-[16px] text-white">
-                    出撃：{picked.epithet} {picked.name}
-                    <span className="ml-2 text-[13px] text-[#ffd76a]">
-                      {RARITY_LABEL[picked.rarity] ?? picked.rarity}
-                    </span>
+                    出撃（{pickedCards.length}/3・LRは1枚まで）：
+                    {pickedCards.map((c) => (
+                      <span key={c.id} className="ml-2">
+                        {c.epithet} {c.name}
+                        <span className="ml-1 text-[13px] text-[#ffd76a]">
+                          {RARITY_LABEL[c.rarity] ?? c.rarity}
+                        </span>
+                      </span>
+                    ))}
                   </p>
-                  <p className="mt-1 text-[13px] leading-relaxed text-[#9fb2d8]">
-                    HP{picked.hp}・こうげき{picked.atk}・すばやさ{picked.spd}／
-                    {picked.skill1Name} {skillPowerLabel(picked.skill1Name, picked.skill1Power, picked.appearance.species ?? undefined)}・
-                    {picked.skill2Name} {skillPowerLabel(picked.skill2Name, picked.skill2Power, picked.appearance.species ?? undefined)}
-                  </p>
+                  {pickedCards.map((c) => (
+                    <p key={c.id} className="mt-1 text-[13px] leading-relaxed text-[#9fb2d8]">
+                      {c.name}：HP{c.hp}・こうげき{c.atk}・すばやさ{c.spd}／
+                      {c.skill1Name} {skillPowerLabel(c.skill1Name, c.skill1Power, c.appearance.species ?? undefined)}・
+                      {c.skill2Name} {skillPowerLabel(c.skill2Name, c.skill2Power, c.appearance.species ?? undefined)}
+                    </p>
+                  ))}
                   {cards.some((c) => c.classId === "item") ? (
                     <div className="mt-3">
                       <p className="font-dot text-[13.5px] text-[#ffe9a8]">
@@ -420,8 +444,8 @@ export function ScoreAttackView({
                   )}
                   <button
                     type="button"
-                    onClick={() => onStart(picked, pickedItemIds)}
-                    aria-label={`${picked.name}でスコアアタックを開始する`}
+                    onClick={() => onStart(pickedCards, pickedItemIds)}
+                    aria-label={`選んだ${pickedCards.length}枚でスコアアタックを開始する`}
                     className="tut-highlight font-dot mt-3 min-h-[56px] w-full rounded-2xl text-[19px] text-[#2a1c00]"
                     style={{ background: "linear-gradient(180deg,#ffe98a,#f4b92f)" }}
                   >
@@ -437,14 +461,14 @@ export function ScoreAttackView({
               ) : (
                 <div className="mt-3 grid grid-cols-3 gap-2.5 pb-2 sm:grid-cols-4 lg:grid-cols-6">
                   {monsters.map((card) => {
-                    const selected = card.id === pickedId;
+                    const selected = pickedIds.includes(card.id);
                     const color = ELEMENT_COLORS[card.elementId] ?? "#94a3b8";
                     const species = card.appearance.species ?? undefined;
                     return (
                       <button
                         key={card.id}
                         type="button"
-                        onClick={() => setPickedId(card.id)}
+                        onClick={() => togglePicked(card)}
                         aria-label={`${card.name}を選ぶ。HP${card.hp}、こうげき${card.atk}、すばやさ${card.spd}`}
                         aria-pressed={selected}
                         className="block w-full rounded-2xl text-left"

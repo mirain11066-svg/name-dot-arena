@@ -94,6 +94,14 @@ export function artShard(file: string): number {
 export function artUrl(src: string): string {
   const { artBase } = ndaConfig();
   if (!artBase || !src) return src;
+  // Embedded art ships with the Pages site itself
+  // (dist/embedded-art/, decoded from embedded-art/*.b64 at
+  // build time) precisely because it is NOT in the art pack
+  // on the art-0/art-1 branches. Rewriting it to artBase
+  // sent every post-pack illustration (Naruto fixed cards,
+  // Gigantamax forms, ダイキノコ, ...) to a stale/missing
+  // file on jsDelivr, so the new art never showed.
+  if (src.includes("embedded-art/")) return src;
   const path = src.split(/[?#]/)[0] ?? "";
   const file = path.split("/").pop() ?? "";
   // Only the Muse bundle ("assets/<name>-<8-char hash>.webp")
