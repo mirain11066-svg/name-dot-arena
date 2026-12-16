@@ -6270,6 +6270,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "jiraiya" && skillName === "火遁・蝦蟇油炎弾") return 3;
   if (species === "jiraiya-sage" && skillName === "仙法・超大玉螺旋丸") return 3;
   if (species === "naruto-berserk" && (skillName === "九尾螺旋丸" || skillName === "九尾の咆哮")) return 1;
+  if (species === "shikamaru" && skillName === "影首縛りの術") return 1;
   return skillCooldownTurns(skillName);
 }
 
@@ -6305,6 +6306,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if ((species === "sasuke" || species === "sasuke-curse2") && skillName === "火遁・豪火球の術") return "遠";
   if (species === "sasuke-curse2" && skillName === "忌まわしき千鳥") return "近";
   if (species === "sasuke-curse2" && skillName === "鳳仙火爪紅") return "遠";
+  if (species === "shikamaru" && (skillName === "影真似の術" || skillName === "影首縛りの術")) return "遠";
   if (species === "minato" && (skillName === "光輪冷菓発起旋毛自来也双式ノ丸" || skillName === "飛雷神・二の段")) return "近";
   if (species === "jiraiya" && skillName === "螺旋丸") return "近";
   if (species === "jiraiya" && skillName === "火遁・蝦蟇油炎弾") return "遠";
@@ -9018,6 +9020,9 @@ export const SKILL_RUBY: Record<string, string> = {
   "呪印状態2": "じゅいんじょうたいツー",
   "忌まわしき千鳥": "いまわしきちどり",
   "鳳仙火爪紅": "ほうせんかそうべに",
+  "天才的な頭脳": "てんさいてきなずのう",
+  "影真似の術": "かげまねのじゅつ",
+  "影首縛りの術": "かげくびしばりのじゅつ",
 };
 // Card-name ruby readings (player spec 2026-12-16).
 export const NAME_RUBY: Record<string, string> = {

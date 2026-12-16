@@ -1581,6 +1581,7 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   if (species === "deidara") return "sr";
   if (species === "sasuke") return "sr";
   if (species === "naruto") return "sr";
+  if (species === "shikamaru") return "sr";
   const s = strengthScore(c);
   if (c.classId === "item") return s >= 430 ? "sr" : "rare";
   if (s >= 625) return "splr"; // LR

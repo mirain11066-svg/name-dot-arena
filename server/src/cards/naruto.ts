@@ -49,7 +49,14 @@ export function kakashiCard(name: string): GeneratedCard {
 }
 export const SHIKAMARU_NAMES = ["奈良シカマル", "ならしかまる", "シカマル", "Shikamaru Nara", "Shikamaru"];
 export function shikamaruCard(name: string): GeneratedCard {
-  return extraFixedCard("奈良シカマル", { epithet: "影の策士", classId: "hero", elementId: "dark", subElementId: "normal", hp: 150, atk: 26, spd: 24, form: "humanoid", species: "shikamaru", skin: "#ffe0d0", hair: "#1a1a22", primary: "#3a4a2a", secondary: "#ffffff", accent: "#3a4a2a", s1: ["影縫い", 230, "dark"], s2: ["影寄せの術", 200, "dark"] });
+  // 奈良シカマル (fixed SR, player spec 2026-12-16): 二つ名
+  // 木ノ葉の頭脳派忍者, ダークネス, HP 900 (pinned),
+  // こうげき 32, すばやさ 40. Ability 天才的な頭脳: 30%
+  // chance to cut an incoming attack's damage by 30%
+  // (battle.tsx shikamaruGuard). 影真似の術 （遠・単・
+  // ダークネス, 180) drops すばやさ 1 stage; 影首縛りの術
+  // （遠・単・ダークネス, 230, CT1) drops こうげき 1 stage.
+  return extraFixedCard("奈良シカマル", { epithet: "木ノ葉の頭脳派忍者", classId: "hero", elementId: "dark", subElementId: null, hp: 900, atk: 32, spd: 40, form: "humanoid", species: "shikamaru", skin: "#ffe0d0", hair: "#1a1a22", primary: "#3a4a2a", secondary: "#ffffff", accent: "#3a4a2a", s1: ["影真似の術", 180, "dark"], d1: "影を伸ばして相手の影とつなぎ、遠距離から相手1体を攻撃する。相手のすばやさを1段階低下させる。", s2: ["影首縛りの術", 230, "dark"], d2: "影の手を相手の首へ伸ばし、遠距離から相手1体を締め上げる。相手のこうげきを1段階低下させる。使った後は1ターン使えない。", ab: ["天才的な頭脳", "相手の攻撃を受ける前に、30%の確率でその攻撃のダメージを30%軽減する。"] });
 }
 export const CHOJI_NAMES = ["秋道チョウジ", "チョウジ", "Choji Akimichi", "Choji"];
 export function chojiCard(name: string): GeneratedCard {
