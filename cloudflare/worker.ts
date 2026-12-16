@@ -478,7 +478,31 @@ function makeCtx(env: Env, origin: string, prefix: string) {
             return null;
           }
         };
+        // FLUX.2 klein only accepts multipart form input
+        // through the binding (a plain object throws and we
+        // silently fell back to square flux-1-schnell, which
+        // ignores the prompt far more). Build the form the
+        // documented way, then fall back to the object form.
+        const runKlein = async (): Promise<string | null> => {
+          try {
+            const form = new FormData();
+            form.append("prompt", prompt.slice(0, 2048));
+            form.append("width", "768");
+            form.append("height", "1075");
+            const formResponse = new Response(form);
+            const r = (await env.AI!.run(model, {
+              multipart: {
+                body: formResponse.body,
+                contentType: formResponse.headers.get("content-type"),
+              },
+            })) as { image?: string };
+            return r?.image ?? null;
+          } catch {
+            return null;
+          }
+        };
         const image =
+          (await runKlein()) ??
           (await runImage(model, {
             prompt: prompt.slice(0, 2048),
             width: 768,
