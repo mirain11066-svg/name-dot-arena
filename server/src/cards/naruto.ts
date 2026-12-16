@@ -252,9 +252,19 @@ export const HIDAN_NAMES = ["飛段", "Hidan"];
 export function hidanCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "不死の狂信者", classId: "hero", elementId: "horror", subElementId: "dark", hp: 172, atk: 30, spd: 26, form: "humanoid", species: "hidan", skin: "#ffe0d0", hair: "#c0c8d4", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["呪術・死司憑血", 260, "horror"], s2: ["三刃大鎌", 230, "dark"] });
 }
-export const KAKUZU_NAMES = ["角都", "Kakuzu"];
+export const KAKUZU_NAMES = ["角都", "かくず", "Kakuzu"];
 export function kakuzuCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "賞金稼ぎ", classId: "monster", elementId: "dark", subElementId: "earth", hp: 178, atk: 33, spd: 27, form: "humanoid", species: "kakuzu", skin: "#ffe0d0", hair: "#2a2018", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["地怨虞", 250, "dark"], s2: ["触手連打", 230, "battle"] });
+  // 角都 (fixed SSR, player spec 2026-12-16): 二つ名
+  // 暁の守銭奴, ダークネス/メタル, HP 1000 (pinned),
+  // こうげき 43, すばやさ 32. Ability 地怨虞: first
+  // time at/below half HP, spends a heart to mend 20%
+  // of max HP, once per battle (battle.tsx kakuzuOnHit
+  // + round-end sweep). 風遁・圧害 （遠・単・ウィンド,
+  // 240) drops the foe's ぼうぎょ 1 stage — there is
+  // no ぼうぎょ stat, so it lowers defStage and the foe
+  // takes more damage; 雷遁・偽暗 （遠・全体・エレキ,
+  // 130, CT2) paralyses each hit foe at 20%.
+  return extraFixedCard("角都", { epithet: "暁の守銭奴", classId: "hero", elementId: "dark", subElementId: "metal", hp: 1000, atk: 43, spd: 32, form: "humanoid", species: "kakuzu", skin: "#ffe0d0", hair: "#2a2018", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["風遁・圧害", 240, "wind"], d1: "口から強烈な風圧を放ち、遠距離から相手1体を吹き飛ばす。相手のぼうぎょを1段階低下させ、受けるダメージが増える。", s2: ["雷遁・偽暗", 130, "thunder"], d2: "胸部から雷撃を放ち、遠距離から敵全体を貫く。20%の確率で相手を麻痺状態にする。使った後は2ターン使えない。", ab: ["地怨虞", "HPが50%以下になった時、1試合に1回だけ心臓を1つ消費してHPを最大HPの20%回復する。"] });
 }
 export const KONAN_NAMES = ["小南", "Konan"];
 export function konanCard(name: string): GeneratedCard {

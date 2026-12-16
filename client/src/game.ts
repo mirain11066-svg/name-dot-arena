@@ -6274,6 +6274,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "pain" && skillName === "地爆天星") return 3;
   if (species === "zabuza" && skillName === "霧隠れの術") return 2;
   if (species === "sasori" && skillName === "赤秘技・百機の操演") return 2;
+  if (species === "kakuzu" && skillName === "雷遁・偽暗") return 2;
   return skillCooldownTurns(skillName);
 }
 
@@ -6318,6 +6319,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "zabuza" && (skillName === "水遁・水龍弾の術" || skillName === "霧隠れの術")) return "遠";
   if (species === "haku" && (skillName === "魔鏡氷晶" || skillName === "千殺水翔")) return "遠";
   if (species === "sasori" && (skillName === "傀儡の術・三代目風影" || skillName === "赤秘技・百機の操演")) return "遠";
+  if (species === "kakuzu" && (skillName === "風遁・圧害" || skillName === "雷遁・偽暗")) return "遠";
   if (species === "minato" && (skillName === "光輪冷菓発起旋毛自来也双式ノ丸" || skillName === "飛雷神・二の段")) return "近";
   if (species === "jiraiya" && skillName === "螺旋丸") return "近";
   if (species === "jiraiya" && skillName === "火遁・蝦蟇油炎弾") return "遠";
@@ -6327,6 +6329,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
 }
 
 const ALL_TARGET_SKILL_NAMES = new Set([
+  "雷遁・偽暗",
   "赤秘技・百機の操演",
   "千殺水翔",
   "霧隠れの術",
@@ -9063,6 +9066,9 @@ export const SKILL_RUBY: Record<string, string> = {
   "人傀儡": "ひとかいらい",
   "傀儡の術・三代目風影": "くぐつのじゅつ・さんだいめかぜかげ",
   "赤秘技・百機の操演": "あかひぎ・ひゃっきのそうえん",
+  "地怨虞": "じおんぐ",
+  "風遁・圧害": "ふうとん・あつがい",
+  "雷遁・偽暗": "らいとん・ぎあん",
 };
 // Card-name ruby readings (player spec 2026-12-16).
 export const NAME_RUBY: Record<string, string> = {
@@ -9082,6 +9088,7 @@ export const NAME_RUBY: Record<string, string> = {
   "桃地再不斬": "ももち ざぶざ",
   "白（NARUTO）": "はく（NARUTO）",
   "赤砂のサソリ": "あかすなのさそり",
+  "角都": "かくず",
 };
 export function nameRubyOf(name: string): string | null {
   return NAME_RUBY[name] ?? null;
