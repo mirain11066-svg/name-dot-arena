@@ -5,15 +5,17 @@
 // この作品のカードも常に対戦に反映される。
 import { extraFixedCard } from "../card-core";
 import { ALIAS_CANONICAL } from "./alias-register";
-import { NK_ADMI_NAMES, NK_ANIS_NAMES, NK_BRID_NAMES, NK_CENTI_NAMES, NK_DELTA_NAMES, NK_EMA_NAMES,
-  NK_EUNHWA_NAMES, NK_HARRAN_NAMES, NK_ISABEL_NAMES, NK_JULIA_NAMES, NK_LITER_NAMES,
-  NK_MIHARA_NAMES, NK_MIRANDA_NAMES, NK_MODERNIA_NAMES, NK_NEON_NAMES, NK_NOAH_NAMES,
-  NK_POLI_NAMES, NK_PRIVATY_NAMES, NK_RAPI_NAMES, NK_RAPUNZEL_NAMES, NK_SCARLET_NAMES,
-  NK_SIGNAL_NAMES, NK_SNOWWHITE_NAMES, NK_SOLIN_NAMES, NK_YUNI_NAMES, nkadmiCard, nkanisCard,
-  nkbridCard, nkcentiCard, nkdeltaCard, nkemaCard, nkharranCard, nkisabelCard, nkjuliaCard,
-  nkliterCard, nkmiharaCard, nkmirandaCard, nkmoderniaCard, nkneonCard, nknoahCard, nkpoliCard,
-  nkprivatyCard, nkrapiCard, nkrapunzelCard, nkscarletCard, nksignalCard, nksnowwhiteCard,
-  nksolinCard, nkyuniCard } from "./fixed-cards-5";
+import {
+NK_ADMI_NAMES, NK_ANIS_NAMES, NK_BRID_NAMES, NK_CENTI_NAMES, NK_DELTA_NAMES, NK_EMA_NAMES,
+NK_EUNHWA_NAMES, NK_HARRAN_NAMES, NK_ISABEL_NAMES, NK_JULIA_NAMES, NK_LITER_NAMES,
+NK_MIHARA_NAMES, NK_MIRANDA_NAMES, NK_MODERNIA_NAMES, NK_NEON_NAMES, NK_NOAH_NAMES,
+NK_POLI_NAMES, NK_PRIVATY_NAMES, NK_RAPI_NAMES, NK_RAPUNZEL_NAMES, NK_SCARLET_NAMES,
+NK_SIGNAL_NAMES, NK_SNOWWHITE_NAMES, NK_SOLIN_NAMES, NK_YUNI_NAMES, nkadmiCard, nkanisCard,
+nkbridCard, nkcentiCard, nkdeltaCard, nkemaCard, nkharranCard, nkisabelCard, nkjuliaCard,
+nkliterCard, nkmiharaCard, nkmirandaCard, nkmoderniaCard, nkneonCard, nknoahCard, nkpoliCard,
+nkprivatyCard, nkrapiCard, nkrapunzelCard, nkscarletCard, nksignalCard, nksnowwhiteCard,
+nksolinCard, nkyuniCard
+} from "./fixed-cards-5";
 
 export function nkeunhwaCard(name) {
   return extraFixedCard(name, { epithet: "アブソルートの鬼教官", classId: "ranger", elementId: "ice", subElementId: "battle", hp: 168, atk: 30, spd: 28, form: "humanoid", species: "nkeunhwa", skin: "#ffe0d0", hair: "#e8e4da", primary: "#23232e", secondary: "#8a2a2a", accent: "#7cc7ff", s1: ["ウンファの冷徹射撃", 250, "ice"], s2: ["規律の平手打ち", 195, "battle"], d1: "冷徹に狙撃する遠距離攻撃", d2: "平手打ちの近距離攻撃" });

@@ -5,9 +5,11 @@
 // この作品のカードも常に対戦に反映される。
 import { extraFixedCard } from "../card-core";
 import type { GeneratedCard } from "../card-core";
-import { B104_0_NAMES, B104_1_NAMES, B104_2_NAMES, B104_3_NAMES, B104_4_NAMES, B104_5_NAMES,
-  B104_6_NAMES, B104_7_NAMES, B104_8_NAMES, b104_0Card, b104_1Card, b104_2Card, b104_3Card,
-  b104_4Card, b104_5Card, b104_6Card, b104_7Card, b104_8Card } from "./batch-076-2";
+import {
+B104_0_NAMES, B104_1_NAMES, B104_2_NAMES, B104_3_NAMES, B104_4_NAMES, B104_5_NAMES,
+B104_6_NAMES, B104_7_NAMES, B104_8_NAMES, b104_0Card, b104_1Card, b104_2Card, b104_3Card,
+b104_4Card, b104_5Card, b104_6Card, b104_7Card, b104_8Card
+} from "./batch-076-2";
 
 export const B104_9_NAMES = ["保登ちよこ", "ほとちよこ", "ホトチヨコ", "保登母", "ほとはは", "ホトハハ", "ココアの母", "ここあのはは", "保登ちよこ（ご注文はうさぎですか？）", "保登母（ご注文はうさぎですか？）"];
 export function b104_9Card(name: string): GeneratedCard {

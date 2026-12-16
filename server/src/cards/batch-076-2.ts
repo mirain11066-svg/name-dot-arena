@@ -5,12 +5,14 @@
 // この作品のカードも常に対戦に反映される。
 import { extraFixedCard } from "../card-core";
 import type { GeneratedCard } from "../card-core";
-import { MSHABEL_NAMES, MSHABYSS_NAMES, MSHCELL_NAMES, MSHDELISASTER_NAMES, MSHDOOM_NAMES,
-  MSHDOT_NAMES, MSHEPIDEM_NAMES, MSHFAMIN_NAMES, MSHFINN_NAMES, MSHINNOCENT_NAMES, MSHKALDO_NAMES,
-  MSHLANCE_NAMES, MSHLEMON_NAMES, MSHMARGARETTE_NAMES, MSHMASH_NAMES, MSHRAYNE_NAMES,
-  MSHWAHLBERG_NAMES, mshabelCard, mshabyssCard, mshcellCard, mshdelisasterCard, mshdoomCard,
-  mshdotCard, mshepidemCard, mshfaminCard, mshfinnCard, mshinnocentCard, mshkaldoCard,
-  mshlanceCard, mshlemonCard, mshmargaretteCard, mshmashCard, mshrayneCard, mshwahlbergCard } from "./batch-076";
+import {
+MSHABEL_NAMES, MSHABYSS_NAMES, MSHCELL_NAMES, MSHDELISASTER_NAMES, MSHDOOM_NAMES,
+MSHDOT_NAMES, MSHEPIDEM_NAMES, MSHFAMIN_NAMES, MSHFINN_NAMES, MSHINNOCENT_NAMES, MSHKALDO_NAMES,
+MSHLANCE_NAMES, MSHLEMON_NAMES, MSHMARGARETTE_NAMES, MSHMASH_NAMES, MSHRAYNE_NAMES,
+MSHWAHLBERG_NAMES, mshabelCard, mshabyssCard, mshcellCard, mshdelisasterCard, mshdoomCard,
+mshdotCard, mshepidemCard, mshfaminCard, mshfinnCard, mshinnocentCard, mshkaldoCard,
+mshlanceCard, mshlemonCard, mshmargaretteCard, mshmashCard, mshrayneCard, mshwahlbergCard
+} from "./batch-076";
 
 export const MSHGROSS_NAMES = ["グロス", "ぐろす", "グロス（マッシュル）", "マッシュルのグロス"];
 export function mshgrossCard(name: string): GeneratedCard {

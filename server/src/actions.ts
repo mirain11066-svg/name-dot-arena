@@ -2832,10 +2832,10 @@ export const Actions = {
 
   setPlayerProfile: defineAction({
     description:
-      "Saves the player's own in-game name and chosen avatar type (m01-m30 / f01-f30), decided name-first then avatar on first launch and changeable any time afterwards; persisted on the profile row.",
+      "Saves the player's own in-game name and chosen avatar type (m01-m50 / f01-f50), decided name-first then avatar on first launch and changeable any time afterwards; persisted on the profile row.",
     request: z.object({
       name: z.string().trim().min(1).max(12),
-      avatarId: z.string().regex(/^[mf](0[1-9]|[12][0-9]|30)$/),
+      avatarId: z.string().regex(/^[mf](0[1-9]|[1-4][0-9]|50)$/),
     }),
     response: z.object({
       playerName: z.string(),
