@@ -146,7 +146,13 @@ export function nejiCard(name: string): GeneratedCard {
 }
 export const LEE_NAMES = ["ロック・リー", "ろっくりー", "ロックリー", "リー", "Rock Lee", "Lee"];
 export function leeCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "努力の天才", classId: "hero", elementId: "battle", subElementId: "flame", hp: 160, atk: 32, spd: 35, form: "humanoid", species: "lee", skin: "#ffe0d0", hair: "#1a1a22", primary: "#2e7d32", secondary: "#ffffff", accent: "#2e7d32", s1: ["木ノ葉旋風", 240, "battle"], s2: ["八門遁甲", 280, "flame"] });
+  // ロック・リー (fixed SR, player spec 2026-12-17):
+  // 木ノ葉の碧い野獣, バトル・ブレイブ, HP 920
+  // (pinned), こうげき 38, すばやさ 48. 八門遁甲
+  // transform form spec pending — base only for now.
+  // 木ノ葉旋風 30% すくみ; 裏蓮華 CT1 costs 10% of
+  // max HP (battle.tsx leeOnHit).
+  return extraFixedCard("ロック・リー", { epithet: "木ノ葉の碧い野獣", classId: "hero", elementId: "battle", subElementId: "brave", hp: 920, atk: 38, spd: 48, form: "humanoid", species: "lee", skin: "#ffe0d0", hair: "#1a1a22", primary: "#2e7d32", secondary: "#ffffff", accent: "#2e7d32", s1: ["木ノ葉旋風", 230, "battle"], d1: "鋭い回し蹴りを近距離から相手1体に叩き込む。30%の確率で相手をすくみ状態にする。", s2: ["裏蓮華", 260, "battle"], d2: "相手を蹴り上げて近距離から地面へ叩きつける。自身のHPが最大HPの10%減少する。使った後は1ターン使えない。", ab: ["八門遁甲", "HPが50%以下になった時、1試合に1回だけ八門遁甲・驚門に変身する。変身後のHPは残りHPを引き継ぐ。"] });
 }
 export const TENTEN_NAMES = ["テンテン", "Tenten"];
 export function tentenCard(name: string): GeneratedCard {

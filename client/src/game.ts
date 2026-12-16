@@ -6294,6 +6294,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "hiruzen" && skillName === "屍鬼封尽") return 3;
   if (species === "danzo" && skillName === "裏四象封印") return 3;
   if (species === "kiba" && skillName === "牙狼牙") return 1;
+  if (species === "lee" && skillName === "裏蓮華") return 1;
   return skillCooldownTurns(skillName);
 }
 
@@ -6363,6 +6364,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "hiruzen" && skillName === "屍鬼封尽") return "近";
   if (species === "danzo" && (skillName === "風遁・真空連波" || skillName === "裏四象封印")) return "遠";
   if (species === "kiba" && (skillName === "牙通牙" || skillName === "牙狼牙")) return "近";
+  if (species === "lee" && (skillName === "木ノ葉旋風" || skillName === "裏蓮華")) return "近";
   if (species === "minato" && (skillName === "光輪冷菓発起旋毛自来也双式ノ丸" || skillName === "飛雷神・二の段")) return "近";
   if (species === "jiraiya" && skillName === "螺旋丸") return "近";
   if (species === "jiraiya" && skillName === "火遁・蝦蟇油炎弾") return "遠";
@@ -9183,6 +9185,9 @@ export const SKILL_RUBY: Record<string, string> = {
   "獣人分身": "じゅうじんぶんしん",
   "牙通牙": "がつうが",
   "牙狼牙": "がろうが",
+  "八門遁甲": "はちもんとんこう",
+  "木ノ葉旋風": "このはせんぷう",
+  "裏蓮華": "うられんげ",
 };
 // Card-name ruby readings (player spec 2026-12-16).
 export const NAME_RUBY: Record<string, string> = {
