@@ -6591,3 +6591,21 @@ button:focus-visible, input:focus-visible, [role="radio"]:focus-visible {
     padding: 2px 1px !important; line-height: 1.2; white-space: nowrap;
   }
 }
+
+/* ===== Gacha dial is actually turnable (2026-12-17) =====
+   The pulsing dial ring looked tappable but did nothing.
+   It is now a real button: with a name typed it pulls the
+   gacha (same path as サモンする, energy/error handling
+   included); with no name it focuses the name field. */
+.gacha-dial-btn {
+  pointer-events: auto; background: transparent; padding: 0;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.gacha-dial-btn:active { filter: brightness(1.35); }
+.gacha-dial-btn:focus-visible {
+  outline: 3px solid #e8a91c; outline-offset: 3px; opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gacha-dial-btn { animation: none !important; opacity: .8; }
+}

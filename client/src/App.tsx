@@ -1721,7 +1721,17 @@ function SummonView({
                   The typed name already glows as an orb above
                   the slot, so 「名前を込める」 reads before the
                   button is even pressed. */}
-              <span className="gacha-dial-hint" aria-hidden="true" />
+              {mode === "name" && (
+                <button
+                  type="button"
+                  className="gacha-dial-hint gacha-dial-btn"
+                  aria-label={name.trim() ? `ダイヤルを回して「${name.trim()}」をサモンする` : "名前を入力する"}
+                  onClick={() => {
+                    if (name.trim()) void submit();
+                    else document.getElementById("summon-name")?.focus();
+                  }}
+                />
+              )}
               {name.trim() ? (
                 <span className="gacha-idle-orb font-dot" aria-hidden="true">
                   {name.trim()}
