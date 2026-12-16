@@ -153,9 +153,9 @@ export const ASUMA_NAMES = ["猿飛アスマ", "アスマ", "Asuma Sarutobi", "A
 export function asumaCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "守護忍十二士", classId: "hero", elementId: "wind", subElementId: "flame", hp: 172, atk: 31, spd: 27, form: "humanoid", species: "asuma", skin: "#ffe0d0", hair: "#1a1a22", primary: "#3a4a2a", secondary: "#ffffff", accent: "#3a4a2a", s1: ["チャクラ刀", 240, "wind"], s2: ["灰積焼", 230, "flame"] });
 }
-export const KURENAI_NAMES = ["夕日紅", "紅", "Kurenai Yuhi", "Kurenai"];
+export const KURENAI_NAMES = ["夕日紅", "ゆうひくれない", "紅", "Kurenai Yuhi", "Kurenai"];
 export function kurenaiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "幻術師", classId: "mage", elementId: "faker", subElementId: "dark", hp: 150, atk: 27, spd: 25, form: "humanoid", species: "kurenai", skin: "#ffe0d0", hair: "#1a1a22", primary: "#8a2a2a", secondary: "#ffffff", accent: "#8a2a2a", s1: ["魔幻・樹縛殺", 240, "faker"], s2: ["幻術返し", 210, "faker"] });
+  return extraFixedCard("夕日紅", { epithet: "幻術師", classId: "mage", elementId: "faker", subElementId: "dark", hp: 150, atk: 27, spd: 25, form: "humanoid", species: "kurenai", skin: "#ffe0d0", hair: "#1a1a22", primary: "#8a2a2a", secondary: "#ffffff", accent: "#8a2a2a", s1: ["魔幻・樹縛殺", 240, "faker"], s2: ["幻術返し", 210, "faker"] });
 }
 export const JIRAIYA_NAMES = ["自来也", "じらいや", "Jiraiya"];
 export function jiraiyaCard(name: string): GeneratedCard {
