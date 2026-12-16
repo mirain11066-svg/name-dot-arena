@@ -840,7 +840,7 @@ KUBFU_NAMES, LITTEN_NAMES, LUNALA_NAMES, LURANTIS_NAMES, LYCANROCDUSK_NAMES,
 LYCANROCMIDDAY_NAMES, LYCANROCMIDNIGHT_NAMES, MAGEARNA_NAMES, MAREANIE_NAMES, MARSHADOW_NAMES,
 MILCERY_NAMES, MINIOR_NAMES, MORELULL_NAMES, MORGREM_NAMES, MORPEKO_NAMES, MRRIME_NAMES,
 MUDBRAY_NAMES, MUDSDALE_NAMES, NECROZMA_NAMES, NICKIT_NAMES, NIHILEGO_NAMES, ORANGURU_NAMES,
-ORBEETLE_NAMES, ORBEETLE_GMAX_NAMES, DREDNAW_GMAX_NAMES, COALOSSAL_GMAX_NAMES, FLAPPLE_GMAX_NAMES, APPLETUN_GMAX_NAMES, ORICORIO_NAMES, PALOSSAND_NAMES, PASSIMIAN_NAMES, PERRSERKER_NAMES,
+ORBEETLE_NAMES, ORBEETLE_GMAX_NAMES, DREDNAW_GMAX_NAMES, COALOSSAL_GMAX_NAMES, FLAPPLE_GMAX_NAMES, APPLETUN_GMAX_NAMES, SANDACONDA_GMAX_NAMES, ORICORIO_NAMES, PALOSSAND_NAMES, PASSIMIAN_NAMES, PERRSERKER_NAMES,
 PHEROMOSA_NAMES, PIKIPEK_NAMES, PINCURCHIN_NAMES, POLTEAGEIST_NAMES, POPPLIO_NAMES,
 PRIMARINA_NAMES, PYUKUMUKU_NAMES, RABOOT_NAMES, RIBOMBEE_NAMES, RILLABOOM_NAMES, RILLABOOM_GMAX_NAMES, ROCKRUFF_NAMES,
 ROLYCOLY_NAMES, ROOKIDEE_NAMES, SALANDIT_NAMES, SALAZZLE_NAMES, SANDACONDA_NAMES,
@@ -882,7 +882,7 @@ import {
 alcremieCard, appletunCard, appletunGigantamaxCard, arrokudaCard, barraskewdaCard, centiskorchCard, clobbopusCard,
 cramorantCard, cursolaCard, falinksCard, frosmothCard, grapploctCard, grimmsnarlCard,
 hatennaCard, hattereneCard, hattremCard, impidimpCard, milceryCard, morgremCard, mrrimeCard,
-perrserkerCard, pincurchinCard, polteageistCard, sandacondaCard, silicobraCard, sinisteaCard,
+perrserkerCard, pincurchinCard, polteageistCard, sandacondaCard, sandacondaGigantamaxCard, silicobraCard, sinisteaCard,
 sirfetchdCard, sizzlipedeCard, snomCard, toxelCard, toxtricityCard
 } from "./cards/pokemon-35";
 import {
@@ -2421,6 +2421,8 @@ function generateFromNameInner(rawName) {
     return appletunCard(name);
   if (SILICOBRA_NAMES.includes(name))
     return silicobraCard(name);
+  if (SANDACONDA_GMAX_NAMES.includes(name))
+    return sandacondaGigantamaxCard(name);
   if (SANDACONDA_NAMES.includes(name))
     return sandacondaCard(name);
   if (CRAMORANT_NAMES.includes(name))
@@ -6741,6 +6743,7 @@ function remapHpForBalance(card) {
     "coalossal-gigantamax": 1370,
     "flapple-gigantamax": 1260,
     "appletun-gigantamax": 1330,
+    "sandaconda-gigantamax": 1320,
   };
   if (GMAX_HP_PIN[species] != null)
     return { ...card, hp: GMAX_HP_PIN[species] };

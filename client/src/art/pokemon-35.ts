@@ -5,6 +5,7 @@ import appletunArt from "../assets/appletun-art.webp";
 import appletunGigantamaxArt from "../assets/appletun-gigantamax-art.webp";
 import silicobraArt from "../assets/silicobra-art.webp";
 import sandacondaArt from "../assets/sandaconda-art.webp";
+import sandacondaGigantamaxArt from "../assets/sandaconda-gigantamax-art.webp";
 import cramorantArt from "../assets/cramorant-art.webp";
 import arrokudaArt from "../assets/arrokuda-art.webp";
 import barraskewdaArt from "../assets/barraskewda-art.webp";
@@ -38,6 +39,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   "appletun-gigantamax": { src: appletunGigantamaxArt, objectPosition: "50% 50%" },
   silicobra: { src: silicobraArt, objectPosition: "50% 50%" },
   sandaconda: { src: sandacondaArt, objectPosition: "50% 50%" },
+  "sandaconda-gigantamax": { src: sandacondaGigantamaxArt, objectPosition: "50% 50%" },
   cramorant: { src: cramorantArt, objectPosition: "50% 50%" },
   arrokuda: { src: arrokudaArt, objectPosition: "50% 50%" },
   barraskewda: { src: barraskewdaArt, objectPosition: "50% 50%" },

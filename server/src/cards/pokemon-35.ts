@@ -154,6 +154,36 @@ export function sandacondaCard(name) {
     scene: { bgTop: "#4a3410", bgBottom: "#170f04", pattern: "rings", effect: "motes", effectColor: "#e8c85a" }
   };
 }
+// サダイジャ（キョダイマックス） (fixed SR, player spec 2026-12-17):
+// すなへびポケモン, グラウンド, HP1320 (pinned),
+// こうげき38, すばやさ28. すなはき (battle.tsx riders).
+// Also ダイキノコ on サダイジャ (game.ts sandacondaGigantamaxForm).
+// Art embedded-art/sandaconda-gigantamax-art.webp.
+export function sandacondaGigantamaxCard(name) {
+  const base = sandacondaCard(name);
+  return {
+    ...base,
+    name: "サダイジャ（キョダイマックス）",
+    epithet: "すなへびポケモン",
+    elementId: "earth",
+    subElementId: null,
+    hp: 1320,
+    atk: 38,
+    spd: 28,
+    skill1Name: "キョダイサジン",
+    skill1Power: 250,
+    skill1Desc: "巨大な砂の渦を遠距離から相手1体へ巻き起こす。命中した相手に30%の確率で拘束状態にする。",
+    skill1Element: "earth",
+    skill2Name: "ダイアース",
+    skill2Power: 130,
+    skill2Desc: "大地の力を遠距離から敵全体へ放つ。命中した相手のこうげきを30%の確率で1段階低下させる。使った後は2ターン使えない。",
+    skill2Element: "earth",
+    abilityName: "すなはき",
+    abilityDesc: "攻撃を受けた時、30%の確率で相手のすばやさを1段階低下させる。",
+    appearance: { ...base.appearance, species: "sandaconda-gigantamax" },
+  };
+}
+
 export function cramorantCard(name) {
   return {
     name,
