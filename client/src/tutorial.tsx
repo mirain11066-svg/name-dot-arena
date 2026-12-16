@@ -43,6 +43,7 @@ import { playTypeBlip } from "./audio";
 import practiceSlimeArt from "./assets/slime-art.webp";
 import practiceJibanyanArt from "./assets/jibanyan-art.webp";
 import practiceKirbyArt from "./assets/kirby-art.webp";
+import castleTownBg from "./assets/castle-town-bg.webp";
 
 const FIELDS = actionFields<typeof Actions>();
 
@@ -91,10 +92,17 @@ function markTutorial(kind: TutorialKind, mark: TutorialMark) {
 
 const panelStyle = {
   background:
-    "linear-gradient(180deg, rgba(18,24,54,0.97) 0%, rgba(8,11,28,0.97) 100%)",
-  border: "1px solid #3a4a8f",
+    "radial-gradient(rgba(138,106,36,0.10) 1px, transparent 1.4px) 0 0 / 9px 9px, linear-gradient(180deg, rgba(255,253,244,0.98) 0%, rgba(247,234,208,0.98) 70%, rgba(238,220,174,0.98) 100%)",
+  border: "3px solid #b98d2f",
   boxShadow:
-    "0 12px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(160,190,255,0.25)",
+    "0 12px 32px rgba(80,55,0,0.35), inset 0 0 0 2px rgba(255,255,255,0.8), inset 0 -8px 16px rgba(140,100,20,0.18)",
+} as const;
+
+const tutScreenStyle = {
+  backgroundImage: `linear-gradient(180deg, rgba(255,255,255,0.18), rgba(255,246,221,0.28) 55%, rgba(243,229,189,0.72)), url(${castleTownBg})`,
+  backgroundSize: "cover",
+  backgroundPosition: "center 38%",
+  imageRendering: "pixelated",
 } as const;
 
 // The bouncing arrow that points at the control to tap
@@ -177,7 +185,7 @@ function GuideBubble({ text }: { text: string }) {
         className="tut-speech relative min-w-0 flex-1 px-4 py-3 text-left"
       >
         <span aria-hidden="true" className="tut-speech-tail" />
-        <span className="font-dot block min-h-[44px] text-[14.5px] leading-relaxed text-white sm:text-[15.5px]" style={{ textShadow: "2px 2px 0 #000" }}>
+        <span className="font-dot block min-h-[44px] text-[14.5px] leading-relaxed text-[#3a2c08] sm:text-[15.5px]">
           {text.slice(0, shown)}
           {!done && <span aria-hidden="true" className="tut-caret">▌</span>}
         </span>
@@ -196,8 +204,8 @@ function StepDots({ total, current }: { total: number; current: number }) {
           className="h-[8px] rounded-full transition-all duration-300"
           style={{
             width: i === current ? 34 : 14,
-            background: i <= current ? "#38bdf8" : "#26336b",
-            boxShadow: i <= current ? "0 0 10px rgba(56,189,248,0.8)" : "none",
+            background: i <= current ? "linear-gradient(90deg,#f4b92f,#ffd76a)" : "rgba(255,253,244,0.75)",
+            boxShadow: i <= current ? "0 0 10px rgba(244,185,47,0.85), inset 0 1px 0 #fff" : "inset 0 0 0 1px #b98d2f",
           }}
         />
       ))}
@@ -233,13 +241,12 @@ function Shell({
   return (
     <div
       ref={scrollRef}
-      className="fixed inset-0 z-[70] overflow-y-auto"
+      className="tut-screen fixed inset-0 z-[70] overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-label={title}
       style={{
-        background:
-          "radial-gradient(ellipse 90% 55% at 50% 0%, rgba(56,189,248,0.22), transparent 65%), linear-gradient(180deg, #0b1230 0%, #070b1a 70%)",
+        ...tutScreenStyle,
         paddingTop: "calc(var(--shell-top, 0px) + 10px)",
         paddingBottom: "calc(var(--shell-bottom, 0px) + 20px)",
         touchAction: "pan-y",
@@ -250,17 +257,17 @@ function Shell({
           className="sticky top-0 z-30 -mx-1 px-1 pb-2 pt-1"
           style={{
             background:
-              "linear-gradient(180deg, rgba(7,11,26,0.96) 78%, rgba(7,11,26,0))",
+              "linear-gradient(180deg, rgba(255,246,221,0.96) 78%, rgba(255,246,221,0))",
           }}
         >
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="font-dot text-[11px] tracking-[0.3em] text-[#7dd3fc]">
+              <p className="font-dot text-[11px] font-bold tracking-[0.3em] text-[#8a5a00]">
                 チュートリアル {step + 1} / {steps}
               </p>
               <h2
-                className="font-dot truncate text-[21px] leading-tight text-white sm:text-[27px]"
-                style={{ textShadow: "0 3px 0 rgba(0,0,0,0.55), 0 0 18px rgba(56,189,248,0.55)" }}
+                className="font-dot truncate text-[21px] leading-tight text-[#3a2c08] sm:text-[27px]"
+                style={{ textShadow: "0 2px 0 #fff, 0 4px 10px rgba(80,55,0,0.35)" }}
               >
                 {title}
               </h2>
@@ -269,8 +276,8 @@ function Shell({
               type="button"
               onClick={onSkip}
               aria-label={`${title}を${skipLabel}`}
-              className="font-dot min-h-[42px] shrink-0 rounded-full px-4 text-[13px] text-[#cfe0ff]"
-              style={{ background: "rgba(10,15,34,0.92)", border: "1px solid #26336b" }}
+              className="font-dot min-h-[42px] shrink-0 rounded-full px-4 text-[13px] text-[#4a3a14]"
+              style={{ background: "rgba(255,253,244,0.94)", border: "1px solid #b98d2f" }}
             >
               {skipLabel}
             </button>
@@ -299,25 +306,24 @@ export function TutorialWelcome({
 }) {
   return (
     <div
-      className="fixed inset-0 z-[70] overflow-y-auto"
+      className="tut-screen fixed inset-0 z-[70] overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-label="チュートリアルの案内"
       style={{
-        background:
-          "radial-gradient(ellipse 90% 55% at 50% 0%, rgba(56,189,248,0.25), transparent 65%), linear-gradient(180deg, #0b1230 0%, #070b1a 70%)",
+        ...tutScreenStyle,
         paddingTop: "calc(var(--shell-top, 0px) + 22px)",
         paddingBottom: "calc(var(--shell-bottom, 0px) + 22px)",
         touchAction: "pan-y",
       }}
     >
       <div className="mx-auto w-full max-w-xl px-4">
-        <p className="font-dot text-center text-[12px] tracking-[0.35em] text-[#7dd3fc]">
+        <p className="font-dot text-center text-[12px] font-bold tracking-[0.35em] text-[#8a5a00]">
           ようこそ
         </p>
         <h2
-          className="font-dot mt-1 text-center text-[28px] leading-tight text-white sm:text-[34px]"
-          style={{ textShadow: "0 3px 0 rgba(0,0,0,0.55), 0 0 20px rgba(56,189,248,0.6)" }}
+          className="font-dot mt-1 text-center text-[28px] leading-tight text-[#3a2c08] sm:text-[34px]"
+          style={{ textShadow: "0 2px 0 #fff, 0 4px 12px rgba(80,55,0,0.4)" }}
         >
           ネームドットアリーナへ！
         </h2>
@@ -333,13 +339,13 @@ export function TutorialWelcome({
             className="tut-highlight w-full rounded-2xl px-4 py-4 text-left"
             style={{
               ...panelStyle,
-              border: "1.5px solid #38bdf8",
+              border: "3px solid #e8a91c",
             }}
           >
-            <span className="font-dot block text-[19px] text-white">
+            <span className="font-dot block text-[19px] text-[#3a2c08]">
               1. サモンチュートリアル
             </span>
-            <span className="mt-1 block text-[13px] leading-relaxed text-[#9fb2d8]">
+            <span className="mt-1 block text-[13px] leading-relaxed text-[#6b5a35]">
               名前を入力して本当に1枚サモンし、カードの見方（HP・わざ・属性など）を1つずつ覚えるよ。
             </span>
           </button>
@@ -350,10 +356,10 @@ export function TutorialWelcome({
             className="w-full rounded-2xl px-4 py-4 text-left"
             style={panelStyle}
           >
-            <span className="font-dot block text-[19px] text-white">
+            <span className="font-dot block text-[19px] text-[#3a2c08]">
               2. 戦闘チュートリアル
             </span>
-            <span className="mt-1 block text-[13px] leading-relaxed text-[#9fb2d8]">
+            <span className="mt-1 block text-[13px] leading-relaxed text-[#6b5a35]">
               デッキ編成から、わざ選択・狙い・ラウンド・勝敗まで練習バトルで覚えるよ。
             </span>
           </button>
@@ -361,13 +367,13 @@ export function TutorialWelcome({
             type="button"
             onClick={onSkip}
             aria-label="チュートリアルをスキップしてゲームをはじめる"
-            className="font-dot min-h-[48px] w-full rounded-xl text-[15px] text-[#9fb2d8]"
-            style={{ background: "rgba(16,23,54,0.85)", border: "1px solid #26336b" }}
+            className="font-dot min-h-[48px] w-full rounded-xl text-[15px] text-[#6b5a35]"
+            style={{ background: "rgba(255,253,244,0.92)", border: "1px solid #b98d2f" }}
           >
             スキップしてはじめる
           </button>
-          <p className="text-center text-[12px] text-[#7d8db0]">
-            あとから下の「その他」→「チュートリアル」でいつでも見直せるよ。
+          <p className="text-center text-[12px] text-[#6b5a35]">
+            あとからフレンド→「チュートリアル」でいつでも見直せるよ。
           </p>
         </div>
       </div>
@@ -595,7 +601,7 @@ function CardReading({
       <div className="min-w-0">
         <div className="rounded-2xl px-4 py-3.5" style={panelStyle}>
           <div className="flex items-baseline justify-between gap-3">
-            <h3 className="font-dot text-[19px] text-white">
+            <h3 className="font-dot text-[19px] text-[#3a2c08]">
               {index + 1}. {part.label}
             </h3>
             <span className="font-dot shrink-0 text-[13px] text-[#7dd3fc]">
@@ -605,7 +611,7 @@ function CardReading({
           <p className="font-dot mt-1 break-words text-[15px] text-[#ffd76a]">
             {part.value}
           </p>
-          <p className="mt-2 text-[14.5px] leading-relaxed text-[#dbe7ff]">
+          <p className="mt-2 text-[14.5px] leading-relaxed text-[#4a3a14]">
             {part.text}
           </p>
           <div className="mt-3.5 flex gap-2.5">
@@ -614,8 +620,8 @@ function CardReading({
               disabled={index === 0}
               onClick={() => setIndex((i) => Math.max(0, i - 1))}
               aria-label="前の説明へもどる"
-              className="font-dot min-h-[46px] flex-1 rounded-xl text-[15px] text-[#cfe0ff] disabled:opacity-35"
-              style={{ background: "rgba(16,23,54,0.9)", border: "1px solid #26336b" }}
+              className="font-dot min-h-[46px] flex-1 rounded-xl text-[15px] text-[#4a3a14] disabled:opacity-35"
+              style={{ background: "rgba(255,253,244,0.94)", border: "1px solid #b98d2f" }}
             >
               もどる
             </button>
@@ -655,9 +661,9 @@ function CardReading({
                       border: "1px solid #ffd76a",
                     }
                   : {
-                      background: "rgba(16,23,54,0.9)",
-                      color: "#cfe0ff",
-                      border: "1px solid #26336b",
+                      background: "rgba(255,253,244,0.94)",
+                      color: "#4a3a14",
+                      border: "1px solid #b98d2f",
                     }
               }
             >
@@ -860,14 +866,15 @@ function SummonTutorial({
             }}
             placeholder="例：ピカチュウ"
             aria-label="サモンしたい名前を入力"
-            className={`font-dot min-h-[58px] w-full rounded-2xl px-4 text-center text-[22px] text-white outline-none placeholder:text-[#5f6f96] ${trimmed ? "" : "tut-highlight"}`}
+            className={`font-dot min-h-[58px] w-full rounded-2xl px-4 text-center text-[22px] text-[#3a2c08] outline-none placeholder:text-[#a08c5a] ${trimmed ? "" : "tut-highlight"}`}
             style={{
-              background: "rgba(8,12,30,0.92)",
-              border: "1.5px solid #38bdf8",
-              caretColor: "#7dd3fc",
+              background: "linear-gradient(180deg,#fffdf4,#f7ead0)",
+              border: "3px solid #e8a91c",
+              caretColor: "#8a5a00",
+              boxShadow: "inset 0 3px 8px rgba(138,106,36,0.25), 0 6px 16px rgba(80,55,0,0.25)",
             }}
           />
-          <p className="mt-2.5 text-center text-[12.5px] leading-relaxed text-[#9fb2d8]">
+          <p className="mt-2.5 text-center text-[12.5px] leading-relaxed text-[#6b5a35]">
             有名なキャラクターはその姿で、知らない名前は名前の意味から
             オリジナルカードとして生まれるよ。
           </p>
@@ -884,8 +891,8 @@ function SummonTutorial({
                     inputRef.current?.focus();
                   }}
                   aria-label={`名前の例「${s}」を入力する`}
-                  className="font-dot min-h-[44px] rounded-full px-4 text-[14px] text-[#dbe7ff]"
-                  style={{ background: "rgba(16,23,54,0.9)", border: "1px solid #3a4a8f" }}
+                  className="font-dot min-h-[44px] rounded-full px-4 text-[14px] text-[#4a3a14]"
+                  style={{ background: "rgba(255,253,244,0.94)", border: "1px solid #b98d2f" }}
                 >
                   {s}
                 </button>
@@ -927,8 +934,8 @@ function SummonTutorial({
                   className="tut-highlight w-full rounded-2xl px-4 py-3.5 text-left"
                   style={panelStyle}
                 >
-                  <span className="font-dot block text-[17px] text-white">{c.name}</span>
-                  <span className="mt-0.5 block text-[13px] text-[#9fb2d8]">{c.work}</span>
+                  <span className="font-dot block text-[17px] text-[#3a2c08]">{c.name}</span>
+                  <span className="mt-0.5 block text-[13px] text-[#6b5a35]">{c.work}</span>
                 </button>
               ))}
               <button
@@ -938,8 +945,8 @@ function SummonTutorial({
                   setStep(0);
                 }}
                 aria-label="名前入力にもどる"
-                className="font-dot min-h-[46px] w-full rounded-xl text-[14px] text-[#cfe0ff]"
-                style={{ background: "rgba(16,23,54,0.9)", border: "1px solid #26336b" }}
+                className="font-dot min-h-[46px] w-full rounded-xl text-[14px] text-[#4a3a14]"
+                style={{ background: "rgba(255,253,244,0.94)", border: "1px solid #b98d2f" }}
               >
                 名前を入れ直す
               </button>
@@ -950,12 +957,12 @@ function SummonTutorial({
                 <MagicCircle spinning size={260} />
               </div>
               <p
-                className="font-dot mt-2 text-[20px] text-white"
+                className="font-dot mt-2 text-[20px] text-[#3a2c08]"
                 style={{ textShadow: "0 0 16px rgba(56,189,248,0.8)" }}
               >
                 「{trimmed}」をサモン中…
               </p>
-              <p className="mx-auto mt-2 max-w-md text-[13.5px] leading-relaxed text-[#9fb2d8]">
+              <p className="mx-auto mt-2 max-w-md text-[13.5px] leading-relaxed text-[#6b5a35]">
                 カードの設計とイラストを作っているよ。
                 イラストが完成するまでカードは出てこないから、少し待ってね。
               </p>
@@ -963,8 +970,8 @@ function SummonTutorial({
           ) : error ? (
             <div className="rounded-2xl px-4 py-4" style={panelStyle}>
               <p className="font-dot text-[16px] text-[#ffb4b4]">サモンできなかった…</p>
-              <p className="mt-1.5 text-[14px] leading-relaxed text-[#dbe7ff]">{error}</p>
-              <p className="mt-1.5 text-[13px] leading-relaxed text-[#9fb2d8]">
+              <p className="mt-1.5 text-[14px] leading-relaxed text-[#4a3a14]">{error}</p>
+              <p className="mt-1.5 text-[13px] leading-relaxed text-[#6b5a35]">
                 サモンエナジーが足りない場合は10分ごとに1つ回復するよ。
                 練習カードでもカードの見方は覚えられるよ。
               </p>
@@ -982,8 +989,8 @@ function SummonTutorial({
                   type="button"
                   onClick={usePractice}
                   aria-label="練習カードでカードの見方を覚える"
-                  className="font-dot min-h-[52px] w-full rounded-xl text-[15px] text-[#dbe7ff]"
-                  style={{ background: "rgba(16,23,54,0.9)", border: "1px solid #3a4a8f" }}
+                  className="font-dot min-h-[52px] w-full rounded-xl text-[15px] text-[#4a3a14]"
+                  style={{ background: "rgba(255,253,244,0.94)", border: "1px solid #b98d2f" }}
                 >
                   練習カードで見方を覚える
                 </button>
@@ -991,8 +998,8 @@ function SummonTutorial({
                   type="button"
                   onClick={() => setStep(0)}
                   aria-label="名前入力にもどる"
-                  className="font-dot min-h-[46px] w-full rounded-xl text-[14px] text-[#cfe0ff]"
-                  style={{ background: "rgba(16,23,54,0.9)", border: "1px solid #26336b" }}
+                  className="font-dot min-h-[46px] w-full rounded-xl text-[14px] text-[#4a3a14]"
+                  style={{ background: "rgba(255,253,244,0.94)", border: "1px solid #b98d2f" }}
                 >
                   名前を入れ直す
                 </button>
@@ -1025,8 +1032,8 @@ function SummonTutorial({
       {step === 3 && (
         <div className="mx-auto max-w-xl">
           <div className="rounded-2xl px-4 py-4" style={panelStyle}>
-            <h3 className="font-dot text-[18px] text-white">覚えたこと</h3>
-            <ul className="mt-2.5 flex flex-col gap-2 text-[14.5px] leading-relaxed text-[#dbe7ff]">
+            <h3 className="font-dot text-[18px] text-[#3a2c08]">覚えたこと</h3>
+            <ul className="mt-2.5 flex flex-col gap-2 text-[14.5px] leading-relaxed text-[#4a3a14]">
               <li>・名前を入れるとカードがサモンされる（同じ名前＝同じカード）</li>
               <li>・新しいサモンはサモンエナジー1つ（10分で1回復、最大50）</li>
               <li>・カードは二つ名・レアリティ・属性・HP・こうげき・すばやさ・アビリティ・わざで読む</li>
@@ -1051,8 +1058,8 @@ function SummonTutorial({
               type="button"
               onClick={onFinish}
               aria-label="サモンチュートリアルを終えてゲームにもどる"
-              className="font-dot min-h-[52px] w-full rounded-xl text-[15px] text-[#dbe7ff]"
-              style={{ background: "rgba(16,23,54,0.9)", border: "1px solid #3a4a8f" }}
+              className="font-dot min-h-[52px] w-full rounded-xl text-[15px] text-[#4a3a14]"
+              style={{ background: "rgba(255,253,244,0.94)", border: "1px solid #b98d2f" }}
             >
               ゲームにもどる
             </button>
@@ -1383,7 +1390,7 @@ function UnitTile({
             }}
           />
         </div>
-        <p className="font-dot mt-0.5 text-center text-[12px] text-[#dbe7ff]">
+        <p className="font-dot mt-0.5 text-center text-[12px] text-[#4a3a14]">
           HP {unit.hp} / {unit.maxHp}
         </p>
         <p className="text-center">
@@ -1753,7 +1760,7 @@ function BattleTutorial({
       {phase === "deck" && (
         <div>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="font-dot text-[15px] text-white">
+            <p className="font-dot text-[15px] text-[#3a2c08]">
               選択中 {picked.length} / 3
               {splrCount > 0 && (
                 <span className="ml-2 text-[12.5px] text-[#ffd76a]">LR（SPLR）{splrCount} / 1</span>
@@ -1773,8 +1780,8 @@ function BattleTutorial({
                 setPicked(auto);
               }}
               aria-label="おすすめの3枚を自動で選ぶ"
-              className="font-dot min-h-[42px] rounded-full px-4 text-[13px] text-[#dbe7ff]"
-              style={{ background: "rgba(16,23,54,0.9)", border: "1px solid #3a4a8f" }}
+              className="font-dot min-h-[42px] rounded-full px-4 text-[13px] text-[#4a3a14]"
+              style={{ background: "rgba(255,253,244,0.94)", border: "1px solid #b98d2f" }}
             >
               おまかせで選ぶ
             </button>
@@ -1801,7 +1808,7 @@ function BattleTutorial({
                     order={order >= 0 ? order + 1 : undefined}
                     onTap={() => togglePick(unit)}
                   />
-                  <p className="mt-1 text-center text-[11px] leading-snug text-[#9fb2d8]">
+                  <p className="mt-1 text-center text-[11px] leading-snug text-[#6b5a35]">
                     攻{unit.atk}・速{unit.spd}
                     <br />
                     {unit.skills.map((s) => `${s.name} ${s.power}`).join(" / ")}
@@ -1832,10 +1839,10 @@ function BattleTutorial({
       {(phase === "intro" || phase === "battle") && (
         <div>
           <div className="mb-2 flex items-center justify-between">
-            <p className="font-dot text-[15px] text-white">
+            <p className="font-dot text-[15px] text-[#3a2c08]">
               ラウンド {round}
             </p>
-            <p className="text-[12.5px] text-[#9fb2d8]">
+            <p className="text-[12.5px] text-[#6b5a35]">
               相手全員のHPを0にしたら勝ち
             </p>
           </div>
@@ -1861,9 +1868,9 @@ function BattleTutorial({
             aria-hidden="true"
             className="my-3 flex items-center gap-3 text-[#5f6f96]"
           >
-            <span className="h-px flex-1" style={{ background: "#26336b" }} />
+            <span className="h-px flex-1" style={{ background: "#b98d2f" }} />
             <span className="font-dot text-[12px] tracking-[0.3em]">VS</span>
-            <span className="h-px flex-1" style={{ background: "#26336b" }} />
+            <span className="h-px flex-1" style={{ background: "#b98d2f" }} />
           </div>
           <p className="font-dot mb-1.5 text-[13px] text-[#8df5a8]">自分のチーム</p>
           <div ref={allyRowRef} className="grid grid-cols-3 gap-2.5 sm:gap-4">
@@ -1883,7 +1890,7 @@ function BattleTutorial({
           {phase === "intro" && (
             <div className="mx-auto mt-5 max-w-xl">
               <div className="rounded-2xl px-4 py-3.5" style={panelStyle}>
-                <ul className="flex flex-col gap-1.5 text-[14px] leading-relaxed text-[#dbe7ff]">
+                <ul className="flex flex-col gap-1.5 text-[14px] leading-relaxed text-[#4a3a14]">
                   <li>・カードの下のバーと数字がHP。0で倒れるよ</li>
                   <li>・味方3人分のわざと狙いを先に全部選ぶよ</li>
                   <li>・「攻撃開始」で、すばやさの高い順に行動するよ</li>
@@ -1913,11 +1920,11 @@ function BattleTutorial({
               {log.length > 0 && (
                 <div
                   className="mb-3 rounded-xl px-3.5 py-2.5"
-                  style={{ background: "rgba(8,12,30,0.85)", border: "1px solid #26336b" }}
+                  style={{ background: "rgba(255,253,244,0.94)", border: "2px solid #b98d2f" }}
                   aria-live="polite"
                 >
                   {log.map((line, i) => (
-                    <p key={i} className="text-[13px] leading-relaxed text-[#cfe0ff]">
+                    <p key={i} className="text-[13px] leading-relaxed text-[#4a3a14]">
                       {line}
                     </p>
                   ))}
@@ -1926,7 +1933,7 @@ function BattleTutorial({
 
               {!resolving && current && pendingSkill === null && (
                 <div>
-                  <p className="font-dot text-center text-[15px] text-white">
+                  <p className="font-dot text-center text-[15px] text-[#3a2c08]">
                     「{current.name}」のわざを選ぼう
                   </p>
                   <div className="mt-1 flex justify-center">
@@ -1946,12 +1953,12 @@ function BattleTutorial({
                           aria-label={`わざ「${skill.name}」を選ぶ。${skill.heal ? "回復" : "威力"}${skill.power}、${ELEMENT_NAMES[skill.element] ?? skill.element}属性、${skill.range ?? ""}${skill.scope}${onCt ? `、あと${readyAt - round}ターン使えない` : ""}`}
                           className={`rounded-2xl px-4 py-3 text-left disabled:opacity-45 ${onCt ? "" : "tut-highlight"}`}
                           style={{
-                            background: `linear-gradient(135deg, ${color}33, rgba(10,15,34,0.95) 65%)`,
-                            border: `1.5px solid ${color}`,
+                            background: `linear-gradient(135deg, ${color}33, rgba(255,253,244,0.97) 65%)`,
+                            border: `2.5px solid ${color}`,
                           }}
                         >
                           <span className="flex items-baseline justify-between gap-2">
-                            <span className="font-dot min-w-0 truncate text-[17px] text-white">
+                            <span className="font-dot min-w-0 truncate text-[17px] text-[#3a2c08]">
                               {skill.name}
                             </span>
                             <span
@@ -1964,7 +1971,7 @@ function BattleTutorial({
                               {skill.power}
                             </span>
                           </span>
-                          <span className="mt-1 flex flex-wrap items-center gap-1.5 text-[12px] text-[#dbe7ff]">
+                          <span className="mt-1 flex flex-wrap items-center gap-1.5 text-[12px] text-[#4a3a14]">
                             <ElementChip elementId={skill.element} />
                             <span className="font-dot rounded px-1.5 py-0.5" style={{ background: "rgba(0,0,0,0.5)" }}>
                               {skill.heal ? `回復・${skill.scope}` : `${skill.range}・${skill.scope}`}
@@ -1980,7 +1987,7 @@ function BattleTutorial({
                               </span>
                             )}
                           </span>
-                          <span className="mt-1 block text-[12px] text-[#9fb2d8]">
+                          <span className="mt-1 block text-[12px] text-[#6b5a35]">
                             {skill.heal
                               ? skill.scope === "全"
                                 ? "味方全員のHPを回復する"
@@ -2000,8 +2007,8 @@ function BattleTutorial({
                     type="button"
                     onClick={chooseNothing}
                     aria-label={`${current.name}は何もしない`}
-                    className="font-dot mt-2.5 min-h-[44px] w-full rounded-xl text-[13.5px] text-[#9fb2d8]"
-                    style={{ background: "rgba(16,23,54,0.85)", border: "1px solid #26336b" }}
+                    className="font-dot mt-2.5 min-h-[44px] w-full rounded-xl text-[13.5px] text-[#6b5a35]"
+                    style={{ background: "rgba(255,253,244,0.92)", border: "1px solid #b98d2f" }}
                   >
                     何もしない（本番にもあるよ）
                   </button>
@@ -2010,7 +2017,7 @@ function BattleTutorial({
 
               {!resolving && current && pending && (
                 <div className="text-center">
-                  <p className="font-dot text-[15.5px] text-white">
+                  <p className="font-dot text-[15.5px] text-[#3a2c08]">
                     「{pending.name}」の狙いをタップしてね
                   </p>
                   <button
@@ -2020,8 +2027,8 @@ function BattleTutorial({
                       scrollTo(moveRef);
                     }}
                     aria-label="わざ選択にもどる"
-                    className="font-dot mt-2.5 min-h-[46px] rounded-xl px-6 text-[14px] text-[#cfe0ff]"
-                    style={{ background: "rgba(16,23,54,0.9)", border: "1px solid #26336b" }}
+                    className="font-dot mt-2.5 min-h-[46px] rounded-xl px-6 text-[14px] text-[#4a3a14]"
+                    style={{ background: "rgba(255,253,244,0.94)", border: "1px solid #b98d2f" }}
                   >
                     わざを選び直す
                   </button>
@@ -2041,7 +2048,7 @@ function BattleTutorial({
                         (u) => u.key === choice?.targetKey,
                       );
                       return (
-                        <p key={ally.key} className="text-[14px] leading-relaxed text-[#dbe7ff]">
+                        <p key={ally.key} className="text-[14px] leading-relaxed text-[#4a3a14]">
                           {ally.name} →{" "}
                           {skill
                             ? `${skill.name}${target ? `（${target.name}）` : ""}`
@@ -2066,8 +2073,8 @@ function BattleTutorial({
                     type="button"
                     onClick={redoChoices}
                     aria-label="わざ選択を最初からやり直す"
-                    className="font-dot mt-2.5 min-h-[46px] w-full rounded-xl text-[14px] text-[#cfe0ff]"
-                    style={{ background: "rgba(16,23,54,0.9)", border: "1px solid #26336b" }}
+                    className="font-dot mt-2.5 min-h-[46px] w-full rounded-xl text-[14px] text-[#4a3a14]"
+                    style={{ background: "rgba(255,253,244,0.94)", border: "1px solid #b98d2f" }}
                   >
                     選び直す
                   </button>
@@ -2076,7 +2083,7 @@ function BattleTutorial({
 
               {resolving && (
                 <p
-                  className="font-dot py-2 text-center text-[16px] text-white"
+                  className="font-dot py-2 text-center text-[16px] text-[#3a2c08]"
                   role="status"
                   aria-live="polite"
                   style={{ textShadow: "0 0 14px rgba(56,189,248,0.7)" }}
@@ -2098,8 +2105,8 @@ function BattleTutorial({
             勝利！
           </p>
           <div className="mt-4 rounded-2xl px-4 py-4" style={panelStyle}>
-            <h3 className="font-dot text-[18px] text-white">覚えたこと</h3>
-            <ul className="mt-2.5 flex flex-col gap-2 text-[14.5px] leading-relaxed text-[#dbe7ff]">
+            <h3 className="font-dot text-[18px] text-[#3a2c08]">覚えたこと</h3>
+            <ul className="mt-2.5 flex flex-col gap-2 text-[14.5px] leading-relaxed text-[#4a3a14]">
               <li>・デッキは3枚。LR（SPLR）は1枚まで、属性を散らすと弱点を突きやすい</li>
               <li>・全員分のわざと狙いを選んでから「攻撃開始」</li>
               <li>・行動はすばやさ順。相手も毎ラウンド反撃してくる</li>
@@ -2132,8 +2139,8 @@ function BattleTutorial({
                 setLog([]);
               }}
               aria-label="戦闘チュートリアルをもう一度やる"
-              className="font-dot min-h-[52px] w-full rounded-xl text-[15px] text-[#dbe7ff]"
-              style={{ background: "rgba(16,23,54,0.9)", border: "1px solid #3a4a8f" }}
+              className="font-dot min-h-[52px] w-full rounded-xl text-[15px] text-[#4a3a14]"
+              style={{ background: "rgba(255,253,244,0.94)", border: "1px solid #b98d2f" }}
             >
               もう一度練習する
             </button>

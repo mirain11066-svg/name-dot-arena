@@ -6476,3 +6476,53 @@ button:focus-visible, input:focus-visible, [role="radio"]:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .summon-name-error { animation: none !important; }
 }
+
+/* ===== Title + tutorial unification (2026-12-17) =====
+   Same bright castle-town, parchment and gold as the rest
+   of the game: no more dark navy splash / tutorial. */
+.title-screen { background-position: center 38%; }
+.title-screen-shade {
+  background:
+    radial-gradient(ellipse 80% 42% at 50% 24%, rgba(255,248,214,.55), rgba(255,248,214,0) 70%),
+    linear-gradient(180deg, rgba(255,255,255,.22) 0%, rgba(255,246,221,0) 38%, rgba(243,229,189,.18) 68%, rgba(232,210,154,.72) 100%);
+}
+.title-logo {
+  color: #fffdf4;
+  text-shadow: 0.045em 0.045em 0 #8a5a00, 0.09em 0.09em 0 rgba(80,55,0,.45), 0 0 0.35em rgba(255,215,106,.75);
+  -webkit-text-stroke: 0.02em #b98d2f;
+}
+.title-logo-bar {
+  background: repeating-linear-gradient(90deg, #f4c92f 0 14px, #5ec8e8 14px 28px, #e87aa0 28px 42px, transparent 42px 52px);
+  box-shadow: 0 2px 0 rgba(80,55,0,.55);
+}
+.title-sub {
+  padding: 7px 22px; border-radius: 999px;
+  color: #4a3a14; text-shadow: 0 1px 0 #fff;
+  background: linear-gradient(180deg, rgba(255,253,244,.96), rgba(247,234,208,.96));
+  border: 2.5px solid #b98d2f;
+  box-shadow: 0 6px 16px rgba(80,55,0,.35), inset 0 1px 0 #fff;
+}
+.title-tap {
+  padding: 12px 34px; border-radius: 999px;
+  color: #3a2c08; text-shadow: 0 1px 0 #fff;
+  background: linear-gradient(180deg, #fff3b0, #f4b92f 60%, #d98a1c);
+  border: 3.5px solid #a87b14;
+  box-shadow: 0 8px 0 #8a5a00, 0 16px 28px rgba(80,55,0,.45), inset 0 2px 0 #fff;
+}
+.title-float-card { border-color: #fffdf4; box-shadow: 3px 3px 0 rgba(80,55,0,.5), 0 0 18px rgba(255,215,106,.65); }
+.tut-screen { color: #3a2c08; }
+.tut-speech {
+  background: radial-gradient(rgba(138,106,36,.10) 1px, transparent 1.4px) 0 0 / 9px 9px, linear-gradient(180deg,#fffdf4,#f7ead0);
+  border: 3px solid #b98d2f; border-radius: 16px;
+  box-shadow: 0 8px 20px rgba(80,55,0,.35), inset 0 0 0 2px rgba(255,255,255,.8);
+}
+.tut-speech-tail { border-right-color: #fffdf4; filter: drop-shadow(-2px 0 0 #b98d2f); }
+.tut-speech-next { color: #b98d2f; text-shadow: none; }
+.tut-caret { color: #e8a91c; }
+.tut-visual-row span {
+  color: #3a2c08;
+  background: linear-gradient(180deg,#fffdf4,#f3e5bd);
+  border: 2.5px solid #b98d2f;
+  box-shadow: 0 6px 14px rgba(80,55,0,.3), inset 0 1px 0 #fff;
+}
+.tut-visual-row b { color: #b98d2f; text-shadow: 0 1px 0 #fff; }

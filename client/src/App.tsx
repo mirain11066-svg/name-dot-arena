@@ -22,7 +22,6 @@ loadTutorialState,
 markTutorialWelcomed,
 type TutorialKind,
 } from "./tutorial";
-import titleBgArt from "./assets/title-bg-art.webp";
 import takadaThemeUrl from "./assets/takada-theme.mp3";
 // The player's own MP3 for everywhere OUTSIDE a battle.
 import menuBgmUrl from "./assets/menu-bgm.mp3";
@@ -5321,7 +5320,7 @@ function TitleScreen({ leaving, onStart }: { leaving: boolean; onStart: () => vo
       tabIndex={0}
       aria-label="タップしてゲームをはじめる"
       className={leaving ? "title-screen title-screen--leaving" : "title-screen"}
-      style={{ backgroundImage: `url(${titleBgArt})` }}
+      style={{ backgroundImage: `url(${castleTownBg})` }}
       onClick={onStart}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
