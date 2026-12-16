@@ -5373,6 +5373,7 @@ export function App() {
   const [titleState, setTitleState] = useState<"show" | "leaving" | "gone">("show");
   const [battleCardId, setBattleCardId] = useState<number | null>(null);
   const [collectionOpen, setCollectionOpen] = useState<{ id: number; nonce: number } | null>(null);
+  const [battleEntry, setBattleEntry] = useState<{ mode: "cpu" | null; nonce: number }>({ mode: null, nonce: 0 });
   const [battleDeck, setBattleDeck] = useState<{
     cardIds: number[];
     itemIds: number[];
@@ -5525,12 +5526,26 @@ export function App() {
     }
     setTutorialWelcome(true);
   }, [titleState, profile.data, cardsQuery.isSuccess, playerName, playerAvatar, cards.length]);
-  const tabs: { id: Tab; label: string; icon: string | null }[] = [
-    { id: "summon", label: "サモン", icon: navSummonIcon },
-    { id: "cards", label: `カード${cards.length ? ` ${cards.length}` : ""}`, icon: navCardIcon },
-    { id: "battle", label: "バトル", icon: navBattleIcon },
-    { id: "shop", label: "ショップ", icon: null },
-    { id: "other", label: "その他", icon: null },
+  // Bottom nav (2026-12-17, Rivals order): フレンド / サモン /
+  // ソロプレイ / バトル / カード / ショップ / 共有.
+  // フレンド opens その他 (メール・あいことば・設定), ソロプレイ
+  // lands on CPU deck select, 共有 shares the game itself.
+  const shareGame = async () => {
+    const url = "https://mirain11066-svg.github.io/name-dot-arena/";
+    const text = "名前を込めて引く魔法のカードガチャ「ネームドットアリーナ」で遊ぼう！";
+    try {
+      if (navigator.share) await navigator.share({ title: "ネームドットアリーナ", text, url });
+      else await navigator.clipboard.writeText(`${text} ${url}`);
+    } catch { /* user cancelled */ }
+  };
+  const tabs: { id: string; label: string; icon: string | null; active: boolean; onClick: () => void; badge?: number }[] = [
+    { id: "friend", label: "フレンド", icon: null, active: tab === "other", badge: mailBadge, onClick: () => setTab("other") },
+    { id: "summon", label: "サモン", icon: navSummonIcon, active: tab === "summon", onClick: () => setTab("summon") },
+    { id: "solo", label: "ソロプレイ", icon: null, active: tab === "battle" && battleEntry.mode === "cpu", onClick: () => { setBattleEntry({ mode: "cpu", nonce: Date.now() }); setTab("battle"); } },
+    { id: "battle", label: "バトル", icon: navBattleIcon, active: tab === "battle" && battleEntry.mode !== "cpu", onClick: () => { setBattleEntry({ mode: null, nonce: Date.now() }); setTab("battle"); } },
+    { id: "cards", label: `カード${cards.length ? ` ${cards.length}` : ""}`, icon: navCardIcon, active: tab === "cards" || tab === "collection" || tab === "deck", onClick: () => setTab("cards") },
+    { id: "shop", label: "ショップ", icon: null, active: tab === "shop", onClick: () => setTab("shop") },
+    { id: "share", label: "共有", icon: null, active: false, onClick: () => void shareGame() },
   ];
 
   // Non-battle BGM: the player's mp3 everywhere outside an
@@ -5712,6 +5727,8 @@ export function App() {
         {tab === "deck" && <DeckView cards={cards} onBattleDeck={goBattleDeck} />}
         {tab === "battle" && (
           <BattleView
+            key={battleEntry.nonce}
+            initialMode={battleEntry.mode}
             cards={cards}
             initialCardId={battleCardId}
             initialDeck={battleDeck}
@@ -5734,33 +5751,31 @@ export function App() {
         style={{ background: "rgba(7,11,26,0.94)", borderTop: "1px solid #26336b" }}
         aria-label="画面切り替え"
       >
-        <div className="mx-auto grid max-w-3xl grid-cols-5 lg:max-w-5xl">
+        <div className="mx-auto grid max-w-3xl grid-cols-7 lg:max-w-5xl">
           {tabs.map((t) => {
             // コレクション / デッキ編成 are sub-screens of the
             // カード hub, so the カード tab stays lit there too.
-            const active =
-              tab === t.id ||
-              (t.id === "cards" && (tab === "collection" || tab === "deck"));
+            const active = t.active;
             return (
             <button
               key={t.id}
               type="button"
-              onClick={() => { setTab(t.id); }}
+              onClick={t.onClick}
               aria-current={active ? "page" : undefined}
               aria-label={
-                t.id === "other" && mailBadge
-                  ? `その他（メール未読・未受取 ${mailBadge}件）`
+                t.id === "friend" && mailBadge
+                  ? `フレンド（メール未読・未受取 ${mailBadge}件）`
                   : t.label
               }
-              className="relative flex min-h-[64px] flex-col items-center justify-center gap-0.5 py-1 font-dot text-[14px]"
-              style={{ color: active ? "#38bdf8" : "#7d8db0" }}
+              className="relative flex min-h-[64px] flex-col items-center justify-center gap-0.5 px-0.5 py-1 font-dot text-[11px] sm:text-[13px]"
+              style={{ color: active ? "#8a5a00" : "#4a3a14" }}
             >
               {t.icon ? (
                 <img
                   src={t.icon}
                   alt=""
                   aria-hidden="true"
-                  className="h-[34px] w-[34px] object-contain transition-all duration-200"
+                  className="h-[30px] w-[30px] object-contain transition-all duration-200 sm:h-[34px] sm:w-[34px]"
                   style={{
                     opacity: active ? 1 : 0.55,
                     transform: active ? "scale(1.12)" : "scale(1)",
@@ -5785,8 +5800,12 @@ export function App() {
                   <circle cx="17" cy="24.5" r="5" fill="#f4c92f" stroke="#8a5a00" strokeWidth="1.4" />
                   <text x="17" y="27.5" textAnchor="middle" fontSize="7.5" fontWeight="900" fill="#5a3a00">CP</text>
                 </svg>
+              ) : t.id === "solo" || t.id === "share" ? (
+                <span aria-hidden="true" className="flex h-[30px] w-[30px] items-center justify-center text-[24px] font-black sm:h-[34px] sm:w-[34px]" style={{ opacity: active ? 1 : 0.65, transform: active ? "scale(1.12)" : "scale(1)", color: t.id === "solo" ? "#c22e0c" : "#1f7ac0", textShadow: "0 1px 0 #fff" }}>
+                  {t.id === "solo" ? "◎" : "↗"}
+                </span>
               ) : (
-                // その他 icon: a dot-art gear + envelope drawn
+                // フレンド icon: a dot-art gear + envelope drawn
                 // as inline SVG, so the GitHub Pages build
                 // needs no new binary asset in the art pack.
                 <svg
@@ -5809,7 +5828,7 @@ export function App() {
                   <rect x="5" y="17" width="24" height="14" rx="2" fill="none" stroke="#0a0f24" strokeWidth="1.6" />
                 </svg>
               )}
-              {t.id === "other" && mailBadge > 0 && (
+              {t.id === "friend" && mailBadge > 0 && (
                 <span
                   aria-hidden="true"
                   className="font-dot absolute right-[18%] top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] font-bold text-white"
