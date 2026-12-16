@@ -752,7 +752,7 @@ AMEOWTH_NAMES, AMUK_NAMES, APERSIAN_NAMES, ARCANINE_NAMES, ARMOREDMEWTWO_NAMES, 
 BELLSPROUT_NAMES, CHANSEY_NAMES, CLOYSTER_NAMES, CUBONE_NAMES, DEWGONG_NAMES, DITTO_NAMES,
 DODRIO_NAMES, DODUO_NAMES, DRAGONAIR_NAMES, DRAGONITE_NAMES, DRATINI_NAMES, DROWZEE_NAMES,
 EEVEE_NAMES, ELECTABUZZ_NAMES, ELECTRODE_NAMES, EXEGGCUTE_NAMES, EXEGGUTOR_NAMES,
-FARFETCHD_NAMES, FLAREON_NAMES, GARTICUNO_NAMES, GASTLY_NAMES, GENGAR_NAMES, GEODUDE_NAMES,
+FARFETCHD_NAMES, FLAREON_NAMES, GARTICUNO_NAMES, GASTLY_NAMES, GENGAR_NAMES, GENGAR_GMAX_NAMES, GEODUDE_NAMES,
 GFARFETCHD_NAMES, GMOLTRES_NAMES, GMRMIME_NAMES, GOLDEEN_NAMES, GOLDUCK_NAMES, GOLEM_NAMES,
 GPONYTA_NAMES, GRAPIDASH_NAMES, GRAVELER_NAMES, GRIMER_NAMES, GROWLITHE_NAMES, GSLOWBRO_NAMES,
 GSLOWPOKE_NAMES, GWEEZING_NAMES, GYARADOS_NAMES, GZAPDOS_NAMES, HARCANINE_NAMES, HAUNTER_NAMES,
@@ -789,7 +789,7 @@ tentacruelCard, victreebelCard, weepinbellCard
 } from "./cards/pokemon-25";
 import {
 agrimerCard, amukCard, cloysterCard, dewgongCard, dodrioCard, doduoCard, drowzeeCard,
-farfetchdCard, gastlyCard, gengarCard, gfarfetchdCard, gponytaCard, grapidashCard, grimerCard,
+farfetchdCard, gastlyCard, gengarCard, gengarGigantamaxCard, gfarfetchdCard, gponytaCard, grapidashCard, grimerCard,
 gslowbroCard, gslowpokeCard, haunterCard, hypnoCard, krabbyCard, magnemiteCard, magnetonCard,
 mukCard, onixCard, rapidashCard, seelCard, shellderCard, slowbroCard, slowpokeCard, steelixCard
 } from "./cards/pokemon-26";
@@ -4773,6 +4773,8 @@ function generateFromNameInner(rawName) {
     return gastlyCard(name);
   if (HAUNTER_NAMES.includes(name))
     return haunterCard(name);
+  if (GENGAR_GMAX_NAMES.includes(name))
+    return gengarGigantamaxCard(name);
   if (GENGAR_NAMES.includes(name))
     return gengarCard(name);
   if (ONIX_NAMES.includes(name))

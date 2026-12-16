@@ -6329,6 +6329,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "kingler-gigantamax" && skillName === "ダイストリーム") return 2;
   if (species === "pikachu-gigantamax" && skillName === "ダイサンダー") return 2;
   if (species === "meowth-gigantamax" && skillName === "ダイアタック") return 1;
+  if (species === "gengar-gigantamax" && skillName === "ダイホロウ") return 2;
   if (species === "eternatus-gigantamax" && skillName === "ムゲンダイビーム") return 2;
   if (species === "eternatus-gigantamax" && skillName === "ダイマックスほう・拡散") return 3;
   if (species === "kaido" && skillName === "雷鳴八卦") return 1;
@@ -6439,6 +6440,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "pikachu-gigantamax" && (skillName === "キョダイバンライ" || skillName === "ダイサンダー")) return "遠";
   if (species === "meowth-gigantamax" && skillName === "キョダイコバン") return "遠";
   if (species === "meowth-gigantamax" && skillName === "ダイアタック") return "近";
+  if (species === "gengar-gigantamax" && (skillName === "キョダイゲンエイ" || skillName === "ダイホロウ")) return "遠";
   if (species === "eternatus-gigantamax" && (skillName === "ムゲンダイビーム" || skillName === "ダイマックスほう・拡散")) return "遠";
   if (species === "kaido" && skillName === "雷鳴八卦") return "近";
   if (species === "kaido" && skillName === "熱息") return "遠";
@@ -6453,6 +6455,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
 }
 
 const ALL_TARGET_SKILL_NAMES = new Set([
+  "ダイホロウ",
   "ダイアタック",
   "ダイサンダー",
   "ダイソウゲン",
@@ -11745,7 +11748,7 @@ export const MEGA_STONE_YD: ItemEffectDef = {
 export const DAI_KINOKO: ItemEffectDef = {
   kind: "daiKinoko",
   label: "ムゲンダイマックス",
-  desc: "ムゲンダイナに使うとムゲンダイマックス形態に、カイリキー・バタフリー・リザードン・カメックス・フシギバナ・キングラー・ピカチュウ・ニャースに使うとキョダイマックス形態に変身する。",
+  desc: "ムゲンダイナに使うとムゲンダイマックス形態に、カイリキー・バタフリー・リザードン・カメックス・フシギバナ・キングラー・ピカチュウ・ニャース・ゲンガーに使うとキョダイマックス形態に変身する。",
   cpuName: "ダイキノコ",
   cpuEpithet: "ダイマックスのキノコ",
 };
@@ -11977,6 +11980,41 @@ export function meowthGigantamaxForm(f: Fighter): Fighter {
   };
 }
 
+// ゲンガー（キョダイマックス） (fixed form, player
+// spec 2026-12-17): 【SSR】 item ダイキノコ transforms
+// ゲンガー once per battle (battle.tsx
+// applyItemEffect); remaining HP carries over, cannot
+// revert. シャドーポケモン, ホラー・クリーピー,
+// こうげき44, すばやさ46. Ability のろわれボディ:
+// when hit, 20% seals the attacker. キョダイゲンエイ
+// （遠・単・ホラー, 270, 恐怖30%); ダイホロウ
+// （遠・全体・ホラー, 140, CT2, こうげき-1 30%).
+// Art embedded-art/gengar-gigantamax-art.webp.
+export function gengarGigantamaxForm(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "ゲンガー（キョダイマックス）",
+    epithet: "シャドーポケモン",
+    elementId: "horror",
+    subElementId: "creepy",
+    hp: f.hp,
+    atk: 44,
+    spd: 46,
+    skill1Name: "キョダイゲンエイ",
+    skill1Power: 270,
+    skill1Desc: "巨大な口から幻影を遠距離から相手1体へ放つ。命中した相手に30%の確率で恐怖状態にする。",
+    skill1Element: "horror",
+    skill2Name: "ダイホロウ",
+    skill2Power: 140,
+    skill2Desc: "闇の波動を遠距離から敵全体へ放つ。命中した相手のこうげきを30%の確率で1段階低下させる。使った後は2ターン使えない。",
+    skill2Element: "horror",
+    abilityName: "のろわれボディ",
+    abilityDesc: "攻撃を受けた時、20%の確率で攻撃した相手を封印状態にする。",
+    appearance: { ...f.appearance, species: "gengar-gigantamax" },
+  };
+}
+
 // キョダイマックス / ムゲンダイマックス forms: the
 // dynamax X mark rides bottom-left on their cards,
 // like the mega mark (player spec 2026-12-17). Add
@@ -11991,6 +12029,7 @@ export const GIGANTAMAX_FORM_SPECIES: ReadonlySet<string> = new Set([
   "kingler-gigantamax",
   "pikachu-gigantamax",
   "meowth-gigantamax",
+  "gengar-gigantamax",
 ]);
 export function isGigantamaxFormSpecies(species: string | undefined): boolean {
   return species != null && GIGANTAMAX_FORM_SPECIES.has(species);

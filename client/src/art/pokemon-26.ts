@@ -26,6 +26,7 @@ import cloysterArt from "../assets/cloyster-art.webp";
 import gastlyArt from "../assets/gastly-art.webp";
 import haunterArt from "../assets/haunter-art.webp";
 import gengarArt from "../assets/gengar-art.webp";
+import gengarGigantamaxArt from "../assets/gengar-gigantamax-art.webp";
 import onixArt from "../assets/onix-art.webp";
 import drowzeeArt from "../assets/drowzee-art.webp";
 import hypnoArt from "../assets/hypno-art.webp";
@@ -57,6 +58,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   gastly: { src: gastlyArt, objectPosition: "50% 50%" },
   haunter: { src: haunterArt, objectPosition: "50% 50%" },
   gengar: { src: gengarArt, objectPosition: "50% 50%" },
+  "gengar-gigantamax": { src: gengarGigantamaxArt, objectPosition: "50% 50%" },
   onix: { src: onixArt, objectPosition: "50% 50%" },
   drowzee: { src: drowzeeArt, objectPosition: "50% 50%" },
   hypno: { src: hypnoArt, objectPosition: "50% 50%" },

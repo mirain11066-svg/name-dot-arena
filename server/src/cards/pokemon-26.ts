@@ -1014,6 +1014,41 @@ export function gengarCard(name: string): GeneratedCard {
 }
 
 // イワーク (Onix): element earth, いわなだれ and じしん.
+// ゲンガー（キョダイマックス） (fixed SSR, player spec
+// 2026-12-17): シャドーポケモン, ホラー・クリーピー,
+// HP1280 (pinned), こうげき44, すばやさ46. Ability
+// のろわれボディ: when hit, 20% seals the attacker
+// (battle.tsx). キョダイゲンエイ 270 遠単 ホラー,
+// 恐怖30%; ダイホロウ 140 遠全 ホラー CT2,
+// こうげき-1 30%. Also reached by item ダイキノコ on
+// ゲンガー (form in game.ts gengarGigantamaxForm,
+// remaining HP carries over). Art
+// embedded-art/gengar-gigantamax-art.webp.
+export function gengarGigantamaxCard(name: string): GeneratedCard {
+  const base = gengarCard(name);
+  return {
+    ...base,
+    name: "ゲンガー（キョダイマックス）",
+    epithet: "シャドーポケモン",
+    elementId: "horror",
+    subElementId: "creepy",
+    hp: 1280,
+    atk: 44,
+    spd: 46,
+    skill1Name: "キョダイゲンエイ",
+    skill1Power: 270,
+    skill1Desc: "巨大な口から幻影を遠距離から相手1体へ放つ。命中した相手に30%の確率で恐怖状態にする。",
+    skill1Element: "horror",
+    skill2Name: "ダイホロウ",
+    skill2Power: 140,
+    skill2Desc: "闇の波動を遠距離から敵全体へ放つ。命中した相手のこうげきを30%の確率で1段階低下させる。使った後は2ターン使えない。",
+    skill2Element: "horror",
+    abilityName: "のろわれボディ",
+    abilityDesc: "攻撃を受けた時、20%の確率で攻撃した相手を封印状態にする。",
+    appearance: { ...base.appearance, species: "gengar-gigantamax" },
+  };
+}
+
 export function onixCard(name: string): GeneratedCard {
   return {
     name,
