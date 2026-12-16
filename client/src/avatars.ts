@@ -1,13 +1,16 @@
-// The player's own avatar types: 60 original dot-art
-// standing figures (30 male / 30 female). The first 20
+// The player's own avatar types: 100 original dot-art
+// standing figures (50 male / 50 female). The first 20
 // (m01-m10 / f01-f10) are wizard, maid, samurai,
-// astronaut and other original archetypes; the later 40
-// (m11-m30 / f11-f30) are fantasy archetypes — knights,
-// mages, elves, beastfolk, dragonkin, priests, thieves,
-// bards and more. None are monster trainers. Each was
-// generated one by one on a plain white background, then
-// cut out by border flood-fill with fringe decontamination
-// so the PNGs are fully transparent around and inside the
+// astronaut and other original archetypes; m11-m30 /
+// f11-f30 are fantasy archetypes — knights, mages, elves,
+// beastfolk, dragonkin, priests, thieves, bards and more;
+// m31-m50 / f31-f50 (added 2026-12-16) are ninja, onmyoji,
+// soccer, baseball, rock guitarist, chef, doctor, police,
+// firefighter, pilot, explorer, surfer, skater, android,
+// steampunk engineer, painter, gardener, astrologer, kendo
+// and fisher. None are monster trainers. Each was
+// generated on a plain white background, then cut out so
+// the PNGs are fully transparent around and inside the
 // figure (no white or green residue, no halo).
 import avatarM01 from "./assets/avatar-m01.png";
 import avatarM02 from "./assets/avatar-m02.png";
@@ -69,6 +72,46 @@ import avatarF27 from "./assets/avatar-f27.png";
 import avatarF28 from "./assets/avatar-f28.png";
 import avatarF29 from "./assets/avatar-f29.png";
 import avatarF30 from "./assets/avatar-f30.png";
+import avatarM31 from "./assets/avatar-m31.png";
+import avatarM32 from "./assets/avatar-m32.png";
+import avatarM33 from "./assets/avatar-m33.png";
+import avatarM34 from "./assets/avatar-m34.png";
+import avatarM35 from "./assets/avatar-m35.png";
+import avatarM36 from "./assets/avatar-m36.png";
+import avatarM37 from "./assets/avatar-m37.png";
+import avatarM38 from "./assets/avatar-m38.png";
+import avatarM39 from "./assets/avatar-m39.png";
+import avatarM40 from "./assets/avatar-m40.png";
+import avatarM41 from "./assets/avatar-m41.png";
+import avatarM42 from "./assets/avatar-m42.png";
+import avatarM43 from "./assets/avatar-m43.png";
+import avatarM44 from "./assets/avatar-m44.png";
+import avatarM45 from "./assets/avatar-m45.png";
+import avatarM46 from "./assets/avatar-m46.png";
+import avatarM47 from "./assets/avatar-m47.png";
+import avatarM48 from "./assets/avatar-m48.png";
+import avatarM49 from "./assets/avatar-m49.png";
+import avatarM50 from "./assets/avatar-m50.png";
+import avatarF31 from "./assets/avatar-f31.png";
+import avatarF32 from "./assets/avatar-f32.png";
+import avatarF33 from "./assets/avatar-f33.png";
+import avatarF34 from "./assets/avatar-f34.png";
+import avatarF35 from "./assets/avatar-f35.png";
+import avatarF36 from "./assets/avatar-f36.png";
+import avatarF37 from "./assets/avatar-f37.png";
+import avatarF38 from "./assets/avatar-f38.png";
+import avatarF39 from "./assets/avatar-f39.png";
+import avatarF40 from "./assets/avatar-f40.png";
+import avatarF41 from "./assets/avatar-f41.png";
+import avatarF42 from "./assets/avatar-f42.png";
+import avatarF43 from "./assets/avatar-f43.png";
+import avatarF44 from "./assets/avatar-f44.png";
+import avatarF45 from "./assets/avatar-f45.png";
+import avatarF46 from "./assets/avatar-f46.png";
+import avatarF47 from "./assets/avatar-f47.png";
+import avatarF48 from "./assets/avatar-f48.png";
+import avatarF49 from "./assets/avatar-f49.png";
+import avatarF50 from "./assets/avatar-f50.png";
 
 export type AvatarDef = {
   id: string;
@@ -138,6 +181,46 @@ export const AVATARS: AvatarDef[] = [
   { id: "f28", gender: "female", label: "ドルイド", src: avatarF28 },
   { id: "f29", gender: "female", label: "バーバリアン", src: avatarF29 },
   { id: "f30", gender: "female", label: "王女", src: avatarF30 },
+  { id: "m31", gender: "male", label: "忍者", src: avatarM31 },
+  { id: "m32", gender: "male", label: "陰陽師", src: avatarM32 },
+  { id: "m33", gender: "male", label: "サッカー少年", src: avatarM33 },
+  { id: "m34", gender: "male", label: "野球少年", src: avatarM34 },
+  { id: "m35", gender: "male", label: "ロックギタリスト", src: avatarM35 },
+  { id: "m36", gender: "male", label: "シェフ", src: avatarM36 },
+  { id: "m37", gender: "male", label: "医者", src: avatarM37 },
+  { id: "m38", gender: "male", label: "警察官", src: avatarM38 },
+  { id: "m39", gender: "male", label: "消防士", src: avatarM39 },
+  { id: "m40", gender: "male", label: "パイロット", src: avatarM40 },
+  { id: "m41", gender: "male", label: "探検家", src: avatarM41 },
+  { id: "m42", gender: "male", label: "サーファー", src: avatarM42 },
+  { id: "m43", gender: "male", label: "スケーター", src: avatarM43 },
+  { id: "m44", gender: "male", label: "アンドロイド", src: avatarM44 },
+  { id: "m45", gender: "male", label: "蒸気機関士", src: avatarM45 },
+  { id: "m46", gender: "male", label: "画家", src: avatarM46 },
+  { id: "m47", gender: "male", label: "庭師", src: avatarM47 },
+  { id: "m48", gender: "male", label: "占星術師", src: avatarM48 },
+  { id: "m49", gender: "male", label: "剣道少年", src: avatarM49 },
+  { id: "m50", gender: "male", label: "漁師", src: avatarM50 },
+  { id: "f31", gender: "female", label: "くのいち", src: avatarF31 },
+  { id: "f32", gender: "female", label: "陰陽師", src: avatarF32 },
+  { id: "f33", gender: "female", label: "サッカー少女", src: avatarF33 },
+  { id: "f34", gender: "female", label: "野球少女", src: avatarF34 },
+  { id: "f35", gender: "female", label: "ロックギタリスト", src: avatarF35 },
+  { id: "f36", gender: "female", label: "シェフ", src: avatarF36 },
+  { id: "f37", gender: "female", label: "医者", src: avatarF37 },
+  { id: "f38", gender: "female", label: "警察官", src: avatarF38 },
+  { id: "f39", gender: "female", label: "消防士", src: avatarF39 },
+  { id: "f40", gender: "female", label: "パイロット", src: avatarF40 },
+  { id: "f41", gender: "female", label: "探検家", src: avatarF41 },
+  { id: "f42", gender: "female", label: "サーファー", src: avatarF42 },
+  { id: "f43", gender: "female", label: "スケーター", src: avatarF43 },
+  { id: "f44", gender: "female", label: "アンドロイド", src: avatarF44 },
+  { id: "f45", gender: "female", label: "蒸気機関士", src: avatarF45 },
+  { id: "f46", gender: "female", label: "画家", src: avatarF46 },
+  { id: "f47", gender: "female", label: "庭師", src: avatarF47 },
+  { id: "f48", gender: "female", label: "占星術師", src: avatarF48 },
+  { id: "f49", gender: "female", label: "剣道少女", src: avatarF49 },
+  { id: "f50", gender: "female", label: "漁師少女", src: avatarF50 },
 ];
 
 export function avatarById(id: string | null | undefined): AvatarDef | null {

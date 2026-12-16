@@ -4,7 +4,7 @@
 // over a burst of rays inside a sparkling holo frame. Also exports the
 // summoning circle used on the summon screen.
 
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import QRCode from "react-qr-code";
 import { FULL_CARD_ART, ITEM_ART, type Appearance } from "./sprite";
 import megaMark from "./assets/mega-mark.webp";
@@ -256,6 +256,16 @@ export function MagicCircle({
     const a = (deg * Math.PI) / 180;
     return { cx: 50 + r * Math.cos(a), cy: 50 + r * Math.sin(a) };
   };
+  // Ring spin lives in theme.css classes (not inline styles)
+  // so the summon circle keeps turning in browsers that
+  // report prefers-reduced-motion (iOS 視差効果を減らす /
+  // Windows animation effects off) — see the exemption
+  // block at the end of theme.css (player report
+  // 2026-12-16: 「ブラウザで陣動かなくなった」). The glow
+  // is a radial-gradient halo whose opacity pulses instead
+  // of an animated drop-shadow filter, which repainted the
+  // whole circle every frame on phones.
+  const haloId = `mc-halo-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   return (
     <svg
       viewBox="0 0 100 100"
@@ -265,13 +275,16 @@ export function MagicCircle({
       className="magic-circle-svg"
       style={{ "--mc-color": color } as CSSProperties}
     >
-      <g
-        style={{
-          transformOrigin: "50px 50px",
-          transformBox: "view-box",
-          animation: spinning ? "spin 11s linear infinite" : undefined,
-        }}
-      >
+      <defs>
+        <radialGradient id={haloId}>
+          <stop offset="0%" stopColor={color} stopOpacity="0.1" />
+          <stop offset="60%" stopColor={color} stopOpacity="0.16" />
+          <stop offset="78%" stopColor={color} stopOpacity="0.32" />
+          <stop offset="100%" stopColor={color} stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <circle cx="50" cy="50" r="62" fill={`url(#${haloId})`} className="magic-circle-halo" />
+      <g className={spinning ? "mc-ring mc-ring--outer" : "mc-ring"}>
         <circle cx="50" cy="50" r="48" fill="none" stroke={color} strokeWidth="1.4" opacity="0.9" />
         <circle cx="50" cy="50" r="43" fill="none" stroke={color} strokeWidth="0.7" strokeDasharray="3 2" opacity="0.8" />
         {ticks.map((deg) => (
@@ -295,13 +308,7 @@ export function MagicCircle({
         <circle {...orb(35, 45.5)} r="1.7" fill={color} />
         <circle {...orb(160, 45.5)} r="1.3" fill={color} opacity="0.85" />
       </g>
-      <g
-        style={{
-          transformOrigin: "50px 50px",
-          transformBox: "view-box",
-          animation: spinning ? "spin-rev 7s linear infinite" : undefined,
-        }}
-      >
+      <g className={spinning ? "mc-ring mc-ring--inner" : "mc-ring"}>
         <circle cx="50" cy="50" r="36" fill="none" stroke={color} strokeWidth="0.9" opacity="0.85" />
         <polygon points={star} fill="none" stroke={color} strokeWidth="0.9" opacity="0.9" />
         <polygon points={star2} fill="none" stroke={color} strokeWidth="0.9" opacity="0.9" />

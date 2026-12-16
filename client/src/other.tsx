@@ -15,17 +15,18 @@ import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import type { Actions } from "../../server/src/actions";
 import { api, type ApiResponse } from "./api";
 import {
-  getSoundSettings,
-  setSoundSettings,
-  type SoundSettings,
+getSoundSettings,
+setSoundSettings,
+type SoundSettings,
 } from "./audio";
 import { CardView } from "./card";
 import type { Card } from "./game";
 import { ensureIllustration } from "./real-art";
+import { loadTutorialState, type TutorialKind } from "./tutorial";
 
 const FIELDS = actionFields<typeof Actions>();
 type MailHub = ApiResponse<typeof api, "listMail">;
-type OtherSection = "menu" | "settings" | "mail" | "password" | "campaign";
+type OtherSection = "menu" | "settings" | "mail" | "password" | "campaign" | "tutorial";
 
 const panelStyle = {
   background:
@@ -122,7 +123,13 @@ function VolumeSlider({
   );
 }
 
-function SettingsView({ onBack }: { onBack: () => void }) {
+function SettingsView({
+  onBack,
+  onTutorial,
+}: {
+  onBack: () => void;
+  onTutorial: (kind: TutorialKind) => void;
+}) {
   const [settings, setSettings] = useState<SoundSettings>(() =>
     getSoundSettings(),
   );
@@ -159,6 +166,34 @@ function SettingsView({ onBack }: { onBack: () => void }) {
         <p className="mt-1 text-[12px] leading-relaxed text-[#9fb2d8]">
           マスター音量は全体、音楽はBGM、効果音は召喚やバトルの音にかかるよ。この端末に保存されるよ。
         </p>
+      </section>
+      <section
+        aria-label="チュートリアル設定"
+        className="mt-3 rounded-2xl px-4 py-3"
+        style={panelStyle}
+      >
+        <h3 className="font-dot text-[16px] text-[#ffe9a8]">チュートリアル</h3>
+        <p className="mt-1 text-[12px] leading-relaxed text-[#9fb2d8]">
+          召喚と戦闘のやり方を、実際に操作しながら見直せるよ。
+        </p>
+        <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <button
+            type="button"
+            onClick={() => onTutorial("summon")}
+            aria-label="召喚チュートリアルをもう一度やる"
+            className="font-dot min-h-[48px] rounded-xl bg-[#1d2c5c] text-[15px] font-bold text-white"
+          >
+            召喚チュートリアル
+          </button>
+          <button
+            type="button"
+            onClick={() => onTutorial("battle")}
+            aria-label="戦闘チュートリアルをもう一度やる"
+            className="font-dot min-h-[48px] rounded-xl bg-[#1d2c5c] text-[15px] font-bold text-white"
+          >
+            戦闘チュートリアル
+          </button>
+        </div>
       </section>
     </div>
   );
@@ -560,7 +595,44 @@ function CampaignView({
   );
 }
 
-export function OtherView() {
+function TutorialView({
+  onBack,
+  onTutorial,
+}: {
+  onBack: () => void;
+  onTutorial: (kind: TutorialKind) => void;
+}) {
+  const state = loadTutorialState();
+  const markLabel = (mark?: "done" | "skipped") =>
+    mark === "done" ? "完了済み" : mark === "skipped" ? "スキップ済み" : "まだ";
+  return (
+    <div className="mx-auto w-full max-w-2xl px-4 pb-6 pt-2">
+      <BackButton onClick={onBack} />
+      <h2 className="font-dot mt-3 text-[22px] text-white">チュートリアル</h2>
+      <p className="mt-1 text-[13px] leading-relaxed text-[#9fb2d8]">
+        実際に操作しながら、召喚と戦闘のやり方を覚えられるよ。何度でも見直せるよ。
+      </p>
+      <div className="mt-3 flex flex-col gap-2">
+        <SectionButton
+          label={`召喚チュートリアル（${markLabel(state.summon)}）`}
+          sub="名前入力 → 召喚 → カード入手まで実際にやる"
+          onClick={() => onTutorial("summon")}
+        />
+        <SectionButton
+          label={`戦闘チュートリアル（${markLabel(state.battle)}）`}
+          sub="デッキ選択 → わざ選択 → 狙い → 攻撃・勝利まで練習バトル"
+          onClick={() => onTutorial("battle")}
+        />
+      </div>
+    </div>
+  );
+}
+
+export function OtherView({
+  onTutorial,
+}: {
+  onTutorial: (kind: TutorialKind) => void;
+}) {
   const [section, setSection] = useState<OtherSection>("menu");
   const hubQuery = useQuery({
     queryKey: ["mail-hub"],
@@ -572,7 +644,14 @@ export function OtherView() {
   ).length;
 
   if (section === "settings") {
-    return <SettingsView onBack={() => setSection("menu")} />;
+    return (
+      <SettingsView onBack={() => setSection("menu")} onTutorial={onTutorial} />
+    );
+  }
+  if (section === "tutorial") {
+    return (
+      <TutorialView onBack={() => setSection("menu")} onTutorial={onTutorial} />
+    );
   }
   if (section === "mail") {
     return <MailView hub={hub} onBack={() => setSection("menu")} />;
@@ -600,6 +679,11 @@ export function OtherView() {
     <div className="mx-auto w-full max-w-2xl px-4 pb-6 pt-2">
       <h2 className="font-dot text-[22px] text-white">その他</h2>
       <div className="mt-3 flex flex-col gap-2">
+        <SectionButton
+          label="チュートリアル"
+          sub="召喚と戦闘のやり方を実際に操作して覚える"
+          onClick={() => setSection("tutorial")}
+        />
         <SectionButton
           label="設定"
           sub="サウンド（マスター音量・音楽・効果音）"

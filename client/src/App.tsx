@@ -9,12 +9,19 @@ import type { Actions } from "../../server/src/actions";
 import { api, type ApiResponse } from "./api";
 import { FULL_CARD_ART, ITEM_ART, type Appearance } from "./sprite";
 import {
-  cardNeedsArt,
-  ensureIllustration,
-  isHostedBuild,
-  loadAllStoredArt,
+cardNeedsArt,
+ensureIllustration,
+isHostedBuild,
+loadAllStoredArt,
 } from "./real-art";
 import { OtherView } from "./other";
+import {
+TutorialOverlay,
+TutorialWelcome,
+loadTutorialState,
+markTutorialWelcomed,
+type TutorialKind,
+} from "./tutorial";
 import titleBgArt from "./assets/title-bg-art.webp";
 import takadaThemeUrl from "./assets/takada-theme.mp3";
 // The player's own MP3 for everywhere OUTSIDE a battle.
@@ -1690,12 +1697,12 @@ function SummonView({
             particles.map((p) => (
               <span
                 key={p.id}
-                className="absolute bottom-4 rounded-[2px] bg-[#9adcff]"
+                className="summon-particle absolute bottom-4 rounded-[2px] bg-[#9adcff]"
                 style={{
                   left: `${p.left}%`,
                   width: p.size,
                   height: p.size,
-                  animation: `rise-particle 1s ease-out ${p.delay}s infinite`,
+                  animationDelay: `${p.delay}s`,
                   boxShadow: "0 0 6px #38bdf8",
                 }}
               />
@@ -4882,9 +4889,12 @@ function DebugReset() {
 
 // Player identity setup: on first launch the player first
 // decides their own in-game name, then picks an avatar
-// type (60 dot-art standing figures, 30 male /
-// 30 female). The same screen reopens from the top bar to
-// change either later; saving persists both server-side.
+// type (100 dot-art standing figures, 50 male /
+// 50 female). The screen uses the full width/height on
+// phone and PC alike: a big name field, then a large
+// avatar grid beside a big standing preview. The same
+// screen reopens from the top bar to change either later;
+// saving persists both server-side.
 function ProfileSetup({
   initialName,
   initialAvatarId,
@@ -4928,7 +4938,7 @@ function ProfileSetup({
 
   return (
     <div
-      className="profile-setup fixed inset-0 z-50 flex flex-col items-center overflow-y-auto px-4"
+      className="profile-setup fixed inset-0 z-50 flex flex-col items-center overflow-y-auto px-3 sm:px-6 lg:px-10"
       role="dialog"
       aria-modal="true"
       aria-label={editing ? "名前とアバターを変更" : "名前とアバターを決める"}
@@ -4940,14 +4950,14 @@ function ProfileSetup({
         touchAction: "pan-y",
       }}
     >
-      <div className="w-full max-w-3xl">
+      <div className="flex min-h-full w-full max-w-[1680px] flex-col">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="font-dot text-[12px] tracking-[0.3em] text-[#7dd3fc]">
+            <p className="font-dot text-[13px] tracking-[0.3em] text-[#7dd3fc] sm:text-[15px]">
               {step === 1 ? "STEP 1 / 2" : "STEP 2 / 2"}
             </p>
             <h2
-              className="font-dot mt-1 text-[26px] leading-tight text-white sm:text-[32px]"
+              className="font-dot mt-1 text-[32px] leading-tight text-white sm:text-[46px]"
               style={{ textShadow: "0 3px 0 rgba(0,0,0,0.55), 0 0 18px rgba(56,189,248,0.55)" }}
             >
               {step === 1
@@ -4956,7 +4966,7 @@ function ProfileSetup({
                   : "きみの名前は？"
                 : "見た目タイプを選ぼう"}
             </h2>
-            <p className="mt-1 text-[13px] text-[#9fb2d8]">
+            <p className="mt-2 text-[15px] text-[#9fb2d8] sm:text-[17px]">
               {step === 1
                 ? "ゲームの中で呼ばれる名前を決めよう。あとから変更もできるよ。"
                 : `${name.trim()} の姿を選ぼう。あとから変更もできるよ。`}
@@ -4976,7 +4986,7 @@ function ProfileSetup({
         </div>
 
         {/* Step dots */}
-        <div className="mt-4 flex items-center gap-2" aria-hidden="true">
+        <div className="mt-5 flex items-center gap-2" aria-hidden="true">
           {[1, 2].map((s) => (
             <span
               key={s}
@@ -4991,16 +5001,36 @@ function ProfileSetup({
         </div>
 
         {step === 1 ? (
-          <div className="mx-auto mt-8 w-full max-w-md">
+          <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center py-10">
+            {/* A row of avatar figures fills the wide screen
+                and previews the newest types. */}
+            <div aria-hidden="true" className="mb-8 flex items-end justify-center gap-1 sm:gap-4">
+              {["m31", "f31", "m35", "f44", "m48"].map((id, i) => {
+                const a = avatarById(id);
+                return a ? (
+                  <img
+                    key={id}
+                    src={a.src}
+                    alt=""
+                    className="avatar-bob w-auto max-w-[19%] object-contain"
+                    style={{
+                      height: i === 2 ? "min(30vh, 230px)" : "min(24vh, 185px)",
+                      animationDelay: `${i * 0.18}s`,
+                      filter: "drop-shadow(0 10px 14px rgba(0,0,0,0.55))",
+                    }}
+                  />
+                ) : null;
+              })}
+            </div>
             <label
               htmlFor="player-name"
-              className="flex items-center gap-2 font-dot text-[14px] tracking-[0.25em] text-[#9adcff]"
+              className="flex items-center gap-2 font-dot text-[17px] tracking-[0.25em] text-[#9adcff] sm:text-[20px]"
             >
               <span aria-hidden="true" style={{ width: 7, height: 7, background: "#f4c92f", boxShadow: "2px 2px 0 #b8860b" }} />
               名前
               <span aria-hidden="true" style={{ width: 7, height: 7, background: "#38bdf8", boxShadow: "2px 2px 0 #1d6fa5" }} />
             </label>
-            <div className="dot-name-field mt-2">
+            <div className="dot-name-field mt-3" style={{ minHeight: 92, padding: "0 20px", borderRadius: 18 }}>
               <span aria-hidden="true" className="dot-name-arrow">▶</span>
               <input
                 id="player-name"
@@ -5012,16 +5042,17 @@ function ProfileSetup({
                   if (e.key === "Enter") toAvatarStep();
                 }}
                 placeholder="例：ミライ"
-                className="font-dot min-w-0 flex-1 bg-transparent text-[20px] tracking-[0.08em] text-white outline-none placeholder:text-[#5f7fb8]"
+                className="font-dot min-w-0 flex-1 bg-transparent text-[30px] tracking-[0.08em] text-white outline-none placeholder:text-[#5f7fb8] sm:text-[40px]"
                 style={{ caretColor: "#38bdf8" }}
               />
-              <span className="shrink-0 text-[11px] text-[#5f7fb8]">{name.trim().length}/12</span>
+              <span className="shrink-0 text-[14px] text-[#5f7fb8]">{name.trim().length}/12</span>
             </div>
-            {nameError && <p className="mt-2 text-[13px] text-[#f28a8a]">{nameError}</p>}
+            {nameError && <p className="mt-3 text-[15px] text-[#f28a8a]">{nameError}</p>}
             <button
               type="button"
               onClick={toAvatarStep}
-              className="dot-summon-btn mt-5"
+              className="dot-summon-btn mt-7"
+              style={{ minHeight: 76, fontSize: 26 }}
               aria-label="名前を決めてアバター選択へ進む"
             >
               <span aria-hidden="true" className="dot-summon-spark" />
@@ -5030,9 +5061,9 @@ function ProfileSetup({
             </button>
           </div>
         ) : (
-          <div className="mt-5">
+          <div className="mt-6 flex flex-1 flex-col">
             {/* Male / female sort */}
-            <div className="mx-auto flex w-full max-w-md gap-2" role="tablist" aria-label="アバターの分類">
+            <div className="mx-auto flex w-full max-w-3xl gap-3" role="tablist" aria-label="アバターの分類">
               {(
                 [
                   { id: "male", label: "男の子" },
@@ -5045,7 +5076,7 @@ function ProfileSetup({
                   role="tab"
                   aria-selected={gender === t.id}
                   onClick={() => setGender(t.id)}
-                  className="dot-chip-btn min-h-[42px] flex-1 rounded-xl font-dot text-[16px]"
+                  className="dot-chip-btn min-h-[56px] flex-1 rounded-2xl font-dot text-[19px] sm:text-[22px]"
                   style={{
                     background: gender === t.id ? (t.id === "male" ? "#38bdf8" : "#f06292") : "#101736",
                     color: gender === t.id ? "#0a0f24" : "#7d8db0",
@@ -5057,10 +5088,10 @@ function ProfileSetup({
               ))}
             </div>
 
-            <div className="mt-4 flex flex-col gap-4 md:flex-row md:items-start">
+            <div className="mt-5 flex flex-1 flex-col gap-5 lg:flex-row lg:items-start">
               {/* Picked preview: name top-left, standing figure below */}
               <div
-                className="relative mx-auto w-full max-w-[300px] shrink-0 overflow-hidden rounded-3xl md:sticky md:top-0"
+                className="relative mx-auto w-full max-w-[420px] shrink-0 overflow-hidden rounded-3xl lg:sticky lg:top-0 lg:mx-0 lg:w-[400px] lg:max-w-none xl:w-[460px]"
                 style={{
                   background:
                     "radial-gradient(ellipse 80% 60% at 50% 88%, rgba(56,189,248,0.28), transparent 70%), linear-gradient(180deg, rgba(18,24,54,0.92), rgba(8,11,28,0.92))",
@@ -5069,18 +5100,18 @@ function ProfileSetup({
                 }}
               >
                 <div className="absolute left-4 top-3 z-10">
-                  <p className="font-dot text-[10px] tracking-[0.3em] text-[#7dd3fc]">プレイヤー</p>
+                  <p className="font-dot text-[12px] tracking-[0.3em] text-[#7dd3fc]">プレイヤー</p>
                   <p
-                    className="font-dot max-w-[220px] truncate text-[24px] leading-tight text-white"
+                    className="font-dot max-w-[320px] truncate text-[32px] leading-tight text-white sm:text-[38px]"
                     style={{ textShadow: "0 2px 0 rgba(0,0,0,0.6)" }}
                   >
                     {name.trim()}
                   </p>
-                  <p className="mt-0.5 text-[12px] font-bold text-[#ffd76a]">
+                  <p className="mt-1 text-[15px] font-bold text-[#ffd76a]">
                     {picked ? picked.label : "姿を選んでね"}
                   </p>
                 </div>
-                <div className="flex h-[185px] items-end justify-center pt-16 sm:h-[300px]">
+                <div className="flex h-[250px] items-end justify-center pt-20 sm:h-[380px] lg:h-[540px]">
                   {picked ? (
                     <img
                       key={picked.id}
@@ -5090,7 +5121,7 @@ function ProfileSetup({
                       style={{ filter: "drop-shadow(0 10px 14px rgba(0,0,0,0.55))" }}
                     />
                   ) : (
-                    <p className="font-dot pb-16 text-[15px] text-[#5f7fb8]">？？？</p>
+                    <p className="font-dot pb-24 text-[22px] text-[#5f7fb8]">？？？</p>
                   )}
                 </div>
                 <div
@@ -5101,7 +5132,7 @@ function ProfileSetup({
               </div>
 
               {/* Avatar grid */}
-              <div className="grid flex-1 grid-cols-5 gap-2" role="radiogroup" aria-label="アバター選択">
+              <div className="grid flex-1 grid-cols-4 gap-2.5 sm:grid-cols-6 sm:gap-3 xl:grid-cols-8" role="radiogroup" aria-label="アバター選択">
                 {AVATARS.filter((a) => a.gender === gender).map((a) => {
                   const selected = avatarId === a.id;
                   return (
@@ -5112,7 +5143,7 @@ function ProfileSetup({
                       aria-checked={selected}
                       aria-label={`${a.label}のアバターを選ぶ`}
                       onClick={() => setAvatarId(a.id)}
-                      className="relative flex flex-col items-center rounded-2xl px-1 pb-1.5 pt-2 transition-transform duration-150"
+                      className="relative flex flex-col items-center rounded-2xl px-1 pb-2 pt-2.5 transition-transform duration-150"
                       style={{
                         background: selected
                           ? "linear-gradient(180deg, rgba(56,189,248,0.34), rgba(16,23,54,0.92))"
@@ -5138,11 +5169,11 @@ function ProfileSetup({
                         alt=""
                         aria-hidden="true"
                         loading="lazy"
-                        className="h-[72px] w-auto object-contain sm:h-[118px]"
+                        className="h-[104px] w-auto object-contain sm:h-[148px] lg:h-[158px]"
                         style={{ filter: "drop-shadow(0 4px 6px rgba(0,0,0,0.5))" }}
                       />
                       <span
-                        className="mt-1 w-full truncate text-center text-[9.5px] font-bold leading-tight sm:text-[10.5px]"
+                        className="mt-1.5 flex min-h-[26px] w-full items-start justify-center text-center text-[11px] font-bold leading-tight sm:text-[12.5px]"
                         style={{ color: selected ? "#ffe95e" : "#9fb2d8" }}
                       >
                         {a.label}
@@ -5153,12 +5184,15 @@ function ProfileSetup({
               </div>
             </div>
 
-            {nameError && <p className="mt-3 text-center text-[13px] text-[#f28a8a]">{nameError}</p>}
-            <div className="mx-auto mt-5 grid w-full max-w-md grid-cols-[110px_1fr] gap-2">
+            {nameError && <p className="mt-3 text-center text-[15px] text-[#f28a8a]">{nameError}</p>}
+            <div
+              className="sticky bottom-0 z-20 mx-auto mt-6 grid w-full max-w-3xl grid-cols-[130px_1fr] gap-3 pb-1 pt-3 sm:grid-cols-[170px_1fr]"
+              style={{ background: "linear-gradient(180deg, transparent, rgba(7,11,26,0.92) 38%)" }}
+            >
               <button
                 type="button"
                 onClick={() => setStep(1)}
-                className="min-h-[54px] rounded-xl bg-[#1d2c5c] font-dot text-[15px] font-bold text-white"
+                className="min-h-[68px] rounded-2xl bg-[#1d2c5c] font-dot text-[17px] font-bold text-white sm:text-[19px]"
               >
                 ← 名前へ
               </button>
@@ -5167,6 +5201,7 @@ function ProfileSetup({
                 disabled={!picked || save.isPending}
                 onClick={() => save.mutate()}
                 className="dot-summon-btn disabled:opacity-45"
+                style={{ minHeight: 68, fontSize: 22, letterSpacing: "0.05em", whiteSpace: "nowrap" }}
                 aria-label={picked ? `${picked.label}の姿で決定する` : "アバターを選んでください"}
               >
                 <span aria-hidden="true" className="dot-summon-spark" />
@@ -5236,7 +5271,14 @@ function TitleScreen({ leaving, onStart }: { leaving: boolean; onStart: () => vo
 function RisingDots() {
   const dots = useMemo(
     () =>
-      Array.from({ length: 190 }, (_, i) => {
+      // Fewer dots on phones (72 vs 150): each dot is its
+      // own composited layer, and 190 of them plus a
+      // per-dot filter twinkle made the browser version
+      // heavy (player report 2026-12-16). The rise itself
+      // is transform/opacity only, so it stays cheap.
+      Array.from(
+        { length: typeof window !== "undefined" && window.innerWidth < 768 ? 72 : 150 },
+        (_, i) => {
         const layer = i % 10;
         const size =
           layer < 3 ? 1 + Math.floor(Math.random() * 2)
@@ -5250,11 +5292,15 @@ function RisingDots() {
           width: size,
           height: size,
           background: `linear-gradient(180deg, hsla(${hue},100%,${light + 12}%,0.98) 0 1px, hsla(${hue},95%,${light}%,0.92) 1px)`,
-          animationDuration: `${layer < 6 ? 16 + Math.random() * 14 : layer < 9 ? 11 + Math.random() * 9 : 8 + Math.random() * 6}s`,
+          // Duration rides a custom property (not the
+          // inline animationDuration) so theme.css can
+          // re-assert it under prefers-reduced-motion,
+          // where the global kill rule's !important would
+          // otherwise beat the inline style.
+          ["--dot-dur" as string]: `${layer < 6 ? 16 + Math.random() * 14 : layer < 9 ? 11 + Math.random() * 9 : 8 + Math.random() * 6}s`,
           animationDelay: `${-Math.random() * 26}s`,
           ["--dot-o" as string]: `${layer < 6 ? 0.3 + Math.random() * 0.35 : layer < 9 ? 0.5 + Math.random() * 0.4 : 0.75 + Math.random() * 0.25}`,
           ["--dot-sway" as string]: `${(Math.random() - 0.5) * (layer < 6 ? 36 : 70)}px`,
-          ["--dot-tw" as string]: `${1.6 + Math.random() * 2.8}s`,
           clipPath: layer === 9 && i % 30 === 9
             ? "polygon(42% 0, 58% 0, 58% 42%, 100% 42%, 100% 58%, 58% 58%, 58% 100%, 42% 100%, 42% 58%, 0 58%, 0 42%, 42% 42%)"
             : undefined,
@@ -5289,6 +5335,13 @@ export function App() {
   // on the battle tab's mode/deployment screens too and
   // yields only once the fight itself starts.
   const [battleActive, setBattleActive] = useState(false);
+  // チュートリアル (2026-12-16): first launch guides the
+  // player through summoning and battling hands-on; both
+  // stay replayable from その他 / 設定. Progress is kept
+  // on this device (tutorial.tsx), never in player data.
+  const [tutorialKind, setTutorialKind] = useState<TutorialKind | null>(null);
+  const [tutorialWelcome, setTutorialWelcome] = useState(false);
+  const tutorialCheckedRef = useRef(false);
   const [profileEditing, setProfileEditing] = useState(false);
   const [titleState, setTitleState] = useState<"show" | "leaving" | "gone">("show");
   const [battleCardId, setBattleCardId] = useState<number | null>(null);
@@ -5428,6 +5481,23 @@ export function App() {
   const playerAvatar = avatarById(profile.data?.avatarId);
   const needsProfileSetup =
     !!profile.data && (!playerName || !playerAvatar) && titleState === "gone";
+  // First launch only: once the title is gone, the profile
+  // is set up and the collection is known to be empty, offer
+  // the tutorials. A player who already owns cards is an
+  // existing player — mark the welcome seen silently and
+  // never interrupt them (replay lives in その他 / 設定).
+  useEffect(() => {
+    if (tutorialCheckedRef.current) return;
+    if (titleState !== "gone" || !profile.data || !cardsQuery.isSuccess) return;
+    if (!playerName || !playerAvatar) return;
+    tutorialCheckedRef.current = true;
+    if (loadTutorialState().welcomed) return;
+    if (cards.length > 0) {
+      markTutorialWelcomed();
+      return;
+    }
+    setTutorialWelcome(true);
+  }, [titleState, profile.data, cardsQuery.isSuccess, playerName, playerAvatar, cards.length]);
   const tabs: { id: Tab; label: string; icon: string | null }[] = [
     { id: "summon", label: "召喚", icon: navSummonIcon },
     { id: "cards", label: `カード${cards.length ? ` ${cards.length}` : ""}`, icon: navCardIcon },
@@ -5628,7 +5698,7 @@ export function App() {
           />
         )}
         {tab === "shop" && <ShopView cards={cards} />}
-        {tab === "other" && <OtherView />}
+        {tab === "other" && <OtherView onTutorial={(kind) => setTutorialKind(kind)} />}
         {/* The debug reset lives below the other tabs only: on
             the summon tab it would push the one-screen summon
             layout into scrolling. It stays reachable from
@@ -5732,6 +5802,39 @@ export function App() {
           })}
         </div>
       </nav>
+      )}
+
+      {tutorialWelcome && !tutorialKind && (
+        <TutorialWelcome
+          onStart={(kind) => {
+            markTutorialWelcomed();
+            setTutorialWelcome(false);
+            setTutorialKind(kind);
+          }}
+          onSkip={() => {
+            markTutorialWelcomed();
+            setTutorialWelcome(false);
+          }}
+        />
+      )}
+
+      {tutorialKind && (
+        <TutorialOverlay
+          kind={tutorialKind}
+          cards={cards}
+          playerName={playerName}
+          summonEnergy={profile.data?.summonEnergy ?? 50}
+          onClose={() => setTutorialKind(null)}
+          onStart={(kind) => setTutorialKind(kind)}
+          onGoSummon={() => {
+            setTutorialKind(null);
+            setTab("summon");
+          }}
+          onGoBattle={() => {
+            setTutorialKind(null);
+            setTab("battle");
+          }}
+        />
       )}
 
       {(needsProfileSetup || profileEditing) && (
