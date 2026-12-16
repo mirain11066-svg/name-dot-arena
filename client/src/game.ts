@@ -6293,6 +6293,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "orochimaru" && skillName === "潜影多蛇手") return 2;
   if (species === "hiruzen" && skillName === "屍鬼封尽") return 3;
   if (species === "danzo" && skillName === "裏四象封印") return 3;
+  if (species === "kiba" && skillName === "牙狼牙") return 1;
   return skillCooldownTurns(skillName);
 }
 
@@ -6361,6 +6362,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "hiruzen" && skillName === "火遁・火龍炎弾") return "遠";
   if (species === "hiruzen" && skillName === "屍鬼封尽") return "近";
   if (species === "danzo" && (skillName === "風遁・真空連波" || skillName === "裏四象封印")) return "遠";
+  if (species === "kiba" && (skillName === "牙通牙" || skillName === "牙狼牙")) return "近";
   if (species === "minato" && (skillName === "光輪冷菓発起旋毛自来也双式ノ丸" || skillName === "飛雷神・二の段")) return "近";
   if (species === "jiraiya" && skillName === "螺旋丸") return "近";
   if (species === "jiraiya" && skillName === "火遁・蝦蟇油炎弾") return "遠";
@@ -6370,6 +6372,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
 }
 
 const ALL_TARGET_SKILL_NAMES = new Set([
+  "牙狼牙",
   "裏四象封印",
   "潜影多蛇手",
   "木遁・樹縛永葬",
@@ -9024,6 +9027,8 @@ export function skillHitCount(skillName: string, species?: string | null): numbe
       return skillName === "鳳仙火爪紅" ? 3 : 1;
     case "haku":
       return skillName === "魔鏡氷晶" ? 3 : 1;
+    case "kiba":
+      return skillName === "牙通牙" ? 3 : 1;
     case "melmetal":
       // メルメタル's ダブルパンツァー (player spec
       // 2026-12-11) strikes twice at 125.
@@ -9175,6 +9180,9 @@ export const SKILL_RUBY: Record<string, string> = {
   "屍鬼封尽": "しきふうじん",
   "風遁・真空連波": "ふうとん・しんくうれんぱ",
   "裏四象封印": "うらししょうふういん",
+  "獣人分身": "じゅうじんぶんしん",
+  "牙通牙": "がつうが",
+  "牙狼牙": "がろうが",
 };
 // Card-name ruby readings (player spec 2026-12-16).
 export const NAME_RUBY: Record<string, string> = {
@@ -9210,6 +9218,7 @@ export const NAME_RUBY: Record<string, string> = {
   "角都": "かくず",
   "猿飛ヒルゼン": "さるとび ひるぜん",
   "志村ダンゾウ": "しむら だんぞう",
+  "犬塚キバ": "いぬづか キバ",
 };
 export function nameRubyOf(name: string): string | null {
   return NAME_RUBY[name] ?? null;

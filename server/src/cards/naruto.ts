@@ -70,9 +70,15 @@ export const SHINO_NAMES = ["油女シノ", "シノ", "Shino Aburame", "Shino"];
 export function shinoCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "虫使い", classId: "hero", elementId: "dark", subElementId: "wind", hp: 152, atk: 27, spd: 25, form: "humanoid", species: "shino", skin: "#ffe0d0", hair: "#2a2018", primary: "#3a4a3a", secondary: "#ffffff", accent: "#3a4a3a", s1: ["寄壊蟲", 230, "dark"], s2: ["蟲分身", 200, "wind"] });
 }
-export const KIBA_NAMES = ["犬塚キバ", "キバ", "Kiba Inuzuka", "Kiba"];
+export const KIBA_NAMES = ["犬塚キバ", "いぬづかきば", "キバ", "Kiba Inuzuka", "Kiba"];
 export function kibaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "獣の相棒", classId: "hero", elementId: "battle", subElementId: "wind", hp: 158, atk: 29, spd: 32, form: "humanoid", species: "kiba", skin: "#ffe0d0", hair: "#4a2c14", primary: "#5d4037", secondary: "#ffffff", accent: "#5d4037", s1: ["牙通牙", 240, "battle"], s2: ["獣人体術", 220, "battle"] });
+  // 犬塚キバ (fixed SR, player spec 2026-12-17):
+  // 赤丸の相棒, バトル・グラウンド, HP 900 (pinned),
+  // こうげき 36, すばやさ 46. 獣人分身: 赤丸 chases
+  // at power 80 with 30% (battle.tsx kibaChaseHit);
+  // 牙通牙 is 80x3 近・単, 10% すくみ per hit;
+  // 牙狼牙 is 近・全体 CT1, 30% すばやさ -1.
+  return extraFixedCard("犬塚キバ", { epithet: "赤丸の相棒", classId: "hero", elementId: "battle", subElementId: "earth", hp: 900, atk: 36, spd: 46, form: "humanoid", species: "kiba", skin: "#ffe0d0", hair: "#4a2c14", primary: "#5d4037", secondary: "#ffffff", accent: "#5d4037", s1: ["牙通牙", 80, "battle"], d1: "赤丸と共に回転しながら近距離で相手1体に3回突っ込む。命中した相手を10%の確率ですくみ状態にする。", s2: ["牙狼牙", 120, "battle"], d2: "赤丸と合体して巨大な狼となり、近距離から敵全体を薙ぎ払う。30%の確率で相手のすばやさを1段階低下させる。使った後は1ターン使えない。", ab: ["獣人分身", "攻撃が命中した時、30%の確率で赤丸が威力80の追撃を行う。"] });
 }
 export const HINATA_NAMES = ["日向ヒナタ", "ヒナタ", "ひゅうがひなた", "ひゅうが ひなた", "Hinata Hyuga", "Hinata"];
 export function hinataCard(name: string): GeneratedCard {
