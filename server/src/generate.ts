@@ -751,7 +751,7 @@ AGEODUDE_NAMES, AGOLEM_NAMES, AGRAVELER_NAMES, AGRIMER_NAMES, ALAKAZAM_NAMES, AM
 AMEOWTH_NAMES, AMUK_NAMES, APERSIAN_NAMES, ARCANINE_NAMES, ARMOREDMEWTWO_NAMES, ARTICUNO_NAMES,
 BELLSPROUT_NAMES, CHANSEY_NAMES, CLOYSTER_NAMES, CUBONE_NAMES, DEWGONG_NAMES, DITTO_NAMES,
 DODRIO_NAMES, DODUO_NAMES, DRAGONAIR_NAMES, DRAGONITE_NAMES, DRATINI_NAMES, DROWZEE_NAMES,
-EEVEE_NAMES, ELECTABUZZ_NAMES, ELECTRODE_NAMES, EXEGGCUTE_NAMES, EXEGGUTOR_NAMES,
+EEVEE_NAMES, EEVEE_GMAX_NAMES, ELECTABUZZ_NAMES, ELECTRODE_NAMES, EXEGGCUTE_NAMES, EXEGGUTOR_NAMES,
 FARFETCHD_NAMES, FLAREON_NAMES, GARTICUNO_NAMES, GASTLY_NAMES, GENGAR_NAMES, GENGAR_GMAX_NAMES, GEODUDE_NAMES,
 GFARFETCHD_NAMES, GMOLTRES_NAMES, GMRMIME_NAMES, GOLDEEN_NAMES, GOLDUCK_NAMES, GOLEM_NAMES,
 GPONYTA_NAMES, GRAPIDASH_NAMES, GRAVELER_NAMES, GRIMER_NAMES, GROWLITHE_NAMES, GSLOWBRO_NAMES,
@@ -801,7 +801,7 @@ mrmimeCard, rhydonCard, rhyhornCard, seadraCard, seakingCard, starmieCard, stary
 tangelaCard, voltorbCard
 } from "./cards/pokemon-27";
 import {
-aerodactylCard, articunoCard, dittoCard, eeveeCard, electabuzzCard, flareonCard,
+aerodactylCard, articunoCard, dittoCard, eeveeCard, eeveeGigantamaxCard, electabuzzCard, flareonCard,
 garticunoCard, gyaradosCard, gzapdosCard, jolteonCard, jynxCard, kabutoCard, kabutopsCard,
 laprasCard, laprasGigantamaxCard, magikarpCard, magmarCard, moltresCard, omanyteCard, omastarCard, pinsirCard,
 porygonCard, ptaurosaquaCard, ptaurosblazeCard, ptauroscombatCard, scytherCard, snorlaxCard,
@@ -4873,6 +4873,8 @@ function generateFromNameInner(rawName) {
     return laprasCard(name);
   if (DITTO_NAMES.includes(name))
     return dittoCard(name);
+  if (EEVEE_GMAX_NAMES.includes(name))
+    return eeveeGigantamaxCard(name);
   if (EEVEE_NAMES.includes(name))
     return eeveeCard(name);
   if (VAPOREON_NAMES.includes(name))

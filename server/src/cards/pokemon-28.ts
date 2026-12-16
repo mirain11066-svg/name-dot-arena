@@ -630,6 +630,42 @@ export function eeveeCard(name: string): GeneratedCard {
 }
 
 // シャワーズ (Vaporeon): element water, ハイドロポンプ and アクアテール.
+// イーブイ（キョダイマックス） (fixed SR, player spec
+// 2026-12-17): しんかポケモン, ノーン・ラブリー,
+// HP1240 (pinned), こうげき35, すばやさ40. Ability
+// てきおうりょく: own-type skills +15% (battle.tsx
+// megaGlimmoraAdaptability, species-checked at 1.15;
+// メガキラフロル keeps 1.3). キョダイホーヨー 240
+// 近単 ラブリー, 興奮30%; ダイアタック 120 近全
+// ノーン CT1, すばやさ-1 30%. Also reached by item
+// ダイキノコ on イーブイ (form in game.ts
+// eeveeGigantamaxForm, remaining HP carries over).
+// Art embedded-art/eevee-gigantamax-art.webp.
+export function eeveeGigantamaxCard(name: string): GeneratedCard {
+  const base = eeveeCard(name);
+  return {
+    ...base,
+    name: "イーブイ（キョダイマックス）",
+    epithet: "しんかポケモン",
+    elementId: "normal",
+    subElementId: "lovely",
+    hp: 1240,
+    atk: 35,
+    spd: 40,
+    skill1Name: "キョダイホーヨー",
+    skill1Power: 240,
+    skill1Desc: "もふもふの毛で近距離の相手1体を包み込む。命中した相手に30%の確率で興奮状態にする。",
+    skill1Element: "lovely",
+    skill2Name: "ダイアタック",
+    skill2Power: 120,
+    skill2Desc: "巨大な体で近距離の敵全体へ体当たりする。命中した相手のすばやさを30%の確率で1段階低下させる。使った後は1ターン使えない。",
+    skill2Element: "normal",
+    abilityName: "てきおうりょく",
+    abilityDesc: "自身と同じ属性のわざの与ダメが15%アップする。",
+    appearance: { ...base.appearance, species: "eevee-gigantamax" },
+  };
+}
+
 export function vaporeonCard(name: string): GeneratedCard {
   return {
     name,

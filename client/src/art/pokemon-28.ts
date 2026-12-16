@@ -16,6 +16,7 @@ import laprasArt from "../assets/lapras-art.webp";
 import laprasGigantamaxArt from "../assets/lapras-gigantamax-art.webp";
 import dittoArt from "../assets/ditto-art.webp";
 import eeveeArt from "../assets/eevee-art.webp";
+import eeveeGigantamaxArt from "../assets/eevee-gigantamax-art.webp";
 import vaporeonArt from "../assets/vaporeon-art.webp";
 import jolteonArt from "../assets/jolteon-art.webp";
 import flareonArt from "../assets/flareon-art.webp";
@@ -48,6 +49,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   "lapras-gigantamax": { src: laprasGigantamaxArt, objectPosition: "50% 50%" },
   ditto: { src: dittoArt, objectPosition: "50% 50%" },
   eevee: { src: eeveeArt, objectPosition: "50% 50%" },
+  "eevee-gigantamax": { src: eeveeGigantamaxArt, objectPosition: "50% 50%" },
   vaporeon: { src: vaporeonArt, objectPosition: "50% 50%" },
   jolteon: { src: jolteonArt, objectPosition: "50% 50%" },
   flareon: { src: flareonArt, objectPosition: "50% 50%" },
