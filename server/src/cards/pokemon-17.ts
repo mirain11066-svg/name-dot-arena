@@ -457,6 +457,22 @@ export function garbodorCard(name: string): GeneratedCard {
   };
 }
 // ゾロア (Zorua): element dark, だましうち and ひっかく.
+// ダストダス（キョダイマックス）: item ダイキノコ
+// transforms ダストダス once per battle (form in
+// game.ts garbodorGigantamaxForm, remaining HP
+// carries over). Spec pending player instruction
+// 2026-12-17 — stats/skills inherit the base card
+// until then. Art
+// embedded-art/garbodor-gigantamax-art.webp.
+export function garbodorGigantamaxCard(name: string): GeneratedCard {
+  const base = garbodorCard(name);
+  return {
+    ...base,
+    name: "ダストダス（キョダイマックス）",
+    appearance: { ...base.appearance, species: "garbodor-gigantamax" },
+  };
+}
+
 export function zoruaCard(name: string): GeneratedCard {
   return {
     name,

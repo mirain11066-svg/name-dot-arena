@@ -3,6 +3,7 @@
 // コレクションでは art/index.ts が全作品を読み込む。
 import trubbishArt from "../assets/trubbish-art.webp";
 import garbodorArt from "../assets/garbodor-art.webp";
+import garbodorGigantamaxArt from "../assets/garbodor-gigantamax-art.webp";
 import zoruaArt from "../assets/zorua-art.webp";
 import zoroarkArt from "../assets/zoroark-art.webp";
 import hzoruaArt from "../assets/hzorua-art.webp";
@@ -34,6 +35,7 @@ import archeopsArt from "../assets/archeops-art.webp";
 export const ART: Record<string, { src: string; objectPosition: string }> = {
   trubbish: { src: trubbishArt, objectPosition: "50% 50%" },
   garbodor: { src: garbodorArt, objectPosition: "50% 50%" },
+  "garbodor-gigantamax": { src: garbodorGigantamaxArt, objectPosition: "50% 50%" },
   zorua: { src: zoruaArt, objectPosition: "50% 50%" },
   zoroark: { src: zoroarkArt, objectPosition: "50% 50%" },
   hzorua: { src: hzoruaArt, objectPosition: "50% 50%" },

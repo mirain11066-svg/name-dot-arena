@@ -620,7 +620,7 @@ EELEKTRIK_NAMES, EELEKTROSS_NAMES, ELECTIVIRE_NAMES, ELGYEM_NAMES, EMBOAR_NAMES,
 EMPOLEON_NAMES, ESCAVALIER_NAMES, ESPURR_NAMES, EXCADRILL_NAMES, FENNEKIN_NAMES, FERROSEED_NAMES,
 FERROTHORN_NAMES, FINNEON_NAMES, FLABEBE_NAMES, FLETCHINDER_NAMES, FLETCHLING_NAMES,
 FLOATZEL_NAMES, FLOETTE_NAMES, FLORGES_NAMES, FOONGUS_NAMES, FRAXURE_NAMES, FRILLISH_NAMES,
-FROAKIE_NAMES, FROGADIER_NAMES, FURFROU_NAMES, GABITE_NAMES, GALVANTULA_NAMES, GARBODOR_NAMES,
+FROAKIE_NAMES, FROGADIER_NAMES, FURFROU_NAMES, GABITE_NAMES, GALVANTULA_NAMES, GARBODOR_NAMES, GARBODOR_GMAX_NAMES,
 GARCHOMP_NAMES, GASTRODON_NAMES, GDARMANITAN_NAMES, GDARUMAKA_NAMES, GENESECT_NAMES, GIBLE_NAMES,
 GIGALITH_NAMES, GIRATINA_NAMES, GLACEON_NAMES, GLAMEOW_NAMES, GLASTRIER_NAMES, GOGOAT_NAMES,
 GOLETT_NAMES, GOLURK_NAMES, GOODRA_NAMES, GOOMY_NAMES, GOTHITA_NAMES, GOTHITELLE_NAMES,
@@ -698,7 +698,7 @@ venipedeCard, whimsicottCard, whirlipedeCard
 } from "./cards/pokemon-16";
 import {
 archenCard, archeopsCard, carracostaCard, cinccinoCard, cofagrigusCard, deerlingCard,
-ducklettCard, duosionCard, garbodorCard, gothitaCard, gothitelleCard, gothoritaCard, gyamaskCard,
+ducklettCard, duosionCard, garbodorCard, garbodorGigantamaxCard, gothitaCard, gothitelleCard, gothoritaCard, gyamaskCard,
 hzoroarkCard, hzoruaCard, minccinoCard, reuniclusCard, runerigusCard, sigilyphCard, solosisCard,
 swannaCard, tirtougaCard, trubbishCard, vanillishCard, vanilliteCard, vanilluxeCard, yamaskCard,
 zoroarkCard, zoruaCard
@@ -1613,6 +1613,8 @@ function generateFromNameInner(rawName) {
     return archeopsCard(name);
   if (TRUBBISH_NAMES.includes(name))
     return trubbishCard(name);
+  if (GARBODOR_GMAX_NAMES.includes(name))
+    return garbodorGigantamaxCard(name);
   if (GARBODOR_NAMES.includes(name))
     return garbodorCard(name);
   if (ZORUA_NAMES.includes(name))

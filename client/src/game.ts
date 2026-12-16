@@ -11755,7 +11755,7 @@ export const MEGA_STONE_YD: ItemEffectDef = {
 export const DAI_KINOKO: ItemEffectDef = {
   kind: "daiKinoko",
   label: "ムゲンダイマックス",
-  desc: "ムゲンダイナに使うとムゲンダイマックス形態に、カイリキー・バタフリー・リザードン・カメックス・フシギバナ・キングラー・ピカチュウ・ニャース・ゲンガー・ラプラス・イーブイ・カビゴンに使うとキョダイマックス形態に変身する。",
+  desc: "ムゲンダイナに使うとムゲンダイマックス形態に、カイリキー・バタフリー・リザードン・カメックス・フシギバナ・キングラー・ピカチュウ・ニャース・ゲンガー・ラプラス・イーブイ・カビゴン・ダストダスに使うとキョダイマックス形態に変身する。",
   cpuName: "ダイキノコ",
   cpuEpithet: "ダイマックスのキノコ",
 };
@@ -12129,6 +12129,23 @@ export function snorlaxGigantamaxForm(f: Fighter): Fighter {
   };
 }
 
+// ダストダス（キョダイマックス） (fixed form,
+// 2026-12-17): item ダイキノコ transforms ダストダス
+// once per battle (battle.tsx applyItemEffect);
+// remaining HP carries over, cannot revert. Spec
+// pending player instruction — stats/skills inherit
+// the base card until then. Art
+// embedded-art/garbodor-gigantamax-art.webp.
+export function garbodorGigantamaxForm(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "ダストダス（キョダイマックス）",
+    hp: f.hp,
+    appearance: { ...f.appearance, species: "garbodor-gigantamax" },
+  };
+}
+
 // キョダイマックス / ムゲンダイマックス forms: the
 // dynamax X mark rides bottom-left on their cards,
 // like the mega mark (player spec 2026-12-17). Add
@@ -12147,6 +12164,7 @@ export const GIGANTAMAX_FORM_SPECIES: ReadonlySet<string> = new Set([
   "lapras-gigantamax",
   "eevee-gigantamax",
   "snorlax-gigantamax",
+  "garbodor-gigantamax",
 ]);
 export function isGigantamaxFormSpecies(species: string | undefined): boolean {
   return species != null && GIGANTAMAX_FORM_SPECIES.has(species);
