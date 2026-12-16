@@ -6275,6 +6275,8 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "zabuza" && skillName === "霧隠れの術") return 2;
   if (species === "sasori" && skillName === "赤秘技・百機の操演") return 2;
   if (species === "kakuzu" && skillName === "雷遁・偽暗") return 2;
+  if (species === "tobi" && skillName === "神威") return 2;
+  if (species === "zetsu" && skillName === "地下潜航") return 2;
   return skillCooldownTurns(skillName);
 }
 
@@ -6320,6 +6322,8 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "haku" && (skillName === "魔鏡氷晶" || skillName === "千殺水翔")) return "遠";
   if (species === "sasori" && (skillName === "傀儡の術・三代目風影" || skillName === "赤秘技・百機の操演")) return "遠";
   if (species === "kakuzu" && (skillName === "風遁・圧害" || skillName === "雷遁・偽暗")) return "遠";
+  if (species === "tobi" && skillName === "火遁・爆風乱舞") return "遠";
+  if (species === "zetsu" && skillName === "胞子の術") return "遠";
   if (species === "minato" && (skillName === "光輪冷菓発起旋毛自来也双式ノ丸" || skillName === "飛雷神・二の段")) return "近";
   if (species === "jiraiya" && skillName === "螺旋丸") return "近";
   if (species === "jiraiya" && skillName === "火遁・蝦蟇油炎弾") return "遠";
@@ -9069,10 +9073,18 @@ export const SKILL_RUBY: Record<string, string> = {
   "地怨虞": "じおんぐ",
   "風遁・圧害": "ふうとん・あつがい",
   "雷遁・偽暗": "らいとん・ぎあん",
+  "不死身の仮面": "ふじみのかめん",
+  "火遁・爆風乱舞": "かとん・ばくふうらんぶ",
+  "神威": "かむい",
+  "分裂": "ぶんれつ",
+  "胞子の術": "ほうしのじゅつ",
+  "地下潜航": "ちかせんこう",
 };
 // Card-name ruby readings (player spec 2026-12-16).
 export const NAME_RUBY: Record<string, string> = {
   "綱手": "つなで",
+  "ゼツ": "ぜつ",
+  "秋道チョウチョウ": "あきみち ちょうちょう",
   "千手柱間": "せんじゅ はしらま",
   "千手扉間": "せんじゅ とびらま",
   "干柿鬼鮫": "ほしがき きさめ",

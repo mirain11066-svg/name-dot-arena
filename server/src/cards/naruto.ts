@@ -292,13 +292,26 @@ export function obitoCard(name: string): GeneratedCard {
 }
 export const TOBI_NAMES = ["トビ", "とび（NARUTO）", "トビ（NARUTO）", "Tobi"];
 export function tobiCard(name: string): GeneratedCard {
-  // トビ (fixed card, art replaced 2026-12-16; spec
-  // pending): 暁の新人 persona of うちはオビト.
-  return extraFixedCard("トビ", { epithet: "暁の新人", classId: "hero", elementId: "dark", subElementId: "flame", hp: 175, atk: 34, spd: 31, form: "humanoid", species: "tobi", skin: "#ffe0d0", hair: "#1a1a22", primary: "#23232e", secondary: "#ffffff", accent: "#e8862a", s1: ["神威", 270, "dark"], s2: ["火遁・爆風乱舞", 250, "flame"] });
+  // トビ (fixed SR, player spec 2026-12-16): 二つ名
+  // 暁の謎多き男, フェイカー/ダークネス, HP 900
+  // (pinned), こうげき 35, すばやさ 48. Ability
+  // 不死身の仮面: first time at/below half HP, mend
+  // 10% of max HP, once per battle (battle.tsx
+  // tobiOnHit + round-end sweep). 火遁・爆風乱舞
+  // （遠・単・ファイア, 210) burns at 20%; 神威
+  // (power -, self, CT2) slips into another dimension
+  // and nullifies attacks on him through the end of
+  // the next round (useTobiSupport; species-gated so
+  // カカシ/オビト's 神威 stays an attack).
+  return extraFixedCard("トビ", { epithet: "暁の謎多き男", classId: "hero", elementId: "faker", subElementId: "dark", hp: 900, atk: 35, spd: 48, form: "humanoid", species: "tobi", skin: "#ffe0d0", hair: "#1a1a22", primary: "#23232e", secondary: "#ffffff", accent: "#e8862a", s1: ["火遁・爆風乱舞", 210, "flame"], d1: "渦巻く火炎を遠距離から相手1体に放ち、焼き尽くす。20%の確率で相手をやけど状態にする。", s2: ["神威", 0, "faker"], d2: "自身の体を異空間に転送して攻撃をすり抜ける。次の相手ターン終了時まで自身への攻撃を無効化する。使った後は2ターン使えない。", ab: ["不死身の仮面", "HPが50%以下になった時、1試合に1回だけ最大HPの10%を回復する。"] });
 }
-export const ZETSU_NAMES = ["ゼツ", "Zetsu"];
+export const ZETSU_NAMES = ["ゼツ", "ぜつ", "Zetsu"];
 export function zetsuCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "暁の情報屋", classId: "monster", elementId: "earth", subElementId: "dark", hp: 178, atk: 28, spd: 26, form: "humanoid", species: "zetsu", skin: "#ffe0d0", hair: "#2e7d32", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["木遁・胞子の術", 220, "earth"], s2: ["変身の術", 200, "faker"] });
+  return extraFixedCard("ゼツ", { epithet: "暁の監視者", classId: "monster", elementId: "leaf", subElementId: "horror", hp: 900, atk: 34, spd: 45, form: "humanoid", species: "zetsu", skin: "#ffe0d0", hair: "#2e7d32", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["胞子の術", 190, "horror"], d1: "胞子を遠距離から相手1体に植え付けて養分を吸う。与えたダメージの20%分HPを回復する。", s2: ["地下潜航", 0, "earth"], d2: "地中へ潜って姿を消す。次のターン終了時まで相手の攻撃対象にならない。使った後は2ターン使えない。", ab: ["分裂", "HPが50%以下になった時、1試合に1回だけ、次に受ける攻撃の被ダメを30%軽減する。"] });
+}
+export const CHOCHO_NAMES = ["秋道チョウチョウ", "あきみちちょうちょう", "チョウチョウ", "Chocho Akimichi"];
+export function chochoCard(name: string): GeneratedCard {
+  return extraFixedCard("秋道チョウチョウ", { epithet: "秋道家のくノ一", classId: "hero", elementId: "battle", subElementId: "leaf", hp: 880, atk: 36, spd: 34, form: "humanoid", species: "chocho", skin: "#b07a52", hair: "#c65a2e", primary: "#ffffff", secondary: "#f2b705", accent: "#23232e", s1: ["倍化の術", 220, "battle"], d1: "体の一部を巨大化させて相手1体を叩き潰す。", s2: ["肉弾戦車", 120, "battle"], d2: "体を丸めて回転し、敵全体に突進する。", ab: ["ポテチ大好き", "攻撃が命中するたびHPが30回復する。"] });
 }
 export const MADARA_NAMES = ["うちはマダラ", "マダラ", "Madara Uchiha", "Madara"];
 export function madaraCard(name: string): GeneratedCard {
