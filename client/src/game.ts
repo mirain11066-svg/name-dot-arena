@@ -6318,6 +6318,10 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "law" && skillName === "シャンブルズ") return 2;
   if (species === "law-awakened" && skillName === "K・ROOM") return 1;
   if (species === "law-awakened" && skillName === "R・ROOM") return 3;
+  if (species === "eternatus" && skillName === "ダイマックスほう") return 1;
+  if (species === "eternatus" && skillName === "ムゲンビーム") return 3;
+  if (species === "eternatus-gigantamax" && skillName === "ムゲンダイビーム") return 2;
+  if (species === "eternatus-gigantamax" && skillName === "ダイマックスほう・拡散") return 3;
   if (species === "kaido" && skillName === "雷鳴八卦") return 1;
   if (species === "kaido" && skillName === "熱息") return 3;
   if (species === "kaido-seiryu" && skillName === "火龍大炬") return 2;
@@ -6415,6 +6419,8 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "law" && skillName === "シャンブルズ") return "遠";
   if (species === "law-awakened" && skillName === "K・ROOM") return "近";
   if (species === "law-awakened" && skillName === "R・ROOM") return "遠";
+  if (species === "eternatus" && (skillName === "ダイマックスほう" || skillName === "ムゲンビーム")) return "遠";
+  if (species === "eternatus-gigantamax" && (skillName === "ムゲンダイビーム" || skillName === "ダイマックスほう・拡散")) return "遠";
   if (species === "kaido" && skillName === "雷鳴八卦") return "近";
   if (species === "kaido" && skillName === "熱息") return "遠";
   if (species === "kaido-seiryu" && skillName === "火龍大炬") return "近";
@@ -6428,6 +6434,8 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
 }
 
 const ALL_TARGET_SKILL_NAMES = new Set([
+  "ムゲンビーム",
+  "ダイマックスほう・拡散",
   "R・ROOM",
   "地形操作",
   "熱息",
@@ -9291,6 +9299,8 @@ export const SKILL_RUBY: Record<string, string> = {
   "地形操作": "ちけいそうさ",
   "オペオペの実・覚醒": "おぺおぺのみ・かくせい",
   "覚醒したROOM": "かくせいしたるーむ",
+  "無限の体": "むげんのからだ",
+  "ダイマックスほう・拡散": "だいまっくすほう・かくさん",
 };
 // Card-name ruby readings (player spec 2026-12-16).
 export const NAME_RUBY: Record<string, string> = {
@@ -9326,6 +9336,7 @@ export const NAME_RUBY: Record<string, string> = {
   "カイドウ（青龍形態）": "カイドウ（せいりゅうけいたい）",
   "ピーカ（巨大石像）": "ピーカ（きょだいせきぞう）",
   "トラファルガー・ロー（覚醒形態）": "トラファルガー・ロー（かくせいけいたい）",
+  "ムゲンダイナ（ムゲンダイマックス）": "ムゲンダイナ（ムゲンダイマックス）",
   "赤砂のサソリ": "あかすなのさそり",
   "角都": "かくず",
   "猿飛ヒルゼン": "さるとび ひるぜん",
@@ -10184,6 +10195,43 @@ export function lawAwakenedForm(f: Fighter): Fighter {
   };
 }
 
+// ムゲンダイナ（ムゲンダイマックス） (fixed form,
+// player spec 2026-12-17): 【LR・変身後・対戦中のみ】
+// — item ダイキノコ transforms ムゲンダイナ once per
+// battle (battle.tsx applyItemEffect); HP carries
+// over, cannot revert. 無限のエネルギー,
+// ドラゴン・ダークネス, こうげき50, すばやさ30.
+// Ability 無限の体: damage taken -25%, heals 3% of
+// max HP at round end. ムゲンダイビーム （遠・単・
+// ドラゴン, 300, CT2, 30%拘束); ダイマックスほう・
+// 拡散 （遠・全体・ドラゴン, 150, CT3, 30%こうげき-1).
+// Art: instruction pending — species
+// eternatus-gigantamax currently maps to the base art.
+export function eternatusGigantamaxForm(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "ムゲンダイナ（ムゲンダイマックス）",
+    epithet: "無限のエネルギー",
+    elementId: "dragon",
+    subElementId: "dark",
+    hp: f.hp,
+    atk: 50,
+    spd: 30,
+    skill1Name: "ムゲンダイビーム",
+    skill1Power: 300,
+    skill1Desc: "無限のエネルギーを束ねたビームを遠距離から相手1体へ放つ。30%の確率で相手を拘束状態にする。使った後は2ターン使えない。",
+    skill1Element: "dragon",
+    skill2Name: "ダイマックスほう・拡散",
+    skill2Power: 150,
+    skill2Desc: "拡散するダイマックスのエネルギーを遠距離から敵全体へ放つ。30%の確率で相手のこうげきを1段階低下させる。使った後は3ターン使えない。",
+    skill2Element: "dragon",
+    abilityName: "無限の体",
+    abilityDesc: "変身中、受けるダメージが25%軽減される。ターン終了時、最大HPの3%を回復する。",
+    appearance: { ...f.appearance, species: "eternatus-gigantamax" },
+  };
+}
+
 // ロック・リー（八門遁甲・驚門） (fixed form, player
 // spec 2026-12-17): 【SR・変身後・対戦中のみ】 —
 // 八門遁甲 transforms ロック・リー once per battle
@@ -10647,7 +10695,8 @@ export type ItemEffectKind =
   | "eviolite"
   | "dna"
   | "focusSash"
-  | "gimmickSeal";
+  | "gimmickSeal"
+  | "daiKinoko";
 
 export interface ItemEffectDef {
   kind: ItemEffectKind;
@@ -11415,6 +11464,14 @@ export const MEGA_STONE_YD: ItemEffectDef = {
   cpuEpithet: "薄緑の球にピンクと黄色の波模様のメガストーン",
 };
 
+export const DAI_KINOKO: ItemEffectDef = {
+  kind: "daiKinoko",
+  label: "ムゲンダイマックス",
+  desc: "ムゲンダイナに使うと、ムゲンダイマックス形態に変身する。",
+  cpuName: "ダイキノコ",
+  cpuEpithet: "ダイマックスのキノコ",
+};
+
 export const LEGEND_PLATE: ItemEffectDef = {
   kind: "legendPlate",
   label: "万能の抜群",
@@ -11566,6 +11623,7 @@ export function itemEffectFor(cardName: string): ItemEffectDef {
   if (cardName.includes("カラマネナイト")) return MEGA_STONE_ML;
   if (cardName.includes("ガルーラナイト")) return MEGA_STONE_KH;
   if (cardName.includes("ヤドランナイト")) return MEGA_STONE_YD;
+  if (cardName.includes("ダイキノコ")) return DAI_KINOKO;
   if (cardName.includes("レジェンドプレート")) return LEGEND_PLATE;
   if (cardName.includes("いでんしのくさび")) return DNA_SPLICERS;
   if (cardName.includes("しんかのきせき")) return EVIOLITE;

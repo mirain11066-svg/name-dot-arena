@@ -525,43 +525,50 @@ export function zamazentaCard(name) {
   };
 }
 export function eternatusCard(name) {
+  // ムゲンダイナ (fixed LR, player spec 2026-12-17):
+  // ブラックナイト, ドラゴン・ダークネス, HP 2700
+  // (pinned), こうげき49, すばやさ40. Ability
+  // ムゲンダイマックス: item ダイキノコ transforms him
+  // once into ムゲンダイマックス形態 (battle.tsx; form
+  // in game.ts eternatusGigantamaxForm). Art
+  // embedded-art/eternatus-art.webp.
   return {
-    name,
-    epithet: "無限の毒竜",
+    name: "ムゲンダイナ",
+    epithet: "ブラックナイト",
     classId: "monster",
-    elementId: "dark",
-    rarity: "sp",
-    hp: 200,
-    atk: 30,
-    intel: 27,
-    def: 26,
-    spd: 30,
+    elementId: "dragon",
+    rarity: "splr",
+    hp: 2700,
+    atk: 49,
+    intel: 40,
+    def: 40,
+    spd: 40,
     skill1Name: "ダイマックスほう",
-    skill1Power: 280,
-    skill1Desc: null,
+    skill1Power: 290,
+    skill1Desc: "ダイマックスのエネルギーを遠距離から相手1体へ放つ。命中した相手の能力上昇を解除する。使った後は1ターン使えない。",
     skill1Element: "dragon",
-    skill2Name: "ヘドロウェーブ",
-    skill2Power: 240,
-    skill2Desc: null,
+    skill2Name: "ムゲンビーム",
+    skill2Power: 150,
+    skill2Desc: "無限のエネルギーのビームを遠距離から敵全体へ放つ。30%の確率で相手を恐怖状態にする。使った後は3ターン使えない。",
     skill2Element: "dark",
-    abilityName: null,
-    abilityDesc: null,
-    subElementId: "dragon",
+    abilityName: "ムゲンダイマックス",
+    abilityDesc: "アイテム「ダイキノコ」を使用した時、1試合に1回だけムゲンダイマックス形態に変身する。残りHPを引き継ぎ、戻ることはできない。",
+    subElementId: "dark",
     appearance: {
       species: "eternatus",
       form: "dragon",
-      skin: "#b39ddb",
+      skin: "#2a1a4a",
       hairStyle: 0,
-      hair: "#5e35b1",
-      primary: "#5e35b1",
-      secondary: "#311b92",
+      hair: "#1a0a2e",
+      primary: "#2a1a4a",
+      secondary: "#e53935",
       accent: "#e53935",
       headgear: "none",
       weapon: "none",
       back: "none",
-      eye: "#20242e"
+      eye: "#ff5252"
     },
-    scene: { bgTop: "#27124d", bgBottom: "#090514", pattern: "stars", effect: "motes", effectColor: "#9a5cf0" }
+    scene: { bgTop: "#1a0a2e", bgBottom: "#090514", pattern: "stars", effect: "motes", effectColor: "#e53935" }
   };
 }
 export function kubfuCard(name) {

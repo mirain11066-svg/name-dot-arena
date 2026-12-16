@@ -39,6 +39,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   zacian: { src: zacianArt, objectPosition: "50% 50%" },
   zamazenta: { src: zamazentaArt, objectPosition: "50% 50%" },
   eternatus: { src: eternatusArt, objectPosition: "50% 50%" },
+  "eternatus-gigantamax": { src: eternatusArt, objectPosition: "50% 50%" },
   kubfu: { src: kubfuArt, objectPosition: "50% 50%" },
   urshifu: { src: urshifuArt, objectPosition: "50% 50%" },
   zarude: { src: zarudeArt, objectPosition: "50% 50%" },

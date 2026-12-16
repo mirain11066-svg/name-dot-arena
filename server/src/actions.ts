@@ -1615,6 +1615,7 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   if (species === "kaido" || species === "kaido-seiryu") return "splr"; // LR
   if (species === "pica") return "ultra"; // SSR
   if (species === "law" || species === "law-awakened") return "ultra"; // SSR
+  if (species === "eternatus" || species === "eternatus-gigantamax") return "splr"; // LR
   const s = strengthScore(c);
   if (c.classId === "item") return s >= 430 ? "sr" : "rare";
   if (s >= 625) return "splr"; // LR

@@ -34,6 +34,7 @@ matsuriFemaleForm,
   yamatoHumanBeastForm,
   kaidoSeiryuForm,
   lawAwakenedForm,
+  eternatusGigantamaxForm,
   leeKyomonForm,
   gaiShimonForm,
   obitoJuubiForm,
@@ -1215,6 +1216,8 @@ export function CardView({
   const isKaido = (baseFighter.appearance as Appearance).species === "kaido" && baseFighter.abilityName === "世界最強の生物";
   const [lawPreview, setLawPreview] = useState(false);
   const isLaw = (baseFighter.appearance as Appearance).species === "law" && baseFighter.abilityName === "オペオペの実・覚醒";
+  const [eterPreview, setEterPreview] = useState(false);
+  const isEter = (baseFighter.appearance as Appearance).species === "eternatus" && baseFighter.abilityName === "ムゲンダイマックス";
   const [leePreview, setLeePreview] = useState(false);
   const isLee = (baseFighter.appearance as Appearance).species === "lee" && baseFighter.abilityName === "八門遁甲";
   const [gaiPreview, setGaiPreview] = useState(false);
@@ -1515,7 +1518,7 @@ export function CardView({
                                       : (megaPreview === "x" || megaPreview === "y") && isCharizard
                       ? megaCharizardFighter(baseFighter, megaPreview)
                       : null;
-  const fighter: Fighter = megaFighter ?? (ssjPreview && isSsj ? (ssjSpecies === "vegeta" ? ssjVegetaForm(baseFighter) : ssjGokuForm(baseFighter)) : orgiaPreview && isAigis ? orgiaAigisForm(baseFighter) : yakumoPreview && isYakumo ? yakumoDaikojinForm(baseFighter) : jiraiyaPreview && isJiraiya ? jiraiyaSageForm(baseFighter) : narutoPreview && isNaruto ? narutoBerserkForm(baseFighter) : chochoPreview && isChocho ? chochoButterflyForm(baseFighter) : mitsukiPreview && isMitsuki ? mitsukiSageForm(baseFighter) : chojiPreview && isChoji ? chojiButterflyForm(baseFighter) : yamatoPreview && isYamato ? yamatoHumanBeastForm(baseFighter) : kaidoPreview && isKaido ? kaidoSeiryuForm(baseFighter) : lawPreview && isLaw ? lawAwakenedForm(baseFighter) : leePreview && isLee ? leeKyomonForm(baseFighter) : gaiPreview && isGai ? gaiShimonForm(baseFighter) : obitoPreview && isObito ? obitoJuubiForm(baseFighter) : sasukePreview && isSasuke ? sasukeCurse2Form(baseFighter) : gogetaPreview && isGogeta ? gogetaBlueForm(baseFighter) : matsuriPreview && isMatsuri ? matsuriFemaleForm(baseFighter) : awakenPreview && isHancock ? hancockAwakenedForm(baseFighter) : fusedActive && activeFusionForm ? activeFusionForm : baseFighter);
+  const fighter: Fighter = megaFighter ?? (ssjPreview && isSsj ? (ssjSpecies === "vegeta" ? ssjVegetaForm(baseFighter) : ssjGokuForm(baseFighter)) : orgiaPreview && isAigis ? orgiaAigisForm(baseFighter) : yakumoPreview && isYakumo ? yakumoDaikojinForm(baseFighter) : jiraiyaPreview && isJiraiya ? jiraiyaSageForm(baseFighter) : narutoPreview && isNaruto ? narutoBerserkForm(baseFighter) : chochoPreview && isChocho ? chochoButterflyForm(baseFighter) : mitsukiPreview && isMitsuki ? mitsukiSageForm(baseFighter) : chojiPreview && isChoji ? chojiButterflyForm(baseFighter) : yamatoPreview && isYamato ? yamatoHumanBeastForm(baseFighter) : kaidoPreview && isKaido ? kaidoSeiryuForm(baseFighter) : lawPreview && isLaw ? lawAwakenedForm(baseFighter) : eterPreview && isEter ? eternatusGigantamaxForm(baseFighter) : leePreview && isLee ? leeKyomonForm(baseFighter) : gaiPreview && isGai ? gaiShimonForm(baseFighter) : obitoPreview && isObito ? obitoJuubiForm(baseFighter) : sasukePreview && isSasuke ? sasukeCurse2Form(baseFighter) : gogetaPreview && isGogeta ? gogetaBlueForm(baseFighter) : matsuriPreview && isMatsuri ? matsuriFemaleForm(baseFighter) : awakenPreview && isHancock ? hancockAwakenedForm(baseFighter) : fusedActive && activeFusionForm ? activeFusionForm : baseFighter);
   const formSigRef = useRef("");
   useEffect(() => {
     if (!onFormChange) return;
@@ -3094,6 +3097,16 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
             className="font-dot"
             style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px", borderRadius: 999, fontSize: 13, lineHeight: 1, color: "#fff", textShadow: "0 1px 0 #000", background: "linear-gradient(180deg, rgba(120,220,255,0.95), rgba(40,120,220,0.95) 55%, rgba(160,120,255,0.95))", border: lawPreview ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)", cursor: "pointer", minHeight: 0 }}>
             覚醒
+          </button>
+        </div>
+      )}
+      {!compact && !still && isEter && (
+        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}>
+          <button type="button" aria-label={eterPreview ? "ムゲンダイマックスを解除する" : "ムゲンダイナ（ムゲンダイマックス）のプレビューを見る"} aria-pressed={eterPreview}
+            onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setEterPreview(!eterPreview); }}
+            className="font-dot"
+            style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px", borderRadius: 999, fontSize: 13, lineHeight: 1, color: "#fff", textShadow: "0 1px 0 #000", background: "linear-gradient(180deg, rgba(220,60,90,0.95), rgba(140,30,90,0.95) 55%, rgba(60,30,120,0.95))", border: eterPreview ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)", cursor: "pointer", minHeight: 0 }}>
+            ムゲンダイマックス
           </button>
         </div>
       )}
