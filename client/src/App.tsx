@@ -1689,20 +1689,43 @@ function SummonView({
         >
           <img src={electronicsShopArt} alt="" aria-hidden="true" className="gacha-stage-bg" draggable={false} />
           <div className="gacha-stage-shade" aria-hidden="true" />
+          {/* Warm shop light + drifting dust so the machine
+              sits in the room instead of floating on it. */}
+          <div className="gacha-light-shaft" aria-hidden="true" />
+          <div className="gacha-motes" aria-hidden="true">
+            {Array.from({ length: 18 }, (_, i) => (
+              <span
+                key={i}
+                style={{
+                  left: `${6 + ((i * 53) % 88)}%`,
+                  top: `${10 + ((i * 37) % 72)}%`,
+                  animationDelay: `${(i % 9) * 0.7}s`,
+                  animationDuration: `${5.5 + (i % 5)}s`,
+                }}
+              />
+            ))}
+          </div>
           <p className="gacha-stage-sign font-dot" aria-hidden="true">魔法のカードガチャ</p>
+          <div className="gacha-floor-shadow" aria-hidden="true" />
           <img
             src={magicGachaArt}
             alt="魔法のカードガチャ"
             className="gacha-machine"
             draggable={false}
           />
+          <div className="gacha-window-glow" aria-hidden="true" />
+          <div className="gacha-counter" aria-hidden="true" />
           {(phase === "charge" || phase === "materialize") && (
             <div className="gacha-cinema" aria-hidden="true">
               <span className="gacha-name-orb font-dot">{(summoned?.card.name ?? name.trim()) || "？"}</span>
+              <span className="gacha-slot-glow" />
               <span className="gacha-dial-ring" />
               <span className="gacha-flash" />
+              <span className="gacha-shockwave" />
+              <span className="gacha-shockwave gacha-shockwave--late" />
               <span className="gacha-comet" />
               <span className="gacha-pillar" />
+              <span className="gacha-eject font-dot">？</span>
               <span className="gacha-silhouette font-dot">？</span>
               <span className="gacha-tornado" />
               <span className="gacha-rays" />
@@ -1715,6 +1738,17 @@ function SummonView({
                     width: p.size + 2,
                     height: p.size + 2,
                     animationDelay: `${1.6 + p.delay}s`,
+                  }}
+                />
+              ))}
+              {particles.map((p) => (
+                <span
+                  key={`confetti-${p.id}`}
+                  className="gacha-confetti"
+                  style={{
+                    left: `${p.left}%`,
+                    animationDelay: `${2.9 + p.delay * 0.6}s`,
+                    background: ["#f06292", "#ffd76a", "#3ecf5a", "#38bdf8", "#9a5cf0"][p.id % 5],
                   }}
                 />
               ))}
