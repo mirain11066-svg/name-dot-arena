@@ -311,7 +311,7 @@ export function zetsuCard(name: string): GeneratedCard {
 }
 export const CHOCHO_NAMES = ["秋道チョウチョウ", "あきみちちょうちょう", "チョウチョウ", "Chocho Akimichi"];
 export function chochoCard(name: string): GeneratedCard {
-  return extraFixedCard("秋道チョウチョウ", { epithet: "秋道家のくノ一", classId: "hero", elementId: "battle", subElementId: "leaf", hp: 880, atk: 36, spd: 34, form: "humanoid", species: "chocho", skin: "#b07a52", hair: "#c65a2e", primary: "#ffffff", secondary: "#f2b705", accent: "#23232e", s1: ["倍化の術", 220, "battle"], d1: "体の一部を巨大化させて相手1体を叩き潰す。", s2: ["肉弾戦車", 120, "battle"], d2: "体を丸めて回転し、敵全体に突進する。", ab: ["ポテチ大好き", "攻撃が命中するたびHPが30回復する。"] });
+  return extraFixedCard("秋道チョウチョウ", { epithet: "秋道一族の次世代", classId: "hero", elementId: "battle", subElementId: "brave", hp: 950, atk: 40, spd: 35, form: "humanoid", species: "chocho", skin: "#b07a52", hair: "#c65a2e", primary: "#ffffff", secondary: "#f2b705", accent: "#23232e", s1: ["部分倍化の術", 220, "battle"], d1: "巨大化させた拳で近距離から相手1体を叩き潰す。20%の確率で相手をすくみ状態にする。", s2: ["蝶弾爆撃", 130, "battle"], d2: "蝶の形のチャクラ弾を遠距離から敵全体に降り注ぐ。", ab: ["超チョウチョウ蝶モード", "HPが50%以下になった時、1試合に1回だけ超蝶に変身する。残りHPを引き継ぎ、戻ることはできない。"] });
 }
 export const MADARA_NAMES = ["うちはマダラ", "マダラ", "Madara Uchiha", "Madara"];
 export function madaraCard(name: string): GeneratedCard {

@@ -6277,6 +6277,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "kakuzu" && skillName === "雷遁・偽暗") return 2;
   if (species === "tobi" && skillName === "神威") return 2;
   if (species === "zetsu" && skillName === "地下潜航") return 2;
+  if (species === "chocho-butterfly" && skillName === "蝶モード・超爆発") return 2;
   return skillCooldownTurns(skillName);
 }
 
@@ -6324,6 +6325,10 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "kakuzu" && (skillName === "風遁・圧害" || skillName === "雷遁・偽暗")) return "遠";
   if (species === "tobi" && skillName === "火遁・爆風乱舞") return "遠";
   if (species === "zetsu" && skillName === "胞子の術") return "遠";
+  if (species === "chocho" && skillName === "部分倍化の術") return "近";
+  if (species === "chocho" && skillName === "蝶弾爆撃") return "遠";
+  if (species === "chocho-butterfly" && skillName === "蝶モード・怪力拳") return "近";
+  if (species === "chocho-butterfly" && skillName === "蝶モード・超爆発") return "遠";
   if (species === "minato" && (skillName === "光輪冷菓発起旋毛自来也双式ノ丸" || skillName === "飛雷神・二の段")) return "近";
   if (species === "jiraiya" && skillName === "螺旋丸") return "近";
   if (species === "jiraiya" && skillName === "火遁・蝦蟇油炎弾") return "遠";
@@ -9079,12 +9084,19 @@ export const SKILL_RUBY: Record<string, string> = {
   "分裂": "ぶんれつ",
   "胞子の術": "ほうしのじゅつ",
   "地下潜航": "ちかせんこう",
+  "超チョウチョウ蝶モード": "ちょうちょうちょうちょうちょうモード",
+  "部分倍化の術": "ぶぶんばいかのじゅつ",
+  "蝶弾爆撃": "ちょうだんばくげき",
+  "蝶のチャクラ": "ちょうのチャクラ",
+  "蝶モード・怪力拳": "ちょうモード・かいりきけん",
+  "蝶モード・超爆発": "ちょうモード・ちょうばくはつ",
 };
 // Card-name ruby readings (player spec 2026-12-16).
 export const NAME_RUBY: Record<string, string> = {
   "綱手": "つなで",
   "ゼツ": "ぜつ",
   "秋道チョウチョウ": "あきみち ちょうちょう",
+  "超蝶": "ちょうちょう",
   "千手柱間": "せんじゅ はしらま",
   "千手扉間": "せんじゅ とびらま",
   "干柿鬼鮫": "ほしがき きさめ",
@@ -9733,6 +9745,41 @@ export function narutoBerserkForm(f: Fighter): Fighter {
 // （遠・単・ファイア, 70x3 — skillHitCount, hitSplit
 // shows each hit's damage separately). Art
 // embedded-art/sasuke-curse2-art.webp.
+// 超蝶 (fixed form, player spec 2026-12-16):
+// 【SR・変身後・対戦中のみ】 — 超チョウチョウ蝶モード
+// transforms 秋道チョウチョウ once per battle at/below
+// half HP (battle.tsx); HP carries over, cannot revert.
+// 超チョウチョウ蝶モード, バトル・ブレイブ, こうげき46,
+// すばやさ43. Ability 蝶のチャクラ: こうげき+1 stage on
+// transform and damage taken -20% while transformed
+// (battle.tsx). 蝶モード・怪力拳 （近・単・バトル, 260,
+// ぼうぎょ-1); 蝶モード・超爆発 （遠・全体・ブレイブ,
+// 140, CT2). Art embedded-art/chocho-butterfly-art.webp.
+export function chochoButterflyForm(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "超蝶",
+    epithet: "超チョウチョウ蝶モード",
+    elementId: "battle",
+    subElementId: "brave",
+    hp: f.hp,
+    atk: 46,
+    spd: 43,
+    skill1Name: "蝶モード・怪力拳",
+    skill1Power: 260,
+    skill1Desc: "蝶のチャクラを込めた怪力拳で近距離から相手1体を打ち抜き、ぼうぎょを1段階下げる。",
+    skill1Element: "battle",
+    skill2Name: "蝶モード・超爆発",
+    skill2Power: 140,
+    skill2Desc: "巨大な蝶のチャクラを遠距離から敵全体に爆発させる。使った後は2ターン使えない。",
+    skill2Element: "brave",
+    abilityName: "蝶のチャクラ",
+    abilityDesc: "変身時にこうげきが1段階上昇し、変身中は被ダメが20%軽減される。",
+    appearance: { ...f.appearance, species: "chocho-butterfly" },
+  };
+}
+
 export function sasukeCurse2Form(f: Fighter): Fighter {
   return {
     ...f,
