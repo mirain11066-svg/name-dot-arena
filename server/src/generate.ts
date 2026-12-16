@@ -6582,6 +6582,8 @@ function remapHpForBalance(card) {
     return { ...card, hp: 920 };
   if (species === "madara")
     return { ...card, hp: 2700 };
+  if (species === "kisame")
+    return { ...card, hp: 1050 };
   if (species === "atmatsuri")
     return { ...card, hp: 950 };
   if (species === "smtyuki")

@@ -180,7 +180,12 @@ export function itachiCard(name: string): GeneratedCard {
 }
 export const KISAME_NAMES = ["干柿鬼鮫", "鬼鮫", "Kisame Hoshigaki", "Kisame"];
 export function kisameCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "尾のない尾獣", classId: "monster", elementId: "water", subElementId: "dark", hp: 185, atk: 34, spd: 27, form: "humanoid", species: "kisame", skin: "#ffe0d0", hair: "#3a4a8a", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["水遁・水鮫弾の術", 250, "water"], s2: ["水遁・大鮫弾の術", 270, "water"] });
+  // 干柿鬼鮫 (fixed SSR, player spec 2026-12-16): 二つ名
+  // 霧隠れの怪人, ウォータ, HP 1050 (pinned), こうげき 43,
+  // すばやさ 34. Ability 鮫肌: close-range hits mend 20%
+  // of damage dealt; 大鮫弾 strips 1 こうげき buff stage,
+  // CT3 (battle.tsx / game.ts).
+  return extraFixedCard("干柿鬼鮫", { epithet: "霧隠れの怪人", classId: "monster", elementId: "water", subElementId: null, hp: 1050, atk: 43, spd: 34, form: "humanoid", species: "kisame", skin: "#7fb2d9", hair: "#3a4a8a", primary: "#23232e", secondary: "#ffffff", accent: "#c03a2a", s1: ["水遁・水鮫弾の術", 220, "water"], d1: "水の鮫を遠距離から相手1体に襲いかからせる。", s2: ["水遁・大鮫弾の術", 120, "water"], d2: "巨大な水の鮫で遠距離から敵全体を攻撃する。相手のこうげき上昇を1段階解除する。使った後は3ターン使えない。", ab: ["鮫肌", "相手に近距離攻撃を命中させた時、自分のHPを与えたダメージの20%回復する。"] });
 }
 export const DEIDARA_NAMES = ["デイダラ", "Deidara"];
 export function deidaraCard(name: string): GeneratedCard {

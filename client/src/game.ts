@@ -6264,6 +6264,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "tobirama" && skillName === "互乗起爆札") return 3;
   if (species === "tsunade" && skillName === "蛞蝓大活劇") return 3;
   if (species === "itachi" && skillName === "須佐能乎・十拳剣") return 3;
+  if (species === "kisame" && skillName === "水遁・大鮫弾の術") return 3;
   return skillCooldownTurns(skillName);
 }
 
@@ -6290,10 +6291,12 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "itachi" && skillName === "月読") return "遠";
   if (species === "itachi" && skillName === "須佐能乎・十拳剣") return "近";
   if (species === "madara" && (skillName === "火遁・豪火滅却" || skillName === "須佐能乎・八坂ノ勾玉")) return "遠";
+  if (species === "kisame" && (skillName === "水遁・水鮫弾の術" || skillName === "水遁・大鮫弾の術")) return "遠";
   return skillRangeMark(skillName);
 }
 
 const ALL_TARGET_SKILL_NAMES = new Set([
+  "水遁・大鮫弾の術",
   "火遁・豪火滅却",
   "木遁・樹界降誕",
   // バッチ165〜170 all-target skills (登録漏れ修正含む)。
@@ -8964,12 +8967,16 @@ export const SKILL_RUBY: Record<string, string> = {
   "天照": "あまてらす",
   "月読": "つくよみ",
   "須佐能乎・十拳剣": "すさのお・とつかのつるぎ",
+  "鮫肌": "さめはだ",
+  "水遁・水鮫弾の術": "すいとん・すいこうだんのじゅつ",
+  "水遁・大鮫弾の術": "すいとん・だいこうだんのじゅつ",
 };
 // Card-name ruby readings (player spec 2026-12-16).
 export const NAME_RUBY: Record<string, string> = {
   "綱手": "つなで",
   "千手柱間": "せんじゅ はしらま",
   "千手扉間": "せんじゅ とびらま",
+  "干柿鬼鮫": "ほしがき きさめ",
 };
 export function nameRubyOf(name: string): string | null {
   return NAME_RUBY[name] ?? null;
