@@ -1579,6 +1579,7 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   // though his strength score alone would rank him SSR.
   const species = c.species ?? (c as { appearance?: { species?: string } }).appearance?.species;
   if (species === "deidara") return "sr";
+  if (species === "sasuke") return "sr";
   const s = strengthScore(c);
   if (c.classId === "item") return s >= 430 ? "sr" : "rare";
   if (s >= 625) return "splr"; // LR

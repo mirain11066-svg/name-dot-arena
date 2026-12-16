@@ -16,7 +16,11 @@ export function narutoCard(name: string): GeneratedCard {
 }
 export const SASUKE_NAMES = ["うちはサスケ", "うちはさすけ", "サスケ", "Sasuke Uchiha", "Sasuke"];
 export function sasukeCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "復讐者", classId: "hero", elementId: "dark", subElementId: "thunder", hp: 168, atk: 33, spd: 34, form: "humanoid", species: "sasuke", skin: "#ffe0d0", hair: "#1a1a22", primary: "#2a2f4a", secondary: "#ffffff", accent: "#2a2f4a", s1: ["千鳥", 250, "thunder"], s2: ["須佐能乎", 280, "dark"] });
+  // うちはサスケ (fixed SR, player spec 2026-12-16): 二つ名
+  // 復讐者, ダークネス, HP 890 (pinned), こうげき 38,
+  // すばやさ 38. Ability 写輪眼: 30% chance to take 30%
+  // less damage from an attack (battle.tsx).
+  return extraFixedCard("うちはサスケ", { epithet: "復讐者", classId: "hero", elementId: "dark", subElementId: null, hp: 890, atk: 38, spd: 38, form: "humanoid", species: "sasuke", skin: "#ffe0d0", hair: "#1a1a22", primary: "#2a2f4a", secondary: "#ffffff", accent: "#2a2f4a", s1: ["千鳥", 220, "thunder"], d1: "雷遁チャクラを手に集中させ、近距離から雷鳴とともに相手1体を貫く。", s2: ["火遁・豪火球の術", 220, "flame"], d2: "口から巨大な火球を遠距離から放ち、相手1体を攻撃する。", ab: ["写輪眼", "相手から攻撃を受ける時、30%でその攻撃のダメージを30%軽減する。"] });
 }
 export const SAKURA_NAMES = ["春野サクラ", "サクラ", "はるのさくら", "はるの さくら", "Sakura Haruno", "Sakura"];
 export function sakuraCard(name: string): GeneratedCard {
