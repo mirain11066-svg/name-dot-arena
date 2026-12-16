@@ -1788,15 +1788,15 @@ function SummonView({
           )}
           {phase === "materialize" && summoned && !artReady && !artFailed && (
             <div className="gacha-wait">
-              <p className="font-dot text-[18px] text-white" role="status">サモン中…</p>
+              <p className="font-dot text-[18px] text-[#4a3200]" role="status">サモン中…</p>
               {artWaitSec > 0 && (
-                <p className="text-[13px] font-bold text-[#ffe9a8]" role="status">
+                <p className="text-[13px] font-bold text-[#7a4a00]" role="status">
                   生成制限のため約{artWaitSec}秒待機中…回復したら自動で続けるよ
                 </p>
               )}
               <button
                 type="button"
-                className="dot-chip-btn min-h-[40px] rounded-xl bg-[#101736] px-4 text-[14px] font-bold text-[#9fb2d8]"
+                className="dot-chip-btn min-h-[40px] rounded-xl px-4 text-[14px] font-bold text-[#5a3d05]"
                 onClick={() => void cancelSummonWait()}
               >
                 キャンセル（エナジー返却）
@@ -1805,13 +1805,13 @@ function SummonView({
           )}
           {phase === "materialize" && summoned && artFailed && (
             <div className="gacha-wait">
-              <span className="font-dot text-[15px] text-[#ffb4b4]" role="alert">
+              <span className="font-dot text-[15px] text-[#a81f1f]" role="alert">
                 イラスト生成が完了しなかった
               </span>
               <span className="flex gap-1.5">
                 <button
                   type="button"
-                  className="dot-chip-btn min-h-[40px] rounded-xl bg-[#1d2c5c] px-4 text-[14px] font-bold text-white"
+                  className="dot-chip-btn min-h-[40px] rounded-xl px-4 text-[14px] font-bold text-[#5a3d05]"
                   onClick={() => {
                     if (summoned) awaitIllustration(summoned, summonTokenRef.current);
                   }}
@@ -1820,7 +1820,7 @@ function SummonView({
                 </button>
                 <button
                   type="button"
-                  className="dot-chip-btn min-h-[40px] rounded-xl bg-[#101736] px-4 text-[14px] font-bold text-[#9fb2d8]"
+                  className="dot-chip-btn min-h-[40px] rounded-xl px-4 text-[14px] font-bold text-[#5a3d05]"
                   onClick={reset}
                 >
                   やめる
