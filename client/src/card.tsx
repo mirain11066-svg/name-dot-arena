@@ -26,6 +26,7 @@ orgiaAigisForm,
 yakumoDaikojinForm,
 gogetaBlueForm,
 matsuriFemaleForm,
+  jiraiyaSageForm,
 ssjGokuForm,
 ssjVegetaForm,
 yoshitsuneUltimateFighter,
@@ -1187,6 +1188,8 @@ export function CardView({
   // shown fighter to ヤクモ（大荒神武装） and back.
   const [yakumoPreview, setYakumoPreview] = useState(false);
   const isYakumo = (baseFighter.appearance as Appearance).species === "mstyakumoreiso" && baseFighter.abilityName === "大荒神武装";
+  const [jiraiyaPreview, setJiraiyaPreview] = useState(false);
+  const isJiraiya = (baseFighter.appearance as Appearance).species === "jiraiya" && baseFighter.abilityName === "蝦蟇仙人";
   // ゴジータ 超サイヤ人ブルー preview (player spec
   // 2026-12-13): like the 大荒神 preview, the ブルー
   // button swaps the shown fighter to
@@ -1479,7 +1482,7 @@ export function CardView({
                                       : (megaPreview === "x" || megaPreview === "y") && isCharizard
                       ? megaCharizardFighter(baseFighter, megaPreview)
                       : null;
-  const fighter: Fighter = megaFighter ?? (ssjPreview && isSsj ? (ssjSpecies === "vegeta" ? ssjVegetaForm(baseFighter) : ssjGokuForm(baseFighter)) : orgiaPreview && isAigis ? orgiaAigisForm(baseFighter) : yakumoPreview && isYakumo ? yakumoDaikojinForm(baseFighter) : gogetaPreview && isGogeta ? gogetaBlueForm(baseFighter) : matsuriPreview && isMatsuri ? matsuriFemaleForm(baseFighter) : awakenPreview && isHancock ? hancockAwakenedForm(baseFighter) : fusedActive && activeFusionForm ? activeFusionForm : baseFighter);
+  const fighter: Fighter = megaFighter ?? (ssjPreview && isSsj ? (ssjSpecies === "vegeta" ? ssjVegetaForm(baseFighter) : ssjGokuForm(baseFighter)) : orgiaPreview && isAigis ? orgiaAigisForm(baseFighter) : yakumoPreview && isYakumo ? yakumoDaikojinForm(baseFighter) : jiraiyaPreview && isJiraiya ? jiraiyaSageForm(baseFighter) : gogetaPreview && isGogeta ? gogetaBlueForm(baseFighter) : matsuriPreview && isMatsuri ? matsuriFemaleForm(baseFighter) : awakenPreview && isHancock ? hancockAwakenedForm(baseFighter) : fusedActive && activeFusionForm ? activeFusionForm : baseFighter);
   const formSigRef = useRef("");
   useEffect(() => {
     if (!onFormChange) return;
@@ -2978,6 +2981,16 @@ export function CardView({
             }}
           >
             オルギア
+          </button>
+        </div>
+      )}
+      {!compact && !still && isJiraiya && (
+        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}>
+          <button type="button" aria-label={jiraiyaPreview ? "仙人モードを解除する" : "自来也（仙人モード）のプレビューを見る"} aria-pressed={jiraiyaPreview}
+            onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setJiraiyaPreview(!jiraiyaPreview); }}
+            className="font-dot"
+            style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px", borderRadius: 999, fontSize: 13, lineHeight: 1, color: "#fff", textShadow: "0 1px 0 #000", background: "linear-gradient(180deg, rgba(200,60,40,0.95), rgba(140,30,20,0.95) 55%, rgba(255,180,90,0.95))", border: jiraiyaPreview ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)", cursor: "pointer", minHeight: 0 }}>
+            仙人モード
           </button>
         </div>
       )}

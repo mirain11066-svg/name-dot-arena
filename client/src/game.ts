@@ -6267,6 +6267,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "kisame" && skillName === "水遁・大鮫弾の術") return 3;
   if (species === "minato" && skillName === "飛雷神・二の段") return 3;
   if (species === "jiraiya" && skillName === "火遁・蝦蟇油炎弾") return 3;
+  if (species === "jiraiya-sage" && skillName === "仙法・超大玉螺旋丸") return 3;
   return skillCooldownTurns(skillName);
 }
 
@@ -6297,10 +6298,13 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "minato" && (skillName === "光輪冷菓発起旋毛自来也双式ノ丸" || skillName === "飛雷神・二の段")) return "近";
   if (species === "jiraiya" && skillName === "螺旋丸") return "近";
   if (species === "jiraiya" && skillName === "火遁・蝦蟇油炎弾") return "遠";
+  if (species === "jiraiya-sage" && skillName === "仙法・五右衛門") return "遠";
+  if (species === "jiraiya-sage" && skillName === "仙法・超大玉螺旋丸") return "近";
   return skillRangeMark(skillName);
 }
 
 const ALL_TARGET_SKILL_NAMES = new Set([
+  "仙法・超大玉螺旋丸",
   "火遁・蝦蟇油炎弾",
   "飛雷神・二の段",
   "水遁・大鮫弾の術",
@@ -8983,6 +8987,9 @@ export const SKILL_RUBY: Record<string, string> = {
   "蝦蟇仙人": "がませんにん",
   "螺旋丸": "らせんがん",
   "火遁・蝦蟇油炎弾": "かとん・がまゆえんだん",
+  "仙人の力": "せんにんのちから",
+  "仙法・五右衛門": "せんぽう・ごえもん",
+  "仙法・超大玉螺旋丸": "せんぽう・ちょうおおだまらせんがん",
 };
 // Card-name ruby readings (player spec 2026-12-16).
 export const NAME_RUBY: Record<string, string> = {
@@ -8992,6 +8999,7 @@ export const NAME_RUBY: Record<string, string> = {
   "干柿鬼鮫": "ほしがき きさめ",
   "波風ミナト": "なみかぜ ミナト",
   "自来也": "じらいや",
+  "自来也（仙人モード）": "じらいや（せんにんモード）",
 };
 export function nameRubyOf(name: string): string | null {
   return NAME_RUBY[name] ?? null;
@@ -9541,6 +9549,43 @@ export function hancockAwakenedForm(f: Fighter): Fighter {
 // original storm-shrine background, face visible, whole
 // head in frame, owned in sprite.tsx. artUrl dropped for
 // the same reason as orgiaAigisForm.
+
+// 自来也（仙人モード） (fixed form, player spec 2026-12-16):
+// 【変身後・対戦中のみ】 — 蝦蟇仙人 transforms him once
+// per battle when HP first falls to half or below
+// (battle.tsx round-end sweep); HP carries over as-is
+// (hp: f.hp keeps the max) and he cannot revert.
+// 白夜叉・仙人モード, ホーリー, こうげき50, すばやさ43.
+// Ability 仙人の力: damage dealt +30% (calcDamage),
+// status ailment success on him cut by 30%
+// (applyStatusKind). 仙法・五右衛門 （遠・単・ファイア,
+// 280); 仙法・超大玉螺旋丸 （近・全体・ホーリー, 150,
+// CT3). Art embedded-art/jiraiya-sage-art.webp.
+export function jiraiyaSageForm(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "自来也（仙人モード）",
+    epithet: "白夜叉・仙人モード",
+    elementId: "light",
+    subElementId: null,
+    hp: f.hp,
+    atk: 50,
+    spd: 43,
+    skill1Name: "仙法・五右衛門",
+    skill1Power: 280,
+    skill1Desc: "ガマブン太、フカサク、シマと連携し、油・風・火を組み合わせた炎で遠距離から相手1体を攻撃する。",
+    skill1Element: "flame",
+    skill2Name: "仙法・超大玉螺旋丸",
+    skill2Power: 150,
+    skill2Desc: "仙術チャクラを込めた巨大な螺旋丸で、近距離から敵全体を攻撃する。使った後は3ターン使えない。",
+    skill2Element: "light",
+    abilityName: "仙人の力",
+    abilityDesc: "自分の与えるダメージが30%上昇する。状態異常を受ける確率を30%低下させる。",
+    appearance: { ...f.appearance, species: "jiraiya-sage" },
+  };
+}
+
 export function yakumoDaikojinForm(f: Fighter): Fighter {
   return {
     ...f,

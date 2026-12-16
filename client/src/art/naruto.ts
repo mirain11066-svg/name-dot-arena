@@ -21,6 +21,7 @@ import gaiArt from "../assets/gai-art.webp";
 import asumaArt from "../assets/asuma-art.webp";
 import kurenaiArt from "../assets/kurenai-art.webp";
 import jiraiyaArt from "../assets/jiraiya-art.webp";
+import jiraiyaSageArt from "../assets/jiraiya-sage-art.webp";
 import tsunadeArt from "../assets/tsunade-art.webp";
 import orochimaruArt from "../assets/orochimaru-art.webp";
 import yakushikabutoArt from "../assets/yakushikabuto-art.webp";
@@ -127,6 +128,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   asuma: { src: asumaArt, objectPosition: "50% 50%" },
   kurenai: { src: kurenaiArt, objectPosition: "50% 50%" },
   jiraiya: { src: jiraiyaArt, objectPosition: "50% 50%" },
+  "jiraiya-sage": { src: jiraiyaSageArt, objectPosition: "50% 50%" },
   tsunade: { src: tsunadeArt, objectPosition: "50% 50%" },
   orochimaru: { src: orochimaruArt, objectPosition: "50% 50%" },
   yakushikabuto: { src: yakushikabutoArt, objectPosition: "50% 50%" },

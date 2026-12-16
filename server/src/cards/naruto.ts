@@ -143,7 +143,7 @@ export function jiraiyaCard(name: string): GeneratedCard {
   // 仙人モード once — こうげき/すばやさ +1 stage and mend
   // 10% of max HP, with the ability cut-in (battle.tsx).
   // 火遁・蝦蟇油炎弾 sweeps all foes, 30% burn, CT3.
-  return extraFixedCard("自来也", { epithet: "白夜叉", classId: "hero", elementId: "flame", subElementId: null, hp: 1050, atk: 44, spd: 38, form: "humanoid", species: "jiraiya", skin: "#ffe0d0", hair: "#e8ecf2", primary: "#8a2a2a", secondary: "#ffffff", accent: "#8a2a2a", s1: ["螺旋丸", 250, "battle"], d1: "チャクラを球状に圧縮し、近距離から相手1体に強烈な一撃を叩き込む。", s2: ["火遁・蝦蟇油炎弾", 135, "flame"], d2: "蝦蟇の油に火を放ち、遠距離から敵全体を焼く。命中した相手を30%でやけど状態にする。使った後は3ターン使えない。", ab: ["蝦蟇仙人", "自分のHPが50%以下になった時、仙人モードに入る。こうげきとすばやさが1段階ずつ上昇し、最大HPの10%を回復する。1試合に1回のみ。"] });
+  return extraFixedCard("自来也", { epithet: "白夜叉", classId: "hero", elementId: "flame", subElementId: null, hp: 1050, atk: 44, spd: 38, form: "humanoid", species: "jiraiya", skin: "#ffe0d0", hair: "#e8ecf2", primary: "#8a2a2a", secondary: "#ffffff", accent: "#8a2a2a", s1: ["螺旋丸", 250, "battle"], d1: "チャクラを球状に圧縮し、近距離から相手1体に強烈な一撃を叩き込む。", s2: ["火遁・蝦蟇油炎弾", 135, "flame"], d2: "蝦蟇の油に火を放ち、遠距離から敵全体を焼く。命中した相手を30%でやけど状態にする。使った後は3ターン使えない。", ab: ["蝦蟇仙人", "自分のHPが50%以下になった時、仙人モードに変身する。1試合に1回のみで、戻ることはできない。"] });
 }
 export const TSUNADE_NAMES = ["綱手", "つなで", "五代目火影", "Tsunade"];
 export function tsunadeCard(name: string): GeneratedCard {
