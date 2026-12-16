@@ -437,9 +437,14 @@ export const JUGO_NAMES = ["重吾", "ジュウゴ", "Jugo"];
 export function jugoCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "天秤", classId: "monster", elementId: "battle", subElementId: "dark", hp: 178, atk: 31, spd: 25, form: "humanoid", species: "jugo", skin: "#ffe0d0", hair: "#e8862a", primary: "#3a3f4a", secondary: "#ffffff", accent: "#3a3f4a", s1: ["呪印暴走", 250, "battle"], s2: ["チャクラ砲", 240, "flame"] });
 }
-export const KAGUYA_NAMES = ["大筒木カグヤ", "カグヤ", "Kaguya Otsutsuki", "Kaguya"];
+export const KAGUYA_NAMES = ["大筒木カグヤ", "カグヤ", "おおつつきかぐや", "Kaguya Otsutsuki", "Kaguya"];
 export function kaguyaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "チャクラの祖", classId: "mage", elementId: "dark", subElementId: "light", hp: 175, atk: 36, spd: 30, form: "humanoid", species: "kaguya", skin: "#ffe0d0", hair: "#e8ecf2", primary: "#ffffff", secondary: "#ffffff", accent: "#ffffff", s1: ["八十神空撃", 290, "battle"], s2: ["兎毛針", 260, "wind"] });
+  // 大筒木カグヤ (fixed LR, player spec 2026-12-17): 二つ名
+  // 卯の女神, ホーリー・サイコ, HP 2900 (pinned in
+  // remapHpForBalance), こうげき 48, すばやさ 42.
+  // Ability 不死身の神樹: 20% less damage taken and
+  // 5% max-HP regen at round end (battle.tsx).
+  return extraFixedCard("大筒木カグヤ", { epithet: "卯の女神", classId: "mage", elementId: "light", subElementId: "psycho", hp: 2900, atk: 48, spd: 42, form: "humanoid", species: "kaguya", skin: "#e8ecf2", hair: "#bcd2e8", primary: "#ffffff", secondary: "#ffffff", accent: "#c03a2a", s1: ["共殺の灰骨", 280, "dark"], d1: "灰色の骨を遠距離から相手1体に放つ。40%の確率で相手を石化状態にする。", s2: ["膨脹求道玉", 150, "psycho"], d2: "巨大な求道玉を遠距離から敵全体にぶつける。相手全員の能力上昇を解除する。使った後は3ターン使えない。", ab: ["不死身の神樹", "受けるダメージを20%軽減する。ターン終了時、最大HPの5%を回復する。"] });
 }
 export const HAGOROMO_NAMES = ["大筒木ハゴロモ", "ハゴロモ", "六道仙人", "Hagoromo Otsutsuki", "Hagoromo"];
 export function hagoromoCard(name: string): GeneratedCard {
