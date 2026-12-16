@@ -6286,6 +6286,8 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "nrtisshiki" && skillName === "大黒天") return 2;
   if (species === "nrtmitsuki" && skillName === "風遁・突破") return 1;
   if (species === "nrtmitsuki-sage" && skillName === "仙法・白激の術") return 2;
+  if (species === "choji" && skillName === "部分倍化の術") return 1;
+  if (species === "choji-butterfly" && skillName === "超倍化の術") return 2;
   return skillCooldownTurns(skillName);
 }
 
@@ -6346,6 +6348,8 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "nrtmitsuki" && skillName === "潜影蛇手") return "近";
   if (species === "nrtmitsuki" && skillName === "風遁・突破") return "遠";
   if (species === "nrtmitsuki-sage" && (skillName === "蛇雷" || skillName === "仙法・白激の術")) return "遠";
+  if (species === "choji" && (skillName === "肉弾戦車" || skillName === "部分倍化の術")) return "近";
+  if (species === "choji-butterfly" && (skillName === "蝶弾爆撃" || skillName === "超倍化の術")) return "近";
   if (species === "minato" && (skillName === "光輪冷菓発起旋毛自来也双式ノ丸" || skillName === "飛雷神・二の段")) return "近";
   if (species === "jiraiya" && skillName === "螺旋丸") return "近";
   if (species === "jiraiya" && skillName === "火遁・蝦蟇油炎弾") return "遠";
@@ -8931,6 +8935,9 @@ export function skillScopeMarkFor(skillName: string, species?: string): "単" | 
   // マスキッパ's しびれごな (player request 2026-12-13)
   // dusts the whole foe side; other users' stays 単.
   if (species === "carnivine" && skillName === "しびれごな") return "全";
+  if (species === "choji" && skillName === "部分倍化の術") return "全";
+  if (species === "choji-butterfly" && skillName === "蝶弾爆撃") return "単";
+  if (species === "choji-butterfly" && skillName === "超倍化の術") return "全";
   return skillScopeMark(skillName);
 }
 
@@ -9136,6 +9143,9 @@ export const SKILL_RUBY: Record<string, string> = {
   "仙術チャクラ": "せんじゅつちゃくら",
   "蛇雷": "じゃらい",
   "仙法・白激の術": "せんぽう・はくげきのじゅつ",
+  "蝶モード": "ちょうもーど",
+  "肉弾戦車": "にくだんせんしゃ",
+  "超倍化の術": "ちょうばいかのじゅつ",
 };
 // Card-name ruby readings (player spec 2026-12-16).
 export const NAME_RUBY: Record<string, string> = {
@@ -9150,6 +9160,8 @@ export const NAME_RUBY: Record<string, string> = {
   "大筒木キンシキ": "おおつつき きんしき",
   "大筒木イッシキ": "おおつつき いっしき",
   "ミツキ（仙人モード）": "ミツキ（せんにんモード）",
+  "秋道チョウジ": "あきみち ちょうじ",
+  "秋道チョウジ（蝶モード）": "あきみち ちょうじ（ちょうモード）",
   "千手柱間": "せんじゅ はしらま",
   "千手扉間": "せんじゅ とびらま",
   "干柿鬼鮫": "ほしがき きさめ",
@@ -9865,6 +9877,42 @@ export function mitsukiSageForm(f: Fighter): Fighter {
     abilityName: "仙術チャクラ",
     abilityDesc: "変身中、自分の与えるダメージが20%上昇する。ターン終了時、最大HPの3%を回復する。",
     appearance: { ...f.appearance, species: "nrtmitsuki-sage" },
+  };
+}
+
+// 秋道チョウジ（蝶モード） (fixed form, player spec
+// 2026-12-17): 【SR・変身後・対戦中のみ】 — 蝶モード
+// transforms 秋道チョウジ once per battle at/below half
+// HP (battle.tsx); HP carries over, cannot revert.
+// 十六代目当主, グラウンド・ブレイブ, こうげき44,
+// すばやさ36. Ability カロリーコントロール: damage
+// dealt +25% (calcDamage), damage taken -15%.
+// 蝶弾爆撃 （近・単・バトル, 270, dispels raised
+// stages — scope override keeps チョウチョウ's 全）;
+// 超倍化の術 （近・全体・グラウンド, 130, CT2,
+// 30%すばやさ-1). Art embedded-art/choji-butterfly-art.webp.
+export function chojiButterflyForm(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "秋道チョウジ（蝶モード）",
+    epithet: "十六代目当主",
+    elementId: "earth",
+    subElementId: "brave",
+    hp: f.hp,
+    atk: 44,
+    spd: 36,
+    skill1Name: "蝶弾爆撃",
+    skill1Power: 270,
+    skill1Desc: "蝶のチャクラを拳に込めて近距離から相手1体を打ち抜く。命中した相手の能力上昇を解除する。",
+    skill1Element: "battle",
+    skill2Name: "超倍化の術",
+    skill2Power: 130,
+    skill2Desc: "体を巨大化させて近距離の敵全体を押し潰す。30%の確率で相手のすばやさを1段階低下させる。使った後は2ターン使えない。",
+    skill2Element: "earth",
+    abilityName: "カロリーコントロール",
+    abilityDesc: "変身中、自分の与えるダメージが25%上昇し、受けるダメージが15%軽減される。",
+    appearance: { ...f.appearance, species: "choji-butterfly" },
   };
 }
 

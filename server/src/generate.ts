@@ -6628,6 +6628,8 @@ function remapHpForBalance(card) {
     return { ...card, hp: 1080 };
   if (species === "nrtmitsuki")
     return { ...card, hp: 900 };
+  if (species === "choji")
+    return { ...card, hp: 950 };
   if (species === "minato")
     return { ...card, hp: 950 };
   if (species === "jiraiya")

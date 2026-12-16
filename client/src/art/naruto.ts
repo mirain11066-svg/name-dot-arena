@@ -11,6 +11,7 @@ import sakuraArt from "../assets/sakura-art.webp";
 import kakashiArt from "../assets/kakashi-art.webp";
 import shikamaruArt from "../assets/shikamaru-art.webp";
 import chojiArt from "../assets/choji-art.webp";
+import chojiButterflyArt from "../assets/choji-butterfly-art.webp";
 import inoArt from "../assets/ino-art.webp";
 import shinoArt from "../assets/shino-art.webp";
 import kibaArt from "../assets/kiba-art.webp";
@@ -123,6 +124,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   kakashi: { src: kakashiArt, objectPosition: "50% 50%" },
   shikamaru: { src: shikamaruArt, objectPosition: "50% 50%" },
   choji: { src: chojiArt, objectPosition: "50% 50%" },
+  "choji-butterfly": { src: chojiButterflyArt, objectPosition: "50% 50%" },
   ino: { src: inoArt, objectPosition: "50% 50%" },
   shino: { src: shinoArt, objectPosition: "50% 50%" },
   kiba: { src: kibaArt, objectPosition: "50% 50%" },

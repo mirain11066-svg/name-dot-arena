@@ -60,7 +60,7 @@ export function shikamaruCard(name: string): GeneratedCard {
 }
 export const CHOJI_NAMES = ["秋道チョウジ", "チョウジ", "あきみちちょうじ", "Choji Akimichi", "Choji"];
 export function chojiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "食いしん坊の蝶", classId: "hero", elementId: "battle", subElementId: "earth", hp: 175, atk: 30, spd: 18, form: "humanoid", species: "choji", skin: "#ffe0d0", hair: "#6b4a2a", primary: "#8a2a2a", secondary: "#ffffff", accent: "#8a2a2a", s1: ["肉弾戦車", 240, "battle"], s2: ["蝶チョウジモード", 250, "battle"] });
+  return extraFixedCard("秋道チョウジ", { epithet: "木ノ葉の蝶", classId: "hero", elementId: "earth", subElementId: "battle", hp: 950, atk: 38, spd: 24, form: "humanoid", species: "choji", skin: "#ffe0d0", hair: "#6b4a2a", primary: "#8a2a2a", secondary: "#ffffff", accent: "#8a2a2a", s1: ["肉弾戦車", 240, "earth"], d1: "体を丸めて近距離から相手1体に突進する。30%の確率で相手をすくみ状態にする。", s2: ["部分倍化の術", 120, "battle"], d2: "巨大化させた拳で近距離の敵全体を薙ぎ払う。30%の確率で相手のこうげきを1段階低下させる。使った後は1ターン使えない。", ab: ["蝶モード", "HPが50%以下になった時、1試合に1回だけ蝶モードに変身する。残りHPを引き継ぎ、戻ることはできない。"] });
 }
 export const INO_NAMES = ["山中いの", "やまなかいの", "いの", "Ino Yamanaka", "Ino"];
 export function inoCard(name: string): GeneratedCard {
