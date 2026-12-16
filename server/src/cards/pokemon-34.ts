@@ -200,6 +200,22 @@ export function cinderaceCard(name) {
     scene: { bgTop: "#4a1408", bgBottom: "#150705", pattern: "flames", effect: "embers", effectColor: "#f47a2a" }
   };
 }
+// エースバーン（キョダイマックス）: item ダイキノコ
+// transforms エースバーン once per battle (form in
+// game.ts cinderaceGigantamaxForm, remaining HP
+// carries over). Spec pending player instruction
+// 2026-12-17 — stats/skills inherit the base card
+// until then. Art
+// embedded-art/cinderace-gigantamax-art.webp.
+export function cinderaceGigantamaxCard(name) {
+  const base = cinderaceCard(name);
+  return {
+    ...base,
+    name: "エースバーン（キョダイマックス）",
+    appearance: { ...base.appearance, species: "cinderace-gigantamax" },
+  };
+}
+
 export function sobbleCard(name) {
   return {
     name,

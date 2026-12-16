@@ -6,6 +6,7 @@ import rillaboomGigantamaxArt from "../assets/rillaboom-gigantamax-art.webp";
 import scorbunnyArt from "../assets/scorbunny-art.webp";
 import rabootArt from "../assets/raboot-art.webp";
 import cinderaceArt from "../assets/cinderace-art.webp";
+import cinderaceGigantamaxArt from "../assets/cinderace-gigantamax-art.webp";
 import sobbleArt from "../assets/sobble-art.webp";
 import drizzileArt from "../assets/drizzile-art.webp";
 import inteleonArt from "../assets/inteleon-art.webp";
@@ -39,6 +40,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   scorbunny: { src: scorbunnyArt, objectPosition: "50% 50%" },
   raboot: { src: rabootArt, objectPosition: "50% 50%" },
   cinderace: { src: cinderaceArt, objectPosition: "50% 50%" },
+  "cinderace-gigantamax": { src: cinderaceGigantamaxArt, objectPosition: "50% 50%" },
   sobble: { src: sobbleArt, objectPosition: "50% 50%" },
   drizzile: { src: drizzileArt, objectPosition: "50% 50%" },
   inteleon: { src: inteleonArt, objectPosition: "50% 50%" },

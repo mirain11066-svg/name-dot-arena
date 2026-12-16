@@ -825,7 +825,7 @@ import {
 ALCREMIE_NAMES, APPLETUN_NAMES, APPLIN_NAMES, ARAQUANID_NAMES, ARCHALUDON_NAMES,
 ARROKUDA_NAMES, BARRASKEWDA_NAMES, BEWEAR_NAMES, BLIPBUG_NAMES, BOLTUND_NAMES, BOUNSWEET_NAMES,
 BRIONNE_NAMES, BRUXISH_NAMES, BUZZWOLE_NAMES, CARKOL_NAMES, CELESTEELA_NAMES, CENTISKORCH_NAMES,
-CHARJABUG_NAMES, CHEWTLE_NAMES, CINDERACE_NAMES, CLOBBOPUS_NAMES, COALOSSAL_NAMES, COMFEY_NAMES,
+CHARJABUG_NAMES, CHEWTLE_NAMES, CINDERACE_NAMES, CINDERACE_GMAX_NAMES, CLOBBOPUS_NAMES, COALOSSAL_NAMES, COMFEY_NAMES,
 COPPERAJAH_NAMES, CORVIKNIGHT_NAMES, CORVISQUIRE_NAMES, COSMOEM_NAMES, COSMOG_NAMES,
 CRABOMINABLE_NAMES, CRABRAWLER_NAMES, CRAMORANT_NAMES, CUFANT_NAMES, CURSOLA_NAMES,
 CUTIEFLY_NAMES, DARTRIX_NAMES, DECIDUEYE_NAMES, DEWPIDER_NAMES, DHELMISE_NAMES, DOTTLER_NAMES,
@@ -872,7 +872,7 @@ solgaleoCard, tapubuluCard, tapufiniCard, tapukokoCard, tapuleleCard, thwackeyCa
 togedemaruCard, turtonatorCard, xurkitreeCard, zeraoraCard
 } from "./cards/pokemon-33";
 import {
-applinCard, blipbugCard, boltundCard, carkolCard, chewtleCard, cinderaceCard,
+applinCard, blipbugCard, boltundCard, carkolCard, chewtleCard, cinderaceCard, cinderaceGigantamaxCard,
 coalossalCard, corviknightCard, corvisquireCard, dottlerCard, drednawCard, drizzileCard,
 dubwoolCard, eldegossCard, flappleCard, gossifleurCard, greedentCard, inteleonCard, nickitCard,
 orbeetleCard, rabootCard, rillaboomCard, rillaboomGigantamaxCard, rolycolyCard, rookideeCard, scorbunnyCard, skwovetCard,
@@ -2347,6 +2347,8 @@ function generateFromNameInner(rawName) {
     return scorbunnyCard(name);
   if (RABOOT_NAMES.includes(name))
     return rabootCard(name);
+  if (CINDERACE_GMAX_NAMES.includes(name))
+    return cinderaceGigantamaxCard(name);
   if (CINDERACE_NAMES.includes(name))
     return cinderaceCard(name);
   if (SOBBLE_NAMES.includes(name))

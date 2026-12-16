@@ -11763,7 +11763,7 @@ export const MEGA_STONE_YD: ItemEffectDef = {
 export const DAI_KINOKO: ItemEffectDef = {
   kind: "daiKinoko",
   label: "ムゲンダイマックス",
-  desc: "ムゲンダイナに使うとムゲンダイマックス形態に、カイリキー・バタフリー・リザードン・カメックス・フシギバナ・キングラー・ピカチュウ・ニャース・ゲンガー・ラプラス・イーブイ・カビゴン・ダストダス・メルメタル・ゴリランダーに使うとキョダイマックス形態に変身する。",
+  desc: "ムゲンダイナに使うとムゲンダイマックス形態に、カイリキー・バタフリー・リザードン・カメックス・フシギバナ・キングラー・ピカチュウ・ニャース・ゲンガー・ラプラス・イーブイ・カビゴン・ダストダス・メルメタル・ゴリランダー・エースバーンに使うとキョダイマックス形態に変身する。",
   cpuName: "ダイキノコ",
   cpuEpithet: "ダイマックスのキノコ",
 };
@@ -12243,6 +12243,23 @@ export function rillaboomGigantamaxForm(f: Fighter): Fighter {
   };
 }
 
+// エースバーン（キョダイマックス） (fixed form,
+// 2026-12-17): item ダイキノコ transforms
+// エースバーン once per battle (battle.tsx
+// applyItemEffect); remaining HP carries over, cannot
+// revert. Spec pending player instruction —
+// stats/skills inherit the base card until then.
+// Art embedded-art/cinderace-gigantamax-art.webp.
+export function cinderaceGigantamaxForm(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "エースバーン（キョダイマックス）",
+    hp: f.hp,
+    appearance: { ...f.appearance, species: "cinderace-gigantamax" },
+  };
+}
+
 // キョダイマックス / ムゲンダイマックス forms: the
 // dynamax X mark rides bottom-left on their cards,
 // like the mega mark (player spec 2026-12-17). Add
@@ -12264,6 +12281,7 @@ export const GIGANTAMAX_FORM_SPECIES: ReadonlySet<string> = new Set([
   "garbodor-gigantamax",
   "melmetal-gigantamax",
   "rillaboom-gigantamax",
+  "cinderace-gigantamax",
 ]);
 export function isGigantamaxFormSpecies(species: string | undefined): boolean {
   return species != null && GIGANTAMAX_FORM_SPECIES.has(species);
