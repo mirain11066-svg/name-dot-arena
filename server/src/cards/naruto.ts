@@ -318,7 +318,7 @@ export const NAGATO_NAMES = ["長門", "Nagato"];
 export function nagatoCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "輪廻眼の持ち主", classId: "mage", elementId: "dark", subElementId: "light", hp: 170, atk: 34, spd: 25, form: "humanoid", species: "nagato", skin: "#ffe0d0", hair: "#c03a2a", primary: "#3a3f4a", secondary: "#ffffff", accent: "#3a3f4a", s1: ["外道魔像", 280, "dark"], s2: ["修羅の攻", 250, "battle"] });
 }
-export const OBITO_NAMES = ["うちはオビト", "オビト", "Obito Uchiha", "Obito"];
+export const OBITO_NAMES = ["うちはオビト", "オビト", "Obito Uchiha", "Obito", "うちはおびと"];
 export function obitoCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "仮面の男", classId: "hero", elementId: "dark", subElementId: "flame", hp: 175, atk: 34, spd: 31, form: "humanoid", species: "obito", skin: "#ffe0d0", hair: "#1a1a22", primary: "#5e2a8a", secondary: "#ffffff", accent: "#5e2a8a", s1: ["神威", 270, "dark"], s2: ["爆風乱舞", 250, "flame"] });
 }
