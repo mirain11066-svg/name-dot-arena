@@ -133,7 +133,7 @@ export function homikaCard(name: string): GeneratedCard {
   // lifts her own すばやさ a stage (battle.tsx).
   return extraFixedCard(name, { epithet: "タチワキのジムリーダー", classId: "trainer", elementId: "creepy", subElementId: null, hp: 400, atk: 33, spd: 35, form: "humanoid", species: "pkhuroxie", skin: "#ffe0d0", hair: "#e8e8f0", primary: "#7a3ab0", secondary: "#2ad9c9", accent: "#7a3ab0", s1: ["どくづき", 150, "creepy"], d1: "ペンドラーを繰り出して攻撃する。30%で相手を毒にする。", s2: ["ポイズンテール", 170, "creepy"], d2: "ペンドラーを繰り出して攻撃する。相手が毒のとき威力が×1.5になる。", ab: ["理性ぶっ飛び", "自分の攻撃のとき、30%で自分のすばやさが1段階アップする。"] });
 }
-export const NEJI_NAMES = ["日向ネジ", "ネジ", "Neji Hyuga", "Neji"];
+export const NEJI_NAMES = ["日向ネジ", "ひゅうがねじ", "ネジ", "Neji Hyuga", "Neji"];
 export function nejiCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "天才分家", classId: "hero", elementId: "battle", subElementId: "wind", hp: 162, atk: 31, spd: 30, form: "humanoid", species: "neji", skin: "#ffe0d0", hair: "#2a2018", primary: "#e8e2d0", secondary: "#ffffff", accent: "#e8e2d0", s1: ["八卦六十四掌", 260, "battle"], s2: ["八卦掌回天", 220, "wind"] });
 }
