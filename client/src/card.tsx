@@ -7514,6 +7514,28 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
                   />
                 </>
               )}
+              {/* prismatic foil: rainbow sheen + sparkle dust */}
+              <div
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  zIndex: 2,
+                  mixBlendMode: "screen",
+                  opacity: 0.5,
+                  background:
+                    "linear-gradient(115deg, transparent 18%, rgba(255,120,200,0.20) 32%, rgba(120,220,255,0.22) 44%, rgba(255,240,150,0.26) 54%, rgba(160,255,190,0.18) 64%, transparent 80%)",
+                }}
+              />
+              <div
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  zIndex: 2,
+                  opacity: 0.85,
+                  backgroundImage:
+                    "radial-gradient(circle, rgba(255,255,255,0.95) 0 1px, transparent 1.6px), radial-gradient(circle, rgba(255,232,140,0.9) 0 1.2px, transparent 2px)",
+                  backgroundSize: "47px 53px, 71px 67px",
+                  backgroundPosition: "6px 10px, 26px 34px",
+                }}
+              />
               {/* legibility scrims over the full-bleed art */}
               <div
                 className="pointer-events-none absolute inset-0"
@@ -7533,8 +7555,10 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
                     fontSize: 11 * fs + 4,
                     letterSpacing: "0.3em",
                     color: "#2a1c00",
-                    background: "linear-gradient(180deg, #ffe98a, #f4c92f)",
-                    boxShadow: "0 2px 8px rgba(0,0,0,0.5)",
+                    background: "linear-gradient(180deg, #fff7cc, #ffe98a 40%, #f4c92f 75%, #d9a91f)",
+                    border: "1px solid rgba(120,80,0,0.65)",
+                    boxShadow:
+                      "0 2px 8px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -1px 0 rgba(120,80,0,0.55), 0 0 10px rgba(244,201,47,0.45)",
                   }}
                 >
                   アイテム
@@ -7573,8 +7597,9 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
                   padding: compact ? "3px 2px" : "7px 5px",
                   borderRadius: 8,
                   background:
-                    "linear-gradient(270deg, rgba(4,6,16,0.66) 0%, rgba(4,6,16,0.42) 74%, rgba(4,6,16,0) 100%)",
-                  borderLeft: "2px dotted rgba(232,195,58,0.55)",
+                    "linear-gradient(270deg, rgba(20,12,0,0.82) 0%, rgba(20,12,0,0.55) 74%, rgba(20,12,0,0) 100%)",
+                  borderLeft: "2px solid rgba(244,201,47,0.85)",
+                  boxShadow: "-6px 0 18px rgba(0,0,0,0.35), inset -1px 0 0 rgba(255,243,176,0.35)",
                 }}
               >
                 <span
@@ -7585,9 +7610,11 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
                     fontSize: nameFs,
                     lineHeight: 1.05,
                     letterSpacing: "0.04em",
-                    color: "#ffffff",
-                    textShadow:
-                      "0 0 4px #000, 2px 0 0 #000, -2px 0 0 #000, 0 2px 0 #000, 0 -2px 0 #000, 2px 2px 0 #000, -2px 2px 0 #000, 2px -2px 0 #000, -2px -2px 0 #000",
+                    background: "linear-gradient(180deg,#ffffff 0%,#fff3b0 38%,#f4c92f 72%,#ffe98a 100%)",
+                    WebkitBackgroundClip: "text",
+                    backgroundClip: "text",
+                    color: "transparent",
+                    filter: "drop-shadow(0 1px 0 #000) drop-shadow(1px 0 0 rgba(0,0,0,0.85)) drop-shadow(0 0 7px rgba(244,201,47,0.45))",
                   }}
                 >
                   {fighter.name}
@@ -7605,9 +7632,12 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
                 <div
                   className="rounded-lg px-[4%] py-[2%]"
                   style={{
-                    background: "linear-gradient(180deg, rgba(24,17,4,0.88), rgba(13,9,2,0.92))",
-                    border: "1px solid rgba(244,201,47,0.55)",
-                    boxShadow: "inset 0 1px 0 rgba(255,255,255,0.12)",
+                    background:
+                      "linear-gradient(180deg, rgba(58,40,8,0.92), rgba(24,17,4,0.94) 45%, rgba(13,9,2,0.96))",
+                    border: "1px solid rgba(255,232,140,0.85)",
+                    boxShadow:
+                      "inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -2px 4px rgba(0,0,0,0.6), inset 1px 0 0 rgba(255,243,176,0.25), 0 -4px 18px rgba(0,0,0,0.45), 0 0 14px rgba(244,201,47,0.25)",
+                    backdropFilter: "blur(2px)",
                   }}
                 >
                   <p className="flex items-baseline justify-center gap-1.5" style={{ lineHeight: 1.25 }}>
