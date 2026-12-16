@@ -20,6 +20,8 @@ import eternatusArt from "../assets/eternatus-art.webp";
 import eternatusGigantamaxArt from "../assets/eternatus-gigantamax-art.webp";
 import kubfuArt from "../assets/kubfu-art.webp";
 import urshifuArt from "../assets/urshifu-art.webp";
+import urshifuRapidGigantamaxArt from "../assets/urshifu-rapid-gigantamax-art.webp";
+import urshifuSingleGigantamaxArt from "../assets/urshifu-single-gigantamax-art.webp";
 import zarudeArt from "../assets/zarude-art.webp";
 import gmeowthArt from "../assets/gmeowth-art.webp";
 import gsandslashArt from "../assets/gsandslash-art.webp";
@@ -45,6 +47,8 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   "eternatus-gigantamax": { src: eternatusGigantamaxArt, objectPosition: "50% 50%" },
   kubfu: { src: kubfuArt, objectPosition: "50% 50%" },
   urshifu: { src: urshifuArt, objectPosition: "50% 50%" },
+  "urshifu-rapid-gigantamax": { src: urshifuRapidGigantamaxArt, objectPosition: "50% 50%" },
+  "urshifu-single-gigantamax": { src: urshifuSingleGigantamaxArt, objectPosition: "50% 50%" },
   zarude: { src: zarudeArt, objectPosition: "50% 50%" },
   gmeowth: { src: gmeowthArt, objectPosition: "50% 50%" },
   gsandslash: { src: gsandslashArt, objectPosition: "50% 50%" },

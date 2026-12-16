@@ -681,6 +681,68 @@ export function urshifuCard(name) {
     scene: { bgTop: "#4a3016", bgBottom: "#170d04", pattern: "rays", effect: "embers", effectColor: "#d98a3a" }
   };
 }
+
+// ウーラオス（れんげきのかた・キョダイマックス） (fixed SSR,
+// player spec 2026-12-17): けんぽうポケモン, ウォータ・バトル,
+// HP1330 (pinned), こうげき45, すばやさ46. ふかしのこぶし
+// (battle.tsx). Also ダイキノコ on ウーラオス（れんげき）
+// (game.ts urshifuRapidGigantamaxForm).
+// Art embedded-art/urshifu-rapid-gigantamax-art.webp.
+export function urshifuRapidGigantamaxCard(name) {
+  const base = urshifuCard(name);
+  return {
+    ...base,
+    name: "ウーラオス（れんげきのかた・キョダイマックス）",
+    epithet: "けんぽうポケモン",
+    elementId: "water",
+    subElementId: "battle",
+    hp: 1330,
+    atk: 45,
+    spd: 46,
+    skill1Name: "キョダイレンゲキ",
+    skill1Power: 90,
+    skill1Desc: "水流の拳で近距離から相手1体を3回打つ。命中した相手に10%の確率ですくみ状態にする。",
+    skill1Element: "water",
+    skill2Name: "ダイストリーム",
+    skill2Power: 140,
+    skill2Desc: "巨大な水流で遠距離から敵全体を押し流す。命中した相手のすばやさを30%の確率で1段階低下させる。使った後は2ターン使えない。",
+    skill2Element: "water",
+    abilityName: "ふかしのこぶし",
+    abilityDesc: "相手の被ダメージ軽減を無視して攻撃する。",
+    appearance: { ...base.appearance, species: "urshifu-rapid-gigantamax" },
+  };
+}
+// ウーラオス（いちげきのかた・キョダイマックス） (fixed SSR,
+// player spec 2026-12-17): けんぽうポケモン, ダークネス・バトル,
+// HP1340 (pinned), こうげき46, すばやさ40. ふかしのこぶし
+// (battle.tsx). Also ダイキノコ on ウーラオス（いちげき）
+// (game.ts urshifuSingleGigantamaxForm).
+// Art embedded-art/urshifu-single-gigantamax-art.webp.
+export function urshifuSingleGigantamaxCard(name) {
+  const base = urshifuCard(name);
+  return {
+    ...base,
+    name: "ウーラオス（いちげきのかた・キョダイマックス）",
+    epithet: "けんぽうポケモン",
+    elementId: "dark",
+    subElementId: "battle",
+    hp: 1340,
+    atk: 46,
+    spd: 40,
+    skill1Name: "キョダイイチゲキ",
+    skill1Power: 280,
+    skill1Desc: "闇の拳で近距離から相手1体を打つ。命中した相手の能力上昇を解除する。使った後は1ターン使えない。",
+    skill1Element: "dark",
+    skill2Name: "ダイアーク",
+    skill2Power: 140,
+    skill2Desc: "悪のエネルギーを遠距離から敵全体へ放つ。命中した相手に30%の確率で恐怖状態にする。使った後は2ターン使えない。",
+    skill2Element: "dark",
+    abilityName: "ふかしのこぶし",
+    abilityDesc: "相手の被ダメージ軽減を無視して攻撃する。",
+    appearance: { ...base.appearance, species: "urshifu-single-gigantamax" },
+  };
+}
+
 export function zarudeCard(name) {
   return {
     name,

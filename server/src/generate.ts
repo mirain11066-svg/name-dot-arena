@@ -849,7 +849,7 @@ SINISTEA_NAMES, SIRFETCHD_NAMES, SIZZLIPEDE_NAMES, SKWOVET_NAMES, SNOM_NAMES, SO
 SOLGALEO_NAMES, STEENEE_NAMES, STONJOURNER_NAMES, STUFFUL_NAMES, TAPUBULU_NAMES, TAPUFINI_NAMES,
 TAPUKOKO_NAMES, TAPULELE_NAMES, THIEVUL_NAMES, THWACKEY_NAMES, TOGEDEMARU_NAMES, TORRACAT_NAMES,
 TOUCANNON_NAMES, TOXAPEX_NAMES, TOXEL_NAMES, TOXTRICITY_NAMES, TRUMBEAK_NAMES, TSAREENA_NAMES,
-TURTONATOR_NAMES, TYPENULL_NAMES, URSHIFU_NAMES, VIKAVOLT_NAMES, WIMPOD_NAMES, WISHIWASHI_NAMES,
+TURTONATOR_NAMES, TYPENULL_NAMES, URSHIFU_NAMES, URSHIFU_RAPID_GMAX_NAMES, URSHIFU_SINGLE_GMAX_NAMES, VIKAVOLT_NAMES, WIMPOD_NAMES, WISHIWASHI_NAMES,
 WOOLOO_NAMES, XURKITREE_NAMES, YAMPER_NAMES, YUNGOOS_NAMES, ZACIAN_NAMES, ZAMAZENTA_NAMES,
 ZARUDE_NAMES, ZERAORA_NAMES, brionneCard, charjabugCard, crabominableCard, crabrawlerCard,
 cutieflyCard, dartrixCard, decidueyeCard, grubbinCard, gumshoosCard, hdecidueyeCard,
@@ -889,7 +889,7 @@ import {
 ULTRANECROZMA_NAMES, archaludonCard, copperajahCard, copperajahGigantamaxCard, cufantCard, dragapultCard,
 drakloakCard, dreepyCard, duraludonCard, eiscueCard, eternatusCard, gmeowthCard, gninetalesCard,
 gsandslashCard, indeedeeCard, kubfuCard, morpekoCard, stonjournerCard, ultranecrozmaCard,
-urshifuCard, zacianCard, zamazentaCard, zarudeCard
+urshifuCard, urshifuRapidGigantamaxCard, urshifuSingleGigantamaxCard, zacianCard, zamazentaCard, zarudeCard
 } from "./cards/pokemon-36";
 import { canonicalNameFor } from "./cards/canonical";
 import {
@@ -2521,6 +2521,10 @@ function generateFromNameInner(rawName) {
     return eternatusCard(name);
   if (KUBFU_NAMES.includes(name))
     return kubfuCard(name);
+  if (URSHIFU_RAPID_GMAX_NAMES.includes(name))
+    return urshifuRapidGigantamaxCard(name);
+  if (URSHIFU_SINGLE_GMAX_NAMES.includes(name))
+    return urshifuSingleGigantamaxCard(name);
   if (URSHIFU_NAMES.includes(name))
     return urshifuCard(name);
   if (ZARUDE_NAMES.includes(name))
@@ -6762,6 +6766,8 @@ function remapHpForBalance(card) {
     "grimmsnarl-gigantamax": 1300,
     "alcremie-gigantamax": 1260,
     "copperajah-gigantamax": 1380,
+    "urshifu-rapid-gigantamax": 1330,
+    "urshifu-single-gigantamax": 1340,
   };
   if (GMAX_HP_PIN[species] != null)
     return { ...card, hp: GMAX_HP_PIN[species] };

@@ -9,6 +9,9 @@
 export const SUMMON_NAME_COLLISIONS: Record<string, { name: string; work: string }[]> = {
   "ヤマト": [{ name: "ヤマト（NARUTO）", work: "NARUTO" }, { name: "ヤマト（ONE PIECE）", work: "ONE PIECE" }],
   "やまと": [{ name: "ヤマト（NARUTO）", work: "NARUTO" }, { name: "ヤマト（ONE PIECE）", work: "ONE PIECE" }],
+  // ルガルガン: 召喚時に形態から選べる (player spec 2026-12-17).
+  "ルガルガン": [{ name: "ルガルガン（まひるのすがた）", work: "まひるのすがた" }, { name: "ルガルガン（まよなかのすがた）", work: "まよなかのすがた" }, { name: "ルガルガン（たそがれのすがた）", work: "たそがれのすがた" }],
+  "るがるがん": [{ name: "ルガルガン（まひるのすがた）", work: "まひるのすがた" }, { name: "ルガルガン（まよなかのすがた）", work: "まよなかのすがた" }, { name: "ルガルガン（たそがれのすがた）", work: "たそがれのすがた" }],
   // バッチ160: 裸名が他作品と衝突する。
   "大妖精": [{ name: "大妖精", work: "ゼルダの伝説" }, { name: "大妖精（東方Project）", work: "東方Project" }],
   "だいようせい": [{ name: "大妖精", work: "ゼルダの伝説" }, { name: "大妖精（東方Project）", work: "東方Project" }],
