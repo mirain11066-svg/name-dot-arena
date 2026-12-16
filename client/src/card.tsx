@@ -34,7 +34,7 @@ openViaApp,
 isHealSkill,
 isReviveSkill,
 itemEffectFor,
-skillMarkTextFor, skillPowerLabel, skillRubyOf, normalizeDescText, thirdSkillOfSpecies, skillDescOrFallback, abilityDescOrFallback,
+skillMarkTextFor, skillPowerLabel, skillRubyOf, nameRubyOf, normalizeDescText, thirdSkillOfSpecies, skillDescOrFallback, abilityDescOrFallback,
 skillRangeMarkFor,
 skillCooldownTurnsFor,
 skillScopeMark,
@@ -191,7 +191,7 @@ export function StatusText({ text, className }: { text: string; className?: stri
 // A skill name with its ruby reading (SKILL_RUBY) shown in
 // small type above it, when the skill has one.
 export function SkillRubyName({ name }: { name: string }) {
-  const ruby = skillRubyOf(name);
+  const ruby = skillRubyOf(name) ?? nameRubyOf(name);
   if (!ruby) return <>{name}</>;
   return (
     <ruby>
@@ -640,7 +640,7 @@ function AbilityRibbonFace({ name, tail }: { name: string; tail: string }) {
           textShadow: "0 1px 0 rgba(255,255,255,0.35)",
         }}
       >
-        {name}
+        <SkillRubyName name={name} />
       </span>
       <span
         aria-hidden="true"
@@ -1042,7 +1042,7 @@ export function CardTile({
           className="font-pop block whitespace-nowrap text-center leading-tight text-white"
           style={{ fontSize: nameSize, textShadow: "0 1px 0 #000, 0 0 8px rgba(0,0,0,0.8)" }}
         >
-          {fighter.name}
+          <SkillRubyName name={fighter.name} />
         </span>
         <span className="font-dot mt-0.5 block whitespace-nowrap text-center text-[8.5px] leading-none" style={{ letterSpacing: "-0.04em" }}>
           {fighter.classId === "item" ? (
@@ -2570,7 +2570,7 @@ export function CardView({
                   アビリティ
                 </span>
                 <span className="font-dot font-bold" style={{ color: "#d8f79a", fontSize: 15, textShadow: "0 1px 0 #000, 0 0 10px rgba(163,204,46,0.55)" }}>
-                  {fighter.abilityName}
+                  <SkillRubyName name={fighter.abilityName} />
                 </span>
               </p>
               <p

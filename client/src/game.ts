@@ -192,6 +192,7 @@ export const STATUS_NAME_PATTERN =
 export function isHealSkill(skillName: string): boolean {
   return (
     // バッチ165〜170 heals whose names carry no heal keyword.
+    skillName === "蛞蝓大活劇" ||
     skillName === "記憶の呼び覚まし" ||
     skillName === "単球の救援" ||
     skillName === "赤芽球の応援" ||
@@ -6261,6 +6262,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   // form alone.
   if (species === "yoshitsune-ultimate" && skillName === "伝説の弓射") return 2;
   if (species === "tobirama" && skillName === "互乗起爆札") return 3;
+  if (species === "tsunade" && skillName === "蛞蝓大活劇") return 3;
   return skillCooldownTurns(skillName);
 }
 
@@ -6282,6 +6284,8 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "carnivine" && skillName === "しびれごな") return "遠";
   if (species === "hashirama" && (skillName === "木遁・木龍の術" || skillName === "木遁・樹界降誕")) return "遠";
   if (species === "tobirama" && (skillName === "水遁・水龍弾の術" || skillName === "互乗起爆札")) return "遠";
+  if (species === "tsunade" && skillName === "怪力") return "近";
+  if (species === "tsunade" && skillName === "蛞蝓大活劇") return "遠";
   return skillRangeMark(skillName);
 }
 
@@ -8947,7 +8951,21 @@ export const SKILL_RUBY: Record<string, string> = {
   // reads パフュームフェムル.
   "メロメロ甘風": "メロメロメロウ",
   "芳香脚": "パフュームフェムル",
+  // 綱手 (player spec 2026-12-16): readings shown as ruby,
+  // never as parenthetical text.
+  "百豪の術": "びゃくごうのじゅつ",
+  "怪力": "かいりき",
+  "蛞蝓大活劇": "なめくだいかつげき",
 };
+// Card-name ruby readings (player spec 2026-12-16).
+export const NAME_RUBY: Record<string, string> = {
+  "綱手": "つなで",
+  "千手柱間": "せんじゅ はしらま",
+  "千手扉間": "せんじゅ とびらま",
+};
+export function nameRubyOf(name: string): string | null {
+  return NAME_RUBY[name] ?? null;
+}
 export function skillRubyOf(skillName: string): string | null {
   return SKILL_RUBY[skillName] ?? null;
 }

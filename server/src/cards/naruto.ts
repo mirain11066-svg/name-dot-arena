@@ -141,7 +141,13 @@ export function jiraiyaCard(name: string): GeneratedCard {
 }
 export const TSUNADE_NAMES = ["綱手", "つなで", "五代目火影", "Tsunade"];
 export function tsunadeCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "伝説の三忍", classId: "hero", elementId: "battle", subElementId: "light", hp: 168, atk: 34, spd: 27, form: "humanoid", species: "tsunade", skin: "#ffe0d0", hair: "#f6e3c0", primary: "#2e7d5b", secondary: "#ffffff", accent: "#2e7d5b", s1: ["痛天脚", 260, "battle"], s2: ["創造再生・百豪の術", 60, "light"] });
+  // 綱手 (fixed UR, player spec 2026-12-16): 二つ名
+  // 伝説の三忍・五代目火影, ホーリー, HP 1050 (pinned
+  // in remapHpForBalance), こうげき 46, すばやさ 32.
+  // Ability 百豪の術: first time at/below half HP, heal
+  // 20% once (battle.tsx). 蛞蝓大活劇 is an all-ally
+  // heal of 120 with CT3 (battle.tsx / game.ts).
+  return extraFixedCard("綱手", { epithet: "伝説の三忍・五代目火影", classId: "hero", elementId: "light", subElementId: null, hp: 1050, atk: 46, spd: 32, form: "humanoid", species: "tsunade", skin: "#ffe0d0", hair: "#f6e3c0", primary: "#2e7d5b", secondary: "#ffffff", accent: "#2e7d5b", s1: ["怪力", 280, "battle"], d1: "チャクラを拳に集中させ、近距離から強烈な一撃を叩き込む。", s2: ["蛞蝓大活劇", 120, "light"], d2: "カツユを召喚して味方全体を120回復する。使った後は3ターン使えない。", ab: ["百豪の術", "自分のHPが初めて最大HPの50%以下になった時、最大HPの20%を回復する。1試合に1回のみ。"] });
 }
 export const OROCHIMARU_NAMES = ["大蛇丸", "Orochimaru"];
 export function orochimaruCard(name: string): GeneratedCard {
