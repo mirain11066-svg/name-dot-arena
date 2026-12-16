@@ -6266,6 +6266,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "itachi" && skillName === "須佐能乎・十拳剣") return 3;
   if (species === "kisame" && skillName === "水遁・大鮫弾の術") return 3;
   if (species === "minato" && skillName === "飛雷神・二の段") return 3;
+  if (species === "jiraiya" && skillName === "火遁・蝦蟇油炎弾") return 3;
   return skillCooldownTurns(skillName);
 }
 
@@ -6294,10 +6295,13 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "madara" && (skillName === "火遁・豪火滅却" || skillName === "須佐能乎・八坂ノ勾玉")) return "遠";
   if (species === "kisame" && (skillName === "水遁・水鮫弾の術" || skillName === "水遁・大鮫弾の術")) return "遠";
   if (species === "minato" && (skillName === "光輪冷菓発起旋毛自来也双式ノ丸" || skillName === "飛雷神・二の段")) return "近";
+  if (species === "jiraiya" && skillName === "螺旋丸") return "近";
+  if (species === "jiraiya" && skillName === "火遁・蝦蟇油炎弾") return "遠";
   return skillRangeMark(skillName);
 }
 
 const ALL_TARGET_SKILL_NAMES = new Set([
+  "火遁・蝦蟇油炎弾",
   "飛雷神・二の段",
   "水遁・大鮫弾の術",
   "火遁・豪火滅却",
@@ -8976,6 +8980,9 @@ export const SKILL_RUBY: Record<string, string> = {
   "飛雷神の術": "ひらいしんのじゅつ",
   "光輪冷菓発起旋毛自来也双式ノ丸": "こうりんれいかはっきつむじじらいやそうしきのがん",
   "飛雷神・二の段": "ひらいしん・にのだん",
+  "蝦蟇仙人": "がませんにん",
+  "螺旋丸": "らせんがん",
+  "火遁・蝦蟇油炎弾": "かとん・がまゆえんだん",
 };
 // Card-name ruby readings (player spec 2026-12-16).
 export const NAME_RUBY: Record<string, string> = {
@@ -8984,6 +8991,7 @@ export const NAME_RUBY: Record<string, string> = {
   "千手扉間": "せんじゅ とびらま",
   "干柿鬼鮫": "ほしがき きさめ",
   "波風ミナト": "なみかぜ ミナト",
+  "自来也": "じらいや",
 };
 export function nameRubyOf(name: string): string | null {
   return NAME_RUBY[name] ?? null;

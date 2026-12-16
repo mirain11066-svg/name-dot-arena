@@ -135,9 +135,15 @@ export const KURENAI_NAMES = ["夕日紅", "紅", "Kurenai Yuhi", "Kurenai"];
 export function kurenaiCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "幻術師", classId: "mage", elementId: "faker", subElementId: "dark", hp: 150, atk: 27, spd: 25, form: "humanoid", species: "kurenai", skin: "#ffe0d0", hair: "#1a1a22", primary: "#8a2a2a", secondary: "#ffffff", accent: "#8a2a2a", s1: ["魔幻・樹縛殺", 240, "faker"], s2: ["幻術返し", 210, "faker"] });
 }
-export const JIRAIYA_NAMES = ["自来也", "Jiraiya"];
+export const JIRAIYA_NAMES = ["自来也", "じらいや", "Jiraiya"];
 export function jiraiyaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "蝦蟇仙人", classId: "hero", elementId: "flame", subElementId: "earth", hp: 185, atk: 34, spd: 28, form: "humanoid", species: "jiraiya", skin: "#ffe0d0", hair: "#e8ecf2", primary: "#8a2a2a", secondary: "#ffffff", accent: "#8a2a2a", s1: ["螺旋丸", 250, "battle"], s2: ["蝦蟇油炎弾", 260, "flame"] });
+  // 自来也 (fixed UR, player spec 2026-12-16): 二つ名 白夜叉,
+  // ファイア, HP 1050 (pinned), こうげき 44, すばやさ 38.
+  // Ability 蝦蟇仙人: first time at/below half HP he enters
+  // 仙人モード once — こうげき/すばやさ +1 stage and mend
+  // 10% of max HP, with the ability cut-in (battle.tsx).
+  // 火遁・蝦蟇油炎弾 sweeps all foes, 30% burn, CT3.
+  return extraFixedCard("自来也", { epithet: "白夜叉", classId: "hero", elementId: "flame", subElementId: null, hp: 1050, atk: 44, spd: 38, form: "humanoid", species: "jiraiya", skin: "#ffe0d0", hair: "#e8ecf2", primary: "#8a2a2a", secondary: "#ffffff", accent: "#8a2a2a", s1: ["螺旋丸", 250, "battle"], d1: "チャクラを球状に圧縮し、近距離から相手1体に強烈な一撃を叩き込む。", s2: ["火遁・蝦蟇油炎弾", 135, "flame"], d2: "蝦蟇の油に火を放ち、遠距離から敵全体を焼く。命中した相手を30%でやけど状態にする。使った後は3ターン使えない。", ab: ["蝦蟇仙人", "自分のHPが50%以下になった時、仙人モードに入る。こうげきとすばやさが1段階ずつ上昇し、最大HPの10%を回復する。1試合に1回のみ。"] });
 }
 export const TSUNADE_NAMES = ["綱手", "つなで", "五代目火影", "Tsunade"];
 export function tsunadeCard(name: string): GeneratedCard {
