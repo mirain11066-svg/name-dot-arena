@@ -10,7 +10,7 @@ import type { GeneratedCard } from "../card-core";
 // Fixed SP cards (100) with generated full-card art in sprite.tsx
 // FULL_CARD_ART. HP stays at or below 200, atk at or below 40 and
 // skill power at or below 300.
-export const NARUTO_NAMES = ["うずまきナルト", "ナルト", "Naruto Uzumaki", "Naruto"];
+export const NARUTO_NAMES = ["うずまきナルト", "うずまきなると", "ナルト", "Naruto Uzumaki", "Naruto"];
 export function narutoCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "未来の火影", classId: "hero", elementId: "brave", subElementId: "light", hp: 170, atk: 32, spd: 30, form: "humanoid", species: "naruto", skin: "#ffe0d0", hair: "#f4c92f", primary: "#e8862a", secondary: "#ffffff", accent: "#e8862a", s1: ["螺旋丸", 240, "battle"], s2: ["風遁・螺旋手裏剣", 280, "wind"] });
 }
