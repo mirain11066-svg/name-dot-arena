@@ -9649,7 +9649,7 @@ export function narutoBerserkForm(f: Fighter): Fighter {
 // half or below (battle.tsx); HP carries over as-is and
 // he cannot revert. The form spec/art have not arrived
 // yet, so this is a placeholder shape to swap later:
-// same art (species sasuke-curse2 maps to the base art),
+// art embedded-art/sasuke-curse2-art.webp,
 // こうげき+5, すばやさ+3, 与ダメ+20% (calcDamage),
 // moves unchanged.
 export function sasukeCurse2Form(f: Fighter): Fighter {
