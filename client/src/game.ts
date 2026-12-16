@@ -6260,6 +6260,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   // 源義経（究極体）'s 伝説の弓射 carries CT2 on his
   // form alone.
   if (species === "yoshitsune-ultimate" && skillName === "伝説の弓射") return 2;
+  if (species === "tobirama" && skillName === "互乗起爆札") return 3;
   return skillCooldownTurns(skillName);
 }
 
@@ -6280,6 +6281,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   // is scattered from afar; other users' stays 近.
   if (species === "carnivine" && skillName === "しびれごな") return "遠";
   if (species === "hashirama" && (skillName === "木遁・木龍の術" || skillName === "木遁・樹界降誕")) return "遠";
+  if (species === "tobirama" && (skillName === "水遁・水龍弾の術" || skillName === "互乗起爆札")) return "遠";
   return skillRangeMark(skillName);
 }
 
@@ -8903,6 +8905,8 @@ export function skillHitCount(skillName: string, species?: string | null): numbe
       // カプチーノ・アサシーノ's twin blades strike twice
       // at 104 (バッチ44).
       return skillName === "アサシーノ双刀" ? 2 : 1;
+    case "tobirama":
+      return skillName === "互乗起爆札" ? 4 : 1;
     case "melmetal":
       // メルメタル's ダブルパンツァー (player spec
       // 2026-12-11) strikes twice at 125.
