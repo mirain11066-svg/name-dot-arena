@@ -35,7 +35,7 @@ TYROGUE_NAMES, UMBREON_NAMES, UNOWN_NAMES, URSALUNA_NAMES, URSARING_NAMES, VENUS
 WARTORTLE_NAMES, WEAVILE_NAMES, WOBBUFFET_NAMES, WOOPER_NAMES, WYRDEER_NAMES, XATU_NAMES,
 YANMA_NAMES, YANMEGA_NAMES, bayleefCard, blastoiseCard, blastoiseGigantamaxCard, bulbasaurCard, charizardCard, charizardGigantamaxCard,
 charmanderCard, charmeleonCard, chikoritaCard, croconawCard, cyndaquilCard, feraligatrCard,
-furretCard, hoothootCard, ivysaurCard, ledybaCard, meganiumCard, noctowlCard, pikachuCard,
+furretCard, hoothootCard, ivysaurCard, ledybaCard, meganiumCard, noctowlCard, pikachuCard, pikachuGigantamaxCard, PIKACHU_GMAX_NAMES,
 quilavaCard, satoshiCard, sentretCard, squirtleCard, totodileCard, typhlosionCard, venusaurCard, venusaurGigantamaxCard,
 wartortleCard
 } from "./cards/pokemon";
@@ -959,7 +959,9 @@ import { recentFixedCard } from "./cards/recent-dispatch";
 
 function generateFromNameInner(rawName) {
   const name = canonicalNameFor(rawName);
-  if (name === "ピカチュウ")
+  if (PIKACHU_GMAX_NAMES.includes(name))
+    return pikachuGigantamaxCard(name);
+  if (name === "ピカチュウ" || name === "ぴかちゅう")
     return pikachuCard(name);
   if (name === "サトシ")
     return satoshiCard(name);

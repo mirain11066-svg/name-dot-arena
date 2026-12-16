@@ -2,6 +2,7 @@
 // 絵データは作品ごとにこのファイルへ分けてある。対戦・
 // コレクションでは art/index.ts が全作品を読み込む。
 import pikachuArt from "../assets/pikachu-art.webp";
+import pikachuGigantamaxArt from "../assets/pikachu-gigantamax-art.webp";
 import satoshiArt from "../assets/satoshi-art.webp";
 import bulbasaurArt from "../assets/bulbasaur-art.webp";
 import ivysaurArt from "../assets/ivysaur-art.webp";
@@ -32,6 +33,7 @@ import ledybaArt from "../assets/ledyba-art.webp";
 
 export const ART: Record<string, { src: string; objectPosition: string }> = {
   pikachu: { src: pikachuArt, objectPosition: "50% 50%" },
+  "pikachu-gigantamax": { src: pikachuGigantamaxArt, objectPosition: "50% 50%" },
   satoshi: { src: satoshiArt, objectPosition: "50% 50%" },
   bulbasaur: { src: bulbasaurArt, objectPosition: "50% 50%" },
   ivysaur: { src: ivysaurArt, objectPosition: "50% 50%" },
