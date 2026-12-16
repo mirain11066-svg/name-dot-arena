@@ -357,6 +357,42 @@ export function inteleonCard(name) {
     scene: { bgTop: "#0a2f5e", bgBottom: "#030f1f", pattern: "waves", effect: "bubbles", effectColor: "#5ab8f4" }
   };
 }
+// インテレオン（キョダイマックス） (fixed SSR, player
+// spec 2026-12-17): シークレットエージェントポケモン,
+// ウォータ・フェイカー, HP1290 (pinned in
+// remapHpForBalance), こうげき44, すばやさ50. Ability
+// スナイパー: 30% critical (battle.tsx calcDamage).
+// キョダイソゲキ 250 遠単 ウォータ, 能力上昇解除30%;
+// ダイストリーム 120 遠全 ウォータ CT2, すばやさ-1
+// 30%. Also reached by item ダイキノコ on
+// インテレオン (form in game.ts
+// inteleonGigantamaxForm, remaining HP carries over).
+// Art embedded-art/inteleon-gigantamax-art.webp.
+export function inteleonGigantamaxCard(name) {
+  const base = inteleonCard(name);
+  return {
+    ...base,
+    name: "インテレオン（キョダイマックス）",
+    epithet: "シークレットエージェントポケモン",
+    elementId: "water",
+    subElementId: "faker",
+    hp: 1290,
+    atk: 44,
+    spd: 50,
+    skill1Name: "キョダイソゲキ",
+    skill1Power: 250,
+    skill1Desc: "水の弾丸を遠距離から相手1体へ撃ち抜く。命中した相手の能力上昇を30%の確率で解除する。",
+    skill1Element: "water",
+    skill2Name: "ダイストリーム",
+    skill2Power: 120,
+    skill2Desc: "水流を遠距離から敵全体へ放つ。命中した相手のすばやさを30%の確率で1段階低下させる。使った後は2ターン使えない。",
+    skill2Element: "water",
+    abilityName: "スナイパー",
+    abilityDesc: "攻撃が30%の確率でクリティカルになる。",
+    appearance: { ...base.appearance, species: "inteleon-gigantamax" },
+  };
+}
+
 export function skwovetCard(name) {
   return {
     name,

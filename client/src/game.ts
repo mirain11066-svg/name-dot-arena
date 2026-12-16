@@ -6337,6 +6337,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "melmetal-gigantamax" && skillName === "ダイスチール") return 2;
   if (species === "rillaboom-gigantamax" && skillName === "ダイソウゲン") return 2;
   if (species === "cinderace-gigantamax" && skillName === "ダイバーン") return 2;
+  if (species === "inteleon-gigantamax" && skillName === "ダイストリーム") return 2;
   if (species === "eternatus-gigantamax" && skillName === "ムゲンダイビーム") return 2;
   if (species === "eternatus-gigantamax" && skillName === "ダイマックスほう・拡散") return 3;
   if (species === "kaido" && skillName === "雷鳴八卦") return 1;
@@ -6455,6 +6456,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "melmetal-gigantamax" && (skillName === "キョダイユウゲキ" || skillName === "ダイスチール")) return "近";
   if (species === "rillaboom-gigantamax" && (skillName === "キョダイコランダ" || skillName === "ダイソウゲン")) return "遠";
   if (species === "cinderace-gigantamax" && (skillName === "キョダイカキュウ" || skillName === "ダイバーン")) return "遠";
+  if (species === "inteleon-gigantamax" && (skillName === "キョダイソゲキ" || skillName === "ダイストリーム")) return "遠";
   if (species === "eternatus-gigantamax" && (skillName === "ムゲンダイビーム" || skillName === "ダイマックスほう・拡散")) return "遠";
   if (species === "kaido" && skillName === "雷鳴八卦") return "近";
   if (species === "kaido" && skillName === "熱息") return "遠";
@@ -11765,7 +11767,7 @@ export const MEGA_STONE_YD: ItemEffectDef = {
 export const DAI_KINOKO: ItemEffectDef = {
   kind: "daiKinoko",
   label: "ムゲンダイマックス",
-  desc: "ムゲンダイナに使うとムゲンダイマックス形態に、カイリキー・バタフリー・リザードン・カメックス・フシギバナ・キングラー・ピカチュウ・ニャース・ゲンガー・ラプラス・イーブイ・カビゴン・ダストダス・メルメタル・ゴリランダー・エースバーンに使うとキョダイマックス形態に変身する。",
+  desc: "ムゲンダイナに使うとムゲンダイマックス形態に、カイリキー・バタフリー・リザードン・カメックス・フシギバナ・キングラー・ピカチュウ・ニャース・ゲンガー・ラプラス・イーブイ・カビゴン・ダストダス・メルメタル・ゴリランダー・エースバーン・インテレオンに使うとキョダイマックス形態に変身する。",
   cpuName: "ダイキノコ",
   cpuEpithet: "ダイマックスのキノコ",
 };
@@ -12281,6 +12283,42 @@ export function cinderaceGigantamaxForm(f: Fighter): Fighter {
   };
 }
 
+// インテレオン（キョダイマックス） (fixed form, player
+// spec 2026-12-17): 【SSR】 item ダイキノコ transforms
+// インテレオン once per battle (battle.tsx
+// applyItemEffect); remaining HP carries over, cannot
+// revert. シークレットエージェントポケモン,
+// ウォータ・フェイカー, こうげき44, すばやさ50.
+// Ability スナイパー: 30% critical. キョダイソゲキ
+// （遠・単・ウォータ, 250, 能力上昇解除30%);
+// ダイストリーム（遠・全体・ウォータ, 120, CT2,
+// すばやさ-1 30%).
+// Art embedded-art/inteleon-gigantamax-art.webp.
+export function inteleonGigantamaxForm(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "インテレオン（キョダイマックス）",
+    epithet: "シークレットエージェントポケモン",
+    elementId: "water",
+    subElementId: "faker",
+    hp: f.hp,
+    atk: 44,
+    spd: 50,
+    skill1Name: "キョダイソゲキ",
+    skill1Power: 250,
+    skill1Desc: "水の弾丸を遠距離から相手1体へ撃ち抜く。命中した相手の能力上昇を30%の確率で解除する。",
+    skill1Element: "water",
+    skill2Name: "ダイストリーム",
+    skill2Power: 120,
+    skill2Desc: "水流を遠距離から敵全体へ放つ。命中した相手のすばやさを30%の確率で1段階低下させる。使った後は2ターン使えない。",
+    skill2Element: "water",
+    abilityName: "スナイパー",
+    abilityDesc: "攻撃が30%の確率でクリティカルになる。",
+    appearance: { ...f.appearance, species: "inteleon-gigantamax" },
+  };
+}
+
 // キョダイマックス / ムゲンダイマックス forms: the
 // dynamax X mark rides bottom-left on their cards,
 // like the mega mark (player spec 2026-12-17). Add
@@ -12303,6 +12341,7 @@ export const GIGANTAMAX_FORM_SPECIES: ReadonlySet<string> = new Set([
   "melmetal-gigantamax",
   "rillaboom-gigantamax",
   "cinderace-gigantamax",
+  "inteleon-gigantamax",
 ]);
 export function isGigantamaxFormSpecies(species: string | undefined): boolean {
   return species != null && GIGANTAMAX_FORM_SPECIES.has(species);

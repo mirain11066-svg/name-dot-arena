@@ -10,6 +10,7 @@ import cinderaceGigantamaxArt from "../assets/cinderace-gigantamax-art.webp";
 import sobbleArt from "../assets/sobble-art.webp";
 import drizzileArt from "../assets/drizzile-art.webp";
 import inteleonArt from "../assets/inteleon-art.webp";
+import inteleonGigantamaxArt from "../assets/inteleon-gigantamax-art.webp";
 import skwovetArt from "../assets/skwovet-art.webp";
 import greedentArt from "../assets/greedent-art.webp";
 import rookideeArt from "../assets/rookidee-art.webp";
@@ -44,6 +45,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   sobble: { src: sobbleArt, objectPosition: "50% 50%" },
   drizzile: { src: drizzileArt, objectPosition: "50% 50%" },
   inteleon: { src: inteleonArt, objectPosition: "50% 50%" },
+  "inteleon-gigantamax": { src: inteleonGigantamaxArt, objectPosition: "50% 50%" },
   skwovet: { src: skwovetArt, objectPosition: "50% 50%" },
   greedent: { src: greedentArt, objectPosition: "50% 50%" },
   rookidee: { src: rookideeArt, objectPosition: "50% 50%" },
