@@ -359,9 +359,15 @@ export const KUSHINA_NAMES = ["うずまきクシナ", "クシナ", "Kushina Uzu
 export function kushinaCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "赤い血潮のハバネロ", classId: "hero", elementId: "brave", subElementId: "flame", hp: 165, atk: 30, spd: 27, form: "humanoid", species: "kushina", skin: "#ffe0d0", hair: "#d92b3a", primary: "#2e7d5b", secondary: "#ffffff", accent: "#2e7d5b", s1: ["金剛封鎖", 250, "light"], s2: ["チャクラの鎖", 240, "light"] });
 }
-export const SAI_NAMES = ["サイ", "Sai"];
+export const SAI_NAMES = ["サイ", "さい（NARUTO）", "サイ（NARUTO）", "Sai"];
 export function saiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "根の忍び", classId: "hero", elementId: "dark", subElementId: "normal", hp: 168, atk: 28, spd: 29, form: "humanoid", species: "sai", skin: "#ffe0d0", hair: "#1a1a22", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["超獣偽画", 240, "dark"], s2: ["墨分身", 210, "dark"] });
+  // サイ (fixed SR, player spec 2026-12-17): 二つ名
+  // 根の暗部, フェイカー・ダークネス, HP 880 (pinned
+  // in remapHpForBalance), こうげき 35, すばやさ 42.
+  // Ability 超獣偽画: 30% ink-beast chase at power 80
+  // (battle.tsx saiChaseHit). 虎視眈弾 frightens at
+  // 30%; 超獣偽画・鷹 is 遠・全体 CT1, illusion 30%.
+  return extraFixedCard("サイ", { epithet: "根の暗部", classId: "hero", elementId: "faker", subElementId: "dark", hp: 880, atk: 35, spd: 42, form: "humanoid", species: "sai", skin: "#ffe0d0", hair: "#1a1a22", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["虎視眈弾", 230, "faker"], d1: "墨で描いた虎を放ち、敵1体を遠距離から攻撃する。命中した相手を30%の確率で恐怖状態にする。", s2: ["超獣偽画・鷹", 110, "wind"], d2: "墨で描いた鷹の群れで敵全体を遠距離から攻撃する。命中した相手を30%の確率で幻状態にする。使った後は1ターン使えない。", ab: ["超獣偽画", "自分の攻撃が命中した時、30%の確率で墨の獣が威力80の追加攻撃を行う。"] });
 }
 export const YAMATO_NARUTO_NAMES = ["ヤマト（ナルト）", "テンゾウ"];
 export function yamatoNarutoCard(name: string): GeneratedCard {
