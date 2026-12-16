@@ -1224,6 +1224,36 @@ export function alcremieCard(name) {
     scene: { bgTop: "#5e2340", bgBottom: "#1c0814", pattern: "stars", effect: "petals", effectColor: "#ff9ec7" }
   };
 }
+// マホイップ（キョダイマックス） (fixed SR, player spec 2026-12-17):
+// クリームポケモン, ラブリー, HP1260 (pinned),
+// こうげき36, すばやさ34. アロマベール (battle.tsx).
+// Also ダイキノコ on マホイップ (game.ts alcremieGigantamaxForm).
+// Art embedded-art/alcremie-gigantamax-art.webp.
+export function alcremieGigantamaxCard(name) {
+  const base = alcremieCard(name);
+  return {
+    ...base,
+    name: "マホイップ（キョダイマックス）",
+    epithet: "クリームポケモン",
+    elementId: "lovely",
+    subElementId: null,
+    hp: 1260,
+    atk: 36,
+    spd: 34,
+    skill1Name: "キョダイダンエン",
+    skill1Power: 240,
+    skill1Desc: "巨大なケーキの甘い香りで遠距離から相手1体を攻撃する。命中した相手に30%の確率で興奮状態にし、味方全体のHPを最大HPの5%回復する。",
+    skill1Element: "lovely",
+    skill2Name: "ダイフェアリー",
+    skill2Power: 120,
+    skill2Desc: "妖精の力を遠距離から敵全体へ放つ。命中した相手のこうげきを30%の確率で1段階低下させる。使った後は1ターン使えない。",
+    skill2Element: "lovely",
+    abilityName: "アロマベール",
+    abilityDesc: "味方全体が受ける状態異常を30%の確率で無効化する。",
+    appearance: { ...base.appearance, species: "alcremie-gigantamax" },
+  };
+}
+
 export function falinksCard(name) {
   return {
     name,

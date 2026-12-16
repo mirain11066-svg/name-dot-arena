@@ -244,6 +244,36 @@ export function copperajahCard(name) {
     scene: { bgTop: "#3a4256", bgBottom: "#10141f", pattern: "grid", effect: "sparkles", effectColor: "#c7d0e0" }
   };
 }
+// ダイオウドウ（キョダイマックス） (fixed SR, player spec 2026-12-17):
+// どうぞうポケモン, メタル・グラウンド, HP1380 (pinned),
+// こうげき42, すばやさ20. ちからずく (battle.tsx).
+// Also ダイキノコ on ダイオウドウ (game.ts copperajahGigantamaxForm).
+// Art embedded-art/copperajah-gigantamax-art.webp.
+export function copperajahGigantamaxCard(name) {
+  const base = copperajahCard(name);
+  return {
+    ...base,
+    name: "ダイオウドウ（キョダイマックス）",
+    epithet: "どうぞうポケモン",
+    elementId: "metal",
+    subElementId: "earth",
+    hp: 1380,
+    atk: 42,
+    spd: 20,
+    skill1Name: "キョダイコウジン",
+    skill1Power: 260,
+    skill1Desc: "巨大な鼻で近距離から相手1体を叩きつける。命中した相手の能力上昇を解除する。",
+    skill1Element: "metal",
+    skill2Name: "ダイスチール",
+    skill2Power: 140,
+    skill2Desc: "鋼の体で近距離から敵全体を薙ぎ払う。命中した相手に30%の確率ですくみ状態にする。使った後は2ターン使えない。",
+    skill2Element: "metal",
+    abilityName: "ちからずく",
+    abilityDesc: "追加効果はないが、与えるダメージが20%アップする。",
+    appearance: { ...base.appearance, species: "copperajah-gigantamax" },
+  };
+}
+
 export function duraludonCard(name) {
   return {
     name,

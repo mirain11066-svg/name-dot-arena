@@ -6349,6 +6349,8 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "centiskorch-gigantamax" && skillName === "ダイバーン") return 2;
   if (species === "hatterene-gigantamax" && skillName === "ダイサイコ") return 2;
   if (species === "grimmsnarl-gigantamax" && skillName === "ダイアーク") return 2;
+  if (species === "alcremie-gigantamax" && skillName === "ダイフェアリー") return 1;
+  if (species === "copperajah-gigantamax" && skillName === "ダイスチール") return 2;
   if (species === "eternatus-gigantamax" && skillName === "ムゲンダイビーム") return 2;
   if (species === "eternatus-gigantamax" && skillName === "ダイマックスほう・拡散") return 3;
   if (species === "kaido" && skillName === "雷鳴八卦") return 1;
@@ -6482,6 +6484,8 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "hatterene-gigantamax" && (skillName === "キョダイテンバツ" || skillName === "ダイサイコ")) return "遠";
   if (species === "grimmsnarl-gigantamax" && skillName === "キョダイスイマ") return "近";
   if (species === "grimmsnarl-gigantamax" && skillName === "ダイアーク") return "遠";
+  if (species === "alcremie-gigantamax" && (skillName === "キョダイダンエン" || skillName === "ダイフェアリー")) return "遠";
+  if (species === "copperajah-gigantamax" && (skillName === "キョダイコウジン" || skillName === "ダイスチール")) return "近";
   if (species === "eternatus-gigantamax" && (skillName === "ムゲンダイビーム" || skillName === "ダイマックスほう・拡散")) return "遠";
   if (species === "kaido" && skillName === "雷鳴八卦") return "近";
   if (species === "kaido" && skillName === "熱息") return "遠";
@@ -6510,6 +6514,7 @@ const ALL_TARGET_SKILL_NAMES = new Set([
   "ダイドラグーン",
   "ダイアース",
   "ダイアーク",
+  "ダイフェアリー",
   "ダイバーン",
   "ダイワーム",
   "ダイナックル",
@@ -11798,7 +11803,7 @@ export const MEGA_STONE_YD: ItemEffectDef = {
 export const DAI_KINOKO: ItemEffectDef = {
   kind: "daiKinoko",
   label: "ムゲンダイマックス",
-  desc: "ムゲンダイナに使うとムゲンダイマックス形態に、カイリキー・バタフリー・リザードン・カメックス・フシギバナ・キングラー・ピカチュウ・ニャース・ゲンガー・ラプラス・イーブイ・カビゴン・ダストダス・メルメタル・ゴリランダー・エースバーン・インテレオン・アーマーガア・イオルブ・カジリガメ・セキタンザン・アップリュー・タルップル・サダイジャ・ストリンダー・マルヤクデ・ブリムオン・オーロンゲに使うとキョダイマックス形態に変身する。",
+  desc: "ムゲンダイナに使うとムゲンダイマックス形態に、カイリキー・バタフリー・リザードン・カメックス・フシギバナ・キングラー・ピカチュウ・ニャース・ゲンガー・ラプラス・イーブイ・カビゴン・ダストダス・メルメタル・ゴリランダー・エースバーン・インテレオン・アーマーガア・イオルブ・カジリガメ・セキタンザン・アップリュー・タルップル・サダイジャ・ストリンダー・マルヤクデ・ブリムオン・オーロンゲ・マホイップ・ダイオウドウに使うとキョダイマックス形態に変身する。",
   cpuName: "ダイキノコ",
   cpuEpithet: "ダイマックスのキノコ",
 };
@@ -12690,6 +12695,66 @@ export function grimmsnarlGigantamaxForm(f: Fighter): Fighter {
   };
 }
 
+// マホイップ（キョダイマックス） (fixed form, player spec
+// 2026-12-17): SR, item ダイキノコ transforms マホイップ
+// once per battle; remaining HP carries over.
+// クリームポケモン, ラブリー, こうげき36, すばやさ34.
+// Art embedded-art/alcremie-gigantamax-art.webp.
+export function alcremieGigantamaxForm(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "マホイップ（キョダイマックス）",
+    epithet: "クリームポケモン",
+    elementId: "lovely",
+    subElementId: null,
+    hp: f.hp,
+    atk: 36,
+    spd: 34,
+    skill1Name: "キョダイダンエン",
+    skill1Power: 240,
+    skill1Desc: "巨大なケーキの甘い香りで遠距離から相手1体を攻撃する。命中した相手に30%の確率で興奮状態にし、味方全体のHPを最大HPの5%回復する。",
+    skill1Element: "lovely",
+    skill2Name: "ダイフェアリー",
+    skill2Power: 120,
+    skill2Desc: "妖精の力を遠距離から敵全体へ放つ。命中した相手のこうげきを30%の確率で1段階低下させる。使った後は1ターン使えない。",
+    skill2Element: "lovely",
+    abilityName: "アロマベール",
+    abilityDesc: "味方全体が受ける状態異常を30%の確率で無効化する。",
+    appearance: { ...f.appearance, species: "alcremie-gigantamax" },
+  };
+}
+
+// ダイオウドウ（キョダイマックス） (fixed form, player spec
+// 2026-12-17): SR, item ダイキノコ transforms ダイオウドウ
+// once per battle; remaining HP carries over.
+// どうぞうポケモン, メタル・グラウンド, こうげき42, すばやさ20.
+// Art embedded-art/copperajah-gigantamax-art.webp.
+export function copperajahGigantamaxForm(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "ダイオウドウ（キョダイマックス）",
+    epithet: "どうぞうポケモン",
+    elementId: "metal",
+    subElementId: "earth",
+    hp: f.hp,
+    atk: 42,
+    spd: 20,
+    skill1Name: "キョダイコウジン",
+    skill1Power: 260,
+    skill1Desc: "巨大な鼻で近距離から相手1体を叩きつける。命中した相手の能力上昇を解除する。",
+    skill1Element: "metal",
+    skill2Name: "ダイスチール",
+    skill2Power: 140,
+    skill2Desc: "鋼の体で近距離から敵全体を薙ぎ払う。命中した相手に30%の確率ですくみ状態にする。使った後は2ターン使えない。",
+    skill2Element: "metal",
+    abilityName: "ちからずく",
+    abilityDesc: "追加効果はないが、与えるダメージが20%アップする。",
+    appearance: { ...f.appearance, species: "copperajah-gigantamax" },
+  };
+}
+
 // キョダイマックス / ムゲンダイマックス forms: the
 // dynamax X mark rides bottom-left on their cards,
 // like the mega mark (player spec 2026-12-17). Add
@@ -12724,6 +12789,8 @@ export const GIGANTAMAX_FORM_SPECIES: ReadonlySet<string> = new Set([
   "centiskorch-gigantamax",
   "hatterene-gigantamax",
   "grimmsnarl-gigantamax",
+  "alcremie-gigantamax",
+  "copperajah-gigantamax",
 ]);
 export function isGigantamaxFormSpecies(species: string | undefined): boolean {
   return species != null && GIGANTAMAX_FORM_SPECIES.has(species);

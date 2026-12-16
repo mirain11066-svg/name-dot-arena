@@ -840,7 +840,7 @@ KUBFU_NAMES, LITTEN_NAMES, LUNALA_NAMES, LURANTIS_NAMES, LYCANROCDUSK_NAMES,
 LYCANROCMIDDAY_NAMES, LYCANROCMIDNIGHT_NAMES, MAGEARNA_NAMES, MAREANIE_NAMES, MARSHADOW_NAMES,
 MILCERY_NAMES, MINIOR_NAMES, MORELULL_NAMES, MORGREM_NAMES, MORPEKO_NAMES, MRRIME_NAMES,
 MUDBRAY_NAMES, MUDSDALE_NAMES, NECROZMA_NAMES, NICKIT_NAMES, NIHILEGO_NAMES, ORANGURU_NAMES,
-ORBEETLE_NAMES, ORBEETLE_GMAX_NAMES, DREDNAW_GMAX_NAMES, COALOSSAL_GMAX_NAMES, FLAPPLE_GMAX_NAMES, APPLETUN_GMAX_NAMES, SANDACONDA_GMAX_NAMES, TOXTRICITY_GMAX_NAMES, CENTISKORCH_GMAX_NAMES, HATTERENE_GMAX_NAMES, GRIMMSNARL_GMAX_NAMES, ORICORIO_NAMES, PALOSSAND_NAMES, PASSIMIAN_NAMES, PERRSERKER_NAMES,
+ORBEETLE_NAMES, ORBEETLE_GMAX_NAMES, DREDNAW_GMAX_NAMES, COALOSSAL_GMAX_NAMES, FLAPPLE_GMAX_NAMES, APPLETUN_GMAX_NAMES, SANDACONDA_GMAX_NAMES, TOXTRICITY_GMAX_NAMES, CENTISKORCH_GMAX_NAMES, HATTERENE_GMAX_NAMES, GRIMMSNARL_GMAX_NAMES, ALCREMIE_GMAX_NAMES, COPPERAJAH_GMAX_NAMES, ORICORIO_NAMES, PALOSSAND_NAMES, PASSIMIAN_NAMES, PERRSERKER_NAMES,
 PHEROMOSA_NAMES, PIKIPEK_NAMES, PINCURCHIN_NAMES, POLTEAGEIST_NAMES, POPPLIO_NAMES,
 PRIMARINA_NAMES, PYUKUMUKU_NAMES, RABOOT_NAMES, RIBOMBEE_NAMES, RILLABOOM_NAMES, RILLABOOM_GMAX_NAMES, ROCKRUFF_NAMES,
 ROLYCOLY_NAMES, ROOKIDEE_NAMES, SALANDIT_NAMES, SALAZZLE_NAMES, SANDACONDA_NAMES,
@@ -879,14 +879,14 @@ orbeetleCard, orbeetleGigantamaxCard, rabootCard, rillaboomCard, rillaboomGigant
 sobbleCard, thievulCard, woolooCard, yamperCard
 } from "./cards/pokemon-34";
 import {
-alcremieCard, appletunCard, appletunGigantamaxCard, arrokudaCard, barraskewdaCard, centiskorchCard, centiskorchGigantamaxCard, clobbopusCard,
+alcremieCard, alcremieGigantamaxCard, appletunCard, appletunGigantamaxCard, arrokudaCard, barraskewdaCard, centiskorchCard, centiskorchGigantamaxCard, clobbopusCard,
 cramorantCard, cursolaCard, falinksCard, frosmothCard, grapploctCard, grimmsnarlCard, grimmsnarlGigantamaxCard,
 hatennaCard, hattereneCard, hattereneGigantamaxCard, hattremCard, impidimpCard, milceryCard, morgremCard, mrrimeCard,
 perrserkerCard, pincurchinCard, polteageistCard, sandacondaCard, sandacondaGigantamaxCard, silicobraCard, sinisteaCard,
 sirfetchdCard, sizzlipedeCard, snomCard, toxelCard, toxtricityCard, toxtricityGigantamaxCard
 } from "./cards/pokemon-35";
 import {
-ULTRANECROZMA_NAMES, archaludonCard, copperajahCard, cufantCard, dragapultCard,
+ULTRANECROZMA_NAMES, archaludonCard, copperajahCard, copperajahGigantamaxCard, cufantCard, dragapultCard,
 drakloakCard, dreepyCard, duraludonCard, eiscueCard, eternatusCard, gmeowthCard, gninetalesCard,
 gsandslashCard, indeedeeCard, kubfuCard, morpekoCard, stonjournerCard, ultranecrozmaCard,
 urshifuCard, zacianCard, zamazentaCard, zarudeCard
@@ -2477,6 +2477,8 @@ function generateFromNameInner(rawName) {
     return mrrimeCard(name);
   if (MILCERY_NAMES.includes(name))
     return milceryCard(name);
+  if (ALCREMIE_GMAX_NAMES.includes(name))
+    return alcremieGigantamaxCard(name);
   if (ALCREMIE_NAMES.includes(name))
     return alcremieCard(name);
   if (FALINKS_NAMES.includes(name))
@@ -2497,6 +2499,8 @@ function generateFromNameInner(rawName) {
     return morpekoCard(name);
   if (CUFANT_NAMES.includes(name))
     return cufantCard(name);
+  if (COPPERAJAH_GMAX_NAMES.includes(name))
+    return copperajahGigantamaxCard(name);
   if (COPPERAJAH_NAMES.includes(name))
     return copperajahCard(name);
   if (DURALUDON_NAMES.includes(name))
@@ -6756,6 +6760,8 @@ function remapHpForBalance(card) {
     "centiskorch-gigantamax": 1310,
     "hatterene-gigantamax": 1290,
     "grimmsnarl-gigantamax": 1300,
+    "alcremie-gigantamax": 1260,
+    "copperajah-gigantamax": 1380,
   };
   if (GMAX_HP_PIN[species] != null)
     return { ...card, hp: GMAX_HP_PIN[species] };

@@ -33,6 +33,7 @@ import sirfetchdArt from "../assets/sirfetchd-art.webp";
 import mrrimeArt from "../assets/mrrime-art.webp";
 import milceryArt from "../assets/milcery-art.webp";
 import alcremieArt from "../assets/alcremie-art.webp";
+import alcremieGigantamaxArt from "../assets/alcremie-gigantamax-art.webp";
 import falinksArt from "../assets/falinks-art.webp";
 import pincurchinArt from "../assets/pincurchin-art.webp";
 import snomArt from "../assets/snom-art.webp";
@@ -71,6 +72,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   mrrime: { src: mrrimeArt, objectPosition: "50% 50%" },
   milcery: { src: milceryArt, objectPosition: "50% 50%" },
   alcremie: { src: alcremieArt, objectPosition: "50% 50%" },
+  "alcremie-gigantamax": { src: alcremieGigantamaxArt, objectPosition: "50% 50%" },
   falinks: { src: falinksArt, objectPosition: "50% 50%" },
   pincurchin: { src: pincurchinArt, objectPosition: "50% 50%" },
   snom: { src: snomArt, objectPosition: "50% 50%" },

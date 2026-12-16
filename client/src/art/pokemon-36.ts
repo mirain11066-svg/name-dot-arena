@@ -8,6 +8,7 @@ import indeedeeArt from "../assets/indeedee-art.webp";
 import morpekoArt from "../assets/morpeko-art.webp";
 import cufantArt from "../assets/cufant-art.webp";
 import copperajahArt from "../assets/copperajah-art.webp";
+import copperajahGigantamaxArt from "../assets/copperajah-gigantamax-art.webp";
 import duraludonArt from "../assets/duraludon-art.webp";
 import archaludonArt from "../assets/archaludon-art.webp";
 import dreepyArt from "../assets/dreepy-art.webp";
@@ -32,6 +33,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   morpeko: { src: morpekoArt, objectPosition: "50% 50%" },
   cufant: { src: cufantArt, objectPosition: "50% 50%" },
   copperajah: { src: copperajahArt, objectPosition: "50% 50%" },
+  "copperajah-gigantamax": { src: copperajahGigantamaxArt, objectPosition: "50% 50%" },
   duraludon: { src: duraludonArt, objectPosition: "50% 50%" },
   archaludon: { src: archaludonArt, objectPosition: "50% 50%" },
   dreepy: { src: dreepyArt, objectPosition: "50% 50%" },
