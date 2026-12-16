@@ -5373,7 +5373,7 @@ export function App() {
   const [titleState, setTitleState] = useState<"show" | "leaving" | "gone">("show");
   const [battleCardId, setBattleCardId] = useState<number | null>(null);
   const [collectionOpen, setCollectionOpen] = useState<{ id: number; nonce: number } | null>(null);
-  const [battleEntry, setBattleEntry] = useState<{ mode: "cpu" | null; nonce: number }>({ mode: null, nonce: 0 });
+  const [battleEntry, setBattleEntry] = useState<{ mode: "cpu" | "score" | null; nonce: number }>({ mode: null, nonce: 0 });
   const [battleDeck, setBattleDeck] = useState<{
     cardIds: number[];
     itemIds: number[];
@@ -5526,10 +5526,12 @@ export function App() {
     }
     setTutorialWelcome(true);
   }, [titleState, profile.data, cardsQuery.isSuccess, playerName, playerAvatar, cards.length]);
-  // Bottom nav (2026-12-17, Rivals order): フレンド / サモン /
+  // Bottom nav (2026-12-17, Rivals order): 降臨 / サモン /
   // ソロプレイ / バトル / カード / ショップ / 共有.
-  // フレンド opens その他 (メール・あいことば・設定), ソロプレイ
-  // lands on CPU deck select, 共有 shares the game itself.
+  // 降臨 is the スコアアタック (boss) lobby, ソロプレイ lands
+  // on CPU deck select, 共有 shares the game itself. フレンド
+  // (その他: メール・あいことば・設定) lives at the top of
+  // the battle home instead of the nav.
   const shareGame = async () => {
     const url = "https://mirain11066-svg.github.io/name-dot-arena/";
     const text = "名前を込めて引く魔法のカードガチャ「ネームドットアリーナ」で遊ぼう！";
@@ -5539,10 +5541,10 @@ export function App() {
     } catch { /* user cancelled */ }
   };
   const tabs: { id: string; label: string; icon: string | null; active: boolean; onClick: () => void; badge?: number }[] = [
-    { id: "friend", label: "フレンド", icon: null, active: tab === "other", badge: mailBadge, onClick: () => setTab("other") },
+    { id: "kourin", label: "降臨", icon: null, active: tab === "battle" && battleEntry.mode === "score", onClick: () => { setBattleEntry({ mode: "score", nonce: Date.now() }); setTab("battle"); } },
     { id: "summon", label: "サモン", icon: navSummonIcon, active: tab === "summon", onClick: () => setTab("summon") },
     { id: "solo", label: "ソロプレイ", icon: null, active: tab === "battle" && battleEntry.mode === "cpu", onClick: () => { setBattleEntry({ mode: "cpu", nonce: Date.now() }); setTab("battle"); } },
-    { id: "battle", label: "バトル", icon: navBattleIcon, active: tab === "battle" && battleEntry.mode !== "cpu", onClick: () => { setBattleEntry({ mode: null, nonce: Date.now() }); setTab("battle"); } },
+    { id: "battle", label: "バトル", icon: navBattleIcon, active: tab === "battle" && battleEntry.mode === null, onClick: () => { setBattleEntry({ mode: null, nonce: Date.now() }); setTab("battle"); } },
     { id: "cards", label: `カード${cards.length ? ` ${cards.length}` : ""}`, icon: navCardIcon, active: tab === "cards" || tab === "collection" || tab === "deck", onClick: () => setTab("cards") },
     { id: "shop", label: "ショップ", icon: null, active: tab === "shop", onClick: () => setTab("shop") },
     { id: "share", label: "共有", icon: null, active: false, onClick: () => void shareGame() },
@@ -5728,7 +5730,10 @@ export function App() {
         {tab === "battle" && (
           <BattleView
             key={battleEntry.nonce}
-            initialMode={battleEntry.mode}
+            initialMode={battleEntry.mode === "score" ? null : battleEntry.mode}
+            initialScoreAttack={battleEntry.mode === "score"}
+            onGoFriend={() => setTab("other")}
+            friendBadge={mailBadge}
             cards={cards}
             initialCardId={battleCardId}
             initialDeck={battleDeck}
@@ -5762,11 +5767,7 @@ export function App() {
               type="button"
               onClick={t.onClick}
               aria-current={active ? "page" : undefined}
-              aria-label={
-                t.id === "friend" && mailBadge
-                  ? `フレンド（メール未読・未受取 ${mailBadge}件）`
-                  : t.label
-              }
+              aria-label={t.id === "kourin" ? "降臨（スコアアタック）" : t.label}
               className="relative flex min-h-[64px] flex-col items-center justify-center gap-0.5 px-0.5 py-1 font-dot text-[11px] sm:text-[13px]"
               style={{ color: active ? "#8a5a00" : "#4a3a14" }}
             >
@@ -5805,9 +5806,8 @@ export function App() {
                   {t.id === "solo" ? "◎" : "↗"}
                 </span>
               ) : (
-                // フレンド icon: a dot-art gear + envelope drawn
-                // as inline SVG, so the GitHub Pages build
-                // needs no new binary asset in the art pack.
+                // 降臨 icon: a boss silhouette descending in a
+                // pillar of light, inline SVG (no new asset).
                 <svg
                   aria-hidden="true"
                   viewBox="0 0 34 34"
@@ -5815,27 +5815,17 @@ export function App() {
                   style={{
                     opacity: active ? 1 : 0.55,
                     transform: active ? "scale(1.12)" : "scale(1)",
-                    filter: active ? "drop-shadow(0 0 8px rgba(56,189,248,0.8))" : "none",
+                    filter: active ? "drop-shadow(0 0 8px rgba(255,80,120,0.9))" : "none",
                   }}
                 >
-                  <path
-                    fill="#f4c92f"
-                    d="M14 2h6v4.2l3.7-1.5 3 5.2-3.6 2.1 1.5 3.7-5.2 3L17.9 15h-1.8l-1.5 3.7-5.2-3L10.9 12 7.3 9.9l3-5.2L14 6.2z"
-                    transform="translate(0 1) scale(0.94)"
-                  />
-                  <rect x="5" y="17" width="24" height="14" rx="2" fill="#38bdf8" />
-                  <path d="M5 19l12 8 12-8v-2H5z" fill="#bfe6ff" />
-                  <rect x="5" y="17" width="24" height="14" rx="2" fill="none" stroke="#0a0f24" strokeWidth="1.6" />
+                  <path d="M11 2h12l4 26H7z" fill="#ffd76a" opacity="0.45" />
+                  <path d="M14 2h6l2.4 26H11.6z" fill="#fff3c4" opacity="0.7" />
+                  <circle cx="17" cy="11" r="4.6" fill="#2a0a3a" stroke="#ff5a8a" strokeWidth="1.6" />
+                  <path d="M12.8 8.2 9.5 4.6l4.6 1.4zM21.2 8.2l3.3-3.6-4.6 1.4z" fill="#2a0a3a" stroke="#ff5a8a" strokeWidth="1.2" />
+                  <circle cx="15.4" cy="11" r="0.9" fill="#ff5a8a" />
+                  <circle cx="18.6" cy="11" r="0.9" fill="#ff5a8a" />
+                  <ellipse cx="17" cy="29.5" rx="9" ry="2.6" fill="none" stroke="#ff5a8a" strokeWidth="1.8" />
                 </svg>
-              )}
-              {t.id === "friend" && mailBadge > 0 && (
-                <span
-                  aria-hidden="true"
-                  className="font-dot absolute right-[18%] top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] font-bold text-white"
-                  style={{ background: "#e60033", boxShadow: "0 0 8px rgba(230,0,51,0.7)" }}
-                >
-                  {mailBadge}
-                </span>
               )}
               {t.label}
             </button>

@@ -138,13 +138,13 @@ export function ScoreAttackView({
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="font-dot text-[11px] tracking-[0.35em] text-[#ffd76a]">
-            SCORE ATTACK
+            KOURIN / SCORE ATTACK
           </p>
           <h2
             className="font-dot text-[26px] leading-tight text-white sm:text-[32px]"
             style={{ textShadow: "0 3px 0 rgba(0,0,0,0.55), 0 0 20px rgba(255,215,106,0.55)" }}
           >
-            スコアアタック
+            降臨
           </h2>
         </div>
         <button
