@@ -388,7 +388,7 @@ export function inteleonGigantamaxCard(name) {
     skill2Desc: "水流を遠距離から敵全体へ放つ。命中した相手のすばやさを30%の確率で1段階低下させる。使った後は2ターン使えない。",
     skill2Element: "water",
     abilityName: "スナイパー",
-    abilityDesc: "クリティカル率が30%アップする（基本5%と合わせて35%）。",
+    abilityDesc: "クリティカル率が20%になる（基本5%込み）。",
     appearance: { ...base.appearance, species: "inteleon-gigantamax" },
   };
 }
