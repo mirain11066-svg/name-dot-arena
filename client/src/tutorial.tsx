@@ -39,6 +39,7 @@ import {
   type Card,
 } from "./game";
 import guideSprite from "./assets/slime-sprite.webp";
+import { playTypeBlip } from "./audio";
 import practiceSlimeArt from "./assets/slime-art.webp";
 import practiceJibanyanArt from "./assets/jibanyan-art.webp";
 import practiceKirbyArt from "./assets/kirby-art.webp";
@@ -142,40 +143,46 @@ function TapArrow({
 }
 
 function GuideBubble({ text }: { text: string }) {
+  // Retro RPG message window (player request 2026-12-16):
+  // the guide speaks in a dot-game speech bubble, text
+  // types out one character at a time with a ポコポコ blip
+  // per character. Tap the bubble to show it all at once.
+  const [shown, setShown] = useState(0);
+  const done = shown >= text.length;
+  useEffect(() => {
+    setShown(0);
+    let n = 0;
+    const id = window.setInterval(() => {
+      n += 1;
+      setShown(n);
+      const ch = text[n - 1];
+      if (ch && ch !== " " && ch !== "　") playTypeBlip();
+      if (n >= text.length) window.clearInterval(id);
+    }, 42);
+    return () => window.clearInterval(id);
+  }, [text]);
   return (
-    <div className="flex items-end gap-2" role="status" aria-live="polite">
+    <div className="flex items-end gap-2" role="status" aria-live="polite" aria-label={text}>
       <img
         src={guideSprite}
         alt=""
         aria-hidden="true"
         className="tut-guide-char h-[56px] w-[56px] shrink-0 rounded-full object-cover sm:h-[68px] sm:w-[68px]"
-        style={{
-          imageRendering: "pixelated",
-          filter: "drop-shadow(0 4px 6px rgba(0,0,0,0.55))",
-          animation: "floaty 2.2s ease-in-out infinite",
-        }}
+        style={{ imageRendering: "pixelated" }}
       />
-      <div
-        className="relative min-w-0 flex-1 rounded-2xl px-3.5 py-2.5"
-        style={{
-          background: "linear-gradient(180deg,#fff8e1,#ffeec2)",
-          border: "2px solid #b8860b",
-          boxShadow: "0 6px 18px rgba(0,0,0,0.45)",
-        }}
+      <button
+        type="button"
+        onClick={() => setShown(text.length)}
+        aria-label={done ? undefined : "説明を最後まで表示する"}
+        className="tut-speech relative min-w-0 flex-1 px-4 py-3 text-left"
       >
-        <span
-          aria-hidden="true"
-          className="absolute -left-[9px] bottom-3 h-4 w-4 rotate-45"
-          style={{
-            background: "#ffeec2",
-            borderLeft: "2px solid #b8860b",
-            borderBottom: "2px solid #b8860b",
-          }}
-        />
-        <p className="font-dot text-[14px] leading-relaxed text-[#3a2a00] sm:text-[15px]">
-          {text}
-        </p>
-      </div>
+        <span aria-hidden="true" className="tut-speech-tail" />
+        <span className="font-dot block min-h-[44px] text-[14.5px] leading-relaxed text-white sm:text-[15.5px]" style={{ textShadow: "2px 2px 0 #000" }}>
+          {text.slice(0, shown)}
+          {!done && <span aria-hidden="true" className="tut-caret">▌</span>}
+        </span>
+        {done && <span aria-hidden="true" className="tut-speech-next">▼</span>}
+      </button>
     </div>
   );
 }

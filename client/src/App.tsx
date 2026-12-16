@@ -26,7 +26,7 @@ import titleBgArt from "./assets/title-bg-art.webp";
 import takadaThemeUrl from "./assets/takada-theme.mp3";
 // The player's own MP3 for everywhere OUTSIDE a battle.
 import menuBgmUrl from "./assets/menu-bgm.mp3";
-import { LoopPlayer, audioCtx, evictAudioBuffer, installAudioUnlock, seBus } from "./audio";
+import { LoopPlayer, audioCtx, evictAudioBuffer, installAudioUnlock, playCoinFanfare, playCoinTick, seBus } from "./audio";
 import navSummonIcon from "./assets/nav-summon-icon.webp";
 import navCardIcon from "./assets/nav-card-icon.webp";
 import navBattleIcon from "./assets/nav-battle-icon.webp";
@@ -34,6 +34,61 @@ import { CardTile, CardView, MagicCircle, RarityBadge, StatusText } from "./card
 import { AVATARS, avatarById } from "./avatars";
 import { BattleView } from "./battle";
 import { CLASS_NAMES, RARITY_COLOR, RARITY_LABEL, ELEMENT_COLORS, ELEMENT_NAMES, TYPE_BEATS, TYPE_CHART_ORDER, decodeCardCode, encodeCardCode, hasFusionPreview, isHealSkill, isReviveSkill, itemEffectFor, openViaApp, skillPowerLabel, skillRangeMarkFor, skillScopeMarkFor, thirdSkillOfSpecies, skillDescOrFallback, abilityDescOrFallback, typeWeakTo, omakaseDeck, type Card, type Fighter } from "./game";
+
+
+// CP gain演出 (player request 2026-12-16): whenever the CP
+// total rises — summon, battle, mail, passcode, campaign —
+// the top-bar number gyu-gyu counts up with rising coin
+// ticks, the coin spins and glows, and a +N floater pops.
+// Spending counts down quietly without the fanfare.
+function CpCounter({ value }: { value: number }) {
+  const [shown, setShown] = useState(value);
+  const [gain, setGain] = useState(0);
+  const prev = useRef(value);
+  const raf = useRef(0);
+  useEffect(() => {
+    const from = prev.current;
+    prev.current = value;
+    if (from === value) { setShown(value); return; }
+    const diff = value - from;
+    const dur = diff > 0 ? Math.min(1600, 450 + diff * 2.2) : 350;
+    const start = performance.now();
+    let lastTick = 0;
+    cancelAnimationFrame(raf.current);
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / dur);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setShown(Math.round(from + diff * eased));
+      if (diff > 0 && now - lastTick > 55 && t < 1) {
+        lastTick = now;
+        playCoinTick(t);
+      }
+      if (t < 1) raf.current = requestAnimationFrame(step);
+      else if (diff > 0) playCoinFanfare();
+    };
+    raf.current = requestAnimationFrame(step);
+    if (diff > 0) {
+      setGain(diff);
+      const id = window.setTimeout(() => setGain(0), dur + 900);
+      return () => { cancelAnimationFrame(raf.current); window.clearTimeout(id); };
+    }
+    return () => cancelAnimationFrame(raf.current);
+  }, [value]);
+  return (
+    <span className="relative flex min-w-0 items-center gap-1 sm:gap-1.5">
+      <span className={`topbar-coin font-dot flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[9px] font-bold sm:h-6 sm:w-6 sm:text-[10px] ${gain > 0 ? "cp-coin-spin" : ""}`} aria-hidden="true">CP</span>
+      <span className={`font-dot truncate text-[15px] leading-none text-[#ffd76a] sm:text-[17px] ${gain > 0 ? "cp-number-pop" : ""}`} style={{ textShadow: "0 2px 0 rgba(0,0,0,0.65)" }}>
+        {shown.toLocaleString()}
+      </span>
+      {gain > 0 && (
+        <span key={gain + "-" + value} aria-hidden="true" className="cp-gain-floater font-dot">+{gain.toLocaleString()}</span>
+      )}
+      {gain > 0 && Array.from({ length: 8 }, (_, i) => (
+        <span key={i} aria-hidden="true" className="cp-spark" style={{ ["--a" as string]: `${i * 45}deg`, animationDelay: `${i * 0.05}s` }} />
+      ))}
+    </span>
+  );
+}
 
 // 高田健志's theme plays ONLY when he is actually summoned:
 // the moment the 召喚する button is pressed with one of his
@@ -5614,12 +5669,7 @@ export function App() {
 
           {/* CP: gold-coin pill on a navy plate (モンストのゴールド表示風) */}
           <div className="topbar-plate flex min-w-0 flex-[1.1] items-center gap-1 px-2 py-1 sm:gap-1.5 sm:px-2.5">
-            <span className="topbar-coin font-dot flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[9px] font-bold sm:h-6 sm:w-6 sm:text-[10px]" aria-hidden="true">
-              CP
-            </span>
-            <span className="font-dot truncate text-[15px] leading-none text-[#ffd76a] sm:text-[17px]" style={{ textShadow: "0 2px 0 rgba(0,0,0,0.65)" }}>
-              {(profile.data?.coins ?? 0).toLocaleString()}
-            </span>
+            <CpCounter value={profile.data?.coins ?? 0} />
           </div>
 
           {/* Card total in a blue hexagon badge (モンストのランク表示風) */}

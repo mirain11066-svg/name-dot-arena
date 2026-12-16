@@ -388,3 +388,40 @@ export class LoopPlayer {
     }
   }
 }
+
+// Retro blips (player request 2026-12-16): tutorial text
+// types out one character at a time with a ポコポコ blip,
+// and CP gains count up with rising coin ticks. Square /
+// triangle waves only — dot-game sound, no files needed.
+function blip(freq: number, dur: number, type: OscillatorType, peak: number, glideTo?: number) {
+  const ctx = audioCtx();
+  if (!ctx || ctx.state !== "running") return;
+  const t = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t);
+  if (glideTo) osc.frequency.exponentialRampToValueAtTime(glideTo, t + dur);
+  g.gain.setValueAtTime(peak, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  osc.connect(g);
+  g.connect(seBus(ctx));
+  osc.start(t);
+  osc.stop(t + dur + 0.02);
+}
+let blipStep = 0;
+export function playTypeBlip() {
+  blipStep = (blipStep + 1) % 4;
+  blip(660 + blipStep * 60, 0.045, "square", 0.035, 440 + blipStep * 40);
+}
+export function playCoinTick(progress: number) {
+  const f = 880 * Math.pow(2, Math.min(1, Math.max(0, progress)) * 1.5);
+  blip(f, 0.07, "triangle", 0.09, f * 1.5);
+}
+export function playCoinFanfare() {
+  const ctx = audioCtx();
+  if (!ctx || ctx.state !== "running") return;
+  [1318.5, 1567.98, 2093, 2637].forEach((f, i) => {
+    window.setTimeout(() => blip(f, 0.28, "triangle", 0.11), i * 70);
+  });
+}
