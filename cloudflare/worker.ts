@@ -91,8 +91,20 @@ export interface Env {
 const DEFAULT_ORIGINS =
   "https://mirain11066-svg.github.io,http://localhost:8787,http://127.0.0.1:8787";
 const DEFAULT_ART_REPO = "mirain11066-svg/name-dot-arena";
-const DEFAULT_TEXT_MODEL = "@cf/meta/llama-3.1-8b-instruct-fast";
-const DEFAULT_IMAGE_MODEL = "@cf/black-forest-labs/flux-1-schnell";
+// Same design spec as the Muse space needs a model that
+// can actually read a Japanese name and answer the full
+// design JSON: the 8B model failed the schema and every
+// Pages original silently fell back to the deterministic
+// generator. The 70B fp8-fast model designs properly;
+// a summon costs roughly 100 neurons of design + intent.
+const DEFAULT_TEXT_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+// FLUX.2 klein takes width/height, so the card art is a
+// real 5:7 portrait (flux-1-schnell always answers a
+// 1024x1024 square, which the card then crops — faces
+// cut off at the edges). Schnell stays as the fallback
+// when the klein call fails for any reason.
+const DEFAULT_IMAGE_MODEL = "@cf/black-forest-labs/flux-2-klein-4b";
+const FALLBACK_IMAGE_MODEL = "@cf/black-forest-labs/flux-1-schnell";
 
 // ---- Schema (final state of drizzle/*.sql, server/src/schema.ts) ----
 // Personal tables get the per-device prefix; shared tables
@@ -127,6 +139,7 @@ function personalDdl(p: string): string[] {
       appearance TEXT NOT NULL, scene TEXT, art_blob_key TEXT,
       serial_no INTEGER, cert_code TEXT,
       premium INTEGER NOT NULL DEFAULT 0,
+      ai_designed INTEGER NOT NULL DEFAULT 0,
       wins INTEGER NOT NULL DEFAULT 0, losses INTEGER NOT NULL DEFAULT 0,
       created_at INTEGER NOT NULL)`,
     `CREATE UNIQUE INDEX IF NOT EXISTS "${p}cards_serial_no_unique" ON "${p}cards" (serial_no)`,
@@ -209,7 +222,19 @@ async function ensureSchema(env: Env, prefix: string): Promise<void> {
   if (!ensured.has(prefix)) {
     ensured.add(prefix);
     jobs.push(
-      env.DB.batch(personalDdl(prefix).map((sql) => env.DB.prepare(sql))),
+      (async () => {
+        await env.DB.batch(
+          personalDdl(prefix).map((sql) => env.DB.prepare(sql)),
+        );
+        // Columns added after a device table was created
+        // (SQLite has no ADD COLUMN IF NOT EXISTS; a
+        // duplicate-column error just means it is there).
+        await env.DB.prepare(
+          `ALTER TABLE "${prefix}cards" ADD COLUMN ai_designed INTEGER NOT NULL DEFAULT 0`,
+        )
+          .run()
+          .catch(() => undefined);
+      })(),
     );
   }
   await Promise.all(jobs);
@@ -412,7 +437,8 @@ function makeCtx(env: Env, origin: string, prefix: string) {
             },
             { role: "user", content: prompt },
           ],
-          max_tokens: 1024,
+          max_tokens: 1536,
+          temperature: 0.65,
         });
         const timeoutMs = (opts.timeout_secs ?? 20) * 1000;
         const result = (await Promise.race([
@@ -437,11 +463,35 @@ function makeCtx(env: Env, origin: string, prefix: string) {
           throw new Error("AI illustration is only available inside Muse");
         }
         const model = env.AI_IMAGE_MODEL || DEFAULT_IMAGE_MODEL;
-        const result = (await env.AI.run(model, {
-          prompt: prompt.slice(0, 2048),
-          steps: 4,
-        })) as { image?: string };
-        if (!result?.image) throw new Error("Workers AI returned no picture");
+        // Portrait card art (5:7) with the whole character
+        // inside the frame, matching the Muse generation
+        // spec; flux-1-schnell ignores dimensions and always
+        // answers square, so it is only the fallback.
+        const runImage = async (
+          m: string,
+          input: Record<string, unknown>,
+        ): Promise<string | null> => {
+          try {
+            const r = (await env.AI!.run(m, input)) as { image?: string };
+            return r?.image ?? null;
+          } catch {
+            return null;
+          }
+        };
+        const image =
+          (await runImage(model, {
+            prompt: prompt.slice(0, 2048),
+            width: 768,
+            height: 1075,
+          })) ??
+          (model !== FALLBACK_IMAGE_MODEL
+            ? await runImage(FALLBACK_IMAGE_MODEL, {
+                prompt: prompt.slice(0, 2048),
+                steps: 8,
+              })
+            : null);
+        if (!image) throw new Error("Workers AI returned no picture");
+        const result = { image };
         const bytes = Uint8Array.from(atob(result.image), (c) =>
           c.charCodeAt(0),
         );

@@ -38,6 +38,13 @@ export const cards = sqliteTable("cards", {
   // the seal has been stuck on — the card wears the gold
   // rainbow premium frame everywhere it appears.
   premium: integer("premium").notNull().default(0),
+  // 1 when this original card's design came from the AI
+  // name-reading design (Muse inference / Workers AI),
+  // 0 for fixed characters and the deterministic fallback.
+  // Only AI designs are locked into the canonical registry,
+  // so a fallback card made while generation was down never
+  // becomes the shared canonical design for its name.
+  aiDesigned: integer("ai_designed").notNull().default(0),
   wins: integer("wins").notNull().default(0),
   losses: integer("losses").notNull().default(0),
   createdAt: integer("created_at", { mode: "timestamp_ms" })

@@ -1698,7 +1698,7 @@ async function toCard(ctx: Ctx, row: CardRow) {
   };
 }
 
-async function insertGenerated(ctx: Ctx, gen: GeneratedCard) {
+async function insertGenerated(ctx: Ctx, gen: GeneratedCard, aiDesigned = false) {
   const db = ctx.db<typeof schema>();
   const result = await db
     .insert(schema.cards)
@@ -1726,6 +1726,7 @@ async function insertGenerated(ctx: Ctx, gen: GeneratedCard) {
       subElementId: gen.subElementId,
       appearance: JSON.stringify(gen.appearance),
       scene: JSON.stringify(gen.scene),
+      aiDesigned: aiDesigned ? 1 : 0,
     })
     .returning();
   const row = result[0];
@@ -1831,76 +1832,253 @@ function clampInt(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, Math.round(value)));
 }
 
+// The design prompt is the shared spec for every host: Muse
+// inference inside the space and Workers AI on the GitHub
+// Pages server answer the very same prompt, so an original
+// card is designed the same way on both. It therefore spells
+// out every field, enum and numeric band explicitly — a
+// smaller model that has to guess the shape answers with
+// invalid JSON or generic filler and the summon silently
+// fell back to the deterministic generator (the Pages cards
+// that looked nothing like the Muse ones).
+function aiDesignPrompt(name: string): string {
+  return [
+    `名前「${name}」の意味・響き・語感をよく推測して、その名前にふさわしい世界に一体だけのオリジナルキャラクターをデザインしてください。適当に決めず、名前から連想できるモチーフ（生き物、物、自然、食べ物、職業、色、季節、場所など）を必ず反映してください。`,
+    `二つ名（epithet）は日本語で2〜10文字、名前のモチーフが一目で伝わる格好いい称号にしてください（例：星空を思わせる名前なら「星屑の守り手」、パンケーキなら「ふわりと焼けた甘党騎士」のように、その名前専用の二つ名にすること。「微笑の」「剛毅の」のような汎用的な言葉だけは禁止）。`,
+    `職業（classId）は次のいずれか：swordsman（剣士）、mage（魔法使い）、knight（騎士）、ranger（弓使い）、priest（僧侶）、assassin（暗殺者）、dragoon（竜騎士）、alchemist（錬金術師）、monster（モンスター）、trainer（トレーナー）、hero（ヒーロー）、robot（ロボット）。`,
+    `属性（elementId）は次のいずれかから名前のイメージに最も合うものを1つ：fire（ファイア・炎）、water（ウォータ・水）、wind（ウィンド・風）、thunder（エレキ・雷）、light（ホーリー・光）、dark（ダークネス・闇）、normal（ノーン・無）、metal（メタル・鋼）、lovely（ラブリー・可愛い）、horror（ホラー・怪奇）、battle（バトル・格闘）、faker（フェイカー・騙し）、creepy（クリーピー・不気味）、dragon（ドラゴン・竜）、earth（グラウンド・大地）、ice（アイス・氷）。`,
+    `レアリティ（rarity）は normal、rare、sr、ultra、legend のいずれか。名前の格に合わせて決め、legend は本当に特別な名前だけにしてください。`,
+    `ステータス：hp は80〜200、atk（こうげき）は18〜40、spd（すばやさ）は10〜50。モチーフに合わせて個性を付けてください（重いゴーレムはhp高め・spd低め、鳥やねこはspd高め、など）。`,
+    `体の形（form）は次のいずれか：humanoid（人型）、slime（スライム）、dragon（ドラゴン）、beast（四足の動物・けもの）、bird（鳥）、serpent（ヘビ）、golem（ゴーレム）、ghost（おばけ）、fish（魚）、octopus（タコ）、plant（植物）、robot（ロボット）、cat（ねこ）、sushi_nigiri（にぎり寿司）、sushi_maki（巻き寿司）、shrimp（エビ）。人型ばかりにせず、生き物やモンスターを思わせる名前にはそれに合った人型以外の形を選んでください。`,
+    `配色はすべて #RRGGBB 形式の16進カラーコードで、名前のイメージに合う色にしてください。人型以外では skin が体のハイライト色、primary が体の主色、secondary が腹や裏側の色、accent が模様や角などの色、hair がたてがみや冠羽の色です。人型の場合は skin が肌、hair が髪、primary と secondary が服の2色、accent がアクセント、eye が目の色です。`,
+    `hairStyle は0〜9の整数。headgear は none、helmet、hood、hat、crown、circlet、horns、mask、horned のいずれか。weapon は sword、staff、bow、dagger、spear、mace、flask、greatsword、none のいずれか。back は none、cape、wings のいずれか。モチーフに合う装備を選んでください（人型以外は基本 none でよい）。`,
+    `2つの技（skill1Name、skill2Name）は日本語で、そのモチーフ専用のオリジナルな名前（2〜14文字）にしてください。「渾身撃」「裁きの槌」のような汎用名は禁止です。ただし2つの技を似たような高威力の攻撃技ばかりにしないでください：片方だけを主力の攻撃技（威力200〜300）とし、もう片方は性格の違う技にしてください。たとえば遠くから当てる魔法や飛び道具、敵全体に当たる技、味方を回復する技（名前に「回復」を含め、威力は回復量として150〜220）、足止めや応援などの補助技（威力は60〜140）など、モチーフに合うものを選んでください。威力にも幅を持たせ、両方とも250以上にはしないでください。`,
+    `各技の属性（skill1Element、skill2Element）は elementId と同じ一覧から、その技のイメージに合うものを選んでください（片方をキャラ自身の属性と一致させるとタイプ一致で威力が上がります）。`,
+    `背景とエフェクトもモチーフに合わせてください：bgTop（背景グラデーション上）と bgBottom（下）は #RRGGBB、bgPattern は rays、stars、waves、flames、aurora、vortex、grid、rings のいずれか、effect は sparkles、embers、bubbles、snow、leaves、petals、bolts、motes、none のいずれか、effectColor は #RRGGBB。たとえば海や水を思わせる名前なら青系の見た目と水の技、背景は深い青のグラデーションに waves、bubbles のエフェクトにしてください。炎や太陽を思わせる名前なら赤系の見た目と炎の技、背景は暗赤色に flames、embers のエフェクトにしてください。`,
+    `回答は次のフィールドをすべて含むJSONオブジェクト1つだけにしてください（説明文やコードフェンスは付けない）：epithet, classId, elementId, rarity, hp, atk, spd, skill1Name, skill1Power, skill1Element, skill2Name, skill2Power, skill2Element, form, skin, hair, primary, secondary, accent, eye, hairStyle, headgear, weapon, back, bgTop, bgBottom, bgPattern, effect, effectColor。数値フィールドは数値で、文字列フィールドは文字列で返してください。`,
+  ].join("\n");
+}
+
+// A design is only adopted when it actually reads as a
+// name-derived Japanese design: a small model that answers
+// with English filler, a one-word generic epithet or the
+// same skill twice is retried once, and only then does the
+// deterministic generator take over.
+function aiDesignLooksReal(d: {
+  epithet: string;
+  skill1Name: string;
+  skill2Name: string;
+}): boolean {
+  const jp = /[ぁ-んァ-ヶ一-龯]/;
+  if (!jp.test(d.epithet) || d.epithet.trim().length < 2) return false;
+  if (!jp.test(d.skill1Name) || !jp.test(d.skill2Name)) return false;
+  if (d.skill1Name.trim() === d.skill2Name.trim()) return false;
+  return true;
+}
+
 async function generateWithAi(
   ctx: Ctx,
   name: string,
 ): Promise<GeneratedCard | null> {
   const fallback = generateFromName(name);
   if (fallback.appearance.species) return null; // fixed character
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const d = await ctx.inference.complete(aiDesignPrompt(name), {
+        schema: aiDesignSchema,
+        timeout_secs: 25,
+      });
+      if (!aiDesignLooksReal(d)) continue;
+      const color = (v: string, fb: string) => (HEX.test(v) ? v : fb);
+      const elementId =
+        AI_ELEMENT_ALIASES[d.elementId] ??
+        (["fire", "water", "wind", "thunder", "light", "dark", "normal", "metal", "lovely", "horror", "battle", "faker", "creepy", "dragon", "earth", "ice"].includes(d.elementId)
+          ? d.elementId
+          : fallback.elementId);
+      // こうげき is capped at 40 for every card, however it is made.
+      const atk = clampInt(d.atk, 5, 40);
+      const skillElement = (v: string, fb: string) =>
+        AI_ELEMENT_ALIASES[v] ??
+        (["fire", "water", "wind", "thunder", "light", "dark", "normal", "flame", "metal", "lovely", "horror", "battle", "faker", "creepy", "dragon", "earth", "ice"].includes(v) ? v : fb);
+      // Balance guard shared by every host: the two skills
+      // never both sit at top power — the weaker one is
+      // pulled back so the pair keeps distinct roles.
+      let skill1Power = clampInt(d.skill1Power, 60, 300);
+      let skill2Power = clampInt(d.skill2Power, 60, 300);
+      if (skill1Power >= 250 && skill2Power >= 250) {
+        if (skill1Power >= skill2Power) skill2Power = 170;
+        else skill1Power = 170;
+      }
+      return applyGenericMechanics({
+        name,
+        epithet: d.epithet.slice(0, 12),
+        classId: pickEnum(d.classId, AI_CLASS_IDS, fallback.classId as (typeof AI_CLASS_IDS)[number]),
+        elementId,
+        rarity: pickEnum(d.rarity, AI_RARITIES, fallback.rarity),
+        // HP joins the current bands (LR/SPLR 2500-3000, others
+        // 800-1100): the AI's design-scale HP is remapped by rarity.
+        hp: remapRawHp(clampInt(d.hp, 50, 200), pickEnum(d.rarity, AI_RARITIES, fallback.rarity)),
+        atk,
+        intel: atk,
+        def: 10,
+        spd: clampInt(d.spd, 5, 60),
+        skill1Name: d.skill1Name,
+        skill1Power,
+        skill1Desc: null,
+        skill1Element: skillElement(d.skill1Element, fallback.skill1Element),
+        skill2Name: d.skill2Name,
+        skill2Power,
+        skill2Desc: null,
+        skill2Element: skillElement(d.skill2Element, fallback.skill2Element),
+        abilityName: fallback.abilityName,
+        abilityDesc: fallback.abilityDesc,
+        subElementId: fallback.subElementId,
+        appearance: {
+          form: pickEnum(d.form, AI_FORMS, fallback.appearance.form ?? "humanoid"),
+          skin: color(d.skin, fallback.appearance.skin),
+          hairStyle: clampInt(d.hairStyle, 0, 9),
+          hair: color(d.hair, fallback.appearance.hair),
+          primary: color(d.primary, fallback.appearance.primary),
+          secondary: color(d.secondary, fallback.appearance.secondary),
+          accent: color(d.accent, fallback.appearance.accent),
+          headgear: pickEnum(d.headgear, AI_HEADGEAR, fallback.appearance.headgear as (typeof AI_HEADGEAR)[number]),
+          weapon: pickEnum(d.weapon, AI_WEAPONS, fallback.appearance.weapon as (typeof AI_WEAPONS)[number]),
+          back: pickEnum(d.back, AI_BACKS, fallback.appearance.back as (typeof AI_BACKS)[number]),
+          eye: color(d.eye, fallback.appearance.eye),
+        },
+        scene: {
+          bgTop: color(d.bgTop, fallback.scene.bgTop),
+          bgBottom: color(d.bgBottom, fallback.scene.bgBottom),
+          pattern: pickEnum(d.bgPattern, AI_PATTERNS, fallback.scene.pattern),
+          effect: pickEnum(d.effect, AI_EFFECTS, fallback.scene.effect),
+          effectColor: color(d.effectColor, fallback.scene.effectColor),
+        },
+      });
+    } catch {
+      // Inference failed (quota, timeout, invalid JSON):
+      // one retry, then the deterministic generator.
+    }
+  }
+  return null;
+}
+
+// ---- 正規カード台帳 as the design source (2026-12-16) ----
+// The first AI design registered for a name is the card for
+// everyone on that server: a later summon of the same name
+// (another device, or after deleting the card) reuses the
+// canonical design instead of designing a different card,
+// and an already-owned fallback card is upgraded to it.
+// Deterministic-fallback designs are never registered, so a
+// summon made while generation was down cannot lock a
+// generic card in as the canonical one.
+function canonicalDesignFromJson(
+  cardJson: string,
+  name: string,
+): GeneratedCard | null {
   try {
-    const d = await ctx.inference.complete(
-      `名前「${name}」の意味・響き・語感をよく推測して、その名前にふさわしい世界に一体だけのオリジナルキャラクターをデザインしてください。適当に決めず、名前から連想できるモチーフ（生き物、物、自然、食べ物、職業、色、季節など）を必ず反映してください。二つ名、職業、属性、レアリティ、ステータスに加え、イラストの見た目を名前のイメージに合わせて決めてください。まず体の形（form）を次の8種類からモチーフに合うものを選んでください：humanoid（人型）、slime（スライム）、dragon（ドラゴン）、beast（四足の動物・けもの）、bird（鳥）、serpent（ヘビ）、golem（ゴーレム）、ghost（おばけ）、fish（魚）、octopus（タコ）、plant（植物）、robot（ロボット）、cat（ねこ）、sushi_nigiri（にぎり寿司）、sushi_maki（巻き寿司）、shrimp（エビ）。人型ばかりにせず、生き物やモンスターを思わせる名前にはそれに合った人型以外の形を選んでください。人型以外では配色は体の色として使われます（skinが体のハイライト色、primaryが体の主色、secondaryが腹や裏側の色、accentが模様や角などの色、hairがたてがみや冠羽の色）。人型の場合は従来どおり肌・髪・服2色・アクセント・目、髪型、頭装備、武器、背中装備として決めてください。2つの技もそのモチーフに合ったオリジナルの名前と威力にしてください。ただし2つの技を似たような高威力の攻撃技ばかりにしないでください：片方だけを主力の攻撃技（威力200〜300）とし、もう片方は性格の違う技にしてください。たとえば遠くから当てる魔法や飛び道具、敵全体に当たる技、味方を回復する技（名前に「回復」を含め、威力は回復量として150〜220）、足止めや応援などの補助技（威力は低め、または0）など、モチーフに合うものを選んでください。威力にも幅を持たせ、両方とも250以上にはしないでください。各技には属性（skill1Element、skill2Element）も付けてください：fire、water、wind、thunder、dark、normal、metalのいずれかから、その技のイメージに合うものを選んでください（片方をキャラ自身の属性elementIdと一致させるとタイプ一致で威力が上がります）。さらにカードの背景とエフェクトもそのモチーフに合わせてデザインしてください：背景はカード面のグラデーション2色（bgTopが上、bgBottomが下）と模様（bgPattern）、エフェクトはカードの上を漂う粒子の種類（effect）とその色（effectColor）です。たとえば海や水を思わせる名前なら青系の見た目と水の技、背景は深い青のグラデーションに波模様、泡のエフェクトにしてください。炎や太陽を思わせる名前なら赤系の見た目と炎の技、背景は暗赤色に炎模様、火の粉のエフェクトにしてください。`,
-      { schema: aiDesignSchema, timeout_secs: 20 },
-    );
-    const color = (v: string, fb: string) => (HEX.test(v) ? v : fb);
-    const elementId =
-      AI_ELEMENT_ALIASES[d.elementId] ??
-      (["fire", "water", "wind", "thunder", "light", "dark", "normal", "metal", "lovely", "horror", "battle", "faker", "creepy", "dragon", "earth", "ice"].includes(d.elementId)
-        ? d.elementId
-        : fallback.elementId);
-    // こうげき is capped at 40 for every card, however it is made.
-    const atk = clampInt(d.atk, 5, 40);
-    const skillElement = (v: string, fb: string) =>
-      AI_ELEMENT_ALIASES[v] ??
-      (["fire", "water", "wind", "thunder", "light", "dark", "normal", "flame", "metal", "lovely", "horror", "battle", "faker", "creepy", "dragon", "earth", "ice"].includes(v) ? v : fb);
+    const raw = JSON.parse(cardJson) as Record<string, unknown>;
+    const fallback = generateFromName(name);
+    if (fallback.appearance.species) return null;
+    const str = (v: unknown, fb: string) =>
+      typeof v === "string" && v.trim() ? v : fb;
+    const num = (v: unknown, fb: number) =>
+      typeof v === "number" && Number.isFinite(v) ? v : fb;
+    const appearance = (raw.appearance ?? {}) as Record<string, unknown>;
+    const scene = (raw.scene ?? {}) as Record<string, unknown>;
+    const rarity = str(raw.rarity, fallback.rarity);
     return applyGenericMechanics({
       name,
-      epithet: d.epithet.slice(0, 12),
-      classId: pickEnum(d.classId, AI_CLASS_IDS, fallback.classId as (typeof AI_CLASS_IDS)[number]),
-      elementId,
-      rarity: pickEnum(d.rarity, AI_RARITIES, fallback.rarity),
-      // HP joins the current bands (LR/SPLR 2500-3000, others
-      // 800-1100): the AI's design-scale HP is remapped by rarity.
-      hp: remapRawHp(clampInt(d.hp, 50, 200), pickEnum(d.rarity, AI_RARITIES, fallback.rarity)),
-      atk,
-      intel: atk,
+      epithet: str(raw.epithet, fallback.epithet).slice(0, 12),
+      classId: str(raw.classId, fallback.classId),
+      elementId: str(raw.elementId, fallback.elementId),
+      rarity: (["normal", "rare", "sr", "super", "ultra", "legend", "sp", "splr"].includes(rarity)
+        ? rarity
+        : fallback.rarity) as GeneratedCard["rarity"],
+      hp: clampInt(num(raw.hp, fallback.hp), 100, 3000),
+      atk: clampInt(num(raw.atk, fallback.atk), 5, 60),
+      intel: clampInt(num(raw.intel, fallback.intel), 5, 60),
       def: 10,
-      spd: clampInt(d.spd, 5, 60),
-      skill1Name: d.skill1Name,
-      skill1Power: clampInt(d.skill1Power, 60, 300),
-      skill1Desc: null,
-      skill1Element: skillElement(d.skill1Element, fallback.skill1Element),
-      skill2Name: d.skill2Name,
-      skill2Power: clampInt(d.skill2Power, 60, 300),
-      skill2Desc: null,
-      skill2Element: skillElement(d.skill2Element, fallback.skill2Element),
-      abilityName: fallback.abilityName,
-      abilityDesc: fallback.abilityDesc,
-      subElementId: fallback.subElementId,
+      spd: clampInt(num(raw.spd, fallback.spd), 5, 70),
+      skill1Name: str(raw.skill1Name, fallback.skill1Name),
+      skill1Power: clampInt(num(raw.skill1Power, fallback.skill1Power), 0, 300),
+      skill1Desc: typeof raw.skill1Desc === "string" ? raw.skill1Desc : null,
+      skill1Element: str(raw.skill1Element, fallback.skill1Element),
+      skill2Name: str(raw.skill2Name, fallback.skill2Name),
+      skill2Power: clampInt(num(raw.skill2Power, fallback.skill2Power), 0, 300),
+      skill2Desc: typeof raw.skill2Desc === "string" ? raw.skill2Desc : null,
+      skill2Element: str(raw.skill2Element, fallback.skill2Element),
+      abilityName: typeof raw.abilityName === "string" ? raw.abilityName : fallback.abilityName,
+      abilityDesc: typeof raw.abilityDesc === "string" ? raw.abilityDesc : fallback.abilityDesc,
+      subElementId: typeof raw.subElementId === "string" ? raw.subElementId : null,
       appearance: {
-        form: pickEnum(d.form, AI_FORMS, fallback.appearance.form ?? "humanoid"),
-        skin: color(d.skin, fallback.appearance.skin),
-        hairStyle: clampInt(d.hairStyle, 0, 9),
-        hair: color(d.hair, fallback.appearance.hair),
-        primary: color(d.primary, fallback.appearance.primary),
-        secondary: color(d.secondary, fallback.appearance.secondary),
-        accent: color(d.accent, fallback.appearance.accent),
-        headgear: pickEnum(d.headgear, AI_HEADGEAR, fallback.appearance.headgear as (typeof AI_HEADGEAR)[number]),
-        weapon: pickEnum(d.weapon, AI_WEAPONS, fallback.appearance.weapon as (typeof AI_WEAPONS)[number]),
-        back: pickEnum(d.back, AI_BACKS, fallback.appearance.back as (typeof AI_BACKS)[number]),
-        eye: color(d.eye, fallback.appearance.eye),
+        form: str(appearance.form, fallback.appearance.form ?? "humanoid"),
+        skin: str(appearance.skin, fallback.appearance.skin),
+        hairStyle: clampInt(num(appearance.hairStyle, fallback.appearance.hairStyle), 0, 9),
+        hair: str(appearance.hair, fallback.appearance.hair),
+        primary: str(appearance.primary, fallback.appearance.primary),
+        secondary: str(appearance.secondary, fallback.appearance.secondary),
+        accent: str(appearance.accent, fallback.appearance.accent),
+        headgear: str(appearance.headgear, fallback.appearance.headgear),
+        weapon: str(appearance.weapon, fallback.appearance.weapon),
+        back: str(appearance.back, fallback.appearance.back),
+        eye: str(appearance.eye, fallback.appearance.eye),
       },
       scene: {
-        bgTop: color(d.bgTop, fallback.scene.bgTop),
-        bgBottom: color(d.bgBottom, fallback.scene.bgBottom),
-        pattern: pickEnum(d.bgPattern, AI_PATTERNS, fallback.scene.pattern),
-        effect: pickEnum(d.effect, AI_EFFECTS, fallback.scene.effect),
-        effectColor: color(d.effectColor, fallback.scene.effectColor),
+        bgTop: str(scene.bgTop, fallback.scene.bgTop),
+        bgBottom: str(scene.bgBottom, fallback.scene.bgBottom),
+        pattern: pickEnum(str(scene.pattern, fallback.scene.pattern), AI_PATTERNS, fallback.scene.pattern),
+        effect: pickEnum(str(scene.effect, fallback.scene.effect), AI_EFFECTS, fallback.scene.effect),
+        effectColor: str(scene.effectColor, fallback.scene.effectColor),
       },
     });
   } catch {
     return null;
   }
+}
+
+// An already-owned original that was made by the fallback
+// (or before the registry existed) is upgraded in place to
+// the canonical design when one stands for its name,
+// keeping serial, certificate, record and picture.
+async function upgradeToCanonical(ctx: Ctx, row: CardRow): Promise<CardRow> {
+  if (row.classId === "item" || row.aiDesigned) return row;
+  if (generateFromName(row.name).appearance.species) return row;
+  const canonical = await getCanonical(ctx, row.name).catch(() => null);
+  if (!canonical) return row;
+  const gen = canonicalDesignFromJson(canonical.cardJson, row.name);
+  if (!gen) return row;
+  const db = ctx.db<typeof schema>();
+  const updated = await db
+    .update(schema.cards)
+    .set({
+      epithet: gen.epithet,
+      classId: gen.classId,
+      elementId: gen.elementId,
+      rarity: strengthRarity(gen),
+      hp: gen.hp,
+      atk: gen.atk,
+      intel: gen.intel,
+      def: gen.def,
+      spd: gen.spd,
+      skill1Name: gen.skill1Name,
+      skill1Power: gen.skill1Power,
+      skill1Desc: gen.skill1Desc,
+      skill1Element: gen.skill1Element,
+      skill2Name: gen.skill2Name,
+      skill2Power: gen.skill2Power,
+      skill2Desc: gen.skill2Desc,
+      skill2Element: gen.skill2Element,
+      abilityName: gen.abilityName,
+      abilityDesc: gen.abilityDesc,
+      subElementId: gen.subElementId,
+      appearance: JSON.stringify(gen.appearance),
+      scene: JSON.stringify(gen.scene),
+      aiDesigned: 1,
+      ...(canonical.artBlobKey ? { artBlobKey: canonical.artBlobKey } : {}),
+    })
+    .where(eq(schema.cards.id, row.id))
+    .returning();
+  return updated[0] ?? row;
 }
 
 // AI intent reading for summons (free and unlimited for the
@@ -2357,36 +2535,56 @@ async function generateArtViaCloudflare(
     }
   }
   if (!accountId || !apiToken) return null;
-  try {
-    const res = await fetch(
-      `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/@cf/black-forest-labs/flux-1-schnell`,
-      {
-        method: "POST",
-        headers: {
-          authorization: `Bearer ${apiToken}`,
-          "content-type": "application/json",
-        },
-        body: JSON.stringify({ prompt: prompt.slice(0, 2048), steps: 4 }),
-      },
-    );
-    if (!res.ok) return null;
-    const contentType = res.headers.get("content-type") ?? "";
-    if (contentType.startsWith("image/")) {
-      return storeGeneratedBytes(ctx, row, "cf", new Uint8Array(await res.arrayBuffer()));
+  // FLUX.2 klein first: it takes width/height, so the card
+  // art is a real 5:7 portrait like the Muse generation
+  // (flux-1-schnell always answers square and the card
+  // crops it). The FLUX.2 models take multipart form data
+  // even for a prompt-only call. Schnell (8 steps) is the
+  // fallback when klein fails for any reason.
+  const runModel = async (
+    model: string,
+    init: { headers: Record<string, string>; body: FormData | string },
+  ): Promise<string | null> => {
+    try {
+      const res = await fetch(
+        `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/${model}`,
+        { method: "POST", ...init },
+      );
+      if (!res.ok) return null;
+      const contentType = res.headers.get("content-type") ?? "";
+      if (contentType.startsWith("image/")) {
+        return storeGeneratedBytes(ctx, row, "cf", new Uint8Array(await res.arrayBuffer()));
+      }
+      // JSON envelope variant: { result: { image: "<base64>" } }
+      const data = (await res.json().catch(() => null)) as
+        | { result?: { image?: string } }
+        | null;
+      const b64 = data?.result?.image;
+      if (!b64) return null;
+      return storeGeneratedBytes(
+        ctx, row, "cf",
+        Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)),
+      );
+    } catch {
+      return null;
     }
-    // JSON envelope variant: { result: { image: "<base64>" } }
-    const data = (await res.json().catch(() => null)) as
-      | { result?: { image?: string } }
-      | null;
-    const b64 = data?.result?.image;
-    if (!b64) return null;
-    return storeGeneratedBytes(
-      ctx, row, "cf",
-      Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)),
-    );
-  } catch {
-    return null;
-  }
+  };
+  const form = new FormData();
+  form.set("prompt", prompt.slice(0, 2048));
+  form.set("width", "768");
+  form.set("height", "1075");
+  const klein = await runModel("@cf/black-forest-labs/flux-2-klein-4b", {
+    headers: { authorization: `Bearer ${apiToken}` },
+    body: form,
+  });
+  if (klein) return klein;
+  return runModel("@cf/black-forest-labs/flux-1-schnell", {
+    headers: {
+      authorization: `Bearer ${apiToken}`,
+      "content-type": "application/json",
+    },
+    body: JSON.stringify({ prompt: prompt.slice(0, 2048), steps: 8 }),
+  });
 }
 
 async function generateArtViaAiHorde(
@@ -2997,7 +3195,10 @@ export const Actions = {
         .where(eq(schema.cards.name, name))
         .limit(1);
       if (existing[0]) {
-        const fresh = await upgradeToFixed(ctx, existing[0]);
+        const fresh = await upgradeToCanonical(
+          ctx,
+          await upgradeToFixed(ctx, existing[0]),
+        );
         return finish(fresh, true);
       }
       // 風巻祭里 was renamed 風巻祭里（♂） (player spec
@@ -3027,6 +3228,34 @@ export const Actions = {
       // game has no fixed card for, the original is designed
       // from that corrected name instead of the raw input.
       let summonName = name;
+      // 正規カード台帳: an original name that already has a
+      // canonical AI design summons that very card — same
+      // name, same card, on every device — with no new
+      // design inference spent.
+      if (
+        mode === "monster" &&
+        !generateFromName(name).appearance.species
+      ) {
+        const canonical = await getCanonical(ctx, name).catch(() => null);
+        const canonicalGen = canonical
+          ? canonicalDesignFromJson(canonical.cardJson, name)
+          : null;
+        if (canonical && canonicalGen) {
+          try {
+            const row = await insertGenerated(ctx, canonicalGen, true);
+            ctx.invalidateQueries();
+            return finish(row, false);
+          } catch {
+            const raced = await db
+              .select()
+              .from(schema.cards)
+              .where(eq(schema.cards.name, name))
+              .limit(1);
+            if (raced[0]) return finish(raced[0], true);
+            throw new Error("カードの保存に失敗しました");
+          }
+        }
+      }
       // The intent reading and the AI character design run
       // concurrently: they used to run one after the other,
       // so an original summon sat on 召喚中 for both
@@ -3094,8 +3323,21 @@ export const Actions = {
           appearance: { ...gen.appearance, species: "" },
         };
       }
+      const aiDesigned =
+        mode === "monster" && !!aiCard && aiCardFor === summonName;
       try {
-        const row = await insertGenerated(ctx, gen);
+        const row = await insertGenerated(ctx, gen, aiDesigned);
+        // First AI design for a name becomes its canonical
+        // design for everyone (the illustration joins it in
+        // generateCardArt / saveCardArt). A fallback design
+        // is never registered.
+        if (aiDesigned) {
+          await registerCanonical(ctx, {
+            name: summonName,
+            cardJson: JSON.stringify(gen),
+            source: "ai-design",
+          }).catch(() => null);
+        }
         // The illustration is NOT made here: generating the
         // picture inside the summon stretched every original
         // summon by the image model's whole runtime, which is
@@ -3282,6 +3524,16 @@ export const Actions = {
       // for names the box cannot cover.
       const boxed = await claimBoxArt(ctx, row);
       if (boxed?.artBlobKey) {
+        // The box picture joins the canonical design, so
+        // every device shows the same face for this name.
+        if (row.aiDesigned) {
+          await registerCanonical(ctx, {
+            name: row.name,
+            cardJson: JSON.stringify(await toCard(ctx, boxed)),
+            artBlobKey: boxed.artBlobKey,
+            source: "art-box",
+          }).catch(() => null);
+        }
         ctx.invalidateQueries();
         return {
           artUrl: await ctx.blobs.getUrl(boxed.artBlobKey),
@@ -3296,6 +3548,19 @@ export const Actions = {
       );
       if (!withArt.artBlobKey) {
         return { artUrl: null, needsDot: false, clientGenerate };
+      }
+      // A server-generated picture for an AI-designed card
+      // becomes the canonical illustration (first art wins;
+      // a raw free-service picture is replaced by its
+      // dot-finished copy through saveCardArt only when no
+      // canonical art stands yet).
+      if (row.aiDesigned && !isRawFreeArtKey(withArt.artBlobKey)) {
+        await registerCanonical(ctx, {
+          name: row.name,
+          cardJson: JSON.stringify(await toCard(ctx, withArt)),
+          artBlobKey: withArt.artBlobKey,
+          source: "generated-art",
+        }).catch(() => null);
       }
       ctx.invalidateQueries();
       return {
@@ -3364,14 +3629,22 @@ export const Actions = {
           contentType: `image/${validated.format}`,
         });
       }
-      const canonical = await registerCanonical(ctx, {
-        name: row.name,
-        cardJson: JSON.stringify(await toCard(ctx, row)),
-        artBlobKey: artKey,
-        artHash: hash,
-        source: "upload",
-      });
-      const finalKey = canonical.artBlobKey ?? artKey;
+      // Only an AI-designed card (or a name whose canonical
+      // design already stands) locks its picture into the
+      // registry; a fallback card's picture stays its own,
+      // so it cannot become the shared face of a design
+      // that was never AI-made.
+      const canonical =
+        row.aiDesigned || existing
+          ? await registerCanonical(ctx, {
+              name: row.name,
+              cardJson: JSON.stringify(await toCard(ctx, row)),
+              artBlobKey: artKey,
+              artHash: hash,
+              source: "upload",
+            })
+          : null;
+      const finalKey = canonical?.artBlobKey ?? artKey;
       await db
         .update(schema.cards)
         .set({ artBlobKey: finalKey })

@@ -469,11 +469,12 @@ export function artPromptForCard(card: {
   const a = card.appearance;
   const form = ART_FORM_WORDS[a.form ?? "humanoid"] ?? "a humanoid character";
   return [
-    "16-bit retro JRPG pixel art, visible square pixels, limited color palette, dithering shading, crisp dot art like a classic monster-collecting RPG illustration, not photorealistic, not a photograph, not painterly, not 3D render.",
+    "Ultra-detailed 16-bit retro JRPG pixel art with a very high dot density, visible square pixels, limited color palette, fine dithering shading, crisp dot art like a classic monster-collecting RPG illustration, not photorealistic, not a photograph, not painterly, not 3D render, not smooth vector art.",
     `The character is ${form}, the one and only being summoned by the Japanese name "${card.name}" (title: ${card.epithet}).`,
     "Read the meaning, sound and mood of that name and let the character's design express it.",
     `The character stands in ${pattern.place}, a place that fits the character, and the background fills the entire picture edge to edge.`,
     `Body and costume colors: main ${a.primary}, secondary ${a.secondary}, accent ${a.accent}, hair or mane ${a.hair}, skin or body highlight ${a.skin}.`,
+    "Composition: one single character, large and centered in a vertical portrait scene, whole body visible, the entire head and face fully inside the picture with clear margin above the head, face clearly visible and looking toward the viewer, nothing cropped by any edge.",
     "Draw exactly one character, appearing once only: no mirrored copies, no tiled or repeated patterns, no stacked panels, no split screens, and no reflection of the character above or below.",
     "One single full-bleed vertical scene, fully opaque, vibrant colors, no text, no letters, no numbers, no logos, no watermark, no border, no frame, no empty margins.",
   ].join(" ");
