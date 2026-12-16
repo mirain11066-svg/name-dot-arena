@@ -38,7 +38,7 @@ import {
   skillScopeMarkFor,
   type Card,
 } from "./game";
-import guideSprite from "./assets/slime-sprite.png";
+import guideSprite from "./assets/slime-sprite.webp";
 import practiceSlimeArt from "./assets/slime-art.webp";
 import practiceJibanyanArt from "./assets/jibanyan-art.webp";
 import practiceKirbyArt from "./assets/kirby-art.webp";
@@ -148,7 +148,7 @@ function GuideBubble({ text }: { text: string }) {
         src={guideSprite}
         alt=""
         aria-hidden="true"
-        className="h-[48px] w-[48px] shrink-0 object-contain sm:h-[60px] sm:w-[60px]"
+        className="tut-guide-char h-[56px] w-[56px] shrink-0 rounded-full object-cover sm:h-[68px] sm:w-[68px]"
         style={{
           imageRendering: "pixelated",
           filter: "drop-shadow(0 4px 6px rgba(0,0,0,0.55))",
@@ -315,7 +315,8 @@ export function TutorialWelcome({
           ネームドットアリーナへ！
         </h2>
         <div className="mt-5">
-          <GuideBubble text="はじめまして！ 名前を呼んでカードを召喚して、3枚のデッキで戦うゲームだよ。説明を読むだけじゃなく、実際に操作しながら覚えよう。押す場所は矢印で教えるね！" />
+          <GuideBubble text="はじめまして！ 読むより、触って覚えよう。光る場所を押すだけだよ！" />
+          <div className="tut-visual-row" aria-hidden="true"><span>名前を入れる</span><b>→</b><span>召喚！</span><b>→</b><span>3枚でバトル</span></div>
         </div>
         <div className="mt-5 flex flex-col gap-3">
           <button
@@ -744,16 +745,16 @@ function SummonTutorial({
   const trimmed = name.trim();
   const titles = ["名前を入れよう", "召喚しよう", "カードの見方", "召喚チュートリアル完了"];
   const guides = [
-    "まずは呼びたい名前を入れてみて。キャラクターの名前でも、自分の名前でもOK。名前から姿・属性・わざが決まるから、同じ名前からは同じカードが生まれるよ。",
+    "呼びたい名前を入れてみて。キャラでも自分の名前でもOK！",
     candidates
-      ? "同じ名前のキャラクターが複数の作品にいるみたい。呼びたい方をタップしてね。作品を選ぶと、その作品のキャラとして召喚されるよ。"
+      ? "同じ名前が複数いるみたい。呼びたい方をタップ！"
       : `「${trimmed}」を召喚するよ。新しいカードの召喚はサモンエナジーを1つ使うけど、10分ごとに1つ回復して最大50まで溜まるよ。もう持っているカードならエナジーは減らないんだ。`,
     practice
-      ? "今回は練習カードで見方を覚えよう。光っている場所が今の説明だよ。「つぎへ」で順番に見ていこう。"
+      ? "練習カードだよ。光る場所を見て「つぎへ」！"
       : alreadyOwned
-        ? "このカードはもう持っていたね。光っている場所が今の説明だよ。「つぎへ」でカードの見方を順番に覚えよう。"
-        : "召喚成功！ 光っている場所が今の説明だよ。「つぎへ」でカードの見方を順番に覚えよう。",
-    "召喚はこれで完璧！ カードはコレクションに入っていて、タップすると詳しい説明が見られるよ。次は3枚のデッキで戦う練習をしよう。",
+        ? "持っていたカードだね。光る場所を見て「つぎへ」！"
+        : "召喚成功！ 光る場所を見て「つぎへ」！",
+    "完璧！ 次は3枚で戦う練習だよ。",
   ];
 
   const summon = async (chosenName: string) => {
@@ -1472,29 +1473,29 @@ function BattleTutorial({
   const guide = (() => {
     if (phase === "deck") {
       if (picked.length < 3)
-        return `バトルは3枚のデッキで戦うよ。あと${3 - picked.length}枚選んでね。属性がバラバラだと、相手の弱点を突きやすくて有利だよ。最高レアのLR（SPLR）は1枚までしか入れられないんだ。`;
-      return "3枚そろったね！ 選んだ順番に出撃するよ。「このデッキで出撃」を押そう。";
+        return `あと${3 - picked.length}枚選んでね。属性はバラバラが強いよ！`;
+      return "3枚そろった！「このデッキで出撃」を押そう。";
     }
     if (phase === "intro")
-      return "上が相手のチーム、下が自分のチームだよ。カードの下のバーがHP。相手全員のHPを0にしたら勝ち、自分の全員のHPが0になったら負けだよ。";
+      return "上が相手、下が自分。相手全員のHPを0にしたら勝ち！";
     if (phase === "victory")
-      return "勝利！ これがバトルの流れだよ。本番ではアイテムやアビリティ、メガ進化・合体、状態異常も加わって、もっと奥深くなるよ。";
+      return "勝利！ 本番はアイテムや合体もあって、もっと熱いよ。";
     if (resolving) return resolving;
     if (allChosen)
-      return "全員分のわざが決まったね！「攻撃開始」を押すと、すばやさの高い順に行動するよ。相手も反撃してくるから、HPを見ながら戦おう。";
+      return "全員決まった！「攻撃開始」を押そう。";
     if (current && pendingSkill !== null) {
       const skill = current.skills[pendingSkill];
       if (skill.heal)
-        return `「${skill.name}」は回復わざだから、狙うのは味方だよ。回復したい味方をタップしてね（全体回復なら全員が対象だよ）。`;
+        return `「${skill.name}」は回復。味方をタップ！`;
       if (skill.scope === "全")
-        return `「${skill.name}」は「全」のわざだから、相手全員に当たるよ。どれか1体をタップして確定しよう。`;
-      return `「${skill.name}」で狙う相手をタップしてね。赤い矢印が出ている相手が選べるよ。属性の相性で弱点を突くと1.25倍ダメージだよ。`;
+        return `「${skill.name}」は全員に当たる。相手をタップ！`;
+      return `狙う相手をタップ！ 弱点なら大ダメージだよ。`;
     }
     if (current) {
       const first = round === 1 && Object.keys(choices).length === 0;
       return first
-        ? `まずは「${current.name}」のわざを選ぼう。数字が威力、「近／遠」が距離、「単／全」が対象の数だよ。全員分を選んでから一斉に行動するのがこのゲームのルールだよ。`
-        : `次は「${current.name}」のわざを選ぼう。HPが減った味方がいたら回復わざも考えてみてね。`;
+        ? `「${current.name}」のわざを選ぼう。数字が威力だよ。`
+        : `次は「${current.name}」のわざを選ぼう。`;
     }
     return "わざを選ぼう。";
   })();

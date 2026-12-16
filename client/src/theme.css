@@ -5067,3 +5067,24 @@ html, body {
     min-height: 44px;
   }
 }
+
+/* Tutorial/score/dopa polish (2026-12-16, GitHub direct):
+   guide character is embedded art (slime-sprite.webp in
+   embedded-art/) — the old slime-sprite.png was never in
+   the art pack, so jsDelivr 404'd and the guide rendered
+   as a broken image on Pages. */
+.tut-guide-char{border:3px solid #ffd76a;box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 18px rgba(255,215,106,.45);animation:tut-guide-bob 1.6s ease-in-out infinite}
+@keyframes tut-guide-bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}
+.tut-visual-row{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;flex-wrap:wrap}
+.tut-visual-row span{font-family:inherit;font-weight:700;color:#fff;background:linear-gradient(180deg,rgba(56,189,248,.35),rgba(30,58,138,.55));border:1.5px solid #38bdf8;border-radius:999px;padding:8px 14px;box-shadow:0 0 16px rgba(56,189,248,.35);animation:tut-chip-pop .5s cubic-bezier(.22,1.4,.36,1) both}
+.tut-visual-row span:nth-of-type(2){animation-delay:.12s}.tut-visual-row span:nth-of-type(3){animation-delay:.24s}
+.tut-visual-row b{color:#ffd76a;font-size:20px;text-shadow:0 0 10px rgba(255,215,106,.8)}
+@keyframes tut-chip-pop{from{opacity:0;transform:scale(.6) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.score-rule-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.score-rule-row span{display:flex;flex-direction:column;align-items:center;gap:2px;color:#cfe0ff;font-size:11.5px;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.55);border-radius:14px;padding:10px 4px;animation:tut-chip-pop .5s cubic-bezier(.22,1.4,.36,1) both}
+.score-rule-row span:nth-child(2){animation-delay:.08s}.score-rule-row span:nth-child(3){animation-delay:.16s}.score-rule-row span:nth-child(4){animation-delay:.24s;border-color:#8df5a8;background:rgba(141,245,168,.12)}
+.score-rule-row b{color:#ffd76a;font-size:19px;line-height:1.1;text-shadow:0 2px 0 rgba(0,0,0,.6),0 0 12px rgba(255,215,106,.5)}
+@media(max-width:560px){.score-rule-row{grid-template-columns:repeat(2,1fr)}}
+/* Score HUD: score number breathes gold; mission pill pops. */
+[aria-label^="スコアアタック。"]{animation:score-hud-glow 1.8s ease-in-out infinite}
+@keyframes score-hud-glow{0%,100%{box-shadow:0 8px 24px rgba(0,0,0,.55),0 0 14px rgba(255,215,106,.25)}50%{box-shadow:0 8px 24px rgba(0,0,0,.55),0 0 30px rgba(255,215,106,.6)}}

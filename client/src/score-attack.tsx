@@ -140,6 +140,7 @@ export function ScoreAttackView({
       </div>
 
       <div className="mt-3 rounded-2xl px-4 py-3.5" style={panelStyle}>
+        <div className="score-rule-row" aria-hidden="true"><span><b>1対1</b>味方1体</span><span><b>敵HP ∞</b>倒れない</span><span><b>3分</b>ダメージ＝スコア</span><span><b>+1分</b>ミッション達成</span></div>
         <ul className="flex flex-col gap-1.5 text-[14px] leading-relaxed text-[#dbe7ff]">
           <li>
             ・味方<b className="text-white">1体</b>で、HPが<b className="text-[#ffd76a]">無限（∞）</b>の敵1体に挑むよ。敵は倒れないから、与えたダメージがそのままスコアになるんだ。
