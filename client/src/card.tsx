@@ -31,7 +31,8 @@ matsuriFemaleForm,
   chochoButterflyForm,
   mitsukiSageForm,
   chojiButterflyForm,
- yamatoHumanBeastForm,
+  yamatoHumanBeastForm,
+  kaidoSeiryuForm,
   leeKyomonForm,
   gaiShimonForm,
   obitoJuubiForm,
@@ -1208,7 +1209,9 @@ export function CardView({
   const [chojiPreview, setChojiPreview] = useState(false);
   const isChoji = (baseFighter.appearance as Appearance).species === "choji" && baseFighter.abilityName === "蝶モード";
  const [yamatoPreview, setYamatoPreview] = useState(false);
- const isYamato = (baseFighter.appearance as Appearance).species === "yamato" && baseFighter.abilityName === "幻獣種・大口真神";
+  const isYamato = (baseFighter.appearance as Appearance).species === "yamato" && baseFighter.abilityName === "幻獣種・大口真神";
+  const [kaidoPreview, setKaidoPreview] = useState(false);
+  const isKaido = (baseFighter.appearance as Appearance).species === "kaido" && baseFighter.abilityName === "世界最強の生物";
   const [leePreview, setLeePreview] = useState(false);
   const isLee = (baseFighter.appearance as Appearance).species === "lee" && baseFighter.abilityName === "八門遁甲";
   const [gaiPreview, setGaiPreview] = useState(false);
@@ -1509,7 +1512,7 @@ export function CardView({
                                       : (megaPreview === "x" || megaPreview === "y") && isCharizard
                       ? megaCharizardFighter(baseFighter, megaPreview)
                       : null;
-  const fighter: Fighter = megaFighter ?? (ssjPreview && isSsj ? (ssjSpecies === "vegeta" ? ssjVegetaForm(baseFighter) : ssjGokuForm(baseFighter)) : orgiaPreview && isAigis ? orgiaAigisForm(baseFighter) : yakumoPreview && isYakumo ? yakumoDaikojinForm(baseFighter) : jiraiyaPreview && isJiraiya ? jiraiyaSageForm(baseFighter) : narutoPreview && isNaruto ? narutoBerserkForm(baseFighter) : chochoPreview && isChocho ? chochoButterflyForm(baseFighter) : mitsukiPreview && isMitsuki ? mitsukiSageForm(baseFighter) : chojiPreview && isChoji ? chojiButterflyForm(baseFighter) : yamatoPreview && isYamato? yamatoHumanBeastForm(baseFighter) : leePreview && isLee ? leeKyomonForm(baseFighter) : gaiPreview && isGai ? gaiShimonForm(baseFighter) : obitoPreview && isObito ? obitoJuubiForm(baseFighter) : sasukePreview && isSasuke ? sasukeCurse2Form(baseFighter) : gogetaPreview && isGogeta ? gogetaBlueForm(baseFighter) : matsuriPreview && isMatsuri ? matsuriFemaleForm(baseFighter) : awakenPreview && isHancock ? hancockAwakenedForm(baseFighter) : fusedActive && activeFusionForm ? activeFusionForm : baseFighter);
+  const fighter: Fighter = megaFighter ?? (ssjPreview && isSsj ? (ssjSpecies === "vegeta" ? ssjVegetaForm(baseFighter) : ssjGokuForm(baseFighter)) : orgiaPreview && isAigis ? orgiaAigisForm(baseFighter) : yakumoPreview && isYakumo ? yakumoDaikojinForm(baseFighter) : jiraiyaPreview && isJiraiya ? jiraiyaSageForm(baseFighter) : narutoPreview && isNaruto ? narutoBerserkForm(baseFighter) : chochoPreview && isChocho ? chochoButterflyForm(baseFighter) : mitsukiPreview && isMitsuki ? mitsukiSageForm(baseFighter) : chojiPreview && isChoji ? chojiButterflyForm(baseFighter) : yamatoPreview && isYamato ? yamatoHumanBeastForm(baseFighter) : kaidoPreview && isKaido ? kaidoSeiryuForm(baseFighter) : leePreview && isLee ? leeKyomonForm(baseFighter) : gaiPreview && isGai ? gaiShimonForm(baseFighter) : obitoPreview && isObito ? obitoJuubiForm(baseFighter) : sasukePreview && isSasuke ? sasukeCurse2Form(baseFighter) : gogetaPreview && isGogeta ? gogetaBlueForm(baseFighter) : matsuriPreview && isMatsuri ? matsuriFemaleForm(baseFighter) : awakenPreview && isHancock ? hancockAwakenedForm(baseFighter) : fusedActive && activeFusionForm ? activeFusionForm : baseFighter);
   const formSigRef = useRef("");
   useEffect(() => {
     if (!onFormChange) return;
@@ -3071,7 +3074,17 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
 </button>
 </div>
 )}
-{!compact && !still && isLee && (
+      {!compact && !still && isKaido && (
+        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}>
+          <button type="button" aria-label={kaidoPreview ? "青龍形態を解除する" : "カイドウ（青龍形態）のプレビューを見る"} aria-pressed={kaidoPreview}
+            onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setKaidoPreview(!kaidoPreview); }}
+            className="font-dot"
+            style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px", borderRadius: 999, fontSize: 13, lineHeight: 1, color: "#fff", textShadow: "0 1px 0 #000", background: "linear-gradient(180deg, rgba(80,200,220,0.95), rgba(30,110,180,0.95) 55%, rgba(120,80,220,0.95))", border: kaidoPreview ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)", cursor: "pointer", minHeight: 0 }}>
+            青龍形態
+          </button>
+        </div>
+      )}
+      {!compact && !still && isLee && (
         <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}>
           <button type="button" aria-label={leePreview ? "八門遁甲・驚門を解除する" : "ロック・リー（八門遁甲・驚門）のプレビューを見る"} aria-pressed={leePreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setLeePreview(!leePreview); }}

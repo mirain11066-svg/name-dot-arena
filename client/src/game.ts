@@ -6309,7 +6309,15 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "obito-juubi" && skillName === "尾獣玉") return 3;
  if (species === "yamato" && skillName === "無侍氷牙") return 1;
  if (species === "yamato-humanbeast" && skillName === "神足・白蛇駆") return 1;
- if (species === "yamato-humanbeast" && skillName === "鏡山") return 2;
+     if (species === "yamato-humanbeast" && skillName === "鏡山") return 2;
+  if (species === "kaido" && skillName === "雷鳴八卦") return 1;
+  if (species === "kaido" && skillName === "熱息") return 3;
+  if (species === "kaido-seiryu" && skillName === "火龍大炬") return 2;
+  if (species === "kaido-seiryu" && skillName === "壊風") return 3;
+  if (species === "kaido" && skillName === "雷鳴八卦") return 1;
+  if (species === "kaido" && skillName === "熱息") return 3;
+  if (species === "kaido-seiryu" && skillName === "火龍大炬") return 2;
+  if (species === "kaido-seiryu" && skillName === "壊風") return 3;
   return skillCooldownTurns(skillName);
 }
 
@@ -6392,7 +6400,15 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "obito-juubi" && skillName === "尾獣玉") return "遠";
  if (species === "yamato" && skillName === "雷鳴八卦") return "近";
  if (species === "yamato" && skillName === "無侍氷牙") return "遠";
- if (species === "yamato-humanbeast" && skillName === "神足・白蛇駆") return "近";
+     if (species === "yamato-humanbeast" && skillName === "神足・白蛇駆") return "近";
+  if (species === "kaido" && skillName === "雷鳴八卦") return "近";
+  if (species === "kaido" && skillName === "熱息") return "遠";
+  if (species === "kaido-seiryu" && skillName === "火龍大炬") return "近";
+  if (species === "kaido-seiryu" && skillName === "壊風") return "遠";
+  if (species === "kaido" && skillName === "雷鳴八卦") return "近";
+  if (species === "kaido" && skillName === "熱息") return "遠";
+  if (species === "kaido-seiryu" && skillName === "火龍大炬") return "近";
+  if (species === "kaido-seiryu" && skillName === "壊風") return "遠";
   if (species === "minato" && (skillName === "光輪冷菓発起旋毛自来也双式ノ丸" || skillName === "飛雷神・二の段")) return "近";
   if (species === "jiraiya" && skillName === "螺旋丸") return "近";
   if (species === "jiraiya" && skillName === "火遁・蝦蟇油炎弾") return "遠";
@@ -6402,7 +6418,9 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
 }
 
 const ALL_TARGET_SKILL_NAMES = new Set([
-"無侍氷牙",
+  "熱息",
+  "壊風",
+  "無侍氷牙",
 "鏡山",
 "邪神のおたけび",
   "たぎる",
@@ -9250,7 +9268,12 @@ export const SKILL_RUBY: Record<string, string> = {
 "無侍氷牙": "なむじひょうが",
 "大口真神の加護": "おおくちのまかみのかご",
 "神足・白蛇駆": "しんそく・はくじゃく",
-"鏡山": "かがみやま",
+  "鏡山": "かがみやま",
+  "世界最強の生物": "せかいさいきょうのせいぶつ",
+  "熱息": "ボロブレス",
+  "龍の鱗": "りゅうのうろこ",
+  "火龍大炬": "かえんダイコ",
+  "壊風": "かいふう",
 };
 // Card-name ruby readings (player spec 2026-12-16).
 export const NAME_RUBY: Record<string, string> = {
@@ -9282,7 +9305,8 @@ export const NAME_RUBY: Record<string, string> = {
   "ペイン": "ぺいん",
   "桃地再不斬": "ももち ざぶざ",
   "白（NARUTO）": "はく（NARUTO）",
- "ヤマト（人獣型）": "ヤマト（じんじゅうがた）",
+   "ヤマト（人獣型）": "ヤマト（じんじゅうがた）",
+  "カイドウ（青龍形態）": "カイドウ（せいりゅうけいたい）",
   "赤砂のサソリ": "あかすなのさそり",
   "角都": "かくず",
   "猿飛ヒルゼン": "さるとび ひるぜん",
@@ -10067,6 +10091,42 @@ abilityName: "大口真神の加護",
 abilityDesc: "変身中、自分の与えるダメージが20%上昇し、受けるダメージが15%軽減される。",
 appearance: {...f.appearance, species: "yamato-humanbeast"},
 };
+}
+
+// カイドウ（青龍形態） (fixed form, player spec
+// 2026-12-17): 【LR・変身後・対戦中のみ】 —
+// 世界最強の生物 transforms カイドウ once per battle
+// at/below half HP (battle.tsx); HP carries over,
+// cannot revert. 四皇, ドラゴン・ウィンド, こうげき50,
+// すばやさ42. Ability 龍の鱗: damage taken -25%,
+// heals 3% of max HP at round end. 火龍大炬
+// （近・単・ファイア, 300, CT2, dispels raised
+// stages); 壊風 （遠・全体・ウィンド, 150, CT3,
+// 30%すばやさ-1). Art: instruction pending — species
+// kaido-seiryu currently maps to the base art.
+export function kaidoSeiryuForm(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "カイドウ（青龍形態）",
+    epithet: "四皇",
+    elementId: "dragon",
+    subElementId: "wind",
+    hp: f.hp,
+    atk: 50,
+    spd: 42,
+    skill1Name: "火龍大炬",
+    skill1Power: 300,
+    skill1Desc: "炎の龍を纏って近距離から相手1体を焼き尽くす。命中した相手の能力上昇を解除する。使った後は2ターン使えない。",
+    skill1Element: "flame",
+    skill2Name: "壊風",
+    skill2Power: 150,
+    skill2Desc: "鋭い風の刃を遠距離から敵全体へ放つ。30%の確率で相手のすばやさを1段階低下させる。使った後は3ターン使えない。",
+    skill2Element: "wind",
+    abilityName: "龍の鱗",
+    abilityDesc: "変身中、受けるダメージが25%軽減される。ターン終了時、最大HPの3%を回復する。",
+    appearance: { ...f.appearance, species: "kaido-seiryu" },
+  };
 }
 
 // ロック・リー（八門遁甲・驚門） (fixed form, player

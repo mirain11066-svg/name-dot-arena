@@ -635,7 +635,13 @@ export function yasoppCard(name: string): GeneratedCard {
 }
 export const KAIDO_NAMES = ["カイドウ", "かいどう", "Kaido"];
 export function kaidoCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "百獣のカイドウ", classId: "monster", elementId: "dragon", subElementId: "thunder", hp: 195, atk: 38, spd: 24, form: "dragon", species: "kaido", skin: "#ffe0d0", hair: "#2a2018", primary: "#5e2a8a", secondary: "#ffffff", accent: "#5e2a8a", s1: ["雷鳴八卦", 280, "dragon"], s2: ["龍の熱息", 260, "flame"] });
+  // カイドウ (fixed LR, player spec 2026-12-17):
+  // 百獣のカイドウ, ドラゴン・バトル, HP 2800 (pinned),
+  // こうげき50, すばやさ38. Ability 世界最強の生物:
+  // transforms into 青龍形態 once at/below half HP
+  // (battle.tsx; form in game.ts kaidoSeiryuForm).
+  // Art embedded-art/kaido-art.webp (dot4).
+  return extraFixedCard("カイドウ", { epithet: "百獣のカイドウ", classId: "monster", elementId: "dragon", subElementId: "battle", hp: 2800, atk: 50, spd: 38, form: "dragon", species: "kaido", skin: "#c98a5e", hair: "#2a1a3a", primary: "#5e2a8a", secondary: "#ffffff", accent: "#7cc7ff", s1: ["雷鳴八卦", 290, "thunder"], d1: "金棒に覇気と雷を纏わせ、近距離から相手1体を打ち据える。30%の確率で相手を麻痺状態にする。使った後は1ターン使えない。", s2: ["熱息", 150, "flame"], d2: "灼熱の息を遠距離から敵全体へ吐き出す。30%の確率で相手をやけど状態にする。使った後は3ターン使えない。", ab: ["世界最強の生物", "HPが50%以下になった時、1試合に1回だけ青龍形態に変身する。残りHPを引き継ぎ、戻ることはできない。"] });
 }
 export const BIGMOM_NAMES = ["シャーロット・リンリン", "ビッグ・マム", "Big Mom", "Charlotte Linlin"];
 export function bigmomCard(name: string): GeneratedCard {
