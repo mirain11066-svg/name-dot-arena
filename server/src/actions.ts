@@ -3550,11 +3550,12 @@ export const Actions = {
         return { artUrl: null, needsDot: false, clientGenerate };
       }
       // A server-generated picture for an AI-designed card
-      // becomes the canonical illustration (first art wins;
-      // a raw free-service picture is replaced by its
-      // dot-finished copy through saveCardArt only when no
-      // canonical art stands yet).
-      if (row.aiDesigned && !isRawFreeArtKey(withArt.artBlobKey)) {
+      // becomes the canonical illustration at once (first art
+      // wins) — including a raw free-service picture, whose
+      // generated-art/*.jpg key keeps needsDot on for every
+      // device, so the same name never generates a second,
+      // different picture on another device.
+      if (row.aiDesigned) {
         await registerCanonical(ctx, {
           name: row.name,
           cardJson: JSON.stringify(await toCard(ctx, withArt)),
