@@ -6314,7 +6314,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "kaido" && skillName === "熱息") return 3;
   if (species === "kaido-seiryu" && skillName === "火龍大炬") return 2;
   if (species === "kaido-seiryu" && skillName === "壊風") return 3;
-  if (species === "pica" && skillName === "岩石落とし") return 1;
+  if (species === "pica" && skillName === "地形操作") return 3;
   if (species === "kaido" && skillName === "雷鳴八卦") return 1;
   if (species === "kaido" && skillName === "熱息") return 3;
   if (species === "kaido-seiryu" && skillName === "火龍大炬") return 2;
@@ -6406,8 +6406,8 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "kaido" && skillName === "熱息") return "遠";
   if (species === "kaido-seiryu" && skillName === "火龍大炬") return "近";
   if (species === "kaido-seiryu" && skillName === "壊風") return "遠";
-  if (species === "pica" && skillName === "石の巨人の拳") return "近";
-  if (species === "pica" && skillName === "岩石落とし") return "遠";
+  if (species === "pica" && skillName === "巨人の拳") return "近";
+  if (species === "pica" && skillName === "地形操作") return "近";
   if (species === "kaido" && skillName === "雷鳴八卦") return "近";
   if (species === "kaido" && skillName === "熱息") return "遠";
   if (species === "kaido-seiryu" && skillName === "火龍大炬") return "近";
@@ -6421,7 +6421,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
 }
 
 const ALL_TARGET_SKILL_NAMES = new Set([
-  "岩石落とし",
+  "地形操作",
   "熱息",
   "壊風",
   "無侍氷牙",
@@ -9278,6 +9278,9 @@ export const SKILL_RUBY: Record<string, string> = {
   "龍の鱗": "りゅうのうろこ",
   "火龍大炬": "かえんダイコ",
   "壊風": "かいふう",
+  "石の体": "いしのからだ",
+  "巨人の拳": "きょじんのこぶし",
+  "地形操作": "ちけいそうさ",
 };
 // Card-name ruby readings (player spec 2026-12-16).
 export const NAME_RUBY: Record<string, string> = {
@@ -9311,6 +9314,7 @@ export const NAME_RUBY: Record<string, string> = {
   "白（NARUTO）": "はく（NARUTO）",
    "ヤマト（人獣型）": "ヤマト（じんじゅうがた）",
   "カイドウ（青龍形態）": "カイドウ（せいりゅうけいたい）",
+  "ピーカ（巨大石像）": "ピーカ（きょだいせきぞう）",
   "赤砂のサソリ": "あかすなのさそり",
   "角都": "かくず",
   "猿飛ヒルゼン": "さるとび ひるぜん",
