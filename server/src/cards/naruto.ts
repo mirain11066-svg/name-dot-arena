@@ -154,7 +154,7 @@ export function leeCard(name: string): GeneratedCard {
   // max HP (battle.tsx leeOnHit).
   return extraFixedCard("ロック・リー", { epithet: "木ノ葉の碧い野獣", classId: "hero", elementId: "battle", subElementId: "brave", hp: 920, atk: 38, spd: 48, form: "humanoid", species: "lee", skin: "#ffe0d0", hair: "#1a1a22", primary: "#2e7d32", secondary: "#ffffff", accent: "#2e7d32", s1: ["木ノ葉旋風", 230, "battle"], d1: "鋭い回し蹴りを近距離から相手1体に叩き込む。30%の確率で相手をすくみ状態にする。", s2: ["裏蓮華", 260, "battle"], d2: "相手を蹴り上げて近距離から地面へ叩きつける。自身のHPが最大HPの10%減少する。使った後は1ターン使えない。", ab: ["八門遁甲", "HPが50%以下になった時、1試合に1回だけ八門遁甲・驚門に変身する。変身後のHPは残りHPを引き継ぐ。"] });
 }
-export const TENTEN_NAMES = ["テンテン", "Tenten"];
+export const TENTEN_NAMES = ["テンテン", "Tenten", "てんてん（NARUTO）", "テンテン（NARUTO）"];
 export function tentenCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "忍具の達人", classId: "hero", elementId: "metal", subElementId: "wind", hp: 152, atk: 27, spd: 28, form: "humanoid", species: "tenten", skin: "#ffe0d0", hair: "#4a2c14", primary: "#f2a0b5", secondary: "#ffffff", accent: "#f2a0b5", s1: ["操具・天鎖祭", 230, "metal"], s2: ["双昇龍", 240, "wind"] });
 }
