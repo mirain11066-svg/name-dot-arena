@@ -48,6 +48,43 @@ export function pikachuCard(name: string): GeneratedCard {
   };
 }
 
+export const PIKACHU_GMAX_NAMES = ["ピカチュウ（キョダイマックス）", "ぴかちゅう（きょだいまっくす）", "Gigantamax Pikachu"];
+
+// ピカチュウ（キョダイマックス） (fixed SR, player
+// spec 2026-12-17): ねずみポケモン, エレキ・ラブリー,
+// HP1250 (pinned), こうげき38, すばやさ48. Ability
+// せいでんき: when hit, 30% paralyzes the attacker
+// (battle.tsx). キョダイバンライ 250 遠単 エレキ,
+// 麻痺30%; ダイサンダー 130 遠全 エレキ CT2,
+// すばやさ-1 30%. Also reached by item ダイキノコ
+// on ピカチュウ (form in game.ts
+// pikachuGigantamaxForm, remaining HP carries
+// over). Art embedded-art/pikachu-gigantamax-art.webp.
+export function pikachuGigantamaxCard(name: string): GeneratedCard {
+  const base = pikachuCard(name);
+  return {
+    ...base,
+    name: "ピカチュウ（キョダイマックス）",
+    epithet: "ねずみポケモン",
+    elementId: "thunder",
+    subElementId: "lovely",
+    hp: 1250,
+    atk: 38,
+    spd: 48,
+    skill1Name: "キョダイバンライ",
+    skill1Power: 250,
+    skill1Desc: "巨大な尻尾から雷を遠距離から相手1体へ落とす。命中した相手に30%の確率で麻痺状態にする。",
+    skill1Element: "thunder",
+    skill2Name: "ダイサンダー",
+    skill2Power: 130,
+    skill2Desc: "雷雲を呼び、遠距離から敵全体へ雷を降らせる。命中した相手のすばやさを30%の確率で1段階低下させる。使った後は2ターン使えない。",
+    skill2Element: "thunder",
+    abilityName: "せいでんき",
+    abilityDesc: "攻撃を受けた時、30%の確率で攻撃した相手を麻痺状態にする。",
+    appearance: { ...base.appearance, species: "pikachu-gigantamax" },
+  };
+}
+
 // The name サトシ always summons a pixel-art Satoshi: ノーン element,
 // with the fixed moves ぶんまわし and ゲットだぜ！.
 export function satoshiCard(name: string): GeneratedCard {

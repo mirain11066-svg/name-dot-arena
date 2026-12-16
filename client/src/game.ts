@@ -6327,6 +6327,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "blastoise-gigantamax" && skillName === "ダイストリーム") return 2;
   if (species === "venusaur-gigantamax" && skillName === "ダイソウゲン") return 2;
   if (species === "kingler-gigantamax" && skillName === "ダイストリーム") return 2;
+  if (species === "pikachu-gigantamax" && skillName === "ダイサンダー") return 2;
   if (species === "eternatus-gigantamax" && skillName === "ムゲンダイビーム") return 2;
   if (species === "eternatus-gigantamax" && skillName === "ダイマックスほう・拡散") return 3;
   if (species === "kaido" && skillName === "雷鳴八卦") return 1;
@@ -6434,6 +6435,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "venusaur-gigantamax" && (skillName === "キョダイベンタツ" || skillName === "ダイソウゲン")) return "遠";
   if (species === "kingler-gigantamax" && skillName === "キョダイホウマツ") return "近";
   if (species === "kingler-gigantamax" && skillName === "ダイストリーム") return "遠";
+  if (species === "pikachu-gigantamax" && (skillName === "キョダイバンライ" || skillName === "ダイサンダー")) return "遠";
   if (species === "eternatus-gigantamax" && (skillName === "ムゲンダイビーム" || skillName === "ダイマックスほう・拡散")) return "遠";
   if (species === "kaido" && skillName === "雷鳴八卦") return "近";
   if (species === "kaido" && skillName === "熱息") return "遠";
@@ -6448,6 +6450,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
 }
 
 const ALL_TARGET_SKILL_NAMES = new Set([
+  "ダイサンダー",
   "ダイソウゲン",
   "ダイストリーム",
   "ダイバーン",
@@ -10468,6 +10471,41 @@ export function kinglerGigantamaxForm(f: Fighter): Fighter {
   };
 }
 
+// ピカチュウ（キョダイマックス） (fixed form, player
+// spec 2026-12-17): 【SR】 item ダイキノコ transforms
+// ピカチュウ once per battle (battle.tsx
+// applyItemEffect); remaining HP carries over, cannot
+// revert. ねずみポケモン, エレキ・ラブリー,
+// こうげき38, すばやさ48. Ability せいでんき: when
+// hit, 30% paralyzes the attacker. キョダイバンライ
+// （遠・単・エレキ, 250, 麻痺30%); ダイサンダー
+// （遠・全体・エレキ, 130, CT2, すばやさ-1 30%).
+// Art embedded-art/pikachu-gigantamax-art.webp.
+export function pikachuGigantamaxForm(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "ピカチュウ（キョダイマックス）",
+    epithet: "ねずみポケモン",
+    elementId: "thunder",
+    subElementId: "lovely",
+    hp: f.hp,
+    atk: 38,
+    spd: 48,
+    skill1Name: "キョダイバンライ",
+    skill1Power: 250,
+    skill1Desc: "巨大な尻尾から雷を遠距離から相手1体へ落とす。命中した相手に30%の確率で麻痺状態にする。",
+    skill1Element: "thunder",
+    skill2Name: "ダイサンダー",
+    skill2Power: 130,
+    skill2Desc: "雷雲を呼び、遠距離から敵全体へ雷を降らせる。命中した相手のすばやさを30%の確率で1段階低下させる。使った後は2ターン使えない。",
+    skill2Element: "thunder",
+    abilityName: "せいでんき",
+    abilityDesc: "攻撃を受けた時、30%の確率で攻撃した相手を麻痺状態にする。",
+    appearance: { ...f.appearance, species: "pikachu-gigantamax" },
+  };
+}
+
 // ロック・リー（八門遁甲・驚門） (fixed form, player
 // spec 2026-12-17): 【SR・変身後・対戦中のみ】 —
 // 八門遁甲 transforms ロック・リー once per battle
@@ -11703,7 +11741,7 @@ export const MEGA_STONE_YD: ItemEffectDef = {
 export const DAI_KINOKO: ItemEffectDef = {
   kind: "daiKinoko",
   label: "ムゲンダイマックス",
-  desc: "ムゲンダイナに使うとムゲンダイマックス形態に、カイリキー・バタフリー・リザードン・カメックス・フシギバナ・キングラーに使うとキョダイマックス形態に変身する。",
+  desc: "ムゲンダイナに使うとムゲンダイマックス形態に、カイリキー・バタフリー・リザードン・カメックス・フシギバナ・キングラー・ピカチュウに使うとキョダイマックス形態に変身する。",
   cpuName: "ダイキノコ",
   cpuEpithet: "ダイマックスのキノコ",
 };
@@ -11912,6 +11950,7 @@ export const GIGANTAMAX_FORM_SPECIES: ReadonlySet<string> = new Set([
   "blastoise-gigantamax",
   "venusaur-gigantamax",
   "kingler-gigantamax",
+  "pikachu-gigantamax",
 ]);
 export function isGigantamaxFormSpecies(species: string | undefined): boolean {
   return species != null && GIGANTAMAX_FORM_SPECIES.has(species);
