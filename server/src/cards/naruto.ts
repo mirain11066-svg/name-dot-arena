@@ -190,9 +190,16 @@ export function tsunadeCard(name: string): GeneratedCard {
   // heal of 120 with CT3 (battle.tsx / game.ts).
   return extraFixedCard("綱手", { epithet: "伝説の三忍・五代目火影", classId: "hero", elementId: "light", subElementId: null, hp: 1050, atk: 46, spd: 32, form: "humanoid", species: "tsunade", skin: "#ffe0d0", hair: "#f6e3c0", primary: "#2e7d5b", secondary: "#ffffff", accent: "#2e7d5b", s1: ["怪力", 280, "battle"], d1: "チャクラを拳に集中させ、近距離から強烈な一撃を叩き込む。", s2: ["蛞蝓大活劇", 120, "light"], d2: "カツユを召喚して味方全体を120回復する。使った後は3ターン使えない。", ab: ["百豪の術", "自分のHPが初めて最大HPの50%以下になった時、最大HPの20%を回復する。1試合に1回のみ。"] });
 }
-export const OROCHIMARU_NAMES = ["大蛇丸", "Orochimaru"];
+export const OROCHIMARU_NAMES = ["大蛇丸", "おろちまる", "Orochimaru"];
 export function orochimaruCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "伝説の三忍", classId: "mage", elementId: "dark", subElementId: "wind", hp: 170, atk: 33, spd: 29, form: "humanoid", species: "orochimaru", skin: "#ffe0d0", hair: "#1a1a22", primary: "#e8e2d0", secondary: "#ffffff", accent: "#e8e2d0", s1: ["草薙の剣", 250, "dark"], s2: ["万蛇羅ノ陣", 240, "dark"] });
+  // 大蛇丸 (fixed SSR, player spec 2026-12-17): 二つ名
+  // 伝説の三忍, クリーピー・ダークネス, HP 980
+  // (pinned in remapHpForBalance), こうげき 42,
+  // すばやさ 44. Ability 脱皮: at/below half HP once,
+  // mend 30% and cure every status (battle.tsx).
+  // 草薙の剣・空の太刀 poisons at 30%; 潜影多蛇手 is
+  // 近・全体 CT2, binds at 30%.
+  return extraFixedCard("大蛇丸", { epithet: "伝説の三忍", classId: "mage", elementId: "creepy", subElementId: "dark", hp: 980, atk: 42, spd: 44, form: "humanoid", species: "orochimaru", skin: "#ffe0d0", hair: "#1a1a22", primary: "#e8e2d0", secondary: "#ffffff", accent: "#e8e2d0", s1: ["草薙の剣・空の太刀", 260, "metal"], d1: "口から草薙の剣を伸ばして敵1体を近距離から貫く。命中した相手を30%の確率で毒状態にする。", s2: ["潜影多蛇手", 130, "creepy"], d2: "無数の蛇を放って敵全体を近距離から襲う。命中した相手を30%の確率で拘束状態にする。使った後は2ターン使えない。", ab: ["脱皮", "自分のHPが50%以下になった時、1試合に1回だけ最大HPの30%を回復し、状態異常を全て解除する。"] });
 }
 export const KABUTO_NARUTO_NAMES = ["薬師カブト", "Kabuto Yakushi"];
 export function kabutoNarutoCard(name: string): GeneratedCard {
