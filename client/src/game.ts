@@ -9060,6 +9060,7 @@ export const NAME_RUBY: Record<string, string> = {
   "猿飛アスマ": "さるとび アスマ",
   "猿飛木ノ葉丸": "さるとび このはまる",
   "ペイン": "ぺいん",
+  "桃地再不斬": "ももち ざぶざ",
 };
 export function nameRubyOf(name: string): string | null {
   return NAME_RUBY[name] ?? null;

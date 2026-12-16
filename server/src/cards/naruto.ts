@@ -341,7 +341,7 @@ export const SHIZUNE_NAMES = ["シズネ", "Shizune"];
 export function shizuneCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "綱手の弟子", classId: "mage", elementId: "water", subElementId: "dark", hp: 162, atk: 25, spd: 26, form: "humanoid", species: "shizune", skin: "#ffe0d0", hair: "#1a1a22", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["毒霧", 230, "dark"], s2: ["チャクラの手術刀", 220, "water"] });
 }
-export const ZABUZA_NAMES = ["桃地再不斬", "再不斬", "Zabuza Momochi", "Zabuza"];
+export const ZABUZA_NAMES = ["桃地再不斬", "ももちざぶざ", "再不斬", "Zabuza Momochi", "Zabuza"];
 export function zabuzaCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "霧隠れの鬼人", classId: "hero", elementId: "water", subElementId: "dark", hp: 183, atk: 33, spd: 28, form: "humanoid", species: "zabuza", skin: "#ffe0d0", hair: "#1a1a22", primary: "#5d4037", secondary: "#ffffff", accent: "#5d4037", s1: ["首斬り包丁", 250, "water"], s2: ["水遁・水龍弾の術", 240, "water"] });
 }
