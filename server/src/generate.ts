@@ -842,7 +842,7 @@ MILCERY_NAMES, MINIOR_NAMES, MORELULL_NAMES, MORGREM_NAMES, MORPEKO_NAMES, MRRIM
 MUDBRAY_NAMES, MUDSDALE_NAMES, NECROZMA_NAMES, NICKIT_NAMES, NIHILEGO_NAMES, ORANGURU_NAMES,
 ORBEETLE_NAMES, ORICORIO_NAMES, PALOSSAND_NAMES, PASSIMIAN_NAMES, PERRSERKER_NAMES,
 PHEROMOSA_NAMES, PIKIPEK_NAMES, PINCURCHIN_NAMES, POLTEAGEIST_NAMES, POPPLIO_NAMES,
-PRIMARINA_NAMES, PYUKUMUKU_NAMES, RABOOT_NAMES, RIBOMBEE_NAMES, RILLABOOM_NAMES, ROCKRUFF_NAMES,
+PRIMARINA_NAMES, PYUKUMUKU_NAMES, RABOOT_NAMES, RIBOMBEE_NAMES, RILLABOOM_NAMES, RILLABOOM_GMAX_NAMES, ROCKRUFF_NAMES,
 ROLYCOLY_NAMES, ROOKIDEE_NAMES, SALANDIT_NAMES, SALAZZLE_NAMES, SANDACONDA_NAMES,
 SANDYGAST_NAMES, SCORBUNNY_NAMES, SHIINOTIC_NAMES, SILICOBRA_NAMES, SILVALLY_NAMES,
 SINISTEA_NAMES, SIRFETCHD_NAMES, SIZZLIPEDE_NAMES, SKWOVET_NAMES, SNOM_NAMES, SOBBLE_NAMES,
@@ -875,7 +875,7 @@ import {
 applinCard, blipbugCard, boltundCard, carkolCard, chewtleCard, cinderaceCard,
 coalossalCard, corviknightCard, corvisquireCard, dottlerCard, drednawCard, drizzileCard,
 dubwoolCard, eldegossCard, flappleCard, gossifleurCard, greedentCard, inteleonCard, nickitCard,
-orbeetleCard, rabootCard, rillaboomCard, rolycolyCard, rookideeCard, scorbunnyCard, skwovetCard,
+orbeetleCard, rabootCard, rillaboomCard, rillaboomGigantamaxCard, rolycolyCard, rookideeCard, scorbunnyCard, skwovetCard,
 sobbleCard, thievulCard, woolooCard, yamperCard
 } from "./cards/pokemon-34";
 import {
@@ -2339,6 +2339,8 @@ function generateFromNameInner(rawName) {
     return grookeyCard(name);
   if (THWACKEY_NAMES.includes(name))
     return thwackeyCard(name);
+  if (RILLABOOM_GMAX_NAMES.includes(name))
+    return rillaboomGigantamaxCard(name);
   if (RILLABOOM_NAMES.includes(name))
     return rillaboomCard(name);
   if (SCORBUNNY_NAMES.includes(name))
@@ -6714,6 +6716,7 @@ function remapHpForBalance(card) {
     "snorlax-gigantamax": 1400,
     "garbodor-gigantamax": 1330,
     "melmetal-gigantamax": 1220,
+    "rillaboom-gigantamax": 1340,
   };
   if (GMAX_HP_PIN[species] != null)
     return { ...card, hp: GMAX_HP_PIN[species] };

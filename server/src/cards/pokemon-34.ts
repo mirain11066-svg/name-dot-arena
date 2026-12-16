@@ -44,6 +44,42 @@ export function rillaboomCard(name) {
     scene: { bgTop: "#0d3d33", bgBottom: "#051713", pattern: "aurora", effect: "leaves", effectColor: "#5ad2c8" }
   };
 }
+// ゴリランダー（キョダイマックス） (fixed SSR, player
+// spec 2026-12-17): ドラムポケモン, リーフ・バトル,
+// HP1340 (pinned in remapHpForBalance), こうげき43,
+// すばやさ36. Ability グラスメイカー: round end,
+// heals whole ally side 3% max HP (battle.tsx).
+// キョダイコランダ 260 遠単 リーフ, 拘束30%;
+// ダイソウゲン 140 遠全 リーフ CT2, すばやさ-1 30%.
+// Also reached by item ダイキノコ on ゴリランダー
+// (form in game.ts rillaboomGigantamaxForm, remaining
+// HP carries over). Art
+// embedded-art/rillaboom-gigantamax-art.webp.
+export function rillaboomGigantamaxCard(name) {
+  const base = rillaboomCard(name);
+  return {
+    ...base,
+    name: "ゴリランダー（キョダイマックス）",
+    epithet: "ドラムポケモン",
+    elementId: "leaf",
+    subElementId: "battle",
+    hp: 1340,
+    atk: 43,
+    spd: 36,
+    skill1Name: "キョダイコランダ",
+    skill1Power: 260,
+    skill1Desc: "ドラムの音波と根を遠距離から相手1体へ放つ。命中した相手に30%の確率で拘束状態にする。",
+    skill1Element: "leaf",
+    skill2Name: "ダイソウゲン",
+    skill2Power: 140,
+    skill2Desc: "草原の力を遠距離から敵全体へ放つ。命中した相手のすばやさを30%の確率で1段階低下させる。使った後は2ターン使えない。",
+    skill2Element: "leaf",
+    abilityName: "グラスメイカー",
+    abilityDesc: "ターン終了時、味方全体が最大HPの3%回復する。",
+    appearance: { ...base.appearance, species: "rillaboom-gigantamax" },
+  };
+}
+
 export function scorbunnyCard(name) {
   return {
     name,

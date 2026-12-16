@@ -2,6 +2,7 @@
 // 絵データは作品ごとにこのファイルへ分けてある。対戦・
 // コレクションでは art/index.ts が全作品を読み込む。
 import rillaboomArt from "../assets/rillaboom-art.webp";
+import rillaboomGigantamaxArt from "../assets/rillaboom-gigantamax-art.webp";
 import scorbunnyArt from "../assets/scorbunny-art.webp";
 import rabootArt from "../assets/raboot-art.webp";
 import cinderaceArt from "../assets/cinderace-art.webp";
@@ -34,6 +35,7 @@ import flappleArt from "../assets/flapple-art.webp";
 
 export const ART: Record<string, { src: string; objectPosition: string }> = {
   rillaboom: { src: rillaboomArt, objectPosition: "50% 50%" },
+  "rillaboom-gigantamax": { src: rillaboomGigantamaxArt, objectPosition: "50% 50%" },
   scorbunny: { src: scorbunnyArt, objectPosition: "50% 50%" },
   raboot: { src: rabootArt, objectPosition: "50% 50%" },
   cinderace: { src: cinderaceArt, objectPosition: "50% 50%" },

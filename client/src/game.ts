@@ -6335,6 +6335,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "snorlax-gigantamax" && skillName === "ダイアタック") return 2;
   if (species === "garbodor-gigantamax" && skillName === "ダイアシッド") return 2;
   if (species === "melmetal-gigantamax" && skillName === "ダイスチール") return 2;
+  if (species === "rillaboom-gigantamax" && skillName === "ダイソウゲン") return 2;
   if (species === "eternatus-gigantamax" && skillName === "ムゲンダイビーム") return 2;
   if (species === "eternatus-gigantamax" && skillName === "ダイマックスほう・拡散") return 3;
   if (species === "kaido" && skillName === "雷鳴八卦") return 1;
@@ -6451,6 +6452,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "snorlax-gigantamax" && (skillName === "キョダイサイセイ" || skillName === "ダイアタック")) return "近";
   if (species === "garbodor-gigantamax" && (skillName === "キョダイシュウキ" || skillName === "ダイアシッド")) return "遠";
   if (species === "melmetal-gigantamax" && (skillName === "キョダイユウゲキ" || skillName === "ダイスチール")) return "近";
+  if (species === "rillaboom-gigantamax" && (skillName === "キョダイコランダ" || skillName === "ダイソウゲン")) return "遠";
   if (species === "eternatus-gigantamax" && (skillName === "ムゲンダイビーム" || skillName === "ダイマックスほう・拡散")) return "遠";
   if (species === "kaido" && skillName === "雷鳴八卦") return "近";
   if (species === "kaido" && skillName === "熱息") return "遠";
@@ -11761,7 +11763,7 @@ export const MEGA_STONE_YD: ItemEffectDef = {
 export const DAI_KINOKO: ItemEffectDef = {
   kind: "daiKinoko",
   label: "ムゲンダイマックス",
-  desc: "ムゲンダイナに使うとムゲンダイマックス形態に、カイリキー・バタフリー・リザードン・カメックス・フシギバナ・キングラー・ピカチュウ・ニャース・ゲンガー・ラプラス・イーブイ・カビゴン・ダストダス・メルメタルに使うとキョダイマックス形態に変身する。",
+  desc: "ムゲンダイナに使うとムゲンダイマックス形態に、カイリキー・バタフリー・リザードン・カメックス・フシギバナ・キングラー・ピカチュウ・ニャース・ゲンガー・ラプラス・イーブイ・カビゴン・ダストダス・メルメタル・ゴリランダーに使うとキョダイマックス形態に変身する。",
   cpuName: "ダイキノコ",
   cpuEpithet: "ダイマックスのキノコ",
 };
@@ -12206,6 +12208,41 @@ export function melmetalGigantamaxForm(f: Fighter): Fighter {
   };
 }
 
+// ゴリランダー（キョダイマックス） (fixed form, player
+// spec 2026-12-17): 【SSR】 item ダイキノコ transforms
+// ゴリランダー once per battle (battle.tsx
+// applyItemEffect); remaining HP carries over, cannot
+// revert. ドラムポケモン, リーフ・バトル, こうげき43,
+// すばやさ36. Ability グラスメイカー: round end,
+// ally side heals 3% max HP. キョダイコランダ
+// （遠・単・リーフ, 260, 拘束30%); ダイソウゲン
+// （遠・全体・リーフ, 140, CT2, すばやさ-1 30%).
+// Art embedded-art/rillaboom-gigantamax-art.webp.
+export function rillaboomGigantamaxForm(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "ゴリランダー（キョダイマックス）",
+    epithet: "ドラムポケモン",
+    elementId: "leaf",
+    subElementId: "battle",
+    hp: f.hp,
+    atk: 43,
+    spd: 36,
+    skill1Name: "キョダイコランダ",
+    skill1Power: 260,
+    skill1Desc: "ドラムの音波と根を遠距離から相手1体へ放つ。命中した相手に30%の確率で拘束状態にする。",
+    skill1Element: "leaf",
+    skill2Name: "ダイソウゲン",
+    skill2Power: 140,
+    skill2Desc: "草原の力を遠距離から敵全体へ放つ。命中した相手のすばやさを30%の確率で1段階低下させる。使った後は2ターン使えない。",
+    skill2Element: "leaf",
+    abilityName: "グラスメイカー",
+    abilityDesc: "ターン終了時、味方全体が最大HPの3%回復する。",
+    appearance: { ...f.appearance, species: "rillaboom-gigantamax" },
+  };
+}
+
 // キョダイマックス / ムゲンダイマックス forms: the
 // dynamax X mark rides bottom-left on their cards,
 // like the mega mark (player spec 2026-12-17). Add
@@ -12226,6 +12263,7 @@ export const GIGANTAMAX_FORM_SPECIES: ReadonlySet<string> = new Set([
   "snorlax-gigantamax",
   "garbodor-gigantamax",
   "melmetal-gigantamax",
+  "rillaboom-gigantamax",
 ]);
 export function isGigantamaxFormSpecies(species: string | undefined): boolean {
   return species != null && GIGANTAMAX_FORM_SPECIES.has(species);
