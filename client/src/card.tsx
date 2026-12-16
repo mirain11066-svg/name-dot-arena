@@ -8,7 +8,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties
 import QRCode from "react-qr-code";
 import { FULL_CARD_ART, ITEM_ART, type Appearance } from "./sprite";
 import megaMark from "./assets/mega-mark.webp";
-import daikinokoArt from "./assets/daikinoko-art.webp";
+import dynamaxIcon from "./assets/dynamax-icon.webp";
 import {
 CLASS_NAMES,
 ELEMENT_COLORS,
@@ -44,6 +44,7 @@ ssjGokuForm,
 ssjVegetaForm,
 yoshitsuneUltimateFighter,
 isMegaFormSpecies,
+  isGigantamaxFormSpecies,
 openViaApp,
 isHealSkill,
 isReviveSkill,
@@ -2746,9 +2747,9 @@ export function CardView({
             itself. ゲッコウガ's 合体 button rides in the
             same left column, directly under its メガ
             button, so the two stack and never overlap. */}
-        {((fighter.appearance as Appearance).species === "eternatus" || (fighter.appearance as Appearance).species === "eternatus-gigantamax") && (
+        {isGigantamaxFormSpecies((fighter.appearance as Appearance).species) && (
           <img
-            src={daikinokoArt}
+            src={dynamaxIcon}
             alt=""
             aria-hidden="true"
             className="pointer-events-none absolute"

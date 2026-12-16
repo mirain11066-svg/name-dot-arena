@@ -11664,6 +11664,17 @@ export const MEGA_FORM_SPECIES: ReadonlySet<string> = new Set([
   "megaslowbro",
 ]);
 
+// キョダイマックス / ムゲンダイマックス forms: the
+// dynamax X mark rides bottom-left on their cards,
+// like the mega mark (player spec 2026-12-17). Add
+// future キョダイマックス species here.
+export const GIGANTAMAX_FORM_SPECIES: ReadonlySet<string> = new Set([
+  "eternatus-gigantamax",
+]);
+export function isGigantamaxFormSpecies(species: string | undefined): boolean {
+  return species != null && GIGANTAMAX_FORM_SPECIES.has(species);
+}
+
 export function isMegaFormSpecies(species: string | undefined): boolean {
   return species != null && MEGA_FORM_SPECIES.has(species);
 }
