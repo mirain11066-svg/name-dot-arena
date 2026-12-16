@@ -22,6 +22,7 @@ import jinbeArt from "../assets/jinbe-art.webp";
 import aceArt from "../assets/ace-art.webp";
 import saboArt from "../assets/sabo-art.webp";
 import lawArt from "../assets/law-art.webp";
+import lawAwakenedArt from "../assets/law-awakened-art.webp";
 import kidopArt from "../assets/kidop-art.webp";
 import hancockArt from "../assets/hancock-art.webp";
 import viviArt from "../assets/vivi-art.webp";
@@ -148,7 +149,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   ace: { src: aceArt, objectPosition: "50% 50%" },
   sabo: { src: saboArt, objectPosition: "50% 50%" },
   law: { src: lawArt, objectPosition: "50% 50%" },
-  "law-awakened": { src: lawArt, objectPosition: "50% 50%" },
+  "law-awakened": { src: lawAwakenedArt, objectPosition: "50% 50%" },
   kidop: { src: kidopArt, objectPosition: "50% 50%" },
   hancock: { src: hancockArt, objectPosition: "50% 50%" },
   vivi: { src: viviArt, objectPosition: "50% 50%" },
