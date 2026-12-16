@@ -1970,7 +1970,9 @@ function SummonView({
               id="summon-name"
               {...FIELDS.generateCard.name}
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => { setName(e.target.value); if (nameError) setNameError(null); }}
+              aria-invalid={nameError ? true : undefined}
+              aria-describedby={nameError ? "summon-name-error" : undefined}
               onKeyDown={(e) => {
                 if (e.key === "Enter") submit();
               }}
@@ -2001,7 +2003,11 @@ function SummonView({
               }}
             />
           </div>
-          {nameError && <p className="mt-1 text-[12px] text-[#f28a8a]">{nameError}</p>}
+          {nameError && (
+            <p id="summon-name-error" role="alert" className="summon-name-error font-dot">
+              {nameError}
+            </p>
+          )}
           <div className="mt-2">
             <div className="flex gap-1.5" role="radiogroup" aria-label="サモンの種類">
               <button
