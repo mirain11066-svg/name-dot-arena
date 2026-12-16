@@ -525,18 +525,38 @@ export function butterfreeCard(name: string): GeneratedCard {
   };
 }
 
-// バタフリー（キョダイマックス）: item ダイキノコ
-// transforms バタフリー once per battle (form in
-// game.ts butterfreeGigantamaxForm, remaining HP
-// carries over). Spec pending player instruction
-// 2026-12-17 — stats/skills inherit the base card
-// until then. Art
-// embedded-art/butterfree-gigantamax-art.webp.
+// バタフリー（キョダイマックス） (fixed SR, player
+// spec 2026-12-17): ちょうちょポケモン, リーフ・サイコ,
+// HP1300 (pinned), こうげき36, すばやさ38. Ability
+// りんぷん: status ailments negated at 30%
+// (statusImmune), round-end heals whole ally side
+// 2% of max HP (battle.tsx). キョダイコワク 240
+// 遠単 サイコ, 毒30%; ダイワーム 120 遠全 リーフ
+// CT1, ねむけ30%. Also reached by item ダイキノコ
+// on バタフリー (form in game.ts
+// butterfreeGigantamaxForm, remaining HP carries
+// over). Art embedded-art/butterfree-gigantamax-art.webp.
 export function butterfreeGigantamaxCard(name: string): GeneratedCard {
   const base = butterfreeCard(name);
   return {
     ...base,
     name: "バタフリー（キョダイマックス）",
+    epithet: "ちょうちょポケモン",
+    elementId: "leaf",
+    subElementId: "psycho",
+    hp: 1300,
+    atk: 36,
+    spd: 38,
+    skill1Name: "キョダイコワク",
+    skill1Power: 240,
+    skill1Desc: "巨大な羽から放つ誘惑の鱗粉を遠距離から相手1体へ浴びせる。命中した相手に30%の確率で毒状態にする。",
+    skill1Element: "psycho",
+    skill2Name: "ダイワーム",
+    skill2Power: 120,
+    skill2Desc: "巨大な羽ばたきの衝撃を遠距離から敵全体へ放つ。命中した相手に30%の確率でねむけ状態にする。使った後は1ターン使えない。",
+    skill2Element: "leaf",
+    abilityName: "りんぷん",
+    abilityDesc: "状態異常を30%の確率で無効化する。ターン終了時、味方全体のHPを最大HPの2%回復する。",
     appearance: { ...base.appearance, species: "butterfree-gigantamax" },
   };
 }

@@ -6322,6 +6322,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "eternatus" && skillName === "ムゲンビーム") return 3;
   if (species === "machamp-gigantamax" && skillName === "キョダイシンゲキ") return 1;
   if (species === "machamp-gigantamax" && skillName === "ダイナックル") return 2;
+  if (species === "butterfree-gigantamax" && skillName === "ダイワーム") return 1;
   if (species === "eternatus-gigantamax" && skillName === "ムゲンダイビーム") return 2;
   if (species === "eternatus-gigantamax" && skillName === "ダイマックスほう・拡散") return 3;
   if (species === "kaido" && skillName === "雷鳴八卦") return 1;
@@ -6423,6 +6424,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "law-awakened" && skillName === "R・ROOM") return "遠";
   if (species === "eternatus" && (skillName === "ダイマックスほう" || skillName === "ムゲンビーム")) return "遠";
   if (species === "machamp-gigantamax" && (skillName === "キョダイシンゲキ" || skillName === "ダイナックル")) return "近";
+  if (species === "butterfree-gigantamax" && (skillName === "キョダイコワク" || skillName === "ダイワーム")) return "遠";
   if (species === "eternatus-gigantamax" && (skillName === "ムゲンダイビーム" || skillName === "ダイマックスほう・拡散")) return "遠";
   if (species === "kaido" && skillName === "雷鳴八卦") return "近";
   if (species === "kaido" && skillName === "熱息") return "遠";
@@ -6437,6 +6439,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
 }
 
 const ALL_TARGET_SKILL_NAMES = new Set([
+  "ダイワーム",
   "ダイナックル",
   "ムゲンビーム",
   "ダイマックスほう・拡散",
@@ -10274,19 +10277,38 @@ export function machampGigantamaxForm(f: Fighter): Fighter {
   };
 }
 
-// バタフリー（キョダイマックス） (fixed form,
-// 2026-12-17): item ダイキノコ transforms バタフリー
-// once per battle (battle.tsx applyItemEffect);
-// remaining HP carries over, cannot revert. Spec
-// pending player instruction — stats/skills inherit
-// the base card until then. Art
+// バタフリー（キョダイマックス） (fixed form, player
+// spec 2026-12-17): 【SR】 item ダイキノコ transforms
+// バタフリー once per battle (battle.tsx
+// applyItemEffect); remaining HP carries over, cannot
+// revert. ちょうちょポケモン, リーフ・サイコ,
+// こうげき36, すばやさ38. Ability りんぷん: status
+// ailments negated at 30%, round-end heals whole ally
+// side 2% of max HP. キョダイコワク （遠・単・サイコ,
+// 240, 毒30%); ダイワーム （遠・全体・リーフ, 120,
+// CT1, ねむけ30%). Art
 // embedded-art/butterfree-gigantamax-art.webp.
 export function butterfreeGigantamaxForm(f: Fighter): Fighter {
   return {
     ...f,
     artUrl: null,
     name: "バタフリー（キョダイマックス）",
+    epithet: "ちょうちょポケモン",
+    elementId: "leaf",
+    subElementId: "psycho",
     hp: f.hp,
+    atk: 36,
+    spd: 38,
+    skill1Name: "キョダイコワク",
+    skill1Power: 240,
+    skill1Desc: "巨大な羽から放つ誘惑の鱗粉を遠距離から相手1体へ浴びせる。命中した相手に30%の確率で毒状態にする。",
+    skill1Element: "psycho",
+    skill2Name: "ダイワーム",
+    skill2Power: 120,
+    skill2Desc: "巨大な羽ばたきの衝撃を遠距離から敵全体へ放つ。命中した相手に30%の確率でねむけ状態にする。使った後は1ターン使えない。",
+    skill2Element: "leaf",
+    abilityName: "りんぷん",
+    abilityDesc: "状態異常を30%の確率で無効化する。ターン終了時、味方全体のHPを最大HPの2%回復する。",
     appearance: { ...f.appearance, species: "butterfree-gigantamax" },
   };
 }
