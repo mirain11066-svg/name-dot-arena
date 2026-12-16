@@ -58,7 +58,7 @@ export function shikamaruCard(name: string): GeneratedCard {
   // （遠・単・ダークネス, 230, CT1) drops こうげき 1 stage.
   return extraFixedCard("奈良シカマル", { epithet: "木ノ葉の頭脳派忍者", classId: "hero", elementId: "dark", subElementId: null, hp: 900, atk: 32, spd: 40, form: "humanoid", species: "shikamaru", skin: "#ffe0d0", hair: "#1a1a22", primary: "#3a4a2a", secondary: "#ffffff", accent: "#3a4a2a", s1: ["影真似の術", 180, "dark"], d1: "影を伸ばして相手の影とつなぎ、遠距離から相手1体を攻撃する。相手のすばやさを1段階低下させる。", s2: ["影首縛りの術", 230, "dark"], d2: "影の手を相手の首へ伸ばし、遠距離から相手1体を締め上げる。相手のこうげきを1段階低下させる。使った後は1ターン使えない。", ab: ["天才的な頭脳", "相手の攻撃を受ける前に、30%の確率でその攻撃のダメージを30%軽減する。"] });
 }
-export const CHOJI_NAMES = ["秋道チョウジ", "チョウジ", "Choji Akimichi", "Choji"];
+export const CHOJI_NAMES = ["秋道チョウジ", "チョウジ", "あきみちちょうじ", "Choji Akimichi", "Choji"];
 export function chojiCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "食いしん坊の蝶", classId: "hero", elementId: "battle", subElementId: "earth", hp: 175, atk: 30, spd: 18, form: "humanoid", species: "choji", skin: "#ffe0d0", hair: "#6b4a2a", primary: "#8a2a2a", secondary: "#ffffff", accent: "#8a2a2a", s1: ["肉弾戦車", 240, "battle"], s2: ["蝶チョウジモード", 250, "battle"] });
 }
