@@ -8,6 +8,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties
 import QRCode from "react-qr-code";
 import { FULL_CARD_ART, ITEM_ART, type Appearance } from "./sprite";
 import megaMark from "./assets/mega-mark.webp";
+import daikinokoArt from "./assets/daikinoko-art.webp";
 import {
 CLASS_NAMES,
 ELEMENT_COLORS,
@@ -2745,6 +2746,23 @@ export function CardView({
             itself. ゲッコウガ's 合体 button rides in the
             same left column, directly under its メガ
             button, so the two stack and never overlap. */}
+        {((fighter.appearance as Appearance).species === "eternatus" || (fighter.appearance as Appearance).species === "eternatus-gigantamax") && (
+          <img
+            src={daikinokoArt}
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute"
+            style={{
+              zIndex: 6,
+              left: compact ? 2 : 7,
+              bottom: compact ? 2 : 7,
+              width: compact ? "24%" : 36,
+              height: "auto",
+              borderRadius: 8,
+              filter: "drop-shadow(0 1px 3px rgba(0,0,0,0.65))",
+            }}
+          />
+        )}
         {isMegaFormSpecies((fighter.appearance as Appearance).species) && (
           <img
             src={megaMark}

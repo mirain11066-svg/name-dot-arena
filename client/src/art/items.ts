@@ -92,6 +92,7 @@ import floettiteArt from "../assets/floettite-art.webp";
 import malamariteArt from "../assets/malamarite-art.webp";
 import kangaskhaniteArt from "../assets/kangaskhanite-art.webp";
 import slowbroniteArt from "../assets/slowbronite-art.webp";
+import daikinokoArt from "../assets/daikinoko-art.webp";
 import legendplateArt from "../assets/legendplate-art.webp";
 import evioliteArt from "../assets/eviolite-art.webp";
 import focussashArt from "../assets/focussash-art.webp";
@@ -189,6 +190,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   "カラマネナイト": { src: malamariteArt, objectPosition: "50% 50%" },
   "ガルーラナイト": { src: kangaskhaniteArt, objectPosition: "50% 50%" },
   "ヤドランナイト": { src: slowbroniteArt, objectPosition: "50% 50%" },
+  "ダイキノコ": { src: daikinokoArt, objectPosition: "50% 50%" },
   "レジェンドプレート": { src: legendplateArt, objectPosition: "50% 50%" },
   "しんかのきせき": { src: evioliteArt, objectPosition: "50% 50%" },
   "きあいのタスキ": { src: focussashArt, objectPosition: "50% 50%" },
