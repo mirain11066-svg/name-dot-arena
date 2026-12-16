@@ -633,7 +633,7 @@ export const YASOPP_NAMES = ["ヤソップ", "Yasopp"];
 export function yasoppCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "追撃者ヤソップ", classId: "assassin", elementId: "battle", subElementId: "normal", hp: 170, atk: 30, spd: 28, form: "humanoid", species: "yasopp", skin: "#ffe0d0", hair: "#2a2018", primary: "#6b4a2a", secondary: "#ffffff", accent: "#6b4a2a", s1: ["百発百中の狙撃", 250, "battle"], s2: ["追撃の弾丸", 220, "battle"] });
 }
-export const KAIDO_NAMES = ["カイドウ", "Kaido"];
+export const KAIDO_NAMES = ["カイドウ", "かいどう", "Kaido"];
 export function kaidoCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "百獣のカイドウ", classId: "monster", elementId: "dragon", subElementId: "thunder", hp: 195, atk: 38, spd: 24, form: "dragon", species: "kaido", skin: "#ffe0d0", hair: "#2a2018", primary: "#5e2a8a", secondary: "#ffffff", accent: "#5e2a8a", s1: ["雷鳴八卦", 280, "dragon"], s2: ["龍の熱息", 260, "flame"] });
 }
