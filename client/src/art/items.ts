@@ -2,6 +2,7 @@
 // 絵データは作品ごとにこのファイルへ分けてある。対戦・
 // コレクションでは art/index.ts が全作品を読み込む。
 import dnasplicersArt from "../assets/dnasplicers-art.webp";
+import daikinokoArt from "../assets/daikinoko-art.webp";
 import lizardnitexArt from "../assets/lizardnitex-art.webp";
 import blastoisiniteArt from "../assets/blastoisinite-art.webp";
 import venusauriteArt from "../assets/venusaurite-art.webp";
@@ -193,4 +194,5 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   "しんかのきせき": { src: evioliteArt, objectPosition: "50% 50%" },
   "きあいのタスキ": { src: focussashArt, objectPosition: "50% 50%" },
   "リザードナイトY": { src: lizardniteyArt, objectPosition: "50% 50%" },
+  "ダイキノコ": { src: daikinokoArt, objectPosition: "50% 50%" },
 };
