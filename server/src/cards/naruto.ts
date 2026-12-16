@@ -47,9 +47,9 @@ export const KAKASHI_NAMES = ["はたけカカシ", "カカシ", "Kakashi Hatake
 export function kakashiCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "コピー忍者", classId: "hero", elementId: "thunder", subElementId: "normal", hp: 172, atk: 33, spd: 31, form: "humanoid", species: "kakashi", skin: "#ffe0d0", hair: "#c0c8d4", primary: "#2a4d5e", secondary: "#ffffff", accent: "#2a4d5e", s1: ["雷切", 260, "thunder"], s2: ["神威", 270, "dark"] });
 }
-export const SHIKAMARU_NAMES = ["奈良シカマル", "シカマル", "Shikamaru Nara", "Shikamaru"];
+export const SHIKAMARU_NAMES = ["奈良シカマル", "ならしかまる", "シカマル", "Shikamaru Nara", "Shikamaru"];
 export function shikamaruCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "影の策士", classId: "hero", elementId: "dark", subElementId: "normal", hp: 150, atk: 26, spd: 24, form: "humanoid", species: "shikamaru", skin: "#ffe0d0", hair: "#1a1a22", primary: "#3a4a2a", secondary: "#ffffff", accent: "#3a4a2a", s1: ["影縫い", 230, "dark"], s2: ["影寄せの術", 200, "dark"] });
+  return extraFixedCard("奈良シカマル", { epithet: "影の策士", classId: "hero", elementId: "dark", subElementId: "normal", hp: 150, atk: 26, spd: 24, form: "humanoid", species: "shikamaru", skin: "#ffe0d0", hair: "#1a1a22", primary: "#3a4a2a", secondary: "#ffffff", accent: "#3a4a2a", s1: ["影縫い", 230, "dark"], s2: ["影寄せの術", 200, "dark"] });
 }
 export const CHOJI_NAMES = ["秋道チョウジ", "チョウジ", "Choji Akimichi", "Choji"];
 export function chojiCard(name: string): GeneratedCard {
