@@ -125,7 +125,13 @@ export function saboCard(name: string): GeneratedCard {
 }
 export const LAW_NAMES = ["トラファルガー・ロー", "とらふぁるがーろー", "トラファルガーロー", "ロー（ONE PIECE）", "ロー", "Law", "Trafalgar Law"];
 export function lawCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "死の外科医", classId: "swordsman", elementId: "faker", subElementId: "dark", hp: 170, atk: 32, spd: 29, form: "humanoid", species: "law", skin: "#ffe0d0", hair: "#2a2018", primary: "#f4c92f", secondary: "#ffffff", accent: "#f4c92f", s1: ["ROOM・シャンブルズ", 250, "faker"], s2: ["ガンマナイフ", 240, "dark"] });
+  // トラファルガー・ロー (fixed SSR, player spec
+  // 2026-12-17): 死の外科医, サイコ・メタル, HP 970
+  // (pinned), こうげき42, すばやさ44. Ability
+  // オペオペの実・覚醒: each hit gains 解析, at 3 he
+  // transforms into 覚醒形態 once (battle.tsx; form in
+  // game.ts lawAwakenedForm). Art embedded-art/law-art.webp.
+  return extraFixedCard("トラファルガー・ロー", { epithet: "死の外科医", classId: "swordsman", elementId: "psycho", subElementId: "metal", hp: 970, atk: 42, spd: 44, form: "humanoid", species: "law", skin: "#e8b88a", hair: "#1a1a22", primary: "#3a2a1a", secondary: "#ffffff", accent: "#7cc7ff", s1: ["ガンマナイフ", 250, "psycho"], d1: "ROOMの中でガンマナイフを近距離から相手1体に突き立てる。30%の確率で相手を封印状態にする。", s2: ["シャンブルズ", 0, "psycho"], d2: "ROOMの中で位置を入れ替え、遠距離から相手1体のすばやさを1段階低下させて拘束状態にする。使った後は2ターン使えない。", ab: ["オペオペの実・覚醒", "攻撃が命中するごとに「解析」を1つ得る。解析が3つ溜まると、1試合に1回だけ覚醒形態に変身する。残りHPを引き継ぎ、戻ることはできない。"] });
 }
 export const KIDOP_NAMES = ["ユースタス・キッド", "キッド", "Eustass Kid", "Kid"];
 export function kidopCard(name: string): GeneratedCard {

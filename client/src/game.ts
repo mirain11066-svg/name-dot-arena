@@ -6315,6 +6315,9 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "kaido-seiryu" && skillName === "火龍大炬") return 2;
   if (species === "kaido-seiryu" && skillName === "壊風") return 3;
   if (species === "pica" && skillName === "地形操作") return 3;
+  if (species === "law" && skillName === "シャンブルズ") return 2;
+  if (species === "law-awakened" && skillName === "K・ROOM") return 1;
+  if (species === "law-awakened" && skillName === "R・ROOM") return 3;
   if (species === "kaido" && skillName === "雷鳴八卦") return 1;
   if (species === "kaido" && skillName === "熱息") return 3;
   if (species === "kaido-seiryu" && skillName === "火龍大炬") return 2;
@@ -6408,6 +6411,10 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "kaido-seiryu" && skillName === "壊風") return "遠";
   if (species === "pica" && skillName === "巨人の拳") return "近";
   if (species === "pica" && skillName === "地形操作") return "近";
+  if (species === "law" && skillName === "ガンマナイフ") return "近";
+  if (species === "law" && skillName === "シャンブルズ") return "遠";
+  if (species === "law-awakened" && skillName === "K・ROOM") return "近";
+  if (species === "law-awakened" && skillName === "R・ROOM") return "遠";
   if (species === "kaido" && skillName === "雷鳴八卦") return "近";
   if (species === "kaido" && skillName === "熱息") return "遠";
   if (species === "kaido-seiryu" && skillName === "火龍大炬") return "近";
@@ -6421,6 +6428,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
 }
 
 const ALL_TARGET_SKILL_NAMES = new Set([
+  "R・ROOM",
   "地形操作",
   "熱息",
   "壊風",
@@ -9281,6 +9289,8 @@ export const SKILL_RUBY: Record<string, string> = {
   "石の体": "いしのからだ",
   "巨人の拳": "きょじんのこぶし",
   "地形操作": "ちけいそうさ",
+  "オペオペの実・覚醒": "おぺおぺのみ・かくせい",
+  "覚醒したROOM": "かくせいしたるーむ",
 };
 // Card-name ruby readings (player spec 2026-12-16).
 export const NAME_RUBY: Record<string, string> = {
@@ -9315,6 +9325,7 @@ export const NAME_RUBY: Record<string, string> = {
    "ヤマト（人獣型）": "ヤマト（じんじゅうがた）",
   "カイドウ（青龍形態）": "カイドウ（せいりゅうけいたい）",
   "ピーカ（巨大石像）": "ピーカ（きょだいせきぞう）",
+  "トラファルガー・ロー（覚醒形態）": "トラファルガー・ロー（かくせいけいたい）",
   "赤砂のサソリ": "あかすなのさそり",
   "角都": "かくず",
   "猿飛ヒルゼン": "さるとび ひるぜん",
@@ -10134,6 +10145,42 @@ export function kaidoSeiryuForm(f: Fighter): Fighter {
     abilityName: "龍の鱗",
     abilityDesc: "変身中、受けるダメージが25%軽減される。ターン終了時、最大HPの3%を回復する。",
     appearance: { ...f.appearance, species: "kaido-seiryu" },
+  };
+}
+
+// トラファルガー・ロー（覚醒形態） (fixed form, player
+// spec 2026-12-17): 【SSR・変身後・対戦中のみ】 —
+// オペオペの実・覚醒 transforms ロー once per battle
+// when 解析 reaches 3 (battle.tsx); HP carries over,
+// cannot revert. ハートの海賊団船長, サイコ・エレキ,
+// こうげき47, すばやさ46. Ability 覚醒したROOM:
+// damage dealt +20% (calcDamage), hits dispel raised
+// stages at 30%. K・ROOM （近・単・サイコ, 280, CT1,
+// 30%麻痺); R・ROOM （遠・全体・サイコ, 140, CT3,
+// 30%封印). Art: instruction pending — species
+// law-awakened currently maps to the base art.
+export function lawAwakenedForm(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "トラファルガー・ロー（覚醒形態）",
+    epithet: "ハートの海賊団船長",
+    elementId: "psycho",
+    subElementId: "thunder",
+    hp: f.hp,
+    atk: 47,
+    spd: 46,
+    skill1Name: "K・ROOM",
+    skill1Power: 280,
+    skill1Desc: "覚醒したROOMを刀に纏わせ、近距離から相手1体を斬り裂く。30%の確率で相手を麻痺状態にする。使った後は1ターン使えない。",
+    skill1Element: "psycho",
+    skill2Name: "R・ROOM",
+    skill2Power: 140,
+    skill2Desc: "巨大なROOMを遠距離から敵全体へ展開する。30%の確率で相手を封印状態にする。使った後は3ターン使えない。",
+    skill2Element: "psycho",
+    abilityName: "覚醒したROOM",
+    abilityDesc: "変身中、自分の与えるダメージが20%上昇する。攻撃が命中した時、30%の確率で相手の能力上昇を解除する。",
+    appearance: { ...f.appearance, species: "law-awakened" },
   };
 }
 
