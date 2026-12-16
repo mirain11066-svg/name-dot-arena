@@ -6740,6 +6740,7 @@ function remapHpForBalance(card) {
   // HP pinned exactly as specified, above the normal
   // 800-1100 band.
   const GMAX_HP_PIN = {
+    "eternatus-gigantamax": 2700,
     "machamp-gigantamax": 1400,
     "butterfree-gigantamax": 1300,
     "charizard-gigantamax": 1350,
