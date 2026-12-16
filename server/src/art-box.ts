@@ -285,9 +285,9 @@ export function artBoxScore(entry: ArtBoxEntry, card: ArtBoxCardLike): number {
 
   if (entry.gender !== "neutral") {
     if (FEMALE_HINTS.some((h) => card.name.includes(h))) {
-      score += entry.gender === "female" ? 12 : -12;
+      score += entry.gender === "female" ? 12 : -60;
     } else if (MALE_HINTS.some((h) => card.name.includes(h))) {
-      score += entry.gender === "male" ? 12 : -12;
+      score += entry.gender === "male" ? 12 : -60;
     }
   }
 
@@ -318,7 +318,16 @@ export function pickArtBoxEntry(
       best = entry;
     }
   }
-  return bestScore >= 62 ? best : null;
+  if (!best || bestScore < 62) return null;
+  // Element + form alone (50 + 30) is not a likeness: a
+  // princess knight must not come out as an old alchemist
+  // just because both are normal-element humanoids. Require
+  // motif keyword evidence in the name/epithet, or an
+  // overwhelming score, otherwise generate a real picture.
+  const keywordHit = best.keywords.some(
+    (kw) => card.name.includes(kw) || (card.epithet?.includes(kw) ?? false),
+  );
+  return keywordHit || bestScore >= 105 ? best : null;
 }
 
 export function artBoxRemaining(usedIds: ReadonlySet<string>): number {
