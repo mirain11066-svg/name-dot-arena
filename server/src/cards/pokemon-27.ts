@@ -47,18 +47,38 @@ export function kinglerCard(name: string): GeneratedCard {
   };
 }
 
-// キングラー（キョダイマックス）: item ダイキノコ
-// transforms キングラー once per battle (form in
-// game.ts kinglerGigantamaxForm, remaining HP
-// carries over). Spec pending player instruction
-// 2026-12-17 — stats/skills inherit the base card
-// until then. Art
+// キングラー（キョダイマックス） (fixed SR, player
+// spec 2026-12-17): はさみポケモン, ウォータ・メタル,
+// HP1320 (pinned), こうげき40, すばやさ34. Ability
+// かいりきバサミ: こうげき stage never drops
+// (changeStage), hits raise こうげき 1 stage at 30%
+// (battle.tsx). キョダイホウマツ 250 近単 ウォータ,
+// すばやさ-1 30%; ダイストリーム 130 遠全 ウォータ
+// CT2, 拘束30%. Also reached by item ダイキノコ on
+// キングラー (form in game.ts kinglerGigantamaxForm,
+// remaining HP carries over). Art
 // embedded-art/kingler-gigantamax-art.webp.
 export function kinglerGigantamaxCard(name: string): GeneratedCard {
   const base = kinglerCard(name);
   return {
     ...base,
     name: "キングラー（キョダイマックス）",
+    epithet: "はさみポケモン",
+    elementId: "water",
+    subElementId: "metal",
+    hp: 1320,
+    atk: 40,
+    spd: 34,
+    skill1Name: "キョダイホウマツ",
+    skill1Power: 250,
+    skill1Desc: "巨大な泡をまとったハサミを近距離から相手1体へ叩きつける。命中した相手のすばやさを30%の確率で1段階低下させる。",
+    skill1Element: "water",
+    skill2Name: "ダイストリーム",
+    skill2Power: 130,
+    skill2Desc: "巨大な渦潮を遠距離から敵全体へ放つ。命中した相手に30%の確率で拘束状態にする。使った後は2ターン使えない。",
+    skill2Element: "water",
+    abilityName: "かいりきバサミ",
+    abilityDesc: "こうげきを下げる効果を受けない。攻撃が命中した時、30%の確率で自分のこうげきが1段階上がる。",
     appearance: { ...base.appearance, species: "kingler-gigantamax" },
   };
 }

@@ -6326,6 +6326,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "charizard-gigantamax" && skillName === "ダイバーン") return 2;
   if (species === "blastoise-gigantamax" && skillName === "ダイストリーム") return 2;
   if (species === "venusaur-gigantamax" && skillName === "ダイソウゲン") return 2;
+  if (species === "kingler-gigantamax" && skillName === "ダイストリーム") return 2;
   if (species === "eternatus-gigantamax" && skillName === "ムゲンダイビーム") return 2;
   if (species === "eternatus-gigantamax" && skillName === "ダイマックスほう・拡散") return 3;
   if (species === "kaido" && skillName === "雷鳴八卦") return 1;
@@ -6431,6 +6432,8 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "charizard-gigantamax" && (skillName === "キョダイゴクエン" || skillName === "ダイバーン")) return "遠";
   if (species === "blastoise-gigantamax" && (skillName === "キョダイホウゲキ" || skillName === "ダイストリーム")) return "遠";
   if (species === "venusaur-gigantamax" && (skillName === "キョダイベンタツ" || skillName === "ダイソウゲン")) return "遠";
+  if (species === "kingler-gigantamax" && skillName === "キョダイホウマツ") return "近";
+  if (species === "kingler-gigantamax" && skillName === "ダイストリーム") return "遠";
   if (species === "eternatus-gigantamax" && (skillName === "ムゲンダイビーム" || skillName === "ダイマックスほう・拡散")) return "遠";
   if (species === "kaido" && skillName === "雷鳴八卦") return "近";
   if (species === "kaido" && skillName === "熱息") return "遠";
@@ -10429,19 +10432,38 @@ export function venusaurGigantamaxForm(f: Fighter): Fighter {
   };
 }
 
-// キングラー（キョダイマックス） (fixed form,
-// 2026-12-17): item ダイキノコ transforms キングラー
-// once per battle (battle.tsx applyItemEffect);
-// remaining HP carries over, cannot revert. Spec
-// pending player instruction — stats/skills inherit
-// the base card until then. Art
+// キングラー（キョダイマックス） (fixed form, player
+// spec 2026-12-17): 【SR】 item ダイキノコ transforms
+// キングラー once per battle (battle.tsx
+// applyItemEffect); remaining HP carries over, cannot
+// revert. はさみポケモン, ウォータ・メタル,
+// こうげき40, すばやさ34. Ability かいりきバサミ:
+// こうげき stage never drops, hits raise こうげき
+// 1 stage at 30%. キョダイホウマツ （近・単・
+// ウォータ, 250, すばやさ-1 30%); ダイストリーム
+// （遠・全体・ウォータ, 130, CT2, 拘束30%). Art
 // embedded-art/kingler-gigantamax-art.webp.
 export function kinglerGigantamaxForm(f: Fighter): Fighter {
   return {
     ...f,
     artUrl: null,
     name: "キングラー（キョダイマックス）",
+    epithet: "はさみポケモン",
+    elementId: "water",
+    subElementId: "metal",
     hp: f.hp,
+    atk: 40,
+    spd: 34,
+    skill1Name: "キョダイホウマツ",
+    skill1Power: 250,
+    skill1Desc: "巨大な泡をまとったハサミを近距離から相手1体へ叩きつける。命中した相手のすばやさを30%の確率で1段階低下させる。",
+    skill1Element: "water",
+    skill2Name: "ダイストリーム",
+    skill2Power: 130,
+    skill2Desc: "巨大な渦潮を遠距離から敵全体へ放つ。命中した相手に30%の確率で拘束状態にする。使った後は2ターン使えない。",
+    skill2Element: "water",
+    abilityName: "かいりきバサミ",
+    abilityDesc: "こうげきを下げる効果を受けない。攻撃が命中した時、30%の確率で自分のこうげきが1段階上がる。",
     appearance: { ...f.appearance, species: "kingler-gigantamax" },
   };
 }
