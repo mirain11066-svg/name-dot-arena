@@ -215,7 +215,7 @@ NARUTO_NAMES, NEJI_NAMES, OBITO_NAMES, OROCHIMARU_NAMES, PAIN_NAMES, PAKURA_NAME
 RAIKAGE_NAMES, RASA_NAMES, SAIKEN_NAMES, SAI_NAMES, SAKURA_NAMES, SASORI_NAMES, SASUKE_NAMES,
 SHIBI_NAMES, SHIKAKU_NAMES, SHIKAMARU_NAMES, SHINO_NAMES, SHISUI_NAMES, SHIZUNE_NAMES,
 SHUKAKU_NAMES, SUIGETSU_NAMES, TEMARI_NAMES, TENTEN_NAMES, TERRYBOGARD_NAMES, TEUCHI_NAMES,
-THIRDRAIKAGE_NAMES, TOBIRAMA_NAMES, TSUNADE_NAMES, UDON_NAMES, YAMATO_NARUTO_NAMES,
+THIRDRAIKAGE_NAMES, TOBI_NAMES, TOBIRAMA_NAMES, TSUNADE_NAMES, UDON_NAMES, YAMATO_NARUTO_NAMES,
 YASHAMARU_NAMES, YUGAO_NAMES, ZABUZA_NAMES, ZETSU_NAMES, ankoCard, ashuraCard, asumaCard,
 ayameCard, chiyoCard, chojiCard, chojuroCard, chomeiCard, chouzaCard, danCard, danzoCard,
 daruiCard, deidaraCard, ebisuCard, fugakuCard, gaaraCard, gaiCard, gengetsuCard, genmaNarutoCard,
@@ -229,7 +229,7 @@ minatoCard, miraiCard, mitoNarutoCard, moegiCard, muCard, nagatoCard, narutoCard
 obitoCard, orochimaruCard, painCard, pakuraCard, raidoCard, raikageCard, rasaCard, saiCard,
 saikenCard, sakuraCard, sasoriCard, sasukeCard, shibiCard, shikakuCard, shikamaruCard, shinoCard,
 shisuiCard, shizuneCard, shukakuCard, suigetsuCard, temariCard, tentenCard, terrybogardCard,
-teuchiCard, thirdraikageCard, tobiramaCard, tsunadeCard, udonCard, yamatoNarutoCard,
+teuchiCard, thirdraikageCard, tobiCard, tobiramaCard, tsunadeCard, udonCard, yamatoNarutoCard,
 yashamaruCard, yugaoCard, zabuzaCard, zetsuCard
 } from "./naruto";
 import {
@@ -999,6 +999,8 @@ export function generateSeriesBatchCard(name) {
     return nagatoCard(name);
   if (OBITO_NAMES.includes(name))
     return obitoCard(name);
+  if (TOBI_NAMES.includes(name))
+    return tobiCard(name);
   if (ZETSU_NAMES.includes(name))
     return zetsuCard(name);
   if (MADARA_NAMES.includes(name))

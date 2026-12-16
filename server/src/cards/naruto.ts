@@ -290,6 +290,12 @@ export const OBITO_NAMES = ["うちはオビト", "オビト", "Obito Uchiha", "
 export function obitoCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "仮面の男", classId: "hero", elementId: "dark", subElementId: "flame", hp: 175, atk: 34, spd: 31, form: "humanoid", species: "obito", skin: "#ffe0d0", hair: "#1a1a22", primary: "#5e2a8a", secondary: "#ffffff", accent: "#5e2a8a", s1: ["神威", 270, "dark"], s2: ["爆風乱舞", 250, "flame"] });
 }
+export const TOBI_NAMES = ["トビ", "とび（NARUTO）", "トビ（NARUTO）", "Tobi"];
+export function tobiCard(name: string): GeneratedCard {
+  // トビ (fixed card, art replaced 2026-12-16; spec
+  // pending): 暁の新人 persona of うちはオビト.
+  return extraFixedCard("トビ", { epithet: "暁の新人", classId: "hero", elementId: "dark", subElementId: "flame", hp: 175, atk: 34, spd: 31, form: "humanoid", species: "tobi", skin: "#ffe0d0", hair: "#1a1a22", primary: "#23232e", secondary: "#ffffff", accent: "#e8862a", s1: ["神威", 270, "dark"], s2: ["火遁・爆風乱舞", 250, "flame"] });
+}
 export const ZETSU_NAMES = ["ゼツ", "Zetsu"];
 export function zetsuCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "暁の情報屋", classId: "monster", elementId: "earth", subElementId: "dark", hp: 178, atk: 28, spd: 26, form: "humanoid", species: "zetsu", skin: "#ffe0d0", hair: "#2e7d32", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["木遁・胞子の術", 220, "earth"], s2: ["変身の術", 200, "faker"] });
