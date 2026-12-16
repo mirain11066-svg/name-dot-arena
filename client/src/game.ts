@@ -12323,14 +12323,14 @@ export function inteleonGigantamaxForm(f: Fighter): Fighter {
 }
 
 // アーマーガア（キョダイマックス） (fixed form, spec
-// pending 2026-12-17): item ダイキノコ transforms
+// spec 2026-12-17): 【SSR】 item ダイキノコ transforms
 // アーマーガア once per battle (battle.tsx
 // applyItemEffect); remaining HP carries over, cannot
-// revert. カラスポケモン, ウィンド・メタル, こうげき42,
-// すばやさ34. Ability ミラーアーマー: 被ダメ15%軽減.
-// キョダイフウゲキ（遠・単・ウィンド, 260, すばやさ-1
-// 30%); ダイジェット（遠・全体・ウィンド, 140, CT2,
-// こうげき-1 30%).
+// revert. カラスポケモン, メタル・ウィンド, こうげき41,
+// すばやさ36. Ability ミラーアーマー: 能力低下を跳ね返す.
+// キョダイフウゲキ（遠・単・ウィンド, 260, 能力上昇解除);
+// ダイジェット（遠・全体・ウィンド, 140, CT2,
+// すばやさ-1 30%).
 // Art embedded-art/corviknight-gigantamax-art.webp.
 export function corviknightGigantamaxForm(f: Fighter): Fighter {
   return {
@@ -12338,21 +12338,21 @@ export function corviknightGigantamaxForm(f: Fighter): Fighter {
     artUrl: null,
     name: "アーマーガア（キョダイマックス）",
     epithet: "カラスポケモン",
-    elementId: "wind",
-    subElementId: "metal",
+    elementId: "metal",
+    subElementId: "wind",
     hp: f.hp,
-    atk: 42,
-    spd: 34,
+    atk: 41,
+    spd: 36,
     skill1Name: "キョダイフウゲキ",
     skill1Power: 260,
-    skill1Desc: "巨大な翼から遠距離で相手1体へ暴風を放つ。命中した相手のすばやさを30%の確率で1段階低下させる。",
+    skill1Desc: "巨大な翼から遠距離で相手1体へ暴風を放つ。命中した相手の能力上昇を解除する。",
     skill1Element: "wind",
     skill2Name: "ダイジェット",
     skill2Power: 140,
-    skill2Desc: "旋風を遠距離から敵全体へ放つ。命中した相手のこうげきを30%の確率で1段階低下させる。使った後は2ターン使えない。",
+    skill2Desc: "旋風を遠距離から敵全体へ放つ。命中した相手のすばやさを30%の確率で1段階低下させる。使った後は2ターン使えない。",
     skill2Element: "wind",
     abilityName: "ミラーアーマー",
-    abilityDesc: "攻撃を受けた時、被ダメを15%軽減する。",
+    abilityDesc: "能力低下効果を相手に跳ね返す。",
     appearance: { ...f.appearance, species: "corviknight-gigantamax" },
   };
 }

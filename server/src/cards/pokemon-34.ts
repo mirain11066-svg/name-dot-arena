@@ -593,13 +593,13 @@ export function corviknightCard(name) {
     scene: { bgTop: "#0d3d33", bgBottom: "#051713", pattern: "aurora", effect: "leaves", effectColor: "#5ad2c8" }
   };
 }
-// アーマーガア（キョダイマックス） (fixed form, spec
-// pending 2026-12-17): カラスポケモン, ウィンド・メタル,
-// HP1350 (pinned in remapHpForBalance), こうげき42,
-// すばやさ34. Ability ミラーアーマー: 被ダメ15%軽減
-// (battle.tsx). キョダイフウゲキ 260 遠単 ウィンド,
-// すばやさ-1 30%; ダイジェット 140 遠全 ウィンド CT2,
-// こうげき-1 30%. Also reached by item ダイキノコ on
+// アーマーガア（キョダイマックス） (fixed SSR, player
+// spec 2026-12-17): カラスポケモン, メタル・ウィンド,
+// HP1350 (pinned in remapHpForBalance), こうげき41,
+// すばやさ36. Ability ミラーアーマー: 能力低下を相手に
+// 跳ね返す (battle.tsx changeStage + rider reflection).
+// キョダイフウゲキ 260 遠単 ウィンド, 能力上昇解除;
+// ダイジェット 140 遠全 ウィンド CT2, すばやさ-1 30%. Also reached by item ダイキノコ on
 // アーマーガア (form in game.ts corviknightGigantamaxForm,
 // remaining HP carries over).
 // Art embedded-art/corviknight-gigantamax-art.webp.
@@ -609,21 +609,21 @@ export function corviknightGigantamaxCard(name) {
     ...base,
     name: "アーマーガア（キョダイマックス）",
     epithet: "カラスポケモン",
-    elementId: "wind",
-    subElementId: "metal",
+    elementId: "metal",
+    subElementId: "wind",
     hp: 1350,
-    atk: 42,
-    spd: 34,
+    atk: 41,
+    spd: 36,
     skill1Name: "キョダイフウゲキ",
     skill1Power: 260,
-    skill1Desc: "巨大な翼から遠距離で相手1体へ暴風を放つ。命中した相手のすばやさを30%の確率で1段階低下させる。",
+    skill1Desc: "巨大な翼から遠距離で相手1体へ暴風を放つ。命中した相手の能力上昇を解除する。",
     skill1Element: "wind",
     skill2Name: "ダイジェット",
     skill2Power: 140,
-    skill2Desc: "旋風を遠距離から敵全体へ放つ。命中した相手のこうげきを30%の確率で1段階低下させる。使った後は2ターン使えない。",
+    skill2Desc: "旋風を遠距離から敵全体へ放つ。命中した相手のすばやさを30%の確率で1段階低下させる。使った後は2ターン使えない。",
     skill2Element: "wind",
     abilityName: "ミラーアーマー",
-    abilityDesc: "攻撃を受けた時、被ダメを15%軽減する。",
+    abilityDesc: "能力低下効果を相手に跳ね返す。",
     appearance: { ...base.appearance, species: "corviknight-gigantamax" },
   };
 }
