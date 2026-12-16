@@ -255,9 +255,14 @@ export const HIRUZEN_NAMES = ["猿飛ヒルゼン", "ヒルゼン", "Hiruzen Sar
 export function hiruzenCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "三代目火影", classId: "hero", elementId: "earth", subElementId: "flame", hp: 170, atk: 33, spd: 26, form: "humanoid", species: "hiruzen", skin: "#ffe0d0", hair: "#e8e2d0", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["土遁・土龍弾", 240, "earth"], s2: ["屍鬼封尽", 290, "dark"] });
 }
-export const MINATO_NAMES = ["波風ミナト", "ミナト", "Minato Namikaze", "Minato"];
+export const MINATO_NAMES = ["波風ミナト", "ミナト", "みなと", "なみかぜミナト", "四代目火影", "Minato Namikaze", "Minato"];
 export function minatoCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "黄色い閃光", classId: "hero", elementId: "thunder", subElementId: "wind", hp: 180, atk: 35, spd: 38, form: "humanoid", species: "minato", skin: "#ffe0d0", hair: "#f4c92f", primary: "#ffffff", secondary: "#ffffff", accent: "#ffffff", s1: ["飛雷神の術", 270, "thunder"], s2: ["螺旋丸", 250, "battle"] });
+  // 波風ミナト (fixed UR, player spec 2026-12-16): 二つ名
+  // 木ノ葉の黄色い閃光, ウィンド, HP 950 (pinned in
+  // remapHpForBalance), こうげき 44, すばやさ 50.
+  // Ability 飛雷神の術: first attack taken deals 30% less
+  // and raises すばやさ 1 stage (battle.tsx). 二の段 CT3.
+  return extraFixedCard("波風ミナト", { epithet: "木ノ葉の黄色い閃光", classId: "hero", elementId: "wind", subElementId: null, hp: 950, atk: 44, spd: 50, form: "humanoid", species: "minato", skin: "#ffe0d0", hair: "#f4c92f", primary: "#ffffff", secondary: "#ffffff", accent: "#c03a2a", s1: ["光輪冷菓発起旋毛自来也双式ノ丸", 230, "battle"], d1: "螺旋丸を近距離から相手1体に叩き込む。", s2: ["飛雷神・二の段", 140, "wind"], d2: "飛雷神で瞬時に間合いを詰め、近距離から敵全体を攻撃する。使った後は3ターン使えない。", ab: ["飛雷神の術", "相手から攻撃を受ける時、1試合に1回だけ、その攻撃のダメージを30%軽減する。さらに、自分のすばやさを1段階上昇させる。"] });
 }
 export const KUSHINA_NAMES = ["うずまきクシナ", "クシナ", "Kushina Uzumaki", "Kushina"];
 export function kushinaCard(name: string): GeneratedCard {
