@@ -6300,6 +6300,9 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "tenten" && skillName === "操具・爆龍撃") return 1;
   if (species === "gai" && skillName === "朝孔雀") return 2;
   if (species === "gai-shimon" && (skillName === "夜ガイ" || skillName === "昼虎")) return 3;
+  if (species === "obito" && skillName === "神威") return 2;
+  if (species === "obito-juubi" && skillName === "求道玉") return 2;
+  if (species === "obito-juubi" && skillName === "尾獣玉") return 3;
   return skillCooldownTurns(skillName);
 }
 
@@ -6376,6 +6379,10 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "gai" && skillName === "朝孔雀") return "遠";
   if (species === "gai-shimon" && skillName === "夜ガイ") return "近";
   if (species === "gai-shimon" && skillName === "昼虎") return "遠";
+  if (species === "obito" && skillName === "火遁・爆風乱舞") return "遠";
+  if (species === "obito" && skillName === "神威") return "近";
+  if (species === "obito-juubi" && skillName === "求道玉") return "近";
+  if (species === "obito-juubi" && skillName === "尾獣玉") return "遠";
   if (species === "minato" && (skillName === "光輪冷菓発起旋毛自来也双式ノ丸" || skillName === "飛雷神・二の段")) return "近";
   if (species === "jiraiya" && skillName === "螺旋丸") return "近";
   if (species === "jiraiya" && skillName === "火遁・蝦蟇油炎弾") return "遠";
@@ -8976,6 +8983,9 @@ export function skillScopeMarkFor(skillName: string, species?: string): "単" | 
   // マイト・ガイ's 木ノ葉大旋風 is 近・単; lee-kyomon's
   // same-named move stays 近・全.
   if (species === "gai" && skillName === "木ノ葉大旋風") return "単";
+  // 十尾の人柱力's 尾獣玉 rolls over the whole foe
+  // side; 九喇嘛/牛鬼's same-named move stays 単.
+  if (species === "obito-juubi" && skillName === "尾獣玉") return "全";
   return skillScopeMark(skillName);
 }
 
@@ -9216,6 +9226,10 @@ export const SKILL_RUBY: Record<string, string> = {
   "死門": "しもん",
   "夜ガイ": "よるがい",
   "昼虎": "ひるどら",
+  "十尾の人柱力": "じゅうびのじんちゅうりき",
+  "六道の力": "りくどうのちから",
+  "求道玉": "ぐどうだま",
+  "尾獣玉": "びじゅうだま",
 };
 // Card-name ruby readings (player spec 2026-12-16).
 export const NAME_RUBY: Record<string, string> = {
@@ -9254,6 +9268,8 @@ export const NAME_RUBY: Record<string, string> = {
   "犬塚キバ": "いぬづか キバ",
   "ロック・リー（八門遁甲・驚門）": "ロック・リー（はちもんとんこう・きょうもん）",
   "マイト・ガイ（八門遁甲・死門）": "マイト・ガイ（はちもんとんこう・しもん）",
+  "うちはオビト": "うちは おびと",
+  "うちはオビト（十尾の人柱力）": "うちは おびと（じゅうびのじんちゅうりき）",
 };
 export function nameRubyOf(name: string): string | null {
   return NAME_RUBY[name] ?? null;
@@ -10061,6 +10077,43 @@ export function gaiShimonForm(f: Fighter): Fighter {
     abilityName: "死門",
     abilityDesc: "変身中、自分の与えるダメージが30%上昇する。ターン終了時、最大HPの8%を失う。",
     appearance: { ...f.appearance, species: "gai-shimon" },
+  };
+}
+
+// うちはオビト（十尾の人柱力） (fixed form, player
+// spec 2026-12-17): 【UR・変身後・対戦中のみ】 —
+// 十尾の人柱力 transforms うちはオビト once per
+// battle at/below half HP (battle.tsx); HP carries
+// over, cannot revert. 二代目六道仙人,
+// ダークネス・ホーリー, こうげき50, すばやさ48.
+// Ability 六道の力: damage dealt +20% (calcDamage),
+// damage taken -15%, 30% of status ailments negated
+// (applyStatusKind). 求道玉 （近・単・ダークネス,
+// 290, CT2, dispels raised stages); 尾獣玉 （遠・
+// 全体・ダークネス, 150, CT3, 30%恐怖). Form art
+// Art embedded-art/obito-juubi-art.webp.
+export function obitoJuubiForm(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "うちはオビト（十尾の人柱力）",
+    epithet: "二代目六道仙人",
+    elementId: "dark",
+    subElementId: "light",
+    hp: f.hp,
+    atk: 50,
+    spd: 48,
+    skill1Name: "求道玉",
+    skill1Power: 290,
+    skill1Desc: "黒い求道玉を近距離から相手1体に叩きつける。命中した相手の能力上昇を解除する。使った後は2ターン使えない。",
+    skill1Element: "dark",
+    skill2Name: "尾獣玉",
+    skill2Power: 150,
+    skill2Desc: "巨大な尾獣玉を遠距離から相手全体に放つ。30%の確率で相手を恐怖状態にする。使った後は3ターン使えない。",
+    skill2Element: "dark",
+    abilityName: "六道の力",
+    abilityDesc: "変身中、自分の与えるダメージが20%上昇し、受けるダメージが15%軽減される。状態異常を30%の確率で無効化する。",
+    appearance: { ...f.appearance, species: "obito-juubi" },
   };
 }
 

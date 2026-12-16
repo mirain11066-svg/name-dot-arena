@@ -320,7 +320,19 @@ export function nagatoCard(name: string): GeneratedCard {
 }
 export const OBITO_NAMES = ["うちはオビト", "オビト", "Obito Uchiha", "Obito", "うちはおびと"];
 export function obitoCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "仮面の男", classId: "hero", elementId: "dark", subElementId: "flame", hp: 175, atk: 34, spd: 31, form: "humanoid", species: "obito", skin: "#ffe0d0", hair: "#1a1a22", primary: "#5e2a8a", secondary: "#ffffff", accent: "#5e2a8a", s1: ["神威", 270, "dark"], s2: ["爆風乱舞", 250, "flame"] });
+  // うちはオビト (fixed UR, player spec 2026-12-17):
+  // 絶望した男, ダークネス・ファイア, HP 1050
+  // (pinned), こうげき 47, すばやさ 46. Ability
+  // 十尾の人柱力 transforms once at/below half HP
+  // into 十尾の人柱力 (game.ts obitoJuubiForm).
+  // 火遁・爆風乱舞 （遠・単・ファイア, 270) burns at
+  // 30% (battle.tsx obitoOnHit; トビ's is 210/20%);
+  // 神威 (power -, 近・単・サイコ, CT2) binds the foe
+  // and drops its すばやさ 1 stage (useObitoSupport;
+  // species-gated so トビ's 神威 stays his self slip
+  // and カカシ's stays an attack). Separate card
+  // from トビ.
+  return extraFixedCard("うちはオビト", { epithet: "絶望した男", classId: "hero", elementId: "dark", subElementId: "flame", hp: 1050, atk: 47, spd: 46, form: "humanoid", species: "obito", skin: "#ffe0d0", hair: "#1a1a22", primary: "#3a3f5e", secondary: "#ffffff", accent: "#c03a2a", s1: ["火遁・爆風乱舞", 270, "flame"], d1: "渦巻く火炎を遠距離から相手1体に放ち、焼き尽くす。30%の確率で相手をやけど状態にする。", s2: ["神威", 0, "psycho"], d2: "異空間へ吸い込む渦で近距離から相手1体を拘束し、すばやさを1段階低下させる。使った後は2ターン使えない。", ab: ["十尾の人柱力", "HPが50%以下になった時、1試合に1回だけ十尾の人柱力に変身する。変身後のHPは残りHPを引き継ぐ。"] });
 }
 export const TOBI_NAMES = ["トビ", "とび（NARUTO）", "トビ（NARUTO）", "Tobi"];
 export function tobiCard(name: string): GeneratedCard {

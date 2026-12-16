@@ -43,6 +43,7 @@ import konanArt from "../assets/konan-art.webp";
 import painArt from "../assets/pain-art.webp";
 import nagatoArt from "../assets/nagato-art.webp";
 import obitoArt from "../assets/obito-art.webp";
+import obitoJuubiArt from "../assets/obito-juubi-art.webp";
 import tobiArt from "../assets/tobi-art.webp";
 import zetsuArt from "../assets/zetsu-art.webp";
 import chochoArt from "../assets/chocho-art.webp";
@@ -158,6 +159,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   pain: { src: painArt, objectPosition: "50% 50%" },
   nagato: { src: nagatoArt, objectPosition: "50% 50%" },
   obito: { src: obitoArt, objectPosition: "50% 50%" },
+  "obito-juubi": { src: obitoJuubiArt, objectPosition: "50% 50%" },
   tobi: { src: tobiArt, objectPosition: "50% 50%" },
   zetsu: { src: zetsuArt, objectPosition: "50% 50%" },
   chocho: { src: chochoArt, objectPosition: "50% 50%" },
