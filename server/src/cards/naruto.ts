@@ -254,7 +254,15 @@ export function konanCard(name: string): GeneratedCard {
 }
 export const PAIN_NAMES = ["ペイン", "ぺいん", "天道ペイン", "Pain"];
 export function painCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "神", classId: "hero", elementId: "dark", subElementId: "normal", hp: 175, atk: 35, spd: 29, form: "humanoid", species: "pain", skin: "#ffe0d0", hair: "#e8862a", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["神羅天征", 280, "dark"], s2: ["地爆天星", 290, "dark"] });
+  // ペイン (fixed UR, player spec 2026-12-16): 二つ名
+  // 暁のリーダー, ダークネス/サイコ, HP 1000 (pinned),
+  // こうげき 44, すばやさ 42. Ability 輪廻眼: when hit,
+  // 30% chance to drop the attacker's こうげき 1 stage.
+  // 神羅天征 （遠・全体・ダークネス, 240) drops each hit
+  // foe's すばやさ 1 stage at 30%; 地爆天星 （遠・単・
+  // グラウンド, 280, CT3) leaves the foe すくみ
+  // (battle.tsx painOnHit).
+  return extraFixedCard("ペイン", { epithet: "暁のリーダー", classId: "hero", elementId: "dark", subElementId: "psycho", hp: 1000, atk: 44, spd: 42, form: "humanoid", species: "pain", skin: "#ffe0d0", hair: "#e8862a", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["神羅天征", 240, "dark"], d1: "万象を弾き飛ばす斥力で、遠距離から敵全体を攻撃する。30%の確率で相手のすばやさを1段階低下させる。", s2: ["地爆天星", 280, "earth"], d2: "黒い球体を中心に周囲の地形を引き寄せ、遠距離から相手1体を封じ込める。命中した相手をすくみ状態にする。使った後は3ターン使えない。", ab: ["輪廻眼", "攻撃を受けた時、30%の確率で相手のこうげきを1段階低下させる。"] });
 }
 export const NAGATO_NAMES = ["長門", "Nagato"];
 export function nagatoCard(name: string): GeneratedCard {

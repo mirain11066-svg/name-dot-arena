@@ -6271,6 +6271,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "jiraiya-sage" && skillName === "仙法・超大玉螺旋丸") return 3;
   if (species === "naruto-berserk" && (skillName === "九尾螺旋丸" || skillName === "九尾の咆哮")) return 1;
   if (species === "shikamaru" && skillName === "影首縛りの術") return 1;
+  if (species === "pain" && skillName === "地爆天星") return 3;
   return skillCooldownTurns(skillName);
 }
 
@@ -6311,6 +6312,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "asuma" && (skillName === "風遁・風塵の術" || skillName === "灰積焼")) return "遠";
   if (species === "konohamaru" && skillName === "螺旋丸") return "近";
   if (species === "konohamaru" && skillName === "火遁・豪炎の術") return "遠";
+  if (species === "pain" && (skillName === "神羅天征" || skillName === "地爆天星")) return "遠";
   if (species === "minato" && (skillName === "光輪冷菓発起旋毛自来也双式ノ丸" || skillName === "飛雷神・二の段")) return "近";
   if (species === "jiraiya" && skillName === "螺旋丸") return "近";
   if (species === "jiraiya" && skillName === "火遁・蝦蟇油炎弾") return "遠";
@@ -6320,6 +6322,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
 }
 
 const ALL_TARGET_SKILL_NAMES = new Set([
+  "神羅天征",
   "火遁・豪炎の術",
   "灰積焼",
   "霞幻術",
@@ -9038,6 +9041,9 @@ export const SKILL_RUBY: Record<string, string> = {
   "灰積焼": "はいせきしょう",
   "火影への憧れ": "ほかげへのあこがれ",
   "火遁・豪炎の術": "かとん・ごうえんのじゅつ",
+  "輪廻眼": "りんねがん",
+  "神羅天征": "しんらてんせい",
+  "地爆天星": "ちばくてんせい",
 };
 // Card-name ruby readings (player spec 2026-12-16).
 export const NAME_RUBY: Record<string, string> = {
@@ -9053,6 +9059,7 @@ export const NAME_RUBY: Record<string, string> = {
   "夕日紅": "ゆうひ くれない",
   "猿飛アスマ": "さるとび アスマ",
   "猿飛木ノ葉丸": "さるとび このはまる",
+  "ペイン": "ぺいん",
 };
 export function nameRubyOf(name: string): string | null {
   return NAME_RUBY[name] ?? null;

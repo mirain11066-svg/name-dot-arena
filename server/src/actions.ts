@@ -1585,6 +1585,7 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   if (species === "kurenai") return "sr";
   if (species === "asuma") return "sr";
   if (species === "konohamaru") return "sr";
+  if (species === "pain") return "legend"; // UR
   const s = strengthScore(c);
   if (c.classId === "item") return s >= 430 ? "sr" : "rare";
   if (s >= 625) return "splr"; // LR
