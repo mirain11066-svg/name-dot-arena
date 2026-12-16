@@ -343,7 +343,13 @@ export function shirahoshiCard(name: string): GeneratedCard {
 }
 export const YAMATO_NAMES = ["ヤマト", "ヤマト（ONE PIECE）", "やまと（ONE PIECE）", "Yamato"];
 export function yamatoCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "鬼姫", classId: "hero", elementId: "ice", subElementId: "battle", hp: 175, atk: 34, spd: 29, form: "humanoid", species: "yamato", skin: "#ffe0d0", hair: "#2a2018", primary: "#e8ecf2", secondary: "#ffffff", accent: "#e8ecf2", s1: ["雷鳴八卦", 260, "battle"], s2: ["氷諸斬り", 240, "ice"] });
+// ヤマト (fixed SSR, player spec 2026-12-17): 鬼姫,
+// アイス・バトル, HP 1020 (pinned), こうげき43,
+// すばやさ42. Ability 幻獣種・大口真神: transforms
+// into 人獣型 once at/below half HP (battle.tsx; form
+// in game.ts yamatoHumanBeastForm). Art
+// embedded-art/yamato-art.webp.
+return extraFixedCard("ヤマト", { epithet: "鬼姫", classId: "hero", elementId: "ice", subElementId: "battle", hp: 1020, atk: 43, spd: 42, form: "humanoid", species: "yamato", skin: "#ffe0d0", hair: "#b8c4e8", primary: "#ffffff", secondary: "#d92b3a", accent: "#7cc7ff", s1: ["雷鳴八卦", 260, "thunder"], d1: "金棒に覇気を纏わせ、近距離から相手1体を打ち据える。30%の確率で相手を麻痺状態にする。", s2: ["無侍氷牙", 120, "ice"], d2: "冷気を遠距離から敵全体へ放つ。30%の確率で相手を凍結状態にする。使った後は1ターン使えない。", ab: ["幻獣種・大口真神", "HPが50%以下になった時、1試合に1回だけ人獣型に変身する。残りHPを引き継ぎ、戻ることはできない。"]});
 }
 export const MOMONOSUKE_NAMES = ["光月モモの助", "モモの助", "Momonosuke", "Kozuki Momonosuke"];
 export function momonosukeCard(name: string): GeneratedCard {

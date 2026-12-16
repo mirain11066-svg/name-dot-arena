@@ -151,7 +151,8 @@ export function ScoreAttackView({
             ・制限時間は<b className="text-white">3分</b>。3ラウンドごとにミッション（回復する／指定ダメージ／弱点を突く／場を変える）が出て、そのラウンドで達成すると<b className="text-[#8df5a8]">1分延長</b>！
           </li>
           <li>・味方のHPが0になるか、時間切れで終了。スコアは週間ランキングに登録されるよ。</li>
-          <li>・今週のボーナス：アイテムを<b className="text-[#8df5a8]">3つまで</b>持ち込んで、3回まで使えるよ。</li>
+          <li>・今週のボーナス：アイテムを<b className="text-[#8df5a8]">3つまで</b>持ち込んで、3回まで使えるよ。敵はアイテムを使ってこないよ。</li>
+          <li>・ボスは<b className="text-white">2回行動</b>して、わざはランダム。でも<b className="text-[#ffb066]">ブレイブ属性</b>がとても効きやすくて、ブレイブわざのダメージは<b className="text-[#ffb066]">スコア2倍</b>（ブレイブボーナス）になるよ！</li>
         </ul>
         <div
           className="relative mt-3 overflow-hidden rounded-2xl"

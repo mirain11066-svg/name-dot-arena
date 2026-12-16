@@ -26,6 +26,7 @@ import viviArt from "../assets/vivi-art.webp";
 import rebeccaArt from "../assets/rebecca-art.webp";
 import shirahoshiArt from "../assets/shirahoshi-art.webp";
 import yamatoArt from "../assets/yamato-art.webp";
+import yamatoHumanBeastArt from "../assets/yamato-humanbeast-art.webp";
 import momonosukeArt from "../assets/momonosuke-art.webp";
 import odenArt from "../assets/oden-art.webp";
 import kinemonArt from "../assets/kinemon-art.webp";
@@ -149,6 +150,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   rebecca: { src: rebeccaArt, objectPosition: "50% 50%" },
   shirahoshi: { src: shirahoshiArt, objectPosition: "50% 50%" },
   yamato: { src: yamatoArt, objectPosition: "50% 50%" },
+  "yamato-humanbeast": { src: yamatoHumanBeastArt, objectPosition: "50% 50%" },
   momonosuke: { src: momonosukeArt, objectPosition: "50% 50%" },
   oden: { src: odenArt, objectPosition: "50% 50%" },
   kinemon: { src: kinemonArt, objectPosition: "50% 50%" },

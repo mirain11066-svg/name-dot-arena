@@ -5616,6 +5616,10 @@ const RANGED_SKILL_NAMES = new Set([
   "魂の霧", "セントリーの砲撃",
   // バッチ23 ranged skills (2026-12-11).
   "グリダニアの精霊魔法", "森の癒し", "雪原の号令", "闇の調停", "終末の波動", "母なるクリスタルの光", "ヴェーネスの癒し", "魔導義手の衝撃", "王都の光", "レンチ投げ", "竜騎士の急降下", "タルコットの応援", "遠吠えの導き", "執事の紅茶", "ニフルハイムの号令", "魔導兵の砲撃", "シフトの奇襲", "リベルトの咆哮", "風渦の竜巻", "星降る祈り", "炎の矢", "ウサギ伯爵", "氷結の波動", "黎明の不死鳥", "風の矢", "風神の詩",
+  // 邪神アジュロザーク (score-attack boss): 近遠なし skills —
+  // registered here so 拘束 (close-range block) never stops them;
+  // the printed mark shows scope only (skillMarkTextFor).
+  "アジュロラッシュ", "たぎる", "邪神のおたけび", "邪眼",
 ]);
 
 export function isRangedSkillName(skillName: string): boolean {
@@ -6303,6 +6307,9 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "obito" && skillName === "神威") return 2;
   if (species === "obito-juubi" && skillName === "求道玉") return 2;
   if (species === "obito-juubi" && skillName === "尾獣玉") return 3;
+ if (species === "yamato" && skillName === "無侍氷牙") return 1;
+ if (species === "yamato-humanbeast" && skillName === "神足・白蛇駆") return 1;
+ if (species === "yamato-humanbeast" && skillName === "鏡山") return 2;
   return skillCooldownTurns(skillName);
 }
 
@@ -6383,6 +6390,9 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "obito" && skillName === "神威") return "近";
   if (species === "obito-juubi" && skillName === "求道玉") return "近";
   if (species === "obito-juubi" && skillName === "尾獣玉") return "遠";
+ if (species === "yamato" && skillName === "雷鳴八卦") return "近";
+ if (species === "yamato" && skillName === "無侍氷牙") return "遠";
+ if (species === "yamato-humanbeast" && skillName === "神足・白蛇駆") return "近";
   if (species === "minato" && (skillName === "光輪冷菓発起旋毛自来也双式ノ丸" || skillName === "飛雷神・二の段")) return "近";
   if (species === "jiraiya" && skillName === "螺旋丸") return "近";
   if (species === "jiraiya" && skillName === "火遁・蝦蟇油炎弾") return "遠";
@@ -6392,6 +6402,10 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
 }
 
 const ALL_TARGET_SKILL_NAMES = new Set([
+"無侍氷牙",
+"鏡山",
+"邪神のおたけび",
+  "たぎる",
   "朝孔雀",
   "昼虎",
   "操具・爆龍撃",
@@ -9023,6 +9037,7 @@ export function skillMarkText(skillName: string): string {
 // スキルリンク. 伝説の弓射 is 源義経（究極体）'s third skill
 // and only ever exists as the five-arrow volley.
 export function skillHitCount(skillName: string, species?: string | null): number {
+  if (species === "ajurozak" && skillName === "アジュロラッシュ") return 5;
   if (species === "neji" && skillName === "柔拳法・八卦六十四掌") return 5;
   if (skillName === "伝説の弓射") return 5;
   switch (species) {
@@ -9230,6 +9245,12 @@ export const SKILL_RUBY: Record<string, string> = {
   "六道の力": "りくどうのちから",
   "求道玉": "ぐどうだま",
   "尾獣玉": "びじゅうだま",
+"幻獣種・大口真神": "げんじゅうしゅ・おおくちのまかみ",
+"雷鳴八卦": "らいめいはっけ",
+"無侍氷牙": "なむじひょうが",
+"大口真神の加護": "おおくちのまかみのかご",
+"神足・白蛇駆": "しんそく・はくじゃく",
+"鏡山": "かがみやま",
 };
 // Card-name ruby readings (player spec 2026-12-16).
 export const NAME_RUBY: Record<string, string> = {
@@ -9261,6 +9282,7 @@ export const NAME_RUBY: Record<string, string> = {
   "ペイン": "ぺいん",
   "桃地再不斬": "ももち ざぶざ",
   "白（NARUTO）": "はく（NARUTO）",
+ "ヤマト（人獣型）": "ヤマト（じんじゅうがた）",
   "赤砂のサソリ": "あかすなのさそり",
   "角都": "かくず",
   "猿飛ヒルゼン": "さるとび ひるぜん",
@@ -9279,6 +9301,8 @@ export function skillRubyOf(skillName: string): string | null {
 }
 
 export function skillMarkTextFor(skillName: string, species?: string): string {
+  // 邪神アジュロザーク: 近遠なし — scope mark only.
+  if (species === "ajurozak") return skillScopeMarkFor(skillName, species);
   if (isHealSkill(skillName) || isReviveSkill(skillName)) return skillScopeMarkFor(skillName, species);
   return skillRangeMarkFor(skillName, species) + skillScopeMarkFor(skillName, species);
 }
@@ -10006,6 +10030,43 @@ export function chojiButterflyForm(f: Fighter): Fighter {
     abilityDesc: "変身中、自分の与えるダメージが25%上昇し、受けるダメージが15%軽減される。",
     appearance: { ...f.appearance, species: "choji-butterfly" },
   };
+}
+
+// ヤマト（人獣型） (fixed form, player spec 2026-12-17):
+// — 幻獣種・大口真神
+// transforms ヤマト (ONE PIECE) once per battle at/below
+// half HP (battle.tsx); HP carries over, cannot revert.
+// ワノ国の守り神, アイス・ホーリー, こうげき47,
+// すばやさ46. Ability 大口真神の加護: damage dealt
+// +20% (calcDamage), damage taken -15%. 神足・白蛇駆
+// （近・単・アイス, 280, CT1, dispels raised stages);
+// 鏡山 （全体・アイス, power -, CT2, allies take 30%
+// less damage for 1 turn). Art: instruction pending —
+// species yamato-humanbeast falls back to the base art
+// until its own illustration is supplied.
+export function yamatoHumanBeastForm(f: Fighter): Fighter {
+return {
+...f,
+artUrl: null,
+name: "ヤマト（人獣型）",
+epithet: "ワノ国の守り神",
+elementId: "ice",
+subElementId: "light",
+hp: f.hp,
+atk: 47,
+spd: 46,
+skill1Name: "神足・白蛇駆",
+skill1Power: 280,
+skill1Desc: "神速で踏み込み、近距離から相手1体を打ち抜く。命中した相手の能力上昇を解除する。使った後は1ターン使えない。",
+skill1Element: "ice",
+skill2Name: "鏡山",
+skill2Power: 0,
+skill2Desc: "氷の鏡山を築き、味方全員の被ダメを1ターン30%軽減する。使った後は2ターン使えない。",
+skill2Element: "ice",
+abilityName: "大口真神の加護",
+abilityDesc: "変身中、自分の与えるダメージが20%上昇し、受けるダメージが15%軽減される。",
+appearance: {...f.appearance, species: "yamato-humanbeast"},
+};
 }
 
 // ロック・リー（八門遁甲・驚門） (fixed form, player
@@ -14039,6 +14100,8 @@ export function thirdSkillOfSpecies(
     return { name: "超回復", power: 200, element: "dark", desc: "味方1人のHPを大きく回復する。" };
   }
   switch (species) {
+    case "ajurozak":
+      return { name: "邪神のおたけび", power: 100, element: "horror", desc: "邪神の咆哮で敵全体を打つ。25%の確率ですくみ状態にする。わざ4は邪眼（威力250・ホラー・単体・40%石化）。" };
     case "smtyaldabaoth":
       return { name: "四つの戒具", power: 230, element: "battle", desc: "HPが半分以下で顕現する戒具。選んだ戒具（処刑の銃・宣告の鐘・信念の剣）で攻撃する。" };
     case "dqnizuzerufa":
