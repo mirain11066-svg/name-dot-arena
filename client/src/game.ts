@@ -6303,6 +6303,8 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "naruto-berserk" && skillName === "九尾の咆哮") return "遠";
   if ((species === "sasuke" || species === "sasuke-curse2") && skillName === "千鳥") return "近";
   if ((species === "sasuke" || species === "sasuke-curse2") && skillName === "火遁・豪火球の術") return "遠";
+  if (species === "sasuke-curse2" && skillName === "忌まわしき千鳥") return "近";
+  if (species === "sasuke-curse2" && skillName === "鳳仙火爪紅") return "遠";
   if (species === "minato" && (skillName === "光輪冷菓発起旋毛自来也双式ノ丸" || skillName === "飛雷神・二の段")) return "近";
   if (species === "jiraiya" && skillName === "螺旋丸") return "近";
   if (species === "jiraiya" && skillName === "火遁・蝦蟇油炎弾") return "遠";
@@ -8941,6 +8943,8 @@ export function skillHitCount(skillName: string, species?: string | null): numbe
       return skillName === "アサシーノ双刀" ? 2 : 1;
     case "tobirama":
       return skillName === "互乗起爆札" ? 4 : 1;
+    case "sasuke-curse2":
+      return skillName === "鳳仙火爪紅" ? 3 : 1;
     case "melmetal":
       // メルメタル's ダブルパンツァー (player spec
       // 2026-12-11) strikes twice at 125.
@@ -9011,6 +9015,9 @@ export const SKILL_RUBY: Record<string, string> = {
   "天の呪印": "てんのじゅいん",
   "千鳥": "ちどり",
   "火遁・豪火球の術": "かとん・ごうかきゅうのじゅつ",
+  "呪印状態2": "じゅいんじょうたいツー",
+  "忌まわしき千鳥": "いまわしきちどり",
+  "鳳仙火爪紅": "ほうせんかそうべに",
 };
 // Card-name ruby readings (player spec 2026-12-16).
 export const NAME_RUBY: Record<string, string> = {
@@ -9022,6 +9029,7 @@ export const NAME_RUBY: Record<string, string> = {
   "自来也": "じらいや",
   "自来也（仙人モード）": "じらいや（せんにんモード）",
   "うちはサスケ": "うちは さすけ",
+  "うちはサスケ（呪印状態2）": "うちは さすけ（じゅいんじょうたいツー）",
 };
 export function nameRubyOf(name: string): string | null {
   return NAME_RUBY[name] ?? null;
@@ -9643,25 +9651,38 @@ export function narutoBerserkForm(f: Fighter): Fighter {
   };
 }
 
-// うちはサスケ（呪印状態2） (provisional form, player
-// spec 2026-12-16): 【変身後・対戦中のみ】 — 天の呪印
+// うちはサスケ（呪印状態2） (fixed form, player spec
+// 2026-12-16): 【変身後・対戦中のみ】 — 天の呪印
 // transforms him once per battle when HP first falls to
 // half or below (battle.tsx); HP carries over as-is and
-// he cannot revert. The form spec/art have not arrived
-// yet, so this is a placeholder shape to swap later:
-// art embedded-art/sasuke-curse2-art.webp,
-// こうげき+5, すばやさ+3, 与ダメ+20% (calcDamage),
-// moves unchanged.
+// he cannot revert. 天の呪印を解放した姿,
+// ダークネス・ウィンド, こうげき42, すばやさ42.
+// Ability 呪印状態2: damage dealt +30% (calcDamage).
+// 忌まわしき千鳥 （近・単・エレキ, 260); 鳳仙火爪紅
+// （遠・単・ファイア, 70x3 — skillHitCount, hitSplit
+// shows each hit's damage separately). Art
+// embedded-art/sasuke-curse2-art.webp.
 export function sasukeCurse2Form(f: Fighter): Fighter {
   return {
     ...f,
     artUrl: null,
     name: "うちはサスケ（呪印状態2）",
+    epithet: "天の呪印を解放した姿",
+    elementId: "dark",
+    subElementId: "wind",
     hp: f.hp,
-    atk: f.atk + 5,
-    spd: f.spd + 3,
-    abilityName: "天の呪印",
-    abilityDesc: "呪印状態2。自分の与えるダメージが20%上昇する。",
+    atk: 42,
+    spd: 42,
+    skill1Name: "忌まわしき千鳥",
+    skill1Power: 260,
+    skill1Desc: "呪印の力で黒く変化した千鳥を放ち、近距離から相手1体を貫く。",
+    skill1Element: "thunder",
+    skill2Name: "鳳仙火爪紅",
+    skill2Power: 70,
+    skill2Desc: "火球の中に手裏剣を仕込み、遠距離から連続して相手1体に3回放つ。",
+    skill2Element: "flame",
+    abilityName: "呪印状態2",
+    abilityDesc: "自分の与えるダメージが30%上昇する。",
     appearance: { ...f.appearance, species: "sasuke-curse2" },
   };
 }

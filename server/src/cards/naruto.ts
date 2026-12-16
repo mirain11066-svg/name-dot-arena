@@ -27,8 +27,10 @@ export function sasukeCard(name: string): GeneratedCard {
   // すばやさ 38. Ability 天の呪印 (replaces 写輪眼,
   // player spec 2026-12-16): first time at/below half HP
   // he transforms into 呪印状態2 once, cannot revert
-  // (battle.tsx; provisional form in game.ts
-  // sasukeCurse2Form until the form spec/art arrive).
+  // (battle.tsx; fixed form in game.ts sasukeCurse2Form:
+  // 天の呪印を解放した姿, ダークネス・ウィンド, こうげき42,
+  // すばやさ42, 呪印状態2 与ダメ+30%, 忌まわしき千鳥260近単,
+  // 鳳仙火爪紅70x3遠単).
   return extraFixedCard("うちはサスケ", { epithet: "復讐者", classId: "hero", elementId: "dark", subElementId: null, hp: 890, atk: 38, spd: 38, form: "humanoid", species: "sasuke", skin: "#ffe0d0", hair: "#1a1a22", primary: "#2a2f4a", secondary: "#ffffff", accent: "#2a2f4a", s1: ["千鳥", 220, "thunder"], d1: "雷遁チャクラを手に集中させ、近距離から雷鳴とともに相手1体を貫く。", s2: ["火遁・豪火球の術", 220, "flame"], d2: "口から巨大な火球を遠距離から放ち、相手1体を攻撃する。", ab: ["天の呪印", "自分のHPが50%以下になった時、一度だけ呪印状態2に変身する。戻ることはできない。"] });
 }
 export const SAKURA_NAMES = ["春野サクラ", "サクラ", "はるのさくら", "はるの さくら", "Sakura Haruno", "Sakura"];
