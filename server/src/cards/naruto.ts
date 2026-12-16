@@ -64,7 +64,7 @@ export function chojiCard(name: string): GeneratedCard {
 }
 export const INO_NAMES = ["山中いの", "やまなかいの", "いの", "Ino Yamanaka", "Ino"];
 export function inoCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "花屋のくノ一", classId: "hero", elementId: "lovely", subElementId: "wind", hp: 148, atk: 25, spd: 27, form: "humanoid", species: "ino", skin: "#ffe0d0", hair: "#f6e3c0", primary: "#5e2a8a", secondary: "#ffffff", accent: "#5e2a8a", s1: ["心転身の術", 210, "faker"], s2: ["心乱身の術", 220, "faker"] });
+  return extraFixedCard("山中いの", { epithet: "山中一族のくノ一", classId: "hero", elementId: "psycho", subElementId: "lovely", hp: 880, atk: 34, spd: 43, form: "humanoid", species: "ino", skin: "#ffe0d0", hair: "#f6e3c0", primary: "#5e2a8a", secondary: "#ffffff", accent: "#5e2a8a", s1: ["心転身の術", 200, "psycho"], d1: "精神を遠距離から相手1体に送り込み、動きを止める。30%の確率で相手をすくみ状態にする。", s2: ["忍法・心乱身の術", 0, "psycho"], d2: "遠距離から相手全体の精神をかき乱し、こうげきを1段階下げる。30%の確率で幻状態にする。使った後は2ターン使えない。", ab: ["山中一族の秘伝忍術", "攻撃が命中した時、20%の確率で相手を幻状態にする。"] });
 }
 export const SHINO_NAMES = ["油女シノ", "シノ", "Shino Aburame", "Shino"];
 export function shinoCard(name: string): GeneratedCard {

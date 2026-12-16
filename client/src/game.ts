@@ -169,7 +169,7 @@ export const STATUS_INFO: Record<string, string> = {
   "呪い": "ターン終了時に、最大HPの1/6のダメージを受ける。",
   "出血": "2ターンのあいだ、ターン終了時に最大HPの1/8のダメージを受ける。",
   "凍結": "2ターンのあいだ、攻撃わざが使えなくなる。",
-  "封印": "2ターンのあいだ、全体攻撃が使えなくなる（単体攻撃や補助わざは使える）。",
+  "封印": "2ターンのあいだ、封印される前に使ったわざが使えなくなる。",
   "激怒": "2ターンのあいだ、攻撃わざしか使えなくなる。威力なしのわざや回復わざは使えない。",
   "冥界": "場効果。3ターンのあいだ、回復がダメージになる。",
   "リバース": "場効果。3ターンのあいだ、すばやさの低い順に行動する。",
@@ -6278,6 +6278,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "tobi" && skillName === "神威") return 2;
   if (species === "zetsu" && skillName === "地下潜航") return 2;
   if (species === "chocho-butterfly" && skillName === "蝶モード・超爆発") return 2;
+  if (species === "ino" && skillName === "忍法・心乱身の術") return 2;
   return skillCooldownTurns(skillName);
 }
 
@@ -6329,6 +6330,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "chocho" && skillName === "蝶弾爆撃") return "遠";
   if (species === "chocho-butterfly" && skillName === "蝶モード・怪力拳") return "近";
   if (species === "chocho-butterfly" && skillName === "蝶モード・超爆発") return "遠";
+  if (species === "ino" && (skillName === "心転身の術" || skillName === "忍法・心乱身の術")) return "遠";
   if (species === "minato" && (skillName === "光輪冷菓発起旋毛自来也双式ノ丸" || skillName === "飛雷神・二の段")) return "近";
   if (species === "jiraiya" && skillName === "螺旋丸") return "近";
   if (species === "jiraiya" && skillName === "火遁・蝦蟇油炎弾") return "遠";
@@ -9090,6 +9092,9 @@ export const SKILL_RUBY: Record<string, string> = {
   "蝶のチャクラ": "ちょうのチャクラ",
   "蝶モード・怪力拳": "ちょうモード・かいりきけん",
   "蝶モード・超爆発": "ちょうモード・ちょうばくはつ",
+  "山中一族の秘伝忍術": "やまなかいちぞくのひでんにんじゅつ",
+  "心転身の術": "しんてんしんのじゅつ",
+  "忍法・心乱身の術": "にんぽう・しんらんしんのじゅつ",
 };
 // Card-name ruby readings (player spec 2026-12-16).
 export const NAME_RUBY: Record<string, string> = {
@@ -9097,6 +9102,7 @@ export const NAME_RUBY: Record<string, string> = {
   "ゼツ": "ぜつ",
   "秋道チョウチョウ": "あきみち ちょうちょう",
   "超蝶": "ちょうちょう",
+  "山中いの": "やまなか いの",
   "千手柱間": "せんじゅ はしらま",
   "千手扉間": "せんじゅ とびらま",
   "干柿鬼鮫": "ほしがき きさめ",
