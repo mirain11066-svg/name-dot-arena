@@ -40,14 +40,19 @@ AI_IMAGE_MODEL = "@cf/black-forest-labs/flux-1-schnell"
 [[d1_databases]]
 binding = "DB"
 database_name = "name-dot-arena"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "0c43c735-49bc-4e8c-a15e-32e60fbcd637"
 
 # R2: generated / canonical / box illustration bytes.
-# Create once:
+# NOT enabled yet on this account (2026-12-16: the API
+# answers 10042 "Please enable R2 through the Cloudflare
+# Dashboard" - enabling needs the dashboard + a payment
+# method). Until then the Worker stores art bytes in the D1
+# blob_store table. After enabling R2 in the dashboard:
 #   bunx wrangler r2 bucket create name-dot-arena-art
-[[r2_buckets]]
-binding = "ART"
-bucket_name = "name-dot-arena-art"
+# then uncomment the three lines below and redeploy.
+# [[r2_buckets]]
+# binding = "ART"
+# bucket_name = "name-dot-arena-art"
 
 # Workers AI: FLUX illustrations + name-intent/design
 # inference through the binding (no API token anywhere).

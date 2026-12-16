@@ -17,7 +17,7 @@
 //   別の置き場に移す場合はそのURLに書き換えてください
 //   (%s 無しでも可)。空文字 "" だと絵は表示されません。
 window.__NDA_CONFIG__ = {
-  apiBase: "",
+  apiBase: "https://name-dot-arena.name-dot-arena.workers.dev",
   artBase: "https://cdn.jsdelivr.net/gh/mirain11066-svg/name-dot-arena@art-%s/",
   // サーバーに NDA_API_TOKEN を設定した場合だけ、同じ値を入れる。
   apiToken: "",

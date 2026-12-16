@@ -72,7 +72,10 @@ interface Ai {
 }
 export interface Env {
   DB: D1;
-  ART: R2;
+  // Optional until R2 is enabled on the account (dashboard +
+  // payment method): without the binding, art bytes live in
+  // the D1 blob_store table instead (see blobPut/blobGet).
+  ART?: R2;
   AI?: Ai;
   // Vars (wrangler.toml [vars]) — not secret.
   ALLOWED_ORIGINS?: string;
@@ -185,6 +188,12 @@ const SHARED_DDL = [
     player_name TEXT NOT NULL, score INTEGER NOT NULL DEFAULT 0,
     reward_claimed INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL)`,
   `CREATE UNIQUE INDEX IF NOT EXISTS score_attack_week_player ON score_attack (week_key, player_key)`,
+  // Art bytes when the R2 binding is absent (R2 not enabled
+  // yet). Base64 text; one canonical picture per name keeps
+  // this small. Ignored once ART is bound.
+  `CREATE TABLE IF NOT EXISTS blob_store (
+    key TEXT PRIMARY KEY NOT NULL, content_type TEXT NOT NULL,
+    data_b64 TEXT NOT NULL, updated_at INTEGER NOT NULL)`,
 ];
 
 // Tables already ensured in this isolate (schema creation is
@@ -266,6 +275,54 @@ function base64(bytes: Uint8Array): string {
   return btoa(binary);
 }
 
+function unbase64(text: string): Uint8Array {
+  return Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
+}
+
+// Art byte storage: R2 when bound, D1 blob_store otherwise,
+// so the game runs before R2 is enabled on the account and
+// switches over by just adding the binding + redeploying.
+async function blobPut(
+  env: Env,
+  key: string,
+  bytes: Uint8Array,
+  contentType: string,
+): Promise<void> {
+  if (env.ART) {
+    await env.ART.put(key, bytes, { httpMetadata: { contentType } });
+    return;
+  }
+  await env.DB.prepare(
+    `INSERT INTO blob_store (key, content_type, data_b64, updated_at)
+     VALUES (?, ?, ?, ?)
+     ON CONFLICT(key) DO UPDATE SET content_type = excluded.content_type,
+       data_b64 = excluded.data_b64, updated_at = excluded.updated_at`,
+  )
+    .bind(key, contentType, base64(bytes), Date.now())
+    .run();
+}
+
+async function blobGet(
+  env: Env,
+  key: string,
+): Promise<{ bytes: Uint8Array; contentType: string } | null> {
+  if (env.ART) {
+    const object = await env.ART.get(key);
+    if (!object) return null;
+    return {
+      bytes: new Uint8Array(await object.arrayBuffer()),
+      contentType: object.httpMetadata?.contentType ?? "application/octet-stream",
+    };
+  }
+  const row = await env.DB.prepare(
+    "SELECT content_type, data_b64 FROM blob_store WHERE key = ?",
+  )
+    .bind(key)
+    .first<{ content_type: string; data_b64: string }>();
+  if (!row) return null;
+  return { bytes: unbase64(row.data_b64), contentType: row.content_type };
+}
+
 async function readBundledArt(
   env: Env,
   fileName: string,
@@ -275,12 +332,9 @@ async function readBundledArt(
     throw new Error("許可されていないイラストファイルです");
   }
   const cacheKey = `bundled-art/${name}`;
-  const cached = await env.ART.get(cacheKey);
+  const cached = await blobGet(env, cacheKey);
   if (cached) {
-    return {
-      dataBase64: base64(new Uint8Array(await cached.arrayBuffer())),
-      contentType: "image/webp",
-    };
+    return { dataBase64: base64(cached.bytes), contentType: "image/webp" };
   }
   const repo = (env.ART_REPO || DEFAULT_ART_REPO).trim();
   const shard = artShard(name);
@@ -299,9 +353,7 @@ async function readBundledArt(
       const isWebp =
         bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[8] === 0x57;
       if (!isWebp || bytes.length < 1_000) continue;
-      await env.ART.put(cacheKey, bytes, {
-        httpMetadata: { contentType: "image/webp" },
-      });
+      await blobPut(env, cacheKey, bytes, "image/webp");
       return { dataBase64: base64(bytes), contentType: "image/webp" };
     } catch {
       // Try the mirror.
@@ -329,9 +381,12 @@ function makeCtx(env: Env, origin: string, prefix: string) {
         bytes: Uint8Array,
         opts?: { contentType?: string },
       ) {
-        await env.ART.put(key, bytes, {
-          httpMetadata: { contentType: opts?.contentType ?? "application/octet-stream" },
-        });
+        await blobPut(
+          env,
+          key,
+          bytes,
+          opts?.contentType ?? "application/octet-stream",
+        );
       },
       async getUrl(key: string) {
         return `${origin}/blobs/${key}`;
@@ -408,9 +463,7 @@ function makeCtx(env: Env, origin: string, prefix: string) {
         // the client dot-finishes (artNeedsDot), like the
         // Pollinations / REST-Cloudflare routes.
         const key = `generated-art/cf-${hash}.jpg`;
-        await env.ART.put(key, bytes, {
-          httpMetadata: { contentType: "image/jpeg" },
-        });
+        await blobPut(env, key, bytes, "image/jpeg");
         return { blobKey: key };
       },
     },
@@ -436,11 +489,12 @@ function makeCtx(env: Env, origin: string, prefix: string) {
         const bytes = Uint8Array.from(atob(String(args.dataBase64 ?? "")), (c) =>
           c.charCodeAt(0),
         );
-        await env.ART.put(key, bytes, {
-          httpMetadata: {
-            contentType: String(args.contentType ?? "image/webp"),
-          },
-        });
+        await blobPut(
+          env,
+          key,
+          bytes,
+          String(args.contentType ?? "image/webp"),
+        );
         // Served by this Worker at /blobs/<key>; returning the
         // plain key (url null) keeps artKeyUrl on that path.
         return { url: null };
@@ -497,6 +551,8 @@ async function handleAction(req: Request, env: Env): Promise<Response> {
   } catch {
     return json(req, env, { ok: false, error: "リクエストが正しくありません" }, 400);
   }
+  const actionName =
+    payload.action === "onlineCreate" ? "onlineJoin" : payload.action;
   const def = (
     Actions as Record<
       string,
@@ -506,7 +562,7 @@ async function handleAction(req: Request, env: Env): Promise<Response> {
         }
       | undefined
     >
-  )[payload.action ?? ""];
+  )[actionName ?? ""];
   if (!def) {
     return json(
       req,
@@ -536,12 +592,11 @@ async function serveBlob(
   env: Env,
   key: string,
 ): Promise<Response> {
-  const object = await env.ART.get(key);
+  const object = await blobGet(env, key);
   if (!object) return json(req, env, { ok: false, error: "not found" }, 404);
-  return new Response(object.body, {
+  return new Response(object.bytes as unknown as BodyInit, {
     headers: {
-      "content-type":
-        object.httpMetadata?.contentType ?? "application/octet-stream",
+      "content-type": object.contentType,
       // Art bytes under a key never change (canonical art is
       // content-hashed, box art is fixed per name).
       "cache-control": "public, max-age=31536000, immutable",
@@ -563,6 +618,7 @@ export default {
         game: "name-dot-arena",
         runtime: "cloudflare-workers",
         ai: !!env.AI,
+        r2: !!env.ART,
       });
     }
     if (url.pathname === "/actions" && req.method === "POST") {

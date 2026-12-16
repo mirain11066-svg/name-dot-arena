@@ -123,3 +123,16 @@ Worker が自動で用意します（既存セーブは消えません）。
 - CORS は `cloudflare/wrangler.toml` の `ALLOWED_ORIGINS`
   （既定はこの Pages のオリジン＋localhost）だけに制限して
   います。独自ドメインで公開する場合はそこへ追加してください。
+
+## デプロイ済み（2026-12-16）
+
+- Worker: <https://name-dot-arena.name-dot-arena.workers.dev>
+  （`/health` で確認可）。`public/config.js` の `apiBase` 設定済み。
+- D1 `name-dot-arena` 作成済み（`wrangler.toml` に database_id 記入済み）。
+- R2 はアカウントで未有効化（API 10042。ダッシュボードで有効化＋
+  支払い方法登録が必要）のため、バインディングはコメントアウト中。
+  その間イラストバイトは D1 の `blob_store` テーブルに保存される。
+  有効化後はバケット作成→`wrangler.toml` の3行を有効化→再デプロイで
+  R2 に切り替わる。
+- 旧クライアントの `onlineCreate` 呼び出しは Worker 側で
+  `onlineJoin` の別名として受ける（「未対応の操作です」対策）。

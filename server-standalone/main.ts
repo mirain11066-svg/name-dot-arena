@@ -243,7 +243,9 @@ async function handleAction(req: Request): Promise<Response> {
   } catch {
     return json(req, { ok: false, error: "リクエストが正しくありません" }, 400);
   }
-  const def = (Actions as Record<string, any>)[payload.action ?? ""];
+  const actionName =
+    payload.action === "onlineCreate" ? "onlineJoin" : payload.action;
+  const def = (Actions as Record<string, any>)[actionName ?? ""];
   if (!def) return json(req, { ok: false, error: `未対応の操作です: ${payload.action}` }, 404);
   const origin = new URL(req.url).origin;
   try {
