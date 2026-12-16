@@ -6346,6 +6346,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "appletun-gigantamax" && skillName === "ダイドラグーン") return 2;
   if (species === "sandaconda-gigantamax" && skillName === "ダイアース") return 2;
   if (species === "toxtricity-gigantamax" && skillName === "ダイサンダー") return 2;
+  if (species === "centiskorch-gigantamax" && skillName === "ダイバーン") return 2;
   if (species === "eternatus-gigantamax" && skillName === "ムゲンダイビーム") return 2;
   if (species === "eternatus-gigantamax" && skillName === "ダイマックスほう・拡散") return 3;
   if (species === "kaido" && skillName === "雷鳴八卦") return 1;
@@ -6474,6 +6475,8 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "appletun-gigantamax" && (skillName === "キョダイカンロ" || skillName === "ダイドラグーン")) return "遠";
   if (species === "sandaconda-gigantamax" && (skillName === "キョダイサジン" || skillName === "ダイアース")) return "遠";
   if (species === "toxtricity-gigantamax" && (skillName === "キョダイカンデン" || skillName === "ダイサンダー")) return "遠";
+  if (species === "centiskorch-gigantamax" && skillName === "キョダイヒャッカ") return "近";
+  if (species === "centiskorch-gigantamax" && skillName === "ダイバーン") return "遠";
   if (species === "eternatus-gigantamax" && (skillName === "ムゲンダイビーム" || skillName === "ダイマックスほう・拡散")) return "遠";
   if (species === "kaido" && skillName === "雷鳴八卦") return "近";
   if (species === "kaido" && skillName === "熱息") return "遠";
@@ -11789,7 +11792,7 @@ export const MEGA_STONE_YD: ItemEffectDef = {
 export const DAI_KINOKO: ItemEffectDef = {
   kind: "daiKinoko",
   label: "ムゲンダイマックス",
-  desc: "ムゲンダイナに使うとムゲンダイマックス形態に、カイリキー・バタフリー・リザードン・カメックス・フシギバナ・キングラー・ピカチュウ・ニャース・ゲンガー・ラプラス・イーブイ・カビゴン・ダストダス・メルメタル・ゴリランダー・エースバーン・インテレオン・アーマーガア・イオルブ・カジリガメ・セキタンザン・アップリュー・タルップル・サダイジャ・ストリンダーに使うとキョダイマックス形態に変身する。",
+  desc: "ムゲンダイナに使うとムゲンダイマックス形態に、カイリキー・バタフリー・リザードン・カメックス・フシギバナ・キングラー・ピカチュウ・ニャース・ゲンガー・ラプラス・イーブイ・カビゴン・ダストダス・メルメタル・ゴリランダー・エースバーン・インテレオン・アーマーガア・イオルブ・カジリガメ・セキタンザン・アップリュー・タルップル・サダイジャ・ストリンダー・マルヤクデに使うとキョダイマックス形態に変身する。",
   cpuName: "ダイキノコ",
   cpuEpithet: "ダイマックスのキノコ",
 };
@@ -12591,6 +12594,36 @@ export function toxtricityGigantamaxForm(f: Fighter): Fighter {
   };
 }
 
+// マルヤクデ（キョダイマックス） (fixed form, player spec
+// 2026-12-17): SR, item ダイキノコ transforms マルヤクデ
+// once per battle; remaining HP carries over.
+// はつねつポケモン, ファイア・リーフ, こうげき40, すばやさ36.
+// Art embedded-art/centiskorch-gigantamax-art.webp.
+export function centiskorchGigantamaxForm(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "マルヤクデ（キョダイマックス）",
+    epithet: "はつねつポケモン",
+    elementId: "flame",
+    subElementId: "leaf",
+    hp: f.hp,
+    atk: 40,
+    spd: 36,
+    skill1Name: "キョダイヒャッカ",
+    skill1Power: 250,
+    skill1Desc: "巨大な体で近距離から相手1体を燃え上がらせる。命中した相手に30%の確率でやけど状態にする。",
+    skill1Element: "flame",
+    skill2Name: "ダイバーン",
+    skill2Power: 130,
+    skill2Desc: "巨大な炎の渦を遠距離から敵全体へ巻き起こす。命中した相手のこうげきを30%の確率で1段階低下させる。使った後は2ターン使えない。",
+    skill2Element: "flame",
+    abilityName: "もらいび",
+    abilityDesc: "ファイアの攻撃を受けると無効化し、こうげきが1段階上昇する。",
+    appearance: { ...f.appearance, species: "centiskorch-gigantamax" },
+  };
+}
+
 // キョダイマックス / ムゲンダイマックス forms: the
 // dynamax X mark rides bottom-left on their cards,
 // like the mega mark (player spec 2026-12-17). Add
@@ -12622,6 +12655,7 @@ export const GIGANTAMAX_FORM_SPECIES: ReadonlySet<string> = new Set([
   "appletun-gigantamax",
   "sandaconda-gigantamax",
   "toxtricity-gigantamax",
+  "centiskorch-gigantamax",
 ]);
 export function isGigantamaxFormSpecies(species: string | undefined): boolean {
   return species != null && GIGANTAMAX_FORM_SPECIES.has(species);

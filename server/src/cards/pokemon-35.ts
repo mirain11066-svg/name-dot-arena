@@ -494,6 +494,36 @@ export function centiskorchCard(name) {
     scene: { bgTop: "#4a1408", bgBottom: "#150705", pattern: "flames", effect: "embers", effectColor: "#f47a2a" }
   };
 }
+// マルヤクデ（キョダイマックス） (fixed SR, player spec 2026-12-17):
+// はつねつポケモン, ファイア・リーフ, HP1310 (pinned),
+// こうげき40, すばやさ36. もらいび (battle.tsx).
+// Also ダイキノコ on マルヤクデ (game.ts centiskorchGigantamaxForm).
+// Art embedded-art/centiskorch-gigantamax-art.webp.
+export function centiskorchGigantamaxCard(name) {
+  const base = centiskorchCard(name);
+  return {
+    ...base,
+    name: "マルヤクデ（キョダイマックス）",
+    epithet: "はつねつポケモン",
+    elementId: "flame",
+    subElementId: "leaf",
+    hp: 1310,
+    atk: 40,
+    spd: 36,
+    skill1Name: "キョダイヒャッカ",
+    skill1Power: 250,
+    skill1Desc: "巨大な体で近距離から相手1体を燃え上がらせる。命中した相手に30%の確率でやけど状態にする。",
+    skill1Element: "flame",
+    skill2Name: "ダイバーン",
+    skill2Power: 130,
+    skill2Desc: "巨大な炎の渦を遠距離から敵全体へ巻き起こす。命中した相手のこうげきを30%の確率で1段階低下させる。使った後は2ターン使えない。",
+    skill2Element: "flame",
+    abilityName: "もらいび",
+    abilityDesc: "ファイアの攻撃を受けると無効化し、こうげきが1段階上昇する。",
+    appearance: { ...base.appearance, species: "centiskorch-gigantamax" },
+  };
+}
+
 export function clobbopusCard(name) {
   return {
     name,

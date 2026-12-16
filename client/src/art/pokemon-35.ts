@@ -14,6 +14,7 @@ import toxtricityArt from "../assets/toxtricity-art.webp";
 import toxtricityGigantamaxArt from "../assets/toxtricity-gigantamax-art.webp";
 import sizzlipedeArt from "../assets/sizzlipede-art.webp";
 import centiskorchArt from "../assets/centiskorch-art.webp";
+import centiskorchGigantamaxArt from "../assets/centiskorch-gigantamax-art.webp";
 import clobbopusArt from "../assets/clobbopus-art.webp";
 import grapploctArt from "../assets/grapploct-art.webp";
 import sinisteaArt from "../assets/sinistea-art.webp";
@@ -49,6 +50,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   "toxtricity-gigantamax": { src: toxtricityGigantamaxArt, objectPosition: "50% 50%" },
   sizzlipede: { src: sizzlipedeArt, objectPosition: "50% 50%" },
   centiskorch: { src: centiskorchArt, objectPosition: "50% 50%" },
+  "centiskorch-gigantamax": { src: centiskorchGigantamaxArt, objectPosition: "50% 50%" },
   clobbopus: { src: clobbopusArt, objectPosition: "50% 50%" },
   grapploct: { src: grapploctArt, objectPosition: "50% 50%" },
   sinistea: { src: sinisteaArt, objectPosition: "50% 50%" },
