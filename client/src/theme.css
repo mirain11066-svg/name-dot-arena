@@ -5924,3 +5924,51 @@ body::before {
 }
 .battle-stage { background: transparent !important; }
 .battle-stage::before { opacity: .25 !important; }
+
+/* ===== Rivals perfect polish (2026-12-17) ===== */
+.castle-town-bg {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-size: cover; background-position: center 38%;
+  image-rendering: pixelated;
+}
+.castle-town-bg::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,246,221,0) 30%, rgba(243,229,189,.28) 82%, rgba(232,210,154,.55));
+}
+body::before { display: none !important; }
+.rivals-top-icon {
+  width: 46px; height: 46px; padding: 7px; cursor: pointer;
+  border-radius: 12px; border: 3px solid #b98d2f;
+  background: linear-gradient(180deg, #fffdf2, #f6e7c2 55%, #dfc07e);
+  box-shadow: 0 5px 12px rgba(80,55,0,.45), inset 0 2px 0 #fff, inset 0 -3px 6px rgba(140,100,20,.4);
+  transition: transform .12s;
+}
+.rivals-top-icon:active { transform: scale(.92); }
+.rivals-top-icon svg { width: 100%; height: 100%; display: block; }
+.topbar-plate { border-radius: 4px !important; }
+.rivals-oval { min-height: 76px; border-width: 4px; }
+.rivals-oval-icon { width: 58px; height: 58px; margin-left: -4px; }
+.rivals-oval-svg { width: 38px; height: 38px; filter: drop-shadow(0 2px 2px rgba(0,0,0,.45)); }
+.rivals-arch {
+  border-width: 5px;
+  background:
+    radial-gradient(ellipse 72% 40% at 50% 26%, rgba(255,248,214,.98), rgba(255,248,214,0) 72%),
+    repeating-linear-gradient(0deg, rgba(138,106,36,.10) 0 2px, transparent 2px 34px),
+    repeating-linear-gradient(90deg, rgba(138,106,36,.08) 0 2px, transparent 2px 52px),
+    linear-gradient(180deg, #fdf6df 0%, #f0dcab 55%, #d9b96a 100%);
+}
+.rivals-arch-door {
+  background:
+    repeating-linear-gradient(90deg, rgba(0,0,0,.22) 0 3px, transparent 3px 30px),
+    linear-gradient(180deg, #c08a3a, #8a5a1c 55%, #5c380c);
+}
+.rivals-ribbon { position: relative; z-index: 1; padding: 8px 44px; }
+.rivals-banner { border-width: 3px; border-radius: 14px; }
+.rivals-nav {
+  background: linear-gradient(180deg, rgba(255,246,221,0), rgba(255,246,221,.55) 38%, rgba(243,229,189,.94) 78%) !important;
+}
+.rivals-nav button { text-shadow: 0 1px 0 #fff, 0 2px 6px rgba(255,255,255,.9); }
+.rivals-nav button[aria-current="page"] {
+  background: radial-gradient(ellipse 70% 55% at 50% 62%, rgba(255,215,106,.95), rgba(255,215,106,0) 72%);
+  border-radius: 16px;
+}

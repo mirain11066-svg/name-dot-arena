@@ -29,6 +29,7 @@ import menuBgmUrl from "./assets/menu-bgm.mp3";
 import { LoopPlayer, audioCtx, evictAudioBuffer, installAudioUnlock, playCoinFanfare, playCoinTick, seBus } from "./audio";
 import navSummonIcon from "./assets/nav-summon-icon.webp";
 import magicGachaArt from "./assets/magic-gacha-art.webp";
+import castleTownBg from "./assets/castle-town-bg.webp";
 import electronicsShopArt from "./assets/electronics-shop-art.webp";
 import navCardIcon from "./assets/nav-card-icon.webp";
 import navBattleIcon from "./assets/nav-battle-icon.webp";
@@ -5606,6 +5607,7 @@ export function App() {
 
   return (
     <div className={`relative bg-[var(--bg)] text-[var(--text)] ${tab === "summon" ? "app-root--summon" : "min-h-screen"}`}>
+      <div aria-hidden="true" className="castle-town-bg" style={{ backgroundImage: `url(${castleTownBg})` }} />
       <RisingDots />
       <SafeAreaTopScrim backgroundColor="var(--bg)" />
       {!(tab === "battle" && battleActive) && (
@@ -5655,6 +5657,31 @@ export function App() {
               </span>
             </span>
           </button>
+
+          {/* Rivals-style centre icon buttons: mail / gift /
+              scroll / friend / settings, all into その他. */}
+          <div className="hidden shrink-0 items-center gap-1.5 self-center md:flex" aria-label="お知らせ・プレゼント・フレンド・設定">
+            {[
+              { label: "メール", badge: mailBadge, art: (<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2" fill="#f7ead0" stroke="#8a6a24" strokeWidth="1.8"/><path d="M3 6.5 12 13l9-6.5" fill="none" stroke="#b98d2f" strokeWidth="1.8"/></svg>) },
+              { label: "プレゼント", badge: 0, art: (<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="9" width="17" height="4" fill="#e8a91c" stroke="#8a6a24" strokeWidth="1.6"/><rect x="5" y="13" width="14" height="8" fill="#f4c92f" stroke="#8a6a24" strokeWidth="1.6"/><path d="M12 9v12M12 9c-4 0-5-4.5-2.5-5C11.5 3.6 12 9 12 9Zm0 0c4 0 5-4.5 2.5-5C12.5 3.6 12 9 12 9Z" fill="none" stroke="#b03a2a" strokeWidth="1.8"/></svg>) },
+              { label: "お知らせ", badge: 0, art: (<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h13v15H8a2 2 0 0 1-2-2Z" fill="#f7ead0" stroke="#8a6a24" strokeWidth="1.8"/><path d="M6 16a2 2 0 0 0 2 2h11v3H8a2 2 0 0 1-2-2Z" fill="#eedcae" stroke="#8a6a24" strokeWidth="1.6"/><path d="M9.5 8h6M9.5 11.5h6" stroke="#b98d2f" strokeWidth="1.8" strokeLinecap="round"/></svg>) },
+              { label: "フレンド", badge: 0, art: (<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="8" r="3.4" fill="#f4c92f" stroke="#8a6a24" strokeWidth="1.6"/><circle cx="16" cy="8" r="3.4" fill="#8ec9f2" stroke="#2b5f9e" strokeWidth="1.6"/><path d="M2.5 20c.6-3.6 3-5.4 6-5.4s5.4 1.8 6 5.4M13.5 15c3-.2 6.4 1.4 7 5" fill="none" stroke="#8a6a24" strokeWidth="1.9" strokeLinecap="round"/></svg>) },
+              { label: "設定", badge: 0, art: (<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 14 6l3-.7 1 2.9 2.9 1-.7 3 2.5 2-2.5 2 .7 3-2.9 1-1 2.9-3-.7-2 2.5-2-2.5-3 .7-1-2.9-2.9-1 .7-3L1.3 12l2.5-2-.7-3 2.9-1 1-2.9 3 .7Z" fill="#f4c92f" stroke="#8a6a24" strokeWidth="1.5" transform="translate(0.7 0) scale(0.94)"/><circle cx="12" cy="12" r="3.2" fill="#fff6dd" stroke="#8a6a24" strokeWidth="1.6"/></svg>) },
+            ].map((b) => (
+              <button
+                key={b.label}
+                type="button"
+                aria-label={b.badge ? `${b.label}（未読・未受取 ${b.badge}件）` : b.label}
+                onClick={() => setTab("other")}
+                className="rivals-top-icon relative"
+              >
+                {b.art}
+                {!!b.badge && (
+                  <span aria-hidden="true" className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] font-bold text-white" style={{ background: "#e60033", boxShadow: "0 0 8px rgba(230,0,51,0.7)" }}>{b.badge}</span>
+                )}
+              </button>
+            ))}
+          </div>
 
           {/* CP: gold-coin pill on a navy plate (モンストのゴールド表示風) */}
           <div className="topbar-plate flex min-w-0 flex-[1.1] items-center gap-1 px-2 py-1 sm:gap-1.5 sm:px-2.5">
