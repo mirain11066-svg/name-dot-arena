@@ -135,7 +135,7 @@ export function homikaCard(name: string): GeneratedCard {
 }
 export const NEJI_NAMES = ["日向ネジ", "ひゅうがねじ", "ネジ", "Neji Hyuga", "Neji"];
 export function nejiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "天才分家", classId: "hero", elementId: "battle", subElementId: "wind", hp: 162, atk: 31, spd: 30, form: "humanoid", species: "neji", skin: "#ffe0d0", hair: "#2a2018", primary: "#e8e2d0", secondary: "#ffffff", accent: "#e8e2d0", s1: ["八卦六十四掌", 260, "battle"], s2: ["八卦掌回天", 220, "wind"] });
+  return extraFixedCard("日向ネジ", { epithet: "日向始まって以来の天才", classId: "hero", elementId: "battle", subElementId: "psycho", hp: 900, atk: 35, spd: 40, form: "humanoid", species: "neji", skin: "#ffe0d0", hair: "#2a2018", primary: "#e8e2d0", secondary: "#ffffff", accent: "#e8e2d0", s1: ["柔拳法・八卦六十四掌", 45, "battle"], d1: "近距離から相手1体に5回連続で掌打を叩き込む。30%の確率で相手のこうげきを1段階下げる。", s2: ["八卦掌回天", 130, "battle"], d2: "回転しながら近距離の敵全体を弾き飛ばす。次に受ける攻撃の被ダメを30%軽減する。使った後は1ターン使えない。", ab: ["白眼", "攻撃を受けた時、30%の確率で見切って被ダメを50%軽減する。"] });
 }
 export const LEE_NAMES = ["ロック・リー", "リー", "Rock Lee", "Lee"];
 export function leeCard(name: string): GeneratedCard {

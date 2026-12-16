@@ -6279,6 +6279,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "zetsu" && skillName === "地下潜航") return 2;
   if (species === "chocho-butterfly" && skillName === "蝶モード・超爆発") return 2;
   if (species === "ino" && skillName === "忍法・心乱身の術") return 2;
+  if (species === "neji" && skillName === "八卦掌回天") return 1;
   return skillCooldownTurns(skillName);
 }
 
@@ -6331,6 +6332,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "chocho-butterfly" && skillName === "蝶モード・怪力拳") return "近";
   if (species === "chocho-butterfly" && skillName === "蝶モード・超爆発") return "遠";
   if (species === "ino" && (skillName === "心転身の術" || skillName === "忍法・心乱身の術")) return "遠";
+  if (species === "neji" && (skillName === "柔拳法・八卦六十四掌" || skillName === "八卦掌回天")) return "近";
   if (species === "minato" && (skillName === "光輪冷菓発起旋毛自来也双式ノ丸" || skillName === "飛雷神・二の段")) return "近";
   if (species === "jiraiya" && skillName === "螺旋丸") return "近";
   if (species === "jiraiya" && skillName === "火遁・蝦蟇油炎弾") return "遠";
@@ -8948,6 +8950,7 @@ export function skillMarkText(skillName: string): string {
 // スキルリンク. 伝説の弓射 is 源義経（究極体）'s third skill
 // and only ever exists as the five-arrow volley.
 export function skillHitCount(skillName: string, species?: string | null): number {
+  if (species === "neji" && skillName === "柔拳法・八卦六十四掌") return 5;
   if (skillName === "伝説の弓射") return 5;
   switch (species) {
     case "ganryu":
@@ -9095,6 +9098,9 @@ export const SKILL_RUBY: Record<string, string> = {
   "山中一族の秘伝忍術": "やまなかいちぞくのひでんにんじゅつ",
   "心転身の術": "しんてんしんのじゅつ",
   "忍法・心乱身の術": "にんぽう・しんらんしんのじゅつ",
+  "白眼": "びゃくがん",
+  "柔拳法・八卦六十四掌": "じゅうけんぽう・はっけろくじゅうよんしょう",
+  "八卦掌回天": "はっけしょうかいてん",
 };
 // Card-name ruby readings (player spec 2026-12-16).
 export const NAME_RUBY: Record<string, string> = {
@@ -9103,6 +9109,7 @@ export const NAME_RUBY: Record<string, string> = {
   "秋道チョウチョウ": "あきみち ちょうちょう",
   "超蝶": "ちょうちょう",
   "山中いの": "やまなか いの",
+  "日向ネジ": "ひゅうが ねじ",
   "千手柱間": "せんじゅ はしらま",
   "千手扉間": "せんじゅ とびらま",
   "干柿鬼鮫": "ほしがき きさめ",
