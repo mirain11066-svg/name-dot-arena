@@ -6297,6 +6297,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "madara" && (skillName === "火遁・豪火滅却" || skillName === "須佐能乎・八坂ノ勾玉")) return "遠";
   if (species === "kisame" && (skillName === "水遁・水鮫弾の術" || skillName === "水遁・大鮫弾の術")) return "遠";
   if (species === "deidara" && (skillName === "C3" || skillName === "C2・ドラゴン")) return "遠";
+  if (species === "naruto" && (skillName === "螺旋丸" || skillName === "影分身の術")) return "近";
   if (species === "sasuke" && skillName === "千鳥") return "近";
   if (species === "sasuke" && skillName === "火遁・豪火球の術") return "遠";
   if (species === "minato" && (skillName === "光輪冷菓発起旋毛自来也双式ノ丸" || skillName === "飛雷神・二の段")) return "近";
@@ -6308,6 +6309,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
 }
 
 const ALL_TARGET_SKILL_NAMES = new Set([
+  "影分身の術",
   "C2・ドラゴン",
   "仙法・超大玉螺旋丸",
   "火遁・蝦蟇油炎弾",
@@ -8998,6 +9000,8 @@ export const SKILL_RUBY: Record<string, string> = {
   "起爆粘土": "きばくねんど",
   "C3": "シースリー",
   "C2・ドラゴン": "シーツー・ドラゴン",
+  "九尾のチャクラ": "きゅうびのチャクラ",
+  "影分身の術": "かげぶんしんのじゅつ",
   "写輪眼": "しゃりんがん",
   "千鳥": "ちどり",
   "火遁・豪火球の術": "かとん・ごうかきゅうのじゅつ",

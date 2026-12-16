@@ -12,7 +12,13 @@ import type { GeneratedCard } from "../card-core";
 // skill power at or below 300.
 export const NARUTO_NAMES = ["うずまきナルト", "うずまきなると", "ナルト", "Naruto Uzumaki", "Naruto"];
 export function narutoCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "未来の火影", classId: "hero", elementId: "brave", subElementId: "light", hp: 170, atk: 32, spd: 30, form: "humanoid", species: "naruto", skin: "#ffe0d0", hair: "#f4c92f", primary: "#e8862a", secondary: "#ffffff", accent: "#e8862a", s1: ["螺旋丸", 240, "battle"], s2: ["風遁・螺旋手裏剣", 280, "wind"] });
+  // うずまきナルト (fixed SR, player spec 2026-12-16): 二つ名
+  // 九尾の人柱力, ブレイブ, HP 850 (pinned), こうげき 39,
+  // すばやさ 40. Ability 九尾のチャクラ: first time at/below
+  // half HP he enters 暴走モード once — こうげき +2 stages,
+  // 与ダメ +20%, mend 10% of max HP, with cut-in (battle.tsx).
+  // 影分身の術 sweeps all foes at close range (game.ts).
+  return extraFixedCard("うずまきナルト", { epithet: "九尾の人柱力", classId: "hero", elementId: "brave", subElementId: null, hp: 850, atk: 39, spd: 40, form: "humanoid", species: "naruto", skin: "#ffe0d0", hair: "#f4c92f", primary: "#e8862a", secondary: "#ffffff", accent: "#e8862a", s1: ["螺旋丸", 220, "battle"], d1: "チャクラを球状に圧縮し、近距離から相手1体に強烈な一撃を叩き込む。", s2: ["影分身の術", 120, "brave"], d2: "複数の影分身を生み出し、近距離から敵全体に一斉攻撃を仕掛ける。", ab: ["九尾のチャクラ", "HPが初めて最大HPの50%以下になった時、暴走モードになる。こうげきが2段階上がり、与えるダメージが20%上昇し、最大HPの10%を回復する。1試合に1回のみ。"] });
 }
 export const SASUKE_NAMES = ["うちはサスケ", "うちはさすけ", "サスケ", "Sasuke Uchiha", "Sasuke"];
 export function sasukeCard(name: string): GeneratedCard {
