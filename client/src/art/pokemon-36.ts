@@ -16,6 +16,7 @@ import dragapultArt from "../assets/dragapult-art.webp";
 import zacianArt from "../assets/zacian-art.webp";
 import zamazentaArt from "../assets/zamazenta-art.webp";
 import eternatusArt from "../assets/eternatus-art.webp";
+import eternatusGigantamaxArt from "../assets/eternatus-gigantamax-art.webp";
 import kubfuArt from "../assets/kubfu-art.webp";
 import urshifuArt from "../assets/urshifu-art.webp";
 import zarudeArt from "../assets/zarude-art.webp";
@@ -39,7 +40,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   zacian: { src: zacianArt, objectPosition: "50% 50%" },
   zamazenta: { src: zamazentaArt, objectPosition: "50% 50%" },
   eternatus: { src: eternatusArt, objectPosition: "50% 50%" },
-  "eternatus-gigantamax": { src: eternatusArt, objectPosition: "50% 50%" },
+  "eternatus-gigantamax": { src: eternatusGigantamaxArt, objectPosition: "50% 50%" },
   kubfu: { src: kubfuArt, objectPosition: "50% 50%" },
   urshifu: { src: urshifuArt, objectPosition: "50% 50%" },
   zarude: { src: zarudeArt, objectPosition: "50% 50%" },
