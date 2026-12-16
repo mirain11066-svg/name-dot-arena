@@ -6426,3 +6426,28 @@ button:focus-visible, input:focus-visible, [role="radio"]:focus-visible {
   .rivals-nav button[aria-current="page"] svg,
   .rivals-nav button[aria-current="page"] span { animation: none !important; }
 }
+
+/* ===== Capsules tumbling in the window (2026-12-17) =====
+   During the cinema the two-tone capsules inside the dome
+   bounce and spin as if the dial is stirring them, then
+   settle before the card ejects. Transform/opacity only. */
+.gacha-capsule {
+  position: absolute; top: 30%; z-index: 6; pointer-events: none;
+  width: 26px; height: 26px; border-radius: 50%; opacity: 0;
+  background:
+    radial-gradient(circle at 34% 30%, rgba(255,255,255,.95) 0 18%, transparent 32%),
+    linear-gradient(180deg, var(--cap, #f06292) 0 49%, #fffaf0 51% 100%);
+  border: 2px solid rgba(90, 61, 5, .55);
+  box-shadow: 0 6px 12px rgba(60, 35, 0, .35), inset 0 -5px 8px rgba(90, 61, 5, .22);
+  animation: gacha-capsule 1.9s cubic-bezier(.28,.84,.42,1) both;
+}
+@keyframes gacha-capsule {
+  0% { opacity: 0; transform: translate(-50%, 26px) rotate(0deg) scale(.8); }
+  16% { opacity: 1; }
+  38% { transform: translate(calc(-50% + 20px), -34px) rotate(190deg) scale(1); }
+  58% { transform: translate(calc(-50% - 16px), 8px) rotate(320deg) scale(.96); }
+  76% { transform: translate(calc(-50% + 8px), -16px) rotate(440deg) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, 22px) rotate(540deg) scale(.85); }
+}
+@media (max-width: 767px) { .gacha-capsule { width: 21px; height: 21px; } }
+@media (prefers-reduced-motion: reduce) { .gacha-capsule { animation: none !important; opacity: 0; } }

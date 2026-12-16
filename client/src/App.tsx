@@ -1641,8 +1641,8 @@ function SummonView({
         {summonChoices && (
           <div className="absolute inset-x-0 top-1 z-30 flex flex-col items-center gap-2">
             <p
-              className="font-dot rounded-full px-4 py-1 text-[14px] text-[#ffe95e]"
-              style={{ background: "rgba(10,15,34,0.88)", border: "1px solid #a87b14" }}
+              className="font-dot rounded-full px-4 py-1 text-[14px] text-[#5a3d05]"
+              style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0)", border: "2px solid #a87b14", boxShadow: "0 3px 0 #6e4f08, 0 10px 20px rgba(74,48,8,.38)" }}
             >
               どちらの「{summonChoices.name}」をサモンする？
             </p>
@@ -1653,23 +1653,24 @@ function SummonView({
                   type="button"
                   onClick={() => pickCandidate(c.name)}
                   aria-label={`${c.work}の${c.name}をサモンする`}
-                  className="font-dot rounded-2xl px-4 py-3 text-[16px] font-bold text-white shadow-[0_10px_24px_rgba(0,0,0,0.5)]"
+                  className="font-dot rounded-2xl px-4 py-3 text-[16px] font-bold text-[#4a3200]"
                   style={{
-                    background: "linear-gradient(180deg,#3d5a99,#1d2c5c 60%,#101a3d)",
-                    border: "2px solid #9adcff",
+                    background: "linear-gradient(178deg,#fffaf0,#f7ead0 58%,#ecd9a8)",
+                    border: "2.5px solid #a87b14",
+                    boxShadow: "0 4px 0 #6e4f08, 0 14px 26px rgba(74,48,8,.42), inset 0 2px 0 #fff",
                     animation: `floaty 2.8s ease-in-out ${i * 0.5}s infinite`,
                   }}
                 >
                   {c.work}
-                  <span className="mt-0.5 block text-[11px] font-normal text-[#9fb2d8]">{c.name}</span>
+                  <span className="mt-0.5 block text-[11px] font-normal text-[#7a5a10]">{c.name}</span>
                 </button>
               ))}
             </div>
             <button
               type="button"
               onClick={() => setSummonChoices(null)}
-              className="font-dot mt-1 rounded-full px-4 py-1 text-[12px] text-[#9fb2d8]"
-              style={{ background: "rgba(10,15,34,0.88)", border: "1px solid #26336b" }}
+              className="font-dot mt-1 rounded-full px-4 py-1 text-[12px] text-[#5a3d05]"
+              style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0)", border: "2px solid #a87b14", boxShadow: "0 2.5px 0 #6e4f08" }}
             >
               やめる
             </button>
@@ -1734,6 +1735,13 @@ function SummonView({
           )}
           {(phase === "charge" || phase === "materialize") && (
             <div className="gacha-cinema" aria-hidden="true">
+              {["#f06292", "#38bdf8", "#ffd76a", "#3ecf5a", "#9a5cf0", "#ff8a5c"].map((c, i) => (
+                <span
+                  key={`capsule-${c}`}
+                  className="gacha-capsule"
+                  style={{ ["--cap" as string]: c, animationDelay: `${0.55 + i * 0.13}s`, left: `${42 + (i % 3) * 8}%` } as CSSProperties}
+                />
+              ))}
               <span className="gacha-name-orb font-dot">{(summoned?.card.name ?? name.trim()) || "？"}</span>
               <span className="gacha-slot-glow" />
               <span className="gacha-dial-ring" />
