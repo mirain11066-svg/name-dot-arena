@@ -33,7 +33,7 @@ import navBattleIcon from "./assets/nav-battle-icon.webp";
 import { CardTile, CardView, MagicCircle, RarityBadge, StatusText } from "./card";
 import { AVATARS, avatarById } from "./avatars";
 import { BattleView } from "./battle";
-import { CLASS_NAMES, RARITY_COLOR, RARITY_LABEL, ELEMENT_COLORS, ELEMENT_NAMES, TYPE_BEATS, TYPE_CHART_ORDER, decodeCardCode, encodeCardCode, hasFusionPreview, isHealSkill, isReviveSkill, itemEffectFor, openViaApp, skillPowerLabel, skillRangeMarkFor, skillScopeMarkFor, thirdSkillOfSpecies, skillDescOrFallback, abilityDescOrFallback, typeWeakTo, omakaseDeck, type Card, type Fighter } from "./game";
+import { CLASS_NAMES, RARITY_COLOR, RARITY_LABEL, RARITY_STARS, ELEMENT_COLORS, ELEMENT_NAMES, TYPE_BEATS, TYPE_CHART_ORDER, decodeCardCode, encodeCardCode, hasFusionPreview, isHealSkill, isReviveSkill, itemEffectFor, openViaApp, skillPowerLabel, skillRangeMarkFor, skillScopeMarkFor, thirdSkillOfSpecies, skillDescOrFallback, abilityDescOrFallback, typeWeakTo, omakaseDeck, type Card, type Fighter } from "./game";
 
 
 // CP gain演出 (player request 2026-12-16): whenever the CP
@@ -606,39 +606,37 @@ function SummonCardDetail({ card }: { card: Card }) {
   }
   const species = (card.appearance as Appearance).species;
   return (
-    <div className="excite-panel text-left sm:max-h-[72dvh] sm:overflow-y-auto" aria-label={`${card.name}の詳細`}>
-      <p className="font-pop text-[19px] leading-snug text-[#ffe9a8]">{card.name}</p>
-      <p className="mt-0.5 text-[12px] text-[#9fb2d8]">{card.epithet}</p>
+    <div className="detail-panel text-left sm:max-h-[72dvh] sm:overflow-y-auto" aria-label={`${card.name}の詳細`}>
+      <p className="detail-name">{card.name}</p>
+      <p className="detail-epithet mt-0.5">{card.epithet}</p>
+      <div className="mt-1 flex items-end gap-3"><span className="detail-stars" aria-hidden="true">{RARITY_STARS[card.rarity] ?? ""}</span><span className="detail-rarity">{RARITY_LABEL[card.rarity] ?? card.rarity}</span></div>
       <div className="mt-2 flex flex-wrap items-center gap-1.5">
-        <RarityBadge rarity={card.rarity} />
         <span
-          className="font-dot whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold"
+          className="detail-chip whitespace-nowrap"
           style={{ background: ELEMENT_COLORS[card.elementId] ?? "#8d99b8", color: "#0a0f24" }}
         >
           {ELEMENT_NAMES[card.elementId] ?? card.elementId}
         </span>
         {card.subElementId && (
           <span
-            className="font-dot whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold"
+            className="detail-chip whitespace-nowrap"
             style={{ background: ELEMENT_COLORS[card.subElementId] ?? "#8d99b8", color: "#0a0f24" }}
           >
             {ELEMENT_NAMES[card.subElementId] ?? card.subElementId}
           </span>
         )}
       </div>
-      <p className="font-dot mt-2 text-[13px] text-[#cfe0ff]">
-        <span className="text-[#8affc9]">HP {card.hp}</span>
-        {" ／ "}
-        <span className="text-[#ffb26b]">こうげき {card.atk}</span>
-        {" ／ "}
-        <span className="text-[#7ac7ff]">すばやさ {card.spd}</span>
-      </p>
       <div className="mt-3">
-        <p className="text-[12px] font-bold text-[#8fa876]">アビリティ</p>
-        <p className="font-dot mt-0.5 text-[15px] font-bold" style={{ color: "#b5e048" }}>
+        <p className="detail-stat-row"><span className="detail-stat-icon" aria-hidden="true">♥</span>HP<span className="detail-stat-value">{card.hp}</span></p>
+        <p className="detail-stat-row"><span className="detail-stat-icon" aria-hidden="true">攻</span>こうげき<span className="detail-stat-value">{card.atk}</span></p>
+        <p className="detail-stat-row"><span className="detail-stat-icon" aria-hidden="true">速</span>すばやさ<span className="detail-stat-value">{card.spd}</span></p>
+      </div>
+      <p className="detail-section">アビリティ</p>
+      <div className="detail-ability-box">
+        <p className="detail-ability-name">
           {card.abilityName ?? `${card.name.replace(/（[^）]*）/g, "")}の意地`}
         </p>
-        <StatusText text={abilityDescOrFallback(card.abilityDesc)} className="mt-0.5 block text-[13px] leading-relaxed text-[#e8f2d8]" />
+        <StatusText text={abilityDescOrFallback(card.abilityDesc)} className="detail-desc mt-1 block" />
       </div>
       {(
         [
@@ -650,24 +648,26 @@ function SummonCardDetail({ card }: { card: Card }) {
         ] as const
       ).map((sk, i) =>
         sk.name ? (
-          <div key={i} className="mt-3">
-            <p className="text-[12px] font-bold text-[#8fa876]">わざ{i + 1}</p>
-            <p className="mt-0.5 text-[14px] font-bold text-white">
+          <div key={i}>
+            {i === 0 && <p className="detail-section">わざ</p>}
+            <div className="detail-skill">
+            <p className="detail-skill-name">
               {sk.name}
               <span
-                className="font-dot ml-2 text-[15px] font-bold"
-                style={{ color: isHealSkill(sk.name) || isReviveSkill(sk.name) ? "#b5e048" : "#ff9a3d" }}
+                className="detail-skill-power ml-2"
+                style={{ color: isHealSkill(sk.name) || isReviveSkill(sk.name) ? "#5da30a" : undefined }}
               >
                 {sk.power > 0 ? skillPowerLabel(sk.name, sk.power, species) : "―"}
               </span>
-              <span className="ml-2 text-[12px] font-normal text-[#9fb2d8]">
+              <span className="ml-2 text-[12px] font-bold text-[#7a5a1e]">
                 {ELEMENT_NAMES[sk.element ?? card.elementId] ?? sk.element ?? card.elementId} ／{" "}
                 {isHealSkill(sk.name)
                   ? "回復"
                   : `${skillRangeMarkFor(sk.name, species)}・${skillScopeMarkFor(sk.name, species)}`}
               </span>
             </p>
-            <StatusText text={skillDescOrFallback(sk.desc, sk.name)} className="mt-0.5 block text-[13px] leading-relaxed text-[#e8f2d8]" />
+            <StatusText text={skillDescOrFallback(sk.desc, sk.name)} className="detail-desc mt-1 block text-[#43300f]" />
+            </div>
           </div>
         ) : null,
       )}
@@ -3349,47 +3349,36 @@ function CollectionView({
               </div>
             )}
             {detail.classId !== "item" && (
-              <div className="excite-panel mt-2 text-left" style={{ animationDelay: "0.02s" }}>
-                <p
-                  className="font-pop"
-                  style={{
-                    fontSize: 21,
-                    lineHeight: 1.35,
-                    background: "linear-gradient(90deg,#fff6c4 0%,#ffd94d 45%,#f4a92f 75%,#ffe95e 100%)",
-                    WebkitBackgroundClip: "text",
-                    backgroundClip: "text",
-                    color: "transparent",
-                    filter: "drop-shadow(0 2px 0 rgba(60,35,0,0.9))",
-                  }}
-                >
-                  {detail.name}
-                </p>
-                <p className="mt-0.5 text-[12px] text-[#9fb2d8]">{detail.epithet}</p>
+              <div className="detail-panel mt-2 text-left">
+                <p className="detail-name">{detail.name}</p>
+                <p className="detail-epithet mt-0.5">{detail.epithet}</p>
+                <div className="mt-1 flex items-end gap-3"><span className="detail-stars" aria-hidden="true">{RARITY_STARS[detail.rarity] ?? ""}</span><span className="detail-rarity">{RARITY_LABEL[detail.rarity] ?? detail.rarity}</span></div>
                 <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                  <RarityBadge rarity={detail.rarity} />
-                  <span className="font-dot text-[11px] text-[#7d8db0]">No.{detail.serial}</span>
+                  <span className="detail-chip" style={{ background: ELEMENT_COLORS[detail.elementId] ?? "#8d99b8" }}>{ELEMENT_NAMES[detail.elementId] ?? detail.elementId}</span>
+                  {detail.subElementId && (
+                    <span className="detail-chip" style={{ background: ELEMENT_COLORS[detail.subElementId] ?? "#8d99b8" }}>{ELEMENT_NAMES[detail.subElementId] ?? detail.subElementId}</span>
+                  )}
+                  <span className="text-[12px] font-bold text-[#7a5a1e]">No.{detail.serial}</span>
                   {(detail.wins > 0 || detail.losses > 0) && (
-                    <span className="font-dot text-[11px] text-[#cfe0ff]">
+                    <span className="text-[12px] font-bold text-[#43300f]">
                       戦績 {detail.wins}勝{detail.losses}敗
                     </span>
                   )}
                   {favorites.has(detail.id) && (
-                    <span className="font-dot text-[11px] text-[#f4c92f]">★ お気に入り</span>
+                    <span className="text-[12px] font-bold text-[#b8860b]">★ お気に入り</span>
                   )}
                 </div>
-                <p className="mt-2 text-[13px] text-[#cfe0ff]">
-                  属性：{ELEMENT_NAMES[detail.elementId] ?? detail.elementId}
-                  {detail.subElementId ? ` / ${ELEMENT_NAMES[detail.subElementId] ?? detail.subElementId}` : ""}
-                </p>
-                <p className="mt-1 text-[13px] text-[#cfe0ff]">
-                  HP {detail.hp} ／ こうげき {detail.atk} ／ すばやさ {detail.spd}
-                </p>
                 <div className="mt-3">
-                  <p className="text-[12px] font-bold text-[#8fa876]">アビリティ</p>
-                  <p className="font-dot mt-0.5 text-[15px] font-bold" style={{ color: "#b5e048" }}>
+                  <p className="detail-stat-row"><span className="detail-stat-icon" aria-hidden="true">♥</span>HP<span className="detail-stat-value">{detail.hp}</span></p>
+                  <p className="detail-stat-row"><span className="detail-stat-icon" aria-hidden="true">攻</span>こうげき<span className="detail-stat-value">{detail.atk}</span></p>
+                  <p className="detail-stat-row"><span className="detail-stat-icon" aria-hidden="true">速</span>すばやさ<span className="detail-stat-value">{detail.spd}</span></p>
+                </div>
+                <p className="detail-section">アビリティ</p>
+                <div className="detail-ability-box">
+                  <p className="detail-ability-name">
                     {detail.abilityName ?? `${detail.name.replace(/（[^）]*）/g, "")}の意地`}
                   </p>
-                  <StatusText text={abilityDescOrFallback(detail.abilityDesc)} className="mt-0.5 block text-[13px] leading-relaxed text-[#e8f2d8]" />
+                  <StatusText text={abilityDescOrFallback(detail.abilityDesc)} className="detail-desc mt-1 block" />
                 </div>
                 {(
                   [
@@ -3400,27 +3389,29 @@ function CollectionView({
                       : []),
                   ] as const
                 ).map((sk, i) => (
-                  <div key={i} className="mt-3">
-                    <p className="text-[12px] font-bold text-[#8fa876]">わざ{i + 1}</p>
-                    <p className="mt-0.5 text-[14px] font-bold text-white">
+                  <div key={i}>
+                    {i === 0 && <p className="detail-section">わざ</p>}
+                    <div className="detail-skill">
+                    <p className="detail-skill-name">
                       {sk.name}
                       <span
-                        className="ml-2 font-dot text-[15px] font-bold"
-                        style={{ color: isHealSkill(sk.name) || isReviveSkill(sk.name) ? "#b5e048" : "#ff9a3d" }}
+                        className="detail-skill-power ml-2"
+                        style={{ color: isHealSkill(sk.name) || isReviveSkill(sk.name) ? "#5da30a" : undefined }}
                       >
                         {sk.power > 0 ? skillPowerLabel(sk.name, sk.power, (detail.appearance as Appearance).species) : "―"}
                       </span>
-                      <span className="ml-2 text-[12px] font-normal text-[#9fb2d8]">
+                      <span className="ml-2 text-[12px] font-bold text-[#7a5a1e]">
                         {ELEMENT_NAMES[sk.element ?? detail.elementId] ?? sk.element ?? detail.elementId} ／{" "}
                         {isHealSkill(sk.name)
                           ? "回復"
                           : `${skillRangeMarkFor(sk.name, (detail.appearance as Appearance).species)}・${skillScopeMarkFor(sk.name, (detail.appearance as Appearance).species)}`}
                       </span>
                     </p>
-                    <StatusText text={skillDescOrFallback(sk.desc, sk.name)} className="mt-0.5 block text-[13px] leading-relaxed text-[#e8f2d8]" />
+                    <StatusText text={skillDescOrFallback(sk.desc, sk.name)} className="detail-desc mt-1 block text-[#43300f]" />
+                    </div>
                   </div>
                 ))}
-                <p className="mt-3 text-[11px] leading-relaxed text-[#8fa876]">
+                <p className="mt-3 text-[11.5px] font-bold leading-relaxed text-[#7a5a1e]">
                   黄緑色の状態異常の名前をタップすると、その効果を確認できます。
                 </p>
               </div>
