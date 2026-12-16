@@ -5516,7 +5516,7 @@ nav, .bottom-nav, [class*="bottom-nav"] {
 }
 
 /* ---- Magic card gacha summon stage (2026-12-17) ----
-   Town electronics shop backdrop, front-facing dot-art
+   Castle-town backdrop, front-facing dot-art
    card gacha, and the long dedicated summon cinema:
    name orb -> slot, dial glow, white flash, rainbow
    comet, light pillar, silhouette card, tornado,
@@ -5974,7 +5974,7 @@ body::before { display: none !important; }
 }
 
 /* ===== Magic card gacha polish (2026-12-17) =====
-   Ground the machine in the electronics shop: warm light,
+   Ground the machine in the castle town: warm light,
    floor shadow, wooden counter lip, marquee bulbs, glass
    window glow; cinema gains slot glow, shockwaves, a card
    ejecting from the outlet and confetti. The machine no
@@ -6609,3 +6609,25 @@ button:focus-visible, input:focus-visible, [role="radio"]:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .gacha-dial-btn { animation: none !important; opacity: .8; }
 }
+
+/* ===== サモン tabs readable on parchment (2026-12-17) =====
+   The parchment material pass overrode the navy tab/radio
+   backgrounds, but their inline pale-blue text stayed, so
+   unselected 名前/コード and モンスター/アイテム labels
+   washed out. Selected = gold shop sign, unselected =
+   plain parchment with brown ink. */
+.summon-mode-tabs button[aria-selected="false"],
+.summon-name-form button[aria-checked="false"]:not(:disabled) {
+  color: #6b4d12 !important;
+  border-color: #b98d2f !important;
+}
+.summon-mode-tabs button[aria-selected="true"],
+.summon-name-form button[aria-checked="true"] {
+  color: #4a3200 !important;
+  border-color: #8a5f08 !important;
+  background:
+    radial-gradient(rgba(255,255,255,.5) 1px, transparent 1.4px) 0 0 / 9px 9px,
+    linear-gradient(180deg, #ffe98a, #f4c92f 58%, #e8a91c) !important;
+  box-shadow: 0 2.5px 0 #6e4f08, inset 0 1.5px 0 #fff, inset 0 -4px 8px rgba(138,95,8,.4) !important;
+}
+.summon-name-form > label { color: #5a3d05 !important; text-shadow: 0 1px 0 #fff; }
