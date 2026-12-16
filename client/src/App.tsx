@@ -1684,7 +1684,7 @@ function SummonView({
             silhouette card, tornado sparkles, gold rays
             and the rarity plate. */}
         <div
-          className={`gacha-stage gacha-stage--${phase}`}
+          className={`gacha-stage gacha-stage--${phase}${phase === "idle" && name.trim() ? " gacha-stage--ready" : ""}`}
           style={{ ["--gacha-accent" as string]: accent } as CSSProperties}
         >
           <img src={electronicsShopArt} alt="" aria-hidden="true" className="gacha-stage-bg" draggable={false} />
@@ -2043,7 +2043,7 @@ function SummonView({
             onPointerCancel={() => setSummonPress(false)}
             onBlur={() => setSummonPress(false)}
             disabled={phase === "charge" || phase === "materialize" || summon.isPending || energyEmpty}
-            className={`dot-summon-btn mt-2${summonPress ? " is-pressing" : ""}`}
+            className={`dot-summon-btn mt-2${summonPress ? " is-pressing" : ""}${phase === "idle" && name.trim() && !energyEmpty ? " is-ready" : ""}`}
             aria-label={energyEmpty ? "サモンエナジー不足でサモンできない" : phase === "charge" || phase === "materialize" || summon.isPending ? "サモン中" : "サモンする（サモンエナジー1）"}
           >
             <span aria-hidden="true" className="dot-summon-spark" />

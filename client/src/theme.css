@@ -6220,3 +6220,29 @@ body::before { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .gacha-dial-hint, .gacha-idle-orb, .gacha-hint { animation: none !important; }
 }
+
+/* ===== Gacha ready state (2026-12-17 auto-polish) =====
+   Once a name is typed the machine wakes up: dial spins
+   faster, window brightens, and the サモンする button
+   pulses gold so the next tap is unmistakable. */
+.gacha-stage--ready .gacha-dial-hint { animation-duration: 1.15s; border-color: rgba(255, 233, 168, .98); }
+.gacha-stage--ready .gacha-machine { animation-duration: 1.7s; }
+.gacha-stage--ready .gacha-window-glow { animation-duration: 1.2s; }
+.gacha-stage--ready .gacha-hint {
+  background: linear-gradient(180deg, #fff3b0, #ffd76a);
+  border-color: #8a5f08; color: #4a3200;
+}
+.dot-summon-btn.is-ready:not(:disabled) {
+  animation: dot-march 0.55s linear infinite, gacha-ready-pulse 1.15s ease-in-out infinite;
+}
+@keyframes gacha-ready-pulse {
+  0%, 100% { filter: brightness(1) saturate(1.05); box-shadow: 0 6px 0 rgba(60,35,0,.55), 0 0 18px rgba(255,215,106,.65); }
+  50% { filter: brightness(1.14) saturate(1.2); box-shadow: 0 6px 0 rgba(60,35,0,.55), 0 0 34px rgba(255,215,106,.98), 0 0 12px rgba(94,200,232,.8); }
+}
+.dot-summon-btn:focus-visible,
+.summon-screen .dot-chip-btn:focus-visible {
+  outline: 3px solid #e8a91c; outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dot-summon-btn.is-ready:not(:disabled) { animation: none !important; filter: brightness(1.08); }
+}
