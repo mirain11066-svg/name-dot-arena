@@ -6297,6 +6297,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "lee" && skillName === "裏蓮華") return 1;
   if (species === "lee-kyomon" && skillName === "裏蓮華・極") return 1;
   if (species === "lee-kyomon" && skillName === "木ノ葉大旋風") return 2;
+  if (species === "tenten" && skillName === "操具・爆龍撃") return 1;
   return skillCooldownTurns(skillName);
 }
 
@@ -6368,6 +6369,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "kiba" && (skillName === "牙通牙" || skillName === "牙狼牙")) return "近";
   if (species === "lee" && (skillName === "木ノ葉旋風" || skillName === "裏蓮華")) return "近";
   if (species === "lee-kyomon" && (skillName === "裏蓮華・極" || skillName === "木ノ葉大旋風")) return "近";
+  if (species === "tenten" && (skillName === "操具・天鎖災" || skillName === "操具・爆龍撃")) return "遠";
   if (species === "minato" && (skillName === "光輪冷菓発起旋毛自来也双式ノ丸" || skillName === "飛雷神・二の段")) return "近";
   if (species === "jiraiya" && skillName === "螺旋丸") return "近";
   if (species === "jiraiya" && skillName === "火遁・蝦蟇油炎弾") return "遠";
@@ -6377,6 +6379,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
 }
 
 const ALL_TARGET_SKILL_NAMES = new Set([
+  "操具・爆龍撃",
   "木ノ葉大旋風",
   "牙狼牙",
   "裏四象封印",
@@ -9195,6 +9198,9 @@ export const SKILL_RUBY: Record<string, string> = {
   "驚門": "きょうもん",
   "裏蓮華・極": "うられんげ・きわみ",
   "木ノ葉大旋風": "このはだいせんぷう",
+  "武器封印": "ぶきふういん",
+  "操具・天鎖災": "そうぐ・てんささい",
+  "操具・爆龍撃": "そうぐ・ばくりゅうげき",
 };
 // Card-name ruby readings (player spec 2026-12-16).
 export const NAME_RUBY: Record<string, string> = {

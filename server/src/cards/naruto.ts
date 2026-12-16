@@ -156,7 +156,12 @@ export function leeCard(name: string): GeneratedCard {
 }
 export const TENTEN_NAMES = ["テンテン", "Tenten", "てんてん（NARUTO）", "テンテン（NARUTO）"];
 export function tentenCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "忍具の達人", classId: "hero", elementId: "metal", subElementId: "wind", hp: 152, atk: 27, spd: 28, form: "humanoid", species: "tenten", skin: "#ffe0d0", hair: "#4a2c14", primary: "#f2a0b5", secondary: "#ffffff", accent: "#f2a0b5", s1: ["操具・天鎖祭", 230, "metal"], s2: ["双昇龍", 240, "wind"] });
+  // テンテン (player spec 2026-12-17): 武器使いのくノ一,
+  // メタル・ウィンド, HP 870 (pinned), こうげき 34,
+  // すばやさ 43. 武器封印 counters at power 90
+  // (battle.tsx tentenOnHit); 天鎖災 30% こうげき-1;
+  // 爆龍撃 CT1 30% やけど.
+  return extraFixedCard("テンテン", { epithet: "武器使いのくノ一", classId: "hero", elementId: "metal", subElementId: "wind", hp: 870, atk: 34, spd: 43, form: "humanoid", species: "tenten", skin: "#ffe0d0", hair: "#4a2c14", primary: "#f2a0b5", secondary: "#ffffff", accent: "#f2a0b5", s1: ["操具・天鎖災", 230, "metal"], d1: "封印巻物から無数の忍具を遠距離から相手1体に降らせる。30%の確率で相手のこうげきを1段階下げる。", s2: ["操具・爆龍撃", 120, "flame"], d2: "爆発する忍具を遠距離から相手全体に放つ。30%の確率で相手をやけど状態にする。使った後は1ターン使えない。", ab: ["武器封印", "攻撃を受けた時、30%の確率で威力90の反撃を行う。"] });
 }
 export const GAI_NAMES = ["マイト・ガイ", "ガイ", "Might Guy", "Guy"];
 export function gaiCard(name: string): GeneratedCard {
