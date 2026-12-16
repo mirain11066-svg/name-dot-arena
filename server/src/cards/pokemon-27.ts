@@ -47,6 +47,22 @@ export function kinglerCard(name: string): GeneratedCard {
   };
 }
 
+// キングラー（キョダイマックス）: item ダイキノコ
+// transforms キングラー once per battle (form in
+// game.ts kinglerGigantamaxForm, remaining HP
+// carries over). Spec pending player instruction
+// 2026-12-17 — stats/skills inherit the base card
+// until then. Art
+// embedded-art/kingler-gigantamax-art.webp.
+export function kinglerGigantamaxCard(name: string): GeneratedCard {
+  const base = kinglerCard(name);
+  return {
+    ...base,
+    name: "キングラー（キョダイマックス）",
+    appearance: { ...base.appearance, species: "kingler-gigantamax" },
+  };
+}
+
 // ビリリダマ (Voltorb): element thunder, スパーク and たいあたり.
 export function voltorbCard(name: string): GeneratedCard {
   return {

@@ -758,7 +758,7 @@ GPONYTA_NAMES, GRAPIDASH_NAMES, GRAVELER_NAMES, GRIMER_NAMES, GROWLITHE_NAMES, G
 GSLOWPOKE_NAMES, GWEEZING_NAMES, GYARADOS_NAMES, GZAPDOS_NAMES, HARCANINE_NAMES, HAUNTER_NAMES,
 HELECTRODE_NAMES, HGROWLITHE_NAMES, HITMONCHAN_NAMES, HITMONLEE_NAMES, HORSEA_NAMES,
 HVOLTORB_NAMES, HYPNO_NAMES, JOLTEON_NAMES, JYNX_NAMES, KABUTOPS_NAMES, KABUTO_NAMES,
-KADABRA_NAMES, KANGASKHAN_NAMES, KINGLER_NAMES, KRABBY_NAMES, LAPRAS_NAMES, LICKITUNG_NAMES,
+KADABRA_NAMES, KANGASKHAN_NAMES, KINGLER_GMAX_NAMES, KINGLER_NAMES, KRABBY_NAMES, LAPRAS_NAMES, LICKITUNG_NAMES,
 MACHAMP_GMAX_NAMES, MACHAMP_NAMES, MACHOKE_NAMES, MACHOP_NAMES, MAGIKARP_NAMES, MAGMAR_NAMES, MAGNEMITE_NAMES,
 MAGNETON_NAMES, MANKEY_NAMES, MAROWAK_NAMES, MEOWTH_NAMES, MEWTWO_NAMES, MEW_NAMES,
 MOLTRES_NAMES, MRMIME_NAMES, MUK_NAMES, OMANYTE_NAMES, OMASTAR_NAMES, ONIX_NAMES, PERSIAN_NAMES,
@@ -796,7 +796,7 @@ mukCard, onixCard, rapidashCard, seelCard, shellderCard, slowbroCard, slowpokeCa
 import {
 aexeggutorCard, amarowakCard, chanseyCard, cuboneCard, electrodeCard, exeggcuteCard,
 exeggutorCard, gmrmimeCard, goldeenCard, gweezingCard, helectrodeCard, hitmonchanCard,
-hitmonleeCard, horseaCard, hvoltorbCard, kangaskhanCard, kinglerCard, lickitungCard, marowakCard,
+hitmonleeCard, horseaCard, hvoltorbCard, kangaskhanCard, kinglerCard, kinglerGigantamaxCard, lickitungCard, marowakCard,
 mrmimeCard, rhydonCard, rhyhornCard, seadraCard, seakingCard, starmieCard, staryuCard,
 tangelaCard, voltorbCard
 } from "./cards/pokemon-27";
@@ -4781,6 +4781,8 @@ function generateFromNameInner(rawName) {
     return hypnoCard(name);
   if (KRABBY_NAMES.includes(name))
     return krabbyCard(name);
+  if (KINGLER_GMAX_NAMES.includes(name))
+    return kinglerGigantamaxCard(name);
   if (KINGLER_NAMES.includes(name))
     return kinglerCard(name);
   if (VOLTORB_NAMES.includes(name))

@@ -6325,6 +6325,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "butterfree-gigantamax" && skillName === "ダイワーム") return 1;
   if (species === "charizard-gigantamax" && skillName === "ダイバーン") return 2;
   if (species === "blastoise-gigantamax" && skillName === "ダイストリーム") return 2;
+  if (species === "venusaur-gigantamax" && skillName === "ダイソウゲン") return 2;
   if (species === "eternatus-gigantamax" && skillName === "ムゲンダイビーム") return 2;
   if (species === "eternatus-gigantamax" && skillName === "ダイマックスほう・拡散") return 3;
   if (species === "kaido" && skillName === "雷鳴八卦") return 1;
@@ -6429,6 +6430,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "butterfree-gigantamax" && (skillName === "キョダイコワク" || skillName === "ダイワーム")) return "遠";
   if (species === "charizard-gigantamax" && (skillName === "キョダイゴクエン" || skillName === "ダイバーン")) return "遠";
   if (species === "blastoise-gigantamax" && (skillName === "キョダイホウゲキ" || skillName === "ダイストリーム")) return "遠";
+  if (species === "venusaur-gigantamax" && (skillName === "キョダイベンタツ" || skillName === "ダイソウゲン")) return "遠";
   if (species === "eternatus-gigantamax" && (skillName === "ムゲンダイビーム" || skillName === "ダイマックスほう・拡散")) return "遠";
   if (species === "kaido" && skillName === "雷鳴八卦") return "近";
   if (species === "kaido" && skillName === "熱息") return "遠";
@@ -6443,6 +6445,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
 }
 
 const ALL_TARGET_SKILL_NAMES = new Set([
+  "ダイソウゲン",
   "ダイストリーム",
   "ダイバーン",
   "ダイワーム",
@@ -10390,20 +10393,56 @@ export function blastoiseGigantamaxForm(f: Fighter): Fighter {
   };
 }
 
-// フシギバナ（キョダイマックス） (fixed form,
-// 2026-12-17): item ダイキノコ transforms フシギバナ
-// once per battle (battle.tsx applyItemEffect);
-// remaining HP carries over, cannot revert. Spec
-// pending player instruction — stats/skills inherit
-// the base card until then. Art
+// フシギバナ（キョダイマックス） (fixed form, player
+// spec 2026-12-17): 【SSR】 item ダイキノコ transforms
+// フシギバナ once per battle (battle.tsx
+// applyItemEffect); remaining HP carries over, cannot
+// revert. たねポケモン, リーフ・クリーピー,
+// こうげき43, すばやさ30. Ability 光合成: round-end
+// regen 4% of max HP, status ailments negated at
+// 30%. キョダイベンタツ （遠・単・リーフ, 260,
+// 毒30%); ダイソウゲン （遠・全体・リーフ, 140, CT2,
+// ねむけ30%). Art
 // embedded-art/venusaur-gigantamax-art.webp.
 export function venusaurGigantamaxForm(f: Fighter): Fighter {
   return {
     ...f,
     artUrl: null,
     name: "フシギバナ（キョダイマックス）",
+    epithet: "たねポケモン",
+    elementId: "leaf",
+    subElementId: "creepy",
     hp: f.hp,
+    atk: 43,
+    spd: 30,
+    skill1Name: "キョダイベンタツ",
+    skill1Power: 260,
+    skill1Desc: "巨大な花から伸びる鞭のような蔦を遠距離から相手1体へ叩きつける。命中した相手に30%の確率で毒状態にする。",
+    skill1Element: "leaf",
+    skill2Name: "ダイソウゲン",
+    skill2Power: 140,
+    skill2Desc: "草原の力を解き放ち、遠距離から敵全体を草木で覆う。命中した相手に30%の確率でねむけ状態にする。使った後は2ターン使えない。",
+    skill2Element: "leaf",
+    abilityName: "光合成",
+    abilityDesc: "ターン終了時、HPを最大HPの4%回復する。状態異常を30%の確率で無効化する。",
     appearance: { ...f.appearance, species: "venusaur-gigantamax" },
+  };
+}
+
+// キングラー（キョダイマックス） (fixed form,
+// 2026-12-17): item ダイキノコ transforms キングラー
+// once per battle (battle.tsx applyItemEffect);
+// remaining HP carries over, cannot revert. Spec
+// pending player instruction — stats/skills inherit
+// the base card until then. Art
+// embedded-art/kingler-gigantamax-art.webp.
+export function kinglerGigantamaxForm(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "キングラー（キョダイマックス）",
+    hp: f.hp,
+    appearance: { ...f.appearance, species: "kingler-gigantamax" },
   };
 }
 
@@ -11642,7 +11681,7 @@ export const MEGA_STONE_YD: ItemEffectDef = {
 export const DAI_KINOKO: ItemEffectDef = {
   kind: "daiKinoko",
   label: "ムゲンダイマックス",
-  desc: "ムゲンダイナに使うとムゲンダイマックス形態に、カイリキー・バタフリー・リザードン・カメックス・フシギバナに使うとキョダイマックス形態に変身する。",
+  desc: "ムゲンダイナに使うとムゲンダイマックス形態に、カイリキー・バタフリー・リザードン・カメックス・フシギバナ・キングラーに使うとキョダイマックス形態に変身する。",
   cpuName: "ダイキノコ",
   cpuEpithet: "ダイマックスのキノコ",
 };
@@ -11850,6 +11889,7 @@ export const GIGANTAMAX_FORM_SPECIES: ReadonlySet<string> = new Set([
   "charizard-gigantamax",
   "blastoise-gigantamax",
   "venusaur-gigantamax",
+  "kingler-gigantamax",
 ]);
 export function isGigantamaxFormSpecies(species: string | undefined): boolean {
   return species != null && GIGANTAMAX_FORM_SPECIES.has(species);

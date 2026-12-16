@@ -2,6 +2,7 @@
 // 絵データは作品ごとにこのファイルへ分けてある。対戦・
 // コレクションでは art/index.ts が全作品を読み込む。
 import kinglerArt from "../assets/kingler-art.webp";
+import kinglerGigantamaxArt from "../assets/kingler-gigantamax-art.webp";
 import voltorbArt from "../assets/voltorb-art.webp";
 import hvoltorbArt from "../assets/hvoltorb-art.webp";
 import electrodeArt from "../assets/electrode-art.webp";
@@ -32,6 +33,7 @@ import gmrmimeArt from "../assets/gmrmime-art.webp";
 
 export const ART: Record<string, { src: string; objectPosition: string }> = {
   kingler: { src: kinglerArt, objectPosition: "50% 50%" },
+  "kingler-gigantamax": { src: kinglerGigantamaxArt, objectPosition: "50% 50%" },
   voltorb: { src: voltorbArt, objectPosition: "50% 50%" },
   hvoltorb: { src: hvoltorbArt, objectPosition: "50% 50%" },
   electrode: { src: electrodeArt, objectPosition: "50% 50%" },
