@@ -193,7 +193,7 @@ export function kisameCard(name: string): GeneratedCard {
   // CT3 (battle.tsx / game.ts).
   return extraFixedCard("干柿鬼鮫", { epithet: "霧隠れの怪人", classId: "monster", elementId: "water", subElementId: null, hp: 1050, atk: 43, spd: 34, form: "humanoid", species: "kisame", skin: "#7fb2d9", hair: "#3a4a8a", primary: "#23232e", secondary: "#ffffff", accent: "#c03a2a", s1: ["水遁・水鮫弾の術", 220, "water"], d1: "水の鮫を遠距離から相手1体に襲いかからせる。", s2: ["水遁・大鮫弾の術", 120, "water"], d2: "巨大な水の鮫で遠距離から敵全体を攻撃する。相手のこうげき上昇を1段階解除する。使った後は3ターン使えない。", ab: ["鮫肌", "相手に近距離攻撃を命中させた時、自分のHPを与えたダメージの20%回復する。"] });
 }
-export const DEIDARA_NAMES = ["デイダラ", "Deidara"];
+export const DEIDARA_NAMES = ["デイダラ", "でいだら", "Deidara"];
 export function deidaraCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "芸術家", classId: "hero", elementId: "earth", subElementId: "flame", hp: 168, atk: 30, spd: 30, form: "humanoid", species: "deidara", skin: "#ffe0d0", hair: "#f6e3c0", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["C2ドラゴン", 250, "earth"], s2: ["C0・自爆", 300, "flame"] });
 }
