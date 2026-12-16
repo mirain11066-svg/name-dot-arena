@@ -5730,7 +5730,7 @@ export function App() {
 
       {!(tab === "battle" && battleActive) && (
       <nav
-        className="fixed inset-x-0 bottom-0 z-30 shell-pb"
+        className="rivals-nav fixed inset-x-0 bottom-0 z-30 shell-pb"
         style={{ background: "rgba(7,11,26,0.94)", borderTop: "1px solid #26336b" }}
         aria-label="画面切り替え"
       >
