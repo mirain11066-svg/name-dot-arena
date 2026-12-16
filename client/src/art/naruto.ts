@@ -4,6 +4,7 @@
 import ffgilgameshArt from "../assets/ffgilgamesh-art.webp";
 import terrybogardArt from "../assets/terrybogard-art.webp";
 import narutoArt from "../assets/naruto-art.webp";
+import narutoBerserkArt from "../assets/naruto-berserk-art.webp";
 import sasukeArt from "../assets/sasuke-art.webp";
 import sakuraArt from "../assets/sakura-art.webp";
 import kakashiArt from "../assets/kakashi-art.webp";
@@ -111,6 +112,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   ffgilgamesh: { src: ffgilgameshArt, objectPosition: "50% 50%" },
   terrybogard: { src: terrybogardArt, objectPosition: "50% 50%" },
   naruto: { src: narutoArt, objectPosition: "50% 50%" },
+  "naruto-berserk": { src: narutoBerserkArt, objectPosition: "50% 50%" },
   sasuke: { src: sasukeArt, objectPosition: "50% 50%" },
   sakura: { src: sakuraArt, objectPosition: "50% 50%" },
   kakashi: { src: kakashiArt, objectPosition: "50% 50%" },

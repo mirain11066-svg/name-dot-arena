@@ -6269,6 +6269,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "minato" && skillName === "飛雷神・二の段") return 3;
   if (species === "jiraiya" && skillName === "火遁・蝦蟇油炎弾") return 3;
   if (species === "jiraiya-sage" && skillName === "仙法・超大玉螺旋丸") return 3;
+  if (species === "naruto-berserk" && (skillName === "九尾螺旋丸" || skillName === "九尾の咆哮")) return 1;
   return skillCooldownTurns(skillName);
 }
 
@@ -6298,6 +6299,8 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "kisame" && (skillName === "水遁・水鮫弾の術" || skillName === "水遁・大鮫弾の術")) return "遠";
   if (species === "deidara" && (skillName === "C3" || skillName === "C2・ドラゴン")) return "遠";
   if (species === "naruto" && (skillName === "螺旋丸" || skillName === "影分身の術")) return "近";
+  if (species === "naruto-berserk" && skillName === "九尾螺旋丸") return "近";
+  if (species === "naruto-berserk" && skillName === "九尾の咆哮") return "遠";
   if (species === "sasuke" && skillName === "千鳥") return "近";
   if (species === "sasuke" && skillName === "火遁・豪火球の術") return "遠";
   if (species === "minato" && (skillName === "光輪冷菓発起旋毛自来也双式ノ丸" || skillName === "飛雷神・二の段")) return "近";
@@ -6309,6 +6312,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
 }
 
 const ALL_TARGET_SKILL_NAMES = new Set([
+  "九尾の咆哮",
   "影分身の術",
   "C2・ドラゴン",
   "仙法・超大玉螺旋丸",
@@ -9002,6 +9006,8 @@ export const SKILL_RUBY: Record<string, string> = {
   "C2・ドラゴン": "シーツー・ドラゴン",
   "九尾のチャクラ": "きゅうびのチャクラ",
   "影分身の術": "かげぶんしんのじゅつ",
+  "九尾螺旋丸": "きゅうびらせんがん",
+  "九尾の咆哮": "きゅうびのほうこう",
   "写輪眼": "しゃりんがん",
   "千鳥": "ちどり",
   "火遁・豪火球の術": "かとん・ごうかきゅうのじゅつ",
@@ -9599,6 +9605,41 @@ export function jiraiyaSageForm(f: Fighter): Fighter {
     abilityName: "仙人の力",
     abilityDesc: "自分の与えるダメージが30%上昇する。状態異常を受ける確率を30%低下させる。",
     appearance: { ...f.appearance, species: "jiraiya-sage" },
+  };
+}
+
+// うずまきナルト（暴走モード） (fixed form, player spec
+// 2026-12-16): 【変身後・対戦中のみ】 — 九尾のチャクラ
+// transforms him once per battle when HP first falls to
+// half or below (battle.tsx); HP carries over as-is and
+// he cannot revert. 九尾に呑み込まれた少年, ダークネス,
+// こうげき43, すばやさ42. Ability 九尾のチャクラ:
+// damage dealt +30% (calcDamage). 九尾螺旋丸 （近・単・
+// ダークネス, 260, CT1); 九尾の咆哮 （遠・全体・
+// ダークネス, 130, CT1). Art
+// embedded-art/naruto-berserk-art.webp.
+export function narutoBerserkForm(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "うずまきナルト（暴走モード）",
+    epithet: "九尾に呑み込まれた少年",
+    elementId: "dark",
+    subElementId: null,
+    hp: f.hp,
+    atk: 43,
+    spd: 42,
+    skill1Name: "九尾螺旋丸",
+    skill1Power: 260,
+    skill1Desc: "九尾のチャクラを込めた螺旋丸で、近距離から相手1体を攻撃する。使った後は1ターン使えない。",
+    skill1Element: "dark",
+    skill2Name: "九尾の咆哮",
+    skill2Power: 130,
+    skill2Desc: "九尾の咆哮で遠距離から敵全体を攻撃する。使った後は1ターン使えない。",
+    skill2Element: "dark",
+    abilityName: "九尾のチャクラ",
+    abilityDesc: "自分の与えるダメージが30%上昇する。",
+    appearance: { ...f.appearance, species: "naruto-berserk" },
   };
 }
 
