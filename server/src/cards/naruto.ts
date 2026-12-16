@@ -211,7 +211,7 @@ export const MADARA_NAMES = ["うちはマダラ", "マダラ", "Madara Uchiha",
 export function madaraCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "伝説の忍び", classId: "hero", elementId: "dark", subElementId: "flame", hp: 185, atk: 37, spd: 32, form: "humanoid", species: "madara", skin: "#ffe0d0", hair: "#1a1a22", primary: "#8a2a2a", secondary: "#ffffff", accent: "#8a2a2a", s1: ["須佐能乎", 290, "dark"], s2: ["天涯流星", 300, "dark"] });
 }
-export const HASHIRAMA_NAMES = ["千手柱間", "柱間", "Hashirama Senju", "Hashirama"];
+export const HASHIRAMA_NAMES = ["千手柱間", "千住柱間", "柱間", "Hashirama Senju", "Hashirama"];
 export function hashiramaCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "初代火影", classId: "hero", elementId: "earth", subElementId: "light", hp: 185, atk: 36, spd: 28, form: "humanoid", species: "hashirama", skin: "#ffe0d0", hair: "#1a1a22", primary: "#8a2a2a", secondary: "#ffffff", accent: "#8a2a2a", s1: ["木遁・木龍の術", 270, "earth"], s2: ["真数千手", 300, "earth"] });
 }
