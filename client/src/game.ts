@@ -6301,8 +6301,8 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "naruto" && (skillName === "螺旋丸" || skillName === "影分身の術")) return "近";
   if (species === "naruto-berserk" && skillName === "九尾螺旋丸") return "近";
   if (species === "naruto-berserk" && skillName === "九尾の咆哮") return "遠";
-  if (species === "sasuke" && skillName === "千鳥") return "近";
-  if (species === "sasuke" && skillName === "火遁・豪火球の術") return "遠";
+  if ((species === "sasuke" || species === "sasuke-curse2") && skillName === "千鳥") return "近";
+  if ((species === "sasuke" || species === "sasuke-curse2") && skillName === "火遁・豪火球の術") return "遠";
   if (species === "minato" && (skillName === "光輪冷菓発起旋毛自来也双式ノ丸" || skillName === "飛雷神・二の段")) return "近";
   if (species === "jiraiya" && skillName === "螺旋丸") return "近";
   if (species === "jiraiya" && skillName === "火遁・蝦蟇油炎弾") return "遠";
@@ -9008,7 +9008,7 @@ export const SKILL_RUBY: Record<string, string> = {
   "影分身の術": "かげぶんしんのじゅつ",
   "九尾螺旋丸": "きゅうびらせんがん",
   "九尾の咆哮": "きゅうびのほうこう",
-  "写輪眼": "しゃりんがん",
+  "天の呪印": "てんのじゅいん",
   "千鳥": "ちどり",
   "火遁・豪火球の術": "かとん・ごうかきゅうのじゅつ",
 };
@@ -9640,6 +9640,29 @@ export function narutoBerserkForm(f: Fighter): Fighter {
     abilityName: "九尾のチャクラ",
     abilityDesc: "自分の与えるダメージが30%上昇する。",
     appearance: { ...f.appearance, species: "naruto-berserk" },
+  };
+}
+
+// うちはサスケ（呪印状態2） (provisional form, player
+// spec 2026-12-16): 【変身後・対戦中のみ】 — 天の呪印
+// transforms him once per battle when HP first falls to
+// half or below (battle.tsx); HP carries over as-is and
+// he cannot revert. The form spec/art have not arrived
+// yet, so this is a placeholder shape to swap later:
+// same art (species sasuke-curse2 maps to the base art),
+// こうげき+5, すばやさ+3, 与ダメ+20% (calcDamage),
+// moves unchanged.
+export function sasukeCurse2Form(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "うちはサスケ（呪印状態2）",
+    hp: f.hp,
+    atk: f.atk + 5,
+    spd: f.spd + 3,
+    abilityName: "天の呪印",
+    abilityDesc: "呪印状態2。自分の与えるダメージが20%上昇する。",
+    appearance: { ...f.appearance, species: "sasuke-curse2" },
   };
 }
 

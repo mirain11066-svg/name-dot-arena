@@ -28,6 +28,7 @@ gogetaBlueForm,
 matsuriFemaleForm,
   jiraiyaSageForm,
   narutoBerserkForm,
+  sasukeCurse2Form,
 ssjGokuForm,
 ssjVegetaForm,
 yoshitsuneUltimateFighter,
@@ -1193,6 +1194,8 @@ export function CardView({
   const isJiraiya = (baseFighter.appearance as Appearance).species === "jiraiya" && baseFighter.abilityName === "蝦蟇仙人";
   const [narutoPreview, setNarutoPreview] = useState(false);
   const isNaruto = (baseFighter.appearance as Appearance).species === "naruto" && baseFighter.abilityName === "九尾のチャクラ";
+  const [sasukePreview, setSasukePreview] = useState(false);
+  const isSasuke = (baseFighter.appearance as Appearance).species === "sasuke" && baseFighter.abilityName === "天の呪印";
   // ゴジータ 超サイヤ人ブルー preview (player spec
   // 2026-12-13): like the 大荒神 preview, the ブルー
   // button swaps the shown fighter to
@@ -1485,7 +1488,7 @@ export function CardView({
                                       : (megaPreview === "x" || megaPreview === "y") && isCharizard
                       ? megaCharizardFighter(baseFighter, megaPreview)
                       : null;
-  const fighter: Fighter = megaFighter ?? (ssjPreview && isSsj ? (ssjSpecies === "vegeta" ? ssjVegetaForm(baseFighter) : ssjGokuForm(baseFighter)) : orgiaPreview && isAigis ? orgiaAigisForm(baseFighter) : yakumoPreview && isYakumo ? yakumoDaikojinForm(baseFighter) : jiraiyaPreview && isJiraiya ? jiraiyaSageForm(baseFighter) : narutoPreview && isNaruto ? narutoBerserkForm(baseFighter) : gogetaPreview && isGogeta ? gogetaBlueForm(baseFighter) : matsuriPreview && isMatsuri ? matsuriFemaleForm(baseFighter) : awakenPreview && isHancock ? hancockAwakenedForm(baseFighter) : fusedActive && activeFusionForm ? activeFusionForm : baseFighter);
+  const fighter: Fighter = megaFighter ?? (ssjPreview && isSsj ? (ssjSpecies === "vegeta" ? ssjVegetaForm(baseFighter) : ssjGokuForm(baseFighter)) : orgiaPreview && isAigis ? orgiaAigisForm(baseFighter) : yakumoPreview && isYakumo ? yakumoDaikojinForm(baseFighter) : jiraiyaPreview && isJiraiya ? jiraiyaSageForm(baseFighter) : narutoPreview && isNaruto ? narutoBerserkForm(baseFighter) : sasukePreview && isSasuke ? sasukeCurse2Form(baseFighter) : gogetaPreview && isGogeta ? gogetaBlueForm(baseFighter) : matsuriPreview && isMatsuri ? matsuriFemaleForm(baseFighter) : awakenPreview && isHancock ? hancockAwakenedForm(baseFighter) : fusedActive && activeFusionForm ? activeFusionForm : baseFighter);
   const formSigRef = useRef("");
   useEffect(() => {
     if (!onFormChange) return;
@@ -3004,6 +3007,16 @@ export function CardView({
             className="font-dot"
             style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px", borderRadius: 999, fontSize: 13, lineHeight: 1, color: "#fff", textShadow: "0 1px 0 #000", background: "linear-gradient(180deg, rgba(230,90,20,0.95), rgba(150,30,10,0.95) 55%, rgba(255,170,60,0.95))", border: narutoPreview ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)", cursor: "pointer", minHeight: 0 }}>
             暴走モード
+          </button>
+        </div>
+      )}
+      {!compact && !still && isSasuke && (
+        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}>
+          <button type="button" aria-label={sasukePreview ? "呪印状態2を解除する" : "うちはサスケ（呪印状態2）のプレビューを見る"} aria-pressed={sasukePreview}
+            onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setSasukePreview(!sasukePreview); }}
+            className="font-dot"
+            style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px", borderRadius: 999, fontSize: 13, lineHeight: 1, color: "#fff", textShadow: "0 1px 0 #000", background: "linear-gradient(180deg, rgba(90,60,160,0.95), rgba(40,25,90,0.95) 55%, rgba(150,120,220,0.95))", border: sasukePreview ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)", cursor: "pointer", minHeight: 0 }}>
+            呪印状態2
           </button>
         </div>
       )}
