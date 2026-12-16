@@ -804,6 +804,36 @@ export function hattereneCard(name) {
     scene: { bgTop: "#4d3d10", bgBottom: "#171106", pattern: "rays", effect: "sparkles", effectColor: "#ffe9a8" }
   };
 }
+// ブリムオン（キョダイマックス） (fixed SR, player spec 2026-12-17):
+// ものしずかポケモン, サイコ・ラブリー, HP1290 (pinned),
+// こうげき41, すばやさ24. いやしのこころ (battle.tsx).
+// Also ダイキノコ on ブリムオン (game.ts hattereneGigantamaxForm).
+// Art embedded-art/hatterene-gigantamax-art.webp.
+export function hattereneGigantamaxCard(name) {
+  const base = hattereneCard(name);
+  return {
+    ...base,
+    name: "ブリムオン（キョダイマックス）",
+    epithet: "ものしずかポケモン",
+    elementId: "psycho",
+    subElementId: "lovely",
+    hp: 1290,
+    atk: 41,
+    spd: 24,
+    skill1Name: "キョダイテンバツ",
+    skill1Power: 260,
+    skill1Desc: "巨大な触手から遠距離で相手1体へ天罰を下す。命中した相手に30%の確率で幻状態にする。",
+    skill1Element: "psycho",
+    skill2Name: "ダイサイコ",
+    skill2Power: 130,
+    skill2Desc: "サイコエネルギーを遠距離から敵全体へ放つ。命中した相手のこうげきを30%の確率で1段階低下させる。使った後は2ターン使えない。",
+    skill2Element: "psycho",
+    abilityName: "いやしのこころ",
+    abilityDesc: "ターン終了時、味方全体の状態異常を30%の確率で解除する。",
+    appearance: { ...base.appearance, species: "hatterene-gigantamax" },
+  };
+}
+
 export function impidimpCard(name) {
   return {
     name,

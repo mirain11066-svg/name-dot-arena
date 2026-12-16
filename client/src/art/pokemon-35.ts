@@ -22,6 +22,7 @@ import polteageistArt from "../assets/polteageist-art.webp";
 import hatennaArt from "../assets/hatenna-art.webp";
 import hattremArt from "../assets/hattrem-art.webp";
 import hattereneArt from "../assets/hatterene-art.webp";
+import hattereneGigantamaxArt from "../assets/hatterene-gigantamax-art.webp";
 import impidimpArt from "../assets/impidimp-art.webp";
 import morgremArt from "../assets/morgrem-art.webp";
 import grimmsnarlArt from "../assets/grimmsnarl-art.webp";
@@ -58,6 +59,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   hatenna: { src: hatennaArt, objectPosition: "50% 50%" },
   hattrem: { src: hattremArt, objectPosition: "50% 50%" },
   hatterene: { src: hattereneArt, objectPosition: "50% 50%" },
+  "hatterene-gigantamax": { src: hattereneGigantamaxArt, objectPosition: "50% 50%" },
   impidimp: { src: impidimpArt, objectPosition: "50% 50%" },
   morgrem: { src: morgremArt, objectPosition: "50% 50%" },
   grimmsnarl: { src: grimmsnarlArt, objectPosition: "50% 50%" },

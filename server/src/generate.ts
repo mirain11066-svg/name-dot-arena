@@ -840,7 +840,7 @@ KUBFU_NAMES, LITTEN_NAMES, LUNALA_NAMES, LURANTIS_NAMES, LYCANROCDUSK_NAMES,
 LYCANROCMIDDAY_NAMES, LYCANROCMIDNIGHT_NAMES, MAGEARNA_NAMES, MAREANIE_NAMES, MARSHADOW_NAMES,
 MILCERY_NAMES, MINIOR_NAMES, MORELULL_NAMES, MORGREM_NAMES, MORPEKO_NAMES, MRRIME_NAMES,
 MUDBRAY_NAMES, MUDSDALE_NAMES, NECROZMA_NAMES, NICKIT_NAMES, NIHILEGO_NAMES, ORANGURU_NAMES,
-ORBEETLE_NAMES, ORBEETLE_GMAX_NAMES, DREDNAW_GMAX_NAMES, COALOSSAL_GMAX_NAMES, FLAPPLE_GMAX_NAMES, APPLETUN_GMAX_NAMES, SANDACONDA_GMAX_NAMES, TOXTRICITY_GMAX_NAMES, CENTISKORCH_GMAX_NAMES, ORICORIO_NAMES, PALOSSAND_NAMES, PASSIMIAN_NAMES, PERRSERKER_NAMES,
+ORBEETLE_NAMES, ORBEETLE_GMAX_NAMES, DREDNAW_GMAX_NAMES, COALOSSAL_GMAX_NAMES, FLAPPLE_GMAX_NAMES, APPLETUN_GMAX_NAMES, SANDACONDA_GMAX_NAMES, TOXTRICITY_GMAX_NAMES, CENTISKORCH_GMAX_NAMES, HATTERENE_GMAX_NAMES, ORICORIO_NAMES, PALOSSAND_NAMES, PASSIMIAN_NAMES, PERRSERKER_NAMES,
 PHEROMOSA_NAMES, PIKIPEK_NAMES, PINCURCHIN_NAMES, POLTEAGEIST_NAMES, POPPLIO_NAMES,
 PRIMARINA_NAMES, PYUKUMUKU_NAMES, RABOOT_NAMES, RIBOMBEE_NAMES, RILLABOOM_NAMES, RILLABOOM_GMAX_NAMES, ROCKRUFF_NAMES,
 ROLYCOLY_NAMES, ROOKIDEE_NAMES, SALANDIT_NAMES, SALAZZLE_NAMES, SANDACONDA_NAMES,
@@ -881,7 +881,7 @@ sobbleCard, thievulCard, woolooCard, yamperCard
 import {
 alcremieCard, appletunCard, appletunGigantamaxCard, arrokudaCard, barraskewdaCard, centiskorchCard, centiskorchGigantamaxCard, clobbopusCard,
 cramorantCard, cursolaCard, falinksCard, frosmothCard, grapploctCard, grimmsnarlCard,
-hatennaCard, hattereneCard, hattremCard, impidimpCard, milceryCard, morgremCard, mrrimeCard,
+hatennaCard, hattereneCard, hattereneGigantamaxCard, hattremCard, impidimpCard, milceryCard, morgremCard, mrrimeCard,
 perrserkerCard, pincurchinCard, polteageistCard, sandacondaCard, sandacondaGigantamaxCard, silicobraCard, sinisteaCard,
 sirfetchdCard, sizzlipedeCard, snomCard, toxelCard, toxtricityCard, toxtricityGigantamaxCard
 } from "./cards/pokemon-35";
@@ -2455,6 +2455,8 @@ function generateFromNameInner(rawName) {
     return hatennaCard(name);
   if (HATTREM_NAMES.includes(name))
     return hattremCard(name);
+  if (HATTERENE_GMAX_NAMES.includes(name))
+    return hattereneGigantamaxCard(name);
   if (HATTERENE_NAMES.includes(name))
     return hattereneCard(name);
   if (IMPIDIMP_NAMES.includes(name))
@@ -6750,6 +6752,7 @@ function remapHpForBalance(card) {
     "sandaconda-gigantamax": 1320,
     "toxtricity-gigantamax": 1280,
     "centiskorch-gigantamax": 1310,
+    "hatterene-gigantamax": 1290,
   };
   if (GMAX_HP_PIN[species] != null)
     return { ...card, hp: GMAX_HP_PIN[species] };
