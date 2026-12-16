@@ -6338,6 +6338,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "rillaboom-gigantamax" && skillName === "ダイソウゲン") return 2;
   if (species === "cinderace-gigantamax" && skillName === "ダイバーン") return 2;
   if (species === "inteleon-gigantamax" && skillName === "ダイストリーム") return 2;
+  if (species === "corviknight-gigantamax" && skillName === "ダイジェット") return 2;
   if (species === "eternatus-gigantamax" && skillName === "ムゲンダイビーム") return 2;
   if (species === "eternatus-gigantamax" && skillName === "ダイマックスほう・拡散") return 3;
   if (species === "kaido" && skillName === "雷鳴八卦") return 1;
@@ -6457,6 +6458,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "rillaboom-gigantamax" && (skillName === "キョダイコランダ" || skillName === "ダイソウゲン")) return "遠";
   if (species === "cinderace-gigantamax" && (skillName === "キョダイカキュウ" || skillName === "ダイバーン")) return "遠";
   if (species === "inteleon-gigantamax" && (skillName === "キョダイソゲキ" || skillName === "ダイストリーム")) return "遠";
+  if (species === "corviknight-gigantamax" && (skillName === "キョダイフウゲキ" || skillName === "ダイジェット")) return "遠";
   if (species === "eternatus-gigantamax" && (skillName === "ムゲンダイビーム" || skillName === "ダイマックスほう・拡散")) return "遠";
   if (species === "kaido" && skillName === "雷鳴八卦") return "近";
   if (species === "kaido" && skillName === "熱息") return "遠";
@@ -6479,6 +6481,7 @@ const ALL_TARGET_SKILL_NAMES = new Set([
   "ダイサンダー",
   "ダイソウゲン",
   "ダイストリーム",
+  "ダイジェット",
   "ダイバーン",
   "ダイワーム",
   "ダイナックル",
@@ -11767,7 +11770,7 @@ export const MEGA_STONE_YD: ItemEffectDef = {
 export const DAI_KINOKO: ItemEffectDef = {
   kind: "daiKinoko",
   label: "ムゲンダイマックス",
-  desc: "ムゲンダイナに使うとムゲンダイマックス形態に、カイリキー・バタフリー・リザードン・カメックス・フシギバナ・キングラー・ピカチュウ・ニャース・ゲンガー・ラプラス・イーブイ・カビゴン・ダストダス・メルメタル・ゴリランダー・エースバーン・インテレオンに使うとキョダイマックス形態に変身する。",
+  desc: "ムゲンダイナに使うとムゲンダイマックス形態に、カイリキー・バタフリー・リザードン・カメックス・フシギバナ・キングラー・ピカチュウ・ニャース・ゲンガー・ラプラス・イーブイ・カビゴン・ダストダス・メルメタル・ゴリランダー・エースバーン・インテレオン・アーマーガアに使うとキョダイマックス形態に変身する。",
   cpuName: "ダイキノコ",
   cpuEpithet: "ダイマックスのキノコ",
 };
@@ -12319,6 +12322,41 @@ export function inteleonGigantamaxForm(f: Fighter): Fighter {
   };
 }
 
+// アーマーガア（キョダイマックス） (fixed form, spec
+// pending 2026-12-17): item ダイキノコ transforms
+// アーマーガア once per battle (battle.tsx
+// applyItemEffect); remaining HP carries over, cannot
+// revert. カラスポケモン, ウィンド・メタル, こうげき42,
+// すばやさ34. Ability ミラーアーマー: 被ダメ15%軽減.
+// キョダイフウゲキ（遠・単・ウィンド, 260, すばやさ-1
+// 30%); ダイジェット（遠・全体・ウィンド, 140, CT2,
+// こうげき-1 30%).
+// Art embedded-art/corviknight-gigantamax-art.webp.
+export function corviknightGigantamaxForm(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "アーマーガア（キョダイマックス）",
+    epithet: "カラスポケモン",
+    elementId: "wind",
+    subElementId: "metal",
+    hp: f.hp,
+    atk: 42,
+    spd: 34,
+    skill1Name: "キョダイフウゲキ",
+    skill1Power: 260,
+    skill1Desc: "巨大な翼から遠距離で相手1体へ暴風を放つ。命中した相手のすばやさを30%の確率で1段階低下させる。",
+    skill1Element: "wind",
+    skill2Name: "ダイジェット",
+    skill2Power: 140,
+    skill2Desc: "旋風を遠距離から敵全体へ放つ。命中した相手のこうげきを30%の確率で1段階低下させる。使った後は2ターン使えない。",
+    skill2Element: "wind",
+    abilityName: "ミラーアーマー",
+    abilityDesc: "攻撃を受けた時、被ダメを15%軽減する。",
+    appearance: { ...f.appearance, species: "corviknight-gigantamax" },
+  };
+}
+
 // キョダイマックス / ムゲンダイマックス forms: the
 // dynamax X mark rides bottom-left on their cards,
 // like the mega mark (player spec 2026-12-17). Add
@@ -12342,6 +12380,7 @@ export const GIGANTAMAX_FORM_SPECIES: ReadonlySet<string> = new Set([
   "rillaboom-gigantamax",
   "cinderace-gigantamax",
   "inteleon-gigantamax",
+  "corviknight-gigantamax",
 ]);
 export function isGigantamaxFormSpecies(species: string | undefined): boolean {
   return species != null && GIGANTAMAX_FORM_SPECIES.has(species);

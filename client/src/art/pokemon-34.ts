@@ -16,6 +16,7 @@ import greedentArt from "../assets/greedent-art.webp";
 import rookideeArt from "../assets/rookidee-art.webp";
 import corvisquireArt from "../assets/corvisquire-art.webp";
 import corviknightArt from "../assets/corviknight-art.webp";
+import corviknightGigantamaxArt from "../assets/corviknight-gigantamax-art.webp";
 import blipbugArt from "../assets/blipbug-art.webp";
 import dottlerArt from "../assets/dottler-art.webp";
 import orbeetleArt from "../assets/orbeetle-art.webp";
@@ -51,6 +52,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   rookidee: { src: rookideeArt, objectPosition: "50% 50%" },
   corvisquire: { src: corvisquireArt, objectPosition: "50% 50%" },
   corviknight: { src: corviknightArt, objectPosition: "50% 50%" },
+  "corviknight-gigantamax": { src: corviknightGigantamaxArt, objectPosition: "50% 50%" },
   blipbug: { src: blipbugArt, objectPosition: "50% 50%" },
   dottler: { src: dottlerArt, objectPosition: "50% 50%" },
   orbeetle: { src: orbeetleArt, objectPosition: "50% 50%" },

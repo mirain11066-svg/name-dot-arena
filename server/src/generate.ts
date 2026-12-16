@@ -835,7 +835,7 @@ FLAPPLE_NAMES, FOMANTIS_NAMES, FROSMOTH_NAMES, GMEOWTH_NAMES, GNINETALES_NAMES, 
 GOSSIFLEUR_NAMES, GRAPPLOCT_NAMES, GREEDENT_NAMES, GRIMMSNARL_NAMES, GROOKEY_NAMES,
 GRUBBIN_NAMES, GSANDSLASH_NAMES, GUMSHOOS_NAMES, GUZZLORD_NAMES, HAKAMOO_NAMES, HATENNA_NAMES,
 HATTERENE_NAMES, HATTREM_NAMES, HDECIDUEYE_NAMES, IMPIDIMP_NAMES, INCINEROAR_NAMES,
-INDEEDEE_NAMES, INTELEON_NAMES, INTELEON_GMAX_NAMES, JANGMOO_NAMES, KARTANA_NAMES, KOMALA_NAMES, KOMMOO_NAMES,
+INDEEDEE_NAMES, CORVIKNIGHT_GMAX_NAMES, INTELEON_NAMES, INTELEON_GMAX_NAMES, JANGMOO_NAMES, KARTANA_NAMES, KOMALA_NAMES, KOMMOO_NAMES,
 KUBFU_NAMES, LITTEN_NAMES, LUNALA_NAMES, LURANTIS_NAMES, LYCANROCDUSK_NAMES,
 LYCANROCMIDDAY_NAMES, LYCANROCMIDNIGHT_NAMES, MAGEARNA_NAMES, MAREANIE_NAMES, MARSHADOW_NAMES,
 MILCERY_NAMES, MINIOR_NAMES, MORELULL_NAMES, MORGREM_NAMES, MORPEKO_NAMES, MRRIME_NAMES,
@@ -874,7 +874,7 @@ togedemaruCard, turtonatorCard, xurkitreeCard, zeraoraCard
 import {
 applinCard, blipbugCard, boltundCard, carkolCard, chewtleCard, cinderaceCard, cinderaceGigantamaxCard,
 coalossalCard, corviknightCard, corvisquireCard, dottlerCard, drednawCard, drizzileCard,
-dubwoolCard, eldegossCard, flappleCard, gossifleurCard, greedentCard, inteleonCard, inteleonGigantamaxCard, nickitCard,
+dubwoolCard, eldegossCard, flappleCard, gossifleurCard, greedentCard, corviknightGigantamaxCard, inteleonCard, inteleonGigantamaxCard, nickitCard,
 orbeetleCard, rabootCard, rillaboomCard, rillaboomGigantamaxCard, rolycolyCard, rookideeCard, scorbunnyCard, skwovetCard,
 sobbleCard, thievulCard, woolooCard, yamperCard
 } from "./cards/pokemon-34";
@@ -2367,6 +2367,8 @@ function generateFromNameInner(rawName) {
     return rookideeCard(name);
   if (CORVISQUIRE_NAMES.includes(name))
     return corvisquireCard(name);
+  if (CORVIKNIGHT_GMAX_NAMES.includes(name))
+    return corviknightGigantamaxCard(name);
   if (CORVIKNIGHT_NAMES.includes(name))
     return corviknightCard(name);
   if (BLIPBUG_NAMES.includes(name))
@@ -6723,6 +6725,7 @@ function remapHpForBalance(card) {
     "rillaboom-gigantamax": 1340,
     "cinderace-gigantamax": 1310,
     "inteleon-gigantamax": 1290,
+    "corviknight-gigantamax": 1350,
   };
   if (GMAX_HP_PIN[species] != null)
     return { ...card, hp: GMAX_HP_PIN[species] };
