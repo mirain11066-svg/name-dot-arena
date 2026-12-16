@@ -164,7 +164,7 @@ function SettingsView({
           onChange={(se) => update({ se })}
         />
         <p className="mt-1 text-[12px] leading-relaxed text-[#9fb2d8]">
-          マスター音量は全体、音楽はBGM、効果音は召喚やバトルの音にかかるよ。この端末に保存されるよ。
+          マスター音量は全体、音楽はBGM、効果音はサモンやバトルの音にかかるよ。この端末に保存されるよ。
         </p>
       </section>
       <section
@@ -174,16 +174,16 @@ function SettingsView({
       >
         <h3 className="font-dot text-[16px] text-[#ffe9a8]">チュートリアル</h3>
         <p className="mt-1 text-[12px] leading-relaxed text-[#9fb2d8]">
-          召喚と戦闘のやり方を、実際に操作しながら見直せるよ。
+          サモンと戦闘のやり方を、実際に操作しながら見直せるよ。
         </p>
         <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
           <button
             type="button"
             onClick={() => onTutorial("summon")}
-            aria-label="召喚チュートリアルをもう一度やる"
+            aria-label="サモンチュートリアルをもう一度やる"
             className="font-dot min-h-[48px] rounded-xl bg-[#1d2c5c] text-[15px] font-bold text-white"
           >
-            召喚チュートリアル
+            サモンチュートリアル
           </button>
           <button
             type="button"
@@ -388,7 +388,7 @@ function PasswordView({
       <BackButton onClick={onBack} />
       <h2 className="font-dot mt-3 text-[22px] text-white">あいことば</h2>
       <p className="mt-1 text-[13px] leading-relaxed text-[#9fb2d8]">
-        特定のあいことばを入力すると、名前入力による召喚では手に入らない限定カードなどがもらえるよ。あいことばはメールやキャンペーンでお知らせするよ。
+        特定のあいことばを入力すると、名前入力によるサモンでは手に入らない限定カードなどがもらえるよ。あいことばはメールやキャンペーンでお知らせするよ。
       </p>
       <label
         htmlFor="password-word"
@@ -610,12 +610,12 @@ function TutorialView({
       <BackButton onClick={onBack} />
       <h2 className="font-dot mt-3 text-[22px] text-white">チュートリアル</h2>
       <p className="mt-1 text-[13px] leading-relaxed text-[#9fb2d8]">
-        実際に操作しながら、召喚と戦闘のやり方を覚えられるよ。何度でも見直せるよ。
+        実際に操作しながら、サモンと戦闘のやり方を覚えられるよ。何度でも見直せるよ。
       </p>
       <div className="mt-3 flex flex-col gap-2">
         <SectionButton
-          label={`召喚チュートリアル（${markLabel(state.summon)}）`}
-          sub="名前入力 → 召喚 → カード入手まで実際にやる"
+          label={`サモンチュートリアル（${markLabel(state.summon)}）`}
+          sub="名前入力 → サモン → カード入手まで実際にやる"
           onClick={() => onTutorial("summon")}
         />
         <SectionButton
@@ -681,7 +681,7 @@ export function OtherView({
       <div className="mt-3 flex flex-col gap-2">
         <SectionButton
           label="チュートリアル"
-          sub="召喚と戦闘のやり方を実際に操作して覚える"
+          sub="サモンと戦闘のやり方を実際に操作して覚える"
           onClick={() => setSection("tutorial")}
         />
         <SectionButton

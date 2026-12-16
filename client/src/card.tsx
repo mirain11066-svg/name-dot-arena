@@ -7309,7 +7309,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
             <QRCode value={code} size={62} />
           </div>
           <p className="text-[9.5px] text-[#7d8db0]">
-            コード召喚{typeof serialNo === "number" ? ` ・ No.${String(serialNo).padStart(4, "0")}` : ""}
+            コードサモン{typeof serialNo === "number" ? ` ・ No.${String(serialNo).padStart(4, "0")}` : ""}
           </p>
         </div>
         {/* the back catches the same light, mirrored */}

@@ -92,7 +92,7 @@ const CP_BY_RARITY: Record<string, number> = {
 };
 
 const QUEST_DEFS = [
-  { key: "collect10", title: "カードを10枚集める", kind: "cards", target: 10, rewardCoins: 0, rewardLabel: "アイテム召喚の解放" },
+  { key: "collect10", title: "カードを10枚集める", kind: "cards", target: 10, rewardCoins: 0, rewardLabel: "アイテムサモンの解放" },
   { key: "wins5", title: "バトルで5勝する", kind: "wins", target: 5, rewardCoins: 500, rewardLabel: "CP500" },
   { key: "collect30", title: "カードを30枚集める", kind: "cards", target: 30, rewardCoins: 1000, rewardLabel: "CP1000" },
   { key: "wins20", title: "バトルで20勝する", kind: "wins", target: 20, rewardCoins: 2000, rewardLabel: "CP2000" },
@@ -303,7 +303,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     const s = db();
     const mode = args.mode ?? "monster";
     if (mode === "item" && !s.claimedQuests.includes("collect10")) {
-      throw new Error("アイテム召喚はまだ解放されていない");
+      throw new Error("アイテムサモンはまだ解放されていない");
     }
     const name = canonicalNameFor(String(args.name).trim());
     if (isLimitedCardName(name) || isLimitedCardName(String(args.name))) {

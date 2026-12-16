@@ -330,7 +330,7 @@ export function ScoreAttackView({
             <div className="rounded-2xl px-4 py-5 text-center" style={panelStyle}>
               <p className="font-dot text-[16px] text-white">まだカードを持っていないよ</p>
               <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#9fb2d8]">
-                まずは召喚でカードを手に入れてから挑戦しよう。
+                まずはサモンでカードを手に入れてから挑戦しよう。
               </p>
             </div>
           ) : (
