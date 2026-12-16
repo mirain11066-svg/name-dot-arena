@@ -13,7 +13,7 @@ remapRawHp, rollRarity, scalePinnedHp, sceneForElement, sushiKindForName
 } from "./card-core";
 import {
 AIPOM_NAMES, AMBIPOM_NAMES, AMPHAROS_NAMES, ARIADOS_NAMES, AZUMARILL_NAMES, BAYLEEF_NAMES,
-BELLOSSOM_NAMES, BLASTOISE_NAMES, BLISSEY_NAMES, CELEBI_NAMES, CHARIZARD_GMAX_NAMES, CHARIZARD_NAMES, CHARMANDER_NAMES,
+BELLOSSOM_NAMES, BLASTOISE_GMAX_NAMES, BLASTOISE_NAMES, BLISSEY_NAMES, CELEBI_NAMES, CHARIZARD_GMAX_NAMES, CHARIZARD_NAMES, CHARMANDER_NAMES,
 CHARMELEON_NAMES, CHIKORITA_NAMES, CHINCHOU_NAMES, CLEFFA_NAMES, CORSOLA_NAMES, CROBAT_NAMES,
 CROCONAW_NAMES, CYNDAQUIL_NAMES, DELIBIRD_NAMES, DONPHAN_NAMES, DUDUNSPARCE_NAMES,
 DUNSPARCE_NAMES, ELEKID_NAMES, ENTEI_NAMES, ESPEON_NAMES, FARIGIRAF_NAMES, FERALIGATR_NAMES,
@@ -33,7 +33,7 @@ SUDOWOODO_NAMES, SUICUNE_NAMES, SUNFLORA_NAMES, SUNKERN_NAMES, SWINUB_NAMES, TED
 TOGEKISS_NAMES, TOGEPI_NAMES, TOGETIC_NAMES, TOTODILE_NAMES, TYPHLOSION_NAMES, TYRANITAR_NAMES,
 TYROGUE_NAMES, UMBREON_NAMES, UNOWN_NAMES, URSALUNA_NAMES, URSARING_NAMES, VENUSAUR_NAMES,
 WARTORTLE_NAMES, WEAVILE_NAMES, WOBBUFFET_NAMES, WOOPER_NAMES, WYRDEER_NAMES, XATU_NAMES,
-YANMA_NAMES, YANMEGA_NAMES, bayleefCard, blastoiseCard, bulbasaurCard, charizardCard, charizardGigantamaxCard,
+YANMA_NAMES, YANMEGA_NAMES, bayleefCard, blastoiseCard, blastoiseGigantamaxCard, bulbasaurCard, charizardCard, charizardGigantamaxCard,
 charmanderCard, charmeleonCard, chikoritaCard, croconawCard, cyndaquilCard, feraligatrCard,
 furretCard, hoothootCard, ivysaurCard, ledybaCard, meganiumCard, noctowlCard, pikachuCard,
 quilavaCard, satoshiCard, sentretCard, squirtleCard, totodileCard, typhlosionCard, venusaurCard,
@@ -4315,6 +4315,8 @@ function generateFromNameInner(rawName) {
     return squirtleCard(name);
   if (WARTORTLE_NAMES.includes(name))
     return wartortleCard(name);
+  if (BLASTOISE_GMAX_NAMES.includes(name))
+    return blastoiseGigantamaxCard(name);
   if (BLASTOISE_NAMES.includes(name))
     return blastoiseCard(name);
   if (CHIKORITA_NAMES.includes(name))

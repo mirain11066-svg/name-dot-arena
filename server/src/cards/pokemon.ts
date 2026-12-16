@@ -397,7 +397,8 @@ export function charizardGigantamaxCard(name: string): GeneratedCard {
 
 export const SQUIRTLE_NAMES = ["ゼニガメ", "Squirtle"];
 export const WARTORTLE_NAMES = ["カメール", "Wartortle"];
-export const BLASTOISE_NAMES = ["カメックス", "Blastoise"];
+export const BLASTOISE_NAMES = ["カメックス", "かめっくす", "Blastoise"];
+export const BLASTOISE_GMAX_NAMES = ["カメックス（キョダイマックス）", "かめっくす（きょだいまっくす）", "Gigantamax Blastoise"];
 export const CHIKORITA_NAMES = ["チコリータ", "Chikorita"];
 export const BAYLEEF_NAMES = ["ベイリーフ", "Bayleef"];
 export const MEGANIUM_NAMES = ["メガニウム", "Meganium"];
@@ -641,6 +642,22 @@ export function blastoiseCard(name: string): GeneratedCard {
       eye: "#20242e",
     },
     scene: { bgTop: "#0d3350", bgBottom: "#04101e", pattern: "waves", effect: "bubbles", effectColor: "#5ac8e8" },
+  };
+}
+
+// カメックス（キョダイマックス）: item ダイキノコ
+// transforms カメックス once per battle (form in
+// game.ts blastoiseGigantamaxForm, remaining HP
+// carries over). Spec pending player instruction
+// 2026-12-17 — stats/skills inherit the base card
+// until then. Art
+// embedded-art/blastoise-gigantamax-art.webp.
+export function blastoiseGigantamaxCard(name: string): GeneratedCard {
+  const base = blastoiseCard(name);
+  return {
+    ...base,
+    name: "カメックス（キョダイマックス）",
+    appearance: { ...base.appearance, species: "blastoise-gigantamax" },
   };
 }
 

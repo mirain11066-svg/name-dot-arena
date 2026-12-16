@@ -13,6 +13,7 @@ import charizardGigantamaxArt from "../assets/charizard-gigantamax-art.webp";
 import squirtleArt from "../assets/squirtle-art.webp";
 import wartortleArt from "../assets/wartortle-art.webp";
 import blastoiseArt from "../assets/blastoise-art.webp";
+import blastoiseGigantamaxArt from "../assets/blastoise-gigantamax-art.webp";
 import chikoritaArt from "../assets/chikorita-art.webp";
 import bayleefArt from "../assets/bayleef-art.webp";
 import meganiumArt from "../assets/meganium-art.webp";
@@ -41,6 +42,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   squirtle: { src: squirtleArt, objectPosition: "50% 50%" },
   wartortle: { src: wartortleArt, objectPosition: "50% 50%" },
   blastoise: { src: blastoiseArt, objectPosition: "50% 50%" },
+  "blastoise-gigantamax": { src: blastoiseGigantamaxArt, objectPosition: "50% 50%" },
   chikorita: { src: chikoritaArt, objectPosition: "50% 50%" },
   bayleef: { src: bayleefArt, objectPosition: "50% 50%" },
   meganium: { src: meganiumArt, objectPosition: "50% 50%" },
