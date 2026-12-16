@@ -6324,6 +6324,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "machamp-gigantamax" && skillName === "ダイナックル") return 2;
   if (species === "butterfree-gigantamax" && skillName === "ダイワーム") return 1;
   if (species === "charizard-gigantamax" && skillName === "ダイバーン") return 2;
+  if (species === "blastoise-gigantamax" && skillName === "ダイストリーム") return 2;
   if (species === "eternatus-gigantamax" && skillName === "ムゲンダイビーム") return 2;
   if (species === "eternatus-gigantamax" && skillName === "ダイマックスほう・拡散") return 3;
   if (species === "kaido" && skillName === "雷鳴八卦") return 1;
@@ -6427,6 +6428,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "machamp-gigantamax" && (skillName === "キョダイシンゲキ" || skillName === "ダイナックル")) return "近";
   if (species === "butterfree-gigantamax" && (skillName === "キョダイコワク" || skillName === "ダイワーム")) return "遠";
   if (species === "charizard-gigantamax" && (skillName === "キョダイゴクエン" || skillName === "ダイバーン")) return "遠";
+  if (species === "blastoise-gigantamax" && (skillName === "キョダイホウゲキ" || skillName === "ダイストリーム")) return "遠";
   if (species === "eternatus-gigantamax" && (skillName === "ムゲンダイビーム" || skillName === "ダイマックスほう・拡散")) return "遠";
   if (species === "kaido" && skillName === "雷鳴八卦") return "近";
   if (species === "kaido" && skillName === "熱息") return "遠";
@@ -6441,6 +6443,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
 }
 
 const ALL_TARGET_SKILL_NAMES = new Set([
+  "ダイストリーム",
   "ダイバーン",
   "ダイワーム",
   "ダイナックル",
@@ -10351,19 +10354,38 @@ export function charizardGigantamaxForm(f: Fighter): Fighter {
   };
 }
 
-// カメックス（キョダイマックス） (fixed form,
-// 2026-12-17): item ダイキノコ transforms カメックス
-// once per battle (battle.tsx applyItemEffect);
-// remaining HP carries over, cannot revert. Spec
-// pending player instruction — stats/skills inherit
-// the base card until then. Art
+// カメックス（キョダイマックス） (fixed form, player
+// spec 2026-12-17): 【SSR】 item ダイキノコ transforms
+// カメックス once per battle (battle.tsx
+// applyItemEffect); remaining HP carries over, cannot
+// revert. こうらポケモン, ウォータ・メタル,
+// こうげき42, すばやさ32. Ability ダイシェルアーマー:
+// damage taken -15%, status ailments negated at 30%.
+// キョダイホウゲキ （遠・単・ウォータ, 260,
+// すばやさ-1 30%); ダイストリーム （遠・全体・
+// ウォータ, 140, CT2, 拘束30%). Art
 // embedded-art/blastoise-gigantamax-art.webp.
 export function blastoiseGigantamaxForm(f: Fighter): Fighter {
   return {
     ...f,
     artUrl: null,
     name: "カメックス（キョダイマックス）",
+    epithet: "こうらポケモン",
+    elementId: "water",
+    subElementId: "metal",
     hp: f.hp,
+    atk: 42,
+    spd: 32,
+    skill1Name: "キョダイホウゲキ",
+    skill1Power: 260,
+    skill1Desc: "甲羅の大砲から高圧の水流を遠距離から相手1体へ叩きつける。命中した相手のすばやさを30%の確率で1段階低下させる。",
+    skill1Element: "water",
+    skill2Name: "ダイストリーム",
+    skill2Power: 140,
+    skill2Desc: "巨大な渦潮を遠距離から敵全体へ放つ。命中した相手に30%の確率で拘束状態にする。使った後は2ターン使えない。",
+    skill2Element: "water",
+    abilityName: "ダイシェルアーマー",
+    abilityDesc: "受けるダメージが15%軽減される。状態異常を30%の確率で無効化する。",
     appearance: { ...f.appearance, species: "blastoise-gigantamax" },
   };
 }

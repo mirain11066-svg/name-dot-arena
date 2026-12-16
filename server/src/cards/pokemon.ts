@@ -645,18 +645,38 @@ export function blastoiseCard(name: string): GeneratedCard {
   };
 }
 
-// カメックス（キョダイマックス）: item ダイキノコ
-// transforms カメックス once per battle (form in
-// game.ts blastoiseGigantamaxForm, remaining HP
-// carries over). Spec pending player instruction
-// 2026-12-17 — stats/skills inherit the base card
-// until then. Art
-// embedded-art/blastoise-gigantamax-art.webp.
+// カメックス（キョダイマックス） (fixed SSR, player
+// spec 2026-12-17): こうらポケモン, ウォータ・メタル,
+// HP1380 (pinned), こうげき42, すばやさ32. Ability
+// ダイシェルアーマー: damage taken -15%, status
+// ailments negated at 30% (battle.tsx).
+// キョダイホウゲキ 260 遠単 ウォータ, すばやさ-1
+// 30%; ダイストリーム 140 遠全 ウォータ CT2,
+// 拘束30%. Also reached by item ダイキノコ on
+// カメックス (form in game.ts
+// blastoiseGigantamaxForm, remaining HP carries
+// over). Art embedded-art/blastoise-gigantamax-art.webp.
 export function blastoiseGigantamaxCard(name: string): GeneratedCard {
   const base = blastoiseCard(name);
   return {
     ...base,
     name: "カメックス（キョダイマックス）",
+    epithet: "こうらポケモン",
+    elementId: "water",
+    subElementId: "metal",
+    hp: 1380,
+    atk: 42,
+    spd: 32,
+    skill1Name: "キョダイホウゲキ",
+    skill1Power: 260,
+    skill1Desc: "甲羅の大砲から高圧の水流を遠距離から相手1体へ叩きつける。命中した相手のすばやさを30%の確率で1段階低下させる。",
+    skill1Element: "water",
+    skill2Name: "ダイストリーム",
+    skill2Power: 140,
+    skill2Desc: "巨大な渦潮を遠距離から敵全体へ放つ。命中した相手に30%の確率で拘束状態にする。使った後は2ターン使えない。",
+    skill2Element: "water",
+    abilityName: "ダイシェルアーマー",
+    abilityDesc: "受けるダメージが15%軽減される。状態異常を30%の確率で無効化する。",
     appearance: { ...base.appearance, species: "blastoise-gigantamax" },
   };
 }
