@@ -343,9 +343,18 @@ export function shizuneCard(name: string): GeneratedCard {
 }
 export const ZABUZA_NAMES = ["桃地再不斬", "ももちざぶざ", "再不斬", "Zabuza Momochi", "Zabuza"];
 export function zabuzaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "霧隠れの鬼人", classId: "hero", elementId: "water", subElementId: "dark", hp: 183, atk: 33, spd: 28, form: "humanoid", species: "zabuza", skin: "#ffe0d0", hair: "#1a1a22", primary: "#5d4037", secondary: "#ffffff", accent: "#5d4037", s1: ["首斬り包丁", 250, "water"], s2: ["水遁・水龍弾の術", 240, "water"] });
+  // 桃地再不斬 (fixed SR, player spec 2026-12-16): 二つ名
+  // 霧隠れの鬼人, ウォータ/ダークネス, HP 920 (pinned),
+  // こうげき 39, すばやさ 38. Ability 無音殺人術: +20%
+  // damage vs a foe with a status ailment (battle.tsx
+  // calcDamage). 水遁・水龍弾の術 （遠・単・ウォータ, 230)
+  // drops すばやさ 1 stage at 20% (zabuzaOnHit);
+  // 霧隠れの術 （全体・ウォータ, power -, CT2) wraps the
+  // whole side in mist: taken damage -20% until the end
+  // of the next round (useZabuzaSupport).
+  return extraFixedCard("桃地再不斬", { epithet: "霧隠れの鬼人", classId: "hero", elementId: "water", subElementId: "dark", hp: 920, atk: 39, spd: 38, form: "humanoid", species: "zabuza", skin: "#ffe0d0", hair: "#1a1a22", primary: "#5d4037", secondary: "#ffffff", accent: "#5d4037", s1: ["水遁・水龍弾の術", 230, "water"], d1: "水で巨大な龍を作り出し、遠距離から相手1体に襲いかからせる。20%の確率で相手のすばやさを1段階低下させる。", s2: ["霧隠れの術", 0, "water"], d2: "濃霧を発生させ、味方全体を霧に隠す。次のターン終了時まで味方全体の被ダメを20%軽減する。使った後は2ターン使えない。", ab: ["無音殺人術", "相手が状態異常の時、与ダメが20%アップする。"] });
 }
-export const HAKU_NAMES = ["白", "ハク", "Haku"];
+export const HAKU_NAMES = ["白（NARUTO）", "はく（NARUTO）", "白", "ハク", "Haku"];
 export function hakuCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "氷遁の少年", classId: "hero", elementId: "ice", subElementId: "water", hp: 160, atk: 28, spd: 32, form: "humanoid", species: "haku", skin: "#ffe0d0", hair: "#1a1a22", primary: "#2e7d5b", secondary: "#ffffff", accent: "#2e7d5b", s1: ["魔鏡氷晶", 260, "ice"], s2: ["千殺水翔", 240, "ice"] });
 }
