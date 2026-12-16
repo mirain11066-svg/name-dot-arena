@@ -18,6 +18,7 @@ import alakazamArt from "../assets/alakazam-art.webp";
 import machopArt from "../assets/machop-art.webp";
 import machokeArt from "../assets/machoke-art.webp";
 import machampArt from "../assets/machamp-art.webp";
+import machampGigantamaxArt from "../assets/machamp-gigantamax-art.webp";
 import bellsproutArt from "../assets/bellsprout-art.webp";
 import weepinbellArt from "../assets/weepinbell-art.webp";
 import victreebelArt from "../assets/victreebel-art.webp";
@@ -49,6 +50,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   machop: { src: machopArt, objectPosition: "50% 50%" },
   machoke: { src: machokeArt, objectPosition: "50% 50%" },
   machamp: { src: machampArt, objectPosition: "50% 50%" },
+  "machamp-gigantamax": { src: machampGigantamaxArt, objectPosition: "50% 50%" },
   bellsprout: { src: bellsproutArt, objectPosition: "50% 50%" },
   weepinbell: { src: weepinbellArt, objectPosition: "50% 50%" },
   victreebel: { src: victreebelArt, objectPosition: "50% 50%" },

@@ -6320,6 +6320,8 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "law-awakened" && skillName === "R・ROOM") return 3;
   if (species === "eternatus" && skillName === "ダイマックスほう") return 1;
   if (species === "eternatus" && skillName === "ムゲンビーム") return 3;
+  if (species === "machamp-gigantamax" && skillName === "キョダイシンゲキ") return 1;
+  if (species === "machamp-gigantamax" && skillName === "ダイナックル") return 2;
   if (species === "eternatus-gigantamax" && skillName === "ムゲンダイビーム") return 2;
   if (species === "eternatus-gigantamax" && skillName === "ダイマックスほう・拡散") return 3;
   if (species === "kaido" && skillName === "雷鳴八卦") return 1;
@@ -6420,6 +6422,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "law-awakened" && skillName === "K・ROOM") return "近";
   if (species === "law-awakened" && skillName === "R・ROOM") return "遠";
   if (species === "eternatus" && (skillName === "ダイマックスほう" || skillName === "ムゲンビーム")) return "遠";
+  if (species === "machamp-gigantamax" && (skillName === "キョダイシンゲキ" || skillName === "ダイナックル")) return "近";
   if (species === "eternatus-gigantamax" && (skillName === "ムゲンダイビーム" || skillName === "ダイマックスほう・拡散")) return "遠";
   if (species === "kaido" && skillName === "雷鳴八卦") return "近";
   if (species === "kaido" && skillName === "熱息") return "遠";
@@ -6434,6 +6437,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
 }
 
 const ALL_TARGET_SKILL_NAMES = new Set([
+  "ダイナックル",
   "ムゲンビーム",
   "ダイマックスほう・拡散",
   "R・ROOM",
@@ -9295,6 +9299,7 @@ export const SKILL_RUBY: Record<string, string> = {
   "火龍大炬": "かえんダイコ",
   "壊風": "かいふう",
   "石の体": "いしのからだ",
+  "巨人の体": "きょじんのからだ",
   "巨人の拳": "きょじんのこぶし",
   "地形操作": "ちけいそうさ",
   "オペオペの実・覚醒": "おぺおぺのみ・かくせい",
@@ -10229,6 +10234,43 @@ export function eternatusGigantamaxForm(f: Fighter): Fighter {
     abilityName: "無限の体",
     abilityDesc: "変身中、受けるダメージが25%軽減される。ターン終了時、最大HPの3%を回復する。",
     appearance: { ...f.appearance, species: "eternatus-gigantamax" },
+  };
+}
+
+
+// カイリキー（キョダイマックス） (fixed form, player
+// spec 2026-12-17): 【SR】 item ダイキノコ transforms
+// カイリキー once per battle (battle.tsx
+// applyItemEffect); remaining HP carries over, cannot
+// revert. 4本腕の巨人, バトル, こうげき45,
+// すばやさ24. Ability 巨人の体: damage taken -20%,
+// hits raise こうげき 1 stage at 30%.
+// キョダイシンゲキ （近・単・バトル, 270, CT1, dispels
+// raised stages); ダイナックル （近・全体・バトル,
+// 130, CT2, 拘束30%). Art
+// embedded-art/machamp-gigantamax-art.webp.
+export function machampGigantamaxForm(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "カイリキー（キョダイマックス）",
+    epithet: "4本腕の巨人",
+    elementId: "battle",
+    subElementId: null,
+    hp: f.hp,
+    atk: 45,
+    spd: 24,
+    skill1Name: "キョダイシンゲキ",
+    skill1Power: 270,
+    skill1Desc: "巨大な拳で近距離から相手1体を叩き潰す。命中した相手の能力上昇を解除する。使った後は1ターン使えない。",
+    skill1Element: "battle",
+    skill2Name: "ダイナックル",
+    skill2Power: 130,
+    skill2Desc: "巨大な拳の衝撃で近距離の敵全体を薙ぎ払う。命中した相手に30%の確率で拘束状態にする。使った後は2ターン使えない。",
+    skill2Element: "battle",
+    abilityName: "巨人の体",
+    abilityDesc: "受けるダメージが20%軽減される。攻撃が命中した時、30%の確率で自分のこうげきが1段階上がる。",
+    appearance: { ...f.appearance, species: "machamp-gigantamax" },
   };
 }
 
@@ -11467,7 +11509,7 @@ export const MEGA_STONE_YD: ItemEffectDef = {
 export const DAI_KINOKO: ItemEffectDef = {
   kind: "daiKinoko",
   label: "ムゲンダイマックス",
-  desc: "ムゲンダイナに使うと、ムゲンダイマックス形態に変身する。",
+  desc: "ムゲンダイナに使うとムゲンダイマックス形態に、カイリキーに使うとキョダイマックス形態に変身する。",
   cpuName: "ダイキノコ",
   cpuEpithet: "ダイマックスのキノコ",
 };
@@ -11670,6 +11712,7 @@ export const MEGA_FORM_SPECIES: ReadonlySet<string> = new Set([
 // future キョダイマックス species here.
 export const GIGANTAMAX_FORM_SPECIES: ReadonlySet<string> = new Set([
   "eternatus-gigantamax",
+  "machamp-gigantamax",
 ]);
 export function isGigantamaxFormSpecies(species: string | undefined): boolean {
   return species != null && GIGANTAMAX_FORM_SPECIES.has(species);

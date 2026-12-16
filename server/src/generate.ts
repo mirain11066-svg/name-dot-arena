@@ -759,7 +759,7 @@ GSLOWPOKE_NAMES, GWEEZING_NAMES, GYARADOS_NAMES, GZAPDOS_NAMES, HARCANINE_NAMES,
 HELECTRODE_NAMES, HGROWLITHE_NAMES, HITMONCHAN_NAMES, HITMONLEE_NAMES, HORSEA_NAMES,
 HVOLTORB_NAMES, HYPNO_NAMES, JOLTEON_NAMES, JYNX_NAMES, KABUTOPS_NAMES, KABUTO_NAMES,
 KADABRA_NAMES, KANGASKHAN_NAMES, KINGLER_NAMES, KRABBY_NAMES, LAPRAS_NAMES, LICKITUNG_NAMES,
-MACHAMP_NAMES, MACHOKE_NAMES, MACHOP_NAMES, MAGIKARP_NAMES, MAGMAR_NAMES, MAGNEMITE_NAMES,
+MACHAMP_GMAX_NAMES, MACHAMP_NAMES, MACHOKE_NAMES, MACHOP_NAMES, MAGIKARP_NAMES, MAGMAR_NAMES, MAGNEMITE_NAMES,
 MAGNETON_NAMES, MANKEY_NAMES, MAROWAK_NAMES, MEOWTH_NAMES, MEWTWO_NAMES, MEW_NAMES,
 MOLTRES_NAMES, MRMIME_NAMES, MUK_NAMES, OMANYTE_NAMES, OMASTAR_NAMES, ONIX_NAMES, PERSIAN_NAMES,
 PINSIR_NAMES, POLIWAG_NAMES, POLIWHIRL_NAMES, POLIWRATH_NAMES, PONYTA_NAMES, PORYGON_NAMES,
@@ -783,7 +783,7 @@ zubatCard
 import {
 abraCard, ageodudeCard, agolemCard, agravelerCard, alakazamCard, arcanineCard,
 bellsproutCard, geodudeCard, golduckCard, golemCard, gravelerCard, growlitheCard, harcanineCard,
-hgrowlitheCard, kadabraCard, machampCard, machokeCard, machopCard, mankeyCard, poliwagCard,
+hgrowlitheCard, kadabraCard, machampCard, machampGigantamaxCard, machokeCard, machopCard, mankeyCard, poliwagCard,
 poliwhirlCard, poliwrathCard, ponytaCard, primeapeCard, psyduckCard, tentacoolCard,
 tentacruelCard, victreebelCard, weepinbellCard
 } from "./cards/pokemon-25";
@@ -4687,6 +4687,8 @@ function generateFromNameInner(rawName) {
     return machopCard(name);
   if (MACHOKE_NAMES.includes(name))
     return machokeCard(name);
+  if (MACHAMP_GMAX_NAMES.includes(name))
+    return machampGigantamaxCard(name);
   if (MACHAMP_NAMES.includes(name))
     return machampCard(name);
   if (BELLSPROUT_NAMES.includes(name))

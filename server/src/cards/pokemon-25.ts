@@ -719,6 +719,58 @@ export function machampCard(name: string): GeneratedCard {
   };
 }
 
+
+// カイリキー（キョダイマックス） (fixed SR, player spec
+// 2026-12-17): 4本腕の巨人, バトル, HP1400 (pinned),
+// こうげき45, すばやさ24. Ability 巨人の体: damage
+// taken -20%, hits raise こうげき 1 stage at 30%
+// (battle.tsx). キョダイシンゲキ 270 近単 CT1 dispels
+// raised stages; ダイナックル 130 近全 CT2, 拘束30%.
+// Also reached by using item ダイキノコ on カイリキー
+// (form in game.ts machampGigantamaxForm, remaining HP
+// carries over). Art
+// embedded-art/machamp-gigantamax-art.webp.
+export function machampGigantamaxCard(name: string): GeneratedCard {
+  return {
+    name: "カイリキー（キョダイマックス）",
+    epithet: "4本腕の巨人",
+    classId: "monster",
+    elementId: "battle",
+    rarity: "sp",
+    hp: 1400,
+    atk: 45,
+    intel: 30,
+    def: 30,
+    spd: 24,
+    skill1Name: "キョダイシンゲキ",
+    skill1Power: 270,
+    skill1Desc: "巨大な拳で近距離から相手1体を叩き潰す。命中した相手の能力上昇を解除する。使った後は1ターン使えない。",
+    skill1Element: "battle",
+    skill2Name: "ダイナックル",
+    skill2Power: 130,
+    skill2Desc: "巨大な拳の衝撃で近距離の敵全体を薙ぎ払う。命中した相手に30%の確率で拘束状態にする。使った後は2ターン使えない。",
+    skill2Element: "battle",
+    abilityName: "巨人の体",
+    abilityDesc: "受けるダメージが20%軽減される。攻撃が命中した時、30%の確率で自分のこうげきが1段階上がる。",
+    subElementId: null,
+    appearance: {
+      species: "machamp-gigantamax",
+      form: "humanoid",
+      skin: "#8a9ab5",
+      hairStyle: 0,
+      hair: "#e53935",
+      primary: "#7d8ea9",
+      secondary: "#20242e",
+      accent: "#f4c92f",
+      headgear: "none",
+      weapon: "none",
+      back: "none",
+      eye: "#e23a2e",
+    },
+    scene: { bgTop: "#40260f", bgBottom: "#170c04", pattern: "rays", effect: "embers", effectColor: "#e8a34a" },
+  };
+}
+
 // マダツボミ (Bellsprout): element wind, つるのムチ and ようかいえき.
 export function bellsproutCard(name: string): GeneratedCard {
   return {
