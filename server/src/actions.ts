@@ -3836,7 +3836,19 @@ export const Actions = {
         .select()
         .from(schema.cards)
         .orderBy(desc(schema.cards.id));
-      return { cards: await Promise.all(rows.map((r) => toCard(ctx, r))) };
+      // Cards collected before a fixed definition existed
+      // (うちはサスケ / 秋道チョウチョウ) keep their old
+      // species/ability in the collection, so the transform
+      // preview (呪印状態2 / 超蝶) never appeared. Upgrade
+      // those rows in place on listing, not only on re-summon.
+      const FIXED_UPGRADE_NAMES = new Set([
+        "うちはサスケ", "うちはさすけ", "サスケ",
+        "秋道チョウチョウ", "あきみちちょうちょう", "チョウチョウ",
+      ]);
+      const upgraded = await Promise.all(
+        rows.map((r) => (FIXED_UPGRADE_NAMES.has(r.name) ? upgradeToFixed(ctx, r) : r)),
+      );
+      return { cards: await Promise.all(upgraded.map((r) => toCard(ctx, r))) };
     },
   }),
 

@@ -353,7 +353,7 @@ export const ZETSU_NAMES = ["ゼツ", "ぜつ", "Zetsu"];
 export function zetsuCard(name: string): GeneratedCard {
   return extraFixedCard("ゼツ", { epithet: "暁の監視者", classId: "monster", elementId: "leaf", subElementId: "horror", hp: 900, atk: 34, spd: 45, form: "humanoid", species: "zetsu", skin: "#ffe0d0", hair: "#2e7d32", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["胞子の術", 190, "horror"], d1: "胞子を遠距離から相手1体に植え付けて養分を吸う。与えたダメージの20%分HPを回復する。", s2: ["地下潜航", 0, "earth"], d2: "地中へ潜って姿を消す。次のターン終了時まで相手の攻撃対象にならない。使った後は2ターン使えない。", ab: ["分裂", "HPが50%以下になった時、1試合に1回だけ、次に受ける攻撃の被ダメを30%軽減する。"] });
 }
-export const CHOCHO_NAMES = ["秋道チョウチョウ", "あきみちちょうちょう", "チョウチョウ", "Chocho Akimichi"];
+export const CHOCHO_NAMES = ["秋道チョウチョウ", "あきみちちょうちょう", "チョウチョウ", "Chocho Akimichi", "Chocho"];
 export function chochoCard(name: string): GeneratedCard {
   return extraFixedCard("秋道チョウチョウ", { epithet: "秋道一族の次世代", classId: "hero", elementId: "battle", subElementId: "brave", hp: 950, atk: 40, spd: 35, form: "humanoid", species: "chocho", skin: "#b07a52", hair: "#c65a2e", primary: "#ffffff", secondary: "#f2b705", accent: "#23232e", s1: ["部分倍化の術", 220, "battle"], d1: "巨大化させた拳で近距離から相手1体を叩き潰す。20%の確率で相手をすくみ状態にする。", s2: ["蝶弾爆撃", 130, "battle"], d2: "蝶の形のチャクラ弾を遠距離から敵全体に降り注ぐ。", ab: ["超チョウチョウ蝶モード", "HPが50%以下になった時、1試合に1回だけ超蝶に変身する。残りHPを引き継ぎ、戻ることはできない。"] });
 }
