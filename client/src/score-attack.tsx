@@ -9,6 +9,7 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./api";
+import ajurozakArt from "./assets/ajurozak-art.webp";
 import {
   ELEMENT_COLORS,
   ELEMENT_NAMES,
@@ -52,10 +53,11 @@ export function ScoreAttackView({
   cards: Card[];
   playerName: string;
   onClose: () => void;
-  onStart: (card: Card) => void;
+  onStart: (card: Card, itemIds: number[]) => void;
 }) {
   const queryClient = useQueryClient();
   const [pickedId, setPickedId] = useState<number | null>(null);
+  const [pickedItemIds, setPickedItemIds] = useState<number[]>([]);
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<SortKey>("power");
   const [tab, setTab] = useState<"pick" | "ranking">("pick");
@@ -149,7 +151,31 @@ export function ScoreAttackView({
             ・制限時間は<b className="text-white">3分</b>。3ラウンドごとにミッション（回復する／指定ダメージ／弱点を突く／場を変える）が出て、そのラウンドで達成すると<b className="text-[#8df5a8]">1分延長</b>！
           </li>
           <li>・味方のHPが0になるか、時間切れで終了。スコアは週間ランキングに登録されるよ。</li>
+          <li>・今週のボーナス：アイテムを<b className="text-[#8df5a8]">3つまで</b>持ち込んで、3回まで使えるよ。</li>
         </ul>
+        <div
+          className="relative mt-3 overflow-hidden rounded-2xl"
+          style={{ background: "radial-gradient(ellipse at 50% 40%, #2a1450 0%, #0a0618 70%)", border: "1.5px solid #7c3aed", boxShadow: "0 0 28px rgba(124,58,237,0.45)" }}
+          role="img"
+          aria-label="今週のボス 邪神アジュロザーク。レアリティ？？？、ダークネス・ホラー、HP無限"
+        >
+          <img
+            src={ajurozakArt}
+            alt=""
+            aria-hidden="true"
+            className="mx-auto block w-full max-w-[520px] object-contain"
+            style={{ imageRendering: "pixelated", filter: "drop-shadow(0 10px 24px rgba(0,0,0,0.8))" }}
+          />
+          <div className="absolute inset-x-0 bottom-0 px-4 pb-3 pt-10 text-center" style={{ background: "linear-gradient(180deg, transparent, rgba(5,2,16,0.92))" }}>
+            <p className="font-dot text-[11px] tracking-[0.35em] text-[#c4b5fd]">今週のボス</p>
+            <p className="font-dot text-[24px] leading-tight text-white" style={{ textShadow: "0 3px 0 rgba(0,0,0,0.7), 0 0 18px rgba(167,139,250,0.8)" }}>
+              邪神アジュロザーク
+            </p>
+            <p className="font-dot mt-1 text-[13px] text-[#ddd6fe]">
+              レアリティ ？？？ ／ ダークネス・ホラー ／ HP ∞
+            </p>
+          </div>
+        </div>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <span
             className="font-dot rounded-full px-3 py-1 text-[13px] text-white"
@@ -352,9 +378,48 @@ export function ScoreAttackView({
                     {picked.skill1Name} {skillPowerLabel(picked.skill1Name, picked.skill1Power, picked.appearance.species ?? undefined)}・
                     {picked.skill2Name} {skillPowerLabel(picked.skill2Name, picked.skill2Power, picked.appearance.species ?? undefined)}
                   </p>
+                  {cards.some((c) => c.classId === "item") ? (
+                    <div className="mt-3">
+                      <p className="font-dot text-[13.5px] text-[#ffe9a8]">
+                        ボーナス：アイテムを3つまで持ち込めるよ（{pickedItemIds.length}/3）
+                      </p>
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {cards
+                          .filter((c) => c.classId === "item")
+                          .map((c) => {
+                            const on = pickedItemIds.includes(c.id);
+                            return (
+                              <button
+                                key={c.id}
+                                type="button"
+                                aria-pressed={on}
+                                aria-label={`アイテム「${c.name}」を${on ? "外す" : "持ち込む"}`}
+                                onClick={() =>
+                                  setPickedItemIds((prev) =>
+                                    on ? prev.filter((id) => id !== c.id) : prev.length >= 3 ? prev : [...prev, c.id],
+                                  )
+                                }
+                                className="font-dot min-h-[40px] rounded-lg px-3 text-[12.5px] font-bold"
+                                style={
+                                  on
+                                    ? { background: "linear-gradient(180deg,#ffe98a,#f4b92f)", color: "#2a1c00", border: "1px solid #ffd76a" }
+                                    : { background: "rgba(16,23,54,0.9)", color: "#cfe0ff", border: "1px solid #3a4a8f" }
+                                }
+                              >
+                                {c.name}
+                              </button>
+                            );
+                          })}
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="mt-3 text-[13px] text-[#9fb2d8]">
+                      ボーナスでアイテムを3つまで持ち込めるけど、まだアイテムを持っていないよ。
+                    </p>
+                  )}
                   <button
                     type="button"
-                    onClick={() => onStart(picked)}
+                    onClick={() => onStart(picked, pickedItemIds)}
                     aria-label={`${picked.name}でスコアアタックを開始する`}
                     className="tut-highlight font-dot mt-3 min-h-[56px] w-full rounded-2xl text-[19px] text-[#2a1c00]"
                     style={{ background: "linear-gradient(180deg,#ffe98a,#f4b92f)" }}
