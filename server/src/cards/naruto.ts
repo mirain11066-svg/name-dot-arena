@@ -151,7 +151,13 @@ export function gaiCard(name: string): GeneratedCard {
 }
 export const ASUMA_NAMES = ["猿飛アスマ", "さるとびあすま", "アスマ", "Asuma Sarutobi", "Asuma"];
 export function asumaCard(name: string): GeneratedCard {
-  return extraFixedCard("猿飛アスマ", { epithet: "守護忍十二士", classId: "hero", elementId: "wind", subElementId: "flame", hp: 172, atk: 31, spd: 27, form: "humanoid", species: "asuma", skin: "#ffe0d0", hair: "#1a1a22", primary: "#3a4a2a", secondary: "#ffffff", accent: "#3a4a2a", s1: ["チャクラ刀", 240, "wind"], s2: ["灰積焼", 230, "flame"] });
+  // 猿飛アスマ (fixed SR, player spec 2026-12-16): 二つ名
+  // 木ノ葉の守護忍十二士, ファイア, HP 920 (pinned),
+  // こうげき 37, すばやさ 36. Ability チャクラ刀: 30%
+  // chance to chase with 20% of the damage dealt
+  // (battle.tsx asumaChaseHit). 風遁・風塵の術 （遠・単・
+  // ウィンド, 225); 灰積焼 （遠・全体・ファイア, 130).
+  return extraFixedCard("猿飛アスマ", { epithet: "木ノ葉の守護忍十二士", classId: "hero", elementId: "flame", subElementId: null, hp: 920, atk: 37, spd: 36, form: "humanoid", species: "asuma", skin: "#ffe0d0", hair: "#1a1a22", primary: "#3a4a2a", secondary: "#ffffff", accent: "#3a4a2a", s1: ["風遁・風塵の術", 225, "wind"], d1: "風遁チャクラを込めた塵の嵐を遠距離から放ち、相手1体を攻撃する。", s2: ["灰積焼", 130, "flame"], d2: "火薬の灰を広げて引火させ、遠距離から敵全体を焼き払う。", ab: ["チャクラ刀", "30%の確率で、与えたダメージの20%のダメージで追撃する。"] });
 }
 export const KURENAI_NAMES = ["夕日紅", "ゆうひくれない", "紅", "Kurenai Yuhi", "Kurenai"];
 export function kurenaiCard(name: string): GeneratedCard {
