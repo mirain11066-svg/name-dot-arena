@@ -155,7 +155,13 @@ export function asumaCard(name: string): GeneratedCard {
 }
 export const KURENAI_NAMES = ["夕日紅", "ゆうひくれない", "紅", "Kurenai Yuhi", "Kurenai"];
 export function kurenaiCard(name: string): GeneratedCard {
-  return extraFixedCard("夕日紅", { epithet: "幻術師", classId: "mage", elementId: "faker", subElementId: "dark", hp: 150, atk: 27, spd: 25, form: "humanoid", species: "kurenai", skin: "#ffe0d0", hair: "#1a1a22", primary: "#8a2a2a", secondary: "#ffffff", accent: "#8a2a2a", s1: ["魔幻・樹縛殺", 240, "faker"], s2: ["幻術返し", 210, "faker"] });
+  // 夕日紅 (fixed SR, player spec 2026-12-16): 二つ名
+  // 木ノ葉の幻術使い, サイコ, HP 850 (pinned), こうげき 30,
+  // すばやさ 42. Ability 幻術の使い手: ranged hits leave
+  // the foe すくみ at 30%. 魔幻・樹縛殺 （遠・単・サイコ,
+  // 220) binds （拘束） at 30%; 霞幻術 （遠・全体・サイコ,
+  // 100) drops すばやさ 1 stage at 50% (battle.tsx).
+  return extraFixedCard("夕日紅", { epithet: "木ノ葉の幻術使い", classId: "mage", elementId: "psycho", subElementId: null, hp: 850, atk: 30, spd: 42, form: "humanoid", species: "kurenai", skin: "#ffe0d0", hair: "#1a1a22", primary: "#8a2a2a", secondary: "#ffffff", accent: "#8a2a2a", s1: ["魔幻・樹縛殺", 220, "psycho"], d1: "幻術で大樹に縛り付け、遠距離から相手1体を攻撃する。30%の確率で相手を拘束状態にする。", s2: ["霞幻術", 100, "psycho"], d2: "霞のような幻術を広げ、遠距離から敵全体を攻撃する。50%の確率で相手のすばやさを1段階低下させる。", ab: ["幻術の使い手", "自分の遠距離わざが命中した時、30%の確率で相手をすくみ状態にする。"] });
 }
 export const JIRAIYA_NAMES = ["自来也", "じらいや", "Jiraiya"];
 export function jiraiyaCard(name: string): GeneratedCard {
