@@ -238,7 +238,15 @@ export function deidaraCard(name: string): GeneratedCard {
 }
 export const SASORI_NAMES = ["サソリ", "さそり", "赤砂のサソリ", "Sasori"];
 export function sasoriCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "赤砂のサソリ", classId: "hero", elementId: "dark", subElementId: "metal", hp: 160, atk: 31, spd: 26, form: "humanoid", species: "sasori", skin: "#ffe0d0", hair: "#c03a2a", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["三代目風影", 250, "metal"], s2: ["赤秘技・百機の操演", 270, "dark"] });
+  // 赤砂のサソリ (fixed SSR, player spec 2026-12-16):
+  // 二つ名 赤砂のサソリ, ホラー/メタル, HP 1000
+  // (pinned), こうげき 42, すばやさ 38. Ability
+  // 人傀儡: hits poison at 20%. 傀儡の術・三代目風影
+  // （遠・単・ホラー, 230) poisons at 30%;
+  // 赤秘技・百機の操演 （遠・全体・メタル, 130, CT2)
+  // drops every hit foe's こうげき 1 stage
+  // (battle.tsx sasoriOnHit).
+  return extraFixedCard("赤砂のサソリ", { epithet: "赤砂のサソリ", classId: "hero", elementId: "horror", subElementId: "metal", hp: 1000, atk: 42, spd: 38, form: "humanoid", species: "sasori", skin: "#ffe0d0", hair: "#c03a2a", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["傀儡の術・三代目風影", 230, "horror"], d1: "人傀儡の三代目風影を操り、遠距離から相手1体を攻撃する。30%の確率で相手を毒状態にする。", s2: ["赤秘技・百機の操演", 130, "metal"], d2: "百体の傀儡を一斉に操り、遠距離から敵全体を攻撃する。命中した相手のこうげきを1段階低下させる。使った後は2ターン使えない。", ab: ["人傀儡", "攻撃が命中した時、20%の確率で相手を毒状態にする。"] });
 }
 export const HIDAN_NAMES = ["飛段", "Hidan"];
 export function hidanCard(name: string): GeneratedCard {
