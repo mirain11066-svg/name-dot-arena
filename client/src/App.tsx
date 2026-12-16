@@ -1715,6 +1715,23 @@ function SummonView({
           />
           <div className="gacha-window-glow" aria-hidden="true" />
           <div className="gacha-counter" aria-hidden="true" />
+          {phase === "idle" && (
+            <>
+              {/* Attract mode: the shop machine invites a pull.
+                  The typed name already glows as an orb above
+                  the slot, so 「名前を込める」 reads before the
+                  button is even pressed. */}
+              <span className="gacha-dial-hint" aria-hidden="true" />
+              {name.trim() ? (
+                <span className="gacha-idle-orb font-dot" aria-hidden="true">
+                  {name.trim()}
+                </span>
+              ) : null}
+              <p className="gacha-hint font-dot" aria-hidden="true">
+                {name.trim() ? `「${name.trim()}」を込めて引こう` : "名前を込めて引いてね"}
+              </p>
+            </>
+          )}
           {(phase === "charge" || phase === "materialize") && (
             <div className="gacha-cinema" aria-hidden="true">
               <span className="gacha-name-orb font-dot">{(summoned?.card.name ?? name.trim()) || "？"}</span>
