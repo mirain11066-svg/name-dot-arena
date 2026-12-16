@@ -5484,3 +5484,33 @@ nav, .bottom-nav, [class*="bottom-nav"] {
   color: #ffe9a8 !important;
   text-shadow: 0 2px 0 rgba(40, 24, 0, 0.8), 0 0 22px rgba(255, 201, 47, 0.55) !important;
 }
+
+/* 明るく (2026-12-17): navy was too dark — lift the whole
+   game to a bright sky/teal/green fantasy palette. */
+html, body {
+  background:
+    radial-gradient(1.5px 1.5px at 12% 18%, rgba(255,250,220,0.95), transparent 60%),
+    radial-gradient(1.2px 1.2px at 78% 12%, rgba(255,255,255,0.9), transparent 60%),
+    radial-gradient(1.8px 1.8px at 32% 42%, rgba(255,236,170,0.85), transparent 60%),
+    radial-gradient(90% 46% at 50% -10%, rgba(255, 230, 150, 0.55), transparent 62%),
+    radial-gradient(80% 42% at 100% 30%, rgba(110, 240, 220, 0.40), transparent 62%),
+    radial-gradient(80% 46% at 0% 78%, rgba(140, 220, 160, 0.42), transparent 64%),
+    linear-gradient(180deg, #4a86d8 0%, #2f7fc4 38%, #1f8a8c 72%, #2e9e62 100%) !important;
+  background-attachment: fixed !important;
+}
+.excite-panel {
+  background:
+    radial-gradient(rgba(255, 244, 200, 0.20) 1.5px, transparent 1.7px) 0 0 / 12px 12px,
+    linear-gradient(180deg, rgba(52, 96, 180, 0.94), rgba(28, 74, 140, 0.95)) !important;
+}
+nav, .bottom-nav, [class*="bottom-nav"] {
+  background: linear-gradient(180deg, rgba(64, 120, 200, 0.97), rgba(34, 84, 150, 0.98)) !important;
+}
+.battle-stage {
+  background:
+    radial-gradient(90% 42% at 50% -8%, rgba(255, 230, 150, 0.45), transparent 60%),
+    radial-gradient(120% 55% at 50% 108%, rgba(110, 240, 170, 0.38), transparent 62%),
+    radial-gradient(70% 38% at 12% 0%, rgba(255, 180, 220, 0.32), transparent 65%),
+    radial-gradient(70% 38% at 88% 0%, rgba(150, 220, 255, 0.40), transparent 65%),
+    linear-gradient(180deg, #3d74c8 0%, #2a63b4 42%, #1d7a7d 100%) !important;
+}
