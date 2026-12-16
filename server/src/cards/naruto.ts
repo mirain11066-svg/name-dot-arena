@@ -211,9 +211,14 @@ export const MADARA_NAMES = ["うちはマダラ", "マダラ", "Madara Uchiha",
 export function madaraCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "伝説の忍び", classId: "hero", elementId: "dark", subElementId: "flame", hp: 185, atk: 37, spd: 32, form: "humanoid", species: "madara", skin: "#ffe0d0", hair: "#1a1a22", primary: "#8a2a2a", secondary: "#ffffff", accent: "#8a2a2a", s1: ["須佐能乎", 290, "dark"], s2: ["天涯流星", 300, "dark"] });
 }
-export const HASHIRAMA_NAMES = ["千手柱間", "千住柱間", "柱間", "Hashirama Senju", "Hashirama"];
+export const HASHIRAMA_NAMES = ["千手柱間", "千住柱間", "せんじゅはしらま", "せんじゅ はしらま", "初代火影", "柱間", "Hashirama Senju", "Hashirama"];
 export function hashiramaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "初代火影", classId: "hero", elementId: "earth", subElementId: "light", hp: 185, atk: 36, spd: 28, form: "humanoid", species: "hashirama", skin: "#ffe0d0", hair: "#1a1a22", primary: "#8a2a2a", secondary: "#ffffff", accent: "#8a2a2a", s1: ["木遁・木龍の術", 270, "earth"], s2: ["真数千手", 300, "earth"] });
+  // 千手柱間 (fixed UR, player spec 2026-12-16): 二つ名
+  // 忍の神・初代火影, リーフ, HP 1050 (pinned in
+  // remapHpForBalance), こうげき 43, すばやさ 38.
+  // Ability 木遁・生命の息吹: round-end regen 5% (8% at
+  // or below half HP) in battle.tsx. わざ riders there too.
+  return extraFixedCard("千手柱間", { epithet: "忍の神・初代火影", classId: "hero", elementId: "leaf", subElementId: null, hp: 1050, atk: 43, spd: 38, form: "humanoid", species: "hashirama", skin: "#ffe0d0", hair: "#1a1a22", primary: "#8a2a2a", secondary: "#ffffff", accent: "#2e7d32", s1: ["木遁・木龍の術", 250, "leaf"], d1: "巨大な木龍を操って敵1体を遠距離から攻撃する。相手のこうげきを1段階低下させる。", s2: ["木遁・樹界降誕", 120, "leaf"], d2: "周囲一帯に樹木を発生させ、敵全体を遠距離から攻撃する。命中した相手のすばやさを1段階低下させる。", ab: ["木遁・生命の息吹", "自分のターン終了時、自分のHPを最大HPの5%回復する。HPが50%以下の場合は8%回復する。"] });
 }
 export const TOBIRAMA_NAMES = ["千手扉間", "扉間", "Tobirama Senju", "Tobirama"];
 export function tobiramaCard(name: string): GeneratedCard {
