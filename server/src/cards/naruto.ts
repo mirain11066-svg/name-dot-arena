@@ -149,9 +149,9 @@ export const GAI_NAMES = ["マイト・ガイ", "ガイ", "Might Guy", "Guy"];
 export function gaiCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "蒼い野獣", classId: "hero", elementId: "battle", subElementId: "flame", hp: 180, atk: 35, spd: 33, form: "humanoid", species: "gai", skin: "#ffe0d0", hair: "#1a1a22", primary: "#2e7d32", secondary: "#ffffff", accent: "#2e7d32", s1: ["朝孔雀", 260, "flame"], s2: ["夜ガイ", 300, "flame"] });
 }
-export const ASUMA_NAMES = ["猿飛アスマ", "アスマ", "Asuma Sarutobi", "Asuma"];
+export const ASUMA_NAMES = ["猿飛アスマ", "さるとびあすま", "アスマ", "Asuma Sarutobi", "Asuma"];
 export function asumaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "守護忍十二士", classId: "hero", elementId: "wind", subElementId: "flame", hp: 172, atk: 31, spd: 27, form: "humanoid", species: "asuma", skin: "#ffe0d0", hair: "#1a1a22", primary: "#3a4a2a", secondary: "#ffffff", accent: "#3a4a2a", s1: ["チャクラ刀", 240, "wind"], s2: ["灰積焼", 230, "flame"] });
+  return extraFixedCard("猿飛アスマ", { epithet: "守護忍十二士", classId: "hero", elementId: "wind", subElementId: "flame", hp: 172, atk: 31, spd: 27, form: "humanoid", species: "asuma", skin: "#ffe0d0", hair: "#1a1a22", primary: "#3a4a2a", secondary: "#ffffff", accent: "#3a4a2a", s1: ["チャクラ刀", 240, "wind"], s2: ["灰積焼", 230, "flame"] });
 }
 export const KURENAI_NAMES = ["夕日紅", "ゆうひくれない", "紅", "Kurenai Yuhi", "Kurenai"];
 export function kurenaiCard(name: string): GeneratedCard {
