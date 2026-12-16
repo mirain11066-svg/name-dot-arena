@@ -10037,8 +10037,8 @@ export function leeKyomonForm(f: Fighter): Fighter {
 // dealt +30% (calcDamage), loses 8% of max HP at
 // round end. 夜ガイ （近・単・バトル, 300, CT3,
 // dispels raised stages); 昼虎 （遠・全体・ウィンド,
-// 150, CT3, 30%こうげき-1). Form art pending player
-// instruction — reuses gai art for now.
+// 150, CT3, 30%こうげき-1). Art
+// embedded-art/gai-shimon-art.webp.
 export function gaiShimonForm(f: Fighter): Fighter {
   return {
     ...f,

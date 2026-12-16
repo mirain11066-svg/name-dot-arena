@@ -22,6 +22,7 @@ import leeArt from "../assets/lee-art.webp";
 import leeKyomonArt from "../assets/lee-kyomon-art.webp";
 import tentenArt from "../assets/tenten-art.webp";
 import gaiArt from "../assets/gai-art.webp";
+import gaiShimonArt from "../assets/gai-shimon-art.webp";
 import asumaArt from "../assets/asuma-art.webp";
 import kurenaiArt from "../assets/kurenai-art.webp";
 import jiraiyaArt from "../assets/jiraiya-art.webp";
@@ -136,8 +137,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   "lee-kyomon": { src: leeKyomonArt, objectPosition: "50% 50%" },
   tenten: { src: tentenArt, objectPosition: "50% 50%" },
   gai: { src: gaiArt, objectPosition: "50% 50%" },
-  // 死門 form art pending player instruction.
-  "gai-shimon": { src: gaiArt, objectPosition: "50% 50%" },
+  "gai-shimon": { src: gaiShimonArt, objectPosition: "50% 50%" },
   asuma: { src: asumaArt, objectPosition: "50% 50%" },
   kurenai: { src: kurenaiArt, objectPosition: "50% 50%" },
   jiraiya: { src: jiraiyaArt, objectPosition: "50% 50%" },
