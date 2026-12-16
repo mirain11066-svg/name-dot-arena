@@ -1,31 +1,42 @@
-// チュートリアル (player request 2026-12-16): a hands-on
-// summon tutorial (name input -> summon -> card obtained,
-// using the real summon so the card really joins the
-// collection) and a hands-on battle tutorial (deck select
-// -> move select -> target -> attack / HP / rounds /
-// victory in a guaranteed-winnable practice battle that
-// never touches the player's cards, decks or record).
-// Shown once on first launch (after name/avatar setup),
-// skippable at any point, and replayable any time from
-// その他 / 設定. Progress lives on this device only, so
-// existing players' data is never touched: a player who
-// already owns cards is never auto-shown the welcome.
+// チュートリアル (player request 2026-12-16, rebuilt the
+// same day after 「適当すぎる」): a hands-on summon tutorial
+// (name input -> summon -> how to read the card, part by
+// part with the real card highlighted) and a hands-on
+// battle tutorial (deck building -> screen layout -> move
+// choice -> targeting -> rounds -> win/lose in a
+// guaranteed-winnable practice battle that never touches
+// the player's cards, decks or record).
+//
+// Every step says what to do now and why, the control to
+// tap breathes with a gold ring and a bouncing arrow, and
+// the guide stays pinned at the top so the instruction is
+// never scrolled away on a phone. Skippable at any point,
+// replayable any time from その他 / 設定. Progress lives
+// on this device only; a player who already owns cards is
+// never auto-shown the welcome.
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import type { Actions } from "../../server/src/actions";
-import { api, type ApiResponse } from "./api";
+import { api } from "./api";
 import { CardView, MagicCircle } from "./card";
-import { FULL_CARD_ART, type Appearance } from "./sprite";
+import type { Appearance } from "./sprite";
 import { ensureIllustration } from "./real-art";
 import {
-ELEMENT_COLORS,
-ELEMENT_NAMES,
-RARITY_LABEL,
-isHealSkill,
-skillPowerLabel,
-type Card,
+  ELEMENT_COLORS,
+  ELEMENT_NAMES,
+  RARITY_LABEL,
+  elementMultiplierVs,
+  isFighterTypeMatch,
+  isHealSkill,
+  isReviveSkill,
+  skillCooldownTurnsFor,
+  skillMarkTextFor,
+  skillPowerLabel,
+  skillRangeMarkFor,
+  skillScopeMarkFor,
+  type Card,
 } from "./game";
 import guideSprite from "./assets/slime-sprite.png";
 import practiceSlimeArt from "./assets/slime-art.webp";
@@ -85,6 +96,51 @@ const panelStyle = {
     "0 12px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(160,190,255,0.25)",
 } as const;
 
+// The bouncing arrow that points at the control to tap
+// next. `dir="down"` sits above the target pointing down
+// at it; `dir="up"` sits below pointing up.
+function TapArrow({
+  label = "ここをタップ",
+  dir = "down",
+}: {
+  label?: string;
+  dir?: "down" | "up";
+}) {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none flex flex-col items-center"
+      style={{ animation: "tut-arrow-bounce 0.9s ease-in-out infinite" }}
+    >
+      {dir === "up" && (
+        <span
+          className="font-dot block text-[26px] leading-none text-[#ffd76a]"
+          style={{ textShadow: "0 2px 0 rgba(0,0,0,0.7), 0 0 12px rgba(255,215,106,0.8)" }}
+        >
+          ▲
+        </span>
+      )}
+      <span
+        className="font-dot rounded-full px-3 py-1 text-[12.5px] font-bold text-[#2a1c00]"
+        style={{
+          background: "linear-gradient(180deg,#ffe98a,#f4b92f)",
+          boxShadow: "0 4px 14px rgba(0,0,0,0.5), 0 0 16px rgba(255,215,106,0.55)",
+        }}
+      >
+        {label}
+      </span>
+      {dir === "down" && (
+        <span
+          className="font-dot block text-[26px] leading-none text-[#ffd76a]"
+          style={{ textShadow: "0 2px 0 rgba(0,0,0,0.7), 0 0 12px rgba(255,215,106,0.8)" }}
+        >
+          ▼
+        </span>
+      )}
+    </div>
+  );
+}
+
 function GuideBubble({ text }: { text: string }) {
   return (
     <div className="flex items-end gap-2" role="status" aria-live="polite">
@@ -92,7 +148,7 @@ function GuideBubble({ text }: { text: string }) {
         src={guideSprite}
         alt=""
         aria-hidden="true"
-        className="h-[52px] w-[52px] shrink-0 object-contain sm:h-[64px] sm:w-[64px]"
+        className="h-[48px] w-[48px] shrink-0 object-contain sm:h-[60px] sm:w-[60px]"
         style={{
           imageRendering: "pixelated",
           filter: "drop-shadow(0 4px 6px rgba(0,0,0,0.55))",
@@ -142,6 +198,10 @@ function StepDots({ total, current }: { total: number; current: number }) {
   );
 }
 
+// The tutorial frame: title + step dots + guide pinned to
+// the top of the scroll area, so on a phone the "what to
+// do now" never scrolls away while the player reaches for
+// the highlighted control below.
 function Shell({
   title,
   step,
@@ -173,41 +233,49 @@ function Shell({
       style={{
         background:
           "radial-gradient(ellipse 90% 55% at 50% 0%, rgba(56,189,248,0.22), transparent 65%), linear-gradient(180deg, #0b1230 0%, #070b1a 70%)",
-        paddingTop: "calc(var(--shell-top, 0px) + 14px)",
+        paddingTop: "calc(var(--shell-top, 0px) + 10px)",
         paddingBottom: "calc(var(--shell-bottom, 0px) + 20px)",
         touchAction: "pan-y",
       }}
     >
       <div className="mx-auto w-full max-w-3xl px-4 lg:max-w-5xl">
-        <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <p className="font-dot text-[11px] tracking-[0.3em] text-[#7dd3fc]">
-              チュートリアル {step + 1} / {steps}
-            </p>
-            <h2
-              className="font-dot truncate text-[22px] leading-tight text-white sm:text-[28px]"
-              style={{ textShadow: "0 3px 0 rgba(0,0,0,0.55), 0 0 18px rgba(56,189,248,0.55)" }}
+        <div
+          className="sticky top-0 z-30 -mx-1 px-1 pb-2 pt-1"
+          style={{
+            background:
+              "linear-gradient(180deg, rgba(7,11,26,0.96) 78%, rgba(7,11,26,0))",
+          }}
+        >
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="font-dot text-[11px] tracking-[0.3em] text-[#7dd3fc]">
+                チュートリアル {step + 1} / {steps}
+              </p>
+              <h2
+                className="font-dot truncate text-[21px] leading-tight text-white sm:text-[27px]"
+                style={{ textShadow: "0 3px 0 rgba(0,0,0,0.55), 0 0 18px rgba(56,189,248,0.55)" }}
+              >
+                {title}
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={onSkip}
+              aria-label={`${title}を${skipLabel}`}
+              className="font-dot min-h-[42px] shrink-0 rounded-full px-4 text-[13px] text-[#cfe0ff]"
+              style={{ background: "rgba(10,15,34,0.92)", border: "1px solid #26336b" }}
             >
-              {title}
-            </h2>
+              {skipLabel}
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={onSkip}
-            aria-label={`${title}を${skipLabel}`}
-            className="font-dot shrink-0 rounded-full px-4 py-2 text-[13px] text-[#cfe0ff]"
-            style={{ background: "rgba(10,15,34,0.88)", border: "1px solid #26336b" }}
-          >
-            {skipLabel}
-          </button>
+          <div className="mt-2">
+            <StepDots total={steps} current={step} />
+          </div>
+          <div className="mt-2.5">
+            <GuideBubble text={guide} />
+          </div>
         </div>
-        <div className="mt-2.5">
-          <StepDots total={steps} current={step} />
-        </div>
-        <div className="mt-3">
-          <GuideBubble text={guide} />
-        </div>
-        <div className="mt-4">{children}</div>
+        <div className="mt-3">{children}</div>
       </div>
     </div>
   );
@@ -247,25 +315,24 @@ export function TutorialWelcome({
           ネームドットアリーナへ！
         </h2>
         <div className="mt-5">
-          <GuideBubble text="はじめまして！ 名前を呼んでカードを召喚して、3枚のデッキで戦うゲームだよ。まずは実際に操作しながら覚えよう！" />
+          <GuideBubble text="はじめまして！ 名前を呼んでカードを召喚して、3枚のデッキで戦うゲームだよ。説明を読むだけじゃなく、実際に操作しながら覚えよう。押す場所は矢印で教えるね！" />
         </div>
         <div className="mt-5 flex flex-col gap-3">
           <button
             type="button"
             onClick={() => onStart("summon")}
             aria-label="召喚チュートリアルをはじめる"
-            className="w-full rounded-2xl px-4 py-4 text-left"
+            className="tut-highlight w-full rounded-2xl px-4 py-4 text-left"
             style={{
               ...panelStyle,
               border: "1.5px solid #38bdf8",
-              boxShadow: "0 0 22px rgba(56,189,248,0.4), inset 0 1px 0 rgba(160,190,255,0.3)",
             }}
           >
             <span className="font-dot block text-[19px] text-white">
               1. 召喚チュートリアル
             </span>
             <span className="mt-1 block text-[13px] leading-relaxed text-[#9fb2d8]">
-              名前を入力して、本当に1枚召喚してカードを手に入れるよ。
+              名前を入力して本当に1枚召喚し、カードの見方（HP・わざ・属性など）を1つずつ覚えるよ。
             </span>
           </button>
           <button
@@ -279,7 +346,7 @@ export function TutorialWelcome({
               2. 戦闘チュートリアル
             </span>
             <span className="mt-1 block text-[13px] leading-relaxed text-[#9fb2d8]">
-              デッキ選択から、わざ・狙い・攻撃・勝利まで練習バトルで覚えるよ。
+              デッキ編成から、わざ選択・狙い・ラウンド・勝敗まで練習バトルで覚えるよ。
             </span>
           </button>
           <button
@@ -292,7 +359,7 @@ export function TutorialWelcome({
             スキップしてはじめる
           </button>
           <p className="text-center text-[12px] text-[#7d8db0]">
-            あとから「その他」や「設定」でも見直せるよ。
+            あとから下の「その他」→「チュートリアル」でいつでも見直せるよ。
           </p>
         </div>
       </div>
@@ -300,400 +367,686 @@ export function TutorialWelcome({
   );
 }
 
+// ---- Card reading ----------------------------------------
+// The card is shown with CardView (still, so it never
+// tilts or flips) and each part is highlighted ON the card
+// itself: the DOM is measured for the part's own text and
+// a gold box is drawn over it. The panel beside / below
+// lists every part and can be tapped to jump.
+
+type CardPart = {
+  key: string;
+  label: string;
+  value: string;
+  text: string;
+  find?: (card: Card) => string[];
+  box?: "top-right" | "bottom-right";
+};
+
+function skillLine(card: Card, which: 1 | 2): string {
+  const name = which === 1 ? card.skill1Name : card.skill2Name;
+  const power = which === 1 ? card.skill1Power : card.skill2Power;
+  const element = which === 1 ? card.skill1Element : card.skill2Element;
+  const species = card.appearance.species ?? undefined;
+  const ct = skillCooldownTurnsFor(name, species);
+  const el = element ? ELEMENT_NAMES[element] ?? element : "";
+  return `${name} ${skillPowerLabel(name, power, species)}${el ? `・${el}` : ""}・${skillMarkTextFor(name, species)}${ct > 0 ? `・CT${ct}` : ""}`;
+}
+
+function cardParts(card: Card): CardPart[] {
+  const elementName = ELEMENT_NAMES[card.elementId] ?? card.elementId;
+  const subName = card.subElementId
+    ? ELEMENT_NAMES[card.subElementId] ?? card.subElementId
+    : null;
+  const species = card.appearance.species ?? undefined;
+  const marks = [
+    skillMarkTextFor(card.skill1Name, species),
+    skillMarkTextFor(card.skill2Name, species),
+  ].join(" / ");
+  const hasCt =
+    skillCooldownTurnsFor(card.skill1Name, species) > 0 ||
+    skillCooldownTurnsFor(card.skill2Name, species) > 0;
+  const heal =
+    isHealSkill(card.skill1Name) || isHealSkill(card.skill2Name) ||
+    isReviveSkill(card.skill1Name) || isReviveSkill(card.skill2Name);
+  return [
+    {
+      key: "name",
+      label: "二つ名と名前",
+      value: `${card.epithet} ${card.name}`,
+      text: `「${card.epithet}」が二つ名、縦書きが名前だよ。名前が種になってカードが生まれるから、同じ名前からは誰が呼んでも同じカードになるんだ。`,
+      find: (c) => [c.epithet, c.name],
+    },
+    {
+      key: "rarity",
+      label: "レアリティ",
+      value: RARITY_LABEL[card.rarity] ?? card.rarity,
+      text: "右下の文字がレアリティ。N → R → SR → SSR → UR → LR の順に珍しくて強いよ。最高のLR（SPLR）は強すぎるから、デッキに1枚までしか入れられないんだ。",
+      box: "bottom-right",
+    },
+    {
+      key: "element",
+      label: "属性",
+      value: subName ? `${elementName}・${subName}` : elementName,
+      text: `このカードの属性は${elementName}${subName ? `と${subName}` : ""}。属性には相性があって、弱点を突くとダメージ1.25倍、耐性のある相手には0.8倍になるよ。自分の属性と同じわざは威力1.2倍！ 相性表は召喚画面で確認できるよ。`,
+      find: () => [elementName],
+    },
+    {
+      key: "hp",
+      label: "HP",
+      value: String(card.hp),
+      text: `大きい数字がHP（体力）。攻撃を受けて減っていき、0になると倒れるよ。味方全員のHPが0になったら負け、相手全員を0にしたら勝ちだよ。`,
+      find: (c) => [String(c.hp)],
+    },
+    {
+      key: "stats",
+      label: "こうげき・すばやさ",
+      value: `こうげき${card.atk} / すばやさ${card.spd}`,
+      text: `こうげき${card.atk}が高いほど与えるダメージが大きく、すばやさ${card.spd}が高いほど先に動けるよ。バトルでは全員分のわざを選んでから、すばやい順に行動するんだ。`,
+    },
+    {
+      key: "ability",
+      label: "アビリティ",
+      value: card.abilityName ?? "なし",
+      text: card.abilityName
+        ? `黄緑色の「${card.abilityName}」がアビリティ。条件を満たすと自動で発動して、カットインで教えてくれるよ。${card.abilityDesc ? `効果は「${card.abilityDesc}」だよ。` : ""}`
+        : "アビリティはカードごとに違う自動発動の効果で、黄緑色で書かれるよ。このカードには付いていないんだ。",
+      find: (c) => (c.abilityName ? [c.abilityName] : []),
+    },
+    {
+      key: "skills",
+      label: "わざ",
+      value: `${skillLine(card, 1)} ／ ${skillLine(card, 2)}`,
+      text: `わざは2つ覚えているよ。オレンジの数字が威力で、大きいほど強いんだ。「近」は近距離、「遠」は遠距離、「単」は相手1体、「全」は相手全員が対象だよ（このカードは ${marks}）。${hasCt ? "「CTn」は使うとnターン休む強力なわざの印だよ。" : ""}${heal ? "黄緑色の数字は回復わざで、味方を狙って使うよ。" : ""}`,
+      find: (c) => [c.skill1Name, c.skill2Name],
+    },
+    {
+      key: "qr",
+      label: "QRコード",
+      value: "右上のコード",
+      text: "右上のQRコードは「コード召喚」用。友達に読み取ってもらうと、同じカードを渡せるよ。ただし、もう持っているカードは二重にはもらえないんだ。",
+      box: "top-right",
+    },
+  ];
+}
+
+function CardReading({
+  card,
+  practice,
+}: {
+  card: Card;
+  practice: boolean;
+}) {
+  const parts = useMemo(() => cardParts(card), [card]);
+  const [index, setIndex] = useState(0);
+  const [box, setBox] = useState<
+    { left: number; top: number; width: number; height: number } | null
+  >(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const part = parts[Math.min(index, parts.length - 1)] as CardPart;
+
+  useEffect(() => {
+    const measure = () => {
+      const wrap = wrapRef.current;
+      if (!wrap) return;
+      const wrapRect = wrap.getBoundingClientRect();
+      if (wrapRect.width === 0) return;
+      if (part.box) {
+        const size = wrapRect.width * 0.2;
+        setBox(
+          part.box === "top-right"
+            ? { left: wrapRect.width - size - 4, top: 4, width: size, height: size }
+            : {
+                left: wrapRect.width - size - 4,
+                top: wrapRect.height - size - 4,
+                width: size,
+                height: size,
+              },
+        );
+        return;
+      }
+      const needles = (part.find?.(card) ?? []).filter(Boolean);
+      if (needles.length === 0) {
+        setBox(null);
+        return;
+      }
+      // Smallest element whose text contains a needle.
+      let best: HTMLElement | null = null;
+      let bestScore = Infinity;
+      wrap.querySelectorAll<HTMLElement>("*").forEach((el) => {
+        if (el.children.length > 2) return;
+        const text = (el.textContent ?? "").trim();
+        if (!needles.some((n) => text.includes(n))) return;
+        const r = el.getBoundingClientRect();
+        if (r.width === 0 || r.height === 0) return;
+        // The tightest label wins: shortest text first,
+        // then smallest box (so 二つ名 highlights its own
+        // strip, not the whole card face).
+        const score = text.length * 1_000_000 + r.width * r.height;
+        if (score < bestScore) {
+          bestScore = score;
+          best = el;
+        }
+      });
+      if (!best) {
+        setBox(null);
+        return;
+      }
+      const r = (best as HTMLElement).getBoundingClientRect();
+      setBox({
+        left: r.left - wrapRect.left - 5,
+        top: r.top - wrapRect.top - 5,
+        width: r.width + 10,
+        height: r.height + 10,
+      });
+    };
+    measure();
+    const t1 = window.setTimeout(measure, 350);
+    const t2 = window.setTimeout(measure, 900);
+    window.addEventListener("resize", measure);
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+      window.removeEventListener("resize", measure);
+    };
+  }, [part, card]);
+
+  return (
+    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
+      <div className="mx-auto w-full max-w-[330px] lg:sticky lg:top-[210px]">
+        {practice && (
+          <p className="font-dot mb-2 text-center text-[13px] text-[#ffd76a]">
+            練習カード（コレクションには入らないよ）
+          </p>
+        )}
+        <div
+          ref={wrapRef}
+          className="relative"
+          style={{ animation: "reveal-card-in 0.7s cubic-bezier(0.22,1.2,0.36,1) both" }}
+        >
+          <CardView fighter={card} tight still />
+          {box && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute z-20 rounded-xl"
+              style={{
+                left: box.left,
+                top: box.top,
+                width: box.width,
+                height: box.height,
+                border: "3px solid #ffd76a",
+                boxShadow:
+                  "0 0 0 2px rgba(0,0,0,0.65), 0 0 22px rgba(255,215,106,0.95), inset 0 0 18px rgba(255,215,106,0.35)",
+                animation: "tut-highlight-pulse 1.1s ease-in-out infinite",
+                transition: "left 0.35s ease, top 0.35s ease, width 0.35s ease, height 0.35s ease",
+              }}
+            />
+          )}
+        </div>
+      </div>
+      <div className="min-w-0">
+        <div className="rounded-2xl px-4 py-3.5" style={panelStyle}>
+          <div className="flex items-baseline justify-between gap-3">
+            <h3 className="font-dot text-[19px] text-white">
+              {index + 1}. {part.label}
+            </h3>
+            <span className="font-dot shrink-0 text-[13px] text-[#7dd3fc]">
+              {index + 1} / {parts.length}
+            </span>
+          </div>
+          <p className="font-dot mt-1 break-words text-[15px] text-[#ffd76a]">
+            {part.value}
+          </p>
+          <p className="mt-2 text-[14.5px] leading-relaxed text-[#dbe7ff]">
+            {part.text}
+          </p>
+          <div className="mt-3.5 flex gap-2.5">
+            <button
+              type="button"
+              disabled={index === 0}
+              onClick={() => setIndex((i) => Math.max(0, i - 1))}
+              aria-label="前の説明へもどる"
+              className="font-dot min-h-[46px] flex-1 rounded-xl text-[15px] text-[#cfe0ff] disabled:opacity-35"
+              style={{ background: "rgba(16,23,54,0.9)", border: "1px solid #26336b" }}
+            >
+              もどる
+            </button>
+            {index < parts.length - 1 ? (
+              <button
+                type="button"
+                onClick={() => setIndex((i) => Math.min(parts.length - 1, i + 1))}
+                aria-label="次の説明へ進む"
+                className="tut-highlight font-dot min-h-[46px] flex-[2] rounded-xl text-[16px] text-[#2a1c00]"
+                style={{ background: "linear-gradient(180deg,#ffe98a,#f4b92f)" }}
+              >
+                つぎへ
+              </button>
+            ) : (
+              <p className="font-dot flex min-h-[46px] flex-[2] items-center justify-center rounded-xl text-center text-[14px] text-[#8df5a8]"
+                style={{ background: "rgba(10,40,24,0.75)", border: "1px solid #1f6b3a" }}
+              >
+                カードの見方はこれで全部！
+              </p>
+            )}
+          </div>
+        </div>
+        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
+          {parts.map((p, i) => (
+            <button
+              key={p.key}
+              type="button"
+              onClick={() => setIndex(i)}
+              aria-label={`${p.label}の説明を見る`}
+              aria-current={i === index ? "step" : undefined}
+              className="font-dot min-h-[42px] rounded-xl px-2 text-[13px]"
+              style={
+                i === index
+                  ? {
+                      background: "linear-gradient(180deg,#ffe98a,#f4b92f)",
+                      color: "#2a1c00",
+                      border: "1px solid #ffd76a",
+                    }
+                  : {
+                      background: "rgba(16,23,54,0.9)",
+                      color: "#cfe0ff",
+                      border: "1px solid #26336b",
+                    }
+              }
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Practice card shown only when the real summon cannot run
+// (no energy / connection): a real CardView with bundled
+// art, so the reading step looks exactly like the real one.
+function practiceCard(): Card {
+  const appearance: Appearance = {
+    species: "slime",
+    form: "slime",
+    skin: "#8fd0ff",
+    hairStyle: 0,
+    hair: "#8fd0ff",
+    primary: "#38bdf8",
+    secondary: "#dbeafe",
+    accent: "#ffd76a",
+    headgear: "none",
+    weapon: "none",
+    back: "none",
+    eye: "#123",
+  };
+  return {
+    id: -1,
+    name: "スライム",
+    epithet: "ぷるぷるの練習相手",
+    classId: "monster",
+    elementId: "water",
+    rarity: "normal",
+    hp: 900,
+    atk: 24,
+    spd: 30,
+    skill1Name: "たいあたり",
+    skill1Power: 120,
+    skill1Desc: null,
+    skill1Element: "normal",
+    skill2Name: "ヒール",
+    skill2Power: 150,
+    skill2Desc: null,
+    skill2Element: "holy",
+    abilityName: "ぷるぷるボディ",
+    abilityDesc: "受けるダメージを少しやわらげる",
+    subElementId: null,
+    appearance: appearance as unknown as Card["appearance"],
+    scene: { bgTop: "#123a6b", bgBottom: "#071a33", pattern: "waves", effect: "bubbles", effectColor: "#7dd3fc" } as Card["scene"],
+    artUrl: practiceSlimeArt,
+    premium: false,
+    serial: 0,
+    certCode: "TUTORIAL",
+    wins: 0,
+    losses: 0,
+    createdAt: new Date().toISOString(),
+  };
+}
+
 // ---- Summon tutorial -------------------------------------
 
-type SummonResult = ApiResponse<typeof api, "generateCard">;
+type SummonCandidate = { name: string; work: string };
 
-const NAME_SUGGESTIONS = ["すし", "ドラゴン", "たろう", "ねこ", "ロボット"];
+const SUMMON_SUGGESTIONS = ["ピカチュウ", "ルフィ", "スライム", "自分の名前"];
 
 function SummonTutorial({
   playerName,
-  summonEnergy,
-  onClose,
-  onNextBattle,
-  onGoSummon,
+  onFinish,
+  onGoBattle,
+  onSkip,
 }: {
   playerName: string | null;
-  summonEnergy: number;
-  onClose: () => void;
-  onNextBattle: () => void;
-  onGoSummon: () => void;
+  onFinish: () => void;
+  onGoBattle: () => void;
+  onSkip: () => void;
 }) {
   const queryClient = useQueryClient();
   const [step, setStep] = useState(0);
   const [name, setName] = useState("");
-  const [nameError, setNameError] = useState<string | null>(null);
-  const [choices, setChoices] = useState<{ name: string; work: string }[] | null>(null);
   const [summoning, setSummoning] = useState(false);
-  const [result, setResult] = useState<SummonResult | null>(null);
+  const [candidates, setCandidates] = useState<SummonCandidate[] | null>(null);
+  const [result, setResult] = useState<Card | null>(null);
+  const [alreadyOwned, setAlreadyOwned] = useState(false);
   const [practice, setPractice] = useState(false);
-  const [summonError, setSummonError] = useState<string | null>(null);
-  const aliveRef = useRef(true);
-  useEffect(() => {
-    aliveRef.current = true;
-    return () => {
-      aliveRef.current = false;
-    };
-  }, []);
+  const [error, setError] = useState<string | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
-  const guide =
-    step === 0
-      ? "まずは名前を入力してみよう！ 人の名前でも、食べ物でも、なんでもOK。同じ名前からは、いつも同じカードが生まれるよ。"
-      : step === 1
-        ? choices
-          ? "同じ名前のキャラが複数の作品にいるみたい。どちらの作品の子を召喚するか選んでね。"
-          : `「${name.trim()}」だね！ 魔法陣に向かって「召喚する！」を押してみよう。サモンエナジーを1使って、本当にカードが手に入るよ。`
-        : step === 2
-          ? result?.alreadyOwned
-            ? "その名前のカードはもう持っていたみたい。同じ名前のカードは1枚だけだよ。カードの見方を覚えよう！"
-            : "やった！ カードを入手したよ！ カードの見方を覚えよう。"
-          : "召喚はこれでバッチリ！ 入手したカードは「カード」画面のコレクションに入っているよ。次は戦い方を覚えよう！";
+  const trimmed = name.trim();
+  const titles = ["名前を入れよう", "召喚しよう", "カードの見方", "召喚チュートリアル完了"];
+  const guides = [
+    "まずは呼びたい名前を入れてみて。キャラクターの名前でも、自分の名前でもOK。名前から姿・属性・わざが決まるから、同じ名前からは同じカードが生まれるよ。",
+    candidates
+      ? "同じ名前のキャラクターが複数の作品にいるみたい。呼びたい方をタップしてね。作品を選ぶと、その作品のキャラとして召喚されるよ。"
+      : `「${trimmed}」を召喚するよ。新しいカードの召喚はサモンエナジーを1つ使うけど、10分ごとに1つ回復して最大50まで溜まるよ。もう持っているカードならエナジーは減らないんだ。`,
+    practice
+      ? "今回は練習カードで見方を覚えよう。光っている場所が今の説明だよ。「つぎへ」で順番に見ていこう。"
+      : alreadyOwned
+        ? "このカードはもう持っていたね。光っている場所が今の説明だよ。「つぎへ」でカードの見方を順番に覚えよう。"
+        : "召喚成功！ 光っている場所が今の説明だよ。「つぎへ」でカードの見方を順番に覚えよう。",
+    "召喚はこれで完璧！ カードはコレクションに入っていて、タップすると詳しい説明が見られるよ。次は3枚のデッキで戦う練習をしよう。",
+  ];
 
-  function toSummonStep() {
-    if (!name.trim()) {
-      setNameError("名前を入力してください");
-      return;
-    }
-    setNameError(null);
-    setChoices(null);
-    setSummonError(null);
-    setStep(1);
-  }
-
-  async function doSummon(summonName: string) {
+  const summon = async (chosenName: string) => {
+    if (!chosenName || summoning) return;
     setSummoning(true);
-    setSummonError(null);
-    setChoices(null);
+    setError(null);
+    setCandidates(null);
     try {
-      // Same-work name collisions float their work titles
-      // first, exactly like the real summon screen.
-      try {
-        const res = await api.summonCandidates({ name: summonName });
-        if (res.candidates.length >= 2 && summonName === name.trim()) {
-          if (aliveRef.current) {
-            setChoices(res.candidates);
-            setSummoning(false);
-          }
-          return;
-        }
-      } catch {
-        // If the check itself fails, summon as before.
-      }
-      const started = Date.now();
-      const data = await api.generateCard({ name: summonName, mode: "monster" });
+      const res = await api.generateCard({ name: chosenName, mode: "monster" });
+      const card = res.card as unknown as Card;
       // Never show the card before its real illustration is
-      // completely ready (the game's standing rule).
-      const card = await ensureIllustration(data.card);
-      const wait = Math.max(0, 1500 - (Date.now() - started));
-      if (wait) await new Promise((r) => window.setTimeout(r, wait));
-      if (!aliveRef.current) return;
-      setResult({ ...data, card });
+      // completely ready (no placeholder art, ever).
+      const ready = await ensureIllustration(card);
+      setResult(ready);
+      setAlreadyOwned(res.alreadyOwned);
       setPractice(false);
+      await queryClient.invalidateQueries();
       setStep(2);
-      markTutorial("summon", "done");
-      void queryClient.invalidateQueries();
     } catch (e) {
-      if (!aliveRef.current) return;
-      setSummonError(
-        e instanceof Error && e.message.includes("サモンエナジー")
+      setError(
+        e instanceof Error
           ? e.message
-          : "召喚に失敗しちゃった。もう一度試すか、練習カードで進めることもできるよ。",
+          : "召喚に失敗しちゃった。通信を確認してもう一度試してね。",
       );
     } finally {
-      if (aliveRef.current) setSummoning(false);
+      setSummoning(false);
     }
-  }
+  };
 
-  function doPractice() {
+  const startSummon = async () => {
+    if (!trimmed || summoning) return;
+    setStep(1);
+    setError(null);
+    setSummoning(true);
+    try {
+      const found = await api.summonCandidates({ name: trimmed });
+      const list = (found.candidates ?? []) as SummonCandidate[];
+      if (list.length > 1) {
+        setCandidates(list);
+        setSummoning(false);
+        return;
+      }
+    } catch {
+      // Candidate lookup is a nicety; summon directly.
+    }
+    setSummoning(false);
+    void summon(trimmed);
+  };
+
+  const usePractice = () => {
+    setResult(practiceCard());
     setPractice(true);
-    setResult(null);
+    setError(null);
     setStep(2);
-    markTutorial("summon", "done");
-  }
-
-  const practiceStats = useMemo(() => {
-    let hash = 0;
-    for (const ch of name.trim() || "なまえ") hash = (hash * 31 + ch.codePointAt(0)!) % 9973;
-    return {
-      hp: 820 + (hash % 240),
-      atk: 24 + (hash % 14),
-      spd: 22 + ((hash >> 3) % 22),
-      power1: 140 + (hash % 70),
-      power2: 90 + ((hash >> 4) % 60),
-    };
-  }, [name]);
+  };
 
   return (
     <Shell
-      title="召喚チュートリアル"
+      title={titles[step] ?? ""}
       step={step}
-      steps={4}
-      guide={guide}
-      skipLabel={step >= 2 ? "閉じる" : "スキップ"}
-      onSkip={() => {
-        if (step < 2) markTutorial("summon", "skipped");
-        onClose();
-      }}
+      steps={titles.length}
+      guide={guides[step] ?? ""}
+      onSkip={onSkip}
+      skipLabel="スキップ"
     >
       {step === 0 && (
-        <div className="mx-auto w-full max-w-md">
-          <div className="flex justify-center py-1" aria-hidden="true">
-            <div style={{ transform: "perspective(340px) rotateX(58deg)" }}>
-              <MagicCircle size={190} />
-            </div>
-          </div>
-          <label
-            htmlFor="tutorial-summon-name"
-            className="font-dot flex items-center gap-2 text-[14px] tracking-[0.25em] text-[#9adcff]"
-          >
-            <span aria-hidden="true" style={{ width: 7, height: 7, background: "#f4c92f", boxShadow: "2px 2px 0 #b8860b" }} />
-            召喚する名前
-            <span aria-hidden="true" style={{ width: 7, height: 7, background: "#38bdf8", boxShadow: "2px 2px 0 #1d6fa5" }} />
-          </label>
-          <div className="dot-name-field tut-highlight mt-2">
-            <span aria-hidden="true" className="dot-name-arrow">▶</span>
-            <input
-              id="tutorial-summon-name"
-              {...FIELDS.generateCard.name}
-              value={name}
-              autoFocus
-              onChange={(e) => setName(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") toSummonStep();
+        <div className="mx-auto max-w-xl">
+          <div className="relative mx-auto mb-1 h-[150px] w-[150px] sm:h-[190px] sm:w-[190px]">
+            <MagicCircle spinning={trimmed.length > 0} size={190} />
+            <img
+              src={guideSprite}
+              alt=""
+              aria-hidden="true"
+              className="absolute left-1/2 top-1/2 h-[74px] w-[74px] -translate-x-1/2 -translate-y-1/2 object-contain"
+              style={{
+                imageRendering: "pixelated",
+                animation: "floaty 2.2s ease-in-out infinite",
+                filter: "drop-shadow(0 6px 8px rgba(0,0,0,0.6))",
               }}
-              placeholder="例：たろう、ドラゴン、すし"
-              aria-label="召喚する名前を入力"
-              className="font-dot min-w-0 flex-1 bg-transparent text-[19px] tracking-[0.08em] text-white outline-none placeholder:text-[#5f7fb8]"
-              style={{ caretColor: "#38bdf8" }}
             />
           </div>
-          {nameError && (
-            <p className="mt-2 text-[13px] font-bold text-[#f28a8a]" role="alert">
-              {nameError}
-            </p>
-          )}
-          <div className="mt-3 flex flex-wrap gap-1.5" aria-label="名前の例">
-            {[...(playerName ? [playerName] : []), ...NAME_SUGGESTIONS].map((s) => (
-              <button
-                key={s}
-                type="button"
-                onClick={() => {
-                  setName(s);
-                  setNameError(null);
-                }}
-                aria-label={`名前の例「${s}」を入力する`}
-                className="font-dot min-h-[38px] rounded-full px-3.5 text-[13px] text-[#cfe0ff]"
-                style={{
-                  background: name === s ? "rgba(56,189,248,0.3)" : "rgba(16,23,54,0.9)",
-                  border: `1px solid ${name === s ? "#38bdf8" : "#26336b"}`,
-                }}
-              >
-                {s}
-              </button>
-            ))}
+          <div className="flex justify-center">
+            <TapArrow label="名前を入力" />
           </div>
-          <button
-            type="button"
-            onClick={toSummonStep}
-            className="dot-summon-btn mt-5"
-            aria-label="入力した名前で召喚ステップへ進む"
-          >
-            <span aria-hidden="true" className="dot-summon-spark" />
-            <span>この名前で進む</span>
-            <span aria-hidden="true" className="dot-summon-spark dot-summon-spark--gold" />
-          </button>
+          <label className="sr-only" htmlFor="tutorial-summon-name">
+            召喚したい名前
+          </label>
+          <input
+            ref={inputRef}
+            id="tutorial-summon-name"
+            {...FIELDS.generateCard.name}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && trimmed) void startSummon();
+            }}
+            placeholder="例：ピカチュウ"
+            aria-label="召喚したい名前を入力"
+            className={`font-dot min-h-[58px] w-full rounded-2xl px-4 text-center text-[22px] text-white outline-none placeholder:text-[#5f6f96] ${trimmed ? "" : "tut-highlight"}`}
+            style={{
+              background: "rgba(8,12,30,0.92)",
+              border: "1.5px solid #38bdf8",
+              caretColor: "#7dd3fc",
+            }}
+          />
+          <p className="mt-2.5 text-center text-[12.5px] leading-relaxed text-[#9fb2d8]">
+            有名なキャラクターはその姿で、知らない名前は名前の意味から
+            オリジナルカードとして生まれるよ。
+          </p>
+          <div className="mt-3.5 flex flex-wrap justify-center gap-2">
+            {SUMMON_SUGGESTIONS.map((s) => {
+              const value = s === "自分の名前" ? playerName ?? "" : s;
+              if (!value) return null;
+              return (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => {
+                    setName(value);
+                    inputRef.current?.focus();
+                  }}
+                  aria-label={`名前の例「${s}」を入力する`}
+                  className="font-dot min-h-[44px] rounded-full px-4 text-[14px] text-[#dbe7ff]"
+                  style={{ background: "rgba(16,23,54,0.9)", border: "1px solid #3a4a8f" }}
+                >
+                  {s}
+                </button>
+              );
+            })}
+          </div>
+          {trimmed && (
+            <div className="mt-5">
+              <div className="flex justify-center">
+                <TapArrow label="次はここ" />
+              </div>
+              <button
+                type="button"
+                onClick={() => void startSummon()}
+                aria-label={`「${trimmed}」の召喚に進む`}
+                className="tut-highlight font-dot min-h-[56px] w-full rounded-2xl text-[19px] text-[#2a1c00]"
+                style={{ background: "linear-gradient(180deg,#ffe98a,#f4b92f)" }}
+              >
+                「{trimmed}」を召喚する
+              </button>
+            </div>
+          )}
         </div>
       )}
 
       {step === 1 && (
-        <div className="mx-auto w-full max-w-md">
-          <p
-            className="font-dot text-center text-[30px] leading-tight text-white"
-            style={{ textShadow: "0 3px 0 rgba(0,0,0,0.55), 0 0 18px rgba(56,189,248,0.65)" }}
-          >
-            「{name.trim()}」
-          </p>
-          <div className="relative flex justify-center py-2" aria-hidden="true">
-            <div
-              style={{
-                transform: "perspective(340px) rotateX(58deg)",
-                filter: summoning ? "brightness(1.7)" : undefined,
-                transition: "filter 0.4s",
-              }}
-            >
-              <MagicCircle size={230} color={summoning ? "#ffd76a" : "#38bdf8"} />
-            </div>
-            {summoning &&
-              Array.from({ length: 14 }, (_, i) => (
-                <span
-                  key={i}
-                  aria-hidden="true"
-                  className="summon-particle absolute bottom-4 rounded-[2px] bg-[#9adcff]"
-                  style={{
-                    left: `${14 + ((i * 53) % 72)}%`,
-                    width: 4 + (i % 3) * 2,
-                    height: 4 + (i % 3) * 2,
-                    animationDelay: `${(i % 7) * 0.12}s`,
-                  }}
-                />
-              ))}
-          </div>
-          {choices ? (
-            <div className="flex flex-col gap-2">
-              {choices.map((c) => (
+        <div className="mx-auto max-w-xl">
+          {candidates ? (
+            <div className="flex flex-col gap-2.5">
+              <div className="flex justify-center">
+                <TapArrow label="呼びたい方を選ぶ" />
+              </div>
+              {candidates.map((c) => (
                 <button
                   key={`${c.work}-${c.name}`}
                   type="button"
-                  disabled={summoning}
-                  onClick={() => void doSummon(c.name)}
+                  onClick={() => void summon(c.name)}
                   aria-label={`${c.work}の${c.name}を召喚する`}
-                  className="font-dot min-h-[52px] w-full rounded-xl px-4 text-[16px] text-white"
+                  className="tut-highlight w-full rounded-2xl px-4 py-3.5 text-left"
                   style={panelStyle}
                 >
-                  {c.work}の{c.name}
+                  <span className="font-dot block text-[17px] text-white">{c.name}</span>
+                  <span className="mt-0.5 block text-[13px] text-[#9fb2d8]">{c.work}</span>
                 </button>
               ))}
-            </div>
-          ) : (
-            <>
-              <p className="text-center text-[13px] text-[#9fb2d8]">
-                サモンエナジー {summonEnergy} / 50（新しいカードの召喚に1使う・10分で1回復）
-              </p>
-              {summonError && (
-                <p className="mt-2 text-center text-[13px] font-bold leading-relaxed text-[#f28a8a]" role="alert">
-                  {summonError}
-                </p>
-              )}
               <button
                 type="button"
-                disabled={summoning}
-                onClick={() => void doSummon(name.trim())}
-                className="dot-summon-btn tut-highlight mt-3"
-                aria-label={summoning ? "召喚中" : `「${name.trim()}」を召喚する（サモンエナジー1）`}
+                onClick={() => {
+                  setCandidates(null);
+                  setStep(0);
+                }}
+                aria-label="名前入力にもどる"
+                className="font-dot min-h-[46px] w-full rounded-xl text-[14px] text-[#cfe0ff]"
+                style={{ background: "rgba(16,23,54,0.9)", border: "1px solid #26336b" }}
               >
-                <span aria-hidden="true" className="dot-summon-spark" />
-                <span>{summoning ? "召喚中…" : "召喚する！"}</span>
-                <span aria-hidden="true" className="dot-summon-spark dot-summon-spark--gold" />
+                名前を入れ直す
               </button>
-              {(summonError || summonEnergy <= 0) && !summoning && (
+            </div>
+          ) : summoning ? (
+            <div className="py-4 text-center" role="status" aria-live="polite">
+              <div className="relative mx-auto h-[210px] w-[210px] sm:h-[260px] sm:w-[260px]">
+                <MagicCircle spinning size={260} />
+              </div>
+              <p
+                className="font-dot mt-2 text-[20px] text-white"
+                style={{ textShadow: "0 0 16px rgba(56,189,248,0.8)" }}
+              >
+                「{trimmed}」を召喚中…
+              </p>
+              <p className="mx-auto mt-2 max-w-md text-[13.5px] leading-relaxed text-[#9fb2d8]">
+                カードの設計とイラストを作っているよ。
+                イラストが完成するまでカードは出てこないから、少し待ってね。
+              </p>
+            </div>
+          ) : error ? (
+            <div className="rounded-2xl px-4 py-4" style={panelStyle}>
+              <p className="font-dot text-[16px] text-[#ffb4b4]">召喚できなかった…</p>
+              <p className="mt-1.5 text-[14px] leading-relaxed text-[#dbe7ff]">{error}</p>
+              <p className="mt-1.5 text-[13px] leading-relaxed text-[#9fb2d8]">
+                サモンエナジーが足りない場合は10分ごとに1つ回復するよ。
+                練習カードでもカードの見方は覚えられるよ。
+              </p>
+              <div className="mt-4 flex flex-col gap-2.5">
                 <button
                   type="button"
-                  onClick={doPractice}
-                  aria-label="練習カードでチュートリアルを進める"
-                  className="font-dot mt-2.5 min-h-[48px] w-full rounded-xl text-[15px] text-[#cfe0ff]"
+                  onClick={() => void summon(trimmed)}
+                  aria-label="もう一度召喚する"
+                  className="tut-highlight font-dot min-h-[52px] w-full rounded-xl text-[16px] text-[#2a1c00]"
+                  style={{ background: "linear-gradient(180deg,#ffe98a,#f4b92f)" }}
+                >
+                  もう一度召喚する
+                </button>
+                <button
+                  type="button"
+                  onClick={usePractice}
+                  aria-label="練習カードでカードの見方を覚える"
+                  className="font-dot min-h-[52px] w-full rounded-xl text-[15px] text-[#dbe7ff]"
+                  style={{ background: "rgba(16,23,54,0.9)", border: "1px solid #3a4a8f" }}
+                >
+                  練習カードで見方を覚える
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setStep(0)}
+                  aria-label="名前入力にもどる"
+                  className="font-dot min-h-[46px] w-full rounded-xl text-[14px] text-[#cfe0ff]"
                   style={{ background: "rgba(16,23,54,0.9)", border: "1px solid #26336b" }}
                 >
-                  練習カードで進める（コレクションには入らない）
+                  名前を入れ直す
                 </button>
-              )}
-              <button
-                type="button"
-                disabled={summoning}
-                onClick={() => setStep(0)}
-                aria-label="名前入力に戻る"
-                className="font-dot mt-2 min-h-[42px] w-full rounded-xl text-[14px] text-[#9fb2d8]"
-              >
-                ← 名前を変える
-              </button>
-            </>
-          )}
+              </div>
+            </div>
+          ) : null}
         </div>
       )}
 
-      {step === 2 && (
-        <div className="mx-auto w-full max-w-2xl">
-          <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start sm:justify-center">
-            <div className="w-[min(64vw,300px)] shrink-0 sm:w-[300px]" style={{ animation: "reveal-card-in 0.7s ease-out" }}>
-              {result ? (
-                <CardView tight fighter={result.card} wins={result.card.wins} losses={result.card.losses} />
-              ) : (
-                <div
-                  className="overflow-hidden rounded-2xl"
-                  style={{ ...panelStyle, border: "2px solid #f4c92f" }}
-                  aria-label={`練習カード ${name.trim()}`}
-                >
-                  <img src={practiceSlimeArt} alt="" aria-hidden="true" className="aspect-[5/4] w-full object-cover" />
-                  <div className="px-4 py-3 text-center">
-                    <p className="font-dot text-[12px] tracking-[0.25em] text-[#ffd76a]">練習カード</p>
-                    <p className="font-dot mt-0.5 truncate text-[22px] text-white">{name.trim()}</p>
-                    <p className="font-dot mt-1 text-[13px] text-[#cfe0ff]">
-                      HP {practiceStats.hp} ／ こうげき {practiceStats.atk} ／ すばやさ {practiceStats.spd}
-                    </p>
-                    <p className="mt-1 text-[12px] text-[#9fb2d8]">
-                      わざ1 威力{practiceStats.power1} ／ わざ2 威力{practiceStats.power2}
-                    </p>
-                  </div>
-                </div>
-              )}
+      {step === 2 && result && (
+        <div>
+          <CardReading card={result} practice={practice} />
+          <div className="mx-auto mt-5 max-w-xl">
+            <div className="flex justify-center">
+              <TapArrow label="読み終わったらここ" />
             </div>
-            <div className="w-full min-w-0 max-w-md rounded-2xl px-4 py-3" style={panelStyle}>
-              <p className="font-dot text-[17px] font-bold" style={{ color: result?.alreadyOwned ? "#9fb2d8" : "#3ecf5a" }}>
-                {practice
-                  ? "練習カードが現れた！"
-                  : result?.alreadyOwned
-                    ? "その名前のカードはもう持っている"
-                    : `カードを入手した！ CP +${result?.cpGained ?? 0}`}
-              </p>
-              <ul className="mt-2 flex flex-col gap-1.5 text-[13.5px] leading-relaxed text-[#e8f2d8]">
-                <li><b className="text-[#ffe9a8]">二つ名と名前</b>：カードの顔。名前が同じなら中身も同じだよ。</li>
-                <li><b className="text-[#8affc9]">HP</b>：体力。0になると倒れる。</li>
-                <li><b className="text-[#ffb26b]">こうげき</b>：わざの威力にかかる力。</li>
-                <li><b className="text-[#7ac7ff]">すばやさ</b>：大きいほど先に動ける。</li>
-                <li><b className="text-[#ffd76a]">わざ</b>：2つある。数字は威力、近/遠・単/全は届く範囲だよ。</li>
-                <li><b style={{ color: "#b5e048" }}>アビリティ</b>：黄緑の文字がそのカードだけの特別な力。</li>
-              </ul>
-              <button
-                type="button"
-                onClick={() => setStep(3)}
-                className="dot-summon-btn dot-summon-btn--compact tut-highlight mt-3.5"
-                aria-label="召喚チュートリアルのまとめへ進む"
-              >
-                <span aria-hidden="true" className="dot-summon-spark" />
-                <span>わかった！</span>
-                <span aria-hidden="true" className="dot-summon-spark dot-summon-spark--gold" />
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setStep(3)}
+              aria-label="カードの見方を覚えたので次へ進む"
+              className="tut-highlight font-dot min-h-[56px] w-full rounded-2xl text-[18px] text-[#2a1c00]"
+              style={{ background: "linear-gradient(180deg,#ffe98a,#f4b92f)" }}
+            >
+              カードの見方を覚えた！
+            </button>
           </div>
         </div>
       )}
 
       {step === 3 && (
-        <div className="mx-auto w-full max-w-md rounded-2xl px-5 py-5 text-center" style={panelStyle}>
-          <p className="font-dot text-[24px] text-[#ffd76a]" style={{ textShadow: "0 2px 0 rgba(0,0,0,0.55)" }}>
-            召喚チュートリアル完了！
-          </p>
-          <p className="mt-2 text-[14px] leading-relaxed text-[#e8f2d8]">
-            名前を入力して「召喚する」を押すだけ。
-            好きな名前をどんどん呼んで、カードを集めよう。
-            集めたカード3枚でデッキを組めば、バトルができるよ。
-          </p>
-          <button
-            type="button"
-            onClick={onNextBattle}
-            className="dot-summon-btn tut-highlight mt-4"
-            aria-label="戦闘チュートリアルへ進む"
-          >
-            <span aria-hidden="true" className="dot-summon-spark" />
-            <span>戦闘チュートリアルへ</span>
-            <span aria-hidden="true" className="dot-summon-spark dot-summon-spark--gold" />
-          </button>
-          <div className="mt-2.5 grid grid-cols-2 gap-2">
+        <div className="mx-auto max-w-xl">
+          <div className="rounded-2xl px-4 py-4" style={panelStyle}>
+            <h3 className="font-dot text-[18px] text-white">覚えたこと</h3>
+            <ul className="mt-2.5 flex flex-col gap-2 text-[14.5px] leading-relaxed text-[#dbe7ff]">
+              <li>・名前を入れるとカードが召喚される（同じ名前＝同じカード）</li>
+              <li>・新しい召喚はサモンエナジー1つ（10分で1回復、最大50）</li>
+              <li>・カードは二つ名・レアリティ・属性・HP・こうげき・すばやさ・アビリティ・わざで読む</li>
+              <li>・弱点を突くと1.25倍、自分の属性のわざは1.2倍</li>
+              <li>・カードをタップすると詳しい説明が見られる</li>
+            </ul>
+          </div>
+          <div className="mt-4 flex flex-col gap-2.5">
+            <div className="flex justify-center">
+              <TapArrow label="おすすめ" />
+            </div>
             <button
               type="button"
-              onClick={onGoSummon}
-              aria-label="召喚画面へ行く"
-              className="font-dot min-h-[48px] rounded-xl bg-[#1d2c5c] text-[15px] font-bold text-white"
+              onClick={onGoBattle}
+              aria-label="戦闘チュートリアルへ進む"
+              className="tut-highlight font-dot min-h-[56px] w-full rounded-2xl text-[18px] text-[#2a1c00]"
+              style={{ background: "linear-gradient(180deg,#ffe98a,#f4b92f)" }}
             >
-              召喚画面へ
+              戦闘チュートリアルへ
             </button>
             <button
               type="button"
-              onClick={onClose}
-              aria-label="チュートリアルを閉じる"
-              className="font-dot min-h-[48px] rounded-xl text-[15px] text-[#cfe0ff]"
-              style={{ background: "rgba(16,23,54,0.9)", border: "1px solid #26336b" }}
+              onClick={onFinish}
+              aria-label="召喚チュートリアルを終えてゲームにもどる"
+              className="font-dot min-h-[52px] w-full rounded-xl text-[15px] text-[#dbe7ff]"
+              style={{ background: "rgba(16,23,54,0.9)", border: "1px solid #3a4a8f" }}
             >
-              閉じる
+              ゲームにもどる
             </button>
           </div>
         </div>
@@ -703,763 +1056,1136 @@ function SummonTutorial({
 }
 
 // ---- Battle tutorial -------------------------------------
+// A practice battle with the real rules that matter for a
+// first fight (3-card deck, SPLR limit, element matchup,
+// STAB, range/scope marks, CT, heal targeting, speed
+// order, rounds, win/lose) against weak practice enemies,
+// so it is always winnable and never touches the player's
+// cards, decks or record.
 
-type Unit = {
+type PracticeSkill = {
+  name: string;
+  power: number;
+  element: string;
+  heal: boolean;
+  range: "近" | "遠" | null;
+  scope: "単" | "全";
+  ct: number;
+};
+
+type PracticeUnit = {
   key: string;
   name: string;
   epithet: string;
-  rarity: string;
   elementId: string;
-  art: string | null;
+  subElementId: string | null;
+  rarity: string;
   hp: number;
   maxHp: number;
   atk: number;
   spd: number;
-  skills: { name: string; power: number; elementId: string | null }[];
-  practice: boolean;
+  artUrl: string | null;
+  skills: [PracticeSkill, PracticeSkill];
 };
 
-const PRACTICE_ALLIES: Unit[] = [
-  {
-    key: "practice-ally-1", name: "れんしゅうスライム", epithet: "練習の相棒", rarity: "rare",
-    elementId: "water", art: practiceSlimeArt, hp: 900, maxHp: 900, atk: 32, spd: 30,
-    skills: [
-      { name: "ぷるぷるタックル", power: 170, elementId: "water" },
-      { name: "スプラッシュ", power: 120, elementId: "water" },
-    ],
-    practice: true,
-  },
-  {
-    key: "practice-ally-2", name: "れんしゅうジバニャン", epithet: "練習の相棒", rarity: "rare",
-    elementId: "flame", art: practiceJibanyanArt, hp: 880, maxHp: 880, atk: 34, spd: 38,
-    skills: [
-      { name: "ひゃくれつ肉球", power: 180, elementId: "flame" },
-      { name: "ねこパンチ", power: 130, elementId: "normal" },
-    ],
-    practice: true,
-  },
-  {
-    key: "practice-ally-3", name: "れんしゅうカービィ", epithet: "練習の相棒", rarity: "rare",
-    elementId: "lovely", art: practiceKirbyArt, hp: 920, maxHp: 920, atk: 31, spd: 34,
-    skills: [
-      { name: "すいこみアタック", power: 165, elementId: "lovely" },
-      { name: "ほしだし", power: 125, elementId: "light" },
-    ],
-    practice: true,
-  },
-];
-
-function practiceEnemies(): Unit[] {
-  return [
-    {
-      key: "enemy-1", name: "まてきスライム", epithet: "練習相手", rarity: "normal",
-      elementId: "leaf", art: practiceSlimeArt, hp: 300, maxHp: 300, atk: 12, spd: 18,
-      skills: [{ name: "たいあたり", power: 40, elementId: "normal" }, { name: "たいあたり", power: 40, elementId: "normal" }],
-      practice: true,
-    },
-    {
-      key: "enemy-2", name: "まてきジバニャン", epithet: "練習相手", rarity: "normal",
-      elementId: "flame", art: practiceJibanyanArt, hp: 340, maxHp: 340, atk: 13, spd: 22,
-      skills: [{ name: "ひっかく", power: 45, elementId: "normal" }, { name: "ひっかく", power: 45, elementId: "normal" }],
-      practice: true,
-    },
-    {
-      key: "enemy-3", name: "まてきカービィ", epithet: "練習相手", rarity: "normal",
-      elementId: "lovely", art: practiceKirbyArt, hp: 380, maxHp: 380, atk: 14, spd: 20,
-      skills: [{ name: "たいあたり", power: 50, elementId: "normal" }, { name: "たいあたり", power: 50, elementId: "normal" }],
-      practice: true,
-    },
-  ];
-}
-
-function unitFromCard(card: Card): Unit {
-  const species = (card.appearance as Appearance | undefined)?.species ?? "";
-  const art = (species ? FULL_CARD_ART[species]?.src : undefined) ?? card.artUrl ?? null;
-  // Practice HP is floored so the tutorial cannot be lost
-  // with a fragile fixed card; the real battle uses the
-  // card's own HP.
-  const maxHp = Math.min(1200, Math.max(600, card.hp));
+function unitFromCard(card: Card): PracticeUnit {
+  const species = card.appearance.species ?? undefined;
+  const mk = (which: 1 | 2): PracticeSkill => {
+    const name = which === 1 ? card.skill1Name : card.skill2Name;
+    const heal = isHealSkill(name) || isReviveSkill(name);
+    return {
+      name,
+      power: which === 1 ? card.skill1Power : card.skill2Power,
+      element:
+        (which === 1 ? card.skill1Element : card.skill2Element) ??
+        card.elementId,
+      heal,
+      range: heal ? null : skillRangeMarkFor(name, species),
+      scope: skillScopeMarkFor(name, species),
+      ct: skillCooldownTurnsFor(name, species),
+    };
+  };
   return {
     key: `card-${card.id}`,
     name: card.name,
     epithet: card.epithet,
-    rarity: card.rarity,
     elementId: card.elementId,
-    art,
-    hp: maxHp,
-    maxHp,
+    subElementId: card.subElementId ?? null,
+    rarity: card.rarity,
+    hp: card.hp,
+    maxHp: card.hp,
     atk: card.atk,
     spd: card.spd,
-    skills: [
-      { name: card.skill1Name, power: card.skill1Power, elementId: card.skill1Element },
-      { name: card.skill2Name, power: card.skill2Power, elementId: card.skill2Element },
-    ],
-    practice: false,
+    artUrl: card.artUrl ?? null,
+    skills: [mk(1), mk(2)],
   };
 }
 
-function HpBar({ unit, enemy }: { unit: Unit; enemy?: boolean }) {
-  const ratio = unit.maxHp > 0 ? Math.max(0, unit.hp / unit.maxHp) : 0;
-  const color = ratio > 0.5 ? "#3ecf5a" : ratio > 0.25 ? "#f4c92f" : "#e60033";
+const PRACTICE_POOL: PracticeUnit[] = [
+  {
+    key: "practice-slime",
+    name: "スライム",
+    epithet: "ぷるぷるの練習相手",
+    elementId: "water",
+    subElementId: null,
+    rarity: "normal",
+    hp: 900,
+    maxHp: 900,
+    atk: 24,
+    spd: 30,
+    artUrl: practiceSlimeArt,
+    skills: [
+      { name: "たいあたり", power: 120, element: "normal", heal: false, range: "近", scope: "単", ct: 0 },
+      { name: "ヒール", power: 150, element: "holy", heal: true, range: null, scope: "単", ct: 0 },
+    ],
+  },
+  {
+    key: "practice-jibanyan",
+    name: "ジバニャン",
+    epithet: "練習の地縛霊",
+    elementId: "fire",
+    subElementId: null,
+    rarity: "rare",
+    hp: 950,
+    maxHp: 950,
+    atk: 28,
+    spd: 34,
+    artUrl: practiceJibanyanArt,
+    skills: [
+      { name: "ひゃくれつ肉球", power: 140, element: "battle", heal: false, range: "近", scope: "単", ct: 0 },
+      { name: "火炎の術", power: 110, element: "fire", heal: false, range: "遠", scope: "全", ct: 0 },
+    ],
+  },
+  {
+    key: "practice-kirby",
+    name: "カービィ",
+    epithet: "練習の星の戦士",
+    elementId: "holy",
+    subElementId: null,
+    rarity: "rare",
+    hp: 920,
+    maxHp: 920,
+    atk: 26,
+    spd: 32,
+    artUrl: practiceKirbyArt,
+    skills: [
+      { name: "すいこみ", power: 130, element: "wind", heal: false, range: "近", scope: "単", ct: 0 },
+      { name: "スターショット", power: 170, element: "holy", heal: false, range: "遠", scope: "単", ct: 1 },
+    ],
+  },
+];
+
+// Weak on purpose: the tutorial must be winnable in about
+// two rounds with any deck the player picks.
+const PRACTICE_FOES: PracticeUnit[] = [
+  {
+    key: "foe-1",
+    name: "練習ゴブリン",
+    epithet: "弱い",
+    elementId: "creepy",
+    subElementId: null,
+    rarity: "normal",
+    hp: 420,
+    maxHp: 420,
+    atk: 14,
+    spd: 18,
+    artUrl: null,
+    skills: [
+      { name: "こんぼう", power: 60, element: "normal", heal: false, range: "近", scope: "単", ct: 0 },
+      { name: "こんぼう", power: 60, element: "normal", heal: false, range: "近", scope: "単", ct: 0 },
+    ],
+  },
+  {
+    key: "foe-2",
+    name: "練習スライム",
+    epithet: "弱い",
+    elementId: "water",
+    subElementId: null,
+    rarity: "normal",
+    hp: 460,
+    maxHp: 460,
+    atk: 14,
+    spd: 20,
+    artUrl: practiceSlimeArt,
+    skills: [
+      { name: "たいあたり", power: 60, element: "normal", heal: false, range: "近", scope: "単", ct: 0 },
+      { name: "たいあたり", power: 60, element: "normal", heal: false, range: "近", scope: "単", ct: 0 },
+    ],
+  },
+  {
+    key: "foe-3",
+    name: "練習コウモリ",
+    epithet: "弱い",
+    elementId: "darkness",
+    subElementId: null,
+    rarity: "normal",
+    hp: 400,
+    maxHp: 400,
+    atk: 15,
+    spd: 24,
+    artUrl: null,
+    skills: [
+      { name: "かみつき", power: 65, element: "darkness", heal: false, range: "近", scope: "単", ct: 0 },
+      { name: "かみつき", power: 65, element: "darkness", heal: false, range: "近", scope: "単", ct: 0 },
+    ],
+  },
+];
+
+type Choice = { skillIndex: 0 | 1 | null; targetKey: string | null };
+
+const ELEMENT_ALIASES: Record<string, string> = {
+  darkness: "ダークネス",
+  dark: "ダークネス",
+  holy: "ホーリー",
+  light: "ホーリー",
+  flame: "ファイア",
+  fire: "ヒート",
+  forest: "リーフ",
+};
+
+function ElementChip({ elementId }: { elementId: string }) {
+  const color = ELEMENT_COLORS[elementId] ?? "#94a3b8";
   return (
-    <div>
-      <div
-        className="h-[10px] w-full overflow-hidden rounded-full"
-        style={{ background: "rgba(0,0,0,0.55)", border: "1px solid rgba(255,255,255,0.25)" }}
-        role="meter"
-        aria-label={`${unit.name}のHP ${unit.hp} / ${unit.maxHp}`}
-        aria-valuenow={unit.hp}
-        aria-valuemin={0}
-        aria-valuemax={unit.maxHp}
-      >
-        <div
-          className="h-full rounded-full transition-all duration-700"
-          style={{ width: `${ratio * 100}%`, background: `linear-gradient(180deg, ${color}, ${color}bb)` }}
-        />
-      </div>
-      <p className="font-dot mt-0.5 text-center text-[11px] leading-none" style={{ color: enemy ? "#ffa08a" : "#8affc9" }}>
-        HP {unit.hp}<span className="text-[#7d8db0]">/{unit.maxHp}</span>
-      </p>
-    </div>
+    <span
+      className="font-dot inline-block rounded-full px-2 py-0.5 text-[11px] font-bold"
+      style={{ background: `${color}33`, border: `1px solid ${color}`, color: "#fff" }}
+    >
+      {ELEMENT_NAMES[elementId] ?? ELEMENT_ALIASES[elementId] ?? elementId}
+    </span>
   );
 }
 
 function UnitTile({
   unit,
-  enemy,
-  selectable,
-  selected,
-  acting,
-  fx,
-  onPick,
+  side,
+  targetable,
+  chosen,
+  order,
+  floatText,
+  onTap,
 }: {
-  unit: Unit;
-  enemy?: boolean;
-  selectable?: boolean;
-  selected?: boolean;
-  acting?: boolean;
-  fx?: { amount: number; kind: "damage" | "heal" } | null;
-  onPick?: () => void;
+  unit: PracticeUnit;
+  side: "ally" | "foe";
+  targetable: boolean;
+  chosen: boolean;
+  order?: number;
+  floatText?: string | null;
+  onTap?: () => void;
 }) {
   const dead = unit.hp <= 0;
-  const color = ELEMENT_COLORS[unit.elementId] ?? "#38bdf8";
-  return (
-    <button
-      type="button"
-      disabled={!selectable || dead}
-      onClick={onPick}
-      aria-label={
-        dead
-          ? `${unit.name}（倒れている）`
-          : selectable
-            ? `${unit.name}を狙う（HP ${unit.hp} / ${unit.maxHp}）`
-            : `${unit.name}（HP ${unit.hp} / ${unit.maxHp}）`
-      }
-      className={`relative min-w-0 rounded-2xl p-1.5 text-left ${selectable && !dead ? "tut-highlight cursor-pointer" : ""}`}
-      style={{
-        background: `linear-gradient(180deg, ${color}30, rgba(10,15,34,0.94) 62%)`,
-        border: `2px solid ${selected ? "#ffd76a" : selectable && !dead ? "#e60033" : "#26336b"}`,
-        boxShadow: selected
-          ? "0 0 18px rgba(255,215,106,0.65)"
-          : selectable && !dead
-            ? "0 0 16px rgba(230,0,51,0.55)"
-            : "0 6px 16px rgba(0,0,0,0.4)",
-        opacity: dead ? 0.38 : 1,
-        filter: dead ? "grayscale(0.9)" : undefined,
-        animation: acting ? `${enemy ? "lunge-down" : "lunge-up"} 0.65s ease-in-out` : fx?.kind === "damage" ? "hit-shake 0.5s ease-in-out" : undefined,
-      }}
-    >
-      {selectable && !dead && (
+  const hpPct = Math.max(0, Math.min(100, (unit.hp / unit.maxHp) * 100));
+  const body = (
+    <>
+      {targetable && !dead && (
         <span
           aria-hidden="true"
-          className="font-dot absolute -right-1.5 -top-1.5 z-10 flex h-7 w-7 items-center justify-center rounded-full text-[15px] font-bold text-white"
-          style={{ background: "#e60033", boxShadow: "0 0 12px rgba(230,0,51,0.8)", animation: "twinkle 0.9s ease-in-out infinite" }}
-        >
-          ◎
-        </span>
-      )}
-      {fx && (
-        <span
-          aria-hidden="true"
-          className="font-dot pointer-events-none absolute left-1/2 top-6 z-20 text-[26px] font-bold"
+          className="font-dot absolute -top-3 left-1/2 z-20 -translate-x-1/2 text-[24px] leading-none text-[#ff5252]"
           style={{
-            color: fx.kind === "heal" ? "#7dff9a" : "#ffd76a",
-            textShadow: "0 2px 0 rgba(0,0,0,0.75), 0 0 14px rgba(0,0,0,0.6)",
-            animation: "dmg-float 0.95s ease-out forwards",
+            textShadow: "0 2px 0 rgba(0,0,0,0.8), 0 0 14px rgba(255,82,82,0.95)",
+            animation: "tut-arrow-bounce 0.9s ease-in-out infinite",
           }}
         >
-          {fx.kind === "heal" ? `+${fx.amount}` : fx.amount}
+          ▼
         </span>
       )}
-      <span className="block overflow-hidden rounded-xl" style={{ background: "rgba(0,0,0,0.35)" }}>
-        {unit.art ? (
-          <img src={unit.art} alt="" aria-hidden="true" className="aspect-[5/3] w-full object-cover object-top sm:aspect-[5/4]" />
+      {order !== undefined && (
+        <span
+          className="font-dot absolute -left-1.5 -top-1.5 z-20 flex h-7 w-7 items-center justify-center rounded-full text-[14px] font-bold text-[#2a1c00]"
+          style={{ background: "linear-gradient(180deg,#ffe98a,#f4b92f)", boxShadow: "0 3px 8px rgba(0,0,0,0.5)" }}
+        >
+          {order}
+        </span>
+      )}
+      {floatText && (
+        <span
+          aria-hidden="true"
+          className="font-dot pointer-events-none absolute left-1/2 top-[16%] z-30 -translate-x-1/2 whitespace-nowrap text-[24px] font-bold"
+          style={{
+            color: floatText.startsWith("+") ? "#8df5a8" : "#ffd76a",
+            textShadow: "0 3px 0 rgba(0,0,0,0.8), 0 0 16px rgba(0,0,0,0.6)",
+            animation: "tut-float-rise 1.1s ease-out both",
+          }}
+        >
+          {floatText}
+        </span>
+      )}
+      <div
+        className="relative w-full overflow-hidden rounded-xl"
+        style={{
+          aspectRatio: "5 / 7",
+          background: `linear-gradient(180deg, ${ELEMENT_COLORS[unit.elementId] ?? "#334155"}55, rgba(8,12,30,0.95))`,
+          border: `1.5px solid ${side === "foe" ? "#7f1d2d" : "#1f6b3a"}`,
+          opacity: dead ? 0.35 : 1,
+          filter: dead ? "grayscale(1)" : undefined,
+        }}
+      >
+        {unit.artUrl ? (
+          <img
+            src={unit.artUrl}
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 h-full w-full object-cover"
+            style={{ imageRendering: "pixelated" }}
+          />
         ) : (
-          <span className="font-dot flex aspect-[5/3] w-full items-center justify-center text-[26px] sm:aspect-[5/4]" style={{ color }}>
+          <span
+            aria-hidden="true"
+            className="font-dot absolute inset-0 flex items-center justify-center text-[34px] text-white/70"
+          >
             {unit.name.slice(0, 1)}
           </span>
         )}
-      </span>
-      <span className="font-dot mt-1 block truncate text-center text-[12.5px] leading-tight text-white sm:text-[14px]">
-        {unit.name}
-      </span>
-      <span className="mt-1 block px-0.5 pb-0.5">
-        <HpBar unit={unit} enemy={enemy} />
-      </span>
-      {dead && (
-        <span className="font-dot absolute inset-x-0 top-[38%] text-center text-[15px] font-bold text-white" style={{ textShadow: "0 2px 0 rgba(0,0,0,0.8)" }}>
-          たおれた！
+        <span
+          className="font-dot absolute right-1 top-1 rounded px-1.5 py-0.5 text-[10.5px] font-bold text-white"
+          style={{ background: "rgba(0,0,0,0.65)" }}
+        >
+          {RARITY_LABEL[unit.rarity] ?? unit.rarity}
         </span>
-      )}
-    </button>
+        <span
+          className="font-dot absolute inset-x-0 bottom-0 truncate px-1.5 py-1 text-center text-[12.5px] text-white"
+          style={{ background: "linear-gradient(180deg, transparent, rgba(0,0,0,0.85))", textShadow: "0 2px 0 rgba(0,0,0,0.8)" }}
+        >
+          {unit.name}
+        </span>
+        {dead && (
+          <span className="font-dot absolute inset-0 flex items-center justify-center text-[17px] text-white"
+            style={{ textShadow: "0 3px 0 rgba(0,0,0,0.85)" }}
+          >
+            たおれた
+          </span>
+        )}
+      </div>
+      <div className="mt-1.5">
+        <div
+          className="h-[10px] w-full overflow-hidden rounded-full"
+          style={{ background: "rgba(0,0,0,0.65)", border: "1px solid rgba(255,255,255,0.25)" }}
+          role="img"
+          aria-label={`${unit.name}のHP ${unit.hp} / ${unit.maxHp}`}
+        >
+          <div
+            className="h-full rounded-full transition-all duration-700"
+            style={{
+              width: `${hpPct}%`,
+              background:
+                hpPct > 50
+                  ? "linear-gradient(90deg,#22c55e,#8df5a8)"
+                  : hpPct > 25
+                    ? "linear-gradient(90deg,#f59e0b,#ffd76a)"
+                    : "linear-gradient(90deg,#dc2626,#ff8a8a)",
+            }}
+          />
+        </div>
+        <p className="font-dot mt-0.5 text-center text-[12px] text-[#dbe7ff]">
+          HP {unit.hp} / {unit.maxHp}
+        </p>
+        <p className="text-center">
+          <ElementChip elementId={unit.elementId} />
+          {unit.subElementId && (
+            <>
+              {" "}
+              <ElementChip elementId={unit.subElementId} />
+            </>
+          )}
+        </p>
+      </div>
+    </>
+  );
+  const className = `relative block w-full text-left ${targetable && !dead ? "tut-highlight rounded-2xl" : ""} ${chosen ? "rounded-2xl" : ""}`;
+  const style = chosen
+    ? { boxShadow: "0 0 0 3px #38bdf8, 0 0 22px rgba(56,189,248,0.8)" }
+    : undefined;
+  if (onTap) {
+    return (
+      <button
+        type="button"
+        onClick={onTap}
+        disabled={dead}
+        aria-label={
+          targetable
+            ? `${unit.name}を狙う（HP ${unit.hp}）`
+            : `${unit.name}（HP ${unit.hp}）`
+        }
+        className={className}
+        style={style}
+      >
+        {body}
+      </button>
+    );
+  }
+  return (
+    <div className={className} style={style}>
+      {body}
+    </div>
   );
 }
 
-type QueuedAction = { allyKey: string; skillIdx: number; targetKey: string };
-
 function BattleTutorial({
   cards,
-  onClose,
-  onGoBattle,
+  onFinish,
+  onSkip,
 }: {
   cards: Card[];
-  onClose: () => void;
-  onGoBattle: () => void;
+  onFinish: () => void;
+  onSkip: () => void;
 }) {
-  const pool = useMemo<Unit[]>(() => {
+  // Deck pool: the player's own monster cards first, then
+  // practice cards so there are always at least 3 choices.
+  const pool = useMemo<PracticeUnit[]>(() => {
     const own = cards
       .filter((c) => c.classId !== "item")
-      .slice()
-      .sort((a, b) => b.hp + b.atk * 12 - (a.hp + a.atk * 12))
       .slice(0, 12)
       .map(unitFromCard);
-    const fill = PRACTICE_ALLIES.filter((p) => !own.some((o) => o.name === p.name));
-    return [...own, ...fill].slice(0, Math.max(3, own.length));
+    const seen = new Set(own.map((u) => u.name));
+    return [...own, ...PRACTICE_POOL.filter((u) => !seen.has(u.name))];
   }, [cards]);
 
-  const [phase, setPhase] = useState<"deck" | "battle" | "victory">("deck");
-  const [deckKeys, setDeckKeys] = useState<string[]>([]);
-  const [deckMsg, setDeckMsg] = useState<string | null>(null);
-  const [allies, setAllies] = useState<Unit[]>([]);
-  const [enemies, setEnemies] = useState<Unit[]>([]);
+  const [phase, setPhase] = useState<"deck" | "intro" | "battle" | "victory">("deck");
+  const [picked, setPicked] = useState<string[]>([]);
+  const [allies, setAllies] = useState<PracticeUnit[]>([]);
+  const [foes, setFoes] = useState<PracticeUnit[]>([]);
   const [round, setRound] = useState(1);
-  const [queue, setQueue] = useState<QueuedAction[]>([]);
-  const [skillIdx, setSkillIdx] = useState<number | null>(null);
-  const [resolving, setResolving] = useState(false);
-  const [actingKey, setActingKey] = useState<string | null>(null);
-  const [fx, setFx] = useState<{ key: string; amount: number; kind: "damage" | "heal" } | null>(null);
-  const [log, setLog] = useState("まずはデッキを選ぼう。");
-  const aliveRef = useRef(true);
-  useEffect(() => {
-    aliveRef.current = true;
-    return () => {
-      aliveRef.current = false;
-    };
-  }, []);
-  const sleep = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
+  const [choices, setChoices] = useState<Record<string, Choice>>({});
+  const [currentKey, setCurrentKey] = useState<string | null>(null);
+  const [pendingSkill, setPendingSkill] = useState<0 | 1 | null>(null);
+  const [cooldowns, setCooldowns] = useState<Record<string, number>>({});
+  const [resolving, setResolving] = useState<string | null>(null);
+  const [log, setLog] = useState<string[]>([]);
+  const [floats, setFloats] = useState<Record<string, string>>({});
+  const foeRowRef = useRef<HTMLDivElement>(null);
+  const allyRowRef = useRef<HTMLDivElement>(null);
+  const moveRef = useRef<HTMLDivElement>(null);
+  const busyRef = useRef(false);
 
-  const currentAlly = allies.find((a) => a.hp > 0 && !queue.some((q) => q.allyKey === a.key)) ?? null;
-  const currentSkill =
-    currentAlly && skillIdx != null ? currentAlly.skills[skillIdx] ?? null : null;
-  const targetingHeal = currentSkill ? isHealSkill(currentSkill.name) : false;
-  const allChosen = phase === "battle" && !resolving && allies.length > 0 && currentAlly == null;
+  const pickedUnits = picked
+    .map((k) => pool.find((u) => u.key === k))
+    .filter((u): u is PracticeUnit => !!u);
+  const splrCount = pickedUnits.filter((u) => u.rarity === "splr").length;
+  const current = allies.find((u) => u.key === currentKey && u.hp > 0) ?? null;
+  const livingAllies = allies.filter((u) => u.hp > 0);
+  const allChosen =
+    livingAllies.length > 0 && livingAllies.every((u) => choices[u.key]);
 
-  const guide =
-    phase === "deck"
-      ? "バトルは3枚のデッキで戦うよ。出撃させるカードを3枚タップして選んでみよう。SPLRは1デッキに1枚までだよ。"
-      : phase === "victory"
-        ? "勝利！ これがバトルの流れだよ。本番では相手も強くなるから、属性の相性やアビリティも使ってみてね。"
-        : resolving
-          ? "すばやさの高い順に攻撃するよ。ダメージで相手のHPが減っていくのが見えるかな？"
-          : allChosen
-            ? "全員分を選べたね！ 「攻撃開始！」を押すと、ラウンドが進むよ。"
-            : currentSkill
-              ? targetingHeal
-                ? `「${currentSkill.name}」は回復わざ。赤い照準が出ている味方をタップして、回復する相手を決めよう。`
-                : `「${currentSkill.name}」だね。赤い照準が出ている相手をタップして、狙いを決めよう。`
-              : currentAlly
-                ? `ラウンド${round}：${currentAlly.name}のわざを選ぼう。数字が大きいほど威力が高いよ。`
-                : "わざを選ぼう。";
+  const stepIndex =
+    phase === "deck" ? 0 : phase === "intro" ? 1 : phase === "battle" ? 2 : 3;
+  const titles = ["デッキを組もう", "バトル画面の見方", "練習バトル", "戦闘チュートリアル完了"];
 
-  const step = phase === "deck" ? 0 : phase === "victory" ? 3 : skillIdx != null || allChosen || resolving ? 2 : 1;
-
-  function toggleDeck(unit: Unit) {
-    setDeckMsg(null);
-    if (deckKeys.includes(unit.key)) {
-      setDeckKeys(deckKeys.filter((k) => k !== unit.key));
-      return;
+  const guide = (() => {
+    if (phase === "deck") {
+      if (picked.length < 3)
+        return `バトルは3枚のデッキで戦うよ。あと${3 - picked.length}枚選んでね。属性がバラバラだと、相手の弱点を突きやすくて有利だよ。最高レアのLR（SPLR）は1枚までしか入れられないんだ。`;
+      return "3枚そろったね！ 選んだ順番に出撃するよ。「このデッキで出撃」を押そう。";
     }
-    if (deckKeys.length >= 3) {
-      setDeckMsg("デッキは3枚までだよ。入れ替えたいときは、選んだカードをタップして外してね。");
-      return;
+    if (phase === "intro")
+      return "上が相手のチーム、下が自分のチームだよ。カードの下のバーがHP。相手全員のHPを0にしたら勝ち、自分の全員のHPが0になったら負けだよ。";
+    if (phase === "victory")
+      return "勝利！ これがバトルの流れだよ。本番ではアイテムやアビリティ、メガ進化・合体、状態異常も加わって、もっと奥深くなるよ。";
+    if (resolving) return resolving;
+    if (allChosen)
+      return "全員分のわざが決まったね！「攻撃開始」を押すと、すばやさの高い順に行動するよ。相手も反撃してくるから、HPを見ながら戦おう。";
+    if (current && pendingSkill !== null) {
+      const skill = current.skills[pendingSkill];
+      if (skill.heal)
+        return `「${skill.name}」は回復わざだから、狙うのは味方だよ。回復したい味方をタップしてね（全体回復なら全員が対象だよ）。`;
+      if (skill.scope === "全")
+        return `「${skill.name}」は「全」のわざだから、相手全員に当たるよ。どれか1体をタップして確定しよう。`;
+      return `「${skill.name}」で狙う相手をタップしてね。赤い矢印が出ている相手が選べるよ。属性の相性で弱点を突くと1.25倍ダメージだよ。`;
     }
-    if (
-      unit.rarity === "splr" &&
-      deckKeys.some((k) => pool.find((p) => p.key === k)?.rarity === "splr")
-    ) {
-      setDeckMsg("SPLRは1デッキに1枚までだよ。");
-      return;
+    if (current) {
+      const first = round === 1 && Object.keys(choices).length === 0;
+      return first
+        ? `まずは「${current.name}」のわざを選ぼう。数字が威力、「近／遠」が距離、「単／全」が対象の数だよ。全員分を選んでから一斉に行動するのがこのゲームのルールだよ。`
+        : `次は「${current.name}」のわざを選ぼう。HPが減った味方がいたら回復わざも考えてみてね。`;
     }
-    setDeckKeys([...deckKeys, unit.key]);
-  }
+    return "わざを選ぼう。";
+  })();
 
-  function startBattle() {
-    const chosen = deckKeys
-      .map((k) => pool.find((p) => p.key === k))
-      .filter((u): u is Unit => !!u)
-      .map((u) => ({ ...u, hp: u.maxHp }));
-    if (chosen.length === 0) return;
-    setAllies(chosen);
-    setEnemies(practiceEnemies());
+  const togglePick = (unit: PracticeUnit) => {
+    setPicked((prev) => {
+      if (prev.includes(unit.key)) return prev.filter((k) => k !== unit.key);
+      if (prev.length >= 3) return prev;
+      if (unit.rarity === "splr" && splrCount >= 1) return prev;
+      return [...prev, unit.key];
+    });
+  };
+
+  const startPractice = () => {
+    const deck = pickedUnits.map((u) => ({ ...u, hp: u.maxHp }));
+    setAllies(deck);
+    setFoes(PRACTICE_FOES.map((u) => ({ ...u, hp: u.maxHp })));
     setRound(1);
-    setQueue([]);
-    setSkillIdx(null);
-    setLog("練習バトル開始！ 相手のHPを全部0にすれば勝利だよ。");
-    setPhase("battle");
-  }
+    setChoices({});
+    setCooldowns({});
+    setLog([]);
+    setFloats({});
+    setPendingSkill(null);
+    setCurrentKey(deck[0]?.key ?? null);
+    setPhase("intro");
+  };
 
-  function pickTarget(target: Unit) {
-    if (!currentAlly || skillIdx == null || resolving) return;
-    setQueue([...queue, { allyKey: currentAlly.key, skillIdx, targetKey: target.key }]);
-    setSkillIdx(null);
-    setLog(`${currentAlly.name}は「${currentAlly.skills[skillIdx]?.name}」で${target.name}を狙う！`);
-  }
+  const scrollTo = (ref: React.RefObject<HTMLDivElement | null>) => {
+    window.setTimeout(
+      () => ref.current?.scrollIntoView({ behavior: "smooth", block: "center" }),
+      60,
+    );
+  };
 
-  async function resolveRound() {
-    if (resolving || queue.length === 0) return;
-    setResolving(true);
-    let nextAllies = allies.map((u) => ({ ...u }));
-    let nextEnemies = enemies.map((u) => ({ ...u }));
-    const actions = queue
-      .map((q) => ({ ...q, spd: nextAllies.find((a) => a.key === q.allyKey)?.spd ?? 0 }))
-      .sort((a, b) => b.spd - a.spd);
+  const chooseSkill = (index: 0 | 1) => {
+    if (!current || resolving) return;
+    setPendingSkill(index);
+    const skill = current.skills[index];
+    scrollTo(skill.heal ? allyRowRef : foeRowRef);
+  };
 
-    for (const action of actions) {
-      if (!aliveRef.current) return;
-      const ally = nextAllies.find((a) => a.key === action.allyKey);
-      if (!ally || ally.hp <= 0) continue;
-      const skill = ally.skills[action.skillIdx] ?? ally.skills[0]!;
-      setActingKey(ally.key);
-      if (isHealSkill(skill.name)) {
-        const target =
-          nextAllies.find((a) => a.key === action.targetKey && a.hp > 0) ??
-          nextAllies.filter((a) => a.hp > 0).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
-        if (!target) continue;
-        const amount = Math.min(target.maxHp - target.hp, Math.max(80, skill.power));
-        target.hp += amount;
-        setLog(`${ally.name}の「${skill.name}」！ ${target.name}のHPが${amount}回復した！`);
-        setFx({ key: target.key, amount, kind: "heal" });
-      } else {
-        // A target that already fell is re-aimed at a living
-        // enemy, exactly like the real battle.
-        const target =
-          nextEnemies.find((e) => e.key === action.targetKey && e.hp > 0) ??
-          nextEnemies.find((e) => e.hp > 0);
+  const chooseTarget = (target: PracticeUnit) => {
+    if (!current || pendingSkill === null || resolving) return;
+    const next = {
+      ...choices,
+      [current.key]: { skillIndex: pendingSkill, targetKey: target.key },
+    };
+    setChoices(next);
+    setPendingSkill(null);
+    const nextAlly = livingAllies.find((u) => !next[u.key]);
+    setCurrentKey(nextAlly?.key ?? null);
+    if (nextAlly) scrollTo(moveRef);
+  };
+
+  const chooseNothing = () => {
+    if (!current || resolving) return;
+    const next = {
+      ...choices,
+      [current.key]: { skillIndex: null, targetKey: null },
+    };
+    setChoices(next);
+    setPendingSkill(null);
+    const nextAlly = livingAllies.find((u) => !next[u.key]);
+    setCurrentKey(nextAlly?.key ?? null);
+    if (nextAlly) scrollTo(moveRef);
+  };
+
+  const redoChoices = () => {
+    if (resolving) return;
+    setChoices({});
+    setPendingSkill(null);
+    setCurrentKey(livingAllies[0]?.key ?? null);
+    scrollTo(moveRef);
+  };
+
+  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+  const damageFor = (
+    attacker: PracticeUnit,
+    skill: PracticeSkill,
+    defender: PracticeUnit,
+  ): { amount: number; note: string } => {
+    const match = elementMultiplierVs(skill.element, defender);
+    const stab = isFighterTypeMatch(skill.element, attacker)
+      ? 1.2
+      : 1;
+    const amount = Math.max(
+      1,
+      Math.round(skill.power * (0.55 + attacker.atk / 60) * match * stab),
+    );
+    const note =
+      match > 1 ? "弱点を突いた！" : match < 1 ? "いまひとつ…" : "";
+    return { amount, note };
+  };
+
+  const resolveRound = async () => {
+    if (busyRef.current || !allChosen) return;
+    busyRef.current = true;
+    let allyState = allies.map((u) => ({ ...u }));
+    let foeState = foes.map((u) => ({ ...u }));
+    const lines: string[] = [];
+    const pushLog = (line: string) => {
+      lines.push(line);
+      setLog([...lines].slice(-4));
+    };
+    const showFloat = (key: string, text: string) =>
+      setFloats((prev) => ({ ...prev, [key]: text }));
+
+    // Speed order across both sides, like the real battle.
+    const actors = [
+      ...allyState.filter((u) => u.hp > 0).map((u) => ({ u, side: "ally" as const })),
+      ...foeState.filter((u) => u.hp > 0).map((u) => ({ u, side: "foe" as const })),
+    ].sort((a, b) => b.u.spd - a.u.spd);
+
+    let announcedCounter = false;
+    for (const { u: actor, side } of actors) {
+      const live =
+        side === "ally"
+          ? allyState.find((x) => x.key === actor.key)
+          : foeState.find((x) => x.key === actor.key);
+      if (!live || live.hp <= 0) continue;
+      if (foeState.every((f) => f.hp <= 0)) break;
+      if (allyState.every((a) => a.hp <= 0)) break;
+
+      if (side === "foe") {
+        if (!announcedCounter) {
+          announcedCounter = true;
+          setResolving(
+            "相手の番だよ。相手も毎ラウンド反撃してくるから、HPが減りすぎたら回復わざで立て直そう。",
+          );
+          await sleep(650);
+        }
+        const targets = allyState.filter((a) => a.hp > 0);
+        const target = targets[Math.floor(Math.random() * targets.length)];
         if (!target) break;
-        const damage = Math.max(70, Math.round(skill.power * 1.05 + ally.atk * 2));
-        target.hp = Math.max(0, target.hp - damage);
-        setLog(
-          `${ally.name}の「${skill.name}」！ ${target.name}に${damage}ダメージ！${target.hp <= 0 ? " たおした！" : ""}`,
-        );
-        setFx({ key: target.key, amount: damage, kind: "damage" });
+        const skill = live.skills[0];
+        const { amount } = damageFor(live, skill, target);
+        target.hp = Math.max(0, target.hp - amount);
+        setResolving(`${live.name}の「${skill.name}」！ ${target.name}に${amount}ダメージ。`);
+        pushLog(`${live.name}の${skill.name} → ${target.name}に${amount}ダメージ`);
+        showFloat(target.key, `-${amount}`);
+        setAllies([...allyState]);
+        await sleep(950);
+        continue;
       }
-      setAllies([...nextAllies]);
-      setEnemies([...nextEnemies]);
-      await sleep(950);
-      setFx(null);
-      setActingKey(null);
-      if (nextEnemies.every((e) => e.hp <= 0)) break;
-      await sleep(180);
+
+      const choice = choices[live.key];
+      if (!choice || choice.skillIndex === null) {
+        setResolving(`${live.name}は様子を見ている。`);
+        pushLog(`${live.name}は何もしなかった`);
+        await sleep(600);
+        continue;
+      }
+      const skill = live.skills[choice.skillIndex];
+      if (skill.ct > 0) {
+        setCooldowns((prev) => ({
+          ...prev,
+          [`${live.key}-${choice.skillIndex}`]: round + skill.ct,
+        }));
+      }
+      if (skill.heal) {
+        const targets =
+          skill.scope === "全"
+            ? allyState.filter((a) => a.hp > 0)
+            : allyState.filter((a) => a.key === choice.targetKey && a.hp > 0);
+        const healed = targets.length
+          ? targets
+          : allyState.filter((a) => a.hp > 0).slice(0, 1);
+        for (const t of healed) {
+          const amount = Math.min(skill.power, t.maxHp - t.hp);
+          t.hp += amount;
+          showFloat(t.key, `+${amount}`);
+        }
+        setResolving(
+          `${live.name}の「${skill.name}」！ ${healed.map((t) => t.name).join("・")}のHPが回復したよ。`,
+        );
+        pushLog(`${live.name}の${skill.name} → 回復`);
+        setAllies([...allyState]);
+        await sleep(950);
+        continue;
+      }
+      let targets =
+        skill.scope === "全"
+          ? foeState.filter((f) => f.hp > 0)
+          : foeState.filter((f) => f.key === choice.targetKey && f.hp > 0);
+      if (targets.length === 0) {
+        // The aimed foe already fell: retarget a living one,
+        // exactly like the real battle.
+        targets = foeState.filter((f) => f.hp > 0).slice(0, 1);
+        if (targets.length === 0) break;
+        pushLog(`狙った相手は倒れていたので、${targets[0]?.name ?? ""}に狙い直した`);
+      }
+      const notes: string[] = [];
+      for (const t of targets) {
+        const { amount, note } = damageFor(live, skill, t);
+        t.hp = Math.max(0, t.hp - amount);
+        showFloat(t.key, `-${amount}`);
+        if (note) notes.push(note);
+        pushLog(
+          `${live.name}の${skill.name} → ${t.name}に${amount}ダメージ${note ? `（${note}）` : ""}`,
+        );
+      }
+      setResolving(
+        `${live.name}の「${skill.name}」！ ${targets.map((t) => t.name).join("・")}にダメージ${notes[0] ? `。${notes[0]}` : "。"}`,
+      );
+      setFoes([...foeState]);
+      await sleep(1000);
     }
 
-    if (!aliveRef.current) return;
-    if (nextEnemies.every((e) => e.hp <= 0)) {
-      setQueue([]);
-      setResolving(false);
-      setLog("相手を全員たおした！");
-      markTutorial("battle", "done");
+    setFloats({});
+    if (foeState.every((f) => f.hp <= 0)) {
+      setResolving(null);
       setPhase("victory");
+      busyRef.current = false;
       return;
     }
-
-    // Enemy counterattack: weak on purpose, so the practice
-    // battle is always winnable while HP loss still shows.
-    setLog("相手の攻撃！ HPバーが減るのを見てみよう。");
-    await sleep(650);
-    for (const enemy of nextEnemies) {
-      if (!aliveRef.current) return;
-      if (enemy.hp <= 0) continue;
-      const living = nextAllies.filter((a) => a.hp > 0);
-      const target = living[Math.floor(Math.random() * living.length)];
-      if (!target) break;
-      const damage = 18 + Math.floor(Math.random() * 18);
-      target.hp = Math.max(0, target.hp - damage);
-      setActingKey(enemy.key);
-      setFx({ key: target.key, amount: damage, kind: "damage" });
-      setLog(`${enemy.name}の攻撃！ ${target.name}に${damage}ダメージ！`);
-      setAllies([...nextAllies]);
-      await sleep(800);
-      setFx(null);
-      setActingKey(null);
-      await sleep(150);
+    if (allyState.every((a) => a.hp <= 0)) {
+      // Practice foes are weak, but never let the tutorial
+      // soft-lock: revive and keep teaching.
+      allyState = allyState.map((u) => ({ ...u, hp: Math.ceil(u.maxHp / 2) }));
+      setAllies(allyState);
+      pushLog("味方が全滅しそうになったので、練習用に立て直したよ");
     }
-    if (!aliveRef.current) return;
-    setRound((r) => r + 1);
-    setQueue([]);
-    setSkillIdx(null);
-    setResolving(false);
-    setLog(`ラウンド${round + 1}！ また全員のわざと狙いを選ぼう。`);
-  }
+    const nextRound = round + 1;
+    setRound(nextRound);
+    setChoices({});
+    setPendingSkill(null);
+    setCurrentKey(allyState.find((a) => a.hp > 0)?.key ?? null);
+    setResolving(
+      `ラウンド${nextRound}だよ。同じ流れで、わざを選んで狙いを決めよう。相手のHPバーが減っているのを確認してね。`,
+    );
+    busyRef.current = false;
+    scrollTo(moveRef);
+    window.setTimeout(() => setResolving(null), 2600);
+  };
+
+  const pending = current && pendingSkill !== null ? current.skills[pendingSkill] : null;
 
   return (
     <Shell
-      title="戦闘チュートリアル"
-      step={step}
-      steps={4}
+      title={titles[stepIndex] ?? ""}
+      step={stepIndex}
+      steps={titles.length}
       guide={guide}
-      skipLabel={phase === "victory" ? "閉じる" : "スキップ"}
-      onSkip={() => {
-        if (phase !== "victory") markTutorial("battle", "skipped");
-        onClose();
-      }}
+      onSkip={onSkip}
+      skipLabel="スキップ"
     >
       {phase === "deck" && (
-        <div className="mx-auto w-full max-w-3xl">
+        <div>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="font-dot text-[16px] text-white">
-              デッキ選択 <span className="text-[#7dd3fc]">{deckKeys.length} / 3枚</span>
+            <p className="font-dot text-[15px] text-white">
+              選択中 {picked.length} / 3
+              {splrCount > 0 && (
+                <span className="ml-2 text-[12.5px] text-[#ffd76a]">LR（SPLR）{splrCount} / 1</span>
+              )}
             </p>
             <button
               type="button"
-              aria-label="おまかせで3枚選ぶ"
               onClick={() => {
-                const picked: string[] = [];
-                for (const unit of pool) {
-                  if (picked.length >= 3) break;
-                  if (
-                    unit.rarity === "splr" &&
-                    picked.some((k) => pool.find((p) => p.key === k)?.rarity === "splr")
-                  ) continue;
-                  picked.push(unit.key);
+                const auto: string[] = [];
+                let splr = 0;
+                for (const u of pool) {
+                  if (auto.length >= 3) break;
+                  if (u.rarity === "splr" && splr >= 1) continue;
+                  if (u.rarity === "splr") splr += 1;
+                  auto.push(u.key);
                 }
-                setDeckKeys(picked);
-                setDeckMsg(null);
+                setPicked(auto);
               }}
-              className="font-dot min-h-[40px] rounded-full px-4 text-[13px] text-[#cfe0ff]"
-              style={{ background: "rgba(16,23,54,0.9)", border: "1px solid #26336b" }}
+              aria-label="おすすめの3枚を自動で選ぶ"
+              className="font-dot min-h-[42px] rounded-full px-4 text-[13px] text-[#dbe7ff]"
+              style={{ background: "rgba(16,23,54,0.9)", border: "1px solid #3a4a8f" }}
             >
-              おまかせで3枚
+              おまかせで選ぶ
             </button>
           </div>
-          {pool.some((u) => u.practice) && (
-            <p className="mt-1.5 text-[12.5px] text-[#9fb2d8]">
-              カードが足りない分は「れんしゅう」カードで補うよ。練習バトルでは所持カードや戦績は変わらないよ。
-            </p>
+          {picked.length < 3 && (
+            <div className="mt-2 flex justify-center">
+              <TapArrow label={`あと${3 - picked.length}枚選ぶ`} />
+            </div>
           )}
-          {deckMsg && (
-            <p className="mt-2 text-[13px] font-bold text-[#ffd76a]" role="alert">
-              {deckMsg}
-            </p>
-          )}
-          <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
+          <div className="mt-2 grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
             {pool.map((unit) => {
-              const order = deckKeys.indexOf(unit.key);
-              const chosen = order >= 0;
+              const order = picked.indexOf(unit.key);
+              const blocked =
+                order < 0 &&
+                (picked.length >= 3 ||
+                  (unit.rarity === "splr" && splrCount >= 1));
               return (
-                <button
-                  key={unit.key}
-                  type="button"
-                  onClick={() => toggleDeck(unit)}
-                  aria-pressed={chosen}
-                  aria-label={`${unit.name}を${chosen ? "デッキから外す" : "デッキに入れる"}（HP ${unit.maxHp}、こうげき ${unit.atk}、すばやさ ${unit.spd}）`}
-                  className="relative min-w-0 rounded-2xl p-1.5 text-left"
-                  style={{
-                    background: chosen
-                      ? "linear-gradient(180deg, rgba(56,189,248,0.35), rgba(16,23,54,0.95) 65%)"
-                      : "rgba(16,23,54,0.82)",
-                    border: `2px solid ${chosen ? "#ffd76a" : "#26336b"}`,
-                    boxShadow: chosen ? "0 0 16px rgba(255,215,106,0.5)" : "0 6px 16px rgba(0,0,0,0.35)",
-                    transform: chosen ? "translateY(-3px)" : "none",
-                    transition: "transform 0.15s, box-shadow 0.15s",
-                  }}
-                >
-                  {chosen && (
-                    <span
-                      aria-hidden="true"
-                      className="font-dot absolute -right-1.5 -top-1.5 z-10 flex h-7 w-7 items-center justify-center rounded-full text-[14px] font-bold text-[#2a1c00]"
-                      style={{ background: "#ffd76a", boxShadow: "0 2px 8px rgba(0,0,0,0.5)" }}
-                    >
-                      {order + 1}
-                    </span>
-                  )}
-                  <span className="block overflow-hidden rounded-xl" style={{ background: "rgba(0,0,0,0.35)" }}>
-                    {unit.art ? (
-                      <img src={unit.art} alt="" aria-hidden="true" loading="lazy" className="aspect-[5/3] w-full object-cover object-top sm:aspect-[5/4]" />
-                    ) : (
-                      <span className="font-dot flex aspect-[5/4] w-full items-center justify-center text-[24px] text-[#7dd3fc]">
-                        {unit.name.slice(0, 1)}
-                      </span>
-                    )}
-                  </span>
-                  <span className="font-dot mt-1 block truncate text-center text-[12px] leading-tight text-white">
-                    {unit.name}
-                  </span>
-                  <span className="mt-0.5 block truncate text-center text-[10.5px] text-[#9fb2d8]">
-                    {RARITY_LABEL[unit.rarity] ?? unit.rarity}・{ELEMENT_NAMES[unit.elementId] ?? unit.elementId}
-                  </span>
-                  <span className="font-dot block text-center text-[10.5px] text-[#cfe0ff]">
-                    HP{unit.maxHp} 攻{unit.atk} 速{unit.spd}
-                  </span>
-                </button>
+                <div key={unit.key} className={blocked ? "opacity-45" : ""}>
+                  <UnitTile
+                    unit={unit}
+                    side="ally"
+                    targetable={false}
+                    chosen={order >= 0}
+                    order={order >= 0 ? order + 1 : undefined}
+                    onTap={() => togglePick(unit)}
+                  />
+                  <p className="mt-1 text-center text-[11px] leading-snug text-[#9fb2d8]">
+                    攻{unit.atk}・速{unit.spd}
+                    <br />
+                    {unit.skills.map((s) => `${s.name} ${s.power}`).join(" / ")}
+                  </p>
+                </div>
               );
             })}
           </div>
-          <button
-            type="button"
-            disabled={deckKeys.length < 3}
-            onClick={startBattle}
-            className={`dot-summon-btn sticky bottom-3 z-10 mt-4 ${deckKeys.length === 3 ? "tut-highlight" : ""}`}
-            aria-label={deckKeys.length === 3 ? "このデッキで練習バトルを開始する" : `あと${3 - deckKeys.length}枚選んでください`}
-          >
-            <span aria-hidden="true" className="dot-summon-spark" />
-            <span>{deckKeys.length === 3 ? "このデッキで出撃！" : `あと${3 - deckKeys.length}枚選んでね`}</span>
-            <span aria-hidden="true" className="dot-summon-spark dot-summon-spark--gold" />
-          </button>
+          {picked.length === 3 && (
+            <div className="mx-auto mt-5 max-w-xl">
+              <div className="flex justify-center">
+                <TapArrow label="次はここ" />
+              </div>
+              <button
+                type="button"
+                onClick={startPractice}
+                aria-label="選んだ3枚のデッキで出撃する"
+                className="tut-highlight font-dot min-h-[56px] w-full rounded-2xl text-[18px] text-[#2a1c00]"
+                style={{ background: "linear-gradient(180deg,#ffe98a,#f4b92f)" }}
+              >
+                このデッキで出撃！
+              </button>
+            </div>
+          )}
         </div>
       )}
 
-      {phase !== "deck" && (
-        <div className="mx-auto w-full max-w-3xl">
-          <div className="flex items-center justify-between gap-2">
-            <p
-              className="font-dot rounded-full px-4 py-1.5 text-[16px] text-white"
-              style={{ background: "linear-gradient(90deg,#e60033,#f4532a)", boxShadow: "0 0 16px rgba(230,0,51,0.5)" }}
-              aria-label={`ラウンド${round}`}
-            >
+      {(phase === "intro" || phase === "battle") && (
+        <div>
+          <div className="mb-2 flex items-center justify-between">
+            <p className="font-dot text-[15px] text-white">
               ラウンド {round}
             </p>
-            <p className="font-dot text-[12.5px] text-[#9fb2d8]">
-              相手のHPを全部0にすれば勝利！
+            <p className="text-[12.5px] text-[#9fb2d8]">
+              相手全員のHPを0にしたら勝ち
             </p>
           </div>
-
-          <p className="font-dot mt-3 text-[13px] tracking-[0.2em] text-[#ffa08a]">相手チーム</p>
-          <div className="mt-1.5 grid grid-cols-3 gap-2 sm:gap-3">
-            {enemies.map((unit) => (
+          <p className="font-dot mb-1.5 text-[13px] text-[#ff9d9d]">相手のチーム</p>
+          <div ref={foeRowRef} className="grid grid-cols-3 gap-2.5 sm:gap-4">
+            {foes.map((foe) => (
               <UnitTile
-                key={unit.key}
-                unit={unit}
-                enemy
-                selectable={phase === "battle" && !resolving && !!currentSkill && !targetingHeal}
-                acting={actingKey === unit.key}
-                fx={fx?.key === unit.key ? fx : null}
-                onPick={() => pickTarget(unit)}
+                key={foe.key}
+                unit={foe}
+                side="foe"
+                targetable={!!pending && !pending.heal && !resolving}
+                chosen={false}
+                floatText={floats[foe.key]}
+                onTap={
+                  pending && !pending.heal
+                    ? () => chooseTarget(foe)
+                    : undefined
+                }
               />
             ))}
           </div>
-
-          <p className="font-dot mt-3 text-[13px] tracking-[0.2em] text-[#7dd3fc]">自分のチーム</p>
-          <div className="mt-1.5 grid grid-cols-3 gap-2 sm:gap-3">
-            {allies.map((unit) => (
-              <UnitTile
-                key={unit.key}
-                unit={unit}
-                selectable={phase === "battle" && !resolving && !!currentSkill && targetingHeal}
-                selected={currentAlly?.key === unit.key && phase === "battle"}
-                acting={actingKey === unit.key}
-                fx={fx?.key === unit.key ? fx : null}
-                onPick={() => pickTarget(unit)}
-              />
-            ))}
-          </div>
-
           <div
-            className="mt-3 rounded-2xl px-4 py-2.5 text-center"
-            style={panelStyle}
-            role="status"
-            aria-live="polite"
+            aria-hidden="true"
+            className="my-3 flex items-center gap-3 text-[#5f6f96]"
           >
-            <p className="font-dot text-[14.5px] leading-relaxed text-[#e8f2d8]">{log}</p>
-            {queue.length > 0 && phase === "battle" && (
-              <p className="mt-1 text-[12px] text-[#9fb2d8]">
-                選択済み：
-                {queue
-                  .map((q) => {
-                    const ally = allies.find((a) => a.key === q.allyKey);
-                    const target =
-                      enemies.find((e) => e.key === q.targetKey) ??
-                      allies.find((a) => a.key === q.targetKey);
-                    return `${ally?.name}「${ally?.skills[q.skillIdx]?.name}」→${target?.name}`;
-                  })
-                  .join(" ／ ")}
-              </p>
-            )}
+            <span className="h-px flex-1" style={{ background: "#26336b" }} />
+            <span className="font-dot text-[12px] tracking-[0.3em]">VS</span>
+            <span className="h-px flex-1" style={{ background: "#26336b" }} />
+          </div>
+          <p className="font-dot mb-1.5 text-[13px] text-[#8df5a8]">自分のチーム</p>
+          <div ref={allyRowRef} className="grid grid-cols-3 gap-2.5 sm:gap-4">
+            {allies.map((ally) => (
+              <UnitTile
+                key={ally.key}
+                unit={ally}
+                side="ally"
+                targetable={!!pending?.heal && !resolving}
+                chosen={currentKey === ally.key && !resolving && phase === "battle"}
+                floatText={floats[ally.key]}
+                onTap={pending?.heal ? () => chooseTarget(ally) : undefined}
+              />
+            ))}
           </div>
 
-          {phase === "battle" && !resolving && currentAlly && skillIdx == null && (
-            <div className="mt-3">
-              <p className="font-dot text-center text-[15px] text-white">
-                {currentAlly.name}のわざを選ぼう
-              </p>
-              <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {currentAlly.skills.map((skill, i) => {
-                  const heal = isHealSkill(skill.name);
-                  const color = ELEMENT_COLORS[skill.elementId ?? currentAlly.elementId] ?? "#38bdf8";
-                  return (
-                    <button
-                      key={`${skill.name}-${i}`}
-                      type="button"
-                      onClick={() => setSkillIdx(i)}
-                      aria-label={`${currentAlly.name}のわざ「${skill.name}」を選ぶ（${heal ? "回復" : "威力"} ${skillPowerLabel(skill.name, skill.power)}）`}
-                      className="tut-highlight min-h-[64px] rounded-2xl px-4 py-2.5 text-left"
-                      style={{
-                        background: `linear-gradient(90deg, ${color}38, rgba(16,23,54,0.95) 70%)`,
-                        border: `1.5px solid ${color}`,
-                        boxShadow: `0 0 14px ${color}55`,
-                      }}
-                    >
-                      <span className="font-dot block truncate text-[17px] text-white">
-                        {skill.name}
-                      </span>
-                      <span className="mt-0.5 block text-[12.5px] font-bold" style={{ color: heal ? "#b5e048" : "#ffb26b" }}>
-                        {heal ? "回復" : "威力"} {skillPowerLabel(skill.name, skill.power)}
-                        <span className="ml-2 text-[#9fb2d8]">
-                          {ELEMENT_NAMES[skill.elementId ?? currentAlly.elementId] ?? ""}
-                        </span>
-                      </span>
-                    </button>
-                  );
-                })}
+          {phase === "intro" && (
+            <div className="mx-auto mt-5 max-w-xl">
+              <div className="rounded-2xl px-4 py-3.5" style={panelStyle}>
+                <ul className="flex flex-col gap-1.5 text-[14px] leading-relaxed text-[#dbe7ff]">
+                  <li>・カードの下のバーと数字がHP。0で倒れるよ</li>
+                  <li>・味方3人分のわざと狙いを先に全部選ぶよ</li>
+                  <li>・「攻撃開始」で、すばやさの高い順に行動するよ</li>
+                  <li>・相手も反撃してくる。ラウンドを繰り返して全員倒そう</li>
+                </ul>
               </div>
-              {queue.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setQueue([])}
-                  aria-label="このラウンドの選択をやり直す"
-                  className="font-dot mt-2 min-h-[42px] w-full rounded-xl text-[14px] text-[#9fb2d8]"
+              <div className="mt-4 flex justify-center">
+                <TapArrow label="準備OKならここ" />
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setPhase("battle");
+                  scrollTo(moveRef);
+                }}
+                aria-label="わざ選択をはじめる"
+                className="tut-highlight font-dot min-h-[56px] w-full rounded-2xl text-[18px] text-[#2a1c00]"
+                style={{ background: "linear-gradient(180deg,#ffe98a,#f4b92f)" }}
+              >
+                わかった、わざを選ぶ！
+              </button>
+            </div>
+          )}
+
+          {phase === "battle" && (
+            <div ref={moveRef} className="mt-4">
+              {log.length > 0 && (
+                <div
+                  className="mb-3 rounded-xl px-3.5 py-2.5"
+                  style={{ background: "rgba(8,12,30,0.85)", border: "1px solid #26336b" }}
+                  aria-live="polite"
                 >
-                  選択をやり直す
-                </button>
+                  {log.map((line, i) => (
+                    <p key={i} className="text-[13px] leading-relaxed text-[#cfe0ff]">
+                      {line}
+                    </p>
+                  ))}
+                </div>
+              )}
+
+              {!resolving && current && pendingSkill === null && (
+                <div>
+                  <p className="font-dot text-center text-[15px] text-white">
+                    「{current.name}」のわざを選ぼう
+                  </p>
+                  <div className="mt-1 flex justify-center">
+                    <TapArrow label="わざをタップ" />
+                  </div>
+                  <div className="grid gap-2.5 sm:grid-cols-2">
+                    {current.skills.map((skill, i) => {
+                      const readyAt = cooldowns[`${current.key}-${i}`] ?? 0;
+                      const onCt = readyAt > round;
+                      const color = ELEMENT_COLORS[skill.element] ?? "#94a3b8";
+                      return (
+                        <button
+                          key={skill.name + i}
+                          type="button"
+                          disabled={onCt}
+                          onClick={() => chooseSkill(i as 0 | 1)}
+                          aria-label={`わざ「${skill.name}」を選ぶ。${skill.heal ? "回復" : "威力"}${skill.power}、${ELEMENT_NAMES[skill.element] ?? skill.element}属性、${skill.range ?? ""}${skill.scope}${onCt ? `、あと${readyAt - round}ターン使えない` : ""}`}
+                          className={`rounded-2xl px-4 py-3 text-left disabled:opacity-45 ${onCt ? "" : "tut-highlight"}`}
+                          style={{
+                            background: `linear-gradient(135deg, ${color}33, rgba(10,15,34,0.95) 65%)`,
+                            border: `1.5px solid ${color}`,
+                          }}
+                        >
+                          <span className="flex items-baseline justify-between gap-2">
+                            <span className="font-dot min-w-0 truncate text-[17px] text-white">
+                              {skill.name}
+                            </span>
+                            <span
+                              className="font-dot shrink-0 text-[22px] font-bold"
+                              style={{
+                                color: skill.heal ? "#a3e635" : "#fb923c",
+                                textShadow: "0 2px 0 rgba(0,0,0,0.7)",
+                              }}
+                            >
+                              {skill.power}
+                            </span>
+                          </span>
+                          <span className="mt-1 flex flex-wrap items-center gap-1.5 text-[12px] text-[#dbe7ff]">
+                            <ElementChip elementId={skill.element} />
+                            <span className="font-dot rounded px-1.5 py-0.5" style={{ background: "rgba(0,0,0,0.5)" }}>
+                              {skill.heal ? `回復・${skill.scope}` : `${skill.range}・${skill.scope}`}
+                            </span>
+                            {skill.ct > 0 && (
+                              <span className="font-dot rounded px-1.5 py-0.5 text-[#ffd76a]" style={{ background: "rgba(0,0,0,0.5)" }}>
+                                CT{skill.ct}
+                              </span>
+                            )}
+                            {onCt && (
+                              <span className="text-[#ffb4b4]">
+                                あと{readyAt - round}ターン使えない
+                              </span>
+                            )}
+                          </span>
+                          <span className="mt-1 block text-[12px] text-[#9fb2d8]">
+                            {skill.heal
+                              ? skill.scope === "全"
+                                ? "味方全員のHPを回復する"
+                                : "味方1体のHPを回復する"
+                              : skill.scope === "全"
+                                ? "相手全員にダメージ"
+                                : "相手1体にダメージ"}
+                            {skill.ct > 0 && !onCt
+                              ? `／使うと${skill.ct}ターン休む`
+                              : ""}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={chooseNothing}
+                    aria-label={`${current.name}は何もしない`}
+                    className="font-dot mt-2.5 min-h-[44px] w-full rounded-xl text-[13.5px] text-[#9fb2d8]"
+                    style={{ background: "rgba(16,23,54,0.85)", border: "1px solid #26336b" }}
+                  >
+                    何もしない（本番にもあるよ）
+                  </button>
+                </div>
+              )}
+
+              {!resolving && current && pending && (
+                <div className="text-center">
+                  <p className="font-dot text-[15.5px] text-white">
+                    「{pending.name}」の狙いをタップしてね
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPendingSkill(null);
+                      scrollTo(moveRef);
+                    }}
+                    aria-label="わざ選択にもどる"
+                    className="font-dot mt-2.5 min-h-[46px] rounded-xl px-6 text-[14px] text-[#cfe0ff]"
+                    style={{ background: "rgba(16,23,54,0.9)", border: "1px solid #26336b" }}
+                  >
+                    わざを選び直す
+                  </button>
+                </div>
+              )}
+
+              {!resolving && allChosen && (
+                <div className="mx-auto max-w-xl">
+                  <div className="rounded-2xl px-4 py-3" style={panelStyle}>
+                    {livingAllies.map((ally) => {
+                      const choice = choices[ally.key];
+                      const skill =
+                        choice?.skillIndex !== null && choice?.skillIndex !== undefined
+                          ? ally.skills[choice.skillIndex]
+                          : null;
+                      const target = [...foes, ...allies].find(
+                        (u) => u.key === choice?.targetKey,
+                      );
+                      return (
+                        <p key={ally.key} className="text-[14px] leading-relaxed text-[#dbe7ff]">
+                          {ally.name} →{" "}
+                          {skill
+                            ? `${skill.name}${target ? `（${target.name}）` : ""}`
+                            : "何もしない"}
+                        </p>
+                      );
+                    })}
+                  </div>
+                  <div className="mt-4 flex justify-center">
+                    <TapArrow label="準備OK！" />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void resolveRound()}
+                    aria-label="攻撃開始。選んだわざをすばやさ順に実行する"
+                    className="tut-highlight font-dot min-h-[58px] w-full rounded-2xl text-[20px] text-[#2a1c00]"
+                    style={{ background: "linear-gradient(180deg,#ffe98a,#f4b92f)" }}
+                  >
+                    攻撃開始！
+                  </button>
+                  <button
+                    type="button"
+                    onClick={redoChoices}
+                    aria-label="わざ選択を最初からやり直す"
+                    className="font-dot mt-2.5 min-h-[46px] w-full rounded-xl text-[14px] text-[#cfe0ff]"
+                    style={{ background: "rgba(16,23,54,0.9)", border: "1px solid #26336b" }}
+                  >
+                    選び直す
+                  </button>
+                </div>
+              )}
+
+              {resolving && (
+                <p
+                  className="font-dot py-2 text-center text-[16px] text-white"
+                  role="status"
+                  aria-live="polite"
+                  style={{ textShadow: "0 0 14px rgba(56,189,248,0.7)" }}
+                >
+                  {resolving}
+                </p>
               )}
             </div>
           )}
+        </div>
+      )}
 
-          {phase === "battle" && !resolving && currentAlly && skillIdx != null && (
-            <button
-              type="button"
-              onClick={() => setSkillIdx(null)}
-              aria-label="わざ選択に戻る"
-              className="font-dot mt-3 min-h-[46px] w-full rounded-xl text-[15px] text-[#cfe0ff]"
-              style={{ background: "rgba(16,23,54,0.9)", border: "1px solid #26336b" }}
-            >
-              ← わざを選び直す
-            </button>
-          )}
-
-          {phase === "battle" && allChosen && (
-            <button
-              type="button"
-              onClick={() => void resolveRound()}
-              className="dot-summon-btn tut-highlight mt-3"
-              aria-label={`ラウンド${round}の攻撃を開始する`}
-            >
-              <span aria-hidden="true" className="dot-summon-spark" />
-              <span>攻撃開始！</span>
-              <span aria-hidden="true" className="dot-summon-spark dot-summon-spark--gold" />
-            </button>
-          )}
-
-          {phase === "battle" && resolving && (
-            <p className="font-dot mt-3 text-center text-[15px] text-[#ffd76a]" role="status">
-              バトル中…
-            </p>
-          )}
-
-          {phase === "victory" && (
-            <div className="mt-4 rounded-2xl px-5 py-5 text-center" style={{ ...panelStyle, border: "1.5px solid #f4c92f", boxShadow: "0 0 26px rgba(244,201,47,0.4)" }}>
-              <p
-                className="font-dot text-[34px] leading-tight text-[#ffd76a]"
-                style={{ textShadow: "0 3px 0 rgba(0,0,0,0.55), 0 0 22px rgba(244,201,47,0.7)" }}
-              >
-                勝利！！
-              </p>
-              <p className="mt-2 text-[14px] leading-relaxed text-[#e8f2d8]">
-                {round}ラウンドで相手を全員たおしたよ。
-                デッキ選択 → わざ選択 → 狙い → 攻撃開始、のくり返しがバトルの基本だよ。
-                HPが0になったカードは倒れて、相手全員を倒せば勝利！
-              </p>
-              <button
-                type="button"
-                onClick={onGoBattle}
-                className="dot-summon-btn tut-highlight mt-4"
-                aria-label="本番のバトル画面へ行く"
-              >
-                <span aria-hidden="true" className="dot-summon-spark" />
-                <span>本番バトルへ</span>
-                <span aria-hidden="true" className="dot-summon-spark dot-summon-spark--gold" />
-              </button>
-              <div className="mt-2.5 grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPhase("deck");
-                    setDeckKeys([]);
-                    setQueue([]);
-                    setSkillIdx(null);
-                    setLog("まずはデッキを選ぼう。");
-                  }}
-                  aria-label="戦闘チュートリアルをもう一度やる"
-                  className="font-dot min-h-[48px] rounded-xl bg-[#1d2c5c] text-[15px] font-bold text-white"
-                >
-                  もう一度
-                </button>
-                <button
-                  type="button"
-                  onClick={onClose}
-                  aria-label="チュートリアルを閉じる"
-                  className="font-dot min-h-[48px] rounded-xl text-[15px] text-[#cfe0ff]"
-                  style={{ background: "rgba(16,23,54,0.9)", border: "1px solid #26336b" }}
-                >
-                  閉じる
-                </button>
-              </div>
+      {phase === "victory" && (
+        <div className="mx-auto max-w-xl">
+          <p
+            className="font-dot text-center text-[34px] text-[#ffd76a]"
+            style={{ textShadow: "0 4px 0 rgba(0,0,0,0.6), 0 0 26px rgba(255,215,106,0.8)" }}
+          >
+            勝利！
+          </p>
+          <div className="mt-4 rounded-2xl px-4 py-4" style={panelStyle}>
+            <h3 className="font-dot text-[18px] text-white">覚えたこと</h3>
+            <ul className="mt-2.5 flex flex-col gap-2 text-[14.5px] leading-relaxed text-[#dbe7ff]">
+              <li>・デッキは3枚。LR（SPLR）は1枚まで、属性を散らすと弱点を突きやすい</li>
+              <li>・全員分のわざと狙いを選んでから「攻撃開始」</li>
+              <li>・行動はすばやさ順。相手も毎ラウンド反撃してくる</li>
+              <li>・回復わざは味方を狙う。「全」は全員が対象</li>
+              <li>・相手全員のHPを0にしたら勝ち、自分の全員が0になったら負け</li>
+              <li>・本番ではアイテム・アビリティ・メガ進化／合体・状態異常・場の効果も加わるよ</li>
+            </ul>
+          </div>
+          <div className="mt-4 flex flex-col gap-2.5">
+            <div className="flex justify-center">
+              <TapArrow label="本番へ！" />
             </div>
-          )}
+            <button
+              type="button"
+              onClick={onFinish}
+              aria-label="戦闘チュートリアルを終えてゲームにもどる"
+              className="tut-highlight font-dot min-h-[56px] w-full rounded-2xl text-[18px] text-[#2a1c00]"
+              style={{ background: "linear-gradient(180deg,#ffe98a,#f4b92f)" }}
+            >
+              ゲームにもどる
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setPhase("deck");
+                setPicked([]);
+                setAllies([]);
+                setFoes([]);
+                setChoices({});
+                setLog([]);
+              }}
+              aria-label="戦闘チュートリアルをもう一度やる"
+              className="font-dot min-h-[52px] w-full rounded-xl text-[15px] text-[#dbe7ff]"
+              style={{ background: "rgba(16,23,54,0.9)", border: "1px solid #3a4a8f" }}
+            >
+              もう一度練習する
+            </button>
+          </div>
         </div>
       )}
     </Shell>
   );
 }
 
+// ---- Overlay entry point ---------------------------------
+
 export function TutorialOverlay({
   kind,
   cards,
   playerName,
-  summonEnergy,
   onClose,
   onStart,
-  onGoSummon,
   onGoBattle,
 }: {
   kind: TutorialKind;
   cards: Card[];
   playerName: string | null;
-  summonEnergy: number;
+  summonEnergy?: number;
   onClose: () => void;
   onStart: (kind: TutorialKind) => void;
-  onGoSummon: () => void;
-  onGoBattle: () => void;
+  onGoSummon?: () => void;
+  onGoBattle?: () => void;
 }) {
   if (kind === "summon") {
     return (
       <SummonTutorial
         playerName={playerName}
-        summonEnergy={summonEnergy}
-        onClose={onClose}
-        onNextBattle={() => onStart("battle")}
-        onGoSummon={onGoSummon}
+        onFinish={() => {
+          markTutorial("summon", "done");
+          onClose();
+        }}
+        onGoBattle={() => {
+          markTutorial("summon", "done");
+          onStart("battle");
+        }}
+        onSkip={() => {
+          markTutorial("summon", "skipped");
+          onClose();
+        }}
       />
     );
   }
-  return <BattleTutorial cards={cards} onClose={onClose} onGoBattle={onGoBattle} />;
+  return (
+    <BattleTutorial
+      cards={cards}
+      onFinish={() => {
+        markTutorial("battle", "done");
+        if (onGoBattle) onGoBattle();
+        else onClose();
+      }}
+      onSkip={() => {
+        markTutorial("battle", "skipped");
+        onClose();
+      }}
+    />
+  );
 }

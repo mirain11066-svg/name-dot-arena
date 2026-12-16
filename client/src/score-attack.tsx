@@ -1,20 +1,23 @@
-// スコアアタック (2026-12-16): weekly ranking mode entered
-// from ひとりで → スコアアタック. One monster against an
-// infinite-HP enemy for 3 minutes; every 3 turns a mission
-// is imposed (heal / deal a set total damage / hit a
-// weakness / change the field) and clearing it extends the
-// time by 1 minute. The run ends on wipe or time-up; the
-// score is total damage dealt. Rankings show the top 100
-// to everyone and your own rank even outside it. Weekend
-// rewards: participation card for everyone, a special card
-// for the top 100, special titles for 1st/2nd/3rd.
-// Status %-damage becomes a random 100-200 damage here
-// (the enemy HP is infinite, so % of max HP is meaningless).
+// スコアアタック lobby (rebuilt 2026-12-16): pick ONE card
+// and fight on the real CPU battle screen (battle.tsx) —
+// one ally against one enemy with infinite HP, 3 minutes
+// on the clock, damage dealt is score, and a mission every
+// 3 rounds extends the clock by 1 minute. This file is the
+// lobby only: rules, card pick, the weekly top-100 ranking
+// with your own rank, and last week's rewards.
 
-import { useEffect, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./api";
-import { ELEMENT_NAMES, TYPE_BEATS, type Card } from "./game";
+import {
+  ELEMENT_COLORS,
+  ELEMENT_NAMES,
+  RARITY_LABEL,
+  isHealSkill,
+  skillMarkTextFor,
+  skillPowerLabel,
+  type Card,
+} from "./game";
 
 function playerKey(): string {
   try {
@@ -26,287 +29,428 @@ function playerKey(): string {
     }
     return id;
   } catch {
-    return "dev-unknown-player";
+    return "dev-unknown";
   }
 }
 
-const ENEMY_ELEMENTS = ["flame", "water", "leaf", "thunder", "ice", "earth", "dark", "light", "dragon", "metal"];
-type Mission = { kind: "heal" | "damage" | "weak" | "field"; label: string; target: number };
+const panelStyle = {
+  background:
+    "linear-gradient(180deg, rgba(18,24,54,0.97) 0%, rgba(8,11,28,0.97) 100%)",
+  border: "1px solid #3a4a8f",
+  boxShadow:
+    "0 12px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(160,190,255,0.25)",
+} as const;
 
-function makeMission(turn: number): Mission {
-  const kinds: Mission["kind"][] = ["heal", "damage", "weak", "field"];
-  const kind = kinds[Math.floor(Math.random() * kinds.length)]!;
-  if (kind === "heal") return { kind, label: "回復行動を取る", target: 0 };
-  if (kind === "damage") {
-    const target = 300 + Math.floor(Math.random() * 5) * 100;
-    return { kind, label: `合計${target}ダメージを与える`, target };
-  }
-  if (kind === "weak") return { kind, label: "弱点を突く", target: 0 };
-  return { kind, label: "場の状態を変える", target: 0 };
-}
+type SortKey = "power" | "atk" | "hp" | "spd";
 
 export function ScoreAttackView({
   cards,
   playerName,
   onClose,
+  onStart,
 }: {
   cards: Card[];
   playerName: string;
   onClose: () => void;
+  onStart: (card: Card) => void;
 }) {
   const queryClient = useQueryClient();
-  const monsters = cards.filter((c) => c.classId !== "item");
-  const [picked, setPicked] = useState<Card | null>(null);
-  const [hp, setHp] = useState(0);
-  const [score, setScore] = useState(0);
-  const [turn, setTurn] = useState(1);
-  const [timeLeft, setTimeLeft] = useState(180);
-  const [enemyElement, setEnemyElement] = useState(ENEMY_ELEMENTS[0]!);
-  const [field, setField] = useState("通常");
-  const [mission, setMission] = useState<Mission | null>(null);
-  const [log, setLog] = useState<string[]>([]);
-  const [finished, setFinished] = useState(false);
-  const submittedRef = useRef(false);
+  const [pickedId, setPickedId] = useState<number | null>(null);
+  const [search, setSearch] = useState("");
+  const [sort, setSort] = useState<SortKey>("power");
+  const [tab, setTab] = useState<"pick" | "ranking">("pick");
+  const [claimMsg, setClaimMsg] = useState<string | null>(null);
 
   const ranking = useQuery({
-    queryKey: ["score-attack-ranking"],
+    queryKey: ["scoreAttack", playerKey()],
     queryFn: () => api.scoreAttackRanking({ playerKey: playerKey() }),
   });
-  const submit = useMutation({
-    mutationFn: (finalScore: number) =>
-      api.submitScoreAttack({
-        playerKey: playerKey(),
-        playerName: playerName || "プレイヤー",
-        score: finalScore,
-      }),
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["score-attack-ranking"] }),
-  });
+
   const claim = useMutation({
-    mutationFn: () =>
-      api.claimScoreAttackReward({
+    mutationFn: async () =>
+      await api.claimScoreAttackReward({
         playerKey: playerKey(),
-        playerName: playerName || "プレイヤー",
+        playerName: playerName.slice(0, 16),
       }),
-    onSuccess: () => void queryClient.invalidateQueries(),
+    onSuccess: (res) => {
+      if (res.claimed) {
+        setClaimMsg(
+          `先週${res.rank}位の報酬を受け取ったよ！ ${res.cards.join("・")}${res.title ? `／称号「${res.title}」` : ""}`,
+        );
+        void queryClient.invalidateQueries();
+      } else if (res.rank !== null) {
+        setClaimMsg(`先週の報酬は受け取り済みだよ（先週${res.rank}位）`);
+      } else {
+        setClaimMsg("先週は参加していないから、受け取る報酬はないよ。今週がんばろう！");
+      }
+    },
+    onError: (e) =>
+      setClaimMsg(
+        e instanceof Error ? `報酬の受け取りに失敗したよ（${e.message}）` : "報酬の受け取りに失敗したよ",
+      ),
   });
 
-  useEffect(() => {
-    if (!picked || finished) return;
-    const t = window.setInterval(() => setTimeLeft((v) => Math.max(0, v - 1)), 1000);
-    return () => window.clearInterval(t);
-  }, [picked, finished]);
+  const monsters = useMemo(() => {
+    const list = cards.filter((c) => c.classId !== "item");
+    const q = search.trim();
+    const filtered = q
+      ? list.filter((c) => c.name.includes(q) || c.epithet.includes(q))
+      : list;
+    const key = (c: Card) =>
+      sort === "atk"
+        ? c.atk
+        : sort === "hp"
+          ? c.hp
+          : sort === "spd"
+            ? c.spd
+            : Math.max(c.skill1Power, c.skill2Power);
+    return [...filtered].sort((a, b) => key(b) - key(a));
+  }, [cards, search, sort]);
 
-  useEffect(() => {
-    if (picked && !finished && (timeLeft <= 0 || hp <= 0)) {
-      setFinished(true);
-      if (!submittedRef.current) {
-        submittedRef.current = true;
-        submit.mutate(score);
-      }
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [timeLeft, hp, picked, finished, score]);
-
-  function start(card: Card) {
-    setPicked(card);
-    setHp(card.hp);
-    setScore(0);
-    setTurn(1);
-    setTimeLeft(180);
-    setField("通常");
-    setMission(null);
-    setLog([`${card.name}でスコアアタック開始！敵HPは無限、制限時間3分！`]);
-    setFinished(false);
-    submittedRef.current = false;
-    setEnemyElement(ENEMY_ELEMENTS[Math.floor(Math.random() * ENEMY_ELEMENTS.length)]!);
-  }
-
-  function act(kind: "skill1" | "skill2" | "heal" | "field") {
-    if (!picked || finished) return;
-    const lines: string[] = [];
-    let dealt = 0;
-    let healed = false;
-    let weakHit = false;
-    let fieldChanged = false;
-    if (kind === "heal") {
-      const amount = Math.round(picked.hp * 0.25);
-      setHp((v) => Math.min(picked.hp, v + amount));
-      healed = true;
-      lines.push(`回復行動！HPが${amount}回復した。`);
-    } else if (kind === "field") {
-      const fields = ["ひでり", "冥界", "天界", "リバース"];
-      const next = fields[Math.floor(Math.random() * fields.length)]!;
-      setField(next);
-      fieldChanged = true;
-      lines.push(`場の状態が「${next}」になった！`);
-    } else {
-      const name = kind === "skill1" ? picked.skill1Name : picked.skill2Name;
-      const power = kind === "skill1" ? picked.skill1Power : picked.skill2Power;
-      const element = kind === "skill1" ? picked.skill1Element : picked.skill2Element;
-      const desc = kind === "skill1" ? picked.skill1Desc : picked.skill2Desc;
-      weakHit = (TYPE_BEATS[element] ?? []).includes(enemyElement);
-      dealt = Math.round(power * (0.8 + picked.atk / 50) * (weakHit ? 1.2 : 1));
-      // Status %-damage: random 100-200 in score attack.
-      if (desc && /%|毒|やけど|凍結/.test(desc)) {
-        const extra = 100 + Math.floor(Math.random() * 101);
-        dealt += extra;
-        lines.push(`状態異常ダメージ ${extra}！`);
-      }
-      lines.push(`${name}！ ${dealt}ダメージ${weakHit ? "（弱点！）" : ""}`);
-      setScore((v) => v + dealt);
-    }
-    // Mission check (imposed every 3 turns).
-    if (mission) {
-      const cleared =
-        (mission.kind === "heal" && healed) ||
-        (mission.kind === "damage" && dealt >= mission.target) ||
-        (mission.kind === "weak" && weakHit) ||
-        (mission.kind === "field" && fieldChanged);
-      if (cleared) {
-        setTimeLeft((v) => v + 60);
-        lines.push(`指定行動クリア！制限時間+1分！`);
-        setMission(null);
-      }
-    }
-    // Enemy counterattack (infinite HP, never dies).
-    const counter = 60 + Math.floor(Math.random() * 120);
-    setHp((v) => v - counter);
-    lines.push(`敵の反撃！ ${counter}ダメージを受けた。`);
-    const nextTurn = turn + 1;
-    setTurn(nextTurn);
-    if (nextTurn % 3 === 0) {
-      const m = makeMission(nextTurn);
-      setMission(m);
-      lines.push(`指定行動：${m.label}（クリアで+1分）`);
-    }
-    if (Math.random() < 0.34) {
-      setEnemyElement(ENEMY_ELEMENTS[Math.floor(Math.random() * ENEMY_ELEMENTS.length)]!);
-    }
-    setLog((prev) => [...lines, ...prev].slice(0, 8));
-  }
-
-  const mm = Math.floor(timeLeft / 60);
-  const ss = String(timeLeft % 60).padStart(2, "0");
+  const picked = cards.find((c) => c.id === pickedId) ?? null;
+  const myRank = ranking.data?.rank ?? null;
+  const myBest = ranking.data?.best ?? null;
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col px-4 pt-4" style={{ userSelect: "none" }}>
-      <div className="flex items-center justify-between">
+    <div
+      className="relative mx-auto w-full max-w-3xl overflow-y-auto px-4 pb-6 pt-5 lg:max-w-5xl"
+      style={{ height: "calc(100dvh - 138px)", touchAction: "pan-y" }}
+    >
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <p className="font-dot text-[11px] tracking-[0.35em] text-[#ffd76a]">
+            SCORE ATTACK
+          </p>
+          <h2
+            className="font-dot text-[26px] leading-tight text-white sm:text-[32px]"
+            style={{ textShadow: "0 3px 0 rgba(0,0,0,0.55), 0 0 20px rgba(255,215,106,0.55)" }}
+          >
+            スコアアタック
+          </h2>
+        </div>
         <button
           type="button"
-          aria-label="スコアアタックを閉じる"
           onClick={onClose}
-          className="dot-chip-btn font-dot min-h-[40px] rounded-xl px-4 text-[14px]"
-          style={{ background: "#101736", color: "#9fb2d8", border: "1px solid #26336b" }}
+          aria-label="スコアアタックを閉じてモード選択に戻る"
+          className="font-dot min-h-[44px] shrink-0 rounded-full px-4 text-[14px] text-[#cfe0ff]"
+          style={{ background: "rgba(10,15,34,0.92)", border: "1px solid #26336b" }}
         >
-          ← もどる
+          もどる
         </button>
-        <span className="font-dot rounded-full px-4 py-2 text-[14px]" style={{ background: "linear-gradient(180deg,#ffe98a,#f4b92f)", color: "#231a02" }}>
-          スコアアタック
-        </span>
       </div>
 
-      {!picked ? (
-        <>
-          <h2 className="font-dot mt-4 text-center text-[22px] text-white">
-            モンスターを1匹選ぼう（制限時間3分・敵HP無限）
-          </h2>
-          <div className="mt-4 grid max-h-[46dvh] grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-3">
-            {monsters.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                aria-label={`${c.name}でスコアアタックを始める`}
-                onClick={() => start(c)}
-                className="rounded-2xl px-3 py-3 text-left text-white"
-                style={{ background: "#16204a", border: "2px solid #33477f" }}
-              >
-                <span className="font-dot block text-[15px]">{c.name}</span>
-                <span className="text-[12px] text-[#9fb2d8]">
-                  HP{c.hp}・こうげき{c.atk}・{ELEMENT_NAMES[c.elementId] ?? c.elementId}
-                </span>
-              </button>
-            ))}
-          </div>
-        </>
-      ) : (
-        <div className="mt-4 rounded-3xl p-4 text-white" style={{ background: "#101736", border: "2px solid #33477f" }}>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-dot text-[18px]">{picked.name}</span>
-            <span className="font-dot text-[18px] text-[#ffe98a]">残り {mm}:{ss}</span>
-            <span className="font-dot text-[18px]">スコア {score.toLocaleString()}</span>
-          </div>
-          <p className="mt-1 text-[13px] text-[#9fb2d8]">
-            HP {Math.max(0, hp)} / {picked.hp}・{turn}ターン目・敵属性 {ELEMENT_NAMES[enemyElement] ?? enemyElement}・場 {field}・敵HP ∞
-          </p>
-          {mission && (
-            <p className="font-dot mt-2 rounded-xl px-3 py-2 text-[14px] text-[#231a02]" style={{ background: "#ffe98a" }}>
-              指定行動：{mission.label}（クリアで制限時間+1分）
-            </p>
-          )}
-          {!finished ? (
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              <button type="button" aria-label={`${picked.skill1Name}を使う`} onClick={() => act("skill1")} className="dot-chip-btn min-h-[48px] rounded-2xl bg-[#d43a2a] px-3 font-bold text-white">
-                {picked.skill1Name}（威力{picked.skill1Power}）
-              </button>
-              <button type="button" aria-label={`${picked.skill2Name}を使う`} onClick={() => act("skill2")} className="dot-chip-btn min-h-[48px] rounded-2xl bg-[#2a6ad4] px-3 font-bold text-white">
-                {picked.skill2Name}（威力{picked.skill2Power}）
-              </button>
-              <button type="button" aria-label="回復行動を取る" onClick={() => act("heal")} className="dot-chip-btn min-h-[48px] rounded-2xl bg-[#2a8a4d] px-3 font-bold text-white">
-                回復行動
-              </button>
-              <button type="button" aria-label="場の状態を変える" onClick={() => act("field")} className="dot-chip-btn min-h-[48px] rounded-2xl bg-[#7a3ab0] px-3 font-bold text-white">
-                場を変える
-              </button>
-            </div>
-          ) : (
-            <p className="font-dot mt-3 text-center text-[20px] text-[#ffe98a]" role="status">
-              終了！スコア {score.toLocaleString()}
-              {submit.data ? `・${submit.data.rank}位 / ${submit.data.total}人` : ""}
-            </p>
-          )}
-          <div className="mt-3 space-y-1 text-[13px] text-[#c8d6f5]" aria-live="polite">
-            {log.map((line, i) => (
-              <p key={i}>{line}</p>
-            ))}
-          </div>
+      <div className="mt-3 rounded-2xl px-4 py-3.5" style={panelStyle}>
+        <ul className="flex flex-col gap-1.5 text-[14px] leading-relaxed text-[#dbe7ff]">
+          <li>
+            ・味方<b className="text-white">1体</b>で、HPが<b className="text-[#ffd76a]">無限（∞）</b>の敵1体に挑むよ。敵は倒れないから、与えたダメージがそのままスコアになるんだ。
+          </li>
+          <li>
+            ・制限時間は<b className="text-white">3分</b>。3ラウンドごとにミッション（回復する／指定ダメージ／弱点を突く／場を変える）が出て、そのラウンドで達成すると<b className="text-[#8df5a8]">1分延長</b>！
+          </li>
+          <li>・味方のHPが0になるか、時間切れで終了。スコアは週間ランキングに登録されるよ。</li>
+        </ul>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <span
+            className="font-dot rounded-full px-3 py-1 text-[13px] text-white"
+            style={{ background: "rgba(56,189,248,0.18)", border: "1px solid #38bdf8" }}
+            role="status"
+          >
+            {ranking.isPending
+              ? "今週の順位を確認中…"
+              : myRank !== null
+                ? `今週 ${myRank.toLocaleString()}位（ベスト ${(myBest ?? 0).toLocaleString()}）`
+                : "今週はまだ未参加"}
+          </span>
+          <button
+            type="button"
+            onClick={() => claim.mutate()}
+            disabled={claim.isPending}
+            aria-label="先週のスコアアタック報酬を受け取る"
+            className="font-dot min-h-[40px] rounded-full px-4 text-[13px] text-[#2a1c00] disabled:opacity-50"
+            style={{ background: "linear-gradient(180deg,#ffe98a,#f4b92f)" }}
+          >
+            {claim.isPending ? "受け取り中…" : "先週の報酬を受け取る"}
+          </button>
         </div>
-      )}
-
-      <div className="mt-4 rounded-3xl p-4 text-white" style={{ background: "#0c1230", border: "2px solid #26336b" }}>
-        <h3 className="font-dot text-[17px]">今週のランキング（上位100位）</h3>
-        {ranking.data?.rank != null && (
-          <p className="mt-1 text-[13px] text-[#ffe98a]">
-            あなたの順位：{ranking.data.rank}位 / {ranking.data.total}人（ベスト {ranking.data.best?.toLocaleString()}）
+        {claimMsg && (
+          <p className="mt-2 text-[13.5px] leading-relaxed text-[#ffe9a8]" role="status" aria-live="polite">
+            {claimMsg}
           </p>
         )}
-        <ol className="mt-2 max-h-[30dvh] space-y-1 overflow-y-auto text-[13.5px]">
-          {(ranking.data?.top ?? []).map((r) => (
-            <li key={r.rank} className="flex justify-between">
-              <span>{r.rank}位 {r.name}</span>
-              <span>{r.score.toLocaleString()}</span>
-            </li>
-          ))}
-          {ranking.data && ranking.data.top.length === 0 && <li>まだ記録がないよ。最初の挑戦者になろう！</li>}
-        </ol>
-        <button
-          type="button"
-          aria-label="先週のスコアアタック報酬を受け取る"
-          onClick={() => claim.mutate()}
-          className="dot-chip-btn font-dot mt-3 min-h-[44px] w-full rounded-2xl bg-[#f4b92f] px-4 text-[15px] text-[#231a02]"
-        >
-          先週の報酬を受け取る
-        </button>
-        {claim.data && (
-          <p className="mt-2 text-[13px] text-[#c8d6f5]" role="status">
-            {claim.data.claimed
-              ? `${claim.data.rank}位の報酬：${claim.data.cards.join("・")}${claim.data.title ? `・称号「${claim.data.title}」` : ""}を手に入れた！`
-              : "受け取れる報酬はまだないよ（参加した週の翌週に集計される）。"}
-          </p>
-        )}
-        <p className="mt-2 text-[12px] text-[#9fb2d8]">
-          週末集計：参加するだけで特別カード、上位100位に特別カード、1〜3位に特別な称号。
+        <p className="mt-2 text-[12px] leading-relaxed text-[#7d8db0]">
+          報酬：参加者全員に特別カード、上位100位に追加の特別カード、1〜3位には特別称号が贈られるよ（週の終わりに集計）。
         </p>
       </div>
+
+      <div className="mt-4 grid grid-cols-2 gap-2" role="tablist" aria-label="スコアアタックの表示切り替え">
+        {(
+          [
+            { key: "pick", label: "カードを選ぶ" },
+            { key: "ranking", label: "週間ランキング" },
+          ] as const
+        ).map((t) => (
+          <button
+            key={t.key}
+            type="button"
+            role="tab"
+            aria-selected={tab === t.key}
+            onClick={() => setTab(t.key)}
+            aria-label={`${t.label}を表示する`}
+            className="font-dot min-h-[48px] rounded-xl text-[15px]"
+            style={
+              tab === t.key
+                ? { background: "linear-gradient(180deg,#ffe98a,#f4b92f)", color: "#2a1c00", border: "1px solid #ffd76a" }
+                : { background: "rgba(16,23,54,0.9)", color: "#cfe0ff", border: "1px solid #26336b" }
+            }
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === "ranking" ? (
+        <div className="mt-3 rounded-2xl px-4 py-3.5" style={panelStyle}>
+          <h3 className="font-dot text-[17px] text-white">今週のランキング（上位100位）</h3>
+          {ranking.isPending ? (
+            <p className="mt-3 text-[14px] text-[#9fb2d8]" role="status">読み込み中…</p>
+          ) : ranking.isError ? (
+            <div className="mt-3">
+              <p className="text-[14px] text-[#ffb4b4]" role="alert">
+                ランキングを読み込めなかったよ。
+              </p>
+              <button
+                type="button"
+                onClick={() => void ranking.refetch()}
+                aria-label="ランキングをもう一度読み込む"
+                className="font-dot mt-2 min-h-[44px] rounded-xl px-5 text-[14px] text-[#dbe7ff]"
+                style={{ background: "rgba(16,23,54,0.9)", border: "1px solid #3a4a8f" }}
+              >
+                もう一度読み込む
+              </button>
+            </div>
+          ) : (ranking.data?.top.length ?? 0) === 0 ? (
+            <p className="mt-3 text-[14px] leading-relaxed text-[#9fb2d8]">
+              今週はまだ誰も挑戦していないよ。最初の1位を狙おう！
+            </p>
+          ) : (
+            <ol className="mt-2 flex flex-col">
+              {ranking.data!.top.map((row) => {
+                const mine = myRank === row.rank && myBest === row.score;
+                return (
+                  <li
+                    key={row.rank}
+                    className="flex items-center gap-3 border-b border-[#1c2750] py-2 last:border-b-0"
+                    style={mine ? { background: "rgba(255,215,106,0.1)", borderRadius: 8 } : undefined}
+                  >
+                    <span
+                      className="font-dot w-12 shrink-0 text-center text-[15px] font-bold"
+                      style={{
+                        color:
+                          row.rank === 1
+                            ? "#ffd76a"
+                            : row.rank === 2
+                              ? "#e2e8f0"
+                              : row.rank === 3
+                                ? "#f0b27a"
+                                : "#9fb2d8",
+                      }}
+                    >
+                      {row.rank}位
+                    </span>
+                    <span className="min-w-0 flex-1 truncate text-[14.5px] text-white">
+                      {row.name}
+                      {mine ? "（あなた）" : ""}
+                    </span>
+                    <span className="font-dot shrink-0 text-[15px] font-bold text-[#ffd76a]">
+                      {row.score.toLocaleString()}
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+          {myRank !== null && myRank > 100 && (
+            <p
+              className="font-dot mt-3 rounded-xl px-3.5 py-2.5 text-[14px] text-white"
+              style={{ background: "rgba(255,215,106,0.12)", border: "1px solid #ffd76a" }}
+              role="status"
+            >
+              あなたの順位：{myRank.toLocaleString()}位（ベスト {(myBest ?? 0).toLocaleString()}）
+            </p>
+          )}
+        </div>
+      ) : (
+        <div className="mt-3">
+          {cards.filter((c) => c.classId !== "item").length === 0 ? (
+            <div className="rounded-2xl px-4 py-5 text-center" style={panelStyle}>
+              <p className="font-dot text-[16px] text-white">まだカードを持っていないよ</p>
+              <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#9fb2d8]">
+                まずは召喚でカードを1枚手に入れてから挑戦しよう。
+              </p>
+            </div>
+          ) : (
+            <>
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="sr-only" htmlFor="score-card-search">
+                  カード名で検索
+                </label>
+                <input
+                  id="score-card-search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="名前で検索"
+                  aria-label="カード名で検索"
+                  className="font-dot min-h-[46px] min-w-0 flex-1 rounded-xl px-3.5 text-[15px] text-white outline-none placeholder:text-[#5f6f96]"
+                  style={{ background: "rgba(8,12,30,0.92)", border: "1px solid #3a4a8f" }}
+                />
+                <div className="flex gap-1.5" role="group" aria-label="並び替え">
+                  {(
+                    [
+                      { key: "power", label: "威力順" },
+                      { key: "atk", label: "攻順" },
+                      { key: "hp", label: "HP順" },
+                      { key: "spd", label: "速順" },
+                    ] as const
+                  ).map((o) => (
+                    <button
+                      key={o.key}
+                      type="button"
+                      onClick={() => setSort(o.key)}
+                      aria-label={`${o.label}に並び替える`}
+                      aria-pressed={sort === o.key}
+                      className="font-dot min-h-[46px] rounded-xl px-3 text-[13px]"
+                      style={
+                        sort === o.key
+                          ? { background: "linear-gradient(180deg,#7dd3fc,#0284c7)", color: "#fff", border: "1px solid #7dd3fc" }
+                          : { background: "rgba(16,23,54,0.9)", color: "#cfe0ff", border: "1px solid #26336b" }
+                      }
+                    >
+                      {o.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {picked && (
+                <div
+                  className="mt-3 rounded-2xl px-4 py-3.5"
+                  style={{
+                    ...panelStyle,
+                    border: "1.5px solid #ffd76a",
+                    boxShadow: "0 0 22px rgba(255,215,106,0.35)",
+                  }}
+                >
+                  <p className="font-dot text-[16px] text-white">
+                    出撃：{picked.epithet} {picked.name}
+                    <span className="ml-2 text-[13px] text-[#ffd76a]">
+                      {RARITY_LABEL[picked.rarity] ?? picked.rarity}
+                    </span>
+                  </p>
+                  <p className="mt-1 text-[13px] leading-relaxed text-[#9fb2d8]">
+                    HP{picked.hp}・こうげき{picked.atk}・すばやさ{picked.spd}／
+                    {picked.skill1Name} {skillPowerLabel(picked.skill1Name, picked.skill1Power, picked.appearance.species ?? undefined)}・
+                    {picked.skill2Name} {skillPowerLabel(picked.skill2Name, picked.skill2Power, picked.appearance.species ?? undefined)}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => onStart(picked)}
+                    aria-label={`${picked.name}でスコアアタックを開始する`}
+                    className="tut-highlight font-dot mt-3 min-h-[56px] w-full rounded-2xl text-[19px] text-[#2a1c00]"
+                    style={{ background: "linear-gradient(180deg,#ffe98a,#f4b92f)" }}
+                  >
+                    スコアアタック開始！
+                  </button>
+                </div>
+              )}
+
+              {monsters.length === 0 ? (
+                <p className="mt-4 text-center text-[14px] text-[#9fb2d8]">
+                  「{search}」に合うカードはないよ。
+                </p>
+              ) : (
+                <div className="mt-3 grid grid-cols-3 gap-2.5 pb-2 sm:grid-cols-4 lg:grid-cols-6">
+                  {monsters.map((card) => {
+                    const selected = card.id === pickedId;
+                    const color = ELEMENT_COLORS[card.elementId] ?? "#94a3b8";
+                    const species = card.appearance.species ?? undefined;
+                    return (
+                      <button
+                        key={card.id}
+                        type="button"
+                        onClick={() => setPickedId(card.id)}
+                        aria-label={`${card.name}を選ぶ。HP${card.hp}、こうげき${card.atk}、すばやさ${card.spd}`}
+                        aria-pressed={selected}
+                        className="block w-full rounded-2xl text-left"
+                        style={
+                          selected
+                            ? { boxShadow: "0 0 0 3px #ffd76a, 0 0 22px rgba(255,215,106,0.75)" }
+                            : undefined
+                        }
+                      >
+                        <span
+                          className="relative block w-full overflow-hidden rounded-2xl"
+                          style={{
+                            aspectRatio: "5 / 7",
+                            background: `linear-gradient(180deg, ${color}55, rgba(8,12,30,0.95))`,
+                            border: `1.5px solid ${selected ? "#ffd76a" : "#26336b"}`,
+                          }}
+                        >
+                          {card.artUrl ? (
+                            <img
+                              src={card.artUrl}
+                              alt=""
+                              aria-hidden="true"
+                              className="absolute inset-0 h-full w-full object-cover"
+                              style={{ imageRendering: "pixelated" }}
+                              loading="lazy"
+                            />
+                          ) : (
+                            <span aria-hidden="true" className="font-dot absolute inset-0 flex items-center justify-center text-[30px] text-white/70">
+                              {card.name.slice(0, 1)}
+                            </span>
+                          )}
+                          <span
+                            className="font-dot absolute right-1 top-1 rounded px-1.5 py-0.5 text-[10.5px] font-bold text-white"
+                            style={{ background: "rgba(0,0,0,0.65)" }}
+                          >
+                            {RARITY_LABEL[card.rarity] ?? card.rarity}
+                          </span>
+                          <span
+                            className="font-dot absolute inset-x-0 bottom-0 truncate px-1.5 py-1 text-center text-[12px] text-white"
+                            style={{
+                              background: "linear-gradient(180deg, transparent, rgba(0,0,0,0.88))",
+                              textShadow: "0 2px 0 rgba(0,0,0,0.8)",
+                            }}
+                          >
+                            {card.name}
+                          </span>
+                        </span>
+                        <span className="mt-1 block text-center text-[11px] leading-snug text-[#9fb2d8]">
+                          <span
+                            className="font-dot inline-block rounded-full px-1.5 py-px text-[10.5px] font-bold text-white"
+                            style={{ background: `${color}33`, border: `1px solid ${color}` }}
+                          >
+                            {ELEMENT_NAMES[card.elementId] ?? card.elementId}
+                          </span>{" "}
+                          HP{card.hp}・攻{card.atk}・速{card.spd}
+                          <br />
+                          <span style={{ color: isHealSkill(card.skill1Name) ? "#a3e635" : "#fb923c" }}>
+                            {card.skill1Name} {skillPowerLabel(card.skill1Name, card.skill1Power, species)} {skillMarkTextFor(card.skill1Name, species)}
+                          </span>
+                          <br />
+                          <span style={{ color: isHealSkill(card.skill2Name) ? "#a3e635" : "#fb923c" }}>
+                            {card.skill2Name} {skillPowerLabel(card.skill2Name, card.skill2Power, species)} {skillMarkTextFor(card.skill2Name, species)}
+                          </span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 }

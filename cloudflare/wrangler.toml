@@ -29,8 +29,8 @@ ALLOWED_ORIGINS = "https://mirain11066-svg.github.io,http://localhost:8787,http:
 # illustration files the Worker fetches + caches in R2.
 ART_REPO = "mirain11066-svg/name-dot-arena"
 # Workers AI models (change here, no code edit needed).
-AI_TEXT_MODEL = "@cf/meta/llama-3.1-8b-instruct-fast"
-AI_IMAGE_MODEL = "@cf/black-forest-labs/flux-1-schnell"
+AI_TEXT_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+AI_IMAGE_MODEL = "@cf/black-forest-labs/flux-2-klein-4b"
 
 # D1: personal saves (per-device tables) + shared tables
 # (canonical registry, art box, online matches, score

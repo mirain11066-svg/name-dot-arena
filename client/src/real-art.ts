@@ -183,7 +183,9 @@ const FORM_WORDS: Record<string, string> = {
 // below is what guarantees the dot look; this wording just
 // steers the subject and palette.
 const DOT_LEAD =
-  "16-bit retro JRPG pixel art, visible square pixels, limited color palette, dithering shading, crisp dot art like a classic monster-collecting RPG illustration, not photorealistic, not a photograph, not painterly, not 3D render.";
+  "Ultra-detailed 16-bit retro JRPG pixel art with a very high dot density, visible square pixels, limited color palette, fine dithering shading, crisp dot art like a classic monster-collecting RPG illustration, not photorealistic, not a photograph, not painterly, not 3D render, not smooth vector art.";
+const DOT_COMPOSITION =
+  "Composition: one single character, large and centered in a vertical portrait scene, whole body visible, the entire head and face fully inside the picture with clear margin above the head, face clearly visible and looking toward the viewer, nothing cropped by any edge.";
 const DOT_TAIL =
   "One single full-bleed vertical scene filling the whole picture edge to edge, fully opaque, vibrant colors, no text, no letters, no numbers, no logos, no watermark, no border, no frame, no empty margins.";
 
@@ -204,6 +206,7 @@ function artPrompt(card: Card): string {
     `The character is ${form}, the one and only being summoned by the Japanese name "${card.name}" (title: ${card.epithet}), with ${element} power, standing in a rich place that fits the character.`,
     "Read the meaning, sound and mood of that name and let the character's design express it.",
     `Body and costume colors: main ${a.primary}, secondary ${a.secondary}, accent ${a.accent}, hair or mane ${a.hair}, skin or body highlight ${a.skin}.`,
+    DOT_COMPOSITION,
     "Draw exactly one character, appearing once only: no mirrored copies, no tiled or repeated patterns, no stacked panels, no split screens, and no reflection of the character above or below.",
     DOT_TAIL,
   ].join(" ");
@@ -254,14 +257,17 @@ async function generateOnce(card: Card): Promise<string> {
   return dataUrl;
 }
 
-// Turns a free-service picture into real dot art: crop the
-// drawn frame border and the signature strip, shrink to a
-// 160×224 dot grid, posterise + saturate the colours, then
-// upscale nearest-neighbour to 640×896 so every dot stays a
-// crisp square. PNG, because JPEG would blur the dots back
+// Turns a free-service picture into real dot art: trim the
+// drawn frame border, crop to the card's 5:7 portrait
+// (never squash a square picture into a portrait grid —
+// that stretched every character), shrink to a 256×358
+// dot grid, posterise + saturate the colours, then upscale
+// nearest-neighbour ×3 to 768×1074 so every dot stays a
+// crisp square at the same fine density as the Muse
+// generation. WebP, because JPEG would blur the dots back
 // into a photograph.
-const DOT_GRID_W = 160;
-const DOT_GRID_H = 224;
+const DOT_GRID_W = 256;
+const DOT_GRID_H = 358;
 
 export async function dotifyBlob(blob: Blob): Promise<string> {
   const bitmap = await createImageBitmap(blob);
@@ -273,10 +279,25 @@ export async function dotifyBlob(blob: Blob): Promise<string> {
     throw new ArtWaitError(10);
   }
   try {
-    const sx = Math.floor(bitmap.width * 0.055);
-    const sy = Math.floor(bitmap.height * 0.04);
-    const sw = Math.floor(bitmap.width * 0.89);
-    const sh = Math.floor(bitmap.height * 0.89);
+    // Gentle border trim first (the prompt asks for margin
+    // above the head, so a heavy crop would cut faces),
+    // then centre-crop to the card aspect: horizontally
+    // centred, vertically biased toward the top third
+    // where the face sits.
+    let sx = Math.floor(bitmap.width * 0.02);
+    let sy = Math.floor(bitmap.height * 0.015);
+    let sw = Math.floor(bitmap.width * 0.96);
+    let sh = Math.floor(bitmap.height * 0.96);
+    const targetAspect = DOT_GRID_W / DOT_GRID_H;
+    if (sw / sh > targetAspect) {
+      const w = Math.floor(sh * targetAspect);
+      sx += Math.floor((sw - w) / 2);
+      sw = w;
+    } else if (sw / sh < targetAspect) {
+      const h = Math.floor(sw / targetAspect);
+      sy += Math.floor((sh - h) * 0.22);
+      sh = h;
+    }
     const small = document.createElement("canvas");
     small.width = DOT_GRID_W;
     small.height = DOT_GRID_H;
@@ -308,13 +329,13 @@ export async function dotifyBlob(blob: Blob): Promise<string> {
     }
     sg.putImageData(pixels, 0, 0);
     const out = document.createElement("canvas");
-    out.width = 640;
-    out.height = 896;
+    out.width = DOT_GRID_W * 3;
+    out.height = DOT_GRID_H * 3;
     const og = out.getContext("2d");
     if (!og) throw new ArtWaitError(5);
     og.imageSmoothingEnabled = false;
     og.drawImage(small, 0, 0, out.width, out.height);
-    // Storage: WebP at the card's proper size (640x896)
+    // Storage: WebP at the card's proper size (768x1074)
     // instead of a multi-MB PNG; PNG only where WebP
     // encoding is unavailable. One canonical copy per name
     // is kept server-side, deduped by hash.
@@ -641,10 +662,11 @@ export async function ensureIllustration(card: Card): Promise<Card> {
   // same picture.
   //
   // Standalone server priority after the art box:
-  //   1. Pollinations called directly from this device
+  //   1. Cloudflare Workers AI FLUX on the server (stage
+  //      "cloudflare") — same portrait prompt and quality
+  //      as the Muse generation.
+  //   2. Pollinations called directly from this device
   //      (clientGenerate) — per-player IP, not the server's.
-  //   2. Cloudflare Workers AI on the server (stage
-  //      "cloudflare", server-side env credentials).
   //   3. AI Horde from this device, then the server's last
   //      stage (AI Horde, then server-side Pollinations).
   // Exhausted everywhere = throw and let the summon wait /
@@ -687,15 +709,22 @@ export async function ensureIllustration(card: Card): Promise<Card> {
       const finished = await finishServerArt(data);
       if (finished) return finished;
       if (data.clientGenerate) {
+        // Workers AI FLUX on the server first: it answers
+        // the same portrait prompt as the Muse generation,
+        // so Pages art matches the space's quality and
+        // framing. The device free service (painterly model
+        // + dotify) is the fallback when the Workers AI
+        // daily quota is spent, then AI Horde, then the
+        // server's last stage.
+        const cf = await finishServerArt(
+          await api.generateCardArt({ id: card.id, stage: "cloudflare" }),
+        );
+        if (cf) return cf;
         try {
           return await storeDeviceArt(await generateViaDeviceFree(card));
         } catch (e) {
           lastError = e;
         }
-        const cf = await finishServerArt(
-          await api.generateCardArt({ id: card.id, stage: "cloudflare" }),
-        );
-        if (cf) return cf;
         try {
           return await storeDeviceArt(await generateViaAiHorde(card));
         } catch (e) {

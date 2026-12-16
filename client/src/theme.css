@@ -4911,6 +4911,18 @@ html, body {
     animation-iteration-count: infinite !important;
   }
 }
+/* Tutorial arrows + damage floats (2026-12-16 rebuild):
+   the labelled arrow bounces toward the control to tap,
+   and practice-battle damage numbers rise and fade. */
+@keyframes tut-arrow-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(7px); }
+}
+@keyframes tut-float-rise {
+  0% { opacity: 0; transform: translate(-50%, 10px) scale(0.8); }
+  18% { opacity: 1; transform: translate(-50%, 0) scale(1.12); }
+  100% { opacity: 0; transform: translate(-50%, -34px) scale(1); }
+}
 
 /* ---- PC summon result, rebuilt (player screenshot
    2026-12-16, GitHub Pages): the card column was budgeted

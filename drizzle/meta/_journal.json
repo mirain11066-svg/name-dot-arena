@@ -232,6 +232,13 @@
       "when": 1797356641670,
       "tag": "0033_add_score_attack",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "6",
+      "when": 1797404556635,
+      "tag": "0034_add_ai_designed_flag",
+      "breakpoints": true
     }
   ]
 }
