@@ -76,14 +76,15 @@ export function kibaCard(name: string): GeneratedCard {
 }
 export const HINATA_NAMES = ["日向ヒナタ", "ヒナタ", "ひゅうがひなた", "ひゅうが ひなた", "Hinata Hyuga", "Hinata"];
 export function hinataCard(name: string): GeneratedCard {
-  // 日向ヒナタ (fixed SP, player re-spec 2026-12-10): 二つ名
-  // 日向家の長女, バトル, HP 450 (pinned in
-  // remapHpForBalance), こうげき 35, すばやさ 40. Ability
-  // 白眼： her moves ignore the foe's evasion effects
-  // (battle.tsx's jjk4EvasionIgnored / sure-hit). わざ2
-  // 八卦掌・回天 sweeps the whole foe side and cuts the
-  // damage she takes by 20% for that round (kaitenGuardRound).
-  return extraFixedCard(name, { epithet: "日向家の長女", classId: "hero", elementId: "battle", subElementId: null, hp: 450, atk: 35, spd: 40, form: "humanoid", species: "hinata", skin: "#ffe0d0", hair: "#26355e", primary: "#bcd2e8", secondary: "#ffffff", accent: "#bcd2e8", s1: ["八卦六十四掌", 180, "battle"], d1: "八卦六十四掌で敵1体を打つ。30%で相手をすくみにする。", s2: ["八卦掌・回天", 100, "battle"], d2: "回転の掌撃で敵全体を打つ。このターンの間、このカードの被ダメを20%軽減する。", ab: ["白眼", "自分のわざは、相手のよける効果を無視する。"] });
+  // 日向ヒナタ (fixed SR, player spec 2026-12-16): 二つ名
+  // 一途な白眼のくノ一, バトル/ラブリー, HP 880 (pinned),
+  // こうげき 33, すばやさ 38. Ability 白眼: 20% chance to
+  // read an incoming attack and halve its damage
+  // (battle.tsx damage paths). 柔歩双獅拳 drains 10% of
+  // damage dealt; 守護八卦六十四掌 sweeps the whole foe
+  // side at close range (CT1) and cuts her whole side's
+  // taken damage by 20% for that round.
+  return extraFixedCard("日向ヒナタ", { epithet: "一途な白眼のくノ一", classId: "hero", elementId: "battle", subElementId: "lovely", hp: 880, atk: 33, spd: 38, form: "humanoid", species: "hinata", skin: "#ffe0d0", hair: "#26355e", primary: "#bcd2e8", secondary: "#ffffff", accent: "#bcd2e8", s1: ["柔歩双獅拳", 220, "battle"], d1: "両手に獅子の形のチャクラを集中させ、近距離から相手1体を攻撃する。与えたダメージの10%分、自分のHPを回復する。", s2: ["守護八卦六十四掌", 130, "battle"], d2: "素早い掌打で近距離の敵全体を攻撃する。このターン中、味方全体の被ダメを20%軽減する。使った後は1ターン使えない。", ab: ["白眼", "攻撃を受けた時、20%の確率で見切って被ダメを50%軽減する。"] });
 }
 export const KOTATSU_NAMES = ["環古達", "たまきこたつ", "たまき こたつ", "タマキ・コタツ", "Tamaki Kotatsu", "Kotatsu Tamaki"];
 export function kotatsuCard(name: string): GeneratedCard {

@@ -1595,6 +1595,7 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   if (species === "chocho" || species === "chocho-butterfly") return "sr";
   if (species === "ino") return "sr";
   if (species === "neji") return "sr";
+  if (species === "hinata") return "sr";
   const s = strengthScore(c);
   if (c.classId === "item") return s >= 430 ? "sr" : "rare";
   if (s >= 625) return "splr"; // LR

@@ -6280,6 +6280,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "chocho-butterfly" && skillName === "蝶モード・超爆発") return 2;
   if (species === "ino" && skillName === "忍法・心乱身の術") return 2;
   if (species === "neji" && skillName === "八卦掌回天") return 1;
+  if (species === "hinata" && skillName === "守護八卦六十四掌") return 1;
   return skillCooldownTurns(skillName);
 }
 
@@ -6333,6 +6334,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "chocho-butterfly" && skillName === "蝶モード・超爆発") return "遠";
   if (species === "ino" && (skillName === "心転身の術" || skillName === "忍法・心乱身の術")) return "遠";
   if (species === "neji" && (skillName === "柔拳法・八卦六十四掌" || skillName === "八卦掌回天")) return "近";
+  if (species === "hinata" && (skillName === "柔歩双獅拳" || skillName === "守護八卦六十四掌")) return "近";
   if (species === "minato" && (skillName === "光輪冷菓発起旋毛自来也双式ノ丸" || skillName === "飛雷神・二の段")) return "近";
   if (species === "jiraiya" && skillName === "螺旋丸") return "近";
   if (species === "jiraiya" && skillName === "火遁・蝦蟇油炎弾") return "遠";
@@ -8610,9 +8612,9 @@ const ALL_TARGET_SKILL_NAMES = new Set([
   // じゅうそうびポーキー: とても臭いガス (遠・全体).
   "とても臭いガス",
 
-  // 日向ヒナタ's 八卦掌・回天 (fixed SP, player spec
-  // 2026-12-10) sweeps the whole foe side.
-  "八卦掌・回天",
+  // 日向ヒナタ's 守護八卦六十四掌 (fixed SR, player spec
+  // 2026-12-16) sweeps the whole foe side.
+  "守護八卦六十四掌",
   // ふんか / ばくおんぱ sweep the whole foe side for every user
   // (their descriptions say 敵全体; they were missing here, so
   // they landed on one target only).
@@ -9101,6 +9103,8 @@ export const SKILL_RUBY: Record<string, string> = {
   "白眼": "びゃくがん",
   "柔拳法・八卦六十四掌": "じゅうけんぽう・はっけろくじゅうよんしょう",
   "八卦掌回天": "はっけしょうかいてん",
+  "柔歩双獅拳": "じゅうほそうしけん",
+  "守護八卦六十四掌": "しゅごはっけろくじゅうよんしょう",
 };
 // Card-name ruby readings (player spec 2026-12-16).
 export const NAME_RUBY: Record<string, string> = {
@@ -9110,6 +9114,7 @@ export const NAME_RUBY: Record<string, string> = {
   "超蝶": "ちょうちょう",
   "山中いの": "やまなか いの",
   "日向ネジ": "ひゅうが ねじ",
+  "日向ヒナタ": "ひゅうが ひなた",
   "千手柱間": "せんじゅ はしらま",
   "千手扉間": "せんじゅ とびらま",
   "干柿鬼鮫": "ほしがき きさめ",
