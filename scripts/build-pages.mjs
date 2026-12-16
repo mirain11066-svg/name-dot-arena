@@ -12,7 +12,9 @@
 // file's shard number. With no artBase they fall back to a
 // relative "art/<file>" (e.g. the standalone server's /art).
 
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync,
+} from "node:fs";
 import { basename, join } from "node:path";
 import tailwind from "bun-plugin-tailwind";
 
@@ -21,6 +23,21 @@ await import("./unpack-large.mjs");
 
 const ROOT = join(import.meta.dir, "..");
 const DIST = join(ROOT, "dist");
+
+// Embedded UI art: embedded-art/<name>.<ext>.b64 in the repo
+// (the snapshot push only carries UTF-8 text, so binaries
+// travel base64-encoded, like battle.tsx.gz.b64). Keyed by
+// file stem so an import of avatar-m50.png resolves to the
+// embedded avatar-m50.webp.
+const EMBEDDED_DIR = join(ROOT, "embedded-art");
+const EMBEDDED_ART = new Map();
+if (existsSync(EMBEDDED_DIR)) {
+  for (const entry of readdirSync(EMBEDDED_DIR)) {
+    if (!entry.endsWith(".b64")) continue;
+    const file = entry.slice(0, -".b64".length);
+    EMBEDDED_ART.set(file.replace(/\.[^.]+$/, ""), file);
+  }
+}
 
 const aliasPlugin = {
   name: "nda-standalone",
@@ -40,12 +57,27 @@ const aliasPlugin = {
     // at runtime. The shard function must match artShard in
     // client/src/nda-config.ts and scripts/art-pack.mjs in the
     // Muse space (sum of char codes % 2).
+    //
+    // Exception: files in embedded-art/ (base64 text in the
+    // repo, decoded into dist/embedded-art/ below) ship with
+    // the Pages site itself. This covers UI art added after
+    // the current art pack was issued — the avatar types
+    // m31-m50 / f31-f50 (2026-12-16) — without re-issuing the
+    // ~1.7GB pack or touching the art-0 / art-1 branches.
+    // Card art and audio still come from artBase / jsDelivr.
     build.onResolve({ filter: /\.(webp|png|jpe?g|gif|mp3|ogg|wav)$/ }, (args) => ({
       path: args.path,
       namespace: "nda-asset",
     }));
     build.onLoad({ filter: /.*/, namespace: "nda-asset" }, (args) => {
       const file = basename(args.path);
+      const embedded = EMBEDDED_ART.get(file.replace(/\.[^.]+$/, ""));
+      if (embedded) {
+        return {
+          contents: `export default ${JSON.stringify(`./embedded-art/${embedded}`)};`,
+          loader: "js",
+        };
+      }
       let sum = 0;
       for (let i = 0; i < file.length; i++) sum += file.charCodeAt(i);
       const shard = sum % 2;
@@ -92,6 +124,17 @@ html = html
   );
 writeFileSync(join(DIST, "index.html"), html);
 cpSync(join(ROOT, "public/config.js"), join(DIST, "config.js"));
+
+// Decode the embedded UI art into dist/embedded-art/ (see
+// EMBEDDED_ART above). Everything else stays on artBase.
+if (EMBEDDED_ART.size) {
+  mkdirSync(join(DIST, "embedded-art"), { recursive: true });
+  for (const file of EMBEDDED_ART.values()) {
+    const b64 = readFileSync(join(EMBEDDED_DIR, `${file}.b64`), "utf8");
+    writeFileSync(join(DIST, "embedded-art", file), Buffer.from(b64, "base64"));
+  }
+  console.log(`embedded art: ${EMBEDDED_ART.size} files -> dist/embedded-art/`);
+}
 
 // Art/audio is deliberately NOT copied into dist/: it is served
 // from the art branches via jsDelivr (config.js artBase), which
