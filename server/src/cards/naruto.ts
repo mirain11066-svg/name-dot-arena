@@ -252,7 +252,7 @@ export const KONAN_NAMES = ["小南", "Konan"];
 export function konanCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "天使", classId: "mage", elementId: "wind", subElementId: "light", hp: 162, atk: 29, spd: 28, form: "humanoid", species: "konan", skin: "#ffe0d0", hair: "#5a7fd9", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["紙分身", 230, "wind"], s2: ["神の紙者の術", 270, "light"] });
 }
-export const PAIN_NAMES = ["ペイン", "Pain"];
+export const PAIN_NAMES = ["ペイン", "ぺいん", "天道ペイン", "Pain"];
 export function painCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "神", classId: "hero", elementId: "dark", subElementId: "normal", hp: 175, atk: 35, spd: 29, form: "humanoid", species: "pain", skin: "#ffe0d0", hair: "#e8862a", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["神羅天征", 280, "dark"], s2: ["地爆天星", 290, "dark"] });
 }
@@ -389,9 +389,15 @@ export const IZUNA_NAMES = ["うちはイズナ", "イズナ", "Izuna Uchiha", "
 export function izunaCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "マダラの弟", classId: "hero", elementId: "dark", subElementId: "flame", hp: 172, atk: 31, spd: 30, form: "humanoid", species: "izuna", skin: "#ffe0d0", hair: "#1a1a22", primary: "#2a2f4a", secondary: "#ffffff", accent: "#2a2f4a", s1: ["万華鏡写輪眼", 250, "dark"], s2: ["火遁・火龍炎弾", 240, "flame"] });
 }
-export const KONOHAMARU_NAMES = ["猿飛木ノ葉丸", "木ノ葉丸", "Konohamaru Sarutobi", "Konohamaru"];
+export const KONOHAMARU_NAMES = ["猿飛木ノ葉丸", "さるとびこのはまる", "木ノ葉丸", "Konohamaru Sarutobi", "Konohamaru"];
 export function konohamaruCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "火影の孫", classId: "hero", elementId: "brave", subElementId: "flame", hp: 150, atk: 25, spd: 28, form: "humanoid", species: "konohamaru", skin: "#ffe0d0", hair: "#2a2018", primary: "#2a4d9b", secondary: "#ffffff", accent: "#2a4d9b", s1: ["螺旋丸", 230, "battle"], s2: ["灰積焼", 220, "flame"] });
+  // 猿飛木ノ葉丸 (fixed SR, player spec 2026-12-16): 二つ名
+  // 三代目火影の孫, ファイア, HP 900 (pinned), こうげき 35,
+  // すばやさ 36. Ability 火影への憧れ: +20% damage vs a
+  // higher-rarity foe (battle.tsx calcDamage). 螺旋丸
+  // （近・単・バトル, 230); 火遁・豪炎の術 （遠・全体・
+  // ファイア, 120).
+  return extraFixedCard("猿飛木ノ葉丸", { epithet: "三代目火影の孫", classId: "hero", elementId: "flame", subElementId: null, hp: 900, atk: 35, spd: 36, form: "humanoid", species: "konohamaru", skin: "#ffe0d0", hair: "#5a4632", primary: "#7a8a5a", secondary: "#ffffff", accent: "#2a6a8a", s1: ["螺旋丸", 230, "battle"], d1: "チャクラを圧縮して作り出した螺旋丸を、近距離から相手1体に叩き込む。", s2: ["火遁・豪炎の術", 120, "flame"], d2: "口から炎を吐き出し、遠距離から敵全体を焼き払う。", ab: ["火影への憧れ", "自分よりレアリティが高い相手を攻撃する時、与えるダメージが20%上昇する。"] });
 }
 export const MOEGI_NAMES = ["風祭モエギ", "モエギ", "Moegi Kazamatsuri", "Moegi"];
 export function moegiCard(name: string): GeneratedCard {

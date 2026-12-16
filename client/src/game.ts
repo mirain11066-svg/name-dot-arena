@@ -6309,6 +6309,8 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "shikamaru" && (skillName === "影真似の術" || skillName === "影首縛りの術")) return "遠";
   if (species === "kurenai" && (skillName === "魔幻・樹縛殺" || skillName === "霞幻術")) return "遠";
   if (species === "asuma" && (skillName === "風遁・風塵の術" || skillName === "灰積焼")) return "遠";
+  if (species === "konohamaru" && skillName === "螺旋丸") return "近";
+  if (species === "konohamaru" && skillName === "火遁・豪炎の術") return "遠";
   if (species === "minato" && (skillName === "光輪冷菓発起旋毛自来也双式ノ丸" || skillName === "飛雷神・二の段")) return "近";
   if (species === "jiraiya" && skillName === "螺旋丸") return "近";
   if (species === "jiraiya" && skillName === "火遁・蝦蟇油炎弾") return "遠";
@@ -6318,6 +6320,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
 }
 
 const ALL_TARGET_SKILL_NAMES = new Set([
+  "火遁・豪炎の術",
   "灰積焼",
   "霞幻術",
   "九尾の咆哮",
@@ -9033,6 +9036,8 @@ export const SKILL_RUBY: Record<string, string> = {
   "チャクラ刀": "チャクラとう",
   "風遁・風塵の術": "ふうとん・ふうじんのじゅつ",
   "灰積焼": "はいせきしょう",
+  "火影への憧れ": "ほかげへのあこがれ",
+  "火遁・豪炎の術": "かとん・ごうえんのじゅつ",
 };
 // Card-name ruby readings (player spec 2026-12-16).
 export const NAME_RUBY: Record<string, string> = {
@@ -9047,6 +9052,7 @@ export const NAME_RUBY: Record<string, string> = {
   "うちはサスケ（呪印状態2）": "うちは さすけ（じゅいんじょうたいツー）",
   "夕日紅": "ゆうひ くれない",
   "猿飛アスマ": "さるとび アスマ",
+  "猿飛木ノ葉丸": "さるとび このはまる",
 };
 export function nameRubyOf(name: string): string | null {
   return NAME_RUBY[name] ?? null;
