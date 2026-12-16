@@ -59,7 +59,7 @@ export const profile = sqliteTable("profile", {
   rankLosses: integer("rank_losses").notNull().default(0),
   rankStreak: integer("rank_streak").notNull().default(0),
   // The player's own in-game name and chosen avatar type
-  // (avatar-m01..m30 / f01..f30 artwork in the client),
+  // (avatar-m01..m50 / f01..f50 artwork in the client),
   // decided on first launch — name first, then avatar —
   // and changeable any time from the top bar. Null until
   // the player has set them up.

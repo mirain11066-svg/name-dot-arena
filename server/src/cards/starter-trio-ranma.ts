@@ -3,8 +3,8 @@
 // カードデータ（作品別ファイル。旧 generate.ts L6460-L6540）。
 // 対戦・召喚では generate.ts が全作品ファイルを読み込むため、
 // この作品のカードも常に対戦に反映される。
-import { extraFixedCard, sceneForElement } from "../card-core";
-import type { BodyForm, ExtraCfg, GeneratedCard } from "../card-core";
+import { extraFixedCard } from "../card-core";
+import type { GeneratedCard } from "../card-core";
 
 // ---- ポムケン / ミオリー / ハブロウ と らんま1/2 -------------------------
 // Fixed SP cards with generated full-card art (species keys pomuken,

@@ -6,330 +6,406 @@
 // 対戦・召喚では常に全作品が読み込まれるため、どの作品の
 // カードも対戦に反映される。
 export * from "./card-core";
-import { CLASSES, CLOTHS, ELEMENTS, ELEMENT_COLORS, ELEMENT_EPITHETS, ELEMENT_SKILLS, EYES, HAIRS,
-  NEUTRAL_EPITHETS, RARITY_MULT, SKINS, clampHp, formForName, hashName, mulberry32, pick,
-  remapRawHp, rollRarity, scalePinnedHp, sceneForElement, sushiKindForName } from "./card-core";
-import { AIPOM_NAMES, AMBIPOM_NAMES, AMPHAROS_NAMES, ARIADOS_NAMES, AZUMARILL_NAMES, BAYLEEF_NAMES,
-  BELLOSSOM_NAMES, BLASTOISE_NAMES, BLISSEY_NAMES, CELEBI_NAMES, CHARIZARD_NAMES, CHARMANDER_NAMES,
-  CHARMELEON_NAMES, CHIKORITA_NAMES, CHINCHOU_NAMES, CLEFFA_NAMES, CORSOLA_NAMES, CROBAT_NAMES,
-  CROCONAW_NAMES, CYNDAQUIL_NAMES, DELIBIRD_NAMES, DONPHAN_NAMES, DUDUNSPARCE_NAMES,
-  DUNSPARCE_NAMES, ELEKID_NAMES, ENTEI_NAMES, ESPEON_NAMES, FARIGIRAF_NAMES, FERALIGATR_NAMES,
-  FLAAFFY_NAMES, FORRETRESS_NAMES, FURRET_NAMES, GCORSOLA_NAMES, GIRAFARIG_NAMES, GLIGAR_NAMES,
-  GLISCOR_NAMES, GRANBULL_NAMES, GSLOWKING_NAMES, HERACROSS_NAMES, HITMONTOP_NAMES,
-  HONCHKROW_NAMES, HOOH_NAMES, HOOTHOOT_NAMES, HOPPIP_NAMES, HOUNDOOM_NAMES, HOUNDOUR_NAMES,
-  HQWILFISH_NAMES, HSNEASEL_NAMES, IGGLYBUFF_NAMES, IVYSAUR_NAMES, JUMPLUFF_NAMES, KINGDRA_NAMES,
-  LANTURN_NAMES, LARVITAR_NAMES, LEDIAN_NAMES, LEDYBA_NAMES, LUGIA_NAMES, MAGBY_NAMES,
-  MAGCARGO_NAMES, MAMOSWINE_NAMES, MANTINE_NAMES, MAREEP_NAMES, MARILL_NAMES, MEGANIUM_NAMES,
-  MILTANK_NAMES, MISDREAVUS_NAMES, MISMAGIUS_NAMES, MURKROW_NAMES, NATU_NAMES, NOCTOWL_NAMES,
-  OCTILLERY_NAMES, OVERQWIL_NAMES, PHANPY_NAMES, PICHU_NAMES, PILOSWINE_NAMES, PINECO_NAMES,
-  POLITOED_NAMES, PORYGON2_NAMES, PORYGONZ_NAMES, PUPITAR_NAMES, PWOOPER_NAMES, QUAGSIRE_NAMES,
-  QUILAVA_NAMES, QWILFISH_NAMES, RAIKOU_NAMES, REMORAID_NAMES, SCIZOR_NAMES, SENTRET_NAMES,
-  SHUCKLE_NAMES, SKARMORY_NAMES, SKIPLOOM_NAMES, SLOWKING_NAMES, SLUGMA_NAMES, SMEARGLE_NAMES,
-  SMOOCHUM_NAMES, SNEASEL_NAMES, SNUBBULL_NAMES, SPINARAK_NAMES, SQUIRTLE_NAMES, STANTLER_NAMES,
-  SUDOWOODO_NAMES, SUICUNE_NAMES, SUNFLORA_NAMES, SUNKERN_NAMES, SWINUB_NAMES, TEDDIURSA_NAMES,
-  TOGEKISS_NAMES, TOGEPI_NAMES, TOGETIC_NAMES, TOTODILE_NAMES, TYPHLOSION_NAMES, TYRANITAR_NAMES,
-  TYROGUE_NAMES, UMBREON_NAMES, UNOWN_NAMES, URSALUNA_NAMES, URSARING_NAMES, VENUSAUR_NAMES,
-  WARTORTLE_NAMES, WEAVILE_NAMES, WOBBUFFET_NAMES, WOOPER_NAMES, WYRDEER_NAMES, XATU_NAMES,
-  YANMA_NAMES, YANMEGA_NAMES, bayleefCard, blastoiseCard, bulbasaurCard, charizardCard,
-  charmanderCard, charmeleonCard, chikoritaCard, croconawCard, cyndaquilCard, feraligatrCard,
-  furretCard, hoothootCard, ivysaurCard, ledybaCard, meganiumCard, noctowlCard, pikachuCard,
-  quilavaCard, satoshiCard, sentretCard, squirtleCard, totodileCard, typhlosionCard, venusaurCard,
-  wartortleCard } from "./cards/pokemon";
-import { aipomCard, ambipomCard, ampharosCard, ariadosCard, azumarillCard, bellossomCard,
-  chinchouCard, cleffaCard, crobatCard, flaaffyCard, hoppipCard, igglybuffCard, jumpluffCard,
-  lanturnCard, ledianCard, mareepCard, marillCard, natuCard, pichuCard, politoedCard, skiploomCard,
-  spinarakCard, sudowoodoCard, sunfloraCard, sunkernCard, togekissCard, togepiCard, togeticCard,
-  xatuCard } from "./cards/pokemon-2";
-import { dudunsparceCard, dunsparceCard, espeonCard, farigirafCard, forretressCard, girafarigCard,
-  gligarCard, gliscorCard, granbullCard, gslowkingCard, honchkrowCard, hqwilfishCard,
-  misdreavusCard, mismagiusCard, murkrowCard, overqwilCard, pinecoCard, pwooperCard, quagsireCard,
-  qwilfishCard, scizorCard, slowkingCard, snubbullCard, umbreonCard, unownCard, wobbuffetCard,
-  wooperCard, yanmaCard, yanmegaCard } from "./cards/pokemon-3";
-import { corsolaCard, delibirdCard, donphanCard, gcorsolaCard, heracrossCard, houndoomCard,
-  houndourCard, hsneaselCard, kingdraCard, magcargoCard, mamoswineCard, mantineCard, octilleryCard,
-  phanpyCard, piloswineCard, porygon2Card, porygonzCard, remoraidCard, shuckleCard, skarmoryCard,
-  slugmaCard, sneaselCard, stantlerCard, swinubCard, teddiursaCard, ursalunaCard, ursaringCard,
-  weavileCard, wyrdeerCard } from "./cards/pokemon-4";
-import { GONAISHIN_NAMES, MATEO_NAMES, blisseyCard, celebiCard, elekidCard, enteiCard,
-  gonaishinCard, hitmontopCard, hoohCard, larvitarCard, lugiaCard, magbyCard, mateoCard,
-  miltankCard, pupitarCard, raikouCard, smeargleCard, smoochumCard, suicuneCard, tyranitarCard,
-  tyrogueCard } from "./cards/pokemon-5";
-import { AKANE_NAMES, GENMA_NAMES, HABUROU_NAMES, HAPPOSAI_NAMES, MIORI_NAMES, MOUSSE_NAMES,
-  POMUKEN_NAMES, RANMAONNA_NAMES, RANMA_NAMES, RYOGA_NAMES, SHAMPOO_NAMES, TATEWAKI_NAMES,
-  UKYO_NAMES, akaneCard, genmaCard, haburouCard, happosaiCard, mioriCard, mousseCard, pomukenCard,
-  ranmaCard, ranmaonnaCard, ryogaCard, shampooCard, tatewakiCard, ukyoCard } from "./cards/starter-trio-ranma";
-import { MARINA_NAMES, NAOKI_NAMES, SHIZUKA_NAMES, TAKOPI_NAMES, marinaCard, naokiCard,
-  shizukaCard, takopiCard } from "./cards/takopi";
-import { ATOMIC_NAMES, BANG_NAMES, FUBUKI_NAMES, GAROU_NAMES, GENOS_NAMES, MUMEN_NAMES,
-  OPMKING_NAMES, TATSUMAKI_NAMES, atomicCard, bangCard, fubukiCard, garouCard, genosCard,
-  mumenCard, opmKingCard, tatsumakiCard } from "./cards/onepunchman";
-import { ASUKA_NAMES, EVA01_NAMES, EVA02_NAMES, GENDO_NAMES, KAWORU_NAMES, MISATO_NAMES, REI_NAMES,
-  SHINJI_NAMES, asukaCard, eva01Card, eva02Card, gendoCard, kaworuCard, misatoCard, reiCard,
-  shinjiCard } from "./cards/evangelion";
-import { HOUSHOU_NAMES, KIZUNAAI_NAMES, KORONE_NAMES, MIKO_NAMES, MITO_NAMES, PEKORA_NAMES,
-  SHIRAKAMI_NAMES, SUISEI_NAMES, houshouCard, kizunaaiCard, koroneCard, mikoCard, mitoCard,
-  pekoraCard, shirakamiCard, suiseiCard } from "./cards/vtuber";
-import { HIDEYOSHI_NAMES, JACQUES_NAMES, JUBEI_NAMES, KAEDE_NAMES, NOBUNAGA_NAMES,
-  SAMANOSUKE_NAMES, hideyoshiCard, jacquesCard, jubeiCard, kaedeCard, nobunagaCard, samanosukeCard } from "./cards/onimusha";
-import { FATALIS_NAMES, NARGACUGA_NAMES, RATHALOS_NAMES, RATHIAN_NAMES, TIGREX_NAMES,
-  ZINOGRE_NAMES, fatalisCard, nargacugaCard, rathalosCard, rathianCard, tigrexCard, zinogreCard } from "./cards/monsterhunter";
-import { KAIDOU_NAMES, KUBOYASU_NAMES, NENDOU_NAMES, SAIKI_NAMES, TERUHASHI_NAMES, TORITSUKA_NAMES,
-  kaidouCard, kuboyasuCard, nendouCard, saikiCard, teruhashiCard, toritsukaCard } from "./cards/saiki";
-import { DRACO_NAMES, DUMBLEDORE_NAMES, HAGRID_NAMES, HARRY_NAMES, HERMIONE_NAMES, NEVILLE_NAMES,
-  RON_NAMES, SNAPE_NAMES, VOLDEMORT_NAMES, dracoCard, dumbledoreCard, hagridCard, harryCard,
-  hermioneCard, nevilleCard, ronCard, snapeCard, voldemortCard } from "./cards/harrypotter";
-import { GAOSHUN_NAMES, GYOKUYOU_NAMES, JINSHI_NAMES, MAOMAO_NAMES, RIFA_NAMES, RIHAKU_NAMES,
-  ROURAN_NAMES, SHAORAN_NAMES, gaoshunCard, gyokuyouCard, jinshiCard, maomaoCard, rifaCard,
-  rihakuCard, rouranCard, shaoranCard } from "./cards/kusuriya";
-import { BOWSER_NAMES, DONKEYKONG_NAMES, KINOPIO_NAMES, LUIGI_NAMES, MARIO_NAMES, PEACH_NAMES,
-  WARIO_NAMES, YOSHI_NAMES, bowserCard, donkeykongCard, kinopioCard, luigiCard, marioCard,
-  peachCard, warioCard, yoshiCard } from "./cards/mario";
-import { CHIIKAWA_NAMES, FURUHONYA_NAMES, HACHIWARE_NAMES, KURIMANJU_NAMES, MOMONGA_NAMES,
-  RAKKO_NAMES, SHISA_NAMES, USAGI_NAMES, chiikawaCard, furuhonyaCard, hachiwareCard, kurimanjuCard,
-  momongaCard, rakkoCard, shisaCard, usagiCard } from "./cards/chiikawa";
-import { ARENA_NAMES, BARAMOS_NAMES, CLIFT_NAMES, ESTARK_NAMES, PISARO_NAMES, RYUOU_NAMES,
-  TERRY_NAMES, ZOMA_NAMES, arenaCard, baramosCard, cliftCard, estarkCard, pisaroCard, ryuouCard,
-  terryCard, zomaCard } from "./cards/dragonquest";
-import { BEKI_NAMES, DRUM_NAMES, JAMINE_NAMES, KUROSU_NAMES, NOGI_NAMES, NOKORU_NAMES,
-  NOZAKI_NAMES, SHINJO_NAMES, bekiCard, drumCard, jamineCard, kurosuCard, nogiCard, nokoruCard,
-  nozakiCard, shinjoCard } from "./cards/vivant";
-import { GANONDORF_NAMES, IMPA_NAMES, MIDNA_NAMES, MIPHA_NAMES, TETRA_NAMES, URBOSA_NAMES,
-  ZELDA_NAMES, ganondorfCard, impaCard, midnaCard, miphaCard, tetraCard, urbosaCard, zeldaCard } from "./cards/zelda";
-import { AKARANGER_NAMES, ANLUCIA_NAMES, ANOKO_NAMES, ANPANMAN_NAMES, ANUBISPAL_NAMES, ARYLL_NAMES,
-  ATOM_NAMES, BAARU_NAMES, BAAYANE_NAMES, BAHIFUMI_NAMES, BAHINA_NAMES, BAHOSHINO_NAMES,
-  BAIKINMAN_NAMES, BAKABONPAPA_NAMES, BANERU_NAMES, BANONOMI_NAMES, BASERIKA_NAMES,
-  BASILOMORI_NAMES, BAYUUKA_NAMES, BOCCHI_NAMES, BOKOBLIN_NAMES, CAIM_NAMES, CHIBADENI_NAMES,
-  CHIHUBERT_NAMES, CHIJOLENTA_NAMES, CHILLET_NAMES, CHINOWAK_NAMES, CHIOCZY_NAMES, CHIRAFAL_NAMES,
-  CHUCHU_NAMES, CHUNLI_NAMES, CUREBLACK_NAMES, CUREBLOSSOM_NAMES, CUREWHITE_NAMES, DARUK_NAMES,
-  ESTELLA_NAMES, FATECU_NAMES, FATEEMIYA_NAMES, FATEGILGAMESH_NAMES, FATEJEANNE_NAMES,
-  FATEMEDEA_NAMES, FATERIN_NAMES, FATESABER_NAMES, FATESHIROU_NAMES, GANYU_NAMES, GIRORO_NAMES,
-  GOKAIRED_NAMES, GUARDIAN_NAMES, HATSUNEMIKU_NAMES, HINOX_NAMES, HYUZA_NAMES, JILL_NAMES,
-  JINKAZAMA_NAMES, KAFKA_NAMES, KAMAITORU_NAMES, KASUGAIGARASU_NAMES, KATOJUN_NAMES, KERORO_NAMES,
-  KIRYU_NAMES, KIYO_NAMES, KOHGA_NAMES, LAMBALL_NAMES, LIKO_NAMES, LIZALFOS_NAMES, LYNEL_NAMES,
-  MOBLIN_NAMES, MONIKA_NAMES, MONOKUMA_NAMES, NAEGI_NAMES, NATSUKIDDLC_NAMES, NEWT_NAMES,
-  NOBITA_NAMES, NYANKO_NAMES, ODE_NAMES, OOETAKAYUKI_NAMES, OSOMATSU_NAMES, PAIMON_NAMES,
-  PAPYRUS_NAMES, PURAH_NAMES, REVALI_NAMES, RIDERICHIGO_NAMES, RIDERKUUGA_NAMES, RIJU_NAMES,
-  RUTO_NAMES, RYU_NAMES, SANGO_NAMES, SANS_NAMES, SARIA_NAMES, SAYORI_NAMES, SHADOWMOON_NAMES,
-  SHEIK_NAMES, SHINCHAN_NAMES, SHINEHARU_NAMES, SHINEKYOKA_NAMES, SHIROGANE_NAMES, SIDON_NAMES,
-  STITCH_NAMES, SUDA_NAMES, TALUS_NAMES, TANJIRO_NAMES, TANKNEKO_NAMES, TEBA_NAMES, THOR_NAMES,
-  TITANNEKO_NAMES, TYRANT_NAMES, XENOFEI_NAMES, XENOFIORA_NAMES, XENOMIO_NAMES, XENOMITHRA_NAMES,
-  XENONOAH_NAMES, XENOPYRA_NAMES, XENOREX_NAMES, XENOSHULK_NAMES, YOROI_NAMES, YUNOBO_NAMES,
-  YURIDDLC_NAMES, akarangerCard, anluciaCard, anokoCard, anpanmanCard, anubispalCard, aryllCard,
-  atomCard, baaruCard, baayaneCard, bahifumiCard, bahinaCard, bahoshinoCard, baikinmanCard,
-  bakabonpapaCard, baneruCard, banonomiCard, baserikaCard, basilomoriCard, bayuukaCard, bocchiCard,
-  bokoblinCard, caimCard, chibadeniCard, chihubertCard, chijolentaCard, chilletCard, chinowakCard,
-  chioczyCard, chirafalCard, chuchuCard, chunliCard, cureblackCard, cureblossomCard, curewhiteCard,
-  darukCard, estellaCard, fatecuCard, fateemiyaCard, fategilgameshCard, fatejeanneCard,
-  fatemedeaCard, faterinCard, fatesaberCard, fateshirouCard, ganyuCard, giroroCard, gokairedCard,
-  guardianCard, hatsunemikuCard, hinoxCard, hyuzaCard, jillCard, jinkazamaCard, kafkaCard,
-  kamaitoruCard, kasugaigarasuCard, katojunCard, keroroCard, kiryuCard, kiyoCard, kohgaCard,
-  lamballCard, likoCard, lizalfosCard, lynelCard, moblinCard, monikaCard, monokumaCard, naegiCard,
-  natsukiddlcCard, newtCard, nobitaCard, nyankoCard, odeCard, ooetakayukiCard, osomatsuCard,
-  paimonCard, papyrusCard, purahCard, revaliCard, riderichigoCard, riderkuugaCard, rijuCard,
-  rutoCard, ryuCard, sangoCard, sansCard, sariaCard, sayoriCard, shadowmoonCard, sheikCard,
-  shinchanCard, shineharuCard, shinekyokaCard, shiroganeCard, sidonCard, stitchCard, sudaCard,
-  talusCard, tanjiroCard, tanknekoCard, tebaCard, thorCard, titannekoCard, tyrantCard, xenofeiCard,
-  xenofioraCard, xenomioCard, xenomithraCard, xenonoahCard, xenopyraCard, xenorexCard,
-  xenoshulkCard, yoroiCard, yunoboCard, yuriddlcCard } from "./cards/zelda-2";
-import { EISEI_NAMES, KANKI_NAMES, KARYOUTEN_NAMES, KYOUKAI_NAMES, OUKI_NAMES, RIBOKU_NAMES,
-  SHIN_NAMES, YOUTANWA_NAMES, eiseiCard, kankiCard, karyoutenCard, kyoukaiCard, oukiCard,
-  ribokuCard, shinCard, youtanwaCard } from "./cards/kingdom";
-import { ASIRPA_NAMES, HIJIKATA_NAMES, OGATA_NAMES, SHIRAISHI_NAMES, SUGIMOTO_NAMES,
-  TANIGAKI_NAMES, TSUKISHIMA_NAMES, TSURUMI_NAMES, asirpaCard, hijikataCard, ogataCard,
-  shiraishiCard, sugimotoCard, tanigakiCard, tsukishimaCard, tsurumiCard } from "./cards/goldenkamuy";
-import { CHROME_NAMES, GENDC_NAMES, KOHAKU_NAMES, RYUSUI_NAMES, SENKU_NAMES, TAIJU_NAMES,
-  TSUKASA_NAMES, YUZURIHA_NAMES, chromeCard, gendcCard, kohakuCard, ryusuiCard, senkuCard,
-  taijuCard, tsukasaCard, yuzurihaCard } from "./cards/drstone";
-import { BENIMARU_NAMES, GOBUTA_NAMES, HAKUROU_NAMES, MILIM_NAMES, RANGA_NAMES, RIMURU_NAMES,
-  SHION_NAMES, SHUNA_NAMES, SOUEI_NAMES, VELDORA_NAMES, benimaruCard, gobutaCard, hakurouCard,
-  milimCard, rangaCard, rimuruCard, shionCard, shunaCard, soueiCard, veldoraCard } from "./cards/slime";
-import { AQUA_NAMES, DARKNESSKS_NAMES, ERISKS_NAMES, KAZUMA_NAMES, MEGUMIN_NAMES, VANIR_NAMES,
-  WIZ_NAMES, YUNYUN_NAMES, aquaCard, darknessksCard, erisksCard, kazumaCard, meguminCard,
-  vanirCard, wizCard, yunyunCard } from "./cards/konosuba";
-import { BEATRICE_NAMES, ECHIDNA_NAMES, EMILIA_NAMES, FELT_NAMES, PUCK_NAMES, RAM_NAMES,
-  REINHART_NAMES, REM_NAMES, ROSWAAL_NAMES, SUBARU_NAMES, beatriceCard, echidnaCard, emiliaCard,
-  feltCard, puckCard, ramCard, reinhartCard, remCard, roswaalCard, subaruCard } from "./cards/rezero";
-import { AMEMIYA_NAMES, APHRODI_NAMES, ATSUYA_NAMES, BURN_NAMES, DAISUKE_NAMES, DESARM_NAMES,
-  DOMON_NAMES, ENDO_NAMES, FEI_NAMES, FUBUKIIE_NAMES, FUDO_NAMES, GAZELLE_NAMES, GENDA_NAMES,
-  GOENJI_NAMES, HAKURYU_NAMES, HAMANO_NAMES, HANDA_NAMES, HIROTO_NAMES, IBUKI_NAMES,
-  ICHINOSE_NAMES, KABEYAMA_NAMES, KAGEYAMA_NAMES, KANON_NAMES, KARIYA_NAMES, KAZEMARU_NAMES,
-  KIDO_NAMES, KIRINO_NAMES, KURAMA_NAMES, KURIMATSU_NAMES, KUSAKA_NAMES, MANABE_NAMES,
-  MATATAGI_NAMES, MEGANE_NAMES, MIDORIKAWA_NAMES, MINAHO_NAMES, NANOBANA_NAMES, NISHIZONO_NAMES,
-  SAKUMA_NAMES, SANGOKU_NAMES, SHINDO_NAMES, SHORINJI_NAMES, SOMEOKA_NAMES, TACHIMUKAI_NAMES,
-  TENMA_NAMES, TETSUKADO_NAMES, TOBITAKA_NAMES, TORAMARU_NAMES, TSUNAMIIE_NAMES, TSURUGI_NAMES,
-  YUKIMURA_NAMES, amemiyaCard, aphrodiCard, atsuyaCard, burnCard, daisukeCard, desarmCard,
-  domonCard, endoCard, feiCard, fubukiieCard, fudoCard, gazelleCard, gendaCard, goenjiCard,
-  hakuryuCard, hamanoCard, handaCard, hirotoCard, ibukiCard, ichinoseCard, kabeyamaCard,
-  kageyamaCard, kanonCard, kariyaCard, kazemaruCard, kidoCard, kirinoCard, kuramaCard,
-  kurimatsuCard, kusakaCard, manabeCard, matatagiCard, meganeCard, midorikawaCard, minahoCard,
-  nanobanaCard, nishizonoCard, sakumaCard, sangokuCard, shindoCard, shorinjiCard, someokaCard,
-  tachimukaiCard, tenmaCard, tetsukadoCard, tobitakaCard, toramaruCard, tsunamiieCard, tsurugiCard,
-  yukimuraCard } from "./cards/inazuma";
-import { ACHILLES_NAMES, AMILBX_NAMES, ASUKALBX_NAMES, BAN_NAMES, ELYSION_NAMES, EMPERORLBX_NAMES,
-  GOUDA_NAMES, HIRO_NAMES, ICARUS_NAMES, JEANNED_NAMES, JESSICA_NAMES, JUNICHIRO_NAMES,
-  KAIDOJIN_NAMES, KAZUYALBX_NAMES, LUCIFERLBX_NAMES, MINERVA_NAMES, ODINLBX_NAMES, PANDORA_NAMES,
-  PERSEUS_NAMES, RANLBX_NAMES, SENDO_NAMES, TRITON_NAMES, YAGAMI_NAMES, ZAIZEN_NAMES, ZENON_NAMES,
-  achillesCard, amilbxCard, asukalbxCard, banCard, elysionCard, emperorlbxCard, goudaCard,
-  hiroCard, icarusCard, jeannedCard, jessicaCard, junichiroCard, kaidojinCard, kazuyalbxCard,
-  luciferlbxCard, minervaCard, odinlbxCard, pandoraCard, perseusCard, ranlbxCard, sendoCard,
-  tritonCard, yagamiCard, zaizenCard, zenonCard } from "./cards/danball";
-import { ATSUGARURU_NAMES, BAKUROBAA_NAMES, BUSHINYAN_NAMES, DARKNYAN_NAMES, DIAMONDNYAN_NAMES,
-  EMERALDNYAN_NAMES, ENMA_NAMES, FUBUKIHIME_NAMES, FUMICHAN_NAMES, GABUNYAN_NAMES, GAMAN_NAMES,
-  GOLDNYAN_NAMES, GURERURIN_NAMES, HANAKOSAN_NAMES, HIKIKOUMORI_NAMES, HIMOJII_NAMES,
-  HITOTSUME_NAMES, INAHO_NAMES, IRAIRA_NAMES, KABUKIROID_NAMES, KANCHI_NAMES, KANPOKU_NAMES,
-  KARAKASA_NAMES, KOMAJIRO_NAMES, KOMASAN_NAMES, KONBUSAN_NAMES, KUMAYW_NAMES, KYUBI_NAMES,
-  MEKABUCHAN_NAMES, MERAMELION_NAMES, MERAMERA_NAMES, MUDAZUKAI_NAMES, NAMAHAGE_NAMES,
-  NOGAPPA_NAMES, NURARIHYON_NAMES, OROCHIYW_NAMES, POKAPOKA_NAMES, ROBONYAN_NAMES,
-  ROKUROKUBI_NAMES, RUBINYAN_NAMES, SAMUGARI_NAMES, SAPPHIRNYAN_NAMES, SHISHIKOMA_NAMES,
-  SHUTENDOJI_NAMES, TOHOHOGISU_NAMES, TOPANYAN_NAMES, TSUCHIGUMO_NAMES, USAPYON_NAMES,
-  WAKAMEKUN_NAMES, atsugaruruCard, bakurobaaCard, bushinyanCard, darknyanCard, diamondnyanCard,
-  emeraldnyanCard, enmaCard, fubukihimeCard, fumichanCard, gabunyanCard, gamanCard, goldnyanCard,
-  gurerurinCard, hanakosanCard, hikikoumoriCard, himojiiCard, hitotsumeCard, inahoCard, irairaCard,
-  kabukiroidCard, kanchiCard, kanpokuCard, karakasaCard, komajiroCard, komasanCard, konbusanCard,
-  kumaywCard, kyubiCard, mekabuchanCard, meramelionCard, merameraCard, mudazukaiCard, namahageCard,
-  nogappaCard, nurarihyonCard, orochiywCard, pokapokaCard, robonyanCard, rokurokubiCard,
-  rubinyanCard, samugariCard, sapphirnyanCard, shishikomaCard, shutendojiCard, tohohogisuCard,
-  topanyanCard, tsuchigumoCard, usapyonCard, wakamekunCard } from "./cards/yokaiwatch";
-import { ANDROID16_NAMES, ANDROID17_NAMES, ANDROID18_NAMES, ANDROID19_NAMES, ANDROID21_NAMES,
-  ANDROID8_NAMES, BARDOCK_NAMES, BEERUS_NAMES, BLACKDB_NAMES, BLUEDB_NAMES, BOJACK_NAMES,
-  BOTAMO_NAMES, BRA_NAMES, BROLY_NAMES, BULMA_NAMES, BURTER_NAMES, BUU_NAMES, CABBA_NAMES,
-  CAULIFLA_NAMES, CELL_NAMES, CHAMPA_NAMES, CHEELAI_NAMES, CHIAOTZU_NAMES, CHICHI_NAMES,
-  COLDDB_NAMES, COOLER_NAMES, CUI_NAMES, DAISHINKAN_NAMES, DENDE_NAMES, DODORIA_NAMES, DYSPO_NAMES,
-  ELEC_NAMES, ENMADB_NAMES, FREEZA_NAMES, FROST_NAMES, FUSEDZAMASU_NAMES, GERO_NAMES, GINE_NAMES,
-  GINYU_NAMES, GOGETA_NAMES, GOHAN_NAMES, GOKUBLACK_NAMES, GOTENKS_NAMES, GOTEN_NAMES,
-  GOWASU_NAMES, GRANOLAH_NAMES, GULDO_NAMES, GYUMAO_NAMES, HIT_NAMES, JANEMBA_NAMES, JEICE_NAMES,
-  JIREN_NAMES, KAIOSHIN_NAMES, KAIOU_NAMES, KALE_NAMES, KAMI_NAMES, KARIN_NAMES, KRILLIN_NAMES,
-  LEMO_NAMES, LUNCH_NAMES, MAGETTA_NAMES, MAIDB_NAMES, MEERUS_NAMES, METALLIC_NAMES, MORO_NAMES,
-  MURASAKI_NAMES, NAPPA_NAMES, OOLONG_NAMES, PAN_NAMES, PARAGUS_NAMES, PICCOLO_NAMES, PILAF_NAMES,
-  POPO_NAMES, PUAR_NAMES, RADITZ_NAMES, RECOOME_NAMES, REDDB_NAMES, ROSHI_NAMES, ROUKAIOU_NAMES,
-  SATAN_NAMES, SERIPA_NAMES, SHU_NAMES, SLUGDB_NAMES, TAOPAIPAI_NAMES, TENSHINHAN_NAMES,
-  TOMA_NAMES, TOPPO_NAMES, TRUNKS_NAMES, TSURUSENNIN_NAMES, TURLES_NAMES, UUB_NAMES, VADOS_NAMES,
-  VEGETA_NAMES, VEGETTO_NAMES, VIDEL_NAMES, WHIS_NAMES, YAMCHA_NAMES, ZAMASU_NAMES, ZARBON_NAMES,
-  ZENO_NAMES, android16Card, android17Card, android18Card, android19Card, android21Card,
-  android8Card, bardockCard, beerusCard, blackdbCard, bluedbCard, bojackCard, botamoCard, braCard,
-  brolyCard, bulmaCard, burterCard, buuCard, cabbaCard, cauliflaCard, cellCard, champaCard,
-  cheelaiCard, chiaotzuCard, chichiCard, colddbCard, coolerCard, cuiCard, daishinkanCard,
-  dendeCard, dodoriaCard, dyspoCard, elecCard, enmadbCard, freezaCard, frostCard, fusedzamasuCard,
-  geroCard, gineCard, ginyuCard, gogetaCard, gohanCard, gokublackCard, gotenCard, gotenksCard,
-  gowasuCard, granolahCard, guldoCard, gyumaoCard, hitCard, janembaCard, jeiceCard, jirenCard,
-  kaioshinCard, kaiouCard, kaleCard, kamiCard, karinCard, krillinCard, lemoCard, lunchCard,
-  magettaCard, maidbCard, meerusCard, metallicCard, moroCard, murasakiCard, nappaCard, oolongCard,
-  panCard, paragusCard, piccoloCard, pilafCard, popoCard, puarCard, raditzCard, recoomeCard,
-  reddbCard, roshiCard, roukaiouCard, satanCard, seripaCard, shuCard, slugdbCard, taopaipaiCard,
-  tenshinhanCard, tomaCard, toppoCard, trunksCard, tsurusenninCard, turlesCard, uubCard, vadosCard,
-  vegetaCard, vegettoCard, videlCard, whisCard, yamchaCard, zamasuCard, zarbonCard, zenoCard } from "./cards/dragonball";
-import { AGASA_NAMES, AKAI_NAMES, AMURO_NAMES, CONAN_NAMES, GIN_NAMES, HAIBARA_NAMES, HEIJI_NAMES,
-  KAITOKID_NAMES, KAZUHA_NAMES, KOGORO_NAMES, MORIRAN_NAMES, SERA_NAMES, SHINICHI_NAMES,
-  SONOKO_NAMES, VERMOUTH_NAMES, agasaCard, akaiCard, amuroCard, conanCard, ginCard, haibaraCard,
-  heijiCard, kaitokidCard, kazuhaCard, kogoroCard, moriranCard, seraCard, shinichiCard, sonokoCard,
-  vermouthCard } from "./cards/conan";
-import { ASTA_NAMES, CHARMY_NAMES, FINRAL_NAMES, GAUCHE_NAMES, GORDON_NAMES, JULIUS_NAMES,
-  LUCKBC_NAMES, MAGNA_NAMES, MIMOSA_NAMES, NOELLE_NAMES, VANESSA_NAMES, VANGEANCE_NAMES,
-  YAMI_NAMES, YUNO_NAMES, ZORA_NAMES, astaCard, charmyCard, finralCard, gaucheCard, gordonCard,
-  juliusCard, luckbcCard, magnaCard, mimosaCard, noelleCard, vanessaCard, vangeanceCard, yamiCard,
-  yunoCard, zoraCard } from "./cards/blackclover";
-import { ACE_NAMES, AIGIS_NAMES, AKIHIKO_SANADA_NAMES, ALVIDA_NAMES, APOO_NAMES, ARLONG_NAMES,
-  ATLUSCU_NAMES, BARTOLOMEO_NAMES, BECKMAN_NAMES, BELLAMY_NAMES, BIGMOM_NAMES, BONKURE_NAMES,
-  BONNEY_NAMES, BROOK_NAMES, BRUNO_NAMES, BUGGY_NAMES, BURGESS_NAMES, CAMIE_NAMES, CAPONE_NAMES,
-  CARROT_NAMES, CAVENDISH_NAMES, CHOPPER_NAMES, COBY_NAMES, CORAZON_NAMES, CRACKER_NAMES,
-  CROCODILE_NAMES, DAZ_NAMES, DENJIRO_NAMES, DOFLAMINGO_NAMES, DRAKE_NAMES, ELESA_NAMES,
-  ENEL_NAMES, EN_NAMES, FRANKY_NAMES, FUUKA_YAMAGISHI_NAMES, GAIMON_NAMES, GARP_NAMES, GINOP_NAMES,
-  HACHIOP_NAMES, HANCOCK_NAMES, HANNYABAL_NAMES, HAWKINS_NAMES, HEAVYPOKEY_NAMES, HELMEPPO_NAMES,
-  HINA_NAMES, INAZUMA_NAMES, IVANKOV_NAMES, JINBE_NAMES, JOZU_NAMES, JUNPEI_IORI_NAMES,
-  KAIDO_NAMES, KAKU_NAMES, KALIFA_NAMES, KAMOSHIDAMAN_NAMES, KAMOSHIDA_NAMES, KATAKURI_NAMES,
-  KEN_AMADA_NAMES, KIDOP_NAMES, KILLER_NAMES, KINEMON_NAMES, KIZARU_NAMES, KOROMARU_NAMES,
-  KRIEG_NAMES, KUMA_NAMES, KUROOP_NAMES, KUZAN_NAMES, LAFITTE_NAMES, LAW_NAMES, LUCCI_NAMES,
-  LUFFY_NAMES, MAGELLAN_NAMES, MARCO_NAMES, MIHAWK_NAMES, MITSURU_KIRIJO_NAMES, MOMONOSUKE_NAMES,
-  MORIA_NAMES, MYAKUMYAKU_NAMES, NAMI_NAMES, NYXCORE_NAMES, ODEN_NAMES, OPJACK_NAMES, OPKING_NAMES,
-  OPQUEEN_NAMES, PEDRO_NAMES, PERONA_NAMES, PEROSPERO_NAMES, PUDDING_NAMES, RAYLEIGH_NAMES,
-  REBECCA_NAMES, RIKYU_NAMES, ROBIN_NAMES, SABO_NAMES, SAKAZUKI_NAMES, SANJI_NAMES, SENGOKU_NAMES,
-  SHAKKY_NAMES, SHANKS_NAMES, SHIMARIN_NAMES, SHINJIRO_ARAGAKI_NAMES, SHIRAHOSHI_NAMES,
-  SHIRYU_NAMES, SKYLA_NAMES, SMOKER_NAMES, SMOOTHIE_NAMES, SPANDAM_NAMES, SUNSUN_NAMES,
-  TASHIGI_NAMES, TEACH_NAMES, TSURUOP_NAMES, UROUGE_NAMES, USOPP_NAMES, VISTA_NAMES, VIVI_NAMES,
-  VOLCANION_SP_NAMES, WHITEBEARD_NAMES, WIPER_NAMES, YALDABAOTH_NAMES, YAMATO_NAMES, YASOPP_NAMES,
-  YUKARI_TAKEBA_NAMES, ZEFF_NAMES, ZORO_NAMES, aceCard, aigisCard, akihikoSanadaCard, alvidaCard,
-  apooCard, arlongCard, atluscuchulainnCard, bartolomeoCard, beckmanCard, bellamyCard, bigmomCard,
-  bonkureCard, bonneyCard, brookCard, brunoCard, buggyCard, burgessCard, camieCard, caponeCard,
-  carrotCard, cavendishCard, chopperCard, cobyCard, corazonCard, crackerCard, crocodileCard,
-  dazCard, denjiroCard, doflamingoCard, drakeCard, elesaCard, enCard, enelCard, frankyCard,
-  fuukaYamagishiCard, gaimonCard, garpCard, ginopCard, hachiopCard, hancockCard, hannyabalCard,
-  hawkinsCard, heavypokeyCard, helmeppoCard, hinaCard, inazumaCard, ivankovCard, jinbeCard,
-  jozuCard, junpeiIoriCard, kaidoCard, kakuCard, kalifaCard, kamoshidaCard, kamoshidamanCard,
-  katakuriCard, kenAmadaCard, kidopCard, killerCard, kinemonCard, kizaruCard, koromaruCard,
-  kriegCard, kumaCard, kuroopCard, kuzanCard, lafitteCard, lawCard, lucciCard, luffyCard,
-  magellanCard, marcoCard, mihawkCard, mitsuruKirijoCard, momonosukeCard, moriaCard,
-  myakumyakuCard, namiCard, nyxcoreCard, odenCard, opjackCard, opkingCard, opqueenCard, pedroCard,
-  peronaCard, perosperoCard, puddingCard, rayleighCard, rebeccaCard, rikyuCard, robinCard,
-  saboCard, sakazukiCard, sanjiCard, sengokuCard, shakkyCard, shanksCard, shimarinCard,
-  shinjiroAragakiCard, shirahoshiCard, shiryuCard, skylaCard, smokerCard, smoothieCard,
-  spandamCard, sunsunCard, tashigiCard, teachCard, tsuruopCard, urougeCard, usoppCard, vistaCard,
-  viviCard, volcanionSpCard, whitebeardCard, wiperCard, yaldabaothCard, yamatoCard, yasoppCard,
-  yukariTakebaCard, zeffCard, zoroCard } from "./cards/onepiece";
-import { CSMAKI_NAMES, CSMASA_NAMES, CSMCURSE_NAMES, CSMDARKNESS_NAMES, CSMDEATH_NAMES,
-  CSMDENJI_NAMES, CSMETERNITY_NAMES, CSMFALLING_NAMES, CSMFAMINE_NAMES, CSMFIRE_NAMES,
-  CSMFOX_NAMES, CSMFUMIKO_NAMES, CSMFUSHI_NAMES, CSMFUTURE_NAMES, CSMGHOST_NAMES, CSMGUN_NAMES,
-  CSMHELL_NAMES, CSMHIMENO_NAMES, CSMKISHIBE_NAMES, CSMKOBENI_NAMES, CSMKUROSE_NAMES,
-  CSMMADOKA_NAMES, CSMMAKIMA_NAMES, CSMPOCHITA_NAMES, CSMPOWER_NAMES, CSMPUNISHMENT_NAMES,
-  CSMREZE_NAMES, CSMSANTA_NAMES, CSMTANAKA_NAMES, CSMTENDO_NAMES, HGKOBATO_NAMES, HGKODAKA_NAMES,
-  HGRICA_NAMES, HGSENA_NAMES, HGYOZORA_NAMES, HGYUKIMURA_NAMES, OGEBINA_NAMES, OGHARUNO_NAMES,
-  OGHAYAMA_NAMES, OGHIKIGAYA_NAMES, OGHIRATSUKA_NAMES, OGISSHIKI_NAMES, OGKAWASAKI_NAMES,
-  OGKOMACHI_NAMES, OGMIURA_NAMES, OGORIMOTO_NAMES, OGSAGAMI_NAMES, OGSHIROMEGURI_NAMES,
-  OGTAISHI_NAMES, OGTOBE_NAMES, OGTOTSUKA_NAMES, OGTSURUMI_NAMES, OGYUIGAHAMA_NAMES,
-  OGYUKINOSHITA_NAMES, OGZAIMOKUZA_NAMES, OMAI_NAMES, OMGRANDMA_NAMES, OMGRANDPA_NAMES,
-  OMKAGAMI_NAMES, OMNANAKO_NAMES, OMODA_NAMES, OMORIE_NAMES, OMRINKODAD_NAMES, OMRINKOMOM_NAMES,
-  OMRINKO_NAMES, OMSUNADAD_NAMES, OMSUNAGAWA_NAMES, OMSUNAMOM_NAMES, OMTAKEO_NAMES, OMTANAKA_NAMES,
-  OMYUKIKA_NAMES, OMYURIKO_NAMES, OMYUTAKA_NAMES, P5CHIHAYA_NAMES, P5HENCHMAN_NAMES,
-  P5HIFUMI_NAMES, P5IWAI_NAMES, P5KANESHIRO_NAMES, P5MADARAME_NAMES, P5OKUMURA_NAMES,
-  P5PALACEKAMOSHIDA_NAMES, P5SHADOWAKECHI_NAMES, P5SHADOWSAE_NAMES, P5SHIDO_NAMES, P5SHINYA_NAMES,
-  P5YOSHIDA_NAMES, PEBALTA_NAMES, PEBARE_NAMES, PECHILDMIRAI_NAMES, PEJINBO_NAMES, PEMEIZA_NAMES,
-  PEMINAMIKAWA_NAMES, PEMIRAI_NAMES, PEMUKAIDO_NAMES, PENAKAUMI_NAMES, PENASSE_NAMES,
-  PERUBEL_NAMES, PESAKI_NAMES, PESOKOTANI_NAMES, PETEMARI_NAMES, PETONMA_NAMES, PEURYU_NAMES,
-  PEYAMADA_NAMES, PEYAZERI_NAMES, PEYONEDA_NAMES, PEYUITO_NAMES, SDSBAN_NAMES, SDSCHANDLER_NAMES,
-  SDSCUSACK_NAMES, SDSDERIERI_NAMES, SDSDIANE_NAMES, SDSDROLE_NAMES, SDSELAINE_NAMES,
-  SDSELIZABETH_NAMES, SDSESCANOR_NAMES, SDSESTAROSSA_NAMES, SDSGALAND_NAMES, SDSGLOXINIA_NAMES,
-  SDSGOWTHER_NAMES, SDSHAWK_NAMES, SDSKING_NAMES, SDSMELASCULA_NAMES, SDSMELIODAS_NAMES,
-  SDSMERLIN_NAMES, SDSMONSPEET_NAMES, SDSZELDRIS_NAMES, csmAkiCard, csmAsaCard, csmCurseCard,
-  csmDarknessCard, csmDeathCard, csmDenjiCard, csmEternityCard, csmFallingCard, csmFamineCard,
-  csmFireCard, csmFoxCard, csmFumikoCard, csmFushiCard, csmFutureCard, csmGhostCard, csmGunCard,
-  csmHellCard, csmHimenoCard, csmKishibeCard, csmKobeniCard, csmKuroseCard, csmMadokaCard,
-  csmMakimaCard, csmPochitaCard, csmPowerCard, csmPunishmentCard, csmRezeCard, csmSantaCard,
-  csmTanakaCard, csmTendoCard, hgKobatoCard, hgKodakaCard, hgRicaCard, hgSenaCard, hgYozoraCard,
-  hgYukimuraCard, ogEbinaCard, ogHarunoCard, ogHayamaCard, ogHikigayaCard, ogHiratsukaCard,
-  ogIsshikiCard, ogKawasakiCard, ogKomachiCard, ogMiuraCard, ogOrimotoCard, ogSagamiCard,
-  ogShiromeguriCard, ogTaishiCard, ogTobeCard, ogTotsukaCard, ogTsurumiCard, ogYuigahamaCard,
-  ogYukinoshitaCard, ogZaimokuzaCard, omAiCard, omGrandmaCard, omGrandpaCard, omKagamiCard,
-  omNanakoCard, omOdaCard, omOrieCard, omRinkoCard, omRinkoDadCard, omRinkoMomCard, omSunaDadCard,
-  omSunaMomCard, omSunagawaCard, omTakeoCard, omTanakaCard, omYukikaCard, omYurikoCard,
-  omYutakaCard, p5ChihayaCard, p5HenchmanCard, p5HifumiCard, p5IwaiCard, p5KaneshiroCard,
-  p5MadarameCard, p5OkumuraCard, p5PalaceKamoshidaCard, p5ShadowAkechiCard, p5ShadowSaeCard,
-  p5ShidoCard, p5ShinyaCard, p5YoshidaCard, peBaltaCard, peBareCard, peChildMiraiCard, peJinboCard,
-  peMeizaCard, peMinamikawaCard, peMiraiCard, peMukaidoCard, peNakaumiCard, peNasseCard,
-  peRubelCard, peSakiCard, peSokotaniCard, peTemariCard, peTonmaCard, peUryuCard, peYamadaCard,
-  peYazeriCard, peYonedaCard, peYuitoCard, sdsBanCard, sdsChandlerCard, sdsCusackCard,
-  sdsDerieriCard, sdsDianeCard, sdsDroleCard, sdsElaineCard, sdsElizabethCard, sdsEscanorCard,
-  sdsEstarossaCard, sdsGalandCard, sdsGloxiniaCard, sdsGowtherCard, sdsHawkCard, sdsKingCard,
-  sdsMelasculaCard, sdsMeliodasCard, sdsMerlinCard, sdsMonspeetCard, sdsZeldrisCard } from "./cards/chainsawman";
-import { BBAKARI_NAMES, BBASUMI_NAMES, BBCHINAMI_NAMES, BBFUMINO_NAMES, BBHANAE_NAMES,
-  BBKAWASE_NAMES, BBKAZUKI_NAMES, BBMAFUYUDAD_NAMES, BBMAFUYUMOM_NAMES, BBMAFUYU_NAMES,
-  BBMIHARU_NAMES, BBMIZUKI_NAMES, BBNARIYUKI_NAMES, BBRIZUDAD_NAMES, BBRIZUMOM_NAMES, BBRIZU_NAMES,
-  BBSEKIJO_NAMES, BBURUKADAD_NAMES, BBURUKAMOM_NAMES, BBURUKA_NAMES, HGAOI_NAMES, HGBUTLER_NAMES,
-  HGHASEGAMOM_NAMES, HGHAYATO_NAMES, HGHINA_NAMES, HGKATE_NAMES, HGMARIA_NAMES, HGRICADAD_NAMES,
-  HGSENABRO_NAMES, HGSENAMOM_NAMES, HGSTELLA_NAMES, HGTENMA_NAMES, HGYOZOMOM_NAMES,
-  HGYUKIMOM_NAMES, YRCHISAKI_NAMES, YRKOGARASHI_NAMES, YRNONKO_NAMES, YRSAGIRI_NAMES, YRYAYA_NAMES,
-  YRYUUNA_NAMES, bbAkariCard, bbAsumiCard, bbChinamiCard, bbFuminoCard, bbHanaeCard, bbKawaseCard,
-  bbKazukiCard, bbMafuyuCard, bbMafuyuDadCard, bbMafuyuMomCard, bbMiharuCard, bbMizukiCard,
-  bbNariyukiCard, bbRizuCard, bbRizuDadCard, bbRizuMomCard, bbSekijoCard, bbUrukaCard,
-  bbUrukaDadCard, bbUrukaMomCard, hgAoiCard, hgButlerCard, hgHasegaMomCard, hgHayatoCard,
-  hgHinaCard, hgKateCard, hgMariaCard, hgRicaDadCard, hgSenaBroCard, hgSenaMomCard, hgStellaCard,
-  hgTenmaCard, hgYozoMomCard, hgYukiMomCard, yrChisakiCard, yrKogarashiCard, yrNonkoCard,
-  yrSagiriCard, yrYayaCard, yrYuunaCard } from "./cards/haganai-benkyou";
-import { KRAKI_NAMES, KRDORORO_NAMES, KRFUYUKI_NAMES, KRKURURU_NAMES, KRNATSUMI_NAMES,
-  KRTAMAMA_NAMES, YRCHITOSE_NAMES, YRGEN_NAMES, YRHARUMU_NAMES, YRHIBARI_NAMES, YRHYODO_NAMES,
-  YRKARURA_NAMES, YRMATORA_NAMES, YROBORO_NAMES, YRRYUZEN_NAMES, YRSHAKUHITO_NAMES,
-  YRYAYAMOM_NAMES, YRYUNAGI_NAMES, YRYUUNADAD_NAMES, YRYUUNAMOM_NAMES, krAkiCard, krDororoCard,
-  krFuyukiCard, krKururuCard, krNatsumiCard, krTamamaCard, yrChitoseCard, yrGenCard, yrHarumuCard,
-  yrHibariCard, yrHyodoCard, yrKaruraCard, yrMatoraCard, yrOboroCard, yrRyuzenCard,
-  yrShakuhitoCard, yrYayaMomCard, yrYunagiCard, yrYuunaDadCard, yrYuunaMomCard } from "./cards/yuragisou-keroro";
+import {
+CLASSES, CLOTHS, ELEMENTS, ELEMENT_COLORS, ELEMENT_EPITHETS, ELEMENT_SKILLS, EYES, HAIRS,
+NEUTRAL_EPITHETS, RARITY_MULT, SKINS, clampHp, formForName, hashName, mulberry32, pick,
+remapRawHp, rollRarity, scalePinnedHp, sceneForElement, sushiKindForName
+} from "./card-core";
+import {
+AIPOM_NAMES, AMBIPOM_NAMES, AMPHAROS_NAMES, ARIADOS_NAMES, AZUMARILL_NAMES, BAYLEEF_NAMES,
+BELLOSSOM_NAMES, BLASTOISE_NAMES, BLISSEY_NAMES, CELEBI_NAMES, CHARIZARD_NAMES, CHARMANDER_NAMES,
+CHARMELEON_NAMES, CHIKORITA_NAMES, CHINCHOU_NAMES, CLEFFA_NAMES, CORSOLA_NAMES, CROBAT_NAMES,
+CROCONAW_NAMES, CYNDAQUIL_NAMES, DELIBIRD_NAMES, DONPHAN_NAMES, DUDUNSPARCE_NAMES,
+DUNSPARCE_NAMES, ELEKID_NAMES, ENTEI_NAMES, ESPEON_NAMES, FARIGIRAF_NAMES, FERALIGATR_NAMES,
+FLAAFFY_NAMES, FORRETRESS_NAMES, FURRET_NAMES, GCORSOLA_NAMES, GIRAFARIG_NAMES, GLIGAR_NAMES,
+GLISCOR_NAMES, GRANBULL_NAMES, GSLOWKING_NAMES, HERACROSS_NAMES, HITMONTOP_NAMES,
+HONCHKROW_NAMES, HOOH_NAMES, HOOTHOOT_NAMES, HOPPIP_NAMES, HOUNDOOM_NAMES, HOUNDOUR_NAMES,
+HQWILFISH_NAMES, HSNEASEL_NAMES, IGGLYBUFF_NAMES, IVYSAUR_NAMES, JUMPLUFF_NAMES, KINGDRA_NAMES,
+LANTURN_NAMES, LARVITAR_NAMES, LEDIAN_NAMES, LEDYBA_NAMES, LUGIA_NAMES, MAGBY_NAMES,
+MAGCARGO_NAMES, MAMOSWINE_NAMES, MANTINE_NAMES, MAREEP_NAMES, MARILL_NAMES, MEGANIUM_NAMES,
+MILTANK_NAMES, MISDREAVUS_NAMES, MISMAGIUS_NAMES, MURKROW_NAMES, NATU_NAMES, NOCTOWL_NAMES,
+OCTILLERY_NAMES, OVERQWIL_NAMES, PHANPY_NAMES, PICHU_NAMES, PILOSWINE_NAMES, PINECO_NAMES,
+POLITOED_NAMES, PORYGON2_NAMES, PORYGONZ_NAMES, PUPITAR_NAMES, PWOOPER_NAMES, QUAGSIRE_NAMES,
+QUILAVA_NAMES, QWILFISH_NAMES, RAIKOU_NAMES, REMORAID_NAMES, SCIZOR_NAMES, SENTRET_NAMES,
+SHUCKLE_NAMES, SKARMORY_NAMES, SKIPLOOM_NAMES, SLOWKING_NAMES, SLUGMA_NAMES, SMEARGLE_NAMES,
+SMOOCHUM_NAMES, SNEASEL_NAMES, SNUBBULL_NAMES, SPINARAK_NAMES, SQUIRTLE_NAMES, STANTLER_NAMES,
+SUDOWOODO_NAMES, SUICUNE_NAMES, SUNFLORA_NAMES, SUNKERN_NAMES, SWINUB_NAMES, TEDDIURSA_NAMES,
+TOGEKISS_NAMES, TOGEPI_NAMES, TOGETIC_NAMES, TOTODILE_NAMES, TYPHLOSION_NAMES, TYRANITAR_NAMES,
+TYROGUE_NAMES, UMBREON_NAMES, UNOWN_NAMES, URSALUNA_NAMES, URSARING_NAMES, VENUSAUR_NAMES,
+WARTORTLE_NAMES, WEAVILE_NAMES, WOBBUFFET_NAMES, WOOPER_NAMES, WYRDEER_NAMES, XATU_NAMES,
+YANMA_NAMES, YANMEGA_NAMES, bayleefCard, blastoiseCard, bulbasaurCard, charizardCard,
+charmanderCard, charmeleonCard, chikoritaCard, croconawCard, cyndaquilCard, feraligatrCard,
+furretCard, hoothootCard, ivysaurCard, ledybaCard, meganiumCard, noctowlCard, pikachuCard,
+quilavaCard, satoshiCard, sentretCard, squirtleCard, totodileCard, typhlosionCard, venusaurCard,
+wartortleCard
+} from "./cards/pokemon";
+import {
+aipomCard, ambipomCard, ampharosCard, ariadosCard, azumarillCard, bellossomCard,
+chinchouCard, cleffaCard, crobatCard, flaaffyCard, hoppipCard, igglybuffCard, jumpluffCard,
+lanturnCard, ledianCard, mareepCard, marillCard, natuCard, pichuCard, politoedCard, skiploomCard,
+spinarakCard, sudowoodoCard, sunfloraCard, sunkernCard, togekissCard, togepiCard, togeticCard,
+xatuCard
+} from "./cards/pokemon-2";
+import {
+dudunsparceCard, dunsparceCard, espeonCard, farigirafCard, forretressCard, girafarigCard,
+gligarCard, gliscorCard, granbullCard, gslowkingCard, honchkrowCard, hqwilfishCard,
+misdreavusCard, mismagiusCard, murkrowCard, overqwilCard, pinecoCard, pwooperCard, quagsireCard,
+qwilfishCard, scizorCard, slowkingCard, snubbullCard, umbreonCard, unownCard, wobbuffetCard,
+wooperCard, yanmaCard, yanmegaCard
+} from "./cards/pokemon-3";
+import {
+corsolaCard, delibirdCard, donphanCard, gcorsolaCard, heracrossCard, houndoomCard,
+houndourCard, hsneaselCard, kingdraCard, magcargoCard, mamoswineCard, mantineCard, octilleryCard,
+phanpyCard, piloswineCard, porygon2Card, porygonzCard, remoraidCard, shuckleCard, skarmoryCard,
+slugmaCard, sneaselCard, stantlerCard, swinubCard, teddiursaCard, ursalunaCard, ursaringCard,
+weavileCard, wyrdeerCard
+} from "./cards/pokemon-4";
+import {
+GONAISHIN_NAMES, MATEO_NAMES, blisseyCard, celebiCard, elekidCard, enteiCard,
+gonaishinCard, hitmontopCard, hoohCard, larvitarCard, lugiaCard, magbyCard, mateoCard,
+miltankCard, pupitarCard, raikouCard, smeargleCard, smoochumCard, suicuneCard, tyranitarCard,
+tyrogueCard
+} from "./cards/pokemon-5";
+import {
+AKANE_NAMES, GENMA_NAMES, HABUROU_NAMES, HAPPOSAI_NAMES, MIORI_NAMES, MOUSSE_NAMES,
+POMUKEN_NAMES, RANMAONNA_NAMES, RANMA_NAMES, RYOGA_NAMES, SHAMPOO_NAMES, TATEWAKI_NAMES,
+UKYO_NAMES, akaneCard, genmaCard, haburouCard, happosaiCard, mioriCard, mousseCard, pomukenCard,
+ranmaCard, ranmaonnaCard, ryogaCard, shampooCard, tatewakiCard, ukyoCard
+} from "./cards/starter-trio-ranma";
+import {
+MARINA_NAMES, NAOKI_NAMES, SHIZUKA_NAMES, TAKOPI_NAMES, marinaCard, naokiCard,
+shizukaCard, takopiCard
+} from "./cards/takopi";
+import {
+ATOMIC_NAMES, BANG_NAMES, FUBUKI_NAMES, GAROU_NAMES, GENOS_NAMES, MUMEN_NAMES,
+OPMKING_NAMES, TATSUMAKI_NAMES, atomicCard, bangCard, fubukiCard, garouCard, genosCard,
+mumenCard, opmKingCard, tatsumakiCard
+} from "./cards/onepunchman";
+import {
+ASUKA_NAMES, EVA01_NAMES, EVA02_NAMES, GENDO_NAMES, KAWORU_NAMES, MISATO_NAMES, REI_NAMES,
+SHINJI_NAMES, asukaCard, eva01Card, eva02Card, gendoCard, kaworuCard, misatoCard, reiCard,
+shinjiCard
+} from "./cards/evangelion";
+import {
+HOUSHOU_NAMES, KIZUNAAI_NAMES, KORONE_NAMES, MIKO_NAMES, MITO_NAMES, PEKORA_NAMES,
+SHIRAKAMI_NAMES, SUISEI_NAMES, houshouCard, kizunaaiCard, koroneCard, mikoCard, mitoCard,
+pekoraCard, shirakamiCard, suiseiCard
+} from "./cards/vtuber";
+import {
+HIDEYOSHI_NAMES, JACQUES_NAMES, JUBEI_NAMES, KAEDE_NAMES, NOBUNAGA_NAMES,
+SAMANOSUKE_NAMES, hideyoshiCard, jacquesCard, jubeiCard, kaedeCard, nobunagaCard, samanosukeCard
+} from "./cards/onimusha";
+import {
+FATALIS_NAMES, NARGACUGA_NAMES, RATHALOS_NAMES, RATHIAN_NAMES, TIGREX_NAMES,
+ZINOGRE_NAMES, fatalisCard, nargacugaCard, rathalosCard, rathianCard, tigrexCard, zinogreCard
+} from "./cards/monsterhunter";
+import {
+KAIDOU_NAMES, KUBOYASU_NAMES, NENDOU_NAMES, SAIKI_NAMES, TERUHASHI_NAMES, TORITSUKA_NAMES,
+kaidouCard, kuboyasuCard, nendouCard, saikiCard, teruhashiCard, toritsukaCard
+} from "./cards/saiki";
+import {
+DRACO_NAMES, DUMBLEDORE_NAMES, HAGRID_NAMES, HARRY_NAMES, HERMIONE_NAMES, NEVILLE_NAMES,
+RON_NAMES, SNAPE_NAMES, VOLDEMORT_NAMES, dracoCard, dumbledoreCard, hagridCard, harryCard,
+hermioneCard, nevilleCard, ronCard, snapeCard, voldemortCard
+} from "./cards/harrypotter";
+import {
+GAOSHUN_NAMES, GYOKUYOU_NAMES, JINSHI_NAMES, MAOMAO_NAMES, RIFA_NAMES, RIHAKU_NAMES,
+ROURAN_NAMES, SHAORAN_NAMES, gaoshunCard, gyokuyouCard, jinshiCard, maomaoCard, rifaCard,
+rihakuCard, rouranCard, shaoranCard
+} from "./cards/kusuriya";
+import {
+BOWSER_NAMES, DONKEYKONG_NAMES, KINOPIO_NAMES, LUIGI_NAMES, MARIO_NAMES, PEACH_NAMES,
+WARIO_NAMES, YOSHI_NAMES, bowserCard, donkeykongCard, kinopioCard, luigiCard, marioCard,
+peachCard, warioCard, yoshiCard
+} from "./cards/mario";
+import {
+CHIIKAWA_NAMES, FURUHONYA_NAMES, HACHIWARE_NAMES, KURIMANJU_NAMES, MOMONGA_NAMES,
+RAKKO_NAMES, SHISA_NAMES, USAGI_NAMES, chiikawaCard, furuhonyaCard, hachiwareCard, kurimanjuCard,
+momongaCard, rakkoCard, shisaCard, usagiCard
+} from "./cards/chiikawa";
+import {
+ARENA_NAMES, BARAMOS_NAMES, CLIFT_NAMES, ESTARK_NAMES, PISARO_NAMES, RYUOU_NAMES,
+TERRY_NAMES, ZOMA_NAMES, arenaCard, baramosCard, cliftCard, estarkCard, pisaroCard, ryuouCard,
+terryCard, zomaCard
+} from "./cards/dragonquest";
+import {
+BEKI_NAMES, DRUM_NAMES, JAMINE_NAMES, KUROSU_NAMES, NOGI_NAMES, NOKORU_NAMES,
+NOZAKI_NAMES, SHINJO_NAMES, bekiCard, drumCard, jamineCard, kurosuCard, nogiCard, nokoruCard,
+nozakiCard, shinjoCard
+} from "./cards/vivant";
+import {
+GANONDORF_NAMES, IMPA_NAMES, MIDNA_NAMES, MIPHA_NAMES, TETRA_NAMES, URBOSA_NAMES,
+ZELDA_NAMES, ganondorfCard, impaCard, midnaCard, miphaCard, tetraCard, urbosaCard, zeldaCard
+} from "./cards/zelda";
+import {
+AKARANGER_NAMES, ANLUCIA_NAMES, ANOKO_NAMES, ANPANMAN_NAMES, ANUBISPAL_NAMES, ARYLL_NAMES,
+ATOM_NAMES, BAARU_NAMES, BAAYANE_NAMES, BAHIFUMI_NAMES, BAHINA_NAMES, BAHOSHINO_NAMES,
+BAIKINMAN_NAMES, BAKABONPAPA_NAMES, BANERU_NAMES, BANONOMI_NAMES, BASERIKA_NAMES,
+BASILOMORI_NAMES, BAYUUKA_NAMES, BOCCHI_NAMES, BOKOBLIN_NAMES, CAIM_NAMES, CHIBADENI_NAMES,
+CHIHUBERT_NAMES, CHIJOLENTA_NAMES, CHILLET_NAMES, CHINOWAK_NAMES, CHIOCZY_NAMES, CHIRAFAL_NAMES,
+CHUCHU_NAMES, CHUNLI_NAMES, CUREBLACK_NAMES, CUREBLOSSOM_NAMES, CUREWHITE_NAMES, DARUK_NAMES,
+ESTELLA_NAMES, FATECU_NAMES, FATEEMIYA_NAMES, FATEGILGAMESH_NAMES, FATEJEANNE_NAMES,
+FATEMEDEA_NAMES, FATERIN_NAMES, FATESABER_NAMES, FATESHIROU_NAMES, GANYU_NAMES, GIRORO_NAMES,
+GOKAIRED_NAMES, GUARDIAN_NAMES, HATSUNEMIKU_NAMES, HINOX_NAMES, HYUZA_NAMES, JILL_NAMES,
+JINKAZAMA_NAMES, KAFKA_NAMES, KAMAITORU_NAMES, KASUGAIGARASU_NAMES, KATOJUN_NAMES, KERORO_NAMES,
+KIRYU_NAMES, KIYO_NAMES, KOHGA_NAMES, LAMBALL_NAMES, LIKO_NAMES, LIZALFOS_NAMES, LYNEL_NAMES,
+MOBLIN_NAMES, MONIKA_NAMES, MONOKUMA_NAMES, NAEGI_NAMES, NATSUKIDDLC_NAMES, NEWT_NAMES,
+NOBITA_NAMES, NYANKO_NAMES, ODE_NAMES, OOETAKAYUKI_NAMES, OSOMATSU_NAMES, PAIMON_NAMES,
+PAPYRUS_NAMES, PURAH_NAMES, REVALI_NAMES, RIDERICHIGO_NAMES, RIDERKUUGA_NAMES, RIJU_NAMES,
+RUTO_NAMES, RYU_NAMES, SANGO_NAMES, SANS_NAMES, SARIA_NAMES, SAYORI_NAMES, SHADOWMOON_NAMES,
+SHEIK_NAMES, SHINCHAN_NAMES, SHINEHARU_NAMES, SHINEKYOKA_NAMES, SHIROGANE_NAMES, SIDON_NAMES,
+STITCH_NAMES, SUDA_NAMES, TALUS_NAMES, TANJIRO_NAMES, TANKNEKO_NAMES, TEBA_NAMES, THOR_NAMES,
+TITANNEKO_NAMES, TYRANT_NAMES, XENOFEI_NAMES, XENOFIORA_NAMES, XENOMIO_NAMES, XENOMITHRA_NAMES,
+XENONOAH_NAMES, XENOPYRA_NAMES, XENOREX_NAMES, XENOSHULK_NAMES, YOROI_NAMES, YUNOBO_NAMES,
+YURIDDLC_NAMES, akarangerCard, anluciaCard, anokoCard, anpanmanCard, anubispalCard, aryllCard,
+atomCard, baaruCard, baayaneCard, bahifumiCard, bahinaCard, bahoshinoCard, baikinmanCard,
+bakabonpapaCard, baneruCard, banonomiCard, baserikaCard, basilomoriCard, bayuukaCard, bocchiCard,
+bokoblinCard, caimCard, chibadeniCard, chihubertCard, chijolentaCard, chilletCard, chinowakCard,
+chioczyCard, chirafalCard, chuchuCard, chunliCard, cureblackCard, cureblossomCard, curewhiteCard,
+darukCard, estellaCard, fatecuCard, fateemiyaCard, fategilgameshCard, fatejeanneCard,
+fatemedeaCard, faterinCard, fatesaberCard, fateshirouCard, ganyuCard, giroroCard, gokairedCard,
+guardianCard, hatsunemikuCard, hinoxCard, hyuzaCard, jillCard, jinkazamaCard, kafkaCard,
+kamaitoruCard, kasugaigarasuCard, katojunCard, keroroCard, kiryuCard, kiyoCard, kohgaCard,
+lamballCard, likoCard, lizalfosCard, lynelCard, moblinCard, monikaCard, monokumaCard, naegiCard,
+natsukiddlcCard, newtCard, nobitaCard, nyankoCard, odeCard, ooetakayukiCard, osomatsuCard,
+paimonCard, papyrusCard, purahCard, revaliCard, riderichigoCard, riderkuugaCard, rijuCard,
+rutoCard, ryuCard, sangoCard, sansCard, sariaCard, sayoriCard, shadowmoonCard, sheikCard,
+shinchanCard, shineharuCard, shinekyokaCard, shiroganeCard, sidonCard, stitchCard, sudaCard,
+talusCard, tanjiroCard, tanknekoCard, tebaCard, thorCard, titannekoCard, tyrantCard, xenofeiCard,
+xenofioraCard, xenomioCard, xenomithraCard, xenonoahCard, xenopyraCard, xenorexCard,
+xenoshulkCard, yoroiCard, yunoboCard, yuriddlcCard
+} from "./cards/zelda-2";
+import {
+EISEI_NAMES, KANKI_NAMES, KARYOUTEN_NAMES, KYOUKAI_NAMES, OUKI_NAMES, RIBOKU_NAMES,
+SHIN_NAMES, YOUTANWA_NAMES, eiseiCard, kankiCard, karyoutenCard, kyoukaiCard, oukiCard,
+ribokuCard, shinCard, youtanwaCard
+} from "./cards/kingdom";
+import {
+ASIRPA_NAMES, HIJIKATA_NAMES, OGATA_NAMES, SHIRAISHI_NAMES, SUGIMOTO_NAMES,
+TANIGAKI_NAMES, TSUKISHIMA_NAMES, TSURUMI_NAMES, asirpaCard, hijikataCard, ogataCard,
+shiraishiCard, sugimotoCard, tanigakiCard, tsukishimaCard, tsurumiCard
+} from "./cards/goldenkamuy";
+import {
+CHROME_NAMES, GENDC_NAMES, KOHAKU_NAMES, RYUSUI_NAMES, SENKU_NAMES, TAIJU_NAMES,
+TSUKASA_NAMES, YUZURIHA_NAMES, chromeCard, gendcCard, kohakuCard, ryusuiCard, senkuCard,
+taijuCard, tsukasaCard, yuzurihaCard
+} from "./cards/drstone";
+import {
+BENIMARU_NAMES, GOBUTA_NAMES, HAKUROU_NAMES, MILIM_NAMES, RANGA_NAMES, RIMURU_NAMES,
+SHION_NAMES, SHUNA_NAMES, SOUEI_NAMES, VELDORA_NAMES, benimaruCard, gobutaCard, hakurouCard,
+milimCard, rangaCard, rimuruCard, shionCard, shunaCard, soueiCard, veldoraCard
+} from "./cards/slime";
+import {
+AQUA_NAMES, DARKNESSKS_NAMES, ERISKS_NAMES, KAZUMA_NAMES, MEGUMIN_NAMES, VANIR_NAMES,
+WIZ_NAMES, YUNYUN_NAMES, aquaCard, darknessksCard, erisksCard, kazumaCard, meguminCard,
+vanirCard, wizCard, yunyunCard
+} from "./cards/konosuba";
+import {
+BEATRICE_NAMES, ECHIDNA_NAMES, EMILIA_NAMES, FELT_NAMES, PUCK_NAMES, RAM_NAMES,
+REINHART_NAMES, REM_NAMES, ROSWAAL_NAMES, SUBARU_NAMES, beatriceCard, echidnaCard, emiliaCard,
+feltCard, puckCard, ramCard, reinhartCard, remCard, roswaalCard, subaruCard
+} from "./cards/rezero";
+import {
+AMEMIYA_NAMES, APHRODI_NAMES, ATSUYA_NAMES, BURN_NAMES, DAISUKE_NAMES, DESARM_NAMES,
+DOMON_NAMES, ENDO_NAMES, FEI_NAMES, FUBUKIIE_NAMES, FUDO_NAMES, GAZELLE_NAMES, GENDA_NAMES,
+GOENJI_NAMES, HAKURYU_NAMES, HAMANO_NAMES, HANDA_NAMES, HIROTO_NAMES, IBUKI_NAMES,
+ICHINOSE_NAMES, KABEYAMA_NAMES, KAGEYAMA_NAMES, KANON_NAMES, KARIYA_NAMES, KAZEMARU_NAMES,
+KIDO_NAMES, KIRINO_NAMES, KURAMA_NAMES, KURIMATSU_NAMES, KUSAKA_NAMES, MANABE_NAMES,
+MATATAGI_NAMES, MEGANE_NAMES, MIDORIKAWA_NAMES, MINAHO_NAMES, NANOBANA_NAMES, NISHIZONO_NAMES,
+SAKUMA_NAMES, SANGOKU_NAMES, SHINDO_NAMES, SHORINJI_NAMES, SOMEOKA_NAMES, TACHIMUKAI_NAMES,
+TENMA_NAMES, TETSUKADO_NAMES, TOBITAKA_NAMES, TORAMARU_NAMES, TSUNAMIIE_NAMES, TSURUGI_NAMES,
+YUKIMURA_NAMES, amemiyaCard, aphrodiCard, atsuyaCard, burnCard, daisukeCard, desarmCard,
+domonCard, endoCard, feiCard, fubukiieCard, fudoCard, gazelleCard, gendaCard, goenjiCard,
+hakuryuCard, hamanoCard, handaCard, hirotoCard, ibukiCard, ichinoseCard, kabeyamaCard,
+kageyamaCard, kanonCard, kariyaCard, kazemaruCard, kidoCard, kirinoCard, kuramaCard,
+kurimatsuCard, kusakaCard, manabeCard, matatagiCard, meganeCard, midorikawaCard, minahoCard,
+nanobanaCard, nishizonoCard, sakumaCard, sangokuCard, shindoCard, shorinjiCard, someokaCard,
+tachimukaiCard, tenmaCard, tetsukadoCard, tobitakaCard, toramaruCard, tsunamiieCard, tsurugiCard,
+yukimuraCard
+} from "./cards/inazuma";
+import {
+ACHILLES_NAMES, AMILBX_NAMES, ASUKALBX_NAMES, BAN_NAMES, ELYSION_NAMES, EMPERORLBX_NAMES,
+GOUDA_NAMES, HIRO_NAMES, ICARUS_NAMES, JEANNED_NAMES, JESSICA_NAMES, JUNICHIRO_NAMES,
+KAIDOJIN_NAMES, KAZUYALBX_NAMES, LUCIFERLBX_NAMES, MINERVA_NAMES, ODINLBX_NAMES, PANDORA_NAMES,
+PERSEUS_NAMES, RANLBX_NAMES, SENDO_NAMES, TRITON_NAMES, YAGAMI_NAMES, ZAIZEN_NAMES, ZENON_NAMES,
+achillesCard, amilbxCard, asukalbxCard, banCard, elysionCard, emperorlbxCard, goudaCard,
+hiroCard, icarusCard, jeannedCard, jessicaCard, junichiroCard, kaidojinCard, kazuyalbxCard,
+luciferlbxCard, minervaCard, odinlbxCard, pandoraCard, perseusCard, ranlbxCard, sendoCard,
+tritonCard, yagamiCard, zaizenCard, zenonCard
+} from "./cards/danball";
+import {
+ATSUGARURU_NAMES, BAKUROBAA_NAMES, BUSHINYAN_NAMES, DARKNYAN_NAMES, DIAMONDNYAN_NAMES,
+EMERALDNYAN_NAMES, ENMA_NAMES, FUBUKIHIME_NAMES, FUMICHAN_NAMES, GABUNYAN_NAMES, GAMAN_NAMES,
+GOLDNYAN_NAMES, GURERURIN_NAMES, HANAKOSAN_NAMES, HIKIKOUMORI_NAMES, HIMOJII_NAMES,
+HITOTSUME_NAMES, INAHO_NAMES, IRAIRA_NAMES, KABUKIROID_NAMES, KANCHI_NAMES, KANPOKU_NAMES,
+KARAKASA_NAMES, KOMAJIRO_NAMES, KOMASAN_NAMES, KONBUSAN_NAMES, KUMAYW_NAMES, KYUBI_NAMES,
+MEKABUCHAN_NAMES, MERAMELION_NAMES, MERAMERA_NAMES, MUDAZUKAI_NAMES, NAMAHAGE_NAMES,
+NOGAPPA_NAMES, NURARIHYON_NAMES, OROCHIYW_NAMES, POKAPOKA_NAMES, ROBONYAN_NAMES,
+ROKUROKUBI_NAMES, RUBINYAN_NAMES, SAMUGARI_NAMES, SAPPHIRNYAN_NAMES, SHISHIKOMA_NAMES,
+SHUTENDOJI_NAMES, TOHOHOGISU_NAMES, TOPANYAN_NAMES, TSUCHIGUMO_NAMES, USAPYON_NAMES,
+WAKAMEKUN_NAMES, atsugaruruCard, bakurobaaCard, bushinyanCard, darknyanCard, diamondnyanCard,
+emeraldnyanCard, enmaCard, fubukihimeCard, fumichanCard, gabunyanCard, gamanCard, goldnyanCard,
+gurerurinCard, hanakosanCard, hikikoumoriCard, himojiiCard, hitotsumeCard, inahoCard, irairaCard,
+kabukiroidCard, kanchiCard, kanpokuCard, karakasaCard, komajiroCard, komasanCard, konbusanCard,
+kumaywCard, kyubiCard, mekabuchanCard, meramelionCard, merameraCard, mudazukaiCard, namahageCard,
+nogappaCard, nurarihyonCard, orochiywCard, pokapokaCard, robonyanCard, rokurokubiCard,
+rubinyanCard, samugariCard, sapphirnyanCard, shishikomaCard, shutendojiCard, tohohogisuCard,
+topanyanCard, tsuchigumoCard, usapyonCard, wakamekunCard
+} from "./cards/yokaiwatch";
+import {
+ANDROID16_NAMES, ANDROID17_NAMES, ANDROID18_NAMES, ANDROID19_NAMES, ANDROID21_NAMES,
+ANDROID8_NAMES, BARDOCK_NAMES, BEERUS_NAMES, BLACKDB_NAMES, BLUEDB_NAMES, BOJACK_NAMES,
+BOTAMO_NAMES, BRA_NAMES, BROLY_NAMES, BULMA_NAMES, BURTER_NAMES, BUU_NAMES, CABBA_NAMES,
+CAULIFLA_NAMES, CELL_NAMES, CHAMPA_NAMES, CHEELAI_NAMES, CHIAOTZU_NAMES, CHICHI_NAMES,
+COLDDB_NAMES, COOLER_NAMES, CUI_NAMES, DAISHINKAN_NAMES, DENDE_NAMES, DODORIA_NAMES, DYSPO_NAMES,
+ELEC_NAMES, ENMADB_NAMES, FREEZA_NAMES, FROST_NAMES, FUSEDZAMASU_NAMES, GERO_NAMES, GINE_NAMES,
+GINYU_NAMES, GOGETA_NAMES, GOHAN_NAMES, GOKUBLACK_NAMES, GOTENKS_NAMES, GOTEN_NAMES,
+GOWASU_NAMES, GRANOLAH_NAMES, GULDO_NAMES, GYUMAO_NAMES, HIT_NAMES, JANEMBA_NAMES, JEICE_NAMES,
+JIREN_NAMES, KAIOSHIN_NAMES, KAIOU_NAMES, KALE_NAMES, KAMI_NAMES, KARIN_NAMES, KRILLIN_NAMES,
+LEMO_NAMES, LUNCH_NAMES, MAGETTA_NAMES, MAIDB_NAMES, MEERUS_NAMES, METALLIC_NAMES, MORO_NAMES,
+MURASAKI_NAMES, NAPPA_NAMES, OOLONG_NAMES, PAN_NAMES, PARAGUS_NAMES, PICCOLO_NAMES, PILAF_NAMES,
+POPO_NAMES, PUAR_NAMES, RADITZ_NAMES, RECOOME_NAMES, REDDB_NAMES, ROSHI_NAMES, ROUKAIOU_NAMES,
+SATAN_NAMES, SERIPA_NAMES, SHU_NAMES, SLUGDB_NAMES, TAOPAIPAI_NAMES, TENSHINHAN_NAMES,
+TOMA_NAMES, TOPPO_NAMES, TRUNKS_NAMES, TSURUSENNIN_NAMES, TURLES_NAMES, UUB_NAMES, VADOS_NAMES,
+VEGETA_NAMES, VEGETTO_NAMES, VIDEL_NAMES, WHIS_NAMES, YAMCHA_NAMES, ZAMASU_NAMES, ZARBON_NAMES,
+ZENO_NAMES, android16Card, android17Card, android18Card, android19Card, android21Card,
+android8Card, bardockCard, beerusCard, blackdbCard, bluedbCard, bojackCard, botamoCard, braCard,
+brolyCard, bulmaCard, burterCard, buuCard, cabbaCard, cauliflaCard, cellCard, champaCard,
+cheelaiCard, chiaotzuCard, chichiCard, colddbCard, coolerCard, cuiCard, daishinkanCard,
+dendeCard, dodoriaCard, dyspoCard, elecCard, enmadbCard, freezaCard, frostCard, fusedzamasuCard,
+geroCard, gineCard, ginyuCard, gogetaCard, gohanCard, gokublackCard, gotenCard, gotenksCard,
+gowasuCard, granolahCard, guldoCard, gyumaoCard, hitCard, janembaCard, jeiceCard, jirenCard,
+kaioshinCard, kaiouCard, kaleCard, kamiCard, karinCard, krillinCard, lemoCard, lunchCard,
+magettaCard, maidbCard, meerusCard, metallicCard, moroCard, murasakiCard, nappaCard, oolongCard,
+panCard, paragusCard, piccoloCard, pilafCard, popoCard, puarCard, raditzCard, recoomeCard,
+reddbCard, roshiCard, roukaiouCard, satanCard, seripaCard, shuCard, slugdbCard, taopaipaiCard,
+tenshinhanCard, tomaCard, toppoCard, trunksCard, tsurusenninCard, turlesCard, uubCard, vadosCard,
+vegetaCard, vegettoCard, videlCard, whisCard, yamchaCard, zamasuCard, zarbonCard, zenoCard
+} from "./cards/dragonball";
+import {
+AGASA_NAMES, AKAI_NAMES, AMURO_NAMES, CONAN_NAMES, GIN_NAMES, HAIBARA_NAMES, HEIJI_NAMES,
+KAITOKID_NAMES, KAZUHA_NAMES, KOGORO_NAMES, MORIRAN_NAMES, SERA_NAMES, SHINICHI_NAMES,
+SONOKO_NAMES, VERMOUTH_NAMES, agasaCard, akaiCard, amuroCard, conanCard, ginCard, haibaraCard,
+heijiCard, kaitokidCard, kazuhaCard, kogoroCard, moriranCard, seraCard, shinichiCard, sonokoCard,
+vermouthCard
+} from "./cards/conan";
+import {
+ASTA_NAMES, CHARMY_NAMES, FINRAL_NAMES, GAUCHE_NAMES, GORDON_NAMES, JULIUS_NAMES,
+LUCKBC_NAMES, MAGNA_NAMES, MIMOSA_NAMES, NOELLE_NAMES, VANESSA_NAMES, VANGEANCE_NAMES,
+YAMI_NAMES, YUNO_NAMES, ZORA_NAMES, astaCard, charmyCard, finralCard, gaucheCard, gordonCard,
+juliusCard, luckbcCard, magnaCard, mimosaCard, noelleCard, vanessaCard, vangeanceCard, yamiCard,
+yunoCard, zoraCard
+} from "./cards/blackclover";
+import {
+ACE_NAMES, AIGIS_NAMES, AKIHIKO_SANADA_NAMES, ALVIDA_NAMES, APOO_NAMES, ARLONG_NAMES,
+ATLUSCU_NAMES, BARTOLOMEO_NAMES, BECKMAN_NAMES, BELLAMY_NAMES, BIGMOM_NAMES, BONKURE_NAMES,
+BONNEY_NAMES, BROOK_NAMES, BRUNO_NAMES, BUGGY_NAMES, BURGESS_NAMES, CAMIE_NAMES, CAPONE_NAMES,
+CARROT_NAMES, CAVENDISH_NAMES, CHOPPER_NAMES, COBY_NAMES, CORAZON_NAMES, CRACKER_NAMES,
+CROCODILE_NAMES, DAZ_NAMES, DENJIRO_NAMES, DOFLAMINGO_NAMES, DRAKE_NAMES, ELESA_NAMES,
+ENEL_NAMES, EN_NAMES, FRANKY_NAMES, FUUKA_YAMAGISHI_NAMES, GAIMON_NAMES, GARP_NAMES, GINOP_NAMES,
+HACHIOP_NAMES, HANCOCK_NAMES, HANNYABAL_NAMES, HAWKINS_NAMES, HEAVYPOKEY_NAMES, HELMEPPO_NAMES,
+HINA_NAMES, INAZUMA_NAMES, IVANKOV_NAMES, JINBE_NAMES, JOZU_NAMES, JUNPEI_IORI_NAMES,
+KAIDO_NAMES, KAKU_NAMES, KALIFA_NAMES, KAMOSHIDAMAN_NAMES, KAMOSHIDA_NAMES, KATAKURI_NAMES,
+KEN_AMADA_NAMES, KIDOP_NAMES, KILLER_NAMES, KINEMON_NAMES, KIZARU_NAMES, KOROMARU_NAMES,
+KRIEG_NAMES, KUMA_NAMES, KUROOP_NAMES, KUZAN_NAMES, LAFITTE_NAMES, LAW_NAMES, LUCCI_NAMES,
+LUFFY_NAMES, MAGELLAN_NAMES, MARCO_NAMES, MIHAWK_NAMES, MITSURU_KIRIJO_NAMES, MOMONOSUKE_NAMES,
+MORIA_NAMES, MYAKUMYAKU_NAMES, NAMI_NAMES, NYXCORE_NAMES, ODEN_NAMES, OPJACK_NAMES, OPKING_NAMES,
+OPQUEEN_NAMES, PEDRO_NAMES, PERONA_NAMES, PEROSPERO_NAMES, PUDDING_NAMES, RAYLEIGH_NAMES,
+REBECCA_NAMES, RIKYU_NAMES, ROBIN_NAMES, SABO_NAMES, SAKAZUKI_NAMES, SANJI_NAMES, SENGOKU_NAMES,
+SHAKKY_NAMES, SHANKS_NAMES, SHIMARIN_NAMES, SHINJIRO_ARAGAKI_NAMES, SHIRAHOSHI_NAMES,
+SHIRYU_NAMES, SKYLA_NAMES, SMOKER_NAMES, SMOOTHIE_NAMES, SPANDAM_NAMES, SUNSUN_NAMES,
+TASHIGI_NAMES, TEACH_NAMES, TSURUOP_NAMES, UROUGE_NAMES, USOPP_NAMES, VISTA_NAMES, VIVI_NAMES,
+VOLCANION_SP_NAMES, WHITEBEARD_NAMES, WIPER_NAMES, YALDABAOTH_NAMES, YAMATO_NAMES, YASOPP_NAMES,
+YUKARI_TAKEBA_NAMES, ZEFF_NAMES, ZORO_NAMES, aceCard, aigisCard, akihikoSanadaCard, alvidaCard,
+apooCard, arlongCard, atluscuchulainnCard, bartolomeoCard, beckmanCard, bellamyCard, bigmomCard,
+bonkureCard, bonneyCard, brookCard, brunoCard, buggyCard, burgessCard, camieCard, caponeCard,
+carrotCard, cavendishCard, chopperCard, cobyCard, corazonCard, crackerCard, crocodileCard,
+dazCard, denjiroCard, doflamingoCard, drakeCard, elesaCard, enCard, enelCard, frankyCard,
+fuukaYamagishiCard, gaimonCard, garpCard, ginopCard, hachiopCard, hancockCard, hannyabalCard,
+hawkinsCard, heavypokeyCard, helmeppoCard, hinaCard, inazumaCard, ivankovCard, jinbeCard,
+jozuCard, junpeiIoriCard, kaidoCard, kakuCard, kalifaCard, kamoshidaCard, kamoshidamanCard,
+katakuriCard, kenAmadaCard, kidopCard, killerCard, kinemonCard, kizaruCard, koromaruCard,
+kriegCard, kumaCard, kuroopCard, kuzanCard, lafitteCard, lawCard, lucciCard, luffyCard,
+magellanCard, marcoCard, mihawkCard, mitsuruKirijoCard, momonosukeCard, moriaCard,
+myakumyakuCard, namiCard, nyxcoreCard, odenCard, opjackCard, opkingCard, opqueenCard, pedroCard,
+peronaCard, perosperoCard, puddingCard, rayleighCard, rebeccaCard, rikyuCard, robinCard,
+saboCard, sakazukiCard, sanjiCard, sengokuCard, shakkyCard, shanksCard, shimarinCard,
+shinjiroAragakiCard, shirahoshiCard, shiryuCard, skylaCard, smokerCard, smoothieCard,
+spandamCard, sunsunCard, tashigiCard, teachCard, tsuruopCard, urougeCard, usoppCard, vistaCard,
+viviCard, volcanionSpCard, whitebeardCard, wiperCard, yaldabaothCard, yamatoCard, yasoppCard,
+yukariTakebaCard, zeffCard, zoroCard
+} from "./cards/onepiece";
+import {
+CSMAKI_NAMES, CSMASA_NAMES, CSMCURSE_NAMES, CSMDARKNESS_NAMES, CSMDEATH_NAMES,
+CSMDENJI_NAMES, CSMETERNITY_NAMES, CSMFALLING_NAMES, CSMFAMINE_NAMES, CSMFIRE_NAMES,
+CSMFOX_NAMES, CSMFUMIKO_NAMES, CSMFUSHI_NAMES, CSMFUTURE_NAMES, CSMGHOST_NAMES, CSMGUN_NAMES,
+CSMHELL_NAMES, CSMHIMENO_NAMES, CSMKISHIBE_NAMES, CSMKOBENI_NAMES, CSMKUROSE_NAMES,
+CSMMADOKA_NAMES, CSMMAKIMA_NAMES, CSMPOCHITA_NAMES, CSMPOWER_NAMES, CSMPUNISHMENT_NAMES,
+CSMREZE_NAMES, CSMSANTA_NAMES, CSMTANAKA_NAMES, CSMTENDO_NAMES, HGKOBATO_NAMES, HGKODAKA_NAMES,
+HGRICA_NAMES, HGSENA_NAMES, HGYOZORA_NAMES, HGYUKIMURA_NAMES, OGEBINA_NAMES, OGHARUNO_NAMES,
+OGHAYAMA_NAMES, OGHIKIGAYA_NAMES, OGHIRATSUKA_NAMES, OGISSHIKI_NAMES, OGKAWASAKI_NAMES,
+OGKOMACHI_NAMES, OGMIURA_NAMES, OGORIMOTO_NAMES, OGSAGAMI_NAMES, OGSHIROMEGURI_NAMES,
+OGTAISHI_NAMES, OGTOBE_NAMES, OGTOTSUKA_NAMES, OGTSURUMI_NAMES, OGYUIGAHAMA_NAMES,
+OGYUKINOSHITA_NAMES, OGZAIMOKUZA_NAMES, OMAI_NAMES, OMGRANDMA_NAMES, OMGRANDPA_NAMES,
+OMKAGAMI_NAMES, OMNANAKO_NAMES, OMODA_NAMES, OMORIE_NAMES, OMRINKODAD_NAMES, OMRINKOMOM_NAMES,
+OMRINKO_NAMES, OMSUNADAD_NAMES, OMSUNAGAWA_NAMES, OMSUNAMOM_NAMES, OMTAKEO_NAMES, OMTANAKA_NAMES,
+OMYUKIKA_NAMES, OMYURIKO_NAMES, OMYUTAKA_NAMES, P5CHIHAYA_NAMES, P5HENCHMAN_NAMES,
+P5HIFUMI_NAMES, P5IWAI_NAMES, P5KANESHIRO_NAMES, P5MADARAME_NAMES, P5OKUMURA_NAMES,
+P5PALACEKAMOSHIDA_NAMES, P5SHADOWAKECHI_NAMES, P5SHADOWSAE_NAMES, P5SHIDO_NAMES, P5SHINYA_NAMES,
+P5YOSHIDA_NAMES, PEBALTA_NAMES, PEBARE_NAMES, PECHILDMIRAI_NAMES, PEJINBO_NAMES, PEMEIZA_NAMES,
+PEMINAMIKAWA_NAMES, PEMIRAI_NAMES, PEMUKAIDO_NAMES, PENAKAUMI_NAMES, PENASSE_NAMES,
+PERUBEL_NAMES, PESAKI_NAMES, PESOKOTANI_NAMES, PETEMARI_NAMES, PETONMA_NAMES, PEURYU_NAMES,
+PEYAMADA_NAMES, PEYAZERI_NAMES, PEYONEDA_NAMES, PEYUITO_NAMES, SDSBAN_NAMES, SDSCHANDLER_NAMES,
+SDSCUSACK_NAMES, SDSDERIERI_NAMES, SDSDIANE_NAMES, SDSDROLE_NAMES, SDSELAINE_NAMES,
+SDSELIZABETH_NAMES, SDSESCANOR_NAMES, SDSESTAROSSA_NAMES, SDSGALAND_NAMES, SDSGLOXINIA_NAMES,
+SDSGOWTHER_NAMES, SDSHAWK_NAMES, SDSKING_NAMES, SDSMELASCULA_NAMES, SDSMELIODAS_NAMES,
+SDSMERLIN_NAMES, SDSMONSPEET_NAMES, SDSZELDRIS_NAMES, csmAkiCard, csmAsaCard, csmCurseCard,
+csmDarknessCard, csmDeathCard, csmDenjiCard, csmEternityCard, csmFallingCard, csmFamineCard,
+csmFireCard, csmFoxCard, csmFumikoCard, csmFushiCard, csmFutureCard, csmGhostCard, csmGunCard,
+csmHellCard, csmHimenoCard, csmKishibeCard, csmKobeniCard, csmKuroseCard, csmMadokaCard,
+csmMakimaCard, csmPochitaCard, csmPowerCard, csmPunishmentCard, csmRezeCard, csmSantaCard,
+csmTanakaCard, csmTendoCard, hgKobatoCard, hgKodakaCard, hgRicaCard, hgSenaCard, hgYozoraCard,
+hgYukimuraCard, ogEbinaCard, ogHarunoCard, ogHayamaCard, ogHikigayaCard, ogHiratsukaCard,
+ogIsshikiCard, ogKawasakiCard, ogKomachiCard, ogMiuraCard, ogOrimotoCard, ogSagamiCard,
+ogShiromeguriCard, ogTaishiCard, ogTobeCard, ogTotsukaCard, ogTsurumiCard, ogYuigahamaCard,
+ogYukinoshitaCard, ogZaimokuzaCard, omAiCard, omGrandmaCard, omGrandpaCard, omKagamiCard,
+omNanakoCard, omOdaCard, omOrieCard, omRinkoCard, omRinkoDadCard, omRinkoMomCard, omSunaDadCard,
+omSunaMomCard, omSunagawaCard, omTakeoCard, omTanakaCard, omYukikaCard, omYurikoCard,
+omYutakaCard, p5ChihayaCard, p5HenchmanCard, p5HifumiCard, p5IwaiCard, p5KaneshiroCard,
+p5MadarameCard, p5OkumuraCard, p5PalaceKamoshidaCard, p5ShadowAkechiCard, p5ShadowSaeCard,
+p5ShidoCard, p5ShinyaCard, p5YoshidaCard, peBaltaCard, peBareCard, peChildMiraiCard, peJinboCard,
+peMeizaCard, peMinamikawaCard, peMiraiCard, peMukaidoCard, peNakaumiCard, peNasseCard,
+peRubelCard, peSakiCard, peSokotaniCard, peTemariCard, peTonmaCard, peUryuCard, peYamadaCard,
+peYazeriCard, peYonedaCard, peYuitoCard, sdsBanCard, sdsChandlerCard, sdsCusackCard,
+sdsDerieriCard, sdsDianeCard, sdsDroleCard, sdsElaineCard, sdsElizabethCard, sdsEscanorCard,
+sdsEstarossaCard, sdsGalandCard, sdsGloxiniaCard, sdsGowtherCard, sdsHawkCard, sdsKingCard,
+sdsMelasculaCard, sdsMeliodasCard, sdsMerlinCard, sdsMonspeetCard, sdsZeldrisCard
+} from "./cards/chainsawman";
+import {
+BBAKARI_NAMES, BBASUMI_NAMES, BBCHINAMI_NAMES, BBFUMINO_NAMES, BBHANAE_NAMES,
+BBKAWASE_NAMES, BBKAZUKI_NAMES, BBMAFUYUDAD_NAMES, BBMAFUYUMOM_NAMES, BBMAFUYU_NAMES,
+BBMIHARU_NAMES, BBMIZUKI_NAMES, BBNARIYUKI_NAMES, BBRIZUDAD_NAMES, BBRIZUMOM_NAMES, BBRIZU_NAMES,
+BBSEKIJO_NAMES, BBURUKADAD_NAMES, BBURUKAMOM_NAMES, BBURUKA_NAMES, HGAOI_NAMES, HGBUTLER_NAMES,
+HGHASEGAMOM_NAMES, HGHAYATO_NAMES, HGHINA_NAMES, HGKATE_NAMES, HGMARIA_NAMES, HGRICADAD_NAMES,
+HGSENABRO_NAMES, HGSENAMOM_NAMES, HGSTELLA_NAMES, HGTENMA_NAMES, HGYOZOMOM_NAMES,
+HGYUKIMOM_NAMES, YRCHISAKI_NAMES, YRKOGARASHI_NAMES, YRNONKO_NAMES, YRSAGIRI_NAMES, YRYAYA_NAMES,
+YRYUUNA_NAMES, bbAkariCard, bbAsumiCard, bbChinamiCard, bbFuminoCard, bbHanaeCard, bbKawaseCard,
+bbKazukiCard, bbMafuyuCard, bbMafuyuDadCard, bbMafuyuMomCard, bbMiharuCard, bbMizukiCard,
+bbNariyukiCard, bbRizuCard, bbRizuDadCard, bbRizuMomCard, bbSekijoCard, bbUrukaCard,
+bbUrukaDadCard, bbUrukaMomCard, hgAoiCard, hgButlerCard, hgHasegaMomCard, hgHayatoCard,
+hgHinaCard, hgKateCard, hgMariaCard, hgRicaDadCard, hgSenaBroCard, hgSenaMomCard, hgStellaCard,
+hgTenmaCard, hgYozoMomCard, hgYukiMomCard, yrChisakiCard, yrKogarashiCard, yrNonkoCard,
+yrSagiriCard, yrYayaCard, yrYuunaCard
+} from "./cards/haganai-benkyou";
+import {
+KRAKI_NAMES, KRDORORO_NAMES, KRFUYUKI_NAMES, KRKURURU_NAMES, KRNATSUMI_NAMES,
+KRTAMAMA_NAMES, YRCHITOSE_NAMES, YRGEN_NAMES, YRHARUMU_NAMES, YRHIBARI_NAMES, YRHYODO_NAMES,
+YRKARURA_NAMES, YRMATORA_NAMES, YROBORO_NAMES, YRRYUZEN_NAMES, YRSHAKUHITO_NAMES,
+YRYAYAMOM_NAMES, YRYUNAGI_NAMES, YRYUUNADAD_NAMES, YRYUUNAMOM_NAMES, krAkiCard, krDororoCard,
+krFuyukiCard, krKururuCard, krNatsumiCard, krTamamaCard, yrChitoseCard, yrGenCard, yrHarumuCard,
+yrHibariCard, yrHyodoCard, yrKaruraCard, yrMatoraCard, yrOboroCard, yrRyuzenCard,
+yrShakuhitoCard, yrYayaMomCard, yrYunagiCard, yrYuunaDadCard, yrYuunaMomCard
+} from "./cards/yuragisou-keroro";
 import "./cards/keroro-shinchan"; // ケロロ軍曹残り + クレヨンしんちゃん batch
 import { batch1011Card } from "./cards/shinchan-pokemon-streamers";
 import { batch12Card } from "./cards/streamers-dragonquest";
@@ -381,8 +457,10 @@ import { batch56Card } from "./cards/batch-056";
 import { batch57Card } from "./cards/batch-057";
 import { batch58Card } from "./cards/batch-058";
 import { batch60Card } from "./cards/batch-059";
-import { batch61Card, batch62Card, batch63Card, batch64Card, batch65Card, batch66Card, batch67Card,
-  batch68Card } from "./cards/batch-061";
+import {
+batch61Card, batch62Card, batch63Card, batch64Card, batch65Card, batch66Card, batch67Card,
+batch68Card
+} from "./cards/batch-061";
 import { batch69Card } from "./cards/batch-069";
 import { batch70Card } from "./cards/batch-070";
 import { batch71Card } from "./cards/batch-071";
@@ -390,15 +468,21 @@ import { batch72Card } from "./cards/batch-072";
 import "./cards/batch-073"; // バッチ73: ミサイド残り5＋くにおくんシリーズ15。
 import "./cards/batch-075"; // バッチ75: 魔法騎士レイアース残り6＋アオのハコ14。
 import { batch89Card } from "./cards/batch-076";
-import { batch100Card, batch101Card, batch102Card, batch103Card, batch90Card, batch91Card,
-  batch92Card, batch93Card, batch94Card, batch95Card, batch96Card, batch97Card, batch98Card,
-  batch99Card } from "./cards/batch-076-2";
-import { batch104Card, batch105Card, batch106Card, batch107Card, batch108Card, batch109Card,
-  batch110Card, batch111Card, batch112Card, batch113Card, batch114Card, batch115Card, batch116Card,
-  batch117Card } from "./cards/batch-076-3";
-import { batch118Card, batch119Card, batch120Card, batch121Card, batch122Card, batch123Card,
-  batch124Card, batch125Card, batch126Card, batch127Card, batch128Card, batch129Card, batch130Card,
-  batch131Card, batch132Card } from "./cards/batch-076-4";
+import {
+batch100Card, batch101Card, batch102Card, batch103Card, batch90Card, batch91Card,
+batch92Card, batch93Card, batch94Card, batch95Card, batch96Card, batch97Card, batch98Card,
+batch99Card
+} from "./cards/batch-076-2";
+import {
+batch104Card, batch105Card, batch106Card, batch107Card, batch108Card, batch109Card,
+batch110Card, batch111Card, batch112Card, batch113Card, batch114Card, batch115Card, batch116Card,
+batch117Card
+} from "./cards/batch-076-3";
+import {
+batch118Card, batch119Card, batch120Card, batch121Card, batch122Card, batch123Card,
+batch124Card, batch125Card, batch126Card, batch127Card, batch128Card, batch129Card, batch130Card,
+batch131Card, batch132Card
+} from "./cards/batch-076-4";
 import { batch134Card } from "./cards/batch-134";
 import { batch135Card } from "./cards/batch-135";
 import { batch136Card } from "./cards/batch-136";
@@ -435,13 +519,17 @@ import { batch166Card } from "./cards/batch-166";
 import { batch167Card } from "./cards/batch-167";
 import { batch168Card } from "./cards/batch-168";
 import { batch169Card } from "./cards/batch-169";
-import { batch133Card, batch151Card, batch170Card, batch59Card, batch73Card, batch74Card,
-  batch75Card, batch76Card, batch77Card, batch78Card, batch79Card, batch80Card, batch81Card,
-  batch82Card, batch83Card, batch84Card, batch85Card, batch86Card, batch87Card, batch88Card } from "./cards/batch-170";
+import {
+batch133Card, batch151Card, batch170Card, batch59Card, batch73Card, batch74Card,
+batch75Card, batch76Card, batch77Card, batch78Card, batch79Card, batch80Card, batch81Card,
+batch82Card, batch83Card, batch84Card, batch85Card, batch86Card, batch87Card, batch88Card
+} from "./cards/batch-170";
 import { FUJITORA_NAMES, VERGO_NAMES, fujitoraCard, vergoCard } from "./cards/meltan";
-import { ARMIN_NAMES, EREN_NAMES, ERWIN_NAMES, HANGE_NAMES, LEVI_NAMES, MIKASA_NAMES, REINER_NAMES,
-  SASHA_NAMES, arminCard, erenCard, erwinCard, hangeCard, leviCard, mikasaCard, reinerCard,
-  sashaCard } from "./cards/attackontitan";
+import {
+ARMIN_NAMES, EREN_NAMES, ERWIN_NAMES, HANGE_NAMES, LEVI_NAMES, MIKASA_NAMES, REINER_NAMES,
+SASHA_NAMES, arminCard, erenCard, erwinCard, hangeCard, leviCard, mikasaCard, reinerCard,
+sashaCard
+} from "./cards/attackontitan";
 import "./cards/jojo"; // ジョジョの奇妙な冒険
 import "./cards/hunterhunter"; // ハンターハンター
 import "./cards/hunterhunter-add"; // ハンターハンター追加（+50）
@@ -454,335 +542,405 @@ import "./cards/yokaiwatch-add"; // 妖怪ウォッチ（追加）
 import "./cards/dragonquest-add"; // ドラゴンクエスト（追加）
 import "./cards/naruto"; // NARUTO
 import "./cards/tokyorevengers"; // 東京リベンジャーズ
-import { ABSOL_NAMES, AGGRON_NAMES, ALTARIA_NAMES, ANORITH_NAMES, ARMALDO_NAMES, ARON_NAMES,
-  AZURILL_NAMES, BAGON_NAMES, BALTOY_NAMES, BANETTE_NAMES, BARBOACH_NAMES, BEAUTIFLY_NAMES,
-  BELDUM_NAMES, BLAZIKEN_NAMES, BRELOOM_NAMES, CACNEA_NAMES, CACTURNE_NAMES, CAMERUPT_NAMES,
-  CARVANHA_NAMES, CASCOON_NAMES, CASTFORM_NAMES, CHIMECHO_NAMES, CLAMPERL_NAMES, CLAYDOL_NAMES,
-  COMBUSKEN_NAMES, CORPHISH_NAMES, CRADILY_NAMES, CRAWDAUNT_NAMES, DELCATTY_NAMES, DEOXYS_NAMES,
-  DUSCLOPS_NAMES, DUSKNOIR_NAMES, DUSKULL_NAMES, DUSTOX_NAMES, ELECTRIKE_NAMES, EXPLOUD_NAMES,
-  FEEBAS_NAMES, FLYGON_NAMES, FROSLASS_NAMES, GALLADE_NAMES, GARDEVOIR_NAMES, GLALIE_NAMES,
-  GLINOONE_NAMES, GOREBYSS_NAMES, GROUDON_NAMES, GROVYLE_NAMES, GRUMPIG_NAMES, GULPIN_NAMES,
-  GZIGZAGOON_NAMES, HARIYAMA_NAMES, HUNTAIL_NAMES, ILLUMISE_NAMES, JIRACHI_NAMES, KECLEON_NAMES,
-  KIRLIA_NAMES, KYOGRE_NAMES, LAIRON_NAMES, LATIAS_NAMES, LATIOS_NAMES, LILEEP_NAMES,
-  LINOONE_NAMES, LOMBRE_NAMES, LOTAD_NAMES, LOUDRED_NAMES, LUDICOLO_NAMES, LUNATONE_NAMES,
-  LUVDISC_NAMES, MAKUHITA_NAMES, MANECTRIC_NAMES, MARSHTOMP_NAMES, MASQUERAIN_NAMES, MAWILE_NAMES,
-  MEDICHAM_NAMES, MEDITITE_NAMES, METANG_NAMES, MIGHTYENA_NAMES, MILOTIC_NAMES, MINUN_NAMES,
-  MUDKIP_NAMES, NINCADA_NAMES, NINJASK_NAMES, NOSEPASS_NAMES, NUMEL_NAMES, NUZLEAF_NAMES,
-  OBSTAGOON_NAMES, PELIPPER_NAMES, PLUSLE_NAMES, POOCHYENA_NAMES, PROBOPASS_NAMES, RALTS_NAMES,
-  RAYQUAZA_NAMES, REGICE_NAMES, REGIROCK_NAMES, REGISTEEL_NAMES, RELICANTH_NAMES, ROSELIA_NAMES,
-  ROSERADE_NAMES, SABLEYE_NAMES, SALAMENCE_NAMES, SCEPTILE_NAMES, SEALEO_NAMES, SEEDOT_NAMES,
-  SEVIPER_NAMES, SHARPEDO_NAMES, SHEDINJA_NAMES, SHELGON_NAMES, SHIFTRY_NAMES, SHROOMISH_NAMES,
-  SHUPPET_NAMES, SILCOON_NAMES, SKITTY_NAMES, SLAKING_NAMES, SLAKOTH_NAMES, SNORUNT_NAMES,
-  SOLROCK_NAMES, SPHEAL_NAMES, SPINDA_NAMES, SPOINK_NAMES, SURSKIT_NAMES, SWABLU_NAMES,
-  SWALOT_NAMES, SWAMPERT_NAMES, SWELLOW_NAMES, TAILLOW_NAMES, TORCHIC_NAMES, TORKOAL_NAMES,
-  TRAPINCH_NAMES, TREECKO_NAMES, TROPIUS_NAMES, VIBRAVA_NAMES, VIGOROTH_NAMES, VOLBEAT_NAMES,
-  WAILMER_NAMES, WAILORD_NAMES, WALREIN_NAMES, WHISCASH_NAMES, WHISMUR_NAMES, WINGULL_NAMES,
-  WURMPLE_NAMES, WYNAUT_NAMES, ZANGOOSE_NAMES, ZIGZAGOON_NAMES, beautiflyCard, blazikenCard,
-  cascoonCard, combuskenCard, dustoxCard, glinooneCard, grovyleCard, gzigzagoonCard, linooneCard,
-  lombreCard, lotadCard, ludicoloCard, marshtompCard, mightyenaCard, mudkipCard, obstagoonCard,
-  poochyenaCard, sceptileCard, seedotCard, silcoonCard, swampertCard, torchicCard, treeckoCard,
-  wurmpleCard, zigzagoonCard } from "./cards/pokemon-6";
-import { azurillCard, breloomCard, exploudCard, galladeCard, gardevoirCard, hariyamaCard,
-  kirliaCard, loudredCard, makuhitaCard, masquerainCard, nincadaCard, ninjaskCard, nosepassCard,
-  nuzleafCard, pelipperCard, probopassCard, raltsCard, shedinjaCard, shiftryCard, shroomishCard,
-  skittyCard, slakingCard, slakothCard, surskitCard, swellowCard, taillowCard, vigorothCard,
-  whismurCard, wingullCard } from "./cards/pokemon-7";
-import { aggronCard, aronCard, cameruptCard, carvanhaCard, delcattyCard, electrikeCard,
-  grumpigCard, gulpinCard, illumiseCard, laironCard, manectricCard, mawileCard, medichamCard,
-  medititeCard, minunCard, numelCard, plusleCard, roseliaCard, roseradeCard, sableyeCard,
-  sharpedoCard, spindaCard, spoinkCard, swalotCard, torkoalCard, trapinchCard, volbeatCard,
-  wailmerCard, wailordCard } from "./cards/pokemon-8";
-import { altariaCard, anorithCard, armaldoCard, baltoyCard, banetteCard, barboachCard, cacneaCard,
-  cacturneCard, castformCard, claydolCard, corphishCard, cradilyCard, crawdauntCard, dusclopsCard,
-  dusknoirCard, duskullCard, feebasCard, flygonCard, kecleonCard, lileepCard, lunatoneCard,
-  miloticCard, seviperCard, shuppetCard, solrockCard, swabluCard, vibravaCard, whiscashCard,
-  zangooseCard } from "./cards/pokemon-9";
-import { absolCard, bagonCard, beldumCard, chimechoCard, clamperlCard, froslassCard, glalieCard,
-  gorebyssCard, groudonCard, huntailCard, jirachiCard, kyogreCard, latiasCard, latiosCard,
-  luvdiscCard, metangCard, rayquazaCard, regiceCard, regirockCard, registeelCard, relicanthCard,
-  salamenceCard, sealeoCard, shelgonCard, snoruntCard, sphealCard, tropiusCard, walreinCard,
-  wynautCard } from "./cards/pokemon-10";
-import { ABOMASNOW_NAMES, ACCELGOR_NAMES, AEGISLASH_NAMES, ALOMOMOLA_NAMES, AMAURA_NAMES,
-  AMOONGUSS_NAMES, ARCEUS_NAMES, ARCHEN_NAMES, ARCHEOPS_NAMES, AROMATISSE_NAMES, AUDINO_NAMES,
-  AURORUS_NAMES, AVALUGG_NAMES, AXEW_NAMES, AZELF_NAMES, AZFLOETTE_NAMES, BARBARACLE_NAMES,
-  BASCULEGION_NAMES, BASCULIN_NAMES, BASTIODON_NAMES, BEARTIC_NAMES, BEHEEYEM_NAMES,
-  BERGMITE_NAMES, BIBAREL_NAMES, BIDOOF_NAMES, BINACLE_NAMES, BISHARP_NAMES, BLITZLE_NAMES,
-  BOLDORE_NAMES, BONSLY_NAMES, BOUFFALANT_NAMES, BRAIXEN_NAMES, BRAVIARY_NAMES, BRONZONG_NAMES,
-  BRONZOR_NAMES, BUDEW_NAMES, BUIZEL_NAMES, BUNEARY_NAMES, BUNNELBY_NAMES, BURMY_NAMES,
-  CALYREX_NAMES, CARBINK_NAMES, CARRACOSTA_NAMES, CHANDELURE_NAMES, CHATOT_NAMES, CHERRIM_NAMES,
-  CHERUBI_NAMES, CHESNAUGHT_NAMES, CHESPIN_NAMES, CHIMCHAR_NAMES, CHINGLING_NAMES, CINCCINO_NAMES,
-  CLAUNCHER_NAMES, CLAWITZER_NAMES, COBALION_NAMES, COFAGRIGUS_NAMES, COMBEE_NAMES,
-  CONKELDURR_NAMES, COTTONEE_NAMES, CRANIDOS_NAMES, CRESSELIA_NAMES, CROAGUNK_NAMES, CRUSTLE_NAMES,
-  CRYOGONAL_NAMES, CUBCHOO_NAMES, DARKRAI_NAMES, DARMANITAN_NAMES, DARUMAKA_NAMES, DEDENNE_NAMES,
-  DEERLING_NAMES, DEINO_NAMES, DELPHOX_NAMES, DEWOTT_NAMES, DIALGA_NAMES, DIANCIE_NAMES,
-  DIGGERSBY_NAMES, DOUBLADE_NAMES, DRAGALGE_NAMES, DRAPION_NAMES, DRIFBLIM_NAMES, DRIFLOON_NAMES,
-  DRILBUR_NAMES, DRUDDIGON_NAMES, DUCKLETT_NAMES, DUOSION_NAMES, DURANT_NAMES, DWEBBLE_NAMES,
-  EELEKTRIK_NAMES, EELEKTROSS_NAMES, ELECTIVIRE_NAMES, ELGYEM_NAMES, EMBOAR_NAMES, EMOLGA_NAMES,
-  EMPOLEON_NAMES, ESCAVALIER_NAMES, ESPURR_NAMES, EXCADRILL_NAMES, FENNEKIN_NAMES, FERROSEED_NAMES,
-  FERROTHORN_NAMES, FINNEON_NAMES, FLABEBE_NAMES, FLETCHINDER_NAMES, FLETCHLING_NAMES,
-  FLOATZEL_NAMES, FLOETTE_NAMES, FLORGES_NAMES, FOONGUS_NAMES, FRAXURE_NAMES, FRILLISH_NAMES,
-  FROAKIE_NAMES, FROGADIER_NAMES, FURFROU_NAMES, GABITE_NAMES, GALVANTULA_NAMES, GARBODOR_NAMES,
-  GARCHOMP_NAMES, GASTRODON_NAMES, GDARMANITAN_NAMES, GDARUMAKA_NAMES, GENESECT_NAMES, GIBLE_NAMES,
-  GIGALITH_NAMES, GIRATINA_NAMES, GLACEON_NAMES, GLAMEOW_NAMES, GLASTRIER_NAMES, GOGOAT_NAMES,
-  GOLETT_NAMES, GOLURK_NAMES, GOODRA_NAMES, GOOMY_NAMES, GOTHITA_NAMES, GOTHITELLE_NAMES,
-  GOTHORITA_NAMES, GOURGEIST_NAMES, GRENINJA_NAMES, GROTLE_NAMES, GSTUNFISK_NAMES, GURDURR_NAMES,
-  GYAMASK_NAMES, HAPPINY_NAMES, HAVALUGG_NAMES, HAWLUCHA_NAMES, HAXORUS_NAMES, HBRAVIARY_NAMES,
-  HEATMOR_NAMES, HEATRAN_NAMES, HELIOLISK_NAMES, HELIOPTILE_NAMES, HERDIER_NAMES, HGOODRA_NAMES,
-  HIPPOPOTAS_NAMES, HIPPOWDON_NAMES, HLILLIGANT_NAMES, HONEDGE_NAMES, HOOPA_NAMES, HSAMUROTT_NAMES,
-  HYDREIGON_NAMES, HZOROARK_NAMES, HZORUA_NAMES, INFERNAPE_NAMES, INKAY_NAMES, JELLICENT_NAMES,
-  JOLTIK_NAMES, KARRABLAST_NAMES, KELDEO_NAMES, KINGAMBIT_NAMES, KLANG_NAMES, KLEFKI_NAMES,
-  KLINKLANG_NAMES, KLINK_NAMES, KRICKETOT_NAMES, KRICKETUNE_NAMES, KROKOROK_NAMES,
-  KROOKODILE_NAMES, KYUREM_NAMES, LAMPENT_NAMES, LANDORUS_NAMES, LARVESTA_NAMES, LEAFEON_NAMES,
-  LEAVANNY_NAMES, LICKILICKY_NAMES, LIEPARD_NAMES, LILLIGANT_NAMES, LILLIPUP_NAMES, LITLEO_NAMES,
-  LITWICK_NAMES, LOPUNNY_NAMES, LUCARIO_NAMES, LUMINEON_NAMES, LUXIO_NAMES, LUXRAY_NAMES,
-  MAGMORTAR_NAMES, MAGNEZONE_NAMES, MALAMAR_NAMES, MANAPHY_NAMES, MANDIBUZZ_NAMES, MARACTUS_NAMES,
-  MELOETTA_NAMES, MEOWSTIC_NAMES, MESPRIT_NAMES, MIENFOO_NAMES, MIENSHAO_NAMES, MIMEJR_NAMES,
-  MINCCINO_NAMES, MONFERNO_NAMES, MOTHIM_NAMES, MUNCHLAX_NAMES, MUNNA_NAMES, MUSHARNA_NAMES,
-  NOIBAT_NAMES, NOIVERN_NAMES, OSHAWOTT_NAMES, PACHIRISU_NAMES, PALKIA_NAMES, PALPITOAD_NAMES,
-  PANCHAM_NAMES, PANGORO_NAMES, PANPOUR_NAMES, PANSAGE_NAMES, PANSEAR_NAMES, PATRAT_NAMES,
-  PAWNIARD_NAMES, PETILIL_NAMES, PHANTUMP_NAMES, PHIONE_NAMES, PIDOVE_NAMES, PIGNITE_NAMES,
-  PIPLUP_NAMES, PRINPLUP_NAMES, PUMPKABOO_NAMES, PURRLOIN_NAMES, PURUGLY_NAMES, PYROAR_NAMES,
-  QUILLADIN_NAMES, RAMPARDOS_NAMES, REGIGIGAS_NAMES, RESHIRAM_NAMES, REUNICLUS_NAMES,
-  RHYPERIOR_NAMES, RIOLU_NAMES, ROGGENROLA_NAMES, ROTOM_NAMES, RUFFLET_NAMES, RUNERIGUS_NAMES,
-  SAMUROTT_NAMES, SANDILE_NAMES, SAWK_NAMES, SAWSBUCK_NAMES, SCATTERBUG_NAMES, SCOLIPEDE_NAMES,
-  SCRAFTY_NAMES, SCRAGGY_NAMES, SEISMITOAD_NAMES, SERPERIOR_NAMES, SERVINE_NAMES, SEWADDLE_NAMES,
-  SHAYMIN_NAMES, SHELLOS_NAMES, SHELMET_NAMES, SHIELDON_NAMES, SHINX_NAMES, SIGILYPH_NAMES,
-  SIMIPOUR_NAMES, SIMISAGE_NAMES, SIMISEAR_NAMES, SKIDDO_NAMES, SKORUPI_NAMES, SKRELP_NAMES,
-  SKUNTANK_NAMES, SLIGGOO_NAMES, SLURPUFF_NAMES, SNIVY_NAMES, SNOVER_NAMES, SOLOSIS_NAMES,
-  SPECTRIER_NAMES, SPEWPA_NAMES, SPIRITOMB_NAMES, SPRITZEE_NAMES, STARAPTOR_NAMES, STARAVIA_NAMES,
-  STARLY_NAMES, STOUTLAND_NAMES, STUNFISK_NAMES, STUNKY_NAMES, SWADLOON_NAMES, SWANNA_NAMES,
-  SWIRLIX_NAMES, SWOOBAT_NAMES, SYLVEON_NAMES, TALONFLAME_NAMES, TANGROWTH_NAMES, TEPIG_NAMES,
-  THROH_NAMES, THUNDURUS_NAMES, TIMBURR_NAMES, TIRTOUGA_NAMES, TORTERRA_NAMES, TOXICROAK_NAMES,
-  TRANQUILL_NAMES, TREVENANT_NAMES, TRUBBISH_NAMES, TURTWIG_NAMES, TYMPOLE_NAMES, TYNAMO_NAMES,
-  TYRANTRUM_NAMES, TYRUNT_NAMES, UNFEZANT_NAMES, UXIE_NAMES, VANILLISH_NAMES, VANILLITE_NAMES,
-  VANILLUXE_NAMES, VENIPEDE_NAMES, VESPIQUEN_NAMES, VICTINI_NAMES, VIRIZION_NAMES, VIVILLON_NAMES,
-  VOLCANION_NAMES, VOLCARONA_NAMES, VULLABY_NAMES, WATCHOG_NAMES, WHIMSICOTT_NAMES,
-  WHIRLIPEDE_NAMES, WOOBAT_NAMES, WORMADAM_NAMES, XERNEAS_NAMES, YAMASK_NAMES, YVELTAL_NAMES,
-  ZEBSTRIKA_NAMES, ZEKROM_NAMES, ZOROARK_NAMES, ZORUA_NAMES, ZWEILOUS_NAMES, ZYGARDE_NAMES,
-  bibarelCard, bidoofCard, budewCard, chimcharCard, deoxysCard, empoleonCard, grotleCard,
-  infernapeCard, kricketotCard, kricketuneCard, luxioCard, luxrayCard, monfernoCard, piplupCard,
-  prinplupCard, shinxCard, staraptorCard, staraviaCard, starlyCard, torterraCard, turtwigCard } from "./cards/pokemon-11";
-import { MIZOGUCHI_NAMES, YAJU_NAMES, bastiodonCard, bronzongCard, bronzorCard, buizelCard,
-  bunearyCard, burmyCard, cherrimCard, cherubiCard, chinglingCard, combeeCard, cranidosCard,
-  drifblimCard, drifloonCard, floatzelCard, gastrodonCard, glameowCard, lopunnyCard, mizoguchiCard,
-  mothimCard, pachirisuCard, puruglyCard, rampardosCard, shellosCard, shieldonCard, skuntankCard,
-  stunkyCard, vespiquenCard, wormadamCard, yajuCard } from "./cards/pokemon-12";
-import { abomasnowCard, bonslyCard, chatotCard, croagunkCard, drapionCard, electivireCard,
-  finneonCard, gabiteCard, garchompCard, gibleCard, glaceonCard, happinyCard, hippopotasCard,
-  hippowdonCard, leafeonCard, lickilickyCard, lucarioCard, lumineonCard, magmortarCard,
-  magnezoneCard, mimejrCard, munchlaxCard, rhyperiorCard, rioluCard, skorupiCard, snoverCard,
-  spiritombCard, tangrowthCard, toxicroakCard } from "./cards/pokemon-13";
-import { arceusCard, azelfCard, cresseliaCard, darkraiCard, dewottCard, dialgaCard, emboarCard,
-  giratinaCard, heatranCard, hsamurottCard, lillipupCard, manaphyCard, mespritCard, oshawottCard,
-  palkiaCard, patratCard, phioneCard, pigniteCard, regigigasCard, rotomCard, samurottCard,
-  serperiorCard, servineCard, shayminCard, snivyCard, tepigCard, uxieCard, victiniCard, watchogCard } from "./cards/pokemon-14";
-import { audinoCard, blitzleCard, boldoreCard, conkeldurrCard, drilburCard, excadrillCard,
-  gigalithCard, gurdurrCard, herdierCard, liepardCard, munnaCard, musharnaCard, panpourCard,
-  pansageCard, pansearCard, pidoveCard, purrloinCard, roggenrolaCard, simipourCard, simisageCard,
-  simisearCard, stoutlandCard, swoobatCard, timburrCard, tranquillCard, tympoleCard, unfezantCard,
-  woobatCard, zebstrikaCard } from "./cards/pokemon-15";
-import { basculegionCard, basculinCard, cottoneeCard, crustleCard, darmanitanCard, darumakaCard,
-  dwebbleCard, gdarmanitanCard, gdarumakaCard, hlilligantCard, krokorokCard, krookodileCard,
-  leavannyCard, lilligantCard, maractusCard, palpitoadCard, petililCard, sandileCard, sawkCard,
-  scolipedeCard, scraftyCard, scraggyCard, seismitoadCard, sewaddleCard, swadloonCard, throhCard,
-  venipedeCard, whimsicottCard, whirlipedeCard } from "./cards/pokemon-16";
-import { archenCard, archeopsCard, carracostaCard, cinccinoCard, cofagrigusCard, deerlingCard,
-  ducklettCard, duosionCard, garbodorCard, gothitaCard, gothitelleCard, gothoritaCard, gyamaskCard,
-  hzoroarkCard, hzoruaCard, minccinoCard, reuniclusCard, runerigusCard, sigilyphCard, solosisCard,
-  swannaCard, tirtougaCard, trubbishCard, vanillishCard, vanilliteCard, vanilluxeCard, yamaskCard,
-  zoroarkCard, zoruaCard } from "./cards/pokemon-17";
-import { alomomolaCard, amoongussCard, axewCard, bearticCard, beheeyemCard, chandelureCard,
-  cubchooCard, eelektrikCard, eelektrossCard, elgyemCard, emolgaCard, escavalierCard,
-  ferroseedCard, ferrothornCard, foongusCard, fraxureCard, frillishCard, galvantulaCard,
-  haxorusCard, jellicentCard, joltikCard, karrablastCard, klangCard, klinkCard, klinklangCard,
-  lampentCard, litwickCard, sawsbuckCard, tynamoCard } from "./cards/pokemon-18";
-import { accelgorCard, bisharpCard, bouffalantCard, braviaryCard, cobalionCard, cryogonalCard,
-  deinoCard, druddigonCard, durantCard, golettCard, golurkCard, gstunfiskCard, hbraviaryCard,
-  heatmorCard, hydreigonCard, kingambitCard, larvestaCard, mandibuzzCard, mienfooCard,
-  mienshaoCard, pawniardCard, ruffletCard, shelmetCard, stunfiskCard, thundurusCard, virizionCard,
-  volcaronaCard, vullabyCard, zweilousCard } from "./cards/pokemon-19";
-import { braixenCard, bunnelbyCard, calyrexCard, chesnaughtCard, chespinCard, delphoxCard,
-  diggersbyCard, fennekinCard, fletchinderCard, fletchlingCard, froakieCard, frogadierCard,
-  genesectCard, glastrierCard, greninjaCard, keldeoCard, kyuremCard, landorusCard, litleoCard,
-  meloettaCard, quilladinCard, reshiramCard, scatterbugCard, spectrierCard, spewpaCard,
-  talonflameCard, vivillonCard, zekromCard } from "./cards/pokemon-20";
-import { aegislashCard, aromatisseCard, azfloetteCard, barbaracleCard, binacleCard, clauncherCard,
-  clawitzerCard, doubladeCard, dragalgeCard, espurrCard, flabebeCard, floetteCard, florgesCard,
-  furfrouCard, gogoatCard, helioliskCard, helioptileCard, honedgeCard, inkayCard, malamarCard,
-  meowsticCard, panchamCard, pangoroCard, pyroarCard, skiddoCard, skrelpCard, slurpuffCard,
-  spritzeeCard, swirlixCard } from "./cards/pokemon-21";
-import { ANINETALES_NAMES, ARBOK_NAMES, ASANDSHREW_NAMES, ASANDSLASH_NAMES, AVULPIX_NAMES,
-  BEEDRILL_NAMES, BUTTERFREE_NAMES, CATERPIE_NAMES, CLEFABLE_NAMES, CLEFAIRY_NAMES, DIGLETT_NAMES,
-  DUGTRIO_NAMES, EKANS_NAMES, FEAROW_NAMES, GLOOM_NAMES, GOLBAT_NAMES, JIGGLYPUFF_NAMES,
-  KAKUNA_NAMES, KOFFING_NAMES, METAPOD_NAMES, NIDOKING_NAMES, NIDOQUEEN_NAMES, NIDORANF_NAMES,
-  NIDORANM_NAMES, NIDORINA_NAMES, NIDORINO_NAMES, NINETALES_NAMES, ODDISH_NAMES, PARASECT_NAMES,
-  PARAS_NAMES, PIDGEOTTO_NAMES, PIDGEOT_NAMES, PIDGEY_NAMES, RAICHU_NAMES, RATICATE_NAMES,
-  RATTATA_NAMES, SANDSHREW_NAMES, SANDSLASH_NAMES, SPEAROW_NAMES, VENOMOTH_NAMES, VENONAT_NAMES,
-  VILEPLUME_NAMES, VULPIX_NAMES, WEEDLE_NAMES, WEEZING_NAMES, WIGGLYTUFF_NAMES, ZUBAT_NAMES,
-  amauraCard, aurorusCard, avaluggCard, bergmiteCard, carbinkCard, dedenneCard, diancieCard,
-  goodraCard, goomyCard, gourgeistCard, havaluggCard, hawluchaCard, hgoodraCard, hoopaCard,
-  klefkiCard, noibatCard, noivernCard, phantumpCard, pumpkabooCard, sliggooCard, sylveonCard,
-  trevenantCard, tyrantrumCard, tyruntCard, volcanionCard, xerneasCard, yveltalCard, zygardeCard } from "./cards/pokemon-22";
-import { ABRA_NAMES, ADIGLETT_NAMES, ADUGTRIO_NAMES, AERODACTYL_NAMES, AEXEGGUTOR_NAMES,
-  AGEODUDE_NAMES, AGOLEM_NAMES, AGRAVELER_NAMES, AGRIMER_NAMES, ALAKAZAM_NAMES, AMAROWAK_NAMES,
-  AMEOWTH_NAMES, AMUK_NAMES, APERSIAN_NAMES, ARCANINE_NAMES, ARMOREDMEWTWO_NAMES, ARTICUNO_NAMES,
-  BELLSPROUT_NAMES, CHANSEY_NAMES, CLOYSTER_NAMES, CUBONE_NAMES, DEWGONG_NAMES, DITTO_NAMES,
-  DODRIO_NAMES, DODUO_NAMES, DRAGONAIR_NAMES, DRAGONITE_NAMES, DRATINI_NAMES, DROWZEE_NAMES,
-  EEVEE_NAMES, ELECTABUZZ_NAMES, ELECTRODE_NAMES, EXEGGCUTE_NAMES, EXEGGUTOR_NAMES,
-  FARFETCHD_NAMES, FLAREON_NAMES, GARTICUNO_NAMES, GASTLY_NAMES, GENGAR_NAMES, GEODUDE_NAMES,
-  GFARFETCHD_NAMES, GMOLTRES_NAMES, GMRMIME_NAMES, GOLDEEN_NAMES, GOLDUCK_NAMES, GOLEM_NAMES,
-  GPONYTA_NAMES, GRAPIDASH_NAMES, GRAVELER_NAMES, GRIMER_NAMES, GROWLITHE_NAMES, GSLOWBRO_NAMES,
-  GSLOWPOKE_NAMES, GWEEZING_NAMES, GYARADOS_NAMES, GZAPDOS_NAMES, HARCANINE_NAMES, HAUNTER_NAMES,
-  HELECTRODE_NAMES, HGROWLITHE_NAMES, HITMONCHAN_NAMES, HITMONLEE_NAMES, HORSEA_NAMES,
-  HVOLTORB_NAMES, HYPNO_NAMES, JOLTEON_NAMES, JYNX_NAMES, KABUTOPS_NAMES, KABUTO_NAMES,
-  KADABRA_NAMES, KANGASKHAN_NAMES, KINGLER_NAMES, KRABBY_NAMES, LAPRAS_NAMES, LICKITUNG_NAMES,
-  MACHAMP_NAMES, MACHOKE_NAMES, MACHOP_NAMES, MAGIKARP_NAMES, MAGMAR_NAMES, MAGNEMITE_NAMES,
-  MAGNETON_NAMES, MANKEY_NAMES, MAROWAK_NAMES, MEOWTH_NAMES, MEWTWO_NAMES, MEW_NAMES,
-  MOLTRES_NAMES, MRMIME_NAMES, MUK_NAMES, OMANYTE_NAMES, OMASTAR_NAMES, ONIX_NAMES, PERSIAN_NAMES,
-  PINSIR_NAMES, POLIWAG_NAMES, POLIWHIRL_NAMES, POLIWRATH_NAMES, PONYTA_NAMES, PORYGON_NAMES,
-  PRIMEAPE_NAMES, PSYDUCK_NAMES, PTAUROSAQUA_NAMES, PTAUROSBLAZE_NAMES, PTAUROSCOMBAT_NAMES,
-  RAPIDASH_NAMES, RHYDON_NAMES, RHYHORN_NAMES, SCYTHER_NAMES, SEADRA_NAMES, SEAKING_NAMES,
-  SEEL_NAMES, SHELLDER_NAMES, SLOWBRO_NAMES, SLOWPOKE_NAMES, SNORLAX_NAMES, STARMIE_NAMES,
-  STARYU_NAMES, STEELIX_NAMES, TANGELA_NAMES, TAUROS_NAMES, TENTACOOL_NAMES, TENTACRUEL_NAMES,
-  VAPOREON_NAMES, VICTREEBEL_NAMES, VOLTORB_NAMES, WEEPINBELL_NAMES, ZAPDOS_NAMES, arbokCard,
-  beedrillCard, butterfreeCard, caterpieCard, ekansCard, fearowCard, kakunaCard, koffingCard,
-  metapodCard, nidoqueenCard, nidoranfCard, nidoranmCard, nidorinaCard, nidorinoCard, pidgeotCard,
-  pidgeottoCard, pidgeyCard, raichuCard, raticateCard, rattataCard, sandshrewCard, sandslashCard,
-  spearowCard, weedleCard, weezingCard } from "./cards/pokemon-23";
-import { adiglettCard, adugtrioCard, ameowthCard, aninetalesCard, apersianCard, asandshrewCard,
-  asandslashCard, avulpixCard, clefableCard, clefairyCard, diglettCard, dugtrioCard, gloomCard,
-  golbatCard, jigglypuffCard, meowthCard, nidokingCard, ninetalesCard, oddishCard, parasCard,
-  parasectCard, persianCard, venomothCard, venonatCard, vileplumeCard, vulpixCard, wigglytuffCard,
-  zubatCard } from "./cards/pokemon-24";
-import { abraCard, ageodudeCard, agolemCard, agravelerCard, alakazamCard, arcanineCard,
-  bellsproutCard, geodudeCard, golduckCard, golemCard, gravelerCard, growlitheCard, harcanineCard,
-  hgrowlitheCard, kadabraCard, machampCard, machokeCard, machopCard, mankeyCard, poliwagCard,
-  poliwhirlCard, poliwrathCard, ponytaCard, primeapeCard, psyduckCard, tentacoolCard,
-  tentacruelCard, victreebelCard, weepinbellCard } from "./cards/pokemon-25";
-import { agrimerCard, amukCard, cloysterCard, dewgongCard, dodrioCard, doduoCard, drowzeeCard,
-  farfetchdCard, gastlyCard, gengarCard, gfarfetchdCard, gponytaCard, grapidashCard, grimerCard,
-  gslowbroCard, gslowpokeCard, haunterCard, hypnoCard, krabbyCard, magnemiteCard, magnetonCard,
-  mukCard, onixCard, rapidashCard, seelCard, shellderCard, slowbroCard, slowpokeCard, steelixCard } from "./cards/pokemon-26";
-import { aexeggutorCard, amarowakCard, chanseyCard, cuboneCard, electrodeCard, exeggcuteCard,
-  exeggutorCard, gmrmimeCard, goldeenCard, gweezingCard, helectrodeCard, hitmonchanCard,
-  hitmonleeCard, horseaCard, hvoltorbCard, kangaskhanCard, kinglerCard, lickitungCard, marowakCard,
-  mrmimeCard, rhydonCard, rhyhornCard, seadraCard, seakingCard, starmieCard, staryuCard,
-  tangelaCard, voltorbCard } from "./cards/pokemon-27";
-import { aerodactylCard, articunoCard, dittoCard, eeveeCard, electabuzzCard, flareonCard,
-  garticunoCard, gyaradosCard, gzapdosCard, jolteonCard, jynxCard, kabutoCard, kabutopsCard,
-  laprasCard, magikarpCard, magmarCard, moltresCard, omanyteCard, omastarCard, pinsirCard,
-  porygonCard, ptaurosaquaCard, ptaurosblazeCard, ptauroscombatCard, scytherCard, snorlaxCard,
-  taurosCard, vaporeonCard, zapdosCard } from "./cards/pokemon-28";
-import { HUNTER_NAMES, NANA_NAMES, YUSHA11_NAMES, armoredmewtwoCard, ayanokojiCard, doraemonCard,
-  dragonairCard, dragoniteCard, dratiniCard, gmoltresCard, gokuCard, hanakappaCard, hanakoCard,
-  hunterCard, kirbyCard, linkCard, lusamineCard, metagrossCard, mewCard, mewtwoCard, mimikyuCard,
-  nanaCard, noctisCard, saitamaCard, slimeCard, tornadusCard, yusha11Card, yushaCard } from "./cards/pokemon-29";
-import { BUCHINYAN_NAMES, DUO_NAMES, ENDERDRAGON_NAMES, FUTON_NAMES, GON_NAMES, HANJOU_NAMES,
-  JIBANYAN_NAMES, JOTARO_NAMES, KAKYOIN_NAMES, KEITA_NAMES, MOKOU_NAMES, TAKADA_NAMES,
-  TERRAKION_NAMES, WHISPER_NAMES, buchinyanCard, duoCard, enderDragonCard, futonCard, gonCard,
-  hanjouCard, jibanyanCard, jotaroCard, kakyoinCard, keitaCard, mokouCard, takadaCard,
-  terrakionCard, whisperCard } from "./cards/pokemon-30";
+import {
+ABSOL_NAMES, AGGRON_NAMES, ALTARIA_NAMES, ANORITH_NAMES, ARMALDO_NAMES, ARON_NAMES,
+AZURILL_NAMES, BAGON_NAMES, BALTOY_NAMES, BANETTE_NAMES, BARBOACH_NAMES, BEAUTIFLY_NAMES,
+BELDUM_NAMES, BLAZIKEN_NAMES, BRELOOM_NAMES, CACNEA_NAMES, CACTURNE_NAMES, CAMERUPT_NAMES,
+CARVANHA_NAMES, CASCOON_NAMES, CASTFORM_NAMES, CHIMECHO_NAMES, CLAMPERL_NAMES, CLAYDOL_NAMES,
+COMBUSKEN_NAMES, CORPHISH_NAMES, CRADILY_NAMES, CRAWDAUNT_NAMES, DELCATTY_NAMES, DEOXYS_NAMES,
+DUSCLOPS_NAMES, DUSKNOIR_NAMES, DUSKULL_NAMES, DUSTOX_NAMES, ELECTRIKE_NAMES, EXPLOUD_NAMES,
+FEEBAS_NAMES, FLYGON_NAMES, FROSLASS_NAMES, GALLADE_NAMES, GARDEVOIR_NAMES, GLALIE_NAMES,
+GLINOONE_NAMES, GOREBYSS_NAMES, GROUDON_NAMES, GROVYLE_NAMES, GRUMPIG_NAMES, GULPIN_NAMES,
+GZIGZAGOON_NAMES, HARIYAMA_NAMES, HUNTAIL_NAMES, ILLUMISE_NAMES, JIRACHI_NAMES, KECLEON_NAMES,
+KIRLIA_NAMES, KYOGRE_NAMES, LAIRON_NAMES, LATIAS_NAMES, LATIOS_NAMES, LILEEP_NAMES,
+LINOONE_NAMES, LOMBRE_NAMES, LOTAD_NAMES, LOUDRED_NAMES, LUDICOLO_NAMES, LUNATONE_NAMES,
+LUVDISC_NAMES, MAKUHITA_NAMES, MANECTRIC_NAMES, MARSHTOMP_NAMES, MASQUERAIN_NAMES, MAWILE_NAMES,
+MEDICHAM_NAMES, MEDITITE_NAMES, METANG_NAMES, MIGHTYENA_NAMES, MILOTIC_NAMES, MINUN_NAMES,
+MUDKIP_NAMES, NINCADA_NAMES, NINJASK_NAMES, NOSEPASS_NAMES, NUMEL_NAMES, NUZLEAF_NAMES,
+OBSTAGOON_NAMES, PELIPPER_NAMES, PLUSLE_NAMES, POOCHYENA_NAMES, PROBOPASS_NAMES, RALTS_NAMES,
+RAYQUAZA_NAMES, REGICE_NAMES, REGIROCK_NAMES, REGISTEEL_NAMES, RELICANTH_NAMES, ROSELIA_NAMES,
+ROSERADE_NAMES, SABLEYE_NAMES, SALAMENCE_NAMES, SCEPTILE_NAMES, SEALEO_NAMES, SEEDOT_NAMES,
+SEVIPER_NAMES, SHARPEDO_NAMES, SHEDINJA_NAMES, SHELGON_NAMES, SHIFTRY_NAMES, SHROOMISH_NAMES,
+SHUPPET_NAMES, SILCOON_NAMES, SKITTY_NAMES, SLAKING_NAMES, SLAKOTH_NAMES, SNORUNT_NAMES,
+SOLROCK_NAMES, SPHEAL_NAMES, SPINDA_NAMES, SPOINK_NAMES, SURSKIT_NAMES, SWABLU_NAMES,
+SWALOT_NAMES, SWAMPERT_NAMES, SWELLOW_NAMES, TAILLOW_NAMES, TORCHIC_NAMES, TORKOAL_NAMES,
+TRAPINCH_NAMES, TREECKO_NAMES, TROPIUS_NAMES, VIBRAVA_NAMES, VIGOROTH_NAMES, VOLBEAT_NAMES,
+WAILMER_NAMES, WAILORD_NAMES, WALREIN_NAMES, WHISCASH_NAMES, WHISMUR_NAMES, WINGULL_NAMES,
+WURMPLE_NAMES, WYNAUT_NAMES, ZANGOOSE_NAMES, ZIGZAGOON_NAMES, beautiflyCard, blazikenCard,
+cascoonCard, combuskenCard, dustoxCard, glinooneCard, grovyleCard, gzigzagoonCard, linooneCard,
+lombreCard, lotadCard, ludicoloCard, marshtompCard, mightyenaCard, mudkipCard, obstagoonCard,
+poochyenaCard, sceptileCard, seedotCard, silcoonCard, swampertCard, torchicCard, treeckoCard,
+wurmpleCard, zigzagoonCard
+} from "./cards/pokemon-6";
+import {
+azurillCard, breloomCard, exploudCard, galladeCard, gardevoirCard, hariyamaCard,
+kirliaCard, loudredCard, makuhitaCard, masquerainCard, nincadaCard, ninjaskCard, nosepassCard,
+nuzleafCard, pelipperCard, probopassCard, raltsCard, shedinjaCard, shiftryCard, shroomishCard,
+skittyCard, slakingCard, slakothCard, surskitCard, swellowCard, taillowCard, vigorothCard,
+whismurCard, wingullCard
+} from "./cards/pokemon-7";
+import {
+aggronCard, aronCard, cameruptCard, carvanhaCard, delcattyCard, electrikeCard,
+grumpigCard, gulpinCard, illumiseCard, laironCard, manectricCard, mawileCard, medichamCard,
+medititeCard, minunCard, numelCard, plusleCard, roseliaCard, roseradeCard, sableyeCard,
+sharpedoCard, spindaCard, spoinkCard, swalotCard, torkoalCard, trapinchCard, volbeatCard,
+wailmerCard, wailordCard
+} from "./cards/pokemon-8";
+import {
+altariaCard, anorithCard, armaldoCard, baltoyCard, banetteCard, barboachCard, cacneaCard,
+cacturneCard, castformCard, claydolCard, corphishCard, cradilyCard, crawdauntCard, dusclopsCard,
+dusknoirCard, duskullCard, feebasCard, flygonCard, kecleonCard, lileepCard, lunatoneCard,
+miloticCard, seviperCard, shuppetCard, solrockCard, swabluCard, vibravaCard, whiscashCard,
+zangooseCard
+} from "./cards/pokemon-9";
+import {
+absolCard, bagonCard, beldumCard, chimechoCard, clamperlCard, froslassCard, glalieCard,
+gorebyssCard, groudonCard, huntailCard, jirachiCard, kyogreCard, latiasCard, latiosCard,
+luvdiscCard, metangCard, rayquazaCard, regiceCard, regirockCard, registeelCard, relicanthCard,
+salamenceCard, sealeoCard, shelgonCard, snoruntCard, sphealCard, tropiusCard, walreinCard,
+wynautCard
+} from "./cards/pokemon-10";
+import {
+ABOMASNOW_NAMES, ACCELGOR_NAMES, AEGISLASH_NAMES, ALOMOMOLA_NAMES, AMAURA_NAMES,
+AMOONGUSS_NAMES, ARCEUS_NAMES, ARCHEN_NAMES, ARCHEOPS_NAMES, AROMATISSE_NAMES, AUDINO_NAMES,
+AURORUS_NAMES, AVALUGG_NAMES, AXEW_NAMES, AZELF_NAMES, AZFLOETTE_NAMES, BARBARACLE_NAMES,
+BASCULEGION_NAMES, BASCULIN_NAMES, BASTIODON_NAMES, BEARTIC_NAMES, BEHEEYEM_NAMES,
+BERGMITE_NAMES, BIBAREL_NAMES, BIDOOF_NAMES, BINACLE_NAMES, BISHARP_NAMES, BLITZLE_NAMES,
+BOLDORE_NAMES, BONSLY_NAMES, BOUFFALANT_NAMES, BRAIXEN_NAMES, BRAVIARY_NAMES, BRONZONG_NAMES,
+BRONZOR_NAMES, BUDEW_NAMES, BUIZEL_NAMES, BUNEARY_NAMES, BUNNELBY_NAMES, BURMY_NAMES,
+CALYREX_NAMES, CARBINK_NAMES, CARRACOSTA_NAMES, CHANDELURE_NAMES, CHATOT_NAMES, CHERRIM_NAMES,
+CHERUBI_NAMES, CHESNAUGHT_NAMES, CHESPIN_NAMES, CHIMCHAR_NAMES, CHINGLING_NAMES, CINCCINO_NAMES,
+CLAUNCHER_NAMES, CLAWITZER_NAMES, COBALION_NAMES, COFAGRIGUS_NAMES, COMBEE_NAMES,
+CONKELDURR_NAMES, COTTONEE_NAMES, CRANIDOS_NAMES, CRESSELIA_NAMES, CROAGUNK_NAMES, CRUSTLE_NAMES,
+CRYOGONAL_NAMES, CUBCHOO_NAMES, DARKRAI_NAMES, DARMANITAN_NAMES, DARUMAKA_NAMES, DEDENNE_NAMES,
+DEERLING_NAMES, DEINO_NAMES, DELPHOX_NAMES, DEWOTT_NAMES, DIALGA_NAMES, DIANCIE_NAMES,
+DIGGERSBY_NAMES, DOUBLADE_NAMES, DRAGALGE_NAMES, DRAPION_NAMES, DRIFBLIM_NAMES, DRIFLOON_NAMES,
+DRILBUR_NAMES, DRUDDIGON_NAMES, DUCKLETT_NAMES, DUOSION_NAMES, DURANT_NAMES, DWEBBLE_NAMES,
+EELEKTRIK_NAMES, EELEKTROSS_NAMES, ELECTIVIRE_NAMES, ELGYEM_NAMES, EMBOAR_NAMES, EMOLGA_NAMES,
+EMPOLEON_NAMES, ESCAVALIER_NAMES, ESPURR_NAMES, EXCADRILL_NAMES, FENNEKIN_NAMES, FERROSEED_NAMES,
+FERROTHORN_NAMES, FINNEON_NAMES, FLABEBE_NAMES, FLETCHINDER_NAMES, FLETCHLING_NAMES,
+FLOATZEL_NAMES, FLOETTE_NAMES, FLORGES_NAMES, FOONGUS_NAMES, FRAXURE_NAMES, FRILLISH_NAMES,
+FROAKIE_NAMES, FROGADIER_NAMES, FURFROU_NAMES, GABITE_NAMES, GALVANTULA_NAMES, GARBODOR_NAMES,
+GARCHOMP_NAMES, GASTRODON_NAMES, GDARMANITAN_NAMES, GDARUMAKA_NAMES, GENESECT_NAMES, GIBLE_NAMES,
+GIGALITH_NAMES, GIRATINA_NAMES, GLACEON_NAMES, GLAMEOW_NAMES, GLASTRIER_NAMES, GOGOAT_NAMES,
+GOLETT_NAMES, GOLURK_NAMES, GOODRA_NAMES, GOOMY_NAMES, GOTHITA_NAMES, GOTHITELLE_NAMES,
+GOTHORITA_NAMES, GOURGEIST_NAMES, GRENINJA_NAMES, GROTLE_NAMES, GSTUNFISK_NAMES, GURDURR_NAMES,
+GYAMASK_NAMES, HAPPINY_NAMES, HAVALUGG_NAMES, HAWLUCHA_NAMES, HAXORUS_NAMES, HBRAVIARY_NAMES,
+HEATMOR_NAMES, HEATRAN_NAMES, HELIOLISK_NAMES, HELIOPTILE_NAMES, HERDIER_NAMES, HGOODRA_NAMES,
+HIPPOPOTAS_NAMES, HIPPOWDON_NAMES, HLILLIGANT_NAMES, HONEDGE_NAMES, HOOPA_NAMES, HSAMUROTT_NAMES,
+HYDREIGON_NAMES, HZOROARK_NAMES, HZORUA_NAMES, INFERNAPE_NAMES, INKAY_NAMES, JELLICENT_NAMES,
+JOLTIK_NAMES, KARRABLAST_NAMES, KELDEO_NAMES, KINGAMBIT_NAMES, KLANG_NAMES, KLEFKI_NAMES,
+KLINKLANG_NAMES, KLINK_NAMES, KRICKETOT_NAMES, KRICKETUNE_NAMES, KROKOROK_NAMES,
+KROOKODILE_NAMES, KYUREM_NAMES, LAMPENT_NAMES, LANDORUS_NAMES, LARVESTA_NAMES, LEAFEON_NAMES,
+LEAVANNY_NAMES, LICKILICKY_NAMES, LIEPARD_NAMES, LILLIGANT_NAMES, LILLIPUP_NAMES, LITLEO_NAMES,
+LITWICK_NAMES, LOPUNNY_NAMES, LUCARIO_NAMES, LUMINEON_NAMES, LUXIO_NAMES, LUXRAY_NAMES,
+MAGMORTAR_NAMES, MAGNEZONE_NAMES, MALAMAR_NAMES, MANAPHY_NAMES, MANDIBUZZ_NAMES, MARACTUS_NAMES,
+MELOETTA_NAMES, MEOWSTIC_NAMES, MESPRIT_NAMES, MIENFOO_NAMES, MIENSHAO_NAMES, MIMEJR_NAMES,
+MINCCINO_NAMES, MONFERNO_NAMES, MOTHIM_NAMES, MUNCHLAX_NAMES, MUNNA_NAMES, MUSHARNA_NAMES,
+NOIBAT_NAMES, NOIVERN_NAMES, OSHAWOTT_NAMES, PACHIRISU_NAMES, PALKIA_NAMES, PALPITOAD_NAMES,
+PANCHAM_NAMES, PANGORO_NAMES, PANPOUR_NAMES, PANSAGE_NAMES, PANSEAR_NAMES, PATRAT_NAMES,
+PAWNIARD_NAMES, PETILIL_NAMES, PHANTUMP_NAMES, PHIONE_NAMES, PIDOVE_NAMES, PIGNITE_NAMES,
+PIPLUP_NAMES, PRINPLUP_NAMES, PUMPKABOO_NAMES, PURRLOIN_NAMES, PURUGLY_NAMES, PYROAR_NAMES,
+QUILLADIN_NAMES, RAMPARDOS_NAMES, REGIGIGAS_NAMES, RESHIRAM_NAMES, REUNICLUS_NAMES,
+RHYPERIOR_NAMES, RIOLU_NAMES, ROGGENROLA_NAMES, ROTOM_NAMES, RUFFLET_NAMES, RUNERIGUS_NAMES,
+SAMUROTT_NAMES, SANDILE_NAMES, SAWK_NAMES, SAWSBUCK_NAMES, SCATTERBUG_NAMES, SCOLIPEDE_NAMES,
+SCRAFTY_NAMES, SCRAGGY_NAMES, SEISMITOAD_NAMES, SERPERIOR_NAMES, SERVINE_NAMES, SEWADDLE_NAMES,
+SHAYMIN_NAMES, SHELLOS_NAMES, SHELMET_NAMES, SHIELDON_NAMES, SHINX_NAMES, SIGILYPH_NAMES,
+SIMIPOUR_NAMES, SIMISAGE_NAMES, SIMISEAR_NAMES, SKIDDO_NAMES, SKORUPI_NAMES, SKRELP_NAMES,
+SKUNTANK_NAMES, SLIGGOO_NAMES, SLURPUFF_NAMES, SNIVY_NAMES, SNOVER_NAMES, SOLOSIS_NAMES,
+SPECTRIER_NAMES, SPEWPA_NAMES, SPIRITOMB_NAMES, SPRITZEE_NAMES, STARAPTOR_NAMES, STARAVIA_NAMES,
+STARLY_NAMES, STOUTLAND_NAMES, STUNFISK_NAMES, STUNKY_NAMES, SWADLOON_NAMES, SWANNA_NAMES,
+SWIRLIX_NAMES, SWOOBAT_NAMES, SYLVEON_NAMES, TALONFLAME_NAMES, TANGROWTH_NAMES, TEPIG_NAMES,
+THROH_NAMES, THUNDURUS_NAMES, TIMBURR_NAMES, TIRTOUGA_NAMES, TORTERRA_NAMES, TOXICROAK_NAMES,
+TRANQUILL_NAMES, TREVENANT_NAMES, TRUBBISH_NAMES, TURTWIG_NAMES, TYMPOLE_NAMES, TYNAMO_NAMES,
+TYRANTRUM_NAMES, TYRUNT_NAMES, UNFEZANT_NAMES, UXIE_NAMES, VANILLISH_NAMES, VANILLITE_NAMES,
+VANILLUXE_NAMES, VENIPEDE_NAMES, VESPIQUEN_NAMES, VICTINI_NAMES, VIRIZION_NAMES, VIVILLON_NAMES,
+VOLCANION_NAMES, VOLCARONA_NAMES, VULLABY_NAMES, WATCHOG_NAMES, WHIMSICOTT_NAMES,
+WHIRLIPEDE_NAMES, WOOBAT_NAMES, WORMADAM_NAMES, XERNEAS_NAMES, YAMASK_NAMES, YVELTAL_NAMES,
+ZEBSTRIKA_NAMES, ZEKROM_NAMES, ZOROARK_NAMES, ZORUA_NAMES, ZWEILOUS_NAMES, ZYGARDE_NAMES,
+bibarelCard, bidoofCard, budewCard, chimcharCard, deoxysCard, empoleonCard, grotleCard,
+infernapeCard, kricketotCard, kricketuneCard, luxioCard, luxrayCard, monfernoCard, piplupCard,
+prinplupCard, shinxCard, staraptorCard, staraviaCard, starlyCard, torterraCard, turtwigCard
+} from "./cards/pokemon-11";
+import {
+MIZOGUCHI_NAMES, YAJU_NAMES, bastiodonCard, bronzongCard, bronzorCard, buizelCard,
+bunearyCard, burmyCard, cherrimCard, cherubiCard, chinglingCard, combeeCard, cranidosCard,
+drifblimCard, drifloonCard, floatzelCard, gastrodonCard, glameowCard, lopunnyCard, mizoguchiCard,
+mothimCard, pachirisuCard, puruglyCard, rampardosCard, shellosCard, shieldonCard, skuntankCard,
+stunkyCard, vespiquenCard, wormadamCard, yajuCard
+} from "./cards/pokemon-12";
+import {
+abomasnowCard, bonslyCard, chatotCard, croagunkCard, drapionCard, electivireCard,
+finneonCard, gabiteCard, garchompCard, gibleCard, glaceonCard, happinyCard, hippopotasCard,
+hippowdonCard, leafeonCard, lickilickyCard, lucarioCard, lumineonCard, magmortarCard,
+magnezoneCard, mimejrCard, munchlaxCard, rhyperiorCard, rioluCard, skorupiCard, snoverCard,
+spiritombCard, tangrowthCard, toxicroakCard
+} from "./cards/pokemon-13";
+import {
+arceusCard, azelfCard, cresseliaCard, darkraiCard, dewottCard, dialgaCard, emboarCard,
+giratinaCard, heatranCard, hsamurottCard, lillipupCard, manaphyCard, mespritCard, oshawottCard,
+palkiaCard, patratCard, phioneCard, pigniteCard, regigigasCard, rotomCard, samurottCard,
+serperiorCard, servineCard, shayminCard, snivyCard, tepigCard, uxieCard, victiniCard, watchogCard
+} from "./cards/pokemon-14";
+import {
+audinoCard, blitzleCard, boldoreCard, conkeldurrCard, drilburCard, excadrillCard,
+gigalithCard, gurdurrCard, herdierCard, liepardCard, munnaCard, musharnaCard, panpourCard,
+pansageCard, pansearCard, pidoveCard, purrloinCard, roggenrolaCard, simipourCard, simisageCard,
+simisearCard, stoutlandCard, swoobatCard, timburrCard, tranquillCard, tympoleCard, unfezantCard,
+woobatCard, zebstrikaCard
+} from "./cards/pokemon-15";
+import {
+basculegionCard, basculinCard, cottoneeCard, crustleCard, darmanitanCard, darumakaCard,
+dwebbleCard, gdarmanitanCard, gdarumakaCard, hlilligantCard, krokorokCard, krookodileCard,
+leavannyCard, lilligantCard, maractusCard, palpitoadCard, petililCard, sandileCard, sawkCard,
+scolipedeCard, scraftyCard, scraggyCard, seismitoadCard, sewaddleCard, swadloonCard, throhCard,
+venipedeCard, whimsicottCard, whirlipedeCard
+} from "./cards/pokemon-16";
+import {
+archenCard, archeopsCard, carracostaCard, cinccinoCard, cofagrigusCard, deerlingCard,
+ducklettCard, duosionCard, garbodorCard, gothitaCard, gothitelleCard, gothoritaCard, gyamaskCard,
+hzoroarkCard, hzoruaCard, minccinoCard, reuniclusCard, runerigusCard, sigilyphCard, solosisCard,
+swannaCard, tirtougaCard, trubbishCard, vanillishCard, vanilliteCard, vanilluxeCard, yamaskCard,
+zoroarkCard, zoruaCard
+} from "./cards/pokemon-17";
+import {
+alomomolaCard, amoongussCard, axewCard, bearticCard, beheeyemCard, chandelureCard,
+cubchooCard, eelektrikCard, eelektrossCard, elgyemCard, emolgaCard, escavalierCard,
+ferroseedCard, ferrothornCard, foongusCard, fraxureCard, frillishCard, galvantulaCard,
+haxorusCard, jellicentCard, joltikCard, karrablastCard, klangCard, klinkCard, klinklangCard,
+lampentCard, litwickCard, sawsbuckCard, tynamoCard
+} from "./cards/pokemon-18";
+import {
+accelgorCard, bisharpCard, bouffalantCard, braviaryCard, cobalionCard, cryogonalCard,
+deinoCard, druddigonCard, durantCard, golettCard, golurkCard, gstunfiskCard, hbraviaryCard,
+heatmorCard, hydreigonCard, kingambitCard, larvestaCard, mandibuzzCard, mienfooCard,
+mienshaoCard, pawniardCard, ruffletCard, shelmetCard, stunfiskCard, thundurusCard, virizionCard,
+volcaronaCard, vullabyCard, zweilousCard
+} from "./cards/pokemon-19";
+import {
+braixenCard, bunnelbyCard, calyrexCard, chesnaughtCard, chespinCard, delphoxCard,
+diggersbyCard, fennekinCard, fletchinderCard, fletchlingCard, froakieCard, frogadierCard,
+genesectCard, glastrierCard, greninjaCard, keldeoCard, kyuremCard, landorusCard, litleoCard,
+meloettaCard, quilladinCard, reshiramCard, scatterbugCard, spectrierCard, spewpaCard,
+talonflameCard, vivillonCard, zekromCard
+} from "./cards/pokemon-20";
+import {
+aegislashCard, aromatisseCard, azfloetteCard, barbaracleCard, binacleCard, clauncherCard,
+clawitzerCard, doubladeCard, dragalgeCard, espurrCard, flabebeCard, floetteCard, florgesCard,
+furfrouCard, gogoatCard, helioliskCard, helioptileCard, honedgeCard, inkayCard, malamarCard,
+meowsticCard, panchamCard, pangoroCard, pyroarCard, skiddoCard, skrelpCard, slurpuffCard,
+spritzeeCard, swirlixCard
+} from "./cards/pokemon-21";
+import {
+ANINETALES_NAMES, ARBOK_NAMES, ASANDSHREW_NAMES, ASANDSLASH_NAMES, AVULPIX_NAMES,
+BEEDRILL_NAMES, BUTTERFREE_NAMES, CATERPIE_NAMES, CLEFABLE_NAMES, CLEFAIRY_NAMES, DIGLETT_NAMES,
+DUGTRIO_NAMES, EKANS_NAMES, FEAROW_NAMES, GLOOM_NAMES, GOLBAT_NAMES, JIGGLYPUFF_NAMES,
+KAKUNA_NAMES, KOFFING_NAMES, METAPOD_NAMES, NIDOKING_NAMES, NIDOQUEEN_NAMES, NIDORANF_NAMES,
+NIDORANM_NAMES, NIDORINA_NAMES, NIDORINO_NAMES, NINETALES_NAMES, ODDISH_NAMES, PARASECT_NAMES,
+PARAS_NAMES, PIDGEOTTO_NAMES, PIDGEOT_NAMES, PIDGEY_NAMES, RAICHU_NAMES, RATICATE_NAMES,
+RATTATA_NAMES, SANDSHREW_NAMES, SANDSLASH_NAMES, SPEAROW_NAMES, VENOMOTH_NAMES, VENONAT_NAMES,
+VILEPLUME_NAMES, VULPIX_NAMES, WEEDLE_NAMES, WEEZING_NAMES, WIGGLYTUFF_NAMES, ZUBAT_NAMES,
+amauraCard, aurorusCard, avaluggCard, bergmiteCard, carbinkCard, dedenneCard, diancieCard,
+goodraCard, goomyCard, gourgeistCard, havaluggCard, hawluchaCard, hgoodraCard, hoopaCard,
+klefkiCard, noibatCard, noivernCard, phantumpCard, pumpkabooCard, sliggooCard, sylveonCard,
+trevenantCard, tyrantrumCard, tyruntCard, volcanionCard, xerneasCard, yveltalCard, zygardeCard
+} from "./cards/pokemon-22";
+import {
+ABRA_NAMES, ADIGLETT_NAMES, ADUGTRIO_NAMES, AERODACTYL_NAMES, AEXEGGUTOR_NAMES,
+AGEODUDE_NAMES, AGOLEM_NAMES, AGRAVELER_NAMES, AGRIMER_NAMES, ALAKAZAM_NAMES, AMAROWAK_NAMES,
+AMEOWTH_NAMES, AMUK_NAMES, APERSIAN_NAMES, ARCANINE_NAMES, ARMOREDMEWTWO_NAMES, ARTICUNO_NAMES,
+BELLSPROUT_NAMES, CHANSEY_NAMES, CLOYSTER_NAMES, CUBONE_NAMES, DEWGONG_NAMES, DITTO_NAMES,
+DODRIO_NAMES, DODUO_NAMES, DRAGONAIR_NAMES, DRAGONITE_NAMES, DRATINI_NAMES, DROWZEE_NAMES,
+EEVEE_NAMES, ELECTABUZZ_NAMES, ELECTRODE_NAMES, EXEGGCUTE_NAMES, EXEGGUTOR_NAMES,
+FARFETCHD_NAMES, FLAREON_NAMES, GARTICUNO_NAMES, GASTLY_NAMES, GENGAR_NAMES, GEODUDE_NAMES,
+GFARFETCHD_NAMES, GMOLTRES_NAMES, GMRMIME_NAMES, GOLDEEN_NAMES, GOLDUCK_NAMES, GOLEM_NAMES,
+GPONYTA_NAMES, GRAPIDASH_NAMES, GRAVELER_NAMES, GRIMER_NAMES, GROWLITHE_NAMES, GSLOWBRO_NAMES,
+GSLOWPOKE_NAMES, GWEEZING_NAMES, GYARADOS_NAMES, GZAPDOS_NAMES, HARCANINE_NAMES, HAUNTER_NAMES,
+HELECTRODE_NAMES, HGROWLITHE_NAMES, HITMONCHAN_NAMES, HITMONLEE_NAMES, HORSEA_NAMES,
+HVOLTORB_NAMES, HYPNO_NAMES, JOLTEON_NAMES, JYNX_NAMES, KABUTOPS_NAMES, KABUTO_NAMES,
+KADABRA_NAMES, KANGASKHAN_NAMES, KINGLER_NAMES, KRABBY_NAMES, LAPRAS_NAMES, LICKITUNG_NAMES,
+MACHAMP_NAMES, MACHOKE_NAMES, MACHOP_NAMES, MAGIKARP_NAMES, MAGMAR_NAMES, MAGNEMITE_NAMES,
+MAGNETON_NAMES, MANKEY_NAMES, MAROWAK_NAMES, MEOWTH_NAMES, MEWTWO_NAMES, MEW_NAMES,
+MOLTRES_NAMES, MRMIME_NAMES, MUK_NAMES, OMANYTE_NAMES, OMASTAR_NAMES, ONIX_NAMES, PERSIAN_NAMES,
+PINSIR_NAMES, POLIWAG_NAMES, POLIWHIRL_NAMES, POLIWRATH_NAMES, PONYTA_NAMES, PORYGON_NAMES,
+PRIMEAPE_NAMES, PSYDUCK_NAMES, PTAUROSAQUA_NAMES, PTAUROSBLAZE_NAMES, PTAUROSCOMBAT_NAMES,
+RAPIDASH_NAMES, RHYDON_NAMES, RHYHORN_NAMES, SCYTHER_NAMES, SEADRA_NAMES, SEAKING_NAMES,
+SEEL_NAMES, SHELLDER_NAMES, SLOWBRO_NAMES, SLOWPOKE_NAMES, SNORLAX_NAMES, STARMIE_NAMES,
+STARYU_NAMES, STEELIX_NAMES, TANGELA_NAMES, TAUROS_NAMES, TENTACOOL_NAMES, TENTACRUEL_NAMES,
+VAPOREON_NAMES, VICTREEBEL_NAMES, VOLTORB_NAMES, WEEPINBELL_NAMES, ZAPDOS_NAMES, arbokCard,
+beedrillCard, butterfreeCard, caterpieCard, ekansCard, fearowCard, kakunaCard, koffingCard,
+metapodCard, nidoqueenCard, nidoranfCard, nidoranmCard, nidorinaCard, nidorinoCard, pidgeotCard,
+pidgeottoCard, pidgeyCard, raichuCard, raticateCard, rattataCard, sandshrewCard, sandslashCard,
+spearowCard, weedleCard, weezingCard
+} from "./cards/pokemon-23";
+import {
+adiglettCard, adugtrioCard, ameowthCard, aninetalesCard, apersianCard, asandshrewCard,
+asandslashCard, avulpixCard, clefableCard, clefairyCard, diglettCard, dugtrioCard, gloomCard,
+golbatCard, jigglypuffCard, meowthCard, nidokingCard, ninetalesCard, oddishCard, parasCard,
+parasectCard, persianCard, venomothCard, venonatCard, vileplumeCard, vulpixCard, wigglytuffCard,
+zubatCard
+} from "./cards/pokemon-24";
+import {
+abraCard, ageodudeCard, agolemCard, agravelerCard, alakazamCard, arcanineCard,
+bellsproutCard, geodudeCard, golduckCard, golemCard, gravelerCard, growlitheCard, harcanineCard,
+hgrowlitheCard, kadabraCard, machampCard, machokeCard, machopCard, mankeyCard, poliwagCard,
+poliwhirlCard, poliwrathCard, ponytaCard, primeapeCard, psyduckCard, tentacoolCard,
+tentacruelCard, victreebelCard, weepinbellCard
+} from "./cards/pokemon-25";
+import {
+agrimerCard, amukCard, cloysterCard, dewgongCard, dodrioCard, doduoCard, drowzeeCard,
+farfetchdCard, gastlyCard, gengarCard, gfarfetchdCard, gponytaCard, grapidashCard, grimerCard,
+gslowbroCard, gslowpokeCard, haunterCard, hypnoCard, krabbyCard, magnemiteCard, magnetonCard,
+mukCard, onixCard, rapidashCard, seelCard, shellderCard, slowbroCard, slowpokeCard, steelixCard
+} from "./cards/pokemon-26";
+import {
+aexeggutorCard, amarowakCard, chanseyCard, cuboneCard, electrodeCard, exeggcuteCard,
+exeggutorCard, gmrmimeCard, goldeenCard, gweezingCard, helectrodeCard, hitmonchanCard,
+hitmonleeCard, horseaCard, hvoltorbCard, kangaskhanCard, kinglerCard, lickitungCard, marowakCard,
+mrmimeCard, rhydonCard, rhyhornCard, seadraCard, seakingCard, starmieCard, staryuCard,
+tangelaCard, voltorbCard
+} from "./cards/pokemon-27";
+import {
+aerodactylCard, articunoCard, dittoCard, eeveeCard, electabuzzCard, flareonCard,
+garticunoCard, gyaradosCard, gzapdosCard, jolteonCard, jynxCard, kabutoCard, kabutopsCard,
+laprasCard, magikarpCard, magmarCard, moltresCard, omanyteCard, omastarCard, pinsirCard,
+porygonCard, ptaurosaquaCard, ptaurosblazeCard, ptauroscombatCard, scytherCard, snorlaxCard,
+taurosCard, vaporeonCard, zapdosCard
+} from "./cards/pokemon-28";
+import {
+HUNTER_NAMES, NANA_NAMES, YUSHA11_NAMES, armoredmewtwoCard, ayanokojiCard, doraemonCard,
+dragonairCard, dragoniteCard, dratiniCard, gmoltresCard, gokuCard, hanakappaCard, hanakoCard,
+hunterCard, kirbyCard, linkCard, lusamineCard, metagrossCard, mewCard, mewtwoCard, mimikyuCard,
+nanaCard, noctisCard, saitamaCard, slimeCard, tornadusCard, yusha11Card, yushaCard
+} from "./cards/pokemon-29";
+import {
+BUCHINYAN_NAMES, DUO_NAMES, ENDERDRAGON_NAMES, FUTON_NAMES, GON_NAMES, HANJOU_NAMES,
+JIBANYAN_NAMES, JOTARO_NAMES, KAKYOIN_NAMES, KEITA_NAMES, MOKOU_NAMES, TAKADA_NAMES,
+TERRAKION_NAMES, WHISPER_NAMES, buchinyanCard, duoCard, enderDragonCard, futonCard, gonCard,
+hanjouCard, jibanyanCard, jotaroCard, kakyoinCard, keitaCard, mokouCard, takadaCard,
+terrakionCard, whisperCard
+} from "./cards/pokemon-30";
 import { ROWLET_NAMES } from "./cards/alias-register";
-import { ALCREMIE_NAMES, APPLETUN_NAMES, APPLIN_NAMES, ARAQUANID_NAMES, ARCHALUDON_NAMES,
-  ARROKUDA_NAMES, BARRASKEWDA_NAMES, BEWEAR_NAMES, BLIPBUG_NAMES, BOLTUND_NAMES, BOUNSWEET_NAMES,
-  BRIONNE_NAMES, BRUXISH_NAMES, BUZZWOLE_NAMES, CARKOL_NAMES, CELESTEELA_NAMES, CENTISKORCH_NAMES,
-  CHARJABUG_NAMES, CHEWTLE_NAMES, CINDERACE_NAMES, CLOBBOPUS_NAMES, COALOSSAL_NAMES, COMFEY_NAMES,
-  COPPERAJAH_NAMES, CORVIKNIGHT_NAMES, CORVISQUIRE_NAMES, COSMOEM_NAMES, COSMOG_NAMES,
-  CRABOMINABLE_NAMES, CRABRAWLER_NAMES, CRAMORANT_NAMES, CUFANT_NAMES, CURSOLA_NAMES,
-  CUTIEFLY_NAMES, DARTRIX_NAMES, DECIDUEYE_NAMES, DEWPIDER_NAMES, DHELMISE_NAMES, DOTTLER_NAMES,
-  DRAGAPULT_NAMES, DRAKLOAK_NAMES, DRAMPA_NAMES, DREDNAW_NAMES, DREEPY_NAMES, DRIZZILE_NAMES,
-  DUBWOOL_NAMES, DURALUDON_NAMES, EISCUE_NAMES, ELDEGOSS_NAMES, ETERNATUS_NAMES, FALINKS_NAMES,
-  FLAPPLE_NAMES, FOMANTIS_NAMES, FROSMOTH_NAMES, GMEOWTH_NAMES, GNINETALES_NAMES, GOLISOPOD_NAMES,
-  GOSSIFLEUR_NAMES, GRAPPLOCT_NAMES, GREEDENT_NAMES, GRIMMSNARL_NAMES, GROOKEY_NAMES,
-  GRUBBIN_NAMES, GSANDSLASH_NAMES, GUMSHOOS_NAMES, GUZZLORD_NAMES, HAKAMOO_NAMES, HATENNA_NAMES,
-  HATTERENE_NAMES, HATTREM_NAMES, HDECIDUEYE_NAMES, IMPIDIMP_NAMES, INCINEROAR_NAMES,
-  INDEEDEE_NAMES, INTELEON_NAMES, JANGMOO_NAMES, KARTANA_NAMES, KOMALA_NAMES, KOMMOO_NAMES,
-  KUBFU_NAMES, LITTEN_NAMES, LUNALA_NAMES, LURANTIS_NAMES, LYCANROCDUSK_NAMES,
-  LYCANROCMIDDAY_NAMES, LYCANROCMIDNIGHT_NAMES, MAGEARNA_NAMES, MAREANIE_NAMES, MARSHADOW_NAMES,
-  MILCERY_NAMES, MINIOR_NAMES, MORELULL_NAMES, MORGREM_NAMES, MORPEKO_NAMES, MRRIME_NAMES,
-  MUDBRAY_NAMES, MUDSDALE_NAMES, NECROZMA_NAMES, NICKIT_NAMES, NIHILEGO_NAMES, ORANGURU_NAMES,
-  ORBEETLE_NAMES, ORICORIO_NAMES, PALOSSAND_NAMES, PASSIMIAN_NAMES, PERRSERKER_NAMES,
-  PHEROMOSA_NAMES, PIKIPEK_NAMES, PINCURCHIN_NAMES, POLTEAGEIST_NAMES, POPPLIO_NAMES,
-  PRIMARINA_NAMES, PYUKUMUKU_NAMES, RABOOT_NAMES, RIBOMBEE_NAMES, RILLABOOM_NAMES, ROCKRUFF_NAMES,
-  ROLYCOLY_NAMES, ROOKIDEE_NAMES, SALANDIT_NAMES, SALAZZLE_NAMES, SANDACONDA_NAMES,
-  SANDYGAST_NAMES, SCORBUNNY_NAMES, SHIINOTIC_NAMES, SILICOBRA_NAMES, SILVALLY_NAMES,
-  SINISTEA_NAMES, SIRFETCHD_NAMES, SIZZLIPEDE_NAMES, SKWOVET_NAMES, SNOM_NAMES, SOBBLE_NAMES,
-  SOLGALEO_NAMES, STEENEE_NAMES, STONJOURNER_NAMES, STUFFUL_NAMES, TAPUBULU_NAMES, TAPUFINI_NAMES,
-  TAPUKOKO_NAMES, TAPULELE_NAMES, THIEVUL_NAMES, THWACKEY_NAMES, TOGEDEMARU_NAMES, TORRACAT_NAMES,
-  TOUCANNON_NAMES, TOXAPEX_NAMES, TOXEL_NAMES, TOXTRICITY_NAMES, TRUMBEAK_NAMES, TSAREENA_NAMES,
-  TURTONATOR_NAMES, TYPENULL_NAMES, URSHIFU_NAMES, VIKAVOLT_NAMES, WIMPOD_NAMES, WISHIWASHI_NAMES,
-  WOOLOO_NAMES, XURKITREE_NAMES, YAMPER_NAMES, YUNGOOS_NAMES, ZACIAN_NAMES, ZAMAZENTA_NAMES,
-  ZARUDE_NAMES, ZERAORA_NAMES, brionneCard, charjabugCard, crabominableCard, crabrawlerCard,
-  cutieflyCard, dartrixCard, decidueyeCard, grubbinCard, gumshoosCard, hdecidueyeCard,
-  incineroarCard, littenCard, lycanrocmiddayCard, lycanrocmidnightCard, oricorioCard, pikipekCard,
-  popplioCard, primarinaCard, ribombeeCard, rockruffCard, rowletCard, torracatCard, toucannonCard,
-  trumbeakCard, vikavoltCard, yungoosCard } from "./cards/pokemon-31";
-import { araquanidCard, bewearCard, bounsweetCard, comfeyCard, dewpiderCard, fomantisCard,
-  golisopodCard, lurantisCard, lycanrocduskCard, mareanieCard, miniorCard, morelullCard,
-  mudbrayCard, mudsdaleCard, oranguruCard, palossandCard, passimianCard, pyukumukuCard,
-  salanditCard, salazzleCard, sandygastCard, shiinoticCard, silvallyCard, steeneeCard, stuffulCard,
-  toxapexCard, tsareenaCard, typenullCard, wimpodCard, wishiwashiCard } from "./cards/pokemon-32";
-import { bruxishCard, buzzwoleCard, celesteelaCard, cosmoemCard, cosmogCard, dhelmiseCard,
-  drampaCard, grookeyCard, guzzlordCard, hakamooCard, jangmooCard, kartanaCard, komalaCard,
-  kommooCard, lunalaCard, magearnaCard, marshadowCard, necrozmaCard, nihilegoCard, pheromosaCard,
-  solgaleoCard, tapubuluCard, tapufiniCard, tapukokoCard, tapuleleCard, thwackeyCard,
-  togedemaruCard, turtonatorCard, xurkitreeCard, zeraoraCard } from "./cards/pokemon-33";
-import { applinCard, blipbugCard, boltundCard, carkolCard, chewtleCard, cinderaceCard,
-  coalossalCard, corviknightCard, corvisquireCard, dottlerCard, drednawCard, drizzileCard,
-  dubwoolCard, eldegossCard, flappleCard, gossifleurCard, greedentCard, inteleonCard, nickitCard,
-  orbeetleCard, rabootCard, rillaboomCard, rolycolyCard, rookideeCard, scorbunnyCard, skwovetCard,
-  sobbleCard, thievulCard, woolooCard, yamperCard } from "./cards/pokemon-34";
-import { alcremieCard, appletunCard, arrokudaCard, barraskewdaCard, centiskorchCard, clobbopusCard,
-  cramorantCard, cursolaCard, falinksCard, frosmothCard, grapploctCard, grimmsnarlCard,
-  hatennaCard, hattereneCard, hattremCard, impidimpCard, milceryCard, morgremCard, mrrimeCard,
-  perrserkerCard, pincurchinCard, polteageistCard, sandacondaCard, silicobraCard, sinisteaCard,
-  sirfetchdCard, sizzlipedeCard, snomCard, toxelCard, toxtricityCard } from "./cards/pokemon-35";
-import { ULTRANECROZMA_NAMES, archaludonCard, copperajahCard, cufantCard, dragapultCard,
-  drakloakCard, dreepyCard, duraludonCard, eiscueCard, eternatusCard, gmeowthCard, gninetalesCard,
-  gsandslashCard, indeedeeCard, kubfuCard, morpekoCard, stonjournerCard, ultranecrozmaCard,
-  urshifuCard, zacianCard, zamazentaCard, zarudeCard } from "./cards/pokemon-36";
+import {
+ALCREMIE_NAMES, APPLETUN_NAMES, APPLIN_NAMES, ARAQUANID_NAMES, ARCHALUDON_NAMES,
+ARROKUDA_NAMES, BARRASKEWDA_NAMES, BEWEAR_NAMES, BLIPBUG_NAMES, BOLTUND_NAMES, BOUNSWEET_NAMES,
+BRIONNE_NAMES, BRUXISH_NAMES, BUZZWOLE_NAMES, CARKOL_NAMES, CELESTEELA_NAMES, CENTISKORCH_NAMES,
+CHARJABUG_NAMES, CHEWTLE_NAMES, CINDERACE_NAMES, CLOBBOPUS_NAMES, COALOSSAL_NAMES, COMFEY_NAMES,
+COPPERAJAH_NAMES, CORVIKNIGHT_NAMES, CORVISQUIRE_NAMES, COSMOEM_NAMES, COSMOG_NAMES,
+CRABOMINABLE_NAMES, CRABRAWLER_NAMES, CRAMORANT_NAMES, CUFANT_NAMES, CURSOLA_NAMES,
+CUTIEFLY_NAMES, DARTRIX_NAMES, DECIDUEYE_NAMES, DEWPIDER_NAMES, DHELMISE_NAMES, DOTTLER_NAMES,
+DRAGAPULT_NAMES, DRAKLOAK_NAMES, DRAMPA_NAMES, DREDNAW_NAMES, DREEPY_NAMES, DRIZZILE_NAMES,
+DUBWOOL_NAMES, DURALUDON_NAMES, EISCUE_NAMES, ELDEGOSS_NAMES, ETERNATUS_NAMES, FALINKS_NAMES,
+FLAPPLE_NAMES, FOMANTIS_NAMES, FROSMOTH_NAMES, GMEOWTH_NAMES, GNINETALES_NAMES, GOLISOPOD_NAMES,
+GOSSIFLEUR_NAMES, GRAPPLOCT_NAMES, GREEDENT_NAMES, GRIMMSNARL_NAMES, GROOKEY_NAMES,
+GRUBBIN_NAMES, GSANDSLASH_NAMES, GUMSHOOS_NAMES, GUZZLORD_NAMES, HAKAMOO_NAMES, HATENNA_NAMES,
+HATTERENE_NAMES, HATTREM_NAMES, HDECIDUEYE_NAMES, IMPIDIMP_NAMES, INCINEROAR_NAMES,
+INDEEDEE_NAMES, INTELEON_NAMES, JANGMOO_NAMES, KARTANA_NAMES, KOMALA_NAMES, KOMMOO_NAMES,
+KUBFU_NAMES, LITTEN_NAMES, LUNALA_NAMES, LURANTIS_NAMES, LYCANROCDUSK_NAMES,
+LYCANROCMIDDAY_NAMES, LYCANROCMIDNIGHT_NAMES, MAGEARNA_NAMES, MAREANIE_NAMES, MARSHADOW_NAMES,
+MILCERY_NAMES, MINIOR_NAMES, MORELULL_NAMES, MORGREM_NAMES, MORPEKO_NAMES, MRRIME_NAMES,
+MUDBRAY_NAMES, MUDSDALE_NAMES, NECROZMA_NAMES, NICKIT_NAMES, NIHILEGO_NAMES, ORANGURU_NAMES,
+ORBEETLE_NAMES, ORICORIO_NAMES, PALOSSAND_NAMES, PASSIMIAN_NAMES, PERRSERKER_NAMES,
+PHEROMOSA_NAMES, PIKIPEK_NAMES, PINCURCHIN_NAMES, POLTEAGEIST_NAMES, POPPLIO_NAMES,
+PRIMARINA_NAMES, PYUKUMUKU_NAMES, RABOOT_NAMES, RIBOMBEE_NAMES, RILLABOOM_NAMES, ROCKRUFF_NAMES,
+ROLYCOLY_NAMES, ROOKIDEE_NAMES, SALANDIT_NAMES, SALAZZLE_NAMES, SANDACONDA_NAMES,
+SANDYGAST_NAMES, SCORBUNNY_NAMES, SHIINOTIC_NAMES, SILICOBRA_NAMES, SILVALLY_NAMES,
+SINISTEA_NAMES, SIRFETCHD_NAMES, SIZZLIPEDE_NAMES, SKWOVET_NAMES, SNOM_NAMES, SOBBLE_NAMES,
+SOLGALEO_NAMES, STEENEE_NAMES, STONJOURNER_NAMES, STUFFUL_NAMES, TAPUBULU_NAMES, TAPUFINI_NAMES,
+TAPUKOKO_NAMES, TAPULELE_NAMES, THIEVUL_NAMES, THWACKEY_NAMES, TOGEDEMARU_NAMES, TORRACAT_NAMES,
+TOUCANNON_NAMES, TOXAPEX_NAMES, TOXEL_NAMES, TOXTRICITY_NAMES, TRUMBEAK_NAMES, TSAREENA_NAMES,
+TURTONATOR_NAMES, TYPENULL_NAMES, URSHIFU_NAMES, VIKAVOLT_NAMES, WIMPOD_NAMES, WISHIWASHI_NAMES,
+WOOLOO_NAMES, XURKITREE_NAMES, YAMPER_NAMES, YUNGOOS_NAMES, ZACIAN_NAMES, ZAMAZENTA_NAMES,
+ZARUDE_NAMES, ZERAORA_NAMES, brionneCard, charjabugCard, crabominableCard, crabrawlerCard,
+cutieflyCard, dartrixCard, decidueyeCard, grubbinCard, gumshoosCard, hdecidueyeCard,
+incineroarCard, littenCard, lycanrocmiddayCard, lycanrocmidnightCard, oricorioCard, pikipekCard,
+popplioCard, primarinaCard, ribombeeCard, rockruffCard, rowletCard, torracatCard, toucannonCard,
+trumbeakCard, vikavoltCard, yungoosCard
+} from "./cards/pokemon-31";
+import {
+araquanidCard, bewearCard, bounsweetCard, comfeyCard, dewpiderCard, fomantisCard,
+golisopodCard, lurantisCard, lycanrocduskCard, mareanieCard, miniorCard, morelullCard,
+mudbrayCard, mudsdaleCard, oranguruCard, palossandCard, passimianCard, pyukumukuCard,
+salanditCard, salazzleCard, sandygastCard, shiinoticCard, silvallyCard, steeneeCard, stuffulCard,
+toxapexCard, tsareenaCard, typenullCard, wimpodCard, wishiwashiCard
+} from "./cards/pokemon-32";
+import {
+bruxishCard, buzzwoleCard, celesteelaCard, cosmoemCard, cosmogCard, dhelmiseCard,
+drampaCard, grookeyCard, guzzlordCard, hakamooCard, jangmooCard, kartanaCard, komalaCard,
+kommooCard, lunalaCard, magearnaCard, marshadowCard, necrozmaCard, nihilegoCard, pheromosaCard,
+solgaleoCard, tapubuluCard, tapufiniCard, tapukokoCard, tapuleleCard, thwackeyCard,
+togedemaruCard, turtonatorCard, xurkitreeCard, zeraoraCard
+} from "./cards/pokemon-33";
+import {
+applinCard, blipbugCard, boltundCard, carkolCard, chewtleCard, cinderaceCard,
+coalossalCard, corviknightCard, corvisquireCard, dottlerCard, drednawCard, drizzileCard,
+dubwoolCard, eldegossCard, flappleCard, gossifleurCard, greedentCard, inteleonCard, nickitCard,
+orbeetleCard, rabootCard, rillaboomCard, rolycolyCard, rookideeCard, scorbunnyCard, skwovetCard,
+sobbleCard, thievulCard, woolooCard, yamperCard
+} from "./cards/pokemon-34";
+import {
+alcremieCard, appletunCard, arrokudaCard, barraskewdaCard, centiskorchCard, clobbopusCard,
+cramorantCard, cursolaCard, falinksCard, frosmothCard, grapploctCard, grimmsnarlCard,
+hatennaCard, hattereneCard, hattremCard, impidimpCard, milceryCard, morgremCard, mrrimeCard,
+perrserkerCard, pincurchinCard, polteageistCard, sandacondaCard, silicobraCard, sinisteaCard,
+sirfetchdCard, sizzlipedeCard, snomCard, toxelCard, toxtricityCard
+} from "./cards/pokemon-35";
+import {
+ULTRANECROZMA_NAMES, archaludonCard, copperajahCard, cufantCard, dragapultCard,
+drakloakCard, dreepyCard, duraludonCard, eiscueCard, eternatusCard, gmeowthCard, gninetalesCard,
+gsandslashCard, indeedeeCard, kubfuCard, morpekoCard, stonjournerCard, ultranecrozmaCard,
+urshifuCard, zacianCard, zamazentaCard, zarudeCard
+} from "./cards/pokemon-36";
 import { canonicalNameFor } from "./cards/canonical";
-import { CROCALOR_NAMES, FIDOUGH_NAMES, FLORAGATO_NAMES, FUECOCO_NAMES, GANRYU_NAMES, JIRO_NAMES,
-  LECHONK_NAMES, LOKIX_NAMES, MAUSHOLD_NAMES, MEOWSCARADA_NAMES, MUSASHI_NAMES, NEJIRE_NAMES,
-  NYMBLE_NAMES, OINKOLOGNE_NAMES, OKUNI_NAMES, PAWMI_NAMES, PAWMOT_NAMES, PAWMO_NAMES,
-  QUAQUAVAL_NAMES, QUAXLY_NAMES, QUAXWELL_NAMES, SKELEDIRGE_NAMES, SPIDOPS_NAMES, SPRIGATITO_NAMES,
-  TAKAMURA_NAMES, TANDEMAUS_NAMES, TAROUNTULA_NAMES, YOSHITSUNE_NAMES, crocalorCard, fidoughCard,
-  floragatoCard, fuecocoCard, ganryuCard, jiroCard, lechonkCard, lokixCard, mausholdCard,
-  meowscaradaCard, musashiCard, nejireCard, nymbleCard, oinkologneCard, okuniCard, pawmiCard,
-  pawmoCard, pawmotCard, quaquavalCard, quaxlyCard, quaxwellCard, skeledirgeCard, spidopsCard,
-  sprigatitoCard, takamuraCard, tandemausCard, tarountulaCard, yoshitsuneCard } from "./cards/fixed-cards";
-import { ARBOLIVA_NAMES, ARMAROUGE_NAMES, BELLIBOLT_NAMES, BRAMBLEGHAST_NAMES, BRAMBLIN_NAMES,
-  CAPSAKID_NAMES, CERULEDGE_NAMES, CHARCADET_NAMES, DACHSBUN_NAMES, DOLLIV_NAMES, ESPATHRA_NAMES,
-  FLITTLE_NAMES, GARGANACL_NAMES, GRAFAIAI_NAMES, KILOWATTREL_NAMES, KLAWF_NAMES, MABOSSTIFF_NAMES,
-  MASCHIFF_NAMES, NACLI_NAMES, NACLSTACK_NAMES, RABSCA_NAMES, RELLOR_NAMES, SCOVILLAIN_NAMES,
-  SHROODLE_NAMES, SMOLIV_NAMES, SQUAWKABILLY_NAMES, TADBULB_NAMES, TOEDSCOOL_NAMES,
-  TOEDSCRUEL_NAMES, WATTREL_NAMES, arbolivaCard, armarougeCard, belliboltCard, brambleghastCard,
-  bramblinCard, capsakidCard, ceruledgeCard, charcadetCard, dachsbunCard, dollivCard, flittleCard,
-  garganaclCard, grafaiaiCard, kilowattrelCard, klawfCard, mabosstiffCard, maschiffCard, nacliCard,
-  naclstackCard, rabscaCard, rellorCard, scovillainCard, shroodleCard, smolivCard,
-  squawkabillyCard, tadbulbCard, toedscoolCard, toedscruelCard, wattrelCard } from "./cards/fixed-cards-2";
-import { ANNIHILAPE_NAMES, BOMBIRDIER_NAMES, BRUTEBONNET_NAMES, CETITAN_NAMES, CETODDLE_NAMES,
-  CLODSIRE_NAMES, CYCLIZAR_NAMES, DONDOZO_NAMES, FINIZEN_NAMES, FLAMIGO_NAMES, FLUTTERMANE_NAMES,
-  GLIMMET_NAMES, GLIMMORA_NAMES, GREATTUSK_NAMES, GREAVARD_NAMES, HOUNDSTONE_NAMES, ORTHWORM_NAMES,
-  PALAFIN_NAMES, REVAVROOM_NAMES, SCREAMTAIL_NAMES, SLITHERWING_NAMES, TATSUGIRI_NAMES,
-  TINKATINK_NAMES, TINKATON_NAMES, TINKATUFF_NAMES, VAROOM_NAMES, VELUZA_NAMES, WIGLETT_NAMES,
-  WUGTRIO_NAMES, annihilapeCard, bombirdierCard, brutebonnetCard, cetitanCard, cetoddleCard,
-  clodsireCard, cyclizarCard, dondozoCard, espathraCard, finizenCard, flamigoCard, fluttermaneCard,
-  glimmetCard, glimmoraCard, greattuskCard, greavardCard, houndstoneCard, orthwormCard,
-  palafinCard, revavroomCard, screamtailCard, tatsugiriCard, tinkatinkCard, tinkatonCard,
-  tinkatuffCard, varoomCard, veluzaCard, wiglettCard, wugtrioCard } from "./cards/fixed-cards-3";
-import { ARCTIBAX_NAMES, BAXCALIBUR_NAMES, CHIENPAO_NAMES, CHIYU_NAMES, DIPPLIN_NAMES,
-  FEZANDIPITI_NAMES, FRIGIBAX_NAMES, GHOLDENGO_NAMES, GIMMIGHOUL_NAMES, HYDRAPPLE_NAMES,
-  IRONBUNDLE_NAMES, IRONHANDS_NAMES, IRONJUGULIS_NAMES, IRONLEAVES_NAMES, IRONMOTH_NAMES,
-  IRONTHORNS_NAMES, IRONTREADS_NAMES, IRONVALIANT_NAMES, KORAIDON_NAMES, MIRAIDON_NAMES,
-  MUNKIDORI_NAMES, OGERPON_NAMES, OKIDOGI_NAMES, PECHARUNT_NAMES, POLTCHAGEIST_NAMES,
-  ROARINGMOON_NAMES, SANDYSHOCKS_NAMES, SINISTCHA_NAMES, TERAPAGOS_NAMES, TINGLU_NAMES,
-  WALKINGWAKE_NAMES, WOCHIEN_NAMES, arctibaxCard, baxcaliburCard, chienpaoCard, chiyuCard,
-  dipplinCard, fezandipitiCard, frigibaxCard, gholdengoCard, gimmighoulCard, hydrappleCard,
-  ironbundleCard, ironhandsCard, ironjugulisCard, ironleavesCard, ironmothCard, ironthornsCard,
-  irontreadsCard, ironvaliantCard, koraidonCard, miraidonCard, munkidoriCard, ogerponCard,
-  okidogiCard, pecharuntCard, poltchageistCard, roaringmoonCard, sandyshocksCard, sinistchaCard,
-  slitherwingCard, terapagosCard, tingluCard, walkingwakeCard, wochienCard } from "./cards/fixed-cards-4";
+import {
+CROCALOR_NAMES, FIDOUGH_NAMES, FLORAGATO_NAMES, FUECOCO_NAMES, GANRYU_NAMES, JIRO_NAMES,
+LECHONK_NAMES, LOKIX_NAMES, MAUSHOLD_NAMES, MEOWSCARADA_NAMES, MUSASHI_NAMES, NEJIRE_NAMES,
+NYMBLE_NAMES, OINKOLOGNE_NAMES, OKUNI_NAMES, PAWMI_NAMES, PAWMOT_NAMES, PAWMO_NAMES,
+QUAQUAVAL_NAMES, QUAXLY_NAMES, QUAXWELL_NAMES, SKELEDIRGE_NAMES, SPIDOPS_NAMES, SPRIGATITO_NAMES,
+TAKAMURA_NAMES, TANDEMAUS_NAMES, TAROUNTULA_NAMES, YOSHITSUNE_NAMES, crocalorCard, fidoughCard,
+floragatoCard, fuecocoCard, ganryuCard, jiroCard, lechonkCard, lokixCard, mausholdCard,
+meowscaradaCard, musashiCard, nejireCard, nymbleCard, oinkologneCard, okuniCard, pawmiCard,
+pawmoCard, pawmotCard, quaquavalCard, quaxlyCard, quaxwellCard, skeledirgeCard, spidopsCard,
+sprigatitoCard, takamuraCard, tandemausCard, tarountulaCard, yoshitsuneCard
+} from "./cards/fixed-cards";
+import {
+ARBOLIVA_NAMES, ARMAROUGE_NAMES, BELLIBOLT_NAMES, BRAMBLEGHAST_NAMES, BRAMBLIN_NAMES,
+CAPSAKID_NAMES, CERULEDGE_NAMES, CHARCADET_NAMES, DACHSBUN_NAMES, DOLLIV_NAMES, ESPATHRA_NAMES,
+FLITTLE_NAMES, GARGANACL_NAMES, GRAFAIAI_NAMES, KILOWATTREL_NAMES, KLAWF_NAMES, MABOSSTIFF_NAMES,
+MASCHIFF_NAMES, NACLI_NAMES, NACLSTACK_NAMES, RABSCA_NAMES, RELLOR_NAMES, SCOVILLAIN_NAMES,
+SHROODLE_NAMES, SMOLIV_NAMES, SQUAWKABILLY_NAMES, TADBULB_NAMES, TOEDSCOOL_NAMES,
+TOEDSCRUEL_NAMES, WATTREL_NAMES, arbolivaCard, armarougeCard, belliboltCard, brambleghastCard,
+bramblinCard, capsakidCard, ceruledgeCard, charcadetCard, dachsbunCard, dollivCard, flittleCard,
+garganaclCard, grafaiaiCard, kilowattrelCard, klawfCard, mabosstiffCard, maschiffCard, nacliCard,
+naclstackCard, rabscaCard, rellorCard, scovillainCard, shroodleCard, smolivCard,
+squawkabillyCard, tadbulbCard, toedscoolCard, toedscruelCard, wattrelCard
+} from "./cards/fixed-cards-2";
+import {
+ANNIHILAPE_NAMES, BOMBIRDIER_NAMES, BRUTEBONNET_NAMES, CETITAN_NAMES, CETODDLE_NAMES,
+CLODSIRE_NAMES, CYCLIZAR_NAMES, DONDOZO_NAMES, FINIZEN_NAMES, FLAMIGO_NAMES, FLUTTERMANE_NAMES,
+GLIMMET_NAMES, GLIMMORA_NAMES, GREATTUSK_NAMES, GREAVARD_NAMES, HOUNDSTONE_NAMES, ORTHWORM_NAMES,
+PALAFIN_NAMES, REVAVROOM_NAMES, SCREAMTAIL_NAMES, SLITHERWING_NAMES, TATSUGIRI_NAMES,
+TINKATINK_NAMES, TINKATON_NAMES, TINKATUFF_NAMES, VAROOM_NAMES, VELUZA_NAMES, WIGLETT_NAMES,
+WUGTRIO_NAMES, annihilapeCard, bombirdierCard, brutebonnetCard, cetitanCard, cetoddleCard,
+clodsireCard, cyclizarCard, dondozoCard, espathraCard, finizenCard, flamigoCard, fluttermaneCard,
+glimmetCard, glimmoraCard, greattuskCard, greavardCard, houndstoneCard, orthwormCard,
+palafinCard, revavroomCard, screamtailCard, tatsugiriCard, tinkatinkCard, tinkatonCard,
+tinkatuffCard, varoomCard, veluzaCard, wiglettCard, wugtrioCard
+} from "./cards/fixed-cards-3";
+import {
+ARCTIBAX_NAMES, BAXCALIBUR_NAMES, CHIENPAO_NAMES, CHIYU_NAMES, DIPPLIN_NAMES,
+FEZANDIPITI_NAMES, FRIGIBAX_NAMES, GHOLDENGO_NAMES, GIMMIGHOUL_NAMES, HYDRAPPLE_NAMES,
+IRONBUNDLE_NAMES, IRONHANDS_NAMES, IRONJUGULIS_NAMES, IRONLEAVES_NAMES, IRONMOTH_NAMES,
+IRONTHORNS_NAMES, IRONTREADS_NAMES, IRONVALIANT_NAMES, KORAIDON_NAMES, MIRAIDON_NAMES,
+MUNKIDORI_NAMES, OGERPON_NAMES, OKIDOGI_NAMES, PECHARUNT_NAMES, POLTCHAGEIST_NAMES,
+ROARINGMOON_NAMES, SANDYSHOCKS_NAMES, SINISTCHA_NAMES, TERAPAGOS_NAMES, TINGLU_NAMES,
+WALKINGWAKE_NAMES, WOCHIEN_NAMES, arctibaxCard, baxcaliburCard, chienpaoCard, chiyuCard,
+dipplinCard, fezandipitiCard, frigibaxCard, gholdengoCard, gimmighoulCard, hydrappleCard,
+ironbundleCard, ironhandsCard, ironjugulisCard, ironleavesCard, ironmothCard, ironthornsCard,
+irontreadsCard, ironvaliantCard, koraidonCard, miraidonCard, munkidoriCard, ogerponCard,
+okidogiCard, pecharuntCard, poltchageistCard, roaringmoonCard, sandyshocksCard, sinistchaCard,
+slitherwingCard, terapagosCard, tingluCard, walkingwakeCard, wochienCard
+} from "./cards/fixed-cards-4";
 import "./cards/alias-register-2"; // 別名の正規名登録（追加）
 import "./cards/fixed-cards-5"; // 固定カード（ヒーローバンクほか）
 import "./cards/fixed-cards-6"; // 固定カード（ヒーローバンクほか）（続き）

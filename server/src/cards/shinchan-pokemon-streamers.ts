@@ -5,13 +5,15 @@
 // この作品のカードも常に対戦に反映される。
 import { extraFixedCard } from "../card-core";
 import type { GeneratedCard } from "../card-core";
-import { KR556_NAMES, KRDARKKERORO_NAMES, KRGARURU_NAMES, KRKOYUKI_NAMES, KRMOIS_NAMES,
-  KRMOMOKA_NAMES, KRPAUL_NAMES, KRPURURU_NAMES, KRRABBY_NAMES, KRSABURO_NAMES, KRVIPER_NAMES,
-  KRZORURU_NAMES, SCBOCHAN_NAMES, SCHIMAWARI_NAMES, SCHIROSHI_NAMES, SCKAZAMA_NAMES, SCMASAO_NAMES,
-  SCMISAE_NAMES, SCNENE_NAMES, SCSHIRO_NAMES, kr556Card, krDarkKeroroCard, krGaruruCard,
-  krKoyukiCard, krMoisCard, krMomokaCard, krPaulCard, krPururuCard, krRabbyCard, krSaburoCard,
-  krViperCard, krZoruruCard, scBochanCard, scHimawariCard, scHiroshiCard, scKazamaCard,
-  scMasaoCard, scMisaeCard, scNeneCard, scShiroCard } from "./keroro-shinchan";
+import {
+KR556_NAMES, KRDARKKERORO_NAMES, KRGARURU_NAMES, KRKOYUKI_NAMES, KRMOIS_NAMES,
+KRMOMOKA_NAMES, KRPAUL_NAMES, KRPURURU_NAMES, KRRABBY_NAMES, KRSABURO_NAMES, KRVIPER_NAMES,
+KRZORURU_NAMES, SCBOCHAN_NAMES, SCHIMAWARI_NAMES, SCHIROSHI_NAMES, SCKAZAMA_NAMES, SCMASAO_NAMES,
+SCMISAE_NAMES, SCNENE_NAMES, SCSHIRO_NAMES, kr556Card, krDarkKeroroCard, krGaruruCard,
+krKoyukiCard, krMoisCard, krMomokaCard, krPaulCard, krPururuCard, krRabbyCard, krSaburoCard,
+krViperCard, krZoruruCard, scBochanCard, scHimawariCard, scHiroshiCard, scKazamaCard,
+scMasaoCard, scMisaeCard, scNeneCard, scShiroCard
+} from "./keroro-shinchan";
 
 // クレヨンしんちゃん残り + ポケモン + 有名配信者 batch
 // (auto queue batch 11, 2026-12-11): アクション仮面 /
