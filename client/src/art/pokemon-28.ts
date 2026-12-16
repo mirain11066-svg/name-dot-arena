@@ -27,6 +27,7 @@ import kabutoArt from "../assets/kabuto-art.webp";
 import kabutopsArt from "../assets/kabutops-art.webp";
 import aerodactylArt from "../assets/aerodactyl-art.webp";
 import snorlaxArt from "../assets/snorlax-art.webp";
+import snorlaxGigantamaxArt from "../assets/snorlax-gigantamax-art.webp";
 import articunoArt from "../assets/articuno-art.webp";
 import garticunoArt from "../assets/garticuno-art.webp";
 import zapdosArt from "../assets/zapdos-art.webp";
@@ -60,6 +61,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   kabutops: { src: kabutopsArt, objectPosition: "50% 50%" },
   aerodactyl: { src: aerodactylArt, objectPosition: "50% 50%" },
   snorlax: { src: snorlaxArt, objectPosition: "50% 50%" },
+  "snorlax-gigantamax": { src: snorlaxGigantamaxArt, objectPosition: "50% 50%" },
   articuno: { src: articunoArt, objectPosition: "50% 50%" },
   garticuno: { src: garticunoArt, objectPosition: "50% 50%" },
   zapdos: { src: zapdosArt, objectPosition: "50% 50%" },

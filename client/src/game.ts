@@ -6332,6 +6332,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "gengar-gigantamax" && skillName === "ダイホロウ") return 2;
   if (species === "lapras-gigantamax" && skillName === "ダイアイス") return 2;
   if (species === "eevee-gigantamax" && skillName === "ダイアタック") return 1;
+  if (species === "snorlax-gigantamax" && skillName === "ダイアタック") return 2;
   if (species === "eternatus-gigantamax" && skillName === "ムゲンダイビーム") return 2;
   if (species === "eternatus-gigantamax" && skillName === "ダイマックスほう・拡散") return 3;
   if (species === "kaido" && skillName === "雷鳴八卦") return 1;
@@ -6445,6 +6446,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "gengar-gigantamax" && (skillName === "キョダイゲンエイ" || skillName === "ダイホロウ")) return "遠";
   if (species === "lapras-gigantamax" && (skillName === "キョダイセンリツ" || skillName === "ダイアイス")) return "遠";
   if (species === "eevee-gigantamax" && (skillName === "キョダイホーヨー" || skillName === "ダイアタック")) return "近";
+  if (species === "snorlax-gigantamax" && (skillName === "キョダイサイセイ" || skillName === "ダイアタック")) return "近";
   if (species === "eternatus-gigantamax" && (skillName === "ムゲンダイビーム" || skillName === "ダイマックスほう・拡散")) return "遠";
   if (species === "kaido" && skillName === "雷鳴八卦") return "近";
   if (species === "kaido" && skillName === "熱息") return "遠";
@@ -11753,7 +11755,7 @@ export const MEGA_STONE_YD: ItemEffectDef = {
 export const DAI_KINOKO: ItemEffectDef = {
   kind: "daiKinoko",
   label: "ムゲンダイマックス",
-  desc: "ムゲンダイナに使うとムゲンダイマックス形態に、カイリキー・バタフリー・リザードン・カメックス・フシギバナ・キングラー・ピカチュウ・ニャース・ゲンガー・ラプラス・イーブイに使うとキョダイマックス形態に変身する。",
+  desc: "ムゲンダイナに使うとムゲンダイマックス形態に、カイリキー・バタフリー・リザードン・カメックス・フシギバナ・キングラー・ピカチュウ・ニャース・ゲンガー・ラプラス・イーブイ・カビゴンに使うとキョダイマックス形態に変身する。",
   cpuName: "ダイキノコ",
   cpuEpithet: "ダイマックスのキノコ",
 };
@@ -12091,6 +12093,42 @@ export function eeveeGigantamaxForm(f: Fighter): Fighter {
   };
 }
 
+// カビゴン（キョダイマックス） (fixed form, player
+// spec 2026-12-17): 【SSR】 item ダイキノコ transforms
+// カビゴン once per battle (battle.tsx
+// applyItemEffect); remaining HP carries over, cannot
+// revert. いねむりポケモン, ノーン・リーフ,
+// こうげき42, すばやさ18. Ability あついしぼう:
+// ファイア・アイス被ダメ30%軽減.
+// キョダイサイセイ（近・単・リーフ, 260, 命中時
+// 最大HP10%回復）; ダイアタック（近・全体・ノーン,
+// 140, CT2, ねむけ30%).
+// Art embedded-art/snorlax-gigantamax-art.webp.
+export function snorlaxGigantamaxForm(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "カビゴン（キョダイマックス）",
+    epithet: "いねむりポケモン",
+    elementId: "normal",
+    subElementId: "leaf",
+    hp: f.hp,
+    atk: 42,
+    spd: 18,
+    skill1Name: "キョダイサイセイ",
+    skill1Power: 260,
+    skill1Desc: "背中の大木の力で近距離の相手1体を攻撃する。命中した時、最大HPの10%回復する。",
+    skill1Element: "leaf",
+    skill2Name: "ダイアタック",
+    skill2Power: 140,
+    skill2Desc: "巨大な体で近距離の敵全体へ体当たりする。命中した相手に30%の確率でねむけ状態にする。使った後は2ターン使えない。",
+    skill2Element: "normal",
+    abilityName: "あついしぼう",
+    abilityDesc: "ファイア・アイスの攻撃の被ダメが30%軽減される。",
+    appearance: { ...f.appearance, species: "snorlax-gigantamax" },
+  };
+}
+
 // キョダイマックス / ムゲンダイマックス forms: the
 // dynamax X mark rides bottom-left on their cards,
 // like the mega mark (player spec 2026-12-17). Add
@@ -12108,6 +12146,7 @@ export const GIGANTAMAX_FORM_SPECIES: ReadonlySet<string> = new Set([
   "gengar-gigantamax",
   "lapras-gigantamax",
   "eevee-gigantamax",
+  "snorlax-gigantamax",
 ]);
 export function isGigantamaxFormSpecies(species: string | undefined): boolean {
   return species != null && GIGANTAMAX_FORM_SPECIES.has(species);

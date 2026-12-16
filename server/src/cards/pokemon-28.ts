@@ -1086,6 +1086,42 @@ export function snorlaxCard(name: string): GeneratedCard {
 }
 
 // フリーザー (Articuno): element ice with a wind sub element, れいとうビーム and ふぶき.
+// カビゴン（キョダイマックス） (fixed SSR, player spec
+// 2026-12-17): いねむりポケモン, ノーン・リーフ,
+// HP1400 (pinned), こうげき42, すばやさ18. Ability
+// あついしぼう: ファイア・アイス damage taken -30%
+// (battle.tsx koromaruDefenseMult). キョダイサイセイ
+// 260 近単 リーフ, heals 10% max HP on hit;
+// ダイアタック 140 近全 ノーン CT2, ねむけ30%.
+// Also reached by item ダイキノコ on カビゴン (form
+// in game.ts snorlaxGigantamaxForm, remaining HP
+// carries over). Art
+// embedded-art/snorlax-gigantamax-art.webp.
+export function snorlaxGigantamaxCard(name: string): GeneratedCard {
+  const base = snorlaxCard(name);
+  return {
+    ...base,
+    name: "カビゴン（キョダイマックス）",
+    epithet: "いねむりポケモン",
+    elementId: "normal",
+    subElementId: "leaf",
+    hp: 1400,
+    atk: 42,
+    spd: 18,
+    skill1Name: "キョダイサイセイ",
+    skill1Power: 260,
+    skill1Desc: "背中の大木の力で近距離の相手1体を攻撃する。命中した時、最大HPの10%回復する。",
+    skill1Element: "leaf",
+    skill2Name: "ダイアタック",
+    skill2Power: 140,
+    skill2Desc: "巨大な体で近距離の敵全体へ体当たりする。命中した相手に30%の確率でねむけ状態にする。使った後は2ターン使えない。",
+    skill2Element: "normal",
+    abilityName: "あついしぼう",
+    abilityDesc: "ファイア・アイスの攻撃の被ダメが30%軽減される。",
+    appearance: { ...base.appearance, species: "snorlax-gigantamax" },
+  };
+}
+
 export function articunoCard(name: string): GeneratedCard {
   return {
     name,

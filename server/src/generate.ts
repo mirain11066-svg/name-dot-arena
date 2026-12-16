@@ -765,7 +765,7 @@ MOLTRES_NAMES, MRMIME_NAMES, MUK_NAMES, OMANYTE_NAMES, OMASTAR_NAMES, ONIX_NAMES
 PINSIR_NAMES, POLIWAG_NAMES, POLIWHIRL_NAMES, POLIWRATH_NAMES, PONYTA_NAMES, PORYGON_NAMES,
 PRIMEAPE_NAMES, PSYDUCK_NAMES, PTAUROSAQUA_NAMES, PTAUROSBLAZE_NAMES, PTAUROSCOMBAT_NAMES,
 RAPIDASH_NAMES, RHYDON_NAMES, RHYHORN_NAMES, SCYTHER_NAMES, SEADRA_NAMES, SEAKING_NAMES,
-SEEL_NAMES, SHELLDER_NAMES, SLOWBRO_NAMES, SLOWPOKE_NAMES, SNORLAX_NAMES, STARMIE_NAMES,
+SEEL_NAMES, SHELLDER_NAMES, SLOWBRO_NAMES, SLOWPOKE_NAMES, SNORLAX_NAMES, SNORLAX_GMAX_NAMES, STARMIE_NAMES,
 STARYU_NAMES, STEELIX_NAMES, TANGELA_NAMES, TAUROS_NAMES, TENTACOOL_NAMES, TENTACRUEL_NAMES,
 VAPOREON_NAMES, VICTREEBEL_NAMES, VOLTORB_NAMES, WEEPINBELL_NAMES, ZAPDOS_NAMES, arbokCard,
 beedrillCard, butterfreeCard, butterfreeGigantamaxCard, caterpieCard, ekansCard, fearowCard, kakunaCard, koffingCard,
@@ -804,7 +804,7 @@ import {
 aerodactylCard, articunoCard, dittoCard, eeveeCard, eeveeGigantamaxCard, electabuzzCard, flareonCard,
 garticunoCard, gyaradosCard, gzapdosCard, jolteonCard, jynxCard, kabutoCard, kabutopsCard,
 laprasCard, laprasGigantamaxCard, magikarpCard, magmarCard, moltresCard, omanyteCard, omastarCard, pinsirCard,
-porygonCard, ptaurosaquaCard, ptaurosblazeCard, ptauroscombatCard, scytherCard, snorlaxCard,
+porygonCard, ptaurosaquaCard, ptaurosblazeCard, ptauroscombatCard, scytherCard, snorlaxCard, snorlaxGigantamaxCard,
 taurosCard, vaporeonCard, zapdosCard
 } from "./cards/pokemon-28";
 import {
@@ -4895,6 +4895,8 @@ function generateFromNameInner(rawName) {
     return kabutopsCard(name);
   if (AERODACTYL_NAMES.includes(name))
     return aerodactylCard(name);
+  if (SNORLAX_GMAX_NAMES.includes(name))
+    return snorlaxGigantamaxCard(name);
   if (SNORLAX_NAMES.includes(name))
     return snorlaxCard(name);
   if (ARTICUNO_NAMES.includes(name))
