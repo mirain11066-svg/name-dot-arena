@@ -139,7 +139,7 @@ export const JIRAIYA_NAMES = ["自来也", "Jiraiya"];
 export function jiraiyaCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "蝦蟇仙人", classId: "hero", elementId: "flame", subElementId: "earth", hp: 185, atk: 34, spd: 28, form: "humanoid", species: "jiraiya", skin: "#ffe0d0", hair: "#e8ecf2", primary: "#8a2a2a", secondary: "#ffffff", accent: "#8a2a2a", s1: ["螺旋丸", 250, "battle"], s2: ["蝦蟇油炎弾", 260, "flame"] });
 }
-export const TSUNADE_NAMES = ["綱手", "Tsunade"];
+export const TSUNADE_NAMES = ["綱手", "つなで", "五代目火影", "Tsunade"];
 export function tsunadeCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "伝説の三忍", classId: "hero", elementId: "battle", subElementId: "light", hp: 168, atk: 34, spd: 27, form: "humanoid", species: "tsunade", skin: "#ffe0d0", hair: "#f6e3c0", primary: "#2e7d5b", secondary: "#ffffff", accent: "#2e7d5b", s1: ["痛天脚", 260, "battle"], s2: ["創造再生・百豪の術", 60, "light"] });
 }
