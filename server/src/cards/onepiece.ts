@@ -927,11 +927,12 @@ export function enCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "プラズマ団の王", classId: "trainer", elementId: "psycho", subElementId: "brave", hp: 500, atk: 38, spd: 45, form: "humanoid", species: "pkhuen", skin: "#ffe0d0", hair: "#5aa832", primary: "#ffffff", secondary: "#1a1a22", accent: "#5aa832", s1: ["クロスサンダー", 250, "thunder"], d1: "ゼクロムを呼び出して敵1体に遠距離から雷撃を放つ。相手が直前にエレキ以外の攻撃を受けていた場合、威力が×1.2になる。", s2: ["クロスフレイム", 130, "flame"], d2: "レシラムを呼び出して敵全体に遠距離から炎を放つ。相手が直前にファイア以外の攻撃を受けていた場合、威力が×1.2になる。", ab: ["ポケモンとの対話", "自分のHPが半分以下になったとき、味方ポケモン全員のHPを最大HPの1/6回復する。バトル中1回のみ。"] });
 }
 
-export const PICA_NAMES = ["ピーカ", "ぴーか", "Pica"];
+export const PICA_NAMES = ["ピーカ", "ピーカ（巨大石像）", "ぴーか", "Pica"];
 export function picaCard(name: string): GeneratedCard {
-  // ピーカ (fixed card, art supplied 2026-12-17):
-  // 石の巨人, グラウンド・バトル, HP 980, こうげき42,
-  // すばやさ30. Ability 石同化: damage taken -15%
-  // (battle.tsx). Art embedded-art/pica-art.webp.
-  return extraFixedCard("ピーカ", { epithet: "石の巨人", classId: "monster", elementId: "earth", subElementId: "battle", hp: 980, atk: 42, spd: 30, form: "humanoid", species: "pica", skin: "#c8b8a8", hair: "#5a4a3a", primary: "#8a8a92", secondary: "#ffffff", accent: "#5a4a3a", s1: ["石の巨人の拳", 240, "earth"], d1: "石の巨人の拳で近距離から相手1体を叩き潰す。30%の確率で相手をすくみ状態にする。", s2: ["岩石落とし", 120, "earth"], d2: "巨大な岩石を遠距離から敵全体へ落とす。30%の確率で相手のすばやさを1段階低下させる。使った後は1ターン使えない。", ab: ["石同化", "石と同化した体で、受けるダメージが15%軽減される。"] });
+  // ピーカ（巨大石像） (fixed SSR, player spec
+  // 2026-12-17): 石の巨人, グラウンド・メタル, HP 1050
+  // (pinned), こうげき45, すばやさ20. Ability 石の体:
+  // damage taken -20%, 30% status nullify (battle.tsx).
+  // Art embedded-art/pica-art.webp (dot2).
+  return extraFixedCard("ピーカ（巨大石像）", { epithet: "石の巨人", classId: "monster", elementId: "earth", subElementId: "metal", hp: 1050, atk: 45, spd: 20, form: "humanoid", species: "pica", skin: "#c8b8a8", hair: "#5a4a3a", primary: "#8a8a92", secondary: "#ffffff", accent: "#5a4a3a", s1: ["巨人の拳", 270, "earth"], d1: "巨大石像の拳で近距離から相手1体を叩き潰す。30%の確率で相手をすくみ状態にする。", s2: ["地形操作", 140, "earth"], d2: "地形を操って近距離の敵全体を押し潰す。30%の確率で相手を拘束状態にする。使った後は3ターン使えない。", ab: ["石の体", "石の体で受けるダメージが20%軽減され、状態異常を30%の確率で無効化する。"] });
 }
