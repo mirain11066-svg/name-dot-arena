@@ -341,7 +341,7 @@ export const SHIRAHOSHI_NAMES = ["しらほし", "Shirahoshi"];
 export function shirahoshiCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "人魚姫", classId: "mage", elementId: "water", subElementId: "lovely", hp: 155, atk: 24, spd: 20, form: "humanoid", species: "shirahoshi", skin: "#ffe0d0", hair: "#2a2018", primary: "#f49ac1", secondary: "#ffffff", accent: "#f49ac1", s1: ["海王類の呼び声", 240, "water"], s2: ["涙の祈り", 190, "lovely"] });
 }
-export const YAMATO_NAMES = ["ヤマト", "Yamato"];
+export const YAMATO_NAMES = ["ヤマト", "ヤマト（ONE PIECE）", "やまと（ONE PIECE）", "Yamato"];
 export function yamatoCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "鬼姫", classId: "hero", elementId: "ice", subElementId: "battle", hp: 175, atk: 34, spd: 29, form: "humanoid", species: "yamato", skin: "#ffe0d0", hair: "#2a2018", primary: "#e8ecf2", secondary: "#ffffff", accent: "#e8ecf2", s1: ["雷鳴八卦", 260, "battle"], s2: ["氷諸斬り", 240, "ice"] });
 }

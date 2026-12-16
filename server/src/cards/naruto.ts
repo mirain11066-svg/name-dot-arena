@@ -369,9 +369,15 @@ export function saiCard(name: string): GeneratedCard {
   // 30%; 超獣偽画・鷹 is 遠・全体 CT1, illusion 30%.
   return extraFixedCard("サイ", { epithet: "根の暗部", classId: "hero", elementId: "faker", subElementId: "dark", hp: 880, atk: 35, spd: 42, form: "humanoid", species: "sai", skin: "#ffe0d0", hair: "#1a1a22", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["虎視眈弾", 230, "faker"], d1: "墨で描いた虎を放ち、敵1体を遠距離から攻撃する。命中した相手を30%の確率で恐怖状態にする。", s2: ["超獣偽画・鷹", 110, "wind"], d2: "墨で描いた鷹の群れで敵全体を遠距離から攻撃する。命中した相手を30%の確率で幻状態にする。使った後は1ターン使えない。", ab: ["超獣偽画", "自分の攻撃が命中した時、30%の確率で墨の獣が威力80の追加攻撃を行う。"] });
 }
-export const YAMATO_NARUTO_NAMES = ["ヤマト（ナルト）", "テンゾウ"];
+export const YAMATO_NARUTO_NAMES = ["ヤマト", "やまと（NARUTO）", "ヤマト（NARUTO）", "ヤマト（ナルト）", "テンゾウ"];
 export function yamatoNarutoCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "木遁使い", classId: "hero", elementId: "earth", subElementId: "water", hp: 172, atk: 29, spd: 26, form: "humanoid", species: "yamatonar", skin: "#ffe0d0", hair: "#2a2018", primary: "#3a4a2a", secondary: "#ffffff", accent: "#3a4a2a", s1: ["木遁・四柱牢", 240, "earth"], s2: ["木分身", 210, "earth"] });
+  // ヤマト (fixed SR, player spec 2026-12-17): 二つ名
+  // 木遁使いの暗部, リーフ・グラウンド, HP 920
+  // (pinned in remapHpForBalance), こうげき 37,
+  // すばやさ 38. Ability 柱間の細胞: round-end regen
+  // 4% + 30% status negation (battle.tsx). 大樹林の術
+  // binds at 30%; 樹縛永葬 is 近・全体 CT1.
+  return extraFixedCard("ヤマト", { epithet: "木遁使いの暗部", classId: "hero", elementId: "leaf", subElementId: "earth", hp: 920, atk: 37, spd: 38, form: "humanoid", species: "yamatonar", skin: "#ffe0d0", hair: "#2a2018", primary: "#3a4a2a", secondary: "#ffffff", accent: "#3a4a2a", s1: ["木遁・大樹林の術", 240, "leaf"], d1: "腕から木材を伸ばして敵1体を近距離から攻撃する。命中した相手を30%の確率で拘束状態にする。", s2: ["木遁・樹縛永葬", 120, "leaf"], d2: "木材で敵全体を近距離から締め上げる。命中した相手のすばやさを30%の確率で1段階低下させる。使った後は1ターン使えない。", ab: ["柱間の細胞", "自分のターン終了時、自分のHPを最大HPの4%回復する。状態異常を受ける時、30%の確率で無効にする。"] });
 }
 export const DANZO_NAMES = ["志村ダンゾウ", "ダンゾウ", "Danzo Shimura", "Danzo"];
 export function danzoCard(name: string): GeneratedCard {

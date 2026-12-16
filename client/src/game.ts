@@ -6289,6 +6289,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "choji" && skillName === "部分倍化の術") return 1;
   if (species === "choji-butterfly" && skillName === "超倍化の術") return 2;
   if (species === "sai" && skillName === "超獣偽画・鷹") return 1;
+  if (species === "yamatonar" && skillName === "木遁・樹縛永葬") return 1;
   return skillCooldownTurns(skillName);
 }
 
@@ -6352,6 +6353,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "choji" && (skillName === "肉弾戦車" || skillName === "部分倍化の術")) return "近";
   if (species === "choji-butterfly" && (skillName === "蝶弾爆撃" || skillName === "超倍化の術")) return "近";
   if (species === "sai" && (skillName === "虎視眈弾" || skillName === "超獣偽画・鷹")) return "遠";
+  if (species === "yamatonar" && (skillName === "木遁・大樹林の術" || skillName === "木遁・樹縛永葬")) return "近";
   if (species === "minato" && (skillName === "光輪冷菓発起旋毛自来也双式ノ丸" || skillName === "飛雷神・二の段")) return "近";
   if (species === "jiraiya" && skillName === "螺旋丸") return "近";
   if (species === "jiraiya" && skillName === "火遁・蝦蟇油炎弾") return "遠";
@@ -6361,6 +6363,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
 }
 
 const ALL_TARGET_SKILL_NAMES = new Set([
+  "木遁・樹縛永葬",
   "超獣偽画・鷹",
   "風遁・突破",
   "仙法・白激の術",
@@ -9152,6 +9155,9 @@ export const SKILL_RUBY: Record<string, string> = {
   "超獣偽画": "ちょうじゅうぎが",
   "虎視眈弾": "こしたんたん",
   "超獣偽画・鷹": "ちょうじゅうぎが・たか",
+  "柱間の細胞": "はしらまのさいぼう",
+  "木遁・大樹林の術": "もくとん・だいじゅりんのじゅつ",
+  "木遁・樹縛永葬": "もくとん・じゅばくえいそう",
 };
 // Card-name ruby readings (player spec 2026-12-16).
 export const NAME_RUBY: Record<string, string> = {
