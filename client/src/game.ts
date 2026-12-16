@@ -12314,7 +12314,7 @@ export function inteleonGigantamaxForm(f: Fighter): Fighter {
     skill2Desc: "水流を遠距離から敵全体へ放つ。命中した相手のすばやさを30%の確率で1段階低下させる。使った後は2ターン使えない。",
     skill2Element: "water",
     abilityName: "スナイパー",
-    abilityDesc: "攻撃が30%の確率でクリティカルになる。",
+    abilityDesc: "クリティカル率が30%アップする（基本5%と合わせて35%）。",
     appearance: { ...f.appearance, species: "inteleon-gigantamax" },
   };
 }
