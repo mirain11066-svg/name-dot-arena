@@ -6314,6 +6314,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "kaido" && skillName === "熱息") return 3;
   if (species === "kaido-seiryu" && skillName === "火龍大炬") return 2;
   if (species === "kaido-seiryu" && skillName === "壊風") return 3;
+  if (species === "pica" && skillName === "岩石落とし") return 1;
   if (species === "kaido" && skillName === "雷鳴八卦") return 1;
   if (species === "kaido" && skillName === "熱息") return 3;
   if (species === "kaido-seiryu" && skillName === "火龍大炬") return 2;
@@ -6405,6 +6406,8 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "kaido" && skillName === "熱息") return "遠";
   if (species === "kaido-seiryu" && skillName === "火龍大炬") return "近";
   if (species === "kaido-seiryu" && skillName === "壊風") return "遠";
+  if (species === "pica" && skillName === "石の巨人の拳") return "近";
+  if (species === "pica" && skillName === "岩石落とし") return "遠";
   if (species === "kaido" && skillName === "雷鳴八卦") return "近";
   if (species === "kaido" && skillName === "熱息") return "遠";
   if (species === "kaido-seiryu" && skillName === "火龍大炬") return "近";
@@ -6418,6 +6421,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
 }
 
 const ALL_TARGET_SKILL_NAMES = new Set([
+  "岩石落とし",
   "熱息",
   "壊風",
   "無侍氷牙",

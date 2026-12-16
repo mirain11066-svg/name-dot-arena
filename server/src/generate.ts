@@ -305,7 +305,7 @@ CROCODILE_NAMES, DAZ_NAMES, DENJIRO_NAMES, DOFLAMINGO_NAMES, DRAKE_NAMES, ELESA_
 ENEL_NAMES, EN_NAMES, FRANKY_NAMES, FUUKA_YAMAGISHI_NAMES, GAIMON_NAMES, GARP_NAMES, GINOP_NAMES,
 HACHIOP_NAMES, HANCOCK_NAMES, HANNYABAL_NAMES, HAWKINS_NAMES, HEAVYPOKEY_NAMES, HELMEPPO_NAMES,
 HINA_NAMES, INAZUMA_NAMES, IVANKOV_NAMES, JINBE_NAMES, JOZU_NAMES, JUNPEI_IORI_NAMES,
-KAIDO_NAMES, KAKU_NAMES, KALIFA_NAMES, KAMOSHIDAMAN_NAMES, KAMOSHIDA_NAMES, KATAKURI_NAMES,
+KAIDO_NAMES, PICA_NAMES, KAKU_NAMES, KALIFA_NAMES, KAMOSHIDAMAN_NAMES, KAMOSHIDA_NAMES, KATAKURI_NAMES,
 KEN_AMADA_NAMES, KIDOP_NAMES, KILLER_NAMES, KINEMON_NAMES, KIZARU_NAMES, KOROMARU_NAMES,
 KRIEG_NAMES, KUMA_NAMES, KUROOP_NAMES, KUZAN_NAMES, LAFITTE_NAMES, LAW_NAMES, LUCCI_NAMES,
 LUFFY_NAMES, MAGELLAN_NAMES, MARCO_NAMES, MIHAWK_NAMES, MITSURU_KIRIJO_NAMES, MOMONOSUKE_NAMES,
@@ -323,7 +323,7 @@ carrotCard, cavendishCard, chopperCard, cobyCard, corazonCard, crackerCard, croc
 dazCard, denjiroCard, doflamingoCard, drakeCard, elesaCard, enCard, enelCard, frankyCard,
 fuukaYamagishiCard, gaimonCard, garpCard, ginopCard, hachiopCard, hancockCard, hannyabalCard,
 hawkinsCard, heavypokeyCard, helmeppoCard, hinaCard, inazumaCard, ivankovCard, jinbeCard,
-jozuCard, junpeiIoriCard, kaidoCard, kakuCard, kalifaCard, kamoshidaCard, kamoshidamanCard,
+jozuCard, junpeiIoriCard, kaidoCard, picaCard, kakuCard, kalifaCard, kamoshidaCard, kamoshidamanCard,
 katakuriCard, kenAmadaCard, kidopCard, killerCard, kinemonCard, kizaruCard, koromaruCard,
 kriegCard, kumaCard, kuroopCard, kuzanCard, lafitteCard, lawCard, lucciCard, luffyCard,
 magellanCard, marcoCard, mihawkCard, mitsuruKirijoCard, momonosukeCard, moriaCard,
@@ -2935,6 +2935,8 @@ function generateFromNameInner(rawName) {
     return yasoppCard(name);
   if (KAIDO_NAMES.includes(name))
     return kaidoCard(name);
+  if (PICA_NAMES.includes(name))
+    return picaCard(name);
   if (BIGMOM_NAMES.includes(name))
     return bigmomCard(name);
   if (OPKING_NAMES.includes(name))
