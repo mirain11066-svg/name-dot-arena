@@ -6403,3 +6403,26 @@ button:focus-visible, input:focus-visible, [role="radio"]:focus-visible {
   .gacha-light-shaft { mix-blend-mode: normal; opacity: .55; }
   .gacha-window-glow { mix-blend-mode: normal; }
 }
+
+/* Dopa touch: every press answers back — springy pop on
+   release, the active nav tab bounces in, gold flash on
+   the arch. Transform/opacity only, so it stays cheap. */
+.rivals-oval, .dot-chip-btn, .rivals-top-icon {
+  transition: transform .16s cubic-bezier(.34,1.8,.5,1), box-shadow .1s ease, filter .15s ease;
+}
+.rivals-nav button[aria-current="page"] img,
+.rivals-nav button[aria-current="page"] svg,
+.rivals-nav button[aria-current="page"] span {
+  animation: nav-pop .38s cubic-bezier(.34,1.9,.5,1) both;
+}
+@keyframes nav-pop {
+  0% { transform: scale(.7) translateY(4px); }
+  60% { transform: scale(1.28) translateY(-3px); }
+  100% { transform: scale(1.12) translateY(0); }
+}
+.rivals-arch:active { filter: brightness(1.07) saturate(1.1); }
+@media (prefers-reduced-motion: reduce) {
+  .rivals-nav button[aria-current="page"] img,
+  .rivals-nav button[aria-current="page"] svg,
+  .rivals-nav button[aria-current="page"] span { animation: none !important; }
+}
