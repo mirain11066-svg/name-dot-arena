@@ -29,13 +29,16 @@ import woolooArt from "../assets/wooloo-art.webp";
 import dubwoolArt from "../assets/dubwool-art.webp";
 import chewtleArt from "../assets/chewtle-art.webp";
 import drednawArt from "../assets/drednaw-art.webp";
+import drednawGigantamaxArt from "../assets/drednaw-gigantamax-art.webp";
 import yamperArt from "../assets/yamper-art.webp";
 import boltundArt from "../assets/boltund-art.webp";
 import rolycolyArt from "../assets/rolycoly-art.webp";
 import carkolArt from "../assets/carkol-art.webp";
 import coalossalArt from "../assets/coalossal-art.webp";
+import coalossalGigantamaxArt from "../assets/coalossal-gigantamax-art.webp";
 import applinArt from "../assets/applin-art.webp";
 import flappleArt from "../assets/flapple-art.webp";
+import flappleGigantamaxArt from "../assets/flapple-gigantamax-art.webp";
 
 export const ART: Record<string, { src: string; objectPosition: string }> = {
   rillaboom: { src: rillaboomArt, objectPosition: "50% 50%" },
@@ -66,11 +69,14 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   dubwool: { src: dubwoolArt, objectPosition: "50% 50%" },
   chewtle: { src: chewtleArt, objectPosition: "50% 50%" },
   drednaw: { src: drednawArt, objectPosition: "50% 50%" },
+  "drednaw-gigantamax": { src: drednawGigantamaxArt, objectPosition: "50% 50%" },
   yamper: { src: yamperArt, objectPosition: "50% 50%" },
   boltund: { src: boltundArt, objectPosition: "50% 50%" },
   rolycoly: { src: rolycolyArt, objectPosition: "50% 50%" },
   carkol: { src: carkolArt, objectPosition: "50% 50%" },
   coalossal: { src: coalossalArt, objectPosition: "50% 50%" },
+  "coalossal-gigantamax": { src: coalossalGigantamaxArt, objectPosition: "50% 50%" },
   applin: { src: applinArt, objectPosition: "50% 50%" },
   flapple: { src: flappleArt, objectPosition: "50% 50%" },
+  "flapple-gigantamax": { src: flappleGigantamaxArt, objectPosition: "50% 50%" },
 };

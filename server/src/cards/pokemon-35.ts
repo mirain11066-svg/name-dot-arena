@@ -44,6 +44,36 @@ export function appletunCard(name) {
     scene: { bgTop: "#0d3d33", bgBottom: "#051713", pattern: "aurora", effect: "leaves", effectColor: "#5ad2c8" }
   };
 }
+// タルップル（キョダイマックス） (fixed SR, player spec 2026-12-17):
+// りんごあめポケモン, リーフ・ドラゴン, HP1330 (pinned),
+// こうげき37, すばやさ26. あまい蜜 (battle.tsx riders).
+// Also ダイキノコ on タルップル (game.ts appletunGigantamaxForm).
+// Art embedded-art/appletun-gigantamax-art.webp.
+export function appletunGigantamaxCard(name) {
+  const base = appletunCard(name);
+  return {
+    ...base,
+    name: "タルップル（キョダイマックス）",
+    epithet: "りんごあめポケモン",
+    elementId: "leaf",
+    subElementId: "dragon",
+    hp: 1330,
+    atk: 37,
+    spd: 26,
+    skill1Name: "キョダイカンロ",
+    skill1Power: 250,
+    skill1Desc: "巨大なリンゴから遠距離で相手1体へ甘い蜜を浴びせる。命中した時、自身のHPを最大HPの10%回復する。",
+    skill1Element: "leaf",
+    skill2Name: "ダイドラグーン",
+    skill2Power: 130,
+    skill2Desc: "ドラゴンのエネルギーを遠距離から敵全体へ放つ。命中した相手に30%の確率でねむけ状態にする。使った後は2ターン使えない。",
+    skill2Element: "dragon",
+    abilityName: "あまい蜜",
+    abilityDesc: "攻撃を受けた時、30%の確率で相手のすばやさを1段階低下させる。",
+    appearance: { ...base.appearance, species: "appletun-gigantamax" },
+  };
+}
+
 export function silicobraCard(name) {
   return {
     name,

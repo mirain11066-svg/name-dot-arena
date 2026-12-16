@@ -2,6 +2,7 @@
 // 絵データは作品ごとにこのファイルへ分けてある。対戦・
 // コレクションでは art/index.ts が全作品を読み込む。
 import appletunArt from "../assets/appletun-art.webp";
+import appletunGigantamaxArt from "../assets/appletun-gigantamax-art.webp";
 import silicobraArt from "../assets/silicobra-art.webp";
 import sandacondaArt from "../assets/sandaconda-art.webp";
 import cramorantArt from "../assets/cramorant-art.webp";
@@ -34,6 +35,7 @@ import frosmothArt from "../assets/frosmoth-art.webp";
 
 export const ART: Record<string, { src: string; objectPosition: string }> = {
   appletun: { src: appletunArt, objectPosition: "50% 50%" },
+  "appletun-gigantamax": { src: appletunGigantamaxArt, objectPosition: "50% 50%" },
   silicobra: { src: silicobraArt, objectPosition: "50% 50%" },
   sandaconda: { src: sandacondaArt, objectPosition: "50% 50%" },
   cramorant: { src: cramorantArt, objectPosition: "50% 50%" },

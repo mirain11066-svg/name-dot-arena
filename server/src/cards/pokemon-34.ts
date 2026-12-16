@@ -1103,6 +1103,32 @@ export function drednawCard(name) {
     scene: { bgTop: "#0a2f5e", bgBottom: "#030f1f", pattern: "waves", effect: "bubbles", effectColor: "#5ab8f4" }
   };
 }
+// カジリガメ（キョダイマックス） (fixed SR, player spec 2026-12-17): かみつきポケモン, ウォータ・グラウンド, HP1340 (pinned), こうげき40, すばやさ28. がんじょう (battle.tsx). Also ダイキノコ on カジリガメ (game.ts drednawGigantamaxForm). Art embedded-art/drednaw-gigantamax-art.webp.
+export function drednawGigantamaxCard(name) {
+  const base = drednawCard(name);
+  return {
+    ...base,
+    name: "カジリガメ（キョダイマックス）",
+    epithet: "かみつきポケモン",
+    elementId: "water",
+    subElementId: "earth",
+    hp: 1340,
+    atk: 40,
+    spd: 28,
+    skill1Name: "キョダイガンジン",
+    skill1Power: 260,
+    skill1Desc: "山のような甲羅で近距離から相手1体を押し潰す。命中した相手に25%の確率ですくみ状態にする。",
+    skill1Element: "earth",
+    skill2Name: "ダイロック",
+    skill2Power: 130,
+    skill2Desc: "岩を遠距離から敵全体へ降らせる。命中した相手のすばやさを30%の確率で1段階低下させる。使った後は2ターン使えない。",
+    skill2Element: "earth",
+    abilityName: "がんじょう",
+    abilityDesc: "HPが満タンの時に倒される攻撃を受けた場合、1試合に1回、HP1で耐える。",
+    appearance: { ...base.appearance, species: "drednaw-gigantamax" },
+  };
+}
+
 export function yamperCard(name) {
   return {
     name,
@@ -1303,6 +1329,32 @@ export function coalossalCard(name) {
     scene: { bgTop: "#4a3410", bgBottom: "#170f04", pattern: "rings", effect: "motes", effectColor: "#e8c85a" }
   };
 }
+// セキタンザン（キョダイマックス） (fixed SR, player spec 2026-12-17): せきたんポケモン, グラウンド・ファイア, HP1370 (pinned), こうげき39, すばやさ24. じょうききかん (battle.tsx). Also ダイキノコ on セキタンザン (game.ts coalossalGigantamaxForm). Art embedded-art/coalossal-gigantamax-art.webp.
+export function coalossalGigantamaxCard(name) {
+  const base = coalossalCard(name);
+  return {
+    ...base,
+    name: "セキタンザン（キョダイマックス）",
+    epithet: "せきたんポケモン",
+    elementId: "earth",
+    subElementId: "flame",
+    hp: 1370,
+    atk: 39,
+    spd: 24,
+    skill1Name: "キョダイフンセキ",
+    skill1Power: 250,
+    skill1Desc: "巨大な石炭の山から遠距離で相手1体へ噴石を飛ばす。命中した相手に30%の確率でやけど状態にする。",
+    skill1Element: "flame",
+    skill2Name: "ダイバーン",
+    skill2Power: 130,
+    skill2Desc: "巨大な炎の渦を遠距離から敵全体へ巻き起こす。命中した相手のこうげきを30%の確率で1段階低下させる。使った後は2ターン使えない。",
+    skill2Element: "flame",
+    abilityName: "じょうききかん",
+    abilityDesc: "ウォータ・ファイアの攻撃を受けた時、すばやさが1段階上昇する。",
+    appearance: { ...base.appearance, species: "coalossal-gigantamax" },
+  };
+}
+
 export function applinCard(name) {
   return {
     name,
@@ -1383,3 +1435,29 @@ export function flappleCard(name) {
     scene: { bgTop: "#0d3d33", bgBottom: "#051713", pattern: "aurora", effect: "leaves", effectColor: "#5ad2c8" }
   };
 }
+// アップリュー（キョダイマックス） (fixed SR, player spec 2026-12-17): りんごばねポケモン, リーフ・ドラゴン, HP1260 (pinned), こうげき39, すばやさ42. じゅくせい (battle.tsx genericHealSigned). Also ダイキノコ on アップリュー (game.ts flappleGigantamaxForm). Art embedded-art/flapple-gigantamax-art.webp.
+export function flappleGigantamaxCard(name) {
+  const base = flappleCard(name);
+  return {
+    ...base,
+    name: "アップリュー（キョダイマックス）",
+    epithet: "りんごばねポケモン",
+    elementId: "leaf",
+    subElementId: "dragon",
+    hp: 1260,
+    atk: 39,
+    spd: 42,
+    skill1Name: "キョダイサンゲキ",
+    skill1Power: 250,
+    skill1Desc: "巨大なリンゴから遠距離で相手1体へ酸を浴びせる。命中した相手のこうげきを30%の確率で1段階低下させる。",
+    skill1Element: "leaf",
+    skill2Name: "ダイドラグーン",
+    skill2Power: 130,
+    skill2Desc: "ドラゴンのエネルギーを遠距離から敵全体へ放つ。命中した相手に30%の確率で恐怖状態にする。使った後は2ターン使えない。",
+    skill2Element: "dragon",
+    abilityName: "じゅくせい",
+    abilityDesc: "受ける回復量が1.5倍になる。",
+    appearance: { ...base.appearance, species: "flapple-gigantamax" },
+  };
+}
+

@@ -6340,6 +6340,10 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "inteleon-gigantamax" && skillName === "ダイストリーム") return 2;
   if (species === "corviknight-gigantamax" && skillName === "ダイジェット") return 2;
   if (species === "orbeetle-gigantamax" && skillName === "ダイサイコ") return 2;
+  if (species === "drednaw-gigantamax" && skillName === "ダイロック") return 2;
+  if (species === "coalossal-gigantamax" && skillName === "ダイバーン") return 2;
+  if (species === "flapple-gigantamax" && skillName === "ダイドラグーン") return 2;
+  if (species === "appletun-gigantamax" && skillName === "ダイドラグーン") return 2;
   if (species === "eternatus-gigantamax" && skillName === "ムゲンダイビーム") return 2;
   if (species === "eternatus-gigantamax" && skillName === "ダイマックスほう・拡散") return 3;
   if (species === "kaido" && skillName === "雷鳴八卦") return 1;
@@ -6461,6 +6465,11 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "inteleon-gigantamax" && (skillName === "キョダイソゲキ" || skillName === "ダイストリーム")) return "遠";
   if (species === "corviknight-gigantamax" && (skillName === "キョダイフウゲキ" || skillName === "ダイジェット")) return "遠";
   if (species === "orbeetle-gigantamax" && (skillName === "キョダイテンドウ" || skillName === "ダイサイコ")) return "遠";
+  if (species === "drednaw-gigantamax" && skillName === "キョダイガンジン") return "近";
+  if (species === "drednaw-gigantamax" && skillName === "ダイロック") return "遠";
+  if (species === "coalossal-gigantamax" && (skillName === "キョダイフンセキ" || skillName === "ダイバーン")) return "遠";
+  if (species === "flapple-gigantamax" && (skillName === "キョダイサンゲキ" || skillName === "ダイドラグーン")) return "遠";
+  if (species === "appletun-gigantamax" && (skillName === "キョダイカンロ" || skillName === "ダイドラグーン")) return "遠";
   if (species === "eternatus-gigantamax" && (skillName === "ムゲンダイビーム" || skillName === "ダイマックスほう・拡散")) return "遠";
   if (species === "kaido" && skillName === "雷鳴八卦") return "近";
   if (species === "kaido" && skillName === "熱息") return "遠";
@@ -6485,6 +6494,8 @@ const ALL_TARGET_SKILL_NAMES = new Set([
   "ダイストリーム",
   "ダイジェット",
   "ダイサイコ",
+  "ダイロック",
+  "ダイドラグーン",
   "ダイバーン",
   "ダイワーム",
   "ダイナックル",
@@ -11773,7 +11784,7 @@ export const MEGA_STONE_YD: ItemEffectDef = {
 export const DAI_KINOKO: ItemEffectDef = {
   kind: "daiKinoko",
   label: "ムゲンダイマックス",
-  desc: "ムゲンダイナに使うとムゲンダイマックス形態に、カイリキー・バタフリー・リザードン・カメックス・フシギバナ・キングラー・ピカチュウ・ニャース・ゲンガー・ラプラス・イーブイ・カビゴン・ダストダス・メルメタル・ゴリランダー・エースバーン・インテレオン・アーマーガア・イオルブに使うとキョダイマックス形態に変身する。",
+  desc: "ムゲンダイナに使うとムゲンダイマックス形態に、カイリキー・バタフリー・リザードン・カメックス・フシギバナ・キングラー・ピカチュウ・ニャース・ゲンガー・ラプラス・イーブイ・カビゴン・ダストダス・メルメタル・ゴリランダー・エースバーン・インテレオン・アーマーガア・イオルブ・カジリガメ・セキタンザン・アップリュー・タルップルに使うとキョダイマックス形態に変身する。",
   cpuName: "ダイキノコ",
   cpuEpithet: "ダイマックスのキノコ",
 };
@@ -12395,6 +12406,126 @@ export function orbeetleGigantamaxForm(f: Fighter): Fighter {
   };
 }
 
+// カジリガメ（キョダイマックス） (fixed form, player spec 2026-12-17): SR,
+// item ダイキノコ transforms カジリガメ once per battle
+// (battle.tsx applyItemEffect); remaining HP carries
+// over, cannot revert. かみつきポケモン, こうげき40, すばやさ28.
+// Art embedded-art/drednaw-gigantamax-art.webp.
+export function drednawGigantamaxForm(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "カジリガメ（キョダイマックス）",
+    epithet: "かみつきポケモン",
+    elementId: "water",
+    subElementId: "earth",
+    hp: f.hp,
+    atk: 40,
+    spd: 28,
+    skill1Name: "キョダイガンジン",
+    skill1Power: 260,
+    skill1Desc: "山のような甲羅で近距離から相手1体を押し潰す。命中した相手に25%の確率ですくみ状態にする。",
+    skill1Element: "earth",
+    skill2Name: "ダイロック",
+    skill2Power: 130,
+    skill2Desc: "岩を遠距離から敵全体へ降らせる。命中した相手のすばやさを30%の確率で1段階低下させる。使った後は2ターン使えない。",
+    skill2Element: "earth",
+    abilityName: "がんじょう",
+    abilityDesc: "HPが満タンの時に倒される攻撃を受けた場合、1試合に1回、HP1で耐える。",
+    appearance: { ...f.appearance, species: "drednaw-gigantamax" },
+  };
+}
+
+// セキタンザン（キョダイマックス） (fixed form, player spec 2026-12-17): SR,
+// item ダイキノコ transforms セキタンザン once per battle
+// (battle.tsx applyItemEffect); remaining HP carries
+// over, cannot revert. せきたんポケモン, こうげき39, すばやさ24.
+// Art embedded-art/coalossal-gigantamax-art.webp.
+export function coalossalGigantamaxForm(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "セキタンザン（キョダイマックス）",
+    epithet: "せきたんポケモン",
+    elementId: "earth",
+    subElementId: "flame",
+    hp: f.hp,
+    atk: 39,
+    spd: 24,
+    skill1Name: "キョダイフンセキ",
+    skill1Power: 250,
+    skill1Desc: "巨大な石炭の山から遠距離で相手1体へ噴石を飛ばす。命中した相手に30%の確率でやけど状態にする。",
+    skill1Element: "flame",
+    skill2Name: "ダイバーン",
+    skill2Power: 130,
+    skill2Desc: "巨大な炎の渦を遠距離から敵全体へ巻き起こす。命中した相手のこうげきを30%の確率で1段階低下させる。使った後は2ターン使えない。",
+    skill2Element: "flame",
+    abilityName: "じょうききかん",
+    abilityDesc: "ウォータ・ファイアの攻撃を受けた時、すばやさが1段階上昇する。",
+    appearance: { ...f.appearance, species: "coalossal-gigantamax" },
+  };
+}
+
+// アップリュー（キョダイマックス） (fixed form, player spec 2026-12-17): SR,
+// item ダイキノコ transforms アップリュー once per battle
+// (battle.tsx applyItemEffect); remaining HP carries
+// over, cannot revert. りんごばねポケモン, こうげき39, すばやさ42.
+// Art embedded-art/flapple-gigantamax-art.webp.
+export function flappleGigantamaxForm(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "アップリュー（キョダイマックス）",
+    epithet: "りんごばねポケモン",
+    elementId: "leaf",
+    subElementId: "dragon",
+    hp: f.hp,
+    atk: 39,
+    spd: 42,
+    skill1Name: "キョダイサンゲキ",
+    skill1Power: 250,
+    skill1Desc: "巨大なリンゴから遠距離で相手1体へ酸を浴びせる。命中した相手のこうげきを30%の確率で1段階低下させる。",
+    skill1Element: "leaf",
+    skill2Name: "ダイドラグーン",
+    skill2Power: 130,
+    skill2Desc: "ドラゴンのエネルギーを遠距離から敵全体へ放つ。命中した相手に30%の確率で恐怖状態にする。使った後は2ターン使えない。",
+    skill2Element: "dragon",
+    abilityName: "じゅくせい",
+    abilityDesc: "受ける回復量が1.5倍になる。",
+    appearance: { ...f.appearance, species: "flapple-gigantamax" },
+  };
+}
+
+// タルップル（キョダイマックス） (fixed form, player spec
+// 2026-12-17): SR, item ダイキノコ transforms タルップル
+// once per battle; remaining HP carries over.
+// りんごあめポケモン, リーフ・ドラゴン, こうげき37, すばやさ26.
+// Art embedded-art/appletun-gigantamax-art.webp.
+export function appletunGigantamaxForm(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "タルップル（キョダイマックス）",
+    epithet: "りんごあめポケモン",
+    elementId: "leaf",
+    subElementId: "dragon",
+    hp: f.hp,
+    atk: 37,
+    spd: 26,
+    skill1Name: "キョダイカンロ",
+    skill1Power: 250,
+    skill1Desc: "巨大なリンゴから遠距離で相手1体へ甘い蜜を浴びせる。命中した時、自身のHPを最大HPの10%回復する。",
+    skill1Element: "leaf",
+    skill2Name: "ダイドラグーン",
+    skill2Power: 130,
+    skill2Desc: "ドラゴンのエネルギーを遠距離から敵全体へ放つ。命中した相手に30%の確率でねむけ状態にする。使った後は2ターン使えない。",
+    skill2Element: "dragon",
+    abilityName: "あまい蜜",
+    abilityDesc: "攻撃を受けた時、30%の確率で相手のすばやさを1段階低下させる。",
+    appearance: { ...f.appearance, species: "appletun-gigantamax" },
+  };
+}
+
 // キョダイマックス / ムゲンダイマックス forms: the
 // dynamax X mark rides bottom-left on their cards,
 // like the mega mark (player spec 2026-12-17). Add
@@ -12420,6 +12551,10 @@ export const GIGANTAMAX_FORM_SPECIES: ReadonlySet<string> = new Set([
   "inteleon-gigantamax",
   "corviknight-gigantamax",
   "orbeetle-gigantamax",
+  "drednaw-gigantamax",
+  "coalossal-gigantamax",
+  "flapple-gigantamax",
+  "appletun-gigantamax",
 ]);
 export function isGigantamaxFormSpecies(species: string | undefined): boolean {
   return species != null && GIGANTAMAX_FORM_SPECIES.has(species);
