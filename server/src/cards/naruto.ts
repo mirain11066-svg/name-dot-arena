@@ -14,7 +14,7 @@ export const NARUTO_NAMES = ["うずまきナルト", "ナルト", "Naruto Uzuma
 export function narutoCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "未来の火影", classId: "hero", elementId: "brave", subElementId: "light", hp: 170, atk: 32, spd: 30, form: "humanoid", species: "naruto", skin: "#ffe0d0", hair: "#f4c92f", primary: "#e8862a", secondary: "#ffffff", accent: "#e8862a", s1: ["螺旋丸", 240, "battle"], s2: ["風遁・螺旋手裏剣", 280, "wind"] });
 }
-export const SASUKE_NAMES = ["うちはサスケ", "サスケ", "Sasuke Uchiha", "Sasuke"];
+export const SASUKE_NAMES = ["うちはサスケ", "うちはさすけ", "サスケ", "Sasuke Uchiha", "Sasuke"];
 export function sasukeCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "復讐者", classId: "hero", elementId: "dark", subElementId: "thunder", hp: 168, atk: 33, spd: 34, form: "humanoid", species: "sasuke", skin: "#ffe0d0", hair: "#1a1a22", primary: "#2a2f4a", secondary: "#ffffff", accent: "#2a2f4a", s1: ["千鳥", 250, "thunder"], s2: ["須佐能乎", 280, "dark"] });
 }
