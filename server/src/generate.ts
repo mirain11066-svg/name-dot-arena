@@ -758,7 +758,7 @@ GPONYTA_NAMES, GRAPIDASH_NAMES, GRAVELER_NAMES, GRIMER_NAMES, GROWLITHE_NAMES, G
 GSLOWPOKE_NAMES, GWEEZING_NAMES, GYARADOS_NAMES, GZAPDOS_NAMES, HARCANINE_NAMES, HAUNTER_NAMES,
 HELECTRODE_NAMES, HGROWLITHE_NAMES, HITMONCHAN_NAMES, HITMONLEE_NAMES, HORSEA_NAMES,
 HVOLTORB_NAMES, HYPNO_NAMES, JOLTEON_NAMES, JYNX_NAMES, KABUTOPS_NAMES, KABUTO_NAMES,
-KADABRA_NAMES, KANGASKHAN_NAMES, KINGLER_GMAX_NAMES, KINGLER_NAMES, KRABBY_NAMES, LAPRAS_NAMES, LICKITUNG_NAMES,
+KADABRA_NAMES, KANGASKHAN_NAMES, KINGLER_GMAX_NAMES, KINGLER_NAMES, KRABBY_NAMES, LAPRAS_NAMES, LAPRAS_GMAX_NAMES, LICKITUNG_NAMES,
 MACHAMP_GMAX_NAMES, MACHAMP_NAMES, MACHOKE_NAMES, MACHOP_NAMES, MAGIKARP_NAMES, MAGMAR_NAMES, MAGNEMITE_NAMES,
 MAGNETON_NAMES, MANKEY_NAMES, MAROWAK_NAMES, MEOWTH_NAMES, MEOWTH_GMAX_NAMES, MEWTWO_NAMES, MEW_NAMES,
 MOLTRES_NAMES, MRMIME_NAMES, MUK_NAMES, OMANYTE_NAMES, OMASTAR_NAMES, ONIX_NAMES, PERSIAN_NAMES,
@@ -803,7 +803,7 @@ tangelaCard, voltorbCard
 import {
 aerodactylCard, articunoCard, dittoCard, eeveeCard, electabuzzCard, flareonCard,
 garticunoCard, gyaradosCard, gzapdosCard, jolteonCard, jynxCard, kabutoCard, kabutopsCard,
-laprasCard, magikarpCard, magmarCard, moltresCard, omanyteCard, omastarCard, pinsirCard,
+laprasCard, laprasGigantamaxCard, magikarpCard, magmarCard, moltresCard, omanyteCard, omastarCard, pinsirCard,
 porygonCard, ptaurosaquaCard, ptaurosblazeCard, ptauroscombatCard, scytherCard, snorlaxCard,
 taurosCard, vaporeonCard, zapdosCard
 } from "./cards/pokemon-28";
@@ -4867,6 +4867,8 @@ function generateFromNameInner(rawName) {
     return magikarpCard(name);
   if (GYARADOS_NAMES.includes(name))
     return gyaradosCard(name);
+  if (LAPRAS_GMAX_NAMES.includes(name))
+    return laprasGigantamaxCard(name);
   if (LAPRAS_NAMES.includes(name))
     return laprasCard(name);
   if (DITTO_NAMES.includes(name))

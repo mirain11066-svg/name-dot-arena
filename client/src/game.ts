@@ -6330,6 +6330,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "pikachu-gigantamax" && skillName === "ダイサンダー") return 2;
   if (species === "meowth-gigantamax" && skillName === "ダイアタック") return 1;
   if (species === "gengar-gigantamax" && skillName === "ダイホロウ") return 2;
+  if (species === "lapras-gigantamax" && skillName === "ダイアイス") return 2;
   if (species === "eternatus-gigantamax" && skillName === "ムゲンダイビーム") return 2;
   if (species === "eternatus-gigantamax" && skillName === "ダイマックスほう・拡散") return 3;
   if (species === "kaido" && skillName === "雷鳴八卦") return 1;
@@ -6441,6 +6442,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "meowth-gigantamax" && skillName === "キョダイコバン") return "遠";
   if (species === "meowth-gigantamax" && skillName === "ダイアタック") return "近";
   if (species === "gengar-gigantamax" && (skillName === "キョダイゲンエイ" || skillName === "ダイホロウ")) return "遠";
+  if (species === "lapras-gigantamax" && (skillName === "キョダイセンリツ" || skillName === "ダイアイス")) return "遠";
   if (species === "eternatus-gigantamax" && (skillName === "ムゲンダイビーム" || skillName === "ダイマックスほう・拡散")) return "遠";
   if (species === "kaido" && skillName === "雷鳴八卦") return "近";
   if (species === "kaido" && skillName === "熱息") return "遠";
@@ -6455,6 +6457,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
 }
 
 const ALL_TARGET_SKILL_NAMES = new Set([
+  "ダイアイス",
   "ダイホロウ",
   "ダイアタック",
   "ダイサンダー",
@@ -11748,7 +11751,7 @@ export const MEGA_STONE_YD: ItemEffectDef = {
 export const DAI_KINOKO: ItemEffectDef = {
   kind: "daiKinoko",
   label: "ムゲンダイマックス",
-  desc: "ムゲンダイナに使うとムゲンダイマックス形態に、カイリキー・バタフリー・リザードン・カメックス・フシギバナ・キングラー・ピカチュウ・ニャース・ゲンガーに使うとキョダイマックス形態に変身する。",
+  desc: "ムゲンダイナに使うとムゲンダイマックス形態に、カイリキー・バタフリー・リザードン・カメックス・フシギバナ・キングラー・ピカチュウ・ニャース・ゲンガー・ラプラスに使うとキョダイマックス形態に変身する。",
   cpuName: "ダイキノコ",
   cpuEpithet: "ダイマックスのキノコ",
 };
@@ -12015,6 +12018,42 @@ export function gengarGigantamaxForm(f: Fighter): Fighter {
   };
 }
 
+// ラプラス（キョダイマックス） (fixed form, player
+// spec 2026-12-17): 【SSR】 item ダイキノコ transforms
+// ラプラス once per battle (battle.tsx
+// applyItemEffect); remaining HP carries over, cannot
+// revert. のりものポケモン, ウォータ・アイス,
+// こうげき38, すばやさ30. Ability ちょすい:
+// ウォータ hits absorbed, heal 10% max HP.
+// キョダイセンリツ（遠・単・ウォータ, 250, 場を
+// 3ターン天界）; ダイアイス（遠・全体・アイス,
+// 140, CT2, 凍結30%).
+// Art embedded-art/lapras-gigantamax-art.webp.
+export function laprasGigantamaxForm(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "ラプラス（キョダイマックス）",
+    epithet: "のりものポケモン",
+    elementId: "water",
+    subElementId: "ice",
+    hp: f.hp,
+    atk: 38,
+    spd: 30,
+    skill1Name: "キョダイセンリツ",
+    skill1Power: 250,
+    skill1Desc: "美しい旋律と水流を遠距離から相手1体へ放つ。3ターンの間、場を天界にする。",
+    skill1Element: "water",
+    skill2Name: "ダイアイス",
+    skill2Power: 140,
+    skill2Desc: "巨大な氷塊を遠距離から敵全体へ落とす。命中した相手に30%の確率で凍結状態にする。使った後は2ターン使えない。",
+    skill2Element: "ice",
+    abilityName: "ちょすい",
+    abilityDesc: "ウォータの攻撃を無効化し、最大HPの10%回復する。",
+    appearance: { ...f.appearance, species: "lapras-gigantamax" },
+  };
+}
+
 // キョダイマックス / ムゲンダイマックス forms: the
 // dynamax X mark rides bottom-left on their cards,
 // like the mega mark (player spec 2026-12-17). Add
@@ -12030,6 +12069,7 @@ export const GIGANTAMAX_FORM_SPECIES: ReadonlySet<string> = new Set([
   "pikachu-gigantamax",
   "meowth-gigantamax",
   "gengar-gigantamax",
+  "lapras-gigantamax",
 ]);
 export function isGigantamaxFormSpecies(species: string | undefined): boolean {
   return species != null && GIGANTAMAX_FORM_SPECIES.has(species);

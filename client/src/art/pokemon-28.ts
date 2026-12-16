@@ -13,6 +13,7 @@ import ptaurosaquaArt from "../assets/ptaurosaqua-art.webp";
 import magikarpArt from "../assets/magikarp-art.webp";
 import gyaradosArt from "../assets/gyarados-art.webp";
 import laprasArt from "../assets/lapras-art.webp";
+import laprasGigantamaxArt from "../assets/lapras-gigantamax-art.webp";
 import dittoArt from "../assets/ditto-art.webp";
 import eeveeArt from "../assets/eevee-art.webp";
 import vaporeonArt from "../assets/vaporeon-art.webp";
@@ -44,6 +45,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   magikarp: { src: magikarpArt, objectPosition: "50% 50%" },
   gyarados: { src: gyaradosArt, objectPosition: "50% 50%" },
   lapras: { src: laprasArt, objectPosition: "50% 50%" },
+  "lapras-gigantamax": { src: laprasGigantamaxArt, objectPosition: "50% 50%" },
   ditto: { src: dittoArt, objectPosition: "50% 50%" },
   eevee: { src: eeveeArt, objectPosition: "50% 50%" },
   vaporeon: { src: vaporeonArt, objectPosition: "50% 50%" },

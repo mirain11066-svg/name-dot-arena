@@ -510,6 +510,42 @@ export function laprasCard(name: string): GeneratedCard {
 }
 
 // メタモン (Ditto): element normal, へんしん and たいあたり.
+// ラプラス（キョダイマックス） (fixed SSR, player spec
+// 2026-12-17): のりものポケモン, ウォータ・アイス,
+// HP1400 (pinned), こうげき38, すばやさ30. Ability
+// ちょすい: ウォータ hits are absorbed, healing 10%
+// max HP (battle.tsx chosuiHit, species-checked;
+// ボルケニオン keeps 25%). キョダイセンリツ 250
+// 遠単 ウォータ, sets 天界 for 3 turns;
+// ダイアイス 140 遠全 アイス CT2, 凍結30%. Also
+// reached by item ダイキノコ on ラプラス (form in
+// game.ts laprasGigantamaxForm, remaining HP carries
+// over). Art embedded-art/lapras-gigantamax-art.webp.
+export function laprasGigantamaxCard(name: string): GeneratedCard {
+  const base = laprasCard(name);
+  return {
+    ...base,
+    name: "ラプラス（キョダイマックス）",
+    epithet: "のりものポケモン",
+    elementId: "water",
+    subElementId: "ice",
+    hp: 1400,
+    atk: 38,
+    spd: 30,
+    skill1Name: "キョダイセンリツ",
+    skill1Power: 250,
+    skill1Desc: "美しい旋律と水流を遠距離から相手1体へ放つ。3ターンの間、場を天界にする。",
+    skill1Element: "water",
+    skill2Name: "ダイアイス",
+    skill2Power: 140,
+    skill2Desc: "巨大な氷塊を遠距離から敵全体へ落とす。命中した相手に30%の確率で凍結状態にする。使った後は2ターン使えない。",
+    skill2Element: "ice",
+    abilityName: "ちょすい",
+    abilityDesc: "ウォータの攻撃を無効化し、最大HPの10%回復する。",
+    appearance: { ...base.appearance, species: "lapras-gigantamax" },
+  };
+}
+
 export function dittoCard(name: string): GeneratedCard {
   return {
     name,
