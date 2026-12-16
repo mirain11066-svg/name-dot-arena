@@ -10390,6 +10390,23 @@ export function blastoiseGigantamaxForm(f: Fighter): Fighter {
   };
 }
 
+// フシギバナ（キョダイマックス） (fixed form,
+// 2026-12-17): item ダイキノコ transforms フシギバナ
+// once per battle (battle.tsx applyItemEffect);
+// remaining HP carries over, cannot revert. Spec
+// pending player instruction — stats/skills inherit
+// the base card until then. Art
+// embedded-art/venusaur-gigantamax-art.webp.
+export function venusaurGigantamaxForm(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "フシギバナ（キョダイマックス）",
+    hp: f.hp,
+    appearance: { ...f.appearance, species: "venusaur-gigantamax" },
+  };
+}
+
 // ロック・リー（八門遁甲・驚門） (fixed form, player
 // spec 2026-12-17): 【SR・変身後・対戦中のみ】 —
 // 八門遁甲 transforms ロック・リー once per battle
@@ -11625,7 +11642,7 @@ export const MEGA_STONE_YD: ItemEffectDef = {
 export const DAI_KINOKO: ItemEffectDef = {
   kind: "daiKinoko",
   label: "ムゲンダイマックス",
-  desc: "ムゲンダイナに使うとムゲンダイマックス形態に、カイリキー・バタフリー・リザードン・カメックスに使うとキョダイマックス形態に変身する。",
+  desc: "ムゲンダイナに使うとムゲンダイマックス形態に、カイリキー・バタフリー・リザードン・カメックス・フシギバナに使うとキョダイマックス形態に変身する。",
   cpuName: "ダイキノコ",
   cpuEpithet: "ダイマックスのキノコ",
 };
@@ -11832,6 +11849,7 @@ export const GIGANTAMAX_FORM_SPECIES: ReadonlySet<string> = new Set([
   "butterfree-gigantamax",
   "charizard-gigantamax",
   "blastoise-gigantamax",
+  "venusaur-gigantamax",
 ]);
 export function isGigantamaxFormSpecies(species: string | undefined): boolean {
   return species != null && GIGANTAMAX_FORM_SPECIES.has(species);

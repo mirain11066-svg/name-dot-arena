@@ -31,12 +31,12 @@ SHUCKLE_NAMES, SKARMORY_NAMES, SKIPLOOM_NAMES, SLOWKING_NAMES, SLUGMA_NAMES, SME
 SMOOCHUM_NAMES, SNEASEL_NAMES, SNUBBULL_NAMES, SPINARAK_NAMES, SQUIRTLE_NAMES, STANTLER_NAMES,
 SUDOWOODO_NAMES, SUICUNE_NAMES, SUNFLORA_NAMES, SUNKERN_NAMES, SWINUB_NAMES, TEDDIURSA_NAMES,
 TOGEKISS_NAMES, TOGEPI_NAMES, TOGETIC_NAMES, TOTODILE_NAMES, TYPHLOSION_NAMES, TYRANITAR_NAMES,
-TYROGUE_NAMES, UMBREON_NAMES, UNOWN_NAMES, URSALUNA_NAMES, URSARING_NAMES, VENUSAUR_NAMES,
+TYROGUE_NAMES, UMBREON_NAMES, UNOWN_NAMES, URSALUNA_NAMES, URSARING_NAMES, VENUSAUR_GMAX_NAMES, VENUSAUR_NAMES,
 WARTORTLE_NAMES, WEAVILE_NAMES, WOBBUFFET_NAMES, WOOPER_NAMES, WYRDEER_NAMES, XATU_NAMES,
 YANMA_NAMES, YANMEGA_NAMES, bayleefCard, blastoiseCard, blastoiseGigantamaxCard, bulbasaurCard, charizardCard, charizardGigantamaxCard,
 charmanderCard, charmeleonCard, chikoritaCard, croconawCard, cyndaquilCard, feraligatrCard,
 furretCard, hoothootCard, ivysaurCard, ledybaCard, meganiumCard, noctowlCard, pikachuCard,
-quilavaCard, satoshiCard, sentretCard, squirtleCard, totodileCard, typhlosionCard, venusaurCard,
+quilavaCard, satoshiCard, sentretCard, squirtleCard, totodileCard, typhlosionCard, venusaurCard, venusaurGigantamaxCard,
 wartortleCard
 } from "./cards/pokemon";
 import {
@@ -967,6 +967,8 @@ function generateFromNameInner(rawName) {
     return bulbasaurCard(name);
   if (IVYSAUR_NAMES.includes(name))
     return ivysaurCard(name);
+  if (VENUSAUR_GMAX_NAMES.includes(name))
+    return venusaurGigantamaxCard(name);
   if (VENUSAUR_NAMES.includes(name))
     return venusaurCard(name);
   if (CHARMANDER_NAMES.includes(name))

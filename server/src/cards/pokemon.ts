@@ -135,7 +135,8 @@ export function bulbasaurCard(name: string): GeneratedCard {
 }
 
 export const IVYSAUR_NAMES = ["フシギソウ", "Ivysaur"];
-export const VENUSAUR_NAMES = ["フシギバナ", "Venusaur"];
+export const VENUSAUR_NAMES = ["フシギバナ", "ふしぎばな", "Venusaur"];
+export const VENUSAUR_GMAX_NAMES = ["フシギバナ（キョダイマックス）", "ふしぎばな（きょだいまっくす）", "Gigantamax Venusaur"];
 export const CHARMANDER_NAMES = ["ヒトカゲ", "Charmander"];
 export const CHARMELEON_NAMES = ["リザード", "Charmeleon"];
 export const CHARIZARD_NAMES = ["リザードン", "りざーどん", "Charizard"];
@@ -226,6 +227,22 @@ export function venusaurCard(name: string): GeneratedCard {
       eye: "#20242e",
     },
     scene: { bgTop: "#14402a", bgBottom: "#061a10", pattern: "aurora", effect: "petals", effectColor: "#ff9ec7" },
+  };
+}
+
+// フシギバナ（キョダイマックス）: item ダイキノコ
+// transforms フシギバナ once per battle (form in
+// game.ts venusaurGigantamaxForm, remaining HP
+// carries over). Spec pending player instruction
+// 2026-12-17 — stats/skills inherit the base card
+// until then. Art
+// embedded-art/venusaur-gigantamax-art.webp.
+export function venusaurGigantamaxCard(name: string): GeneratedCard {
+  const base = venusaurCard(name);
+  return {
+    ...base,
+    name: "フシギバナ（キョダイマックス）",
+    appearance: { ...base.appearance, species: "venusaur-gigantamax" },
   };
 }
 
