@@ -222,7 +222,12 @@ export function hashiramaCard(name: string): GeneratedCard {
 }
 export const TOBIRAMA_NAMES = ["千手扉間", "千住扉間", "せんじゅとびらま", "せんじゅ とびらま", "二代目火影", "扉間", "Tobirama Senju", "Tobirama"];
 export function tobiramaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "二代目火影", classId: "hero", elementId: "water", subElementId: "thunder", hp: 182, atk: 34, spd: 33, form: "humanoid", species: "tobirama", skin: "#ffe0d0", hair: "#e8ecf2", primary: "#2a4d9b", secondary: "#ffffff", accent: "#2a4d9b", s1: ["飛雷神斬り", 260, "water"], s2: ["水遁・水龍弾の術", 250, "water"] });
+  // 千手扉間 (fixed UR, player spec 2026-12-16): 二つ名
+  // 卑劣様, ウォータ, HP 950 (pinned in
+  // remapHpForBalance), こうげき 44, すばやさ 48.
+  // Ability 卑劣な戦術: KO heal 10% (battle.tsx).
+  // 互乗起爆札 is 70x4 CT3 (game.ts).
+  return extraFixedCard("千手扉間", { epithet: "卑劣様", classId: "hero", elementId: "water", subElementId: null, hp: 950, atk: 44, spd: 48, form: "humanoid", species: "tobirama", skin: "#ffe0d0", hair: "#e8ecf2", primary: "#2a4d9b", secondary: "#ffffff", accent: "#2a4d9b", s1: ["水遁・水龍弾の術", 250, "water"], d1: "水で巨大な龍を作り出し、相手1体に遠距離から襲いかからせる。", s2: ["互乗起爆札", 70, "flame"], d2: "起爆札を連続して召喚し、爆発を連鎖させて相手1体を遠距離から4回攻撃する。使った後は3ターン使えない。", ab: ["卑劣な戦術", "自分の攻撃で相手を倒した時、自分のHPを最大HPの10%回復する。"] });
 }
 export const HIRUZEN_NAMES = ["猿飛ヒルゼン", "ヒルゼン", "Hiruzen Sarutobi", "Hiruzen"];
 export function hiruzenCard(name: string): GeneratedCard {
