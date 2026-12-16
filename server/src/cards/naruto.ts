@@ -62,7 +62,7 @@ export const CHOJI_NAMES = ["秋道チョウジ", "チョウジ", "Choji Akimich
 export function chojiCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "食いしん坊の蝶", classId: "hero", elementId: "battle", subElementId: "earth", hp: 175, atk: 30, spd: 18, form: "humanoid", species: "choji", skin: "#ffe0d0", hair: "#6b4a2a", primary: "#8a2a2a", secondary: "#ffffff", accent: "#8a2a2a", s1: ["肉弾戦車", 240, "battle"], s2: ["蝶チョウジモード", 250, "battle"] });
 }
-export const INO_NAMES = ["山中いの", "いの", "Ino Yamanaka", "Ino"];
+export const INO_NAMES = ["山中いの", "やまなかいの", "いの", "Ino Yamanaka", "Ino"];
 export function inoCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "花屋のくノ一", classId: "hero", elementId: "lovely", subElementId: "wind", hp: 148, atk: 25, spd: 27, form: "humanoid", species: "ino", skin: "#ffe0d0", hair: "#f6e3c0", primary: "#5e2a8a", secondary: "#ffffff", accent: "#5e2a8a", s1: ["心転身の術", 210, "faker"], s2: ["心乱身の術", 220, "faker"] });
 }
