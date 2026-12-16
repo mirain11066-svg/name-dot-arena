@@ -349,9 +349,16 @@ export function tobiramaCard(name: string): GeneratedCard {
   // 互乗起爆札 is 70x4 CT3 (game.ts).
   return extraFixedCard("千手扉間", { epithet: "卑劣様", classId: "hero", elementId: "water", subElementId: null, hp: 950, atk: 44, spd: 48, form: "humanoid", species: "tobirama", skin: "#ffe0d0", hair: "#e8ecf2", primary: "#2a4d9b", secondary: "#ffffff", accent: "#2a4d9b", s1: ["水遁・水龍弾の術", 250, "water"], d1: "水で巨大な龍を作り出し、相手1体に遠距離から襲いかからせる。", s2: ["互乗起爆札", 70, "flame"], d2: "起爆札を連続して召喚し、爆発を連鎖させて相手1体を遠距離から4回攻撃する。使った後は3ターン使えない。", ab: ["卑劣な戦術", "自分の攻撃で相手を倒した時、自分のHPを最大HPの10%回復する。"] });
 }
-export const HIRUZEN_NAMES = ["猿飛ヒルゼン", "ヒルゼン", "Hiruzen Sarutobi", "Hiruzen"];
+export const HIRUZEN_NAMES = ["猿飛ヒルゼン", "さるとびひるぜん", "三代目火影", "ヒルゼン", "Hiruzen Sarutobi", "Hiruzen"];
 export function hiruzenCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "三代目火影", classId: "hero", elementId: "earth", subElementId: "flame", hp: 170, atk: 33, spd: 26, form: "humanoid", species: "hiruzen", skin: "#ffe0d0", hair: "#e8e2d0", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["土遁・土龍弾", 240, "earth"], s2: ["屍鬼封尽", 290, "dark"] });
+  // 猿飛ヒルゼン (fixed SSR, player spec 2026-12-17):
+  // 三代目火影, ファイア・グラウンド, HP 960 (pinned),
+  // こうげき 41, すばやさ 36. 忍の神 raises こうげき
+  // 1 stage on every hit (max +3); 火遁・火龍炎弾
+  // burns at 30%; 屍鬼封尽 is powerless 近・単 CT3,
+  // seals the foe and costs 30% of current HP
+  // (battle.tsx hiruzenOnHit / useHiruzenSupport).
+  return extraFixedCard("猿飛ヒルゼン", { epithet: "三代目火影", classId: "hero", elementId: "flame", subElementId: "earth", hp: 960, atk: 41, spd: 36, form: "humanoid", species: "hiruzen", skin: "#ffe0d0", hair: "#e8e2d0", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["火遁・火龍炎弾", 250, "flame"], d1: "三方向から炎の龍を遠距離で放ち、相手1体を焼き尽くす。30%の確率で相手をやけど状態にする。", s2: ["屍鬼封尽", 0, "light"], d2: "死神を呼び、近距離で相手1体の魂を封じて封印状態にする。自身のHPが現在の30%減少する。使った後は3ターン使えない。", ab: ["忍の神", "攻撃が命中した時、こうげきを1段階上昇させる。上昇は最大3段階まで重なる。"] });
 }
 export const MINATO_NAMES = ["波風ミナト", "ミナト", "みなと", "なみかぜミナト", "四代目火影", "Minato Namikaze", "Minato"];
 export function minatoCard(name: string): GeneratedCard {
@@ -386,9 +393,16 @@ export function yamatoNarutoCard(name: string): GeneratedCard {
   // binds at 30%; 樹縛永葬 is 近・全体 CT1.
   return extraFixedCard("ヤマト", { epithet: "木遁使いの暗部", classId: "hero", elementId: "leaf", subElementId: "earth", hp: 920, atk: 37, spd: 38, form: "humanoid", species: "yamatonar", skin: "#ffe0d0", hair: "#2a2018", primary: "#3a4a2a", secondary: "#ffffff", accent: "#3a4a2a", s1: ["木遁・大樹林の術", 240, "leaf"], d1: "腕から木材を伸ばして敵1体を近距離から攻撃する。命中した相手を30%の確率で拘束状態にする。", s2: ["木遁・樹縛永葬", 120, "leaf"], d2: "木材で敵全体を近距離から締め上げる。命中した相手のすばやさを30%の確率で1段階低下させる。使った後は1ターン使えない。", ab: ["柱間の細胞", "自分のターン終了時、自分のHPを最大HPの4%回復する。状態異常を受ける時、30%の確率で無効にする。"] });
 }
-export const DANZO_NAMES = ["志村ダンゾウ", "ダンゾウ", "Danzo Shimura", "Danzo"];
+export const DANZO_NAMES = ["志村ダンゾウ", "しむらだんぞう", "ダンゾウ", "Danzo Shimura", "Danzo"];
 export function danzoCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "闇の忍び", classId: "hero", elementId: "dark", subElementId: "wind", hp: 170, atk: 31, spd: 24, form: "humanoid", species: "danzo", skin: "#ffe0d0", hair: "#2a2018", primary: "#3a3f4a", secondary: "#ffffff", accent: "#3a3f4a", s1: ["風遁・真空波", 250, "wind"], s2: ["イザナギ", 270, "dark"] });
+  // 志村ダンゾウ (fixed SSR, player spec 2026-12-17):
+  // 根の首領, ウィンド・ダークネス, HP 950 (pinned),
+  // こうげき 40, すばやさ 40. イザナギ survives a
+  // lethal blow once at 1 HP and raises こうげき 1
+  // stage; 風遁・真空連波 drops foe こうげき at 30%;
+  // 裏四象封印 is 遠・全体 CT3 and costs 30% of
+  // current HP (battle.tsx danzoOnHit / revival).
+  return extraFixedCard("志村ダンゾウ", { epithet: "根の首領", classId: "hero", elementId: "wind", subElementId: "dark", hp: 950, atk: 40, spd: 40, form: "humanoid", species: "danzo", skin: "#ffe0d0", hair: "#2a2018", primary: "#3a3f4a", secondary: "#ffffff", accent: "#3a3f4a", s1: ["風遁・真空連波", 250, "wind"], d1: "真空の刃を遠距離から連続で放ち、相手1体を切り裂く。30%の確率で相手のこうげきを1段階低下させる。", s2: ["裏四象封印", 170, "dark"], d2: "体内の封印を解放し、遠距離から敵全体を吸い込む。自身のHPが現在の30%減少する。使った後は3ターン使えない。", ab: ["イザナギ", "倒される攻撃を受けた時、1試合に1回だけHP1で耐え、こうげきを1段階上昇させる。"] });
 }
 export const IRUKA_NAMES = ["うみのイルカ", "イルカ", "Iruka Umino", "Iruka"];
 export function irukaCard(name: string): GeneratedCard {
