@@ -29,6 +29,7 @@ import { LoopPlayer, audioCtx, evictAudioBuffer, installAudioUnlock, playCoinFan
 import navSummonIcon from "./assets/nav-summon-icon.webp";
 import magicGachaArt from "./assets/magic-gacha-art.webp";
 import castleTownBg from "./assets/castle-town-bg.webp";
+import electronicsShopArt from "./assets/electronics-shop-art.webp";
 import navCardIcon from "./assets/nav-card-icon.webp";
 import navBattleIcon from "./assets/nav-battle-icon.webp";
 import { CardTile, CardView, RarityBadge, StatusText } from "./card";
@@ -1674,7 +1675,7 @@ function SummonView({
             </button>
           </div>
         )}
-        {/* Magic card gacha in the castle town
+        {/* Magic card gacha in a town electronics shop
             (player request 2026-12-17): no summoning
             circle — the typed name is poured into the
             gacha and pulled, with a long dedicated
@@ -1686,7 +1687,7 @@ function SummonView({
           className={`gacha-stage gacha-stage--${phase}${phase === "idle" && mode === "name" && name.trim() ? " gacha-stage--ready" : ""}`}
           style={{ ["--gacha-accent" as string]: accent } as CSSProperties}
         >
-          <img src={castleTownBg} alt="" aria-hidden="true" className="gacha-stage-bg" draggable={false} />
+          <img src={electronicsShopArt} alt="" aria-hidden="true" className="gacha-stage-bg" draggable={false} />
           <div className="gacha-stage-shade" aria-hidden="true" />
           {/* Warm shop light + drifting dust so the machine
               sits in the room instead of floating on it. */}
@@ -1716,7 +1717,7 @@ function SummonView({
           <div className="gacha-counter" aria-hidden="true" />
           {phase === "idle" && (
             <>
-              {/* Attract mode: the machine invites a pull.
+              {/* Attract mode: the shop machine invites a pull.
                   The typed name already glows as an orb above
                   the slot, so 「名前を込める」 reads before the
                   button is even pressed. */}

@@ -5516,7 +5516,7 @@ nav, .bottom-nav, [class*="bottom-nav"] {
 }
 
 /* ---- Magic card gacha summon stage (2026-12-17) ----
-   Castle-town backdrop, front-facing dot-art
+   Town electronics shop backdrop, front-facing dot-art
    card gacha, and the long dedicated summon cinema:
    name orb -> slot, dial glow, white flash, rainbow
    comet, light pillar, silhouette card, tornado,
@@ -5974,7 +5974,7 @@ body::before { display: none !important; }
 }
 
 /* ===== Magic card gacha polish (2026-12-17) =====
-   Ground the machine in the castle town: warm light,
+   Ground the machine in the electronics shop: warm light,
    floor shadow, wooden counter lip, marquee bulbs, glass
    window glow; cinema gains slot glow, shockwaves, a card
    ejecting from the outlet and confetti. The machine no
