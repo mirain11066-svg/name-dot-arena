@@ -20,6 +20,7 @@ import corviknightGigantamaxArt from "../assets/corviknight-gigantamax-art.webp"
 import blipbugArt from "../assets/blipbug-art.webp";
 import dottlerArt from "../assets/dottler-art.webp";
 import orbeetleArt from "../assets/orbeetle-art.webp";
+import orbeetleGigantamaxArt from "../assets/orbeetle-gigantamax-art.webp";
 import nickitArt from "../assets/nickit-art.webp";
 import thievulArt from "../assets/thievul-art.webp";
 import gossifleurArt from "../assets/gossifleur-art.webp";
@@ -56,6 +57,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   blipbug: { src: blipbugArt, objectPosition: "50% 50%" },
   dottler: { src: dottlerArt, objectPosition: "50% 50%" },
   orbeetle: { src: orbeetleArt, objectPosition: "50% 50%" },
+  "orbeetle-gigantamax": { src: orbeetleGigantamaxArt, objectPosition: "50% 50%" },
   nickit: { src: nickitArt, objectPosition: "50% 50%" },
   thievul: { src: thievulArt, objectPosition: "50% 50%" },
   gossifleur: { src: gossifleurArt, objectPosition: "50% 50%" },

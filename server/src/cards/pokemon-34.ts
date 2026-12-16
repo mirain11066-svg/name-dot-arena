@@ -748,6 +748,41 @@ export function orbeetleCard(name) {
     scene: { bgTop: "#0d3d33", bgBottom: "#051713", pattern: "aurora", effect: "leaves", effectColor: "#5ad2c8" }
   };
 }
+// イオルブ（キョダイマックス） (fixed SR, player spec
+// 2026-12-17): ななつぼしポケモン, サイコ・リーフ,
+// HP1270 (pinned in remapHpForBalance), こうげき37,
+// すばやさ38. Ability テレパシー: 味方攻撃を受けない、
+// サイコ被ダメ30%軽減 (battle.tsx). キョダイテンドウ
+// 250 遠単 サイコ, 幻30%; ダイサイコ 130 遠全 サイコ
+// CT2, こうげき-1 30%. Also reached by item ダイキノコ
+// on イオルブ (form in game.ts orbeetleGigantamaxForm,
+// remaining HP carries over).
+// Art embedded-art/orbeetle-gigantamax-art.webp.
+export function orbeetleGigantamaxCard(name) {
+  const base = orbeetleCard(name);
+  return {
+    ...base,
+    name: "イオルブ（キョダイマックス）",
+    epithet: "ななつぼしポケモン",
+    elementId: "psycho",
+    subElementId: "leaf",
+    hp: 1270,
+    atk: 37,
+    spd: 38,
+    skill1Name: "キョダイテンドウ",
+    skill1Power: 250,
+    skill1Desc: "巨大な円盤から遠距離で相手1体へ念力を放つ。命中した相手に30%の確率で幻状態にする。",
+    skill1Element: "psycho",
+    skill2Name: "ダイサイコ",
+    skill2Power: 130,
+    skill2Desc: "サイコエネルギーを遠距離から敵全体へ放つ。命中した相手のこうげきを30%の確率で1段階低下させる。使った後は2ターン使えない。",
+    skill2Element: "psycho",
+    abilityName: "テレパシー",
+    abilityDesc: "味方の攻撃を受けない。サイコの攻撃を受けた時、被ダメを30%軽減する。",
+    appearance: { ...base.appearance, species: "orbeetle-gigantamax" },
+  };
+}
+
 export function nickitCard(name) {
   return {
     name,

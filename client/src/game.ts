@@ -6339,6 +6339,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "cinderace-gigantamax" && skillName === "ダイバーン") return 2;
   if (species === "inteleon-gigantamax" && skillName === "ダイストリーム") return 2;
   if (species === "corviknight-gigantamax" && skillName === "ダイジェット") return 2;
+  if (species === "orbeetle-gigantamax" && skillName === "ダイサイコ") return 2;
   if (species === "eternatus-gigantamax" && skillName === "ムゲンダイビーム") return 2;
   if (species === "eternatus-gigantamax" && skillName === "ダイマックスほう・拡散") return 3;
   if (species === "kaido" && skillName === "雷鳴八卦") return 1;
@@ -6459,6 +6460,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "cinderace-gigantamax" && (skillName === "キョダイカキュウ" || skillName === "ダイバーン")) return "遠";
   if (species === "inteleon-gigantamax" && (skillName === "キョダイソゲキ" || skillName === "ダイストリーム")) return "遠";
   if (species === "corviknight-gigantamax" && (skillName === "キョダイフウゲキ" || skillName === "ダイジェット")) return "遠";
+  if (species === "orbeetle-gigantamax" && (skillName === "キョダイテンドウ" || skillName === "ダイサイコ")) return "遠";
   if (species === "eternatus-gigantamax" && (skillName === "ムゲンダイビーム" || skillName === "ダイマックスほう・拡散")) return "遠";
   if (species === "kaido" && skillName === "雷鳴八卦") return "近";
   if (species === "kaido" && skillName === "熱息") return "遠";
@@ -6482,6 +6484,7 @@ const ALL_TARGET_SKILL_NAMES = new Set([
   "ダイソウゲン",
   "ダイストリーム",
   "ダイジェット",
+  "ダイサイコ",
   "ダイバーン",
   "ダイワーム",
   "ダイナックル",
@@ -11770,7 +11773,7 @@ export const MEGA_STONE_YD: ItemEffectDef = {
 export const DAI_KINOKO: ItemEffectDef = {
   kind: "daiKinoko",
   label: "ムゲンダイマックス",
-  desc: "ムゲンダイナに使うとムゲンダイマックス形態に、カイリキー・バタフリー・リザードン・カメックス・フシギバナ・キングラー・ピカチュウ・ニャース・ゲンガー・ラプラス・イーブイ・カビゴン・ダストダス・メルメタル・ゴリランダー・エースバーン・インテレオン・アーマーガアに使うとキョダイマックス形態に変身する。",
+  desc: "ムゲンダイナに使うとムゲンダイマックス形態に、カイリキー・バタフリー・リザードン・カメックス・フシギバナ・キングラー・ピカチュウ・ニャース・ゲンガー・ラプラス・イーブイ・カビゴン・ダストダス・メルメタル・ゴリランダー・エースバーン・インテレオン・アーマーガア・イオルブに使うとキョダイマックス形態に変身する。",
   cpuName: "ダイキノコ",
   cpuEpithet: "ダイマックスのキノコ",
 };
@@ -12357,6 +12360,41 @@ export function corviknightGigantamaxForm(f: Fighter): Fighter {
   };
 }
 
+// イオルブ（キョダイマックス） (fixed form, player spec
+// 2026-12-17): 【SR】 item ダイキノコ transforms イオルブ
+// once per battle (battle.tsx applyItemEffect); remaining
+// HP carries over, cannot revert. ななつぼしポケモン,
+// サイコ・リーフ, こうげき37, すばやさ38. Ability
+// テレパシー: 味方攻撃を受けない、サイコ被ダメ30%軽減.
+// キョダイテンドウ（遠・単・サイコ, 250, 幻30%);
+// ダイサイコ（遠・全体・サイコ, 130, CT2, こうげき-1
+// 30%).
+// Art embedded-art/orbeetle-gigantamax-art.webp.
+export function orbeetleGigantamaxForm(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "イオルブ（キョダイマックス）",
+    epithet: "ななつぼしポケモン",
+    elementId: "psycho",
+    subElementId: "leaf",
+    hp: f.hp,
+    atk: 37,
+    spd: 38,
+    skill1Name: "キョダイテンドウ",
+    skill1Power: 250,
+    skill1Desc: "巨大な円盤から遠距離で相手1体へ念力を放つ。命中した相手に30%の確率で幻状態にする。",
+    skill1Element: "psycho",
+    skill2Name: "ダイサイコ",
+    skill2Power: 130,
+    skill2Desc: "サイコエネルギーを遠距離から敵全体へ放つ。命中した相手のこうげきを30%の確率で1段階低下させる。使った後は2ターン使えない。",
+    skill2Element: "psycho",
+    abilityName: "テレパシー",
+    abilityDesc: "味方の攻撃を受けない。サイコの攻撃を受けた時、被ダメを30%軽減する。",
+    appearance: { ...f.appearance, species: "orbeetle-gigantamax" },
+  };
+}
+
 // キョダイマックス / ムゲンダイマックス forms: the
 // dynamax X mark rides bottom-left on their cards,
 // like the mega mark (player spec 2026-12-17). Add
@@ -12381,6 +12419,7 @@ export const GIGANTAMAX_FORM_SPECIES: ReadonlySet<string> = new Set([
   "cinderace-gigantamax",
   "inteleon-gigantamax",
   "corviknight-gigantamax",
+  "orbeetle-gigantamax",
 ]);
 export function isGigantamaxFormSpecies(species: string | undefined): boolean {
   return species != null && GIGANTAMAX_FORM_SPECIES.has(species);
