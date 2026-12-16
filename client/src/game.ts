@@ -9979,8 +9979,8 @@ export function chojiButterflyForm(f: Fighter): Fighter {
 // dealt +25% (calcDamage), loses 5% of max HP at
 // round end. 裏蓮華・極 （近・単・バトル, 280, CT1,
 // dispels raised stages); 木ノ葉大旋風 （近・全体・
-// ウィンド, 130, CT2, 30%すくみ). Form art pending
-// player instruction — reuses lee art for now.
+// ウィンド, 130, CT2, 30%すくみ). Art
+// embedded-art/lee-kyomon-art.webp.
 export function leeKyomonForm(f: Fighter): Fighter {
   return {
     ...f,

@@ -19,6 +19,7 @@ import hinataArt from "../assets/hinata-art.webp";
 import kotatsuArt from "../assets/kotatsu-art.webp";
 import nejiArt from "../assets/neji-art.webp";
 import leeArt from "../assets/lee-art.webp";
+import leeKyomonArt from "../assets/lee-kyomon-art.webp";
 import tentenArt from "../assets/tenten-art.webp";
 import gaiArt from "../assets/gai-art.webp";
 import asumaArt from "../assets/asuma-art.webp";
@@ -132,7 +133,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   kotatsu: { src: kotatsuArt, objectPosition: "50% 50%" },
   neji: { src: nejiArt, objectPosition: "50% 50%" },
   lee: { src: leeArt, objectPosition: "50% 50%" },
-  "lee-kyomon": { src: leeArt, objectPosition: "50% 50%" },
+  "lee-kyomon": { src: leeKyomonArt, objectPosition: "50% 50%" },
   tenten: { src: tentenArt, objectPosition: "50% 50%" },
   gai: { src: gaiArt, objectPosition: "50% 50%" },
   asuma: { src: asumaArt, objectPosition: "50% 50%" },
