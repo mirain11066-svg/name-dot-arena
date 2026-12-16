@@ -733,7 +733,7 @@ spritzeeCard, swirlixCard
 } from "./cards/pokemon-21";
 import {
 ANINETALES_NAMES, ARBOK_NAMES, ASANDSHREW_NAMES, ASANDSLASH_NAMES, AVULPIX_NAMES,
-BEEDRILL_NAMES, BUTTERFREE_NAMES, CATERPIE_NAMES, CLEFABLE_NAMES, CLEFAIRY_NAMES, DIGLETT_NAMES,
+BEEDRILL_NAMES, BUTTERFREE_GMAX_NAMES, BUTTERFREE_NAMES, CATERPIE_NAMES, CLEFABLE_NAMES, CLEFAIRY_NAMES, DIGLETT_NAMES,
 DUGTRIO_NAMES, EKANS_NAMES, FEAROW_NAMES, GLOOM_NAMES, GOLBAT_NAMES, JIGGLYPUFF_NAMES,
 KAKUNA_NAMES, KOFFING_NAMES, METAPOD_NAMES, NIDOKING_NAMES, NIDOQUEEN_NAMES, NIDORANF_NAMES,
 NIDORANM_NAMES, NIDORINA_NAMES, NIDORINO_NAMES, NINETALES_NAMES, ODDISH_NAMES, PARASECT_NAMES,
@@ -768,7 +768,7 @@ RAPIDASH_NAMES, RHYDON_NAMES, RHYHORN_NAMES, SCYTHER_NAMES, SEADRA_NAMES, SEAKIN
 SEEL_NAMES, SHELLDER_NAMES, SLOWBRO_NAMES, SLOWPOKE_NAMES, SNORLAX_NAMES, STARMIE_NAMES,
 STARYU_NAMES, STEELIX_NAMES, TANGELA_NAMES, TAUROS_NAMES, TENTACOOL_NAMES, TENTACRUEL_NAMES,
 VAPOREON_NAMES, VICTREEBEL_NAMES, VOLTORB_NAMES, WEEPINBELL_NAMES, ZAPDOS_NAMES, arbokCard,
-beedrillCard, butterfreeCard, caterpieCard, ekansCard, fearowCard, kakunaCard, koffingCard,
+beedrillCard, butterfreeCard, butterfreeGigantamaxCard, caterpieCard, ekansCard, fearowCard, kakunaCard, koffingCard,
 metapodCard, nidoqueenCard, nidoranfCard, nidoranmCard, nidorinaCard, nidorinoCard, pidgeotCard,
 pidgeottoCard, pidgeyCard, raichuCard, raticateCard, rattataCard, sandshrewCard, sandslashCard,
 spearowCard, weedleCard, weezingCard
@@ -4565,6 +4565,8 @@ function generateFromNameInner(rawName) {
     return caterpieCard(name);
   if (METAPOD_NAMES.includes(name))
     return metapodCard(name);
+  if (BUTTERFREE_GMAX_NAMES.includes(name))
+    return butterfreeGigantamaxCard(name);
   if (BUTTERFREE_NAMES.includes(name))
     return butterfreeCard(name);
   if (SPEAROW_NAMES.includes(name))

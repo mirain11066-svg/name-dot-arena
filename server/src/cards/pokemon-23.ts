@@ -525,6 +525,22 @@ export function butterfreeCard(name: string): GeneratedCard {
   };
 }
 
+// バタフリー（キョダイマックス）: item ダイキノコ
+// transforms バタフリー once per battle (form in
+// game.ts butterfreeGigantamaxForm, remaining HP
+// carries over). Spec pending player instruction
+// 2026-12-17 — stats/skills inherit the base card
+// until then. Art
+// embedded-art/butterfree-gigantamax-art.webp.
+export function butterfreeGigantamaxCard(name: string): GeneratedCard {
+  const base = butterfreeCard(name);
+  return {
+    ...base,
+    name: "バタフリー（キョダイマックス）",
+    appearance: { ...base.appearance, species: "butterfree-gigantamax" },
+  };
+}
+
 // オニスズメ: the fierce little bird of the meadows — rougher
 // and quicker to anger than ポッポ. ウィンド, つつく and
 // ドリルくちばし.

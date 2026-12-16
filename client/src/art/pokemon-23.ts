@@ -10,6 +10,7 @@ import raticateArt from "../assets/raticate-art.webp";
 import caterpieArt from "../assets/caterpie-art.webp";
 import metapodArt from "../assets/metapod-art.webp";
 import butterfreeArt from "../assets/butterfree-art.webp";
+import butterfreeGigantamaxArt from "../assets/butterfree-gigantamax-art.webp";
 import spearowArt from "../assets/spearow-art.webp";
 import fearowArt from "../assets/fearow-art.webp";
 import weedleArt from "../assets/weedle-art.webp";
@@ -37,6 +38,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   caterpie: { src: caterpieArt, objectPosition: "50% 50%" },
   metapod: { src: metapodArt, objectPosition: "50% 50%" },
   butterfree: { src: butterfreeArt, objectPosition: "50% 50%" },
+  "butterfree-gigantamax": { src: butterfreeGigantamaxArt, objectPosition: "50% 50%" },
   spearow: { src: spearowArt, objectPosition: "50% 50%" },
   fearow: { src: fearowArt, objectPosition: "50% 50%" },
   weedle: { src: weedleArt, objectPosition: "50% 50%" },
