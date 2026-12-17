@@ -82,5 +82,65 @@
         }, 400);
       })();
     </script>
+    <!-- nda-cache-guard-v6 (2026-12-18): 「全部反映されてない」
+         再発防止。自動更新が本体JS(main.tsx)任せだと、古い
+         index.html(max-age=600)に掴まった端末や本体が古い
+         タブは新版に気づけない。index単体でversion.jsonを
+         no-store確認し、古ければキャッシュ回避URLへ読み直す。
+         起動直後は即時、それ以外は20秒置いて2回確認してから
+         (ガチャ演出中の割り込み防止)。バトル中(下部ナビも
+         タイトルも無い)は待つ。Muse内(meta無し)では無効。 -->
+    <script>
+      (function () {
+        var meta = document.querySelector('meta[name="nda-build"]');
+        var myBuild = meta && meta.getAttribute("content");
+        if (!myBuild || !window.fetch) return;
+        var started = Date.now();
+        var pendingBuild = "";
+        var pendingSince = 0;
+        function inBattle() {
+          return !document.querySelector(".rivals-nav") &&
+            !document.querySelector(".title-screen");
+        }
+        function reloadTo(build) {
+          try {
+            var key = "nda-cache-guard-v6";
+            var tries = JSON.parse(sessionStorage.getItem(key) || "null");
+            var count = tries && tries.build === build ? tries.count : 0;
+            var lastAt = tries && tries.build === build ? tries.at : 0;
+            if (count >= 5 || Date.now() - lastAt < 10000) return;
+            sessionStorage.setItem(key, JSON.stringify({ build: build, count: count + 1, at: Date.now() }));
+          } catch (e) { /* ignore */ }
+          var u = new URL(location.href);
+          u.searchParams.set("v", build);
+          u.searchParams.set("t", String(Date.now()));
+          location.replace(u.toString());
+        }
+        function check() {
+          fetch("./version.json?t=" + Date.now(), { cache: "no-store" })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (v) {
+              if (!v || !v.build || v.build === myBuild) {
+                pendingBuild = ""; pendingSince = 0; return;
+              }
+              if (inBattle() && Date.now() - started > 10000) return;
+              if (Date.now() - started < 10000) { reloadTo(v.build); return; }
+              if (pendingBuild !== v.build) {
+                pendingBuild = v.build; pendingSince = Date.now(); return;
+              }
+              if (Date.now() - pendingSince >= 20000) reloadTo(v.build);
+            })
+            .catch(function () { /* offline等は次回 */ });
+        }
+        setTimeout(check, 800);
+        setInterval(check, 15000);
+        document.addEventListener("visibilitychange", function () {
+          if (document.visibilityState === "visible") check();
+        });
+        window.addEventListener("focus", check);
+        window.addEventListener("pageshow", function (e) { if (e.persisted) check(); });
+        window.addEventListener("online", check);
+      })();
+    </script>
   </body>
 </html>

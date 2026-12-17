@@ -59,20 +59,25 @@ if (ndaBuild) {
     u.searchParams.set("t", String(Date.now()));
     location.replace(u.toString());
   };
-  const inBattle = () => !document.querySelector(".rivals-nav");
+  // nda-auto-update-v6 (2026-12-18): タイトル画面はバトルでは
+  // ない。ナビ不在だけで判定するとタイトルで自動更新が永久に
+  // 止まるため、タイトル表示中は更新を許可する。
+  const inBattle = () =>
+    !document.querySelector(".rivals-nav") &&
+    !document.querySelector(".title-screen");
   const scheduleReload = () => {
     window.clearTimeout(reloadTimer);
     reloadTimer = window.setTimeout(() => {
       if (!pendingBuild) return;
       // nda-auto-update-v3: 90s pending forces reload even if
       // the player keeps touching (postpone must not starve it).
-      const forced = pendingSince > 0 && Date.now() - pendingSince > 90000;
+      const forced = pendingSince > 0 && Date.now() - pendingSince > 30000;
       if (inBattle() || (!forced && Date.now() < postponeUntil) || document.visibilityState !== "visible") {
         scheduleReload();
         return;
       }
       reloadTo(pendingBuild);
-    }, 8000);
+    }, 5000);
   };
   const showUpdateBanner = (build: string) => {
     if (pendingBuild === build && bannerEl) return;
@@ -106,7 +111,7 @@ if (ndaBuild) {
     const booted = (window as unknown as { __NDA_BOOTED__?: boolean }).__NDA_BOOTED__;
     if (!booted && Date.now() - startedAt < 45000) return;
     const now = Date.now();
-    if (now - lastCheck < 10000) return;
+    if (now - lastCheck < 5000) return;
     lastCheck = now;
     fetch(`./version.json?t=${now}`, { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
@@ -139,7 +144,7 @@ if (ndaBuild) {
   document.addEventListener("pointerdown", () => { postpone(); checkForUpdate(); }, { passive: true });
   document.addEventListener("keydown", postpone);
   checkForUpdate();
-  setInterval(checkForUpdate, 20000);
+  setInterval(checkForUpdate, 10000);
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") { lastCheck = 0; checkForUpdate(); }
   });
