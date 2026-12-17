@@ -137,6 +137,18 @@ if (ndaBuild) {
   window.addEventListener("pageshow", (e) => { if (e.persisted) { lastCheck = 0; checkForUpdate(); } });
 }
 
+// nda-scroll-restoration-v1 (2026-12-18): 自動更新リロードや
+// 戻る操作でブラウザが前回のスクロール位置を復元すると、
+// 一画面固定のゲーム画面がずれた位置から始まってしまう。
+// 復元を止めて常に最上部から始める。
+(window as unknown as { __NDA_POLISH__?: string }).__NDA_POLISH__ =
+  "nda-scroll-restoration-v1";
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+window.scrollTo(0, 0);
+window.addEventListener("pageshow", (e) => {
+  if (e.persisted) window.scrollTo(0, 0);
+});
+
 // No browser zoom in game: iOS Safari ignores user-scalable=no,
 // so also swallow its proprietary pinch-gesture events. Double-tap
 // zoom is disabled via touch-action in theme.css.
