@@ -15,6 +15,7 @@ import rarityBadgeSr from "./assets/ui-rarity-sr.webp";
 import rarityBadgeSsr from "./assets/ui-rarity-ssr.webp";
 import rarityBadgeUr from "./assets/ui-rarity-ur.webp";
 import rarityBadgeLr from "./assets/ui-rarity-lr.webp";
+import premiumSleeveArt from "./assets/ui-premium-sleeve.webp";
 import {
 CLASS_NAMES,
 ELEMENT_COLORS,
@@ -1045,6 +1046,7 @@ export function CardTile({
           ? "0 0 0 2px rgba(56,189,248,0.55), 0 0 18px rgba(56,189,248,0.75), inset 0 0 14px rgba(0,0,0,0.55)"
           : `inset 0 0 14px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.25), 0 3px 10px rgba(0,0,0,0.45), 0 0 ${grand ? 14 : 8}px ${rc}${grand ? "99" : "55"}`,
         opacity: dimmed ? 0.45 : 1,
+        ...(premium ? { ["--premium-sleeve" as string]: `url(${premiumSleeveArt})` } : null),
       }}
     >
       {art ? (
@@ -1838,7 +1840,7 @@ export function CardView({
       wasArtPendingRef.current = false;
     }
   }, [artPending, fullArt]);
-  // プレミアム化 (プレミアムシール): the frame becomes a
+  // プレミアム化 (プレミアムスリーブ): the frame becomes a
   // flowing gold-rainbow foil whatever the rarity, with a
   // PREMIUM seal badge — the shop's 5000CP prize.
   const premium = !!(fighter as { premium?: boolean }).premium;
@@ -1953,6 +1955,7 @@ export function CardView({
         // The marquee bulbs marching around the frame band
         // glow in the rarity colour (theme.css reads this).
         ["--frame-rc" as string]: rc,
+        ...(premium ? { ["--premium-sleeve" as string]: `url(${premiumSleeveArt})` } : null),
         // Card-stock presence: two hard offset steps under the
         // soft shadows read as the slab's edge (the layered
         // stock a real card is cut from), bevel highlights run

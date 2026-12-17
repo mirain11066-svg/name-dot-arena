@@ -34,7 +34,7 @@ export const cards = sqliteTable("cards", {
   artBlobKey: text("art_blob_key"),
   serialNo: integer("serial_no").unique(),
   certCode: text("cert_code").unique(),
-  // プレミアム化 (shop プレミアムシール, 5000CP): 1 once
+  // プレミアム化 (shop プレミアムスリーブ, 5000CP): 1 once
   // the seal has been stuck on — the card wears the gold
   // rainbow premium frame everywhere it appears.
   premium: integer("premium").notNull().default(0),
@@ -78,7 +78,7 @@ export const profile = sqliteTable("profile", {
   // count was last settled at (regen remainder anchor).
   summonEnergy: integer("summon_energy").notNull().default(50),
   summonEnergyAt: integer("summon_energy_at"),
-  // プレミアムシール inventory bought in the ショップ
+  // プレミアムスリーブ inventory bought in the ショップ
   // (5000CP each); applying one premium-izes a card.
   premiumSeals: integer("premium_seals").notNull().default(0),
 });

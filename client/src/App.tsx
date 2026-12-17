@@ -98,6 +98,7 @@ import iconSword from "./assets/icon-sword.webp";
 import iconKey from "./assets/icon-key.webp";
 import iconCrown from "./assets/icon-crown.webp";
 import gachaTicketArt from "./assets/ui-gacha-ticket.webp";
+import premiumSleeveArt from "./assets/ui-premium-sleeve.webp";
 import { CardTile, CardView, RarityBadge, RarityBadgeImg, StatusText } from "./card";
 import { AVATARS, avatarById } from "./avatars";
 import { BattleView } from "./battle";
@@ -4808,8 +4809,8 @@ function DataCheckSection({
 // stray tap can never erase the collection.
 
 // ショップ (player request 2026-12-16): CP is spent here.
-// The プレミアムシール (5000CP) premium-izes one card —
-// gold rainbow foil frame + P seal badge everywhere.
+// The プレミアムスリーブ (5000CP) premium-izes one card —
+// generated hologram-dot sleeve over the whole card.
 function ShopView({ cards }: { cards: Card[] }) {
   const queryClient = useQueryClient();
   const profile = useQuery({ queryKey: ["profile"], queryFn: () => api.getProfile({}) });
@@ -4817,6 +4818,7 @@ function ShopView({ cards }: { cards: Card[] }) {
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [confirmCard, setConfirmCard] = useState<Card | null>(null);
+  const [celebrateCard, setCelebrateCard] = useState<Card | null>(null);
   const coins = profile.data?.coins ?? 0;
   const seals = profile.data?.premiumSeals ?? 0;
   const price = profile.data?.premiumSealPrice ?? 5000;
@@ -4824,7 +4826,7 @@ function ShopView({ cards }: { cards: Card[] }) {
     mutationFn: async () => await api.buyPremiumSeal({}),
     onSuccess: (data) => {
       setError(null);
-      setMsg(`プレミアムシールを買った！（所持 ${data.premiumSeals}枚）下のカードを選んで貼ってね`);
+      setMsg(`プレミアムスリーブを買った！（所持 ${data.premiumSeals}枚）下のカードを選んで入れてね`);
       void queryClient.invalidateQueries();
     },
     onError: (e) => {
@@ -4834,10 +4836,14 @@ function ShopView({ cards }: { cards: Card[] }) {
   });
   const apply = useMutation({
     mutationFn: async (cardId: number) => await api.applyPremiumSeal({ cardId }),
-    onSuccess: (data) => {
+    onSuccess: (data, cardId) => {
       setError(null);
+      const done = cards.find((c) => c.id === cardId) ?? confirmCard;
       setConfirmCard(null);
-      setMsg(`「${data.cardName}」がプレミアム化した！（シール残り ${data.premiumSeals}枚）`);
+      if (done) setCelebrateCard({ ...done, premium: true });
+      playAcquisitionSe("splr");
+      try { navigator.vibrate?.([60, 40, 120]); } catch { /* ignore */ }
+      setMsg(`「${data.cardName}」がプレミアム化した！（スリーブ残り ${data.premiumSeals}枚）`);
       void queryClient.invalidateQueries();
     },
     onError: (e) => {
@@ -4857,7 +4863,7 @@ function ShopView({ cards }: { cards: Card[] }) {
       <p className="font-dot mt-1 text-[13px] font-bold text-[#6b4d12]" style={{ textShadow: "0 1px 0 rgba(255,255,255,0.85)" }}>
         所持CP <span className="text-[16px] font-black text-[#7a5200]">{coins.toLocaleString()} CP</span>
         <span className="mx-2 text-[#b98d2f]">|</span>
-        プレミアムシール <span className="text-[16px] font-black text-[#7a5200]">{seals}枚</span>
+        プレミアムスリーブ <span className="text-[16px] font-black text-[#7a5200]">{seals}枚</span>
       </p>
       {msg && (
         <p className="font-dot mt-3 rounded-[10px] px-3 py-2 text-[13.5px] font-bold text-[#1e7d32]" role="status"
@@ -4879,24 +4885,15 @@ function ShopView({ cards }: { cards: Card[] }) {
           boxShadow: "0 4px 0 #6e4f08, 0 10px 24px rgba(110,79,8,0.28), inset 0 1.5px 0 #fff",
         }}
       >
-        <span
-          aria-hidden="true"
-          className="font-dot flex h-[64px] w-[64px] shrink-0 items-center justify-center rounded-full text-[30px] font-black sm:h-[76px] sm:w-[76px]"
-          style={{
-            color: "#5a3a00",
-            background: "radial-gradient(circle at 35% 30%, #fffbe0 0%, #ffe9a8 38%, #f4c92f 68%, #b8860b 100%)",
-            border: "2px solid rgba(90,58,0,0.9)",
-            boxShadow: "0 0 22px rgba(244,201,47,0.85), inset 0 2px 4px rgba(255,255,255,0.9)",
-            transform: "rotate(-12deg)",
-            textShadow: "0 1px 0 rgba(255,255,255,0.7)",
-          }}
-        >
-          P
+        <span aria-hidden="true" className="premium-sleeve-shop-art relative block h-[92px] w-[66px] shrink-0 overflow-hidden rounded-[8px] sm:h-[104px] sm:w-[74px]"
+          style={{ border: "2px solid rgba(90,58,0,0.9)", boxShadow: "0 0 22px rgba(240,98,146,0.65), 0 6px 14px rgba(0,0,0,0.35)", transform: "rotate(-6deg)", background: "#0a0a14" }}>
+          <img src={premiumSleeveArt} alt="" className="absolute inset-0 h-full w-full object-cover" draggable={false} />
+          <span className="absolute inset-0" style={{ background: "linear-gradient(115deg, rgba(255,255,255,0.35), transparent 45%, rgba(255,255,255,0.18) 75%, transparent)" }} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="font-dot text-[17px] font-black leading-tight text-[#5a3d05]" style={{ textShadow: "0 1px 0 #fff" }}>プレミアムシール</p>
+          <p className="font-dot text-[17px] font-black leading-tight text-[#5a3d05]" style={{ textShadow: "0 1px 0 #fff" }}>プレミアムスリーブ</p>
           <p className="mt-1 text-[12.5px] font-bold leading-relaxed text-[#6b4d12]">
-            カードに貼るとプレミアム化！金虹ホイルのフレームとPシールで、どこでもキラキラ光る。
+            カードを入れるとプレミアム化！ホログラムドット柄のスリーブで、どこでもキラキラ光る。
           </p>
           <p className="font-dot mt-1 text-[15px] font-black text-[#7a5200]">{price.toLocaleString()} CP</p>
         </div>
@@ -4904,7 +4901,7 @@ function ShopView({ cards }: { cards: Card[] }) {
           type="button"
           disabled={buy.isPending || coins < price}
           onClick={() => buy.mutate()}
-          aria-label={`プレミアムシールを${price.toLocaleString()}CPで買う`}
+          aria-label={`プレミアムスリーブを${price.toLocaleString()}CPで買う`}
           className="font-dot shrink-0 rounded-[10px] px-3 py-2.5 text-[15px] font-black disabled:opacity-45 sm:px-5"
           style={{
             background: "linear-gradient(180deg,#ffe9a8,#f4c92f 55%,#c98f00)",
@@ -4918,10 +4915,10 @@ function ShopView({ cards }: { cards: Card[] }) {
       </div>
 
       <h3 className="font-dot mt-6 text-[16px] font-black text-[#5a3d05]" style={{ textShadow: "0 1.5px 0 #fff, 0 0 12px rgba(255,233,168,0.9)" }}>
-        シールを貼るカード{seals > 0 ? `（あと${seals}枚貼れる）` : ""}
+        スリーブに入れるカード{seals > 0 ? `（あと${seals}枚入れられる）` : ""}
       </h3>
       {seals === 0 && (
-        <p className="mt-1 text-[12.5px] font-bold text-[#6b4d12]" style={{ textShadow: "0 1px 0 rgba(255,255,255,0.85)" }}>まずプレミアムシールを買ってね。買ったらここでカードを選んで貼れるよ。</p>
+        <p className="mt-1 text-[12.5px] font-bold text-[#6b4d12]" style={{ textShadow: "0 1px 0 rgba(255,255,255,0.85)" }}>まずプレミアムスリーブを買ってね。買ったらここでカードを選んで入れられるよ。</p>
       )}
       <label className="mt-3 block">
         <span className="sr-only">カード名で検索</span>
@@ -4935,7 +4932,7 @@ function ShopView({ cards }: { cards: Card[] }) {
       </label>
       {targets.length === 0 ? (
         <p className="font-dot mt-4 text-center text-[13px] font-bold text-[#6b4d12]" style={{ textShadow: "0 1px 0 rgba(255,255,255,0.85)" }}>
-          {cards.length === 0 ? "カードがまだないよ。ガチャしてね" : "貼れるカードがないよ（全部プレミアム化済みか、検索に合わない）"}
+          {cards.length === 0 ? "カードがまだないよ。ガチャしてね" : "入れられるカードがないよ（全部プレミアム化済みか、検索に合わない）"}
         </p>
       ) : (
         <div className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
@@ -4945,7 +4942,7 @@ function ShopView({ cards }: { cards: Card[] }) {
               type="button"
               disabled={seals === 0 || apply.isPending}
               onClick={() => setConfirmCard(card)}
-              aria-label={`「${card.name}」にプレミアムシールを貼る`}
+              aria-label={`「${card.name}」をプレミアムスリーブに入れる`}
               className="block text-left disabled:opacity-60"
             >
               <CardTile fighter={card} />
@@ -4988,7 +4985,7 @@ function ShopView({ cards }: { cards: Card[] }) {
             <p className="font-dot mt-3 text-[15px] font-black text-[#5a3d05]">
               「{confirmCard.name}」をプレミアム化する？
             </p>
-            <p className="mt-1 text-[12px] font-bold text-[#6b4d12]">プレミアムシール1枚を使う。元に戻せないよ。</p>
+            <p className="mt-1 text-[12px] font-bold text-[#6b4d12]">プレミアムスリーブ1枚を使う。元に戻せないよ。</p>
             <div className="mt-4 grid grid-cols-2 gap-2">
               <button
                 type="button"
@@ -5010,10 +5007,26 @@ function ShopView({ cards }: { cards: Card[] }) {
                   border: "1.5px solid #8a5a00",
                 }}
               >
-                {apply.isPending ? "貼ってる…" : "貼る！"}
+                {apply.isPending ? "入れてる…" : "入れる！"}
               </button>
             </div>
           </div>
+        </div>
+      )}
+      {celebrateCard && (
+        <div className="premium-celebrate fixed inset-0 z-[60] flex flex-col items-center justify-center px-4" role="dialog" aria-modal="true" aria-label="プレミアム化" onClick={() => setCelebrateCard(null)}>
+          <span aria-hidden="true" className="premium-celebrate-rays" />
+          <span aria-hidden="true" className="premium-celebrate-flash" />
+          {Array.from({ length: 18 }).map((_, i) => (
+            <span key={i} aria-hidden="true" className="premium-celebrate-spark" style={{ ["--i" as string]: i }} />
+          ))}
+          <p className="premium-celebrate-title font-dot">プレミアム！</p>
+          <div className="premium-celebrate-card relative w-[min(62vw,250px)]">
+            <CardTile fighter={celebrateCard} />
+            <img src={premiumSleeveArt} alt="" aria-hidden="true" draggable={false} className="premium-celebrate-sleeve" />
+          </div>
+          <p className="premium-celebrate-name font-dot">「{celebrateCard.name}」</p>
+          <p className="premium-celebrate-tap font-dot">タップして閉じる</p>
         </div>
       )}
     </section>

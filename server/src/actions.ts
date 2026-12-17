@@ -113,7 +113,7 @@ const fighterSchema = z.object({
   // client still has to finish into dot art and store back
   // via saveCardArt — that model ignores "pixel art".
   artNeedsDot: z.boolean().optional(),
-  // プレミアム化済み (プレミアムシール): gold rainbow frame.
+  // プレミアム化済み (プレミアムスリーブ): gold rainbow frame.
   premium: z.boolean().optional(),
   // 正規カード台帳のID (normalized name) and canonical art
   // hash, carried by QR exchange codes so the importer can
@@ -4636,13 +4636,13 @@ export const Actions = {
 
   buyPremiumSeal: defineAction({
     description:
-      "Buys one プレミアムシール in the ショップ for 5000 CP; the seal goes into the player's inventory until applied to a card.",
+      "Buys one プレミアムスリーブ in the ショップ for 5000 CP; the seal goes into the player's inventory until applied to a card.",
     request: z.object({}),
     response: z.object({ ok: z.literal(true), coins: z.number(), premiumSeals: z.number() }),
     async handler(ctx): Promise<{ ok: true; coins: number; premiumSeals: number }> {
       const prof = await ensureProfile(ctx);
       if (prof.coins < PREMIUM_SEAL_PRICE) {
-        throw new Error(`CPが足りないよ。プレミアムシールは${PREMIUM_SEAL_PRICE.toLocaleString()}CP（今 ${prof.coins.toLocaleString()}CP）`);
+        throw new Error(`CPが足りないよ。プレミアムスリーブは${PREMIUM_SEAL_PRICE.toLocaleString()}CP（今 ${prof.coins.toLocaleString()}CP）`);
       }
       const db = ctx.db<typeof schema>();
       await db
@@ -4659,13 +4659,13 @@ export const Actions = {
 
   applyPremiumSeal: defineAction({
     description:
-      "Sticks one owned プレミアムシール onto a collected card, premium-izing it permanently (gold rainbow premium frame).",
+      "Sticks one owned プレミアムスリーブ onto a collected card, premium-izing it permanently (gold rainbow premium frame).",
     request: z.object({ cardId: z.number().int().positive() }),
     response: z.object({ ok: z.literal(true), premiumSeals: z.number(), cardName: z.string() }),
     async handler(ctx, args): Promise<{ ok: true; premiumSeals: number; cardName: string }> {
       const prof = await ensureProfile(ctx);
       if (prof.premiumSeals < 1) {
-        throw new Error("プレミアムシールを持っていないよ。ショップで買ってね");
+        throw new Error("プレミアムスリーブを持っていないよ。ショップで買ってね");
       }
       const db = ctx.db<typeof schema>();
       const rows = await db.select().from(schema.cards).where(eq(schema.cards.id, args.cardId)).limit(1);
