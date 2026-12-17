@@ -109,6 +109,7 @@ export function ScoreAttackView({
   // 「デッキを選ぶ」「1枚ずつ選ぶ」で全画面の選択画面を開く。
   const [screen, setScreen] = useState<"lobby" | "deck" | "pick" | "ranking">("lobby");
   const [claimMsg, setClaimMsg] = useState<string | null>(null);
+  const [bossMovesOpen, setBossMovesOpen] = useState(false);
   const [now, setNow] = useState(() => new Date());
   const [reduceMotion] = useState(
     () =>
@@ -337,8 +338,41 @@ export function ScoreAttackView({
           <p className="mt-1 hidden text-[11.5px] font-bold leading-snug text-[#c4b5fd] sm:block">
             アジュロラッシュ50×5／たぎる／邪神のおたけび100全体／邪眼250
           </p>
+          <button type="button" onClick={() => setBossMovesOpen(true)} aria-label="邪神アジュロザークのわざ1から4の詳細を見る"
+            className="font-dot mt-1.5 rounded-full px-3 py-1 text-[12px] font-black text-white"
+            style={{ background: "linear-gradient(180deg,#7e22ce,#581c87)", border: "1.5px solid #d8b4fe", boxShadow: "0 0 12px rgba(168,85,247,0.55), inset 0 1.5px 0 rgba(255,255,255,0.35)" }}>
+            わざ詳細
+          </button>
         </div>
       </div>}
+
+      {bossMovesOpen && (
+        <div className="nda-boss-moves-v1 fixed inset-0 z-[80] flex items-center justify-center bg-black/75 p-4" role="dialog" aria-label="邪神アジュロザークのわざ詳細" onClick={() => setBossMovesOpen(false)}>
+          <div className="max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-3xl px-5 py-4" style={{ background: "linear-gradient(180deg,#2e1065,#120826)", border: "2px solid #a855f7", boxShadow: "0 0 34px rgba(168,85,247,0.55)" }} onClick={(e) => e.stopPropagation()}>
+            <img src={ajurozakArt} alt="" aria-hidden="true" className="mx-auto max-h-[24dvh] w-auto object-contain" style={{ filter: "drop-shadow(0 10px 22px rgba(0,0,0,0.85)) drop-shadow(0 0 26px rgba(147,51,234,0.6))" }} />
+            <p className="font-dot mt-1 text-center text-[20px] font-black text-white">邪神アジュロザーク</p>
+            <p className="mt-1 text-center text-[12.5px] font-bold text-[#ddd6fe]">ダークネス・ホラー／こうげき48／すばやさ38</p>
+            <div className="mt-3">
+              <p className="text-[12px] font-bold text-[#c4b5fd]">アビリティ</p>
+              <p className="font-dot text-[16px] font-black" style={{ color: "#b5e048" }}>★邪神のオーラ</p>
+              <p className="text-[13.5px] leading-relaxed text-[#ede9fe]">1ラウンドに2回行動する。各行動でわざをランダムに選ぶ。ブレイブ属性のわざがとても効きやすい。</p>
+            </div>
+            {[
+              { name: "アジュロラッシュ", power: "50×5", element: "ダークネス", desc: "ランダムな相手へ5回攻撃する。1ヒットにつき10%の確率で恐怖状態にする。" },
+              { name: "たぎる", power: "-", element: "ダークネス", desc: "邪神の力がたぎり、こうげきが1段階アップする。" },
+              { name: "邪神のおたけび", power: "100", element: "ホラー・全体", desc: "邪神の咆哮で敵全体を打つ。25%の確率ですくみ状態にする。" },
+              { name: "邪眼", power: "250", element: "ホラー・単体", desc: "三つの邪眼で敵1体を打つ。40%の確率で石化状態にする。" },
+            ].map((sk, i) => (
+              <div key={sk.name} className="mt-3.5">
+                <p className="text-[12px] font-bold text-[#c4b5fd]">わざ{i + 1}</p>
+                <p className="text-[15px] font-bold text-white">{sk.name}<span className="font-dot ml-2 font-black text-[#ff9a3d]">{sk.power}</span><span className="ml-2 text-[12px] font-bold text-[#ddd6fe]">{sk.element}</span></p>
+                <p className="text-[13.5px] leading-relaxed text-[#ede9fe]">{sk.desc}</p>
+              </div>
+            ))}
+            <button type="button" onClick={() => setBossMovesOpen(false)} className="font-dot mt-4 min-h-[46px] w-full rounded-xl text-[15px] font-black text-white" style={{ background: "linear-gradient(180deg,#7e22ce,#581c87)", border: "1.5px solid #d8b4fe" }}>閉じる</button>
+          </div>
+        </div>
+      )}
 
       {/* Chosen party, same as CPU deck select */}
       {screen !== "ranking" && <div className="prebattle-panel kourin-team mx-auto mt-2 w-full max-w-[430px] shrink-0 lg:max-w-[400px]">
