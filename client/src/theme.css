@@ -9608,3 +9608,21 @@ button { touch-action: manipulation; }
 .nda-vs-flash{position:absolute;inset:0;z-index:3;background:#fff;opacity:0;pointer-events:none;animation:nda-vs-flash 2.9s ease-in both}
 @keyframes nda-vs-flash{0%,78%{opacity:0}92%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.nda-vs-side--me,.nda-vs-side--foe,.nda-vs-mark,.nda-vs-flash{animation-duration:.01s}}
+
+/* nda-polish-scrollbar-parchment-v1: 内スクロール領域のスクロールバーを
+   羊皮紙＋金に統一し、タップ時の青いハイライトと引っ張りリロードの暴発を抑える。
+   個別に非表示指定した領域（.score-result-inner等）は詳細度でそちらが優先される */
+* { -webkit-tap-highlight-color: transparent; }
+html, body { overscroll-behavior-y: none; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track {
+  background: linear-gradient(180deg, #f3e2b3, #e8d193);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #f4c92f, #b98d2f);
+  border: 2px solid #8a6414;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #ffd94d, #c79a35); }
+* { scrollbar-width: thin; scrollbar-color: #b98d2f #f3e2b3; }
