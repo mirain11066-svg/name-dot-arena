@@ -39,6 +39,7 @@ if (ndaBuild) {
   let reloadTimer: number | undefined;
   let lastCheck = 0;
   let postponeUntil = 0;
+  let pendingSince = 0;
   const reloadTo = (build: string) => {
     const u = new URL(location.href);
     u.searchParams.set("v", build);
@@ -50,7 +51,10 @@ if (ndaBuild) {
     window.clearTimeout(reloadTimer);
     reloadTimer = window.setTimeout(() => {
       if (!pendingBuild) return;
-      if (inBattle() || Date.now() < postponeUntil || document.visibilityState !== "visible") {
+      // nda-auto-update-v3: 90s pending forces reload even if
+      // the player keeps touching (postpone must not starve it).
+      const forced = pendingSince > 0 && Date.now() - pendingSince > 90000;
+      if (inBattle() || (!forced && Date.now() < postponeUntil) || document.visibilityState !== "visible") {
         scheduleReload();
         return;
       }
@@ -60,6 +64,7 @@ if (ndaBuild) {
   const showUpdateBanner = (build: string) => {
     if (pendingBuild === build && bannerEl) return;
     pendingBuild = build;
+    pendingSince = Date.now();
     bannerEl?.remove();
     const bar = document.createElement("button");
     bar.type = "button";
