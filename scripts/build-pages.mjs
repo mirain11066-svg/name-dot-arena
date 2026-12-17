@@ -32,8 +32,20 @@ const DIST = join(ROOT, "dist");
 // embedded avatar-m50.webp.
 const EMBEDDED_DIR = join(ROOT, "embedded-art");
 const EMBEDDED_ART = new Map();
+// Files too large for one snapshot push (the menu BGM mp3,
+// 2026-12-17) travel split as <name>.<ext>.b64.part1/.part2/…
+// and are reassembled at decode time below.
+const EMBEDDED_PARTS = new Map();
 if (existsSync(EMBEDDED_DIR)) {
   for (const entry of readdirSync(EMBEDDED_DIR)) {
+    const part = entry.match(/^(.+)\.b64\.part(\d+)$/);
+    if (part) {
+      const file = part[1];
+      if (!EMBEDDED_PARTS.has(file)) EMBEDDED_PARTS.set(file, []);
+      EMBEDDED_PARTS.get(file).push([Number(part[2]), entry]);
+      EMBEDDED_ART.set(file.replace(/\.[^.]+$/, ""), file);
+      continue;
+    }
     if (!entry.endsWith(".b64")) continue;
     const file = entry.slice(0, -".b64".length);
     EMBEDDED_ART.set(file.replace(/\.[^.]+$/, ""), file);
@@ -152,7 +164,13 @@ console.log(`build id ${buildId} (version.json + ?v= asset URLs)`);
 if (EMBEDDED_ART.size) {
   mkdirSync(join(DIST, "embedded-art"), { recursive: true });
   for (const file of EMBEDDED_ART.values()) {
-    const b64 = readFileSync(join(EMBEDDED_DIR, `${file}.b64`), "utf8");
+    const parts = EMBEDDED_PARTS.get(file);
+    const b64 = parts
+      ? parts
+          .sort((a, b) => a[0] - b[0])
+          .map(([, entry]) => readFileSync(join(EMBEDDED_DIR, entry), "utf8"))
+          .join("")
+      : readFileSync(join(EMBEDDED_DIR, `${file}.b64`), "utf8");
     writeFileSync(join(DIST, "embedded-art", file), Buffer.from(b64, "base64"));
   }
   console.log(`embedded art: ${EMBEDDED_ART.size} files -> dist/embedded-art/`);
