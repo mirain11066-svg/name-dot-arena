@@ -2,6 +2,9 @@
 // ランクマッチの順位を、画像＋テキストで共有できる。
 // Web Share (files対応なら画像付き) → テキスト共有 →
 // クリップボードコピー、の順にフォールバックする。
+// nda-polish-share-cancel-v1: 画像共有をキャンセルした
+// ときにテキスト共有シートがもう一度出ないよう、
+// AbortError は即終了。コピー失敗も成功扱いしない。
 
 export const GAME_URL = "https://mirain11066-svg.github.io/name-dot-arena/";
 
@@ -74,6 +77,7 @@ export async function shareRanking(opts: {
   lines: string[];
   text: string;
 }): Promise<RankShareResult> {
+  document.documentElement.dataset.ndaShare = "nda-polish-share-cancel-v1";
   const text = `${opts.text}\n${GAME_URL}`;
   // 1) 画像付き Web Share
   try {
@@ -88,8 +92,10 @@ export async function shareRanking(opts: {
         return "shared";
       }
     }
-  } catch {
-    // キャンセル/失敗時はテキスト共有へ
+  } catch (e) {
+    // キャンセル時は即終了 (nda-polish-share-cancel-v1)。
+    // それ以外の失敗だけテキスト共有へ落とす。
+    if (e instanceof DOMException && e.name === "AbortError") return "failed";
   }
   // 2) テキスト Web Share
   if (navigator.share) {
@@ -113,9 +119,9 @@ export async function shareRanking(opts: {
       ta.style.opacity = "0";
       document.body.appendChild(ta);
       ta.select();
-      document.execCommand("copy");
+      const ok = document.execCommand("copy");
       document.body.removeChild(ta);
-      return "copied";
+      return ok ? "copied" : "failed";
     } catch {
       return "failed";
     }
