@@ -10265,3 +10265,22 @@ h1, h2, h3 {
     padding: 12px 18px 14px !important;
   }
 }
+
+/* nda-gacha-center-v1 (2026-12-18 ユーザー「ガチャ画像の位置を
+   もっと忠実に真ん中へ」): 機体が画面中央より右に寄って見えた。
+   舞台を画面幅いっぱいに広げ、機体を画面中央に固定する。末尾固定。 */
+.summon-screen--gacha-only > .summon-stage {
+  width: 100% !important;
+  align-items: center !important;
+}
+.summon-screen--gacha-only .gacha-stage {
+  width: 100vw !important;
+  max-width: 100vw !important;
+  margin-left: calc(50% - 50vw) !important;
+  margin-right: calc(50% - 50vw) !important;
+}
+.summon-screen--gacha-only .gacha-2tier {
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+}
