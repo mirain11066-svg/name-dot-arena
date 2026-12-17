@@ -9007,3 +9007,11 @@ button { touch-action: manipulation; }
 @media (prefers-reduced-motion: reduce) {
   .platinum-ticket--error { animation: none !important; }
 }
+
+/* nda-polish-ticket-clear-v1: 名前が空のとき「消す」は押せない
+   見た目にして、押しても何も起きない違和感をなくす。 */
+.platinum-ticket-clear:disabled {
+  opacity: .45; cursor: default; transform: none;
+  box-shadow: 0 3px 0 rgba(43,33,16,.45), inset 0 1px 0 #fff;
+  filter: saturate(.4);
+}

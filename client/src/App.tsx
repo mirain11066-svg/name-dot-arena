@@ -1320,7 +1320,12 @@ function SummonView({
       if (progress >= 1) dialFinish(kind);
     };
   }
-  function clearTicket() { setName(""); setNameError(null); }
+  function clearTicket() {
+    setName(""); setNameError(null);
+    // nda-polish-ticket-clear-v1: 消したらすぐ打ち直せるよう
+    // 名前欄へカーソルを戻す。
+    document.getElementById("summon-name")?.focus();
+  }
   function ticketDragStart(e: React.PointerEvent<HTMLElement>) {
     if (phase !== "idle") return;
     // The name field and buttons stay usable; everywhere
@@ -2023,7 +2028,7 @@ function SummonView({
               placeholder="名前を打ってね"
               className="platinum-ticket-name font-dot"
             />
-            <button type="button" className="platinum-ticket-btn" onClick={clearTicket}>消す</button>
+            <button type="button" className="platinum-ticket-btn platinum-ticket-clear" disabled={!name} aria-label="名前を消す" onClick={clearTicket}>消す</button>
           </div>
           {nameError && (
             <p id="summon-name-error" role="alert" className="summon-name-error font-dot">
