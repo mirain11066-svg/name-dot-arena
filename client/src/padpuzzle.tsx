@@ -212,7 +212,7 @@ export function PadPuzzleOverlay({
   const [timeLeft, setTimeLeft] = useState(8);
   const [held, setHeld] = useState<[number, number] | null>(null);
   const [matched, setMatched] = useState<Set<string>>(new Set());
-  const [comboInfo, setComboInfo] = useState<{ combos: number; same: number; mult: number } | null>(null);
+  const [comboInfo, setComboInfo] = useState<{ combos: number; same: number; mult: number; wave: number } | null>(null);
   const curRef = useRef(cur);
   curRef.current = cur;
   const phaseRef = useRef(phase);
@@ -228,15 +228,17 @@ export function PadPuzzleOverlay({
     let b = start;
     let combos = 0;
     let same = 0;
+    let wave = 0;
     for (;;) {
       const found = findCombos(b);
       if (found.length === 0) break;
+      wave += 1;
       combos += found.length;
       same += found.filter((c) => sameOrb != null && c.orb === sameOrb).length;
       const cleared = new Set<string>();
       for (const c of found) for (const [x, y] of c.cells) cleared.add(`${x},${y}`);
       setMatched(cleared);
-      setComboInfo({ combos, same, mult: Math.pow(1.05, same) * Math.pow(1.02, combos - same) });
+      setComboInfo({ combos, same, wave, mult: Math.pow(1.05, same) * Math.pow(1.02, combos - same) });
       await sleep(520);
       b = applyGravity(b, cleared);
       setCur(b);
@@ -244,7 +246,7 @@ export function PadPuzzleOverlay({
       await sleep(420);
     }
     const mult = Math.pow(1.05, same) * Math.pow(1.02, combos - same);
-    setComboInfo({ combos, same, mult });
+    setComboInfo({ combos, same, wave, mult });
     setPhase("done");
     await sleep(1100);
     if (!doneRef.current) {
@@ -380,6 +382,14 @@ export function PadPuzzleOverlay({
       {otherBoard && (
         <MiniBoard board={otherBoard} label={side === "me" ? "相手のパズル" : "あなたのパズル"} />
       )}
+      <style>{`
+        @keyframes padComboPop { 0% { transform: scale(.4) rotate(-6deg); opacity: 0; } 55% { transform: scale(1.25) rotate(2deg); opacity: 1; } 100% { transform: scale(1) rotate(0deg); opacity: 1; } }
+        @keyframes padTimerPulse { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.7); } }
+        .pad-combo-pop { animation: padComboPop .38s cubic-bezier(.2,1.6,.4,1) both; }
+        .pad-timer-low { animation: padTimerPulse .45s ease-in-out infinite; }
+        @media (prefers-reduced-motion: reduce) { .pad-combo-pop, .pad-timer-low { animation: none; } }
+      `}</style>
+      <div className="relative">
       <div
         ref={boardRef}
         className="grid touch-none gap-[3px] rounded-xl p-[6px]"
@@ -408,16 +418,38 @@ export function PadPuzzleOverlay({
           )),
         )}
       </div>
+      {phase !== "drag" && comboInfo && comboInfo.combos > 0 && (
+        <div key={`${comboInfo.wave}-${comboInfo.combos}`} className="pad-combo-pop pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+          {comboInfo.wave >= 2 && (
+            <span className="font-dot text-[20px] font-black text-[#fff7d6]" style={{ textShadow: "0 2px 0 #7a4a10, 0 0 14px rgba(244,201,47,.95)" }}>落ちコン！</span>
+          )}
+          <span
+            className="font-dot font-black"
+            style={{
+              fontSize: Math.min(64, 34 + comboInfo.combos * 5),
+              color: comboInfo.same > 0 ? "#ffd23e" : "#ffffff",
+              textShadow: "0 3px 0 #7a4a10, 0 0 22px rgba(244,201,47,.95), 0 6px 18px rgba(74,48,8,.6)",
+              WebkitTextStroke: "2px #7a4a10",
+            }}
+          >
+            {comboInfo.combos}コンボ！
+          </span>
+        </div>
+      )}
+      </div>
       {side === "me" && phase === "drag" && (
-        <div className="h-3 w-[320px] max-w-[86vw] overflow-hidden rounded-full border-2 border-[#b98d2f] bg-[#fffaf0] shadow-[inset_0_2px_4px_rgba(110,79,8,.35)]">
+        <div className="flex items-center gap-2">
+        <div className="h-3 w-[320px] max-w-[78vw] overflow-hidden rounded-full border-2 border-[#b98d2f] bg-[#fffaf0] shadow-[inset_0_2px_4px_rgba(110,79,8,.35)]">
           <div
-            className="h-full rounded-full"
+            className={timeLeft < 2.5 ? "pad-timer-low h-full rounded-full" : "h-full rounded-full"}
             style={{
               width: `${(timeLeft / 8) * 100}%`,
               background: timeLeft < 2.5 ? "#e83e3e" : "#3ecf5a",
               transition: "width 0.1s linear",
             }}
           />
+        </div>
+        <span className="min-w-[34px] text-[13px] font-black" style={{ color: timeLeft < 2.5 ? "#c62828" : "#4a3200" }}>{timeLeft.toFixed(1)}秒</span>
         </div>
       )}
       <p className="min-h-[22px] text-[14px] font-black text-[#4a3200]" style={{ textShadow: "0 1.5px 0 rgba(255,255,255,.85)" }}>
