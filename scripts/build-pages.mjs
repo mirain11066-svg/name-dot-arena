@@ -12,6 +12,7 @@
 // file's shard number. With no artBase they fall back to a
 // relative "art/<file>" (e.g. the standalone server's /art).
 
+import { createHash } from "node:crypto";
 import {
   cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync,
 } from "node:fs";
@@ -109,6 +110,24 @@ if (!result.success) {
   process.exit(1);
 }
 
+cpSync(join(ROOT, "public/config.js"), join(DIST, "config.js"));
+
+// Cache busting (2026-12-17): GitHub Pages serves everything
+// with Cache-Control: max-age=600 and cannot set headers, so
+// unversioned main.js/main.css meant browsers kept showing the
+// previous build for up to 10 minutes after every deploy
+// ("反映されてない"). Stamp asset URLs with a content hash so
+// a fresh index always pulls fresh assets, and publish
+// version.json so the client can detect a stale cached index
+// at startup and reload itself once (see client/src/main.tsx).
+const buildId = createHash("sha256")
+  .update(readFileSync(join(DIST, "main.js")))
+  .update(readFileSync(join(DIST, "main.css")))
+  .update(readFileSync(join(DIST, "config.js")))
+  .digest("hex")
+  .slice(0, 12);
+writeFileSync(join(DIST, "version.json"), JSON.stringify({ build: buildId }) + "\n");
+
 // index.html: same shell as the Muse space, plus config.js
 // (apiBase / artBase) loaded before the bundle.
 let html = readFileSync(join(ROOT, "client/index.html"), "utf8");
@@ -116,14 +135,17 @@ html = html
   .replace('<script src="./src/main.tsx" type="module"></script>', "")
   .replace(
     "</head>",
-    '    <link rel="stylesheet" href="./main.css" />\n  </head>',
+    `    <meta name="nda-build" content="${buildId}" />\n` +
+      `    <link rel="stylesheet" href="./main.css?v=${buildId}" />\n  </head>`,
   )
   .replace(
     "</body>",
-    '    <script src="./config.js"></script>\n    <script src="./main.js" type="module"></script>\n  </body>',
+    `    <script>window.__NDA_BUILD__=${JSON.stringify(buildId)};</script>\n` +
+      `    <script src="./config.js?v=${buildId}"></script>\n` +
+      `    <script src="./main.js?v=${buildId}" type="module"></script>\n  </body>`,
   );
 writeFileSync(join(DIST, "index.html"), html);
-cpSync(join(ROOT, "public/config.js"), join(DIST, "config.js"));
+console.log(`build id ${buildId} (version.json + ?v= asset URLs)`);
 
 // Decode the embedded UI art into dist/embedded-art/ (see
 // EMBEDDED_ART above). Everything else stays on artBase.
