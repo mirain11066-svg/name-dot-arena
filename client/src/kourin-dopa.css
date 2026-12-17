@@ -1,0 +1,322 @@
+/* nda-kourin-dopa-v1 (2026-12-18 ユーザー指示「降臨画面の
+   参加バトルチームとボス絵自体以外を画像生成素材で各適用。
+   アジュロザークをもっとめちゃくちゃ大きく枠からはみ出す
+   勢い。スマホで出撃UIが下に埋まってるので一画面に収める。
+   ハイスコア数字は明るく大きくドパなフォントに」):
+   生成素材4点（ボスパネル枠／金プレート／ボーナスバナー／
+   ハイスコア枠、embedded-art/ui-kourin-*.webp.b64）を
+   タイトル・ボスパネル・弱点・タブ・ボーナス・ハイスコア・
+   開始ボタンへ適用。チーム枠とボス絵は従来素材のまま。
+   theme.css の後に読み込まれる前提で末尾上書き相当。 */
+
+/* ===== ボスパネル: 邪神の角と紫玉の金枠 ===== */
+.kourin-screen .kourin-boss {
+  position: relative;
+  overflow: visible !important;
+  background: var(--ui-kourin-boss-panel) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 14px 26px rgba(36,10,56,.55));
+  padding: 26px 44px 26px 30px !important;
+}
+/* ボス絵: レイアウト寸法は控えめに、見た目は transform で
+   めちゃくちゃ大きく枠からはみ出させる（高さ予算を食わない）。
+   名前・弱点・わざ詳細の文字列は前面で常に読める。 */
+.kourin-screen .kourin-boss > span:first-child {
+  position: relative;
+  z-index: 1;
+}
+.kourin-screen .kourin-boss-art {
+  width: clamp(150px, 30vw, 210px) !important;
+  height: clamp(118px, 20dvh, 168px) !important;
+  transform: scale(1.55) translate(-7%, 3%);
+  transform-origin: 40% 55%;
+}
+.kourin-screen .kourin-boss > div {
+  position: relative;
+  z-index: 2;
+}
+.kourin-screen .kourin-boss > div p,
+.kourin-screen .kourin-boss > div button {
+  text-shadow: 0 2px 6px rgba(10,0,26,.9), 0 1px 2px rgba(10,0,26,.9);
+}
+/* 弱点: 金プレート */
+.kourin-screen .kourin-boss p > span {
+  background: var(--ui-kourin-gold-plaque) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #5a3d05 !important;
+  text-shadow: 0 1px 0 rgba(255,248,220,.9) !important;
+  padding: 7px 34px !important;
+  text-align: center;
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,.5));
+}
+
+/* ===== タイトル・タブ: 宝石付き金プレート ===== */
+.kourin-screen .kourin-title {
+  background: var(--ui-kourin-gold-plaque) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #5a3d05 !important;
+  text-shadow: 0 1px 0 rgba(255,248,220,.9) !important;
+  padding: 10px 58px 12px !important;
+  filter: drop-shadow(0 6px 12px rgba(74,48,8,.45));
+}
+.kourin-screen .kourin-tabs button {
+  background: var(--ui-kourin-gold-plaque) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #5a3d05 !important;
+  font-weight: 900 !important;
+  text-shadow: 0 1px 0 rgba(255,248,220,.9) !important;
+  padding: 8px 30px !important;
+  filter: drop-shadow(0 5px 9px rgba(74,48,8,.45));
+}
+.kourin-screen .kourin-tabs button:active {
+  filter: brightness(1.07) drop-shadow(0 3px 6px rgba(74,48,8,.45));
+}
+
+/* ===== 降臨ボーナス: 赤玉と金のバナー ===== */
+.kourin-screen .kourin-items {
+  background: var(--ui-kourin-bonus-banner) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 13px 64px !important;
+  filter: drop-shadow(0 8px 16px rgba(122,21,3,.5));
+}
+.kourin-screen .kourin-items > p {
+  color: #fff3c4 !important;
+  text-align: center;
+  text-shadow: 0 2px 0 rgba(90,10,0,.85), 0 0 14px rgba(244,185,47,.65);
+}
+
+/* ===== ハイスコア: トロフィー枠＋明るく大きいドパ数字 ===== */
+.kourin-screen .kourin-highscore {
+  background: var(--ui-kourin-highscore-panel) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  padding: 12px 17% 14px !important;
+  filter: drop-shadow(0 10px 20px rgba(122,82,0,.5));
+}
+/* 枠素材にトロフィーが両脇にあるのでSVGトロフィーは消す */
+.kourin-screen .kourin-highscore-trophy {
+  display: none !important;
+}
+.kourin-screen .kourin-highscore-label {
+  color: #8a4d00 !important;
+  font-size: 15px !important;
+  letter-spacing: .3em !important;
+  text-shadow: 0 1.5px 0 #fff8dc !important;
+}
+.kourin-screen .kourin-highscore-score {
+  font-size: clamp(52px, 8dvh, 76px) !important;
+  font-weight: 900 !important;
+  line-height: .98 !important;
+  letter-spacing: .02em !important;
+  /* 明るい白→金グラデーション。暗い縁取りで羊皮紙上でも読める */
+  background: linear-gradient(180deg, #ffffff 0%, #fff7cc 34%, #ffd76a 68%, #ffb52e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  -webkit-text-stroke: 2px #8a4d00;
+  text-shadow: none !important;
+}
+.kourin-screen .kourin-highscore-rank {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  z-index: 2;
+}
+
+/* ===== 開始／決定ボタン: 赤玉バナーで出撃感 ===== */
+.kourin-screen .kourin-start {
+  background: var(--ui-kourin-bonus-banner) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #ffffff !important;
+  font-weight: 900 !important;
+  text-shadow: 0 2.5px 0 rgba(90,10,0,.85), 0 0 16px rgba(244,185,47,.7) !important;
+  padding: 12px 76px !important;
+  filter: drop-shadow(0 10px 20px rgba(122,21,3,.55));
+}
+.kourin-screen .kourin-start:disabled {
+  filter: grayscale(.62) brightness(.84) drop-shadow(0 6px 12px rgba(60,40,0,.4)) !important;
+}
+.kourin-screen .kourin-start.battle-start-ready {
+  animation: kourin-dopa-start-glow 1.25s ease-in-out infinite !important;
+}
+@keyframes kourin-dopa-start-glow {
+  0%, 100% { filter: brightness(1) drop-shadow(0 10px 20px rgba(122,21,3,.55)); }
+  50% { filter: brightness(1.13) drop-shadow(0 12px 30px rgba(244,83,42,.85)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kourin-screen .kourin-start.battle-start-ready { animation: none !important; }
+  .kourin-screen .kourin-highscore { animation: none !important; }
+}
+
+/* ===== PC: ボスはさらに大きく、数字も特大 ===== */
+@media (min-width: 1024px) {
+  .kourin-screen .kourin-boss {
+    padding: 34px 52px 34px 36px !important;
+  }
+  .kourin-screen .kourin-boss-art {
+    width: clamp(230px, 17vw, 272px) !important;
+    height: clamp(190px, 25dvh, 238px) !important;
+    min-height: 190px !important;
+    max-height: 238px !important;
+    transform: scale(1.42) translate(-6%, 1%);
+  }
+  .kourin-screen.kourin-lobby .kourin-highscore {
+    padding: 16px 17% 18px !important;
+  }
+  .kourin-screen.kourin-lobby .kourin-highscore-score {
+    font-size: clamp(60px, 8.6dvh, 86px) !important;
+  }
+  .kourin-screen.kourin-lobby .kourin-highscore-label { font-size: 17px !important; }
+  .kourin-screen .kourin-items { padding: 15px 76px !important; }
+  .kourin-screen.kourin-lobby .kourin-start { padding: 14px 96px !important; }
+}
+
+/* ===== スマホ: 出撃UIまで一画面に収める =====
+   各部を圧縮し、開始ボタンは常時最下段に見える位置へ。
+   極端に低い画面ではロビー内スクロール＋開始ボタン固定で
+   下部ナビに埋まらないことを保証する。 */
+@media (max-width: 1023px) {
+  .kourin-screen.kourin-lobby {
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    gap: 5px;
+    padding-bottom: 8px !important;
+    scrollbar-width: none;
+  }
+  .kourin-screen.kourin-lobby::-webkit-scrollbar { display: none; }
+  .kourin-screen.kourin-lobby > * { margin-top: 0 !important; }
+  .kourin-screen .kourin-backrow { padding-top: 0 !important; }
+  .kourin-screen .kourin-backrow > button:first-child,
+  .kourin-screen .kourin-backrow > span:last-child {
+    min-height: 38px !important;
+    font-size: 13.5px !important;
+  }
+  .kourin-screen .kourin-backrow > button:first-child { padding: 6px 16px 6px 40px !important; }
+  .kourin-screen .kourin-backrow > span:last-child { padding: 6px 40px 6px 16px !important; }
+  .kourin-screen .kourin-title {
+    font-size: 16px !important;
+    padding: 7px 48px 8px !important;
+    min-height: 36px;
+  }
+  .kourin-screen .kourin-boss {
+    padding: 16px 28px 16px 16px !important;
+    gap: 4px !important;
+  }
+  .kourin-screen .kourin-boss-art {
+    width: clamp(104px, 30vw, 128px) !important;
+    height: clamp(84px, 12dvh, 104px) !important;
+    transform: scale(1.78) translate(-8%, 4%);
+  }
+  .kourin-screen .kourin-boss > div > p:first-child {
+    font-size: 20px !important;
+    line-height: 1.15 !important;
+  }
+  .kourin-screen .kourin-boss > div > p:nth-child(2) {
+    font-size: 12px !important;
+    line-height: 1.35 !important;
+    margin-top: 2px !important;
+  }
+  .kourin-screen .kourin-boss > div > p:nth-child(3) {
+    font-size: 11.5px !important;
+    margin-top: 2px !important;
+  }
+  .kourin-screen .kourin-boss > div > p:nth-child(4) { margin-top: 4px !important; }
+  .kourin-screen .kourin-boss p > span {
+    font-size: 11.5px !important;
+    padding: 6px 28px !important;
+    line-height: 1.3 !important;
+  }
+  .kourin-screen .kourin-boss > div > button {
+    margin-top: 5px !important;
+    padding: 4px 18px !important;
+    font-size: 12px !important;
+  }
+  /* 参加チームは素材そのまま、高さだけ締める */
+  .kourin-screen.kourin-lobby .prebattle-panel.kourin-team {
+    padding: 12px 9% 14px !important;
+  }
+  .kourin-screen.kourin-lobby .kourin-team .deck-party-row {
+    max-width: min(196px, 24dvh) !important;
+  }
+  .kourin-screen .kourin-tabs { gap: 6px !important; }
+  .kourin-screen .kourin-tabs button {
+    min-height: 40px !important;
+    font-size: 13px !important;
+    padding: 6px 22px !important;
+  }
+  .kourin-screen .kourin-items { padding: 9px 42px !important; }
+  .kourin-screen .kourin-items > p { font-size: 13.5px !important; }
+  .kourin-screen .kourin-item-row { margin-top: 5px !important; }
+  .kourin-screen .kourin-item-row span { min-height: 28px !important; }
+  .kourin-screen .kourin-highscore {
+    padding: 7px 16% 9px !important;
+    gap: 6px !important;
+  }
+  .kourin-screen .kourin-highscore-label { font-size: 12px !important; }
+  .kourin-screen .kourin-highscore-score {
+    font-size: clamp(42px, 12vw, 56px) !important;
+    -webkit-text-stroke: 1.8px #8a4d00;
+  }
+  .kourin-screen .kourin-highscore-rank {
+    font-size: 15px !important;
+    padding: 3px 11px !important;
+    right: 8px;
+    bottom: 6px;
+  }
+  .kourin-screen.kourin-lobby .kourin-start {
+    position: sticky !important;
+    bottom: 0;
+    z-index: 20;
+    flex: none !important;
+    margin-top: auto !important;
+    min-height: 56px !important;
+    font-size: 20px !important;
+    padding: 9px 58px !important;
+  }
+}
+
+/* 低い画面（小型スマホ）: さらに締めて一画面を守る */
+@media (max-width: 1023px) and (max-height: 760px) {
+  .kourin-screen.kourin-lobby { gap: 4px; }
+  .kourin-screen .kourin-title {
+    font-size: 14px !important;
+    padding: 5px 42px 6px !important;
+    min-height: 31px;
+  }
+  .kourin-screen .kourin-boss { padding: 12px 24px 12px 12px !important; }
+  .kourin-screen .kourin-boss-art {
+    width: clamp(92px, 27vw, 112px) !important;
+    height: clamp(74px, 11dvh, 92px) !important;
+  }
+  .kourin-screen .kourin-boss > div > p:first-child { font-size: 18px !important; }
+  .kourin-screen.kourin-lobby .prebattle-panel.kourin-team {
+    padding: 9px 9% 11px !important;
+  }
+  .kourin-screen.kourin-lobby .kourin-team .deck-party-row {
+    max-width: min(168px, 22dvh) !important;
+  }
+  .kourin-screen .kourin-tabs button { min-height: 35px !important; }
+  .kourin-screen .kourin-items { padding: 7px 38px !important; }
+  .kourin-screen .kourin-highscore { padding: 5px 16% 7px !important; }
+  .kourin-screen .kourin-highscore-score {
+    font-size: clamp(36px, 10.5vw, 46px) !important;
+  }
+  .kourin-screen.kourin-lobby .kourin-start {
+    min-height: 50px !important;
+    font-size: 18px !important;
+  }
+}

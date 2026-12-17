@@ -5,6 +5,8 @@ import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { installArtFallback } from "./nda-config";
 import "./theme.css";
+import "./kourin-dopa.css";
+import "./kourin-ui-art";
 
 // Hosted-build art files that fail on the CDN (jsDelivr 403)
 // retry once from the GitHub-raw mirror; inert inside Muse.
