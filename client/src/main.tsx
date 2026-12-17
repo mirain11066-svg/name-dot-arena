@@ -235,8 +235,12 @@ createRoot(rootEl).render(
 // タップ回復先まで消えて固まった。タイトル/ナビが実際に
 // 見えるまで起動画面を残す。
 {
+  const splashStarted = Date.now();
   const splashTimer = window.setInterval(() => {
-    const ready = [".title-screen", ".rivals-nav", "header.topbar"].some((sel) => {
+    // nda-boot-guard-v5: 描画済みなのに起動画面が残って
+    // 固まって見える事故を防ぐ。ルートに内容があれば消す。
+    const rootReady = rootEl.childNodes.length > 0 && Date.now() - splashStarted > 1200;
+    const ready = rootReady || [".title-screen", ".rivals-nav", "header.topbar"].some((sel) => {
       const el = document.querySelector(sel);
       if (!el) return false;
       const r = el.getBoundingClientRect();

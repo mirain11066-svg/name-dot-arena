@@ -198,7 +198,22 @@ export function audioCtx(): AudioContext | null {
 const pendingPlayers = new Set<LoopPlayer>();
 
 let unlockBufferPlayed = false;
+// nda-boot-audio-recursion-v1 (2026-12-18): play() が unlockAudio()
+// を呼び、unlockAudio() が wanted だが未再生の全プレイヤーに
+// retry()→play() を呼ぶため、バッファ読込中／ロック中は
+// 同期無限再帰で RangeError になり起動が固まっていた。
+// 再入を止めて1回だけ処理する。
+let unlocking = false;
 export function unlockAudio(): void {
+  if (unlocking) return;
+  unlocking = true;
+  try {
+    unlockAudioInner();
+  } finally {
+    unlocking = false;
+  }
+}
+function unlockAudioInner(): void {
   const ctx = audioCtx();
   if (!ctx) return;
   // 無音バッファは最初の解錠時だけ。タップのたびに鳴らすと

@@ -37,106 +37,40 @@
     <div
       data-generated-space-root=""
     ></div>
-    <!-- nda-boot-guard-v4 (2026-12-18): 本体JSは15MB超で読み込みに6秒以上かかる端末があり、v3は読み込み途中で失敗判定して再読み込みを繰り返していた。判定を30秒級に緩め、JSエラー単体では失敗にせず、本体スクリプト読込失敗か30秒ルート不可視の場合だけ回復する。旧: v3: v1は「ルートに子要素が
-         あるか」だけ見ていたため、描画されても見えない状態や
-         旧index掴みでは効かなかった。タイトル/ナビ/上部バーが
-         実際に見えるかで判定し、成功したら記録を消して次回も
-         自動回復できるようにする。失敗時は1回自動で読み直し、
-         それでも駄目なら起動画面自体をタップで読み直せる形に。 -->
+    <!-- nda-boot-guard-v5 (2026-12-18): ガード自体が起動を
+         妨げない形に簡素化。自動再読み込みは廃止（ループの元）。
+         ルートに何か描画されたら起動画面を消す。45秒たっても
+         ルートが空のときだけタップ読み直しを出す。 -->
     <script>
       (function () {
-        var KEY = "nda-boot-guard-v3";
         var started = Date.now();
-        var failed = false;
-        function visible(sel) {
-          var els = document.querySelectorAll(sel);
-          for (var i = 0; i < els.length; i++) {
-            var r = els[i].getBoundingClientRect();
-            var st = window.getComputedStyle(els[i]);
-            if (r.width > 40 && r.height > 20 && st.display !== "none" && st.visibility !== "hidden" && Number(st.opacity || 1) > 0.05) return true;
-          }
-          return false;
+        function rootHasContent() {
+          var r = document.querySelector("[data-generated-space-root]");
+          return !!(r && r.childNodes.length > 0);
         }
-        function ready() {
-          return visible(".title-screen") || visible(".rivals-nav") || visible("header.topbar");
-        }
-        function splash() { return document.getElementById("nda-boot-splash"); }
         function clearSplash() {
-          var s = splash();
+          var s = document.getElementById("nda-boot-splash");
           if (s) s.remove();
-          try { sessionStorage.removeItem(KEY); } catch (e) {}
-        }
-        function recover() {
-          var done = function () {
-            var u = new URL(location.href);
-            u.searchParams.set("t", String(Date.now()));
-            location.replace(u.toString());
-          };
-          var jobs = [];
-          try {
-            if ("serviceWorker" in navigator) {
-              jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
-                return Promise.all(rs.map(function (r) { return r.unregister(); }));
-              }));
-            }
-            if (window.caches) {
-              jobs.push(caches.keys().then(function (ks) {
-                return Promise.all(ks.map(function (k) { return caches.delete(k); }));
-              }));
-            }
-          } catch (e) {}
-          Promise.all(jobs).then(done, done);
-          setTimeout(done, 2500);
-        }
-        function fail() {
-          if (failed || ready()) return;
-          failed = true;
-          var tries = 0;
-          try { tries = Number(sessionStorage.getItem(KEY) || 0) || 0; } catch (e) {}
-          if (tries < 3) {
-            try { sessionStorage.setItem(KEY, String(tries + 1)); } catch (e) {}
-            var m = document.getElementById("nda-boot-msg");
-            if (m) m.textContent = "読み直しているよ…";
-            recover();
-            return;
-          }
-          var s = splash();
-          if (!s) {
-            // 起動画面が消されていたら作り直す（タップ回復先を失わない）
-            s = document.createElement("div");
-            s.id = "nda-boot-splash";
-            s.setAttribute("style", "position:fixed;inset:0;z-index:150;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(180deg,#4f9fe0 0%,#8ec9f2 34%,#cfeafb 58%,#f3e5bd 82%,#e8d29a 100%);color:#4a3200;font-family:sans-serif;text-align:center;padding:24px");
-            s.innerHTML = '<div style="font-size:clamp(28px,7vw,56px);font-weight:800">ネームドットアリーナ</div><div id="nda-boot-msg" style="font-size:18px;font-weight:700"></div>';
-            document.body.appendChild(s);
-          }
-          s.style.pointerEvents = "auto";
-          s.style.cursor = "pointer";
-          s.setAttribute("role", "button");
-          s.setAttribute("aria-label", "タップして読み直す");
-          var msg = document.getElementById("nda-boot-msg");
-          if (msg) msg.textContent = "読み込みに失敗したよ。タップして読み直す";
-          s.addEventListener("click", function () {
-            try { sessionStorage.removeItem(KEY); } catch (e) {}
-            recover();
-          });
         }
         var timer = setInterval(function () {
-          if (ready()) { clearInterval(timer); clearSplash(); return; }
+          if (rootHasContent()) { clearInterval(timer); clearSplash(); return; }
           var el = Date.now() - started;
           var m = document.getElementById("nda-boot-msg");
-          if (m && el > 18000) m.textContent = "まだ読み込み中…もう少し待ってね";
-          else if (m && el > 8000) m.textContent = "読み込み中…少し時間がかかっているよ";
-          if (el > 30000) { clearInterval(timer); fail(); }
-        }, 400);
-        window.addEventListener("error", function (e) {
-          var t = e && e.target;
-          var isScript = t && t.tagName === "SCRIPT";
-          // JS実行エラー単体では失敗にしない（描画継続の可能性）。
-          // 本体スクリプト自体の読込失敗だけ即回復対象。
-          if (isScript) {
-            setTimeout(function () { if (!ready()) { clearInterval(timer); fail(); } }, 1500);
+          if (m && el > 15000) m.textContent = "まだ読み込み中…もう少し待ってね";
+          if (el > 45000) {
+            clearInterval(timer);
+            var s = document.getElementById("nda-boot-splash");
+            if (!s) return;
+            s.style.pointerEvents = "auto";
+            s.style.cursor = "pointer";
+            if (m) m.textContent = "読み込みに失敗したよ。タップして読み直す";
+            s.addEventListener("click", function () {
+              var u = new URL(location.href);
+              u.searchParams.set("t", String(Date.now()));
+              location.replace(u.toString());
+            });
           }
-        }, true);
+        }, 400);
       })();
     </script>
   </body>
