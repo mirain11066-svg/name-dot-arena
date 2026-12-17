@@ -2405,14 +2405,14 @@ function MilestoneBar({ count }: { count: number }) {
   return (
     <div aria-label={next ? `次の節目${next}枚まであと${next - count}枚` : "コレクションの節目をすべて達成"}>
       <div className="flex items-baseline justify-between gap-2">
-        <span className="font-dot text-[12px] text-[#ffe9a8]">
+        <span className="font-dot text-[12px] text-[#8a5a00]" style={{ textShadow: "0 1px 0 #fff" }}>
           {next ? `あと${next - count}枚で ${next}枚達成！` : "節目をすべて達成！"}
         </span>
-        <span className="font-dot text-[11px] text-[#7d8db0]">{count}枚</span>
+        <span className="font-dot text-[11px] text-[#7a5a1e]">{count}枚</span>
       </div>
       <div
         className="mt-1 h-2.5 overflow-hidden rounded-full"
-        style={{ background: "rgba(10,15,34,0.85)", border: "1px solid #26336b" }}
+        style={{ background: "linear-gradient(180deg,#e8d29a,#d9bd7a)", border: "1.5px solid #a87b14", boxShadow: "inset 0 2px 4px rgba(110,79,8,0.45)" }}
         role="progressbar"
         aria-valuenow={pct}
         aria-valuemin={0}
@@ -2732,8 +2732,8 @@ function CollectionView({
   if (cards.length === 0) {
     return (
       <div className="mx-auto w-full max-w-md px-4 py-14 text-center">
-        <p className="font-dot text-[20px] text-[#ffe9a8]">コレクションはまだ空っぽ</p>
-        <p className="mt-2 text-[14px] leading-relaxed text-[#9fb2d8]">
+        <p className="font-dot text-[20px] text-[#5a3d05]" style={{ textShadow: "0 1.5px 0 #fff" }}>コレクションはまだ空っぽ</p>
+        <p className="mt-2 text-[14px] font-bold leading-relaxed text-[#6b4d12]">
           名前を呼んでサモンすると、その名前のカードがここに集まっていく。
           まずは10枚集めてみよう！
         </p>
@@ -2821,9 +2821,9 @@ function CollectionView({
         className="mb-3 rounded-2xl px-3.5 py-3"
         style={{
           background:
-            "radial-gradient(120% 100% at 50% -20%, rgba(244,201,47,0.22), transparent 60%), linear-gradient(180deg,#141e4d,#0a0f2c)",
-          border: "1.5px solid rgba(244,201,47,0.55)",
-          boxShadow: "0 10px 26px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.16)",
+            "radial-gradient(rgba(138,106,36,0.10) 1px, transparent 1.4px) 0 0 / 9px 9px, radial-gradient(120% 100% at 50% -20%, rgba(255,215,106,0.5), transparent 60%), linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)",
+          border: "2.5px solid #a87b14",
+          boxShadow: "0 4px 0 #6e4f08, 0 16px 30px rgba(74,48,8,0.4), inset 0 2px 0 #fff",
         }}
       >
         <div className="flex flex-wrap items-center gap-1.5">
@@ -2856,7 +2856,7 @@ function CollectionView({
                   color: "#0a0f24",
                   background: RARITY_COLOR[r.key] ?? "#8d99b8",
                   opacity: on || filter.rarities.length === 0 ? 1 : 0.45,
-                  outline: on ? "2px solid #ffffff" : "none",
+                  outline: on ? "2px solid #8a5a00" : "none",
                   outlineOffset: 1,
                   boxShadow: `0 0 10px ${RARITY_COLOR[r.key] ?? "#8d99b8"}88, inset 0 1px 0 rgba(255,255,255,0.55)`,
                   fontWeight: on ? 800 : 400,
@@ -2866,7 +2866,7 @@ function CollectionView({
               </button>
             );
           })}
-          <span className="ml-auto font-dot text-[12px] text-[#7d8db0]">
+          <span className="ml-auto font-dot text-[12px] text-[#7a5a1e]">
             {safePage + 1} / {pageCount} ページ
           </span>
         </div>
@@ -2879,19 +2879,19 @@ function CollectionView({
           aria-label={`属性コレクション ${elementsOwned.size}種集めた。全${CANONICAL_ELEMENTS.length}種`}
           onClick={() => setElementsOpen((o) => !o)}
           className="mt-2.5 flex min-h-[34px] w-full items-center justify-between gap-2 rounded-xl px-3 text-left"
-          style={{ background: "rgba(10,15,34,0.7)", border: "1px solid #26336b" }}
+          style={{ background: "linear-gradient(180deg,#fffdf4,#f3e5bd)", border: "1.5px solid #b98d2f", boxShadow: "0 2px 0 rgba(110,79,8,0.7), inset 0 1px 0 #fff" }}
         >
-          <span className="font-dot text-[12.5px] text-[#cfe0ff]">
+          <span className="font-dot text-[12.5px] text-[#5a3d05]">
             属性コレクション {elementsOwned.size} / {CANONICAL_ELEMENTS.length}種
             {missingElements.length > 0 && (
-              <span className="text-[#7d8db0]">
+              <span className="text-[#9a7b3a]">
                 {" "}・まだ無い：{missingElements.slice(0, 4).map((el) => ELEMENT_NAMES[el] ?? el).join("、")}
                 {missingElements.length > 4 ? "…" : ""}
               </span>
             )}
-            {missingElements.length === 0 && <span className="text-[#f4c92f]"> 全属性コンプリート！</span>}
+            {missingElements.length === 0 && <span className="text-[#b96f06]"> 全属性コンプリート！</span>}
           </span>
-          <span aria-hidden="true" className="font-dot text-[12px] text-[#7d8db0]">{elementsOpen ? "▴" : "▾"}</span>
+          <span aria-hidden="true" className="font-dot text-[12px] text-[#8a6d2f]">{elementsOpen ? "▴" : "▾"}</span>
         </button>
         {elementsOpen && (
           <div className="mt-2 flex flex-wrap gap-1.5">
@@ -2916,10 +2916,10 @@ function CollectionView({
                   }
                   className="font-dot min-h-[30px] rounded-full px-2.5 py-1 text-[12px]"
                   style={{
-                    background: owned ? (ELEMENT_COLORS[el] ?? "#8d99b8") : "rgba(16,23,54,0.8)",
-                    color: owned ? "#0a0f24" : "#4a5878",
-                    border: owned ? "none" : "1px dashed #26336b",
-                    outline: on ? "2px solid #ffffff" : "none",
+                    background: owned ? (ELEMENT_COLORS[el] ?? "#8d99b8") : "rgba(255,250,240,0.65)",
+                    color: owned ? "#0a0f24" : "#a68a4f",
+                    border: owned ? "none" : "1px dashed #b98d2f",
+                    outline: on ? "2px solid #8a5a00" : "none",
                     outlineOffset: 1,
                     fontWeight: on ? 800 : 400,
                   }}
@@ -4347,12 +4347,12 @@ function CardsHubView({
           className="relative overflow-hidden rounded-2xl px-4 pb-4 pt-3 lg:col-span-2"
           style={{
             background:
-              "radial-gradient(120% 90% at 50% -10%, rgba(244,201,47,0.28), transparent 60%), radial-gradient(rgba(140,170,255,0.16) 1.2px, transparent 1.5px) 0 0 / 18px 18px, linear-gradient(180deg,#16215c,#0a0f2c)",
-            border: "1.5px solid rgba(244,201,47,0.6)",
-            boxShadow: "0 14px 32px rgba(0,0,0,0.55), 0 0 24px rgba(244,201,47,0.18), inset 0 1px 0 rgba(255,255,255,0.18)",
+              "radial-gradient(rgba(138,106,36,0.10) 1px, transparent 1.4px) 0 0 / 9px 9px, radial-gradient(120% 90% at 50% -10%, rgba(255,215,106,0.55), transparent 60%), linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)",
+            border: "2.5px solid #a87b14",
+            boxShadow: "0 4px 0 #6e4f08, 0 16px 32px rgba(74,48,8,0.42), inset 0 2px 0 #fff",
           }}
         >
-          <p className="font-dot text-center text-[15px] text-[#ffe9a8]" style={{ textShadow: "0 2px 0 #000" }}>
+          <p className="font-dot text-center text-[15px] text-[#5a3d05]" style={{ textShadow: "0 1.5px 0 #fff" }}>
             集めたカード {cards.length}枚
           </p>
           {showcase.length > 0 ? (
@@ -4375,7 +4375,7 @@ function CardsHubView({
               })}
             </div>
           ) : (
-            <p className="mt-3 text-center text-[13px] text-[#9fb2d8]">サモンで名前を呼ぶと、カードが集まっていく</p>
+            <p className="mt-3 text-center text-[13px] font-bold text-[#7a5a1e]">サモンで名前を呼ぶと、カードが集まっていく</p>
           )}
           <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5" aria-label="レアリティ別の枚数">
             {[
@@ -4396,7 +4396,7 @@ function CardsHubView({
           {cards.length > 0 && (
             <div className="mt-3.5 text-left">
               <MilestoneBar count={cards.length} />
-              <p className="font-dot mt-2 text-center text-[12px] text-[#9fb2d8]">
+              <p className="font-dot mt-2 text-center text-[12px] text-[#7a5a1e]">
                 属性 {elementsOwned.size} / {CANONICAL_ELEMENTS.length}種
                 {favCount > 0 ? ` ・ ★お気に入り ${favCount}枚` : ""}
               </p>
