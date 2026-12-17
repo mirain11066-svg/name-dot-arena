@@ -679,8 +679,10 @@ export function playCoinTick(progress: number) {
   const f = 880 * Math.pow(2, Math.min(1, Math.max(0, progress)) * 1.5);
   blip(f, 0.07, "triangle", 0.09, f * 1.5);
 }
-// nda-gacha-tap-heavy-v1: ファイル効果音（MP3）をSEバスで鳴らす。
+// nda-gacha-tap-gata-v2: ファイル効果音（MP3）をSEバスで鳴らす。
 // 設定のマスター／効果音音量が効き、裏に回っている間は鳴らさない。
+// 同じ音の連打では前の再生を止めてから鳴らし直し、重ねない。
+const activeFileSe = new Map<string, AudioBufferSourceNode>();
 export function playFileSe(url: string, volume = 0.9, maxSeconds = 0): void {
   if (audioHidden()) return;
   const ctx = audioCtx();
@@ -691,16 +693,25 @@ export function playFileSe(url: string, volume = 0.9, maxSeconds = 0): void {
     const c = audioCtx();
     if (!c) return;
     try {
+      const prev = activeFileSe.get(url);
+      if (prev) {
+        try { prev.stop(); } catch { /* already stopped */ }
+        activeFileSe.delete(url);
+      }
       const src = c.createBufferSource();
       src.buffer = buffer;
+      activeFileSe.set(url, src);
+      src.onended = () => {
+        if (activeFileSe.get(url) === src) activeFileSe.delete(url);
+      };
       const gain = c.createGain();
       const v = Math.min(1, Math.max(0, volume));
       gain.gain.value = v;
       src.connect(gain);
       gain.connect(seBus(c));
-      // nda-gacha-tap-short-v1 (2026-12-18 ユーザー指示): 連打で
-      // 長い音が重ならないよう、冒頭だけ短く切って末尾を
-      // フェードアウトする（ガタ一音）。
+      // nda-gacha-tap-gata-v2 (2026-12-18 ユーザー指示): 連打で
+      // 長い音が重ならないよう、冒頭0.22秒だけ短く切って末尾を
+      // フェードアウトする（ガタ一音、連打でガタガタガタ）。
       if (maxSeconds > 0 && buffer.duration > maxSeconds) {
         const t0 = c.currentTime;
         const fade = Math.min(0.06, maxSeconds / 3);
