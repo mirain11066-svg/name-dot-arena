@@ -10069,3 +10069,28 @@ h1, h2, h3 {
 @media (prefers-reduced-motion: reduce){
   .nda-guide-ring,.nda-guide-arrow,.nda-guide-char,.nda-guide-caret{animation:none!important}
 }
+
+/* nda-bg-blend-v1 (2026-12-18): ガチャ舞台の内側背景画像と
+   全画面の城下町背景が二重に重なり、中央の矩形境界が
+   見えていた。同じ絵なので内側を消し、全画面背景1枚に
+   統一して継ぎ目なく馴染ませる。 */
+.summon-screen--gacha-only .gacha-stage-bg { display: none !important; }
+.summon-screen--gacha-only .gacha-stage {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+/* nda-ticket-pc-left-bottom-v1 (2026-12-18): PC版チケットの
+   デフォルト位置を左下に固定（下部ナビの上）。ドラッグ移動と
+   ガチャ後のデフォルト復帰はそのまま。 */
+@media (min-width: 1024px) {
+  .summon-screen--gacha-only .platinum-ticket {
+    position: fixed !important;
+    left: 24px;
+    bottom: calc(var(--shell-bottom, 0px) + 96px);
+    margin: 0 !important;
+    z-index: 30;
+  }
+}
