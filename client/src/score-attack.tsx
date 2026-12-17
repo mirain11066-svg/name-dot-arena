@@ -75,6 +75,19 @@ const panelStyle = {
 
 type SortKey = "power" | "atk" | "hp" | "spd";
 
+// Fixed ember layout around the boss art (deterministic so
+// it never reshuffles on re-render).
+const BOSS_EMBERS = [
+  { left: 6, bottom: 8, size: 7, gold: false, drift: -10, dur: 2.6, delay: 0 },
+  { left: 22, bottom: 2, size: 5, gold: true, drift: 8, dur: 3.1, delay: 0.7 },
+  { left: 40, bottom: 12, size: 8, gold: false, drift: -6, dur: 2.9, delay: 1.3 },
+  { left: 58, bottom: 4, size: 5, gold: false, drift: 12, dur: 2.4, delay: 0.4 },
+  { left: 74, bottom: 10, size: 7, gold: true, drift: -12, dur: 3.3, delay: 1.8 },
+  { left: 90, bottom: 6, size: 6, gold: false, drift: 6, dur: 2.7, delay: 1.0 },
+  { left: 14, bottom: 26, size: 4, gold: true, drift: -8, dur: 3.0, delay: 2.2 },
+  { left: 84, bottom: 30, size: 4, gold: false, drift: 10, dur: 2.5, delay: 1.6 },
+] as const;
+
 export function ScoreAttackView({
   cards,
   playerName,
@@ -94,6 +107,11 @@ export function ScoreAttackView({
   const [tab, setTab] = useState<"deck" | "pick" | "ranking">("deck");
   const [claimMsg, setClaimMsg] = useState<string | null>(null);
   const [now, setNow] = useState(() => new Date());
+  const [reduceMotion] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
+  );
   useEffect(() => {
     const t = window.setInterval(() => setNow(new Date()), 30000);
     return () => window.clearInterval(t);
@@ -265,8 +283,25 @@ export function ScoreAttackView({
           as large as the panel allows without hiding the UI. */}
       {tab !== "ranking" && <div className="kourin-boss mx-auto mt-1.5 flex w-full max-w-[720px] shrink-0 items-center gap-3 rounded-2xl px-3 py-2"
         role="img" aria-label="今週のボス 邪神アジュロザーク。属性ダークネス・ホラー、こうげき48、すばやさ38。アビリティ邪神のオーラで1ラウンドに2回行動し、ブレイブ属性がとても効きやすい。わざはアジュロラッシュ、たぎる、邪神のおたけび、邪眼">
-        <img src={ajurozakArt} alt="" aria-hidden="true" className="kourin-boss-art"
-          style={{ width: "clamp(118px, 30vw, 248px)", height: "clamp(92px, 17dvh, 196px)" }} />
+        <span className="relative shrink-0" aria-hidden="true">
+          <img src={ajurozakArt} alt="" aria-hidden="true" className="kourin-boss-art"
+            style={{ width: "clamp(118px, 30vw, 248px)", height: "clamp(92px, 17dvh, 196px)" }} />
+          {/* 邪気の火の粉: purple/gold embers drifting up off
+              the boss so the panel feels alive (2026-12-17).
+              Skipped entirely under prefers-reduced-motion. */}
+          {!reduceMotion && BOSS_EMBERS.map((e, i) => (
+            <span key={i} className="kourin-boss-ember pointer-events-none absolute rounded-full"
+              style={{
+                left: `${e.left}%`, bottom: `${e.bottom}%`,
+                width: e.size, height: e.size,
+                background: e.gold
+                  ? "radial-gradient(circle,#fff3c4 0%,#f4c92f 55%,rgba(244,201,47,0) 100%)"
+                  : "radial-gradient(circle,#e9d5ff 0%,#a855f7 55%,rgba(168,85,247,0) 100%)",
+                ["--ko-drift" as string]: `${e.drift}px`,
+                animation: `ko-spark-rise ${e.dur}s ease-out ${e.delay}s infinite`,
+              }} />
+          ))}
+        </span>
         <div className="min-w-0 flex-1">
           <p className="font-dot text-[19px] font-black leading-tight text-white sm:text-[23px]">邪神アジュロザーク</p>
           <p className="mt-1 text-[12.5px] font-bold leading-snug text-[#ddd6fe] sm:text-[13.5px]">
@@ -274,8 +309,13 @@ export function ScoreAttackView({
             こうげき48／すばやさ38
           </p>
           <p className="mt-1 text-[11.5px] font-bold leading-snug text-[#f3e8ff] sm:text-[12.5px]">
-            邪神のオーラ：2回行動<br />
-            ブレイブ属性がとても効きやすい
+            邪神のオーラ：2回行動
+          </p>
+          <p className="mt-1.5">
+            <span className="font-dot inline-block rounded-full px-2.5 py-0.5 text-[11.5px] font-black text-[#2a1c00] sm:text-[12.5px]"
+              style={{ background: "linear-gradient(180deg,#ffe98a,#f4b92f)", border: "1.5px solid #8a5f08", boxShadow: "0 0 12px rgba(244,201,47,0.55), inset 0 1.5px 0 #fff" }}>
+              弱点：ブレイブ属性がとても効く
+            </span>
           </p>
           <p className="mt-1 hidden text-[11.5px] font-bold leading-snug text-[#c4b5fd] sm:block">
             アジュロラッシュ50×5／たぎる／邪神のおたけび100全体／邪眼250
