@@ -6318,6 +6318,8 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "law" && skillName === "シャンブルズ") return 2;
   if (species === "law-awakened" && skillName === "K・ROOM") return 1;
   if (species === "law-awakened" && skillName === "R・ROOM") return 3;
+  if (species === "lugia" && skillName === "エアロブラスト") return 1;
+  if (species === "lugia" && skillName === "ぼうふう") return 3;
   if (species === "eternatus" && skillName === "ダイマックスほう") return 1;
   if (species === "eternatus" && skillName === "ムゲンビーム") return 3;
   if (species === "machamp-gigantamax" && skillName === "キョダイシンゲキ") return 1;
@@ -9102,7 +9104,7 @@ export function skillScopeMark(skillName: string): "単" | "全" {
 // ほうでん roll over the whole enemy side only on those
 // forms (user-confirmed for the ピジョット line).
 export function skillScopeMarkFor(skillName: string, species?: string): "単" | "全" {
-  if ((species === "megapidgeot" || species === "pidgeot") && skillName === "ぼうふう") return "全";
+  if ((species === "megapidgeot" || species === "pidgeot" || species === "lugia") && skillName === "ぼうふう") return "全";
   if (species === "megaraichuy" && skillName === "ほうでん") return "全";
   if (species === "megavictreebel" && skillName === "ヘドロウェーブ") return "全";
   if (species === "megaglalie" && skillName === "ふぶき") return "全";

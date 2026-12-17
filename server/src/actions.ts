@@ -1616,6 +1616,7 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   if (species === "pica") return "ultra"; // SSR
   if (species === "law" || species === "law-awakened") return "ultra"; // SSR
   if (species === "eternatus" || species === "eternatus-gigantamax") return "splr"; // LR
+  if (species === "lugia") return "legend"; // UR (player spec 2026-12-17)
   const s = strengthScore(c);
   if (c.classId === "item") return s >= 430 ? "sr" : "rare";
   if (s >= 625) return "splr"; // LR

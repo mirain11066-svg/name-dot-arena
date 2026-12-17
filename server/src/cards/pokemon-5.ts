@@ -593,30 +593,37 @@ export function tyranitarCard(name: string): GeneratedCard {
   };
 }
 
-// ルギア (Lugia): element light with a wind sub element, エアロブラスト and サイコキネシス.
+// ルギア (Lugia) (fixed UR, player spec 2026-12-17):
+// せんすいポケモン, ウィンド・ウォータ, HP1050 (pinned),
+// こうげき47, すばやさ48. Ability マルチスケイル: at
+// full HP, damage taken -30% (battle.tsx rikyuDamageMult).
+// エアロブラスト (遠・単・ウィンド, 260) 恐怖30% CT1;
+// ぼうふう (遠・全体・ウィンド, 150) すばやさ-1 30% CT3
+// (game.ts species-keyed CT/scope, battle.tsx riders).
+// Art embedded-art/lugia-art.webp.
 export function lugiaCard(name: string): GeneratedCard {
   return {
-    name,
-    epithet: "海の神",
+    name: "ルギア",
+    epithet: "せんすいポケモン",
     classId: "monster",
-    elementId: "light",
+    elementId: "wind",
     rarity: "sp",
-    hp: 190,
-    atk: 24,
-    intel: 36,
-    def: 32,
-    spd: 30,
+    hp: 1050,
+    atk: 47,
+    intel: 43,
+    def: 40,
+    spd: 48,
     skill1Name: "エアロブラスト",
-    skill1Power: 270,
-    skill1Desc: null,
+    skill1Power: 260,
+    skill1Desc: "空気の渦を放って遠距離から相手1体を攻撃する。命中した相手に30%の確率で恐怖を付与する。使った後は1ターン使えない。",
     skill1Element: "wind",
-    skill2Name: "サイコキネシス",
-    skill2Power: 250,
-    skill2Desc: null,
-    skill2Element: "light",
-    abilityName: null,
-    abilityDesc: null,
-    subElementId: "wind",
+    skill2Name: "ぼうふう",
+    skill2Power: 150,
+    skill2Desc: "羽ばたきで嵐を巻き起こし、遠距離から敵全体を攻撃する。命中した相手のすばやさを30%の確率で1段階低下させる。使った後は3ターン使えない。",
+    skill2Element: "wind",
+    abilityName: "マルチスケイル",
+    abilityDesc: "HPが満タンの時に攻撃を受けた場合、被ダメを30%軽減する。",
+    subElementId: "water",
     appearance: {
       species: "lugia",
       form: "beast",
@@ -624,14 +631,14 @@ export function lugiaCard(name: string): GeneratedCard {
       hairStyle: 0,
       hair: "#eee6cc",
       primary: "#eee6cc",
-      secondary: "#f7f2e2",
-      accent: "#3a6ac4",
+      secondary: "#7fb2d9",
+      accent: "#2a4d8a",
       headgear: "none",
       weapon: "none",
-      back: "none",
-      eye: "#3a6ac4",
+      back: "wings",
+      eye: "#2a4d8a",
     },
-    scene: { bgTop: "#2e2a14", bgBottom: "#100e06", pattern: "rays", effect: "sparkles", effectColor: "#ffe9a8" },
+    scene: { bgTop: "#1d3a5f", bgBottom: "#0a1a30", pattern: "waves", effect: "bubbles", effectColor: "#a8d8f0" },
   };
 }
 
