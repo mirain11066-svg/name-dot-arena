@@ -1725,6 +1725,19 @@ function SummonView({
     }
   }, [phase, summoned, artReady]);
 
+  // nda-gacha-generating-lock-v1 (2026-12-18): while a card is
+  // generating, nothing but Cancel may react. A transparent
+  // full-screen blocker (below) eats every tap/click, and the
+  // top bar / bottom nav go inert so keyboard focus cannot
+  // reach them either.
+  useEffect(() => {
+    if (phase !== "charge" && phase !== "materialize") return;
+    const locked = document.querySelectorAll<HTMLElement>(".rivals-nav, .topbar");
+    locked.forEach((el) => { el.inert = true; });
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    return () => { locked.forEach((el) => { el.inert = false; }); };
+  }, [phase]);
+
   const sePlayedForRef = useRef<number | null>(null);
   useEffect(() => {
     if (phase === "revealed" && summoned && sePlayedForRef.current !== summoned.card.id) {
@@ -1825,6 +1838,11 @@ function SummonView({
 
   return (
     <div className="summon-screen summon-screen--gacha-only relative">
+      {/* nda-gacha-generating-lock-v1: 生成中はキャンセル以外
+          触っても反応しない透明の全画面ブロッカー。 */}
+      {(phase === "charge" || phase === "materialize") && (
+        <div className="gacha-generating-blocker" aria-hidden="true" />
+      )}
       {/* nda-gacha-xshare-popup-v1: 右下ポップアップ。ドパ感で
           「共有してみようか」となる見た目にする。 */}
       {xSharePopup && phase === "idle" && !insertedKind && !ticketCut && (

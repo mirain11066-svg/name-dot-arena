@@ -9913,3 +9913,28 @@ button, a, [role="button"], select, summary, label {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
+
+/* nda-gacha-generating-lock-v1 (2026-12-18): ガチャ生成中は
+   キャンセル以外触っても反応しない。透明ブロッカーが全画面の
+   タップ/クリックを吸い、ステージ自体も操作不可にして
+   「ガチャ中…/キャンセル」の札だけ操作可能に戻す。mainを
+   下部ナビ/上部バーより上へ持ち上げてブロッカーで覆う。 */
+body:has(.gacha-generating-blocker) main {
+  position: relative;
+  z-index: 100 !important;
+}
+.summon-screen > .gacha-generating-blocker {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: transparent;
+  pointer-events: auto;
+  touch-action: none;
+}
+body:has(.gacha-generating-blocker) .summon-stage {
+  z-index: 95 !important;
+  pointer-events: none;
+}
+body:has(.gacha-generating-blocker) .gacha-wait {
+  pointer-events: auto;
+}
