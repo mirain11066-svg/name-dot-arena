@@ -35,12 +35,14 @@ function playerKey(): string {
   }
 }
 
+// Parchment + gold shop signs, matching the bright
+// castle-town / サモン / その他 screens (was navy panels).
 const panelStyle = {
   background:
-    "linear-gradient(180deg, rgba(18,24,54,0.97) 0%, rgba(8,11,28,0.97) 100%)",
-  border: "1px solid #3a4a8f",
+    "radial-gradient(rgba(138,106,36,0.10) 1px, transparent 1.4px) 0 0 / 9px 9px, linear-gradient(180deg, #fffaf0 0%, #f7ead0 58%, #ecd9a8 100%)",
+  border: "2px solid #a87b14",
   boxShadow:
-    "0 12px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(160,190,255,0.25)",
+    "0 3px 0 #6e4f08, 0 12px 28px rgba(74,48,8,0.35), inset 0 1.5px 0 #fff",
 } as const;
 
 type SortKey = "power" | "atk" | "hp" | "spd";
@@ -137,12 +139,12 @@ export function ScoreAttackView({
     >
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="font-dot text-[11px] tracking-[0.35em] text-[#ffd76a]">
+          <p className="font-dot text-[11px] tracking-[0.35em] text-[#7a5200]">
             KOURIN / SCORE ATTACK
           </p>
           <h2
-            className="font-dot text-[26px] leading-tight text-white sm:text-[32px]"
-            style={{ textShadow: "0 3px 0 rgba(0,0,0,0.55), 0 0 20px rgba(255,215,106,0.55)" }}
+            className="font-dot text-[26px] leading-tight text-[#4a3200] sm:text-[32px]"
+            style={{ textShadow: "0 2px 0 #fff, 0 0 18px rgba(255,215,106,0.8)" }}
           >
             降臨
           </h2>
@@ -151,8 +153,8 @@ export function ScoreAttackView({
           type="button"
           onClick={onClose}
           aria-label="スコアアタックを閉じてモード選択に戻る"
-          className="font-dot min-h-[44px] shrink-0 rounded-full px-4 text-[14px] text-[#cfe0ff]"
-          style={{ background: "rgba(10,15,34,0.92)", border: "1px solid #26336b" }}
+          className="font-dot min-h-[44px] shrink-0 rounded-full px-4 text-[14px] font-bold text-[#6b4d12]"
+          style={{ background: "linear-gradient(180deg,#fffaf0,#f3e5bd)", border: "2px solid #b98d2f", boxShadow: "0 2.5px 0 #6e4f08, inset 0 1.5px 0 #fff" }}
         >
           もどる
         </button>
@@ -160,16 +162,16 @@ export function ScoreAttackView({
 
       <div className="mt-3 rounded-2xl px-4 py-3.5" style={panelStyle}>
         <div className="score-rule-row" aria-hidden="true"><span><b>3枚まで</b>味方3体・LR1枚まで</span><span><b>ボス</b>倒れない</span><span><b>3分</b>ダメージ＝スコア</span><span><b>+1分</b>ミッション達成</span></div>
-        <ul className="flex flex-col gap-1.5 text-[14px] leading-relaxed text-[#dbe7ff]">
+        <ul className="flex flex-col gap-1.5 text-[14px] leading-relaxed text-[#4a3a14]">
           <li>
-            ・味方<b className="text-white">3枚まで</b>（LRは<b className="text-white">1枚まで</b>）で、倒れないボス1体に挑むよ。与えたダメージがそのままスコアになるんだ。
+            ・味方<b className="text-[#4a3200]">3枚まで</b>（LRは<b className="text-[#4a3200]">1枚まで</b>）で、倒れないボス1体に挑むよ。与えたダメージがそのままスコアになるんだ。
           </li>
           <li>
-            ・制限時間は<b className="text-white">3分</b>。3ラウンドごとにミッション（回復する／指定ダメージ／弱点を突く／場を変える）が出て、そのラウンドで達成すると<b className="text-[#8df5a8]">1分延長</b>！
+            ・制限時間は<b className="text-[#4a3200]">3分</b>。3ラウンドごとにミッション（回復する／指定ダメージ／弱点を突く／場を変える）が出て、そのラウンドで達成すると<b className="text-[#1e7d32]">1分延長</b>！
           </li>
           <li>・味方のHPが0になるか、時間切れで終了。スコアは週間ランキングに登録されるよ。</li>
-          <li>・今週のボーナス：アイテムを<b className="text-[#8df5a8]">3つまで</b>持ち込んで、3回まで使えるよ。敵はアイテムを使ってこないよ。</li>
-          <li>・ボスは<b className="text-white">2回行動</b>して、わざはランダム。でも<b className="text-[#ffb066]">ブレイブ属性</b>がとても効きやすくて、ブレイブわざのダメージは<b className="text-[#ffb066]">スコア2倍</b>（ブレイブボーナス）になるよ！</li>
+          <li>・今週のボーナス：アイテムを<b className="text-[#1e7d32]">3つまで</b>持ち込んで、3回まで使えるよ。敵はアイテムを使ってこないよ。</li>
+          <li>・ボスは<b className="text-[#4a3200]">2回行動</b>して、わざはランダム。でも<b className="text-[#b45309]">ブレイブ属性</b>がとても効きやすくて、ブレイブわざのダメージは<b className="text-[#b45309]">スコア2倍</b>（ブレイブボーナス）になるよ！</li>
         </ul>
         <div
           className="relative mt-3 overflow-hidden rounded-2xl"
@@ -196,8 +198,8 @@ export function ScoreAttackView({
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <span
-            className="font-dot rounded-full px-3 py-1 text-[13px] text-white"
-            style={{ background: "rgba(56,189,248,0.18)", border: "1px solid #38bdf8" }}
+            className="font-dot rounded-full px-3 py-1 text-[13px] font-bold text-[#5a3d05]"
+            style={{ background: "linear-gradient(180deg,#fffdf2,#ffe9a8)", border: "1.5px solid #b98d2f" }}
             role="status"
           >
             {ranking.isPending
@@ -218,11 +220,11 @@ export function ScoreAttackView({
           </button>
         </div>
         {claimMsg && (
-          <p className="mt-2 text-[13.5px] leading-relaxed text-[#ffe9a8]" role="status" aria-live="polite">
+          <p className="mt-2 text-[13.5px] font-bold leading-relaxed text-[#1e7d32]" role="status" aria-live="polite">
             {claimMsg}
           </p>
         )}
-        <p className="mt-2 text-[12px] leading-relaxed text-[#7d8db0]">
+        <p className="mt-2 text-[12px] leading-relaxed text-[#6b4d12]">
           報酬：参加者全員に特別カード、上位100位に追加の特別カード、1〜3位には特別称号が贈られるよ（週の終わりに集計）。
         </p>
       </div>
@@ -245,7 +247,7 @@ export function ScoreAttackView({
             style={
               tab === t.key
                 ? { background: "linear-gradient(180deg,#ffe98a,#f4b92f)", color: "#2a1c00", border: "1px solid #ffd76a" }
-                : { background: "rgba(16,23,54,0.9)", color: "#cfe0ff", border: "1px solid #26336b" }
+                : { background: "linear-gradient(180deg,#fffaf0,#f3e5bd)", color: "#6b4d12", border: "2px solid #b98d2f", boxShadow: "0 2.5px 0 #6e4f08, inset 0 1.5px 0 #fff" }
             }
           >
             {t.label}
@@ -255,26 +257,26 @@ export function ScoreAttackView({
 
       {tab === "ranking" ? (
         <div className="mt-3 rounded-2xl px-4 py-3.5" style={panelStyle}>
-          <h3 className="font-dot text-[17px] text-white">今週のランキング（上位100位）</h3>
+          <h3 className="font-dot text-[17px] text-[#7a5200]">今週のランキング（上位100位）</h3>
           {ranking.isPending ? (
-            <p className="mt-3 text-[14px] text-[#9fb2d8]" role="status">読み込み中…</p>
+            <p className="mt-3 text-[14px] text-[#6b4d12]" role="status">読み込み中…</p>
           ) : ranking.isError ? (
             <div className="mt-3">
-              <p className="text-[14px] text-[#ffb4b4]" role="alert">
+              <p className="text-[14px] font-bold text-[#b3261e]" role="alert">
                 ランキングを読み込めなかったよ。
               </p>
               <button
                 type="button"
                 onClick={() => void ranking.refetch()}
                 aria-label="ランキングをもう一度読み込む"
-                className="font-dot mt-2 min-h-[44px] rounded-xl px-5 text-[14px] text-[#dbe7ff]"
-                style={{ background: "rgba(16,23,54,0.9)", border: "1px solid #3a4a8f" }}
+                className="font-dot mt-2 min-h-[44px] rounded-xl px-5 text-[14px] font-bold text-[#6b4d12]"
+                style={{ background: "linear-gradient(180deg,#fffaf0,#f3e5bd)", border: "2px solid #b98d2f", boxShadow: "0 2.5px 0 #6e4f08, inset 0 1.5px 0 #fff" }}
               >
                 もう一度読み込む
               </button>
             </div>
           ) : (ranking.data?.top.length ?? 0) === 0 ? (
-            <p className="mt-3 text-[14px] leading-relaxed text-[#9fb2d8]">
+            <p className="mt-3 text-[14px] leading-relaxed text-[#6b4d12]">
               今週はまだ誰も挑戦していないよ。最初の1位を狙おう！
             </p>
           ) : (
@@ -284,29 +286,29 @@ export function ScoreAttackView({
                 return (
                   <li
                     key={row.rank}
-                    className="flex items-center gap-3 border-b border-[#1c2750] py-2 last:border-b-0"
-                    style={mine ? { background: "rgba(255,215,106,0.1)", borderRadius: 8 } : undefined}
+                    className="flex items-center gap-3 border-b border-[#d8b45a] py-2 last:border-b-0"
+                    style={mine ? { background: "rgba(255,215,106,0.35)", borderRadius: 8 } : undefined}
                   >
                     <span
                       className="font-dot w-12 shrink-0 text-center text-[15px] font-bold"
                       style={{
                         color:
                           row.rank === 1
-                            ? "#ffd76a"
+                            ? "#b8860b"
                             : row.rank === 2
-                              ? "#e2e8f0"
+                              ? "#64748b"
                               : row.rank === 3
-                                ? "#f0b27a"
-                                : "#9fb2d8",
+                                ? "#b45309"
+                                : "#8a6d2f",
                       }}
                     >
                       {row.rank}位
                     </span>
-                    <span className="min-w-0 flex-1 truncate text-[14.5px] text-white">
+                    <span className="min-w-0 flex-1 truncate text-[14.5px] font-bold text-[#4a3200]">
                       {row.name}
                       {mine ? "（あなた）" : ""}
                     </span>
-                    <span className="font-dot shrink-0 text-[15px] font-bold text-[#ffd76a]">
+                    <span className="font-dot shrink-0 text-[15px] font-bold text-[#8a5f08]">
                       {row.score.toLocaleString()}
                     </span>
                   </li>
@@ -316,8 +318,8 @@ export function ScoreAttackView({
           )}
           {myRank !== null && myRank > 100 && (
             <p
-              className="font-dot mt-3 rounded-xl px-3.5 py-2.5 text-[14px] text-white"
-              style={{ background: "rgba(255,215,106,0.12)", border: "1px solid #ffd76a" }}
+              className="font-dot mt-3 rounded-xl px-3.5 py-2.5 text-[14px] font-bold text-[#4a3200]"
+              style={{ background: "linear-gradient(180deg,#ffe98a,#f4c92f)", border: "2px solid #a87b14" }}
               role="status"
             >
               あなたの順位：{myRank.toLocaleString()}位（ベスト {(myBest ?? 0).toLocaleString()}）
@@ -328,8 +330,8 @@ export function ScoreAttackView({
         <div className="mt-3">
           {cards.filter((c) => c.classId !== "item").length === 0 ? (
             <div className="rounded-2xl px-4 py-5 text-center" style={panelStyle}>
-              <p className="font-dot text-[16px] text-white">まだカードを持っていないよ</p>
-              <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#9fb2d8]">
+              <p className="font-dot text-[16px] text-[#7a5200]">まだカードを持っていないよ</p>
+              <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#6b4d12]">
                 まずはサモンでカードを手に入れてから挑戦しよう。
               </p>
             </div>
@@ -345,8 +347,8 @@ export function ScoreAttackView({
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="名前で検索"
                   aria-label="カード名で検索"
-                  className="font-dot min-h-[46px] min-w-0 flex-1 rounded-xl px-3.5 text-[15px] text-white outline-none placeholder:text-[#5f6f96]"
-                  style={{ background: "rgba(8,12,30,0.92)", border: "1px solid #3a4a8f" }}
+                  className="font-dot min-h-[46px] min-w-0 flex-1 rounded-xl px-3.5 text-[15px] text-[#3a2c08] outline-none placeholder:text-[#9a7b3a]"
+                  style={{ background: "linear-gradient(180deg,#fffdf2,#fff6dd)", border: "2px solid #b98d2f", boxShadow: "inset 0 2px 6px rgba(138,106,36,0.22)", caretColor: "#b96f06" }}
                 />
                 <div className="flex gap-1.5" role="group" aria-label="並び替え">
                   {(
@@ -366,8 +368,8 @@ export function ScoreAttackView({
                       className="font-dot min-h-[46px] rounded-xl px-3 text-[13px]"
                       style={
                         sort === o.key
-                          ? { background: "linear-gradient(180deg,#7dd3fc,#0284c7)", color: "#fff", border: "1px solid #7dd3fc" }
-                          : { background: "rgba(16,23,54,0.9)", color: "#cfe0ff", border: "1px solid #26336b" }
+                          ? { background: "linear-gradient(180deg,#ffe98a,#f4c92f 58%,#e8a91c)", color: "#4a3200", border: "2px solid #8a5f08", boxShadow: "0 2.5px 0 #6e4f08, inset 0 1.5px 0 #fff" }
+                          : { background: "linear-gradient(180deg,#fffaf0,#f3e5bd)", color: "#6b4d12", border: "2px solid #b98d2f", boxShadow: "0 2.5px 0 #6e4f08, inset 0 1.5px 0 #fff" }
                       }
                     >
                       {o.label}
@@ -381,23 +383,23 @@ export function ScoreAttackView({
                   className="mt-3 rounded-2xl px-4 py-3.5"
                   style={{
                     ...panelStyle,
-                    border: "1.5px solid #ffd76a",
-                    boxShadow: "0 0 22px rgba(255,215,106,0.35)",
+                    border: "2.5px solid #e8a91c",
+                    boxShadow: "0 3px 0 #6e4f08, 0 0 22px rgba(255,215,106,0.65), inset 0 1.5px 0 #fff",
                   }}
                 >
-                  <p className="font-dot text-[16px] text-white">
+                  <p className="font-dot text-[16px] text-[#4a3200]">
                     出撃（{pickedCards.length}/3・LRは1枚まで）：
                     {pickedCards.map((c) => (
                       <span key={c.id} className="ml-2">
                         {c.epithet} {c.name}
-                        <span className="ml-1 text-[13px] text-[#ffd76a]">
+                        <span className="ml-1 text-[13px] font-bold text-[#b8860b]">
                           {RARITY_LABEL[c.rarity] ?? c.rarity}
                         </span>
                       </span>
                     ))}
                   </p>
                   {pickedCards.map((c) => (
-                    <p key={c.id} className="mt-1 text-[13px] leading-relaxed text-[#9fb2d8]">
+                    <p key={c.id} className="mt-1 text-[13px] leading-relaxed text-[#6b4d12]">
                       {c.name}：HP{c.hp}・こうげき{c.atk}・すばやさ{c.spd}／
                       {c.skill1Name} {skillPowerLabel(c.skill1Name, c.skill1Power, c.appearance.species ?? undefined)}・
                       {c.skill2Name} {skillPowerLabel(c.skill2Name, c.skill2Power, c.appearance.species ?? undefined)}
@@ -405,7 +407,7 @@ export function ScoreAttackView({
                   ))}
                   {cards.some((c) => c.classId === "item") ? (
                     <div className="mt-3">
-                      <p className="font-dot text-[13.5px] text-[#ffe9a8]">
+                      <p className="font-dot text-[13.5px] font-bold text-[#7a5200]">
                         ボーナス：アイテムを3つまで持ち込めるよ（{pickedItemIds.length}/3）
                       </p>
                       <div className="mt-2 flex flex-wrap gap-1.5">
@@ -428,7 +430,7 @@ export function ScoreAttackView({
                                 style={
                                   on
                                     ? { background: "linear-gradient(180deg,#ffe98a,#f4b92f)", color: "#2a1c00", border: "1px solid #ffd76a" }
-                                    : { background: "rgba(16,23,54,0.9)", color: "#cfe0ff", border: "1px solid #3a4a8f" }
+                                    : { background: "linear-gradient(180deg,#fffaf0,#f3e5bd)", color: "#6b4d12", border: "2px solid #b98d2f", boxShadow: "0 2.5px 0 #6e4f08, inset 0 1.5px 0 #fff" }
                                 }
                               >
                                 {c.name}
@@ -438,7 +440,7 @@ export function ScoreAttackView({
                       </div>
                     </div>
                   ) : (
-                    <p className="mt-3 text-[13px] text-[#9fb2d8]">
+                    <p className="mt-3 text-[13px] text-[#6b4d12]">
                       ボーナスでアイテムを3つまで持ち込めるけど、まだアイテムを持っていないよ。
                     </p>
                   )}
@@ -455,7 +457,7 @@ export function ScoreAttackView({
               )}
 
               {monsters.length === 0 ? (
-                <p className="mt-4 text-center text-[14px] text-[#9fb2d8]">
+                <p className="mt-4 text-center text-[14px] text-[#6b4d12]">
                   「{search}」に合うカードはないよ。
                 </p>
               ) : (
@@ -482,8 +484,8 @@ export function ScoreAttackView({
                           className="relative block w-full overflow-hidden rounded-2xl"
                           style={{
                             aspectRatio: "5 / 7",
-                            background: `linear-gradient(180deg, ${color}55, rgba(8,12,30,0.95))`,
-                            border: `1.5px solid ${selected ? "#ffd76a" : "#26336b"}`,
+                            background: `linear-gradient(180deg, ${color}55, #f7ead0)`,
+                            border: `2px solid ${selected ? "#e8a91c" : "#b98d2f"}`,
                           }}
                         >
                           {card.artUrl ? (
@@ -496,7 +498,7 @@ export function ScoreAttackView({
                               loading="lazy"
                             />
                           ) : (
-                            <span aria-hidden="true" className="font-dot absolute inset-0 flex items-center justify-center text-[30px] text-white/70">
+                            <span aria-hidden="true" className="font-dot absolute inset-0 flex items-center justify-center text-[30px] text-[#8a6d2f]">
                               {card.name.slice(0, 1)}
                             </span>
                           )}
@@ -516,20 +518,20 @@ export function ScoreAttackView({
                             {card.name}
                           </span>
                         </span>
-                        <span className="mt-1 block text-center text-[11px] leading-snug text-[#9fb2d8]">
+                        <span className="mt-1 block rounded-lg bg-[#fff6dd]/85 px-1 py-1 text-center text-[11px] leading-snug text-[#4a3a14]">
                           <span
-                            className="font-dot inline-block rounded-full px-1.5 py-px text-[10.5px] font-bold text-white"
-                            style={{ background: `${color}33`, border: `1px solid ${color}` }}
+                            className="font-dot inline-block rounded-full px-1.5 py-px text-[10.5px] font-bold text-[#3a2c08]"
+                            style={{ background: `${color}40`, border: `1px solid ${color}` }}
                           >
                             {ELEMENT_NAMES[card.elementId] ?? card.elementId}
                           </span>{" "}
                           HP{card.hp}・攻{card.atk}・速{card.spd}
                           <br />
-                          <span style={{ color: isHealSkill(card.skill1Name) ? "#a3e635" : "#fb923c" }}>
+                          <span style={{ color: isHealSkill(card.skill1Name) ? "#4d7c0f" : "#c2410c" }}>
                             {card.skill1Name} {skillPowerLabel(card.skill1Name, card.skill1Power, species)} {skillMarkTextFor(card.skill1Name, species)}
                           </span>
                           <br />
-                          <span style={{ color: isHealSkill(card.skill2Name) ? "#a3e635" : "#fb923c" }}>
+                          <span style={{ color: isHealSkill(card.skill2Name) ? "#4d7c0f" : "#c2410c" }}>
                             {card.skill2Name} {skillPowerLabel(card.skill2Name, card.skill2Power, species)} {skillMarkTextFor(card.skill2Name, species)}
                           </span>
                         </span>
