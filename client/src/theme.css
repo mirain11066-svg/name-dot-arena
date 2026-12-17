@@ -6963,3 +6963,109 @@ html, body {
 @media (prefers-reduced-motion: reduce) {
   .type-chart-panel button { transition: none !important; }
 }
+
+/* ===== バトルタブ一画面化＋上部バー羊皮紙統一 (2026-12-17) =====
+   実機スクショで降臨ボタンと青リボンが下部ナビに見切れ、
+   中央アーチだけ巨大で余白が空虚、上部バーと左バナーが
+   黒地で浮いていた。高さを dvh 基準で上部バー〜下部ナビの
+   間に確実に収め、アーチ・扉・盾・星・リボンの比を整え、
+   黒/紺プレートを羊皮紙＋金に統一する。 */
+.topbar-plate {
+  background: linear-gradient(180deg, #fffdf2, #f6e7c2 55%, #e6cf96) !important;
+  border: 2.5px solid #b98d2f !important;
+  border-radius: 12px !important;
+  clip-path: none !important;
+  box-shadow: 0 4px 10px rgba(80,55,0,.35), inset 0 2px 0 #fff, inset 0 -3px 6px rgba(140,100,20,.35) !important;
+  color: #3a2c08 !important;
+}
+.topbar-plate span { color: #5a3d05 !important; text-shadow: 0 1px 0 #fff !important; }
+.topbar-orb {
+  background: radial-gradient(circle at 35% 30%, #fffdf2, #f0dcab 62%, #d9b96a) !important;
+  border: 3px solid #b98d2f !important;
+  box-shadow: 0 4px 10px rgba(80,55,0,.4), inset 0 2px 0 #fff !important;
+}
+.topbar-orb span { color: #7a5a10 !important; text-shadow: 0 1px 0 #fff !important; }
+.topbar-orb::after { border-color: rgba(168,123,20,.65) !important; }
+
+/* ホーム全体: 上部バー(約58px)〜下部ナビ(64px+shell)の間に収める */
+.rivals-home {
+  height: calc(100dvh - 134px - var(--shell-bottom, 0px)) !important;
+  min-height: 0; padding-top: 2px; padding-bottom: 6px; box-sizing: border-box;
+}
+.rivals-home .rivals-friend-btn { min-height: 38px; padding: 4px 18px; font-size: 15px; }
+.rivals-home-grid {
+  flex: 1 1 auto; min-height: 0; align-items: stretch;
+  gap: clamp(10px, 2dvh, 18px); padding-bottom: 2px;
+}
+.rivals-home-left, .rivals-home-right {
+  justify-content: center; gap: clamp(8px, 1.6dvh, 14px); min-height: 0;
+}
+/* 左右ボタン: 高さ・間隔・整列を揃える */
+.rivals-oval {
+  height: clamp(56px, 10.5dvh, 74px); min-height: 0; flex: none;
+  padding: 6px 42px 6px 10px; gap: 12px;
+}
+.rivals-oval-icon {
+  width: clamp(42px, 7.6dvh, 56px); height: clamp(42px, 7.6dvh, 56px);
+  font-size: clamp(19px, 3.4dvh, 25px); margin-left: 0;
+}
+.rivals-oval-label { font-size: clamp(18px, 3.4dvh, 26px); }
+.rivals-oval-sub { font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 左バナー: 黒地 → 羊皮紙の看板（深紅インク＋金縁） */
+.rivals-banner {
+  flex: none; padding: clamp(7px, 1.4dvh, 11px) 16px;
+  background:
+    radial-gradient(rgba(138,106,36,.10) 1px, transparent 1.4px) 0 0 / 11px 11px,
+    linear-gradient(180deg, #fffaf0, #f7ead0 58%, #ecd9a8);
+  border: 3px solid #b98d2f; color: #3a2c08;
+  box-shadow: 0 3px 0 rgba(110,79,8,.85), 0 10px 20px rgba(74,48,8,.35), inset 0 2px 0 #fff;
+}
+.rivals-banner::before { border-color: rgba(168,123,20,.5); }
+.rivals-banner-kicker { color: #a83226; }
+.rivals-banner-main { color: #7c1d10; text-shadow: 0 1px 0 #fff; font-size: clamp(16px, 3dvh, 22px); white-space: nowrap; }
+.rivals-banner-dots { color: #b98d2f; }
+/* ID: 羊皮紙プレートで確実に読める濃さに */
+.rivals-home-id {
+  background: rgba(255,250,240,.94); border: 1.5px solid rgba(168,123,20,.65);
+  box-shadow: 0 3px 8px rgba(74,48,8,.3), inset 0 1px 0 #fff;
+}
+/* 中央アーチ: 画面高に連動して縮み、扉を大きく余白を詰める */
+.rivals-arch {
+  align-self: center;
+  width: min(470px, 100%, calc((100dvh - 270px) * 1.02));
+  padding: clamp(20px, 3.6dvh, 32px) 20px clamp(12px, 2dvh, 18px);
+}
+.rivals-arch-crest { width: clamp(44px, 7dvh, 56px); height: clamp(44px, 7dvh, 56px); top: -20px; font-size: clamp(24px, 4dvh, 30px); }
+.rivals-arch-door { width: 56%; aspect-ratio: 4 / 4.55; padding: 10px; }
+.rivals-shield { padding: clamp(8px, 1.6dvh, 14px) 18px clamp(14px, 2.6dvh, 22px); }
+.rivals-shield-wings { font-size: 12px; }
+.rivals-shield-rank { font-size: 13px; }
+.rivals-shield-num { font-size: clamp(36px, 6.6dvh, 56px); }
+.rivals-shield-tier { font-size: 14px; }
+.rivals-arch-stars { margin-top: clamp(4px, 1dvh, 8px); font-size: 15px; }
+.rivals-ribbon { margin-top: 5px; padding: 5px 40px; font-size: clamp(19px, 3.6dvh, 29px); white-space: nowrap; }
+.rivals-arch-label { margin-top: clamp(5px, 1.2dvh, 10px); font-size: clamp(22px, 4.2dvh, 33px); line-height: 1.15; }
+.rivals-arch-sub { font-size: 12px; white-space: nowrap; }
+/* スマホ: 左右モードを2列にして全て一画面に */
+@media (max-width: 899px) {
+  .rivals-home { height: calc(100dvh - 128px - var(--shell-bottom, 0px)) !important; }
+  .rivals-home-grid { overflow: visible; gap: 8px; }
+  .rivals-arch { width: min(320px, 92vw, calc((100dvh - 520px) * 1.05)); padding: 18px 14px 8px; }
+  .rivals-arch-sub { display: none; }
+  .rivals-arch-stars { font-size: 13px; }
+  .rivals-arch-door { width: 54%; }
+  .rivals-home-left, .rivals-home-right {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: center;
+  }
+  .rivals-banner { grid-column: 1 / -1; padding: 6px 14px; }
+  .rivals-banner-main { font-size: 16px; }
+  .rivals-banner-dots { display: none; }
+  .rivals-home-id { grid-column: 1 / -1; justify-self: center; }
+  .rivals-oval { height: 50px; padding: 4px 26px 4px 7px; gap: 8px; border-width: 3px; }
+  .rivals-oval::after { right: 9px; font-size: 24px; }
+  .rivals-oval-icon { width: 38px; height: 38px; font-size: 17px; }
+  .rivals-oval-label { font-size: 15.5px; white-space: nowrap; }
+  .rivals-oval-sub { font-size: 9.5px; }
+  .rivals-ribbon { padding: 4px 32px; font-size: clamp(17px, 5vw, 24px); }
+  .rivals-arch-label { font-size: clamp(20px, 6vw, 28px); }
+}
