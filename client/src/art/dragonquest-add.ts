@@ -93,6 +93,7 @@ import vearnArt from "../assets/vearn-art.webp";
 import zaboeraArt from "../assets/zaboera-art.webp";
 import flazzardArt from "../assets/flazzard-art.webp";
 import leonaArt from "../assets/leona-art.webp";
+import luidaArt from "../assets/luida-art.webp";
 
 export const ART: Record<string, { src: string; objectPosition: string }> = {
   hargon: { src: hargonArt, objectPosition: "50% 50%" },
@@ -187,4 +188,5 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   zaboera: { src: zaboeraArt, objectPosition: "50% 50%" },
   flazzard: { src: flazzardArt, objectPosition: "50% 50%" },
   leona: { src: leonaArt, objectPosition: "50% 50%" },
+  luida: { src: luidaArt, objectPosition: "50% 42%" },
 };

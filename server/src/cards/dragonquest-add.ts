@@ -420,6 +420,18 @@ export const FLAZZARD_NAMES = ["フレイザード", "Flazzard"];
 export function flazzardCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "氷炎将軍", classId: "monster", elementId: "flame", subElementId: "ice", hp: 178, atk: 33, spd: 29, form: "humanoid", species: "flazzard", skin: "#ffe0d0", hair: "#e8542a", primary: "#e8542a", secondary: "#ffffff", accent: "#e8542a", s1: ["弾岩爆花掌", 270, "flame"], s2: ["氷結", 250, "ice"] });
 }
+// ルイーダ (fixed SR, player spec 2026-12-17): 酒場の女主人,
+// ラブリー・ノーン, HP880 (pinned), こうげき32, すばやさ38.
+// 仲間集め: round end heals the lowest-HP ally 5% of its max HP
+// (battle.tsx round-end). 酒場の料理: single heal exactly 250 +
+// clears one status (game.ts isHealSkill, battle.tsx useSuture).
+// 酒場の応援: power- whole-side support, atk+spd +1 stage, CT2
+// (game.ts CT/scope, battle.tsx useLuidaSupport).
+// Art embedded-art/luida-art.webp.
+export const LUIDA_NAMES = ["ルイーダ", "るいーだ", "Luida", "ルイーダの酒場"];
+export function luidaCard(name: string): GeneratedCard {
+  return extraFixedCard("ルイーダ", { epithet: "酒場の女主人", classId: "priest", elementId: "lovely", subElementId: "normal", hp: 880, atk: 32, spd: 38, form: "humanoid", species: "luida", skin: "#ffe0d0", hair: "#4a7fd9", primary: "#c62b3a", secondary: "#ffffff", accent: "#d4a017", s1: ["酒場の料理", 250, "lovely"], d1: "温かい料理で味方1体をもてなす単体回復。回復量は威力と同じで、状態異常も1つ解除する。", s2: ["酒場の応援", 0, "normal"], d2: "冒険者たちを送り出すように応援する。味方全体のこうげきとすばやさを1段階上昇させる。使った後は2ターン使えない。", ab: ["仲間集め", "ターン終了時、HPが最も低い味方のHPを最大HPの5%回復する。"] });
+}
 export const LEONA_NAMES = ["レオナ", "Leona"];
 export function leonaCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "パプニカ王女", classId: "mage", elementId: "light", subElementId: "lovely", hp: 155, atk: 27, spd: 27, form: "humanoid", species: "leona", skin: "#ffe0d0", hair: "#f6e3c0", primary: "#ffffff", secondary: "#ffffff", accent: "#ffffff", s1: ["ベホマ", 60, "light"], s2: ["メラミ", 240, "flame"] });
