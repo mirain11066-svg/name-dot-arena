@@ -20,6 +20,7 @@ export function MissionsView() {
   const [kind, setKind] = useState<"daily" | "main">("daily");
   const [notice, setNotice] = useState<string | null>(null);
   const [gotCard, setGotCard] = useState<Card | null>(null);
+  const [bulkBusy, setBulkBusy] = useState(false);
   const queryClient = useQueryClient();
   const query = useQuery({
     queryKey: ["missions"],
@@ -54,9 +55,44 @@ export function MissionsView() {
     );
   const claimable = (k: "daily" | "main") =>
     (query.data?.missions ?? []).filter((m) => m.kind === k && m.claimable).length;
+  // nda-mission-bulk-claim-v1 (2026-12-18): 受け取れる分が
+  // 2件以上あるとき「まとめて受け取る」で1タップ一括受取。
+  const bulkList = missions.filter((m) => m.claimable && !m.claimed);
+  const bulkClaim = async () => {
+    if (bulkBusy || claim.isPending || bulkList.length < 2) return;
+    setBulkBusy(true);
+    let done = 0;
+    let cp = 0;
+    try {
+      for (const m of bulkList) {
+        const res = await api.claimMission({ missionId: m.id });
+        done += 1;
+        cp += res.cpGained ?? 0;
+        if (res.card && !res.alreadyOwned) setGotCard(res.card as Card);
+      }
+      setNotice(
+        cp > 0
+          ? `${done}件まとめてゲット！CP${cp}もゲット！`
+          : `${done}件まとめてゲット！`,
+      );
+    } catch (e) {
+      setNotice(
+        done > 0
+          ? `${done}件受け取った。残りは受け取れなかった`
+          : e instanceof Error
+            ? e.message
+            : "受け取れなかった",
+      );
+    } finally {
+      setBulkBusy(false);
+      void queryClient.invalidateQueries({ queryKey: ["missions"] });
+      void queryClient.invalidateQueries({ queryKey: ["profile"] });
+      void queryClient.invalidateQueries({ queryKey: ["cards"] });
+    }
+  };
 
   return (
-    <div className="nda-mission-v1 nda-mission-sort-v1 nda-mission-claim-glow-v1 mx-auto w-full max-w-2xl px-4 pb-6 pt-2">
+    <div className="nda-mission-v1 nda-mission-sort-v1 nda-mission-claim-glow-v1 nda-mission-bulk-claim-v1 mx-auto w-full max-w-2xl px-4 pb-6 pt-2">
       <h2 className="font-dot other-heading">ミッション</h2>
       <div className="mt-3 grid grid-cols-2 gap-2" role="tablist" aria-label="ミッションの種類">
         {(
@@ -101,6 +137,23 @@ export function MissionsView() {
         <div className="mx-auto mt-3 w-[220px]">
           <CardView tight fighter={gotCard} wins={gotCard.wins} losses={gotCard.losses} />
         </div>
+      )}
+
+      {bulkList.length >= 2 && (
+        <button
+          type="button"
+          disabled={bulkBusy || claim.isPending}
+          aria-busy={bulkBusy}
+          onClick={() => void bulkClaim()}
+          className="font-dot mt-3 min-h-[52px] w-full rounded-2xl text-[18px] text-[#5a3a00] transition-transform duration-100 active:translate-y-[2px] disabled:opacity-60 motion-safe:animate-pulse"
+          style={{
+            background: "linear-gradient(180deg,#ffe27a,#f5b81e)",
+            border: "2.5px solid #a87b14",
+            boxShadow: "0 4px 0 #6e4f08, 0 0 20px rgba(245,184,30,0.85), inset 0 1.5px 0 #fff",
+          }}
+        >
+          {bulkBusy ? "受け取り中…" : `まとめて受け取る（${bulkList.length}件）`}
+        </button>
       )}
 
       <div className="mt-3 flex flex-col gap-2">
@@ -175,7 +228,7 @@ export function MissionsView() {
             ) : (
               <button
                 type="button"
-                disabled={!m.claimable || claim.isPending}
+                disabled={!m.claimable || claim.isPending || bulkBusy}
                 aria-busy={claim.isPending && claim.variables === m.id}
                 onClick={() => claim.mutate(m.id)}
                 className={`font-dot min-h-[44px] shrink-0 rounded-xl px-4 py-2.5 text-[15px] transition-transform duration-100 active:translate-y-[2px] disabled:opacity-45${m.claimable ? " motion-safe:animate-pulse" : ""}`}
