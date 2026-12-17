@@ -65,6 +65,16 @@ export function ScoreAttackView({
   const [sort, setSort] = useState<SortKey>("power");
   const [tab, setTab] = useState<"pick" | "ranking">("pick");
   const [claimMsg, setClaimMsg] = useState<string | null>(null);
+  // 降臨でもデッキを選べる (2026-12-17): picking a saved
+  // deck fills the 3-card + item slots below; manual card
+  // taps afterwards clear the deck highlight.
+  const [pickedDeckId, setPickedDeckId] = useState<number | null>(null);
+  const [deckMsg, setDeckMsg] = useState<string | null>(null);
+  const decksQuery = useQuery({
+    queryKey: ["decks"],
+    queryFn: () => api.listDecks({}),
+  });
+  const savedDecks = decksQuery.data?.decks ?? [];
 
   const ranking = useQuery({
     queryKey: ["scoreAttack", playerKey()],
@@ -116,7 +126,51 @@ export function ScoreAttackView({
     .map((id) => cards.find((c) => c.id === id))
     .filter((c): c is Card => c != null);
   const picked = pickedCards[0] ?? null;
+  // Apply a saved deck under 降臨 rules: up to 3 monsters,
+  // LR (splr) at most one, bonus items up to 3. Anything
+  // that does not fit is trimmed and explained, never
+  // silently dropped; an unusable deck changes nothing.
+  const applyDeck = (deck: (typeof savedDecks)[number]) => {
+    const byId = new Map(cards.map((c) => [c.id, c] as const));
+    const notes: string[] = [];
+    const members = deck.cardIds
+      .map((id) => byId.get(id))
+      .filter((c): c is Card => c != null && c.classId !== "item");
+    if (members.length < deck.cardIds.length)
+      notes.push("持っていないカードは外したよ");
+    const chosen: Card[] = [];
+    let lrUsed = false;
+    for (const c of members) {
+      if (chosen.length >= 3) {
+        notes.push("降臨は3枚までだから、4枚目以降は外したよ");
+        break;
+      }
+      if (c.rarity === "splr" && lrUsed) {
+        notes.push(`LRは1枚までだから「${c.name}」は外したよ`);
+        continue;
+      }
+      if (c.rarity === "splr") lrUsed = true;
+      chosen.push(c);
+    }
+    if (chosen.length === 0) {
+      setDeckMsg(`「${deck.name}」は出撃できるカードがないから使えないよ。デッキ編成でカードを入れてね。`);
+      return;
+    }
+    const items = deck.itemIds
+      .map((id) => byId.get(id))
+      .filter((c): c is Card => c != null && c.classId === "item")
+      .slice(0, 3);
+    if (items.length < deck.itemIds.length)
+      notes.push("持ち込めないアイテムは外したよ");
+    setPickedIds(chosen.map((c) => c.id));
+    setPickedItemIds(items.map((c) => c.id));
+    setPickedDeckId(deck.id);
+    setDeckMsg(
+      `「${deck.name}」で出撃準備OK！${notes.length ? `（${notes.join("／")}）` : ""}下でカードやアイテムを足したり外したりもできるよ。`,
+    );
+  };
   const togglePicked = (card: Card) => {
+    setPickedDeckId(null);
     setPickedIds((prev) => {
       if (prev.includes(card.id)) return prev.filter((id) => id !== card.id);
       if (prev.length >= 3) return prev;
@@ -337,6 +391,72 @@ export function ScoreAttackView({
             </div>
           ) : (
             <>
+              <div className="mb-3 rounded-2xl px-4 py-3.5" style={panelStyle}>
+                <p className="font-dot text-[15px] font-bold text-[#4a3200]">
+                  デッキで出撃
+                  <span className="ml-2 text-[12px] font-normal text-[#6b4d12]">
+                    保存したデッキをそのまま持ち込めるよ（3枚・LR1枚まで・アイテム3つまで）
+                  </span>
+                </p>
+                {decksQuery.isPending ? (
+                  <p className="mt-2 text-[13.5px] text-[#6b4d12]" role="status">デッキを読み込み中…</p>
+                ) : savedDecks.length === 0 ? (
+                  <p className="mt-2 text-[13.5px] leading-relaxed text-[#6b4d12]">
+                    まだデッキがないよ。「カード」タブのデッキ編成で作ると、ここから選べるようになるよ。下から1枚ずつ選んでもOK！
+                  </p>
+                ) : (
+                  <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
+                    {savedDecks.map((deck) => {
+                      const byId = new Map(cards.map((c) => [c.id, c] as const));
+                      const members = deck.cardIds
+                        .map((id) => byId.get(id))
+                        .filter((c): c is Card => c != null && c.classId !== "item");
+                      const lrCount = members.filter((c) => c.rarity === "splr").length;
+                      const usable = members.length > 0;
+                      const on = pickedDeckId === deck.id;
+                      return (
+                        <button
+                          key={deck.id}
+                          type="button"
+                          disabled={!usable}
+                          onClick={() => applyDeck(deck)}
+                          aria-pressed={on}
+                          aria-label={
+                            usable
+                              ? `デッキ「${deck.name}」で出撃する。${members.map((c) => c.name).join("、")}`
+                              : `デッキ「${deck.name}」は出撃できるカードがない`
+                          }
+                          className="font-dot min-h-[52px] rounded-xl px-3.5 py-2 text-left disabled:opacity-50"
+                          style={
+                            on
+                              ? { background: "linear-gradient(180deg,#ffe98a,#f4b92f)", color: "#2a1c00", border: "2px solid #8a5f08", boxShadow: "0 2.5px 0 #6e4f08, 0 0 18px rgba(255,215,106,0.7), inset 0 1.5px 0 #fff" }
+                              : { background: "linear-gradient(180deg,#fffaf0,#f3e5bd)", color: "#6b4d12", border: "2px solid #b98d2f", boxShadow: "0 2.5px 0 #6e4f08, inset 0 1.5px 0 #fff" }
+                          }
+                        >
+                          <span className="block truncate text-[15px] font-bold">
+                            {deck.name}
+                            <span className="ml-2 text-[12px] font-normal">
+                              {members.length}/3枚
+                              {deck.itemIds.length > 0 ? `・アイテム${Math.min(deck.itemIds.length, 3)}` : ""}
+                            </span>
+                          </span>
+                          <span className="block truncate text-[12px] leading-relaxed opacity-90">
+                            {usable
+                              ? members.map((c) => c.name).join("・")
+                              : "カードが入っていないよ"}
+                            {lrCount > 1 ? "（LR2枚以上：選ぶと1枚に調整）" : ""}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+                {deckMsg && (
+                  <p className="mt-2 text-[13.5px] font-bold leading-relaxed text-[#1e7d32]" role="status" aria-live="polite">
+                    {deckMsg}
+                  </p>
+                )}
+              </div>
               <div className="flex flex-wrap items-center gap-2">
                 <label className="sr-only" htmlFor="score-card-search">
                   カード名で検索
