@@ -27,7 +27,6 @@ import takadaThemeUrl from "./assets/takada-theme.mp3";
 import menuBgmUrl from "./assets/menu-bgm.mp3";
 import { LoopPlayer, audioCtx, evictAudioBuffer, installAudioUnlock, playCoinFanfare, playCoinTick, seBus } from "./audio";
 import navSummonIcon from "./assets/nav-summon-icon.webp";
-import magicGachaArt from "./assets/magic-gacha-art.webp";
 import castleTownBg from "./assets/castle-town-bg.webp";
 import navCardIcon from "./assets/nav-card-icon.webp";
 import navBattleIcon from "./assets/nav-battle-icon.webp";
@@ -1115,7 +1114,109 @@ function SummonView({
     name: string;
     candidates: { name: string; work: string }[];
   } | null>(null);
-  const [summonPress, setSummonPress] = useState(false);
+  // Platinum ticket handwriting summon (2026-12-17): write the
+  // name on the ticket by finger/mouse, OCR reads it, then drag
+  // & drop the ticket onto the upper (monster) or lower (item)
+  // tier of the gacha machine to pull.
+  const handCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const drawingRef = useRef(false);
+  const hasInkRef = useRef(false);
+  const ocrTimerRef = useRef<number | null>(null);
+  const [ocrBusy, setOcrBusy] = useState(false);
+  const [ticketDrag, setTicketDrag] = useState<{ x: number; y: number; active: boolean; target: "monster" | "item" | null }>({ x: 0, y: 0, active: false, target: null });
+  const ticketDragRef = useRef<{ startX: number; startY: number; pointerId: number } | null>(null);
+  const tierMonsterRef = useRef<HTMLDivElement | null>(null);
+  const tierItemRef = useRef<HTMLDivElement | null>(null);
+  const kindRef = useRef<"monster" | "item">("monster");
+
+  function handPos(e: React.PointerEvent<HTMLCanvasElement>) {
+    const c = handCanvasRef.current!;
+    const r = c.getBoundingClientRect();
+    return { x: ((e.clientX - r.left) / r.width) * c.width, y: ((e.clientY - r.top) / r.height) * c.height };
+  }
+  function handStart(e: React.PointerEvent<HTMLCanvasElement>) {
+    e.preventDefault();
+    (e.target as HTMLElement).setPointerCapture(e.pointerId);
+    drawingRef.current = true;
+    const g = handCanvasRef.current?.getContext("2d");
+    if (!g) return;
+    const { x, y } = handPos(e);
+    g.strokeStyle = "#241a4d"; g.lineWidth = 9; g.lineCap = "round"; g.lineJoin = "round";
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + 0.1, y + 0.1); g.stroke();
+    hasInkRef.current = true;
+  }
+  function handMove(e: React.PointerEvent<HTMLCanvasElement>) {
+    if (!drawingRef.current) return;
+    const g = handCanvasRef.current?.getContext("2d");
+    if (!g) return;
+    const { x, y } = handPos(e);
+    g.lineTo(x, y); g.stroke();
+  }
+  function handEnd() {
+    if (!drawingRef.current) return;
+    drawingRef.current = false;
+    if (ocrTimerRef.current != null) window.clearTimeout(ocrTimerRef.current);
+    ocrTimerRef.current = window.setTimeout(() => void recognizeTicket(), 800);
+  }
+  function clearTicket() {
+    const c = handCanvasRef.current;
+    c?.getContext("2d")?.clearRect(0, 0, c.width, c.height);
+    hasInkRef.current = false;
+    setName(""); setNameError(null);
+  }
+  async function recognizeTicket() {
+    const c = handCanvasRef.current;
+    if (!c || !hasInkRef.current || ocrBusy) return;
+    setOcrBusy(true);
+    try {
+      const w = window as unknown as { Tesseract?: { recognize: (img: HTMLCanvasElement, lang: string) => Promise<{ data: { text: string } }> } };
+      if (!w.Tesseract) {
+        await new Promise<void>((resolve, reject) => {
+          const sc = document.createElement("script");
+          sc.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+          sc.onload = () => resolve(); sc.onerror = () => reject(new Error("ocr load"));
+          document.head.appendChild(sc);
+        });
+      }
+      // OCR on white backing for contrast.
+      const tmp = document.createElement("canvas");
+      tmp.width = c.width; tmp.height = c.height;
+      const g = tmp.getContext("2d")!;
+      g.fillStyle = "#ffffff"; g.fillRect(0, 0, tmp.width, tmp.height);
+      g.drawImage(c, 0, 0);
+      const res = await w.Tesseract!.recognize(tmp, "jpn+eng");
+      const text = res.data.text.replace(/[\s　]+/g, "").replace(/[^\p{L}\p{N}ー・]/gu, "").slice(0, 24);
+      if (text) { setName(text); setNameError(null); }
+      else setNameError("読み取れなかった。大きく書いてね");
+    } catch {
+      setNameError("読み取れなかった。下の欄に名前を入れてね");
+    } finally { setOcrBusy(false); }
+  }
+  function ticketDragStart(e: React.PointerEvent<HTMLElement>) {
+    if (phase !== "idle") return;
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    ticketDragRef.current = { startX: e.clientX, startY: e.clientY, pointerId: e.pointerId };
+    setTicketDrag({ x: 0, y: 0, active: true, target: null });
+  }
+  function ticketDragMove(e: React.PointerEvent<HTMLElement>) {
+    const d = ticketDragRef.current;
+    if (!d || d.pointerId !== e.pointerId) return;
+    const inside = (el: HTMLDivElement | null) => {
+      if (!el) return false;
+      const r = el.getBoundingClientRect();
+      return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    };
+    const target = inside(tierMonsterRef.current) ? "monster" : inside(tierItemRef.current) ? "item" : null;
+    setTicketDrag({ x: e.clientX - d.startX, y: e.clientY - d.startY, active: true, target });
+  }
+  function ticketDragEnd(e: React.PointerEvent<HTMLElement>) {
+    const d = ticketDragRef.current;
+    if (!d || d.pointerId !== e.pointerId) return;
+    ticketDragRef.current = null;
+    const target = ticketDrag.target;
+    setTicketDrag({ x: 0, y: 0, active: false, target: null });
+    if (target) void submit(target);
+  }
   const [chartOpen, setChartOpen] = useState(false);
   // PC right side showcase: one favourite card's artwork
   // alone (no card UI) decorating the summon screen under
@@ -1169,7 +1270,6 @@ function SummonView({
   const { energy: summonEnergy, loaded: energyLoaded } = useSummonEnergy();
   const energyEmpty = energyLoaded && summonEnergy <= 0;
   // アイテムサモンは常時解放 (player request 2026-12-15).
-  const itemUnlocked = true;
 
   const particles = useMemo(
     () =>
@@ -1248,7 +1348,7 @@ function SummonView({
   }
 
   const summon = useMutation({
-    mutationFn: async (n: string) => await api.generateCard({ name: n, mode: summonKind }),
+    mutationFn: async (v: { n: string; kind: "monster" | "item" }) => await api.generateCard({ name: v.n, mode: v.kind }),
     onSuccess: (data) => {
       // 高田健志's theme is not started here anymore: it
       // starts in submit(), at the サモンする press itself.
@@ -1298,7 +1398,9 @@ function SummonView({
     if (phase === "idle") sePlayedForRef.current = null;
   }, [phase, summoned]);
 
-  async function submit() {
+  async function submit(kind: "monster" | "item" = summonKind) {
+    kindRef.current = kind;
+    setSummonKind(kind);
     const n = name.trim();
     if (!n) {
       setNameError("名前を入力してください");
@@ -1325,7 +1427,7 @@ function SummonView({
     // the work titles float above the summoning circle and
     // the player picks which one to summon before anything
     // is generated.
-    if (summonKind === "monster" && mode === "name") {
+    if (kind === "monster" && mode === "name") {
       try {
         const res = await api.summonCandidates({ name: n });
         if (res.candidates.length >= 2) {
@@ -1338,14 +1440,14 @@ function SummonView({
       }
     }
     setPhase("charge");
-    summon.mutate(n);
+    summon.mutate({ n, kind });
   }
 
   function pickCandidate(candidateName: string) {
     playSummonChargeSe();
     setSummonChoices(null);
     setPhase("charge");
-    summon.mutate(candidateName);
+    summon.mutate({ n: candidateName, kind: kindRef.current });
   }
 
   function reset() {
@@ -1358,6 +1460,9 @@ function SummonView({
     setArtFailed(false);
     summonTokenRef.current += 1;
     setName("");
+    const c = handCanvasRef.current;
+    c?.getContext("2d")?.clearRect(0, 0, c.width, c.height);
+    hasInkRef.current = false;
   }
 
   const accent = summoned
@@ -1425,41 +1530,51 @@ function SummonView({
           style={{ ["--gacha-accent" as string]: accent } as CSSProperties}
         >
           <img src={castleTownBg} alt="" aria-hidden="true" className="gacha-stage-bg gacha-stage-bg--castle-town" draggable={false} />
-          <div className="gacha-stage-shade" aria-hidden="true" />
-          {/* Sunlight + drifting motes so the machine sits
-              on the castle-town street, not floating on it. */}
           <div className="gacha-floor-shadow" aria-hidden="true" />
-          <img
-            src={magicGachaArt}
-            alt="魔法のカードガチャ"
-            className="gacha-machine"
-            draggable={false}
-          />
-          <div className="gacha-window-glow" aria-hidden="true" />
-          {phase === "idle" && (
-            <>
-              {/* Attract mode: the shop machine invites a pull.
-                  The typed name already glows as an orb above
-                  the slot, so 「名前を込める」 reads before the
-                  button is even pressed. */}
-              {mode === "name" && (
-                <button
-                  type="button"
-                  className="gacha-dial-hint gacha-dial-btn"
-                  aria-label={name.trim() ? `ダイヤルを回して「${name.trim()}」をサモンする` : "名前を入力する"}
-                  onClick={() => {
-                    if (name.trim()) void submit();
-                    else document.getElementById("summon-name")?.focus();
-                  }}
-                />
-              )}
-              {mode === "name" && name.trim() ? (
-                <span className="gacha-idle-orb font-dot" aria-hidden="true">
-                  {name.trim()}
-                </span>
-              ) : null}
-            </>
-          )}
+          {/* Two-tier machine (2026-12-17): upper tier =
+              monster, lower tier = item. Drop the platinum
+              ticket on a tier to pull that gacha. The QR
+              reader is a switch on the machine itself. */}
+          <div className={`gacha-2tier${phase !== "idle" ? " gacha-2tier--busy" : ""}`}>
+            <div
+              ref={tierMonsterRef}
+              className={`gacha-tier gacha-tier--monster${ticketDrag.target === "monster" ? " gacha-tier--drop" : ""}`}
+              aria-label="モンスターガチャ（上の段）"
+            >
+              <span className="gacha-tier-label font-dot">モンスター</span>
+              <span className="gacha-tier-window" aria-hidden="true">
+                <i className="gacha-tier-card font-dot">？</i>
+                <i className="gacha-tier-card gacha-tier-card--b font-dot">？</i>
+                <i className="gacha-tier-card gacha-tier-card--c font-dot">？</i>
+              </span>
+              <span className="gacha-tier-slot" aria-hidden="true" />
+              <span className="gacha-tier-dial" aria-hidden="true" />
+            </div>
+            <div
+              ref={tierItemRef}
+              className={`gacha-tier gacha-tier--item${ticketDrag.target === "item" ? " gacha-tier--drop" : ""}`}
+              aria-label="アイテムガチャ（下の段）"
+            >
+              <span className="gacha-tier-label font-dot">アイテム</span>
+              <span className="gacha-tier-window" aria-hidden="true">
+                <i className="gacha-tier-orb" />
+                <i className="gacha-tier-orb gacha-tier-orb--b" />
+                <i className="gacha-tier-orb gacha-tier-orb--c" />
+              </span>
+              <span className="gacha-tier-slot" aria-hidden="true" />
+              <span className="gacha-tier-dial gacha-tier-dial--gold" aria-hidden="true" />
+            </div>
+            <button
+              type="button"
+              className={`gacha-qr-switch${mode === "code" ? " gacha-qr-switch--on" : ""}`}
+              aria-pressed={mode === "code"}
+              aria-label="QRリーダー"
+              onClick={() => setMode(mode === "code" ? "name" : "code")}
+            >
+              <span className="gacha-qr-switch-track" aria-hidden="true"><i /></span>
+              <span className="font-dot">QRリーダー</span>
+            </button>
+          </div>
           {(phase === "charge" || phase === "materialize") && (
             <div className="gacha-cinema" aria-hidden="true">
               {["#f06292", "#38bdf8", "#ffd76a", "#3ecf5a", "#9a5cf0", "#ff8a5c"].map((c, i) => (
@@ -1469,7 +1584,12 @@ function SummonView({
                   style={{ ["--cap" as string]: c, animationDelay: `${0.55 + i * 0.13}s`, left: `${42 + (i % 3) * 8}%` } as CSSProperties}
                 />
               ))}
+              <span className="gacha-ticket-fly font-dot">{(summoned?.card.name ?? name.trim()) || "？"}</span>
               <span className="gacha-name-orb font-dot">{(summoned?.card.name ?? name.trim()) || "？"}</span>
+              <span className="gacha-gear gacha-gear--a" aria-hidden="true" />
+              <span className="gacha-gear gacha-gear--b" aria-hidden="true" />
+              <span className="gacha-starburst" aria-hidden="true" />
+              <span className="gacha-rainbow-ring" aria-hidden="true" />
               <span className="gacha-slot-glow" />
               <span className="gacha-dial-ring" />
               <span className="gacha-flash" />
@@ -1560,34 +1680,6 @@ function SummonView({
       </div>
       )}
 
-      {!(phase === "revealed" && summoned) && (
-        <div className="summon-mode-tabs mx-auto mt-1 flex w-full max-w-sm gap-2 md:max-w-[600px]" role="tablist" aria-label="サモン方法">
-          {(
-            [
-              { id: "name", label: "名前サモン" },
-              { id: "code", label: "コードサモン" },
-            ] as const
-          ).map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              role="tab"
-              aria-selected={mode === t.id}
-              onClick={() => setMode(t.id)}
-              className="dot-chip-btn min-h-[38px] flex-1 rounded-xl font-dot text-[15px]"
-              style={{
-                background: mode === t.id ? "linear-gradient(180deg,#7dd3fc,#38bdf8)" : "linear-gradient(180deg,#fffaf0,#f3e5bd)",
-                color: mode === t.id ? "#06283f" : "#7a5a10",
-                border: mode === t.id ? "2px solid #0369a1" : "2px solid #b98d2f",
-                boxShadow: mode === t.id ? "0 3px 0 #075985, inset 0 1px 0 #fff" : "0 3px 0 rgba(110,79,8,.8), inset 0 1px 0 #fff",
-              }}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
-      )}
-
       {phase === "revealed" && summoned ? (
         <div
           className={`summon-reveal relative mx-auto mt-1 w-full summon-reveal--detail`}
@@ -1675,11 +1767,35 @@ function SummonView({
       ) : mode === "code" ? (
         <CodeSummonView onDeck={onDeck} />
       ) : (
-        <div className="summon-name-form mx-auto mt-1 w-full max-w-sm md:max-w-[600px]">
-          <div className="dot-name-field mt-1">
-            <span aria-hidden="true" className="dot-name-arrow">
-              ▶
-            </span>
+        <div
+          className={`platinum-ticket${ticketDrag.active ? " platinum-ticket--dragging" : ""}`}
+          style={{ transform: `translate(${ticketDrag.x}px, ${ticketDrag.y}px) rotate(${ticketDrag.active ? -2.5 : -1}deg)` }}
+        >
+          <div
+            className="platinum-ticket-head"
+            role="button"
+            aria-label="チケットをつかんでガチャへ入れる"
+            onPointerDown={ticketDragStart}
+            onPointerMove={ticketDragMove}
+            onPointerUp={ticketDragEnd}
+            onPointerCancel={ticketDragEnd}
+          >
+            <span className="platinum-ticket-title">PLATINUM TICKET</span>
+            <span className="platinum-ticket-grip" aria-hidden="true" />
+          </div>
+          <canvas
+            ref={handCanvasRef}
+            className="platinum-ticket-canvas"
+            width={720}
+            height={200}
+            aria-label="チケットに名前を書く"
+            onPointerDown={handStart}
+            onPointerMove={handMove}
+            onPointerUp={handEnd}
+            onPointerCancel={handEnd}
+            onPointerLeave={handEnd}
+          />
+          <div className="platinum-ticket-row">
             <input
               id="summon-name"
               {...FIELDS.generateCard.name}
@@ -1687,99 +1803,20 @@ function SummonView({
               onChange={(e) => { setName(e.target.value); if (nameError) setNameError(null); }}
               aria-invalid={nameError ? true : undefined}
               aria-describedby={nameError ? "summon-name-error" : undefined}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") submit();
-              }}
-              placeholder="例：たろう、ドラゴン、すし"
-              className="font-dot min-w-0 flex-1 bg-transparent text-[18px] font-bold tracking-[0.08em] text-[#3a2c08] outline-none placeholder:text-[#a68a4f]"
-              style={{ caretColor: "#a83226" }}
+              onKeyDown={(e) => { if (e.key === "Enter") void submit("monster"); }}
+              placeholder="名前"
+              className="platinum-ticket-name font-dot"
             />
-            <span
-              aria-hidden="true"
-              style={{
-                width: 8,
-                height: 8,
-                flexShrink: 0,
-                background: "#f06292",
-                boxShadow: "2px 2px 0 rgba(0,0,0,0.45)",
-                animation: "twinkle 1.6s ease-in-out infinite",
-              }}
-            />
-            <span
-              aria-hidden="true"
-              style={{
-                width: 6,
-                height: 6,
-                flexShrink: 0,
-                background: "#3ecf5a",
-                boxShadow: "2px 2px 0 rgba(0,0,0,0.45)",
-                animation: "twinkle 1.6s ease-in-out 0.55s infinite",
-              }}
-            />
+            <button type="button" className="platinum-ticket-btn" onClick={() => void recognizeTicket()} disabled={ocrBusy}>
+              {ocrBusy ? "読み取り中…" : "読み取る"}
+            </button>
+            <button type="button" className="platinum-ticket-btn" onClick={clearTicket}>消す</button>
           </div>
           {nameError && (
             <p id="summon-name-error" role="alert" className="summon-name-error font-dot">
               {nameError}
             </p>
           )}
-          <div className="mt-2">
-            <div className="flex gap-1.5" role="radiogroup" aria-label="サモンの種類">
-              <button
-                type="button"
-                role="radio"
-                aria-checked={summonKind === "monster"}
-                onClick={() => setSummonKind("monster")}
-                className="dot-chip-btn min-h-[36px] flex-1 rounded-lg text-[14px] font-bold"
-                style={{
-                  background: summonKind === "monster" ? "linear-gradient(180deg,#7dd3fc,#38bdf8)" : "linear-gradient(180deg,#fffaf0,#f3e5bd)",
-                  color: summonKind === "monster" ? "#06283f" : "#7a5a10",
-                  border: summonKind === "monster" ? "2px solid #0369a1" : "2px solid #b98d2f",
-                  boxShadow: summonKind === "monster" ? "0 3px 0 #075985, inset 0 1px 0 #fff" : "0 3px 0 rgba(110,79,8,.8), inset 0 1px 0 #fff",
-                }}
-              >
-                モンスターサモン
-              </button>
-              <button
-                type="button"
-                role="radio"
-                aria-checked={summonKind === "item"}
-                disabled={!itemUnlocked}
-                onClick={() => setSummonKind("item")}
-                className="dot-chip-btn relative min-h-[36px] flex-1 rounded-lg text-[14px] font-bold disabled:opacity-70"
-                style={{
-                  background: summonKind === "item" ? "linear-gradient(180deg,#ffe27a,#f4c92f)" : "linear-gradient(180deg,#fffaf0,#f3e5bd)",
-                  color: summonKind === "item" ? "#2a1c00" : "#7a5a10",
-                  border: "2px solid #b98d2f",
-                  boxShadow: summonKind === "item" ? "0 3px 0 #8a6d1f, inset 0 1px 0 #fff" : "0 3px 0 rgba(110,79,8,.8), inset 0 1px 0 #fff",
-                }}
-              >
-                <span className="relative z-[2]">アイテムサモン</span>
-                {!itemUnlocked && (
-                  <span aria-hidden="true" className="dot-chain-cross z-[1]">
-                    <span className="dot-chain-bar dot-chain-bar--a" />
-                    <span className="dot-chain-bar dot-chain-bar--b" />
-                    <span className="dot-chain-knot" />
-                  </span>
-                )}
-              </button>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={submit}
-            onPointerDown={() => setSummonPress(true)}
-            onPointerUp={() => setSummonPress(false)}
-            onPointerLeave={() => setSummonPress(false)}
-            onPointerCancel={() => setSummonPress(false)}
-            onBlur={() => setSummonPress(false)}
-            disabled={phase === "charge" || phase === "materialize" || summon.isPending || energyEmpty}
-            className={`dot-summon-btn mt-2${summonPress ? " is-pressing" : ""}${phase === "idle" && name.trim() && !energyEmpty ? " is-ready" : ""}`}
-            aria-label={energyEmpty ? "サモンエナジー不足でサモンできない" : phase === "charge" || phase === "materialize" || summon.isPending ? "サモン中" : "サモンする（サモンエナジー1）"}
-          >
-            <span aria-hidden="true" className="dot-summon-spark" />
-            <span>{energyEmpty ? "エナジー不足…" : phase === "charge" || phase === "materialize" || summon.isPending ? "サモン中…" : "サモンする"}</span>
-            <span aria-hidden="true" className="dot-summon-spark dot-summon-spark--gold" />
-          </button>
         </div>
       )}
     </div>
