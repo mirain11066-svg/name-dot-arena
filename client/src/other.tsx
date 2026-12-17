@@ -22,11 +22,11 @@ type SoundSettings,
 import { CardView } from "./card";
 import type { Card } from "./game";
 import { ensureIllustration } from "./real-art";
-import { loadTutorialState, type TutorialKind } from "./tutorial";
+import type { TutorialKind } from "./tutorial";
 
 const FIELDS = actionFields<typeof Actions>();
 type MailHub = ApiResponse<typeof api, "listMail">;
-type OtherSection = "menu" | "settings" | "mail" | "password" | "campaign" | "tutorial";
+type OtherSection = "settings" | "mail" | "password"; // nda-other-remove-v1
 
 // Parchment + gold shop signs, matching the bright
 // castle-town / ガチャ screens (was navy panels).
@@ -37,63 +37,6 @@ const panelStyle = {
   boxShadow:
     "0 3px 0 #6e4f08, 0 12px 28px rgba(74,48,8,0.35), inset 0 1.5px 0 #fff",
 } as const;
-
-function SectionButton({
-  label,
-  sub,
-  badge,
-  onClick,
-}: {
-  label: string;
-  sub: string;
-  badge?: number;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={badge ? `${label}（未読・未受取 ${badge}件）` : label}
-      className="other-section-btn-v1 group relative flex min-h-[72px] w-full items-center gap-3 rounded-2xl px-4 py-3 text-left transition-transform duration-100 active:translate-y-[3px] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#e8a91c]"
-      style={panelStyle}
-    >
-      <span className="min-w-0 flex-1">
-        <span className="font-dot block text-[18px] text-[#4a3200]">{label}</span>
-        <span className="mt-0.5 block text-[12px] leading-snug text-[#6b4d12]">
-          {sub}
-        </span>
-      </span>
-      {badge ? (
-        <span
-          aria-hidden="true"
-          className="font-dot flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full px-1 text-[12px] font-bold text-white motion-safe:animate-pulse"
-          style={{ background: "#e60033", boxShadow: "0 0 10px rgba(230,0,51,0.7)" }}
-        >
-          {badge}
-        </span>
-      ) : null}
-      <span
-        aria-hidden="true"
-        className="shrink-0 text-[18px] text-[#b96f06] transition-transform duration-100 group-active:translate-x-1"
-      >
-        ▶
-      </span>
-    </button>
-  );
-}
-
-function BackButton({ onClick }: { onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="dot-chip-btn min-h-[40px] rounded-xl bg-[#fff6dd] px-4 text-[14px] font-bold text-[#6b4d12] transition-transform duration-100 active:translate-y-[2px] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#e8a91c]"
-      style={{ border: "2px solid #b98d2f", boxShadow: "0 2.5px 0 #6e4f08" }}
-    >
-      ◀ その他へ戻る
-    </button>
-  );
-}
 
 function VolumeSlider({
   label,
@@ -129,13 +72,7 @@ function VolumeSlider({
   );
 }
 
-function SettingsView({
-  onBack,
-  onTutorial,
-}: {
-  onBack: () => void;
-  onTutorial: (kind: TutorialKind) => void;
-}) {
+function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void }) {
   const [settings, setSettings] = useState<SoundSettings>(() =>
     getSoundSettings(),
   );
@@ -146,8 +83,7 @@ function SettingsView({
   };
   return (
     <div className="mx-auto w-full max-w-2xl px-4 pb-6 pt-2">
-      <BackButton onClick={onBack} />
-      <h2 className="font-dot other-heading mt-3">設定</h2>
+      <h2 className="font-dot other-heading">設定</h2>
       <section
         aria-label="サウンド設定"
         className="mt-3 rounded-2xl px-4 py-3"
@@ -205,13 +141,7 @@ function SettingsView({
   );
 }
 
-function MailView({
-  hub,
-  onBack,
-}: {
-  hub: MailHub | undefined;
-  onBack: () => void;
-}) {
+function MailView({ hub }: { hub: MailHub | undefined }) {
   const queryClient = useQueryClient();
   const [openId, setOpenId] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -233,8 +163,7 @@ function MailView({
 
   return (
     <div className="mx-auto w-full max-w-2xl px-4 pb-6 pt-2">
-      <BackButton onClick={onBack} />
-      <h2 className="font-dot other-heading mt-3">メール</h2>
+      <h2 className="font-dot other-heading">メール</h2>
       <p className="mt-1 text-[13px] text-[#6b4d12]">
         運営からのお知らせやプレゼントが届くよ。
       </p>
@@ -322,7 +251,7 @@ function MailView({
   );
 }
 
-function PasswordView({ onBack }: { onBack: () => void }) {
+function PasswordView() {
   const queryClient = useQueryClient();
   const [word, setWord] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -383,10 +312,9 @@ function PasswordView({ onBack }: { onBack: () => void }) {
   const busy = redeem.isPending || waitingArt;
   return (
     <div className="mx-auto w-full max-w-2xl px-4 pb-6 pt-2">
-      <BackButton onClick={onBack} />
-      <h2 className="font-dot other-heading mt-3">あいことば</h2>
+      <h2 className="font-dot other-heading">あいことば</h2>
       <p className="mt-1 text-[13px] leading-relaxed text-[#6b4d12]">
-        特定のあいことばを入力すると、名前入力によるガチャでは手に入らない限定カードなどがもらえるよ。あいことばはメールやキャンペーンでお知らせするよ。
+        特定のあいことばを入力すると、名前入力によるガチャでは手に入らない限定カードなどがもらえるよ。
       </p>
       <label
         htmlFor="password-word"
@@ -462,188 +390,29 @@ function PasswordView({ onBack }: { onBack: () => void }) {
   );
 }
 
-function CampaignView({
-  hub,
-  onBack,
-  onPassword,
-  onMail,
-}: {
-  hub: MailHub | undefined;
-  onBack: () => void;
-  onPassword: () => void;
-  onMail: () => void;
-}) {
-  return (
-    <div className="mx-auto w-full max-w-2xl px-4 pb-6 pt-2">
-      <BackButton onClick={onBack} />
-      <h2 className="font-dot other-heading mt-3">キャンペーン</h2>
-      <div className="mt-3 flex flex-col gap-2">
-        {(hub?.campaigns ?? []).map((campaign) => (
-          <article
-            key={campaign.id}
-            className="rounded-2xl px-4 py-3"
-            style={panelStyle}
-          >
-            <p className="font-dot text-[16px] leading-snug text-[#7a5200]">
-              {campaign.title}
-            </p>
-            <p className="mt-0.5 text-[11px] font-bold text-[#1e7d32]">
-              {campaign.periodLabel}
-              {campaign.redeemed ? " ・ 受取済み" : ""}
-            </p>
-            <p className="mt-1.5 text-[14px] leading-relaxed text-[#4a3a14]">
-              {campaign.body}
-            </p>
-            {campaign.passwordId ? (
-              <button
-                type="button"
-                onClick={onPassword}
-                aria-label={`${campaign.title}のあいことばを入力する`}
-                className="dot-chip-btn mt-3 min-h-[42px] w-full rounded-xl bg-[#f4c92f] text-[14px] font-bold text-[#4a3200]"
-              >
-                あいことばを入力する
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={onMail}
-                className="dot-chip-btn mt-3 min-h-[42px] w-full rounded-xl bg-[#f4c92f] text-[14px] font-bold text-[#4a3200]"
-              >
-                メールを見る
-              </button>
-            )}
-          </article>
-        ))}
-        {hub && hub.campaigns.length === 0 && (
-          <p className="py-8 text-center text-[14px] text-[#6b4d12]">
-            開催中のキャンペーンはないよ。
-          </p>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function TutorialView({
-  onBack,
-  onTutorial,
-}: {
-  onBack: () => void;
-  onTutorial: (kind: TutorialKind) => void;
-}) {
-  const state = loadTutorialState();
-  const markLabel = (mark?: "done" | "skipped") =>
-    mark === "done" ? "完了済み" : mark === "skipped" ? "スキップ済み" : "まだ";
-  return (
-    <div className="mx-auto w-full max-w-2xl px-4 pb-6 pt-2">
-      <BackButton onClick={onBack} />
-      <h2 className="font-dot other-heading mt-3">チュートリアル</h2>
-      <p className="mt-1 text-[13px] leading-relaxed text-[#6b4d12]">
-        実際のガチャ・バトル画面で、ガイドつきで覚えられるよ。何度でも見直せるよ。
-      </p>
-      <div className="mt-3 flex flex-col gap-2">
-        <SectionButton
-          label={`ガチャチュートリアル（${markLabel(state.summon)}）`}
-          sub="実画面で名前入力 → チケット → ダイヤル → 入手"
-          onClick={() => onTutorial("summon")}
-        />
-        <SectionButton
-          label={`戦闘チュートリアル（${markLabel(state.battle)}）`}
-          sub="実画面でCPU対戦 → デッキ → わざ選択 → 1ラウンド"
-          onClick={() => onTutorial("battle")}
-        />
-      </div>
-    </div>
-  );
-}
-
 export function OtherView({
   onTutorial,
-  onMission,
   initialSection,
 }: {
   onTutorial: (kind: TutorialKind) => void;
-  onMission?: () => void;
-  // nda-present-password-v1: プレゼントアイコン→あいことば、
-  // メールアイコン→メールへ直接開くための初期セクション。
+  // nda-other-remove-v1: 「その他」メニューは廃止。設定・
+  // メール・あいことばはアイコンから直接開く。
   initialSection?: OtherSection;
 }) {
-  const [section, setSection] = useState<OtherSection>(initialSection ?? "menu");
   const hubQuery = useQuery({
     queryKey: ["mail-hub"],
     queryFn: () => api.listMail({}),
   });
-  const hub = hubQuery.data;
-  const mailBadge = (hub?.mails ?? []).filter(
-    (m) => !m.read || (m.presentCp > 0 && !m.presentClaimed),
-  ).length;
-
-  if (section === "settings") {
-    return (
-      <SettingsView onBack={() => setSection("menu")} onTutorial={onTutorial} />
-    );
-  }
-  if (section === "tutorial") {
-    return (
-      <TutorialView onBack={() => setSection("menu")} onTutorial={onTutorial} />
-    );
-  }
-  if (section === "mail") {
-    return <MailView hub={hub} onBack={() => setSection("menu")} />;
-  }
-  if (section === "password") {
-    return (
-      <PasswordView onBack={() => setSection("menu")} />
-    );
-  }
-  if (section === "campaign") {
-    return (
-      <CampaignView
-        hub={hub}
-        onBack={() => setSection("menu")}
-        onPassword={() => setSection("password")}
-        onMail={() => setSection("mail")}
-      />
-    );
-  }
+  const section = initialSection ?? "settings";
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 pb-6 pt-2">
-      <h2 className="font-dot other-heading">その他</h2>
-      <div className="mt-3 flex flex-col gap-2">
-        {onMission && (
-          <SectionButton
-            label="ミッション"
-            sub="デイリー／メイン。達成でチケット・CP・特別なカード"
-            onClick={onMission}
-          />
-        )}
-        <SectionButton
-          label="チュートリアル"
-          sub="ガチャと戦闘のやり方を実際に操作して覚える"
-          onClick={() => setSection("tutorial")}
-        />
-        <SectionButton
-          label="設定"
-          sub="サウンド（マスター音量・音楽・効果音）"
-          onClick={() => setSection("settings")}
-        />
-        <SectionButton
-          label="メール"
-          sub="運営からのお知らせやプレゼント"
-          badge={mailBadge}
-          onClick={() => setSection("mail")}
-        />
-        <SectionButton
-          label="あいことば"
-          sub="限定カードなどがもらえるあいことば入力"
-          onClick={() => setSection("password")}
-        />
-        <SectionButton
-          label="キャンペーン"
-          sub="開催中のキャンペーン"
-          onClick={() => setSection("campaign")}
-        />
-      </div>
+    <div className="nda-other-remove-v1">
+      {section === "mail" ? (
+        <MailView hub={hubQuery.data} />
+      ) : section === "password" ? (
+        <PasswordView />
+      ) : (
+        <SettingsView onTutorial={onTutorial} />
+      )}
     </div>
   );
 }

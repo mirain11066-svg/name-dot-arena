@@ -10727,3 +10727,6 @@ select:-webkit-autofill {
 ::selection { background: rgba(212, 160, 32, 0.45); color: #3a2a10; }
 input, textarea { caret-color: #b8860b; }
 input[type="checkbox"], input[type="radio"], input[type="range"], progress { accent-color: #c9971c; }
+
+/* nda-other-remove-v1: その他メニュー廃止・右上フレンド文字UI廃止 */
+.rivals-friend-btn{display:none!important}

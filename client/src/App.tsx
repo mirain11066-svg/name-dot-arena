@@ -1019,7 +1019,7 @@ function CodeSummonView({ onDeck }: { onDeck: () => void }) {
   );
 }
 
-type Tab = "summon" | "cards" | "collection" | "deck" | "battle" | "shop" | "other" | "mission" | "friend";
+type Tab = "summon" | "cards" | "collection" | "deck" | "battle" | "shop" | "utility" | "mission" | "friend";
 
 // Type effectiveness chart (renewed 2026-12-12): one row
 // per element — its glowing chip, the elements it beats
@@ -3784,7 +3784,7 @@ function CollectionView({
                   className="excite-btn excite-btn--sub flex-1"
                   style={{ background: "linear-gradient(180deg,#33477f,#1d2c5c 55%,#101a3d) padding-box, repeating-linear-gradient(90deg,#7d8db0 0 10px,#fff 10px 20px,transparent 20px 30px) border-box" }}
                 >
-                  <span>その他</span>
+                  <span>共有</span>
                 </button>
                 </div>
               </div>
@@ -5563,10 +5563,10 @@ export function App() {
   }, []);
   const [tab, setTab] = useState<Tab>("summon");
   // nda-present-password-v1: プレゼント→あいことば、メール→メール。
-  const [otherEntry, setOtherEntry] = useState<{ section: "menu" | "mail" | "password" | "settings"; nonce: number }>({ section: "menu", nonce: 0 });
-  const goOther = (section: "menu" | "mail" | "password" | "settings") => {
+  const [otherEntry, setOtherEntry] = useState<{ section: "mail" | "password" | "settings"; nonce: number }>({ section: "settings", nonce: 0 });
+  const goOther = (section: "mail" | "password" | "settings") => {
     setOtherEntry({ section, nonce: Date.now() });
-    setTab("other");
+    setTab("utility");
   };
   // Every screen starts at its top: without this the page
   // kept the previous screen's scroll offset, so returning
@@ -6010,14 +6010,14 @@ export function App() {
           />
         )}
         {tab === "shop" && <ShopView cards={cards} />}
-        {tab === "mission" && <MissionsView onOther={() => setTab("other")} />}
+        {tab === "mission" && <MissionsView />}
         {tab === "friend" && <FriendsView />}
-        {tab === "other" && <OtherView key={otherEntry.nonce} initialSection={otherEntry.section} onTutorial={startTutorial} onMission={() => setTab("mission")} />}
+        {tab === "utility" && <OtherView key={otherEntry.nonce} initialSection={otherEntry.section} onTutorial={startTutorial} />}
         {/* The debug reset lives below the other tabs only: on
             the summon tab it would push the one-screen summon
             layout into scrolling. It stays reachable from
             コレクション / バトル / お題. */}
-        {tab !== "summon" && tab !== "battle" && tab !== "other" && <DebugReset />}
+        {tab !== "summon" && tab !== "battle" && tab !== "utility" && <DebugReset />}
       </main>
 
       {!(tab === "battle" && battleActive) && (

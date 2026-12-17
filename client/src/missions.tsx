@@ -16,7 +16,7 @@ const panelStyle = {
     "0 3px 0 #6e4f08, 0 12px 28px rgba(74,48,8,0.35), inset 0 1.5px 0 #fff",
 } as const;
 
-export function MissionsView({ onOther }: { onOther: () => void }) {
+export function MissionsView() {
   const [kind, setKind] = useState<"daily" | "main">("daily");
   const [notice, setNotice] = useState<string | null>(null);
   const [gotCard, setGotCard] = useState<Card | null>(null);
@@ -197,14 +197,6 @@ export function MissionsView({ onOther }: { onOther: () => void }) {
         ))}
       </div>
 
-      <button
-        type="button"
-        onClick={onOther}
-        className="font-dot mt-4 min-h-[44px] w-full rounded-2xl text-[15px] text-[#6b4d12] transition-transform duration-100 active:translate-y-[2px]"
-        style={panelStyle}
-      >
-        その他（設定・メール・あいことば）
-      </button>
     </div>
   );
 }
