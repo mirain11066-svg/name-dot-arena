@@ -592,7 +592,7 @@ function StatBadge({
         </span>
         <span
           className="block font-bold"
-          style={{ fontSize: Math.max(6.5, (compact ? 7 : 9) * scale), color: "#ffe9a8", textShadow: "0 1px 0 #000" }}
+          style={{ fontSize: Math.max(6.5, (compact ? 10 : 9) * scale), color: "#ffe9a8", textShadow: "0 1px 0 #000" }}
         >
           {label}
         </span>
@@ -2316,7 +2316,7 @@ export function CardView({
               }}
             >
               <StatBadge
-                label="こうげき"
+                label={compact ? "A" : "こうげき"}
                 value={effAtk ?? fighter.atk}
                 baseValue={effAtk != null ? fighter.atk : undefined}
                 color="#9a5cf0"
@@ -2329,7 +2329,7 @@ export function CardView({
                 }
               />
               <StatBadge
-                label="ぼうぎょ"
+                label={compact ? "B" : "ぼうぎょ"}
                 value={effDef ?? defenseOf(fighter)}
                 baseValue={effDef != null ? defenseOf(fighter) : undefined}
                 color="#2f7bff"
@@ -2342,7 +2342,7 @@ export function CardView({
                 }
               />
               <StatBadge
-                label="すばやさ"
+                label={compact ? "S" : "すばやさ"}
                 value={effSpd ?? fighter.spd}
                 baseValue={effSpd != null ? fighter.spd : undefined}
                 color="#3ecf5a"
