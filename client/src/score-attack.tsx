@@ -382,6 +382,25 @@ export function ScoreAttackView({
 
       {(screen === "lobby" || screen === "deck") && <div className="kourin-items-wrap mx-auto mt-2 w-full max-w-[720px] shrink-0">{itemBonus}</div>}
 
+      {/* ハイスコア (2026-12-18, nda-kourin-highscore-v1):
+          スマホは降臨ボーナスと降臨開始の間、PCは右カラムの
+          空き位置に今週の自己ベストをドパに表示。 */}
+      {screen === "lobby" && (
+        <div className="kourin-highscore mx-auto mt-2 w-full max-w-[720px] shrink-0" role="status"
+          aria-label={ranking.isPending ? "ハイスコア確認中" : myRank !== null ? `今週のハイスコア ${(myBest ?? 0).toLocaleString()}、${myRank.toLocaleString()}位` : "今週のハイスコアはまだない"}>
+          <span className="kourin-highscore-trophy" aria-hidden="true"><TrophyMark size={40} /></span>
+          <span className="kourin-highscore-main">
+            <span className="kourin-highscore-label font-dot">★ ハイスコア ★</span>
+            <span className="kourin-highscore-score font-dot">
+              {ranking.isPending ? "確認中…" : myRank !== null ? (myBest ?? 0).toLocaleString() : "まだ未参加"}
+            </span>
+          </span>
+          {myRank !== null && !ranking.isPending ? (
+            <span className="kourin-highscore-rank font-dot">{myRank.toLocaleString()}位</span>
+          ) : null}
+        </div>
+      )}
+
       {screen !== "lobby" && <div className="deck-scroll-list kourin-scroll mt-2 min-h-0 flex-1 pb-2" aria-label="降臨の選択一覧"
         style={screen === "ranking" ? { overflow: "hidden", display: "flex", flexDirection: "column" } : undefined}>
         {screen === "ranking" ? (
