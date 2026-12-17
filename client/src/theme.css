@@ -8689,3 +8689,47 @@ html, body {
   filter: brightness(.82) !important;
 }
 .command-deck .battle-skill-btn:disabled { filter: grayscale(.55) brightness(.75); }
+
+/* 下部ナビ巨大化・詳細パネル占有の修正 (2026-12-17)
+   marker: nav-detail-compact-v1
+   rivals-nav-icon にサイズ指定がなく生成アイコンが原寸で
+   画面下を占拠していた。適正高さに固定し、詳細パネルも
+   一画面に収まる高さ＋内部スクロールにする。 */
+.rivals-nav { max-height: 76px; }
+.rivals-nav > div { height: 100%; }
+.rivals-nav button {
+  min-height: 0 !important; height: 72px; padding: 2px 2px 4px !important;
+  gap: 1px !important; font-size: 11px !important; line-height: 1.1;
+}
+.rivals-nav-icon {
+  width: 36px; height: 36px; object-fit: contain; flex: none;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 2px 3px rgba(60,35,0,.45));
+}
+.rivals-nav button[aria-current="page"] .rivals-nav-icon {
+  transform: scale(1.14);
+  filter: drop-shadow(0 0 7px rgba(255,201,47,.95)) drop-shadow(0 2px 3px rgba(60,35,0,.45));
+}
+@media (min-width: 1024px) {
+  .rivals-nav { max-height: 84px; }
+  .rivals-nav button { height: 80px; font-size: 12.5px !important; }
+  .rivals-nav-icon { width: 42px; height: 42px; }
+}
+.detail-panel--dqw, .detail-panel--craft {
+  max-height: calc(100dvh - var(--shell-top, 0px) - 170px);
+  overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.detail-panel--dqw { padding: 10px 20px 22px; }
+.dqw-name { font-size: 23px; }
+.dqw-desc { font-size: 14px; line-height: 1.6; margin-bottom: 10px; }
+.dqw-skill-name { font-size: 17px; }
+.dqw-ability-name { font-size: 17px; }
+.dqw-stat-row { font-size: 15px; padding: 5px 4px; }
+.dqw-stat-row strong { font-size: 20px; }
+.dqw-tab { min-height: 40px; font-size: 15px; }
+@media (max-width: 640px) {
+  .detail-panel--dqw, .detail-panel--craft {
+    max-height: calc(100dvh - var(--shell-top, 0px) - 150px);
+  }
+}
