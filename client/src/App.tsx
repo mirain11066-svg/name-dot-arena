@@ -1863,9 +1863,10 @@ function SummonView({
               onClick={() => setMode(t.id)}
               className="dot-chip-btn min-h-[38px] flex-1 rounded-xl font-dot text-[15px]"
               style={{
-                background: mode === t.id ? "#38bdf8" : "#101736",
-                color: mode === t.id ? "#06283f" : "#7d8db0",
-                border: "1px solid #26336b",
+                background: mode === t.id ? "linear-gradient(180deg,#7dd3fc,#38bdf8)" : "linear-gradient(180deg,#fffaf0,#f3e5bd)",
+                color: mode === t.id ? "#06283f" : "#7a5a10",
+                border: mode === t.id ? "2px solid #0369a1" : "2px solid #b98d2f",
+                boxShadow: mode === t.id ? "0 3px 0 #075985, inset 0 1px 0 #fff" : "0 3px 0 rgba(110,79,8,.8), inset 0 1px 0 #fff",
               }}
             >
               {t.label}
@@ -1964,7 +1965,7 @@ function SummonView({
         <div className="summon-name-form mx-auto mt-1 w-full max-w-sm md:max-w-[600px]">
           <label
             htmlFor="summon-name"
-            className="flex items-center gap-2 font-dot text-[14px] tracking-[0.25em] text-[#9adcff]"
+            className="flex items-center gap-2 font-dot text-[14px] font-bold tracking-[0.25em] text-[#7c1d10]"
           >
             <span
               aria-hidden="true"
@@ -1991,8 +1992,8 @@ function SummonView({
                 if (e.key === "Enter") submit();
               }}
               placeholder="例：たろう、ドラゴン、すし"
-              className="font-dot min-w-0 flex-1 bg-transparent text-[18px] tracking-[0.08em] text-white outline-none placeholder:text-[#5f7fb8]"
-              style={{ caretColor: "#38bdf8" }}
+              className="font-dot min-w-0 flex-1 bg-transparent text-[18px] font-bold tracking-[0.08em] text-[#3a2c08] outline-none placeholder:text-[#a68a4f]"
+              style={{ caretColor: "#a83226" }}
             />
             <span
               aria-hidden="true"
@@ -2031,9 +2032,10 @@ function SummonView({
                 onClick={() => setSummonKind("monster")}
                 className="dot-chip-btn min-h-[36px] flex-1 rounded-lg text-[14px] font-bold"
                 style={{
-                  background: summonKind === "monster" ? "#38bdf8" : "#101736",
-                  color: summonKind === "monster" ? "#06283f" : "#7d8db0",
-                  border: "1px solid #26336b",
+                  background: summonKind === "monster" ? "linear-gradient(180deg,#7dd3fc,#38bdf8)" : "linear-gradient(180deg,#fffaf0,#f3e5bd)",
+                  color: summonKind === "monster" ? "#06283f" : "#7a5a10",
+                  border: summonKind === "monster" ? "2px solid #0369a1" : "2px solid #b98d2f",
+                  boxShadow: summonKind === "monster" ? "0 3px 0 #075985, inset 0 1px 0 #fff" : "0 3px 0 rgba(110,79,8,.8), inset 0 1px 0 #fff",
                 }}
               >
                 モンスターサモン
@@ -2046,9 +2048,10 @@ function SummonView({
                 onClick={() => setSummonKind("item")}
                 className="dot-chip-btn relative min-h-[36px] flex-1 rounded-lg text-[14px] font-bold disabled:opacity-70"
                 style={{
-                  background: summonKind === "item" ? "#f4c92f" : "#101736",
-                  color: summonKind === "item" ? "#2a1c00" : "#aebadd",
-                  border: "1px solid #26336b",
+                  background: summonKind === "item" ? "linear-gradient(180deg,#ffe27a,#f4c92f)" : "linear-gradient(180deg,#fffaf0,#f3e5bd)",
+                  color: summonKind === "item" ? "#2a1c00" : "#7a5a10",
+                  border: "2px solid #b98d2f",
+                  boxShadow: summonKind === "item" ? "0 3px 0 #8a6d1f, inset 0 1px 0 #fff" : "0 3px 0 rgba(110,79,8,.8), inset 0 1px 0 #fff",
                 }}
               >
                 <span className="relative z-[2]">アイテムサモン</span>

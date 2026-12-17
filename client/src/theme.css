@@ -7277,3 +7277,25 @@ html, body {
 @media (prefers-reduced-motion: reduce) {
   .score-result-title, .score-result-new, .score-result-card { animation: none; }
 }
+
+/* ===== サモン入力まわり羊皮紙化 (2026-12-17) =====
+   名前入力欄が黒紺(#0a0f22)の板で、明るい町の電気屋さんの
+   画面で浮いていた。羊皮紙の面＋金の二重縁＋深紅の▶にし、
+   フォーカス時は金色に光る。タブ/種類ボタンの色は App.tsx。 */
+.dot-name-field {
+  background:
+    radial-gradient(rgba(138, 106, 36, .12) 1.2px, transparent 1.6px) 0 0 / 10px 10px padding-box,
+    linear-gradient(180deg, #fffdf2, #f7ead0 58%, #ecd9a8) padding-box,
+    repeating-linear-gradient(90deg, #b98d2f 0 10px, #f4c92f 10px 20px, #fffaf0 20px 30px) border-box;
+  box-shadow: 0 4px 0 rgba(110,79,8,.85), 0 12px 24px rgba(74,48,8,.35), inset 0 2px 0 #fff;
+}
+.dot-name-field:focus-within {
+  box-shadow:
+    0 0 0 2px #fffaf0, 0 0 0 4px rgba(217,164,65,.8),
+    0 4px 0 rgba(110,79,8,.85), 0 0 26px rgba(244,201,47,.75),
+    inset 0 2px 0 #fff;
+}
+.dot-name-arrow { color: #a83226; text-shadow: 1.5px 1.5px 0 #fff, 0 0 8px rgba(255,215,106,.8); }
+@media (prefers-reduced-motion: reduce) {
+  .dot-name-arrow { animation: none !important; }
+}
