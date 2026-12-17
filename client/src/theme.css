@@ -10745,3 +10745,36 @@ input[type="checkbox"], input[type="radio"], input[type="range"], progress { acc
     scrollbar-gutter: stable;
   }
 }
+
+/* nda-ui-frames-v1 (2026-12-18): メール等のアイコン枠・
+   「ドットアリーナ杯 開催中」リーグ枠（文字なし素材なので
+   別リーグでも使い回せる）・モード選択ボタン台座を、
+   ブラウザ描画から生成ドット絵素材に置き換え。末尾固定。 */
+.rivals-top-icon {
+  background: var(--ui-icon-frame) center / 100% 100% no-repeat !important;
+  border: none !important; border-radius: 0 !important;
+  box-shadow: none !important; padding: 10px !important;
+  filter: drop-shadow(0 3px 4px rgba(80,55,0,.45));
+}
+.rivals-top-icon img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.rivals-banner {
+  background: var(--ui-league-frame) center / 100% 100% no-repeat !important;
+  border: none !important; border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 7.5% 17% 7% !important; text-align: center; align-items: center;
+  filter: drop-shadow(0 6px 10px rgba(60,20,110,.4));
+}
+.rivals-banner-kicker { color: #ffe9a8 !important; text-shadow: 0 1.5px 0 rgba(60,10,110,.8); }
+.rivals-banner-main { color: #fff !important; text-shadow: 0 2px 0 rgba(60,10,110,.85), 0 0 10px rgba(120,60,220,.55); }
+.rivals-banner-dots { color: #e6ccff !important; }
+.rivals-oval {
+  background: var(--ui-mode-button) center / 100% 100% no-repeat !important;
+  border: none !important; border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 6px 52px 6px 40px !important;
+  filter: drop-shadow(0 5px 8px rgba(80,55,0,.4));
+}
+@media (max-width: 899px) {
+  .rivals-oval { padding: 4px 34px 4px 26px !important; }
+  .rivals-banner { padding: 6.5% 16% 6% !important; }
+}

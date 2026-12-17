@@ -102,6 +102,9 @@ import gachaTicketArt from "./assets/ui-gacha-ticket.webp";
 import premiumSleeveArt from "./assets/ui-premium-sleeve.webp";
 import cardCountBadgeArt from "./assets/ui-card-count-badge.webp";
 import cpCoinArt from "./assets/ui-cp-coin.webp";
+import uiIconFrame from "./assets/ui-icon-frame.webp";
+import uiLeagueFrame from "./assets/ui-league-frame.webp";
+import uiModeButton from "./assets/ui-mode-button.webp";
 import { CardTile, CardView, RarityBadge, RarityBadgeImg, SkillEfficacy, StatusText } from "./card";
 import { AVATARS, avatarById } from "./avatars";
 import { BattleView } from "./battle";
@@ -5906,6 +5909,9 @@ export function App() {
         ["--rivals-ribbon" as string]: `url(${rivalsRibbon})`,
         ["--rivals-topplate" as string]: `url(${rivalsTopplate})`,
         ["--rivals-iconbtn" as string]: `url(${rivalsIconbtn})`,
+        ["--ui-icon-frame" as string]: `url(${uiIconFrame})`,
+        ["--ui-league-frame" as string]: `url(${uiLeagueFrame})`,
+        ["--ui-mode-button" as string]: `url(${uiModeButton})`,
         ["--icon-mail" as string]: `url(${iconMail})`,
         ["--icon-sword" as string]: `url(${iconSword})`,
         ["--icon-key" as string]: `url(${iconKey})`,
