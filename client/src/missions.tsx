@@ -40,12 +40,23 @@ export function MissionsView({ onOther }: { onOther: () => void }) {
     },
     onError: (e) => setNotice(e instanceof Error ? e.message : "受け取れなかった"),
   });
-  const missions = (query.data?.missions ?? []).filter((m) => m.kind === kind);
+  // nda-mission-sort-v1 (2026-12-18): 受け取れるミッションを
+  // 先頭に、受取済みを末尾に寄せる（同順位は進捗率の高い順）。
+  const rank = (m: { claimed: boolean; claimable: boolean }) =>
+    m.claimable && !m.claimed ? 0 : m.claimed ? 2 : 1;
+  const missions = (query.data?.missions ?? [])
+    .filter((m) => m.kind === kind)
+    .slice()
+    .sort(
+      (a, b) =>
+        rank(a) - rank(b) ||
+        b.value / Math.max(1, b.target) - a.value / Math.max(1, a.target),
+    );
   const claimable = (k: "daily" | "main") =>
     (query.data?.missions ?? []).filter((m) => m.kind === k && m.claimable).length;
 
   return (
-    <div className="nda-mission-v1 mx-auto w-full max-w-2xl px-4 pb-6 pt-2">
+    <div className="nda-mission-v1 nda-mission-sort-v1 mx-auto w-full max-w-2xl px-4 pb-6 pt-2">
       <h2 className="font-dot other-heading">ミッション</h2>
       <div className="mt-3 grid grid-cols-2 gap-2" role="tablist" aria-label="ミッションの種類">
         {(
@@ -96,6 +107,26 @@ export function MissionsView({ onOther }: { onOther: () => void }) {
         {query.isPending && (
           <p className="font-dot py-6 text-center text-[15px] text-[#6b4d12]">読み込み中…</p>
         )}
+        {query.isError && (
+          <div className="flex flex-col items-center gap-2 py-6">
+            <p className="font-dot text-center text-[15px] text-[#6b4d12]">読み込めなかった</p>
+            <button
+              type="button"
+              onClick={() => void query.refetch()}
+              className="font-dot min-h-[44px] rounded-xl px-5 py-2.5 text-[15px] text-[#5a3a00] transition-transform duration-100 active:translate-y-[2px]"
+              style={{
+                background: "linear-gradient(180deg,#ffe27a,#f5b81e)",
+                border: "2px solid #a87b14",
+                boxShadow: "0 3px 0 #6e4f08",
+              }}
+            >
+              もう一度
+            </button>
+          </div>
+        )}
+        {!query.isPending && !query.isError && missions.length === 0 && (
+          <p className="font-dot py-6 text-center text-[15px] text-[#6b4d12]">ミッションなし</p>
+        )}
         {missions.map((m) => (
           <div
             key={m.id}
@@ -108,14 +139,14 @@ export function MissionsView({ onOther }: { onOther: () => void }) {
                 className="mt-1.5 h-[10px] overflow-hidden rounded-full"
                 style={{ background: "#e3d3a8", border: "1.5px solid #a87b14" }}
                 role="progressbar"
-                aria-valuenow={m.value}
+                aria-valuenow={Math.min(m.value, m.target)}
                 aria-valuemax={m.target}
                 aria-label={`${m.title} ${m.value}/${m.target}`}
               >
                 <div
                   className="h-full rounded-full transition-all duration-500"
                   style={{
-                    width: `${Math.round((m.value / Math.max(1, m.target)) * 100)}%`,
+                    width: `${Math.min(100, Math.round((m.value / Math.max(1, m.target)) * 100))}%`,
                     background: "linear-gradient(180deg,#ffd94d,#e8a91c)",
                   }}
                 />
@@ -133,13 +164,15 @@ export function MissionsView({ onOther }: { onOther: () => void }) {
                 type="button"
                 disabled={!m.claimable || claim.isPending}
                 onClick={() => claim.mutate(m.id)}
-                className="font-dot shrink-0 rounded-xl px-4 py-2.5 text-[15px] transition-transform duration-100 active:translate-y-[2px] disabled:opacity-45"
+                className={`font-dot min-h-[44px] shrink-0 rounded-xl px-4 py-2.5 text-[15px] transition-transform duration-100 active:translate-y-[2px] disabled:opacity-45${m.claimable ? " motion-safe:animate-pulse" : ""}`}
                 style={{
                   background: m.claimable
                     ? "linear-gradient(180deg,#ffe27a,#f5b81e)"
                     : "linear-gradient(180deg,#f3e6c2,#e3d3a8)",
                   border: "2px solid #a87b14",
-                  boxShadow: "0 3px 0 #6e4f08",
+                  boxShadow: m.claimable
+                    ? "0 3px 0 #6e4f08, 0 0 14px rgba(245,184,30,0.85)"
+                    : "0 3px 0 #6e4f08",
                   color: "#5a3a00",
                 }}
               >
