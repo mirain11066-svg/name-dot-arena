@@ -9877,3 +9877,17 @@ html, body { overscroll-behavior-y: none; }
     -webkit-backface-visibility: hidden;
   }
 }
+
+/* nda-focus-gold-v1 (2026-12-18): PCキーボード操作で
+   下部ナビ・タブ等のフォーカス位置が分からなかったので、
+   全ボタン/リンク/入力の focus-visible を金の輪郭に統一。
+   マウス/タップでは出ない(:focus-visibleのみ)。 */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid #e8a91c !important;
+  outline-offset: 2px;
+}
