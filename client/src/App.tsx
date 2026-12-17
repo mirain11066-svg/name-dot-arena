@@ -4623,6 +4623,7 @@ function CardsHubView({
 // tables by scripts/count-data.mjs and served by the
 // dataStats action. The player's collection is not counted
 // here, and opening this panel changes nothing.
+// nda-polish-datapanel-parchment-v1: 内部データ集計も明るい羊皮紙＋金に統一（紺の暗さ禁止）
 function DataStatsPanel() {
   const statsQuery = useQuery({
     queryKey: ["dataStats"],
@@ -4632,22 +4633,22 @@ function DataStatsPanel() {
   const num = (n: number) => n.toLocaleString("ja-JP");
   const row = (label: string, value: string) => (
     <div className="flex items-baseline justify-between gap-3 py-0.5">
-      <span className="text-[12px] text-[#9fb2d8]">{label}</span>
-      <span className="font-dot text-[14px] text-white">{value}</span>
+      <span className="text-[12px] text-[#6b4e12]">{label}</span>
+      <span className="font-dot text-[14px] text-[#3a2a10]">{value}</span>
     </div>
   );
   return (
     <details
       aria-label="内部データ集計"
       className="mx-auto mt-6 max-w-sm border px-4 py-3 lg:max-w-4xl"
-      style={{ borderColor: "#26336b", background: "rgba(13,20,44,0.55)", borderRadius: 12 }}
+      style={{ borderColor: "#b98d2f", background: "linear-gradient(180deg,rgba(255,248,220,0.92),rgba(243,226,179,0.92))", borderRadius: 12 }}
     >
-      <summary className="font-dot cursor-pointer text-[14px] text-[#7d8db0]">内部データ集計（タップで開く）</summary>
-      <p className="mt-1 text-[11px] leading-relaxed text-[#7d8db0]">
+      <summary className="font-dot cursor-pointer text-[14px] text-[#7a5c1e]">内部データ集計（タップで開く）</summary>
+      <p className="mt-1 text-[11px] leading-relaxed text-[#7a5c1e]">
         ゲーム内部の定義データを集計した読み取り専用のレポートです。所持カード（コレクション）は含みません。
       </p>
       {!s && (
-        <p className="mt-2 text-[12px] text-[#9fb2d8]">
+        <p className="mt-2 text-[12px] text-[#6b4e12]">
           {statsQuery.isError ? "集計を読み込めませんでした" : "読み込み中…"}
         </p>
       )}
@@ -4676,7 +4677,7 @@ function DataStatsPanel() {
           {row("　組合せ：敵の名前", `${num(s.patterns.combinations.enemyNames)}通り`)}
           {row("　組合せ：ランダム生成の外見", `${num(s.patterns.combinations.appearance)}通り`)}
           {row("　組合せ：アートシーン", `${num(s.patterns.combinations.artScenes)}通り`)}
-          <div className="mt-2 border-t pt-2" style={{ borderColor: "#26336b" }}>
+          <div className="mt-2 border-t pt-2" style={{ borderColor: "#b98d2f" }}>
             {row("総合計", `${num(s.grandTotal)}件`)}
           </div>
           <DataCheckSection check={s.check} num={num} />
@@ -4722,9 +4723,9 @@ function DataCheckSection({
     info: "情報",
   };
   const sevColor: Record<string, string> = {
-    error: "#ff8a8a",
-    warn: "#ffd97a",
-    info: "#8fd0ff",
+    error: "#c0392b",
+    warn: "#9a6a00",
+    info: "#1d6fb8",
   };
   const date = new Date(check.generatedAt).toLocaleString("ja-JP", {
     timeZone: "Asia/Tokyo",
@@ -4775,11 +4776,11 @@ function DataCheckSection({
     window.setTimeout(() => setCopied(false), 2000);
   };
   return (
-    <div className="mt-3 border-t pt-2" style={{ borderColor: "#26336b" }}>
-      <p className="font-dot text-[14px] text-white">
+    <div className="mt-3 border-t pt-2" style={{ borderColor: "#b98d2f" }}>
+      <p className="font-dot text-[14px] text-[#3a2a10]">
         自動チェック結果（{date}時点）
       </p>
-      <p className="mt-1 text-[11px] leading-relaxed text-[#7d8db0]">
+      <p className="mt-1 text-[11px] leading-relaxed text-[#7a5c1e]">
         固定カード{num(check.totals.canonicalCards)}件・別名
         {num(check.totals.aliasClaims)}件・絵キー{num(check.totals.artKeys)}
         件を対象に、重複・絵未生成・登録漏れ・説明欠落・ルール違反を検出します。
@@ -4788,11 +4789,11 @@ function DataCheckSection({
         <span style={{ color: sevColor.error }}>
           エラー {num(check.severityTotals.error)}件
         </span>
-        <span className="text-[#7d8db0]"> / </span>
+        <span className="text-[#7a5c1e]"> / </span>
         <span style={{ color: sevColor.warn }}>
           注意 {num(check.severityTotals.warn)}件
         </span>
-        <span className="text-[#7d8db0]"> / </span>
+        <span className="text-[#7a5c1e]"> / </span>
         <span style={{ color: sevColor.info }}>
           情報 {num(check.severityTotals.info)}件
         </span>
@@ -4804,7 +4805,7 @@ function DataCheckSection({
               className="flex cursor-pointer items-baseline justify-between gap-3"
               aria-label={`${c.label} ${num(c.count)}件`}
             >
-              <span className="text-[12px] text-[#9fb2d8]">
+              <span className="text-[12px] text-[#6b4e12]">
                 <span style={{ color: sevColor[c.severity] }}>
                   [{sevLabel[c.severity] ?? c.severity}]
                 </span>{" "}
@@ -4813,26 +4814,26 @@ function DataCheckSection({
               <span
                 className="font-dot text-[14px]"
                 style={{
-                  color: c.count > 0 ? sevColor[c.severity] : "#5f7099",
+                  color: c.count > 0 ? sevColor[c.severity] : "#a08a5a",
                 }}
               >
                 {num(c.count)}件
               </span>
             </summary>
             {c.count === 0 ? (
-              <p className="py-1 pl-3 text-[11px] text-[#7be495]">問題なし</p>
+              <p className="py-1 pl-3 text-[11px] text-[#1e7a3c]">問題なし</p>
             ) : (
               <ul className="py-1 pl-3">
                 {c.examples.map((ex, i) => (
                   <li
                     key={i}
-                    className="text-[11px] leading-relaxed text-[#c9d6f2]"
+                    className="text-[11px] leading-relaxed text-[#4a3508]"
                   >
                     {ex}
                   </li>
                 ))}
                 {c.count > c.examples.length && (
-                  <li className="text-[11px] text-[#7d8db0]">
+                  <li className="text-[11px] text-[#7a5c1e]">
                     …ほか{num(c.count - c.examples.length)}件
                   </li>
                 )}
@@ -4850,7 +4851,7 @@ function DataCheckSection({
           >
             絵未生成カード一覧（{num(check.totals.pendingArtCards)}枚）
           </summary>
-          <p className="py-1 text-[11px] leading-relaxed text-[#c9d6f2]">
+          <p className="py-1 text-[11px] leading-relaxed text-[#4a3508]">
             {check.pendingArtNames.join("、")}
             {check.totals.pendingArtCards > check.pendingArtNames.length &&
               `、…ほか${num(check.totals.pendingArtCards - check.pendingArtNames.length)}枚`}
