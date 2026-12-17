@@ -678,7 +678,8 @@ function DetailHeading({ label }: { label: string }) {
 }
 
 function SummonCardDetail({ card, meta }: { card: Card; meta?: string }) {
-  const [tab, setTab] = useState<"status" | "skill">("status");
+  // nda-reflect-fix4-v1: 技の効き具合がすぐ見えるよう詳細はわざタブから開く
+  const [tab, setTab] = useState<"status" | "skill">("skill");
   if (card.classId === "item") {
     return (
       <div className="detail-panel detail-panel--dqw text-left" aria-label={`${card.name}の詳細`}>
