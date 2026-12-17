@@ -9341,3 +9341,46 @@ button { touch-action: manipulation; }
 @media (prefers-reduced-motion: reduce) {
   .gacha-dial-mawase { animation: none !important; }
 }
+
+/* nda-gacha-ticket-v1: 生成ドット絵チケット素材をプラチナ
+   チケットの地にし、名前入力はボックスではなくチケット上に
+   書くスペース（罫線の上へ手書きする感じ）にする。 */
+.platinum-ticket {
+  background-image: var(--gacha-ticket-art);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+  border: none;
+  border-radius: 6px;
+  padding: 26px 34px 30px;
+  box-shadow: 0 16px 34px rgba(74,48,8,.5);
+  animation: none;
+}
+.platinum-ticket-head { padding: 0 4px 2px; }
+.platinum-ticket-title { color: #241a4d; font-size: clamp(14px, 3.6vw, 19px); }
+.platinum-ticket-row { margin-top: 10px; align-items: flex-end; }
+.platinum-ticket-name {
+  min-height: 64px;
+  padding: 10px 8px 6px;
+  border: none;
+  border-radius: 0;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 30px, rgba(36,26,77,.35) 30px 32px);
+  background-color: rgba(255,255,255,.28);
+  color: #1c143f;
+  font-size: clamp(22px, 5.6vw, 30px);
+  text-align: center;
+  letter-spacing: .12em;
+  box-shadow: none;
+  caret-color: #b8860b;
+}
+.platinum-ticket-name::placeholder { color: rgba(36,26,77,.45); font-size: .72em; }
+.platinum-ticket-name:focus {
+  box-shadow: none;
+  background-color: rgba(255,255,255,.45);
+  outline: none;
+}
+.platinum-ticket--error .platinum-ticket-name { background-color: rgba(255,220,220,.55); }
+@media (prefers-reduced-motion: reduce) {
+  .platinum-ticket { animation: none !important; }
+}

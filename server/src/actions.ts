@@ -2961,25 +2961,30 @@ function rankStanding(rate: number): { tier: string; subRank: string; position: 
   return { tier: tier.name, subRank, position };
 }
 
-// ---- サモンエナジー (player request 2026-12-15) ----
-// Summoning a NEW card (name / item / code summon) costs 1
-// energy; re-summoning an owned card is free. Max 50, and
-// 1 energy regenerates every 10 minutes, settled lazily
-// from the stored anchor timestamp whenever read or spent.
-export const SUMMON_ENERGY_MAX = 50;
-// ショップ: プレミアムシール 1枚の値段 (CP).
+// ---- ガチャチケット (player request 2026-12-17) ----
+// エナジー制は廃止。新しいカードのガチャはチケット1枚
+// 消費（所持済みは無料）。毎日ログイン（JST日付が変わった
+// 最初のアクセス）で100枚付与され、繰り越し可能。
+// 既存カラムを流用: summonEnergy=チケット枚数、
+// summonEnergyAt=最後に付与した日のJST 0時のms。
+export const GACHA_TICKET_DAILY = 100;
+// 旧あいことば互換のため残す（チケット100枚付与に使う）。
+export const SUMMON_ENERGY_MAX = GACHA_TICKET_DAILY;
 const PREMIUM_SEAL_PRICE = 5000;
 export const SUMMON_ENERGY_COST = 1;
-const SUMMON_ENERGY_REGEN_MS = 10 * 60 * 1000;
-
+const DAY_MS = 24 * 60 * 60 * 1000;
+// JST 0時（UTC 15時）のms。ms % DAY_MS == 15h。
+function jstDayStart(now = Date.now()): number {
+  const rem = ((now - 15 * 60 * 60 * 1000) % DAY_MS + DAY_MS) % DAY_MS;
+  return now - rem;
+}
 function settleEnergy(row: ProfileRow, now = Date.now()): { energy: number; anchor: number; nextAt: number | null } {
-  const stored = Math.max(0, Math.min(SUMMON_ENERGY_MAX, row.summonEnergy ?? SUMMON_ENERGY_MAX));
-  const anchor0 = row.summonEnergyAt ?? now;
-  if (stored >= SUMMON_ENERGY_MAX) return { energy: SUMMON_ENERGY_MAX, anchor: now, nextAt: null };
-  const gained = Math.max(0, Math.floor((now - anchor0) / SUMMON_ENERGY_REGEN_MS));
-  const energy = Math.min(SUMMON_ENERGY_MAX, stored + gained);
-  const anchor = energy >= SUMMON_ENERGY_MAX ? now : anchor0 + gained * SUMMON_ENERGY_REGEN_MS;
-  return { energy, anchor, nextAt: energy >= SUMMON_ENERGY_MAX ? null : anchor + SUMMON_ENERGY_REGEN_MS };
+  const today = jstDayStart(now);
+  const stored = Math.max(0, row.summonEnergy ?? 0);
+  // anchorが今日のJST 0時でなければ今日分を付与。
+  // 旧エナジー制のアンカー（任意時刻）も初回に付与される。
+  if (row.summonEnergyAt === today) return { energy: stored, anchor: today, nextAt: today + DAY_MS };
+  return { energy: stored + GACHA_TICKET_DAILY, anchor: today, nextAt: today + DAY_MS };
 }
 
 async function readEnergy(ctx: Ctx): Promise<{ energy: number; nextAt: number | null }> {
@@ -2995,10 +3000,9 @@ async function readEnergy(ctx: Ctx): Promise<{ energy: number; nextAt: number | 
 }
 
 async function requireEnergy(ctx: Ctx): Promise<void> {
-  const { energy, nextAt } = await readEnergy(ctx);
+  const { energy } = await readEnergy(ctx);
   if (energy >= SUMMON_ENERGY_COST) return;
-  const mins = nextAt ? Math.max(1, Math.ceil((nextAt - Date.now()) / 60000)) : 10;
-  throw new Error(`サモンエナジーが足りないよ。あと約${mins}分で1回復する（10分で1回復・最大${SUMMON_ENERGY_MAX}）`);
+  throw new Error("ガチャチケットが足りないよ。毎日ログインで100枚もらえるよ");
 }
 
 async function spendEnergy(ctx: Ctx): Promise<number> {
@@ -3007,18 +3011,16 @@ async function spendEnergy(ctx: Ctx): Promise<number> {
   const energy = Math.max(0, s.energy - SUMMON_ENERGY_COST);
   const db = ctx.db<typeof schema>();
   await db.update(schema.profile)
-    .set({ summonEnergy: energy, summonEnergyAt: s.energy >= SUMMON_ENERGY_MAX ? Date.now() : s.anchor })
+    .set({ summonEnergy: energy, summonEnergyAt: s.anchor })
     .where(eq(schema.profile.id, prof.id));
   return energy;
 }
 
-// Energy is spent only on a successful summon: cancelling
-// while the illustration is still generating (e.g. waiting
-// out a generation rate limit) refunds the 1 energy.
+// チケットは成功時のみ消費: 生成待ちキャンセルで1枚返却。
 async function refundEnergy(ctx: Ctx): Promise<number> {
   const prof = await ensureProfile(ctx);
   const s = settleEnergy(prof);
-  const energy = Math.min(SUMMON_ENERGY_MAX, s.energy + SUMMON_ENERGY_COST);
+  const energy = s.energy + SUMMON_ENERGY_COST;
   const db = ctx.db<typeof schema>();
   await db.update(schema.profile)
     .set({ summonEnergy: energy, summonEnergyAt: s.anchor })
@@ -3042,7 +3044,7 @@ function profileView(row: ProfileRow, cardCount: number) {
     playerName: row.playerName,
     avatarId: row.avatarId,
     summonEnergy: settleEnergy(row).energy,
-    summonEnergyMax: SUMMON_ENERGY_MAX,
+    summonEnergyMax: GACHA_TICKET_DAILY,
     summonEnergyCost: SUMMON_ENERGY_COST,
     summonEnergyNextAt: settleEnergy(row).nextAt,
     premiumSeals: row.premiumSeals,
@@ -4507,7 +4509,7 @@ export const Actions = {
         const prof = await ensureProfile(ctx);
         await db
           .update(schema.profile)
-          .set({ summonEnergy: SUMMON_ENERGY_MAX, summonEnergyAt: Date.now() })
+          .set({ summonEnergy: settleEnergy(prof).energy + GACHA_TICKET_DAILY, summonEnergyAt: settleEnergy(prof).anchor })
           .where(eq(schema.profile.id, prof.id));
       } else if (def.cpMax) {
         const prof = await ensureProfile(ctx);
@@ -4596,7 +4598,7 @@ export const Actions = {
       await db.delete(schema.questClaims);
       await db
         .update(schema.profile)
-        .set({ coins: 0, rankRate: 1200, rankWins: 0, rankLosses: 0, rankStreak: 0, summonEnergy: SUMMON_ENERGY_MAX, summonEnergyAt: Date.now(), premiumSeals: 0 })
+        .set({ coins: 0, rankRate: 1200, rankWins: 0, rankLosses: 0, rankStreak: 0, summonEnergy: GACHA_TICKET_DAILY, summonEnergyAt: jstDayStart(), premiumSeals: 0 })
         .where(eq(schema.profile.id, prof.id));
       ctx.invalidateQueries();
       return { ok: true };
@@ -4605,7 +4607,7 @@ export const Actions = {
 
   cancelSummon: defineAction({
     description:
-      "Cancels a summon whose illustration has not finished yet: removes the just-created art-less card and refunds the summon energy, so energy is spent only on successful summons. A card whose illustration already completed is kept and no refund is given.",
+      "Cancels a summon whose illustration has not finished yet: removes the just-created art-less card and refunds the gacha ticket, so tickets are spent only on successful summons. A card whose illustration already completed is kept and no refund is given.",
     request: z.object({ id: z.number().int().positive() }),
     response: z.object({
       cancelled: z.boolean(),

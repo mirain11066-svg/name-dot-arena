@@ -767,7 +767,7 @@ function SummonTutorial({
     "呼びたい名前を入れてみて。キャラでも自分の名前でもOK！",
     candidates
       ? "同じ名前が複数いるみたい。呼びたい方をタップ！"
-      : `「${trimmed}」をガチャするよ。新しいカードのガチャはガチャエナジーを1つ使うけど、10分ごとに1つ回復して最大50まで溜まるよ。もう持っているカードならエナジーは減らないんだ。`,
+      : `「${trimmed}」をガチャするよ。新しいカードのガチャはガチャチケットを1枚使うけど、毎日ログインで100枚もらえるよ。もう持っているカードならチケットは減らないんだ。`,
     practice
       ? "練習カードだよ。光る場所を見て「つぎへ」！"
       : alreadyOwned
@@ -978,7 +978,7 @@ function SummonTutorial({
               <p className="font-dot text-[16px] text-[#ffb4b4]">ガチャできなかった…</p>
               <p className="mt-1.5 text-[14px] leading-relaxed text-[#4a3a14]">{error}</p>
               <p className="mt-1.5 text-[13px] leading-relaxed text-[#6b5a35]">
-                ガチャエナジーが足りない場合は10分ごとに1つ回復するよ。
+                ガチャチケットは毎日ログインで100枚もらえるよ。
                 練習カードでもカードの見方は覚えられるよ。
               </p>
               <div className="mt-4 flex flex-col gap-2.5">
@@ -1041,7 +1041,7 @@ function SummonTutorial({
             <h3 className="font-dot text-[18px] text-[#3a2c08]">覚えたこと</h3>
             <ul className="mt-2.5 flex flex-col gap-2 text-[14.5px] leading-relaxed text-[#4a3a14]">
               <li>・名前を入れるとカードがガチャされる（同じ名前＝同じカード）</li>
-              <li>・新しいガチャはガチャエナジー1つ（10分で1回復、最大50）</li>
+              <li>・新しいガチャはガチャチケット1枚（毎日ログインで100枚）</li>
               <li>・カードは二つ名・レアリティ・属性・HP・こうげき・すばやさ・アビリティ・わざで読む</li>
               <li>・弱点を突くと1.25倍、自分の属性のわざは1.2倍</li>
               <li>・カードをタップすると詳しい説明が見られる</li>

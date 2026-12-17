@@ -87,8 +87,8 @@ export const CAMPAIGN_DEFS: CampaignDef[] = [
   },
   {
     id: "energy-max-password",
-    title: "エナジー全回復あいことば",
-    body: "あいことばを入力すると、サモンエナジーが最大まで全回復するよ。",
+    title: "チケットあいことば",
+    body: "あいことばを入力すると、ガチャチケットが100枚もらえるよ。",
     periodLabel: "開催中",
     passwordId: "energy-max",
   },
@@ -182,7 +182,7 @@ export const PASSWORD_DEFS: PasswordDef[] = [
   {
     id: "energy-max",
     words: ["えなじーまっくす", "energymax"],
-    rewardLabel: "サモンエナジー全回復",
+    rewardLabel: "ガチャチケット100枚",
     cp: 0,
     limitedCard: false,
     energyMax: true,

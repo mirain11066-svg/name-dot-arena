@@ -84,6 +84,10 @@ interface Store {
   // 一度割り当てた絵は未使用箱に戻らず、別の名前に流用されない。
   // データ初期化でも保持する (同じ名前は同じ絵)。
   boxClaims?: Record<string, string>;
+  // ガチャチケット枚数と最後に毎日付与した日のJST 0時ms。
+  tickets?: number;
+  ticketsDay?: number;
+  premiumSeals?: number;
 }
 
 const KEY = "nda:local-store:v1";
@@ -236,6 +240,22 @@ function questProgress() {
 const ONLINE_ERROR =
   "オンライン対戦にはサーバーが必要です。config.js の apiBase に無料サーバーのURLを設定してください";
 
+// ガチャチケット: 毎日ログイン（JST日付変更後の初アクセス）
+// で100枚付与、新規ガチャ1回で1枚消費（所持済み無料）。
+function jstDayStartLocal(now = Date.now()): number {
+  const DAY = 24 * 60 * 60 * 1000;
+  return now - (((now - 15 * 60 * 60 * 1000) % DAY) + DAY) % DAY;
+}
+function settleTickets(s: Store): number {
+  const today = jstDayStartLocal();
+  if (s.ticketsDay !== today) {
+    s.tickets = Math.max(0, s.tickets ?? 0) + 100;
+    s.ticketsDay = today;
+    save();
+  }
+  return s.tickets ?? 0;
+}
+
 export const localActions: Record<string, (args: any) => Promise<any>> = {
   async getProfile() {
     const s = db();
@@ -246,6 +266,9 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
       rankStreak: s.rankStreak, rankTier: standing.tier,
       rankSubRank: standing.subRank, rankPosition: standing.position,
       playerName: s.playerName, avatarId: s.avatarId,
+      summonEnergy: settleTickets(s), summonEnergyMax: 100,
+      summonEnergyCost: 1, summonEnergyNextAt: jstDayStartLocal() + 24 * 60 * 60 * 1000,
+      premiumSeals: s.premiumSeals ?? 0, premiumSealPrice: 5000,
     };
   },
 
@@ -311,8 +334,10 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     }
     const existing = s.cards.find((c) => c.name === name);
     if (existing) {
-      return { card: withBoxArt(ensureBoxArt(existing)), alreadyOwned: true, cpGained: 0 };
+      return { card: withBoxArt(ensureBoxArt(existing)), alreadyOwned: true, cpGained: 0, summonEnergy: settleTickets(s) };
     }
+    if (settleTickets(s) < 1) throw new Error("ガチャチケットが足りないよ。毎日ログインで100枚もらえるよ");
+    s.tickets = (s.tickets ?? 0) - 1;
     let gen = applySushiDesign(generateFromName(name));
     if (mode === "item") {
       gen = {
@@ -325,7 +350,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     const cpGained = CP_BY_RARITY[card.rarity] ?? 10;
     s.coins += cpGained;
     save();
-    return { card: withBoxArt(card), alreadyOwned: false, cpGained };
+    return { card: withBoxArt(card), alreadyOwned: false, cpGained, summonEnergy: s.tickets ?? 0 };
   },
 
   async ensureFixedCards() {
@@ -404,11 +429,13 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     const idx = s.cards.findIndex((c) => c.id === args.id);
     const card = idx >= 0 ? s.cards[idx] : null;
     if (!card || card.artUrl || card.boxArtId) {
-      return { cancelled: false, summonEnergy: 50 };
+      return { cancelled: false, summonEnergy: settleTickets(s) };
     }
     s.cards.splice(idx, 1);
+    settleTickets(s);
+    s.tickets = (s.tickets ?? 0) + 1;
     save();
-    return { cancelled: true, summonEnergy: 50 };
+    return { cancelled: true, summonEnergy: s.tickets };
   },
 
   async saveCardArt(args) {
@@ -707,12 +734,12 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     if (def.cpMax) {
       cpGained = Math.max(0, 99999 - s.coins);
       s.coins = 99999;
-    } else if (!def.energyMax) {
+    } else if (def.energyMax) {
+      settleTickets(s);
+      s.tickets = (s.tickets ?? 0) + 100;
+    } else {
       s.coins += def.cp;
     }
-    // Browser-local energy is always full (getProfile omits
-    // it and the UI defaults to 50/50), so energyMax is
-    // already satisfied here; the claim above records it.
     save();
     return {
       rewardLabel: def.rewardLabel,

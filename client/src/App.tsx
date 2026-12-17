@@ -96,6 +96,7 @@ import iconShare from "./assets/icon-share.webp";
 import iconSword from "./assets/icon-sword.webp";
 import iconKey from "./assets/icon-key.webp";
 import iconCrown from "./assets/icon-crown.webp";
+import gachaTicketArt from "./assets/ui-gacha-ticket.webp";
 import { CardTile, CardView, RarityBadge, RarityBadgeImg, StatusText } from "./card";
 import { AVATARS, avatarById } from "./avatars";
 import { BattleView } from "./battle";
@@ -813,7 +814,7 @@ function CodeSummonView({ onDeck }: { onDeck: () => void }) {
     },
     onError: (e) =>
       setError(
-        e instanceof Error && e.message.includes("エナジー")
+        e instanceof Error && (e.message.includes("チケット") || e.message.includes("エナジー"))
           ? e.message
           : "入手に失敗しました。もう一度試してください。",
       ),
@@ -1172,8 +1173,8 @@ function useSummonEnergy() {
     queryFn: () => api.getProfile({}),
     refetchInterval: 20000,
   });
-  const energy = q.data?.summonEnergy ?? 50;
-  const max = q.data?.summonEnergyMax ?? 50;
+  const energy = q.data?.summonEnergy ?? 100;
+  const max = q.data?.summonEnergyMax ?? 100;
   const nextAt = q.data?.summonEnergyNextAt ?? null;
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -1682,7 +1683,7 @@ function SummonView({
     onError: (e) => {
       submitLockRef.current = false;
       setNameError(
-        e instanceof Error && e.message.includes("エナジー")
+        e instanceof Error && (e.message.includes("チケット") || e.message.includes("エナジー"))
           ? e.message
           : "ガチャに失敗しました。もう一度試してください。",
       );
@@ -1725,7 +1726,7 @@ function SummonView({
       return;
     }
     if (energyEmpty) {
-      setNameError("ガチャエナジーが足りないよ。10分で1回復する（最大50）");
+      setNameError("ガチャチケットが足りないよ。毎日ログインで100枚もらえるよ");
       return;
     }
     submitLockRef.current = true;
@@ -1985,7 +1986,7 @@ function SummonView({
                 className="dot-chip-btn min-h-[40px] rounded-xl px-4 text-[14px] font-bold text-[#5a3d05]"
                 onClick={() => void cancelSummonWait()}
               >
-                キャンセル（エナジー返却）
+                キャンセル（チケット返却）
               </button>
             </div>
           )}
@@ -2165,7 +2166,7 @@ function SummonView({
         <div
           id="platinum-ticket"
           className={`platinum-ticket${ticketDrag.active ? " platinum-ticket--dragging" : ""}${nameError ? " platinum-ticket--error" : ""}`}
-          style={{ transform: `translate(${ticketPos.x}px, ${ticketPos.y}px) rotate(${ticketDrag.active ? -2.5 : -1}deg)` }}
+          style={{ transform: `translate(${ticketPos.x}px, ${ticketPos.y}px) rotate(${ticketDrag.active ? -2.5 : -1}deg)`, ["--gacha-ticket-art" as string]: `url(${gachaTicketArt})` }}
           role="button"
           tabIndex={0}
           onKeyDown={ticketKey}
@@ -5582,7 +5583,7 @@ export function App() {
   const profile = useQuery({
     queryKey: ["profile"],
     queryFn: () => api.getProfile({}),
-    // ガチャエナジー回復 (10分で1) を開いたまま反映する。
+    // 毎日ログインのチケット付与を開いたまま反映する。
     refetchInterval: 30000,
   });
   const cardsQuery = useQuery({
@@ -5810,7 +5811,7 @@ export function App() {
       {!(tab === "battle" && battleActive) && (
       <header
         className="topbar relative z-20 overflow-hidden"
-        aria-label={`CP ${profile.data?.coins ?? 0}、カード ${cards.length}枚、ガチャエナジー ${profile.data?.summonEnergy ?? 50} / ${profile.data?.summonEnergyMax ?? 50}`}
+        aria-label={`CP ${profile.data?.coins ?? 0}、カード ${cards.length}枚、ガチャチケット ${profile.data?.summonEnergy ?? 100}枚`}
       >
         <div className="relative mx-auto flex max-w-3xl items-stretch gap-1.5 px-2 py-1.5 lg:max-w-5xl">
           {/* Player identity: avatar + name, tucked at the
@@ -5893,39 +5894,20 @@ export function App() {
             </span>
           </div>
 
-          {/* ガチャエナジー lives here, top-right where the
-              monster/item counts used to sit (player request
-              2026-12-15): count, gauge, next-point countdown. */}
+          {/* ガチャチケット (2026-12-17): エナジー制を廃止。
+              毎日ログインで100枚、ガチャ1回で1枚消費。
+              生成ドット絵チケット素材＋枚数表示。 */}
           <div
-            className="topbar-plate flex min-w-0 flex-[1.2] flex-col justify-center gap-1 px-2 py-1 sm:px-2.5"
+            className="topbar-plate flex min-w-0 flex-[1.2] items-center gap-1.5 px-2 py-1 sm:px-2.5"
             role="status"
-            aria-label={`ガチャエナジー ${profile.data?.summonEnergy ?? 50} / ${profile.data?.summonEnergyMax ?? 50}。新しいカードのガチャに1使う。10分で1回復`}
+            aria-label={`ガチャチケット ${profile.data?.summonEnergy ?? 100}枚。新しいカードのガチャに1枚使う。毎日ログインで100枚もらえる`}
           >
-            <span className="font-dot flex items-baseline justify-between gap-1 text-[9px] leading-none text-[#9adcff] sm:text-[10.5px]">
-              <span className="truncate">ガチャエナジー</span>
-              <span className="shrink-0 text-[13px] font-bold text-[#7dd3fc] sm:text-[15px]" style={{ textShadow: "0 2px 0 rgba(0,0,0,0.65)" }}>
-                {profile.data?.summonEnergy ?? 50}<span className="text-[9px] text-[#7d8db0]">/{profile.data?.summonEnergyMax ?? 50}</span>
+            <img src={gachaTicketArt} alt="" aria-hidden="true" draggable={false} className="h-[30px] w-[54px] shrink-0 object-contain sm:h-[36px] sm:w-[64px]" style={{ filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.5))" }} />
+            <span className="font-dot flex min-w-0 flex-col leading-none">
+              <span className="truncate text-[9px] text-[#9adcff] sm:text-[10.5px]">ガチャチケット</span>
+              <span className="text-[15px] font-bold text-[#ffe9a8] sm:text-[17px]" style={{ textShadow: "0 2px 0 rgba(0,0,0,0.65)" }}>
+                {profile.data?.summonEnergy ?? 100}<span className="text-[9px] text-[#b8c6e8]">枚</span>
               </span>
-            </span>
-            <span className="flex h-[9px] w-full gap-[1.5px]" aria-hidden="true">
-              {Array.from({ length: 10 }, (_, i) => (
-                <span
-                  key={i}
-                  className="h-full flex-1 rounded-[2px] transition-all duration-500"
-                  style={{
-                    background:
-                      (profile.data?.summonEnergy ?? 50) >= (i + 1) * 5
-                        ? "linear-gradient(180deg,#bfe9ff,#38bdf8 55%,#1479c4)"
-                        : (profile.data?.summonEnergy ?? 50) > i * 5
-                          ? "linear-gradient(180deg,rgba(191,233,255,0.55),rgba(56,189,248,0.55))"
-                          : "rgba(90,104,144,0.30)",
-                    boxShadow:
-                      (profile.data?.summonEnergy ?? 50) > i * 5
-                        ? "0 0 5px rgba(56,189,248,0.75)"
-                        : "inset 0 0 0 1px rgba(120,140,190,0.25)",
-                  }}
-                />
-              ))}
             </span>
           </div>
         </div>
