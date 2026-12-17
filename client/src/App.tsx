@@ -101,6 +101,7 @@ import iconCrown from "./assets/icon-crown.webp";
 import gachaTicketArt from "./assets/ui-gacha-ticket.webp";
 import premiumSleeveArt from "./assets/ui-premium-sleeve.webp";
 import cardCountBadgeArt from "./assets/ui-card-count-badge.webp";
+import cpCoinArt from "./assets/ui-cp-coin.webp";
 import { CardTile, CardView, RarityBadge, RarityBadgeImg, StatusText } from "./card";
 import { AVATARS, avatarById } from "./avatars";
 import { BattleView } from "./battle";
@@ -147,7 +148,7 @@ function CpCounter({ value }: { value: number }) {
   }, [value]);
   return (
     <span className="relative flex min-w-0 items-center gap-1 sm:gap-1.5">
-      <span className={`topbar-coin font-dot flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[9px] font-bold sm:h-6 sm:w-6 sm:text-[10px] ${gain > 0 ? "cp-coin-spin" : ""}`} aria-hidden="true">CP</span>
+      <img src={cpCoinArt} alt="" aria-hidden="true" draggable={false} className={`topbar-coin-art ${gain > 0 ? "cp-coin-spin" : ""}`} />
       <span className={`font-dot truncate text-[15px] leading-none text-[#ffd76a] sm:text-[17px] ${gain > 0 ? "cp-number-pop" : ""}`} style={{ textShadow: "0 2px 0 rgba(0,0,0,0.65)" }}>
         {shown.toLocaleString()}
       </span>

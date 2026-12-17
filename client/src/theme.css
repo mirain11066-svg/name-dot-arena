@@ -10195,3 +10195,22 @@ h1, h2, h3 {
 @media (prefers-reduced-motion: reduce) {
   .kourin-screen.kourin-lobby .kourin-start.battle-start-ready { animation: none; }
 }
+.topbar-orb span:first-of-type { margin-top: 7px; }
+
+/* nda-cp-coin-art-v1 (2026-12-18): CPコインをブラウザ描画から
+   生成ドット絵の金コイン素材に差し替え。獲得時の回転・発光・
+   きらめきはそのままドパドパに。 */
+.topbar-coin-art {
+  height: 34px; width: 34px; flex: none;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 2px 4px rgba(122,82,0,.55)) drop-shadow(0 0 6px rgba(255,215,106,.65));
+  animation: nda-cp-coin-glint 2.6s ease-in-out infinite;
+}
+@keyframes nda-cp-coin-glint {
+  0%, 100% { filter: drop-shadow(0 2px 4px rgba(122,82,0,.55)) drop-shadow(0 0 4px rgba(255,215,106,.45)) brightness(1); }
+  50% { filter: drop-shadow(0 2px 4px rgba(122,82,0,.55)) drop-shadow(0 0 11px rgba(255,215,106,.95)) brightness(1.14); }
+}
+.topbar-coin-art.cp-coin-spin { animation: cp-coin-spin .55s ease-in-out infinite; }
+@media (max-width: 639px) { .topbar-coin-art { height: 29px; width: 29px; } }
+@media (prefers-reduced-motion: reduce) { .topbar-coin-art { animation: none; } }
