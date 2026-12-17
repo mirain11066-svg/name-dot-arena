@@ -31,9 +31,7 @@ import castleTownBg from "./assets/castle-town-bg.webp";
 import magicGacha2Tier from "./assets/magic-gacha-2tier.webp";
 import navCardIcon from "./assets/nav-card-icon.webp";
 import navBattleIcon from "./assets/nav-battle-icon.webp";
-import detailHeadingPlate from "./assets/detail-heading-plate.webp";
-import detailPanelFrame from "./assets/detail-panel-frame.webp";
-import { CardTile, CardView, RarityBadge, StatusText } from "./card";
+import { CardTile, CardView, RarityBadge, RarityBadgeImg, StatusText } from "./card";
 import { AVATARS, avatarById } from "./avatars";
 import { BattleView } from "./battle";
 import { CLASS_NAMES, RARITY_COLOR, RARITY_LABEL, RARITY_STARS, ELEMENT_COLORS, ELEMENT_NAMES, TYPE_BEATS, TYPE_CHART_ORDER, decodeCardCode, encodeCardCode, hasFusionPreview, isHealSkill, isReviveSkill, itemEffectFor, openViaApp, skillPowerLabel, skillRangeMarkFor, skillScopeMarkFor, thirdSkillOfSpecies, skillDescOrFallback, abilityDescOrFallback, defenseOf, typeWeakTo, omakaseDeck, type Card, type Fighter } from "./game";
@@ -488,7 +486,7 @@ function AcquisitionCelebration({ card, alreadyOwned }: { card: Card; alreadyOwn
           boxShadow: `0 0 34px ${rc}aa`,
         }}
       >
-        {RARITY_LABEL[card.rarity] ?? card.rarity}
+        <RarityBadgeImg rarity={card.rarity} size={58} style={{ display: "block", margin: "-16px auto" }} />
       </span>
       {Array.from({ length: grand ? 36 : 22 }, (_, i) => {
         const size = 3 + ((i * 11) % 6);
@@ -598,7 +596,7 @@ function SummonRevealStrip({ card }: { card: Card }) {
 
 function DetailHeading({ label }: { label: string }) {
   return (
-    <div className="detail-heading" aria-hidden="true" style={{ backgroundImage: `url(${detailHeadingPlate})` }}>
+    <div className="detail-heading" aria-hidden="true">
       <span className="detail-heading-plate">
         <i className="detail-heading-orn detail-heading-orn--l" />
         {label}
@@ -612,7 +610,7 @@ function SummonCardDetail({ card, meta }: { card: Card; meta?: string }) {
   const [tab, setTab] = useState<"status" | "skill">("status");
   if (card.classId === "item") {
     return (
-      <div className="detail-panel detail-panel--dqw text-left" aria-label={`${card.name}の詳細`} style={{ backgroundImage: `url(${detailPanelFrame})` }}>
+      <div className="detail-panel detail-panel--dqw text-left" aria-label={`${card.name}の詳細`}>
         <div className="dqw-nameplate"><p className="dqw-name">{card.name}</p></div>
         <p className="dqw-band">効果</p>
         <p className="dqw-ability-name">{itemEffectFor(card.name).label}</p>
@@ -630,11 +628,11 @@ function SummonCardDetail({ card, meta }: { card: Card; meta?: string }) {
   ] as const;
   const abilityName = card.abilityName ?? `${card.name.replace(/（[^）]*）/g, "")}の意地`;
   return (
-    <div className="detail-panel detail-panel--dqw text-left" aria-label={`${card.name}の詳細`} style={{ backgroundImage: `url(${detailPanelFrame})` }}>
+    <div className="detail-panel detail-panel--dqw text-left" aria-label={`${card.name}の詳細`}>
       <div className="dqw-nameplate">
         <p className="dqw-name">{card.name}</p>
         <span className="dqw-rarity" aria-hidden="true">
-          <span className="detail-rarity">{RARITY_LABEL[card.rarity] ?? card.rarity}</span>
+          <RarityBadgeImg rarity={card.rarity} size={54} />
           <span className="detail-stars">{RARITY_STARS[card.rarity] ?? ""}</span>
         </span>
       </div>
@@ -1721,8 +1719,8 @@ function SummonView({
                 />
               ))}
               {summoned && (
-                <span className="gacha-rarity-plate font-dot">
-                  {RARITY_LABEL[summoned.card.rarity] ?? summoned.card.rarity}
+                <span className="gacha-rarity-plate" aria-hidden="true">
+                  <RarityBadgeImg rarity={summoned.card.rarity} size={96} style={{ display: "block" }} />
                 </span>
               )}
             </div>
@@ -2721,7 +2719,10 @@ function CollectionView({
                   fontWeight: on ? 800 : 400,
                 }}
               >
-                {r.label} {r.n}
+                <span className="inline-flex items-center gap-1">
+                  <RarityBadgeImg rarity={r.key} size={20} />
+                  {r.n}
+                </span>
               </button>
             );
           })}

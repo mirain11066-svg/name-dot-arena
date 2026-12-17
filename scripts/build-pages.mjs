@@ -78,10 +78,17 @@ const aliasPlugin = {
     // m31-m50 / f31-f50 (2026-12-16) — without re-issuing the
     // ~1.7GB pack or touching the art-0 / art-1 branches.
     // Card art and audio still come from artBase / jsDelivr.
-    build.onResolve({ filter: /\.(webp|png|jpe?g|gif|mp3|ogg|wav)$/ }, (args) => ({
-      path: args.path,
-      namespace: "nda-asset",
-    }));
+    build.onResolve({ filter: /\.(webp|png|jpe?g|gif|mp3|ogg|wav)$/ }, (args) => {
+      // CSS url(./embedded-art/...) references ship as-is: the
+      // decoded files land in dist/embedded-art/ next to
+      // main.css, so the relative URL already resolves. Routing
+      // them through the JS asset namespace breaks the CSS build
+      // ("Cannot import a .js file into a CSS file").
+      if (args.importer && args.importer.endsWith(".css")) {
+        return { path: args.path, external: true };
+      }
+      return { path: args.path, namespace: "nda-asset" };
+    });
     build.onLoad({ filter: /.*/, namespace: "nda-asset" }, (args) => {
       const file = basename(args.path);
       const embedded = EMBEDDED_ART.get(file.replace(/\.[^.]+$/, ""));

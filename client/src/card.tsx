@@ -9,6 +9,12 @@ import QRCode from "react-qr-code";
 import { FULL_CARD_ART, ITEM_ART, type Appearance } from "./sprite";
 import megaMark from "./assets/mega-mark.webp";
 import dynamaxIcon from "./assets/dynamax-icon.webp";
+import rarityBadgeN from "./assets/ui-rarity-n.webp";
+import rarityBadgeR from "./assets/ui-rarity-r.webp";
+import rarityBadgeSr from "./assets/ui-rarity-sr.webp";
+import rarityBadgeSsr from "./assets/ui-rarity-ssr.webp";
+import rarityBadgeUr from "./assets/ui-rarity-ur.webp";
+import rarityBadgeLr from "./assets/ui-rarity-lr.webp";
 import {
 CLASS_NAMES,
 ELEMENT_COLORS,
@@ -883,32 +889,55 @@ function SkillBanner({
   );
 }
 
-// Small rarity tag matching the one on the card face, used where
+// Rarity crest art (generated dot-art diamond badges, one per
+// tier: N grey / R blue / SR purple / SSR gold-winged / UR
+// crimson-winged / LR rainbow-white-winged). Legacy ids read as
+// their modern tier, matching RARITY_LABEL.
+export const RARITY_BADGE_ART: Record<string, string> = {
+  normal: rarityBadgeN,
+  rare: rarityBadgeR,
+  sr: rarityBadgeSr,
+  super: rarityBadgeSsr,
+  ultra: rarityBadgeSsr,
+  legend: rarityBadgeUr,
+  sp: rarityBadgeUr,
+  splr: rarityBadgeLr,
+};
+
+export function RarityBadgeImg({
+  rarity,
+  size = 30,
+  style,
+}: {
+  rarity: string;
+  size?: number;
+  style?: CSSProperties;
+}) {
+  const src = RARITY_BADGE_ART[rarity];
+  if (!src) return null;
+  return (
+    <img
+      src={src}
+      alt={RARITY_LABEL[rarity] ?? rarity}
+      draggable={false}
+      style={{
+        width: size,
+        height: size,
+        objectFit: "contain",
+        imageRendering: "pixelated",
+        filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.55))",
+        pointerEvents: "none",
+        ...style,
+      }}
+    />
+  );
+}
+
+// Small rarity crest matching the one on the card face, used where
 // cards are listed as thumbnails (collection album, battle party
 // selection) so the rarity reads at the top-left of each cell.
 export function RarityBadge({ rarity, small = false }: { rarity: string; small?: boolean }) {
-  const rc = RARITY_COLOR[rarity] ?? "#8d99b8";
-  return (
-    <span
-      className="rounded-md text-center font-bold"
-      style={{
-        padding: small ? "1px 3px" : "2px 5px",
-        fontSize: small ? 8 : 9.5,
-        lineHeight: 1.25,
-        color: "#0a0f24",
-        background:
-          rarity === "sp"
-            ? "linear-gradient(90deg,#f4b92f,#f06292,#9a5cf0,#38bdf8,#3ecf5a,#f4b92f)"
-            : rarity === "splr"
-              ? "linear-gradient(90deg,#9a5cf0,#7cc7ff,#f4f6fb,#ffd7ec,#c9a6ff)"
-              : `linear-gradient(180deg,#ffffffcc,${rc})`,
-        border: "1.5px solid #0b0f22",
-        boxShadow: "0 2px 5px rgba(0,0,0,0.5)",
-      }}
-    >
-      {RARITY_LABEL[rarity] ?? rarity}
-    </span>
-  );
+  return <RarityBadgeImg rarity={rarity} size={small ? 24 : 32} />;
 }
 
 // A card illustration thumbnail that outputs nothing until the
@@ -2632,39 +2661,7 @@ export function CardView({
               for SPLR) with a dark drop outline, so the tier
               reads at a glance like a gacha rarity crest. */}
           <div className="flex flex-col items-end" style={{ marginTop: 1 }}>
-            <span
-              style={{
-                fontFamily: "'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif",
-                fontWeight: 900,
-                fontStyle: "italic",
-                fontSize: compact ? 13 : 19,
-                lineHeight: 1,
-                letterSpacing: "0.05em",
-                paddingRight: "0.08em",
-                backgroundImage:
-                  fighter.rarity === "splr"
-                    ? "linear-gradient(180deg,#ffffff 0%,#ffd7ec 28%,#b18cff 52%,#7cc7ff 78%,#e9d5ff 100%)"
-                    : fighter.rarity === "sp"
-                      ? "linear-gradient(180deg,#fff7cc 0%,#f4b92f 30%,#f06292 55%,#9a5cf0 80%,#38bdf8 100%)"
-                      : fighter.rarity === "legend"
-                        ? "linear-gradient(180deg,#ffd9a8 0%,#ff5c7a 35%,#e60033 62%,#8f0020 100%)"
-                        : fighter.rarity === "ultra"
-                          ? "linear-gradient(180deg,#fff3b0 0%,#f4c92f 42%,#d97706 78%,#92400e 100%)"
-                          : (fighter.rarity === "super" || fighter.rarity === "sr")
-                            ? "linear-gradient(180deg,#ffffff 0%,#dbe4f5 42%,#8d99b8 78%,#5a6890 100%)"
-                            : fighter.rarity === "rare"
-                              ? "linear-gradient(180deg,#cfeeff 0%,#3fa7f5 48%,#1d4e79 100%)"
-                              : "linear-gradient(180deg,#f4f6fb 0%,#9aa7c2 52%,#5a6890 100%)",
-                backgroundSize: "100% 220%",
-                WebkitBackgroundClip: "text",
-                backgroundClip: "text",
-                color: "transparent",
-                filter:
-                  "drop-shadow(0 1px 0 rgba(2,4,12,0.95)) drop-shadow(0 2px 3px rgba(0,0,0,0.6)) drop-shadow(0 0 6px rgba(255,255,255,0.18))",
-              }}
-            >
-              {RARITY_LABEL[fighter.rarity]}
-            </span>
+            <RarityBadgeImg rarity={fighter.rarity} size={compact ? 36 : 52} />
             <span
               aria-hidden="true"
               style={{
