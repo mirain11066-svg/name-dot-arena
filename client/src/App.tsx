@@ -4744,33 +4744,33 @@ function ShopView({ cards }: { cards: Card[] }) {
   );
   const premiumCards = cards.filter((c) => c.premium);
   return (
-    <section aria-label="ショップ" className="px-3 pb-6 pt-3 sm:px-4">
-      <h2 className="font-dot text-[22px] font-black text-white" style={{ textShadow: "0 2px 0 rgba(0,0,0,0.65)" }}>
+    <section aria-label="ショップ" className="shop-screen px-3 pb-6 pt-3 sm:px-4">
+      <h2 className="font-dot text-[22px] font-black text-[#5a3d05]" style={{ textShadow: "0 1.5px 0 #fff, 0 0 14px rgba(255,233,168,0.9)" }}>
         ショップ
       </h2>
-      <p className="font-dot mt-1 text-[13px] text-[#9fb2d8]">
-        所持CP <span className="text-[16px] font-bold text-[#ffd76a]">{coins.toLocaleString()} CP</span>
-        <span className="mx-2 text-[#3d4a78]">|</span>
-        プレミアムシール <span className="text-[16px] font-bold text-[#f4c92f]">{seals}枚</span>
+      <p className="font-dot mt-1 text-[13px] font-bold text-[#6b4d12]" style={{ textShadow: "0 1px 0 rgba(255,255,255,0.85)" }}>
+        所持CP <span className="text-[16px] font-black text-[#7a5200]">{coins.toLocaleString()} CP</span>
+        <span className="mx-2 text-[#b98d2f]">|</span>
+        プレミアムシール <span className="text-[16px] font-black text-[#7a5200]">{seals}枚</span>
       </p>
       {msg && (
-        <p className="font-dot mt-3 rounded-[10px] px-3 py-2 text-[13.5px] text-[#b7f0c2]" role="status"
-          style={{ background: "rgba(20,70,40,0.55)", border: "1px solid #2e7d4f" }}>
+        <p className="font-dot mt-3 rounded-[10px] px-3 py-2 text-[13.5px] font-bold text-[#1e7d32]" role="status"
+          style={{ background: "linear-gradient(180deg,#f7fee7,#ecfccb)", border: "1.5px solid #65a30d", boxShadow: "0 2px 0 rgba(101,163,13,0.45)" }}>
           {msg}
         </p>
       )}
       {error && (
-        <p className="font-dot mt-3 rounded-[10px] px-3 py-2 text-[13.5px] text-[#ffb3b3]" role="alert"
-          style={{ background: "rgba(80,16,28,0.55)", border: "1px solid #a31621" }}>
+        <p className="font-dot mt-3 rounded-[10px] px-3 py-2 text-[13.5px] font-bold text-[#b3261e]" role="alert"
+          style={{ background: "linear-gradient(180deg,#fff7ed,#ffe4e0)", border: "1.5px solid #c2410c", boxShadow: "0 2px 0 rgba(194,65,12,0.4)" }}>
           {error}
         </p>
       )}
       <div
         className="mt-4 flex items-center gap-3 rounded-[14px] p-3 sm:gap-4 sm:p-4"
         style={{
-          background: "linear-gradient(135deg, rgba(90,58,0,0.55), rgba(27,20,64,0.9) 55%, rgba(120,20,70,0.5))",
-          border: "1.5px solid #f4c92f",
-          boxShadow: "0 0 18px rgba(244,201,47,0.35), inset 0 1px 0 rgba(255,255,255,0.35)",
+          background: "radial-gradient(rgba(185,141,47,0.14) 1.5px, transparent 1.7px) 0 0 / 12px 12px, linear-gradient(135deg,#fffdf2,#ffedb8 55%,#ffe1f0)",
+          border: "2px solid #b98d2f",
+          boxShadow: "0 4px 0 #6e4f08, 0 10px 24px rgba(110,79,8,0.28), inset 0 1.5px 0 #fff",
         }}
       >
         <span
@@ -4788,11 +4788,11 @@ function ShopView({ cards }: { cards: Card[] }) {
           P
         </span>
         <div className="min-w-0 flex-1">
-          <p className="font-dot text-[17px] font-black leading-tight text-[#ffe9a8]">プレミアムシール</p>
-          <p className="mt-1 text-[12.5px] leading-relaxed text-[#d8e2ff]">
+          <p className="font-dot text-[17px] font-black leading-tight text-[#5a3d05]" style={{ textShadow: "0 1px 0 #fff" }}>プレミアムシール</p>
+          <p className="mt-1 text-[12.5px] font-bold leading-relaxed text-[#6b4d12]">
             カードに貼るとプレミアム化！金虹ホイルのフレームとPシールで、どこでもキラキラ光る。
           </p>
-          <p className="font-dot mt-1 text-[15px] font-bold text-[#ffd76a]">{price.toLocaleString()} CP</p>
+          <p className="font-dot mt-1 text-[15px] font-black text-[#7a5200]">{price.toLocaleString()} CP</p>
         </div>
         <button
           type="button"
@@ -4811,11 +4811,11 @@ function ShopView({ cards }: { cards: Card[] }) {
         </button>
       </div>
 
-      <h3 className="font-dot mt-6 text-[16px] font-black text-white">
+      <h3 className="font-dot mt-6 text-[16px] font-black text-[#5a3d05]" style={{ textShadow: "0 1.5px 0 #fff, 0 0 12px rgba(255,233,168,0.9)" }}>
         シールを貼るカード{seals > 0 ? `（あと${seals}枚貼れる）` : ""}
       </h3>
       {seals === 0 && (
-        <p className="mt-1 text-[12.5px] text-[#9fb2d8]">まずプレミアムシールを買ってね。買ったらここでカードを選んで貼れるよ。</p>
+        <p className="mt-1 text-[12.5px] font-bold text-[#6b4d12]" style={{ textShadow: "0 1px 0 rgba(255,255,255,0.85)" }}>まずプレミアムシールを買ってね。買ったらここでカードを選んで貼れるよ。</p>
       )}
       <label className="mt-3 block">
         <span className="sr-only">カード名で検索</span>
@@ -4823,12 +4823,12 @@ function ShopView({ cards }: { cards: Card[] }) {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="カード名で検索"
-          className="font-dot w-full rounded-[10px] px-3 py-2 text-[14px] text-white placeholder:text-[#5f6f9e]"
-          style={{ background: "rgba(10,15,36,0.9)", border: "1px solid #26336b" }}
+          className="font-dot w-full rounded-[10px] px-3 py-2 text-[14px] font-bold text-[#3a2c08] placeholder:text-[#9a7b3a]"
+          style={{ background: "radial-gradient(rgba(185,141,47,0.12) 1.5px, transparent 1.7px) 0 0 / 12px 12px, linear-gradient(#fffdf2,#fff6dd)", border: "2px solid #b98d2f", boxShadow: "inset 0 2px 6px rgba(138,106,36,0.22)", caretColor: "#b96f06" }}
         />
       </label>
       {targets.length === 0 ? (
-        <p className="font-dot mt-4 text-center text-[13px] text-[#7d8db0]">
+        <p className="font-dot mt-4 text-center text-[13px] font-bold text-[#6b4d12]" style={{ textShadow: "0 1px 0 rgba(255,255,255,0.85)" }}>
           {cards.length === 0 ? "カードがまだないよ。サモンしてね" : "貼れるカードがないよ（全部プレミアム化済みか、検索に合わない）"}
         </p>
       ) : (
@@ -4848,11 +4848,11 @@ function ShopView({ cards }: { cards: Card[] }) {
         </div>
       )}
       {targets.length > 60 && (
-        <p className="font-dot mt-2 text-center text-[12px] text-[#7d8db0]">検索で絞ってね（{targets.length}枚中60枚表示）</p>
+        <p className="font-dot mt-2 text-center text-[12px] font-bold text-[#6b4d12]" style={{ textShadow: "0 1px 0 rgba(255,255,255,0.85)" }}>検索で絞ってね（{targets.length}枚中60枚表示）</p>
       )}
       {premiumCards.length > 0 && (
         <>
-          <h3 className="font-dot mt-6 text-[16px] font-black text-[#ffe9a8]">プレミアムカード（{premiumCards.length}枚）</h3>
+          <h3 className="font-dot mt-6 text-[16px] font-black text-[#5a3d05]" style={{ textShadow: "0 1.5px 0 #fff, 0 0 12px rgba(255,233,168,0.9)" }}>プレミアムカード（{premiumCards.length}枚）</h3>
           <div className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
             {premiumCards.map((card) => (
               <div key={card.id}>
@@ -4865,7 +4865,7 @@ function ShopView({ cards }: { cards: Card[] }) {
       {confirmCard && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center px-4"
-          style={{ background: "rgba(4,6,18,0.78)" }}
+          style={{ background: "rgba(58,38,4,0.62)" }}
           role="dialog"
           aria-modal="true"
           aria-label="プレミアム化の確認"
@@ -4873,22 +4873,22 @@ function ShopView({ cards }: { cards: Card[] }) {
         >
           <div
             className="w-full max-w-[320px] rounded-[16px] p-4 text-center"
-            style={{ background: "#101736", border: "1.5px solid #f4c92f", boxShadow: "0 0 28px rgba(244,201,47,0.5)" }}
+            style={{ background: "radial-gradient(rgba(185,141,47,0.14) 1.5px, transparent 1.7px) 0 0 / 12px 12px, linear-gradient(180deg,#fffdf2,#ffedb8)", border: "2px solid #b98d2f", boxShadow: "0 5px 0 #6e4f08, 0 0 28px rgba(244,201,47,0.55), inset 0 1.5px 0 #fff" }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mx-auto w-[150px]">
               <CardTile fighter={{ ...confirmCard, premium: true }} />
             </div>
-            <p className="font-dot mt-3 text-[15px] font-bold text-white">
+            <p className="font-dot mt-3 text-[15px] font-black text-[#5a3d05]">
               「{confirmCard.name}」をプレミアム化する？
             </p>
-            <p className="mt-1 text-[12px] text-[#9fb2d8]">プレミアムシール1枚を使う。元に戻せないよ。</p>
+            <p className="mt-1 text-[12px] font-bold text-[#6b4d12]">プレミアムシール1枚を使う。元に戻せないよ。</p>
             <div className="mt-4 grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => setConfirmCard(null)}
-                className="font-dot rounded-[10px] py-2.5 text-[14px] font-bold text-[#c9d6ff]"
-                style={{ background: "rgba(38,51,107,0.7)", border: "1px solid #3d4a78" }}
+                className="font-dot rounded-[10px] py-2.5 text-[14px] font-black text-[#5a3d05]"
+                style={{ background: "linear-gradient(180deg,#fffdf2,#ffe9a8)", border: "1.5px solid #b98d2f", boxShadow: "0 3px 0 #6e4f08" }}
               >
                 やめる
               </button>

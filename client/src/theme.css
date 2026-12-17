@@ -6669,3 +6669,17 @@ button:focus-visible, input:focus-visible, [role="radio"]:focus-visible {
   border: 2px solid #b98d2f !important;
   box-shadow: 0 8px 20px rgba(80,55,0,.35);
 }
+
+/* ===== ショップを羊皮紙化 (2026-12-17) =====
+   Shop sat on the bright sky but kept navy-era parts: white /
+   pale-blue text, near-black search field, navy confirm dialog.
+   Colours now live in App.tsx; this only adds the gold focus
+   ring the inline styles cannot express. */
+.shop-screen input:focus {
+  outline: none;
+  border-color: #e8a91c !important;
+  box-shadow: 0 0 0 2px rgba(232,169,28,.4), 0 0 18px rgba(255,215,106,.6), inset 0 2px 6px rgba(138,106,36,.18) !important;
+}
+.shop-screen button:focus-visible {
+  outline: 3px solid #e8a91c; outline-offset: 2px;
+}
