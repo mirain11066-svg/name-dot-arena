@@ -10521,3 +10521,27 @@ input[type="range"]::-moz-range-thumb {
     font-size: 16px;
   }
 }
+
+/* nda-polish-input-parchment-v1 (2026-12-18): 全画面の入力欄を
+   羊皮紙＋金に統一。ブラウザ自動入力の水色/黄色の下地が世界観を
+   壊すのを止め、カーソルは金茶、薄文字は羊皮紙に合う茶色に。 */
+input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+textarea,
+select {
+  caret-color: #b96f06;
+}
+input::placeholder,
+textarea::placeholder {
+  color: rgba(94, 66, 14, 0.6);
+  opacity: 1;
+}
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-text-fill-color: #4a2f08;
+  -webkit-box-shadow: 0 0 0 1000px #f3e2b8 inset;
+  box-shadow: 0 0 0 1000px #f3e2b8 inset;
+  transition: background-color 9999s ease-in-out 0s;
+}
