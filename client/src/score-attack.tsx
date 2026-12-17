@@ -223,21 +223,23 @@ export function ScoreAttackView({
   const pickedDeck = savedDecks.find((d) => d.id === pickedDeckId);
   const itemCards = cards.filter((c) => c.classId === "item");
   const itemPicker = (
-    <div className="kourin-items rounded-2xl px-4 py-3" style={panelStyle}>
-      <p className="font-dot text-[13.5px] font-bold text-[#7a5200]">
-        ボーナス：アイテムを3つまで持ち込めるよ（{pickedItemIds.length}/3）
+    <div className="kourin-items rounded-2xl px-3.5 py-2" role="group"
+      aria-label={`アイテムは3つまで持ち込んで、バトル中に使える。今${pickedItemIds.length}つ選択中`}>
+      <p className="font-dot text-[15px] font-black leading-tight text-[#7a2d00]">
+        ★ アイテムは3つまで持ち込んで、バトル中に使える！
+        <span className="ml-1.5 rounded-full px-2 py-px align-middle text-[12px] text-white" style={{ background: "linear-gradient(180deg,#f4532a,#c22e0c)" }}>{pickedItemIds.length}/3</span>
       </p>
       {itemCards.length === 0 ? (
-        <p className="mt-1.5 text-[13px] text-[#6b4d12]">まだアイテムを持っていないよ。</p>
+        <p className="mt-1 text-[12.5px] font-bold text-[#6b4d12]">まだアイテムを持っていないよ。アイテムサモンで手に入れよう。</p>
       ) : (
-        <div className="mt-2 flex flex-wrap gap-1.5">
+        <div className="kourin-item-row mt-1.5 flex gap-1.5 overflow-x-auto pb-0.5">
           {itemCards.map((c) => {
             const on = pickedItemIds.includes(c.id);
             return (
               <button key={c.id} type="button" aria-pressed={on}
                 aria-label={`アイテム「${c.name}」を${on ? "外す" : "持ち込む"}`}
                 onClick={() => { setPickedDeckId(null); setPickedItemIds((prev) => on ? prev.filter((id) => id !== c.id) : prev.length >= 3 ? prev : [...prev, c.id]); }}
-                className="font-dot min-h-[40px] rounded-lg px-3 text-[12.5px] font-bold"
+                className="font-dot min-h-[38px] shrink-0 whitespace-nowrap rounded-lg px-3 text-[12.5px] font-bold"
                 style={on ? { background: "linear-gradient(180deg,#ffe98a,#f4b92f)", color: "#2a1c00", border: "2px solid #8a5f08" } : { background: "linear-gradient(180deg,#fffaf0,#f3e5bd)", color: "#6b4d12", border: "2px solid #b98d2f", boxShadow: "0 2.5px 0 #6e4f08, inset 0 1.5px 0 #fff" }}>
                 {c.name}
               </button>
@@ -249,7 +251,7 @@ export function ScoreAttackView({
   );
   return (
     <div className="kourin-screen deck-select-screen relative mx-auto flex w-full max-w-3xl flex-col px-4 lg:max-w-[1440px] lg:px-8"
-      style={tab === "ranking" ? { height: "calc(100dvh - 156px - var(--shell-bottom, 0px))", minHeight: 0, overflow: "hidden", paddingBottom: 6 } : undefined}
+      style={{ height: "calc(100dvh - 156px - var(--shell-bottom, 0px))", minHeight: 0, overflow: "hidden", paddingBottom: 6 }}
       onContextMenu={(e) => e.preventDefault()}>
       <div className="flex shrink-0 items-center justify-between pt-1">
         <button type="button" onClick={onClose} aria-label="降臨を閉じてモード選択に戻る"
@@ -268,9 +270,10 @@ export function ScoreAttackView({
           <p className="font-dot truncate text-[15px] leading-tight text-white">今週のボス　邪神アジュロザーク</p>
           <p className="truncate text-[11.5px] font-bold text-[#ddd6fe]">ダークネス・ホラー／こうげき48／すばやさ38／2回行動</p>
           <p className="mt-0.5 flex flex-wrap gap-1 text-[10.5px] font-bold" aria-hidden="true">
-            {["3枚・LR1枚まで","3分","ミッションで+1分","アイテム3つ","ブレイブ2倍"].map((t) => (
-              <span key={t} className="rounded-full px-2 py-px" style={{ background: "rgba(255,233,168,0.92)", color: "#4a3200" }}>{t}</span>
+            {["3枚・LR1枚まで","3分","ミッションで+1分","ブレイブ2倍"].map((t) => (
+              <span key={t} className="whitespace-nowrap rounded-full px-2 py-px" style={{ background: "rgba(255,233,168,0.92)", color: "#4a3200" }}>{t}</span>
             ))}
+            <span className="whitespace-nowrap rounded-full px-2 py-px text-white" style={{ background: "linear-gradient(180deg,#f4532a,#c22e0c)", boxShadow: "0 0 10px rgba(244,83,42,0.8)" }}>★アイテム3つ使える！</span>
           </p>
         </div>
         <span className="font-dot shrink-0 rounded-full px-2.5 py-1 text-[11.5px] font-bold text-[#5a3d05]"
@@ -321,7 +324,9 @@ export function ScoreAttackView({
         ))}
       </div>
 
-      <div className="deck-scroll-list kourin-scroll mt-2.5 min-h-0 flex-1 pb-2" aria-label="降臨の選択一覧"
+      {tab !== "ranking" && <div className="mx-auto mt-2 w-full max-w-[720px] shrink-0">{itemPicker}</div>}
+
+      <div className="deck-scroll-list kourin-scroll mt-2 min-h-0 flex-1 pb-2" aria-label="降臨の選択一覧"
         style={tab === "ranking" ? { overflow: "hidden", display: "flex", flexDirection: "column" } : undefined}>
         {tab === "ranking" ? (
           <div className="rank-board mx-auto flex min-h-0 w-full max-w-[760px] flex-1 flex-col overflow-hidden rounded-[22px]"
@@ -505,7 +510,6 @@ export function ScoreAttackView({
                 );
               })}
             </div>
-            <div className="mx-auto mt-2.5 w-full max-w-[720px]">{itemPicker}</div>
           </>
         ) : (
           <div className="mx-auto w-full max-w-[960px]">
@@ -524,7 +528,6 @@ export function ScoreAttackView({
                 ))}
               </div>
             </div>
-            <div className="mt-2.5">{itemPicker}</div>
             {monsters.length === 0 ? (
               <p className="mt-4 text-center text-[14px] font-bold text-[#6b4d12]">「{search}」に合うカードはないよ。</p>
             ) : (
@@ -565,7 +568,7 @@ export function ScoreAttackView({
           border: "2px solid rgba(255,233,168,0.85)",
           textShadow: "0 2px 0 rgba(0,0,0,0.45)",
         }}>
-        {pickedCards.length === 0 ? "デッキを選んで降臨開始" : `降臨開始！（${pickedCards.length}枚）`}
+        {pickedCards.length === 0 ? "デッキを選んで降臨開始" : `降臨開始！（${pickedCards.length}枚・アイテム${pickedItemIds.length}つ）`}
       </button>
     </div>
   );

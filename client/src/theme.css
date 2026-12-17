@@ -7380,3 +7380,83 @@ html, body {
 @media (prefers-reduced-motion: reduce) {
   .prebattle-comm::before { animation: none; }
 }
+
+/* 降臨バトル前画面 一画面化 (2026-12-17, player screenshot):
+   ボス絵にサイズ指定が無く原寸で画面中央を占領し、デッキ選択・
+   参加チーム・アイテム枠が全部隠れていた。ボスは帯の中に適度な
+   サイズで収めて威圧感だけ残し、画面全体を上部バー〜下部ナビの
+   間に固定して一覧だけ内スクロール。アイテム3つ持ち込みは
+   常時見える強調帯にした。 */
+.kourin-screen {
+  min-height: 0 !important;
+  padding-bottom: 6px !important;
+}
+.kourin-title {
+  align-self: center;
+  padding: 3px 26px 5px;
+  border-radius: 999px;
+  font-size: clamp(19px, 3.4dvh, 26px);
+  font-weight: 900;
+  letter-spacing: .06em;
+  color: #4a3200;
+  background:
+    radial-gradient(rgba(138,106,36,.12) 1.2px, transparent 1.6px) 0 0 / 10px 10px,
+    linear-gradient(180deg, #fffdf2, #f7ead0 58%, #ecd9a8);
+  border: 2.5px solid #b98d2f;
+  box-shadow: 0 3px 0 rgba(110,79,8,.85), 0 10px 22px rgba(74,48,8,.35), inset 0 2px 0 #fff;
+  text-shadow: 0 1.5px 0 #fff;
+}
+.kourin-boss {
+  background:
+    radial-gradient(120% 160% at 18% 50%, rgba(168,85,247,.5), transparent 55%),
+    linear-gradient(180deg, #3b1454, #240a38 60%, #180626);
+  border: 2.5px solid #d8b45a;
+  box-shadow: 0 4px 0 rgba(58,32,4,.9), 0 14px 30px rgba(36,10,56,.55), inset 0 2px 0 rgba(255,233,168,.45);
+}
+.kourin-boss-art {
+  flex: none;
+  width: clamp(76px, 13dvh, 118px);
+  height: clamp(58px, 10dvh, 88px);
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 6px 10px rgba(0,0,0,.65)) drop-shadow(0 0 14px rgba(168,85,247,.55));
+  pointer-events: none;
+}
+.kourin-team .deck-party-row {
+  max-width: min(330px, 42dvh) !important;
+}
+.kourin-empty-slot {
+  aspect-ratio: 5 / 7;
+  color: #8a6d2f;
+  background: linear-gradient(180deg, rgba(255,250,240,.85), rgba(243,229,189,.85));
+  border: 2.5px dashed #b98d2f;
+}
+.kourin-empty-thumb { aspect-ratio: 5 / 7; color: #b98d2f; border: 2px dashed #d8b45a; background: rgba(255,250,240,.7); }
+.kourin-items {
+  background:
+    radial-gradient(rgba(255,255,255,.35) 1.2px, transparent 1.6px) 0 0 / 10px 10px,
+    linear-gradient(180deg, #fff3c4, #ffd76a 58%, #f4b92f);
+  border: 2.5px solid #c2410c;
+  box-shadow: 0 3px 0 #9a3412, 0 0 20px rgba(244,185,47,.65), inset 0 2px 0 #fff;
+}
+.kourin-item-row { scrollbar-width: thin; overscroll-behavior-x: contain; }
+.kourin-scroll {
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+}
+.kourin-screen .kourin-start {
+  position: relative;
+  bottom: auto;
+  min-height: 52px !important;
+}
+@media (max-height: 720px) {
+  .kourin-title { font-size: 18px; padding: 2px 20px 4px; }
+  .kourin-boss-art { width: 68px; height: 52px; }
+  .kourin-team .deck-party-row { max-width: min(280px, 38dvh) !important; }
+  .kourin-screen .kourin-start { min-height: 48px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kourin-boss-art { filter: drop-shadow(0 6px 10px rgba(0,0,0,.65)); }
+}
