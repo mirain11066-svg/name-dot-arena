@@ -10230,19 +10230,38 @@ h1, h2, h3 {
   [aria-disabled="true"] { cursor: not-allowed; }
 }
 
-/* nda-sp-battle-top-icons-v1 (2026-12-18): スマホ版バトル入口
-   右上のフレンド文字ボタンを、PC版上部と同じアイコン列
-   (メール・あいことば・フレンド・設定)に。PCは従来通り。 */
-.nda-sp-battle-icons { display: none; }
+/* nda-ticket-size-fix-v1 (2026-12-18 ユーザー「チケットでかすぎ」):
+   PCガチャでプラチナチケットが画面幅いっぱいに巨大化していた。
+   適正サイズに固定し直す。末尾固定・詳細度を上げて並行pushの
+   上書きにも耐える形。PCは左下固定のまま、スマホは従来幅。 */
+.summon-screen--gacha-only .platinum-ticket,
+.platinum-ticket {
+  width: min(420px, 92vw) !important;
+  max-width: min(420px, 92vw) !important;
+  min-width: 0 !important;
+  flex: none !important;
+  box-sizing: border-box !important;
+  padding: 16px 24px 18px !important;
+}
+.summon-screen--gacha-only .platinum-ticket-name {
+  min-height: 44px !important;
+  font-size: clamp(18px, 4.6vw, 24px) !important;
+}
+@media (min-width: 1024px) {
+  .summon-screen--gacha-only .platinum-ticket {
+    position: fixed !important;
+    left: 24px !important;
+    right: auto !important;
+    bottom: calc(var(--shell-bottom, 0px) + 96px) !important;
+    margin: 0 !important;
+    z-index: 30;
+  }
+}
 @media (max-width: 767px) {
-  .nda-sp-battle-icons {
-    display: flex; align-items: center; gap: 6px;
+  .summon-screen--gacha-only .platinum-ticket,
+  .platinum-ticket {
+    width: min(380px, 94vw) !important;
+    max-width: min(380px, 94vw) !important;
+    padding: 12px 18px 14px !important;
   }
-  .nda-sp-battle-icons .rivals-top-icon {
-    width: 42px; height: 42px; padding: 6px; flex: none;
-  }
-  .nda-sp-battle-icons .rivals-top-icon img {
-    width: 100%; height: 100%; display: block; object-fit: contain;
-  }
-  .rivals-home .rivals-friend-btn { display: none !important; }
 }
