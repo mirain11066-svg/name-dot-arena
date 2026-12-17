@@ -8852,3 +8852,54 @@ html, body {
   .deck-select-screen .deck-party-row { max-width: 252px !important; }
   .deck-select-screen .deck-scroll-list { min-height: 96px; }
 }
+
+
+/* ===== Title screen renewal (2026-12-17) =====
+   Generated dot-art key visual + logo + START plate,
+   Monster-Strike-style splash. No SVG/CSS-drawn logo. */
+.title-screen {
+  background-size: cover;
+  background-position: center 42%;
+  padding: calc(var(--shell-top, 0px) + 4dvh) 12px calc(var(--shell-bottom, 0px) + 4dvh);
+}
+.title-screen-shade {
+  background: linear-gradient(180deg, rgba(10,6,32,.28) 0%, rgba(10,6,32,0) 30%, rgba(10,6,32,0) 62%, rgba(10,6,32,.5) 100%);
+}
+.title-logo-art {
+  position: relative;
+  width: min(96vw, 880px);
+  margin-top: 16dvh;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 10px 22px rgba(10,6,32,.65));
+  animation: title-logo-drop .7s cubic-bezier(.34,1.56,.64,1) both;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.title-sub {
+  margin-top: 10px;
+}
+.title-start-art {
+  position: relative;
+  width: min(62vw, 420px);
+  margin-top: auto;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 10px 20px rgba(10,6,32,.6));
+  animation: title-start-pulse 1.15s ease-in-out infinite;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+@keyframes title-start-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.045); }
+}
+.title-tap {
+  margin-top: 12px;
+  padding: 8px 26px;
+}
+@media (min-width: 900px) {
+  .title-logo-art { margin-top: 10dvh; }
+  .title-start-art { width: min(34vw, 460px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .title-logo-art, .title-start-art { animation: none; }
+}

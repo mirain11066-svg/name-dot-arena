@@ -42,6 +42,9 @@ import uiBattleFrameFoe from "./assets/ui-battle-frame-foe.webp";
 import uiBattleFrameAlly from "./assets/ui-battle-frame-ally.webp";
 import detailHeadingPlate from "./assets/detail-heading-plate.webp";
 import detailPanelFrame from "./assets/detail-panel-frame.webp";
+import titleKeyvisual from "./assets/title-keyvisual.webp";
+import titleLogoArt from "./assets/title-logo.webp";
+import titleStartArt from "./assets/title-start.webp";
 
 // Generated dot-art UI kit (2026-12-17, restored after a
 // parallel overwrite dropped the references; battle plates
@@ -5207,7 +5210,7 @@ function TitleScreen({ leaving, onStart }: { leaving: boolean; onStart: () => vo
       tabIndex={0}
       aria-label="タップしてゲームをはじめる"
       className={leaving ? "title-screen title-screen--leaving" : "title-screen"}
-      style={{ backgroundImage: `url(${castleTownBg})` }}
+      style={{ backgroundImage: `url(${titleKeyvisual})` }}
       onClick={onStart}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
@@ -5217,23 +5220,10 @@ function TitleScreen({ leaving, onStart }: { leaving: boolean; onStart: () => vo
       }}
     >
       <div className="title-screen-shade" />
-      <span className="title-float-card" style={{ left: "7%", top: "21%", transform: "rotate(-13deg)" }} />
-      <span className="title-float-card" style={{ right: "8%", top: "30%", transform: "rotate(11deg)", animationDelay: "0.6s" }} />
-      <div className="title-logo font-dot" role="img" aria-label="ネームドットアリーナ">
-        <span aria-hidden="true">
-          ネーム
-          <span className="title-do">
-            ト
-            <span className="title-dakuten-card title-dakuten-card--a" />
-            <span className="title-dakuten-card title-dakuten-card--b" />
-          </span>
-          ットアリーナ
-        </span>
-        <div className="title-logo-bar" aria-hidden="true" />
-      </div>
+      <img className="title-logo-art" src={titleLogoArt} alt="ネームドットアリーナ" draggable={false} />
       <p className="title-sub font-dot">なまえを呼ぶと、カードが目覚める！</p>
+      <img className="title-start-art" src={titleStartArt} alt="START" draggable={false} />
       <div className="title-tap font-dot">
-        <span aria-hidden="true">▶</span>
         <span>タップではじめる</span>
       </div>
     </div>
