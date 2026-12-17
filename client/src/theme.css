@@ -10116,3 +10116,82 @@ h1, h2, h3 {
 }
 .topbar-orb span { position: relative; z-index: 1; }
 .topbar-orb span:first-of-type { margin-top: 7px; }
+
+/* nda-kourin-start-big-right-v1 (2026-12-18): 降臨前ロビーの
+   右下が空虚だったので、降臨開始ボタンを右下へ移して
+   めちゃくちゃ大きく、インパクト強めにする。PCは右カラム
+   下段いっぱい、スマホも一段大きく。 */
+@media (min-width: 1024px) {
+  .kourin-screen.kourin-lobby {
+    grid-template-areas:
+      "back back"
+      "boss tabs"
+      "boss items"
+      "team msg"
+      "team ."
+      "team start";
+  }
+  .kourin-screen.kourin-lobby .kourin-start {
+    grid-area: start;
+    align-self: end;
+    justify-self: stretch;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: clamp(108px, 19dvh, 156px) !important;
+    margin-top: 14px !important;
+    padding: 10px 24px;
+    border-radius: 30px !important;
+    border: 4px solid #ffe9a8 !important;
+    font-size: clamp(30px, 4.6dvh, 42px) !important;
+    font-weight: 900;
+    letter-spacing: .08em;
+    line-height: 1.15;
+    background:
+      repeating-linear-gradient(45deg, rgba(255,255,255,.16) 0 16px, transparent 16px 32px),
+      linear-gradient(180deg, #ffb35c, #f4532a 52%, #b91c1c) !important;
+    box-shadow:
+      0 8px 0 #7c1d05,
+      0 22px 44px rgba(185,28,28,.5),
+      0 0 0 3px rgba(122,60,0,.55),
+      inset 0 3px 0 rgba(255,255,255,.65),
+      inset 0 -10px 0 rgba(0,0,0,.18) !important;
+    text-shadow: 0 3px 0 rgba(90,10,0,.65), 0 6px 14px rgba(0,0,0,.35) !important;
+  }
+  .kourin-screen.kourin-lobby .kourin-start:disabled {
+    background:
+      repeating-linear-gradient(45deg, rgba(255,255,255,.12) 0 16px, transparent 16px 32px),
+      linear-gradient(180deg, #d8c08a, #b08d4a 58%, #8a6a2f) !important;
+    box-shadow:
+      0 8px 0 #5f4a14,
+      0 18px 36px rgba(95,74,20,.4),
+      0 0 0 3px rgba(95,74,20,.45),
+      inset 0 3px 0 rgba(255,255,255,.55),
+      inset 0 -10px 0 rgba(0,0,0,.14) !important;
+  }
+  .kourin-screen.kourin-lobby .kourin-start.battle-start-ready {
+    animation: kourin-start-glow 1.25s ease-in-out infinite;
+  }
+}
+@keyframes kourin-start-glow {
+  0%, 100% {
+    box-shadow: 0 8px 0 #7c1d05, 0 22px 44px rgba(185,28,28,.5), 0 0 0 3px rgba(122,60,0,.55), inset 0 3px 0 rgba(255,255,255,.65), inset 0 -10px 0 rgba(0,0,0,.18);
+    filter: brightness(1);
+  }
+  50% {
+    box-shadow: 0 8px 0 #7c1d05, 0 26px 64px rgba(244,83,42,.85), 0 0 0 5px rgba(255,215,106,.8), inset 0 3px 0 rgba(255,255,255,.8), inset 0 -10px 0 rgba(0,0,0,.18);
+    filter: brightness(1.09);
+  }
+}
+@media (max-width: 1023px) {
+  .kourin-screen.kourin-lobby .kourin-start {
+    min-height: 62px !important;
+    border-radius: 20px !important;
+    border: 3px solid #ffe9a8 !important;
+    font-size: 22px !important;
+    font-weight: 900;
+    letter-spacing: .05em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kourin-screen.kourin-lobby .kourin-start.battle-start-ready { animation: none; }
+}
