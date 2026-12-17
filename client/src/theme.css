@@ -10028,3 +10028,44 @@ h1, h2, h3 {
 .title-logo-art { max-width: 94vw !important; }
 .title-start-art { max-width: 72vw !important; }
 .title-sub, .title-tap { opacity: 1 !important; visibility: visible !important; }
+
+/* nda-guide-css-restore-v1 (2026-12-18): 並行pushで欠落した
+   新チュートリアル(nda-tutorial-v2)のガイドCSSを復旧。
+   tutorial.tsxのnda-guide-*が無装飾で表示されていた。 */
+/* ===== 新チュートリアル nda-tutorial-v2 (2026-12-18) =====
+   旧チュートリアルは完全削除。実画面にガイドを重ね、
+   光る対象以外は全面ブロックして反応させない。 */
+.gacha-generating-blocker{position:fixed;inset:0;z-index:40;background:transparent;touch-action:none}
+.gacha-wait{position:relative;z-index:50}
+.nda-guide-root{position:fixed;inset:0;z-index:95;pointer-events:none}
+.nda-guide-block{position:fixed;z-index:95;background:rgba(20,12,2,.52);pointer-events:auto;touch-action:none}
+.nda-guide-ring{position:fixed;z-index:96;border:4px solid #ffd76a;border-radius:18px;box-shadow:0 0 0 3px rgba(122,82,0,.85),0 0 26px rgba(255,215,106,.95),inset 0 0 18px rgba(255,215,106,.35);pointer-events:none;animation:nda-guide-ring-pulse 1.1s ease-in-out infinite}
+@keyframes nda-guide-ring-pulse{0%,100%{box-shadow:0 0 0 3px rgba(122,82,0,.85),0 0 14px rgba(255,215,106,.65),inset 0 0 10px rgba(255,215,106,.25)}50%{box-shadow:0 0 0 5px rgba(122,82,0,.9),0 0 34px rgba(255,215,106,1),inset 0 0 22px rgba(255,215,106,.45)}}
+.nda-guide-arrow{position:absolute;left:50%;transform:translateX(-50%);top:-34px;font-size:26px;line-height:1;color:#ffd76a;text-shadow:0 2px 0 #6e4f08,0 0 12px rgba(255,215,106,.9);animation:nda-guide-arrow-bob .7s ease-in-out infinite}
+@keyframes nda-guide-arrow-bob{0%,100%{margin-top:0}50%{margin-top:6px}}
+.nda-guide-panel{position:fixed;z-index:97;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 76px);width:min(560px,calc(100vw - 20px));pointer-events:auto;background:radial-gradient(rgba(138,106,36,.10) 1px,transparent 1.4px) 0 0/11px 11px,linear-gradient(180deg,#fffdf2,#f7ead0 58%,#ecd9a8);border:3px solid #b98d2f;border-radius:18px;box-shadow:0 0 0 2px #fffaf0,0 0 0 4px rgba(168,123,20,.55),0 5px 0 rgba(110,79,8,.85),0 16px 34px rgba(40,24,2,.5);padding:10px 14px 12px;color:#3a2c08}
+.nda-guide-panel--top{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 58px)}
+.nda-guide-head{display:flex;align-items:center;gap:10px}
+.nda-guide-step{font-size:12px;font-weight:700;color:#fff;background:linear-gradient(180deg,#c0392b,#8e2418);border:2px solid #6e150c;border-radius:999px;padding:3px 10px;box-shadow:0 2px 0 rgba(0,0,0,.35);white-space:nowrap}
+.nda-guide-title{flex:1;font-size:clamp(19px,4.6vw,25px);font-weight:700;color:#5a3d05;text-shadow:0 1.5px 0 #fff}
+.nda-guide-close{font-size:13px;font-weight:700;color:#6b4d12;background:linear-gradient(180deg,#fffdf2,#f3e5bd);border:2px solid #b98d2f;border-radius:999px;padding:5px 12px;box-shadow:0 3px 0 #8a6a1c}
+.nda-guide-close:active{transform:translateY(2px);box-shadow:0 1px 0 #8a6a1c}
+.nda-guide-bubble{display:flex;align-items:center;gap:12px;margin-top:8px;background:linear-gradient(180deg,#fffdf4,#fdf3d8);border:2.5px solid #b98d2f;border-radius:14px;padding:8px 12px;box-shadow:inset 0 1px 0 #fff}
+.nda-guide-char{width:54px;height:54px;object-fit:contain;image-rendering:pixelated;flex:none;filter:drop-shadow(0 4px 6px rgba(74,48,8,.4));animation:nda-guide-char-bob 1.6s ease-in-out infinite}
+@keyframes nda-guide-char-bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
+.nda-guide-text{font-size:clamp(15px,4vw,18px);font-weight:700;line-height:1.45;color:#3a2c08;min-height:2.9em}
+.nda-guide-caret{color:#b98d2f;animation:nda-guide-caret-blink .5s steps(1) infinite}
+@keyframes nda-guide-caret-blink{50%{opacity:0}}
+.nda-guide-main-btn{display:block;width:100%;margin-top:10px;font-size:19px;font-weight:700;color:#4a3200;background:linear-gradient(180deg,#ffe9a8,#f4b92f 60%,#d98a1c);border:3px solid #a87b14;border-radius:14px;padding:11px 16px;box-shadow:0 5px 0 #8a5a00,inset 0 2px 0 #fff;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.nda-guide-main-btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 #8a5a00,inset 0 2px 0 #fff}
+.nda-guide-main-btn:disabled{opacity:.45;filter:grayscale(.4)}
+.nda-guide-sub-btn{display:block;width:100%;margin-top:8px;font-size:16px;font-weight:700;color:#5a3d05;background:linear-gradient(180deg,#fffdf2,#f3e5bd);border:2.5px solid #b98d2f;border-radius:14px;padding:10px 16px;box-shadow:0 4px 0 #8a6a1c,inset 0 1px 0 #fff}
+.nda-guide-sub-btn:active{transform:translateY(2px);box-shadow:0 2px 0 #8a6a1c}
+.nda-guide-skip-btn{display:block;width:100%;margin-top:8px;font-size:14px;font-weight:700;color:#6b4d12;background:transparent;border:none;padding:6px;text-decoration:underline;text-underline-offset:3px}
+.nda-guide-welcome{position:fixed;inset:0;z-index:96;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(20,12,2,.55)}
+.nda-guide-welcome-card{width:min(520px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;background:radial-gradient(rgba(138,106,36,.10) 1px,transparent 1.4px) 0 0/11px 11px,linear-gradient(180deg,#fffdf2,#f7ead0 58%,#ecd9a8);border:3.5px solid #b98d2f;border-radius:22px;box-shadow:0 0 0 2px #fffaf0,0 0 0 5px rgba(168,123,20,.55),0 8px 0 rgba(110,79,8,.85),0 24px 48px rgba(40,24,2,.55);padding:18px 18px 14px;color:#3a2c08}
+.nda-guide-kicker{font-size:13px;font-weight:700;color:#a83226;letter-spacing:.2em}
+.nda-guide-welcome-title{font-size:clamp(24px,6vw,32px);font-weight:700;color:#5a3d05;text-shadow:0 2px 0 #fff;margin-top:2px}
+@media (prefers-reduced-motion: reduce){
+  .nda-guide-ring,.nda-guide-arrow,.nda-guide-char,.nda-guide-caret{animation:none!important}
+}
