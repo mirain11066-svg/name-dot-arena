@@ -7460,3 +7460,71 @@ html, body {
 @media (prefers-reduced-motion: reduce) {
   .kourin-boss-art { filter: drop-shadow(0 6px 10px rgba(0,0,0,.65)); }
 }
+
+/* 降臨バトル前＋ランキング再構成 (2026-12-17, player screenshots):
+   中央に全部詰めてアイテム帯が下部ナビに見切れ、ボスは小さい
+   アイコン化、左右余白が空虚だった。PCは左=ボス(大きく)＋
+   参加チーム＋開始、右=タブ＋アイテム帯＋一覧の2カラムで横を
+   使い切り、スマホは各部を圧縮して一画面。ランキングも一覧
+   行を締めて自分バー・開始ボタンまで見切れなしにする。 */
+.kourin-screen {
+  height: calc(100dvh - 132px - var(--shell-bottom, 0px)) !important;
+  max-height: calc(100dvh - 132px - var(--shell-bottom, 0px)) !important;
+}
+.kourin-scroll { min-height: 0 !important; }
+.rank-board .rank-row { padding-top: 7px; padding-bottom: 7px; }
+.rank-board .rank-icon { width: 42px; height: 42px; font-size: 17px; }
+.rank-board .rank-name { font-size: 15px; }
+.rank-board .rank-score { font-size: 25px; }
+@media (min-width: 1024px) {
+  .kourin-screen {
+    display: grid !important;
+    grid-template-columns: minmax(400px, 470px) minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "back back"
+      "boss tabs"
+      "boss items"
+      "team msg"
+      "team list"
+      "start list";
+    column-gap: 22px;
+    align-content: stretch;
+  }
+  .kourin-backrow { grid-area: back; }
+  .kourin-title { grid-area: back; align-self: center; margin-top: 0 !important; z-index: 1; }
+  .kourin-boss { grid-area: boss; max-width: none !important; margin-top: 8px !important; align-self: stretch; }
+  .kourin-boss-art { width: 186px; height: 100%; min-height: 158px; max-height: 196px; }
+  .kourin-team { grid-area: team; max-width: none !important; margin-top: 12px !important; align-self: center; }
+  .kourin-team .deck-party-row { max-width: min(438px, 50dvh) !important; }
+  .kourin-deckmsg { grid-area: msg; max-width: none !important; align-self: center; text-align: left !important; }
+  .kourin-tabs { grid-area: tabs; max-width: none !important; margin-top: 8px !important; align-self: end; }
+  .kourin-items-wrap { grid-area: items; max-width: none !important; }
+  .kourin-scroll { grid-area: list; margin-top: 10px !important; }
+  .kourin-screen .kourin-start { grid-area: start; max-width: none !important; margin-top: 12px !important; }
+  /* ランキング時は1カラムに戻す */
+  .kourin-screen:has(.rank-board) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-areas: "back" "tabs" "list" "start";
+  }
+  .kourin-screen:has(.rank-board) .rank-board { max-width: 880px !important; }
+  .kourin-screen:has(.rank-board) .kourin-start { max-width: 880px !important; justify-self: center; width: 100%; }
+}
+@media (max-width: 1023px) {
+  .kourin-screen { height: calc(100dvh - 128px - var(--shell-bottom, 0px)) !important; max-height: calc(100dvh - 128px - var(--shell-bottom, 0px)) !important; }
+  .kourin-title { font-size: 17px; padding: 2px 18px 3px; }
+  .kourin-boss { padding-top: 6px; padding-bottom: 6px; }
+  .kourin-boss-art { width: 66px; height: 52px; }
+  .kourin-team .deck-party-row { max-width: min(288px, 34dvh) !important; }
+  .kourin-tabs button { min-height: 40px !important; }
+  .kourin-items { padding-top: 6px; padding-bottom: 6px; }
+  .kourin-screen .kourin-start { min-height: 48px !important; }
+  .rank-sign h3 span:first-child { font-size: 21px !important; }
+  .rank-sign h3 span:last-child { font-size: 19px !important; }
+  .rank-board .rank-score { font-size: 21px; }
+  .rank-board .rank-icon { width: 36px; height: 36px; }
+  .rank-selfbar { padding-top: 6px; padding-bottom: 6px; }
+}
+
+.kourin-screen:has(.rank-board) .kourin-deckmsg { display: none !important; }
