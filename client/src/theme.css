@@ -9750,3 +9750,35 @@ html, body { overscroll-behavior-y: none; }
 @media (prefers-reduced-motion: reduce) {
   .gacha-xshare-popup, .gacha-xshare-rays, .gacha-xshare-sparks i, .gacha-xshare-ticket { animation: none !important; }
 }
+
+/* スマホ降臨の出撃UIが下に隠れる修正 (2026-12-18, nda-kourin-sp-start-v1):
+   画面高さ計算が上部バー＋下部ナビ分の余白を引けておらず、
+   ボス絵のインラインサイズも圧縮CSSを上書きしていたため、
+   ロビーの中身が溢れて出撃ボタンが画面外に押し出されていた。
+   高さを実寸に合わせ、各部を圧縮し、出撃ボタンは常に見える位置へ。 */
+@media (max-width: 1023px) {
+  .kourin-screen {
+    height: calc(100dvh - 154px - var(--shell-bottom, 0px)) !important;
+    max-height: calc(100dvh - 154px - var(--shell-bottom, 0px)) !important;
+  }
+  .kourin-backrow { padding-top: 2px !important; }
+  .kourin-back { min-height: 34px !important; }
+  .kourin-title { font-size: 16px !important; padding: 2px 18px 3px !important; margin-top: 4px !important; }
+  .kourin-boss { margin-top: 6px !important; padding-top: 5px !important; padding-bottom: 5px !important; }
+  .kourin-boss-art {
+    width: clamp(84px, 24vw, 112px) !important;
+    height: clamp(62px, 11dvh, 84px) !important;
+  }
+  .kourin-team { margin-top: 6px !important; }
+  .kourin-team .deck-party-row { max-width: min(246px, 29dvh) !important; }
+  .kourin-tabs { margin-top: 6px !important; }
+  .kourin-tabs button { min-height: 38px !important; }
+  .kourin-items-wrap { margin-top: 6px !important; }
+  .kourin-items { padding-top: 5px !important; padding-bottom: 5px !important; }
+  .kourin-item-row span { min-height: 30px !important; }
+  .kourin-screen .kourin-start {
+    flex: none !important;
+    margin-top: auto !important;
+    min-height: 50px !important;
+  }
+}
