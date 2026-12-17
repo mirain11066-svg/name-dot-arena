@@ -1232,6 +1232,10 @@ function SummonView({
   const ticketCutTimerRef = useRef<number | null>(null);
   const [dialProgress, setDialProgress] = useState(0);
   const dialProgressRef = useRef(0);
+  // nda-polish-dial-reverse-v1: 逆回しは無反応だと壊れて
+  // 見えるので、一定量回したら矢印とヒントで向きを教える。
+  const [dialReverse, setDialReverse] = useState(false);
+  const dialReverseAccumRef = useRef(0);
   const dialDragRef = useRef<{ startX: number; pointerId: number; kind: "monster" | "item"; cx: number; cy: number; width: number; lastAngle: number; angleAccum: number; tick: number; base: number } | null>(null);
 
   // Dial close-up (2026-12-17): the painted dial hotspot was
@@ -1271,7 +1275,21 @@ function SummonView({
     if (delta > Math.PI) delta -= Math.PI * 2;
     if (delta < -Math.PI) delta += Math.PI * 2;
     d.lastAngle = angle;
-    if (delta <= 0 || delta > 0.6) return;
+    if (delta > 0.6) return;
+    if (delta <= 0) {
+      // nda-polish-dial-reverse-v1: 逆回しがたまったら
+      // 一度だけ軽く buzz して向き違いを知らせる。
+      dialReverseAccumRef.current += delta;
+      if (dialReverseAccumRef.current < -0.45 && !dialReverse) {
+        setDialReverse(true);
+        try { navigator.vibrate?.([16, 30, 16]); } catch { /* no haptics */ }
+      }
+      return;
+    }
+    if (dialReverseAccumRef.current !== 0 || dialReverse) {
+      dialReverseAccumRef.current = 0;
+      setDialReverse(false);
+    }
     d.angleAccum += delta;
     // Ratchet (gacha-dial-ratchet-v1): progress already turned stays turned.
     const progress = Math.min(1, dialProgressRef.current + delta / ((320 * Math.PI) / 180));
@@ -1290,6 +1308,8 @@ function SummonView({
   }
   function dialFinish(kind: "monster" | "item") {
     dialDragRef.current = null;
+    dialReverseAccumRef.current = 0;
+    setDialReverse(false);
     dialProgressRef.current = 1;
     setDialProgress(1);
     playCoinFanfare();
@@ -1342,6 +1362,8 @@ function SummonView({
   // フォーカスを戻し、↑/↓でそのまま入れ直せるようにする
   // （ダイヤルが消えるとフォーカスが虚空に落ちていた）。
   function ejectTicket() {
+    dialReverseAccumRef.current = 0;
+    setDialReverse(false);
     setInsertedKind(null);
     dialProgressRef.current = 0;
     setDialProgress(0);
@@ -2109,7 +2131,7 @@ function SummonView({
             <span className="gacha-dial-closeup-kind font-dot">{insertedKind === "monster" ? "モンスター" : "アイテム"}</span>
             <span className="gacha-dial-closeup-name font-dot">{name.trim()}</span>
             <div
-              className={`gacha-dial-big${dialProgress >= 0.75 ? " gacha-dial-big--near" : ""}`}
+              className={`gacha-dial-big${dialProgress >= 0.75 ? " gacha-dial-big--near" : ""}${dialReverse ? " gacha-dial-big--reverse" : ""}`}
               role="slider"
               tabIndex={0}
               autoFocus
@@ -2136,7 +2158,7 @@ function SummonView({
               <span className="gacha-dial-big-hub font-dot" aria-hidden="true">？</span>
               <span className="gacha-dial-big-arrow font-dot" aria-hidden="true">↻</span>
             </div>
-            <span className="gacha-dial-closeup-hint font-dot" aria-hidden="true">{dialProgress >= 0.75 ? "あと少し！" : dialProgress > 0.2 ? "そのまま回してね" : "円を描いて回してね"}</span>
+            <span className={`gacha-dial-closeup-hint font-dot${dialReverse ? " gacha-dial-closeup-hint--reverse" : ""}`} aria-hidden="true">{dialReverse ? "反対だよ！時計回りに回してね" : dialProgress >= 0.75 ? "あと少し！" : dialProgress > 0.2 ? "そのまま回してね" : "円を描いて回してね"}</span>
             <button type="button" className="platinum-ticket-btn gacha-dial-closeup-back" onClick={ejectTicket}>取り出す</button>
           </div>
         ) : (
