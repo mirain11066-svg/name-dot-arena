@@ -2597,7 +2597,7 @@ function MilestoneBar({ count }: { count: number }) {
         <span className="font-dot text-[11px] text-[#7a5a1e]">{count}枚</span>
       </div>
       <div
-        className="mt-1 h-2.5 overflow-hidden rounded-full"
+        className="collection-progress-track mt-1 h-2.5 overflow-hidden rounded-full"
         style={{ background: "linear-gradient(180deg,#e8d29a,#d9bd7a)", border: "1.5px solid #a87b14", boxShadow: "inset 0 2px 4px rgba(110,79,8,0.45)" }}
         role="progressbar"
         aria-valuenow={pct}
@@ -2605,7 +2605,7 @@ function MilestoneBar({ count }: { count: number }) {
         aria-valuemax={100}
       >
         <div
-          className="h-full rounded-full transition-all duration-500"
+          className="collection-progress-fill h-full rounded-full transition-all duration-500"
           style={{
             width: `${Math.max(pct, count > 0 ? 4 : 0)}%`,
             background: "linear-gradient(90deg,#38bdf8,#3ecf8a 55%,#f4c92f)",
@@ -4490,7 +4490,7 @@ function CardsHubView({
             over the arena wash, counts as glowing chips. */}
         <section
           aria-label="コレクションのまとめ"
-          className="relative overflow-hidden rounded-2xl px-4 pb-4 pt-3 lg:col-span-2"
+          className="collection-hero-panel relative overflow-hidden rounded-2xl px-4 pb-4 pt-3 lg:col-span-2"
           style={{
             background:
               "radial-gradient(rgba(138,106,36,0.10) 1px, transparent 1.4px) 0 0 / 9px 9px, radial-gradient(120% 90% at 50% -10%, rgba(255,215,106,0.55), transparent 60%), linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)",
@@ -4525,14 +4525,14 @@ function CardsHubView({
           )}
           <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5" aria-label="レアリティ別の枚数">
             {[
-              { label: `モンスター ${monsters}`, bg: "linear-gradient(180deg,#7dd3fc,#2a7ab0)", fg: "#06283f" },
+              { label: `モンスター ${monsters}`, kind: "monster", bg: "linear-gradient(180deg,#7dd3fc,#2a7ab0)", fg: "#06283f" },
               ...(splr > 0 ? [{ label: `LR ${splr}`, bg: RARITY_COLOR.splr ?? "#c9a6ff", fg: "#0a0f24" }] : []),
               ...(sp > 0 ? [{ label: `UR ${sp}`, bg: RARITY_COLOR.legend ?? "#e60033", fg: "#ffffff" }] : []),
-              { label: `アイテム ${items}`, bg: "linear-gradient(180deg,#ffe98a,#d9a91f)", fg: "#2a1c00" },
+              { label: `アイテム ${items}`, kind: "item", bg: "linear-gradient(180deg,#ffe98a,#d9a91f)", fg: "#2a1c00" },
             ].map((chip) => (
               <span
                 key={chip.label}
-                className="font-dot rounded-full px-2.5 py-1 text-[12px]"
+                className={`collection-chip ${"kind" in chip ? `collection-chip--${chip.kind}` : ""} font-dot rounded-full px-2.5 py-1 text-[12px]`}
                 style={{ background: chip.bg, color: chip.fg, boxShadow: "inset 0 1px 0 rgba(255,255,255,0.6), 0 2px 6px rgba(0,0,0,0.4)" }}
               >
                 {chip.label}

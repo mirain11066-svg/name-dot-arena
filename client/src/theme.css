@@ -11572,3 +11572,75 @@ div[role="tablist"][aria-label="アルバムの分類"] + div button.rounded-ful
     scroll-behavior: auto !important;
   }
 }
+
+/* nda-collection-panel-art-v1 (2026-12-18 ユーザー指示「上の
+   集めたカード、の枠のところも全て画像生成で。背景透過を
+   もしするなら必要な箇所も透過しないように毎回気をつけて」):
+   生成素材4点（金・宝石の羊皮紙パネル／青プレート／金
+   プレート／宝石進捗枠）。透過は素材の外側の緑背景だけに
+   限定し、枠内（羊皮紙・青・金・茶の内側）は不透明のまま。
+   末尾固定。 */
+.collection-hero-panel {
+  background: url(./embedded-art/ui-collection-hero-panel.webp) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: 0 16px 32px rgba(74,48,8,.42) !important;
+  padding: 34px 36px 32px !important;
+}
+.collection-hero-panel > p:first-child {
+  font-size: 17px !important;
+  font-weight: 900;
+}
+.collection-chip--monster,
+.collection-chip--item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 132px;
+  min-height: 46px;
+  padding: 10px 28px !important;
+  border-radius: 999px;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  font-size: 13px !important;
+  font-weight: 900;
+  filter: drop-shadow(0 3px 4px rgba(74,48,8,.45));
+}
+.collection-chip--monster {
+  background-image: url(./embedded-art/ui-collection-pill-blue.webp) !important;
+  color: #fff !important;
+  text-shadow: 0 2px 0 rgba(2,32,84,.9), 0 0 7px rgba(56,189,248,.8) !important;
+}
+.collection-chip--item {
+  background-image: url(./embedded-art/ui-collection-pill-gold.webp) !important;
+  color: #4a2c00 !important;
+  text-shadow: 0 1px 0 rgba(255,248,220,.95) !important;
+}
+.collection-progress-track {
+  height: 30px !important;
+  padding: 6px 8%;
+  box-sizing: border-box;
+  background: url(./embedded-art/ui-collection-progress.webp) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow: hidden;
+}
+.collection-progress-fill {
+  height: 100% !important;
+  min-width: 0;
+  border-radius: 999px !important;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.75), 0 0 12px rgba(244,201,47,.8) !important;
+}
+@media (min-width: 1024px) {
+  .collection-hero-panel { padding: 42px 64px 40px !important; }
+  .collection-chip--monster,
+  .collection-chip--item { min-width: 164px; min-height: 54px; font-size: 15px !important; }
+  .collection-progress-track { height: 36px !important; padding: 7px 6%; }
+}
+@media (max-width: 380px) {
+  .collection-hero-panel { padding: 30px 28px 28px !important; }
+  .collection-chip--monster,
+  .collection-chip--item { min-width: 118px; padding: 9px 22px !important; }
+}
