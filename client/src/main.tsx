@@ -10,6 +10,12 @@ import "./theme.css";
 // retry once from the GitHub-raw mirror; inert inside Muse.
 installArtFallback();
 
+// No browser zoom in game: iOS Safari ignores user-scalable=no,
+// so also swallow its proprietary pinch-gesture events. Double-tap
+// zoom is disabled via touch-action in theme.css.
+document.addEventListener("gesturestart", (e) => e.preventDefault());
+document.addEventListener("gesturechange", (e) => e.preventDefault());
+
 const rootEl = document.querySelector<HTMLElement>("[data-generated-space-root]");
 if (!rootEl) {
   throw new Error("missing generated space root element");

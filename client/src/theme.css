@@ -6698,3 +6698,15 @@ button:focus-visible, input:focus-visible, [role="radio"]:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .card-filter-bar button { transition: none !important; }
 }
+
+/* ===== 2回タップ拡大の無効化 (2026-12-17) =====
+   Double-tap (and pinch) browser zoom must never fire in game:
+   viewport already pins scale, and pan-x/pan-y without the
+   pinch-zoom keyword removes both gestures while keeping
+   scrolling. Ancestor intersection means child pan-y/pan-x/none
+   rules still work as before. */
+html, body {
+  touch-action: pan-x pan-y;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
