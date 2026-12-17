@@ -9938,3 +9938,16 @@ body:has(.gacha-generating-blocker) .summon-stage {
 body:has(.gacha-generating-blocker) .gacha-wait {
   pointer-events: auto;
 }
+
+/* nda-polish-jp-textwrap-v1 (2026-12-18): 日本語の改行品質。
+   句読点・小書き仮名が行頭に来る禁則崩れを strict で防ぎ、
+   長いカード名・二つ名は枠からはみ出さず折り返す。見出しは
+   balance で最終行だけ短くなるのを避ける。レイアウト寸法は
+   変えない。 */
+body {
+  line-break: strict;
+  overflow-wrap: break-word;
+}
+h1, h2, h3 {
+  text-wrap: balance;
+}
