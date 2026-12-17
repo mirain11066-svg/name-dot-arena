@@ -74,6 +74,7 @@ if (typeof document !== "undefined") {
   rootStyle.setProperty("--ui-prebattle-tab", `url(${uiPrebattleTab})`);
   rootStyle.setProperty("--detail-heading-plate", `url(${detailHeadingPlate})`);
   rootStyle.setProperty("--detail-panel-frame", `url(${detailPanelFrame})`);
+  rootStyle.setProperty("--title-keyvisual", `url(${titleKeyvisual})`);
 }
 // Rivals-style UI kit (2026-12-17): generated dot-art assets,
 // no SVG drawing. Blank plates/ribbon/arch + icon set; text

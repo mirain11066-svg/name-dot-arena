@@ -9123,3 +9123,66 @@ button { touch-action: manipulation; }
 }
 .gacha-dial-progress-pct { display: none !important; }
 .gacha-dial-closeup-hint { margin-top: 30px !important; }
+
+/* nda-title-pc-v1: パソコン版タイトル画面の調整
+   (2026-12-17 ユーザー指示「パソコン版のタイトル画面も
+   調整」。ロゴ/START素材にサイズ指定が無くPCでは両方
+   自然サイズ1100pxで出て一画面に収まらず、縦長(800x1600)
+   キービジュアルはcoverで上下のキャラが切れていた。
+   PCではキービジュアルを高さいっぱいのcontain表示にし、
+   左右の余白は同じ絵のぼかし拡大で埋める。ロゴは大きく、
+   STARTはロゴの半分以下に抑えて下部へ、一画面・見切れ
+   なしに固定。末尾固定) */
+.title-logo-art, .title-start-art {
+  position: relative; z-index: 1;
+  height: auto; user-select: none; -webkit-user-drag: none;
+  image-rendering: pixelated;
+}
+.title-logo-art {
+  width: min(94vw, 640px);
+  filter: drop-shadow(0 10px 22px rgba(2,8,24,.55));
+  animation: title-logo-drop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.title-start-art {
+  width: min(72vw, 360px);
+  filter: drop-shadow(0 10px 20px rgba(2,8,24,.5));
+  animation: rise-in 0.6s ease-out 0.35s both;
+}
+.title-sub, .title-tap { position: relative; z-index: 1; }
+@media (min-width: 900px) {
+  .title-screen {
+    background-size: auto 100dvh;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-color: #0a0f2e;
+    padding: calc(var(--shell-top, 0px) + 4.5dvh) 24px calc(var(--shell-bottom, 0px) + 4dvh);
+  }
+  .title-screen::before {
+    content: ""; position: absolute; inset: -4%;
+    background: var(--title-keyvisual) center 42% / cover no-repeat;
+    filter: blur(26px) brightness(.72) saturate(1.15);
+    pointer-events: none;
+  }
+  .title-screen-shade {
+    background:
+      radial-gradient(ellipse 62% 46% at 50% 26%, rgba(255,248,214,.34), rgba(255,248,214,0) 70%),
+      linear-gradient(90deg, rgba(6,8,28,.55) 0%, rgba(6,8,28,0) 26%, rgba(6,8,28,0) 74%, rgba(6,8,28,.55) 100%),
+      linear-gradient(180deg, rgba(6,8,28,.28) 0%, rgba(6,8,28,0) 30%, rgba(6,8,28,0) 62%, rgba(6,8,28,.5) 100%);
+  }
+  .title-logo-art { width: min(880px, 76vw, 102dvh); }
+  .title-sub { margin-top: 10px; font-size: clamp(16px, 1.5vw, 21px); }
+  .title-start-art {
+    width: min(400px, 34vw, 54dvh);
+    margin-top: auto;
+    transition: transform .16s ease, filter .16s ease;
+  }
+  .title-screen:hover .title-start-art {
+    transform: scale(1.045);
+    filter: drop-shadow(0 12px 24px rgba(2,8,24,.55)) brightness(1.07);
+  }
+  .title-screen:focus-visible { outline: 4px solid #ffd76a; outline-offset: -4px; }
+  .title-tap { margin-top: 16px; font-size: clamp(18px, 1.6vw, 23px); padding: 10px 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .title-logo-art, .title-start-art { animation: none; transition: none; }
+}
