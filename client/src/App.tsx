@@ -6101,6 +6101,10 @@ export function App() {
             topIcons={[
               { label: "メール", badge: mailBadge, art: iconMail, go: () => goOther("mail") },
               { label: "あいことば", badge: 0, art: iconGift, go: () => goOther("password") },
+              // nda-mission-sp-icon-v1: スマホ版にもミッションの
+              // アイコンと枠（rivals-top-iconの生成枠）を出す。
+              // PC上部と同じ5つ並びにそろえる。
+              { label: "ミッション", badge: missionBadge, art: iconScroll, go: () => setTab("mission") },
               { label: "フレンド", badge: 0, art: iconFriend, go: () => setTab("friend") },
               { label: "設定", badge: 0, art: iconGear, go: () => goOther("settings") },
             ]}

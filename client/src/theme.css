@@ -10897,3 +10897,19 @@ input[type="checkbox"], input[type="radio"], input[type="range"], progress { acc
   box-shadow: 0 4px 0 rgba(110,79,8,.85);
 }
 .install-guide-play:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(110,79,8,.85); }
+
+
+/* nda-mission-sp-icon-v1 (2026-12-18): スマホ版バトル入口右上の
+   アイコン列にミッション（巻物）を追加。PC上部と同じ5つ並びで、
+   生成アイコン枠（--ui-icon-frame）付き。スマホでも5つが
+   一行に収まるよう少しだけ詰める。 */
+.nda-sp-battle-icons {
+  display: flex; align-items: center; gap: 6px;
+}
+@media (max-width: 767px) {
+  .nda-sp-battle-icons { gap: 5px; }
+  .nda-sp-battle-icons .rivals-top-icon {
+    width: 42px; height: 42px; padding: 9px !important;
+    background: var(--ui-icon-frame) center / 100% 100% no-repeat !important;
+  }
+}
