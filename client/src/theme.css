@@ -11106,3 +11106,12 @@ select:focus-visible,
     transform: translateX(-50%) !important;
   }
 }
+
+/* nda-polish-placeholder-caret-v1 (2026-12-18): 全入力欄（検索・デッキ名・
+   あいことば等）のプレースホルダとカーソルを羊皮紙＋金に統一し、
+   薄い灰色で読みにくい状態をなくす。ガチャ名前欄の透明背景は維持。 */
+input::placeholder, textarea::placeholder {
+  color: rgba(122, 88, 20, .62);
+  opacity: 1;
+}
+input, textarea { caret-color: #b96f06; }
