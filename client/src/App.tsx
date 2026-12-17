@@ -22,6 +22,7 @@ import { InstallGuide, shouldShowInstallGuide } from "./install-guide";
 import {
 TutorialOverlay,
 TutorialWelcome,
+buildTutorialParty,
 loadTutorialState,
 markTutorialWelcomed,
 type TutorialKind,
@@ -5739,14 +5740,20 @@ export function App() {
   // チュートリアルは完全削除。実際のガチャ/バトル画面に
   // ガイドを重ね、対象だけ操作できる。記録はこの端末のみ。
   const [tutorialKind, setTutorialKind] = useState<TutorialKind | null>(null);
+  const [tutorialRentals, setTutorialRentals] = useState<Card[]>([]);
   const [tutorialWelcome, setTutorialWelcome] = useState(false);
   const tutorialCheckedRef = useRef(false);
   const startTutorial = (kind: TutorialKind) => {
     if (kind === "summon") {
+      setTutorialRentals([]);
       setTab("summon");
     } else {
+      // nda-tutorial-v3: 最初に手に入れたモンスター1枚・
+      // アイテム1枚が確定枠、残りはレンタルで出撃する。
+      const party = buildTutorialParty(cards);
+      setTutorialRentals(party.rentals);
       setBattleEntry({ mode: null, nonce: Date.now() });
-      setBattleDeck(null);
+      setBattleDeck({ cardIds: party.cardIds, itemIds: party.itemIds, nonce: Date.now() });
       setBattleCardId(null);
       setTab("battle");
     }
@@ -6176,7 +6183,7 @@ export function App() {
               { label: "フレンド", badge: 0, art: iconFriend, go: () => setTab("friend") },
               { label: "設定", badge: 0, art: iconGear, go: () => goOther("settings") },
             ]}
-            cards={cards}
+            cards={tutorialRentals.length ? [...cards, ...tutorialRentals] : cards}
             initialCardId={battleCardId}
             initialDeck={battleDeck}
             onGoSummon={() => setTab("summon")}
@@ -6292,7 +6299,7 @@ export function App() {
           cards={cards}
           playerName={playerName}
           summonEnergy={profile.data?.summonEnergy ?? 50}
-          onClose={() => setTutorialKind(null)}
+          onClose={() => { setTutorialKind(null); setTutorialRentals([]); }}
           onStart={startTutorial}
           onGoSummon={() => {
             setTutorialKind(null);

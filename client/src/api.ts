@@ -92,6 +92,15 @@ export const api = new Proxy(
     get(_target, prop) {
       if (typeof prop !== "string") return undefined;
       return async (args?: unknown) => {
+        // nda-tutorial-v3: レンタルカードは負ID。敵生成・戦績には
+        // 所持カード（正ID）だけを渡す。
+        if (
+          (prop === "createEnemy" || prop === "recordBattle") &&
+          args && typeof args === "object" && "cardIds" in args
+        ) {
+          const a = args as { cardIds: number[] };
+          args = { ...a, cardIds: a.cardIds.filter((id) => id > 0) };
+        }
         if (apiBase) return callRemote(prop, args);
         const fn = localActions[prop];
         if (!fn) throw new Error(`未対応の操作です: ${prop}`);
