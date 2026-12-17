@@ -9891,3 +9891,15 @@ textarea:focus-visible,
   outline: 3px solid #e8a91c !important;
   outline-offset: 2px;
 }
+
+/* nda-polish-no-callout-v1 (2026-12-18): スマホ長押しで
+   画像保存メニュー(iOSコールアウト)が出て操作を邪魔するのと、
+   PCでカード絵を掴むとドラッグゴーストが出るのを全画面で抑制。
+   入力欄だけは貼り付け用にコールアウトを残す。 */
+img, button, a, [role="button"] {
+  -webkit-touch-callout: none;
+}
+img {
+  -webkit-user-drag: none;
+  user-drag: none;
+}
