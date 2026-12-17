@@ -322,15 +322,7 @@ function MailView({
   );
 }
 
-function PasswordView({
-  hub,
-  onBack,
-  onMail,
-}: {
-  hub: MailHub | undefined;
-  onBack: () => void;
-  onMail: () => void;
-}) {
+function PasswordView({ onBack }: { onBack: () => void }) {
   const queryClient = useQueryClient();
   const [word, setWord] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -466,75 +458,6 @@ function PasswordView({
         </div>
       )}
 
-      {/* What the passwords give, and whether each is
-          already redeemed — the screen is a reward board,
-          not an empty input box (「虚空」 2026-12-15). */}
-      <h3 className="font-dot mt-6 text-[16px] text-[#7a5200]">
-        もらえるもの
-      </h3>
-      <div className="mt-2 flex flex-col gap-2">
-        {(hub?.campaigns ?? [])
-          .filter((campaign) => campaign.passwordId)
-          .map((campaign) => (
-            <article
-              key={campaign.id}
-              className="rounded-2xl px-4 py-3"
-              style={panelStyle}
-            >
-              <div className="flex items-baseline justify-between gap-2">
-                <p className="font-dot min-w-0 text-[15px] leading-snug text-[#4a3200]">
-                  {campaign.title}
-                </p>
-                <span
-                  className="font-dot shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold"
-                  style={
-                    campaign.redeemed
-                      ? { background: "#14532d", color: "#8affa1" }
-                      : { background: "#7a3ab0", color: "#f3e8ff" }
-                  }
-                >
-                  {campaign.redeemed ? "受取済み" : campaign.periodLabel}
-                </span>
-              </div>
-              <p className="mt-1.5 text-[13px] leading-relaxed text-[#4a3a14]">
-                {campaign.body}
-              </p>
-            </article>
-          ))}
-        {hub && hub.campaigns.every((c) => !c.passwordId) && (
-          <p className="py-4 text-center text-[13px] text-[#6b4d12]">
-            今もらえるあいことば報酬はないよ。
-          </p>
-        )}
-        {!hub && (
-          <p className="py-4 text-center text-[13px] text-[#6b4d12]">
-            報酬を読み込み中…
-          </p>
-        )}
-      </div>
-
-      <section
-        aria-label="あいことばの入手方法"
-        className="mt-4 rounded-2xl px-4 py-3"
-        style={panelStyle}
-      >
-        <h3 className="font-dot text-[15px] text-[#7a5200]">
-          あいことばはどこで分かる？
-        </h3>
-        <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-[13px] leading-relaxed text-[#4a3a14]">
-          <li>運営メールにあいことばが書いてあるよ。</li>
-          <li>キャンペーンでも開催中の報酬をお知らせするよ。</li>
-          <li>ひらがな・カタカナどちらでもOK。スペースも無視されるよ。</li>
-          <li>同じあいことばの報酬は1回だけもらえるよ。</li>
-        </ol>
-        <button
-          type="button"
-          onClick={onMail}
-          className="dot-chip-btn mt-3 min-h-[44px] w-full rounded-xl bg-[#f4c92f] text-[14px] font-bold text-[#4a3200]"
-        >
-          メールであいことばを見る
-        </button>
-      </section>
     </div>
   );
 }
@@ -670,11 +593,7 @@ export function OtherView({
   }
   if (section === "password") {
     return (
-      <PasswordView
-        hub={hub}
-        onBack={() => setSection("menu")}
-        onMail={() => setSection("mail")}
-      />
+      <PasswordView onBack={() => setSection("menu")} />
     );
   }
   if (section === "campaign") {
