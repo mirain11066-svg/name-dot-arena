@@ -5338,7 +5338,7 @@ function ProfileSetup({
                   // 次へ進まない。
                   if (e.key === "Enter" && !e.nativeEvent.isComposing) toAvatarStep();
                 }}
-                placeholder="例：ミライ"
+                placeholder="例：ネムドンの助"
                 className="font-dot min-w-0 flex-1 bg-transparent text-[30px] tracking-[0.08em] text-[#3a2c08] outline-none placeholder:text-[#9a7b3a] sm:text-[40px]"
                 style={{ caretColor: "#b96f06" }}
               />
