@@ -530,6 +530,21 @@
 .dot-summon-btn:hover {
   filter: brightness(1.07);
 }
+.dot-summon-btn:focus-visible {
+  outline: 4px solid #e8a91c;
+  outline-offset: 3px;
+  filter: brightness(1.1);
+}
+.dot-summon-btn:hover .dot-summon-spark,
+.dot-summon-btn:focus-visible .dot-summon-spark {
+  scale: 1.45;
+}
+.dot-summon-spark { transition: scale 0.18s ease; }
+@media (prefers-reduced-motion: reduce) {
+  .dot-summon-spark { transition: none; }
+  .dot-summon-btn:hover .dot-summon-spark,
+  .dot-summon-btn:focus-visible .dot-summon-spark { scale: 1; }
+}
 .dot-summon-btn:active,
 .dot-summon-btn.is-pressing {
   transform: translateY(6px) scale(1.07, 0.78);
@@ -8293,27 +8308,6 @@ html, body {
 }
 .gacha-dial-big--near::after { opacity: 1; filter: drop-shadow(0 0 8px rgba(255,215,106,1)); }
 
-/* gacha-dial-hub-glow-v1: the centre hub swells and
-   brightens as the dial turns, so the machine feels
-   charged up; in the near zone it pulses gold. */
-.gacha-dial-big-hub {
-  transform: translate(-50%, -50%) scale(calc(1 + var(--dial-progress, 0) * .09));
-  filter: brightness(calc(1 + var(--dial-progress, 0) * .38));
-  box-shadow:
-    inset 0 -12px 20px rgba(0,0,0,.6), 0 8px 18px rgba(0,0,0,.5),
-    0 0 calc(30px + var(--dial-progress, 0) * 46px) rgba(255,190,60,.9);
-}
-.gacha-dial-big--near .gacha-dial-big-hub {
-  animation: gacha-dial-hub-pulse .5s ease-in-out infinite alternate;
-}
-@keyframes gacha-dial-hub-pulse {
-  from { filter: brightness(1.28); }
-  to { filter: brightness(1.55); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .gacha-dial-big--near .gacha-dial-big-hub { animation: none !important; }
-}
-
 /* reveal-big-craft-v1: bigger obtained card + hand-made
    detail sheet (player 2026-12-17: card small, detail
    too AI). Actions become ONE row so the card row gains
@@ -8710,196 +8704,3 @@ html, body {
   filter: brightness(.82) !important;
 }
 .command-deck .battle-skill-btn:disabled { filter: grayscale(.55) brightness(.75); }
-
-/* ===== スマホ版バトル入口の整理 (2026-12-17) =====
-   実機スクショで中央アーチが巨大化して盾の文字が縦に崩れ、
-   フリー/ルーム・CPU/プラクティスの楕円ボタンが右にはみ出し、
-   フレンドボタンと上部プレートも見切れていた。スマホでは
-   アーチを圧縮し、ボタンは2列グリッドに min-width:0 で確実に
-   収め、説明文は消して見出しだけにする。素材は生成ドット絵
-   （rivals-arch / rivals-oval / rivals-ribbon）のまま使う。 */
-@media (max-width: 899px) {
-  .rivals-home {
-    height: calc(100dvh - 122px - var(--shell-bottom, 0px)) !important;
-    padding: 2px 8px 4px !important;
-    overflow: hidden !important;
-    box-sizing: border-box;
-  }
-  .rivals-home-grid {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) !important;
-    grid-template-areas: "arch" "right" "left" !important;
-    align-content: start !important;
-    align-items: start !important;
-    gap: 8px !important;
-    overflow: hidden !important;
-    min-height: 0 !important;
-  }
-  /* フレンド行: 右端で見切れないよう内側に収める */
-  .rivals-home .rivals-friend-btn {
-    min-height: 34px !important; padding: 3px 16px !important;
-    font-size: 14px !important; max-width: 100%;
-  }
-  /* 中央アーチ: 圧縮して盾の文字を横書きで読める幅に */
-  .rivals-arch {
-    width: min(302px, 86vw) !important;
-    margin: 0 auto !important;
-    padding: 16px 14px 10px !important;
-  }
-  .rivals-arch-crest { width: 40px !important; height: 40px !important; top: -16px !important; font-size: 22px !important; }
-  .rivals-arch-door { width: 52% !important; aspect-ratio: 4 / 4.1 !important; padding: 8px !important; }
-  .rivals-shield {
-    min-width: 96px; padding: 8px 12px 16px !important;
-    white-space: nowrap;
-  }
-  .rivals-shield-wings { font-size: 11px !important; letter-spacing: .18em !important; white-space: nowrap; }
-  .rivals-shield-rank { font-size: 13px !important; letter-spacing: .12em !important; white-space: nowrap; }
-  .rivals-shield-num { font-size: 36px !important; line-height: 1.05 !important; }
-  .rivals-shield-tier { font-size: 14px !important; white-space: nowrap; }
-  .rivals-arch-stars { margin-top: 4px !important; font-size: 12px !important; letter-spacing: .28em !important; }
-  .rivals-ribbon {
-    margin-top: 4px !important; padding: 4px 30px !important;
-    font-size: 19px !important; white-space: nowrap;
-    max-width: 100%; box-sizing: border-box;
-  }
-  .rivals-arch-label { margin-top: 5px !important; font-size: 23px !important; white-space: nowrap; }
-  .rivals-arch-sub { display: none !important; }
-  /* 左右モード: 2列グリッド＋min-width:0 で右はみ出しを止める */
-  .rivals-home-left, .rivals-home-right {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
-    gap: 8px !important;
-    align-content: start !important;
-    width: 100%; min-width: 0;
-  }
-  .rivals-oval {
-    min-width: 0 !important; width: 100% !important;
-    height: 54px !important; min-height: 0 !important;
-    padding: 4px 24px 4px 6px !important; gap: 7px !important;
-    box-sizing: border-box;
-  }
-  .rivals-oval::after { right: 8px !important; font-size: 22px !important; }
-  .rivals-oval-icon { width: 36px !important; height: 36px !important; font-size: 16px !important; flex: none; }
-  .rivals-oval-text { min-width: 0; }
-  .rivals-oval-label {
-    font-size: 15px !important; white-space: nowrap;
-    overflow: hidden; text-overflow: ellipsis;
-  }
-  .rivals-oval-sub { display: none !important; }
-  /* お知らせ帯とID: 全幅1行に収める */
-  .rivals-banner { grid-column: 1 / -1 !important; padding: 6px 14px !important; min-width: 0; }
-  .rivals-banner-kicker { font-size: 11px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .rivals-banner-main {
-    font-size: 15.5px !important; white-space: nowrap;
-    overflow: hidden; text-overflow: ellipsis;
-  }
-  .rivals-banner-dots { display: none !important; }
-  .rivals-home-id { grid-column: 1 / -1 !important; justify-self: center; max-width: 100%; }
-  /* 上部バー: プレートが右に見切れないよう詰める */
-  .topbar-plate { padding-left: 10px !important; padding-right: 10px !important; min-width: 0; }
-  .topbar-orb { width: 38px !important; height: 38px !important; }
-  /* 下部ナビ: ラベルを見切れさせない */
-  .rivals-nav button { min-height: 56px !important; font-size: 10.5px !important; white-space: nowrap; }
-  .rivals-nav-icon { width: 32px !important; height: 32px !important; object-fit: contain; }
-}
-
-/* ===== オンラインバトルでデッキ選択UIが見えない修正 (2026-12-17) =====
-   ランク画面は固定高さ＋overflow:hidden で、スマホでは
-   パネルが積み上がって「マッチング開始」（＝デッキ選択へ
-   進むボタン）が画面外に切れ、デッキを選ぶUIまで
-   たどり着けなかった。ランク画面は内部スクロール＋
-   開始ボタン下部固定にし、デッキ選択画面は一覧が
-   必ず見える高さで内部スクロールさせる。オンライン時は
-   パーティ欄を圧縮して一覧の表示域を確保する。 */
-.battle-rank-screen {
-  overflow-y: auto !important;
-  overscroll-behavior: contain;
-  touch-action: pan-y;
-  scrollbar-width: none;
-}
-.battle-rank-screen .rank-start-btn {
-  position: sticky;
-  bottom: calc(70px + var(--shell-bottom, 0px));
-  z-index: 20;
-}
-.deck-select-screen {
-  height: calc(100dvh - 132px - var(--shell-bottom, 0px));
-  max-height: calc(100dvh - 132px - var(--shell-bottom, 0px));
-  min-height: 0 !important;
-  overflow: hidden;
-}
-.deck-select-screen .deck-scroll-list {
-  flex: 1 1 auto;
-  min-height: 120px;
-  overflow-y: auto !important;
-  overscroll-behavior: contain;
-  touch-action: pan-y;
-}
-@media (max-width: 899px) {
-  .online-deck-select .deck-party-row { max-width: 216px !important; }
-  .online-deck-select h2 { font-size: 19px !important; margin-top: 2px !important; }
-  .battle-rank-screen .prebattle-rank-circle {
-    width: 84px !important; height: 84px !important; border-width: 6px !important;
-  }
-}
-@media (max-width: 899px) {
-  .online-deck-select .online-mode-panel { margin-top: 6px !important; padding: 6px 10px !important; }
-  .online-deck-select .online-mode-panel > p:last-of-type { display: none; }
-  .online-deck-select .omakase-btn { min-height: 40px !important; }
-  .online-deck-select .deck-start-btn { min-height: 48px !important; margin-top: 6px !important; }
-}
-@media (max-width: 899px) {
-  .deck-select-screen .deck-party-row { max-width: 252px !important; }
-  .deck-select-screen .deck-scroll-list { min-height: 96px; }
-}
-
-
-/* ===== Title screen renewal (2026-12-17) =====
-   Generated dot-art key visual + logo + START plate,
-   Monster-Strike-style splash. No SVG/CSS-drawn logo. */
-.title-screen {
-  background-size: cover;
-  background-position: center 42%;
-  padding: calc(var(--shell-top, 0px) + 4dvh) 12px calc(var(--shell-bottom, 0px) + 4dvh);
-}
-.title-screen-shade {
-  background: linear-gradient(180deg, rgba(10,6,32,.28) 0%, rgba(10,6,32,0) 30%, rgba(10,6,32,0) 62%, rgba(10,6,32,.5) 100%);
-}
-.title-logo-art {
-  position: relative;
-  width: min(96vw, 880px);
-  margin-top: 16dvh;
-  image-rendering: pixelated;
-  filter: drop-shadow(0 10px 22px rgba(10,6,32,.65));
-  animation: title-logo-drop .7s cubic-bezier(.34,1.56,.64,1) both;
-  user-select: none;
-  -webkit-user-drag: none;
-}
-.title-sub {
-  margin-top: 10px;
-}
-.title-start-art {
-  position: relative;
-  width: min(62vw, 420px);
-  margin-top: auto;
-  image-rendering: pixelated;
-  filter: drop-shadow(0 10px 20px rgba(10,6,32,.6));
-  animation: title-start-pulse 1.15s ease-in-out infinite;
-  user-select: none;
-  -webkit-user-drag: none;
-}
-@keyframes title-start-pulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.045); }
-}
-.title-tap {
-  margin-top: 12px;
-  padding: 8px 26px;
-}
-@media (min-width: 900px) {
-  .title-logo-art { margin-top: 10dvh; }
-  .title-start-art { width: min(34vw, 460px); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .title-logo-art, .title-start-art { animation: none; }
-}
