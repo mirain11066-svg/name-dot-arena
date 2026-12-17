@@ -8279,6 +8279,20 @@ html, body {
   .gacha-dial-sparkles i { animation: none !important; }
 }
 
+/* gacha-dial-ticks-v1: 12 gold tick marks around the
+   progress ring so how far is left reads at a glance;
+   the top tick is the goal and glows brighter near it */
+.gacha-dial-big::after {
+  content: ""; position: absolute; inset: -30px; border-radius: 50%;
+  pointer-events: none;
+  background: repeating-conic-gradient(from -1.5deg, rgba(255,248,225,.95) 0deg 3deg, transparent 3deg 30deg);
+  -webkit-mask-image: radial-gradient(circle, transparent 0 93.5%, #000 94% 97%, transparent 97.5%);
+  mask-image: radial-gradient(circle, transparent 0 93.5%, #000 94% 97%, transparent 97.5%);
+  filter: drop-shadow(0 1px 2px rgba(110,79,8,.8));
+  opacity: .85;
+}
+.gacha-dial-big--near::after { opacity: 1; filter: drop-shadow(0 0 8px rgba(255,215,106,1)); }
+
 /* reveal-big-craft-v1: bigger obtained card + hand-made
    detail sheet (player 2026-12-17: card small, detail
    too AI). Actions become ONE row so the card row gains
@@ -8484,7 +8498,7 @@ html, body {
   margin: 0; font-size: 27px; font-weight: 900; letter-spacing: .04em;
   color: #ffe9a8; text-shadow: 0 2px 0 rgba(0,0,0,.85), 0 0 12px rgba(255,201,47,.35);
 }
-.dqw-rarity { display: inline-flex; align-items: center; gap: 8px; flex: none; }
+.dqw-rarity { display: inline-flex; align-items: baseline; gap: 8px; flex: none; }
 .dqw-rarity .detail-rarity { font-size: 30px; }
 .dqw-rarity .detail-stars { font-size: 13px; }
 .dqw-epithet-row {
@@ -8675,119 +8689,3 @@ html, body {
   filter: brightness(.82) !important;
 }
 .command-deck .battle-skill-btn:disabled { filter: grayscale(.55) brightness(.75); }
-/* ===== rivals-ui-v1 (2026-12-17) =====
-   Rivals-style home / top bar / bottom nav rebuilt with
-   generated dot-art assets (no SVG drawing): stone arch +
-   winged shield emblem, parchment oval buttons, purple
-   ribbon, dark gold-trim top plates, parchment icon
-   buttons, generated icons standing on the scenery.
-   Asset URLs arrive as CSS vars from App.tsx. */
-/* Top bar: dark angled plates with gold trim (generated) */
-.topbar-plate {
-  background: var(--rivals-topplate) center / 100% 100% no-repeat !important;
-  border: none !important; clip-path: none !important;
-  box-shadow: none !important; border-radius: 0 !important;
-  filter: drop-shadow(0 3px 5px rgba(40,30,0,.45));
-  min-height: 48px; padding-left: 34px !important; padding-right: 16px !important;
-}
-.topbar-plate .topbar-coin { margin-left: -22px; }
-.rivals-top-icon {
-  background: var(--rivals-iconbtn) center / 100% 100% no-repeat !important;
-  border: none !important; box-shadow: none !important;
-  filter: drop-shadow(0 3px 5px rgba(40,30,0,.45));
-  padding: 8px !important;
-}
-.rivals-top-icon img { width: 100%; height: 100%; object-fit: contain; display: block; }
-/* Bottom nav: generated icons standing on the scenery */
-.rivals-nav {
-  background: linear-gradient(180deg, rgba(255,246,221,0), rgba(243,229,189,.55) 55%, rgba(232,210,154,.92)) !important;
-  border-top: none !important;
-}
-.rivals-nav-icon {
-  height: 38px; width: 42px; object-fit: contain; display: block;
-  filter: drop-shadow(0 3px 3px rgba(40,30,0,.55));
-  transition: transform .15s;
-}
-.rivals-nav button {
-  color: #fff !important; font-weight: 900;
-  text-shadow: 0 2px 0 #5a3a00, 1px 0 0 #5a3a00, -1px 0 0 #5a3a00, 0 -1px 0 #5a3a00, 0 3px 6px rgba(40,30,0,.6) !important;
-}
-.rivals-nav button[aria-current="page"] { color: #ffd76a !important; background: none !important; }
-.rivals-nav button[aria-current="page"] .rivals-nav-icon {
-  transform: scale(1.22) translateY(-3px);
-  filter: drop-shadow(0 0 10px rgba(255,200,40,.95)) drop-shadow(0 3px 3px rgba(40,30,0,.55));
-}
-/* Battle home: parchment oval buttons (generated) */
-.rivals-oval, .rivals-friend-btn {
-  background: var(--rivals-oval) center / 100% 100% no-repeat !important;
-  border: none !important; box-shadow: none !important;
-  filter: drop-shadow(0 6px 8px rgba(80,55,0,.45));
-  padding: 12px 38px 12px 30px !important; min-height: 84px;
-}
-.rivals-friend-btn { min-height: 52px; padding: 8px 34px !important; }
-.rivals-friend-btn > span:first-child {
-  display: inline-block; width: 30px; height: 24px; color: transparent; overflow: hidden;
-  background: var(--icon-mail) center / contain no-repeat;
-}
-.rivals-oval-icon {
-  background-color: transparent !important; border: none !important;
-  box-shadow: none !important; color: transparent !important;
-  width: 56px !important; height: 56px !important; overflow: hidden;
-  background-position: center; background-size: contain; background-repeat: no-repeat;
-  filter: drop-shadow(0 3px 3px rgba(40,30,0,.5));
-}
-.rivals-home-left .rivals-oval:nth-of-type(1) .rivals-oval-icon { background-image: var(--icon-sword); }
-.rivals-home-left .rivals-oval:nth-of-type(2) .rivals-oval-icon { background-image: var(--icon-solo); }
-.rivals-home-left .rivals-oval:nth-of-type(3) .rivals-oval-icon { background-image: var(--icon-kourin); }
-.rivals-home-right .rivals-oval:nth-of-type(1) .rivals-oval-icon { background-image: var(--icon-sword); }
-.rivals-home-right .rivals-oval:nth-of-type(2) .rivals-oval-icon { background-image: var(--icon-key); }
-/* Promo banner on the dark generated plate */
-.rivals-banner {
-  background: var(--rivals-topplate) center / 100% 100% no-repeat !important;
-  border: none !important; box-shadow: none !important;
-  filter: drop-shadow(0 6px 8px rgba(40,30,0,.45));
-  padding: 14px 22px 14px 52px !important;
-}
-/* Central arch emblem (generated) + purple ribbon + oval */
-.rivals-arch {
-  --arch-h: min(54dvh, 520px);
-  background: var(--rivals-arch) center top / auto var(--arch-h) no-repeat !important;
-  border: none !important; box-shadow: none !important; border-radius: 0 !important;
-  width: min(430px, 94vw) !important;
-  padding: calc(var(--arch-h) * 0.295) 16px 6px !important;
-  filter: drop-shadow(0 14px 18px rgba(80,55,0,.4));
-}
-.rivals-arch-crest { display: none !important; }
-.rivals-arch-door {
-  background: none !important; border: none !important; box-shadow: none !important;
-  width: auto !important; aspect-ratio: auto !important; padding: 0 !important;
-}
-.rivals-shield {
-  background: none !important; border: none !important; clip-path: none !important;
-  box-shadow: none !important; padding: 0 !important; color: #173a66;
-}
-.rivals-shield-wings { display: none !important; }
-.rivals-shield-num { font-size: clamp(40px, 7dvh, 58px); }
-.rivals-arch-stars { margin-top: calc(var(--arch-h) * 0.10) !important; }
-.rivals-ribbon {
-  background: var(--rivals-ribbon) center / 100% 100% no-repeat !important;
-  border: none !important; clip-path: none !important; box-shadow: none !important;
-  padding: 16px 64px !important; color: #fff !important;
-  filter: drop-shadow(0 6px 8px rgba(60,20,90,.5));
-  text-shadow: 0 2px 0 rgba(50,10,80,.8) !important;
-}
-.rivals-arch-label {
-  background: var(--rivals-oval) center / 100% 100% no-repeat;
-  padding: 14px 58px; margin-top: 8px !important;
-  filter: drop-shadow(0 6px 8px rgba(80,55,0,.45));
-}
-@media (max-width: 899px) {
-  .rivals-arch { --arch-h: min(46dvh, 430px); }
-  .rivals-oval { min-height: 68px; padding: 8px 30px 8px 22px !important; }
-  .rivals-oval-icon { width: 44px !important; height: 44px !important; }
-  .topbar-plate { padding-left: 26px !important; padding-right: 10px !important; min-height: 44px; }
-  .rivals-nav-icon { height: 34px; width: 38px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .rivals-nav-icon { transition: none; }
-}
