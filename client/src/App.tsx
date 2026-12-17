@@ -1463,7 +1463,7 @@ function SummonView({
           role="dialog"
           aria-modal="true"
           aria-label="コレクションから飾るお気に入りカードを選ぶ"
-          style={{ background: "rgba(4,6,16,0.88)", touchAction: "pan-y" }}
+          style={{ background: "rgba(58,38,8,0.62)", touchAction: "pan-y" }}
           onClick={() => setShowcasePickerOpen(false)}
         >
           {/* The collection opens as its own framed window
@@ -1476,13 +1476,14 @@ function SummonView({
             className="flex max-h-full w-full max-w-4xl flex-col overflow-hidden rounded-3xl"
             onClick={(e) => e.stopPropagation()}
             style={{
-              background: "linear-gradient(180deg,#141e4d,#0a0f2c)",
-              border: "2px solid rgba(244,201,47,0.65)",
-              boxShadow: "0 24px 70px rgba(0,0,0,0.75), inset 0 1px 0 rgba(255,255,255,0.18)",
+              background:
+                "radial-gradient(rgba(138,106,36,0.10) 1px, transparent 1.4px) 0 0 / 9px 9px, linear-gradient(180deg,#fffaf0,#f7ead0 30%,#ecd9a8)",
+              border: "3px solid #a87b14",
+              boxShadow: "0 24px 70px rgba(74,48,8,0.55), 0 6px 0 #6e4f08, inset 0 2px 0 #fff",
             }}
           >
             <div className="flex flex-wrap items-center gap-2 px-4 pb-3 pt-4 sm:px-5">
-              <h2 className="font-dot text-[22px] text-white" style={{ textShadow: "0 3px 0 rgba(0,0,0,0.55)" }}>
+              <h2 className="font-dot text-[22px] text-[#5a3d05]" style={{ textShadow: "0 1.5px 0 #fff" }}>
                 コレクション
               </h2>
               <span
@@ -1495,15 +1496,15 @@ function SummonView({
               >
                 全{cards.length}枚
               </span>
-              <p className="w-full text-[12.5px] text-[#9fb2d8] sm:w-auto sm:flex-1">
+              <p className="w-full text-[12.5px] font-bold text-[#7a5a1e] sm:w-auto sm:flex-1">
                 サモン画面の右側に飾るカードを選ぼう。選んだカードは★お気に入りになるよ。
               </p>
               <button
                 type="button"
                 onClick={() => setShowcasePickerOpen(false)}
                 aria-label="コレクションを閉じる"
-                className="font-dot shrink-0 rounded-full px-4 py-2 text-[13px] text-[#cfe0ff]"
-                style={{ background: "rgba(10,15,34,0.88)", border: "1px solid #26336b" }}
+                className="font-dot shrink-0 rounded-full px-4 py-2 text-[13px] text-[#5a3d05]"
+                style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)", border: "2px solid #a87b14", boxShadow: "0 2.5px 0 #6e4f08, inset 0 1.5px 0 #fff", textShadow: "0 1px 0 #fff" }}
               >
                 ✕ 閉じる
               </button>
@@ -1517,9 +1518,9 @@ function SummonView({
                   onClick={() => { setPickerFavOnly(true); setPickerLimit(72); }}
                   className="font-dot min-h-[36px] rounded-full px-4 text-[13.5px]"
                   style={{
-                    background: pickerFavOnly ? "linear-gradient(180deg,#ffe98a,#f4c92f)" : "rgba(10,15,34,0.88)",
-                    color: pickerFavOnly ? "#2a1c00" : "#cfe0ff",
-                    border: "1px solid #26336b",
+                    background: pickerFavOnly ? "linear-gradient(180deg,#ffe98a,#f4c92f)" : "linear-gradient(180deg,#fffaf0,#ecd9a8)",
+                    color: pickerFavOnly ? "#2a1c00" : "#5a3d05",
+                    border: "2px solid #a87b14", boxShadow: "0 2.5px 0 #6e4f08, inset 0 1.5px 0 #fff",
                     fontWeight: pickerFavOnly ? 800 : 400,
                   }}
                 >
@@ -1532,9 +1533,9 @@ function SummonView({
                   onClick={() => { setPickerFavOnly(false); setPickerLimit(72); }}
                   className="font-dot min-h-[36px] rounded-full px-4 text-[13.5px]"
                   style={{
-                    background: !pickerFavOnly ? "#38bdf8" : "rgba(10,15,34,0.88)",
-                    color: !pickerFavOnly ? "#06283f" : "#cfe0ff",
-                    border: "1px solid #26336b",
+                    background: !pickerFavOnly ? "linear-gradient(180deg,#ffe98a,#f4c92f)" : "linear-gradient(180deg,#fffaf0,#ecd9a8)",
+                    color: !pickerFavOnly ? "#2a1c00" : "#5a3d05",
+                    border: "2px solid #a87b14", boxShadow: "0 2.5px 0 #6e4f08, inset 0 1.5px 0 #fff",
                     fontWeight: !pickerFavOnly ? 800 : 400,
                   }}
                 >
@@ -1547,15 +1548,15 @@ function SummonView({
                 onChange={(e) => { setPickerQuery(e.target.value); setPickerLimit(72); }}
                 placeholder="名前で探す"
                 aria-label="飾るカードを名前で探す"
-                className="font-dot min-h-[36px] min-w-0 flex-1 rounded-full px-4 text-[14px] text-white outline-none placeholder:text-[#5f7fb8]"
-                style={{ background: "rgba(10,15,34,0.88)", border: "1px solid #26336b", caretColor: "#38bdf8" }}
+                className="font-dot min-h-[36px] min-w-0 flex-1 rounded-full px-4 text-[14px] font-bold text-[#5a3d05] outline-none placeholder:text-[#a8894e] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#e8a91c]"
+                style={{ background: "linear-gradient(180deg,#fffdf4,#fdf3d8)", border: "2px solid #a87b14", boxShadow: "inset 0 2px 5px rgba(138,106,36,0.35)", caretColor: "#b96f06" }}
               />
               {showcaseId != null && (
                 <button
                   type="button"
                   onClick={() => pickShowcase(null)}
-                  className="font-dot shrink-0 rounded-full px-4 py-2 text-[12.5px] text-[#cfe0ff]"
-                  style={{ background: "rgba(10,15,34,0.88)", border: "1px solid #26336b" }}
+                  className="font-dot shrink-0 rounded-full px-4 py-2 text-[12.5px] text-[#5a3d05]"
+                  style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)", border: "2px solid #a87b14", boxShadow: "0 2.5px 0 #6e4f08, inset 0 1.5px 0 #fff", textShadow: "0 1px 0 #fff" }}
                 >
                   飾るのをやめる
                 </button>
