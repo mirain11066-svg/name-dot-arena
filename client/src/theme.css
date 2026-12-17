@@ -7328,3 +7328,20 @@ html, body {
 .summon-reveal-strip p:nth-of-type(3) { color: #4d7c0f !important; }
 .summon-reveal-strip p:nth-of-type(4) span:nth-child(1),
 .summon-reveal-strip p:nth-of-type(4) span:nth-child(3) { color: #c2410c !important; }
+
+/* カード詳細メニュー羊皮紙化 (2026-12-17): 保存/シェアの
+   サブパネルが青い板で、明るい画面から浮いていた。
+   羊皮紙＋金の二重縁にし、案内文も茶系で読めるように。
+   前/次カード・お気に入り未選択の色は App.tsx 側。 */
+.excite-panel {
+  background:
+    radial-gradient(rgba(138, 106, 36, .12) 1.2px, transparent 1.6px) 0 0 / 10px 10px,
+    linear-gradient(180deg, #fffdf2, #f7ead0 58%, #ecd9a8) !important;
+  border: 2.5px solid #b98d2f !important;
+  box-shadow:
+    0 0 0 2px #fffaf0,
+    0 0 0 4px rgba(168, 123, 20, .5),
+    0 4px 0 rgba(110, 79, 8, .85),
+    0 14px 28px rgba(74, 48, 8, .4),
+    inset 0 2px 0 #fff !important;
+}

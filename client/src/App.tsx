@@ -3493,20 +3493,20 @@ function CollectionView({
                   type="button"
                   onClick={() => stepDetail(-1)}
                   aria-label="前のカードを見る"
-                  className="font-dot min-h-[44px] flex-1 rounded-xl text-[13.5px] text-[#cfe0ff]"
-                  style={{ background: "#101736", border: "1px solid #26336b" }}
+                  className="font-dot min-h-[44px] flex-1 rounded-xl text-[13.5px] text-[#5a3d05]"
+                  style={{ background: "linear-gradient(180deg,#fffdf2,#f7ead0 58%,#ecd9a8)", border: "2px solid #b98d2f", boxShadow: "0 3px 0 rgba(110,79,8,.85), inset 0 1px 0 #fff", textShadow: "0 1px 0 #fff" }}
                 >
                   ◀ 前のカード
                 </button>
-                <span className="font-dot shrink-0 text-[12px] text-[#7d8db0]" aria-label={`${detailList.length}枚中${detailIndex + 1}枚目`}>
+                <span className="font-dot shrink-0 rounded-full border border-[#b98d2f] bg-[#fffaf0] px-2 py-1 text-[12px] text-[#7a5a10]" aria-label={`${detailList.length}枚中${detailIndex + 1}枚目`}>
                   {detailIndex + 1} / {detailList.length}
                 </span>
                 <button
                   type="button"
                   onClick={() => stepDetail(1)}
                   aria-label="次のカードを見る"
-                  className="font-dot min-h-[44px] flex-1 rounded-xl text-[13.5px] text-[#cfe0ff]"
-                  style={{ background: "#101736", border: "1px solid #26336b" }}
+                  className="font-dot min-h-[44px] flex-1 rounded-xl text-[13.5px] text-[#5a3d05]"
+                  style={{ background: "linear-gradient(180deg,#fffdf2,#f7ead0 58%,#ecd9a8)", border: "2px solid #b98d2f", boxShadow: "0 3px 0 rgba(110,79,8,.85), inset 0 1px 0 #fff", textShadow: "0 1px 0 #fff" }}
                 >
                   次のカード ▶
                 </button>
@@ -3581,12 +3581,12 @@ function CollectionView({
                     <span>UIなしで保存</span>
                   </button>
                 </div>
-                <p className="pt-2 text-center text-[12px] text-[#9fb2d8]">スマホでは共有メニューの「画像を保存」で写真フォルダに入ります</p>
+                <p className="pt-2 text-center text-[12px] font-bold text-[#5a3d05]">スマホでは共有メニューの「画像を保存」で写真フォルダに入ります</p>
                 {saveJob !== null && (
-                  <p className="pt-2 text-center font-dot text-[14px] text-[#ffe95e]">PNGを作成しています…</p>
+                  <p className="pt-2 text-center font-dot text-[14px] text-[#a83226]">PNGを作成しています…</p>
                 )}
                 {saveError && (
-                  <p className="pt-2 text-center text-[13px] text-[#ff9a9a]">保存に失敗しました。もう一度お試しください。</p>
+                  <p className="pt-2 text-center text-[13px] font-bold text-[#b91c1c]">保存に失敗しました。もう一度お試しください。</p>
                 )}
               </div>
             )}
@@ -3628,8 +3628,8 @@ function CollectionView({
                   animationDelay: "0s, 0s, 0.19s",
                   background: favorites.has(detail.id)
                     ? "linear-gradient(180deg,#ffe98a,#f4c92f 55%,#d9a91f)"
-                    : "linear-gradient(180deg,#3d3410,#241d08 55%,#171204)",
-                  color: favorites.has(detail.id) ? "#2a1c00" : "#e8d9a8",
+                    : "linear-gradient(180deg,#fffdf2,#f7ead0 58%,#ecd9a8)",
+                  color: favorites.has(detail.id) ? "#2a1c00" : "#7a5a10",
                 }}
               >
                 <span>{favorites.has(detail.id) ? "★ お気に入り中" : "☆ お気に入り"}</span>
