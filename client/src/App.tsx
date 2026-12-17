@@ -29,6 +29,7 @@ import { LoopPlayer, audioCtx, evictAudioBuffer, installAudioUnlock, playCoinFan
 import navSummonIcon from "./assets/nav-summon-icon.webp";
 import castleTownBg from "./assets/castle-town-bg.webp";
 import magicGacha2Tier from "./assets/magic-gacha-2tier.webp";
+import gachaDialArt from "./assets/gacha-dial.webp";
 import navCardIcon from "./assets/nav-card-icon.webp";
 import navBattleIcon from "./assets/nav-battle-icon.webp";
 import uiBtnPlate from "./assets/ui-btn-plate.webp";
@@ -56,6 +57,7 @@ import titleStartArt from "./assets/title-start.webp";
 // exposed as CSS vars so theme.css skins UI parts with art.
 if (typeof document !== "undefined") {
   const rootStyle = document.documentElement.style;
+  rootStyle.setProperty("--gacha-dial-art", `url(${gachaDialArt})`);
   rootStyle.setProperty("--ui-btn-plate", `url(${uiBtnPlate})`);
   rootStyle.setProperty("--ui-panel-frame", `url(${uiPanelFrame})`);
   rootStyle.setProperty("--ui-ribbon-plate", `url(${uiRibbonPlate})`);
