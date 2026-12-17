@@ -10692,17 +10692,9 @@ select:-webkit-autofill {
   .kourin-highscore { animation: none; }
 }
 
-/* nda-player-name-full-v1: 左上の名前を省略せず全文表示（長い名前ほど文字を縮める） */
-.topbar-player { flex: 0 1 auto !important; min-width: 0 !important; }
-.topbar-player-name {
-  max-width: none !important;
-  overflow: visible !important;
-  text-overflow: clip !important;
-  white-space: nowrap !important;
-}
-@media (max-width: 640px) {
-  .topbar-player-name { font-size: clamp(7.5px, calc(104px / var(--name-len, 5)), 13px) !important; }
-}
-@media (min-width: 641px) {
-  .topbar-player-name { font-size: clamp(11px, calc(196px / var(--name-len, 5)), 15px) !important; }
+/* nda-polish-color-scheme-light-v1 (2026-12-18): 明るいファンタジー＋羊皮紙＋金に
+   統一するため、ブラウザ標準部品（セレクトの開いた一覧・スクロールバー等）も
+   明るい配色で描かせる。index.htmlのcolor-scheme=lightと揃える。 */
+:root {
+  color-scheme: light;
 }
