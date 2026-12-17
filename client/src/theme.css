@@ -10545,3 +10545,30 @@ select:-webkit-autofill {
   box-shadow: 0 0 0 1000px #f3e2b8 inset;
   transition: background-color 9999s ease-in-out 0s;
 }
+
+/* nda-sp-light-v1 (2026-12-18): スマホ軽量化。重くて高温になる主因の
+   ぼかし・大きな影・常時アニメーションの描画負荷をスマホだけ落とす。
+   見た目の色・配置は変えない。 */
+@media (pointer: coarse), (max-width: 900px) {
+  *, *::before, *::after {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    will-change: auto !important;
+  }
+  body, .app, [class*="screen"], [class*="stage"], [class*="bg"] {
+    background-attachment: scroll !important;
+  }
+  img, canvas, video {
+    filter: none !important;
+  }
+  [class*="glow"], [class*="sparkle"], [class*="particle"], [class*="mote"], [class*="dust"], [class*="shine"], [class*="holo"] {
+    filter: none !important;
+    text-shadow: none !important;
+  }
+}
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  /* 装飾の無限アニメは描画回数を落とす（演出の単発アニメはそのまま） */
+  [class*="float"], [class*="bob"], [class*="pulse"], [class*="twinkle"], [class*="sparkle"] {
+    animation-duration: 4s !important;
+  }
+}
