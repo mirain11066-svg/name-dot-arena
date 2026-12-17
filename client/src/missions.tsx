@@ -56,7 +56,7 @@ export function MissionsView({ onOther }: { onOther: () => void }) {
     (query.data?.missions ?? []).filter((m) => m.kind === k && m.claimable).length;
 
   return (
-    <div className="nda-mission-v1 nda-mission-sort-v1 mx-auto w-full max-w-2xl px-4 pb-6 pt-2">
+    <div className="nda-mission-v1 nda-mission-sort-v1 nda-mission-claim-glow-v1 mx-auto w-full max-w-2xl px-4 pb-6 pt-2">
       <h2 className="font-dot other-heading">ミッション</h2>
       <div className="mt-3 grid grid-cols-2 gap-2" role="tablist" aria-label="ミッションの種類">
         {(
@@ -131,7 +131,20 @@ export function MissionsView({ onOther }: { onOther: () => void }) {
           <div
             key={m.id}
             className="flex items-center gap-3 rounded-2xl px-4 py-3"
-            style={{ ...panelStyle, opacity: m.claimed ? 0.62 : 1 }}
+            style={{
+              ...panelStyle,
+              opacity: m.claimed ? 0.62 : 1,
+              // nda-mission-claim-glow-v1: 受け取れる行そのものを
+              // 金色に光らせて、開いた瞬間に目に入るようにする。
+              ...(m.claimable && !m.claimed
+                ? {
+                    outline: "3px solid #f5b81e",
+                    outlineOffset: -3,
+                    boxShadow:
+                      "0 3px 0 #6e4f08, 0 0 18px rgba(245,184,30,0.75), inset 0 1.5px 0 #fff",
+                  }
+                : null),
+            }}
           >
             <div className="min-w-0 flex-1">
               <p className="font-dot text-[16px] leading-snug text-[#4a3200]">{m.title}</p>
@@ -163,6 +176,7 @@ export function MissionsView({ onOther }: { onOther: () => void }) {
               <button
                 type="button"
                 disabled={!m.claimable || claim.isPending}
+                aria-busy={claim.isPending && claim.variables === m.id}
                 onClick={() => claim.mutate(m.id)}
                 className={`font-dot min-h-[44px] shrink-0 rounded-xl px-4 py-2.5 text-[15px] transition-transform duration-100 active:translate-y-[2px] disabled:opacity-45${m.claimable ? " motion-safe:animate-pulse" : ""}`}
                 style={{
@@ -176,7 +190,7 @@ export function MissionsView({ onOther }: { onOther: () => void }) {
                   color: "#5a3a00",
                 }}
               >
-                受け取る
+                {claim.isPending && claim.variables === m.id ? "受け取り中…" : "受け取る"}
               </button>
             )}
           </div>
