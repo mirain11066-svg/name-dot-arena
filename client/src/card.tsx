@@ -2490,8 +2490,31 @@ export function CardView({
           <>
           <div
             className="flex items-center"
-            style={{ gap: 4, marginBottom: 2 }}
+            style={{ gap: 4, marginBottom: 2, position: "relative" }}
           >
+            {/* rarity emblem sits on top of the ability ribbon's
+                right end (nda-rarity-ability-top-v1): anchored to
+                this badge row's bottom-right so its base rests
+                just above the ribbon, overlapping the art. */}
+            <div
+              className="flex flex-col items-end"
+              style={{ position: "absolute", right: 0, bottom: -1, zIndex: 3, pointerEvents: "none" }}
+            >
+              <RarityBadgeImg rarity={fighter.rarity} size={44} />
+              <span
+                aria-hidden="true"
+                style={{
+                  fontSize: 8,
+                  lineHeight: 1,
+                  letterSpacing: "0.18em",
+                  marginTop: 1,
+                  color: "#f4c92f",
+                  textShadow: "0 1px 0 #000, 0 0 5px rgba(244,201,47,0.65)",
+                }}
+              >
+                {RARITY_STARS[fighter.rarity] ?? "★★★★★★"}
+              </span>
+            </div>
             <span
               className="px-1.5 py-0.5 font-bold"
               style={{
@@ -2579,7 +2602,27 @@ export function CardView({
             ) : null}
           </>
           )}
-          <div className="flex flex-col" style={{ gap: compact ? 3 : 4 }}>
+          <div className="flex flex-col" style={{ gap: compact ? 3 : 4, position: "relative" }}>
+            {compact && (
+              <div
+                className="flex flex-col items-end"
+                style={{ position: "absolute", right: 0, bottom: "calc(100% + 1px)", zIndex: 3, pointerEvents: "none" }}
+              >
+                <RarityBadgeImg rarity={fighter.rarity} size={36} />
+                <span
+                  aria-hidden="true"
+                  style={{
+                    fontSize: 6.5,
+                    lineHeight: 1,
+                    letterSpacing: "0.18em",
+                    color: "#f4c92f",
+                    textShadow: "0 1px 0 #000, 0 0 5px rgba(244,201,47,0.65)",
+                  }}
+                >
+                  {RARITY_STARS[fighter.rarity] ?? "★★★★★★"}
+                </span>
+              </div>
+            )}
             <SkillBanner
               name={fighter.skill1Name}
               power={fighter.skill1Power}
@@ -2653,28 +2696,6 @@ export function CardView({
                 />
               ) : null;
             })()}
-          </div>
-          {/* rarity emblem: big metallic letters with a star
-              row under them, bottom-right of the face — the
-              letters wear a polished metal gradient per tier
-              (crimson for UR, gold for SSR, the pastel rainbow
-              for SPLR) with a dark drop outline, so the tier
-              reads at a glance like a gacha rarity crest. */}
-          <div className="flex flex-col items-end" style={{ marginTop: 1 }}>
-            <RarityBadgeImg rarity={fighter.rarity} size={compact ? 36 : 52} />
-            <span
-              aria-hidden="true"
-              style={{
-                fontSize: compact ? 6.5 : 9,
-                lineHeight: 1,
-                letterSpacing: "0.18em",
-                marginTop: compact ? 0 : 1,
-                color: "#f4c92f",
-                textShadow: "0 1px 0 #000, 0 0 5px rgba(244,201,47,0.65)",
-              }}
-            >
-              {RARITY_STARS[fighter.rarity] ?? "★★★★★★"}
-            </span>
           </div>
           </div>
         </div>
