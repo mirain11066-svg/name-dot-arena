@@ -24,90 +24,105 @@ installArtFallback();
 // reloading mid-battle. Inert inside Muse (no __NDA_BUILD__).
 const ndaBuild = (window as unknown as { __NDA_BUILD__?: string }).__NDA_BUILD__;
 if (ndaBuild) {
+  // nda-auto-update-v2 (2026-12-17): banner-only updates never
+  // reached the player ("PC下部UI修正からすべて反映されて
+  // いない") — the gold banner blends into the gold UI and an
+  // open tab stayed on the old build indefinitely. Now an
+  // open tab reloads itself: check every 20s / on focus /
+  // visibility / online / pageshow / pointerdown (throttled),
+  // show a countdown banner, and auto-reload after 8s unless
+  // the player is mid-battle (bottom nav is hidden then) or
+  // actively touching (postpone 60s). Tap = update now.
   const startedAt = Date.now();
-  let bannerShownFor = "";
+  let pendingBuild = "";
+  let bannerEl: HTMLButtonElement | null = null;
+  let reloadTimer: number | undefined;
+  let lastCheck = 0;
+  let postponeUntil = 0;
   const reloadTo = (build: string) => {
     const u = new URL(location.href);
     u.searchParams.set("v", build);
     u.searchParams.set("t", String(Date.now()));
     location.replace(u.toString());
   };
+  const inBattle = () => !document.querySelector(".rivals-nav");
+  const scheduleReload = () => {
+    window.clearTimeout(reloadTimer);
+    reloadTimer = window.setTimeout(() => {
+      if (!pendingBuild) return;
+      if (inBattle() || Date.now() < postponeUntil || document.visibilityState !== "visible") {
+        scheduleReload();
+        return;
+      }
+      reloadTo(pendingBuild);
+    }, 8000);
+  };
   const showUpdateBanner = (build: string) => {
-    if (bannerShownFor === build) return;
-    bannerShownFor = build;
+    if (pendingBuild === build && bannerEl) return;
+    pendingBuild = build;
+    bannerEl?.remove();
     const bar = document.createElement("button");
     bar.type = "button";
-    bar.textContent = "新しいバージョンがあるよ！ タップして更新";
+    bar.textContent = "新しいバージョン！ まもなく自動で更新するよ（タップで今すぐ）";
     bar.setAttribute("role", "status");
-    // nda-update-banner-float: gentle bob so the banner is noticed
-    // without shouting; skipped when the player prefers less motion.
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const style = document.createElement("style");
-      style.textContent =
-        "@keyframes nda-update-banner-float{0%,100%{transform:translate(-50%,0)}" +
-        "50%{transform:translate(-50%,4px)}}";
-      document.head.appendChild(style);
-    }
     bar.setAttribute(
       "style",
       "position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);" +
-        "transform:translateX(-50%);z-index:2147483647;max-width:92vw;" +
-        "padding:10px 18px;border-radius:999px;cursor:pointer;" +
-        "background:linear-gradient(180deg,#fff3cf,#f3d98b);" +
-        "border:2px solid #b8860b;color:#5b3a00;font-weight:800;" +
-        "font-size:15px;line-height:1.35;text-align:center;" +
-        "box-shadow:0 4px 16px rgba(91,58,0,.35);" +
-        "font-family:inherit;white-space:normal;" +
-        "animation:nda-update-banner-float 2.4s ease-in-out infinite",
+        "transform:translateX(-50%);z-index:2147483647;max-width:94vw;" +
+        "padding:12px 20px;border-radius:999px;cursor:pointer;" +
+        "background:linear-gradient(180deg,#ff5f6d,#c9184a);" +
+        "border:3px solid #fff;color:#fff;font-weight:800;" +
+        "font-size:16px;line-height:1.35;text-align:center;" +
+        "box-shadow:0 6px 22px rgba(0,0,0,.45);" +
+        "font-family:inherit;white-space:normal",
     );
     bar.addEventListener("click", () => reloadTo(build));
     document.body.appendChild(bar);
+    bannerEl = bar;
+    scheduleReload();
   };
   const checkForUpdate = () => {
-    fetch(`./version.json?t=${Date.now()}`, { cache: "no-store" })
+    const now = Date.now();
+    if (now - lastCheck < 10000) return;
+    lastCheck = now;
+    fetch(`./version.json?t=${now}`, { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((v: { build?: string } | null) => {
         if (!v?.build || v.build === ndaBuild) return;
-        // Fresh page load on a stale cached index: heal silently.
-        if (Date.now() - startedAt < 30000) {
+        if (Date.now() - startedAt < 30000 && !inBattle()) {
           const key = "nda-build-reload";
           let tries: { build: string; count: number; at: number } | null = null;
-          try {
-            tries = JSON.parse(sessionStorage.getItem(key) ?? "null");
-          } catch {
-            tries = null;
-          }
+          try { tries = JSON.parse(sessionStorage.getItem(key) ?? "null"); } catch { tries = null; }
           const count = tries?.build === v.build ? tries.count : 0;
           const lastAt = tries?.build === v.build ? tries.at : 0;
-          if (count >= 3 || Date.now() - lastAt < 120000) {
-            showUpdateBanner(v.build);
+          if (count < 5 && Date.now() - lastAt >= 15000) {
+            sessionStorage.setItem(key, JSON.stringify({ build: v.build, count: count + 1, at: Date.now() }));
+            reloadTo(v.build);
             return;
           }
-          sessionStorage.setItem(
-            key,
-            JSON.stringify({ build: v.build, count: count + 1, at: Date.now() }),
-          );
-          reloadTo(v.build);
-          return;
         }
-        // Tab was already open when the deploy landed: offer update.
         showUpdateBanner(v.build);
       })
       .catch(() => {});
   };
+  // Active play postpones the auto-reload (banner tap still works).
+  let postponedFor = "";
+  const postpone = () => {
+    if (pendingBuild && postponedFor !== pendingBuild) {
+      postponedFor = pendingBuild;
+      postponeUntil = Date.now() + 60000;
+    }
+  };
+  document.addEventListener("pointerdown", () => { postpone(); checkForUpdate(); }, { passive: true });
+  document.addEventListener("keydown", postpone);
   checkForUpdate();
-  setInterval(checkForUpdate, 60000);
+  setInterval(checkForUpdate, 20000);
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") checkForUpdate();
+    if (document.visibilityState === "visible") { lastCheck = 0; checkForUpdate(); }
   });
-  window.addEventListener("focus", checkForUpdate);
-  // Coming back online is another moment a deploy may have landed.
-  window.addEventListener("online", checkForUpdate);
-  // Back/forward-cache restore revives the old page without a
-  // reload or focus change, so check there too (nda-pageshow-check).
-  window.addEventListener("pageshow", (e) => {
-    if (e.persisted) checkForUpdate();
-  });
+  window.addEventListener("focus", () => { lastCheck = 0; checkForUpdate(); });
+  window.addEventListener("online", () => { lastCheck = 0; checkForUpdate(); });
+  window.addEventListener("pageshow", (e) => { if (e.persisted) { lastCheck = 0; checkForUpdate(); } });
 }
 
 // No browser zoom in game: iOS Safari ignores user-scalable=no,

@@ -8727,3 +8727,16 @@ button { touch-action: manipulation; }
 .topbar-plate, .dmg-burst-num {
   font-variant-numeric: tabular-nums;
 }
+
+/* nda-nav-icon-fix-v2 (2026-12-17): bottom-nav icons had NO
+   size rule in live CSS again (parallel push overwrote the
+   0846ea0 fix), so generated icons rendered at natural size
+   and the PC nav occupied the screen bottom. Pin size and
+   nav height at the very end with !important so later
+   appends cannot silently drop it. */
+.rivals-nav-icon { width: 34px !important; height: 34px !important; object-fit: contain !important; flex: none !important; }
+.rivals-nav button { min-height: 58px !important; max-height: 66px !important; overflow: hidden !important; }
+@media (min-width: 768px) {
+  .rivals-nav-icon { width: 30px !important; height: 30px !important; }
+  .rivals-nav button { min-height: 56px !important; max-height: 62px !important; }
+}
