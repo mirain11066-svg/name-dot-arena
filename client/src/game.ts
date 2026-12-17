@@ -199,6 +199,11 @@ export const TAKADA_YOUTUBE_APP_URL = "youtube://watch?v=SW3GGXbLDv4";
 // visible shortly after), the same target opens as a normal
 // web link in a new tab instead.
 export function openViaApp(appUrl: string, webUrl: string): void {
+  // nda-xshare-app-first-v1: PCはアプリスキームを試さずWebへ、スマホはアプリ優先
+  if (!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+    window.open(webUrl, "_blank", "noopener,noreferrer");
+    return;
+  }
   let left = false;
   const markLeft = () => {
     left = true;

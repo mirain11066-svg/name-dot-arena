@@ -1241,7 +1241,11 @@ function SummonView({
   }
   function shareTicketsOnX() {
     const text = "ガチャチケット100枚ゲット！\n毎日ログインで100枚もらえる名前ガチャ「ネームドットアリーナ」で、好きな名前を入れてカードを引こう！\nhttps://mirain11066-svg.github.io/name-dot-arena/\n#ネームドットアリーナ";
-    window.open(`https://x.com/intent/post?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+    // nda-xshare-app-first-v1: X共有はブラウザでなくアプリへ自動で飛ばす
+    openViaApp(
+      `twitter://post?message=${encodeURIComponent(text)}`,
+      `https://x.com/intent/post?text=${encodeURIComponent(text)}`,
+    );
     closeXSharePopup();
   }
   const [dialReverse, setDialReverse] = useState(false);
