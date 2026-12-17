@@ -161,16 +161,69 @@ function MailView({ hub }: { hub: MailHub | undefined }) {
     onError: () => setMessage("受け取れなかった。もう一度試してね。"),
   });
 
+  // nda-mail-bulk-claim-v1: 未受取プレゼントを1タップで全部受取。
+  // 1件ずつ順に受け取り、途中で失敗しても受取済み分は確定させる。
+  const unclaimed = (hub?.mails ?? []).filter(
+    (mail) => mail.presentCp > 0 && !mail.presentClaimed,
+  );
+  const unclaimedCp = unclaimed.reduce(
+    (sum, mail) => sum + mail.presentCp,
+    0,
+  );
+  const bulkClaim = useMutation({
+    mutationFn: async (ids: string[]) => {
+      let total = 0;
+      let done = 0;
+      for (const mailId of ids) {
+        try {
+          const data = await api.claimMailPresent({ mailId });
+          total += data.cpGained;
+          done += 1;
+        } catch {
+          if (done === 0) throw new Error("bulk claim failed");
+          break;
+        }
+      }
+      return { total, done, count: ids.length };
+    },
+    onSuccess: ({ total, done, count }) => {
+      setMessage(
+        done < count
+          ? `${done}件受け取った！ CP +${total}（残りはもう一度試してね）`
+          : `まとめて受け取った！ ${done}件 CP +${total}`,
+      );
+      refresh();
+    },
+    onError: () => setMessage("受け取れなかった。もう一度試してね。"),
+  });
+
   return (
     <div className="mx-auto w-full max-w-2xl px-4 pb-6 pt-2">
       <h2 className="font-dot other-heading">メール</h2>
-      <p className="mt-1 text-[13px] text-[#6b4d12]">
-        運営からのお知らせやプレゼントが届くよ。
-      </p>
       {message && (
         <p className="mt-2 text-[14px] font-bold text-[#1e7d32]" role="status">
           {message}
         </p>
+      )}
+      {unclaimed.length > 0 && (
+        <button
+          type="button"
+          disabled={bulkClaim.isPending || claim.isPending}
+          onClick={() => bulkClaim.mutate(unclaimed.map((mail) => mail.id))}
+          aria-label={`未受取プレゼント${unclaimed.length}件、合計CP${unclaimedCp}をまとめて受け取る`}
+          className="font-dot mt-3 min-h-[52px] w-full rounded-2xl text-[16px] font-bold text-[#4a3200] transition-transform duration-100 active:translate-y-[3px] disabled:opacity-60 motion-safe:animate-pulse"
+          style={{
+            background:
+              "linear-gradient(180deg, #ffe98a 0%, #f4c92f 55%, #e8a91c 100%)",
+            border: "2px solid #a87b14",
+            boxShadow:
+              "0 3px 0 #6e4f08, 0 0 18px rgba(244,201,47,0.65), inset 0 1.5px 0 #fff",
+          }}
+        >
+          {bulkClaim.isPending
+            ? "受け取り中…"
+            : `まとめて受け取る（${unclaimed.length}件・CP${unclaimedCp}）`}
+        </button>
       )}
       <div className="mt-3 flex flex-col gap-2">
         {(hub?.mails ?? []).map((mail) => {
@@ -220,7 +273,7 @@ function MailView({ hub }: { hub: MailHub | undefined }) {
                   {mail.presentCp > 0 && !mail.presentClaimed && (
                     <button
                       type="button"
-                      disabled={claim.isPending}
+                      disabled={claim.isPending || bulkClaim.isPending}
                       onClick={() => claim.mutate(mail.id)}
                       className="dot-summon-btn dot-summon-btn--compact mt-3"
                     >
