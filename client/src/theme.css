@@ -9626,3 +9626,127 @@ html, body { overscroll-behavior-y: none; }
 }
 ::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #ffd94d, #c79a35); }
 * { scrollbar-width: thin; scrollbar-color: #b98d2f #f3e2b3; }
+
+/* nda-polish-disabled-controls-v1: 押せないボタンは色を落として一目で分かるようにし、
+   入力部品のアクセントとカーソルも羊皮紙＋金に統一する。
+   :where の弱い指定なので個別演出が優先される。末尾固定。 */
+:where(button:disabled) { filter: saturate(.45) brightness(.94); }
+:where(input, textarea, select) { accent-color: #b98d2f; caret-color: #8a6414; }
+:where(input[type="search"]::-webkit-search-cancel-button) { filter: sepia(1) saturate(2.2) hue-rotate(2deg); opacity: .75; }
+
+/* nda-polish-input-parchment-v1: 入力欄のプレースホルダーとブラウザ自動入力の
+   青白い下地を羊皮紙＋金に統一する（名前・検索・あいことば等）。
+   :where の弱い指定なので個別指定が優先される。末尾固定。 */
+:where(input, textarea)::placeholder { color: rgba(122, 88, 20, .62); opacity: 1; }
+:where(input:-webkit-autofill, textarea:-webkit-autofill, select:-webkit-autofill) {
+  -webkit-box-shadow: 0 0 0 1000px #f7ead0 inset;
+  -webkit-text-fill-color: #4a3200;
+  caret-color: #8a6414;
+}
+
+/* nda-gacha-layout-fix-v1 (2026-12-17 ユーザー「なんか色々とおかしいぞ」):
+   X共有ポップアップCSSが並行pushで消え、チケット画像が原寸で
+   左に巨大表示されていた。右下に小さく固定し直す。プラチナ
+   チケットも適正サイズにし、画面外はみ出しを止める。末尾固定。 */
+.summon-screen--gacha-only { overflow-x: clip !important; max-width: 100vw; }
+.summon-screen--gacha-only > .summon-stage { max-width: 100vw; overflow-x: clip; }
+.platinum-ticket {
+  width: min(440px, 92vw) !important;
+  max-width: 92vw !important;
+  padding: 18px 26px 20px !important;
+  box-sizing: border-box;
+}
+.platinum-ticket-name { min-height: 46px !important; font-size: clamp(19px, 5vw, 25px) !important; }
+.gacha-xshare-popup {
+  position: fixed !important;
+  right: 12px !important;
+  bottom: calc(88px + var(--shell-bottom, 0px)) !important;
+  z-index: 70 !important;
+  width: min(232px, 62vw) !important;
+  box-sizing: border-box;
+  padding: 12px 12px 12px !important;
+  text-align: center;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 3px solid #a87b14;
+  background: linear-gradient(180deg, #fffaf0, #f7ead0 60%, #ecd49a);
+  box-shadow: 0 16px 34px rgba(74,48,8,.5), inset 0 2px 0 #fff, 0 0 26px rgba(255,215,106,.75);
+  animation: gacha-xshare-pop .55s cubic-bezier(.18,1.5,.36,1) both;
+}
+@keyframes gacha-xshare-pop {
+  0% { transform: translateY(46px) scale(.7) rotate(3deg); opacity: 0; }
+  100% { transform: translateY(0) scale(1) rotate(-1deg); opacity: 1; }
+}
+.gacha-xshare-rays {
+  position: absolute; left: 50%; top: 34%; width: 340px; height: 340px;
+  transform: translate(-50%,-50%); pointer-events: none;
+  background: repeating-conic-gradient(from 0deg, rgba(244,201,47,.28) 0 8deg, transparent 8deg 18deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0 42%, transparent 68%);
+  mask-image: radial-gradient(circle, #000 0 42%, transparent 68%);
+  animation: gacha-xshare-rays 9s linear infinite;
+}
+@keyframes gacha-xshare-rays { to { transform: translate(-50%,-50%) rotate(360deg); } }
+.gacha-xshare-sparks { position: absolute; inset: 0; pointer-events: none; }
+.gacha-xshare-sparks i {
+  position: absolute; width: 7px; height: 7px; border-radius: 999px;
+  background: radial-gradient(circle at 35% 30%, #fff, #f4c92f 60%, #f06292);
+  box-shadow: 0 0 10px rgba(244,201,47,.95);
+  animation: gacha-xshare-spark 1.5s ease-in-out infinite alternate;
+}
+.gacha-xshare-sparks i:nth-child(1) { left: 10%; top: 14%; }
+.gacha-xshare-sparks i:nth-child(2) { right: 12%; top: 10%; animation-delay: .25s; }
+.gacha-xshare-sparks i:nth-child(3) { left: 6%; top: 46%; animation-delay: .5s; }
+.gacha-xshare-sparks i:nth-child(4) { right: 7%; top: 52%; animation-delay: .15s; }
+.gacha-xshare-sparks i:nth-child(5) { left: 22%; top: 6%; animation-delay: .65s; }
+.gacha-xshare-sparks i:nth-child(6) { right: 26%; top: 68%; animation-delay: .4s; }
+@keyframes gacha-xshare-spark {
+  from { transform: translateY(0) scale(.7); opacity: .55; }
+  to { transform: translateY(-7px) scale(1.25); opacity: 1; }
+}
+.gacha-xshare-close {
+  position: absolute; right: 6px; top: 6px; z-index: 3;
+  width: 26px; height: 26px; border-radius: 999px; cursor: pointer;
+  border: 2px solid #a87b14; background: #fffaf0; color: #6e4f08;
+  font-weight: 900; line-height: 1;
+}
+.gacha-xshare-ticket {
+  position: relative; z-index: 2;
+  display: block; width: 118px !important; max-width: 60% !important; height: auto !important;
+  margin: 0 auto 4px; pointer-events: none; user-select: none;
+  filter: drop-shadow(0 8px 14px rgba(74,48,8,.45));
+  animation: gacha-xshare-ticket-bounce 1.15s cubic-bezier(.18,1.45,.36,1) infinite alternate;
+}
+@keyframes gacha-xshare-ticket-bounce {
+  from { transform: translateY(0) rotate(-3deg) scale(1); }
+  to { transform: translateY(-7px) rotate(2deg) scale(1.06); }
+}
+.gacha-xshare-title {
+  position: relative; z-index: 2; margin: 0;
+  font-size: 17px; font-weight: 900; line-height: 1.25; color: #4a3200;
+  text-shadow: 0 1px 0 #fff;
+}
+.gacha-xshare-title b {
+  font-size: 27px;
+  background: linear-gradient(90deg,#d97706,#f06292,#9a5cf0);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(255,255,255,.9));
+}
+.gacha-xshare-sub {
+  position: relative; z-index: 2; margin: 3px 0 9px;
+  font-size: 12px; font-weight: 900; color: #7a5a10;
+}
+.gacha-xshare-btn {
+  position: relative; z-index: 2; cursor: pointer;
+  padding: 9px 20px; border-radius: 999px;
+  border: 2.5px solid #000; background: #000; color: #fff;
+  font-size: 15px; font-weight: 900;
+  box-shadow: 0 4px 0 #444, 0 10px 20px rgba(0,0,0,.35);
+}
+.gacha-xshare-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #444; }
+@media (max-width: 767px) {
+  .platinum-ticket { width: min(380px, 94vw) !important; padding: 14px 20px 16px !important; }
+  .gacha-xshare-popup { width: min(208px, 58vw) !important; right: 8px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gacha-xshare-popup, .gacha-xshare-rays, .gacha-xshare-sparks i, .gacha-xshare-ticket { animation: none !important; }
+}
