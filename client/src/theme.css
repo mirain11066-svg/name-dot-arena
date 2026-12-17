@@ -11654,3 +11654,16 @@ div[role="tablist"][aria-label="アルバムの分類"] + div button.rounded-ful
 @media (prefers-reduced-motion: reduce) {
   .gacha-2tier--tap-heavy .gacha-machine-art { will-change: auto; }
 }
+
+/* nda-polish-scroll-padding-v1 (2026-12-18): キーボード移動や
+   ガイドの自動スクロールで、対象が下部ナビや画面上端に
+   隠れないようスクロール余白を確保する。通常レイアウトには
+   影響しない。末尾固定。 */
+html {
+  scroll-padding-top: 72px;
+  scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+}
+:where(button, a, input, textarea, select, [tabindex]) {
+  scroll-margin-top: 72px;
+  scroll-margin-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+}
