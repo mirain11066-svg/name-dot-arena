@@ -1119,8 +1119,12 @@ function SummonView({
   // name on the ticket by finger/mouse, OCR reads it, then drag
   // & drop the ticket onto the upper (monster) or lower (item)
   // tier of the gacha machine to pull.
-  const [ticketDrag, setTicketDrag] = useState<{ x: number; y: number; active: boolean; target: "monster" | "item" | null }>({ x: 0, y: 0, active: false, target: null });
-  const ticketDragRef = useRef<{ startX: number; startY: number; pointerId: number } | null>(null);
+  // The ticket has no home position (2026-12-17): it can be
+  // dragged anywhere on the gacha screen and stays exactly
+  // where it is dropped; only dropping it on a tier inserts it.
+  const [ticketPos, setTicketPos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [ticketDrag, setTicketDrag] = useState<{ active: boolean; target: "monster" | "item" | null }>({ active: false, target: null });
+  const ticketDragRef = useRef<{ startX: number; startY: number; pointerId: number; posX: number; posY: number; minX: number; maxX: number; minY: number; maxY: number } | null>(null);
   const tierMonsterRef = useRef<HTMLDivElement | null>(null);
   const tierItemRef = useRef<HTMLDivElement | null>(null);
   const kindRef = useRef<"monster" | "item">("monster");
@@ -1128,31 +1132,71 @@ function SummonView({
   // that tier's dial is dragged left -> right (2026-12-17).
   const [insertedKind, setInsertedKind] = useState<"monster" | "item" | null>(null);
   const [dialProgress, setDialProgress] = useState(0);
-  const dialDragRef = useRef<{ startX: number; pointerId: number; kind: "monster" | "item" } | null>(null);
+  const dialProgressRef = useRef(0);
+  const dialDragRef = useRef<{ startX: number; pointerId: number; kind: "monster" | "item"; cx: number; cy: number; width: number; lastAngle: number; angleAccum: number; tick: number } | null>(null);
 
+  // Dial close-up (2026-12-17): the painted dial hotspot was
+  // too small/misaligned to turn, so once the ticket is
+  // inserted the dial zooms up to fill the screen. Dragging
+  // left -> right (or clockwise around it) turns it with
+  // ticks + vibration; a full turn ejects into the cinema.
   function dialStart(kind: "monster" | "item") {
     return (e: React.PointerEvent<HTMLElement>) => {
       if (phase !== "idle" || insertedKind !== kind) return;
       e.preventDefault();
       (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-      dialDragRef.current = { startX: e.clientX, pointerId: e.pointerId, kind };
+      const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+      dialDragRef.current = {
+        startX: e.clientX, pointerId: e.pointerId, kind, cx, cy,
+        width: Math.max(120, r.width),
+        lastAngle: Math.atan2(e.clientY - cy, e.clientX - cx),
+        angleAccum: 0, tick: 0,
+      };
     };
   }
   function dialMove(e: React.PointerEvent<HTMLElement>) {
     const d = dialDragRef.current;
     if (!d || d.pointerId !== e.pointerId) return;
-    // Left -> right drag turns the dial clockwise.
-    setDialProgress(Math.max(0, Math.min(1, (e.clientX - d.startX) / 150)));
+    e.preventDefault();
+    const angle = Math.atan2(e.clientY - d.cy, e.clientX - d.cx);
+    let delta = angle - d.lastAngle;
+    if (delta > Math.PI) delta -= Math.PI * 2;
+    if (delta < -Math.PI) delta += Math.PI * 2;
+    d.lastAngle = angle;
+    if (delta > 0) d.angleAccum += delta;
+    const byDrag = (e.clientX - d.startX) / (d.width * 0.62);
+    const byTurn = d.angleAccum / (Math.PI * 1.5);
+    const progress = Math.max(0, Math.min(1, Math.max(byDrag, byTurn)));
+    dialProgressRef.current = progress;
+    setDialProgress(progress);
+    const tick = Math.floor(progress * 12);
+    if (tick > d.tick) {
+      d.tick = tick;
+      playCoinTick(progress);
+      try { navigator.vibrate?.(8); } catch { /* no haptics */ }
+    }
+    if (progress >= 1) dialFinish(d.kind);
+  }
+  function dialFinish(kind: "monster" | "item") {
+    dialDragRef.current = null;
+    dialProgressRef.current = 1;
+    setDialProgress(1);
+    playCoinFanfare();
+    try { navigator.vibrate?.([30, 40, 60]); } catch { /* no haptics */ }
+    setInsertedKind(null);
+    void submit(kind);
+    window.setTimeout(() => { dialProgressRef.current = 0; setDialProgress(0); }, 700);
   }
   function dialEnd(e: React.PointerEvent<HTMLElement>) {
     const d = dialDragRef.current;
     if (!d || d.pointerId !== e.pointerId) return;
-    dialDragRef.current = null;
-    if (dialProgress >= 0.92) {
-      setDialProgress(1);
-      void submit(d.kind);
-      window.setTimeout(() => setDialProgress(0), 600);
+    if (dialProgressRef.current >= 0.92) {
+      dialFinish(d.kind);
     } else {
+      dialDragRef.current = null;
+      dialProgressRef.current = 0;
       setDialProgress(0);
     }
   }
@@ -1160,32 +1204,52 @@ function SummonView({
   function clearTicket() { setName(""); setNameError(null); }
   function ticketDragStart(e: React.PointerEvent<HTMLElement>) {
     if (phase !== "idle") return;
+    // The name field and buttons stay usable; everywhere
+    // else on the ticket is a grip.
+    if ((e.target as HTMLElement).closest("input, button")) return;
+    e.preventDefault();
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    ticketDragRef.current = { startX: e.clientX, startY: e.clientY, pointerId: e.pointerId };
-    setTicketDrag({ x: 0, y: 0, active: true, target: null });
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    const baseLeft = r.left - ticketPos.x;
+    const baseTop = r.top - ticketPos.y;
+    ticketDragRef.current = {
+      startX: e.clientX, startY: e.clientY, pointerId: e.pointerId,
+      posX: ticketPos.x, posY: ticketPos.y,
+      minX: 6 - baseLeft,
+      maxX: window.innerWidth - 6 - (baseLeft + r.width),
+      minY: 6 - baseTop,
+      maxY: window.innerHeight - 96 - (baseTop + r.height),
+    };
+    setTicketDrag({ active: true, target: null });
   }
   function ticketDragMove(e: React.PointerEvent<HTMLElement>) {
     const d = ticketDragRef.current;
     if (!d || d.pointerId !== e.pointerId) return;
+    e.preventDefault();
+    const x = Math.max(d.minX, Math.min(d.maxX, d.posX + e.clientX - d.startX));
+    const y = Math.max(d.minY, Math.min(d.maxY, d.posY + e.clientY - d.startY));
+    setTicketPos({ x, y });
     const inside = (el: HTMLDivElement | null) => {
       if (!el) return false;
       const r = el.getBoundingClientRect();
       return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
     };
     const target = inside(tierMonsterRef.current) ? "monster" : inside(tierItemRef.current) ? "item" : null;
-    setTicketDrag({ x: e.clientX - d.startX, y: e.clientY - d.startY, active: true, target });
+    setTicketDrag({ active: true, target });
   }
   function ticketDragEnd(e: React.PointerEvent<HTMLElement>) {
     const d = ticketDragRef.current;
     if (!d || d.pointerId !== e.pointerId) return;
     ticketDragRef.current = null;
     const target = ticketDrag.target;
-    setTicketDrag({ x: 0, y: 0, active: false, target: null });
+    setTicketDrag({ active: false, target: null });
+    // No home position: wherever it was dropped, it stays.
     if (target) {
       if (!name.trim()) { setNameError("名前を入れてね"); return; }
       kindRef.current = target;
       setSummonKind(target);
       setInsertedKind(target);
+      dialProgressRef.current = 0;
       setDialProgress(0);
       setNameError(null);
     }
@@ -1752,26 +1816,48 @@ function SummonView({
       ) : mode === "code" ? (
         <CodeSummonView onDeck={onDeck} />
       ) : (
-        insertedKind && phase === "idle" ? (
-          <div className="platinum-ticket platinum-ticket--inserted">
-            <span className="platinum-ticket-title">{name.trim()}</span>
-            <span className="font-dot platinum-ticket-inserted-label">{insertedKind === "monster" ? "モンスター" : "アイテム"}・ダイヤルを回してね</span>
-            <button type="button" className="platinum-ticket-btn" onClick={() => { setInsertedKind(null); setDialProgress(0); }}>取り出す</button>
+        insertedKind && phase === "idle" && !summonChoices ? (
+          <div className="gacha-dial-closeup" role="dialog" aria-label="ダイヤルを左から右に回す">
+            <span className="gacha-dial-closeup-kind font-dot">{insertedKind === "monster" ? "モンスター" : "アイテム"}</span>
+            <span className="gacha-dial-closeup-name font-dot">{name.trim()}</span>
+            <div
+              className="gacha-dial-big"
+              role="button"
+              aria-label="ダイヤルを左から右に回す"
+              style={{ ["--dial-progress" as string]: dialProgress } as CSSProperties}
+              onPointerDown={dialStart(insertedKind)}
+              onPointerMove={dialMove}
+              onPointerUp={dialEnd}
+              onPointerCancel={dialEnd}
+            >
+              <span className="gacha-dial-big-ring" aria-hidden="true" />
+              <span
+                className="gacha-dial-big-wheel"
+                aria-hidden="true"
+                style={{ transform: `rotate(${dialProgress * 320}deg)` }}
+              >
+                <i className="gacha-dial-big-knob" />
+                <i className="gacha-dial-big-knob gacha-dial-big-knob--b" />
+                <i className="gacha-dial-big-knob gacha-dial-big-knob--c" />
+              </span>
+              <span className="gacha-dial-big-hub font-dot" aria-hidden="true">？</span>
+              <span className="gacha-dial-big-arrow font-dot" aria-hidden="true">→</span>
+            </div>
+            <span className="gacha-dial-closeup-hint font-dot" aria-hidden="true">左から右へ回してね</span>
+            <button type="button" className="platinum-ticket-btn gacha-dial-closeup-back" onClick={() => { setInsertedKind(null); dialProgressRef.current = 0; setDialProgress(0); }}>取り出す</button>
           </div>
         ) : (
         <div
           className={`platinum-ticket${ticketDrag.active ? " platinum-ticket--dragging" : ""}`}
-          style={{ transform: `translate(${ticketDrag.x}px, ${ticketDrag.y}px) rotate(${ticketDrag.active ? -2.5 : -1}deg)` }}
+          style={{ transform: `translate(${ticketPos.x}px, ${ticketPos.y}px) rotate(${ticketDrag.active ? -2.5 : -1}deg)` }}
+          role="button"
+          aria-label="チケットをつかんでガチャへ入れる"
+          onPointerDown={ticketDragStart}
+          onPointerMove={ticketDragMove}
+          onPointerUp={ticketDragEnd}
+          onPointerCancel={ticketDragEnd}
         >
-          <div
-            className="platinum-ticket-head"
-            role="button"
-            aria-label="チケットをつかんでガチャへ入れる"
-            onPointerDown={ticketDragStart}
-            onPointerMove={ticketDragMove}
-            onPointerUp={ticketDragEnd}
-            onPointerCancel={ticketDragEnd}
-          >
+          <div className="platinum-ticket-head">
             <span className="platinum-ticket-title">PLATINUM TICKET</span>
             <span className="platinum-ticket-grip" aria-hidden="true" />
           </div>

@@ -8113,3 +8113,98 @@ html, body {
 
 .gacha-stage--ready .gacha-motes span { animation-duration: 3.2s; }
 .gacha-stage--charge .gacha-motes span, .gacha-stage--materialize .gacha-motes span { animation-duration: 1.6s; }
+
+/* Dial close-up (2026-12-17): ticket inserted -> the dial
+   zooms up to fill the screen; drag left -> right (or
+   clockwise) with ticks/vibration, full turn ejects into
+   the dopa cinema. Marker: gacha-dial-closeup-v1 */
+.gacha-dial-closeup {
+  position: fixed; inset: 0; z-index: 80;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 10px; padding: 16px 12px calc(96px + var(--shell-bottom, 0px));
+  background:
+    radial-gradient(ellipse 90% 62% at 50% 44%, rgba(255,243,196,.92), rgba(255,215,106,.55) 52%, rgba(122,74,0,.45) 100%),
+    linear-gradient(180deg, rgba(70,45,0,.35), rgba(40,24,0,.55));
+  backdrop-filter: blur(2px);
+  animation: gacha-dial-zoom .38s cubic-bezier(.2,1.4,.4,1) both;
+  touch-action: none; user-select: none; -webkit-user-select: none;
+}
+@keyframes gacha-dial-zoom {
+  0% { opacity: 0; transform: scale(.72); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.gacha-dial-closeup-kind {
+  padding: 2px 22px; border-radius: 999px; font-size: 16px; letter-spacing: .3em;
+  color: #4a3200; background: linear-gradient(180deg,#fffaf0,#f3e5bd);
+  border: 2.5px solid #a87b14; box-shadow: 0 3px 0 #6e4f08, inset 0 1px 0 #fff;
+}
+.gacha-dial-closeup-name {
+  max-width: 92vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-size: clamp(22px, 6vw, 34px); color: #fff8e1;
+  text-shadow: 0 2px 0 #6e4f08, 0 0 22px rgba(255,215,106,.95);
+}
+.gacha-dial-big {
+  position: relative; flex: none;
+  width: min(82vw, 52dvh, 460px); aspect-ratio: 1; border-radius: 50%;
+  cursor: grab; touch-action: none;
+  filter: drop-shadow(0 26px 34px rgba(60,36,0,.55));
+}
+.gacha-dial-big:active { cursor: grabbing; }
+.gacha-dial-big-ring {
+  position: absolute; inset: -14px; border-radius: 50%;
+  background: conic-gradient(#ffd76a calc(var(--dial-progress, 0) * 360deg), rgba(255,255,255,.35) 0deg);
+  -webkit-mask-image: radial-gradient(circle, transparent 0 91%, #000 92% 100%);
+  mask-image: radial-gradient(circle, transparent 0 91%, #000 92% 100%);
+  filter: drop-shadow(0 0 16px rgba(255,215,106,.95));
+}
+.gacha-dial-big-wheel {
+  position: absolute; inset: 0; border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 28%, rgba(255,255,255,.95), rgba(255,255,255,0) 42%),
+    repeating-conic-gradient(from 0deg, #e03131 0deg 18deg, #b91c1c 18deg 36deg);
+  border: 10px solid #ffd76a;
+  box-shadow:
+    inset 0 -22px 34px rgba(0,0,0,.45), inset 0 14px 24px rgba(255,255,255,.5),
+    0 10px 0 #6e4f08, 0 0 0 5px #8a6a24, 0 0 44px rgba(255,215,106,.8);
+  will-change: transform;
+}
+.gacha-dial-big-knob {
+  position: absolute; left: 50%; top: 5%; width: 13%; aspect-ratio: 1;
+  transform: translateX(-50%); border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #ffe9a8 45%, #d98a1c);
+  border: 4px solid #8a6a24;
+  box-shadow: 0 6px 12px rgba(0,0,0,.45), inset 0 -6px 10px rgba(120,70,0,.5), 0 0 18px rgba(255,233,168,.95);
+}
+.gacha-dial-big-knob--b { top: auto; bottom: 9%; left: 16%; transform: none; }
+.gacha-dial-big-knob--c { top: auto; bottom: 9%; left: auto; right: 16%; transform: none; }
+.gacha-dial-big-hub {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: 34%; aspect-ratio: 1; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: clamp(34px, 10vw, 58px); color: #ffe95e;
+  background: radial-gradient(circle at 38% 30%, #7a2a4d, #3a2a7a 58%, #141428);
+  border: 6px solid #ffd76a;
+  box-shadow: inset 0 -12px 20px rgba(0,0,0,.6), 0 8px 18px rgba(0,0,0,.5), 0 0 30px rgba(240,98,146,.85);
+  pointer-events: none;
+}
+.gacha-dial-big-arrow {
+  position: absolute; left: 50%; bottom: -8%; transform: translateX(-50%);
+  font-size: clamp(30px, 9vw, 46px); color: #fff;
+  text-shadow: 0 2px 0 #6e4f08, 0 0 20px rgba(255,215,106,1);
+  animation: gacha-dial-arrow 1s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes gacha-dial-arrow {
+  0%, 100% { transform: translateX(-130%); opacity: .45; }
+  50% { transform: translateX(30%); opacity: 1; }
+}
+.gacha-dial-closeup-hint {
+  margin-top: 26px; font-size: clamp(17px, 4.6vw, 22px); color: #fff8e1;
+  text-shadow: 0 2px 0 #6e4f08, 0 0 18px rgba(255,215,106,.9);
+}
+.gacha-dial-closeup-back { min-height: 46px; padding: 6px 26px; font-size: 16px; }
+.platinum-ticket { cursor: grab; }
+.platinum-ticket--dragging { cursor: grabbing; }
+@media (prefers-reduced-motion: reduce) {
+  .gacha-dial-closeup, .gacha-dial-big-arrow { animation: none !important; }
+}
