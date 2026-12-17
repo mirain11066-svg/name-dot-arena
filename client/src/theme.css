@@ -10510,3 +10510,14 @@ input[type="range"]::-moz-range-thumb {
 .deck-sortie-panel .deck-sortie-row{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;width:100%!important}
 .deck-sortie-panel .party-slot,.deck-sortie-panel .deck-sortie-empty{width:100%!important;aspect-ratio:5/7!important}
 .nda-skill-efficacy-v1{display:grid!important;visibility:visible!important;opacity:1!important}
+
+/* nda-polish-input-nozoom-v1 (2026-12-18): スマホで入力欄をタップした瞬間に
+   iOSが画面を勝手にズームして一画面レイアウトが崩れるのを止める。
+   文字16px未満の入力欄だけが対象で、大きな入力欄（!important指定）はそのまま。 */
+@media (pointer: coarse) {
+  input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
