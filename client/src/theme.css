@@ -11697,3 +11697,12 @@ details[open] > summary::before { transform: rotate(90deg); }
 @media (prefers-reduced-motion: reduce) {
   details > summary::before { transition: none; }
 }
+/* nda-polish-print-color-v1 (2026-12-18): 印刷・PDF保存で羊皮紙や
+   金の背景色が白く落ちてカードや画面が別物にならないよう、
+   印刷時も背景色をそのまま出す。通常表示には影響しない。 */
+@media print {
+  *, *::before, *::after {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
