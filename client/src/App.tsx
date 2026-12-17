@@ -3362,7 +3362,7 @@ function CollectionView({
                     artTriedRef.current.delete(detail.id);
                     artGen.mutate(detail);
                   }}
-                  className="dot-chip-btn mt-2 min-h-[42px] w-full rounded-xl bg-[#1d2c5c] text-[14px] font-bold text-white"
+                  className="dot-chip-btn nda-art-retry-parchment mt-2 min-h-[42px] w-full rounded-xl text-[14px] font-bold text-[#5a3d05]"
                 >
                   イラストをもう一度生成する
                 </button>
