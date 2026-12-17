@@ -327,6 +327,21 @@ export function MonstShotOverlay({
               stroke="rgba(255,255,255,0.55)"
               strokeWidth="3"
             />
+            {/* Gold arrowhead + power ring: grows as the pull nears max. */}
+            {(() => {
+              const ratio = Math.min(1, Math.hypot(pull.dx, pull.dy) / 130);
+              const gx = actorStart.x - pull.dx * 1.9;
+              const gy = actorStart.y - pull.dy * 1.9;
+              return (
+                <g className="nda-monst-aim-power">
+                  <circle cx={gx} cy={gy} r={6 + ratio * 7} fill="none" stroke="#f4c92f" strokeWidth={2 + ratio * 2} opacity={0.55 + ratio * 0.45} />
+                  <circle cx={gx} cy={gy} r={3 + ratio * 2} fill="#ffe27a" />
+                  <text x={gx} y={gy - 16 - ratio * 6} textAnchor="middle" fontSize="13" fontWeight="900" fill="#ffe27a" stroke="rgba(0,0,0,0.65)" strokeWidth="3" paintOrder="stroke">
+                    {`パワー${Math.round(ratio * 100)}%`}
+                  </text>
+                </g>
+              );
+            })()}
           </svg>
         )}
         {placed.map((icon, i) =>
