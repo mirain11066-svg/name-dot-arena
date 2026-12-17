@@ -167,13 +167,14 @@ function OrbCell({ orb, size, dim, held }: { orb: number; size: number; dim?: bo
 function MiniBoard({ board, label }: { board: PadBoard; label: string }) {
   return (
     <div className="flex flex-col items-center gap-1">
-      <p className="text-[11px] font-bold text-[#d9e6ff]">{label}</p>
+      <p className="rounded-full border border-[#b98d2f] bg-[#fffaf0]/90 px-2 py-px text-[11px] font-black text-[#7a4a10] shadow-[0_2px_0_rgba(110,79,8,.7)]">{label}</p>
       <div
         className="grid gap-[2px] rounded-lg p-1"
         style={{
           gridTemplateColumns: `repeat(${PAD_COLS}, 22px)`,
-          background: "rgba(10,16,38,0.85)",
-          border: "2px solid rgba(124,199,255,0.5)",
+          background: "linear-gradient(180deg,#8a5a2b,#6b4423 60%,#54331a)",
+          border: "2px solid #d8b45a",
+          boxShadow: "0 3px 0 rgba(74,48,8,.85), inset 0 2px 0 rgba(255,233,168,.5)",
         }}
       >
         {board.flatMap((row, y) =>
@@ -360,14 +361,19 @@ export function PadPuzzleOverlay({
   const cellSize = 52;
   return (
     <div
-      className="fixed inset-0 z-[96] flex flex-col items-center justify-center gap-2 bg-black/80 px-3 py-3 shell-pb-3"
+      className="fixed inset-0 z-[96] flex flex-col items-center justify-center gap-2 px-3 py-3 shell-pb-3"
       role="alertdialog"
       aria-label={`パズドラパズル ${actorName}`}
+      style={{
+        background:
+          "radial-gradient(rgba(138,106,36,.14) 1.2px, transparent 1.6px) 0 0 / 10px 10px, linear-gradient(180deg, rgba(255,253,242,.96), rgba(247,234,208,.96) 58%, rgba(236,217,168,.96))",
+        boxShadow: "inset 0 0 0 3px #b98d2f, inset 0 0 0 5px #fffaf0, inset 0 0 90px rgba(185,141,47,.35)",
+      }}
     >
-      <p className="font-dot text-[22px] text-[#f4c92f]" style={{ textShadow: "0 0 14px rgba(244,201,47,0.85)" }}>
+      <p className="font-dot text-[24px] font-black text-[#a83226]" style={{ textShadow: "0 2px 0 #fff, 0 0 16px rgba(244,201,47,0.9)" }}>
         パズドラパズル！
       </p>
-      <p className="text-[12px] font-bold text-white">
+      <p className="rounded-full border border-[#d8b45a] bg-[#fffaf0]/85 px-3 py-0.5 text-[12px] font-black text-[#4a3200]">
         {side === "me" ? "あなた" : "相手"}の{actorName}の攻撃！
         {sameOrb != null ? ` ${ORB_NAMES[sameOrb]}コンボで威力1.05倍、他属性1.02倍` : " 1コンボで威力1.02倍"}
       </p>
@@ -379,9 +385,11 @@ export function PadPuzzleOverlay({
         className="grid touch-none gap-[3px] rounded-xl p-[6px]"
         style={{
           gridTemplateColumns: `repeat(${PAD_COLS}, ${cellSize}px)`,
-          background: "linear-gradient(180deg,#1b2450,#0a1026)",
-          border: "3px solid #f4c92f",
-          boxShadow: "0 0 30px rgba(244,201,47,0.45)",
+          background:
+            "radial-gradient(rgba(255,233,168,.16) 1.2px, transparent 1.6px) 0 0 / 9px 9px, linear-gradient(180deg,#8a5a2b,#6b4423 55%,#4e3016)",
+          border: "3px solid #d8b45a",
+          boxShadow:
+            "0 5px 0 rgba(74,48,8,.9), 0 18px 36px rgba(74,48,8,.45), 0 0 30px rgba(244,201,47,0.55), inset 0 2px 0 rgba(255,233,168,.6)",
         }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -401,7 +409,7 @@ export function PadPuzzleOverlay({
         )}
       </div>
       {side === "me" && phase === "drag" && (
-        <div className="h-2 w-[320px] max-w-[86vw] overflow-hidden rounded-full bg-white/20">
+        <div className="h-3 w-[320px] max-w-[86vw] overflow-hidden rounded-full border-2 border-[#b98d2f] bg-[#fffaf0] shadow-[inset_0_2px_4px_rgba(110,79,8,.35)]">
           <div
             className="h-full rounded-full"
             style={{
@@ -412,7 +420,7 @@ export function PadPuzzleOverlay({
           />
         </div>
       )}
-      <p className="min-h-[22px] text-[14px] font-bold text-white">
+      <p className="min-h-[22px] text-[14px] font-black text-[#4a3200]" style={{ textShadow: "0 1.5px 0 rgba(255,255,255,.85)" }}>
         {phase === "drag"
           ? side === "me"
             ? "ドロップを引っぱって入れ替えよう！"
