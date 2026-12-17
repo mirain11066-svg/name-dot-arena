@@ -9015,3 +9015,11 @@ button { touch-action: manipulation; }
   box-shadow: 0 3px 0 rgba(43,33,16,.45), inset 0 1px 0 #fff;
   filter: saturate(.4);
 }
+
+/* nda-polish-ticket-keyboard-v1: キーボードでチケットを選んだ
+   とき、金の輪でフォーカス位置が一目で分かるようにする。 */
+.platinum-ticket:focus-visible {
+  outline: 3px solid #ffd76a; outline-offset: 3px;
+  box-shadow: 0 14px 30px rgba(74,48,8,.45), 0 0 0 5px rgba(255,215,106,.55),
+    0 0 28px rgba(255,215,106,.65), inset 0 2px 0 rgba(255,255,255,.9);
+}

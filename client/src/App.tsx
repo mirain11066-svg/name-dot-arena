@@ -1379,24 +1379,37 @@ function SummonView({
     ticketTargetRef.current = null;
     setTicketDrag({ active: false, target: null });
     // No home position: wherever it was dropped, it stays.
-    if (target) {
-      if (!name.trim()) {
-        // nda-polish-ticket-empty-shake-v1: an empty ticket
-        // dropped on a tier shakes and puts the cursor back
-        // in the name field instead of silently refusing.
-        setNameError("名前を入れてね");
-        try { navigator.vibrate?.([24, 40, 24]); } catch { /* no haptics */ }
-        requestAnimationFrame(() => {
-          document.getElementById("summon-name")?.focus({ preventScroll: true });
-        });
-        return;
-      }
-      kindRef.current = target;
-      setSummonKind(target);
-      setInsertedKind(target);
-      dialProgressRef.current = 0;
-      setDialProgress(0);
-      setNameError(null);
+    if (target) insertTicket(target);
+  }
+  function insertTicket(target: "monster" | "item") {
+    if (!name.trim()) {
+      // nda-polish-ticket-empty-shake-v1: an empty ticket
+      // dropped on a tier shakes and puts the cursor back
+      // in the name field instead of silently refusing.
+      setNameError("名前を入れてね");
+      try { navigator.vibrate?.([24, 40, 24]); } catch { /* no haptics */ }
+      requestAnimationFrame(() => {
+        document.getElementById("summon-name")?.focus({ preventScroll: true });
+      });
+      return;
+    }
+    kindRef.current = target;
+    setSummonKind(target);
+    setInsertedKind(target);
+    dialProgressRef.current = 0;
+    setDialProgress(0);
+    setNameError(null);
+  }
+  // nda-polish-ticket-keyboard-v1: PCではドラッグしなくても
+  // チケットにフォーカスして ↑/Enter=上の段、↓=下の段へ
+  // 入れられる。名前欄・ボタン内のキーは邪魔しない。
+  function ticketKey(e: React.KeyboardEvent<HTMLElement>) {
+    if (phase !== "idle") return;
+    if ((e.target as HTMLElement).closest("input, button")) return;
+    if (e.key === "ArrowUp" || e.key === "Enter") {
+      e.preventDefault(); insertTicket("monster");
+    } else if (e.key === "ArrowDown") {
+      e.preventDefault(); insertTicket("item");
     }
   }
   const [chartOpen, setChartOpen] = useState(false);
@@ -2005,8 +2018,10 @@ function SummonView({
           className={`platinum-ticket${ticketDrag.active ? " platinum-ticket--dragging" : ""}${nameError ? " platinum-ticket--error" : ""}`}
           style={{ transform: `translate(${ticketPos.x}px, ${ticketPos.y}px) rotate(${ticketDrag.active ? -2.5 : -1}deg)` }}
           role="button"
+          tabIndex={0}
+          onKeyDown={ticketKey}
           data-drop-target={ticketDrag.target ?? ""}
-          aria-label="チケットをつかんでガチャへ入れる"
+          aria-label="チケットをつかんでガチャへ入れる。キーボードでは上キーで上の段、下キーで下の段"
           onPointerDown={ticketDragStart}
           onPointerMove={ticketDragMove}
           onPointerUp={ticketDragEnd}
