@@ -33,6 +33,10 @@ import {
   CAMPAIGN_DEFS,
   LIMITED_CARD,
   MAIL_DEFS,
+  MISSION_DEFS,
+  missionClaimKey,
+  missionCountPrefix,
+  missionDayKey,
   findPassword,
   isLimitedCardName,
   mailPresentKey,
@@ -256,6 +260,35 @@ function settleTickets(s: Store): number {
   return s.tickets ?? 0;
 }
 
+// ミッション進捗（nda-mission-v1、サーバーと同じ算出）
+function missionProgressLocal(s: Store): Record<string, number> {
+  const dayStart = jstDayStartLocal();
+  const countPrefix = (prefix: string) => s.claimedQuests.filter((k) => k.startsWith(prefix)).length;
+  return {
+    login: 1,
+    cardsToday: s.cards.filter((c) => Date.parse(c.createdAt) >= dayStart).length,
+    battlesToday: countPrefix(missionCountPrefix("battlesToday")),
+    winsToday: countPrefix(missionCountPrefix("winsToday")),
+    cards: s.cards.length,
+    cardWins: s.cards.reduce((a, c) => a + c.wins, 0),
+    rankWins: s.rankWins,
+    decks: s.decks.length,
+    premium: s.cards.filter((c: any) => c.premium).length,
+    scorePlays: countPrefix("mission-count:scorePlays:all:"),
+  };
+}
+function missionViewLocal(def: (typeof MISSION_DEFS)[number], s: Store) {
+  const progress = missionProgressLocal(s);
+  const raw = progress[def.metric] ?? 0;
+  const claimed = s.claimedQuests.includes(missionClaimKey(def));
+  return {
+    id: def.id, kind: def.kind, title: def.title,
+    value: Math.min(raw, def.target), target: def.target,
+    rewardLabel: def.rewardLabel, done: raw >= def.target,
+    claimed, claimable: raw >= def.target && !claimed,
+  };
+}
+
 export const localActions: Record<string, (args: any) => Promise<any>> = {
   async getProfile() {
     const s = db();
@@ -397,6 +430,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     // 降臨リザルト報酬CP: スコア100につき1CP、上限300CP。
     const cpGained = Math.min(300, Math.floor(args.score / 100));
     s.coins += cpGained;
+    s.claimedQuests.push(`mission-count:scorePlays:all:${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
     save();
     const best = s.scoreAttack[weekKey].score;
     return { weekKey, best, prevBest, cpGained, rank: 1, total: 1, top: [{ rank: 1, name: args.playerName, score: best }] };
@@ -605,6 +639,9 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
       cards.push(card);
     }
     s.coins += coinsGained;
+    const stamp = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    s.claimedQuests.push(`${missionCountPrefix("battlesToday")}${stamp}`);
+    if (args.won) s.claimedQuests.push(`${missionCountPrefix("winsToday")}${stamp}`);
     let rank = null;
     if (args.mode === "league") {
       const rateBefore = s.rankRate;
@@ -747,6 +784,32 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
       alreadyOwned: false,
       card: null,
     };
+  },
+
+  async listMissions() {
+    const s = db();
+    return { missions: MISSION_DEFS.map((d) => missionViewLocal(d, s)), dayKey: missionDayKey() };
+  },
+
+  async claimMission(args) {
+    const s = db();
+    const def = MISSION_DEFS.find((d) => d.id === args.missionId);
+    if (!def) throw new Error("そのミッションはない");
+    if (s.claimedQuests.includes(missionClaimKey(def))) throw new Error("もう受け取っている");
+    if ((missionProgressLocal(s)[def.metric] ?? 0) < def.target) throw new Error("まだ達成していない");
+    s.claimedQuests.push(missionClaimKey(def));
+    let cpGained = 0;
+    let card = null;
+    let alreadyOwned = false;
+    if (def.tickets > 0) { settleTickets(s); s.tickets = (s.tickets ?? 0) + def.tickets; }
+    if (def.cp > 0) { s.coins += def.cp; cpGained = def.cp; }
+    if (def.limitedCard) {
+      const existing = s.cards.find((c) => c.name === LIMITED_CARD.name);
+      if (existing) { alreadyOwned = true; card = existing; s.coins += 1000; cpGained = 1000; }
+      else card = insertCard(LIMITED_CARD);
+    }
+    save();
+    return { rewardLabel: def.rewardLabel, ticketsGained: def.tickets, cpGained, card, alreadyOwned };
   },
 
   async dataStats() {

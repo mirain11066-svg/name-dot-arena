@@ -636,8 +636,10 @@ function TutorialView({
 
 export function OtherView({
   onTutorial,
+  onMission,
 }: {
   onTutorial: (kind: TutorialKind) => void;
+  onMission?: () => void;
 }) {
   const [section, setSection] = useState<OtherSection>("menu");
   const hubQuery = useQuery({
@@ -685,6 +687,13 @@ export function OtherView({
     <div className="mx-auto w-full max-w-2xl px-4 pb-6 pt-2">
       <h2 className="font-dot other-heading">その他</h2>
       <div className="mt-3 flex flex-col gap-2">
+        {onMission && (
+          <SectionButton
+            label="ミッション"
+            sub="デイリー／メイン。達成でチケット・CP・特別なカード"
+            onClick={onMission}
+          />
+        )}
         <SectionButton
           label="チュートリアル"
           sub="ガチャと戦闘のやり方を実際に操作して覚える"

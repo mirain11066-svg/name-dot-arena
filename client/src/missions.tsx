@@ -1,0 +1,163 @@
+// ミッション (player request 2026-12-17): 上部巻物
+// アイコンは「その他」ではなくミッション。デイリー／
+// メインに分け、達成でガチャチケット・CP・特別な
+// カードがもらえる。nda-mission-v1
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { api } from "./api";
+import { CardView } from "./card";
+import type { Card } from "./game";
+
+const panelStyle = {
+  background:
+    "radial-gradient(rgba(138,106,36,0.10) 1px, transparent 1.4px) 0 0 / 9px 9px, linear-gradient(180deg, #fffaf0 0%, #f7ead0 58%, #ecd9a8 100%)",
+  border: "2px solid #a87b14",
+  boxShadow:
+    "0 3px 0 #6e4f08, 0 12px 28px rgba(74,48,8,0.35), inset 0 1.5px 0 #fff",
+} as const;
+
+export function MissionsView({ onOther }: { onOther: () => void }) {
+  const [kind, setKind] = useState<"daily" | "main">("daily");
+  const [notice, setNotice] = useState<string | null>(null);
+  const [gotCard, setGotCard] = useState<Card | null>(null);
+  const queryClient = useQueryClient();
+  const query = useQuery({
+    queryKey: ["missions"],
+    queryFn: () => api.listMissions({}),
+  });
+  const claim = useMutation({
+    mutationFn: (missionId: string) => api.claimMission({ missionId }),
+    onSuccess: (res) => {
+      setNotice(
+        res.alreadyOwned && res.cpGained > 0
+          ? `${res.rewardLabel}は所持済み。代わりにCP${res.cpGained}！`
+          : `${res.rewardLabel}をゲット！`,
+      );
+      if (res.card && !res.alreadyOwned) setGotCard(res.card as Card);
+      void queryClient.invalidateQueries({ queryKey: ["missions"] });
+      void queryClient.invalidateQueries({ queryKey: ["profile"] });
+      void queryClient.invalidateQueries({ queryKey: ["cards"] });
+    },
+    onError: (e) => setNotice(e instanceof Error ? e.message : "受け取れなかった"),
+  });
+  const missions = (query.data?.missions ?? []).filter((m) => m.kind === kind);
+  const claimable = (k: "daily" | "main") =>
+    (query.data?.missions ?? []).filter((m) => m.kind === k && m.claimable).length;
+
+  return (
+    <div className="nda-mission-v1 mx-auto w-full max-w-2xl px-4 pb-6 pt-2">
+      <h2 className="font-dot other-heading">ミッション</h2>
+      <div className="mt-3 grid grid-cols-2 gap-2" role="tablist" aria-label="ミッションの種類">
+        {(
+          [
+            { id: "daily", label: "デイリー" },
+            { id: "main", label: "メイン" },
+          ] as const
+        ).map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            aria-selected={kind === t.id}
+            onClick={() => setKind(t.id)}
+            className="font-dot relative min-h-[48px] rounded-2xl text-[17px] transition-transform duration-100 active:translate-y-[2px]"
+            style={
+              kind === t.id
+                ? { ...panelStyle, color: "#7a4a00", outline: "3px solid #e8a91c", outlineOffset: -3 }
+                : { ...panelStyle, color: "#8a6a2a", opacity: 0.75 }
+            }
+          >
+            {t.label}
+            {claimable(t.id) > 0 && (
+              <span
+                aria-hidden="true"
+                className="absolute -right-1.5 -top-1.5 flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-[12px] font-bold text-white motion-safe:animate-pulse"
+                style={{ background: "#e60033", boxShadow: "0 0 10px rgba(230,0,51,0.7)" }}
+              >
+                {claimable(t.id)}
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
+
+      {notice && (
+        <p className="font-dot mt-3 rounded-2xl px-4 py-3 text-center text-[15px] text-[#4a3200]" style={panelStyle} role="status">
+          {notice}
+        </p>
+      )}
+      {gotCard && (
+        <div className="mx-auto mt-3 w-[220px]">
+          <CardView tight fighter={gotCard} wins={gotCard.wins} losses={gotCard.losses} />
+        </div>
+      )}
+
+      <div className="mt-3 flex flex-col gap-2">
+        {query.isPending && (
+          <p className="font-dot py-6 text-center text-[15px] text-[#6b4d12]">読み込み中…</p>
+        )}
+        {missions.map((m) => (
+          <div
+            key={m.id}
+            className="flex items-center gap-3 rounded-2xl px-4 py-3"
+            style={{ ...panelStyle, opacity: m.claimed ? 0.62 : 1 }}
+          >
+            <div className="min-w-0 flex-1">
+              <p className="font-dot text-[16px] leading-snug text-[#4a3200]">{m.title}</p>
+              <div
+                className="mt-1.5 h-[10px] overflow-hidden rounded-full"
+                style={{ background: "#e3d3a8", border: "1.5px solid #a87b14" }}
+                role="progressbar"
+                aria-valuenow={m.value}
+                aria-valuemax={m.target}
+                aria-label={`${m.title} ${m.value}/${m.target}`}
+              >
+                <div
+                  className="h-full rounded-full transition-all duration-500"
+                  style={{
+                    width: `${Math.round((m.value / Math.max(1, m.target)) * 100)}%`,
+                    background: "linear-gradient(180deg,#ffd94d,#e8a91c)",
+                  }}
+                />
+              </div>
+              <p className="font-dot mt-1 text-[12.5px] text-[#6b4d12]">
+                {m.value}/{m.target}　報酬：{m.rewardLabel}
+              </p>
+            </div>
+            {m.claimed ? (
+              <span className="font-dot shrink-0 rounded-xl px-3 py-2 text-[14px] text-[#8a6a2a]" style={{ border: "2px solid #c9a84c" }}>
+                受取済み
+              </span>
+            ) : (
+              <button
+                type="button"
+                disabled={!m.claimable || claim.isPending}
+                onClick={() => claim.mutate(m.id)}
+                className="font-dot shrink-0 rounded-xl px-4 py-2.5 text-[15px] transition-transform duration-100 active:translate-y-[2px] disabled:opacity-45"
+                style={{
+                  background: m.claimable
+                    ? "linear-gradient(180deg,#ffe27a,#f5b81e)"
+                    : "linear-gradient(180deg,#f3e6c2,#e3d3a8)",
+                  border: "2px solid #a87b14",
+                  boxShadow: "0 3px 0 #6e4f08",
+                  color: "#5a3a00",
+                }}
+              >
+                受け取る
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
+
+      <button
+        type="button"
+        onClick={onOther}
+        className="font-dot mt-4 min-h-[44px] w-full rounded-2xl text-[15px] text-[#6b4d12] transition-transform duration-100 active:translate-y-[2px]"
+        style={panelStyle}
+      >
+        その他（設定・メール・あいことば）
+      </button>
+    </div>
+  );
+}

@@ -232,3 +232,52 @@ export function findPassword(raw: string): PasswordDef | null {
 export const mailReadKey = (mailId: string) => `mail-read:${mailId}`;
 export const mailPresentKey = (mailId: string) => `mail-present:${mailId}`;
 export const passwordKey = (passwordId: string) => `password:${passwordId}`;
+
+// ---- ミッション (player request 2026-12-17) ----
+// 上部巻物アイコンは「その他」ではなくミッション。
+// デイリー（JST日替わり）とメイン（恒常）に分け、
+// 達成でガチャチケット・CP・特別なカードがもらえる。
+// nda-mission-v1
+export type MissionMetric =
+  | "login" | "cardsToday" | "battlesToday" | "winsToday"
+  | "cards" | "cardWins" | "rankWins" | "decks" | "premium" | "scorePlays";
+export interface MissionDef {
+  id: string;
+  kind: "daily" | "main";
+  title: string;
+  metric: MissionMetric;
+  target: number;
+  tickets: number;
+  cp: number;
+  limitedCard?: boolean;
+  rewardLabel: string;
+}
+export const MISSION_DEFS: MissionDef[] = [
+  { id: "d-login", kind: "daily", title: "ログインする", metric: "login", target: 1, tickets: 10, cp: 0, rewardLabel: "ガチャチケット10枚" },
+  { id: "d-cards3", kind: "daily", title: "今日カードを3枚入手する", metric: "cardsToday", target: 3, tickets: 0, cp: 300, rewardLabel: "CP300" },
+  { id: "d-cards10", kind: "daily", title: "今日カードを10枚入手する", metric: "cardsToday", target: 10, tickets: 20, cp: 0, rewardLabel: "ガチャチケット20枚" },
+  { id: "d-battle1", kind: "daily", title: "今日バトルを1回する", metric: "battlesToday", target: 1, tickets: 0, cp: 200, rewardLabel: "CP200" },
+  { id: "d-battle3", kind: "daily", title: "今日バトルを3回する", metric: "battlesToday", target: 3, tickets: 10, cp: 0, rewardLabel: "ガチャチケット10枚" },
+  { id: "d-win1", kind: "daily", title: "今日バトルで1勝する", metric: "winsToday", target: 1, tickets: 0, cp: 500, rewardLabel: "CP500" },
+  { id: "m-cards10", kind: "main", title: "カードを10枚集める", metric: "cards", target: 10, tickets: 0, cp: 500, rewardLabel: "CP500" },
+  { id: "m-cards30", kind: "main", title: "カードを30枚集める", metric: "cards", target: 30, tickets: 30, cp: 0, rewardLabel: "ガチャチケット30枚" },
+  { id: "m-cards50-card", kind: "main", title: "カードを50枚集める", metric: "cards", target: 50, tickets: 0, cp: 0, limitedCard: true, rewardLabel: "特別なカード「アリーナの守護者ドッ太」" },
+  { id: "m-cards100", kind: "main", title: "カードを100枚集める", metric: "cards", target: 100, tickets: 0, cp: 2000, rewardLabel: "CP2000" },
+  { id: "m-cards300", kind: "main", title: "カードを300枚集める", metric: "cards", target: 300, tickets: 100, cp: 0, rewardLabel: "ガチャチケット100枚" },
+  { id: "m-wins5", kind: "main", title: "バトルで通算5勝する", metric: "cardWins", target: 5, tickets: 0, cp: 500, rewardLabel: "CP500" },
+  { id: "m-wins20", kind: "main", title: "バトルで通算20勝する", metric: "cardWins", target: 20, tickets: 30, cp: 0, rewardLabel: "ガチャチケット30枚" },
+  { id: "m-rank1", kind: "main", title: "ランクマッチで1勝する", metric: "rankWins", target: 1, tickets: 0, cp: 1000, rewardLabel: "CP1000" },
+  { id: "m-rank10", kind: "main", title: "ランクマッチで10勝する", metric: "rankWins", target: 10, tickets: 50, cp: 0, rewardLabel: "ガチャチケット50枚" },
+  { id: "m-deck1", kind: "main", title: "デッキを作る", metric: "decks", target: 1, tickets: 0, cp: 300, rewardLabel: "CP300" },
+  { id: "m-score1", kind: "main", title: "降臨に挑戦する", metric: "scorePlays", target: 1, tickets: 0, cp: 500, rewardLabel: "CP500" },
+  { id: "m-premium1", kind: "main", title: "カードをプレミアム化する", metric: "premium", target: 1, tickets: 30, cp: 0, rewardLabel: "ガチャチケット30枚" },
+];
+// JSTの日付キー（デイリー受取・当日カウンタ用）。
+export function missionDayKey(now = Date.now()): string {
+  const jst = new Date(now + 9 * 60 * 60 * 1000);
+  return jst.toISOString().slice(0, 10);
+}
+export const missionClaimKey = (def: MissionDef, day = missionDayKey()) =>
+  def.kind === "daily" ? `mission:${def.id}:${day}` : `mission:${def.id}`;
+export const missionCountPrefix = (metric: string, day = missionDayKey()) =>
+  `mission-count:${metric}:${day}:`;

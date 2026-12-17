@@ -15,6 +15,7 @@ isHostedBuild,
 loadAllStoredArt,
 } from "./real-art";
 import { OtherView } from "./other";
+import { MissionsView } from "./missions";
 import {
 TutorialOverlay,
 TutorialWelcome,
@@ -1056,7 +1057,7 @@ function CodeSummonView({ onDeck }: { onDeck: () => void }) {
   );
 }
 
-type Tab = "summon" | "cards" | "collection" | "deck" | "battle" | "shop" | "other";
+type Tab = "summon" | "cards" | "collection" | "deck" | "battle" | "shop" | "other" | "mission";
 
 // Type effectiveness chart (renewed 2026-12-12): one row
 // per element — its glowing chip, the elements it beats
@@ -5664,6 +5665,12 @@ export function App() {
   const mailBadge = (mailHubQuery.data?.mails ?? []).filter(
     (m) => !m.read || (m.presentCp > 0 && !m.presentClaimed),
   ).length;
+  // ミッション受取可能バッジ（nda-mission-v1）
+  const missionsQuery = useQuery({
+    queryKey: ["missions"],
+    queryFn: () => api.listMissions({}),
+  });
+  const missionBadge = (missionsQuery.data?.missions ?? []).filter((m) => m.claimable).length;
 
   function goDeck() {
     // Deck building has its own dedicated screen now: decks
@@ -5860,17 +5867,17 @@ export function App() {
               scroll / friend / settings, all into その他. */}
           <div className="hidden shrink-0 items-center gap-1.5 self-center md:flex" aria-label="お知らせ・プレゼント・フレンド・設定">
             {[
-              { label: "メール", badge: mailBadge, art: iconMail },
-              { label: "プレゼント", badge: 0, art: iconGift },
-              { label: "お知らせ", badge: 0, art: iconScroll },
-              { label: "フレンド", badge: 0, art: iconFriend },
-              { label: "設定", badge: 0, art: iconGear },
+              { label: "メール", badge: mailBadge, art: iconMail, go: () => setTab("other") },
+              { label: "プレゼント", badge: 0, art: iconGift, go: () => setTab("other") },
+              { label: "ミッション", badge: missionBadge, art: iconScroll, go: () => setTab("mission") },
+              { label: "フレンド", badge: 0, art: iconFriend, go: () => setTab("other") },
+              { label: "設定", badge: 0, art: iconGear, go: () => setTab("other") },
             ].map((b) => (
               <button
                 key={b.label}
                 type="button"
                 aria-label={b.badge ? `${b.label}（未読・未受取 ${b.badge}件）` : b.label}
-                onClick={() => setTab("other")}
+                onClick={b.go}
                 className="rivals-top-icon relative"
               >
                 <img src={b.art} alt="" aria-hidden="true" draggable={false} />
@@ -5948,7 +5955,8 @@ export function App() {
           />
         )}
         {tab === "shop" && <ShopView cards={cards} />}
-        {tab === "other" && <OtherView onTutorial={(kind) => setTutorialKind(kind)} />}
+        {tab === "mission" && <MissionsView onOther={() => setTab("other")} />}
+        {tab === "other" && <OtherView onTutorial={(kind) => setTutorialKind(kind)} onMission={() => setTab("mission")} />}
         {/* The debug reset lives below the other tabs only: on
             the summon tab it would push the one-screen summon
             layout into scrolling. It stays reachable from

@@ -46,6 +46,10 @@ import {
 CAMPAIGN_DEFS,
 LIMITED_CARD,
 MAIL_DEFS,
+MISSION_DEFS,
+missionClaimKey,
+missionCountPrefix,
+missionDayKey,
 findPassword,
 isLimitedCardName,
 mailPresentKey,
@@ -3083,6 +3087,45 @@ function scoreWeekKey(d: Date): string {
   return `${date.getUTCFullYear()}-W${String(week).padStart(2, "0")}`;
 }
 
+
+// ミッション進捗（nda-mission-v1）: 既存データ＋当日カウンタから算出。
+async function missionProgress(ctx: Ctx): Promise<Record<string, number>> {
+  const db = ctx.db<typeof schema>();
+  const prof = await ensureProfile(ctx);
+  const cardRows = await db.select().from(schema.cards);
+  const deckRows = await db.select().from(schema.decks);
+  const claimed = await claimedQuestKeys(ctx);
+  const dayStart = jstDayStart();
+  const countPrefix = (prefix: string) => [...claimed].filter((k) => k.startsWith(prefix)).length;
+  return {
+    login: 1,
+    cardsToday: cardRows.filter((c) => c.createdAt && c.createdAt.getTime() >= dayStart).length,
+    battlesToday: countPrefix(missionCountPrefix("battlesToday")),
+    winsToday: countPrefix(missionCountPrefix("winsToday")),
+    cards: cardRows.length,
+    cardWins: cardRows.reduce((a, c) => a + (c.wins ?? 0), 0),
+    rankWins: prof.rankWins,
+    decks: deckRows.length,
+    premium: cardRows.filter((c) => c.premium).length,
+    scorePlays: countPrefix("mission-count:scorePlays:all:"),
+  };
+}
+function missionView(def: (typeof MISSION_DEFS)[number], progress: Record<string, number>, claimed: Set<string>) {
+  const value = Math.min(progress[def.metric] ?? 0, def.target);
+  const done = (progress[def.metric] ?? 0) >= def.target;
+  const isClaimed = claimed.has(missionClaimKey(def));
+  return {
+    id: def.id, kind: def.kind, title: def.title,
+    value, target: def.target, rewardLabel: def.rewardLabel,
+    done, claimed: isClaimed, claimable: done && !isClaimed,
+  };
+}
+const missionItemSchema = z.object({
+  id: z.string(), kind: z.enum(["daily", "main"]), title: z.string(),
+  value: z.number(), target: z.number(), rewardLabel: z.string(),
+  done: z.boolean(), claimed: z.boolean(), claimable: z.boolean(),
+});
+
 export const Actions = {
   ...onlineActions,
   getProfile: defineAction({
@@ -4335,7 +4378,12 @@ export const Actions = {
         .set(patch)
         .where(eq(schema.profile.id, prof.id))
         .returning();
-
+      // ミッション当日カウンタ（nda-mission-v1）
+      const stamp = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      await db.insert(schema.questClaims).values({ questKey: `${missionCountPrefix("battlesToday")}${stamp}` }).onConflictDoNothing();
+      if (args.won) {
+        await db.insert(schema.questClaims).values({ questKey: `${missionCountPrefix("winsToday")}${stamp}` }).onConflictDoNothing();
+      }
       ctx.invalidateQueries();
       return {
         cards: updatedCards,
@@ -4531,6 +4579,61 @@ export const Actions = {
     },
   }),
 
+
+  listMissions: defineAction({
+    description: "Lists daily and main missions with progress and claimable state (nda-mission-v1).",
+    request: z.object({}),
+    response: z.object({ missions: z.array(missionItemSchema), dayKey: z.string() }),
+    async handler(ctx) {
+      const progress = await missionProgress(ctx);
+      const claimed = await claimedQuestKeys(ctx);
+      return { missions: MISSION_DEFS.map((d) => missionView(d, progress, claimed)), dayKey: missionDayKey() };
+    },
+  }),
+
+  claimMission: defineAction({
+    description: "Claims a completed mission reward: gacha tickets, CP, or the special limited card.",
+    request: z.object({ missionId: z.string().min(1).max(64) }),
+    response: z.object({
+      rewardLabel: z.string(), ticketsGained: z.number(), cpGained: z.number(),
+      card: cardSchema.nullable(), alreadyOwned: z.boolean(),
+    }),
+    async handler(ctx, args) {
+      const def = MISSION_DEFS.find((d) => d.id === args.missionId);
+      if (!def) throw new Error("そのミッションはない");
+      const claimed = await claimedQuestKeys(ctx);
+      if (claimed.has(missionClaimKey(def))) throw new Error("もう受け取っている");
+      const progress = await missionProgress(ctx);
+      if ((progress[def.metric] ?? 0) < def.target) throw new Error("まだ達成していない");
+      const db = ctx.db<typeof schema>();
+      await db.insert(schema.questClaims).values({ questKey: missionClaimKey(def) }).onConflictDoNothing();
+      let cpGained = 0;
+      let card = null;
+      let alreadyOwned = false;
+      if (def.tickets > 0) {
+        const prof = await ensureProfile(ctx);
+        const s = settleEnergy(prof);
+        await db.update(schema.profile)
+          .set({ summonEnergy: s.energy + def.tickets, summonEnergyAt: s.anchor })
+          .where(eq(schema.profile.id, prof.id));
+      }
+      if (def.cp > 0) cpGained = await awardCpAmount(ctx, def.cp);
+      if (def.limitedCard) {
+        const existing = await db.select().from(schema.cards)
+          .where(eq(schema.cards.name, LIMITED_CARD.name)).limit(1);
+        if (existing[0]) {
+          alreadyOwned = true;
+          card = await toCard(ctx, existing[0]);
+          cpGained = await awardCpAmount(ctx, 1000);
+        } else {
+          card = await toCard(ctx, await insertGenerated(ctx, LIMITED_CARD));
+        }
+      }
+      ctx.invalidateQueries();
+      return { rewardLabel: def.rewardLabel, ticketsGained: def.tickets, cpGained, card, alreadyOwned };
+    },
+  }),
+
   buyPremiumSeal: defineAction({
     description:
       "Buys one プレミアムシール in the ショップ for 5000 CP; the seal goes into the player's inventory until applied to a card.",
@@ -4660,6 +4763,7 @@ export const Actions = {
       // 降臨リザルト報酬CP: スコア100につき1CP、上限300CP。
       const cpGained = Math.min(300, Math.floor(args.score / 100));
       if (cpGained > 0) await awardCpAmount(ctx, cpGained);
+      await db.insert(schema.questClaims).values({ questKey: `mission-count:scorePlays:all:${Date.now()}-${Math.random().toString(36).slice(2, 8)}` }).onConflictDoNothing();
       if (!mine) {
         await db.insert(schema.scoreAttack).values({
           weekKey, playerKey: args.playerKey,
