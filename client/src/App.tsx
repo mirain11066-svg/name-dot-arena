@@ -1367,274 +1367,11 @@ function SummonView({
     : "#38bdf8";
 
   return (
-    <div className="summon-screen relative px-4">
+    <div className="summon-screen summon-screen--gacha-only relative">
       {/* Exciting summon backdrop: rotating rays, twinkling
           dot stars, spotlight cones and a glowing floor ring
           behind everything (pure decoration). */}
 
-      {!(phase === "revealed" && summoned) && (
-        <div className="summon-chart-row relative z-20">
-          <button
-            type="button"
-            onClick={() => setChartOpen((o) => !o)}
-            aria-expanded={chartOpen}
-            aria-label={chartOpen ? "タイプ相性図を閉じる" : "タイプ相性図を開く"}
-            className="dot-chip-btn min-h-[32px] rounded-full px-4 font-dot text-[12px] text-[#5a3d05]"
-            style={{ background: "radial-gradient(rgba(138,106,36,0.10) 1px, transparent 1.4px) 0 0 / 9px 9px, linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)", border: "2px solid #a87b14", boxShadow: "0 2.5px 0 #6e4f08, 0 8px 16px rgba(74,48,8,0.35), inset 0 1.5px 0 #fff", textShadow: "0 1px 0 #fff" }}
-          >
-            相性表 {chartOpen ? "▴" : "▾"}
-          </button>
-          {chartOpen && createPortal(
-            // One-screen overlay (player report 2026-12-15:
-            // the dropdown ran off the bottom of the summon
-            // screen and was clipped). Centred in the whole
-            // viewport, capped to its height, so every row
-            // is visible at once; tap outside to close.
-            <div
-              className="fixed inset-0 z-50 flex items-center justify-center px-2 py-2"
-              role="dialog"
-              aria-modal="true"
-              aria-label="属性相性表"
-              style={{ background: "rgba(58,38,8,0.62)", touchAction: "pan-y" }}
-              onClick={() => setChartOpen(false)}
-            >
-              <div onClick={(e) => e.stopPropagation()}>
-                <TypeChart onClose={() => setChartOpen(false)} />
-              </div>
-            </div>,
-            document.body,
-          )}
-        </div>
-      )}
-      {/* PC only (see theme.css): the right of the summon
-          screen is the favourite-card showcase alone, full
-          height from near the top to just above the bottom
-          nav (player request 2026-12-15: the player name /
-          avatar plate that sat above it is gone — the top
-          bar's top-left plate is the only one). The artwork
-          alone is the display, no card frame or stats. On
-          phones this stays hidden. */}
-      {!(phase === "revealed" && summoned) && (
-        <div className="summon-side-panel">
-          {/* Favourite card showcase: the whole card, picked
-              from the collection frame. */}
-          <section className="summon-showcase-panel" aria-label="お気に入りカードの飾り">
-            {showcaseCard ? (
-              // The card itself, whole (player request
-              // 2026-12-15), at plain card size: the frame is
-              // exactly one card (5:7), never a tall slab.
-              <>
-                <div className="summon-showcase-cardwrap">
-                  <div className="summon-showcase-card">
-                    <CardView fighter={showcaseCard} compact />
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={openShowcasePicker}
-                  aria-label="飾るお気に入りカードをコレクションから選ぶ"
-                  className="summon-showcase-change font-dot rounded-full px-4 py-1.5 text-[12px] text-[#cfe0ff]"
-                  style={{ background: "rgba(10,15,34,0.88)", border: "1px solid #26336b" }}
-                >
-                  変更
-                </button>
-              </>
-            ) : (
-              // Empty slot: one card-sized frame with a
-              // single ＋ in the middle (player request
-              // 2026-12-15) — tap it to pick a card.
-              <button
-                type="button"
-                onClick={openShowcasePicker}
-                aria-label="飾るお気に入りカードをコレクションから選ぶ"
-                className="summon-showcase-empty"
-              >
-                <span aria-hidden="true" className="summon-showcase-plus">＋</span>
-              </button>
-            )}
-          </section>
-        </div>
-      )}
-
-      {showcasePickerOpen && createPortal(
-        <div
-          className="summon-picker-overlay fixed inset-0 z-50 flex items-center justify-center px-3 py-4 sm:px-6"
-          role="dialog"
-          aria-modal="true"
-          aria-label="コレクションから飾るお気に入りカードを選ぶ"
-          style={{ background: "rgba(58,38,8,0.62)", touchAction: "pan-y" }}
-          onClick={() => setShowcasePickerOpen(false)}
-        >
-          {/* The collection opens as its own framed window
-              over the summon screen (player request
-              2026-12-15): album header, ★/all toggle, name
-              search and the parchment card album inside one
-              separate frame — tap a card to display it on
-              the summon screen's right side. */}
-          <div
-            className="flex max-h-full w-full max-w-4xl flex-col overflow-hidden rounded-3xl"
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              background:
-                "radial-gradient(rgba(138,106,36,0.10) 1px, transparent 1.4px) 0 0 / 9px 9px, linear-gradient(180deg,#fffaf0,#f7ead0 30%,#ecd9a8)",
-              border: "3px solid #a87b14",
-              boxShadow: "0 24px 70px rgba(74,48,8,0.55), 0 6px 0 #6e4f08, inset 0 2px 0 #fff",
-            }}
-          >
-            <div className="flex flex-wrap items-center gap-2 px-4 pb-3 pt-4 sm:px-5">
-              <h2 className="font-dot text-[22px] text-[#5a3d05]" style={{ textShadow: "0 1.5px 0 #fff" }}>
-                コレクション
-              </h2>
-              <span
-                className="font-dot rounded-full px-3 py-1 text-[13px]"
-                style={{
-                  color: "#2a1c00",
-                  background: "linear-gradient(180deg,#ffe98a,#f4c92f)",
-                  boxShadow: "0 2px 8px rgba(244,201,47,0.45), inset 0 1px 0 rgba(255,255,255,0.7)",
-                }}
-              >
-                全{cards.length}枚
-              </span>
-              <p className="w-full text-[12.5px] font-bold text-[#7a5a1e] sm:w-auto sm:flex-1">
-                サモン画面の右側に飾るカードを選ぼう。選んだカードは★お気に入りになるよ。
-              </p>
-              <button
-                type="button"
-                onClick={() => setShowcasePickerOpen(false)}
-                aria-label="コレクションを閉じる"
-                className="font-dot shrink-0 rounded-full px-4 py-2 text-[13px] text-[#5a3d05]"
-                style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)", border: "2px solid #a87b14", boxShadow: "0 2.5px 0 #6e4f08, inset 0 1.5px 0 #fff", textShadow: "0 1px 0 #fff" }}
-              >
-                ✕ 閉じる
-              </button>
-            </div>
-            <div className="flex flex-wrap items-center gap-2 px-4 pb-3 sm:px-5">
-              <div className="flex gap-1.5" role="tablist" aria-label="表示するカード">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={pickerFavOnly}
-                  onClick={() => { setPickerFavOnly(true); setPickerLimit(72); }}
-                  className="font-dot min-h-[36px] rounded-full px-4 text-[13.5px]"
-                  style={{
-                    background: pickerFavOnly ? "linear-gradient(180deg,#ffe98a,#f4c92f)" : "linear-gradient(180deg,#fffaf0,#ecd9a8)",
-                    color: pickerFavOnly ? "#2a1c00" : "#5a3d05",
-                    border: "2px solid #a87b14", boxShadow: "0 2.5px 0 #6e4f08, inset 0 1.5px 0 #fff",
-                    fontWeight: pickerFavOnly ? 800 : 400,
-                  }}
-                >
-                  ★ お気に入り {favoriteCards.length}
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={!pickerFavOnly}
-                  onClick={() => { setPickerFavOnly(false); setPickerLimit(72); }}
-                  className="font-dot min-h-[36px] rounded-full px-4 text-[13.5px]"
-                  style={{
-                    background: !pickerFavOnly ? "linear-gradient(180deg,#ffe98a,#f4c92f)" : "linear-gradient(180deg,#fffaf0,#ecd9a8)",
-                    color: !pickerFavOnly ? "#2a1c00" : "#5a3d05",
-                    border: "2px solid #a87b14", boxShadow: "0 2.5px 0 #6e4f08, inset 0 1.5px 0 #fff",
-                    fontWeight: !pickerFavOnly ? 800 : 400,
-                  }}
-                >
-                  全部 {cards.length}
-                </button>
-              </div>
-              <input
-                type="search"
-                value={pickerQuery}
-                onChange={(e) => { setPickerQuery(e.target.value); setPickerLimit(72); }}
-                placeholder="名前で探す"
-                aria-label="飾るカードを名前で探す"
-                className="font-dot min-h-[36px] min-w-0 flex-1 rounded-full px-4 text-[14px] font-bold text-[#5a3d05] outline-none placeholder:text-[#a8894e] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#e8a91c]"
-                style={{ background: "linear-gradient(180deg,#fffdf4,#fdf3d8)", border: "2px solid #a87b14", boxShadow: "inset 0 2px 5px rgba(138,106,36,0.35)", caretColor: "#b96f06" }}
-              />
-              {showcaseId != null && (
-                <button
-                  type="button"
-                  onClick={() => pickShowcase(null)}
-                  className="font-dot shrink-0 rounded-full px-4 py-2 text-[12.5px] text-[#5a3d05]"
-                  style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)", border: "2px solid #a87b14", boxShadow: "0 2.5px 0 #6e4f08, inset 0 1.5px 0 #fff", textShadow: "0 1px 0 #fff" }}
-                >
-                  飾るのをやめる
-                </button>
-              )}
-            </div>
-            <div
-              className="min-h-0 flex-1 overflow-y-auto px-3 py-3 sm:px-4"
-              style={{
-                background:
-                  "linear-gradient(90deg,#e6d3a3 0%,#f7ecd2 46%,#d9c491 50%,#f7ecd2 54%,#e6d3a3 100%)",
-                boxShadow: "inset 0 0 24px rgba(120,85,20,0.35)",
-                touchAction: "pan-y",
-              }}
-            >
-              {pickerCards.length === 0 ? (
-                <p className="font-dot py-16 text-center text-[15px] font-bold text-[#8a6d3a]">
-                  {pickerQuery.trim()
-                    ? "その名前のカードはない"
-                    : pickerFavOnly
-                      ? "お気に入りはまだない。「全部」から選ぶと★が付くよ。"
-                      : "カードがまだない。まずはサモンしてみよう。"}
-                </p>
-              ) : (
-                <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6">
-                  {pickerCards.slice(0, pickerLimit).map((c) => {
-                    const selected = showcaseId === c.id;
-                    return (
-                      <button
-                        key={c.id}
-                        type="button"
-                        onClick={() => pickShowcase(c.id)}
-                        aria-label={`${c.name}をサモン画面の右側に飾る`}
-                        aria-pressed={selected}
-                        className="relative block w-full transition-transform duration-150 active:scale-95"
-                      >
-                        <CardTile fighter={c} selected={selected} />
-                        {favoriteIds.has(c.id) && (
-                          <span
-                            aria-hidden="true"
-                            className="absolute right-1 top-7 z-20 flex h-5 w-5 items-center justify-center rounded-full text-[11px]"
-                            style={{
-                              background: "linear-gradient(180deg,#ffe98a,#f4c92f)",
-                              color: "#7a5200",
-                              border: "1.5px solid #0b0f22",
-                              boxShadow: "0 2px 6px rgba(0,0,0,0.45), 0 0 8px rgba(244,201,47,0.7)",
-                            }}
-                          >
-                            ★
-                          </span>
-                        )}
-                        {selected && (
-                          <span
-                            aria-hidden="true"
-                            className="font-dot absolute bottom-1.5 right-1.5 z-20 flex h-6 w-6 items-center justify-center rounded-full text-[13px] font-bold text-[#2a1c00]"
-                            style={{ background: "#ffd76a", border: "1.5px solid #0b0f22" }}
-                          >
-                            ✓
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-              {pickerCards.length > pickerLimit && (
-                <button
-                  type="button"
-                  onClick={() => setPickerLimit((n) => n + 72)}
-                  className="font-dot mx-auto mt-4 block min-h-[42px] rounded-full px-6 text-[13.5px] font-bold text-white"
-                  style={{ background: "linear-gradient(180deg,#4da33f,#2e6b24)", border: "2px solid #1d4716" }}
-                >
-                  もっと見る（あと{pickerCards.length - pickerLimit}枚）
-                </button>
-              )}
-            </div>
-          </div>
-        </div>,
-        document.body,
-      )}
       {!(phase === "revealed" && summoned) && (
       <div className="summon-stage relative flex flex-col items-center pt-1">
         {summonChoices && (
@@ -1691,21 +1428,6 @@ function SummonView({
           <div className="gacha-stage-shade" aria-hidden="true" />
           {/* Sunlight + drifting motes so the machine sits
               on the castle-town street, not floating on it. */}
-          <div className="gacha-light-shaft" aria-hidden="true" />
-          <div className="gacha-motes" aria-hidden="true">
-            {Array.from({ length: 18 }, (_, i) => (
-              <span
-                key={i}
-                style={{
-                  left: `${6 + ((i * 53) % 88)}%`,
-                  top: `${10 + ((i * 37) % 72)}%`,
-                  animationDelay: `${(i % 9) * 0.7}s`,
-                  animationDuration: `${5.5 + (i % 5)}s`,
-                }}
-              />
-            ))}
-          </div>
-          <p className="gacha-stage-sign font-dot" aria-hidden="true">魔法のカードガチャ</p>
           <div className="gacha-floor-shadow" aria-hidden="true" />
           <img
             src={magicGachaArt}
@@ -1714,7 +1436,6 @@ function SummonView({
             draggable={false}
           />
           <div className="gacha-window-glow" aria-hidden="true" />
-          <div className="gacha-counter" aria-hidden="true" />
           {phase === "idle" && (
             <>
               {/* Attract mode: the shop machine invites a pull.
@@ -1737,13 +1458,6 @@ function SummonView({
                   {name.trim()}
                 </span>
               ) : null}
-              <p className="gacha-hint font-dot" aria-hidden="true">
-                {mode === "code"
-                  ? "コードを入れて引いてね"
-                  : name.trim()
-                    ? `「${name.trim()}」を込めて引こう`
-                    : "名前を込めて引いてね"}
-              </p>
             </>
           )}
           {(phase === "charge" || phase === "materialize") && (
@@ -1962,20 +1676,6 @@ function SummonView({
         <CodeSummonView onDeck={onDeck} />
       ) : (
         <div className="summon-name-form mx-auto mt-1 w-full max-w-sm md:max-w-[600px]">
-          <label
-            htmlFor="summon-name"
-            className="flex items-center gap-2 font-dot text-[14px] font-bold tracking-[0.25em] text-[#7c1d10]"
-          >
-            <span
-              aria-hidden="true"
-              style={{ width: 7, height: 7, background: "#f4c92f", boxShadow: "2px 2px 0 #b8860b" }}
-            />
-            名前を込めてガチャを引こう
-            <span
-              aria-hidden="true"
-              style={{ width: 7, height: 7, background: "#38bdf8", boxShadow: "2px 2px 0 #1d6fa5" }}
-            />
-          </label>
           <div className="dot-name-field mt-1">
             <span aria-hidden="true" className="dot-name-arrow">
               ▶
