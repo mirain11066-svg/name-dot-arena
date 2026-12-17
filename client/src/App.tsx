@@ -58,6 +58,7 @@ import titleStartArt from "./assets/title-start.webp";
 if (typeof document !== "undefined") {
   const rootStyle = document.documentElement.style;
   rootStyle.setProperty("--gacha-dial-art", `url(${gachaDialArt})`);
+  const dialPreload = new Image(); dialPreload.src = gachaDialArt;
   rootStyle.setProperty("--ui-btn-plate", `url(${uiBtnPlate})`);
   rootStyle.setProperty("--ui-panel-frame", `url(${uiPanelFrame})`);
   rootStyle.setProperty("--ui-ribbon-plate", `url(${uiRibbonPlate})`);
@@ -2013,14 +2014,11 @@ function SummonView({
                 aria-hidden="true"
                 style={{ transform: `rotate(${dialProgress * 320}deg)` }}
               >
-                <i className="gacha-dial-big-knob" />
-                <i className="gacha-dial-big-knob gacha-dial-big-knob--b" />
-                <i className="gacha-dial-big-knob gacha-dial-big-knob--c" />
+                <img className="gacha-dial-big-art" src={gachaDialArt} alt="" draggable={false} />
               </span>
               <span className="gacha-dial-big-hub font-dot" aria-hidden="true">？</span>
               <span className="gacha-dial-big-arrow font-dot" aria-hidden="true">→</span>
             </div>
-            <span className={`gacha-dial-progress-pct font-dot${dialProgress >= 0.75 ? " gacha-dial-progress-pct--near" : ""}`} aria-hidden="true">{Math.round(dialProgress * 100)}%</span>
             <span className="gacha-dial-closeup-hint font-dot" aria-hidden="true">{dialProgress >= 0.75 ? "あと少し！" : dialProgress > 0.2 ? "そのまま回してね" : "左から右へ回してね"}</span>
             <button type="button" className="platinum-ticket-btn gacha-dial-closeup-back" onClick={ejectTicket}>取り出す</button>
           </div>
