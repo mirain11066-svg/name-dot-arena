@@ -3113,11 +3113,8 @@ html, body {
 /* PC deck editing (2026-12-14): decks in two columns inside
    a centred column instead of one full-frame-width slab. */
 @media (min-width: 1024px) {
-  /* Deck frames big (2026-12-17): monsters left, items
-     right, so the deck column runs wide and decks stack
-     one per row instead of two cramped columns. */
-  .deck-edit-screen, .deck-editing-screen { max-width: 1180px; margin-inline: auto; }
-  .deck-edit-list { grid-template-columns: 1fr; }
+  .deck-edit-screen { max-width: 920px; margin-inline: auto; }
+  .deck-edit-list { grid-template-columns: 1fr 1fr; }
 }
 
 /* Circle fit correction (screenshot-verified 2026-12-14):
@@ -8153,6 +8150,8 @@ html, body {
   filter: drop-shadow(0 26px 34px rgba(60,36,0,.55));
 }
 .gacha-dial-big:active { cursor: grabbing; }
+/* gacha-dial-ratchet-v1: keyboard focus ring on the dial */
+.gacha-dial-big:focus-visible { outline: 5px solid #fff8e1; outline-offset: 18px; }
 .gacha-dial-big-ring {
   position: absolute; inset: -14px; border-radius: 50%;
   background: conic-gradient(#ffd76a calc(var(--dial-progress, 0) * 360deg), rgba(255,255,255,.35) 0deg);
