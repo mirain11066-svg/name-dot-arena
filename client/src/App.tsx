@@ -1441,6 +1441,32 @@ function SummonView({
       e.preventDefault(); insertTicket("item");
     }
   }
+  // nda-polish-ticket-resize-clamp-v1: チケットは置いた場所に
+  // 残る仕様なので、画面回転・ウィンドウ縮小で画面外に
+  // 取り残されたら、ドラッグ時と同じ余白の内側へ戻す。
+  useEffect(() => {
+    const clampTicket = () => {
+      if (ticketDragRef.current) return;
+      const el = document.getElementById("platinum-ticket");
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      let dx = 0;
+      let dy = 0;
+      if (r.right > window.innerWidth - 6) dx = window.innerWidth - 6 - r.right;
+      if (r.left + dx < 6) dx = 6 - r.left;
+      if (r.bottom > window.innerHeight - 96) dy = window.innerHeight - 96 - r.bottom;
+      if (r.top + dy < 6) dy = 6 - r.top;
+      if (dx !== 0 || dy !== 0) {
+        setTicketPos((p) => ({ x: p.x + dx, y: p.y + dy }));
+      }
+    };
+    window.addEventListener("resize", clampTicket);
+    window.addEventListener("orientationchange", clampTicket);
+    return () => {
+      window.removeEventListener("resize", clampTicket);
+      window.removeEventListener("orientationchange", clampTicket);
+    };
+  }, []);
   const [chartOpen, setChartOpen] = useState(false);
   // PC right side showcase: one favourite card's artwork
   // alone (no card UI) decorating the summon screen under
