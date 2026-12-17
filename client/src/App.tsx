@@ -5595,6 +5595,7 @@ export function App() {
         ["--icon-crown" as string]: `url(${iconCrown})`,
         ["--icon-solo" as string]: `url(${iconSolo})`,
         ["--icon-kourin" as string]: `url(${iconKourin})`,
+        ["--icon-friend" as string]: `url(${iconFriend})`,
         ["--detail-heading-plate" as string]: `url(${detailHeadingPlate})`,
         ["--detail-panel-frame" as string]: `url(${detailPanelFrame})`,
       }}
