@@ -8,7 +8,7 @@
 export * from "./card-core";
 import {
 CLASSES, CLOTHS, ELEMENTS, ELEMENT_COLORS, ELEMENT_EPITHETS, ELEMENT_SKILLS, EYES, HAIRS,
-NEUTRAL_EPITHETS, RARITY_MULT, SKINS, clampHp, formForName, hashName, mulberry32, pick,
+NEUTRAL_EPITHETS, RARITY_MULT, SKINS, clampHp, defenseForCard, formForName, hashName, mulberry32, pick,
 remapRawHp, rollRarity, scalePinnedHp, sceneForElement, sushiKindForName
 } from "./card-core";
 import {
@@ -5092,7 +5092,7 @@ function generateFromNameInner(rawName) {
     hp: clampHp(stat(cls.hp), rarity),
     atk: Math.min(40, stat(cls.atk)),
     intel: stat(cls.intel),
-    def: stat(cls.def),
+    def: 0, // filled by defenseForCard below
     spd: stat(cls.spd),
     skill1Name,
     skill1Power,
@@ -5108,6 +5108,7 @@ function generateFromNameInner(rawName) {
     appearance,
     scene: sceneForElement(element)
   };
+  baseCard.def = defenseForCard(baseCard);
   const sushi = sushiKindForName(name);
   if (sushi) {
     return {
@@ -6909,13 +6910,13 @@ var GENERIC_ABILITY_POOL = [
   ["看破の構え", "ダメージを受けるとき、相手の攻撃力・威力アップ効果を無効化する。"],
   ["変身狩り", "変身後・合体後・メガシンカした相手へのダメージが2倍になる（オルギア・覚醒には効かない）。"],
   ["共鳴する呪い", "状態異常になると、目の前の相手も同じ状態異常になる。"],
-  ["守護の壁", "全体攻撃を一身に受け、被ダメが20%減り、状態異常にならない。"],
+  ["守護の壁", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。"],
   ["浸透する毒気", "自分の攻撃は状態異常耐性・無効化を無視する。"],
   ["商売封じ", "戦闘開始時、相手は2ターンの間アイテムを使えない。"],
   ["快癒の息吹", "状態異常が治るとHPが最大HPの1/4回復する。"],
   ["大地の恵み", "毎ターン終了時、HPが70回復する。"],
   ["空振りの怒り", "攻撃を回避されると、こうげきが3段階上がる。"],
-  ["絆の守り", "自分以外の味方の能力が1段階上がっているごとに、被ダメが3%減る。"],
+  ["絆の守り", "自分以外の味方の能力が1段階上がっているごとに、ぼうぎょが上がって受けるダメージが3%減る。"],
   ["弱体化の快感", "攻撃で相手の能力を1段階下げるたび、自分のこうげきが1段階上がる。"],
   ["慈愛の心", "味方のHPを回復すると、自分もその半分回復する。"],
   ["恐怖の覚醒", "恐怖状態の間、全能力が3段階上がる。"],
@@ -6930,10 +6931,10 @@ var GENERIC_ABILITY_POOL = [
   ["場に染まらぬ心", "このカードは場の効果による影響を一切受けない。"],
   ["必中の眼", "すべてのカードの攻撃は必ず命中する。"],
   ["不壊の上限", "このカードへのダメージは300を上回らない。その代わり回復は200を上回らない。"],
-  ["最後の意地", "味方で最後のカードになると、与ダメが30%アップし、被ダメが30%ダウンする。"],
+  ["最後の意地", "味方で最後のカードになると、与ダメが30%アップし、ぼうぎょが上がって受けるダメージが30%減る。"],
   ["遅咲きの力", "3ターン目まで、わざの威力が半減する。3ターン目からわざの威力が1.5倍になる。"],
   ["逆転の追い風", "場がリバースになっていると、与ダメが30%アップする。"],
-  ["冥界の加護", "場が冥界になっていると、被ダメが30%ダウンする。"],
+  ["冥界の加護", "場が冥界になっていると、ぼうぎょが上がって受けるダメージが30%減る。"],
   ["道具使いの心得", "このカードに影響するアイテムを使用すると、与ダメが30%アップする。"],
   ["弱体化への報復", "敵カードによって能力を低下させられると、そのカードに100ダメージを与える。"]
 ];
@@ -7013,9 +7014,9 @@ function fallbackSkillDesc(skillName) {
 }
 var FALLBACK_ABILITY_DESCS = [
   "攻撃後に追加で1ダメージを与える。",
-  "味方で最後のカードになると、与ダメが30%アップし、被ダメが30%ダウンする。",
+  "味方で最後のカードになると、与ダメが30%アップし、ぼうぎょが上がって受けるダメージが30%減る。",
   "敵カードが全て健在の間、与ダメが30%アップする。",
-  "場が冥界になっていると、被ダメが30%ダウンする。"
+  "場が冥界になっていると、ぼうぎょが上がって受けるダメージが30%減る。"
 ];
 function ensureCardDescriptions(card) {
   if (card.classId === "item")
