@@ -5057,7 +5057,7 @@ function ProfileSetup({
       aria-label={editing ? "名前とアバターを変更" : "名前とアバターを決める"}
       style={{
         background:
-          "radial-gradient(ellipse 90% 55% at 50% 0%, rgba(56,189,248,0.22), transparent 65%), linear-gradient(180deg, #0b1230 0%, #070b1a 70%)",
+          "radial-gradient(ellipse 90% 55% at 50% 0%, rgba(255,230,150,0.65), transparent 65%), radial-gradient(ellipse 70% 45% at 85% 30%, rgba(110,240,220,0.35), transparent 70%), linear-gradient(180deg, #7ec3ee 0%, #a8dcf2 34%, #cdeedd 68%, #f3e5bd 100%)",
         paddingTop: "calc(var(--shell-top, 0px) + 18px)",
         paddingBottom: "calc(var(--shell-bottom, 0px) + 22px)",
         touchAction: "pan-y",
@@ -5066,12 +5066,12 @@ function ProfileSetup({
       <div className="flex min-h-full w-full max-w-[1680px] flex-col">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="font-dot text-[13px] tracking-[0.3em] text-[#7dd3fc] sm:text-[15px]">
+            <p className="font-dot text-[13px] tracking-[0.3em] text-[#8a5f08] sm:text-[15px]">
               {step === 1 ? "STEP 1 / 2" : "STEP 2 / 2"}
             </p>
             <h2
-              className="font-dot mt-1 text-[32px] leading-tight text-white sm:text-[46px]"
-              style={{ textShadow: "0 3px 0 rgba(0,0,0,0.55), 0 0 18px rgba(56,189,248,0.55)" }}
+              className="font-dot mt-1 text-[32px] leading-tight text-[#4a3200] sm:text-[46px]"
+              style={{ textShadow: "0 2px 0 #fff6dd, 0 4px 0 rgba(185,141,47,0.45), 0 0 18px rgba(255,215,106,0.7)" }}
             >
               {step === 1
                 ? editing
@@ -5079,7 +5079,7 @@ function ProfileSetup({
                   : "きみの名前は？"
                 : "見た目タイプを選ぼう"}
             </h2>
-            <p className="mt-2 text-[15px] text-[#9fb2d8] sm:text-[17px]">
+            <p className="mt-2 text-[15px] font-bold text-[#5a3d05] sm:text-[17px]">
               {step === 1
                 ? "ゲームの中で呼ばれる名前を決めよう。あとから変更もできるよ。"
                 : `${name.trim()} の姿を選ぼう。あとから変更もできるよ。`}
@@ -5090,8 +5090,8 @@ function ProfileSetup({
               type="button"
               onClick={onCancel}
               aria-label="変更をやめる"
-              className="font-dot shrink-0 rounded-full px-4 py-2 text-[13px] text-[#cfe0ff]"
-              style={{ background: "rgba(10,15,34,0.88)", border: "1px solid #26336b" }}
+              className="font-dot shrink-0 rounded-full px-4 py-2 text-[13px] font-bold text-[#5a3d05]"
+              style={{ background: "linear-gradient(180deg,#fffdf2,#ecd9a8)", border: "2px solid #b98d2f", boxShadow: "0 3px 0 rgba(110,79,8,.8)" }}
             >
               ✕ 閉じる
             </button>
@@ -5106,8 +5106,8 @@ function ProfileSetup({
               className="h-[8px] rounded-full transition-all duration-300"
               style={{
                 width: step === s ? 44 : 18,
-                background: step >= s ? "#38bdf8" : "#26336b",
-                boxShadow: step >= s ? "0 0 10px rgba(56,189,248,0.8)" : "none",
+                background: step >= s ? "#e8a91c" : "rgba(185,141,47,0.35)",
+                boxShadow: step >= s ? "0 0 10px rgba(244,201,47,0.9)" : "none",
               }}
             />
           ))}
@@ -5137,7 +5137,7 @@ function ProfileSetup({
             </div>
             <label
               htmlFor="player-name"
-              className="flex items-center gap-2 font-dot text-[17px] tracking-[0.25em] text-[#9adcff] sm:text-[20px]"
+              className="flex items-center gap-2 font-dot text-[17px] tracking-[0.25em] text-[#7a2d12] sm:text-[20px]"
             >
               <span aria-hidden="true" style={{ width: 7, height: 7, background: "#f4c92f", boxShadow: "2px 2px 0 #b8860b" }} />
               名前
@@ -5155,12 +5155,12 @@ function ProfileSetup({
                   if (e.key === "Enter") toAvatarStep();
                 }}
                 placeholder="例：ミライ"
-                className="font-dot min-w-0 flex-1 bg-transparent text-[30px] tracking-[0.08em] text-white outline-none placeholder:text-[#5f7fb8] sm:text-[40px]"
-                style={{ caretColor: "#38bdf8" }}
+                className="font-dot min-w-0 flex-1 bg-transparent text-[30px] tracking-[0.08em] text-[#3a2c08] outline-none placeholder:text-[#9a7b3a] sm:text-[40px]"
+                style={{ caretColor: "#b96f06" }}
               />
-              <span className="shrink-0 text-[14px] text-[#5f7fb8]">{name.trim().length}/12</span>
+              <span className="shrink-0 text-[14px] font-bold text-[#8a6d2f]">{name.trim().length}/12</span>
             </div>
-            {nameError && <p className="mt-3 text-[15px] text-[#f28a8a]">{nameError}</p>}
+            {nameError && <p className="mt-3 text-[15px] font-bold text-[#b3261e]">{nameError}</p>}
             <button
               type="button"
               onClick={toAvatarStep}
@@ -5191,9 +5191,10 @@ function ProfileSetup({
                   onClick={() => setGender(t.id)}
                   className="dot-chip-btn min-h-[56px] flex-1 rounded-2xl font-dot text-[19px] sm:text-[22px]"
                   style={{
-                    background: gender === t.id ? (t.id === "male" ? "#38bdf8" : "#f06292") : "#101736",
-                    color: gender === t.id ? "#0a0f24" : "#7d8db0",
-                    border: "1px solid #26336b",
+                    background: gender === t.id ? (t.id === "male" ? "linear-gradient(180deg,#5ec8e8,#1f7ac0)" : "linear-gradient(180deg,#ff9ec4,#e5488c)") : "linear-gradient(180deg,#fffdf2,#ecd9a8)",
+                    color: gender === t.id ? "#ffffff" : "#6b4d12",
+                    border: "2px solid #b98d2f",
+                    textShadow: gender === t.id ? "0 1.5px 0 rgba(0,0,0,0.35)" : "0 1px 0 #fff",
                   }}
                 >
                   {t.label}・{AVATARS.filter((a) => a.gender === t.id).length}種
@@ -5207,20 +5208,20 @@ function ProfileSetup({
                 className="relative mx-auto w-full max-w-[420px] shrink-0 overflow-hidden rounded-3xl lg:sticky lg:top-0 lg:mx-0 lg:w-[400px] lg:max-w-none xl:w-[460px]"
                 style={{
                   background:
-                    "radial-gradient(ellipse 80% 60% at 50% 88%, rgba(56,189,248,0.28), transparent 70%), linear-gradient(180deg, rgba(18,24,54,0.92), rgba(8,11,28,0.92))",
-                  border: "1.5px solid #3a4a8f",
-                  boxShadow: "0 14px 36px rgba(0,0,0,0.55), inset 0 1px 0 rgba(160,190,255,0.25)",
+                    "radial-gradient(ellipse 80% 60% at 50% 88%, rgba(255,215,106,0.55), transparent 70%), linear-gradient(180deg, rgba(255,253,242,0.96), rgba(246,231,194,0.96))",
+                  border: "2.5px solid #b98d2f",
+                  boxShadow: "0 14px 36px rgba(80,55,0,0.35), inset 0 0 0 2px rgba(255,246,221,0.8), inset 0 1px 0 #fff",
                 }}
               >
                 <div className="absolute left-4 top-3 z-10">
-                  <p className="font-dot text-[12px] tracking-[0.3em] text-[#7dd3fc]">プレイヤー</p>
+                  <p className="font-dot text-[12px] tracking-[0.3em] text-[#8a5f08]">プレイヤー</p>
                   <p
-                    className="font-dot max-w-[320px] truncate text-[32px] leading-tight text-white sm:text-[38px]"
-                    style={{ textShadow: "0 2px 0 rgba(0,0,0,0.6)" }}
+                    className="font-dot max-w-[320px] truncate text-[32px] leading-tight text-[#4a3200] sm:text-[38px]"
+                    style={{ textShadow: "0 2px 0 #fff6dd, 0 3px 0 rgba(185,141,47,0.4)" }}
                   >
                     {name.trim()}
                   </p>
-                  <p className="mt-1 text-[15px] font-bold text-[#ffd76a]">
+                  <p className="mt-1 text-[15px] font-bold text-[#a83226]">
                     {picked ? picked.label : "姿を選んでね"}
                   </p>
                 </div>
@@ -5234,13 +5235,13 @@ function ProfileSetup({
                       style={{ filter: "drop-shadow(0 10px 14px rgba(0,0,0,0.55))" }}
                     />
                   ) : (
-                    <p className="font-dot pb-24 text-[22px] text-[#5f7fb8]">？？？</p>
+                    <p className="font-dot pb-24 text-[22px] text-[#b98d2f]">？？？</p>
                   )}
                 </div>
                 <div
                   aria-hidden="true"
                   className="mx-auto mb-3 h-[14px] w-[55%] rounded-[50%]"
-                  style={{ background: "radial-gradient(ellipse, rgba(56,189,248,0.45), transparent 70%)" }}
+                  style={{ background: "radial-gradient(ellipse, rgba(185,141,47,0.5), transparent 70%)" }}
                 />
               </div>
 
@@ -5259,12 +5260,12 @@ function ProfileSetup({
                       className="relative flex flex-col items-center rounded-2xl px-1 pb-2 pt-2.5 transition-transform duration-150"
                       style={{
                         background: selected
-                          ? "linear-gradient(180deg, rgba(56,189,248,0.34), rgba(16,23,54,0.92))"
-                          : "rgba(16,23,54,0.72)",
-                        border: selected ? "2px solid #ffd76a" : "1.5px solid #26336b",
+                          ? "linear-gradient(180deg, #fff3b0, #ffd76a 60%, #f4b92f)"
+                          : "linear-gradient(180deg, rgba(255,253,242,0.95), rgba(246,231,194,0.95))",
+                        border: selected ? "2.5px solid #b96f06" : "1.5px solid #d8b45a",
                         boxShadow: selected
-                          ? "0 0 16px rgba(255,215,106,0.55), inset 0 1px 0 rgba(255,255,255,0.35)"
-                          : "inset 0 1px 0 rgba(160,190,255,0.14)",
+                          ? "0 0 18px rgba(255,215,106,0.85), 0 6px 14px rgba(80,55,0,0.35), inset 0 1px 0 #fff"
+                          : "0 3px 8px rgba(80,55,0,0.18), inset 0 1px 0 #fff",
                         transform: selected ? "translateY(-3px)" : "none",
                       }}
                     >
@@ -5287,7 +5288,7 @@ function ProfileSetup({
                       />
                       <span
                         className="mt-1.5 flex min-h-[26px] w-full items-start justify-center text-center text-[11px] font-bold leading-tight sm:text-[12.5px]"
-                        style={{ color: selected ? "#ffe95e" : "#9fb2d8" }}
+                        style={{ color: selected ? "#7a2d12" : "#6b4d12" }}
                       >
                         {a.label}
                       </span>
@@ -5297,15 +5298,16 @@ function ProfileSetup({
               </div>
             </div>
 
-            {nameError && <p className="mt-3 text-center text-[15px] text-[#f28a8a]">{nameError}</p>}
+            {nameError && <p className="mt-3 text-center text-[15px] font-bold text-[#b3261e]">{nameError}</p>}
             <div
               className="sticky bottom-0 z-20 mx-auto mt-6 grid w-full max-w-3xl grid-cols-[130px_1fr] gap-3 pb-1 pt-3 sm:grid-cols-[170px_1fr]"
-              style={{ background: "linear-gradient(180deg, transparent, rgba(7,11,26,0.92) 38%)" }}
+              style={{ background: "linear-gradient(180deg, transparent, rgba(243,229,189,0.96) 38%)" }}
             >
               <button
                 type="button"
                 onClick={() => setStep(1)}
-                className="min-h-[68px] rounded-2xl bg-[#1d2c5c] font-dot text-[17px] font-bold text-white sm:text-[19px]"
+                className="min-h-[68px] rounded-2xl font-dot text-[17px] font-bold text-[#5a3d05] sm:text-[19px]"
+                style={{ background: "linear-gradient(180deg,#fffdf2,#ecd9a8)", border: "2px solid #b98d2f", boxShadow: "0 4px 0 rgba(110,79,8,.85), inset 0 2px 0 #fff", textShadow: "0 1px 0 #fff" }}
               >
                 ← 名前へ
               </button>
