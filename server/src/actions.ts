@@ -1637,6 +1637,15 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
 function rowStrengthRarity(row: CardRow): StrengthRarity {
   const fixed = generateFromName(row.name);
   const isFixed = !!fixed.appearance.species;
+  // Same element unification as toCard's elOf (2026-12-17:
+  // referencing toCard's local elOf here threw for every
+  // owned card, so listCards failed and the collection
+  // looked empty — the cards were never deleted).
+  const psychoSpecies = isFixed && isPsychicSpecies(fixed.appearance.species);
+  const elementId =
+    psychoSpecies && (row.elementId === "light" || row.elementId === "normal")
+      ? "psycho"
+      : unifyElementId(row.elementId);
   return strengthRarity({
     species: fixed.appearance.species,
     hp: isFixed ? fixed.hp : remapStoredHp(row.hp, row.rarity),
@@ -1645,7 +1654,7 @@ function rowStrengthRarity(row: CardRow): StrengthRarity {
       name: row.name,
       hp: isFixed ? fixed.hp : remapStoredHp(row.hp, row.rarity),
       atk: row.atk, spd: row.spd, classId: row.classId,
-      elementId: elOf(row.elementId),
+      elementId,
       subElementId: isFixed ? fixed.subElementId : row.subElementId,
     }),
     spd: row.spd,
