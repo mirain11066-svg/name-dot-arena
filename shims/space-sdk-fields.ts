@@ -14,5 +14,10 @@ export function actionFields() {
       name: { maxLength: 16, required: true },
       code: { maxLength: 12 },
     },
+    // nda-aikotoba-fields-v1: あいことば画面が
+    // FIELDS.redeemPassword.password を参照するのに
+    // ここに無く、公開版で描画エラーになって画面が
+    // 出なかった（2026-12-18）。serverのmax(48)と同期。
+    redeemPassword: { password: { maxLength: 48, required: true } },
   };
 }

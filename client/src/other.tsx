@@ -408,7 +408,7 @@ function PasswordView({
         </span>
         <input
           id="password-word"
-          {...FIELDS.redeemPassword.password}
+          {...(FIELDS.redeemPassword?.password ?? { maxLength: 48 })}
           value={word}
           onChange={(e) => setWord(e.target.value)}
           onKeyDown={(e) => {
