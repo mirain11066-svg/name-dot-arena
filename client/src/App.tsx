@@ -2220,12 +2220,13 @@ function CardFilterBar({
       aria-pressed={on}
       aria-label={`${label}で絞り込む`}
       onClick={onClick}
-      className="min-h-[32px] rounded-full px-2.5 font-dot text-[12px]"
+      className="min-h-[32px] rounded-full px-2.5 font-dot text-[12px] transition-transform active:translate-y-[1px]"
       style={{
-        background: on ? (color ?? "#38bdf8") : "#101736",
-        color: on ? "#0a0f24" : "#9fb2d8",
-        border: `1px solid ${on ? (color ?? "#38bdf8") : "#26336b"}`,
-        fontWeight: on ? 800 : 400,
+        background: on ? `linear-gradient(180deg,#fff8,transparent 55%), ${color ?? "#f4c92f"}` : "linear-gradient(180deg,#fffdf2,#ffedb8)",
+        color: on ? "#2a1c00" : "#6b4d12",
+        border: `1.5px solid ${on ? "#8a5a00" : "#b98d2f"}`,
+        boxShadow: on ? "0 2px 0 #6e4f08, 0 0 10px rgba(244,201,47,.55)" : "0 2px 0 rgba(110,79,8,.45)",
+        fontWeight: on ? 900 : 700,
       }}
     >
       {label}
@@ -2242,7 +2243,7 @@ function CardFilterBar({
     { id: "wins", label: "勝利数" },
   ];
   return (
-    <div className="mb-3">
+    <div className="card-filter-bar mb-3">
       <div className="flex gap-2">
         <input
           type="search"
@@ -2250,8 +2251,8 @@ function CardFilterBar({
           onChange={(e) => onChange({ ...value, query: e.target.value })}
           placeholder="名前・二つ名・技・アビリティで検索"
           aria-label="カードを検索"
-          className="min-h-[42px] min-w-0 flex-1 rounded-xl px-3 text-[14px] text-white placeholder:text-[#5f7099]"
-          style={{ background: "#101736", border: "1px solid #26336b" }}
+          className="min-h-[42px] min-w-0 flex-1 rounded-xl px-3 text-[14px] font-bold text-[#3a2c08] placeholder:text-[#9a7b3a]"
+          style={{ background: "radial-gradient(rgba(185,141,47,0.12) 1.5px, transparent 1.7px) 0 0 / 12px 12px, linear-gradient(#fffdf2,#fff6dd)", border: "2px solid #b98d2f", boxShadow: "inset 0 2px 6px rgba(138,106,36,0.22), 0 2px 0 rgba(110,79,8,.45)", caretColor: "#b96f06" }}
         />
         <button
           type="button"
@@ -2260,9 +2261,11 @@ function CardFilterBar({
           onClick={() => setOpen((o) => !o)}
           className="min-h-[42px] shrink-0 rounded-xl px-3 font-dot text-[13px]"
           style={{
-            background: active ? "#f4c92f" : "#101736",
-            color: active ? "#2a1c00" : "#9fb2d8",
-            border: `1px solid ${active ? "#f4c92f" : "#26336b"}`,
+            background: active ? "linear-gradient(180deg,#ffe98a,#f4c92f)" : "linear-gradient(180deg,#fffdf2,#ffedb8)",
+            color: active ? "#2a1c00" : "#6b4d12",
+            border: `2px solid ${active ? "#8a5a00" : "#b98d2f"}`,
+            boxShadow: "0 3px 0 #6e4f08, 0 6px 14px rgba(110,79,8,.25)",
+            fontWeight: 900,
           }}
         >
           絞り込み{active ? ` ${active}` : ""} {open ? "▴" : "▾"}
@@ -2271,24 +2274,24 @@ function CardFilterBar({
       {open && (
         <div
           className="mt-2 rounded-2xl p-3"
-          style={{ background: "rgba(10,15,34,0.92)", border: "1px solid #26336b" }}
+          style={{ background: "radial-gradient(rgba(185,141,47,0.13) 1.5px, transparent 1.7px) 0 0 / 12px 12px, linear-gradient(180deg,#fffdf2,#fff3cf)", border: "2px solid #b98d2f", boxShadow: "0 4px 0 #6e4f08, 0 12px 26px rgba(110,79,8,.28), inset 0 1.5px 0 #fff" }}
         >
-          <p className="font-dot text-[12px] text-[#7d8db0]">並び替え（{resultCount}枚表示中）</p>
+          <p className="font-dot text-[12px] text-[#7a5a10] font-black">並び替え（{resultCount}枚表示中）</p>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             {sortOptions.map((o) =>
-              chip(o.label, value.sort === o.id, () => onChange({ ...value, sort: o.id }), "#7ac7ff"),
+              chip(o.label, value.sort === o.id, () => onChange({ ...value, sort: o.id }), "#f4c92f"),
             )}
             <button
               type="button"
               aria-label={value.dir === -1 ? "降順。押すと昇順" : "昇順。押すと降順"}
               onClick={() => onChange({ ...value, dir: value.dir === -1 ? 1 : -1 })}
               className="min-h-[32px] rounded-full px-2.5 font-dot text-[12px] font-bold"
-              style={{ background: "#1d2c5c", color: "#cfe0ff", border: "1px solid #38bdf8" }}
+              style={{ background: "linear-gradient(180deg,#ffe98a,#f4c92f)", color: "#2a1c00", border: "1.5px solid #8a5a00", boxShadow: "0 2px 0 #6e4f08" }}
             >
               {value.dir === -1 ? "降順 ↓" : "昇順 ↑"}
             </button>
           </div>
-          <p className="mt-3 font-dot text-[12px] text-[#7d8db0]">レアリティ</p>
+          <p className="mt-3 font-dot text-[12px] text-[#7a5a10] font-black">レアリティ</p>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             {rarities.map((r) =>
               chip(RARITY_LABEL[r] ?? r, value.rarities.includes(r), () =>
@@ -2297,7 +2300,7 @@ function CardFilterBar({
               ),
             )}
           </div>
-          <p className="mt-3 font-dot text-[12px] text-[#7d8db0]">属性（メイン・サブ）</p>
+          <p className="mt-3 font-dot text-[12px] text-[#7a5a10] font-black">属性（メイン・サブ）</p>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             {elements.map((el) =>
               chip(ELEMENT_NAMES[el] ?? el, value.elements.includes(el), () =>
@@ -2306,7 +2309,7 @@ function CardFilterBar({
               ),
             )}
           </div>
-          <p className="mt-3 font-dot text-[12px] text-[#7d8db0]">種類</p>
+          <p className="mt-3 font-dot text-[12px] text-[#7a5a10] font-black">種類</p>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             {classes.map((cl) =>
               chip(CLASS_NAMES[cl] ?? cl, value.classes.includes(cl), () =>
@@ -2314,7 +2317,7 @@ function CardFilterBar({
               ),
             )}
           </div>
-          <p className="mt-3 font-dot text-[12px] text-[#7d8db0]">特徴</p>
+          <p className="mt-3 font-dot text-[12px] text-[#7a5a10] font-black">特徴</p>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             {chip("回復・蘇生持ち", value.healOnly, () => onChange({ ...value, healOnly: !value.healOnly }), "#b5e048")}
             {chip("全体技持ち", value.allTargetOnly, () => onChange({ ...value, allTargetOnly: !value.allTargetOnly }), "#f49ac1")}
@@ -2324,8 +2327,8 @@ function CardFilterBar({
             <button
               type="button"
               onClick={() => onChange({ ...EMPTY_FILTER, sort: value.sort, dir: value.dir })}
-              className="mt-3 min-h-[36px] w-full rounded-xl font-dot text-[13px] font-bold text-white"
-              style={{ background: "#1d2c5c", border: "1px solid #26336b" }}
+              className="mt-3 min-h-[36px] w-full rounded-xl font-dot text-[13px] font-black text-[#5a3d05] active:translate-y-[1px]"
+              style={{ background: "linear-gradient(180deg,#fffdf2,#ffe9b0)", border: "2px solid #b98d2f", boxShadow: "0 3px 0 #6e4f08" }}
             >
               絞り込みをリセット
             </button>

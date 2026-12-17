@@ -6683,3 +6683,18 @@ button:focus-visible, input:focus-visible, [role="radio"]:focus-visible {
 .shop-screen button:focus-visible {
   outline: 3px solid #e8a91c; outline-offset: 2px;
 }
+
+/* ===== カード絞り込みバーを羊皮紙化 (2026-12-17) =====
+   Filter chips/search/panel were navy on the bright sky.
+   Colours live in App.tsx; this adds the gold focus ring. */
+.card-filter-bar input:focus {
+  outline: none;
+  border-color: #e8a91c !important;
+  box-shadow: 0 0 0 2px rgba(232,169,28,.4), 0 0 18px rgba(255,215,106,.6), inset 0 2px 6px rgba(138,106,36,.18) !important;
+}
+.card-filter-bar button:focus-visible {
+  outline: 3px solid #e8a91c; outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-filter-bar button { transition: none !important; }
+}
