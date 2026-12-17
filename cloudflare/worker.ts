@@ -204,6 +204,20 @@ const SHARED_DDL = [
   // Art bytes when the R2 binding is absent (R2 not enabled
   // yet). Base64 text; one canonical picture per name keeps
   // this small. Ignored once ART is bound.
+  `CREATE TABLE IF NOT EXISTS friend_players (
+    user_id TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL,
+    avatar_id TEXT, updated_at INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS friendships (
+    from_id TEXT NOT NULL, to_id TEXT NOT NULL,
+    status TEXT NOT NULL,
+    created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL,
+    PRIMARY KEY (from_id, to_id))`,
+  `CREATE TABLE IF NOT EXISTS friend_gifts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+    from_id TEXT NOT NULL, to_id TEXT NOT NULL,
+    day_key TEXT NOT NULL, claimed INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL)`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS friend_gifts_daily ON friend_gifts (from_id, to_id, day_key)`,
   `CREATE TABLE IF NOT EXISTS blob_store (
     key TEXT PRIMARY KEY NOT NULL, content_type TEXT NOT NULL,
     data_b64 TEXT NOT NULL, updated_at INTEGER NOT NULL)`,

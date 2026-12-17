@@ -180,7 +180,7 @@ function SettingsView({
       >
         <h3 className="font-dot text-[16px] text-[#7a5200]">チュートリアル</h3>
         <p className="mt-1 text-[12px] leading-relaxed text-[#6b4d12]">
-          ガチャと戦闘のやり方を、実際に操作しながら見直せるよ。
+          実際の画面で、ガイドつきで見直せるよ。光る場所だけ触れるよ。
         </p>
         <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
           <button
@@ -616,17 +616,17 @@ function TutorialView({
       <BackButton onClick={onBack} />
       <h2 className="font-dot other-heading mt-3">チュートリアル</h2>
       <p className="mt-1 text-[13px] leading-relaxed text-[#6b4d12]">
-        実際に操作しながら、ガチャと戦闘のやり方を覚えられるよ。何度でも見直せるよ。
+        実際のガチャ・バトル画面で、ガイドつきで覚えられるよ。何度でも見直せるよ。
       </p>
       <div className="mt-3 flex flex-col gap-2">
         <SectionButton
           label={`ガチャチュートリアル（${markLabel(state.summon)}）`}
-          sub="名前入力 → ガチャ → カード入手まで実際にやる"
+          sub="実画面で名前入力 → チケット → ダイヤル → 入手"
           onClick={() => onTutorial("summon")}
         />
         <SectionButton
           label={`戦闘チュートリアル（${markLabel(state.battle)}）`}
-          sub="デッキ選択 → わざ選択 → 狙い → 攻撃・勝利まで練習バトル"
+          sub="実画面でCPU対戦 → デッキ → わざ選択 → 1ラウンド"
           onClick={() => onTutorial("battle")}
         />
       </div>

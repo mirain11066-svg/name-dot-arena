@@ -3126,6 +3126,75 @@ const missionItemSchema = z.object({
   done: z.boolean(), claimed: z.boolean(), claimable: z.boolean(),
 });
 
+// ---- フレンド (nda-friend-v1, 2026-12-18) ----
+// バトル画面上部のフレンドアイコンから、フレンド確認・
+// ID/QR検索で申請・毎日1回ギフト（ガチャチケ1枚+100CP）。
+const friendViewSchema = z.object({
+  userId: z.string(),
+  name: z.string(),
+  avatarId: z.string().nullable(),
+  giftSentToday: z.boolean(),
+});
+function normalizeFriendId(raw: string): string {
+  const t = raw.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const body = t.startsWith("NDA") ? t.slice(3) : t;
+  return body.length === 8 ? `NDA-${body.slice(0, 4)}-${body.slice(4)}` : raw.trim().toUpperCase();
+}
+async function registerFriendPlayer(ctx: Ctx) {
+  const prof = await ensureProfile(ctx);
+  const db = ctx.db<typeof schema>();
+  const name = prof.playerName ?? "プレイヤー";
+  const existing = await db.select().from(schema.friendPlayers)
+    .where(eq(schema.friendPlayers.userId, prof.userId!)).limit(1);
+  if (existing[0]) {
+    await db.update(schema.friendPlayers)
+      .set({ name, avatarId: prof.avatarId, updatedAt: new Date() })
+      .where(eq(schema.friendPlayers.userId, prof.userId!));
+  } else {
+    await db.insert(schema.friendPlayers)
+      .values({ userId: prof.userId!, name, avatarId: prof.avatarId });
+  }
+  return prof;
+}
+async function friendState(ctx: Ctx) {
+  const prof = await registerFriendPlayer(ctx);
+  const me = prof.userId!;
+  const db = ctx.db<typeof schema>();
+  const rows = await db.select().from(schema.friendships);
+  const mine = rows.filter((r) => r.fromId === me || r.toId === me);
+  const players = await db.select().from(schema.friendPlayers);
+  const byId = new Map(players.map((p) => [p.userId, p]));
+  const dayKey = String(jstDayStart());
+  const gifts = await db.select().from(schema.friendGifts)
+    .where(eq(schema.friendGifts.fromId, me));
+  const sentToday = new Set(gifts.filter((g) => g.dayKey === dayKey).map((g) => g.toId));
+  const inbox = await db.select().from(schema.friendGifts)
+    .where(eq(schema.friendGifts.toId, me));
+  const view = (id: string) => ({
+    userId: id,
+    name: byId.get(id)?.name ?? "プレイヤー",
+    avatarId: byId.get(id)?.avatarId ?? null,
+    giftSentToday: sentToday.has(id),
+  });
+  const other = (r: (typeof mine)[number]) => (r.fromId === me ? r.toId : r.fromId);
+  return {
+    myId: me,
+    myName: prof.playerName ?? "プレイヤー",
+    myAvatarId: prof.avatarId,
+    friends: mine.filter((r) => r.status === "accepted").map((r) => view(other(r))),
+    incoming: mine.filter((r) => r.status === "pending" && r.toId === me).map((r) => view(r.fromId)),
+    outgoing: mine.filter((r) => r.status === "pending" && r.fromId === me).map((r) => view(r.toId)),
+    giftInbox: inbox.filter((g) => !g.claimed).length,
+  };
+}
+const friendStateSchema = z.object({
+  myId: z.string(), myName: z.string(), myAvatarId: z.string().nullable(),
+  friends: z.array(friendViewSchema),
+  incoming: z.array(friendViewSchema),
+  outgoing: z.array(friendViewSchema),
+  giftInbox: z.number(),
+});
+
 export const Actions = {
   ...onlineActions,
   getProfile: defineAction({
@@ -3141,6 +3210,126 @@ export const Actions = {
         .select({ n: sql<number>`count(*)` })
         .from(schema.cards);
       return profileView(prof, count[0]?.n ?? 0);
+    },
+  }),
+
+
+  listFriends: defineAction({
+    description: "フレンド一覧・申請中・受信申請・未受取ギフト数（nda-friend-v1）。",
+    request: z.object({}),
+    response: friendStateSchema,
+    async handler(ctx) { return friendState(ctx); },
+  }),
+
+  searchFriend: defineAction({
+    description: "ID（NDA-XXXX-XXXX）でプレイヤーを検索する（nda-friend-v1）。",
+    request: z.object({ userId: z.string().min(4).max(64) }),
+    response: z.object({ found: z.boolean(), player: friendViewSchema.nullable() }),
+    async handler(ctx, args) {
+      const prof = await registerFriendPlayer(ctx);
+      const id = normalizeFriendId(args.userId);
+      if (id === prof.userId) throw new Error("自分のIDだよ");
+      const db = ctx.db<typeof schema>();
+      const rows = await db.select().from(schema.friendPlayers)
+        .where(eq(schema.friendPlayers.userId, id)).limit(1);
+      if (!rows[0]) return { found: false, player: null };
+      return { found: true, player: { userId: rows[0].userId, name: rows[0].name, avatarId: rows[0].avatarId, giftSentToday: false } };
+    },
+  }),
+
+  requestFriend: defineAction({
+    description: "ID検索・QRからフレンド申請する（nda-friend-v1）。相手からも申請中なら成立。",
+    request: z.object({ userId: z.string().min(4).max(64) }),
+    response: friendStateSchema,
+    async handler(ctx, args) {
+      const prof = await registerFriendPlayer(ctx);
+      const me = prof.userId!;
+      const id = normalizeFriendId(args.userId);
+      if (id === me) throw new Error("自分のIDだよ");
+      const db = ctx.db<typeof schema>();
+      const target = await db.select().from(schema.friendPlayers)
+        .where(eq(schema.friendPlayers.userId, id)).limit(1);
+      if (!target[0]) throw new Error("そのIDのプレイヤーが見つからない");
+      const rows = await db.select().from(schema.friendships);
+      const mine = rows.find((r) => r.fromId === me && r.toId === id);
+      const theirs = rows.find((r) => r.fromId === id && r.toId === me);
+      if (mine?.status === "accepted" || theirs?.status === "accepted")
+        throw new Error("もうフレンドだよ");
+      if (theirs?.status === "pending") {
+        await db.update(schema.friendships).set({ status: "accepted", updatedAt: new Date() })
+          .where(and(eq(schema.friendships.fromId, id), eq(schema.friendships.toId, me)));
+      } else if (!mine) {
+        await db.insert(schema.friendships).values({ fromId: me, toId: id, status: "pending" });
+      }
+      ctx.invalidateQueries();
+      return friendState(ctx);
+    },
+  }),
+
+  respondFriend: defineAction({
+    description: "フレンド申請を承認/拒否する（nda-friend-v1）。",
+    request: z.object({ userId: z.string(), accept: z.boolean() }),
+    response: friendStateSchema,
+    async handler(ctx, args) {
+      const prof = await registerFriendPlayer(ctx);
+      const me = prof.userId!;
+      const id = normalizeFriendId(args.userId);
+      const db = ctx.db<typeof schema>();
+      if (args.accept) {
+        await db.update(schema.friendships).set({ status: "accepted", updatedAt: new Date() })
+          .where(and(eq(schema.friendships.fromId, id), eq(schema.friendships.toId, me)));
+      } else {
+        await db.delete(schema.friendships)
+          .where(and(eq(schema.friendships.fromId, id), eq(schema.friendships.toId, me)));
+      }
+      ctx.invalidateQueries();
+      return friendState(ctx);
+    },
+  }),
+
+  sendFriendGift: defineAction({
+    description: "フレンドへ毎日1回ギフト（ガチャチケ1枚+100CP）を送る（nda-friend-v1）。",
+    request: z.object({ userId: z.string() }),
+    response: friendStateSchema,
+    async handler(ctx, args) {
+      const prof = await registerFriendPlayer(ctx);
+      const me = prof.userId!;
+      const id = normalizeFriendId(args.userId);
+      const db = ctx.db<typeof schema>();
+      const rows = await db.select().from(schema.friendships);
+      const isFriend = rows.some((r) => r.status === "accepted" &&
+        ((r.fromId === me && r.toId === id) || (r.fromId === id && r.toId === me)));
+      if (!isFriend) throw new Error("フレンドじゃないよ");
+      const dayKey = String(jstDayStart());
+      const sent = await db.select().from(schema.friendGifts)
+        .where(and(eq(schema.friendGifts.fromId, me), eq(schema.friendGifts.toId, id), eq(schema.friendGifts.dayKey, dayKey)));
+      if (sent[0]) throw new Error("今日はもう送ったよ");
+      await db.insert(schema.friendGifts).values({ fromId: me, toId: id, dayKey });
+      ctx.invalidateQueries();
+      return friendState(ctx);
+    },
+  }),
+
+  claimFriendGifts: defineAction({
+    description: "届いたフレンドギフトを全部受け取る（1件=ガチャチケ1枚+100CP、nda-friend-v1）。",
+    request: z.object({}),
+    response: z.object({ claimed: z.number(), ticketsGained: z.number(), cpGained: z.number() }),
+    async handler(ctx) {
+      const prof = await registerFriendPlayer(ctx);
+      const db = ctx.db<typeof schema>();
+      const inbox = (await db.select().from(schema.friendGifts)
+        .where(eq(schema.friendGifts.toId, prof.userId!))).filter((g) => !g.claimed);
+      if (!inbox.length) return { claimed: 0, ticketsGained: 0, cpGained: 0 };
+      for (const g of inbox) {
+        await db.update(schema.friendGifts).set({ claimed: 1 })
+          .where(eq(schema.friendGifts.id, g.id));
+      }
+      const s = settleEnergy(prof);
+      await db.update(schema.profile)
+        .set({ coins: prof.coins + inbox.length * 100, summonEnergy: s.energy + inbox.length, summonEnergyAt: s.anchor })
+        .where(eq(schema.profile.id, prof.id));
+      ctx.invalidateQueries();
+      return { claimed: inbox.length, ticketsGained: inbox.length, cpGained: inbox.length * 100 };
     },
   }),
 

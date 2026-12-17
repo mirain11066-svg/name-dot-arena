@@ -823,6 +823,8 @@ for (const name of [
   "onlinePublishState", "onlineSubmitRound", "onlinePublishRound",
   "onlinePublishStream", "onlinePublishEvent",
   "onlineSurrender", "onlineClaimTimeout",
+  "listFriends", "searchFriend", "requestFriend",
+  "respondFriend", "sendFriendGift", "claimFriendGifts",
 ]) {
   localActions[name] = async () => {
     throw new Error(ONLINE_ERROR);

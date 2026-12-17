@@ -245,3 +245,42 @@ export const scoreAttack = sqliteTable("score_attack", {
     .notNull()
     .$defaultFn(() => new Date()),
 });
+
+// ---- フレンド (2026-12-18) ----
+// Shared tables: a public registry keyed by the permanent
+// user ID (NDA-XXXX-XXXX) so ID / QR search can find a
+// player, directed friend requests, and a daily gift inbox
+// (ガチャチケット1枚 + 100CP, once per friend per JST day;
+// the recipient claims from the inbox, which credits their
+// own per-device profile).
+export const friendPlayers = sqliteTable("friend_players", {
+  userId: text("user_id").primaryKey(),
+  name: text("name").notNull(),
+  avatarId: text("avatar_id"),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+});
+
+export const friendships = sqliteTable("friendships", {
+  fromId: text("from_id").notNull(),
+  toId: text("to_id").notNull(),
+  status: text("status", { enum: ["pending", "accepted"] }).notNull(),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+});
+
+export const friendGifts = sqliteTable("friend_gifts", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  fromId: text("from_id").notNull(),
+  toId: text("to_id").notNull(),
+  dayKey: text("day_key").notNull(),
+  claimed: integer("claimed").notNull().default(0),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+});

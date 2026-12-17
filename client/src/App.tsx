@@ -16,6 +16,7 @@ loadAllStoredArt,
 } from "./real-art";
 import { OtherView } from "./other";
 import { MissionsView } from "./missions";
+import { FriendsView } from "./friends";
 import {
 TutorialOverlay,
 TutorialWelcome,
@@ -5615,13 +5616,23 @@ export function App() {
   // on the battle tab's mode/deployment screens too and
   // yields only once the fight itself starts.
   const [battleActive, setBattleActive] = useState(false);
-  // チュートリアル (2026-12-16): first launch guides the
-  // player through summoning and battling hands-on; both
-  // stay replayable from その他 / 設定. Progress is kept
-  // on this device (tutorial.tsx), never in player data.
+  // 新チュートリアル (nda-tutorial-v2, 2026-12-18): 旧
+  // チュートリアルは完全削除。実際のガチャ/バトル画面に
+  // ガイドを重ね、対象だけ操作できる。記録はこの端末のみ。
   const [tutorialKind, setTutorialKind] = useState<TutorialKind | null>(null);
   const [tutorialWelcome, setTutorialWelcome] = useState(false);
   const tutorialCheckedRef = useRef(false);
+  const startTutorial = (kind: TutorialKind) => {
+    if (kind === "summon") {
+      setTab("summon");
+    } else {
+      setBattleEntry({ mode: null, nonce: Date.now() });
+      setBattleDeck(null);
+      setBattleCardId(null);
+      setTab("battle");
+    }
+    setTutorialKind(kind);
+  };
   const [profileEditing, setProfileEditing] = useState(false);
   const [titleState, setTitleState] = useState<"show" | "leaving" | "gone">("show");
   const [titleBlackout, setTitleBlackout] = useState(false);
@@ -5942,7 +5953,7 @@ export function App() {
               { label: "メール", badge: mailBadge, art: iconMail, go: () => setTab("other") },
               { label: "プレゼント", badge: 0, art: iconGift, go: () => setTab("other") },
               { label: "ミッション", badge: missionBadge, art: iconScroll, go: () => setTab("mission") },
-              { label: "フレンド", badge: 0, art: iconFriend, go: () => setTab("other") },
+              { label: "フレンド", badge: 0, art: iconFriend, go: () => setTab("friend") },
               { label: "設定", badge: 0, art: iconGear, go: () => setTab("other") },
             ].map((b) => (
               <button
@@ -6017,7 +6028,7 @@ export function App() {
             key={battleEntry.nonce}
             initialMode={battleEntry.mode === "score" ? null : battleEntry.mode}
             initialScoreAttack={battleEntry.mode === "score"}
-            onGoFriend={() => setTab("other")}
+            onGoFriend={() => setTab("friend")}
             friendBadge={mailBadge}
             cards={cards}
             initialCardId={battleCardId}
@@ -6028,7 +6039,8 @@ export function App() {
         )}
         {tab === "shop" && <ShopView cards={cards} />}
         {tab === "mission" && <MissionsView onOther={() => setTab("other")} />}
-        {tab === "other" && <OtherView onTutorial={(kind) => setTutorialKind(kind)} onMission={() => setTab("mission")} />}
+        {tab === "friend" && <FriendsView />}
+        {tab === "other" && <OtherView onTutorial={startTutorial} onMission={() => setTab("mission")} />}
         {/* The debug reset lives below the other tabs only: on
             the summon tab it would push the one-screen summon
             layout into scrolling. It stays reachable from
@@ -6076,7 +6088,7 @@ export function App() {
           onStart={(kind) => {
             markTutorialWelcomed();
             setTutorialWelcome(false);
-            setTutorialKind(kind);
+            startTutorial(kind);
           }}
           onSkip={() => {
             markTutorialWelcomed();
@@ -6092,13 +6104,15 @@ export function App() {
           playerName={playerName}
           summonEnergy={profile.data?.summonEnergy ?? 50}
           onClose={() => setTutorialKind(null)}
-          onStart={(kind) => setTutorialKind(kind)}
+          onStart={startTutorial}
           onGoSummon={() => {
             setTutorialKind(null);
             setTab("summon");
           }}
           onGoBattle={() => {
-            setTutorialKind(null);
+            setBattleEntry({ mode: null, nonce: Date.now() });
+            setBattleDeck(null);
+            setBattleCardId(null);
             setTab("battle");
           }}
         />
