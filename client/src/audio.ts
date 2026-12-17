@@ -231,7 +231,9 @@ export function evictAudioBuffer(url: string): void {
 // at the saved offset).
 export class LoopPlayer {
   private source: AudioBufferSourceNode | null = null;
+  private gainNode: GainNode | null = null;
   private element: HTMLAudioElement | null = null;
+  private elementFade: number | null = null;
   private offset = 0;
   private startedAt = 0;
   private generation = 0;
@@ -290,10 +292,47 @@ export class LoopPlayer {
     this.generation += 1;
     pendingPlayers.delete(this);
     if (this.source && sharedCtx) {
-      this.offset += sharedCtx.currentTime - this.startedAt;
+      // startedAtは開始オフセット分だけ過去にずらしてあるので、
+      // 現在位置は差分そのもの（足すと再開位置が跳ぶ）。
+      this.offset = sharedCtx.currentTime - this.startedAt;
+      // BGMフェードアウト: 画面切替で曲がブツッと切れる
+      // 違和感を消す。古いソースは短くフェードして止め、
+      // すぐ次の曲が始まれば自然なクロスフェードになる。
+      const source = this.source;
+      const gain = this.gainNode;
+      this.source = null;
+      this.gainNode = null;
+      source.onended = null;
+      const t = sharedCtx.currentTime;
+      try {
+        if (gain) {
+          gain.gain.cancelScheduledValues(t);
+          gain.gain.setValueAtTime(gain.gain.value, t);
+          gain.gain.linearRampToValueAtTime(0, t + 0.28);
+        }
+        source.stop(t + 0.3);
+      } catch {
+        // Already stopped.
+      }
+    } else {
+      this.stopSource();
     }
-    this.stopSource();
-    this.element?.pause();
+    if (this.element && !this.element.paused) {
+      const element = this.element;
+      if (this.elementFade !== null) window.clearInterval(this.elementFade);
+      const startVolume = element.volume;
+      let step = 0;
+      this.elementFade = window.setInterval(() => {
+        step += 1;
+        element.volume = Math.max(0, startVolume * (1 - step / 6));
+        if (step >= 6) {
+          if (this.elementFade !== null) window.clearInterval(this.elementFade);
+          this.elementFade = null;
+          if (!this.wanted) element.pause();
+          this.applyElementVolume();
+        }
+      }, 45);
+    }
     this.playing = false;
   }
 
@@ -314,7 +353,12 @@ export class LoopPlayer {
     source.buffer = buffer;
     source.loop = this.loop;
     const gain = ctx.createGain();
-    gain.gain.value = this.volume;
+    // BGMフェードイン: 曲の頭が急に鳴り出さないよう
+    // 0.6秒かけて本来の音量まで上げる。
+    const fadeStart = ctx.currentTime;
+    gain.gain.setValueAtTime(0, fadeStart);
+    gain.gain.linearRampToValueAtTime(this.volume, fadeStart + 0.6);
+    this.gainNode = gain;
     source.connect(gain);
     // Through the music bus: 設定のマスター／音楽音量が効く。
     ensureBuses(ctx);
@@ -322,6 +366,7 @@ export class LoopPlayer {
     source.onended = () => {
       if (this.source !== source) return;
       this.source = null;
+      this.gainNode = null;
       this.playing = false;
       this.offset = 0;
       if (!this.loop) {
@@ -359,12 +404,35 @@ export class LoopPlayer {
           }
         });
       }
+      if (this.elementFade !== null) {
+        window.clearInterval(this.elementFade);
+        this.elementFade = null;
+      }
       this.element.muted = false;
+      // Element fallbackもフェードイン（音量0から本来の音量へ）。
+      this.element.volume = 0;
       void this.element
         .play()
         .then(() => {
           this.playing = true;
           pendingPlayers.delete(this);
+          const element = this.element;
+          if (!element) return;
+          const target = Math.min(
+            1,
+            Math.max(0, this.volume * soundSettings.master * soundSettings.music),
+          );
+          let step = 0;
+          if (this.elementFade !== null) window.clearInterval(this.elementFade);
+          this.elementFade = window.setInterval(() => {
+            step += 1;
+            if (this.wanted) element.volume = target * Math.min(1, step / 12);
+            if (step >= 12) {
+              if (this.elementFade !== null) window.clearInterval(this.elementFade);
+              this.elementFade = null;
+              this.applyElementVolume();
+            }
+          }, 50);
         })
         .catch(() => {
           this.playing = false;
@@ -379,6 +447,7 @@ export class LoopPlayer {
     if (this.source) {
       const source = this.source;
       this.source = null;
+      this.gainNode = null;
       source.onended = null;
       try {
         source.stop();
