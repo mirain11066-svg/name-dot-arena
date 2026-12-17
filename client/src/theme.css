@@ -8720,81 +8720,10 @@ button { touch-action: manipulation; }
   outline-offset: 2px;
 }
 
-/* nda-prebattle-art-v1 バトル前画面を生成ドット絵素材で一新
-   (2026-12-17): ブラウザ描画のグラデーション/枠を、生成した
-   羊皮紙パネル・翼つき開始プレート・木枠デッキ台座・青エナメル
-   タブに置換。文字はUIテキストのまま素材の上に載せる。 */
-.prebattle-panel, .rank-panel:not(.rank-start-btn), .online-mode-panel {
-  border: 24px solid transparent !important;
-  border-image: var(--ui-prebattle-panel) 100 fill / 24px stretch !important;
-  background: none !important;
-  border-radius: 0 !important;
-  box-shadow: 0 12px 28px rgba(60,35,0,.38) !important;
-  color: #3a2c08 !important;
-}
-.prebattle-panel .prebattle-panel-head { margin: -6px -4px 2px; }
-.prebattle-panel p, .online-mode-panel p { color: #4a3200 !important; text-shadow: none !important; }
-.prebattle-panel .prebattle-stat-row { color: #4a3200 !important; }
-.prebattle-message {
-  background: var(--ui-prebattle-deckrow) center / 100% 100% no-repeat !important;
-  border: none !important; border-radius: 0 !important;
-  color: #4a3200 !important; text-shadow: none !important;
-  padding: 20px 52px !important; box-shadow: 0 8px 20px rgba(60,35,0,.32) !important;
-}
-.deck-start-btn, .rank-start-btn {
-  background: var(--ui-prebattle-start) center / 100% 100% no-repeat !important;
-  border: none !important; border-radius: 0 !important;
-  min-height: 74px !important; padding: 12px 96px !important;
-  color: #fff6dd !important;
-  text-shadow: 0 2px 0 rgba(90,0,10,.85), 0 0 14px rgba(255,190,80,.55) !important;
-  box-shadow: none !important; filter: drop-shadow(0 8px 14px rgba(90,20,0,.45));
-}
-.deck-start-btn:active:not(:disabled), .rank-start-btn:active {
-  transform: translateY(3px) scale(.985) !important; filter: brightness(.85) drop-shadow(0 4px 8px rgba(90,20,0,.45));
-}
-.deck-start-btn:disabled { filter: grayscale(.65) brightness(.8) drop-shadow(0 4px 8px rgba(60,35,0,.35)); }
-.omakase-btn, .prebattle [role="tablist"] button {
-  background: var(--ui-prebattle-tab) center / 100% 100% no-repeat !important;
-  border: none !important; border-radius: 0 !important;
-  min-height: 56px !important; padding: 10px 54px !important;
-  color: #fff !important;
-  text-shadow: 0 2px 0 rgba(0,50,110,.8) !important;
-  box-shadow: none !important; filter: drop-shadow(0 6px 10px rgba(0,40,90,.4));
-}
-.prebattle [role="tablist"] button[aria-selected="false"] { filter: grayscale(.55) brightness(.78) drop-shadow(0 4px 8px rgba(0,40,90,.35)); }
-.omakase-btn:active:not(:disabled), .prebattle [role="tablist"] button:active {
-  transform: translateY(3px) scale(.985) !important; filter: brightness(.85) drop-shadow(0 3px 6px rgba(0,40,90,.4));
-}
-.deck-list-grid > button {
-  background: var(--ui-prebattle-deckrow) center / 100% 100% no-repeat !important;
-  border: none !important; border-radius: 0 !important;
-  padding: 22px 40px 22px 48px !important;
-  box-shadow: none !important; filter: drop-shadow(0 7px 12px rgba(60,35,0,.35));
-}
-.deck-list-grid > button:active { filter: brightness(.92) drop-shadow(0 3px 6px rgba(60,35,0,.35)); }
-.deck-list-grid > button span { color: #4a3200 !important; text-shadow: none !important; }
-.deck-list-grid > button .text-\[\#f4c92f\] { color: #a83226 !important; }
-.deck-party-row > div {
-  background: var(--ui-prebattle-deckrow) center / 100% 100% no-repeat !important;
-  border: none !important; border-radius: 0 !important; color: #7a5a10 !important;
-}
-.deck-party-row > div span { color: #a87b14 !important; }
-.online-mode-panel input, .online-mode-panel span {
-  background: rgba(255,253,242,.92) !important; color: #4a3200 !important;
-  border: 2px solid #b98d2f !important;
-}
-.prebattle-rank-circle {
-  background: var(--ui-prebattle-tab) center / 100% 100% no-repeat !important;
-  border: none !important; border-radius: 0 !important;
-  color: #fff6dd !important; text-shadow: 0 2px 0 rgba(0,50,110,.8);
-  box-shadow: none !important; filter: drop-shadow(0 7px 12px rgba(0,40,90,.4));
-}
-@media (max-width: 640px) {
-  .prebattle-panel, .rank-panel:not(.rank-start-btn), .online-mode-panel {
-    border-width: 17px !important; border-image-width: 17px !important;
-  }
-  .deck-start-btn, .rank-start-btn { min-height: 64px !important; padding: 10px 72px !important; }
-  .omakase-btn, .prebattle [role="tablist"] button { min-height: 50px !important; padding: 8px 40px !important; }
-  .deck-list-grid > button { padding: 18px 30px 18px 36px !important; }
-  .prebattle-message { padding: 16px 40px !important; }
+/* nda-polish-2025-tabular: HPカウントダウン・CP/エナジーの
+   カウントアップ・ラウンド表示で数字の幅が変わって
+   ガタガタ揺れる違和感を除去。数字表示だけ等幅数字に。 */
+.hp-block, .hp-block-compact, .battle-turn-pill,
+.topbar-plate, .dmg-burst-num {
+  font-variant-numeric: tabular-nums;
 }
