@@ -2958,11 +2958,12 @@ function CollectionView({
               aria-pressed={on}
               aria-label={`${o.label}に並び替える`}
               onClick={() => applyFilter({ ...filter, sort: o.id, dir: o.dir })}
-              className="font-dot min-h-[34px] rounded-full px-3 text-[12.5px]"
+              className="nda-quick-parchment font-dot min-h-[34px] rounded-full px-3 text-[12.5px]"
               style={{
-                background: on ? "#38bdf8" : "#101736",
-                color: on ? "#06283f" : "#9fb2d8",
-                border: `1px solid ${on ? "#38bdf8" : "#26336b"}`,
+                background: on ? "linear-gradient(180deg,#ffe27a,#e8b81e)" : "linear-gradient(180deg,#fffdf4,#f3e5bd)",
+                color: on ? "#2a1c00" : "#5a3d05",
+                border: `1.5px solid ${on ? "#a87b14" : "#b98d2f"}`,
+                boxShadow: on ? "0 2px 0 rgba(110,79,8,0.8), inset 0 1px 0 #fff" : "0 1.5px 0 rgba(110,79,8,0.55), inset 0 1px 0 #fff",
                 fontWeight: on ? 800 : 400,
               }}
             >
@@ -2977,8 +2978,8 @@ function CollectionView({
           onClick={() => applyFilter({ ...filter, favOnly: !filter.favOnly })}
           className="font-dot min-h-[34px] rounded-full px-3 text-[12.5px]"
           style={{
-            background: filter.favOnly ? "#f4c92f" : "#101736",
-            color: filter.favOnly ? "#2a1c00" : "#e8d9a8",
+            background: filter.favOnly ? "linear-gradient(180deg,#ffe27a,#e8b81e)" : "linear-gradient(180deg,#fffdf4,#f3e5bd)",
+            color: "#5a3d05",
             border: `1px solid ${filter.favOnly ? "#f4c92f" : "#8a6d1f"}`,
             fontWeight: filter.favOnly ? 800 : 400,
           }}
@@ -3001,9 +3002,10 @@ function CollectionView({
               onClick={() => pickDensity(d.id)}
               className="font-dot min-h-[34px] rounded-lg px-2 text-[12px]"
               style={{
-                background: density === d.id ? "#1d2c5c" : "transparent",
-                color: density === d.id ? "#cfe0ff" : "#5f7099",
-                border: `1px solid ${density === d.id ? "#38bdf8" : "#26336b"}`,
+                background: density === d.id ? "linear-gradient(180deg,#ffe27a,#e8b81e)" : "rgba(255,250,240,0.65)",
+                color: density === d.id ? "#2a1c00" : "#7a5a1e",
+                border: `1.5px solid ${density === d.id ? "#a87b14" : "#c9a84c"}`,
+                fontWeight: density === d.id ? 800 : 400,
               }}
             >
               {d.label}
@@ -3017,7 +3019,7 @@ function CollectionView({
           style={{ background: "rgba(244,201,47,0.12)", border: "1px solid rgba(244,201,47,0.55)" }}
           role="status"
         >
-          <span className="font-dot text-[12.5px] text-[#ffe9a8]">
+          <span className="font-dot text-[12.5px] font-bold text-[#5a3d05]">
             全カードから絞り込み中：{filtered.length}枚
           </span>
           <button
