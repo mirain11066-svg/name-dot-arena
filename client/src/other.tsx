@@ -144,7 +144,7 @@ function SettingsView({
   return (
     <div className="mx-auto w-full max-w-2xl px-4 pb-6 pt-2">
       <BackButton onClick={onBack} />
-      <h2 className="font-dot mt-3 text-[22px] text-white">設定</h2>
+      <h2 className="font-dot other-heading mt-3">設定</h2>
       <section
         aria-label="サウンド設定"
         className="mt-3 rounded-2xl px-4 py-3"
@@ -231,7 +231,7 @@ function MailView({
   return (
     <div className="mx-auto w-full max-w-2xl px-4 pb-6 pt-2">
       <BackButton onClick={onBack} />
-      <h2 className="font-dot mt-3 text-[22px] text-white">メール</h2>
+      <h2 className="font-dot other-heading mt-3">メール</h2>
       <p className="mt-1 text-[13px] text-[#6b4d12]">
         運営からのお知らせやプレゼントが届くよ。
       </p>
@@ -389,7 +389,7 @@ function PasswordView({
   return (
     <div className="mx-auto w-full max-w-2xl px-4 pb-6 pt-2">
       <BackButton onClick={onBack} />
-      <h2 className="font-dot mt-3 text-[22px] text-white">あいことば</h2>
+      <h2 className="font-dot other-heading mt-3">あいことば</h2>
       <p className="mt-1 text-[13px] leading-relaxed text-[#6b4d12]">
         特定のあいことばを入力すると、名前入力によるサモンでは手に入らない限定カードなどがもらえるよ。あいことばはメールやキャンペーンでお知らせするよ。
       </p>
@@ -550,7 +550,7 @@ function CampaignView({
   return (
     <div className="mx-auto w-full max-w-2xl px-4 pb-6 pt-2">
       <BackButton onClick={onBack} />
-      <h2 className="font-dot mt-3 text-[22px] text-white">キャンペーン</h2>
+      <h2 className="font-dot other-heading mt-3">キャンペーン</h2>
       <div className="mt-3 flex flex-col gap-2">
         {(hub?.campaigns ?? []).map((campaign) => (
           <article
@@ -611,7 +611,7 @@ function TutorialView({
   return (
     <div className="mx-auto w-full max-w-2xl px-4 pb-6 pt-2">
       <BackButton onClick={onBack} />
-      <h2 className="font-dot mt-3 text-[22px] text-white">チュートリアル</h2>
+      <h2 className="font-dot other-heading mt-3">チュートリアル</h2>
       <p className="mt-1 text-[13px] leading-relaxed text-[#6b4d12]">
         実際に操作しながら、サモンと戦闘のやり方を覚えられるよ。何度でも見直せるよ。
       </p>
@@ -680,7 +680,7 @@ export function OtherView({
   }
   return (
     <div className="mx-auto w-full max-w-2xl px-4 pb-6 pt-2">
-      <h2 className="font-dot text-[22px] text-white">その他</h2>
+      <h2 className="font-dot other-heading">その他</h2>
       <div className="mt-3 flex flex-col gap-2">
         <SectionButton
           label="チュートリアル"
