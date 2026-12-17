@@ -9505,7 +9505,7 @@ export const NAME_RUBY: Record<string, string> = {
   "綱手": "つなで",
   "ゼツ": "ぜつ",
   "秋道チョウチョウ": "あきみち ちょうちょう",
-  "超蝶": "ちょうちょう",
+  "秋道チョウチョウ（超蝶）": "あきみち ちょうちょう（ちょうちょう）",
   "山中いの": "やまなか いの",
   "日向ネジ": "ひゅうが ねじ",
   "日向ヒナタ": "ひゅうが ひなた",
@@ -10178,7 +10178,7 @@ export function narutoBerserkForm(f: Fighter): Fighter {
 // （遠・単・ファイア, 70x3 — skillHitCount, hitSplit
 // shows each hit's damage separately). Art
 // embedded-art/sasuke-curse2-art.webp.
-// 超蝶 (fixed form, player spec 2026-12-16):
+// 秋道チョウチョウ（超蝶） (fixed form, player spec 2026-12-16):
 // 【SR・変身後・対戦中のみ】 — 超チョウチョウ蝶モード
 // transforms 秋道チョウチョウ once per battle at/below
 // half HP (battle.tsx); HP carries over, cannot revert.
@@ -10192,7 +10192,7 @@ export function chochoButterflyForm(f: Fighter): Fighter {
   return {
     ...f,
     artUrl: null,
-    name: "超蝶",
+    name: "秋道チョウチョウ（超蝶）",
     epithet: "超チョウチョウ蝶モード",
     elementId: "battle",
     subElementId: "brave",

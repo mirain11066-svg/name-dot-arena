@@ -3867,7 +3867,7 @@ export const Actions = {
       // Cards collected before a fixed definition existed
       // (うちはサスケ / 秋道チョウチョウ) keep their old
       // species/ability in the collection, so the transform
-      // preview (呪印状態2 / 超蝶) never appeared. Upgrade
+      // preview (呪印状態2 / 秋道チョウチョウ（超蝶）) never appeared. Upgrade
       // those rows in place on listing, not only on re-summon.
       const FIXED_UPGRADE_NAMES = new Set([
         "うちはサスケ", "うちはさすけ", "サスケ",

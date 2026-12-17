@@ -3172,7 +3172,7 @@ export function CardView({
       )}
       {!compact && !still && isChocho && (
         <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}>
-          <button type="button" aria-label={chochoPreview ? "超蝶を解除する" : "超蝶のプレビューを見る"} aria-pressed={chochoPreview}
+          <button type="button" aria-label={chochoPreview ? "超蝶を解除する" : "秋道チョウチョウ（超蝶）のプレビューを見る"} aria-pressed={chochoPreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setChochoPreview(!chochoPreview); }}
             className="font-dot"
             style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px", borderRadius: 999, fontSize: 13, lineHeight: 1, color: "#fff", textShadow: "0 1px 0 #000", background: "linear-gradient(180deg, rgba(240,140,200,0.95), rgba(200,60,120,0.95) 55%, rgba(255,210,120,0.95))", border: chochoPreview ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)", cursor: "pointer", minHeight: 0 }}>
