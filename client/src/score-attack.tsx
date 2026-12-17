@@ -294,7 +294,7 @@ export function ScoreAttackView({
         {<span className="font-dot rounded-full px-4 py-2 text-[14px]"
           style={{ background: "linear-gradient(180deg,#ffe98a,#f4b92f)", color: "#231a02", border: "2px solid #a87b14", boxShadow: "0 0 16px rgba(244,201,47,0.55)" }}>{screen === "deck" ? "デッキ選択" : screen === "pick" ? "カード選択" : screen === "ranking" ? "ランキング" : "降臨"}</span>}
       </div>
-      {screen === "lobby" && <h2 className="kourin-title font-dot mt-1 shrink-0 text-center">デッキを選んで出撃！</h2>}
+      {screen === "lobby" && <h2 className="kourin-title font-dot mt-1 shrink-0 text-center">今週のスコアアタック</h2>}
 
       {/* Boss panel: name + card details only (2026-12-17).
           Rule chips and rank live elsewhere; the boss art is
