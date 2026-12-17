@@ -19,6 +19,19 @@ const btn =
 
 type Friend = { userId: string; name: string; avatarId: string | null; giftSentToday: boolean };
 
+// nda-polish-friend-id-input-v1: ID入力は小文字・空白・
+// ハイフンなし・NDAなしの8文字でも受け付け、入力中から
+// NDA-XXXX-XXXX の形に整える。貼り付けでも崩れない。
+export function formatFriendId(raw: string): string {
+  const alnum = raw.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const body = alnum.startsWith("NDA") || "NDA".startsWith(alnum)
+    ? alnum.slice(0, 11)
+    : `NDA${alnum}`.slice(0, 11);
+  return [body.slice(0, 3), body.slice(3, 7), body.slice(7, 11)]
+    .filter(Boolean)
+    .join("-");
+}
+
 function Row({ f, children }: { f: Friend; children?: React.ReactNode }) {
   const av = avatarById(f.avatarId);
   return (
@@ -134,8 +147,19 @@ export function FriendsView() {
     }
   }
 
+  const submitSearch = () => {
+    const userId = formatFriendId(idText);
+    if (!/^NDA-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(userId)) {
+      setNotice("IDはNDA-XXXX-XXXX");
+      return;
+    }
+    setIdText(userId);
+    setFound(null);
+    search.mutate(userId);
+  };
+
   return (
-    <div className="nda-friend-v1 mx-auto w-full max-w-2xl px-4 pb-6 pt-2">
+    <div className="nda-friend-v1 nda-polish-friend-id-input-v1 mx-auto w-full max-w-2xl px-4 pb-6 pt-2">
       <h2 className="font-dot other-heading">フレンド</h2>
       {notice && (
         <p role="status" className="font-dot mt-2 rounded-full px-4 py-1.5 text-center text-[14px] font-bold text-[#5a3d00]" style={panel}>
@@ -182,15 +206,22 @@ export function FriendsView() {
         <div className="mt-2 flex gap-2">
           <input
             value={idText}
-            onChange={(e) => setIdText(e.target.value.toUpperCase())}
+            onChange={(e) => { setIdText(formatFriendId(e.target.value)); setFound(null); }}
+            onKeyDown={(e) => { if (e.key === "Enter" && !search.isPending) submitSearch(); }}
             placeholder="NDA-XXXX-XXXX"
             aria-label="相手のID"
             autoComplete="off"
+            autoCapitalize="characters"
+            autoCorrect="off"
+            spellCheck={false}
+            enterKeyHint="search"
+            maxLength={13}
             className="font-dot min-w-0 flex-1 rounded-full border-2 border-[#a87b14] bg-[#fffaf0] px-4 py-2 text-[15px] font-bold tracking-wider text-[#4a3200] outline-none placeholder:text-[#c2a15c]"
           />
           <button type="button" className={btn} disabled={!idText.trim() || search.isPending}
-            onClick={() => search.mutate(idText.trim())}>
-            検索
+            aria-busy={search.isPending}
+            onClick={submitSearch}>
+            {search.isPending ? "検索中…" : "検索"}
           </button>
           <button type="button" className={btn} onClick={() => (scanning ? stopScan() : void startScan())}>
             {scanning ? "やめる" : "QR読取"}
