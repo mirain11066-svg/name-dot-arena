@@ -23,21 +23,18 @@ installArtFallback();
 // Later detections show a tap-to-update banner instead of
 // reloading mid-battle. Inert inside Muse (no __NDA_BUILD__).
 const ndaBuild = (window as unknown as { __NDA_BUILD__?: string }).__NDA_BUILD__;
-// nda-pwa-v1: ホーム画面に追加してアプリ化（standalone）するため
-// Service Workerを登録する。ネットワーク優先なので自動更新は止まらない。
+// nda-pwa-kill-v4 (2026-12-18): SW完全無効化。背景だけ固まる
+// 不具合がSW v3でも直らなかったため新規登録を廃止し、既存の
+// 登録とキャッシュを毎回掃除する。standalone表示はmanifestと
+// apple-mobile-web-app-capableだけで維持できる。
 if (ndaBuild && "serviceWorker" in navigator) {
-  // nda-pwa-v3: sw.js自体をHTTPキャッシュから読むと旧SWに
-  // 掴まったままになる。updateViaCache:"none"＋明示updateで
-  // 常に最新のSWを取りに行く（新SWはactivateで固まった画面を
-  // 強制再読み込みして脱出させる）。
-  const registerSw = () => {
-    navigator.serviceWorker
-      .register("./sw.js", { updateViaCache: "none" })
-      .then((reg) => reg.update().catch(() => {}))
-      .catch(() => {});
-  };
-  if (document.readyState === "complete") registerSw();
-  else window.addEventListener("load", registerSw);
+  navigator.serviceWorker
+    .getRegistrations()
+    .then((rs) => Promise.all(rs.map((r) => r.unregister().catch(() => false))))
+    .catch(() => {});
+  if (window.caches) {
+    caches.keys().then((ks) => Promise.all(ks.map((k) => caches.delete(k)))).catch(() => {});
+  }
 }
 if (ndaBuild) {
   // nda-auto-update-v2 (2026-12-17): banner-only updates never
@@ -186,11 +183,24 @@ createRoot(rootEl).render(
   </StrictMode>,
 );
 
-// nda-boot-splash-v2: 描画できたら静的起動画面を消し、自己回復
-// ガードの記録も消す（次回失敗時も自動回復できるように）。
-requestAnimationFrame(() => {
-  requestAnimationFrame(() => {
-    document.getElementById("nda-boot-splash")?.remove();
-    try { sessionStorage.removeItem("nda-boot-guard-v2"); } catch { /* ignore */ }
-  });
-});
+// nda-boot-splash-v3: 以前は2フレーム後に無条件で起動画面を
+// 消していたため、Appが空白描画だと背景だけ残り、ガードの
+// タップ回復先まで消えて固まった。タイトル/ナビが実際に
+// 見えるまで起動画面を残す。
+{
+  const splashTimer = window.setInterval(() => {
+    const ready = [".title-screen", ".rivals-nav", "header.topbar"].some((sel) => {
+      const el = document.querySelector(sel);
+      if (!el) return false;
+      const r = el.getBoundingClientRect();
+      const st = window.getComputedStyle(el);
+      return r.width > 40 && r.height > 20 && st.display !== "none" && st.visibility !== "hidden" && Number(st.opacity || 1) > 0.05;
+    });
+    if (ready) {
+      window.clearInterval(splashTimer);
+      document.getElementById("nda-boot-splash")?.remove();
+      try { sessionStorage.removeItem("nda-boot-guard-v3"); } catch { /* ignore */ }
+    }
+  }, 300);
+  window.setTimeout(() => window.clearInterval(splashTimer), 30000);
+}

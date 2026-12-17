@@ -37,7 +37,7 @@
     <div
       data-generated-space-root=""
     ></div>
-    <!-- nda-boot-guard-v2 (2026-12-18): v1は「ルートに子要素が
+    <!-- nda-boot-guard-v3 (2026-12-18): v1は「ルートに子要素が
          あるか」だけ見ていたため、描画されても見えない状態や
          旧index掴みでは効かなかった。タイトル/ナビ/上部バーが
          実際に見えるかで判定し、成功したら記録を消して次回も
@@ -45,7 +45,7 @@
          それでも駄目なら起動画面自体をタップで読み直せる形に。 -->
     <script>
       (function () {
-        var KEY = "nda-boot-guard-v2";
+        var KEY = "nda-boot-guard-v3";
         var started = Date.now();
         var failed = false;
         function visible(sel) {
@@ -91,17 +91,24 @@
         function fail() {
           if (failed || ready()) return;
           failed = true;
-          var tried = false;
-          try { tried = sessionStorage.getItem(KEY) === "1"; } catch (e) {}
-          if (!tried) {
-            try { sessionStorage.setItem(KEY, "1"); } catch (e) {}
+          var tries = 0;
+          try { tries = Number(sessionStorage.getItem(KEY) || 0) || 0; } catch (e) {}
+          if (tries < 3) {
+            try { sessionStorage.setItem(KEY, String(tries + 1)); } catch (e) {}
             var m = document.getElementById("nda-boot-msg");
             if (m) m.textContent = "読み直しているよ…";
             recover();
             return;
           }
           var s = splash();
-          if (!s) return;
+          if (!s) {
+            // 起動画面が消されていたら作り直す（タップ回復先を失わない）
+            s = document.createElement("div");
+            s.id = "nda-boot-splash";
+            s.setAttribute("style", "position:fixed;inset:0;z-index:150;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(180deg,#4f9fe0 0%,#8ec9f2 34%,#cfeafb 58%,#f3e5bd 82%,#e8d29a 100%);color:#4a3200;font-family:sans-serif;text-align:center;padding:24px");
+            s.innerHTML = '<div style="font-size:clamp(28px,7vw,56px);font-weight:800">ネームドットアリーナ</div><div id="nda-boot-msg" style="font-size:18px;font-weight:700"></div>';
+            document.body.appendChild(s);
+          }
           s.style.pointerEvents = "auto";
           s.style.cursor = "pointer";
           s.setAttribute("role", "button");
@@ -115,7 +122,7 @@
         }
         var timer = setInterval(function () {
           if (ready()) { clearInterval(timer); clearSplash(); return; }
-          if (Date.now() - started > 7000) { clearInterval(timer); fail(); }
+          if (Date.now() - started > 6000) { clearInterval(timer); fail(); }
         }, 400);
         window.addEventListener("error", function (e) {
           var t = e && e.target;
