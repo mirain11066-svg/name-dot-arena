@@ -10722,3 +10722,8 @@ select:-webkit-autofill {
   }
   .kourin-team .deck-party-row { max-width: min(228px, 26dvh) !important; }
 }
+
+/* nda-polish-selection-gold-v1: 文字選択・入力カーソル・標準部品も明るい羊皮紙＋金に統一（紺の暗さ禁止） */
+::selection { background: rgba(212, 160, 32, 0.45); color: #3a2a10; }
+input, textarea { caret-color: #b8860b; }
+input[type="checkbox"], input[type="radio"], input[type="range"], progress { accent-color: #c9971c; }
