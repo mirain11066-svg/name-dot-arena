@@ -28,6 +28,7 @@ const FIELD_W = 340;
 const FIELD_H = 440;
 const R = 30; // icon radius
 const HIT_MULT = 1.04;
+const AIM_SECONDS = 12; // nda-monst-aim-timeout-v1
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -133,12 +134,15 @@ export function MonstShotOverlay({
   const [phase, setPhase] = useState<"aim" | "fly" | "done">("aim");
   const [hits, setHits] = useState(0);
   const [flashIdx, setFlashIdx] = useState<number | null>(null);
+  const [aimLeft, setAimLeft] = useState(AIM_SECONDS);
   const fieldRef = useRef<HTMLDivElement>(null);
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
   const doneRef = useRef(false);
   const posRef = useRef(pos);
   posRef.current = pos;
+  const pullRef = useRef(pull);
+  pullRef.current = pull;
 
   function finish(finalHits: number) {
     if (doneRef.current) return;
@@ -232,6 +236,27 @@ export function MonstShotOverlay({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [side]);
 
+  // Player aim limit: never leave the battle waiting forever.
+  // At zero, launch with the current pull (or straight up).
+  useEffect(() => {
+    if (side !== "me") return;
+    const startedAt = performance.now();
+    const id = window.setInterval(() => {
+      if (phaseRef.current !== "aim") { window.clearInterval(id); return; }
+      const left = AIM_SECONDS - (performance.now() - startedAt) / 1000;
+      setAimLeft(Math.max(0, left));
+      if (left <= 0) {
+        window.clearInterval(id);
+        const cur = pullRef.current;
+        const len = cur ? Math.hypot(cur.dx, cur.dy) : 0;
+        if (cur && len >= 18) launch((-cur.dx / len) * (6 + (len / 130) * 13), (-cur.dy / len) * (6 + (len / 130) * 13));
+        else launch(0, -13);
+      }
+    }, 100);
+    return () => window.clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [side]);
+
   function fieldPoint(e: ReactPointerEvent): { x: number; y: number } {
     const el = fieldRef.current;
     if (!el) return { x: actorStart.x, y: actorStart.y };
@@ -290,6 +315,14 @@ export function MonstShotOverlay({
       <p className="text-[12px] font-bold text-white">
         {side === "me" ? "あなた" : "相手"}の{actorName}の攻撃！当たった数だけ威力1.04倍ずつアップ
       </p>
+      {side === "me" && phase === "aim" && (
+        <div className="nda-monst-aim-timeout-v1 flex w-[340px] max-w-[92vw] items-center gap-2" aria-label={`残り${Math.ceil(aimLeft)}秒`}>
+          <div className="h-[10px] flex-1 overflow-hidden rounded-full border border-[#b8860b] bg-[#fff3d6]">
+            <div className="h-full rounded-full" style={{ width: `${(aimLeft / AIM_SECONDS) * 100}%`, background: aimLeft < 3 ? "#d43a2a" : "linear-gradient(90deg,#e8b93c,#f7d774)", transition: "width 0.1s linear" }} />
+          </div>
+          <span className="min-w-[34px] text-[13px] font-black" style={{ color: aimLeft < 3 ? "#ff8a7a" : "#ffe27a" }}>{aimLeft.toFixed(1)}秒</span>
+        </div>
+      )}
       <div
         ref={fieldRef}
         className="relative touch-none overflow-hidden rounded-xl"
@@ -304,7 +337,7 @@ export function MonstShotOverlay({
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
+        onPointerCancel={() => setPull(null)}
       >
         {/* Aim guide: dotted line opposite the pull. */}
         {pull && phase === "aim" && (
