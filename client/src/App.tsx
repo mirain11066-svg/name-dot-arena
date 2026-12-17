@@ -74,6 +74,7 @@ if (typeof document !== "undefined") {
   rootStyle.setProperty("--ui-prebattle-tab", `url(${uiPrebattleTab})`);
   rootStyle.setProperty("--detail-heading-plate", `url(${detailHeadingPlate})`);
   rootStyle.setProperty("--detail-panel-frame", `url(${detailPanelFrame})`);
+  rootStyle.setProperty("--title-keyvisual", `url(${titleKeyvisual})`);
 }
 // Rivals-style UI kit (2026-12-17): generated dot-art assets,
 // no SVG drawing. Blank plates/ribbon/arch + icon set; text
@@ -1225,6 +1226,10 @@ function SummonView({
   // Ticket inserted into a tier; the card comes out only when
   // that tier's dial is dragged left -> right (2026-12-17).
   const [insertedKind, setInsertedKind] = useState<"monster" | "item" | null>(null);
+  // nda-ticket-cut-suck-v1: 投入時はチケットがミシン目で
+  // 切れて、投入口へ吸い込まれて消える演出を挟む。
+  const [ticketCut, setTicketCut] = useState<{ kind: "monster" | "item"; label: string; left: number; top: number; width: number; height: number; dx: number; dy: number } | null>(null);
+  const ticketCutTimerRef = useRef<number | null>(null);
   const [dialProgress, setDialProgress] = useState(0);
   const dialProgressRef = useRef(0);
   const dialDragRef = useRef<{ startX: number; pointerId: number; kind: "monster" | "item"; cx: number; cy: number; width: number; lastAngle: number; angleAccum: number; tick: number; base: number } | null>(null);
@@ -1422,12 +1427,41 @@ function SummonView({
       });
       return;
     }
+    if (ticketCut) return;
     kindRef.current = target;
     setSummonKind(target);
-    setInsertedKind(target);
+    setNameError(null);
     dialProgressRef.current = 0;
     setDialProgress(0);
-    setNameError(null);
+    // 切れて吸い込まれる: 今のチケット位置から投入口
+    // （段の中央）までの差分を測って演出へ渡す。
+    const ticketEl = document.getElementById("platinum-ticket");
+    const tierEl = target === "monster" ? tierMonsterRef.current : tierItemRef.current;
+    if (!ticketEl || !tierEl) {
+      setTicketPos({ x: 0, y: 0 });
+      setInsertedKind(target);
+      return;
+    }
+    const tr = ticketEl.getBoundingClientRect();
+    const sr = tierEl.getBoundingClientRect();
+    setTicketCut({
+      kind: target,
+      label: name.trim(),
+      left: tr.left, top: tr.top, width: tr.width, height: tr.height,
+      dx: sr.left + sr.width / 2 - (tr.left + tr.width / 2),
+      dy: sr.top + sr.height / 2 - (tr.top + tr.height / 2),
+    });
+    playCoinTick(0.85);
+    try { navigator.vibrate?.([18, 30, 55]); } catch { /* no haptics */ }
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (ticketCutTimerRef.current) window.clearTimeout(ticketCutTimerRef.current);
+    ticketCutTimerRef.current = window.setTimeout(() => {
+      ticketCutTimerRef.current = null;
+      setTicketCut(null);
+      // ガチャ後はデフォルト位置に戻る（置いた場所に残さない）。
+      setTicketPos({ x: 0, y: 0 });
+      setInsertedKind(target);
+    }, reduced ? 140 : 980);
   }
   // nda-polish-ticket-keyboard-v1: PCではドラッグしなくても
   // チケットにフォーカスして ↑/Enter=上の段、↓=下の段へ
@@ -1711,6 +1745,8 @@ function SummonView({
     summonTokenRef.current += 1;
     setName("");
     setInsertedKind(null);
+    setTicketCut(null);
+    setTicketPos({ x: 0, y: 0 });
     setDialProgress(0);
   }
 
@@ -2030,7 +2066,28 @@ function SummonView({
       ) : mode === "code" ? (
         <CodeSummonView onDeck={onDeck} />
       ) : (
-        insertedKind && phase === "idle" && !summonChoices ? (
+        ticketCut ? (
+          <>
+            <div aria-hidden="true" style={{ height: ticketCut.height }} />
+            <div
+              className="ticket-cut"
+              aria-hidden="true"
+              style={{
+                left: ticketCut.left, top: ticketCut.top,
+                width: ticketCut.width, height: ticketCut.height,
+                ["--cut-dx" as string]: `${ticketCut.dx}px`,
+                ["--cut-dy" as string]: `${ticketCut.dy}px`,
+              } as CSSProperties}
+            >
+              <span className="ticket-cut-half ticket-cut-half--stub"><i>★</i></span>
+              <span className="ticket-cut-half ticket-cut-half--main">
+                <b>PLATINUM TICKET</b>
+                <em className="font-dot">{ticketCut.label}</em>
+              </span>
+              <span className="ticket-cut-sparks"><i /><i /><i /><i /><i /><i /></span>
+            </div>
+          </>
+        ) : insertedKind && phase === "idle" && !summonChoices ? (
           <div className="gacha-dial-closeup" role="dialog" aria-label="ダイヤルを左から右に回す">
             <span className="gacha-dial-closeup-kind font-dot">{insertedKind === "monster" ? "モンスター" : "アイテム"}</span>
             <span className="gacha-dial-closeup-name font-dot">{name.trim()}</span>
@@ -2093,8 +2150,8 @@ function SummonView({
               aria-invalid={nameError ? true : undefined}
               aria-describedby={nameError ? "summon-name-error" : undefined}
               // nda-polish-ime-enter-v1: IME変換確定のEnterで
-              // 誤サモンしない（変換中は確定だけに使う）。
-              onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) void submit("monster"); }}
+              // 誤投入しない（変換中は確定だけに使う）。
+              onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) insertTicket("monster"); }}
               placeholder="名前を打ってね"
               className="platinum-ticket-name font-dot"
             />
@@ -5435,6 +5492,7 @@ export function App() {
   const tutorialCheckedRef = useRef(false);
   const [profileEditing, setProfileEditing] = useState(false);
   const [titleState, setTitleState] = useState<"show" | "leaving" | "gone">("show");
+  const [titleBlackout, setTitleBlackout] = useState(false);
   const [battleCardId, setBattleCardId] = useState<number | null>(null);
   const [collectionOpen, setCollectionOpen] = useState<{ id: number; nonce: number } | null>(null);
   const [battleEntry, setBattleEntry] = useState<{ mode: "cpu" | "score" | null; nonce: number }>({ mode: null, nonce: 0 });
@@ -5941,11 +5999,15 @@ export function App() {
           leaving={titleState === "leaving"}
           onStart={() => {
             if (titleState !== "show") return;
+            // nda-title-blackout-v1: 暗転→黒保持→明転 (PC・スマホ共通)
             setTitleState("leaving");
-            window.setTimeout(() => setTitleState("gone"), 480);
+            setTitleBlackout(true);
+            window.setTimeout(() => setTitleState("gone"), 680);
+            window.setTimeout(() => setTitleBlackout(false), 1550);
           }}
         />
       )}
+      {titleBlackout && <div className="title-blackout" aria-hidden="true" />}
     </div>
   );
 }
