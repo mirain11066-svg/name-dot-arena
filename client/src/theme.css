@@ -9951,3 +9951,61 @@ body {
 h1, h2, h3 {
   text-wrap: balance;
 }
+
+/* nda-pwa-safearea-v1 (2026-12-18): スマホでホーム画面追加
+   (PWA standalone)すると viewport-fit=cover でステータスバー
+   (時刻)が上部プレートに重なり、下はホームバーと被っていた。
+   --shell-top が shell 変数だけを見て env(safe-area-inset-top)
+   を含んでいなかったのが原因。上下とも env() との max にし、
+   上部バーはその分下げ、プレート文字は1行省略、QRスイッチは
+   スマホで縮小、チケット名前欄は枠なしに戻し、下部ナビは
+   1行固定でホームバー分を確保。ガチャ/バトルとも一画面。 */
+:root,
+.hatch-space-root[data-hatch-space-root] {
+  --shell-top: max(var(--twsa-safe-area-inset-top, 0px), env(safe-area-inset-top, 0px));
+  --shell-bottom: max(var(--bottom-padding, 0px), var(--twsa-safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px));
+}
+.topbar { padding-top: var(--shell-top, 0px) !important; }
+.topbar-plate { min-width: 0 !important; overflow: hidden !important; }
+.topbar-plate > span, .topbar-plate span { white-space: nowrap !important; }
+.rivals-nav { padding-bottom: var(--shell-bottom, 0px) !important; }
+.rivals-nav button { white-space: nowrap !important; line-height: 1.1 !important; }
+.platinum-ticket-name {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+@media (max-width: 767px) {
+  .topbar > div { gap: 4px !important; padding: 4px 6px !important; }
+  .topbar-plate { padding-left: 6px !important; padding-right: 6px !important; }
+  .topbar-plate img { max-width: 40px !important; }
+  .topbar-orb { width: 38px !important; height: 38px !important; }
+  .gacha-2tier--art .gacha-qr-switch,
+  .gacha-qr-switch {
+    right: 2px !important;
+    padding: 5px 4px !important;
+    font-size: 9px !important;
+    border-width: 2px !important;
+    border-radius: 10px !important;
+  }
+  .gacha-qr-switch-track { width: 15px !important; height: 28px !important; }
+  .gacha-qr-switch-track i { width: 10px !important; height: 10px !important; }
+  .gacha-qr-switch--on .gacha-qr-switch-track i { top: 14px !important; }
+  .rivals-nav-icon { width: 28px !important; height: 28px !important; }
+  .rivals-nav button {
+    min-height: 54px !important;
+    max-height: 60px !important;
+    font-size: 10px !important;
+    letter-spacing: 0 !important;
+    padding: 2px 0 !important;
+  }
+  .summon-screen { padding-bottom: calc(64px + var(--shell-bottom, 0px)) !important; }
+  .platinum-ticket { padding: 10px 16px 12px !important; }
+  .platinum-ticket-name { min-height: 38px !important; }
+  .battle-arena { padding-top: var(--shell-top, 0px) !important; }
+}
