@@ -89,7 +89,7 @@ export interface Env {
 }
 
 const DEFAULT_ORIGINS =
-  "https://mirain11066-svg.github.io,http://localhost:8787,http://127.0.0.1:8787";
+  "https://ndarena.pages.dev,https://mirain11066-svg.github.io,http://localhost:8787,http://127.0.0.1:8787";
 const DEFAULT_ART_REPO = "mirain11066-svg/name-dot-arena";
 // Same design spec as the Muse space needs a model that
 // can actually read a Japanese name and answer the full
