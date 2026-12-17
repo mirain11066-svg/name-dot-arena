@@ -1,6 +1,6 @@
 import { spaceQueryClient } from "@hatch/space-sdk/client";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { StrictMode } from "react";
+import { Component, StrictMode, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { installArtFallback } from "./nda-config";
@@ -100,6 +100,11 @@ if (ndaBuild) {
     scheduleReload();
   };
   const checkForUpdate = () => {
+    // nda-boot-guard-v4: 起動完了前に自動更新リロードが割り込むと
+    // 読み込み途中の再読み込みループになる。起動完了（または45秒）
+    // まで更新チェックを遅らせる。
+    const booted = (window as unknown as { __NDA_BOOTED__?: boolean }).__NDA_BOOTED__;
+    if (!booted && Date.now() - startedAt < 45000) return;
     const now = Date.now();
     if (now - lastCheck < 10000) return;
     lastCheck = now;
@@ -173,11 +178,53 @@ if (!rootEl) {
 // `.hatch-space-root[data-hatch-space-root]` to apply mobile safe-area
 // insets (notches, gesture bars, etc.), correct viewport sizing, and the
 // hosting header/chrome offsets — dropping either breaks layout silently.
+
+// nda-boot-guard-v4: 初期描画エラーで真っ白/背景だけに固まらない
+// ように。壊れたUI系保存キー（チュートリアル等）を退避してから
+// 1回だけ自動回復し、それでも駄目ならタップ読み直しを出す。
+// プレイヤーデータ系キーは消さない。
+class NdaErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch() {
+    try {
+      const KEY = "nda-error-recover-v4";
+      if (sessionStorage.getItem(KEY)) return;
+      sessionStorage.setItem(KEY, "1");
+      const backup: Record<string, string> = {};
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const k = localStorage.key(i);
+        if (k && /tutorial|guide|onboard|popup|banner|notice/i.test(k)) {
+          backup[k] = localStorage.getItem(k) ?? "";
+          localStorage.removeItem(k);
+        }
+      }
+      if (Object.keys(backup).length) {
+        localStorage.setItem(`nda-backup-${Date.now()}`, JSON.stringify(backup));
+      }
+      const u = new URL(location.href);
+      u.searchParams.set("t", String(Date.now()));
+      location.replace(u.toString());
+    } catch { /* ignore */ }
+  }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <div style={{ position: "fixed", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14, background: "linear-gradient(180deg,#4f9fe0,#cfeafb 58%,#e8d29a)", color: "#4a3200", fontFamily: "sans-serif", textAlign: "center", padding: 24 }}>
+        <div style={{ fontSize: "clamp(28px,7vw,56px)", fontWeight: 800 }}>ネームドットアリーナ</div>
+        <button type="button" onClick={() => { try { sessionStorage.removeItem("nda-error-recover-v4"); } catch { /* ignore */ } location.reload(); }} style={{ fontSize: 18, fontWeight: 700, padding: "12px 22px", borderRadius: 999, border: "3px solid #b8860b", background: "#fff8e1", color: "#4a3200", cursor: "pointer" }}>
+          読み込みに失敗したよ。タップして読み直す
+        </button>
+      </div>
+    );
+  }
+}
+
 createRoot(rootEl).render(
   <StrictMode>
     <QueryClientProvider client={spaceQueryClient}>
       <div className="hatch-space-root" data-hatch-space-root>
-        <App />
+        <NdaErrorBoundary><App /></NdaErrorBoundary>
       </div>
     </QueryClientProvider>
   </StrictMode>,
@@ -197,6 +244,7 @@ createRoot(rootEl).render(
       return r.width > 40 && r.height > 20 && st.display !== "none" && st.visibility !== "hidden" && Number(st.opacity || 1) > 0.05;
     });
     if (ready) {
+      (window as unknown as { __NDA_BOOTED__?: boolean }).__NDA_BOOTED__ = true;
       window.clearInterval(splashTimer);
       document.getElementById("nda-boot-splash")?.remove();
       try { sessionStorage.removeItem("nda-boot-guard-v3"); } catch { /* ignore */ }
