@@ -8704,3 +8704,52 @@ html, body {
   filter: brightness(.82) !important;
 }
 .command-deck .battle-skill-btn:disabled { filter: grayscale(.55) brightness(.75); }
+
+/* スマホ技カットイン軽量化 (2026-12-17): phones were
+   dropping the whole 2s attack zoom — full-screen radial
+   gradient + 24 drop-shadow particles + speedlines + a
+   live animated CardView repainting under a big transform.
+   On coarse pointers keep the same announcement (card rush
+   + diagonal move band) but strip every per-frame paint:
+   solid backdrop, no particles/speedlines/flash/sparks,
+   no filters or glow shadows inside the cut-ins, card
+   frame animation paused, and a gentler zoom that is
+   fully opaque by 8% so a dropped frame still shows it. */
+@keyframes attack-zoom-in-lite {
+  0% { opacity: 0; transform: translate(-12vw, 8vh) scale(0.62) rotate(-4deg); }
+  8% { opacity: 1; }
+  20% { opacity: 1; transform: translate(0, 0) scale(1) rotate(0deg); }
+  88% { opacity: 1; transform: translate(0, 0) scale(1) rotate(0deg); }
+  100% { opacity: 0; transform: translate(3vw, -4vh) scale(1.08) rotate(1deg); }
+}
+@keyframes attack-zoom-in-lite-foe {
+  0% { opacity: 0; transform: translate(12vw, -8vh) scale(0.62) rotate(4deg); }
+  8% { opacity: 1; }
+  20% { opacity: 1; transform: translate(0, 0) scale(1) rotate(0deg); }
+  88% { opacity: 1; transform: translate(0, 0) scale(1) rotate(0deg); }
+  100% { opacity: 0; transform: translate(-3vw, 4vh) scale(1.08) rotate(-1deg); }
+}
+@media (max-width: 820px), (pointer: coarse) {
+  .attack-zoom-wrap {
+    background: rgba(2, 4, 14, 0.88) !important;
+    contain: layout paint;
+  }
+  .attack-zoom-card { animation-name: attack-zoom-in-lite; }
+  .attack-zoom-card--foe { animation-name: attack-zoom-in-lite-foe; }
+  .attack-zoom-wrap .diag-cutin-speedline,
+  .attack-zoom-wrap .elem-fx-particle,
+  .ability-cutin-flash,
+  .ability-cutin-spark,
+  .diag-cutin-wrap .diag-cutin-speedline { display: none !important; }
+  .attack-zoom-wrap *, .diag-cutin-wrap * {
+    filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .attack-zoom-wrap .card-frame-live,
+  .attack-zoom-wrap .card-frame-live *,
+  .diag-cutin-panel > div[aria-hidden="true"] { animation: none !important; }
+  .diag-cutin-panel { contain: layout paint; }
+  .diag-cutin-panel > div[aria-hidden="true"] { display: none !important; }
+  .attack-zoom-band > div { box-shadow: none !important; }
+  .attack-zoom-band span { text-shadow: 0 2px 0 rgba(90, 26, 0, 0.85) !important; }
+}
