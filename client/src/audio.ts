@@ -141,7 +141,18 @@ function ctxNeedsResume(ctx: AudioContext): boolean {
   return ctx.state !== "running" && ctx.state !== "closed";
 }
 
+// nda-background-audio-stop-v1: アプリを閉じる／裏に回したら
+// 音楽を止める。playbackセッション＋自動resumeのままだと
+// iOSのホーム画面アプリでも裏で鳴り続けていた。
+// 隠れている間はresumeを一切せず、共有ctxをsuspendし、
+// <audio>フォールバックもpauseする。戻ったらwantedな曲だけ再開。
+let appHidden = false;
+function audioHidden(): boolean {
+  return appHidden || (typeof document !== "undefined" && document.visibilityState === "hidden");
+}
+
 function resumeCtx(ctx: AudioContext): void {
+  if (audioHidden()) return;
   if (ctxNeedsResume(ctx)) void ctx.resume().catch(() => {});
 }
 
@@ -214,6 +225,7 @@ export function unlockAudio(): void {
   }
 }
 function unlockAudioInner(): void {
+  if (audioHidden()) return;
   const ctx = audioCtx();
   if (!ctx) return;
   // 無音バッファは最初の解錠時だけ。タップのたびに鳴らすと
@@ -239,15 +251,28 @@ export function installAudioUnlock(): void {
   if (unlockInstalled || typeof window === "undefined") return;
   unlockInstalled = true;
   document.documentElement.dataset.ndaMobileBgmStable = "v1";
+  document.documentElement.dataset.ndaBackgroundAudioStop = "v1";
   for (const ev of ["pointerdown", "touchend", "click", "keydown"] as const) {
     window.addEventListener(ev, unlockAudio, { passive: true, capture: true });
   }
   // 画面復帰・フォーカス復帰でも割り込みから復旧させる。
   const revive = () => {
     if (document.visibilityState === "hidden") return;
+    appHidden = false;
     unlockAudio();
   };
-  document.addEventListener("visibilitychange", revive);
+  const silence = () => {
+    appHidden = true;
+    for (const player of [...livePlayers]) player.pauseForBackground();
+    if (sharedCtx && sharedCtx.state === "running") {
+      void sharedCtx.suspend().catch(() => {});
+    }
+  };
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") silence();
+    else revive();
+  });
+  window.addEventListener("pagehide", silence);
   window.addEventListener("pageshow", revive);
   window.addEventListener("focus", revive);
   // 見張り: 鳴っているはずのBGMが割り込みで止まっていたら
@@ -349,6 +374,10 @@ export class LoopPlayer {
 
   play(): void {
     this.wanted = true;
+    if (audioHidden()) {
+      pendingPlayers.add(this);
+      return;
+    }
     unlockAudio();
     if (this.playing) return;
     if (this.fading && sharedCtx) {
@@ -466,13 +495,36 @@ export class LoopPlayer {
 
   // Called by the unlock gesture for players that were
   // waiting on a locked context.
+  // 裏に回ったとき: <audio>フォールバックを止める
+  // （WebAudio側は共有ctxのsuspendで止まる）。wantedは
+  // 残すので、戻ってきたらretryで再開する。
+  pauseForBackground(): void {
+    if (this.elementFade !== null) {
+      window.clearInterval(this.elementFade);
+      this.elementFade = null;
+    }
+    if (this.element && !this.element.paused) this.element.pause();
+  }
+
   retry(): void {
-    if (!this.wanted) return;
+    if (!this.wanted || audioHidden()) return;
     if (sharedCtx) resumeCtx(sharedCtx);
+    if (this.element && this.element.paused && !this.source) {
+      this.applyElementVolume();
+      void this.element.play().then(() => {
+        this.playing = true;
+        pendingPlayers.delete(this);
+      }).catch(() => {
+        this.playing = false;
+        if (this.wanted) pendingPlayers.add(this);
+      });
+      return;
+    }
     if (!this.playing) this.play();
   }
 
   private startBuffer(buffer: AudioBuffer): void {
+    if (audioHidden()) { pendingPlayers.add(this); return; }
     const ctx = audioCtx();
     if (!ctx) {
       this.startElement();
@@ -521,6 +573,7 @@ export class LoopPlayer {
   }
 
   private startElement(): void {
+    if (audioHidden()) { pendingPlayers.add(this); return; }
     try {
       if (!this.element) {
         this.element = new Audio(this.url);
@@ -601,6 +654,7 @@ export class LoopPlayer {
 // and CP gains count up with rising coin ticks. Square /
 // triangle waves only — dot-game sound, no files needed.
 function blip(freq: number, dur: number, type: OscillatorType, peak: number, glideTo?: number) {
+  if (audioHidden()) return;
   const ctx = audioCtx();
   if (!ctx || ctx.state !== "running") return;
   const t = ctx.currentTime;
