@@ -11210,3 +11210,19 @@ input, textarea { caret-color: #b96f06; }
     min-height: 60px !important;
   }
 }
+
+/* nda-polish-forced-colors-v1 (2026-12-18): Windowsの強制カラー
+   （ハイコントラスト）では生成画像背景や影が消えてボタン境界が
+   見えなくなるため、ボタン・リンク・入力欄にシステム色の輪郭と
+   フォーカス表示を保証する。通常表示には一切影響しない。 */
+@media (forced-colors: active) {
+  button, a, input, textarea, select, [tabindex] {
+    border: 1px solid ButtonText;
+  }
+  button:focus-visible, a:focus-visible, input:focus-visible,
+  textarea:focus-visible, select:focus-visible, [tabindex]:focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+  button:disabled { border-color: GrayText; color: GrayText; }
+}
