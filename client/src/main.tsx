@@ -103,6 +103,11 @@ if (ndaBuild) {
   window.addEventListener("focus", checkForUpdate);
   // Coming back online is another moment a deploy may have landed.
   window.addEventListener("online", checkForUpdate);
+  // Back/forward-cache restore revives the old page without a
+  // reload or focus change, so check there too (nda-pageshow-check).
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted) checkForUpdate();
+  });
 }
 
 // No browser zoom in game: iOS Safari ignores user-scalable=no,
