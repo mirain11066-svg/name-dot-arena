@@ -10913,3 +10913,114 @@ input[type="checkbox"], input[type="radio"], input[type="range"], progress { acc
     background: var(--ui-icon-frame) center / 100% 100% no-repeat !important;
   }
 }
+
+/* nda-gacha-labels-input-v1 (2026-12-18 ユーザー指示):
+   名前入力欄は最初から透明（羊皮紙の箱なし・AI感なし）で、
+   破線の下線と薄文字だけで「ここに書く」と分かる形に。
+   モンスター／アイテム／QRリーダーは1つずつ生成した
+   ドット絵プレート素材に置き換え。末尾固定。 */
+.platinum-ticket-row { position: relative; }
+.platinum-ticket-name,
+.platinum-ticket-name:focus,
+.platinum-ticket--error .platinum-ticket-name {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  background:
+    linear-gradient(115deg, rgba(249,168,212,.30), rgba(253,230,138,.30) 30%, rgba(167,243,208,.30) 55%, rgba(147,197,253,.30) 80%, rgba(196,181,253,.30)) !important;
+  border: none !important;
+  border-bottom: 2.5px dashed rgba(122,88,20,.60) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #2b1d05 !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.75);
+}
+.platinum-ticket-name:focus {
+  border-bottom: 2.5px solid rgba(184,134,11,.95) !important;
+  box-shadow: 0 10px 14px -12px rgba(184,134,11,.9) !important;
+}
+.platinum-ticket-name::placeholder {
+  color: rgba(90,61,5,.72) !important;
+  opacity: 1 !important;
+  letter-spacing: .14em;
+}
+.platinum-ticket-name:-webkit-autofill,
+.platinum-ticket-name:-webkit-autofill:hover,
+.platinum-ticket-name:-webkit-autofill:focus {
+  -webkit-text-fill-color: #2b1d05 !important;
+  -webkit-box-shadow: 0 0 0 1000px rgba(255,248,220,.28) inset !important;
+  box-shadow: 0 0 0 1000px rgba(255,248,220,.28) inset !important;
+  caret-color: #b8860b;
+}
+.gacha-dropzone .gacha-tier-label {
+  top: -20px !important;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 138px;
+  max-width: 62%;
+  padding: 0 18px 3px !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background-color: transparent !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  background-size: 100% 100% !important;
+  color: #4a3200;
+  font-size: 15px;
+  letter-spacing: .20em;
+  text-indent: .20em;
+  text-shadow: 0 1px 0 rgba(255,255,255,.85);
+  pointer-events: none;
+}
+.gacha-tier-label--monster {
+  aspect-ratio: 720 / 226;
+  background-image: var(--ui-label-monster) !important;
+}
+.gacha-tier-label--item {
+  aspect-ratio: 720 / 252;
+  background-image: var(--ui-label-item) !important;
+}
+.gacha-2tier--art .gacha-qr-switch,
+.gacha-qr-switch {
+  right: -40px !important;
+  top: 39% !important;
+  width: 54px;
+  aspect-ratio: 360 / 819;
+  padding: 46px 5px 10px !important;
+  gap: 5px;
+  border: none !important;
+  border-radius: 0 !important;
+  background: var(--ui-label-qr) center / 100% 100% no-repeat !important;
+  box-shadow: none !important;
+  color: #5a3d05;
+}
+.gacha-qr-switch--on {
+  background: var(--ui-label-qr) center / 100% 100% no-repeat !important;
+  filter: drop-shadow(0 0 9px rgba(56,189,248,.95));
+  color: #075985;
+}
+.gacha-qr-switch-label {
+  font-size: 10.5px;
+  letter-spacing: .12em;
+  line-height: 1.15;
+  text-shadow: 0 1px 0 rgba(255,255,255,.85);
+}
+@media (max-width: 767px) {
+  .gacha-dropzone .gacha-tier-label {
+    width: 124px;
+    top: -17px !important;
+    font-size: 13.5px;
+    padding: 0 15px 3px !important;
+  }
+  .gacha-2tier--art .gacha-qr-switch,
+  .gacha-qr-switch {
+    right: -34px !important;
+    width: 48px;
+    padding: 40px 4px 9px !important;
+    font-size: 9.5px !important;
+  }
+  .gacha-qr-switch-label { font-size: 9.5px; }
+}

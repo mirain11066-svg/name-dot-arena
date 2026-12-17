@@ -107,6 +107,9 @@ import cpCoinArt from "./assets/ui-cp-coin.webp";
 import uiIconFrame from "./assets/ui-icon-frame.webp";
 import uiLeagueFrame from "./assets/ui-league-frame.webp";
 import uiModeButton from "./assets/ui-mode-button.webp";
+import uiLabelMonster from "./assets/ui-label-monster.webp";
+import uiLabelItem from "./assets/ui-label-item.webp";
+import uiLabelQr from "./assets/ui-label-qr.webp";
 import { CardTile, CardView, RarityBadge, RarityBadgeImg, SkillEfficacy, StatusText } from "./card";
 import { AVATARS, avatarById } from "./avatars";
 import { BattleView } from "./battle";
@@ -1899,14 +1902,14 @@ function SummonView({
               className={`gacha-dropzone gacha-dropzone--monster${ticketDrag.target === "monster" ? " gacha-dropzone--drop" : ""}`}
               aria-label="モンスターガチャ（上の段）"
             >
-              <span className="gacha-tier-label font-dot">モンスター</span>
+              <span className="gacha-tier-label gacha-tier-label--monster font-dot">モンスター</span>
             </div>
             <div
               ref={tierItemRef}
               className={`gacha-dropzone gacha-dropzone--item${ticketDrag.target === "item" ? " gacha-dropzone--drop" : ""}`}
               aria-label="アイテムガチャ（下の段）"
             >
-              <span className="gacha-tier-label font-dot">アイテム</span>
+              <span className="gacha-tier-label gacha-tier-label--item font-dot">アイテム</span>
             </div>
             <span
               className={`gacha-tier-dial gacha-dial-hotspot gacha-dial-hotspot--monster${insertedKind === "monster" ? " gacha-tier-dial--ready" : ""}`}
@@ -1937,7 +1940,7 @@ function SummonView({
               onClick={() => setMode(mode === "code" ? "name" : "code")}
             >
               <span className="gacha-qr-switch-track" aria-hidden="true"><i /></span>
-              <span className="font-dot">QRリーダー</span>
+              <span className="gacha-qr-switch-label font-dot">QRリーダー</span>
             </button>
           </div>
           {(phase === "charge" || phase === "materialize") && (
@@ -6001,6 +6004,9 @@ export function App() {
         ["--ui-icon-frame" as string]: `url(${uiIconFrame})`,
         ["--ui-league-frame" as string]: `url(${uiLeagueFrame})`,
         ["--ui-mode-button" as string]: `url(${uiModeButton})`,
+        ["--ui-label-monster" as string]: `url(${uiLabelMonster})`,
+        ["--ui-label-item" as string]: `url(${uiLabelItem})`,
+        ["--ui-label-qr" as string]: `url(${uiLabelQr})`,
         ["--icon-mail" as string]: `url(${iconMail})`,
         ["--icon-sword" as string]: `url(${iconSword})`,
         ["--icon-key" as string]: `url(${iconKey})`,
