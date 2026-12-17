@@ -6201,7 +6201,6 @@ var FINAL_HP_PIN = {
   sdsking: 520,
   sdsgowther: 505,
   sdsmerlin: 555,
-  sdsecanor: 595,
   sdselaine: 470,
   sdszeldris: 580,
   sdsestarossa: 585,
@@ -6696,6 +6695,8 @@ function remapHpForBalance(card) {
     return { ...card, hp: 900 };
   if (species === "eternatus")
     return { ...card, hp: 2700 };
+  if (species === "sdsecanor")
+    return { ...card, hp: 1080 };
   if (species === "lugia")
     return { ...card, hp: 1050 };
   if (species === "kanari")

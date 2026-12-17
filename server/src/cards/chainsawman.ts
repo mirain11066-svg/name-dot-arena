@@ -278,11 +278,13 @@ export const SDSMERLIN_NAMES = ["マーリン（七つの大罪）", "七つの�
 export function sdsMerlinCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "暴食の罪", classId: "mage", elementId: "psycho", subElementId: "dark", hp: 555, atk: 39, spd: 33, form: "humanoid", species: "sdsmerlin", skin: "#ffe0d0", hair: "#1a1a22", primary: "#5e2a8a", secondary: "#ffffff", accent: "#f4c92f", s1: ["絶対強制解除（アブソリュートキャンセル）", 215, "psycho"], d1: "絶対強制解除で敵1体の魔法を遠距離から解き放つ。30%の確率で相手を封印状態にする。", s2: ["パーフェクトキューブ", 155, "dark"], d2: "パーフェクトキューブの結界で敵全体を遠距離から閉じ込める。20%の確率で相手を混乱状態にする。", ab: ["無限（インフィニティ）", "攻撃が命中したとき、20%の確率で自分のこうげきが1段階アップする。"] });
 }
-// エスカノール固定カード刷新 (nda-escanor-fixed-v1, 2026-12-18):
-// 添付準拠の生成ドット絵を embedded-art/sdsecanor-art.webp で差し替え。
+// エスカノール固定カード (nda-escanor-spec-v2, 2026-12-18):
+// プレイヤー指定仕様 UR・傲慢の罪・ファイア/ブレイブ・
+// HP1080・こうげき42・すばやさ36。絵は添付準拠の生成
+// ドット絵 embedded-art/sdsecanor-art.webp。
 export const SDSESCANOR_NAMES = ["エスカノール", "えすかのーる", "エスカノール（七つの大罪）", "七つの大罪のエスカノール", "傲慢の罪エスカノール", "ライオン・シン", "Escanor"];
 export function sdsEscanorCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "傲慢の罪", classId: "hero", elementId: "flame", subElementId: "light", hp: 595, atk: 44, spd: 32, form: "humanoid", species: "sdsecanor", skin: "#f2c79b", hair: "#e8862a", primary: "#2e7d32", secondary: "#d8b25a", accent: "#f47a2a", s1: ["微塵斬り（スーパースラッシュ）", 270, "flame"], d1: "神斧リッタを立て続けに振り下ろし、敵1体を近距離から斬り刻む。30%の確率で相手をやけど状態にする。", s2: ["無慈悲な太陽（クルーエル・サン）", 140, "flame"], d2: "太陽の魔力で作った灼熱の玉を敵全体に遠距離からぶつける。30%の確率で相手をやけど状態にする。", ab: ["太陽（サンシャイン）", "自分のHPが半分以下になったとき、こうげきとすばやさが1段階ずつアップする。バトル中1回のみ。"] });
+  return extraFixedCard(name, { epithet: "傲慢の罪", classId: "hero", elementId: "flame", subElementId: "brave", hp: 1080, atk: 42, spd: 36, form: "humanoid", species: "sdsecanor", skin: "#f2c79b", hair: "#e8862a", primary: "#2e7d32", secondary: "#d8b25a", accent: "#f47a2a", s1: ["無慈悲な太陽（むじひなたよう）", 270, "flame"], d1: "巨大な太陽を落として敵1体を遠距離から焼く。命中した相手のこうげきを30%の確率で1段階低下させる。", s2: ["チャージ・アンド・ファイア", 140, "flame"], d2: "神斧リッタに魔力を溜めて敵全体に遠距離から放つ。命中した相手に30%の確率でやけどを付与する。", ab: ["太陽（サンシャイン）", "ターンが進むごとに与ダメが10%アップする（最大30%まで）。HP50%以下では被ダメを20%軽減する。"] });
 }
 export const SDSELAINE_NAMES = ["エレイン", "えれいん", "エレイン（七つの大罪）", "Elaine"];
 export function sdsElaineCard(name: string): GeneratedCard {
