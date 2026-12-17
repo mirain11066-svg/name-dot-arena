@@ -74,7 +74,6 @@ if (typeof document !== "undefined") {
   rootStyle.setProperty("--ui-prebattle-tab", `url(${uiPrebattleTab})`);
   rootStyle.setProperty("--detail-heading-plate", `url(${detailHeadingPlate})`);
   rootStyle.setProperty("--detail-panel-frame", `url(${detailPanelFrame})`);
-  rootStyle.setProperty("--title-keyvisual", `url(${titleKeyvisual})`);
 }
 // Rivals-style UI kit (2026-12-17): generated dot-art assets,
 // no SVG drawing. Blank plates/ribbon/arch + icon set; text
@@ -2093,7 +2092,9 @@ function SummonView({
               onChange={(e) => { setName(e.target.value); if (nameError) setNameError(null); }}
               aria-invalid={nameError ? true : undefined}
               aria-describedby={nameError ? "summon-name-error" : undefined}
-              onKeyDown={(e) => { if (e.key === "Enter") void submit("monster"); }}
+              // nda-polish-ime-enter-v1: IME変換確定のEnterで
+              // 誤サモンしない（変換中は確定だけに使う）。
+              onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) void submit("monster"); }}
               placeholder="名前を打ってね"
               className="platinum-ticket-name font-dot"
             />
@@ -5138,7 +5139,9 @@ function ProfileSetup({
                 autoFocus
                 onChange={(e) => setName(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter") toAvatarStep();
+                  // nda-polish-ime-enter-v1: IME変換確定のEnterで
+                  // 次へ進まない。
+                  if (e.key === "Enter" && !e.nativeEvent.isComposing) toAvatarStep();
                 }}
                 placeholder="例：ミライ"
                 className="font-dot min-w-0 flex-1 bg-transparent text-[30px] tracking-[0.08em] text-[#3a2c08] outline-none placeholder:text-[#9a7b3a] sm:text-[40px]"
@@ -5432,7 +5435,6 @@ export function App() {
   const tutorialCheckedRef = useRef(false);
   const [profileEditing, setProfileEditing] = useState(false);
   const [titleState, setTitleState] = useState<"show" | "leaving" | "gone">("show");
-  const [titleBlackout, setTitleBlackout] = useState(false);
   const [battleCardId, setBattleCardId] = useState<number | null>(null);
   const [collectionOpen, setCollectionOpen] = useState<{ id: number; nonce: number } | null>(null);
   const [battleEntry, setBattleEntry] = useState<{ mode: "cpu" | "score" | null; nonce: number }>({ mode: null, nonce: 0 });
@@ -5939,15 +5941,11 @@ export function App() {
           leaving={titleState === "leaving"}
           onStart={() => {
             if (titleState !== "show") return;
-            // nda-title-blackout-v1: 暗転→黒保持→明転 (PC・スマホ共通)
             setTitleState("leaving");
-            setTitleBlackout(true);
-            window.setTimeout(() => setTitleState("gone"), 680);
-            window.setTimeout(() => setTitleBlackout(false), 1550);
+            window.setTimeout(() => setTitleState("gone"), 480);
           }}
         />
       )}
-      {titleBlackout && <div className="title-blackout" aria-hidden="true" />}
     </div>
   );
 }
