@@ -44,7 +44,15 @@ for (const def of POKEHUMAN_DEFS) {
     ALIAS_CANONICAL[alias] = def.name;
 }
 export var SMT_DEFS = [
-  { name: "ジョーカー", aliases: ["ジョーカー", "Joker", "雨宮蓮"], epithet: "心の怪盗団のリーダー", classId: "hero", elementId: "dark", subElementId: "battle", hp: 186, atk: 38, spd: 34, form: "humanoid", species: "smtjoker", s1: ["アルセーヌのエイガオン", 270, "dark"], d1: "アルセーヌのエイガオンで敵1体を遠くから打つ。命中した敵のこうげき段階を1下げる。", s2: ["怪盗団の総攻撃", 105, "dark"], d2: "怪盗団の総攻撃で敵全体を包む。命中すると中確率で敵を混乱状態にする。", ab: ["大怪盗の身のこなし", "自分の技が命中したとき、20%の確率で自分のすばやさ段階が1上がる。"] },
+  // ジョーカー (fixed SSR, player spec 2026-12-17):
+  // 心の怪盗団。リーダー, ダークネス・フェイカー, HP980
+  // (pinned), こうげき43, すばやさ48. ワイルド: element
+  // becomes the skill's element on attack, +20% damage into
+  // a weakness (battle.tsx). エイガオン 260遠単 呪い30%;
+  // 総攻撃（そうこうげき）140近全 CT2 すくみ30%
+  // (game.ts species-keyed CT/range/scope, battle.tsx
+  // riders). Art embedded-art/smtjoker-art.webp.
+  { name: "ジョーカー", aliases: ["ジョーカー", "Joker", "雨宮蓮", "あまみやれん", "ペルソナ5のジョーカー"], epithet: "心の怪盗団。リーダー", classId: "hero", elementId: "dark", subElementId: "faker", hp: 980, atk: 43, spd: 48, form: "humanoid", species: "smtjoker", s1: ["エイガオン", 260, "dark"], d1: "アルセーヌの呪怨の力を遠距離から相手1体に放つ。命中した相手に30%の確率で呪いを付与する。", s2: ["総攻撃", 140, "battle"], d2: "仲間と連携して近距離から相手全員に一斉攻撃を仕掛ける。命中した相手に30%の確率ですくみを付与する。使った後は2ターン使えない。", ab: ["ワイルド", "攻撃する時、自身の属性がそのわざの属性に変わる。相手の弱点を突いた時、与ダメが20%アップする。"] },
   { name: "鳴上悠", aliases: ["鳴上悠", "Yu Narukami", "ペルソナ4の鳴上悠"], epithet: "自称特別捜査隊のリーダー", classId: "hero", elementId: "thunder", subElementId: "battle", hp: 188, atk: 37, spd: 31, form: "humanoid", species: "smtnarukami", s1: ["イザナギのジオダイン", 270, "thunder"], d1: "イザナギのジオダインで敵1体を遠くから打つ。命中した敵のすばやさ段階を1下げる。", s2: ["稲羽の絆", 105, "thunder"], d2: "稲羽の絆で敵全体を包む。命中すると中確率で敵を麻痺状態にする。", ab: ["仲間との絆", "自分以外の味方が場にいる間、自分の技の威力が1.2倍になる。"] },
   { name: "結城理", aliases: ["結城理", "結城 理", "ゆうきまこと", "ユウキマコト", "Makoto Yuki", "ペルソナ3の結城理"], epithet: "ワイルドのペルソナ使い", classId: "hero", elementId: "psycho", subElementId: null, hp: 293, atk: 45, spd: 42, form: "humanoid", species: "smtyuki", s1: ["アギダイン", 240, "flame"], d1: "オルフェウスを召喚し、強力な炎で攻撃する。", s2: ["マハエイガオン", 140, "dark"], d2: "タナトスを召喚し、敵全体を強力な闇で包み込む。", ab: ["ワイルドカード", "自分のターン開始時、オルフェウスまたはタナトスを選択する。オルフェウス選択中はファイア属性のわざの威力が1.2倍、タナトス選択中はダークネス属性のわざの威力が1.2倍になる。"] }
 ];

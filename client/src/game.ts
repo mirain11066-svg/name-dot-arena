@@ -6397,6 +6397,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "luida" && skillName === "酒場の応援") return 2;
   if (species === "poporo" && skillName === "お守りの力") return 1;
   if (species === "fuura" && skillName === "ピオリム") return 2;
+  if (species === "smtjoker" && skillName === "総攻撃") return 2;
   if (species === "eternatus" && skillName === "ダイマックスほう") return 1;
   if (species === "eternatus" && skillName === "ムゲンビーム") return 3;
   if (species === "machamp-gigantamax" && skillName === "キョダイシンゲキ") return 1;
@@ -6484,6 +6485,8 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "luida" && skillName === "酒場の応援") return "遠";
   if (species === "poporo" && skillName === "木の剣") return "近";
   if (species === "fuura" && (skillName === "バギクロス" || skillName === "ピオリム")) return "遠";
+  if (species === "smtjoker" && skillName === "エイガオン") return "遠";
+  if (species === "smtjoker" && skillName === "総攻撃") return "近";
   if (species === "haku" && (skillName === "魔鏡氷晶" || skillName === "千殺水翔")) return "遠";
   if (species === "sasori" && (skillName === "傀儡の術・三代目風影" || skillName === "赤秘技・百機の操演")) return "遠";
   if (species === "kakuzu" && (skillName === "風遁・圧害" || skillName === "雷遁・偽暗")) return "遠";
@@ -9190,6 +9193,7 @@ export function skillScopeMarkFor(skillName: string, species?: string): "単" | 
   if (species === "fuura" && (skillName === "バギクロス" || skillName === "ピオリム")) return "全";
   if (species === "megaraichuy" && skillName === "ほうでん") return "全";
   if (species === "kanari" && skillName === "ほうでん") return "全";
+  if (species === "smtjoker" && skillName === "総攻撃") return "全";
   if (species === "megavictreebel" && skillName === "ヘドロウェーブ") return "全";
   if (species === "megaglalie" && skillName === "ふぶき") return "全";
   if (species === "megameowstic" && skillName === "みわくのボイス") return "全";
@@ -9335,6 +9339,8 @@ export const SKILL_RUBY: Record<string, string> = {
   "風の精霊": "かぜのせいれい",
   // カナリィ (player spec 2026-12-17): reading as ruby.
   "生配信": "なまはいしん",
+  // ジョーカー (player spec 2026-12-17): reading as ruby.
+  "総攻撃": "そうこうげき",
   // ロビン's 十二輪咲き reads ドーセフルール (player
   // spec 2026-12-09).
   "十二輪咲き": "ドーセフルール",

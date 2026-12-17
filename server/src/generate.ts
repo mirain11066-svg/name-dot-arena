@@ -6725,6 +6725,8 @@ function remapHpForBalance(card) {
     return { ...card, hp: 850 };
   if (species === "fuura")
     return { ...card, hp: 860 };
+  if (species === "smtjoker")
+    return { ...card, hp: 980 };
   if (species === "law")
     return { ...card, hp: 970 };
   if (species === "pica")
