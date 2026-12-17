@@ -55,6 +55,8 @@ export function MissionsView() {
     );
   const claimable = (k: "daily" | "main") =>
     (query.data?.missions ?? []).filter((m) => m.kind === k && m.claimable).length;
+  // nda-mission-remaining-v1 (2026-12-18): 未達成は「あとn」表示、
+  // タブ切替で前タブの報酬表示を消す、進捗バーは視差軽減配慮。
   // nda-mission-bulk-claim-v1 (2026-12-18): 受け取れる分が
   // 2件以上あるとき「まとめて受け取る」で1タップ一括受取。
   const bulkList = missions.filter((m) => m.claimable && !m.claimed);
@@ -92,7 +94,7 @@ export function MissionsView() {
   };
 
   return (
-    <div className="nda-mission-v1 nda-mission-sort-v1 nda-mission-claim-glow-v1 nda-mission-bulk-claim-v1 mx-auto w-full max-w-2xl px-4 pb-6 pt-2">
+    <div className="nda-mission-v1 nda-mission-sort-v1 nda-mission-claim-glow-v1 nda-mission-bulk-claim-v1 nda-mission-remaining-v1 mx-auto w-full max-w-2xl px-4 pb-6 pt-2">
       <h2 className="font-dot other-heading">ミッション</h2>
       <div className="mt-3 grid grid-cols-2 gap-2" role="tablist" aria-label="ミッションの種類">
         {(
@@ -106,7 +108,7 @@ export function MissionsView() {
             type="button"
             role="tab"
             aria-selected={kind === t.id}
-            onClick={() => setKind(t.id)}
+            onClick={() => { setKind(t.id); setNotice(null); setGotCard(null); }}
             className="font-dot relative min-h-[48px] rounded-2xl text-[17px] transition-transform duration-100 active:translate-y-[2px]"
             style={
               kind === t.id
@@ -210,7 +212,7 @@ export function MissionsView() {
                 aria-label={`${m.title} ${m.value}/${m.target}`}
               >
                 <div
-                  className="h-full rounded-full transition-all duration-500"
+                  className="h-full rounded-full motion-safe:transition-[width] motion-safe:duration-500"
                   style={{
                     width: `${Math.min(100, Math.round((m.value / Math.max(1, m.target)) * 100))}%`,
                     background: "linear-gradient(180deg,#ffd94d,#e8a91c)",
@@ -243,7 +245,11 @@ export function MissionsView() {
                   color: "#5a3a00",
                 }}
               >
-                {claim.isPending && claim.variables === m.id ? "受け取り中…" : "受け取る"}
+                {claim.isPending && claim.variables === m.id
+                  ? "受け取り中…"
+                  : m.claimable
+                    ? "受け取る"
+                    : `あと${Math.max(0, m.target - m.value)}`}
               </button>
             )}
           </div>
