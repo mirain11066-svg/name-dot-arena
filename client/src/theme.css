@@ -8278,3 +8278,271 @@ html, body {
 @media (prefers-reduced-motion: reduce) {
   .gacha-dial-sparkles i { animation: none !important; }
 }
+
+/* reveal-big-craft-v1: bigger obtained card + hand-made
+   detail sheet (player 2026-12-17: card small, detail
+   too AI). Actions become ONE row so the card row gains
+   a whole button row of height on PC and phone alike;
+   the detail is a stitched parchment sheet with a wax
+   rarity seal, carved stat tiles and pinned move slips,
+   compact enough that ability + both moves fit without
+   scrolling at normal heights. */
+.summon-reveal .summon-reveal-actions {
+  grid-template-columns: repeat(4, 1fr);
+  max-width: min(780px, 100%);
+  margin-top: 8px;
+}
+.summon-reveal .summon-reveal-actions button {
+  min-height: 52px;
+  border: 2px solid rgba(74, 48, 0, .55);
+  border-radius: 12px;
+  box-shadow: 0 4px 0 rgba(74, 48, 0, .55), inset 0 1px 0 rgba(255,255,255,.55);
+}
+.summon-reveal .summon-reveal-actions button:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 rgba(74, 48, 0, .55);
+}
+@media (min-width: 768px) {
+  .summon-reveal, .summon-reveal--detail { max-width: min(1280px, 100%); }
+  .summon-reveal-row { gap: 30px; }
+  .summon-reveal-cardcol {
+    width: min(580px, 46vw, calc((100dvh - 245px) * 5 / 7));
+  }
+  .summon-reveal-detail { width: clamp(370px, 30vw, 470px); }
+}
+@media (max-width: 639px) {
+  .summon-reveal { max-width: min(30rem, 98vw); }
+  .summon-reveal .summon-reveal-actions { gap: 6px; margin-top: 6px; }
+  .summon-reveal .summon-reveal-actions button {
+    min-height: 46px; font-size: 12.5px; padding: 0 2px; border-radius: 10px;
+  }
+  .summon-reveal-strip { padding: 6px 8px !important; }
+}
+
+/* ---- hand-made detail sheet ---- */
+.detail-panel--craft {
+  border-radius: 18px 14px 20px 15px / 15px 20px 14px 18px;
+  padding: 18px 20px 16px;
+  background:
+    radial-gradient(ellipse 90% 60% at 50% -10%, rgba(255,252,238,.95), transparent 60%),
+    radial-gradient(ellipse 70% 45% at 108% 108%, rgba(166,116,44,.42), transparent 60%),
+    radial-gradient(ellipse 55% 40% at -8% 96%, rgba(190,150,84,.34), transparent 60%),
+    repeating-linear-gradient(93deg, rgba(150,112,54,.05) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(2deg, rgba(150,112,54,.04) 0 1px, transparent 1px 5px),
+    linear-gradient(174deg, #f9efD6 0%, #f2e0ba 52%, #e6cd97 100%);
+  box-shadow:
+    inset 0 0 0 2px rgba(255,248,226,.9),
+    inset 0 0 42px rgba(146,98,34,.38),
+    0 18px 36px rgba(43,28,2,.5);
+}
+/* stitched seam + four brass rivets */
+.detail-panel--craft::before {
+  inset: 7px; width: auto; height: auto;
+  border: 2px dashed rgba(122,90,30,.5);
+  border-radius: 13px 10px 15px 11px / 11px 15px 10px 13px;
+  background:
+    radial-gradient(circle at 10px 10px, #ffe9a8 0 2.5px, #a87408 3.5px 5px, transparent 6px),
+    radial-gradient(circle at calc(100% - 10px) 10px, #ffe9a8 0 2.5px, #a87408 3.5px 5px, transparent 6px),
+    radial-gradient(circle at 10px calc(100% - 10px), #ffe9a8 0 2.5px, #a87408 3.5px 5px, transparent 6px),
+    radial-gradient(circle at calc(100% - 10px) calc(100% - 10px), #ffe9a8 0 2.5px, #a87408 3.5px 5px, transparent 6px);
+}
+.detail-panel--craft::after { display: none; }
+.detail-head { display: flex; align-items: flex-start; gap: 14px; }
+.detail-head-main { flex: 1; min-width: 0; padding-top: 2px; }
+.detail-panel--craft .detail-name { font-size: 31px; line-height: 1.18; }
+.detail-panel--craft .detail-epithet {
+  margin-top: 5px; padding-left: 10px;
+  border-left: 4px solid #b8860b;
+  font-size: 13.5px; letter-spacing: .1em;
+}
+.detail-seal {
+  flex: none; width: 84px; height: 84px; margin-top: -2px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  transform: rotate(5deg);
+  border-radius: 48% 52% 50% 50% / 52% 48% 52% 48%;
+  background:
+    radial-gradient(circle at 34% 28%, rgba(255,244,196,.95), transparent 46%),
+    radial-gradient(circle, #d99a06 0 58%, #a86e04 78%, #7c4f02 100%);
+  border: 2px dashed rgba(255,240,200,.85);
+  box-shadow: inset 0 0 0 5px rgba(124,79,2,.55), inset 0 -8px 14px rgba(90,55,0,.55), 0 6px 12px rgba(90,55,0,.4);
+}
+.detail-seal .detail-rarity { font-size: 27px; }
+.detail-seal .detail-stars { font-size: 11px; letter-spacing: .12em; color: #fff3c4; margin-top: 2px; }
+.detail-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+.detail-panel--craft .detail-chip {
+  border-radius: 5px 12px 5px 12px; padding: 2px 12px; font-size: 12.5px;
+  border-style: solid; transform: rotate(-.6deg);
+}
+.detail-panel--craft .detail-chip:nth-child(2) { transform: rotate(.7deg); }
+.detail-stats {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px;
+}
+.detail-stat-tile {
+  margin: 0; text-align: center; padding: 7px 2px 6px;
+  border-radius: 10px 8px 11px 9px;
+  background: linear-gradient(180deg, rgba(255,250,232,.85), rgba(226,198,142,.65));
+  border: 1.5px solid rgba(122,90,30,.6);
+  box-shadow: inset 0 2px 5px rgba(122,90,30,.35), inset 0 -1px 0 rgba(255,255,255,.8);
+}
+.detail-stat-label {
+  display: block; font-size: 11px; font-weight: 900;
+  letter-spacing: .14em; color: #7a5a1e;
+}
+.detail-stat-tile .detail-stat-value {
+  display: block; margin: 1px 0 0; font-size: 25px; line-height: 1.15;
+}
+.detail-stat-tile--hp .detail-stat-value { color: #b91c1c; }
+.detail-panel--craft .detail-section {
+  margin-top: 16px; justify-content: flex-start; gap: 8px;
+  font-size: 12.5px; letter-spacing: .34em;
+}
+.detail-panel--craft .detail-section::before {
+  flex: none; width: 9px; height: 9px; transform: rotate(45deg);
+  background: linear-gradient(135deg, #ffd94d, #a86e04);
+  box-shadow: 0 1px 2px rgba(90,55,0,.6);
+}
+.detail-panel--craft .detail-ability-box {
+  margin-top: 9px; border-left: 7px solid #9ccc2e;
+  border-radius: 6px 12px 12px 6px; padding: 10px 14px 11px;
+  background:
+    repeating-linear-gradient(0deg, rgba(255,233,168,.05) 0 2px, transparent 2px 26px),
+    radial-gradient(ellipse at 10% 0%, rgba(181,224,72,.2), transparent 55%),
+    linear-gradient(180deg, #33260f 0%, #1a1105 100%);
+}
+.detail-panel--craft .detail-skill {
+  position: relative; margin-top: 9px;
+  border-left: 7px solid #8a6420;
+  border-radius: 6px 12px 12px 6px; padding: 9px 14px 10px;
+  transform: rotate(-.35deg);
+}
+.detail-panel--craft .detail-skill::before {
+  content: ""; position: absolute; top: -6px; right: 16px;
+  width: 13px; height: 13px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3c4, #d99a06 55%, #7c4f02);
+  box-shadow: 0 2px 4px rgba(90,55,0,.55);
+}
+.detail-panel--craft .detail-desc { font-size: 13px; line-height: 1.62; }
+.detail-panel--craft .detail-skill-name { font-size: 17px; }
+
+/* detail-dqw-v1: card detail rebuilt after the player's
+   reference (blue band + gold plate heading, big card
+   left, dark brown panel right with white frame, tabs,
+   grey sub-bands, dotted rules). Original CSS only, no
+   official assets. Card ~1.5x area, never overlapping
+   the panel: card column and panel sit side by side
+   with a real gap, sized from viewport height. */
+.detail-heading {
+  position: relative; flex: none;
+  display: flex; justify-content: center; align-items: center;
+  margin: 2px 0 12px;
+  height: 74px;
+  background: url(./embedded-art/detail-heading-plate.webp) center / 100% 100% no-repeat;
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,.5));
+}
+.detail-heading-plate {
+  display: inline-flex; align-items: center;
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+  font-size: 23px; font-weight: 900; letter-spacing: .3em; text-indent: .3em; color: #ffe9a8;
+  text-shadow: 0 2px 2px rgba(0,0,0,.9), 0 0 10px rgba(255,201,47,.4);
+}
+.detail-heading-orn { display: none; }
+.detail-layout { justify-content: center; }
+@media (min-width: 640px) {
+  .detail-cardcol {
+    width: min(620px, 46vw, calc((100dvh - 225px) * 5 / 7)) !important;
+    max-width: none !important;
+  }
+  .detail-layout > :last-child { max-width: 540px; }
+}
+@media (max-width: 639px) {
+  .detail-cardcol { max-width: min(96vw, 470px) !important; }
+  .detail-heading-plate { font-size: 17px; padding: 4px 30px; }
+}
+/* reveal card grows again now actions are one row */
+@media (min-width: 768px) {
+  .summon-reveal, .summon-reveal--detail { max-width: min(1420px, 100%); }
+  .summon-reveal-cardcol { width: min(640px, 48vw, calc((100dvh - 232px) * 5 / 7)); }
+  .summon-reveal-detail { width: clamp(390px, 33vw, 540px); }
+}
+
+/* dark brown panel, white frame */
+.detail-panel--dqw {
+  position: relative; padding: 14px 26px 30px; overflow: hidden;
+  color: #fff; border-radius: 20px;
+  font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+  background: url(./embedded-art/detail-panel-frame.webp) center / 100% 100% no-repeat, #241b10;
+  border: none;
+  box-shadow: 0 16px 34px rgba(0,0,0,.55);
+}
+.detail-panel--dqw::before, .detail-panel--dqw::after { display: none; }
+.dqw-nameplate {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 13px 20px 11px;
+  border-bottom: 2px solid rgba(245,240,226,.85);
+}
+.dqw-name {
+  margin: 0; font-size: 27px; font-weight: 900; letter-spacing: .04em;
+  color: #ffe9a8; text-shadow: 0 2px 0 rgba(0,0,0,.85), 0 0 12px rgba(255,201,47,.35);
+}
+.dqw-rarity { display: inline-flex; align-items: baseline; gap: 8px; flex: none; }
+.dqw-rarity .detail-rarity { font-size: 30px; }
+.dqw-rarity .detail-stars { font-size: 13px; }
+.dqw-epithet-row {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+  margin: 0; padding: 10px 20px;
+  font-size: 16px; font-weight: 700; color: #e8e0cc;
+  border-bottom: 2px solid rgba(245,240,226,.85);
+}
+.dqw-epithet-row strong { color: #fff; font-size: 18px; text-align: right; }
+.dqw-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; padding: 11px 20px 2px; }
+.dqw-meta { font-size: 13px; font-weight: 700; color: #d8cba6; }
+.dqw-tabs { display: flex; gap: 4px; padding: 12px 14px 0; }
+.dqw-tab {
+  flex: 1; min-height: 46px; padding: 6px 4px;
+  font-size: 16px; font-weight: 900; letter-spacing: .04em; color: #cfc4a8;
+  background: linear-gradient(180deg, #2e2517, #1d1509);
+  border: 2.5px solid rgba(245,240,226,.55); border-bottom: none;
+  border-radius: 14px 14px 0 0; cursor: pointer;
+}
+.dqw-tab--on {
+  color: #fff; background: linear-gradient(180deg, #453723, #2b2011);
+  border-color: #f5f0e2; box-shadow: inset 0 2px 0 rgba(255,233,168,.5);
+}
+.dqw-body {
+  margin: 0 14px; padding: 14px 16px 6px;
+  border: 2.5px solid #f5f0e2; border-radius: 0 0 16px 16px;
+  background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(0,0,0,.22));
+}
+.dqw-band {
+  margin: 4px 0 12px; padding: 4px 10px; text-align: center;
+  font-size: 15px; font-weight: 900; letter-spacing: .18em; color: #fff;
+  text-shadow: 0 1px 2px rgba(0,0,0,.8);
+  background: linear-gradient(180deg, #8b8b8b, #5f5f5f);
+  border-radius: 999px; box-shadow: inset 0 1px 0 rgba(255,255,255,.55);
+}
+.dqw-stat-row {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin: 0; padding: 7px 4px;
+  font-size: 17px; font-weight: 700; color: #f2ead2;
+  border-bottom: 2px dotted rgba(245,240,226,.55);
+}
+.dqw-stat-row strong { font-size: 24px; color: #fff; font-variant-numeric: tabular-nums; }
+.dqw-ability-name {
+  margin: 0 0 5px; font-size: 19px; font-weight: 900; color: #d8f79a;
+  text-shadow: 0 1px 0 #000, 0 0 10px rgba(181,224,72,.45);
+}
+.dqw-ability-mark { margin-right: 7px; color: #b5e048; }
+.dqw-desc { margin: 0 0 14px; font-size: 15px; line-height: 1.7; font-weight: 700; color: #fff; }
+.dqw-skill { padding-bottom: 4px; margin-bottom: 10px; border-bottom: 2px dotted rgba(245,240,226,.55); }
+.dqw-skill-name {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+  margin: 0 0 5px; font-size: 19px; font-weight: 900; color: #fff;
+  text-shadow: 0 1px 0 #000;
+}
+.dqw-skill-icon {
+  width: 24px; height: 24px; flex: none; border-radius: 50%;
+  border: 2px solid rgba(255,255,255,.85);
+  box-shadow: inset -4px -5px 7px rgba(0,0,0,.45), inset 3px 4px 6px rgba(255,255,255,.55), 0 2px 4px rgba(0,0,0,.6);
+}
+.dqw-skill-power { font-size: 23px; font-style: italic; color: #ffb26b; }
+.dqw-skill-meta { font-size: 13px; font-weight: 700; color: #d8cba6; }

@@ -594,87 +594,110 @@ function SummonRevealStrip({ card }: { card: Card }) {
   );
 }
 
-function SummonCardDetail({ card }: { card: Card }) {
+function DetailHeading({ label }: { label: string }) {
+  return (
+    <div className="detail-heading" aria-hidden="true">
+      <span className="detail-heading-plate">
+        <i className="detail-heading-orn detail-heading-orn--l" />
+        {label}
+        <i className="detail-heading-orn detail-heading-orn--r" />
+      </span>
+    </div>
+  );
+}
+
+function SummonCardDetail({ card, meta }: { card: Card; meta?: string }) {
+  const [tab, setTab] = useState<"status" | "skill">("status");
   if (card.classId === "item") {
     return (
-      <div className="excite-panel text-left sm:max-h-[72dvh] sm:overflow-y-auto" aria-label={`${card.name}の詳細`}>
-        <p className="font-pop text-[19px] leading-snug text-[#ffe9a8]">{card.name}</p>
-        <p className="mt-2 text-[12px] font-bold text-[#8fa876]">効果</p>
-        <p className="font-dot mt-0.5 text-[15px] font-bold" style={{ color: "#b5e048" }}>
-          {itemEffectFor(card.name).label}
-        </p>
-        <p className="mt-0.5 text-[13px] leading-relaxed text-[#e8f2d8]">{itemEffectFor(card.name).desc}</p>
+      <div className="detail-panel detail-panel--dqw text-left" aria-label={`${card.name}の詳細`}>
+        <div className="dqw-nameplate"><p className="dqw-name">{card.name}</p></div>
+        <p className="dqw-band">効果</p>
+        <p className="dqw-ability-name">{itemEffectFor(card.name).label}</p>
+        <p className="dqw-desc">{itemEffectFor(card.name).desc}</p>
       </div>
     );
   }
   const species = (card.appearance as Appearance).species;
+  const skills = [
+    { name: card.skill1Name, power: card.skill1Power, desc: card.skill1Desc, element: card.skill1Element },
+    { name: card.skill2Name, power: card.skill2Power, desc: card.skill2Desc, element: card.skill2Element },
+    ...(thirdSkillOfSpecies(species, card.name)
+      ? [{ name: thirdSkillOfSpecies(species, card.name)!.name, power: thirdSkillOfSpecies(species, card.name)!.power, desc: thirdSkillOfSpecies(species, card.name)!.desc, element: thirdSkillOfSpecies(species, card.name)!.element }]
+      : []),
+  ] as const;
+  const abilityName = card.abilityName ?? `${card.name.replace(/（[^）]*）/g, "")}の意地`;
   return (
-    <div className="detail-panel text-left sm:max-h-[72dvh] sm:overflow-y-auto" aria-label={`${card.name}の詳細`}>
-      <p className="detail-name">{card.name}</p>
-      <p className="detail-epithet mt-0.5">{card.epithet}</p>
-      <div className="mt-1 flex items-end gap-3"><span className="detail-stars" aria-hidden="true">{RARITY_STARS[card.rarity] ?? ""}</span><span className="detail-rarity">{RARITY_LABEL[card.rarity] ?? card.rarity}</span></div>
-      <div className="mt-2 flex flex-wrap items-center gap-1.5">
-        <span
-          className="detail-chip whitespace-nowrap"
-          style={{ background: ELEMENT_COLORS[card.elementId] ?? "#8d99b8", color: "#0a0f24" }}
-        >
+    <div className="detail-panel detail-panel--dqw text-left" aria-label={`${card.name}の詳細`}>
+      <div className="dqw-nameplate">
+        <p className="dqw-name">{card.name}</p>
+        <span className="dqw-rarity" aria-hidden="true">
+          <span className="detail-rarity">{RARITY_LABEL[card.rarity] ?? card.rarity}</span>
+          <span className="detail-stars">{RARITY_STARS[card.rarity] ?? ""}</span>
+        </span>
+      </div>
+      <p className="dqw-epithet-row">
+        <span>二つ名</span>
+        <strong>{card.epithet}</strong>
+      </p>
+      <div className="dqw-chips">
+        <span className="detail-chip" style={{ background: ELEMENT_COLORS[card.elementId] ?? "#8d99b8", color: "#0a0f24" }}>
           {ELEMENT_NAMES[card.elementId] ?? card.elementId}
         </span>
         {card.subElementId && (
-          <span
-            className="detail-chip whitespace-nowrap"
-            style={{ background: ELEMENT_COLORS[card.subElementId] ?? "#8d99b8", color: "#0a0f24" }}
-          >
+          <span className="detail-chip" style={{ background: ELEMENT_COLORS[card.subElementId] ?? "#8d99b8", color: "#0a0f24" }}>
             {ELEMENT_NAMES[card.subElementId] ?? card.subElementId}
           </span>
         )}
+        {meta && <span className="dqw-meta">{meta}</span>}
       </div>
-      <div className="mt-3">
-        <p className="detail-stat-row"><span className="detail-stat-icon" aria-hidden="true">♥</span>HP<span className="detail-stat-value">{card.hp}</span></p>
-        <p className="detail-stat-row"><span className="detail-stat-icon" aria-hidden="true">攻</span>こうげき<span className="detail-stat-value">{card.atk}</span></p>
-        <p className="detail-stat-row"><span className="detail-stat-icon" aria-hidden="true">防</span>ぼうぎょ<span className="detail-stat-value">{defenseOf(card)}</span></p>
-        <p className="detail-stat-row"><span className="detail-stat-icon" aria-hidden="true">速</span>すばやさ<span className="detail-stat-value">{card.spd}</span></p>
+      <div className="dqw-tabs" role="tablist" aria-label="詳細の切り替え">
+        <button type="button" role="tab" aria-selected={tab === "status"} className={tab === "status" ? "dqw-tab dqw-tab--on" : "dqw-tab"} onClick={() => setTab("status")}>
+          ステータス
+        </button>
+        <button type="button" role="tab" aria-selected={tab === "skill"} className={tab === "skill" ? "dqw-tab dqw-tab--on" : "dqw-tab"} onClick={() => setTab("skill")}>
+          わざ・特殊効果
+        </button>
       </div>
-      <p className="detail-section">アビリティ</p>
-      <div className="detail-ability-box">
-        <p className="detail-ability-name">
-          {card.abilityName ?? `${card.name.replace(/（[^）]*）/g, "")}の意地`}
-        </p>
-        <StatusText text={abilityDescOrFallback(card.abilityDesc)} className="detail-desc mt-1 block" />
+      <div className="dqw-body">
+        {tab === "status" ? (
+          <>
+            <p className="dqw-band">ステータス</p>
+            <p className="dqw-stat-row"><span>HP</span><strong>{card.hp}</strong></p>
+            <p className="dqw-stat-row"><span>こうげき</span><strong>{card.atk}</strong></p>
+            <p className="dqw-stat-row"><span>ぼうぎょ</span><strong>{defenseOf(card)}</strong></p>
+            <p className="dqw-stat-row"><span>すばやさ</span><strong>{card.spd}</strong></p>
+            <p className="dqw-band">特殊効果</p>
+            <p className="dqw-ability-name"><span className="dqw-ability-mark" aria-hidden="true">★</span>{abilityName}</p>
+            <StatusText text={abilityDescOrFallback(card.abilityDesc)} className="dqw-desc block" />
+          </>
+        ) : (
+          <>
+            <p className="dqw-band">バトル中わざ</p>
+            {skills.map((sk, i) =>
+              sk.name ? (
+                <div key={i} className="dqw-skill">
+                  <p className="dqw-skill-name">
+                    <span className="dqw-skill-icon" aria-hidden="true" style={{ background: ELEMENT_COLORS[sk.element ?? card.elementId] ?? "#e07b1f" }} />
+                    {sk.name}
+                    <span className="dqw-skill-power" style={{ color: isHealSkill(sk.name) || isReviveSkill(sk.name) ? "#a8e063" : undefined }}>
+                      {sk.power > 0 ? skillPowerLabel(sk.name, sk.power, species) : "―"}
+                    </span>
+                    <span className="dqw-skill-meta">
+                      {ELEMENT_NAMES[sk.element ?? card.elementId] ?? sk.element ?? card.elementId}／
+                      {isHealSkill(sk.name) ? "回復" : `${skillRangeMarkFor(sk.name, species)}・${skillScopeMarkFor(sk.name, species)}`}
+                    </span>
+                  </p>
+                  <StatusText text={skillDescOrFallback(sk.desc, sk.name)} className="dqw-desc block" />
+                </div>
+              ) : null,
+            )}
+            <p className="dqw-band">特殊効果</p>
+            <p className="dqw-ability-name"><span className="dqw-ability-mark" aria-hidden="true">★</span>{abilityName}</p>
+            <StatusText text={abilityDescOrFallback(card.abilityDesc)} className="dqw-desc block" />
+          </>
+        )}
       </div>
-      {(
-        [
-          { name: card.skill1Name, power: card.skill1Power, desc: card.skill1Desc, element: card.skill1Element },
-          { name: card.skill2Name, power: card.skill2Power, desc: card.skill2Desc, element: card.skill2Element },
-          ...(thirdSkillOfSpecies(species, card.name)
-            ? [{ name: thirdSkillOfSpecies(species, card.name)!.name, power: thirdSkillOfSpecies(species, card.name)!.power, desc: thirdSkillOfSpecies(species, card.name)!.desc, element: thirdSkillOfSpecies(species, card.name)!.element }]
-            : []),
-        ] as const
-      ).map((sk, i) =>
-        sk.name ? (
-          <div key={i}>
-            {i === 0 && <p className="detail-section">わざ</p>}
-            <div className="detail-skill">
-            <p className="detail-skill-name">
-              {sk.name}
-              <span
-                className="detail-skill-power ml-2"
-                style={{ color: isHealSkill(sk.name) || isReviveSkill(sk.name) ? "#5da30a" : undefined }}
-              >
-                {sk.power > 0 ? skillPowerLabel(sk.name, sk.power, species) : "―"}
-              </span>
-              <span className="ml-2 text-[12px] font-bold text-[#7a5a1e]">
-                {ELEMENT_NAMES[sk.element ?? card.elementId] ?? sk.element ?? card.elementId} ／{" "}
-                {isHealSkill(sk.name)
-                  ? "回復"
-                  : `${skillRangeMarkFor(sk.name, species)}・${skillScopeMarkFor(sk.name, species)}`}
-              </span>
-            </p>
-            <StatusText text={skillDescOrFallback(sk.desc, sk.name)} className="detail-desc mt-1 block text-[#43300f]" />
-            </div>
-          </div>
-        ) : null,
-      )}
     </div>
   );
 }
@@ -3167,7 +3190,7 @@ function CollectionView({
           onClick={() => setDetailId(null)}
         >
           <div
-            className="collection-detail-scroll h-[calc(92dvh_-_var(--shell-bottom,0px))] w-full max-w-3xl overflow-y-auto px-2 py-2 lg:max-h-[calc(94dvh_-_var(--shell-bottom,0px))]"
+            className="collection-detail-scroll h-[calc(94dvh_-_var(--shell-bottom,0px))] w-full max-w-[1420px] overflow-y-auto px-2 py-2"
             onClick={(e) => {
               if (e.target === e.currentTarget) setDetailId(null);
               else e.stopPropagation();
@@ -3176,8 +3199,9 @@ function CollectionView({
             {/* Desktop: card left, detail open on the right.
                 Phone: card big on top, detail below it behind
                 an open/close toggle. Menu UI below, centred. */}
-            <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-start sm:gap-3">
-            <div className={preview ? "mx-auto w-full max-w-[min(97vw,470px)]" : "mx-auto w-full max-w-[min(80vw,340px)] shrink-0 sm:mx-0 sm:w-[55%] sm:max-w-none lg:w-[360px]"}>
+            <DetailHeading label="カード詳細" />
+            <div className="detail-layout flex flex-col items-stretch gap-3 sm:flex-row sm:items-start">
+            <div className={preview ? "detail-cardcol mx-auto w-full" : "detail-cardcol mx-auto w-full shrink-0 sm:mx-0"}>
               <CardView
                 tight
                 bare={preview}
@@ -3249,73 +3273,10 @@ function CollectionView({
               </div>
             )}
             {detail.classId !== "item" && (
-              <div className="detail-panel mt-2 text-left">
-                <p className="detail-name">{detail.name}</p>
-                <p className="detail-epithet mt-0.5">{detail.epithet}</p>
-                <div className="mt-1 flex items-end gap-3"><span className="detail-stars" aria-hidden="true">{RARITY_STARS[detail.rarity] ?? ""}</span><span className="detail-rarity">{RARITY_LABEL[detail.rarity] ?? detail.rarity}</span></div>
-                <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                  <span className="detail-chip" style={{ background: ELEMENT_COLORS[detail.elementId] ?? "#8d99b8" }}>{ELEMENT_NAMES[detail.elementId] ?? detail.elementId}</span>
-                  {detail.subElementId && (
-                    <span className="detail-chip" style={{ background: ELEMENT_COLORS[detail.subElementId] ?? "#8d99b8" }}>{ELEMENT_NAMES[detail.subElementId] ?? detail.subElementId}</span>
-                  )}
-                  <span className="text-[12px] font-bold text-[#7a5a1e]">No.{detail.serial}</span>
-                  {(detail.wins > 0 || detail.losses > 0) && (
-                    <span className="text-[12px] font-bold text-[#43300f]">
-                      戦績 {detail.wins}勝{detail.losses}敗
-                    </span>
-                  )}
-                  {favorites.has(detail.id) && (
-                    <span className="text-[12px] font-bold text-[#b8860b]">★ お気に入り</span>
-                  )}
-                </div>
-                <div className="mt-3">
-                  <p className="detail-stat-row"><span className="detail-stat-icon" aria-hidden="true">♥</span>HP<span className="detail-stat-value">{detail.hp}</span></p>
-                  <p className="detail-stat-row"><span className="detail-stat-icon" aria-hidden="true">攻</span>こうげき<span className="detail-stat-value">{detail.atk}</span></p>
-                  <p className="detail-stat-row"><span className="detail-stat-icon" aria-hidden="true">防</span>ぼうぎょ<span className="detail-stat-value">{defenseOf(detail)}</span></p>
-                  <p className="detail-stat-row"><span className="detail-stat-icon" aria-hidden="true">速</span>すばやさ<span className="detail-stat-value">{detail.spd}</span></p>
-                </div>
-                <p className="detail-section">アビリティ</p>
-                <div className="detail-ability-box">
-                  <p className="detail-ability-name">
-                    {detail.abilityName ?? `${detail.name.replace(/（[^）]*）/g, "")}の意地`}
-                  </p>
-                  <StatusText text={abilityDescOrFallback(detail.abilityDesc)} className="detail-desc mt-1 block" />
-                </div>
-                {(
-                  [
-                    { name: detail.skill1Name, power: detail.skill1Power, desc: detail.skill1Desc, element: detail.skill1Element },
-                    { name: detail.skill2Name, power: detail.skill2Power, desc: detail.skill2Desc, element: detail.skill2Element },
-                    ...(thirdSkillOfSpecies((detail.appearance as Appearance).species, detail.name)
-                      ? [{ name: thirdSkillOfSpecies((detail.appearance as Appearance).species, detail.name)!.name, power: thirdSkillOfSpecies((detail.appearance as Appearance).species, detail.name)!.power, desc: thirdSkillOfSpecies((detail.appearance as Appearance).species, detail.name)!.desc, element: thirdSkillOfSpecies((detail.appearance as Appearance).species, detail.name)!.element }]
-                      : []),
-                  ] as const
-                ).map((sk, i) => (
-                  <div key={i}>
-                    {i === 0 && <p className="detail-section">わざ</p>}
-                    <div className="detail-skill">
-                    <p className="detail-skill-name">
-                      {sk.name}
-                      <span
-                        className="detail-skill-power ml-2"
-                        style={{ color: isHealSkill(sk.name) || isReviveSkill(sk.name) ? "#5da30a" : undefined }}
-                      >
-                        {sk.power > 0 ? skillPowerLabel(sk.name, sk.power, (detail.appearance as Appearance).species) : "―"}
-                      </span>
-                      <span className="ml-2 text-[12px] font-bold text-[#7a5a1e]">
-                        {ELEMENT_NAMES[sk.element ?? detail.elementId] ?? sk.element ?? detail.elementId} ／{" "}
-                        {isHealSkill(sk.name)
-                          ? "回復"
-                          : `${skillRangeMarkFor(sk.name, (detail.appearance as Appearance).species)}・${skillScopeMarkFor(sk.name, (detail.appearance as Appearance).species)}`}
-                      </span>
-                    </p>
-                    <StatusText text={skillDescOrFallback(sk.desc, sk.name)} className="detail-desc mt-1 block text-[#43300f]" />
-                    </div>
-                  </div>
-                ))}
-                <p className="mt-3 text-[11.5px] font-bold leading-relaxed text-[#7a5a1e]">
-                  黄緑色の状態異常の名前をタップすると、その効果を確認できます。
-                </p>
-              </div>
+              <SummonCardDetail
+                card={detail}
+                meta={`No.${detail.serial}${detail.wins > 0 || detail.losses > 0 ? `　${detail.wins}勝${detail.losses}敗` : ""}${favorites.has(detail.id) ? "　★お気に入り" : ""}`}
+              />
             )}
             </div>
             </div>
@@ -4088,12 +4049,13 @@ function DeckView({
               tall detail text, unreachable without scrolling
               inside the dialog). */}
           <div
-            className="detail-pop flex max-h-[calc(94dvh_-_var(--shell-bottom,0px))] w-full max-w-3xl flex-col"
+            className="detail-pop flex max-h-[calc(94dvh_-_var(--shell-bottom,0px))] w-full max-w-[1420px] flex-col"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="min-h-0 flex-1 overflow-y-auto px-1">
-            <div className="flex items-start gap-3">
-            <div className="w-[48%] shrink-0 lg:w-[340px]">
+            <DetailHeading label="カード詳細" />
+            <div className="detail-layout flex items-start gap-3">
+            <div className="detail-cardcol shrink-0">
               <CardView
                 tight
                 onFormChange={setFormCard}
