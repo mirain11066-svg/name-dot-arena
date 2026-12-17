@@ -637,11 +637,15 @@ function TutorialView({
 export function OtherView({
   onTutorial,
   onMission,
+  initialSection,
 }: {
   onTutorial: (kind: TutorialKind) => void;
   onMission?: () => void;
+  // nda-present-password-v1: プレゼントアイコン→あいことば、
+  // メールアイコン→メールへ直接開くための初期セクション。
+  initialSection?: OtherSection;
 }) {
-  const [section, setSection] = useState<OtherSection>("menu");
+  const [section, setSection] = useState<OtherSection>(initialSection ?? "menu");
   const hubQuery = useQuery({
     queryKey: ["mail-hub"],
     queryFn: () => api.listMail({}),

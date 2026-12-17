@@ -10009,3 +10009,22 @@ h1, h2, h3 {
   .platinum-ticket-name { min-height: 38px !important; }
   .battle-arena { padding-top: var(--shell-top, 0px) !important; }
 }
+
+/* nda-title-blank-fix-v1 (2026-12-18): タイトル画面が出ず何も
+   表示されない事故対策。並行CSSでタイトルが隠れても必ず
+   最前面に一画面で出るよう末尾固定。背景画像が読めなくても
+   空色の下地でロゴ/START/文字が見える。 */
+.title-screen {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 200 !important;
+  display: flex !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  background-color: #7ec8f7 !important;
+  min-height: 100dvh !important;
+}
+.title-screen--leaving { opacity: 1 !important; }
+.title-logo-art { max-width: 94vw !important; }
+.title-start-art { max-width: 72vw !important; }
+.title-sub, .title-tap { opacity: 1 !important; visibility: visible !important; }

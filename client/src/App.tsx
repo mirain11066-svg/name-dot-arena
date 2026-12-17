@@ -1059,7 +1059,7 @@ function CodeSummonView({ onDeck }: { onDeck: () => void }) {
   );
 }
 
-type Tab = "summon" | "cards" | "collection" | "deck" | "battle" | "shop" | "other" | "mission";
+type Tab = "summon" | "cards" | "collection" | "deck" | "battle" | "shop" | "other" | "mission" | "friend";
 
 // Type effectiveness chart (renewed 2026-12-12): one row
 // per element — its glowing chip, the elements it beats
@@ -5603,6 +5603,12 @@ export function App() {
     installAudioUnlock();
   }, []);
   const [tab, setTab] = useState<Tab>("summon");
+  // nda-present-password-v1: プレゼント→あいことば、メール→メール。
+  const [otherEntry, setOtherEntry] = useState<{ section: "menu" | "mail" | "password" | "settings"; nonce: number }>({ section: "menu", nonce: 0 });
+  const goOther = (section: "menu" | "mail" | "password" | "settings") => {
+    setOtherEntry({ section, nonce: Date.now() });
+    setTab("other");
+  };
   // Every screen starts at its top: without this the page
   // kept the previous screen's scroll offset, so returning
   // to summon (a one-screen layout) landed shifted down.
@@ -5950,11 +5956,11 @@ export function App() {
               scroll / friend / settings, all into その他. */}
           <div className="hidden shrink-0 items-center gap-1.5 self-center md:flex" aria-label="お知らせ・プレゼント・フレンド・設定">
             {[
-              { label: "メール", badge: mailBadge, art: iconMail, go: () => setTab("other") },
-              { label: "プレゼント", badge: 0, art: iconGift, go: () => setTab("other") },
+              { label: "メール", badge: mailBadge, art: iconMail, go: () => goOther("mail") },
+              { label: "あいことば", badge: 0, art: iconGift, go: () => goOther("password") },
               { label: "ミッション", badge: missionBadge, art: iconScroll, go: () => setTab("mission") },
               { label: "フレンド", badge: 0, art: iconFriend, go: () => setTab("friend") },
-              { label: "設定", badge: 0, art: iconGear, go: () => setTab("other") },
+              { label: "設定", badge: 0, art: iconGear, go: () => goOther("settings") },
             ].map((b) => (
               <button
                 key={b.label}
@@ -6040,7 +6046,7 @@ export function App() {
         {tab === "shop" && <ShopView cards={cards} />}
         {tab === "mission" && <MissionsView onOther={() => setTab("other")} />}
         {tab === "friend" && <FriendsView />}
-        {tab === "other" && <OtherView onTutorial={startTutorial} onMission={() => setTab("mission")} />}
+        {tab === "other" && <OtherView key={otherEntry.nonce} initialSection={otherEntry.section} onTutorial={startTutorial} onMission={() => setTab("mission")} />}
         {/* The debug reset lives below the other tabs only: on
             the summon tab it would push the one-screen summon
             layout into scrolling. It stays reachable from

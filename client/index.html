@@ -28,5 +28,60 @@
     <div
       data-generated-space-root=""
     ></div>
+    <!-- nda-boot-guard-v1 (2026-12-18): タイトル画面が出ず何も
+         表示されない事故の自己回復。本体JSが読み込めない/
+         起動で落ちた場合でも白画面のままにせず、SWとキャッシュを
+         消して1回だけ自動で読み直す。それでも駄目ならタップで
+         読み直せる表示を出す。 -->
+    <script>
+      (function () {
+        var KEY = "nda-boot-guard-v1";
+        function rootReady() {
+          var r = document.querySelector("[data-generated-space-root]");
+          return !!(r && r.children.length > 0);
+        }
+        function recover(manual) {
+          var done = function () {
+            var u = new URL(location.href);
+            u.searchParams.set("t", String(Date.now()));
+            location.replace(u.toString());
+          };
+          var jobs = [];
+          try {
+            if ("serviceWorker" in navigator) {
+              jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
+                return Promise.all(rs.map(function (r) { return r.unregister(); }));
+              }));
+            }
+            if (window.caches) {
+              jobs.push(caches.keys().then(function (ks) {
+                return Promise.all(ks.map(function (k) { return caches.delete(k); }));
+              }));
+            }
+          } catch (e) {}
+          Promise.all(jobs).then(done, done);
+          setTimeout(done, 2500);
+        }
+        setTimeout(function () {
+          if (rootReady()) return;
+          var tried = false;
+          try { tried = sessionStorage.getItem(KEY) === "1"; } catch (e) {}
+          if (!tried) {
+            try { sessionStorage.setItem(KEY, "1"); } catch (e) {}
+            recover(false);
+            return;
+          }
+          var b = document.createElement("button");
+          b.type = "button";
+          b.textContent = "読み込みに失敗したよ。タップして読み直す";
+          b.setAttribute("style", "position:fixed;inset:0;width:100%;height:100%;z-index:2147483647;background:#f3e2b3;color:#4a3200;font-size:20px;font-weight:800;border:none;cursor:pointer;font-family:inherit;padding:24px");
+          b.addEventListener("click", function () {
+            try { sessionStorage.removeItem(KEY); } catch (e) {}
+            recover(true);
+          });
+          document.body.appendChild(b);
+        }, 9000);
+      })();
+    </script>
   </body>
 </html>
