@@ -322,10 +322,18 @@ export function PadPuzzleOverlay({
     return [x, y];
   }
 
+  // nda-pad-pointer-cancel-v1: 操作中断（通知・ジェスチャー等で
+  // pointercancel）や二本目の指で誤って確定しない。掴んでいる
+  // 指だけを追い、中断時は離すだけでタイマーは進み続けて
+  // 掴み直せる（確定は本人の指を離した時と時間切れだけ）。
+  const activePointerRef = useRef<number | null>(null);
+
   function onPointerDown(e: ReactPointerEvent) {
     if (side !== "me" || phaseRef.current !== "drag") return;
+    if (activePointerRef.current != null) return;
     const cell = cellFromEvent(e);
     if (!cell) return;
+    activePointerRef.current = e.pointerId;
     timerStartedRef.current = true;
     setHeld(cell);
     (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
@@ -333,6 +341,7 @@ export function PadPuzzleOverlay({
 
   function onPointerMove(e: ReactPointerEvent) {
     if (side !== "me" || phaseRef.current !== "drag" || !held) return;
+    if (e.pointerId !== activePointerRef.current) return;
     const cell = cellFromEvent(e);
     if (!cell || (cell[0] === held[0] && cell[1] === held[1])) return;
     // Swap step by step toward the pointer cell.
@@ -355,9 +364,17 @@ export function PadPuzzleOverlay({
     setHeld([hx, hy]);
   }
 
-  function onPointerUp() {
+  function onPointerUp(e: ReactPointerEvent) {
     if (side !== "me" || phaseRef.current !== "drag" || !held) return;
+    if (e.pointerId !== activePointerRef.current) return;
+    activePointerRef.current = null;
     void resolve(curRef.current);
+  }
+
+  function onPointerCancel(e: ReactPointerEvent) {
+    if (e.pointerId !== activePointerRef.current) return;
+    activePointerRef.current = null;
+    setHeld(null);
   }
 
   const cellSize = 52;
@@ -392,6 +409,7 @@ export function PadPuzzleOverlay({
       <div className="relative">
       <div
         ref={boardRef}
+        data-nda="nda-pad-pointer-cancel-v1"
         className="grid touch-none gap-[3px] rounded-xl p-[6px]"
         style={{
           gridTemplateColumns: `repeat(${PAD_COLS}, ${cellSize}px)`,
@@ -404,7 +422,7 @@ export function PadPuzzleOverlay({
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
+        onPointerCancel={onPointerCancel}
       >
         {cur.flatMap((row, y) =>
           row.map((orb, x) => (
