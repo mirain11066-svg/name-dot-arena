@@ -681,7 +681,7 @@ export function playCoinTick(progress: number) {
 }
 // nda-gacha-tap-heavy-v1: ファイル効果音（MP3）をSEバスで鳴らす。
 // 設定のマスター／効果音音量が効き、裏に回っている間は鳴らさない。
-export function playFileSe(url: string, volume = 0.9): void {
+export function playFileSe(url: string, volume = 0.9, maxSeconds = 0): void {
   if (audioHidden()) return;
   const ctx = audioCtx();
   if (!ctx) return;
@@ -694,10 +694,22 @@ export function playFileSe(url: string, volume = 0.9): void {
       const src = c.createBufferSource();
       src.buffer = buffer;
       const gain = c.createGain();
-      gain.gain.value = Math.min(1, Math.max(0, volume));
+      const v = Math.min(1, Math.max(0, volume));
+      gain.gain.value = v;
       src.connect(gain);
       gain.connect(seBus(c));
-      src.start();
+      // nda-gacha-tap-short-v1 (2026-12-18 ユーザー指示): 連打で
+      // 長い音が重ならないよう、冒頭だけ短く切って末尾を
+      // フェードアウトする（ガタ一音）。
+      if (maxSeconds > 0 && buffer.duration > maxSeconds) {
+        const t0 = c.currentTime;
+        const fade = Math.min(0.06, maxSeconds / 3);
+        gain.gain.setValueAtTime(v, t0 + maxSeconds - fade);
+        gain.gain.linearRampToValueAtTime(0, t0 + maxSeconds);
+        src.start(t0, 0, maxSeconds + 0.02);
+      } else {
+        src.start();
+      }
     } catch {
       // SE is best-effort.
     }

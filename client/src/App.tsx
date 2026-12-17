@@ -1261,8 +1261,8 @@ function SummonView({
   function tapGachaMachine(e: React.PointerEvent<HTMLElement>) {
     if (phase !== "idle") return;
     if ((e.target as HTMLElement).closest(".gacha-dial-hotspot, .gacha-qr-switch, button, input")) return;
-    playFileSe(gachaHeavyTapSe, 0.95);
-    try { navigator.vibrate?.([18, 24, 28]); } catch { /* no haptics */ }
+    playFileSe(gachaHeavyTapSe, 0.95, 0.22); // nda-gacha-tap-short-v1: ガタ一音だけ、連打でガタガタに
+    try { navigator.vibrate?.(16); } catch { /* no haptics */ }
     const el = machineArtRef.current;
     if (!el || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     el.animate(
@@ -1275,7 +1275,7 @@ function SummonView({
         { translate: "-2px 0", rotate: "-0.2deg", offset: 0.9 },
         { translate: "0 0", rotate: "0deg" },
       ],
-      { duration: 560, easing: "cubic-bezier(.22,1.4,.36,1)" },
+      { duration: 300, easing: "cubic-bezier(.22,1.4,.36,1)" },
     );
   }
   const dialDragRef = useRef<{ startX: number; pointerId: number; kind: "monster" | "item"; cx: number; cy: number; width: number; lastAngle: number; angleAccum: number; tick: number; base: number } | null>(null);
