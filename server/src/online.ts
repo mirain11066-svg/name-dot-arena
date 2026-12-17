@@ -34,6 +34,9 @@ const deckSchema = z.object({
   // Sending the cards themselves makes online versus work
   // between any two devices (including the same WiFi).
   avatarId: z.string().regex(/^[mf](0[1-9]|[1-4][0-9]|50)$/).optional(),
+  // フレンドID (nda-friend-after-battle-v1): 対戦後に相手へ
+  // フレンド申請できるよう、自分のIDをデッキに添える。
+  userId: z.string().regex(/^NDA-[A-Z0-9]{4}-[A-Z0-9]{4}$/).optional(),
   cards: z.array(z.record(z.string(), z.unknown())).max(3).optional(),
   items: z.array(z.record(z.string(), z.unknown())).max(3).optional(),
 });
@@ -64,6 +67,7 @@ const matchViewSchema = z.object({
   opponentName: z.string().nullable(),
   yourAvatarId: z.string().nullable(),
   opponentAvatarId: z.string().nullable(),
+  opponentUserId: z.string().nullable(),
   yourDeck: deckSchema,
   opponentDeck: deckSchema.nullable(),
   stateJson: z.string().nullable(),
@@ -245,6 +249,7 @@ function matchView(row: MatchRow, key: string): MatchView {
     opponentName: youAre === "host" ? row.guestName : row.hostName,
     yourAvatarId: yourDeck.avatarId ?? null,
     opponentAvatarId: opponentDeck?.avatarId ?? null,
+    opponentUserId: row.status === "waiting" ? null : (opponentDeck?.userId ?? null),
     yourDeck,
     opponentDeck: row.status === "waiting" ? null : opponentDeck,
     stateJson: row.stateJson,
@@ -440,6 +445,22 @@ export const onlineActions = {
       const key = await hashToken(args.token);
       await ensurePlayer(ctx, key, args.name);
       await validateDeck(ctx, args.deck);
+      // 対戦後フレンド申請 (nda-friend-after-battle-v1):
+      // 相手が申請できるよう、自分のフレンドIDを登録しておく
+      // （フレンド画面を開いたことがなくても申請を受けられる）。
+      if (args.deck.userId) {
+        const fdb = ctx.db<typeof schema>();
+        const existing = await fdb.select().from(schema.friendPlayers)
+          .where(eq(schema.friendPlayers.userId, args.deck.userId)).limit(1);
+        if (existing[0]) {
+          await fdb.update(schema.friendPlayers)
+            .set({ name: args.name, avatarId: args.deck.avatarId ?? existing[0].avatarId, updatedAt: new Date() })
+            .where(eq(schema.friendPlayers.userId, args.deck.userId));
+        } else {
+          await fdb.insert(schema.friendPlayers)
+            .values({ userId: args.deck.userId, name: args.name, avatarId: args.deck.avatarId ?? null });
+        }
+      }
       const db = ctx.db<typeof schema>();
       const now = Date.now();
 
