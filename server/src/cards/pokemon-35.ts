@@ -409,7 +409,7 @@ export function toxtricityGigantamaxCard(name) {
     skill2Desc: "巨大な雷を遠距離から敵全体へ落とす。命中した相手のすばやさを30%の確率で1段階低下させる。使った後は2ターン使えない。",
     skill2Element: "thunder",
     abilityName: "パンクロック",
-    abilityDesc: "音のわざの与ダメが20%アップする。音の攻撃を受けた時、被ダメを30%軽減する。",
+    abilityDesc: "音のわざの与ダメが20%アップする。音の攻撃を受けた時、ぼうぎょが上がって受けるダメージを30%減らす。",
     appearance: { ...base.appearance, species: "toxtricity-gigantamax" },
   };
 }

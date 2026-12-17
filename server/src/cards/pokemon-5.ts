@@ -622,7 +622,7 @@ export function lugiaCard(name: string): GeneratedCard {
     skill2Desc: "羽ばたきで嵐を巻き起こし、遠距離から敵全体を攻撃する。命中した相手のすばやさを30%の確率で1段階低下させる。使った後は3ターン使えない。",
     skill2Element: "wind",
     abilityName: "マルチスケイル",
-    abilityDesc: "HPが満タンの時に攻撃を受けた場合、被ダメを30%軽減する。",
+    abilityDesc: "HPが満タンの時に攻撃を受けた場合、ぼうぎょが上がって受けるダメージを30%減らす。",
     subElementId: "water",
     appearance: {
       species: "lugia",
@@ -850,7 +850,7 @@ export function gonaishinCard(name: string): GeneratedCard {
     skill1Element: "normal",
     skill2Name: "賢人の時間",
     skill2Power: 0,
-    skill2Desc: "冷静になって精神を研ぎ澄ます。自分のこうげきとすばやさが1段階上がり、このターン被ダメが20%減る。",
+    skill2Desc: "冷静になって精神を研ぎ澄ます。自分のこうげきとすばやさが1段階上がり、このターンぼうぎょが上がって受けるダメージが20%減る。",
     skill2Element: "lovely",
     abilityName: null,
     abilityDesc: null,

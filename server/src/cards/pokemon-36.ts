@@ -707,7 +707,7 @@ export function urshifuSingleCard(name) {
     skill2Desc: "近距離から相手1体へ全力で殴りかかる。使った後は自分のこうげきが1段階下がる。",
     skill2Element: "battle",
     abilityName: "ふかしのこぶし",
-    abilityDesc: "相手の被ダメージ軽減を無視して攻撃する。",
+    abilityDesc: "相手のぼうぎょを無視して攻撃する。",
     appearance: { ...base.appearance, species: "urshifu-single" },
   };
 }
@@ -731,7 +731,7 @@ export function urshifuRapidCard(name) {
     skill2Desc: "近距離から相手1体へ全力で殴りかかる。使った後は自分のこうげきが1段階下がる。",
     skill2Element: "battle",
     abilityName: "ふかしのこぶし",
-    abilityDesc: "相手の被ダメージ軽減を無視して攻撃する。",
+    abilityDesc: "相手のぼうぎょを無視して攻撃する。",
     appearance: { ...base.appearance, species: "urshifu-rapid" },
   };
 }
@@ -762,7 +762,7 @@ export function urshifuRapidGigantamaxCard(name) {
     skill2Desc: "巨大な水流で遠距離から敵全体を押し流す。命中した相手のすばやさを30%の確率で1段階低下させる。使った後は2ターン使えない。",
     skill2Element: "water",
     abilityName: "ふかしのこぶし",
-    abilityDesc: "相手の被ダメージ軽減を無視して攻撃する。",
+    abilityDesc: "相手のぼうぎょを無視して攻撃する。",
     appearance: { ...base.appearance, species: "urshifu-rapid-gigantamax" },
   };
 }
@@ -792,7 +792,7 @@ export function urshifuSingleGigantamaxCard(name) {
     skill2Desc: "悪のエネルギーを遠距離から敵全体へ放つ。命中した相手に30%の確率で恐怖状態にする。使った後は2ターン使えない。",
     skill2Element: "dark",
     abilityName: "ふかしのこぶし",
-    abilityDesc: "相手の被ダメージ軽減を無視して攻撃する。",
+    abilityDesc: "相手のぼうぎょを無視して攻撃する。",
     appearance: { ...base.appearance, species: "urshifu-single-gigantamax" },
   };
 }

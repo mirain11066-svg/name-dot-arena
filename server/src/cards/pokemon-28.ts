@@ -1117,7 +1117,7 @@ export function snorlaxGigantamaxCard(name: string): GeneratedCard {
     skill2Desc: "巨大な体で近距離の敵全体へ体当たりする。命中した相手に30%の確率でねむけ状態にする。使った後は2ターン使えない。",
     skill2Element: "normal",
     abilityName: "あついしぼう",
-    abilityDesc: "ファイア・アイスの攻撃の被ダメが30%軽減される。",
+    abilityDesc: "ファイア・アイスの攻撃のぼうぎょが上がって受けるダメージが30%減る。",
     appearance: { ...base.appearance, species: "snorlax-gigantamax" },
   };
 }

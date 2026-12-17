@@ -17,7 +17,7 @@ export function ryuouCard(name: string): GeneratedCard {
 }
 export const ZOMA_NAMES = ["ゾーマ", "大魔王ゾーマ", "Zoma"];
 export function zomaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "闇の大魔王", classId: "monster", elementId: "dark", subElementId: "ice", hp: 370, atk: 45, spd: 30, form: "humanoid", species: "zoma", skin: "#7aa2e8", hair: "#23232e", primary: "#23232e", secondary: "#3a4a8a", accent: "#bfe8ff", s1: ["マヒャド", 130, "ice"], s2: ["いてつくはどう", 80, "dark"], d1: "マヒャドで敵全体を遠距離から凍てつかせる。", d2: "いてつくはどうで敵全員の能力変化をすべて解除する。クールタイム3。", ab: ["闇の衣", "被ダメを20%軽減する。ブレイブタイプのわざを受けると闇の衣が解除される。HPが最大HPの1/2以下になると、1回だけマホカンタで次に受ける遠距離・単体のわざを跳ね返す。"] });
+  return extraFixedCard(name, { epithet: "闇の大魔王", classId: "monster", elementId: "dark", subElementId: "ice", hp: 370, atk: 45, spd: 30, form: "humanoid", species: "zoma", skin: "#7aa2e8", hair: "#23232e", primary: "#23232e", secondary: "#3a4a8a", accent: "#bfe8ff", s1: ["マヒャド", 130, "ice"], s2: ["いてつくはどう", 80, "dark"], d1: "マヒャドで敵全体を遠距離から凍てつかせる。", d2: "いてつくはどうで敵全員の能力変化をすべて解除する。クールタイム3。", ab: ["闇の衣", "ぼうぎょが上がって受けるダメージを20%減らす。ブレイブタイプのわざを受けると闇の衣が解除される。HPが最大HPの1/2以下になると、1回だけマホカンタで次に受ける遠距離・単体のわざを跳ね返す。"] });
 }
 export const BARAMOS_NAMES = ["バラモス", "魔王バラモス", "Baramos"];
 export function baramosCard(name: string): GeneratedCard {

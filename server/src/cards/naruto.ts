@@ -90,7 +90,7 @@ export function hinataCard(name: string): GeneratedCard {
   // damage dealt; 守護八卦六十四掌 sweeps the whole foe
   // side at close range (CT1) and cuts her whole side's
   // taken damage by 20% for that round.
-  return extraFixedCard("日向ヒナタ", { epithet: "一途な白眼のくノ一", classId: "hero", elementId: "battle", subElementId: "lovely", hp: 880, atk: 33, spd: 38, form: "humanoid", species: "hinata", skin: "#ffe0d0", hair: "#26355e", primary: "#bcd2e8", secondary: "#ffffff", accent: "#bcd2e8", s1: ["柔歩双獅拳", 220, "battle"], d1: "両手に獅子の形のチャクラを集中させ、近距離から相手1体を攻撃する。与えたダメージの10%分、自分のHPを回復する。", s2: ["守護八卦六十四掌", 130, "battle"], d2: "素早い掌打で近距離の敵全体を攻撃する。このターン中、味方全体の被ダメを20%軽減する。使った後は1ターン使えない。", ab: ["白眼", "攻撃を受けた時、20%の確率で見切って被ダメを50%軽減する。"] });
+  return extraFixedCard("日向ヒナタ", { epithet: "一途な白眼のくノ一", classId: "hero", elementId: "battle", subElementId: "lovely", hp: 880, atk: 33, spd: 38, form: "humanoid", species: "hinata", skin: "#ffe0d0", hair: "#26355e", primary: "#bcd2e8", secondary: "#ffffff", accent: "#bcd2e8", s1: ["柔歩双獅拳", 220, "battle"], d1: "両手に獅子の形のチャクラを集中させ、近距離から相手1体を攻撃する。与えたダメージの10%分、自分のHPを回復する。", s2: ["守護八卦六十四掌", 130, "battle"], d2: "素早い掌打で近距離の敵全体を攻撃する。このターン中、味方全体のぼうぎょが上がって受けるダメージを20%減らす。使った後は1ターン使えない。", ab: ["白眼", "攻撃を受けた時、20%の確率で見切ってぼうぎょが上がって受けるダメージを50%減らす。"] });
 }
 export const KOTATSU_NAMES = ["環古達", "たまきこたつ", "たまき こたつ", "タマキ・コタツ", "Tamaki Kotatsu", "Kotatsu Tamaki"];
 export function kotatsuCard(name: string): GeneratedCard {
@@ -102,7 +102,7 @@ export function kotatsuCard(name: string): GeneratedCard {
   // すばやさ jumps 3 stages while the damage she
   // takes next turn grows by 20% (battle.tsx).
   // わざ2 鎮魂の祈り is an all-ally heal of 100.
-  return extraFixedCard(name, { epithet: "第8の猫娘", classId: "hero", elementId: "flame", subElementId: "light", hp: 400, atk: 35, spd: 35, form: "humanoid", species: "kotatsu", skin: "#ffe0d0", hair: "#1a1a22", primary: "#1a1a22", secondary: "#7cc7ff", accent: "#f279a8", s1: ["猫又の焔", 170, "flame"], d1: "猫又の焔で敵1体を遠距離から焼く。30%で相手を火傷にする。", s2: ["鎮魂の祈り", 100, "light"], d2: "鎮魂の祈りで味方全体を回復する。", ab: ["ラッキースケベられ", "自分のわざが相手をたおせなかったとき、そのターンの終わりに、次のターンの被ダメが20%アップする代わりに、自分のすばやさが3段階アップする。"] });
+  return extraFixedCard(name, { epithet: "第8の猫娘", classId: "hero", elementId: "flame", subElementId: "light", hp: 400, atk: 35, spd: 35, form: "humanoid", species: "kotatsu", skin: "#ffe0d0", hair: "#1a1a22", primary: "#1a1a22", secondary: "#7cc7ff", accent: "#f279a8", s1: ["猫又の焔", 170, "flame"], d1: "猫又の焔で敵1体を遠距離から焼く。30%で相手を火傷にする。", s2: ["鎮魂の祈り", 100, "light"], d2: "鎮魂の祈りで味方全体を回復する。", ab: ["ラッキースケベられ", "自分のわざが相手をたおせなかったとき、そのターンの終わりに、次のターンのぼうぎょが下がって受けるダメージが20%増える代わりに、自分のすばやさが3段階アップする。"] });
 }
 export const GILGAMESHFF_NAMES = ["ギルガメッシュ（FF）", "FFのギルガメッシュ", "ぎるがめっしゅ", "ファイナルファンタジーのギルガメッシュ", "Gilgamesh (FF)"];
 export function gilgameshffCard(name: string): GeneratedCard {
@@ -142,7 +142,7 @@ export function homikaCard(name: string): GeneratedCard {
 }
 export const NEJI_NAMES = ["日向ネジ", "ひゅうがねじ", "ネジ", "Neji Hyuga", "Neji"];
 export function nejiCard(name: string): GeneratedCard {
-  return extraFixedCard("日向ネジ", { epithet: "日向始まって以来の天才", classId: "hero", elementId: "battle", subElementId: "psycho", hp: 900, atk: 35, spd: 40, form: "humanoid", species: "neji", skin: "#ffe0d0", hair: "#2a2018", primary: "#e8e2d0", secondary: "#ffffff", accent: "#e8e2d0", s1: ["柔拳法・八卦六十四掌", 45, "battle"], d1: "近距離から相手1体に5回連続で掌打を叩き込む。30%の確率で相手のこうげきを1段階下げる。", s2: ["八卦掌回天", 130, "battle"], d2: "回転しながら近距離の敵全体を弾き飛ばす。次に受ける攻撃の被ダメを30%軽減する。使った後は1ターン使えない。", ab: ["白眼", "攻撃を受けた時、30%の確率で見切って被ダメを50%軽減する。"] });
+  return extraFixedCard("日向ネジ", { epithet: "日向始まって以来の天才", classId: "hero", elementId: "battle", subElementId: "psycho", hp: 900, atk: 35, spd: 40, form: "humanoid", species: "neji", skin: "#ffe0d0", hair: "#2a2018", primary: "#e8e2d0", secondary: "#ffffff", accent: "#e8e2d0", s1: ["柔拳法・八卦六十四掌", 45, "battle"], d1: "近距離から相手1体に5回連続で掌打を叩き込む。30%の確率で相手のこうげきを1段階下げる。", s2: ["八卦掌回天", 130, "battle"], d2: "回転しながら近距離の敵全体を弾き飛ばす。次に受ける攻撃のぼうぎょが上がって受けるダメージを30%減らす。使った後は1ターン使えない。", ab: ["白眼", "攻撃を受けた時、30%の確率で見切ってぼうぎょが上がって受けるダメージを50%減らす。"] });
 }
 export const LEE_NAMES = ["ロック・リー", "ろっくりー", "ロックリー", "リー", "Rock Lee", "Lee"];
 export function leeCard(name: string): GeneratedCard {
@@ -351,7 +351,7 @@ export function tobiCard(name: string): GeneratedCard {
 }
 export const ZETSU_NAMES = ["ゼツ", "ぜつ", "Zetsu"];
 export function zetsuCard(name: string): GeneratedCard {
-  return extraFixedCard("ゼツ", { epithet: "暁の監視者", classId: "monster", elementId: "leaf", subElementId: "horror", hp: 900, atk: 34, spd: 45, form: "humanoid", species: "zetsu", skin: "#ffe0d0", hair: "#2e7d32", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["胞子の術", 190, "horror"], d1: "胞子を遠距離から相手1体に植え付けて養分を吸う。与えたダメージの20%分HPを回復する。", s2: ["地下潜航", 0, "earth"], d2: "地中へ潜って姿を消す。次のターン終了時まで相手の攻撃対象にならない。使った後は2ターン使えない。", ab: ["分裂", "HPが50%以下になった時、1試合に1回だけ、次に受ける攻撃の被ダメを30%軽減する。"] });
+  return extraFixedCard("ゼツ", { epithet: "暁の監視者", classId: "monster", elementId: "leaf", subElementId: "horror", hp: 900, atk: 34, spd: 45, form: "humanoid", species: "zetsu", skin: "#ffe0d0", hair: "#2e7d32", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["胞子の術", 190, "horror"], d1: "胞子を遠距離から相手1体に植え付けて養分を吸う。与えたダメージの20%分HPを回復する。", s2: ["地下潜航", 0, "earth"], d2: "地中へ潜って姿を消す。次のターン終了時まで相手の攻撃対象にならない。使った後は2ターン使えない。", ab: ["分裂", "HPが50%以下になった時、1試合に1回だけ、次に受ける攻撃のぼうぎょが上がって受けるダメージを30%減らす。"] });
 }
 export const CHOCHO_NAMES = ["秋道チョウチョウ", "あきみちちょうちょう", "チョウチョウ", "Chocho Akimichi", "Chocho"];
 export function chochoCard(name: string): GeneratedCard {
@@ -459,7 +459,7 @@ export function zabuzaCard(name: string): GeneratedCard {
   // 霧隠れの術 （全体・ウォータ, power -, CT2) wraps the
   // whole side in mist: taken damage -20% until the end
   // of the next round (useZabuzaSupport).
-  return extraFixedCard("桃地再不斬", { epithet: "霧隠れの鬼人", classId: "hero", elementId: "water", subElementId: "dark", hp: 920, atk: 39, spd: 38, form: "humanoid", species: "zabuza", skin: "#ffe0d0", hair: "#1a1a22", primary: "#5d4037", secondary: "#ffffff", accent: "#5d4037", s1: ["水遁・水龍弾の術", 230, "water"], d1: "水で巨大な龍を作り出し、遠距離から相手1体に襲いかからせる。20%の確率で相手のすばやさを1段階低下させる。", s2: ["霧隠れの術", 0, "water"], d2: "濃霧を発生させ、味方全体を霧に隠す。次のターン終了時まで味方全体の被ダメを20%軽減する。使った後は2ターン使えない。", ab: ["無音殺人術", "相手が状態異常の時、与ダメが20%アップする。"] });
+  return extraFixedCard("桃地再不斬", { epithet: "霧隠れの鬼人", classId: "hero", elementId: "water", subElementId: "dark", hp: 920, atk: 39, spd: 38, form: "humanoid", species: "zabuza", skin: "#ffe0d0", hair: "#1a1a22", primary: "#5d4037", secondary: "#ffffff", accent: "#5d4037", s1: ["水遁・水龍弾の術", 230, "water"], d1: "水で巨大な龍を作り出し、遠距離から相手1体に襲いかからせる。20%の確率で相手のすばやさを1段階低下させる。", s2: ["霧隠れの術", 0, "water"], d2: "濃霧を発生させ、味方全体を霧に隠す。次のターン終了時まで味方全体のぼうぎょが上がって受けるダメージを20%減らす。使った後は2ターン使えない。", ab: ["無音殺人術", "相手が状態異常の時、与ダメが20%アップする。"] });
 }
 export const HAKU_NAMES = ["白（NARUTO）", "はく（NARUTO）", "白", "ハク", "Haku"];
 export function hakuCard(name: string): GeneratedCard {

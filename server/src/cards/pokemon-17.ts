@@ -488,7 +488,7 @@ export function garbodorGigantamaxCard(name: string): GeneratedCard {
     skill2Desc: "酸の雨を遠距離から敵全体へ降らせる。命中した相手のこうげきを30%の確率で1段階低下させる。使った後は2ターン使えない。",
     skill2Element: "creepy",
     abilityName: "くだけるよろい",
-    abilityDesc: "攻撃を受けるたび、すばやさが1段階上昇し、被ダメが3%ずつアップしていく。",
+    abilityDesc: "攻撃を受けるたび、すばやさが1段階上昇し、ぼうぎょが下がって受けるダメージが3%ずつ増えていく。",
     appearance: { ...base.appearance, species: "garbodor-gigantamax" },
   };
 }

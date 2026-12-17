@@ -931,7 +931,7 @@ export function hunterCard(name: string): GeneratedCard {
     skill2Desc: "全体に爆発を起こす。低確率で2ターンやけど状態にする",
     skill2Element: "fire",
     abilityName: "狩人の本能",
-    abilityDesc: "HPが50％以下になると発動。こうげきが1.4倍、ぼうぎょが1.3倍になり、専用オーラを纏う",
+    abilityDesc: "HPが50%以下になると発動。こうげきが1.4倍、ぼうぎょが1.3倍になり、専用オーラを纏う",
     subElementId: null,
     appearance: {
       species: "hunter",
@@ -1026,7 +1026,7 @@ export function hanakappaCard(name: string): GeneratedCard {
     skill2Desc: "大量の花びらを飛ばして攻撃する。2ターン幻状態にする",
     skill2Element: "wind",
     abilityName: "とりあえず花を咲かせよう",
-    abilityDesc: "HPが40％以下になると発動。頭の花が大きく咲き誇り、2ターンの間すばやさが1.5倍になる",
+    abilityDesc: "HPが40%以下になると発動。頭の花が大きく咲き誇り、2ターンの間すばやさが1.5倍になる",
     subElementId: null,
     appearance: {
       species: "hanakappa",

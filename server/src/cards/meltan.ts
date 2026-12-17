@@ -118,7 +118,7 @@ export function yakumoreisoCard(_name: string): GeneratedCard {
   // 祈りのポーズ・両脇の緑龍) as ultra-dense dot art with
   // an original starry cloud-sea shrine background, face
   // visible, whole head in frame, owned in sprite.tsx.
-  return extraFixedCard("ヤクモ（巫女姫霊装）", { epithet: "世界を紡ぐ者", classId: "priest", elementId: "light", subElementId: null, hp: 300, atk: 40, spd: 42, form: "humanoid", species: "mstyakumoreiso", skin: "#ffe3d0", hair: "#2a8a9a", primary: "#d83a2a", secondary: "#f28a3a", accent: "#57d8c8", s1: ["ルミナス・レイ", 220, "light"], d1: "光の光線で敵1体を遠距離から攻撃する。相手の強化効果を1つ解除する。", s2: ["霊妙なる祈り", 0, "light"], d2: "味方全体のHPを100回復する。", ab: ["大荒神武装", "バトル中1回、自分の行動時に発動できる。大荒神武装にモードチェンジし、HPを最大HPの10％回復する。変身後は能力値・属性・わざ・アビリティが変化し、バトル終了まで元の姿に戻れない。"] });
+  return extraFixedCard("ヤクモ（巫女姫霊装）", { epithet: "世界を紡ぐ者", classId: "priest", elementId: "light", subElementId: null, hp: 300, atk: 40, spd: 42, form: "humanoid", species: "mstyakumoreiso", skin: "#ffe3d0", hair: "#2a8a9a", primary: "#d83a2a", secondary: "#f28a3a", accent: "#57d8c8", s1: ["ルミナス・レイ", 220, "light"], d1: "光の光線で敵1体を遠距離から攻撃する。相手の強化効果を1つ解除する。", s2: ["霊妙なる祈り", 0, "light"], d2: "味方全体のHPを100回復する。", ab: ["大荒神武装", "バトル中1回、自分の行動時に発動できる。大荒神武装にモードチェンジし、HPを最大HPの10%回復する。変身後は能力値・属性・わざ・アビリティが変化し、バトル終了まで元の姿に戻れない。"] });
 }
 export const MRFMARIA_NAMES = ["マリア（メタファー：リファンタジオ）", "マリア（メタファー）", "メタファーのマリア", "グリウスの娘マリア", "ヒーラーのマリア", "Maria (Metaphor)"];
 export function mrfmariaCard(name: string): GeneratedCard {
@@ -149,7 +149,7 @@ export function behemothCard(name: string): GeneratedCard {
   // behemothDefenseMult / megaDefenderStatusReactions).
   // しゃくりあげ gores one foe up close; メテオ
   // drops a meteor on the whole foe side from afar.
-  return extraFixedCard(name, { epithet: "魔界の猛獣", classId: "monster", elementId: "earth", subElementId: "dark", hp: 300, atk: 44, spd: 28, form: "beast", species: "ffbehemoth", skin: "#f2c79b", hair: "#5e2a8a", primary: "#5e2a8a", secondary: "#2a1a3a", accent: "#f4c92f", s1: ["しゃくりあげ", 230, "battle"], d1: "巨大な角で敵1体を近距離から激しく突き上げる。", s2: ["メテオ", 140, "dark"], d2: "巨大な隕石を呼び寄せ、敵全体に遠距離から落とす。", ab: ["強靭な肉体", "被ダメを20%軽減する。また、近距離攻撃を受けたとき、20%の確率で相手をすくみ状態にする。"] });
+  return extraFixedCard(name, { epithet: "魔界の猛獣", classId: "monster", elementId: "earth", subElementId: "dark", hp: 300, atk: 44, spd: 28, form: "beast", species: "ffbehemoth", skin: "#f2c79b", hair: "#5e2a8a", primary: "#5e2a8a", secondary: "#2a1a3a", accent: "#f4c92f", s1: ["しゃくりあげ", 230, "battle"], d1: "巨大な角で敵1体を近距離から激しく突き上げる。", s2: ["メテオ", 140, "dark"], d2: "巨大な隕石を呼び寄せ、敵全体に遠距離から落とす。", ab: ["強靭な肉体", "ぼうぎょが上がって受けるダメージを20%減らす。また、近距離攻撃を受けたとき、20%の確率で相手をすくみ状態にする。"] });
 }
 export const VERGO_NAMES = ["ヴェルゴ", "Vergo"];
 export function vergoCard(name: string): GeneratedCard {

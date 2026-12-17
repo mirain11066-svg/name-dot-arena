@@ -297,7 +297,7 @@ export function buchinyanCard(name: string): GeneratedCard {
     skill2Desc: "知ったかぶりパワーを解放し、紫色の煙を全体に吹きつける。中確率で2ターン幻状態にする。",
     skill2Element: "creepy",
     abilityName: "妖怪フュージョン",
-    abilityDesc: "ジバニャンとウィスパーの合体によって誕生した特殊な妖怪。こうげきが1.3倍になる。2ターンの間、被ダメを20％軽減する",
+    abilityDesc: "ジバニャンとウィスパーの合体によって誕生した特殊な妖怪。こうげきが1.3倍になる。2ターンの間、ぼうぎょが上がって受けるダメージを20%減らす",
     subElementId: "creepy",
     appearance: {
       species: "buchinyan",
@@ -446,7 +446,7 @@ export function futonCard(name: string): GeneratedCard {
     skill2Desc: "講釈を延々と語り続け、相手全体を圧倒する。中確率で2ターン幻状態にする",
     skill2Element: "normal",
     abilityName: "生まれもエリート、育ちもエリート",
-    abilityDesc: "HPが50％以下になると発動。一度だけ、2ターンの間こうげきが1.3倍になる",
+    abilityDesc: "HPが50%以下になると発動。一度だけ、2ターンの間こうげきが1.3倍になる",
     subElementId: "flame",
     appearance: {
       species: "futon",
@@ -531,7 +531,7 @@ export function mokouCard(name: string): GeneratedCard {
     skill2Desc: "怒りのあまり試合そのものを強制終了させる勢いで、相手全体に衝撃を与える",
     skill2Element: "horror",
     abilityName: "キレなきゃむしろ人間じゃねえ",
-    abilityDesc: "HPが50％以下になると怒りが爆発する。一度だけ、2ターンの間こうげきが1.3倍になる",
+    abilityDesc: "HPが50%以下になると怒りが爆発する。一度だけ、2ターンの間こうげきが1.3倍になる",
     subElementId: "normal",
     appearance: {
       species: "mokou",
@@ -744,7 +744,7 @@ export function enderDragonCard(name: string): GeneratedCard {
     skill2Desc: "空高く舞い上がった後、凄まじい速度で急降下し、巨体で相手に突撃する",
     skill2Element: "dragon",
     abilityName: "エンドクリスタルの加護",
-    abilityDesc: "フィールド上にエンドクリスタルが存在する間、毎ターンHPを最大HPの10％回復する。エンドクリスタルは3つ生成され、攻撃対象となる",
+    abilityDesc: "フィールド上にエンドクリスタルが存在する間、毎ターンHPを最大HPの10%回復する。エンドクリスタルは3つ生成され、攻撃対象となる",
     subElementId: "horror",
     appearance: {
       species: "enderdragon",

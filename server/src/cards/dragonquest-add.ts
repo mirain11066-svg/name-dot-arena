@@ -14,7 +14,7 @@ export function hargonCard(name: string): GeneratedCard {
 }
 export const SIDOH_NAMES = ["シドー", "Sidoh"];
 export function sidohCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ハーゴンが呼んだ破壊神", classId: "monster", elementId: "horror", subElementId: "dragon", hp: 330, atk: 50, spd: 30, form: "beast", species: "sidoh", skin: "#ffe0d0", hair: "#3a2a6e", primary: "#3a2a6e", secondary: "#ffffff", accent: "#3a2a6e", s1: ["痛恨の一撃", 220, "battle"], s2: ["はげしいほのお", 130, "flame"], d1: "痛恨の一撃で敵1体を打つ。30%の確率で威力が1.5倍になる。", d2: "はげしいほのおで敵全体を遠距離から焼く。", ab: ["破壊神の降臨", "戦闘開始時にスクルトを使い、3ターンの間被ダメを20%軽減する。HPが最大HPの1/4以下になったとき、ベホマで1回だけ最大HPの1/2回復する。"] });
+  return extraFixedCard(name, { epithet: "ハーゴンが呼んだ破壊神", classId: "monster", elementId: "horror", subElementId: "dragon", hp: 330, atk: 50, spd: 30, form: "beast", species: "sidoh", skin: "#ffe0d0", hair: "#3a2a6e", primary: "#3a2a6e", secondary: "#ffffff", accent: "#3a2a6e", s1: ["痛恨の一撃", 220, "battle"], s2: ["はげしいほのお", 130, "flame"], d1: "痛恨の一撃で敵1体を打つ。30%の確率で威力が1.5倍になる。", d2: "はげしいほのおで敵全体を遠距離から焼く。", ab: ["破壊神の降臨", "戦闘開始時にスクルトを使い、3ターンの間ぼうぎょが上がって受けるダメージを20%減らす。HPが最大HPの1/4以下になったとき、ベホマで1回だけ最大HPの1/2回復する。"] });
 }
 export const DEATHMORE_NAMES = ["デスタムーア", "Deathmore"];
 export function deathmoreCard(name: string): GeneratedCard {

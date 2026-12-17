@@ -166,7 +166,7 @@ export function vegettoCard(name: string): GeneratedCard {
 // face visible, whole head in frame, owned in sprite.tsx.
 export const GOGETA_NAMES = ["ゴジータ", "貴様を倒すもの"];
 export function gogetaCard(_name: string): GeneratedCard {
-  return extraFixedCard("ゴジータ（超サイヤ人）", { epithet: "究極のフュージョン戦士", classId: "hero", elementId: "battle", subElementId: null, hp: 300, atk: 46, spd: 45, form: "humanoid", species: "gogeta", skin: "#ffe0d0", hair: "#f4c92f", primary: "#e8862a", secondary: "#14424a", accent: "#2a4d9b", s1: ["スターダストブレイカー", 230, "battle"], d1: "浄化の光球を敵1体へ遠距離から放つ。相手の強化効果を1つ解除する。", s2: ["ソウルパニッシャー", 180, "battle"], d2: "魂を砕く一撃を敵1体に近距離から叩き込む。相手が状態異常の場合、威力が1.3倍になる。", ab: ["超サイヤ人ブルーへの覚醒", "バトル中1回、自分の行動時に発動できる。超サイヤ人ブルーに変身し、HPを最大HPの10％回復する。変身後は能力値・属性・わざが変化し、バトル終了まで元の姿に戻れない。"] });
+  return extraFixedCard("ゴジータ（超サイヤ人）", { epithet: "究極のフュージョン戦士", classId: "hero", elementId: "battle", subElementId: null, hp: 300, atk: 46, spd: 45, form: "humanoid", species: "gogeta", skin: "#ffe0d0", hair: "#f4c92f", primary: "#e8862a", secondary: "#14424a", accent: "#2a4d9b", s1: ["スターダストブレイカー", 230, "battle"], d1: "浄化の光球を敵1体へ遠距離から放つ。相手の強化効果を1つ解除する。", s2: ["ソウルパニッシャー", 180, "battle"], d2: "魂を砕く一撃を敵1体に近距離から叩き込む。相手が状態異常の場合、威力が1.3倍になる。", ab: ["超サイヤ人ブルーへの覚醒", "バトル中1回、自分の行動時に発動できる。超サイヤ人ブルーに変身し、HPを最大HPの10%回復する。変身後は能力値・属性・わざが変化し、バトル終了まで元の姿に戻れない。"] });
 }
 export const GOTENKS_NAMES = ["ゴテンクス", "Gotenks"];
 export function gotenksCard(name: string): GeneratedCard {

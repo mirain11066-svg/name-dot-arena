@@ -752,7 +752,7 @@ export function orbeetleCard(name) {
 // 2026-12-17): ななつぼしポケモン, サイコ・リーフ,
 // HP1270 (pinned in remapHpForBalance), こうげき37,
 // すばやさ38. Ability テレパシー: 味方攻撃を受けない、
-// サイコ被ダメ30%軽減 (battle.tsx). キョダイテンドウ
+// サイコぼうぎょが上がって受けるダメージ30%減 (battle.tsx). キョダイテンドウ
 // 250 遠単 サイコ, 幻30%; ダイサイコ 130 遠全 サイコ
 // CT2, こうげき-1 30%. Also reached by item ダイキノコ
 // on イオルブ (form in game.ts orbeetleGigantamaxForm,
@@ -778,7 +778,7 @@ export function orbeetleGigantamaxCard(name) {
     skill2Desc: "サイコエネルギーを遠距離から敵全体へ放つ。命中した相手のこうげきを30%の確率で1段階低下させる。使った後は2ターン使えない。",
     skill2Element: "psycho",
     abilityName: "テレパシー",
-    abilityDesc: "味方の攻撃を受けない。サイコの攻撃を受けた時、被ダメを30%軽減する。",
+    abilityDesc: "味方の攻撃を受けない。サイコの攻撃を受けた時、ぼうぎょが上がって受けるダメージを30%減らす。",
     appearance: { ...base.appearance, species: "orbeetle-gigantamax" },
   };
 }

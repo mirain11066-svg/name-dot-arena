@@ -18,7 +18,7 @@ export function luffyCard(name: string): GeneratedCard {
   // damage he takes from バトル skills by 20%
   // (luffyDefenseMult) and turns him into ギア5ルフィ
   // at HP 1/2 or below (luffyTransformCheck).
-  return extraFixedCard(name, { epithet: "麦わらのルフィ", classId: "hero", elementId: "battle", subElementId: "brave", hp: 360, atk: 34, spd: 40, form: "humanoid", species: "luffy", skin: "#ffe0d0", hair: "#2a2018", primary: "#d92b3a", secondary: "#ffffff", accent: "#d92b3a", s1: ["ゴムゴムのガトリング", 170, "battle"], d1: "ゴムの腕を嵐のように連打し、敵1体を近距離から叩きのめす。", s2: ["ゴムゴムのバズーカ", 190, "battle"], d2: "両腕を後ろへ伸ばしてから一気に打ち出し、敵1体を近距離から吹き飛ばす。30%の確率で相手をすくみ状態にする。", ab: ["ゴムゴムの実", "バトル属性のわざで被ダメを20%軽減する。HPが1/2以下になったとき、ギア5ルフィに変身する。"] });
+  return extraFixedCard(name, { epithet: "麦わらのルフィ", classId: "hero", elementId: "battle", subElementId: "brave", hp: 360, atk: 34, spd: 40, form: "humanoid", species: "luffy", skin: "#ffe0d0", hair: "#2a2018", primary: "#d92b3a", secondary: "#ffffff", accent: "#d92b3a", s1: ["ゴムゴムのガトリング", 170, "battle"], d1: "ゴムの腕を嵐のように連打し、敵1体を近距離から叩きのめす。", s2: ["ゴムゴムのバズーカ", 190, "battle"], d2: "両腕を後ろへ伸ばしてから一気に打ち出し、敵1体を近距離から吹き飛ばす。30%の確率で相手をすくみ状態にする。", ab: ["ゴムゴムの実", "バトル属性のわざでぼうぎょが上がって受けるダメージを20%減らす。HPが1/2以下になったとき、ギア5ルフィに変身する。"] });
 }
 export const ZORO_NAMES = ["ロロノア・ゾロ", "ゾロ", "ろろのあ・ぞろ", "Zoro", "Roronoa Zoro"];
 export function zoroCard(name: string): GeneratedCard {
@@ -204,7 +204,7 @@ export function fuukaYamagishiCard(name: string): GeneratedCard {
   // blessings for the whole side, and アナライズ cuts
   // the damage her side takes by 20% during the next
   // turn (battle.tsx fuukaGuardDmg).
-  return extraFixedCard(name, { epithet: "S.E.E.S.のナビゲーター", classId: "hero", elementId: "wind", subElementId: "light", hp: 300, atk: 10, spd: 40, form: "humanoid", species: "fuuka", skin: "#ffe0d0", hair: "#3fa08c", primary: "#2e3a46", secondary: "#e8f2f0", accent: "#57c7a3", s1: ["オラクル", 0, "light"], d1: "ルキアの神託で味方全体を導く。ランダムで、味方全体のこうげき1段階アップ、すばやさ1段階アップ、最大HPの1/8回復のいずれかが起こる。", s2: ["アナライズ", 0, "wind"], d2: "相手を解析して弱点を見抜く。次のターンの間、味方全体の被ダメを20%軽減する。", ab: ["ナビ", "場に出たとき、味方全体のすばやさが1段階上がる。"] });
+  return extraFixedCard(name, { epithet: "S.E.E.S.のナビゲーター", classId: "hero", elementId: "wind", subElementId: "light", hp: 300, atk: 10, spd: 40, form: "humanoid", species: "fuuka", skin: "#ffe0d0", hair: "#3fa08c", primary: "#2e3a46", secondary: "#e8f2f0", accent: "#57c7a3", s1: ["オラクル", 0, "light"], d1: "ルキアの神託で味方全体を導く。ランダムで、味方全体のこうげき1段階アップ、すばやさ1段階アップ、最大HPの1/8回復のいずれかが起こる。", s2: ["アナライズ", 0, "wind"], d2: "相手を解析して弱点を見抜く。次のターンの間、味方全体のぼうぎょが上がって受けるダメージを20%減らす。", ab: ["ナビ", "場に出たとき、味方全体のすばやさが1段階上がる。"] });
 }
 export const MITSURU_KIRIJO_NAMES = ["桐条美鶴", "きりじょう みつる", "きりじょうみつる", "Mitsuru Kirijo", "ペルソナ3の桐条美鶴"];
 export function mitsuruKirijoCard(name: string): GeneratedCard {
@@ -313,7 +313,7 @@ export function kenAmadaCard(name: string): GeneratedCard {
   // and メディアラハン is an all-ally heal with no
   // extra effect (battle.tsx ALL_HEAL_SKILLS /
   // useBehoma; game.ts isHealSkill).
-  return extraFixedCard(name, { epithet: "最年少のペルソナ使い", classId: "hero", elementId: "light", subElementId: "thunder", hp: 330, atk: 35, spd: 35, form: "humanoid", species: "ken", skin: "#ffe0d0", hair: "#7a4a2b", primary: "#e8862a", secondary: "#23232e", accent: "#f6cf2e", s1: ["天誅", 230, "light"], d1: "天の裁きの光で敵1体を遠距離から貫く。", s2: ["メディアラハン", 150, "light"], d2: "癒しの光で味方全体のHPを回復する。", ab: ["光耐性", "ホーリーのわざで被ダメを35%軽減する。"] });
+  return extraFixedCard(name, { epithet: "最年少のペルソナ使い", classId: "hero", elementId: "light", subElementId: "thunder", hp: 330, atk: 35, spd: 35, form: "humanoid", species: "ken", skin: "#ffe0d0", hair: "#7a4a2b", primary: "#e8862a", secondary: "#23232e", accent: "#f6cf2e", s1: ["天誅", 230, "light"], d1: "天の裁きの光で敵1体を遠距離から貫く。", s2: ["メディアラハン", 150, "light"], d2: "癒しの光で味方全体のHPを回復する。", ab: ["光耐性", "ホーリーのわざでぼうぎょが上がって受けるダメージを35%減らす。"] });
 }
 export const KOROMARU_NAMES = ["コロマル", "ころまる", "Koromaru", "ペルソナ3のコロマル"];
 export function koromaruCard(name: string): GeneratedCard {
@@ -333,7 +333,7 @@ export function koromaruCard(name: string): GeneratedCard {
   // foe's こうげき and すばやさ a stage (battle.tsx
   // KOROMARU_SUPPORT_SKILLS + useKoromaruSupport;
   // game.ts SKILL_COOLDOWN_TURNS).
-  return extraFixedCard(name, { epithet: "長鳴神社の忠犬", classId: "hero", elementId: "dark", subElementId: "flame", hp: 330, atk: 34, spd: 40, form: "beast", species: "koromaru", skin: "#ffffff", hair: "#ffffff", primary: "#23232e", secondary: "#ffffff", accent: "#d92b3a", s1: ["月影", 230, "dark"], d1: "月明かりに紛れて敵1体を近距離から斬る。", s2: ["ランダマイザ", 0, "dark"], d2: "相手全体のこうげきとすばやさを1段階ずつ下げる。", ab: ["火と闇の耐性", "ファイアとダークネスのわざで被ダメを20%軽減する。"] });
+  return extraFixedCard(name, { epithet: "長鳴神社の忠犬", classId: "hero", elementId: "dark", subElementId: "flame", hp: 330, atk: 34, spd: 40, form: "beast", species: "koromaru", skin: "#ffffff", hair: "#ffffff", primary: "#23232e", secondary: "#ffffff", accent: "#d92b3a", s1: ["月影", 230, "dark"], d1: "月明かりに紛れて敵1体を近距離から斬る。", s2: ["ランダマイザ", 0, "dark"], d2: "相手全体のこうげきとすばやさを1段階ずつ下げる。", ab: ["火と闇の耐性", "ファイアとダークネスのわざでぼうぎょが上がって受けるダメージを20%減らす。"] });
 }
 export const VIVI_NAMES = ["ネフェルタリ・ビビ", "ビビ", "Vivi", "Nefertari Vivi"];
 export function viviCard(name: string): GeneratedCard {
@@ -730,7 +730,7 @@ export function gaimonCard(name: string): GeneratedCard {
   // and the battle-start grant). 森の裁き snipes
   // from afar; 珍獣たちの援護 calls the island's
   // rare beasts down on the whole foe side.
-  return extraFixedCard(name, { epithet: "珍獣島の森の番人", classId: "hero", elementId: "earth", subElementId: "brave", hp: 340, atk: 25, spd: 15, form: "humanoid", species: "gaimon", skin: "#f2c79b", hair: "#2e7d32", primary: "#8a6a3a", secondary: "#5d4037", accent: "#2e7d32", s1: ["森の裁き", 190, "battle"], d1: "拳銃を取り出して敵1体を遠距離から狙撃する。", s2: ["珍獣たちの援護", 100, "leaf"], d2: "珍獣島の仲間たちを呼び出し、敵全体を遠距離から一斉に攻撃させる。", ab: ["宝箱フィット", "宝箱に身体がはまっているため、近距離攻撃から被ダメを30%軽減する。ただし、すばやさが1段階低下する。"] });
+  return extraFixedCard(name, { epithet: "珍獣島の森の番人", classId: "hero", elementId: "earth", subElementId: "brave", hp: 340, atk: 25, spd: 15, form: "humanoid", species: "gaimon", skin: "#f2c79b", hair: "#2e7d32", primary: "#8a6a3a", secondary: "#5d4037", accent: "#2e7d32", s1: ["森の裁き", 190, "battle"], d1: "拳銃を取り出して敵1体を遠距離から狙撃する。", s2: ["珍獣たちの援護", 100, "leaf"], d2: "珍獣島の仲間たちを呼び出し、敵全体を遠距離から一斉に攻撃させる。", ab: ["宝箱フィット", "宝箱に身体がはまっているため、近距離攻撃からぼうぎょが上がって受けるダメージを30%減らす。ただし、すばやさが1段階低下する。"] });
 }
 export const SHIMARIN_NAMES = ["志摩リン", "しまりん", "リン（ゆるキャン）", "Rin Shima", "Shima Rin"];
 export function shimarinCard(name: string): GeneratedCard {
@@ -808,7 +808,7 @@ export function nyxcoreCard(name: string): GeneratedCard {
   // ノーン and ホーリー skills, while cutting the
   // damage it takes from ホラー and ダークネス
   // skills by 30% (battle.tsx calcDamage).
-  return { ...extraFixedCard(name, { epithet: "死の母星", classId: "monster", elementId: "dark", subElementId: "horror", hp: 1500, atk: 50, spd: 50, form: "golem", species: "nyxcore", skin: "#f4c92f", hair: "#1a1a22", primary: "#f4c92f", secondary: "#8a1420", accent: "#d92b3a", s1: ["DEATH", 0, "dark"], d1: "敵全体に死の宣告を付与する。状態異常無効や回避などを無視する。死の宣告を受けた相手は、7ターン経過でHPが0になる。", s2: ["死への導き", 0, "dark"], d2: "敵全体に死の幻影を見せる。35%の確率で相手を幻状態にする。", ab: ["死の化身", "ノーンとホーリーから被ダメがさらに2倍になる。その代わりにホラー、ダークネスから被ダメが30%ダウンする。"] }), rarity: "splr" };
+  return { ...extraFixedCard(name, { epithet: "死の母星", classId: "monster", elementId: "dark", subElementId: "horror", hp: 1500, atk: 50, spd: 50, form: "golem", species: "nyxcore", skin: "#f4c92f", hair: "#1a1a22", primary: "#f4c92f", secondary: "#8a1420", accent: "#d92b3a", s1: ["DEATH", 0, "dark"], d1: "敵全体に死の宣告を付与する。状態異常無効や回避などを無視する。死の宣告を受けた相手は、7ターン経過でHPが0になる。", s2: ["死への導き", 0, "dark"], d2: "敵全体に死の幻影を見せる。35%の確率で相手を幻状態にする。", ab: ["死の化身", "ノーンとホーリーから受けるダメージがさらに2倍になる。その代わりにホラー、ダークネスからぼうぎょが上がって受けるダメージが30%減る。"] }), rarity: "splr" };
 }
 export const HEAVYPOKEY_NAMES = ["じゅうそうびポーキー", "重装備ポーキー", "重装備のポーキー", "じゅうそうび", "Heavily Armed Pokey"];
 export function heavypokeyCard(name: string): GeneratedCard {
@@ -825,7 +825,7 @@ export function heavypokeyCard(name: string): GeneratedCard {
   // guards). とても臭いガス (クリーピー, 遠・全体,
   // 威力130) drops a hit foe's すばやさ a stage at
   // 30% (battle.tsx heavypokeyGasOnHit).
-  return { ...extraFixedCard(name, { epithet: "ギーグの手先", classId: "monster", elementId: "creepy", subElementId: "dark", hp: 1300, atk: 40, spd: 30, form: "golem", species: "heavypokey", skin: "#f2c79b", hair: "#f6c945", primary: "#3a3f4a", secondary: "#8a1420", accent: "#d92b3a", s1: ["突進", 220, "dark"], d1: "スパイダーメカで敵1体へ近距離から突進する。相手のアビリティの効果を無視して攻撃する。", s2: ["とても臭いガス", 130, "creepy"], d2: "とても臭いガスを遠距離から敵全体に放つ。30%の確率で命中した敵のすばやさを1段階下げる。", ab: ["じゅうそうび", "被ダメを20%軽減する。"] }), rarity: "splr" };
+  return { ...extraFixedCard(name, { epithet: "ギーグの手先", classId: "monster", elementId: "creepy", subElementId: "dark", hp: 1300, atk: 40, spd: 30, form: "golem", species: "heavypokey", skin: "#f2c79b", hair: "#f6c945", primary: "#3a3f4a", secondary: "#8a1420", accent: "#d92b3a", s1: ["突進", 220, "dark"], d1: "スパイダーメカで敵1体へ近距離から突進する。相手のアビリティの効果を無視して攻撃する。", s2: ["とても臭いガス", 130, "creepy"], d2: "とても臭いガスを遠距離から敵全体に放つ。30%の確率で命中した敵のすばやさを1段階下げる。", ab: ["じゅうそうび", "ぼうぎょが上がって受けるダメージを20%減らす。"] }), rarity: "splr" };
 }
 export const ELESA_NAMES = ["カミツレ", "かみつれ", "Elesa", "イッシュのカミツレ"];
 export function elesaCard(name: string): GeneratedCard {
@@ -879,7 +879,7 @@ export function rikyuCard(name: string): GeneratedCard {
   // her こうげき a stage and sheds 20% of damage
   // taken for 3 turns (battle.tsx useRikyuSupport +
   // rikyuBuffActive).
-  return extraFixedCard(name, { epithet: "ダイナマイトにしてキューティ", classId: "mage", elementId: "horror", subElementId: "flame", hp: 420, atk: 45, spd: 30, form: "humanoid", species: "fgorikyu", skin: "#ffe0d0", hair: "#1a1a22", primary: "#1a1a22", secondary: "#f4c92f", accent: "#d92b3a", s1: ["涅槃寂静・万物一如", 280, "horror"], d1: "黒の力で敵1体を遠距離から攻撃する。相手の防御強化効果を解除してから攻撃する。", s2: ["セクシー＆ビューティ", 0, "flame"], d2: "3ターンの間、自分のこうげきが1段階アップし、被ダメを20%軽減する。", ab: ["悠遠なる黒", "攻撃を命中させた相手に35%の確率で呪い状態を付与する。呪い状態の相手に与えるダメージが、1体につき×1.1になる。"] });
+  return extraFixedCard(name, { epithet: "ダイナマイトにしてキューティ", classId: "mage", elementId: "horror", subElementId: "flame", hp: 420, atk: 45, spd: 30, form: "humanoid", species: "fgorikyu", skin: "#ffe0d0", hair: "#1a1a22", primary: "#1a1a22", secondary: "#f4c92f", accent: "#d92b3a", s1: ["涅槃寂静・万物一如", 280, "horror"], d1: "黒の力で敵1体を遠距離から攻撃する。相手の防御強化効果を解除してから攻撃する。", s2: ["セクシー＆ビューティ", 0, "flame"], d2: "3ターンの間、自分のこうげきが1段階アップし、ぼうぎょが上がって受けるダメージを20%減らす。", ab: ["悠遠なる黒", "攻撃を命中させた相手に35%の確率で呪い状態を付与する。呪い状態の相手に与えるダメージが、1体につき×1.1になる。"] });
 }
 export const MYAKUMYAKU_NAMES = ["ミャクミャク", "みゃくみゃく", "Myakumyaku", "ミャクミャク様"];
 export function myakumyakuCard(name: string): GeneratedCard {
