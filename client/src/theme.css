@@ -9433,3 +9433,32 @@ button { touch-action: manipulation; }
   right: 12px !important;
   z-index: 82 !important;
 }
+
+/* nda-battle-waza-readable-v1 (2026-12-17 ユーザー指示):
+   バトル中わざボタンの明るい水色背景に白文字（わざ名・ルビ）が
+   被って見えにくい。ボタン地を少し濃くし、文字に強い濃紺の
+   縁取り・影を付けて読みやすくする。末尾固定。 */
+.command-deck .battle-skill-btn,
+.command-deck .pass-btn {
+  background:
+    linear-gradient(180deg, rgba(0,64,110,.34), rgba(0,64,110,.42)),
+    var(--ui-battle-cmd-btn) center / 100% 100% no-repeat !important;
+  color: #fff !important;
+  text-shadow:
+    0 0 4px rgba(0,38,66,.95),
+    1px 1px 0 rgba(0,38,66,.95),
+    -1px 1px 0 rgba(0,38,66,.95),
+    1px -1px 0 rgba(0,38,66,.95),
+    -1px -1px 0 rgba(0,38,66,.95),
+    0 2px 0 rgba(0,38,66,.95) !important;
+}
+.command-deck .battle-skill-btn *,
+.command-deck .pass-btn * {
+  text-shadow:
+    0 0 4px rgba(0,38,66,.95),
+    1px 1px 0 rgba(0,38,66,.95),
+    -1px 1px 0 rgba(0,38,66,.95),
+    1px -1px 0 rgba(0,38,66,.95),
+    -1px -1px 0 rgba(0,38,66,.95),
+    0 2px 0 rgba(0,38,66,.95) !important;
+}
