@@ -706,7 +706,7 @@ function SummonCardDetail({ card, meta }: { card: Card; meta?: string }) {
           ステータス
         </button>
         <button type="button" role="tab" aria-selected={tab === "skill"} className={tab === "skill" ? "dqw-tab dqw-tab--on" : "dqw-tab"} onClick={() => setTab("skill")}>
-          わざ・特殊効果
+          わざ・アビリティ
         </button>
       </div>
       <div className="dqw-body">
@@ -717,7 +717,7 @@ function SummonCardDetail({ card, meta }: { card: Card; meta?: string }) {
             <p className="dqw-stat-row"><span>こうげき</span><strong>{card.atk}</strong></p>
             <p className="dqw-stat-row"><span>ぼうぎょ</span><strong>{defenseOf(card)}</strong></p>
             <p className="dqw-stat-row"><span>すばやさ</span><strong>{card.spd}</strong></p>
-            <p className="dqw-band">特殊効果</p>
+            <p className="dqw-band">アビリティ</p>
             <p className="dqw-ability-name"><span className="dqw-ability-mark" aria-hidden="true">★</span>{abilityName}</p>
             <StatusText text={abilityDescOrFallback(card.abilityDesc)} className="dqw-desc block" />
           </>
@@ -742,7 +742,7 @@ function SummonCardDetail({ card, meta }: { card: Card; meta?: string }) {
                 </div>
               ) : null,
             )}
-            <p className="dqw-band">特殊効果</p>
+            <p className="dqw-band">アビリティ</p>
             <p className="dqw-ability-name"><span className="dqw-ability-mark" aria-hidden="true">★</span>{abilityName}</p>
             <StatusText text={abilityDescOrFallback(card.abilityDesc)} className="dqw-desc block" />
           </>
