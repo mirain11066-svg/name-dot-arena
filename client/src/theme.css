@@ -9295,3 +9295,49 @@ button { touch-action: manipulation; }
 @media (prefers-reduced-motion: reduce) {
   .ticket-cut, .ticket-cut-half, .ticket-cut::after, .ticket-cut-sparks i { animation-duration: .14s; }
 }
+
+/* nda-collection-detail-balance-v1: コレクション詳細の大きさ差を解消
+   (player 2026-12-17「コレクションのカードなのだが、大きさの差が凄い」)。
+   見出し帯が1420pxに引き伸ばされ、詳細パネルが巨大化して画面下へ
+   はみ出し、カードはバトル用の幅上限(300px級)に潰れていた。
+   PCでは見出しを適正幅に、カードを大きく、詳細は適正幅＋内部
+   スクロールで一画面に収める。 */
+@media (min-width: 640px) {
+  .collection-detail-scroll {
+    max-width: min(1180px, 96vw) !important;
+    height: auto !important;
+    max-height: calc(100dvh - 96px - var(--shell-bottom, 0px)) !important;
+    padding-bottom: 14px !important;
+    margin-inline: auto;
+  }
+  .collection-detail-scroll .detail-heading {
+    height: 56px;
+    max-width: 760px;
+    margin: 0 auto 10px;
+  }
+  .detail-layout {
+    max-width: 1120px;
+    margin-inline: auto;
+    gap: 28px !important;
+    align-items: flex-start !important;
+  }
+  .detail-cardcol {
+    width: min(470px, 42vw, calc((100dvh - 205px) * 5 / 7)) !important;
+    flex: none !important;
+  }
+  .detail-cardcol .fighter-card-box,
+  .detail-cardcol > * {
+    width: 100% !important;
+    max-width: none !important;
+  }
+  .detail-layout > :last-child {
+    width: min(520px, 44vw) !important;
+    max-width: 520px !important;
+    flex: none !important;
+  }
+  .detail-layout .detail-panel--dqw {
+    max-height: calc(100dvh - 215px - var(--shell-bottom, 0px));
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
