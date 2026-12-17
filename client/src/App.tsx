@@ -846,7 +846,7 @@ function CodeSummonView({ onDeck }: { onDeck: () => void }) {
         {!preview && <SummonRevealStrip card={withForm(result.card, formCard)} />}
         {!preview && (
         <>
-        <p className="mt-2 text-center text-[14px] font-bold" style={{ color: result.alreadyOwned ? "#f28a8a" : "#3ecf5a" }}>
+        <p className="mt-2 text-center text-[14px] font-bold" style={{ color: result.alreadyOwned ? "#b3261e" : "#1e7d32" }}>
           {result.alreadyOwned ? "そのカードはもう持っているので入手できない" : `カードを入手した！ CP +${result.cpGained}`}
         </p>
         <div className="summon-reveal-actions mx-auto mt-3 grid w-full max-w-md grid-cols-2 gap-2">
@@ -867,7 +867,7 @@ function CodeSummonView({ onDeck }: { onDeck: () => void }) {
               setResult(null);
               setCodeText("");
             }}
-            className="min-h-[50px] rounded-xl bg-[#1d2c5c] text-[16px] font-bold text-white"
+            className="min-h-[50px] rounded-xl text-[16px] font-bold" style={{ background: "linear-gradient(180deg,#fffaf0,#f3e5bd)", color: "#5a3d05", border: "2px solid #b98d2f", boxShadow: "0 3px 0 rgba(110,79,8,.8), inset 0 1px 0 #fff" }}
           >
             もう一度読み取る
           </button>
@@ -885,7 +885,7 @@ function CodeSummonView({ onDeck }: { onDeck: () => void }) {
           <video
             ref={videoRef}
             className="max-h-[26dvh] w-full rounded-xl object-cover"
-            style={{ border: "1px solid #26336b", background: "#000" }}
+            style={{ border: "3px solid #b98d2f", background: "#000", boxShadow: "0 4px 0 rgba(110,79,8,.55)" }}
             playsInline
             muted
             aria-label="QRコード読み取りカメラ"
@@ -893,7 +893,7 @@ function CodeSummonView({ onDeck }: { onDeck: () => void }) {
           <button
             type="button"
             onClick={stopScan}
-            className="dot-chip-btn mt-1.5 min-h-[42px] w-full rounded-xl bg-[#1d2c5c] text-[15px] font-bold text-white"
+            className="dot-chip-btn mt-1.5 min-h-[42px] w-full rounded-xl text-[#5a3d05]" style={{ background: "linear-gradient(180deg,#fffaf0,#f3e5bd)", color: "#5a3d05", border: "2px solid #b98d2f", boxShadow: "0 3px 0 rgba(110,79,8,.8), inset 0 1px 0 #fff" }}
           >
             読み取りをやめる
           </button>
@@ -912,7 +912,7 @@ function CodeSummonView({ onDeck }: { onDeck: () => void }) {
       <button
         type="button"
         onClick={() => fileRef.current?.click()}
-        className="dot-chip-btn mt-1.5 min-h-[40px] w-full rounded-xl bg-[#1d2c5c] text-[14px] font-bold text-white"
+        className="dot-chip-btn mt-1.5 min-h-[40px] w-full rounded-xl text-[#5a3d05]" style={{ background: "linear-gradient(180deg,#fffaf0,#f3e5bd)", color: "#5a3d05", border: "2px solid #b98d2f", boxShadow: "0 3px 0 rgba(110,79,8,.8), inset 0 1px 0 #fff" }}
       >
         画像から読み取る
       </button>
@@ -928,7 +928,7 @@ function CodeSummonView({ onDeck }: { onDeck: () => void }) {
           e.target.value = "";
         }}
       />
-      <label htmlFor="summon-code" className="mt-2 block text-[13px] font-bold text-[#9fb2d8]">
+      <label htmlFor="summon-code" className="mt-2 block font-dot text-[14px] font-bold tracking-[0.25em] text-[#7c1d10]">
         コード
       </label>
       <textarea
@@ -937,15 +937,15 @@ function CodeSummonView({ onDeck }: { onDeck: () => void }) {
         onChange={(e) => setCodeText(e.target.value)}
         rows={2}
         placeholder="NC1.から始まるコードを貼り付け"
-        className="mt-1 w-full rounded-xl bg-[#0a0f22] px-4 py-3 text-[13px] text-white placeholder:text-[#44548a]"
-        style={{ border: "1px solid #26336b" }}
+        className="mt-1 w-full rounded-xl bg-[#fffaf0] px-4 py-3 text-[13px] font-bold text-[#4a3200] placeholder:text-[#a98a4a]"
+        style={{ border: "2px solid #b98d2f", boxShadow: "inset 0 2px 0 rgba(110,79,8,.25), 0 3px 0 rgba(110,79,8,.45)" }}
       />
-      {error && <p className="mt-1 text-[12px] text-[#f28a8a]">{error}</p>}
+      {error && <p className="mt-1 text-[12px] font-bold text-[#c62828]">{error}</p>}
       {pendingImport && !artWaiting && (
         <button
           type="button"
           onClick={() => void revealImported(pendingImport)}
-          className="dot-chip-btn mt-1.5 min-h-[42px] w-full rounded-xl bg-[#1d2c5c] text-[15px] font-bold text-white"
+          className="dot-chip-btn mt-1.5 min-h-[42px] w-full rounded-xl text-[#5a3d05]" style={{ background: "linear-gradient(180deg,#fffaf0,#f3e5bd)", color: "#5a3d05", border: "2px solid #b98d2f", boxShadow: "0 3px 0 rgba(110,79,8,.8), inset 0 1px 0 #fff" }}
         >
           イラストをもう一度生成する
         </button>
@@ -1933,11 +1933,11 @@ function SummonView({
           {!preview && (
           <>
           {summoned.alreadyOwned ? (
-            <p className="mt-2 text-center text-[13px] text-[#9fb2d8]">
+            <p className="mt-2 text-center text-[13px] font-bold text-[#7a5a10]">
               その名前のカードはもう持っている
             </p>
           ) : (
-            <p className="mt-2 text-center text-[14px] font-bold text-[#3ecf5a]">
+            <p className="mt-2 text-center text-[14px] font-bold text-[#1e7d32]">
               カードを入手した！ CP +{summoned.cpGained}
             </p>
           )}
@@ -1951,7 +1951,7 @@ function SummonView({
             <button type="button" onClick={() => setPreview(true)} aria-label={`${summoned.card.name}のプレビューを見る`} className="min-h-[50px] rounded-xl text-[16px] font-bold text-white" style={{ background: "linear-gradient(180deg,#7b2fbf,#4a1d7a)" }}>
               プレビュー
             </button>
-            <button type="button" onClick={reset} className="min-h-[50px] rounded-xl bg-[#1d2c5c] text-[16px] font-bold text-white">
+            <button type="button" onClick={reset} className="min-h-[50px] rounded-xl text-[16px] font-bold" style={{ background: "linear-gradient(180deg,#fffaf0,#f3e5bd)", color: "#5a3d05", border: "2px solid #b98d2f", boxShadow: "0 3px 0 rgba(110,79,8,.8), inset 0 1px 0 #fff" }}>
               もう一度サモン
             </button>
           </div>
