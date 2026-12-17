@@ -29,7 +29,6 @@ import { LoopPlayer, audioCtx, evictAudioBuffer, installAudioUnlock, playCoinFan
 import navSummonIcon from "./assets/nav-summon-icon.webp";
 import castleTownBg from "./assets/castle-town-bg.webp";
 import magicGacha2Tier from "./assets/magic-gacha-2tier.webp";
-import gachaDialArt from "./assets/gacha-dial.webp";
 import navCardIcon from "./assets/nav-card-icon.webp";
 import navBattleIcon from "./assets/nav-battle-icon.webp";
 import { CardTile, CardView, RarityBadge, StatusText } from "./card";
@@ -1861,10 +1860,14 @@ function SummonView({
                 aria-hidden="true"
                 style={{ transform: `rotate(${dialProgress * 320}deg)` }}
               >
-                <img src={gachaDialArt} alt="" className="gacha-dial-big-art" draggable={false} />
+                <i className="gacha-dial-big-knob" />
+                <i className="gacha-dial-big-knob gacha-dial-big-knob--b" />
+                <i className="gacha-dial-big-knob gacha-dial-big-knob--c" />
               </span>
+              <span className="gacha-dial-big-hub font-dot" aria-hidden="true">？</span>
               <span className="gacha-dial-big-arrow font-dot" aria-hidden="true">→</span>
             </div>
+            <span className={`gacha-dial-progress-pct font-dot${dialProgress >= 0.75 ? " gacha-dial-progress-pct--near" : ""}`} aria-hidden="true">{Math.round(dialProgress * 100)}%</span>
             <span className="gacha-dial-closeup-hint font-dot" aria-hidden="true">{dialProgress >= 0.75 ? "あと少し！" : dialProgress > 0.2 ? "そのまま回してね" : "左から右へ回してね"}</span>
             <button type="button" className="platinum-ticket-btn gacha-dial-closeup-back" onClick={() => { setInsertedKind(null); dialProgressRef.current = 0; setDialProgress(0); }}>取り出す</button>
           </div>
