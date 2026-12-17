@@ -6039,6 +6039,12 @@ export function App() {
             initialScoreAttack={battleEntry.mode === "score"}
             onGoFriend={() => setTab("friend")}
             friendBadge={mailBadge}
+            topIcons={[
+              { label: "メール", badge: mailBadge, art: iconMail, go: () => goOther("mail") },
+              { label: "あいことば", badge: 0, art: iconGift, go: () => goOther("password") },
+              { label: "フレンド", badge: 0, art: iconFriend, go: () => setTab("friend") },
+              { label: "設定", badge: 0, art: iconGear, go: () => goOther("settings") },
+            ]}
             cards={cards}
             initialCardId={battleCardId}
             initialDeck={battleDeck}

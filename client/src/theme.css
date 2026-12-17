@@ -10229,3 +10229,20 @@ h1, h2, h3 {
   select:disabled,
   [aria-disabled="true"] { cursor: not-allowed; }
 }
+
+/* nda-sp-battle-top-icons-v1 (2026-12-18): スマホ版バトル入口
+   右上のフレンド文字ボタンを、PC版上部と同じアイコン列
+   (メール・あいことば・フレンド・設定)に。PCは従来通り。 */
+.nda-sp-battle-icons { display: none; }
+@media (max-width: 767px) {
+  .nda-sp-battle-icons {
+    display: flex; align-items: center; gap: 6px;
+  }
+  .nda-sp-battle-icons .rivals-top-icon {
+    width: 42px; height: 42px; padding: 6px; flex: none;
+  }
+  .nda-sp-battle-icons .rivals-top-icon img {
+    width: 100%; height: 100%; display: block; object-fit: contain;
+  }
+  .rivals-home .rivals-friend-btn { display: none !important; }
+}
