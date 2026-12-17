@@ -61,6 +61,26 @@ if (typeof document !== "undefined") {
   rootStyle.setProperty("--detail-heading-plate", `url(${detailHeadingPlate})`);
   rootStyle.setProperty("--detail-panel-frame", `url(${detailPanelFrame})`);
 }
+// Rivals-style UI kit (2026-12-17): generated dot-art assets,
+// no SVG drawing. Blank plates/ribbon/arch + icon set; text
+// stays UI text overlaid on the generated art.
+import rivalsArch from "./assets/rivals-arch.webp";
+import rivalsOval from "./assets/rivals-oval.webp";
+import rivalsRibbon from "./assets/rivals-ribbon.webp";
+import rivalsTopplate from "./assets/rivals-topplate.webp";
+import rivalsIconbtn from "./assets/rivals-iconbtn.webp";
+import iconMail from "./assets/icon-mail.webp";
+import iconGift from "./assets/icon-gift.webp";
+import iconScroll from "./assets/icon-scroll.webp";
+import iconFriend from "./assets/icon-friend.webp";
+import iconGear from "./assets/icon-gear.webp";
+import iconKourin from "./assets/icon-kourin.webp";
+import iconSolo from "./assets/icon-solo.webp";
+import iconShop from "./assets/icon-shop.webp";
+import iconShare from "./assets/icon-share.webp";
+import iconSword from "./assets/icon-sword.webp";
+import iconKey from "./assets/icon-key.webp";
+import iconCrown from "./assets/icon-crown.webp";
 import { CardTile, CardView, RarityBadge, RarityBadgeImg, StatusText } from "./card";
 import { AVATARS, avatarById } from "./avatars";
 import { BattleView } from "./battle";
@@ -1750,7 +1770,7 @@ function SummonView({
               ))}
               {summoned && (
                 <span className="gacha-rarity-plate" aria-hidden="true">
-                  <RarityBadgeImg rarity={summoned.card.rarity} size={96} style={{ display: "block" }} />
+                  <RarityBadgeImg rarity={summoned.card.rarity} size={80} style={{ display: "block", margin: "-24px auto" }} />
                 </span>
               )}
             </div>
@@ -5473,13 +5493,13 @@ export function App() {
     } catch { /* user cancelled */ }
   };
   const tabs: { id: string; label: string; icon: string | null; active: boolean; onClick: () => void; badge?: number }[] = [
-    { id: "kourin", label: "降臨", icon: null, active: tab === "battle" && battleEntry.mode === "score", onClick: () => { setBattleEntry({ mode: "score", nonce: Date.now() }); setTab("battle"); } },
+    { id: "kourin", label: "降臨", icon: iconKourin, active: tab === "battle" && battleEntry.mode === "score", onClick: () => { setBattleEntry({ mode: "score", nonce: Date.now() }); setTab("battle"); } },
     { id: "summon", label: "ガチャ", icon: navSummonIcon, active: tab === "summon", onClick: () => setTab("summon") },
-    { id: "solo", label: "ソロプレイ", icon: null, active: tab === "battle" && battleEntry.mode === "cpu", onClick: () => { setBattleEntry({ mode: "cpu", nonce: Date.now() }); setTab("battle"); } },
+    { id: "solo", label: "ソロプレイ", icon: iconSolo, active: tab === "battle" && battleEntry.mode === "cpu", onClick: () => { setBattleEntry({ mode: "cpu", nonce: Date.now() }); setTab("battle"); } },
     { id: "battle", label: "バトル", icon: navBattleIcon, active: tab === "battle" && battleEntry.mode === null, onClick: () => { setBattleEntry({ mode: null, nonce: Date.now() }); setTab("battle"); } },
     { id: "cards", label: `カード${cards.length ? ` ${cards.length}` : ""}`, icon: navCardIcon, active: tab === "cards" || tab === "collection" || tab === "deck", onClick: () => setTab("cards") },
-    { id: "shop", label: "ショップ", icon: null, active: tab === "shop", onClick: () => setTab("shop") },
-    { id: "share", label: "共有", icon: null, active: false, onClick: () => void shareGame() },
+    { id: "shop", label: "ショップ", icon: iconShop, active: tab === "shop", onClick: () => setTab("shop") },
+    { id: "share", label: "共有", icon: iconShare, active: false, onClick: () => void shareGame() },
   ];
 
   // Non-battle BGM: the player's mp3 everywhere outside an
@@ -5537,7 +5557,24 @@ export function App() {
   }, [tab, battleActive]);
 
   return (
-    <div className={`relative bg-[var(--bg)] text-[var(--text)] ${tab === "summon" ? "app-root--summon" : "min-h-screen"}`}>
+    <div
+      className={`relative bg-[var(--bg)] text-[var(--text)] ${tab === "summon" ? "app-root--summon" : "min-h-screen"}`}
+      style={{
+        ["--rivals-arch" as string]: `url(${rivalsArch})`,
+        ["--rivals-oval" as string]: `url(${rivalsOval})`,
+        ["--rivals-ribbon" as string]: `url(${rivalsRibbon})`,
+        ["--rivals-topplate" as string]: `url(${rivalsTopplate})`,
+        ["--rivals-iconbtn" as string]: `url(${rivalsIconbtn})`,
+        ["--icon-mail" as string]: `url(${iconMail})`,
+        ["--icon-sword" as string]: `url(${iconSword})`,
+        ["--icon-key" as string]: `url(${iconKey})`,
+        ["--icon-crown" as string]: `url(${iconCrown})`,
+        ["--icon-solo" as string]: `url(${iconSolo})`,
+        ["--icon-kourin" as string]: `url(${iconKourin})`,
+        ["--detail-heading-plate" as string]: `url(${detailHeadingPlate})`,
+        ["--detail-panel-frame" as string]: `url(${detailPanelFrame})`,
+      }}
+    >
       <div aria-hidden="true" className="castle-town-bg" style={{ backgroundImage: `url(${castleTownBg})` }} />
       <RisingDots />
       <SafeAreaTopScrim backgroundColor="var(--bg)" />
@@ -5593,11 +5630,11 @@ export function App() {
               scroll / friend / settings, all into その他. */}
           <div className="hidden shrink-0 items-center gap-1.5 self-center md:flex" aria-label="お知らせ・プレゼント・フレンド・設定">
             {[
-              { label: "メール", badge: mailBadge, art: (<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2" fill="#f7ead0" stroke="#8a6a24" strokeWidth="1.8"/><path d="M3 6.5 12 13l9-6.5" fill="none" stroke="#b98d2f" strokeWidth="1.8"/></svg>) },
-              { label: "プレゼント", badge: 0, art: (<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="9" width="17" height="4" fill="#e8a91c" stroke="#8a6a24" strokeWidth="1.6"/><rect x="5" y="13" width="14" height="8" fill="#f4c92f" stroke="#8a6a24" strokeWidth="1.6"/><path d="M12 9v12M12 9c-4 0-5-4.5-2.5-5C11.5 3.6 12 9 12 9Zm0 0c4 0 5-4.5 2.5-5C12.5 3.6 12 9 12 9Z" fill="none" stroke="#b03a2a" strokeWidth="1.8"/></svg>) },
-              { label: "お知らせ", badge: 0, art: (<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h13v15H8a2 2 0 0 1-2-2Z" fill="#f7ead0" stroke="#8a6a24" strokeWidth="1.8"/><path d="M6 16a2 2 0 0 0 2 2h11v3H8a2 2 0 0 1-2-2Z" fill="#eedcae" stroke="#8a6a24" strokeWidth="1.6"/><path d="M9.5 8h6M9.5 11.5h6" stroke="#b98d2f" strokeWidth="1.8" strokeLinecap="round"/></svg>) },
-              { label: "フレンド", badge: 0, art: (<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="8" r="3.4" fill="#f4c92f" stroke="#8a6a24" strokeWidth="1.6"/><circle cx="16" cy="8" r="3.4" fill="#8ec9f2" stroke="#2b5f9e" strokeWidth="1.6"/><path d="M2.5 20c.6-3.6 3-5.4 6-5.4s5.4 1.8 6 5.4M13.5 15c3-.2 6.4 1.4 7 5" fill="none" stroke="#8a6a24" strokeWidth="1.9" strokeLinecap="round"/></svg>) },
-              { label: "設定", badge: 0, art: (<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 14 6l3-.7 1 2.9 2.9 1-.7 3 2.5 2-2.5 2 .7 3-2.9 1-1 2.9-3-.7-2 2.5-2-2.5-3 .7-1-2.9-2.9-1 .7-3L1.3 12l2.5-2-.7-3 2.9-1 1-2.9 3 .7Z" fill="#f4c92f" stroke="#8a6a24" strokeWidth="1.5" transform="translate(0.7 0) scale(0.94)"/><circle cx="12" cy="12" r="3.2" fill="#fff6dd" stroke="#8a6a24" strokeWidth="1.6"/></svg>) },
+              { label: "メール", badge: mailBadge, art: iconMail },
+              { label: "プレゼント", badge: 0, art: iconGift },
+              { label: "お知らせ", badge: 0, art: iconScroll },
+              { label: "フレンド", badge: 0, art: iconFriend },
+              { label: "設定", badge: 0, art: iconGear },
             ].map((b) => (
               <button
                 key={b.label}
@@ -5606,7 +5643,7 @@ export function App() {
                 onClick={() => setTab("other")}
                 className="rivals-top-icon relative"
               >
-                {b.art}
+                <img src={b.art} alt="" aria-hidden="true" draggable={false} />
                 {!!b.badge && (
                   <span aria-hidden="true" className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] font-bold text-white" style={{ background: "#e60033", boxShadow: "0 0 8px rgba(230,0,51,0.7)" }}>{b.badge}</span>
                 )}
@@ -5711,7 +5748,6 @@ export function App() {
       {!(tab === "battle" && battleActive) && (
       <nav
         className="rivals-nav fixed inset-x-0 bottom-0 z-30 shell-pb"
-        style={{ background: "rgba(7,11,26,0.94)", borderTop: "1px solid #26336b" }}
         aria-label="画面切り替え"
       >
         <div className="mx-auto grid max-w-3xl grid-cols-7 lg:max-w-5xl">
@@ -5729,62 +5765,13 @@ export function App() {
               className="relative flex min-h-[64px] flex-col items-center justify-center gap-0.5 px-0.5 py-1 font-dot text-[11px] sm:text-[13px]"
               style={{ color: active ? "#8a5a00" : "#4a3a14" }}
             >
-              {t.icon ? (
-                <img
-                  src={t.icon}
-                  alt=""
-                  aria-hidden="true"
-                  className="h-[30px] w-[30px] object-contain transition-all duration-200 sm:h-[34px] sm:w-[34px]"
-                  style={{
-                    opacity: active ? 1 : 0.55,
-                    transform: active ? "scale(1.12)" : "scale(1)",
-                    filter: active ? "drop-shadow(0 0 8px rgba(56,189,248,0.8))" : "none",
-                  }}
-                />
-              ) : t.id === "shop" ? (
-                // ショップ icon: a gold coin over a shop awning,
-                // inline SVG like the その他 icon.
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 34 34"
-                  className="h-[34px] w-[34px] transition-all duration-200"
-                  style={{
-                    opacity: active ? 1 : 0.55,
-                    transform: active ? "scale(1.12)" : "scale(1)",
-                    filter: active ? "drop-shadow(0 0 8px rgba(244,201,47,0.85))" : "none",
-                  }}
-                >
-                  <path d="M4 12l2.2-7h21.6L30 12c0 2.4-1.8 4-4.2 4-1.5 0-2.8-.7-3.6-1.8C21.4 15.3 20.2 16 18.7 16c-1.5 0-2.7-.7-3.5-1.8C14.4 15.3 13.1 16 11.6 16 9.2 16 7.4 14.4 7.4 12H4z" fill="#e60033" transform="translate(-1.7 1) scale(1.05)" />
-                  <rect x="7" y="18" width="20" height="13" rx="1.5" fill="#1b2a5e" stroke="#38bdf8" strokeWidth="1.6" />
-                  <circle cx="17" cy="24.5" r="5" fill="#f4c92f" stroke="#8a5a00" strokeWidth="1.4" />
-                  <text x="17" y="27.5" textAnchor="middle" fontSize="7.5" fontWeight="900" fill="#5a3a00">CP</text>
-                </svg>
-              ) : t.id === "solo" || t.id === "share" ? (
-                <span aria-hidden="true" className="flex h-[30px] w-[30px] items-center justify-center text-[24px] font-black sm:h-[34px] sm:w-[34px]" style={{ opacity: active ? 1 : 0.65, transform: active ? "scale(1.12)" : "scale(1)", color: t.id === "solo" ? "#c22e0c" : "#1f7ac0", textShadow: "0 1px 0 #fff" }}>
-                  {t.id === "solo" ? "◎" : "↗"}
-                </span>
-              ) : (
-                // 降臨 icon: a boss silhouette descending in a
-                // pillar of light, inline SVG (no new asset).
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 34 34"
-                  className="h-[34px] w-[34px] transition-all duration-200"
-                  style={{
-                    opacity: active ? 1 : 0.55,
-                    transform: active ? "scale(1.12)" : "scale(1)",
-                    filter: active ? "drop-shadow(0 0 8px rgba(255,80,120,0.9))" : "none",
-                  }}
-                >
-                  <path d="M11 2h12l4 26H7z" fill="#ffd76a" opacity="0.45" />
-                  <path d="M14 2h6l2.4 26H11.6z" fill="#fff3c4" opacity="0.7" />
-                  <circle cx="17" cy="11" r="4.6" fill="#2a0a3a" stroke="#ff5a8a" strokeWidth="1.6" />
-                  <path d="M12.8 8.2 9.5 4.6l4.6 1.4zM21.2 8.2l3.3-3.6-4.6 1.4z" fill="#2a0a3a" stroke="#ff5a8a" strokeWidth="1.2" />
-                  <circle cx="15.4" cy="11" r="0.9" fill="#ff5a8a" />
-                  <circle cx="18.6" cy="11" r="0.9" fill="#ff5a8a" />
-                  <ellipse cx="17" cy="29.5" rx="9" ry="2.6" fill="none" stroke="#ff5a8a" strokeWidth="1.8" />
-                </svg>
-              )}
+              <img
+                src={t.icon ?? iconShare}
+                alt=""
+                aria-hidden="true"
+                draggable={false}
+                className="rivals-nav-icon"
+              />
               {t.label}
             </button>
             );
