@@ -1301,6 +1301,14 @@ function SummonView({
     }
   }
 
+  // nda-polish-pointer-cancel-v1: OSジェスチャ等でpointercancelが
+  // 来たら「離した」扱いにしない。ダイヤルはラチェット位置のまま
+  // 手を離すだけ（92%以上でも誤発動させない）。
+  function dialCancel(e: React.PointerEvent<HTMLElement>) {
+    const d = dialDragRef.current;
+    if (!d || d.pointerId !== e.pointerId) return;
+    dialDragRef.current = null;
+  }
   function dialKey(kind: "monster" | "item") {
     return (e: React.KeyboardEvent<HTMLElement>) => {
       if (phase !== "idle" || insertedKind !== kind) return;
@@ -1392,6 +1400,15 @@ function SummonView({
     setTicketDrag({ active: false, target: null });
     // No home position: wherever it was dropped, it stays.
     if (target) insertTicket(target);
+  }
+  // nda-polish-pointer-cancel-v1: 中断時は段の上であっても
+  // 挿入しない（置いた場所に残るだけ）。
+  function ticketDragCancel(e: React.PointerEvent<HTMLElement>) {
+    const d = ticketDragRef.current;
+    if (!d || d.pointerId !== e.pointerId) return;
+    ticketDragRef.current = null;
+    ticketTargetRef.current = null;
+    setTicketDrag({ active: false, target: null });
   }
   function insertTicket(target: "monster" | "item") {
     if (!name.trim()) {
@@ -1771,7 +1788,7 @@ function SummonView({
               onPointerDown={dialStart("monster")}
               onPointerMove={dialMove}
               onPointerUp={dialEnd}
-              onPointerCancel={dialEnd}
+              onPointerCancel={dialCancel}
             ><i /></span>
             <span
               className={`gacha-tier-dial gacha-dial-hotspot gacha-dial-hotspot--item${insertedKind === "item" ? " gacha-tier-dial--ready" : ""}`}
@@ -1781,7 +1798,7 @@ function SummonView({
               onPointerDown={dialStart("item")}
               onPointerMove={dialMove}
               onPointerUp={dialEnd}
-              onPointerCancel={dialEnd}
+              onPointerCancel={dialCancel}
             ><i /></span>
             <button
               type="button"
@@ -2004,7 +2021,7 @@ function SummonView({
               onPointerDown={dialStart(insertedKind)}
               onPointerMove={dialMove}
               onPointerUp={dialEnd}
-              onPointerCancel={dialEnd}
+              onPointerCancel={dialCancel}
               onKeyDown={dialKey(insertedKind)}
             >
               <span className="gacha-dial-big-ring" aria-hidden="true" />
@@ -2035,7 +2052,7 @@ function SummonView({
           onPointerDown={ticketDragStart}
           onPointerMove={ticketDragMove}
           onPointerUp={ticketDragEnd}
-          onPointerCancel={ticketDragEnd}
+          onPointerCancel={ticketDragCancel}
         >
           <div className="platinum-ticket-head">
             <span className="platinum-ticket-title">PLATINUM TICKET</span>
