@@ -31,7 +31,37 @@ import castleTownBg from "./assets/castle-town-bg.webp";
 import magicGacha2Tier from "./assets/magic-gacha-2tier.webp";
 import navCardIcon from "./assets/nav-card-icon.webp";
 import navBattleIcon from "./assets/nav-battle-icon.webp";
-import { CardTile, CardView, RarityBadge, RarityBadgeImg, StatusText } from "./card";
+import uiBtnPlate from "./assets/ui-btn-plate.webp";
+import uiPanelFrame from "./assets/ui-panel-frame.webp";
+import uiRibbonPlate from "./assets/ui-ribbon-plate.webp";
+import uiNavPlank from "./assets/ui-nav-plank.webp";
+import uiHeadingPlate from "./assets/ui-heading-plate.webp";
+import uiBattleCmdBtn from "./assets/ui-battle-cmd-btn.webp";
+import uiBattleTopband from "./assets/ui-battle-topband.webp";
+import uiBattleFrameFoe from "./assets/ui-battle-frame-foe.webp";
+import uiBattleFrameAlly from "./assets/ui-battle-frame-ally.webp";
+import detailHeadingPlate from "./assets/detail-heading-plate.webp";
+import detailPanelFrame from "./assets/detail-panel-frame.webp";
+
+// Generated dot-art UI kit (2026-12-17, restored after a
+// parallel overwrite dropped the references; battle plates
+// added for the イルルカ-style battle UI): hand-made plates
+// exposed as CSS vars so theme.css skins UI parts with art.
+if (typeof document !== "undefined") {
+  const rootStyle = document.documentElement.style;
+  rootStyle.setProperty("--ui-btn-plate", `url(${uiBtnPlate})`);
+  rootStyle.setProperty("--ui-panel-frame", `url(${uiPanelFrame})`);
+  rootStyle.setProperty("--ui-ribbon-plate", `url(${uiRibbonPlate})`);
+  rootStyle.setProperty("--ui-nav-plank", `url(${uiNavPlank})`);
+  rootStyle.setProperty("--ui-heading-plate", `url(${uiHeadingPlate})`);
+  rootStyle.setProperty("--ui-battle-cmd-btn", `url(${uiBattleCmdBtn})`);
+  rootStyle.setProperty("--ui-battle-topband", `url(${uiBattleTopband})`);
+  rootStyle.setProperty("--ui-battle-frame-foe", `url(${uiBattleFrameFoe})`);
+  rootStyle.setProperty("--ui-battle-frame-ally", `url(${uiBattleFrameAlly})`);
+  rootStyle.setProperty("--detail-heading-plate", `url(${detailHeadingPlate})`);
+  rootStyle.setProperty("--detail-panel-frame", `url(${detailPanelFrame})`);
+}
+import { CardTile, CardView, RarityBadge, StatusText } from "./card";
 import { AVATARS, avatarById } from "./avatars";
 import { BattleView } from "./battle";
 import { CLASS_NAMES, RARITY_COLOR, RARITY_LABEL, RARITY_STARS, ELEMENT_COLORS, ELEMENT_NAMES, TYPE_BEATS, TYPE_CHART_ORDER, decodeCardCode, encodeCardCode, hasFusionPreview, isHealSkill, isReviveSkill, itemEffectFor, openViaApp, skillPowerLabel, skillRangeMarkFor, skillScopeMarkFor, thirdSkillOfSpecies, skillDescOrFallback, abilityDescOrFallback, defenseOf, typeWeakTo, omakaseDeck, type Card, type Fighter } from "./game";
@@ -486,7 +516,7 @@ function AcquisitionCelebration({ card, alreadyOwned }: { card: Card; alreadyOwn
           boxShadow: `0 0 34px ${rc}aa`,
         }}
       >
-        <RarityBadgeImg rarity={card.rarity} size={58} style={{ display: "block", margin: "-16px auto" }} />
+        {RARITY_LABEL[card.rarity] ?? card.rarity}
       </span>
       {Array.from({ length: grand ? 36 : 22 }, (_, i) => {
         const size = 3 + ((i * 11) % 6);
@@ -632,7 +662,7 @@ function SummonCardDetail({ card, meta }: { card: Card; meta?: string }) {
       <div className="dqw-nameplate">
         <p className="dqw-name">{card.name}</p>
         <span className="dqw-rarity" aria-hidden="true">
-          <RarityBadgeImg rarity={card.rarity} size={54} />
+          <span className="detail-rarity">{RARITY_LABEL[card.rarity] ?? card.rarity}</span>
           <span className="detail-stars">{RARITY_STARS[card.rarity] ?? ""}</span>
         </span>
       </div>
@@ -1719,8 +1749,8 @@ function SummonView({
                 />
               ))}
               {summoned && (
-                <span className="gacha-rarity-plate" aria-hidden="true">
-                  <RarityBadgeImg rarity={summoned.card.rarity} size={96} style={{ display: "block" }} />
+                <span className="gacha-rarity-plate font-dot">
+                  {RARITY_LABEL[summoned.card.rarity] ?? summoned.card.rarity}
                 </span>
               )}
             </div>
@@ -2719,10 +2749,7 @@ function CollectionView({
                   fontWeight: on ? 800 : 400,
                 }}
               >
-                <span className="inline-flex items-center gap-1">
-                  <RarityBadgeImg rarity={r.key} size={20} />
-                  {r.n}
-                </span>
+                {r.label} {r.n}
               </button>
             );
           })}
