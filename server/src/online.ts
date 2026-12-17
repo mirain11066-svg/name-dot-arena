@@ -33,6 +33,7 @@ const deckSchema = z.object({
   // cannot resolve the guest's deck from its own collection.
   // Sending the cards themselves makes online versus work
   // between any two devices (including the same WiFi).
+  avatarId: z.string().regex(/^[mf](0[1-9]|[1-4][0-9]|50)$/).optional(),
   cards: z.array(z.record(z.string(), z.unknown())).max(3).optional(),
   items: z.array(z.record(z.string(), z.unknown())).max(3).optional(),
 });
@@ -61,6 +62,8 @@ const matchViewSchema = z.object({
   youAre: z.enum(["host", "guest"]),
   yourName: z.string(),
   opponentName: z.string().nullable(),
+  yourAvatarId: z.string().nullable(),
+  opponentAvatarId: z.string().nullable(),
   yourDeck: deckSchema,
   opponentDeck: deckSchema.nullable(),
   stateJson: z.string().nullable(),
@@ -240,6 +243,8 @@ function matchView(row: MatchRow, key: string): MatchView {
     youAre,
     yourName: youAre === "host" ? row.hostName : (row.guestName ?? ""),
     opponentName: youAre === "host" ? row.guestName : row.hostName,
+    yourAvatarId: yourDeck.avatarId ?? null,
+    opponentAvatarId: opponentDeck?.avatarId ?? null,
     yourDeck,
     opponentDeck: row.status === "waiting" ? null : opponentDeck,
     stateJson: row.stateJson,
