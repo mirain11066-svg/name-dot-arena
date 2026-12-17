@@ -377,7 +377,30 @@ export function PadPuzzleOverlay({
     setHeld(null);
   }
 
-  const cellSize = 52;
+  // nda-polish-pad-board-fit-v1: 盤面を画面幅・高さに合わせる。
+  // 固定52pxだと小さいスマホ（幅320px等）で盤面がはみ出し、
+  // 横向きでは縦が溢れる。回転・リサイズにも追従する。
+  const [viewport, setViewport] = useState(() => ({
+    w: typeof window !== "undefined" ? window.innerWidth : 390,
+    h: typeof window !== "undefined" ? window.innerHeight : 844,
+  }));
+  useEffect(() => {
+    const onResize = () => setViewport({ w: window.innerWidth, h: window.innerHeight });
+    window.addEventListener("resize", onResize);
+    window.addEventListener("orientationchange", onResize);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("orientationchange", onResize);
+    };
+  }, []);
+  const cellSize = Math.max(
+    34,
+    Math.min(
+      52,
+      Math.floor((viewport.w - 57) / PAD_COLS),
+      Math.floor((viewport.h - 300) / PAD_ROWS),
+    ),
+  );
   return (
     <div
       className="fixed inset-0 z-[96] flex flex-col items-center justify-center gap-2 px-3 py-3 shell-pb-3"
@@ -409,7 +432,7 @@ export function PadPuzzleOverlay({
       <div className="relative">
       <div
         ref={boardRef}
-        data-nda="nda-pad-pointer-cancel-v1"
+        data-nda="nda-pad-pointer-cancel-v1 nda-polish-pad-board-fit-v1"
         className="grid touch-none gap-[3px] rounded-xl p-[6px]"
         style={{
           gridTemplateColumns: `repeat(${PAD_COLS}, ${cellSize}px)`,
