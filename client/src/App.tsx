@@ -3513,27 +3513,50 @@ function CollectionView({
 // item cards; the battle screen can deploy a saved deck as-is.
 type Deck = ApiResponse<typeof api, "listDecks">["decks"][number];
 
-function DeckThumb({ card, size = 52 }: { card: Card | undefined; size?: number }) {
+function DeckThumb({ card, size = 52 }: { card: Card | undefined; size?: number | "full" }) {
   // A miniature proper card (5:7), never a square icon.
+  // "full" fills its frame so deck slots can be big and
+  // readable (2026-12-17: left monsters / right items).
   if (!card) {
     return (
       <span
         className="relative flex shrink-0 items-center justify-center overflow-hidden rounded-lg"
         style={{
-          width: size,
-          height: Math.round((size * 7) / 5),
+          width: size === "full" ? "100%" : size,
+          aspectRatio: "5 / 7",
           background: "rgba(16,23,54,0.6)",
-          border: "1.5px dashed #26336b",
+          border: "2px dashed #3d4c78",
         }}
       >
-        <span aria-hidden="true" className="font-dot text-[16px] text-[#3d4c78]">＋</span>
+        <span aria-hidden="true" className="font-dot text-[28px] text-[#5f7099]">＋</span>
       </span>
     );
   }
   return (
-    <span className="block shrink-0" style={{ width: size }}>
+    <span className="block shrink-0" style={{ width: size === "full" ? "100%" : size }}>
       <CardTile fighter={card} />
     </span>
+  );
+}
+
+// Quick-remove minus pinned to a deck slot's top-right
+// corner (2026-12-17): one tap takes the card out.
+function DeckRemoveButton({ name, onRemove }: { name: string; onRemove: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-label={`${name}をデッキから外す`}
+      onClick={(e) => { e.stopPropagation(); onRemove(); }}
+      className="absolute -right-1.5 -top-1.5 z-10 flex h-9 w-9 items-center justify-center rounded-full font-dot text-[20px] font-bold leading-none transition-transform duration-150 active:scale-90"
+      style={{
+        background: "linear-gradient(180deg,#e84a4a,#b01e1e)",
+        color: "#fff",
+        border: "2px solid #ffb0a0",
+        boxShadow: "0 3px 10px rgba(0,0,0,0.55)",
+      }}
+    >
+      −
+    </button>
   );
 }
 
@@ -3730,54 +3753,57 @@ function DeckView({
                   合計HP{deck.cardIds.reduce((a, id) => a + (byId.get(id)?.hp ?? 0), 0)}
                 </span>
               </div>
-              {/* Members big (2026-12-12): three full-width
-                  cards with the full name + HP under each, so
-                  who is in the deck reads at a glance. Empty
-                  item slots are not shown at all. */}
-              <div className="mt-2.5 grid grid-cols-3 gap-2.5">
-                {[0, 1, 2].map((i) => {
-                  const member = byId.get(deck.cardIds[i] ?? -1);
-                  return (
-                    <div key={i} className="min-w-0">
-                      {member ? (
-                        <CardTile fighter={member} />
-                      ) : (
-                        <div
-                          aria-hidden="true"
-                          className="flex items-center justify-center rounded-xl font-dot text-[22px] text-[#3d4c78]"
-                          style={{ aspectRatio: "5 / 7", border: "2px dashed #26336b", background: "rgba(16,23,54,0.6)" }}
-                        >
-                          ＋
-                        </div>
-                      )}
-                      <p className="mt-1 text-center text-[12px] font-bold leading-snug text-white">
-                        {member ? member.name : "空き枠"}
-                      </p>
-                      {member && (
-                        <p className="font-dot text-center text-[11px] leading-snug text-[#9fb2d8]">
-                          HP{member.hp} 攻{member.atk} 速{member.spd}
-                        </p>
-                      )}
+              {/* Deck frames (2026-12-17): always monsters
+                  big on the left, items big on the right
+                  (stacked on phones), minus at each slot's
+                  top-right quick-removes and saves. */}
+              <div className="mt-2.5 grid gap-4 lg:grid-cols-2">
+                {(
+                  [
+                    { label: "モンスター", ids: deck.cardIds, isItem: false },
+                    { label: "アイテム", ids: deck.itemIds, isItem: true },
+                  ] as const
+                ).map((side) => (
+                  <section key={side.label} aria-label={side.label} className="min-w-0">
+                    <h3 className="font-dot text-[15px] font-bold text-white">{side.label}</h3>
+                    <div className="mt-1.5 grid grid-cols-3 gap-2.5">
+                      {[0, 1, 2].map((i) => {
+                        const member = byId.get(side.ids[i] ?? -1);
+                        return (
+                          <div key={i} className="relative min-w-0">
+                            <DeckThumb card={member} size="full" />
+                            {member && (
+                              <DeckRemoveButton
+                                name={member.name}
+                                onRemove={() =>
+                                  save.mutate({
+                                    id: deck.id,
+                                    name: deck.name,
+                                    cardIds: side.isItem
+                                      ? deck.cardIds
+                                      : deck.cardIds.filter((x) => x !== member.id),
+                                    itemIds: side.isItem
+                                      ? deck.itemIds.filter((x) => x !== member.id)
+                                      : deck.itemIds,
+                                  })
+                                }
+                              />
+                            )}
+                            <p className="mt-1 truncate text-center text-[13px] font-bold leading-snug text-white">
+                              {member ? member.name : "空き"}
+                            </p>
+                            {member && !side.isItem && (
+                              <p className="font-dot text-center text-[11px] leading-snug text-[#9fb2d8]">
+                                HP{member.hp} 攻{member.atk} 速{member.spd}
+                              </p>
+                            )}
+                          </div>
+                        );
+                      })}
                     </div>
-                  );
-                })}
+                  </section>
+                ))}
               </div>
-              {deck.itemIds.length > 0 && (
-                <div className="mt-2.5 flex items-center gap-2">
-                  <span className="font-dot shrink-0 text-[12px] text-[#f4c92f]">アイテム</span>
-                  {deck.itemIds.map((id) => {
-                    const item = byId.get(id);
-                    return item ? (
-                      <span key={id} className="flex min-w-0 items-center gap-1.5">
-                        <span className="block w-[34px] shrink-0">
-                          <CardTile fighter={item} />
-                        </span>
-                        <span className="truncate text-[12px] font-bold text-[#dbe7ff]">{item.name}</span>
-                      </span>
-                    ) : null;
-                  })}
-                </div>
-              )}
               {confirmDeleteId === deck.id ? (
                 <div className="mt-2 flex gap-2">
                   <button
@@ -3840,7 +3866,7 @@ function DeckView({
   const shown = applyCardFilter(pool, filter);
   const canSave = editing.name.trim().length > 0 && editing.cardIds.length > 0 && !save.isPending;
   return (
-    <div className="px-4 pb-6 pt-2">
+    <div className="deck-editing-screen px-4 pb-6 pt-2">
       <h2 className="font-dot text-[20px] text-white">
         {editing.id != null ? "デッキ編集" : "新規デッキ作成"}
       </h2>
@@ -3857,65 +3883,54 @@ function DeckView({
           style={{ background: "#101736", border: "1px solid #38bdf8" }}
         />
       </label>
+      {/* Deck frames (2026-12-17): always monsters big on
+          the left, items big on the right; stacked big on
+          phones. Minus at each slot's top-right removes. */}
       <div
-        className="mt-3 rounded-2xl p-3"
+        className="mt-3 grid gap-4 rounded-2xl p-3 sm:p-4 lg:grid-cols-2"
         style={{ background: "rgba(10,15,34,0.92)", border: "1px solid #26336b" }}
       >
-        <p className="font-dot text-[12px] text-[#7d8db0]">出撃モンスター（最大3枚・タップで詳細）</p>
-        <div className="mt-1.5 flex gap-2">
-          {[0, 1, 2].map((i) => {
-            const id = editing.cardIds[i];
-            const card = id != null ? byId.get(id) : undefined;
-            return (
-              <button
-                key={i}
-                type="button"
-                disabled={!card}
-                aria-label={card ? `${card.name}の詳細を見る` : `モンスター枠${i + 1}（空き）`}
-                onClick={() => { if (card) { setFormCard(null); setDetailCard(card); } }}
-                className="flex flex-col items-center gap-0.5"
-              >
-                <span
-                  key={card && lastSet?.id === card.id ? `set-${lastSet.n}` : "slot"}
-                  className={card && lastSet?.id === card.id ? "deck-set-pop block" : "block"}
-                >
-                  <DeckThumb card={card} size={78} />
-                </span>
-                <span className="max-w-[84px] truncate text-[11px] text-[#9fb2d8]">
-                  {card?.name ?? "空き"}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-        <p className="mt-2.5 font-dot text-[12px] text-[#7d8db0]">持ち込みアイテム（最大3枚・タップで詳細）</p>
-        <div className="mt-1.5 flex gap-2">
-          {[0, 1, 2].map((i) => {
-            const id = editing.itemIds[i];
-            const card = id != null ? byId.get(id) : undefined;
-            return (
-              <button
-                key={i}
-                type="button"
-                disabled={!card}
-                aria-label={card ? `アイテム${card.name}の詳細を見る` : `アイテム枠${i + 1}（空き）`}
-                onClick={() => { if (card) { setFormCard(null); setDetailCard(card); } }}
-                className="flex flex-col items-center gap-0.5"
-              >
-                <span
-                  key={card && lastSet?.id === card.id ? `set-${lastSet.n}` : "slot"}
-                  className={card && lastSet?.id === card.id ? "deck-set-pop block" : "block"}
-                >
-                  <DeckThumb card={card} size={56} />
-                </span>
-                <span className="max-w-[64px] truncate text-[11px] text-[#9fb2d8]">
-                  {card?.name ?? "空き"}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-        {notice && <p className="mt-2 text-[12px] font-bold text-[#f4c92f]">{notice}</p>}
+        {(
+          [
+            { label: "モンスター", ids: editing.cardIds, remove: toggleMonster },
+            { label: "アイテム", ids: editing.itemIds, remove: toggleItem },
+          ] as const
+        ).map((side) => (
+          <section key={side.label} aria-label={side.label} className="min-w-0">
+            <h3 className="font-dot text-[16px] font-bold text-white">{side.label}</h3>
+            <div className="mt-2 grid grid-cols-3 gap-2.5">
+              {[0, 1, 2].map((i) => {
+                const id = side.ids[i];
+                const card = id != null ? byId.get(id) : undefined;
+                return (
+                  <div key={i} className="relative min-w-0">
+                    <button
+                      type="button"
+                      disabled={!card}
+                      aria-label={card ? `${card.name}の詳細を見る` : `${side.label}枠${i + 1}（空き）`}
+                      onClick={() => { if (card) { setFormCard(null); setDetailCard(card); } }}
+                      className="block w-full"
+                    >
+                      <span
+                        key={card && lastSet?.id === card.id ? `set-${lastSet.n}` : "slot"}
+                        className={card && lastSet?.id === card.id ? "deck-set-pop block" : "block"}
+                      >
+                        <DeckThumb card={card} size="full" />
+                      </span>
+                    </button>
+                    {card && (
+                      <DeckRemoveButton name={card.name} onRemove={() => side.remove(card.id)} />
+                    )}
+                    <p className="mt-1 truncate text-center text-[13px] font-bold leading-snug text-white">
+                      {card?.name ?? "空き"}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        ))}
+        {notice && <p className="text-[13px] font-bold text-[#f4c92f] lg:col-span-2">{notice}</p>}
       </div>
       <div className="mt-3 flex gap-2" role="tablist" aria-label="カード一覧の切り替え">
         {(

@@ -3113,8 +3113,11 @@ html, body {
 /* PC deck editing (2026-12-14): decks in two columns inside
    a centred column instead of one full-frame-width slab. */
 @media (min-width: 1024px) {
-  .deck-edit-screen { max-width: 920px; margin-inline: auto; }
-  .deck-edit-list { grid-template-columns: 1fr 1fr; }
+  /* Deck frames big (2026-12-17): monsters left, items
+     right, so the deck column runs wide and decks stack
+     one per row instead of two cramped columns. */
+  .deck-edit-screen, .deck-editing-screen { max-width: 1180px; margin-inline: auto; }
+  .deck-edit-list { grid-template-columns: 1fr; }
 }
 
 /* Circle fit correction (screenshot-verified 2026-12-14):
