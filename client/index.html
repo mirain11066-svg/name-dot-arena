@@ -6,15 +6,21 @@
     <!-- nda-theme-color-v1: 明るいファンタジー＋羊皮紙＋金に合わせ、ブラウザUIも暗くしない -->
     <meta name="color-scheme" content="light" />
     <meta name="theme-color" content="#f3e2b3" />
+    <!-- nda-pwa-v1: ホーム画面に追加したらアプリ化（standalone表示で
+         SafariのURLバーを出さない）。アイコンは生成画像NDA。 -->
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="NDA" />
+    <link rel="apple-touch-icon" href="./embedded-art/app-icon-180.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=DotGothic16&family=M+PLUS+Rounded+1c:wght@700;800&family=Mochiy+Pop+One&display=swap"
       rel="stylesheet"
     />
-    <!-- Empty inline icon: stops the browser fetching /favicon.ico, which
-         lives outside the space's routes and fails auth. -->
-    <link rel="icon" href="data:," />
+    <link rel="icon" type="image/png" href="./embedded-art/app-icon-192.png" />
     <title>ネームドットアリーナ</title>
     <script src="./src/main.tsx" type="module"></script>
   </head>

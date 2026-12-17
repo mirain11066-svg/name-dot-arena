@@ -23,6 +23,13 @@ installArtFallback();
 // Later detections show a tap-to-update banner instead of
 // reloading mid-battle. Inert inside Muse (no __NDA_BUILD__).
 const ndaBuild = (window as unknown as { __NDA_BUILD__?: string }).__NDA_BUILD__;
+// nda-pwa-v1: ホーム画面に追加してアプリ化（standalone）するため
+// Service Workerを登録する。ネットワーク優先なので自動更新は止まらない。
+if (ndaBuild && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
 if (ndaBuild) {
   // nda-auto-update-v2 (2026-12-17): banner-only updates never
   // reached the player ("PC下部UI修正からすべて反映されて

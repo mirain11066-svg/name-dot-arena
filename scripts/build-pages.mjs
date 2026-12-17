@@ -130,6 +130,9 @@ if (!result.success) {
 }
 
 cpSync(join(ROOT, "public/config.js"), join(DIST, "config.js"));
+// nda-pwa-v1: ホーム画面に追加してアプリ化するための manifest / SW。
+cpSync(join(ROOT, "public/manifest.webmanifest"), join(DIST, "manifest.webmanifest"));
+cpSync(join(ROOT, "public/sw.js"), join(DIST, "sw.js"));
 
 // Cache busting (2026-12-17): GitHub Pages serves everything
 // with Cache-Control: max-age=600 and cannot set headers, so
