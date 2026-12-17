@@ -8789,3 +8789,23 @@ button { touch-action: manipulation; }
     animation: none !important;
   }
 }
+
+/* nda-polish-dial-near-name-v1: ダイヤルがあと少しゾーンに入ったら
+   名前と「あと少し！」も一緒に金の光で脈打って、出てくる直前の
+   高揚を名前側でも感じられるようにする。 */
+.gacha-dial-closeup:has(.gacha-dial-big--near) .gacha-dial-closeup-name {
+  animation: gacha-dial-name-pulse .55s ease-in-out infinite alternate;
+}
+.gacha-dial-closeup:has(.gacha-dial-big--near) .gacha-dial-closeup-hint {
+  color: #ffe9a8;
+  text-shadow: 0 2px 0 #6e4f08, 0 0 26px rgba(255,215,106,1);
+}
+@keyframes gacha-dial-name-pulse {
+  from { transform: scale(1); filter: brightness(1); text-shadow: 0 2px 0 #6e4f08, 0 0 22px rgba(255,215,106,.95); }
+  to { transform: scale(1.07); filter: brightness(1.22); text-shadow: 0 2px 0 #6e4f08, 0 0 44px rgba(255,215,106,1), 0 0 12px rgba(255,255,255,.9); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gacha-dial-closeup:has(.gacha-dial-big--near) .gacha-dial-closeup-name {
+    animation: none !important;
+  }
+}
