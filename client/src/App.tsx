@@ -5432,6 +5432,7 @@ export function App() {
   const tutorialCheckedRef = useRef(false);
   const [profileEditing, setProfileEditing] = useState(false);
   const [titleState, setTitleState] = useState<"show" | "leaving" | "gone">("show");
+  const [titleBlackout, setTitleBlackout] = useState(false);
   const [battleCardId, setBattleCardId] = useState<number | null>(null);
   const [collectionOpen, setCollectionOpen] = useState<{ id: number; nonce: number } | null>(null);
   const [battleEntry, setBattleEntry] = useState<{ mode: "cpu" | "score" | null; nonce: number }>({ mode: null, nonce: 0 });
@@ -5938,11 +5939,15 @@ export function App() {
           leaving={titleState === "leaving"}
           onStart={() => {
             if (titleState !== "show") return;
+            // nda-title-blackout-v1: 暗転→黒保持→明転 (PC・スマホ共通)
             setTitleState("leaving");
-            window.setTimeout(() => setTitleState("gone"), 480);
+            setTitleBlackout(true);
+            window.setTimeout(() => setTitleState("gone"), 680);
+            window.setTimeout(() => setTitleBlackout(false), 1550);
           }}
         />
       )}
+      {titleBlackout && <div className="title-blackout" aria-hidden="true" />}
     </div>
   );
 }
