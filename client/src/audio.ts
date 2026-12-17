@@ -679,6 +679,30 @@ export function playCoinTick(progress: number) {
   const f = 880 * Math.pow(2, Math.min(1, Math.max(0, progress)) * 1.5);
   blip(f, 0.07, "triangle", 0.09, f * 1.5);
 }
+// nda-gacha-tap-heavy-v1: ファイル効果音（MP3）をSEバスで鳴らす。
+// 設定のマスター／効果音音量が効き、裏に回っている間は鳴らさない。
+export function playFileSe(url: string, volume = 0.9): void {
+  if (audioHidden()) return;
+  const ctx = audioCtx();
+  if (!ctx) return;
+  unlockAudio();
+  void loadAudioBuffer(url).then((buffer) => {
+    if (!buffer || audioHidden()) return;
+    const c = audioCtx();
+    if (!c) return;
+    try {
+      const src = c.createBufferSource();
+      src.buffer = buffer;
+      const gain = c.createGain();
+      gain.gain.value = Math.min(1, Math.max(0, volume));
+      src.connect(gain);
+      gain.connect(seBus(c));
+      src.start();
+    } catch {
+      // SE is best-effort.
+    }
+  });
+}
 export function playCoinFanfare() {
   const ctx = audioCtx();
   if (!ctx || ctx.state !== "running") return;

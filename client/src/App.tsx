@@ -30,10 +30,12 @@ type TutorialKind,
 import takadaThemeUrl from "./assets/takada-theme.mp3";
 // The player's own MP3 for everywhere OUTSIDE a battle.
 import menuBgmUrl from "./assets/menu-bgm.mp3";
-import { LoopPlayer, audioCtx, evictAudioBuffer, installAudioUnlock, playCoinFanfare, playCoinTick, seBus } from "./audio";
+import { LoopPlayer, audioCtx, evictAudioBuffer, installAudioUnlock, loadAudioBuffer, playCoinFanfare, playCoinTick, playFileSe, seBus } from "./audio";
 import navSummonIcon from "./assets/nav-summon-icon.webp";
 import castleTownBg from "./assets/castle-town-bg.webp";
 import magicGacha2Tier from "./assets/magic-gacha-2tier.webp";
+// nda-gacha-tap-heavy-v1: 候補1「重いガチャ機」MP3（効果音候補はMP3で出す）
+import gachaHeavyTapSe from "./assets/gacha-heavy-tap.mp3";
 import gachaDialArt from "./assets/gacha-dial.webp";
 import navCardIcon from "./assets/nav-card-icon.webp";
 import navBattleIcon from "./assets/nav-battle-icon.webp";
@@ -1250,6 +1252,32 @@ function SummonView({
   }
   const [dialReverse, setDialReverse] = useState(false);
   const dialReverseAccumRef = useRef(0);
+  // nda-gacha-tap-heavy-v1 (2026-12-18 ユーザー指示): ガチャ画像を
+  // タップするとガタッと横に揺れて、選んだ重いガチャ機の音が鳴る。
+  // transform は中央寄せの !important に負けるので、別プロパティの
+  // translate を WAAPI で揺らす（中央位置は崩れない）。
+  const machineArtRef = useRef<HTMLImageElement | null>(null);
+  useEffect(() => { void loadAudioBuffer(gachaHeavyTapSe); }, []);
+  function tapGachaMachine(e: React.PointerEvent<HTMLElement>) {
+    if (phase !== "idle") return;
+    if ((e.target as HTMLElement).closest(".gacha-dial-hotspot, .gacha-qr-switch, button, input")) return;
+    playFileSe(gachaHeavyTapSe, 0.95);
+    try { navigator.vibrate?.([18, 24, 28]); } catch { /* no haptics */ }
+    const el = machineArtRef.current;
+    if (!el || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    el.animate(
+      [
+        { translate: "0 0", rotate: "0deg" },
+        { translate: "-9px 1px", rotate: "-1.1deg", offset: 0.18 },
+        { translate: "8px 0", rotate: "1deg", offset: 0.38 },
+        { translate: "-6px 1px", rotate: "-0.7deg", offset: 0.58 },
+        { translate: "4px 0", rotate: "0.45deg", offset: 0.76 },
+        { translate: "-2px 0", rotate: "-0.2deg", offset: 0.9 },
+        { translate: "0 0", rotate: "0deg" },
+      ],
+      { duration: 560, easing: "cubic-bezier(.22,1.4,.36,1)" },
+    );
+  }
   const dialDragRef = useRef<{ startX: number; pointerId: number; kind: "monster" | "item"; cx: number; cy: number; width: number; lastAngle: number; angleAccum: number; tick: number; base: number } | null>(null);
 
   // Dial close-up (2026-12-17): the painted dial hotspot was
@@ -1912,8 +1940,8 @@ function SummonView({
               monster, lower tier = item. Drop the platinum
               ticket on a tier to pull that gacha. The QR
               reader is a switch on the machine itself. */}
-          <div className={`gacha-2tier gacha-2tier--art${phase !== "idle" ? " gacha-2tier--busy" : ""}`}>
-            <img src={magicGacha2Tier} alt="魔法のカードガチャ" className="gacha-machine-art" draggable={false} />
+          <div className={`gacha-2tier gacha-2tier--art gacha-2tier--tap-heavy${phase !== "idle" ? " gacha-2tier--busy" : ""}`} onPointerDown={tapGachaMachine}>
+            <img ref={machineArtRef} src={magicGacha2Tier} alt="魔法のカードガチャ" className="gacha-machine-art" draggable={false} />
             <div
               ref={tierMonsterRef}
               className={`gacha-dropzone gacha-dropzone--monster${ticketDrag.target === "monster" ? " gacha-dropzone--drop" : ""}`}

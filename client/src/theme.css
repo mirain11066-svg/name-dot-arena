@@ -11644,3 +11644,13 @@ div[role="tablist"][aria-label="アルバムの分類"] + div button.rounded-ful
   .collection-chip--monster,
   .collection-chip--item { min-width: 118px; padding: 9px 22px !important; }
 }
+
+/* nda-gacha-tap-heavy-v1 (2026-12-18 ユーザー指示): ガチャ画像を
+   タップするとガタッと横揺れ＋重いガチャ機のMP3。揺れ本体は
+   WAAPIのtranslate/rotate（中央寄せtransformと競合しない）。
+   ダイヤル・QRスイッチの上では発動しない。末尾固定。 */
+.gacha-2tier--tap-heavy { cursor: pointer; touch-action: manipulation; }
+.gacha-2tier--tap-heavy .gacha-machine-art { will-change: translate, rotate; }
+@media (prefers-reduced-motion: reduce) {
+  .gacha-2tier--tap-heavy .gacha-machine-art { will-change: auto; }
+}
