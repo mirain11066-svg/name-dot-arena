@@ -9095,3 +9095,18 @@ button { touch-action: manipulation; }
     white-space: nowrap;
   }
 }
+
+/* gacha-dial-art-v2: 生成ドット絵ダイヤルを確実に表示
+   (2026-12-17 ユーザー指摘: ダイヤルが生成画像になって
+   いない。素材 embedded-art/gacha-dial.webp は健在だが
+   参照が並行pushで消え、CSS描画の赤い車輪に戻っていた。
+   末尾固定で生成素材を車輪全面に敷き、CSSのつまみ/中央
+   ハブは素材側にあるので消す。回転は従来どおり) */
+.gacha-dial-big-wheel {
+  background: var(--gacha-dial-art) center / contain no-repeat !important;
+  border: none !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 18px 26px rgba(60,36,0,.5))
+    drop-shadow(0 0 calc(10px + var(--dial-progress, 0) * 34px) rgba(255,215,106,.85));
+}
+.gacha-dial-big-knob, .gacha-dial-big-hub { display: none !important; }
