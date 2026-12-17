@@ -31,6 +31,23 @@ import castleTownBg from "./assets/castle-town-bg.webp";
 import magicGacha2Tier from "./assets/magic-gacha-2tier.webp";
 import navCardIcon from "./assets/nav-card-icon.webp";
 import navBattleIcon from "./assets/nav-battle-icon.webp";
+import uiBtnPlate from "./assets/ui-btn-plate.webp";
+import uiPanelFrame from "./assets/ui-panel-frame.webp";
+import uiRibbonPlate from "./assets/ui-ribbon-plate.webp";
+import uiNavPlank from "./assets/ui-nav-plank.webp";
+import uiHeadingPlate from "./assets/ui-heading-plate.webp";
+
+// Generated dot-art UI kit (2026-12-17): hand-made plates for
+// buttons / panels / ribbons / bottom nav, exposed as CSS vars
+// so theme.css can skin the main UI parts with real art.
+if (typeof document !== "undefined") {
+  const rootStyle = document.documentElement.style;
+  rootStyle.setProperty("--ui-btn-plate", `url(${uiBtnPlate})`);
+  rootStyle.setProperty("--ui-panel-frame", `url(${uiPanelFrame})`);
+  rootStyle.setProperty("--ui-ribbon-plate", `url(${uiRibbonPlate})`);
+  rootStyle.setProperty("--ui-nav-plank", `url(${uiNavPlank})`);
+  rootStyle.setProperty("--ui-heading-plate", `url(${uiHeadingPlate})`);
+}
 import { CardTile, CardView, RarityBadge, StatusText } from "./card";
 import { AVATARS, avatarById } from "./avatars";
 import { BattleView } from "./battle";

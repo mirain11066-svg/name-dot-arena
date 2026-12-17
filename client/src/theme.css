@@ -8396,3 +8396,69 @@ html, body {
 }
 .detail-panel--craft .detail-desc { font-size: 13px; line-height: 1.62; }
 .detail-panel--craft .detail-skill-name { font-size: 17px; }
+/* ui-kit-v1 (2026-12-17): generated ultra-dot UI plates —
+   button plate / panel frame / ribbon / nav plank. Text stays
+   as UI text over the art; 9-slice keeps frames undistorted. */
+.rivals-nav {
+  background: var(--ui-nav-plank) center / 100% 100% no-repeat !important;
+  border-top: none !important;
+}
+.hub-entry {
+  background: var(--ui-btn-plate) center / 100% 100% no-repeat !important;
+  border: none !important;
+  box-shadow: 0 6px 14px rgba(60,35,0,.35) !important;
+  padding: 22px 34px !important;
+}
+.hub-entry span { color: #4a2f06 !important; text-shadow: 0 1px 0 rgba(255,248,220,.9) !important; }
+.topbar-plate {
+  background: var(--ui-btn-plate) center / 100% 100% no-repeat !important;
+  border: none !important;
+  box-shadow: 0 3px 8px rgba(60,35,0,.3) !important;
+  padding-left: 16px !important;
+  padding-right: 16px !important;
+}
+.detail-panel, .excite-panel {
+  border: 15px solid transparent !important;
+  border-image: var(--ui-panel-frame) 105 fill / 15px stretch !important;
+  background: none !important;
+  border-radius: 0 !important;
+  box-shadow: 0 10px 24px rgba(60,35,0,.32) !important;
+}
+.detail-panel::before, .detail-panel::after { display: none !important; }
+.gacha-rarity-plate, .reveal-rarity-banner {
+  background: var(--ui-ribbon-plate) center / 100% 100% no-repeat !important;
+  border: none !important;
+  color: #fff6dd !important;
+  text-shadow: 0 2px 0 rgba(90,0,10,.8), 0 0 14px rgba(255,190,80,.65) !important;
+  padding: 12px 64px !important;
+  box-shadow: none !important;
+}
+
+/* ui-kit-v2 reference language (2026-12-17): blue band + gold
+   ornament heading plate, dark-brown white-rim panels, grey
+   sub-bands, dotted separators. Generated art, no official
+   assets. */
+.detail-section, .prebattle-panel-head {
+  background: var(--ui-heading-plate) center / 100% 100% no-repeat !important;
+  color: #fff6dd !important;
+  text-shadow: 0 2px 0 rgba(0,0,0,.75) !important;
+  padding: 10px 72px !important;
+  border: none !important;
+  justify-content: center !important;
+  text-align: center;
+}
+.detail-section::before, .detail-section::after { display: none !important; }
+.detail-panel--craft .detail-ability-box,
+.detail-panel--craft .detail-skill {
+  border: 2px solid rgba(255,255,255,.85) !important;
+  border-left: 7px solid #9ccc2e !important;
+  border-radius: 12px !important;
+  color: #fff8ec !important;
+  background: linear-gradient(180deg, #3a2c1c, #241a10) !important;
+}
+.detail-panel--craft .detail-skill { border-left-color: #c9973f !important; }
+.detail-panel--craft .detail-skill-name,
+.detail-panel--craft .detail-desc { color: #fff8ec !important; }
+.detail-panel--craft .detail-skill + .detail-skill {
+  border-top-style: dotted !important;
+}
