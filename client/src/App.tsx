@@ -2130,8 +2130,6 @@ function SummonView({
           </>
         ) : insertedKind && phase === "idle" && !summonChoices ? (
           <div className="gacha-dial-closeup" role="dialog" aria-label="ダイヤルを円を描いて時計回りに回す">
-            <span className="gacha-dial-closeup-kind font-dot">{insertedKind === "monster" ? "モンスター" : "アイテム"}</span>
-            <span className="gacha-dial-closeup-name font-dot">{name.trim()}</span>
             <div
               className={`gacha-dial-big${dialProgress >= 0.75 ? " gacha-dial-big--near" : ""}${dialReverse ? " gacha-dial-big--reverse" : ""}`}
               role="slider"

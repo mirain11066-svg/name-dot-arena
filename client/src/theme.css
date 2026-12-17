@@ -9400,3 +9400,36 @@ button { touch-action: manipulation; }
   outline: none !important;
 }
 .platinum-ticket--error .platinum-ticket-name { background: transparent !important; }
+
+/* nda-dial-mawase-v2: ダイヤルどアップはみ出し修正。
+   モンスター/名前表示を消し、ダイヤルを画面高さに収め、
+   迫真の「回せ！」を下部ナビの上に固定して必ず見せる。
+   ぼかし背景なし維持 (2026-12-17 ユーザー指示。末尾固定) */
+.gacha-dial-closeup {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  justify-content: center !important;
+  padding: 12px 12px calc(190px + var(--shell-bottom, 0px)) !important;
+  overflow: hidden !important;
+}
+.gacha-dial-closeup-kind, .gacha-dial-closeup-name { display: none !important; }
+.gacha-dial-big {
+  width: min(88vw, 460px, max(230px, calc(100dvh - 350px))) !important;
+  flex: none !important;
+}
+.gacha-dial-mawase {
+  position: fixed !important;
+  left: 0 !important; right: 0 !important;
+  bottom: calc(86px + var(--shell-bottom, 0px)) !important;
+  margin: 0 !important;
+  text-align: center !important;
+  z-index: 82 !important;
+  pointer-events: none !important;
+}
+.gacha-dial-closeup-back {
+  position: fixed !important;
+  top: calc(10px + env(safe-area-inset-top, 0px)) !important;
+  right: 12px !important;
+  z-index: 82 !important;
+}
