@@ -2197,7 +2197,13 @@ function SummonView({
               aria-describedby={nameError ? "summon-name-error" : undefined}
               // nda-polish-ime-enter-v1: IME変換確定のEnterで
               // 誤投入しない（変換中は確定だけに使う）。
-              onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) insertTicket("monster"); }}
+              onKeyDown={(e) => {
+                if (e.nativeEvent.isComposing) return;
+                if (e.key === "Enter") insertTicket("monster");
+                // nda-polish-name-esc-clear-v1: Escで名前を一気に
+                // 消せる（空ならカーソルを外す）。打ち直しが速い。
+                else if (e.key === "Escape") { e.preventDefault(); if (name) clearTicket(); else e.currentTarget.blur(); }
+              }}
               placeholder="名前を打ってね"
               className="platinum-ticket-name font-dot"
             />
