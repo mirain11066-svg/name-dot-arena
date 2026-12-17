@@ -38,20 +38,8 @@ export const MAIL_DEFS: MailDef[] = [
     presentCp: 300,
     dateLabel: "2026/12/15",
   },
-  {
-    id: "other-hub-20261215",
-    title: "「その他」が追加されたよ",
-    body: "下部メニューのバトルの右に「その他」を追加したよ。中身は設定（サウンドの音量調節）、メール、あいことば、キャンペーンだよ。戦闘BGMも大きくしたよ。",
-    presentCp: 0,
-    dateLabel: "2026/12/15",
-  },
-  {
-    id: "password-campaign-20261215",
-    title: "開幕記念あいことばキャンペーン",
-    body: "あいことば「ドットアリーナかいまく」を入力すると、名前召喚では手に入らない限定カード「アリーナの守護者ドッ太」がもらえるよ。あいことば「ありがとうCP」ではCP500がもらえるよ。その他→あいことばから入力してね。",
-    presentCp: 0,
-    dateLabel: "2026/12/15",
-  },
+  // nda-mail-remove-v1: 「その他」追加と開幕記念あいことば
+  // キャンペーンのメール2件は削除（2026-12-18）。
   {
     id: "illustration-20261215",
     title: "イラストは完全に生成されてから出るよ",
@@ -290,3 +278,4 @@ export const missionClaimKey = (def: MissionDef, day = missionDayKey()) =>
   def.kind === "daily" ? `mission:${def.id}:${day}` : `mission:${def.id}`;
 export const missionCountPrefix = (metric: string, day = missionDayKey()) =>
   `mission-count:${metric}:${day}:`;
+
