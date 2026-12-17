@@ -609,11 +609,18 @@ function SummonCardDetail({ card }: { card: Card }) {
   }
   const species = (card.appearance as Appearance).species;
   return (
-    <div className="detail-panel text-left sm:max-h-[72dvh] sm:overflow-y-auto" aria-label={`${card.name}の詳細`}>
-      <p className="detail-name">{card.name}</p>
-      <p className="detail-epithet mt-0.5">{card.epithet}</p>
-      <div className="mt-1 flex items-end gap-3"><span className="detail-stars" aria-hidden="true">{RARITY_STARS[card.rarity] ?? ""}</span><span className="detail-rarity">{RARITY_LABEL[card.rarity] ?? card.rarity}</span></div>
-      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+    <div className="detail-panel detail-panel--craft text-left sm:max-h-[72dvh] sm:overflow-y-auto" aria-label={`${card.name}の詳細`}>
+      <div className="detail-head">
+        <div className="detail-head-main">
+          <p className="detail-name">{card.name}</p>
+          <p className="detail-epithet">{card.epithet}</p>
+        </div>
+        <div className="detail-seal" aria-hidden="true">
+          <span className="detail-rarity">{RARITY_LABEL[card.rarity] ?? card.rarity}</span>
+          <span className="detail-stars">{RARITY_STARS[card.rarity] ?? ""}</span>
+        </div>
+      </div>
+      <div className="detail-chips">
         <span
           className="detail-chip whitespace-nowrap"
           style={{ background: ELEMENT_COLORS[card.elementId] ?? "#8d99b8", color: "#0a0f24" }}
@@ -629,11 +636,11 @@ function SummonCardDetail({ card }: { card: Card }) {
           </span>
         )}
       </div>
-      <div className="mt-3">
-        <p className="detail-stat-row"><span className="detail-stat-icon" aria-hidden="true">♥</span>HP<span className="detail-stat-value">{card.hp}</span></p>
-        <p className="detail-stat-row"><span className="detail-stat-icon" aria-hidden="true">攻</span>こうげき<span className="detail-stat-value">{card.atk}</span></p>
-        <p className="detail-stat-row"><span className="detail-stat-icon" aria-hidden="true">防</span>ぼうぎょ<span className="detail-stat-value">{defenseOf(card)}</span></p>
-        <p className="detail-stat-row"><span className="detail-stat-icon" aria-hidden="true">速</span>すばやさ<span className="detail-stat-value">{card.spd}</span></p>
+      <div className="detail-stats">
+        <p className="detail-stat-tile detail-stat-tile--hp"><span className="detail-stat-label">HP</span><span className="detail-stat-value">{card.hp}</span></p>
+        <p className="detail-stat-tile"><span className="detail-stat-label">こうげき</span><span className="detail-stat-value">{card.atk}</span></p>
+        <p className="detail-stat-tile"><span className="detail-stat-label">ぼうぎょ</span><span className="detail-stat-value">{defenseOf(card)}</span></p>
+        <p className="detail-stat-tile"><span className="detail-stat-label">すばやさ</span><span className="detail-stat-value">{card.spd}</span></p>
       </div>
       <p className="detail-section">アビリティ</p>
       <div className="detail-ability-box">
@@ -654,7 +661,7 @@ function SummonCardDetail({ card }: { card: Card }) {
         sk.name ? (
           <div key={i}>
             {i === 0 && <p className="detail-section">わざ</p>}
-            <div className="detail-skill">
+            <div className="detail-skill" style={{ borderLeftColor: ELEMENT_COLORS[sk.element ?? card.elementId] ?? "#8a6420" }}>
             <p className="detail-skill-name">
               {sk.name}
               <span
