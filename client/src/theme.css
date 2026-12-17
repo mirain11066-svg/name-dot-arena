@@ -8652,6 +8652,21 @@ html, body {
   box-shadow: 0 3px 8px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,246,221,.5);
 }
 .battle-speed-btn:active { transform: translateY(2px); filter: brightness(.8); }
+/* 対戦相手の名前: ラウンドと速度切替の真ん中 */
+.battle-opponent-name {
+  position: absolute; top: 8px; left: 50%; z-index: 41;
+  transform: translateX(-50%);
+  max-width: calc(100vw - 250px);
+  margin: 0; padding: 0 6px;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  color: #fff6dd; font-size: 15px; font-weight: 900;
+  letter-spacing: .06em; text-align: center;
+  text-shadow: 0 2px 0 rgba(0,0,0,.85), 0 0 10px rgba(244,201,47,.35);
+  pointer-events: none;
+}
+@media (max-width: 640px) {
+  .battle-opponent-name { font-size: 13px; max-width: calc(100vw - 225px); }
+}
 .battle-speed-play {
   width: 0; height: 0; flex: none;
   border-top: 6px solid transparent; border-bottom: 6px solid transparent;
