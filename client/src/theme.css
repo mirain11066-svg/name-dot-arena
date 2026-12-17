@@ -11720,3 +11720,22 @@ rt {
   text-align: center;
 }
 rp { display: none; }
+
+/* nda-polish-link-feedback-v1 (2026-12-18): ボタンには付いていた
+   ホバーで少し明るく・押下で少し暗くなる手応えを、リンク
+   （共有・外部リンク等）にも統一する。:where の弱い指定なので
+   個別演出が優先され、レイアウト寸法は変えない。末尾固定。 */
+:where(a[href]:not([aria-disabled="true"])) {
+  transition: filter .12s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  :where(a[href]:not([aria-disabled="true"]):hover) {
+    filter: brightness(1.07);
+  }
+}
+:where(a[href]:not([aria-disabled="true"]):active) {
+  filter: brightness(.92);
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(a[href]) { transition: none; }
+}
