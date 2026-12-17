@@ -4733,6 +4733,47 @@ function DataCheckSection({
     hour: "2-digit",
     minute: "2-digit",
   });
+  const [copied, setCopied] = useState(false);
+  // nda-internal-copy-v1: 内部データ下のコピーボタン。
+  // エラー/注意/情報の全カテゴリ詳細（表示分）と絵未生成一覧、
+  // わざ・アビリティ説明欠落を含む欠落関連をまとめて文字コピー。
+  const copyAll = async () => {
+    const lines: string[] = [
+      `ネームドットアリーナ 内部データ 自動チェック結果（${date}時点）`,
+      `固定カード${num(check.totals.canonicalCards)}件・別名${num(check.totals.aliasClaims)}件・絵キー${num(check.totals.artKeys)}件`,
+      `エラー ${num(check.severityTotals.error)}件 / 注意 ${num(check.severityTotals.warn)}件 / 情報 ${num(check.severityTotals.info)}件`,
+      "",
+    ];
+    for (const c of check.categories) {
+      lines.push(`[${sevLabel[c.severity] ?? c.severity}] ${c.label}: ${num(c.count)}件`);
+      if (c.count === 0) lines.push("  問題なし");
+      for (const ex of c.examples) lines.push(`  ${ex}`);
+      if (c.count > c.examples.length)
+        lines.push(`  …ほか${num(c.count - c.examples.length)}件`);
+      lines.push("");
+    }
+    if (check.pendingArtNames.length > 0) {
+      lines.push(`絵未生成カード一覧（${num(check.totals.pendingArtCards)}枚）`);
+      lines.push(check.pendingArtNames.join("、"));
+      if (check.totals.pendingArtCards > check.pendingArtNames.length)
+        lines.push(`…ほか${num(check.totals.pendingArtCards - check.pendingArtNames.length)}枚`);
+    }
+    const text = lines.join("\n");
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+    }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
+  };
   return (
     <div className="mt-3 border-t pt-2" style={{ borderColor: "#26336b" }}>
       <p className="font-dot text-[14px] text-white">
@@ -4816,6 +4857,21 @@ function DataCheckSection({
           </p>
         </details>
       )}
+      <button
+        type="button"
+        onClick={() => void copyAll()}
+        aria-label="エラー・絵未生成・説明欠落など内部データの詳細をすべてコピー"
+        className="font-dot mt-3 w-full cursor-pointer px-3 py-2 text-[13px]"
+        style={{
+          borderRadius: 10,
+          border: "2px solid #b98d2f",
+          background: "linear-gradient(180deg,#fff8dc,#f3e2b3)",
+          color: "#5a3d05",
+          boxShadow: "0 3px 0 rgba(110,79,8,0.55)",
+        }}
+      >
+        {copied ? "コピーした！" : "詳細をすべてコピー"}
+      </button>
     </div>
   );
 }
