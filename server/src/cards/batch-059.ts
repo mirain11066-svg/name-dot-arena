@@ -28,7 +28,7 @@ export function sptdjtakowasaCard(name: string): GeneratedCard {
 }
 export const SPTKUMA_NAMES = ["クマサン", "くまさん", "クマサン（スプラトゥーン）", "スプラトゥーンのクマサン", "Mr. Grizz"];
 export function sptkumaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "クマサン商会の社長", classId: "monster", elementId: "earth", subElementId: "dark", hp: 276, atk: 40, spd: 24, form: "beast", species: "sptkuma", skin: "#8a5a3a", hair: "#f49ac1", primary: "#8a5a3a", secondary: "#5d4037", accent: "#f07f2e", s1: ["クマサンの爪薙ぎ", 248, "earth"], d1: "巨大な爪で敵1体を近距離から薙ぎ払う。使用後は1ターン休む。", s2: ["クマサンの咆哮", 0, "battle"], d2: "咆哮で敵全体のこうげきを1段階低下させる。", ab: ["クマサンの巨躯", "被ダメが20%減る。インクの勢い：HPが半分以下の間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "クマサン商会の社長", classId: "monster", elementId: "earth", subElementId: "dark", hp: 276, atk: 40, spd: 24, form: "beast", species: "sptkuma", skin: "#8a5a3a", hair: "#f49ac1", primary: "#8a5a3a", secondary: "#5d4037", accent: "#f07f2e", s1: ["クマサンの爪薙ぎ", 248, "earth"], d1: "巨大な爪で敵1体を近距離から薙ぎ払う。使用後は1ターン休む。", s2: ["クマサンの咆哮", 0, "battle"], d2: "咆哮で敵全体のこうげきを1段階低下させる。", ab: ["クマサンの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。インクの勢い：HPが半分以下の間、与えるダメージが12%上がる。"] });
 }
 export const SPTDOWNY_NAMES = ["ダウニー", "だうにー", "ダウニー（スプラトゥーン）", "スプラトゥーンのダウニー", "Murch"];
 export function sptdownyCard(name: string): GeneratedCard {
@@ -80,7 +80,7 @@ export function hbrkarenCard(name: string): GeneratedCard {
 }
 export const HBRTAMA_NAMES = ["國見タマ", "くにみたま", "クニミタマ", "國見タマ（ヘブンバーンズレッド）", "ヘブンバーンズレッドの國見タマ", "Tama Kunimi"];
 export function hbrtamaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "31Aの盾役", classId: "knight", elementId: "earth", subElementId: "light", hp: 252, atk: 35, spd: 36, form: "humanoid", species: "hbrtama", skin: "#ffe0d0", hair: "#f49ac1", primary: "#26355e", secondary: "#23232e", accent: "#f49ac1", s1: ["タマのセラフ盾", 234, "earth"], d1: "セラフ盾で敵1体を近距離から打つ。", s2: ["タマの守りの祈り", 176, "light"], d2: "守りの祈りで味方1体のHPを回復する。", ab: ["タマの巨躯", "被ダメが20%減る。セラフの共鳴：HPが半分以下の間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "31Aの盾役", classId: "knight", elementId: "earth", subElementId: "light", hp: 252, atk: 35, spd: 36, form: "humanoid", species: "hbrtama", skin: "#ffe0d0", hair: "#f49ac1", primary: "#26355e", secondary: "#23232e", accent: "#f49ac1", s1: ["タマのセラフ盾", 234, "earth"], d1: "セラフ盾で敵1体を近距離から打つ。", s2: ["タマの守りの祈り", 176, "light"], d2: "守りの祈りで味方1体のHPを回復する。", ab: ["タマの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。セラフの共鳴：HPが半分以下の間、与えるダメージが12%上がる。"] });
 }
 export const HBRERIKA_NAMES = ["蒼井えりか", "あおいえりか", "アオイエリカ", "蒼井えりか（ヘブンバーンズレッド）", "ヘブンバーンズレッドの蒼井えりか", "Erika Aoi"];
 export function hbrerikaCard(name: string): GeneratedCard {
@@ -140,7 +140,7 @@ export function hbrhisameCard(name: string): GeneratedCard {
 }
 export const HBRSATOMI_NAMES = ["蔵里見", "くらさとみ", "クラサトミ", "蔵里見（ヘブンバーンズレッド）", "ヘブンバーンズレッドの蔵里見", "Satomi Kura"];
 export function hbrsatomiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "31Dの豊穣", classId: "priest", elementId: "leaf", subElementId: "light", hp: 258, atk: 36, spd: 35, form: "humanoid", species: "hbrsatomi", skin: "#ffe0d0", hair: "#a878d8", primary: "#ffffff", secondary: "#f6d06b", accent: "#3ecf5a", s1: ["里見の黄金剣", 240, "light"], d1: "黄金剣で敵1体を近距離から切り裂く。", s2: ["里見の実りの祈り", 158, "leaf"], d2: "実りの祈りで味方全体のHPを回復する。", ab: ["里見の巨躯", "被ダメが20%減る。セラフの共鳴：HPが半分以下の間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "31Dの豊穣", classId: "priest", elementId: "leaf", subElementId: "light", hp: 258, atk: 36, spd: 35, form: "humanoid", species: "hbrsatomi", skin: "#ffe0d0", hair: "#a878d8", primary: "#ffffff", secondary: "#f6d06b", accent: "#3ecf5a", s1: ["里見の黄金剣", 240, "light"], d1: "黄金剣で敵1体を近距離から切り裂く。", s2: ["里見の実りの祈り", 158, "leaf"], d2: "実りの祈りで味方全体のHPを回復する。", ab: ["里見の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。セラフの共鳴：HPが半分以下の間、与えるダメージが12%上がる。"] });
 }
 export const HBRMISATO_NAMES = ["二階堂三郷", "にかいどうみさと", "ニカイドウミサト", "二階堂三郷（ヘブンバーンズレッド）", "ヘブンバーンズレッドの二階堂三郷", "Misato Nikaido"];
 export function hbrmisatoCard(name: string): GeneratedCard {

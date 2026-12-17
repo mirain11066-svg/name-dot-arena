@@ -26,7 +26,7 @@ export function tgmemeCard(name: string): GeneratedCard {
 }
 export const TGKUCHI_NAMES = ["くちぱっち", "クチパッチ", "くちぱっち（たまごっち）", "たまごっちのくちぱっち", "Kuchipatchi"];
 export function tgkuchiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "食いしん坊のだっち", classId: "hero", elementId: "leaf", subElementId: "normal", hp: 272, atk: 37, spd: 28, form: "humanoid", species: "tgkuchi", skin: "#7ac74f", hair: "#2e7d32", primary: "#7ac74f", secondary: "#f6e3c0", accent: "#f4c92f", s1: ["くちぱっちの丸かじり", 232, "normal"], d1: "大きな口で敵1体を近距離から丸かじりし、与えたダメージの25%分HPを回復する。", s2: ["くちぱっちのおやつ分け", 150, "light"], d2: "おやつを分け合って味方全体のHPを回復する。", ab: ["くちぱっちの巨躯", "被ダメが20%減る。お世話の心：HPが半分以下の間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "食いしん坊のだっち", classId: "hero", elementId: "leaf", subElementId: "normal", hp: 272, atk: 37, spd: 28, form: "humanoid", species: "tgkuchi", skin: "#7ac74f", hair: "#2e7d32", primary: "#7ac74f", secondary: "#f6e3c0", accent: "#f4c92f", s1: ["くちぱっちの丸かじり", 232, "normal"], d1: "大きな口で敵1体を近距離から丸かじりし、与えたダメージの25%分HPを回復する。", s2: ["くちぱっちのおやつ分け", 150, "light"], d2: "おやつを分け合って味方全体のHPを回復する。", ab: ["くちぱっちの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。お世話の心：HPが半分以下の間、与えるダメージが12%上がる。"] });
 }
 export const TGFLOWER_NAMES = ["ふらわっち", "フラワッチ", "ふらわっち（たまごっち）", "たまごっちのふらわっち", "Flowertchi", "Violetchi"];
 export function tgflowerCard(name: string): GeneratedCard {
@@ -74,7 +74,7 @@ export function tgchamameCard(name: string): GeneratedCard {
 }
 export const TGSHIMASHIMA_NAMES = ["しましまっち", "シマシマッチ", "しましまっち（たまごっち）", "たまごっちのしましまっち", "Shimashimatchi"];
 export function tgshimashimaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "しましま大好き", classId: "hero", elementId: "earth", subElementId: "battle", hp: 266, atk: 38, spd: 36, form: "humanoid", species: "tgshimashima", skin: "#f59e4c", hair: "#23232e", primary: "#f59e4c", secondary: "#23232e", accent: "#ffffff", s1: ["しましまっちの体当たり", 234, "earth"], d1: "しましま体当たりで敵1体を近距離から打つ。", s2: ["しましまっちの咆哮", 176, "battle"], d2: "虎の咆哮で敵全体を近距離から震わせる。20%の確率で相手を恐怖状態にする。", ab: ["しましまっちの巨躯", "被ダメが20%減る。お世話の心：HPが半分以下の間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "しましま大好き", classId: "hero", elementId: "earth", subElementId: "battle", hp: 266, atk: 38, spd: 36, form: "humanoid", species: "tgshimashima", skin: "#f59e4c", hair: "#23232e", primary: "#f59e4c", secondary: "#23232e", accent: "#ffffff", s1: ["しましまっちの体当たり", 234, "earth"], d1: "しましま体当たりで敵1体を近距離から打つ。", s2: ["しましまっちの咆哮", 176, "battle"], d2: "虎の咆哮で敵全体を近距離から震わせる。20%の確率で相手を恐怖状態にする。", ab: ["しましまっちの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。お世話の心：HPが半分以下の間、与えるダメージが12%上がる。"] });
 }
 export const TGMAKIKO_NAMES = ["まきこ", "マキコ", "まきこ（たまごっち）", "たまごっちのまきこ", "Makiko"];
 export function tgmakikoCard(name: string): GeneratedCard {

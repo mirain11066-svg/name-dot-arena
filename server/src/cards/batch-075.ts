@@ -21,7 +21,7 @@ export function rayeagleCard(name: string): GeneratedCard {
 }
 export const RAYGEO_NAMES = ["ジェオ・メトロ", "じぇお・めとろ", "ジェオメトロ", "じぇおめとろ", "ジェオ", "じぇお", "ジェオ・メトロ（魔法騎士レイアース）", "魔法騎士レイアースのジェオ・メトロ", "Geo Metro"];
 export function raygeoCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "オートザムの副官", classId: "hero", elementId: "battle", subElementId: "earth", hp: 272, atk: 40, spd: 36, form: "humanoid", species: "raygeo", skin: "#f2c79b", hair: "#23232e", primary: "#2a9d5a", secondary: "#23232e", accent: "#ffffff", s1: ["ジェオの豪腕", 250, "battle"], d1: "豪腕で敵1体を近距離から殴る。20%の確率で相手を麻痺状態にする。", s2: ["ジェオの突進嵐", 188, "earth"], d2: "突進の嵐で敵全体を近距離から薙ぎ倒す。20%の確率で相手を混乱状態にする。", ab: ["ジェオの巨躯", "被ダメが20%減る。セフィーロの共鳴：自分以外の魔法騎士レイアースの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "オートザムの副官", classId: "hero", elementId: "battle", subElementId: "earth", hp: 272, atk: 40, spd: 36, form: "humanoid", species: "raygeo", skin: "#f2c79b", hair: "#23232e", primary: "#2a9d5a", secondary: "#23232e", accent: "#ffffff", s1: ["ジェオの豪腕", 250, "battle"], d1: "豪腕で敵1体を近距離から殴る。20%の確率で相手を麻痺状態にする。", s2: ["ジェオの突進嵐", 188, "earth"], d2: "突進の嵐で敵全体を近距離から薙ぎ倒す。20%の確率で相手を混乱状態にする。", ab: ["ジェオの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。セフィーロの共鳴：自分以外の魔法騎士レイアースの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const RAYZETA_NAMES = ["ゼータ", "ぜーた", "ゼータ（魔法騎士レイアース）", "魔法騎士レイアースのゼータ", "レイアースのゼータ", "チゼータのゼータ", "Zeta (Rayearth)"];
 export function rayzetaCard(name: string): GeneratedCard {
@@ -81,7 +81,7 @@ export function ahsakiCard(name: string): GeneratedCard {
 }
 export const AHDAIKI_NAMES = ["猪股大貴", "いのまただいき", "イノマタダイキ", "大貴", "だいき", "猪股大貴（アオのハコ）", "アオのハコの猪股大貴", "Daiki Inomata"];
 export function ahdaikiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "大喜の父", classId: "hero", elementId: "earth", subElementId: "lovely", hp: 264, atk: 38, spd: 35, form: "humanoid", species: "ahdaiki", skin: "#ffe0d0", hair: "#23232e", primary: "#2a9d5a", secondary: "#ffffff", accent: "#f4c92f", s1: ["大貴の見守り拳", 246, "earth"], d1: "見守りの拳で敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["大貴の手当て", 176, "earth"], d2: "手当てで味方1体のHPを回復する。", ab: ["大貴の巨躯", "被ダメが20%減る。青春の共鳴：自分以外のアオのハコの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "大喜の父", classId: "hero", elementId: "earth", subElementId: "lovely", hp: 264, atk: 38, spd: 35, form: "humanoid", species: "ahdaiki", skin: "#ffe0d0", hair: "#23232e", primary: "#2a9d5a", secondary: "#ffffff", accent: "#f4c92f", s1: ["大貴の見守り拳", 246, "earth"], d1: "見守りの拳で敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["大貴の手当て", 176, "earth"], d2: "手当てで味方1体のHPを回復する。", ab: ["大貴の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。青春の共鳴：自分以外のアオのハコの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const AHHINAOBA_NAMES = ["蝶野雛の祖母", "ちょうのひなのそぼ", "チョウノヒナノソボ", "雛の祖母", "ひなのそぼ", "蝶野雛の祖母（アオのハコ）", "アオのハコの蝶野雛の祖母", "Hina's Grandmother"];
 export function ahhinaobaCard(name: string): GeneratedCard {

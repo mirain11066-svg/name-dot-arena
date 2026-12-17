@@ -29,7 +29,7 @@ export function igilnamCard(name: string): GeneratedCard {
 }
 export const IGDEOKSU_NAMES = ["チャン・ドクス", "チャンドクス", "ちゃん・どくす", "ちゃんどくす", "チャン・ドクス（イカゲーム）", "イカゲームのチャン・ドクス", "ドクス", "どくす", "101番"];
 export function igdeoksuCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "101番のチンピラ", classId: "hero", elementId: "battle", subElementId: "dark", hp: 272, atk: 39, spd: 27, form: "humanoid", species: "igdeoksu", skin: "#e8b184", hair: "#23232e", primary: "#0f766e", secondary: "#ffffff", accent: "#d92b3a", s1: ["101番の鉄拳", 228, "battle"], d1: "101番の鉄拳で敵1体を近距離から殴り倒す。", s2: ["夜の襲撃", 156, "dark"], d2: "消灯後の襲撃で敵全体を近距離から襲う。20%の確率で相手を混乱状態にする。", ab: ["ドクスの巨躯", "被ダメが20%減る。賞金プール：倒れた味方1枚につき、自分の与えるダメージが10%上がる。"] });
+  return extraFixedCard(name, { epithet: "101番のチンピラ", classId: "hero", elementId: "battle", subElementId: "dark", hp: 272, atk: 39, spd: 27, form: "humanoid", species: "igdeoksu", skin: "#e8b184", hair: "#23232e", primary: "#0f766e", secondary: "#ffffff", accent: "#d92b3a", s1: ["101番の鉄拳", 228, "battle"], d1: "101番の鉄拳で敵1体を近距離から殴り倒す。", s2: ["夜の襲撃", 156, "dark"], d2: "消灯後の襲撃で敵全体を近距離から襲う。20%の確率で相手を混乱状態にする。", ab: ["ドクスの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。賞金プール：倒れた味方1枚につき、自分の与えるダメージが10%上がる。"] });
 }
 export const IGMINYEO_NAMES = ["ハン・ミニョ", "ハンミニョ", "はん・みにょ", "はんみにょ", "ハン・ミニョ（イカゲーム）", "イカゲームのハン・ミニョ", "ミニョ", "みにょ", "212番"];
 export function igminyeoCard(name: string): GeneratedCard {
@@ -81,7 +81,7 @@ export function iggyeongseokCard(name: string): GeneratedCard {
 }
 export const IGJEONGDAE_NAMES = ["イム・ジョンデ", "イムジョンデ", "いむ・じょんで", "いむじょんで", "イム・ジョンデ（イカゲーム）", "イカゲームのイム・ジョンデ", "ジョンデ", "じょんで", "100番"];
 export function igjeongdaeCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "100番の老人", classId: "mage", elementId: "faker", subElementId: "earth", hp: 260, atk: 36, spd: 23, form: "humanoid", species: "igjeongdae", skin: "#f2c79b", hair: "#c0c8d4", primary: "#0f766e", secondary: "#ffffff", accent: "#d92b3a", s1: ["ジョンデの演説", 168, "faker"], d1: "煽動の演説で敵全体を遠距離から熱狂させる。20%の確率で相手を興奮状態にする。", s2: ["ジョンデの杖撃ち", 200, "earth"], d2: "杖で敵1体を近距離から力任せに打つ。", ab: ["ジョンデの巨躯", "被ダメが20%減る。賞金プール：倒れた味方1枚につき、自分の与えるダメージが10%上がる。"] });
+  return extraFixedCard(name, { epithet: "100番の老人", classId: "mage", elementId: "faker", subElementId: "earth", hp: 260, atk: 36, spd: 23, form: "humanoid", species: "igjeongdae", skin: "#f2c79b", hair: "#c0c8d4", primary: "#0f766e", secondary: "#ffffff", accent: "#d92b3a", s1: ["ジョンデの演説", 168, "faker"], d1: "煽動の演説で敵全体を遠距離から熱狂させる。20%の確率で相手を興奮状態にする。", s2: ["ジョンデの杖撃ち", 200, "earth"], d2: "杖で敵1体を近距離から力任せに打つ。", ab: ["ジョンデの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。賞金プール：倒れた味方1枚につき、自分の与えるダメージが10%上がる。"] });
 }
 export const IGSEMI_NAMES = ["セミ", "せみ", "セミ（イカゲーム）", "イカゲームのセミ", "380番"];
 export function igsemiCard(name: string): GeneratedCard {
@@ -93,7 +93,7 @@ export function igthanosCard(name: string): GeneratedCard {
 }
 export const BRTUNG_NAMES = ["トゥントゥントゥンサフール", "とぅんとぅんとぅんさふーる", "トゥントゥントゥン・サフール", "トゥントゥンサフール", "Tung Tung Tung Sahur"];
 export function brtungCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "夜明けの丸太", classId: "monster", elementId: "earth", subElementId: "creepy", hp: 274, atk: 38, spd: 26, form: "golem", species: "brtung", skin: "#a06a3a", hair: "#6b4a2a", primary: "#8a5a2a", secondary: "#6b4a2a", accent: "#f4c92f", s1: ["トゥントゥントゥン・バット", 78, "earth"], d1: "野球バットで敵1体を近距離から3回連続で叩く。", s2: ["サフールの太鼓", 166, "creepy"], d2: "夜明け前の太鼓の音で敵全体を遠距離から震わせる。20%の確率で相手を恐怖状態にする。", ab: ["丸太の巨躯", "被ダメが20%減る。"] });
+  return extraFixedCard(name, { epithet: "夜明けの丸太", classId: "monster", elementId: "earth", subElementId: "creepy", hp: 274, atk: 38, spd: 26, form: "golem", species: "brtung", skin: "#a06a3a", hair: "#6b4a2a", primary: "#8a5a2a", secondary: "#6b4a2a", accent: "#f4c92f", s1: ["トゥントゥントゥン・バット", 78, "earth"], d1: "野球バットで敵1体を近距離から3回連続で叩く。", s2: ["サフールの太鼓", 166, "creepy"], d2: "夜明け前の太鼓の音で敵全体を遠距離から震わせる。20%の確率で相手を恐怖状態にする。", ab: ["丸太の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const BATCH43_CARDS: [string[], (name: string) => GeneratedCard][] = [
   [IGSANGWOO_NAMES, igsangwooCard], [IGSAEBYEOK_NAMES, igsaebyeokCard],

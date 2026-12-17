@@ -13,7 +13,7 @@ export function pmgalagaCard(name: string): GeneratedCard {
 }
 export const PMKINGGHOST_NAMES = ["キングゴースト", "きんぐごーすと", "キングゴースト（パックマンシリーズ）", "パックマンシリーズのキングゴースト", "King Ghost"];
 export function pmkingghostCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ゴーストの王", classId: "monster", elementId: "horror", subElementId: "dark", hp: 280, atk: 40, spd: 33, form: "ghost", species: "pmkingghost", skin: "#8a4fd9", hair: "#8a4fd9", primary: "#8a4fd9", secondary: "#f4c92f", accent: "#d92b3a", s1: ["キングゴーストの王冠プレス", 252, "horror"], d1: "王冠のプレスで敵1体を近距離から押し潰す。使用後は1ターン休む。20%の確率で相手を恐怖状態にする。", s2: ["キングゴーストの亡霊嵐", 190, "dark"], d2: "亡霊の嵐で敵全体を遠距離から包む。20%の確率で相手を呪い状態にする。", ab: ["キングゴーストの巨躯", "被ダメが20%減る。パックの共鳴：自分以外のパックマンシリーズの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "ゴーストの王", classId: "monster", elementId: "horror", subElementId: "dark", hp: 280, atk: 40, spd: 33, form: "ghost", species: "pmkingghost", skin: "#8a4fd9", hair: "#8a4fd9", primary: "#8a4fd9", secondary: "#f4c92f", accent: "#d92b3a", s1: ["キングゴーストの王冠プレス", 252, "horror"], d1: "王冠のプレスで敵1体を近距離から押し潰す。使用後は1ターン休む。20%の確率で相手を恐怖状態にする。", s2: ["キングゴーストの亡霊嵐", 190, "dark"], d2: "亡霊の嵐で敵全体を遠距離から包む。20%の確率で相手を呪い状態にする。", ab: ["キングゴーストの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。パックの共鳴：自分以外のパックマンシリーズの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const PMTIMEMAN_NAMES = ["タイムマン", "たいむまん", "タイムマン（パックマンシリーズ）", "パックマンシリーズのタイムマン", "Tim", "Time Man"];
 export function pmtimemanCard(name: string): GeneratedCard {
@@ -41,7 +41,7 @@ export function aapearlCard(name: string): GeneratedCard {
 }
 export const AAGUMSHOE_NAMES = ["糸鋸圭介", "いとのこぎりけいすけ", "イトノコギリケイスケ", "いとのこぎり けいすけ", "糸鋸", "いとのこぎり", "糸鋸刑事", "糸鋸圭介（逆転裁判）", "逆転裁判の糸鋸圭介", "Dick Gumshoe"];
 export function aagumshoeCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "熱血刑事", classId: "hero", elementId: "battle", subElementId: "earth", hp: 274, atk: 40, spd: 34, form: "humanoid", species: "aagumshoe", skin: "#ffe0d0", hair: "#23232e", primary: "#2e7d32", secondary: "#8a5a3a", accent: "#f4c92f", s1: ["糸鋸の体当たり", 248, "battle"], d1: "体当たりで敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["糸鋸の捜査嵐", 186, "earth"], d2: "捜査の嵐で敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["糸鋸の巨躯", "被ダメが20%減る。法廷の共鳴：自分以外の逆転裁判の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "熱血刑事", classId: "hero", elementId: "battle", subElementId: "earth", hp: 274, atk: 40, spd: 34, form: "humanoid", species: "aagumshoe", skin: "#ffe0d0", hair: "#23232e", primary: "#2e7d32", secondary: "#8a5a3a", accent: "#f4c92f", s1: ["糸鋸の体当たり", 248, "battle"], d1: "体当たりで敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["糸鋸の捜査嵐", 186, "earth"], d2: "捜査の嵐で敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["糸鋸の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。法廷の共鳴：自分以外の逆転裁判の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const AAKARUMAGOU_NAMES = ["狩魔豪", "かるまごう", "カルマゴウ", "かるま ごう", "狩魔豪（逆転裁判）", "逆転裁判の狩魔豪", "Manfred von Karma"];
 export function aakarumagouCard(name: string): GeneratedCard {
@@ -77,7 +77,7 @@ export function aayuugamiCard(name: string): GeneratedCard {
 }
 export const AABAN_NAMES = ["番轟三", "ばんごうぞう", "バンゴウゾウ", "ばん ごうぞう", "番刑事", "ばんけいじ", "番轟三（逆転裁判）", "逆転裁判の番轟三", "Bobby Fulbright"];
 export function aabanCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "正義の刑事", classId: "hero", elementId: "brave", subElementId: "light", hp: 270, atk: 39, spd: 36, form: "humanoid", species: "aaban", skin: "#ffe0d0", hair: "#5a4028", primary: "#ffffff", secondary: "#26355e", accent: "#d92b3a", s1: ["番の正義パンチ", 248, "brave"], d1: "正義のパンチで敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["番の正義号令", 0, "light"], d2: "正義の号令で味方全体のこうげきを1段階アップさせる。", ab: ["番の巨躯", "被ダメが20%減る。法廷の共鳴：自分以外の逆転裁判の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "正義の刑事", classId: "hero", elementId: "brave", subElementId: "light", hp: 270, atk: 39, spd: 36, form: "humanoid", species: "aaban", skin: "#ffe0d0", hair: "#5a4028", primary: "#ffffff", secondary: "#26355e", accent: "#d92b3a", s1: ["番の正義パンチ", 248, "brave"], d1: "正義のパンチで敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["番の正義号令", 0, "light"], d2: "正義の号令で味方全体のこうげきを1段階アップさせる。", ab: ["番の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。法廷の共鳴：自分以外の逆転裁判の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const AAMINUKI_NAMES = ["成歩堂みぬき", "なるほどうみぬき", "ナルホドウミヌキ", "なるほどう みぬき", "みぬき", "成歩堂みぬき（逆転裁判）", "逆転裁判の成歩堂みぬき", "Trucy Wright"];
 export function aaminukiCard(name: string): GeneratedCard {

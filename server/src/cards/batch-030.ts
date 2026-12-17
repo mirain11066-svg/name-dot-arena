@@ -37,7 +37,7 @@ export function hlSoraCard(name: string): GeneratedCard {
 }
 export const HLROBOCO_NAMES = ["ロボ子さん", "ろぼこさん", "ロボ子", "ろぼこ", "ロボコサン", "Robocosan"];
 export function hlRobocoCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "高性能ロボット", classId: "robot", elementId: "metal", subElementId: "thunder", hp: 270, atk: 36, spd: 36, form: "humanoid", species: "hlroboco", skin: "#ffe0d0", hair: "#6b4a2a", primary: "#ffffff", secondary: "#23232e", accent: "#f06292", s1: ["ロボ子のレーザー", 255, "thunder"], d1: "レーザーで敵1体を遠距離から撃つ。25%の確率で相手を麻痺状態にする。", s2: ["ロボ子の応援", 0, "metal"], d2: "高性能な応援で味方全体のこうげきを1段階アップさせる。", ab: ["高性能ボディ", "被ダメが20%減る。"] });
+  return extraFixedCard(name, { epithet: "高性能ロボット", classId: "robot", elementId: "metal", subElementId: "thunder", hp: 270, atk: 36, spd: 36, form: "humanoid", species: "hlroboco", skin: "#ffe0d0", hair: "#6b4a2a", primary: "#ffffff", secondary: "#23232e", accent: "#f06292", s1: ["ロボ子のレーザー", 255, "thunder"], d1: "レーザーで敵1体を遠距離から撃つ。25%の確率で相手を麻痺状態にする。", s2: ["ロボ子の応援", 0, "metal"], d2: "高性能な応援で味方全体のこうげきを1段階アップさせる。", ab: ["高性能ボディ", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const HLAZKI_NAMES = ["AZKi", "あずき", "アズキ", "AZKi（ホロライブ）", "あずき（ホロライブ）"];
 export function hlAzkiCard(name: string): GeneratedCard {
@@ -69,7 +69,7 @@ export function hlFlareCard(name: string): GeneratedCard {
 }
 export const HLNOEL_NAMES = ["白銀ノエル", "しろがねのえる", "シロガネノエル", "ノエル（ホロライブ）", "Shirogane Noel"];
 export function hlNoelCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "白銀の騎士", classId: "knight", elementId: "metal", subElementId: "light", hp: 290, atk: 38, spd: 34, form: "humanoid", species: "hlnoel", skin: "#ffe0d0", hair: "#c0c8d4", primary: "#ffffff", secondary: "#26355e", accent: "#7cc7ff", s1: ["ノエルのメイス", 240, "metal"], d1: "メイスで敵1体を近距離から叩く。25%の確率で相手を麻痺状態にする。", s2: ["白銀騎士の号令", 0, "light"], d2: "騎士の号令で味方全体のこうげきを1段階アップさせる。", ab: ["白銀の巨躯", "被ダメが20%減る。"] });
+  return extraFixedCard(name, { epithet: "白銀の騎士", classId: "knight", elementId: "metal", subElementId: "light", hp: 290, atk: 38, spd: 34, form: "humanoid", species: "hlnoel", skin: "#ffe0d0", hair: "#c0c8d4", primary: "#ffffff", secondary: "#26355e", accent: "#7cc7ff", s1: ["ノエルのメイス", 240, "metal"], d1: "メイスで敵1体を近距離から叩く。25%の確率で相手を麻痺状態にする。", s2: ["白銀騎士の号令", 0, "light"], d2: "騎士の号令で味方全体のこうげきを1段階アップさせる。", ab: ["白銀の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const HLWATAME_NAMES = ["角巻わため", "つのまきわため", "ツノマキワタメ", "わため", "Tsunomaki Watame"];
 export function hlWatameCard(name: string): GeneratedCard {

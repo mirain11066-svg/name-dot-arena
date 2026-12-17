@@ -14,7 +14,7 @@ import type { GeneratedCard } from "../card-core";
 // 絵が生成できず未生成（通常スプライト表示）。
 export const STSLAGAVULIN_NAMES = ["ラガヴーリン", "らがゔーりん", "Lagavulin"];
 export function stsLagavulinCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "眠れる甲殻獣", classId: "monster", elementId: "earth", subElementId: "dark", hp: 305, atk: 39, spd: 22, form: "beast", species: "stslagavulin", skin: "#e8dcc8", hair: "#8a6a4a", primary: "#cbb89a", secondary: "#5e2a8a", accent: "#d92b3a", s1: ["眠りからの覚醒", 260, "earth"], d1: "目覚めた甲殻獣が敵1体を近距離から殴りつける。25%の確率で相手を混乱状態にする。使用後は1ターン休む。", s2: ["金属化の甲殻", 0, "metal"], d2: "金属化した甲殻の守りで味方全体のこうげきを1段階アップさせる。", ab: ["金属化", "被ダメが20%減る。"] });
+  return extraFixedCard(name, { epithet: "眠れる甲殻獣", classId: "monster", elementId: "earth", subElementId: "dark", hp: 305, atk: 39, spd: 22, form: "beast", species: "stslagavulin", skin: "#e8dcc8", hair: "#8a6a4a", primary: "#cbb89a", secondary: "#5e2a8a", accent: "#d92b3a", s1: ["眠りからの覚醒", 260, "earth"], d1: "目覚めた甲殻獣が敵1体を近距離から殴りつける。25%の確率で相手を混乱状態にする。使用後は1ターン休む。", s2: ["金属化の甲殻", 0, "metal"], d2: "金属化した甲殻の守りで味方全体のこうげきを1段階アップさせる。", ab: ["金属化", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const STSGREMLINNOB_NAMES = ["グレムリンの貴族", "ぐれむりんのきぞく", "グレムリン貴族", "Gremlin Nob"];
 export function stsGremlinNobCard(name: string): GeneratedCard {
@@ -38,7 +38,7 @@ export function stsSlimeBossCard(name: string): GeneratedCard {
 }
 export const STSGUARDIAN_NAMES = ["ガーディアン（Slay the Spire）", "がーでぃあん（Slay the Spire）", "尖塔のガーディアン", "The Guardian"];
 export function stsGuardianCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "尖塔の守護者", classId: "monster", elementId: "metal", subElementId: "earth", hp: 315, atk: 39, spd: 26, form: "golem", species: "stsguardian", skin: "#e8ecf2", hair: "#5d6d7e", primary: "#5d6d7e", secondary: "#23232e", accent: "#7ac74f", s1: ["渦巻く一撃", 260, "metal"], d1: "渦巻く腕の一撃で敵1体を近距離から打つ。25%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["防御モード", 0, "metal"], d2: "防御モードの構えで味方全体のこうげきを1段階アップさせる。", ab: ["古代の装甲", "被ダメが20%減る。"] });
+  return extraFixedCard(name, { epithet: "尖塔の守護者", classId: "monster", elementId: "metal", subElementId: "earth", hp: 315, atk: 39, spd: 26, form: "golem", species: "stsguardian", skin: "#e8ecf2", hair: "#5d6d7e", primary: "#5d6d7e", secondary: "#23232e", accent: "#7ac74f", s1: ["渦巻く一撃", 260, "metal"], d1: "渦巻く腕の一撃で敵1体を近距離から打つ。25%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["防御モード", 0, "metal"], d2: "防御モードの構えで味方全体のこうげきを1段階アップさせる。", ab: ["古代の装甲", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const STSHEXAGHOST_NAMES = ["ヘクサゴースト", "へくさごーすと", "Hexaghost"];
 export function stsHexaghostCard(name: string): GeneratedCard {
@@ -82,7 +82,7 @@ export function mvStrangeCard(name: string): GeneratedCard {
 }
 export const MVBLACKPANTHER_NAMES = ["ブラックパンサー", "ぶらっくぱんさー", "ブラック・パンサー", "Black Panther"];
 export function mvBlackPantherCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ワカンダの王", classId: "hero", elementId: "dark", subElementId: "battle", hp: 275, atk: 39, spd: 45, form: "humanoid", species: "mvblackpanther", skin: "#8a5a3a", hair: "#23232e", primary: "#23232e", secondary: "#23232e", accent: "#c0c8d4", s1: ["ヴィブラニウムクロー", 260, "metal"], d1: "爪で敵1体を近距離から切り裂く。25%の確率で相手を恐怖状態にする。", s2: ["ワカンダの咆哮", 0, "brave"], d2: "王の咆哮で味方全体のこうげきを1段階アップさせる。", ab: ["ヴィブラニウムスーツ", "被ダメが20%減る。"] });
+  return extraFixedCard(name, { epithet: "ワカンダの王", classId: "hero", elementId: "dark", subElementId: "battle", hp: 275, atk: 39, spd: 45, form: "humanoid", species: "mvblackpanther", skin: "#8a5a3a", hair: "#23232e", primary: "#23232e", secondary: "#23232e", accent: "#c0c8d4", s1: ["ヴィブラニウムクロー", 260, "metal"], d1: "爪で敵1体を近距離から切り裂く。25%の確率で相手を恐怖状態にする。", s2: ["ワカンダの咆哮", 0, "brave"], d2: "王の咆哮で味方全体のこうげきを1段階アップさせる。", ab: ["ヴィブラニウムスーツ", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const MVANTMAN_NAMES = ["アントマン", "あんとまん", "Ant-Man", "Antman"];
 export function mvAntmanCard(name: string): GeneratedCard {

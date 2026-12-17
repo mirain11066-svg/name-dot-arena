@@ -65,7 +65,7 @@ export function utVegetoidCard(name: string): GeneratedCard {
 }
 export const UTMOLDSMAL_NAMES = ["モールドスモール", "もーるどすもーる", "Moldsmal"];
 export function utMoldsmalCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "うねるゼリー", classId: "monster", elementId: "water", subElementId: "normal", hp: 258, atk: 28, spd: 22, form: "slime", species: "utmoldsmal", skin: "#6abe30", hair: "#2e7d32", primary: "#6abe30", secondary: "#b8e986", accent: "#ffffff", s1: ["モールドスモールの粘液", 184, "water"], d1: "粘液で敵1体を近距離から包む。25%の確率で相手を麻痺状態にする。", s2: ["モールドスモールのうねり", 148, "water"], d2: "うねって敵全体へ近距離から押し寄せる。20%の確率で相手を混乱状態にする。", ab: ["モールドスモールの巨躯", "被ダメが20%減る。"] });
+  return extraFixedCard(name, { epithet: "うねるゼリー", classId: "monster", elementId: "water", subElementId: "normal", hp: 258, atk: 28, spd: 22, form: "slime", species: "utmoldsmal", skin: "#6abe30", hair: "#2e7d32", primary: "#6abe30", secondary: "#b8e986", accent: "#ffffff", s1: ["モールドスモールの粘液", 184, "water"], d1: "粘液で敵1体を近距離から包む。25%の確率で相手を麻痺状態にする。", s2: ["モールドスモールのうねり", 148, "water"], d2: "うねって敵全体へ近距離から押し寄せる。20%の確率で相手を混乱状態にする。", ab: ["モールドスモールの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const UTNAKIGUTO_NAMES = ["ナキグト", "なきぐと", "Nakiguto"];
 export function utNakigutoCard(name: string): GeneratedCard {
@@ -73,7 +73,7 @@ export function utNakigutoCard(name: string): GeneratedCard {
 }
 export const UTMAGICPOT_NAMES = ["マジックポット", "まじっくぽっと", "Magic Pot"];
 export function utMagicPotCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "魔法の大釜", classId: "mage", elementId: "flame", subElementId: "psycho", hp: 256, atk: 34, spd: 27, form: "golem", species: "utmagicpot", skin: "#3a3f4a", hair: "#5e2a8a", primary: "#3a3f4a", secondary: "#5e2a8a", accent: "#f06292", s1: ["魔法のポットの噴出", 246, "flame"], d1: "魔法の液体を敵1体へ遠距離から噴出させる。25%の確率で相手を火傷状態にする。", s2: ["ポットの泡", 168, "psycho"], d2: "泡を敵全体へ遠距離から飛ばす。20%の確率で相手を混乱状態にする。", ab: ["マジックポットの身代わり", "1回だけ、被ダメを完全に無効化する。"] });
+  return extraFixedCard(name, { epithet: "魔法の大釜", classId: "mage", elementId: "flame", subElementId: "psycho", hp: 256, atk: 34, spd: 27, form: "golem", species: "utmagicpot", skin: "#3a3f4a", hair: "#5e2a8a", primary: "#3a3f4a", secondary: "#5e2a8a", accent: "#f06292", s1: ["魔法のポットの噴出", 246, "flame"], d1: "魔法の液体を敵1体へ遠距離から噴出させる。25%の確率で相手を火傷状態にする。", s2: ["ポットの泡", 168, "psycho"], d2: "泡を敵全体へ遠距離から飛ばす。20%の確率で相手を混乱状態にする。", ab: ["マジックポットの身代わり", "1回だけ、受けるダメージを完全に無効化する。"] });
 }
 export const UTTSUNDERPLANE_NAMES = ["ツンデレひこうき", "つんでれひこうき", "ツンデレ飛行機", "つんでれひこうき（UNDERTALE）", "Tsunderplane"];
 export function utTsunderplaneCard(name: string): GeneratedCard {
@@ -81,7 +81,7 @@ export function utTsunderplaneCard(name: string): GeneratedCard {
 }
 export const UTENDOGENY_NAMES = ["エンドジェニ", "えんどじぇに", "Endogeny"];
 export function utEndogenyCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "溶けた犬たち", classId: "monster", elementId: "horror", subElementId: "normal", hp: 276, atk: 38, spd: 33, form: "beast", species: "utendogeny", skin: "#ffffff", hair: "#c8ccd8", primary: "#ffffff", secondary: "#8a8a9a", accent: "#23232e", s1: ["エンドジェニのじゃれつき", 262, "horror"], d1: "巨大な体で敵1体へ近距離からじゃれつく。25%の確率で相手を混乱状態にする。", s2: ["溶けた犬の群れ", 182, "normal"], d2: "溶けた犬の群れで敵全体へ近距離から押し寄せる。20%の確率で相手を恐怖状態にする。", ab: ["エンドジェニの巨躯", "被ダメが20%減る。"] });
+  return extraFixedCard(name, { epithet: "溶けた犬たち", classId: "monster", elementId: "horror", subElementId: "normal", hp: 276, atk: 38, spd: 33, form: "beast", species: "utendogeny", skin: "#ffffff", hair: "#c8ccd8", primary: "#ffffff", secondary: "#8a8a9a", accent: "#23232e", s1: ["エンドジェニのじゃれつき", 262, "horror"], d1: "巨大な体で敵1体へ近距離からじゃれつく。25%の確率で相手を混乱状態にする。", s2: ["溶けた犬の群れ", 182, "normal"], d2: "溶けた犬の群れで敵全体へ近距離から押し寄せる。20%の確率で相手を恐怖状態にする。", ab: ["エンドジェニの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const UTGRAPHICPLANT_NAMES = ["グラフィック・プラント", "ぐらふぃっく・ぷらんと", "グラフィックプラント", "ぐらふぃっくぷらんと", "Graphic Plant", "Ficus Licker"];
 export function utGraphicPlantCard(name: string): GeneratedCard {

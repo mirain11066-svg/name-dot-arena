@@ -18,7 +18,7 @@ export function ff14KanneCard(name: string): GeneratedCard {
 }
 export const FF14AYMERIC_NAMES = ["アイメリク", "あいめりく", "Aymeric"];
 export function ff14AymericCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "イシュガルドの盟主", classId: "knight", elementId: "brave", subElementId: "ice", hp: 555, atk: 39, spd: 36, form: "humanoid", species: "ff14aymeric", skin: "#ffe0d0", hair: "#7cc7ff", primary: "#2a4d9b", secondary: "#ffffff", accent: "#f4c92f", s1: ["蒼天の剣", 255, "brave"], d1: "蒼天の剣で敵1体を近距離から斬る。25%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["雪原の号令", 0, "ice"], d2: "号令で味方全体のこうげきを1段階アップさせる。", ab: ["蒼天の騎士", "被ダメが20%減る。"] });
+  return extraFixedCard(name, { epithet: "イシュガルドの盟主", classId: "knight", elementId: "brave", subElementId: "ice", hp: 555, atk: 39, spd: 36, form: "humanoid", species: "ff14aymeric", skin: "#ffe0d0", hair: "#7cc7ff", primary: "#2a4d9b", secondary: "#ffffff", accent: "#f4c92f", s1: ["蒼天の剣", 255, "brave"], d1: "蒼天の剣で敵1体を近距離から斬る。25%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["雪原の号令", 0, "ice"], d2: "号令で味方全体のこうげきを1段階アップさせる。", ab: ["蒼天の騎士", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const FF14ELIDIBUS_NAMES = ["エリディブス", "えりでぃぶす", "Elidibus"];
 export function ff14ElidibusCard(name: string): GeneratedCard {

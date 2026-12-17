@@ -36,7 +36,7 @@ export function bmwPinpinCard(name: string): GeneratedCard {
 }
 export const BMWNIUMOWANG_NAMES = ["牛魔王（黒神話：悟空）", "ぎゅうまおう（黒神話：悟空）", "黒神話の牛魔王", "平天大聖", "へいてんたいせい", "Bull Demon King"];
 export function bmwNiumowangCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "平天大聖", classId: "monster", elementId: "earth", subElementId: "dark", hp: 320, atk: 40, spd: 26, form: "humanoid", species: "bmwniumowang", skin: "#8a6a4a", hair: "#23232e", primary: "#3a2a1a", secondary: "#5d4037", accent: "#d92b3a", s1: ["平天大聖の角", 270, "earth"], d1: "巨大な角で敵1体を近距離から突き上げる。25%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["牛魔王の咆哮", 180, "earth"], d2: "大地を揺らす咆哮で敵全体を近距離から吹き飛ばす。20%の確率で相手を混乱状態にする。", ab: ["平天の巨躯", "被ダメが20%減る。"] });
+  return extraFixedCard(name, { epithet: "平天大聖", classId: "monster", elementId: "earth", subElementId: "dark", hp: 320, atk: 40, spd: 26, form: "humanoid", species: "bmwniumowang", skin: "#8a6a4a", hair: "#23232e", primary: "#3a2a1a", secondary: "#5d4037", accent: "#d92b3a", s1: ["平天大聖の角", 270, "earth"], d1: "巨大な角で敵1体を近距離から突き上げる。25%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["牛魔王の咆哮", 180, "earth"], d2: "大地を揺らす咆哮で敵全体を近距離から吹き飛ばす。20%の確率で相手を混乱状態にする。", ab: ["平天の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const BMWTIESHAN_NAMES = ["鉄扇公主", "てっせんこうしゅ", "テッセンコウシュ", "鉄扇公主（黒神話：悟空）", "Princess Iron Fan"];
 export function bmwTieshanCard(name: string): GeneratedCard {
@@ -52,7 +52,7 @@ export function bmwHuangmeiCard(name: string): GeneratedCard {
 }
 export const FGOMASH_NAMES = ["マシュ・キリエライト", "ましゅ・きりえらいと", "マシュキリエライト", "ましゅきりえらいと", "マシュ（FGO）", "Mash Kyrielight"];
 export function fgoMashCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "盾の騎士", classId: "knight", elementId: "light", subElementId: "metal", hp: 295, atk: 34, spd: 32, form: "humanoid", species: "fgomash", skin: "#ffe0d0", hair: "#e8c8d8", primary: "#23232e", secondary: "#5e2a8a", accent: "#9a7bff", s1: ["盾の突進", 235, "metal"], d1: "巨大な盾で敵1体へ近距離から突進する。25%の確率で相手を麻痺状態にする。", s2: ["決意の盾", 170, "light"], d2: "決意の光で味方全体のHPを回復する。", ab: ["盾騎士の巨躯", "被ダメが20%減る。"] });
+  return extraFixedCard(name, { epithet: "盾の騎士", classId: "knight", elementId: "light", subElementId: "metal", hp: 295, atk: 34, spd: 32, form: "humanoid", species: "fgomash", skin: "#ffe0d0", hair: "#e8c8d8", primary: "#23232e", secondary: "#5e2a8a", accent: "#9a7bff", s1: ["盾の突進", 235, "metal"], d1: "巨大な盾で敵1体へ近距離から突進する。25%の確率で相手を麻痺状態にする。", s2: ["決意の盾", 170, "light"], d2: "決意の光で味方全体のHPを回復する。", ab: ["盾騎士の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const FGOJEANNEALTER_NAMES = ["ジャンヌ・ダルク〔オルタ〕", "じゃんぬ・だるくおるた", "ジャンヌオルタ", "じゃんぬおるた", "ジャンヌ・ダルク（オルタ）", "Jeanne d'Arc Alter"];
 export function fgoJeanneAlterCard(name: string): GeneratedCard {

@@ -77,7 +77,7 @@ export function utTorielCard(name: string): GeneratedCard {
 }
 export const UTASGORE_NAMES = ["アズゴア", "あずごあ", "アズゴア・ドリーマー", "あずごあ・どりーまー", "Asgore"];
 export function utAsgoreCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "地下の王", classId: "knight", elementId: "flame", subElementId: "battle", hp: 295, atk: 40, spd: 27, form: "humanoid", species: "utasgore", skin: "#ffffff", hair: "#f6c945", primary: "#c8a24a", secondary: "#5e2a8a", accent: "#d92b3a", s1: ["王の三叉槍", 275, "battle"], d1: "王の三叉槍で敵1体を近距離から突く。25%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["王の炎弾", 175, "flame"], d2: "王の炎弾で敵全体を遠距離から焼く。20%の確率で相手をやけど状態にする。", ab: ["アズゴアの巨躯", "被ダメが20%減る。"] });
+  return extraFixedCard(name, { epithet: "地下の王", classId: "knight", elementId: "flame", subElementId: "battle", hp: 295, atk: 40, spd: 27, form: "humanoid", species: "utasgore", skin: "#ffffff", hair: "#f6c945", primary: "#c8a24a", secondary: "#5e2a8a", accent: "#d92b3a", s1: ["王の三叉槍", 275, "battle"], d1: "王の三叉槍で敵1体を近距離から突く。25%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["王の炎弾", 175, "flame"], d2: "王の炎弾で敵全体を遠距離から焼く。20%の確率で相手をやけど状態にする。", ab: ["アズゴアの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const UTASRIEL_NAMES = ["アズリエル", "あずりえる", "アズリエル・ドリーマー", "あずりえる・どりーまー", "Asriel"];
 export function utAsrielCard(name: string): GeneratedCard {

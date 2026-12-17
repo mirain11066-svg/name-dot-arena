@@ -32,7 +32,7 @@ export function p3mitsukoCard(name: string): GeneratedCard {
 }
 export const P3MUTATSU_NAMES = ["無達", "むたつ", "ムタツ", "無達（ペルソナ3）", "ペルソナ3の無達"];
 export function p3mutatsuCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "クラブの僧侶", classId: "priest", elementId: "dark", subElementId: "flame", hp: 264, atk: 37, spd: 27, form: "humanoid", species: "p3mutatsu", skin: "#f2c79b", hair: "#f2c79b", primary: "#f47a2a", secondary: "#6b4a2a", accent: "#f4c92f", s1: ["無達の説法", 172, "dark"], d1: "重い説法で敵全体を遠距離から震わせる。20%の確率で相手を恐怖状態にする。", s2: ["クラブの葉巻煙", 218, "flame"], d2: "葉巻の煙と炎で敵1体を遠距離から焼く。25%の確率で相手をやけど状態にする。", ab: ["無達の巨躯", "被ダメが20%減る。"] });
+  return extraFixedCard(name, { epithet: "クラブの僧侶", classId: "priest", elementId: "dark", subElementId: "flame", hp: 264, atk: 37, spd: 27, form: "humanoid", species: "p3mutatsu", skin: "#f2c79b", hair: "#f2c79b", primary: "#f47a2a", secondary: "#6b4a2a", accent: "#f4c92f", s1: ["無達の説法", 172, "dark"], d1: "重い説法で敵全体を遠距離から震わせる。20%の確率で相手を恐怖状態にする。", s2: ["クラブの葉巻煙", 218, "flame"], d2: "葉巻の煙と炎で敵1体を遠距離から焼く。25%の確率で相手をやけど状態にする。", ab: ["無達の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const P3TANAKA_NAMES = ["田中社長", "たなかしゃちょう", "タナカシャチョウ", "田中社長（ペルソナ3）", "ペルソナ3の田中社長"];
 export function p3tanakaCard(name: string): GeneratedCard {
@@ -88,7 +88,7 @@ export function p4namatameCard(name: string): GeneratedCard {
 }
 export const P4AMENOSAGIRI_NAMES = ["アメノサギリ", "あめのさぎり", "アメノサギリ（ペルソナ4）", "ペルソナ4のアメノサギリ"];
 export function p4amenosagiriCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "霧の神", classId: "monster", elementId: "horror", subElementId: "dark", hp: 272, atk: 39, spd: 26, form: "ghost", species: "p4amenosagiri", skin: "#e8ecf2", hair: "#23232e", primary: "#23232e", secondary: "#7a3aa0", accent: "#d92b3a", s1: ["霧の眼差し", 184, "horror"], d1: "巨大な眼の眼差しで敵全体を遠距離から包む。20%の確率で相手を幻状態にする。", s2: ["世界を閉ざす霧", 236, "dark"], d2: "世界を閉ざす霧で敵1体を遠距離から呪う。25%の確率で相手を呪い状態にする。", ab: ["アメノサギリの巨躯", "被ダメが20%減る。"] });
+  return extraFixedCard(name, { epithet: "霧の神", classId: "monster", elementId: "horror", subElementId: "dark", hp: 272, atk: 39, spd: 26, form: "ghost", species: "p4amenosagiri", skin: "#e8ecf2", hair: "#23232e", primary: "#23232e", secondary: "#7a3aa0", accent: "#d92b3a", s1: ["霧の眼差し", 184, "horror"], d1: "巨大な眼の眼差しで敵全体を遠距離から包む。20%の確率で相手を幻状態にする。", s2: ["世界を閉ざす霧", 236, "dark"], d2: "世界を閉ざす霧で敵1体を遠距離から呪う。25%の確率で相手を呪い状態にする。", ab: ["アメノサギリの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const P4IZANAMI_NAMES = ["イザナミ（ペルソナ4）", "ペルソナ4のイザナミ", "いざなみ（ペルソナ4）", "イザナミ（ペルソナ）"];
 export function p4izanamiCard(name: string): GeneratedCard {

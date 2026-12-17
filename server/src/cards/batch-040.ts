@@ -18,7 +18,7 @@ import type { GeneratedCard } from "../card-core";
 // FULL_CARD_ART に所有（剣持刀也は絵未生成）。
 export const NCDARABO_NAMES = ["ネコダラボッチ", "ねこだらぼっち", "ネコダラボッチ（にゃんこ大戦争）"];
 export function ncdaraboCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "黒斑の巨神猫", classId: "monster", elementId: "earth", subElementId: "dark", hp: 278, atk: 39, spd: 24, form: "cat", species: "ncdarabo", skin: "#ffffff", hair: "#1a1a22", primary: "#ffffff", secondary: "#1a1a22", accent: "#f47a2a", s1: ["ダラボッチの大踏み", 232, "earth"], d1: "巨体で地面を踏み鳴らし、敵全体を近距離から揺らす。20%の確率で相手を恐怖状態にする。", s2: ["山脈の咆哮", 156, "dark"], d2: "山脈に響く咆哮で敵全体を遠距離から威圧する。20%の確率で相手を混乱状態にする。", ab: ["ダラボッチの巨躯", "被ダメが20%減る。"] });
+  return extraFixedCard(name, { epithet: "黒斑の巨神猫", classId: "monster", elementId: "earth", subElementId: "dark", hp: 278, atk: 39, spd: 24, form: "cat", species: "ncdarabo", skin: "#ffffff", hair: "#1a1a22", primary: "#ffffff", secondary: "#1a1a22", accent: "#f47a2a", s1: ["ダラボッチの大踏み", 232, "earth"], d1: "巨体で地面を踏み鳴らし、敵全体を近距離から揺らす。20%の確率で相手を恐怖状態にする。", s2: ["山脈の咆哮", 156, "dark"], d2: "山脈に響く咆哮で敵全体を遠距離から威圧する。20%の確率で相手を混乱状態にする。", ab: ["ダラボッチの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const NCKASAJIZO_NAMES = ["かさじぞう", "カサジゾウ", "かさじぞう（にゃんこ大戦争）"];
 export function nckasajizoCard(name: string): GeneratedCard {

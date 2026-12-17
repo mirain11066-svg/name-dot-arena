@@ -25,7 +25,7 @@ export function ttduckCard(name: string): GeneratedCard {
 }
 export const TTDONALD_NAMES = ["ドナルド（きかんしゃトーマス）", "きかんしゃトーマスのドナルド", "どなるど（きかんしゃとーます）", "Donald the Scottish Engine"];
 export function ttdonaldCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "スコットランドの双子機関車", classId: "monster", elementId: "metal", subElementId: "ice", hp: 266, atk: 37, spd: 27, form: "golem", species: "ttdonald", skin: "#c0c8d4", hair: "#23232e", primary: "#23232e", secondary: "#d92b3a", accent: "#7fd4e8", s1: ["ドナルドの雪かき", 218, "metal"], d1: "雪かきの勢いで敵1体を近距離から吹き飛ばす。20%の確率で相手を凍結状態にする。", s2: ["高原の汽笛", 156, "wind"], d2: "高原に響く汽笛で敵全体を遠距離から震わせる。20%の確率で相手を恐怖状態にする。", ab: ["ドナルドの巨躯", "被ダメが20%減る。定時運行：HPが満タンの間、与えるダメージが15%上がる。"] });
+  return extraFixedCard(name, { epithet: "スコットランドの双子機関車", classId: "monster", elementId: "metal", subElementId: "ice", hp: 266, atk: 37, spd: 27, form: "golem", species: "ttdonald", skin: "#c0c8d4", hair: "#23232e", primary: "#23232e", secondary: "#d92b3a", accent: "#7fd4e8", s1: ["ドナルドの雪かき", 218, "metal"], d1: "雪かきの勢いで敵1体を近距離から吹き飛ばす。20%の確率で相手を凍結状態にする。", s2: ["高原の汽笛", 156, "wind"], d2: "高原に響く汽笛で敵全体を遠距離から震わせる。20%の確率で相手を恐怖状態にする。", ab: ["ドナルドの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。定時運行：HPが満タンの間、与えるダメージが15%上がる。"] });
 }
 export const TTDOUGLAS_NAMES = ["ダグラス（きかんしゃトーマス）", "きかんしゃトーマスのダグラス", "だぐらす（きかんしゃとーます）", "Douglas the Scottish Engine"];
 export function ttdouglasCard(name: string): GeneratedCard {
@@ -89,7 +89,7 @@ export function cgwisemanCard(name: string): GeneratedCard {
 }
 export const CGPISGHETTI_NAMES = ["ピスゲッティさん", "ぴすげってぃさん", "ピスゲッティ", "ピスゲッティさん（おさるのジョージ）", "Chef Pisghetti"];
 export function cgpisghettiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "イタリア料理店のシェフ", classId: "hero", elementId: "flame", subElementId: "lovely", hp: 262, atk: 34, spd: 24, form: "humanoid", species: "cgpisghetti", skin: "#ffe0d0", hair: "#3a2a1a", primary: "#ffffff", secondary: "#c0272d", accent: "#3a9a4a", s1: ["ピスゲッティのパスタ", 166, "flame"], d1: "特製パスタで味方全体のHPを回復する。", s2: ["ピスゲッティのフライパン", 212, "metal"], d2: "熱いフライパンで敵1体を近距離から叩く。20%の確率で相手をやけど状態にする。", ab: ["ピスゲッティの巨躯", "被ダメが20%減る。好奇心：HPが減るほど与えるダメージが上がる（最大30%）。"] });
+  return extraFixedCard(name, { epithet: "イタリア料理店のシェフ", classId: "hero", elementId: "flame", subElementId: "lovely", hp: 262, atk: 34, spd: 24, form: "humanoid", species: "cgpisghetti", skin: "#ffe0d0", hair: "#3a2a1a", primary: "#ffffff", secondary: "#c0272d", accent: "#3a9a4a", s1: ["ピスゲッティのパスタ", 166, "flame"], d1: "特製パスタで味方全体のHPを回復する。", s2: ["ピスゲッティのフライパン", 212, "metal"], d2: "熱いフライパンで敵1体を近距離から叩く。20%の確率で相手をやけど状態にする。", ab: ["ピスゲッティの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。好奇心：HPが減るほど与えるダメージが上がる（最大30%）。"] });
 }
 export const CGGNOCCHI_NAMES = ["ニョッキ（おさるのジョージ）", "ニョッキ", "にょっき", "おさるのジョージのニョッキ", "Gnocchi the Cat"];
 export function cggnocchiCard(name: string): GeneratedCard {

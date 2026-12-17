@@ -63,7 +63,7 @@ export function utSnowdrakeCard(name: string): GeneratedCard {
 }
 export const UTRG01_NAMES = ["ロイヤル・ガード1号", "ろいやる・がーどいちごう", "ロイヤルガード1号", "ろいやるがーどいちごう", "Royal Guard 01", "RG01", "ロイヤル・ガード", "ろいやる・がーど", "ロイヤルガード", "ろいやるがーど", "Royal Guard"];
 export function utRg01Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "兎耳の王立騎士", classId: "knight", elementId: "metal", subElementId: "battle", hp: 280, atk: 37, spd: 30, form: "humanoid", species: "utrg01", skin: "#ffffff", hair: "#8a8a9a", primary: "#3a3f4a", secondary: "#23232e", accent: "#c8ccd8", s1: ["王立騎士の槍", 252, "metal"], d1: "王立騎士の槍で敵1体を近距離から突く。25%の確率で相手を恐怖状態にする。", s2: ["守護の号令", 0, "battle"], d2: "守護の号令で味方全体のこうげきを1段階アップさせる。", ab: ["ロイヤルガード1号の巨躯", "被ダメが20%減る。"] });
+  return extraFixedCard(name, { epithet: "兎耳の王立騎士", classId: "knight", elementId: "metal", subElementId: "battle", hp: 280, atk: 37, spd: 30, form: "humanoid", species: "utrg01", skin: "#ffffff", hair: "#8a8a9a", primary: "#3a3f4a", secondary: "#23232e", accent: "#c8ccd8", s1: ["王立騎士の槍", 252, "metal"], d1: "王立騎士の槍で敵1体を近距離から突く。25%の確率で相手を恐怖状態にする。", s2: ["守護の号令", 0, "battle"], d2: "守護の号令で味方全体のこうげきを1段階アップさせる。", ab: ["ロイヤルガード1号の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const UTRG02_NAMES = ["ロイヤル・ガード2号", "ろいやる・がーどにごう", "ロイヤルガード2号", "ろいやるがーどにごう", "Royal Guard 02", "RG02"];
 export function utRg02Card(name: string): GeneratedCard {
@@ -75,7 +75,7 @@ export function utGlydeCard(name: string): GeneratedCard {
 }
 export const UTGREATERDOG_NAMES = ["グレータードッグ", "ぐれーたーどっぐ", "Greater Dog"];
 export function utGreaterDogCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "鎧の大きな犬", classId: "knight", elementId: "battle", subElementId: "normal", hp: 286, atk: 39, spd: 31, form: "beast", species: "utgreaterdog", skin: "#ffffff", hair: "#ffffff", primary: "#c8ccd8", secondary: "#8a8a9a", accent: "#3e9be8", s1: ["グレータードッグの槍", 272, "battle"], d1: "大きな槍で敵1体を近距離から突く。25%の確率で相手を恐怖状態にする。", s2: ["グレータードッグの突進", 180, "normal"], d2: "グレータードッグの突進で敵全体へ近距離から体当たりする。20%の確率で相手を混乱状態にする。", ab: ["グレータードッグの巨躯", "被ダメが20%減る。"] });
+  return extraFixedCard(name, { epithet: "鎧の大きな犬", classId: "knight", elementId: "battle", subElementId: "normal", hp: 286, atk: 39, spd: 31, form: "beast", species: "utgreaterdog", skin: "#ffffff", hair: "#ffffff", primary: "#c8ccd8", secondary: "#8a8a9a", accent: "#3e9be8", s1: ["グレータードッグの槍", 272, "battle"], d1: "大きな槍で敵1体を近距離から突く。25%の確率で相手を恐怖状態にする。", s2: ["グレータードッグの突進", 180, "normal"], d2: "グレータードッグの突進で敵全体へ近距離から体当たりする。20%の確率で相手を混乱状態にする。", ab: ["グレータードッグの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const UTLESSERDOG_NAMES = ["レッサードッグ", "れっさーどっぐ", "Lesser Dog"];
 export function utLesserDogCard(name: string): GeneratedCard {

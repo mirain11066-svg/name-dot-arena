@@ -17,7 +17,7 @@ import type { GeneratedCard } from "../card-core";
 // いる間与ダメージ+15%、battle.tsx byHeartMult）。
 export const MHZORAH_NAMES = ["ゾラ・マグダラオス", "ゾラマグダラオス", "ぞら・まぐだらおす", "ぞらまぐだらおす", "ゾラ・マグダラオス（モンスターハンター）", "Zorah Magdaros"];
 export function mhzorahCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "熔山龍", classId: "monster", elementId: "earth", subElementId: "flame", hp: 296, atk: 39, spd: 20, form: "dragon", species: "mhzorah", skin: "#3a3a4a", hair: "#c0272d", primary: "#3a3a4a", secondary: "#23232e", accent: "#ff5a2a", s1: ["熔山龍の体当たり", 260, "earth"], d1: "山のような巨体で敵1体を近距離から押し潰す。20%の確率で相手をやけど状態にする。", s2: ["排熱器官の噴火", 170, "flame"], d2: "排熱器官を噴火させて敵全体を遠距離から焼く。20%の確率で相手をやけど状態にする。", ab: ["ゾラの巨躯", "被ダメが20%減る。古龍の咆哮：HPが半分以下の間、与えるダメージが15%上がる。"] });
+  return extraFixedCard(name, { epithet: "熔山龍", classId: "monster", elementId: "earth", subElementId: "flame", hp: 296, atk: 39, spd: 20, form: "dragon", species: "mhzorah", skin: "#3a3a4a", hair: "#c0272d", primary: "#3a3a4a", secondary: "#23232e", accent: "#ff5a2a", s1: ["熔山龍の体当たり", 260, "earth"], d1: "山のような巨体で敵1体を近距離から押し潰す。20%の確率で相手をやけど状態にする。", s2: ["排熱器官の噴火", 170, "flame"], d2: "排熱器官を噴火させて敵全体を遠距離から焼く。20%の確率で相手をやけど状態にする。", ab: ["ゾラの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。古龍の咆哮：HPが半分以下の間、与えるダメージが15%上がる。"] });
 }
 export const MHSHARA_NAMES = ["アン・イシュワルダ", "アンイシュワルダ", "あん・いしゅわるだ", "あんいしゅわるだ", "アン・イシュワルダ（モンスターハンター）", "Shara Ishvalda"];
 export function mhsharaCard(name: string): GeneratedCard {
@@ -41,7 +41,7 @@ export function mhfrajangCard(name: string): GeneratedCard {
 }
 export const MHSEETHING_NAMES = ["紅蓮滾るバゼルギウス", "ぐれんたぎるばぜるぎうす", "紅蓮バゼルギウス", "Seething Bazelgeuse"];
 export function mhseethingCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "紅蓮の爆鱗竜", classId: "monster", elementId: "flame", subElementId: "wind", hp: 284, atk: 39, spd: 32, form: "dragon", species: "mhseething", skin: "#5a2a4a", hair: "#c0272d", primary: "#5a2a4a", secondary: "#23232e", accent: "#ff5a2a", s1: ["爆鱗の急降下", 250, "flame"], d1: "爆鱗を撒きながら敵1体へ近距離から急降下する。20%の確率で相手をやけど状態にする。", s2: ["紅蓮の爆鱗雨", 170, "flame"], d2: "爆鱗の雨で敵全体を遠距離から爆撃する。20%の確率で相手をやけど状態にする。", ab: ["紅蓮の巨躯", "被ダメが20%減る。古龍の咆哮：HPが半分以下の間、与えるダメージが15%上がる。"] });
+  return extraFixedCard(name, { epithet: "紅蓮の爆鱗竜", classId: "monster", elementId: "flame", subElementId: "wind", hp: 284, atk: 39, spd: 32, form: "dragon", species: "mhseething", skin: "#5a2a4a", hair: "#c0272d", primary: "#5a2a4a", secondary: "#23232e", accent: "#ff5a2a", s1: ["爆鱗の急降下", 250, "flame"], d1: "爆鱗を撒きながら敵1体へ近距離から急降下する。20%の確率で相手をやけど状態にする。", s2: ["紅蓮の爆鱗雨", 170, "flame"], d2: "爆鱗の雨で敵全体を遠距離から爆撃する。20%の確率で相手をやけど状態にする。", ab: ["紅蓮の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。古龍の咆哮：HPが半分以下の間、与えるダメージが15%上がる。"] });
 }
 export const MHSAVAGE_NAMES = ["怒り喰らうイビルジョー", "いかりくらういびるじょー", "怒りイビルジョー", "Savage Deviljho"];
 export function mhsavageCard(name: string): GeneratedCard {
@@ -73,7 +73,7 @@ export function kjmikiCard(name: string): GeneratedCard {
 }
 export const KJYOTA_NAMES = ["日野陽太", "ひのようた", "ヒノヨウタ", "日野陽太（氷の城壁）", "Yota Hino"];
 export function kjyotaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "穏やかな長身", classId: "hero", elementId: "brave", subElementId: "earth", hp: 266, atk: 36, spd: 28, form: "humanoid", species: "kjyota", skin: "#ffe0d0", hair: "#23232e", primary: "#2a4d9b", secondary: "#ffffff", accent: "#e8862a", s1: ["陽太のバスケシュート", 216, "brave"], d1: "長身からのシュートで敵1体を遠距離から打ち倒す。", s2: ["陽太の見守り", 0, "brave"], d2: "穏やかな見守りで味方全体のこうげきを1段階アップさせる。", ab: ["陽太の巨躯", "被ダメが20%減る。心の城壁：HPが半分以上の間、与えるダメージが10%上がる。"] });
+  return extraFixedCard(name, { epithet: "穏やかな長身", classId: "hero", elementId: "brave", subElementId: "earth", hp: 266, atk: 36, spd: 28, form: "humanoid", species: "kjyota", skin: "#ffe0d0", hair: "#23232e", primary: "#2a4d9b", secondary: "#ffffff", accent: "#e8862a", s1: ["陽太のバスケシュート", 216, "brave"], d1: "長身からのシュートで敵1体を遠距離から打ち倒す。", s2: ["陽太の見守り", 0, "brave"], d2: "穏やかな見守りで味方全体のこうげきを1段階アップさせる。", ab: ["陽太の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。心の城壁：HPが半分以上の間、与えるダメージが10%上がる。"] });
 }
 export const KJTSUKIKO_NAMES = ["霜島月子", "しもじまつきこ", "シモジマツキコ", "霜島月子（氷の城壁）", "Tsukiko Shimojima"];
 export function kjtsukikoCard(name: string): GeneratedCard {

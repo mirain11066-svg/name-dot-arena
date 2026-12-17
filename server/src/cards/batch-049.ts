@@ -36,7 +36,7 @@ export function bykanzakiCard(name: string): GeneratedCard {
 }
 export const BYOTA_NAMES = ["太田力", "おおたちから", "オオタチカラ", "太田力（僕の心のヤバイやつ）", "Chikara Ota"];
 export function byotaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "力持ちのクラスメイト", classId: "hero", elementId: "earth", subElementId: "battle", hp: 270, atk: 37, spd: 26, form: "humanoid", species: "byota", skin: "#ffe0d0", hair: "#101018", primary: "#ffffff", secondary: "#2a4d9b", accent: "#e8862a", s1: ["太田の力仕事", 228, "earth"], d1: "力仕事の勢いで敵1体を近距離から押し倒す。", s2: ["太田の地団駄", 150, "earth"], d2: "地団駄の振動で敵全体を遠距離から揺らす。20%の確率で相手を麻痺状態にする。", ab: ["太田の巨躯", "被ダメが20%減る。図書室の距離：ダメージを受けている間、与えるダメージが15%上がる。"] });
+  return extraFixedCard(name, { epithet: "力持ちのクラスメイト", classId: "hero", elementId: "earth", subElementId: "battle", hp: 270, atk: 37, spd: 26, form: "humanoid", species: "byota", skin: "#ffe0d0", hair: "#101018", primary: "#ffffff", secondary: "#2a4d9b", accent: "#e8862a", s1: ["太田の力仕事", 228, "earth"], d1: "力仕事の勢いで敵1体を近距離から押し倒す。", s2: ["太田の地団駄", 150, "earth"], d2: "地団駄の振動で敵全体を遠距離から揺らす。20%の確率で相手を麻痺状態にする。", ab: ["太田の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。図書室の距離：ダメージを受けている間、与えるダメージが15%上がる。"] });
 }
 export const BYHARA_NAMES = ["原穂乃香", "はらほのか", "ハラホノカ", "原穂乃香（僕の心のヤバイやつ）", "Honoka Hara"];
 export function byharaCard(name: string): GeneratedCard {

@@ -17,7 +17,7 @@ export function twtreinCard(name: string): GeneratedCard {
 }
 export const TWVARGAS_NAMES = ["アシュトン・バルガス", "アシュトンバルガス", "あしゅとん・ばるがす", "あしゅとんばるがす", "アシュトン・バルガス（ツイステッドワンダーランド）", "ツイステッドワンダーランドのアシュトン・バルガス", "ツイステのアシュトン・バルガス", "ツイステのアシュトンバルガス", "バルガス先生", "Ashton Vargas"];
 export function twvargasCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "筋肉こそ魔法", classId: "hero", elementId: "battle", subElementId: "earth", hp: 278, atk: 40, spd: 36, form: "humanoid", species: "twvargas", skin: "#ffe0d0", hair: "#5a4028", primary: "#d92b3a", secondary: "#23232e", accent: "#f4c92f", s1: ["バルガスの筋肉拳", 250, "battle"], d1: "鍛え抜いた筋肉の拳で敵1体を近距離から打つ。", s2: ["バルガスの飛行術嵐", 188, "earth"], d2: "箒の飛行術の嵐で敵全体を遠距離から薙ぎ払う。", ab: ["バルガスの巨躯", "被ダメが20%減る。ツイステの共鳴：自分以外のツイステッドワンダーランドの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "筋肉こそ魔法", classId: "hero", elementId: "battle", subElementId: "earth", hp: 278, atk: 40, spd: 36, form: "humanoid", species: "twvargas", skin: "#ffe0d0", hair: "#5a4028", primary: "#d92b3a", secondary: "#23232e", accent: "#f4c92f", s1: ["バルガスの筋肉拳", 250, "battle"], d1: "鍛え抜いた筋肉の拳で敵1体を近距離から打つ。", s2: ["バルガスの飛行術嵐", 188, "earth"], d2: "箒の飛行術の嵐で敵全体を遠距離から薙ぎ払う。", ab: ["バルガスの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。ツイステの共鳴：自分以外のツイステッドワンダーランドの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const TWSAM_NAMES = ["サム（ツイステッドワンダーランド）", "サム（ツイステ）", "ツイステッドワンダーランドのサム", "ツイステのサム", "さむ（ついすて）", "Mr.サム", "ミスターサム", "Sam (Twisted Wonderland)"];
 export function twsamCard(name: string): GeneratedCard {
@@ -81,7 +81,7 @@ export function pmpacmomCard(name: string): GeneratedCard {
 }
 export const PMTOCMAN_NAMES = ["トックマン", "とっくまん", "トックマン（パックマンシリーズ）", "パックマンシリーズのトックマン", "Toc-Man"];
 export function pmtocmanCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "鋼鉄の偽パックマン", classId: "monster", elementId: "metal", subElementId: "dark", hp: 280, atk: 40, spd: 33, form: "robot", species: "pmtocman", skin: "#c9a227", hair: "#c9a227", primary: "#c9a227", secondary: "#5a5a72", accent: "#d92b3a", s1: ["トックマンの鋼鉄顎", 252, "metal"], d1: "鋼鉄の顎で敵1体を近距離から噛み砕く。使用後は1ターン休む。", s2: ["トックマンのミサイル嵐", 190, "dark"], d2: "ミサイルの嵐で敵全体を遠距離から打つ。20%の確率で相手をやけど状態にする。", ab: ["トックマンの巨躯", "被ダメが20%減る。パックの共鳴：自分以外のパックマンシリーズの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "鋼鉄の偽パックマン", classId: "monster", elementId: "metal", subElementId: "dark", hp: 280, atk: 40, spd: 33, form: "robot", species: "pmtocman", skin: "#c9a227", hair: "#c9a227", primary: "#c9a227", secondary: "#5a5a72", accent: "#d92b3a", s1: ["トックマンの鋼鉄顎", 252, "metal"], d1: "鋼鉄の顎で敵1体を近距離から噛み砕く。使用後は1ターン休む。", s2: ["トックマンのミサイル嵐", 190, "dark"], d2: "ミサイルの嵐で敵全体を遠距離から打つ。20%の確率で相手をやけど状態にする。", ab: ["トックマンの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。パックの共鳴：自分以外のパックマンシリーズの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const PMGALAXIAN_NAMES = ["ギャラクシアン", "ぎゃらくしあん", "ギャラクシアン（パックマンシリーズ）", "パックマンシリーズのギャラクシアン", "Galaxian"];
 export function pmgalaxianCard(name: string): GeneratedCard {

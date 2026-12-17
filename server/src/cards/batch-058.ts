@@ -16,7 +16,7 @@ import type { GeneratedCard } from "../card-core";
 // skShinobiMult / sptInkMult）。
 export const SKHIBULL_NAMES = ["火牛", "ひうし", "ヒウシ", "火牛（SEKIRO）", "SEKIROの火牛", "Blazing Bull"];
 export function skhibullCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "葦名城の火牛", classId: "monster", elementId: "flame", subElementId: "earth", hp: 274, atk: 40, spd: 30, form: "beast", species: "skhibull", skin: "#3a2a2a", hair: "#23232e", primary: "#23232e", secondary: "#c9a227", accent: "#f4532a", s1: ["火牛の炎突進", 246, "flame"], d1: "燃える角で敵1体を近距離から突き上げる。使用後は1ターン休む。20%の確率で相手をやけど状態にする。", s2: ["火牛の藁炎", 186, "earth"], d2: "燃える藁を振り回して敵全体を近距離から薙ぎ払う。", ab: ["火牛の巨躯", "被ダメが20%減る。忍びの覚悟：HPが半分以下の間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "葦名城の火牛", classId: "monster", elementId: "flame", subElementId: "earth", hp: 274, atk: 40, spd: 30, form: "beast", species: "skhibull", skin: "#3a2a2a", hair: "#23232e", primary: "#23232e", secondary: "#c9a227", accent: "#f4532a", s1: ["火牛の炎突進", 246, "flame"], d1: "燃える角で敵1体を近距離から突き上げる。使用後は1ターン休む。20%の確率で相手をやけど状態にする。", s2: ["火牛の藁炎", 186, "earth"], d2: "燃える藁を振り回して敵全体を近距離から薙ぎ払う。", ab: ["火牛の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。忍びの覚悟：HPが半分以下の間、与えるダメージが12%上がる。"] });
 }
 export const SKJUZOU_NAMES = ["うわばみの重蔵", "うわばみのじゅうぞう", "ウワバミノジュウゾウ", "重蔵", "じゅうぞう", "うわばみの重蔵（SEKIRO）", "SEKIROのうわばみの重蔵", "Juzou the Drunkard"];
 export function skjuzouCard(name: string): GeneratedCard {
@@ -32,7 +32,7 @@ export function skshichihonCard(name: string): GeneratedCard {
 }
 export const SKKATCHU_NAMES = ["甲冑武者", "かっちゅうむしゃ", "カッチュウムシャ", "甲冑武者（SEKIRO）", "SEKIROの甲冑武者", "Armoured Warrior"];
 export function skkatchuCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "西洋甲冑の武者", classId: "knight", elementId: "metal", subElementId: "battle", hp: 274, atk: 38, spd: 22, form: "humanoid", species: "skkatchu", skin: "#ffe0d0", hair: "#6d4c41", primary: "#8a94a8", secondary: "#5a5a72", accent: "#d92b3a", s1: ["甲冑武者の大剣", 240, "metal"], d1: "大剣で敵1体を近距離から叩き斬る。", s2: ["甲冑武者の睨み", 0, "battle"], d2: "甲冑越しの睨みで敵全体のこうげきを1段階低下させる。", ab: ["甲冑武者の巨躯", "被ダメが20%減る。忍びの覚悟：HPが半分以下の間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "西洋甲冑の武者", classId: "knight", elementId: "metal", subElementId: "battle", hp: 274, atk: 38, spd: 22, form: "humanoid", species: "skkatchu", skin: "#ffe0d0", hair: "#6d4c41", primary: "#8a94a8", secondary: "#5a5a72", accent: "#d92b3a", s1: ["甲冑武者の大剣", 240, "metal"], d1: "大剣で敵1体を近距離から叩き斬る。", s2: ["甲冑武者の睨み", 0, "battle"], d2: "甲冑越しの睨みで敵全体のこうげきを1段階低下させる。", ab: ["甲冑武者の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。忍びの覚悟：HPが半分以下の間、与えるダメージが12%上がる。"] });
 }
 export const SKDOJUN_NAMES = ["道順", "どうじゅん", "ドウジュン", "道順（SEKIRO）", "SEKIROの道順", "Doujun"];
 export function skdojunCard(name: string): GeneratedCard {
@@ -72,7 +72,7 @@ export function sptutsuhoCard(name: string): GeneratedCard {
 }
 export const SPTMANTARO_NAMES = ["マンタロー", "まんたろー", "マンタロー（スプラトゥーン）", "スプラトゥーンのマンタロー", "Big Man"];
 export function sptmantaroCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "すりみ連合のマンタ", classId: "monster", elementId: "water", subElementId: "earth", hp: 272, atk: 38, spd: 28, form: "beast", species: "sptmantaro", skin: "#8a94a8", hair: "#5a5a72", primary: "#8a94a8", secondary: "#ffffff", accent: "#d92b3a", s1: ["マンタローのマンタ突進", 242, "water"], d1: "マンタ突進で敵1体を近距離から吹き飛ばす。", s2: ["マンタローの波乗り", 184, "water"], d2: "波乗りで敵全体を遠距離から打つ。", ab: ["マンタローの巨躯", "被ダメが20%減る。インクの勢い：HPが半分以下の間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "すりみ連合のマンタ", classId: "monster", elementId: "water", subElementId: "earth", hp: 272, atk: 38, spd: 28, form: "beast", species: "sptmantaro", skin: "#8a94a8", hair: "#5a5a72", primary: "#8a94a8", secondary: "#ffffff", accent: "#d92b3a", s1: ["マンタローのマンタ突進", 242, "water"], d1: "マンタ突進で敵1体を近距離から吹き飛ばす。", s2: ["マンタローの波乗り", 184, "water"], d2: "波乗りで敵全体を遠距離から打つ。", ab: ["マンタローの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。インクの勢い：HPが半分以下の間、与えるダメージが12%上がる。"] });
 }
 export const SPTJUDGE_NAMES = ["ジャッジくん", "じゃっじくん", "ジャッジくん（スプラトゥーン）", "スプラトゥーンのジャッジくん", "Judd"];
 export function sptjudgeCard(name: string): GeneratedCard {

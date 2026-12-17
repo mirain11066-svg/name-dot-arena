@@ -29,7 +29,7 @@ export function cgbillCard(name: string): GeneratedCard {
 }
 export const CGHUNDLEY_NAMES = ["ハンドリー", "はんどりー", "ハンドリー（おさるのジョージ）", "おさるのジョージのハンドリー", "Hundley"];
 export function cghundleyCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ロビーの番犬", classId: "monster", elementId: "normal", subElementId: "lovely", hp: 248, atk: 33, spd: 30, form: "beast", species: "cghundley", skin: "#d98a4a", hair: "#b06a2a", primary: "#d98a4a", secondary: "#c0272d", accent: "#f4c92f", s1: ["ハンドリーの噛みつき", 188, "normal"], d1: "番犬の噛みつきで敵1体を近距離から追い払う。20%の確率で相手を恐怖状態にする。", s2: ["ロビーの見張り", 0, "lovely"], d2: "凛とした見張りで敵全体のすばやさを1段階低下させる。", ab: ["ハンドリーの品格", "被ダメが20%減る。好奇心：HPが減るほど与えるダメージが上がる（最大30%）。"] });
+  return extraFixedCard(name, { epithet: "ロビーの番犬", classId: "monster", elementId: "normal", subElementId: "lovely", hp: 248, atk: 33, spd: 30, form: "beast", species: "cghundley", skin: "#d98a4a", hair: "#b06a2a", primary: "#d98a4a", secondary: "#c0272d", accent: "#f4c92f", s1: ["ハンドリーの噛みつき", 188, "normal"], d1: "番犬の噛みつきで敵1体を近距離から追い払う。20%の確率で相手を恐怖状態にする。", s2: ["ロビーの見張り", 0, "lovely"], d2: "凛とした見張りで敵全体のすばやさを1段階低下させる。", ab: ["ハンドリーの品格", "ぼうぎょが上がって受けるダメージが20%減る。好奇心：HPが減るほど与えるダメージが上がる（最大30%）。"] });
 }
 export const CGMARGARET_NAMES = ["マーガレット（おさるのジョージ）", "おさるのジョージのマーガレット", "まーがれっと（おさるのじょーじ）", "マーガレットおばさん", "Aunt Margaret"];
 export function cgmargaretCard(name: string): GeneratedCard {
@@ -53,7 +53,7 @@ export function cgcharkieCard(name: string): GeneratedCard {
 }
 export const CGFLAMES_NAMES = ["フレイムス", "ふれいむす", "フレイムス（おさるのジョージ）", "おさるのジョージのフレイムス", "Flames (Curious George)"];
 export function cgflamesCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "勇敢な消防士", classId: "hero", elementId: "water", subElementId: "flame", hp: 260, atk: 36, spd: 30, form: "humanoid", species: "cgflames", skin: "#ffe0d0", hair: "#23232e", primary: "#f4c92f", secondary: "#d92b3a", accent: "#38bdf8", s1: ["フレイムスの放水", 220, "water"], d1: "強力な放水で敵1体を遠距離から吹き飛ばす。20%の確率で相手をやけど状態にする。", s2: ["フレイムスの消火泡", 156, "flame"], d2: "消火泡をまいて敵全体を遠距離から包む。", ab: ["フレイムスの巨躯", "被ダメが20%減る。好奇心：HPが減るほど与えるダメージが上がる（最大30%）。"] });
+  return extraFixedCard(name, { epithet: "勇敢な消防士", classId: "hero", elementId: "water", subElementId: "flame", hp: 260, atk: 36, spd: 30, form: "humanoid", species: "cgflames", skin: "#ffe0d0", hair: "#23232e", primary: "#f4c92f", secondary: "#d92b3a", accent: "#38bdf8", s1: ["フレイムスの放水", 220, "water"], d1: "強力な放水で敵1体を遠距離から吹き飛ばす。20%の確率で相手をやけど状態にする。", s2: ["フレイムスの消火泡", 156, "flame"], d2: "消火泡をまいて敵全体を遠距離から包む。", ab: ["フレイムスの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。好奇心：HPが減るほど与えるダメージが上がる（最大30%）。"] });
 }
 export const CGPEPPERONI_NAMES = ["ペパロニ", "ぺぱろに", "ペパロニ（おさるのジョージ）", "おさるのジョージのペパロニ", "Pepperoni (Curious George)"];
 export function cgpepperoniCard(name: string): GeneratedCard {
@@ -85,7 +85,7 @@ export function bnshirabeCard(name: string): GeneratedCard {
 }
 export const BNOJI_NAMES = ["おじちゃん", "おじちゃん（ぼくのなつやすみ）", "ぼくのなつやすみのおじちゃん"];
 export function bnojiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "陶芸のおじちゃん", classId: "hero", elementId: "earth", subElementId: "battle", hp: 268, atk: 38, spd: 26, form: "humanoid", species: "bnoji", skin: "#f2c79b", hair: "#23232e", primary: "#2a5ab0", secondary: "#5a3a2a", accent: "#e8862a", s1: ["おじちゃんの陶芸", 224, "earth"], d1: "陶芸の腕前で敵1体を近距離から打ち倒す。", s2: ["おじちゃんのろくろ", 0, "earth"], d2: "ろくろの圧で敵1体のすばやさを1段階低下させる。", ab: ["おじちゃんの巨躯", "被ダメが20%減る。夏休みの思い出：HPが80%以上の間、与えるダメージが15%上がる。"] });
+  return extraFixedCard(name, { epithet: "陶芸のおじちゃん", classId: "hero", elementId: "earth", subElementId: "battle", hp: 268, atk: 38, spd: 26, form: "humanoid", species: "bnoji", skin: "#f2c79b", hair: "#23232e", primary: "#2a5ab0", secondary: "#5a3a2a", accent: "#e8862a", s1: ["おじちゃんの陶芸", 224, "earth"], d1: "陶芸の腕前で敵1体を近距離から打ち倒す。", s2: ["おじちゃんのろくろ", 0, "earth"], d2: "ろくろの圧で敵1体のすばやさを1段階低下させる。", ab: ["おじちゃんの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。夏休みの思い出：HPが80%以上の間、与えるダメージが15%上がる。"] });
 }
 export const BNOBA_NAMES = ["おばちゃん", "おばちゃん（ぼくのなつやすみ）", "ぼくのなつやすみのおばちゃん"];
 export function bnobaCard(name: string): GeneratedCard {

@@ -35,7 +35,7 @@ export function kokYanagiCard(name: string): GeneratedCard {
 }
 export const KOKOTAKE_NAMES = ["大嶽重弘", "おおたけしげひろ", "オオタケシゲヒロ"];
 export function kokOtakeCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "鋼のボディの巨漢", classId: "knight", elementId: "battle", subElementId: "earth", hp: 310, atk: 40, spd: 28, form: "humanoid", species: "kokotake", skin: "#f2c79b", hair: "#23232e", primary: "#1a6d5a", secondary: "#23232e", accent: "#f4c92f", s1: ["大嶽の鉄拳", 270, "battle"], d1: "巨漢の鉄拳で敵1体を近距離から殴り倒す。25%の確率で相手を混乱状態にする。使用後は1ターン休む。", s2: ["大嶽の地響き", 175, "earth"], d2: "地響きの踏みつけで敵全体を近距離から震わせる。20%の確率で相手を恐怖状態にする。", ab: ["鋼の巨躯", "被ダメが20%減る。"] });
+  return extraFixedCard(name, { epithet: "鋼のボディの巨漢", classId: "knight", elementId: "battle", subElementId: "earth", hp: 310, atk: 40, spd: 28, form: "humanoid", species: "kokotake", skin: "#f2c79b", hair: "#23232e", primary: "#1a6d5a", secondary: "#23232e", accent: "#f4c92f", s1: ["大嶽の鉄拳", 270, "battle"], d1: "巨漢の鉄拳で敵1体を近距離から殴り倒す。25%の確率で相手を混乱状態にする。使用後は1ターン休む。", s2: ["大嶽の地響き", 175, "earth"], d2: "地響きの踏みつけで敵全体を近距離から震わせる。20%の確率で相手を恐怖状態にする。", ab: ["鋼の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const KOKKOYAMA_NAMES = ["小山太郎", "こやまたろう", "コヤマタロウ"];
 export function kokKoyamaCard(name: string): GeneratedCard {
@@ -75,7 +75,7 @@ export function stsMerchantCard(name: string): GeneratedCard {
 }
 export const STSSMITH_NAMES = ["スミス（Slay the Spire）", "すみす（Slay the Spire）", "尖塔のスミス", "Smith"];
 export function stsSmithCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "焚き火の鍛冶", classId: "knight", elementId: "metal", subElementId: "flame", hp: 265, atk: 36, spd: 28, form: "humanoid", species: "stssmith", skin: "#f2c79b", hair: "#6d4c41", primary: "#6d4c41", secondary: "#23232e", accent: "#e07b2a", s1: ["鍛冶の一撃", 250, "metal"], d1: "鍛冶ハンマーで敵1体を近距離から打つ。25%の確率で相手をやけど状態にする。", s2: ["強化の火花", 0, "flame"], d2: "武器を鍛え直し、味方全体のこうげきを1段階アップさせる。", ab: ["鍛冶の巨躯", "被ダメが20%減る。"] });
+  return extraFixedCard(name, { epithet: "焚き火の鍛冶", classId: "knight", elementId: "metal", subElementId: "flame", hp: 265, atk: 36, spd: 28, form: "humanoid", species: "stssmith", skin: "#f2c79b", hair: "#6d4c41", primary: "#6d4c41", secondary: "#23232e", accent: "#e07b2a", s1: ["鍛冶の一撃", 250, "metal"], d1: "鍛冶ハンマーで敵1体を近距離から打つ。25%の確率で相手をやけど状態にする。", s2: ["強化の火花", 0, "flame"], d2: "武器を鍛え直し、味方全体のこうげきを1段階アップさせる。", ab: ["鍛冶の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const STSCULTIST_NAMES = ["狂信者", "きょうしんじゃ", "キョウシンジャ", "Cultist"];
 export function stsCultistCard(name: string): GeneratedCard {
@@ -87,7 +87,7 @@ export function stsReaperCard(name: string): GeneratedCard {
 }
 export const STSSENTRY_NAMES = ["セントリー", "せんとりー", "Sentry"];
 export function stsSentryCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "真鍮の番人", classId: "knight", elementId: "metal", subElementId: "earth", hp: 300, atk: 37, spd: 26, form: "humanoid", species: "stssentry", skin: "#f4c92f", hair: "#a9744f", primary: "#a9744f", secondary: "#26355e", accent: "#7cc7ff", s1: ["セントリーの重撃", 255, "metal"], d1: "真鍮の腕の重撃で敵1体を近距離から打つ。25%の確率で相手を麻痺状態にする。", s2: ["セントリーの砲撃", 170, "flame"], d2: "エネルギー砲で敵全体を遠距離から焼く。20%の確率で相手をやけど状態にする。", ab: ["セントリーの装甲", "被ダメが20%減る。"] });
+  return extraFixedCard(name, { epithet: "真鍮の番人", classId: "knight", elementId: "metal", subElementId: "earth", hp: 300, atk: 37, spd: 26, form: "humanoid", species: "stssentry", skin: "#f4c92f", hair: "#a9744f", primary: "#a9744f", secondary: "#26355e", accent: "#7cc7ff", s1: ["セントリーの重撃", 255, "metal"], d1: "真鍮の腕の重撃で敵1体を近距離から打つ。25%の確率で相手を麻痺状態にする。", s2: ["セントリーの砲撃", 170, "flame"], d2: "エネルギー砲で敵全体を遠距離から焼く。20%の確率で相手をやけど状態にする。", ab: ["セントリーの装甲", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const BATCH26_CARDS: [string[], (name: string) => GeneratedCard][] = [
   [KOKSAGAWA_NAMES, kokSagawaCard], [KOKTOMOMI_NAMES, kokTomomiCard],

@@ -80,7 +80,7 @@ export function snnoahCard(name: string): GeneratedCard {
 }
 export const SNDYLAN_NAMES = ["ディラン", "でぃらん", "ディラン", "ディラン（白猫プロジェクト）", "白猫プロジェクトのディラン", "Dylan (Shironeko Project)"];
 export function sndylanCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "紫衣の双武器使い", classId: "knight", elementId: "dark", subElementId: "psycho", hp: 276, atk: 40, spd: 30, form: "humanoid", species: "sndylan", skin: "#ffe8e0", hair: "#3a2a1a", primary: "#5e2a8a", secondary: "#ffffff", accent: "#b39ddb", s1: ["ディランの双武器", 242, "dark"], d1: "双武器の連撃で敵1体を近距離から斬り刻む。20%の確率で相手を呪い状態にする。使用後は1ターン休む。", s2: ["紫衣の威圧", 0, "psycho"], d2: "紫衣の威圧で敵全体のこうげきを1段階低下させる。", ab: ["ディランの巨躯", "被ダメが20%減る。ルーン共鳴：HPが半分以上の間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "紫衣の双武器使い", classId: "knight", elementId: "dark", subElementId: "psycho", hp: 276, atk: 40, spd: 30, form: "humanoid", species: "sndylan", skin: "#ffe8e0", hair: "#3a2a1a", primary: "#5e2a8a", secondary: "#ffffff", accent: "#b39ddb", s1: ["ディランの双武器", 242, "dark"], d1: "双武器の連撃で敵1体を近距離から斬り刻む。20%の確率で相手を呪い状態にする。使用後は1ターン休む。", s2: ["紫衣の威圧", 0, "psycho"], d2: "紫衣の威圧で敵全体のこうげきを1段階低下させる。", ab: ["ディランの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。ルーン共鳴：HPが半分以上の間、与えるダメージが12%上がる。"] });
 }
 export const SNYONA_NAMES = ["ヨナ（白猫プロジェクト）", "白猫プロジェクトのヨナ", "しろねこぷろじぇくとのよな", "白猫ヨナ", "Yona (Shironeko Project)"];
 export function snyonaCard(name: string): GeneratedCard {

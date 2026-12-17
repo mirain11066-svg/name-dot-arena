@@ -40,7 +40,7 @@ export function zzNekomataCard(name: string): GeneratedCard {
 }
 export const ZZBEN_NAMES = ["ベン・ビガー", "べん・びがー", "ベンビガー", "べんびがー", "Ben Bigger"];
 export function zzBenCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "白祇重工の熊", classId: "hero", elementId: "earth", subElementId: "battle", hp: 292, atk: 38, spd: 20, form: "beast", species: "zzben", skin: "#8a5a3a", hair: "#5d4037", primary: "#ffffff", secondary: "#e8862a", accent: "#23232e", s1: ["杭打ちの重撃", 262, "earth"], d1: "杭打ち機の重撃で敵1体を近距離から打ち込む。25%の確率で相手を恐怖状態にする。", s2: ["杭の衝撃", 168, "earth"], d2: "杭の衝撃波で敵全体を近距離から震わせる。20%の確率で相手を麻痺状態にする。", ab: ["ベンの巨躯", "被ダメが20%減る。"] });
+  return extraFixedCard(name, { epithet: "白祇重工の熊", classId: "hero", elementId: "earth", subElementId: "battle", hp: 292, atk: 38, spd: 20, form: "beast", species: "zzben", skin: "#8a5a3a", hair: "#5d4037", primary: "#ffffff", secondary: "#e8862a", accent: "#23232e", s1: ["杭打ちの重撃", 262, "earth"], d1: "杭打ち機の重撃で敵1体を近距離から打ち込む。25%の確率で相手を恐怖状態にする。", s2: ["杭の衝撃", 168, "earth"], d2: "杭の衝撃波で敵全体を近距離から震わせる。20%の確率で相手を麻痺状態にする。", ab: ["ベンの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const ZZKOLEDA_NAMES = ["クレタ・ベロボーグ", "くれた・べろぼーぐ", "クレタベロボーグ", "くれたべろぼーぐ", "Koleda Belobog", "クレタ", "くれた"];
 export function zzKoledaCard(name: string): GeneratedCard {
@@ -72,7 +72,7 @@ export function zzMiyabiCard(name: string): GeneratedCard {
 }
 export const ZZSOUKAKU_NAMES = ["蒼角", "そうかく", "ソウカク", "Soukaku"];
 export function zzSoukakuCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "対ホロウ6課の鬼", classId: "hero", elementId: "ice", subElementId: "wind", hp: 266, atk: 35, spd: 28, form: "humanoid", species: "zzsoukaku", skin: "#a8d8f0", hair: "#ffffff", primary: "#0f766e", secondary: "#ffffff", accent: "#e8862a", s1: ["氷の旗槍", 228, "ice"], d1: "氷の旗槍を投げて敵1体を遠距離から貫く。25%の確率で相手を凍結状態にする。", s2: ["蒼角のおにぎり分け", 180, "lovely"], d2: "おにぎりを分け合って味方全体のHPを回復する。", ab: ["蒼角の巨躯", "被ダメが20%減る。"] });
+  return extraFixedCard(name, { epithet: "対ホロウ6課の鬼", classId: "hero", elementId: "ice", subElementId: "wind", hp: 266, atk: 35, spd: 28, form: "humanoid", species: "zzsoukaku", skin: "#a8d8f0", hair: "#ffffff", primary: "#0f766e", secondary: "#ffffff", accent: "#e8862a", s1: ["氷の旗槍", 228, "ice"], d1: "氷の旗槍を投げて敵1体を遠距離から貫く。25%の確率で相手を凍結状態にする。", s2: ["蒼角のおにぎり分け", 180, "lovely"], d2: "おにぎりを分け合って味方全体のHPを回復する。", ab: ["蒼角の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const ZZZHUYUAN_NAMES = ["朱鳶", "しゅえん", "シュエン", "Zhu Yuan"];
 export function zzZhuYuanCard(name: string): GeneratedCard {

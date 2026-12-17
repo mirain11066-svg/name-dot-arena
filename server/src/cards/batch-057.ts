@@ -24,7 +24,7 @@ export function sascheherazadeCard(name: string): GeneratedCard {
 }
 export const SARAOU_NAMES = ["ラオウ（シノアリス）", "らおう（しのありす）", "シノアリスのラオウ", "SINoALICEのラオウ", "Raou (SINoALICE)"];
 export function saraouCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "枯淡の少女", classId: "knight", elementId: "dark", subElementId: "earth", hp: 268, atk: 38, spd: 30, form: "humanoid", species: "saraou", skin: "#ffe0d0", hair: "#e8e8f0", primary: "#5a5a72", secondary: "#ffffff", accent: "#d92b3a", s1: ["ラオウの薙刀", 242, "earth"], d1: "薙刀で敵1体を近距離から切り裂く。使用後は1ターン休む。", s2: ["ラオウの枯れ葉散らし", 178, "wind"], d2: "枯れ葉を散らして敵全体を遠距離から打つ。", ab: ["ラオウの巨躯", "被ダメが20%減る。ライブラリの衝動：HPが半分以下の間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "枯淡の少女", classId: "knight", elementId: "dark", subElementId: "earth", hp: 268, atk: 38, spd: 30, form: "humanoid", species: "saraou", skin: "#ffe0d0", hair: "#e8e8f0", primary: "#5a5a72", secondary: "#ffffff", accent: "#d92b3a", s1: ["ラオウの薙刀", 242, "earth"], d1: "薙刀で敵1体を近距離から切り裂く。使用後は1ターン休む。", s2: ["ラオウの枯れ葉散らし", 178, "wind"], d2: "枯れ葉を散らして敵全体を遠距離から打つ。", ab: ["ラオウの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。ライブラリの衝動：HPが半分以下の間、与えるダメージが12%上がる。"] });
 }
 export const SAYOKUBOU_NAMES = ["ヨクボウ", "よくぼう", "ヨクボウ（シノアリス）", "シノアリスのヨクボウ", "SINoALICEのヨクボウ", "Yokubou (SINoALICE)"];
 export function sayokubouCard(name: string): GeneratedCard {
@@ -60,7 +60,7 @@ export function skemmaCard(name: string): GeneratedCard {
 }
 export const SKBUSSHI_NAMES = ["仏師", "ぶっし", "仏師（SEKIRO）", "SEKIROの仏師", "荒れ寺の仏師", "Sculptor (SEKIRO)"];
 export function skbusshiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "怒りの仏師", classId: "knight", elementId: "earth", subElementId: "flame", hp: 272, atk: 39, spd: 26, form: "humanoid", species: "skbusshi", skin: "#c98a5a", hair: "#23232e", primary: "#6d4c41", secondary: "#23232e", accent: "#f07f2e", s1: ["仏師の怒り彫り", 242, "flame"], d1: "怒りの鑿で敵1体を近距離から彫り抜く。使用後は1ターン休む。20%の確率で相手をやけど状態にする。", s2: ["仏師の守り刀", 0, "earth"], d2: "守り刀の心構えで味方全体のこうげきを1段階アップさせる。", ab: ["仏師の巨躯", "被ダメが20%減る。忍びの覚悟：HPが半分以下の間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "怒りの仏師", classId: "knight", elementId: "earth", subElementId: "flame", hp: 272, atk: 39, spd: 26, form: "humanoid", species: "skbusshi", skin: "#c98a5a", hair: "#23232e", primary: "#6d4c41", secondary: "#23232e", accent: "#f07f2e", s1: ["仏師の怒り彫り", 242, "flame"], d1: "怒りの鑿で敵1体を近距離から彫り抜く。使用後は1ターン休む。20%の確率で相手をやけど状態にする。", s2: ["仏師の守り刀", 0, "earth"], d2: "守り刀の心構えで味方全体のこうげきを1段階アップさせる。", ab: ["仏師の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。忍びの覚悟：HPが半分以下の間、与えるダメージが12%上がる。"] });
 }
 export const SKFUKURO_NAMES = ["梟（SEKIRO）", "ふくろう（せきろう）", "SEKIROの梟", "隻狼の梟", "義父", "ぎふ", "Owl (SEKIRO)"];
 export function skfukuroCard(name: string): GeneratedCard {
@@ -88,7 +88,7 @@ export function skmiyaCard(name: string): GeneratedCard {
 }
 export const SKSAKURA_NAMES = ["桜竜", "さくらりゅう", "桜竜（SEKIRO）", "SEKIROの桜竜", "Divine Dragon"];
 export function sksakuraCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "源の桜竜", classId: "monster", elementId: "dragon", subElementId: "light", hp: 272, atk: 39, spd: 30, form: "serpent", species: "sksakura", skin: "#f6e3ec", hair: "#f49ac1", primary: "#f6e3ec", secondary: "#3ecf5a", accent: "#f49ac1", s1: ["桜竜の七支刀", 248, "dragon"], d1: "七支刀で敵1体を近距離から切り裂く。使用後は1ターン休む。", s2: ["桜竜の桜吹雪", 188, "wind"], d2: "桜吹雪で敵全体を遠距離から打つ。", ab: ["桜竜の巨躯", "被ダメが20%減る。忍びの覚悟：HPが半分以下の間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "源の桜竜", classId: "monster", elementId: "dragon", subElementId: "light", hp: 272, atk: 39, spd: 30, form: "serpent", species: "sksakura", skin: "#f6e3ec", hair: "#f49ac1", primary: "#f6e3ec", secondary: "#3ecf5a", accent: "#f49ac1", s1: ["桜竜の七支刀", 248, "dragon"], d1: "七支刀で敵1体を近距離から切り裂く。使用後は1ターン休む。", s2: ["桜竜の桜吹雪", 188, "wind"], d2: "桜吹雪で敵全体を遠距離から打つ。", ab: ["桜竜の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。忍びの覚悟：HPが半分以下の間、与えるダメージが12%上がる。"] });
 }
 export const SKGYOUBU_NAMES = ["鬼形部", "おにぎょうぶ", "鬼形部（SEKIRO）", "SEKIROの鬼形部", "鬼庭形部雅孝", "Gyoubu Oniwa"];
 export function skgyoubuCard(name: string): GeneratedCard {

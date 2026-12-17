@@ -26,7 +26,7 @@ export function snkoruneCard(name: string): GeneratedCard {
 }
 export const TLJOEL_NAMES = ["ジョエル・ミラー", "ジョエルミラー", "じょえる・みらー", "じょえるみらー", "ジョエル（ラスト・オブ・アス）", "ラスト・オブ・アスのジョエル", "Joel Miller"];
 export function tljoelCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "テキサスの密輸業者", classId: "hero", elementId: "battle", subElementId: "earth", hp: 282, atk: 40, spd: 30, form: "humanoid", species: "tljoel", skin: "#f2c79b", hair: "#5a4a3a", primary: "#6d4c41", secondary: "#3a3a4a", accent: "#8d99b8", s1: ["ジョエルのショットガン", 244, "metal"], d1: "ショットガンの至近射撃で敵1体を遠距離から撃ち抜く。20%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["レンガ投げ", 196, "earth"], d2: "拾ったレンガを投げつけて敵1体を遠距離から怯ませる。", ab: ["ジョエルの巨躯", "被ダメが20%減る。生存者の本能：HPが半分以下の間、与えるダメージが15%上がる。"] });
+  return extraFixedCard(name, { epithet: "テキサスの密輸業者", classId: "hero", elementId: "battle", subElementId: "earth", hp: 282, atk: 40, spd: 30, form: "humanoid", species: "tljoel", skin: "#f2c79b", hair: "#5a4a3a", primary: "#6d4c41", secondary: "#3a3a4a", accent: "#8d99b8", s1: ["ジョエルのショットガン", 244, "metal"], d1: "ショットガンの至近射撃で敵1体を遠距離から撃ち抜く。20%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["レンガ投げ", 196, "earth"], d2: "拾ったレンガを投げつけて敵1体を遠距離から怯ませる。", ab: ["ジョエルの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。生存者の本能：HPが半分以下の間、与えるダメージが15%上がる。"] });
 }
 export const TLELLIE_NAMES = ["エリー・ウィリアムズ", "エリーウィリアムズ", "えりー・うぃりあむず", "えりーうぃりあむず", "エリー（ラスト・オブ・アス）", "ラスト・オブ・アスのエリー", "Ellie Williams"];
 export function tlellieCard(name: string): GeneratedCard {
@@ -46,7 +46,7 @@ export function tlmarleneCard(name: string): GeneratedCard {
 }
 export const TLBILL_NAMES = ["ビル（ラスト・オブ・アス）", "ラスト・オブ・アスのビル", "びる（らすと・おぶ・あす）", "Bill (The Last of Us)"];
 export function tlbillCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "リンカーンの生存者", classId: "hero", elementId: "earth", subElementId: "metal", hp: 278, atk: 39, spd: 27, form: "humanoid", species: "tlbill", skin: "#f2c79b", hair: "#8a8a9a", primary: "#7a2a2a", secondary: "#2e5a3a", accent: "#c0c8d4", s1: ["ビルのショットガン", 238, "metal"], d1: "ショットガンで敵1体を遠距離から吹き飛ばす。", s2: ["釘爆弾", 164, "metal"], d2: "仕掛けた釘爆弾を起爆して敵全体を遠距離から巻き込む。20%の確率で相手を麻痺状態にする。", ab: ["ビルの巨躯", "被ダメが20%減る。生存者の本能：HPが半分以下の間、与えるダメージが15%上がる。"] });
+  return extraFixedCard(name, { epithet: "リンカーンの生存者", classId: "hero", elementId: "earth", subElementId: "metal", hp: 278, atk: 39, spd: 27, form: "humanoid", species: "tlbill", skin: "#f2c79b", hair: "#8a8a9a", primary: "#7a2a2a", secondary: "#2e5a3a", accent: "#c0c8d4", s1: ["ビルのショットガン", 238, "metal"], d1: "ショットガンで敵1体を遠距離から吹き飛ばす。", s2: ["釘爆弾", 164, "metal"], d2: "仕掛けた釘爆弾を起爆して敵全体を遠距離から巻き込む。20%の確率で相手を麻痺状態にする。", ab: ["ビルの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。生存者の本能：HPが半分以下の間、与えるダメージが15%上がる。"] });
 }
 export const TLHENRY_NAMES = ["ヘンリー（ラスト・オブ・アス）", "ラスト・オブ・アスのヘンリー", "へんりー（らすと・おぶ・あす）", "Henry (The Last of Us)"];
 export function tlhenryCard(name: string): GeneratedCard {

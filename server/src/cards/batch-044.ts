@@ -23,7 +23,7 @@ export function brtralaleroCard(name: string): GeneratedCard {
 }
 export const BRBOMBARDIRO_NAMES = ["ボンバルディーロ・クロコディーロ", "ボンバルディーロクロコディーロ", "ぼんばるでぃーろ・くろこでぃーろ", "ぼんばるでぃーろくろこでぃーろ", "ボンバルディーロ・クロコディーロ（イタリアン・ブレインロット）", "イタリアン・ブレインロットのボンバルディーロ・クロコディーロ", "Bombardiro Crocodilo"];
 export function brbombardiroCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "爆撃ワニ", classId: "monster", elementId: "metal", subElementId: "flame", hp: 272, atk: 39, spd: 28, form: "dragon", species: "brbombardiro", skin: "#5a8a3a", hair: "#3a5a2a", primary: "#5a6b4a", secondary: "#8a9a7a", accent: "#e8862a", s1: ["ボンバルディーロ爆撃", 168, "flame"], d1: "爆撃機の体から敵全体を遠距離から爆撃する。20%の確率で相手をやけど状態にする。", s2: ["ワニの急降下", 226, "battle"], d2: "ワニの顎で敵1体を近距離から噛み砕く。", ab: ["ボンバルディーロの巨躯", "被ダメが20%減る。呪文の連呼：生存する他のブレインロット味方1枚につき、与えるダメージが5%上がる。"] });
+  return extraFixedCard(name, { epithet: "爆撃ワニ", classId: "monster", elementId: "metal", subElementId: "flame", hp: 272, atk: 39, spd: 28, form: "dragon", species: "brbombardiro", skin: "#5a8a3a", hair: "#3a5a2a", primary: "#5a6b4a", secondary: "#8a9a7a", accent: "#e8862a", s1: ["ボンバルディーロ爆撃", 168, "flame"], d1: "爆撃機の体から敵全体を遠距離から爆撃する。20%の確率で相手をやけど状態にする。", s2: ["ワニの急降下", 226, "battle"], d2: "ワニの顎で敵1体を近距離から噛み砕く。", ab: ["ボンバルディーロの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。呪文の連呼：生存する他のブレインロット味方1枚につき、与えるダメージが5%上がる。"] });
 }
 export const BRBALLERINA_NAMES = ["バレリーナ・カプチーナ", "バレリーナカプチーナ", "ばれりーな・かぷちーな", "ばれりーなかぷちーな", "バレリーナ・カプチーナ（イタリアン・ブレインロット）", "イタリアン・ブレインロットのバレリーナ・カプチーナ", "Ballerina Cappuccina"];
 export function brballerinaCard(name: string): GeneratedCard {
@@ -51,7 +51,7 @@ export function brtrippiCard(name: string): GeneratedCard {
 }
 export const BRFRIGO_NAMES = ["フリゴ・カメロ", "フリゴカメロ", "ふりご・かめろ", "ふりごかめろ", "フリゴ・カメロ（イタリアン・ブレインロット）", "イタリアン・ブレインロットのフリゴ・カメロ", "Frigo Camelo"];
 export function brfrigoCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "冷蔵庫ラクダ", classId: "monster", elementId: "ice", subElementId: "earth", hp: 266, atk: 35, spd: 22, form: "golem", species: "brfrigo", skin: "#d8a868", hair: "#a8743a", primary: "#e8ecf2", secondary: "#c0c8d4", accent: "#7fd4e8", s1: ["フリゴ冷気", 182, "ice"], d1: "冷蔵庫の冷気で敵全体を遠距離から凍らせる。20%の確率で相手を凍結状態にする。", s2: ["カメロのブーツ蹴り", 214, "earth"], d2: "大きなブーツで敵1体を近距離から蹴り上げる。", ab: ["フリゴの巨躯", "被ダメが20%減る。呪文の連呼：生存する他のブレインロット味方1枚につき、与えるダメージが5%上がる。"] });
+  return extraFixedCard(name, { epithet: "冷蔵庫ラクダ", classId: "monster", elementId: "ice", subElementId: "earth", hp: 266, atk: 35, spd: 22, form: "golem", species: "brfrigo", skin: "#d8a868", hair: "#a8743a", primary: "#e8ecf2", secondary: "#c0c8d4", accent: "#7fd4e8", s1: ["フリゴ冷気", 182, "ice"], d1: "冷蔵庫の冷気で敵全体を遠距離から凍らせる。20%の確率で相手を凍結状態にする。", s2: ["カメロのブーツ蹴り", 214, "earth"], d2: "大きなブーツで敵1体を近距離から蹴り上げる。", ab: ["フリゴの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。呪文の連呼：生存する他のブレインロット味方1枚につき、与えるダメージが5%上がる。"] });
 }
 export const BRBOMBOMBINI_NAMES = ["ボンボンビーニ・グジーニ", "ボンボンビーニグジーニ", "ぼんぼんびーに・ぐじーに", "ぼんぼんびーにぐじーに", "ボンボンビーニ・グジーニ（イタリアン・ブレインロット）", "イタリアン・ブレインロットのボンボンビーニ・グジーニ", "Bombombini Gusini"];
 export function brbombombiniCard(name: string): GeneratedCard {
@@ -83,7 +83,7 @@ export function ttedwardCard(name: string): GeneratedCard {
 }
 export const TTHENRY_NAMES = ["ヘンリー（きかんしゃトーマス）", "きかんしゃトーマスのヘンリー", "Henry the Green Engine"];
 export function tthenryCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "3番の緑の機関車", classId: "monster", elementId: "metal", subElementId: "leaf", hp: 270, atk: 37, spd: 26, form: "golem", species: "tthenry", skin: "#c0c8d4", hair: "#23232e", primary: "#2e7d32", secondary: "#d92b3a", accent: "#f4c92f", s1: ["ヘンリーの体当たり", 222, "metal"], d1: "大きな体当たりで敵1体を近距離から吹き飛ばす。", s2: ["森の汽笛", 152, "wind"], d2: "森に響く汽笛で敵全体を遠距離から震わせる。20%の確率で相手を恐怖状態にする。", ab: ["ヘンリーの巨躯", "被ダメが20%減る。定時運行：HPが満タンの間、与えるダメージが15%上がる。"] });
+  return extraFixedCard(name, { epithet: "3番の緑の機関車", classId: "monster", elementId: "metal", subElementId: "leaf", hp: 270, atk: 37, spd: 26, form: "golem", species: "tthenry", skin: "#c0c8d4", hair: "#23232e", primary: "#2e7d32", secondary: "#d92b3a", accent: "#f4c92f", s1: ["ヘンリーの体当たり", 222, "metal"], d1: "大きな体当たりで敵1体を近距離から吹き飛ばす。", s2: ["森の汽笛", 152, "wind"], d2: "森に響く汽笛で敵全体を遠距離から震わせる。20%の確率で相手を恐怖状態にする。", ab: ["ヘンリーの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。定時運行：HPが満タンの間、与えるダメージが15%上がる。"] });
 }
 export const TTGORDON_NAMES = ["ゴードン（きかんしゃトーマス）", "きかんしゃトーマスのゴードン", "Gordon the Big Engine"];
 export function ttgordonCard(name: string): GeneratedCard {

@@ -51,7 +51,7 @@ export function gotryuzoCard(name: string): GeneratedCard {
 }
 export const GOTNORIO_NAMES = ["典雄", "のりお", "ノリオ", "典雄（ゴースト・オブ・ツシマ）", "ゴースト・オブ・ツシマの典雄", "Norio"];
 export function gotnorioCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "鑓川の僧兵", classId: "priest", elementId: "light", subElementId: "brave", hp: 274, atk: 38, spd: 30, form: "humanoid", species: "gotnorio", skin: "#f2c79b", hair: "#1a1a22", primary: "#7ab648", secondary: "#2a4d9b", accent: "#d92b3a", s1: ["典雄の薙刀", 236, "battle"], d1: "僧兵の薙刀で敵1体を近距離から薙ぎ払う。", s2: ["典雄の読経", 0, "light"], d2: "力強い読経で味方全体のこうげきを1段階アップさせる。", ab: ["典雄の巨躯", "被ダメが20%減る。対峙の型：HPが満タンの間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "鑓川の僧兵", classId: "priest", elementId: "light", subElementId: "brave", hp: 274, atk: 38, spd: 30, form: "humanoid", species: "gotnorio", skin: "#f2c79b", hair: "#1a1a22", primary: "#7ab648", secondary: "#2a4d9b", accent: "#d92b3a", s1: ["典雄の薙刀", 236, "battle"], d1: "僧兵の薙刀で敵1体を近距離から薙ぎ払う。", s2: ["典雄の読経", 0, "light"], d2: "力強い読経で味方全体のこうげきを1段階アップさせる。", ab: ["典雄の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。対峙の型：HPが満タンの間、与えるダメージが12%上がる。"] });
 }
 export const GOTHARUNOBU_NAMES = ["安達晴信", "あだちはるのぶ", "アダチハルノブ", "安達晴信（ゴースト・オブ・ツシマ）", "ゴースト・オブ・ツシマの安達晴信", "Harunobu Adachi"];
 export function gotharunobuCard(name: string): GeneratedCard {
@@ -79,7 +79,7 @@ export function gottomoeCard(name: string): GeneratedCard {
 }
 export const GOTYARIKAWAMONK_NAMES = ["鑓川の僧兵", "やりかわのそうへい", "鑓川の僧兵（ゴースト・オブ・ツシマ）", "ゴースト・オブ・ツシマの鑓川の僧兵"];
 export function gotyarikawamonkCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "鑓川を守る僧兵", classId: "priest", elementId: "light", subElementId: "earth", hp: 268, atk: 38, spd: 29, form: "humanoid", species: "gotyarikawamonk", skin: "#f2c79b", hair: "#1a1a22", primary: "#2a3a5a", secondary: "#6d4c41", accent: "#f4c92f", s1: ["僧兵の薙刀", 230, "battle"], d1: "僧兵の薙刀で敵1体を近距離から薙ぎ払う。", s2: ["僧兵の読経", 0, "light"], d2: "読経の響きで敵全体のすばやさを1段階低下させる。", ab: ["僧兵の巨躯", "被ダメが20%減る。対峙の型：HPが満タンの間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "鑓川を守る僧兵", classId: "priest", elementId: "light", subElementId: "earth", hp: 268, atk: 38, spd: 29, form: "humanoid", species: "gotyarikawamonk", skin: "#f2c79b", hair: "#1a1a22", primary: "#2a3a5a", secondary: "#6d4c41", accent: "#f4c92f", s1: ["僧兵の薙刀", 230, "battle"], d1: "僧兵の薙刀で敵1体を近距離から薙ぎ払う。", s2: ["僧兵の読経", 0, "light"], d2: "読経の響きで敵全体のすばやさを1段階低下させる。", ab: ["僧兵の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。対峙の型：HPが満タンの間、与えるダメージが12%上がる。"] });
 }
 export const GOTKENJI_NAMES = ["堅二", "けんじ", "ケンジ", "堅二（ゴースト・オブ・ツシマ）", "ゴースト・オブ・ツシマの堅二", "Kenji (Ghost of Tsushima)"];
 export function gotkenjiCard(name: string): GeneratedCard {

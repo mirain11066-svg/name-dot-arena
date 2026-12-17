@@ -27,7 +27,7 @@ export function dkfunkyCard(name: string): GeneratedCard {
 }
 export const DKKIDDY_NAMES = ["ディンキーコング", "でぃんきーこんぐ", "ディンキー", "でぃんきー", "キディーコング", "きでぃーこんぐ", "ディンキーコング（ドンキーコング）", "ドンキーコングのディンキーコング", "Kiddy Kong"];
 export function dkkiddyCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "大きな赤ちゃん", classId: "hero", elementId: "earth", subElementId: "lovely", hp: 270, atk: 38, spd: 26, form: "beast", species: "dkkiddy", skin: "#a9743f", hair: "#5d3a1a", primary: "#2a7ad0", secondary: "#ffffff", accent: "#3ecf5a", s1: ["ディンキーのころころ", 240, "earth"], d1: "ころころ転がって敵1体を近距離から押し潰す。使用後は1ターン休む。", s2: ["ディンキーの泣き声", 168, "lovely"], d2: "大きな泣き声で敵全体を遠距離から惑わせる。20%の確率で相手を混乱状態にする。", ab: ["ディンキーの巨躯", "被ダメが20%減る。バナナの恵み：HPが半分以下の間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "大きな赤ちゃん", classId: "hero", elementId: "earth", subElementId: "lovely", hp: 270, atk: 38, spd: 26, form: "beast", species: "dkkiddy", skin: "#a9743f", hair: "#5d3a1a", primary: "#2a7ad0", secondary: "#ffffff", accent: "#3ecf5a", s1: ["ディンキーのころころ", 240, "earth"], d1: "ころころ転がって敵1体を近距離から押し潰す。使用後は1ターン休む。", s2: ["ディンキーの泣き声", 168, "lovely"], d2: "大きな泣き声で敵全体を遠距離から惑わせる。20%の確率で相手を混乱状態にする。", ab: ["ディンキーの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。バナナの恵み：HPが半分以下の間、与えるダメージが12%上がる。"] });
 }
 export const DKCHUNKY_NAMES = ["チャンキーコング", "ちゃんきーこんぐ", "チャンキー", "ちゃんきー", "チャンキーコング（ドンキーコング）", "ドンキーコングのチャンキーコング", "Chunky Kong"];
 export function dkchunkyCard(name: string): GeneratedCard {
@@ -75,7 +75,7 @@ export function dksquitterCard(name: string): GeneratedCard {
 }
 export const DKRAMBI_NAMES = ["ランビ", "らんび", "ランビ（ドンキーコング）", "ドンキーコングのランビ", "Rambi"];
 export function dkrambiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "頼れるサイ", classId: "monster", elementId: "earth", subElementId: "battle", hp: 284, atk: 40, spd: 34, form: "beast", species: "dkrambi", skin: "#9aa3b2", hair: "#5a5a72", primary: "#9aa3b2", secondary: "#ffffff", accent: "#d92b3a", s1: ["ランビの突進", 246, "earth"], d1: "大きな角で敵1体に近距離から突進する。使用後は1ターン休む。", s2: ["ランビの角薙ぎ", 176, "earth"], d2: "角を薙ぎ払って敵全体を近距離から打つ。", ab: ["ランビの巨躯", "被ダメが20%減る。バナナの恵み：HPが半分以下の間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "頼れるサイ", classId: "monster", elementId: "earth", subElementId: "battle", hp: 284, atk: 40, spd: 34, form: "beast", species: "dkrambi", skin: "#9aa3b2", hair: "#5a5a72", primary: "#9aa3b2", secondary: "#ffffff", accent: "#d92b3a", s1: ["ランビの突進", 246, "earth"], d1: "大きな角で敵1体に近距離から突進する。使用後は1ターン休む。", s2: ["ランビの角薙ぎ", 176, "earth"], d2: "角を薙ぎ払って敵全体を近距離から打つ。", ab: ["ランビの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。バナナの恵み：HPが半分以下の間、与えるダメージが12%上がる。"] });
 }
 export const DKEXPRESSO_NAMES = ["エクスプレッソ", "えくすぷれっそ", "エクスプレッソ（ドンキーコング）", "ドンキーコングのエクスプレッソ", "Expresso"];
 export function dkexpressoCard(name: string): GeneratedCard {

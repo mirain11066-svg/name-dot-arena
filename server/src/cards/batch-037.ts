@@ -32,7 +32,7 @@ export function idvMechanicCard(name: string): GeneratedCard {
 }
 export const IDVFORWARD_NAMES = ["オフェンス", "おふぇんす", "オフェンス（第五人格）", "ウィリアム・エリス", "うぃりあむ・えりす", "ウィリアムエリス"];
 export function idvForwardCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "荘園のオフェンス", classId: "hero", elementId: "battle", subElementId: "earth", hp: 272, atk: 37, spd: 34, form: "humanoid", species: "idvforward", skin: "#8a5a3a", hair: "#23232e", primary: "#2a4d9b", secondary: "#f4c92f", accent: "#d92b3a", s1: ["全力ラグビータックル", 238, "battle"], d1: "全力のタックルで敵1体を近距離から吹き飛ばす。25%の確率で相手を恐怖状態にする。", s2: ["スクラムの咆哮", 146, "earth"], d2: "スクラムの咆哮で敵全体を遠距離からすくませる。20%の確率で相手を混乱状態にする。", ab: ["オフェンスの巨躯", "被ダメが20%減る。"] });
+  return extraFixedCard(name, { epithet: "荘園のオフェンス", classId: "hero", elementId: "battle", subElementId: "earth", hp: 272, atk: 37, spd: 34, form: "humanoid", species: "idvforward", skin: "#8a5a3a", hair: "#23232e", primary: "#2a4d9b", secondary: "#f4c92f", accent: "#d92b3a", s1: ["全力ラグビータックル", 238, "battle"], d1: "全力のタックルで敵1体を近距離から吹き飛ばす。25%の確率で相手を恐怖状態にする。", s2: ["スクラムの咆哮", 146, "earth"], d2: "スクラムの咆哮で敵全体を遠距離からすくませる。20%の確率で相手を混乱状態にする。", ab: ["オフェンスの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const IDVMINDSEYE_NAMES = ["心眼", "しんがん", "シンガン", "心眼（第五人格）", "ヘレナ・アダムス", "へれな・あだむす", "ヘレナアダムス"];
 export function idvMindseyeCard(name: string): GeneratedCard {
@@ -68,7 +68,7 @@ export function idvEnchantressCard(name: string): GeneratedCard {
 }
 export const DBDTRAPPER_NAMES = ["トラッパー", "とらっぱー", "トラッパー（DBD）", "エヴァン・マクミラン", "えゔぁん・まくみらん", "エヴァンマクミラン"];
 export function dbdTrapperCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "エンティティの罠師", classId: "monster", elementId: "horror", subElementId: "earth", hp: 274, atk: 38, spd: 26, form: "humanoid", species: "dbdtrapper", skin: "#c98a5a", hair: "#3a2a1a", primary: "#3a3f4a", secondary: "#5d4037", accent: "#d92b3a", s1: ["ベアトラップ", 242, "horror"], d1: "仕掛けたベアトラップで敵1体を近距離から捕らえる。25%の確率で相手を麻痺状態にする。", s2: ["仕掛け罠の連鎖", 138, "horror"], d2: "仕掛け罠の連鎖で敵全体を遠距離から脅かす。20%の確率で相手を恐怖状態にする。", ab: ["トラッパーの巨躯", "被ダメが20%減る。"] });
+  return extraFixedCard(name, { epithet: "エンティティの罠師", classId: "monster", elementId: "horror", subElementId: "earth", hp: 274, atk: 38, spd: 26, form: "humanoid", species: "dbdtrapper", skin: "#c98a5a", hair: "#3a2a1a", primary: "#3a3f4a", secondary: "#5d4037", accent: "#d92b3a", s1: ["ベアトラップ", 242, "horror"], d1: "仕掛けたベアトラップで敵1体を近距離から捕らえる。25%の確率で相手を麻痺状態にする。", s2: ["仕掛け罠の連鎖", 138, "horror"], d2: "仕掛け罠の連鎖で敵全体を遠距離から脅かす。20%の確率で相手を恐怖状態にする。", ab: ["トラッパーの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const DBDWRAITH_NAMES = ["レイス（DBD）", "レイス（Dead by Daylight）", "フィリップ・オジョモ", "ふぃりっぷ・おじょも", "フィリップオジョモ"];
 export function dbdWraithCard(name: string): GeneratedCard {

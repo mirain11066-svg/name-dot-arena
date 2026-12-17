@@ -46,7 +46,7 @@ export function bspocoCard(name: string): GeneratedCard {
 }
 export const BSELPRIMO_NAMES = ["エル・プリモ", "える・ぷりも", "エルプリモ", "えるぷりも", "エル・プリモ（ブロスタ）"];
 export function bselprimoCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "最強のルチャドール", classId: "hero", elementId: "battle", subElementId: "earth", hp: 276, atk: 39, spd: 31, form: "humanoid", species: "bselprimo", skin: "#c98a5a", hair: "#2a4d9b", primary: "#2a4d9b", secondary: "#d92b3a", accent: "#f4c92f", s1: ["フライングエルボー", 242, "battle"], d1: "飛びかかるエルボーで敵1体を近距離から叩き潰す。25%の確率で相手を麻痺状態にする。", s2: ["リングの咆哮", 0, "earth"], d2: "リングの咆哮で味方全体のこうげきを1段階アップさせる。", ab: ["エル・プリモの巨躯", "被ダメが20%減る。"] });
+  return extraFixedCard(name, { epithet: "最強のルチャドール", classId: "hero", elementId: "battle", subElementId: "earth", hp: 276, atk: 39, spd: 31, form: "humanoid", species: "bselprimo", skin: "#c98a5a", hair: "#2a4d9b", primary: "#2a4d9b", secondary: "#d92b3a", accent: "#f4c92f", s1: ["フライングエルボー", 242, "battle"], d1: "飛びかかるエルボーで敵1体を近距離から叩き潰す。25%の確率で相手を麻痺状態にする。", s2: ["リングの咆哮", 0, "earth"], d2: "リングの咆哮で味方全体のこうげきを1段階アップさせる。", ab: ["エル・プリモの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const BSNITA_NAMES = ["ニタ", "にた", "ニタ（ブロスタ）"];
 export function bsnitaCard(name: string): GeneratedCard {
@@ -74,7 +74,7 @@ export function nckimoCard(name: string): GeneratedCard {
 }
 export const NCUSHI_NAMES = ["ウシネコ", "うしねこ", "ウシネコ（にゃんこ大戦争）"];
 export function ncushiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "疾走する牛猫", classId: "monster", elementId: "earth", subElementId: "normal", hp: 268, atk: 36, spd: 36, form: "cat", species: "ncushi", skin: "#ffffff", hair: "#23232e", primary: "#ffffff", secondary: "#23232e", accent: "#f2a0c0", s1: ["ウシネコ突進", 224, "earth"], d1: "角を構えて敵1体に近距離から突進する。25%の確率で相手を麻痺状態にする。", s2: ["牛群のなだれ", 154, "normal"], d2: "牛群のなだれのように敵全体を近距離から押し流す。20%の確率で相手を混乱状態にする。", ab: ["ウシネコの巨躯", "被ダメが20%減る。"] });
+  return extraFixedCard(name, { epithet: "疾走する牛猫", classId: "monster", elementId: "earth", subElementId: "normal", hp: 268, atk: 36, spd: 36, form: "cat", species: "ncushi", skin: "#ffffff", hair: "#23232e", primary: "#ffffff", secondary: "#23232e", accent: "#f2a0c0", s1: ["ウシネコ突進", 224, "earth"], d1: "角を構えて敵1体に近距離から突進する。25%の確率で相手を麻痺状態にする。", s2: ["牛群のなだれ", 154, "normal"], d2: "牛群のなだれのように敵全体を近距離から押し流す。20%の確率で相手を混乱状態にする。", ab: ["ウシネコの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const NCTORI_NAMES = ["ネコノトリ", "ねこのとり", "ネコノトリ（にゃんこ大戦争）"];
 export function nctoriCard(name: string): GeneratedCard {

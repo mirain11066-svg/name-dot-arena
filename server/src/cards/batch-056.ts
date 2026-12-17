@@ -40,7 +40,7 @@ export function saaliceCard(name: string): GeneratedCard {
 }
 export const SASNOW_NAMES = ["スノウホワイト", "すのうほわいと", "スノウホワイト（シノアリス）", "シノアリスのスノウホワイト", "SINoALICEのスノウホワイト", "Snow White (SINoALICE)"];
 export function sasnowCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "正義の少女", classId: "knight", elementId: "light", subElementId: "brave", hp: 268, atk: 37, spd: 34, form: "humanoid", species: "sasnow", skin: "#ffe0d0", hair: "#23232e", primary: "#ffffff", secondary: "#d92b3a", accent: "#f4c92f", s1: ["スノウの正義の大剣", 242, "light"], d1: "正義の大剣で敵1体を近距離から切り裂く。使用後は1ターン休む。", s2: ["スノウの血薔薇", 178, "dark"], d2: "血塗られた薔薇を撒いて敵全体を遠距離から打つ。", ab: ["スノウの巨躯", "被ダメが20%減る。ライブラリの衝動：HPが半分以下の間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "正義の少女", classId: "knight", elementId: "light", subElementId: "brave", hp: 268, atk: 37, spd: 34, form: "humanoid", species: "sasnow", skin: "#ffe0d0", hair: "#23232e", primary: "#ffffff", secondary: "#d92b3a", accent: "#f4c92f", s1: ["スノウの正義の大剣", 242, "light"], d1: "正義の大剣で敵1体を近距離から切り裂く。使用後は1ターン休む。", s2: ["スノウの血薔薇", 178, "dark"], d2: "血塗られた薔薇を撒いて敵全体を遠距離から打つ。", ab: ["スノウの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。ライブラリの衝動：HPが半分以下の間、与えるダメージが12%上がる。"] });
 }
 export const SAAKAZUKIN_NAMES = ["赤ずきん", "あかずきん", "赤ずきん（シノアリス）", "シノアリスの赤ずきん", "SINoALICEの赤ずきん", "Little Red Riding Hood (SINoALICE)"];
 export function saakazukinCard(name: string): GeneratedCard {
@@ -72,7 +72,7 @@ export function sagretelCard(name: string): GeneratedCard {
 }
 export const SAPIGS_NAMES = ["三匹の子豚", "さんびきのこぶた", "三匹の子豚（シノアリス）", "シノアリスの三匹の子豚", "SINoALICEの三匹の子豚", "Three Little Pigs (SINoALICE)"];
 export function sapigsCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "暴食の三姉妹", classId: "hero", elementId: "lovely", subElementId: "earth", hp: 272, atk: 38, spd: 30, form: "humanoid", species: "sapigs", skin: "#ffd7ec", hair: "#f49ac1", primary: "#d92b3a", secondary: "#2a7ad0", accent: "#3ecf5a", s1: ["子豚の暴食バイト", 240, "battle"], d1: "暴食の噛みつきで敵1体を近距離から噛み砕く。使用後は1ターン休む。", s2: ["子豚のケーキ投げ", 176, "lovely"], d2: "ケーキを投げて敵全体を遠距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["三匹の子豚の巨躯", "被ダメが20%減る。ライブラリの衝動：HPが半分以下の間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "暴食の三姉妹", classId: "hero", elementId: "lovely", subElementId: "earth", hp: 272, atk: 38, spd: 30, form: "humanoid", species: "sapigs", skin: "#ffd7ec", hair: "#f49ac1", primary: "#d92b3a", secondary: "#2a7ad0", accent: "#3ecf5a", s1: ["子豚の暴食バイト", 240, "battle"], d1: "暴食の噛みつきで敵1体を近距離から噛み砕く。使用後は1ターン休む。", s2: ["子豚のケーキ投げ", 176, "lovely"], d2: "ケーキを投げて敵全体を遠距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["三匹の子豚の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。ライブラリの衝動：HPが半分以下の間、与えるダメージが12%上がる。"] });
 }
 export const SADOROTHY_NAMES = ["ドロシー（シノアリス）", "どろしー（しのありす）", "シノアリスのドロシー", "SINoALICEのドロシー", "Dorothy (SINoALICE)"];
 export function sadorothyCard(name: string): GeneratedCard {

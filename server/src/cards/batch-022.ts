@@ -14,7 +14,7 @@ import type { GeneratedCard } from "../card-core";
 // 重複組はふりがな召喚だけ補完する（下の登録参照）。
 export const NTSGRIAMORE_NAMES = ["グリアモール", "ぐりあもーる", "Griamore"];
 export function ntsGriamoreCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "結界の聖騎士", classId: "knight", elementId: "earth", subElementId: "brave", hp: 560, atk: 37, spd: 30, form: "humanoid", species: "ntsgriamore", skin: "#f2c79b", hair: "#2a2018", primary: "#d92b3a", secondary: "#5d4037", accent: "#7cc7ff", s1: ["結界の拳", 210, "battle"], d1: "結界をまとった拳で敵1体を近距離から打つ。25%の確率で相手を恐怖状態にする。こうげきが上がっている相手への威力が1.5倍になる。", s2: ["ウォールの圧殺", 160, "earth"], d2: "巨大な結界壁で敵全体を遠距離から圧し潰す。20%の確率で相手を混乱状態にする。", ab: ["鉄壁の結界", "被ダメが20%減る。"] });
+  return extraFixedCard(name, { epithet: "結界の聖騎士", classId: "knight", elementId: "earth", subElementId: "brave", hp: 560, atk: 37, spd: 30, form: "humanoid", species: "ntsgriamore", skin: "#f2c79b", hair: "#2a2018", primary: "#d92b3a", secondary: "#5d4037", accent: "#7cc7ff", s1: ["結界の拳", 210, "battle"], d1: "結界をまとった拳で敵1体を近距離から打つ。25%の確率で相手を恐怖状態にする。こうげきが上がっている相手への威力が1.5倍になる。", s2: ["ウォールの圧殺", 160, "earth"], d2: "巨大な結界壁で敵全体を遠距離から圧し潰す。20%の確率で相手を混乱状態にする。", ab: ["鉄壁の結界", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const NTSHENDRICKSON_NAMES = ["ヘンドリクセン", "へんどりくせん", "Hendrickson"];
 export function ntsHendricksonCard(name: string): GeneratedCard {
@@ -38,7 +38,7 @@ export function ntsGerheadeCard(name: string): GeneratedCard {
 }
 export const NTSMATRONA_NAMES = ["マトローナ", "まとろーな", "Matrona"];
 export function ntsMatronaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "巨人族の戦士", classId: "hero", elementId: "earth", subElementId: "battle", hp: 585, atk: 40, spd: 28, form: "humanoid", species: "ntsmatrona", skin: "#f2c79b", hair: "#6d4c41", primary: "#5d4037", secondary: "#d9c8a9", accent: "#e8862a", s1: ["大地の舞踏", 250, "earth"], d1: "大地を踏む舞踏で敵1体を近距離から打つ。30%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["岩盤砕き", 175, "earth"], d2: "岩盤を砕き、敵全体に近距離から岩を浴びせる。20%の確率で相手を混乱状態にする。", ab: ["巨人の巨躯", "被ダメが20%減る。"] });
+  return extraFixedCard(name, { epithet: "巨人族の戦士", classId: "hero", elementId: "earth", subElementId: "battle", hp: 585, atk: 40, spd: 28, form: "humanoid", species: "ntsmatrona", skin: "#f2c79b", hair: "#6d4c41", primary: "#5d4037", secondary: "#d9c8a9", accent: "#e8862a", s1: ["大地の舞踏", 250, "earth"], d1: "大地を踏む舞踏で敵1体を近距離から打つ。30%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["岩盤砕き", 175, "earth"], d2: "岩盤を砕き、敵全体に近距離から岩を浴びせる。20%の確率で相手を混乱状態にする。", ab: ["巨人の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const NTSSARIEL_NAMES = ["サリエル", "さりえる", "Sariel"];
 export function ntsSarielCard(name: string): GeneratedCard {

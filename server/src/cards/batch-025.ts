@@ -59,7 +59,7 @@ export function kokItoCard(name: string): GeneratedCard {
 }
 export const KOKIMAI_NAMES = ["今井勝俊", "いまいかつとし", "イマイカツトシ"];
 export function kokImaiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "紅羽高の番長", classId: "knight", elementId: "battle", subElementId: "normal", hp: 300, atk: 39, spd: 30, form: "humanoid", species: "kokimai", skin: "#f2c79b", hair: "#23232e", primary: "#23232e", secondary: "#5d6d7e", accent: "#d92b3a", s1: ["今井の鉄拳", 265, "battle"], d1: "番長の鉄拳で敵1体を近距離から殴り倒す。25%の確率で相手を混乱状態にする。使用後は1ターン休む。", s2: ["紅羽の突撃", 170, "battle"], d2: "紅羽高の突撃で敵全体を近距離から薙ぐ。20%の確率で相手を恐怖状態にする。", ab: ["番長の巨躯", "被ダメが20%減る。"] });
+  return extraFixedCard(name, { epithet: "紅羽高の番長", classId: "knight", elementId: "battle", subElementId: "normal", hp: 300, atk: 39, spd: 30, form: "humanoid", species: "kokimai", skin: "#f2c79b", hair: "#23232e", primary: "#23232e", secondary: "#5d6d7e", accent: "#d92b3a", s1: ["今井の鉄拳", 265, "battle"], d1: "番長の鉄拳で敵1体を近距離から殴り倒す。25%の確率で相手を混乱状態にする。使用後は1ターン休む。", s2: ["紅羽の突撃", 170, "battle"], d2: "紅羽高の突撃で敵全体を近距離から薙ぐ。20%の確率で相手を恐怖状態にする。", ab: ["番長の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const KOKTANIGAWA_NAMES = ["谷川安夫", "たにがわやすお", "タニガワヤスオ", "谷川"];
 export function kokTanigawaCard(name: string): GeneratedCard {

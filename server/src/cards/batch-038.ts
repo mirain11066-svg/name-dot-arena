@@ -53,7 +53,7 @@ export function dbdGhostfaceCard(name: string): GeneratedCard {
 }
 export const DBDDEMOGORGON_NAMES = ["デモゴルゴン", "でもごるごん", "デモゴルゴン（DBD）"];
 export function dbdDemogorgonCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "裏側世界の捕食者", classId: "monster", elementId: "horror", subElementId: "creepy", hp: 276, atk: 39, spd: 34, form: "beast", species: "dbddemogorgon", skin: "#8a8f7a", hair: "#3a3f4a", primary: "#5a4a3a", secondary: "#23232e", accent: "#d92b3a", s1: ["ポータルの奇襲", 232, "horror"], d1: "ポータルから飛び出して敵1体を近距離から襲う。25%の確率で相手を麻痺状態にする。", s2: ["花弁の顎の咆哮", 158, "creepy"], d2: "花弁のように開く顎で咆哮し、敵全体を遠距離から脅かす。20%の確率で相手を恐怖状態にする。", ab: ["デモゴルゴンの巨躯", "被ダメが20%減る。"] });
+  return extraFixedCard(name, { epithet: "裏側世界の捕食者", classId: "monster", elementId: "horror", subElementId: "creepy", hp: 276, atk: 39, spd: 34, form: "beast", species: "dbddemogorgon", skin: "#8a8f7a", hair: "#3a3f4a", primary: "#5a4a3a", secondary: "#23232e", accent: "#d92b3a", s1: ["ポータルの奇襲", 232, "horror"], d1: "ポータルから飛び出して敵1体を近距離から襲う。25%の確率で相手を麻痺状態にする。", s2: ["花弁の顎の咆哮", 158, "creepy"], d2: "花弁のように開く顎で咆哮し、敵全体を遠距離から脅かす。20%の確率で相手を恐怖状態にする。", ab: ["デモゴルゴンの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const DBDONI_NAMES = ["鬼（DBD）", "鬼", "おに", "オニ", "山岡火山", "やまおかかざん", "ヤマオカカザン"];
 export function dbdOniCard(name: string): GeneratedCard {
@@ -73,7 +73,7 @@ export function bsColtCard(name: string): GeneratedCard {
 }
 export const BSBULL_NAMES = ["ブル", "ぶる", "ブル（ブロスタ）"];
 export function bsBullCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "荒くれダイナー店主", classId: "hero", elementId: "battle", subElementId: "earth", hp: 274, atk: 39, spd: 31, form: "humanoid", species: "bsbull", skin: "#f2c79b", hair: "#1a1a22", primary: "#23232e", secondary: "#ffffff", accent: "#f4c92f", s1: ["ブルドーザーの突進", 240, "battle"], d1: "ブルドーザーのように突進して敵1体を近距離から吹き飛ばす。25%の確率で相手を麻痺状態にする。", s2: ["散弾の薙ぎ払い", 154, "earth"], d2: "散弾を薙ぎ払って敵全体を遠距離から撃つ。20%の確率で相手を恐怖状態にする。", ab: ["ブルの巨躯", "被ダメが20%減る。"] });
+  return extraFixedCard(name, { epithet: "荒くれダイナー店主", classId: "hero", elementId: "battle", subElementId: "earth", hp: 274, atk: 39, spd: 31, form: "humanoid", species: "bsbull", skin: "#f2c79b", hair: "#1a1a22", primary: "#23232e", secondary: "#ffffff", accent: "#f4c92f", s1: ["ブルドーザーの突進", 240, "battle"], d1: "ブルドーザーのように突進して敵1体を近距離から吹き飛ばす。25%の確率で相手を麻痺状態にする。", s2: ["散弾の薙ぎ払い", 154, "earth"], d2: "散弾を薙ぎ払って敵全体を遠距離から撃つ。20%の確率で相手を恐怖状態にする。", ab: ["ブルの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const BSBROCK_NAMES = ["ブロック（ブロスタ）", "ブロック（ブロールスターズ）"];
 export function bsBrockCard(name: string): GeneratedCard {

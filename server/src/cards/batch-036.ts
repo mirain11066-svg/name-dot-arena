@@ -61,7 +61,7 @@ export function baUiCard(name: string): GeneratedCard {
 }
 export const BAMIKA_NAMES = ["聖園ミカ", "みそのみか", "ミソノミカ", "Mika Misono"];
 export function baMikaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ティーパーティーの天使", classId: "hero", elementId: "light", subElementId: "lovely", hp: 272, atk: 38, spd: 37, form: "humanoid", species: "bamika", skin: "#ffe0d0", hair: "#f2a0c0", primary: "#ffffff", secondary: "#f6e3c0", accent: "#f4c92f", s1: ["ミカの星の掃射", 252, "light"], d1: "星の掃射で敵1体を遠距離から撃つ。25%の確率で相手を興奮状態にする。", s2: ["ティーパーティーの号令", 0, "lovely"], d2: "ティーパーティーの号令で味方全体のこうげきを1段階アップさせる。", ab: ["ミカの星の守り", "被ダメが20%減る。"] });
+  return extraFixedCard(name, { epithet: "ティーパーティーの天使", classId: "hero", elementId: "light", subElementId: "lovely", hp: 272, atk: 38, spd: 37, form: "humanoid", species: "bamika", skin: "#ffe0d0", hair: "#f2a0c0", primary: "#ffffff", secondary: "#f6e3c0", accent: "#f4c92f", s1: ["ミカの星の掃射", 252, "light"], d1: "星の掃射で敵1体を遠距離から撃つ。25%の確率で相手を興奮状態にする。", s2: ["ティーパーティーの号令", 0, "lovely"], d2: "ティーパーティーの号令で味方全体のこうげきを1段階アップさせる。", ab: ["ミカの星の守り", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const BATSURUGI_NAMES = ["剣先ツルギ", "けんざきつるぎ", "ケンザキツルギ", "ツルギ", "つるぎ", "Tsurugi"];
 export function baTsurugiCard(name: string): GeneratedCard {

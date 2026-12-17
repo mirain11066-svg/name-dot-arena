@@ -808,10 +808,42 @@ export type ExtraCfg = {
   d1?: string; d2?: string;
   ab?: [string, string];
 };
+// ぼうぎょ (2026-12-17): derived deterministically from the
+// card's own stats / class / elements / name — identical
+// formula to the client's defenseOf (client/src/game.ts), so
+// stored, fixed, transform and online cards all agree.
+// Reference ぼうぎょ 30; damage taken scales by
+// 60 / (30 + effective ぼうぎょ) in battle.
+export function defenseForCard(c: {
+  name: string; hp: number; atk: number; spd: number;
+  classId?: string; elementId?: string; subElementId?: string | null;
+}): number {
+  const classBonus: Record<string, number> = {
+    knight: 8, golem: 8, fighter: 5, dragoon: 5, robot: 5,
+    swordsman: 3, monster: 3, hero: 2, priest: 1, trainer: 0,
+    ranger: -2, alchemist: -2, mage: -3, assassin: -4,
+  };
+  const elemBonus: Record<string, number> = {
+    metal: 4, earth: 3, dragon: 2, ice: 1, lovely: -1, wind: -2,
+  };
+  const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+  const vary = (hashName(c.name) % 7) - 3;
+  const def =
+    26 +
+    (classBonus[c.classId ?? ""] ?? 0) +
+    (elemBonus[c.elementId ?? ""] ?? 0) +
+    Math.round((elemBonus[c.subElementId ?? ""] ?? 0) / 2) +
+    clamp(Math.round((c.hp - 950) / 150), -3, 6) +
+    clamp(Math.round((35 - c.spd) / 8), -3, 3) +
+    clamp(Math.round((35 - c.atk) / 10), -2, 2) +
+    vary;
+  return clamp(def, 15, 48);
+}
+
 export function extraFixedCard(name: string, c: ExtraCfg): GeneratedCard {
   return {
     name, epithet: c.epithet, classId: c.classId, elementId: c.elementId, rarity: "sp",
-    hp: c.hp, atk: c.atk, intel: Math.max(10, c.atk - 4), def: 18, spd: c.spd,
+    hp: c.hp, atk: c.atk, intel: Math.max(10, c.atk - 4), def: defenseForCard({ name, hp: c.hp, atk: c.atk, spd: c.spd, classId: c.classId, elementId: c.elementId, subElementId: c.subElementId }), spd: c.spd,
     skill1Name: c.s1[0], skill1Power: c.s1[1], skill1Desc: c.d1 ?? null, skill1Element: c.s1[2],
     skill2Name: c.s2[0], skill2Power: c.s2[1], skill2Desc: c.d2 ?? null, skill2Element: c.s2[2],
     abilityName: c.ab?.[0] ?? null, abilityDesc: c.ab?.[1] ?? null, subElementId: c.subElementId,

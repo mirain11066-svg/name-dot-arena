@@ -41,7 +41,7 @@ export function tfSanjoCard(name: string): GeneratedCard {
 }
 export const TFSYLVESTER_NAMES = ["シルヴェスター・アシモフ", "しるゔぇすたー・あしもふ", "シルヴェスター", "しるゔぇすたー", "Sylvester Asimov"];
 export function tfSylvesterCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "タスマニアン・キング・クラブ", classId: "hero", elementId: "earth", subElementId: "metal", hp: 295, atk: 40, spd: 28, form: "humanoid", species: "tfsylvester", skin: "#f2c79b", hair: "#a84a2a", primary: "#ffffff", secondary: "#26355e", accent: "#f4c92f", s1: ["キングクラブの鋏", 265, "earth"], d1: "巨大な蟹の鋏で敵1体を近距離から挟み砕く。25%の確率で相手を恐怖状態にする。", s2: ["第3班の号令", 0, "battle"], d2: "第3班の号令で味方全体のこうげきを1段階アップさせる。", ab: ["キングクラブの甲殻", "被ダメが20%減る。"] });
+  return extraFixedCard(name, { epithet: "タスマニアン・キング・クラブ", classId: "hero", elementId: "earth", subElementId: "metal", hp: 295, atk: 40, spd: 28, form: "humanoid", species: "tfsylvester", skin: "#f2c79b", hair: "#a84a2a", primary: "#ffffff", secondary: "#26355e", accent: "#f4c92f", s1: ["キングクラブの鋏", 265, "earth"], d1: "巨大な蟹の鋏で敵1体を近距離から挟み砕く。25%の確率で相手を恐怖状態にする。", s2: ["第3班の号令", 0, "battle"], d2: "第3班の号令で味方全体のこうげきを1段階アップさせる。", ab: ["キングクラブの甲殻", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const TFIVAN_NAMES = ["イワン・ペレペルキナ", "いわん・ぺれぺるきな", "イワン", "いわん", "Ivan Perepelkina"];
 export function tfIvanCard(name: string): GeneratedCard {

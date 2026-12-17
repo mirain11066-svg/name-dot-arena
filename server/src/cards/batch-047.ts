@@ -18,7 +18,7 @@ import type { GeneratedCard } from "../card-core";
 // 与ダメージ+15%、battle.tsx mhRoarMult）。
 export const BNFAT_NAMES = ["ファット", "ふぁっと", "ファット（ぼくのなつやすみ）", "ぼくのなつやすみのファット", "Fat (Boku no Natsuyasumi)"];
 export function bnfatCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "食いしん坊の少年", classId: "hero", elementId: "earth", subElementId: "normal", hp: 264, atk: 35, spd: 23, form: "humanoid", species: "bnfat", skin: "#ffe0d0", hair: "#23232e", primary: "#e8862a", secondary: "#2a5ab0", accent: "#3a9a4a", s1: ["ファットの腹太鼓", 204, "earth"], d1: "腹太鼓の音で敵1体を近距離から驚かせる。20%の確率で相手を恐怖状態にする。", s2: ["ファットのスイカ分け", 160, "light"], d2: "冷たいスイカを分けて味方全体のHPを回復する。", ab: ["ファットの巨躯", "被ダメが20%減る。夏休みの思い出：HPが80%以上の間、与えるダメージが15%上がる。"] });
+  return extraFixedCard(name, { epithet: "食いしん坊の少年", classId: "hero", elementId: "earth", subElementId: "normal", hp: 264, atk: 35, spd: 23, form: "humanoid", species: "bnfat", skin: "#ffe0d0", hair: "#23232e", primary: "#e8862a", secondary: "#2a5ab0", accent: "#3a9a4a", s1: ["ファットの腹太鼓", 204, "earth"], d1: "腹太鼓の音で敵1体を近距離から驚かせる。20%の確率で相手を恐怖状態にする。", s2: ["ファットのスイカ分け", 160, "light"], d2: "冷たいスイカを分けて味方全体のHPを回復する。", ab: ["ファットの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。夏休みの思い出：HPが80%以上の間、与えるダメージが15%上がる。"] });
 }
 export const BNMEGANE_NAMES = ["メガネ（ぼくのなつやすみ）", "ぼくのなつやすみのメガネ", "めがね（ぼくのなつやすみ）", "Megane (Boku no Natsuyasumi)"];
 export function bnmeganeCard(name: string): GeneratedCard {
@@ -74,11 +74,11 @@ export function bnsimonCard(name: string): GeneratedCard {
 }
 export const MHAKAM_NAMES = ["アカムトルム", "あかむとるむ", "アカムトルム（モンスターハンター）", "モンスターハンターのアカムトルム", "Akantor"];
 export function mhakamCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "覇竜", classId: "monster", elementId: "flame", subElementId: "dragon", hp: 284, atk: 39, spd: 26, form: "dragon", species: "mhakam", skin: "#23232e", hair: "#7a1a1a", primary: "#23232e", secondary: "#c0272d", accent: "#f49a3c", s1: ["覇竜の牙突進", 252, "flame"], d1: "巨大な牙で敵1体を近距離から突き倒す。20%の確率で相手をやけど状態にする。", s2: ["溶岩ブレス", 164, "flame"], d2: "溶岩のブレスで敵全体を遠距離から焼く。20%の確率で相手をやけど状態にする。", ab: ["アカムの巨躯", "被ダメが20%減る。古龍の咆哮：HPが半分以下の間、与えるダメージが15%上がる。"] });
+  return extraFixedCard(name, { epithet: "覇竜", classId: "monster", elementId: "flame", subElementId: "dragon", hp: 284, atk: 39, spd: 26, form: "dragon", species: "mhakam", skin: "#23232e", hair: "#7a1a1a", primary: "#23232e", secondary: "#c0272d", accent: "#f49a3c", s1: ["覇竜の牙突進", 252, "flame"], d1: "巨大な牙で敵1体を近距離から突き倒す。20%の確率で相手をやけど状態にする。", s2: ["溶岩ブレス", 164, "flame"], d2: "溶岩のブレスで敵全体を遠距離から焼く。20%の確率で相手をやけど状態にする。", ab: ["アカムの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。古龍の咆哮：HPが半分以下の間、与えるダメージが15%上がる。"] });
 }
 export const MHUKAM_NAMES = ["ウカムルバス", "うかむるばす", "ウカムルバス（モンスターハンター）", "モンスターハンターのウカムルバス", "Ukanlos"];
 export function mhukamCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "崩竜", classId: "monster", elementId: "ice", subElementId: "dragon", hp: 284, atk: 38, spd: 24, form: "dragon", species: "mhukam", skin: "#e8ecf2", hair: "#7cc7ff", primary: "#e8ecf2", secondary: "#bcd2e8", accent: "#38bdf8", s1: ["崩竜の顎", 248, "ice"], d1: "巨大な顎で敵1体を近距離から噛み砕く。20%の確率で相手を凍結状態にする。", s2: ["雪崩ブレス", 160, "ice"], d2: "雪崩のブレスで敵全体を遠距離から凍らせる。20%の確率で相手を凍結状態にする。", ab: ["ウカムの巨躯", "被ダメが20%減る。古龍の咆哮：HPが半分以下の間、与えるダメージが15%上がる。"] });
+  return extraFixedCard(name, { epithet: "崩竜", classId: "monster", elementId: "ice", subElementId: "dragon", hp: 284, atk: 38, spd: 24, form: "dragon", species: "mhukam", skin: "#e8ecf2", hair: "#7cc7ff", primary: "#e8ecf2", secondary: "#bcd2e8", accent: "#38bdf8", s1: ["崩竜の顎", 248, "ice"], d1: "巨大な顎で敵1体を近距離から噛み砕く。20%の確率で相手を凍結状態にする。", s2: ["雪崩ブレス", 160, "ice"], d2: "雪崩のブレスで敵全体を遠距離から凍らせる。20%の確率で相手を凍結状態にする。", ab: ["ウカムの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。古龍の咆哮：HPが半分以下の間、与えるダメージが15%上がる。"] });
 }
 export const MHGMIRAOS_NAMES = ["グラン・ミラオス", "グランミラオス", "ぐらん・みらおす", "ぐらんみらおす", "グラン・ミラオス（モンスターハンター）", "Dire Miralis"];
 export function mhgmiraosCard(name: string): GeneratedCard {
@@ -90,7 +90,7 @@ export function mhdaraCard(name: string): GeneratedCard {
 }
 export const MHGOGMA_NAMES = ["ゴグマジオス", "ごぐまじおす", "ゴグマジオス（モンスターハンター）", "モンスターハンターのゴグマジオス", "Gogmazios"];
 export function mhgogmaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "巨戟龍", classId: "monster", elementId: "dark", subElementId: "flame", hp: 290, atk: 39, spd: 23, form: "dragon", species: "mhgogma", skin: "#101018", hair: "#c0272d", primary: "#101018", secondary: "#23232e", accent: "#ff5a2a", s1: ["巨戟龍の重油弾", 250, "dark"], d1: "重油の弾で敵1体を遠距離から撃ち抜く。20%の確率で相手を毒状態にする。", s2: ["タールの奔流", 162, "dark"], d2: "タールの奔流で敵全体を遠距離から押し流す。20%の確率で相手を毒状態にする。", ab: ["ゴグマの巨躯", "被ダメが20%減る。古龍の咆哮：HPが半分以下の間、与えるダメージが15%上がる。"] });
+  return extraFixedCard(name, { epithet: "巨戟龍", classId: "monster", elementId: "dark", subElementId: "flame", hp: 290, atk: 39, spd: 23, form: "dragon", species: "mhgogma", skin: "#101018", hair: "#c0272d", primary: "#101018", secondary: "#23232e", accent: "#ff5a2a", s1: ["巨戟龍の重油弾", 250, "dark"], d1: "重油の弾で敵1体を遠距離から撃ち抜く。20%の確率で相手を毒状態にする。", s2: ["タールの奔流", 162, "dark"], d2: "タールの奔流で敵全体を遠距離から押し流す。20%の確率で相手を毒状態にする。", ab: ["ゴグマの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。古龍の咆哮：HPが半分以下の間、与えるダメージが15%上がる。"] });
 }
 export const MHOSTO_NAMES = ["オストガロア", "おすとがろあ", "オストガロア（モンスターハンター）", "モンスターハンターのオストガロア", "Nakarkos"];
 export function mhostoCard(name: string): GeneratedCard {

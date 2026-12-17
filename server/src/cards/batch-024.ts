@@ -35,7 +35,7 @@ export function gsHutaoCard(name: string): GeneratedCard {
 }
 export const GSZHONGLI_NAMES = ["鍾離", "しょうり", "ショウリ", "Zhongli"];
 export function gsZhongliCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "岩王帝君", classId: "knight", elementId: "earth", subElementId: "brave", hp: 320, atk: 38, spd: 30, form: "humanoid", species: "gszhongli", skin: "#ffe0d0", hair: "#4a3226", primary: "#23232e", secondary: "#f4c92f", accent: "#e07b2a", s1: ["地心", 185, "earth"], d1: "岩の柱を立て、敵全体を遠距離から震わせる。20%の確率で相手を石化状態にする。", s2: ["天星", 270, "earth"], d2: "天から岩の星を落とし、敵1体を遠距離から砕く。30%の確率で相手を石化状態にする。使用後は1ターン休む。", ab: ["岩の契約", "被ダメが20%減る。"] });
+  return extraFixedCard(name, { epithet: "岩王帝君", classId: "knight", elementId: "earth", subElementId: "brave", hp: 320, atk: 38, spd: 30, form: "humanoid", species: "gszhongli", skin: "#ffe0d0", hair: "#4a3226", primary: "#23232e", secondary: "#f4c92f", accent: "#e07b2a", s1: ["地心", 185, "earth"], d1: "岩の柱を立て、敵全体を遠距離から震わせる。20%の確率で相手を石化状態にする。", s2: ["天星", 270, "earth"], d2: "天から岩の星を落とし、敵1体を遠距離から砕く。30%の確率で相手を石化状態にする。使用後は1ターン休む。", ab: ["岩の契約", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const GSTARTAGLIA_NAMES = ["タルタリヤ", "たるたりや", "公子", "Tartaglia"];
 export function gsTartagliaCard(name: string): GeneratedCard {

@@ -45,7 +45,7 @@ export function twekanonCard(name: string): GeneratedCard {
 }
 export const TWESUSUKICHI_NAMES = ["ススキチ", "すすきち", "ススキチ（すばらしきこのせかい）", "すばらしきこのせかいのススキチ", "すばせかのススキチ", "Susukichi"];
 export function twesusukichiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "リバーシの巨漢", classId: "hero", elementId: "battle", subElementId: "earth", hp: 276, atk: 40, spd: 30, form: "humanoid", species: "twesusukichi", skin: "#ffe0d0", hair: "#23232e", primary: "#23232e", secondary: "#ffffff", accent: "#2a9d5a", s1: ["ススキチのリバーシ拳", 252, "battle"], d1: "巨大な拳で敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["ススキチの盤面嵐", 188, "earth"], d2: "盤面の嵐で敵全体を遠距離から包む。20%の確率で相手を混乱状態にする。", ab: ["ススキチの巨躯", "被ダメが20%減る。渋谷の共鳴：自分以外のすばらしきこのせかいの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "リバーシの巨漢", classId: "hero", elementId: "battle", subElementId: "earth", hp: 276, atk: 40, spd: 30, form: "humanoid", species: "twesusukichi", skin: "#ffe0d0", hair: "#23232e", primary: "#23232e", secondary: "#ffffff", accent: "#2a9d5a", s1: ["ススキチのリバーシ拳", 252, "battle"], d1: "巨大な拳で敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["ススキチの盤面嵐", 188, "earth"], d2: "盤面の嵐で敵全体を遠距離から包む。20%の確率で相手を混乱状態にする。", ab: ["ススキチの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。渋谷の共鳴：自分以外のすばらしきこのせかいの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const TWETSUGUMI_NAMES = ["ツグミ", "つぐみ", "松苗ツグミ", "まつなえつぐみ", "ツグミ（すばらしきこのせかい）", "すばらしきこのせかいのツグミ", "すばせかのツグミ", "Tsugumi Matsunae"];
 export function twetsugumiCard(name: string): GeneratedCard {
@@ -81,7 +81,7 @@ export function mstinyCard(name: string): GeneratedCard {
 }
 export const MSDUMMY_NAMES = ["ダミー", "だみー", "ダミー（ミサイド）", "ミサイドのダミー", "Dummy"];
 export function msdummyCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "暗闇の黄色い試作品", classId: "monster", elementId: "horror", subElementId: "earth", hp: 262, atk: 39, spd: 32, form: "humanoid", species: "msdummy", skin: "#ffe0d0", hair: "#f4c92f", primary: "#f4c92f", secondary: "#23232e", accent: "#23232e", s1: ["ダミーの暗闇掴み", 248, "horror"], d1: "暗闇から敵1体を近距離で掴む。20%の確率で相手を恐怖状態にする。", s2: ["ダミーの闇嵐", 188, "earth"], d2: "闇の嵐で敵全体を遠距離から包む。20%の確率で相手を幻状態にする。", ab: ["ダミーの巨躯", "被ダメが20%減る。ミサイドの共鳴：自分以外のミサイドの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "暗闇の黄色い試作品", classId: "monster", elementId: "horror", subElementId: "earth", hp: 262, atk: 39, spd: 32, form: "humanoid", species: "msdummy", skin: "#ffe0d0", hair: "#f4c92f", primary: "#f4c92f", secondary: "#23232e", accent: "#23232e", s1: ["ダミーの暗闇掴み", 248, "horror"], d1: "暗闇から敵1体を近距離で掴む。20%の確率で相手を恐怖状態にする。", s2: ["ダミーの闇嵐", 188, "earth"], d2: "闇の嵐で敵全体を遠距離から包む。20%の確率で相手を幻状態にする。", ab: ["ダミーの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。ミサイドの共鳴：自分以外のミサイドの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const MSGHOST_NAMES = ["ゴーストミタ", "ごーすとみた", "ゴーストミタ（ミサイド）", "ミサイドのゴーストミタ", "Ghost Mita"];
 export function msghostCard(name: string): GeneratedCard {

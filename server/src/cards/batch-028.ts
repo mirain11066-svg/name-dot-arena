@@ -23,7 +23,7 @@ export function mvScarletWitchCard(name: string): GeneratedCard {
 }
 export const MVVISION_NAMES = ["ヴィジョン", "ゔぃじょん", "ヴィジョン（MARVEL）", "Vision"];
 export function mvVisionCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "マインドストーンの心", classId: "robot", elementId: "psycho", subElementId: "metal", hp: 280, atk: 37, spd: 38, form: "humanoid", species: "mvvision", skin: "#d92b3a", hair: "#1a6d5a", primary: "#1a6d5a", secondary: "#8a2a4a", accent: "#f4c92f", s1: ["マインドストーン光線", 250, "psycho"], d1: "額の石から光線を敵1体へ遠距離から放つ。25%の確率で相手を麻痺状態にする。", s2: ["密度操作", 0, "metal"], d2: "密度を操る構えで味方全体のこうげきを1段階アップさせる。", ab: ["密度操作の体", "被ダメが20%減る。"] });
+  return extraFixedCard(name, { epithet: "マインドストーンの心", classId: "robot", elementId: "psycho", subElementId: "metal", hp: 280, atk: 37, spd: 38, form: "humanoid", species: "mvvision", skin: "#d92b3a", hair: "#1a6d5a", primary: "#1a6d5a", secondary: "#8a2a4a", accent: "#f4c92f", s1: ["マインドストーン光線", 250, "psycho"], d1: "額の石から光線を敵1体へ遠距離から放つ。25%の確率で相手を麻痺状態にする。", s2: ["密度操作", 0, "metal"], d2: "密度を操る構えで味方全体のこうげきを1段階アップさせる。", ab: ["密度操作の体", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const MVLOKI_NAMES = ["ロキ（MARVEL）", "ろき（MARVEL）", "ロキ（マーベル）", "マーベルのロキ", "Loki (Marvel)"];
 export function mvLokiCard(name: string): GeneratedCard {
@@ -43,7 +43,7 @@ export function mvCyclopsCard(name: string): GeneratedCard {
 }
 export const MVMAGNETO_NAMES = ["マグニートー", "まぐにーとー", "Magneto", "エリック・レーンシャー", "えりっく・れーんしゃー"];
 export function mvMagnetoCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "磁力の支配者", classId: "mage", elementId: "metal", subElementId: "dark", hp: 275, atk: 39, spd: 34, form: "humanoid", species: "mvmagneto", skin: "#ffe0d0", hair: "#e8ecf2", primary: "#d92b3a", secondary: "#5e2a8a", accent: "#7cc7ff", s1: ["磁力の槍", 255, "metal"], d1: "磁力で操る金属の槍で敵1体を遠距離から貫く。25%の確率で相手を麻痺状態にする。", s2: ["金属の嵐", 175, "metal"], d2: "金属片の嵐で敵全体を遠距離から襲う。20%の確率で相手を麻痺状態にする。", ab: ["磁場の守り", "被ダメが20%減る。"] });
+  return extraFixedCard(name, { epithet: "磁力の支配者", classId: "mage", elementId: "metal", subElementId: "dark", hp: 275, atk: 39, spd: 34, form: "humanoid", species: "mvmagneto", skin: "#ffe0d0", hair: "#e8ecf2", primary: "#d92b3a", secondary: "#5e2a8a", accent: "#7cc7ff", s1: ["磁力の槍", 255, "metal"], d1: "磁力で操る金属の槍で敵1体を遠距離から貫く。25%の確率で相手を麻痺状態にする。", s2: ["金属の嵐", 175, "metal"], d2: "金属片の嵐で敵全体を遠距離から襲う。20%の確率で相手を麻痺状態にする。", ab: ["磁場の守り", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const MVTHANOS_NAMES = ["サノス", "さのす", "Thanos"];
 export function mvThanosCard(name: string): GeneratedCard {
@@ -63,7 +63,7 @@ export function bmwErlangCard(name: string): GeneratedCard {
 }
 export const BMWZHUBAJIE_NAMES = ["猪八戒", "ちょはっかい", "チョハッカイ", "天蓬元帥", "てんぽうげんすい", "Zhu Bajie"];
 export function bmwZhubajieCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "天蓬元帥", classId: "hero", elementId: "earth", subElementId: "water", hp: 295, atk: 38, spd: 30, form: "humanoid", species: "bmwzhubajie", skin: "#a9744f", hair: "#6d4c41", primary: "#2e7d32", secondary: "#5d4037", accent: "#f4c92f", s1: ["九歯釘耙", 255, "earth"], d1: "九歯釘耙で敵1体を近距離から打つ。25%の確率で相手を麻痺状態にする。", s2: ["八戒の応援", 170, "lovely"], d2: "八戒の応援で味方全体のHPを回復する。", ab: ["天蓬の巨躯", "被ダメが20%減る。"] });
+  return extraFixedCard(name, { epithet: "天蓬元帥", classId: "hero", elementId: "earth", subElementId: "water", hp: 295, atk: 38, spd: 30, form: "humanoid", species: "bmwzhubajie", skin: "#a9744f", hair: "#6d4c41", primary: "#2e7d32", secondary: "#5d4037", accent: "#f4c92f", s1: ["九歯釘耙", 255, "earth"], d1: "九歯釘耙で敵1体を近距離から打つ。25%の確率で相手を麻痺状態にする。", s2: ["八戒の応援", 170, "lovely"], d2: "八戒の応援で味方全体のHPを回復する。", ab: ["天蓬の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const BMWLAOHOUZI_NAMES = ["老猴子", "ろうこうし", "ロウコウシ", "老猿", "ろうえん", "Old Monkey"];
 export function bmwLaohouziCard(name: string): GeneratedCard {
@@ -75,7 +75,7 @@ export function bmwYuanshouchengCard(name: string): GeneratedCard {
 }
 export const BMWKANGJINLOONG_NAMES = ["亢金龍", "こうきんりゅう", "コウキンリュウ", "Kang-Jin Loong"];
 export function bmwKangjinloongCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "雪原の白龍", classId: "monster", elementId: "dragon", subElementId: "ice", hp: 315, atk: 40, spd: 36, form: "dragon", species: "bmwkangjinloong", skin: "#e8ecf2", hair: "#7cc7ff", primary: "#e8ecf2", secondary: "#7cc7ff", accent: "#26355e", s1: ["亢金龍の爪", 265, "dragon"], d1: "白龍の爪で敵1体を近距離から切り裂く。25%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["亢金龍の氷息", 180, "ice"], d2: "凍てつく吐息で敵全体を遠距離から包む。20%の確率で相手を凍結状態にする。", ab: ["白龍の鱗", "被ダメが20%減る。"] });
+  return extraFixedCard(name, { epithet: "雪原の白龍", classId: "monster", elementId: "dragon", subElementId: "ice", hp: 315, atk: 40, spd: 36, form: "dragon", species: "bmwkangjinloong", skin: "#e8ecf2", hair: "#7cc7ff", primary: "#e8ecf2", secondary: "#7cc7ff", accent: "#26355e", s1: ["亢金龍の爪", 265, "dragon"], d1: "白龍の爪で敵1体を近距離から切り裂く。25%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["亢金龍の氷息", 180, "ice"], d2: "凍てつく吐息で敵全体を遠距離から包む。20%の確率で相手を凍結状態にする。", ab: ["白龍の鱗", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const BMWKANGJINSTAR_NAMES = ["亢金星君", "こうきんせいくん", "コウキンセイクン", "Kang-Jin Star"];
 export function bmwKangjinstarCard(name: string): GeneratedCard {
