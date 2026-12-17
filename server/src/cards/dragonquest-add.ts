@@ -432,6 +432,17 @@ export const LUIDA_NAMES = ["ルイーダ", "るいーだ", "Luida", "ルイー�
 export function luidaCard(name: string): GeneratedCard {
   return extraFixedCard("ルイーダ", { epithet: "酒場の女主人", classId: "priest", elementId: "lovely", subElementId: "normal", hp: 880, atk: 32, spd: 38, form: "humanoid", species: "luida", skin: "#ffe0d0", hair: "#4a7fd9", primary: "#c62b3a", secondary: "#ffffff", accent: "#d4a017", s1: ["酒場の料理", 250, "lovely"], d1: "温かい料理で味方1体をもてなす単体回復。回復量は威力と同じで、状態異常も1つ解除する。", s2: ["酒場の応援", 0, "normal"], d2: "冒険者たちを送り出すように応援する。味方全体のこうげきとすばやさを1段階上昇させる。使った後は2ターン使えない。", ab: ["仲間集め", "ターン終了時、HPが最も低い味方のHPを最大HPの5%回復する。"] });
 }
+// フウラ (fixed SR, player spec 2026-12-17): 風の精霊,
+// ウィンド・ラブリー, HP860 (pinned), こうげき34, すばやさ46.
+// 風の精霊: 30% evasion (battle rkEvadeChance).
+// バギクロス: far whole-side 140, 30% spd-1 rider
+// (battle rider next to ルギア's). ピオリム: power- whole-side
+// support, ally spd +2 stages, CT2 (game.ts CT/scope,
+// battle useFuuraSupport). Art embedded-art/fuura-art.webp.
+export const FUURA_NAMES = ["フウラ", "ふうら", "Fuura", "フウラ（ドラゴンクエストX）"];
+export function fuuraCard(name: string): GeneratedCard {
+  return extraFixedCard("フウラ", { epithet: "風の精霊", classId: "mage", elementId: "wind", subElementId: "lovely", hp: 860, atk: 34, spd: 46, form: "humanoid", species: "fuura", skin: "#e8dcff", hair: "#7ac74f", primary: "#7a6fd0", secondary: "#ffffff", accent: "#ff5f9e", s1: ["バギクロス", 140, "wind"], d1: "真空の刃を放って敵全体を切り裂く遠距離攻撃。命中した相手のすばやさを30%の確率で1段階低下させる。", s2: ["ピオリム", 0, "wind"], d2: "風の力で味方全体を後押しする。味方全体のすばやさを2段階上昇させる。使った後は2ターン使えない。", ab: ["風の精霊", "攻撃を受けた時、30%の確率で回避する。"] });
+}
 export const LEONA_NAMES = ["レオナ", "Leona"];
 export function leonaCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "パプニカ王女", classId: "mage", elementId: "light", subElementId: "lovely", hp: 155, atk: 27, spd: 27, form: "humanoid", species: "leona", skin: "#ffe0d0", hair: "#f6e3c0", primary: "#ffffff", secondary: "#ffffff", accent: "#ffffff", s1: ["ベホマ", 60, "light"], s2: ["メラミ", 240, "flame"] });

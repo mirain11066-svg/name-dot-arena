@@ -6322,6 +6322,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "lugia" && skillName === "エアロブラスト") return 1;
   if (species === "lugia" && skillName === "ぼうふう") return 3;
   if (species === "luida" && skillName === "酒場の応援") return 2;
+  if (species === "fuura" && skillName === "ピオリム") return 2;
   if (species === "eternatus" && skillName === "ダイマックスほう") return 1;
   if (species === "eternatus" && skillName === "ムゲンビーム") return 3;
   if (species === "machamp-gigantamax" && skillName === "キョダイシンゲキ") return 1;
@@ -6407,6 +6408,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "pain" && (skillName === "神羅天征" || skillName === "地爆天星")) return "遠";
   if (species === "zabuza" && (skillName === "水遁・水龍弾の術" || skillName === "霧隠れの術")) return "遠";
   if (species === "luida" && skillName === "酒場の応援") return "遠";
+  if (species === "fuura" && (skillName === "バギクロス" || skillName === "ピオリム")) return "遠";
   if (species === "haku" && (skillName === "魔鏡氷晶" || skillName === "千殺水翔")) return "遠";
   if (species === "sasori" && (skillName === "傀儡の術・三代目風影" || skillName === "赤秘技・百機の操演")) return "遠";
   if (species === "kakuzu" && (skillName === "風遁・圧害" || skillName === "雷遁・偽暗")) return "遠";
@@ -9110,6 +9112,7 @@ export function skillScopeMark(skillName: string): "単" | "全" {
 export function skillScopeMarkFor(skillName: string, species?: string): "単" | "全" {
   if ((species === "megapidgeot" || species === "pidgeot" || species === "lugia") && skillName === "ぼうふう") return "全";
   if (species === "luida" && skillName === "酒場の応援") return "全";
+  if (species === "fuura" && (skillName === "バギクロス" || skillName === "ピオリム")) return "全";
   if (species === "megaraichuy" && skillName === "ほうでん") return "全";
   if (species === "megavictreebel" && skillName === "ヘドロウェーブ") return "全";
   if (species === "megaglalie" && skillName === "ふぶき") return "全";
@@ -9248,6 +9251,8 @@ export const SKILL_RUBY: Record<string, string> = {
   "仲間集め": "なかまあつめ",
   "酒場の料理": "さかばのりょうり",
   "酒場の応援": "さかばのおうえん",
+  // フウラ (player spec 2026-12-17): reading as ruby.
+  "風の精霊": "かぜのせいれい",
   // ロビン's 十二輪咲き reads ドーセフルール (player
   // spec 2026-12-09).
   "十二輪咲き": "ドーセフルール",

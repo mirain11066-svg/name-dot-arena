@@ -173,7 +173,7 @@ ANGELO_DQ_NAMES, ARCHDEMON_NAMES, ARCHMAGE_NAMES, AVAN_NAMES, BABYPANTHER_NAMES,
 BARAN_NAMES, BATTLEREX_NAMES, BELIAL_NAMES, BIANCA_NAMES, BIGSCORPION_NAMES, BLACKDRAGON_NAMES,
 CAMUS_NAMES, CANNIBOX_NAMES, CHIMERA_NAMES, CROCODINE_NAMES, DAI_NAMES, DARKDRIUM_NAMES,
 DEATHMORE_NAMES, DEBORAH_NAMES, DEMONKNIGHT_NAMES, DHOULMAGUS_NAMES, DQDRAGON_NAMES,
-DQGOLEM_NAMES, DQMAGE_NAMES, DRACKY_NAMES, ERGIOS_NAMES, EVILPRIEST_NAMES, FLAZZARD_NAMES,
+DQGOLEM_NAMES, DQMAGE_NAMES, DRACKY_NAMES, ERGIOS_NAMES, EVILPRIEST_NAMES, FLAZZARD_NAMES, FUURA_NAMES,
 FLORA_NAMES, GEMA_NAMES, GIGANTES_NAMES, GOME_NAMES, GONZ_NAMES, GRACOS_NAMES, GREATDRAGON_NAMES,
 GREIG_NAMES, GRIMNOBLE_NAMES, GYUMEI_NAMES, HADLAR_NAMES, HARGON_NAMES, HELLBATTLER_NAMES,
 HOIMIN_NAMES, HYUNCKEL_NAMES, IBUL_NAMES, JAMI_NAMES, JASPER_NAMES, JESSICA_DQ_NAMES,
@@ -188,7 +188,7 @@ YANGUS_NAMES, ZABOERA_NAMES, angeloDqCard, archdemonCard, archmageCard, avanCard
 babypantherCard, baranCard, battlerexCard, belialCard, biancaCard, bigscorpionCard,
 blackdragonCard, camusCard, canniboxCard, chimeraCard, crocodineCard, daiCard, darkdriumCard,
 deathmoreCard, deborahCard, demonknightCard, dhoulmagusCard, dqdragonCard, dqgolemCard,
-dqmageCard, drackyCard, ergiosCard, evilpriestCard, flazzardCard, floraCard, gemaCard,
+dqmageCard, drackyCard, ergiosCard, evilpriestCard, flazzardCard, floraCard, fuuraCard, gemaCard,
 gigantesCard, gomeCard, gonzCard, gracosCard, greatdragonCard, greigCard, grimnobleCard,
 gyumeiCard, hadlarCard, hargonCard, hellbattlerCard, hoiminCard, hyunckelCard, ibulCard,
 jamiCard, jasperCard, jessicaDqCard, kandataCard, killburnCard, killerarmorCard,
@@ -1323,6 +1323,8 @@ export function generateSeriesBatchCard(name) {
     return leonaCard(name);
   if (LUIDA_NAMES.includes(name))
     return luidaCard(name);
+  if (FUURA_NAMES.includes(name))
+    return fuuraCard(name);
   if (MIKEY_NAMES.includes(name))
     return mikeyCard(name);
   if (DRAKEN_NAMES.includes(name))
