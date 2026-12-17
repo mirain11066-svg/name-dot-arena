@@ -1748,6 +1748,7 @@ function SummonView({
               className={`gacha-qr-switch${mode === "code" ? " gacha-qr-switch--on" : ""}`}
               aria-pressed={mode === "code"}
               aria-label="QRリーダー"
+              disabled={phase !== "idle"}
               onClick={() => setMode(mode === "code" ? "name" : "code")}
             >
               <span className="gacha-qr-switch-track" aria-hidden="true"><i /></span>

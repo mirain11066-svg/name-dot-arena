@@ -8864,3 +8864,13 @@ button { touch-action: manipulation; }
     transition: none !important;
   }
 }
+
+/* nda-polish-qr-disabled-v1: サモン演出中はQRスイッチを
+   pointer-eventsだけでなくdisabledにして、キーボード操作でも
+   切り替わらないようにする。フォーカス時は金の輪で示す。 */
+.gacha-qr-switch:disabled { cursor: default; }
+.gacha-qr-switch:focus-visible {
+  outline: 3px solid #ffd76a;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px rgba(110,79,8,.55), 0 0 22px rgba(255,215,106,.85);
+}
