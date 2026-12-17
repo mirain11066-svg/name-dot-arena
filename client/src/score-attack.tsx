@@ -395,6 +395,16 @@ export function ScoreAttackView({
               );
             })}
           </div>
+          <div className="kourin-item-slots" aria-label="持ち込みアイテム枠">
+            {[0, 1, 2].map((slot) => {
+              const it = broughtItems[slot];
+              return (
+                <span key={slot} className={it ? "kourin-item-slot kourin-item-slot--filled" : "kourin-item-slot"}>
+                  <b>{slot + 1}</b>{it ? it.name : "アイテム空き枠"}
+                </span>
+              );
+            })}
+          </div>
           <p className="mt-1.5 truncate text-center font-dot text-[12.5px] text-[#5a3d05]" role="status">
             {pickedCards.length > 0
               ? `${pickedDeck ? `「${pickedDeck.name}」` : "選んだカード"}で出撃準備OK！${pickedItemIds.length > 0 ? ` アイテム${pickedItemIds.length}枚持ち込み` : ""}`

@@ -80,6 +80,8 @@ if (typeof document !== "undefined") {
   rootStyle.setProperty("--ui-mode-back-plaque", `url(${uiModeBackPlaque})`);
   rootStyle.setProperty("--ui-mode-pill", `url(${uiModePill})`);
   rootStyle.setProperty("--ui-sortie-button", `url(${uiSortieButton})`);
+  rootStyle.setProperty("--ui-deckprep-interior", `url(${uiDeckprepInterior})`);
+  rootStyle.setProperty("--ui-sortie-button-opaque", `url(${uiSortieButtonOpaque})`);
   rootStyle.setProperty("--detail-heading-plate", `url(${detailHeadingPlate})`);
   rootStyle.setProperty("--detail-panel-frame", `url(${detailPanelFrame})`);
   rootStyle.setProperty("--title-keyvisual", `url(${titleKeyvisual})`);
@@ -118,6 +120,8 @@ import uiDeckprepPanel from "./assets/ui-deckprep-panel.webp";
 import uiModeBackPlaque from "./assets/ui-mode-back-plaque.webp";
 import uiModePill from "./assets/ui-mode-pill.webp";
 import uiSortieButton from "./assets/ui-sortie-button.webp";
+import uiDeckprepInterior from "./assets/ui-deckprep-interior.webp";
+import uiSortieButtonOpaque from "./assets/ui-sortie-button-opaque.webp";
 import { CardTile, CardView, RarityBadge, RarityBadgeImg, SkillEfficacy, StatusText } from "./card";
 import { AVATARS, avatarById } from "./avatars";
 import { BattleView } from "./battle";

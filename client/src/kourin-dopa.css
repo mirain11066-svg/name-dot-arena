@@ -320,3 +320,67 @@
     font-size: 18px !important;
   }
 }
+
+/* nda-deckprep-opaque-v1 (2026-12-18 ユーザー指示「背景透過し
+   過ぎてとんでもない事になってる。枠内も画像生成して適用。
+   降臨の方も。アイテムも見えるように」): 枠素材の中央透過で
+   城下町が透けていたため、生成した不透明羊皮紙＋魔法陣の
+   枠内素材を下に敷き、空き枠・ボタンも不透明化する。 */
+.deck-select-screen .prebattle-panel.deck-sortie-panel,
+.kourin-screen .prebattle-panel.kourin-team {
+  background-color: #f7ead0 !important;
+  background-image: var(--ui-deckprep-panel), var(--ui-deckprep-interior) !important;
+  background-position: center, center !important;
+  background-size: 100% 100%, cover !important;
+  background-repeat: no-repeat, no-repeat !important;
+}
+.deck-select-screen .deck-sortie-empty,
+.kourin-screen .kourin-empty-slot {
+  background: #fff8e2 !important;
+  border: 2px dashed #c49a3a !important;
+  color: #8a6d2f !important;
+  opacity: 1 !important;
+}
+.deck-select-screen .omakase-btn,
+.deck-select-screen .deck-start-btn:not(.kourin-start) {
+  background-color: #2a1065 !important;
+  background-image: var(--ui-sortie-button-opaque) !important;
+  background-position: center !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+}
+/* 降臨: アイテム枠3つを参加チーム内に見せる */
+.kourin-screen .kourin-item-slots {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  max-width: 430px;
+  margin: 7px auto 0;
+}
+.kourin-screen .kourin-item-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: 3px 6px;
+  border: 2px dashed #c49a3a;
+  border-radius: 10px;
+  background: #fff8e2;
+  color: #8a6d2f;
+  font-size: 11px;
+  font-weight: 800;
+  text-align: center;
+  overflow: hidden;
+}
+.kourin-screen .kourin-item-slot b { font-size: 14px; }
+.kourin-screen .kourin-item-slot--filled {
+  border-style: solid;
+  border-color: #8a5f08;
+  background: linear-gradient(180deg, #ffe98a, #f4b92f);
+  color: #2a1c00;
+}
+@media (max-width: 1023px) {
+  .kourin-screen .kourin-item-slots { margin-top: 5px; gap: 4px; }
+  .kourin-screen .kourin-item-slot { min-height: 28px; font-size: 10px; padding: 2px 3px; }
+}
