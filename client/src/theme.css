@@ -10094,3 +10094,25 @@ h1, h2, h3 {
     z-index: 30;
   }
 }
+
+/* nda-card-count-badge-art-v1 (2026-12-18): 上部のカード枚数
+   バッジをCSS/SVG描画から生成ドット絵メダル素材に差し替え。
+   中央の羊皮紙部分に「カード」と枚数を重ねる。 */
+.topbar-orb {
+  position: relative;
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  clip-path: none !important;
+}
+.topbar-orb::after { display: none !important; }
+.topbar-orb-art {
+  position: absolute; left: 50%; top: 50%;
+  height: 58px; width: auto; max-width: none;
+  transform: translate(-50%, -46%);
+  image-rendering: pixelated;
+  filter: drop-shadow(0 3px 5px rgba(74,48,8,.45));
+  pointer-events: none;
+}
+.topbar-orb span { position: relative; z-index: 1; }
+.topbar-orb span:first-of-type { margin-top: 7px; }

@@ -100,6 +100,7 @@ import iconKey from "./assets/icon-key.webp";
 import iconCrown from "./assets/icon-crown.webp";
 import gachaTicketArt from "./assets/ui-gacha-ticket.webp";
 import premiumSleeveArt from "./assets/ui-premium-sleeve.webp";
+import cardCountBadgeArt from "./assets/ui-card-count-badge.webp";
 import { CardTile, CardView, RarityBadge, RarityBadgeImg, StatusText } from "./card";
 import { AVATARS, avatarById } from "./avatars";
 import { BattleView } from "./battle";
@@ -5984,6 +5985,7 @@ export function App() {
 
           {/* Card total in a blue hexagon badge (モンストのランク表示風) */}
           <div className="topbar-orb flex h-[42px] w-[42px] shrink-0 sm:h-[46px] sm:w-[46px] flex-col items-center justify-center self-center px-1" aria-hidden="true">
+            <img src={cardCountBadgeArt} alt="" aria-hidden="true" draggable={false} className="topbar-orb-art" />
             <span className="font-dot text-[9px] leading-none text-[#bfe6ff]">カード</span>
             <span className="font-dot text-[19px] leading-none text-white" style={{ textShadow: "0 2px 0 rgba(0,0,0,0.6)" }}>
               {cards.length}
