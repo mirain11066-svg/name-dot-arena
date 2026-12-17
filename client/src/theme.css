@@ -8875,29 +8875,108 @@ button { touch-action: manipulation; }
   box-shadow: 0 0 0 5px rgba(110,79,8,.55), 0 0 22px rgba(255,215,106,.85);
 }
 
-/* nda-polish-ticket-empty-shake-v1: 名前なしで段に入れたら
-   チケット自体が横に震えて赤い輪を出し、「まず名前」が
-   一目で分かるようにする。位置は inline transform なので
-   震えは独立した translate プロパティで重ね、置いた場所
-   から飛ばないようにする。 */
-.platinum-ticket--error {
-  animation: platinum-shine 5s ease-in-out infinite,
-    ticket-empty-shake .45s ease-in-out 1;
-  box-shadow: 0 14px 30px rgba(74,48,8,.45), 0 0 0 3px #c0392b,
-    0 0 26px rgba(192,57,43,.55), inset 0 2px 0 rgba(255,255,255,.9),
-    inset 0 0 0 2px rgba(255,255,255,.55);
+/* nda-battlehome-art-v4 (2026-12-17): v3 (4dccd03) was lost
+   AGAIN to a parallel push (live CSS had var(--rivals-*) x0
+   while JS still set the variables and the webp returned 200),
+   so PC showed the old CSS-drawn arch/oval/blue ribbon
+   ("整いはしたが旧版に戻っただけ"). Re-apply at the very
+   end with !important on the arch box so older PC/smartphone
+   rules cannot win: generated arch emblem with rank overlaid
+   on its blank shield, oval buttons, purple ribbon,
+   generated icons, headings only. */
+.rivals-oval-sub, .rivals-banner-kicker, .rivals-banner-dots { display: none !important; }
+.rivals-banner { align-items: center; text-align: center; }
+.rivals-oval {
+  background: var(--rivals-oval) center / 100% 100% no-repeat !important;
+  border: none !important; border-radius: 0 !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 6px 10px rgba(80,55,0,.4));
+  padding: 6px 40px 6px 34px !important;
 }
-.platinum-ticket--error .platinum-ticket-name {
-  box-shadow: inset 0 3px 7px rgba(138,106,36,.28), 0 0 0 2px #c0392b,
-    0 0 16px rgba(192,57,43,.5);
+.rivals-oval-icon {
+  background: center / contain no-repeat !important;
+  border: none !important; box-shadow: none !important;
+  color: transparent !important; text-shadow: none !important;
+  overflow: hidden;
 }
-@keyframes ticket-empty-shake {
-  0%, 100% { translate: 0 0; }
-  20% { translate: -7px 0; }
-  40% { translate: 6px 0; }
-  60% { translate: -4px 0; }
-  80% { translate: 3px 0; }
+.rivals-home-left .rivals-oval:nth-child(2) .rivals-oval-icon { background-image: var(--icon-sword) !important; }
+.rivals-home-left .rivals-oval:nth-child(3) .rivals-oval-icon { background-image: var(--icon-solo) !important; }
+.rivals-home-left .rivals-oval:nth-child(4) .rivals-oval-icon { background-image: var(--icon-kourin) !important; }
+.rivals-home-right .rivals-oval:nth-child(1) .rivals-oval-icon { background-image: var(--icon-crown) !important; }
+.rivals-home-right .rivals-oval:nth-child(2) .rivals-oval-icon { background-image: var(--icon-key) !important; }
+.rivals-friend-btn {
+  background: var(--rivals-oval) center / 100% 100% no-repeat !important;
+  border: none !important; border-radius: 0 !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 5px 8px rgba(80,55,0,.4));
+  padding: 6px 34px !important;
 }
-@media (prefers-reduced-motion: reduce) {
-  .platinum-ticket--error { animation: none !important; }
+.rivals-friend-btn > span[aria-hidden="true"]:first-child { display: none !important; }
+.rivals-arch {
+  container-type: inline-size;
+  align-self: center; justify-self: center;
+  width: min(360px, 100%, calc((100dvh - 210px) * 0.68)) !important;
+  aspect-ratio: 422 / 620 !important;
+  padding: 0 !important; margin: 0 auto;
+  border: none !important; border-radius: 0 !important;
+  background: var(--rivals-arch) center top / 100% auto no-repeat !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 16px 24px rgba(80,55,0,.45));
+  display: block !important; position: relative;
+}
+.rivals-arch-crest, .rivals-shield-wings { display: none !important; }
+.rivals-arch-door {
+  position: absolute; left: 50%; top: 46%; transform: translateX(-50%);
+  width: 54%; aspect-ratio: auto; padding: 0;
+  border: none !important; border-radius: 0 !important;
+  background: transparent !important; box-shadow: none !important;
+  display: block;
+}
+.rivals-shield {
+  background: transparent !important; border: none !important;
+  clip-path: none !important; box-shadow: none !important;
+  padding: 0 !important; color: #173a66;
+}
+.rivals-shield-rank { font-size: clamp(11px, 4cqw, 15px); letter-spacing: .28em; text-indent: .28em; }
+.rivals-shield-num {
+  font-size: clamp(30px, 15cqw, 54px); line-height: .95;
+  font-variant-numeric: tabular-nums;
+  color: #b03a2a; text-shadow: 0 2px 0 #fff, 0 0 8px rgba(255,255,255,.8);
+}
+.rivals-shield-tier { font-size: clamp(11px, 4.2cqw, 15px); white-space: nowrap; }
+.rivals-arch-stars {
+  position: absolute; left: 50%; bottom: 29%; transform: translateX(-50%);
+  margin: 0; white-space: nowrap; font-size: clamp(12px, 4.4cqw, 16px);
+  color: #ffd76a; text-shadow: 0 2px 0 rgba(60,35,0,.85);
+}
+.rivals-ribbon {
+  position: absolute; left: 50%; bottom: 16%; transform: translateX(-50%);
+  width: 108%; margin: 0; padding: 3.2cqw 8cqw 4.2cqw;
+  background: var(--rivals-ribbon) center / 100% 100% no-repeat !important;
+  border: none !important; border-radius: 0 !important;
+  clip-path: none !important; box-shadow: none !important;
+  color: #fff; white-space: nowrap; text-align: center;
+  font-size: clamp(17px, 8.2cqw, 30px); line-height: 1.15;
+  text-shadow: 0 2px 0 rgba(50,10,90,.75);
+}
+.rivals-arch-label {
+  position: absolute; left: 50%; bottom: 5.2%; transform: translateX(-50%);
+  margin: 0; white-space: nowrap; line-height: 1.1;
+  font-size: clamp(21px, 9.6cqw, 35px); color: #fff;
+  text-shadow: 0 2px 0 #5c380c, 0 0 12px rgba(0,0,0,.6);
+}
+.rivals-arch-sub {
+  position: absolute; left: 50%; bottom: .4%; transform: translateX(-50%);
+  white-space: nowrap; font-size: clamp(10px, 3.4cqw, 12.5px);
+  background: rgba(255,250,240,.94); color: #5a3d05;
+  border: 1.5px solid rgba(168,123,20,.65); border-radius: 999px;
+  padding: 1px 12px; box-shadow: 0 3px 8px rgba(74,48,8,.3);
+}
+@media (max-width: 899px) {
+  .rivals-arch {
+    width: min(240px, 64vw, calc((100dvh - 390px) * 0.68)) !important;
+  }
+  .rivals-oval { padding: 4px 28px 4px 24px !important; }
+  .rivals-arch-sub { display: none !important; }
+  .rivals-arch-label { bottom: 3.5%; }
 }
