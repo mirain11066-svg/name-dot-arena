@@ -9023,3 +9023,75 @@ button { touch-action: manipulation; }
   box-shadow: 0 14px 30px rgba(74,48,8,.45), 0 0 0 5px rgba(255,215,106,.55),
     0 0 28px rgba(255,215,106,.65), inset 0 2px 0 rgba(255,255,255,.9);
 }
+
+/* obtained-card-xl-v1: ガチャ入手カードをPC・スマホ両方で
+   もっと大きく (player 2026-12-17「召喚で出るカードサイズが
+   やはり小さい、PC・スマホ版両方」)。PCはグリッド列幅
+   --reveal-card-w の上限480pxと高さ予約175pxが効いて
+   640px指定が潰れていたので、列幅・高さ予約・詳細列を
+   まとめて末尾で上書き。詳細とは被らず、ボタンは一列維持。
+   スマホは高さ予約278pxを232pxまで詰めてカードへ回す。 */
+@media (min-width: 768px) {
+  .summon-screen:has(.summon-reveal) {
+    height: calc(100dvh - 54px - var(--shell-bottom, 0px));
+    padding-top: 2px;
+    padding-bottom: calc(62px + var(--shell-bottom, 0px));
+  }
+  .summon-reveal, .summon-reveal--detail {
+    --reveal-card-w: min(760px, calc((100dvh - 128px - var(--shell-bottom, 0px)) * 5 / 7), 54vw);
+    grid-template-columns: var(--reveal-card-w) clamp(360px, 31vw, 520px);
+    column-gap: 26px;
+    row-gap: 6px;
+    max-width: min(1520px, 99vw);
+    height: min(
+      calc(100dvh - 118px - var(--shell-bottom, 0px)),
+      calc(var(--reveal-card-w) * 1.4 + 26px)
+    );
+  }
+  .summon-reveal-cardcol { width: var(--reveal-card-w) !important; }
+  .summon-reveal-detail { width: auto !important; }
+  .summon-reveal .summon-reveal-actions {
+    grid-template-columns: repeat(4, 1fr);
+    max-width: none;
+    gap: 8px;
+    margin-top: 0;
+  }
+  .summon-reveal .summon-reveal-actions button {
+    min-height: 48px;
+    font-size: 15px;
+    padding: 0 2px;
+    white-space: nowrap;
+  }
+}
+@media (min-width: 640px) and (max-width: 767px) {
+  .summon-reveal-cardcol > * {
+    width: min(96vw, calc((100dvh - 236px - var(--shell-bottom, 0px)) * 0.72));
+    height: auto;
+    aspect-ratio: 0.72;
+    margin-inline: auto;
+  }
+}
+@media (max-width: 639px) {
+  .summon-reveal { max-width: 99vw; width: 99vw; }
+  .summon-reveal-cardcol > * {
+    width: min(99vw, calc((100dvh - 232px - var(--shell-bottom, 0px)) * 0.72));
+  }
+  .summon-reveal:not(:has(.summon-reveal-actions)) .summon-reveal-cardcol > * {
+    width: min(99vw, calc((100dvh - 118px - var(--shell-bottom, 0px)) * 0.72));
+  }
+  .summon-reveal-strip { margin-top: 3px !important; padding: 4px 8px !important; }
+  .summon-reveal-strip p { line-height: 1.25 !important; }
+  .summon-reveal > p { margin-top: 2px !important; font-size: 13px !important; }
+  .summon-reveal .summon-reveal-actions {
+    grid-template-columns: repeat(4, 1fr) !important;
+    max-width: 99vw !important;
+    gap: 6px !important;
+    margin-top: 4px !important;
+  }
+  .summon-reveal .summon-reveal-actions button {
+    min-height: 44px !important;
+    font-size: 12.5px !important;
+    padding: 2px 1px !important;
+    white-space: nowrap;
+  }
+}
