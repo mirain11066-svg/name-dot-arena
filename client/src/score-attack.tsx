@@ -7,7 +7,7 @@
 // lobby only: rules, card pick, the weekly top-100 ranking
 // with your own rank, and last week's rewards.
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./api";
 import { CardTile } from "./card";
@@ -34,6 +34,33 @@ function playerKey(): string {
   } catch {
     return "dev-unknown";
   }
+}
+
+
+// 週の残り時間 (ISO週: 月曜0時に切り替え、サーバーの
+// scoreWeekKey と同じ区切り)
+function weekRemainingText(now: Date): string {
+  const end = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const day = end.getDay() || 7;
+  end.setDate(end.getDate() + (8 - day));
+  const ms = Math.max(0, end.getTime() - now.getTime());
+  const d = Math.floor(ms / 86400000);
+  const h = Math.floor((ms % 86400000) / 3600000);
+  const m = Math.floor((ms % 3600000) / 60000);
+  return `${d}日 ${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+}
+
+function TrophyMark({ size = 44 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" style={{ flexShrink: 0, filter: "drop-shadow(0 3px 4px rgba(74,48,8,0.45))" }}>
+      <path d="M14 6h20v6c0 7-4 12-10 12S14 19 14 12V6z" fill="#f4c92f" stroke="#8a5f08" strokeWidth="2.4" />
+      <path d="M14 9H7c0 7 3 11 8 12M34 9h7c0 7-3 11-8 12" fill="none" stroke="#d9a441" strokeWidth="3.4" strokeLinecap="round" />
+      <path d="M24 10l1.8 3.8 4.2.5-3.1 2.9.8 4.1-3.7-2-3.7 2 .8-4.1-3.1-2.9 4.2-.5z" fill="#fff3c4" stroke="#8a5f08" strokeWidth="1.2" />
+      <path d="M21 24h6l1 7h-8z" fill="#d9a441" stroke="#8a5f08" strokeWidth="2" />
+      <rect x="15" y="31" width="18" height="6" rx="2" fill="#8a5f08" />
+      <rect x="17" y="33" width="14" height="2" rx="1" fill="#ffe98a" />
+    </svg>
+  );
 }
 
 // Parchment + gold shop signs, matching the bright
@@ -66,6 +93,11 @@ export function ScoreAttackView({
   const [sort, setSort] = useState<SortKey>("power");
   const [tab, setTab] = useState<"deck" | "pick" | "ranking">("deck");
   const [claimMsg, setClaimMsg] = useState<string | null>(null);
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const t = window.setInterval(() => setNow(new Date()), 30000);
+    return () => window.clearInterval(t);
+  }, []);
   // 降臨でもデッキを選べる (2026-12-17): picking a saved
   // deck fills the 3-card + item slots below; manual card
   // taps afterwards clear the deck highlight.
@@ -217,6 +249,7 @@ export function ScoreAttackView({
   );
   return (
     <div className="kourin-screen deck-select-screen relative mx-auto flex w-full max-w-3xl flex-col px-4 lg:max-w-[1440px] lg:px-8"
+      style={tab === "ranking" ? { height: "calc(100dvh - 138px - var(--shell-bottom, 0px))", minHeight: 0, overflow: "hidden" } : undefined}
       onContextMenu={(e) => e.preventDefault()}>
       <div className="flex shrink-0 items-center justify-between pt-1">
         <button type="button" onClick={onClose} aria-label="降臨を閉じてモード選択に戻る"
@@ -224,10 +257,10 @@ export function ScoreAttackView({
         <span className="font-dot rounded-full px-4 py-2 text-[14px]"
           style={{ background: "linear-gradient(180deg,#ffe98a,#f4b92f)", color: "#231a02", border: "2px solid #a87b14", boxShadow: "0 0 16px rgba(244,201,47,0.55)" }}>降臨</span>
       </div>
-      <h2 className="kourin-title font-dot mt-1 shrink-0 text-center">デッキを選んで出撃！</h2>
+      {tab !== "ranking" && <h2 className="kourin-title font-dot mt-1 shrink-0 text-center">デッキを選んで出撃！</h2>}
 
       {/* Boss strip: compact so the deck select fits one screen */}
-      <div className="kourin-boss mx-auto mt-1.5 flex w-full max-w-[720px] shrink-0 items-center gap-3 rounded-2xl px-3 py-2"
+      {tab !== "ranking" && <div className="kourin-boss mx-auto mt-1.5 flex w-full max-w-[720px] shrink-0 items-center gap-3 rounded-2xl px-3 py-2"
         role="img" aria-label="今週のボス 邪神アジュロザーク。ダークネス・ホラー、こうげき48、すばやさ38。3枚まで、LR1枚まで、制限時間3分、ミッション達成で1分延長、アイテム3つまで、ブレイブわざはスコア2倍">
         <img src={ajurozakArt} alt="" aria-hidden="true" className="kourin-boss-art" />
         <div className="min-w-0 flex-1">
@@ -243,10 +276,10 @@ export function ScoreAttackView({
           style={{ background: "linear-gradient(180deg,#fffdf2,#ffe9a8)", border: "1.5px solid #b98d2f" }} role="status">
           {ranking.isPending ? "順位確認中…" : myRank !== null ? `今週${myRank.toLocaleString()}位` : "今週未参加"}
         </span>
-      </div>
+      </div>}
 
       {/* Chosen party, same as CPU deck select */}
-      <div className="prebattle-panel kourin-team mx-auto mt-2 w-full max-w-[430px] shrink-0 lg:max-w-[400px]">
+      {tab !== "ranking" && <div className="prebattle-panel kourin-team mx-auto mt-2 w-full max-w-[430px] shrink-0 lg:max-w-[400px]">
         <div className="prebattle-panel-head text-[14px]">参加バトルチーム</div>
         <div className="px-3 py-2.5">
           <div className="deck-party-row mx-auto grid w-full max-w-[318px] grid-cols-3 gap-2 sm:max-w-[430px] lg:max-w-[400px]" aria-label="出撃パーティ">
@@ -272,7 +305,7 @@ export function ScoreAttackView({
               : "下のデッキをタップして選ぼう"}
           </p>
         </div>
-      </div>
+      </div>}
       {deckMsg && <p className="mx-auto mt-1 w-full max-w-[720px] shrink-0 text-center text-[12px] font-bold leading-snug text-[#1e7d32]" role="status" aria-live="polite">{deckMsg}</p>}
 
       <div className="mx-auto mt-2 grid w-full max-w-[720px] shrink-0 grid-cols-3 gap-2" role="tablist" aria-label="降臨の表示切り替え">
@@ -287,54 +320,138 @@ export function ScoreAttackView({
         ))}
       </div>
 
-      <div className="deck-scroll-list kourin-scroll mt-2.5 min-h-0 flex-1 pb-2" aria-label="降臨の選択一覧">
+      <div className="deck-scroll-list kourin-scroll mt-2.5 min-h-0 flex-1 pb-2" aria-label="降臨の選択一覧"
+        style={tab === "ranking" ? { overflow: "hidden", display: "flex", flexDirection: "column" } : undefined}>
         {tab === "ranking" ? (
-          <div className="mx-auto w-full max-w-[720px] rounded-2xl px-4 py-3.5" style={panelStyle}>
-            <h3 className="font-dot text-[17px] text-[#7a5200]">今週のランキング（上位100位）</h3>
-            <div className="mt-2 flex flex-wrap items-center gap-2">
-              <span className="font-dot rounded-full px-3 py-1 text-[13px] font-bold text-[#5a3d05]" style={{ background: "linear-gradient(180deg,#fffdf2,#ffe9a8)", border: "1.5px solid #b98d2f" }} role="status">
-                {ranking.isPending ? "今週の順位を確認中…" : myRank !== null ? `今週 ${myRank.toLocaleString()}位（ベスト ${(myBest ?? 0).toLocaleString()}）` : "今週はまだ未参加"}
+          <div className="rank-board mx-auto flex min-h-0 w-full max-w-[760px] flex-1 flex-col overflow-hidden rounded-[22px]"
+            style={{ background: "linear-gradient(180deg,#bfe6ff 0%,#e8f6ff 34%,#fff6dd 100%)", border: "3px solid #a87b14", boxShadow: "0 4px 0 #6e4f08, 0 16px 36px rgba(74,48,8,0.4), inset 0 2px 0 #fff" }}>
+            {/* 巻物看板 */}
+            <div className="relative shrink-0 px-3 pb-2 pt-3 sm:px-5">
+              <div className="relative flex items-center justify-center gap-1 rounded-2xl px-2 py-2 sm:gap-3"
+                style={{ background: "radial-gradient(rgba(138,106,36,0.12) 1px, transparent 1.4px) 0 0 / 9px 9px, linear-gradient(180deg,#fffaf0,#f7ead0 60%,#ecd9a8)", border: "2.5px solid #a87b14", boxShadow: "0 3px 0 #6e4f08, inset 0 2px 0 #fff" }}>
+                <span aria-hidden="true" className="absolute -left-1.5 top-1/2 h-[86%] w-3 -translate-y-1/2 rounded-full" style={{ background: "linear-gradient(90deg,#8a1f1f,#c22e0c 45%,#7a1503)", border: "1.5px solid #5a0f02" }} />
+                <span aria-hidden="true" className="absolute -right-1.5 top-1/2 h-[86%] w-3 -translate-y-1/2 rounded-full" style={{ background: "linear-gradient(90deg,#7a1503,#c22e0c 55%,#8a1f1f)", border: "1.5px solid #5a0f02" }} />
+                <TrophyMark size={46} />
+                <h3 className="font-dot text-center leading-[1.05]" aria-label="スコアアタック ランキング、今週の降臨、上位100位">
+                  <span className="block text-[26px] font-black tracking-wide sm:text-[34px]"
+                    style={{ color: "#f4b92f", WebkitTextStroke: "2px #4a3200", textShadow: "0 3px 0 #8a5f08, 0 5px 10px rgba(74,48,8,0.45)" }}>スコアアタック</span>
+                  <span className="block text-[24px] font-black tracking-[0.18em] sm:text-[30px]"
+                    style={{ color: "#f4b92f", WebkitTextStroke: "2px #4a3200", textShadow: "0 3px 0 #8a5f08, 0 5px 10px rgba(74,48,8,0.45)" }}>ランキング</span>
+                </h3>
+                <TrophyMark size={46} />
+              </div>
+              <p aria-hidden="true" className="pointer-events-none absolute inset-x-6 top-0 flex justify-between text-[15px] text-[#f4b92f]" style={{ textShadow: "0 1.5px 0 #8a5f08" }}>
+                <span>★ ★</span><span>★ ★</span>
+              </p>
+            </div>
+
+            {/* 紫のリーグ帯 */}
+            <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5 px-3 py-2 sm:px-5"
+              style={{ background: "repeating-linear-gradient(45deg, rgba(255,255,255,0.14) 0 10px, transparent 10px 20px), linear-gradient(90deg,#6d28d9,#a855f7 55%,#7c3aed)", borderTop: "2px solid #4c1d95", borderBottom: "2px solid #4c1d95" }}>
+              <span className="font-dot text-[17px] font-black tracking-wide text-white sm:text-[19px]" style={{ textShadow: "0 2px 0 #4c1d95, 0 3px 6px rgba(0,0,0,0.4)" }}>
+                ★ 今週の降臨リーグ
+              </span>
+              <span className="font-dot rounded-full px-3 py-0.5 text-[12px] font-bold text-[#4a3200]" role="status"
+                style={{ background: "linear-gradient(180deg,#fffdf2,#ffe9a8)", border: "1.5px solid #8a5f08" }}>
+                {ranking.isPending ? "確認中…" : `参加 ${(ranking.data?.total ?? 0).toLocaleString()}人・上位100位`}
               </span>
               <button type="button" onClick={() => claim.mutate()} disabled={claim.isPending} aria-label="先週のスコアアタック報酬を受け取る"
-                className="font-dot min-h-[40px] rounded-full px-4 text-[13px] text-[#2a1c00] disabled:opacity-50" style={{ background: "linear-gradient(180deg,#ffe98a,#f4b92f)", border: "2px solid #8a5f08" }}>
-                {claim.isPending ? "受け取り中…" : "先週の報酬を受け取る"}
+                className="font-dot ml-auto min-h-[38px] rounded-full px-4 text-[12.5px] font-bold text-[#2a1c00] transition-transform duration-150 active:scale-95 disabled:opacity-50"
+                style={{ background: "linear-gradient(180deg,#ffe98a,#f4b92f)", border: "2px solid #8a5f08", boxShadow: "0 2.5px 0 #6e4f08, inset 0 1.5px 0 #fff" }}>
+                {claim.isPending ? "受け取り中…" : "先週の報酬"}
               </button>
             </div>
-            {claimMsg && <p className="mt-2 text-[13.5px] font-bold leading-relaxed text-[#1e7d32]" role="status" aria-live="polite">{claimMsg}</p>}
-            <p className="mt-2 text-[12px] leading-relaxed text-[#6b4d12]">報酬：参加者全員に特別カード、上位100位に追加の特別カード、1〜3位には特別称号が贈られるよ（週の終わりに集計）。倒れないボスに与えたダメージがスコア。3ラウンドごとのミッション達成で1分延長、敵はアイテムを使わないよ。</p>
-            {ranking.isPending ? (
-              <p className="mt-3 text-[14px] text-[#6b4d12]" role="status">読み込み中…</p>
-            ) : ranking.isError ? (
-              <div className="mt-3">
-                <p className="text-[14px] font-bold text-[#b3261e]" role="alert">ランキングを読み込めなかったよ。</p>
-                <button type="button" onClick={() => void ranking.refetch()} aria-label="ランキングをもう一度読み込む"
-                  className="font-dot mt-2 min-h-[44px] rounded-xl px-5 text-[14px] font-bold text-[#6b4d12]"
-                  style={{ background: "linear-gradient(180deg,#fffaf0,#f3e5bd)", border: "2px solid #b98d2f", boxShadow: "0 2.5px 0 #6e4f08, inset 0 1.5px 0 #fff" }}>もう一度読み込む</button>
-              </div>
-            ) : (ranking.data?.top.length ?? 0) === 0 ? (
-              <p className="mt-3 text-[14px] leading-relaxed text-[#6b4d12]">今週はまだ誰も挑戦していないよ。最初の1位を狙おう！</p>
-            ) : (
-              <ol className="mt-2 flex flex-col">
-                {ranking.data!.top.map((row) => {
-                  const mine = myRank === row.rank && myBest === row.score;
-                  return (
-                    <li key={row.rank} className="flex items-center gap-3 border-b border-[#d8b45a] py-2 last:border-b-0"
-                      style={mine ? { background: "rgba(255,215,106,0.35)", borderRadius: 8 } : undefined}>
-                      <span className="font-dot w-12 shrink-0 text-center text-[15px] font-bold"
-                        style={{ color: row.rank === 1 ? "#b8860b" : row.rank === 2 ? "#64748b" : row.rank === 3 ? "#b45309" : "#8a6d2f" }}>{row.rank}位</span>
-                      <span className="min-w-0 flex-1 truncate text-[14.5px] font-bold text-[#4a3200]">{row.name}{mine ? "（あなた）" : ""}</span>
-                      <span className="font-dot shrink-0 text-[15px] font-bold text-[#8a5f08]">{row.score.toLocaleString()}</span>
-                    </li>
-                  );
-                })}
-              </ol>
-            )}
-            {myRank !== null && myRank > 100 && (
-              <p className="font-dot mt-3 rounded-xl px-3.5 py-2.5 text-[14px] font-bold text-[#4a3200]"
-                style={{ background: "linear-gradient(180deg,#ffe98a,#f4c92f)", border: "2px solid #a87b14" }} role="status">
-                あなたの順位：{myRank.toLocaleString()}位（ベスト {(myBest ?? 0).toLocaleString()}）
+            {claimMsg && <p className="shrink-0 px-4 pt-2 text-center text-[13px] font-bold leading-snug text-[#1e7d32]" role="status" aria-live="polite">{claimMsg}</p>}
+
+            {/* 一覧（内スクロール） */}
+            <div className="min-h-0 flex-1 overflow-y-auto px-3 py-2.5 sm:px-5" style={{ overscrollBehavior: "contain", touchAction: "pan-y" }} aria-label="今週のランキング一覧">
+              {ranking.isPending ? (
+                <p className="py-8 text-center text-[15px] font-bold text-[#6b4d12]" role="status">読み込み中…</p>
+              ) : ranking.isError ? (
+                <div className="py-8 text-center">
+                  <p className="text-[15px] font-bold text-[#b3261e]" role="alert">ランキングを読み込めなかったよ。</p>
+                  <button type="button" onClick={() => void ranking.refetch()} aria-label="ランキングをもう一度読み込む"
+                    className="font-dot mt-3 min-h-[46px] rounded-xl px-6 text-[15px] font-bold text-[#6b4d12]"
+                    style={{ background: "linear-gradient(180deg,#fffaf0,#f3e5bd)", border: "2px solid #b98d2f", boxShadow: "0 2.5px 0 #6e4f08, inset 0 1.5px 0 #fff" }}>もう一度読み込む</button>
+                </div>
+              ) : (ranking.data?.top.length ?? 0) === 0 ? (
+                <p className="py-8 text-center text-[15px] font-bold leading-relaxed text-[#6b4d12]">今週はまだ誰も挑戦していないよ。<br />最初の1位を狙おう！</p>
+              ) : (
+                <ol className="flex flex-col gap-2">
+                  {ranking.data!.top.map((row) => {
+                    const mine = myRank === row.rank && myBest === row.score;
+                    const medal = row.rank === 1
+                      ? { bg: "linear-gradient(180deg,#fff3c4,#ffd76a 55%,#f4b92f)", edge: "#b8860b", badge: "linear-gradient(180deg,#ffe98a,#e8a91c)", label: "1位" }
+                      : row.rank === 2
+                        ? { bg: "linear-gradient(180deg,#ffffff,#e2e8f0 55%,#cbd5e1)", edge: "#64748b", badge: "linear-gradient(180deg,#f8fafc,#94a3b8)", label: "2位" }
+                        : row.rank === 3
+                          ? { bg: "linear-gradient(180deg,#ffe4c4,#f0b27a 55%,#d9822b)", edge: "#9a3412", badge: "linear-gradient(180deg,#fdba74,#c2410c)", label: "3位" }
+                          : null;
+                    return (
+                      <li key={row.rank} aria-current={mine ? "true" : undefined}
+                        className="relative flex items-center gap-2.5 rounded-2xl py-2 pl-3 pr-3.5 sm:gap-3.5 sm:pl-4"
+                        style={{
+                          background: mine
+                            ? "radial-gradient(rgba(255,255,255,0.35) 1px, transparent 1.4px) 0 0 / 9px 9px, linear-gradient(180deg,#ffd9a0,#ffb35c 58%,#f58a2a)"
+                            : medal ? medal.bg : "linear-gradient(180deg,#fffdf6,#fff3d9)",
+                          border: `2.5px solid ${mine ? "#c2410c" : medal ? medal.edge : "#d8b45a"}`,
+                          boxShadow: mine
+                            ? "0 3px 0 #9a3412, 0 0 22px rgba(245,138,42,0.65), inset 0 2px 0 #fff"
+                            : `0 3px 0 ${medal ? medal.edge : "#b98d2f"}, inset 0 2px 0 #fff`,
+                        }}>
+                        <span className="font-dot absolute -top-2 left-3 rounded-full px-2.5 py-px text-[12.5px] font-black text-white"
+                          style={{ background: medal ? medal.badge : "linear-gradient(180deg,#3b82f6,#1d4ed8)", border: `1.5px solid ${medal ? medal.edge : "#1e3a8a"}`, textShadow: "0 1.5px 0 rgba(0,0,0,0.45)", boxShadow: "0 2px 5px rgba(0,0,0,0.3)" }}>
+                          {row.rank}位
+                        </span>
+                        <span aria-hidden="true" className="font-dot mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[19px] font-black text-white sm:h-12 sm:w-12"
+                          style={{
+                            background: medal ? medal.badge : "linear-gradient(180deg,#7dd3fc,#0284c7)",
+                            border: `2px solid ${medal ? medal.edge : "#075985"}`,
+                            textShadow: "0 2px 0 rgba(0,0,0,0.4)", boxShadow: "inset 0 2px 0 rgba(255,255,255,0.7), 0 3px 6px rgba(74,48,8,0.35)",
+                          }}>
+                          {row.rank <= 3 ? "★" : (row.name.trim().charAt(0) || "?")}
+                        </span>
+                        <span className="min-w-0 flex-1 pt-1">
+                          <span className="block truncate text-[15px] font-black leading-tight text-[#3a2c08] sm:text-[16.5px]">
+                            {row.name}{mine ? <span className="font-dot ml-1.5 rounded-full bg-[#c2410c] px-2 py-px align-middle text-[10.5px] font-bold text-white">あなた</span> : null}
+                          </span>
+                          <span className="font-dot block truncate text-[24px] font-black leading-[1.1] tracking-wide sm:text-[30px]"
+                            style={{ color: "#f59e0b", WebkitTextStroke: "1.4px #7a3c00", textShadow: "0 2.5px 0 #8a5f08, 0 4px 8px rgba(122,60,0,0.35)" }}>
+                            {row.score.toLocaleString()}
+                          </span>
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
+              <p className="px-1 pb-1 pt-2.5 text-center text-[11.5px] font-bold leading-relaxed text-[#6b4d12]">
+                報酬：参加者全員に特別カード、上位100位に追加の特別カード、1〜3位には特別称号（週の終わりに集計）
               </p>
-            )}
+            </div>
+
+            {/* 下部固定バー: 残り時間＋自分のスコア/順位 */}
+            <div className="flex shrink-0 items-stretch gap-2 px-3 py-2.5 sm:px-5"
+              style={{ background: "repeating-linear-gradient(45deg, rgba(255,255,255,0.16) 0 12px, transparent 12px 24px), linear-gradient(180deg,#ffd76a,#f4a92f)", borderTop: "2.5px solid #a87b14", boxShadow: "inset 0 2px 0 #fff3c4" }}>
+              <div className="flex min-w-0 flex-col justify-center" role="timer" aria-label={`今週の残り時間 ${weekRemainingText(now)}`}>
+                <span className="font-dot text-[11px] font-black leading-none text-[#7a3c00]">のこり</span>
+                <span className="font-dot whitespace-nowrap text-[24px] font-black leading-[1.05] text-white sm:text-[30px]"
+                  style={{ WebkitTextStroke: "1.6px #4a3200", textShadow: "0 3px 0 #8a5f08" }}>{weekRemainingText(now)}</span>
+              </div>
+              <div className="ml-auto min-w-0 flex-1 rounded-xl px-3 py-1.5 sm:max-w-[340px]"
+                style={{ background: "linear-gradient(180deg,#fffdf6,#fff3d9)", border: "2px solid #a87b14", boxShadow: "inset 0 2px 0 #fff" }} role="status"
+                aria-label={myRank !== null ? `あなた、${playerName}、スコア ${(myBest ?? 0).toLocaleString()}、${myRank.toLocaleString()}位` : "あなたは今週まだ未参加"}>
+                <p className="truncate text-[12.5px] font-black leading-tight text-[#3a2c08]">{playerName}</p>
+                <p className="flex items-baseline gap-1.5 leading-tight">
+                  <span className="font-dot shrink-0 rounded-full px-2 py-px text-[10.5px] font-bold text-white" style={{ background: "linear-gradient(180deg,#38bdf8,#0284c7)" }}>スコア</span>
+                  <span className="font-dot truncate text-[17px] font-black text-[#4a3200] sm:text-[19px]">{ranking.isPending ? "確認中…" : myRank !== null ? (myBest ?? 0).toLocaleString() : "未参加"}</span>
+                </p>
+                <p className="flex items-baseline gap-1.5 leading-tight">
+                  <span className="font-dot shrink-0 rounded-full px-2 py-px text-[10.5px] font-bold text-white" style={{ background: "linear-gradient(180deg,#818cf8,#4f46e5)" }}>じゅんい</span>
+                  <span className="font-dot text-[15px] font-black text-[#4a3200]">{ranking.isPending ? "…" : myRank !== null ? `${myRank.toLocaleString()}位` : "—"}</span>
+                </p>
+              </div>
+            </div>
           </div>
         ) : tab === "deck" ? (
           <>
