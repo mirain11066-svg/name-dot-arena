@@ -29,7 +29,7 @@ type MailHub = ApiResponse<typeof api, "listMail">;
 type OtherSection = "menu" | "settings" | "mail" | "password" | "campaign" | "tutorial";
 
 // Parchment + gold shop signs, matching the bright
-// castle-town / サモン screens (was navy panels).
+// castle-town / ガチャ screens (was navy panels).
 const panelStyle = {
   background:
     "radial-gradient(rgba(138,106,36,0.10) 1px, transparent 1.4px) 0 0 / 9px 9px, linear-gradient(180deg, #fffaf0 0%, #f7ead0 58%, #ecd9a8 100%)",
@@ -167,7 +167,7 @@ function SettingsView({
           onChange={(se) => update({ se })}
         />
         <p className="mt-1 text-[12px] leading-relaxed text-[#6b4d12]">
-          マスター音量は全体、音楽はBGM、効果音はサモンやバトルの音にかかるよ。この端末に保存されるよ。
+          マスター音量は全体、音楽はBGM、効果音はガチャやバトルの音にかかるよ。この端末に保存されるよ。
         </p>
       </section>
       <section
@@ -177,16 +177,16 @@ function SettingsView({
       >
         <h3 className="font-dot text-[16px] text-[#7a5200]">チュートリアル</h3>
         <p className="mt-1 text-[12px] leading-relaxed text-[#6b4d12]">
-          サモンと戦闘のやり方を、実際に操作しながら見直せるよ。
+          ガチャと戦闘のやり方を、実際に操作しながら見直せるよ。
         </p>
         <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
           <button
             type="button"
             onClick={() => onTutorial("summon")}
-            aria-label="サモンチュートリアルをもう一度やる"
+            aria-label="ガチャチュートリアルをもう一度やる"
             className="font-dot min-h-[48px] rounded-xl bg-[#f4c92f] text-[15px] font-bold text-[#4a3200]"
           >
-            サモンチュートリアル
+            ガチャチュートリアル
           </button>
           <button
             type="button"
@@ -391,7 +391,7 @@ function PasswordView({
       <BackButton onClick={onBack} />
       <h2 className="font-dot other-heading mt-3">あいことば</h2>
       <p className="mt-1 text-[13px] leading-relaxed text-[#6b4d12]">
-        特定のあいことばを入力すると、名前入力によるサモンでは手に入らない限定カードなどがもらえるよ。あいことばはメールやキャンペーンでお知らせするよ。
+        特定のあいことばを入力すると、名前入力によるガチャでは手に入らない限定カードなどがもらえるよ。あいことばはメールやキャンペーンでお知らせするよ。
       </p>
       <label
         htmlFor="password-word"
@@ -613,12 +613,12 @@ function TutorialView({
       <BackButton onClick={onBack} />
       <h2 className="font-dot other-heading mt-3">チュートリアル</h2>
       <p className="mt-1 text-[13px] leading-relaxed text-[#6b4d12]">
-        実際に操作しながら、サモンと戦闘のやり方を覚えられるよ。何度でも見直せるよ。
+        実際に操作しながら、ガチャと戦闘のやり方を覚えられるよ。何度でも見直せるよ。
       </p>
       <div className="mt-3 flex flex-col gap-2">
         <SectionButton
-          label={`サモンチュートリアル（${markLabel(state.summon)}）`}
-          sub="名前入力 → サモン → カード入手まで実際にやる"
+          label={`ガチャチュートリアル（${markLabel(state.summon)}）`}
+          sub="名前入力 → ガチャ → カード入手まで実際にやる"
           onClick={() => onTutorial("summon")}
         />
         <SectionButton
@@ -684,7 +684,7 @@ export function OtherView({
       <div className="mt-3 flex flex-col gap-2">
         <SectionButton
           label="チュートリアル"
-          sub="サモンと戦闘のやり方を実際に操作して覚える"
+          sub="ガチャと戦闘のやり方を実際に操作して覚える"
           onClick={() => setSection("tutorial")}
         />
         <SectionButton

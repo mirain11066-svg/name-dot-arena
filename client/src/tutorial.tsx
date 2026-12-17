@@ -329,13 +329,13 @@ export function TutorialWelcome({
         </h2>
         <div className="mt-5">
           <GuideBubble text="はじめまして！ 読むより、触って覚えよう。光る場所を押すだけだよ！" />
-          <div className="tut-visual-row" aria-hidden="true"><span>名前を入れる</span><b>→</b><span>サモン！</span><b>→</b><span>3枚でバトル</span></div>
+          <div className="tut-visual-row" aria-hidden="true"><span>名前を入れる</span><b>→</b><span>ガチャ！</span><b>→</b><span>3枚でバトル</span></div>
         </div>
         <div className="mt-5 flex flex-col gap-3">
           <button
             type="button"
             onClick={() => onStart("summon")}
-            aria-label="サモンチュートリアルをはじめる"
+            aria-label="ガチャチュートリアルをはじめる"
             className="tut-highlight w-full rounded-2xl px-4 py-4 text-left"
             style={{
               ...panelStyle,
@@ -343,10 +343,10 @@ export function TutorialWelcome({
             }}
           >
             <span className="font-dot block text-[19px] text-[#3a2c08]">
-              1. サモンチュートリアル
+              1. ガチャチュートリアル
             </span>
             <span className="mt-1 block text-[13px] leading-relaxed text-[#6b5a35]">
-              名前を入力して本当に1枚サモンし、カードの見方（HP・わざ・属性など）を1つずつ覚えるよ。
+              名前を入力して本当に1枚ガチャし、カードの見方（HP・わざ・属性など）を1つずつ覚えるよ。
             </span>
           </button>
           <button
@@ -442,7 +442,7 @@ function cardParts(card: Card): CardPart[] {
       key: "element",
       label: "属性",
       value: subName ? `${elementName}・${subName}` : elementName,
-      text: `このカードの属性は${elementName}${subName ? `と${subName}` : ""}。属性には相性があって、弱点を突くとダメージ1.25倍、耐性のある相手には0.8倍になるよ。自分の属性と同じわざは威力1.2倍！ 相性表はサモン画面で確認できるよ。`,
+      text: `このカードの属性は${elementName}${subName ? `と${subName}` : ""}。属性には相性があって、弱点を突くとダメージ1.25倍、耐性のある相手には0.8倍になるよ。自分の属性と同じわざは威力1.2倍！ 相性表はガチャ画面で確認できるよ。`,
       find: () => [elementName],
     },
     {
@@ -478,7 +478,7 @@ function cardParts(card: Card): CardPart[] {
       key: "qr",
       label: "QRコード",
       value: "右上のコード",
-      text: "右上のQRコードは「コードサモン」用。友達に読み取ってもらうと、同じカードを渡せるよ。ただし、もう持っているカードは二重にはもらえないんだ。",
+      text: "右上のQRコードは「コードガチャ」用。友達に読み取ってもらうと、同じカードを渡せるよ。ただし、もう持っているカードは二重にはもらえないんだ。",
       box: "top-right",
     },
   ];
@@ -756,17 +756,17 @@ function SummonTutorial({
   const inputRef = useRef<HTMLInputElement>(null);
 
   const trimmed = name.trim();
-  const titles = ["名前を入れよう", "サモンしよう", "カードの見方", "サモンチュートリアル完了"];
+  const titles = ["名前を入れよう", "ガチャしよう", "カードの見方", "ガチャチュートリアル完了"];
   const guides = [
     "呼びたい名前を入れてみて。キャラでも自分の名前でもOK！",
     candidates
       ? "同じ名前が複数いるみたい。呼びたい方をタップ！"
-      : `「${trimmed}」をサモンするよ。新しいカードのサモンはサモンエナジーを1つ使うけど、10分ごとに1つ回復して最大50まで溜まるよ。もう持っているカードならエナジーは減らないんだ。`,
+      : `「${trimmed}」をガチャするよ。新しいカードのガチャはガチャエナジーを1つ使うけど、10分ごとに1つ回復して最大50まで溜まるよ。もう持っているカードならエナジーは減らないんだ。`,
     practice
       ? "練習カードだよ。光る場所を見て「つぎへ」！"
       : alreadyOwned
         ? "持っていたカードだね。光る場所を見て「つぎへ」！"
-        : "サモン成功！ 光る場所を見て「つぎへ」！",
+        : "ガチャ成功！ 光る場所を見て「つぎへ」！",
     "完璧！ 次は3枚で戦う練習だよ。",
   ];
 
@@ -790,7 +790,7 @@ function SummonTutorial({
       setError(
         e instanceof Error
           ? e.message
-          : "サモンに失敗しちゃった。通信を確認してもう一度試してね。",
+          : "ガチャに失敗しちゃった。通信を確認してもう一度試してね。",
       );
     } finally {
       setSummoning(false);
@@ -853,7 +853,7 @@ function SummonTutorial({
             <TapArrow label="名前を入力" />
           </div>
           <label className="sr-only" htmlFor="tutorial-summon-name">
-            サモンしたい名前
+            ガチャしたい名前
           </label>
           <input
             ref={inputRef}
@@ -865,7 +865,7 @@ function SummonTutorial({
               if (e.key === "Enter" && trimmed) void startSummon();
             }}
             placeholder="例：ピカチュウ"
-            aria-label="サモンしたい名前を入力"
+            aria-label="ガチャしたい名前を入力"
             className={`font-dot min-h-[58px] w-full rounded-2xl px-4 text-center text-[22px] text-[#3a2c08] outline-none placeholder:text-[#a08c5a] ${trimmed ? "" : "tut-highlight"}`}
             style={{
               background: "linear-gradient(180deg,#fffdf4,#f7ead0)",
@@ -907,11 +907,11 @@ function SummonTutorial({
               <button
                 type="button"
                 onClick={() => void startSummon()}
-                aria-label={`「${trimmed}」のサモンに進む`}
+                aria-label={`「${trimmed}」のガチャに進む`}
                 className="tut-highlight font-dot min-h-[56px] w-full rounded-2xl text-[19px] text-[#2a1c00]"
                 style={{ background: "linear-gradient(180deg,#ffe98a,#f4b92f)" }}
               >
-                「{trimmed}」をサモンする
+                「{trimmed}」をガチャする
               </button>
             </div>
           )}
@@ -930,7 +930,7 @@ function SummonTutorial({
                   key={`${c.work}-${c.name}`}
                   type="button"
                   onClick={() => void summon(c.name)}
-                  aria-label={`${c.work}の${c.name}をサモンする`}
+                  aria-label={`${c.work}の${c.name}をガチャする`}
                   className="tut-highlight w-full rounded-2xl px-4 py-3.5 text-left"
                   style={panelStyle}
                 >
@@ -960,7 +960,7 @@ function SummonTutorial({
                 className="font-dot mt-2 text-[20px] text-[#3a2c08]"
                 style={{ textShadow: "0 0 16px rgba(56,189,248,0.8)" }}
               >
-                「{trimmed}」をサモン中…
+                「{trimmed}」をガチャ中…
               </p>
               <p className="mx-auto mt-2 max-w-md text-[13.5px] leading-relaxed text-[#6b5a35]">
                 カードの設計とイラストを作っているよ。
@@ -969,21 +969,21 @@ function SummonTutorial({
             </div>
           ) : error ? (
             <div className="rounded-2xl px-4 py-4" style={panelStyle}>
-              <p className="font-dot text-[16px] text-[#ffb4b4]">サモンできなかった…</p>
+              <p className="font-dot text-[16px] text-[#ffb4b4]">ガチャできなかった…</p>
               <p className="mt-1.5 text-[14px] leading-relaxed text-[#4a3a14]">{error}</p>
               <p className="mt-1.5 text-[13px] leading-relaxed text-[#6b5a35]">
-                サモンエナジーが足りない場合は10分ごとに1つ回復するよ。
+                ガチャエナジーが足りない場合は10分ごとに1つ回復するよ。
                 練習カードでもカードの見方は覚えられるよ。
               </p>
               <div className="mt-4 flex flex-col gap-2.5">
                 <button
                   type="button"
                   onClick={() => void summon(trimmed)}
-                  aria-label="もう一度サモンする"
+                  aria-label="もう一度ガチャする"
                   className="tut-highlight font-dot min-h-[52px] w-full rounded-xl text-[16px] text-[#2a1c00]"
                   style={{ background: "linear-gradient(180deg,#ffe98a,#f4b92f)" }}
                 >
-                  もう一度サモンする
+                  もう一度ガチャする
                 </button>
                 <button
                   type="button"
@@ -1034,8 +1034,8 @@ function SummonTutorial({
           <div className="rounded-2xl px-4 py-4" style={panelStyle}>
             <h3 className="font-dot text-[18px] text-[#3a2c08]">覚えたこと</h3>
             <ul className="mt-2.5 flex flex-col gap-2 text-[14.5px] leading-relaxed text-[#4a3a14]">
-              <li>・名前を入れるとカードがサモンされる（同じ名前＝同じカード）</li>
-              <li>・新しいサモンはサモンエナジー1つ（10分で1回復、最大50）</li>
+              <li>・名前を入れるとカードがガチャされる（同じ名前＝同じカード）</li>
+              <li>・新しいガチャはガチャエナジー1つ（10分で1回復、最大50）</li>
               <li>・カードは二つ名・レアリティ・属性・HP・こうげき・すばやさ・アビリティ・わざで読む</li>
               <li>・弱点を突くと1.25倍、自分の属性のわざは1.2倍</li>
               <li>・カードをタップすると詳しい説明が見られる</li>
@@ -1057,7 +1057,7 @@ function SummonTutorial({
             <button
               type="button"
               onClick={onFinish}
-              aria-label="サモンチュートリアルを終えてゲームにもどる"
+              aria-label="ガチャチュートリアルを終えてゲームにもどる"
               className="font-dot min-h-[52px] w-full rounded-xl text-[15px] text-[#4a3a14]"
               style={{ background: "rgba(255,253,244,0.94)", border: "1px solid #b98d2f" }}
             >

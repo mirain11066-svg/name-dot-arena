@@ -91,7 +91,7 @@ function CpCounter({ value }: { value: number }) {
 }
 
 // 高田健志's theme plays ONLY when he is actually summoned:
-// the moment the サモンする button is pressed with one of his
+// the moment the ガチャする button is pressed with one of his
 // names in the box (a real user gesture, so playback starts
 // immediately), or when a code summon newly obtains his card.
 // It must never start at any other time — an earlier build
@@ -142,7 +142,7 @@ function isTakadaThemePlaying(): boolean {
 // old <audio> element + OGG error-swap was silent in the
 // browser (autoplay rules / MIME sniffing / iOS having no
 // OGG decoder). Buffer playback starts reliably from the
-// サモンする press and from the reveal alike.
+// ガチャする press and from the reveal alike.
 let takadaPlayer: LoopPlayer | null = null;
 function playTakadaTheme() {
   try {
@@ -337,10 +337,10 @@ function playAcquisitionSe(rarity: string, alreadyOwned = false) {
 }
 
 // Share a card (native sheet, clipboard fallback): the text
-// carries its exchange code for コードサモン.
+// carries its exchange code for コードガチャ.
 async function shareCard(card: Card) {
   const code = encodeCardCode(card as unknown as Fighter);
-  const text = `【ネームドットアリーナ】${card.epithet} ${card.name}（HP${card.hp}）のカードを手に入れた！\nコードサモンでゲット：${code}`;
+  const text = `【ネームドットアリーナ】${card.epithet} ${card.name}（HP${card.hp}）のカードを手に入れた！\nコードガチャでゲット：${code}`;
   if (navigator.share) {
     try {
       await navigator.share({ title: "ネームドットアリーナ", text });
@@ -721,7 +721,7 @@ function CodeSummonView({ onDeck }: { onDeck: () => void }) {
     },
     onError: (e) =>
       setError(
-        e instanceof Error && e.message.includes("サモンエナジー")
+        e instanceof Error && e.message.includes("エナジー")
           ? e.message
           : "入手に失敗しました。もう一度試してください。",
       ),
@@ -956,7 +956,7 @@ function CodeSummonView({ onDeck }: { onDeck: () => void }) {
         className="dot-summon-btn dot-summon-btn--code dot-summon-btn--compact mt-2"
       >
         <span aria-hidden="true" className="dot-summon-spark" />
-        <span>{artWaiting ? "イラスト生成中…" : imp.isPending ? "入手中…" : "コードでサモンする"}</span>
+        <span>{artWaiting ? "イラスト生成中…" : imp.isPending ? "入手中…" : "コードでガチャする"}</span>
         <span aria-hidden="true" className="dot-summon-spark dot-summon-spark--gold" />
       </button>
     </div>
@@ -1069,7 +1069,7 @@ function TypeChart({ onClose }: { onClose: () => void }) {
   );
 }
 
-// サモンエナジー (player request 2026-12-15): a new card
+// ガチャエナジー (player request 2026-12-15): a new card
 // costs 1 energy, max 50, +1 every 10 minutes. The bar
 // shows the count, a segmented gauge and the countdown to
 // the next point; the profile query refetches so the count
@@ -1128,6 +1128,38 @@ function SummonView({
   const tierMonsterRef = useRef<HTMLDivElement | null>(null);
   const tierItemRef = useRef<HTMLDivElement | null>(null);
   const kindRef = useRef<"monster" | "item">("monster");
+  // Ticket inserted into a tier; the card comes out only when
+  // that tier's dial is dragged left -> right (2026-12-17).
+  const [insertedKind, setInsertedKind] = useState<"monster" | "item" | null>(null);
+  const [dialProgress, setDialProgress] = useState(0);
+  const dialDragRef = useRef<{ startX: number; pointerId: number; kind: "monster" | "item" } | null>(null);
+
+  function dialStart(kind: "monster" | "item") {
+    return (e: React.PointerEvent<HTMLElement>) => {
+      if (phase !== "idle" || insertedKind !== kind) return;
+      e.preventDefault();
+      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+      dialDragRef.current = { startX: e.clientX, pointerId: e.pointerId, kind };
+    };
+  }
+  function dialMove(e: React.PointerEvent<HTMLElement>) {
+    const d = dialDragRef.current;
+    if (!d || d.pointerId !== e.pointerId) return;
+    // Left -> right drag turns the dial clockwise.
+    setDialProgress(Math.max(0, Math.min(1, (e.clientX - d.startX) / 150)));
+  }
+  function dialEnd(e: React.PointerEvent<HTMLElement>) {
+    const d = dialDragRef.current;
+    if (!d || d.pointerId !== e.pointerId) return;
+    dialDragRef.current = null;
+    if (dialProgress >= 0.92) {
+      setDialProgress(1);
+      void submit(d.kind);
+      window.setTimeout(() => setDialProgress(0), 600);
+    } else {
+      setDialProgress(0);
+    }
+  }
 
   function handPos(e: React.PointerEvent<HTMLCanvasElement>) {
     const c = handCanvasRef.current!;
@@ -1215,7 +1247,14 @@ function SummonView({
     ticketDragRef.current = null;
     const target = ticketDrag.target;
     setTicketDrag({ x: 0, y: 0, active: false, target: null });
-    if (target) void submit(target);
+    if (target) {
+      if (!name.trim()) { setNameError("名前を書いてね"); return; }
+      kindRef.current = target;
+      setSummonKind(target);
+      setInsertedKind(target);
+      setDialProgress(0);
+      setNameError(null);
+    }
   }
   const [chartOpen, setChartOpen] = useState(false);
   // PC right side showcase: one favourite card's artwork
@@ -1269,7 +1308,7 @@ function SummonView({
   }
   const { energy: summonEnergy, loaded: energyLoaded } = useSummonEnergy();
   const energyEmpty = energyLoaded && summonEnergy <= 0;
-  // アイテムサモンは常時解放 (player request 2026-12-15).
+  // アイテムガチャは常時解放 (player request 2026-12-15).
 
   const particles = useMemo(
     () =>
@@ -1295,7 +1334,7 @@ function SummonView({
   const [artFailed, setArtFailed] = useState(false);
   const summonTokenRef = useRef(0);
   // Generation rate-limit wait (e.g. ~45s): the summon stays
-  // on 「サモン中…」, shows the rough remaining wait, resumes
+  // on 「ガチャ中…」, shows the rough remaining wait, resumes
   // automatically, and can be cancelled (energy refunded —
   // energy is spent only on a successful summon).
   const [artWaitSec, setArtWaitSec] = useState(0);
@@ -1351,7 +1390,7 @@ function SummonView({
     mutationFn: async (v: { n: string; kind: "monster" | "item" }) => await api.generateCard({ name: v.n, mode: v.kind }),
     onSuccess: (data) => {
       // 高田健志's theme is not started here anymore: it
-      // starts in submit(), at the サモンする press itself.
+      // starts in submit(), at the ガチャする press itself.
       const token = ++summonTokenRef.current;
       setPreview(false);
       setArtReady(false);
@@ -1365,9 +1404,9 @@ function SummonView({
     },
     onError: (e) => {
       setNameError(
-        e instanceof Error && e.message.includes("サモンエナジー")
+        e instanceof Error && e.message.includes("エナジー")
           ? e.message
-          : "サモンに失敗しました。もう一度試してください。",
+          : "ガチャに失敗しました。もう一度試してください。",
       );
       setPhase("idle");
       void queryClient.invalidateQueries({ queryKey: ["profile"] });
@@ -1407,7 +1446,7 @@ function SummonView({
       return;
     }
     if (energyEmpty) {
-      setNameError("サモンエナジーが足りないよ。10分で1回復する（最大50）");
+      setNameError("ガチャエナジーが足りないよ。10分で1回復する（最大50）");
       return;
     }
     // 高田健志's theme starts with this very press, and only
@@ -1463,6 +1502,8 @@ function SummonView({
     const c = handCanvasRef.current;
     c?.getContext("2d")?.clearRect(0, 0, c.width, c.height);
     hasInkRef.current = false;
+    setInsertedKind(null);
+    setDialProgress(0);
   }
 
   const accent = summoned
@@ -1485,7 +1526,7 @@ function SummonView({
               className="font-dot rounded-full px-4 py-1 text-[14px] text-[#5a3d05]"
               style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0)", border: "2px solid #a87b14", boxShadow: "0 3px 0 #6e4f08, 0 10px 20px rgba(74,48,8,.38)" }}
             >
-              どちらの「{summonChoices.name}」をサモンする？
+              どちらの「{summonChoices.name}」をガチャする？
             </p>
             <div className="flex flex-wrap items-start justify-center gap-3 px-2 pt-1">
               {summonChoices.candidates.map((c, i) => (
@@ -1493,7 +1534,7 @@ function SummonView({
                   key={c.name}
                   type="button"
                   onClick={() => pickCandidate(c.name)}
-                  aria-label={`${c.work}の${c.name}をサモンする`}
+                  aria-label={`${c.work}の${c.name}をガチャする`}
                   className="font-dot rounded-2xl px-4 py-3 text-[16px] font-bold text-[#4a3200]"
                   style={{
                     background: "linear-gradient(178deg,#fffaf0,#f7ead0 58%,#ecd9a8)",
@@ -1548,7 +1589,16 @@ function SummonView({
                 <i className="gacha-tier-card gacha-tier-card--c font-dot">？</i>
               </span>
               <span className="gacha-tier-slot" aria-hidden="true" />
-              <span className="gacha-tier-dial" aria-hidden="true" />
+              <span
+                className={`gacha-tier-dial${insertedKind === "monster" ? " gacha-tier-dial--ready" : ""}`}
+                role="button"
+                aria-label="モンスターガチャのダイヤルを左から右に回す"
+                style={{ transform: `rotate(${insertedKind === "monster" ? dialProgress * 320 : 0}deg)` }}
+                onPointerDown={dialStart("monster")}
+                onPointerMove={dialMove}
+                onPointerUp={dialEnd}
+                onPointerCancel={dialEnd}
+              ><i /></span>
             </div>
             <div
               ref={tierItemRef}
@@ -1562,7 +1612,16 @@ function SummonView({
                 <i className="gacha-tier-orb gacha-tier-orb--c" />
               </span>
               <span className="gacha-tier-slot" aria-hidden="true" />
-              <span className="gacha-tier-dial gacha-tier-dial--gold" aria-hidden="true" />
+              <span
+                className={`gacha-tier-dial gacha-tier-dial--gold${insertedKind === "item" ? " gacha-tier-dial--ready" : ""}`}
+                role="button"
+                aria-label="アイテムガチャのダイヤルを左から右に回す"
+                style={{ transform: `rotate(${insertedKind === "item" ? dialProgress * 320 : 0}deg)` }}
+                onPointerDown={dialStart("item")}
+                onPointerMove={dialMove}
+                onPointerUp={dialEnd}
+                onPointerCancel={dialEnd}
+              ><i /></span>
             </div>
             <button
               type="button"
@@ -1632,11 +1691,11 @@ function SummonView({
             </div>
           )}
           {phase === "charge" && (
-            <p className="gacha-status font-dot" role="status">サモン中…</p>
+            <p className="gacha-status font-dot" role="status">ガチャ中…</p>
           )}
           {phase === "materialize" && summoned && !artReady && !artFailed && (
             <div className="gacha-wait">
-              <p className="font-dot text-[18px] text-[#4a3200]" role="status">サモン中…</p>
+              <p className="font-dot text-[18px] text-[#4a3200]" role="status">ガチャ中…</p>
               {artWaitSec > 0 && (
                 <p className="text-[13px] font-bold text-[#7a4a00]" role="status">
                   生成制限のため約{artWaitSec}秒待機中…回復したら自動で続けるよ
@@ -1758,7 +1817,7 @@ function SummonView({
               プレビュー
             </button>
             <button type="button" onClick={reset} className="min-h-[50px] rounded-xl text-[16px] font-bold" style={{ background: "linear-gradient(180deg,#fffaf0,#f3e5bd)", color: "#5a3d05", border: "2px solid #b98d2f", boxShadow: "0 3px 0 rgba(110,79,8,.8), inset 0 1px 0 #fff" }}>
-              もう一度サモン
+              もう一度ガチャ
             </button>
           </div>
           </>
@@ -1767,6 +1826,13 @@ function SummonView({
       ) : mode === "code" ? (
         <CodeSummonView onDeck={onDeck} />
       ) : (
+        insertedKind && phase === "idle" ? (
+          <div className="platinum-ticket platinum-ticket--inserted">
+            <span className="platinum-ticket-title">{name.trim()}</span>
+            <span className="font-dot platinum-ticket-inserted-label">{insertedKind === "monster" ? "モンスター" : "アイテム"}・ダイヤルを回してね</span>
+            <button type="button" className="platinum-ticket-btn" onClick={() => { setInsertedKind(null); setDialProgress(0); }}>取り出す</button>
+          </div>
+        ) : (
         <div
           className={`platinum-ticket${ticketDrag.active ? " platinum-ticket--dragging" : ""}`}
           style={{ transform: `translate(${ticketDrag.x}px, ${ticketDrag.y}px) rotate(${ticketDrag.active ? -2.5 : -1}deg)` }}
@@ -1818,6 +1884,7 @@ function SummonView({
             </p>
           )}
         </div>
+        )
       )}
     </div>
   );
@@ -2389,10 +2456,10 @@ function CollectionView({
   }, [saveJob]);
 
   // Share text carries the card's exchange code, so anyone who
-  // receives it can summon the same card via コードサモン.
+  // receives it can summon the same card via コードガチャ.
   function shareText(card: Card): string {
     const code = encodeCardCode(card as unknown as Fighter);
-    return `【ネームドットアリーナ】${card.epithet} ${card.name}（HP${card.hp}）のカードを手に入れた！\nコードサモンでゲット：${code}`;
+    return `【ネームドットアリーナ】${card.epithet} ${card.name}（HP${card.hp}）のカードを手に入れた！\nコードガチャでゲット：${code}`;
   }
 
   async function shareNative(card: Card) {
@@ -2409,7 +2476,7 @@ function CollectionView({
   }
 
   // Copy the card's exchange code (the same NC1. text its QR
-  // carries) so it can be pasted into コードサモン elsewhere.
+  // carries) so it can be pasted into コードガチャ elsewhere.
   async function copyCardCode(card: Card) {
     const text = encodeCardCode(card as unknown as Fighter);
     try {
@@ -2473,7 +2540,7 @@ function CollectionView({
       <div className="mx-auto w-full max-w-md px-4 py-14 text-center">
         <p className="font-dot text-[20px] text-[#5a3d05]" style={{ textShadow: "0 1.5px 0 #fff" }}>コレクションはまだ空っぽ</p>
         <p className="mt-2 text-[14px] font-bold leading-relaxed text-[#6b4d12]">
-          名前を呼んでサモンすると、その名前のカードがここに集まっていく。
+          名前を呼んでガチャすると、その名前のカードがここに集まっていく。
           まずは10枚集めてみよう！
         </p>
         <div className="mt-5 text-left">
@@ -2484,10 +2551,10 @@ function CollectionView({
             type="button"
             onClick={onSummon}
             className="dot-summon-btn mt-6"
-            aria-label="サモン画面へ行く"
+            aria-label="ガチャ画面へ行く"
           >
             <span aria-hidden="true" className="dot-summon-spark" />
-            <span>サモンしに行く</span>
+            <span>ガチャしに行く</span>
             <span aria-hidden="true" className="dot-summon-spark dot-summon-spark--gold" />
           </button>
         )}
@@ -3887,8 +3954,8 @@ function DeckView({
         <p className="py-10 text-center text-[13px] text-[#7d8db0]">
           {pool.length === 0
             ? pickTab === "item"
-              ? "アイテムはアイテムサモンで手に入る"
-              : "まだカードがない。サモンで集めよう。"
+              ? "アイテムはアイテムガチャで手に入る"
+              : "まだカードがない。ガチャで集めよう。"
             : "条件に合うカードがない"}
         </p>
       ) : (
@@ -4116,7 +4183,7 @@ function CardsHubView({
               })}
             </div>
           ) : (
-            <p className="mt-3 text-center text-[13px] font-bold text-[#7a5a1e]">サモンで名前を呼ぶと、カードが集まっていく</p>
+            <p className="mt-3 text-center text-[13px] font-bold text-[#7a5a1e]">ガチャで名前を呼ぶと、カードが集まっていく</p>
           )}
           <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5" aria-label="レアリティ別の枚数">
             {[
@@ -4574,7 +4641,7 @@ function ShopView({ cards }: { cards: Card[] }) {
       </label>
       {targets.length === 0 ? (
         <p className="font-dot mt-4 text-center text-[13px] font-bold text-[#6b4d12]" style={{ textShadow: "0 1px 0 rgba(255,255,255,0.85)" }}>
-          {cards.length === 0 ? "カードがまだないよ。サモンしてね" : "貼れるカードがないよ（全部プレミアム化済みか、検索に合わない）"}
+          {cards.length === 0 ? "カードがまだないよ。ガチャしてね" : "貼れるカードがないよ（全部プレミアム化済みか、検索に合わない）"}
         </p>
       ) : (
         <div className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
@@ -5228,7 +5295,7 @@ export function App() {
   const profile = useQuery({
     queryKey: ["profile"],
     queryFn: () => api.getProfile({}),
-    // サモンエナジー回復 (10分で1) を開いたまま反映する。
+    // ガチャエナジー回復 (10分で1) を開いたまま反映する。
     refetchInterval: 30000,
   });
   const cardsQuery = useQuery({
@@ -5352,7 +5419,7 @@ export function App() {
     }
     setTutorialWelcome(true);
   }, [titleState, profile.data, cardsQuery.isSuccess, playerName, playerAvatar, cards.length]);
-  // Bottom nav (2026-12-17, Rivals order): 降臨 / サモン /
+  // Bottom nav (2026-12-17, Rivals order): 降臨 / ガチャ /
   // ソロプレイ / バトル / カード / ショップ / 共有.
   // 降臨 is the スコアアタック (boss) lobby, ソロプレイ lands
   // on CPU deck select, 共有 shares the game itself. フレンド
@@ -5368,7 +5435,7 @@ export function App() {
   };
   const tabs: { id: string; label: string; icon: string | null; active: boolean; onClick: () => void; badge?: number }[] = [
     { id: "kourin", label: "降臨", icon: null, active: tab === "battle" && battleEntry.mode === "score", onClick: () => { setBattleEntry({ mode: "score", nonce: Date.now() }); setTab("battle"); } },
-    { id: "summon", label: "サモン", icon: navSummonIcon, active: tab === "summon", onClick: () => setTab("summon") },
+    { id: "summon", label: "ガチャ", icon: navSummonIcon, active: tab === "summon", onClick: () => setTab("summon") },
     { id: "solo", label: "ソロプレイ", icon: null, active: tab === "battle" && battleEntry.mode === "cpu", onClick: () => { setBattleEntry({ mode: "cpu", nonce: Date.now() }); setTab("battle"); } },
     { id: "battle", label: "バトル", icon: navBattleIcon, active: tab === "battle" && battleEntry.mode === null, onClick: () => { setBattleEntry({ mode: null, nonce: Date.now() }); setTab("battle"); } },
     { id: "cards", label: `カード${cards.length ? ` ${cards.length}` : ""}`, icon: navCardIcon, active: tab === "cards" || tab === "collection" || tab === "deck", onClick: () => setTab("cards") },
@@ -5438,7 +5505,7 @@ export function App() {
       {!(tab === "battle" && battleActive) && (
       <header
         className="topbar relative z-20 overflow-hidden"
-        aria-label={`CP ${profile.data?.coins ?? 0}、カード ${cards.length}枚、サモンエナジー ${profile.data?.summonEnergy ?? 50} / ${profile.data?.summonEnergyMax ?? 50}`}
+        aria-label={`CP ${profile.data?.coins ?? 0}、カード ${cards.length}枚、ガチャエナジー ${profile.data?.summonEnergy ?? 50} / ${profile.data?.summonEnergyMax ?? 50}`}
       >
         <div className="relative mx-auto flex max-w-3xl items-stretch gap-1.5 px-2 py-1.5 lg:max-w-5xl">
           {/* Player identity: avatar + name, tucked at the
@@ -5521,16 +5588,16 @@ export function App() {
             </span>
           </div>
 
-          {/* サモンエナジー lives here, top-right where the
+          {/* ガチャエナジー lives here, top-right where the
               monster/item counts used to sit (player request
               2026-12-15): count, gauge, next-point countdown. */}
           <div
             className="topbar-plate flex min-w-0 flex-[1.2] flex-col justify-center gap-1 px-2 py-1 sm:px-2.5"
             role="status"
-            aria-label={`サモンエナジー ${profile.data?.summonEnergy ?? 50} / ${profile.data?.summonEnergyMax ?? 50}。新しいカードのサモンに1使う。10分で1回復`}
+            aria-label={`ガチャエナジー ${profile.data?.summonEnergy ?? 50} / ${profile.data?.summonEnergyMax ?? 50}。新しいカードのガチャに1使う。10分で1回復`}
           >
             <span className="font-dot flex items-baseline justify-between gap-1 text-[9px] leading-none text-[#9adcff] sm:text-[10.5px]">
-              <span className="truncate">サモンエナジー</span>
+              <span className="truncate">ガチャエナジー</span>
               <span className="shrink-0 text-[13px] font-bold text-[#7dd3fc] sm:text-[15px]" style={{ textShadow: "0 2px 0 rgba(0,0,0,0.65)" }}>
                 {profile.data?.summonEnergy ?? 50}<span className="text-[9px] text-[#7d8db0]">/{profile.data?.summonEnergyMax ?? 50}</span>
               </span>
