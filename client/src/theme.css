@@ -9820,3 +9820,60 @@ html, body { overscroll-behavior-y: none; }
     overflow-y: auto !important;
   }
 }
+
+/* nda-sp-battlehome-label-flicker-v1 (2026-12-18): スマホ
+   バトル入口でフリーマッチ/ルームマッチが「フリー…」と
+   省略されていた。楕円ボタンの左右パディング(24+28px)と
+   矢印(::after)・アイコン38pxが幅を食っていたので、
+   スマホでは矢印を消しパディングとアイコンを締め、文字は
+   画面幅連動で省略なしに全部見せる。あわせて楕円ボタンと
+   右上チケット表示の白線チカチカ対策: 生成素材を
+   100% 100%に引き伸ばした細い白/金の線が drop-shadow
+   フィルタ再描画でサブピクセルちらつきしていたので、
+   フィルタを外し独立レイヤー化して描画を安定させる。
+   降臨ボタンは「降臨(スコアアタック)」表記に。 */
+.rivals-home-left .rivals-oval:last-child .rivals-oval-label::after {
+  content: "(スコアアタック)";
+  font-size: .68em;
+  letter-spacing: 0;
+  margin-left: .15em;
+}
+@media (max-width: 899px) {
+  .rivals-oval {
+    padding: 4px 10px 4px 8px !important;
+    gap: 6px !important;
+    filter: none !important;
+    transform: translateZ(0);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .rivals-oval::after { display: none !important; }
+  .rivals-oval-icon { width: 32px !important; height: 32px !important; }
+  .rivals-oval-text { overflow: visible !important; }
+  .rivals-oval-label {
+    font-size: clamp(13px, 4.1vw, 16px) !important;
+    letter-spacing: 0 !important;
+    white-space: nowrap !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+  }
+  .rivals-friend-btn {
+    filter: none !important;
+    transform: translateZ(0);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .topbar-plate {
+    filter: none !important;
+    transform: translateZ(0);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .topbar-plate img {
+    filter: none !important;
+    image-rendering: auto !important;
+    transform: translateZ(0);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+}
