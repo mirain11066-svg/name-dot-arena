@@ -102,7 +102,7 @@ import gachaTicketArt from "./assets/ui-gacha-ticket.webp";
 import premiumSleeveArt from "./assets/ui-premium-sleeve.webp";
 import cardCountBadgeArt from "./assets/ui-card-count-badge.webp";
 import cpCoinArt from "./assets/ui-cp-coin.webp";
-import { CardTile, CardView, RarityBadge, RarityBadgeImg, StatusText } from "./card";
+import { CardTile, CardView, RarityBadge, RarityBadgeImg, SkillEfficacy, StatusText } from "./card";
 import { AVATARS, avatarById } from "./avatars";
 import { BattleView } from "./battle";
 import { CLASS_NAMES, RARITY_COLOR, RARITY_LABEL, RARITY_STARS, ELEMENT_COLORS, ELEMENT_NAMES, TYPE_BEATS, TYPE_CHART_ORDER, decodeCardCode, encodeCardCode, hasFusionPreview, isHealSkill, isReviveSkill, itemEffectFor, openViaApp, skillPowerLabel, skillRangeMarkFor, skillScopeMarkFor, thirdSkillOfSpecies, skillDescOrFallback, abilityDescOrFallback, defenseOf, typeWeakTo, omakaseDeck, type Card, type Fighter } from "./game";
@@ -760,6 +760,9 @@ function SummonCardDetail({ card, meta }: { card: Card; meta?: string }) {
                     </span>
                   </p>
                   <StatusText text={skillDescOrFallback(sk.desc, sk.name)} className="dqw-desc block" />
+                  {sk.power > 0 && !isHealSkill(sk.name) && !isReviveSkill(sk.name) && (
+                    <SkillEfficacy elementId={sk.element ?? card.elementId} />
+                  )}
                 </div>
               ) : null,
             )}
