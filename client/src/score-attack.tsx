@@ -264,13 +264,13 @@ export function ScoreAttackView({
 
       {/* Boss strip: compact so the deck select fits one screen */}
       {tab !== "ranking" && <div className="kourin-boss mx-auto mt-1.5 flex w-full max-w-[720px] shrink-0 items-center gap-3 rounded-2xl px-3 py-2"
-        role="img" aria-label="今週のボス 邪神アジュロザーク。ダークネス・ホラー、こうげき48、すばやさ38。3枚まで、LR1枚まで、制限時間3分、ミッション達成で1分延長、アイテム3つまで、ブレイブわざはスコア2倍">
+        role="img" aria-label="今週のボス 邪神アジュロザーク。ダークネス・ホラー、こうげき48、すばやさ38。3枚まで、LR1枚まで、制限時間3分、ミッション達成で1分延長、アイテム3つまで、ブレイブわざはスコア2倍。ボスは1ラウンドに2回行動する（補助わざも1行動）">
         <img src={ajurozakArt} alt="" aria-hidden="true" className="kourin-boss-art" />
         <div className="min-w-0 flex-1">
           <p className="font-dot truncate text-[15px] leading-tight text-white">今週のボス　邪神アジュロザーク</p>
           <p className="truncate text-[11.5px] font-bold text-[#ddd6fe]">ダークネス・ホラー／こうげき48／すばやさ38／2回行動</p>
           <p className="mt-0.5 flex flex-wrap gap-1 text-[10.5px] font-bold" aria-hidden="true">
-            {["3枚・LR1枚まで","3分","ミッションで+1分","ブレイブ2倍"].map((t) => (
+            {["3枚・LR1枚まで","3分","ミッションで+1分","ブレイブ2倍","ボスは2回行動"].map((t) => (
               <span key={t} className="whitespace-nowrap rounded-full px-2 py-px" style={{ background: "rgba(255,233,168,0.92)", color: "#4a3200" }}>{t}</span>
             ))}
             <span className="whitespace-nowrap rounded-full px-2 py-px text-white" style={{ background: "linear-gradient(180deg,#f4532a,#c22e0c)", boxShadow: "0 0 10px rgba(244,83,42,0.8)" }}>★アイテム3つ使える！</span>
