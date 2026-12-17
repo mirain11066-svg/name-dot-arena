@@ -29,7 +29,6 @@ import { LoopPlayer, audioCtx, evictAudioBuffer, installAudioUnlock, playCoinFan
 import navSummonIcon from "./assets/nav-summon-icon.webp";
 import castleTownBg from "./assets/castle-town-bg.webp";
 import magicGacha2Tier from "./assets/magic-gacha-2tier.webp";
-import gachaDialArt from "./assets/gacha-dial.webp";
 import navCardIcon from "./assets/nav-card-icon.webp";
 import navBattleIcon from "./assets/nav-battle-icon.webp";
 import uiBtnPlate from "./assets/ui-btn-plate.webp";
@@ -57,7 +56,6 @@ import titleStartArt from "./assets/title-start.webp";
 // exposed as CSS vars so theme.css skins UI parts with art.
 if (typeof document !== "undefined") {
   const rootStyle = document.documentElement.style;
-  rootStyle.setProperty("--gacha-dial-art", `url(${gachaDialArt})`);
   rootStyle.setProperty("--ui-btn-plate", `url(${uiBtnPlate})`);
   rootStyle.setProperty("--ui-panel-frame", `url(${uiPanelFrame})`);
   rootStyle.setProperty("--ui-ribbon-plate", `url(${uiRibbonPlate})`);
@@ -1307,9 +1305,7 @@ function SummonView({
       // same as the 取り出す button, without reaching for it.
       if (e.key === "Escape") {
         e.preventDefault();
-        setInsertedKind(null);
-        dialProgressRef.current = 0;
-        setDialProgress(0);
+        ejectTicket();
         return;
       }
       if (e.key !== "ArrowRight" && e.key !== " " && e.key !== "Enter") return;
@@ -1321,6 +1317,17 @@ function SummonView({
       try { navigator.vibrate?.(8); } catch { /* no haptics */ }
       if (progress >= 1) dialFinish(kind);
     };
+  }
+  // nda-polish-dial-eject-focus-v1: 取り出したらチケットへ
+  // フォーカスを戻し、↑/↓でそのまま入れ直せるようにする
+  // （ダイヤルが消えるとフォーカスが虚空に落ちていた）。
+  function ejectTicket() {
+    setInsertedKind(null);
+    dialProgressRef.current = 0;
+    setDialProgress(0);
+    requestAnimationFrame(() => {
+      document.getElementById("platinum-ticket")?.focus({ preventScroll: true });
+    });
   }
   function clearTicket() {
     setName(""); setNameError(null);
@@ -2013,10 +2020,11 @@ function SummonView({
             </div>
             <span className={`gacha-dial-progress-pct font-dot${dialProgress >= 0.75 ? " gacha-dial-progress-pct--near" : ""}`} aria-hidden="true">{Math.round(dialProgress * 100)}%</span>
             <span className="gacha-dial-closeup-hint font-dot" aria-hidden="true">{dialProgress >= 0.75 ? "あと少し！" : dialProgress > 0.2 ? "そのまま回してね" : "左から右へ回してね"}</span>
-            <button type="button" className="platinum-ticket-btn gacha-dial-closeup-back" onClick={() => { setInsertedKind(null); dialProgressRef.current = 0; setDialProgress(0); }}>取り出す</button>
+            <button type="button" className="platinum-ticket-btn gacha-dial-closeup-back" onClick={ejectTicket}>取り出す</button>
           </div>
         ) : (
         <div
+          id="platinum-ticket"
           className={`platinum-ticket${ticketDrag.active ? " platinum-ticket--dragging" : ""}${nameError ? " platinum-ticket--error" : ""}`}
           style={{ transform: `translate(${ticketPos.x}px, ${ticketPos.y}px) rotate(${ticketDrag.active ? -2.5 : -1}deg)` }}
           role="button"
