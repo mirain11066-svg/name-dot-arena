@@ -8791,3 +8791,147 @@ html, body {
   .rivals-nav { max-height: calc(58px + var(--shell-bottom, 0px)); }
   .shell-main-pb { padding-bottom: calc(66px + var(--shell-bottom, 0px)); }
 }
+
+/* ===== スマホ版バトル入口の整理・最終上書き (2026-12-17) =====
+   実機スクショ IMG_9078 で再び無惨だった原因:
+   アーチ幅の calc((100dvh - 520px) * 1.05) がスマホの
+   ブラウザ表示高では約150pxまで潰れ、盾の「ランク／
+   ルーキー級」が縦書きに崩れた。左右ボタンも
+   grid-template-columns:1fr 1fr（minmaxなし）＋説明文
+   表示のままだったため右にはみ出した。ここで最終上書き
+   として、アーチは幅基準で圧縮し、ボタンは
+   minmax(0,1fr) の2列＋説明文なし＋見出しのみに固定する。
+   素材は生成ドット絵（rivals-arch / rivals-oval /
+   rivals-ribbon）のまま使う。 */
+@media (max-width: 899px) {
+  .rivals-home {
+    height: calc(100dvh - 124px - var(--shell-bottom, 0px)) !important;
+    padding: 2px 8px 4px !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+  .rivals-home-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-areas: "arch" "right" "left" !important;
+    align-content: start !important;
+    align-items: start !important;
+    gap: 7px !important;
+    overflow: hidden !important;
+    min-height: 0 !important;
+    padding-bottom: 0 !important;
+  }
+  .rivals-home .rivals-friend-btn {
+    min-height: 32px !important;
+    padding: 2px 16px !important;
+    font-size: 13.5px !important;
+    max-width: 100% !important;
+  }
+  /* 中央アーチ: dvh連動の潰れる計算をやめ、幅基準で圧縮 */
+  .rivals-arch {
+    width: min(300px, 88vw) !important;
+    margin: 0 auto !important;
+    padding: 14px 14px 8px !important;
+    box-sizing: border-box !important;
+  }
+  .rivals-arch-crest {
+    width: 38px !important; height: 38px !important;
+    top: -15px !important; font-size: 21px !important;
+  }
+  .rivals-arch-door {
+    width: 48% !important;
+    aspect-ratio: 4 / 3.5 !important;
+    padding: 7px !important;
+  }
+  .rivals-shield {
+    min-width: 94px !important;
+    padding: 7px 12px 15px !important;
+    white-space: nowrap !important;
+  }
+  .rivals-shield-wings { font-size: 11px !important; letter-spacing: .16em !important; white-space: nowrap !important; }
+  .rivals-shield-rank { font-size: 13px !important; letter-spacing: .12em !important; white-space: nowrap !important; }
+  .rivals-shield-num { font-size: 34px !important; line-height: 1.05 !important; }
+  .rivals-shield-tier { font-size: 14px !important; white-space: nowrap !important; }
+  .rivals-arch-stars { margin-top: 3px !important; font-size: 12px !important; letter-spacing: .26em !important; }
+  .rivals-ribbon {
+    margin-top: 3px !important;
+    padding: 3px 28px !important;
+    font-size: 18px !important;
+    white-space: nowrap !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .rivals-arch-label { margin-top: 4px !important; font-size: 22px !important; white-space: nowrap !important; }
+  .rivals-arch-sub { display: none !important; }
+  /* 左右モード: minmax(0,1fr) 2列＋説明文なしで右はみ出しを止める */
+  .rivals-home-left, .rivals-home-right {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    gap: 7px !important;
+    align-content: start !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  .rivals-oval {
+    min-width: 0 !important;
+    width: 100% !important;
+    height: 48px !important;
+    min-height: 0 !important;
+    padding: 3px 22px 3px 6px !important;
+    gap: 6px !important;
+    box-sizing: border-box !important;
+  }
+  .rivals-oval::after { right: 7px !important; font-size: 20px !important; }
+  .rivals-oval-icon { width: 34px !important; height: 34px !important; font-size: 15px !important; flex: none !important; }
+  .rivals-oval-text { min-width: 0 !important; }
+  .rivals-oval-label {
+    font-size: 14.5px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .rivals-oval-sub { display: none !important; }
+  /* お知らせ帯とID: 全幅1行に収める */
+  .rivals-banner {
+    grid-column: 1 / -1 !important;
+    padding: 5px 14px !important;
+    min-width: 0 !important;
+  }
+  .rivals-banner-kicker {
+    font-size: 10.5px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .rivals-banner-main {
+    font-size: 15px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .rivals-banner-dots { display: none !important; }
+  .rivals-home-id {
+    grid-column: 1 / -1 !important;
+    justify-self: center !important;
+    max-width: 100% !important;
+    font-size: 11.5px !important;
+    padding: 2px 12px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  /* 上部バー: プレートが右に見切れないよう詰める */
+  .topbar-plate {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+    min-width: 0 !important;
+  }
+  .topbar-orb { width: 38px !important; height: 38px !important; }
+  /* 下部ナビ: ラベルを見切れさせない */
+  .rivals-nav button {
+    min-height: 54px !important;
+    font-size: 10.5px !important;
+    white-space: nowrap !important;
+  }
+  .rivals-nav-icon { width: 30px !important; height: 30px !important; object-fit: contain !important; }
+}
