@@ -7308,3 +7308,23 @@ html, body {
   bottom: auto;
   min-height: 50px !important;
 }
+
+/* サモン結果ストリップ羊皮紙化 (2026-12-17): スマホのサモン後
+   詳細ストリップだけ青い板で町の電気屋さんの明るい画面から
+   浮いていた。羊皮紙＋金の二重縁にし、文字色も茶系へ。 */
+.summon-reveal-strip {
+  background:
+    radial-gradient(rgba(138, 106, 36, .12) 1.2px, transparent 1.6px) 0 0 / 10px 10px padding-box,
+    linear-gradient(180deg, #fffdf2, #f7ead0 58%, #ecd9a8) padding-box,
+    repeating-linear-gradient(90deg, #b98d2f 0 10px, #f4c92f 10px 20px, #fffaf0 20px 30px) border-box !important;
+  border: 3px solid transparent !important;
+  box-shadow: 0 4px 0 rgba(110,79,8,.85), 0 12px 24px rgba(74,48,8,.35), inset 0 2px 0 #fff !important;
+}
+.summon-reveal-strip p { color: #4a3200 !important; text-shadow: 0 1px 0 rgba(255,255,255,.7); }
+.summon-reveal-strip p span { color: #7a5a1e !important; }
+.summon-reveal-strip p:nth-of-type(2) span:nth-child(1) { color: #15803d !important; }
+.summon-reveal-strip p:nth-of-type(2) span:nth-child(2) { color: #c2410c !important; }
+.summon-reveal-strip p:nth-of-type(2) span:nth-child(3) { color: #0369a1 !important; }
+.summon-reveal-strip p:nth-of-type(3) { color: #4d7c0f !important; }
+.summon-reveal-strip p:nth-of-type(4) span:nth-child(1),
+.summon-reveal-strip p:nth-of-type(4) span:nth-child(3) { color: #c2410c !important; }
