@@ -3333,6 +3333,103 @@ export const Actions = {
     },
   }),
 
+  // ---- フレンド対戦申し込み (nda-friend-challenge-v1) ----
+  // 申し込む側がカスタムルームを作ってコードを送る。相手が
+  // ゲーム中ならポップアップ、対戦中/オフラインなら申し込んだ
+  // 側へ通知して部屋を畳む。承諾したらデッキ選択→部屋へ。
+  challengeFriend: defineAction({
+    description: "フレンドに対戦を申し込む（ルームコード付き、nda-friend-challenge-v1）。相手が対戦中/オフラインなら理由を返す。",
+    request: z.object({ userId: z.string(), roomCode: z.string().trim().min(3).max(12) }),
+    response: z.object({
+      ok: z.boolean(),
+      reason: z.enum(["inBattle", "offline"]).nullable(),
+      challengeId: z.number().nullable(),
+    }),
+    async handler(ctx, args) {
+      const prof = await registerFriendPlayer(ctx);
+      const me = prof.userId!;
+      const id = normalizeFriendId(args.userId);
+      const db = ctx.db<typeof schema>();
+      const rows = await db.select().from(schema.friendships);
+      const isFriend = rows.some((r) => r.status === "accepted" &&
+        ((r.fromId === me && r.toId === id) || (r.fromId === id && r.toId === me)));
+      if (!isFriend) throw new Error("フレンドじゃないよ");
+      const target = (await db.select().from(schema.friendPlayers)
+        .where(eq(schema.friendPlayers.userId, id)).limit(1))[0];
+      const now = Date.now();
+      if (!target || now - target.presenceAt > 60 * 1000)
+        return { ok: false, reason: "offline" as const, challengeId: null };
+      if (target.inBattle && now - target.presenceAt < 20 * 1000)
+        return { ok: false, reason: "inBattle" as const, challengeId: null };
+      // 古い自分の申し込みは畳む
+      await db.update(schema.friendChallenges)
+        .set({ status: "cancelled", updatedAt: new Date() })
+        .where(and(eq(schema.friendChallenges.fromId, me),
+          eq(schema.friendChallenges.status, "pending")));
+      const inserted = await db.insert(schema.friendChallenges)
+        .values({ fromId: me, toId: id, roomCode: args.roomCode.toUpperCase() })
+        .returning();
+      ctx.invalidateQueries();
+      return { ok: true, reason: null, challengeId: inserted[0]?.id ?? null };
+    },
+  }),
+
+  pollFriendChallenge: defineAction({
+    description: "在席（ゲーム中/対戦中）を更新し、自分宛ての対戦申し込みと自分の申し込みの状態を返す（nda-friend-challenge-v1）。",
+    request: z.object({ inBattle: z.boolean() }),
+    response: z.object({
+      incoming: z.object({
+        id: z.number(), fromId: z.string(), fromName: z.string(),
+        fromAvatarId: z.string().nullable(), roomCode: z.string(),
+      }).nullable(),
+      outgoingStatus: z.enum(["pending", "accepted", "declined", "cancelled"]).nullable(),
+    }),
+    async handler(ctx, args) {
+      const prof = await registerFriendPlayer(ctx);
+      const me = prof.userId!;
+      const db = ctx.db<typeof schema>();
+      await db.update(schema.friendPlayers)
+        .set({ presenceAt: Date.now(), inBattle: args.inBattle ? 1 : 0 })
+        .where(eq(schema.friendPlayers.userId, me));
+      const now = Date.now();
+      const all = await db.select().from(schema.friendChallenges);
+      const inc = all.filter((c) => c.toId === me && c.status === "pending" &&
+        now - c.createdAt.getTime() < 90 * 1000)
+        .sort((a, b) => b.id - a.id)[0];
+      let incoming = null;
+      if (inc) {
+        const from = (await db.select().from(schema.friendPlayers)
+          .where(eq(schema.friendPlayers.userId, inc.fromId)).limit(1))[0];
+        incoming = {
+          id: inc.id, fromId: inc.fromId,
+          fromName: from?.name ?? "プレイヤー",
+          fromAvatarId: from?.avatarId ?? null, roomCode: inc.roomCode,
+        };
+      }
+      const out = all.filter((c) => c.fromId === me &&
+        now - c.createdAt.getTime() < 5 * 60 * 1000)
+        .sort((a, b) => b.id - a.id)[0];
+      return { incoming, outgoingStatus: out?.status ?? null };
+    },
+  }),
+
+  respondFriendChallenge: defineAction({
+    description: "対戦申し込みを承諾/断る（nda-friend-challenge-v1）。",
+    request: z.object({ id: z.number().int().positive(), accept: z.boolean() }),
+    response: z.object({ ok: z.boolean() }),
+    async handler(ctx, args) {
+      const prof = await registerFriendPlayer(ctx);
+      const db = ctx.db<typeof schema>();
+      await db.update(schema.friendChallenges)
+        .set({ status: args.accept ? "accepted" : "declined", updatedAt: new Date() })
+        .where(and(eq(schema.friendChallenges.id, args.id),
+          eq(schema.friendChallenges.toId, prof.userId!),
+          eq(schema.friendChallenges.status, "pending")));
+      ctx.invalidateQueries();
+      return { ok: true };
+    },
+  }),
+
   setPlayerProfile: defineAction({
     description:
       "Saves the player's own in-game name and chosen avatar type (m01-m50 / f01-f50), decided name-first then avatar on first launch and changeable any time afterwards; persisted on the profile row.",

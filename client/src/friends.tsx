@@ -50,7 +50,10 @@ function Row({ f, children }: { f: Friend; children?: React.ReactNode }) {
   );
 }
 
-export function FriendsView() {
+export function FriendsView({ onChallenge }: {
+  // フレンド対戦申し込み (nda-friend-challenge-v1)
+  onChallenge?: (f: { userId: string; name: string }) => void;
+} = {}) {
   const queryClient = useQueryClient();
   const [notice, setNotice] = useState<string | null>(null);
   const [idText, setIdText] = useState("");
@@ -268,6 +271,13 @@ export function FriendsView() {
         <div className="mt-2 grid gap-2">
           {data?.friends.map((f) => (
             <Row key={f.userId} f={f}>
+              {onChallenge && (
+                <button type="button" className={btn}
+                  aria-label={`${f.name}に対戦を申し込む`}
+                  onClick={() => onChallenge({ userId: f.userId, name: f.name })}>
+                  対戦
+                </button>
+              )}
               <button type="button" className={btn}
                 disabled={f.giftSentToday || gift.isPending}
                 aria-label={`${f.name}にギフトを送る`}

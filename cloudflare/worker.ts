@@ -218,6 +218,11 @@ const SHARED_DDL = [
     day_key TEXT NOT NULL, claimed INTEGER NOT NULL DEFAULT 0,
     created_at INTEGER NOT NULL)`,
   `CREATE UNIQUE INDEX IF NOT EXISTS friend_gifts_daily ON friend_gifts (from_id, to_id, day_key)`,
+  `CREATE TABLE IF NOT EXISTS friend_challenges (
+    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+    from_id TEXT NOT NULL, to_id TEXT NOT NULL,
+    room_code TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending',
+    created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS blob_store (
     key TEXT PRIMARY KEY NOT NULL, content_type TEXT NOT NULL,
     data_b64 TEXT NOT NULL, updated_at INTEGER NOT NULL)`,
@@ -231,7 +236,14 @@ async function ensureSchema(env: Env, prefix: string): Promise<void> {
   const jobs: Promise<unknown>[] = [];
   if (!ensured.has("shared")) {
     ensured.add("shared");
-    jobs.push(env.DB.batch(SHARED_DDL.map((sql) => env.DB.prepare(sql))));
+    jobs.push((async () => {
+      await env.DB.batch(SHARED_DDL.map((sql) => env.DB.prepare(sql)));
+      // フレンド対戦申し込みの在席列 (nda-friend-challenge-v1)
+      for (const sql of [
+        "ALTER TABLE friend_players ADD COLUMN presence_at INTEGER NOT NULL DEFAULT 0",
+        "ALTER TABLE friend_players ADD COLUMN in_battle INTEGER NOT NULL DEFAULT 0",
+      ]) await env.DB.prepare(sql).run().catch(() => undefined);
+    })());
   }
   if (!ensured.has(prefix)) {
     ensured.add(prefix);

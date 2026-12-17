@@ -257,6 +257,10 @@ export const friendPlayers = sqliteTable("friend_players", {
   userId: text("user_id").primaryKey(),
   name: text("name").notNull(),
   avatarId: text("avatar_id"),
+  // フレンド対戦申し込み (nda-friend-challenge-v1): 在席と
+  // 対戦中かどうか。クライアントが数秒ごとに更新する。
+  presenceAt: integer("presence_at").notNull().default(0),
+  inBattle: integer("in_battle").notNull().default(0),
   updatedAt: integer("updated_at", { mode: "timestamp_ms" })
     .notNull()
     .$defaultFn(() => new Date()),
@@ -272,6 +276,22 @@ export const friendships = sqliteTable("friendships", {
   updatedAt: integer("updated_at", { mode: "timestamp_ms" })
     .notNull()
     .$defaultFn(() => new Date()),
+});
+
+// フレンド対戦申し込み (nda-friend-challenge-v1): 申し込む側が
+// カスタムルームを作り、そのコードを相手へ送る。相手が承諾
+// したらデッキを選んでその部屋に入る。
+export const friendChallenges = sqliteTable("friend_challenges", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  fromId: text("from_id").notNull(),
+  toId: text("to_id").notNull(),
+  roomCode: text("room_code").notNull(),
+  status: text("status", { enum: ["pending", "accepted", "declined", "cancelled"] })
+    .notNull().default("pending"),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull().$defaultFn(() => new Date()),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+    .notNull().$defaultFn(() => new Date()),
 });
 
 export const friendGifts = sqliteTable("friend_gifts", {

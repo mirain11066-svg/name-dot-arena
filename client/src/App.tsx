@@ -5641,6 +5641,34 @@ export function App() {
   // on the battle tab's mode/deployment screens too and
   // yields only once the fight itself starts.
   const [battleActive, setBattleActive] = useState(false);
+  // フレンド対戦申し込み (nda-friend-challenge-v1)
+  const [friendBattle, setFriendBattle] = useState<{
+    targetId?: string; targetName?: string; roomCode?: string; nonce: number;
+  } | null>(null);
+  const [challengePopup, setChallengePopup] = useState<{
+    id: number; fromName: string; roomCode: string;
+  } | null>(null);
+  const challengeSeenRef = useRef<number | null>(null);
+  const battleActiveRef = useRef(false);
+  battleActiveRef.current = battleActive;
+  useEffect(() => {
+    let alive = true;
+    const tick = () => {
+      void api.pollFriendChallenge({ inBattle: battleActiveRef.current })
+        .then((res) => {
+          if (!alive) return;
+          const inc = res.incoming;
+          if (inc && !battleActiveRef.current && challengeSeenRef.current !== inc.id) {
+            challengeSeenRef.current = inc.id;
+            setChallengePopup({ id: inc.id, fromName: inc.fromName, roomCode: inc.roomCode });
+          }
+        })
+        .catch(() => {});
+    };
+    tick();
+    const timer = window.setInterval(tick, 5000);
+    return () => { alive = false; window.clearInterval(timer); };
+  }, []);
   // 新チュートリアル (nda-tutorial-v2, 2026-12-18): 旧
   // チュートリアルは完全削除。実際のガチャ/バトル画面に
   // ガイドを重ね、対象だけ操作できる。記録はこの端末のみ。
@@ -6070,11 +6098,18 @@ export function App() {
             initialDeck={battleDeck}
             onGoSummon={() => setTab("summon")}
             onBattleActiveChange={setBattleActive}
+            friendChallenge={friendBattle}
           />
         )}
         {tab === "shop" && <ShopView cards={cards} />}
         {tab === "mission" && <MissionsView />}
-        {tab === "friend" && <FriendsView />}
+        {tab === "friend" && (
+          <FriendsView onChallenge={(f) => {
+            setFriendBattle({ targetId: f.userId, targetName: f.name, nonce: Date.now() });
+            setBattleEntry({ mode: null, nonce: Date.now() });
+            setTab("battle");
+          }} />
+        )}
         {tab === "utility" && <OtherView key={otherEntry.nonce} initialSection={otherEntry.section} onTutorial={startTutorial} />}
         {/* The debug reset lives below the other tabs only: on
             the summon tab it would push the one-screen summon
@@ -6082,6 +6117,42 @@ export function App() {
             コレクション / バトル / お題. */}
         {tab !== "summon" && tab !== "battle" && tab !== "utility" && <DebugReset />}
       </main>
+      {challengePopup && (
+        <div className="nda-friend-challenge-v1 fixed inset-x-0 top-0 z-[90] flex justify-center px-3 pt-[max(0.75rem,env(safe-area-inset-top))]"
+          style={{ animation: "nda-challenge-drop 0.45s cubic-bezier(0.2,1.4,0.4,1) both" }}>
+          <style>{`@keyframes nda-challenge-drop{from{transform:translateY(-130%)}to{transform:translateY(0)}}`}</style>
+          <div role="alertdialog" aria-label={`${challengePopup.fromName}に対戦を申し込まれた`}
+            className="font-dot w-full max-w-md rounded-3xl border-2 border-[#a87b14] px-4 py-3 text-center shadow-[0_4px_0_#6e4f08,0_16px_36px_rgba(74,48,8,0.45)]"
+            style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)" }}>
+            <p className="text-[18px] font-bold text-[#4a3200]">
+              {challengePopup.fromName}に対戦を申し込まれた！
+            </p>
+            <div className="mt-2 flex justify-center gap-2">
+              <button type="button"
+                className="rounded-full border-2 border-[#a87b14] bg-gradient-to-b from-[#ffe9a8] to-[#e8b93e] px-6 py-2 text-[16px] font-bold text-[#5a3d00] shadow-[0_2px_0_#6e4f08]"
+                onClick={() => {
+                  const c = challengePopup;
+                  setChallengePopup(null);
+                  void api.respondFriendChallenge({ id: c.id, accept: true }).catch(() => {});
+                  setFriendBattle({ roomCode: c.roomCode, nonce: Date.now() });
+                  setBattleEntry({ mode: null, nonce: Date.now() });
+                  setTab("battle");
+                }}>
+                承諾してデッキを選ぶ
+              </button>
+              <button type="button"
+                className="rounded-full border-2 border-[#a87b14] bg-[#fffaf0] px-5 py-2 text-[15px] font-bold text-[#8a6a24]"
+                onClick={() => {
+                  const c = challengePopup;
+                  setChallengePopup(null);
+                  void api.respondFriendChallenge({ id: c.id, accept: false }).catch(() => {});
+                }}>
+                断る
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {!(tab === "battle" && battleActive) && (
       <nav

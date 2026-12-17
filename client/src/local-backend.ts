@@ -825,6 +825,7 @@ for (const name of [
   "onlineSurrender", "onlineClaimTimeout",
   "listFriends", "searchFriend", "requestFriend",
   "respondFriend", "sendFriendGift", "claimFriendGifts",
+  "challengeFriend", "pollFriendChallenge", "respondFriendChallenge",
 ]) {
   localActions[name] = async () => {
     throw new Error(ONLINE_ERROR);
