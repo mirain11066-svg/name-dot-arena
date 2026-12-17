@@ -261,3 +261,34 @@ createRoot(rootEl).render(
   }, 300);
   window.setTimeout(() => window.clearInterval(splashTimer), 30000);
 }
+
+// nda-polish-offline-badge-v1 (2026-12-18): 通信が切れている間
+// だけ画面上部に「オフライン」の小さな札を出す。オンライン対戦や
+// 生成が失敗する理由が分からず固まったように見えるのを防ぐ。
+// 復帰したら自動で消える。操作は邪魔しない (pointer-events:none)。
+{
+  let badge: HTMLDivElement | null = null;
+  document.documentElement.dataset.ndaOfflineBadge = "nda-polish-offline-badge-v1";
+  const syncOfflineBadge = () => {
+    if (navigator.onLine) {
+      badge?.remove();
+      badge = null;
+      return;
+    }
+    if (badge) return;
+    badge = document.createElement("div");
+    badge.textContent = "オフライン";
+    badge.setAttribute("role", "status");
+    badge.style.cssText =
+      "position:fixed;left:50%;transform:translateX(-50%);" +
+      "top:calc(env(safe-area-inset-top, 0px) + 8px);z-index:2147483646;" +
+      "pointer-events:none;padding:5px 16px;border-radius:999px;" +
+      "border:2px solid #b8860b;background:linear-gradient(180deg,#fffaf0,#f3e2b3);" +
+      "color:#6b4d12;font:800 13px sans-serif;letter-spacing:.12em;" +
+      "box-shadow:0 2px 8px rgba(74,48,0,.35)";
+    document.body.appendChild(badge);
+  };
+  window.addEventListener("offline", syncOfflineBadge);
+  window.addEventListener("online", syncOfflineBadge);
+  syncOfflineBadge();
+}
