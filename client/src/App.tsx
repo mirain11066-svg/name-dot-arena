@@ -31,6 +31,8 @@ import castleTownBg from "./assets/castle-town-bg.webp";
 import magicGacha2Tier from "./assets/magic-gacha-2tier.webp";
 import navCardIcon from "./assets/nav-card-icon.webp";
 import navBattleIcon from "./assets/nav-battle-icon.webp";
+import detailHeadingPlate from "./assets/detail-heading-plate.webp";
+import detailPanelFrame from "./assets/detail-panel-frame.webp";
 import { CardTile, CardView, RarityBadge, StatusText } from "./card";
 import { AVATARS, avatarById } from "./avatars";
 import { BattleView } from "./battle";
@@ -596,7 +598,7 @@ function SummonRevealStrip({ card }: { card: Card }) {
 
 function DetailHeading({ label }: { label: string }) {
   return (
-    <div className="detail-heading" aria-hidden="true">
+    <div className="detail-heading" aria-hidden="true" style={{ backgroundImage: `url(${detailHeadingPlate})` }}>
       <span className="detail-heading-plate">
         <i className="detail-heading-orn detail-heading-orn--l" />
         {label}
@@ -610,7 +612,7 @@ function SummonCardDetail({ card, meta }: { card: Card; meta?: string }) {
   const [tab, setTab] = useState<"status" | "skill">("status");
   if (card.classId === "item") {
     return (
-      <div className="detail-panel detail-panel--dqw text-left" aria-label={`${card.name}の詳細`}>
+      <div className="detail-panel detail-panel--dqw text-left" aria-label={`${card.name}の詳細`} style={{ backgroundImage: `url(${detailPanelFrame})` }}>
         <div className="dqw-nameplate"><p className="dqw-name">{card.name}</p></div>
         <p className="dqw-band">効果</p>
         <p className="dqw-ability-name">{itemEffectFor(card.name).label}</p>
@@ -628,7 +630,7 @@ function SummonCardDetail({ card, meta }: { card: Card; meta?: string }) {
   ] as const;
   const abilityName = card.abilityName ?? `${card.name.replace(/（[^）]*）/g, "")}の意地`;
   return (
-    <div className="detail-panel detail-panel--dqw text-left" aria-label={`${card.name}の詳細`}>
+    <div className="detail-panel detail-panel--dqw text-left" aria-label={`${card.name}の詳細`} style={{ backgroundImage: `url(${detailPanelFrame})` }}>
       <div className="dqw-nameplate">
         <p className="dqw-name">{card.name}</p>
         <span className="dqw-rarity" aria-hidden="true">
