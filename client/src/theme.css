@@ -8252,213 +8252,29 @@ html, body {
   .gacha-dial-progress-pct--near { animation: none !important; }
 }
 
-/* reveal-big-craft-v1: bigger obtained card + hand-made
-   detail sheet (player 2026-12-17: card small, detail
-   too AI). Actions become ONE row so the card row gains
-   a whole button row of height on PC and phone alike;
-   the detail is a stitched parchment sheet with a wax
-   rarity seal, carved stat tiles and pinned move slips,
-   compact enough that ability + both moves fit without
-   scrolling at normal heights. */
-.summon-reveal .summon-reveal-actions {
-  grid-template-columns: repeat(4, 1fr);
-  max-width: min(780px, 100%);
-  margin-top: 8px;
+/* gacha-dial-sparkles-v1: gold sparkles orbit the dial and
+   brighten as it turns, bursting brighter in the near zone */
+.gacha-dial-sparkles { position: absolute; inset: -9%; pointer-events: none; opacity: calc(.25 + var(--dial-progress, 0) * .75); }
+.gacha-dial-sparkles i {
+  position: absolute; width: 14px; height: 14px;
+  background: radial-gradient(circle, #fff 0 22%, #ffd76a 45%, rgba(255,180,40,0) 72%);
+  clip-path: polygon(50% 0, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0 50%, 37% 37%);
+  filter: drop-shadow(0 0 7px rgba(255,215,106,.95));
+  animation: gacha-dial-sparkle 1.15s ease-in-out infinite;
 }
-.summon-reveal .summon-reveal-actions button {
-  min-height: 52px;
-  border: 2px solid rgba(74, 48, 0, .55);
-  border-radius: 12px;
-  box-shadow: 0 4px 0 rgba(74, 48, 0, .55), inset 0 1px 0 rgba(255,255,255,.55);
+.gacha-dial-sparkles i:nth-child(1) { top: 2%; left: 48%; }
+.gacha-dial-sparkles i:nth-child(2) { top: 14%; right: 9%; animation-delay: .14s; }
+.gacha-dial-sparkles i:nth-child(3) { top: 47%; right: 1%; animation-delay: .28s; }
+.gacha-dial-sparkles i:nth-child(4) { bottom: 13%; right: 10%; animation-delay: .42s; }
+.gacha-dial-sparkles i:nth-child(5) { bottom: 1%; left: 47%; animation-delay: .56s; }
+.gacha-dial-sparkles i:nth-child(6) { bottom: 13%; left: 9%; animation-delay: .7s; }
+.gacha-dial-sparkles i:nth-child(7) { top: 47%; left: 1%; animation-delay: .84s; }
+.gacha-dial-sparkles i:nth-child(8) { top: 13%; left: 10%; animation-delay: .98s; }
+.gacha-dial-big--near .gacha-dial-sparkles i { animation-duration: .5s; width: 20px; height: 20px; }
+@keyframes gacha-dial-sparkle {
+  0%, 100% { transform: scale(.45) rotate(0deg); opacity: .35; }
+  50% { transform: scale(1.25) rotate(45deg); opacity: 1; }
 }
-.summon-reveal .summon-reveal-actions button:active {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 rgba(74, 48, 0, .55);
-}
-@media (min-width: 768px) {
-  .summon-reveal, .summon-reveal--detail { max-width: min(1280px, 100%); }
-  .summon-reveal-row { gap: 30px; }
-  .summon-reveal-cardcol {
-    width: min(580px, 46vw, calc((100dvh - 245px) * 5 / 7));
-  }
-  .summon-reveal-detail { width: clamp(370px, 30vw, 470px); }
-}
-@media (max-width: 639px) {
-  .summon-reveal { max-width: min(30rem, 98vw); }
-  .summon-reveal .summon-reveal-actions { gap: 6px; margin-top: 6px; }
-  .summon-reveal .summon-reveal-actions button {
-    min-height: 46px; font-size: 12.5px; padding: 0 2px; border-radius: 10px;
-  }
-  .summon-reveal-strip { padding: 6px 8px !important; }
-}
-
-/* ---- hand-made detail sheet ---- */
-.detail-panel--craft {
-  border-radius: 18px 14px 20px 15px / 15px 20px 14px 18px;
-  padding: 18px 20px 16px;
-  background:
-    radial-gradient(ellipse 90% 60% at 50% -10%, rgba(255,252,238,.95), transparent 60%),
-    radial-gradient(ellipse 70% 45% at 108% 108%, rgba(166,116,44,.42), transparent 60%),
-    radial-gradient(ellipse 55% 40% at -8% 96%, rgba(190,150,84,.34), transparent 60%),
-    repeating-linear-gradient(93deg, rgba(150,112,54,.05) 0 1px, transparent 1px 7px),
-    repeating-linear-gradient(2deg, rgba(150,112,54,.04) 0 1px, transparent 1px 5px),
-    linear-gradient(174deg, #f9efD6 0%, #f2e0ba 52%, #e6cd97 100%);
-  box-shadow:
-    inset 0 0 0 2px rgba(255,248,226,.9),
-    inset 0 0 42px rgba(146,98,34,.38),
-    0 18px 36px rgba(43,28,2,.5);
-}
-/* stitched seam + four brass rivets */
-.detail-panel--craft::before {
-  inset: 7px; width: auto; height: auto;
-  border: 2px dashed rgba(122,90,30,.5);
-  border-radius: 13px 10px 15px 11px / 11px 15px 10px 13px;
-  background:
-    radial-gradient(circle at 10px 10px, #ffe9a8 0 2.5px, #a87408 3.5px 5px, transparent 6px),
-    radial-gradient(circle at calc(100% - 10px) 10px, #ffe9a8 0 2.5px, #a87408 3.5px 5px, transparent 6px),
-    radial-gradient(circle at 10px calc(100% - 10px), #ffe9a8 0 2.5px, #a87408 3.5px 5px, transparent 6px),
-    radial-gradient(circle at calc(100% - 10px) calc(100% - 10px), #ffe9a8 0 2.5px, #a87408 3.5px 5px, transparent 6px);
-}
-.detail-panel--craft::after { display: none; }
-.detail-head { display: flex; align-items: flex-start; gap: 14px; }
-.detail-head-main { flex: 1; min-width: 0; padding-top: 2px; }
-.detail-panel--craft .detail-name { font-size: 31px; line-height: 1.18; }
-.detail-panel--craft .detail-epithet {
-  margin-top: 5px; padding-left: 10px;
-  border-left: 4px solid #b8860b;
-  font-size: 13.5px; letter-spacing: .1em;
-}
-.detail-seal {
-  flex: none; width: 84px; height: 84px; margin-top: -2px;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  transform: rotate(5deg);
-  border-radius: 48% 52% 50% 50% / 52% 48% 52% 48%;
-  background:
-    radial-gradient(circle at 34% 28%, rgba(255,244,196,.95), transparent 46%),
-    radial-gradient(circle, #d99a06 0 58%, #a86e04 78%, #7c4f02 100%);
-  border: 2px dashed rgba(255,240,200,.85);
-  box-shadow: inset 0 0 0 5px rgba(124,79,2,.55), inset 0 -8px 14px rgba(90,55,0,.55), 0 6px 12px rgba(90,55,0,.4);
-}
-.detail-seal .detail-rarity { font-size: 27px; }
-.detail-seal .detail-stars { font-size: 11px; letter-spacing: .12em; color: #fff3c4; margin-top: 2px; }
-.detail-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
-.detail-panel--craft .detail-chip {
-  border-radius: 5px 12px 5px 12px; padding: 2px 12px; font-size: 12.5px;
-  border-style: solid; transform: rotate(-.6deg);
-}
-.detail-panel--craft .detail-chip:nth-child(2) { transform: rotate(.7deg); }
-.detail-stats {
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px;
-}
-.detail-stat-tile {
-  margin: 0; text-align: center; padding: 7px 2px 6px;
-  border-radius: 10px 8px 11px 9px;
-  background: linear-gradient(180deg, rgba(255,250,232,.85), rgba(226,198,142,.65));
-  border: 1.5px solid rgba(122,90,30,.6);
-  box-shadow: inset 0 2px 5px rgba(122,90,30,.35), inset 0 -1px 0 rgba(255,255,255,.8);
-}
-.detail-stat-label {
-  display: block; font-size: 11px; font-weight: 900;
-  letter-spacing: .14em; color: #7a5a1e;
-}
-.detail-stat-tile .detail-stat-value {
-  display: block; margin: 1px 0 0; font-size: 25px; line-height: 1.15;
-}
-.detail-stat-tile--hp .detail-stat-value { color: #b91c1c; }
-.detail-panel--craft .detail-section {
-  margin-top: 16px; justify-content: flex-start; gap: 8px;
-  font-size: 12.5px; letter-spacing: .34em;
-}
-.detail-panel--craft .detail-section::before {
-  flex: none; width: 9px; height: 9px; transform: rotate(45deg);
-  background: linear-gradient(135deg, #ffd94d, #a86e04);
-  box-shadow: 0 1px 2px rgba(90,55,0,.6);
-}
-.detail-panel--craft .detail-ability-box {
-  margin-top: 9px; border-left: 7px solid #9ccc2e;
-  border-radius: 6px 12px 12px 6px; padding: 10px 14px 11px;
-  background:
-    repeating-linear-gradient(0deg, rgba(255,233,168,.05) 0 2px, transparent 2px 26px),
-    radial-gradient(ellipse at 10% 0%, rgba(181,224,72,.2), transparent 55%),
-    linear-gradient(180deg, #33260f 0%, #1a1105 100%);
-}
-.detail-panel--craft .detail-skill {
-  position: relative; margin-top: 9px;
-  border-left: 7px solid #8a6420;
-  border-radius: 6px 12px 12px 6px; padding: 9px 14px 10px;
-  transform: rotate(-.35deg);
-}
-.detail-panel--craft .detail-skill::before {
-  content: ""; position: absolute; top: -6px; right: 16px;
-  width: 13px; height: 13px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff3c4, #d99a06 55%, #7c4f02);
-  box-shadow: 0 2px 4px rgba(90,55,0,.55);
-}
-.detail-panel--craft .detail-desc { font-size: 13px; line-height: 1.62; }
-.detail-panel--craft .detail-skill-name { font-size: 17px; }
-/* ui-kit-v1 (2026-12-17): generated ultra-dot UI plates —
-   button plate / panel frame / ribbon / nav plank. Text stays
-   as UI text over the art; 9-slice keeps frames undistorted. */
-.rivals-nav {
-  background: var(--ui-nav-plank) center / 100% 100% no-repeat !important;
-  border-top: none !important;
-}
-.hub-entry {
-  background: var(--ui-btn-plate) center / 100% 100% no-repeat !important;
-  border: none !important;
-  box-shadow: 0 6px 14px rgba(60,35,0,.35) !important;
-  padding: 22px 34px !important;
-}
-.hub-entry span { color: #4a2f06 !important; text-shadow: 0 1px 0 rgba(255,248,220,.9) !important; }
-.topbar-plate {
-  background: var(--ui-btn-plate) center / 100% 100% no-repeat !important;
-  border: none !important;
-  box-shadow: 0 3px 8px rgba(60,35,0,.3) !important;
-  padding-left: 16px !important;
-  padding-right: 16px !important;
-}
-.detail-panel, .excite-panel {
-  border: 15px solid transparent !important;
-  border-image: var(--ui-panel-frame) 105 fill / 15px stretch !important;
-  background: none !important;
-  border-radius: 0 !important;
-  box-shadow: 0 10px 24px rgba(60,35,0,.32) !important;
-}
-.detail-panel::before, .detail-panel::after { display: none !important; }
-.gacha-rarity-plate, .reveal-rarity-banner {
-  background: var(--ui-ribbon-plate) center / 100% 100% no-repeat !important;
-  border: none !important;
-  color: #fff6dd !important;
-  text-shadow: 0 2px 0 rgba(90,0,10,.8), 0 0 14px rgba(255,190,80,.65) !important;
-  padding: 12px 64px !important;
-  box-shadow: none !important;
-}
-
-/* ui-kit-v2 reference language (2026-12-17): blue band + gold
-   ornament heading plate, dark-brown white-rim panels, grey
-   sub-bands, dotted separators. Generated art, no official
-   assets. */
-.detail-section, .prebattle-panel-head {
-  background: var(--ui-heading-plate) center / 100% 100% no-repeat !important;
-  color: #fff6dd !important;
-  text-shadow: 0 2px 0 rgba(0,0,0,.75) !important;
-  padding: 10px 72px !important;
-  border: none !important;
-  justify-content: center !important;
-  text-align: center;
-}
-.detail-section::before, .detail-section::after { display: none !important; }
-.detail-panel--craft .detail-ability-box,
-.detail-panel--craft .detail-skill {
-  border: 2px solid rgba(255,255,255,.85) !important;
-  border-left: 7px solid #9ccc2e !important;
-  border-radius: 12px !important;
-  color: #fff8ec !important;
-  background: linear-gradient(180deg, #3a2c1c, #241a10) !important;
-}
-.detail-panel--craft .detail-skill { border-left-color: #c9973f !important; }
-.detail-panel--craft .detail-skill-name,
-.detail-panel--craft .detail-desc { color: #fff8ec !important; }
-.detail-panel--craft .detail-skill + .detail-skill {
-  border-top-style: dotted !important;
+@media (prefers-reduced-motion: reduce) {
+  .gacha-dial-sparkles i { animation: none !important; }
 }

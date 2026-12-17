@@ -31,23 +31,6 @@ import castleTownBg from "./assets/castle-town-bg.webp";
 import magicGacha2Tier from "./assets/magic-gacha-2tier.webp";
 import navCardIcon from "./assets/nav-card-icon.webp";
 import navBattleIcon from "./assets/nav-battle-icon.webp";
-import uiBtnPlate from "./assets/ui-btn-plate.webp";
-import uiPanelFrame from "./assets/ui-panel-frame.webp";
-import uiRibbonPlate from "./assets/ui-ribbon-plate.webp";
-import uiNavPlank from "./assets/ui-nav-plank.webp";
-import uiHeadingPlate from "./assets/ui-heading-plate.webp";
-
-// Generated dot-art UI kit (2026-12-17): hand-made plates for
-// buttons / panels / ribbons / bottom nav, exposed as CSS vars
-// so theme.css can skin the main UI parts with real art.
-if (typeof document !== "undefined") {
-  const rootStyle = document.documentElement.style;
-  rootStyle.setProperty("--ui-btn-plate", `url(${uiBtnPlate})`);
-  rootStyle.setProperty("--ui-panel-frame", `url(${uiPanelFrame})`);
-  rootStyle.setProperty("--ui-ribbon-plate", `url(${uiRibbonPlate})`);
-  rootStyle.setProperty("--ui-nav-plank", `url(${uiNavPlank})`);
-  rootStyle.setProperty("--ui-heading-plate", `url(${uiHeadingPlate})`);
-}
 import { CardTile, CardView, RarityBadge, StatusText } from "./card";
 import { AVATARS, avatarById } from "./avatars";
 import { BattleView } from "./battle";
@@ -626,18 +609,11 @@ function SummonCardDetail({ card }: { card: Card }) {
   }
   const species = (card.appearance as Appearance).species;
   return (
-    <div className="detail-panel detail-panel--craft text-left sm:max-h-[72dvh] sm:overflow-y-auto" aria-label={`${card.name}の詳細`}>
-      <div className="detail-head">
-        <div className="detail-head-main">
-          <p className="detail-name">{card.name}</p>
-          <p className="detail-epithet">{card.epithet}</p>
-        </div>
-        <div className="detail-seal" aria-hidden="true">
-          <span className="detail-rarity">{RARITY_LABEL[card.rarity] ?? card.rarity}</span>
-          <span className="detail-stars">{RARITY_STARS[card.rarity] ?? ""}</span>
-        </div>
-      </div>
-      <div className="detail-chips">
+    <div className="detail-panel text-left sm:max-h-[72dvh] sm:overflow-y-auto" aria-label={`${card.name}の詳細`}>
+      <p className="detail-name">{card.name}</p>
+      <p className="detail-epithet mt-0.5">{card.epithet}</p>
+      <div className="mt-1 flex items-end gap-3"><span className="detail-stars" aria-hidden="true">{RARITY_STARS[card.rarity] ?? ""}</span><span className="detail-rarity">{RARITY_LABEL[card.rarity] ?? card.rarity}</span></div>
+      <div className="mt-2 flex flex-wrap items-center gap-1.5">
         <span
           className="detail-chip whitespace-nowrap"
           style={{ background: ELEMENT_COLORS[card.elementId] ?? "#8d99b8", color: "#0a0f24" }}
@@ -653,11 +629,11 @@ function SummonCardDetail({ card }: { card: Card }) {
           </span>
         )}
       </div>
-      <div className="detail-stats">
-        <p className="detail-stat-tile detail-stat-tile--hp"><span className="detail-stat-label">HP</span><span className="detail-stat-value">{card.hp}</span></p>
-        <p className="detail-stat-tile"><span className="detail-stat-label">こうげき</span><span className="detail-stat-value">{card.atk}</span></p>
-        <p className="detail-stat-tile"><span className="detail-stat-label">ぼうぎょ</span><span className="detail-stat-value">{defenseOf(card)}</span></p>
-        <p className="detail-stat-tile"><span className="detail-stat-label">すばやさ</span><span className="detail-stat-value">{card.spd}</span></p>
+      <div className="mt-3">
+        <p className="detail-stat-row"><span className="detail-stat-icon" aria-hidden="true">♥</span>HP<span className="detail-stat-value">{card.hp}</span></p>
+        <p className="detail-stat-row"><span className="detail-stat-icon" aria-hidden="true">攻</span>こうげき<span className="detail-stat-value">{card.atk}</span></p>
+        <p className="detail-stat-row"><span className="detail-stat-icon" aria-hidden="true">防</span>ぼうぎょ<span className="detail-stat-value">{defenseOf(card)}</span></p>
+        <p className="detail-stat-row"><span className="detail-stat-icon" aria-hidden="true">速</span>すばやさ<span className="detail-stat-value">{card.spd}</span></p>
       </div>
       <p className="detail-section">アビリティ</p>
       <div className="detail-ability-box">
@@ -678,7 +654,7 @@ function SummonCardDetail({ card }: { card: Card }) {
         sk.name ? (
           <div key={i}>
             {i === 0 && <p className="detail-section">わざ</p>}
-            <div className="detail-skill" style={{ borderLeftColor: ELEMENT_COLORS[sk.element ?? card.elementId] ?? "#8a6420" }}>
+            <div className="detail-skill">
             <p className="detail-skill-name">
               {sk.name}
               <span
@@ -1882,6 +1858,7 @@ function SummonView({
               onKeyDown={dialKey(insertedKind)}
             >
               <span className="gacha-dial-big-ring" aria-hidden="true" />
+              <span className="gacha-dial-sparkles" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /><i /></span>
               <span
                 className="gacha-dial-big-wheel"
                 aria-hidden="true"
