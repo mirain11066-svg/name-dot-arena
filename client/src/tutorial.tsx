@@ -168,11 +168,11 @@ const battleSteps: Step[] = [
     text: () =>
       exists(['button[aria-label^="デッキ「"]'])
         ? "使うデッキをタップしてね。"
-        : "「おまかせ編成」を押すと、すぐデッキができるよ。",
+        : "「おまかせ編成」を押すと、すぐ編成できるよ。",
     targets: () => {
       const deck = findAll(['button[aria-label^="デッキ「"][aria-label$="を出撃させる"]:not(:disabled)']);
       if (deck.length) return [deck[0]];
-      return findAll(['button[aria-label="おまかせ編成でデッキを作る"]:not(:disabled)']);
+      return findAll(['button[aria-label="おまかせ編成で即席編成する"]']);
     },
     doneWhen: () => {
       const start = document.querySelector(".deck-start-btn") as HTMLButtonElement | null;
