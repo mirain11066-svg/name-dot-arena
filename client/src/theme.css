@@ -8866,3 +8866,66 @@ button { touch-action: manipulation; }
   .rivals-arch-sub { display: none !important; }
   .rivals-arch-label { bottom: 3.5%; }
 }
+
+/* 降臨デッキ選択専用画面 nda-kourin-deck-screen-v1 (2026-12-17):
+   デッキ選び・1枚ずつ選びは降臨画面内のタブ一覧ではなく、
+   全画面の専用画面が開く。ロビーはボス＋チーム＋入口ボタン
+   ＋開始だけにし、選択画面はチーム要約＋一覧（内スクロール）
+   ＋決定ボタンで一画面に収める。 */
+.kourin-entry button {
+  min-height: 62px !important;
+  font-size: 17px !important;
+}
+.kourin-screen.kourin-select-screen {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 70;
+  width: 100% !important;
+  max-width: none !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  margin: 0 !important;
+  padding: max(10px, env(safe-area-inset-top)) clamp(12px, 4vw, 40px) max(12px, env(safe-area-inset-bottom)) !important;
+  display: flex !important;
+  flex-direction: column;
+  background:
+    radial-gradient(rgba(138,106,36,.10) 1.2px, transparent 1.6px) 0 0 / 10px 10px,
+    linear-gradient(180deg, #fffaf0 0%, #f7ead0 58%, #ecd9a8 100%);
+}
+.kourin-select-screen .kourin-team {
+  width: 100%;
+  max-width: 430px !important;
+}
+.kourin-select-screen .kourin-team .deck-party-row {
+  max-width: min(300px, 36dvh) !important;
+}
+.kourin-select-screen .kourin-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 1100px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.kourin-select-screen .kourin-items-wrap { max-width: 720px !important; }
+.kourin-select-screen .kourin-decide { min-height: 56px !important; }
+@media (min-width: 1024px) {
+  /* ロビーは一覧が無いので右カラムは入口＋アイテム＋メッセージ */
+  .kourin-screen.kourin-lobby {
+    grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "back back"
+      "boss tabs"
+      "boss items"
+      "team msg"
+      "team msg"
+      "start msg";
+  }
+  .kourin-lobby .kourin-entry { align-self: center; }
+  .kourin-lobby .kourin-entry button { min-height: 76px !important; font-size: 19px !important; }
+  .kourin-select-screen .kourin-team { max-width: 460px !important; }
+}
+@media (max-width: 1023px) {
+  .kourin-entry button { min-height: 54px !important; font-size: 15px !important; }
+  .kourin-select-screen .kourin-team .deck-party-row { max-width: min(258px, 30dvh) !important; }
+}

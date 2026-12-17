@@ -104,7 +104,9 @@ export function ScoreAttackView({
   const [pickedItemIds, setPickedItemIds] = useState<number[]>([]);
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<SortKey>("power");
-  const [tab, setTab] = useState<"deck" | "pick" | "ranking">("deck");
+  // 降臨のデッキ選びは専用画面 (2026-12-17): lobby から
+  // 「デッキを選ぶ」「1枚ずつ選ぶ」で全画面の選択画面を開く。
+  const [screen, setScreen] = useState<"lobby" | "deck" | "pick" | "ranking">("lobby");
   const [claimMsg, setClaimMsg] = useState<string | null>(null);
   const [now, setNow] = useState(() => new Date());
   const [reduceMotion] = useState(
@@ -266,22 +268,22 @@ export function ScoreAttackView({
     </div>
   );
   return (
-    <div className="kourin-screen deck-select-screen relative mx-auto flex w-full max-w-3xl flex-col px-4 lg:max-w-[1440px] lg:px-8"
+    <div className={`kourin-screen deck-select-screen relative mx-auto flex w-full max-w-3xl flex-col px-4 lg:max-w-[1440px] lg:px-8 ${screen === "lobby" ? "kourin-lobby" : "kourin-select-screen"}`} data-kourin-screen={screen}
       style={{ height: "calc(100dvh - 156px - var(--shell-bottom, 0px))", minHeight: 0, overflow: "hidden", paddingBottom: 6 }}
       onContextMenu={(e) => e.preventDefault()}>
       <div className="kourin-backrow flex shrink-0 items-center justify-between pt-1">
-        <button type="button" onClick={onClose} aria-label="降臨を閉じてモード選択に戻る"
+        <button type="button" onClick={screen === "lobby" ? onClose : () => setScreen("lobby")} aria-label={screen === "lobby" ? "降臨を閉じてモード選択に戻る" : "選択を終えて降臨画面に戻る"}
           className="kourin-back font-dot min-h-[38px] rounded-xl px-4 text-[14px] font-bold text-[#6b4d12] transition-transform duration-150 active:scale-95"
-          style={{ background: "linear-gradient(180deg,#fffaf0,#f3e5bd)", border: "2px solid #b98d2f", boxShadow: "0 2.5px 0 #6e4f08, inset 0 1.5px 0 #fff" }}>← モード選択</button>
-        {tab !== "ranking" && <span className="font-dot rounded-full px-4 py-2 text-[14px]"
-          style={{ background: "linear-gradient(180deg,#ffe98a,#f4b92f)", color: "#231a02", border: "2px solid #a87b14", boxShadow: "0 0 16px rgba(244,201,47,0.55)" }}>降臨</span>}
+          style={{ background: "linear-gradient(180deg,#fffaf0,#f3e5bd)", border: "2px solid #b98d2f", boxShadow: "0 2.5px 0 #6e4f08, inset 0 1.5px 0 #fff" }}>{screen === "lobby" ? "← モード選択" : "← 降臨に戻る"}</button>
+        {<span className="font-dot rounded-full px-4 py-2 text-[14px]"
+          style={{ background: "linear-gradient(180deg,#ffe98a,#f4b92f)", color: "#231a02", border: "2px solid #a87b14", boxShadow: "0 0 16px rgba(244,201,47,0.55)" }}>{screen === "deck" ? "デッキ選択" : screen === "pick" ? "カード選択" : screen === "ranking" ? "ランキング" : "降臨"}</span>}
       </div>
-      {tab !== "ranking" && <h2 className="kourin-title font-dot mt-1 shrink-0 text-center">デッキを選んで出撃！</h2>}
+      {screen === "lobby" && <h2 className="kourin-title font-dot mt-1 shrink-0 text-center">デッキを選んで出撃！</h2>}
 
       {/* Boss panel: name + card details only (2026-12-17).
           Rule chips and rank live elsewhere; the boss art is
           as large as the panel allows without hiding the UI. */}
-      {tab !== "ranking" && <div className="kourin-boss mx-auto mt-1.5 flex w-full max-w-[720px] shrink-0 items-center gap-3 rounded-2xl px-3 py-2"
+      {screen === "lobby" && <div className="kourin-boss mx-auto mt-1.5 flex w-full max-w-[720px] shrink-0 items-center gap-3 rounded-2xl px-3 py-2"
         role="img" aria-label="今週のボス 邪神アジュロザーク。属性ダークネス・ホラー、こうげき48、すばやさ38。アビリティ邪神のオーラで1ラウンドに2回行動し、ブレイブ属性がとても効きやすい。わざはアジュロラッシュ、たぎる、邪神のおたけび、邪眼">
         <span className="relative shrink-0" aria-hidden="true">
           <img src={ajurozakArt} alt="" aria-hidden="true" className="kourin-boss-art"
@@ -324,7 +326,7 @@ export function ScoreAttackView({
       </div>}
 
       {/* Chosen party, same as CPU deck select */}
-      {tab !== "ranking" && <div className="prebattle-panel kourin-team mx-auto mt-2 w-full max-w-[430px] shrink-0 lg:max-w-[400px]">
+      {screen !== "ranking" && <div className="prebattle-panel kourin-team mx-auto mt-2 w-full max-w-[430px] shrink-0 lg:max-w-[400px]">
         <div className="prebattle-panel-head text-[14px]">参加バトルチーム</div>
         <div className="px-3 py-2.5">
           <div className="deck-party-row mx-auto grid w-full max-w-[318px] grid-cols-3 gap-2 sm:max-w-[430px] lg:max-w-[400px]" aria-label="出撃パーティ">
@@ -347,29 +349,27 @@ export function ScoreAttackView({
           <p className="mt-1.5 truncate text-center font-dot text-[12.5px] text-[#5a3d05]" role="status">
             {pickedCards.length > 0
               ? `${pickedDeck ? `「${pickedDeck.name}」` : "選んだカード"}で出撃準備OK！${pickedItemIds.length > 0 ? ` アイテム${pickedItemIds.length}枚持ち込み` : ""}`
-              : "下のデッキをタップして選ぼう"}
+              : screen === "lobby" ? "デッキを選んで出撃しよう" : "下から選ぼう"}
           </p>
         </div>
       </div>}
       {deckMsg && <p className="kourin-deckmsg mx-auto mt-1 w-full max-w-[720px] shrink-0 text-center text-[12px] font-bold leading-snug text-[#1e7d32]" role="status" aria-live="polite">{deckMsg}</p>}
 
-      <div className="kourin-tabs mx-auto mt-2 grid w-full max-w-[720px] shrink-0 grid-cols-3 gap-2" role="tablist" aria-label="降臨の表示切り替え">
+      {screen === "lobby" && <div className="kourin-tabs kourin-entry mx-auto mt-2 grid w-full max-w-[720px] shrink-0 grid-cols-3 gap-2" aria-label="降臨の選択画面を開く">
         {([{ key: "deck", label: "デッキを選ぶ" }, { key: "pick", label: "1枚ずつ選ぶ" }, { key: "ranking", label: "ランキング" }] as const).map((t) => (
-          <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} onClick={() => { setTab(t.key); if (t.key === "ranking") window.scrollTo({ top: 0 }); }}
-            aria-label={`${t.label}を表示する`} className="font-dot min-h-[44px] rounded-xl text-[14px] font-bold transition-transform duration-150 active:scale-95"
-            style={tab === t.key
-              ? { background: "linear-gradient(180deg,#ffe98a,#f4b92f)", color: "#2a1c00", border: "2px solid #8a5f08", boxShadow: "0 2.5px 0 #6e4f08, 0 0 16px rgba(255,215,106,0.65), inset 0 1.5px 0 #fff" }
-              : { background: "linear-gradient(180deg,#fffaf0,#f3e5bd)", color: "#6b4d12", border: "2px solid #b98d2f", boxShadow: "0 2.5px 0 #6e4f08, inset 0 1.5px 0 #fff" }}>
+          <button key={t.key} type="button" onClick={() => setScreen(t.key)}
+            aria-label={`${t.label}の専用画面を開く`} className="font-dot min-h-[44px] rounded-xl text-[14px] font-bold transition-transform duration-150 active:scale-95"
+            style={{ background: "linear-gradient(180deg,#fffaf0,#f3e5bd)", color: "#6b4d12", border: "2px solid #b98d2f", boxShadow: "0 2.5px 0 #6e4f08, inset 0 1.5px 0 #fff" }}>
             {t.label}
           </button>
         ))}
-      </div>
+      </div>}
 
-      {tab !== "ranking" && <div className="kourin-items-wrap mx-auto mt-2 w-full max-w-[720px] shrink-0">{itemBonus}</div>}
+      {(screen === "lobby" || screen === "deck") && <div className="kourin-items-wrap mx-auto mt-2 w-full max-w-[720px] shrink-0">{itemBonus}</div>}
 
-      <div className="deck-scroll-list kourin-scroll mt-2 min-h-0 flex-1 pb-2" aria-label="降臨の選択一覧"
-        style={tab === "ranking" ? { overflow: "hidden", display: "flex", flexDirection: "column" } : undefined}>
-        {tab === "ranking" ? (
+      {screen !== "lobby" && <div className="deck-scroll-list kourin-scroll mt-2 min-h-0 flex-1 pb-2" aria-label="降臨の選択一覧"
+        style={screen === "ranking" ? { overflow: "hidden", display: "flex", flexDirection: "column" } : undefined}>
+        {screen === "ranking" ? (
           <div className="rank-board mx-auto flex min-h-0 w-full max-w-[760px] flex-1 flex-col overflow-hidden rounded-[22px]"
             style={{ background: "linear-gradient(180deg,#bfe6ff 0%,#e8f6ff 34%,#fff6dd 100%)", border: "3px solid #a87b14", boxShadow: "0 4px 0 #6e4f08, 0 16px 36px rgba(74,48,8,0.4), inset 0 2px 0 #fff" }}>
             {/* 巻物看板 */}
@@ -497,7 +497,7 @@ export function ScoreAttackView({
               </div>
             </div>
           </div>
-        ) : tab === "deck" ? (
+        ) : screen === "deck" ? (
           <>
             {decksQuery.isPending && <p className="py-6 text-center text-[13px] font-bold text-[#6b4d12]" role="status">デッキ読み込み中…</p>}
             {!decksQuery.isPending && savedDecks.length === 0 && (
@@ -595,12 +595,24 @@ export function ScoreAttackView({
             )}
           </div>
         )}
-      </div>
+      </div>}
 
+      {screen === "deck" || screen === "pick" ? (
+      <button type="button" onClick={() => setScreen("lobby")}
+        aria-label={pickedCards.length > 0 ? `選んだ${pickedCards.length}枚で決定して降臨画面に戻る` : "選ばずに降臨画面に戻る"}
+        className={`font-dot deck-start-btn kourin-start kourin-decide z-20 mx-auto mt-2 min-h-[56px] w-full max-w-xl shrink-0 rounded-2xl text-[19px] text-white ${pickedCards.length > 0 ? "battle-start-ready" : ""}`}
+        style={{
+          background: pickedCards.length > 0 ? "linear-gradient(180deg,#fda04b,#f4532a 55%,#c22e0c)" : "linear-gradient(180deg,#cbb27a,#a8894a)",
+          border: "2px solid rgba(255,233,168,0.85)",
+          textShadow: "0 2px 0 rgba(0,0,0,0.45)",
+        }}>
+        {pickedCards.length === 0 ? "選ばずに戻る" : `この${pickedCards.length}枚で決定！`}
+      </button>
+      ) : (
       <button type="button" disabled={pickedCards.length === 0}
         onClick={() => onStart(pickedCards, pickedItemIds)}
         aria-label={pickedCards.length > 0 ? `選んだ${pickedCards.length}枚で降臨を開始する` : "デッキを選んで降臨開始"}
-        className={`font-dot deck-start-btn kourin-start z-20 mx-auto mt-2 min-h-[56px] w-full shrink-0 rounded-2xl text-[19px] text-white ${tab === "ranking" ? "kourin-start--ranking max-w-[760px]" : "max-w-xl"} ${pickedCards.length > 0 ? "battle-start-ready" : ""}`}
+        className={`font-dot deck-start-btn kourin-start z-20 mx-auto mt-2 min-h-[56px] w-full shrink-0 rounded-2xl text-[19px] text-white ${screen === "ranking" ? "kourin-start--ranking max-w-[760px]" : "max-w-xl"} ${pickedCards.length > 0 ? "battle-start-ready" : ""}`}
         style={{
           background: pickedCards.length > 0 ? "linear-gradient(180deg,#fda04b,#f4532a 55%,#c22e0c)" : "linear-gradient(180deg,#cbb27a,#a8894a)",
           border: "2px solid rgba(255,233,168,0.85)",
@@ -608,6 +620,7 @@ export function ScoreAttackView({
         }}>
         {pickedCards.length === 0 ? "デッキを選んで降臨開始" : `降臨開始！（${pickedCards.length}枚・アイテム${pickedItemIds.length}つ）`}
       </button>
+      )}
     </div>
   );
 }
