@@ -8841,3 +8841,26 @@ button { touch-action: manipulation; }
   }
   .rivals-home-grid { max-width: 100vw !important; overflow-x: hidden !important; }
 }
+
+/* nda-polish-gacha-busy-v1: サモン演出中(busy)はQRリーダーの
+   スイッチを押せなくし、段ラベルを少し落として「今は回って
+   いる最中」が一目で分かるようにする。演出が終われば元通り。 */
+.gacha-2tier--busy .gacha-qr-switch {
+  pointer-events: none;
+  opacity: .45;
+  filter: saturate(.55);
+}
+.gacha-2tier--busy .gacha-tier-label {
+  opacity: .55;
+  filter: saturate(.6);
+}
+.gacha-2tier .gacha-qr-switch,
+.gacha-2tier .gacha-tier-label {
+  transition: opacity .35s ease, filter .35s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gacha-2tier .gacha-qr-switch,
+  .gacha-2tier .gacha-tier-label {
+    transition: none !important;
+  }
+}
