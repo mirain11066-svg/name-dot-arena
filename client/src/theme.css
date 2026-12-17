@@ -9903,3 +9903,13 @@ img {
   -webkit-user-drag: none;
   user-drag: none;
 }
+
+/* nda-polish-tap-response-v1 (2026-12-18): バトルやガチャの
+   連打でダブルタップズーム判定の遅延と、Androidの灰色
+   タップハイライトが操作感を鈍らせていたので、全ボタン/
+   リンクで manipulation 化＋ハイライト透明化。見た目と
+   レイアウトは変えない。 */
+button, a, [role="button"], select, summary, label {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
