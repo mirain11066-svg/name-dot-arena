@@ -11115,3 +11115,98 @@ input::placeholder, textarea::placeholder {
   opacity: 1;
 }
 input, textarea { caret-color: #b96f06; }
+
+/* nda-deckprep-dopa-v1 (2026-12-18 ユーザー指示「対戦前にある
+   デッキ編成のところを画像生成工夫で適用。左上のモード選択も
+   全て。ドパなファンタジー。右上のCPU対戦も、それ以外のタブの
+   右上の系統も併せて」): 生成ドット絵素材3点（翼と青玉の金枠
+   パネル／矢印と青玉の羊皮紙プレート／翼付き紫玉ボタン）を
+   デッキ編成・降臨チーム・戻るボタン・右上モード表示・
+   おまかせ／開始ボタンへ。素材は緑背景を透過化済み。末尾固定。 */
+.deck-select-screen .prebattle-panel.deck-sortie-panel,
+.kourin-screen .prebattle-panel.kourin-team {
+  background: var(--ui-deckprep-panel) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 12px 22px rgba(74,48,8,.45));
+  padding: 18px 10% 22px !important;
+}
+.deck-select-screen .deck-sortie-panel .prebattle-panel-head,
+.kourin-screen .kourin-team .prebattle-panel-head {
+  margin: 0 2% !important;
+}
+.deck-select-screen .deck-sortie-panel > div:last-child,
+.kourin-screen .kourin-team > div:last-child {
+  padding: 8px 1% 4px !important;
+}
+.deck-select-screen .deck-sortie-panel .deck-sortie-row,
+.kourin-screen .kourin-team .deck-party-row {
+  max-width: 288px !important;
+}
+.deck-select-screen .deck-sortie-empty,
+.kourin-screen .kourin-empty-slot {
+  background: rgba(255,250,230,.55) !important;
+}
+/* 左上: モード選択などの戻るボタン（矢印プレート） */
+.deck-select-screen > div:first-of-type > button:first-child,
+.battle-rank-screen > div:first-of-type > button:first-child {
+  background: var(--ui-mode-back-plaque) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #5a3d05 !important;
+  font-weight: 900 !important;
+  text-shadow: 0 1px 0 rgba(255,248,220,.9) !important;
+  min-height: 48px !important;
+  padding: 8px 20px 8px 46px !important;
+  filter: drop-shadow(0 4px 7px rgba(74,48,8,.45));
+}
+/* 右上: CPU対戦／降臨／IDなどのモード表示（反転プレート） */
+.deck-select-screen > div:first-of-type > span:last-child,
+.battle-rank-screen > div:first-of-type > span:last-child {
+  background: var(--ui-mode-pill) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #5a3d05 !important;
+  font-weight: 900 !important;
+  text-shadow: 0 1px 0 rgba(255,248,220,.9) !important;
+  min-height: 48px !important;
+  padding: 8px 46px 8px 20px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  filter: drop-shadow(0 4px 7px rgba(74,48,8,.45));
+}
+/* おまかせ編成／バトル開始: 翼付き紫玉ボタン（降臨開始の
+   特大オレンジは従来どおり除外） */
+.deck-select-screen .omakase-btn,
+.deck-select-screen .deck-start-btn:not(.kourin-start) {
+  background: var(--ui-sortie-button) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #fff !important;
+  text-shadow: 0 2px 0 rgba(40,0,90,.75), 0 0 14px rgba(168,85,247,.65) !important;
+  min-height: 66px !important;
+  padding: 10px 72px !important;
+  filter: drop-shadow(0 8px 16px rgba(88,28,135,.5));
+}
+.deck-select-screen .deck-start-btn:not(.kourin-start):disabled {
+  filter: grayscale(.55) brightness(.82) drop-shadow(0 6px 12px rgba(60,40,0,.4));
+}
+@media (min-width: 720px) {
+  .deck-select-screen .prebattle-panel.deck-sortie-panel {
+    padding: 22px 6% 28px !important;
+  }
+  .deck-select-screen .deck-sortie-panel .deck-sortie-row {
+    max-width: 400px !important;
+  }
+}
+@media (max-width: 719px) {
+  .deck-select-screen .omakase-btn,
+  .deck-select-screen .deck-start-btn:not(.kourin-start) {
+    padding: 8px 54px !important;
+    min-height: 60px !important;
+  }
+}
