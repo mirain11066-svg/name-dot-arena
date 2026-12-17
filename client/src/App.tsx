@@ -619,52 +619,7 @@ function withForm(card: Card, form: Fighter | null): Card {
   return form && form.name !== card.name ? ({ ...card, ...form } as Card) : card;
 }
 
-// Phone reveal strip: the whole result (card + this strip +
-// message + buttons) fits one screen with no swipe, so the
-// full detail panel only rides beside the card on wider
-// screens. One line each: name, stats, ability, skills.
-function SummonRevealStrip({ card }: { card: Card }) {
-  if (card.classId === "item") {
-    return (
-      <div className="excite-panel summon-reveal-strip mt-2 text-center sm:hidden" aria-label={`${card.name}の詳細`}>
-        <p className="font-pop text-[16px] leading-snug text-[#ffe9a8]">{card.name}</p>
-        <p className="font-dot mt-0.5 text-[13px] font-bold" style={{ color: "#b5e048" }}>
-          {itemEffectFor(card.name).label}
-        </p>
-      </div>
-    );
-  }
-  return (
-    <div className="excite-panel summon-reveal-strip mt-2 text-center sm:hidden" aria-label={`${card.name}の詳細`}>
-      <p className="font-pop truncate text-[16px] leading-snug text-[#ffe9a8]">
-        {card.name}
-        <span className="ml-2 text-[11px] font-normal text-[#9fb2d8]">{card.epithet}</span>
-      </p>
-      <p className="font-dot mt-0.5 text-[12.5px] text-[#cfe0ff]">
-        <span className="text-[#8affc9]">HP {card.hp}</span>
-        {" ／ "}
-        <span className="text-[#ffb26b]">こうげき {card.atk}</span>
-        {" ／ "}
-        <span className="text-[#9fd8ff]">ぼうぎょ {defenseOf(card)}</span>
-        {" ／ "}
-        <span className="text-[#7ac7ff]">すばやさ {card.spd}</span>
-      </p>
-      {card.abilityName && (
-        <p className="font-dot mt-0.5 truncate text-[12.5px] font-bold" style={{ color: "#b5e048" }}>
-          ★{card.abilityName}
-        </p>
-      )}
-      <p className="mt-0.5 truncate text-[12.5px] font-bold text-white">
-        {card.skill1Name}
-        <span className="font-dot ml-1.5 text-[#ff9a3d]">{skillPowerLabel(card.skill1Name, card.skill1Power)}</span>
-        <span className="mx-1.5 text-[#5b6a94]">／</span>
-        {card.skill2Name}
-        <span className="font-dot ml-1.5 text-[#ff9a3d]">{skillPowerLabel(card.skill2Name, card.skill2Power)}</span>
-      </p>
-    </div>
-  );
-}
-
+// nda-no-reveal-strip-v1: ガチャ後のカード詳細羊皮紙帯は表示しない
 function DetailHeading({ label }: { label: string }) {
   return (
     <div className="detail-heading" aria-hidden="true">
@@ -944,7 +899,6 @@ function CodeSummonView({ onDeck }: { onDeck: () => void }) {
           </aside>
         )}
         </div>
-        {!preview && <SummonRevealStrip card={withForm(result.card, formCard)} />}
         {!preview && (
         <>
         <p className="mt-2 text-center text-[14px] font-bold" style={{ color: result.alreadyOwned ? "#b3261e" : "#1e7d32" }}>
@@ -2141,7 +2095,6 @@ function SummonView({
             </aside>
           )}
           </div>
-          {!preview && <SummonRevealStrip card={withForm(summoned.card, formCard)} />}
           {!preview && (
           <>
           {summoned.alreadyOwned ? (
