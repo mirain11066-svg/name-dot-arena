@@ -1375,7 +1375,17 @@ function SummonView({
     setTicketDrag({ active: false, target: null });
     // No home position: wherever it was dropped, it stays.
     if (target) {
-      if (!name.trim()) { setNameError("名前を入れてね"); return; }
+      if (!name.trim()) {
+        // nda-polish-ticket-empty-shake-v1: an empty ticket
+        // dropped on a tier shakes and puts the cursor back
+        // in the name field instead of silently refusing.
+        setNameError("名前を入れてね");
+        try { navigator.vibrate?.([24, 40, 24]); } catch { /* no haptics */ }
+        requestAnimationFrame(() => {
+          document.getElementById("summon-name")?.focus({ preventScroll: true });
+        });
+        return;
+      }
       kindRef.current = target;
       setSummonKind(target);
       setInsertedKind(target);
@@ -1987,7 +1997,7 @@ function SummonView({
           </div>
         ) : (
         <div
-          className={`platinum-ticket${ticketDrag.active ? " platinum-ticket--dragging" : ""}`}
+          className={`platinum-ticket${ticketDrag.active ? " platinum-ticket--dragging" : ""}${nameError ? " platinum-ticket--error" : ""}`}
           style={{ transform: `translate(${ticketPos.x}px, ${ticketPos.y}px) rotate(${ticketDrag.active ? -2.5 : -1}deg)` }}
           role="button"
           data-drop-target={ticketDrag.target ?? ""}
