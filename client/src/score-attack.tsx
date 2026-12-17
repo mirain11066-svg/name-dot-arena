@@ -249,13 +249,14 @@ export function ScoreAttackView({
   );
   return (
     <div className="kourin-screen deck-select-screen relative mx-auto flex w-full max-w-3xl flex-col px-4 lg:max-w-[1440px] lg:px-8"
-      style={tab === "ranking" ? { height: "calc(100dvh - 138px - var(--shell-bottom, 0px))", minHeight: 0, overflow: "hidden" } : undefined}
+      style={tab === "ranking" ? { height: "calc(100dvh - 156px - var(--shell-bottom, 0px))", minHeight: 0, overflow: "hidden", paddingBottom: 6 } : undefined}
       onContextMenu={(e) => e.preventDefault()}>
       <div className="flex shrink-0 items-center justify-between pt-1">
         <button type="button" onClick={onClose} aria-label="降臨を閉じてモード選択に戻る"
-          className="kourin-back font-dot min-h-[40px] rounded-xl px-4 text-[14px]">← モード選択</button>
-        <span className="font-dot rounded-full px-4 py-2 text-[14px]"
-          style={{ background: "linear-gradient(180deg,#ffe98a,#f4b92f)", color: "#231a02", border: "2px solid #a87b14", boxShadow: "0 0 16px rgba(244,201,47,0.55)" }}>降臨</span>
+          className="kourin-back font-dot min-h-[38px] rounded-xl px-4 text-[14px] font-bold text-[#6b4d12] transition-transform duration-150 active:scale-95"
+          style={{ background: "linear-gradient(180deg,#fffaf0,#f3e5bd)", border: "2px solid #b98d2f", boxShadow: "0 2.5px 0 #6e4f08, inset 0 1.5px 0 #fff" }}>← モード選択</button>
+        {tab !== "ranking" && <span className="font-dot rounded-full px-4 py-2 text-[14px]"
+          style={{ background: "linear-gradient(180deg,#ffe98a,#f4b92f)", color: "#231a02", border: "2px solid #a87b14", boxShadow: "0 0 16px rgba(244,201,47,0.55)" }}>降臨</span>}
       </div>
       {tab !== "ranking" && <h2 className="kourin-title font-dot mt-1 shrink-0 text-center">デッキを選んで出撃！</h2>}
 
@@ -310,7 +311,7 @@ export function ScoreAttackView({
 
       <div className="mx-auto mt-2 grid w-full max-w-[720px] shrink-0 grid-cols-3 gap-2" role="tablist" aria-label="降臨の表示切り替え">
         {([{ key: "deck", label: "デッキを選ぶ" }, { key: "pick", label: "1枚ずつ選ぶ" }, { key: "ranking", label: "ランキング" }] as const).map((t) => (
-          <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)}
+          <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} onClick={() => { setTab(t.key); if (t.key === "ranking") window.scrollTo({ top: 0 }); }}
             aria-label={`${t.label}を表示する`} className="font-dot min-h-[44px] rounded-xl text-[14px] font-bold transition-transform duration-150 active:scale-95"
             style={tab === t.key
               ? { background: "linear-gradient(180deg,#ffe98a,#f4b92f)", color: "#2a1c00", border: "2px solid #8a5f08", boxShadow: "0 2.5px 0 #6e4f08, 0 0 16px rgba(255,215,106,0.65), inset 0 1.5px 0 #fff" }
@@ -326,19 +327,19 @@ export function ScoreAttackView({
           <div className="rank-board mx-auto flex min-h-0 w-full max-w-[760px] flex-1 flex-col overflow-hidden rounded-[22px]"
             style={{ background: "linear-gradient(180deg,#bfe6ff 0%,#e8f6ff 34%,#fff6dd 100%)", border: "3px solid #a87b14", boxShadow: "0 4px 0 #6e4f08, 0 16px 36px rgba(74,48,8,0.4), inset 0 2px 0 #fff" }}>
             {/* 巻物看板 */}
-            <div className="relative shrink-0 px-3 pb-2 pt-3 sm:px-5">
+            <div className="relative shrink-0 px-3 pb-1.5 pt-2 sm:px-5">
               <div className="relative flex items-center justify-center gap-1 rounded-2xl px-2 py-2 sm:gap-3"
                 style={{ background: "radial-gradient(rgba(138,106,36,0.12) 1px, transparent 1.4px) 0 0 / 9px 9px, linear-gradient(180deg,#fffaf0,#f7ead0 60%,#ecd9a8)", border: "2.5px solid #a87b14", boxShadow: "0 3px 0 #6e4f08, inset 0 2px 0 #fff" }}>
                 <span aria-hidden="true" className="absolute -left-1.5 top-1/2 h-[86%] w-3 -translate-y-1/2 rounded-full" style={{ background: "linear-gradient(90deg,#8a1f1f,#c22e0c 45%,#7a1503)", border: "1.5px solid #5a0f02" }} />
                 <span aria-hidden="true" className="absolute -right-1.5 top-1/2 h-[86%] w-3 -translate-y-1/2 rounded-full" style={{ background: "linear-gradient(90deg,#7a1503,#c22e0c 55%,#8a1f1f)", border: "1.5px solid #5a0f02" }} />
-                <TrophyMark size={46} />
+                <TrophyMark size={38} />
                 <h3 className="font-dot text-center leading-[1.05]" aria-label="スコアアタック ランキング、今週の降臨、上位100位">
-                  <span className="block text-[26px] font-black tracking-wide sm:text-[34px]"
+                  <span className="block text-[23px] font-black tracking-wide sm:text-[29px]"
                     style={{ color: "#f4b92f", WebkitTextStroke: "2px #4a3200", textShadow: "0 3px 0 #8a5f08, 0 5px 10px rgba(74,48,8,0.45)" }}>スコアアタック</span>
-                  <span className="block text-[24px] font-black tracking-[0.18em] sm:text-[30px]"
+                  <span className="block text-[21px] font-black tracking-[0.18em] sm:text-[25px]"
                     style={{ color: "#f4b92f", WebkitTextStroke: "2px #4a3200", textShadow: "0 3px 0 #8a5f08, 0 5px 10px rgba(74,48,8,0.45)" }}>ランキング</span>
                 </h3>
-                <TrophyMark size={46} />
+                <TrophyMark size={38} />
               </div>
               <p aria-hidden="true" className="pointer-events-none absolute inset-x-6 top-0 flex justify-between text-[15px] text-[#f4b92f]" style={{ textShadow: "0 1.5px 0 #8a5f08" }}>
                 <span>★ ★</span><span>★ ★</span>
@@ -346,7 +347,7 @@ export function ScoreAttackView({
             </div>
 
             {/* 紫のリーグ帯 */}
-            <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5 px-3 py-2 sm:px-5"
+            <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5 sm:px-5"
               style={{ background: "repeating-linear-gradient(45deg, rgba(255,255,255,0.14) 0 10px, transparent 10px 20px), linear-gradient(90deg,#6d28d9,#a855f7 55%,#7c3aed)", borderTop: "2px solid #4c1d95", borderBottom: "2px solid #4c1d95" }}>
               <span className="font-dot text-[17px] font-black tracking-wide text-white sm:text-[19px]" style={{ textShadow: "0 2px 0 #4c1d95, 0 3px 6px rgba(0,0,0,0.4)" }}>
                 ★ 今週の降臨リーグ
@@ -364,7 +365,7 @@ export function ScoreAttackView({
             {claimMsg && <p className="shrink-0 px-4 pt-2 text-center text-[13px] font-bold leading-snug text-[#1e7d32]" role="status" aria-live="polite">{claimMsg}</p>}
 
             {/* 一覧（内スクロール） */}
-            <div className="min-h-0 flex-1 overflow-y-auto px-3 py-2.5 sm:px-5" style={{ overscrollBehavior: "contain", touchAction: "pan-y" }} aria-label="今週のランキング一覧">
+            <div className="min-h-[96px] flex-1 overflow-y-auto px-3 py-2.5 sm:px-5" style={{ overscrollBehavior: "contain", touchAction: "pan-y" }} aria-label="今週のランキング一覧">
               {ranking.isPending ? (
                 <p className="py-8 text-center text-[15px] font-bold text-[#6b4d12]" role="status">読み込み中…</p>
               ) : ranking.isError ? (
@@ -431,7 +432,7 @@ export function ScoreAttackView({
             </div>
 
             {/* 下部固定バー: 残り時間＋自分のスコア/順位 */}
-            <div className="flex shrink-0 items-stretch gap-2 px-3 py-2.5 sm:px-5"
+            <div className="flex shrink-0 items-stretch gap-2 px-3 py-2 sm:px-5"
               style={{ background: "repeating-linear-gradient(45deg, rgba(255,255,255,0.16) 0 12px, transparent 12px 24px), linear-gradient(180deg,#ffd76a,#f4a92f)", borderTop: "2.5px solid #a87b14", boxShadow: "inset 0 2px 0 #fff3c4" }}>
               <div className="flex min-w-0 flex-col justify-center" role="timer" aria-label={`今週の残り時間 ${weekRemainingText(now)}`}>
                 <span className="font-dot text-[11px] font-black leading-none text-[#7a3c00]">のこり</span>
@@ -558,7 +559,7 @@ export function ScoreAttackView({
       <button type="button" disabled={pickedCards.length === 0}
         onClick={() => onStart(pickedCards, pickedItemIds)}
         aria-label={pickedCards.length > 0 ? `選んだ${pickedCards.length}枚で降臨を開始する` : "デッキを選んで降臨開始"}
-        className={`font-dot deck-start-btn kourin-start z-20 mx-auto mt-2 min-h-[56px] w-full max-w-xl shrink-0 rounded-2xl text-[19px] text-white ${pickedCards.length > 0 ? "battle-start-ready" : ""}`}
+        className={`font-dot deck-start-btn kourin-start z-20 mx-auto mt-2 min-h-[56px] w-full shrink-0 rounded-2xl text-[19px] text-white ${tab === "ranking" ? "kourin-start--ranking max-w-[760px]" : "max-w-xl"} ${pickedCards.length > 0 ? "battle-start-ready" : ""}`}
         style={{
           background: pickedCards.length > 0 ? "linear-gradient(180deg,#fda04b,#f4532a 55%,#c22e0c)" : "linear-gradient(180deg,#cbb27a,#a8894a)",
           border: "2px solid rgba(255,233,168,0.85)",

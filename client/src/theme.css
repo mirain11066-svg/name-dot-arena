@@ -7299,3 +7299,12 @@ html, body {
 @media (prefers-reduced-motion: reduce) {
   .dot-name-arrow { animation: none !important; }
 }
+
+/* 降臨ランキング PCレイアウト修正 (2026-12-17): 開始ボタンの
+   sticky が一覧・下部バーに被っていた。ランキング時は通常フローで
+   ボードの下に固定し、一覧が内スクロールで見えるようにする。 */
+.kourin-screen .kourin-start--ranking {
+  position: relative;
+  bottom: auto;
+  min-height: 50px !important;
+}
