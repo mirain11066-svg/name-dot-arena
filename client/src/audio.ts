@@ -679,17 +679,18 @@ export function playCoinTick(progress: number) {
   const f = 880 * Math.pow(2, Math.min(1, Math.max(0, progress)) * 1.5);
   blip(f, 0.07, "triangle", 0.09, f * 1.5);
 }
-// nda-gacha-tap-gata-v2: ファイル効果音（MP3）をSEバスで鳴らす。
+// nda-gacha-tap-instant-v1: ファイル効果音（MP3）をSEバスで鳴らす。
 // 設定のマスター／効果音音量が効き、裏に回っている間は鳴らさない。
 // 同じ音の連打では前の再生を止めてから鳴らし直し、重ねない。
+// 先読み済みならPromiseを待たず押した瞬間に同期で鳴らす（0秒反応）。
 const activeFileSe = new Map<string, AudioBufferSourceNode>();
 export function playFileSe(url: string, volume = 0.9, maxSeconds = 0): void {
   if (audioHidden()) return;
   const ctx = audioCtx();
   if (!ctx) return;
   unlockAudio();
-  void loadAudioBuffer(url).then((buffer) => {
-    if (!buffer || audioHidden()) return;
+  const start = (buffer: AudioBuffer) => {
+    if (audioHidden()) return;
     const c = audioCtx();
     if (!c) return;
     try {
@@ -709,9 +710,6 @@ export function playFileSe(url: string, volume = 0.9, maxSeconds = 0): void {
       gain.gain.value = v;
       src.connect(gain);
       gain.connect(seBus(c));
-      // nda-gacha-tap-gata-v2 (2026-12-18 ユーザー指示): 連打で
-      // 長い音が重ならないよう、冒頭0.22秒だけ短く切って末尾を
-      // フェードアウトする（ガタ一音、連打でガタガタガタ）。
       if (maxSeconds > 0 && buffer.duration > maxSeconds) {
         const t0 = c.currentTime;
         const fade = Math.min(0.06, maxSeconds / 3);
@@ -719,12 +717,15 @@ export function playFileSe(url: string, volume = 0.9, maxSeconds = 0): void {
         gain.gain.linearRampToValueAtTime(0, t0 + maxSeconds);
         src.start(t0, 0, maxSeconds + 0.02);
       } else {
-        src.start();
+        src.start(c.currentTime);
       }
     } catch {
       // SE is best-effort.
     }
-  });
+  };
+  const ready = peekAudioBuffer(url);
+  if (ready) { start(ready); return; }
+  void loadAudioBuffer(url).then((buffer) => { if (buffer) start(buffer); });
 }
 export function playCoinFanfare() {
   const ctx = audioCtx();

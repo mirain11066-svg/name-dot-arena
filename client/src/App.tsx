@@ -34,7 +34,7 @@ import { LoopPlayer, audioCtx, evictAudioBuffer, installAudioUnlock, loadAudioBu
 import navSummonIcon from "./assets/nav-summon-icon.webp";
 import castleTownBg from "./assets/castle-town-bg.webp";
 import magicGacha2Tier from "./assets/magic-gacha-2tier.webp";
-// nda-gacha-tap-heavy-v1: 候補1「重いガチャ機」MP3（効果音候補はMP3で出す）
+// nda-gacha-tap-instant-v1: 候補1「重いガチャ機」の0.1〜0.5秒切り抜きMP3
 import gachaHeavyTapSe from "./assets/gacha-heavy-tap.mp3";
 import gachaDialArt from "./assets/gacha-dial.webp";
 import navCardIcon from "./assets/nav-card-icon.webp";
@@ -1261,7 +1261,7 @@ function SummonView({
   function tapGachaMachine(e: React.PointerEvent<HTMLElement>) {
     if (phase !== "idle") return;
     if ((e.target as HTMLElement).closest(".gacha-dial-hotspot, .gacha-qr-switch, button, input")) return;
-    playFileSe(gachaHeavyTapSe, 0.95, 0.22); // nda-gacha-tap-short-v1: ガタ一音だけ、連打でガタガタに
+    playFileSe(gachaHeavyTapSe, 0.95); // nda-gacha-tap-instant-v1: 候補1の0.1〜0.5秒切り抜きを押した瞬間に即再生
     try { navigator.vibrate?.(16); } catch { /* no haptics */ }
     const el = machineArtRef.current;
     if (!el || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
@@ -1940,7 +1940,7 @@ function SummonView({
               monster, lower tier = item. Drop the platinum
               ticket on a tier to pull that gacha. The QR
               reader is a switch on the machine itself. */}
-          <div className={`gacha-2tier gacha-2tier--art gacha-2tier--tap-heavy${phase !== "idle" ? " gacha-2tier--busy" : ""}`} onPointerDown={tapGachaMachine}>
+          <div className={`gacha-2tier gacha-2tier--art gacha-2tier--tap-heavy${phase !== "idle" ? " gacha-2tier--busy" : ""}`} data-sfx="nda-gacha-tap-instant-v1" onPointerDown={tapGachaMachine}>
             <img ref={machineArtRef} src={magicGacha2Tier} alt="魔法のカードガチャ" className="gacha-machine-art" draggable={false} />
             <div
               ref={tierMonsterRef}
