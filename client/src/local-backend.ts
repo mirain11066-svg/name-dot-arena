@@ -365,12 +365,16 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     const s = db();
     s.scoreAttack = s.scoreAttack ?? {};
     const prev = s.scoreAttack[weekKey];
+    const prevBest = prev ? prev.score : null;
     if (!prev || args.score > prev.score) {
       s.scoreAttack[weekKey] = { name: args.playerName, score: args.score };
     }
+    // 降臨リザルト報酬CP: スコア100につき1CP、上限300CP。
+    const cpGained = Math.min(300, Math.floor(args.score / 100));
+    s.coins += cpGained;
     save();
     const best = s.scoreAttack[weekKey].score;
-    return { weekKey, best, rank: 1, total: 1, top: [{ rank: 1, name: args.playerName, score: best }] };
+    return { weekKey, best, prevBest, cpGained, rank: 1, total: 1, top: [{ rank: 1, name: args.playerName, score: best }] };
   },
   async scoreAttackRanking() {
     const weekKey = scoreWeekKeyLocal(new Date());

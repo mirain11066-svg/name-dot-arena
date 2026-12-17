@@ -4623,6 +4623,8 @@ export const Actions = {
     response: z.object({
       weekKey: z.string(),
       best: z.number(),
+      prevBest: z.number().nullable(),
+      cpGained: z.number(),
       rank: z.number(),
       total: z.number(),
       top: z.array(z.object({ rank: z.number(), name: z.string(), score: z.number() })),
@@ -4635,6 +4637,10 @@ export const Actions = {
         .from(schema.scoreAttack)
         .where(eq(schema.scoreAttack.weekKey, weekKey));
       const mine = rows.find((r) => r.playerKey === args.playerKey);
+      const prevBest = mine ? mine.score : null;
+      // 降臨リザルト報酬CP: スコア100につき1CP、上限300CP。
+      const cpGained = Math.min(300, Math.floor(args.score / 100));
+      if (cpGained > 0) await awardCpAmount(ctx, cpGained);
       if (!mine) {
         await db.insert(schema.scoreAttack).values({
           weekKey, playerKey: args.playerKey,
@@ -4653,6 +4659,8 @@ export const Actions = {
       return {
         weekKey,
         best: myIdx >= 0 ? all[myIdx]!.score : args.score,
+        prevBest,
+        cpGained,
         rank: myIdx + 1,
         total: all.length,
         top: all.slice(0, 100).map((r, i) => ({ rank: i + 1, name: r.playerName, score: r.score })),
