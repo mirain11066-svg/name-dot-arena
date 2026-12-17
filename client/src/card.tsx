@@ -81,7 +81,7 @@ openViaApp,
 isHealSkill,
 isReviveSkill,
 itemEffectFor,
-skillMarkTextFor, skillPowerLabel, skillRubyOf, nameRubyOf, normalizeDescText, thirdSkillOfSpecies, skillDescOrFallback, abilityDescOrFallback,
+skillMarkTextFor, skillPowerLabel, skillRubyOf, nameRubyOf, normalizeDescText, thirdSkillOfSpecies, skillDescOrFallback, abilityDescOrFallback, defenseOf,
 skillRangeMarkFor,
 skillCooldownTurnsFor,
 skillScopeMark,
@@ -1098,6 +1098,7 @@ export function CardTile({
             <>
               <span className="text-[#8affc9]">HP{fighter.hp}</span>
               <span className="text-[#ffb26b]"> 攻{fighter.atk}</span>
+              <span className="text-[#9fd8ff]"> 防{defenseOf(fighter)}</span>
               <span className="text-[#7ac7ff]"> 速{fighter.spd}</span>
             </>
           )}
@@ -1123,6 +1124,7 @@ export function CardView({
   artPending = false,
   artPendingFailed = false,
   effAtk,
+  effDef,
   effSpd,
 }: {
   fighter: Fighter;
@@ -1180,6 +1182,7 @@ export function CardView({
   // those cards). Clearing it releases the fusion.
   startFused?: boolean;
   effAtk?: number;
+  effDef?: number;
   effSpd?: number;
 }) {
   // Ability fusion preview: a card whose ability fuses it into
@@ -1680,7 +1683,7 @@ export function CardView({
   // both badges always fit whole inside the band.
   const statScale =
     bandH > 0
-      ? Math.min(1, Math.max(0.5, (bandH - (compact ? 2 : 4)) / (compact ? 46 : 74)))
+      ? Math.min(1, Math.max(0.42, (bandH - (compact ? 2 : 4)) / (compact ? 68 : 110)))
       : 1;
   // The budget above is only an estimate — the dot font's real
   // glyph advance, the webview's exact band height and the
@@ -2293,6 +2296,19 @@ export function CardView({
                 icon={
                   <svg viewBox="0 0 24 24" width={Math.round((compact ? 11 : 14) * statScale)} height={Math.round((compact ? 11 : 14) * statScale)} {...iconProps}>
                     <path d="M12 3 L13.8 9.2 L20 10 L13.8 11.8 L12 18 L10.2 11.8 L4 10 L10.2 9.2 Z M18 15 L18.8 17.7 L21.5 18.5 L18.8 19.3 L18 22 L17.2 19.3 L14.5 18.5 L17.2 17.7 Z" />
+                  </svg>
+                }
+              />
+              <StatBadge
+                label="ぼうぎょ"
+                value={effDef ?? defenseOf(fighter)}
+                baseValue={effDef != null ? defenseOf(fighter) : undefined}
+                color="#2f7bff"
+                compact={compact}
+                scale={statScale}
+                icon={
+                  <svg viewBox="0 0 24 24" width={Math.round((compact ? 11 : 14) * statScale)} height={Math.round((compact ? 11 : 14) * statScale)} {...iconProps}>
+                    <path d="M12 3 L19 5.5 V11 C19 16 16 19.5 12 21 C8 19.5 5 16 5 11 V5.5 Z" />
                   </svg>
                 }
               />
