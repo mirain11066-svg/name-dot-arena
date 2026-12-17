@@ -10572,3 +10572,24 @@ select:-webkit-autofill {
     animation-duration: 4s !important;
   }
 }
+
+/* nda-sp-light-v2 (2026-12-18): スマホ追加軽量化。v1でも高温のため、
+   スマホだけ常時描画をさらに落とす。色・配置・操作は変えない。
+   - filter(ぼかし/ドロップシャドウ)は全要素で無効化（GPU負荷の大半）
+   - 装飾パーティクル/きらめき/浮遊ドットの無限アニメは停止
+   - カードの上下動など必要な動きは残すが周期を長く */
+@media (pointer: coarse), (max-width: 900px) {
+  *, *::before, *::after {
+    filter: none !important;
+    -webkit-filter: none !important;
+  }
+  [class*="particle"], [class*="mote"], [class*="dust"], [class*="sparkle"],
+  [class*="twinkle"], [class*="shine"], [class*="glitter"], [class*="starfield"],
+  [class*="floating-dot"], [class*="bg-dot"], [class*="ambient"] {
+    animation: none !important;
+    opacity: .35 !important;
+  }
+  [class*="bob"], [class*="float"] {
+    animation-duration: 5s !important;
+  }
+}
