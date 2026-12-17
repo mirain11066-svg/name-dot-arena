@@ -11706,3 +11706,17 @@ details[open] > summary::before { transform: rotate(90deg); }
     print-color-adjust: exact;
   }
 }
+
+/* nda-polish-ruby-align-v1 (2026-12-18): カード名・わざ名の
+   ルビ（読み）を親文字の真上に中央揃えし、ルビの行高で
+   カード内の行が膨らんでレイアウトがずれないようにする。
+   括弧書きの代替表示(rp)は出さない。末尾固定。 */
+ruby {
+  ruby-position: over;
+  ruby-align: center;
+}
+rt {
+  line-height: 1;
+  text-align: center;
+}
+rp { display: none; }
