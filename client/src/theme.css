@@ -8728,6 +8728,27 @@ button { touch-action: manipulation; }
   font-variant-numeric: tabular-nums;
 }
 
+/* nda-polish-ticket-ready-v1: 名前が入ったチケットは金の光で
+   「入れられる」状態を示し、つかみ部分が小さく脈打って
+   ドラッグ先へ誘う。空のときは今まで通り静か。 */
+.platinum-ticket:has(.platinum-ticket-name:not(:placeholder-shown)) {
+  border-color: #a87b14;
+  box-shadow: 0 14px 30px rgba(74,48,8,.45), 0 0 26px rgba(255,215,106,.95),
+    inset 0 2px 0 rgba(255,255,255,.9), inset 0 0 0 2px rgba(255,233,168,.85);
+}
+.platinum-ticket:has(.platinum-ticket-name:not(:placeholder-shown)) .platinum-ticket-grip {
+  animation: platinum-grip-pulse 1.1s ease-in-out infinite;
+}
+@keyframes platinum-grip-pulse {
+  0%, 100% { transform: scale(1); filter: brightness(1); }
+  50% { transform: scale(1.12); filter: brightness(1.35); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .platinum-ticket:has(.platinum-ticket-name:not(:placeholder-shown)) .platinum-ticket-grip {
+    animation: none !important;
+  }
+}
+
 /* nda-nav-icon-fix-v2 (2026-12-17): bottom-nav icons had NO
    size rule in live CSS again (parallel push overwrote the
    0846ea0 fix), so generated icons rendered at natural size
