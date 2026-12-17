@@ -8802,3 +8802,53 @@ html, body {
   .rivals-nav button { min-height: 56px !important; font-size: 10.5px !important; white-space: nowrap; }
   .rivals-nav-icon { width: 32px !important; height: 32px !important; object-fit: contain; }
 }
+
+/* ===== オンラインバトルでデッキ選択UIが見えない修正 (2026-12-17) =====
+   ランク画面は固定高さ＋overflow:hidden で、スマホでは
+   パネルが積み上がって「マッチング開始」（＝デッキ選択へ
+   進むボタン）が画面外に切れ、デッキを選ぶUIまで
+   たどり着けなかった。ランク画面は内部スクロール＋
+   開始ボタン下部固定にし、デッキ選択画面は一覧が
+   必ず見える高さで内部スクロールさせる。オンライン時は
+   パーティ欄を圧縮して一覧の表示域を確保する。 */
+.battle-rank-screen {
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: none;
+}
+.battle-rank-screen .rank-start-btn {
+  position: sticky;
+  bottom: calc(70px + var(--shell-bottom, 0px));
+  z-index: 20;
+}
+.deck-select-screen {
+  height: calc(100dvh - 132px - var(--shell-bottom, 0px));
+  max-height: calc(100dvh - 132px - var(--shell-bottom, 0px));
+  min-height: 0 !important;
+  overflow: hidden;
+}
+.deck-select-screen .deck-scroll-list {
+  flex: 1 1 auto;
+  min-height: 120px;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+@media (max-width: 899px) {
+  .online-deck-select .deck-party-row { max-width: 216px !important; }
+  .online-deck-select h2 { font-size: 19px !important; margin-top: 2px !important; }
+  .battle-rank-screen .prebattle-rank-circle {
+    width: 84px !important; height: 84px !important; border-width: 6px !important;
+  }
+}
+@media (max-width: 899px) {
+  .online-deck-select .online-mode-panel { margin-top: 6px !important; padding: 6px 10px !important; }
+  .online-deck-select .online-mode-panel > p:last-of-type { display: none; }
+  .online-deck-select .omakase-btn { min-height: 40px !important; }
+  .online-deck-select .deck-start-btn { min-height: 48px !important; margin-top: 6px !important; }
+}
+@media (max-width: 899px) {
+  .deck-select-screen .deck-party-row { max-width: 252px !important; }
+  .deck-select-screen .deck-scroll-list { min-height: 96px; }
+}
