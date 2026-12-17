@@ -731,6 +731,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
 for (const name of [
   "onlineProfile", "onlineJoin", "onlineMatch", "onlineCancel",
   "onlinePublishState", "onlineSubmitRound", "onlinePublishRound",
+  "onlinePublishStream", "onlinePublishEvent",
   "onlineSurrender", "onlineClaimTimeout",
 ]) {
   localActions[name] = async () => {

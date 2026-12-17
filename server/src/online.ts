@@ -683,6 +683,94 @@ export const onlineActions = {
     },
   }),
 
+  // 同時演出 (2026-12-17): the host streams the resolving
+  // round's snapshots as they happen, so the guest watches
+  // the same演出 at the same time instead of seeing
+  // nothing until the host's whole round has played out.
+  onlinePublishStream: defineAction({
+    description:
+      "Host only: streams the in-progress round playback snapshots to the guest during resolution.",
+    request: z.object({
+      token: tokenSchema,
+      matchId: z.number().int().positive(),
+      round: z.number().int().positive(),
+      playbackJson: z.string().min(2).max(2_000_000),
+    }),
+    response: matchViewSchema,
+    async handler(ctx, args): Promise<MatchView> {
+      const key = await hashToken(args.token);
+      const row = await loadMatch(ctx, args.matchId, key);
+      if (row.hostKey !== key || row.status !== "active") {
+        throw new Error("ホストだけがストリームを公開できる");
+      }
+      if (row.phase !== "resolving" || args.round !== row.round) {
+        throw new Error("解決中のターンではない");
+      }
+      JSON.parse(args.playbackJson);
+      const db = ctx.db<typeof schema>();
+      const updated = await db
+        .update(schema.onlineMatches)
+        .set({
+          playbackJson: args.playbackJson,
+          playbackRound: args.round,
+          hostSeenAt: Date.now(),
+          updatedAt: new Date(),
+        })
+        .where(eq(schema.onlineMatches.id, row.id))
+        .returning();
+      return matchView(updated[0] ?? row, key);
+    },
+  }),
+
+  // 同時演出 (2026-12-17): either player publishes an
+  // instant event (item use) the moment its cut-in starts,
+  // so the opponent sees the same演出 at the same time.
+  // Events for the current round accumulate in playbackJson
+  // until the round's streamed playback replaces them.
+  onlinePublishEvent: defineAction({
+    description:
+      "Publishes an instant in-battle event (item use) so the opponent sees the演出 immediately.",
+    request: z.object({
+      token: tokenSchema,
+      matchId: z.number().int().positive(),
+      eventJson: z.string().min(2).max(50_000),
+    }),
+    response: matchViewSchema,
+    async handler(ctx, args): Promise<MatchView> {
+      const key = await hashToken(args.token);
+      const row = await loadMatch(ctx, args.matchId, key);
+      if (row.status !== "active") throw new Error("対戦中ではない");
+      const ev = JSON.parse(args.eventJson) as Record<string, unknown>;
+      ev.side = row.hostKey === key ? "host" : "guest";
+      let events: unknown[] = [];
+      try {
+        const cur = row.playbackJson
+          ? (JSON.parse(row.playbackJson) as { kind?: string; round?: number; events?: unknown[] })
+          : null;
+        if (cur?.kind === "events" && cur.round === row.round && Array.isArray(cur.events)) {
+          events = cur.events;
+        }
+      } catch {
+        events = [];
+      }
+      events.push(ev);
+      const db = ctx.db<typeof schema>();
+      const updated = await db
+        .update(schema.onlineMatches)
+        .set({
+          playbackJson: JSON.stringify({ kind: "events", round: row.round, events }),
+          playbackRound: row.round,
+          ...(row.hostKey === key
+            ? { hostSeenAt: Date.now() }
+            : { guestSeenAt: Date.now() }),
+          updatedAt: new Date(),
+        })
+        .where(eq(schema.onlineMatches.id, row.id))
+        .returning();
+      return matchView(updated[0] ?? row, key);
+    },
+  }),
+
   onlinePublishRound: defineAction({
     description:
       "Host only: publishes a resolved round's playback and the next round's selection state, or settles the match when the battle ended.",
