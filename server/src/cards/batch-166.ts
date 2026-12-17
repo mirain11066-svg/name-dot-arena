@@ -17,7 +17,7 @@ export function b166_1Card(name: string): GeneratedCard {
 }
 export const B166_2_NAMES = ["夜神総一郎", "やがみそういちろう", "ヤガミソウイチロウ", "総一郎", "SoichiroYagami"];
 export function b166_2Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "正義の警察庁長官", classId: "fighter", elementId: "brave", subElementId: "light", hp: 260, atk: 44, spd: 38, form: "humanoid", species: "dnsoichiro", skin: "#ffe3d0", hair: "#5a5a5a", primary: "#1f2430", secondary: "#2a2a3a", accent: "#f4c92f", s1: ["警察庁長官の号令", 262, "brave"], d1: "長官の号令で敵1体を遠距離から打つ。20%の確率で相手を封印状態にする。", s2: ["捜査本部の連携", 150, "light"], d2: "捜査本部の連携で味方全体のHPを150回復する。クールタイム1。", ab: ["正義の警察官", "全体攻撃を一身に受け、被ダメが20%減り、状態異常にならない。死神の眼の絆：自分以外のDEATH NOTEの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "正義の警察庁長官", classId: "fighter", elementId: "brave", subElementId: "light", hp: 260, atk: 44, spd: 38, form: "humanoid", species: "dnsoichiro", skin: "#ffe3d0", hair: "#5a5a5a", primary: "#1f2430", secondary: "#2a2a3a", accent: "#f4c92f", s1: ["警察庁長官の号令", 262, "brave"], d1: "長官の号令で敵1体を遠距離から打つ。20%の確率で相手を封印状態にする。", s2: ["捜査本部の連携", 150, "light"], d2: "捜査本部の連携で味方全体のHPを150回復する。クールタイム1。", ab: ["正義の警察官", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。死神の眼の絆：自分以外のDEATH NOTEの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B166_3_NAMES = ["松田桃太", "まつだとうた", "マツダトウタ", "松田", "ToutaMatsuda"];
 export function b166_3Card(name: string): GeneratedCard {
@@ -53,7 +53,7 @@ export function b166_10Card(name: string): GeneratedCard {
 }
 export const B166_11_NAMES = ["レイ・ペンバー", "れいぺんばー", "レイペンバー", "RayePenber"];
 export function b166_11Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "正義感の強いFBI捜査官", classId: "fighter", elementId: "battle", subElementId: "light", hp: 246, atk: 43, spd: 42, form: "humanoid", species: "dnraye", skin: "#ffe3d0", hair: "#1a1a22", primary: "#4a3a2a", secondary: "#2a2a3a", accent: "#f2c94c", s1: ["FBIの尾行", 260, "battle"], d1: "尾行の動きで敵1体を近距離から打つ。20%の確率で相手を封印状態にする。", s2: ["捜査官の銃撃", 152, "light"], d2: "銃撃で敵全体を遠距離から打つ。", ab: ["正義感の強い捜査官", "自分以外の味方の能力が1段階アップしているごとに、被ダメが3%減る。死神の眼の絆：自分以外のDEATH NOTEの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "正義感の強いFBI捜査官", classId: "fighter", elementId: "battle", subElementId: "light", hp: 246, atk: 43, spd: 42, form: "humanoid", species: "dnraye", skin: "#ffe3d0", hair: "#1a1a22", primary: "#4a3a2a", secondary: "#2a2a3a", accent: "#f2c94c", s1: ["FBIの尾行", 260, "battle"], d1: "尾行の動きで敵1体を近距離から打つ。20%の確率で相手を封印状態にする。", s2: ["捜査官の銃撃", 152, "light"], d2: "銃撃で敵全体を遠距離から打つ。", ab: ["正義感の強い捜査官", "自分以外の味方の能力が1段階アップしているごとに、ぼうぎょが上がって受けるダメージが3%減る。死神の眼の絆：自分以外のDEATH NOTEの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B166_12_NAMES = ["シドウ", "しどう", "シドウ", "Sidoh"];
 export function b166_12Card(name: string): GeneratedCard {
@@ -73,7 +73,7 @@ export function b166_15Card(name: string): GeneratedCard {
 }
 export const B166_16_NAMES = ["モスラ", "もすら", "モスラ", "Mothra"];
 export function b166_16Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "守護神モスラ", classId: "monster", elementId: "wind", subElementId: "light", hp: 256, atk: 44, spd: 44, form: "bird", species: "gzmosura", skin: "#fff2d8", hair: "#f2c94c", primary: "#f28c28", secondary: "#8a4a1a", accent: "#3ac8ff", s1: ["鱗粉の嵐", 264, "wind"], d1: "鱗粉の嵐で敵全体を遠距離から打つ。20%の確率で相手を幻状態にする。クールタイム1。", s2: ["モスラの守護", 140, "light"], d2: "守護の光で味方全体のHPを140回復する。", ab: ["守護神モスラ", "全体攻撃を一身に受け、被ダメが20%減り、状態異常にならない。怪獣王の咆哮：自分以外のゴジラシリーズの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "守護神モスラ", classId: "monster", elementId: "wind", subElementId: "light", hp: 256, atk: 44, spd: 44, form: "bird", species: "gzmosura", skin: "#fff2d8", hair: "#f2c94c", primary: "#f28c28", secondary: "#8a4a1a", accent: "#3ac8ff", s1: ["鱗粉の嵐", 264, "wind"], d1: "鱗粉の嵐で敵全体を遠距離から打つ。20%の確率で相手を幻状態にする。クールタイム1。", s2: ["モスラの守護", 140, "light"], d2: "守護の光で味方全体のHPを140回復する。", ab: ["守護神モスラ", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。怪獣王の咆哮：自分以外のゴジラシリーズの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B166_17_NAMES = ["キングギドラ", "きんぐぎどら", "キングギドラ", "KingGhidorah"];
 export function b166_17Card(name: string): GeneratedCard {

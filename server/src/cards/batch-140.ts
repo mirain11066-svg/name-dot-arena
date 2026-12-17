@@ -17,7 +17,7 @@ export function b140_1Card(name: string): GeneratedCard {
 }
 export const B140_2_NAMES = ["ターパサ", "たーぱさ", "ターパサ（ベルセルク）", "ベルセルクのターパサ", "Tapasa"];
 export function b140_2Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "バーキラカの巨漢", classId: "fighter", elementId: "earth", subElementId: "battle", hp: 294, atk: 46, spd: 30, form: "humanoid", species: "bsrtapasa", skin: "#6a4230", hair: "#1a1a22", primary: "#ffffff", secondary: "#c8a86a", accent: "#f5821f", s1: ["バーキラカの剛拳", 294, "battle"], d1: "巨漢の剛拳で敵1体を近距離から打つ。20%の確率で相手をすくみ状態にする。", s2: ["大地を割る踏みつけ", 170, "earth"], d2: "大地を割る踏みつけで敵全体を近距離から打つ。20%の確率で相手を麻痺状態にする。", ab: ["不死身の肉体", "被ダメが常に20%減る。蝕を生き延びた絆：自分以外のベルセルクの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "バーキラカの巨漢", classId: "fighter", elementId: "earth", subElementId: "battle", hp: 294, atk: 46, spd: 30, form: "humanoid", species: "bsrtapasa", skin: "#6a4230", hair: "#1a1a22", primary: "#ffffff", secondary: "#c8a86a", accent: "#f5821f", s1: ["バーキラカの剛拳", 294, "battle"], d1: "巨漢の剛拳で敵1体を近距離から打つ。20%の確率で相手をすくみ状態にする。", s2: ["大地を割る踏みつけ", 170, "earth"], d2: "大地を割る踏みつけで敵全体を近距離から打つ。20%の確率で相手を麻痺状態にする。", ab: ["不死身の肉体", "受けるダメージが常に20%減る。蝕を生き延びた絆：自分以外のベルセルクの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B140_3_NAMES = ["平沢唯", "ひらさわゆい", "ヒラサワユイ", "平沢唯（けいおん！）", "けいおんの唯", "Yui Hirasawa"];
 export function b140_3Card(name: string): GeneratedCard {
@@ -41,7 +41,7 @@ export function b140_7Card(name: string): GeneratedCard {
 }
 export const B140_8_NAMES = ["平沢憂", "ひらさわうい", "ヒラサワウイ", "平沢憂（けいおん！）", "けいおんの憂", "Ui Hirasawa"];
 export function b140_8Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "しっかり者の妹", classId: "priest", elementId: "lovely", subElementId: "light", hp: 250, atk: 40, spd: 36, form: "humanoid", species: "konui", skin: "#ffe3d0", hair: "#6a4230", primary: "#232a4a", secondary: "#d92b3a", accent: "#ff8fc7", s1: ["お姉ちゃんの代役", 280, "lovely"], d1: "姉の代役を完璧にこなす演奏で敵1体を遠距離から打つ。20%の確率で相手を幻状態にする。", s2: ["手作りお弁当", 160, "light"], d2: "手作りお弁当の温かさで敵全体を近距離から打つ。20%の確率で相手をねむけ状態にする。", ab: ["妹のフォロー", "被ダメが常に20%減る。放課後ティータイムの絆：自分以外のけいおん！の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "しっかり者の妹", classId: "priest", elementId: "lovely", subElementId: "light", hp: 250, atk: 40, spd: 36, form: "humanoid", species: "konui", skin: "#ffe3d0", hair: "#6a4230", primary: "#232a4a", secondary: "#d92b3a", accent: "#ff8fc7", s1: ["お姉ちゃんの代役", 280, "lovely"], d1: "姉の代役を完璧にこなす演奏で敵1体を遠距離から打つ。20%の確率で相手を幻状態にする。", s2: ["手作りお弁当", 160, "light"], d2: "手作りお弁当の温かさで敵全体を近距離から打つ。20%の確率で相手をねむけ状態にする。", ab: ["妹のフォロー", "受けるダメージが常に20%減る。放課後ティータイムの絆：自分以外のけいおん！の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B140_9_NAMES = ["真鍋和", "まなべのどか", "マナベノドカ", "真鍋和（けいおん！）", "けいおんの和", "Nodoka Manabe"];
 export function b140_9Card(name: string): GeneratedCard {
@@ -65,7 +65,7 @@ export function b140_13Card(name: string): GeneratedCard {
 }
 export const B140_14_NAMES = ["平沢家の母", "ひらさわけのはは", "平沢家の母（けいおん！）", "唯と憂の母", "平沢母"];
 export function b140_14Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "旅行好きのお母さん", classId: "priest", elementId: "lovely", subElementId: "earth", hp: 258, atk: 41, spd: 33, form: "humanoid", species: "konmother", skin: "#ffe3d0", hair: "#6a4230", primary: "#ff8fc7", secondary: "#f6e3c0", accent: "#d92b3a", s1: ["お土産の山", 282, "lovely"], d1: "旅行のお土産の山で敵1体を近距離から打つ。20%の確率で相手をねむけ状態にする。", s2: ["母の手料理", 162, "earth"], d2: "母の手料理の温かさで敵全体を近距離から打つ。20%の確率で相手を幻状態にする。", ab: ["平沢家の母", "被ダメが常に20%減る。放課後ティータイムの絆：自分以外のけいおん！の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "旅行好きのお母さん", classId: "priest", elementId: "lovely", subElementId: "earth", hp: 258, atk: 41, spd: 33, form: "humanoid", species: "konmother", skin: "#ffe3d0", hair: "#6a4230", primary: "#ff8fc7", secondary: "#f6e3c0", accent: "#d92b3a", s1: ["お土産の山", 282, "lovely"], d1: "旅行のお土産の山で敵1体を近距離から打つ。20%の確率で相手をねむけ状態にする。", s2: ["母の手料理", 162, "earth"], d2: "母の手料理の温かさで敵全体を近距離から打つ。20%の確率で相手を幻状態にする。", ab: ["平沢家の母", "受けるダメージが常に20%減る。放課後ティータイムの絆：自分以外のけいおん！の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B140_15_NAMES = ["平沢家の父", "ひらさわけのちち", "平沢家の父（けいおん！）", "唯と憂の父", "平沢父"];
 export function b140_15Card(name: string): GeneratedCard {

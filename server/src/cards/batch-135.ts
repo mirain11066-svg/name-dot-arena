@@ -13,7 +13,7 @@ export function b135_0Card(name: string): GeneratedCard {
 }
 export const B135_1_NAMES = ["マックス（サイバーパンク エッジランナーズ）", "サイバーパンク エッジランナーズのマックス", "マキシム・クズネツォフ", "マキシムクズネツォフ", "まきしむ・くずねつぉふ", "まきしむくずねつぉふ", "マキシム", "まきしむ", "Maxim Kuznetsov"];
 export function b135_1Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "アラサカの運転手兼護衛", classId: "knight", elementId: "metal", subElementId: "battle", hp: 292, atk: 43, spd: 38, form: "humanoid", species: "cpedmaxim", skin: "#ffe3d0", hair: "#f4d97a", primary: "#23232e", secondary: "#37a8d9", accent: "#d92b3a", s1: ["マキシムの護衛射撃", 290, "metal"], d1: "護衛の射撃で敵1体を遠距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["マキシムの体当たり", 284, "battle"], d2: "巨体で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["護衛の盾", "全体攻撃を一身に受け、被ダメが20%減り、状態異常にならない。エッジランナーの絆：自分以外のサイバーパンク エッジランナーズの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "アラサカの運転手兼護衛", classId: "knight", elementId: "metal", subElementId: "battle", hp: 292, atk: 43, spd: 38, form: "humanoid", species: "cpedmaxim", skin: "#ffe3d0", hair: "#f4d97a", primary: "#23232e", secondary: "#37a8d9", accent: "#d92b3a", s1: ["マキシムの護衛射撃", 290, "metal"], d1: "護衛の射撃で敵1体を遠距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["マキシムの体当たり", 284, "battle"], d2: "巨体で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["護衛の盾", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。エッジランナーの絆：自分以外のサイバーパンク エッジランナーズの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B135_2_NAMES = ["トンプソン", "とんぷそん", "ライル・トンプソン", "ライルトンプソン", "らいるとんぷそん", "トンプソン（サイバーパンク エッジランナーズ）", "サイバーパンク エッジランナーズのトンプソン", "Lyle Thompson"];
 export function b135_2Card(name: string): GeneratedCard {
@@ -57,7 +57,7 @@ export function b135_11Card(name: string): GeneratedCard {
 }
 export const B135_12_NAMES = ["ロボ太", "ろぼた", "ロボ太（リコリス・リコイル）", "リコリス・リコイルのロボ太", "Robota"];
 export function b135_12Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "自称世界一のハッカー", classId: "mage", elementId: "metal", subElementId: "psycho", hp: 262, atk: 40, spd: 42, form: "humanoid", species: "lrrobota", skin: "#ffe3d0", hair: "#37a8d9", primary: "#23232e", secondary: "#d92b3a", accent: "#f4c92f", s1: ["ロボ太のハック", 286, "metal"], d1: "ハックで敵1体を遠距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["ロボ太のドローン嵐", 168, "psycho"], d2: "ドローンの嵐で敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["鉄仮面の盾", "全体攻撃を一身に受け、被ダメが20%減り、状態異常にならない。リコリスの連携：自分以外のリコリス・リコイルの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "自称世界一のハッカー", classId: "mage", elementId: "metal", subElementId: "psycho", hp: 262, atk: 40, spd: 42, form: "humanoid", species: "lrrobota", skin: "#ffe3d0", hair: "#37a8d9", primary: "#23232e", secondary: "#d92b3a", accent: "#f4c92f", s1: ["ロボ太のハック", 286, "metal"], d1: "ハックで敵1体を遠距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["ロボ太のドローン嵐", 168, "psycho"], d2: "ドローンの嵐で敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["鉄仮面の盾", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。リコリスの連携：自分以外のリコリス・リコイルの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B135_13_NAMES = ["姫蒲", "ひめがま", "姫蒲（リコリス・リコイル）", "リコリス・リコイルの姫蒲", "Himegama"];
 export function b135_13Card(name: string): GeneratedCard {
@@ -69,7 +69,7 @@ export function b135_14Card(name: string): GeneratedCard {
 }
 export const B135_15_NAMES = ["蛇ノ目エリカ", "じゃのめえりか", "ジャノメエリカ", "蛇ノ目エリカ（リコリス・リコイル）", "リコリス・リコイルの蛇ノ目エリカ", "Erika Janome"];
 export function b135_15Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "人質になったリコリス", classId: "ranger", elementId: "earth", subElementId: "wind", hp: 260, atk: 40, spd: 43, form: "humanoid", species: "lrerika", skin: "#ffe3d0", hair: "#6e3a1a", primary: "#23235e", secondary: "#ffffff", accent: "#7fe8c8", s1: ["エリカの射撃", 284, "earth"], d1: "射撃で敵1体を遠距離から打つ。20%の確率で相手を混乱状態にする。", s2: ["エリカの援護嵐", 164, "wind"], d2: "援護の嵐で敵全体を遠距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["生還の守り", "自分以外の味方の能力が1段階上がっているごとに、被ダメが3%減る。リコリスの連携：自分以外のリコリス・リコイルの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "人質になったリコリス", classId: "ranger", elementId: "earth", subElementId: "wind", hp: 260, atk: 40, spd: 43, form: "humanoid", species: "lrerika", skin: "#ffe3d0", hair: "#6e3a1a", primary: "#23235e", secondary: "#ffffff", accent: "#7fe8c8", s1: ["エリカの射撃", 284, "earth"], d1: "射撃で敵1体を遠距離から打つ。20%の確率で相手を混乱状態にする。", s2: ["エリカの援護嵐", 164, "wind"], d2: "援護の嵐で敵全体を遠距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["生還の守り", "自分以外の味方の能力が1段階上がっているごとに、ぼうぎょが上がって受けるダメージが3%減る。リコリスの連携：自分以外のリコリス・リコイルの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B135_16_NAMES = ["篠原", "しのはら", "篠原沙保里", "しのはらさおり", "篠原（リコリス・リコイル）", "リコリス・リコイルの篠原", "Saori Shinohara"];
 export function b135_16Card(name: string): GeneratedCard {
@@ -77,7 +77,7 @@ export function b135_16Card(name: string): GeneratedCard {
 }
 export const B135_17_NAMES = ["松下（リコリス・リコイル）", "リコリス・リコイルの松下", "Matsushita (Lycoris Recoil)"];
 export function b135_17Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "鉄道会社の重役", classId: "knight", elementId: "earth", subElementId: "metal", hp: 270, atk: 38, spd: 34, form: "humanoid", species: "lrmatsushita", skin: "#ffe3d0", hair: "#b8b8c8", primary: "#23232e", secondary: "#ffffff", accent: "#37a8d9", s1: ["松下の権力", 284, "earth"], d1: "権力の圧で敵1体を遠距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["松下の列車嵐", 166, "metal"], d2: "列車の嵐で敵全体を遠距離から打つ。20%の確率で相手を麻痺状態にする。", ab: ["重役の巨躯", "被ダメが常に20%減る。リコリスの連携：自分以外のリコリス・リコイルの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "鉄道会社の重役", classId: "knight", elementId: "earth", subElementId: "metal", hp: 270, atk: 38, spd: 34, form: "humanoid", species: "lrmatsushita", skin: "#ffe3d0", hair: "#b8b8c8", primary: "#23232e", secondary: "#ffffff", accent: "#37a8d9", s1: ["松下の権力", 284, "earth"], d1: "権力の圧で敵1体を遠距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["松下の列車嵐", 166, "metal"], d2: "列車の嵐で敵全体を遠距離から打つ。20%の確率で相手を麻痺状態にする。", ab: ["重役の巨躯", "受けるダメージが常に20%減る。リコリスの連携：自分以外のリコリス・リコイルの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B135_18_NAMES = ["蛍（リコリス・リコイル）", "リコリス・リコイルの蛍", "Hotaru (Lycoris Recoil)"];
 export function b135_18Card(name: string): GeneratedCard {

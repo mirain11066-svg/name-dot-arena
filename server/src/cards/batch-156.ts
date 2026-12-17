@@ -49,7 +49,7 @@ export function b156_9Card(name: string): GeneratedCard {
 }
 export const B156_10_NAMES = ["軽井沢恵", "かるいざわけい", "軽井沢", "かるいざわ", "恵（ようこそ実力至上主義の教室へ）", "けい", "Kei Karuizawa"];
 export function b156_10Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "Dクラスのギャル", classId: "fighter", elementId: "flame", subElementId: "lovely", hp: 256, atk: 44, spd: 47, form: "humanoid", species: "yjskei", skin: "#ffe3d0", hair: "#f2d06b", primary: "#a51f2d", secondary: "#ffffff", accent: "#ff8fc7", s1: ["ギャルの圧", 288, "flame"], d1: "ギャルの圧で敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["女帝グループの圧", 164, "lovely"], d2: "女帝グループの圧で敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["寄生の生存戦略", "味方で最後のカードになると、与ダメが30%アップし、被ダメが30%ダウンする。実力至上主義の絆：自分以外のようこそ実力至上主義の教室への味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "Dクラスのギャル", classId: "fighter", elementId: "flame", subElementId: "lovely", hp: 256, atk: 44, spd: 47, form: "humanoid", species: "yjskei", skin: "#ffe3d0", hair: "#f2d06b", primary: "#a51f2d", secondary: "#ffffff", accent: "#ff8fc7", s1: ["ギャルの圧", 288, "flame"], d1: "ギャルの圧で敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["女帝グループの圧", 164, "lovely"], d2: "女帝グループの圧で敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["寄生の生存戦略", "味方で最後のカードになると、与ダメが30%アップし、ぼうぎょが上がって受けるダメージが30%減る。実力至上主義の絆：自分以外のようこそ実力至上主義の教室への味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B156_11_NAMES = ["櫛田桔梗", "くしだききょう", "櫛田", "くしだ", "桔梗（ようこそ実力至上主義の教室へ）", "ききょう", "Kikyo Kushida"];
 export function b156_11Card(name: string): GeneratedCard {
@@ -57,7 +57,7 @@ export function b156_11Card(name: string): GeneratedCard {
 }
 export const B156_12_NAMES = ["佐倉愛里", "さくらあいり", "佐倉", "さくら", "愛里", "あいり", "Airi Sakura"];
 export function b156_12Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "グラビアアイドル雫", classId: "mage", elementId: "lovely", subElementId: "light", hp: 252, atk: 42, spd: 41, form: "humanoid", species: "yjsairi", skin: "#ffe3d0", hair: "#ff8fc7", primary: "#a51f2d", secondary: "#ffffff", accent: "#ff8fc7", s1: ["雫の撮影会", 284, "lovely"], d1: "撮影会のフラッシュで敵1体を遠距離から打つ。20%の確率で相手を幻状態にする。与ダメがアップしているカードに攻撃すると、必ず状態異常がかかる。", s2: ["愛里の手当て回復", 150, "light"], d2: "味方1人のHPを回復する。", ab: ["引っ込み思案", "場が冥界になっていると、被ダメが30%ダウンする。実力至上主義の絆：自分以外のようこそ実力至上主義の教室への味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "グラビアアイドル雫", classId: "mage", elementId: "lovely", subElementId: "light", hp: 252, atk: 42, spd: 41, form: "humanoid", species: "yjsairi", skin: "#ffe3d0", hair: "#ff8fc7", primary: "#a51f2d", secondary: "#ffffff", accent: "#ff8fc7", s1: ["雫の撮影会", 284, "lovely"], d1: "撮影会のフラッシュで敵1体を遠距離から打つ。20%の確率で相手を幻状態にする。与ダメがアップしているカードに攻撃すると、必ず状態異常がかかる。", s2: ["愛里の手当て回復", 150, "light"], d2: "味方1人のHPを回復する。", ab: ["引っ込み思案", "場が冥界になっていると、ぼうぎょが上がって受けるダメージが30%減る。実力至上主義の絆：自分以外のようこそ実力至上主義の教室への味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B156_13_NAMES = ["平田洋介", "ひらたようすけ", "平田", "ひらた", "洋介", "ようすけ", "Yosuke Hirata"];
 export function b156_13Card(name: string): GeneratedCard {

@@ -25,7 +25,7 @@ export function b144_3Card(name: string): GeneratedCard {
 }
 export const B144_4_NAMES = ["カジ", "かじ", "カジ（蟲師）", "Kaji"];
 export function b144_4Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "渡し舟の少年", classId: "fighter", elementId: "water", subElementId: "wind", hp: 252, atk: 42, spd: 42, form: "humanoid", species: "mushikaji", skin: "#ffe3d0", hair: "#1a1a22", primary: "#6a5a4a", secondary: "#3a5a7a", accent: "#ffffff", s1: ["渡し舟の棹", 288, "water"], d1: "渡し舟の棹で敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["暁の蛇", 164, "dark"], d2: "記憶を喰らう影魂の蛇で敵全体を遠距離から打つ。30%の確率で相手をねむけ状態にする。", ab: ["母を支える少年", "全体攻撃を一身に受け、被ダメが20%減り、状態異常にならない。蟲師の旅路：自分以外の蟲師の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "渡し舟の少年", classId: "fighter", elementId: "water", subElementId: "wind", hp: 252, atk: 42, spd: 42, form: "humanoid", species: "mushikaji", skin: "#ffe3d0", hair: "#1a1a22", primary: "#6a5a4a", secondary: "#3a5a7a", accent: "#ffffff", s1: ["渡し舟の棹", 288, "water"], d1: "渡し舟の棹で敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["暁の蛇", 164, "dark"], d2: "記憶を喰らう影魂の蛇で敵全体を遠距離から打つ。30%の確率で相手をねむけ状態にする。", ab: ["母を支える少年", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。蟲師の旅路：自分以外の蟲師の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B144_5_NAMES = ["クマド", "くまど", "薬袋クマド", "やくぶくろくまど", "クマド（蟲師）", "Kumado Minai"];
 export function b144_5Card(name: string): GeneratedCard {
@@ -61,7 +61,7 @@ export function b144_12Card(name: string): GeneratedCard {
 }
 export const B144_13_NAMES = ["多宝丸", "たほうまる", "タホウマル", "Tahomaru"];
 export function b144_13Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "醍醐の若君", classId: "swordsman", elementId: "brave", subElementId: "battle", hp: 268, atk: 45, spd: 44, form: "humanoid", species: "drtahomaru", skin: "#ffe3d0", hair: "#1a1a22", primary: "#e8e8f0", secondary: "#5a6a8a", accent: "#d92b3a", s1: ["若君の太刀", 292, "battle"], d1: "若君の太刀で敵1体を近距離から斬る。20%の確率で相手を麻痺状態にする。", s2: ["醍醐軍の号令", 164, "brave"], d2: "醍醐軍への号令で敵全体を遠距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["国を守る若君", "全体攻撃を一身に受け、被ダメが20%減り、状態異常にならない。鬼神退治の旅：自分以外のどろろの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "醍醐の若君", classId: "swordsman", elementId: "brave", subElementId: "battle", hp: 268, atk: 45, spd: 44, form: "humanoid", species: "drtahomaru", skin: "#ffe3d0", hair: "#1a1a22", primary: "#e8e8f0", secondary: "#5a6a8a", accent: "#d92b3a", s1: ["若君の太刀", 292, "battle"], d1: "若君の太刀で敵1体を近距離から斬る。20%の確率で相手を麻痺状態にする。", s2: ["醍醐軍の号令", 164, "brave"], d2: "醍醐軍への号令で敵全体を遠距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["国を守る若君", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。鬼神退治の旅：自分以外のどろろの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B144_14_NAMES = ["醍醐景光", "だいごかげみつ", "ダイゴカゲミツ", "景光", "かげみつ", "Kagemitsu Daigo"];
 export function b144_14Card(name: string): GeneratedCard {
@@ -85,7 +85,7 @@ export function b144_18Card(name: string): GeneratedCard {
 }
 export const B144_19_NAMES = ["鯖目", "さばめ", "サバメ", "Sabame"];
 export function b144_19Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "まいまいおんばの夫", classId: "swordsman", elementId: "battle", subElementId: "creepy", hp: 264, atk: 44, spd: 40, form: "humanoid", species: "drsabame", skin: "#ffe3d0", hair: "#1a1a22", primary: "#5a6a7a", secondary: "#2a3a4a", accent: "#c8ccd8", s1: ["鯖目の太刀", 290, "battle"], d1: "侍の太刀で敵1体を近距離から斬る。20%の確率で相手を麻痺状態にする。", s2: ["銀粉の蛾", 164, "creepy"], d2: "銀粉をまく蛾の群れで敵全体を遠距離から打つ。20%の確率で相手を毒状態にする。", ab: ["妻を守る侍", "全体攻撃を一身に受け、被ダメが20%減り、状態異常にならない。鬼神退治の旅：自分以外のどろろの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "まいまいおんばの夫", classId: "swordsman", elementId: "battle", subElementId: "creepy", hp: 264, atk: 44, spd: 40, form: "humanoid", species: "drsabame", skin: "#ffe3d0", hair: "#1a1a22", primary: "#5a6a7a", secondary: "#2a3a4a", accent: "#c8ccd8", s1: ["鯖目の太刀", 290, "battle"], d1: "侍の太刀で敵1体を近距離から斬る。20%の確率で相手を麻痺状態にする。", s2: ["銀粉の蛾", 164, "creepy"], d2: "銀粉をまく蛾の群れで敵全体を遠距離から打つ。20%の確率で相手を毒状態にする。", ab: ["妻を守る侍", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。鬼神退治の旅：自分以外のどろろの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const BATCH144_CARDS: [string[], (name: string) => GeneratedCard][] = [[B144_0_NAMES, b144_0Card], [B144_1_NAMES, b144_1Card], [B144_2_NAMES, b144_2Card], [B144_3_NAMES, b144_3Card], [B144_4_NAMES, b144_4Card], [B144_5_NAMES, b144_5Card], [B144_6_NAMES, b144_6Card], [B144_7_NAMES, b144_7Card], [B144_8_NAMES, b144_8Card], [B144_9_NAMES, b144_9Card], [B144_10_NAMES, b144_10Card], [B144_11_NAMES, b144_11Card], [B144_12_NAMES, b144_12Card], [B144_13_NAMES, b144_13Card], [B144_14_NAMES, b144_14Card], [B144_15_NAMES, b144_15Card], [B144_16_NAMES, b144_16Card], [B144_17_NAMES, b144_17Card], [B144_18_NAMES, b144_18Card], [B144_19_NAMES, b144_19Card]];
 export function batch144Card(name: string): GeneratedCard | null {

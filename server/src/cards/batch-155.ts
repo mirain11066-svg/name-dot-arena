@@ -45,7 +45,7 @@ export function b155_8Card(name: string): GeneratedCard {
 }
 export const B155_9_NAMES = ["桃屋五月雨", "ももやさみだれ", "桃屋", "ももや", "五月雨", "さみだれ", "Samidare Momoya"];
 export function b155_9Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "執念の総士隊長", classId: "fighter", elementId: "metal", subElementId: "dark", hp: 278, atk: 47, spd: 40, form: "humanoid", species: "tgasamidare", skin: "#ffe3d0", hair: "#e8e8e8", primary: "#ffffff", secondary: "#f2e8d8", accent: "#1a1a22", s1: ["細菌蜘蛛の巣", 296, "metal"], d1: "細菌の蜘蛛の巣で敵1体を遠距離から縛る。20%の確率で相手を封印状態にする。クールタイム1。", s2: ["義手の刀", 290, "dark"], d2: "義手で握る刀で敵1体を近距離から斬る。20%の確率で相手を恐怖状態にする。", ab: ["総士隊長の執念", "味方で最後のカードになると、与ダメが30%アップし、被ダメが30%ダウンする。鬼の血の絆：自分以外の桃源暗鬼の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "執念の総士隊長", classId: "fighter", elementId: "metal", subElementId: "dark", hp: 278, atk: 47, spd: 40, form: "humanoid", species: "tgasamidare", skin: "#ffe3d0", hair: "#e8e8e8", primary: "#ffffff", secondary: "#f2e8d8", accent: "#1a1a22", s1: ["細菌蜘蛛の巣", 296, "metal"], d1: "細菌の蜘蛛の巣で敵1体を遠距離から縛る。20%の確率で相手を封印状態にする。クールタイム1。", s2: ["義手の刀", 290, "dark"], d2: "義手で握る刀で敵1体を近距離から斬る。20%の確率で相手を恐怖状態にする。", ab: ["総士隊長の執念", "味方で最後のカードになると、与ダメが30%アップし、ぼうぎょが上がって受けるダメージが30%減る。鬼の血の絆：自分以外の桃源暗鬼の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B155_10_NAMES = ["桃井戸颯", "ももいどはやて", "桃井戸", "ももいど", "颯（桃源暗鬼）", "はやて", "Hayate Momoito"];
 export function b155_10Card(name: string): GeneratedCard {
@@ -53,7 +53,7 @@ export function b155_10Card(name: string): GeneratedCard {
 }
 export const B155_11_NAMES = ["桃太郎機関の隊員", "ももたろうきかんのたいいん", "桃太郎機関隊員", "ももたろうきかんたいいん", "隊員（桃源暗鬼）", "Momotaro Agency Member"];
 export function b155_11Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "白スーツの隊員", classId: "fighter", elementId: "brave", subElementId: "metal", hp: 254, atk: 43, spd: 42, form: "humanoid", species: "tgataiin", skin: "#ffe3d0", hair: "#1a1a22", primary: "#ffffff", secondary: "#1a1a22", accent: "#f4c92f", s1: ["細菌ブレード", 286, "metal"], d1: "細菌の刃で敵1体を近距離から斬る。20%の確率で相手を恐怖状態にする。", s2: ["機関の号令", 0, "brave"], d2: "味方全体のすばやさを1段階アップさせる。", ab: ["桃太郎機関の隊員", "場が冥界になっていると、被ダメが30%ダウンする。鬼の血の絆：自分以外の桃源暗鬼の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "白スーツの隊員", classId: "fighter", elementId: "brave", subElementId: "metal", hp: 254, atk: 43, spd: 42, form: "humanoid", species: "tgataiin", skin: "#ffe3d0", hair: "#1a1a22", primary: "#ffffff", secondary: "#1a1a22", accent: "#f4c92f", s1: ["細菌ブレード", 286, "metal"], d1: "細菌の刃で敵1体を近距離から斬る。20%の確率で相手を恐怖状態にする。", s2: ["機関の号令", 0, "brave"], d2: "味方全体のすばやさを1段階アップさせる。", ab: ["桃太郎機関の隊員", "場が冥界になっていると、ぼうぎょが上がって受けるダメージが30%減る。鬼の血の絆：自分以外の桃源暗鬼の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B155_12_NAMES = ["纏流子", "まといりゅうこ", "纏", "まとい", "流子", "りゅうこ", "Ryuko Matoi"];
 export function b155_12Card(name: string): GeneratedCard {

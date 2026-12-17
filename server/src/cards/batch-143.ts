@@ -45,7 +45,7 @@ export function b143_8Card(name: string): GeneratedCard {
 }
 export const B143_9_NAMES = ["星野パパ", "ほしのパパ", "ホシノパパ", "星野パパ（おじゃる丸）"];
 export function b143_9Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "地球が欲しい宇宙人の父", classId: "mage", elementId: "earth", subElementId: "psycho", hp: 266, atk: 43, spd: 28, form: "humanoid", species: "ojhoshinopapa", skin: "#ffe3d0", hair: "#1a1a22", primary: "#3a4a6a", secondary: "#8a6a3a", accent: "#2f9df4", s1: ["地球をくれ", 290, "earth"], d1: "地球をくれと迫る圧で敵1体を遠距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["オジャマール", 164, "psycho"], d2: "言い間違いの念波で敵全体を遠距離から打つ。30%の確率で相手をねむけ状態にする。", ab: ["気が小さい侵略者", "全体攻撃を一身に受け、被ダメが20%減り、状態異常にならない。月光町の絆：自分以外のおじゃる丸の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "地球が欲しい宇宙人の父", classId: "mage", elementId: "earth", subElementId: "psycho", hp: 266, atk: 43, spd: 28, form: "humanoid", species: "ojhoshinopapa", skin: "#ffe3d0", hair: "#1a1a22", primary: "#3a4a6a", secondary: "#8a6a3a", accent: "#2f9df4", s1: ["地球をくれ", 290, "earth"], d1: "地球をくれと迫る圧で敵1体を遠距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["オジャマール", 164, "psycho"], d2: "言い間違いの念波で敵全体を遠距離から打つ。30%の確率で相手をねむけ状態にする。", ab: ["気が小さい侵略者", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。月光町の絆：自分以外のおじゃる丸の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B143_10_NAMES = ["星野ママ", "ほしのまま", "ホシノママ", "星野ママ（おじゃる丸）"];
 export function b143_10Card(name: string): GeneratedCard {
@@ -53,7 +53,7 @@ export function b143_10Card(name: string): GeneratedCard {
 }
 export const B143_11_NAMES = ["金ちゃんのパパ", "きんちゃんのぱぱ", "キンチャンノパパ", "金ちゃんのパパ（おじゃる丸）", "坂田金太郎の父"];
 export function b143_11Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "大金持ちの紳士", classId: "fighter", elementId: "earth", subElementId: "lovely", hp: 270, atk: 43, spd: 32, form: "humanoid", species: "ojkintaropapa", skin: "#ffe3d0", hair: "#1a1a22", primary: "#1a1a22", secondary: "#ffffff", accent: "#f4c92f", s1: ["豪邸の当主", 288, "earth"], d1: "豪邸の当主の威厳で敵1体を遠距離から打つ。20%の確率で相手を封印状態にする。", s2: ["金持ちの優しさ", 164, "lovely"], d2: "優しい金持ちの笑顔で敵全体を遠距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["優しい大金持ち", "全体攻撃を一身に受け、被ダメが20%減り、状態異常にならない。月光町の絆：自分以外のおじゃる丸の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "大金持ちの紳士", classId: "fighter", elementId: "earth", subElementId: "lovely", hp: 270, atk: 43, spd: 32, form: "humanoid", species: "ojkintaropapa", skin: "#ffe3d0", hair: "#1a1a22", primary: "#1a1a22", secondary: "#ffffff", accent: "#f4c92f", s1: ["豪邸の当主", 288, "earth"], d1: "豪邸の当主の威厳で敵1体を遠距離から打つ。20%の確率で相手を封印状態にする。", s2: ["金持ちの優しさ", 164, "lovely"], d2: "優しい金持ちの笑顔で敵全体を遠距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["優しい大金持ち", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。月光町の絆：自分以外のおじゃる丸の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B143_12_NAMES = ["ギンコ", "ぎんこ", "ギンコ", "ギンコ（蟲師）", "Ginko"];
 export function b143_12Card(name: string): GeneratedCard {
@@ -81,7 +81,7 @@ export function b143_17Card(name: string): GeneratedCard {
 }
 export const B143_18_NAMES = ["ビキ", "びき", "ビキ", "ビキ（蟲師）", "Biki"];
 export function b143_18Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "暗闇を共有する少年", classId: "fighter", elementId: "earth", subElementId: "water", hp: 252, atk: 42, spd: 38, form: "humanoid", species: "mushibiki", skin: "#ffe3d0", hair: "#1a1a22", primary: "#3a4a6a", secondary: "#8a6a3a", accent: "#ffffff", s1: ["土蔵の守り手", 288, "earth"], d1: "土蔵でスイを守る少年の拳で敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["暗闇の共有", 162, "water"], d2: "共有した暗闇の波で敵全体を遠距離から打つ。30%の確率で相手をねむけ状態にする。", ab: ["幼馴染を守る", "全体攻撃を一身に受け、被ダメが20%減り、状態異常にならない。蟲師の旅路：自分以外の蟲師の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "暗闇を共有する少年", classId: "fighter", elementId: "earth", subElementId: "water", hp: 252, atk: 42, spd: 38, form: "humanoid", species: "mushibiki", skin: "#ffe3d0", hair: "#1a1a22", primary: "#3a4a6a", secondary: "#8a6a3a", accent: "#ffffff", s1: ["土蔵の守り手", 288, "earth"], d1: "土蔵でスイを守る少年の拳で敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["暗闇の共有", 162, "water"], d2: "共有した暗闇の波で敵全体を遠距離から打つ。30%の確率で相手をねむけ状態にする。", ab: ["幼馴染を守る", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。蟲師の旅路：自分以外の蟲師の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B143_19_NAMES = ["イサザ", "いさざ", "イサザ", "イサザ（蟲師）", "Isaza"];
 export function b143_19Card(name: string): GeneratedCard {

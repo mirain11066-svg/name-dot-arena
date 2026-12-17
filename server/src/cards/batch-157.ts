@@ -17,7 +17,7 @@ export function b157_1Card(name: string): GeneratedCard {
 }
 export const B157_2_NAMES = ["椎名ひより", "しいなひより", "ひより（ようこそ実力至上主義の教室へ）", "ひより", "Hiyori Shiina"];
 export function b157_2Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "本の虫", classId: "mage", elementId: "light", subElementId: "psycho", hp: 252, atk: 42, spd: 40, form: "humanoid", species: "yjshiyori", skin: "#ffe3d0", hair: "#e8e4f2", primary: "#a51f2d", secondary: "#ffffff", accent: "#b07cff", s1: ["読書の世界", 286, "psycho"], d1: "本の世界へ引き込んで敵1体を遠距離から打つ。20%の確率で相手を幻状態にする。与ダメがアップしているカードに攻撃すると、必ず状態異常がかかる。", s2: ["ひよりの手当て回復", 150, "light"], d2: "味方1人のHPを回復する。", ab: ["静かな観察眼", "場が冥界になっていると、被ダメが30%ダウンする。実力至上主義の絆：自分以外のようこそ実力至上主義の教室への味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "本の虫", classId: "mage", elementId: "light", subElementId: "psycho", hp: 252, atk: 42, spd: 40, form: "humanoid", species: "yjshiyori", skin: "#ffe3d0", hair: "#e8e4f2", primary: "#a51f2d", secondary: "#ffffff", accent: "#b07cff", s1: ["読書の世界", 286, "psycho"], d1: "本の世界へ引き込んで敵1体を遠距離から打つ。20%の確率で相手を幻状態にする。与ダメがアップしているカードに攻撃すると、必ず状態異常がかかる。", s2: ["ひよりの手当て回復", 150, "light"], d2: "味方1人のHPを回復する。", ab: ["静かな観察眼", "場が冥界になっていると、ぼうぎょが上がって受けるダメージが30%減る。実力至上主義の絆：自分以外のようこそ実力至上主義の教室への味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B157_3_NAMES = ["神崎隆二", "かんざきりゅうじ", "隆二", "りゅうじ", "Ryuji Kanzaki"];
 export function b157_3Card(name: string): GeneratedCard {
@@ -29,7 +29,7 @@ export function b157_4Card(name: string): GeneratedCard {
 }
 export const B157_5_NAMES = ["南雲雅", "なぐもみやび", "雅（ようこそ実力至上主義の教室へ）", "みやび", "Miyabi Nagumo"];
 export function b157_5Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "次期生徒会長", classId: "mage", elementId: "light", subElementId: "faker", hp: 266, atk: 46, spd: 47, form: "humanoid", species: "yjsmiyabi", skin: "#ffe3d0", hair: "#f2d06b", primary: "#a51f2d", secondary: "#ffffff", accent: "#f4c92f", s1: ["南雲の実力主義", 294, "light"], d1: "実力主義の圧で敵1体を遠距離から打つ。20%の確率で相手を興奮状態にする。与ダメがアップしているカードに攻撃すると、必ず状態異常がかかる。", s2: ["個人の実力嵐", 168, "faker"], d2: "個人の実力を競う嵐で敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。クールタイム1。", ab: ["完全実力主義", "味方で最後のカードになると、与ダメが30%アップし、被ダメが30%ダウンする。実力至上主義の絆：自分以外のようこそ実力至上主義の教室への味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "次期生徒会長", classId: "mage", elementId: "light", subElementId: "faker", hp: 266, atk: 46, spd: 47, form: "humanoid", species: "yjsmiyabi", skin: "#ffe3d0", hair: "#f2d06b", primary: "#a51f2d", secondary: "#ffffff", accent: "#f4c92f", s1: ["南雲の実力主義", 294, "light"], d1: "実力主義の圧で敵1体を遠距離から打つ。20%の確率で相手を興奮状態にする。与ダメがアップしているカードに攻撃すると、必ず状態異常がかかる。", s2: ["個人の実力嵐", 168, "faker"], d2: "個人の実力を競う嵐で敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。クールタイム1。", ab: ["完全実力主義", "味方で最後のカードになると、与ダメが30%アップし、ぼうぎょが上がって受けるダメージが30%減る。実力至上主義の絆：自分以外のようこそ実力至上主義の教室への味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B157_6_NAMES = ["橘茜", "たちばなあかね", "茜（ようこそ実力至上主義の教室へ）", "あかね", "Akane Tachibana"];
 export function b157_6Card(name: string): GeneratedCard {
@@ -65,7 +65,7 @@ export function b157_13Card(name: string): GeneratedCard {
 }
 export const B157_14_NAMES = ["土間うまる", "どまうまる", "うまる", "土間埋", "どまうまる（干物妹！うまるちゃん）", "Umaru Doma"];
 export function b157_14Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "干物妹", classId: "mage", elementId: "lovely", subElementId: "flame", hp: 258, atk: 45, spd: 47, form: "humanoid", species: "hmrumaru", skin: "#ffe3d0", hair: "#e8a12a", primary: "#e8862a", secondary: "#ffffff", accent: "#ff8fc7", s1: ["うまるのわがまま", 290, "lovely"], d1: "わがままの圧で敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。与ダメがアップしているカードに攻撃すると、必ず状態異常がかかる。", s2: ["コーラとポテチ嵐", 166, "flame"], d2: "コーラとポテチの嵐で敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["外では完璧、家では干物", "味方で最後のカードになると、与ダメが30%アップし、被ダメが30%ダウンする。干物妹の日常：自分以外の干物妹！うまるちゃんの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "干物妹", classId: "mage", elementId: "lovely", subElementId: "flame", hp: 258, atk: 45, spd: 47, form: "humanoid", species: "hmrumaru", skin: "#ffe3d0", hair: "#e8a12a", primary: "#e8862a", secondary: "#ffffff", accent: "#ff8fc7", s1: ["うまるのわがまま", 290, "lovely"], d1: "わがままの圧で敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。与ダメがアップしているカードに攻撃すると、必ず状態異常がかかる。", s2: ["コーラとポテチ嵐", 166, "flame"], d2: "コーラとポテチの嵐で敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["外では完璧、家では干物", "味方で最後のカードになると、与ダメが30%アップし、ぼうぎょが上がって受けるダメージが30%減る。干物妹の日常：自分以外の干物妹！うまるちゃんの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B157_15_NAMES = ["土間タイヘイ", "どまたいへい", "タイヘイ", "土間大平", "たいへい", "Taihei Doma"];
 export function b157_15Card(name: string): GeneratedCard {
@@ -73,7 +73,7 @@ export function b157_15Card(name: string): GeneratedCard {
 }
 export const B157_16_NAMES = ["海老名菜々", "えびななな", "海老名", "えびな", "菜々", "なな", "Nana Ebina"];
 export function b157_16Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "恥ずかしがり屋", classId: "mage", elementId: "lovely", subElementId: "water", hp: 250, atk: 42, spd: 41, form: "humanoid", species: "hmrnana", skin: "#ffe3d0", hair: "#a51f2d", primary: "#2a4d9b", secondary: "#ffffff", accent: "#ff8fc7", s1: ["菜々の赤面", 284, "lovely"], d1: "赤面の圧で敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["海老名の手当て回復", 150, "water"], d2: "味方1人のHPを回復する。", ab: ["田舎から上京", "場が冥界になっていると、被ダメが30%ダウンする。干物妹の日常：自分以外の干物妹！うまるちゃんの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "恥ずかしがり屋", classId: "mage", elementId: "lovely", subElementId: "water", hp: 250, atk: 42, spd: 41, form: "humanoid", species: "hmrnana", skin: "#ffe3d0", hair: "#a51f2d", primary: "#2a4d9b", secondary: "#ffffff", accent: "#ff8fc7", s1: ["菜々の赤面", 284, "lovely"], d1: "赤面の圧で敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["海老名の手当て回復", 150, "water"], d2: "味方1人のHPを回復する。", ab: ["田舎から上京", "場が冥界になっていると、ぼうぎょが上がって受けるダメージが30%減る。干物妹の日常：自分以外の干物妹！うまるちゃんの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B157_17_NAMES = ["本場切絵", "もとばきりえ", "切絵", "きりえ", "Kirie Motoba"];
 export function b157_17Card(name: string): GeneratedCard {

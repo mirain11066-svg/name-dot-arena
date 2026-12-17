@@ -13,7 +13,7 @@ export function b153_0Card(name: string): GeneratedCard {
 }
 export const B153_1_NAMES = ["鉄（俺だけレベルアップな件）", "てつ（おれだけれべるあっぷなけん）", "鉄", "てつ", "Iron"];
 export function b153_1Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "影の軍団の鉄壁タンク", classId: "fighter", elementId: "metal", subElementId: "dark", hp: 284, atk: 45, spd: 36, form: "humanoid", species: "sltetsu", skin: "#ffe3d0", hair: "#1a1a22", primary: "#1a1a22", secondary: "#5a2a7a", accent: "#b07cff", s1: ["鉄の盾撃", 292, "metal"], d1: "巨大な盾で敵1体を近距離から打つ。20%の確率で相手をすくみ状態にする。", s2: ["鉄の咆哮", 164, "dark"], d2: "咆哮の衝撃で敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。", ab: ["影の鉄壁", "全体攻撃を一身に受け、被ダメが20%減り、状態異常にならない。影の軍団の絆：自分以外の俺だけレベルアップな件の味方が場にいるほど、与えるダメージが1体につき7%上がる。このカードへのダメージは300を上回らない。その代わり回復は200を上回らない。"] });
+  return extraFixedCard(name, { epithet: "影の軍団の鉄壁タンク", classId: "fighter", elementId: "metal", subElementId: "dark", hp: 284, atk: 45, spd: 36, form: "humanoid", species: "sltetsu", skin: "#ffe3d0", hair: "#1a1a22", primary: "#1a1a22", secondary: "#5a2a7a", accent: "#b07cff", s1: ["鉄の盾撃", 292, "metal"], d1: "巨大な盾で敵1体を近距離から打つ。20%の確率で相手をすくみ状態にする。", s2: ["鉄の咆哮", 164, "dark"], d2: "咆哮の衝撃で敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。", ab: ["影の鉄壁", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。影の軍団の絆：自分以外の俺だけレベルアップな件の味方が場にいるほど、与えるダメージが1体につき7%上がる。このカードへのダメージは300を上回らない。その代わり回復は200を上回らない。"] });
 }
 export const B153_2_NAMES = ["影の君主アスボーン", "かげのくんしゅあすぼーん", "アスボーン", "あすぼーん", "Ashborn"];
 export function b153_2Card(name: string): GeneratedCard {
@@ -21,7 +21,7 @@ export function b153_2Card(name: string): GeneratedCard {
 }
 export const B153_3_NAMES = ["アンタレス（俺だけレベルアップな件）", "あんたれす（おれだけれべるあっぷなけん）", "破滅の君主", "はめつのくんしゅ", "Antares (Solo Leveling)"];
 export function b153_3Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "破滅の君主・竜の王", classId: "fighter", elementId: "flame", subElementId: "dark", hp: 286, atk: 48, spd: 44, form: "humanoid", species: "slantares", skin: "#ffe3d0", hair: "#5a1010", primary: "#1a1a22", secondary: "#d92b3a", accent: "#f4c92f", s1: ["竜の王の炎爪", 298, "flame"], d1: "竜の炎をまとう爪で敵1体を近距離から斬る。20%の確率で相手をやけど状態にする。クールタイム1。", s2: ["破滅の竜息", 168, "dark"], d2: "竜の息吹で敵全体を遠距離から焼く。20%の確率で相手を恐怖状態にする。", ab: ["破滅の君主", "HPが半分以下の間、与えるダメージが12%上がる。影の軍団の絆：自分以外の俺だけレベルアップな件の味方が場にいるほど、与えるダメージが1体につき7%上がる。場が冥界になっていると、被ダメが30%ダウンする。"] });
+  return extraFixedCard(name, { epithet: "破滅の君主・竜の王", classId: "fighter", elementId: "flame", subElementId: "dark", hp: 286, atk: 48, spd: 44, form: "humanoid", species: "slantares", skin: "#ffe3d0", hair: "#5a1010", primary: "#1a1a22", secondary: "#d92b3a", accent: "#f4c92f", s1: ["竜の王の炎爪", 298, "flame"], d1: "竜の炎をまとう爪で敵1体を近距離から斬る。20%の確率で相手をやけど状態にする。クールタイム1。", s2: ["破滅の竜息", 168, "dark"], d2: "竜の息吹で敵全体を遠距離から焼く。20%の確率で相手を恐怖状態にする。", ab: ["破滅の君主", "HPが半分以下の間、与えるダメージが12%上がる。影の軍団の絆：自分以外の俺だけレベルアップな件の味方が場にいるほど、与えるダメージが1体につき7%上がる。場が冥界になっていると、ぼうぎょが上がって受けるダメージが30%減る。"] });
 }
 export const B153_4_NAMES = ["カミッシー", "かみっしー", "Kamish"];
 export function b153_4Card(name: string): GeneratedCard {
@@ -29,7 +29,7 @@ export function b153_4Card(name: string): GeneratedCard {
 }
 export const B153_5_NAMES = ["梓川咲太", "あずさがわさくた", "咲太", "さくた", "Sakuta Azusagawa"];
 export function b153_5Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "思春期症候群に挑む少年", classId: "fighter", elementId: "brave", subElementId: "psycho", hp: 262, atk: 44, spd: 42, form: "humanoid", species: "btsakuta", skin: "#ffe3d0", hair: "#6a4230", primary: "#1a1a22", secondary: "#ffffff", accent: "#d92b3a", s1: ["咲太の全力パンチ", 290, "brave"], d1: "全力のパンチで敵1体を近距離から打つ。20%の確率で相手をすくみ状態にする。", s2: ["ブタ野郎の本音", 162, "psycho"], d2: "本音の言葉で敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["思春期症候群の観測者", "攻撃を回避されると、こうげきが3段階上がる。思春期症候群の絆：自分以外の青春ブタ野郎の味方が場にいるほど、与えるダメージが1体につき7%上がる。味方で最後のカードになると、与ダメが30%アップし、被ダメが30%ダウンする。"] });
+  return extraFixedCard(name, { epithet: "思春期症候群に挑む少年", classId: "fighter", elementId: "brave", subElementId: "psycho", hp: 262, atk: 44, spd: 42, form: "humanoid", species: "btsakuta", skin: "#ffe3d0", hair: "#6a4230", primary: "#1a1a22", secondary: "#ffffff", accent: "#d92b3a", s1: ["咲太の全力パンチ", 290, "brave"], d1: "全力のパンチで敵1体を近距離から打つ。20%の確率で相手をすくみ状態にする。", s2: ["ブタ野郎の本音", 162, "psycho"], d2: "本音の言葉で敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["思春期症候群の観測者", "攻撃を回避されると、こうげきが3段階上がる。思春期症候群の絆：自分以外の青春ブタ野郎の味方が場にいるほど、与えるダメージが1体につき7%上がる。味方で最後のカードになると、与ダメが30%アップし、ぼうぎょが上がって受けるダメージが30%減る。"] });
 }
 export const B153_6_NAMES = ["桜島麻衣", "さくらじままい", "麻衣", "まい", "Mai Sakurajima"];
 export function b153_6Card(name: string): GeneratedCard {

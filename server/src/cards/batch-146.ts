@@ -25,7 +25,7 @@ export function b146_3Card(name: string): GeneratedCard {
 }
 export const B146_4_NAMES = ["ピーチ・マキ", "ぴーちまき", "ピーチマキ", "マキ（鬼灯の冷徹）", "Peach Maki"];
 export function b146_4Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "地獄のアイドル", classId: "mage", elementId: "lovely", subElementId: "faker", hp: 254, atk: 44, spd: 46, form: "humanoid", species: "hzmaki", skin: "#ffe3d0", hair: "#1a1a22", primary: "#ff8fc7", secondary: "#ffffff", accent: "#d92b3a", s1: ["キャラメル桃ジャム120％", 290, "lovely"], d1: "アイドルソングで敵1体を遠距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["金魚草イメージガール", 164, "faker"], d2: "金魚草大使の笑顔で敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。クールタイム1。", ab: ["迷走するキャラ", "敵カードがHPを回復するたびに、こうげきが1段階上がる。地獄の獄卒連携：自分以外の鬼灯の冷徹の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "地獄のアイドル", classId: "mage", elementId: "lovely", subElementId: "faker", hp: 254, atk: 44, spd: 46, form: "humanoid", species: "hzmaki", skin: "#ffe3d0", hair: "#1a1a22", primary: "#ff8fc7", secondary: "#ffffff", accent: "#d92b3a", s1: ["キャラメル桃ジャム120%", 290, "lovely"], d1: "アイドルソングで敵1体を遠距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["金魚草イメージガール", 164, "faker"], d2: "金魚草大使の笑顔で敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。クールタイム1。", ab: ["迷走するキャラ", "敵カードがHPを回復するたびに、こうげきが1段階上がる。地獄の獄卒連携：自分以外の鬼灯の冷徹の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B146_5_NAMES = ["檎", "ごん", "ゴン", "檎（鬼灯の冷徹）", "Gon Hoozuki"];
 export function b146_5Card(name: string): GeneratedCard {
@@ -61,7 +61,7 @@ export function b146_12Card(name: string): GeneratedCard {
 }
 export const B146_13_NAMES = ["春一", "はるいち", "ハルイチ", "春一（鬼灯の冷徹）", "Haruichi"];
 export function b146_13Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "摩訶鉢特摩のブリザード", classId: "fighter", elementId: "ice", subElementId: "wind", hp: 276, atk: 46, spd: 44, form: "humanoid", species: "hzharuichi", skin: "#ffe3d0", hair: "#ffffff", primary: "#7cc7ff", secondary: "#ffffff", accent: "#2f9df4", s1: ["雪合戦の豪速球", 294, "ice"], d1: "容赦ない雪玉で敵1体を遠距離から打つ。20%の確率で相手を凍結状態にする。クールタイム1。", s2: ["八寒地獄の吹雪", 166, "wind"], d2: "八寒地獄の吹雪で敵全体を遠距離から打つ。20%の確率で相手を凍結状態にする。", ab: ["頑丈な雪鬼", "全体攻撃を一身に受け、被ダメが20%減り、状態異常にならない。地獄の獄卒連携：自分以外の鬼灯の冷徹の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "摩訶鉢特摩のブリザード", classId: "fighter", elementId: "ice", subElementId: "wind", hp: 276, atk: 46, spd: 44, form: "humanoid", species: "hzharuichi", skin: "#ffe3d0", hair: "#ffffff", primary: "#7cc7ff", secondary: "#ffffff", accent: "#2f9df4", s1: ["雪合戦の豪速球", 294, "ice"], d1: "容赦ない雪玉で敵1体を遠距離から打つ。20%の確率で相手を凍結状態にする。クールタイム1。", s2: ["八寒地獄の吹雪", 166, "wind"], d2: "八寒地獄の吹雪で敵全体を遠距離から打つ。20%の確率で相手を凍結状態にする。", ab: ["頑丈な雪鬼", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。地獄の獄卒連携：自分以外の鬼灯の冷徹の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B146_14_NAMES = ["漢", "おとこ", "漢さん", "漢の兄貴", "漢（鬼灯の冷徹）", "Otoko"];
 export function b146_14Card(name: string): GeneratedCard {

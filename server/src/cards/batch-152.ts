@@ -17,7 +17,7 @@ export function b152_1Card(name: string): GeneratedCard {
 }
 export const B152_2_NAMES = ["諸菱賢太", "もろびしけんた", "モロビシケンタ", "賢太", "けんた", "Yoo Jinho", "Kenta Morobishi"];
 export function b152_2Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "旬を慕う御曹司ハンター", classId: "fighter", elementId: "earth", subElementId: "metal", hp: 264, atk: 44, spd: 40, form: "humanoid", species: "slkenta", skin: "#ffe3d0", hair: "#a8763e", primary: "#2a4d9b", secondary: "#c0c8d8", accent: "#f4c92f", s1: ["賢太の盾撃", 290, "earth"], d1: "大きな盾で敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["我進ギルドの号令", 0, "metal"], d2: "味方全体のこうげきを1段階アップさせる。", ab: ["兄貴への忠誠", "全体攻撃を一身に受け、被ダメが20%減り、状態異常にならない。影の軍団の絆：自分以外の俺だけレベルアップな件の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "旬を慕う御曹司ハンター", classId: "fighter", elementId: "earth", subElementId: "metal", hp: 264, atk: 44, spd: 40, form: "humanoid", species: "slkenta", skin: "#ffe3d0", hair: "#a8763e", primary: "#2a4d9b", secondary: "#c0c8d8", accent: "#f4c92f", s1: ["賢太の盾撃", 290, "earth"], d1: "大きな盾で敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["我進ギルドの号令", 0, "metal"], d2: "味方全体のこうげきを1段階アップさせる。", ab: ["兄貴への忠誠", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。影の軍団の絆：自分以外の俺だけレベルアップな件の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B152_3_NAMES = ["最上真", "もがみまこと", "モガミマコト", "真", "まこと", "マコト", "Choi Jong-In", "Makoto Mogami"];
 export function b152_3Card(name: string): GeneratedCard {
@@ -81,7 +81,7 @@ export function b152_17Card(name: string): GeneratedCard {
 }
 export const B152_18_NAMES = ["イグリット", "いぐりっと", "Igris"];
 export function b152_18Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "血色の騎士", classId: "fighter", elementId: "flame", subElementId: "dark", hp: 276, atk: 47, spd: 45, form: "humanoid", species: "sligris", skin: "#ffe3d0", hair: "#d92b3a", primary: "#d92b3a", secondary: "#1a1a22", accent: "#b07cff", s1: ["イグリットの大剣", 296, "flame"], d1: "血色の大剣で敵1体を近距離から斬る。20%の確率で相手を毒状態にする。", s2: ["影騎士の突撃", 166, "dark"], d2: "影の突撃で敵全体を近距離から打つ。20%の確率で相手をすくみ状態にする。クールタイム1。", ab: ["忠誠の騎士", "全体攻撃を一身に受け、被ダメが20%減り、状態異常にならない。影の軍団の絆：自分以外の俺だけレベルアップな件の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "血色の騎士", classId: "fighter", elementId: "flame", subElementId: "dark", hp: 276, atk: 47, spd: 45, form: "humanoid", species: "sligris", skin: "#ffe3d0", hair: "#d92b3a", primary: "#d92b3a", secondary: "#1a1a22", accent: "#b07cff", s1: ["イグリットの大剣", 296, "flame"], d1: "血色の大剣で敵1体を近距離から斬る。20%の確率で相手を毒状態にする。", s2: ["影騎士の突撃", 166, "dark"], d2: "影の突撃で敵全体を近距離から打つ。20%の確率で相手をすくみ状態にする。クールタイム1。", ab: ["忠誠の騎士", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。影の軍団の絆：自分以外の俺だけレベルアップな件の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B152_19_NAMES = ["タンク（俺だけレベルアップな件）", "タンク", "たんく", "Tank"];
 export function b152_19Card(name: string): GeneratedCard {

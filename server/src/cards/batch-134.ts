@@ -37,7 +37,7 @@ export function b134_6Card(name: string): GeneratedCard {
 }
 export const B134_7_NAMES = ["メイン", "めいん", "メイン（サイバーパンク エッジランナーズ）", "サイバーパンク エッジランナーズのメイン", "Maine"];
 export function b134_7Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "エッジランナーのリーダー", classId: "fighter", elementId: "metal", subElementId: "battle", hp: 298, atk: 45, spd: 36, form: "humanoid", species: "cpedmaine", skin: "#ffe3d0", hair: "#f4c92f", primary: "#3a3a2a", secondary: "#23232e", accent: "#d92b3a", s1: ["メインのゴリラアーム", 294, "metal"], d1: "ゴリラアームで敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。", s2: ["メインの重火器嵐", 172, "battle"], d2: "重火器の嵐で敵全体を遠距離から打つ。30%で相手を激怒状態にする。", ab: ["リーダーの盾", "全体攻撃を一身に受け、被ダメが20%減り、状態異常にならない。エッジランナーの絆：自分以外のサイバーパンク エッジランナーズの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "エッジランナーのリーダー", classId: "fighter", elementId: "metal", subElementId: "battle", hp: 298, atk: 45, spd: 36, form: "humanoid", species: "cpedmaine", skin: "#ffe3d0", hair: "#f4c92f", primary: "#3a3a2a", secondary: "#23232e", accent: "#d92b3a", s1: ["メインのゴリラアーム", 294, "metal"], d1: "ゴリラアームで敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。", s2: ["メインの重火器嵐", 172, "battle"], d2: "重火器の嵐で敵全体を遠距離から打つ。30%で相手を激怒状態にする。", ab: ["リーダーの盾", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。エッジランナーの絆：自分以外のサイバーパンク エッジランナーズの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B134_8_NAMES = ["ドリオ", "どりお", "ドリオ（サイバーパンク エッジランナーズ）", "サイバーパンク エッジランナーズのドリオ", "Dorio"];
 export function b134_8Card(name: string): GeneratedCard {
@@ -73,7 +73,7 @@ export function b134_15Card(name: string): GeneratedCard {
 }
 export const B134_16_NAMES = ["マテオ（サイバーパンク エッジランナーズ）", "サイバーパンク エッジランナーズのマテオ", "Mateo (Cyberpunk Edgerunners)"];
 export function b134_16Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ナイトシティの少年", classId: "fighter", elementId: "wind", subElementId: "faker", hp: 254, atk: 36, spd: 44, form: "humanoid", species: "cpedmateo", skin: "#ffe3d0", hair: "#2a2018", primary: "#37a8d9", secondary: "#23232e", accent: "#f4c92f", s1: ["マテオの疾走拳", 282, "wind"], d1: "疾走の拳で敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["マテオのシャード嵐", 162, "faker"], d2: "シャードの嵐で敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["ストリートの絆", "自分以外の味方の能力が1段階上がっているごとに、被ダメが3%減る。エッジランナーの絆：自分以外のサイバーパンク エッジランナーズの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "ナイトシティの少年", classId: "fighter", elementId: "wind", subElementId: "faker", hp: 254, atk: 36, spd: 44, form: "humanoid", species: "cpedmateo", skin: "#ffe3d0", hair: "#2a2018", primary: "#37a8d9", secondary: "#23232e", accent: "#f4c92f", s1: ["マテオの疾走拳", 282, "wind"], d1: "疾走の拳で敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["マテオのシャード嵐", 162, "faker"], d2: "シャードの嵐で敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["ストリートの絆", "自分以外の味方の能力が1段階上がっているごとに、ぼうぎょが上がって受けるダメージが3%減る。エッジランナーの絆：自分以外のサイバーパンク エッジランナーズの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B134_17_NAMES = ["ジミー・クロサキ", "ジミークロサキ", "じみー・くろさき", "じみーくろさき", "ジミー", "じみー", "ジミー・クロサキ（サイバーパンク エッジランナーズ）", "サイバーパンク エッジランナーズのジミー・クロサキ", "Jimmy Kurosaki"];
 export function b134_17Card(name: string): GeneratedCard {

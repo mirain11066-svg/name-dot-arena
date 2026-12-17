@@ -29,7 +29,7 @@ export function b138_4Card(name: string): GeneratedCard {
 }
 export const B138_5_NAMES = ["ヴィクシア・ヴァーミ", "ヴィクシアヴァーミ", "ゔぃくしあゔぁーみ", "ヴィクシア", "ゔぃくしあ", "ヴィクシア・ヴァーミ（彼方のアストラ）", "彼方のアストラのヴィクシア・ヴァーミ", "Vixia Vermi"];
 export function b138_5Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ヴィクシア王政地区の貴婦人", classId: "mage", elementId: "light", subElementId: "lovely", hp: 264, atk: 42, spd: 39, form: "humanoid", species: "astvixia", skin: "#ffe3d0", hair: "#e8b84a", primary: "#1a3a6e", secondary: "#ffffff", accent: "#f4c92f", s1: ["王政地区の威光", 166, "light"], d1: "王政地区の威光で敵全体を遠距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["貴婦人の裁き", 290, "lovely"], d2: "貴婦人の裁きで敵1体を遠距離から打つ。20%の確率で相手を幻状態にする。クールタイム1。", ab: ["ヴィクシアの誇り", "被ダメが常に20%減る。アストラ号の絆：自分以外の彼方のアストラの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "ヴィクシア王政地区の貴婦人", classId: "mage", elementId: "light", subElementId: "lovely", hp: 264, atk: 42, spd: 39, form: "humanoid", species: "astvixia", skin: "#ffe3d0", hair: "#e8b84a", primary: "#1a3a6e", secondary: "#ffffff", accent: "#f4c92f", s1: ["王政地区の威光", 166, "light"], d1: "王政地区の威光で敵全体を遠距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["貴婦人の裁き", 290, "lovely"], d2: "貴婦人の裁きで敵1体を遠距離から打つ。20%の確率で相手を幻状態にする。クールタイム1。", ab: ["ヴィクシアの誇り", "受けるダメージが常に20%減る。アストラ号の絆：自分以外の彼方のアストラの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B138_6_NAMES = ["ゲルト・ツヴァイク", "ゲルトツヴァイク", "げるとつゔぁいく", "ゲルト", "げると", "ゲルト・ツヴァイク（彼方のアストラ）", "彼方のアストラのゲルト・ツヴァイク", "Gert Zweig"];
 export function b138_6Card(name: string): GeneratedCard {
@@ -45,7 +45,7 @@ export function b138_8Card(name: string): GeneratedCard {
 }
 export const B138_9_NAMES = ["セイラ・ヴィクシア", "セイラヴィクシア", "せいらゔぃくしあ", "セイラ・ヴィクシア（彼方のアストラ）", "彼方のアストラのセイラ・ヴィクシア", "Seira Vixia"];
 export function b138_9Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ヴィクシアの王女", classId: "priest", elementId: "lovely", subElementId: "light", hp: 258, atk: 39, spd: 41, form: "humanoid", species: "astseira", skin: "#ffe3d0", hair: "#f28ab8", primary: "#f8c8dc", secondary: "#ffffff", accent: "#f4c92f", s1: ["セイラの微笑み", 284, "lovely"], d1: "王女の微笑みで敵1体を遠距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["王女の祈り", 124, "light"], d2: "味方全体のHPを回復する。クールタイム2。", ab: ["オッドアイの王女", "全体攻撃を一身に受け、被ダメが20%減り、状態異常にならない。アストラ号の絆：自分以外の彼方のアストラの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "ヴィクシアの王女", classId: "priest", elementId: "lovely", subElementId: "light", hp: 258, atk: 39, spd: 41, form: "humanoid", species: "astseira", skin: "#ffe3d0", hair: "#f28ab8", primary: "#f8c8dc", secondary: "#ffffff", accent: "#f4c92f", s1: ["セイラの微笑み", 284, "lovely"], d1: "王女の微笑みで敵1体を遠距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["王女の祈り", 124, "light"], d2: "味方全体のHPを回復する。クールタイム2。", ab: ["オッドアイの王女", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。アストラ号の絆：自分以外の彼方のアストラの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B138_10_NAMES = ["ガッツ（ベルセルク）", "ベルセルクのガッツ", "黒い剣士", "くろいけんし", "Guts (Berserk)"];
 export function b138_10Card(name: string): GeneratedCard {
@@ -65,7 +65,7 @@ export function b138_13Card(name: string): GeneratedCard {
 }
 export const B138_14_NAMES = ["ファルネーゼ", "ふぁるねーぜ", "ファルネーゼ・ド・ヴァンディミオン", "ふぁるねーぜどゔぁんでぃみおん", "ファルネーゼ（ベルセルク）", "ベルセルクのファルネーゼ", "Farnese"];
 export function b138_14Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ヴァンディミオン家の令嬢", classId: "knight", elementId: "light", subElementId: "metal", hp: 268, atk: 42, spd: 39, form: "humanoid", species: "bsrfarnese", skin: "#ffe3d0", hair: "#e8b84a", primary: "#ffffff", secondary: "#f4c92f", accent: "#37a8d9", s1: ["聖鉄鎖騎士団の突撃", 168, "metal"], d1: "騎士団の突撃で敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["銀の短剣", 286, "light"], d2: "銀の短剣で敵1体を近距離から斬る。20%の確率で相手を封印状態にする。", ab: ["令嬢の覚悟", "被ダメが常に20%減る。蝕を生き延びた絆：自分以外のベルセルクの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "ヴァンディミオン家の令嬢", classId: "knight", elementId: "light", subElementId: "metal", hp: 268, atk: 42, spd: 39, form: "humanoid", species: "bsrfarnese", skin: "#ffe3d0", hair: "#e8b84a", primary: "#ffffff", secondary: "#f4c92f", accent: "#37a8d9", s1: ["聖鉄鎖騎士団の突撃", 168, "metal"], d1: "騎士団の突撃で敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["銀の短剣", 286, "light"], d2: "銀の短剣で敵1体を近距離から斬る。20%の確率で相手を封印状態にする。", ab: ["令嬢の覚悟", "受けるダメージが常に20%減る。蝕を生き延びた絆：自分以外のベルセルクの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B138_15_NAMES = ["セルピコ", "せるぴこ", "セルピコ（ベルセルク）", "ベルセルクのセルピコ", "ピコリン", "Serpico"];
 export function b138_15Card(name: string): GeneratedCard {
@@ -85,7 +85,7 @@ export function b138_18Card(name: string): GeneratedCard {
 }
 export const B138_19_NAMES = ["髑髏の騎士", "どくろのきし", "ドクロの騎士", "髑髏の騎士（ベルセルク）", "ベルセルクの髑髏の騎士", "Skull Knight"];
 export function b138_19Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "因果を駆る騎士", classId: "knight", elementId: "horror", subElementId: "dark", hp: 288, atk: 45, spd: 42, form: "humanoid", species: "bsrskull", skin: "#c8ccd8", hair: "#23232e", primary: "#23232e", secondary: "#3a3a4a", accent: "#8a2432", s1: ["髑髏の騎士の剣", 292, "horror"], d1: "髑髏の兜の騎士の剣で敵1体を近距離から斬る。20%の確率で相手を恐怖状態にする。恐怖状態の相手への威力が1.5倍になる。", s2: ["喚水の剣", 168, "dark"], d2: "ベヘリットを喰らった喚水の剣で敵全体を遠距離から打つ。20%の確率で相手を幻状態にする。クールタイム1。", ab: ["因果の騎士", "自分以外の味方の能力が1段階上がっているごとに、被ダメが3%減る。蝕を生き延びた絆：自分以外のベルセルクの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "因果を駆る騎士", classId: "knight", elementId: "horror", subElementId: "dark", hp: 288, atk: 45, spd: 42, form: "humanoid", species: "bsrskull", skin: "#c8ccd8", hair: "#23232e", primary: "#23232e", secondary: "#3a3a4a", accent: "#8a2432", s1: ["髑髏の騎士の剣", 292, "horror"], d1: "髑髏の兜の騎士の剣で敵1体を近距離から斬る。20%の確率で相手を恐怖状態にする。恐怖状態の相手への威力が1.5倍になる。", s2: ["喚水の剣", 168, "dark"], d2: "ベヘリットを喰らった喚水の剣で敵全体を遠距離から打つ。20%の確率で相手を幻状態にする。クールタイム1。", ab: ["因果の騎士", "自分以外の味方の能力が1段階上がっているごとに、ぼうぎょが上がって受けるダメージが3%減る。蝕を生き延びた絆：自分以外のベルセルクの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const BATCH138_CARDS: [string[], (name: string) => GeneratedCard][] = [[B138_0_NAMES, b138_0Card], [B138_1_NAMES, b138_1Card], [B138_2_NAMES, b138_2Card], [B138_3_NAMES, b138_3Card], [B138_4_NAMES, b138_4Card], [B138_5_NAMES, b138_5Card], [B138_6_NAMES, b138_6Card], [B138_7_NAMES, b138_7Card], [B138_8_NAMES, b138_8Card], [B138_9_NAMES, b138_9Card], [B138_10_NAMES, b138_10Card], [B138_11_NAMES, b138_11Card], [B138_12_NAMES, b138_12Card], [B138_13_NAMES, b138_13Card], [B138_14_NAMES, b138_14Card], [B138_15_NAMES, b138_15Card], [B138_16_NAMES, b138_16Card], [B138_17_NAMES, b138_17Card], [B138_18_NAMES, b138_18Card], [B138_19_NAMES, b138_19Card]];
 export function batch138Card(name: string): GeneratedCard | null {

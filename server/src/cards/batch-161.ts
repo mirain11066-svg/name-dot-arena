@@ -21,11 +21,11 @@ export function b161_2Card(name: string): GeneratedCard {
 }
 export const B161_3_NAMES = ["雲居一輪", "くもいいちりん", "クモイイチリン", "一輪（東方Project）", "一輪", "Ichirin Kumoi"];
 export function b161_3Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "守り守られし大輪", classId: "mage", elementId: "wind", subElementId: "light", hp: 260, atk: 44, spd: 42, form: "humanoid", species: "thichirin", skin: "#ffe3d0", hair: "#7cc7ff", primary: "#2a4d9b", secondary: "#ffffff", accent: "#ff8fc7", s1: ["拳符「雲山の拳」", 282, "wind"], d1: "入道・雲山の巨大な雲の拳で敵1体を近距離から打つ。20%の確率で相手を封印状態にする。", s2: ["大輪の回復", 160, "light"], d2: "味方全体のHPを回復する。", ab: ["入道を使う程度の能力", "全体攻撃を一身に受け、被ダメが20%ダウンし、状態異常にならない。幻想郷の絆：自分以外の東方Projectの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "守り守られし大輪", classId: "mage", elementId: "wind", subElementId: "light", hp: 260, atk: 44, spd: 42, form: "humanoid", species: "thichirin", skin: "#ffe3d0", hair: "#7cc7ff", primary: "#2a4d9b", secondary: "#ffffff", accent: "#ff8fc7", s1: ["拳符「雲山の拳」", 282, "wind"], d1: "入道・雲山の巨大な雲の拳で敵1体を近距離から打つ。20%の確率で相手を封印状態にする。", s2: ["大輪の回復", 160, "light"], d2: "味方全体のHPを回復する。", ab: ["入道を使う程度の能力", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。幻想郷の絆：自分以外の東方Projectの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B161_4_NAMES = ["村紗水蜜", "むらさみなみつ", "ムラサミナミツ", "水蜜（東方Project）", "水蜜", "Minamitsu Murasa"];
 export function b161_4Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "水難事故の念縛霊", classId: "fighter", elementId: "water", subElementId: "dark", hp: 264, atk: 46, spd: 44, form: "humanoid", species: "thmurasa", skin: "#ffe3d0", hair: "#23232e", primary: "#2a4d9b", secondary: "#ffffff", accent: "#ffffff", s1: ["錨符「幽霊船の錨」", 288, "water"], d1: "聖輦船の錨で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。状態異常の相手への威力が1.5倍になる。", s2: ["水難の嵐", 166, "dark"], d2: "水難事故の嵐で敵全体を遠距離から打つ。20%の確率で相手を幻状態にする。クールタイム1。", ab: ["水難事故を引き起こす程度の能力", "場が冥界になっていると、被ダメが30%ダウンする。幻想郷の絆：自分以外の東方Projectの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "水難事故の念縛霊", classId: "fighter", elementId: "water", subElementId: "dark", hp: 264, atk: 46, spd: 44, form: "humanoid", species: "thmurasa", skin: "#ffe3d0", hair: "#23232e", primary: "#2a4d9b", secondary: "#ffffff", accent: "#ffffff", s1: ["錨符「幽霊船の錨」", 288, "water"], d1: "聖輦船の錨で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。状態異常の相手への威力が1.5倍になる。", s2: ["水難の嵐", 166, "dark"], d2: "水難事故の嵐で敵全体を遠距離から打つ。20%の確率で相手を幻状態にする。クールタイム1。", ab: ["水難事故を引き起こす程度の能力", "場が冥界になっていると、ぼうぎょが上がって受けるダメージが30%減る。幻想郷の絆：自分以外の東方Projectの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B161_5_NAMES = ["寅丸星", "とらまるしょう", "トラマルショウ", "星（東方Project）", "星", "Shou Toramaru"];
 export function b161_5Card(name: string): GeneratedCard {
@@ -33,7 +33,7 @@ export function b161_5Card(name: string): GeneratedCard {
 }
 export const B161_6_NAMES = ["聖白蓮", "ひじりびゃくれん", "ヒジリビャクレン", "白蓮（東方Project）", "Byakuren Hijiri"];
 export function b161_6Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "封印された大魔法使い", classId: "mage", elementId: "light", subElementId: "dark", hp: 274, atk: 47, spd: 41, form: "humanoid", species: "thbyakuren", skin: "#ffe3d0", hair: "#8a5a7a", primary: "#23232e", secondary: "#ffffff", accent: "#f4c92f", s1: ["超人「聖白蓮」", 294, "light"], d1: "大魔法使いの魔法で敵1体を遠距離から打つ。20%の確率で相手を幻状態にする。クールタイム1。この攻撃で敵カードを倒すと、こうげきが2段階アップし、すばやさも1段階アップする。", s2: ["大魔法使いの祈り", 0, "light"], d2: "場を3ターンの間『天界』にする。天界では回復効果が1.5倍になる。使用後は2ターン休む。", ab: ["魔法を使う程度の能力", "味方で最後のカードになると、与ダメが30%アップし、被ダメが30%ダウンする。幻想郷の絆：自分以外の東方Projectの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "封印された大魔法使い", classId: "mage", elementId: "light", subElementId: "dark", hp: 274, atk: 47, spd: 41, form: "humanoid", species: "thbyakuren", skin: "#ffe3d0", hair: "#8a5a7a", primary: "#23232e", secondary: "#ffffff", accent: "#f4c92f", s1: ["超人「聖白蓮」", 294, "light"], d1: "大魔法使いの魔法で敵1体を遠距離から打つ。20%の確率で相手を幻状態にする。クールタイム1。この攻撃で敵カードを倒すと、こうげきが2段階アップし、すばやさも1段階アップする。", s2: ["大魔法使いの祈り", 0, "light"], d2: "場を3ターンの間『天界』にする。天界では回復効果が1.5倍になる。使用後は2ターン休む。", ab: ["魔法を使う程度の能力", "味方で最後のカードになると、与ダメが30%アップし、ぼうぎょが上がって受けるダメージが30%減る。幻想郷の絆：自分以外の東方Projectの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B161_7_NAMES = ["姫海棠はたて", "ひめかいどうはたて", "ヒメカイドウハタテ", "はたて（東方Project）", "はたて", "Hatate Himekaidou"];
 export function b161_7Card(name: string): GeneratedCard {

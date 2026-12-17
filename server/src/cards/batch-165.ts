@@ -13,7 +13,7 @@ export function b165_0Card(name: string): GeneratedCard {
 }
 export const B165_1_NAMES = ["マクロファージ", "まくろふぁーじ", "マクロファージ", "Macrophage"];
 export function b165_1Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "優しい掃除屋", classId: "fighter", elementId: "light", subElementId: "lovely", hp: 258, atk: 44, spd: 40, form: "humanoid", species: "hcmacro", skin: "#ffe3d0", hair: "#c89a6a", primary: "#ffffff", secondary: "#ffd7ec", accent: "#d43a2a", s1: ["マクロファージの包丁", 272, "light"], d1: "大きな包丁で敵1体を近距離から打つ。状態異常の相手への威力が1.5倍になる。", s2: ["貪食の嵐", 162, "lovely"], d2: "異物を食べる勢いで敵全体を近距離から打つ。20%の確率で相手を毒状態にする。", ab: ["異物を食べ尽くす", "全体攻撃を一身に受け、被ダメが20%減り、状態異常にならない。体内防衛の絆：自分以外のはたらく細胞の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "優しい掃除屋", classId: "fighter", elementId: "light", subElementId: "lovely", hp: 258, atk: 44, spd: 40, form: "humanoid", species: "hcmacro", skin: "#ffe3d0", hair: "#c89a6a", primary: "#ffffff", secondary: "#ffd7ec", accent: "#d43a2a", s1: ["マクロファージの包丁", 272, "light"], d1: "大きな包丁で敵1体を近距離から打つ。状態異常の相手への威力が1.5倍になる。", s2: ["貪食の嵐", 162, "lovely"], d2: "異物を食べる勢いで敵全体を近距離から打つ。20%の確率で相手を毒状態にする。", ab: ["異物を食べ尽くす", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。体内防衛の絆：自分以外のはたらく細胞の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B165_2_NAMES = ["樹状細胞", "じゅじょうさいぼう", "ジュジョウサイボウ", "DendriticCell"];
 export function b165_2Card(name: string): GeneratedCard {
@@ -41,7 +41,7 @@ export function b165_7Card(name: string): GeneratedCard {
 }
 export const B165_8_NAMES = ["マスト細胞", "ますとさいぼう", "マストサイボウ", "肥満細胞", "MastCell"];
 export function b165_8Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ヒスタミンの管理人", classId: "mage", elementId: "flame", subElementId: "light", hp: 246, atk: 42, spd: 40, form: "humanoid", species: "hcmast", skin: "#ffe3d0", hair: "#2a2a3a", primary: "#ffffff", secondary: "#d43a2a", accent: "#ff8fc7", s1: ["ヒスタミン放出", 256, "flame"], d1: "ヒスタミンを放出し敵1体を遠距離から打つ。20%の確率で相手をやけど状態にする。", s2: ["アレルギーの嵐", 160, "light"], d2: "アレルギー反応の嵐で敵全体を遠距離から打つ。クールタイム1。", ab: ["量を管理する者", "自分以外の味方の能力が1段階アップしているごとに、被ダメが3%減る。体内防衛の絆：自分以外のはたらく細胞の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "ヒスタミンの管理人", classId: "mage", elementId: "flame", subElementId: "light", hp: 246, atk: 42, spd: 40, form: "humanoid", species: "hcmast", skin: "#ffe3d0", hair: "#2a2a3a", primary: "#ffffff", secondary: "#d43a2a", accent: "#ff8fc7", s1: ["ヒスタミン放出", 256, "flame"], d1: "ヒスタミンを放出し敵1体を遠距離から打つ。20%の確率で相手をやけど状態にする。", s2: ["アレルギーの嵐", 160, "light"], d2: "アレルギー反応の嵐で敵全体を遠距離から打つ。クールタイム1。", ab: ["量を管理する者", "自分以外の味方の能力が1段階アップしているごとに、ぼうぎょが上がって受けるダメージが3%減る。体内防衛の絆：自分以外のはたらく細胞の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B165_9_NAMES = ["単球", "たんきゅう", "タンキュウ", "Monocyte"];
 export function b165_9Card(name: string): GeneratedCard {
@@ -85,7 +85,7 @@ export function b165_18Card(name: string): GeneratedCard {
 }
 export const B165_19_NAMES = ["レム（DEATH NOTE）", "レム", "れむ", "RemShinigami"];
 export function b165_19Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ミサを守る死神", classId: "monster", elementId: "light", subElementId: "horror", hp: 262, atk: 45, spd: 40, form: "humanoid", species: "dnrem", skin: "#ffe3d0", hair: "#f2f2f2", primary: "#f2f2f2", secondary: "#c8c8c8", accent: "#b39ddb", s1: ["レムのデスノート", 282, "light"], d1: "ノートに名前を書き敵1体を遠距離から打つ。20%の確率で相手を封印状態にする。クールタイム1。", s2: ["白い翼の守護", 158, "horror"], d2: "白い翼で味方全体のHPを158回復する。クールタイム1。", ab: ["愛する者を守る死神", "全体攻撃を一身に受け、被ダメが20%減り、状態異常にならない。死神の眼の絆：自分以外のDEATH NOTEの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "ミサを守る死神", classId: "monster", elementId: "light", subElementId: "horror", hp: 262, atk: 45, spd: 40, form: "humanoid", species: "dnrem", skin: "#ffe3d0", hair: "#f2f2f2", primary: "#f2f2f2", secondary: "#c8c8c8", accent: "#b39ddb", s1: ["レムのデスノート", 282, "light"], d1: "ノートに名前を書き敵1体を遠距離から打つ。20%の確率で相手を封印状態にする。クールタイム1。", s2: ["白い翼の守護", 158, "horror"], d2: "白い翼で味方全体のHPを158回復する。クールタイム1。", ab: ["愛する者を守る死神", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。死神の眼の絆：自分以外のDEATH NOTEの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B165_CARDS: [string[], (name: string) => GeneratedCard][] = [[B165_0_NAMES, b165_0Card], [B165_1_NAMES, b165_1Card], [B165_2_NAMES, b165_2Card], [B165_3_NAMES, b165_3Card], [B165_4_NAMES, b165_4Card], [B165_5_NAMES, b165_5Card], [B165_6_NAMES, b165_6Card], [B165_7_NAMES, b165_7Card], [B165_8_NAMES, b165_8Card], [B165_9_NAMES, b165_9Card], [B165_10_NAMES, b165_10Card], [B165_11_NAMES, b165_11Card], [B165_12_NAMES, b165_12Card], [B165_13_NAMES, b165_13Card], [B165_14_NAMES, b165_14Card], [B165_15_NAMES, b165_15Card], [B165_16_NAMES, b165_16Card], [B165_17_NAMES, b165_17Card], [B165_18_NAMES, b165_18Card], [B165_19_NAMES, b165_19Card]];
 export function batch165Card(name: string): GeneratedCard | null { for (const [names, make] of B165_CARDS) { if (names.includes(name)) return make(name); } return null; }

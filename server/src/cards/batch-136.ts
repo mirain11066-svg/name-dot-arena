@@ -37,11 +37,11 @@ export function b136_6Card(name: string): GeneratedCard {
 }
 export const B136_7_NAMES = ["オサム", "おさむ", "修", "オサム（僕だけがいない街）", "僕だけがいない街のオサム", "Osamu"];
 export function b136_7Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "模型飛行機のアジト仲間", classId: "ranger", elementId: "thunder", subElementId: "wind", hp: 256, atk: 38, spd: 45, form: "humanoid", species: "bkmosamu", skin: "#ffe3d0", hair: "#1a1a22", primary: "#2e7d32", secondary: "#f4c92f", accent: "#37a8d9", s1: ["オサムの模型飛行機", 284, "thunder"], d1: "模型飛行機で敵1体を遠距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["オサムの疾風嵐", 96, "wind"], d2: "ランダムな相手へ3回攻撃する。", ab: ["アジトの絆", "自分以外の味方の能力が1段階上がっているごとに、被ダメが3%減る。再上映の絆：自分以外の僕だけがいない街の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "模型飛行機のアジト仲間", classId: "ranger", elementId: "thunder", subElementId: "wind", hp: 256, atk: 38, spd: 45, form: "humanoid", species: "bkmosamu", skin: "#ffe3d0", hair: "#1a1a22", primary: "#2e7d32", secondary: "#f4c92f", accent: "#37a8d9", s1: ["オサムの模型飛行機", 284, "thunder"], d1: "模型飛行機で敵1体を遠距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["オサムの疾風嵐", 96, "wind"], d2: "ランダムな相手へ3回攻撃する。", ab: ["アジトの絆", "自分以外の味方の能力が1段階上がっているごとに、ぼうぎょが上がって受けるダメージが3%減る。再上映の絆：自分以外の僕だけがいない街の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B136_8_NAMES = ["カズ", "かず", "カズ（僕だけがいない街）", "僕だけがいない街のカズ", "Kazu"];
 export function b136_8Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "男のロマン", classId: "fighter", elementId: "earth", subElementId: "battle", hp: 288, atk: 43, spd: 35, form: "humanoid", species: "bkmkazu", skin: "#ffe3d0", hair: "#6e3a1a", primary: "#f4c92f", secondary: "#7fe8c8", accent: "#d92b3a", s1: ["カズの男気", 290, "earth"], d1: "男気の拳で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["カズの突進嵐", 170, "battle"], d2: "巨体の突進で敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["男のロマン", "全体攻撃を一身に受け、被ダメが20%減り、状態異常にならない。再上映の絆：自分以外の僕だけがいない街の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "男のロマン", classId: "fighter", elementId: "earth", subElementId: "battle", hp: 288, atk: 43, spd: 35, form: "humanoid", species: "bkmkazu", skin: "#ffe3d0", hair: "#6e3a1a", primary: "#f4c92f", secondary: "#7fe8c8", accent: "#d92b3a", s1: ["カズの男気", 290, "earth"], d1: "男気の拳で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["カズの突進嵐", 170, "battle"], d2: "巨体の突進で敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["男のロマン", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。再上映の絆：自分以外の僕だけがいない街の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B136_9_NAMES = ["藤沼佐知子", "ふじぬまさちこ", "フジヌマサチコ", "佐知子", "さちこ", "藤沼佐知子（僕だけがいない街）", "僕だけがいない街の藤沼佐知子", "Sachiko Fujinuma"];
 export function b136_9Card(name: string): GeneratedCard {

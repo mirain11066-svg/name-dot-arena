@@ -53,7 +53,7 @@ export function b137_10Card(name: string): GeneratedCard {
 }
 export const B137_11_NAMES = ["ベティ・レイン", "ベティレイン", "べてぃれいん", "ベティ", "べてぃ", "ベティ・レイン（宇宙兄弟）", "宇宙兄弟のベティ・レイン", "Betty Lane"];
 export function b137_11Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "気が強いシングルマザー", classId: "fighter", elementId: "earth", subElementId: "brave", hp: 280, atk: 44, spd: 42, form: "humanoid", species: "uchubetty", skin: "#ffe3d0", hair: "#4a2a1a", primary: "#1a4a8a", secondary: "#ffffff", accent: "#d92b3a", s1: ["ベティの現役復帰", 290, "earth"], d1: "期するもののある一撃で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["ベティの拒絶嵐", 166, "brave"], d2: "人を寄せ付けない嵐で敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["息子への想い", "被ダメが常に20%減る。宇宙への約束：自分以外の宇宙兄弟の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "気が強いシングルマザー", classId: "fighter", elementId: "earth", subElementId: "brave", hp: 280, atk: 44, spd: 42, form: "humanoid", species: "uchubetty", skin: "#ffe3d0", hair: "#4a2a1a", primary: "#1a4a8a", secondary: "#ffffff", accent: "#d92b3a", s1: ["ベティの現役復帰", 290, "earth"], d1: "期するもののある一撃で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["ベティの拒絶嵐", 166, "brave"], d2: "人を寄せ付けない嵐で敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["息子への想い", "受けるダメージが常に20%減る。宇宙への約束：自分以外の宇宙兄弟の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B137_12_NAMES = ["フィリップ・ルイス", "フィリップルイス", "ふぃりっぷるいす", "フィリップ・ルイス（宇宙兄弟）", "宇宙兄弟のフィリップ・ルイス", "Philip Lewis"];
 export function b137_12Card(name: string): GeneratedCard {
@@ -65,7 +65,7 @@ export function b137_13Card(name: string): GeneratedCard {
 }
 export const B137_14_NAMES = ["マルコム・エルキン", "マルコムエルキン", "まるこむえるきん", "マルコム", "まるこむ", "マルコム・エルキン（宇宙兄弟）", "宇宙兄弟のマルコム・エルキン", "Malcolm Elkin"];
 export function b137_14Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "チーム・ボルツの男", classId: "knight", elementId: "metal", subElementId: "faker", hp: 278, atk: 42, spd: 40, form: "humanoid", species: "uchumalcolm", skin: "#ffe3d0", hair: "#3a2a1a", primary: "#1a3a6e", secondary: "#ffffff", accent: "#37a8d9", s1: ["マルコムの絡み", 286, "metal"], d1: "事あるごとに絡む圧で敵1体を遠距離から打つ。20%の確率で相手を封印状態にする。", s2: ["ボルツの嵐", 166, "faker"], d2: "チーム・ボルツの嵐で敵全体を遠距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["ボルツの誇り", "自分以外の味方の能力が1段階上がっているごとに、被ダメが3%減る。宇宙への約束：自分以外の宇宙兄弟の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "チーム・ボルツの男", classId: "knight", elementId: "metal", subElementId: "faker", hp: 278, atk: 42, spd: 40, form: "humanoid", species: "uchumalcolm", skin: "#ffe3d0", hair: "#3a2a1a", primary: "#1a3a6e", secondary: "#ffffff", accent: "#37a8d9", s1: ["マルコムの絡み", 286, "metal"], d1: "事あるごとに絡む圧で敵1体を遠距離から打つ。20%の確率で相手を封印状態にする。", s2: ["ボルツの嵐", 166, "faker"], d2: "チーム・ボルツの嵐で敵全体を遠距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["ボルツの誇り", "自分以外の味方の能力が1段階上がっているごとに、ぼうぎょが上がって受けるダメージが3%減る。宇宙への約束：自分以外の宇宙兄弟の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B137_15_NAMES = ["カナタ・ホシジマ", "カナタホシジマ", "かなたほしじま", "カナタ", "かなた", "カナタ・ホシジマ（彼方のアストラ）", "彼方のアストラのカナタ・ホシジマ", "Kanata Hoshijima"];
 export function b137_15Card(name: string): GeneratedCard {
@@ -85,7 +85,7 @@ export function b137_18Card(name: string): GeneratedCard {
 }
 export const B137_19_NAMES = ["フニシア・ラファエリ", "フニシアラファエリ", "ふにしあらふぁえり", "フニシア", "ふにしあ", "フニシア・ラファエリ（彼方のアストラ）", "彼方のアストラのフニシア・ラファエリ", "Funicia Raffaeli"];
 export function b137_19Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "星飾りの妹", classId: "ranger", elementId: "wind", subElementId: "lovely", hp: 256, atk: 38, spd: 46, form: "humanoid", species: "astfunicia", skin: "#c98a5a", hair: "#e8b84a", primary: "#e8862a", secondary: "#ffffff", accent: "#f28ab8", s1: ["フニシアの星飾り", 284, "wind"], d1: "星形の髪飾りのきらめきで敵1体を遠距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["フニシアの応援嵐", 164, "lovely"], d2: "明るい応援の嵐で敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["義妹の絆", "全体攻撃を一身に受け、被ダメが20%減り、状態異常にならない。アストラ号の絆：自分以外の彼方のアストラの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "星飾りの妹", classId: "ranger", elementId: "wind", subElementId: "lovely", hp: 256, atk: 38, spd: 46, form: "humanoid", species: "astfunicia", skin: "#c98a5a", hair: "#e8b84a", primary: "#e8862a", secondary: "#ffffff", accent: "#f28ab8", s1: ["フニシアの星飾り", 284, "wind"], d1: "星形の髪飾りのきらめきで敵1体を遠距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["フニシアの応援嵐", 164, "lovely"], d2: "明るい応援の嵐で敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["義妹の絆", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。アストラ号の絆：自分以外の彼方のアストラの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const BATCH137_CARDS: [string[], (name: string) => GeneratedCard][] = [[B137_0_NAMES, b137_0Card], [B137_1_NAMES, b137_1Card], [B137_2_NAMES, b137_2Card], [B137_3_NAMES, b137_3Card], [B137_4_NAMES, b137_4Card], [B137_5_NAMES, b137_5Card], [B137_6_NAMES, b137_6Card], [B137_7_NAMES, b137_7Card], [B137_8_NAMES, b137_8Card], [B137_9_NAMES, b137_9Card], [B137_10_NAMES, b137_10Card], [B137_11_NAMES, b137_11Card], [B137_12_NAMES, b137_12Card], [B137_13_NAMES, b137_13Card], [B137_14_NAMES, b137_14Card], [B137_15_NAMES, b137_15Card], [B137_16_NAMES, b137_16Card], [B137_17_NAMES, b137_17Card], [B137_18_NAMES, b137_18Card], [B137_19_NAMES, b137_19Card]];
 export function batch137Card(name: string): GeneratedCard | null {

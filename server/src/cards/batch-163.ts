@@ -33,7 +33,7 @@ export function b163_5Card(name: string): GeneratedCard {
 }
 export const B163_6_NAMES = ["豫母都日狭美", "よもつひさみ", "ヨモツヒサミ", "日狭美（東方Project）", "日狭美", "HisamiYomotsu"];
 export function b163_6Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "地獄の美貌ストーカー", classId: "mage", elementId: "dark", subElementId: "lovely", hp: 266, atk: 45, spd: 42, form: "humanoid", species: "thhisami", skin: "#ffe3d0", hair: "#23232e", primary: "#5a3a8a", secondary: "#8a5ac8", accent: "#3a9e4f", s1: ["黄泉「黄泉醜女の誘い」", 288, "dark"], d1: "黄泉醜女の誘いで敵1体を遠距離から打つ。20%の確率で相手を幻状態にする。クールタイム1。この攻撃で敵カードを倒すと、こうげきが2段階アップし、すばやさも1段階アップする。", s2: ["葡萄の嵐", 166, "lovely"], d2: "葡萄と蔓の嵐で敵全体を遠距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["地獄へ誘う程度の能力", "場が冥界になっていると、被ダメが30%ダウンする。幻想郷の絆：自分以外の東方Projectの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "地獄の美貌ストーカー", classId: "mage", elementId: "dark", subElementId: "lovely", hp: 266, atk: 45, spd: 42, form: "humanoid", species: "thhisami", skin: "#ffe3d0", hair: "#23232e", primary: "#5a3a8a", secondary: "#8a5ac8", accent: "#3a9e4f", s1: ["黄泉「黄泉醜女の誘い」", 288, "dark"], d1: "黄泉醜女の誘いで敵1体を遠距離から打つ。20%の確率で相手を幻状態にする。クールタイム1。この攻撃で敵カードを倒すと、こうげきが2段階アップし、すばやさも1段階アップする。", s2: ["葡萄の嵐", 166, "lovely"], d2: "葡萄と蔓の嵐で敵全体を遠距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["地獄へ誘う程度の能力", "場が冥界になっていると、ぼうぎょが上がって受けるダメージが30%減る。幻想郷の絆：自分以外の東方Projectの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B163_7_NAMES = ["日白残無", "にっぱくざんむ", "ニッパクザンム", "ひしろざんむ", "ヒシロザンム", "残無（東方Project）", "残無", "ZanmuNippaku"];
 export function b163_7Card(name: string): GeneratedCard {
@@ -45,7 +45,7 @@ export function b163_8Card(name: string): GeneratedCard {
 }
 export const B163_9_NAMES = ["依神紫苑", "よりがみしおん", "ヨリガミシオン", "紫苑（東方Project）", "ShionYorigami"];
 export function b163_9Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "貧乏神", classId: "mage", elementId: "dark", subElementId: "faker", hp: 250, atk: 42, spd: 38, form: "humanoid", species: "thshion", skin: "#ffe3d0", hair: "#7ab8ff", primary: "#9aa5b8", secondary: "#2a4d9b", accent: "#ffffff", s1: ["貧乏「不幸の貧乏神」", 272, "dark"], d1: "不幸を招いて敵1体を近距離から打つ。30%の確率で相手を恐怖状態にする。", s2: ["不幸の嵐", 164, "faker"], d2: "不幸の嵐で敵全体を遠距離から打つ。20%の確率で相手を幻状態にする。クールタイム1。", ab: ["不幸を招く程度の能力", "味方で最後のカードになると、与ダメが30%アップし、被ダメが30%ダウンする。幻想郷の絆：自分以外の東方Projectの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "貧乏神", classId: "mage", elementId: "dark", subElementId: "faker", hp: 250, atk: 42, spd: 38, form: "humanoid", species: "thshion", skin: "#ffe3d0", hair: "#7ab8ff", primary: "#9aa5b8", secondary: "#2a4d9b", accent: "#ffffff", s1: ["貧乏「不幸の貧乏神」", 272, "dark"], d1: "不幸を招いて敵1体を近距離から打つ。30%の確率で相手を恐怖状態にする。", s2: ["不幸の嵐", 164, "faker"], d2: "不幸の嵐で敵全体を遠距離から打つ。20%の確率で相手を幻状態にする。クールタイム1。", ab: ["不幸を招く程度の能力", "味方で最後のカードになると、与ダメが30%アップし、ぼうぎょが上がって受けるダメージが30%減る。幻想郷の絆：自分以外の東方Projectの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B163_10_NAMES = ["饕餮尤魔", "とうてつゆうま", "トウテツユウマ", "尤魔（東方Project）", "尤魔", "YuumaToutetsu"];
 export function b163_10Card(name: string): GeneratedCard {

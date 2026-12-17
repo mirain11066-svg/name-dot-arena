@@ -33,7 +33,7 @@ export function b167_5Card(name: string): GeneratedCard {
 }
 export const B167_6_NAMES = ["メガロ", "めがろ", "メガロ", "Megalon"];
 export function b167_6Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "地底怪獣", classId: "monster", elementId: "earth", subElementId: "thunder", hp: 260, atk: 45, spd: 38, form: "beast", species: "gzmegalon", skin: "#b86a28", hair: "#7a4416", primary: "#b86a28", secondary: "#4a2a0e", accent: "#f4c92f", s1: ["ドリルハンド", 278, "earth"], d1: "ドリルの両手で敵1体を近距離から貫く。20%の確率で相手を封印状態にする。", s2: ["雷撃の角", 156, "thunder"], d2: "頭部の角から雷を放ち敵全体を遠距離から打つ。20%の確率で相手を麻痺状態にする。クールタイム1。", ab: ["シートピアの守護神", "全体攻撃を一身に受け、被ダメが20%減り、状態異常にならない。怪獣王の咆哮：自分以外のゴジラシリーズの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "地底怪獣", classId: "monster", elementId: "earth", subElementId: "thunder", hp: 260, atk: 45, spd: 38, form: "beast", species: "gzmegalon", skin: "#b86a28", hair: "#7a4416", primary: "#b86a28", secondary: "#4a2a0e", accent: "#f4c92f", s1: ["ドリルハンド", 278, "earth"], d1: "ドリルの両手で敵1体を近距離から貫く。20%の確率で相手を封印状態にする。", s2: ["雷撃の角", 156, "thunder"], d2: "頭部の角から雷を放ち敵全体を遠距離から打つ。20%の確率で相手を麻痺状態にする。クールタイム1。", ab: ["シートピアの守護神", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。怪獣王の咆哮：自分以外のゴジラシリーズの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B167_7_NAMES = ["ジェットジャガー", "じぇっとじゃがー", "ジェットジャガー", "ジェットジャガ", "JetJaguar"];
 export function b167_7Card(name: string): GeneratedCard {
@@ -41,7 +41,7 @@ export function b167_7Card(name: string): GeneratedCard {
 }
 export const B167_8_NAMES = ["キングシーサー", "きんぐしーさー", "キングシーサー", "キングシーザー", "KingCaesar"];
 export function b167_8Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "沖縄の守護神", classId: "monster", elementId: "earth", subElementId: "light", hp: 264, atk: 45, spd: 42, form: "beast", species: "gzkingseesar", skin: "#c89858", hair: "#8a6234", primary: "#c89858", secondary: "#5a3f1f", accent: "#f4c92f", s1: ["守護神の突進", 274, "earth"], d1: "守護神の突進で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["プリズムの眼", 154, "light"], d2: "光を反射する眼で敵全体を遠距離から打つ。20%の確率で相手を幻状態にする。", ab: ["シーサーの加護", "自分以外の味方の能力が1段階アップしているごとに、被ダメが3%減る。怪獣王の咆哮：自分以外のゴジラシリーズの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "沖縄の守護神", classId: "monster", elementId: "earth", subElementId: "light", hp: 264, atk: 45, spd: 42, form: "beast", species: "gzkingseesar", skin: "#c89858", hair: "#8a6234", primary: "#c89858", secondary: "#5a3f1f", accent: "#f4c92f", s1: ["守護神の突進", 274, "earth"], d1: "守護神の突進で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["プリズムの眼", 154, "light"], d2: "光を反射する眼で敵全体を遠距離から打つ。20%の確率で相手を幻状態にする。", ab: ["シーサーの加護", "自分以外の味方の能力が1段階アップしているごとに、ぼうぎょが上がって受けるダメージが3%減る。怪獣王の咆哮：自分以外のゴジラシリーズの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B167_9_NAMES = ["バラゴン", "ばらごん", "バラゴン", "Baragon"];
 export function b167_9Card(name: string): GeneratedCard {
@@ -53,7 +53,7 @@ export function b167_10Card(name: string): GeneratedCard {
 }
 export const B167_11_NAMES = ["サンダ", "さんだ", "サンダ", "Sanda"];
 export function b167_11Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "山のフランケンシュタイン", classId: "monster", elementId: "earth", subElementId: "battle", hp: 264, atk: 46, spd: 38, form: "humanoid", species: "gzsanda", skin: "#7a5230", hair: "#4a3018", primary: "#7a5230", secondary: "#2f1d0e", accent: "#f2c94c", s1: ["山の怪力", 280, "earth"], d1: "怪力の腕で敵1体を近距離から打つ。20%の確率で相手を封印状態にする。", s2: ["岩盤砕き", 160, "battle"], d2: "岩盤を砕く一撃で敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。", ab: ["優しき巨人", "全体攻撃を一身に受け、被ダメが20%減り、状態異常にならない。怪獣王の咆哮：自分以外のゴジラシリーズの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "山のフランケンシュタイン", classId: "monster", elementId: "earth", subElementId: "battle", hp: 264, atk: 46, spd: 38, form: "humanoid", species: "gzsanda", skin: "#7a5230", hair: "#4a3018", primary: "#7a5230", secondary: "#2f1d0e", accent: "#f2c94c", s1: ["山の怪力", 280, "earth"], d1: "怪力の腕で敵1体を近距離から打つ。20%の確率で相手を封印状態にする。", s2: ["岩盤砕き", 160, "battle"], d2: "岩盤を砕く一撃で敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。", ab: ["優しき巨人", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。怪獣王の咆哮：自分以外のゴジラシリーズの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B167_12_NAMES = ["ムートー", "むーとー", "ムートー", "MUTO"];
 export function b167_12Card(name: string): GeneratedCard {

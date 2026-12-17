@@ -33,7 +33,7 @@ export function b142_5Card(name: string): GeneratedCard {
 }
 export const B142_6_NAMES = ["雑渡昆奈門", "ざっとこんなもん", "ザットコンナモン", "雑渡昆奈門（忍たま乱太郎）", "昆奈門", "Konnnamon Zatto"];
 export function b142_6Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "タソガレドキ忍軍組頭", classId: "assassin", elementId: "dark", subElementId: "battle", hp: 286, atk: 46, spd: 43, form: "humanoid", species: "nintamazatto", skin: "#ffe3d0", hair: "#ffffff", primary: "#1a1a22", secondary: "#4a4a5a", accent: "#d92b3a", s1: ["包帯の凄腕忍者", 296, "dark"], d1: "全身包帯の凄腕忍者が敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["黄昏の忍軍", 168, "battle"], d2: "タソガレドキ忍軍の連携で敵全体を近距離から打つ。20%の確率で相手を封印状態にする。クールタイム1。", ab: ["義理堅い組頭", "被ダメが常に20%減る。忍術学園の絆：自分以外の忍たま乱太郎の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "タソガレドキ忍軍組頭", classId: "assassin", elementId: "dark", subElementId: "battle", hp: 286, atk: 46, spd: 43, form: "humanoid", species: "nintamazatto", skin: "#ffe3d0", hair: "#ffffff", primary: "#1a1a22", secondary: "#4a4a5a", accent: "#d92b3a", s1: ["包帯の凄腕忍者", 296, "dark"], d1: "全身包帯の凄腕忍者が敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["黄昏の忍軍", 168, "battle"], d2: "タソガレドキ忍軍の連携で敵全体を近距離から打つ。20%の確率で相手を封印状態にする。クールタイム1。", ab: ["義理堅い組頭", "受けるダメージが常に20%減る。忍術学園の絆：自分以外の忍たま乱太郎の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B142_7_NAMES = ["諸泉尊奈門", "もろいずみそんなもん", "モロイズミソンナモン", "諸泉尊奈門（忍たま乱太郎）", "尊奈門", "Sonnnamon Moroizumi"];
 export function b142_7Card(name: string): GeneratedCard {
@@ -69,7 +69,7 @@ export function b142_14Card(name: string): GeneratedCard {
 }
 export const B142_15_NAMES = ["坂田金太郎", "さかたきんたろう", "サカタキンタロウ", "坂田金太郎（おじゃる丸）", "金ちゃん", "Kintaro Sakata"];
 export function b142_15Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "豪邸の息子", classId: "fighter", elementId: "earth", subElementId: "lovely", hp: 262, atk: 42, spd: 33, form: "humanoid", species: "ojkintaro", skin: "#ffe3d0", hair: "#1a1a22", primary: "#ffffff", secondary: "#d92b3a", accent: "#f4c92f", s1: ["ペロペロキャンディー", 286, "earth"], d1: "大きなペロペロキャンディーで敵1体を近距離から打つ。20%の確率で相手をねむけ状態にする。", s2: ["金持ちの優しさ", 162, "lovely"], d2: "優しい金ちゃんの笑顔で敵全体を遠距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["優しい心の金ちゃん", "被ダメが常に20%減る。月光町の絆：自分以外のおじゃる丸の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "豪邸の息子", classId: "fighter", elementId: "earth", subElementId: "lovely", hp: 262, atk: 42, spd: 33, form: "humanoid", species: "ojkintaro", skin: "#ffe3d0", hair: "#1a1a22", primary: "#ffffff", secondary: "#d92b3a", accent: "#f4c92f", s1: ["ペロペロキャンディー", 286, "earth"], d1: "大きなペロペロキャンディーで敵1体を近距離から打つ。20%の確率で相手をねむけ状態にする。", s2: ["金持ちの優しさ", 162, "lovely"], d2: "優しい金ちゃんの笑顔で敵全体を遠距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["優しい心の金ちゃん", "受けるダメージが常に20%減る。月光町の絆：自分以外のおじゃる丸の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B142_16_NAMES = ["田村愛", "たむらあい", "タムラアイ", "田村愛（おじゃる丸）", "愛ちゃん", "Ai Tamura"];
 export function b142_16Card(name: string): GeneratedCard {
@@ -77,7 +77,7 @@ export function b142_16Card(name: string): GeneratedCard {
 }
 export const B142_17_NAMES = ["田村マコト", "たむらまこと", "タムラマコト", "田村マコト（おじゃる丸）", "マコト", "Makoto Tamura"];
 export function b142_17Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "おっとりサラリーマン父", classId: "fighter", elementId: "earth", subElementId: "normal", hp: 268, atk: 43, spd: 30, form: "humanoid", species: "ojmakoto", skin: "#ffe3d0", hair: "#1a1a22", primary: "#4a4a5a", secondary: "#ffffff", accent: "#2f9df4", s1: ["マコト焼き", 288, "earth"], d1: "得意のマコト焼きを投げて敵1体を遠距離から打つ。20%の確率で相手をやけど状態にする。", s2: ["ビールでまったり", 162, "normal"], d2: "ビールでまったりした波で敵全体を遠距離から打つ。20%の確率で相手をねむけ状態にする。", ab: ["家族思いの愛妻家", "被ダメが常に20%減る。月光町の絆：自分以外のおじゃる丸の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "おっとりサラリーマン父", classId: "fighter", elementId: "earth", subElementId: "normal", hp: 268, atk: 43, spd: 30, form: "humanoid", species: "ojmakoto", skin: "#ffe3d0", hair: "#1a1a22", primary: "#4a4a5a", secondary: "#ffffff", accent: "#2f9df4", s1: ["マコト焼き", 288, "earth"], d1: "得意のマコト焼きを投げて敵1体を遠距離から打つ。20%の確率で相手をやけど状態にする。", s2: ["ビールでまったり", 162, "normal"], d2: "ビールでまったりした波で敵全体を遠距離から打つ。20%の確率で相手をねむけ状態にする。", ab: ["家族思いの愛妻家", "受けるダメージが常に20%減る。月光町の絆：自分以外のおじゃる丸の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B142_18_NAMES = ["マイク（おじゃる丸）", "まいく", "マイク", "マイク", "茶畑一服", "ちゃばたけいっぷく", "コーヒー仮面"];
 export function b142_18Card(name: string): GeneratedCard {

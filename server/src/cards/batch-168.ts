@@ -9,7 +9,7 @@ import type { GeneratedCard } from "../card-core";
 // バッチ168: すずめの戸締まり残り7枚(岡部稔〜ミキ、鈴芽・草太・環・芹澤・千果・ダイジン・サダイジンは追加済みのため無視)+終末のワルキューレ13枚(ブリュンヒルデ〜釈迦)。新ギミック「戸締まりの絆」「神器錬成の絆」(同作品同士+7%/体)。アダム（終末のワルキューレ）のみ絵未生成pending。pending絵キングコング・シン・ゴジラ生成登録、ゴジラウルティマは生成できずpending継続。
 export const B168_0_NAMES = ["岡部稔", "おかべみのる", "オカベミノル", "岡部", "MinoruOkabe"];
 export function b168_0Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "漁協の頼れる男", classId: "hero", elementId: "water", subElementId: "normal", hp: 252, atk: 42, spd: 38, form: "humanoid", species: "skokabe", skin: "#ffe3d0", hair: "#2a2a3a", primary: "#2a4d6b", secondary: "#1a2f45", accent: "#f2c94c", s1: ["漁協の連絡網", 150, "water"], d1: "連絡網の声で敵全体を遠距離から打つ。20%の確率で相手を封印状態にする。", s2: ["港の見回り", 258, "battle"], d2: "港を見回る足取りで敵1体を近距離から打つ。", ab: ["港を守る男", "全体攻撃を一身に受け、被ダメが20%減り、状態異常にならない。戸締まりの絆：自分以外のすずめの戸締まりの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "漁協の頼れる男", classId: "hero", elementId: "water", subElementId: "normal", hp: 252, atk: 42, spd: 38, form: "humanoid", species: "skokabe", skin: "#ffe3d0", hair: "#2a2a3a", primary: "#2a4d6b", secondary: "#1a2f45", accent: "#f2c94c", s1: ["漁協の連絡網", 150, "water"], d1: "連絡網の声で敵全体を遠距離から打つ。20%の確率で相手を封印状態にする。", s2: ["港の見回り", 258, "battle"], d2: "港を見回る足取りで敵1体を近距離から打つ。", ab: ["港を守る男", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。戸締まりの絆：自分以外のすずめの戸締まりの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B168_1_NAMES = ["宗像羊朗", "むなかたひつろう", "ムナカタヒツロウ", "羊朗", "HitsurouMunakata"];
 export function b168_1Card(name: string): GeneratedCard {
@@ -21,7 +21,7 @@ export function b168_2Card(name: string): GeneratedCard {
 }
 export const B168_3_NAMES = ["二ノ宮ルミ", "にのみやるみ", "ニノミヤルミ", "ルミ", "RumiNinomiya"];
 export function b168_3Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "スナックのママ", classId: "hero", elementId: "lovely", subElementId: "fire", hp: 250, atk: 43, spd: 42, form: "humanoid", species: "skrumi", skin: "#ffe3d0", hair: "#b07a4a", primary: "#e86a8a", secondary: "#8a3a55", accent: "#ffd76b", s1: ["スナックのカラオケ", 156, "lovely"], d1: "カラオケの歌声で敵全体を遠距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["ママの励まし", 140, "lovely"], d2: "ママの励ましで味方全体のHPを140回復する。クールタイム1。", ab: ["神戸のママ", "自分以外の味方の能力が1段階アップしているごとに、被ダメが3%減る。戸締まりの絆：自分以外のすずめの戸締まりの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "スナックのママ", classId: "hero", elementId: "lovely", subElementId: "fire", hp: 250, atk: 43, spd: 42, form: "humanoid", species: "skrumi", skin: "#ffe3d0", hair: "#b07a4a", primary: "#e86a8a", secondary: "#8a3a55", accent: "#ffd76b", s1: ["スナックのカラオケ", 156, "lovely"], d1: "カラオケの歌声で敵全体を遠距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["ママの励まし", 140, "lovely"], d2: "ママの励ましで味方全体のHPを140回復する。クールタイム1。", ab: ["神戸のママ", "自分以外の味方の能力が1段階アップしているごとに、ぼうぎょが上がって受けるダメージが3%減る。戸締まりの絆：自分以外のすずめの戸締まりの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B168_4_NAMES = ["宮崎あや", "みやざきあや", "ミヤザキアヤ", "あや", "AyaMiyazaki"];
 export function b168_4Card(name: string): GeneratedCard {
@@ -73,7 +73,7 @@ export function b168_15Card(name: string): GeneratedCard {
 }
 export const B168_16_NAMES = ["ヘラクレス（終末のワルキューレ）", "ヘラクレス", "へらくれす", "HeraclesValkyrie"];
 export function b168_16Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "正義の神", classId: "fighter", elementId: "brave", subElementId: "fire", hp: 264, atk: 47, spd: 41, form: "humanoid", species: "wkhercules", skin: "#f2c8a0", hair: "#e86a2a", primary: "#3a3a45", secondary: "#1f1f28", accent: "#f4c92f", s1: ["十二の難行", 288, "brave"], d1: "難行を乗り越えた一撃で敵1体を近距離から打つ。", s2: ["正義の咆哮", 156, "fire"], d2: "正義の咆哮で敵全体を遠距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["正義の心", "全体攻撃を一身に受け、被ダメが20%減り、状態異常にならない。神器錬成の絆：自分以外の終末のワルキューレの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "正義の神", classId: "fighter", elementId: "brave", subElementId: "fire", hp: 264, atk: 47, spd: 41, form: "humanoid", species: "wkhercules", skin: "#f2c8a0", hair: "#e86a2a", primary: "#3a3a45", secondary: "#1f1f28", accent: "#f4c92f", s1: ["十二の難行", 288, "brave"], d1: "難行を乗り越えた一撃で敵1体を近距離から打つ。", s2: ["正義の咆哮", 156, "fire"], d2: "正義の咆哮で敵全体を遠距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["正義の心", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。神器錬成の絆：自分以外の終末のワルキューレの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B168_17_NAMES = ["雷電為右衛門", "らいでんためえもん", "ライデンタメエモン", "雷電", "RaidenTameemon"];
 export function b168_17Card(name: string): GeneratedCard {

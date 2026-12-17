@@ -155,7 +155,7 @@ export function b170_0Card(name: string): GeneratedCard {
 }
 export const B170_1_NAMES = ["影森ゴンゾウ", "かげもりごんぞう", "カゲモリゴンゾウ", "ゴンゾウ", "ごんぞう", "GonzoKagemori"];
 export function b170_1Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "影森家当主", classId: "knight", elementId: "dark", subElementId: "horror", hp: 270, atk: 46, spd: 36, form: "humanoid", species: "ytgonzo", skin: "#ffe3d0", hair: "#e8e8e8", primary: "#3a2a4a", secondary: "#1f1428", accent: "#f4c92f", s1: ["百鬼夜行の号令", 288, "dark"], d1: "百鬼夜行を率いて敵1体を近距離から打つ。クールタイム1。", s2: ["御館様の微笑み", 150, "horror"], d2: "朗らかな微笑みの裏の圧で敵全体を遠距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["百鬼夜行の主", "全体攻撃を一身に受け、被ダメが20%減り、状態異常にならない。ツガイの絆：自分以外の黄泉のツガイの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "影森家当主", classId: "knight", elementId: "dark", subElementId: "horror", hp: 270, atk: 46, spd: 36, form: "humanoid", species: "ytgonzo", skin: "#ffe3d0", hair: "#e8e8e8", primary: "#3a2a4a", secondary: "#1f1428", accent: "#f4c92f", s1: ["百鬼夜行の号令", 288, "dark"], d1: "百鬼夜行を率いて敵1体を近距離から打つ。クールタイム1。", s2: ["御館様の微笑み", 150, "horror"], d2: "朗らかな微笑みの裏の圧で敵全体を遠距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["百鬼夜行の主", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。ツガイの絆：自分以外の黄泉のツガイの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B170_2_NAMES = ["影森ヒカル", "かげもりひかる", "カゲモリヒカル", "波久礼ヒカル", "はぐれひかる", "ヒカル", "ひかる", "HikaruKagemori"];
 export function b170_2Card(name: string): GeneratedCard {
@@ -187,7 +187,7 @@ export function b170_8Card(name: string): GeneratedCard {
 }
 export const B170_9_NAMES = ["陸奥こまろ", "みちのくこまろ", "ミチノクコマロ", "こまろ", "KomaroMichinoku"];
 export function b170_9Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "小っちゃな捨て猫庶務", classId: "priest", elementId: "lovely", subElementId: "earth", hp: 248, atk: 43, spd: 42, form: "humanoid", species: "anakomaro", skin: "#ffe3d0", hair: "#a87a4a", primary: "#f2e8d8", secondary: "#8a5a3a", accent: "#f28cb8", s1: ["庶務の書類運び", 272, "lovely"], d1: "山ほどの書類を運んで敵1体を近距離から打つ。", s2: ["捨て猫のうるうる回復", 152, "earth"], d2: "うるうるした瞳で味方全体のHPを152回復する。クールタイム1。", ab: ["小動物系庶務", "味方の能力が1段階アップしているごとに、被ダメが3%減る。生徒会の絆：自分以外の生徒会にも穴はある！の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "小っちゃな捨て猫庶務", classId: "priest", elementId: "lovely", subElementId: "earth", hp: 248, atk: 43, spd: 42, form: "humanoid", species: "anakomaro", skin: "#ffe3d0", hair: "#a87a4a", primary: "#f2e8d8", secondary: "#8a5a3a", accent: "#f28cb8", s1: ["庶務の書類運び", 272, "lovely"], d1: "山ほどの書類を運んで敵1体を近距離から打つ。", s2: ["捨て猫のうるうる回復", 152, "earth"], d2: "うるうるした瞳で味方全体のHPを152回復する。クールタイム1。", ab: ["小動物系庶務", "味方の能力が1段階アップしているごとに、ぼうぎょが上がって受けるダメージが3%減る。生徒会の絆：自分以外の生徒会にも穴はある！の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B170_10_NAMES = ["古都吹寿子", "ことぶきひさこ", "コトブキヒサコ", "寿子", "ひさこ", "HisakoKotobuki"];
 export function b170_10Card(name: string): GeneratedCard {

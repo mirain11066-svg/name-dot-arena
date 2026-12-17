@@ -45,7 +45,7 @@ export function b154_8Card(name: string): GeneratedCard {
 }
 export const B154_9_NAMES = ["江場", "えば", "エバ", "江場（五等分の花嫁）", "えば（ごとうぶんのはなよめ）", "Eba"];
 export function b154_9Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "陸上部元部長", classId: "fighter", elementId: "earth", subElementId: "wind", hp: 264, atk: 45, spd: 50, form: "humanoid", species: "gtbeba", skin: "#ffe3d0", hair: "#1a1a22", primary: "#d92b3a", secondary: "#ffffff", accent: "#f4c92f", s1: ["江場のスカウトダッシュ", 292, "wind"], d1: "陸上部の速さで敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["江場のビデオ分析", 160, "earth"], d2: "ビデオ分析の圧で敵全体を遠距離から打つ。20%の確率で相手を封印状態にする。", ab: ["最後の陸上部員", "味方で最後のカードになると、与ダメが30%アップし、被ダメが30%ダウンする。五等分の絆：自分以外の五等分の花嫁の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "陸上部元部長", classId: "fighter", elementId: "earth", subElementId: "wind", hp: 264, atk: 45, spd: 50, form: "humanoid", species: "gtbeba", skin: "#ffe3d0", hair: "#1a1a22", primary: "#d92b3a", secondary: "#ffffff", accent: "#f4c92f", s1: ["江場のスカウトダッシュ", 292, "wind"], d1: "陸上部の速さで敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["江場のビデオ分析", 160, "earth"], d2: "ビデオ分析の圧で敵全体を遠距離から打つ。20%の確率で相手を封印状態にする。", ab: ["最後の陸上部員", "味方で最後のカードになると、与ダメが30%アップし、ぼうぎょが上がって受けるダメージが30%減る。五等分の絆：自分以外の五等分の花嫁の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B154_10_NAMES = ["中野零奈", "なかのれな", "零奈", "れな", "レナ", "Rena Nakano"];
 export function b154_10Card(name: string): GeneratedCard {
@@ -53,7 +53,7 @@ export function b154_10Card(name: string): GeneratedCard {
 }
 export const B154_11_NAMES = ["前田（五等分の花嫁）", "まえだ（ごとうぶんのはなよめ）", "五等分の花嫁の前田", "Maeda (Quintuplets)"];
 export function b154_11Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "風太郎のクラスメイト", classId: "fighter", elementId: "earth", subElementId: "brave", hp: 258, atk: 43, spd: 42, form: "humanoid", species: "gtbmaeda", skin: "#ffe3d0", hair: "#6a4230", primary: "#1a1a22", secondary: "#ffffff", accent: "#f4c92f", s1: ["前田のキャンプファイヤー", 288, "flame"], d1: "焚き火の熱で敵1体を近距離から打つ。20%の確率で相手をやけど状態にする。", s2: ["前田の眠そうな目", 160, "earth"], d2: "眠そうな目の圧で敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["林間学校の夜", "場が冥界になっていると、被ダメが30%ダウンする。五等分の絆：自分以外の五等分の花嫁の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "風太郎のクラスメイト", classId: "fighter", elementId: "earth", subElementId: "brave", hp: 258, atk: 43, spd: 42, form: "humanoid", species: "gtbmaeda", skin: "#ffe3d0", hair: "#6a4230", primary: "#1a1a22", secondary: "#ffffff", accent: "#f4c92f", s1: ["前田のキャンプファイヤー", 288, "flame"], d1: "焚き火の熱で敵1体を近距離から打つ。20%の確率で相手をやけど状態にする。", s2: ["前田の眠そうな目", 160, "earth"], d2: "眠そうな目の圧で敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["林間学校の夜", "場が冥界になっていると、ぼうぎょが上がって受けるダメージが30%減る。五等分の絆：自分以外の五等分の花嫁の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B154_12_NAMES = ["前田の彼女", "まえだのかのじょ", "マエダノカノジョ", "Maeda's Girlfriend"];
 export function b154_12Card(name: string): GeneratedCard {
@@ -77,7 +77,7 @@ export function b154_16Card(name: string): GeneratedCard {
 }
 export const B154_17_NAMES = ["屏風ヶ浦帆稀", "びょうぶがうらほまれ", "屏風ヶ浦", "びょうぶがうら", "帆稀", "ほまれ", "Homare Byobugaura"];
 export function b154_17Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "血の巨人を呼ぶ少女", classId: "mage", elementId: "dark", subElementId: "lovely", hp: 254, atk: 44, spd: 40, form: "humanoid", species: "tgahomare", skin: "#ffe3d0", hair: "#f2a0c0", primary: "#1a1a22", secondary: "#d92b3a", accent: "#ff8fc7", s1: ["血の巨人の拳", 292, "dark"], d1: "血の巨人の拳で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["帆稀の怯え回復", 140, "lovely"], d2: "味方1人のHPを回復する。", ab: ["姉の巨人", "味方で最後のカードになると、与ダメが30%アップし、被ダメが30%ダウンする。鬼の血の絆：自分以外の桃源暗鬼の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "血の巨人を呼ぶ少女", classId: "mage", elementId: "dark", subElementId: "lovely", hp: 254, atk: 44, spd: 40, form: "humanoid", species: "tgahomare", skin: "#ffe3d0", hair: "#f2a0c0", primary: "#1a1a22", secondary: "#d92b3a", accent: "#ff8fc7", s1: ["血の巨人の拳", 292, "dark"], d1: "血の巨人の拳で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["帆稀の怯え回復", 140, "lovely"], d2: "味方1人のHPを回復する。", ab: ["姉の巨人", "味方で最後のカードになると、与ダメが30%アップし、ぼうぎょが上がって受けるダメージが30%減る。鬼の血の絆：自分以外の桃源暗鬼の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B154_18_NAMES = ["矢颪碇", "やおろしいかり", "矢颪", "やおろし", "碇", "いかり", "Ikari Yaoroshi"];
 export function b154_18Card(name: string): GeneratedCard {

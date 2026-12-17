@@ -17,7 +17,7 @@ export function b158_1Card(name: string): GeneratedCard {
 }
 export const B158_2_NAMES = ["金剛叶", "こんごうかなう", "コウゴウカナウ", "叶課長", "かなうかちょう", "カナウカチョウ", "叶（干物妹！うまるちゃん）", "かなう", "Kanau Kongou"];
 export function b158_2Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "課長", classId: "mage", elementId: "light", subElementId: "faker", hp: 268, atk: 46, spd: 43, form: "humanoid", species: "hmrkanau", skin: "#ffe3d0", hair: "#c89a6b", primary: "#5a5a6e", secondary: "#ffffff", accent: "#f4c92f", s1: ["ぬるぅの圧", 292, "light"], d1: "ぬるぅの圧で敵1体を近距離から打つ。20%の確率で相手を混乱状態にする。この攻撃で敵カードを倒すと、こうげきが2段階アップし、すばやさも1段階アップする。", s2: ["課長の号令回復", 160, "light"], d2: "味方全体のHPを回復する。", ab: ["社長令嬢", "味方で最後のカードになると、与ダメが30%アップし、被ダメが30%ダウンする。干物妹の日常：自分以外の干物妹！うまるちゃんの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "課長", classId: "mage", elementId: "light", subElementId: "faker", hp: 268, atk: 46, spd: 43, form: "humanoid", species: "hmrkanau", skin: "#ffe3d0", hair: "#c89a6b", primary: "#5a5a6e", secondary: "#ffffff", accent: "#f4c92f", s1: ["ぬるぅの圧", 292, "light"], d1: "ぬるぅの圧で敵1体を近距離から打つ。20%の確率で相手を混乱状態にする。この攻撃で敵カードを倒すと、こうげきが2段階アップし、すばやさも1段階アップする。", s2: ["課長の号令回復", 160, "light"], d2: "味方全体のHPを回復する。", ab: ["社長令嬢", "味方で最後のカードになると、与ダメが30%アップし、ぼうぎょが上がって受けるダメージが30%減る。干物妹の日常：自分以外の干物妹！うまるちゃんの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B158_3_NAMES = ["宇崎花", "うざきはな", "ウザキハナ", "花（宇崎ちゃんは遊びたい！）", "はな", "Hana Uzaki"];
 export function b158_3Card(name: string): GeneratedCard {
@@ -25,7 +25,7 @@ export function b158_3Card(name: string): GeneratedCard {
 }
 export const B158_4_NAMES = ["桜井真一", "さくらいしんいち", "サクライシンイチ", "真一（宇崎ちゃんは遊びたい！）", "しんいち", "Shinichi Sakurai"];
 export function b158_4Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ぼっちの先輩", classId: "fighter", elementId: "battle", subElementId: "earth", hp: 272, atk: 47, spd: 40, form: "humanoid", species: "uzkshinichi", skin: "#ffe3d0", hair: "#23232e", primary: "#6b4a2f", secondary: "#ffffff", accent: "#7cc7ff", s1: ["桜井の筋肉", 294, "battle"], d1: "鍛えた筋肉で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。この攻撃で敵カードを倒すと、こうげきが2段階アップし、すばやさも1段階アップする。", s2: ["カフェの落ち着き回復", 150, "earth"], d2: "味方1人のHPを回復する。", ab: ["一人の時間", "場が冥界になっていると、被ダメが30%ダウンする。遊びたい！の絆：自分以外の宇崎ちゃんは遊びたい！の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "ぼっちの先輩", classId: "fighter", elementId: "battle", subElementId: "earth", hp: 272, atk: 47, spd: 40, form: "humanoid", species: "uzkshinichi", skin: "#ffe3d0", hair: "#23232e", primary: "#6b4a2f", secondary: "#ffffff", accent: "#7cc7ff", s1: ["桜井の筋肉", 294, "battle"], d1: "鍛えた筋肉で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。この攻撃で敵カードを倒すと、こうげきが2段階アップし、すばやさも1段階アップする。", s2: ["カフェの落ち着き回復", 150, "earth"], d2: "味方1人のHPを回復する。", ab: ["一人の時間", "場が冥界になっていると、ぼうぎょが上がって受けるダメージが30%減る。遊びたい！の絆：自分以外の宇崎ちゃんは遊びたい！の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B158_5_NAMES = ["亜細亜実", "あさいあみ", "アサイアミ", "亜実", "あみ", "Ami Asai"];
 export function b158_5Card(name: string): GeneratedCard {
@@ -37,7 +37,7 @@ export function b158_6Card(name: string): GeneratedCard {
 }
 export const B158_7_NAMES = ["宇崎月", "うざきつき", "ウザキツキ", "月（宇崎ちゃんは遊びたい！）", "つき", "Tsuki Uzaki"];
 export function b158_7Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "若く見える母", classId: "mage", elementId: "lovely", subElementId: "light", hp: 262, atk: 44, spd: 41, form: "humanoid", species: "uzktsuki", skin: "#ffe3d0", hair: "#c8ccd8", primary: "#7fae6b", secondary: "#ffffff", accent: "#ff8fc7", s1: ["月の母性", 288, "lovely"], d1: "母性の圧で敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。与ダメがアップしているカードに攻撃すると、必ず状態異常がかかる。", s2: ["宇崎家の食卓回復", 160, "light"], d2: "味方全体のHPを回復する。", ab: ["娘を思う母", "味方で最後のカードになると、与ダメが30%アップし、被ダメが30%ダウンする。遊びたい！の絆：自分以外の宇崎ちゃんは遊びたい！の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "若く見える母", classId: "mage", elementId: "lovely", subElementId: "light", hp: 262, atk: 44, spd: 41, form: "humanoid", species: "uzktsuki", skin: "#ffe3d0", hair: "#c8ccd8", primary: "#7fae6b", secondary: "#ffffff", accent: "#ff8fc7", s1: ["月の母性", 288, "lovely"], d1: "母性の圧で敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。与ダメがアップしているカードに攻撃すると、必ず状態異常がかかる。", s2: ["宇崎家の食卓回復", 160, "light"], d2: "味方全体のHPを回復する。", ab: ["娘を思う母", "味方で最後のカードになると、与ダメが30%アップし、ぼうぎょが上がって受けるダメージが30%減る。遊びたい！の絆：自分以外の宇崎ちゃんは遊びたい！の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B158_8_NAMES = ["宇崎柳", "うざきやなぎ", "ウザキヤナギ", "柳（宇崎ちゃんは遊びたい！）", "やなぎ", "Yanagi Uzaki"];
 export function b158_8Card(name: string): GeneratedCard {
@@ -57,11 +57,11 @@ export function b158_11Card(name: string): GeneratedCard {
 }
 export const B158_12_NAMES = ["宇崎藤生", "うざきふじお", "ウザキフジオ", "藤生（宇崎ちゃんは遊びたい！）", "ふじお", "藤先生", "Fujio Uzaki"];
 export function b158_12Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ジムトレーナーの父", classId: "fighter", elementId: "battle", subElementId: "flame", hp: 274, atk: 48, spd: 39, form: "humanoid", species: "uzkfujio", skin: "#ffe3d0", hair: "#c8ccd8", primary: "#d43a2a", secondary: "#ffffff", accent: "#f4c92f", s1: ["藤先生の指導", 295, "battle"], d1: "熱い指導で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。", s2: ["筋トレ嵐", 168, "flame"], d2: "筋トレの嵐で敵全体を近距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["娘を守る父", "味方で最後のカードになると、与ダメが30%アップし、被ダメが30%ダウンする。遊びたい！の絆：自分以外の宇崎ちゃんは遊びたい！の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "ジムトレーナーの父", classId: "fighter", elementId: "battle", subElementId: "flame", hp: 274, atk: 48, spd: 39, form: "humanoid", species: "uzkfujio", skin: "#ffe3d0", hair: "#c8ccd8", primary: "#d43a2a", secondary: "#ffffff", accent: "#f4c92f", s1: ["藤先生の指導", 295, "battle"], d1: "熱い指導で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。", s2: ["筋トレ嵐", 168, "flame"], d2: "筋トレの嵐で敵全体を近距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["娘を守る父", "味方で最後のカードになると、与ダメが30%アップし、ぼうぎょが上がって受けるダメージが30%減る。遊びたい！の絆：自分以外の宇崎ちゃんは遊びたい！の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B158_13_NAMES = ["和泉紗霧", "いずみさぎり", "イズミサギリ", "紗霧（エロマンガ先生）", "さぎり", "エロマンガ先生", "Sagiri Izumi"];
 export function b158_13Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "引きこもり絵師", classId: "mage", elementId: "lovely", subElementId: "psycho", hp: 252, atk: 45, spd: 47, form: "humanoid", species: "emgsagiri", skin: "#ffe3d0", hair: "#e8e4f2", primary: "#ff8fc7", secondary: "#ffffff", accent: "#7cc7ff", s1: ["エロマンガ先生の絵", 292, "lovely"], d1: "絵の圧で敵1体を遠距離から打つ。20%の確率で相手を興奮状態にする。与ダメがアップしているカードに攻撃すると、必ず状態異常がかかる。", s2: ["紗霧のイラスト嵐", 166, "psycho"], d2: "イラストの嵐で敵全体を遠距離から打つ。20%の確率で相手を幻状態にする。", ab: ["部屋から出ない絵師", "場が冥界になっていると、被ダメが30%ダウンする。ラノベ作家の絆：自分以外のエロマンガ先生の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "引きこもり絵師", classId: "mage", elementId: "lovely", subElementId: "psycho", hp: 252, atk: 45, spd: 47, form: "humanoid", species: "emgsagiri", skin: "#ffe3d0", hair: "#e8e4f2", primary: "#ff8fc7", secondary: "#ffffff", accent: "#7cc7ff", s1: ["エロマンガ先生の絵", 292, "lovely"], d1: "絵の圧で敵1体を遠距離から打つ。20%の確率で相手を興奮状態にする。与ダメがアップしているカードに攻撃すると、必ず状態異常がかかる。", s2: ["紗霧のイラスト嵐", 166, "psycho"], d2: "イラストの嵐で敵全体を遠距離から打つ。20%の確率で相手を幻状態にする。", ab: ["部屋から出ない絵師", "場が冥界になっていると、ぼうぎょが上がって受けるダメージが30%減る。ラノベ作家の絆：自分以外のエロマンガ先生の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B158_14_NAMES = ["和泉正宗", "いずみまさむね", "イズミマサムネ", "正宗（エロマンガ先生）", "まさむね", "Masamune Izumi"];
 export function b158_14Card(name: string): GeneratedCard {
@@ -81,7 +81,7 @@ export function b158_17Card(name: string): GeneratedCard {
 }
 export const B158_18_NAMES = ["神野めぐみ", "じんのめぐみ", "ジンノメグミ", "めぐみん", "Megumi Jinno"];
 export function b158_18Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "学級委員長", classId: "fighter", elementId: "wind", subElementId: "lovely", hp: 250, atk: 42, spd: 49, form: "humanoid", species: "emgmegumi", skin: "#ffe3d0", hair: "#8a5a3a", primary: "#2a4d9b", secondary: "#ffffff", accent: "#ff8fc7", s1: ["めぐみんの人脈", 288, "wind"], d1: "人脈の圧で敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["クラス全員友達嵐", 166, "lovely"], d2: "友達の嵐で敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。クールタイム1。", ab: ["人望の厚さ", "味方で最後のカードになると、与ダメが30%アップし、被ダメが30%ダウンする。ラノベ作家の絆：自分以外のエロマンガ先生の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "学級委員長", classId: "fighter", elementId: "wind", subElementId: "lovely", hp: 250, atk: 42, spd: 49, form: "humanoid", species: "emgmegumi", skin: "#ffe3d0", hair: "#8a5a3a", primary: "#2a4d9b", secondary: "#ffffff", accent: "#ff8fc7", s1: ["めぐみんの人脈", 288, "wind"], d1: "人脈の圧で敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["クラス全員友達嵐", 166, "lovely"], d2: "友達の嵐で敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。クールタイム1。", ab: ["人望の厚さ", "味方で最後のカードになると、与ダメが30%アップし、ぼうぎょが上がって受けるダメージが30%減る。ラノベ作家の絆：自分以外のエロマンガ先生の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B158_19_NAMES = ["獅堂国光", "しどうくにみつ", "シドウクニミツ", "獅童国光", "国光（エロマンガ先生）", "くにみつ", "Kunimitsu Shidou"];
 export function b158_19Card(name: string): GeneratedCard {

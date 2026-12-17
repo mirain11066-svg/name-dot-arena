@@ -13,7 +13,7 @@ export function b159_0Card(name: string): GeneratedCard {
 }
 export const B159_1_NAMES = ["和泉京香", "いずみきょうか", "イズミキョウカ", "京香（エロマンガ先生）", "きょうか", "Kyouka Izumi"];
 export function b159_1Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "家族想いの叔母", classId: "mage", elementId: "lovely", subElementId: "light", hp: 266, atk: 44, spd: 42, form: "humanoid", species: "emgkyouka", skin: "#ffe3d0", hair: "#2a2a3e", primary: "#5a4a7a", secondary: "#ffffff", accent: "#ff8fc7", s1: ["京香の説教", 290, "lovely"], d1: "叔母の説教の圧で敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["和泉家の食卓回復", 160, "light"], d2: "味方全体のHPを回復する。", ab: ["保護者の威厳", "味方で最後のカードになると、与ダメが30%アップし、被ダメが30%ダウンする。ラノベ作家の絆：自分以外のエロマンガ先生の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "家族想いの叔母", classId: "mage", elementId: "lovely", subElementId: "light", hp: 266, atk: 44, spd: 42, form: "humanoid", species: "emgkyouka", skin: "#ffe3d0", hair: "#2a2a3e", primary: "#5a4a7a", secondary: "#ffffff", accent: "#ff8fc7", s1: ["京香の説教", 290, "lovely"], d1: "叔母の説教の圧で敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["和泉家の食卓回復", 160, "light"], d2: "味方全体のHPを回復する。", ab: ["保護者の威厳", "味方で最後のカードになると、与ダメが30%アップし、ぼうぎょが上がって受けるダメージが30%減る。ラノベ作家の絆：自分以外のエロマンガ先生の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B159_2_NAMES = ["山田クリス", "やまだくりす", "ヤマダクリス", "クリス（エロマンガ先生）", "くりす", "Chris Yamada"];
 export function b159_2Card(name: string): GeneratedCard {
@@ -25,7 +25,7 @@ export function b159_3Card(name: string): GeneratedCard {
 }
 export const B159_4_NAMES = ["宮村伊澄", "みやむらいずみ", "ミヤムライズミ", "伊澄（ホリミヤ）", "いずみ", "Izumi Miyamura"];
 export function b159_4Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ピアスと刺青の素顔", classId: "fighter", elementId: "dark", subElementId: "lovely", hp: 258, atk: 44, spd: 45, form: "humanoid", species: "hrmizumi", skin: "#ffe3d0", hair: "#23232e", primary: "#3a3a4e", secondary: "#ffffff", accent: "#b07cff", s1: ["宮村の素顔", 290, "dark"], d1: "素顔を見せた圧で敵1体を近距離から打つ。20%の確率で相手を幻状態にする。", s2: ["ケーキ屋の差し入れ回復", 150, "lovely"], d2: "味方1人のHPを回復する。", ab: ["穏やかな変身", "場が冥界になっていると、被ダメが30%ダウンする。片桐高校の絆：自分以外のホリミヤの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "ピアスと刺青の素顔", classId: "fighter", elementId: "dark", subElementId: "lovely", hp: 258, atk: 44, spd: 45, form: "humanoid", species: "hrmizumi", skin: "#ffe3d0", hair: "#23232e", primary: "#3a3a4e", secondary: "#ffffff", accent: "#b07cff", s1: ["宮村の素顔", 290, "dark"], d1: "素顔を見せた圧で敵1体を近距離から打つ。20%の確率で相手を幻状態にする。", s2: ["ケーキ屋の差し入れ回復", 150, "lovely"], d2: "味方1人のHPを回復する。", ab: ["穏やかな変身", "場が冥界になっていると、ぼうぎょが上がって受けるダメージが30%減る。片桐高校の絆：自分以外のホリミヤの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B159_5_NAMES = ["石川透", "いしかわとおる", "イシカワトオル", "透（ホリミヤ）", "とおる", "Tooru Ishikawa"];
 export function b159_5Card(name: string): GeneratedCard {
@@ -57,7 +57,7 @@ export function b159_11Card(name: string): GeneratedCard {
 }
 export const B159_12_NAMES = ["進藤晃一", "しんどうこういち", "シンドウコウイチ", "晃一（ホリミヤ）", "こういち", "Kouichi Shindou"];
 export function b159_12Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "中学時代の友人", classId: "fighter", elementId: "earth", subElementId: "wind", hp: 264, atk: 46, spd: 43, form: "humanoid", species: "hrmkouichi", skin: "#ffe3d0", hair: "#a85a3a", primary: "#3a4a6b", secondary: "#ffffff", accent: "#f4c92f", s1: ["進藤の相談役", 292, "earth"], d1: "相談に乗る包容力の圧で敵1体を近距離から打つ。20%の確率で相手を混乱状態にする。", s2: ["再会の笑い嵐", 166, "wind"], d2: "再会の笑いの嵐で敵全体を近距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["宮村の理解者", "味方で最後のカードになると、与ダメが30%アップし、被ダメが30%ダウンする。片桐高校の絆：自分以外のホリミヤの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "中学時代の友人", classId: "fighter", elementId: "earth", subElementId: "wind", hp: 264, atk: 46, spd: 43, form: "humanoid", species: "hrmkouichi", skin: "#ffe3d0", hair: "#a85a3a", primary: "#3a4a6b", secondary: "#ffffff", accent: "#f4c92f", s1: ["進藤の相談役", 292, "earth"], d1: "相談に乗る包容力の圧で敵1体を近距離から打つ。20%の確率で相手を混乱状態にする。", s2: ["再会の笑い嵐", 166, "wind"], d2: "再会の笑いの嵐で敵全体を近距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["宮村の理解者", "味方で最後のカードになると、与ダメが30%アップし、ぼうぎょが上がって受けるダメージが30%減る。片桐高校の絆：自分以外のホリミヤの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B159_13_NAMES = ["沢田ほのか", "さわだほのか", "サワダホノカ", "ほのか（ホリミヤ）", "ほのか", "Honoka Sawada"];
 export function b159_13Card(name: string): GeneratedCard {
@@ -85,7 +85,7 @@ export function b159_18Card(name: string): GeneratedCard {
 }
 export const B159_19_NAMES = ["善名梨絵", "ぜんなりえ", "ゼンナリエ", "梨絵（氷菓）", "りえ", "Rie Zenna"];
 export function b159_19Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "静かな生徒", classId: "mage", elementId: "water", subElementId: "psycho", hp: 252, atk: 43, spd: 44, form: "humanoid", species: "hkzenna", skin: "#ffe3d0", hair: "#1a1a22", primary: "#2a4d9b", secondary: "#ffffff", accent: "#b07cff", s1: ["梨絵の静けさ", 288, "water"], d1: "静けさの圧で敵1体を遠距離から打つ。20%の確率で相手を幻状態にする。与ダメがアップしているカードに攻撃すると、必ず状態異常がかかる。", s2: ["夕方の校舎嵐", 164, "psycho"], d2: "夕方の校舎の嵐で敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["姉妹の絆", "場が冥界になっていると、被ダメが30%ダウンする。古典部の絆：自分以外の氷菓の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "静かな生徒", classId: "mage", elementId: "water", subElementId: "psycho", hp: 252, atk: 43, spd: 44, form: "humanoid", species: "hkzenna", skin: "#ffe3d0", hair: "#1a1a22", primary: "#2a4d9b", secondary: "#ffffff", accent: "#b07cff", s1: ["梨絵の静けさ", 288, "water"], d1: "静けさの圧で敵1体を遠距離から打つ。20%の確率で相手を幻状態にする。与ダメがアップしているカードに攻撃すると、必ず状態異常がかかる。", s2: ["夕方の校舎嵐", 164, "psycho"], d2: "夕方の校舎の嵐で敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["姉妹の絆", "場が冥界になっていると、ぼうぎょが上がって受けるダメージが30%減る。古典部の絆：自分以外の氷菓の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B159_CARDS: [string[], (name: string) => GeneratedCard][] = [[B159_0_NAMES, b159_0Card], [B159_1_NAMES, b159_1Card], [B159_2_NAMES, b159_2Card], [B159_3_NAMES, b159_3Card], [B159_4_NAMES, b159_4Card], [B159_5_NAMES, b159_5Card], [B159_6_NAMES, b159_6Card], [B159_7_NAMES, b159_7Card], [B159_8_NAMES, b159_8Card], [B159_9_NAMES, b159_9Card], [B159_10_NAMES, b159_10Card], [B159_11_NAMES, b159_11Card], [B159_12_NAMES, b159_12Card], [B159_13_NAMES, b159_13Card], [B159_14_NAMES, b159_14Card], [B159_15_NAMES, b159_15Card], [B159_16_NAMES, b159_16Card], [B159_17_NAMES, b159_17Card], [B159_18_NAMES, b159_18Card], [B159_19_NAMES, b159_19Card]];
 export function batch159Card(name: string): GeneratedCard | null { for (const [names, make] of B159_CARDS) { if (names.includes(name)) return make(name); } return null; }

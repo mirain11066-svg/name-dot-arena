@@ -13,7 +13,7 @@ export function b141_0Card(name: string): GeneratedCard {
 }
 export const B141_1_NAMES = ["福富しんべヱ", "ふくとみしんべえ", "フクトミシンべエ", "福富しんべヱ（忍たま乱太郎）", "しんべヱ", "しんべえ", "Shinbee"];
 export function b141_1Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "堺の豪商の若旦那", classId: "fighter", elementId: "earth", subElementId: "lovely", hp: 268, atk: 42, spd: 30, form: "humanoid", species: "nintamashinbee", skin: "#ffe3d0", hair: "#1a1a22", primary: "#5ad2c8", secondary: "#2f9df4", accent: "#f4c92f", s1: ["怪力の頭突き", 288, "earth"], d1: "石のように硬い頭の頭突きで敵1体を近距離から打つ。20%の確率で相手をすくみ状態にする。", s2: ["粘着鼻水の術", 164, "lovely"], d2: "粘着力のある鼻水で敵全体を遠距離から打つ。20%の確率で相手をねむけ状態にする。", ab: ["おっとりマイペース", "被ダメが常に20%減る。忍術学園の絆：自分以外の忍たま乱太郎の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "堺の豪商の若旦那", classId: "fighter", elementId: "earth", subElementId: "lovely", hp: 268, atk: 42, spd: 30, form: "humanoid", species: "nintamashinbee", skin: "#ffe3d0", hair: "#1a1a22", primary: "#5ad2c8", secondary: "#2f9df4", accent: "#f4c92f", s1: ["怪力の頭突き", 288, "earth"], d1: "石のように硬い頭の頭突きで敵1体を近距離から打つ。20%の確率で相手をすくみ状態にする。", s2: ["粘着鼻水の術", 164, "lovely"], d2: "粘着力のある鼻水で敵全体を遠距離から打つ。20%の確率で相手をねむけ状態にする。", ab: ["おっとりマイペース", "受けるダメージが常に20%減る。忍術学園の絆：自分以外の忍たま乱太郎の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B141_2_NAMES = ["土井半助", "どいはんすけ", "ドイハンスケ", "土井半助（忍たま乱太郎）", "半助", "土井先生", "Hansuke Doi"];
 export function b141_2Card(name: string): GeneratedCard {
@@ -69,7 +69,7 @@ export function b141_14Card(name: string): GeneratedCard {
 }
 export const B141_15_NAMES = ["中在家長次", "なかざいけちょうじ", "ナカザイケチョウジ", "中在家長次（忍たま乱太郎）", "長次", "Choji Nakazaike"];
 export function b141_15Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "図書委員長", classId: "assassin", elementId: "dark", subElementId: "earth", hp: 284, atk: 44, spd: 36, form: "humanoid", species: "nintamachoji", skin: "#ffe3d0", hair: "#2a2a32", primary: "#1e4a2e", secondary: "#5a4a3a", accent: "#c8ccd8", s1: ["縄標", 292, "dark"], d1: "縄標を自在に操り敵1体を遠距離から打つ。20%の確率で相手を封印状態にする。", s2: ["もそもその圧", 166, "earth"], d2: "寡黙な図書委員長の圧で敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["沈黙の生き字引", "被ダメが常に20%減る。忍術学園の絆：自分以外の忍たま乱太郎の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "図書委員長", classId: "assassin", elementId: "dark", subElementId: "earth", hp: 284, atk: 44, spd: 36, form: "humanoid", species: "nintamachoji", skin: "#ffe3d0", hair: "#2a2a32", primary: "#1e4a2e", secondary: "#5a4a3a", accent: "#c8ccd8", s1: ["縄標", 292, "dark"], d1: "縄標を自在に操り敵1体を遠距離から打つ。20%の確率で相手を封印状態にする。", s2: ["もそもその圧", 166, "earth"], d2: "寡黙な図書委員長の圧で敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["沈黙の生き字引", "受けるダメージが常に20%減る。忍術学園の絆：自分以外の忍たま乱太郎の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B141_16_NAMES = ["七松小平太", "ななまつこへいた", "ナナマツコヘイタ", "七松小平太（忍たま乱太郎）", "小平太", "Koheita Nanamatsu"];
 export function b141_16Card(name: string): GeneratedCard {

@@ -29,7 +29,7 @@ export function b160_4Card(name: string): GeneratedCard {
 }
 export const B160_5_NAMES = ["レティ・ホワイトロック", "れてぃほわいとろっく", "レティホワイトロック", "レティ", "れてぃ", "Letty Whiterock"];
 export function b160_5Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "冬の忘れ物", classId: "mage", elementId: "ice", subElementId: "water", hp: 266, atk: 45, spd: 39, form: "humanoid", species: "thletty", skin: "#ffe3d0", hair: "#c9b8e8", primary: "#bfe3f2", secondary: "#ffffff", accent: "#ffffff", s1: ["寒符「リンガリングコールド」", 282, "ice"], d1: "残り続ける寒気の弾幕で敵1体を遠距離から打つ。30%の確率で相手を凍結状態にする。", s2: ["冬符「フラワーウィザラウェイ」", 166, "ice"], d2: "冬の寒気の嵐で敵全体を遠距離から打つ。20%の確率で相手を凍結状態にする。クールタイム1。", ab: ["寒気を操る雪女", "場が冥界になっていると、被ダメが30%ダウンする。幻想郷の絆：自分以外の東方Projectの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "冬の忘れ物", classId: "mage", elementId: "ice", subElementId: "water", hp: 266, atk: 45, spd: 39, form: "humanoid", species: "thletty", skin: "#ffe3d0", hair: "#c9b8e8", primary: "#bfe3f2", secondary: "#ffffff", accent: "#ffffff", s1: ["寒符「リンガリングコールド」", 282, "ice"], d1: "残り続ける寒気の弾幕で敵1体を遠距離から打つ。30%の確率で相手を凍結状態にする。", s2: ["冬符「フラワーウィザラウェイ」", 166, "ice"], d2: "冬の寒気の嵐で敵全体を遠距離から打つ。20%の確率で相手を凍結状態にする。クールタイム1。", ab: ["寒気を操る雪女", "場が冥界になっていると、ぼうぎょが上がって受けるダメージが30%減る。幻想郷の絆：自分以外の東方Projectの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B160_6_NAMES = ["プリズムリバー三姉妹", "ぷりずむりばーさんしまい", "プリズムリバー", "Prismriver Sisters"];
 export function b160_6Card(name: string): GeneratedCard {
@@ -57,7 +57,7 @@ export function b160_11Card(name: string): GeneratedCard {
 }
 export const B160_12_NAMES = ["秋静葉", "あきしずは", "アキシズハ", "静葉", "しずは", "Shizuha Aki"];
 export function b160_12Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "寂しさと終焉の象徴", classId: "mage", elementId: "flame", subElementId: "earth", hp: 252, atk: 43, spd: 42, form: "humanoid", species: "thshizuha", skin: "#ffe3d0", hair: "#a83a2a", primary: "#d43a2a", secondary: "#ffffff", accent: "#23232e", s1: ["紅葉の舞", 270, "flame"], d1: "紅葉の舞の弾幕で敵1体を遠距離から打つ。20%の確率で相手を幻状態にする。", s2: ["落葉の嵐", 162, "earth"], d2: "落葉の嵐で敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["紅葉を司る程度の能力", "味方で最後のカードになると、与ダメが30%アップし、被ダメが30%ダウンする。幻想郷の絆：自分以外の東方Projectの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "寂しさと終焉の象徴", classId: "mage", elementId: "flame", subElementId: "earth", hp: 252, atk: 43, spd: 42, form: "humanoid", species: "thshizuha", skin: "#ffe3d0", hair: "#a83a2a", primary: "#d43a2a", secondary: "#ffffff", accent: "#23232e", s1: ["紅葉の舞", 270, "flame"], d1: "紅葉の舞の弾幕で敵1体を遠距離から打つ。20%の確率で相手を幻状態にする。", s2: ["落葉の嵐", 162, "earth"], d2: "落葉の嵐で敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["紅葉を司る程度の能力", "味方で最後のカードになると、与ダメが30%アップし、ぼうぎょが上がって受けるダメージが30%減る。幻想郷の絆：自分以外の東方Projectの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B160_13_NAMES = ["秋穣子", "あきみのりこ", "アキミノリコ", "穣子", "みのりこ", "Minoriko Aki"];
 export function b160_13Card(name: string): GeneratedCard {

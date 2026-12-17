@@ -13,7 +13,7 @@ export function b139_0Card(name: string): GeneratedCard {
 }
 export const B139_1_NAMES = ["ワイアルド", "わいあるど", "ワイアルド（ベルセルク）", "ベルセルクのワイアルド", "Wyald"];
 export function b139_1Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "黒犬騎士団団長", classId: "fighter", elementId: "horror", subElementId: "dark", hp: 290, atk: 45, spd: 36, form: "humanoid", species: "bsrwyald", skin: "#8a5a42", hair: "#1a1a22", primary: "#23232e", secondary: "#3a3a4a", accent: "#d92b3a", s1: ["黒犬の爪撃", 290, "horror"], d1: "原始人のような剛腕の爪で敵1体を近距離から打つ。20%の確率で相手を毒状態にする。", s2: ["エンジョイ＆エキサイティング", 166, "dark"], d2: "享楽の狂騒で敵全体を近距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["黒犬の団長", "被ダメが常に20%減る。蝕を生き延びた絆：自分以外のベルセルクの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "黒犬騎士団団長", classId: "fighter", elementId: "horror", subElementId: "dark", hp: 290, atk: 45, spd: 36, form: "humanoid", species: "bsrwyald", skin: "#8a5a42", hair: "#1a1a22", primary: "#23232e", secondary: "#3a3a4a", accent: "#d92b3a", s1: ["黒犬の爪撃", 290, "horror"], d1: "原始人のような剛腕の爪で敵1体を近距離から打つ。20%の確率で相手を毒状態にする。", s2: ["エンジョイ＆エキサイティング", 166, "dark"], d2: "享楽の狂騒で敵全体を近距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["黒犬の団長", "受けるダメージが常に20%減る。蝕を生き延びた絆：自分以外のベルセルクの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B139_2_NAMES = ["ロシーヌ", "ろしーぬ", "ロシーヌ（ベルセルク）", "ベルセルクのロシーヌ", "Rosine"];
 export function b139_2Card(name: string): GeneratedCard {
@@ -37,7 +37,7 @@ export function b139_6Card(name: string): GeneratedCard {
 }
 export const B139_7_NAMES = ["コンラッド", "こんらっど", "コンラッド（ベルセルク）", "ベルセルクのコンラッド", "Conrad (Berserk)"];
 export function b139_7Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "疫病を運ぶゴッドハンド", classId: "mage", elementId: "creepy", subElementId: "dark", hp: 288, atk: 44, spd: 33, form: "humanoid", species: "bsrconrad", skin: "#d8c8b8", hair: "#8a7a5a", primary: "#5a4a3a", secondary: "#3a3a4a", accent: "#7fe8c8", s1: ["疫病の鼠群", 168, "creepy"], d1: "疫病を運ぶ鼠の群れで敵全体を遠距離から打つ。20%の確率で相手を毒状態にする。", s2: ["必然の祭壇", 290, "dark"], d2: "蝕の祭壇の必然で敵1体を遠距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。", ab: ["寡黙な必然", "被ダメが常に20%減る。因果律の支配：自分以外のゴッドハンドの味方が場にいるほど、与えるダメージが1体につき10%上がる。蝕を生き延びた絆：自分以外のベルセルクの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "疫病を運ぶゴッドハンド", classId: "mage", elementId: "creepy", subElementId: "dark", hp: 288, atk: 44, spd: 33, form: "humanoid", species: "bsrconrad", skin: "#d8c8b8", hair: "#8a7a5a", primary: "#5a4a3a", secondary: "#3a3a4a", accent: "#7fe8c8", s1: ["疫病の鼠群", 168, "creepy"], d1: "疫病を運ぶ鼠の群れで敵全体を遠距離から打つ。20%の確率で相手を毒状態にする。", s2: ["必然の祭壇", 290, "dark"], d2: "蝕の祭壇の必然で敵1体を遠距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。", ab: ["寡黙な必然", "受けるダメージが常に20%減る。因果律の支配：自分以外のゴッドハンドの味方が場にいるほど、与えるダメージが1体につき10%上がる。蝕を生き延びた絆：自分以外のベルセルクの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B139_8_NAMES = ["フェムト（ベルセルク）", "ベルセルクのフェムト", "闇の鷹", "渇望の福王", "Femto (Berserk)"];
 export function b139_8Card(name: string): GeneratedCard {
@@ -61,7 +61,7 @@ export function b139_12Card(name: string): GeneratedCard {
 }
 export const B139_13_NAMES = ["ピピン", "ぴぴん", "ピピン（ベルセルク）", "ベルセルクのピピン", "Pippin (Berserk)"];
 export function b139_13Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "鷹の団随一の巨漢", classId: "fighter", elementId: "earth", subElementId: "battle", hp: 292, atk: 45, spd: 35, form: "humanoid", species: "bsrpippin", skin: "#d8a878", hair: "#1a1a22", primary: "#5a4a3a", secondary: "#c8ccd8", accent: "#8a2432", s1: ["モーニングスター", 292, "battle"], d1: "巨大なモーニングスターで敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["ウォーハンマーの地響き", 168, "earth"], d2: "ウォーハンマーの地響きで敵全体を近距離から打つ。20%の確率で相手を麻痺状態にする。", ab: ["寡黙な巨漢", "全体攻撃を一身に受け、被ダメが20%減り、状態異常にならない。蝕を生き延びた絆：自分以外のベルセルクの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "鷹の団随一の巨漢", classId: "fighter", elementId: "earth", subElementId: "battle", hp: 292, atk: 45, spd: 35, form: "humanoid", species: "bsrpippin", skin: "#d8a878", hair: "#1a1a22", primary: "#5a4a3a", secondary: "#c8ccd8", accent: "#8a2432", s1: ["モーニングスター", 292, "battle"], d1: "巨大なモーニングスターで敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["ウォーハンマーの地響き", 168, "earth"], d2: "ウォーハンマーの地響きで敵全体を近距離から打つ。20%の確率で相手を麻痺状態にする。", ab: ["寡黙な巨漢", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。蝕を生き延びた絆：自分以外のベルセルクの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B139_14_NAMES = ["コルカス", "こるかす", "コルカス（ベルセルク）", "ベルセルクのコルカス", "Corkus"];
 export function b139_14Card(name: string): GeneratedCard {
@@ -77,7 +77,7 @@ export function b139_16Card(name: string): GeneratedCard {
 }
 export const B139_17_NAMES = ["アザン", "あざん", "アザン（ベルセルク）", "ベルセルクのアザン", "Azan"];
 export function b139_17Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "聖鉄鎖騎士団副団長", classId: "knight", elementId: "light", subElementId: "metal", hp: 280, atk: 43, spd: 38, form: "humanoid", species: "bsrazan", skin: "#f2c79b", hair: "#6e3a1a", primary: "#c8ccd8", secondary: "#ffffff", accent: "#37a8d9", s1: ["鉄の長杖", 288, "metal"], d1: "金属の長杖の武術で敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["騎士の心得", 166, "light"], d2: "騎士道の心得で敵全体を近距離から打つ。20%の確率で相手を封印状態にする。", ab: ["橋の騎士", "被ダメが常に20%減る。蝕を生き延びた絆：自分以外のベルセルクの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "聖鉄鎖騎士団副団長", classId: "knight", elementId: "light", subElementId: "metal", hp: 280, atk: 43, spd: 38, form: "humanoid", species: "bsrazan", skin: "#f2c79b", hair: "#6e3a1a", primary: "#c8ccd8", secondary: "#ffffff", accent: "#37a8d9", s1: ["鉄の長杖", 288, "metal"], d1: "金属の長杖の武術で敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["騎士の心得", 166, "light"], d2: "騎士道の心得で敵全体を近距離から打つ。20%の確率で相手を封印状態にする。", ab: ["橋の騎士", "受けるダメージが常に20%減る。蝕を生き延びた絆：自分以外のベルセルクの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B139_18_NAMES = ["グルンベルド", "ぐるんべるど", "グルンベルド（ベルセルク）", "ベルセルクのグルンベルド", "炎の巨竜", "Grunbeld"];
 export function b139_18Card(name: string): GeneratedCard {

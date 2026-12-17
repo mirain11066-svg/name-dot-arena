@@ -29,7 +29,7 @@ export function b169_4Card(name: string): GeneratedCard {
 }
 export const B169_5_NAMES = ["レオニダス王", "れおにだすおう", "レオニダス", "れおにだす", "LeonidasValkyrie"];
 export function b169_5Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "スパルタの王", classId: "knight", elementId: "battle", subElementId: "earth", hp: 270, atk: 48, spd: 36, form: "humanoid", species: "wkleonidas", skin: "#ffe3d0", hair: "#e8e8e8", primary: "#2a2a2a", secondary: "#8a2a2a", accent: "#c8a83a", s1: ["スパルタの槍", 292, "battle"], d1: "スパルタの槍で敵1体を近距離から貫く。クールタイム1。", s2: ["盾の壁", 150, "earth"], d2: "盾の壁で味方全体のHPを150回復する。", ab: ["スパルタの誇り", "全体攻撃を一身に受け、被ダメが20%減り、状態異常にならない。神器錬成の絆：自分以外の終末のワルキューレの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "スパルタの王", classId: "knight", elementId: "battle", subElementId: "earth", hp: 270, atk: 48, spd: 36, form: "humanoid", species: "wkleonidas", skin: "#ffe3d0", hair: "#e8e8e8", primary: "#2a2a2a", secondary: "#8a2a2a", accent: "#c8a83a", s1: ["スパルタの槍", 292, "battle"], d1: "スパルタの槍で敵1体を近距離から貫く。クールタイム1。", s2: ["盾の壁", 150, "earth"], d2: "盾の壁で味方全体のHPを150回復する。", ab: ["スパルタの誇り", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。神器錬成の絆：自分以外の終末のワルキューレの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B169_6_NAMES = ["アポロン（終末のワルキューレ）", "アポロン", "あぽろん", "ApolloValkyrie"];
 export function b169_6Card(name: string): GeneratedCard {
@@ -77,7 +77,7 @@ export function b169_16Card(name: string): GeneratedCard {
 }
 export const B169_17_NAMES = ["ハナ（黄泉のツガイ）", "ハナ", "はな", "段野ハナ", "だんのはな", "HanaYomi"];
 export function b169_17Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "墓掘りの番小者", classId: "fighter", elementId: "battle", subElementId: "earth", hp: 254, atk: 46, spd: 44, form: "humanoid", species: "ythana", skin: "#ffe3d0", hair: "#1a1a22", primary: "#2a2a3a", secondary: "#f28cb8", accent: "#f28cb8", s1: ["メリケンサック", 286, "battle"], d1: "メリケンサックで敵1体を近距離から打つ。", s2: ["前虎後狼", 158, "earth"], d2: "虎と狼のツガイで敵全体を近距離から打つ。", ab: ["墓掘り", "全体攻撃を一身に受け、被ダメが20%減り、状態異常にならない。ツガイの絆：自分以外の黄泉のツガイの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "墓掘りの番小者", classId: "fighter", elementId: "battle", subElementId: "earth", hp: 254, atk: 46, spd: 44, form: "humanoid", species: "ythana", skin: "#ffe3d0", hair: "#1a1a22", primary: "#2a2a3a", secondary: "#f28cb8", accent: "#f28cb8", s1: ["メリケンサック", 286, "battle"], d1: "メリケンサックで敵1体を近距離から打つ。", s2: ["前虎後狼", 158, "earth"], d2: "虎と狼のツガイで敵全体を近距離から打つ。", ab: ["墓掘り", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。ツガイの絆：自分以外の黄泉のツガイの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B169_18_NAMES = ["ガブちゃん", "がぶちゃん", "GabuYomi"];
 export function b169_18Card(name: string): GeneratedCard {

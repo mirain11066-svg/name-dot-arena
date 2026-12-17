@@ -29,7 +29,7 @@ export function b164_4Card(name: string): GeneratedCard {
 }
 export const B164_5_NAMES = ["下村泉", "しもむらいずみ", "シモムライズミ", "泉（亜人）", "IzumiShimomura"];
 export function b164_5Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "秘書兼ボディーガード", classId: "fighter", elementId: "dark", subElementId: "brave", hp: 254, atk: 44, spd: 45, form: "humanoid", species: "ajshimomura", skin: "#ffe3d0", hair: "#111118", primary: "#1f2430", secondary: "#ffffff", accent: "#5a2a7a", s1: ["クロちゃんの爪", 270, "dark"], d1: "IBM「クロちゃん」の爪で敵1体を近距離から打つ。20%の確率で相手を幻状態にする。", s2: ["下村の護衛", 156, "brave"], d2: "護衛の動きで敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["クロちゃんを操る亜人", "全体攻撃を一身に受け、被ダメが20%減り、状態異常にならない。亜人の絆：自分以外の亜人の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "秘書兼ボディーガード", classId: "fighter", elementId: "dark", subElementId: "brave", hp: 254, atk: 44, spd: 45, form: "humanoid", species: "ajshimomura", skin: "#ffe3d0", hair: "#111118", primary: "#1f2430", secondary: "#ffffff", accent: "#5a2a7a", s1: ["クロちゃんの爪", 270, "dark"], d1: "IBM「クロちゃん」の爪で敵1体を近距離から打つ。20%の確率で相手を幻状態にする。", s2: ["下村の護衛", 156, "brave"], d2: "護衛の動きで敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["クロちゃんを操る亜人", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。亜人の絆：自分以外の亜人の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B164_6_NAMES = ["中野攻", "なかのこう", "ナカノコウ", "攻（亜人）", "KoNakano"];
 export function b164_6Card(name: string): GeneratedCard {
@@ -41,7 +41,7 @@ export function b164_7Card(name: string): GeneratedCard {
 }
 export const B164_8_NAMES = ["平沢", "ひらさわ", "ヒラサワ", "平沢（亜人）", "HirasawaAjin"];
 export function b164_8Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "黒服チームのリーダー", classId: "fighter", elementId: "battle", subElementId: "dark", hp: 258, atk: 44, spd: 40, form: "humanoid", species: "ajhirasawa", skin: "#ffe3d0", hair: "#2a2a2a", primary: "#111118", secondary: "#ffffff", accent: "#8a8a8a", s1: ["平沢の射撃", 264, "battle"], d1: "冷静な射撃で敵1体を遠距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["黒服チームの連携", 158, "dark"], d2: "黒服チームの連携で敵全体を遠距離から打つ。", ab: ["実戦経験豊富な黒服", "自分以外の味方の能力が1段階アップしているごとに、被ダメが3%減る。亜人の絆：自分以外の亜人の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "黒服チームのリーダー", classId: "fighter", elementId: "battle", subElementId: "dark", hp: 258, atk: 44, spd: 40, form: "humanoid", species: "ajhirasawa", skin: "#ffe3d0", hair: "#2a2a2a", primary: "#111118", secondary: "#ffffff", accent: "#8a8a8a", s1: ["平沢の射撃", 264, "battle"], d1: "冷静な射撃で敵1体を遠距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["黒服チームの連携", 158, "dark"], d2: "黒服チームの連携で敵全体を遠距離から打つ。", ab: ["実戦経験豊富な黒服", "自分以外の味方の能力が1段階アップしているごとに、ぼうぎょが上がって受けるダメージが3%減る。亜人の絆：自分以外の亜人の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B164_9_NAMES = ["高橋", "たかはし", "タカハシ", "高橋（亜人）", "TakahashiAjin"];
 export function b164_9Card(name: string): GeneratedCard {

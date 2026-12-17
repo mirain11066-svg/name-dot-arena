@@ -25,7 +25,7 @@ export function b151_3Card(name: string): GeneratedCard {
 }
 export const B151_4_NAMES = ["十文字克人", "じゅうもんじかつと", "ジュウモンジカツト", "克人", "かつと", "Katsuto Jumonji"];
 export function b151_4Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "鉄壁の十文字", classId: "fighter", elementId: "earth", subElementId: "metal", hp: 280, atk: 47, spd: 38, form: "humanoid", species: "mkkatsuto", skin: "#ffe3d0", hair: "#1a1a22", primary: "#ffffff", secondary: "#2e5a4a", accent: "#37c8d9", s1: ["ファランクス突撃", 294, "earth"], d1: "多層障壁をまとって敵1体に近距離から突撃する。20%の確率で相手を麻痺状態にする。", s2: ["十文字の鉄壁", 0, "metal"], d2: "味方全体のHPを110回復する。", ab: ["鉄壁の守り", "全体攻撃を一身に受け、被ダメが20%減り、状態異常にならない。第一高校の連携：自分以外の魔法科高校の劣等生の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "鉄壁の十文字", classId: "fighter", elementId: "earth", subElementId: "metal", hp: 280, atk: 47, spd: 38, form: "humanoid", species: "mkkatsuto", skin: "#ffe3d0", hair: "#1a1a22", primary: "#ffffff", secondary: "#2e5a4a", accent: "#37c8d9", s1: ["ファランクス突撃", 294, "earth"], d1: "多層障壁をまとって敵1体に近距離から突撃する。20%の確率で相手を麻痺状態にする。", s2: ["十文字の鉄壁", 0, "metal"], d2: "味方全体のHPを110回復する。", ab: ["鉄壁の守り", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。第一高校の連携：自分以外の魔法科高校の劣等生の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B151_5_NAMES = ["七草香澄", "さえぐさかすみ", "サエグサカスミ", "香澄", "かすみ", "Kasumi Saegusa"];
 export function b151_5Card(name: string): GeneratedCard {
