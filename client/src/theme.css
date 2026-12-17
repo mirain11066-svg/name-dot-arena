@@ -8711,3 +8711,11 @@ html, body {
 img { -webkit-user-drag: none; user-select: none; }
 button { touch-action: manipulation; }
 :where(button:disabled) { cursor: not-allowed; }
+
+/* nda-polish-2017-focus: PCキーボード操作で今どこを選んでいるか
+   分からない違和感を除去。ボタン類のフォーカスを金色リングに統一
+   （ダイヤル等の個別指定が優先される弱い指定）。 */
+:where(button, a, [role="button"], select):focus-visible {
+  outline: 3px solid #f4c92f;
+  outline-offset: 2px;
+}
