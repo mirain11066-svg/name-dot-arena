@@ -195,6 +195,15 @@ export const PASSWORD_DEFS: PasswordDef[] = [
     limitedCard: false,
     cpMax: true,
   },
+  {
+    // Release celebration passcode (player request 2026-12-18):
+    // 「リリースサンクス」でCP5000 (nda-release-thanks-v1).
+    id: "release-thanks",
+    words: ["りりーすさんくす"],
+    rewardLabel: "CP5000",
+    cp: 5000,
+    limitedCard: false,
+  },
 ];
 
 // Names that name summoning (and code summoning) must never
