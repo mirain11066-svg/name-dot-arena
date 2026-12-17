@@ -10302,101 +10302,53 @@ h1, h2, h3 {
 @media (max-height: 700px) and (min-width: 720px) {
   .deck-sortie-panel .deck-sortie-row { max-width: min(430px, 62dvh) !important; }
 }
+/* nda-skill-efficacy-v1 (2026-12-18): 技の効き具合を
+   カード詳細の技のところに表示。とても効く/効く/
+   効かない/全く効かないの4段階ラベル＋対象属性。 */
+.nda-skill-efficacy-v1 {
+  margin: 2px 0 12px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(6, 10, 24, 0.55);
+  border: 1px solid rgba(244, 201, 47, 0.45);
+  display: grid;
+  gap: 5px;
+}
+.nda-skill-efficacy-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.nda-skill-efficacy-label {
+  flex: none;
+  min-width: 86px;
+  text-align: center;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(0, 0, 0, 0.65);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 900;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 2px 0 rgba(0, 0, 0, 0.45);
+}
+.nda-skill-efficacy-label--great { background: linear-gradient(180deg, #ffb03a, #e8490f); }
+.nda-skill-efficacy-label--good { background: linear-gradient(180deg, #7ed957, #2e8b2e); }
+.nda-skill-efficacy-label--bad { background: linear-gradient(180deg, #6f87b8, #3d4f7a); }
+.nda-skill-efficacy-label--none { background: linear-gradient(180deg, #5a4a7a, #2c2145); }
+.nda-skill-efficacy-targets { color: #fff6dd; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.8); }
 
-/* nda-collection-detail-balance-v2 (2026-12-18 ユーザー
-   「コレクションのバランスが悪い」): 見出し帯が画面幅いっぱいに
-   伸びて上部バーに被り、カード小・詳細パネルだけ巨大で中身が
-   切れ、前へ/次へ/閉じるが下のコレクションに重なって見えた。
-   見出しは中央の適正幅に、カードと詳細は同じ高さ予算で並べ、
-   操作ボタンは2列に締めて一画面に収める。末尾固定。 */
-.collection-detail-overlay {
-  background: rgba(8, 10, 24, .78) !important;
-  backdrop-filter: blur(3px);
-  -webkit-backdrop-filter: blur(3px);
-  align-items: flex-start !important;
+/* nda-polish-efficacy-parchment-v1 (2026-12-18): 直前に追加された
+   技の効き具合表示が紺の暗い下地だったので、明るいファンタジー
+   ＋羊皮紙＋金に統一する。ラベルの4色はそのまま。末尾固定。 */
+.nda-skill-efficacy-v1 {
+  background: linear-gradient(180deg, rgba(255, 250, 230, .96), rgba(247, 234, 208, .96));
+  border: 1.5px solid #c9a44a;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), 0 2px 6px rgba(122, 88, 20, .18);
 }
-.collection-detail-scroll {
-  height: 100% !important;
-  max-height: 100% !important;
-  padding: 2px 10px 14px !important;
-  scrollbar-width: thin;
-}
-.collection-detail-scroll .detail-heading {
-  width: min(640px, 94%) !important;
-  height: 52px !important;
-  margin: 0 auto 10px !important;
-}
-.collection-detail-scroll .detail-layout {
-  gap: 18px !important;
-  align-items: flex-start !important;
-  justify-content: center !important;
-}
-.collection-detail-scroll .excite-btn {
-  min-height: 40px !important;
-  font-size: 13.5px !important;
-}
-.collection-detail-scroll .collection-detail-close {
-  bottom: 2px !important;
-}
-@media (min-width: 1024px) {
-  .collection-detail-scroll {
-    max-width: 1140px !important;
-    margin-inline: auto !important;
-  }
-  .collection-detail-scroll .detail-cardcol {
-    flex: none !important;
-    width: min(440px, 36vw, calc((100dvh - 348px) * 5 / 7)) !important;
-    min-width: 260px !important;
-    max-width: none !important;
-  }
-  .collection-detail-scroll .detail-cardcol .card-stage {
-    padding: 4px 4px 8px !important;
-  }
-  .collection-detail-scroll .detail-layout:has(> div:nth-child(2)) > div:last-child {
-    flex: 0 1 500px !important;
-    max-width: 500px !important;
-    min-width: 0 !important;
-  }
-  .collection-detail-scroll .detail-panel--dqw {
-    max-height: max(340px, calc(100dvh - 348px)) !important;
-    overflow-y: auto !important;
-    padding: 10px 20px 20px !important;
-    scrollbar-width: thin;
-  }
-  /* 前へ/次へ と操作メニューは中央の適正幅に。メニューの
-     ボタン行は2列に並べて縦を半分にし、閉じるは全幅。 */
-  .collection-detail-scroll > div:nth-of-type(3) {
-    max-width: 720px !important;
-    margin-top: 10px !important;
-  }
-  .collection-detail-scroll > div:last-of-type {
-    max-width: 720px !important;
-    display: grid !important;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px 8px;
-    margin-top: 6px !important;
-  }
-  .collection-detail-scroll > div:last-of-type > div { margin-top: 0 !important; }
-  .collection-detail-scroll > div:last-of-type > .excite-panel,
-  .collection-detail-scroll > div:last-of-type > .collection-detail-close {
-    grid-column: 1 / -1;
-  }
-  .collection-detail-scroll > div:last-of-type > .collection-detail-close {
-    margin-top: 0 !important;
-  }
-}
-@media (max-width: 1023px) {
-  .collection-detail-scroll .detail-cardcol {
-    width: min(420px, 88vw) !important;
-    max-width: min(420px, 88vw) !important;
-    margin-inline: auto !important;
-  }
-  .collection-detail-scroll .detail-panel--dqw {
-    padding: 10px 14px 20px !important;
-  }
-  .collection-detail-scroll .dqw-nameplate,
-  .collection-detail-scroll .dqw-epithet-row,
-  .collection-detail-scroll .dqw-chips { padding-inline: 8px !important; }
-  .collection-detail-scroll .dqw-tabs { padding-inline: 6px !important; }
-  .collection-detail-scroll .dqw-body { margin-inline: 6px !important; padding-inline: 12px !important; }
-}
+.nda-skill-efficacy-targets { color: #4a3200; text-shadow: none; }
