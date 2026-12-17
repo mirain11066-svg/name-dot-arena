@@ -9307,3 +9307,37 @@ button { touch-action: manipulation; }
   color: #ffd9c9;
   text-shadow: 0 2px 0 #6e1f08, 0 0 18px rgba(255, 120, 80, .95);
 }
+
+/* nda-dial-mawase-v1: ダイヤル画面のスクリーンセーバー風
+   ぼかし背景を消し、下部に迫真の「回せ！」だけを出す
+   (2026-12-17 ユーザー指示。末尾固定) */
+.gacha-dial-closeup {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.gacha-dial-mawase {
+  margin-top: 34px !important;
+  font-size: clamp(52px, 15vw, 92px) !important;
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: .08em;
+  color: #fff !important;
+  -webkit-text-stroke: 3px #b91c1c;
+  paint-order: stroke fill;
+  text-shadow:
+    0 4px 0 #7f1d1d, 0 8px 0 rgba(69,10,10,.55),
+    0 0 26px rgba(255,215,106,.95), 0 14px 30px rgba(60,36,0,.55) !important;
+  animation: nda-dial-mawase-pulse .62s ease-in-out infinite alternate;
+}
+.gacha-dial-mawase.gacha-dial-closeup-hint--reverse {
+  color: #fecaca !important;
+  -webkit-text-stroke-color: #991b1b;
+}
+@keyframes nda-dial-mawase-pulse {
+  from { transform: scale(1) rotate(-1.2deg); }
+  to { transform: scale(1.09) rotate(1.2deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gacha-dial-mawase { animation: none !important; }
+}

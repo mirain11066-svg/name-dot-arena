@@ -2158,7 +2158,7 @@ function SummonView({
               <span className="gacha-dial-big-hub font-dot" aria-hidden="true">？</span>
               <span className="gacha-dial-big-arrow font-dot" aria-hidden="true">↻</span>
             </div>
-            <span className={`gacha-dial-closeup-hint font-dot${dialReverse ? " gacha-dial-closeup-hint--reverse" : ""}`} aria-hidden="true">{dialReverse ? "反対だよ！時計回りに回してね" : dialProgress >= 0.75 ? "あと少し！" : dialProgress > 0.2 ? "そのまま回してね" : "円を描いて回してね"}</span>
+            <span className={`gacha-dial-closeup-hint gacha-dial-mawase font-dot${dialReverse ? " gacha-dial-closeup-hint--reverse" : ""}`} aria-hidden="true">回せ！</span>
             <button type="button" className="platinum-ticket-btn gacha-dial-closeup-back" onClick={ejectTicket}>取り出す</button>
           </div>
         ) : (
