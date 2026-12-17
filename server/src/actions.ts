@@ -7,6 +7,7 @@ import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import * as schema from "./schema";
 import {
 canonicalNameFor,
+defenseForCard,
 applySushiDesign,
 applyGenericMechanics,
 artPromptForCard,
@@ -83,6 +84,8 @@ const fighterSchema = z.object({
   rarity: z.enum(["normal", "rare", "sr", "super", "ultra", "legend", "sp", "splr"]),
   hp: z.number(),
   atk: z.number(),
+  // ぼうぎょ (2026-12-17): derived stat, see defenseForCard.
+  def: z.number().optional(),
   spd: z.number(),
   skill1Name: z.string(),
   skill1Power: z.number(),
@@ -1637,6 +1640,13 @@ function rowStrengthRarity(row: CardRow): StrengthRarity {
     species: fixed.appearance.species,
     hp: isFixed ? fixed.hp : remapStoredHp(row.hp, row.rarity),
     atk: row.atk,
+    def: defenseForCard({
+      name: row.name,
+      hp: isFixed ? fixed.hp : remapStoredHp(row.hp, row.rarity),
+      atk: row.atk, spd: row.spd, classId: row.classId,
+      elementId: elOf(row.elementId),
+      subElementId: isFixed ? fixed.subElementId : row.subElementId,
+    }),
     spd: row.spd,
     skill1Power: row.skill1Power,
     skill2Power: row.skill2Power,
@@ -1676,6 +1686,13 @@ async function toCard(ctx: Ctx, row: CardRow) {
     // definition HP and the rest are remapped into band.
     hp: isFixed ? fixed.hp : remapStoredHp(row.hp, row.rarity),
     atk: row.atk,
+    def: defenseForCard({
+      name: row.name,
+      hp: isFixed ? fixed.hp : remapStoredHp(row.hp, row.rarity),
+      atk: row.atk, spd: row.spd, classId: row.classId,
+      elementId: elOf(row.elementId),
+      subElementId: isFixed ? fixed.subElementId : row.subElementId,
+    }),
     spd: row.spd,
     skill1Name: sushi && !isFixed ? sushi.skill : row.skill1Name,
     skill1Power: row.skill1Power,
@@ -4196,6 +4213,7 @@ export const Actions = {
           // Enemy こうげき is capped at 40 too, however strong
           // the party scaling makes the foe.
           atk: enemyAtk,
+          def: defenseForCard({ name: gen.name, hp: enemyHp, atk: enemyAtk, spd: gen.spd, classId: gen.classId, elementId: gen.elementId, subElementId: gen.subElementId }),
           spd: gen.spd,
           skill1Name: gen.skill1Name,
           skill1Power: gen.skill1Power,

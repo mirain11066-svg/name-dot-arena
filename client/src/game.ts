@@ -15,15 +15,86 @@ export function skillDescOrFallback(desc: string | null | undefined, skillName: 
 export function abilityDescOrFallback(desc: string | null | undefined): string {
   return desc && desc.trim() ? desc : "攻撃後に追加で1ダメージを与える。";
 }
+// ぼうぎょ (2026-12-17): every card carries a ぼうぎょ stat.
+// It is derived deterministically from the card's own stats /
+// class / elements / name, so stored cards, fixed cards,
+// transform forms and online snapshots all agree without a
+// data migration. The server (card-core defenseForCard) uses
+// the identical formula and sends the same value as `def`.
+// Reference ぼうぎょ is 30: damage taken scales by
+// 60 / (30 + effective ぼうぎょ), where effective ぼうぎょ is
+// the base value times the ぼうぎょ stage multiplier
+// (-3..+3). Former 被ダメアップ/ダウン effects are all
+// expressed as ぼうぎょ rising/falling (see normalizeDescText).
+export function defenseOf(c: {
+  name: string; hp: number; atk: number; spd: number;
+  classId?: string; elementId?: string; subElementId?: string | null;
+}): number {
+  const classBonus: Record<string, number> = {
+    knight: 8, golem: 8, fighter: 5, dragoon: 5, robot: 5,
+    swordsman: 3, monster: 3, hero: 2, priest: 1, trainer: 0,
+    ranger: -2, alchemist: -2, mage: -3, assassin: -4,
+  };
+  const elemBonus: Record<string, number> = {
+    metal: 4, earth: 3, dragon: 2, ice: 1, lovely: -1, wind: -2,
+  };
+  const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+  let h = 0x811c9dc5;
+  for (let i = 0; i < c.name.length; i++) {
+    h ^= c.name.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  const vary = ((h >>> 0) % 7) - 3;
+  const def =
+    26 +
+    (classBonus[c.classId ?? ""] ?? 0) +
+    (elemBonus[c.elementId ?? ""] ?? 0) +
+    Math.round((elemBonus[c.subElementId ?? ""] ?? 0) / 2) +
+    clamp(Math.round((c.hp - 950) / 150), -3, 6) +
+    clamp(Math.round((35 - c.spd) / 8), -3, 3) +
+    clamp(Math.round((35 - c.atk) / 10), -2, 2) +
+    vary;
+  return clamp(def, 15, 48);
+}
+
 export function normalizeDescText(t: string | null | undefined): string {
   if (!t) return "";
   return t
+    .replaceAll("％", "%")
     .replaceAll("ダメージアップ", "与ダメ")
     .replaceAll("与えるダメージ", "与ダメ")
     .replaceAll("段階アップしている", "段階上がっている")
     .replaceAll("段階上がる", "段階アップする")
     .replaceAll("段階下げる", "段階ダウンさせる")
-    .replaceAll("受けるダメージ", "被ダメ")
+    // ぼうぎょ統一 (2026-12-17): old 被ダメアップ/ダウン
+    // wording (stored cards included) reads as ぼうぎょ
+    // rising/falling everywhere, detection included.
+    .replaceAll("被ダメ時", "ダメージを受けた時")
+    .replace(/相手の被ダメージ軽減を無視/g, "相手のぼうぎょを無視")
+    .replace(/被ダメージ軽減/g, "ぼうぎょ")
+    .replace(/被ダメを(\d+(?:\.\d+)?)%軽減(?:する)?/g, "ぼうぎょが上がって受けるダメージを$1%減らす")
+    .replace(/被ダメが(\d+(?:\.\d+)?)%軽減(?:される|する)?/g, "ぼうぎょが上がって受けるダメージが$1%減る")
+    .replace(/被ダメ(\d+(?:\.\d+)?)%軽減/g, "ぼうぎょが上がって受けるダメージ$1%減")
+    .replace(/被ダメが(\d+(?:\.\d+)?)%ダウンし/g, "ぼうぎょが上がって受けるダメージが$1%減り")
+    .replace(/被ダメが(\d+(?:\.\d+)?)%アップし/g, "ぼうぎょが下がって受けるダメージが$1%増え")
+    .replace(/被ダメが(\d+(?:\.\d+)?)%ダウン(?:する)?/g, "ぼうぎょが上がって受けるダメージが$1%減る")
+    .replace(/被ダメが(\d+(?:\.\d+)?)%アップ(?:する)?/g, "ぼうぎょが下がって受けるダメージが$1%増える")
+    .replace(/被ダメを(\d+(?:\.\d+)?)%減/g, "ぼうぎょが上がって受けるダメージを$1%減")
+    .replace(/被ダメが(\d+(?:\.\d+)?)%減/g, "ぼうぎょが上がって受けるダメージが$1%減")
+    .replace(/被ダメ(\d+(?:\.\d+)?)%減/g, "ぼうぎょが上がって受けるダメージ$1%減")
+    .replace(/被ダメが(\d+(?:\.\d+)?)%少なく/g, "ぼうぎょが上がって受けるダメージが$1%少なく")
+    .replace(/被ダメが(\d+(?:\.\d+)?)%ずつアップしていく/g, "ぼうぎょが下がって受けるダメージが$1%ずつ増えていく")
+    .replace(/被ダメが(\d+(?:\.\d+)?)%ずつアップ(?:する)?/g, "ぼうぎょが下がって受けるダメージが$1%ずつ増える")
+    .replace(/被ダメが半減(?:する)?/g, "ぼうぎょが大きく上がって受けるダメージが半減")
+    .replace(/被ダメを半減(?:する)?/g, "ぼうぎょが大きく上がって受けるダメージを半減")
+    .replace(/被ダメ半減/g, "ぼうぎょアップで受けるダメージ半減")
+    .replace(/被ダメが(\d+(?:\.\d+)?)倍/g, "ぼうぎょが下がって受けるダメージが$1倍")
+    .replace(/被ダメ(\d+(?:\.\d+)?)倍/g, "ぼうぎょダウンで受けるダメージ$1倍")
+    .replace(/被ダメが減/g, "ぼうぎょが上がって受けるダメージが減")
+    .replace(/被ダメを減/g, "ぼうぎょが上がって受けるダメージを減")
+    .replace(/被ダメが増/g, "ぼうぎょが下がって受けるダメージが増")
+    .replace(/被ダメ増/g, "ぼうぎょダウン")
+    .replaceAll("被ダメ", "受けるダメージ")
     .replace(/固定(\d+)ダメージ/g, "$1ダメージ")
     .replaceAll("固定ダメージ", "ダメージ")
     .replaceAll("上昇", "アップ")
@@ -9956,7 +10027,7 @@ export function gear5LuffyForm(f: Fighter): Fighter {
     skill2Desc: "巨大化した拳を叩き込み、敵1体を近距離から打ち砕く。使うと自分のすばやさが1段階下がる。",
     skill2Element: "battle",
     abilityName: "ニカ",
-    abilityDesc: "変身したとき、こうげきが1段階上がり、すばやさが1段階上がる。被ダメを20%軽減する。",
+    abilityDesc: "変身したとき、こうげきが1段階上がり、すばやさが1段階上がる。ぼうぎょが上がって受けるダメージを20%減らす。",
     subElementId: "brave",
     appearance: { ...f.appearance, species: "luffy-gear5" },
   };
@@ -10131,7 +10202,7 @@ export function chochoButterflyForm(f: Fighter): Fighter {
     skill2Desc: "巨大な蝶のチャクラを遠距離から敵全体に爆発させる。使った後は2ターン使えない。",
     skill2Element: "brave",
     abilityName: "蝶のチャクラ",
-    abilityDesc: "変身時にこうげきが1段階上昇し、変身中は被ダメが20%軽減される。",
+    abilityDesc: "変身時にこうげきが1段階上昇し、変身中はぼうぎょが上がって受けるダメージが20%減る。",
     appearance: { ...f.appearance, species: "chocho-butterfly" },
   };
 }
@@ -10236,7 +10307,7 @@ skill1Desc: "神速で踏み込み、近距離から相手1体を打ち抜く。
 skill1Element: "ice",
 skill2Name: "鏡山",
 skill2Power: 0,
-skill2Desc: "氷の鏡山を築き、味方全員の被ダメを1ターン30%軽減する。使った後は2ターン使えない。",
+skill2Desc: "氷の鏡山を築き、味方全員の受けるダメージを1ターン30%軽減する。使った後は2ターン使えない。",
 skill2Element: "ice",
 abilityName: "大口真神の加護",
 abilityDesc: "変身中、自分の与えるダメージが20%上昇し、受けるダメージが15%軽減される。",
@@ -10866,7 +10937,7 @@ export function orgiaAigisForm(f: Fighter): Fighter {
     skill2Desc: "ミサイルを敵全体へ遠距離から撃ち込む。",
     skill2Element: "metal",
     abilityName: "オルギアモード",
-    abilityDesc: "変身したとき、こうげきが2段階上がる。ただし、被ダメが1.2倍になる。",
+    abilityDesc: "変身したとき、こうげきが2段階上がる。ただし、ぼうぎょが下がって受けるダメージが1.2倍になる。",
     subElementId: "battle",
     appearance: { ...f.appearance, species: "aigis-orgia" },
   };
@@ -11847,7 +11918,7 @@ export const DAI_KINOKO: ItemEffectDef = {
 export const LEGEND_PLATE: ItemEffectDef = {
   kind: "legendPlate",
   label: "万能の抜群",
-  desc: "アルセウスに使うと、その攻撃はタイプに関係なく必ず効果ばつぐんになる。代わりに被ダメが2倍になる。",
+  desc: "アルセウスに使うと、その攻撃はタイプに関係なく必ず効果ばつぐんになる。代わりにぼうぎょが下がって受けるダメージが2倍になる。",
   cpuName: "レジェンドプレート",
   cpuEpithet: "星の刻印の石板",
 };
@@ -11855,7 +11926,7 @@ export const LEGEND_PLATE: ItemEffectDef = {
 export const EVIOLITE: ItemEffectDef = {
   kind: "eviolite",
   label: "ダメージ30%軽減",
-  desc: "まだ進化できるポケモンに使うと、そのポケモンが被ダメが30%少なくなる。メガシンカしかできないポケモンには使えない。",
+  desc: "まだ進化できるポケモンに使うと、そのポケモンがぼうぎょが上がって受けるダメージが30%少なくなる。メガシンカしかできないポケモンには使えない。",
   cpuName: "しんかのきせき",
   cpuEpithet: "進化の雫石",
 };
@@ -12183,7 +12254,7 @@ export function eeveeGigantamaxForm(f: Fighter): Fighter {
 // applyItemEffect); remaining HP carries over, cannot
 // revert. いねむりポケモン, ノーン・リーフ,
 // こうげき42, すばやさ18. Ability あついしぼう:
-// ファイア・アイス被ダメ30%軽減.
+// ファイア・アイスぼうぎょが上がって受けるダメージ30%減.
 // キョダイサイセイ（近・単・リーフ, 260, 命中時
 // 最大HP10%回復）; ダイアタック（近・全体・ノーン,
 // 140, CT2, ねむけ30%).
@@ -12208,7 +12279,7 @@ export function snorlaxGigantamaxForm(f: Fighter): Fighter {
     skill2Desc: "巨大な体で近距離の敵全体へ体当たりする。命中した相手に30%の確率でねむけ状態にする。使った後は2ターン使えない。",
     skill2Element: "normal",
     abilityName: "あついしぼう",
-    abilityDesc: "ファイア・アイスの攻撃の被ダメが30%軽減される。",
+    abilityDesc: "ファイア・アイスの攻撃のぼうぎょが上がって受けるダメージが30%減る。",
     appearance: { ...f.appearance, species: "snorlax-gigantamax" },
   };
 }
@@ -12244,7 +12315,7 @@ export function garbodorGigantamaxForm(f: Fighter): Fighter {
     skill2Desc: "酸の雨を遠距離から敵全体へ降らせる。命中した相手のこうげきを30%の確率で1段階低下させる。使った後は2ターン使えない。",
     skill2Element: "creepy",
     abilityName: "くだけるよろい",
-    abilityDesc: "攻撃を受けるたび、すばやさが1段階上昇し、被ダメが3%ずつアップしていく。",
+    abilityDesc: "攻撃を受けるたび、すばやさが1段階上昇し、ぼうぎょが下がって受けるダメージが3%ずつ増えていく。",
     appearance: { ...f.appearance, species: "garbodor-gigantamax" },
   };
 }
@@ -12431,7 +12502,7 @@ export function corviknightGigantamaxForm(f: Fighter): Fighter {
 // once per battle (battle.tsx applyItemEffect); remaining
 // HP carries over, cannot revert. ななつぼしポケモン,
 // サイコ・リーフ, こうげき37, すばやさ38. Ability
-// テレパシー: 味方攻撃を受けない、サイコ被ダメ30%軽減.
+// テレパシー: 味方攻撃を受けない、サイコぼうぎょが上がって受けるダメージ30%減.
 // キョダイテンドウ（遠・単・サイコ, 250, 幻30%);
 // ダイサイコ（遠・全体・サイコ, 130, CT2, こうげき-1
 // 30%).
@@ -12456,7 +12527,7 @@ export function orbeetleGigantamaxForm(f: Fighter): Fighter {
     skill2Desc: "サイコエネルギーを遠距離から敵全体へ放つ。命中した相手のこうげきを30%の確率で1段階低下させる。使った後は2ターン使えない。",
     skill2Element: "psycho",
     abilityName: "テレパシー",
-    abilityDesc: "味方の攻撃を受けない。サイコの攻撃を受けた時、被ダメを30%軽減する。",
+    abilityDesc: "味方の攻撃を受けない。サイコの攻撃を受けた時、ぼうぎょが上がって受けるダメージを30%減らす。",
     appearance: { ...f.appearance, species: "orbeetle-gigantamax" },
   };
 }
@@ -12636,7 +12707,7 @@ export function toxtricityGigantamaxForm(f: Fighter): Fighter {
     skill2Desc: "巨大な雷を遠距離から敵全体へ落とす。命中した相手のすばやさを30%の確率で1段階低下させる。使った後は2ターン使えない。",
     skill2Element: "thunder",
     abilityName: "パンクロック",
-    abilityDesc: "音のわざの与ダメが20%アップする。音の攻撃を受けた時、被ダメを30%軽減する。",
+    abilityDesc: "音のわざの与ダメが20%アップする。音の攻撃を受けた時、ぼうぎょが上がって受けるダメージを30%減らす。",
     appearance: { ...f.appearance, species: "toxtricity-gigantamax" },
   };
 }
@@ -12817,7 +12888,7 @@ export function urshifuRapidGigantamaxForm(f: Fighter): Fighter {
     skill2Desc: "巨大な水流で遠距離から敵全体を押し流す。命中した相手のすばやさを30%の確率で1段階低下させる。使った後は2ターン使えない。",
     skill2Element: "water",
     abilityName: "ふかしのこぶし",
-    abilityDesc: "相手の被ダメージ軽減を無視して攻撃する。",
+    abilityDesc: "相手のぼうぎょを無視して攻撃する。",
     appearance: { ...f.appearance, species: "urshifu-rapid-gigantamax" },
   };
 }
@@ -12847,7 +12918,7 @@ export function urshifuSingleGigantamaxForm(f: Fighter): Fighter {
     skill2Desc: "悪のエネルギーを遠距離から敵全体へ放つ。命中した相手に30%の確率で恐怖状態にする。使った後は2ターン使えない。",
     skill2Element: "dark",
     abilityName: "ふかしのこぶし",
-    abilityDesc: "相手の被ダメージ軽減を無視して攻撃する。",
+    abilityDesc: "相手のぼうぎょを無視して攻撃する。",
     appearance: { ...f.appearance, species: "urshifu-single-gigantamax" },
   };
 }
@@ -13000,7 +13071,7 @@ export function megaVenusaurFighter(base: Fighter): Fighter {
     skill2Desc: "ヘドロの爆弾を撃ち込む遠距離攻撃。30%の確率で相手を毒状態にする。",
     skill2Element: "creepy",
     abilityName: "あついしぼう",
-    abilityDesc: "ファイアとアイスの技から被ダメが20%少なくなる。",
+    abilityDesc: "ファイアとアイスの技からぼうぎょが上がって受けるダメージが20%少なくなる。",
     appearance: { ...base.appearance, species: "megavenusaur", form: "beast" },
   };
 }
@@ -13457,7 +13528,7 @@ export function megaChesnaughtFighter(base: Fighter): Fighter {
     skill2Desc: "相手の体力を吸い取る近距離パンチ。与えたダメージの1/2だけ、自分のHPが回復する。",
     skill2Element: "battle",
     abilityName: "ぼうだん",
-    abilityDesc: "遠距離のわざで被ダメを35%軽減する。",
+    abilityDesc: "遠距離のわざでぼうぎょが上がって受けるダメージを35%減らす。",
     appearance: { ...base.appearance, species: "megachesnaught", form: "beast" },
   };
 }
@@ -13649,7 +13720,7 @@ export function megaGolisopodFighter(base: Fighter): Fighter {
     skill2Desc: "敵1体に噛みつく近距離攻撃。与えたダメージの1/2だけHPを回復する。",
     skill2Element: "creepy",
     abilityName: "かたいこうら",
-    abilityDesc: "被ダメを20%軽減する。",
+    abilityDesc: "ぼうぎょが上がって受けるダメージを20%減らす。",
     appearance: { ...base.appearance, species: "megagolisopod", form: "beast" },
   };
 }
@@ -14084,7 +14155,7 @@ export function yoshitsuneUltimateFighter(base: Fighter): Fighter {
     skill2Desc: "赤だ。の一撃で敵1体を近距離から斬る。",
     skill2Element: "battle",
     abilityName: "最凶の鬼武者",
-    abilityDesc: "自分のわざは、相手のアビリティの効果を無視する。被ダメを20%軽減する。第3の技「伝説の弓射」も持つ。",
+    abilityDesc: "自分のわざは、相手のアビリティの効果を無視する。ぼうぎょが上がって受けるダメージを20%減らす。第3の技「伝説の弓射」も持つ。",
     appearance: { ...base.appearance, species: "yoshitsune-ultimate", form: "humanoid" },
   };
 }
@@ -14115,7 +14186,7 @@ export function megaZygardeFighter(base: Fighter): Fighter {
     skill2Desc: "大地の波動で敵全体を攻撃する近距離攻撃。30%で相手のすばやさが1段階下がる。",
     skill2Element: "earth",
     abilityName: "かんぜんたいせい",
-    abilityDesc: "被ダメが20%少なくなる。",
+    abilityDesc: "ぼうぎょが上がって受けるダメージが20%少なくなる。",
     appearance: { ...base.appearance, species: "megazygarde", form: "serpent" },
   };
 }
@@ -14177,7 +14248,7 @@ export function megaSlowbroFighter(base: Fighter): Fighter {
     skill2Desc: "不思議な念力で遠距離から攻撃する。30%の確率で相手を混乱状態にする。",
     skill2Element: "psycho",
     abilityName: "シェルアーマー",
-    abilityDesc: "被ダメを20%軽減する。",
+    abilityDesc: "ぼうぎょが上がって受けるダメージを20%減らす。",
     appearance: { ...base.appearance, species: "megaslowbro", form: "beast" },
   };
 }
@@ -14616,7 +14687,7 @@ export function megaAggronFighter(base: Fighter): Fighter {
     skill2Desc: "地面を揺らして敵全体を攻撃する近距離攻撃。",
     skill2Element: "earth",
     abilityName: "フィルター",
-    abilityDesc: "弱点タイプのわざから被ダメを、20%軽減する。",
+    abilityDesc: "弱点タイプのわざから受けるダメージを、20%軽減する。",
     appearance: { ...base.appearance, species: "megaaggron", form: "beast" },
   };
 }
@@ -15032,7 +15103,7 @@ export function megaRayquazaFighter(base: Fighter): Fighter {
     skill2Desc: "鋭い爪で敵1体を切り裂く近距離攻撃。",
     skill2Element: "dragon",
     abilityName: "デルタストリーム",
-    abilityDesc: "メガシンカした時から、場にいる間ずっと「乱気流」状態になる。乱気流の間は、ウィンドタイプのカードが、弱点のわざから被ダメが等倍になる。",
+    abilityDesc: "メガシンカした時から、場にいる間ずっと「乱気流」状態になる。乱気流の間は、ウィンドタイプのカードが、弱点のわざから受けるダメージが等倍になる。",
     appearance: { ...base.appearance, species: "megarayquaza", form: "beast" },
   };
 }
@@ -15201,7 +15272,7 @@ export function megaLucarioZFighter(base: Fighter): Fighter {
     skill2Desc: "電撃の拳で敵1体を殴る近距離攻撃。30%で相手を「麻痺」状態にする。",
     skill2Element: "thunder",
     abilityName: "はどうのぼうご",
-    abilityDesc: "近距離のわざで被ダメを30%軽減する。",
+    abilityDesc: "近距離のわざでぼうぎょが上がって受けるダメージを30%減らす。",
     appearance: { ...base.appearance, species: "megalucarioz", form: "beast" },
   };
 }
@@ -15230,7 +15301,7 @@ export function megaAbomasnowFighter(base: Fighter): Fighter {
     skill2Desc: "吹雪で敵全体を攻撃する遠距離攻撃。20%で相手を「凍結」状態にする。",
     skill2Element: "ice",
     abilityName: "ゆきふらし",
-    abilityDesc: "メガシンカした時から、場にいる間ずっと「雪」状態になる。雪の間は、アイス属性のカードが被ダメが20%軽減され、アイスのわざが必ず命中する。",
+    abilityDesc: "メガシンカした時から、場にいる間ずっと「雪」状態になる。雪の間は、アイス属性のカードがぼうぎょが上がって受けるダメージが20%減るされ、アイスのわざが必ず命中する。",
     appearance: { ...base.appearance, species: "megaabomasnow", form: "beast" },
   };
 }
@@ -15289,7 +15360,7 @@ export function megaFroslassFighter(base: Fighter): Fighter {
     skill2Desc: "姿を消して敵1体に突進する近距離攻撃。相手の「結界」を無視して当たる。",
     skill2Element: "horror",
     abilityName: "ゆきふらし",
-    abilityDesc: "メガシンカした時から5ターンの間、「雪」状態になる。雪の間は、アイス属性のカードが被ダメが20%軽減され、アイスのわざが必ず命中する。",
+    abilityDesc: "メガシンカした時から5ターンの間、「雪」状態になる。雪の間は、アイス属性のカードがぼうぎょが上がって受けるダメージが20%減るされ、アイスのわざが必ず命中する。",
     appearance: { ...base.appearance, species: "megafroslass", form: "beast" },
   };
 }
