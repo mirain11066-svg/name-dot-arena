@@ -11024,3 +11024,57 @@ input[type="checkbox"], input[type="radio"], input[type="range"], progress { acc
   }
   .gacha-qr-switch-label { font-size: 9.5px; }
 }
+
+/* nda-gacha-name-transparent-v2 (2026-12-18 ユーザー指摘
+   「透明になってない、初期でも透明。モンスター、アイテムの
+   文字の位置が変。PC版ガチャをもう少し左に」):
+   .summon-screen input（詳細度0,1,1）の羊皮紙背景が
+   .platinum-ticket-name（0,1,0）の透明指定に勝っていた。
+   input.platinum-ticket-name まで詳細度を上げ、初期・
+   フォーカス・エラー・自動入力すべて完全透明（破線の下線
+   だけ）にする。ラベル文字はプレート中央へ。PCは機体を
+   少し左（バトルUIのXあたり）へ。末尾固定。 */
+.summon-screen input.platinum-ticket-name,
+.summon-screen input.platinum-ticket-name:focus,
+.summon-screen .platinum-ticket--error input.platinum-ticket-name {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  background: transparent !important;
+  background-image: none !important;
+  background-color: transparent !important;
+  border: none !important;
+  border-bottom: 2.5px dashed rgba(122,88,20,.60) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+.summon-screen input.platinum-ticket-name:focus {
+  border-bottom: 2.5px solid rgba(184,134,11,.95) !important;
+  box-shadow: 0 10px 14px -12px rgba(184,134,11,.9) !important;
+}
+.summon-screen input.platinum-ticket-name:-webkit-autofill,
+.summon-screen input.platinum-ticket-name:-webkit-autofill:hover,
+.summon-screen input.platinum-ticket-name:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px transparent inset !important;
+  box-shadow: 0 0 0 1000px transparent inset !important;
+  transition: background-color 9999s ease-in-out 0s;
+}
+.gacha-dropzone .gacha-tier-label {
+  left: 50% !important;
+  transform: translateX(calc(-50% + .09em)) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  line-height: 1 !important;
+  padding: 0 !important;
+  letter-spacing: .18em !important;
+  text-indent: 0 !important;
+}
+@media (min-width: 1024px) {
+  .summon-screen--gacha-only .gacha-2tier {
+    left: 43% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+  }
+}
