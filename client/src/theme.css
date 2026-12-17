@@ -8950,3 +8950,30 @@ html, body {
   }
   .rivals-nav-icon { width: 30px !important; height: 30px !important; object-fit: contain !important; }
 }
+
+/* nda-no-pass-wide-center-v1 (2026-12-17): 何もしない撤廃で
+   空いた分＋コマンド圧縮で、スマホの真ん中（敵味方の間の
+   矢印バンド）を広く取る。カード列は横いっぱいに均等配置。 */
+@media (max-width: 767px) {
+  .battle-arena { padding-left: 2px !important; padding-right: 2px !important; }
+  .battle-arena .foe-row,
+  .battle-arena .ally-row {
+    width: 100%;
+    justify-content: space-evenly;
+    gap: 4px !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+  .battle-arena .fighter-card-box { width: min(100%, 31.5vw, 19dvh) !important; }
+  .battle-arena .battle-mid { flex: 1 1 auto; min-height: 20dvh; }
+  .battle-arena .command-deck {
+    min-height: 0 !important;
+    max-height: 30dvh;
+    margin-top: 4px !important;
+    padding: 8px !important;
+  }
+  .battle-arena .command-deck .battle-skill-btn { min-height: 50px !important; }
+  .surrender-btn {
+    top: calc(var(--shell-top, 0px) + 86px + min(44.1vw, 26.6dvh)) !important;
+  }
+}

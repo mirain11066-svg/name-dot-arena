@@ -1570,18 +1570,6 @@ function BattleTutorial({
     if (nextAlly) scrollTo(moveRef);
   };
 
-  const chooseNothing = () => {
-    if (!current || resolving) return;
-    const next = {
-      ...choices,
-      [current.key]: { skillIndex: null, targetKey: null },
-    };
-    setChoices(next);
-    setPendingSkill(null);
-    const nextAlly = livingAllies.find((u) => !next[u.key]);
-    setCurrentKey(nextAlly?.key ?? null);
-    if (nextAlly) scrollTo(moveRef);
-  };
 
   const redoChoices = () => {
     if (resolving) return;
@@ -2009,15 +1997,6 @@ function BattleTutorial({
                       );
                     })}
                   </div>
-                  <button
-                    type="button"
-                    onClick={chooseNothing}
-                    aria-label={`${current.name}は何もしない`}
-                    className="font-dot mt-2.5 min-h-[44px] w-full rounded-xl text-[13.5px] text-[#6b5a35]"
-                    style={{ background: "rgba(255,253,244,0.92)", border: "1px solid #b98d2f" }}
-                  >
-                    何もしない（本番にもあるよ）
-                  </button>
                 </div>
               )}
 
