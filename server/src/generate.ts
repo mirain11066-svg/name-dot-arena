@@ -21,7 +21,7 @@ FLAAFFY_NAMES, FORRETRESS_NAMES, FURRET_NAMES, GCORSOLA_NAMES, GIRAFARIG_NAMES, 
 GLISCOR_NAMES, GRANBULL_NAMES, GSLOWKING_NAMES, HERACROSS_NAMES, HITMONTOP_NAMES,
 HONCHKROW_NAMES, HOOH_NAMES, HOOTHOOT_NAMES, HOPPIP_NAMES, HOUNDOOM_NAMES, HOUNDOUR_NAMES,
 HQWILFISH_NAMES, HSNEASEL_NAMES, IGGLYBUFF_NAMES, IVYSAUR_NAMES, JUMPLUFF_NAMES, KINGDRA_NAMES,
-LANTURN_NAMES, LARVITAR_NAMES, LEDIAN_NAMES, LEDYBA_NAMES, LUGIA_NAMES, MAGBY_NAMES,
+LANTURN_NAMES, LARVITAR_NAMES, LEDIAN_NAMES, LEDYBA_NAMES, LUGIA_NAMES, KANARI_NAMES, MAGBY_NAMES,
 MAGCARGO_NAMES, MAMOSWINE_NAMES, MANTINE_NAMES, MAREEP_NAMES, MARILL_NAMES, MEGANIUM_NAMES,
 MILTANK_NAMES, MISDREAVUS_NAMES, MISMAGIUS_NAMES, MURKROW_NAMES, NATU_NAMES, NOCTOWL_NAMES,
 OCTILLERY_NAMES, OVERQWIL_NAMES, PHANPY_NAMES, PICHU_NAMES, PILOSWINE_NAMES, PINECO_NAMES,
@@ -62,7 +62,7 @@ weavileCard, wyrdeerCard
 } from "./cards/pokemon-4";
 import {
 GONAISHIN_NAMES, MATEO_NAMES, blisseyCard, celebiCard, elekidCard, enteiCard,
-gonaishinCard, hitmontopCard, hoohCard, larvitarCard, lugiaCard, magbyCard, mateoCard,
+gonaishinCard, hitmontopCard, hoohCard, kanariCard, larvitarCard, lugiaCard, magbyCard, mateoCard,
 miltankCard, pupitarCard, raikouCard, smeargleCard, smoochumCard, suicuneCard, tyranitarCard,
 tyrogueCard
 } from "./cards/pokemon-5";
@@ -4595,6 +4595,8 @@ function generateFromNameInner(rawName) {
     return tyranitarCard(name);
   if (LUGIA_NAMES.includes(name))
     return lugiaCard(name);
+  if (KANARI_NAMES.includes(name))
+    return kanariCard(name);
   if (HOOH_NAMES.includes(name))
     return hoohCard(name);
   if (CELEBI_NAMES.includes(name))
@@ -6714,6 +6716,8 @@ function remapHpForBalance(card) {
     return { ...card, hp: 2700 };
   if (species === "lugia")
     return { ...card, hp: 1050 };
+  if (species === "kanari")
+    return { ...card, hp: 880 };
   if (species === "luida")
     return { ...card, hp: 880 };
   if (species === "poporo")

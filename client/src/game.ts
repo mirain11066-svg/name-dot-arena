@@ -6322,6 +6322,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "law-awakened" && skillName === "R・ROOM") return 3;
   if (species === "lugia" && skillName === "エアロブラスト") return 1;
   if (species === "lugia" && skillName === "ぼうふう") return 3;
+  if (species === "kanari" && skillName === "ほうでん") return 1;
   if (species === "luida" && skillName === "酒場の応援") return 2;
   if (species === "poporo" && skillName === "お守りの力") return 1;
   if (species === "fuura" && skillName === "ピオリム") return 2;
@@ -9117,6 +9118,7 @@ export function skillScopeMarkFor(skillName: string, species?: string): "単" | 
   if (species === "luida" && skillName === "酒場の応援") return "全";
   if (species === "fuura" && (skillName === "バギクロス" || skillName === "ピオリム")) return "全";
   if (species === "megaraichuy" && skillName === "ほうでん") return "全";
+  if (species === "kanari" && skillName === "ほうでん") return "全";
   if (species === "megavictreebel" && skillName === "ヘドロウェーブ") return "全";
   if (species === "megaglalie" && skillName === "ふぶき") return "全";
   if (species === "megameowstic" && skillName === "みわくのボイス") return "全";
@@ -9260,6 +9262,8 @@ export const SKILL_RUBY: Record<string, string> = {
   "お守りの力": "おまもりのちから",
   // フウラ (player spec 2026-12-17): reading as ruby.
   "風の精霊": "かぜのせいれい",
+  // カナリィ (player spec 2026-12-17): reading as ruby.
+  "生配信": "なまはいしん",
   // ロビン's 十二輪咲き reads ドーセフルール (player
   // spec 2026-12-09).
   "十二輪咲き": "ドーセフルール",

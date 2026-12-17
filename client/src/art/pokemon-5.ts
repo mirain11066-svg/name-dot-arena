@@ -18,6 +18,7 @@ import larvitarArt from "../assets/larvitar-art.webp";
 import pupitarArt from "../assets/pupitar-art.webp";
 import tyranitarArt from "../assets/tyranitar-art.webp";
 import lugiaArt from "../assets/lugia-art.webp";
+import kanariArt from "../assets/kanari-art.webp";
 import hoohArt from "../assets/hooh-art.webp";
 import celebiArt from "../assets/celebi-art.webp";
 
@@ -39,6 +40,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   pupitar: { src: pupitarArt, objectPosition: "50% 50%" },
   tyranitar: { src: tyranitarArt, objectPosition: "50% 50%" },
   lugia: { src: lugiaArt, objectPosition: "50% 50%" },
+  kanari: { src: kanariArt, objectPosition: "50% 42%" },
   hooh: { src: hoohArt, objectPosition: "50% 50%" },
   celebi: { src: celebiArt, objectPosition: "50% 50%" },
 };

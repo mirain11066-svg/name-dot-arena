@@ -642,6 +642,54 @@ export function lugiaCard(name: string): GeneratedCard {
   };
 }
 
+// カナリィ (Canari) (fixed SR, player spec 2026-12-17):
+// 配信者, エレキ・ラブリー, HP880 (pinned), こうげき35,
+// すばやさ45. Ability 生配信（なまはいしん）: on hit 30%
+// own spd +1 stage (battle.tsx rider). でんじほう (遠・単・
+// エレキ, 240) 麻痺30%; ほうでん (遠・全体・エレキ, 120)
+// すばやさ-1 30% CT1 (game.ts species-keyed CT/scope,
+// battle.tsx riders). Art embedded-art/kanari-art.webp.
+export function kanariCard(name: string): GeneratedCard {
+  return {
+    name: "カナリィ",
+    epithet: "配信者",
+    classId: "trainer",
+    elementId: "thunder",
+    rarity: "sp",
+    hp: 880,
+    atk: 35,
+    intel: 38,
+    def: 30,
+    spd: 45,
+    skill1Name: "でんじほう",
+    skill1Power: 240,
+    skill1Desc: "シビルドンを繰り出し、電気の砲弾を遠距離から相手1体に放つ。命中した相手に30%の確率で麻痺を付与する。",
+    skill1Element: "thunder",
+    skill2Name: "ほうでん",
+    skill2Power: 120,
+    skill2Desc: "シビルドンを繰り出し、電気を放出して遠距離から相手全員を攻撃する。命中した相手のすばやさを30%の確率で1段階低下させる。使った後は1ターン使えない。",
+    skill2Element: "thunder",
+    abilityName: "生配信",
+    abilityDesc: "攻撃が命中した時、30%の確率で自身のすばやさを1段階上昇する。",
+    subElementId: "lovely",
+    appearance: {
+      species: "kanari",
+      form: "humanoid",
+      skin: "#c98a5e",
+      hairStyle: 0,
+      hair: "#b8e986",
+      primary: "#f6cf2e",
+      secondary: "#2e9be6",
+      accent: "#ff5f9e",
+      headgear: "none",
+      weapon: "none",
+      back: "none",
+      eye: "#7a6fd0",
+    },
+    scene: { bgTop: "#2a1a4a", bgBottom: "#12081f", pattern: "grid", effect: "motes", effectColor: "#f6cf2e" },
+  };
+}
+
 // ホウオウ (Ho-Oh): element flame with a wind sub element, せいなるほのお and ブレイブバード.
 export function hoohCard(name: string): GeneratedCard {
   return {

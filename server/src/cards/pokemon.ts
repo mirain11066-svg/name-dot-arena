@@ -589,6 +589,7 @@ export const LARVITAR_NAMES = ["ヨーギラス", "Larvitar"];
 export const PUPITAR_NAMES = ["サナギラス", "Pupitar"];
 export const TYRANITAR_NAMES = ["バンギラス", "Tyranitar"];
 export const LUGIA_NAMES = ["ルギア", "るぎあ", "Lugia"];
+export const KANARI_NAMES = ["カナリィ", "かなりぃ", "カナリイ", "Canari"];
 export const HOOH_NAMES = ["ホウオウ", "Ho-Oh"];
 export const CELEBI_NAMES = ["セレビィ", "Celebi"];
 
