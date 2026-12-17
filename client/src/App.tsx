@@ -2206,10 +2206,13 @@ function SummonView({
                 // 消せる（空ならカーソルを外す）。打ち直しが速い。
                 else if (e.key === "Escape") { e.preventDefault(); if (name) clearTicket(); else e.currentTarget.blur(); }
               }}
-              placeholder="名前を打ってね"
+              placeholder="名前を入力してね"
               className="platinum-ticket-name font-dot"
             />
-            <button type="button" className="platinum-ticket-btn platinum-ticket-clear" disabled={!name} aria-label="名前を消す" onClick={clearTicket}>消す</button>
+            {/* nda-ticket-name-plain-v1: 書き始めたら「消す」が出る */}
+            {name && (
+              <button type="button" className="platinum-ticket-btn platinum-ticket-clear" aria-label="名前を消す" onClick={clearTicket}>消す</button>
+            )}
           </div>
           {nameError && (
             <p id="summon-name-error" role="alert" className="summon-name-error font-dot">

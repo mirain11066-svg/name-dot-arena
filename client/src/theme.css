@@ -9384,3 +9384,19 @@ button { touch-action: manipulation; }
 @media (prefers-reduced-motion: reduce) {
   .platinum-ticket { animation: none !important; }
 }
+
+/* nda-ticket-name-plain-v1: 名前入力欄のUI（罫線・地・枠）は
+   なし。「名前を入力してね」の文字だけ残す。 */
+.platinum-ticket-name {
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+.platinum-ticket-name:focus {
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+.platinum-ticket--error .platinum-ticket-name { background: transparent !important; }
