@@ -1297,6 +1297,15 @@ function SummonView({
   function dialKey(kind: "monster" | "item") {
     return (e: React.KeyboardEvent<HTMLElement>) => {
       if (phase !== "idle" || insertedKind !== kind) return;
+      // gacha-dial-esc-v1: Esc takes the ticket back out,
+      // same as the 取り出す button, without reaching for it.
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setInsertedKind(null);
+        dialProgressRef.current = 0;
+        setDialProgress(0);
+        return;
+      }
       if (e.key !== "ArrowRight" && e.key !== " " && e.key !== "Enter") return;
       e.preventDefault();
       const progress = Math.min(1, dialProgressRef.current + 0.125);
@@ -1930,6 +1939,7 @@ function SummonView({
               className={`gacha-dial-big${dialProgress >= 0.75 ? " gacha-dial-big--near" : ""}`}
               role="slider"
               tabIndex={0}
+              autoFocus
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={Math.round(dialProgress * 100)}
