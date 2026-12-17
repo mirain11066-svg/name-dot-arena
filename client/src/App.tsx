@@ -29,7 +29,6 @@ import { LoopPlayer, audioCtx, evictAudioBuffer, installAudioUnlock, playCoinFan
 import navSummonIcon from "./assets/nav-summon-icon.webp";
 import magicGachaArt from "./assets/magic-gacha-art.webp";
 import castleTownBg from "./assets/castle-town-bg.webp";
-import electronicsShopArt from "./assets/electronics-shop-art.webp";
 import navCardIcon from "./assets/nav-card-icon.webp";
 import navBattleIcon from "./assets/nav-battle-icon.webp";
 import { CardTile, CardView, RarityBadge, StatusText } from "./card";
@@ -1685,13 +1684,13 @@ function SummonView({
             silhouette card, tornado sparkles, gold rays
             and the rarity plate. */}
         <div
-          className={`gacha-stage gacha-stage--${phase}${phase === "idle" && mode === "name" && name.trim() ? " gacha-stage--ready" : ""}`}
+          className={`gacha-stage gacha-stage--castle-town gacha-stage--${phase}${phase === "idle" && mode === "name" && name.trim() ? " gacha-stage--ready" : ""}`}
           style={{ ["--gacha-accent" as string]: accent } as CSSProperties}
         >
-          <img src={electronicsShopArt} alt="" aria-hidden="true" className="gacha-stage-bg" draggable={false} />
+          <img src={castleTownBg} alt="" aria-hidden="true" className="gacha-stage-bg gacha-stage-bg--castle-town" draggable={false} />
           <div className="gacha-stage-shade" aria-hidden="true" />
-          {/* Warm shop light + drifting dust so the machine
-              sits in the room instead of floating on it. */}
+          {/* Sunlight + drifting motes so the machine sits
+              on the castle-town street, not floating on it. */}
           <div className="gacha-light-shaft" aria-hidden="true" />
           <div className="gacha-motes" aria-hidden="true">
             {Array.from({ length: 18 }, (_, i) => (
