@@ -5880,7 +5880,7 @@ export function App() {
                 ? `プレイヤー ${playerName}。名前とアバターを変更する`
                 : "名前とアバターを決める"
             }
-            className="topbar-plate flex min-w-0 shrink-0 items-center gap-1 py-0.5 pl-1 pr-2 text-left sm:gap-1.5 sm:pl-1.5 sm:pr-2.5"
+            className="topbar-plate topbar-player flex min-w-0 items-center gap-1 py-0.5 pl-1 pr-2 text-left sm:gap-1.5 sm:pl-1.5 sm:pr-2.5"
           >
             {playerAvatar ? (
               <img
@@ -5903,8 +5903,8 @@ export function App() {
                 プレイヤー
               </span>
               <span
-                className="font-dot block max-w-[48px] truncate text-[13px] leading-tight text-white sm:max-w-[150px] sm:text-[15px]"
-                style={{ textShadow: "0 2px 0 rgba(0,0,0,0.65)" }}
+                className="font-dot topbar-player-name block whitespace-nowrap text-[13px] leading-tight text-white sm:text-[15px]"
+                style={{ textShadow: "0 2px 0 rgba(0,0,0,0.65)", ["--name-len" as string]: [...(playerName ?? "名前を決める")].length }}
               >
                 {playerName ?? "名前を決める"}
               </span>
