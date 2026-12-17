@@ -11227,23 +11227,60 @@ input, textarea { caret-color: #b96f06; }
   button:disabled { border-color: GrayText; color: GrayText; }
 }
 
-/* nda-polish-contrast-more-v1 (2026-12-18): OSで「コントラストを
-   強く」を選んでいる人向けに、フォーカス輪・プレースホルダ・
-   文字選択・押せないボタンの見分けを強める。通常表示と
-   レイアウト寸法には一切影響しない。末尾固定。 */
-@media (prefers-contrast: more) {
-  button:focus-visible, a:focus-visible, input:focus-visible,
-  textarea:focus-visible, select:focus-visible, [tabindex]:focus-visible {
-    outline: 4px solid #8a4b00;
-    outline-offset: 3px;
-  }
-  input::placeholder, textarea::placeholder {
-    color: rgba(84, 52, 0, .88);
-    opacity: 1;
-  }
-  ::selection {
-    background: rgba(184, 111, 6, .65);
-    color: #2b1a00;
-  }
-  :where(button:disabled) { filter: saturate(.7) brightness(.98); }
+/* nda-damage-digits-v1 (2026-12-18 ユーザー指示「ダメージ枠や
+   数字も画像生成して適用。数字の色は赤とオレンジのグラデ。
+   回復は黒枠の緑。枠は丸いポワポワに。ドラクエ10や11の
+   ものを両方とも参考に」): 生成素材2点（丸いポワポワ雲枠／
+   赤橙グラデと黒枠緑の数字スプライト）をダメージ・回復・
+   会心・言葉バーストへ。末尾固定で旧スターバーストを上書き。 */
+.dmg-burst {
+  background: url(./embedded-art/ui-damage-frame.webp) center / 100% 100% no-repeat !important;
+  clip-path: none !important;
+  min-width: 168px;
+  padding: 30px 44px 26px !important;
+  filter: drop-shadow(0 7px 10px rgba(74,48,8,.5)) !important;
+}
+.dmg-burst--crit {
+  filter: drop-shadow(0 7px 12px rgba(74,48,8,.55)) drop-shadow(0 0 18px rgba(244,201,47,.9)) !important;
+}
+.dmg-burst--word {
+  filter: drop-shadow(0 7px 10px rgba(30,50,90,.5)) hue-rotate(185deg) saturate(.75) !important;
+}
+.dmg-digits {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  line-height: 0;
+}
+.dmg-digit {
+  display: inline-block;
+  flex: none;
+  background-image: url(./embedded-art/ui-damage-digits.webp);
+  background-size: 1000% 200%;
+  background-repeat: no-repeat;
+}
+.dmg-digit-plus {
+  font-family: "Mochiy Pop One", "M PLUS Rounded 1c", sans-serif;
+  font-weight: 900;
+  line-height: 1;
+  color: #2ee66b;
+  -webkit-text-stroke: 2px #062b14;
+  paint-order: stroke fill;
+  text-shadow: 0 2px 0 #062b14;
+  margin-right: 2px;
+}
+.dmg-burst-label {
+  color: #8a4b00 !important;
+  text-shadow: 0 1px 0 rgba(255,248,220,.95) !important;
+  font-weight: 900;
+}
+.dmg-burst-crit {
+  color: #c2410c !important;
+  text-shadow: 0 1px 0 rgba(255,248,220,.95) !important;
+  font-weight: 900;
+}
+.dmg-burst--word .dmg-burst-num {
+  color: #1d4ed8 !important;
+  text-shadow: 0 2px 0 rgba(255,255,255,.9) !important;
 }
