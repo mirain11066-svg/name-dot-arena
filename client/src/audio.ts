@@ -129,6 +129,36 @@ export function setSoundSettings(next: SoundSettings): void {
   for (const player of livePlayers) player.applyElementVolume();
 }
 
+// nda-mobile-bgm-stable-v1: スマホでBGMが途中で切れたり
+// 勝手に音量が大きく下がったりする対策。
+// iOS Safariは通知・着信・他アプリの音・画面ロックで
+// AudioContextを "interrupted"（suspendedではない）にする。
+// 従来はsuspendedしかresumeしなかったので、割り込み後は
+// 曲が止まったまま／再開してもフェードインで小さく聞こえた。
+// interruptedも含めて自動でresumeし、再生カテゴリを
+// playbackにして他音によるダッキング（音量低下）を防ぐ。
+function ctxNeedsResume(ctx: AudioContext): boolean {
+  return ctx.state !== "running" && ctx.state !== "closed";
+}
+
+function resumeCtx(ctx: AudioContext): void {
+  if (ctxNeedsResume(ctx)) void ctx.resume().catch(() => {});
+}
+
+let audioSessionSet = false;
+function setPlaybackAudioSession(): void {
+  if (audioSessionSet) return;
+  audioSessionSet = true;
+  try {
+    const session = (navigator as unknown as {
+      audioSession?: { type: string };
+    }).audioSession;
+    if (session) session.type = "playback";
+  } catch {
+    // Older Safari: no audioSession API.
+  }
+}
+
 export function audioCtx(): AudioContext | null {
   try {
     if (!sharedCtx || sharedCtx.state === "closed") {
@@ -137,16 +167,25 @@ export function audioCtx(): AudioContext | null {
         (window as unknown as { webkitAudioContext?: typeof AudioContext })
           .webkitAudioContext;
       if (!AC) return null;
-      sharedCtx = new AC();
+      setPlaybackAudioSession();
+      // balanced: interactiveの小さいバッファはスマホの重い
+      // 描画で音が途切れやすい。playbackほど遅らせず安定側へ。
+      try {
+        sharedCtx = new AC({ latencyHint: "balanced" });
+      } catch {
+        sharedCtx = new AC();
+      }
       masterBus = null;
       musicBus = null;
       seBusNode = null;
       spectrumNode = null;
+      // 割り込み（interrupted/suspended）から戻ったら即resume。
+      sharedCtx.addEventListener("statechange", () => {
+        if (sharedCtx) resumeCtx(sharedCtx);
+      });
     }
     ensureBuses(sharedCtx);
-    if (sharedCtx.state === "suspended") {
-      void sharedCtx.resume().catch(() => {});
-    }
+    resumeCtx(sharedCtx);
     return sharedCtx;
   } catch {
     return null;
@@ -158,28 +197,57 @@ export function audioCtx(): AudioContext | null {
 // retries them all.
 const pendingPlayers = new Set<LoopPlayer>();
 
+let unlockBufferPlayed = false;
 export function unlockAudio(): void {
   const ctx = audioCtx();
   if (!ctx) return;
-  try {
-    const src = ctx.createBufferSource();
-    src.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
-    src.connect(ctx.destination);
-    src.start();
-  } catch {
-    // Unlock is best-effort.
+  // 無音バッファは最初の解錠時だけ。タップのたびに鳴らすと
+  // iOS側で音声セッションが揺れて音量が下がることがある。
+  if (!unlockBufferPlayed) {
+    unlockBufferPlayed = true;
+    try {
+      const src = ctx.createBufferSource();
+      src.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
+      src.connect(ctx.destination);
+      src.start();
+    } catch {
+      // Unlock is best-effort.
+    }
   }
-  if (ctx.state === "suspended") void ctx.resume().catch(() => {});
+  resumeCtx(ctx);
   for (const player of [...pendingPlayers]) player.retry();
+  for (const player of [...livePlayers]) player.retry();
 }
 
 let unlockInstalled = false;
 export function installAudioUnlock(): void {
   if (unlockInstalled || typeof window === "undefined") return;
   unlockInstalled = true;
+  document.documentElement.dataset.ndaMobileBgmStable = "v1";
   for (const ev of ["pointerdown", "touchend", "click", "keydown"] as const) {
     window.addEventListener(ev, unlockAudio, { passive: true, capture: true });
   }
+  // 画面復帰・フォーカス復帰でも割り込みから復旧させる。
+  const revive = () => {
+    if (document.visibilityState === "hidden") return;
+    unlockAudio();
+  };
+  document.addEventListener("visibilitychange", revive);
+  window.addEventListener("pageshow", revive);
+  window.addEventListener("focus", revive);
+  // 見張り: 鳴っているはずのBGMが割り込みで止まっていたら
+  // 2秒以内にresume／再開する（途中で切れたままにしない）。
+  window.setInterval(() => {
+    if (document.visibilityState === "hidden") return;
+    let anyWanted = false;
+    for (const player of livePlayers) {
+      if (player.wanted) { anyWanted = true; break; }
+    }
+    if (!anyWanted) return;
+    const ctx = audioCtx();
+    if (ctx) resumeCtx(ctx);
+    for (const player of [...livePlayers]) player.retry();
+  }, 2000);
 }
 
 // Decoded-buffer cache. BGM buffers are large, so callers
@@ -236,6 +304,9 @@ export class LoopPlayer {
   private elementFade: number | null = null;
   private offset = 0;
   private startedAt = 0;
+  // フェードアウト中のソース。すぐ再生に戻ったら止めずに
+  // 音量だけ戻す（画面切替のたびに曲が切れて小さくなる防止）。
+  private fading: { source: AudioBufferSourceNode; gain: GainNode } | null = null;
   private generation = 0;
   wanted = false;
   playing = false;
@@ -265,6 +336,45 @@ export class LoopPlayer {
     this.wanted = true;
     unlockAudio();
     if (this.playing) return;
+    if (this.fading && sharedCtx) {
+      const { source, gain } = this.fading;
+      this.fading = null;
+      const t = sharedCtx.currentTime;
+      try {
+        gain.gain.cancelScheduledValues(t);
+        gain.gain.setValueAtTime(gain.gain.value, t);
+        gain.gain.linearRampToValueAtTime(this.volume, t + 0.12);
+        source.onended = () => {
+          if (this.source !== source) return;
+          this.source = null;
+          this.gainNode = null;
+          this.playing = false;
+          this.offset = 0;
+          if (!this.loop) {
+            this.wanted = false;
+            pendingPlayers.delete(this);
+            this.onEnded?.();
+          }
+        };
+        this.source = source;
+        this.gainNode = gain;
+        this.playing = true;
+        pendingPlayers.delete(this);
+        return;
+      } catch {
+        this.fading = null;
+      }
+    }
+    if (this.element && this.elementFade !== null) {
+      window.clearInterval(this.elementFade);
+      this.elementFade = null;
+      this.applyElementVolume();
+      if (!this.element.paused) {
+        this.playing = true;
+        pendingPlayers.delete(this);
+        return;
+      }
+    }
     const gen = ++this.generation;
     void loadAudioBuffer(this.url).then((buffer) => {
       if (gen !== this.generation || !this.wanted || this.playing) return;
@@ -302,7 +412,10 @@ export class LoopPlayer {
       const gain = this.gainNode;
       this.source = null;
       this.gainNode = null;
-      source.onended = null;
+      if (gain) this.fading = { source, gain };
+      source.onended = () => {
+        if (this.fading?.source === source) this.fading = null;
+      };
       const t = sharedCtx.currentTime;
       try {
         if (gain) {
@@ -339,7 +452,9 @@ export class LoopPlayer {
   // Called by the unlock gesture for players that were
   // waiting on a locked context.
   retry(): void {
-    if (this.wanted && !this.playing) this.play();
+    if (!this.wanted) return;
+    if (sharedCtx) resumeCtx(sharedCtx);
+    if (!this.playing) this.play();
   }
 
   private startBuffer(buffer: AudioBuffer): void {
@@ -353,11 +468,12 @@ export class LoopPlayer {
     source.buffer = buffer;
     source.loop = this.loop;
     const gain = ctx.createGain();
-    // BGMフェードイン: 曲の頭が急に鳴り出さないよう
-    // 0.6秒かけて本来の音量まで上げる。
+    // BGMフェードインは短く。長く0から上げると、再開の
+    // たびに「勝手に音量が下がった」ように聞こえる。
     const fadeStart = ctx.currentTime;
-    gain.gain.setValueAtTime(0, fadeStart);
-    gain.gain.linearRampToValueAtTime(this.volume, fadeStart + 0.6);
+    const from = this.offset > 0 ? this.volume * 0.85 : this.volume * 0.4;
+    gain.gain.setValueAtTime(from, fadeStart);
+    gain.gain.linearRampToValueAtTime(this.volume, fadeStart + 0.18);
     this.gainNode = gain;
     source.connect(gain);
     // Through the music bus: 設定のマスター／音楽音量が効く。
@@ -381,8 +497,8 @@ export class LoopPlayer {
     source.start(0, at);
     this.source = source;
     this.playing = true;
-    if (ctx.state === "suspended") {
-      // Still locked: the first tap retries via unlockAudio.
+    if (ctxNeedsResume(ctx)) {
+      // Still locked/interrupted: unlock + watchdog retry.
       pendingPlayers.add(this);
     } else {
       pendingPlayers.delete(this);
@@ -409,8 +525,9 @@ export class LoopPlayer {
         this.elementFade = null;
       }
       this.element.muted = false;
-      // Element fallbackもフェードイン（音量0から本来の音量へ）。
-      this.element.volume = 0;
+      // 再開時は音量を0に戻さない（音量低下に聞こえるため）。
+      if (this.element.currentTime === 0) this.element.volume = 0;
+      else this.applyElementVolume();
       void this.element
         .play()
         .then(() => {
@@ -444,6 +561,12 @@ export class LoopPlayer {
   }
 
   private stopSource(): void {
+    if (this.fading) {
+      const fading = this.fading;
+      this.fading = null;
+      fading.source.onended = null;
+      try { fading.source.stop(); } catch { /* already stopped */ }
+    }
     if (this.source) {
       const source = this.source;
       this.source = null;
