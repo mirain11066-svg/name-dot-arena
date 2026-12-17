@@ -17,6 +17,7 @@ loadAllStoredArt,
 import { OtherView } from "./other";
 import { MissionsView } from "./missions";
 import { FriendsView } from "./friends";
+import { InstallGuide, shouldShowInstallGuide } from "./install-guide";
 import {
 TutorialOverlay,
 TutorialWelcome,
@@ -5689,6 +5690,16 @@ export function App() {
   const [profileEditing, setProfileEditing] = useState(false);
   const [titleState, setTitleState] = useState<"show" | "leaving" | "gone">("show");
   const [titleBlackout, setTitleBlackout] = useState(false);
+  // nda-install-guide-v1: 初回スマホだけ、タイトル後に
+  // iPhone/Androidを聞いてアプリ化を案内する。
+  const [installGuide, setInstallGuide] = useState(false);
+  const installGuideCheckedRef = useRef(false);
+  useEffect(() => {
+    if (installGuideCheckedRef.current) return;
+    if (titleState !== "gone") return;
+    installGuideCheckedRef.current = true;
+    if (shouldShowInstallGuide()) setInstallGuide(true);
+  }, [titleState]);
   const [battleCardId, setBattleCardId] = useState<number | null>(null);
   const [collectionOpen, setCollectionOpen] = useState<{ id: number; nonce: number } | null>(null);
   const [battleEntry, setBattleEntry] = useState<{ mode: "cpu" | "score" | null; nonce: number }>({ mode: null, nonce: 0 });
@@ -6232,6 +6243,10 @@ export function App() {
           onDone={() => setProfileEditing(false)}
           onCancel={() => setProfileEditing(false)}
         />
+      )}
+
+      {installGuide && titleState === "gone" && (
+        <InstallGuide onDone={() => setInstallGuide(false)} />
       )}
 
       {titleState !== "gone" && (

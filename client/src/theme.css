@@ -10829,3 +10829,71 @@ input[type="checkbox"], input[type="radio"], input[type="range"], progress { acc
   .score-hud-brave small { display: none; }
   .score-hud-banner { order: 5; font-size: 11.5px; padding: 4px 6px; border-radius: 9px; }
 }
+
+/* nda-install-guide-v1 (2026-12-18): 初回スマホ向けアプリ化案内。
+   iPhone/Androidを聞いて機種別の手順を出す羊皮紙＋金のカード。
+   スマホだけ・未アプリ化・初回だけ表示(JS側で判定)。 */
+.install-guide {
+  position: fixed; inset: 0; z-index: 80;
+  display: flex; align-items: center; justify-content: center;
+  padding: calc(var(--shell-top, 0px) + 14px) 14px calc(var(--shell-bottom, 0px) + 14px);
+  background: rgba(43, 30, 6, .55);
+}
+.install-guide-card {
+  width: min(92vw, 420px); max-height: 100%; overflow-y: auto;
+  padding: 22px 20px 18px; text-align: center;
+  color: #4a3200;
+  background: linear-gradient(180deg, #fff8e2, #f7e3ae);
+  border: 3px solid #b98d2f; border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(43,30,6,.5), inset 0 1px 0 #fff;
+}
+.install-guide-kicker { font-size: 12px; letter-spacing: .35em; color: #8a5f08; }
+.install-guide-title { margin-top: 4px; font-size: 27px; line-height: 1.25; text-shadow: 0 2px 0 #fff6dd; }
+.install-guide-lead { margin-top: 10px; font-size: 15px; font-weight: 700; line-height: 1.6; color: #5a3d05; }
+.install-guide-osrow { display: flex; gap: 12px; margin-top: 18px; }
+.install-guide-osbtn {
+  flex: 1; min-height: 84px; padding: 12px 6px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  font-size: 23px; color: #4a3200;
+  background: linear-gradient(180deg, #fffdf2, #ecd9a8);
+  border: 2.5px solid #b98d2f; border-radius: 16px;
+  box-shadow: 0 4px 0 rgba(110,79,8,.8);
+}
+.install-guide-osbtn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(110,79,8,.8); }
+.install-guide-osbtn small { font-size: 11px; font-weight: 700; color: #b3261e; }
+.install-guide-steps { margin-top: 16px; text-align: left; display: flex; flex-direction: column; gap: 10px; }
+.install-guide-steps li {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 12px; font-size: 15.5px; font-weight: 700; line-height: 1.45;
+  background: rgba(255,253,242,.75);
+  border: 1.5px solid rgba(185,141,47,.65); border-radius: 12px;
+}
+.install-guide-num {
+  flex: none; width: 30px; height: 30px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; color: #fff;
+  background: radial-gradient(circle at 35% 30%, #ffd76a, #d97706);
+  box-shadow: 0 2px 0 rgba(110,79,8,.8);
+}
+.install-guide-note { margin-top: 12px; font-size: 13.5px; font-weight: 700; line-height: 1.55; color: #6b4d12; }
+.install-guide-install {
+  width: 100%; min-height: 58px; margin-top: 14px;
+  font-size: 19px; color: #fff; text-shadow: 0 1.5px 0 rgba(0,0,0,.35);
+  background: linear-gradient(180deg, #ffb02e, #e07b00);
+  border: 2.5px solid #9a5a00; border-radius: 14px;
+  box-shadow: 0 4px 0 rgba(110,63,0,.85);
+}
+.install-guide-install:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(110,63,0,.85); }
+.install-guide-done { margin-top: 14px; font-size: 17px; color: #1d7a2e; }
+.install-guide-back {
+  margin-top: 12px; padding: 6px 10px;
+  font-size: 13px; font-weight: 700; color: #8a5f08; text-decoration: underline;
+}
+.install-guide-play {
+  width: 100%; min-height: 62px; margin-top: 16px;
+  font-size: 21px; color: #fff; text-shadow: 0 1.5px 0 rgba(0,0,0,.35);
+  background: linear-gradient(180deg, #ffcf4d, #e8a91c);
+  border: 2.5px solid #9a6a00; border-radius: 14px;
+  box-shadow: 0 4px 0 rgba(110,79,8,.85);
+}
+.install-guide-play:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(110,79,8,.85); }
