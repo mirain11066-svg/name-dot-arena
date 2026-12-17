@@ -1260,17 +1260,21 @@ function SummonView({
     const d = dialDragRef.current;
     if (!d || d.pointerId !== e.pointerId) return;
     e.preventDefault();
-    const angle = Math.atan2(e.clientY - d.cy, e.clientX - d.cx);
+    // nda-dial-circle-v1: 円を描いて時計回りに回す操作だけ。
+    // 中心付近は角度が暴れるので無視し、回した角度ぶんだけ
+    // 1:1で進む（320度で排出、見た目の回転と一致）。
+    const dx = e.clientX - d.cx;
+    const dy = e.clientY - d.cy;
+    if (Math.hypot(dx, dy) < d.width * 0.16) return;
+    const angle = Math.atan2(dy, dx);
     let delta = angle - d.lastAngle;
     if (delta > Math.PI) delta -= Math.PI * 2;
     if (delta < -Math.PI) delta += Math.PI * 2;
     d.lastAngle = angle;
-    if (delta > 0) d.angleAccum += delta;
-    const byDrag = (e.clientX - d.startX) / (d.width * 0.62);
-    const byTurn = d.angleAccum / (Math.PI * 1.5);
+    if (delta <= 0 || delta > 0.6) return;
+    d.angleAccum += delta;
     // Ratchet (gacha-dial-ratchet-v1): progress already turned stays turned.
-    const raw = Math.max(byDrag, byTurn);
-    const progress = Math.max(d.base, Math.min(1, d.base + raw * (1 - d.base)));
+    const progress = Math.min(1, dialProgressRef.current + delta / ((320 * Math.PI) / 180));
     dialProgressRef.current = progress;
     setDialProgress(progress);
     // Near zone (gacha-dial-near-v1): past 75% the ratchet
@@ -1858,7 +1862,7 @@ function SummonView({
             <span
               className={`gacha-tier-dial gacha-dial-hotspot gacha-dial-hotspot--monster${insertedKind === "monster" ? " gacha-tier-dial--ready" : ""}`}
               role="button"
-              aria-label="モンスターガチャのダイヤルを左から右に回す"
+              aria-label="モンスターガチャのダイヤルを円を描いて時計回りに回す"
               style={{ transform: `translate(-50%, -50%) rotate(${insertedKind === "monster" ? dialProgress * 320 : 0}deg)` }}
               onPointerDown={dialStart("monster")}
               onPointerMove={dialMove}
@@ -1868,7 +1872,7 @@ function SummonView({
             <span
               className={`gacha-tier-dial gacha-dial-hotspot gacha-dial-hotspot--item${insertedKind === "item" ? " gacha-tier-dial--ready" : ""}`}
               role="button"
-              aria-label="アイテムガチャのダイヤルを左から右に回す"
+              aria-label="アイテムガチャのダイヤルを円を描いて時計回りに回す"
               style={{ transform: `translate(-50%, -50%) rotate(${insertedKind === "item" ? dialProgress * 320 : 0}deg)` }}
               onPointerDown={dialStart("item")}
               onPointerMove={dialMove}
@@ -2101,7 +2105,7 @@ function SummonView({
             </div>
           </>
         ) : insertedKind && phase === "idle" && !summonChoices ? (
-          <div className="gacha-dial-closeup" role="dialog" aria-label="ダイヤルを左から右に回す">
+          <div className="gacha-dial-closeup" role="dialog" aria-label="ダイヤルを円を描いて時計回りに回す">
             <span className="gacha-dial-closeup-kind font-dot">{insertedKind === "monster" ? "モンスター" : "アイテム"}</span>
             <span className="gacha-dial-closeup-name font-dot">{name.trim()}</span>
             <div
@@ -2112,7 +2116,7 @@ function SummonView({
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={Math.round(dialProgress * 100)}
-              aria-label="ダイヤルを左から右に回す"
+              aria-label="ダイヤルを円を描いて時計回りに回す"
               style={{ ["--dial-progress" as string]: dialProgress } as CSSProperties}
               onPointerDown={dialStart(insertedKind)}
               onPointerMove={dialMove}
@@ -2130,9 +2134,9 @@ function SummonView({
                 <img className="gacha-dial-big-art" src={gachaDialArt} alt="" draggable={false} />
               </span>
               <span className="gacha-dial-big-hub font-dot" aria-hidden="true">？</span>
-              <span className="gacha-dial-big-arrow font-dot" aria-hidden="true">→</span>
+              <span className="gacha-dial-big-arrow font-dot" aria-hidden="true">↻</span>
             </div>
-            <span className="gacha-dial-closeup-hint font-dot" aria-hidden="true">{dialProgress >= 0.75 ? "あと少し！" : dialProgress > 0.2 ? "そのまま回してね" : "左から右へ回してね"}</span>
+            <span className="gacha-dial-closeup-hint font-dot" aria-hidden="true">{dialProgress >= 0.75 ? "あと少し！" : dialProgress > 0.2 ? "そのまま回してね" : "円を描いて回してね"}</span>
             <button type="button" className="platinum-ticket-btn gacha-dial-closeup-back" onClick={ejectTicket}>取り出す</button>
           </div>
         ) : (
