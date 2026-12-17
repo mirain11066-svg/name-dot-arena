@@ -7,6 +7,7 @@ import { SafeAreaTopScrim } from "@hatch/space-sdk/client";
 import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import type { Actions } from "../../server/src/actions";
 import { api, type ApiResponse } from "./api";
+import { ndaConfig } from "./nda-config";
 import { FULL_CARD_ART, ITEM_ART, type Appearance } from "./sprite";
 import {
 cardNeedsArt,
@@ -4881,11 +4882,9 @@ function DataCheckSection({
   );
 }
 
-// Debug-only data reset: wipes every collected card, quest
-// claim and the coin wallet via the resetAllData action so the
-// game returns to its initial state. Two taps are required —
-// the first arms the button, the second actually resets — so a
-// stray tap can never erase the collection.
+// Debug-only full reset (nda-debug-full-reset-v1): erases
+// everything except score-attack ranking scores and restarts
+// from title / name entry / tutorial / install guide.
 
 // ショップ (player request 2026-12-16): CP is spent here.
 // The プレミアムスリーブ (5000CP) premium-izes one card —
@@ -5113,17 +5112,73 @@ function ShopView({ cards }: { cards: Card[] }) {
 }
 
 function DebugReset() {
-  const queryClient = useQueryClient();
   const [armed, setArmed] = useState(false);
-  const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const reset = useMutation({
-    mutationFn: async () => await api.resetAllData({}),
-    onSuccess: () => {
-      setArmed(false);
-      setDone(true);
-      setError(null);
-      void queryClient.invalidateQueries();
+    mutationFn: async () => {
+      // nda-debug-full-reset-v1: ランキングスコア以外を完全消去し、
+      // 名前入力・チュートリアル・アプリ化案内からやり直す。
+      let onlineToken: string | undefined;
+      try {
+        onlineToken = window.localStorage.getItem("nda-online-token") ?? undefined;
+      } catch { /* storage unavailable */ }
+      await api.resetAllData(onlineToken ? { onlineToken } : {});
+
+      // 端末内も完全消去。残すのはランキング連携キーと
+      // 降臨の全期間ハイスコアだけ。サーバー未接続時は、
+      // 初期化済みローカル保存（中身はスコアだけ）も残す。
+      const keep = new Map<string, string>();
+      try {
+        for (const key of ["nda-device-id-v1", "nda-score-best-alltime"]) {
+          const value = window.localStorage.getItem(key);
+          if (value != null) keep.set(key, value);
+        }
+        if (!ndaConfig().apiBase) {
+          const localStore = window.localStorage.getItem("nda:local-store:v1");
+          if (localStore != null) keep.set("nda:local-store:v1", localStore);
+        }
+        window.localStorage.clear();
+        for (const [key, value] of keep) window.localStorage.setItem(key, value);
+      } catch { /* storage unavailable */ }
+      try { window.sessionStorage.clear(); } catch { /* ignore */ }
+      try {
+        for (const part of document.cookie.split(";")) {
+          const name = part.split("=")[0]?.trim();
+          if (!name) continue;
+          document.cookie = `${name}=; Max-Age=0; path=/`;
+          document.cookie = `${name}=; Max-Age=0; path=${window.location.pathname}`;
+        }
+      } catch { /* ignore */ }
+      try {
+        await Promise.race([
+          new Promise<void>((resolve) => {
+            const req = window.indexedDB.deleteDatabase("nda-real-art-v2");
+            req.onsuccess = () => resolve();
+            req.onerror = () => resolve();
+            req.onblocked = () => resolve();
+          }),
+          new Promise<void>((resolve) => window.setTimeout(resolve, 800)),
+        ]);
+      } catch { /* ignore */ }
+      try {
+        if (window.caches) {
+          const keys = await window.caches.keys();
+          await Promise.all(keys.map((key) => window.caches.delete(key)));
+        }
+      } catch { /* ignore */ }
+      try {
+        const regs = await navigator.serviceWorker?.getRegistrations();
+        await Promise.all((regs ?? []).map((reg) => reg.unregister()));
+      } catch { /* ignore */ }
+
+      // タイトルから再起動。名前未設定なので名前入力が出て、
+      // チュートリアル記録とアプリ化案内記録も消えている。
+      const url = new URL(window.location.href);
+      url.search = "";
+      url.hash = "";
+      url.searchParams.set("reset", String(Date.now()));
+      window.location.replace(url.toString());
+      return { ok: true as const };
     },
     onError: (e) => {
       setArmed(false);
@@ -5134,18 +5189,14 @@ function DebugReset() {
   return (
     <section
       aria-label="デバッグ"
+      data-nda="nda-debug-full-reset-v1"
       className="mx-auto mt-10 max-w-sm border border-dashed px-4 py-3"
       style={{ borderColor: "#5b2333", background: "rgba(60,10,24,0.25)" }}
     >
       <p className="font-dot text-[13px] text-[#e08aa0]">デバッグ用</p>
       <p className="mt-1 text-[12px] leading-relaxed text-[#9fb2d8]">
-        カード・お題・CPをすべて消して初期状態に戻します。元に戻せません。
+        ランキングスコア以外をすべて消去。名前入力からやり直し。
       </p>
-      {done && (
-        <p className="mt-2 text-[13px] text-[#7be495]" role="status">
-          データを初期化しました
-        </p>
-      )}
       {error && (
         <p className="mt-2 text-[13px] text-[#ff7b7b]" role="alert">
           {error}
@@ -5157,7 +5208,6 @@ function DebugReset() {
         onClick={() => {
           if (!armed) {
             setArmed(true);
-            setDone(false);
             return;
           }
           reset.mutate();
@@ -5172,10 +5222,10 @@ function DebugReset() {
         }}
       >
         {reset.isPending
-          ? "初期化中…"
+          ? "完全初期化中…"
           : armed
-            ? "本当に初期化する（もう一度タップ）"
-            : "データを初期化する"}
+            ? "本当に完全初期化する（もう一度タップ）"
+            : "データを完全初期化する"}
       </button>
       {armed && !reset.isPending && (
         <button

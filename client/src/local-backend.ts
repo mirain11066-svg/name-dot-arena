@@ -86,12 +86,14 @@ interface Store {
   nextId: number;
   // オリジナルイラスト箱の割り当て記録: カード名 -> boxID。
   // 一度割り当てた絵は未使用箱に戻らず、別の名前に流用されない。
-  // データ初期化でも保持する (同じ名前は同じ絵)。
+  // 完全初期化では消える。
   boxClaims?: Record<string, string>;
   // ガチャチケット枚数と最後に毎日付与した日のJST 0時ms。
   tickets?: number;
   ticketsDay?: number;
   premiumSeals?: number;
+  // ローカル保存時の週間ランキングスコア。完全初期化でも残す。
+  scoreAttack?: Record<string, { name: string; score: number }>;
 }
 
 const KEY = "nda:local-store:v1";
@@ -664,15 +666,11 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
   },
 
   async resetAllData() {
-    const s = db();
-    const keep = {
-      userId: s.userId, playerName: s.playerName, avatarId: s.avatarId,
-      nextId: s.nextId,
-      // Box claims survive: a used illustration never returns
-      // to the unused box, and the same name keeps its picture.
-      boxClaims: s.boxClaims ?? {},
-    };
-    store = { ...fresh(), ...keep };
+    // nda-debug-full-reset-v1: ランキングスコア以外は完全消去。
+    // 名前・アバター・ID・カード・デッキ・CP・チケット・受取記録・
+    // 箱絵割り当てまで初期状態へ戻し、名前入力からやり直す。
+    const scoreAttack = db().scoreAttack ?? {};
+    store = { ...fresh(), scoreAttack };
     save();
     return { ok: true as const };
   },

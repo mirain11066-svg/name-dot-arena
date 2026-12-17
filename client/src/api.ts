@@ -28,10 +28,17 @@ const { apiBase, apiToken } = ndaConfig();
 // client's api.ts so one browser keeps one save.
 function deviceId(): string {
   try {
-    const key = "nda-device-id-v1";
+    // nda-debug-full-reset-v1: 個人データ用IDとランキング用キーを分ける。
+    // 旧 nda-device-id-v1 はスコアアタックの playerKey としてだけ残し、
+    // 個人セーブは nda-personal-device-id-v1 で引く。既存端末は初回だけ
+    // 旧IDを個人IDへ引き継ぐので、今のセーブはそのまま使える。完全初期化
+    // では個人IDだけ消え、ランキングスコアとの連携は残る。
+    const key = "nda-personal-device-id-v1";
     let id = window.localStorage.getItem(key);
     if (!id) {
-      id = `dev-${crypto.randomUUID()}`;
+      id =
+        window.localStorage.getItem("nda-device-id-v1") ??
+        `dev-${crypto.randomUUID()}`;
       window.localStorage.setItem(key, id);
     }
     return id;

@@ -3,7 +3,7 @@
 
 import { defineAction, z, type ActionsModule, type Ctx } from "@hatch/space-sdk";
 import { privileged } from "@space/privileged";
-import { and, desc, eq, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, isNull, or, sql } from "drizzle-orm";
 import * as schema from "./schema";
 import {
 canonicalNameFor,
@@ -4970,25 +4970,80 @@ export const Actions = {
 
   resetAllData: defineAction({
     description:
-      "Initializes the game data at the player's request: deletes every collected card and quest claim and resets the coin wallet to zero, returning the game to its initial state.",
-    request: z.object({}),
+      "Debug full reset (nda-debug-full-reset-v1): deletes all of this player's data except score-attack ranking scores, including profile name/avatar/ID, cards, decks, claims, CP, tickets, friends, gifts, challenges and online identity, returning to first-launch name entry.",
+    request: z.object({ onlineToken: z.string().min(16).max(128).optional() }),
     response: resetResponse,
-    async handler(ctx): Promise<z.infer<typeof resetResponse>> {
+    async handler(ctx, args): Promise<z.infer<typeof resetResponse>> {
       const db = ctx.db<typeof schema>();
-      // The user ID is permanent: it survives the reset
-      // while coins and the rank ladder start over.
       const prof = await ensureProfile(ctx);
-      // art_box_claims deliberately survive: a box illustration
-      // once assigned to a name never returns to the unused
-      // box, and re-summoning that name re-attaches to it.
+      const oldUserId = prof.userId!;
+      // ランキングスコア (score_attack) だけは触らない。
+      // 正規カード台帳・箱絵割り当ては全員共有データなので消さない。
       await db.delete(schema.cards);
       await db.delete(schema.decks);
       await db.delete(schema.blankCards);
       await db.delete(schema.questClaims);
-      await db
-        .update(schema.profile)
-        .set({ coins: 0, rankRate: 1200, rankWins: 0, rankLosses: 0, rankStreak: 0, summonEnergy: GACHA_TICKET_DAILY, summonEnergyAt: jstDayStart(), premiumSeals: 0 })
-        .where(eq(schema.profile.id, prof.id));
+      await db.delete(schema.friendChallenges).where(
+        or(
+          eq(schema.friendChallenges.fromId, oldUserId),
+          eq(schema.friendChallenges.toId, oldUserId),
+        ),
+      );
+      await db.delete(schema.friendGifts).where(
+        or(
+          eq(schema.friendGifts.fromId, oldUserId),
+          eq(schema.friendGifts.toId, oldUserId),
+        ),
+      );
+      await db.delete(schema.friendships).where(
+        or(
+          eq(schema.friendships.fromId, oldUserId),
+          eq(schema.friendships.toId, oldUserId),
+        ),
+      );
+      await db.delete(schema.friendPlayers)
+        .where(eq(schema.friendPlayers.userId, oldUserId));
+      if (args.onlineToken) {
+        const digest = await globalThis.crypto.subtle.digest(
+          "SHA-256",
+          new TextEncoder().encode(`nda-online:${args.onlineToken}`),
+        );
+        const onlineKey = [...new Uint8Array(digest)]
+          .map((b) => b.toString(16).padStart(2, "0"))
+          .join("");
+        await db.delete(schema.onlineMatches).where(
+          or(
+            eq(schema.onlineMatches.hostKey, onlineKey),
+            eq(schema.onlineMatches.guestKey, onlineKey),
+          ),
+        );
+        await db.delete(schema.onlinePlayers)
+          .where(eq(schema.onlinePlayers.key, onlineKey));
+      }
+      await db.delete(schema.profile).where(eq(schema.profile.id, prof.id));
+      // 名前・アバター未設定の初期プロフィールを作り直す。
+      // IDも新規発行し、次回起動は名前入力から始まる。
+      for (let attempt = 0; attempt < 20; attempt++) {
+        try {
+          await db.insert(schema.profile).values({
+            id: 1,
+            coins: 0,
+            userId: newUserId(),
+            rankRate: 1200,
+            rankWins: 0,
+            rankLosses: 0,
+            rankStreak: 0,
+            playerName: null,
+            avatarId: null,
+            summonEnergy: GACHA_TICKET_DAILY,
+            summonEnergyAt: jstDayStart(),
+            premiumSeals: 0,
+          });
+          break;
+        } catch {
+          if (attempt === 19) throw new Error("初期化に失敗しました");
+        }
+      }
       ctx.invalidateQueries();
       return { ok: true };
     },
