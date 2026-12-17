@@ -7916,3 +7916,63 @@ html, body { overscroll-behavior-y: none; }
 /* 銘板ぶんの高さを扉で相殺し一画面を維持 */
 .rivals-arch-door { aspect-ratio: 4 / 4.32; }
 .rivals-arch-label { margin-top: 7px; }
+
+/* ---- サモン入手カードをもっともーっと大きく広く
+   (player request 2026-12-17): 入手時のカードを画面
+   いっぱいに近く拡大し、わざ・アビリティが全部読める
+   サイズに。ボタンは1列4個に圧縮して高さをカードへ
+   回し、スマホの詳細帯は省略（truncate）なしで全部
+   表示、PCは詳細パネルも広げて文字を大きく。一画面・
+   見切れなし（高さ予算からカード幅を逆算）。 ---- */
+.summon-reveal,
+.summon-reveal--detail {
+  max-width: 100%;
+}
+.summon-reveal-cardcol {
+  max-width: min(99vw, calc((100dvh - 348px - var(--shell-bottom, 0px)) * 5 / 7)) !important;
+  min-width: min(240px, 92vw);
+  margin-inline: auto;
+}
+.summon-reveal-actions {
+  grid-template-columns: repeat(4, 1fr) !important;
+  max-width: min(560px, 100%);
+  margin-top: 8px !important;
+}
+.summon-reveal-actions button {
+  min-height: 48px !important;
+  font-size: 13px !important;
+  padding-inline: 2px;
+  white-space: nowrap;
+}
+.summon-reveal-strip p {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+.summon-reveal-strip p:first-of-type { font-size: 18px !important; }
+.summon-reveal-strip p:not(:first-of-type) { font-size: 14px !important; line-height: 1.35 !important; }
+@media (min-width: 768px) {
+  .summon-reveal,
+  .summon-reveal--detail {
+    max-width: min(1180px, 100%);
+  }
+  .summon-reveal-cardcol {
+    width: min(640px, 58vw, calc((100dvh - 252px - var(--shell-bottom, 0px)) * 5 / 7)) !important;
+    max-width: none !important;
+    min-width: 300px;
+  }
+  .summon-reveal-detail {
+    width: clamp(330px, 30vw, 450px);
+  }
+  .summon-reveal-detail .detail-name { font-size: 27px; }
+  .summon-reveal-detail .detail-desc { font-size: 15.5px; line-height: 1.55; }
+  .summon-reveal-detail .detail-skill-name { font-size: 18.5px; }
+  .summon-reveal-detail .detail-ability-name { font-size: 18.5px; }
+  .summon-reveal-actions {
+    max-width: min(760px, 100%);
+  }
+  .summon-reveal-actions button {
+    min-height: 54px !important;
+    font-size: 16px !important;
+  }
+}
