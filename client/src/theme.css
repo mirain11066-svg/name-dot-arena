@@ -10698,3 +10698,27 @@ select:-webkit-autofill {
 :root {
   color-scheme: light;
 }
+
+/* 降臨準備画面のボス画像をもっと大きく (2026-12-18, nda-kourin-boss-big-v1):
+   準備画面でボスの存在感が弱かったので、PC・スマホともボス絵を
+   大幅に拡大する。スマホは一画面を崩さないよう参加チームを少し
+   締めて高さ予算をボスへ回す。末尾固定。 */
+.kourin-boss-art {
+  width: clamp(190px, 34vw, 272px) !important;
+  height: clamp(148px, 24dvh, 224px) !important;
+}
+@media (min-width: 1024px) {
+  .kourin-boss-art {
+    width: clamp(248px, 19vw, 292px) !important;
+    height: clamp(196px, 27dvh, 248px) !important;
+    min-height: 196px !important;
+    max-height: 248px !important;
+  }
+}
+@media (max-width: 1023px) {
+  .kourin-boss-art {
+    width: clamp(138px, 40vw, 176px) !important;
+    height: clamp(104px, 16dvh, 132px) !important;
+  }
+  .kourin-team .deck-party-row { max-width: min(228px, 26dvh) !important; }
+}
