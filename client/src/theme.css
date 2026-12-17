@@ -8981,11 +8981,11 @@ button { touch-action: manipulation; }
   .rivals-arch-label { bottom: 3.5%; }
 }
 
-/* nda-polish-ticket-empty-shake-v1: 名前なしで段に入れたら
-   チケット自体が横に震えて赤い輪を出し、「まず名前」が
-   一目で分かるようにする。位置は inline transform なので
-   震えは独立した translate プロパティで重ね、置いた場所
-   から飛ばないようにする。 */
+/* nda-polish-ticket-empty-shake-v2: 並行push(2d8cfc5)で消えた
+   名前なしチケット震えCSSを、rivals v4を壊さず末尾に再適用。
+   名前なしで段に入れたらチケットが横に震えて赤い輪を出し、
+   「まず名前」が一目で分かる。位置は inline transform なので
+   震えは独立した translate プロパティで重ねる。 */
 .platinum-ticket--error {
   animation: platinum-shine 5s ease-in-out infinite,
     ticket-empty-shake .45s ease-in-out 1;
