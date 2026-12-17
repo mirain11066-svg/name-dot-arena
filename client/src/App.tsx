@@ -2158,6 +2158,13 @@ function SummonView({
             <input
               id="summon-name"
               {...FIELDS.generateCard.name}
+              // nda-polish-input-hint-v1: スマホで自動入力候補が
+              // チケットを覆わないようにし、Enterキーを「投入」表示に。
+              autoComplete="off"
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck={false}
+              enterKeyHint="go"
               value={name}
               onChange={(e) => { setName(e.target.value); if (nameError) setNameError(null); }}
               aria-invalid={nameError ? true : undefined}
@@ -5205,6 +5212,12 @@ function ProfileSetup({
               <input
                 id="player-name"
                 {...FIELDS.setPlayerProfile.name}
+                // nda-polish-input-hint-v1: 同上（Enterは「次へ」表示）。
+                autoComplete="off"
+                autoCapitalize="off"
+                autoCorrect="off"
+                spellCheck={false}
+                enterKeyHint="next"
                 value={name}
                 autoFocus
                 onChange={(e) => setName(e.target.value)}
