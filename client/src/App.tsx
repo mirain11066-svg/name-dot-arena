@@ -1177,11 +1177,14 @@ function SummonView({
     const progress = Math.max(d.base, Math.min(1, d.base + raw * (1 - d.base)));
     dialProgressRef.current = progress;
     setDialProgress(progress);
-    const tick = Math.floor(progress * 12);
+    // Near zone (gacha-dial-near-v1): past 75% the ratchet
+    // ticks finer and buzzes harder, so the last stretch
+    // feels like it is about to burst open.
+    const tick = Math.floor(progress * 12) + (progress >= 0.75 ? Math.floor((progress - 0.75) * 48) : 0);
     if (tick > d.tick) {
       d.tick = tick;
       playCoinTick(progress);
-      try { navigator.vibrate?.(8); } catch { /* no haptics */ }
+      try { navigator.vibrate?.(progress >= 0.75 ? 14 : 8); } catch { /* no haptics */ }
     }
     if (progress >= 1) dialFinish(d.kind);
   }
@@ -1840,7 +1843,7 @@ function SummonView({
             <span className="gacha-dial-closeup-kind font-dot">{insertedKind === "monster" ? "モンスター" : "アイテム"}</span>
             <span className="gacha-dial-closeup-name font-dot">{name.trim()}</span>
             <div
-              className="gacha-dial-big"
+              className={`gacha-dial-big${dialProgress >= 0.75 ? " gacha-dial-big--near" : ""}`}
               role="slider"
               tabIndex={0}
               aria-valuemin={0}
@@ -3719,19 +3722,21 @@ function DeckView({
     return (
       <div className="deck-edit-screen px-4 pb-6 pt-2">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="font-dot rounded-full border-2 border-[#a87b14] bg-[#fff6dd] px-4 py-1 text-[20px] font-bold text-[#4a2f10]">デッキ編成</h2>
-          <span className="font-dot rounded-full border-2 border-[#a87b14] bg-[#fff6dd] px-3 py-1 text-[12px] font-bold text-[#4a2f10]">{decks.length}デッキ</span>
+          <h2 className="font-dot text-[20px] text-white">デッキ編成</h2>
+          <span className="font-dot text-[12px] text-[#7d8db0]">{decks.length}デッキ</span>
         </div>
+        <p className="mt-0.5 text-[12px] text-[#7d8db0]">
+          バトルの前にデッキを組んでおける。出撃選択でそのまま使える。
+        </p>
         <button
           type="button"
           onClick={startNew}
           aria-label="新しいデッキを作成する"
           className="mt-3 flex min-h-[64px] w-full items-center justify-center gap-2 rounded-2xl font-dot text-[17px] font-bold"
           style={{
-            background: "linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)",
-            border: "3px solid #a87b14",
-            color: "#4a2f10",
-            boxShadow: "0 4px 0 #6e4f08, inset 0 2px 0 #fff",
+            background: "linear-gradient(180deg, rgba(56,189,248,0.22), rgba(56,189,248,0.08))",
+            border: "2px dashed #38bdf8",
+            color: "#7ac7ff",
           }}
         >
           <span aria-hidden="true" className="text-[24px] leading-none">＋</span>
@@ -3753,11 +3758,13 @@ function DeckView({
           ★ おまかせ編成 ★
         </button>
         {decksQuery.isPending && (
-          <p className="mx-auto mt-6 w-fit rounded-full border-2 border-[#a87b14] bg-[#fff6dd] px-4 py-1.5 text-center text-[13px] font-bold text-[#4a2f10]">読み込み中…</p>
+          <p className="mt-6 text-center text-[13px] text-[#7d8db0]">読み込み中…</p>
         )}
         {!decksQuery.isPending && decks.length === 0 && (
-          <p className="mx-auto mt-6 w-fit rounded-2xl border-2 border-[#a87b14] bg-[#fff6dd] px-4 py-2 text-center text-[13px] font-bold leading-relaxed text-[#4a2f10]">
-            まだデッキがない
+          <p className="mt-6 text-center text-[13px] leading-relaxed text-[#7d8db0]">
+            まだデッキがない。
+            <br />
+            「＋新規作成」から最初のデッキを組もう。
           </p>
         )}
         <div className="deck-edit-list mt-3 grid gap-3">
@@ -3766,14 +3773,14 @@ function DeckView({
               key={deck.id}
               className="rounded-2xl p-3"
               style={{
-                background: "linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)",
-                border: "2.5px solid #a87b14",
-                boxShadow: "0 4px 0 #6e4f08, 0 12px 24px rgba(74,48,8,0.4), inset 0 2px 0 #fff",
+                background: "linear-gradient(160deg,#131b3d,#0a0f24)",
+                border: "1px solid #26336b",
+                boxShadow: "0 8px 22px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.12)",
               }}
             >
               <div className="flex items-baseline justify-between gap-2">
-                <p className="min-w-0 truncate font-dot text-[18px] font-bold text-[#4a2f10]">{deck.name}</p>
-                <span className="shrink-0 font-dot text-[12px] font-bold text-[#7a5a1e]">
+                <p className="min-w-0 truncate font-dot text-[18px] font-bold text-white">{deck.name}</p>
+                <span className="shrink-0 font-dot text-[12px] text-[#9fb2d8]">
                   合計HP{deck.cardIds.reduce((a, id) => a + (byId.get(id)?.hp ?? 0), 0)}
                 </span>
               </div>
@@ -3789,7 +3796,7 @@ function DeckView({
                   ] as const
                 ).map((side) => (
                   <section key={side.label} aria-label={side.label} className="min-w-0">
-                    <h3 className="font-dot text-[15px] font-bold text-[#4a2f10]">{side.label}</h3>
+                    <h3 className="font-dot text-[15px] font-bold text-white">{side.label}</h3>
                     <div className="mt-1.5 grid grid-cols-3 gap-2.5">
                       {[0, 1, 2].map((i) => {
                         const member = byId.get(side.ids[i] ?? -1);
@@ -3813,11 +3820,11 @@ function DeckView({
                                 }
                               />
                             )}
-                            <p className="mt-1 truncate text-center text-[13px] font-bold leading-snug text-[#4a2f10]">
+                            <p className="mt-1 truncate text-center text-[13px] font-bold leading-snug text-white">
                               {member ? member.name : "空き"}
                             </p>
                             {member && !side.isItem && (
-                              <p className="font-dot text-center text-[11px] font-bold leading-snug text-[#7a5a1e]">
+                              <p className="font-dot text-center text-[11px] leading-snug text-[#9fb2d8]">
                                 HP{member.hp} 攻{member.atk} 速{member.spd}
                               </p>
                             )}
@@ -3842,7 +3849,7 @@ function DeckView({
                     type="button"
                     onClick={() => setConfirmDeleteId(null)}
                     className="min-h-[42px] flex-1 rounded-xl font-dot text-[13px] font-bold text-white"
-                    style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)", color: "#4a2f10", border: "2px solid #a87b14" }}
+                    style={{ background: "#1d2c5c", border: "1px solid #26336b" }}
                   >
                     やめる
                   </button>
@@ -3864,7 +3871,7 @@ function DeckView({
                     onClick={() => startEdit(deck)}
                     aria-label={`デッキ「${deck.name}」を編集する`}
                     className="min-h-[42px] flex-1 rounded-xl font-dot text-[13px] font-bold text-white"
-                    style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)", color: "#4a2f10", border: "2px solid #a87b14" }}
+                    style={{ background: "#1d2c5c", border: "1px solid #38bdf8" }}
                   >
                     編集
                   </button>
@@ -3873,7 +3880,7 @@ function DeckView({
                     onClick={() => setConfirmDeleteId(deck.id)}
                     aria-label={`デッキ「${deck.name}」を削除する`}
                     className="min-h-[42px] rounded-xl px-3 font-dot text-[13px] font-bold"
-                    style={{ background: "#fff1e8", color: "#a31621", border: "2px solid #c0272d" }}
+                    style={{ background: "#101736", color: "#ff9a8a", border: "1px solid #5c2636" }}
                   >
                     削除
                   </button>
@@ -3891,11 +3898,11 @@ function DeckView({
   const canSave = editing.name.trim().length > 0 && editing.cardIds.length > 0 && !save.isPending;
   return (
     <div className="deck-editing-screen px-4 pb-6 pt-2">
-      <h2 className="font-dot w-fit rounded-full border-2 border-[#a87b14] bg-[#fff6dd] px-4 py-1 text-[20px] font-bold text-[#4a2f10]">
+      <h2 className="font-dot text-[20px] text-white">
         {editing.id != null ? "デッキ編集" : "新規デッキ作成"}
       </h2>
       <label className="mt-3 block">
-        <span className="font-dot rounded-full border-2 border-[#a87b14] bg-[#fff6dd] px-3 py-0.5 text-[12px] font-bold text-[#4a2f10]">デッキ名</span>
+        <span className="font-dot text-[12px] text-[#7d8db0]">デッキ名</span>
         <input
           {...FIELDS.saveDeck.name}
           type="text"
@@ -3903,8 +3910,8 @@ function DeckView({
           onChange={(e) => setEditing({ ...editing, name: e.target.value })}
           placeholder="デッキ名を入力"
           aria-label="デッキ名"
-          className="mt-1 min-h-[46px] w-full rounded-xl px-3 font-dot text-[16px] font-bold text-[#4a2f10] placeholder:text-[#a98a4e]"
-          style={{ background: "linear-gradient(#fffdf2,#fff6dd)", border: "2px solid #b98d2f", boxShadow: "inset 0 2px 6px rgba(138,106,36,0.22)" }}
+          className="mt-1 min-h-[46px] w-full rounded-xl px-3 font-dot text-[16px] text-white placeholder:text-[#5f7099]"
+          style={{ background: "#101736", border: "1px solid #38bdf8" }}
         />
       </label>
       {/* Deck frames (2026-12-17): always monsters big on
@@ -3912,7 +3919,7 @@ function DeckView({
           phones. Minus at each slot's top-right removes. */}
       <div
         className="mt-3 grid gap-4 rounded-2xl p-3 sm:p-4 lg:grid-cols-2"
-        style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)", border: "2.5px solid #a87b14", boxShadow: "0 4px 0 #6e4f08, inset 0 2px 0 #fff" }}
+        style={{ background: "rgba(10,15,34,0.92)", border: "1px solid #26336b" }}
       >
         {(
           [
@@ -3921,7 +3928,7 @@ function DeckView({
           ] as const
         ).map((side) => (
           <section key={side.label} aria-label={side.label} className="min-w-0">
-            <h3 className="font-dot text-[16px] font-bold text-[#4a2f10]">{side.label}</h3>
+            <h3 className="font-dot text-[16px] font-bold text-white">{side.label}</h3>
             <div className="mt-2 grid grid-cols-3 gap-2.5">
               {[0, 1, 2].map((i) => {
                 const id = side.ids[i];
@@ -3945,7 +3952,7 @@ function DeckView({
                     {card && (
                       <DeckRemoveButton name={card.name} onRemove={() => side.remove(card.id)} />
                     )}
-                    <p className="mt-1 truncate text-center text-[13px] font-bold leading-snug text-[#4a2f10]">
+                    <p className="mt-1 truncate text-center text-[13px] font-bold leading-snug text-white">
                       {card?.name ?? "空き"}
                     </p>
                   </div>
@@ -3954,7 +3961,7 @@ function DeckView({
             </div>
           </section>
         ))}
-        {notice && <p className="text-[13px] font-bold text-[#8a5a00] lg:col-span-2">{notice}</p>}
+        {notice && <p className="text-[13px] font-bold text-[#f4c92f] lg:col-span-2">{notice}</p>}
       </div>
       <div className="mt-3 flex gap-2" role="tablist" aria-label="カード一覧の切り替え">
         {(
@@ -3971,20 +3978,23 @@ function DeckView({
             onClick={() => setPickTab(t.id)}
             className="min-h-[40px] flex-1 rounded-xl font-dot text-[14px] font-bold"
             style={{
-              background: pickTab === t.id ? "linear-gradient(180deg,#ffd76a,#f4a92f)" : "linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)",
-              color: "#4a2f10",
-              border: "2.5px solid #a87b14",
+              background: pickTab === t.id ? "linear-gradient(180deg,#2a7ab0,#1d4e79)" : "#101736",
+              color: pickTab === t.id ? "#fff" : "#9fb2d8",
+              border: pickTab === t.id ? "2px solid #7ac7ff" : "1px solid #26336b",
             }}
           >
             {t.label}
           </button>
         ))}
       </div>
+      <p className="mt-2 text-[11px] text-[#7d8db0]">
+        カードをタップすると詳細が見れる。右上の＋でそのままデッキに入れられる。
+      </p>
       <div className="mt-2">
         <CardFilterBar cards={pool} value={filter} resultCount={shown.length} onChange={setFilter} />
       </div>
       {shown.length === 0 ? (
-        <p className="mx-auto my-10 w-fit rounded-2xl border-2 border-[#a87b14] bg-[#fff6dd] px-4 py-2 text-center text-[13px] font-bold text-[#4a2f10]">
+        <p className="py-10 text-center text-[13px] text-[#7d8db0]">
           {pool.length === 0
             ? pickTab === "item"
               ? "アイテムはアイテムガチャで手に入る"
@@ -4015,9 +4025,9 @@ function DeckView({
                   onClick={() => (pickTab === "item" ? toggleItem(c.id) : toggleMonster(c.id))}
                   className="absolute right-1 top-1 z-10 flex h-10 w-10 items-center justify-center rounded-full font-dot text-[17px] font-bold"
                   style={{
-                    background: chosen ? "linear-gradient(180deg,#ffd76a,#f4a92f)" : "#fff6dd",
-                    color: "#4a2f10",
-                    border: "2px solid #a87b14",
+                    background: chosen ? "#38bdf8" : "rgba(10,15,34,0.9)",
+                    color: chosen ? "#06283f" : "#7ac7ff",
+                    border: "1.5px solid #38bdf8",
                     boxShadow: "0 2px 8px rgba(0,0,0,0.5)",
                   }}
                 >
@@ -4028,9 +4038,9 @@ function DeckView({
           })}
         </div>
       )}
-      {saveError && <p className="mt-3 text-[13px] font-bold text-[#b91c1c]">{saveError}</p>}
+      {saveError && <p className="mt-3 text-[13px] font-bold text-[#ff9a8a]">{saveError}</p>}
       {editing.cardIds.length === 0 && (
-        <p className="mx-auto mt-3 w-fit rounded-full border-2 border-[#a87b14] bg-[#fff6dd] px-3 py-1 text-center text-[12px] font-bold text-[#4a2f10]">モンスターを1枚以上選ぶと保存できる</p>
+        <p className="mt-3 text-center text-[12px] text-[#7d8db0]">モンスターを1枚以上選ぶと保存できる</p>
       )}
       <div className="sticky shell-sticky-bottom mt-4 flex gap-2">
         <button
@@ -4058,7 +4068,7 @@ function DeckView({
           type="button"
           onClick={() => setEditing(null)}
           className="min-h-[52px] flex-1 rounded-2xl font-dot text-[14px] font-bold text-white"
-          style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)", color: "#4a2f10", border: "2px solid #a87b14", boxShadow: "0 4px 0 #6e4f08" }}
+          style={{ background: "#1d2c5c", border: "1px solid #26336b", boxShadow: "0 10px 24px rgba(0,0,0,0.5)" }}
         >
           やめる
         </button>
@@ -4133,7 +4143,7 @@ function DeckView({
               type="button"
               onClick={() => setDetailCard(null)}
               className="collection-detail-close mx-auto mt-2 block min-h-[46px] w-full max-w-md rounded-2xl font-dot text-[14px] font-bold text-white"
-              style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)", color: "#4a2f10", border: "2px solid #a87b14" }}
+              style={{ background: "#1d2c5c", border: "1px solid #26336b" }}
             >
               閉じる
             </button>
@@ -4247,11 +4257,11 @@ function CardsHubView({
         {recent.length > 0 && (
           <section aria-label="最近手に入れたカード" className="lg:col-span-2">
             <div className="flex items-baseline justify-between px-0.5">
-              <p className="font-dot rounded-full border-2 border-[#a87b14] bg-[#fff6dd] px-3 py-1 text-[14px] font-bold text-[#4a2f10]">最近手に入れたカード</p>
+              <p className="font-dot text-[14px] text-[#ffe9a8]">最近手に入れたカード</p>
               <button
                 type="button"
                 onClick={onCollection}
-                className="font-dot min-h-[32px] rounded-full border-2 border-[#a87b14] bg-[#fff6dd] px-3 text-[12px] font-bold text-[#4a2f10]"
+                className="font-dot min-h-[32px] text-[12px] text-[#7ac7ff]"
                 aria-label="コレクションを全部見る"
               >
                 全部見る ▶
@@ -4295,17 +4305,20 @@ function CardsHubView({
           onClick={onCollection}
           className="hub-entry w-full px-4 py-4 text-left"
           style={{
-            minHeight: 64,
+            minHeight: 76,
             borderRadius: 14,
-            border: "3px solid #a87b14",
+            border: "2px solid #b06af0",
             background:
-              "radial-gradient(rgba(138,106,36,0.12) 1.2px, transparent 1.5px) 0 0 / 12px 12px, linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)",
-            boxShadow: "0 5px 0 #6e4f08, 0 12px 24px rgba(74,48,8,0.4), inset 0 2px 0 #fff",
+              "radial-gradient(rgba(255,255,255,0.14) 1.2px, transparent 1.5px) 0 0 / 12px 12px, linear-gradient(120deg, rgba(124,58,237,0.55), rgba(176,106,240,0.22) 60%, rgba(16,23,54,0.9))",
+            boxShadow: "0 5px 0 rgba(46,16,101,0.8), 0 12px 24px rgba(124,58,237,0.35), inset 0 1px 0 rgba(255,255,255,0.35)",
           }}
         >
           <span className="flex items-center justify-between">
-            <span className="font-dot text-[21px] font-bold text-[#4a2f10]">コレクション</span>
-            <span aria-hidden="true" className="font-dot text-[18px] font-bold text-[#a87b14]">▶</span>
+            <span className="font-dot text-[21px] text-white" style={{ textShadow: "0 2px 0 rgba(0,0,0,0.5)" }}>コレクション</span>
+            <span aria-hidden="true" className="font-dot text-[18px] text-[#e6d5ff]">▶</span>
+          </span>
+          <span className="mt-1 block text-[12px] leading-relaxed text-[#d9ccff]">
+            集めたカード {cards.length}枚（カード {monsters}枚 / アイテム {items}枚）を見る
           </span>
         </button>
         <button
@@ -4313,17 +4326,20 @@ function CardsHubView({
           onClick={onDeck}
           className="hub-entry w-full px-4 py-4 text-left"
           style={{
-            minHeight: 64,
+            minHeight: 76,
             borderRadius: 14,
-            border: "3px solid #a87b14",
+            border: "2px solid #38bdf8",
             background:
-              "radial-gradient(rgba(138,106,36,0.12) 1.2px, transparent 1.5px) 0 0 / 12px 12px, linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)",
-            boxShadow: "0 5px 0 #6e4f08, 0 12px 24px rgba(74,48,8,0.4), inset 0 2px 0 #fff",
+              "radial-gradient(rgba(255,255,255,0.14) 1.2px, transparent 1.5px) 0 0 / 12px 12px, linear-gradient(120deg, rgba(14,116,233,0.5), rgba(56,189,248,0.20) 60%, rgba(16,23,54,0.9))",
+            boxShadow: "0 5px 0 rgba(6,40,63,0.8), 0 12px 24px rgba(56,189,248,0.30), inset 0 1px 0 rgba(255,255,255,0.35)",
           }}
         >
           <span className="flex items-center justify-between">
-            <span className="font-dot text-[21px] font-bold text-[#4a2f10]">デッキ編成</span>
-            <span aria-hidden="true" className="font-dot text-[18px] font-bold text-[#a87b14]">▶</span>
+            <span className="font-dot text-[21px] text-white" style={{ textShadow: "0 2px 0 rgba(0,0,0,0.5)" }}>デッキ編成</span>
+            <span aria-hidden="true" className="font-dot text-[18px] text-[#bfe9ff]">▶</span>
+          </span>
+          <span className="mt-1 block text-[12px] leading-relaxed text-[#c9e9ff]">
+            バトルに出すカードとアイテムを選んで、デッキを組む
           </span>
         </button>
       </div>
@@ -4346,22 +4362,22 @@ function DataStatsPanel() {
   const num = (n: number) => n.toLocaleString("ja-JP");
   const row = (label: string, value: string) => (
     <div className="flex items-baseline justify-between gap-3 py-0.5">
-      <span className="text-[12px] text-[#7a5a1e]">{label}</span>
-      <span className="font-dot text-[14px] text-[#4a2f10] font-bold">{value}</span>
+      <span className="text-[12px] text-[#9fb2d8]">{label}</span>
+      <span className="font-dot text-[14px] text-white">{value}</span>
     </div>
   );
   return (
     <details
       aria-label="内部データ集計"
       className="mx-auto mt-6 max-w-sm border px-4 py-3 lg:max-w-4xl"
-      style={{ borderColor: "#a87b14", borderWidth: 2.5, background: "linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)", borderRadius: 12, boxShadow: "0 4px 0 #6e4f08" }}
+      style={{ borderColor: "#26336b", background: "rgba(13,20,44,0.55)", borderRadius: 12 }}
     >
-      <summary className="font-dot cursor-pointer text-[14px] text-[#6b4d16]">内部データ集計（タップで開く）</summary>
-      <p className="mt-1 text-[11px] leading-relaxed text-[#6b4d16]">
+      <summary className="font-dot cursor-pointer text-[14px] text-[#7d8db0]">内部データ集計（タップで開く）</summary>
+      <p className="mt-1 text-[11px] leading-relaxed text-[#7d8db0]">
         ゲーム内部の定義データを集計した読み取り専用のレポートです。所持カード（コレクション）は含みません。
       </p>
       {!s && (
-        <p className="mt-2 text-[12px] text-[#7a5a1e]">
+        <p className="mt-2 text-[12px] text-[#9fb2d8]">
           {statsQuery.isError ? "集計を読み込めませんでした" : "読み込み中…"}
         </p>
       )}
@@ -4390,7 +4406,7 @@ function DataStatsPanel() {
           {row("　組合せ：敵の名前", `${num(s.patterns.combinations.enemyNames)}通り`)}
           {row("　組合せ：ランダム生成の外見", `${num(s.patterns.combinations.appearance)}通り`)}
           {row("　組合せ：アートシーン", `${num(s.patterns.combinations.artScenes)}通り`)}
-          <div className="mt-2 border-t pt-2" style={{ borderColor: "#c9a44e" }}>
+          <div className="mt-2 border-t pt-2" style={{ borderColor: "#26336b" }}>
             {row("総合計", `${num(s.grandTotal)}件`)}
           </div>
           <DataCheckSection check={s.check} num={num} />
@@ -4448,11 +4464,11 @@ function DataCheckSection({
     minute: "2-digit",
   });
   return (
-    <div className="mt-3 border-t pt-2" style={{ borderColor: "#c9a44e" }}>
-      <p className="font-dot text-[14px] text-[#4a2f10]">
+    <div className="mt-3 border-t pt-2" style={{ borderColor: "#26336b" }}>
+      <p className="font-dot text-[14px] text-white">
         自動チェック結果（{date}時点）
       </p>
-      <p className="mt-1 text-[11px] leading-relaxed text-[#6b4d16]">
+      <p className="mt-1 text-[11px] leading-relaxed text-[#7d8db0]">
         固定カード{num(check.totals.canonicalCards)}件・別名
         {num(check.totals.aliasClaims)}件・絵キー{num(check.totals.artKeys)}
         件を対象に、重複・絵未生成・登録漏れ・説明欠落・ルール違反を検出します。
@@ -4461,11 +4477,11 @@ function DataCheckSection({
         <span style={{ color: sevColor.error }}>
           エラー {num(check.severityTotals.error)}件
         </span>
-        <span className="text-[#6b4d16]"> / </span>
+        <span className="text-[#7d8db0]"> / </span>
         <span style={{ color: sevColor.warn }}>
           注意 {num(check.severityTotals.warn)}件
         </span>
-        <span className="text-[#6b4d16]"> / </span>
+        <span className="text-[#7d8db0]"> / </span>
         <span style={{ color: sevColor.info }}>
           情報 {num(check.severityTotals.info)}件
         </span>
@@ -4477,7 +4493,7 @@ function DataCheckSection({
               className="flex cursor-pointer items-baseline justify-between gap-3"
               aria-label={`${c.label} ${num(c.count)}件`}
             >
-              <span className="text-[12px] text-[#7a5a1e]">
+              <span className="text-[12px] text-[#9fb2d8]">
                 <span style={{ color: sevColor[c.severity] }}>
                   [{sevLabel[c.severity] ?? c.severity}]
                 </span>{" "}
@@ -4486,26 +4502,26 @@ function DataCheckSection({
               <span
                 className="font-dot text-[14px]"
                 style={{
-                  color: c.count > 0 ? sevColor[c.severity] : "#8a6d3a",
+                  color: c.count > 0 ? sevColor[c.severity] : "#5f7099",
                 }}
               >
                 {num(c.count)}件
               </span>
             </summary>
             {c.count === 0 ? (
-              <p className="py-1 pl-3 text-[11px] text-[#1d7a3a] font-bold">問題なし</p>
+              <p className="py-1 pl-3 text-[11px] text-[#7be495]">問題なし</p>
             ) : (
               <ul className="py-1 pl-3">
                 {c.examples.map((ex, i) => (
                   <li
                     key={i}
-                    className="text-[11px] leading-relaxed text-[#5c3d0e]"
+                    className="text-[11px] leading-relaxed text-[#c9d6f2]"
                   >
                     {ex}
                   </li>
                 ))}
                 {c.count > c.examples.length && (
-                  <li className="text-[11px] text-[#6b4d16]">
+                  <li className="text-[11px] text-[#7d8db0]">
                     …ほか{num(c.count - c.examples.length)}件
                   </li>
                 )}
@@ -4523,7 +4539,7 @@ function DataCheckSection({
           >
             絵未生成カード一覧（{num(check.totals.pendingArtCards)}枚）
           </summary>
-          <p className="py-1 text-[11px] leading-relaxed text-[#5c3d0e]">
+          <p className="py-1 text-[11px] leading-relaxed text-[#c9d6f2]">
             {check.pendingArtNames.join("、")}
             {check.totals.pendingArtCards > check.pendingArtNames.length &&
               `、…ほか${num(check.totals.pendingArtCards - check.pendingArtNames.length)}枚`}

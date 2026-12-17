@@ -8214,6 +8214,23 @@ html, body {
   .gacha-dial-closeup, .gacha-dial-big-arrow { animation: none !important; }
 }
 
+/* gacha-dial-near-v1: past 75% the dial trembles with a
+   gold glow, matching the finer ratchet ticks */
+.gacha-dial-big--near { animation: gacha-dial-near-shake .12s linear infinite; }
+.gacha-dial-big--near .gacha-dial-big-ring {
+  box-shadow: 0 0 34px rgba(255,215,106,.95), 0 0 90px rgba(255,180,40,.55);
+}
+@keyframes gacha-dial-near-shake {
+  0% { transform: translate(0, 0) rotate(-.4deg); }
+  25% { transform: translate(1.5px, -1px) rotate(.4deg); }
+  50% { transform: translate(-1.5px, 1px) rotate(-.4deg); }
+  75% { transform: translate(1px, 1.5px) rotate(.4deg); }
+  100% { transform: translate(0, 0) rotate(-.4deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gacha-dial-big--near { animation: none !important; }
+}
+
 /* gacha-dial-progress-pct-v1: numeric dial progress badge,
    pulses gold when close to dispensing */
 .gacha-dial-progress-pct {
