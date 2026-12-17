@@ -443,6 +443,18 @@ export const FUURA_NAMES = ["フウラ", "ふうら", "Fuura", "フウラ（ド�
 export function fuuraCard(name: string): GeneratedCard {
   return extraFixedCard("フウラ", { epithet: "風の精霊", classId: "mage", elementId: "wind", subElementId: "lovely", hp: 860, atk: 34, spd: 46, form: "humanoid", species: "fuura", skin: "#e8dcff", hair: "#7ac74f", primary: "#7a6fd0", secondary: "#ffffff", accent: "#ff5f9e", s1: ["バギクロス", 140, "wind"], d1: "真空の刃を放って敵全体を切り裂く遠距離攻撃。命中した相手のすばやさを30%の確率で1段階低下させる。", s2: ["ピオリム", 0, "wind"], d2: "風の力で味方全体を後押しする。味方全体のすばやさを2段階上昇させる。使った後は2ターン使えない。", ab: ["風の精霊", "攻撃を受けた時、30%の確率で回避する。"] });
 }
+// ポポロ (fixed R, player spec 2026-12-17): トルネコの息子,
+// ノーン・ラブリー, HP850 (pinned), こうげき33, すばやさ40.
+// 父への憧れ: when an ally fells a foe, own こうげき +1 stage
+// (battle.tsx genericAfterAttack). 木の剣: 220 近単, 30% すくみ
+// (battle.tsx zetsuOnHit rider, game.ts range). お守りの力:
+// single heal exactly 150 + clears one status, CT1 (game.ts
+// isHealSkill/CT, battle.tsx useSuture).
+// Art embedded-art/poporo-art.webp.
+export const POPORO_NAMES = ["ポポロ", "ぽぽろ", "Poporo"];
+export function poporoCard(name: string): GeneratedCard {
+  return extraFixedCard("ポポロ", { epithet: "トルネコの息子", classId: "hero", elementId: "normal", subElementId: "lovely", hp: 850, atk: 33, spd: 40, form: "humanoid", species: "poporo", skin: "#ffe0d0", hair: "#1a6fd9", primary: "#c62b3a", secondary: "#ffffff", accent: "#2e9be6", s1: ["木の剣", 220, "normal"], d1: "木の剣で思い切り斬りつける。命中した相手に30%の確率ですくみを付与する。", s2: ["お守りの力", 150, "light"], d2: "大切なお守りの力で味方1体を癒やす単体回復。回復量は威力と同じで、状態異常も1つ解除する。使った後は1ターン使えない。", ab: ["父への憧れ", "味方が相手を倒した時、自身のこうげきを1段階上昇する。"] });
+}
 export const LEONA_NAMES = ["レオナ", "Leona"];
 export function leonaCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "パプニカ王女", classId: "mage", elementId: "light", subElementId: "lovely", hp: 155, atk: 27, spd: 27, form: "humanoid", species: "leona", skin: "#ffe0d0", hair: "#f6e3c0", primary: "#ffffff", secondary: "#ffffff", accent: "#ffffff", s1: ["ベホマ", 60, "light"], s2: ["メラミ", 240, "flame"] });

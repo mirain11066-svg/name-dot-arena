@@ -180,7 +180,7 @@ HOIMIN_NAMES, HYUNCKEL_NAMES, IBUL_NAMES, JAMI_NAMES, JASPER_NAMES, JESSICA_DQ_N
 KANDATA_NAMES, KILLBURN_NAMES, KILLERARMOR_NAMES, KILLERMACHINE_NAMES, KILLERPANTHER_NAMES,
 LEONA_NAMES, LEOPOLD_NAMES, LUIDA_NAMES, MAAM_NAMES, MARCELLO_NAMES, MARTINA_NAMES, MAYA_NAMES,
 METALHUNTER_NAMES, MILDRATH_NAMES, MIMIC_NAMES, MINEA_NAMES, MISTBURN_NAMES, MUDO_NAMES,
-ORC_NAMES, ORGODEMIR_NAMES, OROCHI_NAMES, PAPAS_NAMES, POPP_NAMES, PRINCEK_NAMES, PRINCEL_NAMES,
+ORC_NAMES, ORGODEMIR_NAMES, OROCHI_NAMES, PAPAS_NAMES, POPORO_NAMES, POPP_NAMES, PRINCEK_NAMES, PRINCEL_NAMES,
 PRINCESSA_NAMES, RAB_NAMES, RAGNAR_NAMES, REX_NAMES, RHAPTHORNE_NAMES, ROTO_NAMES, SANCHO_NAMES,
 SATANGENERAL_NAMES, SERENA_NAMES, SIDOH_NAMES, SILVIA_NAMES, SKYDRAGON_NAMES, SOLO_NAMES,
 TABITHA_NAMES, TORNEKO_NAMES, TROLL_NAMES, VEARN_NAMES, VERONICA_NAMES, WANDERINGARMOR_NAMES,
@@ -194,7 +194,7 @@ gyumeiCard, hadlarCard, hargonCard, hellbattlerCard, hoiminCard, hyunckelCard, i
 jamiCard, jasperCard, jessicaDqCard, kandataCard, killburnCard, killerarmorCard,
 killermachineCard, killerpantherCard, leonaCard, leopoldCard, luidaCard, maamCard, marcelloCard,
 martinaCard, mayaCard, metalhunterCard, mildrathCard, mimicCard, mineaCard, mistburnCard,
-mudoCard, orcCard, orgodemirCard, orochiCard, papasCard, poppCard, princekCard, princelCard,
+mudoCard, orcCard, orgodemirCard, orochiCard, papasCard, poporoCard, poppCard, princekCard, princelCard,
 princessaCard, rabCard, ragnarCard, rexCard, rhapthorneCard, rotoCard, sanchoCard,
 satangeneralCard, serenaCard, sidohCard, silviaCard, skydragonCard, soloCard, tabithaCard,
 tornekoCard, trollCard, vearnCard, veronicaCard, wanderingarmorCard, yangusCard, zaboeraCard
@@ -1323,6 +1323,8 @@ export function generateSeriesBatchCard(name) {
     return leonaCard(name);
   if (LUIDA_NAMES.includes(name))
     return luidaCard(name);
+  if (POPORO_NAMES.includes(name))
+    return poporoCard(name);
   if (FUURA_NAMES.includes(name))
     return fuuraCard(name);
   if (MIKEY_NAMES.includes(name))

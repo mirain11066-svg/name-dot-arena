@@ -193,6 +193,7 @@ export function isHealSkill(skillName: string): boolean {
   return (
     // バッチ165〜170 heals whose names carry no heal keyword.
     skillName === "酒場の料理" ||
+    skillName === "お守りの力" ||
     skillName === "蛞蝓大活劇" ||
     skillName === "記憶の呼び覚まし" ||
     skillName === "単球の救援" ||
@@ -6322,6 +6323,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "lugia" && skillName === "エアロブラスト") return 1;
   if (species === "lugia" && skillName === "ぼうふう") return 3;
   if (species === "luida" && skillName === "酒場の応援") return 2;
+  if (species === "poporo" && skillName === "お守りの力") return 1;
   if (species === "fuura" && skillName === "ピオリム") return 2;
   if (species === "eternatus" && skillName === "ダイマックスほう") return 1;
   if (species === "eternatus" && skillName === "ムゲンビーム") return 3;
@@ -6408,6 +6410,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "pain" && (skillName === "神羅天征" || skillName === "地爆天星")) return "遠";
   if (species === "zabuza" && (skillName === "水遁・水龍弾の術" || skillName === "霧隠れの術")) return "遠";
   if (species === "luida" && skillName === "酒場の応援") return "遠";
+  if (species === "poporo" && skillName === "木の剣") return "近";
   if (species === "fuura" && (skillName === "バギクロス" || skillName === "ピオリム")) return "遠";
   if (species === "haku" && (skillName === "魔鏡氷晶" || skillName === "千殺水翔")) return "遠";
   if (species === "sasori" && (skillName === "傀儡の術・三代目風影" || skillName === "赤秘技・百機の操演")) return "遠";
@@ -9251,6 +9254,10 @@ export const SKILL_RUBY: Record<string, string> = {
   "仲間集め": "なかまあつめ",
   "酒場の料理": "さかばのりょうり",
   "酒場の応援": "さかばのおうえん",
+  // ポポロ (player spec 2026-12-17): readings as ruby.
+  "父への憧れ": "ちちへのあこがれ",
+  "木の剣": "きのけん",
+  "お守りの力": "おまもりのちから",
   // フウラ (player spec 2026-12-17): reading as ruby.
   "風の精霊": "かぜのせいれい",
   // ロビン's 十二輪咲き reads ドーセフルール (player
