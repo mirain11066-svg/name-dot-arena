@@ -1,18 +1,39 @@
-// nda-pwa-v2 (2026-12-18): タイトル画面が出ず何も表示されない
-// 事故の修正。旧SWは index / main.js / main.css までキャッシュし、
-// fetch失敗時は全リクエストに index を返していたため、古い
-// index と新しい資産の組み合わせや HTML を JS として読む形で
-// 白画面になりえた。SWはアプリ化(standalone)のためだけに残し、
-// ゲーム本体は一切キャッシュしない。旧キャッシュは全削除。
-const CACHE = "nda-pwa-v2";
+// nda-pwa-v3 (2026-12-18): 背景グラデーションだけで何も出ない
+// 事故の脱出路。真因は、旧index（自己回復ガード入りより前）に
+// 掴まった画面は新しいガード自体を持たず、旧SWのキャッシュ/
+// フォールバックで本体JSが読めないまま無表示で固まること。
+// v2はキャッシュを消すだけで開いている画面を読み直させなかった
+// ため、固まった画面はそのまま残った。v3は activate 時に
+// 全キャッシュ削除＋全ウィンドウをキャッシュ回避URLへ強制
+// 再読み込みする（activateは新SW適用時の1回だけなので
+// ループしない）。SWはアプリ化(standalone)のためだけに残し、
+// ゲーム本体は一切キャッシュしない。
+const CACHE = "nda-pwa-v3";
 self.addEventListener("install", (e) => {
   e.waitUntil(self.skipWaiting());
 });
 self.addEventListener("activate", (e) => {
   e.waitUntil(
-    caches.keys()
+    caches
+      .keys()
       .then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
-      .then(() => self.clients.claim()),
+      .then(() => self.clients.claim())
+      .then(() => self.clients.matchAll({ type: "window", includeUncontrolled: true }))
+      .then((clients) =>
+        Promise.all(
+          clients.map((client) => {
+            try {
+              const u = new URL(client.url);
+              if (u.origin !== self.location.origin) return null;
+              u.searchParams.set("t", String(Date.now()));
+              return client.navigate(u.toString()).catch(() => null);
+            } catch {
+              return null;
+            }
+          }),
+        ),
+      )
+      .catch(() => {}),
   );
 });
 self.addEventListener("fetch", (e) => {

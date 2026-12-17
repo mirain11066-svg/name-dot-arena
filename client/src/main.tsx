@@ -26,9 +26,18 @@ const ndaBuild = (window as unknown as { __NDA_BUILD__?: string }).__NDA_BUILD__
 // nda-pwa-v1: ホーム画面に追加してアプリ化（standalone）するため
 // Service Workerを登録する。ネットワーク優先なので自動更新は止まらない。
 if (ndaBuild && "serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
-  });
+  // nda-pwa-v3: sw.js自体をHTTPキャッシュから読むと旧SWに
+  // 掴まったままになる。updateViaCache:"none"＋明示updateで
+  // 常に最新のSWを取りに行く（新SWはactivateで固まった画面を
+  // 強制再読み込みして脱出させる）。
+  const registerSw = () => {
+    navigator.serviceWorker
+      .register("./sw.js", { updateViaCache: "none" })
+      .then((reg) => reg.update().catch(() => {}))
+      .catch(() => {});
+  };
+  if (document.readyState === "complete") registerSw();
+  else window.addEventListener("load", registerSw);
 }
 if (ndaBuild) {
   // nda-auto-update-v2 (2026-12-17): banner-only updates never
@@ -176,3 +185,12 @@ createRoot(rootEl).render(
     </QueryClientProvider>
   </StrictMode>,
 );
+
+// nda-boot-splash-v2: 描画できたら静的起動画面を消し、自己回復
+// ガードの記録も消す（次回失敗時も自動回復できるように）。
+requestAnimationFrame(() => {
+  requestAnimationFrame(() => {
+    document.getElementById("nda-boot-splash")?.remove();
+    try { sessionStorage.removeItem("nda-boot-guard-v2"); } catch { /* ignore */ }
+  });
+});
