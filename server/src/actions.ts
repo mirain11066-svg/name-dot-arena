@@ -1451,39 +1451,35 @@ function parseScene(row: CardRow): CardScene {
 }
 
 // ---- CPU enemy pool ---------------------------------------------------------
-// In リーグ対戦 / ランダム対戦, CPU teams are built from
-// fixed characters that carry a real generated illustration
-// (the client's full-card art), never from the syllable-name
-// wild monsters whose only picture is the procedural
-// code-drawn sprite. (CPU対戦 bans SP / SPLR outright, and
-// every illustrated fixed character is SP or SPLR, so that
-// mode keeps its wild enemies — see createEnemy.) The pool
-// is the special
-// enemy name list minus サイタマ (he walks out at battle
-// start), minus SPLR cards (they enter only through the
-// capped special paths in createEnemy), minus the two names
-// whose species have no full-card art. Verified against the
-// client's art table: 915 of the 921 unique names qualify.
-// Built once per process; generateFromName is deterministic
-// and the scaling in createEnemy never mutates the card.
+// CPU teams are built from fixed characters that carry a
+// real generated illustration (the client's full-card art),
+// never from the syllable-name wild monsters whose only
+// picture is the procedural code-drawn sprite.
+// SPECIAL_ENEMY_NAMES (generate.ts) is now every illustrated
+// fixed card across ALL works (2026-12-17: it used to be
+// almost only Pokémon, so CPU battles rarely fielded anyone
+// else; Pokémon is now ~15% of the pool). The list itself
+// was verified against the client's art table, so picking
+// is a uniform draw over names and only the drawn candidate
+// is generated — no need to materialise all ~5,400 cards
+// per isolate. サイタマ is excluded here (he walks out at
+// battle start; he enters only through the special path),
+// as are SPLR cards (capped special paths only).
 const NO_ART_ENEMY_NAMES = new Set(["プリン", "天野ケータ"]);
-let illustratedEnemyPoolCache: { name: string; gen: GeneratedCard }[] | null =
-  null;
-function illustratedEnemyPool(): { name: string; gen: GeneratedCard }[] {
-  if (illustratedEnemyPoolCache) return illustratedEnemyPoolCache;
-  const seen = new Set<string>();
-  const pool: { name: string; gen: GeneratedCard }[] = [];
-  for (const name of SPECIAL_ENEMY_NAMES) {
-    if (name === "サイタマ" || NO_ART_ENEMY_NAMES.has(name) || seen.has(name)) {
-      continue;
-    }
-    seen.add(name);
+function pickIllustratedEnemy(
+  start: number,
+  usedNames: Set<string>,
+): { name: string; gen: GeneratedCard } | undefined {
+  const total = SPECIAL_ENEMY_NAMES.length;
+  for (let k = 0; k < total; k++) {
+    const name = SPECIAL_ENEMY_NAMES[(start + k) % total] ?? "";
+    if (!name || name === "サイタマ" || NO_ART_ENEMY_NAMES.has(name)) continue;
+    if (usedNames.has(name)) continue;
     const gen = generateFromName(name);
-    if (gen.rarity === "splr") continue;
-    pool.push({ name, gen });
+    if (!gen.appearance.species || gen.rarity === "splr") continue;
+    return { name, gen };
   }
-  illustratedEnemyPoolCache = pool;
-  return pool;
+  return undefined;
 }
 
 // ---- お題 (quests from the Professor) --------------------------------------
@@ -4135,16 +4131,10 @@ export const Actions = {
           // player asked for real art on CPU foes), but never
           // SP / SPLR rarity — the pick's rarity is presented
           // as ultra and SPLR names are skipped outright.
-          const pool = illustratedEnemyPool();
-          const start = Math.floor(rollFor(5000 + i) * pool.length);
-          let pick: { name: string; gen: GeneratedCard } | undefined;
-          for (let k = 0; k < pool.length; k++) {
-            const cand = pool[(start + k) % pool.length];
-            if (cand && !usedNames.has(cand.name) && strengthRarity(cand.gen) !== "splr") {
-              pick = cand;
-              break;
-            }
-          }
+          const start = Math.floor(
+            rollFor(5000 + i) * SPECIAL_ENEMY_NAMES.length,
+          );
+          const pick = pickIllustratedEnemy(start, usedNames);
           if (pick) {
             name = pick.name;
             gen = { ...pick.gen, rarity: strengthRarity(pick.gen) };
@@ -4159,23 +4149,17 @@ export const Actions = {
           // fixed characters from the pool above — real
           // generated art only, never the syllable-name wild
           // monsters that render as procedural sprites.
-          const pool = illustratedEnemyPool();
-          const start = Math.floor(rollFor(4000 + i) * pool.length);
-          let pick: { name: string; gen: GeneratedCard } | undefined;
-          for (let k = 0; k < pool.length; k++) {
-            const cand = pool[(start + k) % pool.length];
-            if (cand && !usedNames.has(cand.name)) {
-              pick = cand;
-              break;
-            }
-          }
+          const start = Math.floor(
+            rollFor(4000 + i) * SPECIAL_ENEMY_NAMES.length,
+          );
+          const pick = pickIllustratedEnemy(start, usedNames);
           if (pick) {
             name = pick.name;
             gen = pick.gen;
             usedNames.add(name);
           } else {
             // Defensive fallback; the pool is never empty in
-            // practice (915 illustrated characters).
+            // practice (~5,400 illustrated characters).
             name = randomEnemyName(seed);
             usedNames.add(name);
             gen = generateFromName(name);
