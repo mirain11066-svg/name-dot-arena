@@ -199,7 +199,7 @@ export function ScoreAttackView({
     setPickedItemIds(items.map((c) => c.id));
     setPickedDeckId(deck.id);
     setDeckMsg(
-      `「${deck.name}」で出撃準備OK！${notes.length ? `（${notes.join("／")}）` : ""}デッキのアイテムは降臨ボーナスですべて使用可能だよ。`,
+      `「${deck.name}」で出撃準備OK！${notes.length ? `（${notes.join("／")}）` : ""}`,
     );
   };
   const togglePicked = (card: Card) => {
@@ -244,9 +244,7 @@ export function ScoreAttackView({
             </span>
           ))}
         </div>
-      ) : (
-        <p className="mt-1 text-[12.5px] font-bold text-[#6b4d12]">デッキを選ぶと、そのデッキのアイテムが全部バトル中に使えるよ。</p>
-      )}
+      ) : null}
     </div>
   );
   return (
@@ -335,19 +333,19 @@ export function ScoreAttackView({
           <div className="rank-board mx-auto flex min-h-0 w-full max-w-[760px] flex-1 flex-col overflow-hidden rounded-[22px]"
             style={{ background: "linear-gradient(180deg,#bfe6ff 0%,#e8f6ff 34%,#fff6dd 100%)", border: "3px solid #a87b14", boxShadow: "0 4px 0 #6e4f08, 0 16px 36px rgba(74,48,8,0.4), inset 0 2px 0 #fff" }}>
             {/* 巻物看板 */}
-            <div className="rank-sign relative shrink-0 px-3 pb-1.5 pt-2 sm:px-5">
-              <div className="relative flex items-center justify-center gap-1 rounded-2xl px-2 py-2 sm:gap-3"
+            <div className="rank-sign relative shrink-0 px-3 pb-1 pt-1.5 sm:px-5">
+              <div className="relative flex items-center justify-center gap-1 rounded-2xl px-2 py-1 sm:gap-3"
                 style={{ background: "radial-gradient(rgba(138,106,36,0.12) 1px, transparent 1.4px) 0 0 / 9px 9px, linear-gradient(180deg,#fffaf0,#f7ead0 60%,#ecd9a8)", border: "2.5px solid #a87b14", boxShadow: "0 3px 0 #6e4f08, inset 0 2px 0 #fff" }}>
                 <span aria-hidden="true" className="absolute -left-1.5 top-1/2 h-[86%] w-3 -translate-y-1/2 rounded-full" style={{ background: "linear-gradient(90deg,#8a1f1f,#c22e0c 45%,#7a1503)", border: "1.5px solid #5a0f02" }} />
                 <span aria-hidden="true" className="absolute -right-1.5 top-1/2 h-[86%] w-3 -translate-y-1/2 rounded-full" style={{ background: "linear-gradient(90deg,#7a1503,#c22e0c 55%,#8a1f1f)", border: "1.5px solid #5a0f02" }} />
-                <TrophyMark size={38} />
+                <TrophyMark size={26} />
                 <h3 className="font-dot text-center leading-[1.05]" aria-label="スコアアタック ランキング、今週の降臨、上位100位">
-                  <span className="block text-[23px] font-black tracking-wide sm:text-[29px]"
+                  <span className="text-[19px] font-black tracking-wide sm:text-[23px]"
                     style={{ color: "#f4b92f", WebkitTextStroke: "2px #4a3200", textShadow: "0 3px 0 #8a5f08, 0 5px 10px rgba(74,48,8,0.45)" }}>スコアアタック</span>
-                  <span className="block text-[21px] font-black tracking-[0.18em] sm:text-[25px]"
+                  <span className="ml-2 text-[19px] font-black tracking-[0.12em] sm:text-[23px]"
                     style={{ color: "#f4b92f", WebkitTextStroke: "2px #4a3200", textShadow: "0 3px 0 #8a5f08, 0 5px 10px rgba(74,48,8,0.45)" }}>ランキング</span>
                 </h3>
-                <TrophyMark size={38} />
+                <TrophyMark size={26} />
               </div>
               <p aria-hidden="true" className="pointer-events-none absolute inset-x-6 top-0 flex justify-between text-[15px] text-[#f4b92f]" style={{ textShadow: "0 1.5px 0 #8a5f08" }}>
                 <span>★ ★</span><span>★ ★</span>
@@ -355,9 +353,9 @@ export function ScoreAttackView({
             </div>
 
             {/* 紫のリーグ帯 */}
-            <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5 sm:px-5"
+            <div className="flex shrink-0 flex-wrap items-center gap-x-2.5 gap-y-0.5 px-3 py-1 sm:px-5"
               style={{ background: "repeating-linear-gradient(45deg, rgba(255,255,255,0.14) 0 10px, transparent 10px 20px), linear-gradient(90deg,#6d28d9,#a855f7 55%,#7c3aed)", borderTop: "2px solid #4c1d95", borderBottom: "2px solid #4c1d95" }}>
-              <span className="font-dot text-[17px] font-black tracking-wide text-white sm:text-[19px]" style={{ textShadow: "0 2px 0 #4c1d95, 0 3px 6px rgba(0,0,0,0.4)" }}>
+              <span className="font-dot text-[15px] font-black tracking-wide text-white sm:text-[16px]" style={{ textShadow: "0 2px 0 #4c1d95, 0 3px 6px rgba(0,0,0,0.4)" }}>
                 ★ 今週の降臨リーグ
               </span>
               <span className="font-dot rounded-full px-3 py-0.5 text-[12px] font-bold text-[#4a3200]" role="status"
@@ -365,7 +363,7 @@ export function ScoreAttackView({
                 {ranking.isPending ? "確認中…" : `参加 ${(ranking.data?.total ?? 0).toLocaleString()}人・上位100位`}
               </span>
               <button type="button" onClick={() => claim.mutate()} disabled={claim.isPending} aria-label="先週のスコアアタック報酬を受け取る"
-                className="font-dot ml-auto min-h-[38px] rounded-full px-4 text-[12.5px] font-bold text-[#2a1c00] transition-transform duration-150 active:scale-95 disabled:opacity-50"
+                className="font-dot ml-auto min-h-[32px] rounded-full px-3.5 text-[12px] font-bold text-[#2a1c00] transition-transform duration-150 active:scale-95 disabled:opacity-50"
                 style={{ background: "linear-gradient(180deg,#ffe98a,#f4b92f)", border: "2px solid #8a5f08", boxShadow: "0 2.5px 0 #6e4f08, inset 0 1.5px 0 #fff" }}>
                 {claim.isPending ? "受け取り中…" : "先週の報酬"}
               </button>
@@ -373,7 +371,7 @@ export function ScoreAttackView({
             {claimMsg && <p className="shrink-0 px-4 pt-2 text-center text-[13px] font-bold leading-snug text-[#1e7d32]" role="status" aria-live="polite">{claimMsg}</p>}
 
             {/* 一覧（内スクロール） */}
-            <div className="rank-list min-h-0 flex-1 overflow-y-auto px-3 py-2.5 sm:px-5" style={{ overscrollBehavior: "contain", touchAction: "pan-y" }} aria-label="今週のランキング一覧">
+            <div className="rank-list min-h-0 flex-1 overflow-y-auto px-3 py-2 sm:px-5" style={{ overscrollBehavior: "contain", touchAction: "pan-y" }} aria-label="今週のランキング一覧">
               {ranking.isPending ? (
                 <p className="py-8 text-center text-[15px] font-bold text-[#6b4d12]" role="status">読み込み中…</p>
               ) : ranking.isError ? (
@@ -386,7 +384,7 @@ export function ScoreAttackView({
               ) : (ranking.data?.top.length ?? 0) === 0 ? (
                 <p className="py-8 text-center text-[15px] font-bold leading-relaxed text-[#6b4d12]">今週はまだ誰も挑戦していないよ。<br />最初の1位を狙おう！</p>
               ) : (
-                <ol className="flex flex-col gap-2">
+                <ol className="flex flex-col gap-1.5 pt-1">
                   {ranking.data!.top.map((row) => {
                     const mine = myRank === row.rank && myBest === row.score;
                     const medal = row.rank === 1
@@ -398,7 +396,7 @@ export function ScoreAttackView({
                           : null;
                     return (
                       <li key={row.rank} aria-current={mine ? "true" : undefined}
-                        className="rank-row relative flex items-center gap-2.5 rounded-2xl py-2 pl-3 pr-3.5 sm:gap-3.5 sm:pl-4"
+                        className="rank-row relative flex items-center gap-2.5 rounded-2xl py-1.5 pl-3 pr-3.5 sm:gap-3 sm:pl-4"
                         style={{
                           background: mine
                             ? "radial-gradient(rgba(255,255,255,0.35) 1px, transparent 1.4px) 0 0 / 9px 9px, linear-gradient(180deg,#ffd9a0,#ffb35c 58%,#f58a2a)"
@@ -412,7 +410,7 @@ export function ScoreAttackView({
                           style={{ background: medal ? medal.badge : "linear-gradient(180deg,#3b82f6,#1d4ed8)", border: `1.5px solid ${medal ? medal.edge : "#1e3a8a"}`, textShadow: "0 1.5px 0 rgba(0,0,0,0.45)", boxShadow: "0 2px 5px rgba(0,0,0,0.3)" }}>
                           {row.rank}位
                         </span>
-                        <span aria-hidden="true" className="rank-icon font-dot mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[19px] font-black text-white sm:h-12 sm:w-12"
+                        <span aria-hidden="true" className="rank-icon font-dot mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[16px] font-black text-white sm:h-10 sm:w-10"
                           style={{
                             background: medal ? medal.badge : "linear-gradient(180deg,#7dd3fc,#0284c7)",
                             border: `2px solid ${medal ? medal.edge : "#075985"}`,
@@ -421,10 +419,10 @@ export function ScoreAttackView({
                           {row.rank <= 3 ? "★" : (row.name.trim().charAt(0) || "?")}
                         </span>
                         <span className="min-w-0 flex-1 pt-1">
-                          <span className="rank-name block truncate text-[15px] font-black leading-tight text-[#3a2c08] sm:text-[16.5px]">
+                          <span className="rank-name block truncate text-[14px] font-black leading-tight text-[#3a2c08] sm:text-[15px]">
                             {row.name}{mine ? <span className="font-dot ml-1.5 rounded-full bg-[#c2410c] px-2 py-px align-middle text-[10.5px] font-bold text-white">あなた</span> : null}
                           </span>
-                          <span className="rank-score font-dot block truncate text-[24px] font-black leading-[1.1] tracking-wide sm:text-[30px]"
+                          <span className="rank-score font-dot block truncate text-[20px] font-black leading-[1.05] tracking-wide sm:text-[23px]"
                             style={{ color: "#f59e0b", WebkitTextStroke: "1.4px #7a3c00", textShadow: "0 2.5px 0 #8a5f08, 0 4px 8px rgba(122,60,0,0.35)" }}>
                             {row.score.toLocaleString()}
                           </span>
@@ -434,30 +432,27 @@ export function ScoreAttackView({
                   })}
                 </ol>
               )}
-              <p className="px-1 pb-1 pt-2.5 text-center text-[11.5px] font-bold leading-relaxed text-[#6b4d12]">
-                報酬：参加者全員に特別カード、上位100位に追加の特別カード、1〜3位には特別称号（週の終わりに集計）
-              </p>
             </div>
 
             {/* 下部固定バー: 残り時間＋自分のスコア/順位 */}
-            <div className="rank-selfbar flex shrink-0 items-stretch gap-2 px-3 py-2 sm:px-5"
+            <div className="rank-selfbar flex shrink-0 items-center gap-2 px-3 py-1.5 sm:px-5"
               style={{ background: "repeating-linear-gradient(45deg, rgba(255,255,255,0.16) 0 12px, transparent 12px 24px), linear-gradient(180deg,#ffd76a,#f4a92f)", borderTop: "2.5px solid #a87b14", boxShadow: "inset 0 2px 0 #fff3c4" }}>
               <div className="flex min-w-0 flex-col justify-center" role="timer" aria-label={`今週の残り時間 ${weekRemainingText(now)}`}>
                 <span className="font-dot text-[11px] font-black leading-none text-[#7a3c00]">のこり</span>
-                <span className="font-dot whitespace-nowrap text-[24px] font-black leading-[1.05] text-white sm:text-[30px]"
+                <span className="font-dot whitespace-nowrap text-[19px] font-black leading-[1.05] text-white sm:text-[22px]"
                   style={{ WebkitTextStroke: "1.6px #4a3200", textShadow: "0 3px 0 #8a5f08" }}>{weekRemainingText(now)}</span>
               </div>
-              <div className="ml-auto min-w-0 flex-1 rounded-xl px-3 py-1.5 sm:max-w-[340px]"
+              <div className="ml-auto flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-0 rounded-xl px-3 py-1 sm:max-w-[420px]"
                 style={{ background: "linear-gradient(180deg,#fffdf6,#fff3d9)", border: "2px solid #a87b14", boxShadow: "inset 0 2px 0 #fff" }} role="status"
                 aria-label={myRank !== null ? `あなた、${playerName}、スコア ${(myBest ?? 0).toLocaleString()}、${myRank.toLocaleString()}位` : "あなたは今週まだ未参加"}>
-                <p className="truncate text-[12.5px] font-black leading-tight text-[#3a2c08]">{playerName}</p>
+                <p className="max-w-[110px] truncate text-[12.5px] font-black leading-tight text-[#3a2c08]">{playerName}</p>
                 <p className="flex items-baseline gap-1.5 leading-tight">
                   <span className="font-dot shrink-0 rounded-full px-2 py-px text-[10.5px] font-bold text-white" style={{ background: "linear-gradient(180deg,#38bdf8,#0284c7)" }}>スコア</span>
-                  <span className="font-dot truncate text-[17px] font-black text-[#4a3200] sm:text-[19px]">{ranking.isPending ? "確認中…" : myRank !== null ? (myBest ?? 0).toLocaleString() : "未参加"}</span>
+                  <span className="font-dot truncate text-[15px] font-black text-[#4a3200] sm:text-[17px]">{ranking.isPending ? "確認中…" : myRank !== null ? (myBest ?? 0).toLocaleString() : "未参加"}</span>
                 </p>
                 <p className="flex items-baseline gap-1.5 leading-tight">
                   <span className="font-dot shrink-0 rounded-full px-2 py-px text-[10.5px] font-bold text-white" style={{ background: "linear-gradient(180deg,#818cf8,#4f46e5)" }}>じゅんい</span>
-                  <span className="font-dot text-[15px] font-black text-[#4a3200]">{ranking.isPending ? "…" : myRank !== null ? `${myRank.toLocaleString()}位` : "—"}</span>
+                  <span className="font-dot text-[14px] font-black text-[#4a3200]">{ranking.isPending ? "…" : myRank !== null ? `${myRank.toLocaleString()}位` : "—"}</span>
                 </p>
               </div>
             </div>
