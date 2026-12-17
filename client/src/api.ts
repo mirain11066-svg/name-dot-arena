@@ -41,15 +41,31 @@ function deviceId(): string {
 }
 
 async function callRemote(action: string, args: unknown): Promise<unknown> {
-  const res = await fetch(`${apiBase}/actions`, {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      ...(apiToken ? { "x-nda-token": apiToken } : {}),
-      "x-nda-device": deviceId(),
-    },
-    body: JSON.stringify({ action, args: args ?? {} }),
-  });
+  // nda-api-timeout-v1: 電波の悪い場所で通信が止まっても画面が
+  // 無限に固まらないよう打ち切る。生成系だけ長めに待つ。
+  const timeoutMs = action.startsWith("generate") ? 180_000 : 30_000;
+  const ctrl = new AbortController();
+  const timer = window.setTimeout(() => ctrl.abort(), timeoutMs);
+  let res: Response;
+  try {
+    res = await fetch(`${apiBase}/actions`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        ...(apiToken ? { "x-nda-token": apiToken } : {}),
+        "x-nda-device": deviceId(),
+      },
+      body: JSON.stringify({ action, args: args ?? {} }),
+      signal: ctrl.signal,
+    });
+  } catch (e) {
+    if (e instanceof DOMException && e.name === "AbortError") {
+      throw new Error("サーバーへの接続がタイムアウトしました。電波の良い場所でもう一度お試しください");
+    }
+    throw new Error("サーバーに接続できませんでした。通信環境を確認してください");
+  } finally {
+    window.clearTimeout(timer);
+  }
   const data = (await res.json().catch(() => null)) as
     | { ok: true; result: unknown }
     | { ok: false; error?: string }
