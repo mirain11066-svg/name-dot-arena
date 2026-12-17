@@ -28,11 +28,14 @@ const FIELDS = actionFields<typeof Actions>();
 type MailHub = ApiResponse<typeof api, "listMail">;
 type OtherSection = "menu" | "settings" | "mail" | "password" | "campaign" | "tutorial";
 
+// Parchment + gold shop signs, matching the bright
+// castle-town / サモン screens (was navy panels).
 const panelStyle = {
   background:
-    "linear-gradient(180deg, rgba(18,24,54,0.97) 0%, rgba(8,11,28,0.97) 100%)",
-  border: "1px solid #3a4a8f",
-  boxShadow: "0 12px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(160,190,255,0.25)",
+    "radial-gradient(rgba(138,106,36,0.10) 1px, transparent 1.4px) 0 0 / 9px 9px, linear-gradient(180deg, #fffaf0 0%, #f7ead0 58%, #ecd9a8 100%)",
+  border: "2px solid #a87b14",
+  boxShadow:
+    "0 3px 0 #6e4f08, 0 12px 28px rgba(74,48,8,0.35), inset 0 1.5px 0 #fff",
 } as const;
 
 function SectionButton({
@@ -55,8 +58,8 @@ function SectionButton({
       style={panelStyle}
     >
       <span className="min-w-0 flex-1">
-        <span className="font-dot block text-[18px] text-white">{label}</span>
-        <span className="mt-0.5 block text-[12px] leading-snug text-[#9fb2d8]">
+        <span className="font-dot block text-[18px] text-[#4a3200]">{label}</span>
+        <span className="mt-0.5 block text-[12px] leading-snug text-[#6b4d12]">
           {sub}
         </span>
       </span>
@@ -69,7 +72,7 @@ function SectionButton({
           {badge}
         </span>
       ) : null}
-      <span aria-hidden="true" className="shrink-0 text-[18px] text-[#38bdf8]">
+      <span aria-hidden="true" className="shrink-0 text-[18px] text-[#b96f06]">
         ▶
       </span>
     </button>
@@ -81,8 +84,8 @@ function BackButton({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="dot-chip-btn min-h-[40px] rounded-xl bg-[#101736] px-4 text-[14px] font-bold text-[#9fb2d8]"
-      style={{ border: "1px solid #26336b" }}
+      className="dot-chip-btn min-h-[40px] rounded-xl bg-[#fff6dd] px-4 text-[14px] font-bold text-[#6b4d12]"
+      style={{ border: "2px solid #b98d2f", boxShadow: "0 2.5px 0 #6e4f08" }}
     >
       ◀ その他へ戻る
     </button>
@@ -102,10 +105,10 @@ function VolumeSlider({
   return (
     <div className="py-2">
       <div className="flex items-baseline justify-between">
-        <label htmlFor={`volume-${label}`} className="font-dot text-[15px] text-white">
+        <label htmlFor={`volume-${label}`} className="font-dot text-[15px] text-[#4a3200]">
           {label}
         </label>
-        <span className="font-dot text-[14px] text-[#9adcff]">{percent}</span>
+        <span className="font-dot text-[14px] text-[#8a5f08]">{percent}</span>
       </div>
       <input
         id={`volume-${label}`}
@@ -116,7 +119,7 @@ function VolumeSlider({
         value={percent}
         aria-label={`${label}の音量`}
         onChange={(e) => onChange(Number(e.target.value) / 100)}
-        className="mt-1 w-full accent-[#38bdf8]"
+        className="mt-1 w-full accent-[#e8a91c]"
         style={{ minHeight: 36 }}
       />
     </div>
@@ -147,7 +150,7 @@ function SettingsView({
         className="mt-3 rounded-2xl px-4 py-3"
         style={panelStyle}
       >
-        <h3 className="font-dot text-[16px] text-[#ffe9a8]">サウンド</h3>
+        <h3 className="font-dot text-[16px] text-[#7a5200]">サウンド</h3>
         <VolumeSlider
           label="マスター音量"
           value={settings.master}
@@ -163,7 +166,7 @@ function SettingsView({
           value={settings.se}
           onChange={(se) => update({ se })}
         />
-        <p className="mt-1 text-[12px] leading-relaxed text-[#9fb2d8]">
+        <p className="mt-1 text-[12px] leading-relaxed text-[#6b4d12]">
           マスター音量は全体、音楽はBGM、効果音はサモンやバトルの音にかかるよ。この端末に保存されるよ。
         </p>
       </section>
@@ -172,8 +175,8 @@ function SettingsView({
         className="mt-3 rounded-2xl px-4 py-3"
         style={panelStyle}
       >
-        <h3 className="font-dot text-[16px] text-[#ffe9a8]">チュートリアル</h3>
-        <p className="mt-1 text-[12px] leading-relaxed text-[#9fb2d8]">
+        <h3 className="font-dot text-[16px] text-[#7a5200]">チュートリアル</h3>
+        <p className="mt-1 text-[12px] leading-relaxed text-[#6b4d12]">
           サモンと戦闘のやり方を、実際に操作しながら見直せるよ。
         </p>
         <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -181,7 +184,7 @@ function SettingsView({
             type="button"
             onClick={() => onTutorial("summon")}
             aria-label="サモンチュートリアルをもう一度やる"
-            className="font-dot min-h-[48px] rounded-xl bg-[#1d2c5c] text-[15px] font-bold text-white"
+            className="font-dot min-h-[48px] rounded-xl bg-[#f4c92f] text-[15px] font-bold text-[#4a3200]"
           >
             サモンチュートリアル
           </button>
@@ -189,7 +192,7 @@ function SettingsView({
             type="button"
             onClick={() => onTutorial("battle")}
             aria-label="戦闘チュートリアルをもう一度やる"
-            className="font-dot min-h-[48px] rounded-xl bg-[#1d2c5c] text-[15px] font-bold text-white"
+            className="font-dot min-h-[48px] rounded-xl bg-[#f4c92f] text-[15px] font-bold text-[#4a3200]"
           >
             戦闘チュートリアル
           </button>
@@ -229,11 +232,11 @@ function MailView({
     <div className="mx-auto w-full max-w-2xl px-4 pb-6 pt-2">
       <BackButton onClick={onBack} />
       <h2 className="font-dot mt-3 text-[22px] text-white">メール</h2>
-      <p className="mt-1 text-[13px] text-[#9fb2d8]">
+      <p className="mt-1 text-[13px] text-[#6b4d12]">
         運営からのお知らせやプレゼントが届くよ。
       </p>
       {message && (
-        <p className="mt-2 text-[14px] font-bold text-[#3ecf5a]" role="status">
+        <p className="mt-2 text-[14px] font-bold text-[#1e7d32]" role="status">
           {message}
         </p>
       )}
@@ -257,7 +260,7 @@ function MailView({
                 }}
               >
                 <span className="min-w-0 flex-1">
-                  <span className="font-dot block text-[15px] leading-snug text-white">
+                  <span className="font-dot block text-[15px] leading-snug text-[#4a3200]">
                     {!mail.read && (
                       <span className="mr-1.5 rounded bg-[#e60033] px-1 text-[10px] font-bold text-white">
                         NEW
@@ -265,7 +268,7 @@ function MailView({
                     )}
                     {mail.title}
                   </span>
-                  <span className="mt-0.5 block text-[11px] text-[#7d8db0]">
+                  <span className="mt-0.5 block text-[11px] text-[#8a6d2f]">
                     運営 ・ {mail.dateLabel}
                     {mail.presentCp > 0 &&
                       (mail.presentClaimed
@@ -273,13 +276,13 @@ function MailView({
                         : ` ・ プレゼント CP${mail.presentCp}`)}
                   </span>
                 </span>
-                <span aria-hidden="true" className="shrink-0 text-[#38bdf8]">
+                <span aria-hidden="true" className="shrink-0 text-[#b96f06]">
                   {open ? "▴" : "▾"}
                 </span>
               </button>
               {open && (
                 <div className="mt-2">
-                  <p className="text-[14px] leading-relaxed text-[#e8f2d8]">
+                  <p className="text-[14px] leading-relaxed text-[#4a3a14]">
                     {mail.body}
                   </p>
                   {mail.presentCp > 0 && !mail.presentClaimed && (
@@ -307,7 +310,7 @@ function MailView({
           );
         })}
         {hub && hub.mails.length === 0 && (
-          <p className="py-8 text-center text-[14px] text-[#9fb2d8]">
+          <p className="py-8 text-center text-[14px] text-[#6b4d12]">
             メールはまだ届いていないよ。
           </p>
         )}
@@ -387,12 +390,12 @@ function PasswordView({
     <div className="mx-auto w-full max-w-2xl px-4 pb-6 pt-2">
       <BackButton onClick={onBack} />
       <h2 className="font-dot mt-3 text-[22px] text-white">あいことば</h2>
-      <p className="mt-1 text-[13px] leading-relaxed text-[#9fb2d8]">
+      <p className="mt-1 text-[13px] leading-relaxed text-[#6b4d12]">
         特定のあいことばを入力すると、名前入力によるサモンでは手に入らない限定カードなどがもらえるよ。あいことばはメールやキャンペーンでお知らせするよ。
       </p>
       <label
         htmlFor="password-word"
-        className="font-dot mt-4 block text-[14px] tracking-[0.25em] text-[#9adcff]"
+        className="font-dot mt-4 block text-[14px] tracking-[0.25em] text-[#8a5f08]"
       >
         あいことば
       </label>
@@ -411,17 +414,17 @@ function PasswordView({
             }
           }}
           placeholder="あいことばを入力"
-          className="font-dot min-w-0 flex-1 bg-transparent text-[18px] tracking-[0.08em] text-white outline-none placeholder:text-[#5f7fb8]"
+          className="font-dot min-w-0 flex-1 bg-transparent text-[18px] tracking-[0.08em] text-[#4a3200] outline-none placeholder:text-[#9a7b3a]"
           style={{ caretColor: "#38bdf8" }}
         />
       </div>
       {error && (
-        <p className="mt-2 text-[13px] text-[#f28a8a]" role="alert">
+        <p className="mt-2 text-[13px] text-[#b3261e]" role="alert">
           {error}
         </p>
       )}
       {message && !error && (
-        <p className="mt-2 text-[14px] font-bold text-[#3ecf5a]" role="status">
+        <p className="mt-2 text-[14px] font-bold text-[#1e7d32]" role="status">
           {message}
         </p>
       )}
@@ -429,7 +432,7 @@ function PasswordView({
         <button
           type="button"
           onClick={() => void revealCard(pendingCard)}
-          className="dot-chip-btn mt-2 min-h-[44px] w-full rounded-xl bg-[#1d2c5c] text-[15px] font-bold text-white"
+          className="dot-chip-btn mt-2 min-h-[44px] w-full rounded-xl bg-[#f4c92f] text-[15px] font-bold text-[#4a3200]"
         >
           イラストをもう一度生成する
         </button>
@@ -463,7 +466,7 @@ function PasswordView({
       {/* What the passwords give, and whether each is
           already redeemed — the screen is a reward board,
           not an empty input box (「虚空」 2026-12-15). */}
-      <h3 className="font-dot mt-6 text-[16px] text-[#ffe9a8]">
+      <h3 className="font-dot mt-6 text-[16px] text-[#7a5200]">
         もらえるもの
       </h3>
       <div className="mt-2 flex flex-col gap-2">
@@ -476,7 +479,7 @@ function PasswordView({
               style={panelStyle}
             >
               <div className="flex items-baseline justify-between gap-2">
-                <p className="font-dot min-w-0 text-[15px] leading-snug text-white">
+                <p className="font-dot min-w-0 text-[15px] leading-snug text-[#4a3200]">
                   {campaign.title}
                 </p>
                 <span
@@ -490,18 +493,18 @@ function PasswordView({
                   {campaign.redeemed ? "受取済み" : campaign.periodLabel}
                 </span>
               </div>
-              <p className="mt-1.5 text-[13px] leading-relaxed text-[#cfe0ff]">
+              <p className="mt-1.5 text-[13px] leading-relaxed text-[#4a3a14]">
                 {campaign.body}
               </p>
             </article>
           ))}
         {hub && hub.campaigns.every((c) => !c.passwordId) && (
-          <p className="py-4 text-center text-[13px] text-[#9fb2d8]">
+          <p className="py-4 text-center text-[13px] text-[#6b4d12]">
             今もらえるあいことば報酬はないよ。
           </p>
         )}
         {!hub && (
-          <p className="py-4 text-center text-[13px] text-[#9fb2d8]">
+          <p className="py-4 text-center text-[13px] text-[#6b4d12]">
             報酬を読み込み中…
           </p>
         )}
@@ -512,10 +515,10 @@ function PasswordView({
         className="mt-4 rounded-2xl px-4 py-3"
         style={panelStyle}
       >
-        <h3 className="font-dot text-[15px] text-[#ffe9a8]">
+        <h3 className="font-dot text-[15px] text-[#7a5200]">
           あいことばはどこで分かる？
         </h3>
-        <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-[13px] leading-relaxed text-[#cfe0ff]">
+        <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-[13px] leading-relaxed text-[#4a3a14]">
           <li>運営メールにあいことばが書いてあるよ。</li>
           <li>キャンペーンでも開催中の報酬をお知らせするよ。</li>
           <li>ひらがな・カタカナどちらでもOK。スペースも無視されるよ。</li>
@@ -524,7 +527,7 @@ function PasswordView({
         <button
           type="button"
           onClick={onMail}
-          className="dot-chip-btn mt-3 min-h-[44px] w-full rounded-xl bg-[#1d2c5c] text-[14px] font-bold text-white"
+          className="dot-chip-btn mt-3 min-h-[44px] w-full rounded-xl bg-[#f4c92f] text-[14px] font-bold text-[#4a3200]"
         >
           メールであいことばを見る
         </button>
@@ -555,14 +558,14 @@ function CampaignView({
             className="rounded-2xl px-4 py-3"
             style={panelStyle}
           >
-            <p className="font-dot text-[16px] leading-snug text-[#ffe9a8]">
+            <p className="font-dot text-[16px] leading-snug text-[#7a5200]">
               {campaign.title}
             </p>
-            <p className="mt-0.5 text-[11px] font-bold text-[#3ecf5a]">
+            <p className="mt-0.5 text-[11px] font-bold text-[#1e7d32]">
               {campaign.periodLabel}
               {campaign.redeemed ? " ・ 受取済み" : ""}
             </p>
-            <p className="mt-1.5 text-[14px] leading-relaxed text-[#e8f2d8]">
+            <p className="mt-1.5 text-[14px] leading-relaxed text-[#4a3a14]">
               {campaign.body}
             </p>
             {campaign.passwordId ? (
@@ -570,7 +573,7 @@ function CampaignView({
                 type="button"
                 onClick={onPassword}
                 aria-label={`${campaign.title}のあいことばを入力する`}
-                className="dot-chip-btn mt-3 min-h-[42px] w-full rounded-xl bg-[#1d2c5c] text-[14px] font-bold text-white"
+                className="dot-chip-btn mt-3 min-h-[42px] w-full rounded-xl bg-[#f4c92f] text-[14px] font-bold text-[#4a3200]"
               >
                 あいことばを入力する
               </button>
@@ -578,7 +581,7 @@ function CampaignView({
               <button
                 type="button"
                 onClick={onMail}
-                className="dot-chip-btn mt-3 min-h-[42px] w-full rounded-xl bg-[#1d2c5c] text-[14px] font-bold text-white"
+                className="dot-chip-btn mt-3 min-h-[42px] w-full rounded-xl bg-[#f4c92f] text-[14px] font-bold text-[#4a3200]"
               >
                 メールを見る
               </button>
@@ -586,7 +589,7 @@ function CampaignView({
           </article>
         ))}
         {hub && hub.campaigns.length === 0 && (
-          <p className="py-8 text-center text-[14px] text-[#9fb2d8]">
+          <p className="py-8 text-center text-[14px] text-[#6b4d12]">
             開催中のキャンペーンはないよ。
           </p>
         )}
@@ -609,7 +612,7 @@ function TutorialView({
     <div className="mx-auto w-full max-w-2xl px-4 pb-6 pt-2">
       <BackButton onClick={onBack} />
       <h2 className="font-dot mt-3 text-[22px] text-white">チュートリアル</h2>
-      <p className="mt-1 text-[13px] leading-relaxed text-[#9fb2d8]">
+      <p className="mt-1 text-[13px] leading-relaxed text-[#6b4d12]">
         実際に操作しながら、サモンと戦闘のやり方を覚えられるよ。何度でも見直せるよ。
       </p>
       <div className="mt-3 flex flex-col gap-2">
