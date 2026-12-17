@@ -3328,13 +3328,13 @@ function CollectionView({
 
       {detail && (
         <div
-          className="fixed inset-0 z-40 flex items-end justify-center bg-black/70 p-2 shell-pb-4 sm:items-center sm:p-4"
+          className="collection-detail-overlay fixed inset-0 z-40 flex items-end justify-center bg-black/70 p-2 shell-pb-4 sm:items-center sm:p-4"
           role="dialog"
           aria-label={`${detail.name}の詳細`}
           onClick={() => setDetailId(null)}
         >
           <div
-            className="h-[calc(92dvh_-_var(--shell-bottom,0px))] w-full max-w-3xl overflow-y-auto px-2 py-2 lg:max-h-[calc(94dvh_-_var(--shell-bottom,0px))]"
+            className="collection-detail-scroll h-[calc(92dvh_-_var(--shell-bottom,0px))] w-full max-w-3xl overflow-y-auto px-2 py-2 lg:max-h-[calc(94dvh_-_var(--shell-bottom,0px))]"
             onClick={(e) => {
               if (e.target === e.currentTarget) setDetailId(null);
               else e.stopPropagation();
@@ -3517,7 +3517,7 @@ function CollectionView({
               <button
                 type="button"
                 onClick={() => setPreview(false)}
-                className="excite-btn excite-btn--close mt-3 w-full"
+                className="collection-detail-close excite-btn excite-btn--close mt-3 w-full"
               >
                 <span>プレビューを閉じる</span>
               </button>
@@ -3690,7 +3690,7 @@ function CollectionView({
             <button
               type="button"
               onClick={() => setDetailId(null)}
-              className="excite-btn excite-btn--close mt-3 w-full"
+              className="collection-detail-close excite-btn excite-btn--close mt-3 w-full"
             >
               <span>閉じる</span>
             </button>
@@ -4294,7 +4294,7 @@ function DeckView({
             <button
               type="button"
               onClick={() => setDetailCard(null)}
-              className="mx-auto mt-2 block min-h-[46px] w-full max-w-md rounded-2xl font-dot text-[14px] font-bold text-white"
+              className="collection-detail-close mx-auto mt-2 block min-h-[46px] w-full max-w-md rounded-2xl font-dot text-[14px] font-bold text-white"
               style={{ background: "#1d2c5c", border: "1px solid #26336b" }}
             >
               閉じる

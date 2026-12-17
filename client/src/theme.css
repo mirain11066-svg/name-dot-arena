@@ -7528,3 +7528,59 @@ html, body {
 }
 
 .kourin-screen:has(.rank-board) .kourin-deckmsg { display: none !important; }
+
+/* ===== 閉じるボタン下部隠れ修正 (2026-12-17) =====
+   降臨リザルトとコレクション詳細で、閉じる/つぎへが
+   下部ナビ・shellバー・画面下端に隠れて出なかった。
+   下部にナビ64px+shell+safe-area分を必ず確保し、
+   ボタン行はスクロール領域の下部に固定表示する。 */
+.score-result {
+  z-index: 90;
+  padding:
+    calc(var(--shell-top, 0px) + 10px) 14px
+    calc(78px + var(--shell-bottom, 0px) + env(safe-area-inset-bottom, 0px));
+}
+.score-result-inner {
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: 6px;
+  scrollbar-width: none;
+}
+.score-result-inner::-webkit-scrollbar { display: none; }
+.score-result-buttons {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  padding-top: 10px;
+  padding-bottom: 2px;
+  background: linear-gradient(180deg, transparent, rgba(43,138,36,.94) 34%);
+}
+@media (max-height: 760px) {
+  .score-result-title { font-size: clamp(32px, 7dvh, 52px); }
+  .score-result-score-num { font-size: clamp(32px, 6.5dvh, 52px); }
+  .score-result-card { width: clamp(48px, 11dvh, 76px); }
+  .score-result-next { min-height: 50px; }
+}
+.collection-detail-overlay {
+  z-index: 90 !important;
+  padding-top: calc(var(--shell-top, 0px) + 8px) !important;
+  padding-bottom: calc(78px + var(--shell-bottom, 0px) + env(safe-area-inset-bottom, 0px)) !important;
+}
+.collection-detail-scroll {
+  height: calc(100dvh - 104px - var(--shell-bottom, 0px) - env(safe-area-inset-bottom, 0px)) !important;
+  max-height: calc(100dvh - 104px - var(--shell-bottom, 0px) - env(safe-area-inset-bottom, 0px)) !important;
+  padding-bottom: 88px !important;
+  overscroll-behavior: contain;
+}
+.collection-detail-close {
+  position: sticky !important;
+  bottom: 8px;
+  z-index: 6;
+  box-shadow: 0 6px 18px rgba(0,0,0,.45) !important;
+}
+.summon-picker-overlay {
+  z-index: 90 !important;
+  padding-top: calc(var(--shell-top, 0px) + 12px) !important;
+  padding-bottom: calc(78px + var(--shell-bottom, 0px) + env(safe-area-inset-bottom, 0px)) !important;
+}
