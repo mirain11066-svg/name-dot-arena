@@ -593,9 +593,20 @@ export function ScoreAttackView({
           <div className="mx-auto w-full max-w-[960px]">
             <div className="flex flex-wrap items-center gap-2">
               <label className="sr-only" htmlFor="score-card-search">カード名で検索</label>
-              <input id="score-card-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="名前で検索" aria-label="カード名で検索"
-                className="font-dot min-h-[46px] min-w-0 flex-1 rounded-xl px-3.5 text-[15px] text-[#3a2c08] outline-none placeholder:text-[#9a7b3a]"
-                style={{ background: "linear-gradient(180deg,#fffdf2,#fff6dd)", border: "2px solid #b98d2f", boxShadow: "inset 0 2px 6px rgba(138,106,36,0.22)", caretColor: "#b96f06" }} />
+              {/* nda-polish-kourin-search-clear-v1: 検索語を1タップ/Escで消せるように */}
+              <span className="relative min-w-0 flex-1">
+                <input id="score-card-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="名前で検索" aria-label="カード名で検索"
+                  autoComplete="off" autoCapitalize="off" autoCorrect="off" enterKeyHint="search"
+                  onKeyDown={(e) => { if (e.key === "Escape" && search) { e.preventDefault(); setSearch(""); } }}
+                  className={`font-dot min-h-[46px] w-full min-w-0 rounded-xl pl-3.5 text-[15px] text-[#3a2c08] outline-none placeholder:text-[#9a7b3a] ${search ? "pr-11" : "pr-3.5"}`}
+                  style={{ background: "linear-gradient(180deg,#fffdf2,#fff6dd)", border: "2px solid #b98d2f", boxShadow: "inset 0 2px 6px rgba(138,106,36,0.22)", caretColor: "#b96f06" }} />
+                {search && (
+                  <button type="button" onClick={() => setSearch("")} aria-label="検索をクリア"
+                    className="font-dot absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-[15px] font-black text-[#6b4d12] transition-transform duration-150 active:scale-90"
+                    style={{ background: "linear-gradient(180deg,#fffaf0,#f3e5bd)", border: "1.5px solid #b98d2f", boxShadow: "0 1.5px 0 #6e4f08" }}>×</button>
+                )}
+              </span>
+              <span className="sr-only" role="status" aria-live="polite">{search ? `${monsters.length}枚` : ""}</span>
               <div className="flex gap-1.5" role="group" aria-label="並び替え">
                 {([{ key: "power", label: "威力順" }, { key: "atk", label: "攻順" }, { key: "hp", label: "HP順" }, { key: "spd", label: "速順" }] as const).map((o) => (
                   <button key={o.key} type="button" onClick={() => setSort(o.key)} aria-label={`${o.label}に並び替える`} aria-pressed={sort === o.key}
