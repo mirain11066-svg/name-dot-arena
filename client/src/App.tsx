@@ -1237,6 +1237,31 @@ function SummonView({
   const dialProgressRef = useRef(0);
   // nda-polish-dial-reverse-v1: 逆回しは無反応だと壊れて
   // 見えるので、一定量回したら矢印とヒントで向きを教える。
+  // nda-gacha-xshare-popup-v1: ガチャ画面の右下に、毎日ログインの
+  // ガチャチケット100枚を祝うX共有ポップアップを1日1回だけ出す。
+  const [xSharePopup, setXSharePopup] = useState(false);
+  useEffect(() => {
+    const today = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    let seen = "";
+    try { seen = localStorage.getItem("nda-xshare-ticket-popup-date") ?? ""; } catch { /* storage unavailable */ }
+    if (seen === today) return;
+    const t = window.setTimeout(() => setXSharePopup(true), 900);
+    return () => window.clearTimeout(t);
+  }, []);
+  function closeXSharePopup() {
+    setXSharePopup(false);
+    try {
+      localStorage.setItem(
+        "nda-xshare-ticket-popup-date",
+        new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10),
+      );
+    } catch { /* storage unavailable */ }
+  }
+  function shareTicketsOnX() {
+    const text = "ガチャチケット100枚ゲット！\n毎日ログインで100枚もらえる名前ガチャ「ネームドットアリーナ」で、好きな名前を入れてカードを引こう！\nhttps://mirain11066-svg.github.io/name-dot-arena/\n#ネームドットアリーナ";
+    window.open(`https://x.com/intent/post?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+    closeXSharePopup();
+  }
   const [dialReverse, setDialReverse] = useState(false);
   const dialReverseAccumRef = useRef(0);
   const dialDragRef = useRef<{ startX: number; pointerId: number; kind: "monster" | "item"; cx: number; cy: number; width: number; lastAngle: number; angleAccum: number; tick: number; base: number } | null>(null);
@@ -1800,6 +1825,21 @@ function SummonView({
 
   return (
     <div className="summon-screen summon-screen--gacha-only relative">
+      {/* nda-gacha-xshare-popup-v1: 右下ポップアップ。ドパ感で
+          「共有してみようか」となる見た目にする。 */}
+      {xSharePopup && phase === "idle" && !insertedKind && !ticketCut && (
+        <div className="gacha-xshare-popup" role="dialog" aria-label="ガチャチケット100枚ゲット。Xに共有">
+          <span className="gacha-xshare-rays" aria-hidden="true" />
+          <span className="gacha-xshare-sparks" aria-hidden="true"><i /><i /><i /><i /><i /><i /></span>
+          <button type="button" className="gacha-xshare-close" aria-label="閉じる" onClick={closeXSharePopup}>×</button>
+          <img src={gachaTicketArt} alt="" aria-hidden="true" draggable={false} className="gacha-xshare-ticket" />
+          <p className="gacha-xshare-title font-dot">ガチャチケット<br /><b>100枚ゲット！</b></p>
+          <p className="gacha-xshare-sub font-dot">毎日ログインでもらえる！</p>
+          <button type="button" className="gacha-xshare-btn font-dot" onClick={shareTicketsOnX}>
+            <span className="gacha-xshare-x" aria-hidden="true">𝕏</span> Xに共有
+          </button>
+        </div>
+      )}
       {/* Exciting summon backdrop: rotating rays, twinkling
           dot stars, spotlight cones and a glowing floor ring
           behind everything (pure decoration). */}
