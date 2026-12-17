@@ -38,6 +38,16 @@ if (ndaBuild) {
     const bar = document.createElement("button");
     bar.type = "button";
     bar.textContent = "新しいバージョンがあるよ！ タップして更新";
+    bar.setAttribute("role", "status");
+    // nda-update-banner-float: gentle bob so the banner is noticed
+    // without shouting; skipped when the player prefers less motion.
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const style = document.createElement("style");
+      style.textContent =
+        "@keyframes nda-update-banner-float{0%,100%{transform:translate(-50%,0)}" +
+        "50%{transform:translate(-50%,4px)}}";
+      document.head.appendChild(style);
+    }
     bar.setAttribute(
       "style",
       "position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);" +
@@ -45,8 +55,10 @@ if (ndaBuild) {
         "padding:10px 18px;border-radius:999px;cursor:pointer;" +
         "background:linear-gradient(180deg,#fff3cf,#f3d98b);" +
         "border:2px solid #b8860b;color:#5b3a00;font-weight:800;" +
-        "font-size:15px;box-shadow:0 4px 16px rgba(91,58,0,.35);" +
-        "font-family:inherit;white-space:nowrap",
+        "font-size:15px;line-height:1.35;text-align:center;" +
+        "box-shadow:0 4px 16px rgba(91,58,0,.35);" +
+        "font-family:inherit;white-space:normal;" +
+        "animation:nda-update-banner-float 2.4s ease-in-out infinite",
     );
     bar.addEventListener("click", () => reloadTo(build));
     document.body.appendChild(bar);
@@ -89,6 +101,8 @@ if (ndaBuild) {
     if (document.visibilityState === "visible") checkForUpdate();
   });
   window.addEventListener("focus", checkForUpdate);
+  // Coming back online is another moment a deploy may have landed.
+  window.addEventListener("online", checkForUpdate);
 }
 
 // No browser zoom in game: iOS Safari ignores user-scalable=no,
