@@ -54,7 +54,7 @@ function SectionButton({
       type="button"
       onClick={onClick}
       aria-label={badge ? `${label}（未読・未受取 ${badge}件）` : label}
-      className="relative flex min-h-[72px] w-full items-center gap-3 rounded-2xl px-4 py-3 text-left"
+      className="other-section-btn-v1 group relative flex min-h-[72px] w-full items-center gap-3 rounded-2xl px-4 py-3 text-left transition-transform duration-100 active:translate-y-[3px] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#e8a91c]"
       style={panelStyle}
     >
       <span className="min-w-0 flex-1">
@@ -66,13 +66,16 @@ function SectionButton({
       {badge ? (
         <span
           aria-hidden="true"
-          className="font-dot flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full px-1 text-[12px] font-bold text-white"
+          className="font-dot flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full px-1 text-[12px] font-bold text-white motion-safe:animate-pulse"
           style={{ background: "#e60033", boxShadow: "0 0 10px rgba(230,0,51,0.7)" }}
         >
           {badge}
         </span>
       ) : null}
-      <span aria-hidden="true" className="shrink-0 text-[18px] text-[#b96f06]">
+      <span
+        aria-hidden="true"
+        className="shrink-0 text-[18px] text-[#b96f06] transition-transform duration-100 group-active:translate-x-1"
+      >
         ▶
       </span>
     </button>
@@ -84,7 +87,7 @@ function BackButton({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="dot-chip-btn min-h-[40px] rounded-xl bg-[#fff6dd] px-4 text-[14px] font-bold text-[#6b4d12]"
+      className="dot-chip-btn min-h-[40px] rounded-xl bg-[#fff6dd] px-4 text-[14px] font-bold text-[#6b4d12] transition-transform duration-100 active:translate-y-[2px] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#e8a91c]"
       style={{ border: "2px solid #b98d2f", boxShadow: "0 2.5px 0 #6e4f08" }}
     >
       ◀ その他へ戻る
