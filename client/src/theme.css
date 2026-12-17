@@ -8763,3 +8763,31 @@ html, body {
   .attack-zoom-band > div { box-shadow: none !important; }
   .attack-zoom-band span { text-shadow: 0 2px 0 rgba(90, 26, 0, 0.85) !important; }
 }
+
+/* PC下部ナビ巨大化修正 (2026-12-17): .rivals-nav-icon had
+   no size rule, so the generated icons rendered at natural
+   size and the fixed nav swallowed the bottom of every PC
+   screen (deck lists hidden behind it). Pin icon + button
+   + nav height; PC gets a slim strip, phones keep thumb
+   size. Marker: pc-bottom-nav-slim-v1 */
+.rivals-nav-icon {
+  width: 34px !important; height: 34px !important;
+  object-fit: contain; flex: none;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 2px 3px rgba(40,22,0,.55));
+}
+.rivals-nav button {
+  min-height: 58px !important; max-height: 64px;
+  padding-top: 3px !important; padding-bottom: 3px !important;
+  gap: 1px !important; overflow: hidden;
+}
+.rivals-nav { max-height: calc(66px + var(--shell-bottom, 0px)); }
+@media (min-width: 1024px) {
+  .rivals-nav-icon { width: 30px !important; height: 30px !important; }
+  .rivals-nav button {
+    min-height: 52px !important; max-height: 56px;
+    font-size: 12px !important;
+  }
+  .rivals-nav { max-height: calc(58px + var(--shell-bottom, 0px)); }
+  .shell-main-pb { padding-bottom: calc(66px + var(--shell-bottom, 0px)); }
+}
