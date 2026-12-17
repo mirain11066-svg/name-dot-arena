@@ -7069,3 +7069,33 @@ html, body {
   .rivals-ribbon { padding: 4px 32px; font-size: clamp(17px, 5vw, 24px); }
   .rivals-arch-label { font-size: clamp(20px, 6vw, 28px); }
 }
+
+/* ===== チュートリアル吹き出し羊皮紙化 (2026-12-17) =====
+   紺地(#101a4a)に茶文字(#3a2c08)で説明が読めなかった。
+   明るい羊皮紙＋金の二重縁、しっぽ・▼・カーソルも金茶に。 */
+.tut-speech {
+  background:
+    radial-gradient(rgba(138,106,36,.10) 1px, transparent 1.4px) 0 0 / 11px 11px,
+    linear-gradient(180deg, #fffdf2, #f7ead0 58%, #ecd9a8) !important;
+  border: 3px solid #b98d2f !important;
+  border-radius: 14px !important;
+  box-shadow: 0 0 0 2px #fffaf0, 0 0 0 4px rgba(168,123,20,.55),
+    0 4px 0 rgba(110,79,8,.85), 0 12px 24px rgba(74,48,8,.35),
+    inset 0 2px 0 #fff !important;
+  color: #3a2c08;
+}
+.tut-speech-tail {
+  border-right-color: #f7ead0 !important;
+  filter: drop-shadow(-2.5px 0 0 #b98d2f) drop-shadow(0 2px 2px rgba(74,48,8,.3)) !important;
+}
+.tut-caret { color: #b98d2f !important; }
+.tut-speech-next {
+  color: #a83226 !important;
+  text-shadow: 0 1.5px 0 #fff, 0 0 8px rgba(255,215,106,.7) !important;
+}
+.tut-speech:focus-visible {
+  outline: 3px solid #d9a441 !important; outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tut-caret, .tut-speech-next { animation: none !important; }
+}
