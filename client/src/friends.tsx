@@ -60,6 +60,10 @@ export function FriendsView({ onChallenge }: {
   const [found, setFound] = useState<Friend | null>(null);
   const [showQr, setShowQr] = useState(false);
   const [scanning, setScanning] = useState(false);
+  // nda-polish-friend-scan-guard-v1: カメラ起動中の二重タップと
+  // 起動完了前に画面を離れた場合のストリーム残りを防ぐ。
+  const [scanStarting, setScanStarting] = useState(false);
+  const aliveRef = useRef(true);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const timerRef = useRef<number | null>(null);
@@ -112,12 +116,22 @@ export function FriendsView({ onChallenge }: {
     streamRef.current = null;
     setScanning(false);
   }
-  useEffect(() => stopScan, []);
+  useEffect(() => {
+    aliveRef.current = true;
+    return () => { aliveRef.current = false; stopScan(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function startScan() {
+    if (scanning || scanStarting) return;
     setNotice(null);
+    setScanStarting(true);
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+      if (!aliveRef.current) {
+        stream.getTracks().forEach((t) => t.stop());
+        return;
+      }
       streamRef.current = stream;
       setScanning(true);
       requestAnimationFrame(() => {
@@ -146,7 +160,9 @@ export function FriendsView({ onChallenge }: {
         }, 300);
       });
     } catch {
-      setNotice("カメラを使えなかった。ID入力で探してね");
+      if (aliveRef.current) setNotice("カメラを使えなかった。ID入力で探してね");
+    } finally {
+      if (aliveRef.current) setScanStarting(false);
     }
   }
 
@@ -162,7 +178,7 @@ export function FriendsView({ onChallenge }: {
   };
 
   return (
-    <div className="nda-friend-v1 nda-polish-friend-id-input-v1 mx-auto w-full max-w-2xl px-4 pb-6 pt-2">
+    <div className="nda-friend-v1 nda-polish-friend-id-input-v1 nda-polish-friend-scan-guard-v1 mx-auto w-full max-w-2xl px-4 pb-6 pt-2">
       <h2 className="font-dot other-heading">フレンド</h2>
       {notice && (
         <p role="status" className="font-dot mt-2 rounded-full px-4 py-1.5 text-center text-[14px] font-bold text-[#5a3d00]" style={panel}>
@@ -183,9 +199,12 @@ export function FriendsView({ onChallenge }: {
           <button
             type="button"
             className={btn}
+            disabled={!data?.myId}
             onClick={() => {
-              if (data?.myId) void navigator.clipboard?.writeText(data.myId).catch(() => {});
-              setNotice("IDをコピーした！");
+              if (!data?.myId) return;
+              void Promise.resolve().then(() => navigator.clipboard.writeText(data.myId))
+                .then(() => setNotice("IDをコピーした！"))
+                .catch(() => setNotice("コピーできなかった"));
             }}
           >
             IDコピー
@@ -226,8 +245,10 @@ export function FriendsView({ onChallenge }: {
             onClick={submitSearch}>
             {search.isPending ? "検索中…" : "検索"}
           </button>
-          <button type="button" className={btn} onClick={() => (scanning ? stopScan() : void startScan())}>
-            {scanning ? "やめる" : "QR読取"}
+          <button type="button" className={btn} disabled={scanStarting}
+            aria-busy={scanStarting}
+            onClick={() => (scanning ? stopScan() : void startScan())}>
+            {scanning ? "やめる" : scanStarting ? "カメラ起動中…" : "QR読取"}
           </button>
         </div>
         {scanning && (
