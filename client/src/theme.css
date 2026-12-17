@@ -10284,3 +10284,101 @@ h1, h2, h3 {
   right: auto !important;
   transform: translateX(-50%) !important;
 }
+
+/* nda-collection-detail-balance-v2 (2026-12-18 ユーザー
+   「コレクションのバランスが悪い」): 見出し帯が画面幅いっぱいに
+   伸びて上部バーに被り、カード小・詳細パネルだけ巨大で中身が
+   切れ、前へ/次へ/閉じるが下のコレクションに重なって見えた。
+   見出しは中央の適正幅に、カードと詳細は同じ高さ予算で並べ、
+   操作ボタンは2列に締めて一画面に収める。末尾固定。 */
+.collection-detail-overlay {
+  background: rgba(8, 10, 24, .78) !important;
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  align-items: flex-start !important;
+}
+.collection-detail-scroll {
+  height: 100% !important;
+  max-height: 100% !important;
+  padding: 2px 10px 14px !important;
+  scrollbar-width: thin;
+}
+.collection-detail-scroll .detail-heading {
+  width: min(640px, 94%) !important;
+  height: 52px !important;
+  margin: 0 auto 10px !important;
+}
+.collection-detail-scroll .detail-layout {
+  gap: 18px !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+}
+.collection-detail-scroll .excite-btn {
+  min-height: 40px !important;
+  font-size: 13.5px !important;
+}
+.collection-detail-scroll .collection-detail-close {
+  bottom: 2px !important;
+}
+@media (min-width: 1024px) {
+  .collection-detail-scroll {
+    max-width: 1140px !important;
+    margin-inline: auto !important;
+  }
+  .collection-detail-scroll .detail-cardcol {
+    flex: none !important;
+    width: min(440px, 36vw, calc((100dvh - 348px) * 5 / 7)) !important;
+    min-width: 260px !important;
+    max-width: none !important;
+  }
+  .collection-detail-scroll .detail-cardcol .card-stage {
+    padding: 4px 4px 8px !important;
+  }
+  .collection-detail-scroll .detail-layout:has(> div:nth-child(2)) > div:last-child {
+    flex: 0 1 500px !important;
+    max-width: 500px !important;
+    min-width: 0 !important;
+  }
+  .collection-detail-scroll .detail-panel--dqw {
+    max-height: max(340px, calc(100dvh - 348px)) !important;
+    overflow-y: auto !important;
+    padding: 10px 20px 20px !important;
+    scrollbar-width: thin;
+  }
+  /* 前へ/次へ と操作メニューは中央の適正幅に。メニューの
+     ボタン行は2列に並べて縦を半分にし、閉じるは全幅。 */
+  .collection-detail-scroll > div:nth-of-type(3) {
+    max-width: 720px !important;
+    margin-top: 10px !important;
+  }
+  .collection-detail-scroll > div:last-of-type {
+    max-width: 720px !important;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 8px;
+    margin-top: 6px !important;
+  }
+  .collection-detail-scroll > div:last-of-type > div { margin-top: 0 !important; }
+  .collection-detail-scroll > div:last-of-type > .excite-panel,
+  .collection-detail-scroll > div:last-of-type > .collection-detail-close {
+    grid-column: 1 / -1;
+  }
+  .collection-detail-scroll > div:last-of-type > .collection-detail-close {
+    margin-top: 0 !important;
+  }
+}
+@media (max-width: 1023px) {
+  .collection-detail-scroll .detail-cardcol {
+    width: min(420px, 88vw) !important;
+    max-width: min(420px, 88vw) !important;
+    margin-inline: auto !important;
+  }
+  .collection-detail-scroll .detail-panel--dqw {
+    padding: 10px 14px 20px !important;
+  }
+  .collection-detail-scroll .dqw-nameplate,
+  .collection-detail-scroll .dqw-epithet-row,
+  .collection-detail-scroll .dqw-chips { padding-inline: 8px !important; }
+  .collection-detail-scroll .dqw-tabs { padding-inline: 6px !important; }
+  .collection-detail-scroll .dqw-body { margin-inline: 6px !important; padding-inline: 12px !important; }
+}
