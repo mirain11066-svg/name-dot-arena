@@ -7719,3 +7719,200 @@ html, body { overscroll-behavior-y: none; }
 }
 ::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #ffd94d, #c79a35); }
 * { scrollbar-width: thin; scrollbar-color: #b98d2f #f3e2b3; }
+
+/* ===== ランク紋章 超絶クオリティ化 (2026-12-17) =====
+   参考: 石造りアーチ＋彫刻＋両脇の青い垂れ幕＋羽根付き盾＋
+   星＋大きな青リボン＋下にランクマッチ。文字・数字・級は
+   ゲーム側の実データのまま、装飾はCSSで作り込む。 */
+.rivals-arch {
+  isolation: isolate;
+  border: 6px solid #6e5316;
+  background:
+    radial-gradient(ellipse 68% 36% at 50% 20%, rgba(255,250,220,.98), rgba(255,250,220,0) 72%),
+    linear-gradient(90deg, rgba(90,64,24,.55) 0 18px, rgba(255,246,214,.65) 18px 26px, transparent 26px calc(100% - 26px), rgba(255,246,214,.65) calc(100% - 26px) calc(100% - 18px), rgba(90,64,24,.55) calc(100% - 18px)),
+    repeating-linear-gradient(0deg, rgba(96,72,36,.20) 0 2px, transparent 2px 30px),
+    repeating-linear-gradient(90deg, rgba(96,72,36,.14) 0 2px, transparent 2px 48px),
+    linear-gradient(180deg, #f6ead0 0%, #e8d3a4 52%, #c9ab6d 100%);
+  box-shadow:
+    0 6px 0 rgba(94,66,8,.9), 0 28px 48px rgba(74,48,8,.48),
+    inset 0 0 0 3px rgba(255,255,255,.75),
+    inset 0 0 0 8px rgba(185,141,47,.85),
+    inset 0 0 0 11px rgba(110,79,8,.75),
+    inset 0 -22px 34px rgba(120,84,20,.38),
+    inset 0 18px 28px rgba(255,255,255,.5);
+}
+.rivals-arch > * { position: relative; z-index: 2; }
+.rivals-arch > .rivals-arch-crest { position: absolute; z-index: 5; }
+/* 両脇の青い垂れ幕（金縁・紋章・燕尾） */
+.rivals-arch::before, .rivals-arch::after {
+  content: ""; position: absolute; top: 72px; z-index: 1;
+  width: 46px; height: 158px; pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 24%, #fff3b0 0 7px, #e8a91c 8px 12px, #8a6414 13px 15px, transparent 16px),
+    radial-gradient(circle at 50% 52%, rgba(255,233,168,.9) 0 3px, transparent 4px),
+    linear-gradient(90deg, #d8b45a 0 4px, transparent 4px calc(100% - 4px), #d8b45a calc(100% - 4px)),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.10) 0 3px, transparent 3px 14px),
+    linear-gradient(180deg, #3f9fd8, #1f6fb4 55%, #123f74);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 87%, 0 100%);
+  filter: drop-shadow(0 6px 8px rgba(40,30,0,.45));
+}
+.rivals-arch::before { left: 16px; }
+.rivals-arch::after { right: 16px; }
+/* 頂部の王冠紋章: 金の円盤＋赤い宝石の光 */
+.rivals-arch-crest {
+  border: 4px solid #8a6414; color: #6e4f08;
+  background:
+    radial-gradient(circle at 50% 78%, #e63946 0 5px, #8e1f16 6px 8px, transparent 9px),
+    radial-gradient(circle at 35% 28%, #fffbe0, #f4c92f 58%, #c98f16);
+  box-shadow:
+    0 7px 16px rgba(80,55,0,.55),
+    0 0 0 3px #fff3c4, 0 0 0 6px rgba(138,100,20,.8),
+    inset 0 3px 4px rgba(255,255,255,.9), inset 0 -7px 10px rgba(138,95,8,.55);
+  text-shadow: 0 2px 0 rgba(255,255,255,.8);
+}
+/* 木の扉: 板目＋鉄帯＋鋲＋金のアーチ縁 */
+.rivals-arch-door {
+  border: 6px solid #7a5a10;
+  background:
+    radial-gradient(circle at 12% 10%, #ffe9a8 0 3px, #5c380c 4px, transparent 5px),
+    radial-gradient(circle at 88% 10%, #ffe9a8 0 3px, #5c380c 4px, transparent 5px),
+    radial-gradient(circle at 12% 90%, #ffe9a8 0 3px, #5c380c 4px, transparent 5px),
+    radial-gradient(circle at 88% 90%, #ffe9a8 0 3px, #5c380c 4px, transparent 5px),
+    repeating-linear-gradient(0deg, rgba(30,20,8,.55) 0 9px, rgba(255,233,168,.20) 9px 11px, transparent 11px 52px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.30) 0 3px, transparent 3px 26px),
+    linear-gradient(180deg, #d19a48, #96621f 55%, #5c380c);
+  box-shadow:
+    inset 0 0 0 3px rgba(255,233,168,.65),
+    inset 0 0 0 7px rgba(70,45,10,.55),
+    inset 0 24px 36px rgba(0,0,0,.5), inset 0 -12px 20px rgba(0,0,0,.45),
+    0 8px 18px rgba(74,48,8,.45);
+}
+.rivals-arch-door::before {
+  content: ""; position: absolute; inset: 9px; pointer-events: none;
+  border: 2px dashed rgba(255,233,168,.55);
+  border-radius: 150px 150px 10px 10px;
+}
+.rivals-arch-door::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(circle at 18% 72%, transparent 0 7px, #3a2c08 8px 10px, #d8b45a 11px 12px, transparent 13px),
+    radial-gradient(circle at 82% 72%, transparent 0 7px, #3a2c08 8px 10px, #d8b45a 11px 12px, transparent 13px),
+    radial-gradient(ellipse 72% 46% at 50% 42%, rgba(255,240,190,.38), transparent 72%);
+}
+/* 羽根付き盾 */
+.rivals-shield {
+  position: relative; isolation: isolate; clip-path: none;
+  border: 4px solid #b98d2f;
+  border-radius: 20px 20px 48% 48% / 16px 16px 36% 36%;
+  background:
+    radial-gradient(ellipse 80% 42% at 50% 8%, rgba(255,255,255,.98), transparent 70%),
+    linear-gradient(90deg, rgba(31,90,150,.20) 0 14%, transparent 30% 70%, rgba(31,90,150,.20) 86%),
+    linear-gradient(165deg, #ffffff, #d9ecfb 42%, #8fb9dd 78%, #cfe6f7);
+  box-shadow:
+    inset 0 0 0 3px #ffffff,
+    inset 0 0 0 6px rgba(31,90,150,.38),
+    inset 0 -14px 20px rgba(31,90,150,.35),
+    0 12px 22px rgba(0,0,0,.45);
+}
+.rivals-shield::before {
+  content: ""; position: absolute; top: 7px; left: 50%; z-index: 1;
+  width: 13px; height: 13px; transform: translateX(-50%) rotate(45deg);
+  background: radial-gradient(circle at 35% 30%, #ffb3ab, #d63c2a 62%, #7c1d10);
+  border: 2px solid #d8b45a; box-shadow: 0 2px 6px rgba(0,0,0,.4);
+}
+.rivals-shield-wings {
+  position: absolute; top: 2px; left: 50%; z-index: -1;
+  width: 205%; height: 52px; transform: translateX(-50%);
+  font-size: 0; letter-spacing: 0; pointer-events: none;
+}
+.rivals-shield-wings::before, .rivals-shield-wings::after {
+  content: ""; position: absolute; top: 0; width: 46%; height: 100%;
+  background:
+    repeating-linear-gradient(115deg, rgba(255,255,255,.75) 0 4px, rgba(185,141,47,.55) 4px 7px, rgba(120,90,30,.35) 7px 10px),
+    linear-gradient(180deg, #fff6dd, #e8c766 55%, #a87b14);
+  clip-path: polygon(100% 18%, 58% 0, 4% 30%, 20% 44%, 0 60%, 24% 68%, 8% 90%, 48% 82%, 100% 98%);
+  filter: drop-shadow(0 5px 6px rgba(60,40,0,.5));
+}
+.rivals-shield-wings::before { left: 0; }
+.rivals-shield-wings::after { right: 0; transform: scaleX(-1); }
+.rivals-shield-rank {
+  margin-top: 12px; color: #144a80;
+  text-shadow: 0 1px 0 #fff, 0 0 10px rgba(255,255,255,.8);
+}
+.rivals-shield-num {
+  color: #c22e1f;
+  text-shadow: 0 2px 0 #fff, 0 4px 0 rgba(216,180,90,.85), 0 7px 14px rgba(140,30,15,.45);
+}
+.rivals-shield-tier {
+  color: #144a80; padding-bottom: 2px;
+  border-bottom: 3px double rgba(185,141,47,.9);
+  text-shadow: 0 1px 0 #fff;
+}
+/* 星: 金の輝き＋両脇の飾り線 */
+.rivals-arch-stars {
+  color: #f0a916; letter-spacing: .3em;
+  text-shadow: 0 1px 0 #fff8dc, 0 0 12px rgba(244,201,47,.85), 0 3px 5px rgba(120,80,0,.45);
+}
+.rivals-arch-stars::before, .rivals-arch-stars::after {
+  content: ""; display: inline-block; vertical-align: middle;
+  width: 44px; height: 3px; margin: 0 8px;
+  background: linear-gradient(90deg, transparent, #b98d2f, transparent);
+  border-radius: 999px;
+}
+/* 大きな青リボン: 折り返しの尾＋金の縁 */
+.rivals-ribbon {
+  position: relative; z-index: 3; clip-path: none; isolation: isolate;
+  border: 2px solid #8fd4f2; border-radius: 10px;
+  background:
+    linear-gradient(90deg, rgba(255,255,255,.28), transparent 22% 78%, rgba(255,255,255,.22)),
+    linear-gradient(180deg, #7fdcf7, #2596d8 45%, #1468a8 78%, #0d4d80);
+  box-shadow:
+    inset 0 2px 0 rgba(255,255,255,.75),
+    inset 0 -4px 0 rgba(216,180,90,.9),
+    0 5px 0 rgba(10,50,90,.55), 0 14px 24px rgba(20,60,110,.5);
+  text-shadow: 0 2px 0 rgba(0,40,80,.8), 0 0 14px rgba(160,225,255,.65);
+}
+.rivals-ribbon::before, .rivals-ribbon::after {
+  content: ""; position: absolute; top: 9px; z-index: -1;
+  width: 38px; height: calc(100% - 6px);
+  background: linear-gradient(180deg, #1f7ac0, #0d4d80);
+  border: 2px solid rgba(143,212,242,.8);
+  filter: drop-shadow(0 6px 8px rgba(20,60,110,.45));
+}
+.rivals-ribbon::before {
+  left: -30px; transform: rotate(5deg);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 26% 50%);
+}
+.rivals-ribbon::after {
+  right: -30px; transform: rotate(-5deg);
+  clip-path: polygon(0 0, 100% 0, 74% 50%, 100% 100%, 0 100%);
+}
+/* ランクマッチ: 深紅の銘板 */
+.rivals-arch-label {
+  padding: 3px 30px 5px; color: #fff6dd;
+  background:
+    radial-gradient(rgba(255,215,106,.16) 1px, transparent 1.4px) 0 0 / 10px 10px,
+    linear-gradient(180deg, #a83226, #6e150d 70%, #4d0d07);
+  border: 3px solid #d8b45a; border-radius: 9px;
+  box-shadow:
+    inset 0 0 0 2px rgba(255,233,168,.45), inset 0 2px 0 rgba(255,255,255,.35),
+    0 4px 0 rgba(70,40,5,.8), 0 10px 20px rgba(74,20,8,.45);
+  text-shadow: 0 2px 0 rgba(40,5,0,.85), 0 0 12px rgba(255,180,90,.5);
+}
+@media (max-width: 899px) {
+  .rivals-arch::before, .rivals-arch::after { top: 54px; width: 30px; height: 108px; }
+  .rivals-arch::before { left: 9px; }
+  .rivals-arch::after { right: 9px; }
+  .rivals-shield-wings { width: 190%; height: 40px; }
+  .rivals-arch-stars::before, .rivals-arch-stars::after { width: 26px; margin: 0 5px; }
+  .rivals-ribbon::before, .rivals-ribbon::after { width: 28px; }
+  .rivals-ribbon::before { left: -21px; }
+  .rivals-ribbon::after { right: -21px; }
+  .rivals-arch-label { padding: 2px 22px 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rivals-arch-crest { animation: none !important; }
+}
+/* 銘板ぶんの高さを扉で相殺し一画面を維持 */
+.rivals-arch-door { aspect-ratio: 4 / 4.32; }
+.rivals-arch-label { margin-top: 7px; }
