@@ -7691,22 +7691,28 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
         </div>
         {qrOpen && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 shell-pb-4"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 shell-pb-4"
+        style={{ background: "rgba(58,38,8,0.55)" }}
             role="dialog"
             aria-label={`${fighter.name}のQRコード`}
             onClick={() => setQrOpen(false)}
           >
             <div
-              className="w-full max-w-sm rounded-2xl bg-[#101736] px-4 py-4 text-center"
-              style={{ border: "1px solid #26336b" }}
+              className="w-full max-w-sm rounded-2xl px-4 py-4 text-center"
+              style={{
+                background: "linear-gradient(180deg,#fffdf2,#f6e7c2 55%,#ecd9a8)",
+                border: "2.5px solid #b98d2f",
+                boxShadow: "0 10px 28px rgba(80,55,0,.45), inset 0 0 0 2px #fffaf0, inset 0 0 0 4px rgba(185,141,47,.55)",
+              }}
               onClick={(e) => e.stopPropagation()}
             >
-              <p className="font-dot text-[18px] text-white">{fighter.name}</p>
-              <div className="mx-auto mt-3 w-fit rounded-xl bg-white p-3" style={{ lineHeight: 0 }}>
+              <p className="font-dot text-[18px]" style={{ color: "#8c1d18", textShadow: "0 1px 0 #fff" }}>{fighter.name}</p>
+              <div className="mx-auto mt-3 w-fit rounded-xl bg-white p-3" style={{ lineHeight: 0, border: "2px solid #b98d2f", boxShadow: "inset 0 0 0 2px #f6e7c2, 0 3px 8px rgba(80,55,0,.3)" }}>
                 <QRCode value={code} size={232} />
               </div>
               <p
-                className="mx-auto mt-3 max-h-20 max-w-full select-all overflow-y-auto break-all text-left font-dot text-[10px] leading-relaxed text-[#7d8db0]"
+                className="mx-auto mt-3 max-h-20 max-w-full select-all overflow-y-auto break-all rounded-lg px-2 py-1.5 text-left font-dot text-[10px] leading-relaxed"
+                style={{ color: "#5a3d05", background: "rgba(255,253,242,.75)", border: "1.5px solid rgba(185,141,47,.6)" }}
                 aria-label="カードコード"
               >
                 {code}
@@ -7714,7 +7720,13 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
               <button
                 type="button"
                 onClick={() => setQrOpen(false)}
-                className="mt-3 min-h-[44px] w-full rounded-xl bg-[#1d2c5c] text-[15px] font-bold text-white"
+                className="mt-3 min-h-[44px] w-full rounded-xl text-[15px] font-bold"
+                style={{
+                  color: "#3a2c08",
+                  background: "linear-gradient(180deg,#ffe9a8,#f4c92f 55%,#e8a91c)",
+                  border: "2px solid #b98d2f",
+                  boxShadow: "0 3px 0 #8a6a1c, inset 0 2px 0 rgba(255,255,255,.7)",
+                }}
               >
                 閉じる
               </button>
@@ -7828,22 +7840,28 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
     </div>
     {qrOpen && (
       <div
-        className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 shell-pb-4"
+        className="fixed inset-0 z-50 flex items-center justify-center p-4 shell-pb-4"
+        style={{ background: "rgba(58,38,8,0.55)" }}
         role="dialog"
         aria-label={`${fighter.name}のQRコード`}
         onClick={() => setQrOpen(false)}
       >
         <div
-          className="w-full max-w-sm rounded-2xl bg-[#101736] px-4 py-4 text-center"
-          style={{ border: "1px solid #26336b" }}
+          className="w-full max-w-sm rounded-2xl px-4 py-4 text-center"
+          style={{
+            background: "linear-gradient(180deg,#fffdf2,#f6e7c2 55%,#ecd9a8)",
+            border: "2.5px solid #b98d2f",
+            boxShadow: "0 10px 28px rgba(80,55,0,.45), inset 0 0 0 2px #fffaf0, inset 0 0 0 4px rgba(185,141,47,.55)",
+          }}
           onClick={(e) => e.stopPropagation()}
         >
-          <p className="font-dot text-[18px] text-white">{fighter.name}</p>
-          <div className="mx-auto mt-3 w-fit rounded-xl bg-white p-3" style={{ lineHeight: 0 }}>
+          <p className="font-dot text-[18px]" style={{ color: "#8c1d18", textShadow: "0 1px 0 #fff" }}>{fighter.name}</p>
+          <div className="mx-auto mt-3 w-fit rounded-xl bg-white p-3" style={{ lineHeight: 0, border: "2px solid #b98d2f", boxShadow: "inset 0 0 0 2px #f6e7c2, 0 3px 8px rgba(80,55,0,.3)" }}>
             <QRCode value={code} size={232} />
           </div>
           <p
-            className="mx-auto mt-3 max-h-20 max-w-full select-all overflow-y-auto break-all text-left font-dot text-[10px] leading-relaxed text-[#7d8db0]"
+            className="mx-auto mt-3 max-h-20 max-w-full select-all overflow-y-auto break-all rounded-lg px-2 py-1.5 text-left font-dot text-[10px] leading-relaxed"
+            style={{ color: "#5a3d05", background: "rgba(255,253,242,.75)", border: "1.5px solid rgba(185,141,47,.6)" }}
             aria-label="カードコード"
           >
             {code}
@@ -7851,7 +7869,13 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
           <button
             type="button"
             onClick={() => setQrOpen(false)}
-            className="mt-3 min-h-[44px] w-full rounded-xl bg-[#1d2c5c] text-[15px] font-bold text-white"
+            className="mt-3 min-h-[44px] w-full rounded-xl text-[15px] font-bold"
+            style={{
+              color: "#3a2c08",
+              background: "linear-gradient(180deg,#ffe9a8,#f4c92f 55%,#e8a91c)",
+              border: "2px solid #b98d2f",
+              boxShadow: "0 3px 0 #8a6a1c, inset 0 2px 0 rgba(255,255,255,.7)",
+            }}
           >
             閉じる
           </button>
