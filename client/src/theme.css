@@ -11284,3 +11284,24 @@ input, textarea { caret-color: #b96f06; }
   color: #1d4ed8 !important;
   text-shadow: 0 2px 0 rgba(255,255,255,.9) !important;
 }
+
+/* nda-polish-contrast-more-v1 (2026-12-18): OSで「コントラストを
+   強く」を選んでいる人向けに、フォーカス輪・プレースホルダ・
+   文字選択・押せないボタンの見分けを強める。通常表示と
+   レイアウト寸法には一切影響しない。末尾固定。 */
+@media (prefers-contrast: more) {
+  button:focus-visible, a:focus-visible, input:focus-visible,
+  textarea:focus-visible, select:focus-visible, [tabindex]:focus-visible {
+    outline: 4px solid #8a4b00;
+    outline-offset: 3px;
+  }
+  input::placeholder, textarea::placeholder {
+    color: rgba(84, 52, 0, .88);
+    opacity: 1;
+  }
+  ::selection {
+    background: rgba(184, 111, 6, .65);
+    color: #2b1a00;
+  }
+  :where(button:disabled) { filter: saturate(.7) brightness(.98); }
+}
