@@ -10730,3 +10730,18 @@ input[type="checkbox"], input[type="radio"], input[type="range"], progress { acc
 
 /* nda-other-remove-v1: その他メニュー廃止・右上フレンド文字UI廃止 */
 .rivals-friend-btn{display:none!important}
+
+/* nda-polish-scrollbar-gutter-v1 (2026-12-18): PCで縦スクロールバーが
+   出たり消えたりするたびに中身が横へずれるのを止める。降臨・相性表・
+   コレクション詳細など縦スクロール欄だけに溝を常時確保する（スマホは
+   オーバーレイ表示で影響なしのためPC幅＋ホバー可のみ）。 */
+@media (min-width: 1024px) and (hover: hover) {
+  .kourin-scroll,
+  .summon-screen .type-chart-scroll,
+  .collection-detail-scroll .detail-panel--dqw,
+  .rivals-home-grid,
+  .score-result-inner,
+  .nda-guide-welcome-card {
+    scrollbar-gutter: stable;
+  }
+}
