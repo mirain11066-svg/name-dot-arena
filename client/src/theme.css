@@ -9782,3 +9782,41 @@ html, body { overscroll-behavior-y: none; }
     min-height: 50px !important;
   }
 }
+
+/* PCコレクション詳細のカード拡大 (2026-12-18, nda-collection-detail-pc-card-v1):
+   詳細パネルに対してカードが小さすぎたので、PCではカード列を
+   画面高さ予算いっぱいに広げ、詳細パネルは520pxに締めて
+   バランス良く一画面に収める。スマホは従来通り。 */
+@media (min-width: 1024px) {
+  .collection-detail-scroll {
+    max-width: 1240px !important;
+    margin-inline: auto !important;
+    padding-bottom: 16px !important;
+  }
+  .collection-detail-scroll .detail-heading {
+    height: 56px !important;
+    margin-bottom: 8px !important;
+  }
+  .collection-detail-scroll .detail-layout {
+    gap: 22px !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+  }
+  .collection-detail-scroll .detail-cardcol {
+    flex: none !important;
+    width: min(560px, 44vw, calc((100dvh - 318px) * 5 / 7)) !important;
+    max-width: none !important;
+  }
+  .collection-detail-scroll .detail-cardcol .card-stage {
+    padding: 6px 6px 10px !important;
+  }
+  .collection-detail-scroll .detail-layout:has(> div:nth-child(2)) > div:last-child {
+    flex: 0 1 520px !important;
+    max-width: 520px !important;
+    min-width: 0 !important;
+  }
+  .collection-detail-scroll .detail-panel--dqw {
+    max-height: calc(100dvh - 318px) !important;
+    overflow-y: auto !important;
+  }
+}
