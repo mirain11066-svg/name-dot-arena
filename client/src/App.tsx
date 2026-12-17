@@ -1212,6 +1212,10 @@ function SummonView({
   const [ticketPos, setTicketPos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [ticketDrag, setTicketDrag] = useState<{ active: boolean; target: "monster" | "item" | null }>({ active: false, target: null });
   const ticketDragRef = useRef<{ startX: number; startY: number; pointerId: number; posX: number; posY: number; minX: number; maxX: number; minY: number; maxY: number } | null>(null);
+  // gacha-ticket-target-v1: mirror the hovered tier in a ref
+  // so a fast flick-and-release still inserts into the tier
+  // under the finger, even before React re-renders the state.
+  const ticketTargetRef = useRef<"monster" | "item" | null>(null);
   const tierMonsterRef = useRef<HTMLDivElement | null>(null);
   const tierItemRef = useRef<HTMLDivElement | null>(null);
   const kindRef = useRef<"monster" | "item">("monster");
@@ -1335,6 +1339,7 @@ function SummonView({
       minY: 6 - baseTop,
       maxY: window.innerHeight - 96 - (baseTop + r.height),
     };
+    ticketTargetRef.current = null;
     setTicketDrag({ active: true, target: null });
   }
   function ticketDragMove(e: React.PointerEvent<HTMLElement>) {
@@ -1350,13 +1355,23 @@ function SummonView({
       return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
     };
     const target = inside(tierMonsterRef.current) ? "monster" : inside(tierItemRef.current) ? "item" : null;
+    if (target !== ticketTargetRef.current) {
+      ticketTargetRef.current = target;
+      // Entering a tier clicks + buzzes lightly, so the hand
+      // feels the slot catch before letting go.
+      if (target) {
+        playCoinTick(target === "monster" ? 0.55 : 0.3);
+        try { navigator.vibrate?.(10); } catch { /* no haptics */ }
+      }
+    }
     setTicketDrag({ active: true, target });
   }
   function ticketDragEnd(e: React.PointerEvent<HTMLElement>) {
     const d = ticketDragRef.current;
     if (!d || d.pointerId !== e.pointerId) return;
     ticketDragRef.current = null;
-    const target = ticketDrag.target;
+    const target = ticketTargetRef.current;
+    ticketTargetRef.current = null;
     setTicketDrag({ active: false, target: null });
     // No home position: wherever it was dropped, it stays.
     if (target) {
@@ -1974,6 +1989,7 @@ function SummonView({
           className={`platinum-ticket${ticketDrag.active ? " platinum-ticket--dragging" : ""}`}
           style={{ transform: `translate(${ticketPos.x}px, ${ticketPos.y}px) rotate(${ticketDrag.active ? -2.5 : -1}deg)` }}
           role="button"
+          data-drop-target={ticketDrag.target ?? ""}
           aria-label="チケットをつかんでガチャへ入れる"
           onPointerDown={ticketDragStart}
           onPointerMove={ticketDragMove}
