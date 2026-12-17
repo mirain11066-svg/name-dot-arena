@@ -10,6 +10,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./api";
+import { shareRanking } from "./share-rank";
 import { CardTile } from "./card";
 import ajurozakArt from "./assets/ajurozak-art.webp";
 import {
@@ -238,6 +239,20 @@ export function ScoreAttackView({
   };
   const myRank = ranking.data?.rank ?? null;
   const myBest = ranking.data?.best ?? null;
+  // 降臨ランキング共有 (nda-rank-share-v1)
+  const [shareMsg, setShareMsg] = useState<string | null>(null);
+  const shareKourinRanking = async () => {
+    const top = ranking.data?.top ?? [];
+    const lines = [
+      ...top.slice(0, 3).map((r) => `${r.rank}位 ${r.name}　${r.score.toLocaleString()}`),
+      myRank !== null
+        ? `★ ${playerName}　${myRank.toLocaleString()}位・${(myBest ?? 0).toLocaleString()}`
+        : `★ ${playerName}　今週未参加`,
+    ];
+    const text = `【ネームドットアリーナ】降臨ランキング${myRank !== null ? `、${playerName}は${myRank.toLocaleString()}位（スコア${(myBest ?? 0).toLocaleString()}）！` : "に挑戦中！"}${top[0] ? ` 1位は${top[0].name}（${top[0].score.toLocaleString()}）` : ""}`;
+    const res = await shareRanking({ title: "降臨ランキング", lines, text });
+    setShareMsg(res === "copied" ? "ランキングをコピーしたよ！" : res === "failed" ? "共有できなかったよ" : null);
+  };
 
 
   const pickedDeck = savedDecks.find((d) => d.id === pickedDeckId);
@@ -402,13 +417,19 @@ export function ScoreAttackView({
                 style={{ background: "linear-gradient(180deg,#fffdf2,#ffe9a8)", border: "1.5px solid #8a5f08" }}>
                 {ranking.isPending ? "確認中…" : `参加 ${(ranking.data?.total ?? 0).toLocaleString()}人・上位100位`}
               </span>
+              <button type="button" onClick={() => void shareKourinRanking()} aria-label="降臨ランキングを共有する"
+                className="font-dot ml-auto min-h-[32px] rounded-full px-3.5 text-[12px] font-bold text-white transition-transform duration-150 active:scale-95"
+                style={{ background: "linear-gradient(180deg,#f06292,#c2185b)", border: "2px solid #880e4f", boxShadow: "0 2.5px 0 #5e0936, inset 0 1.5px 0 rgba(255,255,255,0.55)", textShadow: "0 1.5px 0 rgba(0,0,0,0.4)" }}>
+                共有
+              </button>
               <button type="button" onClick={() => claim.mutate()} disabled={claim.isPending} aria-label="先週のスコアアタック報酬を受け取る"
-                className="font-dot ml-auto min-h-[32px] rounded-full px-3.5 text-[12px] font-bold text-[#2a1c00] transition-transform duration-150 active:scale-95 disabled:opacity-50"
+                className="font-dot min-h-[32px] rounded-full px-3.5 text-[12px] font-bold text-[#2a1c00] transition-transform duration-150 active:scale-95 disabled:opacity-50"
                 style={{ background: "linear-gradient(180deg,#ffe98a,#f4b92f)", border: "2px solid #8a5f08", boxShadow: "0 2.5px 0 #6e4f08, inset 0 1.5px 0 #fff" }}>
                 {claim.isPending ? "受け取り中…" : "先週の報酬"}
               </button>
             </div>
             {claimMsg && <p className="shrink-0 px-4 pt-2 text-center text-[13px] font-bold leading-snug text-[#1e7d32]" role="status" aria-live="polite">{claimMsg}</p>}
+            {shareMsg && <p className="shrink-0 px-4 pt-2 text-center text-[13px] font-bold leading-snug text-[#c2185b]" role="status" aria-live="polite">{shareMsg}</p>}
 
             {/* 一覧（内スクロール） */}
             <div className="rank-list min-h-0 flex-1 overflow-y-auto px-3 py-2 sm:px-5" style={{ overscrollBehavior: "contain", touchAction: "pan-y" }} aria-label="今週のランキング一覧">
