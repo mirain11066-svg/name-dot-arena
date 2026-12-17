@@ -1000,33 +1000,33 @@ function TypeChart({ onClose }: { onClose: () => void }) {
   );
   return (
     <div
-      className="max-h-[calc(100dvh-20px)] overflow-y-auto rounded-2xl px-3 py-2.5"
+      className="type-chart-panel max-h-[calc(100dvh-20px)] overflow-y-auto rounded-2xl px-3 py-2.5"
       style={{
         background:
-          "linear-gradient(180deg, rgba(18,24,54,0.97) 0%, rgba(8,11,28,0.97) 100%)",
-        border: "1px solid #3a4a8f",
-        boxShadow: "0 12px 40px rgba(0,0,0,0.65), inset 0 1px 0 rgba(160,190,255,0.25)",
+          "radial-gradient(rgba(138,106,36,0.10) 1px, transparent 1.4px) 0 0 / 9px 9px, linear-gradient(180deg, #fffaf0 0%, #f7ead0 58%, #ecd9a8 100%)",
+        border: "3px solid #a87b14",
+        boxShadow: "0 24px 70px rgba(74,48,8,0.55), 0 6px 0 #6e4f08, inset 0 2px 0 #fff",
         width: "min(97vw, 1040px)",
       }}
       aria-label="タイプ相性表"
     >
       <div className="flex items-center justify-between gap-2">
-        <p className="font-dot text-[15px] text-white" style={{ textShadow: "0 0 10px rgba(56,189,248,0.8)" }}>
+        <p className="font-dot text-[15px] text-[#5a3d05]" style={{ textShadow: "0 1.5px 0 #fff" }}>
           属性相性表
         </p>
         <div className="flex gap-1.5 text-[10px] font-bold">
-          <span className="rounded-full px-2 py-0.5" style={{ background: "rgba(62,207,90,0.2)", color: "#7dff9a", border: "1px solid rgba(62,207,90,0.55)" }}>
+          <span className="rounded-full px-2 py-0.5" style={{ background: "linear-gradient(180deg,#eaffea,#c9f2c9)", color: "#1e6b2a", border: "1.5px solid #3f9e4d", boxShadow: "inset 0 1px 0 #fff" }}>
             ▲ 有利 ×1.25
           </span>
-          <span className="rounded-full px-2 py-0.5" style={{ background: "rgba(244,83,42,0.18)", color: "#ffa08a", border: "1px solid rgba(244,83,42,0.55)" }}>
+          <span className="rounded-full px-2 py-0.5" style={{ background: "linear-gradient(180deg,#fff0e8,#ffd9c9)", color: "#a8321a", border: "1.5px solid #d63c2a", boxShadow: "inset 0 1px 0 #fff" }}>
             ▼ 不利 ×0.8
           </span>
           <button
             type="button"
             onClick={onClose}
             aria-label="属性相性表を閉じる"
-            className="font-dot shrink-0 rounded-full px-3 py-0.5 text-[11px] text-[#cfe0ff]"
-            style={{ background: "rgba(10,15,34,0.88)", border: "1px solid #26336b" }}
+            className="font-dot shrink-0 rounded-full px-3 py-0.5 text-[11px] text-[#5a3d05]"
+            style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)", border: "2px solid #a87b14", boxShadow: "0 2.5px 0 #6e4f08, inset 0 1.5px 0 #fff", textShadow: "0 1px 0 #fff" }}
           >
             ✕ 閉じる
           </button>
@@ -1047,21 +1047,21 @@ function TypeChart({ onClose }: { onClose: () => void }) {
               onClick={() => setSpot(spot === id ? null : id)}
               className="flex w-full flex-nowrap items-center gap-x-1 overflow-hidden rounded-lg px-1.5 py-0.5 text-left transition-all duration-200"
               style={{
-                background: `linear-gradient(90deg, ${color}${spot === id ? "3d" : "1f"} 0%, rgba(10,15,34,0.25) 70%)`,
-                border: `1px solid ${spot === id ? color : "rgba(58,74,143,0.45)"}`,
-                boxShadow: spot === id ? `0 0 14px ${color}66` : "none",
+                background: `linear-gradient(90deg, ${color}${spot === id ? "59" : "33"} 0%, rgba(255,250,240,0.72) 70%)`,
+                border: `1.5px solid ${spot === id ? color : "rgba(168,123,20,0.5)"}`,
+                boxShadow: spot === id ? `0 0 14px ${color}88, inset 0 1px 0 #fff` : "inset 0 1px 0 rgba(255,255,255,0.8)",
                 opacity: dim ? 0.32 : 1,
                 transform: spot === id ? "scale(1.015)" : "scale(1)",
               }}
             >
               {chip(id, true)}
-              <span className="text-[11px] font-black" style={{ color: "#3ecf5a", textShadow: "0 0 6px rgba(62,207,90,0.9)" }}>▲</span>
+              <span className="text-[11px] font-black" style={{ color: "#1e8a3a", textShadow: "0 1px 0 #fff" }}>▲</span>
               {strong.length ? strong.map((s) => chip(s)) : (
-                <span className="text-[10px] text-[#5b6a94]">―</span>
+                <span className="text-[10px] font-bold text-[#9a7b3a]">―</span>
               )}
-              <span className="text-[11px] font-black" style={{ color: "#f4532a", textShadow: "0 0 6px rgba(244,83,42,0.9)" }}>▼</span>
+              <span className="text-[11px] font-black" style={{ color: "#c93a1e", textShadow: "0 1px 0 #fff" }}>▼</span>
               {weak.length ? weak.map((s) => chip(s)) : (
-                <span className="text-[10px] text-[#5b6a94]">―</span>
+                <span className="text-[10px] font-bold text-[#9a7b3a]">―</span>
               )}
             </button>
           );
@@ -1380,8 +1380,8 @@ function SummonView({
             onClick={() => setChartOpen((o) => !o)}
             aria-expanded={chartOpen}
             aria-label={chartOpen ? "タイプ相性図を閉じる" : "タイプ相性図を開く"}
-            className="dot-chip-btn min-h-[32px] rounded-full px-4 font-dot text-[12px] text-[#cfe0ff]"
-            style={{ background: "rgba(10,15,34,0.88)", border: "1px solid #26336b" }}
+            className="dot-chip-btn min-h-[32px] rounded-full px-4 font-dot text-[12px] text-[#5a3d05]"
+            style={{ background: "radial-gradient(rgba(138,106,36,0.10) 1px, transparent 1.4px) 0 0 / 9px 9px, linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)", border: "2px solid #a87b14", boxShadow: "0 2.5px 0 #6e4f08, 0 8px 16px rgba(74,48,8,0.35), inset 0 1.5px 0 #fff", textShadow: "0 1px 0 #fff" }}
           >
             相性表 {chartOpen ? "▴" : "▾"}
           </button>
@@ -1396,7 +1396,7 @@ function SummonView({
               role="dialog"
               aria-modal="true"
               aria-label="属性相性表"
-              style={{ background: "rgba(4,6,16,0.72)", touchAction: "pan-y" }}
+              style={{ background: "rgba(58,38,8,0.62)", touchAction: "pan-y" }}
               onClick={() => setChartOpen(false)}
             >
               <div onClick={(e) => e.stopPropagation()}>
