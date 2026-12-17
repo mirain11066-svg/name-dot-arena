@@ -158,6 +158,12 @@ function GuideBubble({ text }: { text: string }) {
   const [shown, setShown] = useState(0);
   const done = shown >= text.length;
   useEffect(() => {
+    // tut-reduced-motion-instant: 動きを減らす設定では
+    // 1文字ずつ出さず、最初から全文を見せる（音も出さない）。
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setShown(text.length);
+      return;
+    }
     setShown(0);
     let n = 0;
     const id = window.setInterval(() => {
