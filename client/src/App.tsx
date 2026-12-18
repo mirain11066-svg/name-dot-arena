@@ -6010,6 +6010,7 @@ export function App() {
   // マイプロフィール (nda-player-level-v1): 左上からレベル・称号。
   const [myProfileOpen, setMyProfileOpen] = useState(false);
   const [levelUpPop, setLevelUpPop] = useState<number | null>(null);
+  const [levelUpLeaving, setLevelUpLeaving] = useState(false); // nda-levelup-autohide-v1
   // いいねチケット通知 (nda-mycolle-like-ticket-v1): 画面上の
   // チケット表示に未受取数を数字で出し、タップで受け取る。
   const [likeTicketMsg, setLikeTicketMsg] = useState<string | null>(null);
@@ -6241,6 +6242,14 @@ export function App() {
     seenLevelRef.current = lv;
     try { window.localStorage.setItem("nda-seen-level-v1", String(lv)); } catch { /* ignore */ }
   }, [profile.data?.playerLevel]);
+  // nda-levelup-autohide-v1: 勝手に消える。上へ戻って見切れて消える。
+  useEffect(() => {
+    if (levelUpPop == null) { setLevelUpLeaving(false); return; }
+    setLevelUpLeaving(false);
+    const t1 = window.setTimeout(() => setLevelUpLeaving(true), 2600);
+    const t2 = window.setTimeout(() => setLevelUpPop(null), 3100);
+    return () => { window.clearTimeout(t1); window.clearTimeout(t2); };
+  }, [levelUpPop]);
   const needsProfileSetup =
     !!profile.data && (!playerName || !playerAvatar) && titleState === "gone";
   // First launch only: once the title is gone, the profile
@@ -6616,7 +6625,7 @@ export function App() {
           <style>{`@keyframes nda-challenge-drop{from{transform:translateY(-130%)}to{transform:translateY(0)}}`}</style>
           <div role="alertdialog" aria-label={`${challengePopup.fromName}に対戦を申し込まれた`}
             className="font-dot w-full max-w-md rounded-3xl border-2 border-[#a87b14] px-4 py-3 text-center shadow-[0_4px_0_#6e4f08,0_16px_36px_rgba(74,48,8,0.45)]"
-            style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)" }}>
+            style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)", transform: levelUpLeaving ? "translateY(calc(-100% - 2rem))" : "translateY(0)", opacity: levelUpLeaving ? 0.15 : 1, transition: "transform 0.48s cubic-bezier(0.5,0,0.8,0.4), opacity 0.48s ease-in" }}>
             <p className="text-[18px] font-bold text-[#4a3200]">
               {challengePopup.fromName}に対戦を申し込まれた！
             </p>
@@ -6687,7 +6696,7 @@ export function App() {
         <div className="nda-perf-guide-v1 fixed inset-0 z-[95] flex items-center justify-center bg-black/70 p-4"
           role="dialog" aria-modal="true" aria-label="パフォーマンス設定">
           <div className="font-dot w-full max-w-md rounded-[26px] border-[3px] border-[#a87b14] px-5 py-5 text-center shadow-[0_6px_0_#6e4f08,0_24px_50px_rgba(74,48,8,0.5)]"
-            style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)" }}>
+            style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)", transform: levelUpLeaving ? "translateY(calc(-100% - 2rem))" : "translateY(0)", opacity: levelUpLeaving ? 0.15 : 1, transition: "transform 0.48s cubic-bezier(0.5,0,0.8,0.4), opacity 0.48s ease-in" }}>
             <h2 className="text-[23px] font-black text-[#4a3200]">パフォーマンス設定</h2>
             <p className="mt-1.5 text-[13.5px] font-bold leading-relaxed text-[#7a5a1e]">
               スマホの重さに合わせて選んでね。<br />あとで設定から変えられるよ。
@@ -6775,26 +6784,19 @@ export function App() {
       )}
       {levelUpPop != null && profile.data && (
         <div
-          className="fixed inset-x-0 top-0 z-[90] flex justify-center px-3 pt-[max(0.75rem,env(safe-area-inset-top))]"
+          className="pointer-events-none fixed inset-x-0 top-0 z-[90] flex justify-center px-3 pt-[max(0.75rem,env(safe-area-inset-top))]"
           role="alertdialog"
           aria-label={`レベルアップ Lv${levelUpPop}`}
         >
           <div
             className="font-dot w-full max-w-md rounded-3xl border-2 border-[#a87b14] px-4 py-3 text-center shadow-[0_4px_0_#6e4f08,0_16px_36px_rgba(74,48,8,0.45)]"
-            style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)" }}
+            style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)", transform: levelUpLeaving ? "translateY(calc(-100% - 2rem))" : "translateY(0)", opacity: levelUpLeaving ? 0.15 : 1, transition: "transform 0.48s cubic-bezier(0.5,0,0.8,0.4), opacity 0.48s ease-in" }}
           >
             <p className="text-[22px] font-bold text-[#4a3200]">レベルアップ！ Lv{levelUpPop}</p>
             <p className="mt-1 text-[13.5px] font-bold text-[#8a6a24]">CPとガチャチケットをもらった！</p>
             <div className="mt-2 flex justify-center">
               <TitleBadge titleId={profile.data.titleId} level={levelUpPop} width={196} />
             </div>
-            <button
-              type="button"
-              onClick={() => setLevelUpPop(null)}
-              className="mt-3 rounded-full border-2 border-[#a87b14] bg-gradient-to-b from-[#ffe9a8] to-[#e8b93e] px-8 py-2 text-[16px] font-bold text-[#5a3d00] shadow-[0_2px_0_#6e4f08]"
-            >
-              やった！
-            </button>
           </div>
         </div>
       )}
