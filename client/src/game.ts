@@ -10715,7 +10715,7 @@ export function bsdTransformForm(f: Fighter): Fighter | null {
 // Cards whose ability fuses them with a partner into a different
 // card: ゲッコウガ's きずなへんげ fuses with サトシ into
 // サトシゲッコウガ — the same form battle.tsx's bondTransform
-// builds when both stand on one side (HP 280, こうげき 41,
+// builds when both stand on one side (HP 2015, こうげき 41,
 // すばやさ 44, 絆のみずしゅりけん 270 ranged, いあいぎり 280
 // ノーン close/single, with its own dedicated art under the
 // "satoshigekkouga" species key). The card preview's 合体
@@ -12073,7 +12073,7 @@ export function fusionFormFor(f: Fighter): Fighter | null {
     return {
       ...f,
       name: "サトシゲッコウガ",
-      hp: 560,
+      hp: 2015,
       atk: 41,
       spd: 44,
       skill1Name: "絆のみずしゅりけん",
