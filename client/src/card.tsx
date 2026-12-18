@@ -1475,7 +1475,7 @@ function CardViewInner({
   const [bsdPreview, setBsdPreview] = useState(false); // nda-bsd50-v1
   const bsdSpecies = (baseFighter.appearance as Appearance).species;
   const isBsdTransform = ["bsdatsushi","bsdkyouka","bsdakutagawa","bsdchuuya","bsdlovecraft"].includes(bsdSpecies);
-  const bsdTransformLabel = bsdSpecies === "bsdatsushi" ? "月下獣" : bsdSpecies === "bsdkyouka" ? "夜叉白雪" : bsdSpecies === "bsdakutagawa" ? "天魔纏鎧" : bsdSpecies === "bsdchuuya" ? "汚濁" : "旧支配者";
+  const bsdTransformLabel = bsdSpecies === "bsdatsushi" ? "虎化" : bsdSpecies === "bsdkyouka" ? "夜叉白雪" : bsdSpecies === "bsdakutagawa" ? "天魔纏鎧" : bsdSpecies === "bsdchuuya" ? "汚濁" : "旧支配者化";
   const [yakumoPreview, setYakumoPreview] = useState(false);
   const isYakumo = (baseFighter.appearance as Appearance).species === "mstyakumoreiso" && baseFighter.abilityName === "大荒神武装";
   const [jiraiyaPreview, setJiraiyaPreview] = useState(false);

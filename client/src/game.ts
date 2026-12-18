@@ -2,7 +2,8 @@ import { KAMEN_RIDER_EFFECTS } from "./kamen-rider-effects";
 import { SENTAI_EFFECTS } from "./sentai-effects";
 import { PRECURE_EFFECTS } from "./precure-effects";
 import { BSD_EFFECTS } from "./bsd-effects"; // nda-bsd50-v1
-const TABLE_EFFECTS = { ...KAMEN_RIDER_EFFECTS, ...SENTAI_EFFECTS, ...PRECURE_EFFECTS, ...BSD_EFFECTS };
+import { YAIBA_EFFECTS } from "./yaiba-effects"; // nda-yaiba30-v1
+const TABLE_EFFECTS = { ...KAMEN_RIDER_EFFECTS, ...SENTAI_EFFECTS, ...PRECURE_EFFECTS, ...BSD_EFFECTS, ...YAIBA_EFFECTS };
 
 // 表記統一 (2026-12-14): stored cards may still carry the
 // old wording; normalize at display / detection time.
@@ -307,6 +308,11 @@ export const FIELD_NAME_PATTERN =
 
 export function isHealSkill(skillName: string): boolean {
   return (
+    skillName === "君死にたまふこと勿れ・治療" ||
+    skillName === "応援コール" ||
+    skillName === "カレーライスの約束" ||
+    skillName === "鏡獅子の改変" ||
+    skillName === "おにぎりの差し入れ" || // nda-yaiba-bsd-heals-v1
     // バッチ165〜170 heals whose names carry no heal keyword.
     skillName === "けんじゃの石" ||
     skillName === "絆のいやし" ||
@@ -10693,7 +10699,7 @@ export function precureTransformForm(f: Fighter): Fighter | null {
 
 // 文豪ストレイドッグス変身系 (2026-12-19): 月下獣・天魔纏鎧・
 // 汚濁・旧支配者はHP50%以下で変身、夜叉白雪はプレビュー。
-export const BSD_TRANSFORM_FORMS: Record<string, any> = {"bsdatsushi": {"name": "中島敦（月下獣）", "epithet": "白虎の異能", "species": "bsdatsushitiger", "hp": 1080, "atk": 48, "spd": 48, "rarity": "legend", "element": "brave", "subElement": "light", "abilityName": "月下獣（げっかじゅう）", "abilityDesc": "HPが半分以下のとき与えるダメージが25%アップする。", "s1": ["白虎の爪撃", 290, "brave", "敵1体に近距離から攻撃する。30%の確率ですくみ状態にする。使った後は1ターン使えない。"], "s2": ["月光の咆哮", 150, "light", "敵全体に遠距離から攻撃する。30%の確率で恐怖状態にする。使った後は2ターン使えない。"]}, "bsdkyouka": {"name": "夜叉白雪", "epithet": "白雪の夜叉", "species": "bsdyasha", "hp": 980, "atk": 46, "spd": 48, "rarity": "ultra", "element": "dark", "subElement": "ice", "abilityName": "夜叉白雪（やしゃしらゆき）", "abilityDesc": "クリティカル率が15%アップする。", "s1": ["雪夜の太刀", 280, "ice", "敵1体に近距離から攻撃する。30%の確率で凍結状態にする。使った後は1ターン使えない。"], "s2": ["白雪乱舞", 150, "dark", "敵全体に遠距離から攻撃する。30%の確率で恐怖状態にする。使った後は2ターン使えない。"]}, "bsdakutagawa": {"name": "芥川龍之介（天魔纏鎧）", "epithet": "天魔纏鎧", "species": "bsdakutagawatenma", "hp": 1060, "atk": 50, "spd": 46, "rarity": "legend", "element": "dark", "subElement": "metal", "abilityName": "天魔纏鎧（てんまてんがい）", "abilityDesc": "HPが半分以下のとき与えるダメージが25%アップする。", "s1": ["天魔の爪", 290, "dark", "敵1体に近距離から攻撃する。30%の確率で出血状態にする。使った後は1ターン使えない。"], "s2": ["羅生門・天魔顎", 150, "metal", "敵全体に遠距離から攻撃する。30%の確率で恐怖状態にする。使った後は2ターン使えない。"]}, "bsdchuuya": {"name": "中原中也（汚濁）", "epithet": "荒覇吐", "species": "bsdchuuyacorruption", "hp": 2600, "atk": 50, "spd": 48, "rarity": "splr", "element": "earth", "subElement": "dark", "abilityName": "汚濁（おだく）", "abilityDesc": "HPが半分以下のとき与えるダメージが25%アップする。", "s1": ["汚濁の重力球", 300, "earth", "敵1体に遠距離から攻撃する。30%の確率で恐怖状態にする。使った後は1ターン使えない。"], "s2": ["荒覇吐の咆哮", 150, "dark", "敵全体に遠距離から攻撃する。30%の確率で恐怖状態にする。使った後は2ターン使えない。"]}, "bsdlovecraft": {"name": "ハワード・フィリップス・ラヴクラフト（旧支配者）", "epithet": "旧支配者", "species": "bsdlovecraftbeast", "hp": 1100, "atk": 50, "spd": 30, "rarity": "legend", "element": "horror", "subElement": "creepy", "abilityName": "旧支配者（きゅうしはいしゃ）", "abilityDesc": "HPが半分以下のとき与えるダメージが25%アップする。", "s1": ["旧支配者の触手", 290, "creepy", "敵1体に近距離から攻撃する。30%の確率で拘束状態にする。使った後は1ターン使えない。"], "s2": ["深淵の咆哮", 150, "horror", "敵全体に遠距離から攻撃する。30%の確率で恐怖状態にする。使った後は2ターン使えない。"]}};
+export const BSD_TRANSFORM_FORMS: Record<string, any> = {"bsdatsushi": {"name": "中島敦（月下獣・虎化）", "epithet": "月下に吼える白虎", "species": "bsdatsushitiger", "hp": 1080, "atk": 46, "spd": 50, "rarity": "legend", "element": "brave", "subElement": "wind", "abilityName": "白虎の再生", "abilityDesc": "毎ターン終了時、自分のHPが回復する。", "s1": ["白虎の爪撃", 260, "brave", "敵1体に近距離から攻撃する。相手ぼうぎょ-1段階。使った後は1ターン使えない。"], "s2": ["虎の跳躍", 150, "wind", "敵1体に近距離から攻撃する。自分のすばやさ+1段階。"]}, "bsdkyouka": {"name": "泉鏡花（夜叉白雪）", "epithet": "白雪を纏う夜叉", "species": "bsdyasha", "hp": 1000, "atk": 45, "spd": 48, "rarity": "legend", "element": "dark", "subElement": "ice", "abilityName": "夜叉の守護", "abilityDesc": "攻撃を受けたとき、相手に状態異常を与えることがある。", "s1": ["夜叉白雪・乱舞", 110, "dark", "敵全体に近距離から攻撃する。30%の確率ですくみ状態にする。使った後は2ターン使えない。"], "s2": ["白雪の太刀", 260, "ice", "敵1体に近距離から攻撃する。30%の確率で凍結状態にする。使った後は1ターン使えない。"]}, "bsdakutagawa": {"name": "芥川龍之介（天魔纏鎧）", "epithet": "天魔を纏う羅生門", "species": "bsdakutagawatenma", "hp": 2600, "atk": 48, "spd": 46, "rarity": "splr", "element": "dark", "subElement": "brave", "abilityName": "天魔纏鎧", "abilityDesc": "HPが半分以下のとき、与えるダメージが25%アップする。", "s1": ["天魔纏鎧・拳撃", 290, "dark", "敵1体に近距離から攻撃する。30%の確率ですくみ状態にする。使った後は2ターン使えない。"], "s2": ["羅生門・空間断絶", 220, "dark", "敵1体に近距離から攻撃する。相手ぼうぎょ-2段階。使った後は1ターン使えない。"]}, "bsdchuuya": {"name": "中原中也（汚濁）", "epithet": "汚濁に吼える荒覇吐", "species": "bsdchuuyacorruption", "hp": 2800, "atk": 50, "spd": 50, "rarity": "splr", "element": "earth", "subElement": "dark", "abilityName": "荒覇吐", "abilityDesc": "HPが半分以下のとき、与えるダメージが25%アップする。", "s1": ["重力球・ブラックホール", 300, "earth", "敵1体に遠距離から攻撃する。相手ぼうぎょ-2段階。使った後は2ターン使えない。"], "s2": ["汚濁の暴走", 110, "dark", "敵全体に遠距離から攻撃する。30%の確率で恐怖状態にする。使った後は1ターン使えない。"]}, "bsdlovecraft": {"name": "ハワード（旧支配者化）", "epithet": "深淵の旧支配者", "species": "bsdlovecraftbeast", "hp": 2650, "atk": 47, "spd": 40, "rarity": "splr", "element": "horror", "subElement": "brave", "abilityName": "深淵の再生", "abilityDesc": "毎ターン終了時、自分のHPが回復する。", "s1": ["触手乱舞", 110, "horror", "敵全体に近距離から攻撃する。30%の確率で恐怖状態にする。使った後は2ターン使えない。"], "s2": ["旧支配者の顎", 290, "horror", "敵1体に近距離から攻撃する。相手ぼうぎょ-2段階。使った後は2ターン使えない。"]}};
 export function bsdTransformForm(f: Fighter): Fighter | null {
   const form = BSD_TRANSFORM_FORMS[(f.appearance as any).species];
   if (!form) return null;
@@ -10709,7 +10715,7 @@ export function bsdTransformForm(f: Fighter): Fighter | null {
 // Cards whose ability fuses them with a partner into a different
 // card: ゲッコウガ's きずなへんげ fuses with サトシ into
 // サトシゲッコウガ — the same form battle.tsx's bondTransform
-// builds when both stand on one side (HP 2015, こうげき 41,
+// builds when both stand on one side (HP 280, こうげき 41,
 // すばやさ 44, 絆のみずしゅりけん 270 ranged, いあいぎり 280
 // ノーン close/single, with its own dedicated art under the
 // "satoshigekkouga" species key). The card preview's 合体
@@ -12067,7 +12073,7 @@ export function fusionFormFor(f: Fighter): Fighter | null {
     return {
       ...f,
       name: "サトシゲッコウガ",
-      hp: 2015,
+      hp: 560,
       atk: 41,
       spd: 44,
       skill1Name: "絆のみずしゅりけん",
