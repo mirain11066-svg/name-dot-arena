@@ -97,6 +97,7 @@ import hendricksonGreyArt from "../assets/hendrickson-grey-art.webp";
 import zeldris2026Art from "../assets/zeldris2026-art.webp";
 import meliodas2026Art from "../assets/meliodas2026-art.webp";
 import kangaskhan2026Art from "../assets/kangaskhan2026-art.webp";
+import daigo2026Art from "../assets/daigo2026-art.webp";
 
 export const ART: Record<string, { src: string; objectPosition: string }> = {
   hydreigon: { src: hydreigonArt, objectPosition: "50% 50%" },
@@ -198,4 +199,6 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   kangaskhan2026: { src: kangaskhan2026Art, objectPosition: "50% 50%" },
   kangaskhan: { src: kangaskhan2026Art, objectPosition: "50% 50%" },
   mhamidoriya: { src: deku2026Art, objectPosition: "50% 50%" },
+  daigo2026: { src: daigo2026Art, objectPosition: "50% 50%" },
+  pkhudaigo: { src: daigo2026Art, objectPosition: "50% 50%" },
 };

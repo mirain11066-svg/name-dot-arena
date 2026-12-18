@@ -1968,3 +1968,28 @@ ab: ["全反撃", "攻撃を受けた時、30%の確率で威力150で反撃す�
 scene: { bgTop: "#2a3a2a", bgBottom: "#0e1a12", pattern: "embers", effect: "embers", effectColor: "#3ecf8a" },
 });
 }
+
+// ダイゴ【SSR】ホウエンチャンピオン、メタル・サイコ、
+// HP980・こうげき42・すばやさ38 (player spec)。
+// 石マニア: 能力低下を受けない (changeStage/hasClearBody)。
+// コメットパンチ270近単メタル30%自こうげき+1 CT1、
+// じしん130近全グラウンド30%すくみ CT2。
+// 同名フォートナイトのダイゴと候補で分けるため、
+// 表示名は作品名付き。旧ホウエンのダイゴもここへ解決。
+export const DAIGO2026_NAMES = ["ダイゴ（ポケットモンスター）", "ポケットモンスターのダイゴ", "ホウエンのダイゴ", "ツワブキダイゴ", "デボンのダイゴ", "Steven Stone"];
+export function daigo2026Card(name: string): GeneratedCard {
+return fixed20261218("ダイゴ（ポケットモンスター）", {
+epithet: "ホウエンチャンピオン", classId: "hero",
+elementId: "metal", subElementId: "psycho",
+hp: 980, atk: 42, def: 36, spd: 38,
+form: "humanoid", species: "daigo2026",
+skin: "#ffe0d0", hair: "#b8c8d0", primary: "#23232e",
+secondary: "#5a7a8a", accent: "#c92432",
+s1: ["コメットパンチ", 270, "metal"],
+d1: "メタグロスを繰り出し、彗星のようなパンチを近距離から相手1体に放つ。命中した時、30%の確率で自身のこうげきが1段階上昇する。使った後は1ターン使えない。",
+s2: ["じしん", 130, "earth"],
+d2: "メタグロスを繰り出し、大地を揺らして近距離の相手全員を攻撃する。命中した相手に30%の確率ですくみを付与する。使った後は2ターン使えない。",
+ab: ["石マニア", "能力低下を受けない。"],
+scene: { bgTop: "#4a3a6a", bgBottom: "#1a1426", pattern: "grid", effect: "sparkles", effectColor: "#c9b8ff" },
+});
+}

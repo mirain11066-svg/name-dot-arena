@@ -525,7 +525,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     // Owned rows from old definitions (デク/メリオダス/
     // ゼルドリス/ガルーラ, player specs 2026-12-18) upgrade
     // to the current fixed spec/art on listing.
-    const UPGRADE = new Set(["緑谷出久", "デク", "メリオダス", "ゼルドリス", "ガルーラ"]);
+    const UPGRADE = new Set(["緑谷出久", "デク", "メリオダス", "ゼルドリス", "ガルーラ", "ホウエンのダイゴ", "ツワブキダイゴ", "ダイゴ（ポケットモンスター）"]);
     let dirty = false;
     for (const c of db().cards) {
       if (!UPGRADE.has(c.name)) continue;

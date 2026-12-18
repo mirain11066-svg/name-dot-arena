@@ -6508,6 +6508,8 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "meliodas2026" && skillName === "神千斬り") return 1;
   if (species === "meliodas2026" && skillName === "トリリオン・ダーク") return 2;
   if (species === "zeldris2026" && skillName === "怒りの日") return 2;
+  if (species === "daigo2026" && skillName === "コメットパンチ") return 1;
+  if (species === "daigo2026" && skillName === "じしん") return 2;
   if (species === "chiikabu-true" && skillName === "羽音（はおと）") return 1;
   if (species === "hassan2026" && skillName === "せいけんづき") return 1;
   if (species === "mireyu2026" && skillName === "ベホイミ") return 1;
@@ -6678,6 +6680,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "meliodas2026" && skillName === "トリリオン・ダーク") return "遠";
   if (species === "meliodas2026") return "近";
   if (species === "zeldris2026") return "近";
+  if (species === "daigo2026") return "近";
   if (species === "achilles2026" || species === "golurk2026" || species === "druddigon2026" || species === "conkeldurr2026") return "近";
   if (species === "chiikabu-true" && skillName === "羽音（はおと）") return "遠";
   if (species === "chiikabu-true") return "近";
@@ -9526,6 +9529,8 @@ export function skillScopeMarkFor(skillName: string, species?: string): "単" | 
   if (species === "meliodas2026" && skillName === "トリリオン・ダーク") return "全";
   if (species === "meliodas2026") return "単";
   if (species === "zeldris2026") return "単";
+  if (species === "daigo2026" && skillName === "じしん") return "全";
+  if (species === "daigo2026") return "単";
   if (species === "druddigon2026" || species === "conkeldurr2026") return "単";
   if (species === "chiikabu-true" && skillName === "羽音（はおと）") return "全";
   if (species === "chiikabu-true") return "単";
@@ -9693,6 +9698,7 @@ export function skillPowerLabel(skillName: string, power: number, species?: stri
 export const SKILL_RUBY: Record<string, string> = {
   // メリオダス/ゼルドリス (player spec 2026-12-18):
   // （）の中は読みで、文字の上にルビ表示する。
+  "石マニア": "いしマニア",
   "全反撃": "フルカウンター",
   "神千斬り": "かみちぎり",
   "全反応": "フルリアクト",
