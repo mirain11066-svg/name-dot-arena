@@ -875,3 +875,53 @@ export function pitou2026Card(name: string): GeneratedCard {
     scene: { bgTop: "#0d1a2a", bgBottom: "#04080f", pattern: "waves", effect: "motes", effectColor: "#7ac8e8" },
   });
 }
+
+// フェイタン＝ポートオ【SSR】幻影旅団、ダークネス・
+// ブレイブ (バトルはすべてブレイブに統一)、HP950・
+// こうげき43・すばやさ48 (player spec 2026-12-18)。
+// 旧カード (species feitan) を仕様・絵とも上書き。
+// 許されざる者（ライジングサン）: HP50%以下で
+// ライジングサン形態へ変身1回 (battle.tsx / game.ts
+// feitanRisingForm)。傘剣240近単メタル30%恐怖、
+// 拷問220近単ダークネス30%こうげき-1 CT1。
+export const FEITAN2026_NAMES = ["フェイタン＝ポートオ", "フェイタン・ポートオ", "フェイタンポートオ", "フェイタン", "ふぇいたん", "ふぇいたんぽーとお", "Feitan Portor", "Feitan"];
+export function feitan2026Card(name: string): GeneratedCard {
+  return fixed20261218("フェイタン＝ポートオ", {
+    epithet: "幻影旅団", classId: "monster",
+    elementId: "dark", subElementId: "brave",
+    hp: 950, atk: 43, def: 32, spd: 48,
+    form: "humanoid", species: "feitan",
+    skin: "#ffe0d0", hair: "#1a1a22", primary: "#23232e",
+    secondary: "#5a2a6a", accent: "#c9a227",
+    s1: ["傘剣（かさけん）", 240, "metal"],
+    d1: "傘に仕込んだ剣で近距離から相手1体を斬りつける。命中した相手に30%の確率で恐怖を付与する。",
+    s2: ["拷問（ごうもん）", 220, "dark"],
+    d2: "相手を痛めつけて近距離から攻撃する。命中した相手のこうげきを30%の確率で1段階低下させる。使った後は1ターン使えない。",
+    ab: ["許されざる者（ライジングサン）", "HP50%以下になった時、ライジングサン形態に変身する。1試合に1回。"],
+    scene: { bgTop: "#1a0d2a", bgBottom: "#07030f", pattern: "rays", effect: "embers", effectColor: "#9a6aff" },
+  });
+}
+// ノヴ【SSR】ハンター協会、フェイカー・サイコ、
+// HP940・こうげき42・すばやさ44 (player spec
+// 2026-12-18)。旧カード (species knov) を仕様・絵とも
+// 上書き。四次元マンション（ハイドアンドシーク）:
+// 攻撃を受けた時30%回避 (rkEvadeChance)。窓を開く者
+// 260近単フェイカー30%能力上昇解除、四次元マンション
+// への誘い30遠全サイコ相手全体30%封印 CT2。
+export const KNOV2026_NAMES = ["ノヴ", "のヴ", "ノブ", "のぶ", "Knov"];
+export function knov2026Card(name: string): GeneratedCard {
+  return fixed20261218("ノヴ", {
+    epithet: "ハンター協会", classId: "hero",
+    elementId: "faker", subElementId: "psycho",
+    hp: 940, atk: 42, def: 34, spd: 44,
+    form: "humanoid", species: "knov",
+    skin: "#ffe0d0", hair: "#1a1a22", primary: "#23232e",
+    secondary: "#3a5a8a", accent: "#7ac8e8",
+    s1: ["窓を開く者（スクリーム）", 260, "faker"],
+    d1: "四次元マンションの窓を開いて近距離から相手1体を攻撃する。命中した相手の能力上昇を30%の確率で解除する。",
+    s2: ["四次元マンションへの誘い（ハイドアンドシークへのいざない）", 30, "psycho"],
+    d2: "相手全員を四次元マンションへ誘い込む。命中した相手全体に30%の確率で封印を付与する。使った後は2ターン使えない。",
+    ab: ["四次元マンション（ハイドアンドシーク）", "攻撃を受けた時、30%の確率で回避する。"],
+    scene: { bgTop: "#0d1a2a", bgBottom: "#04080f", pattern: "waves", effect: "motes", effectColor: "#7ac8e8" },
+  });
+}

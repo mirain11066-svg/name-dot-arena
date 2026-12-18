@@ -6439,6 +6439,10 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "zenohxh" && skillName === "龍星群（ドラゴンダイブ）") return 2;
   if (species === "silva" && skillName === "オーラ爆発（オーラばくはつ）") return 2;
   if (species === "pitou" && skillName === "円（えん）") return 1;
+  if (species === "feitan" && skillName === "拷問（ごうもん）") return 1;
+  if (species === "feitan-rising" && skillName === "許されざる者（ライジングサン）") return 1;
+  if (species === "feitan-rising" && skillName === "太陽に灼かれて（たいようにやかれて）") return 3;
+  if (species === "knov" && skillName === "四次元マンションへの誘い（ハイドアンドシークへのいざない）") return 2;
   if (species === "biscuit2026" && skillName === "パンチ") return 1;
   if (species === "biscuit-true" && skillName === "大地砕き（だいちくだき）") return 2;
   if (species === "morau" && skillName === "スモーキージャイル") return 2;
@@ -6554,6 +6558,10 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "zenohxh" || species === "silva") return "遠";
   if (species === "pitou" && skillName === "黒子無想（テレプシコーラ）") return "近";
   if (species === "pitou" && skillName === "円（えん）") return "遠";
+  if (species === "feitan") return "近";
+  if (species === "feitan-rising") return "遠";
+  if (species === "knov" && skillName === "窓を開く者（スクリーム）") return "近";
+  if (species === "knov" && skillName === "四次元マンションへの誘い（ハイドアンドシークへのいざない）") return "遠";
   if (species === "biscuit2026" || species === "biscuit-true") return "近";
   if (species === "morau" && skillName === "煙の兵隊（けむりのへいたい）") return "近";
   if (species === "morau" && skillName === "スモーキージャイル") return "遠";
@@ -9312,6 +9320,9 @@ export function skillScopeMarkFor(skillName: string, species?: string): "単" | 
   if (species === "zenohxh" && skillName === "龍星群（ドラゴンダイブ）") return "全";
   if (species === "silva" && skillName === "オーラ爆発（オーラばくはつ）") return "全";
   if (species === "pitou" && skillName === "円（えん）") return "全";
+  if (species === "feitan-rising" && skillName === "太陽に灼かれて（たいようにやかれて）") return "全";
+  if (species === "knov" && skillName === "四次元マンションへの誘い（ハイドアンドシークへのいざない）") return "全";
+  if (species === "feitan" || species === "feitan-rising" || species === "knov") return "単";
   if (species === "zenohxh" || species === "silva" || species === "pitou") return "単";
   if (species === "biscuit-true" && skillName === "大地砕き（だいちくだき）") return "全";
   if (species === "biscuit2026" || species === "biscuit-true") return "単";
@@ -10443,6 +10454,38 @@ export function biscuitTrueForm(f: Fighter): Fighter {
     abilityName: "鍛え抜かれた肉体（きたえぬかれたにくたい）",
     abilityDesc: "被ダメを20%軽減する。",
     appearance: { ...f.appearance, species: "biscuit-true" },
+  };
+}
+
+// フェイタン＝ポートオ（ライジングサン） (player spec
+// 2026-12-18): HP50%以下で許されざる者により変身、
+// HP引き継ぎ、ファイア・ダークネス、こうげき47・
+// すばやさ48。太陽の鎧: ファイア無効・被弾時30%相手
+// やけど (feitanSunArmorNullify / zetsuOnHit)。
+// 許されざる者280遠単ファイア30%やけどCT1、
+// 太陽に灼かれて150遠全ファイア30%やけどCT3。
+export function feitanRisingForm(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "フェイタン＝ポートオ（ライジングサン）",
+    epithet: "幻影旅団",
+    elementId: "fire",
+    subElementId: "dark",
+    hp: f.hp,
+    atk: 47,
+    spd: 48,
+    skill1Name: "許されざる者（ライジングサン）",
+    skill1Power: 280,
+    skill1Desc: "小さな太陽を生み出して遠距離から相手1体を灼く。命中した相手に30%の確率でやけどを付与する。使った後は1ターン使えない。",
+    skill1Element: "fire",
+    skill2Name: "太陽に灼かれて（たいようにやかれて）",
+    skill2Power: 150,
+    skill2Desc: "太陽の熱で遠距離から相手全員を灼き尽くす。命中した相手に30%の確率でやけどを付与する。使った後は3ターン使えない。",
+    skill2Element: "fire",
+    abilityName: "太陽の鎧（たいようのよろい）",
+    abilityDesc: "ファイアの攻撃を受けない。攻撃を受けた時、30%の確率で相手にやけどを付与する。",
+    appearance: { ...f.appearance, species: "feitan-rising" },
   };
 }
 

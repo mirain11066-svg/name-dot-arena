@@ -41,6 +41,9 @@ import zeno2026Art from "../assets/zeno2026-art.webp";
 import silva2026Art from "../assets/silva2026-art.webp";
 import pitou2026Art from "../assets/pitou2026-art.webp";
 import netero2026Art from "../assets/netero2026-art.webp";
+import feitan2026Art from "../assets/feitan2026-art.webp";
+import feitanRisingArt from "../assets/feitan-rising-art.webp";
+import knov2026Art from "../assets/knov2026-art.webp";
 
 export const ART: Record<string, { src: string; objectPosition: string }> = {
   hydreigon: { src: hydreigonArt, objectPosition: "50% 50%" },
@@ -81,4 +84,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   biscuit2026: { src: biscuit2026Art, objectPosition: "50% 50%" },
   "biscuit-true": { src: biscuitTrueArt, objectPosition: "50% 50%" },
   netero: { src: netero2026Art, objectPosition: "50% 50%" },
+  feitan: { src: feitan2026Art, objectPosition: "50% 50%" },
+  "feitan-rising": { src: feitanRisingArt, objectPosition: "50% 50%" },
+  knov: { src: knov2026Art, objectPosition: "50% 50%" },
 };

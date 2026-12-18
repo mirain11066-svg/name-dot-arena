@@ -1661,6 +1661,8 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   if (species === "zenohxh") return "legend"; // UR (player spec 2026-12-18)
   if (species === "silva") return "legend"; // UR (player spec 2026-12-18)
   if (species === "pitou") return "ultra"; // SSR (player spec 2026-12-18)
+  if (species === "feitan" || species === "feitan-rising") return "ultra"; // SSR (player spec 2026-12-18)
+  if (species === "knov") return "ultra"; // SSR (player spec 2026-12-18)
   if (species === "biscuit2026" || species === "biscuit-true") return "sr"; // SR (player spec 2026-12-18)
   if (species === "morau") return "ultra"; // SSR (player spec 2026-12-18)
   if (species === "netero") return "legend"; // UR (player spec 2026-12-18)
