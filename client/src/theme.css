@@ -13363,3 +13363,87 @@ html[data-nda-fps="30"] .nda-ticket-slot { animation-duration: 1.2s !important; 
   color: rgba(0,0,0,.55) !important;
   -webkit-text-stroke: 0;
 }
+
+/* nda-pop-text-collection-ticket-v1 (2026-12-19): 文字ポップ統一、
+   コレクションページぷにっと、チケット投入で機体を動かさない。
+   真因: stageFreezeHを測っても使わず、56dvh固定+スペーサー削除で
+   舞台が縮み機体が上へ小さくなっていた。投入前の実高さを固定し、
+   チケット分の高さも残す。末尾固定。 */
+body, button, input, select, textarea {
+  font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Kaku Gothic ProN", sans-serif !important;
+  font-weight: 700;
+}
+.font-dot, .font-pop, h1, h2, h3, .rivals-nav button, .nda-collection-pager,
+.nda-collection-pager button, .nda-collection-pager select {
+  font-family: "Mochiy Pop One", "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", sans-serif !important;
+  font-weight: 400 !important;
+  letter-spacing: .03em;
+}
+button { text-shadow: 0 1px 0 rgba(255,255,255,.35); }
+.nda-collection-pager {
+  border-radius: 999px !important; padding: 8px 10px !important; gap: 8px !important;
+  background: linear-gradient(180deg,#fff7d6,#ffd76a 55%,#ffb35c) !important;
+  border: 3px solid #fff !important;
+  box-shadow: 0 5px 0 #b96f06, 0 12px 24px rgba(74,48,8,.35), inset 0 2px 0 #fff !important;
+}
+.nda-collection-pager > button {
+  width: 52px !important; height: 46px !important; border-radius: 999px !important;
+  background: linear-gradient(180deg,#ff9ec7,#f43f8e 55%,#d61c69) !important;
+  border: 3px solid #fff !important;
+  box-shadow: 0 5px 0 #8e1046, inset 0 3px 0 rgba(255,255,255,.75), inset 0 -6px 0 rgba(0,0,0,.14) !important;
+  transition: transform .16s cubic-bezier(.2,2.2,.4,1), box-shadow .16s ease, filter .16s ease !important;
+}
+.nda-collection-pager > button:hover:not(:disabled) { transform: translateY(-2px) scale(1.06,1.03); filter: brightness(1.07); }
+.nda-collection-pager > button:active:not(:disabled) {
+  transform: translateY(4px) scale(1.14,.72) !important;
+  box-shadow: 0 1px 0 #8e1046, inset 0 3px 0 rgba(255,255,255,.75) !important;
+}
+.nda-collection-pager > button:disabled { opacity: .38 !important; filter: grayscale(.35); }
+.nda-collection-page-count, .nda-collection-total {
+  border-radius: 999px !important; background: #fffaf0 !important;
+  border: 2.5px solid #b96f06 !important; color: #5a3200 !important;
+  box-shadow: inset 0 2px 0 #fff, 0 3px 0 rgba(185,111,6,.55) !important;
+  padding: 6px 12px !important;
+}
+.nda-collection-pager select {
+  min-height: 44px !important; border-radius: 999px !important; padding: 4px 14px !important;
+  background: #fffaf0 !important; color: #5a3200 !important; border: 2.5px solid #b96f06 !important;
+  box-shadow: 0 4px 0 #b96f06, inset 0 2px 0 #fff !important;
+}
+.nda-collection-pager select:active { transform: translateY(3px) scale(1.04,.9); box-shadow: 0 1px 0 #b96f06 !important; }
+@media (max-width: 767px) {
+  .nda-collection-pager { gap: 5px !important; padding: 7px 7px !important; }
+  .nda-collection-pager > button { width: 46px !important; height: 44px !important; }
+  .summon-screen--gacha-only:has(.nda-ticket-insert) .gacha-stage,
+  .summon-screen--gacha-only:has(.gacha-dial-closeup) .gacha-stage {
+    height: var(--nda-stage-freeze-h, auto) !important;
+    flex: none !important;
+  }
+  .nda-ticket-spacer { display: block !important; flex: none !important; }
+}
+@keyframes nda-ticket-insert {
+  0% { transform: translate(0,0) rotate(-1deg) scale(1); opacity: 1; }
+  16% { transform: translate(0,-18px) rotate(-45deg) scale(1.02); opacity: 1; }
+  36% { transform: translate(calc(var(--cut-dx)*.3),calc(var(--cut-dy)*.3 - 34px)) rotate(-90deg) scale(.88); opacity: 1; }
+  64% { transform: translate(calc(var(--cut-dx)*.86),calc(var(--cut-dy) - 76px)) rotate(-90deg) scale(.8); opacity: 1; }
+  84% { transform: translate(var(--cut-dx),calc(var(--cut-dy) - 30px)) rotate(-90deg) scale(.72,.62); opacity: 1; }
+  96% { transform: translate(var(--cut-dx),calc(var(--cut-dy) + 2px)) rotate(-90deg) scale(.58,.2); opacity: 1; }
+  100% { transform: translate(var(--cut-dx),calc(var(--cut-dy) + 8px)) rotate(-90deg) scale(.52,.08); opacity: 0; }
+}
+.gacha-dial-closeup {
+  overflow: visible !important;
+  justify-content: center !important;
+  padding-top: calc(84px + env(safe-area-inset-top, 0px)) !important;
+  padding-bottom: calc(168px + var(--shell-bottom, 0px)) !important;
+}
+.gacha-dial-big {
+  width: min(82vw, 46dvh, 440px) !important;
+  margin-top: 18px !important;
+}
+.gacha-dial-big .gacha-dial-orbit { inset: -5% !important; }
+.nda-precure-transform-btn { animation: nda-precure-btn-pop 1.15s ease-in-out infinite alternate; }
+@keyframes nda-precure-btn-pop { from { filter: brightness(1); } to { filter: brightness(1.18); } }
+@media (prefers-reduced-motion: reduce) {
+  .nda-precure-transform-btn { animation: none !important; }
+  .nda-collection-pager > button { transition: none !important; }
+}

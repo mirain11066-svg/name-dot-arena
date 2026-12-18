@@ -1565,14 +1565,20 @@ function SummonView({
     setTicketSpacerH(tr.height + 6);
     const stageEl = tierEl.closest(".gacha-stage") as HTMLElement | null;
     if (stageEl) setStageFreezeH(stageEl.getBoundingClientRect().height);
+    // nda-ticket-slot-per-tier-v1: 投入口はダイヤル中心ではなく、
+    // 各段のダイヤル下のスリット。モンスター上段/アイテム下段で分ける。
+    const machineEl = tierEl.parentElement as HTMLElement | null;
+    const mr = machineEl?.getBoundingClientRect() ?? sr;
+    const slotLeft = mr.left + mr.width / 2;
+    const slotTop = mr.top + mr.height * (target === "monster" ? 0.478 : 0.938);
     setTicketCut({
       kind: target,
       label: name.trim(),
       left: tr.left, top: tr.top, width: tr.width, height: tr.height,
-      dx: sr.left + sr.width / 2 - (tr.left + tr.width / 2),
-      dy: sr.top + sr.height * 0.82 - (tr.top + tr.height / 2),
-      slotLeft: sr.left + sr.width / 2,
-      slotTop: sr.top + sr.height * 0.82,
+      dx: slotLeft - (tr.left + tr.width / 2),
+      dy: slotTop - (tr.top + tr.height / 2),
+      slotLeft,
+      slotTop,
     });
     playCoinTick(0.85);
     window.setTimeout(() => playFileSe(dialRatchetSe, 0.55), 520);
@@ -1998,7 +2004,7 @@ function SummonView({
             and the rarity plate. */}
         <div
           className={`gacha-stage gacha-stage--castle-town gacha-stage--${phase}${phase === "idle" && mode === "name" && name.trim() ? " gacha-stage--ready" : ""}`}
-          style={{ ["--gacha-accent" as string]: accent } as CSSProperties}
+          style={{ ["--gacha-accent" as string]: accent, ["--nda-stage-freeze-h" as string]: stageFreezeH ? `${stageFreezeH}px` : undefined } as CSSProperties}
         >
           <img src={castleTownBg} alt="" aria-hidden="true" className="gacha-stage-bg gacha-stage-bg--castle-town" draggable={false} />
           <div className="gacha-light-shaft" aria-hidden="true" />
@@ -2290,7 +2296,7 @@ function SummonView({
               } as CSSProperties}
             >
               <b>PLATINUM TICKET</b>
-              <em className="font-dot">{ticketCut.label}</em>
+              <em className="nda-ticket-insert-name">{ticketCut.label}</em>
             </div>
           </>
         ) : insertedKind && phase === "idle" && !summonChoices ? (
