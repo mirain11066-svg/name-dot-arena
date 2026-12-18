@@ -7,20 +7,9 @@
 // definition tables (qualified names and work-qualified
 // aliases) plus hand-verified entries for リコ / キメラ / カスミ.
 export const SUMMON_NAME_COLLISIONS: Record<string, { name: string; work: string }[]> = {
-  // nda-ff-20261219: FF同名候補。
-  "アーロン": [{ name: "アーロン", work: "ONE PIECE" }, { name: "アーロン（FINAL FANTASY X）", work: "FINAL FANTASY X" }],
-  "あーろん": [{ name: "アーロン", work: "ONE PIECE" }, { name: "アーロン（FINAL FANTASY X）", work: "FINAL FANTASY X" }],
-  "ワッカ": [{ name: "ワッカ", work: "キングダム ハーツ" }, { name: "ワッカ（FINAL FANTASY X）", work: "FINAL FANTASY X" }],
-  "わっか": [{ name: "ワッカ", work: "キングダム ハーツ" }, { name: "ワッカ（FINAL FANTASY X）", work: "FINAL FANTASY X" }],
-  "ユウナ": [{ name: "ユウナ", work: "FINAL FANTASY X" }, { name: "八木夕凪", work: "メダリスト" }],
-  "ゆうな": [{ name: "ユウナ", work: "FINAL FANTASY X" }, { name: "八木夕凪", work: "メダリスト" }],
-  "カオス": [{ name: "カオス", work: "FINAL FANTASY" }, { name: "カオス（FINAL FANTASY VII）", work: "FINAL FANTASY VII" }],
-  "かおす": [{ name: "カオス", work: "FINAL FANTASY" }, { name: "カオス（FINAL FANTASY VII）", work: "FINAL FANTASY VII" }],
-  "ギィ": [{ name: "ギィ・クリムゾン", work: "転生したらスライムだった件" }, { name: "シンのコケラ：ギィ", work: "FINAL FANTASY X" }],
-  "ぎぃ": [{ name: "ギィ・クリムゾン", work: "転生したらスライムだった件" }, { name: "シンのコケラ：ギィ", work: "FINAL FANTASY X" }],
-  // ダイケンキ: 通常／ヒスイのすがたから選べる (nda-cardsA-20261219)。
-  "ダイケンキ": [{ name: "ダイケンキ", work: "通常のすがた" }, { name: "ダイケンキ（ヒスイのすがた）", work: "ヒスイのすがた" }],
-  "だいけんき": [{ name: "ダイケンキ", work: "通常のすがた" }, { name: "ダイケンキ（ヒスイのすがた）", work: "ヒスイのすがた" }],
+  // ワッカ: キングダムハーツ側とFFX側から選べる (2026-12-19, nda-ffx-c-v1)。
+  "ワッカ": [{ name: "ワッカ", work: "キングダムハーツ" }, { name: "ワッカ（FFX）", work: "ファイナルファンタジーX" }],
+  "わっか": [{ name: "ワッカ", work: "キングダムハーツ" }, { name: "ワッカ（FFX）", work: "ファイナルファンタジーX" }],
   // ムク: ポケモン側とドラえもん側から選べる (2026-12-18)。
   "柳生十兵衛": [{ name: "柳生十兵衛", work: "鬼武者" }, { name: "柳生十兵衛（YAIBA）", work: "YAIBA" }],
   "やぎゅうじゅうべえ": [{ name: "柳生十兵衛", work: "鬼武者" }, { name: "柳生十兵衛（YAIBA）", work: "YAIBA" }],

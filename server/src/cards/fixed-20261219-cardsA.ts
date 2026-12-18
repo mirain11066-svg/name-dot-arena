@@ -79,10 +79,10 @@ export function quaquaval2026Card(): GeneratedCard {
     appearance: { species: "quaquaval", form: "bird", primary: "#039be5", secondary: "#ff7043", hair: "#ff7043", accent: "#ffd54f" },
     scene: { bgTop: "#0a2e4a", bgBottom: "#04101c", pattern: "waves", effect: "bubbles", effectColor: "#6fd3ff" } });
 }
-// ダイケンキ（ヒスイのすがた） SR かんろくポケモン (指定仕様)
-export const HSAMUROTT2026_NAMES = ["ダイケンキ（ヒスイのすがた）", "ヒスイダイケンキ", "だいけんき（ひすいのすがた）", "ひすいだいけんき", "Hisuian Samurott"];
+// ダイケンキ SR かんろくポケモン (指定仕様、2026-12-19訂正: ヒスイではなく普通のダイケンキ。旧名は所持済み更新用)
+export const HSAMUROTT2026_NAMES = ["ダイケンキ", "だいけんき", "Samurott", "ダイケンキ（ヒスイのすがた）"];
 export function hsamurott2026Card(): GeneratedCard {
-  return base({ name: "ダイケンキ（ヒスイのすがた）", epithet: "かんろくポケモン", elementId: "water", subElementId: "dark",
+  return base({ name: "ダイケンキ", epithet: "かんろくポケモン", elementId: "water", subElementId: null,
     rarity: "sr", hp: 920, atk: 38, spd: 36,
     skill1Name: "シェルブレード", skill1Power: 250, skill1Element: "water",
     skill1Desc: "貝殻の刃で敵1体を近距離から斬る。30%の確率で相手のこうげきが1段階低下する。",
