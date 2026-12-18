@@ -12389,3 +12389,17 @@ img, canvas, video {
 body {
   line-break: strict;
 }
+
+/* nda-polish-scrollbar-gutter-v1 (2026-12-18): PCでカード一覧や
+   デッキ一覧を開いた直後、縦スクロールバーが出た瞬間に中身の
+   幅が狭くなってカード列が横に跳ねることがある。バーの場所を
+   先に空けておき、出入りで幅が変わらないようにする。
+   スマホの重ね表示バーには影響しない。末尾固定。 */
+.album-scroll-grid,
+.collection-detail-scroll,
+.deck-scroll-list,
+.kourin-scroll,
+.select-scroll-grid,
+.type-chart-scroll {
+  scrollbar-gutter: stable;
+}
