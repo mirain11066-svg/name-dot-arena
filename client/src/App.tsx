@@ -1172,6 +1172,9 @@ function SummonView({
   const ticketCutTimerRef = useRef<number | null>(null);
   const [dialProgress, setDialProgress] = useState(0);
   const dialProgressRef = useRef(0);
+  // nda-dial-dopa-v1: ラチェットの刻みごとに光の輪が弾ける
+  // 演出の再発火用カウンタ（keyに使ってアニメを回し直す）。
+  const [dialTick, setDialTick] = useState(0);
   // nda-polish-dial-reverse-v1: 逆回しは無反応だと壊れて
   // 見えるので、一定量回したら矢印とヒントで向きを教える。
   // nda-gacha-xshare-popup-v1: ガチャ画面の右下に、毎日ログインの
@@ -1296,6 +1299,7 @@ function SummonView({
     const tick = Math.floor(progress * 12) + (progress >= 0.75 ? Math.floor((progress - 0.75) * 48) : 0);
     if (tick > d.tick) {
       d.tick = tick;
+      setDialTick((t) => t + 1); // nda-dial-dopa-v1: 刻みで光輪バースト
       playFileSe(dialRatchetSe, 0.95); // nda-dial-ratchet-jijiji-v1: 回すたびジジジジ（先読み済み・即再生）
       try { navigator.vibrate?.(progress >= 0.75 ? 14 : 8); } catch { /* no haptics */ }
     }
@@ -1348,6 +1352,7 @@ function SummonView({
       const progress = Math.min(1, dialProgressRef.current + 0.125);
       dialProgressRef.current = progress;
       setDialProgress(progress);
+      setDialTick((t) => t + 1); // nda-dial-dopa-v1: キー操作でも光輪バースト
       playFileSe(dialRatchetSe, 0.95); // nda-dial-ratchet-jijiji-v1: キー操作でもジジジジ
       try { navigator.vibrate?.(8); } catch { /* no haptics */ }
       if (progress >= 1) dialFinish(kind);
@@ -2154,9 +2159,9 @@ function SummonView({
             </div>
           </>
         ) : insertedKind && phase === "idle" && !summonChoices ? (
-          <div className="gacha-dial-closeup" role="dialog" aria-label="ダイヤルを円を描いて時計回りに回す">
+          <div className="gacha-dial-closeup" role="dialog" aria-label="ダイヤルを円を描いて時計回りに回す" style={{ ["--dial-progress" as string]: dialProgress } as CSSProperties}>
             <div
-              className={`gacha-dial-big${dialProgress >= 0.75 ? " gacha-dial-big--near" : ""}${dialReverse ? " gacha-dial-big--reverse" : ""}`}
+              className={`gacha-dial-big${dialProgress >= 0.75 ? " gacha-dial-big--near" : ""}${dialProgress >= 0.5 ? " gacha-dial-big--charge2" : dialProgress >= 0.25 ? " gacha-dial-big--charge1" : ""}${dialReverse ? " gacha-dial-big--reverse" : ""}`}
               role="slider"
               tabIndex={0}
               autoFocus
@@ -2171,7 +2176,10 @@ function SummonView({
               onPointerCancel={dialCancel}
               onKeyDown={dialKey(insertedKind)}
             >
+              <span className="gacha-dial-rays" aria-hidden="true" />
               <span className="gacha-dial-big-ring" aria-hidden="true" />
+              <span className="gacha-dial-orbit" aria-hidden="true"><i /><i /><i /><i /><i /><i /></span>
+              {dialTick > 0 && <span key={dialTick} className="gacha-dial-burst" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /><i /></span>}
               <span className="gacha-dial-sparkles" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /><i /></span>
               <span
                 className="gacha-dial-big-wheel"

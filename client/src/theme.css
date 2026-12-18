@@ -11785,3 +11785,118 @@ html {
     -webkit-backdrop-filter: none !important;
   }
 }
+
+/* nda-dial-dopa-v1 (2026-12-18 ユーザー指示「ダイヤル回転
+   演出をもっとドパに。今はまだ何もない」): 回すほど
+   ①後光の光線が濃く大きく回る ②ダイヤル自体が膨らんで
+   金→橙→桃色に発光 ③ラチェットの刻みごとに光の輪と
+   星が弾ける ④星屑が軌道を回り、後半は速く大きく
+   ⑤「回せ！」も進むほど大きく光る。%表示なし・ぼかし
+   背景なしは維持。末尾固定 */
+.gacha-dial-rays {
+  position: absolute; inset: -34%; border-radius: 50%;
+  pointer-events: none; z-index: -1;
+  background: repeating-conic-gradient(from 0deg,
+    rgba(255, 215, 106, .85) 0deg 7deg,
+    rgba(255, 215, 106, 0) 7deg 16deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0 34%, rgba(0,0,0,.55) 58%, transparent 72%);
+  mask-image: radial-gradient(circle, #000 0 34%, rgba(0,0,0,.55) 58%, transparent 72%);
+  opacity: calc(.14 + var(--dial-progress, 0) * .86);
+  scale: calc(.82 + var(--dial-progress, 0) * .38);
+  rotate: calc(var(--dial-progress, 0) * 540deg);
+  filter: drop-shadow(0 0 26px rgba(255, 190, 60, .8));
+  animation: nda-dial-rays-spin 14s linear infinite;
+}
+@keyframes nda-dial-rays-spin { to { rotate: calc(var(--dial-progress, 0) * 540deg + 360deg); } }
+.gacha-dial-big {
+  scale: calc(1 + var(--dial-progress, 0) * .1);
+  transition: scale .18s ease-out;
+}
+.gacha-dial-big-ring {
+  background: conic-gradient(from -90deg,
+    #fff7c2 0deg,
+    #ffd76a calc(var(--dial-progress, 0) * 190deg),
+    #ff9a3d calc(var(--dial-progress, 0) * 290deg),
+    #ff5e8a calc(var(--dial-progress, 0) * 360deg),
+    rgba(255,255,255,.3) calc(var(--dial-progress, 0) * 360deg));
+  filter: drop-shadow(0 0 calc(10px + var(--dial-progress, 0) * 30px) rgba(255, 180, 60, .95));
+}
+.gacha-dial-big--charge1 .gacha-dial-big-wheel {
+  filter: drop-shadow(0 18px 26px rgba(60,36,0,.5))
+    drop-shadow(0 0 34px rgba(255, 200, 70, .95)) brightness(1.07) saturate(1.15);
+}
+.gacha-dial-big--charge2 .gacha-dial-big-wheel {
+  filter: drop-shadow(0 18px 26px rgba(60,36,0,.5))
+    drop-shadow(0 0 52px rgba(255, 150, 60, 1)) brightness(1.14) saturate(1.3);
+}
+.gacha-dial-big--near .gacha-dial-big-wheel {
+  filter: drop-shadow(0 18px 26px rgba(60,36,0,.5))
+    drop-shadow(0 0 72px rgba(255, 110, 140, 1)) brightness(1.22) saturate(1.45);
+}
+.gacha-dial-orbit {
+  position: absolute; inset: -7%; border-radius: 50%;
+  pointer-events: none;
+  opacity: calc(.3 + var(--dial-progress, 0) * .7);
+  animation: nda-dial-orbit-spin 5.5s linear infinite;
+}
+.gacha-dial-big--near .gacha-dial-orbit { animation-duration: 2.2s; }
+@keyframes nda-dial-orbit-spin { to { rotate: 360deg; } }
+.gacha-dial-orbit i {
+  position: absolute; width: calc(12px + var(--dial-progress, 0) * 12px);
+  aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #ffe9a8 45%, #f59e0b 78%, #b45309);
+  border: 2px solid #92400e;
+  box-shadow: 0 0 16px rgba(255, 215, 106, .95), inset 0 -3px 6px rgba(120,70,0,.55);
+}
+.gacha-dial-orbit i:nth-child(1) { top: 0; left: 47%; }
+.gacha-dial-orbit i:nth-child(2) { top: 22%; right: 4%; }
+.gacha-dial-orbit i:nth-child(3) { bottom: 22%; right: 4%; }
+.gacha-dial-orbit i:nth-child(4) { bottom: 0; left: 47%; }
+.gacha-dial-orbit i:nth-child(5) { bottom: 22%; left: 4%; }
+.gacha-dial-orbit i:nth-child(6) { top: 22%; left: 4%; }
+.gacha-dial-burst {
+  position: absolute; inset: -4%; border-radius: 50%;
+  pointer-events: none;
+  border: calc(3px + var(--dial-progress, 0) * 5px) solid rgba(255, 225, 140, .95);
+  box-shadow: 0 0 34px rgba(255, 200, 70, .9), inset 0 0 34px rgba(255, 200, 70, .55);
+  animation: nda-dial-burst-ring .42s cubic-bezier(.16,1,.3,1) both;
+}
+@keyframes nda-dial-burst-ring {
+  0% { scale: .86; opacity: 1; }
+  100% { scale: 1.34; opacity: 0; }
+}
+.gacha-dial-burst i {
+  position: absolute; left: 50%; top: 50%;
+  width: 18px; height: 18px; margin: -9px;
+  background: radial-gradient(circle, #fff 0 22%, #ffd76a 45%, rgba(255,150,60,0) 72%);
+  clip-path: polygon(50% 0, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0 50%, 37% 37%);
+  filter: drop-shadow(0 0 9px rgba(255, 200, 70, 1));
+  animation: nda-dial-burst-star .42s cubic-bezier(.16,1,.3,1) both;
+}
+.gacha-dial-burst i:nth-child(1) { --bx: 0px; --by: -190px; }
+.gacha-dial-burst i:nth-child(2) { --bx: 135px; --by: -135px; }
+.gacha-dial-burst i:nth-child(3) { --bx: 190px; --by: 0px; }
+.gacha-dial-burst i:nth-child(4) { --bx: 135px; --by: 135px; }
+.gacha-dial-burst i:nth-child(5) { --bx: 0px; --by: 190px; }
+.gacha-dial-burst i:nth-child(6) { --bx: -135px; --by: 135px; }
+.gacha-dial-burst i:nth-child(7) { --bx: -190px; --by: 0px; }
+.gacha-dial-burst i:nth-child(8) { --bx: -135px; --by: -135px; }
+@keyframes nda-dial-burst-star {
+  0% { transform: translate(0, 0) scale(.5) rotate(0deg); opacity: 1; }
+  100% { transform: translate(var(--bx), var(--by)) scale(1.5) rotate(160deg); opacity: 0; }
+}
+.gacha-dial-sparkles i {
+  width: calc(14px + var(--dial-progress, 0) * 14px);
+  height: calc(14px + var(--dial-progress, 0) * 14px);
+}
+.gacha-dial-mawase {
+  scale: calc(1 + var(--dial-progress, 0) * .28);
+  filter: brightness(calc(1 + var(--dial-progress, 0) * .35))
+    drop-shadow(0 0 calc(var(--dial-progress, 0) * 34px) rgba(255, 180, 60, .95));
+  transition: scale .18s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gacha-dial-rays, .gacha-dial-orbit, .gacha-dial-burst,
+  .gacha-dial-burst i { animation: none !important; }
+  .gacha-dial-burst { display: none !important; }
+}
