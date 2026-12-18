@@ -298,3 +298,23 @@ createRoot(rootEl).render(
   window.addEventListener("online", syncOfflineBadge);
   syncOfflineBadge();
 }
+
+// nda-polish-storage-persist-v1 (2026-12-18): ホーム画面アプリ
+// (standalone) で遊んでいる端末では、保存データ（カード・
+// コレクション等）が端末の容量不足時にブラウザの自動削除
+// 対象にならないよう、永続ストレージを要求する。ブラウザ
+// タブでは許可ポップアップが出る環境があるため要求しない。
+// 未対応・拒否でも今まで通り遊べるだけ。UIは出さない。
+{
+  document.documentElement.dataset.ndaStoragePersist =
+    "nda-polish-storage-persist-v1";
+  const standalone =
+    window.matchMedia?.("(display-mode: standalone)").matches ||
+    (navigator as unknown as { standalone?: boolean }).standalone === true;
+  if (standalone && navigator.storage?.persist && navigator.storage.persisted) {
+    navigator.storage
+      .persisted()
+      .then((already) => (already ? true : navigator.storage.persist()))
+      .catch(() => {});
+  }
+}
