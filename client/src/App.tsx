@@ -36,6 +36,8 @@ import castleTownBg from "./assets/castle-town-bg.webp";
 import magicGacha2Tier from "./assets/magic-gacha-2tier.webp";
 // nda-gacha-tap-instant-v1: 候補1「重いガチャ機」の0.1〜0.5秒切り抜きMP3
 import gachaHeavyTapSe from "./assets/gacha-heavy-tap.mp3";
+// nda-stock-ui-se-v1: 株UI（上部リソースバー）押下音、候補5「ポップ＋キラッ」
+import stockUiSe from "./assets/stock-ui-pop.mp3";
 import gachaDialArt from "./assets/gacha-dial.webp";
 import navCardIcon from "./assets/nav-card-icon.webp";
 import navBattleIcon from "./assets/nav-battle-icon.webp";
@@ -136,7 +138,10 @@ import { CLASS_NAMES, RARITY_COLOR, RARITY_LABEL, RARITY_STARS, ELEMENT_COLORS, 
 // the top-bar number gyu-gyu counts up with rising coin
 // ticks, the coin spins and glows, and a +N floater pops.
 // Spending counts down quietly without the fanfare.
+// nda-stock-ui-se-v1: 株UI押下で候補5を即再生（先読み済み）
+function playStockUiSe() { playFileSe(stockUiSe, 0.95); }
 function CpCounter({ value }: { value: number }) {
+  useEffect(() => { void loadAudioBuffer(stockUiSe); }, []);
   const [shown, setShown] = useState(value);
   const [gain, setGain] = useState(0);
   const prev = useRef(value);
@@ -6146,12 +6151,12 @@ export function App() {
           </div>
 
           {/* CP: gold-coin pill on a navy plate (モンストのゴールド表示風) */}
-          <div className="topbar-plate flex min-w-0 flex-[1.1] items-center gap-1 px-2 py-1 sm:gap-1.5 sm:px-2.5">
+          <div onPointerDown={playStockUiSe} className="topbar-plate flex min-w-0 flex-[1.1] items-center gap-1 px-2 py-1 sm:gap-1.5 sm:px-2.5">
             <CpCounter value={profile.data?.coins ?? 0} />
           </div>
 
           {/* Card total in a blue hexagon badge (モンストのランク表示風) */}
-          <div className="topbar-orb flex h-[42px] w-[42px] shrink-0 sm:h-[46px] sm:w-[46px] flex-col items-center justify-center self-center px-1" aria-hidden="true">
+          <div onPointerDown={playStockUiSe} className="topbar-orb flex h-[42px] w-[42px] shrink-0 sm:h-[46px] sm:w-[46px] flex-col items-center justify-center self-center px-1" aria-hidden="true">
             <img src={cardCountBadgeArt} alt="" aria-hidden="true" draggable={false} className="topbar-orb-art" />
             <span className="font-dot text-[9px] leading-none text-[#bfe6ff]">カード</span>
             <span className="font-dot text-[19px] leading-none text-white" style={{ textShadow: "0 2px 0 rgba(0,0,0,0.6)" }}>
@@ -6163,6 +6168,7 @@ export function App() {
               毎日ログインで100枚、ガチャ1回で1枚消費。
               生成ドット絵チケット素材＋枚数表示。 */}
           <div
+            onPointerDown={playStockUiSe}
             className="topbar-plate flex min-w-0 flex-[1.2] items-center gap-1.5 px-2 py-1 sm:px-2.5"
             role="status"
             aria-label={`ガチャチケット ${profile.data?.summonEnergy ?? 100}枚。新しいカードのガチャに1枚使う。毎日ログインで100枚もらえる`}
