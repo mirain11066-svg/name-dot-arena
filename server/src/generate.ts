@@ -2631,6 +2631,8 @@ function generateFromNameInner(rawName) {
     return shinjiCard(name);
   if (REI_NAMES.includes(name))
     return reiCard(name);
+  if (name === "アスカ" || name === "あすか" || name === "Asuka")
+    return asukaCard(name); // nda-asuka-two-v1: 候補選択を通らない直接解決・所持済み旧カードは惣流側へ
   if (ASUKA_NAMES.includes(name))
     return asukaCard(name);
   if (KAWORU_NAMES.includes(name))

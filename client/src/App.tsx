@@ -1824,14 +1824,25 @@ function SummonView({
 
   function awaitIllustration(data: SummonResult, token: number) {
     setArtFailed(false);
+    // nda-art-wait-timeout-v1 (2026-12-19): 絵未生成カード
+    // (ソニック等) で生成が終わらず一生出てこない問題。
+    // 120秒で一旦失敗表示にし、もう一度生成/やめるを選べる
+    // ようにする。遅れて生成が完了したらそのまま出す。
+    const timer = window.setTimeout(() => {
+      if (summonTokenRef.current !== token) return;
+      setArtFailed(true);
+    }, 120_000);
     void ensureIllustration(data.card)
       .then((card) => {
+        window.clearTimeout(timer);
         if (summonTokenRef.current !== token) return;
         setSummoned((s) => (s && s.card.id === card.id ? { ...s, card } : s));
+        setArtFailed(false);
         setArtReady(true);
         void queryClient.invalidateQueries();
       })
       .catch(() => {
+        window.clearTimeout(timer);
         if (summonTokenRef.current !== token) return;
         setArtFailed(true);
       });

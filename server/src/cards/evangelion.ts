@@ -21,9 +21,64 @@ export const REI_NAMES = ["綾波レイ", "レイ", "Rei Ayanami", "Ayanami Rei"
 export function reiCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "ファーストチルドレン", classId: "hero", elementId: "water", subElementId: null, hp: 135, atk: 25, spd: 26, form: "humanoid", species: "rei", skin: "#ffe8e0", hair: "#a8c8e8", primary: "#26355e", secondary: "#ffffff", accent: "#d92b3a", s1: ["ロンギヌスの槍", 240, "light"], s2: ["静寂の一撃", 180, "water"] });
 }
-export const ASUKA_NAMES = ["惣流・アスカ・ラングレー", "アスカ", "式波・アスカ・ラングレー", "Asuka Langley", "Asuka"];
+// アスカ2枚 (player request 2026-12-19, nda-asuka-two-v1):
+// 「アスカ」で惣流/式波の候補選択 (collisions.ts)、各フルネーム
+// でも当たる。仕様は未來指定がなかったのでこちらで決めた仮:
+// 両方SSR・ファイア/ブレイブ・HP940前後、アビリティ
+// 「弐号機のパイロット」(ファイア与ダメ20%アップ、battle配線済み)。
+export const ASUKA_SORYU_NAMES = ["惣流・アスカ・ラングレー", "そうりゅうあすからんぐれー", "惣流アスカ", "そうりゅうあすか", "Asuka Langley Soryu", "Soryu Asuka Langley"];
+export function asukaSoryuCard(_name: string): GeneratedCard {
+  return {
+    name: "惣流・アスカ・ラングレー",
+    epithet: "セカンドチルドレン",
+    classId: "hero",
+    elementId: "fire",
+    subElementId: "brave",
+    rarity: "ultra",
+    hp: 940, atk: 42, intel: 40, def: 30, spd: 44,
+    skill1Name: "プログレッシブナイフ",
+    skill1Power: 260,
+    skill1Desc: "弐号機のナイフで敵1体を近距離から切り裂く。30%の確率で相手をすくみ状態にする。",
+    skill1Element: "brave",
+    skill2Name: "弐号機・獣化",
+    skill2Power: 140,
+    skill2Desc: "獣化した弐号機が敵全体を遠距離から襲う。30%の確率で相手をやけど状態にする。使用後は2ターン休む。",
+    skill2Element: "fire",
+    abilityName: "弐号機のパイロット",
+    abilityDesc: "自身のファイアの与ダメが20%アップする。",
+    appearance: { species: "asuka-soryu", form: "humanoid", skin: "#ffe0d0", hairStyle: 3, hair: "#c97a3a", primary: "#d92b3a", secondary: "#2a2f3a", accent: "#3ecf5a", headgear: "none", weapon: "dagger", back: "none", eye: "#2a6ac4" },
+    scene: { bgTop: "#4a1408", bgBottom: "#150705", pattern: "flames", effect: "embers", effectColor: "#f47a2a" },
+  };
+}
+export const ASUKA_SHIKINAMI_NAMES = ["式波・アスカ・ラングレー", "しきなみあすからんぐれー", "式波アスカ", "しきなみあすか", "Asuka Langley Shikinami", "Shikinami Asuka Langley"];
+export function asukaShikinamiCard(_name: string): GeneratedCard {
+  return {
+    name: "式波・アスカ・ラングレー",
+    epithet: "エヴァ改2号機のパイロット",
+    classId: "hero",
+    elementId: "fire",
+    subElementId: "brave",
+    rarity: "ultra",
+    hp: 960, atk: 43, intel: 41, def: 31, spd: 43,
+    skill1Name: "改2号機・突撃",
+    skill1Power: 270,
+    skill1Desc: "改2号機で敵1体へ近距離から突撃する。30%の確率で相手を恐怖状態にする。",
+    skill1Element: "fire",
+    skill2Name: "パレットライフル",
+    skill2Power: 130,
+    skill2Desc: "ライフルで敵全体を遠距離から撃つ。30%の確率で相手のすばやさを1段階下げる。使用後は2ターン休む。",
+    skill2Element: "brave",
+    abilityName: "弐号機のパイロット",
+    abilityDesc: "自身のファイアの与ダメが20%アップする。",
+    appearance: { species: "asuka-shikinami", form: "humanoid", skin: "#ffe0d0", hairStyle: 3, hair: "#c97a3a", primary: "#d92b3a", secondary: "#2a2f3a", accent: "#3ecf5a", headgear: "none", weapon: "dagger", back: "none", eye: "#2a6ac4" },
+    scene: { bgTop: "#3a1a2e", bgBottom: "#12060f", pattern: "flames", effect: "embers", effectColor: "#f47a2a" },
+  };
+}
+// 旧単体アスカ互換: 裸名「アスカ」は候補選択を通るが、
+// 所持済み旧カードや直接解決では惣流側へ寄せる。
+export const ASUKA_NAMES = [...ASUKA_SORYU_NAMES, ...ASUKA_SHIKINAMI_NAMES];
 export function asukaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "セカンドチルドレン", classId: "hero", elementId: "fire", subElementId: null, hp: 150, atk: 30, spd: 29, form: "humanoid", species: "asuka", skin: "#ffe0d0", hair: "#e8542a", primary: "#d92b3a", secondary: "#7a1a1a", accent: "#f4b92f", s1: ["炎の蹴撃", 230, "fire"], s2: ["連撃ラッシュ", 200, "brave"] });
+  return ASUKA_SHIKINAMI_NAMES.includes(name) ? asukaShikinamiCard(name) : asukaSoryuCard(name);
 }
 export const KAWORU_NAMES = ["渚カヲル", "カヲル", "Kaworu Nagisa", "Nagisa Kaworu"];
 export function kaworuCard(name: string): GeneratedCard {

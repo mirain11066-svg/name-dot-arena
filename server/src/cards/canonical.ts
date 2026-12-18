@@ -47,6 +47,12 @@ export function canonicalNameFor(rawName) {
     return "メタ・グラードン";
   if (name === "ジラーチ" || name === "じらーち" || name === "Jirachi")
     return "ジラーチ";
+  if (name === "惣流・アスカ・ラングレー" || name === "惣流アスカ・ラングレー" ||
+      name === "そうりゅうあすからんぐれー" || name === "惣流アスカ" || name === "そうりゅうあすか")
+    return "惣流・アスカ・ラングレー"; // nda-asuka-two-v1
+  if (name === "式波・アスカ・ラングレー" || name === "式波アスカ・ラングレー" ||
+      name === "しきなみあすからんぐれー" || name === "式波アスカ" || name === "しきなみあすか")
+    return "式波・アスカ・ラングレー";
   if (name === "ドラパルト" || name === "どらぱると" || name === "Dragapult")
     return "ドラパルト";
   if (name === "レジドラゴ" || name === "れじどらご" || name === "Regidrago")

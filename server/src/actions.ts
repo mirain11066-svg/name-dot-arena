@@ -1060,7 +1060,6 @@ regidrago: "regidrago-art-v1.webp", // nda-regidrago-fixed-v1
 regieleki: "regieleki-art-v1.webp", // nda-regieleki-fixed-v1
 hagoromo: "hagoromo-art-v2.webp", // nda-hagoromo-photo-v1
 floette: "floette-art-v2.webp", // nda-floette-photo-v1
-hatterene: "hatterene-art-v2.webp", // nda-hatterene-photo-v1
 metagross: "metagross-art-v3.webp", // nda-metagross-nobuttons-v1
 primalgroudon: "primalgroudon-art-v2.webp",
 primalkyogre: "primalkyogre-art-v2.webp",
@@ -1792,7 +1791,6 @@ if (species === "megaheatran") return "legend"; // UR暫定 (player spec 2026-12
 if (species === "metagroudon") return "splr"; // LR (player spec 2026-12-19, nda-meta-groudon-v1)
 if (species === "jirachi") return "ultra"; // SSR (player spec 2026-12-19, nda-jirachi-fixed-v1)
 if (species === "regieleki") return "ultra"; // SSR (player spec 2026-12-19, nda-regieleki-fixed-v1)
-if (species === "hatterene") return "sr"; // SR (player photo 2026-12-19, nda-hatterene-photo-v1)
 if (species === "regidrago") return "ultra"; // SSR (player spec 2026-12-19, nda-regidrago-fixed-v1)
 if (species === "dragapult") return "ultra"; // SSR (player spec 2026-12-19, nda-dragapult-fixed-v1)
 if (species === "primalgroudon" || species === "primalkyogre" || species === "megarayquaza") return "legend"; // UR (player spec 2026-12-19)
@@ -1945,7 +1943,6 @@ async function toCard(ctx: Ctx, row: CardRow) {
       fixed.appearance.species !== "ceruledge" &&
       fixed.appearance.species !== "jirachi" && // nda-jirachi-fixed-v1: 旧絵blobを渡さず新絵を表示
       fixed.appearance.species !== "regieleki" && // nda-regieleki-fixed-v1
-      fixed.appearance.species !== "hatterene" && // nda-hatterene-photo-v1
       fixed.appearance.species !== "dragapult" && // nda-dragapult-fixed-v1
       fixed.appearance.species !== "regidrago" && // nda-regidrago-fixed-v1
       fixed.appearance.species !== "metagroudon" && // nda-fixed-names-0354-v1
@@ -2415,7 +2412,7 @@ async function upgradeToFixed(ctx: Ctx, row: CardRow): Promise<CardRow> {
       gen.appearance.species === "regidrago" ||
       gen.appearance.species === "metagroudon") && !!row.artBlobKey; // nda-fixed-names-0354-v1
   const hagoromoFloetteOldArt =
-    (gen.appearance.species === "hagoromo" || gen.appearance.species === "floette" || gen.appearance.species === "hatterene") && !!row.artBlobKey; // nda-hagoromo-photo-v1 / nda-hatterene-photo-v1
+    (gen.appearance.species === "hagoromo" || gen.appearance.species === "floette") && !!row.artBlobKey; // nda-hagoromo-photo-v1
   const stale =
     ceruledgeOldArt || satoshiOldArt || groudonOldArt || kyogreMalamarOldArt || jirachiOldArt || regielekiOldArt || fixed0354OldArt || hagoromoFloetteOldArt ||
     row.name !== gen.name ||
@@ -5057,7 +5054,7 @@ export const Actions = {
         "ガルーラ",
         "ホウエンのダイゴ", "ツワブキダイゴ", "ダイゴ（ポケットモンスター）", "ユメコ", "モモンガ", "モモンガ（ちいかわ）", "邪蒼鎧デルメゼ", "デルメゼ", "相澤消太", "イレイザーヘッド", "魔神王", "マエル", "まえる", "最高神", "翠将鬼ジェルザーク", "ジェルザーク", "羅刹王バラシュナ", "バラシュナ", "佐藤和真", "冥骸魔レギルラッゾ＆獣魔ローガスト", "レギルラッゾ", "ローガスト", "ネビル・ロングボトム", "ネビル", "人造人間17号", "17号", "ソウブレイズ", "ゲッコウガ", "マフォクシー", "東山コベニ", "コベニ",
         "ホウエンのダイゴ", "ツワブキダイゴ", "ダイゴ（ポケットモンスター）", "ユメコ", "モモンガ", "モモンガ（ちいかわ）", "邪蒼鎧デルメゼ", "デルメゼ", "相澤消太", "イレイザーヘッド", "魔神王", "マエル", "まえる", "最高神", "翠将鬼ジェルザーク", "ジェルザーク", "羅刹王バラシュナ", "バラシュナ", "佐藤和真", "冥骸魔レギルラッゾ＆獣魔ローガスト", "レギルラッゾ", "ローガスト", "ネビル・ロングボトム", "ネビル", "人造人間17号", "17号", "人造人間18号", "18号", "アベンガネ", "人造人間16号", "16号", "セルマックス", "ライザリン・シュタウト",
-        "ホウエンのダイゴ", "ツワブキダイゴ", "ダイゴ（ポケットモンスター）", "ユメコ", "モモンガ", "モモンガ（ちいかわ）", "邪蒼鎧デルメゼ", "デルメゼ", "相澤消太", "イレイザーヘッド", "魔神王", "マエル", "まえる", "最高神", "翠将鬼ジェルザーク", "ジェルザーク", "羅刹王バラシュナ", "バラシュナ", "佐藤和真", "冥骸魔レギルラッゾ＆獣魔ローガスト", "レギルラッゾ", "ローガスト", "ネビル・ロングボトム", "ネビル", "人造人間17号", "17号", "トルネコ", "ライアン＆ホイミン", "ライアン", "ホイミン", "ヒードラン", "メガヒードラン", "ジラーチ", "じらーち", "レジエレキ", "れじえれき", "レジドラゴ", "れじどらご", "ドラパルト", "どらぱると", "メタ・グラードン", "メタグラードン", "めたぐらーどん", "ブリムオン", "ぶりむおん", // nda-hatterene-photo-v1
+        "ホウエンのダイゴ", "ツワブキダイゴ", "ダイゴ（ポケットモンスター）", "ユメコ", "モモンガ", "モモンガ（ちいかわ）", "邪蒼鎧デルメゼ", "デルメゼ", "相澤消太", "イレイザーヘッド", "魔神王", "マエル", "まえる", "最高神", "翠将鬼ジェルザーク", "ジェルザーク", "羅刹王バラシュナ", "バラシュナ", "佐藤和真", "冥骸魔レギルラッゾ＆獣魔ローガスト", "レギルラッゾ", "ローガスト", "ネビル・ロングボトム", "ネビル", "人造人間17号", "17号", "トルネコ", "ライアン＆ホイミン", "ライアン", "ホイミン", "ヒードラン", "メガヒードラン", "ジラーチ", "じらーち", "レジエレキ", "れじえれき", "レジドラゴ", "れじどらご", "ドラパルト", "どらぱると", "メタ・グラードン", "メタグラードン", "めたぐらーどん", "惣流・アスカ・ラングレー", "式波・アスカ・ラングレー", "アスカ", // nda-fixed-names-0354-v1
       ]);
       const upgraded = await Promise.all(
         rows.map((r) => (FIXED_UPGRADE_NAMES.has(r.name) ? upgradeToFixed(ctx, r) : r)),
