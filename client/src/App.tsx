@@ -42,6 +42,8 @@ import stockUiSe from "./assets/stock-ui-pop.mp3";
 import cardGetSe from "./assets/card-get-coin.mp3";
 // nda-dial-ratchet-jijiji-v1: ダイヤルを動かした時の音、候補1「ラチェット ジジジジ」
 import dialRatchetSe from "./assets/dial-ratchet-jijiji.mp3";
+// nda-ui-tap-se-v1: 通常UIタップ音、候補4「やわらかいコツン」
+import uiTapSe from "./assets/ui-tap-soft-thock.mp3";
 import gachaDialArt from "./assets/gacha-dial.webp";
 import navCardIcon from "./assets/nav-card-icon.webp";
 import navBattleIcon from "./assets/nav-battle-icon.webp";
@@ -148,6 +150,41 @@ import { CLASS_NAMES, RARITY_COLOR, RARITY_LABEL, RARITY_STARS, ELEMENT_COLORS, 
 function playStockUiSe() { playFileSe(stockUiSe, 0.95); }
 // nda-bottom-nav-tap-se-v1: 下部UIも押した瞬間に同じ候補5を即再生。
 function playBottomNavTapSe() { playFileSe(stockUiSe, 0.95); }
+// nda-ui-tap-se-v1: 通常UI（ボタン全般）のタップ音は候補4
+// 「やわらかいコツン」。押した瞬間に即再生し、連打でも
+// 前の音を止めて重ねない（playFileSe側）。専用音がある
+// 下部ナビ・上部リソースバー・ガチャダイヤル／QR切替は
+// 除外して二重に鳴らさない。キーボードのEnter／Space
+// 決定（detail=0のclick）でも鳴らす。
+function playUiTapSe() { playFileSe(uiTapSe, 0.9); }
+function installUiTapSe(): () => void {
+  void loadAudioBuffer(uiTapSe);
+  const excluded = ".rivals-nav, .topbar, .gacha-dial-hotspot, .gacha-qr-switch, [data-no-ui-se]";
+  const targetButton = (e: Event): HTMLElement | null => {
+    const t = e.target as HTMLElement | null;
+    if (!t || typeof t.closest !== "function") return null;
+    if (t.closest(excluded)) return null;
+    const btn = t.closest<HTMLElement>('button, [role="button"], a[href]');
+    if (!btn) return null;
+    if ((btn as HTMLButtonElement).disabled) return null;
+    if (btn.getAttribute("aria-disabled") === "true") return null;
+    return btn;
+  };
+  const onPointerDown = (e: PointerEvent) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (targetButton(e)) playUiTapSe();
+  };
+  const onClick = (e: MouseEvent) => {
+    if (e.detail !== 0) return;
+    if (targetButton(e)) playUiTapSe();
+  };
+  window.addEventListener("pointerdown", onPointerDown, true);
+  window.addEventListener("click", onClick, true);
+  return () => {
+    window.removeEventListener("pointerdown", onPointerDown, true);
+    window.removeEventListener("click", onClick, true);
+  };
+}
 function CpCounter({ value }: { value: number }) {
   useEffect(() => { void loadAudioBuffer(stockUiSe); }, []);
   const [shown, setShown] = useState(value);
@@ -5693,6 +5730,7 @@ function RisingDots() {
 export function App() {
   useEffect(() => {
     installAudioUnlock();
+    return installUiTapSe(); // nda-ui-tap-se-v1
   }, []);
   const [tab, setTab] = useState<Tab>("summon");
   // nda-present-password-v1: プレゼント→あいことば、メール→メール。
