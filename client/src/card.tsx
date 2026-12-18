@@ -18,6 +18,33 @@ import rarityBadgeSsr from "./assets/ui-rarity-ssr-purple.webp";
 import rarityBadgeUr from "./assets/ui-rarity-ur.webp";
 import rarityBadgeLr from "./assets/ui-rarity-lr.webp";
 import premiumSleeveArt from "./assets/ui-premium-sleeve.webp";
+import statAtkIcon from "./assets/stat-atk-icon-v2.webp"; // nda-stat-icons-v2
+import statDefIcon from "./assets/stat-def-icon-v2.webp";
+import statSpdIcon from "./assets/stat-spd-icon-v2.webp";
+import statusIcon_sukumi from "./assets/status-icon-sukumi-v1.webp";
+import statusIcon_paralysis from "./assets/status-icon-paralysis-v1.webp";
+import statusIcon_confusion from "./assets/status-icon-confusion-v1.webp";
+import statusIcon_illusion from "./assets/status-icon-illusion-v1.webp";
+import statusIcon_soaked from "./assets/status-icon-soaked-v1.webp";
+import statusIcon_burn from "./assets/status-icon-burn-v1.webp";
+import statusIcon_poison from "./assets/status-icon-poison-v1.webp";
+import statusIcon_curse from "./assets/status-icon-curse-v1.webp";
+import statusIcon_bleed from "./assets/status-icon-bleed-v1.webp";
+import statusIcon_freeze from "./assets/status-icon-freeze-v1.webp";
+import statusIcon_seal from "./assets/status-icon-seal-v1.webp";
+import statusIcon_rage from "./assets/status-icon-rage-v1.webp";
+import statusIcon_meikai from "./assets/status-icon-meikai-v1.webp";
+import statusIcon_reverse from "./assets/status-icon-reverse-v1.webp";
+import statusIcon_tenkai from "./assets/status-icon-tenkai-v1.webp";
+import statusIcon_bound from "./assets/status-icon-bound-v1.webp";
+import statusIcon_fear from "./assets/status-icon-fear-v1.webp";
+import statusIcon_sleepy from "./assets/status-icon-sleepy-v1.webp";
+import statusIcon_zukkoke from "./assets/status-icon-zukkoke-v1.webp";
+import statusIcon_windpress from "./assets/status-icon-windpress-v1.webp";
+import statusIcon_excitement from "./assets/status-icon-excitement-v1.webp";
+import statusIcon_petrify from "./assets/status-icon-petrify-v1.webp";
+import statusIcon_death from "./assets/status-icon-death-v1.webp";
+
 import {
 CLASS_NAMES,
 ELEMENT_COLORS,
@@ -169,7 +196,7 @@ ogerponIshizueFighter, // nda-ogerpon-masks-v1
 usapyonVaderFighter,
 usapyonEmperorFighter,
 kurapikaEmperorFighter, // nda-all-20261219c
-gonSanFighter, // nda-gonsan-v1
+kurapikaEmperorFighter, gonSanFighter, mimikyuBustedFighter, // nda-all-20261219e
 megaGarchompFighter,
 megaGarchompZFighter,
 megaLucarioFighter,
@@ -219,7 +246,7 @@ type Fighter,
 // gradient with the rounded display font, reading CT<n> — placed
 // right beside a skill's 近/遠・単/全 marks wherever they show.
 // Description text with status-ailment names highlighted in
-// yellow-green: tapping a status name opens a small popup
+// purple (nda-status-purple-icon-v1): tapping a status name opens a small popup
 // explaining what that status does (STATUS_INFO in game.ts).
 // Used by the card detail panels so すくみ・麻痺・混乱・幻・
 // ずぶ濡れ etc. are always tappable, wherever they appear.
@@ -227,6 +254,40 @@ type Fighter,
 // カードのわざ閲覧では効く/効かない表示を完全削除（player request）。
 // バトルのロックオンバッジ(skillEfficacyVs)は対象外で残す。
 
+
+// nda-status-purple-icon-v1 (player 2026-12-19): 状態異常は
+// 紫文字+文頭に小さなドットアイコン。タップで効果プレビュー
+// (紫) を開く。場は黄色のまま (nda-field-yellow-tap-v1)。
+export const STATUS_ICONS: Record<string, string> = {
+  "すくみ": statusIcon_sukumi,
+  "麻痺": statusIcon_paralysis,
+  "混乱": statusIcon_confusion,
+  "幻": statusIcon_illusion,
+  "ずぶ濡れ": statusIcon_soaked,
+  "やけど": statusIcon_burn,
+  "毒": statusIcon_poison,
+  "呪い": statusIcon_curse,
+  "出血": statusIcon_bleed,
+  "凍結": statusIcon_freeze,
+  "封印": statusIcon_seal,
+  "激怒": statusIcon_rage,
+  "冥界": statusIcon_meikai,
+  "リバース": statusIcon_reverse,
+  "天界": statusIcon_tenkai,
+  "拘束": statusIcon_bound,
+  "恐怖": statusIcon_fear,
+  "ねむけ": statusIcon_sleepy,
+  "ずっこけ": statusIcon_zukkoke,
+  "風圧": statusIcon_windpress,
+  "興奮": statusIcon_excitement,
+  "石化": statusIcon_petrify,
+  "死の宣告": statusIcon_death,
+};
+export function StatusIcon({ name, size = 14 }: { name: string; size?: number }) {
+  const src = STATUS_ICONS[name];
+  if (!src) return null;
+  return <img src={src} alt="" aria-hidden="true" draggable={false} style={{ width: size, height: size, display: "inline-block", verticalAlign: "-2px", marginRight: 2, imageRendering: "pixelated", pointerEvents: "none" }} />;
+}
 export function StatusText({ text, className }: { text: string; className?: string }) {
   // nda-field-yellow-tap-v1 (player 2026-12-19): 場は黄色。
   // タップで詳細確認できるように。Field names （冥界・
@@ -263,8 +324,9 @@ export function StatusText({ text, className }: { text: string; className?: stri
               setOpen({ name: part, field: false });
             }}
             className="font-bold underline decoration-dotted underline-offset-2"
-            style={{ color: "#b5e048" }}
+            style={{ color: "#c084fc", textShadow: "0 1px 0 rgba(0,0,0,0.65), 0 0 8px rgba(168,85,247,0.55)" }}
           >
+            <StatusIcon name={part} />
             {part}
           </button>
         ) : (
@@ -286,7 +348,7 @@ export function StatusText({ text, className }: { text: string; className?: stri
             style={
               open.field
                 ? { border: "2px solid #ffd21f", background: "#171204", boxShadow: "0 0 26px rgba(255,210,31,0.4)" }
-                : { border: "1px solid #3c5222", background: "#10160a" }
+                : { border: "2px solid #a855f7", background: "#170a2a", boxShadow: "0 0 26px rgba(168,85,247,0.45)" }
             }
           >
             <button
@@ -312,8 +374,9 @@ export function StatusText({ text, className }: { text: string; className?: stri
             </button>
             <span
               className="font-dot block text-[17px] font-bold"
-              style={{ color: open.field ? "#ffd21f" : "#b5e048", paddingRight: 40 }}
+              style={{ color: open.field ? "#ffd21f" : "#c084fc", paddingRight: 40 }}
             >
+              {!open.field && <StatusIcon name={open.name} size={20} />}
               {open.field ? `場：${open.name}` : open.name}
             </span>
             <span className="mt-2 block text-[14px] leading-relaxed text-[#e8f2d8]">{openInfo}</span>
@@ -1364,7 +1427,7 @@ function CardViewInner({
   // buttons that swap the shown fighter to its mega form
   // (name, HP, stats, skills and art), like the fusion
   // preview; tapping the active form's button releases it.
-  const [megaPreview, setMegaPreview] = useState<"x" | "y" | "b" | "v" | "a" | "s" | "p" | "rx" | "ry" | "c" | "vb" | "ak" | "g" | "st" | "gy" | "ae" | "mx" | "my" | "pn" | "mg" | "fr" | "am" | "sx" | "sz" | "hr" | "sk" | "hg" | "tt" | "sp" | "bz" | "sw" | "gn" | "sb" | "mw" | "ag" | "md" | "mn" | "sh" | "cm" | "al" | "bn" | "ch" | "ab" | "abz" | "sm" | "mt" | "la" | "lo" | "rq" | "sr" | "lp" | "dn" | "ht" | "gc" | "gcz" | "lc" | "lcz" | "yn" | "gl" | "yk" | "eb" | "dk" | "ex" | "sc" | "zk" | "el" | "cn" | "gg" | "br" | "dp" | "gr" | "py" | "dg" | "dc" | "kb" | "gs" | "dr" | "ma" | "zr" | "fl" | "sv" | "gm" | "tg" | "bx" | "ga" | "hw" | "bc" | "nk" | "ft" | "ml" | "zp" | "zm" | "yu" | "kh" | "yd" | "omega" | "alpha" | "ogm" | "ogi" | "ogk" | "ogs" | "usv" | "use" | "kre" | null>(null); // nda-all-20261219c
+  const [megaPreview, setMegaPreview] = useState<"x" | "y" | "b" | "v" | "a" | "s" | "p" | "rx" | "ry" | "c" | "vb" | "ak" | "g" | "st" | "gy" | "ae" | "mx" | "my" | "pn" | "mg" | "fr" | "am" | "sx" | "sz" | "hr" | "sk" | "hg" | "tt" | "sp" | "bz" | "sw" | "gn" | "sb" | "mw" | "ag" | "md" | "mn" | "sh" | "cm" | "al" | "bn" | "ch" | "ab" | "abz" | "sm" | "mt" | "la" | "lo" | "rq" | "sr" | "lp" | "dn" | "ht" | "gc" | "gcz" | "lc" | "lcz" | "yn" | "gl" | "yk" | "eb" | "dk" | "ex" | "sc" | "zk" | "el" | "cn" | "gg" | "br" | "dp" | "gr" | "py" | "dg" | "dc" | "kb" | "gs" | "dr" | "ma" | "zr" | "fl" | "sv" | "gm" | "tg" | "bx" | "ga" | "hw" | "bc" | "nk" | "ft" | "ml" | "zp" | "zm" | "yu" | "kh" | "yd" | "omega" | "alpha" | "ogm" | "ogi" | "ogk" | "ogs" | "usv" | "use" | "kre" | "gons" | "mimb" | null>(null); // nda-all-20261219c
   // ハンコック awakening preview (player spec
   // 2026-12-09): like the mega previews, the preview's
   // 覚醒 button swaps the shown fighter to
@@ -1571,7 +1634,8 @@ function CardViewInner({
   const isOgerpon = ["ogerpon", "ogerponwellspring", "ogerponhearthflame", "ogerponcornerstone"].includes((baseFighter.appearance as Appearance).species); // nda-ogerpon-masks-v1
   const isUsapyon = ["usapyon2026", "usapyon-vader", "usapyon-emperor"].includes((baseFighter.appearance as Appearance).species); // nda-all-20261219c
   const isKurapika = ["kurapika2026", "kurapika-emperor"].includes((baseFighter.appearance as Appearance).species);
-  const isGon = ["gon", "gonsan2026"].includes((baseFighter.appearance as Appearance).species); // nda-gonsan-v1
+  const isGon = ["gon", "gon-san", "gonsan2026"].includes((baseFighter.appearance as Appearance).species); // nda-all-20261219e
+  const isMimikyu = ["mimikyu", "mimikyu-busted"].includes((baseFighter.appearance as Appearance).species);
   const isGarchomp = (baseFighter.appearance as Appearance).species === "garchomp";
   const isLucario = (baseFighter.appearance as Appearance).species === "lucario";
   const isAbomasnow = (baseFighter.appearance as Appearance).species === "abomasnow";
@@ -1732,8 +1796,10 @@ function CardViewInner({
                                         ? usapyonEmperorFighter(baseFighter)
                                       : megaPreview === "kre" && isKurapika
                                         ? kurapikaEmperorFighter(baseFighter) // nda-all-20261219c
-                                      : megaPreview === "gonsan" && isGon
-                                        ? gonSanFighter(baseFighter) // nda-gonsan-v1
+                                      : megaPreview === "gons" && isGon
+                                        ? gonSanFighter(baseFighter) // nda-all-20261219e
+                                      : megaPreview === "mimb" && isMimikyu
+                                        ? mimikyuBustedFighter(baseFighter)
                                                                                                       : megaPreview === "gc" && isGarchomp
                                                                                                         ? megaGarchompFighter(baseFighter)
                                                                                                         : megaPreview === "gcz" && isGarchomp
@@ -1980,7 +2046,7 @@ function CardViewInner({
             : undefined;
   const fullArt =
     disguiseBroken && species === "mimikyu"
-      ? undefined
+      ? FULL_CARD_ART["mimikyu-busted"] // nda-all-20261219e ばれたすがた絵
       : (variantArt ??
         // A species with built-in full-card art always wears
         // the CURRENT bundled picture: a fighter's artUrl for
@@ -2508,13 +2574,11 @@ function CardViewInner({
                 label={compact ? "A" : "こうげき"}
                 value={effAtk ?? fighter.atk}
                 baseValue={effAtk != null ? fighter.atk : undefined}
-                color="#9a5cf0"
+                color="#e23a3a"
                 compact={compact}
                 scale={statScale}
                 icon={
-                  <svg viewBox="0 0 24 24" width={Math.round((compact ? 11 : 14) * statScale)} height={Math.round((compact ? 11 : 14) * statScale)} {...iconProps}>
-                    <path d="M12 3 L13.8 9.2 L20 10 L13.8 11.8 L12 18 L10.2 11.8 L4 10 L10.2 9.2 Z M18 15 L18.8 17.7 L21.5 18.5 L18.8 19.3 L18 22 L17.2 19.3 L14.5 18.5 L17.2 17.7 Z" />
-                  </svg>
+                  <img src={statAtkIcon} alt="" aria-hidden="true" draggable={false} style={{ width: Math.round((compact ? 16 : 19) * statScale), height: Math.round((compact ? 16 : 19) * statScale), imageRendering: "pixelated", pointerEvents: "none" }} />
                 }
               />
               <StatBadge
@@ -2525,22 +2589,18 @@ function CardViewInner({
                 compact={compact}
                 scale={statScale}
                 icon={
-                  <svg viewBox="0 0 24 24" width={Math.round((compact ? 11 : 14) * statScale)} height={Math.round((compact ? 11 : 14) * statScale)} {...iconProps}>
-                    <path d="M12 3 L19 5.5 V11 C19 16 16 19.5 12 21 C8 19.5 5 16 5 11 V5.5 Z" />
-                  </svg>
+                  <img src={statDefIcon} alt="" aria-hidden="true" draggable={false} style={{ width: Math.round((compact ? 16 : 19) * statScale), height: Math.round((compact ? 16 : 19) * statScale), imageRendering: "pixelated", pointerEvents: "none" }} />
                 }
               />
               <StatBadge
                 label={compact ? "S" : "すばやさ"}
                 value={effSpd ?? fighter.spd}
                 baseValue={effSpd != null ? fighter.spd : undefined}
-                color="#3ecf5a"
+                color="#a8d81f"
                 compact={compact}
                 scale={statScale}
                 icon={
-                  <svg viewBox="0 0 24 24" width={Math.round((compact ? 11 : 14) * statScale)} height={Math.round((compact ? 11 : 14) * statScale)} {...iconProps}>
-                    <path d="M3 8 H13 M5 12.5 H16 M3 17 H11 M15 5 C17.5 7 18.5 9.5 18 12.5 C17.6 15.5 15.5 18 12.5 19.5" />
-                  </svg>
+                  <img src={statSpdIcon} alt="" aria-hidden="true" draggable={false} style={{ width: Math.round((compact ? 16 : 19) * statScale), height: Math.round((compact ? 16 : 19) * statScale), imageRendering: "pixelated", pointerEvents: "none" }} />
                 }
               />
             </div>
@@ -5954,7 +6014,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
           ))}
         </div>
       )}
-      {!compact && !still && (isUsapyon || isKurapika || isGon) && (
+      {!compact && !still && (isUsapyon || isKurapika || isGon || isMimikyu) && (
         <div
           className="absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
@@ -5962,10 +6022,12 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
           {(isUsapyon ? ([
             ["usv", "ベイダー", "ベイダーモード", "linear-gradient(180deg, rgba(60,60,70,0.95), rgba(10,10,16,0.95))"],
             ["use", "エンペラー", "エンペラーモード", "linear-gradient(180deg, rgba(232,90,160,0.95), rgba(110,20,80,0.95))"],
-          ] as const) : isKurapika ? ([
-            ["kre", "絶対時間", "絶対時間", "linear-gradient(180deg, rgba(196,58,42,0.95), rgba(90,16,10,0.95))"],
+          ] as const) : isGon ? ([
+            ["gons", "ゴンさん", "ゴンさん", "linear-gradient(180deg, rgba(44,110,53,0.95), rgba(10,40,16,0.95))"],
+          ] as const) : isMimikyu ? ([
+            ["mimb", "ばれたすがた", "ばれたすがた", "linear-gradient(180deg, rgba(120,90,40,0.95), rgba(50,36,10,0.95))"],
           ] as const) : ([
-            ["gonsan", "ゴンさん", "ゴンさん", "linear-gradient(180deg, rgba(120,90,20,0.95), rgba(40,26,6,0.95))"],
+            ["kre", "絶対時間", "絶対時間", "linear-gradient(180deg, rgba(196,58,42,0.95), rgba(90,16,10,0.95))"],
           ] as const)).map(([code, label, aria, bg]) => (
             <button
               key={code}

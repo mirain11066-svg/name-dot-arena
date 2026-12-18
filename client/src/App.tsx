@@ -1906,6 +1906,12 @@ function SummonView({
       document.querySelector(".summon-screen")?.scrollTo({ top: 0 });
       window.scrollTo({ top: 0 });
       playAcquisitionSe(summoned.card.rarity, summoned.alreadyOwned);
+      // nda-card-get-vibrate-v1: スマホだけポコポコ振動
+      // (PCは振動なし。iPhone Safariはnavigator.vibrate
+      // 未対応の可能性があり、その場合は鳴らない)
+      try {
+        if (window.matchMedia?.("(pointer: coarse)").matches) navigator.vibrate?.([18, 45, 18, 45, 30]);
+      } catch { /* no haptics */ }
       // 高田健志 summoned through any alias / candidate pick:
       // if the press-start did not take (name variant, muted
       // element, BGM race), start his theme at the reveal of

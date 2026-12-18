@@ -60,8 +60,8 @@ import aiiroArt from "../assets/aiiro-no-tama-art.webp";
 import midoriMenArt from "../assets/midori-no-men-art-v2.webp"; // nda-all-20261219c photo mask
 import idoMenArt from "../assets/ido-no-men-art-v2.webp"; // nda-all-20261219c photo mask
 import emperorChipArt from "../assets/emperor-chip-art-v1.webp"; // nda-all-20261219c
-import kamadoMenArt from "../assets/kamado-no-men-art-v1.webp";
-import ishizueMenArt from "../assets/ishizue-no-men-art-v1.webp";
+import kamadoMenArt from "../assets/kamado-no-men-art-v2.webp"; // nda-all-20261219e v2
+import ishizueMenArt from "../assets/ishizue-no-men-art-v2.webp"; // nda-all-20261219e v2
 import garchompiteArt from "../assets/garchompite-art.webp";
 import garchompitezArt from "../assets/garchompitez-art.webp";
 import lucarioniteArt from "../assets/lucarionite-art.webp";
