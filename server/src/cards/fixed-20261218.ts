@@ -2272,3 +2272,201 @@ ab: ["永久エネルギー炉", "攻撃が命中した時、30%の確率で自�
 scene: { bgTop: "#3a2a5a", bgBottom: "#14101f", pattern: "rays", effect: "sparkles", effectColor: "#ffe9a8"},
 });
 }
+
+// 人造人間18号クリリンの妻、メタル・ラブリー、
+// HP960・こうげき43・すばやさ47 (player spec)。
+// 永久エネルギー炉: 命中30%自身こうげき+1。
+// 気円斬270遠単ウィンド30%クリティカル、
+// パワーブリッツ140遠全ブレイブ30%麻痺CT2。
+// 「18号」でもヒット。読みはルビ（文字の上）。
+export const ANDROID182026_NAMES = ["人造人間18号", "18号", "じんぞうにんげん18ごう", "じんぞうにんげん１８ごう", "人造人間１８号", "１８号", "Android 18", "人造人間18号（ドラゴンボール）", "ドラゴンボールの人造人間18号"];
+export function android182026Card(name: string): GeneratedCard {
+return fixed20261218("人造人間18号", {
+epithet: "クリリンの妻", classId: "hero",
+elementId: "metal", subElementId: "lovely",
+hp: 960, atk: 43, def: 33, spd: 47,
+form: "humanoid", species: "android182026",
+skin: "#ffe0d0", hair: "#f6e3a1", primary: "#3a3a8c",
+secondary: "#ffffff", accent: "#f4c92f",
+s1: ["気円斬", 270, "wind"],
+d1: "円盤状の気の刃を遠距離へ放ち、相手1体を切り裂く。30%の確率でクリティカルになる。",
+s2: ["パワーブリッツ", 140, "brave"],
+d2: "両手から気功波の連射を遠距離へ放ち、相手全員を攻撃する。命中した相手に30%の確率で麻痺を付与する。使った後は2ターン使えない。",
+ab: ["永久エネルギー炉", "攻撃が命中した時、30%の確率で自身のこうげきが1段階上昇する。"],
+scene: { bgTop: "#2a3a7a", bgBottom: "#10142e", pattern: "rays", effect: "sparkles", effectColor: "#ffe9a8"},
+});
+}
+
+// アベンガネ除念師、ホーリー・リーフ、
+// HP900・こうげき35・すばやさ38 (player spec)。
+// 除念: 命中30%味方全体の状態異常解除。
+// 念獣240近単ホーリー能力上昇解除、森の精霊の儀式
+// -遠全リーフ味方全体状態異常解除+HP10%回復。
+// 読みはルビ（文字の上）。
+export const ABENGANE2026_NAMES = ["アベンガネ", "あべんがね", "Abengane", "アベンガネ（ハンターハンター）", "ハンターハンターのアベンガネ"];
+export function abengane2026Card(name: string): GeneratedCard {
+return fixed20261218("アベンガネ", {
+epithet: "除念師", classId: "hero",
+elementId: "holy", subElementId: "leaf",
+hp: 900, atk: 35, def: 30, spd: 38,
+form: "humanoid", species: "abengane2026",
+skin: "#8a5a3a", hair: "#1a1a22", primary: "#2e7d32",
+secondary: "#f5e6c8", accent: "#ffe9a8",
+s1: ["念獣", 240, "leaf"],
+d1: "念で生み出した獣を近距離の相手1体へ放つ。命中した相手の能力上昇を解除する。",
+s2: ["森の精霊の儀式", 0, "holy"],
+d2: "森の精霊へ祈りを捧げる儀式を行う。味方全員の状態異常を解除し、HPを最大HPの10%回復する。",
+ab: ["除念", "味方が状態異常を受けた時、30%の確率でその状態異常を解除する。"],
+scene: { bgTop: "#1e4a2a", bgBottom: "#0a1f12", pattern: "sparkles", effect: "sparkles", effectColor: "#b5e048"},
+});
+}
+
+// 人造人間16号戦い嫌いの人造人間、メタル・リーフ、
+// HP1000・こうげき44・すばやさ36 (player spec)。
+// 優しい心: 命中30%味方全体HP5%回復。
+// ロケット260遠単メタル30%すくみ、ヘルズエレキ
+// 140遠全エレキ30%幻CT2。「16号」でもヒット。
+// 読みはルビ（文字の上）。
+export const ANDROID162026_NAMES = ["人造人間16号", "16号", "じんぞうにんげん16ごう", "じんぞうにんげん１６ごう", "人造人間１６号", "１６号", "Android 16", "人造人間16号（ドラゴンボール）", "ドラゴンボールの人造人間16号"];
+export function android162026Card(name: string): GeneratedCard {
+return fixed20261218("人造人間16号", {
+epithet: "戦い嫌いの人造人間", classId: "hero",
+elementId: "metal", subElementId: "leaf",
+hp: 1000, atk: 44, def: 38, spd: 36,
+form: "humanoid", species: "android162026",
+skin: "#ffe0d0", hair: "#c94f2a", primary: "#2e7d32",
+secondary: "#23232e", accent: "#f4c92f",
+s1: ["ロケットパンチ", 260, "metal"],
+d1: "腕を切り離してロケットパンチを遠距離の相手1体へ放つ。命中した相手に30%の確率ですくみを付与する。",
+s2: ["ヘルズフラッシュ", 140, "thunder"],
+d2: "両手から電撃を遠距離へ放ち、相手全員を攻撃する。命中した相手に30%の確率で幻を付与する。使った後は2ターン使えない。",
+ab: ["優しい心", "攻撃が命中した時、30%の確率で味方全員のHPを最大HPの5%回復する。"],
+scene: { bgTop: "#2a5a3a", bgBottom: "#0f2416", pattern: "rays", effect: "sparkles", effectColor: "#ffe9a8"},
+});
+}
+
+// セルマックスレッドリボン軍の最終兵器、
+// ブレイブ・クリーピー、HP3000・こうげき50・
+// すばやさ38 (player spec)。
+// 暴走: 命中30%自身こうげき+1。
+// マキシマム300近単ブレイブ30%すくみCT1、
+// 怪光線150遠全クリーピー30%麻痺CT3。
+// 読みはルビ（文字の上）。
+export const CELLMAX2026_NAMES = ["セルマックス", "せるまっくす", "Cell Max", "セルマックス（ドラゴンボール）", "ドラゴンボールのセルマックス"];
+export function cellmax2026Card(name: string): GeneratedCard {
+return fixed20261218("セルマックス", {
+epithet: "レッドリボン軍の最終兵器", classId: "monster",
+elementId: "brave", subElementId: "creepy",
+hp: 3000, atk: 50, def: 40, spd: 38,
+form: "humanoid", species: "cellmax2026",
+skin: "#c94f5a", hair: "#7a1a2a", primary: "#a11a2a",
+secondary: "#3a0a12", accent: "#f4c92f",
+s1: ["マキシマムスマッシュ", 300, "brave"],
+d1: "巨大な拳を近距離の相手1体へ叩き込む。命中した相手に30%の確率ですくみを付与する。使った後は1ターン使えない。",
+s2: ["怪光線", 150, "thunder"],
+d2: "口から怪光線を遠距離へ放ち、相手全員を攻撃する。命中した相手に30%の確率で麻痺を付与する。使った後は3ターン使えない。",
+ab: ["暴走", "攻撃が命中した時、30%の確率で自身のこうげきが1段階上昇する。"],
+scene: { bgTop: "#5a0f1a", bgBottom: "#1a0508", pattern: "rays", effect: "embers", effectColor: "#ff6a4a"},
+});
+}
+
+// トルネコ【SR】旅の商人、ノーン・ブレイブ、
+// HP920・こうげき36・すばやさ34 (player spec
+// 2026-12-18、ドラゴンクエストIV)。商人の知恵:
+// ターン終了時HP割合最低の味方を最大HP5%回復
+// (battle.tsx pitouHolders)。はかいのてっきゅう
+// 240近単ブレイブ30%すくみ、けんじゃの石180
+// 全体回復CT2 (ALL_HEAL_SKILLS)。読みはルビ。
+export const TORNEKO2026_NAMES = ["トルネコ", "とるねこ", "Torneko", "トルネコ（ドラゴンクエストIV）", "ドラゴンクエストIVのトルネコ", "DQ4のトルネコ"];
+export function torneko2026Card(name: string): GeneratedCard {
+return fixed20261218("トルネコ", {
+epithet: "旅の商人", classId: "hero",
+elementId: "normal", subElementId: "brave",
+hp: 920, atk: 36, def: 32, spd: 34,
+form: "humanoid", species: "torneko2026",
+skin: "#ffe0d0", hair: "#2a4a8a", primary: "#7a9ac8",
+secondary: "#8a2a6a", accent: "#5a8a3a",
+s1: ["はかいのてっきゅう", 240, "metal"],
+d1: "重い鉄球を振り回して近距離から相手1体を攻撃する。命中した相手に30%の確率ですくみを付与する。",
+s2: ["けんじゃの石", 180, "light"],
+d2: "賢者の石の光で味方全員のHPを180回復する。使った後は2ターン使えない。",
+ab: ["商人の知恵", "ターン終了時、HP割合が最も低い味方のHPを最大HPの5%回復する。"],
+scene: { bgTop: "#7ec8f4", bgBottom: "#3a7a3a", pattern: "rays", effect: "sparkles", effectColor: "#ffe9a8"},
+});
+}
+
+// ライアン＆ホイミン【SR】王宮の戦士たち、
+// ブレイブ・ホーリー、HP940・こうげき38・
+// すばやさ32 (player spec 2026-12-18)。
+// 友情タッグ: 攻撃を受けた時、最大HPの5%回復
+// (1戦闘2回まで、battle.tsx)。疾風コンビ
+// ネーション250近単ブレイブ30%自身こうげき+1、
+// 絆のいやし220単体回復CT1。「ライアン」
+// 「ホイミン」でもヒット。読みはルビ。
+export const RYANHOIMIN2026_NAMES = ["ライアン＆ホイミン", "ライアン&ホイミン", "ライアンとホイミン", "ライアン", "ホイミン", "らいあん", "ほいみん", "Ragnar", "Hoimin", "ライアン＆ホイミン（ドラゴンクエストIV）"];
+export function ryanhoimin2026Card(name: string): GeneratedCard {
+return fixed20261218("ライアン＆ホイミン", {
+epithet: "王宮の戦士たち", classId: "swordsman",
+elementId: "brave", subElementId: "light",
+hp: 940, atk: 38, def: 36, spd: 32,
+form: "humanoid", species: "ryanhoimin2026",
+skin: "#ffe0d0", hair: "#2a4a8a", primary: "#e86a7a",
+secondary: "#c81e2a", accent: "#f4c92f",
+s1: ["疾風コンビネーション", 250, "brave"],
+d1: "ライアンの剣とホイミンの援護で近距離から相手1体を攻撃する。命中した時、30%の確率で自身のこうげきが1段階上昇する。",
+s2: ["絆のいやし", 220, "light"],
+d2: "ホイミンのいやしで味方1体のHPを220回復する。使った後は1ターン使えない。",
+ab: ["友情タッグ", "攻撃を受けた時、自身のHPを最大HPの5%回復する。1戦闘に2回まで発動する。"],
+scene: { bgTop: "#7ec8f4", bgBottom: "#4a8a3a", pattern: "rays", effect: "sparkles", effectColor: "#ffe9a8"},
+});
+}
+
+// ヒードラン【SSR】かこうポケモン、ファイア・
+// メタル、HP1040・こうげき44・すばやさ36
+// (player spec 2026-12-18)。もらいび: ファイア
+// 無効+こうげき+1 (ceruledgeFlashFire)。
+// マグマストーム270遠単ファイア30%拘束CT1、
+// ラスターカノン130遠単メタル30%こうげき-1。
+// ヒードラナイトでメガヒードランへ。
+export const HEATRAN2026_NAMES = ["ヒードラン", "ひーどらん", "Heatran"];
+export function heatran2026Card(name: string): GeneratedCard {
+return fixed20261218("ヒードラン", {
+epithet: "かこうポケモン", classId: "monster",
+elementId: "flame", subElementId: "metal",
+hp: 1040, atk: 44, def: 44, spd: 36,
+form: "beast", species: "heatran",
+skin: "#8a5a4a", hair: "#6a6f7a", primary: "#a85a3a",
+secondary: "#6a6f7a", accent: "#f68a2e",
+s1: ["マグマストーム", 270, "flame"],
+d1: "熔岩の渦で遠距離から相手1体を攻撃する。命中した相手に30%の確率で拘束状態を付与する。使った後は1ターン使えない。",
+s2: ["ラスターカノン", 130, "metal"],
+d2: "鋼の光を遠距離から放って相手1体を攻撃する。命中した相手に30%の確率でこうげきを1段階低下させる。",
+ab: ["もらいび", "ファイアの攻撃を受けた時、ダメージを受けずにこうげきが1段階上昇する。"],
+scene: { bgTop: "#2a0d2e", bgBottom: "#12030f", pattern: "vortex", effect: "embers", effectColor: "#f68a2e"},
+});
+}
+
+// メガヒードラン【UR・暫定】熔岩ポケモン、
+// ファイア・メタル、HP1070・こうげき48・
+// すばやさ30 (ヒードラナイト追加 2026-12-18)。
+// みずがため: ウォータ被弾でぼうぎょ+1
+// (battle.tsx)。マグマストーム280遠単
+// ファイア30%やけどCT1、ねっぷう140遠全
+// ファイア30%やけどCT2。
+export const MEGAHEATRAN_NAMES = ["メガヒードラン", "めがひーどらん", "Mega Heatran"];
+export function megaheatranCard(name: string): GeneratedCard {
+return fixed20261218("メガヒードラン", {
+epithet: "熔岩ポケモン", classId: "monster",
+elementId: "flame", subElementId: "metal",
+hp: 1070, atk: 48, def: 44, spd: 30,
+form: "beast", species: "megaheatran",
+skin: "#c84a2a", hair: "#8a8f9a", primary: "#d85a2a",
+secondary: "#6a6f7a", accent: "#f6a02e",
+s1: ["マグマストーム", 280, "flame"],
+d1: "熔岩の渦で遠距離から相手1体を攻撃する。命中した相手に30%の確率でやけどを付与する。使った後は1ターン使えない。",
+s2: ["ねっぷう", 140, "flame"],
+d2: "熱い風で遠距離から相手全員を攻撃する。命中した相手に30%の確率でやけどを付与する。使った後は2ターン使えない。",
+ab: ["みずがため", "ウォータの攻撃を受けた時、ぼうぎょが1段階上昇する。"],
+scene: { bgTop: "#2a0d2e", bgBottom: "#12030f", pattern: "vortex", effect: "embers", effectColor: "#f68a2e"},
+});
+}

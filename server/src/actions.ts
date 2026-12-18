@@ -1020,6 +1020,22 @@ kazuma: "kazuma2026-art.webp",
 regilrazzo2026: "regilrazzo2026-art.webp",
 android172026: "android172026-art.webp",
 android17: "android172026-art.webp",
+ceruledge: "ceruledge2026b-art.webp",
+greninja: "greninja2026b-art.webp",
+megagreninja: "megagreninja2026b-art.webp",
+delphox: "delphox2026b-art.webp",
+csmkobeni: "csmkobeni2026b-art.webp",
+android182026: "android182026-art.webp",
+android18: "android182026-art.webp",
+abengane2026: "abengane2026-art.webp",
+abengane: "abengane2026-art.webp",
+android162026: "android162026-art.webp",
+android16: "android162026-art.webp",
+cellmax2026: "cellmax2026-art.webp",
+cellmax: "cellmax2026-art.webp",
+torneko2026: "torneko2026-art.webp",
+ryanhoimin2026: "ryanhoimin2026-art.webp",
+megaheatran: "megaheatran-art.webp",
   megametagross: "megametagross-art.webp",
   garp: "garp-art.webp",
   pkhudaigo: "daigo2026-art.webp",
@@ -1724,6 +1740,13 @@ if (species === "demonking2026" || species === "supreme2026" || species === "bar
 if (species === "mael2026" || species === "mael-commandment" || species === "jelzark2026" || species === "regilrazzo2026") return "legend"; // UR (player spec 2026-12-18)
 if (species === "kazuma2026") return "sr"; // SR (player spec 2026-12-18)
 if (species === "android172026") return "ultra"; // SSR (player spec 2026-12-18)
+if (species === "android182026") return "ultra"; // SSR (player spec 2026-12-18)
+if (species === "abengane2026") return "sr"; // SR (player spec 2026-12-18)
+if (species === "android162026") return "ultra"; // SSR (player spec 2026-12-18)
+if (species === "cellmax2026") return "splr"; // LR (player spec 2026-12-18)
+if (species === "torneko2026" || species === "ryanhoimin2026") return "sr"; // SR (player spec 2026-12-18)
+if (species === "heatran") return "ultra"; // SSR (player spec 2026-12-18)
+if (species === "megaheatran") return "legend"; // UR暫定 (player spec 2026-12-18)
   if (species === "achilles2026" || species === "druddigon2026" || species === "stunfisk2026") return "sr"; // SR (2026-12-18 audit)
   if (species === "golurk2026" || species === "conkeldurr2026") return "ultra"; // SSR (2026-12-18 audit)
   if (species === "hassan2026" || species === "mireyu2026") return "sr"; // SR (player spec 2026-12-18)
@@ -4322,7 +4345,9 @@ export const Actions = {
         "メリオダス", "めりおだす",
         "ゼルドリス", "ぜるどりす",
         "ガルーラ",
-        "ホウエンのダイゴ", "ツワブキダイゴ", "ダイゴ（ポケットモンスター）", "ユメコ", "モモンガ", "モモンガ（ちいかわ）", "邪蒼鎧デルメゼ", "デルメゼ", "相澤消太", "イレイザーヘッド", "魔神王", "マエル", "まえる", "最高神", "翠将鬼ジェルザーク", "ジェルザーク", "羅刹王バラシュナ", "バラシュナ", "佐藤和真", "冥骸魔レギルラッゾ＆獣魔ローガスト", "レギルラッゾ", "ローガスト", "ネビル・ロングボトム", "ネビル", "人造人間17号", "17号",
+        "ホウエンのダイゴ", "ツワブキダイゴ", "ダイゴ（ポケットモンスター）", "ユメコ", "モモンガ", "モモンガ（ちいかわ）", "邪蒼鎧デルメゼ", "デルメゼ", "相澤消太", "イレイザーヘッド", "魔神王", "マエル", "まえる", "最高神", "翠将鬼ジェルザーク", "ジェルザーク", "羅刹王バラシュナ", "バラシュナ", "佐藤和真", "冥骸魔レギルラッゾ＆獣魔ローガスト", "レギルラッゾ", "ローガスト", "ネビル・ロングボトム", "ネビル", "人造人間17号", "17号", "ソウブレイズ", "ゲッコウガ", "マフォクシー", "東山コベニ", "コベニ",
+        "ホウエンのダイゴ", "ツワブキダイゴ", "ダイゴ（ポケットモンスター）", "ユメコ", "モモンガ", "モモンガ（ちいかわ）", "邪蒼鎧デルメゼ", "デルメゼ", "相澤消太", "イレイザーヘッド", "魔神王", "マエル", "まえる", "最高神", "翠将鬼ジェルザーク", "ジェルザーク", "羅刹王バラシュナ", "バラシュナ", "佐藤和真", "冥骸魔レギルラッゾ＆獣魔ローガスト", "レギルラッゾ", "ローガスト", "ネビル・ロングボトム", "ネビル", "人造人間17号", "17号", "人造人間18号", "18号", "アベンガネ", "人造人間16号", "16号", "セルマックス",
+        "ホウエンのダイゴ", "ツワブキダイゴ", "ダイゴ（ポケットモンスター）", "ユメコ", "モモンガ", "モモンガ（ちいかわ）", "邪蒼鎧デルメゼ", "デルメゼ", "相澤消太", "イレイザーヘッド", "魔神王", "マエル", "まえる", "最高神", "翠将鬼ジェルザーク", "ジェルザーク", "羅刹王バラシュナ", "バラシュナ", "佐藤和真", "冥骸魔レギルラッゾ＆獣魔ローガスト", "レギルラッゾ", "ローガスト", "ネビル・ロングボトム", "ネビル", "人造人間17号", "17号", "トルネコ", "ライアン＆ホイミン", "ライアン", "ホイミン", "ヒードラン", "メガヒードラン",
       ]);
       const upgraded = await Promise.all(
         rows.map((r) => (FIXED_UPGRADE_NAMES.has(r.name) ? upgradeToFixed(ctx, r) : r)),
