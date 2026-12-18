@@ -12447,3 +12447,17 @@ body {
 ::grammar-error {
   text-decoration: none;
 }
+
+/* nda-polish-select-option-v1 (2026-12-18): PCでセレクト
+   （並び替え等）を開くと、ドロップダウンの一覧だけ
+   ブラウザ標準の暗い色で出て羊皮紙＋金の画面から浮く。
+   一覧の地と文字だけ羊皮紙色に揃える。寸法・配置は
+   変えない。末尾固定。 */
+select option {
+  background-color: #fdf3d8;
+  color: #4a3200;
+}
+select option:checked {
+  background-color: #f3d98b;
+  color: #4a3200;
+}
