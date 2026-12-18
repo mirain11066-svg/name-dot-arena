@@ -20,10 +20,12 @@ ARDYN_NAMES, BARBARACLE2026_NAMES, MARSHADOW2026_NAMES, PHEROMOSA2026_NAMES, MER
 import { fixed20261219bCard } from "./fixed-20261219b";
 import { fixed20261219cCard } from "./fixed-20261219c"; // nda-all-20261219c
 import { fixed20261219dCard } from "./fixed-20261219d"; // nda-gonsan-v1
+import { fixed20261219eCard } from "./fixed-20261219e"; // nda-all-20261219e
 import { kamenRiderCard } from "./kamen-rider";
 import { sentaiCard } from "./sentai";
 import { precureCard } from "./precure";
 export function recentFixedCard(name) {
+  const fe = fixed20261219eCard(name); if (fe) return fe; // nda-all-20261219e exact specs first (並行ゴンさん仮仕様より指定仕様優先)
   const fd = fixed20261219dCard(name); if (fd) return fd; // nda-gonsan-v1
   const fc = fixed20261219cCard(name); if (fc) return fc; // nda-all-20261219c exact specs first
   const fb = fixed20261219bCard(name); if (fb) return fb; // nda-all-20261219b exact specs first

@@ -85,6 +85,15 @@ export function canonicalNameFor(rawName) {
     return "USAピョン（ベイダーモード）";
   if (["USAピョン（エンペラーモード）", "エンペラーモードのUSAピョン", "うさぴょん（えんぺらーもーど）"].includes(name))
     return "USAピョン（エンペラーモード）";
+  // nda-all-20261219e
+  if (["ダークライ","だーくらい","Darkrai"].includes(name)) return "ダークライ";
+  if (["ミミッキュ","みみっきゅ","Mimikyu"].includes(name)) return "ミミッキュ";
+  if (["ミミッキュ（ばれたすがた）","ばれたすがたのミミッキュ"].includes(name)) return "ミミッキュ（ばれたすがた）";
+  if (["ゴン＝フリークス","ゴンフリークス","ゴン（HUNTER×HUNTER）"].includes(name)) return "ゴン＝フリークス";
+  if (["ゴンさん","ごんさん"].includes(name)) return "ゴンさん";
+  if (["レイザー","れいざー","レイザー（HUNTER×HUNTER）","HUNTER×HUNTERのレイザー"].includes(name)) return "レイザー";
+  if (["ウボォーギン","ウボォー","うぼぉーぎん","うぼぉー","ウヴォーギン"].includes(name)) return "ウヴォーギン";
+  if (["マスキッパ","ますきっぱ","Carnivine"].includes(name)) return "マスキッパ";
   if (name === "エンペラーチップ")
     return "エンペラーチップ";
   if (name === "進化の秘法" || name === "しんかのひほう")

@@ -6688,7 +6688,12 @@ function remapHpForBalance(card) {
   if (species === "kurapika-emperor") return { ...card, hp: 980 };
   if (species === "uvogin2026") return { ...card, hp: 1050 };
   if (species === "gonsan2026") return { ...card, hp: 1100 }; // nda-gonsan-v1
-  if (species === "razor2026") return { ...card, hp: 1020 }; // nda-razor-v1
+  // nda-all-20261219e exact HP
+  if (species === "darkrai") return { ...card, hp: 920 };
+  if (species === "mimikyu" || species === "mimikyu-busted") return { ...card, hp: 880 };
+  if (species === "gon") return { ...card, hp: 900 };
+  if (species === "gon-san") return { ...card, hp: 1080 };
+  if (species === "razor2026") return { ...card, hp: 960 };
   if (species === "hagoromo")
     return { ...card, hp: 1080 }; // nda-hagoromo-photo-v1
   if (species === "floette")
