@@ -12345,3 +12345,18 @@ body {
 img, canvas, video {
   forced-color-adjust: none;
 }
+
+/* nda-polish-reduced-data-v1 (2026-12-18): データセーバー
+   （通信量節約）設定の端末では、半透明パネルの背景ぼかしが
+   スマホGPUを食って重さ・発熱につながることがある。その
+   設定のときだけぼかしを止め、なめらかスクロールも即時に
+   して、見た目の寸法は変えず軽くする。末尾固定。 */
+@media (prefers-reduced-data: reduce) {
+  *, *::before, *::after {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  html {
+    scroll-behavior: auto !important;
+  }
+}
