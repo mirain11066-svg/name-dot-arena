@@ -71,10 +71,14 @@ if (ndaBuild) {
     window.clearTimeout(reloadTimer);
     reloadTimer = window.setTimeout(() => {
       if (!pendingBuild) return;
-      // nda-auto-update-v3: 90s pending forces reload even if
-      // the player keeps touching (postpone must not starve it).
-      const forced = pendingSince > 0 && Date.now() - pendingSince > 30000;
-      if (inBattle() || (!forced && Date.now() < postponeUntil) || document.visibilityState !== "visible") {
+      // nda-auto-update-v7 (2026-12-18): 90s pending forces reload
+      // even if the player keeps touching, and even on screens
+      // without the bottom nav (inBattle() also matches name
+      // entry / tutorial / other nav-less screens, which starved
+      // the update forever: "毎回入ってない"). The banner has
+      // warned for 90s by then; tap updates immediately.
+      const forced = pendingSince > 0 && Date.now() - pendingSince > 90000;
+      if ((!forced && inBattle()) || (!forced && Date.now() < postponeUntil) || document.visibilityState !== "visible") {
         scheduleReload();
         return;
       }
