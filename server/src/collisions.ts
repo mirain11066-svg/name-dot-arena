@@ -9,6 +9,8 @@
 export const SUMMON_NAME_COLLISIONS: Record<string, { name: string; work: string }[]> = {
   // ムク: ポケモン側とドラえもん側から選べる (2026-12-18)。
   "ムク": [{ name: "ムク", work: "ポケットモンスター LEGENDS Z-A" }, { name: "ムク（ドラえもん）", work: "ドラえもん" }],
+  "バーバラ": [{ name: "バーバラ（ドラゴンクエストVI）", work: "ドラゴンクエストVI" }, { name: "バーバラ（シャドーハウス）", work: "シャドーハウス" }, { name: "バーバラ（約ネバ）", work: "約束のネバーランド" }],
+  "ばーばら": [{ name: "バーバラ（ドラゴンクエストVI）", work: "ドラゴンクエストVI" }, { name: "バーバラ（シャドーハウス）", work: "シャドーハウス" }, { name: "バーバラ（約ネバ）", work: "約束のネバーランド" }],
   "むく": [{ name: "ムク", work: "ポケットモンスター LEGENDS Z-A" }, { name: "ムク（ドラえもん）", work: "ドラえもん" }],
   "ヤマト": [{ name: "ヤマト（NARUTO）", work: "NARUTO" }, { name: "ヤマト（ONE PIECE）", work: "ONE PIECE" }],
   "やまと": [{ name: "ヤマト（NARUTO）", work: "NARUTO" }, { name: "ヤマト（ONE PIECE）", work: "ONE PIECE" }],

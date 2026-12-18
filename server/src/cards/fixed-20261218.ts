@@ -1146,3 +1146,169 @@ export function terry2026Card(name: string): GeneratedCard {
     scene: { bgTop: "#2a5a9a", bgBottom: "#7ab85a", pattern: "rays", effect: "motes", effectColor: "#ffe98a" },
   });
 }
+
+// バーバラカルベローナの魔法使い、ファイア・
+// サイコ、HP860・こうげき36・すばやさ40 (player spec
+// 2026-12-18, ドラゴンクエストVI)。高い魔力: わざの
+// 与ダメ10%アップ (rikyuDamageMult)。ベギラマ120遠全
+// ファイア30%やけどCT1、マダンテ150遠全ファイア・
+// 使用後自身こうげき1段階低下CT3。シャドーハウス／
+// 約束のネバーランドのバーバラとは召喚候補で区別。
+export const BARBARA2026_NAMES = ["バーバラ", "ばーばら", "バーバラ（ドラゴンクエストVI）", "Barbara (Dragon Quest VI)"];
+export function barbara2026Card(name: string): GeneratedCard {
+return fixed20261218("バーバラ", {
+epithet: "カルベローナの魔法使い", classId: "mage",
+elementId: "flame", subElementId: "psycho",
+hp: 860, atk: 36, def: 30, spd: 40,
+form: "humanoid", species: "barbara2026",
+skin: "#ffe0d0", hair: "#c97a3a", primary: "#2a7ac9",
+secondary: "#d92b3a", accent: "#9a5cf0",
+s1: ["ベギラマ", 120, "flame"],
+d1: "炎の渦で遠距離から相手全員を攻撃する。命中した相手に30%の確率でやけどを付与する。使った後は1ターン使えない。",
+s2: ["マダンテ", 150, "flame"],
+d2: "魔力の全てを爆発させ、遠距離から相手全員を攻撃する。使った後、自身のこうげきが1段階低下する。使った後は3ターン使えない。",
+ab: ["高い魔力（たかいまりょく）", "わざで与えるダメージが10%アップする。"],
+scene: { bgTop: "#3a3f5a", bgBottom: "#141824", pattern: "rays", effect: "embers", effectColor: "#ff9a3c"},
+});
+}
+// 猫猫後宮の薬師、リーフ・クリーピー、HP880・
+// こうげき33・すばやさ38 (player spec 2026-12-18,
+// 薬屋のひとりごと)。毒耐性: 毒を受けず、状態異常は
+// ターン終了時に解除。毒薬240遠単クリーピー30%毒、
+// 薬の調合220単体回復・回復量=威力・状態異常1つ解除
+// CT1。旧猫猫 (kusuriya.ts) より先に解決。
+export const MAOMAO2026_NAMES = ["猫猫", "マオマオ", "まおまお", "Maomao"];
+export function maomao2026Card(name: string): GeneratedCard {
+return fixed20261218("猫猫", {
+epithet: "後宮の薬師", classId: "mage",
+elementId: "leaf", subElementId: "creepy",
+hp: 880, atk: 33, def: 28, spd: 38,
+form: "humanoid", species: "maomao2026",
+skin: "#ffe0d0", hair: "#1e4a3a", primary: "#5aa86e",
+secondary: "#7a2a4a", accent: "#f4c92f",
+s1: ["毒薬（どくやく）", 240, "creepy"],
+d1: "調合した毒薬で遠距離から相手1体を攻撃する。命中した相手に30%の確率で毒を付与する。",
+s2: ["薬の調合（くすりのちょうごう）", 220, "leaf"],
+d2: "味方1体のHPを220回復する。状態異常も1つ解除する。使った後は1ターン使えない。",
+ab: ["毒耐性（どくたいせい）", "毒状態にならない。状態異常を受けた時、ターン終了時に解除される。"],
+scene: { bgTop: "#bfe3c8", bgBottom: "#5a8a5e", pattern: "motes", effect: "leaves", effectColor: "#8ad28a"},
+});
+}
+// 壬氏後宮の管理人、ラブリー・ホーリー、HP900・
+// こうげき35・すばやさ40 (player spec 2026-12-18,
+// 薬屋のひとりごと)。絶世の美貌: 攻撃を受けた時30%で
+// 相手が興奮。剣術240近単メタル30%すばやさ1段階低下、
+// 月の君-遠全ホーリー・相手全体こうげき1段階低下CT2。
+// 旧壬氏 (kusuriya.ts) より先に解決。
+export const JINSHI2026_NAMES = ["壬氏", "ジンシ", "じんし", "Jinshi"];
+export function jinshi2026Card(name: string): GeneratedCard {
+return fixed20261218("壬氏", {
+epithet: "後宮の管理人", classId: "hero",
+elementId: "lovely", subElementId: "light",
+hp: 900, atk: 35, def: 30, spd: 40,
+form: "humanoid", species: "jinshi2026",
+skin: "#ffe8e0", hair: "#4a2a6e", primary: "#2a2f6e",
+secondary: "#f4c92f", accent: "#ffd7ec",
+s1: ["剣術（けんじゅつ）", 240, "metal"],
+d1: "剣で近距離から相手1体を攻撃する。命中した相手のすばやさを30%の確率で1段階低下させる。",
+s2: ["月の君（つきのきみ）", 0, "light"],
+d2: "月の君の威光で相手全体のこうげきを1段階低下させる。使った後は2ターン使えない。",
+ab: ["絶世の美貌（ぜっせいのびぼう）", "攻撃を受けた時、30%の確率で攻撃した相手が興奮状態になる。"],
+scene: { bgTop: "#2a2f6e", bgBottom: "#141824", pattern: "motes", effect: "sparkles", effectColor: "#ffe98a"},
+});
+}
+// ピサロ魔族の王、ダークネス・ホーリー、
+// HP1000・こうげき44・すばやさ40 (player spec
+// 2026-12-18, ドラゴンクエストIV)。アイテム進化の秘法
+// 使用時デスピサロへ進化 (プレビュー切替あり)。
+// 魔族の王: 被ダメ15%軽減。イオナズン140遠全ホーリー
+// 30%すくみCT2、ベホマラー180全体回復・回復量=威力
+// CT2。旧ピサロ (dragonquest.ts) より先に解決。
+export const PISARO2026_NAMES = ["ピサロ", "ぴさろ", "Psaro"];
+export function pisaro2026Card(name: string): GeneratedCard {
+return fixed20261218("ピサロ", {
+epithet: "魔族の王", classId: "swordsman",
+elementId: "dark", subElementId: "light",
+hp: 1000, atk: 44, def: 36, spd: 40,
+form: "humanoid", species: "pisaro2026",
+skin: "#ffe0d0", hair: "#d8dce8", primary: "#2a2f4a",
+secondary: "#d92b3a", accent: "#f4c92f",
+s1: ["イオナズン", 140, "light"],
+d1: "爆発の呪文で遠距離から相手全員を攻撃する。命中した相手に30%の確率ですくみを付与する。使った後は2ターン使えない。",
+s2: ["ベホマラー", 180, "light"],
+d2: "味方全体のHPを180回復する。使った後は2ターン使えない。",
+ab: ["魔族の王（まぞくのおう）", "受けるダメージが15%軽減される。アイテム「進化の秘法」を使うとデスピサロに進化する。"],
+scene: { bgTop: "#1a1a3a", bgBottom: "#0d0d24", pattern: "rays", effect: "motes", effectColor: "#b39ddb"},
+});
+}
+// デスピサロ進化した魔族の王、ダークネス・
+// ドラゴン、HPは変身前の残りを引き継ぎ・こうげき48・
+// すばやさ38 (player spec 2026-12-18)。進化の秘法:
+// ターン終了時最大HP5%回復、HP50%以下で与ダメ20%
+// アップ。魔族の爪280近単ダークネス・能力上昇解除
+// CT1、かがやくいき150遠全アイス30%凍結CT3。
+export const DESPISARO2026_NAMES = ["デスピサロ", "ですぴさろ", "Death Psaro"];
+export function despisaro2026Card(name: string): GeneratedCard {
+return fixed20261218("デスピサロ", {
+epithet: "進化した魔族の王", classId: "monster",
+elementId: "dark", subElementId: "dragon",
+hp: 1000, atk: 48, def: 38, spd: 38,
+form: "beast", species: "despisaro2026",
+skin: "#3a9a3a", hair: "#2a6e2a", primary: "#3a9a3a",
+secondary: "#1e4a1e", accent: "#d92b3a",
+s1: ["魔族の爪（まぞくのつめ）", 280, "dark"],
+d1: "魔族の爪で近距離から相手1体を攻撃する。相手の能力上昇を解除する。使った後は1ターン使えない。",
+s2: ["かがやくいき", 150, "ice"],
+d2: "輝く息で遠距離から相手全員を攻撃する。命中した相手に30%の確率で凍結を付与する。使った後は3ターン使えない。",
+ab: ["進化の秘法（しんかのひほう）", "ターン終了時、最大HPの5%回復する。HPが50%以下の間、与えるダメージが20%アップする。"],
+scene: { bgTop: "#4a1414", bgBottom: "#1a0808", pattern: "vortex", effect: "embers", effectColor: "#ff6a3c"},
+});
+}
+// ファム・スールお酒の悪魔、ダークネス・
+// ラブリー、HP900・こうげき36・すばやさ40 (player
+// spec 2026-12-18, PUKEY GODDESS SHOT TRICK)。
+// ファムトリック: 3ターンごとに場のルールを変更し、
+// 自身こうげき・すばやさ1段階上昇。悪魔のお酒240
+// 遠単ダークネス30%興奮、ピューキーキス-近単
+// ラブリー・拘束+興奮CT2。
+export const FAMSUL_NAMES = ["ファム・スール", "ふぁむ・すーる", "ファムスール", "Fam Sul"];
+export function famsulCard(name: string): GeneratedCard {
+return fixed20261218("ファム・スール", {
+epithet: "お酒の悪魔", classId: "mage",
+elementId: "dark", subElementId: "lovely",
+hp: 900, atk: 36, def: 30, spd: 40,
+form: "humanoid", species: "famsul",
+skin: "#ffe0e8", hair: "#f2a0c0", primary: "#2a2a3a",
+secondary: "#f2a0c0", accent: "#ff5a8a",
+s1: ["悪魔のお酒（あくまのおさけ）", 240, "dark"],
+d1: "悪魔のお酒で遠距離から相手1体を攻撃する。命中した相手に30%の確率で興奮を付与する。",
+s2: ["ピューキーキス", 0, "lovely"],
+d2: "近距離の相手1体にキスをし、拘束と興奮状態にする。使った後は2ターン使えない。",
+ab: ["ファムトリック", "3ターンごとに場のルールを変更し、自身のこうげきとすばやさが1段階上昇する。"],
+scene: { bgTop: "#3a1a3a", bgBottom: "#180818", pattern: "motes", effect: "sparkles", effectColor: "#ff9ac0"},
+});
+}
+// 加藤純一インターネットヒーロー、ノーン・
+// ブレイブ、HP960・こうげき40・すばやさ42 (player
+// spec 2026-12-18)。インターネットヒーロー: 命中時
+// 30%で味方全体こうげき+1段階。マシンガントーク
+// 240遠単ノーン30%幻、とてつもない大声120遠全
+// ノーン30%すくみCT2。旧加藤純一 (zelda-2.ts) より
+// 先に解決。絵は写真参考の生成ドット絵・配信部屋。
+export const KATOJUN2026_NAMES = ["加藤純一", "かとうじゅんいち", "うんこちゃん", "Kato Junichi"];
+export function katojun2026Card(name: string): GeneratedCard {
+return fixed20261218("加藤純一", {
+epithet: "インターネットヒーロー", classId: "hero",
+elementId: "normal", subElementId: "brave",
+hp: 960, atk: 40, def: 34, spd: 42,
+form: "humanoid", species: "katojun2026",
+skin: "#ffe0d0", hair: "#1a1a22", primary: "#f2f2f2",
+secondary: "#3a3f4a", accent: "#f4c92f",
+s1: ["マシンガントーク", 240, "normal"],
+d1: "止まらないトークで遠距離から相手1体を攻撃する。命中した相手に30%の確率で幻を付与する。",
+s2: ["とてつもない大声（とてつもないおおごえ）", 120, "normal"],
+d2: "とてつもない大声で遠距離から相手全員を攻撃する。命中した相手に30%の確率ですくみを付与する。使った後は2ターン使えない。",
+ab: ["インターネットヒーロー", "攻撃が命中した時、30%の確率で味方全体のこうげきが1段階上昇する。"],
+scene: { bgTop: "#5a3a2a", bgBottom: "#2a1a12", pattern: "motes", effect: "sparkles", effectColor: "#ffe98a"},
+});
+}

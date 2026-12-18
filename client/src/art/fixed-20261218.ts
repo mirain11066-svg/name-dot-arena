@@ -56,6 +56,14 @@ import chamoroArt from "../assets/chamoro-art.webp";
 import terry2026Art from "../assets/terry2026-art.webp";
 import hassan2026Art from "../assets/hassan2026-art.webp";
 import mireyu2026Art from "../assets/mireyu2026-art.webp";
+import barbara2026Art from "../assets/barbara2026-art.webp";
+import maomao2026Art from "../assets/maomao2026-art.webp";
+import jinshi2026Art from "../assets/jinshi2026-art.webp";
+import helectrode2026Art from "../assets/helectrode-art.webp";
+import pisaro2026Art from "../assets/pisaro2026-art.webp";
+import despisaro2026Art from "../assets/despisaro2026-art.webp";
+import famsulArt from "../assets/famsul-art.webp";
+import katojun2026Art from "../assets/katojun2026-art.webp";
 
 export const ART: Record<string, { src: string; objectPosition: string }> = {
   hydreigon: { src: hydreigonArt, objectPosition: "50% 50%" },
@@ -111,4 +119,12 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   terry2026: { src: terry2026Art, objectPosition: "50% 50%" },
   hassan2026: { src: hassan2026Art, objectPosition: "50% 50%" },
   mireyu2026: { src: mireyu2026Art, objectPosition: "50% 50%" },
+  barbara2026: { src: barbara2026Art, objectPosition: "50% 50%" },
+  maomao2026: { src: maomao2026Art, objectPosition: "50% 50%" },
+  jinshi2026: { src: jinshi2026Art, objectPosition: "50% 50%" },
+  helectrode: { src: helectrode2026Art, objectPosition: "50% 50%" },
+  pisaro2026: { src: pisaro2026Art, objectPosition: "50% 50%" },
+  despisaro2026: { src: despisaro2026Art, objectPosition: "50% 50%" },
+  famsul: { src: famsulArt, objectPosition: "50% 50%" },
+  katojun2026: { src: katojun2026Art, objectPosition: "50% 50%" },
 };

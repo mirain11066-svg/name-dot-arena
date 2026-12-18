@@ -97,9 +97,11 @@ import legendplateArt from "../assets/legendplate-art.webp";
 import evioliteArt from "../assets/eviolite-art.webp";
 import focussashArt from "../assets/focussash-art.webp";
 import lizardniteyArt from "../assets/lizardnitey-art.webp";
+import shinkaNoHihouArt from "../assets/shinka-no-hihou-art.webp";
 
 export const ART: Record<string, { src: string; objectPosition: string }> = {
   "いでんしのくさび": { src: dnasplicersArt, objectPosition: "50% 50%" },
+  "進化の秘法": { src: shinkaNoHihouArt, objectPosition: "50% 50%" },
   "リザードナイトX": { src: lizardnitexArt, objectPosition: "50% 50%" },
   "カメックスナイト": { src: blastoisiniteArt, objectPosition: "50% 50%" },
   "フシギバナイト": { src: venusauriteArt, objectPosition: "50% 50%" },

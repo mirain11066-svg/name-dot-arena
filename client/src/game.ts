@@ -589,6 +589,7 @@ export function isHealSkill(skillName: string): boolean {
     skillName === "ホイミ" ||
     // ドラゴンクエスト batch 11: ベホイミスライム's ベホイミ.
     skillName === "ベホイミ" ||
+    skillName === "薬の調合（くすりのちょうごう）" ||
     // ゼルダの伝説 batch 2 heals whose names carry no heal keyword.
     skillName === "かもめの歌声" ||
     skillName === "ソニアの祈り" ||
@@ -6454,6 +6455,15 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "leopardo" && skillName === "翼刃の豪雨（よくじんのごうう）") return 2;
   if (species === "chamoro") return 1;
   if (species === "terry2026" && skillName === "らいめいのけん") return 2;
+  if (species === "barbara2026" && skillName === "ベギラマ") return 1;
+  if (species === "barbara2026" && skillName === "マダンテ") return 3;
+  if (species === "maomao2026" && skillName === "薬の調合（くすりのちょうごう）") return 1;
+  if (species === "jinshi2026" && skillName === "月の君（つきのきみ）") return 2;
+  if (species === "pisaro2026") return 2;
+  if (species === "despisaro2026" && skillName === "魔族の爪（まぞくのつめ）") return 1;
+  if (species === "despisaro2026" && skillName === "かがやくいき") return 3;
+  if (species === "famsul" && skillName === "ピューキーキス") return 2;
+  if (species === "katojun2026" && skillName === "とてつもない大声（とてつもないおおごえ）") return 2;
   if (species === "hassan2026" && skillName === "せいけんづき") return 1;
   if (species === "mireyu2026" && skillName === "ベホイミ") return 1;
   if (species === "mireyu2026" && skillName === "スクルト") return 2;
@@ -6589,6 +6599,13 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "chamoro" && skillName === "バギマ") return "遠";
   if (species === "terry2026" && skillName === "はやぶさぎり") return "近";
   if (species === "terry2026" && skillName === "らいめいのけん") return "遠";
+  if (species === "barbara2026" || species === "maomao2026" || species === "pisaro2026" || species === "katojun2026") return "遠";
+  if (species === "jinshi2026" && skillName === "剣術（けんじゅつ）") return "近";
+  if (species === "jinshi2026") return "遠";
+  if (species === "despisaro2026" && skillName === "魔族の爪（まぞくのつめ）") return "近";
+  if (species === "despisaro2026") return "遠";
+  if (species === "famsul" && skillName === "ピューキーキス") return "近";
+  if (species === "famsul") return "遠";
   if (species === "hassan2026") return "近";
   if (species === "mireyu2026") return "遠";
   if (species === "biscuit2026" || species === "biscuit-true") return "近";
@@ -9363,6 +9380,16 @@ export function skillScopeMarkFor(skillName: string, species?: string): "単" | 
   if (species === "chamoro" && skillName === "バギマ") return "全";
   if (species === "terry2026" && skillName === "らいめいのけん") return "全";
   if (species === "terry2026") return "単";
+  if (species === "barbara2026") return "全";
+  if (species === "maomao2026") return "単";
+  if (species === "jinshi2026" && skillName === "月の君（つきのきみ）") return "全";
+  if (species === "jinshi2026") return "単";
+  if (species === "pisaro2026") return "全";
+  if (species === "despisaro2026" && skillName === "かがやくいき") return "全";
+  if (species === "despisaro2026") return "単";
+  if (species === "famsul") return "単";
+  if (species === "katojun2026" && skillName === "とてつもない大声（とてつもないおおごえ）") return "全";
+  if (species === "katojun2026") return "単";
   if (species === "chamoro") return "単";
   if (species === "lucci" || species === "lucci-awakened" || species === "dhoulmagus" || species === "dhoulmagus-bird") return "単";
   if (species === "jahagaros" || species === "retis") return "単";
@@ -10599,6 +10626,38 @@ export function dhoulmagusBirdForm(f: Fighter): Fighter {
     abilityName: "魔鳥の翼（まちょうのつばさ）",
     abilityDesc: "グラウンドの攻撃を受けない。攻撃を受けた時、30%の確率で回避する。",
     appearance: { ...f.appearance, species: "dhoulmagus-bird" },
+  };
+}
+
+// デスピサロ (player spec 2026-12-18): アイテム
+// 進化の秘法でピサロから進化、HPは変身前の残りを
+// 引き継ぎ。進化した魔族の王、ダークネス・ドラゴン、
+// こうげき48・すばやさ38。進化の秘法: ターン終了時
+// 最大HP5%回復・HP50%以下与ダメ20%アップ
+// (battle.tsx)。魔族の爪280近単・能力上昇解除CT1、
+// かがやくいき150遠全アイス30%凍結CT3。
+export function despisaroForm(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "デスピサロ",
+    epithet: "進化した魔族の王",
+    elementId: "dark",
+    subElementId: "dragon",
+    hp: f.hp,
+    atk: 48,
+    spd: 38,
+    skill1Name: "魔族の爪（まぞくのつめ）",
+    skill1Power: 280,
+    skill1Desc: "魔族の爪で近距離から相手1体を攻撃する。相手の能力上昇を解除する。使った後は1ターン使えない。",
+    skill1Element: "dark",
+    skill2Name: "かがやくいき",
+    skill2Power: 150,
+    skill2Desc: "輝く息で遠距離から相手全員を攻撃する。命中した相手に30%の確率で凍結を付与する。使った後は3ターン使えない。",
+    skill2Element: "ice",
+    abilityName: "進化の秘法（しんかのひほう）",
+    abilityDesc: "ターン終了時、最大HPの5%回復する。HPが50%以下の間、与えるダメージが20%アップする。",
+    appearance: { ...f.appearance, species: "despisaro2026" },
   };
 }
 
@@ -12347,6 +12406,17 @@ export const DNA_SPLICERS: ItemEffectDef = {
   cpuEpithet: "合体の鍵",
 };
 
+// 進化の秘法 (player spec 2026-12-18): ピサロに使うと
+// デスピサロに進化する固定アイテム。HPは変身前の
+// 残りを引き継ぐ (battle.tsx applyItemEffect)。
+export const SHINKA_NO_HIHOU: ItemEffectDef = {
+  kind: "shinkaNoHihou",
+  label: "進化",
+  desc: "ピサロに使うと、デスピサロに進化する。HPは変身前の残りを引き継ぐ。",
+  cpuName: "進化の秘法",
+  cpuEpithet: "魔族の王の秘法",
+};
+
 // Pokémon that can still evolve (mega evolution does not
 // count): the only legal targets for しんかのきせき.
 export const EVIOLITE_SPECIES: ReadonlySet<string> = new Set(
@@ -12464,6 +12534,7 @@ export function itemEffectFor(cardName: string): ItemEffectDef {
   if (cardName.includes("ダイキノコ")) return DAI_KINOKO;
   if (cardName.includes("レジェンドプレート")) return LEGEND_PLATE;
   if (cardName.includes("いでんしのくさび")) return DNA_SPLICERS;
+  if (cardName.includes("進化の秘法")) return SHINKA_NO_HIHOU;
   if (cardName.includes("しんかのきせき")) return EVIOLITE;
   if (cardName.includes("きあいのタスキ")) return FOCUS_SASH;
   let h = 2166136261 >>> 0;
