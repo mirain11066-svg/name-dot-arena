@@ -1122,3 +1122,27 @@ export function chamoroCard(name: string): GeneratedCard {
     scene: { bgTop: "#1a2a5a", bgBottom: "#0d1430", pattern: "rays", effect: "motes", effectColor: "#ffe98a" },
   });
 }
+
+// テリー【SSR】バトルマスター、ブレイブ・ウィンド、
+// HP970・こうげき43・すばやさ46 (player spec
+// 2026-12-18)。バトルマスター: 攻撃命中時30%で
+// 自身すばやさ1段階上昇。はやぶさぎり130×2近単
+// ブレイブ10%すくみ、らいめいのけん140遠全エレキ
+// 30%麻痺CT2。旧テリー (dragonquest.ts) より先に解決。
+export const TERRY2026_NAMES = ["テリー", "てりー", "Terry"];
+export function terry2026Card(name: string): GeneratedCard {
+  return fixed20261218("テリー", {
+    epithet: "バトルマスター", classId: "hero",
+    elementId: "brave", subElementId: "wind",
+    hp: 970, atk: 43, def: 34, spd: 46,
+    form: "humanoid", species: "terry2026",
+    skin: "#ffe0d0", hair: "#e8e8f0", primary: "#1a9ab8",
+    secondary: "#8a5a34", accent: "#f4c92f",
+    s1: ["はやぶさぎり", 130, "brave"],
+    d1: "素早い斬撃を近距離から相手1体に2回放つ。命中した相手に10%の確率ですくみを付与する。",
+    s2: ["らいめいのけん", 140, "thunder"],
+    d2: "雷をまとった剣で遠距離から相手全員を攻撃する。命中した相手に30%の確率で麻痺を付与する。使った後は2ターン使えない。",
+    ab: ["バトルマスター", "攻撃が命中した時、30%の確率で自身のすばやさが1段階上昇する。"],
+    scene: { bgTop: "#2a5a9a", bgBottom: "#7ab85a", pattern: "rays", effect: "motes", effectColor: "#ffe98a" },
+  });
+}

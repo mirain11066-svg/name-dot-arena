@@ -53,6 +53,7 @@ import dhoulmagus2026Art from "../assets/dhoulmagus2026-art.webp";
 import dhoulmagusBirdArt from "../assets/dhoulmagus-bird-art.webp";
 import leopardo2026Art from "../assets/leopardo2026-art.webp";
 import chamoroArt from "../assets/chamoro-art.webp";
+import terry2026Art from "../assets/terry2026-art.webp";
 import hassan2026Art from "../assets/hassan2026-art.webp";
 import mireyu2026Art from "../assets/mireyu2026-art.webp";
 
@@ -107,6 +108,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   "dhoulmagus-bird": { src: dhoulmagusBirdArt, objectPosition: "50% 50%" },
   leopardo: { src: leopardo2026Art, objectPosition: "50% 50%" },
   chamoro: { src: chamoroArt, objectPosition: "50% 50%" },
+  terry2026: { src: terry2026Art, objectPosition: "50% 50%" },
   hassan2026: { src: hassan2026Art, objectPosition: "50% 50%" },
   mireyu2026: { src: mireyu2026Art, objectPosition: "50% 50%" },
 };

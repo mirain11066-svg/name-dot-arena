@@ -1669,6 +1669,7 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   if (species === "dhoulmagus" || species === "dhoulmagus-bird") return "ultra"; // SSR (player spec 2026-12-18)
   if (species === "leopardo") return "ultra"; // SSR (player spec 2026-12-18)
   if (species === "chamoro") return "sr"; // SR (player spec 2026-12-18)
+  if (species === "terry2026") return "ultra"; // SSR (player spec 2026-12-18)
   if (species === "hassan2026" || species === "mireyu2026") return "sr"; // SR (player spec 2026-12-18)
   if (species === "biscuit2026" || species === "biscuit-true") return "sr"; // SR (player spec 2026-12-18)
   if (species === "morau") return "ultra"; // SSR (player spec 2026-12-18)
