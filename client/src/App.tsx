@@ -1600,7 +1600,10 @@ function SummonView({
     const machineEl = tierEl.parentElement as HTMLElement | null;
     const mr = machineEl?.getBoundingClientRect() ?? sr;
     const slotLeft = mr.left + mr.width / 2;
-    const slotTop = mr.top + mr.height * (target === "monster" ? 0.478 : 0.938);
+    // nda-ticket-mouth-v6: 口は写真IMG_9108の「ココ」2箇所。
+    // 機体絵(508x1280)実測: モンスター口37.6%・アイテム口77.2%
+    // (各ダイヤルのすぐ上)。旧47.8/93.8%はダイヤル下で下入りだった。
+    const slotTop = mr.top + mr.height * (target === "monster" ? 0.376 : 0.772);
     setTicketCut({
       kind: target,
       label: name.trim(),
@@ -1716,16 +1719,6 @@ function SummonView({
   const energyEmpty = energyLoaded && summonEnergy <= 0;
   // アイテムガチャは常時解放 (player request 2026-12-15).
 
-  const particles = useMemo(
-    () =>
-      Array.from({ length: 16 }, (_, i) => ({
-        id: i,
-        left: 8 + Math.random() * 84,
-        delay: Math.random() * 0.7,
-        size: 3 + Math.random() * 4,
-      })),
-    [summoned?.card.id],
-  );
 
   // Illustration-first reveal (player, 2026-12-15): the card
   // is output only after its real illustration has been
@@ -2097,72 +2090,21 @@ function SummonView({
             </button>
           </div>
           {(phase === "charge" || phase === "materialize") && (
-            <div className="gacha-cinema" aria-hidden="true">
-              {/* nda-gacha-cinema-veil-v1: 演出中だけ背景を暗く
-                  落とす幕。黒背景のプリズム/金バースト絵は
-                  mix-blend screen なので、明るい城下町の上
-                  だと白飛びして消える。幕の上で光らせる。
-                  LRが最長・UR次点 (prism/burstと同順)。 */}
-              <span className={`gacha-cinema-veil${summoned?.card.rarity === "splr" ? " gacha-cinema-veil--lr" : summoned?.card.rarity === "legend" ? " gacha-cinema-veil--ur" : ""}`} aria-hidden="true" />
-              {["#f06292", "#38bdf8", "#ffd76a", "#3ecf5a", "#9a5cf0", "#ff8a5c"].map((c, i) => (
-                <span
-                  key={`capsule-${c}`}
-                  className="gacha-capsule"
-                  style={{ ["--cap" as string]: c, animationDelay: `${0.55 + i * 0.13}s`, left: `${42 + (i % 3) * 8}%` } as CSSProperties}
-                />
-              ))}
-              <span className="gacha-ticket-fly font-dot">{(summoned?.card.name ?? name.trim()) || "？"}</span>
-              <span className="gacha-name-orb font-dot">{(summoned?.card.name ?? name.trim()) || "？"}</span>
-              <span className="gacha-gear gacha-gear--a" aria-hidden="true" />
-              <span className="gacha-gear gacha-gear--b" aria-hidden="true" />
-              <span className={`gacha-prism-gate${summoned?.card.rarity === "splr" ? " gacha-prism-gate--lr" : summoned?.card.rarity === "legend" ? " gacha-prism-gate--ur" : ""}`} aria-hidden="true" />
-              <span className={`gacha-gold-burst${summoned?.card.rarity === "splr" ? " gacha-gold-burst--lr" : summoned?.card.rarity === "legend" || summoned?.card.rarity === "ultra" ? " gacha-gold-burst--high" : ""}`} aria-hidden="true" />
-              {/* nda-gacha-rainbow-upgrade-v3: 生成素材の虹龍門+
-                  虹スターバースト輪。LR最大・最長、UR次点、
-                  SSR以下は輪だけ控えめ。暗幕の上でscreen合成。 */}
-              <span className={`gacha-rainbow-starburst${summoned?.card.rarity === "splr" ? " gacha-rainbow-starburst--lr" : summoned?.card.rarity === "legend" ? " gacha-rainbow-starburst--ur" : summoned?.card.rarity === "ultra" ? " gacha-rainbow-starburst--ssr" : ""}`} aria-hidden="true" />
-              {(summoned?.card.rarity === "splr" || summoned?.card.rarity === "legend") && (
-                <span className={`gacha-dragon-gate${summoned?.card.rarity === "splr" ? " gacha-dragon-gate--lr" : " gacha-dragon-gate--ur"}`} aria-hidden="true" />
-              )}
-              <span className="gacha-starburst" aria-hidden="true" />
-              <span className="gacha-rainbow-ring" aria-hidden="true" />
-              <span className="gacha-slot-glow" />
-              <span className="gacha-dial-ring" />
-              <span className="gacha-flash" />
-              <span className="gacha-shockwave" />
-              <span className="gacha-shockwave gacha-shockwave--late" />
-              <span className="gacha-comet" />
-              <span className="gacha-pillar" />
-              <span className="gacha-eject font-dot">？</span>
-              <span className="gacha-silhouette font-dot">？</span>
-              <span className="gacha-tornado" />
-              <span className="gacha-rays" />
-              {particles.map((p) => (
-                <span
-                  key={p.id}
-                  className="gacha-spark"
-                  style={{
-                    left: `${p.left}%`,
-                    width: p.size + 2,
-                    height: p.size + 2,
-                    animationDelay: `${1.6 + p.delay}s`,
-                  }}
-                />
-              ))}
-              {particles.map((p) => (
-                <span
-                  key={`confetti-${p.id}`}
-                  className="gacha-confetti"
-                  style={{
-                    left: `${p.left}%`,
-                    animationDelay: `${2.9 + p.delay * 0.6}s`,
-                    background: ["#f06292", "#ffd76a", "#3ecf5a", "#38bdf8", "#9a5cf0"][p.id % 5],
-                  }}
-                />
+            <div className="gacha-cinema nda-eject-cinema" aria-hidden="true">
+              {/* nda-eject-v1 (2026-12-19): ダイヤル後の旧演出は全廃。
+                  機体が震える→下の口(排出口)からカードがせり上がる
+                  →中央へ浮いて裏返る→レアリティ表示、だけの一本道。 */}
+              <span className="nda-eject-veil" aria-hidden="true" />
+              <span className="nda-eject-tray-glow" aria-hidden="true" />
+              <span className="nda-eject-rays" aria-hidden="true" />
+              <span className="nda-eject-card font-dot" aria-hidden="true"><i>？</i></span>
+              <span className="nda-eject-flash" aria-hidden="true" />
+              {[0,1,2,3,4,5,6,7].map((i) => (
+                <span key={i} className="nda-eject-spark" aria-hidden="true" style={{ ["--i" as string]: i } as CSSProperties} />
               ))}
               {summoned && (
-                <span className="gacha-rarity-plate" aria-hidden="true">
-                  <RarityBadgeImg rarity={summoned.card.rarity} size={80} style={{ display: "block", margin: "-24px auto" }} />
+                <span className="nda-eject-rarity" aria-hidden="true">
+                  <RarityBadgeImg rarity={summoned.card.rarity} size={84} style={{ display: "block", margin: "-24px auto" }} />
                 </span>
               )}
             </div>
@@ -2313,7 +2255,6 @@ function SummonView({
                 チケット入れへ滑り込む演出。渦・円・閃光なし。
                 機体は通常サイズ・通常位置のまま。 */}
             <div className="nda-ticket-spacer" aria-hidden="true" style={{ height: ticketSpacerH }} />
-            <span className="nda-ticket-slot" aria-hidden="true" style={{ left: ticketCut.slotLeft, top: ticketCut.slotTop }} />
             <div
               className="nda-ticket-insert"
               aria-hidden="true"
