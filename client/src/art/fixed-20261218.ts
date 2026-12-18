@@ -7,7 +7,7 @@ import izunaArt from "../assets/izuna-art.webp";
 import kuboyasuArt from "../assets/kuboyasu-art.webp";
 import escavalierArt from "../assets/escavalier-art.webp";
 import spidopsArt from "../assets/spidops-art.webp";
-import ceruledgeArt from "../assets/ceruledge-art.webp";
+import ceruledgeArt from "../assets/ceruledge2026b-art.webp";
 import belliboltArt from "../assets/bellibolt-art.webp";
 import phinksArt from "../assets/phinks-art.webp";
 import promptoArt from "../assets/prompto-art.webp";
@@ -112,6 +112,20 @@ import barashuna2026Art from "../assets/barashuna2026-art.webp";
 import kazuma2026Art from "../assets/kazuma2026-art.webp";
 import regilrazzo2026Art from "../assets/regilrazzo2026-art.webp";
 import android172026Art from "../assets/android172026-art.webp";
+// 絵だけ差し替え (2026-12-18): 仕様変更なし。旧絵
+// (pokemon-20 / forms / chainsawman) を後勝ちで上書きし、
+// 所持旧カードも新絵になる (FULL_CARD_ART優先)。
+import greninja2026bArt from "../assets/greninja2026b-art.webp";
+import megagreninja2026bArt from "../assets/megagreninja2026b-art.webp";
+import delphox2026bArt from "../assets/delphox2026b-art.webp";
+import csmkobeni2026bArt from "../assets/csmkobeni2026b-art.webp";
+import android182026Art from "../assets/android182026-art.webp";
+import abengane2026Art from "../assets/abengane2026-art.webp";
+import android162026Art from "../assets/android162026-art.webp";
+import cellmax2026Art from "../assets/cellmax2026-art.webp";
+import torneko2026Art from "../assets/torneko2026-art.webp";
+import ryanhoimin2026Art from "../assets/ryanhoimin2026-art.webp";
+import megaheatranArt from "../assets/megaheatran-art.webp";
 
 export const ART: Record<string, { src: string; objectPosition: string }> = {
   hydreigon: { src: hydreigonArt, objectPosition: "50% 50%" },
@@ -234,4 +248,19 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   regilrazzo2026: { src: regilrazzo2026Art, objectPosition: "50% 50%" },
   android172026: { src: android172026Art, objectPosition: "50% 50%" },
   android17: { src: android172026Art, objectPosition: "50% 50%" },
+  greninja: { src: greninja2026bArt, objectPosition: "50% 50%" },
+  megagreninja: { src: megagreninja2026bArt, objectPosition: "50% 50%" },
+  delphox: { src: delphox2026bArt, objectPosition: "50% 50%" },
+  csmkobeni: { src: csmkobeni2026bArt, objectPosition: "50% 50%" },
+  android182026: { src: android182026Art, objectPosition: "50% 50%" },
+  android18: { src: android182026Art, objectPosition: "50% 50%" },
+  abengane2026: { src: abengane2026Art, objectPosition: "50% 50%" },
+  abengane: { src: abengane2026Art, objectPosition: "50% 50%" },
+  android162026: { src: android162026Art, objectPosition: "50% 50%" },
+  android16: { src: android162026Art, objectPosition: "50% 50%" },
+  cellmax2026: { src: cellmax2026Art, objectPosition: "50% 50%" },
+  cellmax: { src: cellmax2026Art, objectPosition: "50% 50%" },
+  torneko2026: { src: torneko2026Art, objectPosition: "50% 50%" },
+  ryanhoimin2026: { src: ryanhoimin2026Art, objectPosition: "50% 50%" },
+  megaheatran: { src: megaheatranArt, objectPosition: "50% 50%" },
 };

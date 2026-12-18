@@ -2014,6 +2014,12 @@ function SummonView({
           </div>
           {(phase === "charge" || phase === "materialize") && (
             <div className="gacha-cinema" aria-hidden="true">
+              {/* nda-gacha-cinema-veil-v1: 演出中だけ背景を暗く
+                  落とす幕。黒背景のプリズム/金バースト絵は
+                  mix-blend screen なので、明るい城下町の上
+                  だと白飛びして消える。幕の上で光らせる。
+                  LRが最長・UR次点 (prism/burstと同順)。 */}
+              <span className={`gacha-cinema-veil${summoned?.card.rarity === "splr" ? " gacha-cinema-veil--lr" : summoned?.card.rarity === "legend" ? " gacha-cinema-veil--ur" : ""}`} aria-hidden="true" />
               {["#f06292", "#38bdf8", "#ffd76a", "#3ecf5a", "#9a5cf0", "#ff8a5c"].map((c, i) => (
                 <span
                   key={`capsule-${c}`}

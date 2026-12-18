@@ -54,6 +54,7 @@ import meteoriteArt from "../assets/meteorite-art.webp";
 import staraptoriteArt from "../assets/staraptorite-art.webp";
 import lopunniteArt from "../assets/lopunnite-art.webp";
 import dragonititeArt from "../assets/dragonitite-art.webp";
+import heatraniteArt from "../assets/heatranite-art.webp";
 import garchompiteArt from "../assets/garchompite-art.webp";
 import garchompitezArt from "../assets/garchompitez-art.webp";
 import lucarioniteArt from "../assets/lucarionite-art.webp";
@@ -154,6 +155,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   "ムクホークナイト": { src: staraptoriteArt, objectPosition: "50% 50%" },
   "ミミロップナイト": { src: lopunniteArt, objectPosition: "50% 50%" },
   "カイリュナイト": { src: dragonititeArt, objectPosition: "50% 50%" },
+  "ヒードラナイト": { src: heatraniteArt, objectPosition: "50% 50%" },
   "ガブリアスナイト": { src: garchompiteArt, objectPosition: "50% 50%" },
   "ガブリアスナイトZ": { src: garchompitezArt, objectPosition: "50% 50%" },
   "ルカリオナイト": { src: lucarioniteArt, objectPosition: "50% 50%" },
