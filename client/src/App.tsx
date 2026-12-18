@@ -2025,6 +2025,8 @@ function SummonView({
               <span className="gacha-name-orb font-dot">{(summoned?.card.name ?? name.trim()) || "？"}</span>
               <span className="gacha-gear gacha-gear--a" aria-hidden="true" />
               <span className="gacha-gear gacha-gear--b" aria-hidden="true" />
+              <span className={`gacha-prism-gate${summoned?.card.rarity === "splr" ? " gacha-prism-gate--lr" : summoned?.card.rarity === "legend" ? " gacha-prism-gate--ur" : ""}`} aria-hidden="true" />
+              <span className={`gacha-gold-burst${summoned?.card.rarity === "splr" ? " gacha-gold-burst--lr" : summoned?.card.rarity === "legend" || summoned?.card.rarity === "ultra" ? " gacha-gold-burst--high" : ""}`} aria-hidden="true" />
               <span className="gacha-starburst" aria-hidden="true" />
               <span className="gacha-rainbow-ring" aria-hidden="true" />
               <span className="gacha-slot-glow" />

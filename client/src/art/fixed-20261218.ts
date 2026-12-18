@@ -101,6 +101,16 @@ import daigo2026Art from "../assets/daigo2026-art.webp";
 import yumeko2026Art from "../assets/yumeko2026-art.webp";
 import momonga2026Art from "../assets/momonga2026-art.webp";
 import delmeze2026Art from "../assets/delmeze2026-art.webp";
+import aizawa2026Art from "../assets/aizawa2026-art.webp";
+import demonking2026Art from "../assets/demonking2026-art.webp";
+import mael2026Art from "../assets/mael2026-art.webp";
+import maelCommandmentArt from "../assets/mael-commandment-art.webp";
+import supreme2026Art from "../assets/supreme2026-art.webp";
+import neville2026Art from "../assets/neville2026-art.webp";
+import jelzark2026Art from "../assets/jelzark2026-art.webp";
+import barashuna2026Art from "../assets/barashuna2026-art.webp";
+import kazuma2026Art from "../assets/kazuma2026-art.webp";
+import regilrazzo2026Art from "../assets/regilrazzo2026-art.webp";
 
 export const ART: Record<string, { src: string; objectPosition: string }> = {
   hydreigon: { src: hydreigonArt, objectPosition: "50% 50%" },
@@ -208,4 +218,17 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   momonga2026: { src: momonga2026Art, objectPosition: "50% 50%" },
   momonga: { src: momonga2026Art, objectPosition: "50% 50%" },
   delmeze2026: { src: delmeze2026Art, objectPosition: "50% 50%" },
+  aizawa2026: { src: aizawa2026Art, objectPosition: "50% 50%" },
+  mhaaizawa: { src: aizawa2026Art, objectPosition: "50% 50%" },
+  demonking2026: { src: demonking2026Art, objectPosition: "50% 50%" },
+  mael2026: { src: mael2026Art, objectPosition: "50% 50%" },
+  ntsmael: { src: mael2026Art, objectPosition: "50% 50%" },
+  "mael-commandment": { src: maelCommandmentArt, objectPosition: "50% 50%" },
+  supreme2026: { src: supreme2026Art, objectPosition: "50% 50%" },
+  neville: { src: neville2026Art, objectPosition: "50% 50%" },
+  jelzark2026: { src: jelzark2026Art, objectPosition: "50% 50%" },
+  barashuna2026: { src: barashuna2026Art, objectPosition: "50% 50%" },
+  kazuma2026: { src: kazuma2026Art, objectPosition: "50% 50%" },
+  kazuma: { src: kazuma2026Art, objectPosition: "50% 50%" },
+  regilrazzo2026: { src: regilrazzo2026Art, objectPosition: "50% 50%" },
 };
