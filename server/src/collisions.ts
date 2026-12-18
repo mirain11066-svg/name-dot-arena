@@ -7,6 +7,9 @@
 // definition tables (qualified names and work-qualified
 // aliases) plus hand-verified entries for リコ / キメラ / カスミ.
 export const SUMMON_NAME_COLLISIONS: Record<string, { name: string; work: string }[]> = {
+  // ワッカ: キングダムハーツ側とFFX側から選べる (2026-12-19, nda-ffx-c-v1)。
+  "ワッカ": [{ name: "ワッカ", work: "キングダムハーツ" }, { name: "ワッカ（FFX）", work: "ファイナルファンタジーX" }],
+  "わっか": [{ name: "ワッカ", work: "キングダムハーツ" }, { name: "ワッカ（FFX）", work: "ファイナルファンタジーX" }],
   // ダイケンキ: 通常／ヒスイのすがたから選べる (nda-cardsA-20261219)。
   "ダイケンキ": [{ name: "ダイケンキ", work: "通常のすがた" }, { name: "ダイケンキ（ヒスイのすがた）", work: "ヒスイのすがた" }],
   "だいけんき": [{ name: "ダイケンキ", work: "通常のすがた" }, { name: "ダイケンキ（ヒスイのすがた）", work: "ヒスイのすがた" }],

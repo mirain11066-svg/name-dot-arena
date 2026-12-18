@@ -27,7 +27,9 @@ import { sentaiCard } from "./sentai";
 import { precureCard } from "./precure";
 import { bsdCard } from "./bsd"; // nda-bsd50-v1
 import { yaibaCard } from "./yaiba"; // nda-yaiba30-v1
+import { ffxCard } from "./ffx"; // nda-ffx-c-v1
 export function recentFixedCard(name) {
+  const ffx = ffxCard(name); if (ffx) return ffx; // FFX未公開分C 旧定義より先
   const ca = fixed20261219CardsACard(name); if (ca) return ca; // nda-cardsA-20261219 未公開分A8枚・旧定義より先
   const yaiba = yaibaCard(name); if (yaiba) return yaiba; // YAIBA30枚
   const bsd = bsdCard(name); if (bsd) return bsd; // 文豪ストレイドッグス50枚 (2026-12-19) 旧定義より先
