@@ -284,9 +284,9 @@ export function primalGroudonCard(name: string): GeneratedCard {
 // メタ・グラードン (Meta Groudon, fixed, player photo/spec
 // 2026-12-19): LR, グラードンのような何か,
 // グラウンド/クリーピー, HP 3000 pinned, こうげき 50,
-// すばやさ 30, ability 生命吸収 (命中時 相手最大HP5%吸収回復,
-// riders in battle.tsx). 吸収の触手 (遠・単・クリーピー, 300)
-// 30% 拘束・与ダメ20%回復 CT1, 大地の怒り (近・全・
+// すばやさ 30, ability 生命力吸収（せいめいりょくきゅうしゅう） (ターン終了時 相手全体HP5%吸収回復,
+// riders in battle.tsx). 触手（しょくしゅ） (遠・単・クリーピー, 300)
+// 30% 拘束・与ダメ20%回復 CT1, 大地のエネルギー吸収（だいちのエネルギーきゅうしゅう） (近・全・
 // グラウンド, 150) 30% こうげき-1 CT2.
 export const META_GROUDON_NAMES = ["メタ・グラードン", "メタグラードン", "めた・ぐらーどん", "めたぐらーどん", "Meta Groudon"];
 export function metaGroudonCard(name: string): GeneratedCard {
@@ -301,16 +301,16 @@ export function metaGroudonCard(name: string): GeneratedCard {
     intel: 40,
     def: 44,
     spd: 30,
-    skill1Name: "吸収の触手",
+    skill1Name: "触手（しょくしゅ）",
     skill1Power: 300,
-    skill1Desc: "青く光る触手を伸ばして敵1体を遠距離から捕らえる。30%の確率で相手を拘束状態にし、与えたダメージの20%分HPを回復する。使用後は1ターン休む。",
+    skill1Desc: "触手で敵1体を遠距離から吸収する。30%の確率で相手を拘束状態にし、与えたダメージの20%分HPを回復する。使用後は1ターン休む。",
     skill1Element: "creepy",
-    skill2Name: "大地の怒り",
+    skill2Name: "大地のエネルギー吸収（だいちのエネルギーきゅうしゅう）",
     skill2Power: 150,
-    skill2Desc: "大地を揺らして敵全体を近距離から襲う。30%の確率で相手のこうげきを1段階低下させる。使用後は2ターン休む。",
+    skill2Desc: "大地のエネルギーを奪い、敵全体を近距離から枯らす。30%の確率で相手のこうげきを1段階低下させる。使用後は2ターン休む。",
     skill2Element: "earth",
-    abilityName: "生命吸収",
-    abilityDesc: "攻撃が命中した時、相手の最大HPの5%分の生命エネルギーを吸収してHPを回復する。",
+    abilityName: "生命力吸収（せいめいりょくきゅうしゅう）",
+    abilityDesc: "ターン終了時、相手全体のHPを最大HPの5%吸収して自身のHPを回復する。",
     subElementId: "creepy",
     appearance: {
       species: "metagroudon",

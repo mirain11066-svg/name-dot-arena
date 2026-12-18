@@ -29,7 +29,7 @@ import latiosArt from "../assets/latios-art.webp";
 import kyogreArt from "../assets/kyogre-art-v2.webp";
 import groudonArt from "../assets/groudon-art-v2.webp";
 import rayquazaArt from "../assets/rayquaza-art.webp";
-import jirachiArt from "../assets/jirachi-art.webp";
+import jirachiArt from "../assets/jirachi-art-v2.webp"; // nda-jirachi-fixed-v1
 
 export const ART: Record<string, { src: string; objectPosition: string }> = {
   tropius: { src: tropiusArt, objectPosition: "50% 50%" },

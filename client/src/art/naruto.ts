@@ -70,7 +70,7 @@ import suigetsuArt from "../assets/suigetsu-art.webp";
 import karinnarArt from "../assets/karinnar-art.webp";
 import jugoArt from "../assets/jugo-art.webp";
 import kaguyaArt from "../assets/kaguya-art.webp";
-import hagoromoArt from "../assets/hagoromo-art.webp";
+import hagoromoArt from "../assets/hagoromo-art-v2.webp"; // nda-hagoromo-photo-v1
 import shisuiArt from "../assets/shisui-art.webp";
 import izunaArt from "../assets/izuna-art.webp";
 import konohamaruArt from "../assets/konohamaru-art.webp";

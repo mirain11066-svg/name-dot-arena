@@ -1054,6 +1054,10 @@ kyogre: "kyogre-art-v2.webp", // nda-kyogre-alpha-v1
 malamar: "malamar-art-v2.webp", // nda-malamar-photo-v1
 darkdialga: "darkdialga-art-v1.webp", // 闇のディアルガ (player spec 2026-12-19)
 metagroudon: "metagroudon-art.webp", // nda-meta-groudon-v1
+jirachi: "jirachi-art-v2.webp", // nda-jirachi-fixed-v1
+hagoromo: "hagoromo-art-v2.webp", // nda-hagoromo-photo-v1
+floette: "floette-art-v2.webp", // nda-floette-photo-v1
+metagross: "metagross-art-v3.webp", // nda-metagross-nobuttons-v1
 primalgroudon: "primalgroudon-art-v2.webp",
 primalkyogre: "primalkyogre-art-v2.webp",
 megarayquaza: "megarayquaza-art-v2.webp",
@@ -1772,13 +1776,17 @@ if (species === "cellmax2026") return "splr"; // LR (player spec 2026-12-18)
 if (species === "torneko2026" || species === "ryanhoimin2026") return "sr"; // SR (player spec 2026-12-18)
   if (species === "evilpriest2026") return "ultra"; // SSR (player spec 2026-12-18)
   if (species === "ultimateevilpriest2026") return "legend"; // UR (player spec 2026-12-18)
-if (species === "groudon" || species === "kyogre") return "ultra"; // SSR (nda-groudon-omega-v1 / nda-kyogre-alpha-v1)
+if (species === "groudon") return "ultra"; // SSR (nda-groudon-omega-v1)
+if (species === "kyogre") return "legend"; // UR (player 2026-12-19)
+if (species === "hagoromo") return "legend"; // UR (nda-hagoromo-photo-v1)
+if (species === "floette") return "sr"; // SR (nda-floette-photo-v1)
 if (species === "malamar") return "sr"; // SR (nda-malamar-photo-v1)
 if (species === "metagross") return "ultra"; // SSR (nda-metagross-photo-v1)
 if (species === "darkdialga") return "splr"; // LR (player spec 2026-12-19)
 if (species === "heatran") return "ultra"; // SSR (player spec 2026-12-18)
 if (species === "megaheatran") return "legend"; // UR暫定 (player spec 2026-12-18)
 if (species === "metagroudon") return "splr"; // LR (player spec 2026-12-19, nda-meta-groudon-v1)
+if (species === "jirachi") return "ultra"; // SSR (player spec 2026-12-19, nda-jirachi-fixed-v1)
 if (species === "primalgroudon" || species === "primalkyogre" || species === "megarayquaza") return "legend"; // UR (player spec 2026-12-19)
   if (species === "achilles2026" || species === "druddigon2026" || species === "stunfisk2026") return "sr"; // SR (2026-12-18 audit)
   if (species === "golurk2026" || species === "conkeldurr2026") return "ultra"; // SSR (2026-12-18 audit)
@@ -1927,6 +1935,7 @@ async function toCard(ctx: Ctx, row: CardRow) {
     artUrl:
       row.artBlobKey &&
       fixed.appearance.species !== "ceruledge" &&
+      fixed.appearance.species !== "jirachi" && // nda-jirachi-fixed-v1: 旧絵blobを渡さず新絵を表示
       (!isFixed || row.artBlobKey.startsWith(BUNDLED_ART_KEY_PREFIX))
         ? await artKeyUrl(ctx, row.artBlobKey)
         : null,
@@ -2384,8 +2393,12 @@ async function upgradeToFixed(ctx: Ctx, row: CardRow): Promise<CardRow> {
     gen.appearance.species === "groudon" && !!row.artBlobKey; // nda-groudon-omega-v1
   const kyogreMalamarOldArt =
     (gen.appearance.species === "kyogre" || gen.appearance.species === "malamar" || gen.appearance.species === "metagross") && !!row.artBlobKey; // nda-kyogre-alpha-v1
+  const jirachiOldArt =
+    gen.appearance.species === "jirachi" && !!row.artBlobKey; // nda-jirachi-fixed-v1
+  const hagoromoFloetteOldArt =
+    (gen.appearance.species === "hagoromo" || gen.appearance.species === "floette") && !!row.artBlobKey; // nda-hagoromo-photo-v1
   const stale =
-    ceruledgeOldArt || satoshiOldArt || groudonOldArt || kyogreMalamarOldArt ||
+    ceruledgeOldArt || satoshiOldArt || groudonOldArt || kyogreMalamarOldArt || jirachiOldArt || hagoromoFloetteOldArt ||
     row.name !== gen.name ||
     app.species !== gen.appearance.species ||
     row.skill1Desc !== gen.skill1Desc ||
@@ -2431,7 +2444,7 @@ async function upgradeToFixed(ctx: Ctx, row: CardRow): Promise<CardRow> {
       // Species changed (old definition row): drop the old
       // art blob key so the old picture URL cannot shadow
       // the current bundled art (デク 2026-12-18).
-      ...(app.species !== gen.appearance.species || ceruledgeOldArt || satoshiOldArt || groudonOldArt
+      ...(app.species !== gen.appearance.species || ceruledgeOldArt || satoshiOldArt || groudonOldArt || jirachiOldArt || kyogreMalamarOldArt || hagoromoFloetteOldArt
         ? { artBlobKey: null }
         : {}),
     })
@@ -5019,7 +5032,7 @@ export const Actions = {
         "ガルーラ",
         "ホウエンのダイゴ", "ツワブキダイゴ", "ダイゴ（ポケットモンスター）", "ユメコ", "モモンガ", "モモンガ（ちいかわ）", "邪蒼鎧デルメゼ", "デルメゼ", "相澤消太", "イレイザーヘッド", "魔神王", "マエル", "まえる", "最高神", "翠将鬼ジェルザーク", "ジェルザーク", "羅刹王バラシュナ", "バラシュナ", "佐藤和真", "冥骸魔レギルラッゾ＆獣魔ローガスト", "レギルラッゾ", "ローガスト", "ネビル・ロングボトム", "ネビル", "人造人間17号", "17号", "ソウブレイズ", "ゲッコウガ", "マフォクシー", "東山コベニ", "コベニ",
         "ホウエンのダイゴ", "ツワブキダイゴ", "ダイゴ（ポケットモンスター）", "ユメコ", "モモンガ", "モモンガ（ちいかわ）", "邪蒼鎧デルメゼ", "デルメゼ", "相澤消太", "イレイザーヘッド", "魔神王", "マエル", "まえる", "最高神", "翠将鬼ジェルザーク", "ジェルザーク", "羅刹王バラシュナ", "バラシュナ", "佐藤和真", "冥骸魔レギルラッゾ＆獣魔ローガスト", "レギルラッゾ", "ローガスト", "ネビル・ロングボトム", "ネビル", "人造人間17号", "17号", "人造人間18号", "18号", "アベンガネ", "人造人間16号", "16号", "セルマックス", "ライザリン・シュタウト",
-        "ホウエンのダイゴ", "ツワブキダイゴ", "ダイゴ（ポケットモンスター）", "ユメコ", "モモンガ", "モモンガ（ちいかわ）", "邪蒼鎧デルメゼ", "デルメゼ", "相澤消太", "イレイザーヘッド", "魔神王", "マエル", "まえる", "最高神", "翠将鬼ジェルザーク", "ジェルザーク", "羅刹王バラシュナ", "バラシュナ", "佐藤和真", "冥骸魔レギルラッゾ＆獣魔ローガスト", "レギルラッゾ", "ローガスト", "ネビル・ロングボトム", "ネビル", "人造人間17号", "17号", "トルネコ", "ライアン＆ホイミン", "ライアン", "ホイミン", "ヒードラン", "メガヒードラン",
+        "ホウエンのダイゴ", "ツワブキダイゴ", "ダイゴ（ポケットモンスター）", "ユメコ", "モモンガ", "モモンガ（ちいかわ）", "邪蒼鎧デルメゼ", "デルメゼ", "相澤消太", "イレイザーヘッド", "魔神王", "マエル", "まえる", "最高神", "翠将鬼ジェルザーク", "ジェルザーク", "羅刹王バラシュナ", "バラシュナ", "佐藤和真", "冥骸魔レギルラッゾ＆獣魔ローガスト", "レギルラッゾ", "ローガスト", "ネビル・ロングボトム", "ネビル", "人造人間17号", "17号", "トルネコ", "ライアン＆ホイミン", "ライアン", "ホイミン", "ヒードラン", "メガヒードラン", "ジラーチ", "じらーち", // nda-jirachi-fixed-v1
       ]);
       const upgraded = await Promise.all(
         rows.map((r) => (FIXED_UPGRADE_NAMES.has(r.name) ? upgradeToFixed(ctx, r) : r)),

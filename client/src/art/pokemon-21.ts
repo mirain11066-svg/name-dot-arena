@@ -4,7 +4,7 @@
 import azfloetteArt from "../assets/azfloette-art.webp";
 import pyroarArt from "../assets/pyroar-art.webp";
 import flabebeArt from "../assets/flabebe-art.webp";
-import floetteArt from "../assets/floette-art.webp";
+import floetteArt from "../assets/floette-art-v2.webp"; // nda-floette-photo-v1
 import florgesArt from "../assets/florges-art.webp";
 import skiddoArt from "../assets/skiddo-art.webp";
 import gogoatArt from "../assets/gogoat-art.webp";

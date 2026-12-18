@@ -2539,7 +2539,7 @@ function CardFilterBar({
           type="search"
           value={value.query}
           onChange={(e) => onChange({ ...value, query: e.target.value })}
-          placeholder="名前・二つ名・技・アビリティで検索"
+          placeholder="名前・技で検索"
           aria-label="カードを検索"
           data-nda-polish="search-input-hints-v1"
           autoComplete="off"
@@ -3180,7 +3180,7 @@ function CollectionView({
   };
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 pb-6 pt-3">
+    <div className="nda-collection-pop mx-auto w-full max-w-4xl px-4 pb-6 pt-3">
       {/* nda-mycolle-entry-topright-v1: 右上入口。マイコレ中は
           押すとカード一覧へ戻る。 */}
       <div className="mb-2.5 flex justify-end">
@@ -3266,7 +3266,7 @@ function CollectionView({
           style={{ background: "linear-gradient(180deg,#fffdf4,#f3e5bd)", border: "1.5px solid #b98d2f", boxShadow: "0 2px 0 rgba(110,79,8,0.7), inset 0 1px 0 #fff" }}
         >
           <span className="font-dot text-[12.5px] text-[#5a3d05]">
-            属性コレクション {elementsOwned.size} / {CANONICAL_ELEMENTS.length}種
+            属性 {elementsOwned.size} / {CANONICAL_ELEMENTS.length}種
             {missingElements.length > 0 && (
               <span className="text-[#9a7b3a]">
                 {" "}・まだ無い：{missingElements.slice(0, 4).map((el) => ELEMENT_NAMES[el] ?? el).join("、")}
@@ -3425,6 +3425,7 @@ function CollectionView({
             key={t.id}
             type="button"
             role="tab"
+            data-tab={t.id}
             aria-selected={albumTab === t.id}
             onClick={() => {
               setAlbumTab(t.id);

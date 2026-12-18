@@ -515,9 +515,14 @@ export function kaguyaCard(name: string): GeneratedCard {
   // 5% max-HP regen at round end (battle.tsx).
   return extraFixedCard("大筒木カグヤ", { epithet: "卯の女神", classId: "mage", elementId: "light", subElementId: "psycho", hp: 2900, atk: 48, spd: 42, form: "humanoid", species: "kaguya", skin: "#e8ecf2", hair: "#bcd2e8", primary: "#ffffff", secondary: "#ffffff", accent: "#c03a2a", s1: ["共殺の灰骨", 280, "dark"], d1: "灰色の骨を遠距離から相手1体に放つ。40%の確率で相手を石化状態にする。", s2: ["膨脹求道玉", 150, "psycho"], d2: "巨大な求道玉を遠距離から敵全体にぶつける。相手全員の能力上昇を解除する。使った後は3ターン使えない。", ab: ["不死身の神樹", "受けるダメージを20%軽減する。ターン終了時、最大HPの5%を回復する。"] });
 }
-export const HAGOROMO_NAMES = ["大筒木ハゴロモ", "ハゴロモ", "六道仙人", "Hagoromo Otsutsuki", "Hagoromo"];
+export const HAGOROMO_NAMES = ["大筒木ハゴロモ", "ハゴロモ", "おおつつきはごろも", "はごろも", "六道仙人", "Hagoromo Otsutsuki", "Hagoromo"];
 export function hagoromoCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "六道仙人", classId: "mage", elementId: "light", subElementId: "dark", hp: 180, atk: 36, spd: 28, form: "humanoid", species: "hagoromo", skin: "#ffe0d0", hair: "#e8e2d0", primary: "#ffffff", secondary: "#ffffff", accent: "#ffffff", s1: ["六道の力", 290, "light"], s2: ["須佐能乎", 270, "dark"] });
+  // 大筒木ハゴロモ (fixed UR, player photo 2026-12-19):
+  // 六道仙人, ホーリー/サイコ, HP1080 pinned, こうげき48,
+  // すばやさ38. 陰陽遁: ターン終了時味方全体5%回復+
+  // 状態異常1つ解除 (battle.tsx). 求道玉280遠単30%封印CT1,
+  // 地爆天星150遠全30%すくみCT3. nda-hagoromo-photo-v1
+  return extraFixedCard("大筒木ハゴロモ", { epithet: "六道仙人", classId: "mage", elementId: "light", subElementId: "psycho", hp: 1080, atk: 48, spd: 38, form: "humanoid", species: "hagoromo", skin: "#e8ddc8", hair: "#d8d2c2", primary: "#ffffff", secondary: "#ffffff", accent: "#c03a2a", s1: ["求道玉", 280, "psycho"], d1: "黒い求道玉を遠距離から敵1体に放つ。30%の確率で相手を封印状態にする。使用後は1ターン休む。", s2: ["地爆天星", 150, "light"], d2: "大地を巻き上げて敵全体を遠距離から封じ込める。30%の確率で相手をすくみ状態にする。使用後は3ターン休む。", ab: ["陰陽遁", "ターン終了時、味方全体のHPを最大HPの5%回復し、状態異常を1つ解除する。"] });
 }
 export const SHISUI_NAMES = ["うちはシスイ", "シスイ", "Shisui Uchiha", "Shisui"];
 export function shisuiCard(name: string): GeneratedCard {

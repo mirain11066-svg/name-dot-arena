@@ -145,7 +145,7 @@ export const LATIOS_NAMES = ["ラティオス", "Latios"];
 export const KYOGRE_NAMES = ["カイオーガ", "かいおーが", "Kyogre"];
 export const GROUDON_NAMES = ["グラードン", "ぐらーどん", "Groudon"];
 export const RAYQUAZA_NAMES = ["レックウザ", "Rayquaza"];
-export const JIRACHI_NAMES = ["ジラーチ", "Jirachi"];
+export const JIRACHI_NAMES = ["ジラーチ", "じらーち", "Jirachi"]; // nda-jirachi-fixed-v1
 export const DEOXYS_NAMES = ["デオキシス", "Deoxys"];
 
 

@@ -89,28 +89,34 @@ export function flabebeCard(name: string): GeneratedCard {
 }
 // フラエッテ (Floette): element lovely, ようせいのかぜ and はなふぶき.
 export function floetteCard(name: string): GeneratedCard {
+  // フラエッテ (fixed SR, player photo 2026-12-19):
+  // いちりんポケモン, ラブリー/リーフ, HP880 pinned,
+  // こうげき36, すばやさ42. フラワーベール: 状態異常無効
+  // (battle.tsx statusImmune). ムーンフォース240遠単
+  // 30%こうげき-1, ようせいのかぜ130遠全30%すばやさ-1 CT2.
+  // nda-floette-photo-v1
   return {
-    name,
-    epithet: "花傘の妖精",
+    name: "フラエッテ",
+    epithet: "いちりんポケモン",
     classId: "monster",
     elementId: "lovely",
-    rarity: "sp",
-    hp: 115,
-    atk: 14,
-    intel: 24,
-    def: 20,
-    spd: 18,
-    skill1Name: "ようせいのかぜ",
-    skill1Power: 150,
-    skill1Desc: null,
+    rarity: "sr",
+    hp: 880,
+    atk: 36,
+    intel: 40,
+    def: 34,
+    spd: 42,
+    skill1Name: "ムーンフォース",
+    skill1Power: 240,
+    skill1Desc: "月の力を遠距離から敵1体に放つ。30%の確率で相手のこうげきを1段階低下させる。",
     skill1Element: "lovely",
-    skill2Name: "はなふぶき",
-    skill2Power: 170,
-    skill2Desc: null,
+    skill2Name: "ようせいのかぜ",
+    skill2Power: 130,
+    skill2Desc: "妖精の風を遠距離から敵全体に吹きつける。30%の確率で相手のすばやさを1段階低下させる。使用後は2ターン休む。",
     skill2Element: "wind",
-    abilityName: null,
-    abilityDesc: null,
-    subElementId: null,
+    abilityName: "フラワーベール",
+    abilityDesc: "花のベールに守られ、状態異常にならない。",
+    subElementId: "leaf",
     appearance: {
       species: "floette",
       form: "humanoid",
@@ -125,7 +131,7 @@ export function floetteCard(name: string): GeneratedCard {
       back: "none",
       eye: "#20242e",
     },
-    scene: { bgTop: "#4a1f3d", bgBottom: "#1c0a18", pattern: "rings", effect: "petals", effectColor: "#ff8fc7" },
+    scene: { bgTop: "#7ec8e8", bgBottom: "#2e7d4f", pattern: "rings", effect: "petals", effectColor: "#ff8fc7" },
   };
 }
 // AZのフラエッテ (AZ's Floette / Eternal Floette): fixed

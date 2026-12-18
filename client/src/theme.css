@@ -13601,3 +13601,240 @@ html[data-nda-fps="30"] .nda-eject-rarity { animation-iteration-count: 1 !import
   .nda-eject-veil, .nda-eject-tray-glow, .nda-eject-rays,
   .nda-eject-flash, .nda-eject-spark, .nda-eject-rarity { animation-duration: .8s !important; }
 }
+/* nda-collection-pop-v1 (2026-12-19 ユーザー「コレクション画面が
+   汚いので整えてポップで色変えで分かりやすく」): 生成ピル枠を
+   全ボタンへ一律に敷いたせいで余白が文字を圧迫し、属性・検索・
+   大きく/ふつう/たくさん・タブ枚数が切れて縦積みになっていた。
+   集計は薄く詰め、操作は役割ごとに色分けしたキャンディ型へ。
+   選択中だけ濃色＋白文字、未選択は淡色＋濃文字で一目で分かる。
+   末尾固定。 */
+.nda-collection-pop { padding-inline: 10px !important; padding-top: 8px !important; }
+.nda-collection-pop > div:first-child { margin-bottom: 6px !important; }
+.nda-collection-pop .nda-mycolle-entry-topright-v1 { min-height: 42px !important; border-radius: 999px !important; }
+
+/* 集計パネル: 枠を薄くして中身を詰める */
+.nda-collection-pop section[aria-label="コレクションの進み具合"] {
+  border-width: 12px !important;
+  border-image-width: 12px !important;
+  padding: 2px 4px 6px !important;
+  margin-bottom: 8px !important;
+}
+.nda-collection-pop section[aria-label="コレクションの進み具合"] > div:first-child {
+  gap: 5px !important;
+}
+.nda-collection-pop section[aria-label="コレクションの進み具合"] :is(span.rounded-full, button.rounded-full) {
+  background-image: none !important;
+  border: 2px solid #fff !important;
+  box-shadow: 0 3px 0 rgba(110,79,8,.55), inset 0 2px 0 rgba(255,255,255,.65) !important;
+  min-height: 34px !important;
+  padding: 3px 9px !important;
+  font-size: 13px !important;
+  line-height: 1.1 !important;
+  white-space: nowrap !important;
+}
+.nda-collection-pop section[aria-label="コレクションの進み具合"] button.rounded-full img {
+  width: 18px !important; height: 18px !important;
+}
+.nda-collection-pop section[aria-label="コレクションの進み具合"] > div:first-child > span:last-child {
+  margin-left: auto !important;
+  background: linear-gradient(180deg,#7dd3fc,#38bdf8) !important;
+  color: #07304d !important;
+  border: 2px solid #fff !important;
+  border-radius: 999px !important;
+  box-shadow: 0 3px 0 #0369a1 !important;
+  padding: 5px 10px !important;
+  font-size: 12px !important;
+  white-space: nowrap !important;
+}
+.nda-collection-pop section[aria-label="コレクションの進み具合"] > div:nth-child(2) { margin-top: 7px !important; }
+.nda-collection-pop section[aria-label="コレクションの進み具合"] [role="progressbar"] {
+  height: 16px !important;
+  background-image: none !important;
+  background-color: #f3e0b2 !important;
+  border: 2px solid #fff !important;
+  border-radius: 999px !important;
+  box-shadow: inset 0 2px 4px rgba(110,79,8,.35) !important;
+  padding-inline: 3px !important;
+}
+.nda-collection-pop section[aria-label="コレクションの進み具合"] > button[aria-expanded] {
+  background: linear-gradient(180deg,#a7f3d0,#34d399) !important;
+  border: 2.5px solid #fff !important;
+  border-radius: 999px !important;
+  box-shadow: 0 4px 0 #047857, inset 0 2px 0 rgba(255,255,255,.7) !important;
+  color: #064e3b !important;
+  min-height: 38px !important;
+  padding: 4px 14px !important;
+  margin-top: 8px !important;
+  white-space: nowrap !important;
+}
+.nda-collection-pop section[aria-label="コレクションの進み具合"] > button[aria-expanded] > span:first-child {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  font-size: 13px !important;
+}
+.nda-collection-pop section[aria-label="コレクションの進み具合"] > button[aria-expanded] span { color: inherit !important; }
+
+/* 検索＋絞り込み */
+.nda-collection-pop .card-filter-bar { margin-bottom: 8px !important; }
+.nda-collection-pop .card-filter-bar > div:first-child { gap: 6px !important; }
+.nda-collection-pop .card-filter-bar input[aria-label="カードを検索"] {
+  background: linear-gradient(180deg,#ffffff,#e0f2fe) !important;
+  border: 3px solid #38bdf8 !important;
+  border-radius: 999px !important;
+  box-shadow: 0 4px 0 #0369a1, inset 0 2px 5px rgba(3,105,161,.18) !important;
+  min-height: 44px !important;
+  padding-inline: 16px !important;
+  color: #07304d !important;
+  font-size: 14px !important;
+}
+.nda-collection-pop .card-filter-bar input[aria-label="カードを検索"]::placeholder {
+  color: #527a99 !important; opacity: 1 !important;
+}
+.nda-collection-pop .card-filter-bar button[aria-label="絞り込みと並び替えを開く"] {
+  background: linear-gradient(180deg,#c4b5fd,#8b5cf6) !important;
+  border: 3px solid #fff !important;
+  border-radius: 999px !important;
+  box-shadow: 0 4px 0 #5b21b6, inset 0 2px 0 rgba(255,255,255,.65) !important;
+  color: #fff !important;
+  text-shadow: 0 1px 0 rgba(59,7,100,.65) !important;
+  min-height: 44px !important;
+  min-width: 96px !important;
+  padding-inline: 12px !important;
+  white-space: nowrap !important;
+}
+.nda-collection-pop .card-filter-bar > div:nth-child(2) {
+  border-width: 12px !important;
+  border-image-width: 12px !important;
+  padding: 4px 6px 8px !important;
+}
+.nda-collection-pop .card-filter-bar > div:nth-child(2) button {
+  background-image: none !important;
+  background-color: #fff3cf;
+  border: 2px solid #fff !important;
+  box-shadow: 0 3px 0 rgba(110,79,8,.5) !important;
+  min-height: 34px !important;
+  padding-inline: 10px !important;
+  white-space: nowrap !important;
+}
+
+/* 並び替え・お気に入り・表示サイズ: 役割ごとに色分け */
+.nda-collection-pop .nda-collection-quick {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0,1fr)) !important;
+  gap: 6px !important;
+  margin-bottom: 8px !important;
+}
+.nda-collection-pop .nda-collection-quick > button,
+.nda-collection-pop .nda-collection-quick > span > button {
+  border: 2.5px solid #fff !important;
+  border-radius: 999px !important;
+  min-height: 40px !important;
+  min-width: 0 !important;
+  padding: 2px 2px !important;
+  font-size: 12.5px !important;
+  line-height: 1.1 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+}
+.nda-collection-pop .nda-collection-quick > button:nth-child(1) { background: linear-gradient(180deg,#bae6fd,#7dd3fc) !important; color:#07304d !important; box-shadow:0 4px 0 #0369a1 !important; }
+.nda-collection-pop .nda-collection-quick > button:nth-child(2) { background: linear-gradient(180deg,#fbcfe8,#f9a8d4) !important; color:#831843 !important; box-shadow:0 4px 0 #be185d !important; }
+.nda-collection-pop .nda-collection-quick > button:nth-child(3) { background: linear-gradient(180deg,#fed7aa,#fdba74) !important; color:#7c2d12 !important; box-shadow:0 4px 0 #c2410c !important; }
+.nda-collection-pop .nda-collection-quick > button:nth-child(4) { background: linear-gradient(180deg,#bbf7d0,#86efac) !important; color:#14532d !important; box-shadow:0 4px 0 #15803d !important; }
+.nda-collection-pop .nda-collection-quick > button:nth-child(5) {
+  grid-column: span 2 !important;
+  background: linear-gradient(180deg,#fde68a,#fbbf24) !important;
+  color:#713f12 !important; box-shadow:0 4px 0 #b45309 !important;
+}
+.nda-collection-pop .nda-collection-quick > button[aria-pressed="true"] {
+  color: #fff !important;
+  text-shadow: 0 1px 0 rgba(0,0,0,.35) !important;
+  filter: saturate(1.5) brightness(.92) !important;
+  outline: 2.5px solid #fff !important;
+  outline-offset: -5px !important;
+}
+.nda-collection-pop .nda-collection-quick > span {
+  grid-column: span 2 !important;
+  margin-left: 0 !important;
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0,1fr)) !important;
+  gap: 5px !important;
+}
+.nda-collection-pop .nda-collection-quick > span > button {
+  font-size: 11.5px !important;
+  letter-spacing: 0 !important;
+  background: linear-gradient(180deg,#99f6e4,#5eead4) !important;
+  color:#134e4a !important;
+  box-shadow:0 4px 0 #0f766e !important;
+}
+.nda-collection-pop .nda-collection-quick > span > button[aria-pressed="true"] {
+  background: linear-gradient(180deg,#2dd4bf,#0d9488) !important;
+  color:#fff !important;
+  text-shadow:0 1px 0 rgba(19,78,74,.7) !important;
+}
+
+/* 分類タブ: モンスター青／アイテム橙／UR・LR紫 */
+.nda-collection-pop div[role="tablist"][aria-label="アルバムの分類"] {
+  gap: 6px !important;
+  padding-inline: 0 !important;
+}
+.nda-collection-pop div[role="tablist"][aria-label="アルバムの分類"] button[role="tab"] {
+  min-height: 46px !important;
+  padding: 5px 4px 3px !important;
+  border: 2.5px solid #fff !important;
+  border-bottom: none !important;
+  border-radius: 16px 16px 0 0 !important;
+  font-size: 15px !important;
+  line-height: 1.15 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+}
+.nda-collection-pop div[role="tablist"][aria-label="アルバムの分類"] button[data-tab="monster"] { background: linear-gradient(180deg,#bae6fd,#7dd3fc) !important; color:#07304d !important; }
+.nda-collection-pop div[role="tablist"][aria-label="アルバムの分類"] button[data-tab="item"] { background: linear-gradient(180deg,#fed7aa,#fdba74) !important; color:#7c2d12 !important; }
+.nda-collection-pop div[role="tablist"][aria-label="アルバムの分類"] button[data-tab="sp"] { background: linear-gradient(180deg,#ddd6fe,#c4b5fd) !important; color:#4c1d95 !important; }
+.nda-collection-pop div[role="tablist"][aria-label="アルバムの分類"] button[data-tab="monster"][aria-selected="true"] { background: linear-gradient(180deg,#38bdf8,#0284c7) !important; color:#fff !important; }
+.nda-collection-pop div[role="tablist"][aria-label="アルバムの分類"] button[data-tab="item"][aria-selected="true"] { background: linear-gradient(180deg,#fb923c,#ea580c) !important; color:#fff !important; }
+.nda-collection-pop div[role="tablist"][aria-label="アルバムの分類"] button[data-tab="sp"][aria-selected="true"] { background: linear-gradient(180deg,#a78bfa,#7c3aed) !important; color:#fff !important; }
+.nda-collection-pop div[role="tablist"][aria-label="アルバムの分類"] button[role="tab"][aria-selected="true"] {
+  filter: none !important;
+  text-shadow: 0 1px 0 rgba(0,0,0,.35) !important;
+}
+.nda-collection-pop div[role="tablist"][aria-label="アルバムの分類"] button[role="tab"] span {
+  display: inline-block !important;
+  margin-left: 5px !important;
+  padding: 1px 7px !important;
+  border-radius: 999px !important;
+  background: rgba(255,255,255,.82) !important;
+  color: #3f2a05 !important;
+  font-size: 11.5px !important;
+  line-height: 1.25 !important;
+  vertical-align: 1px !important;
+}
+
+/* アルバム本体: 金塊みたいな上部をやめ、明るい台紙に */
+.nda-collection-pop div[role="tablist"][aria-label="アルバムの分類"] + div {
+  background: linear-gradient(180deg,#fffaf0,#ffedb8) !important;
+  border: 3px solid #fff !important;
+  border-radius: 0 18px 18px 18px !important;
+  box-shadow: 0 6px 0 rgba(110,79,8,.65), 0 16px 30px rgba(74,48,8,.35) !important;
+  padding: 10px 8px 8px !important;
+}
+.nda-collection-pop div[role="tablist"][aria-label="アルバムの分類"] + div > div.relative {
+  background: linear-gradient(180deg,#ffffff,#fff7dd) !important;
+  border-radius: 14px !important;
+  box-shadow: inset 0 0 0 2px rgba(185,141,47,.35) !important;
+  padding: 8px 6px !important;
+  min-height: 0 !important;
+}
+.nda-collection-pop .nda-collection-pager { margin-top: 8px !important; }
+
+@media (min-width: 768px) {
+  .nda-collection-pop { padding-inline: 16px !important; }
+  .nda-collection-pop .nda-collection-quick { grid-template-columns: repeat(8, minmax(0,1fr)) !important; }
+  .nda-collection-pop .nda-collection-quick > button,
+  .nda-collection-pop .nda-collection-quick > span > button { font-size: 13px !important; min-height: 42px !important; }
+  .nda-collection-pop div[role="tablist"][aria-label="アルバムの分類"] button[role="tab"] { min-height: 52px !important; font-size: 17px !important; }
+  .nda-collection-pop div[role="tablist"][aria-label="アルバムの分類"] + div { padding: 14px 12px 10px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nda-collection-pop :is(button, input, select) { transition: none !important; }
+}

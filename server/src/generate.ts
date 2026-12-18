@@ -6645,7 +6645,7 @@ function remapHpForBalance(card) {
   if (species === "groudon")
     return { ...card, hp: 1050 }; // nda-groudon-omega-v1
   if (species === "kyogre")
-    return { ...card, hp: 1050 }; // nda-kyogre-alpha-v1
+    return { ...card, hp: 1070 }; // UR (player 2026-12-19)
   if (species === "malamar")
     return { ...card, hp: 920 }; // nda-malamar-photo-v1
   if (species === "metagross")
@@ -6654,6 +6654,12 @@ function remapHpForBalance(card) {
     return { ...card, hp: 2900 }; // 闇のディアルガ LR (player spec 2026-12-19)
   if (species === "metagroudon")
     return { ...card, hp: 3000 }; // nda-meta-groudon-v1
+  if (species === "jirachi")
+    return { ...card, hp: 960 }; // nda-jirachi-fixed-v1
+  if (species === "hagoromo")
+    return { ...card, hp: 1080 }; // nda-hagoromo-photo-v1
+  if (species === "floette")
+    return { ...card, hp: 880 }; // nda-floette-photo-v1
   if (species === "primalgroudon")
     return { ...card, hp: 1080 };
   if (species === "primalkyogre")

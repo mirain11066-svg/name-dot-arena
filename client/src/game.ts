@@ -6424,8 +6424,12 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "law-awakened" && skillName === "K・ROOM") return 1;
   if (species === "law-awakened" && skillName === "R・ROOM") return 3;
   if (species === "lugia" && skillName === "エアロブラスト") return 1;
-  if (species === "metagroudon" && skillName === "吸収の触手") return 1; // nda-meta-groudon-v1
-  if (species === "metagroudon" && skillName === "大地の怒り") return 2;
+  if (species === "metagroudon" && skillName === "触手（しょくしゅ）") return 1; // player spec 2026-12-19
+  if (species === "metagroudon" && skillName === "大地のエネルギー吸収（だいちのエネルギーきゅうしゅう）") return 2;
+  if (species === "hagoromo" && skillName === "求道玉") return 1; // nda-hagoromo-photo-v1
+  if (species === "hagoromo" && skillName === "地爆天星") return 3;
+  if (species === "floette" && skillName === "ようせいのかぜ") return 2; // nda-floette-photo-v1
+  if (species === "jirachi" && skillName === "はめつのねがい") return 2; // nda-jirachi-fixed-v1
   if (species === "primalgroudon" && skillName === "ほのおのパンチ") return 1;
   if (species === "primalgroudon" && skillName === "だんがいのつるぎ") return 3;
   if (species === "groudon" && skillName === "かえんほうしゃ") return 2; // nda-groudon-omega-v1
@@ -6780,8 +6784,12 @@ if (species === "ryanhoimin2026" && skillName === "絆のいやし") return "遠
 if (species === "ryanhoimin2026") return "近";
 if (species === "ryza2026") return "遠";
 if (species === "heatran" || species === "megaheatran") return "遠";
-if (species === "metagroudon" && skillName === "吸収の触手") return "遠"; // nda-meta-groudon-v1
+if (species === "metagroudon" && skillName === "触手（しょくしゅ）") return "遠"; // player spec 2026-12-19
 if (species === "metagroudon") return "近";
+if (species === "hagoromo") return "遠"; // nda-hagoromo-photo-v1
+if (species === "floette") return "遠"; // nda-floette-photo-v1
+if (species === "jirachi" && skillName === "はめつのねがい") return "遠"; // nda-jirachi-fixed-v1
+if (species === "jirachi") return "近";
 if (species === "primalgroudon") return "近";
 if (species === "groudon" && skillName === "かえんほうしゃ") return "遠"; // nda-groudon-omega-v1
 if (species === "groudon") return "近";
@@ -9551,8 +9559,13 @@ export function skillScopeMarkFor(skillName: string, species?: string): "単" | 
   // nda-ajuro-rush-random-all-v1: アジュロラッシュは全体攻撃として
   // ランダムな相手へ合計5回（1人あたり50×5ではない）。
   if (species === "ajurozak" && skillName === "アジュロラッシュ") return "全";
-  if (species === "metagroudon" && skillName === "大地の怒り") return "全"; // nda-meta-groudon-v1
+  if (species === "metagroudon" && skillName === "大地のエネルギー吸収（だいちのエネルギーきゅうしゅう）") return "全"; // player spec 2026-12-19
   if (species === "metagroudon") return "単";
+  if (species === "hagoromo" && skillName === "地爆天星") return "全"; // nda-hagoromo-photo-v1
+  if (species === "hagoromo") return "単";
+  if (species === "floette" && skillName === "ようせいのかぜ") return "全"; // nda-floette-photo-v1
+  if (species === "floette") return "単";
+  if (species === "jirachi") return "単"; // nda-jirachi-fixed-v1
   if (species === "primalgroudon" && skillName === "だんがいのつるぎ") return "全";
   if (species === "primalgroudon") return "単";
   if (species === "groudon" && skillName === "かえんほうしゃ") return "全"; // nda-groudon-omega-v1

@@ -22,7 +22,7 @@ import noctisArt from "../assets/noctis-art.webp";
 import hunterArt from "../assets/hunter-art.webp";
 import linkArt from "../assets/link-art.webp";
 import hanakappaArt from "../assets/hanakappa-art.webp";
-import metagrossArt from "../assets/metagross-art-v2.webp";
+import metagrossArt from "../assets/metagross-art-v3.webp"; // nda-metagross-nobuttons-v1
 import nanaArt from "../assets/nana-art.webp";
 import hanakoArt from "../assets/hanako-art.webp";
 
