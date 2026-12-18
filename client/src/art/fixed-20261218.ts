@@ -80,6 +80,13 @@ import rakko2026Art from "../assets/rakko2026-art.webp";
 import nyxavatar2026Art from "../assets/nyxavatar2026-art.webp";
 import reze2026Art from "../assets/reze2026-art.webp";
 import rezeBombArt from "../assets/reze-bomb-art.webp";
+import deku2026Art from "../assets/deku2026-art.webp";
+import barboros2026Art from "../assets/barboros2026-art.webp";
+import greynal2026Art from "../assets/greynal2026-art.webp";
+import jorogumo2026Art from "../assets/jorogumo2026-art.webp";
+import gyumei2026Art from "../assets/gyumei2026-art.webp";
+import chiikabu2026Art from "../assets/chiikabu2026-art.webp";
+import chiikabuTrueArt from "../assets/chiikabu-true-art.webp";
 
 export const ART: Record<string, { src: string; objectPosition: string }> = {
   hydreigon: { src: hydreigonArt, objectPosition: "50% 50%" },
@@ -159,4 +166,11 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   nyxavatar2026: { src: nyxavatar2026Art, objectPosition: "50% 50%" },
   reze2026: { src: reze2026Art, objectPosition: "50% 50%" },
   "reze-bomb": { src: rezeBombArt, objectPosition: "50% 50%" },
+  deku2026: { src: deku2026Art, objectPosition: "50% 50%" },
+  barboros2026: { src: barboros2026Art, objectPosition: "50% 50%" },
+  greynal2026: { src: greynal2026Art, objectPosition: "50% 50%" },
+  jorogumo2026: { src: jorogumo2026Art, objectPosition: "50% 50%" },
+  gyumei2026: { src: gyumei2026Art, objectPosition: "50% 50%" },
+  chiikabu2026: { src: chiikabu2026Art, objectPosition: "50% 50%" },
+  "chiikabu-true": { src: chiikabuTrueArt, objectPosition: "50% 50%" },
 };

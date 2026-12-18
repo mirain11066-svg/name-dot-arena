@@ -6485,6 +6485,17 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "reze2026" && skillName === "誘惑（ゆうわく）") return 1;
   if (species === "reze-bomb" && skillName === "部分爆破（ぶぶんばくは）") return 1;
   if (species === "reze-bomb" && skillName === "全身爆破（ぜんしんばくは）") return 2;
+  if (species === "deku2026" && skillName === "デトロイトスマッシュ") return 1;
+  if (species === "deku2026" && skillName === "デラウェアスマッシュ") return 2;
+  if (species === "barboros2026" && skillName === "闇竜のアギト（あんりゅうのアギト）") return 1;
+  if (species === "barboros2026" && skillName === "破滅の魔球（はめつのまきゅう）") return 3;
+  if (species === "greynal2026" && skillName === "業炎球（ごうえんきゅう）") return 1;
+  if (species === "greynal2026" && skillName === "ライトニングブレス") return 2;
+  if (species === "jorogumo2026" && skillName === "くもの糸にからめる") return 1;
+  if (species === "gyumei2026" && skillName === "マヒャド斬り（マヒャドぎり）") return 1;
+  if (species === "gyumei2026" && skillName === "居合一閃（いあいいっせん）") return 2;
+  if (species === "chiikabu2026" && skillName === "いたずら") return 1;
+  if (species === "chiikabu-true" && skillName === "羽音（はおと）") return 1;
   if (species === "hassan2026" && skillName === "せいけんづき") return 1;
   if (species === "mireyu2026" && skillName === "ベホイミ") return 1;
   if (species === "mireyu2026" && skillName === "スクルト") return 2;
@@ -6640,6 +6651,16 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "reze2026") return "近";
   if (species === "reze-bomb" && skillName === "全身爆破（ぜんしんばくは）") return "近";
   if (species === "reze-bomb") return "遠";
+  if (species === "deku2026" && skillName === "デラウェアスマッシュ") return "遠";
+  if (species === "deku2026") return "近";
+  if (species === "barboros2026" && skillName === "破滅の魔球（はめつのまきゅう）") return "遠";
+  if (species === "barboros2026") return "近";
+  if (species === "greynal2026" || species === "jorogumo2026") return "遠";
+  if (species === "gyumei2026") return "近";
+  if (species === "chiikabu2026" && skillName === "いたずら") return "遠";
+  if (species === "chiikabu2026") return "近";
+  if (species === "chiikabu-true" && skillName === "羽音（はおと）") return "遠";
+  if (species === "chiikabu-true") return "近";
   if (species === "jinshi2026" && skillName === "剣術（けんじゅつ）") return "近";
   if (species === "jinshi2026") return "遠";
   if (species === "despisaro2026" && skillName === "魔族の爪（まぞくのつめ）") return "近";
@@ -9459,6 +9480,20 @@ export function skillScopeMarkFor(skillName: string, species?: string): "単" | 
   if (species === "reze2026") return "単";
   if (species === "reze-bomb" && skillName === "全身爆破（ぜんしんばくは）") return "全";
   if (species === "reze-bomb") return "単";
+  if (species === "deku2026" && skillName === "デラウェアスマッシュ") return "全";
+  if (species === "deku2026") return "単";
+  if (species === "barboros2026" && skillName === "破滅の魔球（はめつのまきゅう）") return "全";
+  if (species === "barboros2026") return "単";
+  if (species === "greynal2026" && skillName === "ライトニングブレス") return "全";
+  if (species === "greynal2026") return "単";
+  if (species === "jorogumo2026" && skillName === "くもの糸にからめる") return "全";
+  if (species === "jorogumo2026") return "単";
+  if (species === "gyumei2026" && skillName === "居合一閃（いあいいっせん）") return "全";
+  if (species === "gyumei2026") return "単";
+  if (species === "chiikabu2026" && skillName === "いたずら") return "全";
+  if (species === "chiikabu2026") return "単";
+  if (species === "chiikabu-true" && skillName === "羽音（はおと）") return "全";
+  if (species === "chiikabu-true") return "単";
   if (species === "chamoro") return "単";
   if (species === "lucci" || species === "lucci-awakened" || species === "dhoulmagus" || species === "dhoulmagus-bird") return "単";
   if (species === "jahagaros" || species === "retis") return "単";
@@ -9580,6 +9615,8 @@ export function skillHitCount(skillName: string, species?: string | null): numbe
       return skillName === "魔鏡氷晶" ? 3 : 1;
     case "kiba":
       return skillName === "牙通牙" ? 3 : 1;
+    case "barboros2026":
+      return skillName === "闇竜のアギト（あんりゅうのアギト）" ? 4 : 1;
     case "lucci":
       // ロブ・ルッチ's 指銃・黄連 (player spec
       // 2026-12-18) strikes three times at 90.
@@ -16212,5 +16249,35 @@ export function rezeBombForm(f: Fighter): Fighter {
     abilityName: "爆発（ばくはつ）",
     abilityDesc: "攻撃が命中した時、30%の確率で威力100の追撃をする。",
     appearance: { ...f.appearance, species: "reze-bomb" },
+  };
+}
+
+// ちいかぶ（正体）【SR】擬態型モンスター、
+// クリーピー・リーフ、HP引き継ぎ・こうげき40・
+// すばやさ38。ムキムキ: 変身時こうげき+1・
+// 被ダメ15%軽減。角突き250近単30%すくみ、
+// 羽音120遠全ウィンド30%すばやさ-1 CT1。
+export function chiikabuTrueForm(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "ちいかぶ（正体）",
+    epithet: "擬態型モンスター",
+    elementId: "creepy",
+    subElementId: "leaf",
+    hp: f.hp,
+    atk: 40,
+    spd: 38,
+    skill1Name: "角突き（つのづき）",
+    skill1Power: 250,
+    skill1Desc: "角で近距離から相手1体を突く。命中した相手に30%の確率ですくみを付与する。",
+    skill1Element: "leaf",
+    skill2Name: "羽音（はおと）",
+    skill2Power: 120,
+    skill2Desc: "羽音で遠距離から相手全員を攻撃する。命中した相手のすばやさが30%の確率で1段階低下する。使った後は1ターン使えない。",
+    skill2Element: "wind",
+    abilityName: "ムキムキ",
+    abilityDesc: "変身した時、こうげきが1段階上昇し、被ダメを15%軽減する。",
+    appearance: { ...f.appearance, species: "chiikabu-true" },
   };
 }

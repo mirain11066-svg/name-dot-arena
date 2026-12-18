@@ -1686,3 +1686,125 @@ ab: ["安全ピン（あんぜんピン）", "HP50%以下になった時、首�
 scene: { bgTop: "#f6e3c8", bgBottom: "#c98a5a", pattern: "stars", effect: "sparkles", effectColor: "#ff8fc7"},
 });
 }
+
+// 緑谷出久【UR】デク、ブレイブ・ウィンド、HP1040・
+// こうげき47・すばやさ46 (player spec 2026-12-18)。
+// ワン・フォー・オール命中毎与ダメ5%最大20%。
+export const DEKU2026_NAMES = ["緑谷出久", "みどりやいずく", "デク", "Deku", "Izuku Midoriya", "緑谷", "僕のヒーローアカデミアの緑谷出久"];
+export function deku2026Card(name: string): GeneratedCard {
+return fixed20261218("緑谷出久", {
+epithet: "デク", classId: "hero",
+elementId: "brave", subElementId: "wind",
+hp: 1040, atk: 47, def: 36, spd: 46,
+form: "humanoid", species: "deku2026",
+skin: "#ffe0d0", hair: "#2a6a4a", primary: "#2a7a5a",
+secondary: "#e8eef4", accent: "#e94a3a",
+s1: ["デトロイトスマッシュ", 280, "brave"],
+d1: "近距離から相手1体に渾身のパンチを叩き込む。自身の最大HP10%の反動を受ける。使った後は1ターン使えない。",
+s2: ["デラウェアスマッシュ", 140, "wind"],
+d2: "指弾の衝撃波で遠距離から相手全員を攻撃する。命中した相手に30%の確率ですくみを付与する。使った後は2ターン使えない。",
+ab: ["ワン・フォー・オール", "攻撃が命中するたびに与ダメが5%アップする。最大20%まで上がる。"],
+scene: { bgTop: "#a8dcf0", bgBottom: "#5aa8d8", pattern: "vortex", effect: "sparkles", effectColor: "#7ee8a2"},
+});
+}
+
+// バルボロス【UR】闇竜、ドラゴン・ダークネス、
+// HP1080・こうげき48・すばやさ38 (player spec)。
+export const BARBOROS2026_NAMES = ["バルボロス", "ばるぼろす", "Barboros", "ドラゴンクエストIXのバルボロス"];
+export function barboros2026Card(name: string): GeneratedCard {
+return fixed20261218("バルボロス", {
+epithet: "闇竜（あんりゅう）", classId: "monster",
+elementId: "dragon", subElementId: "dark",
+hp: 1080, atk: 48, def: 37, spd: 38,
+form: "dragon", species: "barboros2026", back: "wings",
+skin: "#3a2a4a", hair: "#1a1a2a", primary: "#4a2a6a",
+secondary: "#23232e", accent: "#c94f7a",
+s1: ["闇竜のアギト（あんりゅうのアギト）", 70, "dark"],
+d1: "闇の爪で近距離から相手1体を4回攻撃する。1回ごとに10%の確率で呪いを付与する。使った後は1ターン使えない。",
+s2: ["破滅の魔球（はめつのまきゅう）", 150, "dark"],
+d2: "闇の息を広範囲に放って遠距離から相手全員を攻撃する。命中した相手のこうげきが30%の確率で1段階低下する。使った後は3ターン使えない。",
+ab: ["闇竜のオーラ（あんりゅうのオーラ）", "HP50%以上の時、被ダメを20%軽減する。"],
+scene: { bgTop: "#2a1a3a", bgBottom: "#120a1e", pattern: "vortex", effect: "embers", effectColor: "#9a6aff"},
+});
+}
+
+// グレイナル【UR】空の英雄、ドラゴン・ホーリー、
+// HP1060・こうげき47・すばやさ40 (player spec)。
+export const GREYNAL2026_NAMES = ["グレイナル", "ぐれいなる", "Greynal", "ドラゴンクエストIXのグレイナル"];
+export function greynal2026Card(name: string): GeneratedCard {
+return fixed20261218("グレイナル", {
+epithet: "空の英雄（そらのえいゆう）", classId: "monster",
+elementId: "dragon", subElementId: "light",
+hp: 1060, atk: 47, def: 36, spd: 40,
+form: "dragon", species: "greynal2026", back: "wings",
+skin: "#e8eef4", hair: "#c9a84a", primary: "#e8eef4",
+secondary: "#c9a84a", accent: "#f4a03a",
+s1: ["業炎球（ごうえんきゅう）", 280, "fire"],
+d1: "炎の球を放って遠距離から相手1体を攻撃する。命中した相手に30%の確率でやけどを付与する。使った後は1ターン使えない。",
+s2: ["ライトニングブレス", 140, "thunder"],
+d2: "稲妻の息を吐いて遠距離から相手全員を攻撃する。命中した相手に30%の確率で麻痺を付与する。使った後は2ターン使えない。",
+ab: ["空の英雄（そらのえいゆう）", "バトル開始時、味方全体のこうげきを1段階上昇する。"],
+scene: { bgTop: "#f4a03a", bgBottom: "#8a2a1a", pattern: "embers", effect: "embers", effectColor: "#ffd76a"},
+});
+}
+
+// 女郎蜘蛛【SR】くもの糸の妖怪、クリーピー・
+// ラブリー、HP920・こうげき37・すばやさ36。
+export const JOROGUMO2026_NAMES = ["女郎蜘蛛", "じょろうぐも", "ジョローグ", "Jorogumo", "妖怪ウォッチの女郎蜘蛛"];
+export function jorogumo2026Card(name: string): GeneratedCard {
+return fixed20261218("女郎蜘蛛", {
+epithet: "くもの糸の妖怪", classId: "monster",
+elementId: "creepy", subElementId: "lovely",
+hp: 920, atk: 37, def: 30, spd: 36,
+form: "humanoid", species: "jorogumo2026",
+skin: "#ffe0d0", hair: "#4a2a6a", primary: "#23232e",
+secondary: "#c94f7a", accent: "#ff8fc7",
+s1: ["桃色ドトンドトーン（ももいろドトンドトーン）", 240, "earth"],
+d1: "大きな岩を落として遠距離から相手1体を攻撃する。命中した相手に30%の確率ですくみを付与する。",
+s2: ["くもの糸にからめる", 0, "creepy"],
+d2: "糸で遠距離から相手全員を絡め取る。相手全体のすばやさが30%の確率で1段階低下する。使った後は1ターン使えない。",
+ab: ["大将（たいしょう）", "相手を倒すたび、こうげきを1段階上昇する。"],
+scene: { bgTop: "#2a1a3a", bgBottom: "#4a2a5a", pattern: "stars", effect: "sparkles", effectColor: "#ff8fc7"},
+});
+}
+
+// ギュメイ将軍【SSR】戦鬼、ブレイブ・メタル、
+// HP970・こうげき45・すばやさ48 (player spec)。
+export const GYUMEI2026_NAMES = ["ギュメイ将軍", "ギュメイしょうぐん", "ぎゅめいしょうぐん", "Gyumei", "ドラゴンクエストIXのギュメイ将軍"];
+export function gyumei2026Card(name: string): GeneratedCard {
+return fixed20261218("ギュメイ将軍", {
+epithet: "戦鬼（せんき）", classId: "hero",
+elementId: "brave", subElementId: "metal",
+hp: 970, atk: 45, def: 34, spd: 48,
+form: "beast", species: "gyumei2026",
+skin: "#e8d9a0", hair: "#f4f0e8", primary: "#4a2a6a",
+secondary: "#23232e", accent: "#c9a84a",
+s1: ["マヒャド斬り（マヒャドぎり）", 270, "ice"],
+d1: "氷を纏った刀で近距離から相手1体を斬る。命中した相手に30%の確率で凍結を付与する。使った後は1ターン使えない。",
+s2: ["居合一閃（いあいいっせん）", 140, "metal"],
+d2: "近距離の相手全員を一閃で斬る。相手のアビリティの効果を受けない。使った後は2ターン使えない。",
+ab: ["ロケットスタート", "バトル開始後3ターン目まで、与ダメが20%アップする。"],
+scene: { bgTop: "#3a2a4a", bgBottom: "#1a1226", pattern: "stars", effect: "sparkles", effectColor: "#c9a84a"},
+});
+}
+
+// ちいかぶ【R】新しいともだち、ラブリー・リーフ、
+// HP850・こうげき32・すばやさ42。HP50%以下で
+// 正体を現して変身 (ちいかぶ（正体）【SR】)。
+export const CHIIKABU2026_NAMES = ["ちいかぶ", "チイカブ", "ちいかぶ（正体）", "Chiikabu", "ちいかわのちいかぶ"];
+export function chiikabu2026Card(name: string): GeneratedCard {
+return fixed20261218("ちいかぶ", {
+epithet: "新しいともだち", classId: "monster",
+elementId: "lovely", subElementId: "leaf",
+hp: 850, atk: 32, def: 28, spd: 42,
+form: "beast", species: "chiikabu2026",
+skin: "#ffffff", hair: "#8a5a3a", primary: "#ffffff",
+secondary: "#5a8a3a", accent: "#ff8fc7",
+s1: ["つのはさみ", 210, "leaf"],
+d1: "角で近距離から相手1体をはさむ。命中した相手に30%の確率で拘束を付与する。",
+s2: ["いたずら", 100, "lovely"],
+d2: "遠距離から相手全員にいたずらする。命中した相手に30%の確率で幻を付与する。使った後は1ターン使えない。",
+ab: ["擬態型（ぎたいがた）", "HP50%以下になった時、正体を現して変身する。1試合に1回。"],
+scene: { bgTop: "#bfe8a8", bgBottom: "#5a9a4a", pattern: "stars", effect: "sparkles", effectColor: "#ffffff"},
+});
+}
