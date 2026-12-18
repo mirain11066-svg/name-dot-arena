@@ -12200,3 +12200,17 @@ input[type="range"]::-moz-range-progress {
     transition: none !important;
   }
 }
+
+/* nda-polish-option-parchment-v1 (2026-12-18): アルバムの
+   ページ選択は閉じている時は羊皮紙ピルなのに、開いた一覧
+   (option)だけブラウザ既定の白地・黒文字で世界観から浮く。
+   一覧も羊皮紙＋茶文字にし、選んでいるページは金地で示す。
+   寸法は変えない。末尾固定。 */
+select option {
+  background-color: #fff6dd;
+  color: #4a2f06;
+}
+select option:checked {
+  background-color: #f4c92f;
+  color: #4a2f06;
+}
