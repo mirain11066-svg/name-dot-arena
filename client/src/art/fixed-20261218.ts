@@ -72,6 +72,8 @@ import king2026Art from "../assets/king2026-art.webp";
 import smoker2026Art from "../assets/smoker2026-art.webp";
 import usagi2026Art from "../assets/usagi2026-art.webp";
 import tashigi2026Art from "../assets/tashigi2026-art.webp";
+import siren2026Art from "../assets/siren2026-art.webp";
+import gloriosa2026Art from "../assets/gloriosa2026-art.webp";
 
 export const ART: Record<string, { src: string; objectPosition: string }> = {
   hydreigon: { src: hydreigonArt, objectPosition: "50% 50%" },
@@ -143,4 +145,6 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   smoker2026: { src: smoker2026Art, objectPosition: "50% 50%" },
   usagi2026: { src: usagi2026Art, objectPosition: "50% 50%" },
   tashigi2026: { src: tashigi2026Art, objectPosition: "50% 50%" },
+  siren2026: { src: siren2026Art, objectPosition: "50% 50%" },
+  gloriosa2026: { src: gloriosa2026Art, objectPosition: "50% 50%" },
 };

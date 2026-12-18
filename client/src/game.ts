@@ -150,7 +150,9 @@ export const ELEMENT_NAMES: Record<string, string> = {
   lovely: "ラブリー",
   horror: "ホラー",
   brave: "ブレイブ",
-  battle: "バトル",
+  // バトル属性はブレイブに統一 (player 2026-12-18):
+  // legacy battle ids read as ブレイブ everywhere.
+  battle: "ブレイブ",
   faker: "フェイカー",
   creepy: "クリーピー",
   dragon: "ドラゴン",
@@ -175,7 +177,7 @@ export const ELEMENT_COLORS: Record<string, string> = {
   lovely: "#ff8fc7",
   horror: "#8a6ac8",
   brave: "#f5821f",
-  battle: "#9c6b30",
+  battle: "#f5821f",
   // フェイカー holds both ホーリー and ダークネス: a pale violet
   // between holy gold and darkness purple.
   faker: "#b39ddb",
@@ -590,6 +592,7 @@ export function isHealSkill(skillName: string): boolean {
     // ドラゴンクエスト batch 11: ベホイミスライム's ベホイミ.
     skillName === "ベホイミ" ||
     skillName === "薬の調合（くすりのちょうごう）" ||
+    skillName === "老いてなおの護身術（おいてなおのごしんじゅつ）" ||
     // ゼルダの伝説 batch 2 heals whose names carry no heal keyword.
     skillName === "かもめの歌声" ||
     skillName === "ソニアの祈り" ||
@@ -6471,6 +6474,8 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
  if (species === "smoker2026" && skillName === "ホワイト・アウト") return 2;
  if (species === "usagi2026" && skillName === "ウラララ") return 1;
  if (species === "tashigi2026" && skillName === "乱香蝶（らんがちょう）") return 1;
+  if (species === "siren2026" && skillName === "人魚のコーラス（にんぎょのコーラス）") return 2;
+  if (species === "gloriosa2026" && skillName === "老いてなおの護身術（おいてなおのごしんじゅつ）") return 1;
   if (species === "hassan2026" && skillName === "せいけんづき") return 1;
   if (species === "mireyu2026" && skillName === "ベホイミ") return 1;
   if (species === "mireyu2026" && skillName === "スクルト") return 2;
@@ -6614,6 +6619,8 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
  if (species === "usagi2026" && skillName === "黄色い棒（きいろいぼう）") return "近";
  if (species === "usagi2026") return "遠";
  if (species === "tashigi2026") return "近";
+  if (species === "barbara2026" || species === "maomao2026" || species === "pisaro2026" || species === "katojun2026" || species === "garumazzo2026" || species === "megadragonite" || species === "siren2026") return "遠";
+  if (species === "gloriosa2026") return "近";
   if (species === "jinshi2026" && skillName === "剣術（けんじゅつ）") return "近";
   if (species === "jinshi2026") return "遠";
   if (species === "despisaro2026" && skillName === "魔族の爪（まぞくのつめ）") return "近";
@@ -9418,6 +9425,9 @@ export function skillScopeMarkFor(skillName: string, species?: string): "単" | 
  if (species === "tashigi2026" && skillName === "乱香蝶（らんがちょう）") return "全";
  if (species === "tashigi2026") return "単";
   if (species === "garumazzo2026") return "単";
+  if (species === "siren2026" && skillName === "人魚のコーラス（にんぎょのコーラス）") return "全";
+  if (species === "siren2026") return "単";
+  if (species === "gloriosa2026") return "単";
   if (species === "chamoro") return "単";
   if (species === "lucci" || species === "lucci-awakened" || species === "dhoulmagus" || species === "dhoulmagus-bird") return "単";
   if (species === "jahagaros" || species === "retis") return "単";
@@ -9824,14 +9834,14 @@ export function skillMarkTextFor(skillName: string, species?: string): string {
 // リーフ > ウォータ・グラウンド (weak to ヒート・アイス);
 // ホラー <-> ラブリー, クリーピー <-> ラブリー.
 // Category relations: ブレイブ > ホラー・ダークネス (weak to
-// フェイカー・クリーピー); バトル > フェイカー・クリーピー
+// フェイカー・クリーピー); ブレイブ > フェイカー・クリーピー
 // (weak to ホラー・ダークネス・ラブリー); ダークネス >
-// バトル・フェイカー; フェイカー > ダークネス・ブレイブ;
+// ブレイブ・フェイカー; フェイカー > ダークネス・ブレイブ;
 // クリーピー > ブレイブ・ラブリー (weak to ラブリー, hence
 // the mutual pair above). ホーリー (restored) > ダークネス・
 // ホラー, and ダークネス > ホーリー as well — light and
 // darkness are a mutual pair, like ホラー <-> ラブリー.
-// サイコ (psychic, added later) > バトル・フェイカー — the
+// サイコ (psychic, added later) > ブレイブ・フェイカー — the
 // mind outreads muscle and tricks — and ダークネス・ホラー
 // > サイコ: darkness and dread cloud the mind.
 // グラウンド > ヒート and ドラゴン > ドラゴン were added
@@ -9846,20 +9856,20 @@ const BEATS: Record<string, string[]> = {
   fire: ["leaf", "ice", "metal"],
   water: ["fire", "earth"],
   thunder: ["water", "wind"],
-  wind: ["leaf", "battle"],
+  wind: ["leaf", "brave"],
   dark: ["psycho", "holy"],
   holy: ["dark", "dragon"],
-  battle: ["metal", "dark", "normal"],
-  brave: ["dark", "creepy"],
+  // バトル→ブレイブ統一: 旧バトルとブレイブの相性を統合。
+  brave: ["metal", "dark", "normal", "creepy"],
   horror: ["brave", "psycho"],
   creepy: ["horror", "lovely"],
   ice: ["wind", "leaf", "dragon"],
   metal: ["ice", "faker"],
-  dragon: ["dragon", "battle"],
+  dragon: ["dragon", "brave"],
   lovely: ["dark", "horror"],
   faker: ["psycho", "lovely"],
   earth: ["thunder", "metal"],
-  psycho: ["battle", "faker"],
+  psycho: ["brave", "faker"],
   leaf: ["water", "earth"],
 };
 const WEAK_TO: Record<string, string[]> = {
@@ -9869,8 +9879,7 @@ const WEAK_TO: Record<string, string[]> = {
   wind: ["thunder", "metal"],
   dark: ["brave", "lovely"],
   holy: ["metal", "psycho"],
-  battle: ["wind", "psycho"],
-  brave: ["horror", "dragon"],
+  brave: ["wind", "psycho", "horror", "dragon"],
   horror: ["holy", "lovely"],
   creepy: ["brave", "metal"],
   ice: ["fire", "metal"],
@@ -9892,7 +9901,7 @@ const WEAK_TO: Record<string, string[]> = {
 // own).
 export const TYPE_BEATS = BEATS;
 export const TYPE_CHART_ORDER: string[] = [
-  "fire", "water", "thunder", "wind", "dark", "holy", "battle",
+  "fire", "water", "thunder", "wind", "dark", "holy",
   "brave", "horror", "creepy", "ice", "metal", "dragon", "lovely",
   "faker", "earth", "psycho", "leaf", "normal",
 ];
@@ -9939,7 +9948,7 @@ export function omakaseDeck(cards: Card[]): { cardIds: number[]; itemIds: number
 }
 
 export function typeWeakTo(id: string): string[] {
-  return WEAK_TO[id] ?? [];
+  return WEAK_TO[normElement(id)] ?? [];
 }
 
 function normElement(id: string): string {
@@ -9949,6 +9958,10 @@ function normElement(id: string): string {
   // ホーリー is back: both of its ids ("light", and the
   // older "holy") fight as the one ホーリー element.
   if (id === "light" || id === "holy") return "holy";
+  // バトル属性はブレイブに全概念統一 (player
+  // 2026-12-18): owned/legacy battle cards fight,
+  // match and display as ブレイブ.
+  if (id === "battle") return "brave";
   return id === "forest" ? "leaf" : id;
 }
 
@@ -10249,7 +10262,7 @@ export function ssjVegetaForm(f: Fighter): Fighter {
     skill1Name: "ビッグバンアタック",
     skill1Power: 210,
     skill1Desc: "圧縮したエネルギー弾を敵1体に遠距離から放つ。30%の確率で相手をすくみ状態にする。",
-    skill1Element: "battle",
+    skill1Element: "brave",
     skill2Name: "ファイナルフラッシュ",
     skill2Power: 270,
     skill2Desc: "全身の気を束ねた極大のエネルギー波を敵1体に遠距離から放つ。使うと自分のこうげきが1段階下がる。",
@@ -10281,7 +10294,7 @@ export function ssjGokuForm(f: Fighter): Fighter {
     skill1Name: "超かめはめ波",
     skill1Power: 250,
     skill1Desc: "限界を超えた気を束ねた極大のエネルギー波を敵1体に遠距離から放つ。使うと自分のこうげきが1段階下がる。",
-    skill1Element: "battle",
+    skill1Element: "brave",
     skill2Name: "元気玉",
     skill2Power: 150,
     skill2Desc: "みんなから集めた元気の巨大な玉を、敵全体に遠距離から放つ。",
@@ -10319,7 +10332,7 @@ export function gear5LuffyForm(f: Fighter): Fighter {
     skill2Name: "ゴムゴムの猿神銃",
     skill2Power: 250,
     skill2Desc: "巨大化した拳を叩き込み、敵1体を近距離から打ち砕く。使うと自分のすばやさが1段階下がる。",
-    skill2Element: "battle",
+    skill2Element: "brave",
     abilityName: "ニカ",
     abilityDesc: "変身したとき、こうげきが1段階上がり、すばやさが1段階上がる。ぼうぎょが上がって受けるダメージを20%減らす。",
     subElementId: "brave",
@@ -10482,7 +10495,7 @@ export function chochoButterflyForm(f: Fighter): Fighter {
     artUrl: null,
     name: "秋道チョウチョウ（超蝶）",
     epithet: "超チョウチョウ蝶モード",
-    elementId: "battle",
+    elementId: "brave",
     subElementId: "brave",
     hp: f.hp,
     atk: 46,
@@ -10490,7 +10503,7 @@ export function chochoButterflyForm(f: Fighter): Fighter {
     skill1Name: "蝶モード・怪力拳",
     skill1Power: 260,
     skill1Desc: "蝶のチャクラを込めた怪力拳で近距離から相手1体を打ち抜き、ぼうぎょを1段階下げる。",
-    skill1Element: "battle",
+    skill1Element: "brave",
     skill2Name: "蝶モード・超爆発",
     skill2Power: 140,
     skill2Desc: "巨大な蝶のチャクラを遠距離から敵全体に爆発させる。使った後は2ターン使えない。",
@@ -10750,7 +10763,7 @@ export function chojiButterflyForm(f: Fighter): Fighter {
     skill1Name: "蝶弾爆撃",
     skill1Power: 270,
     skill1Desc: "蝶のチャクラを拳に込めて近距離から相手1体を打ち抜く。命中した相手の能力上昇を解除する。",
-    skill1Element: "battle",
+    skill1Element: "brave",
     skill2Name: "超倍化の術",
     skill2Power: 130,
     skill2Desc: "体を巨大化させて近距離の敵全体を押し潰す。30%の確率で相手のすばやさを1段階低下させる。使った後は2ターン使えない。",
@@ -10925,7 +10938,7 @@ export function machampGigantamaxForm(f: Fighter): Fighter {
     artUrl: null,
     name: "カイリキー（キョダイマックス）",
     epithet: "4本腕の巨人",
-    elementId: "battle",
+    elementId: "brave",
     subElementId: null,
     hp: 1400,
     atk: 45,
@@ -10933,11 +10946,11 @@ export function machampGigantamaxForm(f: Fighter): Fighter {
     skill1Name: "キョダイシンゲキ",
     skill1Power: 270,
     skill1Desc: "巨大な拳で近距離から相手1体を叩き潰す。命中した相手の能力上昇を解除する。使った後は1ターン使えない。",
-    skill1Element: "battle",
+    skill1Element: "brave",
     skill2Name: "ダイナックル",
     skill2Power: 130,
     skill2Desc: "巨大な拳の衝撃で近距離の敵全体を薙ぎ払う。命中した相手に30%の確率で拘束状態にする。使った後は2ターン使えない。",
-    skill2Element: "battle",
+    skill2Element: "brave",
     abilityName: "巨人の体",
     abilityDesc: "受けるダメージが20%軽減される。攻撃が命中した時、30%の確率で自分のこうげきが1段階上がる。",
     appearance: { ...f.appearance, species: "machamp-gigantamax" },
@@ -11175,7 +11188,7 @@ export function leeKyomonForm(f: Fighter): Fighter {
     artUrl: null,
     name: "ロック・リー（八門遁甲・驚門）",
     epithet: "努力の天才",
-    elementId: "battle",
+    elementId: "brave",
     subElementId: "brave",
     hp: f.hp,
     atk: 45,
@@ -11183,7 +11196,7 @@ export function leeKyomonForm(f: Fighter): Fighter {
     skill1Name: "裏蓮華・極",
     skill1Power: 280,
     skill1Desc: "驚門の力で相手を蹴り上げ、近距離から地面へ叩きつける。命中した相手の能力上昇を解除する。使った後は1ターン使えない。",
-    skill1Element: "battle",
+    skill1Element: "brave",
     skill2Name: "木ノ葉大旋風",
     skill2Power: 130,
     skill2Desc: "鋭い回し蹴りで近距離の敵全体を薙ぎ払う。30%の確率で相手をすくみ状態にする。使った後は2ターン使えない。",
@@ -11211,7 +11224,7 @@ export function gaiShimonForm(f: Fighter): Fighter {
     artUrl: null,
     name: "マイト・ガイ（八門遁甲・死門）",
     epithet: "赤き蒸気",
-    elementId: "battle",
+    elementId: "brave",
     subElementId: "flame",
     hp: f.hp,
     atk: 50,
@@ -11219,7 +11232,7 @@ export function gaiShimonForm(f: Fighter): Fighter {
     skill1Name: "夜ガイ",
     skill1Power: 300,
     skill1Desc: "死門の赤き蒸気を纏い、近距離から相手1体へ渾身の蹴りを放つ。命中した相手の能力上昇を解除する。使った後は3ターン使えない。",
-    skill1Element: "battle",
+    skill1Element: "brave",
     skill2Name: "昼虎",
     skill2Power: 150,
     skill2Desc: "虎の形の衝撃波を遠距離から相手全体へ放つ。30%の確率で相手のこうげきを1段階下げる。使った後は3ターン使えない。",
@@ -11298,7 +11311,7 @@ export function yakumoDaikojinForm(f: Fighter): Fighter {
     artUrl: null,
     name: "ヤクモ（大荒神武装）",
     epithet: "荒ぶる大荒神",
-    elementId: "battle",
+    elementId: "brave",
     subElementId: null,
     hp: f.hp,
     atk: 48,
@@ -11306,11 +11319,11 @@ export function yakumoDaikojinForm(f: Fighter): Fighter {
     skill1Name: "天叢雲",
     skill1Power: 280,
     skill1Desc: "神剣で敵1体を近距離から斬る。相手の防御効果を無視する。",
-    skill1Element: "battle",
+    skill1Element: "brave",
     skill2Name: "大荒神の轟雷",
     skill2Power: 130,
     skill2Desc: "轟く雷を敵全体へ遠距離から落とす。命中した相手のすばやさを1段階下げる。",
-    skill2Element: "battle",
+    skill2Element: "brave",
     abilityName: "大荒神の力",
     abilityDesc: "自分の攻撃わざが命中した時、相手のこうげきを1段階低下させる。各相手につき1回まで。",
     appearance: { ...f.appearance, species: "mstyakumodaikojin" },
@@ -11421,7 +11434,7 @@ export function orgiaAigisForm(f: Fighter): Fighter {
     skill2Element: "metal",
     abilityName: "オルギアモード",
     abilityDesc: "変身したとき、こうげきが2段階上がる。ただし、ぼうぎょが下がって受けるダメージが1.2倍になる。",
-    subElementId: "battle",
+    subElementId: "brave",
     appearance: { ...f.appearance, species: "aigis-orgia" },
   };
 }
@@ -12877,7 +12890,7 @@ export function rillaboomGigantamaxForm(f: Fighter): Fighter {
     name: "ゴリランダー（キョダイマックス）",
     epithet: "ドラムポケモン",
     elementId: "leaf",
-    subElementId: "battle",
+    subElementId: "brave",
     hp: 1340,
     atk: 43,
     spd: 36,
@@ -12913,7 +12926,7 @@ export function cinderaceGigantamaxForm(f: Fighter): Fighter {
     name: "エースバーン（キョダイマックス）",
     epithet: "ストライカーポケモン",
     elementId: "flame",
-    subElementId: "battle",
+    subElementId: "brave",
     hp: 1310,
     atk: 44,
     spd: 48,
@@ -13380,7 +13393,7 @@ export function urshifuRapidGigantamaxForm(f: Fighter): Fighter {
     name: "ウーラオス（れんげきのかた・キョダイマックス）",
     epithet: "けんぽうポケモン",
     elementId: "water",
-    subElementId: "battle",
+    subElementId: "brave",
     hp: 1330,
     atk: 45,
     spd: 46,
@@ -13410,7 +13423,7 @@ export function urshifuSingleGigantamaxForm(f: Fighter): Fighter {
     name: "ウーラオス（いちげきのかた・キョダイマックス）",
     epithet: "けんぽうポケモン",
     elementId: "dark",
-    subElementId: "battle",
+    subElementId: "brave",
     hp: 1340,
     atk: 46,
     spd: 40,
@@ -13547,7 +13560,7 @@ export function megaBlastoiseFighter(base: Fighter): Fighter {
     skill2Name: "はどうだん",
     skill2Power: 180,
     skill2Desc: "波動を球にして撃ち出す遠距離攻撃。必ず命中する。",
-    skill2Element: "battle",
+    skill2Element: "brave",
     abilityName: "メガランチャー",
     abilityDesc: "遠距離の技の威力が1.3倍になる。",
     appearance: { ...base.appearance, species: "megablastoise", form: "beast" },
@@ -13586,7 +13599,7 @@ export function megaAudinoFighter(base: Fighter): Fighter {
     ...base,
     name: "メガタブンネ",
     epithet: "ヒヤリングポケモン",
-    elementId: "battle",
+    elementId: "brave",
     subElementId: "lovely",
     hp: 1100,
     atk: 30,
@@ -13594,7 +13607,7 @@ export function megaAudinoFighter(base: Fighter): Fighter {
     skill1Name: "ハイパーボイス",
     skill1Power: 120,
     skill1Desc: "透き通る大声で敵全体を震わせる遠距離攻撃。",
-    skill1Element: "battle",
+    skill1Element: "brave",
     skill2Name: "ねがいごと",
     skill2Power: 200,
     skill2Desc: "味方1体へのねがいを込める。次のターンの開始時に、その味方のHPが回復する。",
@@ -13640,7 +13653,7 @@ export function megaPidgeotFighter(base: Fighter): Fighter {
     ...base,
     name: "メガピジョット",
     epithet: "大空の王者",
-    elementId: "battle",
+    elementId: "brave",
     subElementId: "wind",
     hp: 950,
     atk: 35,
@@ -13678,7 +13691,7 @@ export function megaRaichuXFighter(base: Fighter): Fighter {
     skill2Name: "ドレインパンチ",
     skill2Power: 150,
     skill2Desc: "拳で殴りつける近距離攻撃。与えたダメージの半分だけ自分のHPが回復する。",
-    skill2Element: "battle",
+    skill2Element: "brave",
     abilityName: "せいでんき",
     abilityDesc: "近距離のわざを受けるたびに、30%の確率で相手を麻痺状態にする。",
     appearance: { ...base.appearance, species: "megaraichux", form: "beast" },
@@ -13784,7 +13797,7 @@ export function megaAlakazamFighter(base: Fighter): Fighter {
     skill2Name: "きあいだま",
     skill2Power: 220,
     skill2Desc: "気合いの弾で敵1体を撃つ遠距離攻撃。30%の確率で相手のこうげき段階を1下げる。",
-    skill2Element: "battle",
+    skill2Element: "brave",
     abilityName: "トレース",
     abilityDesc: "メガシンカしたとき、相手1体のアビリティをコピーして自分のアビリティとして使う。",
     appearance: { ...base.appearance, species: "megaalakazam", form: "humanoid" },
@@ -13904,14 +13917,14 @@ export function megaMewtwoXFighter(base: Fighter): Fighter {
     name: "メガミュウツーX",
     epithet: "遺伝子ポケモン",
     elementId: "faker",
-    subElementId: "battle",
+    subElementId: "brave",
     hp: 995,
     atk: 50,
     spd: 45,
     skill1Name: "インファイト",
     skill1Power: 260,
     skill1Desc: "敵1体に猛然と打ちかかる近距離攻撃。使用後、自分のすばやさ段階が1下がる。",
-    skill1Element: "battle",
+    skill1Element: "brave",
     skill2Name: "サイコブレイク",
     skill2Power: 240,
     skill2Desc: "念動力の塊で敵1体を撃つ遠距離攻撃。30%の確率で相手のこうげき段階を1下げる。",
@@ -14020,7 +14033,7 @@ export function megaChesnaughtFighter(base: Fighter): Fighter {
     name: "メガブリガロン",
     epithet: "よろいポケモン",
     elementId: "wind",
-    subElementId: "battle",
+    subElementId: "brave",
     hp: 1100,
     atk: 50,
     spd: 10,
@@ -14031,7 +14044,7 @@ export function megaChesnaughtFighter(base: Fighter): Fighter {
     skill2Name: "ドレインパンチ",
     skill2Power: 150,
     skill2Desc: "相手の体力を吸い取る近距離パンチ。与えたダメージの1/2だけ、自分のHPが回復する。",
-    skill2Element: "battle",
+    skill2Element: "brave",
     abilityName: "ぼうだん",
     abilityDesc: "遠距離のわざでぼうぎょが上がって受けるダメージを35%減らす。",
     appearance: { ...base.appearance, species: "megachesnaught", form: "beast" },
@@ -14092,7 +14105,7 @@ export function megaPyroarFighter(base: Fighter): Fighter {
     name: "メガカエンジシ",
     epithet: "おうじゃポケモン",
     elementId: "flame",
-    subElementId: "battle",
+    subElementId: "brave",
     hp: 905,
     atk: 40,
     spd: 50,
@@ -14103,7 +14116,7 @@ export function megaPyroarFighter(base: Fighter): Fighter {
     skill2Name: "ハイパーボイス",
     skill2Power: 120,
     skill2Desc: "大声で敵全体を攻撃する遠距離攻撃。相手の「結界」を無視して当たる。",
-    skill2Element: "battle",
+    skill2Element: "brave",
     abilityName: "ほのおのたてがみ",
     abilityDesc: "ファイアタイプのわざの威力が×1.5になる。",
     appearance: { ...base.appearance, species: "megapyroar", form: "beast" },
@@ -14163,7 +14176,7 @@ export function megaCrabrawlerFighter(base: Fighter): Fighter {
     ...base,
     name: "メガケケンカニ",
     epithet: "ボクシングポケモン",
-    elementId: "battle",
+    elementId: "brave",
     subElementId: "ice",
     hp: 995,
     atk: 50,
@@ -14175,7 +14188,7 @@ export function megaCrabrawlerFighter(base: Fighter): Fighter {
     skill2Name: "ばくれつパンチ",
     skill2Power: 130,
     skill2Desc: "爆裂する拳で敵1体を殴る近距離攻撃。相手を「混乱」状態にする。",
-    skill2Element: "battle",
+    skill2Element: "brave",
     abilityName: "てつのこぶし",
     abilityDesc: "パンチのわざ（アイスハンマー、ばくれつパンチ）の威力が×1.2になる。",
     appearance: { ...base.appearance, species: "megacrabrawler", form: "beast" },
@@ -14187,7 +14200,7 @@ export function megaDrampaFighter(base: Fighter): Fighter {
     ...base,
     name: "メガジジーロン",
     epithet: "おだやかポケモン",
-    elementId: "battle",
+    elementId: "brave",
     subElementId: "dragon",
     hp: 950,
     atk: 50,
@@ -14275,7 +14288,7 @@ export function megaZeraoraFighter(base: Fighter): Fighter {
     skill2Name: "ばくれつパンチ",
     skill2Power: 160,
     skill2Desc: "爆裂する拳で敵1体を殴る近距離攻撃。相手を「混乱」状態にする。",
-    skill2Element: "battle",
+    skill2Element: "brave",
     abilityName: "ちくでん",
     abilityDesc: "エレキのわざを受けるとダメージを受けず、最大HPの1/4を回復する。",
     appearance: { ...base.appearance, species: "megazeraora", form: "beast" },
@@ -14290,7 +14303,7 @@ export function megaFalinksFighter(base: Fighter): Fighter {
     ...base,
     name: "メガタイレーツ",
     epithet: "たいれつポケモン",
-    elementId: "battle",
+    elementId: "brave",
     subElementId: null,
     hp: 905,
     atk: 45,
@@ -14298,7 +14311,7 @@ export function megaFalinksFighter(base: Fighter): Fighter {
     skill1Name: "インファイト",
     skill1Power: 200,
     skill1Desc: "捨て身で敵1体に乱打する近距離攻撃。使うと自分のすばやさが1段階下がる。",
-    skill1Element: "battle",
+    skill1Element: "brave",
     skill2Name: "メガホーン",
     skill2Power: 200,
     skill2Desc: "巨大な角で敵1体を突き上げる近距離攻撃。",
@@ -14459,7 +14472,7 @@ export function megaHawluchaFighter(base: Fighter): Fighter {
     ...base,
     name: "メガルチャブル",
     epithet: "レスラーポケモン",
-    elementId: "battle",
+    elementId: "brave",
     subElementId: "wind",
     hp: 950,
     atk: 45,
@@ -14467,7 +14480,7 @@ export function megaHawluchaFighter(base: Fighter): Fighter {
     skill1Name: "フライングプレス",
     skill1Power: 210,
     skill1Desc: "リングの上から全体重を乗せて押しつぶす近距離攻撃。使うと自分が最大HPの1/8のダメージを受ける。",
-    skill1Element: "battle",
+    skill1Element: "brave",
     skill2Name: "つばめがえし",
     skill2Power: 170,
     skill2Desc: "空中で身をひるがえして切りつける近距離攻撃。必ず命中し、相手のよける効果を受けない。",
@@ -14490,7 +14503,7 @@ export function megaBarbaracleFighter(base: Fighter): Fighter {
     name: "メガガメノデス",
     epithet: "とげだまポケモン",
     elementId: "earth",
-    subElementId: "battle",
+    subElementId: "brave",
     hp: 995,
     atk: 45,
     spd: 30,
@@ -14501,7 +14514,7 @@ export function megaBarbaracleFighter(base: Fighter): Fighter {
     skill2Name: "クロスチョップ",
     skill2Power: 170,
     skill2Desc: "両腕のツメを交差させて切り裂く近距離攻撃。30%で威力が×1.5になる。",
-    skill2Element: "battle",
+    skill2Element: "brave",
     abilityName: "かたいツメ",
     abilityDesc: "近距離わざの威力が×1.3になる。",
     appearance: { ...base.appearance, species: "megabarbaracle", form: "golem" },
@@ -14591,7 +14604,7 @@ export function megaMalamarFighter(base: Fighter): Fighter {
     skill2Name: "ばかぢから",
     skill2Power: 200,
     skill2Desc: "怪力で叩きつぶす近距離攻撃。使うと自分のこうげきが1段階下がる。",
-    skill2Element: "battle",
+    skill2Element: "brave",
     abilityName: "あまのじゃく",
     abilityDesc: "自分の能力のアップと低下の効果が逆になる。",
     appearance: { ...base.appearance, species: "megamalamar", form: "beast" },
@@ -14646,7 +14659,7 @@ export function yoshitsuneUltimateFighter(base: Fighter): Fighter {
     ...base,
     name: "源義経（究極体）",
     epithet: "かつての英雄",
-    elementId: "battle",
+    elementId: "brave",
     subElementId: "horror",
     hp: base.hp,
     atk: 50,
@@ -14658,7 +14671,7 @@ export function yoshitsuneUltimateFighter(base: Fighter): Fighter {
     skill2Name: "赤だ。",
     skill2Power: 260,
     skill2Desc: "赤だ。の一撃で敵1体を近距離から斬る。",
-    skill2Element: "battle",
+    skill2Element: "brave",
     abilityName: "最凶の鬼武者",
     abilityDesc: "自分のわざは、相手のアビリティの効果を無視する。ぼうぎょが上がって受けるダメージを20%減らす。第3の技「伝説の弓射」も持つ。",
     appearance: { ...base.appearance, species: "yoshitsune-ultimate", form: "humanoid" },
@@ -14709,7 +14722,7 @@ export function megaKangaskhanFighter(base: Fighter): Fighter {
     ...base,
     name: "メガガルーラ",
     epithet: "おやこポケモン",
-    elementId: "battle",
+    elementId: "brave",
     subElementId: null,
     hp: 950,
     atk: 45,
@@ -14717,11 +14730,11 @@ export function megaKangaskhanFighter(base: Fighter): Fighter {
     skill1Name: "ドレインパンチ",
     skill1Power: 150,
     skill1Desc: "子供と一緒に殴りつける近距離攻撃。与えたダメージの1/2だけHPを回復する。",
-    skill1Element: "battle",
+    skill1Element: "brave",
     skill2Name: "グロウパンチ",
     skill2Power: 150,
     skill2Desc: "力を溜めて殴る近距離攻撃。20%の確率で自分のこうげきが1段階上がる。",
-    skill2Element: "battle",
+    skill2Element: "brave",
     abilityName: "おやこあい",
     abilityDesc: "自分の近距離わざは、1回のターンに2回攻撃する。2回目の威力は×0.5になる。",
     appearance: { ...base.appearance, species: "megakangaskhan", form: "beast" },
@@ -14775,7 +14788,7 @@ export function megaFeraligatrFighter(base: Fighter): Fighter {
     skill2Name: "とっしん",
     skill2Power: 220,
     skill2Desc: "敵1体に突進する近距離攻撃。使用後、反動で自分のHPが最大HPの1/8減る。",
-    skill2Element: "battle",
+    skill2Element: "brave",
     abilityName: "ドラゴンスキン",
     abilityDesc: "ノーンタイプのわざがドラゴンタイプになる。さらに、そのわざの威力が1.2倍になる。",
     appearance: { ...base.appearance, species: "megaferaligatr", form: "beast" },
@@ -14879,7 +14892,7 @@ export function megaHeracrossFighter(base: Fighter): Fighter {
     name: "メガヘラクロス",
     epithet: "いっかくポケモン",
     elementId: "creepy",
-    subElementId: "battle",
+    subElementId: "brave",
     hp: 950,
     atk: 50,
     spd: 40,
@@ -15032,7 +15045,7 @@ export function megaBlazikenFighter(base: Fighter): Fighter {
     name: "メガバシャーモ",
     epithet: "バーンポケモン",
     elementId: "flame",
-    subElementId: "battle",
+    subElementId: "brave",
     hp: 950,
     atk: 50,
     spd: 40,
@@ -15043,7 +15056,7 @@ export function megaBlazikenFighter(base: Fighter): Fighter {
     skill2Name: "とびひざげり",
     skill2Power: 240,
     skill2Desc: "跳び膝蹴りで敵1体を蹴る近距離攻撃。外すと、自分のHPが最大HPの1/4減る。",
-    skill2Element: "battle",
+    skill2Element: "brave",
     abilityName: "かそく",
     abilityDesc: "ターン終了時に、自分のすばやさが1段階アップする。",
     appearance: { ...base.appearance, species: "megablaziken", form: "beast" },
@@ -15209,7 +15222,7 @@ export function megaMedichamFighter(base: Fighter): Fighter {
     ...base,
     name: "メガチャーレム",
     epithet: "めいそうポケモン",
-    elementId: "battle",
+    elementId: "brave",
     subElementId: "faker",
     hp: 845,
     atk: 45,
@@ -15217,7 +15230,7 @@ export function megaMedichamFighter(base: Fighter): Fighter {
     skill1Name: "とびひざげり",
     skill1Power: 240,
     skill1Desc: "跳び膝蹴りで敵1体を蹴る近距離攻撃。外すと、自分のHPが最大HPの1/4減る。",
-    skill1Element: "battle",
+    skill1Element: "brave",
     skill2Name: "しねんのずつき",
     skill2Power: 200,
     skill2Desc: "念力をこめた頭突きで敵1体を撃つ近距離攻撃。30%の確率で相手をすくみ状態にする。",
@@ -15623,7 +15636,7 @@ export function megaStaraptorFighter(base: Fighter): Fighter {
     ...base,
     name: "メガムクホーク",
     epithet: "ムクドリポケモン",
-    elementId: "battle",
+    elementId: "brave",
     subElementId: "wind",
     hp: 950,
     atk: 50,
@@ -15631,7 +15644,7 @@ export function megaStaraptorFighter(base: Fighter): Fighter {
     skill1Name: "インファイト",
     skill1Power: 260,
     skill1Desc: "至近距離で敵1体を滅多打ちにする近距離攻撃。使用後、自分のすばやさが1段階低下する（あまのじゃくでアップになる）。",
-    skill1Element: "battle",
+    skill1Element: "brave",
     skill2Name: "ブレイブバード",
     skill2Power: 220,
     skill2Desc: "身を挺して敵1体に突進する近距離攻撃。使用後、自分のHPが最大HPの1/8減る。",
@@ -15652,7 +15665,7 @@ export function megaLopunnyFighter(base: Fighter): Fighter {
     ...base,
     name: "メガミミロップ",
     epithet: "うさぎポケモン",
-    elementId: "battle",
+    elementId: "brave",
     subElementId: null,
     hp: 845,
     atk: 50,
@@ -15660,7 +15673,7 @@ export function megaLopunnyFighter(base: Fighter): Fighter {
     skill1Name: "とびひざげり",
     skill1Power: 240,
     skill1Desc: "跳び上がって膝で敵1体を蹴る近距離攻撃。外すと、自分のHPが最大HPの1/4減る。",
-    skill1Element: "battle",
+    skill1Element: "brave",
     skill2Name: "ふいうち",
     skill2Power: 170,
     skill2Desc: "先制で使える近距離攻撃。ただし、相手がそのターンに攻撃わざを使うときだけ成功する。",
@@ -15766,7 +15779,7 @@ export function megaLucarioFighter(base: Fighter): Fighter {
     ...base,
     name: "メガルカリオ",
     epithet: "はどうポケモン",
-    elementId: "battle",
+    elementId: "brave",
     subElementId: "metal",
     hp: 905,
     atk: 50,
@@ -15774,7 +15787,7 @@ export function megaLucarioFighter(base: Fighter): Fighter {
     skill1Name: "はどうだん",
     skill1Power: 190,
     skill1Desc: "波導の弾で敵1体を撃つ遠距離攻撃。必ず命中する。",
-    skill1Element: "battle",
+    skill1Element: "brave",
     skill2Name: "ラスターカノン",
     skill2Power: 200,
     skill2Desc: "光の砲撃で敵1体を撃つ遠距離攻撃。30%で相手のこうげきが1段階低下する。",
@@ -15794,7 +15807,7 @@ export function megaLucarioZFighter(base: Fighter): Fighter {
     ...base,
     name: "メガルカリオZ",
     epithet: "はどうポケモン",
-    elementId: "battle",
+    elementId: "brave",
     subElementId: "metal",
     hp: 845,
     atk: 50,
@@ -15802,7 +15815,7 @@ export function megaLucarioZFighter(base: Fighter): Fighter {
     skill1Name: "かわらわり",
     skill1Power: 150,
     skill1Desc: "手刀で敵1体を打つ近距離攻撃。相手の「結界」を解除する。",
-    skill1Element: "battle",
+    skill1Element: "brave",
     skill2Name: "かみなりパンチ",
     skill2Power: 180,
     skill2Desc: "電撃の拳で敵1体を殴る近距離攻撃。30%で相手を「麻痺」状態にする。",
@@ -15853,14 +15866,14 @@ export function megaGalladeFighter(base: Fighter): Fighter {
     name: "メガエルレイド",
     epithet: "やいばポケモン",
     elementId: "faker",
-    subElementId: "battle",
+    subElementId: "brave",
     hp: 845,
     atk: 50,
     spd: 45,
     skill1Name: "インファイト",
     skill1Power: 260,
     skill1Desc: "刃で敵1体を滅多切りにする近距離攻撃。使用後、自分のすばやさが1段階低下する。",
-    skill1Element: "battle",
+    skill1Element: "brave",
     skill2Name: "サイコカッター",
     skill2Power: 200,
     skill2Desc: "念力の刃で敵1体を切り裂く近距離攻撃。30%の確率で威力が×1.5になる。",
@@ -15984,14 +15997,14 @@ export function megaScraftyFighter(base: Fighter): Fighter {
     name: "メガズルズキン",
     epithet: "ふくがんポケモン",
     elementId: "dark",
-    subElementId: "battle",
+    subElementId: "brave",
     hp: 950,
     atk: 50,
     spd: 25,
     skill1Name: "インファイト",
     skill1Power: 260,
     skill1Desc: "敵1体に猛烈な連撃を浴びせる近距離攻撃。使用後、自分のすばやさが1段階低下する。",
-    skill1Element: "battle",
+    skill1Element: "brave",
     skill2Name: "かみくだく",
     skill2Power: 200,
     skill2Desc: "鋭い牙で敵1体をかみ砕く近距離攻撃。30%で相手のこうげきが1段階低下する。",
@@ -16080,7 +16093,7 @@ export function megaEmboarFighter(base: Fighter): Fighter {
     name: "メガエンブオー",
     epithet: "こうてつポケモン",
     elementId: "flame",
-    subElementId: "battle",
+    subElementId: "brave",
     hp: 1100,
     atk: 50,
     spd: 20,
@@ -16114,13 +16127,13 @@ export function thirdSkillOfSpecies(
     case "ajurozak":
       return { name: "邪神のおたけび", power: 100, element: "horror", desc: "邪神の咆哮で敵全体を打つ。25%の確率ですくみ状態にする。わざ4は邪眼（威力250・ホラー・単体・40%石化）。" };
     case "smtyaldabaoth":
-      return { name: "四つの戒具", power: 230, element: "battle", desc: "HPが半分以下で顕現する戒具。選んだ戒具（処刑の銃・宣告の鐘・信念の剣）で攻撃する。" };
+      return { name: "四つの戒具", power: 230, element: "brave", desc: "HPが半分以下で顕現する戒具。選んだ戒具（処刑の銃・宣告の鐘・信念の剣）で攻撃する。" };
     case "dqnizuzerufa":
       return { name: "天に向かって魔力を放出", power: 280, element: "dark", desc: "魔力を天に向かって放出し、敵1体を打つ。" };
     case "ncbtomodachi":
       return { name: "ウイルス散布", power: 150, element: "dark", desc: "ウイルスを散布し、敵全体を打つ。" };
     case "rhapthorne":
-      return { name: "痛恨の一撃", power: 280, element: "battle", desc: "渾身の一撃で敵1体を打つ。クールタイム3。" };
+      return { name: "痛恨の一撃", power: 280, element: "brave", desc: "渾身の一撃で敵1体を打つ。クールタイム3。" };
     case "dqnergel":
       return { name: "いてつくはどう", power: 90, element: "dark", desc: "いてつく波動で敵全体の能力アップを消す。冥獣王に変身すると超回復になる。" };
     case "zygarde":
@@ -16132,7 +16145,7 @@ export function thirdSkillOfSpecies(
     case "yoshitsune":
       return { name: "神速斬り", power: 240, element: "horror", desc: "神速の斬撃で敵1体を斬る。" };
     case "yoshitsune-ultimate":
-      return { name: "伝説の弓射", power: 50, element: "battle", desc: "ランダムな敵へ5回矢を射る。クールタイム2。" };
+      return { name: "伝説の弓射", power: 50, element: "brave", desc: "ランダムな敵へ5回矢を射る。クールタイム2。" };
     case "jjktakaba":
       return { name: "漫才（ツッコミ待ち）", power: 150, element: "faker", desc: "漫才で敵1体を打つ。ツッコミ待ちの間、相手の行動を封じる。" };
     default:

@@ -2574,7 +2574,7 @@ export function CardView({
             >
               {ELEMENT_NAMES[fighter.elementId] ?? fighter.elementId}
             </span>
-            {fighter.subElementId && (
+            {fighter.subElementId && ELEMENT_NAMES[fighter.subElementId] !== ELEMENT_NAMES[fighter.elementId] && (
               <span
                 className="px-1.5 py-0.5 font-bold"
                 style={{

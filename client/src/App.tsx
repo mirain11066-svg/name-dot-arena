@@ -692,7 +692,7 @@ function SummonCardDetail({ card, meta }: { card: Card; meta?: string }) {
         <span className="detail-chip" style={{ background: ELEMENT_COLORS[card.elementId] ?? "#8d99b8", color: "#0a0f24" }}>
           {ELEMENT_NAMES[card.elementId] ?? card.elementId}
         </span>
-        {card.subElementId && (
+        {card.subElementId && ELEMENT_NAMES[card.subElementId] !== ELEMENT_NAMES[card.elementId] && (
           <span className="detail-chip" style={{ background: ELEMENT_COLORS[card.subElementId] ?? "#8d99b8", color: "#0a0f24" }}>
             {ELEMENT_NAMES[card.subElementId] ?? card.subElementId}
           </span>
@@ -2614,13 +2614,14 @@ function milestoneFor(count: number): { prev: number; next: number | null; pct: 
 // the coverage count never double-counts one element.
 const CANONICAL_ELEMENTS = [
   "normal", "flame", "water", "wind", "leaf", "thunder", "light",
-  "psycho", "dark", "metal", "lovely", "horror", "brave", "battle",
+  "psycho", "dark", "metal", "lovely", "horror", "brave",
   "faker", "creepy", "dragon", "earth", "ice",
 ];
 function canonicalElement(id: string): string {
   if (id === "fire") return "flame";
   if (id === "forest") return "leaf";
   if (id === "holy") return "light";
+  if (id === "battle") return "brave"; // バトル→ブレイブ統一
   return id;
 }
 function ownedElements(cards: Card[]): Set<string> {
