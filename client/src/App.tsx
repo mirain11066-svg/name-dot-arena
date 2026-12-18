@@ -36,7 +36,7 @@ import menuBgmUrl from "./assets/menu-bgm.mp3";
 import { LoopPlayer, audioCtx, evictAudioBuffer, installAudioUnlock, loadAudioBuffer, playCoinFanfare, playCoinTick, playFileSe, seBus } from "./audio";
 import navSummonIcon from "./assets/nav-summon-icon.webp";
 import castleTownBg from "./assets/castle-town-bg.webp";
-import homeArcadeFantasyBg from "./assets/home-arcade-fantasy-bg.webp"; // nda-home-bg-arcade-fantasy-v1
+import homeCastleTownBrightBg from "./assets/home-castle-town-bright-bg.webp"; // nda-home-bg-castle-town-bright-v1
 import magicGacha2Tier from "./assets/magic-gacha-2tier.webp";
 // nda-gacha-tap-instant-v1: 候補1「重いガチャ機」の0.1〜0.5秒切り抜きMP3
 import gachaHeavyTapSe from "./assets/gacha-heavy-tap.mp3";
@@ -6382,7 +6382,7 @@ export function App() {
         ["--detail-panel-frame" as string]: `url(${detailPanelFrame})`,
       }}
     >
-      <div aria-hidden="true" className="castle-town-bg nda-home-bg" style={{ backgroundImage: `url(${homeArcadeFantasyBg})` }} />
+      <div aria-hidden="true" className="castle-town-bg nda-home-bg" style={{ backgroundImage: `url(${homeCastleTownBrightBg})` }} />
       <RisingDots />
       <SafeAreaTopScrim backgroundColor="var(--bg)" />
       {!(tab === "battle" && battleActive) && (
