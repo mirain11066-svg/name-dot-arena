@@ -1308,7 +1308,7 @@ export function CardView({
   const [rezePreview, setRezePreview] = useState(false);
   const isReze = (baseFighter.appearance as Appearance).species === "reze2026" && baseFighter.abilityName === "安全ピン（あんぜんピン）";
   const [hendricksonPreview, setHendricksonPreview] = useState(false);
-  const isHendrickson = (baseFighter.appearance as Appearance).species === "hendrickson2026" && baseFighter.abilityName === "魔神の血（まじんのち）";
+  const isHendrickson = (baseFighter.appearance as Appearance).species === "hendrickson2026" && baseFighter.abilityName === "魔神の血";
   const [chiikabuPreview, setChiikabuPreview] = useState(false);
   const isChiikabu = (baseFighter.appearance as Appearance).species === "chiikabu2026" && baseFighter.abilityName === "擬態型（ぎたいがた）";
   const [feitanPreview, setFeitanPreview] = useState(false);

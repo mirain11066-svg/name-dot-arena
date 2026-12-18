@@ -522,6 +522,21 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
   },
 
   async listCards() {
+    // Owned rows from old definitions (デク/メリオダス/
+    // ゼルドリス/ガルーラ, player specs 2026-12-18) upgrade
+    // to the current fixed spec/art on listing.
+    const UPGRADE = new Set(["緑谷出久", "デク", "メリオダス", "ゼルドリス", "ガルーラ"]);
+    let dirty = false;
+    for (const c of db().cards) {
+      if (!UPGRADE.has(c.name)) continue;
+      const gen = generateFromName(c.name);
+      if (!gen.appearance.species) continue;
+      if (c.appearance.species !== gen.appearance.species || c.skill1Name !== gen.skill1Name || c.hp !== gen.hp) {
+        Object.assign(c, gen, { id: c.id, serial: c.serial, certCode: c.certCode, wins: c.wins, losses: c.losses, createdAt: c.createdAt, artUrl: null, boxArtId: c.boxArtId });
+        dirty = true;
+      } else if (c.artUrl) { c.artUrl = null; dirty = true; }
+    }
+    if (dirty) save();
     return {
       cards: [...db().cards].sort((a, b) => b.id - a.id).map(withBoxArt),
     };

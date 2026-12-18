@@ -993,7 +993,13 @@ const BUNDLED_ART_FILES: Record<string, string> = {
   mst2andersen: "mst2andersen-art.webp",
   mst2goethe: "mst2goethe-art.webp",
   // ヒロアカ バッチ#1.
-  mhamidoriya: "mhamidoriya-art.webp",
+  mhamidoriya: "deku2026-art.webp",
+  deku2026: "deku2026-art.webp",
+  meliodas2026: "meliodas2026-art.webp",
+  sdsmeliodas: "meliodas2026-art.webp",
+  zeldris2026: "zeldris2026-art.webp",
+  sdszeldris: "zeldris2026-art.webp",
+  kangaskhan: "kangaskhan2026-art.webp",
   mhabakugo: "mhabakugo-art.webp",
   mhatodoroki: "mhatodoroki-art.webp",
   mhauraraka: "mhauraraka-art.webp",
@@ -1684,7 +1690,7 @@ if (species === "pisaro2026" || species === "despisaro2026" || species === "kato
   if (species === "hendrickson2026" || species === "hendrickson-grey") return "ultra"; // SSR (player spec 2026-12-18)
   if (species === "reze2026") return "sr"; // SR (player spec 2026-12-18)
   if (species === "reze-bomb") return "ultra"; // SSR (player spec 2026-12-18)
-  if (species === "deku2026" || species === "barboros2026" || species === "greynal2026") return "legend"; // UR (player spec 2026-12-18)
+  if (species === "deku2026" || species === "barboros2026" || species === "greynal2026" || species === "zeldris2026" || species === "meliodas2026") return "legend"; // UR (player spec 2026-12-18)
   if (species === "gyumei2026") return "ultra"; // SSR (player spec 2026-12-18)
   if (species === "jorogumo2026" || species === "chiikabu-true") return "sr"; // SR (player spec 2026-12-18)
   if (species === "chiikabu2026") return "rare"; // R (player spec 2026-12-18)
@@ -2317,6 +2323,12 @@ async function upgradeToFixed(ctx: Ctx, row: CardRow): Promise<CardRow> {
       subElementId: gen.subElementId,
       appearance: JSON.stringify(gen.appearance),
       scene: JSON.stringify(gen.scene),
+      // Species changed (old definition row): drop the old
+      // art blob key so the old picture URL cannot shadow
+      // the current bundled art (デク 2026-12-18).
+      ...(app.species !== gen.appearance.species
+        ? { artBlobKey: null }
+        : {}),
     })
     .where(eq(schema.cards.id, row.id))
     .returning();
@@ -4272,6 +4284,14 @@ export const Actions = {
       const FIXED_UPGRADE_NAMES = new Set([
         "うちはサスケ", "うちはさすけ", "サスケ",
         "秋道チョウチョウ", "あきみちちょうちょう", "チョウチョウ",
+        // 2026-12-18 player specs: owned rows from the old
+        // definitions (mhamidoriya / sdsmeliodas /
+        // sdszeldris) must show the new spec and art, not
+        // the stored old species/stats/skills.
+        "緑谷出久", "みどりやいずく", "デク", "緑谷",
+        "メリオダス", "めりおだす",
+        "ゼルドリス", "ぜるどりす",
+        "ガルーラ",
       ]);
       const upgraded = await Promise.all(
         rows.map((r) => (FIXED_UPGRADE_NAMES.has(r.name) ? upgradeToFixed(ctx, r) : r)),

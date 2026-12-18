@@ -6482,9 +6482,9 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "rakko2026" && skillName === "師匠の教え（ししょうのおしえ）") return 2;
   if (species === "nyxavatar2026" && skillName === "夜の女王（よるのじょおう）") return 1;
   if (species === "nyxavatar2026" && skillName === "アポカリプス") return 3;
-  if (species === "hendrickson2026" && skillName === "万物の腐壊（アシッド・ダウン）") return 2;
-  if (species === "hendrickson-grey" && skillName === "黒雪（ダーク・スノウ）") return 1;
-  if (species === "hendrickson-grey" && skillName === "暗黒の環（ダーク・ネビュラ）") return 2;
+  if (species === "hendrickson2026" && skillName === "万物の腐壊") return 2;
+  if (species === "hendrickson-grey" && skillName === "黒雪") return 1;
+  if (species === "hendrickson-grey" && skillName === "暗黒の環") return 2;
   if (species === "reze2026" && skillName === "誘惑（ゆうわく）") return 1;
   if (species === "reze-bomb" && skillName === "部分爆破（ぶぶんばくは）") return 1;
   if (species === "reze-bomb" && skillName === "全身爆破（ぜんしんばくは）") return 2;
@@ -6504,6 +6504,10 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "druddigon2026" && skillName === "げきりん") return 1;
   if (species === "stunfisk2026" && skillName === "ほうでん") return 2;
   if (species === "conkeldurr2026" && skillName === "ばくれつパンチ") return 1;
+  if (species === "zeldris2026" && skillName === "無慈悲な刃") return 1;
+  if (species === "meliodas2026" && skillName === "神千斬り") return 1;
+  if (species === "meliodas2026" && skillName === "トリリオン・ダーク") return 2;
+  if (species === "zeldris2026" && skillName === "怒りの日") return 2;
   if (species === "chiikabu-true" && skillName === "羽音（はおと）") return 1;
   if (species === "hassan2026" && skillName === "せいけんづき") return 1;
   if (species === "mireyu2026" && skillName === "ベホイミ") return 1;
@@ -6670,6 +6674,10 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "chiikabu2026" && skillName === "いたずら") return "遠";
   if (species === "chiikabu2026") return "近";
   if (species === "stunfisk2026") return "遠";
+  if (species === "zeldris2026" && skillName === "怒りの日") return "遠";
+  if (species === "meliodas2026" && skillName === "トリリオン・ダーク") return "遠";
+  if (species === "meliodas2026") return "近";
+  if (species === "zeldris2026") return "近";
   if (species === "achilles2026" || species === "golurk2026" || species === "druddigon2026" || species === "conkeldurr2026") return "近";
   if (species === "chiikabu-true" && skillName === "羽音（はおと）") return "遠";
   if (species === "chiikabu-true") return "近";
@@ -9488,9 +9496,9 @@ export function skillScopeMarkFor(skillName: string, species?: string): "単" | 
   if (species === "rakko2026") return "単";
   if (species === "nyxavatar2026" && skillName === "アポカリプス") return "全";
   if (species === "nyxavatar2026") return "単";
-  if (species === "hendrickson2026" && skillName === "万物の腐壊（アシッド・ダウン）") return "全";
+  if (species === "hendrickson2026" && skillName === "万物の腐壊") return "全";
   if (species === "hendrickson2026") return "単";
-  if (species === "hendrickson-grey" && skillName === "暗黒の環（ダーク・ネビュラ）") return "全";
+  if (species === "hendrickson-grey" && skillName === "暗黒の環") return "全";
   if (species === "hendrickson-grey") return "単";
   if (species === "reze2026" && skillName === "誘惑（ゆうわく）") return "全";
   if (species === "reze2026") return "単";
@@ -9514,6 +9522,10 @@ export function skillScopeMarkFor(skillName: string, species?: string): "単" | 
   if (species === "golurk2026") return "単";
   if (species === "stunfisk2026" && skillName === "ほうでん") return "全";
   if (species === "stunfisk2026") return "単";
+  if (species === "zeldris2026" && skillName === "怒りの日") return "全";
+  if (species === "meliodas2026" && skillName === "トリリオン・ダーク") return "全";
+  if (species === "meliodas2026") return "単";
+  if (species === "zeldris2026") return "単";
   if (species === "druddigon2026" || species === "conkeldurr2026") return "単";
   if (species === "chiikabu-true" && skillName === "羽音（はおと）") return "全";
   if (species === "chiikabu-true") return "単";
@@ -9679,6 +9691,19 @@ export function skillPowerLabel(skillName: string, power: number, species?: stri
 // show in small type above the name (2026-12-09: クザン's
 // 氷河時代 reads アイス・エイジ).
 export const SKILL_RUBY: Record<string, string> = {
+  // メリオダス/ゼルドリス (player spec 2026-12-18):
+  // （）の中は読みで、文字の上にルビ表示する。
+  "全反撃": "フルカウンター",
+  "神千斬り": "かみちぎり",
+  "全反応": "フルリアクト",
+  "無慈悲な刃": "むじひなやいば",
+  "怒りの日": "ディエス・イレ",
+  "腐蝕の塔": "アシッドタワー",
+  "万物の腐壊": "アシッド・ダウン",
+  "魔神の血": "まじんのち",
+  "獄炎": "ヘルブレイズ",
+  "黒雪": "ダーク・スノウ",
+  "暗黒の環": "ダーク・ネビュラ",
   // 固定カード追加 (player specs 2026-12-18): 読みはルビ。
   "万華鏡写輪眼": "まんげきょうしゃりんがん",
   "火遁・豪火球の術": "かとん・ごうかきゅうのじゅつ",
@@ -16322,15 +16347,15 @@ export function hendricksonGreyForm(f: Fighter): Fighter {
     hp: f.hp,
     atk: 46,
     spd: 42,
-    skill1Name: "黒雪（ダーク・スノウ）",
+    skill1Name: "黒雪",
     skill1Power: 280,
     skill1Desc: "黒雪で遠距離から相手1体を攻撃する。命中した相手に30%の確率で恐怖を付与する。使った後は1ターン使えない。",
     skill1Element: "dark",
-    skill2Name: "暗黒の環（ダーク・ネビュラ）",
+    skill2Name: "暗黒の環",
     skill2Power: 140,
     skill2Desc: "暗黒の環で遠距離の相手全員を攻撃する。命中した相手に30%の確率で呪いを付与する。使った後は2ターン使えない。",
     skill2Element: "dark",
-    abilityName: "獄炎（ヘルブレイズ）",
+    abilityName: "獄炎",
     abilityDesc: "攻撃が命中した時、30%の確率で相手をやけど状態にする。",
     appearance: { ...f.appearance, species: "hendrickson-grey" },
   };

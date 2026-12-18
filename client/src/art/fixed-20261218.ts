@@ -94,6 +94,9 @@ import druddigon2026Art from "../assets/druddigon2026-art.webp";
 import conkeldurr2026Art from "../assets/conkeldurr2026-art.webp";
 import hendrickson2026Art from "../assets/hendrickson2026-art.webp";
 import hendricksonGreyArt from "../assets/hendrickson-grey-art.webp";
+import zeldris2026Art from "../assets/zeldris2026-art.webp";
+import meliodas2026Art from "../assets/meliodas2026-art.webp";
+import kangaskhan2026Art from "../assets/kangaskhan2026-art.webp";
 
 export const ART: Record<string, { src: string; objectPosition: string }> = {
   hydreigon: { src: hydreigonArt, objectPosition: "50% 50%" },
@@ -188,4 +191,11 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   conkeldurr2026: { src: conkeldurr2026Art, objectPosition: "50% 50%" },
   hendrickson2026: { src: hendrickson2026Art, objectPosition: "50% 50%" },
   "hendrickson-grey": { src: hendricksonGreyArt, objectPosition: "50% 50%" },
+  zeldris2026: { src: zeldris2026Art, objectPosition: "50% 50%" },
+  sdszeldris: { src: zeldris2026Art, objectPosition: "50% 50%" },
+  meliodas2026: { src: meliodas2026Art, objectPosition: "50% 50%" },
+  sdsmeliodas: { src: meliodas2026Art, objectPosition: "50% 50%" },
+  kangaskhan2026: { src: kangaskhan2026Art, objectPosition: "50% 50%" },
+  kangaskhan: { src: kangaskhan2026Art, objectPosition: "50% 50%" },
+  mhamidoriya: { src: deku2026Art, objectPosition: "50% 50%" },
 };

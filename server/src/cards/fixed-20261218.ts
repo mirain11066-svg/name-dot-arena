@@ -1913,11 +1913,58 @@ hp: 960, atk: 42, def: 34, spd: 40,
 form: "humanoid", species: "hendrickson2026",
 skin: "#ffe0d0", hair: "#e8ecf2", primary: "#232a4a",
 secondary: "#e8ecf2", accent: "#7ac74f",
-s1: ["腐蝕の塔（アシッドタワー）", 260, "creepy"],
+s1: ["腐蝕の塔", 260, "creepy"],
 d1: "腐蝕の塔で遠距離から相手1体を攻撃する。命中した相手に30%の確率で毒を付与する。",
-s2: ["万物の腐壊（アシッド・ダウン）", 130, "creepy"],
+s2: ["万物の腐壊", 130, "creepy"],
 d2: "万物の腐壊で遠距離の相手全員を攻撃する。命中した相手のこうげきが30%の確率で1段階低下する。使った後は2ターン使えない。",
-ab: ["魔神の血（まじんのち）", "HP50%以下になった時、灰魔神化に変身する。HPは引き継ぐ。1試合に1回。"],
+ab: ["魔神の血", "HP50%以下になった時、灰魔神化に変身する。HPは引き継ぐ。1試合に1回。"],
 scene: { bgTop: "#2a3a2a", bgBottom: "#141f16", pattern: "motes", effect: "sparkles", effectColor: "#a8e86a"},
+});
+}
+
+// ゼルドリス【UR】敬神、ダークネス・ブレイブ、
+// HP1050・こうげき48・すばやさ48 (player spec)。
+// 全反応: 被弾時30%回避して威力120反撃
+// (musashiDefenseHook)。無慈悲な刃280近単30%
+// クリティカルCT1 (calcDamage)、怒りの日140遠全
+// 30%やけどCT2。
+export const ZELDRIS2026_NAMES = ["ゼルドリス", "ぜるどりす", "Zeldris", "ゼルドリス（七つの大罪）", "七つの大罪のゼルドリス"];
+export function zeldris2026Card(name: string): GeneratedCard {
+return fixed20261218("ゼルドリス", {
+epithet: "敬神", classId: "hero",
+elementId: "dark", subElementId: "brave",
+hp: 1050, atk: 48, def: 36, spd: 48,
+form: "humanoid", species: "zeldris2026",
+skin: "#ffe0d0", hair: "#1a1a22", primary: "#c92432",
+secondary: "#23232e", accent: "#b04dff",
+s1: ["無慈悲な刃", 280, "dark"],
+d1: "神速の剣技で近距離から相手1体を斬り裂く。命中した相手に30%の確率でクリティカルになる。使った後は1ターン使えない。",
+s2: ["怒りの日", 140, "dark"],
+d2: "上空の闇から獄炎を浴びせて遠距離から相手全員を攻撃する。命中した相手に30%の確率でやけどを付与する。使った後は2ターン使えない。",
+ab: ["全反応", "攻撃を受けた時、30%の確率で回避して威力120で反撃する。"],
+scene: { bgTop: "#3a1a4a", bgBottom: "#120a1e", pattern: "embers", effect: "embers", effectColor: "#c94dff" },
+});
+}
+
+// メリオダス【UR】憤怒の罪、ダークネス・ブレイブ、
+// HP1060・こうげき48・すばやさ46 (player spec)。
+// 全反撃: 被弾時30%威力150反撃 (tentenOnHit)。
+// 神千斬り280近単30%やけどCT1、トリリオン・ダーク
+// 140遠全30%恐怖CT2。読みはルビ (SKILL_RUBY)。
+export const MELIODAS2026_NAMES = ["メリオダス", "めりおだす", "Meliodas", "メリオダス（七つの大罪）", "七つの大罪のメリオダス", "団長（七つの大罪）"];
+export function meliodas2026Card(name: string): GeneratedCard {
+return fixed20261218("メリオダス", {
+epithet: "憤怒の罪", classId: "hero",
+elementId: "dark", subElementId: "brave",
+hp: 1060, atk: 48, def: 36, spd: 46,
+form: "humanoid", species: "meliodas2026",
+skin: "#ffe0d0", hair: "#f6e3c0", primary: "#23232e",
+secondary: "#ffffff", accent: "#3ecf8a",
+s1: ["神千斬り", 280, "dark"],
+d1: "獄炎を纏った斬撃を近距離から相手1体に放つ。命中した相手に30%の確率でやけどを付与する。使った後は1ターン使えない。",
+s2: ["トリリオン・ダーク", 140, "dark"],
+d2: "無数の闇の刃で遠距離から相手全員を貫く。命中した相手に30%の確率で恐怖を付与する。使った後は2ターン使えない。",
+ab: ["全反撃", "攻撃を受けた時、30%の確率で威力150で反撃する。"],
+scene: { bgTop: "#2a3a2a", bgBottom: "#0e1a12", pattern: "embers", effect: "embers", effectColor: "#3ecf8a" },
 });
 }
