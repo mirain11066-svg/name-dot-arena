@@ -1808,3 +1808,91 @@ ab: ["擬態型（ぎたいがた）", "HP50%以下になった時、正体を�
 scene: { bgTop: "#bfe8a8", bgBottom: "#5a9a4a", pattern: "stars", effect: "sparkles", effectColor: "#ffffff"},
 });
 }
+
+// 今日分見直し (2026-12-18): 絵だけ作って仕様が
+// 旧定義のままだった5枚を固定カード化。
+export const ACHILLES2026_NAMES = ["アキレス", "あきれす", "Achilles", "ダンボール戦機のアキレス"];
+export function achilles2026Card(name: string): GeneratedCard {
+return fixed20261218("アキレス", {
+epithet: "白き騎士LBX", classId: "monster",
+elementId: "metal", subElementId: "brave",
+hp: 920, atk: 38, def: 34, spd: 42,
+form: "humanoid", species: "achilles2026",
+skin: "#e8ecf2", hair: "#2a2018", primary: "#e8ecf2",
+secondary: "#c94f4f", accent: "#4a7ac9",
+s1: ["必殺・ライトニングランス", 250, "metal"],
+d1: "光の槍で近距離から相手1体を突く。命中した相手に30%の確率ですくみを付与する。使った後は1ターン使えない。",
+s2: ["騎士の剣", 130, "brave"],
+d2: "剣で近距離の相手全員を薙ぎ払う。命中した相手のこうげきが30%の確率で1段階低下する。使った後は2ターン使えない。",
+ab: ["白き騎士", "被ダメを15%軽減する。"],
+scene: { bgTop: "#dfeaf5", bgBottom: "#8aa8c9", pattern: "rays", effect: "sparkles", effectColor: "#ffffff"},
+});
+}
+export const GOLURK2026_NAMES = ["ゴルーグ", "ごるーぐ", "Golurk"];
+export function golurk2026Card(name: string): GeneratedCard {
+return fixed20261218("ゴルーグ", {
+epithet: "古代の巨人兵", classId: "monster",
+elementId: "earth", subElementId: "horror",
+hp: 980, atk: 42, def: 38, spd: 30,
+form: "humanoid", species: "golurk2026",
+skin: "#5a7a8a", hair: "#3a4a5a", primary: "#5a7a8a",
+secondary: "#c9a84a", accent: "#7ae8d8",
+s1: ["シャドーパンチ", 260, "horror"],
+d1: "影の拳で近距離から相手1体を殴る。命中した相手に30%の確率ですくみを付与する。",
+s2: ["じしん", 140, "earth"],
+d2: "地面を揺らして近距離の相手全員を攻撃する。命中した相手のすばやさが30%の確率で1段階低下する。使った後は2ターン使えない。",
+ab: ["てつのこぶし", "近距離わざの与ダメが20%アップする。"],
+scene: { bgTop: "#4a5a4a", bgBottom: "#22301f", pattern: "grid", effect: "motes", effectColor: "#c9d8a8"},
+});
+}
+export const DRUDDIGON2026_NAMES = ["クリムガン", "くりむがん", "Druddigon"];
+export function druddigon2026Card(name: string): GeneratedCard {
+return fixed20261218("クリムガン", {
+epithet: "洞窟の赤き竜", classId: "monster",
+elementId: "dragon", subElementId: null,
+hp: 940, atk: 40, def: 36, spd: 28,
+form: "dragon", species: "druddigon2026",
+skin: "#c94f4f", hair: "#3a5a8a", primary: "#c94f4f",
+secondary: "#3a5a8a", accent: "#f4d84f",
+s1: ["ドラゴンクロー", 240, "dragon"],
+d1: "鋭い爪で近距離から相手1体を切り裂く。命中した相手のこうげきが30%の確率で1段階低下する。",
+s2: ["げきりん", 270, "dragon"],
+d2: "暴れ回って近距離から相手1体を攻撃する。命中した相手に30%の確率ですくみを付与する。使った後は1ターン使えない。",
+ab: ["さめはだ", "攻撃を受けた時、攻撃した相手に最大HPの1/16のダメージを与える。"],
+scene: { bgTop: "#3a2a3a", bgBottom: "#17101f", pattern: "grid", effect: "embers", effectColor: "#c94f7a"},
+});
+}
+export const STUNFISK2026_NAMES = ["マッギョ", "まっぎょ", "Stunfisk"];
+export function stunfisk2026Card(name: string): GeneratedCard {
+return fixed20261218("マッギョ", {
+epithet: "泥底の電撃罠", classId: "monster",
+elementId: "earth", subElementId: "thunder",
+hp: 930, atk: 36, def: 40, spd: 24,
+form: "fish", species: "stunfisk2026",
+skin: "#b08954", hair: "#8a6a3a", primary: "#b08954",
+secondary: "#8a6a3a", accent: "#e8c84f",
+s1: ["どろばくだん", 240, "earth"],
+d1: "泥の塊を遠距離から相手1体にぶつける。命中した相手のすばやさが30%の確率で1段階低下する。",
+s2: ["ほうでん", 130, "thunder"],
+d2: "電気を遠距離の相手全員に放つ。命中した相手に30%の確率で麻痺を付与する。使った後は2ターン使えない。",
+ab: ["せいでんき", "攻撃を受けた時、30%の確率で攻撃した相手を麻痺状態にする。"],
+scene: { bgTop: "#5a6a3a", bgBottom: "#2a3318", pattern: "grid", effect: "motes", effectColor: "#e8c86a"},
+});
+}
+export const CONKELDURR2026_NAMES = ["ローブシン", "ろーぶしん", "Conkeldurr"];
+export function conkeldurr2026Card(name: string): GeneratedCard {
+return fixed20261218("ローブシン", {
+epithet: "コンクリートの棟梁", classId: "monster",
+elementId: "brave", subElementId: null,
+hp: 970, atk: 44, def: 36, spd: 24,
+form: "humanoid", species: "conkeldurr2026",
+skin: "#b08968", hair: "#e8e0d0", primary: "#8a5a7a",
+secondary: "#5a4a3a", accent: "#c94f4f",
+s1: ["ばくれつパンチ", 260, "brave"],
+d1: "渾身の拳で近距離から相手1体を殴る。命中した相手に30%の確率ですくみを付与する。使った後は1ターン使えない。",
+s2: ["アームハンマー", 250, "brave"],
+d2: "重い腕を振り下ろして近距離から相手1体を攻撃する。使用後、自分のすばやさが1段階低下する。",
+ab: ["こんじょう", "状態異常の時、与ダメが20%アップする。"],
+scene: { bgTop: "#c9b896", bgBottom: "#6a5a42", pattern: "grid", effect: "motes", effectColor: "#e8d8a8"},
+});
+}

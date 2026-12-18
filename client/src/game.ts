@@ -6495,6 +6495,12 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "gyumei2026" && skillName === "マヒャド斬り（マヒャドぎり）") return 1;
   if (species === "gyumei2026" && skillName === "居合一閃（いあいいっせん）") return 2;
   if (species === "chiikabu2026" && skillName === "いたずら") return 1;
+  if (species === "achilles2026" && skillName === "必殺・ライトニングランス") return 1;
+  if (species === "achilles2026" && skillName === "騎士の剣") return 2;
+  if (species === "golurk2026" && skillName === "じしん") return 2;
+  if (species === "druddigon2026" && skillName === "げきりん") return 1;
+  if (species === "stunfisk2026" && skillName === "ほうでん") return 2;
+  if (species === "conkeldurr2026" && skillName === "ばくれつパンチ") return 1;
   if (species === "chiikabu-true" && skillName === "羽音（はおと）") return 1;
   if (species === "hassan2026" && skillName === "せいけんづき") return 1;
   if (species === "mireyu2026" && skillName === "ベホイミ") return 1;
@@ -6659,6 +6665,8 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "gyumei2026") return "近";
   if (species === "chiikabu2026" && skillName === "いたずら") return "遠";
   if (species === "chiikabu2026") return "近";
+  if (species === "stunfisk2026") return "遠";
+  if (species === "achilles2026" || species === "golurk2026" || species === "druddigon2026" || species === "conkeldurr2026") return "近";
   if (species === "chiikabu-true" && skillName === "羽音（はおと）") return "遠";
   if (species === "chiikabu-true") return "近";
   if (species === "jinshi2026" && skillName === "剣術（けんじゅつ）") return "近";
@@ -9492,6 +9500,13 @@ export function skillScopeMarkFor(skillName: string, species?: string): "単" | 
   if (species === "gyumei2026") return "単";
   if (species === "chiikabu2026" && skillName === "いたずら") return "全";
   if (species === "chiikabu2026") return "単";
+  if (species === "achilles2026" && skillName === "騎士の剣") return "全";
+  if (species === "achilles2026") return "単";
+  if (species === "golurk2026" && skillName === "じしん") return "全";
+  if (species === "golurk2026") return "単";
+  if (species === "stunfisk2026" && skillName === "ほうでん") return "全";
+  if (species === "stunfisk2026") return "単";
+  if (species === "druddigon2026" || species === "conkeldurr2026") return "単";
   if (species === "chiikabu-true" && skillName === "羽音（はおと）") return "全";
   if (species === "chiikabu-true") return "単";
   if (species === "chamoro") return "単";

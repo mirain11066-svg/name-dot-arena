@@ -88,6 +88,10 @@ import gyumei2026Art from "../assets/gyumei2026-art.webp";
 import chiikabu2026Art from "../assets/chiikabu2026-art.webp";
 import chiikabuTrueArt from "../assets/chiikabu-true-art.webp";
 import stunfisk2026Art from "../assets/stunfisk2026-art.webp";
+import achilles2026Art from "../assets/achilles2026-art.webp";
+import golurk2026Art from "../assets/golurk2026-art.webp";
+import druddigon2026Art from "../assets/druddigon2026-art.webp";
+import conkeldurr2026Art from "../assets/conkeldurr2026-art.webp";
 
 export const ART: Record<string, { src: string; objectPosition: string }> = {
   hydreigon: { src: hydreigonArt, objectPosition: "50% 50%" },
@@ -175,4 +179,9 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   chiikabu2026: { src: chiikabu2026Art, objectPosition: "50% 50%" },
   "chiikabu-true": { src: chiikabuTrueArt, objectPosition: "50% 50%" },
   stunfisk: { src: stunfisk2026Art, objectPosition: "50% 50%" },
+  achilles2026: { src: achilles2026Art, objectPosition: "50% 50%" },
+  golurk2026: { src: golurk2026Art, objectPosition: "50% 50%" },
+  druddigon2026: { src: druddigon2026Art, objectPosition: "50% 50%" },
+  stunfisk2026: { src: stunfisk2026Art, objectPosition: "50% 50%" },
+  conkeldurr2026: { src: conkeldurr2026Art, objectPosition: "50% 50%" },
 };
