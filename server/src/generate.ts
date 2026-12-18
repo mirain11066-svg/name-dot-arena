@@ -6698,6 +6698,19 @@ function remapHpForBalance(card) {
   if (species === "uvogin2026") return { ...card, hp: 1050 };
   if (species === "gonsan2026") return { ...card, hp: 1100 }; // nda-gonsan-v1
   // nda-all-20261219e exact HP
+  // nda-ff-20261219 FF16枚HP固定
+  if (species === "auron") return { ...card, hp: 1000 };
+  if (species === "sephiroth") return { ...card, hp: 1050 };
+  if (species === "safer-sephiroth" || species === "seymour-final" || species === "ffxyunalesca" || species === "ffxyunalesca2" || species === "ffxyunalescafinal") return { ...card, hp: 2900 };
+  if (species === "ffseymour") return { ...card, hp: 980 };
+  if (species === "ffyuna") return { ...card, hp: 950 };
+  if (species === "ffxlulu") return { ...card, hp: 900 };
+  if (species === "ffxwakka") return { ...card, hp: 920 };
+  if (species === "ffxmagus") return { ...card, hp: 1080 };
+  if (species === "ffxyuyevon") return { ...card, hp: 3000 };
+  if (species === "sin-gui") return { ...card, hp: 1050 };
+  if (species === "ffvincent") return { ...card, hp: 960 };
+  if (species === "chaos-vincent") return { ...card, hp: 1080 };
   if (species === "darkrai") return { ...card, hp: 920 };
   if (species === "mimikyu" || species === "mimikyu-busted") return { ...card, hp: 880 };
   if (species === "gon") return { ...card, hp: 900 };
