@@ -1551,7 +1551,26 @@ function SummonView({
     if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA")) {
       ticketInsertPendingRef.current = true;
       ae.blur();
-      window.setTimeout(() => { ticketInsertPendingRef.current = false; insertTicket(target); }, 360);
+      // nda-ticket-insert-v5: 固定360msではiOSのキーボード閉じ
+      // アニメーション途中で測ってしまい、投入先が下へずれた。
+      // ビューポート高さが安定するまで待ってから測る。
+      const viewH = () => Math.round(window.visualViewport?.height ?? window.innerHeight);
+      let lastH = viewH();
+      let stable = 0;
+      let waited = 0;
+      const tick = () => {
+        waited += 50;
+        const h = viewH();
+        stable = h === lastH ? stable + 1 : 0;
+        lastH = h;
+        if (stable >= 3 || waited >= 1100) {
+          ticketInsertPendingRef.current = false;
+          insertTicket(target);
+          return;
+        }
+        window.setTimeout(tick, 50);
+      };
+      window.setTimeout(tick, 50);
       return;
     }
     kindRef.current = target;

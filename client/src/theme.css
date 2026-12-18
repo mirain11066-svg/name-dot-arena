@@ -13458,3 +13458,28 @@ button { text-shadow: 0 1px 0 rgba(255,255,255,.35); }
   font-weight: 900 !important;
   text-shadow: 0 1px 0 rgba(255,255,255,.9);
 }
+
+/* nda-ticket-insert-v5 (2026-12-19): チケットが下に入る真因は
+   回転後の縮小軸。rotate(-90deg) scale(.52,.08) は横長チケットの
+   長辺(回転後は縦)が52%残り、投入口から下へ長く伸びて見えた。
+   長辺側(scaleX)を潰してスリットへ吸い込まれる形に戻す。
+   ダイヤルも下へ戻っていたので上寄せに戻す。末尾固定。 */
+@keyframes nda-ticket-insert {
+  0% { transform: translate(0,0) rotate(-1deg) scale(1); opacity: 1; }
+  16% { transform: translate(0,-18px) rotate(-45deg) scale(1.02); opacity: 1; }
+  36% { transform: translate(calc(var(--cut-dx)*.3),calc(var(--cut-dy)*.3 - 34px)) rotate(-90deg) scale(.88); opacity: 1; }
+  64% { transform: translate(calc(var(--cut-dx)*.86),calc(var(--cut-dy) - 76px)) rotate(-90deg) scale(.8); opacity: 1; }
+  84% { transform: translate(var(--cut-dx),calc(var(--cut-dy) - 26px)) rotate(-90deg) scale(.34,.62); opacity: 1; }
+  96% { transform: translate(var(--cut-dx),calc(var(--cut-dy) - 4px)) rotate(-90deg) scale(.1,.55); opacity: 1; }
+  100% { transform: translate(var(--cut-dx),var(--cut-dy)) rotate(-90deg) scale(.03,.5); opacity: 0; }
+}
+.gacha-dial-closeup {
+  overflow: visible !important;
+  justify-content: flex-start !important;
+  padding-top: calc(30px + env(safe-area-inset-top, 0px)) !important;
+  padding-bottom: calc(120px + var(--shell-bottom, 0px)) !important;
+}
+.gacha-dial-big {
+  width: min(84vw, 48dvh, 440px) !important;
+  margin-top: 8px !important;
+}
