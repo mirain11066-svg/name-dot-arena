@@ -12403,3 +12403,15 @@ body {
 .type-chart-scroll {
   scrollbar-gutter: stable;
 }
+
+/* nda-polish-code-field-grow-v1 (2026-12-18): コード貼り付け欄は
+   2行固定で、長いNC1コードを貼ると中身がほぼ見えず、貼れたか
+   確かめにくい。対応ブラウザでは中身に合わせて自動で広げ、
+   上限を超えた分だけ中でスクロールさせる。未対応ブラウザは
+   従来の2行表示のまま。末尾固定。 */
+#summon-code {
+  field-sizing: content;
+  min-height: 4.5rem;
+  max-height: 9rem;
+  overflow-y: auto;
+}
