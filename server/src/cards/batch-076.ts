@@ -21,7 +21,7 @@ export function sfgeorgeCard(name: string): GeneratedCard {
 }
 export const SFMARTHA_NAMES = ["マーサ・マリオット", "まーさ・まりおっと", "マーサマリオット", "まーさまりおっと", "マーサ", "まーさ", "マーサ・マリオット（スパイファミリー）", "SPY×FAMILYのマーサ・マリオット", "Martha Marriott"];
 export function sfmarthaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ブラックベル家の執事", classId: "knight", elementId: "battle", subElementId: "light", hp: 266, atk: 39, spd: 34, form: "humanoid", species: "sfmartha", skin: "#ffe0d0", hair: "#c0c8d4", primary: "#23232e", secondary: "#ffffff", accent: "#f4c92f", s1: ["マーサの執事拳", 250, "battle"], d1: "元軍人の執事の拳で敵1体を近距離から打つ。使用後は1ターン休む。20%の確率で相手を麻痺状態にする。", s2: ["マーサの紅茶", 158, "light"], d2: "淹れたての紅茶で味方全体のHPを回復する。", ab: ["マーサの癒し", "ターン終了時、味方全体のHPが最大HPの5%回復する。家族の共鳴：自分以外のSPY×FAMILYの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "ブラックベル家の執事", classId: "knight", elementId: "brave", subElementId: "light", hp: 266, atk: 39, spd: 34, form: "humanoid", species: "sfmartha", skin: "#ffe0d0", hair: "#c0c8d4", primary: "#23232e", secondary: "#ffffff", accent: "#f4c92f", s1: ["マーサの執事拳", 250, "brave"], d1: "元軍人の執事の拳で敵1体を近距離から打つ。使用後は1ターン休む。20%の確率で相手を麻痺状態にする。", s2: ["マーサの紅茶", 158, "light"], d2: "淹れたての紅茶で味方全体のHPを回復する。", ab: ["マーサの癒し", "ターン終了時、味方全体のHPが最大HPの5%回復する。家族の共鳴：自分以外のSPY×FAMILYの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const SFDEMETRIUS_NAMES = ["デミトリアス・デズモンド", "でみとりあす・でずもんど", "デミトリアスデズモンド", "でみとりあすでずもんど", "デミトリアス", "でみとりあす", "デミトリアス・デズモンド（スパイファミリー）", "SPY×FAMILYのデミトリアス・デズモンド", "Demetrius Desmond"];
 export function sfdemetriusCard(name: string): GeneratedCard {
@@ -29,7 +29,7 @@ export function sfdemetriusCard(name: string): GeneratedCard {
 }
 export const SFMATTHEW_NAMES = ["マシュー・マクマホン", "ましゅー・まくまほん", "マシューマクマホン", "ましゅーまくまほん", "マシュー", "ましゅー", "マシュー・マクマホン（スパイファミリー）", "SPY×FAMILYのマシュー・マクマホン", "Matthew McMahon"];
 export function sfmatthewCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ガーデンの部長", classId: "assassin", elementId: "dark", subElementId: "battle", hp: 268, atk: 40, spd: 40, form: "humanoid", species: "sfmatthew", skin: "#ffe0d0", hair: "#c0c8d4", primary: "#23232e", secondary: "#ffffff", accent: "#d92b3a", s1: ["マシューの剪定鋏", 252, "dark"], d1: "剪定鋏の一閃で敵1体を近距離から斬る。使用後は1ターン休む。20%の確率で相手を呪い状態にする。", s2: ["マシューの薔薇嵐", 188, "battle"], d2: "薔薇の棘の嵐で敵全体を遠距離から包む。20%の確率で相手を混乱状態にする。", ab: ["マシューの急所", "勘でクリティカル率が30%になる。家族の共鳴：自分以外のSPY×FAMILYの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "ガーデンの部長", classId: "assassin", elementId: "dark", subElementId: "brave", hp: 268, atk: 40, spd: 40, form: "humanoid", species: "sfmatthew", skin: "#ffe0d0", hair: "#c0c8d4", primary: "#23232e", secondary: "#ffffff", accent: "#d92b3a", s1: ["マシューの剪定鋏", 252, "dark"], d1: "剪定鋏の一閃で敵1体を近距離から斬る。使用後は1ターン休む。20%の確率で相手を呪い状態にする。", s2: ["マシューの薔薇嵐", 188, "brave"], d2: "薔薇の棘の嵐で敵全体を遠距離から包む。20%の確率で相手を混乱状態にする。", ab: ["マシューの急所", "勘でクリティカル率が30%になる。家族の共鳴：自分以外のSPY×FAMILYの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const SFBILLY_NAMES = ["ビリー・スクワイア", "びりー・すくわいあ", "ビリースクワイア", "びりーすくわいあ", "ビリー・スクワイア（スパイファミリー）", "SPY×FAMILYのビリー・スクワイア", "Billy Squire"];
 export function sfbillyCard(name: string): GeneratedCard {
@@ -61,11 +61,11 @@ export function nwshizukuCard(name: string): GeneratedCard {
 }
 export const NWKOJIRO_NAMES = ["弧次郎", "こじろう", "コジロウ", "弧次郎（逃げ上手の若君）", "逃げ上手の若君の弧次郎", "Kojiro (The Elusive Samurai)"];
 export function nwkojiroCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "剣の天才少年", classId: "swordsman", elementId: "battle", subElementId: "wind", hp: 254, atk: 39, spd: 44, form: "humanoid", species: "nwkojiro", skin: "#ffe0d0", hair: "#b07a4f", primary: "#2a6fd9", secondary: "#ffffff", accent: "#f4c92f", s1: ["弧次郎の剣閃", 250, "battle"], d1: "天才の剣閃で敵1体を近距離から斬る。使用後は1ターン休む。20%の確率で相手を麻痺状態にする。", s2: ["弧次郎の剣風嵐", 188, "wind"], d2: "剣風の嵐で敵全体を遠距離から薙ぐ。20%の確率で相手を混乱状態にする。", ab: ["弧次郎の急所", "勘でクリティカル率が30%になる。乱世の共鳴：自分以外の逃げ上手の若君の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "剣の天才少年", classId: "swordsman", elementId: "brave", subElementId: "wind", hp: 254, atk: 39, spd: 44, form: "humanoid", species: "nwkojiro", skin: "#ffe0d0", hair: "#b07a4f", primary: "#2a6fd9", secondary: "#ffffff", accent: "#f4c92f", s1: ["弧次郎の剣閃", 250, "brave"], d1: "天才の剣閃で敵1体を近距離から斬る。使用後は1ターン休む。20%の確率で相手を麻痺状態にする。", s2: ["弧次郎の剣風嵐", 188, "wind"], d2: "剣風の嵐で敵全体を遠距離から薙ぐ。20%の確率で相手を混乱状態にする。", ab: ["弧次郎の急所", "勘でクリティカル率が30%になる。乱世の共鳴：自分以外の逃げ上手の若君の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const NWAYAKO_NAMES = ["亜也子", "あやこ", "アヤコ", "亜也子（逃げ上手の若君）", "逃げ上手の若君の亜也子", "Ayako"];
 export function nwayakoCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "怪力の女武者", classId: "knight", elementId: "battle", subElementId: "earth", hp: 270, atk: 40, spd: 38, form: "humanoid", species: "nwayako", skin: "#ffe0d0", hair: "#23232e", primary: "#f4a8c8", secondary: "#ffffff", accent: "#d92b3a", s1: ["亜也子の薙刀", 252, "battle"], d1: "怪力の薙刀で敵1体を近距離から薙ぐ。使用後は1ターン休む。20%の確率で相手を麻痺状態にする。", s2: ["亜也子の猪突嵐", 188, "earth"], d2: "猪突の嵐で敵全体を近距離から薙ぎ倒す。20%の確率で相手を混乱状態にする。", ab: ["亜也子の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。乱世の共鳴：自分以外の逃げ上手の若君の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "怪力の女武者", classId: "knight", elementId: "brave", subElementId: "earth", hp: 270, atk: 40, spd: 38, form: "humanoid", species: "nwayako", skin: "#ffe0d0", hair: "#23232e", primary: "#f4a8c8", secondary: "#ffffff", accent: "#d92b3a", s1: ["亜也子の薙刀", 252, "brave"], d1: "怪力の薙刀で敵1体を近距離から薙ぐ。使用後は1ターン休む。20%の確率で相手を麻痺状態にする。", s2: ["亜也子の猪突嵐", 188, "earth"], d2: "猪突の嵐で敵全体を近距離から薙ぎ倒す。20%の確率で相手を混乱状態にする。", ab: ["亜也子の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。乱世の共鳴：自分以外の逃げ上手の若君の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const NWGENBA_NAMES = ["風間玄蕃", "かざまげんば", "カザマゲンバ", "玄蕃", "げんば", "風間玄蕃（逃げ上手の若君）", "逃げ上手の若君の風間玄蕃", "Kazama Genba"];
 export function nwgenbaCard(name: string): GeneratedCard {
@@ -93,19 +93,19 @@ export function nwtadayoshiCard(name: string): GeneratedCard {
 }
 export const NWSADAMUNE_NAMES = ["小笠原貞宗", "おがさわらさだむね", "オガサワラサダムネ", "貞宗", "さだむね", "小笠原貞宗（逃げ上手の若君）", "逃げ上手の若君の小笠原貞宗", "Ogasawara Sadamune"];
 export function nwsadamuneCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "弓の名手", classId: "ranger", elementId: "wind", subElementId: "battle", hp: 258, atk: 40, spd: 44, form: "humanoid", species: "nwsadamune", skin: "#ffe0d0", hair: "#23232e", primary: "#d95f2a", secondary: "#23232e", accent: "#f4c92f", s1: ["貞宗の必中弓", 258, "wind"], d1: "名手の弓で敵1体を遠距離から射抜く。使用後は1ターン休む。20%の確率で相手を麻痺状態にする。", s2: ["貞宗の矢嵐", 176, "battle"], d2: "矢の嵐で敵全体を遠距離から射る。20%の確率で相手を混乱状態にする。", ab: ["貞宗の急所", "勘でクリティカル率が30%になる。乱世の共鳴：自分以外の逃げ上手の若君の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "弓の名手", classId: "ranger", elementId: "wind", subElementId: "brave", hp: 258, atk: 40, spd: 44, form: "humanoid", species: "nwsadamune", skin: "#ffe0d0", hair: "#23232e", primary: "#d95f2a", secondary: "#23232e", accent: "#f4c92f", s1: ["貞宗の必中弓", 258, "wind"], d1: "名手の弓で敵1体を遠距離から射抜く。使用後は1ターン休む。20%の確率で相手を麻痺状態にする。", s2: ["貞宗の矢嵐", 176, "brave"], d2: "矢の嵐で敵全体を遠距離から射る。20%の確率で相手を混乱状態にする。", ab: ["貞宗の急所", "勘でクリティカル率が30%になる。乱世の共鳴：自分以外の逃げ上手の若君の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const NWICHIKAWA_NAMES = ["市河助房", "いちかわすけふさ", "イチカワスケフサ", "助房", "すけふさ", "市河助房（逃げ上手の若君）", "逃げ上手の若君の市河助房", "Ichikawa Sukefusa"];
 export function nwichikawaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "信濃の忠臣", classId: "knight", elementId: "earth", subElementId: "battle", hp: 272, atk: 38, spd: 34, form: "humanoid", species: "nwichikawa", skin: "#ffe0d0", hair: "#3a3a4a", primary: "#5a6b3a", secondary: "#23232e", accent: "#c0c8d4", s1: ["助房の守護剣", 248, "earth"], d1: "忠臣の剣で敵1体を近距離から斬る。20%の確率で相手を麻痺状態にする。", s2: ["助房の陣中手当", 150, "battle"], d2: "陣中の手当てで味方全体のHPを回復する。", ab: ["助房の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。乱世の共鳴：自分以外の逃げ上手の若君の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "信濃の忠臣", classId: "knight", elementId: "earth", subElementId: "brave", hp: 272, atk: 38, spd: 34, form: "humanoid", species: "nwichikawa", skin: "#ffe0d0", hair: "#3a3a4a", primary: "#5a6b3a", secondary: "#23232e", accent: "#c0c8d4", s1: ["助房の守護剣", 248, "earth"], d1: "忠臣の剣で敵1体を近距離から斬る。20%の確率で相手を麻痺状態にする。", s2: ["助房の陣中手当", 150, "brave"], d2: "陣中の手当てで味方全体のHPを回復する。", ab: ["助房の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。乱世の共鳴：自分以外の逃げ上手の若君の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const NWYUKIYASU_NAMES = ["海野幸康", "うんのゆきやす", "ウンノユキヤス", "幸康", "ゆきやす", "海野幸康（逃げ上手の若君）", "逃げ上手の若君の海野幸康", "Unno Yukiyasu"];
 export function nwyukiyasuCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "滋野一族の猛将", classId: "knight", elementId: "battle", subElementId: "earth", hp: 276, atk: 40, spd: 32, form: "humanoid", species: "nwyukiyasu", skin: "#ffe0d0", hair: "#3a3a4a", primary: "#7a2a2a", secondary: "#23232e", accent: "#f4c92f", s1: ["幸康の薙刀嵐", 190, "battle"], d1: "猛将の薙刀で敵全体を近距離から薙ぎ倒す。20%の確率で相手を混乱状態にする。", s2: ["幸康の一騎打ち", 252, "earth"], d2: "一騎打ちの渾身で敵1体を近距離から打つ。使用後は1ターン休む。", ab: ["幸康の根性", "倒れる攻撃を受けても、1度だけHP1で耐える。乱世の共鳴：自分以外の逃げ上手の若君の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "滋野一族の猛将", classId: "knight", elementId: "brave", subElementId: "earth", hp: 276, atk: 40, spd: 32, form: "humanoid", species: "nwyukiyasu", skin: "#ffe0d0", hair: "#3a3a4a", primary: "#7a2a2a", secondary: "#23232e", accent: "#f4c92f", s1: ["幸康の薙刀嵐", 190, "brave"], d1: "猛将の薙刀で敵全体を近距離から薙ぎ倒す。20%の確率で相手を混乱状態にする。", s2: ["幸康の一騎打ち", 252, "earth"], d2: "一騎打ちの渾身で敵1体を近距離から打つ。使用後は1ターン休む。", ab: ["幸康の根性", "倒れる攻撃を受けても、1度だけHP1で耐える。乱世の共鳴：自分以外の逃げ上手の若君の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const NWTADATSUNE_NAMES = ["桃井直常", "ももいただつね", "モモイタダツネ", "直常", "ただつね", "桃井直常（逃げ上手の若君）", "逃げ上手の若君の桃井直常", "Momoi Tadatsune"];
 export function nwtadatsuneCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "京を脅かす猛将", classId: "swordsman", elementId: "brave", subElementId: "battle", hp: 266, atk: 40, spd: 38, form: "humanoid", species: "nwtadatsune", skin: "#ffe0d0", hair: "#23232e", primary: "#2a6b6b", secondary: "#ffffff", accent: "#d92b3a", s1: ["直常の猛剣", 256, "brave"], d1: "猛将の剣で敵1体を近距離から斬る。使用後は1ターン休む。20%の確率で相手を興奮状態にする。", s2: ["直常の飛礫", 210, "battle"], d2: "戦場の飛礫で敵1体を遠距離から打つ。20%の確率で相手を麻痺状態にする。", ab: ["直常の執念", "ダメージを受けるたび、こうげきが1段階アップする。乱世の共鳴：自分以外の逃げ上手の若君の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "京を脅かす猛将", classId: "swordsman", elementId: "brave", subElementId: "brave", hp: 266, atk: 40, spd: 38, form: "humanoid", species: "nwtadatsune", skin: "#ffe0d0", hair: "#23232e", primary: "#2a6b6b", secondary: "#ffffff", accent: "#d92b3a", s1: ["直常の猛剣", 256, "brave"], d1: "猛将の剣で敵1体を近距離から斬る。使用後は1ターン休む。20%の確率で相手を興奮状態にする。", s2: ["直常の飛礫", 210, "brave"], d2: "戦場の飛礫で敵1体を遠距離から打つ。20%の確率で相手を麻痺状態にする。", ab: ["直常の執念", "ダメージを受けるたび、こうげきが1段階アップする。乱世の共鳴：自分以外の逃げ上手の若君の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const NWNORIMITSU_NAMES = ["今川範満", "いまがわのりみつ", "イマガワノリミツ", "範満", "のりみつ", "今川範満（逃げ上手の若君）", "逃げ上手の若君の今川範満", "Imagawa Norimitsu"];
 export function nwnorimitsuCard(name: string): GeneratedCard {
@@ -185,7 +185,7 @@ export function sgitaruCard(name: string): GeneratedCard {
 }
 export const SGSUZUHA_NAMES = ["阿万音鈴羽", "あまねすずは", "アマネスズハ", "鈴羽", "すずは", "Suzuha Amane", "阿万音鈴羽（シュタインズ・ゲート）", "STEINS;GATEの阿万音鈴羽", "シュタインズゲートの阿万音鈴羽"];
 export function sgsuzuhaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "未来からの戦士", classId: "assassin", elementId: "battle", subElementId: "wind", hp: 256, atk: 40, spd: 47, form: "humanoid", species: "sgsuzuha", skin: "#ffe0d0", hair: "#b07a4f", primary: "#2a6db0", secondary: "#ffffff", accent: "#d92b3a", s1: ["鈴羽の自転車突進", 254, "battle"], d1: "未来戦士の突進で敵1体を近距離から打つ。使用後は1ターン休む。20%の確率で相手をすくみ状態にする。", s2: ["鈴羽の回し蹴り嵐", 184, "wind"], d2: "鍛えた蹴りの嵐で敵全体を近距離から包む。20%の確率で相手を恐怖状態にする。", ab: ["鈴羽の先手", "常に先手で攻撃する。世界線の共鳴：自分以外のSTEINS;GATEの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "未来からの戦士", classId: "assassin", elementId: "brave", subElementId: "wind", hp: 256, atk: 40, spd: 47, form: "humanoid", species: "sgsuzuha", skin: "#ffe0d0", hair: "#b07a4f", primary: "#2a6db0", secondary: "#ffffff", accent: "#d92b3a", s1: ["鈴羽の自転車突進", 254, "brave"], d1: "未来戦士の突進で敵1体を近距離から打つ。使用後は1ターン休む。20%の確率で相手をすくみ状態にする。", s2: ["鈴羽の回し蹴り嵐", 184, "wind"], d2: "鍛えた蹴りの嵐で敵全体を近距離から包む。20%の確率で相手を恐怖状態にする。", ab: ["鈴羽の先手", "常に先手で攻撃する。世界線の共鳴：自分以外のSTEINS;GATEの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const SGRUKA_NAMES = ["漆原るか", "うるしばらるか", "ウルシバラルカ", "るか", "ルカ", "Ruka Urushibara", "漆原るか（シュタインズ・ゲート）", "STEINS;GATEの漆原るか", "シュタインズゲートの漆原るか"];
 export function sgrukaCard(name: string): GeneratedCard {
@@ -201,7 +201,7 @@ export function sgmoekaCard(name: string): GeneratedCard {
 }
 export const SGYUUGO_NAMES = ["天王寺裕吾", "てんのうじゆうご", "テンノウジユウゴ", "裕吾", "ゆうご", "ミスターブラウン", "Yuugo Tennouji", "天王寺裕吾（シュタインズ・ゲート）", "STEINS;GATEの天王寺裕吾", "シュタインズゲートの天王寺裕吾"];
 export function sgyuugoCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ブラウン管工房の主", classId: "fighter", elementId: "earth", subElementId: "battle", hp: 270, atk: 40, spd: 33, form: "humanoid", species: "sgyuugo", skin: "#ffe0d0", hair: "#23232e", primary: "#2a7a4a", secondary: "#ffffff", accent: "#e8862a", s1: ["裕吾のブラウン管投げ", 250, "earth"], d1: "重いブラウン管で敵1体を近距離から打つ。使用後は1ターン休む。20%の確率で相手をすくみ状態にする。", s2: ["裕吾の怒号", 182, "battle"], d2: "大家の怒号で敵全体を近距離から圧する。20%の確率で相手を恐怖状態にする。", ab: ["裕吾の根性", "倒れる攻撃を受けても、1度だけHP1で耐える。世界線の共鳴：自分以外のSTEINS;GATEの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "ブラウン管工房の主", classId: "fighter", elementId: "earth", subElementId: "brave", hp: 270, atk: 40, spd: 33, form: "humanoid", species: "sgyuugo", skin: "#ffe0d0", hair: "#23232e", primary: "#2a7a4a", secondary: "#ffffff", accent: "#e8862a", s1: ["裕吾のブラウン管投げ", 250, "earth"], d1: "重いブラウン管で敵1体を近距離から打つ。使用後は1ターン休む。20%の確率で相手をすくみ状態にする。", s2: ["裕吾の怒号", 182, "brave"], d2: "大家の怒号で敵全体を近距離から圧する。20%の確率で相手を恐怖状態にする。", ab: ["裕吾の根性", "倒れる攻撃を受けても、1度だけHP1で耐える。世界線の共鳴：自分以外のSTEINS;GATEの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const SGNAE_NAMES = ["天王寺綯", "てんのうじなえ", "テンノウジナエ", "綯", "なえ", "Nae Tennouji", "天王寺綯（シュタインズ・ゲート）", "STEINS;GATEの天王寺綯", "シュタインズゲートの天王寺綯"];
 export function sgnaeCard(name: string): GeneratedCard {
@@ -245,7 +245,7 @@ export function mdhikaruCard(name: string): GeneratedCard {
 }
 export const MDJUN_NAMES = ["夜鷹純", "よだかじゅん", "ヨダカジュン", "夜鷹", "よだか", "Jun Yodaka", "夜鷹純（メダリスト）", "メダリストの夜鷹純"];
 export function mdjunCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "孤高の王者", classId: "fighter", elementId: "ice", subElementId: "battle", hp: 260, atk: 40, spd: 44, form: "humanoid", species: "mdjun", skin: "#ffe0d0", hair: "#23232e", primary: "#23232e", secondary: "#5a5a72", accent: "#c8e83a", s1: ["純の王者ジャンプ", 254, "battle"], d1: "王者の跳躍で敵1体を近距離から打つ。使用後は1ターン休む。20%の確率で相手をすくみ状態にする。", s2: ["純の氷刃嵐", 184, "ice"], d2: "氷刃の嵐で敵全体を近距離から包む。20%の確率で相手を凍結状態にする。", ab: ["純の威圧", "自分が場にいる間、敵全体の与えるダメージが0.9倍になる。氷上の共鳴：自分以外のメダリストの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "孤高の王者", classId: "fighter", elementId: "ice", subElementId: "brave", hp: 260, atk: 40, spd: 44, form: "humanoid", species: "mdjun", skin: "#ffe0d0", hair: "#23232e", primary: "#23232e", secondary: "#5a5a72", accent: "#c8e83a", s1: ["純の王者ジャンプ", 254, "brave"], d1: "王者の跳躍で敵1体を近距離から打つ。使用後は1ターン休む。20%の確率で相手をすくみ状態にする。", s2: ["純の氷刃嵐", 184, "ice"], d2: "氷刃の嵐で敵全体を近距離から包む。20%の確率で相手を凍結状態にする。", ab: ["純の威圧", "自分が場にいる間、敵全体の与えるダメージが0.9倍になる。氷上の共鳴：自分以外のメダリストの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const MDRYOKA_NAMES = ["三家田涼佳", "三毛田涼佳", "みけたりょうか", "ミケタリョウカ", "ミケ", "みけ", "Ryoka Miketa", "三家田涼佳（メダリスト）", "メダリストの三家田涼佳"];
 export function mdryokaCard(name: string): GeneratedCard {
@@ -281,7 +281,7 @@ export function mdtakamineCard(name: string): GeneratedCard {
 }
 export const MDMINORU_NAMES = ["狼嵜実", "かみさきみのる", "カミサキミノル", "狼嵜実（メダリスト）", "メダリストの狼嵜実"];
 export function mdminoruCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "紅蓮の跳躍者", classId: "fighter", elementId: "battle", subElementId: "dark", hp: 256, atk: 40, spd: 42, form: "humanoid", species: "mdminoru", skin: "#ffe0d0", hair: "#23232e", primary: "#23232e", secondary: "#d92b3a", accent: "#f4c92f", s1: ["実の紅蓮ジャンプ", 254, "battle"], d1: "敵1体を近距離から打つ。20%の確率で相手をやけど状態にする。使用後は1ターン休む。", s2: ["実の影嵐", 180, "dark"], d2: "敵全体を遠距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["実の吸収", "与えたダメージの25%だけ自分のHPが回復する。氷上の共鳴：自分以外のメダリストの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "紅蓮の跳躍者", classId: "fighter", elementId: "brave", subElementId: "dark", hp: 256, atk: 40, spd: 42, form: "humanoid", species: "mdminoru", skin: "#ffe0d0", hair: "#23232e", primary: "#23232e", secondary: "#d92b3a", accent: "#f4c92f", s1: ["実の紅蓮ジャンプ", 254, "brave"], d1: "敵1体を近距離から打つ。20%の確率で相手をやけど状態にする。使用後は1ターン休む。", s2: ["実の影嵐", 180, "dark"], d2: "敵全体を遠距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["実の吸収", "与えたダメージの25%だけ自分のHPが回復する。氷上の共鳴：自分以外のメダリストの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const MDSAKURA_NAMES = ["夜鷹さくら", "よだかさくら", "ヨダカサクラ", "さくら", "サクラ", "夜鷹さくら（メダリスト）", "メダリストの夜鷹さくら"];
 export function mdsakuraCard(name: string): GeneratedCard {
@@ -305,19 +305,19 @@ export function mdminamiCard(name: string): GeneratedCard {
 }
 export const HQHINATA_NAMES = ["日向翔陽", "ひなたしょうよう", "ヒナタショウヨウ", "翔陽", "しょうよう", "日向", "ひなた", "Shoyo Hinata", "日向翔陽（ハイキュー!!）", "ハイキュー!!の日向翔陽", "ハイキューの日向翔陽"];
 export function hqhinataCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "最強の囮", classId: "hero", elementId: "battle", subElementId: "wind", hp: 248, atk: 38, spd: 50, form: "humanoid", species: "hqhinata", skin: "#ffe0d0", hair: "#e8862a", primary: "#23232e", secondary: "#e8862a", accent: "#ffffff", s1: ["日向の変人速攻", 252, "battle"], d1: "敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。使用後は1ターン休む。", s2: ["日向の囮ジャンプ", 176, "wind"], d2: "敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["日向の先手", "常に先手で攻撃する。烏野の共鳴：自分以外のハイキュー!!の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "最強の囮", classId: "hero", elementId: "brave", subElementId: "wind", hp: 248, atk: 38, spd: 50, form: "humanoid", species: "hqhinata", skin: "#ffe0d0", hair: "#e8862a", primary: "#23232e", secondary: "#e8862a", accent: "#ffffff", s1: ["日向の変人速攻", 252, "brave"], d1: "敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。使用後は1ターン休む。", s2: ["日向の囮ジャンプ", 176, "wind"], d2: "敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["日向の先手", "常に先手で攻撃する。烏野の共鳴：自分以外のハイキュー!!の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const HQKAGEYAMA_NAMES = ["影山飛雄", "かげやまとびお", "カゲヤマトビオ", "飛雄", "とびお", "影山", "かげやま", "Tobio Kageyama", "影山飛雄（ハイキュー!!）", "ハイキュー!!の影山飛雄", "ハイキューの影山飛雄"];
 export function hqkageyamaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "コート上の王様", classId: "mage", elementId: "psycho", subElementId: "battle", hp: 252, atk: 39, spd: 44, form: "humanoid", species: "hqkageyama", skin: "#ffe0d0", hair: "#23232e", primary: "#23232e", secondary: "#e8862a", accent: "#57b7e8", s1: ["影山の王様トス", 0, "psycho"], d1: "味方全体のこうげきを1段階アップさせる。", s2: ["影山のジャンプサーブ", 214, "battle"], d2: "敵1体を遠距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["影山の急所", "勘でクリティカル率が30%になる。烏野の共鳴：自分以外のハイキュー!!の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "コート上の王様", classId: "mage", elementId: "psycho", subElementId: "brave", hp: 252, atk: 39, spd: 44, form: "humanoid", species: "hqkageyama", skin: "#ffe0d0", hair: "#23232e", primary: "#23232e", secondary: "#e8862a", accent: "#57b7e8", s1: ["影山の王様トス", 0, "psycho"], d1: "味方全体のこうげきを1段階アップさせる。", s2: ["影山のジャンプサーブ", 214, "brave"], d2: "敵1体を遠距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["影山の急所", "勘でクリティカル率が30%になる。烏野の共鳴：自分以外のハイキュー!!の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const HQTSUKISHIMA_NAMES = ["月島蛍", "つきしまけい", "ツキシマケイ", "蛍", "けい", "月島", "つきしま", "Kei Tsukishima", "月島蛍（ハイキュー!!）", "ハイキュー!!の月島蛍", "ハイキューの月島蛍"];
 export function hqtsukishimaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "冷静なリードブロック", classId: "knight", elementId: "earth", subElementId: "battle", hp: 258, atk: 37, spd: 36, form: "humanoid", species: "hqtsukishima", skin: "#ffe0d0", hair: "#e8c85a", primary: "#23232e", secondary: "#e8862a", accent: "#ffffff", s1: ["月島のリードブロック", 232, "earth"], d1: "敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["月島の冷静な嵐", 172, "battle"], d2: "敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["月島の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。烏野の共鳴：自分以外のハイキュー!!の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "冷静なリードブロック", classId: "knight", elementId: "earth", subElementId: "brave", hp: 258, atk: 37, spd: 36, form: "humanoid", species: "hqtsukishima", skin: "#ffe0d0", hair: "#e8c85a", primary: "#23232e", secondary: "#e8862a", accent: "#ffffff", s1: ["月島のリードブロック", 232, "earth"], d1: "敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["月島の冷静な嵐", 172, "brave"], d2: "敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["月島の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。烏野の共鳴：自分以外のハイキュー!!の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const HQYAMAGUCHI_NAMES = ["山口忠", "やまぐちただし", "ヤマグチタダシ", "忠", "ただし", "山口", "やまぐち", "Tadashi Yamaguchi", "山口忠（ハイキュー!!）", "ハイキュー!!の山口忠", "ハイキューの山口忠"];
 export function hqyamaguchiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ピンチサーバー", classId: "ranger", elementId: "wind", subElementId: "battle", hp: 244, atk: 35, spd: 42, form: "humanoid", species: "hqyamaguchi", skin: "#ffe0d0", hair: "#2a5a3a", primary: "#23232e", secondary: "#e8862a", accent: "#ffffff", s1: ["山口のジャンプフローター", 206, "wind"], d1: "敵1体を遠距離から打つ。20%の確率で相手を混乱状態にする。", s2: ["山口のピンチサーブ嵐", 168, "battle"], d2: "敵全体を遠距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["山口の根性", "致命傷を受けても1度だけHP1で耐える。烏野の共鳴：自分以外のハイキュー!!の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "ピンチサーバー", classId: "ranger", elementId: "wind", subElementId: "brave", hp: 244, atk: 35, spd: 42, form: "humanoid", species: "hqyamaguchi", skin: "#ffe0d0", hair: "#2a5a3a", primary: "#23232e", secondary: "#e8862a", accent: "#ffffff", s1: ["山口のジャンプフローター", 206, "wind"], d1: "敵1体を遠距離から打つ。20%の確率で相手を混乱状態にする。", s2: ["山口のピンチサーブ嵐", 168, "brave"], d2: "敵全体を遠距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["山口の根性", "致命傷を受けても1度だけHP1で耐える。烏野の共鳴：自分以外のハイキュー!!の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const HQNISHINOYA_NAMES = ["西谷夕", "にしのやゆう", "ニシノヤユウ", "夕", "ゆう", "西谷", "にしのや", "ノヤっさん", "Yu Nishinoya", "西谷夕（ハイキュー!!）", "ハイキュー!!の西谷夕", "ハイキューの西谷夕"];
 export function hqnishinoyaCard(name: string): GeneratedCard {
@@ -325,11 +325,11 @@ export function hqnishinoyaCard(name: string): GeneratedCard {
 }
 export const HQTANAKA_NAMES = ["田中龍之介", "たなかりゅうのすけ", "タナカリュウノスケ", "龍之介", "りゅうのすけ", "田中", "たなか", "Ryunosuke Tanaka", "田中龍之介（ハイキュー!!）", "ハイキュー!!の田中龍之介", "ハイキューの田中龍之介"];
 export function hqtanakaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "メンタル最強の翼", classId: "fighter", elementId: "flame", subElementId: "battle", hp: 256, atk: 40, spd: 40, form: "humanoid", species: "hqtanaka", skin: "#ffe0d0", hair: "#23232e", primary: "#23232e", secondary: "#e8862a", accent: "#d92b3a", s1: ["田中のスーパーインナー", 256, "flame"], d1: "敵1体を近距離から打つ。20%の確率で相手をやけど状態にする。使用後は1ターン休む。", s2: ["田中の気合嵐", 182, "battle"], d2: "敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["田中の威圧", "自分が場にいる間、敵全体の与えるダメージが0.9倍になる。烏野の共鳴：自分以外のハイキュー!!の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "メンタル最強の翼", classId: "fighter", elementId: "flame", subElementId: "brave", hp: 256, atk: 40, spd: 40, form: "humanoid", species: "hqtanaka", skin: "#ffe0d0", hair: "#23232e", primary: "#23232e", secondary: "#e8862a", accent: "#d92b3a", s1: ["田中のスーパーインナー", 256, "flame"], d1: "敵1体を近距離から打つ。20%の確率で相手をやけど状態にする。使用後は1ターン休む。", s2: ["田中の気合嵐", 182, "brave"], d2: "敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["田中の威圧", "自分が場にいる間、敵全体の与えるダメージが0.9倍になる。烏野の共鳴：自分以外のハイキュー!!の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const HQAZUMANE_NAMES = ["東峰旭", "あずまねあさひ", "アズマネアサヒ", "旭", "あさひ", "東峰", "あずまね", "Asahi Azumane", "東峰旭（ハイキュー!!）", "ハイキュー!!の東峰旭", "ハイキューの東峰旭"];
 export function hqazumaneCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ガラスのハートのエース", classId: "fighter", elementId: "battle", subElementId: "flame", hp: 262, atk: 40, spd: 34, form: "humanoid", species: "hqazumane", skin: "#ffe0d0", hair: "#5d4037", primary: "#23232e", secondary: "#e8862a", accent: "#ffffff", s1: ["東峰のエーススパイク", 262, "battle"], d1: "敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。使用後は1ターン休む。", s2: ["東峰のバックアタック嵐", 168, "flame"], d2: "敵全体を遠距離から打つ。20%の確率で相手をやけど状態にする。", ab: ["東峰の執念", "ダメージを受けるたび、こうげきが1段階アップする。烏野の共鳴：自分以外のハイキュー!!の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "ガラスのハートのエース", classId: "fighter", elementId: "brave", subElementId: "flame", hp: 262, atk: 40, spd: 34, form: "humanoid", species: "hqazumane", skin: "#ffe0d0", hair: "#5d4037", primary: "#23232e", secondary: "#e8862a", accent: "#ffffff", s1: ["東峰のエーススパイク", 262, "brave"], d1: "敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。使用後は1ターン休む。", s2: ["東峰のバックアタック嵐", 168, "flame"], d2: "敵全体を遠距離から打つ。20%の確率で相手をやけど状態にする。", ab: ["東峰の執念", "ダメージを受けるたび、こうげきが1段階アップする。烏野の共鳴：自分以外のハイキュー!!の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const HQSAWAMURA_NAMES = ["澤村大地", "さわむらだいち", "サワムラダイチ", "大地", "だいち", "澤村", "さわむら", "Daichi Sawamura", "澤村大地（ハイキュー!!）", "ハイキュー!!の澤村大地", "ハイキューの澤村大地"];
 export function hqsawamuraCard(name: string): GeneratedCard {
@@ -341,11 +341,11 @@ export function hqsugawaraCard(name: string): GeneratedCard {
 }
 export const HQENNOSHITA_NAMES = ["縁下力", "えんのしたりから", "エンノシタチカラ", "力", "ちから", "縁下", "えんのした", "Chikara Ennoshita", "縁下力（ハイキュー!!）", "ハイキュー!!の縁下力", "ハイキューの縁下力"];
 export function hqennoshitaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "次期主将", classId: "knight", elementId: "earth", subElementId: "battle", hp: 254, atk: 36, spd: 38, form: "humanoid", species: "hqennoshita", skin: "#ffe0d0", hair: "#23232e", primary: "#23232e", secondary: "#e8862a", accent: "#ffffff", s1: ["縁下のブロック", 218, "earth"], d1: "敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["縁下の堅実嵐", 164, "battle"], d2: "敵全体を遠距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["縁下の絆", "味方が全員立っている間、攻撃力が1.2倍になる。烏野の共鳴：自分以外のハイキュー!!の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "次期主将", classId: "knight", elementId: "earth", subElementId: "brave", hp: 254, atk: 36, spd: 38, form: "humanoid", species: "hqennoshita", skin: "#ffe0d0", hair: "#23232e", primary: "#23232e", secondary: "#e8862a", accent: "#ffffff", s1: ["縁下のブロック", 218, "earth"], d1: "敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["縁下の堅実嵐", 164, "brave"], d2: "敵全体を遠距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["縁下の絆", "味方が全員立っている間、攻撃力が1.2倍になる。烏野の共鳴：自分以外のハイキュー!!の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const HQKINOSHITA_NAMES = ["木下久志", "きのしたひさし", "キノシタヒサシ", "久志", "ひさし", "木下", "きのした", "Hisashi Kinoshita", "木下久志（ハイキュー!!）", "ハイキュー!!の木下久志", "ハイキューの木下久志"];
 export function hqkinoshitaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ピンチサーバー", classId: "ranger", elementId: "wind", subElementId: "battle", hp: 242, atk: 34, spd: 42, form: "humanoid", species: "hqkinoshita", skin: "#ffe0d0", hair: "#8a6a4a", primary: "#23232e", secondary: "#e8862a", accent: "#ffffff", s1: ["木下のジャンプフローター", 208, "wind"], d1: "敵1体を遠距離から打つ。20%の確率で相手を混乱状態にする。", s2: ["木下の気合嵐", 172, "battle"], d2: "敵全体を近距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["木下の悪戯", "攻撃が当たったとき、25%の確率で相手を混乱状態にする。烏野の共鳴：自分以外のハイキュー!!の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "ピンチサーバー", classId: "ranger", elementId: "wind", subElementId: "brave", hp: 242, atk: 34, spd: 42, form: "humanoid", species: "hqkinoshita", skin: "#ffe0d0", hair: "#8a6a4a", primary: "#23232e", secondary: "#e8862a", accent: "#ffffff", s1: ["木下のジャンプフローター", 208, "wind"], d1: "敵1体を遠距離から打つ。20%の確率で相手を混乱状態にする。", s2: ["木下の気合嵐", 172, "brave"], d2: "敵全体を近距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["木下の悪戯", "攻撃が当たったとき、25%の確率で相手を混乱状態にする。烏野の共鳴：自分以外のハイキュー!!の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const HQNARITA_NAMES = ["成田一仁", "なりたかずひと", "ナリタカズヒト", "一仁", "かずひと", "成田", "なりた", "Kazuhito Narita", "成田一仁（ハイキュー!!）", "ハイキュー!!の成田一仁", "ハイキューの成田一仁"];
 export function hqnaritaCard(name: string): GeneratedCard {
@@ -361,7 +361,7 @@ export function hqyachiCard(name: string): GeneratedCard {
 }
 export const HQUKAI_NAMES = ["烏養繋心", "うかいけいしん", "ウカイケイシン", "繋心", "けいしん", "烏養", "うかい", "Keishin Ukai", "烏養繋心（ハイキュー!!）", "ハイキュー!!の烏養繋心", "ハイキューの烏養繋心"];
 export function hqukaiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "烏野のコーチ", classId: "trainer", elementId: "flame", subElementId: "battle", hp: 258, atk: 38, spd: 37, form: "humanoid", species: "hqukai", skin: "#ffe0d0", hair: "#e8c85a", primary: "#23232e", secondary: "#e8862a", accent: "#d92b3a", s1: ["烏養の指示", 0, "flame"], d1: "味方全体のこうげきを1段階アップさせる。", s2: ["烏養の檄", 230, "battle"], d2: "敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["烏養の応援", "自分が場にいる間、味方全体の与えるダメージが1.15倍になる。烏野の共鳴：自分以外のハイキュー!!の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "烏野のコーチ", classId: "trainer", elementId: "flame", subElementId: "brave", hp: 258, atk: 38, spd: 37, form: "humanoid", species: "hqukai", skin: "#ffe0d0", hair: "#e8c85a", primary: "#23232e", secondary: "#e8862a", accent: "#d92b3a", s1: ["烏養の指示", 0, "flame"], d1: "味方全体のこうげきを1段階アップさせる。", s2: ["烏養の檄", 230, "brave"], d2: "敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["烏養の応援", "自分が場にいる間、味方全体の与えるダメージが1.15倍になる。烏野の共鳴：自分以外のハイキュー!!の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const HQTAKEDA_NAMES = ["武田一鉄", "たけだいってつ", "タケダイッテツ", "一鉄", "いってつ", "武田", "たけだ", "武田先生", "Ittetsu Takeda", "武田一鉄（ハイキュー!!）", "ハイキュー!!の武田一鉄", "ハイキューの武田一鉄"];
 export function hqtakedaCard(name: string): GeneratedCard {
@@ -373,7 +373,7 @@ export function hqoikawaCard(name: string): GeneratedCard {
 }
 export const HQIWAIZUMI_NAMES = ["岩泉一", "いわいずみはじめ", "イワイズミハジメ", "一", "はじめ", "岩泉", "いわいずみ", "岩ちゃん", "Hajime Iwaizumi", "岩泉一（ハイキュー!!）", "ハイキュー!!の岩泉一", "ハイキューの岩泉一"];
 export function hqiwaizumiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "青葉城西のエース", classId: "fighter", elementId: "battle", subElementId: "earth", hp: 264, atk: 40, spd: 38, form: "humanoid", species: "hqiwaizumi", skin: "#ffe0d0", hair: "#23232e", primary: "#ffffff", secondary: "#2a9a9a", accent: "#d92b3a", s1: ["岩泉のエーススパイク", 258, "battle"], d1: "敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。使用後は1ターン休む。", s2: ["岩泉の豪快嵐", 184, "earth"], d2: "敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["岩泉の執念", "ダメージを受けるたび、こうげきが1段階アップする。烏野の共鳴：自分以外のハイキュー!!の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "青葉城西のエース", classId: "fighter", elementId: "brave", subElementId: "earth", hp: 264, atk: 40, spd: 38, form: "humanoid", species: "hqiwaizumi", skin: "#ffe0d0", hair: "#23232e", primary: "#ffffff", secondary: "#2a9a9a", accent: "#d92b3a", s1: ["岩泉のエーススパイク", 258, "brave"], d1: "敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。使用後は1ターン休む。", s2: ["岩泉の豪快嵐", 184, "earth"], d2: "敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["岩泉の執念", "ダメージを受けるたび、こうげきが1段階アップする。烏野の共鳴：自分以外のハイキュー!!の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const HQKUNIMI_NAMES = ["国見英", "くにみあきら", "クニミアキラ", "英", "あきら", "国見", "くにみ", "Akira Kunimi", "国見英（ハイキュー!!）", "ハイキュー!!の国見英", "ハイキューの国見英"];
 export function hqkunimiCard(name: string): GeneratedCard {
@@ -381,11 +381,11 @@ export function hqkunimiCard(name: string): GeneratedCard {
 }
 export const HQKINDAICHI_NAMES = ["金田一勇太郎", "きんだいちゆうたろう", "キンダイチユウタロウ", "勇太郎", "ゆうたろう", "金田一", "きんだいち", "Yutaro Kindaichi", "金田一勇太郎（ハイキュー!!）", "ハイキュー!!の金田一勇太郎", "ハイキューの金田一勇太郎"];
 export function hqkindaichiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "カブ頭のブロッカー", classId: "knight", elementId: "earth", subElementId: "battle", hp: 262, atk: 37, spd: 34, form: "humanoid", species: "hqkindaichi", skin: "#ffe0d0", hair: "#23232e", primary: "#ffffff", secondary: "#2a9a9a", accent: "#f4c92f", s1: ["金田一のブロック", 236, "earth"], d1: "敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["金田一の速攻嵐", 162, "battle"], d2: "敵全体を遠距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["金田一の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。烏野の共鳴：自分以外のハイキュー!!の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "カブ頭のブロッカー", classId: "knight", elementId: "earth", subElementId: "brave", hp: 262, atk: 37, spd: 34, form: "humanoid", species: "hqkindaichi", skin: "#ffe0d0", hair: "#23232e", primary: "#ffffff", secondary: "#2a9a9a", accent: "#f4c92f", s1: ["金田一のブロック", 236, "earth"], d1: "敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["金田一の速攻嵐", 162, "brave"], d2: "敵全体を遠距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["金田一の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。烏野の共鳴：自分以外のハイキュー!!の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const HQUSHIJIMA_NAMES = ["牛島若利", "うしじまわかとし", "ウシジマワカトシ", "若利", "わかとし", "牛島", "うしじま", "Wakatoshi Ushijima", "牛島若利（ハイキュー!!）", "ハイキュー!!の牛島若利", "ハイキューの牛島若利"];
 export function hqushijimaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "絶対王者", classId: "hero", elementId: "battle", subElementId: "flame", hp: 268, atk: 40, spd: 36, form: "humanoid", species: "hqushijima", skin: "#ffe0d0", hair: "#5a5a3a", primary: "#ffffff", secondary: "#7a2a3a", accent: "#d92b3a", s1: ["牛島の左腕大砲", 268, "battle"], d1: "敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["牛島のジャンプサーブ", 238, "flame"], d2: "敵1体を遠距離から打つ。20%の確率で相手をやけど状態にする。", ab: ["牛島の威圧", "自分が場にいる間、敵全体の与えるダメージが0.9倍になる。烏野の共鳴：自分以外のハイキュー!!の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "絶対王者", classId: "hero", elementId: "brave", subElementId: "flame", hp: 268, atk: 40, spd: 36, form: "humanoid", species: "hqushijima", skin: "#ffe0d0", hair: "#5a5a3a", primary: "#ffffff", secondary: "#7a2a3a", accent: "#d92b3a", s1: ["牛島の左腕大砲", 268, "brave"], d1: "敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["牛島のジャンプサーブ", 238, "flame"], d2: "敵1体を遠距離から打つ。20%の確率で相手をやけど状態にする。", ab: ["牛島の威圧", "自分が場にいる間、敵全体の与えるダメージが0.9倍になる。烏野の共鳴：自分以外のハイキュー!!の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const HQTENDO_NAMES = ["天童覚", "てんどうさとり", "テンドウサトリ", "覚", "さとり", "天童", "てんどう", "Satori Tendo", "天童覚（ハイキュー!!）", "ハイキュー!!の天童覚", "ハイキューの天童覚"];
 export function hqtendoCard(name: string): GeneratedCard {
@@ -393,7 +393,7 @@ export function hqtendoCard(name: string): GeneratedCard {
 }
 export const HQGOSHIKI_NAMES = ["五色工", "ごしきつとむ", "ゴシキツトム", "工", "つとむ", "五色", "ごしき", "Tsutomu Goshiki", "五色工（ハイキュー!!）", "ハイキュー!!の五色工", "ハイキューの五色工"];
 export function hqgoshikiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "次期エース", classId: "fighter", elementId: "flame", subElementId: "battle", hp: 250, atk: 38, spd: 39, form: "humanoid", species: "hqgoshiki", skin: "#ffe0d0", hair: "#23232e", primary: "#ffffff", secondary: "#7a2a3a", accent: "#e8862a", s1: ["五色のストレート", 240, "flame"], d1: "敵1体を近距離から打つ。20%の確率で相手をやけど状態にする。", s2: ["五色の気合嵐", 166, "battle"], d2: "敵全体を遠距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["五色の執念", "ダメージを受けるたび、こうげきが1段階アップする。烏野の共鳴：自分以外のハイキュー!!の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "次期エース", classId: "fighter", elementId: "flame", subElementId: "brave", hp: 250, atk: 38, spd: 39, form: "humanoid", species: "hqgoshiki", skin: "#ffe0d0", hair: "#23232e", primary: "#ffffff", secondary: "#7a2a3a", accent: "#e8862a", s1: ["五色のストレート", 240, "flame"], d1: "敵1体を近距離から打つ。20%の確率で相手をやけど状態にする。", s2: ["五色の気合嵐", 166, "brave"], d2: "敵全体を遠距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["五色の執念", "ダメージを受けるたび、こうげきが1段階アップする。烏野の共鳴：自分以外のハイキュー!!の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const HQSHIRABU_NAMES = ["白布賢二郎", "しらぶけんじろう", "シラブケンジロウ", "賢二郎", "けんじろう", "白布", "しらぶ", "Kenjiro Shirabu", "白布賢二郎（ハイキュー!!）", "ハイキュー!!の白布賢二郎", "ハイキューの白布賢二郎"];
 export function hqshirabuCard(name: string): GeneratedCard {
@@ -413,7 +413,7 @@ export function kbkurokoCard(name: string): GeneratedCard {
 }
 export const KBKAGAMI_NAMES = ["火神大我", "かがみたいが", "カガミタイガ", "火神", "かがみ", "大我", "たいが", "Taiga Kagami", "火神大我（黒子のバスケ）", "黒子のバスケの火神大我"];
 export function kbkagamiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "誠凛の光", classId: "fighter", elementId: "flame", subElementId: "battle", hp: 264, atk: 40, spd: 42, form: "humanoid", species: "kbkagami", skin: "#ffe0d0", hair: "#8a2a2a", primary: "#ffffff", secondary: "#23232e", accent: "#d92b3a", s1: ["メテオジャム", 262, "flame"], d1: "敵1体を近距離から打つ。20%の確率で相手をやけど状態にする。使用後は1ターン休む。", s2: ["ゾーン突入", 0, "battle"], d2: "味方全体のこうげきを1段階アップさせる。", ab: ["火神の執念", "ダメージを受けるたび、こうげきが1段階アップする。キセキの共鳴：自分以外の黒子のバスケの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "誠凛の光", classId: "fighter", elementId: "flame", subElementId: "brave", hp: 264, atk: 40, spd: 42, form: "humanoid", species: "kbkagami", skin: "#ffe0d0", hair: "#8a2a2a", primary: "#ffffff", secondary: "#23232e", accent: "#d92b3a", s1: ["メテオジャム", 262, "flame"], d1: "敵1体を近距離から打つ。20%の確率で相手をやけど状態にする。使用後は1ターン休む。", s2: ["ゾーン突入", 0, "brave"], d2: "味方全体のこうげきを1段階アップさせる。", ab: ["火神の執念", "ダメージを受けるたび、こうげきが1段階アップする。キセキの共鳴：自分以外の黒子のバスケの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const KBRIKO_NAMES = ["相田リコ", "あいだりこ", "アイダリコ", "相田", "あいだ", "Riko Aida", "相田リコ（黒子のバスケ）", "黒子のバスケの相田リコ"];
 export function kbrikoCard(name: string): GeneratedCard {
@@ -429,7 +429,7 @@ export function kbizukiCard(name: string): GeneratedCard {
 }
 export const KBKOGANEI_NAMES = ["小金井慎二", "こがねいしんじ", "コガネイシンジ", "小金井", "こがねい", "慎二", "しんじ", "コガ", "Shinji Koganei", "小金井慎二（黒子のバスケ）", "黒子のバスケの小金井慎二"];
 export function kbkoganeiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "Mr.器用貧乏", classId: "hero", elementId: "leaf", subElementId: "battle", hp: 246, atk: 34, spd: 40, form: "humanoid", species: "kbkoganei", skin: "#ffe0d0", hair: "#8a5a3a", primary: "#ffffff", secondary: "#23232e", accent: "#7ac74f", s1: ["オールレンジシュート", 214, "leaf"], d1: "敵1体を遠距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["ニャンコ嵐", 168, "battle"], d2: "敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["小金井の悪戯", "攻撃が当たったとき、25%の確率で相手を混乱状態にする。キセキの共鳴：自分以外の黒子のバスケの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "Mr.器用貧乏", classId: "hero", elementId: "leaf", subElementId: "brave", hp: 246, atk: 34, spd: 40, form: "humanoid", species: "kbkoganei", skin: "#ffe0d0", hair: "#8a5a3a", primary: "#ffffff", secondary: "#23232e", accent: "#7ac74f", s1: ["オールレンジシュート", 214, "leaf"], d1: "敵1体を遠距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["ニャンコ嵐", 168, "brave"], d2: "敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["小金井の悪戯", "攻撃が当たったとき、25%の確率で相手を混乱状態にする。キセキの共鳴：自分以外の黒子のバスケの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const KBMITOBE_NAMES = ["水戸部凛之助", "みとべりんのすけ", "ミトベリンノスケ", "水戸部", "みとべ", "凛之助", "りんのすけ", "Rinnosuke Mitobe", "水戸部凛之助（黒子のバスケ）", "黒子のバスケの水戸部凛之助"];
 export function kbmitobeCard(name: string): GeneratedCard {
@@ -445,7 +445,7 @@ export function kbfurihataCard(name: string): GeneratedCard {
 }
 export const KBKAWAHARA_NAMES = ["河原浩一", "かわはらこういち", "カワハラコウイチ", "河原", "かわはら", "浩一", "こういち", "Koichi Kawahara", "河原浩一（黒子のバスケ）", "黒子のバスケの河原浩一"];
 export function kbkawaharaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "坊主頭の努力家", classId: "fighter", elementId: "battle", subElementId: "earth", hp: 248, atk: 33, spd: 37, form: "humanoid", species: "kbkawahara", skin: "#ffe0d0", hair: "#23232e", primary: "#ffffff", secondary: "#23232e", accent: "#d92b3a", s1: ["河原のディフェンス", 212, "battle"], d1: "敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["長話アタック", 164, "earth"], d2: "敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["河原の威圧", "自分が場にいる間、敵全体の与えるダメージが0.9倍になる。キセキの共鳴：自分以外の黒子のバスケの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "坊主頭の努力家", classId: "fighter", elementId: "brave", subElementId: "earth", hp: 248, atk: 33, spd: 37, form: "humanoid", species: "kbkawahara", skin: "#ffe0d0", hair: "#23232e", primary: "#ffffff", secondary: "#23232e", accent: "#d92b3a", s1: ["河原のディフェンス", 212, "brave"], d1: "敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["長話アタック", 164, "earth"], d2: "敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["河原の威圧", "自分が場にいる間、敵全体の与えるダメージが0.9倍になる。キセキの共鳴：自分以外の黒子のバスケの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const KBFUKUDA_NAMES = ["福田寛", "ふくだひろし", "フクダヒロシ", "福田", "ふくだ", "寛", "ひろし", "Hiroshi Fukuda", "福田寛（黒子のバスケ）", "黒子のバスケの福田寛"];
 export function kbfukudaCard(name: string): GeneratedCard {
@@ -477,7 +477,7 @@ export function kbmomoiCard(name: string): GeneratedCard {
 }
 export const KBKASAMATSU_NAMES = ["笠松幸男", "かさまつゆきお", "カサマツユキオ", "笠松", "かさまつ", "幸男", "ゆきお", "Yukio Kasamatsu", "笠松幸男（黒子のバスケ）", "黒子のバスケの笠松幸男"];
 export function kbkasamatsuCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "海常の主将", classId: "fighter", elementId: "thunder", subElementId: "battle", hp: 256, atk: 37, spd: 48, form: "humanoid", species: "kbkasamatsu", skin: "#ffe0d0", hair: "#23232e", primary: "#2a5aa8", secondary: "#ffffff", accent: "#f4c92f", s1: ["フェイダウェイジャンパー", 234, "thunder"], d1: "敵1体を遠距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["笠松の檄嵐", 176, "battle"], d2: "敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["笠松の執念", "ダメージを受けるたび、こうげきが1段階アップする。キセキの共鳴：自分以外の黒子のバスケの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "海常の主将", classId: "fighter", elementId: "thunder", subElementId: "brave", hp: 256, atk: 37, spd: 48, form: "humanoid", species: "kbkasamatsu", skin: "#ffe0d0", hair: "#23232e", primary: "#2a5aa8", secondary: "#ffffff", accent: "#f4c92f", s1: ["フェイダウェイジャンパー", 234, "thunder"], d1: "敵1体を遠距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["笠松の檄嵐", 176, "brave"], d2: "敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["笠松の執念", "ダメージを受けるたび、こうげきが1段階アップする。キセキの共鳴：自分以外の黒子のバスケの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const KBMORIYAMA_NAMES = ["森山由孝", "もりやまよしたか", "モリヤマヨシタカ", "森山", "もりやま", "由孝", "よしたか", "Yoshitaka Moriyama", "森山由孝（黒子のバスケ）", "黒子のバスケの森山由孝"];
 export function kbmoriyamaCard(name: string): GeneratedCard {
@@ -501,7 +501,7 @@ export function kbsakuraiCard(name: string): GeneratedCard {
 }
 export const KBWAKAMATSU_NAMES = ["若松孝輔", "わかまつこうすけ", "ワカマツコウスケ", "若松", "わかまつ", "孝輔", "こうすけ", "Kosuke Wakamatsu", "若松孝輔（黒子のバスケ）", "黒子のバスケの若松孝輔"];
 export function kbwakamatsuCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "熱血センター", classId: "fighter", elementId: "flame", subElementId: "battle", hp: 262, atk: 39, spd: 36, form: "humanoid", species: "kbwakamatsu", skin: "#ffe0d0", hair: "#e8c85a", primary: "#23232e", secondary: "#ffffff", accent: "#d92b3a", s1: ["若松のどっせーいダンク", 252, "flame"], d1: "敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。使用後は1ターン休む。", s2: ["若松の熱血嵐", 176, "battle"], d2: "敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["若松の執念", "ダメージを受けるたび、こうげきが1段階アップする。キセキの共鳴：自分以外の黒子のバスケの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "熱血センター", classId: "fighter", elementId: "flame", subElementId: "brave", hp: 262, atk: 39, spd: 36, form: "humanoid", species: "kbwakamatsu", skin: "#ffe0d0", hair: "#e8c85a", primary: "#23232e", secondary: "#ffffff", accent: "#d92b3a", s1: ["若松のどっせーいダンク", 252, "flame"], d1: "敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。使用後は1ターン休む。", s2: ["若松の熱血嵐", 176, "brave"], d2: "敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["若松の執念", "ダメージを受けるたび、こうげきが1段階アップする。キセキの共鳴：自分以外の黒子のバスケの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const KBSUSA_NAMES = ["諏佐佳典", "すさよしのり", "スサヨシノリ", "諏佐", "すさ", "佳典", "よしのり", "Yoshinori Susa", "諏佐佳典（黒子のバスケ）", "黒子のバスケの諏佐佳典"];
 export function kbsusaCard(name: string): GeneratedCard {
@@ -513,7 +513,7 @@ export function kbhimuroCard(name: string): GeneratedCard {
 }
 export const KBOKAMURA_NAMES = ["岡村建一", "おかむらけんいち", "オカムラケンイチ", "岡村", "おかむら", "建一", "けんいち", "Kenichi Okamura", "岡村建一（黒子のバスケ）", "黒子のバスケの岡村建一"];
 export function kbokamuraCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "陽泉の主将", classId: "knight", elementId: "earth", subElementId: "battle", hp: 268, atk: 38, spd: 28, form: "humanoid", species: "kbokamura", skin: "#ffe0d0", hair: "#23232e", primary: "#ffffff", secondary: "#7a4fd0", accent: "#b08968", s1: ["岡村のパワーダンク", 256, "earth"], d1: "敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。使用後は1ターン休む。", s2: ["岡村の威圧嵐", 168, "battle"], d2: "敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["岡村の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。キセキの共鳴：自分以外の黒子のバスケの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "陽泉の主将", classId: "knight", elementId: "earth", subElementId: "brave", hp: 268, atk: 38, spd: 28, form: "humanoid", species: "kbokamura", skin: "#ffe0d0", hair: "#23232e", primary: "#ffffff", secondary: "#7a4fd0", accent: "#b08968", s1: ["岡村のパワーダンク", 256, "earth"], d1: "敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。使用後は1ターン休む。", s2: ["岡村の威圧嵐", 168, "brave"], d2: "敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["岡村の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。キセキの共鳴：自分以外の黒子のバスケの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const KBRYUWEI_NAMES = ["劉偉", "りゅううぇい", "リュウウェイ", "りゅうえい", "劉偉アル", "Wei Liu", "Ryu Wei", "劉偉（黒子のバスケ）", "黒子のバスケの劉偉"];
 export function kbryuweiCard(name: string): GeneratedCard {
@@ -541,7 +541,7 @@ export function kbmayuzumiCard(name: string): GeneratedCard {
 }
 export const KBNIJIMURA_NAMES = ["虹村修造", "にじむらしゅうぞう", "ニジムラシュウゾウ", "虹村", "にじむら", "修造", "しゅうぞう", "Shuzo Nijimura", "虹村修造（黒子のバスケ）", "黒子のバスケの虹村修造"];
 export function kbnijimuraCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "帝光の前主将", classId: "hero", elementId: "brave", subElementId: "battle", hp: 260, atk: 39, spd: 42, form: "humanoid", species: "kbnijimura", skin: "#ffe0d0", hair: "#23232e", primary: "#ffffff", secondary: "#57b7e8", accent: "#d92b3a", s1: ["虹村のパワーダンク", 254, "brave"], d1: "敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。使用後は1ターン休む。", s2: ["虹村の号令", 0, "battle"], d2: "味方全体のこうげきを1段階アップさせる。", ab: ["虹村の威圧", "自分が場にいる間、敵全体の与えるダメージが0.9倍になる。キセキの共鳴：自分以外の黒子のバスケの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "帝光の前主将", classId: "hero", elementId: "brave", subElementId: "brave", hp: 260, atk: 39, spd: 42, form: "humanoid", species: "kbnijimura", skin: "#ffe0d0", hair: "#23232e", primary: "#ffffff", secondary: "#57b7e8", accent: "#d92b3a", s1: ["虹村のパワーダンク", 254, "brave"], d1: "敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。使用後は1ターン休む。", s2: ["虹村の号令", 0, "brave"], d2: "味方全体のこうげきを1段階アップさせる。", ab: ["虹村の威圧", "自分が場にいる間、敵全体の与えるダメージが0.9倍になる。キセキの共鳴：自分以外の黒子のバスケの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const KBHANAMIYA_NAMES = ["花宮真", "はなみやまこと", "ハナミヤマコト", "花宮", "はなみや", "悪童", "Makoto Hanamiya", "花宮真（黒子のバスケ）", "黒子のバスケの花宮真"];
 export function kbhanamiyaCard(name: string): GeneratedCard {
@@ -553,7 +553,7 @@ export function kbkiyoshiCard(name: string): GeneratedCard {
 }
 export const SDSAKURAGI_NAMES = ["桜木花道", "さくらぎはなみち", "サクラギハナミチ", "桜木", "さくらぎ", "花道", "はなみち", "天才桜木", "Hanamichi Sakuragi", "桜木花道（SLAM DUNK）", "SLAM DUNKの桜木花道", "スラムダンクの桜木花道", "桜木花道（スラムダンク）"];
 export function sdsakuragiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "天才リバウンド王", classId: "fighter", elementId: "flame", subElementId: "battle", hp: 264, atk: 39, spd: 44, form: "humanoid", species: "sdsakuragi", skin: "#ffe0d0", hair: "#d92b3a", primary: "#d92b3a", secondary: "#ffffff", accent: "#23232e", s1: ["桜木のリバウンドダンク", 258, "flame"], d1: "敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。使用後は1ターン休む。", s2: ["桜木の天才嵐", 180, "battle"], d2: "敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["桜木の執念", "ダメージを受けるたび、こうげきが1段階アップする。湘北の共鳴：自分以外のSLAM DUNKの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "天才リバウンド王", classId: "fighter", elementId: "flame", subElementId: "brave", hp: 264, atk: 39, spd: 44, form: "humanoid", species: "sdsakuragi", skin: "#ffe0d0", hair: "#d92b3a", primary: "#d92b3a", secondary: "#ffffff", accent: "#23232e", s1: ["桜木のリバウンドダンク", 258, "flame"], d1: "敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。使用後は1ターン休む。", s2: ["桜木の天才嵐", 180, "brave"], d2: "敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["桜木の執念", "ダメージを受けるたび、こうげきが1段階アップする。湘北の共鳴：自分以外のSLAM DUNKの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const SDRUKAWA_NAMES = ["流川楓", "るかわかえで", "ルカワカエデ", "流川", "るかわ", "Kaede Rukawa", "流川楓（SLAM DUNK）", "SLAM DUNKの流川楓", "スラムダンクの流川楓", "流川楓（スラムダンク）"];
 export function sdrukawaCard(name: string): GeneratedCard {
@@ -581,7 +581,7 @@ export function sdharukoCard(name: string): GeneratedCard {
 }
 export const SDAYAKO_NAMES = ["井上彩子", "いのうえあやこ", "イノウエアヤコ", "彩子", "あやこ", "アヤコ", "Ayako Inoue", "井上彩子（SLAM DUNK）", "SLAM DUNKの井上彩子", "スラムダンクの井上彩子", "井上彩子（スラムダンク）"];
 export function sdayakoCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "湘北のマネージャー", classId: "fighter", elementId: "battle", subElementId: "flame", hp: 244, atk: 34, spd: 38, form: "humanoid", species: "sdayako", skin: "#ffe0d0", hair: "#23232e", primary: "#d92b3a", secondary: "#ffffff", accent: "#f4c92f", s1: ["彩子のハリセン", 222, "battle"], d1: "敵1体を近距離から打つ。20%の確率で相手を混乱状態にする。", s2: ["彩子の号令", 0, "flame"], d2: "味方全体のこうげきを1段階アップさせる。", ab: ["彩子の威圧", "自分が場にいる間、敵全体の与えるダメージが0.9倍になる。湘北の共鳴：自分以外のSLAM DUNKの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "湘北のマネージャー", classId: "fighter", elementId: "brave", subElementId: "flame", hp: 244, atk: 34, spd: 38, form: "humanoid", species: "sdayako", skin: "#ffe0d0", hair: "#23232e", primary: "#d92b3a", secondary: "#ffffff", accent: "#f4c92f", s1: ["彩子のハリセン", 222, "brave"], d1: "敵1体を近距離から打つ。20%の確率で相手を混乱状態にする。", s2: ["彩子の号令", 0, "flame"], d2: "味方全体のこうげきを1段階アップさせる。", ab: ["彩子の威圧", "自分が場にいる間、敵全体の与えるダメージが0.9倍になる。湘北の共鳴：自分以外のSLAM DUNKの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const SDANZAI_NAMES = ["安西光義", "あんざいみつよし", "アンザイミツヨシ", "安西", "あんざい", "光義", "みつよし", "安西先生", "あんざいせんせい", "Mitsuyoshi Anzai", "安西光義（SLAM DUNK）", "SLAM DUNKの安西光義", "スラムダンクの安西光義", "安西光義（スラムダンク）"];
 export function sdanzaiCard(name: string): GeneratedCard {
@@ -589,7 +589,7 @@ export function sdanzaiCard(name: string): GeneratedCard {
 }
 export const SDUOZUMI_NAMES = ["魚住純", "うおずみじゅん", "ウオズミジュン", "魚住", "うおずみ", "Jun Uozumi", "魚住純（SLAM DUNK）", "SLAM DUNKの魚住純", "スラムダンクの魚住純", "魚住純（スラムダンク）"];
 export function sduozumiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "陵南の巨塔", classId: "knight", elementId: "earth", subElementId: "battle", hp: 274, atk: 40, spd: 26, form: "humanoid", species: "sduozumi", skin: "#ffe0d0", hair: "#23232e", primary: "#2a4d9b", secondary: "#ffffff", accent: "#f4c92f", s1: ["魚住のパワーダンク", 266, "earth"], d1: "敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。クールタイム1。", s2: ["魚住の威圧嵐", 176, "battle"], d2: "敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["魚住の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。湘北の共鳴：自分以外のSLAM DUNKの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "陵南の巨塔", classId: "knight", elementId: "earth", subElementId: "brave", hp: 274, atk: 40, spd: 26, form: "humanoid", species: "sduozumi", skin: "#ffe0d0", hair: "#23232e", primary: "#2a4d9b", secondary: "#ffffff", accent: "#f4c92f", s1: ["魚住のパワーダンク", 266, "earth"], d1: "敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。クールタイム1。", s2: ["魚住の威圧嵐", 176, "brave"], d2: "敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["魚住の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。湘北の共鳴：自分以外のSLAM DUNKの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const SDSENDOH_NAMES = ["仙道彰", "せんどうあきら", "センドウアキラ", "仙道", "せんどう", "Akira Sendoh", "仙道彰（SLAM DUNK）", "SLAM DUNKの仙道彰", "スラムダンクの仙道彰", "仙道彰（スラムダンク）"];
 export function sdsendohCard(name: string): GeneratedCard {
@@ -605,7 +605,7 @@ export function sdhanagataCard(name: string): GeneratedCard {
 }
 export const SDMAKI_NAMES = ["牧紳一", "まきしんいち", "マキシンイチ", "牧", "まき", "紳一", "しんいち", "Shinichi Maki", "牧紳一（SLAM DUNK）", "SLAM DUNKの牧紳一", "スラムダンクの牧紳一", "牧紳一（スラムダンク）"];
 export function sdmakiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "海南の帝王", classId: "hero", elementId: "thunder", subElementId: "battle", hp: 268, atk: 40, spd: 40, form: "humanoid", species: "sdmaki", skin: "#c68642", hair: "#23232e", primary: "#6a3d9a", secondary: "#ffffff", accent: "#f4c92f", s1: ["牧の電光突破", 260, "thunder"], d1: "敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。クールタイム1。", s2: ["牧の号令", 0, "battle"], d2: "味方全体のこうげきを1段階アップさせる。", ab: ["牧の威圧", "自分が場にいる間、敵全体の与えるダメージが0.9倍になる。湘北の共鳴：自分以外のSLAM DUNKの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "海南の帝王", classId: "hero", elementId: "thunder", subElementId: "brave", hp: 268, atk: 40, spd: 40, form: "humanoid", species: "sdmaki", skin: "#c68642", hair: "#23232e", primary: "#6a3d9a", secondary: "#ffffff", accent: "#f4c92f", s1: ["牧の電光突破", 260, "thunder"], d1: "敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。クールタイム1。", s2: ["牧の号令", 0, "brave"], d2: "味方全体のこうげきを1段階アップさせる。", ab: ["牧の威圧", "自分が場にいる間、敵全体の与えるダメージが0.9倍になる。湘北の共鳴：自分以外のSLAM DUNKの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const SDKIYOTA_NAMES = ["清田信長", "きよたのぶなが", "キヨタノブナガ", "清田", "きよた", "信長", "のぶなが", "Nobunaga Kiyota", "清田信長（SLAM DUNK）", "SLAM DUNKの清田信長", "スラムダンクの清田信長", "清田信長（スラムダンク）"];
 export function sdkiyotaCard(name: string): GeneratedCard {
@@ -649,7 +649,7 @@ export function tpinuiCard(name: string): GeneratedCard {
 }
 export const TPKAWAMURA_NAMES = ["河村隆", "かわむらたかし", "カワムラタカシ", "河村", "かわむら", "隆", "たかし", "Takashi Kawamura", "河村隆（テニスの王子様）", "テニスの王子様の河村隆", "テニプリの河村隆", "河村隆（テニプリ）"];
 export function tpkawamuraCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "バーニングな寿司屋の息子", classId: "fighter", elementId: "flame", subElementId: "battle", hp: 262, atk: 40, spd: 30, form: "humanoid", species: "tpkawamura", skin: "#ffe0d0", hair: "#23232e", primary: "#2a4d9b", secondary: "#ffffff", accent: "#e8862a", s1: ["バーニング波動球", 258, "flame"], d1: "敵1体を遠距離から打つ。20%の確率で相手をやけど状態にする。クールタイム1。", s2: ["河村の燃える嵐", 176, "battle"], d2: "敵全体を近距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["河村の根性", "致命傷を受けても1度だけHP1で耐える。青学の共鳴：自分以外のテニスの王子様の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "バーニングな寿司屋の息子", classId: "fighter", elementId: "flame", subElementId: "brave", hp: 262, atk: 40, spd: 30, form: "humanoid", species: "tpkawamura", skin: "#ffe0d0", hair: "#23232e", primary: "#2a4d9b", secondary: "#ffffff", accent: "#e8862a", s1: ["バーニング波動球", 258, "flame"], d1: "敵1体を遠距離から打つ。20%の確率で相手をやけど状態にする。クールタイム1。", s2: ["河村の燃える嵐", 176, "brave"], d2: "敵全体を近距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["河村の根性", "致命傷を受けても1度だけHP1で耐える。青学の共鳴：自分以外のテニスの王子様の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const TPMOMOSHIRO_NAMES = ["桃城武", "ももしろたけし", "モモシロタケシ", "桃城", "ももしろ", "桃ちゃん", "ももちゃん", "Takeshi Momoshiro", "桃城武（テニスの王子様）", "テニスの王子様の桃城武", "テニプリの桃城武", "桃城武（テニプリ）"];
 export function tpmomoshiroCard(name: string): GeneratedCard {
@@ -673,7 +673,7 @@ export function tpmukahiCard(name: string): GeneratedCard {
 }
 export const TPSHISHIDO_NAMES = ["宍戸亮", "ししどりょう", "シシドリョウ", "宍戸", "ししど", "亮", "りょう", "Ryo Shishido", "宍戸亮（テニスの王子様）", "テニスの王子様の宍戸亮", "テニプリの宍戸亮", "宍戸亮（テニプリ）"];
 export function tpshishidoCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "氷帝の激ダサ魂", classId: "fighter", elementId: "thunder", subElementId: "battle", hp: 248, atk: 37, spd: 44, form: "humanoid", species: "tpshishido", skin: "#ffe0d0", hair: "#6d4c41", primary: "#e8e8f0", secondary: "#26355e", accent: "#f4c92f", s1: ["宍戸のライジングカウンター", 240, "thunder"], d1: "敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["宍戸の執念嵐", 170, "battle"], d2: "敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["宍戸の執念", "ダメージを受けるたび、こうげきが1段階アップする。青学の共鳴：自分以外のテニスの王子様の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "氷帝の激ダサ魂", classId: "fighter", elementId: "thunder", subElementId: "brave", hp: 248, atk: 37, spd: 44, form: "humanoid", species: "tpshishido", skin: "#ffe0d0", hair: "#6d4c41", primary: "#e8e8f0", secondary: "#26355e", accent: "#f4c92f", s1: ["宍戸のライジングカウンター", 240, "thunder"], d1: "敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["宍戸の執念嵐", 170, "brave"], d2: "敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["宍戸の執念", "ダメージを受けるたび、こうげきが1段階アップする。青学の共鳴：自分以外のテニスの王子様の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const TPAKUTAGAWA_NAMES = ["芥川慈郎", "あくたがわじろう", "アクタガワジロウ", "芥川", "あくたがわ", "慈郎", "じろう", "Jirou Akutagawa", "芥川慈郎（テニスの王子様）", "テニスの王子様の芥川慈郎", "テニプリの芥川慈郎", "芥川慈郎（テニプリ）"];
 export function tpakutagawaCard(name: string): GeneratedCard {
@@ -685,7 +685,7 @@ export function tpkabajiCard(name: string): GeneratedCard {
 }
 export const TPHIYOSHI_NAMES = ["日吉若", "ひよしわかし", "ヒヨシワカシ", "日吉", "ひよし", "若", "わかし", "Wakashi Hiyoshi", "日吉若（テニスの王子様）", "テニスの王子様の日吉若", "テニプリの日吉若", "日吉若（テニプリ）"];
 export function tphiyoshiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "下剋上の男", classId: "assassin", elementId: "dark", subElementId: "battle", hp: 246, atk: 36, spd: 43, form: "humanoid", species: "tphiyoshi", skin: "#ffe0d0", hair: "#6d4c41", primary: "#e8e8f0", secondary: "#26355e", accent: "#d92b3a", s1: ["演武テニス・下剋上", 238, "dark"], d1: "敵1体を近距離から打つ。20%の確率で相手を封印状態にする。", s2: ["日吉の演武嵐", 168, "battle"], d2: "敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["日吉の急所", "クリティカル率が30%に上がる。青学の共鳴：自分以外のテニスの王子様の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "下剋上の男", classId: "assassin", elementId: "dark", subElementId: "brave", hp: 246, atk: 36, spd: 43, form: "humanoid", species: "tphiyoshi", skin: "#ffe0d0", hair: "#6d4c41", primary: "#e8e8f0", secondary: "#26355e", accent: "#d92b3a", s1: ["演武テニス・下剋上", 238, "dark"], d1: "敵1体を近距離から打つ。20%の確率で相手を封印状態にする。", s2: ["日吉の演武嵐", 168, "brave"], d2: "敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["日吉の急所", "クリティカル率が30%に上がる。青学の共鳴：自分以外のテニスの王子様の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const TPYUKIMURA_NAMES = ["幸村精市", "ゆきむらせいいち", "ユキムラセイイチ", "幸村", "ゆきむら", "精市", "せいいち", "Seiichi Yukimura", "幸村精市（テニスの王子様）", "テニスの王子様の幸村精市", "テニプリの幸村精市", "幸村精市（テニプリ）"];
 export function tpyukimuraCard(name: string): GeneratedCard {
@@ -725,7 +725,7 @@ export function tpshiraishiCard(name: string): GeneratedCard {
 }
 export const HJIPPO_NAMES = ["幕之内一歩", "まくのうちいっぽ", "マクノウチイッポ", "幕之内", "まくのうち", "一歩", "いっぽ", "Ippo Makunouchi", "幕之内一歩（はじめの一歩）", "はじめの一歩の幕之内一歩", "幕之内一歩（はじめの一歩）"];
 export function hjippoCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "鴨川ジムのデンプシーロール", classId: "fighter", elementId: "battle", subElementId: "flame", hp: 258, atk: 39, spd: 43, form: "humanoid", species: "hjippo", skin: "#ffe0d0", hair: "#23232e", primary: "#2e7d32", secondary: "#ffffff", accent: "#d92b3a", s1: ["デンプシーロール", 256, "battle"], d1: "敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。クールタイム1。", s2: ["一歩のガゼルパンチ嵐", 174, "flame"], d2: "敵全体を近距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["一歩の根性", "致命傷を受けても1度だけHP1で耐える。鴨川の共鳴：自分以外のはじめの一歩の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "鴨川ジムのデンプシーロール", classId: "fighter", elementId: "brave", subElementId: "flame", hp: 258, atk: 39, spd: 43, form: "humanoid", species: "hjippo", skin: "#ffe0d0", hair: "#23232e", primary: "#2e7d32", secondary: "#ffffff", accent: "#d92b3a", s1: ["デンプシーロール", 256, "brave"], d1: "敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。クールタイム1。", s2: ["一歩のガゼルパンチ嵐", 174, "flame"], d2: "敵全体を近距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["一歩の根性", "致命傷を受けても1度だけHP1で耐える。鴨川の共鳴：自分以外のはじめの一歩の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const HJMIYATA_NAMES = ["宮田一郎", "みやたいちろう", "ミヤタイチロウ", "Ichiro Miyata", "宮田一郎（はじめの一歩）", "はじめの一歩の宮田一郎"];
 export function hjmiyataCard(name: string): GeneratedCard {
@@ -733,7 +733,7 @@ export function hjmiyataCard(name: string): GeneratedCard {
 }
 export const HJTAKAMURA_NAMES = ["鷹村守", "たかむらまもる", "タカムラマモル", "鷹村", "たかむら", "Mamoru Takamura", "鷹村守（はじめの一歩）", "はじめの一歩の鷹村守"];
 export function hjtakamuraCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "熊殺しの世界王者", classId: "fighter", elementId: "flame", subElementId: "battle", hp: 285, atk: 40, spd: 38, form: "humanoid", species: "hjtakamura", skin: "#ffe0d0", hair: "#23232e", primary: "#23232e", secondary: "#f4c92f", accent: "#d92b3a", s1: ["鷹村の豪腕", 272, "flame"], d1: "敵1体を近距離から打つ。20%の確率で相手をやけど状態にする。クールタイム1。", s2: ["熊殺しの咆哮", 186, "battle"], d2: "敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["鷹村の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。鴨川の共鳴：自分以外のはじめの一歩の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "熊殺しの世界王者", classId: "fighter", elementId: "flame", subElementId: "brave", hp: 285, atk: 40, spd: 38, form: "humanoid", species: "hjtakamura", skin: "#ffe0d0", hair: "#23232e", primary: "#23232e", secondary: "#f4c92f", accent: "#d92b3a", s1: ["鷹村の豪腕", 272, "flame"], d1: "敵1体を近距離から打つ。20%の確率で相手をやけど状態にする。クールタイム1。", s2: ["熊殺しの咆哮", 186, "brave"], d2: "敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["鷹村の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。鴨川の共鳴：自分以外のはじめの一歩の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const HJKIMURA_NAMES = ["木村達也", "きむらたつや", "キムラタツヤ", "Tatsuya Kimura", "木村達也（はじめの一歩）", "はじめの一歩の木村達也"];
 export function hjkimuraCard(name: string): GeneratedCard {
@@ -769,7 +769,7 @@ export function hjsendoCard(name: string): GeneratedCard {
 }
 export const HJDATE_NAMES = ["伊達英二", "だてえいじ", "ダテエイジ", "Eiji Date", "伊達英二（はじめの一歩）", "はじめの一歩の伊達英二"];
 export function hjdateCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "心臓破りのベテラン", classId: "hero", elementId: "light", subElementId: "battle", hp: 258, atk: 38, spd: 37, form: "humanoid", species: "hjdate", skin: "#ffe0d0", hair: "#23232e", primary: "#ffffff", secondary: "#d92b3a", accent: "#f4c92f", s1: ["ハートブレイクショット", 252, "light"], d1: "敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。クールタイム1。", s2: ["伊達の冷静な連打", 170, "battle"], d2: "敵全体を近距離から打つ。20%の確率で相手を封印状態にする。", ab: ["伊達の吸収", "攻撃で与えたダメージの25%だけ自分のHPが回復する。鴨川の共鳴：自分以外のはじめの一歩の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "心臓破りのベテラン", classId: "hero", elementId: "light", subElementId: "brave", hp: 258, atk: 38, spd: 37, form: "humanoid", species: "hjdate", skin: "#ffe0d0", hair: "#23232e", primary: "#ffffff", secondary: "#d92b3a", accent: "#f4c92f", s1: ["ハートブレイクショット", 252, "light"], d1: "敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。クールタイム1。", s2: ["伊達の冷静な連打", 170, "brave"], d2: "敵全体を近距離から打つ。20%の確率で相手を封印状態にする。", ab: ["伊達の吸収", "攻撃で与えたダメージの25%だけ自分のHPが回復する。鴨川の共鳴：自分以外のはじめの一歩の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const HJVOLG_NAMES = ["ヴォルグ・ザンギエフ", "ヴォルグザンギエフ", "ぼるぐざんぎえふ", "ボルグザンギエフ", "ヴォルグ", "ぼるぐ", "Alexander Volg Zangief", "Volg Zangief", "ヴォルグ・ザンギエフ（はじめの一歩）", "はじめの一歩のヴォルグ・ザンギエフ", "はじめの一歩のヴォルグザンギエフ"];
 export function hjvolgCard(name: string): GeneratedCard {
@@ -789,7 +789,7 @@ export function hjhirokoCard(name: string): GeneratedCard {
 }
 export const HJYAMADA_NAMES = ["山田直道", "やまだなおみち", "ヤマダナオミチ", "ハンマー・ナオ", "ハンマーナオ", "はんまーなお", "Naomichi Yamada", "山田直道（はじめの一歩）", "はじめの一歩の山田直道"];
 export function hjyamadaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ハンマー・ナオ", classId: "fighter", elementId: "earth", subElementId: "battle", hp: 242, atk: 35, spd: 41, form: "humanoid", species: "hjyamada", skin: "#ffe0d0", hair: "#23232e", primary: "#d92b3a", secondary: "#ffffff", accent: "#f4c92f", s1: ["ハンマーパンチ", 240, "earth"], d1: "敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["直道の突進嵐", 166, "battle"], d2: "敵全体を近距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["直道の根性", "致命傷を受けても1度だけHP1で耐える。鴨川の共鳴：自分以外のはじめの一歩の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "ハンマー・ナオ", classId: "fighter", elementId: "earth", subElementId: "brave", hp: 242, atk: 35, spd: 41, form: "humanoid", species: "hjyamada", skin: "#ffe0d0", hair: "#23232e", primary: "#d92b3a", secondary: "#ffffff", accent: "#f4c92f", s1: ["ハンマーパンチ", 240, "earth"], d1: "敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["直道の突進嵐", 166, "brave"], d2: "敵全体を近距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["直道の根性", "致命傷を受けても1度だけHP1で耐える。鴨川の共鳴：自分以外のはじめの一歩の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const HJSAWAMURA_NAMES = ["沢村竜平", "さわむらりゅうへい", "サワムラリュウヘイ", "沢村", "さわむら", "Ryuhei Sawamura", "沢村竜平（はじめの一歩）", "はじめの一歩の沢村竜平"];
 export function hjsawamuraCard(name: string): GeneratedCard {
@@ -894,7 +894,7 @@ export function mgsnowwhiteCard(name: string): GeneratedCard {
 }
 export const MGRIPPLE_NAMES = ["リップル", "りっぷる", "漣加奈", "さざなみかな", "サザナミカナ", "Ripple", "リップル（魔法少女育成計画）", "魔法少女育成計画のリップル"];
 export function mgrippleCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "孤高の忍者魔法少女", classId: "assassin", elementId: "dark", subElementId: "battle", hp: 248, atk: 38, spd: 48, form: "humanoid", species: "mgripple", skin: "#ffe0d0", hair: "#23232e", primary: "#4a2e6e", secondary: "#23232e", accent: "#d92b3a", s1: ["リップルの手裏剣", 252, "dark"], d1: "敵1体を遠距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["忍術・影縫い", 170, "battle"], d2: "敵全体を近距離から打つ。20%の確率で相手を麻痺状態にする。", ab: ["リップルの急所", "クリティカル率が30%に上がる。魔法少女育成計画の共鳴：自分以外の魔法少女育成計画の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "孤高の忍者魔法少女", classId: "assassin", elementId: "dark", subElementId: "brave", hp: 248, atk: 38, spd: 48, form: "humanoid", species: "mgripple", skin: "#ffe0d0", hair: "#23232e", primary: "#4a2e6e", secondary: "#23232e", accent: "#d92b3a", s1: ["リップルの手裏剣", 252, "dark"], d1: "敵1体を遠距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["忍術・影縫い", 170, "brave"], d2: "敵全体を近距離から打つ。20%の確率で相手を麻痺状態にする。", ab: ["リップルの急所", "クリティカル率が30%に上がる。魔法少女育成計画の共鳴：自分以外の魔法少女育成計画の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const MGLAPUCELLE_NAMES = ["ラ・ピュセル", "らぴゅせる", "ラピュセル", "岸辺颯太", "きしべそうた", "キシベソウタ", "La Pucelle", "ラ・ピュセル（魔法少女育成計画）", "魔法少女育成計画のラ・ピュセル"];
 export function mglapucelleCard(name: string): GeneratedCard {
@@ -983,7 +983,7 @@ export function msitesarinaCard(name: string): GeneratedCard {
 }
 export const MSITEASAHI_NAMES = ["滝口あさひ", "たきぐちあさひ", "タキグチアサヒ", "Asahi Takiguchi", "滝口あさひ（魔法少女サイト）", "魔法少女サイトの滝口あさひ"];
 export function msiteasahiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "超速の魔法少女", classId: "hero", elementId: "wind", subElementId: "battle", hp: 250, atk: 38, spd: 50, form: "humanoid", species: "msiteasahi", skin: "#ffe0d0", hair: "#f5821f", primary: "#ffffff", secondary: "#26355e", accent: "#ff5f9e", s1: ["超速ネックレス", 248, "wind"], d1: "敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["あさひの疾風嵐", 168, "battle"], d2: "敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["あさひの先手", "常に先手で行動する。魔法少女サイトの共鳴：自分以外の魔法少女サイトの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "超速の魔法少女", classId: "hero", elementId: "wind", subElementId: "brave", hp: 250, atk: 38, spd: 50, form: "humanoid", species: "msiteasahi", skin: "#ffe0d0", hair: "#f5821f", primary: "#ffffff", secondary: "#26355e", accent: "#ff5f9e", s1: ["超速ネックレス", 248, "wind"], d1: "敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["あさひの疾風嵐", 168, "brave"], d2: "敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["あさひの先手", "常に先手で行動する。魔法少女サイトの共鳴：自分以外の魔法少女サイトの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const MSITENIJIMI_NAMES = ["穴沢虹海", "あなざわにじみ", "アナザワニジミ", "にじみん", "ニジミン", "Nijimi Anazawa", "穴沢虹海（魔法少女サイト）", "魔法少女サイトの穴沢虹海"];
 export function msitenijimiCard(name: string): GeneratedCard {
@@ -1011,7 +1011,7 @@ export function msiteoribeCard(name: string): GeneratedCard {
 }
 export const MSITEKANAME_NAMES = ["要友", "かなめとも", "カナメモモ", "カナメトモ", "Tomo Kaname", "要友（魔法少女サイト）", "魔法少女サイトの要友"];
 export function msitekanameCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "不幸を背負う者", classId: "knight", elementId: "dark", subElementId: "battle", hp: 256, atk: 39, spd: 33, form: "humanoid", species: "msitekaname", skin: "#ffe0d0", hair: "#23232e", primary: "#23232e", secondary: "#3a4256", accent: "#d92b3a", s1: ["要友の重撃", 256, "dark"], d1: "敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。", s2: ["要友の威圧嵐", 174, "battle"], d2: "敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["要友の威圧", "自分が場にいる間、敵全体の与えるダメージが0.9倍になる。魔法少女サイトの共鳴：自分以外の魔法少女サイトの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "不幸を背負う者", classId: "knight", elementId: "dark", subElementId: "brave", hp: 256, atk: 39, spd: 33, form: "humanoid", species: "msitekaname", skin: "#ffe0d0", hair: "#23232e", primary: "#23232e", secondary: "#3a4256", accent: "#d92b3a", s1: ["要友の重撃", 256, "dark"], d1: "敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。", s2: ["要友の威圧嵐", 174, "brave"], d2: "敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["要友の威圧", "自分が場にいる間、敵全体の与えるダメージが0.9倍になる。魔法少女サイトの共鳴：自分以外の魔法少女サイトの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const MSITEKIYOHARU_NAMES = ["荒井きよはる", "あらいきよはる", "アライキヨハル", "Kiyoharu Arai", "荒井きよはる（魔法少女サイト）", "魔法少女サイトの荒井きよはる", "水蓮寺清春", "すいれんじきよはる"];
 export function msitekiyoharuCard(name: string): GeneratedCard {
@@ -1027,7 +1027,7 @@ export function msitemanagerCard(name: string): GeneratedCard {
 }
 export const BLISAGI_NAMES = ["潔世一", "いさぎよいち", "イサギヨイチ", "Yoichi Isagi", "潔世一（ブルーロック）", "ブルーロックの潔世一"];
 export function blisagiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "空間認識のストライカー", classId: "hero", elementId: "battle", subElementId: "psycho", hp: 248, atk: 37, spd: 42, form: "humanoid", species: "blisagi", skin: "#ffe0d0", hair: "#26355e", primary: "#26355e", secondary: "#57b7e8", accent: "#ffffff", s1: ["ダイレクトシュート", 250, "battle"], d1: "敵1体を遠距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["潔の号令", 0, "psycho"], d2: "味方全体のこうげきを1段階アップさせる。", ab: ["潔の絆", "味方が全員立っている間、攻撃力が1.2倍になる。ブルーロックの共鳴：自分以外のブルーロックの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "空間認識のストライカー", classId: "hero", elementId: "brave", subElementId: "psycho", hp: 248, atk: 37, spd: 42, form: "humanoid", species: "blisagi", skin: "#ffe0d0", hair: "#26355e", primary: "#26355e", secondary: "#57b7e8", accent: "#ffffff", s1: ["ダイレクトシュート", 250, "brave"], d1: "敵1体を遠距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["潔の号令", 0, "psycho"], d2: "味方全体のこうげきを1段階アップさせる。", ab: ["潔の絆", "味方が全員立っている間、攻撃力が1.2倍になる。ブルーロックの共鳴：自分以外のブルーロックの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const BLBACHIRA_NAMES = ["蜂楽廻", "ばちらめぐる", "バチラメグル", "Meguru Bachira", "蜂楽廻（ブルーロック）", "ブルーロックの蜂楽廻"];
 export function blbachiraCard(name: string): GeneratedCard {
@@ -1035,7 +1035,7 @@ export function blbachiraCard(name: string): GeneratedCard {
 }
 export const BLKUNIGAMI_NAMES = ["國神錬介", "くにがみれんすけ", "クニガミレンスケ", "Rensuke Kunigami", "國神錬介（ブルーロック）", "ブルーロックの國神錬介", "国神錬介", "くにがみれんすけ（ブルーロック）"];
 export function blkunigamiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "左足の英雄", classId: "knight", elementId: "flame", subElementId: "battle", hp: 262, atk: 40, spd: 34, form: "humanoid", species: "blkunigami", skin: "#ffe0d0", hair: "#f5821f", primary: "#26355e", secondary: "#f5821f", accent: "#ffffff", s1: ["國神の左足ミドル", 258, "flame"], d1: "敵1体を遠距離から打つ。20%の確率で相手をやけど状態にする。クールタイム1。", s2: ["國神の英雄嵐", 172, "battle"], d2: "敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["國神の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。ブルーロックの共鳴：自分以外のブルーロックの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "左足の英雄", classId: "knight", elementId: "flame", subElementId: "brave", hp: 262, atk: 40, spd: 34, form: "humanoid", species: "blkunigami", skin: "#ffe0d0", hair: "#f5821f", primary: "#26355e", secondary: "#f5821f", accent: "#ffffff", s1: ["國神の左足ミドル", 258, "flame"], d1: "敵1体を遠距離から打つ。20%の確率で相手をやけど状態にする。クールタイム1。", s2: ["國神の英雄嵐", 172, "brave"], d2: "敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["國神の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。ブルーロックの共鳴：自分以外のブルーロックの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const BLCHIGIRI_NAMES = ["千切豹馬", "ちぎりひょうま", "チギリヒョウマ", "Hyoma Chigiri", "千切豹馬（ブルーロック）", "ブルーロックの千切豹馬"];
 export function blchigiriCard(name: string): GeneratedCard {
@@ -1043,7 +1043,7 @@ export function blchigiriCard(name: string): GeneratedCard {
 }
 export const BLGAGAMARU_NAMES = ["我牙丸吟", "ががまるぎん", "ガガマルギン", "Gin Gagamaru", "我牙丸吟（ブルーロック）", "ブルーロックの我牙丸吟"];
 export function blgagamaruCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "肉弾戦の守護者", classId: "knight", elementId: "earth", subElementId: "battle", hp: 266, atk: 39, spd: 30, form: "humanoid", species: "blgagamaru", skin: "#ffe0d0", hair: "#3a2e22", primary: "#26355e", secondary: "#5a6b4a", accent: "#ffffff", s1: ["我牙丸の肉弾タックル", 254, "earth"], d1: "敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["我牙丸の守護嵐", 170, "battle"], d2: "敵全体を近距離から打つ。20%の確率で相手を麻痺状態にする。", ab: ["我牙丸の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。ブルーロックの共鳴：自分以外のブルーロックの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "肉弾戦の守護者", classId: "knight", elementId: "earth", subElementId: "brave", hp: 266, atk: 39, spd: 30, form: "humanoid", species: "blgagamaru", skin: "#ffe0d0", hair: "#3a2e22", primary: "#26355e", secondary: "#5a6b4a", accent: "#ffffff", s1: ["我牙丸の肉弾タックル", 254, "earth"], d1: "敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["我牙丸の守護嵐", 170, "brave"], d2: "敵全体を近距離から打つ。20%の確率で相手を麻痺状態にする。", ab: ["我牙丸の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。ブルーロックの共鳴：自分以外のブルーロックの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const BLRAICHI_NAMES = ["雷市陣吾", "らいちじんご", "ライチジンゴ", "Jingo Raichi", "雷市陣吾（ブルーロック）", "ブルーロックの雷市陣吾"];
 export function blraichiCard(name: string): GeneratedCard {
@@ -1060,7 +1060,7 @@ export function blnaruhayaCard(name: string): GeneratedCard {
 }
 export const BLIMAMURA_NAMES = ["今村遊大", "いまむらゆうだい", "イマムラユウダイ", "Yudai Imamura", "今村遊大（ブルーロック）", "ブルーロックの今村遊大"];
 export function blimamuraCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "堅実なチームZの男", classId: "fighter", elementId: "earth", subElementId: "battle", hp: 252, atk: 36, spd: 36, form: "humanoid", species: "blimamura", skin: "#ffe0d0", hair: "#6d4c2f", primary: "#26355e", secondary: "#57b7e8", accent: "#ffffff", s1: ["今村の堅実タックル", 244, "earth"], d1: "敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["今村の癒し", 182, "battle"], d2: "味方1体のHPを回復する。", ab: ["今村の絆", "味方が全員立っている間、攻撃力が1.2倍になる。ブルーロックの共鳴：自分以外のブルーロックの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "堅実なチームZの男", classId: "fighter", elementId: "earth", subElementId: "brave", hp: 252, atk: 36, spd: 36, form: "humanoid", species: "blimamura", skin: "#ffe0d0", hair: "#6d4c2f", primary: "#26355e", secondary: "#57b7e8", accent: "#ffffff", s1: ["今村の堅実タックル", 244, "earth"], d1: "敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["今村の癒し", 182, "brave"], d2: "味方1体のHPを回復する。", ab: ["今村の絆", "味方が全員立っている間、攻撃力が1.2倍になる。ブルーロックの共鳴：自分以外のブルーロックの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const BLIEMON_NAMES = ["伊右衛門送人", "いえもんおくひと", "イエモンオクヒト", "Okuhito Iemon", "伊右衛門送人（ブルーロック）", "ブルーロックの伊右衛門送人"];
 export function bliemonCard(name: string): GeneratedCard {
@@ -1088,7 +1088,7 @@ export function blreoCard(name: string): GeneratedCard {
 }
 export const BLZANTETSU_NAMES = ["剣城斬鉄", "つるぎざんてつ", "ツルギザンテツ", "Zantetsu Tsurugi", "剣城斬鉄（ブルーロック）", "ブルーロックの剣城斬鉄"];
 export function blzantetsuCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "加速の愚直な剣", classId: "assassin", elementId: "thunder", subElementId: "battle", hp: 256, atk: 38, spd: 50, form: "humanoid", species: "blzantetsu", skin: "#ffe0d0", hair: "#23232e", primary: "#26355e", secondary: "#f4c92f", accent: "#ffffff", s1: ["斬鉄の加速突破", 250, "thunder"], d1: "敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["斬鉄の疾風嵐", 168, "battle"], d2: "敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["斬鉄の先手", "常に先手で行動する。ブルーロックの共鳴：自分以外のブルーロックの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "加速の愚直な剣", classId: "assassin", elementId: "thunder", subElementId: "brave", hp: 256, atk: 38, spd: 50, form: "humanoid", species: "blzantetsu", skin: "#ffe0d0", hair: "#23232e", primary: "#26355e", secondary: "#f4c92f", accent: "#ffffff", s1: ["斬鉄の加速突破", 250, "thunder"], d1: "敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["斬鉄の疾風嵐", 168, "brave"], d2: "敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["斬鉄の先手", "常に先手で行動する。ブルーロックの共鳴：自分以外のブルーロックの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const BLBAROU_NAMES = ["馬狼照英", "ばろうしょうえい", "バロウショウエイ", "Shouei Barou", "馬狼照英（ブルーロック）", "ブルーロックの馬狼照英"];
 export function blbarouCard(name: string): GeneratedCard {
@@ -1100,7 +1100,7 @@ export function blaryuCard(name: string): GeneratedCard {
 }
 export const BLTOKIMITSU_NAMES = ["時光青志", "ときみつあおし", "トキミツアオシ", "Aoshi Tokimitsu", "時光青志（ブルーロック）", "ブルーロックの時光青志"];
 export function bltokimitsuCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "筋肉の臆病者", classId: "knight", elementId: "earth", subElementId: "battle", hp: 270, atk: 39, spd: 32, form: "humanoid", species: "bltokimitsu", skin: "#ffe0d0", hair: "#23232e", primary: "#26355e", secondary: "#5a6b4a", accent: "#ffffff", s1: ["時光の筋肉キープ", 252, "earth"], d1: "敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["時光の回復歌", 186, "battle"], d2: "味方全体のHPを回復する。", ab: ["時光の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。ブルーロックの共鳴：自分以外のブルーロックの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "筋肉の臆病者", classId: "knight", elementId: "earth", subElementId: "brave", hp: 270, atk: 39, spd: 32, form: "humanoid", species: "bltokimitsu", skin: "#ffe0d0", hair: "#23232e", primary: "#26355e", secondary: "#5a6b4a", accent: "#ffffff", s1: ["時光の筋肉キープ", 252, "earth"], d1: "敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["時光の回復歌", 186, "brave"], d2: "味方全体のHPを回復する。", ab: ["時光の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。ブルーロックの共鳴：自分以外のブルーロックの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const BLYUKIMIYA_NAMES = ["雪宮剣優", "ゆきみやけんゆう", "ユキミヤケンユウ", "Kenyu Yukimiya", "雪宮剣優（ブルーロック）", "ブルーロックの雪宮剣優"];
 export function blyukimiyaCard(name: string): GeneratedCard {
@@ -1120,7 +1120,7 @@ export function blhioriCard(name: string): GeneratedCard {
 }
 export const BLNANASE_NAMES = ["七星虹郎", "ななせにじろう", "ナナセニジロウ", "Nijiro Nanase", "七星虹郎（ブルーロック）", "ブルーロックの七星虹郎"];
 export function blnanaseCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "両利きの虹", classId: "fighter", elementId: "light", subElementId: "battle", hp: 248, atk: 36, spd: 43, form: "humanoid", species: "blnanase", skin: "#ffe0d0", hair: "#26355e", primary: "#26355e", secondary: "#f4c92f", accent: "#ffffff", s1: ["七星の両利きドリブル", 244, "light"], d1: "敵1体を近距離から打つ。20%の確率で相手を混乱状態にする。", s2: ["七星の虹嵐", 168, "battle"], d2: "敵全体を近距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["七星の根性", "致命傷を受けても1度だけHP1で耐える。ブルーロックの共鳴：自分以外のブルーロックの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "両利きの虹", classId: "fighter", elementId: "light", subElementId: "brave", hp: 248, atk: 36, spd: 43, form: "humanoid", species: "blnanase", skin: "#ffe0d0", hair: "#26355e", primary: "#26355e", secondary: "#f4c92f", accent: "#ffffff", s1: ["七星の両利きドリブル", 244, "light"], d1: "敵1体を近距離から打つ。20%の確率で相手を混乱状態にする。", s2: ["七星の虹嵐", 168, "brave"], d2: "敵全体を近距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["七星の根性", "致命傷を受けても1度だけHP1で耐える。ブルーロックの共鳴：自分以外のブルーロックの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const BLKURONA_NAMES = ["黒名蘭世", "くろならんぜ", "クロナランゼ", "Ranze Kurona", "黒名蘭世（ブルーロック）", "ブルーロックの黒名蘭世"];
 export function blkuronaCard(name: string): GeneratedCard {
@@ -1140,7 +1140,7 @@ export function batch89Card(name: string): GeneratedCard | null {
 // バッチ90: マッシュル-MASHLE-20。追加済みなしのため対象20枚をそのまま追加（ドゥームは原作表記ドゥウム、レヴィはレヴィ・ローズクォーツを正規名とし依頼表記でも召喚可）。ふりがな・フリガナ・中点なしでも召喚可。各キャラ画像を1人ずつ調べて参考に生成ドット絵（背景あり・顔可視、全20枚）。
 export const MSHMASH_NAMES = ["マッシュ・バーンデッド", "まっしゅ・ばーんでっど", "マッシュバーンデッド", "まっしゅばーんでっど", "Mash Burnedead", "マッシュ・バーンデッド（マッシュル）", "マッシュルのマッシュ・バーンデッド", "マッシュ"];
 export function mshmashCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "筋肉魔法の魔法不全者", classId: "fighter", elementId: "battle", subElementId: "light", hp: 272, atk: 40, spd: 42, form: "humanoid", species: "mshmash", skin: "#ffe0d0", hair: "#1a1a22", primary: "#26355e", secondary: "#ffffff", accent: "#d92b3a", s1: ["バリスタナックル", 258, "battle"], d1: "敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。クールタイム1。", s2: ["ハリケーンラッシュ", 172, "battle"], d2: "敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["マッシュの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。マッシュルの共鳴：自分以外のマッシュルの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "筋肉魔法の魔法不全者", classId: "fighter", elementId: "brave", subElementId: "light", hp: 272, atk: 40, spd: 42, form: "humanoid", species: "mshmash", skin: "#ffe0d0", hair: "#1a1a22", primary: "#26355e", secondary: "#ffffff", accent: "#d92b3a", s1: ["バリスタナックル", 258, "brave"], d1: "敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。クールタイム1。", s2: ["ハリケーンラッシュ", 172, "brave"], d2: "敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["マッシュの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。マッシュルの共鳴：自分以外のマッシュルの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const MSHFINN_NAMES = ["フィン・エイムズ", "ふぃん・えいむず", "フィンエイムズ", "ふぃんえいむず", "Finn Ames", "フィン・エイムズ（マッシュル）", "マッシュルのフィン・エイムズ", "フィン"];
 export function mshfinnCard(name: string): GeneratedCard {
@@ -1152,7 +1152,7 @@ export function mshlanceCard(name: string): GeneratedCard {
 }
 export const MSHDOT_NAMES = ["ドット・バレット", "どっと・ばれっと", "ドットバレット", "どっとばれっと", "Dot Barrett", "ドット・バレット（マッシュル）", "マッシュルのドット・バレット", "ドット"];
 export function mshdotCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "爆発魔法の自称主人公", classId: "fighter", elementId: "flame", subElementId: "battle", hp: 254, atk: 38, spd: 38, form: "humanoid", species: "mshdot", skin: "#ffe0d0", hair: "#d92b3a", primary: "#26355e", secondary: "#f5821f", accent: "#f4c92f", s1: ["エクスプロム", 252, "flame"], d1: "敵1体を遠距離から打つ。20%の確率で相手をやけど状態にする。", s2: ["ドットの爆発嵐", 168, "battle"], d2: "敵全体を遠距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["ドットの執念", "ダメージを受けるたび、こうげきが1段階アップする。マッシュルの共鳴：自分以外のマッシュルの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "爆発魔法の自称主人公", classId: "fighter", elementId: "flame", subElementId: "brave", hp: 254, atk: 38, spd: 38, form: "humanoid", species: "mshdot", skin: "#ffe0d0", hair: "#d92b3a", primary: "#26355e", secondary: "#f5821f", accent: "#f4c92f", s1: ["エクスプロム", 252, "flame"], d1: "敵1体を遠距離から打つ。20%の確率で相手をやけど状態にする。", s2: ["ドットの爆発嵐", 168, "brave"], d2: "敵全体を遠距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["ドットの執念", "ダメージを受けるたび、こうげきが1段階アップする。マッシュルの共鳴：自分以外のマッシュルの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const MSHLEMON_NAMES = ["レモン・アーヴィン", "れもん・あーゔぃん", "レモンアーヴィン", "れもんあーびん", "Lemon Irvine", "レモン・アーヴィン（マッシュル）", "マッシュルのレモン・アーヴィン", "レモン"];
 export function mshlemonCard(name: string): GeneratedCard {
@@ -1164,7 +1164,7 @@ export function mshrayneCard(name: string): GeneratedCard {
 }
 export const MSHKALDO_NAMES = ["カルド・ゲヘナ", "かるど・げへな", "カルドゲヘナ", "かるどげへな", "Kaldo Gehenna", "カルド・ゲヘナ（マッシュル）", "マッシュルのカルド・ゲヘナ", "カルド"];
 export function mshkaldoCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "炎剣の神覚者", classId: "knight", elementId: "flame", subElementId: "battle", hp: 262, atk: 39, spd: 40, form: "humanoid", species: "mshkaldo", skin: "#ffe0d0", hair: "#f2f2f2", primary: "#26355e", secondary: "#d92b3a", accent: "#f4c92f", s1: ["カルドの炎剣", 256, "flame"], d1: "敵1体を近距離から打つ。20%の確率で相手をやけど状態にする。クールタイム1。", s2: ["カルドの号令", 0, "battle"], d2: "味方全体のこうげきを1段階アップさせる。", ab: ["カルドの応援", "自分が場にいる間、味方全体の攻撃力が1.15倍になる。マッシュルの共鳴：自分以外のマッシュルの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "炎剣の神覚者", classId: "knight", elementId: "flame", subElementId: "brave", hp: 262, atk: 39, spd: 40, form: "humanoid", species: "mshkaldo", skin: "#ffe0d0", hair: "#f2f2f2", primary: "#26355e", secondary: "#d92b3a", accent: "#f4c92f", s1: ["カルドの炎剣", 256, "flame"], d1: "敵1体を近距離から打つ。20%の確率で相手をやけど状態にする。クールタイム1。", s2: ["カルドの号令", 0, "brave"], d2: "味方全体のこうげきを1段階アップさせる。", ab: ["カルドの応援", "自分が場にいる間、味方全体の攻撃力が1.15倍になる。マッシュルの共鳴：自分以外のマッシュルの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const MSHABEL_NAMES = ["アベル・ウォーカー", "あべる・うぉーかー", "アベルウォーカー", "あべるうおーかー", "Abel Walker", "アベル・ウォーカー（マッシュル）", "マッシュルのアベル・ウォーカー"];
 export function mshabelCard(name: string): GeneratedCard {
@@ -1200,7 +1200,7 @@ export function mshepidemCard(name: string): GeneratedCard {
 }
 export const MSHDELISASTER_NAMES = ["デリザスタ", "でりざすた", "デリザスタ（マッシュル）", "マッシュルのデリザスタ", "Delisaster"];
 export function mshdelisasterCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "鉾魔法の四男", classId: "knight", elementId: "battle", subElementId: "metal", hp: 268, atk: 40, spd: 41, form: "humanoid", species: "mshdelisaster", skin: "#ffe0d0", hair: "#f2f2f2", primary: "#23232e", secondary: "#ffffff", accent: "#d92b3a", s1: ["アスカロン", 260, "battle"], d1: "敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。", s2: ["デリザスタの鉾嵐", 172, "metal"], d2: "敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["デリザスタの吸収", "攻撃で与えたダメージの25%だけ自分のHPが回復する。マッシュルの共鳴：自分以外のマッシュルの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "鉾魔法の四男", classId: "knight", elementId: "brave", subElementId: "metal", hp: 268, atk: 40, spd: 41, form: "humanoid", species: "mshdelisaster", skin: "#ffe0d0", hair: "#f2f2f2", primary: "#23232e", secondary: "#ffffff", accent: "#d92b3a", s1: ["アスカロン", 260, "brave"], d1: "敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。", s2: ["デリザスタの鉾嵐", 172, "metal"], d2: "敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["デリザスタの吸収", "攻撃で与えたダメージの25%だけ自分のHPが回復する。マッシュルの共鳴：自分以外のマッシュルの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const MSHFAMIN_NAMES = ["ファーミン", "ふぁーみん", "ファーミン（マッシュル）", "マッシュルのファーミン", "Famin"];
 export function mshfaminCard(name: string): GeneratedCard {

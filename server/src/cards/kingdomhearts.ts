@@ -10,7 +10,7 @@ import type { GeneratedCard } from "../card-core";
 // Fixed SP cards (100) with generated full-card art in FULL_CARD_ART.
 export const SORA_NAMES = ["ソラ", "Sora"];
 export function soraCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "キーブレードの勇者", classId: "hero", elementId: "brave", subElementId: "light", hp: 145, atk: 31, spd: 32, form: "humanoid", species: "sora", skin: "#ffe0d0", hair: "#6b4a2a", primary: "#d92b3a", secondary: "#ffffff", accent: "#d92b3a", s1: ["キーブレード", 260, "battle"], s2: ["ファイガ", 250, "flame"] });
+  return extraFixedCard(name, { epithet: "キーブレードの勇者", classId: "hero", elementId: "brave", subElementId: "light", hp: 145, atk: 31, spd: 32, form: "humanoid", species: "sora", skin: "#ffe0d0", hair: "#6b4a2a", primary: "#d92b3a", secondary: "#ffffff", accent: "#d92b3a", s1: ["キーブレード", 260, "brave"], s2: ["ファイガ", 250, "flame"] });
 }
 export const RIKU_NAMES = ["リク", "Riku"];
 export function rikuCard(name: string): GeneratedCard {
@@ -22,7 +22,7 @@ export function kairiCard(name: string): GeneratedCard {
 }
 export const ROXAS_NAMES = ["ロクサス", "Roxas"];
 export function roxasCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "黄昏の少年", classId: "hero", elementId: "light", subElementId: "dark", hp: 165, atk: 30, spd: 31, form: "humanoid", species: "roxas", skin: "#ffe0d0", hair: "#f6e3c0", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["約束の鍵と過ぎ去りし思い出", 270, "light"], s2: ["二刀流", 260, "battle"] });
+  return extraFixedCard(name, { epithet: "黄昏の少年", classId: "hero", elementId: "light", subElementId: "dark", hp: 165, atk: 30, spd: 31, form: "humanoid", species: "roxas", skin: "#ffe0d0", hair: "#f6e3c0", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["約束の鍵と過ぎ去りし思い出", 270, "light"], s2: ["二刀流", 260, "brave"] });
 }
 export const NAMINE_NAMES = ["ナミネ", "Namine"];
 export function namineCard(name: string): GeneratedCard {
@@ -34,11 +34,11 @@ export function xionCard(name: string): GeneratedCard {
 }
 export const AXEL_NAMES = ["アクセル", "Axel"];
 export function axelCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "炎の暗殺者", classId: "hero", elementId: "flame", subElementId: "battle", hp: 185, atk: 31, spd: 30, form: "humanoid", species: "axel", skin: "#ffe0d0", hair: "#c03a2a", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["チャクラム", 270, "flame"], s2: ["バーニング", 260, "flame"] });
+  return extraFixedCard(name, { epithet: "炎の暗殺者", classId: "hero", elementId: "flame", subElementId: "brave", hp: 185, atk: 31, spd: 30, form: "humanoid", species: "axel", skin: "#ffe0d0", hair: "#c03a2a", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["チャクラム", 270, "flame"], s2: ["バーニング", 260, "flame"] });
 }
 export const TERRA_NAMES = ["テラ", "Terra"];
 export function terraCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "大地の戦士", classId: "hero", elementId: "earth", subElementId: "battle", hp: 185, atk: 34, spd: 27, form: "humanoid", species: "terra", skin: "#ffe0d0", hair: "#4a2c14", primary: "#5d4037", secondary: "#ffffff", accent: "#5d4037", s1: ["アースシェイカー", 270, "earth"], s2: ["ダークインパルス", 260, "dark"] });
+  return extraFixedCard(name, { epithet: "大地の戦士", classId: "hero", elementId: "earth", subElementId: "brave", hp: 185, atk: 34, spd: 27, form: "humanoid", species: "terra", skin: "#ffe0d0", hair: "#4a2c14", primary: "#5d4037", secondary: "#ffffff", accent: "#5d4037", s1: ["アースシェイカー", 270, "earth"], s2: ["ダークインパルス", 260, "dark"] });
 }
 export const AQUA_KH_NAMES = ["アクア（キングダムハーツ）", "アクアKH"];
 export function aquaKhCard(name: string): GeneratedCard {
@@ -66,7 +66,7 @@ export function xemnasCard(name: string): GeneratedCard {
 }
 export const SAIX_NAMES = ["サイクス", "Saix"];
 export function saixCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "月の側近", classId: "monster", elementId: "dark", subElementId: "battle", hp: 182, atk: 33, spd: 29, form: "humanoid", species: "saix", skin: "#ffe0d0", hair: "#5a7fd9", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["ルナティック", 270, "battle"], s2: ["バーサク", 280, "battle"] });
+  return extraFixedCard(name, { epithet: "月の側近", classId: "monster", elementId: "dark", subElementId: "brave", hp: 182, atk: 33, spd: 29, form: "humanoid", species: "saix", skin: "#ffe0d0", hair: "#5a7fd9", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["ルナティック", 270, "brave"], s2: ["バーサク", 280, "brave"] });
 }
 export const XIGBAR_NAMES = ["シグバール", "Xigbar"];
 export function xigbarCard(name: string): GeneratedCard {
@@ -74,7 +74,7 @@ export function xigbarCard(name: string): GeneratedCard {
 }
 export const XALDIN_NAMES = ["ザルディン", "Xaldin"];
 export function xaldinCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "旋風の槍", classId: "hero", elementId: "wind", subElementId: "battle", hp: 185, atk: 32, spd: 29, form: "humanoid", species: "xaldin", skin: "#ffe0d0", hair: "#1a1a22", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["リンドブルム", 270, "wind"], s2: ["槍の旋風", 260, "wind"] });
+  return extraFixedCard(name, { epithet: "旋風の槍", classId: "hero", elementId: "wind", subElementId: "brave", hp: 185, atk: 32, spd: 29, form: "humanoid", species: "xaldin", skin: "#ffe0d0", hair: "#1a1a22", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["リンドブルム", 270, "wind"], s2: ["槍の旋風", 260, "wind"] });
 }
 export const VEXEN_NAMES = ["ヴィクセン", "Vexen"];
 export function vexenCard(name: string): GeneratedCard {
@@ -82,7 +82,7 @@ export function vexenCard(name: string): GeneratedCard {
 }
 export const LEXAEUS_NAMES = ["レクセウス", "Lexaeus"];
 export function lexaeusCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "静かなる巨人", classId: "hero", elementId: "earth", subElementId: "battle", hp: 195, atk: 35, spd: 24, form: "humanoid", species: "lexaeus", skin: "#ffe0d0", hair: "#6b4a2a", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["スカイスプリッター", 280, "earth"], s2: ["大地の力", 270, "earth"] });
+  return extraFixedCard(name, { epithet: "静かなる巨人", classId: "hero", elementId: "earth", subElementId: "brave", hp: 195, atk: 35, spd: 24, form: "humanoid", species: "lexaeus", skin: "#ffe0d0", hair: "#6b4a2a", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["スカイスプリッター", 280, "earth"], s2: ["大地の力", 270, "earth"] });
 }
 export const ZEXION_NAMES = ["ゼクシオン", "Zexion"];
 export function zexionCard(name: string): GeneratedCard {
@@ -102,7 +102,7 @@ export function marluxiaCard(name: string): GeneratedCard {
 }
 export const LARXENE_NAMES = ["ラクシーヌ", "Larxene"];
 export function larxeneCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "残忍なる雷", classId: "hero", elementId: "thunder", subElementId: "battle", hp: 165, atk: 29, spd: 33, form: "humanoid", species: "larxene", skin: "#ffe0d0", hair: "#f6e3c0", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["フードル", 270, "thunder"], s2: ["雷の爪", 260, "thunder"] });
+  return extraFixedCard(name, { epithet: "残忍なる雷", classId: "hero", elementId: "thunder", subElementId: "brave", hp: 165, atk: 29, spd: 33, form: "humanoid", species: "larxene", skin: "#ffe0d0", hair: "#f6e3c0", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["フードル", 270, "thunder"], s2: ["雷の爪", 260, "thunder"] });
 }
 export const DONALD_NAMES = ["ドナルドダック", "ドナルド", "Donald"];
 export function donaldCard(name: string): GeneratedCard {
@@ -110,11 +110,11 @@ export function donaldCard(name: string): GeneratedCard {
 }
 export const GOOFY_NAMES = ["グーフィー", "Goofy"];
 export function goofyCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "王宮騎士団長", classId: "hero", elementId: "battle", subElementId: "earth", hp: 180, atk: 28, spd: 24, form: "humanoid", species: "goofy", skin: "#ffe0d0", hair: "#1a1a22", primary: "#2e7d5b", secondary: "#ffffff", accent: "#2e7d5b", s1: ["シールドタックル", 250, "battle"], s2: ["トルネド", 240, "wind"] });
+  return extraFixedCard(name, { epithet: "王宮騎士団長", classId: "hero", elementId: "brave", subElementId: "earth", hp: 180, atk: 28, spd: 24, form: "humanoid", species: "goofy", skin: "#ffe0d0", hair: "#1a1a22", primary: "#2e7d5b", secondary: "#ffffff", accent: "#2e7d5b", s1: ["シールドタックル", 250, "brave"], s2: ["トルネド", 240, "wind"] });
 }
 export const MICKEY_NAMES = ["ミッキーマウス", "ミッキー", "Mickey"];
 export function mickeyCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "王様", classId: "hero", elementId: "light", subElementId: "battle", hp: 120, atk: 30, spd: 34, form: "humanoid", species: "mickey", skin: "#ffe0d0", hair: "#1a1a22", primary: "#d92b3a", secondary: "#ffffff", accent: "#d92b3a", s1: ["キングダムチェーン", 270, "light"], s2: ["パール", 260, "light"] });
+  return extraFixedCard(name, { epithet: "王様", classId: "hero", elementId: "light", subElementId: "brave", hp: 120, atk: 30, spd: 34, form: "humanoid", species: "mickey", skin: "#ffe0d0", hair: "#1a1a22", primary: "#d92b3a", secondary: "#ffffff", accent: "#d92b3a", s1: ["キングダムチェーン", 270, "light"], s2: ["パール", 260, "light"] });
 }
 export const MINNIE_NAMES = ["ミニーマウス", "ミニー", "Minnie"];
 export function minnieCard(name: string): GeneratedCard {
@@ -126,11 +126,11 @@ export function daisyCard(name: string): GeneratedCard {
 }
 export const PLUTO_NAMES = ["プルート", "Pluto"];
 export function plutoCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "王室の愛犬", classId: "monster", elementId: "normal", subElementId: "lovely", hp: 120, atk: 20, spd: 30, form: "beast", species: "pluto", skin: "#ffe0d0", hair: "#f4c92f", primary: "#f4c92f", secondary: "#ffffff", accent: "#f4c92f", s1: ["突進", 230, "battle"], s2: ["掘り出し物", 220, "normal"] });
+  return extraFixedCard(name, { epithet: "王室の愛犬", classId: "monster", elementId: "normal", subElementId: "lovely", hp: 120, atk: 20, spd: 30, form: "beast", species: "pluto", skin: "#ffe0d0", hair: "#f4c92f", primary: "#f4c92f", secondary: "#ffffff", accent: "#f4c92f", s1: ["突進", 230, "brave"], s2: ["掘り出し物", 220, "normal"] });
 }
 export const PETE_NAMES = ["ピート", "Pete"];
 export function peteCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "悪党", classId: "monster", elementId: "battle", subElementId: "dark", hp: 190, atk: 30, spd: 20, form: "humanoid", species: "pete", skin: "#ffe0d0", hair: "#1a1a22", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["怪力", 260, "battle"], s2: ["悪だくみ", 240, "dark"] });
+  return extraFixedCard(name, { epithet: "悪党", classId: "monster", elementId: "brave", subElementId: "dark", hp: 190, atk: 30, spd: 20, form: "humanoid", species: "pete", skin: "#ffe0d0", hair: "#1a1a22", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["怪力", 260, "brave"], s2: ["悪だくみ", 240, "dark"] });
 }
 export const CHIP_NAMES = ["チップ", "Chip"];
 export function chipCard(name: string): GeneratedCard {
@@ -178,7 +178,7 @@ export function oogieCard(name: string): GeneratedCard {
 }
 export const HOOK_NAMES = ["フック船長", "Captain Hook"];
 export function hookCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "海賊船長", classId: "hero", elementId: "battle", subElementId: "metal", hp: 180, atk: 29, spd: 28, form: "humanoid", species: "hook", skin: "#ffe0d0", hair: "#1a1a22", primary: "#8a2a2a", secondary: "#ffffff", accent: "#8a2a2a", s1: ["フックの剣", 260, "battle"], s2: ["大砲", 250, "metal"] });
+  return extraFixedCard(name, { epithet: "海賊船長", classId: "hero", elementId: "brave", subElementId: "metal", hp: 180, atk: 29, spd: 28, form: "humanoid", species: "hook", skin: "#ffe0d0", hair: "#1a1a22", primary: "#8a2a2a", secondary: "#ffffff", accent: "#8a2a2a", s1: ["フックの剣", 260, "brave"], s2: ["大砲", 250, "metal"] });
 }
 export const FROLLO_NAMES = ["クロード・フロロー", "Frollo"];
 export function frolloCard(name: string): GeneratedCard {
@@ -186,7 +186,7 @@ export function frolloCard(name: string): GeneratedCard {
 }
 export const SCAR_NAMES = ["スカー", "Scar"];
 export function scarCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ライオンの弟王", classId: "monster", elementId: "dark", subElementId: "battle", hp: 175, atk: 31, spd: 30, form: "beast", species: "scar", skin: "#ffe0d0", hair: "#c8a878", primary: "#3a3f4a", secondary: "#ffffff", accent: "#3a3f4a", s1: ["爪", 260, "battle"], s2: ["ハイエナの群れ", 110, "dark"], d2: "ハイエナの群れをけしかける全体攻撃" });
+  return extraFixedCard(name, { epithet: "ライオンの弟王", classId: "monster", elementId: "dark", subElementId: "brave", hp: 175, atk: 31, spd: 30, form: "beast", species: "scar", skin: "#ffe0d0", hair: "#c8a878", primary: "#3a3f4a", secondary: "#ffffff", accent: "#3a3f4a", s1: ["爪", 260, "brave"], s2: ["ハイエナの群れ", 110, "dark"], d2: "ハイエナの群れをけしかける全体攻撃" });
 }
 // クラウド (fixed SP, player spec 2026-12-10 —
 // supersedes the older 元ソルジャー def): epithet
@@ -202,11 +202,11 @@ export function scarCard(name: string): GeneratedCard {
 // 70 x3) paralyzes at 10% (STATUS_ON_HIT).
 export const CLOUD_NAMES = ["クラウド・ストライフ", "クラウド", "くらうど", "Cloud"];
 export function cloudCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "元ソルジャー・クラス1st", classId: "swordsman", elementId: "battle", subElementId: "wind", hp: 340, atk: 37, spd: 30, form: "humanoid", species: "cloud", skin: "#ffe0d0", hair: "#f6e3c0", primary: "#23232e", secondary: "#3a4a6e", accent: "#7cc7ff", s1: ["破晄撃", 200, "wind"], d1: "光の斬撃を敵1体に遠距離から放つ。", s2: ["凶斬り", 70, "battle"], d2: "敵1体を近距離で3回斬る。10%の確率で相手を麻痺状態にする。", ab: ["リミットブレイク", "自分がダメージを受けるたびに、リミットゲージが1たまる（最大3）。ゲージが3のとき、わざ1が超究武神覇斬に変わり、使うとゲージは0に戻る。"] });
+  return extraFixedCard(name, { epithet: "元ソルジャー・クラス1st", classId: "swordsman", elementId: "brave", subElementId: "wind", hp: 340, atk: 37, spd: 30, form: "humanoid", species: "cloud", skin: "#ffe0d0", hair: "#f6e3c0", primary: "#23232e", secondary: "#3a4a6e", accent: "#7cc7ff", s1: ["破晄撃", 200, "wind"], d1: "光の斬撃を敵1体に遠距離から放つ。", s2: ["凶斬り", 70, "brave"], d2: "敵1体を近距離で3回斬る。10%の確率で相手を麻痺状態にする。", ab: ["リミットブレイク", "自分がダメージを受けるたびに、リミットゲージが1たまる（最大3）。ゲージが3のとき、わざ1が超究武神覇斬に変わり、使うとゲージは0に戻る。"] });
 }
 export const LEONKH_NAMES = ["レオン（キングダムハーツ）", "レオン", "スコール", "Leon"];
 export function leonkhCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "シーファーのリーダー", classId: "swordsman", elementId: "battle", subElementId: "flame", hp: 178, atk: 32, spd: 29, form: "humanoid", species: "leonkh", skin: "#ffe0d0", hair: "#6b4a2a", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["ガンブレード", 270, "battle"], s2: ["ラフディバイド", 260, "battle"] });
+  return extraFixedCard(name, { epithet: "シーファーのリーダー", classId: "swordsman", elementId: "brave", subElementId: "flame", hp: 178, atk: 32, spd: 29, form: "humanoid", species: "leonkh", skin: "#ffe0d0", hair: "#6b4a2a", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["ガンブレード", 270, "brave"], s2: ["ラフディバイド", 260, "brave"] });
 }
 // ユフィ・キサラギ (fixed SP, player spec
 // 2026-12-10, superseding the older 忍者 spec):
@@ -222,7 +222,7 @@ export function leonkhCard(name: string): GeneratedCard {
 // Its 30% すばやさ-drop rides yuffieOnHit.
 export const YUFFIE_NAMES = ["ユフィ・キサラギ", "ユフィ", "ゆふぃ・きさらぎ", "Yuffie"];
 export function yuffieCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ウータイのシノビ", classId: "hero", elementId: "battle", subElementId: "wind", hp: 320, atk: 35, spd: 45, form: "humanoid", species: "yuffie", skin: "#ffe0d0", hair: "#1a1a22", primary: "#2e7d5b", secondary: "#ffffff", accent: "#2e7d5b", s1: ["手裏剣", 150, "battle"], d1: "巨大手裏剣で敵1体を斬りつける。", s2: ["忍術", 110, "wind"], d2: "敵全体を襲う忍術。忍術変化でファイア・アイス・エレキ・ウィンドのどれかのタイプになる。30%の確率で相手のすばやさが1段階下がる。", ab: ["忍術変化", "自分の忍術は、ファイア・アイス・エレキ・ウィンドのどれかのタイプで使える（毎回選択）。"] });
+  return extraFixedCard(name, { epithet: "ウータイのシノビ", classId: "hero", elementId: "brave", subElementId: "wind", hp: 320, atk: 35, spd: 45, form: "humanoid", species: "yuffie", skin: "#ffe0d0", hair: "#1a1a22", primary: "#2e7d5b", secondary: "#ffffff", accent: "#2e7d5b", s1: ["手裏剣", 150, "brave"], d1: "巨大手裏剣で敵1体を斬りつける。", s2: ["忍術", 110, "wind"], d2: "敵全体を襲う忍術。忍術変化でファイア・アイス・エレキ・ウィンドのどれかのタイプになる。30%の確率で相手のすばやさが1段階下がる。", ab: ["忍術変化", "自分の忍術は、ファイア・アイス・エレキ・ウィンドのどれかのタイプで使える（毎回選択）。"] });
 }
 // エアリス・ゲインズブール (fixed SP, player spec
 // 2026-12-10 — supersedes the older 花売り def):
@@ -251,35 +251,35 @@ export function aerithCard(name: string): GeneratedCard {
 // flinches （すくみ) at 30% (tifaOnHit in battle.tsx).
 export const TIFA_NAMES = ["ティファ・ロックハート", "ティファ", "てぃふぁ・ろっくはーと", "Tifa"];
 export function tifaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ザンガン流の格闘家", classId: "hero", elementId: "battle", subElementId: null, hp: 320, atk: 37, spd: 40, form: "humanoid", species: "tifa", skin: "#ffe0d0", hair: "#1a1a22", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["強打", 150, "battle"], d1: "ザンガン流の強烈な一打。秘技の段階1で爆裂拳（50×4）、段階3で掌打ラッシュ（60×4）に変わり、使うと段階が1下がる。", s2: ["サマーソルト", 180, "battle"], d2: "宙返りからの蹴り上げ。30%の確率で相手をすくみ状態にする。", ab: ["秘技解放", "自分がわざを使うたびに、秘技の段階が1上がる（最大3）。わざ1の強打は段階で変化し、使うと段階が1下がる。"] });
+  return extraFixedCard(name, { epithet: "ザンガン流の格闘家", classId: "hero", elementId: "brave", subElementId: null, hp: 320, atk: 37, spd: 40, form: "humanoid", species: "tifa", skin: "#ffe0d0", hair: "#1a1a22", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["強打", 150, "brave"], d1: "ザンガン流の強烈な一打。秘技の段階1で爆裂拳（50×4）、段階3で掌打ラッシュ（60×4）に変わり、使うと段階が1下がる。", s2: ["サマーソルト", 180, "brave"], d2: "宙返りからの蹴り上げ。30%の確率で相手をすくみ状態にする。", ab: ["秘技解放", "自分がわざを使うたびに、秘技の段階が1上がる（最大3）。わざ1の強打は段階で変化し、使うと段階が1下がる。"] });
 }
 export const SEPHIROTH_NAMES = ["セフィロス", "Sephiroth"];
 export function sephirothCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "片翼の天使", classId: "monster", elementId: "dark", subElementId: "battle", hp: 188, atk: 37, spd: 32, form: "humanoid", species: "sephiroth", skin: "#ffe0d0", hair: "#c0c8d4", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["居合", 290, "battle"], s2: ["スーパーノヴァ", 110, "dark"], d2: "惑星をも砕く全体攻撃" });
+  return extraFixedCard(name, { epithet: "片翼の天使", classId: "monster", elementId: "dark", subElementId: "brave", hp: 188, atk: 37, spd: 32, form: "humanoid", species: "sephiroth", skin: "#ffe0d0", hair: "#c0c8d4", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["居合", 290, "brave"], s2: ["スーパーノヴァ", 110, "dark"], d2: "惑星をも砕く全体攻撃" });
 }
 export const ZACK_NAMES = ["ザックス・フェア", "ザックス", "Zack"];
 export function zackCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ソルジャー1st", classId: "swordsman", elementId: "brave", subElementId: "battle", hp: 182, atk: 32, spd: 30, form: "humanoid", species: "zack", skin: "#ffe0d0", hair: "#1a1a22", primary: "#2a4d5e", secondary: "#ffffff", accent: "#2a4d5e", s1: ["バスターソード", 270, "battle"], s2: ["英雄の夢", 260, "brave"] });
+  return extraFixedCard(name, { epithet: "ソルジャー1st", classId: "swordsman", elementId: "brave", subElementId: "brave", hp: 182, atk: 32, spd: 30, form: "humanoid", species: "zack", skin: "#ffe0d0", hair: "#1a1a22", primary: "#2a4d5e", secondary: "#ffffff", accent: "#2a4d5e", s1: ["バスターソード", 270, "brave"], s2: ["英雄の夢", 260, "brave"] });
 }
 export const AURON_NAMES = ["アーロン（キングダムハーツ）", "アーロンKH", "Auron"];
 export function auronCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "伝説のガード", classId: "swordsman", elementId: "battle", subElementId: "dark", hp: 182, atk: 33, spd: 26, form: "humanoid", species: "auron", skin: "#ffe0d0", hair: "#1a1a22", primary: "#8a2a2a", secondary: "#ffffff", accent: "#8a2a2a", s1: ["牙", 270, "battle"], s2: ["征伐", 280, "battle"] });
+  return extraFixedCard(name, { epithet: "伝説のガード", classId: "swordsman", elementId: "brave", subElementId: "dark", hp: 182, atk: 33, spd: 26, form: "humanoid", species: "auron", skin: "#ffe0d0", hair: "#1a1a22", primary: "#8a2a2a", secondary: "#ffffff", accent: "#8a2a2a", s1: ["牙", 270, "brave"], s2: ["征伐", 280, "brave"] });
 }
 export const SELPHIE_NAMES = ["セルフィ・ティルミット", "セルフィ", "Selphie"];
 export function selphieCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "見習いシーファー", classId: "hero", elementId: "battle", subElementId: "lovely", hp: 158, atk: 25, spd: 31, form: "humanoid", species: "selphie", skin: "#ffe0d0", hair: "#6b4a2a", primary: "#f4c92f", secondary: "#ffffff", accent: "#f4c92f", s1: ["ヌンチャク", 250, "battle"], s2: ["スロット", 260, "faker"] });
+  return extraFixedCard(name, { epithet: "見習いシーファー", classId: "hero", elementId: "brave", subElementId: "lovely", hp: 158, atk: 25, spd: 31, form: "humanoid", species: "selphie", skin: "#ffe0d0", hair: "#6b4a2a", primary: "#f4c92f", secondary: "#ffffff", accent: "#f4c92f", s1: ["ヌンチャク", 250, "brave"], s2: ["スロット", 260, "faker"] });
 }
 export const TIDUS_NAMES = ["ティーダ", "Tidus"];
 export function tidusCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ブリッツのエース", classId: "hero", elementId: "water", subElementId: "battle", hp: 175, atk: 30, spd: 32, form: "humanoid", species: "tidus", skin: "#ffe0d0", hair: "#f6e3c0", primary: "#f4c92f", secondary: "#ffffff", accent: "#f4c92f", s1: ["エース・オブ・ブリッツ", 270, "water"], s2: ["スパイラルカット", 260, "battle"] });
+  return extraFixedCard(name, { epithet: "ブリッツのエース", classId: "hero", elementId: "water", subElementId: "brave", hp: 175, atk: 30, spd: 32, form: "humanoid", species: "tidus", skin: "#ffe0d0", hair: "#f6e3c0", primary: "#f4c92f", secondary: "#ffffff", accent: "#f4c92f", s1: ["エース・オブ・ブリッツ", 270, "water"], s2: ["スパイラルカット", 260, "brave"] });
 }
 export const WAKKA_NAMES = ["ワッカ", "Wakka"];
 export function wakkaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ブリッツの主将", classId: "hero", elementId: "water", subElementId: "battle", hp: 182, atk: 29, spd: 27, form: "humanoid", species: "wakka", skin: "#ffe0d0", hair: "#e8862a", primary: "#e8862a", secondary: "#ffffff", accent: "#e8862a", s1: ["ブリッツボール", 260, "water"], s2: ["アタックリール", 270, "battle"] });
+  return extraFixedCard(name, { epithet: "ブリッツの主将", classId: "hero", elementId: "water", subElementId: "brave", hp: 182, atk: 29, spd: 27, form: "humanoid", species: "wakka", skin: "#ffe0d0", hair: "#e8862a", primary: "#e8862a", secondary: "#ffffff", accent: "#e8862a", s1: ["ブリッツボール", 260, "water"], s2: ["アタックリール", 270, "brave"] });
 }
 export const CID_NAMES = ["シド・ハイウィンド", "シド", "Cid"];
 export function cidCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "技師", classId: "hero", elementId: "metal", subElementId: "wind", hp: 175, atk: 27, spd: 28, form: "humanoid", species: "cidkh", skin: "#ffe0d0", hair: "#f6e3c0", primary: "#3a4a2a", secondary: "#ffffff", accent: "#3a4a2a", s1: ["槍", 250, "battle"], s2: ["修理", 240, "metal"] });
+  return extraFixedCard(name, { epithet: "技師", classId: "hero", elementId: "metal", subElementId: "wind", hp: 175, atk: 27, spd: 28, form: "humanoid", species: "cidkh", skin: "#ffe0d0", hair: "#f6e3c0", primary: "#3a4a2a", secondary: "#ffffff", accent: "#3a4a2a", s1: ["槍", 250, "brave"], s2: ["修理", 240, "metal"] });
 }
 export const MOOGLE_NAMES = ["モーグリ", "Moogle"];
 export function moogleCard(name: string): GeneratedCard {
@@ -287,11 +287,11 @@ export function moogleCard(name: string): GeneratedCard {
 }
 export const HERCULES_NAMES = ["ヘラクレス", "Hercules"];
 export function herculesCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "英雄", classId: "hero", elementId: "battle", subElementId: "light", hp: 185, atk: 34, spd: 28, form: "humanoid", species: "hercules", skin: "#ffe0d0", hair: "#e8862a", primary: "#2a4d9b", secondary: "#ffffff", accent: "#2a4d9b", s1: ["英雄の怪力", 280, "battle"], s2: ["オリンポス投げ", 260, "battle"] });
+  return extraFixedCard(name, { epithet: "英雄", classId: "hero", elementId: "brave", subElementId: "light", hp: 185, atk: 34, spd: 28, form: "humanoid", species: "hercules", skin: "#ffe0d0", hair: "#e8862a", primary: "#2a4d9b", secondary: "#ffffff", accent: "#2a4d9b", s1: ["英雄の怪力", 280, "brave"], s2: ["オリンポス投げ", 260, "brave"] });
 }
 export const PHIL_NAMES = ["フィル", "Phil"];
 export function philCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "英雄のトレーナー", classId: "hero", elementId: "battle", subElementId: "normal", hp: 140, atk: 24, spd: 26, form: "beast", species: "phil", skin: "#ffe0d0", hair: "#8a6a4a", primary: "#8a6a4a", secondary: "#ffffff", accent: "#8a6a4a", s1: ["特訓", 240, "battle"], s2: ["小言", 230, "normal"] });
+  return extraFixedCard(name, { epithet: "英雄のトレーナー", classId: "hero", elementId: "brave", subElementId: "normal", hp: 140, atk: 24, spd: 26, form: "beast", species: "phil", skin: "#ffe0d0", hair: "#8a6a4a", primary: "#8a6a4a", secondary: "#ffffff", accent: "#8a6a4a", s1: ["特訓", 240, "brave"], s2: ["小言", 230, "normal"] });
 }
 export const MEGARA_NAMES = ["メガラ", "メグ", "Megara"];
 export function megaraCard(name: string): GeneratedCard {
@@ -299,11 +299,11 @@ export function megaraCard(name: string): GeneratedCard {
 }
 export const ALADDIN_NAMES = ["アラジン", "Aladdin"];
 export function aladdinCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ダイヤの原石", classId: "hero", elementId: "battle", subElementId: "wind", hp: 172, atk: 28, spd: 31, form: "humanoid", species: "aladdin", skin: "#ffe0d0", hair: "#1a1a22", primary: "#5e2a8a", secondary: "#ffffff", accent: "#5e2a8a", s1: ["シミター", 260, "battle"], s2: ["魔法の絨毯", 250, "wind"] });
+  return extraFixedCard(name, { epithet: "ダイヤの原石", classId: "hero", elementId: "brave", subElementId: "wind", hp: 172, atk: 28, spd: 31, form: "humanoid", species: "aladdin", skin: "#ffe0d0", hair: "#1a1a22", primary: "#5e2a8a", secondary: "#ffffff", accent: "#5e2a8a", s1: ["シミター", 260, "brave"], s2: ["魔法の絨毯", 250, "wind"] });
 }
 export const JASMINE_NAMES = ["ジャスミン", "Jasmine"];
 export function jasmineCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "王女", classId: "hero", elementId: "lovely", subElementId: "wind", hp: 165, atk: 24, spd: 28, form: "humanoid", species: "jasmine", skin: "#ffe0d0", hair: "#1a1a22", primary: "#2a7f8a", secondary: "#ffffff", accent: "#2a7f8a", s1: ["王女の威厳", 240, "lovely"], s2: ["虎のラジャー", 250, "battle"] });
+  return extraFixedCard(name, { epithet: "王女", classId: "hero", elementId: "lovely", subElementId: "wind", hp: 165, atk: 24, spd: 28, form: "humanoid", species: "jasmine", skin: "#ffe0d0", hair: "#1a1a22", primary: "#2a7f8a", secondary: "#ffffff", accent: "#2a7f8a", s1: ["王女の威厳", 240, "lovely"], s2: ["虎のラジャー", 250, "brave"] });
 }
 export const GENIE_NAMES = ["ジーニー", "Genie"];
 export function genieCard(name: string): GeneratedCard {
@@ -311,7 +311,7 @@ export function genieCard(name: string): GeneratedCard {
 }
 export const SIMBA_NAMES = ["シンバ", "Simba"];
 export function simbaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ライオンの王", classId: "hero", elementId: "brave", subElementId: "battle", hp: 170, atk: 30, spd: 31, form: "beast", species: "simba", skin: "#ffe0d0", hair: "#e8c85a", primary: "#e8c85a", secondary: "#ffffff", accent: "#e8c85a", s1: ["王の咆哮", 110, "brave"], s2: ["爪", 250, "battle"] });
+  return extraFixedCard(name, { epithet: "ライオンの王", classId: "hero", elementId: "brave", subElementId: "brave", hp: 170, atk: 30, spd: 31, form: "beast", species: "simba", skin: "#ffe0d0", hair: "#e8c85a", primary: "#e8c85a", secondary: "#ffffff", accent: "#e8c85a", s1: ["王の咆哮", 110, "brave"], s2: ["爪", 250, "brave"] });
 }
 export const JACKSK_NAMES = ["ジャック・スケリントン", "Jack Skellington"];
 export function jackskCard(name: string): GeneratedCard {
@@ -323,23 +323,23 @@ export function sallyCard(name: string): GeneratedCard {
 }
 export const JACKSPARROW_NAMES = ["ジャック・スパロウ", "Jack Sparrow"];
 export function jacksparrowCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "海賊船長", classId: "hero", elementId: "faker", subElementId: "battle", hp: 178, atk: 29, spd: 30, form: "humanoid", species: "jacksparrow", skin: "#ffe0d0", hair: "#1a1a22", primary: "#5d4037", secondary: "#ffffff", accent: "#5d4037", s1: ["海賊の剣", 260, "battle"], s2: ["奇策", 250, "faker"] });
+  return extraFixedCard(name, { epithet: "海賊船長", classId: "hero", elementId: "faker", subElementId: "brave", hp: 178, atk: 29, spd: 30, form: "humanoid", species: "jacksparrow", skin: "#ffe0d0", hair: "#1a1a22", primary: "#5d4037", secondary: "#ffffff", accent: "#5d4037", s1: ["海賊の剣", 260, "brave"], s2: ["奇策", 250, "faker"] });
 }
 export const WILL_NAMES = ["ウィル・ターナー", "Will Turner"];
 export function willCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "鍛冶屋の剣士", classId: "swordsman", elementId: "battle", subElementId: "brave", hp: 178, atk: 30, spd: 29, form: "humanoid", species: "will", skin: "#ffe0d0", hair: "#4a2c14", primary: "#3a3f4a", secondary: "#ffffff", accent: "#3a3f4a", s1: ["鍛冶の剣", 260, "battle"], s2: ["決闘", 250, "battle"] });
+  return extraFixedCard(name, { epithet: "鍛冶屋の剣士", classId: "swordsman", elementId: "brave", subElementId: "brave", hp: 178, atk: 30, spd: 29, form: "humanoid", species: "will", skin: "#ffe0d0", hair: "#4a2c14", primary: "#3a3f4a", secondary: "#ffffff", accent: "#3a3f4a", s1: ["鍛冶の剣", 260, "brave"], s2: ["決闘", 250, "brave"] });
 }
 export const ELIZABETH_NAMES = ["エリザベス・スワン", "エリザベス", "Elizabeth"];
 export function elizabethCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "海賊王", classId: "hero", elementId: "battle", subElementId: "brave", hp: 168, atk: 27, spd: 29, form: "humanoid", species: "elizabeth", skin: "#ffe0d0", hair: "#f6e3c0", primary: "#8a2a2a", secondary: "#ffffff", accent: "#8a2a2a", s1: ["海賊王の剣", 260, "battle"], s2: ["演説", 240, "brave"] });
+  return extraFixedCard(name, { epithet: "海賊王", classId: "hero", elementId: "brave", subElementId: "brave", hp: 168, atk: 27, spd: 29, form: "humanoid", species: "elizabeth", skin: "#ffe0d0", hair: "#f6e3c0", primary: "#8a2a2a", secondary: "#ffffff", accent: "#8a2a2a", s1: ["海賊王の剣", 260, "brave"], s2: ["演説", 240, "brave"] });
 }
 export const BARBOSSA_NAMES = ["ヘクター・バルボッサ", "バルボッサ", "Barbossa"];
 export function barbossaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "呪われた船長", classId: "monster", elementId: "dark", subElementId: "battle", hp: 180, atk: 30, spd: 27, form: "humanoid", species: "barbossa", skin: "#ffe0d0", hair: "#e8e2d0", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["呪いの剣", 260, "dark"], s2: ["大砲斉射", 110, "metal"], d2: "大砲を一斉に撃ち込む全体攻撃" });
+  return extraFixedCard(name, { epithet: "呪われた船長", classId: "monster", elementId: "dark", subElementId: "brave", hp: 180, atk: 30, spd: 27, form: "humanoid", species: "barbossa", skin: "#ffe0d0", hair: "#e8e2d0", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["呪いの剣", 260, "dark"], s2: ["大砲斉射", 110, "metal"], d2: "大砲を一斉に撃ち込む全体攻撃" });
 }
 export const TARZAN_NAMES = ["ターザン", "Tarzan"];
 export function tarzanCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ジャングルの王", classId: "hero", elementId: "battle", subElementId: "wind", hp: 180, atk: 32, spd: 33, form: "humanoid", species: "tarzan", skin: "#ffe0d0", hair: "#4a2c14", primary: "#3a4a2a", secondary: "#ffffff", accent: "#3a4a2a", s1: ["槍", 260, "battle"], s2: ["獣の咆哮", 250, "battle"] });
+  return extraFixedCard(name, { epithet: "ジャングルの王", classId: "hero", elementId: "brave", subElementId: "wind", hp: 180, atk: 32, spd: 33, form: "humanoid", species: "tarzan", skin: "#ffe0d0", hair: "#4a2c14", primary: "#3a4a2a", secondary: "#ffffff", accent: "#3a4a2a", s1: ["槍", 260, "brave"], s2: ["獣の咆哮", 250, "brave"] });
 }
 export const JANE_NAMES = ["ジェーン・ポーター", "ジェーン", "Jane"];
 export function janeCard(name: string): GeneratedCard {
@@ -347,7 +347,7 @@ export function janeCard(name: string): GeneratedCard {
 }
 export const MULAN_NAMES = ["ムーラン", "Mulan"];
 export function mulanCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "女戦士", classId: "hero", elementId: "battle", subElementId: "brave", hp: 165, atk: 29, spd: 31, form: "humanoid", species: "mulan", skin: "#ffe0d0", hair: "#1a1a22", primary: "#2e7d5b", secondary: "#ffffff", accent: "#2e7d5b", s1: ["剣術", 260, "battle"], s2: ["雪崩の策", 110, "earth"] });
+  return extraFixedCard(name, { epithet: "女戦士", classId: "hero", elementId: "brave", subElementId: "brave", hp: 165, atk: 29, spd: 31, form: "humanoid", species: "mulan", skin: "#ffe0d0", hair: "#1a1a22", primary: "#2e7d5b", secondary: "#ffffff", accent: "#2e7d5b", s1: ["剣術", 260, "brave"], s2: ["雪崩の策", 110, "earth"] });
 }
 export const MUSHU_NAMES = ["ムーシュー", "Mushu"];
 export function mushuCard(name: string): GeneratedCard {
@@ -359,7 +359,7 @@ export function belleCard(name: string): GeneratedCard {
 }
 export const BEAST_NAMES = ["野獣", "ビースト", "Beast"];
 export function beastCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "呪われた王子", classId: "monster", elementId: "battle", subElementId: "lovely", hp: 195, atk: 33, spd: 26, form: "beast", species: "beast", skin: "#ffe0d0", hair: "#8a6a4a", primary: "#2a4d9b", secondary: "#ffffff", accent: "#2a4d9b", s1: ["野獣の咆哮", 110, "battle"], s2: ["爪", 260, "battle"] });
+  return extraFixedCard(name, { epithet: "呪われた王子", classId: "monster", elementId: "brave", subElementId: "lovely", hp: 195, atk: 33, spd: 26, form: "beast", species: "beast", skin: "#ffe0d0", hair: "#8a6a4a", primary: "#2a4d9b", secondary: "#ffffff", accent: "#2a4d9b", s1: ["野獣の咆哮", 110, "brave"], s2: ["爪", 260, "brave"] });
 }
 export const ALICE_NAMES = ["アリス", "Alice"];
 export function aliceCard(name: string): GeneratedCard {
@@ -371,7 +371,7 @@ export function cheshireCard(name: string): GeneratedCard {
 }
 export const PETERPAN_NAMES = ["ピーター・パン", "Peter Pan"];
 export function peterpanCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "永遠の少年", classId: "hero", elementId: "wind", subElementId: "battle", hp: 155, atk: 27, spd: 34, form: "humanoid", species: "peterpan", skin: "#ffe0d0", hair: "#e8862a", primary: "#2e7d5b", secondary: "#ffffff", accent: "#2e7d5b", s1: ["短剣", 250, "battle"], s2: ["飛行", 260, "wind"] });
+  return extraFixedCard(name, { epithet: "永遠の少年", classId: "hero", elementId: "wind", subElementId: "brave", hp: 155, atk: 27, spd: 34, form: "humanoid", species: "peterpan", skin: "#ffe0d0", hair: "#e8862a", primary: "#2e7d5b", secondary: "#ffffff", accent: "#2e7d5b", s1: ["短剣", 250, "brave"], s2: ["飛行", 260, "wind"] });
 }
 export const TINKERBELL_NAMES = ["ティンカー・ベル", "Tinker Bell"];
 export function tinkerbellCard(name: string): GeneratedCard {
@@ -391,15 +391,15 @@ export function auroraCard(name: string): GeneratedCard {
 }
 export const RAPUNZEL_NAMES = ["ラプンツェル", "Rapunzel"];
 export function rapunzelCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "塔の姫", classId: "hero", elementId: "light", subElementId: "battle", hp: 165, atk: 26, spd: 29, form: "humanoid", species: "rapunzel", skin: "#ffe0d0", hair: "#f6e3c0", primary: "#b39ddb", secondary: "#ffffff", accent: "#b39ddb", s1: ["フライパン", 260, "battle"], s2: ["癒しの髪", 170, "light"], d2: "魔法の髪の力で味方1人のHPを回復する" });
+  return extraFixedCard(name, { epithet: "塔の姫", classId: "hero", elementId: "light", subElementId: "brave", hp: 165, atk: 26, spd: 29, form: "humanoid", species: "rapunzel", skin: "#ffe0d0", hair: "#f6e3c0", primary: "#b39ddb", secondary: "#ffffff", accent: "#b39ddb", s1: ["フライパン", 260, "brave"], s2: ["癒しの髪", 170, "light"], d2: "魔法の髪の力で味方1人のHPを回復する" });
 }
 export const FLYNN_NAMES = ["フリン・ライダー", "Flynn Rider"];
 export function flynnCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "大泥棒", classId: "hero", elementId: "battle", subElementId: "faker", hp: 178, atk: 28, spd: 30, form: "humanoid", species: "flynn", skin: "#ffe0d0", hair: "#4a2c14", primary: "#2e7d5b", secondary: "#ffffff", accent: "#2e7d5b", s1: ["泥棒の剣", 250, "battle"], s2: ["スマルダー", 240, "faker"] });
+  return extraFixedCard(name, { epithet: "大泥棒", classId: "hero", elementId: "brave", subElementId: "faker", hp: 178, atk: 28, spd: 30, form: "humanoid", species: "flynn", skin: "#ffe0d0", hair: "#4a2c14", primary: "#2e7d5b", secondary: "#ffffff", accent: "#2e7d5b", s1: ["泥棒の剣", 250, "brave"], s2: ["スマルダー", 240, "faker"] });
 }
 export const ANNA_NAMES = ["アナ", "Anna"];
 export function annaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "アレンデール王女", classId: "hero", elementId: "brave", subElementId: "lovely", hp: 165, atk: 26, spd: 29, form: "humanoid", species: "anna", skin: "#ffe0d0", hair: "#c03a2a", primary: "#2e7d5b", secondary: "#ffffff", accent: "#2e7d5b", s1: ["勇気の一撃", 250, "battle"], s2: ["姉妹の絆", 240, "lovely"] });
+  return extraFixedCard(name, { epithet: "アレンデール王女", classId: "hero", elementId: "brave", subElementId: "lovely", hp: 165, atk: 26, spd: 29, form: "humanoid", species: "anna", skin: "#ffe0d0", hair: "#c03a2a", primary: "#2e7d5b", secondary: "#ffffff", accent: "#2e7d5b", s1: ["勇気の一撃", 250, "brave"], s2: ["姉妹の絆", 240, "lovely"] });
 }
 export const ELSA_NAMES = ["エルサ", "Elsa"];
 export function elsaCard(name: string): GeneratedCard {
@@ -411,7 +411,7 @@ export function olafCard(name: string): GeneratedCard {
 }
 export const KRISTOFF_NAMES = ["クリストフ", "Kristoff"];
 export function kristoffCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "氷職人", classId: "hero", elementId: "ice", subElementId: "battle", hp: 180, atk: 29, spd: 26, form: "humanoid", species: "kristoff", skin: "#ffe0d0", hair: "#f6e3c0", primary: "#3a4a2a", secondary: "#ffffff", accent: "#3a4a2a", s1: ["氷の斧", 250, "ice"], s2: ["トナカイのスヴェン", 240, "battle"] });
+  return extraFixedCard(name, { epithet: "氷職人", classId: "hero", elementId: "ice", subElementId: "brave", hp: 180, atk: 29, spd: 26, form: "humanoid", species: "kristoff", skin: "#ffe0d0", hair: "#f6e3c0", primary: "#3a4a2a", secondary: "#ffffff", accent: "#3a4a2a", s1: ["氷の斧", 250, "ice"], s2: ["トナカイのスヴェン", 240, "brave"] });
 }
 export const HIRO_KH_NAMES = ["ヒロ・ハマダ", "Hiro Hamada", "Hiro"];
 export function hiroKhCard(name: string): GeneratedCard {
@@ -419,11 +419,11 @@ export function hiroKhCard(name: string): GeneratedCard {
 }
 export const BAYMAX_NAMES = ["ベイマックス", "Baymax"];
 export function baymaxCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ケアロボット", classId: "monster", elementId: "metal", subElementId: "lovely", hp: 190, atk: 28, spd: 20, form: "humanoid", species: "baymax", skin: "#ffe0d0", hair: "#ffffff", primary: "#ffffff", secondary: "#ffffff", accent: "#ffffff", s1: ["ロケットパンチ", 260, "battle"], s2: ["ケア", 200, "light"], d2: "ケアロボットの治療で味方1人のHPを回復する" });
+  return extraFixedCard(name, { epithet: "ケアロボット", classId: "monster", elementId: "metal", subElementId: "lovely", hp: 190, atk: 28, spd: 20, form: "humanoid", species: "baymax", skin: "#ffe0d0", hair: "#ffffff", primary: "#ffffff", secondary: "#ffffff", accent: "#ffffff", s1: ["ロケットパンチ", 260, "brave"], s2: ["ケア", 200, "light"], d2: "ケアロボットの治療で味方1人のHPを回復する" });
 }
 export const WOODY_NAMES = ["ウッディ", "Woody"];
 export function woodyCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "カウボーイ保安官", classId: "hero", elementId: "battle", subElementId: "normal", hp: 170, atk: 26, spd: 29, form: "humanoid", species: "woody", skin: "#ffe0d0", hair: "#6b4a2a", primary: "#f4c92f", secondary: "#ffffff", accent: "#f4c92f", s1: ["保安官の投げ縄", 250, "battle"], s2: ["相棒への忠誠", 240, "brave"] });
+  return extraFixedCard(name, { epithet: "カウボーイ保安官", classId: "hero", elementId: "brave", subElementId: "normal", hp: 170, atk: 26, spd: 29, form: "humanoid", species: "woody", skin: "#ffe0d0", hair: "#6b4a2a", primary: "#f4c92f", secondary: "#ffffff", accent: "#f4c92f", s1: ["保安官の投げ縄", 250, "brave"], s2: ["相棒への忠誠", 240, "brave"] });
 }
 export const BUZZ_NAMES = ["バズ・ライトイヤー", "バズ", "Buzz"];
 export function buzzCard(name: string): GeneratedCard {
@@ -431,7 +431,7 @@ export function buzzCard(name: string): GeneratedCard {
 }
 export const SULLY_NAMES = ["サリー（モンスターズ・インク）", "Sulley"];
 export function sullyCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "怖がらせ屋", classId: "monster", elementId: "battle", subElementId: "lovely", hp: 200, atk: 33, spd: 24, form: "beast", species: "sulley", skin: "#ffe0d0", hair: "#5a7fd9", primary: "#5a7fd9", secondary: "#ffffff", accent: "#5a7fd9", s1: ["咆哮", 110, "battle"], s2: ["優しい怪力", 260, "battle"] });
+  return extraFixedCard(name, { epithet: "怖がらせ屋", classId: "monster", elementId: "brave", subElementId: "lovely", hp: 200, atk: 33, spd: 24, form: "beast", species: "sulley", skin: "#ffe0d0", hair: "#5a7fd9", primary: "#5a7fd9", secondary: "#ffffff", accent: "#5a7fd9", s1: ["咆哮", 110, "brave"], s2: ["優しい怪力", 260, "brave"] });
 }
 export const MIKE_NAMES = ["マイク・ワゾウスキ", "マイク", "Mike"];
 export function mikeCard(name: string): GeneratedCard {
@@ -439,7 +439,7 @@ export function mikeCard(name: string): GeneratedCard {
 }
 export const RALPH_NAMES = ["ラルフ", "Ralph"];
 export function ralphCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "悪役", classId: "monster", elementId: "battle", subElementId: "earth", hp: 195, atk: 34, spd: 22, form: "humanoid", species: "ralph", skin: "#ffe0d0", hair: "#c03a2a", primary: "#8a2a2a", secondary: "#ffffff", accent: "#8a2a2a", s1: ["破壊パンチ", 280, "battle"], s2: ["メダルへの想い", 250, "brave"] });
+  return extraFixedCard(name, { epithet: "悪役", classId: "monster", elementId: "brave", subElementId: "earth", hp: 195, atk: 34, spd: 22, form: "humanoid", species: "ralph", skin: "#ffe0d0", hair: "#c03a2a", primary: "#8a2a2a", secondary: "#ffffff", accent: "#8a2a2a", s1: ["破壊パンチ", 280, "brave"], s2: ["メダルへの想い", 250, "brave"] });
 }
 export const REMI_NAMES = ["レミー", "Remy"];
 export function remiCard(name: string): GeneratedCard {
@@ -447,7 +447,7 @@ export function remiCard(name: string): GeneratedCard {
 }
 export const ERAQUS_NAMES = ["マスター・エラクゥス", "エラクゥス", "Eraqus"];
 export function eraqusCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "光のマスター", classId: "hero", elementId: "light", subElementId: "battle", hp: 178, atk: 33, spd: 27, form: "humanoid", species: "eraqus", skin: "#ffe0d0", hair: "#1a1a22", primary: "#ffffff", secondary: "#ffffff", accent: "#ffffff", s1: ["マスターキーパー", 270, "light"], s2: ["光の守護", 260, "light"] });
+  return extraFixedCard(name, { epithet: "光のマスター", classId: "hero", elementId: "light", subElementId: "brave", hp: 178, atk: 33, spd: 27, form: "humanoid", species: "eraqus", skin: "#ffe0d0", hair: "#1a1a22", primary: "#ffffff", secondary: "#ffffff", accent: "#ffffff", s1: ["マスターキーパー", 270, "light"], s2: ["光の守護", 260, "light"] });
 }
 export const YOUNGX_NAMES = ["若きゼアノート", "Young Xehanort"];
 export function youngxCard(name: string): GeneratedCard {

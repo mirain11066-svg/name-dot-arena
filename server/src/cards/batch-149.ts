@@ -29,7 +29,7 @@ export function b149_4Card(name: string): GeneratedCard {
 }
 export const B149_5_NAMES = ["渡辺ゴードン", "わたなべごーどん", "ワタナベゴードン", "ゴードン（ペンギンの問題）", "Gordon Watanabe"];
 export function b149_5Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "力自慢のゴードン", classId: "fighter", elementId: "earth", subElementId: "battle", hp: 276, atk: 47, spd: 34, form: "humanoid", species: "pgwatanabe", skin: "#ffe3d0", hair: "#1a1a22", primary: "#2e7d32", secondary: "#f4c92f", accent: "#d92b3a", s1: ["ゴードンのパワープレス", 296, "earth"], d1: "怪力のプレスで敵1体を近距離から押しつぶす。20%の確率で相手を麻痺状態にする。", s2: ["ゴードンの雄叫び", 164, "battle"], d2: "雄叫びで敵全体を遠距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["力自慢の意地", "威力250以上の攻撃を受けたとき、ダメージ後にHPを100回復する。桐野小学校の日常：自分以外のペンギンの問題の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "力自慢のゴードン", classId: "fighter", elementId: "earth", subElementId: "brave", hp: 276, atk: 47, spd: 34, form: "humanoid", species: "pgwatanabe", skin: "#ffe3d0", hair: "#1a1a22", primary: "#2e7d32", secondary: "#f4c92f", accent: "#d92b3a", s1: ["ゴードンのパワープレス", 296, "earth"], d1: "怪力のプレスで敵1体を近距離から押しつぶす。20%の確率で相手を麻痺状態にする。", s2: ["ゴードンの雄叫び", 164, "brave"], d2: "雄叫びで敵全体を遠距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["力自慢の意地", "威力250以上の攻撃を受けたとき、ダメージ後にHPを100回復する。桐野小学校の日常：自分以外のペンギンの問題の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B149_6_NAMES = ["井上マイケル", "いのうえまいける", "イノウエマイケル", "マイケル（ペンギンの問題）", "Michael Inoue"];
 export function b149_6Card(name: string): GeneratedCard {
@@ -61,7 +61,7 @@ export function b149_12Card(name: string): GeneratedCard {
 }
 export const B149_13_NAMES = ["山田なおとの父", "やまだなおとのちち", "ヤマダナオトノチチ", "なおとの父", "Naoto Father"];
 export function b149_13Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "なおとのお父さん", classId: "fighter", elementId: "battle", subElementId: "earth", hp: 264, atk: 45, spd: 36, form: "humanoid", species: "pgypapa", skin: "#ffe3d0", hair: "#1a1a22", primary: "#2a3a5a", secondary: "#ffffff", accent: "#7cc7ff", s1: ["父の仕事帰りパンチ", 292, "battle"], d1: "仕事帰りの拳で敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["家族を守る号令", 0, "earth"], d2: "味方全体のこうげきを1段階アップさせる。", ab: ["一家の大黒柱", "ダメージを受けるたびに、与えるダメージが1.03倍ずつ上がる。桐野小学校の日常：自分以外のペンギンの問題の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "なおとのお父さん", classId: "fighter", elementId: "brave", subElementId: "earth", hp: 264, atk: 45, spd: 36, form: "humanoid", species: "pgypapa", skin: "#ffe3d0", hair: "#1a1a22", primary: "#2a3a5a", secondary: "#ffffff", accent: "#7cc7ff", s1: ["父の仕事帰りパンチ", 292, "brave"], d1: "仕事帰りの拳で敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["家族を守る号令", 0, "earth"], d2: "味方全体のこうげきを1段階アップさせる。", ab: ["一家の大黒柱", "ダメージを受けるたびに、与えるダメージが1.03倍ずつ上がる。桐野小学校の日常：自分以外のペンギンの問題の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B149_14_NAMES = ["山田なおとの母", "やまだなおとのはは", "ヤマダナオトノハハ", "なおとの母", "Naoto Mother"];
 export function b149_14Card(name: string): GeneratedCard {

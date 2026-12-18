@@ -9,7 +9,7 @@ import type { GeneratedCard } from "../card-core";
 // バッチ139: ベルセルク続き20枚 (ゾッド〜ラクシャス)。新ギミック「因果律の支配」(ゴッドハンド同士で+10%/体、battle.tsx bsr139Mult) +「蝕を生き延びた絆」拡張。
 export const B139_0_NAMES = ["ゾッド", "ぞっど", "ゾッド（ベルセルク）", "ベルセルクのゾッド", "不死のゾッド", "ノスフェラトゥ・ゾッド", "Zodd"];
 export function b139_0Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "不死のゾッド", classId: "fighter", elementId: "dark", subElementId: "battle", hp: 294, atk: 46, spd: 38, form: "humanoid", species: "bsrzodd", skin: "#c88a5a", hair: "#1a1a22", primary: "#23232e", secondary: "#5a3a2a", accent: "#d92b3a", s1: ["不死の剣撃", 292, "battle"], d1: "三百年戦い続けた大剣で敵1体を近距離から斬る。20%の確率で相手を恐怖状態にする。恐怖状態の相手への威力が1.5倍になる。", s2: ["使徒の咆哮", 168, "dark"], d2: "獣の使徒形態の咆哮で敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["不死身", "毎ターン終了時、HPが70回復する。蝕を生き延びた絆：自分以外のベルセルクの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "不死のゾッド", classId: "fighter", elementId: "dark", subElementId: "brave", hp: 294, atk: 46, spd: 38, form: "humanoid", species: "bsrzodd", skin: "#c88a5a", hair: "#1a1a22", primary: "#23232e", secondary: "#5a3a2a", accent: "#d92b3a", s1: ["不死の剣撃", 292, "brave"], d1: "三百年戦い続けた大剣で敵1体を近距離から斬る。20%の確率で相手を恐怖状態にする。恐怖状態の相手への威力が1.5倍になる。", s2: ["使徒の咆哮", 168, "dark"], d2: "獣の使徒形態の咆哮で敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["不死身", "毎ターン終了時、HPが70回復する。蝕を生き延びた絆：自分以外のベルセルクの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B139_1_NAMES = ["ワイアルド", "わいあるど", "ワイアルド（ベルセルク）", "ベルセルクのワイアルド", "Wyald"];
 export function b139_1Card(name: string): GeneratedCard {
@@ -61,7 +61,7 @@ export function b139_12Card(name: string): GeneratedCard {
 }
 export const B139_13_NAMES = ["ピピン", "ぴぴん", "ピピン（ベルセルク）", "ベルセルクのピピン", "Pippin (Berserk)"];
 export function b139_13Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "鷹の団随一の巨漢", classId: "fighter", elementId: "earth", subElementId: "battle", hp: 292, atk: 45, spd: 35, form: "humanoid", species: "bsrpippin", skin: "#d8a878", hair: "#1a1a22", primary: "#5a4a3a", secondary: "#c8ccd8", accent: "#8a2432", s1: ["モーニングスター", 292, "battle"], d1: "巨大なモーニングスターで敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["ウォーハンマーの地響き", 168, "earth"], d2: "ウォーハンマーの地響きで敵全体を近距離から打つ。20%の確率で相手を麻痺状態にする。", ab: ["寡黙な巨漢", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。蝕を生き延びた絆：自分以外のベルセルクの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "鷹の団随一の巨漢", classId: "fighter", elementId: "earth", subElementId: "brave", hp: 292, atk: 45, spd: 35, form: "humanoid", species: "bsrpippin", skin: "#d8a878", hair: "#1a1a22", primary: "#5a4a3a", secondary: "#c8ccd8", accent: "#8a2432", s1: ["モーニングスター", 292, "brave"], d1: "巨大なモーニングスターで敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["ウォーハンマーの地響き", 168, "earth"], d2: "ウォーハンマーの地響きで敵全体を近距離から打つ。20%の確率で相手を麻痺状態にする。", ab: ["寡黙な巨漢", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。蝕を生き延びた絆：自分以外のベルセルクの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B139_14_NAMES = ["コルカス", "こるかす", "コルカス（ベルセルク）", "ベルセルクのコルカス", "Corkus"];
 export function b139_14Card(name: string): GeneratedCard {

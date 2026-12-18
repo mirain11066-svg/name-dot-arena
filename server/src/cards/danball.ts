@@ -10,11 +10,11 @@ import type { GeneratedCard } from "../card-core";
 // Fixed SP cards with generated full-card art in sprite.tsx FULL_CARD_ART.
 export const BAN_NAMES = ["山野バン", "バン", "Ban Yamano", "Yamano Ban"];
 export function banCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "LBXの勇者", classId: "hero", elementId: "battle", subElementId: "metal", hp: 155, atk: 28, spd: 30, form: "humanoid", species: "ban", skin: "#ffe0d0", hair: "#2a2018", primary: "#d92b3a", secondary: "#ffffff", accent: "#d92b3a", s1: ["アキレス操縦", 240, "battle"], s2: ["勇者の一撃", 220, "metal"] });
+  return extraFixedCard(name, { epithet: "LBXの勇者", classId: "hero", elementId: "brave", subElementId: "metal", hp: 155, atk: 28, spd: 30, form: "humanoid", species: "ban", skin: "#ffe0d0", hair: "#2a2018", primary: "#d92b3a", secondary: "#ffffff", accent: "#d92b3a", s1: ["アキレス操縦", 240, "brave"], s2: ["勇者の一撃", 220, "metal"] });
 }
 export const AMILBX_NAMES = ["川村アミ", "アミ", "Ami Kawamura", "Kawamura"];
 export function amilbxCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "狙撃の少女", classId: "assassin", elementId: "metal", subElementId: "wind", hp: 150, atk: 26, spd: 29, form: "humanoid", species: "amilbx", skin: "#ffe0d0", hair: "#2a2018", primary: "#f49ac1", secondary: "#ffffff", accent: "#f49ac1", s1: ["パンドラ操縦", 230, "metal"], s2: ["狙撃の一手", 210, "battle"] });
+  return extraFixedCard(name, { epithet: "狙撃の少女", classId: "assassin", elementId: "metal", subElementId: "wind", hp: 150, atk: 26, spd: 29, form: "humanoid", species: "amilbx", skin: "#ffe0d0", hair: "#2a2018", primary: "#f49ac1", secondary: "#ffffff", accent: "#f49ac1", s1: ["パンドラ操縦", 230, "metal"], s2: ["狙撃の一手", 210, "brave"] });
 }
 export const KAZUYALBX_NAMES = ["青島カズヤ", "カズヤ", "Kazuya Aoshima", "Aoshima"];
 export function kazuyalbxCard(name: string): GeneratedCard {
@@ -22,7 +22,7 @@ export function kazuyalbxCard(name: string): GeneratedCard {
 }
 export const RANLBX_NAMES = ["花咲ラン", "ラン", "Ran Hanasaki", "Hanasaki"];
 export function ranlbxCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "格闘少女", classId: "hero", elementId: "battle", subElementId: "flame", hp: 152, atk: 29, spd: 31, form: "humanoid", species: "ranlbx", skin: "#ffe0d0", hair: "#2a2018", primary: "#e8542a", secondary: "#ffffff", accent: "#e8542a", s1: ["ミネルバ操縦", 240, "battle"], s2: ["格闘コンボ", 220, "battle"] });
+  return extraFixedCard(name, { epithet: "格闘少女", classId: "hero", elementId: "brave", subElementId: "flame", hp: 152, atk: 29, spd: 31, form: "humanoid", species: "ranlbx", skin: "#ffe0d0", hair: "#2a2018", primary: "#e8542a", secondary: "#ffffff", accent: "#e8542a", s1: ["ミネルバ操縦", 240, "brave"], s2: ["格闘コンボ", 220, "brave"] });
 }
 export const SENDO_NAMES = ["仙道ダイキ", "ダイキ", "Daiki Sendo", "Sendo"];
 export function sendoCard(name: string): GeneratedCard {
@@ -30,11 +30,11 @@ export function sendoCard(name: string): GeneratedCard {
 }
 export const GOUDA_NAMES = ["郷田ハンゾウ", "ハンゾウ", "Hanzo Gouda", "Gouda"];
 export function goudaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "力の戦士", classId: "hero", elementId: "battle", subElementId: "earth", hp: 175, atk: 31, spd: 22, form: "humanoid", species: "gouda", skin: "#ffe0d0", hair: "#2a2018", primary: "#5d4037", secondary: "#ffffff", accent: "#5d4037", s1: ["ブルド操縦", 240, "earth"], s2: ["力押し", 220, "battle"] });
+  return extraFixedCard(name, { epithet: "力の戦士", classId: "hero", elementId: "brave", subElementId: "earth", hp: 175, atk: 31, spd: 22, form: "humanoid", species: "gouda", skin: "#ffe0d0", hair: "#2a2018", primary: "#5d4037", secondary: "#ffffff", accent: "#5d4037", s1: ["ブルド操縦", 240, "earth"], s2: ["力押し", 220, "brave"] });
 }
 export const ZAIZEN_NAMES = ["財前創介", "創介", "Sosuke Zaizen", "Zaizen"];
 export function zaizenCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "御曹司の戦士", classId: "hero", elementId: "metal", subElementId: "battle", hp: 160, atk: 28, spd: 27, form: "humanoid", species: "zaizen", skin: "#ffe0d0", hair: "#2a2018", primary: "#f4c92f", secondary: "#ffffff", accent: "#f4c92f", s1: ["ハンター操縦", 230, "metal"], s2: ["御曹司の意地", 210, "battle"] });
+  return extraFixedCard(name, { epithet: "御曹司の戦士", classId: "hero", elementId: "metal", subElementId: "brave", hp: 160, atk: 28, spd: 27, form: "humanoid", species: "zaizen", skin: "#ffe0d0", hair: "#2a2018", primary: "#f4c92f", secondary: "#ffffff", accent: "#f4c92f", s1: ["ハンター操縦", 230, "metal"], s2: ["御曹司の意地", 210, "brave"] });
 }
 export const HIRO_NAMES = ["大空ヒロ", "ヒロ", "Hiro Oozora", "Oozora"];
 export function hiroCard(name: string): GeneratedCard {
@@ -42,11 +42,11 @@ export function hiroCard(name: string): GeneratedCard {
 }
 export const JESSICA_NAMES = ["ジェシカ・カイオス", "ジェシカ", "Jessica Kaios", "Jessica"];
 export function jessicaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "NICSのエージェント", classId: "assassin", elementId: "metal", subElementId: "battle", hp: 160, atk: 29, spd: 30, form: "humanoid", species: "jessica", skin: "#ffe0d0", hair: "#2a2018", primary: "#f6e3a1", secondary: "#ffffff", accent: "#f6e3a1", s1: ["ジャンヌD操縦", 240, "metal"], s2: ["エージェント射撃", 220, "battle"] });
+  return extraFixedCard(name, { epithet: "NICSのエージェント", classId: "assassin", elementId: "metal", subElementId: "brave", hp: 160, atk: 29, spd: 30, form: "humanoid", species: "jessica", skin: "#ffe0d0", hair: "#2a2018", primary: "#f6e3a1", secondary: "#ffffff", accent: "#f6e3a1", s1: ["ジャンヌD操縦", 240, "metal"], s2: ["エージェント射撃", 220, "brave"] });
 }
 export const ASUKALBX_NAMES = ["古城アスカ", "アスカLBX", "Asuka Kojou", "Kojou Asuka"];
 export function asukalbxCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "野生の戦士", classId: "hero", elementId: "battle", subElementId: "wind", hp: 155, atk: 29, spd: 32, form: "humanoid", species: "asukalbx", skin: "#ffe0d0", hair: "#2a2018", primary: "#e8862a", secondary: "#ffffff", accent: "#e8862a", s1: ["ヴァンパイアキャット操縦", 230, "battle"], s2: ["野生の勘", 210, "wind"] });
+  return extraFixedCard(name, { epithet: "野生の戦士", classId: "hero", elementId: "brave", subElementId: "wind", hp: 155, atk: 29, spd: 32, form: "humanoid", species: "asukalbx", skin: "#ffe0d0", hair: "#2a2018", primary: "#e8862a", secondary: "#ffffff", accent: "#e8862a", s1: ["ヴァンパイアキャット操縦", 230, "brave"], s2: ["野生の勘", 210, "wind"] });
 }
 export const KAIDOJIN_NAMES = ["海道ジン", "ジンLBX", "Jin Kaido", "Kaido Jin"];
 export function kaidojinCard(name: string): GeneratedCard {
@@ -62,7 +62,7 @@ export function junichiroCard(name: string): GeneratedCard {
 }
 export const ACHILLES_NAMES = ["アキレス", "Achilles"];
 export function achillesCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "白き騎士LBX", classId: "monster", elementId: "metal", subElementId: "battle", hp: 160, atk: 30, spd: 28, form: "beast", species: "achilles", skin: "#ffe0d0", hair: "#2a2018", primary: "#e8ecf2", secondary: "#ffffff", accent: "#e8ecf2", s1: ["必殺・ライトニングランス", 250, "metal"], s2: ["騎士の剣", 230, "battle"] });
+  return extraFixedCard(name, { epithet: "白き騎士LBX", classId: "monster", elementId: "metal", subElementId: "brave", hp: 160, atk: 30, spd: 28, form: "beast", species: "achilles", skin: "#ffe0d0", hair: "#2a2018", primary: "#e8ecf2", secondary: "#ffffff", accent: "#e8ecf2", s1: ["必殺・ライトニングランス", 250, "metal"], s2: ["騎士の剣", 230, "brave"] });
 }
 export const ODINLBX_NAMES = ["オーディーン", "Odin"];
 export function odinlbxCard(name: string): GeneratedCard {
@@ -78,7 +78,7 @@ export function elysionCard(name: string): GeneratedCard {
 }
 export const MINERVA_NAMES = ["ミネルバ", "Minerva"];
 export function minervaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "紅き格闘LBX", classId: "monster", elementId: "metal", subElementId: "flame", hp: 158, atk: 30, spd: 31, form: "beast", species: "minerva", skin: "#ffe0d0", hair: "#2a2018", primary: "#d92b3a", secondary: "#ffffff", accent: "#d92b3a", s1: ["必殺・烈火拳", 250, "flame"], s2: ["格闘連撃", 230, "battle"] });
+  return extraFixedCard(name, { epithet: "紅き格闘LBX", classId: "monster", elementId: "metal", subElementId: "flame", hp: 158, atk: 30, spd: 31, form: "beast", species: "minerva", skin: "#ffe0d0", hair: "#2a2018", primary: "#d92b3a", secondary: "#ffffff", accent: "#d92b3a", s1: ["必殺・烈火拳", 250, "flame"], s2: ["格闘連撃", 230, "brave"] });
 }
 export const JEANNED_NAMES = ["ジャンヌD", "Jeanne D"];
 export function jeannedCard(name: string): GeneratedCard {
@@ -90,7 +90,7 @@ export function tritonCard(name: string): GeneratedCard {
 }
 export const PERSEUS_NAMES = ["ペルセウス", "Perseus"];
 export function perseusCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "英雄LBX", classId: "monster", elementId: "metal", subElementId: "battle", hp: 161, atk: 31, spd: 29, form: "beast", species: "perseus", skin: "#ffe0d0", hair: "#2a2018", primary: "#7cc7ff", secondary: "#ffffff", accent: "#7cc7ff", s1: ["必殺・英雄斬", 250, "battle"], s2: ["英雄の剣", 230, "metal"] });
+  return extraFixedCard(name, { epithet: "英雄LBX", classId: "monster", elementId: "metal", subElementId: "brave", hp: 161, atk: 31, spd: 29, form: "beast", species: "perseus", skin: "#ffe0d0", hair: "#2a2018", primary: "#7cc7ff", secondary: "#ffffff", accent: "#7cc7ff", s1: ["必殺・英雄斬", 250, "brave"], s2: ["英雄の剣", 230, "metal"] });
 }
 export const ICARUS_NAMES = ["イカロス", "Icarus"];
 export function icarusCard(name: string): GeneratedCard {
@@ -106,5 +106,5 @@ export function emperorlbxCard(name: string): GeneratedCard {
 }
 export const ZENON_NAMES = ["ゼノン", "Zenon"];
 export function zenonCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "最強クラスのLBX", classId: "monster", elementId: "metal", subElementId: "battle", hp: 166, atk: 32, spd: 29, form: "beast", species: "zenon", skin: "#ffe0d0", hair: "#2a2018", primary: "#c0c8d4", secondary: "#ffffff", accent: "#c0c8d4", s1: ["必殺・ゼノンブレイク", 260, "metal"], s2: ["最強の連撃", 240, "battle"] });
+  return extraFixedCard(name, { epithet: "最強クラスのLBX", classId: "monster", elementId: "metal", subElementId: "brave", hp: 166, atk: 32, spd: 29, form: "beast", species: "zenon", skin: "#ffe0d0", hair: "#2a2018", primary: "#c0c8d4", secondary: "#ffffff", accent: "#c0c8d4", s1: ["必殺・ゼノンブレイク", 260, "metal"], s2: ["最強の連撃", 240, "brave"] });
 }

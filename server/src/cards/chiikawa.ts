@@ -21,7 +21,7 @@ export function hachiwareCard(name: string): GeneratedCard {
 }
 export const USAGI_NAMES = ["うさぎ", "Usagi"];
 export function usagiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ハイテンションなうさぎ", classId: "monster", elementId: "flame", subElementId: "battle", hp: 135, atk: 27, spd: 36, form: "beast", species: "usagi", skin: "#f6e3a1", hair: "#f4c92f", primary: "#f6c945", secondary: "#fff6d8", accent: "#e8862a", s1: ["ウラヤハボウズ", 230, "flame"], s2: ["謎の踊り", 190, "battle"] });
+  return extraFixedCard(name, { epithet: "ハイテンションなうさぎ", classId: "monster", elementId: "flame", subElementId: "brave", hp: 135, atk: 27, spd: 36, form: "beast", species: "usagi", skin: "#f6e3a1", hair: "#f4c92f", primary: "#f6c945", secondary: "#fff6d8", accent: "#e8862a", s1: ["ウラヤハボウズ", 230, "flame"], s2: ["謎の踊り", 190, "brave"] });
 }
 export const MOMONGA_NAMES = ["モモンガ", "Momonga"];
 export function momongaCard(name: string): GeneratedCard {
@@ -37,7 +37,7 @@ export function shisaCard(name: string): GeneratedCard {
 }
 export const RAKKO_NAMES = ["ラッコ", "ラッコ先生", "Rakko"];
 export function rakkoCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "憧れの勇者", classId: "monster", elementId: "water", subElementId: "battle", hp: 155, atk: 30, spd: 24, form: "beast", species: "rakko", skin: "#7a5a3a", hair: "#5d4037", primary: "#6d4c41", secondary: "#e8dcc8", accent: "#c0c8d4", s1: ["勇者の剣", 240, "battle"], s2: ["潮騒スラッシュ", 205, "water"] });
+  return extraFixedCard(name, { epithet: "憧れの勇者", classId: "monster", elementId: "water", subElementId: "brave", hp: 155, atk: 30, spd: 24, form: "beast", species: "rakko", skin: "#7a5a3a", hair: "#5d4037", primary: "#6d4c41", secondary: "#e8dcc8", accent: "#c0c8d4", s1: ["勇者の剣", 240, "brave"], s2: ["潮騒スラッシュ", 205, "water"] });
 }
 export const FURUHONYA_NAMES = ["古本屋", "カニちゃん", "Furuhonya"];
 export function furuhonyaCard(name: string): GeneratedCard {

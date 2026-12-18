@@ -149,11 +149,11 @@ export function behemothCard(name: string): GeneratedCard {
   // behemothDefenseMult / megaDefenderStatusReactions).
   // しゃくりあげ gores one foe up close; メテオ
   // drops a meteor on the whole foe side from afar.
-  return extraFixedCard(name, { epithet: "魔界の猛獣", classId: "monster", elementId: "earth", subElementId: "dark", hp: 300, atk: 44, spd: 28, form: "beast", species: "ffbehemoth", skin: "#f2c79b", hair: "#5e2a8a", primary: "#5e2a8a", secondary: "#2a1a3a", accent: "#f4c92f", s1: ["しゃくりあげ", 230, "battle"], d1: "巨大な角で敵1体を近距離から激しく突き上げる。", s2: ["メテオ", 140, "dark"], d2: "巨大な隕石を呼び寄せ、敵全体に遠距離から落とす。", ab: ["強靭な肉体", "ぼうぎょが上がって受けるダメージを20%減らす。また、近距離攻撃を受けたとき、20%の確率で相手をすくみ状態にする。"] });
+  return extraFixedCard(name, { epithet: "魔界の猛獣", classId: "monster", elementId: "earth", subElementId: "dark", hp: 300, atk: 44, spd: 28, form: "beast", species: "ffbehemoth", skin: "#f2c79b", hair: "#5e2a8a", primary: "#5e2a8a", secondary: "#2a1a3a", accent: "#f4c92f", s1: ["しゃくりあげ", 230, "brave"], d1: "巨大な角で敵1体を近距離から激しく突き上げる。", s2: ["メテオ", 140, "dark"], d2: "巨大な隕石を呼び寄せ、敵全体に遠距離から落とす。", ab: ["強靭な肉体", "ぼうぎょが上がって受けるダメージを20%減らす。また、近距離攻撃を受けたとき、20%の確率で相手をすくみ状態にする。"] });
 }
 export const VERGO_NAMES = ["ヴェルゴ", "Vergo"];
 export function vergoCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "鬼竹のヴェルゴ", classId: "hero", elementId: "battle", subElementId: "metal", hp: 175, atk: 32, spd: 26, form: "humanoid", species: "vergo", skin: "#ffe0d0", hair: "#2a2018", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["鬼竹・竹の連撃", 240, "battle"], s2: ["全身武装硬化", 220, "metal"] });
+  return extraFixedCard(name, { epithet: "鬼竹のヴェルゴ", classId: "hero", elementId: "brave", subElementId: "metal", hp: 175, atk: 32, spd: 26, form: "humanoid", species: "vergo", skin: "#ffe0d0", hair: "#2a2018", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["鬼竹・竹の連撃", 240, "brave"], s2: ["全身武装硬化", 220, "metal"] });
 }
 export const FUJITORA_NAMES = ["イッショウ", "藤虎", "Issho", "Fujitora"];
 export function fujitoraCard(name: string): GeneratedCard {

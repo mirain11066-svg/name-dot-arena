@@ -12,7 +12,7 @@ import type { GeneratedCard } from "../card-core";
 // full-card art in sprite.tsx FULL_CARD_ART.
 export const SUGIMOTO_NAMES = ["杉元佐一", "杉元", "不死身の杉元", "Saichi Sugimoto", "Sugimoto"];
 export function sugimotoCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "不死身の男", classId: "hero", elementId: "battle", subElementId: "earth", hp: 180, atk: 33, spd: 26, form: "humanoid", species: "sugimoto", skin: "#f2c79b", hair: "#2a2018", primary: "#3a4a2a", secondary: "#5d5037", accent: "#c0c8d4", s1: ["銃剣突撃", 250, "battle"], s2: ["不死身の反撃", 230, "earth"] });
+  return extraFixedCard(name, { epithet: "不死身の男", classId: "hero", elementId: "brave", subElementId: "earth", hp: 180, atk: 33, spd: 26, form: "humanoid", species: "sugimoto", skin: "#f2c79b", hair: "#2a2018", primary: "#3a4a2a", secondary: "#5d5037", accent: "#c0c8d4", s1: ["銃剣突撃", 250, "brave"], s2: ["不死身の反撃", 230, "earth"] });
 }
 export const ASIRPA_NAMES = ["アシㇼパ", "アシリパ", "Asirpa"];
 export function asirpaCard(name: string): GeneratedCard {
@@ -24,11 +24,11 @@ export function shiraishiCard(name: string): GeneratedCard {
 }
 export const OGATA_NAMES = ["尾形百之助", "尾形", "Hyakunosuke Ogata", "Ogata"];
 export function ogataCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "孤高の狙撃手", classId: "hero", elementId: "battle", subElementId: "dark", hp: 160, atk: 34, spd: 25, form: "humanoid", species: "ogata", skin: "#f2c79b", hair: "#1a1a22", primary: "#3a4a2a", secondary: "#23232e", accent: "#d92b3a", s1: ["狙撃", 260, "battle"], s2: ["山猫の眼", 220, "dark"] });
+  return extraFixedCard(name, { epithet: "孤高の狙撃手", classId: "hero", elementId: "brave", subElementId: "dark", hp: 160, atk: 34, spd: 25, form: "humanoid", species: "ogata", skin: "#f2c79b", hair: "#1a1a22", primary: "#3a4a2a", secondary: "#23232e", accent: "#d92b3a", s1: ["狙撃", 260, "brave"], s2: ["山猫の眼", 220, "dark"] });
 }
 export const HIJIKATA_NAMES = ["土方歳三", "土方", "鬼の副長", "Toshizo Hijikata", "Hijikata"];
 export function hijikataCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "鬼の副長", classId: "swordsman", elementId: "battle", subElementId: "ice", hp: 170, atk: 35, spd: 28, form: "humanoid", species: "hijikata", skin: "#e8b48c", hair: "#c8ccd8", primary: "#1a1a22", secondary: "#23232e", accent: "#7cc7ff", s1: ["和泉守兼定", 270, "battle"], s2: ["新選組の意地", 240, "ice"] });
+  return extraFixedCard(name, { epithet: "鬼の副長", classId: "swordsman", elementId: "brave", subElementId: "ice", hp: 170, atk: 35, spd: 28, form: "humanoid", species: "hijikata", skin: "#e8b48c", hair: "#c8ccd8", primary: "#1a1a22", secondary: "#23232e", accent: "#7cc7ff", s1: ["和泉守兼定", 270, "brave"], s2: ["新選組の意地", 240, "ice"] });
 }
 export const TSURUMI_NAMES = ["鶴見中尉", "鶴見", "鶴見篤四郎", "Tokushiro Tsurumi", "Tsurumi"];
 export function tsurumiCard(name: string): GeneratedCard {
@@ -36,9 +36,9 @@ export function tsurumiCard(name: string): GeneratedCard {
 }
 export const TANIGAKI_NAMES = ["谷垣源次郎", "谷垣", "Genjiro Tanigaki", "Tanigaki"];
 export function tanigakiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "マタギの巨漢", classId: "hero", elementId: "earth", subElementId: "battle", hp: 185, atk: 32, spd: 20, form: "humanoid", species: "tanigaki", skin: "#e8b48c", hair: "#2a2018", primary: "#3a4a2a", secondary: "#5d5037", accent: "#f4c92f", s1: ["マタギの一撃", 245, "earth"], s2: ["熊撃ちライフル", 235, "battle"] });
+  return extraFixedCard(name, { epithet: "マタギの巨漢", classId: "hero", elementId: "earth", subElementId: "brave", hp: 185, atk: 32, spd: 20, form: "humanoid", species: "tanigaki", skin: "#e8b48c", hair: "#2a2018", primary: "#3a4a2a", secondary: "#5d5037", accent: "#f4c92f", s1: ["マタギの一撃", 245, "earth"], s2: ["熊撃ちライフル", 235, "brave"] });
 }
 export const TSUKISHIMA_NAMES = ["月島軍曹", "月島", "Hajime Tsukishima", "Tsukishima"];
 export function tsukishimaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "無表情な軍曹", classId: "hero", elementId: "normal", subElementId: "battle", hp: 155, atk: 28, spd: 24, form: "humanoid", species: "tsukishima", skin: "#f2c79b", hair: "#1a1a22", primary: "#3a4a2a", secondary: "#23232e", accent: "#c0c8d4", s1: ["軍曹の鉄拳", 225, "battle"], s2: ["ロシア語通訳", 180, "normal"] });
+  return extraFixedCard(name, { epithet: "無表情な軍曹", classId: "hero", elementId: "normal", subElementId: "brave", hp: 155, atk: 28, spd: 24, form: "humanoid", species: "tsukishima", skin: "#f2c79b", hair: "#1a1a22", primary: "#3a4a2a", secondary: "#23232e", accent: "#c0c8d4", s1: ["軍曹の鉄拳", 225, "brave"], s2: ["ロシア語通訳", 180, "normal"] });
 }

@@ -9,11 +9,11 @@ import type { GeneratedCard } from "../card-core";
 // バッチ152: 俺だけレベルアップな件先頭20枚(リュー・ジガン=劉志剛は同一人物のため統合しタンクまで繰り上げ)。新ギミック「影の軍団の絆」(俺レベ同士+7%/体、battle.tsx sl152Mult)。ベル・雫・アダム・トーマス・カナ・隼人は作品選択候補。四葉元造の絵pending生成・登録済み。
 export const B152_0_NAMES = ["水篠旬", "みずしのしゅん", "ミズシノシュン", "旬", "しゅん", "ソン・ジヌ", "そん・じぬ", "ソンジヌ", "Sung Jinwoo", "Shun Mizushino"];
 export function b152_0Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "人類最弱兵器から影の君主へ", classId: "assassin", elementId: "dark", subElementId: "battle", hp: 282, atk: 48, spd: 48, form: "humanoid", species: "slshun", skin: "#ffe3d0", hair: "#1a1a22", primary: "#1a1a22", secondary: "#5a2a7a", accent: "#b07cff", s1: ["影の君主の短剣", 298, "dark"], d1: "影をまとう短剣で敵1体を近距離から斬る。20%の確率で相手を毒状態にする。クールタイム1。", s2: ["影の軍団・起きよ", 168, "battle"], d2: "影の軍団を呼び出して敵全体を遠距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["レベルアップ", "ダメージを受けるたびに、与えるダメージが1.03倍ずつ上がる。影の軍団の絆：自分以外の俺だけレベルアップな件の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "人類最弱兵器から影の君主へ", classId: "assassin", elementId: "dark", subElementId: "brave", hp: 282, atk: 48, spd: 48, form: "humanoid", species: "slshun", skin: "#ffe3d0", hair: "#1a1a22", primary: "#1a1a22", secondary: "#5a2a7a", accent: "#b07cff", s1: ["影の君主の短剣", 298, "dark"], d1: "影をまとう短剣で敵1体を近距離から斬る。20%の確率で相手を毒状態にする。クールタイム1。", s2: ["影の軍団・起きよ", 168, "brave"], d2: "影の軍団を呼び出して敵全体を遠距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["レベルアップ", "ダメージを受けるたびに、与えるダメージが1.03倍ずつ上がる。影の軍団の絆：自分以外の俺だけレベルアップな件の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B152_1_NAMES = ["向坂雫", "こうさかしずく", "コウサカシズク", "雫", "しずく", "シズク", "Cha Hae-In", "Shizuku Kousaka"];
 export function b152_1Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "舞姫と呼ばれるS級剣士", classId: "fighter", elementId: "light", subElementId: "battle", hp: 268, atk: 47, spd: 49, form: "humanoid", species: "slshizuku", skin: "#ffe3d0", hair: "#f2d06b", primary: "#d92b3a", secondary: "#ffffff", accent: "#f4c92f", s1: ["舞姫の剣舞", 296, "light"], d1: "舞うような剣技で敵1体を近距離から斬る。20%の確率で相手を毒状態にする。", s2: ["雫の閃光剣", 166, "battle"], d2: "閃光の剣圧で敵全体を遠距離から打つ。20%の確率で相手を幻状態にする。", ab: ["匂いを嗅ぎ分ける鼻", "攻撃を回避されると、こうげきが3段階上がる。影の軍団の絆：自分以外の俺だけレベルアップな件の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "舞姫と呼ばれるS級剣士", classId: "fighter", elementId: "light", subElementId: "brave", hp: 268, atk: 47, spd: 49, form: "humanoid", species: "slshizuku", skin: "#ffe3d0", hair: "#f2d06b", primary: "#d92b3a", secondary: "#ffffff", accent: "#f4c92f", s1: ["舞姫の剣舞", 296, "light"], d1: "舞うような剣技で敵1体を近距離から斬る。20%の確率で相手を毒状態にする。", s2: ["雫の閃光剣", 166, "brave"], d2: "閃光の剣圧で敵全体を遠距離から打つ。20%の確率で相手を幻状態にする。", ab: ["匂いを嗅ぎ分ける鼻", "攻撃を回避されると、こうげきが3段階上がる。影の軍団の絆：自分以外の俺だけレベルアップな件の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B152_2_NAMES = ["諸菱賢太", "もろびしけんた", "モロビシケンタ", "賢太", "けんた", "Yoo Jinho", "Kenta Morobishi"];
 export function b152_2Card(name: string): GeneratedCard {
@@ -25,7 +25,7 @@ export function b152_3Card(name: string): GeneratedCard {
 }
 export const B152_4_NAMES = ["白川大虎", "しらかわたいが", "シラカワタイガ", "大虎", "たいが", "タイガ", "Baek Yoonho", "Taiga Shirakawa"];
 export function b152_4Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "白虎ギルドの獣化ハンター", classId: "fighter", elementId: "battle", subElementId: "wind", hp: 278, atk: 47, spd: 45, form: "humanoid", species: "sltaiga", skin: "#ffe3d0", hair: "#ffffff", primary: "#ffffff", secondary: "#1a1a22", accent: "#7cc7ff", s1: ["白虎の爪撃", 296, "battle"], d1: "獣化した爪で敵1体を近距離から斬る。20%の確率で相手を毒状態にする。", s2: ["大虎の咆哮", 164, "wind"], d2: "虎の咆哮で敵全体を遠距離から打つ。20%の確率で相手をすくみ状態にする。", ab: ["獣化", "状態異常の間、与えるダメージが1.5倍になる。影の軍団の絆：自分以外の俺だけレベルアップな件の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "白虎ギルドの獣化ハンター", classId: "fighter", elementId: "brave", subElementId: "wind", hp: 278, atk: 47, spd: 45, form: "humanoid", species: "sltaiga", skin: "#ffe3d0", hair: "#ffffff", primary: "#ffffff", secondary: "#1a1a22", accent: "#7cc7ff", s1: ["白虎の爪撃", 296, "brave"], d1: "獣化した爪で敵1体を近距離から斬る。20%の確率で相手を毒状態にする。", s2: ["大虎の咆哮", 164, "wind"], d2: "虎の咆哮で敵全体を遠距離から打つ。20%の確率で相手をすくみ状態にする。", ab: ["獣化", "状態異常の間、与えるダメージが1.5倍になる。影の軍団の絆：自分以外の俺だけレベルアップな件の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B152_5_NAMES = ["後藤清臣", "ごとうきよおみ", "ゴトウキヨオミ", "清臣", "きよおみ", "Go Gunhee", "Kiyoomi Goto"];
 export function b152_5Card(name: string): GeneratedCard {
@@ -53,7 +53,7 @@ export function b152_10Card(name: string): GeneratedCard {
 }
 export const B152_11_NAMES = ["右京将人", "うきょうまさと", "ウキョウマサト", "将人", "まさと", "Hwang Dongsoo", "Masato Ukyo"];
 export function b152_11Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "復讐に燃えるS級ハンター", classId: "fighter", elementId: "battle", subElementId: "thunder", hp: 276, atk: 47, spd: 46, form: "humanoid", species: "slmasato", skin: "#ffe3d0", hair: "#1a1a22", primary: "#1a1a22", secondary: "#7cc7ff", accent: "#d92b3a", s1: ["将人の拳撃", 296, "battle"], d1: "魔力をまとう拳で敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。クールタイム1。", s2: ["右京の怒号", 166, "thunder"], d2: "怒号の衝撃波で敵全体を遠距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["兄への復讐心", "HPが半分以下の間、与えるダメージが12%上がる。影の軍団の絆：自分以外の俺だけレベルアップな件の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "復讐に燃えるS級ハンター", classId: "fighter", elementId: "brave", subElementId: "thunder", hp: 276, atk: 47, spd: 46, form: "humanoid", species: "slmasato", skin: "#ffe3d0", hair: "#1a1a22", primary: "#1a1a22", secondary: "#7cc7ff", accent: "#d92b3a", s1: ["将人の拳撃", 296, "brave"], d1: "魔力をまとう拳で敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。クールタイム1。", s2: ["右京の怒号", 166, "thunder"], d2: "怒号の衝撃波で敵全体を遠距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["兄への復讐心", "HPが半分以下の間、与えるダメージが12%上がる。影の軍団の絆：自分以外の俺だけレベルアップな件の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B152_12_NAMES = ["アダム・ホワイト", "あだむ・ほわいと", "アダムホワイト", "あだむほわいと", "アダム", "あだむ", "Adam White"];
 export function b152_12Card(name: string): GeneratedCard {
@@ -65,7 +65,7 @@ export function b152_13Card(name: string): GeneratedCard {
 }
 export const B152_14_NAMES = ["劉志剛", "リュー・ジガン", "りゅー・じがん", "リュージガン", "りゅーじがん", "ジガン", "じがん", "Liu Zhigang"];
 export function b152_14Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "中国の国家権力級ハンター", classId: "fighter", elementId: "flame", subElementId: "battle", hp: 278, atk: 47, spd: 47, form: "humanoid", species: "slliuzhigang", skin: "#ffe3d0", hair: "#1a1a22", primary: "#d92b3a", secondary: "#f4c92f", accent: "#ffffff", s1: ["劉志剛の龍拳", 296, "flame"], d1: "龍の炎をまとう拳で敵1体を近距離から打つ。20%の確率で相手をやけど状態にする。", s2: ["ジガンの龍嵐", 166, "battle"], d2: "龍の嵐で敵全体を遠距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["七つ星ハンター", "攻撃を回避されると、こうげきが3段階上がる。影の軍団の絆：自分以外の俺だけレベルアップな件の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "中国の国家権力級ハンター", classId: "fighter", elementId: "flame", subElementId: "brave", hp: 278, atk: 47, spd: 47, form: "humanoid", species: "slliuzhigang", skin: "#ffe3d0", hair: "#1a1a22", primary: "#d92b3a", secondary: "#f4c92f", accent: "#ffffff", s1: ["劉志剛の龍拳", 296, "flame"], d1: "龍の炎をまとう拳で敵1体を近距離から打つ。20%の確率で相手をやけど状態にする。", s2: ["ジガンの龍嵐", 166, "brave"], d2: "龍の嵐で敵全体を遠距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["七つ星ハンター", "攻撃を回避されると、こうげきが3段階上がる。影の軍団の絆：自分以外の俺だけレベルアップな件の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B152_15_NAMES = ["クリストファー・リード", "くりすとふぁー・りーど", "クリストファーリード", "くりすとふぁーりーど", "クリストファー", "くりすとふぁー", "Christopher Reed"];
 export function b152_15Card(name: string): GeneratedCard {

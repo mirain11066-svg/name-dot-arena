@@ -13,7 +13,7 @@ export function b156_0Card(name: string): GeneratedCard {
 }
 export const B156_1_NAMES = ["蟇郡苛", "がまごおりいら", "蟇郡", "がまごおり", "苛", "いら", "Ira Gamagoori"];
 export function b156_1Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "風紀部委員長", classId: "fighter", elementId: "battle", subElementId: "metal", hp: 278, atk: 47, spd: 40, form: "humanoid", species: "klkira", skin: "#ffe3d0", hair: "#f2d06b", primary: "#ffffff", secondary: "#d92b3a", accent: "#c8ccd8", s1: ["縛の装", 296, "battle"], d1: "縛の装の鞭で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。この攻撃で敵カードを倒すと、こうげきが2段階アップし、すばやさも1段階アップする。", s2: ["風紀の怒号", 168, "metal"], d2: "風紀の怒号で敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["絶対の忠誠", "敵カードが全て健在の間、与ダメが30%アップする。生命戦維の絆：自分以外のキルラキルの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "風紀部委員長", classId: "fighter", elementId: "brave", subElementId: "metal", hp: 278, atk: 47, spd: 40, form: "humanoid", species: "klkira", skin: "#ffe3d0", hair: "#f2d06b", primary: "#ffffff", secondary: "#d92b3a", accent: "#c8ccd8", s1: ["縛の装", 296, "brave"], d1: "縛の装の鞭で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。この攻撃で敵カードを倒すと、こうげきが2段階アップし、すばやさも1段階アップする。", s2: ["風紀の怒号", 168, "metal"], d2: "風紀の怒号で敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["絶対の忠誠", "敵カードが全て健在の間、与ダメが30%アップする。生命戦維の絆：自分以外のキルラキルの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B156_2_NAMES = ["蛇崩乃音", "じゃくずれののん", "蛇崩", "じゃくずれ", "乃音", "ののん", "Nonon Jakuzure"];
 export function b156_2Card(name: string): GeneratedCard {
@@ -65,7 +65,7 @@ export function b156_13Card(name: string): GeneratedCard {
 }
 export const B156_14_NAMES = ["須藤健", "すどうけん", "須藤", "すどう", "健（ようこそ実力至上主義の教室へ）", "けん", "Ken Sudo"];
 export function b156_14Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "バスケ部の不良", classId: "fighter", elementId: "flame", subElementId: "battle", hp: 274, atk: 48, spd: 47, form: "humanoid", species: "yjsken", skin: "#ffe3d0", hair: "#d92b3a", primary: "#a51f2d", secondary: "#ffffff", accent: "#e8862a", s1: ["ダンクシュート", 296, "battle"], d1: "豪快なダンクで敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。", s2: ["バスケ部の咆哮", 166, "flame"], d2: "咆哮の熱で敵全体を近距離から打つ。20%の確率で相手をやけど状態にする。", ab: ["身体能力トップクラス", "3ターン目まで、わざの威力が半減する。3ターン目からわざの威力が1.5倍になる。実力至上主義の絆：自分以外のようこそ実力至上主義の教室への味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "バスケ部の不良", classId: "fighter", elementId: "flame", subElementId: "brave", hp: 274, atk: 48, spd: 47, form: "humanoid", species: "yjsken", skin: "#ffe3d0", hair: "#d92b3a", primary: "#a51f2d", secondary: "#ffffff", accent: "#e8862a", s1: ["ダンクシュート", 296, "brave"], d1: "豪快なダンクで敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。", s2: ["バスケ部の咆哮", 166, "flame"], d2: "咆哮の熱で敵全体を近距離から打つ。20%の確率で相手をやけど状態にする。", ab: ["身体能力トップクラス", "3ターン目まで、わざの威力が半減する。3ターン目からわざの威力が1.5倍になる。実力至上主義の絆：自分以外のようこそ実力至上主義の教室への味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B156_15_NAMES = ["池寛治", "いけかんじ", "池", "いけ", "寛治", "かんじ", "Kanji Ike"];
 export function b156_15Card(name: string): GeneratedCard {

@@ -9,7 +9,7 @@ import type { GeneratedCard } from "../card-core";
 // バッチ168: すずめの戸締まり残り7枚(岡部稔〜ミキ、鈴芽・草太・環・芹澤・千果・ダイジン・サダイジンは追加済みのため無視)+終末のワルキューレ13枚(ブリュンヒルデ〜釈迦)。新ギミック「戸締まりの絆」「神器錬成の絆」(同作品同士+7%/体)。アダム（終末のワルキューレ）のみ絵未生成pending。pending絵キングコング・シン・ゴジラ生成登録、ゴジラウルティマは生成できずpending継続。
 export const B168_0_NAMES = ["岡部稔", "おかべみのる", "オカベミノル", "岡部", "MinoruOkabe"];
 export function b168_0Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "漁協の頼れる男", classId: "hero", elementId: "water", subElementId: "normal", hp: 252, atk: 42, spd: 38, form: "humanoid", species: "skokabe", skin: "#ffe3d0", hair: "#2a2a3a", primary: "#2a4d6b", secondary: "#1a2f45", accent: "#f2c94c", s1: ["漁協の連絡網", 150, "water"], d1: "連絡網の声で敵全体を遠距離から打つ。20%の確率で相手を封印状態にする。", s2: ["港の見回り", 258, "battle"], d2: "港を見回る足取りで敵1体を近距離から打つ。", ab: ["港を守る男", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。戸締まりの絆：自分以外のすずめの戸締まりの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "漁協の頼れる男", classId: "hero", elementId: "water", subElementId: "normal", hp: 252, atk: 42, spd: 38, form: "humanoid", species: "skokabe", skin: "#ffe3d0", hair: "#2a2a3a", primary: "#2a4d6b", secondary: "#1a2f45", accent: "#f2c94c", s1: ["漁協の連絡網", 150, "water"], d1: "連絡網の声で敵全体を遠距離から打つ。20%の確率で相手を封印状態にする。", s2: ["港の見回り", 258, "brave"], d2: "港を見回る足取りで敵1体を近距離から打つ。", ab: ["港を守る男", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。戸締まりの絆：自分以外のすずめの戸締まりの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B168_1_NAMES = ["宗像羊朗", "むなかたひつろう", "ムナカタヒツロウ", "羊朗", "HitsurouMunakata"];
 export function b168_1Card(name: string): GeneratedCard {
@@ -37,7 +37,7 @@ export function b168_6Card(name: string): GeneratedCard {
 }
 export const B168_7_NAMES = ["ブリュンヒルデ（終末のワルキューレ）", "ブリュンヒルデ", "ぶりゅんひるで", "BrunhildeValkyrie"];
 export function b168_7Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ワルキューレ13姉妹の長女", classId: "knight", elementId: "holy", subElementId: "battle", hp: 262, atk: 46, spd: 44, form: "humanoid", species: "wkbrunhilde", skin: "#ffe9ec", hair: "#1f2a4a", primary: "#f2f2f8", secondary: "#2a3a6b", accent: "#f4c92f", s1: ["ヴァルキリーの剣", 284, "battle"], d1: "神器の剣で敵1体を近距離から斬る。", s2: ["人類存亡の祈り", 150, "holy"], d2: "祈りの光で味方全体のHPを150回復する。クールタイム1。", ab: ["長女の覚悟", "敵カードが全て健在の間、与ダメが30%アップする。神器錬成の絆：自分以外の終末のワルキューレの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "ワルキューレ13姉妹の長女", classId: "knight", elementId: "holy", subElementId: "brave", hp: 262, atk: 46, spd: 44, form: "humanoid", species: "wkbrunhilde", skin: "#ffe9ec", hair: "#1f2a4a", primary: "#f2f2f8", secondary: "#2a3a6b", accent: "#f4c92f", s1: ["ヴァルキリーの剣", 284, "brave"], d1: "神器の剣で敵1体を近距離から斬る。", s2: ["人類存亡の祈り", 150, "holy"], d2: "祈りの光で味方全体のHPを150回復する。クールタイム1。", ab: ["長女の覚悟", "敵カードが全て健在の間、与ダメが30%アップする。神器錬成の絆：自分以外の終末のワルキューレの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B168_8_NAMES = ["ゲル（終末のワルキューレ）", "ゲル", "げる", "GollValkyrie"];
 export function b168_8Card(name: string): GeneratedCard {
@@ -45,11 +45,11 @@ export function b168_8Card(name: string): GeneratedCard {
 }
 export const B168_9_NAMES = ["呂布奉先", "りょふほうせん", "リョフホウセン", "呂布", "LuBu"];
 export function b168_9Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "三国最強の武将", classId: "fighter", elementId: "battle", subElementId: "dark", hp: 270, atk: 48, spd: 42, form: "humanoid", species: "wkryofu", skin: "#f2c8a0", hair: "#1a1a22", primary: "#2a3a6b", secondary: "#141c33", accent: "#d43a2a", s1: ["天喰", 294, "battle"], d1: "方天画戟の渾身の一撃で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。", s2: ["方天画戟の薙ぎ払い", 164, "dark"], d2: "方天画戟を薙ぎ払い敵全体を近距離から打つ。", ab: ["飛将", "恐怖状態の間、全能力が3段階アップする。神器錬成の絆：自分以外の終末のワルキューレの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "三国最強の武将", classId: "fighter", elementId: "brave", subElementId: "dark", hp: 270, atk: 48, spd: 42, form: "humanoid", species: "wkryofu", skin: "#f2c8a0", hair: "#1a1a22", primary: "#2a3a6b", secondary: "#141c33", accent: "#d43a2a", s1: ["天喰", 294, "brave"], d1: "方天画戟の渾身の一撃で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。", s2: ["方天画戟の薙ぎ払い", 164, "dark"], d2: "方天画戟を薙ぎ払い敵全体を近距離から打つ。", ab: ["飛将", "恐怖状態の間、全能力が3段階アップする。神器錬成の絆：自分以外の終末のワルキューレの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B168_10_NAMES = ["トール（終末のワルキューレ）", "トール", "とーる", "ThorValkyrie"];
 export function b168_10Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "北欧最強の雷神", classId: "fighter", elementId: "thunder", subElementId: "battle", hp: 268, atk: 48, spd: 40, form: "humanoid", species: "wkthor", skin: "#ffe3d0", hair: "#d43a1f", primary: "#f2f2f2", secondary: "#8a5a3a", accent: "#ffd76b", s1: ["ゲイルロード", 296, "thunder"], d1: "ミョルニルを投げ敵1体を遠距離から打つ。20%の確率で相手を麻痺状態にする。クールタイム1。", s2: ["ミョルニルの衝撃", 166, "battle"], d2: "巨大な鎚の衝撃で敵全体を近距離から打つ。", ab: ["雷神の加護", "変身後・合体後・メガシンカした相手へのダメージが2倍になる。神器錬成の絆：自分以外の終末のワルキューレの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "北欧最強の雷神", classId: "fighter", elementId: "thunder", subElementId: "brave", hp: 268, atk: 48, spd: 40, form: "humanoid", species: "wkthor", skin: "#ffe3d0", hair: "#d43a1f", primary: "#f2f2f2", secondary: "#8a5a3a", accent: "#ffd76b", s1: ["ゲイルロード", 296, "thunder"], d1: "ミョルニルを投げ敵1体を遠距離から打つ。20%の確率で相手を麻痺状態にする。クールタイム1。", s2: ["ミョルニルの衝撃", 166, "brave"], d2: "巨大な鎚の衝撃で敵全体を近距離から打つ。", ab: ["雷神の加護", "変身後・合体後・メガシンカした相手へのダメージが2倍になる。神器錬成の絆：自分以外の終末のワルキューレの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B168_11_NAMES = ["アダム（終末のワルキューレ）", "アダム", "あだむ", "AdamValkyrie"];
 export function b168_11Card(name: string): GeneratedCard {
@@ -61,7 +61,7 @@ export function b168_12Card(name: string): GeneratedCard {
 }
 export const B168_13_NAMES = ["佐々木小次郎（終末のワルキューレ）", "佐々木小次郎", "ささきこじろう", "小次郎", "こじろう", "KojiroValkyrie"];
 export function b168_13Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "史上最強の敗者", classId: "swordsman", elementId: "battle", subElementId: "wind", hp: 258, atk: 46, spd: 44, form: "humanoid", species: "wkkojiro", skin: "#f2d8c8", hair: "#c8c8c8", primary: "#2a4a34", secondary: "#16281c", accent: "#a8e063", s1: ["燕返し", 286, "battle"], d1: "燕返しの太刀で敵1体を近距離から斬る。", s2: ["千手無双", 158, "wind"], d2: "無数の太刀筋で敵全体を近距離から斬る。", ab: ["敗者の美学", "敵カードによって能力を低下させられると、そのカードに100ダメージを与える。神器錬成の絆：自分以外の終末のワルキューレの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "史上最強の敗者", classId: "swordsman", elementId: "brave", subElementId: "wind", hp: 258, atk: 46, spd: 44, form: "humanoid", species: "wkkojiro", skin: "#f2d8c8", hair: "#c8c8c8", primary: "#2a4a34", secondary: "#16281c", accent: "#a8e063", s1: ["燕返し", 286, "brave"], d1: "燕返しの太刀で敵1体を近距離から斬る。", s2: ["千手無双", 158, "wind"], d2: "無数の太刀筋で敵全体を近距離から斬る。", ab: ["敗者の美学", "敵カードによって能力を低下させられると、そのカードに100ダメージを与える。神器錬成の絆：自分以外の終末のワルキューレの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B168_14_NAMES = ["ポセイドン（終末のワルキューレ）", "ポセイドン", "ぽせいどん", "PoseidonValkyrie"];
 export function b168_14Card(name: string): GeneratedCard {
@@ -77,7 +77,7 @@ export function b168_16Card(name: string): GeneratedCard {
 }
 export const B168_17_NAMES = ["雷電為右衛門", "らいでんためえもん", "ライデンタメエモン", "雷電", "RaidenTameemon"];
 export function b168_17Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "無類力士", classId: "fighter", elementId: "battle", subElementId: "earth", hp: 270, atk: 48, spd: 36, form: "humanoid", species: "wkraiden", skin: "#f2c8a0", hair: "#1a1a22", primary: "#8a2a2a", secondary: "#4a1414", accent: "#f2c94c", s1: ["百閉", 292, "battle"], d1: "百の関節を閉じる掌打で敵1体を近距離から打つ。20%の確率で相手を封印状態にする。クールタイム1。", s2: ["巨体の圧", 164, "earth"], d2: "巨体の圧力で敵全体を近距離から打つ。", ab: ["無類の筋肉", "攻撃で相手の能力を1段階ダウンさせるたび、自分のこうげきが1段階アップする。神器錬成の絆：自分以外の終末のワルキューレの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "無類力士", classId: "fighter", elementId: "brave", subElementId: "earth", hp: 270, atk: 48, spd: 36, form: "humanoid", species: "wkraiden", skin: "#f2c8a0", hair: "#1a1a22", primary: "#8a2a2a", secondary: "#4a1414", accent: "#f2c94c", s1: ["百閉", 292, "brave"], d1: "百の関節を閉じる掌打で敵1体を近距離から打つ。20%の確率で相手を封印状態にする。クールタイム1。", s2: ["巨体の圧", 164, "earth"], d2: "巨体の圧力で敵全体を近距離から打つ。", ab: ["無類の筋肉", "攻撃で相手の能力を1段階ダウンさせるたび、自分のこうげきが1段階アップする。神器錬成の絆：自分以外の終末のワルキューレの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B168_18_NAMES = ["シヴァ（終末のワルキューレ）", "シヴァ", "しば", "ShivaValkyrie"];
 export function b168_18Card(name: string): GeneratedCard {

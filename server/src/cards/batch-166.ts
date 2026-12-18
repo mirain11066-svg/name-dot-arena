@@ -25,7 +25,7 @@ export function b166_3Card(name: string): GeneratedCard {
 }
 export const B166_4_NAMES = ["相沢周市", "あいざわしゅういち", "アイザワシュウイチ", "相沢", "ShuichiAizawa"];
 export function b166_4Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "疑い深い捜査員", classId: "mage", elementId: "psycho", subElementId: "battle", hp: 250, atk: 43, spd: 40, form: "humanoid", species: "dnaizawa", skin: "#ffe3d0", hair: "#111118", primary: "#2a2a3a", secondary: "#1f2430", accent: "#7cc7ff", s1: ["相沢の洞察", 260, "psycho"], d1: "鋭い洞察で敵1体を遠距離から打つ。20%の確率で相手を混乱状態にする。", s2: ["監視の目", 154, "battle"], d2: "監視の目で敵全体を遠距離から打つ。20%の確率で相手を封印状態にする。クールタイム1。", ab: ["真実を見抜く者", "敵カードによって能力を低下させられると、そのカードに100ダメージを与える。死神の眼の絆：自分以外のDEATH NOTEの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "疑い深い捜査員", classId: "mage", elementId: "psycho", subElementId: "brave", hp: 250, atk: 43, spd: 40, form: "humanoid", species: "dnaizawa", skin: "#ffe3d0", hair: "#111118", primary: "#2a2a3a", secondary: "#1f2430", accent: "#7cc7ff", s1: ["相沢の洞察", 260, "psycho"], d1: "鋭い洞察で敵1体を遠距離から打つ。20%の確率で相手を混乱状態にする。", s2: ["監視の目", 154, "brave"], d2: "監視の目で敵全体を遠距離から打つ。20%の確率で相手を封印状態にする。クールタイム1。", ab: ["真実を見抜く者", "敵カードによって能力を低下させられると、そのカードに100ダメージを与える。死神の眼の絆：自分以外のDEATH NOTEの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B166_5_NAMES = ["模木完造", "もぎかんぞう", "モギカンゾウ", "模木", "KanzoMogi"];
 export function b166_5Card(name: string): GeneratedCard {
@@ -33,7 +33,7 @@ export function b166_5Card(name: string): GeneratedCard {
 }
 export const B166_6_NAMES = ["宇生田広数", "うきたひろかず", "ウキタヒロカズ", "宇生田", "HirokazuUkita"];
 export function b166_6Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "若手捜査員", classId: "fighter", elementId: "wind", subElementId: "battle", hp: 242, atk: 42, spd: 44, form: "humanoid", species: "dnukita", skin: "#ffe3d0", hair: "#1a1a22", primary: "#2a3a5a", secondary: "#1f2430", accent: "#3a9e4f", s1: ["宇生田の尾行", 256, "wind"], d1: "尾行の動きで敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["警察無線の連携", 150, "battle"], d2: "警察無線の連携で敵全体を遠距離から打つ。", ab: ["若手捜査員", "攻撃で相手の能力を1段階ダウンさせるたび、自分のこうげきが1段階アップする。死神の眼の絆：自分以外のDEATH NOTEの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "若手捜査員", classId: "fighter", elementId: "wind", subElementId: "brave", hp: 242, atk: 42, spd: 44, form: "humanoid", species: "dnukita", skin: "#ffe3d0", hair: "#1a1a22", primary: "#2a3a5a", secondary: "#1f2430", accent: "#3a9e4f", s1: ["宇生田の尾行", 256, "wind"], d1: "尾行の動きで敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["警察無線の連携", 150, "brave"], d2: "警察無線の連携で敵全体を遠距離から打つ。", ab: ["若手捜査員", "攻撃で相手の能力を1段階ダウンさせるたび、自分のこうげきが1段階アップする。死神の眼の絆：自分以外のDEATH NOTEの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B166_7_NAMES = ["魅上照", "みかみてる", "ミカミテル", "魅上", "TeruMikami"];
 export function b166_7Card(name: string): GeneratedCard {
@@ -49,11 +49,11 @@ export function b166_9Card(name: string): GeneratedCard {
 }
 export const B166_10_NAMES = ["南空ナオミ", "みそらなおみ", "ミソラナオミ", "ナオミ", "NaomiMisora"];
 export function b166_10Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "執念の元FBI", classId: "fighter", elementId: "battle", subElementId: "dark", hp: 248, atk: 44, spd: 45, form: "humanoid", species: "dnnaomi", skin: "#ffe3d0", hair: "#111118", primary: "#111118", secondary: "#2a2a3a", accent: "#7cc7ff", s1: ["元FBIの格闘術", 268, "battle"], d1: "格闘術で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。状態異常の相手への威力が1.5倍になる。", s2: ["執念の追跡", 154, "dark"], d2: "執念の追跡で敵全体を遠距離から打つ。", ab: ["婚約者の仇", "敵カードが全て健在の間、与ダメが30%アップする。死神の眼の絆：自分以外のDEATH NOTEの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "執念の元FBI", classId: "fighter", elementId: "brave", subElementId: "dark", hp: 248, atk: 44, spd: 45, form: "humanoid", species: "dnnaomi", skin: "#ffe3d0", hair: "#111118", primary: "#111118", secondary: "#2a2a3a", accent: "#7cc7ff", s1: ["元FBIの格闘術", 268, "brave"], d1: "格闘術で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。状態異常の相手への威力が1.5倍になる。", s2: ["執念の追跡", 154, "dark"], d2: "執念の追跡で敵全体を遠距離から打つ。", ab: ["婚約者の仇", "敵カードが全て健在の間、与ダメが30%アップする。死神の眼の絆：自分以外のDEATH NOTEの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B166_11_NAMES = ["レイ・ペンバー", "れいぺんばー", "レイペンバー", "RayePenber"];
 export function b166_11Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "正義感の強いFBI捜査官", classId: "fighter", elementId: "battle", subElementId: "light", hp: 246, atk: 43, spd: 42, form: "humanoid", species: "dnraye", skin: "#ffe3d0", hair: "#1a1a22", primary: "#4a3a2a", secondary: "#2a2a3a", accent: "#f2c94c", s1: ["FBIの尾行", 260, "battle"], d1: "尾行の動きで敵1体を近距離から打つ。20%の確率で相手を封印状態にする。", s2: ["捜査官の銃撃", 152, "light"], d2: "銃撃で敵全体を遠距離から打つ。", ab: ["正義感の強い捜査官", "自分以外の味方の能力が1段階アップしているごとに、ぼうぎょが上がって受けるダメージが3%減る。死神の眼の絆：自分以外のDEATH NOTEの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "正義感の強いFBI捜査官", classId: "fighter", elementId: "brave", subElementId: "light", hp: 246, atk: 43, spd: 42, form: "humanoid", species: "dnraye", skin: "#ffe3d0", hair: "#1a1a22", primary: "#4a3a2a", secondary: "#2a2a3a", accent: "#f2c94c", s1: ["FBIの尾行", 260, "brave"], d1: "尾行の動きで敵1体を近距離から打つ。20%の確率で相手を封印状態にする。", s2: ["捜査官の銃撃", 152, "light"], d2: "銃撃で敵全体を遠距離から打つ。", ab: ["正義感の強い捜査官", "自分以外の味方の能力が1段階アップしているごとに、ぼうぎょが上がって受けるダメージが3%減る。死神の眼の絆：自分以外のDEATH NOTEの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B166_12_NAMES = ["シドウ", "しどう", "シドウ", "Sidoh"];
 export function b166_12Card(name: string): GeneratedCard {
@@ -81,11 +81,11 @@ export function b166_17Card(name: string): GeneratedCard {
 }
 export const B166_18_NAMES = ["ラドン", "らどん", "ラドン", "Rodan"];
 export function b166_18Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "空の王者", classId: "monster", elementId: "wind", subElementId: "battle", hp: 250, atk: 44, spd: 48, form: "bird", species: "gzradon", skin: "#8a5a3a", hair: "#6b4a2a", primary: "#8a5a3a", secondary: "#5a3a1a", accent: "#d43a2a", s1: ["音速の翼撃", 270, "wind"], d1: "音速の翼で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["衝撃波の旋風", 158, "battle"], d2: "衝撃波の旋風で敵全体を遠距離から打つ。", ab: ["空の王者", "攻撃を回避されると、こうげきが3段階アップする。怪獣王の咆哮：自分以外のゴジラシリーズの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "空の王者", classId: "monster", elementId: "wind", subElementId: "brave", hp: 250, atk: 44, spd: 48, form: "bird", species: "gzradon", skin: "#8a5a3a", hair: "#6b4a2a", primary: "#8a5a3a", secondary: "#5a3a1a", accent: "#d43a2a", s1: ["音速の翼撃", 270, "wind"], d1: "音速の翼で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["衝撃波の旋風", 158, "brave"], d2: "衝撃波の旋風で敵全体を遠距離から打つ。", ab: ["空の王者", "攻撃を回避されると、こうげきが3段階アップする。怪獣王の咆哮：自分以外のゴジラシリーズの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B166_19_NAMES = ["アンギラス", "あんぎらす", "アンギラス", "Anguirus"];
 export function b166_19Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ゴジラの相棒", classId: "monster", elementId: "earth", subElementId: "battle", hp: 264, atk: 45, spd: 36, form: "beast", species: "gzangirasu", skin: "#6a6a5a", hair: "#4a4a3a", primary: "#6a6a5a", secondary: "#3a3a2a", accent: "#f2c94c", s1: ["甲羅の突進", 276, "earth"], d1: "棘の甲羅で敵1体を近距離から打つ。20%の確率で相手を封印状態にする。", s2: ["棘の甲羅回転", 160, "battle"], d2: "甲羅を回転させ敵全体を近距離から打つ。", ab: ["ゴジラの相棒", "毎ターン終了時、HPが60回復する。怪獣王の咆哮：自分以外のゴジラシリーズの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "ゴジラの相棒", classId: "monster", elementId: "earth", subElementId: "brave", hp: 264, atk: 45, spd: 36, form: "beast", species: "gzangirasu", skin: "#6a6a5a", hair: "#4a4a3a", primary: "#6a6a5a", secondary: "#3a3a2a", accent: "#f2c94c", s1: ["甲羅の突進", 276, "earth"], d1: "棘の甲羅で敵1体を近距離から打つ。20%の確率で相手を封印状態にする。", s2: ["棘の甲羅回転", 160, "brave"], d2: "甲羅を回転させ敵全体を近距離から打つ。", ab: ["ゴジラの相棒", "毎ターン終了時、HPが60回復する。怪獣王の咆哮：自分以外のゴジラシリーズの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B166_CARDS: [string[], (name: string) => GeneratedCard][] = [[B166_0_NAMES, b166_0Card], [B166_1_NAMES, b166_1Card], [B166_2_NAMES, b166_2Card], [B166_3_NAMES, b166_3Card], [B166_4_NAMES, b166_4Card], [B166_5_NAMES, b166_5Card], [B166_6_NAMES, b166_6Card], [B166_7_NAMES, b166_7Card], [B166_8_NAMES, b166_8Card], [B166_9_NAMES, b166_9Card], [B166_10_NAMES, b166_10Card], [B166_11_NAMES, b166_11Card], [B166_12_NAMES, b166_12Card], [B166_13_NAMES, b166_13Card], [B166_14_NAMES, b166_14Card], [B166_15_NAMES, b166_15Card], [B166_16_NAMES, b166_16Card], [B166_17_NAMES, b166_17Card], [B166_18_NAMES, b166_18Card], [B166_19_NAMES, b166_19Card]];
 export function batch166Card(name: string): GeneratedCard | null { for (const [names, make] of B166_CARDS) { if (names.includes(name)) return make(name); } return null; }

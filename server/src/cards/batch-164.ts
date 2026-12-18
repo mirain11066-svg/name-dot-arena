@@ -21,7 +21,7 @@ export function b164_2Card(name: string): GeneratedCard {
 }
 export const B164_3_NAMES = ["田中功次", "たなかこうじ", "タナカコウジ", "田中（亜人）", "KojiTanaka"];
 export function b164_3Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "実験台の亜人", classId: "fighter", elementId: "dark", subElementId: "battle", hp: 266, atk: 46, spd: 38, form: "humanoid", species: "ajtanaka", skin: "#ffe3d0", hair: "#1a1a22", primary: "#2a2a3a", secondary: "#111118", accent: "#8a2a2a", s1: ["田中のIBM爪", 278, "dark"], d1: "IBMの爪で敵1体を近距離から打つ。状態異常の相手への威力が1.5倍になる。", s2: ["実験台の怒り", 162, "battle"], d2: "長年の実験への怒りで敵全体を近距離から打つ。20%の確率で相手を激怒状態にする。", ab: ["蘇る実験体", "恐怖状態の間、全能力が3段階アップする。亜人の絆：自分以外の亜人の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "実験台の亜人", classId: "fighter", elementId: "dark", subElementId: "brave", hp: 266, atk: 46, spd: 38, form: "humanoid", species: "ajtanaka", skin: "#ffe3d0", hair: "#1a1a22", primary: "#2a2a3a", secondary: "#111118", accent: "#8a2a2a", s1: ["田中のIBM爪", 278, "dark"], d1: "IBMの爪で敵1体を近距離から打つ。状態異常の相手への威力が1.5倍になる。", s2: ["実験台の怒り", 162, "brave"], d2: "長年の実験への怒りで敵全体を近距離から打つ。20%の確率で相手を激怒状態にする。", ab: ["蘇る実験体", "恐怖状態の間、全能力が3段階アップする。亜人の絆：自分以外の亜人の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B164_4_NAMES = ["戸崎優", "とさきゆう", "トサキユウ", "戸崎（亜人）", "YuTosaki"];
 export function b164_4Card(name: string): GeneratedCard {
@@ -33,7 +33,7 @@ export function b164_5Card(name: string): GeneratedCard {
 }
 export const B164_6_NAMES = ["中野攻", "なかのこう", "ナカノコウ", "攻（亜人）", "KoNakano"];
 export function b164_6Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "熱血の亜人", classId: "fighter", elementId: "battle", subElementId: "flame", hp: 256, atk: 45, spd: 43, form: "humanoid", species: "ajnakano", skin: "#ffe3d0", hair: "#6b4a2a", primary: "#3a4a2a", secondary: "#f2c94c", accent: "#d43a2a", s1: ["中野のIBM拳", 274, "battle"], d1: "IBMの拳で敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["攻の特訓", 160, "flame"], d2: "特訓の成果で敵全体を近距離から打つ。攻撃を回避されると、こうげきが3段階アップする。", ab: ["諦めない亜人", "攻撃を回避されると、こうげきが3段階アップする。亜人の絆：自分以外の亜人の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "熱血の亜人", classId: "fighter", elementId: "brave", subElementId: "flame", hp: 256, atk: 45, spd: 43, form: "humanoid", species: "ajnakano", skin: "#ffe3d0", hair: "#6b4a2a", primary: "#3a4a2a", secondary: "#f2c94c", accent: "#d43a2a", s1: ["中野のIBM拳", 274, "brave"], d1: "IBMの拳で敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["攻の特訓", 160, "flame"], d2: "特訓の成果で敵全体を近距離から打つ。攻撃を回避されると、こうげきが3段階アップする。", ab: ["諦めない亜人", "攻撃を回避されると、こうげきが3段階アップする。亜人の絆：自分以外の亜人の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B164_7_NAMES = ["奥山真澄", "おくやますみ", "オクヤママスミ", "奥山（亜人）", "MasumiOkuyama"];
 export function b164_7Card(name: string): GeneratedCard {
@@ -41,7 +41,7 @@ export function b164_7Card(name: string): GeneratedCard {
 }
 export const B164_8_NAMES = ["平沢", "ひらさわ", "ヒラサワ", "平沢（亜人）", "HirasawaAjin"];
 export function b164_8Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "黒服チームのリーダー", classId: "fighter", elementId: "battle", subElementId: "dark", hp: 258, atk: 44, spd: 40, form: "humanoid", species: "ajhirasawa", skin: "#ffe3d0", hair: "#2a2a2a", primary: "#111118", secondary: "#ffffff", accent: "#8a8a8a", s1: ["平沢の射撃", 264, "battle"], d1: "冷静な射撃で敵1体を遠距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["黒服チームの連携", 158, "dark"], d2: "黒服チームの連携で敵全体を遠距離から打つ。", ab: ["実戦経験豊富な黒服", "自分以外の味方の能力が1段階アップしているごとに、ぼうぎょが上がって受けるダメージが3%減る。亜人の絆：自分以外の亜人の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "黒服チームのリーダー", classId: "fighter", elementId: "brave", subElementId: "dark", hp: 258, atk: 44, spd: 40, form: "humanoid", species: "ajhirasawa", skin: "#ffe3d0", hair: "#2a2a2a", primary: "#111118", secondary: "#ffffff", accent: "#8a8a8a", s1: ["平沢の射撃", 264, "brave"], d1: "冷静な射撃で敵1体を遠距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["黒服チームの連携", 158, "dark"], d2: "黒服チームの連携で敵全体を遠距離から打つ。", ab: ["実戦経験豊富な黒服", "自分以外の味方の能力が1段階アップしているごとに、ぼうぎょが上がって受けるダメージが3%減る。亜人の絆：自分以外の亜人の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B164_9_NAMES = ["高橋", "たかはし", "タカハシ", "高橋（亜人）", "TakahashiAjin"];
 export function b164_9Card(name: string): GeneratedCard {
@@ -73,7 +73,7 @@ export function b164_15Card(name: string): GeneratedCard {
 }
 export const B164_16_NAMES = ["白血球（好中球）", "白血球", "はっけっきゅう", "ハッケッキュウ", "好中球", "こうちゅうきゅう", "U-1146", "WhiteBloodCell"];
 export function b164_16Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "細菌を倒す防衛者", classId: "fighter", elementId: "light", subElementId: "battle", hp: 260, atk: 45, spd: 44, form: "humanoid", species: "hcwbc", skin: "#ffe3d0", hair: "#f2f2f2", primary: "#ffffff", secondary: "#e8e8e8", accent: "#d43a2a", s1: ["好中球の短剣", 276, "light"], d1: "短剣で敵1体を近距離から打つ。状態異常の相手への威力が1.5倍になる。", s2: ["白血球の遊走", 162, "battle"], d2: "遊走で敵全体を近距離から打つ。20%の確率で相手を毒状態にする。", ab: ["異物を排除する", "自分の攻撃は状態異常耐性・無効化を無視する。体内防衛の絆：自分以外のはたらく細胞の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "細菌を倒す防衛者", classId: "fighter", elementId: "light", subElementId: "brave", hp: 260, atk: 45, spd: 44, form: "humanoid", species: "hcwbc", skin: "#ffe3d0", hair: "#f2f2f2", primary: "#ffffff", secondary: "#e8e8e8", accent: "#d43a2a", s1: ["好中球の短剣", 276, "light"], d1: "短剣で敵1体を近距離から打つ。状態異常の相手への威力が1.5倍になる。", s2: ["白血球の遊走", 162, "brave"], d2: "遊走で敵全体を近距離から打つ。20%の確率で相手を毒状態にする。", ab: ["異物を排除する", "自分の攻撃は状態異常耐性・無効化を無視する。体内防衛の絆：自分以外のはたらく細胞の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B164_17_NAMES = ["血小板", "けっしょうばん", "ケッショウバン", "血小板（はたらく細胞）", "Platelet"];
 export function b164_17Card(name: string): GeneratedCard {
@@ -81,7 +81,7 @@ export function b164_17Card(name: string): GeneratedCard {
 }
 export const B164_18_NAMES = ["キラーT細胞", "きらーてぃーさいぼう", "キラーティーサイボウ", "キラーT", "KillerTCell"];
 export function b164_18Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "感染細胞の処刑人", classId: "fighter", elementId: "battle", subElementId: "dark", hp: 264, atk: 46, spd: 43, form: "humanoid", species: "hckiller", skin: "#ffe3d0", hair: "#1a1a22", primary: "#111118", secondary: "#2a2a3a", accent: "#d43a2a", s1: ["キラーTの処刑", 284, "battle"], d1: "処刑の一撃で敵1体を近距離から打つ。20%の確率で相手を激怒状態にする。クールタイム1。", s2: ["キラーT部隊の斉射", 166, "dark"], d2: "部隊の斉射で敵全体を遠距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["感染細胞を殺す", "状態異常の間、与ダメが1.5倍になる。体内防衛の絆：自分以外のはたらく細胞の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "感染細胞の処刑人", classId: "fighter", elementId: "brave", subElementId: "dark", hp: 264, atk: 46, spd: 43, form: "humanoid", species: "hckiller", skin: "#ffe3d0", hair: "#1a1a22", primary: "#111118", secondary: "#2a2a3a", accent: "#d43a2a", s1: ["キラーTの処刑", 284, "brave"], d1: "処刑の一撃で敵1体を近距離から打つ。20%の確率で相手を激怒状態にする。クールタイム1。", s2: ["キラーT部隊の斉射", 166, "dark"], d2: "部隊の斉射で敵全体を遠距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["感染細胞を殺す", "状態異常の間、与ダメが1.5倍になる。体内防衛の絆：自分以外のはたらく細胞の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B164_19_NAMES = ["ヘルパーT細胞", "へるぱーてぃーさいぼう", "ヘルパーティーサイボウ", "ヘルパーT", "HelperTCell"];
 export function b164_19Card(name: string): GeneratedCard {

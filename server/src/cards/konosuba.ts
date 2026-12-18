@@ -10,7 +10,7 @@ import type { GeneratedCard } from "../card-core";
 // Fixed SP cards with generated full-card art in sprite.tsx FULL_CARD_ART.
 export const KAZUMA_NAMES = ["佐藤和真", "カズマ", "Kazuma Satou", "Kazuma"];
 export function kazumaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "クズマと呼ばれる男", classId: "hero", elementId: "faker", subElementId: "battle", hp: 155, atk: 27, spd: 28, form: "humanoid", species: "kazuma", skin: "#ffe0d0", hair: "#2a2018", primary: "#2e7d32", secondary: "#ffffff", accent: "#2e7d32", s1: ["スティール", 230, "faker"], s2: ["狙撃", 220, "battle"] });
+  return extraFixedCard(name, { epithet: "クズマと呼ばれる男", classId: "hero", elementId: "faker", subElementId: "brave", hp: 155, atk: 27, spd: 28, form: "humanoid", species: "kazuma", skin: "#ffe0d0", hair: "#2a2018", primary: "#2e7d32", secondary: "#ffffff", accent: "#2e7d32", s1: ["スティール", 230, "faker"], s2: ["狙撃", 220, "brave"] });
 }
 export const AQUA_NAMES = ["アクア", "Aqua"];
 export function aquaCard(name: string): GeneratedCard {
@@ -22,7 +22,7 @@ export function meguminCard(name: string): GeneratedCard {
 }
 export const DARKNESSKS_NAMES = ["ダクネス", "Darkness", "ララティーナ"];
 export function darknessksCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "クルセイダーの令嬢", classId: "hero", elementId: "battle", subElementId: "earth", hp: 180, atk: 30, spd: 20, form: "humanoid", species: "darknessks", skin: "#ffe0d0", hair: "#2a2018", primary: "#f6e3a1", secondary: "#ffffff", accent: "#f6e3a1", s1: ["デコイスラッシュ", 230, "battle"], s2: ["鉄壁の盾", 200, "earth"] });
+  return extraFixedCard(name, { epithet: "クルセイダーの令嬢", classId: "hero", elementId: "brave", subElementId: "earth", hp: 180, atk: 30, spd: 20, form: "humanoid", species: "darknessks", skin: "#ffe0d0", hair: "#2a2018", primary: "#f6e3a1", secondary: "#ffffff", accent: "#f6e3a1", s1: ["デコイスラッシュ", 230, "brave"], s2: ["鉄壁の盾", 200, "earth"] });
 }
 export const WIZ_NAMES = ["ウィズ", "Wiz"];
 export function wizCard(name: string): GeneratedCard {
@@ -34,7 +34,7 @@ export function yunyunCard(name: string): GeneratedCard {
 }
 export const ERISKS_NAMES = ["エリス", "Eris"];
 export function erisksCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "幸運の女神", classId: "mage", elementId: "light", subElementId: "lovely", hp: 155, atk: 27, spd: 27, form: "humanoid", species: "erisks", skin: "#ffe0d0", hair: "#2a2018", primary: "#f6e3a1", secondary: "#ffffff", accent: "#f6e3a1", s1: ["幸運の加護", 240, "light"], s2: ["女神の裁き", 220, "battle"] });
+  return extraFixedCard(name, { epithet: "幸運の女神", classId: "mage", elementId: "light", subElementId: "lovely", hp: 155, atk: 27, spd: 27, form: "humanoid", species: "erisks", skin: "#ffe0d0", hair: "#2a2018", primary: "#f6e3a1", secondary: "#ffffff", accent: "#f6e3a1", s1: ["幸運の加護", 240, "light"], s2: ["女神の裁き", 220, "brave"] });
 }
 export const VANIR_NAMES = ["バニル", "Vanir"];
 export function vanirCard(name: string): GeneratedCard {

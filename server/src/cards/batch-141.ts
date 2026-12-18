@@ -21,7 +21,7 @@ export function b141_2Card(name: string): GeneratedCard {
 }
 export const B141_3_NAMES = ["山田伝蔵", "やまだでんぞう", "ヤマダデンゾウ", "山田伝蔵（忍たま乱太郎）", "伝蔵", "山田先生", "伝子", "Denzo Yamada"];
 export function b141_3Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "一年は組の実技担当", classId: "fighter", elementId: "battle", subElementId: "earth", hp: 284, atk: 45, spd: 38, form: "humanoid", species: "nintamadenzo", skin: "#ffe3d0", hair: "#4a3226", primary: "#2e5a3a", secondary: "#8a6a4a", accent: "#f4c92f", s1: ["戦忍の実技", 294, "battle"], d1: "元戦忍の実技指導の打撃で敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["変装・伝子さん", 168, "earth"], d2: "女装の伝子さんの迫力で敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["父親のような愛情", "場にいる間、味方全体のこうげきが1.15倍になる。忍術学園の絆：自分以外の忍たま乱太郎の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "一年は組の実技担当", classId: "fighter", elementId: "brave", subElementId: "earth", hp: 284, atk: 45, spd: 38, form: "humanoid", species: "nintamadenzo", skin: "#ffe3d0", hair: "#4a3226", primary: "#2e5a3a", secondary: "#8a6a4a", accent: "#f4c92f", s1: ["戦忍の実技", 294, "brave"], d1: "元戦忍の実技指導の打撃で敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["変装・伝子さん", 168, "earth"], d2: "女装の伝子さんの迫力で敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["父親のような愛情", "場にいる間、味方全体のこうげきが1.15倍になる。忍術学園の絆：自分以外の忍たま乱太郎の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B141_4_NAMES = ["山田利吉", "やまだりきち", "ヤマダリキチ", "山田利吉（忍たま乱太郎）", "利吉", "Rikichi Yamada"];
 export function b141_4Card(name: string): GeneratedCard {
@@ -45,7 +45,7 @@ export function b141_8Card(name: string): GeneratedCard {
 }
 export const B141_9_NAMES = ["トモミ", "ともみ", "トモミ（忍たま乱太郎）", "Tomomi"];
 export function b141_9Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "怪力のくの一", classId: "fighter", elementId: "battle", subElementId: "lovely", hp: 254, atk: 43, spd: 40, form: "humanoid", species: "nintamatomomi", skin: "#ffe3d0", hair: "#2a4a9a", primary: "#d92b4a", secondary: "#ff8fc7", accent: "#7cc7ff", s1: ["空手の達人", 290, "battle"], d1: "包囲網を突破する空手で敵1体を近距離から打つ。20%の確率で相手をすくみ状態にする。", s2: ["優しい笑顔の圧", 164, "lovely"], d2: "優しい笑顔の裏の怪力で敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["怒ると怖い", "状態異常の間、与えるダメージが1.5倍になる。忍術学園の絆：自分以外の忍たま乱太郎の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "怪力のくの一", classId: "fighter", elementId: "brave", subElementId: "lovely", hp: 254, atk: 43, spd: 40, form: "humanoid", species: "nintamatomomi", skin: "#ffe3d0", hair: "#2a4a9a", primary: "#d92b4a", secondary: "#ff8fc7", accent: "#7cc7ff", s1: ["空手の達人", 290, "brave"], d1: "包囲網を突破する空手で敵1体を近距離から打つ。20%の確率で相手をすくみ状態にする。", s2: ["優しい笑顔の圧", 164, "lovely"], d2: "優しい笑顔の裏の怪力で敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["怒ると怖い", "状態異常の間、与えるダメージが1.5倍になる。忍術学園の絆：自分以外の忍たま乱太郎の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B141_10_NAMES = ["シゲ", "しげ", "シゲ（忍たま乱太郎）", "大川シゲ", "おおかわしげ", "おシゲちゃん", "Shige"];
 export function b141_10Card(name: string): GeneratedCard {
@@ -57,11 +57,11 @@ export function b141_11Card(name: string): GeneratedCard {
 }
 export const B141_12_NAMES = ["食満留三郎", "けまとめさぶろう", "ケマトメサブロウ", "食満留三郎（忍たま乱太郎）", "留三郎", "Tomesaburo Kema"];
 export function b141_12Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "用具委員長", classId: "fighter", elementId: "metal", subElementId: "battle", hp: 280, atk: 45, spd: 43, form: "humanoid", species: "nintamatome", skin: "#ffe3d0", hair: "#1a1a22", primary: "#1e4a2e", secondary: "#c8ccd8", accent: "#e8862a", s1: ["鉄双節棍", 294, "metal"], d1: "鉄双節棍の連打で敵1体を近距離から打つ。20%の確率で相手をすくみ状態にする。", s2: ["勝負だ！", 168, "battle"], d2: "熱血の勝負宣言で敵全体を近距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["兄貴肌の用具委員長", "状態異常の間、与えるダメージが1.5倍になる。忍術学園の絆：自分以外の忍たま乱太郎の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "用具委員長", classId: "fighter", elementId: "metal", subElementId: "brave", hp: 280, atk: 45, spd: 43, form: "humanoid", species: "nintamatome", skin: "#ffe3d0", hair: "#1a1a22", primary: "#1e4a2e", secondary: "#c8ccd8", accent: "#e8862a", s1: ["鉄双節棍", 294, "metal"], d1: "鉄双節棍の連打で敵1体を近距離から打つ。20%の確率で相手をすくみ状態にする。", s2: ["勝負だ！", 168, "brave"], d2: "熱血の勝負宣言で敵全体を近距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["兄貴肌の用具委員長", "状態異常の間、与えるダメージが1.5倍になる。忍術学園の絆：自分以外の忍たま乱太郎の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B141_13_NAMES = ["潮江文次郎", "しおえもんじろう", "シオエモンジロウ", "潮江文次郎（忍たま乱太郎）", "文次郎", "Monjiro Shioe"];
 export function b141_13Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "会計委員長", classId: "fighter", elementId: "earth", subElementId: "battle", hp: 282, atk: 46, spd: 41, form: "humanoid", species: "nintamamonjiro", skin: "#ffe3d0", hair: "#1a1a22", primary: "#1e4a2e", secondary: "#8a6a4a", accent: "#f4c92f", s1: ["10キロの算盤", 296, "earth"], d1: "10キロの鉄算盤を振り回して敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["ギンギンに行こうぜ！", 168, "battle"], d2: "ギンギンの鍛錬の気迫で敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。", ab: ["会計委員長の厳格さ", "場にいる間、敵全体の与えるダメージが0.9倍になる。忍術学園の絆：自分以外の忍たま乱太郎の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "会計委員長", classId: "fighter", elementId: "earth", subElementId: "brave", hp: 282, atk: 46, spd: 41, form: "humanoid", species: "nintamamonjiro", skin: "#ffe3d0", hair: "#1a1a22", primary: "#1e4a2e", secondary: "#8a6a4a", accent: "#f4c92f", s1: ["10キロの算盤", 296, "earth"], d1: "10キロの鉄算盤を振り回して敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["ギンギンに行こうぜ！", 168, "brave"], d2: "ギンギンの鍛錬の気迫で敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。", ab: ["会計委員長の厳格さ", "場にいる間、敵全体の与えるダメージが0.9倍になる。忍術学園の絆：自分以外の忍たま乱太郎の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B141_14_NAMES = ["立花仙蔵", "たちばなせんぞう", "タチバナセンゾウ", "立花仙蔵（忍たま乱太郎）", "仙蔵", "Senzo Tachibana"];
 export function b141_14Card(name: string): GeneratedCard {
@@ -73,7 +73,7 @@ export function b141_15Card(name: string): GeneratedCard {
 }
 export const B141_16_NAMES = ["七松小平太", "ななまつこへいた", "ナナマツコヘイタ", "七松小平太（忍たま乱太郎）", "小平太", "Koheita Nanamatsu"];
 export function b141_16Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "体育委員長", classId: "fighter", elementId: "wind", subElementId: "battle", hp: 278, atk: 45, spd: 48, form: "humanoid", species: "nintamakoheita", skin: "#ffe3d0", hair: "#6a4230", primary: "#1e4a2e", secondary: "#d92b3a", accent: "#f4c92f", s1: ["八方手裏剣", 292, "wind"], d1: "八方手裏剣を投げて敵1体を遠距離から撃つ。20%の確率で相手を麻痺状態にする。", s2: ["いけいけどんどん", 168, "battle"], d2: "いけいけどんどんの突進で敵全体を近距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["野生児の体力", "クリティカル率が30%になる。忍術学園の絆：自分以外の忍たま乱太郎の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "体育委員長", classId: "fighter", elementId: "wind", subElementId: "brave", hp: 278, atk: 45, spd: 48, form: "humanoid", species: "nintamakoheita", skin: "#ffe3d0", hair: "#6a4230", primary: "#1e4a2e", secondary: "#d92b3a", accent: "#f4c92f", s1: ["八方手裏剣", 292, "wind"], d1: "八方手裏剣を投げて敵1体を遠距離から撃つ。20%の確率で相手を麻痺状態にする。", s2: ["いけいけどんどん", 168, "brave"], d2: "いけいけどんどんの突進で敵全体を近距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["野生児の体力", "クリティカル率が30%になる。忍術学園の絆：自分以外の忍たま乱太郎の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B141_17_NAMES = ["久々知兵助", "くくちへいすけ", "ククチヘイスケ", "久々知兵助（忍たま乱太郎）", "兵助", "豆腐小僧", "Heisuke Kukuchi"];
 export function b141_17Card(name: string): GeneratedCard {

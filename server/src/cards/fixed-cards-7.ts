@@ -236,7 +236,7 @@ export function generateNewBatch2Card(name) {
 }
 export var PX_JESSIE_NAMES = ["ジェシー", "Jessie"];
 export function pxjessieCard(name) {
-  return extraFixedCard(name, { epithet: "カウガールの人形", classId: "ranger", elementId: "wind", subElementId: "lovely", hp: 162, atk: 28, spd: 30, form: "humanoid", species: "pxjessie", skin: "#ffe0d0", hair: "#c03a2a", primary: "#f2f2f2", secondary: "#d92b3a", accent: "#f4c92f", s1: ["ジェシーのヨーデル", 90, "wind"], s2: ["投げ縄アタック", 205, "battle"], d1: "ヨーデルを広げる全体攻撃", d2: "縄で攻める遠距離攻撃" });
+  return extraFixedCard(name, { epithet: "カウガールの人形", classId: "ranger", elementId: "wind", subElementId: "lovely", hp: 162, atk: 28, spd: 30, form: "humanoid", species: "pxjessie", skin: "#ffe0d0", hair: "#c03a2a", primary: "#f2f2f2", secondary: "#d92b3a", accent: "#f4c92f", s1: ["ジェシーのヨーデル", 90, "wind"], s2: ["投げ縄アタック", 205, "brave"], d1: "ヨーデルを広げる全体攻撃", d2: "縄で攻める遠距離攻撃" });
 }
 export var PX_HAMM_NAMES = ["ハム（トイストーリー）", "Hamm"];
 export function pxhammCard(name) {
@@ -252,11 +252,11 @@ export function pxforkyCard(name) {
 }
 export var PX_MRINCREDIBLE_NAMES = ["ミスター・インクレディブル", "Mr. Incredible"];
 export function pxmrincredibleCard(name) {
-  return extraFixedCard(name, { epithet: "怪力のヒーロー", classId: "knight", elementId: "battle", subElementId: "earth", hp: 192, atk: 34, spd: 24, form: "humanoid", species: "pxmrincredible", skin: "#f2c79b", hair: "#e8c85a", primary: "#d92b3a", secondary: "#23232e", accent: "#f4c92f", s1: ["インクレディブルの怪力パンチ", 270, "battle"], s2: ["ヒーローの突進", 225, "earth"], d1: "怪力で殴る近距離攻撃", d2: "突進する近距離攻撃" });
+  return extraFixedCard(name, { epithet: "怪力のヒーロー", classId: "knight", elementId: "brave", subElementId: "earth", hp: 192, atk: 34, spd: 24, form: "humanoid", species: "pxmrincredible", skin: "#f2c79b", hair: "#e8c85a", primary: "#d92b3a", secondary: "#23232e", accent: "#f4c92f", s1: ["インクレディブルの怪力パンチ", 270, "brave"], s2: ["ヒーローの突進", 225, "earth"], d1: "怪力で殴る近距離攻撃", d2: "突進する近距離攻撃" });
 }
 export var PX_ELASTIGIRL_NAMES = ["イラスティガール", "Elastigirl"];
 export function pxelastigirlCard(name) {
-  return extraFixedCard(name, { epithet: "伸縮自在のヒロイン", classId: "assassin", elementId: "battle", subElementId: "wind", hp: 170, atk: 29, spd: 30, form: "humanoid", species: "pxelastigirl", skin: "#ffe0d0", hair: "#8a5a3a", primary: "#d92b3a", secondary: "#23232e", accent: "#f4c92f", s1: ["イラスティガールの伸びパンチ", 245, "battle"], s2: ["ゴムの鞭", 210, "wind"], d1: "伸ばして殴る遠距離攻撃", d2: "鞭で打つ近距離攻撃" });
+  return extraFixedCard(name, { epithet: "伸縮自在のヒロイン", classId: "assassin", elementId: "brave", subElementId: "wind", hp: 170, atk: 29, spd: 30, form: "humanoid", species: "pxelastigirl", skin: "#ffe0d0", hair: "#8a5a3a", primary: "#d92b3a", secondary: "#23232e", accent: "#f4c92f", s1: ["イラスティガールの伸びパンチ", 245, "brave"], s2: ["ゴムの鞭", 210, "wind"], d1: "伸ばして殴る遠距離攻撃", d2: "鞭で打つ近距離攻撃" });
 }
 export var PX_VIOLET_NAMES = ["ヴァイオレット", "Violet Parr"];
 export function pxvioletCard(name) {
@@ -264,7 +264,7 @@ export function pxvioletCard(name) {
 }
 export var PX_DASH_NAMES = ["ダッシュ", "Dash Parr"];
 export function pxdashCard(name) {
-  return extraFixedCard(name, { epithet: "韋駄天の少年", classId: "assassin", elementId: "wind", subElementId: "battle", hp: 156, atk: 27, spd: 36, form: "humanoid", species: "pxdash", skin: "#ffe0d0", hair: "#e8c85a", primary: "#d92b3a", secondary: "#23232e", accent: "#f4c92f", s1: ["ダッシュの超速連打", 240, "wind"], s2: ["水上ダッシュ", 200, "water"], d1: "連打する近距離攻撃", d2: "水上を駆ける近距離攻撃" });
+  return extraFixedCard(name, { epithet: "韋駄天の少年", classId: "assassin", elementId: "wind", subElementId: "brave", hp: 156, atk: 27, spd: 36, form: "humanoid", species: "pxdash", skin: "#ffe0d0", hair: "#e8c85a", primary: "#d92b3a", secondary: "#23232e", accent: "#f4c92f", s1: ["ダッシュの超速連打", 240, "wind"], s2: ["水上ダッシュ", 200, "water"], d1: "連打する近距離攻撃", d2: "水上を駆ける近距離攻撃" });
 }
 export var PX_FROZONE_NAMES = ["フロゾン", "Frozone"];
 export function pxfrozoneCard(name) {
@@ -288,19 +288,19 @@ export function pxdoryCard(name) {
 }
 export var PX_MARLIN_NAMES = ["マーリン", "Marlin"];
 export function pxmarlinCard(name) {
-  return extraFixedCard(name, { epithet: "心配性の父親", classId: "monster", elementId: "water", subElementId: "battle", hp: 152, atk: 25, spd: 28, form: "fish", species: "pxmarlin", skin: "#e8862a", hair: "#c05a1a", primary: "#e8862a", secondary: "#f2f2f2", accent: "#23232e", s1: ["マーリンの父の愛撃", 215, "water"], s2: ["海流ライド", 185, "wind"], d1: "愛で攻める近距離攻撃", d2: "海流に乗る近距離攻撃" });
+  return extraFixedCard(name, { epithet: "心配性の父親", classId: "monster", elementId: "water", subElementId: "brave", hp: 152, atk: 25, spd: 28, form: "fish", species: "pxmarlin", skin: "#e8862a", hair: "#c05a1a", primary: "#e8862a", secondary: "#f2f2f2", accent: "#23232e", s1: ["マーリンの父の愛撃", 215, "water"], s2: ["海流ライド", 185, "wind"], d1: "愛で攻める近距離攻撃", d2: "海流に乗る近距離攻撃" });
 }
 export var PX_MCQUEEN_NAMES = ["ライトニング・マックィーン", "マックィーン", "Lightning McQueen"];
 export function pxmcqueenCard(name) {
-  return extraFixedCard(name, { epithet: "伝説のレーサー", classId: "monster", elementId: "thunder", subElementId: "battle", hp: 180, atk: 31, spd: 36, form: "golem", species: "pxmcqueen", skin: "#d92b3a", hair: "#8a1a1a", primary: "#d92b3a", secondary: "#f4c92f", accent: "#f2f2f2", s1: ["マックィーンのカチャウ", 260, "thunder"], s2: ["ドリフトアタック", 220, "battle"], d1: "加速して突っ込む近距離攻撃", d2: "ドリフトで攻める近距離攻撃" });
+  return extraFixedCard(name, { epithet: "伝説のレーサー", classId: "monster", elementId: "thunder", subElementId: "brave", hp: 180, atk: 31, spd: 36, form: "golem", species: "pxmcqueen", skin: "#d92b3a", hair: "#8a1a1a", primary: "#d92b3a", secondary: "#f4c92f", accent: "#f2f2f2", s1: ["マックィーンのカチャウ", 260, "thunder"], s2: ["ドリフトアタック", 220, "brave"], d1: "加速して突っ込む近距離攻撃", d2: "ドリフトで攻める近距離攻撃" });
 }
 export var PX_MATER_NAMES = ["メーター", "Mater"];
 export function pxmaterCard(name) {
-  return extraFixedCard(name, { epithet: "レッカー車の親友", classId: "monster", elementId: "earth", subElementId: "battle", hp: 176, atk: 28, spd: 26, form: "golem", species: "pxmater", skin: "#8a6a3a", hair: "#5d4037", primary: "#8a6a3a", secondary: "#3a3f4a", accent: "#f4c92f", s1: ["メーターのバック走行", 235, "earth"], s2: ["フックアタック", 200, "battle"], d1: "後退して攻める近距離攻撃", d2: "フックで引く遠距離攻撃" });
+  return extraFixedCard(name, { epithet: "レッカー車の親友", classId: "monster", elementId: "earth", subElementId: "brave", hp: 176, atk: 28, spd: 26, form: "golem", species: "pxmater", skin: "#8a6a3a", hair: "#5d4037", primary: "#8a6a3a", secondary: "#3a3f4a", accent: "#f4c92f", s1: ["メーターのバック走行", 235, "earth"], s2: ["フックアタック", 200, "brave"], d1: "後退して攻める近距離攻撃", d2: "フックで引く遠距離攻撃" });
 }
 export var PX_DOC_NAMES = ["ドック・ハドソン", "Doc Hudson"];
 export function pxdocCard(name) {
-  return extraFixedCard(name, { epithet: "伝説のハドソンホーネット", classId: "monster", elementId: "battle", subElementId: "faker", hp: 178, atk: 29, spd: 27, form: "golem", species: "pxdoc", skin: "#26355e", hair: "#1a2a4a", primary: "#26355e", secondary: "#f2f2f2", accent: "#f4c92f", s1: ["ドックのダート走法", 245, "battle"], s2: ["老練の指導", 195, "faker"], d1: "ダートを駆ける近距離攻撃", d2: "指導する遠距離攻撃" });
+  return extraFixedCard(name, { epithet: "伝説のハドソンホーネット", classId: "monster", elementId: "brave", subElementId: "faker", hp: 178, atk: 29, spd: 27, form: "golem", species: "pxdoc", skin: "#26355e", hair: "#1a2a4a", primary: "#26355e", secondary: "#f2f2f2", accent: "#f4c92f", s1: ["ドックのダート走法", 245, "brave"], s2: ["老練の指導", 195, "faker"], d1: "ダートを駆ける近距離攻撃", d2: "指導する遠距離攻撃" });
 }
 export var PX_CARL_NAMES = ["カール・フレドリクセン", "カール", "Carl Fredricksen"];
 export function pxcarlCard(name) {
@@ -348,7 +348,7 @@ export function pxlucaCard(name) {
 }
 export var PX_ALBERTO_NAMES = ["アルベルト", "Alberto Scorfano"];
 export function pxalbertoCard(name) {
-  return extraFixedCard(name, { epithet: "ルカの兄貴分", classId: "monster", elementId: "water", subElementId: "battle", hp: 162, atk: 27, spd: 29, form: "humanoid", species: "pxalberto", skin: "#f2c79b", hair: "#5d4037", primary: "#2e7d5b", secondary: "#f2f2f2", accent: "#e8862a", s1: ["アルベルトの大胆アタック", 230, "water"], s2: ["シレンツィオ・ブルーノ", 195, "battle"], d1: "大胆に攻める近距離攻撃", d2: "叫ぶ遠距離攻撃" });
+  return extraFixedCard(name, { epithet: "ルカの兄貴分", classId: "monster", elementId: "water", subElementId: "brave", hp: 162, atk: 27, spd: 29, form: "humanoid", species: "pxalberto", skin: "#f2c79b", hair: "#5d4037", primary: "#2e7d5b", secondary: "#f2f2f2", accent: "#e8862a", s1: ["アルベルトの大胆アタック", 230, "water"], s2: ["シレンツィオ・ブルーノ", 195, "brave"], d1: "大胆に攻める近距離攻撃", d2: "叫ぶ遠距離攻撃" });
 }
 export var PX_MEILIN_NAMES = ["メイリン・リー", "メイ", "Meilin Lee"];
 export function pxmeilinCard(name) {
@@ -360,7 +360,7 @@ export function pxianCard(name) {
 }
 export var PX_BARLEY_NAMES = ["バーリー・ライトフット", "Barley Lightfoot"];
 export function pxbarleyCard(name) {
-  return extraFixedCard(name, { epithet: "冒険好きの兄", classId: "knight", elementId: "battle", subElementId: "earth", hp: 176, atk: 29, spd: 27, form: "humanoid", species: "pxbarley", skin: "#ffe0d0", hair: "#26355e", primary: "#5a2a6e", secondary: "#23232e", accent: "#f4c92f", s1: ["バーリーのクエスト知識", 225, "battle"], s2: ["バンの突撃", 205, "earth"], d1: "知識で攻める遠距離攻撃", d2: "突撃する近距離攻撃" });
+  return extraFixedCard(name, { epithet: "冒険好きの兄", classId: "knight", elementId: "brave", subElementId: "earth", hp: 176, atk: 29, spd: 27, form: "humanoid", species: "pxbarley", skin: "#ffe0d0", hair: "#26355e", primary: "#5a2a6e", secondary: "#23232e", accent: "#f4c92f", s1: ["バーリーのクエスト知識", 225, "brave"], s2: ["バンの突撃", 205, "earth"], d1: "知識で攻める遠距離攻撃", d2: "突撃する近距離攻撃" });
 }
 export var PX_ARLO_NAMES = ["アーロ", "Arlo"];
 export function pxarloCard(name) {
@@ -368,7 +368,7 @@ export function pxarloCard(name) {
 }
 export var PX_MERIDA_NAMES = ["メリダ", "Merida"];
 export function pxmeridaCard(name) {
-  return extraFixedCard(name, { epithet: "弓の王女", classId: "ranger", elementId: "wind", subElementId: "battle", hp: 166, atk: 29, spd: 30, form: "humanoid", species: "pxmerida", skin: "#ffe0d0", hair: "#e8862a", primary: "#2a6e5a", secondary: "#f2f2f2", accent: "#f4c92f", s1: ["メリダの弓矢", 250, "wind"], s2: ["運命の炎", 205, "flame"], d1: "弓で撃つ遠距離攻撃", d2: "炎を放つ遠距離攻撃" });
+  return extraFixedCard(name, { epithet: "弓の王女", classId: "ranger", elementId: "wind", subElementId: "brave", hp: 166, atk: 29, spd: 30, form: "humanoid", species: "pxmerida", skin: "#ffe0d0", hair: "#e8862a", primary: "#2a6e5a", secondary: "#f2f2f2", accent: "#f4c92f", s1: ["メリダの弓矢", 250, "wind"], s2: ["運命の炎", 205, "flame"], d1: "弓で撃つ遠距離攻撃", d2: "炎を放つ遠距離攻撃" });
 }
 for (const list of [PX_JESSIE_NAMES, PX_HAMM_NAMES, PX_BOPEEP_NAMES, PX_FORKY_NAMES, PX_MRINCREDIBLE_NAMES, PX_ELASTIGIRL_NAMES, PX_VIOLET_NAMES, PX_DASH_NAMES, PX_FROZONE_NAMES, PX_BOO_NAMES, PX_RANDALL_NAMES, PX_NEMO_NAMES, PX_DORY_NAMES, PX_MARLIN_NAMES, PX_MCQUEEN_NAMES, PX_MATER_NAMES, PX_DOC_NAMES, PX_CARL_NAMES, PX_RUSSELL_NAMES, PX_DUG_NAMES, PX_MIGUEL_NAMES, PX_HECTOR_NAMES, PX_DANTE_NAMES, PX_LINGUINI_NAMES, PX_JOY_NAMES, PX_SADNESS_NAMES, PX_ANGER_NAMES, PX_LUCA_NAMES, PX_ALBERTO_NAMES, PX_MEILIN_NAMES, PX_IAN_NAMES, PX_BARLEY_NAMES, PX_ARLO_NAMES, PX_MERIDA_NAMES]) {
   const canonical = list[0];

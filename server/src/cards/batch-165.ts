@@ -21,7 +21,7 @@ export function b165_2Card(name: string): GeneratedCard {
 }
 export const B165_3_NAMES = ["NK細胞", "えぬけーさいぼう", "エヌケーサイボウ", "NK", "NaturalKillerCell"];
 export function b165_3Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "生まれながらの殺し屋", classId: "fighter", elementId: "dark", subElementId: "battle", hp: 264, atk: 46, spd: 46, form: "humanoid", species: "hcnk", skin: "#ffe3d0", hair: "#111118", primary: "#111118", secondary: "#2a2a3a", accent: "#d43a2a", s1: ["NK細胞の斬撃", 286, "dark"], d1: "鋭い斬撃で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。", s2: ["NKの索敵", 164, "battle"], d2: "索敵の動きで敵全体を遠距離から打つ。状態異常の相手への威力が1.5倍になる。", ab: ["異常を見逃さない", "自分の攻撃は状態異常耐性・無効化を無視する。体内防衛の絆：自分以外のはたらく細胞の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "生まれながらの殺し屋", classId: "fighter", elementId: "dark", subElementId: "brave", hp: 264, atk: 46, spd: 46, form: "humanoid", species: "hcnk", skin: "#ffe3d0", hair: "#111118", primary: "#111118", secondary: "#2a2a3a", accent: "#d43a2a", s1: ["NK細胞の斬撃", 286, "dark"], d1: "鋭い斬撃で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。", s2: ["NKの索敵", 164, "brave"], d2: "索敵の動きで敵全体を遠距離から打つ。状態異常の相手への威力が1.5倍になる。", ab: ["異常を見逃さない", "自分の攻撃は状態異常耐性・無効化を無視する。体内防衛の絆：自分以外のはたらく細胞の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B165_4_NAMES = ["B細胞", "びーさいぼう", "ビーサイボウ", "BCell"];
 export function b165_4Card(name: string): GeneratedCard {
@@ -49,7 +49,7 @@ export function b165_9Card(name: string): GeneratedCard {
 }
 export const B165_10_NAMES = ["骨髄球", "こつずいきゅう", "コツズイキュウ", "Myelocyte"];
 export function b165_10Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "白血球の訓練生", classId: "fighter", elementId: "light", subElementId: "battle", hp: 240, atk: 41, spd: 42, form: "humanoid", species: "hcmyelo", skin: "#ffe3d0", hair: "#f2f2f2", primary: "#ffffff", secondary: "#e8e8e8", accent: "#d43a2a", s1: ["骨髄球の短剣", 248, "light"], d1: "訓練用の短剣で敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["骨髄の特訓", 148, "battle"], d2: "特訓の成果で敵全体を近距離から打つ。攻撃を回避されると、こうげきが3段階アップする。", ab: ["一人前を目指す", "3ターン目まで、わざの威力が半減する。3ターン目からわざの威力が1.5倍になる。体内防衛の絆：自分以外のはたらく細胞の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "白血球の訓練生", classId: "fighter", elementId: "light", subElementId: "brave", hp: 240, atk: 41, spd: 42, form: "humanoid", species: "hcmyelo", skin: "#ffe3d0", hair: "#f2f2f2", primary: "#ffffff", secondary: "#e8e8e8", accent: "#d43a2a", s1: ["骨髄球の短剣", 248, "light"], d1: "訓練用の短剣で敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["骨髄の特訓", 148, "brave"], d2: "特訓の成果で敵全体を近距離から打つ。攻撃を回避されると、こうげきが3段階アップする。", ab: ["一人前を目指す", "3ターン目まで、わざの威力が半減する。3ターン目からわざの威力が1.5倍になる。体内防衛の絆：自分以外のはたらく細胞の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B165_11_NAMES = ["赤芽球", "せきがきゅう", "セキガキュウ", "Erythroblast"];
 export function b165_11Card(name: string): GeneratedCard {

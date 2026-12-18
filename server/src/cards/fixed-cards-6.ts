@@ -18,7 +18,7 @@ nksolinCard, nkyuniCard
 } from "./fixed-cards-5";
 
 export function nkeunhwaCard(name) {
-  return extraFixedCard(name, { epithet: "アブソルートの鬼教官", classId: "ranger", elementId: "ice", subElementId: "battle", hp: 168, atk: 30, spd: 28, form: "humanoid", species: "nkeunhwa", skin: "#ffe0d0", hair: "#e8e4da", primary: "#23232e", secondary: "#8a2a2a", accent: "#7cc7ff", s1: ["ウンファの冷徹射撃", 250, "ice"], s2: ["規律の平手打ち", 195, "battle"], d1: "冷徹に狙撃する遠距離攻撃", d2: "平手打ちの近距離攻撃" });
+  return extraFixedCard(name, { epithet: "アブソルートの鬼教官", classId: "ranger", elementId: "ice", subElementId: "brave", hp: 168, atk: 30, spd: 28, form: "humanoid", species: "nkeunhwa", skin: "#ffe0d0", hair: "#e8e4da", primary: "#23232e", secondary: "#8a2a2a", accent: "#7cc7ff", s1: ["ウンファの冷徹射撃", 250, "ice"], s2: ["規律の平手打ち", 195, "brave"], d1: "冷徹に狙撃する遠距離攻撃", d2: "平手打ちの近距離攻撃" });
 }
 export var NK_DIESEL_NAMES = ["ディーゼル", "Diesel"];
 export function nkdieselCard(name) {
@@ -38,7 +38,7 @@ export function nkpepperCard(name) {
 }
 export var NK_JACKAL_NAMES = ["ジャッカル", "Jackal"];
 export function nkjackalCard(name) {
-  return extraFixedCard(name, { epithet: "バイパーの忠犬", classId: "assassin", elementId: "battle", subElementId: "dark", hp: 158, atk: 29, spd: 32, form: "humanoid", species: "nkjackal", skin: "#f2c79b", hair: "#e8862a", primary: "#3a3f4a", secondary: "#23232e", accent: "#f4c92f", s1: ["ジャッカルの噛みつき", 240, "battle"], s2: ["爆弾おもちゃ", 205, "fire"], d1: "噛みつく近距離攻撃", d2: "爆弾を投げる遠距離攻撃" });
+  return extraFixedCard(name, { epithet: "バイパーの忠犬", classId: "assassin", elementId: "brave", subElementId: "dark", hp: 158, atk: 29, spd: 32, form: "humanoid", species: "nkjackal", skin: "#f2c79b", hair: "#e8862a", primary: "#3a3f4a", secondary: "#23232e", accent: "#f4c92f", s1: ["ジャッカルの噛みつき", 240, "brave"], s2: ["爆弾おもちゃ", 205, "fire"], d1: "噛みつく近距離攻撃", d2: "爆弾を投げる遠距離攻撃" });
 }
 export var NK_VIPER_NAMES = ["バイパー", "Viper"];
 export function nkviperCard(name) {
@@ -54,7 +54,7 @@ export function nkaliceCard(name) {
 }
 export var NK_SUGAR_NAMES = ["シュガー（NIKKE）", "Sugar (NIKKE)"];
 export function nksugarCard(name) {
-  return extraFixedCard(name, { epithet: "カフェスウィーティーの配達屋", classId: "ranger", elementId: "wind", subElementId: "battle", hp: 166, atk: 29, spd: 30, form: "humanoid", species: "nksugar", skin: "#f2c79b", hair: "#23232e", primary: "#23232e", secondary: "#e8c85a", accent: "#d92b3a", s1: ["シュガーの速射", 245, "wind"], s2: ["バイク突撃", 215, "battle"], d1: "速射で撃つ遠距離攻撃", d2: "バイクで突っ込む近距離攻撃" });
+  return extraFixedCard(name, { epithet: "カフェスウィーティーの配達屋", classId: "ranger", elementId: "wind", subElementId: "brave", hp: 166, atk: 29, spd: 30, form: "humanoid", species: "nksugar", skin: "#f2c79b", hair: "#23232e", primary: "#23232e", secondary: "#e8c85a", accent: "#d92b3a", s1: ["シュガーの速射", 245, "wind"], s2: ["バイク突撃", 215, "brave"], d1: "速射で撃つ遠距離攻撃", d2: "バイクで突っ込む近距離攻撃" });
 }
 export var NK_FRIMA_NAMES = ["フリマ", "Frima"];
 export function nkfrimaCard(name) {
@@ -62,7 +62,7 @@ export function nkfrimaCard(name) {
 }
 export var NK_MILK_NAMES = ["ミルク（NIKKE）", "Milk (NIKKE)"];
 export function nkmilkCard(name) {
-  return extraFixedCard(name, { epithet: "カフェスウィーティーの毒舌", classId: "assassin", elementId: "battle", subElementId: "faker", hp: 160, atk: 28, spd: 29, form: "humanoid", species: "nkmilk", skin: "#ffe0d0", hair: "#e8e4da", primary: "#23232e", secondary: "#f2f2f2", accent: "#d92b3a", s1: ["ミルクの拳", 240, "battle"], s2: ["毒舌の一撃", 195, "faker"], d1: "拳で殴る近距離攻撃", d2: "毒舌で怯ませる遠距離攻撃" });
+  return extraFixedCard(name, { epithet: "カフェスウィーティーの毒舌", classId: "assassin", elementId: "brave", subElementId: "faker", hp: 160, atk: 28, spd: 29, form: "humanoid", species: "nkmilk", skin: "#ffe0d0", hair: "#e8e4da", primary: "#23232e", secondary: "#f2f2f2", accent: "#d92b3a", s1: ["ミルクの拳", 240, "brave"], s2: ["毒舌の一撃", 195, "faker"], d1: "拳で殴る近距離攻撃", d2: "毒舌で怯ませる遠距離攻撃" });
 }
 export var NK_LUDMILLA_NAMES = ["ルドミラ", "Ludmilla"];
 export function nkludmillaCard(name) {
@@ -98,7 +98,7 @@ export function mtsamusCard(name) {
 }
 export var MT_ZERO_NAMES = ["ゼロスーツサムス", "Zero Suit Samus"];
 export function mtzeroCard(name) {
-  return extraFixedCard(name, { epithet: "素顔の戦士", classId: "assassin", elementId: "thunder", subElementId: "battle", hp: 165, atk: 30, spd: 36, form: "humanoid", species: "mtzero", skin: "#ffe0d0", hair: "#e8c85a", primary: "#2a4d9b", secondary: "#7cc7ff", accent: "#d92b3a", s1: ["パラライザー", 230, "thunder"], s2: ["プラズマウィップ", 215, "thunder"], d1: "麻痺弾を放つ遠距離攻撃", d2: "ウィップで打つ近距離攻撃" });
+  return extraFixedCard(name, { epithet: "素顔の戦士", classId: "assassin", elementId: "thunder", subElementId: "brave", hp: 165, atk: 30, spd: 36, form: "humanoid", species: "mtzero", skin: "#ffe0d0", hair: "#e8c85a", primary: "#2a4d9b", secondary: "#7cc7ff", accent: "#d92b3a", s1: ["パラライザー", 230, "thunder"], s2: ["プラズマウィップ", 215, "thunder"], d1: "麻痺弾を放つ遠距離攻撃", d2: "ウィップで打つ近距離攻撃" });
 }
 export var MT_RIDLEY_NAMES = ["リドリー", "Ridley"];
 export function mtridleyCard(name) {
@@ -154,7 +154,7 @@ export function mtsaxCard(name) {
 }
 export var MT_RAVEN_NAMES = ["レイヴンビーク", "Raven Beak"];
 export function mtravenCard(name) {
-  return extraFixedCard(name, { epithet: "鳥人族の戦士長", classId: "knight", elementId: "battle", subElementId: "dark", hp: 196, atk: 35, spd: 30, form: "humanoid", species: "mtravenbeak", skin: "#3a3f4a", hair: "#23232e", primary: "#8a2a2a", secondary: "#23232e", accent: "#f4c92f", s1: ["レイヴンビークの波動弾", 265, "battle"], s2: ["鳥人族の剣戟", 250, "dark"], d1: "波動弾を放つ遠距離攻撃", d2: "剣戟で斬る近距離攻撃" });
+  return extraFixedCard(name, { epithet: "鳥人族の戦士長", classId: "knight", elementId: "brave", subElementId: "dark", hp: 196, atk: 35, spd: 30, form: "humanoid", species: "mtravenbeak", skin: "#3a3f4a", hair: "#23232e", primary: "#8a2a2a", secondary: "#23232e", accent: "#f4c92f", s1: ["レイヴンビークの波動弾", 265, "brave"], s2: ["鳥人族の剣戟", 250, "dark"], d1: "波動弾を放つ遠距離攻撃", d2: "剣戟で斬る近距離攻撃" });
 }
 export var MT_ADAM_NAMES = ["アダム・マルコビッチ", "アダム", "Adam Malkovich"];
 export function mtadamCard(name) {
@@ -162,7 +162,7 @@ export function mtadamCard(name) {
 }
 export var MT_ANTHONY_NAMES = ["アンソニー・ヒッグス", "アンソニー", "Anthony Higgs"];
 export function mtanthonyCard(name) {
-  return extraFixedCard(name, { epithet: "連邦の頼れる兄貴", classId: "ranger", elementId: "fire", subElementId: "battle", hp: 180, atk: 30, spd: 25, form: "humanoid", species: "mtanthony", skin: "#8a5a3a", hair: "#23232e", primary: "#2e7d5b", secondary: "#3a3f4a", accent: "#f4532a", s1: ["アンソニーのプラズマ砲", 250, "fire"], s2: ["兄貴のタックル", 215, "battle"], d1: "プラズマ砲で撃つ遠距離攻撃", d2: "タックルする近距離攻撃" });
+  return extraFixedCard(name, { epithet: "連邦の頼れる兄貴", classId: "ranger", elementId: "fire", subElementId: "brave", hp: 180, atk: 30, spd: 25, form: "humanoid", species: "mtanthony", skin: "#8a5a3a", hair: "#23232e", primary: "#2e7d5b", secondary: "#3a3f4a", accent: "#f4532a", s1: ["アンソニーのプラズマ砲", 250, "fire"], s2: ["兄貴のタックル", 215, "brave"], d1: "プラズマ砲で撃つ遠距離攻撃", d2: "タックルする近距離攻撃" });
 }
 export var MT_NIGHTMARE_NAMES = ["ナイトメア（メトロイド）", "Nightmare (Metroid)"];
 export function mtnightmareCard(name) {
@@ -186,11 +186,11 @@ export function mtbotwoonCard(name) {
 }
 export var MT_KIHUNTER_NAMES = ["キハンター", "KiHunter"];
 export function mtkihunterCard(name) {
-  return extraFixedCard(name, { epithet: "宇宙海賊の飛行兵", classId: "monster", elementId: "wind", subElementId: "earth", hp: 165, atk: 29, spd: 30, form: "bird", species: "mtkihunter", skin: "#e8c85a", hair: "#8a6a1a", primary: "#e8c85a", secondary: "#5d4037", accent: "#d92b3a", s1: ["キハンターの針撃", 235, "wind"], s2: ["急降下アタック", 215, "battle"], d1: "針を放つ遠距離攻撃", d2: "急降下で襲う近距離攻撃" });
+  return extraFixedCard(name, { epithet: "宇宙海賊の飛行兵", classId: "monster", elementId: "wind", subElementId: "earth", hp: 165, atk: 29, spd: 30, form: "bird", species: "mtkihunter", skin: "#e8c85a", hair: "#8a6a1a", primary: "#e8c85a", secondary: "#5d4037", accent: "#d92b3a", s1: ["キハンターの針撃", 235, "wind"], s2: ["急降下アタック", 215, "brave"], d1: "針を放つ遠距離攻撃", d2: "急降下で襲う近距離攻撃" });
 }
 export var MT_PIRATE_NAMES = ["スペースパイレーツ", "Space Pirate"];
 export function mtpirateCard(name) {
-  return extraFixedCard(name, { epithet: "銀河の略奪者", classId: "assassin", elementId: "metal", subElementId: "battle", hp: 170, atk: 30, spd: 28, form: "humanoid", species: "mtpirate", skin: "#3a3f4a", hair: "#23232e", primary: "#3a3f4a", secondary: "#5a2a6e", accent: "#d92b3a", s1: ["パイレーツの鎌撃", 245, "metal"], s2: ["略奪の奇襲", 220, "battle"], d1: "鎌で斬る近距離攻撃", d2: "奇襲する近距離攻撃" });
+  return extraFixedCard(name, { epithet: "銀河の略奪者", classId: "assassin", elementId: "metal", subElementId: "brave", hp: 170, atk: 30, spd: 28, form: "humanoid", species: "mtpirate", skin: "#3a3f4a", hair: "#23232e", primary: "#3a3f4a", secondary: "#5a2a6e", accent: "#d92b3a", s1: ["パイレーツの鎌撃", 245, "metal"], s2: ["略奪の奇襲", 220, "brave"], d1: "鎌で斬る近距離攻撃", d2: "奇襲する近距離攻撃" });
 }
 export var MT_QUIETROBE_NAMES = ["クワイエットローブ", "Quiet Robe"];
 export function mtquietrobeCard(name) {
@@ -226,7 +226,7 @@ export function srpuddingCard(name) {
 }
 export var SR_POCHACCO_NAMES = ["ポチャッコ", "Pochacco"];
 export function srpochaccoCard(name) {
-  return extraFixedCard(name, { epithet: "スポーツ万能の子犬", classId: "monster", elementId: "battle", subElementId: "wind", hp: 156, atk: 27, spd: 30, form: "beast", species: "srpochacco", skin: "#ffffff", hair: "#23232e", primary: "#d92b3a", secondary: "#f2f2f2", accent: "#7cc7ff", s1: ["ポチャッコのサッカーシュート", 235, "battle"], s2: ["スケボーダッシュ", 205, "wind"], d1: "シュートを放つ遠距離攻撃", d2: "駆け抜ける近距離攻撃" });
+  return extraFixedCard(name, { epithet: "スポーツ万能の子犬", classId: "monster", elementId: "brave", subElementId: "wind", hp: 156, atk: 27, spd: 30, form: "beast", species: "srpochacco", skin: "#ffffff", hair: "#23232e", primary: "#d92b3a", secondary: "#f2f2f2", accent: "#7cc7ff", s1: ["ポチャッコのサッカーシュート", 235, "brave"], s2: ["スケボーダッシュ", 205, "wind"], d1: "シュートを放つ遠距離攻撃", d2: "駆け抜ける近距離攻撃" });
 }
 export var SR_KEROPPI_NAMES = ["けろけろけろっぴ", "けろっぴ", "Keroppi"];
 export function srkeroppiCard(name) {
@@ -242,7 +242,7 @@ export function srhangyodonCard(name) {
 }
 export var SR_PEKKLE_NAMES = ["あひるのペックル", "ペックル", "Pekkle"];
 export function srpekkleCard(name) {
-  return extraFixedCard(name, { epithet: "歌って踊れるアヒル", classId: "monster", elementId: "water", subElementId: "wind", hp: 150, atk: 25, spd: 27, form: "bird", species: "srpekkle", skin: "#ffffff", hair: "#ffffff", primary: "#7cc7ff", secondary: "#f4c92f", accent: "#f06292", s1: ["ペックルのタップダンス", 215, "water"], s2: ["くちばしアタック", 185, "battle"], d1: "踊って攻める近距離攻撃", d2: "くちばしで突く近距離攻撃" });
+  return extraFixedCard(name, { epithet: "歌って踊れるアヒル", classId: "monster", elementId: "water", subElementId: "wind", hp: 150, atk: 25, spd: 27, form: "bird", species: "srpekkle", skin: "#ffffff", hair: "#ffffff", primary: "#7cc7ff", secondary: "#f4c92f", accent: "#f06292", s1: ["ペックルのタップダンス", 215, "water"], s2: ["くちばしアタック", 185, "brave"], d1: "踊って攻める近距離攻撃", d2: "くちばしで突く近距離攻撃" });
 }
 export var SR_TUXEDO_NAMES = ["タキシードサム", "Tuxedosam"];
 export function srtuxedoCard(name) {
@@ -266,7 +266,7 @@ export function srkuririnCard(name) {
 }
 export var SR_TABO_NAMES = ["みんなのたあ坊", "たあ坊", "Minna no Tabo"];
 export function srtaboCard(name) {
-  return extraFixedCard(name, { epithet: "元気いっぱいの男の子", classId: "monster", elementId: "battle", subElementId: "lovely", hp: 152, atk: 26, spd: 28, form: "humanoid", species: "srtabo", skin: "#ffe0d0", hair: "#23232e", primary: "#d92b3a", secondary: "#f2f2f2", accent: "#7cc7ff", s1: ["たあ坊の元気パンチ", 220, "battle"], s2: ["みんなで応援", 85, "lovely"], d1: "パンチする近距離攻撃", d2: "応援を広げる全体攻撃" });
+  return extraFixedCard(name, { epithet: "元気いっぱいの男の子", classId: "monster", elementId: "brave", subElementId: "lovely", hp: 152, atk: 26, spd: 28, form: "humanoid", species: "srtabo", skin: "#ffe0d0", hair: "#23232e", primary: "#d92b3a", secondary: "#f2f2f2", accent: "#7cc7ff", s1: ["たあ坊の元気パンチ", 220, "brave"], s2: ["みんなで応援", 85, "lovely"], d1: "パンチする近距離攻撃", d2: "応援を広げる全体攻撃" });
 }
 export var SR_MONKICHI_NAMES = ["おさるのもんきち", "もんきち", "Osaru no Monkichi"];
 export function srmonkichiCard(name) {
@@ -282,7 +282,7 @@ export function srmellCard(name) {
 }
 export var SR_RETSUKO_NAMES = ["アグレッシブ烈子", "烈子", "Aggretsuko"];
 export function srretsukoCard(name) {
-  return extraFixedCard(name, { epithet: "デスボイスのOL", classId: "mage", elementId: "battle", subElementId: "dark", hp: 156, atk: 27, spd: 26, form: "humanoid", species: "srretsuko", skin: "#e8862a", hair: "#c05a1a", primary: "#26355e", secondary: "#f2f2f2", accent: "#d92b3a", s1: ["烈子のデスボイス", 100, "battle"], s2: ["カラオケマイク撃", 205, "dark"], d1: "デスボイスを広げる全体攻撃", d2: "マイクで殴る近距離攻撃" });
+  return extraFixedCard(name, { epithet: "デスボイスのOL", classId: "mage", elementId: "brave", subElementId: "dark", hp: 156, atk: 27, spd: 26, form: "humanoid", species: "srretsuko", skin: "#e8862a", hair: "#c05a1a", primary: "#26355e", secondary: "#f2f2f2", accent: "#d92b3a", s1: ["烈子のデスボイス", 100, "brave"], s2: ["カラオケマイク撃", 205, "dark"], d1: "デスボイスを広げる全体攻撃", d2: "マイクで殴る近距離攻撃" });
 }
 export var SR_DANIEL_NAMES = ["ディアダニエル", "ダニエル", "Dear Daniel"];
 export function srdanielCard(name) {
@@ -322,11 +322,11 @@ export function onmemchoCard(name) {
 }
 export var ON_HIMEKAWA_NAMES = ["姫川大輝", "大輝", "Taiki Himekawa"];
 export function onhimekawaCard(name) {
-  return extraFixedCard(name, { epithet: "劇団の若きエース", classId: "knight", elementId: "battle", subElementId: "dark", hp: 172, atk: 30, spd: 27, form: "humanoid", species: "onhimekawa", skin: "#ffe0d0", hair: "#23232e", primary: "#23232e", secondary: "#f2f2f2", accent: "#8a2a2a", s1: ["大輝の舞台剣戟", 250, "battle"], s2: ["重圧の演技", 210, "dark"], d1: "舞台で斬る近距離攻撃", d2: "演技で圧する遠距離攻撃" });
+  return extraFixedCard(name, { epithet: "劇団の若きエース", classId: "knight", elementId: "brave", subElementId: "dark", hp: 172, atk: 30, spd: 27, form: "humanoid", species: "onhimekawa", skin: "#ffe0d0", hair: "#23232e", primary: "#23232e", secondary: "#f2f2f2", accent: "#8a2a2a", s1: ["大輝の舞台剣戟", 250, "brave"], s2: ["重圧の演技", 210, "dark"], d1: "舞台で斬る近距離攻撃", d2: "演技で圧する遠距離攻撃" });
 }
 export var ON_MELT_NAMES = ["鳴嶋メルト", "メルト", "Melt Narushima"];
 export function onmeltCard(name) {
-  return extraFixedCard(name, { epithet: "成長するイケメン俳優", classId: "assassin", elementId: "battle", subElementId: "fire", hp: 168, atk: 28, spd: 28, form: "humanoid", species: "onmelt", skin: "#ffe0d0", hair: "#8a5a3a", primary: "#f2f2f2", secondary: "#26355e", accent: "#f4532a", s1: ["メルトの本気の剣", 240, "battle"], s2: ["努力の結晶", 200, "fire"], d1: "本気で斬る近距離攻撃", d2: "努力を放つ遠距離攻撃" });
+  return extraFixedCard(name, { epithet: "成長するイケメン俳優", classId: "assassin", elementId: "brave", subElementId: "fire", hp: 168, atk: 28, spd: 28, form: "humanoid", species: "onmelt", skin: "#ffe0d0", hair: "#8a5a3a", primary: "#f2f2f2", secondary: "#26355e", accent: "#f4532a", s1: ["メルトの本気の剣", 240, "brave"], s2: ["努力の結晶", 200, "fire"], d1: "本気で斬る近距離攻撃", d2: "努力を放つ遠距離攻撃" });
 }
 export var ON_FRILL_NAMES = ["不知火フリル", "フリル", "Frill Shiranui"];
 export function onfrillCard(name) {
@@ -350,7 +350,7 @@ export function kgkaguyaCard(name) {
 }
 export var KG_MIYUKI_NAMES = ["白銀御行", "御行", "Miyuki Shirogane"];
 export function kgmiyukiCard(name) {
-  return extraFixedCard(name, { epithet: "生徒会長", classId: "knight", elementId: "light", subElementId: "battle", hp: 172, atk: 29, spd: 27, form: "humanoid", species: "kgmiyuki", skin: "#ffe0d0", hair: "#e8c85a", primary: "#23232e", secondary: "#f2f2f2", accent: "#f4c92f", s1: ["御行のリーダーシップ", 240, "light"], s2: ["努力の勉強撃", 205, "battle"], d1: "統率で攻める遠距離攻撃", d2: "努力で攻める近距離攻撃" });
+  return extraFixedCard(name, { epithet: "生徒会長", classId: "knight", elementId: "light", subElementId: "brave", hp: 172, atk: 29, spd: 27, form: "humanoid", species: "kgmiyuki", skin: "#ffe0d0", hair: "#e8c85a", primary: "#23232e", secondary: "#f2f2f2", accent: "#f4c92f", s1: ["御行のリーダーシップ", 240, "light"], s2: ["努力の勉強撃", 205, "brave"], d1: "統率で攻める遠距離攻撃", d2: "努力で攻める近距離攻撃" });
 }
 export var KG_CHIKA_NAMES = ["藤原千花", "千花", "Chika Fujiwara"];
 export function kgchikaCard(name) {
@@ -362,11 +362,11 @@ export function kgishigamiCard(name) {
 }
 export var KG_MIKO_NAMES = ["伊井野ミコ", "ミコ", "Miko Iino"];
 export function kgmikoCard(name) {
-  return extraFixedCard(name, { epithet: "風紀の番人", classId: "knight", elementId: "light", subElementId: "battle", hp: 152, atk: 26, spd: 27, form: "humanoid", species: "kgmiko", skin: "#ffe0d0", hair: "#8a5a3a", primary: "#23232e", secondary: "#f2f2f2", accent: "#d92b3a", s1: ["ミコの風紀指導", 220, "light"], s2: ["正義の指摘", 185, "battle"], d1: "指導で攻める遠距離攻撃", d2: "指摘する遠距離攻撃" });
+  return extraFixedCard(name, { epithet: "風紀の番人", classId: "knight", elementId: "light", subElementId: "brave", hp: 152, atk: 26, spd: 27, form: "humanoid", species: "kgmiko", skin: "#ffe0d0", hair: "#8a5a3a", primary: "#23232e", secondary: "#f2f2f2", accent: "#d92b3a", s1: ["ミコの風紀指導", 220, "light"], s2: ["正義の指摘", 185, "brave"], d1: "指導で攻める遠距離攻撃", d2: "指摘する遠距離攻撃" });
 }
 export var KG_HAYASAKA_NAMES = ["早坂愛", "早坂", "Ai Hayasaka"];
 export function kghayasakaCard(name) {
-  return extraFixedCard(name, { epithet: "万能の近侍", classId: "assassin", elementId: "faker", subElementId: "battle", hp: 164, atk: 29, spd: 31, form: "humanoid", species: "kghayasaka", skin: "#ffe0d0", hair: "#f6e3c0", primary: "#23232e", secondary: "#f2f2f2", accent: "#7cc7ff", s1: ["早坂の変装術", 240, "faker"], s2: ["ギャルの笑顔", 195, "lovely"], d1: "変装で惑わす遠距離攻撃", d2: "笑顔で惑わす遠距離攻撃" });
+  return extraFixedCard(name, { epithet: "万能の近侍", classId: "assassin", elementId: "faker", subElementId: "brave", hp: 164, atk: 29, spd: 31, form: "humanoid", species: "kghayasaka", skin: "#ffe0d0", hair: "#f6e3c0", primary: "#23232e", secondary: "#f2f2f2", accent: "#7cc7ff", s1: ["早坂の変装術", 240, "faker"], s2: ["ギャルの笑顔", 195, "lovely"], d1: "変装で惑わす遠距離攻撃", d2: "笑顔で惑わす遠距離攻撃" });
 }
 export var KG_KEI_NAMES = ["白銀圭", "圭", "Kei Shirogane"];
 export function kgkeiCard(name) {
@@ -386,47 +386,47 @@ export function kgobutsuCard(name) {
 }
 export var KJ_KAFKA_NAMES = ["日比野カフカ", "カフカ", "Kafka Hibino"];
 export function kjkafkaCard(name) {
-  return extraFixedCard(name, { epithet: "怪獣になった男", classId: "knight", elementId: "battle", subElementId: "earth", hp: 178, atk: 31, spd: 28, form: "humanoid", species: "kjkafka", skin: "#f2c79b", hair: "#23232e", primary: "#26355e", secondary: "#3a3f4a", accent: "#7cc7ff", s1: ["カフカの本気パンチ", 250, "battle"], s2: ["解体屋の知識", 200, "earth"], d1: "本気で殴る近距離攻撃", d2: "知識で攻める遠距離攻撃" });
+  return extraFixedCard(name, { epithet: "怪獣になった男", classId: "knight", elementId: "brave", subElementId: "earth", hp: 178, atk: 31, spd: 28, form: "humanoid", species: "kjkafka", skin: "#f2c79b", hair: "#23232e", primary: "#26355e", secondary: "#3a3f4a", accent: "#7cc7ff", s1: ["カフカの本気パンチ", 250, "brave"], s2: ["解体屋の知識", 200, "earth"], d1: "本気で殴る近距離攻撃", d2: "知識で攻める遠距離攻撃" });
 }
 export var KJ_NO8_NAMES = ["怪獣8号", "Kaiju No. 8"];
 export function kjno8Card(name) {
-  return extraFixedCard(name, { epithet: "フォルティチュード9.8", classId: "monster", elementId: "battle", subElementId: "thunder", hp: 190, atk: 34, spd: 29, form: "humanoid", species: "kjno8", skin: "#26355e", hair: "#101736", primary: "#26355e", secondary: "#101736", accent: "#7cc7ff", s1: ["8号の核撃パンチ", 280, "battle"], s2: ["怪獣の咆哮", 95, "thunder"], d1: "核を撃ち抜く近距離攻撃", d2: "咆哮を広げる全体攻撃" });
+  return extraFixedCard(name, { epithet: "フォルティチュード9.8", classId: "monster", elementId: "brave", subElementId: "thunder", hp: 190, atk: 34, spd: 29, form: "humanoid", species: "kjno8", skin: "#26355e", hair: "#101736", primary: "#26355e", secondary: "#101736", accent: "#7cc7ff", s1: ["8号の核撃パンチ", 280, "brave"], s2: ["怪獣の咆哮", 95, "thunder"], d1: "核を撃ち抜く近距離攻撃", d2: "咆哮を広げる全体攻撃" });
 }
 export var KJ_RENO_NAMES = ["市川レノ", "レノ", "Reno Ichikawa"];
 export function kjrenoCard(name) {
-  return extraFixedCard(name, { epithet: "カフカの相棒", classId: "ranger", elementId: "ice", subElementId: "battle", hp: 170, atk: 29, spd: 29, form: "humanoid", species: "kjreno", skin: "#ffe0d0", hair: "#e8e4da", primary: "#26355e", secondary: "#3a3f4a", accent: "#7cc7ff", s1: ["レノの冷凍弾", 245, "ice"], s2: ["相棒の援護射撃", 205, "battle"], d1: "冷凍弾を放つ遠距離攻撃", d2: "援護で撃つ遠距離攻撃" });
+  return extraFixedCard(name, { epithet: "カフカの相棒", classId: "ranger", elementId: "ice", subElementId: "brave", hp: 170, atk: 29, spd: 29, form: "humanoid", species: "kjreno", skin: "#ffe0d0", hair: "#e8e4da", primary: "#26355e", secondary: "#3a3f4a", accent: "#7cc7ff", s1: ["レノの冷凍弾", 245, "ice"], s2: ["相棒の援護射撃", 205, "brave"], d1: "冷凍弾を放つ遠距離攻撃", d2: "援護で撃つ遠距離攻撃" });
 }
 export var KJ_MINA_NAMES = ["亜白ミナ", "ミナ", "Mina Ashiro"];
 export function kjminaCard(name) {
-  return extraFixedCard(name, { epithet: "第三部隊の隊長", classId: "ranger", elementId: "thunder", subElementId: "battle", hp: 172, atk: 31, spd: 28, form: "humanoid", species: "kjmina", skin: "#ffe0d0", hair: "#23232e", primary: "#26355e", secondary: "#f2f2f2", accent: "#d92b3a", s1: ["ミナの超長距離射撃", 270, "thunder"], s2: ["虎の相棒タックル", 200, "battle"], d1: "長距離で撃ち抜く遠距離攻撃", d2: "虎が襲う近距離攻撃" });
+  return extraFixedCard(name, { epithet: "第三部隊の隊長", classId: "ranger", elementId: "thunder", subElementId: "brave", hp: 172, atk: 31, spd: 28, form: "humanoid", species: "kjmina", skin: "#ffe0d0", hair: "#23232e", primary: "#26355e", secondary: "#f2f2f2", accent: "#d92b3a", s1: ["ミナの超長距離射撃", 270, "thunder"], s2: ["虎の相棒タックル", 200, "brave"], d1: "長距離で撃ち抜く遠距離攻撃", d2: "虎が襲う近距離攻撃" });
 }
 export var KJ_HOSHINA_NAMES = ["保科宗四郎", "保科", "Soshiro Hoshina"];
 export function kjhoshinaCard(name) {
-  return extraFixedCard(name, { epithet: "刀の副隊長", classId: "assassin", elementId: "battle", subElementId: "wind", hp: 174, atk: 32, spd: 33, form: "humanoid", species: "kjhoshina", skin: "#ffe0d0", hair: "#26355e", primary: "#26355e", secondary: "#23232e", accent: "#f4c92f", s1: ["保科の双刀斬", 265, "battle"], s2: ["小隊式の連撃", 225, "wind"], d1: "双刀で斬る近距離攻撃", d2: "連撃で斬る近距離攻撃" });
+  return extraFixedCard(name, { epithet: "刀の副隊長", classId: "assassin", elementId: "brave", subElementId: "wind", hp: 174, atk: 32, spd: 33, form: "humanoid", species: "kjhoshina", skin: "#ffe0d0", hair: "#26355e", primary: "#26355e", secondary: "#23232e", accent: "#f4c92f", s1: ["保科の双刀斬", 265, "brave"], s2: ["小隊式の連撃", 225, "wind"], d1: "双刀で斬る近距離攻撃", d2: "連撃で斬る近距離攻撃" });
 }
 export var KJ_KIKORU_NAMES = ["四ノ宮キコル", "キコル", "Kikoru Shinomiya"];
 export function kjkikoruCard(name) {
-  return extraFixedCard(name, { epithet: "天才新人", classId: "assassin", elementId: "battle", subElementId: "fire", hp: 168, atk: 31, spd: 31, form: "humanoid", species: "kjkikoru", skin: "#ffe0d0", hair: "#f6e3c0", primary: "#26355e", secondary: "#f2f2f2", accent: "#d92b3a", s1: ["キコルの戦斧", 260, "battle"], s2: ["解放戦力95%", 220, "fire"], d1: "戦斧で斬る近距離攻撃", d2: "全力で斬る近距離攻撃" });
+  return extraFixedCard(name, { epithet: "天才新人", classId: "assassin", elementId: "brave", subElementId: "fire", hp: 168, atk: 31, spd: 31, form: "humanoid", species: "kjkikoru", skin: "#ffe0d0", hair: "#f6e3c0", primary: "#26355e", secondary: "#f2f2f2", accent: "#d92b3a", s1: ["キコルの戦斧", 260, "brave"], s2: ["解放戦力95%", 220, "fire"], d1: "戦斧で斬る近距離攻撃", d2: "全力で斬る近距離攻撃" });
 }
 export var KJ_IHARU_NAMES = ["古橋伊春", "伊春", "Iharu Furuhashi"];
 export function kjiharuCard(name) {
-  return extraFixedCard(name, { epithet: "負けず嫌いの秀才", classId: "ranger", elementId: "battle", subElementId: "wind", hp: 172, atk: 29, spd: 29, form: "humanoid", species: "kjiharu", skin: "#ffe0d0", hair: "#c03a2a", primary: "#26355e", secondary: "#3a3f4a", accent: "#f4532a", s1: ["伊春の突撃射撃", 240, "battle"], s2: ["意地の一撃", 205, "battle"], d1: "突撃して撃つ遠距離攻撃", d2: "意地で殴る近距離攻撃" });
+  return extraFixedCard(name, { epithet: "負けず嫌いの秀才", classId: "ranger", elementId: "brave", subElementId: "wind", hp: 172, atk: 29, spd: 29, form: "humanoid", species: "kjiharu", skin: "#ffe0d0", hair: "#c03a2a", primary: "#26355e", secondary: "#3a3f4a", accent: "#f4532a", s1: ["伊春の突撃射撃", 240, "brave"], s2: ["意地の一撃", 205, "brave"], d1: "突撃して撃つ遠距離攻撃", d2: "意地で殴る近距離攻撃" });
 }
 export var KJ_HARUICHI_NAMES = ["出雲ハルイチ", "ハルイチ", "Haruichi Izumo"];
 export function kjharuichiCard(name) {
-  return extraFixedCard(name, { epithet: "名家の御曹司", classId: "ranger", elementId: "battle", subElementId: "faker", hp: 174, atk: 29, spd: 28, form: "humanoid", species: "kjharuichi", skin: "#ffe0d0", hair: "#26355e", primary: "#26355e", secondary: "#f2f2f2", accent: "#f4c92f", s1: ["ハルイチの精密射撃", 245, "battle"], s2: ["御曹司の余裕", 195, "faker"], d1: "精密に撃つ遠距離攻撃", d2: "余裕で惑わす遠距離攻撃" });
+  return extraFixedCard(name, { epithet: "名家の御曹司", classId: "ranger", elementId: "brave", subElementId: "faker", hp: 174, atk: 29, spd: 28, form: "humanoid", species: "kjharuichi", skin: "#ffe0d0", hair: "#26355e", primary: "#26355e", secondary: "#f2f2f2", accent: "#f4c92f", s1: ["ハルイチの精密射撃", 245, "brave"], s2: ["御曹司の余裕", 195, "faker"], d1: "精密に撃つ遠距離攻撃", d2: "余裕で惑わす遠距離攻撃" });
 }
 export var KJ_AOI_NAMES = ["神楽木葵", "葵", "Aoi Kaguragi"];
 export function kjaoiCard(name) {
-  return extraFixedCard(name, { epithet: "陸自のエリート", classId: "knight", elementId: "battle", subElementId: "earth", hp: 176, atk: 30, spd: 27, form: "humanoid", species: "kjaoi", skin: "#f2c79b", hair: "#23232e", primary: "#26355e", secondary: "#3a3f4a", accent: "#e8c85a", s1: ["葵の重装アタック", 250, "battle"], s2: ["軍人の規律", 200, "earth"], d1: "重装で攻める近距離攻撃", d2: "規律で圧する遠距離攻撃" });
+  return extraFixedCard(name, { epithet: "陸自のエリート", classId: "knight", elementId: "brave", subElementId: "earth", hp: 176, atk: 30, spd: 27, form: "humanoid", species: "kjaoi", skin: "#f2c79b", hair: "#23232e", primary: "#26355e", secondary: "#3a3f4a", accent: "#e8c85a", s1: ["葵の重装アタック", 250, "brave"], s2: ["軍人の規律", 200, "earth"], d1: "重装で攻める近距離攻撃", d2: "規律で圧する遠距離攻撃" });
 }
 export var KJ_ISAO_NAMES = ["四ノ宮功", "功", "Isao Shinomiya"];
 export function kjisaoCard(name) {
-  return extraFixedCard(name, { epithet: "防衛隊長官", classId: "knight", elementId: "battle", subElementId: "thunder", hp: 185, atk: 33, spd: 27, form: "humanoid", species: "kjisao", skin: "#f2c79b", hair: "#c9ced6", primary: "#23232e", secondary: "#3a3f4a", accent: "#f4c92f", s1: ["功の怪獣兵器撃", 270, "battle"], s2: ["長官の威圧", 210, "thunder"], d1: "兵器で撃つ遠距離攻撃", d2: "威圧で圧する遠距離攻撃" });
+  return extraFixedCard(name, { epithet: "防衛隊長官", classId: "knight", elementId: "brave", subElementId: "thunder", hp: 185, atk: 33, spd: 27, form: "humanoid", species: "kjisao", skin: "#f2c79b", hair: "#c9ced6", primary: "#23232e", secondary: "#3a3f4a", accent: "#f4c92f", s1: ["功の怪獣兵器撃", 270, "brave"], s2: ["長官の威圧", 210, "thunder"], d1: "兵器で撃つ遠距離攻撃", d2: "威圧で圧する遠距離攻撃" });
 }
 export var KJ_GEN_NAMES = ["鳴海弦", "鳴海", "Gen Narumi"];
 export function kjgenCard(name) {
-  return extraFixedCard(name, { epithet: "第一部隊隊長", classId: "assassin", elementId: "battle", subElementId: "thunder", hp: 176, atk: 32, spd: 30, form: "humanoid", species: "kjgen", skin: "#ffe0d0", hair: "#23232e", primary: "#23232e", secondary: "#3a3f4a", accent: "#d92b3a", s1: ["鳴海の銃剣斬", 265, "battle"], s2: ["未来視の先読み", 220, "faker"], d1: "銃剣で斬る近距離攻撃", d2: "先読みで攻める遠距離攻撃" });
+  return extraFixedCard(name, { epithet: "第一部隊隊長", classId: "assassin", elementId: "brave", subElementId: "thunder", hp: 176, atk: 32, spd: 30, form: "humanoid", species: "kjgen", skin: "#ffe0d0", hair: "#23232e", primary: "#23232e", secondary: "#3a3f4a", accent: "#d92b3a", s1: ["鳴海の銃剣斬", 265, "brave"], s2: ["未来視の先読み", 220, "faker"], d1: "銃剣で斬る近距離攻撃", d2: "先読みで攻める遠距離攻撃" });
 }
 export var KJ_NO9_NAMES = ["怪獣9号", "Kaiju No. 9"];
 export function kjno9Card(name) {
@@ -434,11 +434,11 @@ export function kjno9Card(name) {
 }
 export var KJ_NO10_NAMES = ["怪獣10号", "Kaiju No. 10"];
 export function kjno10Card(name) {
-  return extraFixedCard(name, { epithet: "戦闘狂の怪獣", classId: "monster", elementId: "battle", subElementId: "horror", hp: 192, atk: 34, spd: 27, form: "humanoid", species: "kjno10", skin: "#c03a2a", hair: "#7a2040", primary: "#c03a2a", secondary: "#23232e", accent: "#f4c92f", s1: ["10号の猛攻", 265, "battle"], s2: ["戦闘の高揚", 220, "horror"], d1: "猛攻する近距離攻撃", d2: "高揚で攻める近距離攻撃" });
+  return extraFixedCard(name, { epithet: "戦闘狂の怪獣", classId: "monster", elementId: "brave", subElementId: "horror", hp: 192, atk: 34, spd: 27, form: "humanoid", species: "kjno10", skin: "#c03a2a", hair: "#7a2040", primary: "#c03a2a", secondary: "#23232e", accent: "#f4c92f", s1: ["10号の猛攻", 265, "brave"], s2: ["戦闘の高揚", 220, "horror"], d1: "猛攻する近距離攻撃", d2: "高揚で攻める近距離攻撃" });
 }
 export var KJ_EIJI_NAMES = ["長谷川エイジ", "エイジ", "Eiji Hasegawa"];
 export function kjeijiCard(name) {
-  return extraFixedCard(name, { epithet: "保科の理解者", classId: "knight", elementId: "battle", subElementId: "normal", hp: 176, atk: 29, spd: 26, form: "humanoid", species: "kjeiji", skin: "#f2c79b", hair: "#3a3f4a", primary: "#26355e", secondary: "#3a3f4a", accent: "#7cc7ff", s1: ["エイジの堅実射撃", 235, "battle"], s2: ["副隊長の支え", 190, "normal"], d1: "堅実に撃つ遠距離攻撃", d2: "支える遠距離攻撃" });
+  return extraFixedCard(name, { epithet: "保科の理解者", classId: "knight", elementId: "brave", subElementId: "normal", hp: 176, atk: 29, spd: 26, form: "humanoid", species: "kjeiji", skin: "#f2c79b", hair: "#3a3f4a", primary: "#26355e", secondary: "#3a3f4a", accent: "#7cc7ff", s1: ["エイジの堅実射撃", 235, "brave"], s2: ["副隊長の支え", 190, "normal"], d1: "堅実に撃つ遠距離攻撃", d2: "支える遠距離攻撃" });
 }
 export var DQ_MIREYU_NAMES = ["ミレーユ", "Mireille"];
 export function dqmireyuCard(name) {
@@ -446,11 +446,11 @@ export function dqmireyuCard(name) {
 }
 export var DQ_GABO_NAMES = ["ガボ", "Gabo"];
 export function dqgaboCard(name) {
-  return extraFixedCard(name, { epithet: "狼に育てられた少年", classId: "monster", elementId: "earth", subElementId: "battle", hp: 152, atk: 28, spd: 30, form: "humanoid", species: "dqgabo", skin: "#f2c79b", hair: "#8a5a3a", primary: "#e8a12a", secondary: "#5d4037", accent: "#f4c92f", s1: ["ガボの遠吠え", 225, "earth"], s2: ["噛みつき連撃", 205, "battle"], d1: "遠吠えを放つ遠距離攻撃", d2: "噛みつく近距離攻撃" });
+  return extraFixedCard(name, { epithet: "狼に育てられた少年", classId: "monster", elementId: "earth", subElementId: "brave", hp: 152, atk: 28, spd: 30, form: "humanoid", species: "dqgabo", skin: "#f2c79b", hair: "#8a5a3a", primary: "#e8a12a", secondary: "#5d4037", accent: "#f4c92f", s1: ["ガボの遠吠え", 225, "earth"], s2: ["噛みつき連撃", 205, "brave"], d1: "遠吠えを放つ遠距離攻撃", d2: "噛みつく近距離攻撃" });
 }
 export var DQ_MELVIN_NAMES = ["メルビン", "Melvin"];
 export function dqmelvinCard(name) {
-  return extraFixedCard(name, { epithet: "伝説の英雄", classId: "knight", elementId: "light", subElementId: "battle", hp: 176, atk: 30, spd: 24, form: "humanoid", species: "dqmelvin", skin: "#f2c79b", hair: "#c9ced6", primary: "#8a2a2a", secondary: "#3a3f4a", accent: "#f4c92f", s1: ["メルビンの英雄剣", 250, "light"], s2: ["老練の構え", 195, "battle"], d1: "英雄剣で斬る近距離攻撃", d2: "構えで守る近距離攻撃" });
+  return extraFixedCard(name, { epithet: "伝説の英雄", classId: "knight", elementId: "light", subElementId: "brave", hp: 176, atk: 30, spd: 24, form: "humanoid", species: "dqmelvin", skin: "#f2c79b", hair: "#c9ced6", primary: "#8a2a2a", secondary: "#3a3f4a", accent: "#f4c92f", s1: ["メルビンの英雄剣", 250, "light"], s2: ["老練の構え", 195, "brave"], d1: "英雄剣で斬る近距離攻撃", d2: "構えで守る近距離攻撃" });
 }
 export var DQ_AIRA_NAMES = ["アイラ（ドラクエ）", "Aira (DQ)"];
 export function dqairaCard(name) {
@@ -462,7 +462,7 @@ export function dqmaribelCard(name) {
 }
 export var DQ_KIEFER_NAMES = ["キーファ", "Kiefer"];
 export function dqkieferCard(name) {
-  return extraFixedCard(name, { epithet: "レブレサックの王子", classId: "knight", elementId: "battle", subElementId: "earth", hp: 172, atk: 29, spd: 27, form: "humanoid", species: "dqkiefer", skin: "#f2c79b", hair: "#8a5a3a", primary: "#8a2a2a", secondary: "#3a3f4a", accent: "#f4c92f", s1: ["キーファの王子剣", 245, "battle"], s2: ["石版の探求", 195, "earth"], d1: "王子剣で斬る近距離攻撃", d2: "探求で攻める遠距離攻撃" });
+  return extraFixedCard(name, { epithet: "レブレサックの王子", classId: "knight", elementId: "brave", subElementId: "earth", hp: 172, atk: 29, spd: 27, form: "humanoid", species: "dqkiefer", skin: "#f2c79b", hair: "#8a5a3a", primary: "#8a2a2a", secondary: "#3a3f4a", accent: "#f4c92f", s1: ["キーファの王子剣", 245, "brave"], s2: ["石版の探求", 195, "earth"], d1: "王子剣で斬る近距離攻撃", d2: "探求で攻める遠距離攻撃" });
 }
 export var DQ_WARUBOU_NAMES = ["ワルぼう", "Warubou"];
 export function dqwarubouCard(name) {
@@ -490,7 +490,7 @@ export function dqgoldenslimeCard(name) {
 }
 export var DQ_DARKDREAM_NAMES = ["ダークドレアム", "Dark Dream"];
 export function dqdarkdreamCard(name) {
-  return extraFixedCard(name, { epithet: "大魔王を超える悪魔", classId: "monster", elementId: "dark", subElementId: "battle", hp: 350, atk: 50, spd: 45, form: "humanoid", species: "dqdarkdream", skin: "#3a3f4a", hair: "#23232e", primary: "#23232e", secondary: "#5a2a6e", accent: "#d92b3a", s1: ["目にも留まらぬ早業", 150, "battle"], s2: ["はげしいほのお", 120, "flame"], d1: "目にも留まらぬ早業で敵1体を2回連続で攻撃する。クールタイム2。", d2: "はげしいほのおで敵全体を遠距離から焼く。", ab: ["魔王を超える者", "状態異常を受けない。ターン終了時に20%の確率でバイキルトを使い、こうげき段階が1上がる。"] });
+  return extraFixedCard(name, { epithet: "大魔王を超える悪魔", classId: "monster", elementId: "dark", subElementId: "brave", hp: 350, atk: 50, spd: 45, form: "humanoid", species: "dqdarkdream", skin: "#3a3f4a", hair: "#23232e", primary: "#23232e", secondary: "#5a2a6e", accent: "#d92b3a", s1: ["目にも留まらぬ早業", 150, "brave"], s2: ["はげしいほのお", 120, "flame"], d1: "目にも留まらぬ早業で敵1体を2回連続で攻撃する。クールタイム2。", d2: "はげしいほのおで敵全体を遠距離から焼く。", ab: ["魔王を超える者", "状態異常を受けない。ターン終了時に20%の確率でバイキルトを使い、こうげき段階が1上がる。"] });
 }
 export var DQ_PSYCHOPIZARO_NAMES = ["サイコピサロ", "Psycho Pizaro"];
 export function dqpsychopizaroCard(name) {
@@ -498,11 +498,11 @@ export function dqpsychopizaroCard(name) {
 }
 export var DQ_SLIMEKNIGHT_NAMES = ["スライムナイト", "Slime Knight"];
 export function dqslimeknightCard(name) {
-  return extraFixedCard(name, { epithet: "スライムに乗る騎士", classId: "knight", elementId: "battle", subElementId: "water", hp: 165, atk: 28, spd: 26, form: "humanoid", species: "dqslimeknight", skin: "#2e7d5b", hair: "#1a4a2a", primary: "#c9ced6", secondary: "#3a3f4a", accent: "#f4c92f", s1: ["スライムナイトの騎士剣", 235, "battle"], s2: ["相棒ダッシュ", 195, "water"], d1: "騎士剣で斬る近距離攻撃", d2: "駆け抜ける近距離攻撃" });
+  return extraFixedCard(name, { epithet: "スライムに乗る騎士", classId: "knight", elementId: "brave", subElementId: "water", hp: 165, atk: 28, spd: 26, form: "humanoid", species: "dqslimeknight", skin: "#2e7d5b", hair: "#1a4a2a", primary: "#c9ced6", secondary: "#3a3f4a", accent: "#f4c92f", s1: ["スライムナイトの騎士剣", 235, "brave"], s2: ["相棒ダッシュ", 195, "water"], d1: "騎士剣で斬る近距離攻撃", d2: "駆け抜ける近距離攻撃" });
 }
 export var DQ_GOLEM_NAMES = ["ゴーレム（ドラクエ）", "Golem (DQ)"];
 export function dqgolem2Card(name) {
-  return extraFixedCard(name, { epithet: "レンガの巨人", classId: "monster", elementId: "earth", subElementId: "battle", hp: 190, atk: 31, spd: 16, form: "golem", species: "dqgolem2", skin: "#c9a86a", hair: "#8a6a3a", primary: "#c9a86a", secondary: "#5d4037", accent: "#d92b3a", s1: ["ゴーレムの拳", 250, "earth"], s2: ["レンガの壁", 190, "earth"], d1: "拳で殴る近距離攻撃", d2: "壁で守る近距離攻撃" });
+  return extraFixedCard(name, { epithet: "レンガの巨人", classId: "monster", elementId: "earth", subElementId: "brave", hp: 190, atk: 31, spd: 16, form: "golem", species: "dqgolem2", skin: "#c9a86a", hair: "#8a6a3a", primary: "#c9a86a", secondary: "#5d4037", accent: "#d92b3a", s1: ["ゴーレムの拳", 250, "earth"], s2: ["レンガの壁", 190, "earth"], d1: "拳で殴る近距離攻撃", d2: "壁で守る近距離攻撃" });
 }
 export var DQ_HEALSLIME_NAMES = ["ホイミスライム", "Healslime"];
 export function dqhealslimeCard(name) {
@@ -514,11 +514,11 @@ export function dqbubbleslimeCard(name) {
 }
 export var MC_STEVE_NAMES = ["スティーブ（Minecraft）", "スティーブ", "Steve"];
 export function mcsteveCard(name) {
-  return extraFixedCard(name, { epithet: "全ての始まりの男", classId: "knight", elementId: "earth", subElementId: "battle", hp: 175, atk: 30, spd: 26, form: "humanoid", species: "mcsteve", skin: "#c98a5a", hair: "#5d4037", primary: "#2a9db8", secondary: "#26355e", accent: "#f4c92f", s1: ["スティーブのダイヤ剣", 255, "battle"], s2: ["ブロック設置", 195, "earth"], d1: "剣で斬る近距離攻撃", d2: "ブロックで守る近距離攻撃" });
+  return extraFixedCard(name, { epithet: "全ての始まりの男", classId: "knight", elementId: "earth", subElementId: "brave", hp: 175, atk: 30, spd: 26, form: "humanoid", species: "mcsteve", skin: "#c98a5a", hair: "#5d4037", primary: "#2a9db8", secondary: "#26355e", accent: "#f4c92f", s1: ["スティーブのダイヤ剣", 255, "brave"], s2: ["ブロック設置", 195, "earth"], d1: "剣で斬る近距離攻撃", d2: "ブロックで守る近距離攻撃" });
 }
 export var MC_ALEX_NAMES = ["アレックス", "Alex"];
 export function mcalexCard(name) {
-  return extraFixedCard(name, { epithet: "冒険好きの少女", classId: "ranger", elementId: "wind", subElementId: "battle", hp: 168, atk: 29, spd: 29, form: "humanoid", species: "mcalex", skin: "#ffe0d0", hair: "#e8862a", primary: "#2e7d5b", secondary: "#5d4037", accent: "#f4c92f", s1: ["アレックスの弓矢", 245, "wind"], s2: ["俊足の探索", 200, "wind"], d1: "弓で撃つ遠距離攻撃", d2: "駆け回る近距離攻撃" });
+  return extraFixedCard(name, { epithet: "冒険好きの少女", classId: "ranger", elementId: "wind", subElementId: "brave", hp: 168, atk: 29, spd: 29, form: "humanoid", species: "mcalex", skin: "#ffe0d0", hair: "#e8862a", primary: "#2e7d5b", secondary: "#5d4037", accent: "#f4c92f", s1: ["アレックスの弓矢", 245, "wind"], s2: ["俊足の探索", 200, "wind"], d1: "弓で撃つ遠距離攻撃", d2: "駆け回る近距離攻撃" });
 }
 export var MC_CREEPER_NAMES = ["クリーパー", "Creeper"];
 export function mccreeperCard(name) {
@@ -946,19 +946,19 @@ export function generateNewBatchCard(name) {
 }
 export var FE_MARTH_NAMES = ["マルス", "Marth"];
 export function femarthCard(name) {
-  return extraFixedCard(name, { epithet: "英雄王", classId: "knight", elementId: "light", subElementId: "battle", hp: 176, atk: 31, spd: 30, form: "humanoid", species: "femarth", skin: "#ffe0d0", hair: "#2a4d9b", primary: "#2a4d9b", secondary: "#f2f2f2", accent: "#f4c92f", s1: ["ファルシオン", 260, "light"], s2: ["ドルフィン斬", 220, "battle"], d1: "神剣で斬る近距離攻撃", d2: "跳んで斬る近距離攻撃" });
+  return extraFixedCard(name, { epithet: "英雄王", classId: "knight", elementId: "light", subElementId: "brave", hp: 176, atk: 31, spd: 30, form: "humanoid", species: "femarth", skin: "#ffe0d0", hair: "#2a4d9b", primary: "#2a4d9b", secondary: "#f2f2f2", accent: "#f4c92f", s1: ["ファルシオン", 260, "light"], s2: ["ドルフィン斬", 220, "brave"], d1: "神剣で斬る近距離攻撃", d2: "跳んで斬る近距離攻撃" });
 }
 export var FE_ROY_NAMES = ["ロイ", "Roy"];
 export function feroyCard(name) {
-  return extraFixedCard(name, { epithet: "若き獅子", classId: "knight", elementId: "flame", subElementId: "battle", hp: 172, atk: 30, spd: 29, form: "humanoid", species: "feroy", skin: "#ffe0d0", hair: "#c03a2a", primary: "#2a4d9b", secondary: "#f2f2f2", accent: "#f4c92f", s1: ["封印の剣", 255, "flame"], s2: ["フレイムソード", 215, "flame"], d1: "炎の剣で斬る近距離攻撃", d2: "炎を纏って斬る近距離攻撃" });
+  return extraFixedCard(name, { epithet: "若き獅子", classId: "knight", elementId: "flame", subElementId: "brave", hp: 172, atk: 30, spd: 29, form: "humanoid", species: "feroy", skin: "#ffe0d0", hair: "#c03a2a", primary: "#2a4d9b", secondary: "#f2f2f2", accent: "#f4c92f", s1: ["封印の剣", 255, "flame"], s2: ["フレイムソード", 215, "flame"], d1: "炎の剣で斬る近距離攻撃", d2: "炎を纏って斬る近距離攻撃" });
 }
 export var FE_IKE_NAMES = ["アイク", "Ike"];
 export function feikeCard(name) {
-  return extraFixedCard(name, { epithet: "蒼炎の勇者", classId: "knight", elementId: "battle", subElementId: "earth", hp: 185, atk: 33, spd: 27, form: "humanoid", species: "feike", skin: "#f2c79b", hair: "#26355e", primary: "#26355e", secondary: "#8a2a2a", accent: "#f4c92f", s1: ["ラグネル", 265, "battle"], s2: ["天空", 250, "battle"], d1: "大剣で斬る近距離攻撃", d2: "投げた剣と共に斬る近距離攻撃" });
+  return extraFixedCard(name, { epithet: "蒼炎の勇者", classId: "knight", elementId: "brave", subElementId: "earth", hp: 185, atk: 33, spd: 27, form: "humanoid", species: "feike", skin: "#f2c79b", hair: "#26355e", primary: "#26355e", secondary: "#8a2a2a", accent: "#f4c92f", s1: ["ラグネル", 265, "brave"], s2: ["天空", 250, "brave"], d1: "大剣で斬る近距離攻撃", d2: "投げた剣と共に斬る近距離攻撃" });
 }
 export var FE_CHROM_NAMES = ["クロム（FE）", "クロム", "Chrom"];
 export function fechromCard(name) {
-  return extraFixedCard(name, { epithet: "聖王国の王子", classId: "knight", elementId: "light", subElementId: "battle", hp: 178, atk: 31, spd: 28, form: "humanoid", species: "fechrom", skin: "#ffe0d0", hair: "#26355e", primary: "#26355e", secondary: "#f2f2f2", accent: "#7cc7ff", s1: ["クロムのファルシオン", 255, "light"], s2: ["絆の剣", 215, "battle"], d1: "神剣で斬る近距離攻撃", d2: "絆の剣で斬る近距離攻撃" });
+  return extraFixedCard(name, { epithet: "聖王国の王子", classId: "knight", elementId: "light", subElementId: "brave", hp: 178, atk: 31, spd: 28, form: "humanoid", species: "fechrom", skin: "#ffe0d0", hair: "#26355e", primary: "#26355e", secondary: "#f2f2f2", accent: "#7cc7ff", s1: ["クロムのファルシオン", 255, "light"], s2: ["絆の剣", 215, "brave"], d1: "神剣で斬る近距離攻撃", d2: "絆の剣で斬る近距離攻撃" });
 }
 export var FE_LUCINA_NAMES = ["ルキナ", "Lucina"];
 export function felucinaCard(name) {
@@ -966,7 +966,7 @@ export function felucinaCard(name) {
 }
 export var FE_LYN_NAMES = ["リン（FE）", "リンディス", "Lyn (FE)"];
 export function felynCard(name) {
-  return extraFixedCard(name, { epithet: "草原の剣士", classId: "assassin", elementId: "wind", subElementId: "battle", hp: 166, atk: 30, spd: 34, form: "humanoid", species: "felyn", skin: "#ffe0d0", hair: "#2e7d5b", primary: "#2a4d9b", secondary: "#f2f2f2", accent: "#f4c92f", s1: ["マーニ・カティ", 255, "wind"], s2: ["草原の疾風", 215, "wind"], d1: "疾風のように斬る近距離攻撃", d2: "風を纏って斬る近距離攻撃" });
+  return extraFixedCard(name, { epithet: "草原の剣士", classId: "assassin", elementId: "wind", subElementId: "brave", hp: 166, atk: 30, spd: 34, form: "humanoid", species: "felyn", skin: "#ffe0d0", hair: "#2e7d5b", primary: "#2a4d9b", secondary: "#f2f2f2", accent: "#f4c92f", s1: ["マーニ・カティ", 255, "wind"], s2: ["草原の疾風", 215, "wind"], d1: "疾風のように斬る近距離攻撃", d2: "風を纏って斬る近距離攻撃" });
 }
 export var FE_HECTOR_NAMES = ["ヘクトル", "Hector"];
 export function fehectorCard(name) {
@@ -974,7 +974,7 @@ export function fehectorCard(name) {
 }
 export var FE_ELIWOOD_NAMES = ["エリウッド", "Eliwood"];
 export function feeliwoodCard(name) {
-  return extraFixedCard(name, { epithet: "フェレの騎士", classId: "knight", elementId: "flame", subElementId: "battle", hp: 174, atk: 30, spd: 28, form: "humanoid", species: "feeliwood", skin: "#ffe0d0", hair: "#c03a2a", primary: "#2a4d9b", secondary: "#f2f2f2", accent: "#f4c92f", s1: ["デュランダル", 255, "flame"], s2: ["騎士の突撃", 215, "battle"], d1: "烈剣で斬る近距離攻撃", d2: "突撃して斬る近距離攻撃" });
+  return extraFixedCard(name, { epithet: "フェレの騎士", classId: "knight", elementId: "flame", subElementId: "brave", hp: 174, atk: 30, spd: 28, form: "humanoid", species: "feeliwood", skin: "#ffe0d0", hair: "#c03a2a", primary: "#2a4d9b", secondary: "#f2f2f2", accent: "#f4c92f", s1: ["デュランダル", 255, "flame"], s2: ["騎士の突撃", 215, "brave"], d1: "烈剣で斬る近距離攻撃", d2: "突撃して斬る近距離攻撃" });
 }
 export var FE_EIRIKA_NAMES = ["エイリーク", "Eirika"];
 export function feeirikaCard(name) {
@@ -982,7 +982,7 @@ export function feeirikaCard(name) {
 }
 export var FE_EPHRAIM_NAMES = ["エフラム", "Ephraim"];
 export function feephraimCard(name) {
-  return extraFixedCard(name, { epithet: "ルネスの王子", classId: "knight", elementId: "battle", subElementId: "earth", hp: 178, atk: 31, spd: 27, form: "humanoid", species: "feephraim", skin: "#ffe0d0", hair: "#2e7d5b", primary: "#26355e", secondary: "#f2f2f2", accent: "#f4c92f", s1: ["ジークムント", 255, "battle"], s2: ["槍の突撃", 220, "earth"], d1: "聖槍で突く近距離攻撃", d2: "突撃して突く近距離攻撃" });
+  return extraFixedCard(name, { epithet: "ルネスの王子", classId: "knight", elementId: "brave", subElementId: "earth", hp: 178, atk: 31, spd: 27, form: "humanoid", species: "feephraim", skin: "#ffe0d0", hair: "#2e7d5b", primary: "#26355e", secondary: "#f2f2f2", accent: "#f4c92f", s1: ["ジークムント", 255, "brave"], s2: ["槍の突撃", 220, "earth"], d1: "聖槍で突く近距離攻撃", d2: "突撃して突く近距離攻撃" });
 }
 export var FE_CELICA_NAMES = ["セリカ（FE）", "セリカ", "Celica"];
 export function fecelicaCard(name) {
@@ -990,23 +990,23 @@ export function fecelicaCard(name) {
 }
 export var FE_ALM_NAMES = ["アルム", "Alm"];
 export function fealmCard(name) {
-  return extraFixedCard(name, { epithet: "リゲルの英雄", classId: "knight", elementId: "battle", subElementId: "light", hp: 176, atk: 30, spd: 28, form: "humanoid", species: "fealm", skin: "#ffe0d0", hair: "#2e7d5b", primary: "#2e7d5b", secondary: "#f2f2f2", accent: "#f4c92f", s1: ["アルムのファルシオン", 250, "battle"], s2: ["英雄の突撃", 210, "light"], d1: "神剣で斬る近距離攻撃", d2: "突撃して斬る近距離攻撃" });
+  return extraFixedCard(name, { epithet: "リゲルの英雄", classId: "knight", elementId: "brave", subElementId: "light", hp: 176, atk: 30, spd: 28, form: "humanoid", species: "fealm", skin: "#ffe0d0", hair: "#2e7d5b", primary: "#2e7d5b", secondary: "#f2f2f2", accent: "#f4c92f", s1: ["アルムのファルシオン", 250, "brave"], s2: ["英雄の突撃", 210, "light"], d1: "神剣で斬る近距離攻撃", d2: "突撃して斬る近距離攻撃" });
 }
 export var FE_BYLETH_NAMES = ["ベレト", "Byleth"];
 export function febylethCard(name) {
-  return extraFixedCard(name, { epithet: "灰色の悪魔", classId: "knight", elementId: "dark", subElementId: "battle", hp: 176, atk: 31, spd: 28, form: "humanoid", species: "febyleth", skin: "#f2c79b", hair: "#2a6e5a", primary: "#23232e", secondary: "#3a3f4a", accent: "#d92b3a", s1: ["天帝の剣", 260, "dark"], s2: ["先生の指導剣", 210, "battle"], d1: "覇剣で斬る近距離攻撃", d2: "指導して斬る近距離攻撃" });
+  return extraFixedCard(name, { epithet: "灰色の悪魔", classId: "knight", elementId: "dark", subElementId: "brave", hp: 176, atk: 31, spd: 28, form: "humanoid", species: "febyleth", skin: "#f2c79b", hair: "#2a6e5a", primary: "#23232e", secondary: "#3a3f4a", accent: "#d92b3a", s1: ["天帝の剣", 260, "dark"], s2: ["先生の指導剣", 210, "brave"], d1: "覇剣で斬る近距離攻撃", d2: "指導して斬る近距離攻撃" });
 }
 export var FE_BYLESS_NAMES = ["ベレス", "Byleth (Female)"];
 export function febylessCard(name) {
-  return extraFixedCard(name, { epithet: "灰色の悪魔（女）", classId: "knight", elementId: "dark", subElementId: "battle", hp: 172, atk: 30, spd: 28, form: "humanoid", species: "febyless", skin: "#ffe0d0", hair: "#2a6e5a", primary: "#23232e", secondary: "#3a3f4a", accent: "#d92b3a", s1: ["ベレスの天帝剣", 255, "dark"], s2: ["鞭剣の連撃", 215, "battle"], d1: "覇剣で斬る近距離攻撃", d2: "鞭のように振る近距離攻撃" });
+  return extraFixedCard(name, { epithet: "灰色の悪魔（女）", classId: "knight", elementId: "dark", subElementId: "brave", hp: 172, atk: 30, spd: 28, form: "humanoid", species: "febyless", skin: "#ffe0d0", hair: "#2a6e5a", primary: "#23232e", secondary: "#3a3f4a", accent: "#d92b3a", s1: ["ベレスの天帝剣", 255, "dark"], s2: ["鞭剣の連撃", 215, "brave"], d1: "覇剣で斬る近距離攻撃", d2: "鞭のように振る近距離攻撃" });
 }
 export var FE_DIMITRI_NAMES = ["ディミトリ", "Dimitri"];
 export function fedimitriCard(name) {
-  return extraFixedCard(name, { epithet: "ファーガスの王子", classId: "knight", elementId: "thunder", subElementId: "battle", hp: 182, atk: 32, spd: 27, form: "humanoid", species: "fedimitri", skin: "#f2c79b", hair: "#e8c85a", primary: "#26355e", secondary: "#f2f2f2", accent: "#7cc7ff", s1: ["アラドヴァル", 260, "thunder"], s2: ["王の槍撃", 220, "battle"], d1: "英雄の槍で突く近距離攻撃", d2: "槍で突く近距離攻撃" });
+  return extraFixedCard(name, { epithet: "ファーガスの王子", classId: "knight", elementId: "thunder", subElementId: "brave", hp: 182, atk: 32, spd: 27, form: "humanoid", species: "fedimitri", skin: "#f2c79b", hair: "#e8c85a", primary: "#26355e", secondary: "#f2f2f2", accent: "#7cc7ff", s1: ["アラドヴァル", 260, "thunder"], s2: ["王の槍撃", 220, "brave"], d1: "英雄の槍で突く近距離攻撃", d2: "槍で突く近距離攻撃" });
 }
 export var FE_EDELGARD_NAMES = ["エーデルガルト", "Edelgard"];
 export function feedelgardCard(name) {
-  return extraFixedCard(name, { epithet: "アドラステアの皇女", classId: "knight", elementId: "flame", subElementId: "battle", hp: 176, atk: 31, spd: 26, form: "humanoid", species: "feedelgard", skin: "#ffe0d0", hair: "#e8e4da", primary: "#8a2a2a", secondary: "#23232e", accent: "#f4c92f", s1: ["アイムール", 260, "flame"], s2: ["皇帝の斧撃", 225, "battle"], d1: "英雄の斧で斬る近距離攻撃", d2: "斧で斬る近距離攻撃" });
+  return extraFixedCard(name, { epithet: "アドラステアの皇女", classId: "knight", elementId: "flame", subElementId: "brave", hp: 176, atk: 31, spd: 26, form: "humanoid", species: "feedelgard", skin: "#ffe0d0", hair: "#e8e4da", primary: "#8a2a2a", secondary: "#23232e", accent: "#f4c92f", s1: ["アイムール", 260, "flame"], s2: ["皇帝の斧撃", 225, "brave"], d1: "英雄の斧で斬る近距離攻撃", d2: "斧で斬る近距離攻撃" });
 }
 export var FE_CLAUDE_NAMES = ["クロード（FE）", "Claude (FE)"];
 export function feclaudeCard(name) {
@@ -1022,11 +1022,11 @@ export function feazuraCard(name) {
 }
 export var FE_RYOMA_NAMES = ["リョウマ", "Ryoma"];
 export function feryomaCard(name) {
-  return extraFixedCard(name, { epithet: "白夜の王子", classId: "assassin", elementId: "thunder", subElementId: "battle", hp: 178, atk: 31, spd: 31, form: "humanoid", species: "feryoma", skin: "#f2c79b", hair: "#8a5a3a", primary: "#8a2a2a", secondary: "#f2f2f2", accent: "#f4c92f", s1: ["雷神刀", 255, "thunder"], s2: ["武士の太刀", 215, "battle"], d1: "雷刀で斬る近距離攻撃", d2: "太刀で斬る近距離攻撃" });
+  return extraFixedCard(name, { epithet: "白夜の王子", classId: "assassin", elementId: "thunder", subElementId: "brave", hp: 178, atk: 31, spd: 31, form: "humanoid", species: "feryoma", skin: "#f2c79b", hair: "#8a5a3a", primary: "#8a2a2a", secondary: "#f2f2f2", accent: "#f4c92f", s1: ["雷神刀", 255, "thunder"], s2: ["武士の太刀", 215, "brave"], d1: "雷刀で斬る近距離攻撃", d2: "太刀で斬る近距離攻撃" });
 }
 export var FE_TAKUMI_NAMES = ["タクミ", "Takumi"];
 export function fetakumiCard(name) {
-  return extraFixedCard(name, { epithet: "白夜の弓王子", classId: "ranger", elementId: "wind", subElementId: "battle", hp: 170, atk: 30, spd: 29, form: "humanoid", species: "fetakumi", skin: "#ffe0d0", hair: "#c9ced6", primary: "#f2f2f2", secondary: "#8a2a2a", accent: "#7cc7ff", s1: ["風神弓", 250, "wind"], s2: ["意地の一矢", 210, "battle"], d1: "神弓で撃つ遠距離攻撃", d2: "矢を放つ遠距離攻撃" });
+  return extraFixedCard(name, { epithet: "白夜の弓王子", classId: "ranger", elementId: "wind", subElementId: "brave", hp: 170, atk: 30, spd: 29, form: "humanoid", species: "fetakumi", skin: "#ffe0d0", hair: "#c9ced6", primary: "#f2f2f2", secondary: "#8a2a2a", accent: "#7cc7ff", s1: ["風神弓", 250, "wind"], s2: ["意地の一矢", 210, "brave"], d1: "神弓で撃つ遠距離攻撃", d2: "矢を放つ遠距離攻撃" });
 }
 export var FE_LEO_NAMES = ["レオン（FE）", "Leo (FE)"];
 export function feleoCard(name) {
@@ -1034,7 +1034,7 @@ export function feleoCard(name) {
 }
 export var FE_XANDER_NAMES = ["マークス", "Xander"];
 export function fexanderCard(name) {
-  return extraFixedCard(name, { epithet: "暗夜の騎士王子", classId: "knight", elementId: "dark", subElementId: "battle", hp: 182, atk: 31, spd: 26, form: "humanoid", species: "fexander", skin: "#f2c79b", hair: "#e8c85a", primary: "#23232e", secondary: "#3a3f4a", accent: "#b39ddb", s1: ["ジークフリート", 255, "dark"], s2: ["騎士の突撃剣", 215, "battle"], d1: "魔剣で斬る近距離攻撃", d2: "突撃して斬る近距離攻撃" });
+  return extraFixedCard(name, { epithet: "暗夜の騎士王子", classId: "knight", elementId: "dark", subElementId: "brave", hp: 182, atk: 31, spd: 26, form: "humanoid", species: "fexander", skin: "#f2c79b", hair: "#e8c85a", primary: "#23232e", secondary: "#3a3f4a", accent: "#b39ddb", s1: ["ジークフリート", 255, "dark"], s2: ["騎士の突撃剣", 215, "brave"], d1: "魔剣で斬る近距離攻撃", d2: "突撃して斬る近距離攻撃" });
 }
 export var FE_TIKI_NAMES = ["チキ", "Tiki"];
 export function fetikiCard(name) {
@@ -1042,11 +1042,11 @@ export function fetikiCard(name) {
 }
 export var FE_SIGURD_NAMES = ["シグルド", "Sigurd"];
 export function fesigurdCard(name) {
-  return extraFixedCard(name, { epithet: "聖戦の騎士", classId: "knight", elementId: "light", subElementId: "battle", hp: 180, atk: 31, spd: 28, form: "humanoid", species: "fesigurd", skin: "#f2c79b", hair: "#7cc7ff", primary: "#26355e", secondary: "#f2f2f2", accent: "#f4c92f", s1: ["ティルフィング", 255, "light"], s2: ["聖騎士の突撃", 215, "battle"], d1: "聖剣で斬る近距離攻撃", d2: "突撃して斬る近距離攻撃" });
+  return extraFixedCard(name, { epithet: "聖戦の騎士", classId: "knight", elementId: "light", subElementId: "brave", hp: 180, atk: 31, spd: 28, form: "humanoid", species: "fesigurd", skin: "#f2c79b", hair: "#7cc7ff", primary: "#26355e", secondary: "#f2f2f2", accent: "#f4c92f", s1: ["ティルフィング", 255, "light"], s2: ["聖騎士の突撃", 215, "brave"], d1: "聖剣で斬る近距離攻撃", d2: "突撃して斬る近距離攻撃" });
 }
 export var FE_SELIPH_NAMES = ["セリス（FE）", "Seliph"];
 export function feseliphCard(name) {
-  return extraFixedCard(name, { epithet: "光の皇子", classId: "knight", elementId: "light", subElementId: "battle", hp: 172, atk: 30, spd: 29, form: "humanoid", species: "feseliph", skin: "#ffe0d0", hair: "#7cc7ff", primary: "#26355e", secondary: "#f2f2f2", accent: "#f4c92f", s1: ["セリスのティルフィング", 250, "light"], s2: ["解放軍の剣", 210, "battle"], d1: "聖剣で斬る近距離攻撃", d2: "剣で斬る近距離攻撃" });
+  return extraFixedCard(name, { epithet: "光の皇子", classId: "knight", elementId: "light", subElementId: "brave", hp: 172, atk: 30, spd: 29, form: "humanoid", species: "feseliph", skin: "#ffe0d0", hair: "#7cc7ff", primary: "#26355e", secondary: "#f2f2f2", accent: "#f4c92f", s1: ["セリスのティルフィング", 250, "light"], s2: ["解放軍の剣", 210, "brave"], d1: "聖剣で斬る近距離攻撃", d2: "剣で斬る近距離攻撃" });
 }
 export var FE_LEIF_NAMES = ["リーフ", "Leif"];
 export function feleifCard(name) {
@@ -1058,7 +1058,7 @@ export function femicaiahCard(name) {
 }
 export var FE_BLACKKNIGHT_NAMES = ["漆黒の騎士", "Black Knight"];
 export function feblackknightCard(name) {
-  return extraFixedCard(name, { epithet: "謎の黒騎士", classId: "knight", elementId: "dark", subElementId: "battle", hp: 192, atk: 34, spd: 24, form: "humanoid", species: "feblackknight", skin: "#23232e", hair: "#101010", primary: "#101010", secondary: "#23232e", accent: "#d92b3a", s1: ["エタルド", 270, "dark"], s2: ["月光", 240, "battle"], d1: "魔剣で斬る近距離攻撃", d2: "月光を放つ近距離攻撃" });
+  return extraFixedCard(name, { epithet: "謎の黒騎士", classId: "knight", elementId: "dark", subElementId: "brave", hp: 192, atk: 34, spd: 24, form: "humanoid", species: "feblackknight", skin: "#23232e", hair: "#101010", primary: "#101010", secondary: "#23232e", accent: "#d92b3a", s1: ["エタルド", 270, "dark"], s2: ["月光", 240, "brave"], d1: "魔剣で斬る近距離攻撃", d2: "月光を放つ近距離攻撃" });
 }
 export var FE_GHARNEF_NAMES = ["ガーネフ", "Gharnef"];
 export function fegharnefCard(name) {
@@ -1066,7 +1066,7 @@ export function fegharnefCard(name) {
 }
 export var FE_ZEPHIEL_NAMES = ["ゼフィール", "Zephiel"];
 export function fezephielCard(name) {
-  return extraFixedCard(name, { epithet: "ベルンの王", classId: "knight", elementId: "battle", subElementId: "dark", hp: 186, atk: 32, spd: 24, form: "humanoid", species: "fezephiel", skin: "#f2c79b", hair: "#e8c85a", primary: "#8a2a2a", secondary: "#23232e", accent: "#f4c92f", s1: ["エッケザックス", 260, "battle"], s2: ["王の回転剣", 220, "dark"], d1: "大剣で斬る近距離攻撃", d2: "回転して斬る近距離攻撃" });
+  return extraFixedCard(name, { epithet: "ベルンの王", classId: "knight", elementId: "brave", subElementId: "dark", hp: 186, atk: 32, spd: 24, form: "humanoid", species: "fezephiel", skin: "#f2c79b", hair: "#e8c85a", primary: "#8a2a2a", secondary: "#23232e", accent: "#f4c92f", s1: ["エッケザックス", 260, "brave"], s2: ["王の回転剣", 220, "dark"], d1: "大剣で斬る近距離攻撃", d2: "回転して斬る近距離攻撃" });
 }
 export var FE_VERONICA_NAMES = ["ヴェロニカ（FE）", "Veronica (FE)"];
 export function feveronicaCard(name) {
@@ -1074,7 +1074,7 @@ export function feveronicaCard(name) {
 }
 export var FE_ALFONSE_NAMES = ["アルフォンス", "Alfonse"];
 export function fealfonseCard(name) {
-  return extraFixedCard(name, { epithet: "アスクの王子", classId: "knight", elementId: "light", subElementId: "battle", hp: 174, atk: 30, spd: 28, form: "humanoid", species: "fealfonse", skin: "#ffe0d0", hair: "#e8c85a", primary: "#f2f2f2", secondary: "#26355e", accent: "#f4c92f", s1: ["フォルクヴァング", 250, "light"], s2: ["王子の剣撃", 210, "battle"], d1: "剣で斬る近距離攻撃", d2: "剣で斬る近距離攻撃" });
+  return extraFixedCard(name, { epithet: "アスクの王子", classId: "knight", elementId: "light", subElementId: "brave", hp: 174, atk: 30, spd: 28, form: "humanoid", species: "fealfonse", skin: "#ffe0d0", hair: "#e8c85a", primary: "#f2f2f2", secondary: "#26355e", accent: "#f4c92f", s1: ["フォルクヴァング", 250, "light"], s2: ["王子の剣撃", 210, "brave"], d1: "剣で斬る近距離攻撃", d2: "剣で斬る近距離攻撃" });
 }
 export var FE_SHARENA_NAMES = ["シャロン", "Sharena"];
 export function fesharenaCard(name) {
@@ -1082,7 +1082,7 @@ export function fesharenaCard(name) {
 }
 export var FE_ANNA_NAMES = ["アンナ（FE）", "Anna (FE)"];
 export function feannaCard(name) {
-  return extraFixedCard(name, { epithet: "秘密の行商人", classId: "assassin", elementId: "faker", subElementId: "battle", hp: 164, atk: 28, spd: 30, form: "humanoid", species: "feanna", skin: "#ffe0d0", hair: "#c03a2a", primary: "#f2f2f2", secondary: "#2e7d5b", accent: "#f4c92f", s1: ["アンナの商売剣", 235, "faker"], s2: ["秘密の値引き", 185, "normal"], d1: "剣で斬る近距離攻撃", d2: "値引きで惑わす遠距離攻撃" });
+  return extraFixedCard(name, { epithet: "秘密の行商人", classId: "assassin", elementId: "faker", subElementId: "brave", hp: 164, atk: 28, spd: 30, form: "humanoid", species: "feanna", skin: "#ffe0d0", hair: "#c03a2a", primary: "#f2f2f2", secondary: "#2e7d5b", accent: "#f4c92f", s1: ["アンナの商売剣", 235, "faker"], s2: ["秘密の値引き", 185, "normal"], d1: "剣で斬る近距離攻撃", d2: "値引きで惑わす遠距離攻撃" });
 }
 export var TH_REIMU_NAMES = ["博麗霊夢", "霊夢", "Reimu Hakurei"];
 export function threimuCard(name) {
@@ -1110,7 +1110,7 @@ export function thpatchouliCard(name) {
 }
 export var TH_YOUMU_NAMES = ["魂魄妖夢", "妖夢", "Youmu Konpaku"];
 export function thyoumuCard(name) {
-  return extraFixedCard(name, { epithet: "庭師の半霊", classId: "assassin", elementId: "battle", subElementId: "light", hp: 164, atk: 30, spd: 31, form: "humanoid", species: "thyoumu", skin: "#ffe0d0", hair: "#c9ced6", primary: "#2e7d5b", secondary: "#f2f2f2", accent: "#7cc7ff", s1: ["楼観剣", 255, "battle"], s2: ["白楼剣", 215, "light"], d1: "太刀で斬る近距離攻撃", d2: "短刀で斬る近距離攻撃" });
+  return extraFixedCard(name, { epithet: "庭師の半霊", classId: "assassin", elementId: "brave", subElementId: "light", hp: 164, atk: 30, spd: 31, form: "humanoid", species: "thyoumu", skin: "#ffe0d0", hair: "#c9ced6", primary: "#2e7d5b", secondary: "#f2f2f2", accent: "#7cc7ff", s1: ["楼観剣", 255, "brave"], s2: ["白楼剣", 215, "light"], d1: "太刀で斬る近距離攻撃", d2: "短刀で斬る近距離攻撃" });
 }
 export var TH_YUYUKO_NAMES = ["西行寺幽々子", "幽々子", "Yuyuko Saigyouji"];
 export function thyuyukoCard(name) {
@@ -1122,7 +1122,7 @@ export function thyukariCard(name) {
 }
 export var TH_RAN_NAMES = ["八雲藍", "藍", "Ran Yakumo"];
 export function thranCard(name) {
-  return extraFixedCard(name, { epithet: "紫の式神", classId: "mage", elementId: "thunder", subElementId: "faker", hp: 170, atk: 29, spd: 29, form: "humanoid", species: "thran", skin: "#ffe0d0", hair: "#e8c85a", primary: "#26355e", secondary: "#f2f2f2", accent: "#f4c92f", s1: ["藍の式神弾", 240, "thunder"], s2: ["九尾の連撃", 205, "battle"], d1: "式の弾を放つ遠距離攻撃", d2: "連撃する近距離攻撃" });
+  return extraFixedCard(name, { epithet: "紫の式神", classId: "mage", elementId: "thunder", subElementId: "faker", hp: 170, atk: 29, spd: 29, form: "humanoid", species: "thran", skin: "#ffe0d0", hair: "#e8c85a", primary: "#26355e", secondary: "#f2f2f2", accent: "#f4c92f", s1: ["藍の式神弾", 240, "thunder"], s2: ["九尾の連撃", 205, "brave"], d1: "式の弾を放つ遠距離攻撃", d2: "連撃する近距離攻撃" });
 }
 export var TH_CHEN_NAMES = ["橙", "Chen"];
 export function thchenCard(name) {
@@ -1138,11 +1138,11 @@ export function thcirnoCard(name) {
 }
 export var TH_MEILING_NAMES = ["紅美鈴", "美鈴", "Hong Meiling"];
 export function thmeilingCard(name) {
-  return extraFixedCard(name, { epithet: "華人小娘", classId: "knight", elementId: "battle", subElementId: "earth", hp: 170, atk: 29, spd: 26, form: "humanoid", species: "thmeiling", skin: "#ffe0d0", hair: "#c03a2a", primary: "#2e7d5b", secondary: "#f2f2f2", accent: "#f4c92f", s1: ["美鈴の気功拳", 245, "battle"], s2: ["虹色の太極拳", 210, "earth"], d1: "気功で殴る近距離攻撃", d2: "太極拳で攻める近距離攻撃" });
+  return extraFixedCard(name, { epithet: "華人小娘", classId: "knight", elementId: "brave", subElementId: "earth", hp: 170, atk: 29, spd: 26, form: "humanoid", species: "thmeiling", skin: "#ffe0d0", hair: "#c03a2a", primary: "#2e7d5b", secondary: "#f2f2f2", accent: "#f4c92f", s1: ["美鈴の気功拳", 245, "brave"], s2: ["虹色の太極拳", 210, "earth"], d1: "気功で殴る近距離攻撃", d2: "太極拳で攻める近距離攻撃" });
 }
 export var TH_KOAKUMA_NAMES = ["小悪魔", "Koakuma"];
 export function thkoakumaCard(name) {
-  return extraFixedCard(name, { epithet: "図書館の小悪魔", classId: "mage", elementId: "dark", subElementId: "faker", hp: 156, atk: 26, spd: 28, form: "humanoid", species: "thkoakuma", skin: "#ffe0d0", hair: "#c03a2a", primary: "#23232e", secondary: "#f2f2f2", accent: "#b39ddb", s1: ["小悪魔の魔法弾", 220, "dark"], s2: ["本の角アタック", 185, "battle"], d1: "魔法を放つ遠距離攻撃", d2: "本で殴る近距離攻撃" });
+  return extraFixedCard(name, { epithet: "図書館の小悪魔", classId: "mage", elementId: "dark", subElementId: "faker", hp: 156, atk: 26, spd: 28, form: "humanoid", species: "thkoakuma", skin: "#ffe0d0", hair: "#c03a2a", primary: "#23232e", secondary: "#f2f2f2", accent: "#b39ddb", s1: ["小悪魔の魔法弾", 220, "dark"], s2: ["本の角アタック", 185, "brave"], d1: "魔法を放つ遠距離攻撃", d2: "本で殴る近距離攻撃" });
 }
 export var TH_SUIKA_NAMES = ["伊吹萃香", "萃香", "Suika Ibuki"];
 export function thsuikaCard(name) {

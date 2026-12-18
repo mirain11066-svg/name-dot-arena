@@ -29,7 +29,7 @@ export function b162_4Card(name: string): GeneratedCard {
 }
 export const B162_5_NAMES = ["坂田ネムノ", "さかたねむの", "サカタネムノ", "ネムノ（東方Project）", "ネムノ", "Nemuno Sakata"];
 export function b162_5Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "山に棲む山姥", classId: "fighter", elementId: "battle", subElementId: "dark", hp: 266, atk: 46, spd: 43, form: "humanoid", species: "thnemuno", skin: "#ffe3d0", hair: "#d8b25a", primary: "#d43a2a", secondary: "#ffffff", accent: "#23232e", s1: ["山姥の包丁", 288, "battle"], d1: "山姥の大きな包丁で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。状態異常の相手への威力が1.5倍になる。", s2: ["山の霧嵐", 166, "dark"], d2: "山の霧の嵐で敵全体を遠距離から打つ。20%の確率で相手を幻状態にする。クールタイム1。", ab: ["山に棲む程度の能力", "味方で最後のカードになると、与ダメが30%アップし、ぼうぎょが上がって受けるダメージが30%減る。幻想郷の絆：自分以外の東方Projectの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "山に棲む山姥", classId: "fighter", elementId: "brave", subElementId: "dark", hp: 266, atk: 46, spd: 43, form: "humanoid", species: "thnemuno", skin: "#ffe3d0", hair: "#d8b25a", primary: "#d43a2a", secondary: "#ffffff", accent: "#23232e", s1: ["山姥の包丁", 288, "brave"], d1: "山姥の大きな包丁で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。状態異常の相手への威力が1.5倍になる。", s2: ["山の霧嵐", 166, "dark"], d2: "山の霧の嵐で敵全体を遠距離から打つ。20%の確率で相手を幻状態にする。クールタイム1。", ab: ["山に棲む程度の能力", "味方で最後のカードになると、与ダメが30%アップし、ぼうぎょが上がって受けるダメージが30%減る。幻想郷の絆：自分以外の東方Projectの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B162_6_NAMES = ["高麗野あうん", "こまのあうん", "コマノアウン", "あうん（東方Project）", "あうん", "Aunn Komano"];
 export function b162_6Card(name: string): GeneratedCard {
@@ -53,7 +53,7 @@ export function b162_10Card(name: string): GeneratedCard {
 }
 export const B162_11_NAMES = ["牛崎潤美", "うしざきうるみ", "ウシザキウルミ", "潤美（東方Project）", "潤美", "Urumi Ushizaki"];
 export function b162_11Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "三途の川の牛鬼", classId: "fighter", elementId: "battle", subElementId: "water", hp: 268, atk: 46, spd: 40, form: "humanoid", species: "thurumi", skin: "#ffe3d0", hair: "#23232e", primary: "#2a4d9b", secondary: "#ffffff", accent: "#ffffff", s1: ["牛鬼「石の赤子投げ」", 290, "battle"], d1: "重い石の赤子を投げて敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。この攻撃で敵カードを倒すと、こうげきが2段階アップし、すばやさも1段階アップする。", s2: ["三途の川の嵐", 166, "water"], d2: "三途の川の流れの嵐で敵全体を遠距離から打つ。20%の確率で相手を幻状態にする。", ab: ["石の赤子を運ぶ程度の能力", "敵カードが全て健在の間、与ダメが30%アップする。幻想郷の絆：自分以外の東方Projectの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "三途の川の牛鬼", classId: "fighter", elementId: "brave", subElementId: "water", hp: 268, atk: 46, spd: 40, form: "humanoid", species: "thurumi", skin: "#ffe3d0", hair: "#23232e", primary: "#2a4d9b", secondary: "#ffffff", accent: "#ffffff", s1: ["牛鬼「石の赤子投げ」", 290, "brave"], d1: "重い石の赤子を投げて敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。この攻撃で敵カードを倒すと、こうげきが2段階アップし、すばやさも1段階アップする。", s2: ["三途の川の嵐", 166, "water"], d2: "三途の川の流れの嵐で敵全体を遠距離から打つ。20%の確率で相手を幻状態にする。", ab: ["石の赤子を運ぶ程度の能力", "敵カードが全て健在の間、与ダメが30%アップする。幻想郷の絆：自分以外の東方Projectの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B162_12_NAMES = ["庭渡久侘歌", "にわたりくたか", "ニワタリクタカ", "久侘歌（東方Project）", "久侘歌", "Kutaka Niwatari"];
 export function b162_12Card(name: string): GeneratedCard {
@@ -69,7 +69,7 @@ export function b162_14Card(name: string): GeneratedCard {
 }
 export const B162_15_NAMES = ["驪駒早鬼", "くろこまさき", "クロコマサキ", "早鬼（東方Project）", "早鬼", "Saki Kurokoma"];
 export function b162_15Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "勁牙組の組長", classId: "fighter", elementId: "battle", subElementId: "wind", hp: 274, atk: 48, spd: 44, form: "humanoid", species: "thsaki", skin: "#ffe3d0", hair: "#23232e", primary: "#23232e", secondary: "#ffffff", accent: "#f4c92f", s1: ["天馬「勁牙組の組長」", 296, "battle"], d1: "勁牙組の組長の拳で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。この攻撃で敵カードを倒すと、こうげきが2段階アップし、すばやさも1段階アップする。", s2: ["黒翼の嵐", 168, "wind"], d2: "黒い翼の嵐で敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["勁牙組を率いる程度の能力", "弱点をつかれると、こうげきが最大までアップする。幻想郷の絆：自分以外の東方Projectの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "勁牙組の組長", classId: "fighter", elementId: "brave", subElementId: "wind", hp: 274, atk: 48, spd: 44, form: "humanoid", species: "thsaki", skin: "#ffe3d0", hair: "#23232e", primary: "#23232e", secondary: "#ffffff", accent: "#f4c92f", s1: ["天馬「勁牙組の組長」", 296, "brave"], d1: "勁牙組の組長の拳で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。この攻撃で敵カードを倒すと、こうげきが2段階アップし、すばやさも1段階アップする。", s2: ["黒翼の嵐", 168, "wind"], d2: "黒い翼の嵐で敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["勁牙組を率いる程度の能力", "弱点をつかれると、こうげきが最大までアップする。幻想郷の絆：自分以外の東方Projectの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B162_16_NAMES = ["豪徳寺ミケ", "ごうとくじみけ", "ゴウトクジミケ", "ミケ（東方Project）", "Mike Goutokuji"];
 export function b162_16Card(name: string): GeneratedCard {

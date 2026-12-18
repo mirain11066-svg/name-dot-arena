@@ -163,7 +163,7 @@ export function b170_2Card(name: string): GeneratedCard {
 }
 export const B170_3_NAMES = ["黒谷アキオ", "くろやあきお", "クロヤアキオ", "影森アキオ", "かげもりあきお", "アキオ", "あきお", "AkioKuroya"];
 export function b170_3Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "痛覚なき大男", classId: "fighter", elementId: "earth", subElementId: "battle", hp: 272, atk: 48, spd: 38, form: "humanoid", species: "ytakio", skin: "#ffe3d0", hair: "#f2c8a0", primary: "#2a2a2a", secondary: "#4a3a2a", accent: "#a8e063", s1: ["ヤマノカミの圧殺", 292, "earth"], d1: "巨人のツガイ「ヤマノカミ」で敵1体を近距離から押し潰す。クールタイム1。", s2: ["山風と谷風", 160, "battle"], d2: "山風と谷風の二体で敵全体を近距離から打つ。", ab: ["痛覚なし", "威力250以上の攻撃を受けたとき、ダメージ後にHPを100回復する。ツガイの絆：自分以外の黄泉のツガイの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "痛覚なき大男", classId: "fighter", elementId: "earth", subElementId: "brave", hp: 272, atk: 48, spd: 38, form: "humanoid", species: "ytakio", skin: "#ffe3d0", hair: "#f2c8a0", primary: "#2a2a2a", secondary: "#4a3a2a", accent: "#a8e063", s1: ["ヤマノカミの圧殺", 292, "earth"], d1: "巨人のツガイ「ヤマノカミ」で敵1体を近距離から押し潰す。クールタイム1。", s2: ["山風と谷風", 160, "brave"], d2: "山風と谷風の二体で敵全体を近距離から打つ。", ab: ["痛覚なし", "威力250以上の攻撃を受けたとき、ダメージ後にHPを100回復する。ツガイの絆：自分以外の黄泉のツガイの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B170_4_NAMES = ["田寺ロウエイ", "たでらろうえい", "タデラロウエイ", "ロウエイ", "ろうえい", "RoweiTadera"];
 export function b170_4Card(name: string): GeneratedCard {
@@ -171,7 +171,7 @@ export function b170_4Card(name: string): GeneratedCard {
 }
 export const B170_5_NAMES = ["黒谷ハルオ", "くろやはるお", "クロヤハルオ", "田寺ハルオ", "たでらはるお", "ハルオ", "はるお", "HaruoKuroya"];
 export function b170_5Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ツンツン頭の若者", classId: "fighter", elementId: "wind", subElementId: "battle", hp: 252, atk: 45, spd: 47, form: "humanoid", species: "ytharuo", skin: "#ffe3d0", hair: "#f2d38a", primary: "#2a3a6b", secondary: "#1a1a22", accent: "#f2c94c", s1: ["兎と亀の加速", 282, "wind"], d1: "兎と亀のツガイの速度で敵1体を近距離から打つ。この攻撃で敵カードを倒すと、こうげきが2段階、すばやさが1段階アップする。", s2: ["重さ付与の踏みつけ", 156, "battle"], d2: "重さを付与して敵全体を近距離から踏みつける。20%の確率で相手をすくみ状態にする。", ab: ["現代の若者", "攻撃を回避されると、こうげきが3段階アップする。ツガイの絆：自分以外の黄泉のツガイの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "ツンツン頭の若者", classId: "fighter", elementId: "wind", subElementId: "brave", hp: 252, atk: 45, spd: 47, form: "humanoid", species: "ytharuo", skin: "#ffe3d0", hair: "#f2d38a", primary: "#2a3a6b", secondary: "#1a1a22", accent: "#f2c94c", s1: ["兎と亀の加速", 282, "wind"], d1: "兎と亀のツガイの速度で敵1体を近距離から打つ。この攻撃で敵カードを倒すと、こうげきが2段階、すばやさが1段階アップする。", s2: ["重さ付与の踏みつけ", 156, "brave"], d2: "重さを付与して敵全体を近距離から踏みつける。20%の確率で相手をすくみ状態にする。", ab: ["現代の若者", "攻撃を回避されると、こうげきが3段階アップする。ツガイの絆：自分以外の黄泉のツガイの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B170_6_NAMES = ["御陵", "みささぎ", "ミササギ", "MisasagiYomi"];
 export function b170_6Card(name: string): GeneratedCard {

@@ -39,7 +39,7 @@ export function sayoCard(name: string): GeneratedCard {
 }
 export const WATARU_NAMES = ["黒岩院渡", "渡", "Wataru Kuroiwa"];
 export function wataruCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "黒岩院の男", classId: "monster", elementId: "battle", subElementId: "dark", hp: 170, atk: 29, spd: 25, form: "humanoid", species: "wataru", skin: "#ffe0d0", hair: "#23232e", primary: "#23232e", secondary: "#ffffff", accent: "#8a2a2a", s1: ["黒岩の怪力", 260, "battle"], s2: ["呪縛", 230, "dark"] });
+  return extraFixedCard(name, { epithet: "黒岩院の男", classId: "monster", elementId: "brave", subElementId: "dark", hp: 170, atk: 29, spd: 25, form: "humanoid", species: "wataru", skin: "#ffe0d0", hair: "#23232e", primary: "#23232e", secondary: "#ffffff", accent: "#8a2a2a", s1: ["黒岩の怪力", 260, "brave"], s2: ["呪縛", 230, "dark"] });
 }
 export const SOTSUGYOSEI_NAMES = ["卒業生", "Sotsugyosei"];
 export function sotsugyoseiCard(name: string): GeneratedCard {

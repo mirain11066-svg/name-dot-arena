@@ -37,7 +37,7 @@ export function b138_6Card(name: string): GeneratedCard {
 }
 export const B138_7_NAMES = ["レイ・ホシジマ", "レイホシジマ", "れいほしじま", "レイ・ホシジマ（彼方のアストラ）", "彼方のアストラのレイ・ホシジマ", "Rei Hoshijima"];
 export function b138_7Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "十種競技の父", classId: "fighter", elementId: "flame", subElementId: "battle", hp: 290, atk: 45, spd: 44, form: "humanoid", species: "astray", skin: "#f2c79b", hair: "#1a1a22", primary: "#d92b3a", secondary: "#1a4a8a", accent: "#ffffff", s1: ["父の十種競技", 292, "battle"], d1: "十種競技の身体能力で敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["レイの特訓", 166, "flame"], d2: "厳しい特訓の嵐で敵全体を近距離から打つ。20%の確率で相手を麻痺状態にする。", ab: ["鼻の傷跡の父", "状態異常の間、与えるダメージが1.5倍になる。アストラ号の絆：自分以外の彼方のアストラの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "十種競技の父", classId: "fighter", elementId: "flame", subElementId: "brave", hp: 290, atk: 45, spd: 44, form: "humanoid", species: "astray", skin: "#f2c79b", hair: "#1a1a22", primary: "#d92b3a", secondary: "#1a4a8a", accent: "#ffffff", s1: ["父の十種競技", 292, "brave"], d1: "十種競技の身体能力で敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["レイの特訓", 166, "flame"], d2: "厳しい特訓の嵐で敵全体を近距離から打つ。20%の確率で相手を麻痺状態にする。", ab: ["鼻の傷跡の父", "状態異常の間、与えるダメージが1.5倍になる。アストラ号の絆：自分以外の彼方のアストラの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B138_8_NAMES = ["マルコ・エスポジト", "マルコエスポジト", "まるこえすぽじと", "マルコ・エスポジト（彼方のアストラ）", "彼方のアストラのマルコ・エスポジト", "Marco Esposito"];
 export function b138_8Card(name: string): GeneratedCard {
@@ -49,7 +49,7 @@ export function b138_9Card(name: string): GeneratedCard {
 }
 export const B138_10_NAMES = ["ガッツ（ベルセルク）", "ベルセルクのガッツ", "黒い剣士", "くろいけんし", "Guts (Berserk)"];
 export function b138_10Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "黒い剣士", classId: "swordsman", elementId: "dark", subElementId: "battle", hp: 292, atk: 46, spd: 40, form: "humanoid", species: "bsrguts", skin: "#f2c79b", hair: "#1a1a22", primary: "#23232e", secondary: "#3a3a4a", accent: "#8a2432", s1: ["ドラゴンころし", 292, "battle"], d1: "巨大な大剣ドラゴンころしで敵1体を近距離から斬る。20%の確率で相手を恐怖状態にする。恐怖状態の相手への威力が1.5倍になる。", s2: ["狂戦士の甲冑", 168, "dark"], d2: "狂戦士の甲冑の暴走で敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["生贄の烙印", "状態異常の間、与えるダメージが1.5倍になる。蝕を生き延びた絆：自分以外のベルセルクの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "黒い剣士", classId: "swordsman", elementId: "dark", subElementId: "brave", hp: 292, atk: 46, spd: 40, form: "humanoid", species: "bsrguts", skin: "#f2c79b", hair: "#1a1a22", primary: "#23232e", secondary: "#3a3a4a", accent: "#8a2432", s1: ["ドラゴンころし", 292, "brave"], d1: "巨大な大剣ドラゴンころしで敵1体を近距離から斬る。20%の確率で相手を恐怖状態にする。恐怖状態の相手への威力が1.5倍になる。", s2: ["狂戦士の甲冑", 168, "dark"], d2: "狂戦士の甲冑の暴走で敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["生贄の烙印", "状態異常の間、与えるダメージが1.5倍になる。蝕を生き延びた絆：自分以外のベルセルクの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B138_11_NAMES = ["グリフィス", "ぐりふぃす", "グリフィス（ベルセルク）", "ベルセルクのグリフィス", "白鷹", "Griffith"];
 export function b138_11Card(name: string): GeneratedCard {

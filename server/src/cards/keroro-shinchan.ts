@@ -32,7 +32,7 @@ export function krSaburoCard(name: string): GeneratedCard {
 }
 export const KRKOYUKI_NAMES = ["東谷小雪", "あずまやこゆき", "アズマヤコユキ", "小雪", "こゆき（ケロロ軍曹）", "Koyuki Azumaya"];
 export function krKoyukiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "忍びの少女", classId: "hero", elementId: "battle", subElementId: "wind", hp: 500, atk: 36, spd: 46, form: "humanoid", species: "krkoyuki", skin: "#ffe0d0", hair: "#2a9d6a", primary: "#ffffff", secondary: "#d92b3a", accent: "#f4c92f", s1: ["小雪の手裏剣", 220, "battle"], d1: "手裏剣の投擲で敵1体を遠距離から斬り裂く。25%の確率で相手のすばやさが1段階低下する。", s2: ["忍びの里の風", 160, "wind"], d2: "忍びの里の風をまとって敵全体を近距離から翻弄する。", ab: ["忍びの身軽さ", "攻撃が命中したとき、25%の確率で自分のすばやさが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "忍びの少女", classId: "hero", elementId: "brave", subElementId: "wind", hp: 500, atk: 36, spd: 46, form: "humanoid", species: "krkoyuki", skin: "#ffe0d0", hair: "#2a9d6a", primary: "#ffffff", secondary: "#d92b3a", accent: "#f4c92f", s1: ["小雪の手裏剣", 220, "brave"], d1: "手裏剣の投擲で敵1体を遠距離から斬り裂く。25%の確率で相手のすばやさが1段階低下する。", s2: ["忍びの里の風", 160, "wind"], d2: "忍びの里の風をまとって敵全体を近距離から翻弄する。", ab: ["忍びの身軽さ", "攻撃が命中したとき、25%の確率で自分のすばやさが1段階アップする。"] });
 }
 export const KRMOIS_NAMES = ["アンゴル＝モア", "アンゴルモア", "あんごるもあ", "モア", "もあ（ケロロ軍曹）", "Angol Mois"];
 export function krMoisCard(name: string): GeneratedCard {
@@ -44,7 +44,7 @@ export function krPaulCard(name: string): GeneratedCard {
 }
 export const KR556_NAMES = ["556", "コゴロー", "こごろー", "556（ケロロ軍曹）", "Kogoro"];
 export function kr556Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "宇宙探偵", classId: "hero", elementId: "faker", subElementId: "battle", hp: 485, atk: 34, spd: 38, form: "beast", species: "kr556", skin: "#ffffff", hair: "#f4c92f", primary: "#8a6a4a", secondary: "#ffffff", accent: "#7a5af5", s1: ["宇宙探偵の推理", 210, "faker"], d1: "鋭い推理で敵1体を遠距離から混乱させる。30%の確率で相手を混乱状態にする。", s2: ["556の追跡", 165, "battle"], d2: "執念の追跡で敵全体を近距離から追い詰める。20%の確率で相手を封印状態にする。", ab: ["名探偵の勘", "攻撃が命中したとき、20%の確率で自分のすばやさが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "宇宙探偵", classId: "hero", elementId: "faker", subElementId: "brave", hp: 485, atk: 34, spd: 38, form: "beast", species: "kr556", skin: "#ffffff", hair: "#f4c92f", primary: "#8a6a4a", secondary: "#ffffff", accent: "#7a5af5", s1: ["宇宙探偵の推理", 210, "faker"], d1: "鋭い推理で敵1体を遠距離から混乱させる。30%の確率で相手を混乱状態にする。", s2: ["556の追跡", 165, "brave"], d2: "執念の追跡で敵全体を近距離から追い詰める。20%の確率で相手を封印状態にする。", ab: ["名探偵の勘", "攻撃が命中したとき、20%の確率で自分のすばやさが1段階アップする。"] });
 }
 export const KRRABBY_NAMES = ["ラビー", "らびー（ケロロ軍曹）", "ラビー（ケロロ軍曹）", "Rabby"];
 export function krRabbyCard(name: string): GeneratedCard {
@@ -52,11 +52,11 @@ export function krRabbyCard(name: string): GeneratedCard {
 }
 export const KRVIPER_NAMES = ["ヴァイパー（ケロロ軍曹）", "ヴァイパー星人", "ゔぁいぱー（ケロロ軍曹）", "Viper (Keroro)"];
 export function krViperCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "蛇の侵略者", classId: "monster", elementId: "dark", subElementId: "battle", hp: 525, atk: 37, spd: 33, form: "beast", species: "krviper", skin: "#f28a8a", hair: "#7a1a3a", primary: "#ffffff", secondary: "#26355e", accent: "#f4c92f", s1: ["ヴァイパーの毒牙", 235, "dark"], d1: "毒牙で敵1体を近距離から噛みつく。30%の確率で相手を毒状態にする。", s2: ["蛇の軍団", 160, "creepy"], d2: "蛇の軍団で敵全体を遠距離から襲う。20%の確率で相手を恐怖状態にする。", ab: ["ヴァイパー星人の執念", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "蛇の侵略者", classId: "monster", elementId: "dark", subElementId: "brave", hp: 525, atk: 37, spd: 33, form: "beast", species: "krviper", skin: "#f28a8a", hair: "#7a1a3a", primary: "#ffffff", secondary: "#26355e", accent: "#f4c92f", s1: ["ヴァイパーの毒牙", 235, "dark"], d1: "毒牙で敵1体を近距離から噛みつく。30%の確率で相手を毒状態にする。", s2: ["蛇の軍団", 160, "creepy"], d2: "蛇の軍団で敵全体を遠距離から襲う。20%の確率で相手を恐怖状態にする。", ab: ["ヴァイパー星人の執念", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
 }
 export const KRGARURU_NAMES = ["ガルル中尉", "がるるちゅうい", "ガルルチュウイ", "ガルル", "がるる", "Garuru"];
 export function krGaruruCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ガルル小隊隊長", classId: "hero", elementId: "battle", subElementId: "metal", hp: 560, atk: 39, spd: 32, form: "beast", species: "krgaruru", skin: "#7a5af5", hair: "#3a2a6a", primary: "#3a2a6a", secondary: "#ffffff", accent: "#d92b3a", s1: ["ガルルのハンマー", 250, "battle"], d1: "巨大ハンマーで敵1体を近距離から叩き潰す。30%の確率で相手をすくみ状態にする。", s2: ["ガルル小隊の号令", 0, "metal"], d2: "ガルル小隊の号令で味方全体のこうげきを1段階アップさせる。", ab: ["ガルル小隊隊長", "HPが半分以下になったとき、1回だけ味方全体のこうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "ガルル小隊隊長", classId: "hero", elementId: "brave", subElementId: "metal", hp: 560, atk: 39, spd: 32, form: "beast", species: "krgaruru", skin: "#7a5af5", hair: "#3a2a6a", primary: "#3a2a6a", secondary: "#ffffff", accent: "#d92b3a", s1: ["ガルルのハンマー", 250, "brave"], d1: "巨大ハンマーで敵1体を近距離から叩き潰す。30%の確率で相手をすくみ状態にする。", s2: ["ガルル小隊の号令", 0, "metal"], d2: "ガルル小隊の号令で味方全体のこうげきを1段階アップさせる。", ab: ["ガルル小隊隊長", "HPが半分以下になったとき、1回だけ味方全体のこうげきが1段階アップする。"] });
 }
 export const KRZORURU_NAMES = ["ゾルル兵長", "ぞるるへいちょう", "ゾルルヘイチョウ", "ゾルル", "ぞるる", "Zoruru"];
 export function krZoruruCard(name: string): GeneratedCard {
@@ -72,7 +72,7 @@ export function krDarkKeroroCard(name: string): GeneratedCard {
 }
 export const SCMISAE_NAMES = ["野原みさえ", "のはらみさえ", "ノハラミサエ", "みさえ", "Misae Nohara"];
 export function scMisaeCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "野原家の母", classId: "hero", elementId: "battle", subElementId: "flame", hp: 505, atk: 36, spd: 34, form: "humanoid", species: "scmisae", skin: "#ffe0d0", hair: "#6b4a2a", primary: "#f2a0b5", secondary: "#7fb8e8", accent: "#d92b3a", s1: ["みさえのグリグリ攻撃", 230, "battle"], d1: "拳のグリグリ攻撃で敵1体を近距離から懲らしめる。30%の確率で相手をすくみ状態にする。", s2: ["母ちゃんの説教", 160, "flame"], d2: "母ちゃんの説教で敵全体を遠距離から圧倒する。25%の確率で相手を恐怖状態にする。", ab: ["野原家の母", "HPが半分以下になったとき、1回だけ味方全体のこうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "野原家の母", classId: "hero", elementId: "brave", subElementId: "flame", hp: 505, atk: 36, spd: 34, form: "humanoid", species: "scmisae", skin: "#ffe0d0", hair: "#6b4a2a", primary: "#f2a0b5", secondary: "#7fb8e8", accent: "#d92b3a", s1: ["みさえのグリグリ攻撃", 230, "brave"], d1: "拳のグリグリ攻撃で敵1体を近距離から懲らしめる。30%の確率で相手をすくみ状態にする。", s2: ["母ちゃんの説教", 160, "flame"], d2: "母ちゃんの説教で敵全体を遠距離から圧倒する。25%の確率で相手を恐怖状態にする。", ab: ["野原家の母", "HPが半分以下になったとき、1回だけ味方全体のこうげきが1段階アップする。"] });
 }
 export const SCHIROSHI_NAMES = ["野原ひろし", "のはらひろし", "ノハラヒロシ", "ひろし（クレヨンしんちゃん）", "Hiroshi Nohara"];
 export function scHiroshiCard(name: string): GeneratedCard {

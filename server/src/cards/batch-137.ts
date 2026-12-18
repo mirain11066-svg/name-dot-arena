@@ -45,7 +45,7 @@ export function b137_8Card(name: string): GeneratedCard {
 }
 export const B137_9_NAMES = ["ビンス・ボールド", "ビンスボールド", "びんすぼーるど", "ビンセント・ボールド", "ビンセントボールド", "びんせんとぼーるど", "ビンス", "びんす", "ビンス・ボールド（宇宙兄弟）", "宇宙兄弟のビンス・ボールド", "Vincent Bold"];
 export function b137_9Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "せっかちな訓練教官", classId: "fighter", elementId: "thunder", subElementId: "battle", hp: 286, atk: 45, spd: 47, form: "humanoid", species: "uchuvince", skin: "#ffe3d0", hair: "#3a2a1a", primary: "#1a4a8a", secondary: "#23232e", accent: "#f4c92f", s1: ["ビンスの過密訓練", 292, "battle"], d1: "過密スケジュールの圧で敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。クールタイム1。", s2: ["ビンスの効率嵐", 168, "thunder"], d2: "効率重視の嵐で敵全体を遠距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["効率と度胸", "場にいる間、敵全体の与えるダメージが0.9倍になる。宇宙への約束：自分以外の宇宙兄弟の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "せっかちな訓練教官", classId: "fighter", elementId: "thunder", subElementId: "brave", hp: 286, atk: 45, spd: 47, form: "humanoid", species: "uchuvince", skin: "#ffe3d0", hair: "#3a2a1a", primary: "#1a4a8a", secondary: "#23232e", accent: "#f4c92f", s1: ["ビンスの過密訓練", 292, "brave"], d1: "過密スケジュールの圧で敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。クールタイム1。", s2: ["ビンスの効率嵐", 168, "thunder"], d2: "効率重視の嵐で敵全体を遠距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["効率と度胸", "場にいる間、敵全体の与えるダメージが0.9倍になる。宇宙への約束：自分以外の宇宙兄弟の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B137_10_NAMES = ["カルロ・グレコ", "カルログレコ", "かるろぐれこ", "カルロ", "かるろ", "カルロ・L・グレコ", "カルロ・グレコ（宇宙兄弟）", "宇宙兄弟のカルロ・グレコ", "Carlo Greco"];
 export function b137_10Card(name: string): GeneratedCard {

@@ -25,7 +25,7 @@ export function b134_3Card(name: string): GeneratedCard {
 }
 export const B134_4_NAMES = ["デイビッド・マルティネス", "デイビッドマルティネス", "でいびっど・まるてぃねす", "でいびっどまるてぃねす", "デイビッド", "でいびっど", "デイビッド・マルティネス（サイバーパンク エッジランナーズ）", "サイバーパンク エッジランナーズのデイビッド・マルティネス", "David Martinez"];
 export function b134_4Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "サンデヴィスタンの少年", classId: "fighter", elementId: "battle", subElementId: "metal", hp: 284, atk: 44, spd: 50, form: "humanoid", species: "cpeddavid", skin: "#ffe3d0", hair: "#1a1a22", primary: "#f4c92f", secondary: "#23232e", accent: "#37a8d9", s1: ["サンデヴィスタン", 294, "battle"], d1: "超高速で敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。クールタイム1。", s2: ["投射ランチャー", 170, "metal"], d2: "投射弾で敵全体を遠距離から打つ。20%の確率で相手をやけど状態にする。", ab: ["クローム耐性", "攻撃を回避されると、こうげきが3段階上がる。エッジランナーの絆：自分以外のサイバーパンク エッジランナーズの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "サンデヴィスタンの少年", classId: "fighter", elementId: "brave", subElementId: "metal", hp: 284, atk: 44, spd: 50, form: "humanoid", species: "cpeddavid", skin: "#ffe3d0", hair: "#1a1a22", primary: "#f4c92f", secondary: "#23232e", accent: "#37a8d9", s1: ["サンデヴィスタン", 294, "brave"], d1: "超高速で敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。クールタイム1。", s2: ["投射ランチャー", 170, "metal"], d2: "投射弾で敵全体を遠距離から打つ。20%の確率で相手をやけど状態にする。", ab: ["クローム耐性", "攻撃を回避されると、こうげきが3段階上がる。エッジランナーの絆：自分以外のサイバーパンク エッジランナーズの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B134_5_NAMES = ["ルーシー（サイバーパンク エッジランナーズ）", "サイバーパンク エッジランナーズのルーシー", "ルーシー・クシナダ", "ルーシークシナダ", "るーしー・くしなだ", "Lucy Kushinada", "Lucy (Cyberpunk Edgerunners)"];
 export function b134_5Card(name: string): GeneratedCard {
@@ -37,11 +37,11 @@ export function b134_6Card(name: string): GeneratedCard {
 }
 export const B134_7_NAMES = ["メイン", "めいん", "メイン（サイバーパンク エッジランナーズ）", "サイバーパンク エッジランナーズのメイン", "Maine"];
 export function b134_7Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "エッジランナーのリーダー", classId: "fighter", elementId: "metal", subElementId: "battle", hp: 298, atk: 45, spd: 36, form: "humanoid", species: "cpedmaine", skin: "#ffe3d0", hair: "#f4c92f", primary: "#3a3a2a", secondary: "#23232e", accent: "#d92b3a", s1: ["メインのゴリラアーム", 294, "metal"], d1: "ゴリラアームで敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。", s2: ["メインの重火器嵐", 172, "battle"], d2: "重火器の嵐で敵全体を遠距離から打つ。30%で相手を激怒状態にする。", ab: ["リーダーの盾", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。エッジランナーの絆：自分以外のサイバーパンク エッジランナーズの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "エッジランナーのリーダー", classId: "fighter", elementId: "metal", subElementId: "brave", hp: 298, atk: 45, spd: 36, form: "humanoid", species: "cpedmaine", skin: "#ffe3d0", hair: "#f4c92f", primary: "#3a3a2a", secondary: "#23232e", accent: "#d92b3a", s1: ["メインのゴリラアーム", 294, "metal"], d1: "ゴリラアームで敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。", s2: ["メインの重火器嵐", 172, "brave"], d2: "重火器の嵐で敵全体を遠距離から打つ。30%で相手を激怒状態にする。", ab: ["リーダーの盾", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。エッジランナーの絆：自分以外のサイバーパンク エッジランナーズの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B134_8_NAMES = ["ドリオ", "どりお", "ドリオ（サイバーパンク エッジランナーズ）", "サイバーパンク エッジランナーズのドリオ", "Dorio"];
 export function b134_8Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "メインの右腕", classId: "fighter", elementId: "battle", subElementId: "earth", hp: 292, atk: 44, spd: 40, form: "humanoid", species: "cpeddorio", skin: "#ffe3d0", hair: "#f4d97a", primary: "#23232e", secondary: "#ffffff", accent: "#37a8d9", s1: ["ドリオのリボルバー", 290, "battle"], d1: "リボルバーで敵1体を遠距離から撃つ。20%の確率で相手を麻痺状態にする。", s2: ["ドリオのゴリラアーム嵐", 168, "earth"], d2: "ゴリラアームの嵐で敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["右腕の看破", "ダメージを受けるとき、相手の攻撃力・威力アップ効果を無効化する。エッジランナーの絆：自分以外のサイバーパンク エッジランナーズの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "メインの右腕", classId: "fighter", elementId: "brave", subElementId: "earth", hp: 292, atk: 44, spd: 40, form: "humanoid", species: "cpeddorio", skin: "#ffe3d0", hair: "#f4d97a", primary: "#23232e", secondary: "#ffffff", accent: "#37a8d9", s1: ["ドリオのリボルバー", 290, "brave"], d1: "リボルバーで敵1体を遠距離から撃つ。20%の確率で相手を麻痺状態にする。", s2: ["ドリオのゴリラアーム嵐", 168, "earth"], d2: "ゴリラアームの嵐で敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["右腕の看破", "ダメージを受けるとき、相手の攻撃力・威力アップ効果を無効化する。エッジランナーの絆：自分以外のサイバーパンク エッジランナーズの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B134_9_NAMES = ["ピラル", "ぴらる", "ピラル（サイバーパンク エッジランナーズ）", "サイバーパンク エッジランナーズのピラル", "Pilar"];
 export function b134_9Card(name: string): GeneratedCard {

@@ -13,7 +13,7 @@ import type { GeneratedCard } from "../card-core";
 // at or below 40 and skill power at or below 300.
 export const MARIO_NAMES = ["マリオ", "Mario"];
 export function marioCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "キノコ王国の英雄", classId: "hero", elementId: "flame", subElementId: "battle", hp: 160, atk: 30, spd: 28, form: "humanoid", species: "mario", skin: "#f2c79b", hair: "#4a2c14", primary: "#d92b3a", secondary: "#2a4d9b", accent: "#f4c92f", s1: ["ファイアボール", 230, "flame"], s2: ["ジャンプアタック", 210, "battle"] });
+  return extraFixedCard(name, { epithet: "キノコ王国の英雄", classId: "hero", elementId: "flame", subElementId: "brave", hp: 160, atk: 30, spd: 28, form: "humanoid", species: "mario", skin: "#f2c79b", hair: "#4a2c14", primary: "#d92b3a", secondary: "#2a4d9b", accent: "#f4c92f", s1: ["ファイアボール", 230, "flame"], s2: ["ジャンプアタック", 210, "brave"] });
 }
 export const LUIGI_NAMES = ["ルイージ", "Luigi"];
 export function luigiCard(name: string): GeneratedCard {
@@ -70,7 +70,7 @@ export function yoshiCard(name: string): GeneratedCard {
 }
 export const DONKEYKONG_NAMES = ["ドンキーコング", "ドンキー", "Donkey Kong"];
 export function donkeykongCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ジャングルの王", classId: "monster", elementId: "earth", subElementId: "battle", hp: 185, atk: 35, spd: 19, form: "beast", species: "donkeykong", skin: "#8a5a2a", hair: "#5d3a1a", primary: "#8a5a2a", secondary: "#e8c898", accent: "#d92b3a", s1: ["ジャイアントパンチ", 250, "battle"], s2: ["バレルスロー", 220, "earth"] });
+  return extraFixedCard(name, { epithet: "ジャングルの王", classId: "monster", elementId: "earth", subElementId: "brave", hp: 185, atk: 35, spd: 19, form: "beast", species: "donkeykong", skin: "#8a5a2a", hair: "#5d3a1a", primary: "#8a5a2a", secondary: "#e8c898", accent: "#d92b3a", s1: ["ジャイアントパンチ", 250, "brave"], s2: ["バレルスロー", 220, "earth"] });
 }
 export const WARIO_NAMES = ["ワリオ", "Wario"];
 export function warioCard(name: string): GeneratedCard {

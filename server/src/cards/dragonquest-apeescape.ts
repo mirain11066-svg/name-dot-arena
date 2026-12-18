@@ -32,7 +32,7 @@ export function dqHanamukoCard(name: string): GeneratedCard {
 }
 export const DQJIGANF_NAMES = ["狂鬼ジーガンフ", "きょうきじーがんふ", "キョウキジーガンフ", "ジーガンフ"];
 export function dqJiganfCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "狂える鬼", classId: "monster", elementId: "battle", subElementId: "flame", hp: 570, atk: 40, spd: 33, form: "humanoid", species: "dqjiganf", skin: "#8a5af5", hair: "#ffffff", primary: "#23232e", secondary: "#d92b3a", accent: "#f4c92f", s1: ["ジーガンフの狂爪", 260, "battle"], d1: "狂鬼の爪で敵1体を近距離から引き裂く。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["狂鬼の咆哮", 170, "flame"], d2: "炎をまとう咆哮で敵全体を遠距離から焼き尽くす。25%の確率で相手をやけど状態にする。", ab: ["狂鬼の血", "攻撃が命中したとき、20%の確率で自分のこうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "狂える鬼", classId: "monster", elementId: "brave", subElementId: "flame", hp: 570, atk: 40, spd: 33, form: "humanoid", species: "dqjiganf", skin: "#8a5af5", hair: "#ffffff", primary: "#23232e", secondary: "#d92b3a", accent: "#f4c92f", s1: ["ジーガンフの狂爪", 260, "brave"], d1: "狂鬼の爪で敵1体を近距離から引き裂く。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["狂鬼の咆哮", 170, "flame"], d2: "炎をまとう咆哮で敵全体を遠距離から焼き尽くす。25%の確率で相手をやけど状態にする。", ab: ["狂鬼の血", "攻撃が命中したとき、20%の確率で自分のこうげきが1段階アップする。"] });
 }
 export const DQWAKABA_NAMES = ["若葉の精霊", "わかばのせいれい", "ワカバノセイレイ", "若葉の精霊（ドラクエ）"];
 export function dqWakabaCard(name: string): GeneratedCard {
@@ -60,15 +60,15 @@ export function dqZaigasCard(name: string): GeneratedCard {
 }
 export const SGKAKERU_NAMES = ["カケル", "かける", "カケル（サルゲッチュ）", "サルゲッチュのカケル", "Spike (Ape Escape)"];
 export function sgKakeruCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "サルを追う少年", classId: "hero", elementId: "brave", subElementId: "wind", hp: 520, atk: 36, spd: 42, form: "humanoid", species: "sgkakeru", skin: "#ffe0d0", hair: "#e8c85a", primary: "#d92b3a", secondary: "#ffffff", accent: "#2e7fd9", s1: ["カケルのメカボー", 240, "battle"], d1: "メカボーを振るって敵1体を近距離から叩く。25%の確率で相手をすくみ状態にする。", s2: ["ゲッチュアミー", 160, "wind"], d2: "ゲッチュアミーを広げて敵全体を遠距離から捕らえる。25%の確率で相手のすばやさが1段階低下する。", ab: ["ゲッチュの勘", "攻撃が命中したとき、20%の確率で自分のすばやさが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "サルを追う少年", classId: "hero", elementId: "brave", subElementId: "wind", hp: 520, atk: 36, spd: 42, form: "humanoid", species: "sgkakeru", skin: "#ffe0d0", hair: "#e8c85a", primary: "#d92b3a", secondary: "#ffffff", accent: "#2e7fd9", s1: ["カケルのメカボー", 240, "brave"], d1: "メカボーを振るって敵1体を近距離から叩く。25%の確率で相手をすくみ状態にする。", s2: ["ゲッチュアミー", 160, "wind"], d2: "ゲッチュアミーを広げて敵全体を遠距離から捕らえる。25%の確率で相手のすばやさが1段階低下する。", ab: ["ゲッチュの勘", "攻撃が命中したとき、20%の確率で自分のすばやさが1段階アップする。"] });
 }
 export const SGHIKARU_NAMES = ["ヒカル（サルゲッチュ）", "ひかる（サルゲッチュ）", "サルゲッチュのヒカル", "Hikaru (Ape Escape)"];
 export function sgHikaruCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "鼻の絆創膏", classId: "hero", elementId: "normal", subElementId: "brave", hp: 500, atk: 34, spd: 40, form: "humanoid", species: "sghikaru", skin: "#ffe0d0", hair: "#8a4a2a", primary: "#2e7fd9", secondary: "#ffffff", accent: "#d92b3a", s1: ["ヒカルのメカボー", 230, "battle"], d1: "メカボーを振るって敵1体を近距離から叩く。20%の確率で相手をすくみ状態にする。", s2: ["ピポッチの応援", 0, "brave"], d2: "ピポッチの応援で味方全体のこうげきを1段階アップさせる。", ab: ["天然ボケ", "攻撃を受けたとき、20%の確率で攻撃した相手を混乱状態にする。"] });
+  return extraFixedCard(name, { epithet: "鼻の絆創膏", classId: "hero", elementId: "normal", subElementId: "brave", hp: 500, atk: 34, spd: 40, form: "humanoid", species: "sghikaru", skin: "#ffe0d0", hair: "#8a4a2a", primary: "#2e7fd9", secondary: "#ffffff", accent: "#d92b3a", s1: ["ヒカルのメカボー", 230, "brave"], d1: "メカボーを振るって敵1体を近距離から叩く。20%の確率で相手をすくみ状態にする。", s2: ["ピポッチの応援", 0, "brave"], d2: "ピポッチの応援で味方全体のこうげきを1段階アップさせる。", ab: ["天然ボケ", "攻撃を受けたとき、20%の確率で攻撃した相手を混乱状態にする。"] });
 }
 export const SGSATORU_NAMES = ["サトル", "さとる", "サトル（サルゲッチュ）", "サルゲッチュのサトル", "Kei (Ape Escape)"];
 export function sgSatoruCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "双子の弟", classId: "hero", elementId: "wind", subElementId: "battle", hp: 510, atk: 35, spd: 43, form: "humanoid", species: "sgsatoru", skin: "#ffe0d0", hair: "#3a2a5e", primary: "#d92b3a", secondary: "#ffffff", accent: "#2e7d32", s1: ["サトルのバケルギア", 235, "wind"], d1: "バケルギアで変身して敵1体を近距離から翻弄する。25%の確率で相手のすばやさが1段階低下する。", s2: ["給食パワー", 155, "normal"], d2: "大好きな給食で味方全体のHPを回復する。", ab: ["体育大好き", "攻撃が命中したとき、25%の確率で自分のすばやさが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "双子の弟", classId: "hero", elementId: "wind", subElementId: "brave", hp: 510, atk: 35, spd: 43, form: "humanoid", species: "sgsatoru", skin: "#ffe0d0", hair: "#3a2a5e", primary: "#d92b3a", secondary: "#ffffff", accent: "#2e7d32", s1: ["サトルのバケルギア", 235, "wind"], d1: "バケルギアで変身して敵1体を近距離から翻弄する。25%の確率で相手のすばやさが1段階低下する。", s2: ["給食パワー", 155, "normal"], d2: "大好きな給食で味方全体のHPを回復する。", ab: ["体育大好き", "攻撃が命中したとき、25%の確率で自分のすばやさが1段階アップする。"] });
 }
 export const SGNATSUMI_NAMES = ["ナツミ", "なつみ", "ナツミ（サルゲッチュ）", "サルゲッチュのナツミ", "Natalie (Ape Escape)"];
 export function sgNatsumiCard(name: string): GeneratedCard {
@@ -100,7 +100,7 @@ export function sgPipotronJCard(name: string): GeneratedCard {
 }
 export const SGPIPOTRONG_NAMES = ["ピポトロンG", "ぴぽとろんじー", "ピポトロンジー", "Pipotron G"];
 export function sgPipotronGCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "怪力の巨漢", classId: "monster", elementId: "metal", subElementId: "earth", hp: 575, atk: 40, spd: 25, form: "beast", species: "sgpipotorong", skin: "#5a6a5e", hair: "#3a4a3e", primary: "#5a6a5e", secondary: "#8a8f9a", accent: "#f4c92f", s1: ["Gの怪力パンチ", 260, "battle"], d1: "怪力のパンチで敵1体を近距離から吹き飛ばす。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["Gの大地砕き", 170, "earth"], d2: "大地を砕く衝撃で敵全体を近距離から揺らす。25%の確率で相手のすばやさが1段階低下する。", ab: ["優しい巨漢", "HPが半分以下になったとき、1回だけ味方全体のHPが最大HPの1/10回復する。"] });
+  return extraFixedCard(name, { epithet: "怪力の巨漢", classId: "monster", elementId: "metal", subElementId: "earth", hp: 575, atk: 40, spd: 25, form: "beast", species: "sgpipotorong", skin: "#5a6a5e", hair: "#3a4a3e", primary: "#5a6a5e", secondary: "#8a8f9a", accent: "#f4c92f", s1: ["Gの怪力パンチ", 260, "brave"], d1: "怪力のパンチで敵1体を近距離から吹き飛ばす。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["Gの大地砕き", 170, "earth"], d2: "大地を砕く衝撃で敵全体を近距離から揺らす。25%の確率で相手のすばやさが1段階低下する。", ab: ["優しい巨漢", "HPが半分以下になったとき、1回だけ味方全体のHPが最大HPの1/10回復する。"] });
 }
 export const BATCH13_CARDS: [string[], (name: string) => GeneratedCard][] = [
   [DQGILGISH_NAMES, dqGilgishCard], [DQHANAMUKO_NAMES, dqHanamukoCard],

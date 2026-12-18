@@ -13,7 +13,7 @@ export function b148_0Card(name: string): GeneratedCard {
 }
 export const B148_1_NAMES = ["ゾロンド・ロン", "ぞろんどろん", "ゾロンドロン", "ゾロンド・ロン（かいけつゾロリ）", "Zorondo Ron"];
 export function b148_1Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ゾロリのご先祖さま", classId: "fighter", elementId: "battle", subElementId: "faker", hp: 272, atk: 46, spd: 38, form: "beast", species: "zrzorondon", skin: "#ffe3d0", hair: "#f5821f", primary: "#8a1f2a", secondary: "#f4c92f", accent: "#1a1a22", s1: ["ご先祖の秘伝パンチ", 294, "battle"], d1: "ご先祖直伝の拳で敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。クールタイム1。", s2: ["いたずら王家の号令", 164, "faker"], d2: "号令の気迫で敵全体を遠距離から打つ。20%の確率で相手を封印状態にする。", ab: ["王家の血筋", "威力250以上の攻撃を受けたとき、ダメージ後にHPを100回復する。いたずらの王者の旅：自分以外のかいけつゾロリの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "ゾロリのご先祖さま", classId: "fighter", elementId: "brave", subElementId: "faker", hp: 272, atk: 46, spd: 38, form: "beast", species: "zrzorondon", skin: "#ffe3d0", hair: "#f5821f", primary: "#8a1f2a", secondary: "#f4c92f", accent: "#1a1a22", s1: ["ご先祖の秘伝パンチ", 294, "brave"], d1: "ご先祖直伝の拳で敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。クールタイム1。", s2: ["いたずら王家の号令", 164, "faker"], d2: "号令の気迫で敵全体を遠距離から打つ。20%の確率で相手を封印状態にする。", ab: ["王家の血筋", "威力250以上の攻撃を受けたとき、ダメージ後にHPを100回復する。いたずらの王者の旅：自分以外のかいけつゾロリの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B148_2_NAMES = ["じーさん（でんぢゃらすじーさん）", "じーさん", "ジーサン", "でんぢゃらすじーさん", "絶体絶命でんぢゃらすじーさんのじーさん", "Jiisan"];
 export function b148_2Card(name: string): GeneratedCard {
@@ -29,15 +29,15 @@ export function b148_4Card(name: string): GeneratedCard {
 }
 export const B148_5_NAMES = ["ゲベ", "げべ", "ゲベ（でんぢゃらすじーさん）", "Gebe"];
 export function b148_5Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "じーさんの相棒ゲベ", classId: "fighter", elementId: "earth", subElementId: "battle", hp: 270, atk: 46, spd: 36, form: "humanoid", species: "djgebe", skin: "#ffe3d0", hair: "#3a2a1a", primary: "#8a6a3a", secondary: "#2e7d32", accent: "#f4c92f", s1: ["ゲベの体当たり", 294, "earth"], d1: "大きな体当たりで敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["ゲベの雄叫び", 164, "battle"], d2: "雄叫びで敵全体を遠距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["相棒の意地", "ダメージを受けるたびに、与えるダメージが1.03倍ずつ上がる。でんぢゃらすじーさんの日常：自分以外の絶体絶命でんぢゃらすじーさんの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "じーさんの相棒ゲベ", classId: "fighter", elementId: "earth", subElementId: "brave", hp: 270, atk: 46, spd: 36, form: "humanoid", species: "djgebe", skin: "#ffe3d0", hair: "#3a2a1a", primary: "#8a6a3a", secondary: "#2e7d32", accent: "#f4c92f", s1: ["ゲベの体当たり", 294, "earth"], d1: "大きな体当たりで敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["ゲベの雄叫び", 164, "brave"], d2: "雄叫びで敵全体を遠距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["相棒の意地", "ダメージを受けるたびに、与えるダメージが1.03倍ずつ上がる。でんぢゃらすじーさんの日常：自分以外の絶体絶命でんぢゃらすじーさんの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B148_6_NAMES = ["最強さん", "さいきょうさん", "サイキョウサン", "最強さん（でんぢゃらすじーさん）", "Saikyo-san"];
 export function b148_6Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "自称最強の男", classId: "fighter", elementId: "battle", subElementId: "flame", hp: 276, atk: 47, spd: 40, form: "humanoid", species: "djsaikyo", skin: "#ffe3d0", hair: "#1a1a22", primary: "#d92b3a", secondary: "#1a1a22", accent: "#f4c92f", s1: ["最強パンチ", 296, "battle"], d1: "最強の拳で敵1体を近距離から打つ。HPが半分以上のとき威力296、半分以下になると威力235になる。", s2: ["最強の気迫", 166, "flame"], d2: "気迫の炎で敵全体を遠距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。", ab: ["最強の名乗り", "威力250以上の攻撃を受けたとき、ダメージ後にHPを100回復する。でんぢゃらすじーさんの日常：自分以外の絶体絶命でんぢゃらすじーさんの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "自称最強の男", classId: "fighter", elementId: "brave", subElementId: "flame", hp: 276, atk: 47, spd: 40, form: "humanoid", species: "djsaikyo", skin: "#ffe3d0", hair: "#1a1a22", primary: "#d92b3a", secondary: "#1a1a22", accent: "#f4c92f", s1: ["最強パンチ", 296, "brave"], d1: "最強の拳で敵1体を近距離から打つ。HPが半分以上のとき威力296、半分以下になると威力235になる。", s2: ["最強の気迫", 166, "flame"], d2: "気迫の炎で敵全体を遠距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。", ab: ["最強の名乗り", "威力250以上の攻撃を受けたとき、ダメージ後にHPを100回復する。でんぢゃらすじーさんの日常：自分以外の絶体絶命でんぢゃらすじーさんの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B148_7_NAMES = ["ちゃむらい", "チャムライ", "ちゃむらい（でんぢゃらすじーさん）", "Chamurai"];
 export function b148_7Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "小さな侍ちゃむらい", classId: "swordsman", elementId: "battle", subElementId: "wind", hp: 254, atk: 44, spd: 48, form: "humanoid", species: "djchamurai", skin: "#ffe3d0", hair: "#1a1a22", primary: "#2a3a5a", secondary: "#ffffff", accent: "#7cc7ff", s1: ["ちゃむらいの木刀", 290, "battle"], d1: "木刀の一閃で敵1体を近距離から斬る。20%の確率で相手を興奮状態にする。", s2: ["疾風の居合い", 162, "wind"], d2: "疾風の居合いで敵全体を近距離から斬る。20%の確率で相手を混乱状態にする。", ab: ["侍の心意気", "状態異常をかけるたびに、HPを60回復する。でんぢゃらすじーさんの日常：自分以外の絶体絶命でんぢゃらすじーさんの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "小さな侍ちゃむらい", classId: "swordsman", elementId: "brave", subElementId: "wind", hp: 254, atk: 44, spd: 48, form: "humanoid", species: "djchamurai", skin: "#ffe3d0", hair: "#1a1a22", primary: "#2a3a5a", secondary: "#ffffff", accent: "#7cc7ff", s1: ["ちゃむらいの木刀", 290, "brave"], d1: "木刀の一閃で敵1体を近距離から斬る。20%の確率で相手を興奮状態にする。", s2: ["疾風の居合い", 162, "wind"], d2: "疾風の居合いで敵全体を近距離から斬る。20%の確率で相手を混乱状態にする。", ab: ["侍の心意気", "状態異常をかけるたびに、HPを60回復する。でんぢゃらすじーさんの日常：自分以外の絶体絶命でんぢゃらすじーさんの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B148_8_NAMES = ["ふとし", "フトシ", "ふとし（でんぢゃらすじーさん）", "Futoshi"];
 export function b148_8Card(name: string): GeneratedCard {
@@ -53,7 +53,7 @@ export function b148_10Card(name: string): GeneratedCard {
 }
 export const B148_11_NAMES = ["ボンバー井上", "ぼんばーいのうえ", "ボンバーイノウエ", "ボンバー井上（でんぢゃらすじーさん）", "Bomber Inoue"];
 export function b148_11Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "爆発大好きボンバー井上", classId: "mage", elementId: "flame", subElementId: "battle", hp: 266, atk: 46, spd: 39, form: "humanoid", species: "djbomber", skin: "#ffe3d0", hair: "#d92b3a", primary: "#1a1a22", secondary: "#d92b3a", accent: "#f4c92f", s1: ["ボンバー爆弾", 294, "flame"], d1: "特製爆弾で敵1体を遠距離から打つ。20%の確率で相手をやけど状態にする。クールタイム1。", s2: ["一斉爆破", 166, "battle"], d2: "一斉爆破で敵全体を遠距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["爆発の美学", "HPが0になると、敵全体に170のダメージを与える。でんぢゃらすじーさんの日常：自分以外の絶体絶命でんぢゃらすじーさんの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "爆発大好きボンバー井上", classId: "mage", elementId: "flame", subElementId: "brave", hp: 266, atk: 46, spd: 39, form: "humanoid", species: "djbomber", skin: "#ffe3d0", hair: "#d92b3a", primary: "#1a1a22", secondary: "#d92b3a", accent: "#f4c92f", s1: ["ボンバー爆弾", 294, "flame"], d1: "特製爆弾で敵1体を遠距離から打つ。20%の確率で相手をやけど状態にする。クールタイム1。", s2: ["一斉爆破", 166, "brave"], d2: "一斉爆破で敵全体を遠距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["爆発の美学", "HPが0になると、敵全体に170のダメージを与える。でんぢゃらすじーさんの日常：自分以外の絶体絶命でんぢゃらすじーさんの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B148_12_NAMES = ["キモイ", "きもい", "キモイ（でんぢゃらすじーさん）", "Kimoi"];
 export function b148_12Card(name: string): GeneratedCard {
@@ -73,7 +73,7 @@ export function b148_15Card(name: string): GeneratedCard {
 }
 export const B148_16_NAMES = ["じーさんの父", "じーさんのちち", "ジーサンノチチ", "じーさんの父（でんぢゃらすじーさん）", "Jiisan Father"];
 export function b148_16Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "じーさんの父", classId: "fighter", elementId: "earth", subElementId: "battle", hp: 272, atk: 46, spd: 32, form: "humanoid", species: "djjiichichi", skin: "#ffe3d0", hair: "#ffffff", primary: "#6a5230", secondary: "#3a2a1a", accent: "#f4c92f", s1: ["父のげんこつ", 294, "earth"], d1: "父のげんこつで敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["家訓の圧力", 164, "battle"], d2: "家訓の圧力で敵全体を遠距離から打つ。20%の確率で相手を封印状態にする。", ab: ["頑固一徹", "威力250以上の攻撃を受けたとき、ダメージ後にHPを100回復する。でんぢゃらすじーさんの日常：自分以外の絶体絶命でんぢゃらすじーさんの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "じーさんの父", classId: "fighter", elementId: "earth", subElementId: "brave", hp: 272, atk: 46, spd: 32, form: "humanoid", species: "djjiichichi", skin: "#ffe3d0", hair: "#ffffff", primary: "#6a5230", secondary: "#3a2a1a", accent: "#f4c92f", s1: ["父のげんこつ", 294, "earth"], d1: "父のげんこつで敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["家訓の圧力", 164, "brave"], d2: "家訓の圧力で敵全体を遠距離から打つ。20%の確率で相手を封印状態にする。", ab: ["頑固一徹", "威力250以上の攻撃を受けたとき、ダメージ後にHPを100回復する。でんぢゃらすじーさんの日常：自分以外の絶体絶命でんぢゃらすじーさんの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B148_17_NAMES = ["じーさんの母", "じーさんのまま", "ジーサンノハハ", "じーさんの母（でんぢゃらすじーさん）", "Jiisan Mother"];
 export function b148_17Card(name: string): GeneratedCard {
@@ -81,7 +81,7 @@ export function b148_17Card(name: string): GeneratedCard {
 }
 export const B148_18_NAMES = ["孫の父", "まごのちち", "マゴノチチ", "孫の父（でんぢゃらすじーさん）", "Mago Father"];
 export function b148_18Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "孫の父", classId: "fighter", elementId: "battle", subElementId: "earth", hp: 264, atk: 45, spd: 38, form: "humanoid", species: "djmagochichi", skin: "#ffe3d0", hair: "#1a1a22", primary: "#2a3a5a", secondary: "#ffffff", accent: "#7cc7ff", s1: ["父の仕事帰りパンチ", 292, "battle"], d1: "仕事帰りの拳で敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["家族を守る号令", 0, "earth"], d2: "味方全体のこうげきを1段階アップさせる。", ab: ["一家の大黒柱", "ダメージを受けるたびに、与えるダメージが1.03倍ずつ上がる。でんぢゃらすじーさんの日常：自分以外の絶体絶命でんぢゃらすじーさんの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "孫の父", classId: "fighter", elementId: "brave", subElementId: "earth", hp: 264, atk: 45, spd: 38, form: "humanoid", species: "djmagochichi", skin: "#ffe3d0", hair: "#1a1a22", primary: "#2a3a5a", secondary: "#ffffff", accent: "#7cc7ff", s1: ["父の仕事帰りパンチ", 292, "brave"], d1: "仕事帰りの拳で敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["家族を守る号令", 0, "earth"], d2: "味方全体のこうげきを1段階アップさせる。", ab: ["一家の大黒柱", "ダメージを受けるたびに、与えるダメージが1.03倍ずつ上がる。でんぢゃらすじーさんの日常：自分以外の絶体絶命でんぢゃらすじーさんの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B148_19_NAMES = ["孫の母", "まごのはは", "マゴノハハ", "孫の母（でんぢゃらすじーさん）", "Mago Mother"];
 export function b148_19Card(name: string): GeneratedCard {

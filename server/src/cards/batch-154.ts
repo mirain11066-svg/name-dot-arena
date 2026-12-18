@@ -81,7 +81,7 @@ export function b154_17Card(name: string): GeneratedCard {
 }
 export const B154_18_NAMES = ["矢颪碇", "やおろしいかり", "矢颪", "やおろし", "碇", "いかり", "Ikari Yaoroshi"];
 export function b154_18Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "怒鬼の少年", classId: "fighter", elementId: "flame", subElementId: "battle", hp: 270, atk: 47, spd: 45, form: "humanoid", species: "tgaikari", skin: "#ffe3d0", hair: "#1a1a22", primary: "#1a1a22", secondary: "#d92b3a", accent: "#f4532a", s1: ["怒鬼怒氣ヒステリー", 296, "flame"], d1: "怒りの血の翼で敵1体を近距離から打つ。20%の確率で相手をやけど状態にする。クールタイム1。", s2: ["碇の怒号", 166, "battle"], d2: "怒号の圧で敵全体を遠距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["怒りの蓄積", "3ターン目まで、わざの威力が半減する。3ターン目からわざの威力が1.5倍になる。鬼の血の絆：自分以外の桃源暗鬼の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "怒鬼の少年", classId: "fighter", elementId: "flame", subElementId: "brave", hp: 270, atk: 47, spd: 45, form: "humanoid", species: "tgaikari", skin: "#ffe3d0", hair: "#1a1a22", primary: "#1a1a22", secondary: "#d92b3a", accent: "#f4532a", s1: ["怒鬼怒氣ヒステリー", 296, "flame"], d1: "怒りの血の翼で敵1体を近距離から打つ。20%の確率で相手をやけど状態にする。クールタイム1。", s2: ["碇の怒号", 166, "brave"], d2: "怒号の圧で敵全体を遠距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["怒りの蓄積", "3ターン目まで、わざの威力が半減する。3ターン目からわざの威力が1.5倍になる。鬼の血の絆：自分以外の桃源暗鬼の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B154_19_NAMES = ["遊摺部従児", "ゆするべじゅうじ", "遊摺部", "ゆするべ", "従児", "じゅうじ", "Juuji Yusurube"];
 export function b154_19Card(name: string): GeneratedCard {

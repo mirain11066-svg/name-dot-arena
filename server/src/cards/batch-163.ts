@@ -21,11 +21,11 @@ export function b163_2Card(name: string): GeneratedCard {
 }
 export const B163_3_NAMES = ["孫美天", "そんびてん", "ソンビテン", "美天（東方Project）", "美天", "SonBiten"];
 export function b163_3Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "猿神", classId: "fighter", elementId: "battle", subElementId: "wind", hp: 262, atk: 46, spd: 47, form: "humanoid", species: "thbiten", skin: "#ffe3d0", hair: "#c98a5a", primary: "#3a9e4f", secondary: "#ffffff", accent: "#f4c92f", s1: ["猿神「如意棒」", 286, "battle"], d1: "如意棒で敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["桃の回復", 150, "wind"], d2: "味方1人のHPを回復する。", ab: ["猿神の身軽さ", "攻撃を回避されると、こうげきが3段階アップする。幻想郷の絆：自分以外の東方Projectの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "猿神", classId: "fighter", elementId: "brave", subElementId: "wind", hp: 262, atk: 46, spd: 47, form: "humanoid", species: "thbiten", skin: "#ffe3d0", hair: "#c98a5a", primary: "#3a9e4f", secondary: "#ffffff", accent: "#f4c92f", s1: ["猿神「如意棒」", 286, "brave"], d1: "如意棒で敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["桃の回復", 150, "wind"], d2: "味方1人のHPを回復する。", ab: ["猿神の身軽さ", "攻撃を回避されると、こうげきが3段階アップする。幻想郷の絆：自分以外の東方Projectの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B163_4_NAMES = ["三頭慧ノ子", "みつがしらえのこ", "ミツガシラエノコ", "慧ノ子（東方Project）", "慧ノ子", "EnokoMitsugashira"];
 export function b163_4Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "呪われた山犬", classId: "fighter", elementId: "dark", subElementId: "battle", hp: 260, atk: 45, spd: 45, form: "humanoid", species: "thenoko", skin: "#ffe3d0", hair: "#ffffff", primary: "#8a5ac8", secondary: "#ff8fc7", accent: "#3a9e4f", s1: ["山犬「呪いの牙」", 284, "dark"], d1: "呪われた山犬の牙で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。与ダメがアップしているカードに攻撃すると、必ず状態異常がかかる。", s2: ["トラバサミの嵐", 166, "battle"], d2: "トラバサミの嵐で敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["呪われた山犬", "状態異常になると、目の前の相手も同じ状態異常になる。幻想郷の絆：自分以外の東方Projectの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "呪われた山犬", classId: "fighter", elementId: "dark", subElementId: "brave", hp: 260, atk: 45, spd: 45, form: "humanoid", species: "thenoko", skin: "#ffe3d0", hair: "#ffffff", primary: "#8a5ac8", secondary: "#ff8fc7", accent: "#3a9e4f", s1: ["山犬「呪いの牙」", 284, "dark"], d1: "呪われた山犬の牙で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。与ダメがアップしているカードに攻撃すると、必ず状態異常がかかる。", s2: ["トラバサミの嵐", 166, "brave"], d2: "トラバサミの嵐で敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["呪われた山犬", "状態異常になると、目の前の相手も同じ状態異常になる。幻想郷の絆：自分以外の東方Projectの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B163_5_NAMES = ["天火人ちやり", "てんかじんちやり", "テンカジンチヤリ", "ちやり（東方Project）", "ちやり", "ChiyariTenkajin"];
 export function b163_5Card(name: string): GeneratedCard {
@@ -37,7 +37,7 @@ export function b163_6Card(name: string): GeneratedCard {
 }
 export const B163_7_NAMES = ["日白残無", "にっぱくざんむ", "ニッパクザンム", "ひしろざんむ", "ヒシロザンム", "残無（東方Project）", "残無", "ZanmuNippaku"];
 export function b163_7Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "地獄を支配する鬼", classId: "fighter", elementId: "battle", subElementId: "dark", hp: 276, atk: 48, spd: 43, form: "humanoid", species: "thzanmu", skin: "#ffe3d0", hair: "#4a3a6a", primary: "#3a9e4f", secondary: "#2a4d9b", accent: "#f4c92f", s1: ["鬼符「無銘薄緑」", 296, "battle"], d1: "無銘の刀で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。この攻撃で敵カードを倒すと、こうげきが2段階アップし、すばやさも1段階アップする。", s2: ["地獄の嵐", 168, "dark"], d2: "地獄の嵐で敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["虚無を操る程度の能力", "弱点をつかれると、こうげきが最大までアップする。幻想郷の絆：自分以外の東方Projectの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "地獄を支配する鬼", classId: "fighter", elementId: "brave", subElementId: "dark", hp: 276, atk: 48, spd: 43, form: "humanoid", species: "thzanmu", skin: "#ffe3d0", hair: "#4a3a6a", primary: "#3a9e4f", secondary: "#2a4d9b", accent: "#f4c92f", s1: ["鬼符「無銘薄緑」", 296, "brave"], d1: "無銘の刀で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。この攻撃で敵カードを倒すと、こうげきが2段階アップし、すばやさも1段階アップする。", s2: ["地獄の嵐", 168, "dark"], d2: "地獄の嵐で敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["虚無を操る程度の能力", "弱点をつかれると、こうげきが最大までアップする。幻想郷の絆：自分以外の東方Projectの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B163_8_NAMES = ["依神女苑", "よりがみじょおん", "ヨリガミジョオン", "女苑（東方Project）", "女苑", "JoonYorigami"];
 export function b163_8Card(name: string): GeneratedCard {
@@ -49,7 +49,7 @@ export function b163_9Card(name: string): GeneratedCard {
 }
 export const B163_10_NAMES = ["饕餮尤魔", "とうてつゆうま", "トウテツユウマ", "尤魔（東方Project）", "尤魔", "YuumaToutetsu"];
 export function b163_10Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "剛欲同盟の盟主", classId: "fighter", elementId: "battle", subElementId: "dark", hp: 274, atk: 48, spd: 41, form: "humanoid", species: "thyuuma", skin: "#ffe3d0", hair: "#ffffff", primary: "#7cc7ff", secondary: "#d43a2a", accent: "#8a5a3a", s1: ["饕餮「全てを喰らう」", 294, "battle"], d1: "巨大なスポークで敵1体を近距離から打つ。20%の確率で相手を封印状態にする。クールタイム1。状態異常の相手への威力が1.5倍になる。", s2: ["石油の嵐", 168, "dark"], d2: "石油の嵐で敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["何でも吸収する程度の能力", "このカードへのダメージは300を上回らない。その代わり回復は200を上回らない。幻想郷の絆：自分以外の東方Projectの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "剛欲同盟の盟主", classId: "fighter", elementId: "brave", subElementId: "dark", hp: 274, atk: 48, spd: 41, form: "humanoid", species: "thyuuma", skin: "#ffe3d0", hair: "#ffffff", primary: "#7cc7ff", secondary: "#d43a2a", accent: "#8a5a3a", s1: ["饕餮「全てを喰らう」", 294, "brave"], d1: "巨大なスポークで敵1体を近距離から打つ。20%の確率で相手を封印状態にする。クールタイム1。状態異常の相手への威力が1.5倍になる。", s2: ["石油の嵐", 168, "dark"], d2: "石油の嵐で敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["何でも吸収する程度の能力", "このカードへのダメージは300を上回らない。その代わり回復は200を上回らない。幻想郷の絆：自分以外の東方Projectの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B163_11_NAMES = ["リリーホワイト", "りりーほわいと", "リリーホワイト（東方Project）", "LilyWhite"];
 export function b163_11Card(name: string): GeneratedCard {

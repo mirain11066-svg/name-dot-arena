@@ -73,7 +73,7 @@ export function b160_15Card(name: string): GeneratedCard {
 }
 export const B160_16_NAMES = ["犬走椛", "いぬばしりもみじ", "イヌバシリモミジ", "椛", "もみじ", "Momiji Inubashiri"];
 export function b160_16Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "下っ端哨戒天狗", classId: "fighter", elementId: "wind", subElementId: "battle", hp: 264, atk: 46, spd: 47, form: "humanoid", species: "thmomiji", skin: "#ffe3d0", hair: "#ffffff", primary: "#ffffff", secondary: "#ffffff", accent: "#d43a2a", s1: ["哨戒天狗の剣", 284, "battle"], d1: "哨戒天狗の剣で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["山の紅葉嵐", 166, "wind"], d2: "妖怪の山の紅葉の嵐で敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。クールタイム1。", ab: ["千里先まで見通す程度の能力", "すべてのカードの攻撃は必ず命中する。幻想郷の絆：自分以外の東方Projectの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "下っ端哨戒天狗", classId: "fighter", elementId: "wind", subElementId: "brave", hp: 264, atk: 46, spd: 47, form: "humanoid", species: "thmomiji", skin: "#ffe3d0", hair: "#ffffff", primary: "#ffffff", secondary: "#ffffff", accent: "#d43a2a", s1: ["哨戒天狗の剣", 284, "brave"], d1: "哨戒天狗の剣で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["山の紅葉嵐", 166, "wind"], d2: "妖怪の山の紅葉の嵐で敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。クールタイム1。", ab: ["千里先まで見通す程度の能力", "すべてのカードの攻撃は必ず命中する。幻想郷の絆：自分以外の東方Projectの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B160_17_NAMES = ["キスメ", "きすめ", "Kisume"];
 export function b160_17Card(name: string): GeneratedCard {

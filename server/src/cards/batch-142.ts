@@ -25,7 +25,7 @@ export function b142_3Card(name: string): GeneratedCard {
 }
 export const B142_4_NAMES = ["浜守一郎", "はましゅいちろう", "ハマシュイチロウ", "浜守一郎（忍たま乱太郎）", "守一郎", "Shuichiro Hama"];
 export function b142_4Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "笑いのツボが浅い熱血漢", classId: "fighter", elementId: "battle", subElementId: "earth", hp: 276, atk: 45, spd: 38, form: "humanoid", species: "nintamashuichiro", skin: "#ffe3d0", hair: "#1a1a22", primary: "#5a3a8a", secondary: "#8a6ab8", accent: "#ffffff", s1: ["熱血の用具攻撃", 292, "battle"], d1: "用具委員の熱血攻撃で敵1体を近距離から打つ。20%の確率で相手をすくみ状態にする。", s2: ["止まらない大笑い", 164, "earth"], d2: "笑いが止まらない大笑いの波で敵全体を近距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["真面目な途中編入生", "状態異常の間、与えるダメージが1.5倍になる。忍術学園の絆：自分以外の忍たま乱太郎の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "笑いのツボが浅い熱血漢", classId: "fighter", elementId: "brave", subElementId: "earth", hp: 276, atk: 45, spd: 38, form: "humanoid", species: "nintamashuichiro", skin: "#ffe3d0", hair: "#1a1a22", primary: "#5a3a8a", secondary: "#8a6ab8", accent: "#ffffff", s1: ["熱血の用具攻撃", 292, "brave"], d1: "用具委員の熱血攻撃で敵1体を近距離から打つ。20%の確率で相手をすくみ状態にする。", s2: ["止まらない大笑い", 164, "earth"], d2: "笑いが止まらない大笑いの波で敵全体を近距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["真面目な途中編入生", "状態異常の間、与えるダメージが1.5倍になる。忍術学園の絆：自分以外の忍たま乱太郎の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B142_5_NAMES = ["斉藤タカ丸", "さいとうたかまる", "サイトウタカマル", "斉藤タカ丸（忍たま乱太郎）", "タカ丸", "Takamaru Saito"];
 export function b142_5Card(name: string): GeneratedCard {
@@ -33,11 +33,11 @@ export function b142_5Card(name: string): GeneratedCard {
 }
 export const B142_6_NAMES = ["雑渡昆奈門", "ざっとこんなもん", "ザットコンナモン", "雑渡昆奈門（忍たま乱太郎）", "昆奈門", "Konnnamon Zatto"];
 export function b142_6Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "タソガレドキ忍軍組頭", classId: "assassin", elementId: "dark", subElementId: "battle", hp: 286, atk: 46, spd: 43, form: "humanoid", species: "nintamazatto", skin: "#ffe3d0", hair: "#ffffff", primary: "#1a1a22", secondary: "#4a4a5a", accent: "#d92b3a", s1: ["包帯の凄腕忍者", 296, "dark"], d1: "全身包帯の凄腕忍者が敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["黄昏の忍軍", 168, "battle"], d2: "タソガレドキ忍軍の連携で敵全体を近距離から打つ。20%の確率で相手を封印状態にする。クールタイム1。", ab: ["義理堅い組頭", "受けるダメージが常に20%減る。忍術学園の絆：自分以外の忍たま乱太郎の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "タソガレドキ忍軍組頭", classId: "assassin", elementId: "dark", subElementId: "brave", hp: 286, atk: 46, spd: 43, form: "humanoid", species: "nintamazatto", skin: "#ffe3d0", hair: "#ffffff", primary: "#1a1a22", secondary: "#4a4a5a", accent: "#d92b3a", s1: ["包帯の凄腕忍者", 296, "dark"], d1: "全身包帯の凄腕忍者が敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["黄昏の忍軍", 168, "brave"], d2: "タソガレドキ忍軍の連携で敵全体を近距離から打つ。20%の確率で相手を封印状態にする。クールタイム1。", ab: ["義理堅い組頭", "受けるダメージが常に20%減る。忍術学園の絆：自分以外の忍たま乱太郎の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B142_7_NAMES = ["諸泉尊奈門", "もろいずみそんなもん", "モロイズミソンナモン", "諸泉尊奈門（忍たま乱太郎）", "尊奈門", "Sonnnamon Moroizumi"];
 export function b142_7Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "組頭を崇拝する若手忍者", classId: "assassin", elementId: "battle", subElementId: "dark", hp: 266, atk: 44, spd: 46, form: "humanoid", species: "nintamamorozumi", skin: "#ffe3d0", hair: "#1a1a22", primary: "#1a1a22", secondary: "#3a4a6a", accent: "#c8ccd8", s1: ["土井半助への挑戦", 290, "battle"], d1: "ライバル土井半助への挑戦の苦無で敵1体を遠距離から撃つ。20%の確率で相手を麻痺状態にする。", s2: ["タソガレドキの若手", 164, "dark"], d2: "タソガレドキ若手の意地で敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["プライドの高い若手", "クリティカル率が30%になる。忍術学園の絆：自分以外の忍たま乱太郎の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "組頭を崇拝する若手忍者", classId: "assassin", elementId: "brave", subElementId: "dark", hp: 266, atk: 44, spd: 46, form: "humanoid", species: "nintamamorozumi", skin: "#ffe3d0", hair: "#1a1a22", primary: "#1a1a22", secondary: "#3a4a6a", accent: "#c8ccd8", s1: ["土井半助への挑戦", 290, "brave"], d1: "ライバル土井半助への挑戦の苦無で敵1体を遠距離から撃つ。20%の確率で相手を麻痺状態にする。", s2: ["タソガレドキの若手", 164, "dark"], d2: "タソガレドキ若手の意地で敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["プライドの高い若手", "クリティカル率が30%になる。忍術学園の絆：自分以外の忍たま乱太郎の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B142_8_NAMES = ["おじゃる丸", "おじゃるまる", "オジャルマル", "坂ノ上おじゃる丸", "さかのうえおじゃるまる", "Ojarumaru"];
 export function b142_8Card(name: string): GeneratedCard {
@@ -53,7 +53,7 @@ export function b142_10Card(name: string): GeneratedCard {
 }
 export const B142_11_NAMES = ["アオベエ", "あおべえ", "アオベエ", "アオベエ（おじゃる丸）", "Aobee"];
 export function b142_11Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "子鬼トリオのリーダー格", classId: "fighter", elementId: "water", subElementId: "battle", hp: 258, atk: 43, spd: 42, form: "humanoid", species: "ojaobee", skin: "#ffe3d0", hair: "#2f9df4", primary: "#2f6ab8", secondary: "#e8a12a", accent: "#ffffff", s1: ["青鬼のナイフ", 288, "water"], d1: "青鬼の大きなナイフで敵1体を近距離から打つ。20%の確率で相手をすくみ状態にする。", s2: ["でゴンス", 162, "battle"], d2: "でゴンスの掛け声と共に敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["優しい青鬼", "場にいる間、味方全体のこうげきが1.15倍になる。月光町の絆：自分以外のおじゃる丸の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "子鬼トリオのリーダー格", classId: "fighter", elementId: "water", subElementId: "brave", hp: 258, atk: 43, spd: 42, form: "humanoid", species: "ojaobee", skin: "#ffe3d0", hair: "#2f9df4", primary: "#2f6ab8", secondary: "#e8a12a", accent: "#ffffff", s1: ["青鬼のナイフ", 288, "water"], d1: "青鬼の大きなナイフで敵1体を近距離から打つ。20%の確率で相手をすくみ状態にする。", s2: ["でゴンス", 162, "brave"], d2: "でゴンスの掛け声と共に敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["優しい青鬼", "場にいる間、味方全体のこうげきが1.15倍になる。月光町の絆：自分以外のおじゃる丸の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B142_12_NAMES = ["キスケ", "きすけ", "キスケ", "キスケ（おじゃる丸）", "Kisuke"];
 export function b142_12Card(name: string): GeneratedCard {
@@ -61,11 +61,11 @@ export function b142_12Card(name: string): GeneratedCard {
 }
 export const B142_13_NAMES = ["アカネ（おじゃる丸）", "あかね", "アカネ", "アカネ", "Akane Ojarumaru"];
 export function b142_13Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "子鬼トリオの紅一点", classId: "fighter", elementId: "flame", subElementId: "battle", hp: 254, atk: 43, spd: 44, form: "humanoid", species: "ojakane", skin: "#ffe3d0", hair: "#d92b3a", primary: "#d92b3a", secondary: "#2f6ab8", accent: "#f4c92f", s1: ["赤鬼のフォーク", 288, "flame"], d1: "赤鬼の大きなフォークで敵1体を近距離から打つ。20%の確率で相手をやけど状態にする。", s2: ["スケバン子鬼", 162, "battle"], d2: "スケバンのような啖呵で敵全体を近距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["しっかり者の赤鬼", "状態異常の間、与えるダメージが1.5倍になる。月光町の絆：自分以外のおじゃる丸の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "子鬼トリオの紅一点", classId: "fighter", elementId: "flame", subElementId: "brave", hp: 254, atk: 43, spd: 44, form: "humanoid", species: "ojakane", skin: "#ffe3d0", hair: "#d92b3a", primary: "#d92b3a", secondary: "#2f6ab8", accent: "#f4c92f", s1: ["赤鬼のフォーク", 288, "flame"], d1: "赤鬼の大きなフォークで敵1体を近距離から打つ。20%の確率で相手をやけど状態にする。", s2: ["スケバン子鬼", 162, "brave"], d2: "スケバンのような啖呵で敵全体を近距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["しっかり者の赤鬼", "状態異常の間、与えるダメージが1.5倍になる。月光町の絆：自分以外のおじゃる丸の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B142_14_NAMES = ["子鬼トリオ", "こおにとりお", "コオニトリオ", "子鬼トリオ（おじゃる丸）", "Kooni Trio"];
 export function b142_14Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "エンマ大王の一の子分", classId: "fighter", elementId: "dark", subElementId: "battle", hp: 270, atk: 45, spd: 41, form: "humanoid", species: "ojkooni", skin: "#ffe3d0", hair: "#2f9df4", primary: "#d92b3a", secondary: "#f4c92f", accent: "#ffffff", s1: ["聞いて驚け見て笑え", 292, "dark"], d1: "名乗り口上と合体ポーズで敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["シャクを取り返せ", 166, "battle"], d2: "シャク奪還の大作戦で敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。クールタイム1。", ab: ["三人組の連携", "場にいる間、敵全体の与えるダメージが0.9倍になる。月光町の絆：自分以外のおじゃる丸の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "エンマ大王の一の子分", classId: "fighter", elementId: "dark", subElementId: "brave", hp: 270, atk: 45, spd: 41, form: "humanoid", species: "ojkooni", skin: "#ffe3d0", hair: "#2f9df4", primary: "#d92b3a", secondary: "#f4c92f", accent: "#ffffff", s1: ["聞いて驚け見て笑え", 292, "dark"], d1: "名乗り口上と合体ポーズで敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["シャクを取り返せ", 166, "brave"], d2: "シャク奪還の大作戦で敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。クールタイム1。", ab: ["三人組の連携", "場にいる間、敵全体の与えるダメージが0.9倍になる。月光町の絆：自分以外のおじゃる丸の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B142_15_NAMES = ["坂田金太郎", "さかたきんたろう", "サカタキンタロウ", "坂田金太郎（おじゃる丸）", "金ちゃん", "Kintaro Sakata"];
 export function b142_15Card(name: string): GeneratedCard {

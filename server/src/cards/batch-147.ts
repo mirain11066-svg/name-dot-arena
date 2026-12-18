@@ -17,15 +17,15 @@ export function b147_1Card(name: string): GeneratedCard {
 }
 export const B147_2_NAMES = ["ブルル", "ぶるる", "ブルル（かいけつゾロリ）", "Bururu"];
 export function b147_2Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "力自慢の雄牛", classId: "fighter", elementId: "battle", subElementId: "earth", hp: 276, atk: 47, spd: 32, form: "beast", species: "zrbururu", skin: "#ffe3d0", hair: "#3a2a1a", primary: "#8a1f2a", secondary: "#2a2a32", accent: "#f4c92f", s1: ["ブルルの角突き", 294, "battle"], d1: "雄牛の角で敵1体を近距離から打つ。HPが半分以上のとき威力294、半分以下になると威力230になる。20%の確率で相手を麻痺状態にする。", s2: ["大地の踏み鳴らし", 166, "earth"], d2: "大地を踏み鳴らして敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。", ab: ["雄牛の意地", "威力250以上の攻撃を受けたとき、ダメージ後にHPを100回復する。いたずらの王者の旅：自分以外のかいけつゾロリの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "力自慢の雄牛", classId: "fighter", elementId: "brave", subElementId: "earth", hp: 276, atk: 47, spd: 32, form: "beast", species: "zrbururu", skin: "#ffe3d0", hair: "#3a2a1a", primary: "#8a1f2a", secondary: "#2a2a32", accent: "#f4c92f", s1: ["ブルルの角突き", 294, "brave"], d1: "雄牛の角で敵1体を近距離から打つ。HPが半分以上のとき威力294、半分以下になると威力230になる。20%の確率で相手を麻痺状態にする。", s2: ["大地の踏み鳴らし", 166, "earth"], d2: "大地を踏み鳴らして敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。", ab: ["雄牛の意地", "威力250以上の攻撃を受けたとき、ダメージ後にHPを100回復する。いたずらの王者の旅：自分以外のかいけつゾロリの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B147_3_NAMES = ["コブル", "こぶる", "コブル（かいけつゾロリ）", "Koburu"];
 export function b147_3Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ブルルの息子の子牛", classId: "fighter", elementId: "earth", subElementId: "battle", hp: 248, atk: 43, spd: 44, form: "beast", species: "zrkoburu", skin: "#ffe3d0", hair: "#8a6a4a", primary: "#2f9df4", secondary: "#ffffff", accent: "#f4c92f", s1: ["コブルの頭突き", 286, "earth"], d1: "子牛の頭突きで敵1体を近距離から打つ。状態異常にかかっているときのみ使用できる。状態異常の効果を無視する。威力286。20%の確率で相手を興奮状態にする。", s2: ["子牛の駆け回り", 162, "battle"], d2: "元気に駆け回って敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["父に負けない", "ダメージを受けるたびに、与えるダメージが1.03倍ずつ上がる。いたずらの王者の旅：自分以外のかいけつゾロリの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "ブルルの息子の子牛", classId: "fighter", elementId: "earth", subElementId: "brave", hp: 248, atk: 43, spd: 44, form: "beast", species: "zrkoburu", skin: "#ffe3d0", hair: "#8a6a4a", primary: "#2f9df4", secondary: "#ffffff", accent: "#f4c92f", s1: ["コブルの頭突き", 286, "earth"], d1: "子牛の頭突きで敵1体を近距離から打つ。状態異常にかかっているときのみ使用できる。状態異常の効果を無視する。威力286。20%の確率で相手を興奮状態にする。", s2: ["子牛の駆け回り", 162, "brave"], d2: "元気に駆け回って敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["父に負けない", "ダメージを受けるたびに、与えるダメージが1.03倍ずつ上がる。いたずらの王者の旅：自分以外のかいけつゾロリの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B147_4_NAMES = ["タイガー", "たいがー", "タイガー（かいけつゾロリ）", "Tiger Zorori"];
 export function b147_4Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "虎の悪党", classId: "assassin", elementId: "battle", subElementId: "dark", hp: 270, atk: 46, spd: 45, form: "beast", species: "zrtiger", skin: "#ffe3d0", hair: "#f5821f", primary: "#1a1a22", secondary: "#f5821f", accent: "#d92b3a", s1: ["タイガーの爪", 292, "battle"], d1: "鋭い爪で敵1体を近距離から斬る。20%の確率で相手を恐怖状態にする。", s2: ["虎の咆哮", 164, "dark"], d2: "虎の咆哮で敵全体を遠距離から打つ。この攻撃は相手の属性相性を無視する。20%の確率で相手を恐怖状態にする。", ab: ["悪党の執念", "HPが0になると、敵全体に150のダメージを与える。いたずらの王者の旅：自分以外のかいけつゾロリの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "虎の悪党", classId: "assassin", elementId: "brave", subElementId: "dark", hp: 270, atk: 46, spd: 45, form: "beast", species: "zrtiger", skin: "#ffe3d0", hair: "#f5821f", primary: "#1a1a22", secondary: "#f5821f", accent: "#d92b3a", s1: ["タイガーの爪", 292, "brave"], d1: "鋭い爪で敵1体を近距離から斬る。20%の確率で相手を恐怖状態にする。", s2: ["虎の咆哮", 164, "dark"], d2: "虎の咆哮で敵全体を遠距離から打つ。この攻撃は相手の属性相性を無視する。20%の確率で相手を恐怖状態にする。", ab: ["悪党の執念", "HPが0になると、敵全体に150のダメージを与える。いたずらの王者の旅：自分以外のかいけつゾロリの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B147_5_NAMES = ["ミャン王女", "みゃんおうじょ", "ミャン", "ミャン王女（かいけつゾロリ）", "Princess Myan"];
 export function b147_5Card(name: string): GeneratedCard {
@@ -49,7 +49,7 @@ export function b147_9Card(name: string): GeneratedCard {
 }
 export const B147_10_NAMES = ["ガオン", "がおん", "ガオン（かいけつゾロリ）", "Gaon"];
 export function b147_10Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ライオンの王", classId: "fighter", elementId: "flame", subElementId: "battle", hp: 278, atk: 47, spd: 36, form: "beast", species: "zrgaon", skin: "#ffe3d0", hair: "#e8a12a", primary: "#8a1f2a", secondary: "#f4c92f", accent: "#d92b3a", s1: ["ガオンの牙", 296, "flame"], d1: "ライオンの牙で敵1体を近距離から打つ。20%の確率で相手をやけど状態にする。", s2: ["百獣の咆哮", 166, "battle"], d2: "百獣の王の咆哮で敵全体を遠距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。", ab: ["百獣の王", "ダメージを受けるたびに、与えるダメージが1.03倍ずつ上がる。いたずらの王者の旅：自分以外のかいけつゾロリの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "ライオンの王", classId: "fighter", elementId: "flame", subElementId: "brave", hp: 278, atk: 47, spd: 36, form: "beast", species: "zrgaon", skin: "#ffe3d0", hair: "#e8a12a", primary: "#8a1f2a", secondary: "#f4c92f", accent: "#d92b3a", s1: ["ガオンの牙", 296, "flame"], d1: "ライオンの牙で敵1体を近距離から打つ。20%の確率で相手をやけど状態にする。", s2: ["百獣の咆哮", 166, "brave"], d2: "百獣の王の咆哮で敵全体を遠距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。", ab: ["百獣の王", "ダメージを受けるたびに、与えるダメージが1.03倍ずつ上がる。いたずらの王者の旅：自分以外のかいけつゾロリの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B147_11_NAMES = ["妖怪大王", "ようかいだいおう", "妖怪大王（かいけつゾロリ）", "Youkai Daioh"];
 export function b147_11Card(name: string): GeneratedCard {
@@ -69,7 +69,7 @@ export function b147_14Card(name: string): GeneratedCard {
 }
 export const B147_15_NAMES = ["ロジャー（かいけつゾロリ）", "ろじゃー", "ロジャーゾロリ", "Roger Zorori"];
 export function b147_15Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "海賊船長", classId: "fighter", elementId: "water", subElementId: "battle", hp: 272, atk: 46, spd: 39, form: "humanoid", species: "zrroger", skin: "#ffe3d0", hair: "#1a1a22", primary: "#2a3a5a", secondary: "#d92b3a", accent: "#f4c92f", s1: ["ロジャーのサーベル", 294, "water"], d1: "海賊のサーベルで敵1体を近距離から斬る。20%の確率で相手を麻痺状態にする。", s2: ["大砲一斉射撃", 166, "battle"], d2: "大砲の一斉射撃で敵全体を遠距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。", ab: ["海賊の意地", "このターンに敵カードが自分を倒すと、そのカードを道連れにする。LR・SPLRには効かない。いたずらの王者の旅：自分以外のかいけつゾロリの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "海賊船長", classId: "fighter", elementId: "water", subElementId: "brave", hp: 272, atk: 46, spd: 39, form: "humanoid", species: "zrroger", skin: "#ffe3d0", hair: "#1a1a22", primary: "#2a3a5a", secondary: "#d92b3a", accent: "#f4c92f", s1: ["ロジャーのサーベル", 294, "water"], d1: "海賊のサーベルで敵1体を近距離から斬る。20%の確率で相手を麻痺状態にする。", s2: ["大砲一斉射撃", 166, "brave"], d2: "大砲の一斉射撃で敵全体を遠距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。", ab: ["海賊の意地", "このターンに敵カードが自分を倒すと、そのカードを道連れにする。LR・SPLRには効かない。いたずらの王者の旅：自分以外のかいけつゾロリの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B147_16_NAMES = ["ルクト", "るくと", "ルクト（かいけつゾロリ）", "Rukuto"];
 export function b147_16Card(name: string): GeneratedCard {

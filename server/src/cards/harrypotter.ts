@@ -29,7 +29,7 @@ export function harryCard(name: string): GeneratedCard {
 }
 export const RON_NAMES = ["ロン・ウィーズリー", "ロン", "Ron Weasley", "Ron"];
 export function ronCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "忠実な親友", classId: "hero", elementId: "normal", subElementId: "battle", hp: 155, atk: 26, spd: 22, form: "humanoid", species: "ron", skin: "#ffe0d0", hair: "#e8542a", primary: "#7a1a1a", secondary: "#5d2a1a", accent: "#f4c92f", s1: ["チェス騎士の一撃", 200, "battle"], s2: ["いたずら花火", 180, "flame"] });
+  return extraFixedCard(name, { epithet: "忠実な親友", classId: "hero", elementId: "normal", subElementId: "brave", hp: 155, atk: 26, spd: 22, form: "humanoid", species: "ron", skin: "#ffe0d0", hair: "#e8542a", primary: "#7a1a1a", secondary: "#5d2a1a", accent: "#f4c92f", s1: ["チェス騎士の一撃", 200, "brave"], s2: ["いたずら花火", 180, "flame"] });
 }
 export const HERMIONE_NAMES = ["ハーマイオニー・グレンジャー", "ハーマイオニー", "Hermione Granger", "Hermione"];
 export function hermioneCard(name: string): GeneratedCard {
@@ -78,5 +78,5 @@ export function dracoCard(name: string): GeneratedCard {
 }
 export const HAGRID_NAMES = ["ルビウス・ハグリッド", "ハグリッド", "Rubeus Hagrid", "Hagrid"];
 export function hagridCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "森の番人", classId: "hero", elementId: "earth", subElementId: "battle", hp: 195, atk: 32, spd: 16, form: "humanoid", species: "hagrid", skin: "#e8b48c", hair: "#2a2018", primary: "#5d4037", secondary: "#3a2a1a", accent: "#f06292", s1: ["ヒッポグリフ突進", 230, "earth"], s2: ["傘の魔法", 190, "battle"] });
+  return extraFixedCard(name, { epithet: "森の番人", classId: "hero", elementId: "earth", subElementId: "brave", hp: 195, atk: 32, spd: 16, form: "humanoid", species: "hagrid", skin: "#e8b48c", hair: "#2a2018", primary: "#5d4037", secondary: "#3a2a1a", accent: "#f06292", s1: ["ヒッポグリフ突進", 230, "earth"], s2: ["傘の魔法", 190, "brave"] });
 }

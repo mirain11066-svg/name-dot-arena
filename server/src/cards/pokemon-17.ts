@@ -963,7 +963,7 @@ export function reuniclusCard(name: string): GeneratedCard {
     skill2Name: "きあいだま",
     skill2Power: 210,
     skill2Desc: null,
-    skill2Element: "battle",
+    skill2Element: "brave",
     abilityName: null,
     abilityDesc: null,
     subElementId: null,

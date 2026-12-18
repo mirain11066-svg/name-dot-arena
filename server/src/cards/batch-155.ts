@@ -13,7 +13,7 @@ export function b155_0Card(name: string): GeneratedCard {
 }
 export const B155_1_NAMES = ["漣水鶏", "さざなみくいな", "漣", "さざなみ", "水鶏", "くいな", "Kuina Sazanami"];
 export function b155_1Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "頼れるギャル", classId: "fighter", elementId: "lovely", subElementId: "battle", hp: 258, atk: 45, spd: 46, form: "humanoid", species: "tgakuina", skin: "#ffe3d0", hair: "#f2d06b", primary: "#1a1a22", secondary: "#d92b3a", accent: "#ff8fc7", s1: ["純情で異常な愛情", 290, "lovely"], d1: "血のついた拳で敵1体を近距離から殴り続ける。20%の確率で相手を興奮状態にする。", s2: ["アイラブ拳", 166, "battle"], d2: "愛情の拳の嵐で敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["虜の愛情", "敵カードが全て健在の間、与ダメが30%アップする。鬼の血の絆：自分以外の桃源暗鬼の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "頼れるギャル", classId: "fighter", elementId: "lovely", subElementId: "brave", hp: 258, atk: 45, spd: 46, form: "humanoid", species: "tgakuina", skin: "#ffe3d0", hair: "#f2d06b", primary: "#1a1a22", secondary: "#d92b3a", accent: "#ff8fc7", s1: ["純情で異常な愛情", 290, "lovely"], d1: "血のついた拳で敵1体を近距離から殴り続ける。20%の確率で相手を興奮状態にする。", s2: ["アイラブ拳", 166, "brave"], d2: "愛情の拳の嵐で敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["虜の愛情", "敵カードが全て健在の間、与ダメが30%アップする。鬼の血の絆：自分以外の桃源暗鬼の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B155_2_NAMES = ["花魁坂京夜", "おいらんざかきょうや", "花魁坂", "おいらんざか", "京夜（桃源暗鬼）", "きょうや", "Kyouya Oiranzaka"];
 export function b155_2Card(name: string): GeneratedCard {
@@ -37,7 +37,7 @@ export function b155_6Card(name: string): GeneratedCard {
 }
 export const B155_7_NAMES = ["桃角桜介", "ももかどおうすけ", "桃角", "ももかど", "桜介", "おうすけ", "Ousuke Momokado"];
 export function b155_7Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "殺し合いを楽しむ副隊長", classId: "fighter", elementId: "battle", subElementId: "flame", hp: 268, atk: 47, spd: 46, form: "humanoid", species: "tgaousuke", skin: "#ffe3d0", hair: "#1a1a22", primary: "#ffffff", secondary: "#1a1a22", accent: "#d92b3a", s1: ["コピー血蝕", 294, "battle"], d1: "受けた技を細菌で再現し敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["殺し合いの愉悦", 166, "flame"], d2: "愉悦の拳の嵐で敵全体を近距離から打つ。20%の確率で相手をやけど状態にする。", ab: ["戦闘狂", "攻撃後に追加で1ダメージを与える。鬼の血の絆：自分以外の桃源暗鬼の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "殺し合いを楽しむ副隊長", classId: "fighter", elementId: "brave", subElementId: "flame", hp: 268, atk: 47, spd: 46, form: "humanoid", species: "tgaousuke", skin: "#ffe3d0", hair: "#1a1a22", primary: "#ffffff", secondary: "#1a1a22", accent: "#d92b3a", s1: ["コピー血蝕", 294, "brave"], d1: "受けた技を細菌で再現し敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["殺し合いの愉悦", 166, "flame"], d2: "愉悦の拳の嵐で敵全体を近距離から打つ。20%の確率で相手をやけど状態にする。", ab: ["戦闘狂", "攻撃後に追加で1ダメージを与える。鬼の血の絆：自分以外の桃源暗鬼の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B155_8_NAMES = ["桃華月詠", "ももかつくよみ", "桃華", "ももか", "月詠（桃源暗鬼）", "つくよみ", "Tsukuyomi Momoka"];
 export function b155_8Card(name: string): GeneratedCard {
@@ -57,7 +57,7 @@ export function b155_11Card(name: string): GeneratedCard {
 }
 export const B155_12_NAMES = ["纏流子", "まといりゅうこ", "纏", "まとい", "流子", "りゅうこ", "Ryuko Matoi"];
 export function b155_12Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "片太刀バサミの転校生", classId: "fighter", elementId: "battle", subElementId: "flame", hp: 272, atk: 47, spd: 47, form: "humanoid", species: "klkryuko", skin: "#ffe3d0", hair: "#1a1a22", primary: "#1a1a22", secondary: "#d92b3a", accent: "#d92b3a", s1: ["片太刀バサミ", 296, "battle"], d1: "巨大な赤い鋏で敵1体を近距離から斬る。クールタイム1。この攻撃で敵カードを倒すと、こうげきが2段階アップし、すばやさも1段階アップする。", s2: ["鮮血閃刃", 168, "flame"], d2: "鮮血との閃刃で敵全体を近距離から斬る。20%の確率で相手をやけど状態にする。", ab: ["人衣一体", "弱点をつかれると、こうげきが最大までアップする。生命戦維の絆：自分以外のキルラキルの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "片太刀バサミの転校生", classId: "fighter", elementId: "brave", subElementId: "flame", hp: 272, atk: 47, spd: 47, form: "humanoid", species: "klkryuko", skin: "#ffe3d0", hair: "#1a1a22", primary: "#1a1a22", secondary: "#d92b3a", accent: "#d92b3a", s1: ["片太刀バサミ", 296, "brave"], d1: "巨大な赤い鋏で敵1体を近距離から斬る。クールタイム1。この攻撃で敵カードを倒すと、こうげきが2段階アップし、すばやさも1段階アップする。", s2: ["鮮血閃刃", 168, "flame"], d2: "鮮血との閃刃で敵全体を近距離から斬る。20%の確率で相手をやけど状態にする。", ab: ["人衣一体", "弱点をつかれると、こうげきが最大までアップする。生命戦維の絆：自分以外のキルラキルの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B155_13_NAMES = ["鬼龍院皐月", "きりゅういんさつき", "鬼龍院", "きりゅういん", "皐月（キルラキル）", "さつき", "Satsuki Kiryuin"];
 export function b155_13Card(name: string): GeneratedCard {
@@ -85,7 +85,7 @@ export function b155_18Card(name: string): GeneratedCard {
 }
 export const B155_19_NAMES = ["猿投山渦", "さなげやまうず", "猿投山", "さなげやま", "渦（キルラキル）", "うず", "Uzu Sanageyama"];
 export function b155_19Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "運動部統括委員長", classId: "fighter", elementId: "wind", subElementId: "battle", hp: 266, atk: 46, spd: 50, form: "humanoid", species: "klkuzu", skin: "#ffe3d0", hair: "#2e7d32", primary: "#ffffff", secondary: "#2e7d32", accent: "#3ecf5a", s1: ["天眼通・剣の装", 292, "battle"], d1: "剣の装の竹刀で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["心眼通", 166, "wind"], d2: "心眼の斬撃で敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["運動部統括委員長", "すべてのカードの攻撃は必ず命中する。生命戦維の絆：自分以外のキルラキルの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "運動部統括委員長", classId: "fighter", elementId: "wind", subElementId: "brave", hp: 266, atk: 46, spd: 50, form: "humanoid", species: "klkuzu", skin: "#ffe3d0", hair: "#2e7d32", primary: "#ffffff", secondary: "#2e7d32", accent: "#3ecf5a", s1: ["天眼通・剣の装", 292, "brave"], d1: "剣の装の竹刀で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["心眼通", 166, "wind"], d2: "心眼の斬撃で敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["運動部統括委員長", "すべてのカードの攻撃は必ず命中する。生命戦維の絆：自分以外のキルラキルの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B155_CARDS: [string[], (name: string) => GeneratedCard][] = [[B155_0_NAMES, b155_0Card], [B155_1_NAMES, b155_1Card], [B155_2_NAMES, b155_2Card], [B155_3_NAMES, b155_3Card], [B155_4_NAMES, b155_4Card], [B155_5_NAMES, b155_5Card], [B155_6_NAMES, b155_6Card], [B155_7_NAMES, b155_7Card], [B155_8_NAMES, b155_8Card], [B155_9_NAMES, b155_9Card], [B155_10_NAMES, b155_10Card], [B155_11_NAMES, b155_11Card], [B155_12_NAMES, b155_12Card], [B155_13_NAMES, b155_13Card], [B155_14_NAMES, b155_14Card], [B155_15_NAMES, b155_15Card], [B155_16_NAMES, b155_16Card], [B155_17_NAMES, b155_17Card], [B155_18_NAMES, b155_18Card], [B155_19_NAMES, b155_19Card]];
 export function batch155Card(name: string): GeneratedCard | null { for (const [names, make] of B155_CARDS) { if (names.includes(name)) return make(name); } return null; }

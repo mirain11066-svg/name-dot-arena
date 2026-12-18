@@ -60,7 +60,7 @@ export function jinshiCard(name: string): GeneratedCard {
 }
 export const GAOSHUN_NAMES = ["高順", "ガオシュン", "Gaoshun"];
 export function gaoshunCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "忠実なる副官", classId: "hero", elementId: "battle", subElementId: "earth", hp: 170, atk: 31, spd: 21, form: "humanoid", species: "gaoshun", skin: "#f2c79b", hair: "#2a2018", primary: "#2a4d5e", secondary: "#5d4037", accent: "#c0c8d4", s1: ["護衛の剣", 230, "battle"], s2: ["鉄壁の構え", 180, "earth"] });
+  return extraFixedCard(name, { epithet: "忠実なる副官", classId: "hero", elementId: "brave", subElementId: "earth", hp: 170, atk: 31, spd: 21, form: "humanoid", species: "gaoshun", skin: "#f2c79b", hair: "#2a2018", primary: "#2a4d5e", secondary: "#5d4037", accent: "#c0c8d4", s1: ["護衛の剣", 230, "brave"], s2: ["鉄壁の構え", 180, "earth"] });
 }
 export const GYOKUYOU_NAMES = ["玉葉妃", "ギョクヨウ", "玉葉", "Gyokuyou"];
 export function gyokuyouCard(name: string): GeneratedCard {
@@ -76,7 +76,7 @@ export function shaoranCard(name: string): GeneratedCard {
 }
 export const RIHAKU_NAMES = ["李白", "リハク", "Rihaku"];
 export function rihakuCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "真っ直ぐな武官", classId: "hero", elementId: "battle", subElementId: "flame", hp: 175, atk: 33, spd: 20, form: "humanoid", species: "rihaku", skin: "#f2c79b", hair: "#1a1a22", primary: "#8a2a2a", secondary: "#3a3f4a", accent: "#f4c92f", s1: ["豪槍突き", 240, "battle"], s2: ["真っ直ぐな告白", 180, "flame"] });
+  return extraFixedCard(name, { epithet: "真っ直ぐな武官", classId: "hero", elementId: "brave", subElementId: "flame", hp: 175, atk: 33, spd: 20, form: "humanoid", species: "rihaku", skin: "#f2c79b", hair: "#1a1a22", primary: "#8a2a2a", secondary: "#3a3f4a", accent: "#f4c92f", s1: ["豪槍突き", 240, "brave"], s2: ["真っ直ぐな告白", 180, "flame"] });
 }
 export const ROURAN_NAMES = ["楼蘭妃", "ロウラン", "楼蘭", "Rouran"];
 export function rouranCard(name: string): GeneratedCard {

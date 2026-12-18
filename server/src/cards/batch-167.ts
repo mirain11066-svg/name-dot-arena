@@ -53,7 +53,7 @@ export function b167_10Card(name: string): GeneratedCard {
 }
 export const B167_11_NAMES = ["サンダ", "さんだ", "サンダ", "Sanda"];
 export function b167_11Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "山のフランケンシュタイン", classId: "monster", elementId: "earth", subElementId: "battle", hp: 264, atk: 46, spd: 38, form: "humanoid", species: "gzsanda", skin: "#7a5230", hair: "#4a3018", primary: "#7a5230", secondary: "#2f1d0e", accent: "#f2c94c", s1: ["山の怪力", 280, "earth"], d1: "怪力の腕で敵1体を近距離から打つ。20%の確率で相手を封印状態にする。", s2: ["岩盤砕き", 160, "battle"], d2: "岩盤を砕く一撃で敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。", ab: ["優しき巨人", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。怪獣王の咆哮：自分以外のゴジラシリーズの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "山のフランケンシュタイン", classId: "monster", elementId: "earth", subElementId: "brave", hp: 264, atk: 46, spd: 38, form: "humanoid", species: "gzsanda", skin: "#7a5230", hair: "#4a3018", primary: "#7a5230", secondary: "#2f1d0e", accent: "#f2c94c", s1: ["山の怪力", 280, "earth"], d1: "怪力の腕で敵1体を近距離から打つ。20%の確率で相手を封印状態にする。", s2: ["岩盤砕き", 160, "brave"], d2: "岩盤を砕く一撃で敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。", ab: ["優しき巨人", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。怪獣王の咆哮：自分以外のゴジラシリーズの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B167_12_NAMES = ["ムートー", "むーとー", "ムートー", "MUTO"];
 export function b167_12Card(name: string): GeneratedCard {
@@ -61,7 +61,7 @@ export function b167_12Card(name: string): GeneratedCard {
 }
 export const B167_13_NAMES = ["キングコング", "きんぐこんぐ", "キングコング", "KingKong"];
 export function b167_13Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "髑髏島の王", classId: "monster", elementId: "battle", subElementId: "earth", hp: 270, atk: 48, spd: 42, form: "beast", species: "gzkong", skin: "#3a2f28", hair: "#1f1812", primary: "#3a2f28", secondary: "#171008", accent: "#f4c92f", s1: ["髑髏島の王の拳", 290, "battle"], d1: "巨大な拳で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。", s2: ["ドラミング", 164, "earth"], d2: "胸を叩くドラミングの衝撃で敵全体を近距離から打つ。", ab: ["王の威厳", "恐怖状態の間、全能力が3段階アップする。怪獣王の咆哮：自分以外のゴジラシリーズの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "髑髏島の王", classId: "monster", elementId: "brave", subElementId: "earth", hp: 270, atk: 48, spd: 42, form: "beast", species: "gzkong", skin: "#3a2f28", hair: "#1f1812", primary: "#3a2f28", secondary: "#171008", accent: "#f4c92f", s1: ["髑髏島の王の拳", 290, "brave"], d1: "巨大な拳で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。", s2: ["ドラミング", 164, "earth"], d2: "胸を叩くドラミングの衝撃で敵全体を近距離から打つ。", ab: ["王の威厳", "恐怖状態の間、全能力が3段階アップする。怪獣王の咆哮：自分以外のゴジラシリーズの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B167_14_NAMES = ["シン・ゴジラ", "しんごじら", "シンゴジラ", "シン・ゴジラ", "ShinGodzilla"];
 export function b167_14Card(name: string): GeneratedCard {
@@ -81,7 +81,7 @@ export function b167_17Card(name: string): GeneratedCard {
 }
 export const B167_18_NAMES = ["ゴジラテレストリス", "ごじらてれすとりす", "ゴジラテレストリス", "ゴジラ・テレストリス", "GodzillaTerrestris"];
 export function b167_18Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "陸生の獣", classId: "monster", elementId: "dragon", subElementId: "battle", hp: 258, atk: 45, spd: 44, form: "dragon", species: "gzterrestris", skin: "#3a7a4a", hair: "#22502e", primary: "#3a7a4a", secondary: "#14301c", accent: "#f2d06b", s1: ["光輪の熱線", 280, "dragon"], d1: "口元に光のリングを形成して熱線を放ち敵1体を遠距離から打つ。20%の確率で相手をやけど状態にする。クールタイム1。", s2: ["触手の再生", 154, "battle"], d2: "体組織を触手のように伸ばし敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["未来予知の再生", "状態異常になると、目の前の相手も同じ状態異常になる。怪獣王の咆哮：自分以外のゴジラシリーズの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "陸生の獣", classId: "monster", elementId: "dragon", subElementId: "brave", hp: 258, atk: 45, spd: 44, form: "dragon", species: "gzterrestris", skin: "#3a7a4a", hair: "#22502e", primary: "#3a7a4a", secondary: "#14301c", accent: "#f2d06b", s1: ["光輪の熱線", 280, "dragon"], d1: "口元に光のリングを形成して熱線を放ち敵1体を遠距離から打つ。20%の確率で相手をやけど状態にする。クールタイム1。", s2: ["触手の再生", 154, "brave"], d2: "体組織を触手のように伸ばし敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["未来予知の再生", "状態異常になると、目の前の相手も同じ状態異常になる。怪獣王の咆哮：自分以外のゴジラシリーズの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B167_19_NAMES = ["ゴジラエヴォルヴ", "ごじらえぼるぶ", "ゴジラエボルブ", "ゴジラエヴォルヴ", "ゴジラ・エヴォルヴ", "GodzillaEvolved"];
 export function b167_19Card(name: string): GeneratedCard {

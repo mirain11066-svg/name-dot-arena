@@ -33,7 +33,7 @@ export function hgAoiCard(name: string): GeneratedCard {
 }
 export const HGHINA_NAMES = ["日高日向", "ひだかひなた", "ヒダカヒナタ", "日向（僕は友達が少ない）", "Hinata Hidaka"];
 export function hgHinaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "豪放磊落な生徒会長", classId: "hero", elementId: "battle", subElementId: "brave", hp: 525, atk: 38, spd: 34, form: "humanoid", species: "hghina", skin: "#ffe0d0", hair: "#1a1a22", primary: "#1f4d2e", secondary: "#ffffff", accent: "#d92b3a", s1: ["日向の怪力", 230, "battle"], d1: "男勝りの怪力で敵1体を近距離から殴り飛ばす。30%の確率で相手をすくみ状態にする。", s2: ["日向会長の号令", 155, "brave"], d2: "剣豪口調の号令で敵全体を近距離から圧倒する。25%の確率で相手を恐怖状態にする。", ab: ["人を見た目で判断しない", "HPが半分以下になったとき、1回だけ味方全体のこうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "豪放磊落な生徒会長", classId: "hero", elementId: "brave", subElementId: "brave", hp: 525, atk: 38, spd: 34, form: "humanoid", species: "hghina", skin: "#ffe0d0", hair: "#1a1a22", primary: "#1f4d2e", secondary: "#ffffff", accent: "#d92b3a", s1: ["日向の怪力", 230, "brave"], d1: "男勝りの怪力で敵1体を近距離から殴り飛ばす。30%の確率で相手をすくみ状態にする。", s2: ["日向会長の号令", 155, "brave"], d2: "剣豪口調の号令で敵全体を近距離から圧倒する。25%の確率で相手を恐怖状態にする。", ab: ["人を見た目で判断しない", "HPが半分以下になったとき、1回だけ味方全体のこうげきが1段階アップする。"] });
 }
 export const HGSTELLA_NAMES = ["ステラ・レッドフィールド", "すてられっどふぃーるど", "ステラレッドフィールド", "ステラ", "Stella Redfield"];
 export function hgStellaCard(name: string): GeneratedCard {
@@ -65,7 +65,7 @@ export function hgSenaMomCard(name: string): GeneratedCard {
 }
 export const HGSENABRO_NAMES = ["星奈の兄", "せなのあに", "セナノアニ", "柏崎星奈の兄", "かしわざきせなのあに"];
 export function hgSenaBroCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "星奈の兄", classId: "hero", elementId: "battle", subElementId: "flame", hp: 505, atk: 36, spd: 35, form: "humanoid", species: "hgsenabro", skin: "#f2c79b", hair: "#f6d06b", primary: "#1f4d2e", secondary: "#ffffff", accent: "#d92b3a", s1: ["兄のビンタ", 215, "battle"], d1: "兄のビンタで敵1体を近距離から叩きのめす。25%の確率で相手をすくみ状態にする。", s2: ["兄の威圧", 160, "flame"], d2: "兄の威圧で敵全体を近距離から圧倒する。20%の確率で相手を恐怖状態にする。", ab: ["妹想いの兄", "攻撃が命中したとき、20%の確率で自分のこうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "星奈の兄", classId: "hero", elementId: "brave", subElementId: "flame", hp: 505, atk: 36, spd: 35, form: "humanoid", species: "hgsenabro", skin: "#f2c79b", hair: "#f6d06b", primary: "#1f4d2e", secondary: "#ffffff", accent: "#d92b3a", s1: ["兄のビンタ", 215, "brave"], d1: "兄のビンタで敵1体を近距離から叩きのめす。25%の確率で相手をすくみ状態にする。", s2: ["兄の威圧", 160, "flame"], d2: "兄の威圧で敵全体を近距離から圧倒する。20%の確率で相手を恐怖状態にする。", ab: ["妹想いの兄", "攻撃が命中したとき、20%の確率で自分のこうげきが1段階アップする。"] });
 }
 export const HGRICADAD_NAMES = ["理科の父", "りかのちち", "リカノチチ", "志熊理科の父", "しぐまりかのちち"];
 export function hgRicaDadCard(name: string): GeneratedCard {
@@ -143,7 +143,7 @@ export function bbHanaeCard(name: string): GeneratedCard {
 }
 export const BBRIZUDAD_NAMES = ["緒方理珠の父", "おがたりずのちち", "オガタリズノチチ", "理珠の父", "りずのちち", "緒方うどんの店主"];
 export function bbRizuDadCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "緒方うどんの店主", classId: "hero", elementId: "earth", subElementId: "battle", hp: 530, atk: 36, spd: 28, form: "humanoid", species: "bbrizudad", skin: "#f2c79b", hair: "#e8862a", primary: "#26355e", secondary: "#ffffff", accent: "#d92b3a", s1: ["緒方うどんの麺打ち", 225, "earth"], d1: "職人の麺打ちの勢いで敵1体を近距離から叩きのめす。30%の確率で相手をすくみ状態にする。", s2: ["頑固親父の説教", 160, "battle"], d2: "頑固親父の説教で敵全体を近距離から圧倒する。25%の確率で相手を恐怖状態にする。", ab: ["うどん職人の意地", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "緒方うどんの店主", classId: "hero", elementId: "earth", subElementId: "brave", hp: 530, atk: 36, spd: 28, form: "humanoid", species: "bbrizudad", skin: "#f2c79b", hair: "#e8862a", primary: "#26355e", secondary: "#ffffff", accent: "#d92b3a", s1: ["緒方うどんの麺打ち", 225, "earth"], d1: "職人の麺打ちの勢いで敵1体を近距離から叩きのめす。30%の確率で相手をすくみ状態にする。", s2: ["頑固親父の説教", 160, "brave"], d2: "頑固親父の説教で敵全体を近距離から圧倒する。25%の確率で相手を恐怖状態にする。", ab: ["うどん職人の意地", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
 }
 export const BBRIZUMOM_NAMES = ["緒方理珠の母", "おがたりずのはは", "オガタリズノハハ", "理珠の母", "りずのはは"];
 export function bbRizuMomCard(name: string): GeneratedCard {
@@ -155,7 +155,7 @@ export function bbUrukaMomCard(name: string): GeneratedCard {
 }
 export const BBURUKADAD_NAMES = ["武元うるかの父", "たけもとうるかのちち", "タケモトウルカノチチ", "うるかの父", "うるかのちち"];
 export function bbUrukaDadCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "武元家の父", classId: "hero", elementId: "battle", subElementId: "water", hp: 520, atk: 35, spd: 29, form: "humanoid", species: "bburukadad", skin: "#f2c79b", hair: "#7a2a3a", primary: "#26355e", secondary: "#ffffff", accent: "#7fb8e8", s1: ["父の背泳ぎ指導", 210, "battle"], d1: "豪快な背泳ぎ指導で敵1体を近距離から圧倒する。25%の確率で相手をすくみ状態にする。", s2: ["武元家の家訓", 0, "water"], d2: "武元家の家訓で味方全体のこうげきを1段階アップさせる。", ab: ["豪快な父", "攻撃が命中したとき、20%の確率で自分のこうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "武元家の父", classId: "hero", elementId: "brave", subElementId: "water", hp: 520, atk: 35, spd: 29, form: "humanoid", species: "bburukadad", skin: "#f2c79b", hair: "#7a2a3a", primary: "#26355e", secondary: "#ffffff", accent: "#7fb8e8", s1: ["父の背泳ぎ指導", 210, "brave"], d1: "豪快な背泳ぎ指導で敵1体を近距離から圧倒する。25%の確率で相手をすくみ状態にする。", s2: ["武元家の家訓", 0, "water"], d2: "武元家の家訓で味方全体のこうげきを1段階アップさせる。", ab: ["豪快な父", "攻撃が命中したとき、20%の確率で自分のこうげきが1段階アップする。"] });
 }
 export const BBMIHARU_NAMES = ["桐須美春", "きりすみはる", "キリスミハル", "美春", "みはる", "Miharu Kirisu"];
 export function bbMiharuCard(name: string): GeneratedCard {
@@ -171,7 +171,7 @@ export function bbMafuyuDadCard(name: string): GeneratedCard {
 }
 export const YRKOGARASHI_NAMES = ["冬空コガラシ", "ふゆぞらこがらし", "フユゾラコガラシ", "コガラシ", "こがらし", "Kogarashi Fuyuzora"];
 export function yrKogarashiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "霊媒体質の青年", classId: "hero", elementId: "battle", subElementId: "light", hp: 545, atk: 38, spd: 36, form: "humanoid", species: "yrkogarashi", skin: "#f2c79b", hair: "#1a1a22", primary: "#23232e", secondary: "#e8862a", accent: "#7fb8e8", s1: ["霊力拳", 235, "battle"], d1: "霊力を込めた拳で敵1体を近距離から殴り飛ばす。30%の確率で相手をすくみ状態にする。", s2: ["幽霊退治の型", 165, "light"], d2: "幽霊退治の型で敵全体を近距離から圧倒する。20%の確率で相手を恐怖状態にする。", ab: ["霊媒体質", "攻撃が命中したとき、20%の確率で自分のこうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "霊媒体質の青年", classId: "hero", elementId: "brave", subElementId: "light", hp: 545, atk: 38, spd: 36, form: "humanoid", species: "yrkogarashi", skin: "#f2c79b", hair: "#1a1a22", primary: "#23232e", secondary: "#e8862a", accent: "#7fb8e8", s1: ["霊力拳", 235, "brave"], d1: "霊力を込めた拳で敵1体を近距離から殴り飛ばす。30%の確率で相手をすくみ状態にする。", s2: ["幽霊退治の型", 165, "light"], d2: "幽霊退治の型で敵全体を近距離から圧倒する。20%の確率で相手を恐怖状態にする。", ab: ["霊媒体質", "攻撃が命中したとき、20%の確率で自分のこうげきが1段階アップする。"] });
 }
 export const YRYUUNA_NAMES = ["湯ノ花幽奈", "ゆのはなゆうな", "ユノハナユウナ", "幽奈", "ゆうな", "Yuuna Yunohana"];
 export function yrYuunaCard(name: string): GeneratedCard {
@@ -183,7 +183,7 @@ export function yrChisakiCard(name: string): GeneratedCard {
 }
 export const YRSAGIRI_NAMES = ["雨野狭霧", "あまのさぎり", "アマノサギリ", "狭霧", "さぎり", "Sagiri Ameno"];
 export function yrSagiriCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "雨野家の対魔忍", classId: "hero", elementId: "battle", subElementId: "dark", hp: 505, atk: 37, spd: 44, form: "humanoid", species: "yrsagiri", skin: "#ffe0d0", hair: "#7a5af5", primary: "#26355e", secondary: "#23232e", accent: "#7a5af5", s1: ["狭霧の苦無", 230, "battle"], d1: "苦無の投擲で敵1体を遠距離から封じ込める。20%の確率で相手を封印状態にする。", s2: ["雨野流忍術", 160, "dark"], d2: "雨野流の忍術で敵全体を近距離から幻惑する。25%の確率で相手を幻状態にする。", ab: ["対魔忍の勘", "攻撃が命中したとき、25%の確率で自分のすばやさが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "雨野家の対魔忍", classId: "hero", elementId: "brave", subElementId: "dark", hp: 505, atk: 37, spd: 44, form: "humanoid", species: "yrsagiri", skin: "#ffe0d0", hair: "#7a5af5", primary: "#26355e", secondary: "#23232e", accent: "#7a5af5", s1: ["狭霧の苦無", 230, "brave"], d1: "苦無の投擲で敵1体を遠距離から封じ込める。20%の確率で相手を封印状態にする。", s2: ["雨野流忍術", 160, "dark"], d2: "雨野流の忍術で敵全体を近距離から幻惑する。25%の確率で相手を幻状態にする。", ab: ["対魔忍の勘", "攻撃が命中したとき、25%の確率で自分のすばやさが1段階アップする。"] });
 }
 export const YRNONKO_NAMES = ["荒覇吐呑子", "あらはばきのんこ", "アラハバキノンコ", "呑子", "のんこ", "Nonko Arahabaki"];
 export function yrNonkoCard(name: string): GeneratedCard {

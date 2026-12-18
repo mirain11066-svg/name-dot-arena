@@ -29,7 +29,7 @@ export function b143_4Card(name: string): GeneratedCard {
 }
 export const B143_5_NAMES = ["ケンさん", "けんさん", "ケンサン", "ケン", "ケン（おじゃる丸）", "Ken Ojarumaru"];
 export function b143_5Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "フリーター青年", classId: "fighter", elementId: "wind", subElementId: "battle", hp: 264, atk: 44, spd: 45, form: "humanoid", species: "ojken", skin: "#ffe3d0", hair: "#6a4230", primary: "#2f9df4", secondary: "#ffffff", accent: "#5cc94a", s1: ["バイトの達人", 290, "wind"], d1: "何でもこなすバイトの技で敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["フラフラじゃないフリーター", 164, "battle"], d2: "フリーターの意地で敵全体を近距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["人助けの青年", "攻撃を回避されると、こうげきが3段階上がる。月光町の絆：自分以外のおじゃる丸の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "フリーター青年", classId: "fighter", elementId: "wind", subElementId: "brave", hp: 264, atk: 44, spd: 45, form: "humanoid", species: "ojken", skin: "#ffe3d0", hair: "#6a4230", primary: "#2f9df4", secondary: "#ffffff", accent: "#5cc94a", s1: ["バイトの達人", 290, "wind"], d1: "何でもこなすバイトの技で敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["フラフラじゃないフリーター", 164, "brave"], d2: "フリーターの意地で敵全体を近距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["人助けの青年", "攻撃を回避されると、こうげきが3段階上がる。月光町の絆：自分以外のおじゃる丸の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B143_6_NAMES = ["乙女先生", "おとめせんせい", "オトメセンセイ", "乙女先生（おじゃる丸）", "Otome Sensei"];
 export function b143_6Card(name: string): GeneratedCard {

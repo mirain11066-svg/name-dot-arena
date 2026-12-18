@@ -108,12 +108,12 @@ export const KUBOYASU2026_NAMES = ["窪谷須亜蓮", "窪谷須", "亜蓮", "�
 export function kuboyasu2026Card(name: string): GeneratedCard {
   return fixed20261218("窪谷須亜蓮", {
     epithet: "元ヤンキー", classId: "hero",
-    elementId: "battle", subElementId: "brave",
+    elementId: "brave", subElementId: "brave",
     hp: 920, atk: 38, def: 34, spd: 42,
     form: "humanoid", species: "kuboyasu",
     skin: "#f2c79b", hair: "#5e2a8a", primary: "#2e7d32",
     secondary: "#ffffff", accent: "#c0c8d4",
-    s1: ["喧嘩パンチ", 240, "battle"],
+    s1: ["喧嘩パンチ", 240, "brave"],
     d1: "鍛え抜かれた拳を叩き込んで近距離から相手1体を攻撃する。命中した相手に30%の確率ですくみを付与する。",
     s2: ["威圧", 120, "dark"],
     d2: "鋭い眼光で近距離の相手全員を睨みつける。命中した相手に30%の確率で恐怖を付与する。使った後は1ターン使えない。",
@@ -1509,5 +1509,57 @@ s2: ["乱香蝶（らんがちょう）", 120, "metal"],
 d2: "蝶のように舞う斬撃で近距離から相手全員を斬る。命中した相手に30%の確率ですばやさが1段階低下する。使った後は1ターン使えない。",
 ab: ["刀マニア（かたなマニア）", "メタル属性の相手への与ダメが20%アップする。"],
 scene: { bgTop: "#3a6a9a", bgBottom: "#1a3350", pattern: "waves", effect: "sparkles", effectColor: "#b8dcff"},
+});
+}
+
+// セイレーン人魚の島の主、ウォータ・リーフ、
+// HP1010・こうげき44・すばやさ36 (player spec
+// 2026-12-18, ちいかわ)。セイレーンの歌声: ターン
+// 終了時、相手全体に30%で幻 (battle.tsx ターン終了時
+// sweep、両側)。ツタの捕縛260遠単リーフ30%拘束、
+// 人魚のコーラス140遠全ウォータ30%すばやさ1段階低下
+// CT2。裸名はパズドラのセイレーンと候補選択
+// (collisions.ts)。
+// グロリオーサ先々々代皇帝、ブレイブ・ラブリー、
+// HP880・こうげき34・すばやさ38 (player spec
+// 2026-12-18, ONE PIECE)。先々々代皇帝の老婆心:
+// ターン終了時、HPが最も低い味方を最大HP3%回復
+// (battle.tsx ターン終了時 sweep、両側)。武装色の
+// 覇気240近単ブレイブ30%能力上昇解除、老いてなお
+// の護身術200単体回復ラブリー・状態異常1つ解除
+// CT1。別名ニョン婆/ニョンバー。
+export const GLORIOSA2026_NAMES = ["グロリオーサ", "ぐろりおーさ", "ニョン婆", "ニョンバー", "にょんばー", "Gloriosa"];
+export function gloriosa2026Card(name: string): GeneratedCard {
+return fixed20261218("グロリオーサ", {
+epithet: "先々々代皇帝", classId: "hero",
+elementId: "brave", subElementId: "lovely",
+hp: 880, atk: 34, def: 30, spd: 38,
+form: "humanoid", species: "gloriosa2026",
+skin: "#f2c79b", hair: "#e8e0d0", primary: "#c93a4a",
+secondary: "#f7ead0", accent: "#3a6ac9",
+s1: ["武装色の覇気（ぶそうしょくのはき）", 240, "brave"],
+d1: "覇気を纏って近距離から相手1体を攻撃する。命中した相手の能力上昇を30%の確率で解除する。",
+s2: ["老いてなおの護身術（おいてなおのごしんじゅつ）", 200, "lovely"],
+d2: "味方1体を癒やす。回復量は威力と同じで、状態異常も1つ解除する。使った後は1ターン使えない。",
+ab: ["先々々代皇帝の老婆心（せんせんせんだいこうていのろうばしん）", "ターン終了時、HPが最も低い味方のHPを最大HPの3%回復する。"],
+scene: { bgTop: "#a8dcf0", bgBottom: "#5a9ac8", pattern: "waves", effect: "sparkles", effectColor: "#ffffff"},
+});
+}
+
+export const SIREN2026_NAMES = ["セイレーン", "せいれーん", "セイレーン（ちいかわ）", "ちいかわのセイレーン", "Siren (Chiikawa)"];
+export function siren2026Card(name: string): GeneratedCard {
+return fixed20261218("セイレーン", {
+epithet: "人魚の島の主", classId: "monster",
+elementId: "water", subElementId: "leaf",
+hp: 1010, atk: 44, def: 36, spd: 36,
+form: "beast", species: "siren2026",
+skin: "#ffffff", hair: "#2a2a2a", primary: "#c93a4a",
+secondary: "#f7d8dc", accent: "#7ac9e8",
+s1: ["ツタの捕縛（ツタのほばく）", 260, "leaf"],
+d1: "歌声で操ったツタで遠距離から相手1体を捕らえる。命中した相手に30%の確率で拘束を付与する。",
+s2: ["人魚のコーラス（にんぎょのコーラス）", 140, "water"],
+d2: "人魚と歌い、植物を一斉に伸ばして遠距離から相手全員を攻撃する。命中した相手のすばやさが30%の確率で1段階低下する。使った後は2ターン使えない。",
+ab: ["セイレーンの歌声（セイレーンのうたごえ）", "ターン終了時、相手全体に30%の確率で幻を付与する。"],
+scene: { bgTop: "#a8dcf0", bgBottom: "#4a9ac8", pattern: "waves", effect: "sparkles", effectColor: "#ffffff"},
 });
 }

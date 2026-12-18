@@ -17,7 +17,7 @@ export function b140_1Card(name: string): GeneratedCard {
 }
 export const B140_2_NAMES = ["ターパサ", "たーぱさ", "ターパサ（ベルセルク）", "ベルセルクのターパサ", "Tapasa"];
 export function b140_2Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "バーキラカの巨漢", classId: "fighter", elementId: "earth", subElementId: "battle", hp: 294, atk: 46, spd: 30, form: "humanoid", species: "bsrtapasa", skin: "#6a4230", hair: "#1a1a22", primary: "#ffffff", secondary: "#c8a86a", accent: "#f5821f", s1: ["バーキラカの剛拳", 294, "battle"], d1: "巨漢の剛拳で敵1体を近距離から打つ。20%の確率で相手をすくみ状態にする。", s2: ["大地を割る踏みつけ", 170, "earth"], d2: "大地を割る踏みつけで敵全体を近距離から打つ。20%の確率で相手を麻痺状態にする。", ab: ["不死身の肉体", "受けるダメージが常に20%減る。蝕を生き延びた絆：自分以外のベルセルクの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "バーキラカの巨漢", classId: "fighter", elementId: "earth", subElementId: "brave", hp: 294, atk: 46, spd: 30, form: "humanoid", species: "bsrtapasa", skin: "#6a4230", hair: "#1a1a22", primary: "#ffffff", secondary: "#c8a86a", accent: "#f5821f", s1: ["バーキラカの剛拳", 294, "brave"], d1: "巨漢の剛拳で敵1体を近距離から打つ。20%の確率で相手をすくみ状態にする。", s2: ["大地を割る踏みつけ", 170, "earth"], d2: "大地を割る踏みつけで敵全体を近距離から打つ。20%の確率で相手を麻痺状態にする。", ab: ["不死身の肉体", "受けるダメージが常に20%減る。蝕を生き延びた絆：自分以外のベルセルクの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B140_3_NAMES = ["平沢唯", "ひらさわゆい", "ヒラサワユイ", "平沢唯（けいおん！）", "けいおんの唯", "Yui Hirasawa"];
 export function b140_3Card(name: string): GeneratedCard {
@@ -29,7 +29,7 @@ export function b140_4Card(name: string): GeneratedCard {
 }
 export const B140_5_NAMES = ["田井中律", "たいなかりつ", "タイナカリツ", "田井中律（けいおん！）", "けいおんの律", "Ritsu Tainaka"];
 export function b140_5Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "軽音部の部長ドラマー", classId: "hero", elementId: "thunder", subElementId: "battle", hp: 260, atk: 43, spd: 42, form: "humanoid", species: "konritsu", skin: "#ffe3d0", hair: "#a86a3a", primary: "#232a4a", secondary: "#7cc7ff", accent: "#f4c92f", s1: ["ドラムソロ連打", 286, "thunder"], d1: "ドラムの連打で敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["部長の号令", 164, "battle"], d2: "部長の号令とドラムで敵全体を近距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["デコ出し部長", "状態異常の間、与えるダメージが1.5倍になる。放課後ティータイムの絆：自分以外のけいおん！の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "軽音部の部長ドラマー", classId: "hero", elementId: "thunder", subElementId: "brave", hp: 260, atk: 43, spd: 42, form: "humanoid", species: "konritsu", skin: "#ffe3d0", hair: "#a86a3a", primary: "#232a4a", secondary: "#7cc7ff", accent: "#f4c92f", s1: ["ドラムソロ連打", 286, "thunder"], d1: "ドラムの連打で敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["部長の号令", 164, "brave"], d2: "部長の号令とドラムで敵全体を近距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["デコ出し部長", "状態異常の間、与えるダメージが1.5倍になる。放課後ティータイムの絆：自分以外のけいおん！の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B140_6_NAMES = ["琴吹紬", "ことぶきつむぎ", "コトブキツムギ", "琴吹紬（けいおん！）", "けいおんの紬", "ムギ", "Tsumugi Kotobuki"];
 export function b140_6Card(name: string): GeneratedCard {
@@ -53,7 +53,7 @@ export function b140_10Card(name: string): GeneratedCard {
 }
 export const B140_11_NAMES = ["鈴木純", "すずきじゅん", "スズキジュン", "鈴木純（けいおん！）", "けいおんの純", "Jun Suzuki"];
 export function b140_11Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ジャズ研のベーシスト", classId: "hero", elementId: "wind", subElementId: "battle", hp: 254, atk: 42, spd: 40, form: "humanoid", species: "konjun", skin: "#ffe3d0", hair: "#4a3226", primary: "#232a4a", secondary: "#d92b3a", accent: "#5ad2c8", s1: ["ジャズベースのうねり", 286, "wind"], d1: "ジャズ研仕込みのベースで敵1体を遠距離から打つ。20%の確率で相手を混乱状態にする。", s2: ["ジャズ研のセッション", 164, "battle"], d2: "即興セッションの音圧で敵全体を遠距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["クールな後輩", "25%の確率で攻撃を回避する。放課後ティータイムの絆：自分以外のけいおん！の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "ジャズ研のベーシスト", classId: "hero", elementId: "wind", subElementId: "brave", hp: 254, atk: 42, spd: 40, form: "humanoid", species: "konjun", skin: "#ffe3d0", hair: "#4a3226", primary: "#232a4a", secondary: "#d92b3a", accent: "#5ad2c8", s1: ["ジャズベースのうねり", 286, "wind"], d1: "ジャズ研仕込みのベースで敵1体を遠距離から打つ。20%の確率で相手を混乱状態にする。", s2: ["ジャズ研のセッション", 164, "brave"], d2: "即興セッションの音圧で敵全体を遠距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["クールな後輩", "25%の確率で攻撃を回避する。放課後ティータイムの絆：自分以外のけいおん！の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B140_12_NAMES = ["曽我部恵", "そがべめぐみ", "ソガベメグミ", "曽我部恵（けいおん！）", "けいおんの恵", "Megumi Sokabe"];
 export function b140_12Card(name: string): GeneratedCard {
@@ -85,7 +85,7 @@ export function b140_18Card(name: string): GeneratedCard {
 }
 export const B140_19_NAMES = ["猪名寺乱太郎", "いなでららんたろう", "イナデラランタロウ", "猪名寺乱太郎（忍たま乱太郎）", "乱太郎", "Rantaro Inadera"];
 export function b140_19Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "忍術学園一年は組", classId: "assassin", elementId: "wind", subElementId: "battle", hp: 250, atk: 41, spd: 46, form: "humanoid", species: "nintamarantaro", skin: "#ffe3d0", hair: "#a84a2a", primary: "#5ad2c8", secondary: "#2f9df4", accent: "#f5821f", s1: ["忍術・木剣の術", 284, "battle"], d1: "忍術学園で習った木剣の術で敵1体を近距離から打つ。20%の確率で相手をすくみ状態にする。", s2: ["一年は組の騒動", 164, "wind"], d2: "一年は組の大騒動で敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["運の良さ", "25%の確率で攻撃を回避する。忍術学園の絆：自分以外の忍たま乱太郎の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "忍術学園一年は組", classId: "assassin", elementId: "wind", subElementId: "brave", hp: 250, atk: 41, spd: 46, form: "humanoid", species: "nintamarantaro", skin: "#ffe3d0", hair: "#a84a2a", primary: "#5ad2c8", secondary: "#2f9df4", accent: "#f5821f", s1: ["忍術・木剣の術", 284, "brave"], d1: "忍術学園で習った木剣の術で敵1体を近距離から打つ。20%の確率で相手をすくみ状態にする。", s2: ["一年は組の騒動", 164, "wind"], d2: "一年は組の大騒動で敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["運の良さ", "25%の確率で攻撃を回避する。忍術学園の絆：自分以外の忍たま乱太郎の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const BATCH140_CARDS: [string[], (name: string) => GeneratedCard][] = [[B140_0_NAMES, b140_0Card], [B140_1_NAMES, b140_1Card], [B140_2_NAMES, b140_2Card], [B140_3_NAMES, b140_3Card], [B140_4_NAMES, b140_4Card], [B140_5_NAMES, b140_5Card], [B140_6_NAMES, b140_6Card], [B140_7_NAMES, b140_7Card], [B140_8_NAMES, b140_8Card], [B140_9_NAMES, b140_9Card], [B140_10_NAMES, b140_10Card], [B140_11_NAMES, b140_11Card], [B140_12_NAMES, b140_12Card], [B140_13_NAMES, b140_13Card], [B140_14_NAMES, b140_14Card], [B140_15_NAMES, b140_15Card], [B140_16_NAMES, b140_16Card], [B140_17_NAMES, b140_17Card], [B140_18_NAMES, b140_18Card], [B140_19_NAMES, b140_19Card]];
 export function batch140Card(name: string): GeneratedCard | null {

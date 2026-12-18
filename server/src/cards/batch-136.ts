@@ -41,7 +41,7 @@ export function b136_7Card(name: string): GeneratedCard {
 }
 export const B136_8_NAMES = ["カズ", "かず", "カズ（僕だけがいない街）", "僕だけがいない街のカズ", "Kazu"];
 export function b136_8Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "男のロマン", classId: "fighter", elementId: "earth", subElementId: "battle", hp: 288, atk: 43, spd: 35, form: "humanoid", species: "bkmkazu", skin: "#ffe3d0", hair: "#6e3a1a", primary: "#f4c92f", secondary: "#7fe8c8", accent: "#d92b3a", s1: ["カズの男気", 290, "earth"], d1: "男気の拳で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["カズの突進嵐", 170, "battle"], d2: "巨体の突進で敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["男のロマン", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。再上映の絆：自分以外の僕だけがいない街の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "男のロマン", classId: "fighter", elementId: "earth", subElementId: "brave", hp: 288, atk: 43, spd: 35, form: "humanoid", species: "bkmkazu", skin: "#ffe3d0", hair: "#6e3a1a", primary: "#f4c92f", secondary: "#7fe8c8", accent: "#d92b3a", s1: ["カズの男気", 290, "earth"], d1: "男気の拳で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["カズの突進嵐", 170, "brave"], d2: "巨体の突進で敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["男のロマン", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。再上映の絆：自分以外の僕だけがいない街の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B136_9_NAMES = ["藤沼佐知子", "ふじぬまさちこ", "フジヌマサチコ", "佐知子", "さちこ", "藤沼佐知子（僕だけがいない街）", "僕だけがいない街の藤沼佐知子", "Sachiko Fujinuma"];
 export function b136_9Card(name: string): GeneratedCard {
@@ -77,7 +77,7 @@ export function b136_16Card(name: string): GeneratedCard {
 }
 export const B136_17_NAMES = ["新田零次", "にったれいじ", "ニッタレイジ", "零次", "れいじ", "新田零次（宇宙兄弟）", "宇宙兄弟の新田零次", "Reiji Nitta"];
 export function b136_17Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "冷静沈着な剣士", classId: "fighter", elementId: "metal", subElementId: "battle", hp: 290, atk: 45, spd: 43, form: "humanoid", species: "uchureiji", skin: "#ffe3d0", hair: "#1a1a22", primary: "#1a3a6e", secondary: "#23232e", accent: "#d92b3a", s1: ["零次の剣道五段", 292, "metal"], d1: "剣道五段の一撃で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。", s2: ["零次の集中嵐", 170, "battle"], d2: "集中の嵐で敵全体を近距離から打つ。20%の確率で相手を麻痺状態にする。", ab: ["冷静沈着", "ダメージを受けるとき、相手の攻撃力・威力アップ効果を無効化する。宇宙への約束：自分以外の宇宙兄弟の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "冷静沈着な剣士", classId: "fighter", elementId: "metal", subElementId: "brave", hp: 290, atk: 45, spd: 43, form: "humanoid", species: "uchureiji", skin: "#ffe3d0", hair: "#1a1a22", primary: "#1a3a6e", secondary: "#23232e", accent: "#d92b3a", s1: ["零次の剣道五段", 292, "metal"], d1: "剣道五段の一撃で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。", s2: ["零次の集中嵐", 170, "brave"], d2: "集中の嵐で敵全体を近距離から打つ。20%の確率で相手を麻痺状態にする。", ab: ["冷静沈着", "ダメージを受けるとき、相手の攻撃力・威力アップ効果を無効化する。宇宙への約束：自分以外の宇宙兄弟の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B136_18_NAMES = ["北村絵名", "きたむらえな", "キタムラエナ", "絵名", "えな", "北村絵名（宇宙兄弟）", "宇宙兄弟の北村絵名", "Ena Kitamura"];
 export function b136_18Card(name: string): GeneratedCard {

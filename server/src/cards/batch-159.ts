@@ -17,7 +17,7 @@ export function b159_1Card(name: string): GeneratedCard {
 }
 export const B159_2_NAMES = ["山田クリス", "やまだくりす", "ヤマダクリス", "クリス（エロマンガ先生）", "くりす", "Chris Yamada"];
 export function b159_2Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "エルフの兄の編集者", classId: "fighter", elementId: "light", subElementId: "battle", hp: 270, atk: 47, spd: 43, form: "humanoid", species: "emgchris", skin: "#ffe3d0", hair: "#f2d06b", primary: "#23232e", secondary: "#ffffff", accent: "#7cc7ff", s1: ["クリスのゲンコツ", 294, "battle"], d1: "容赦ないゲンコツで敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。この攻撃で敵カードを倒すと、こうげきが2段階アップし、すばやさも1段階アップする。", s2: ["兄の説教嵐", 166, "light"], d2: "説教の嵐で敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["妹を追い込む兄", "弱点をつかれると、こうげきが最大までアップする。ラノベ作家の絆：自分以外のエロマンガ先生の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "エルフの兄の編集者", classId: "fighter", elementId: "light", subElementId: "brave", hp: 270, atk: 47, spd: 43, form: "humanoid", species: "emgchris", skin: "#ffe3d0", hair: "#f2d06b", primary: "#23232e", secondary: "#ffffff", accent: "#7cc7ff", s1: ["クリスのゲンコツ", 294, "brave"], d1: "容赦ないゲンコツで敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。この攻撃で敵カードを倒すと、こうげきが2段階アップし、すばやさも1段階アップする。", s2: ["兄の説教嵐", 166, "light"], d2: "説教の嵐で敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["妹を追い込む兄", "弱点をつかれると、こうげきが最大までアップする。ラノベ作家の絆：自分以外のエロマンガ先生の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B159_3_NAMES = ["堀京子", "ほりきょうこ", "ホリキョウコ", "京子（ホリミヤ）", "きょうこ", "Kyouko Hori"];
 export function b159_3Card(name: string): GeneratedCard {
@@ -29,7 +29,7 @@ export function b159_4Card(name: string): GeneratedCard {
 }
 export const B159_5_NAMES = ["石川透", "いしかわとおる", "イシカワトオル", "透（ホリミヤ）", "とおる", "Tooru Ishikawa"];
 export function b159_5Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "爽やかな親友", classId: "fighter", elementId: "wind", subElementId: "battle", hp: 264, atk: 46, spd: 44, form: "humanoid", species: "hrmtooru", skin: "#ffe3d0", hair: "#5a4a7a", primary: "#d8c8a8", secondary: "#ffffff", accent: "#7cc7ff", s1: ["透の爽やかさ", 292, "wind"], d1: "爽やかさの圧で敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["失敗作も食べる嵐", 166, "battle"], d2: "失敗作のお菓子も食べる包容力の嵐で敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["常識人の包容力", "すべてのカードの攻撃は必ず命中する。片桐高校の絆：自分以外のホリミヤの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "爽やかな親友", classId: "fighter", elementId: "wind", subElementId: "brave", hp: 264, atk: 46, spd: 44, form: "humanoid", species: "hrmtooru", skin: "#ffe3d0", hair: "#5a4a7a", primary: "#d8c8a8", secondary: "#ffffff", accent: "#7cc7ff", s1: ["透の爽やかさ", 292, "wind"], d1: "爽やかさの圧で敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["失敗作も食べる嵐", 166, "brave"], d2: "失敗作のお菓子も食べる包容力の嵐で敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["常識人の包容力", "すべてのカードの攻撃は必ず命中する。片桐高校の絆：自分以外のホリミヤの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B159_6_NAMES = ["吉川由紀", "よしかわゆき", "ヨシカワユキ", "由紀（ホリミヤ）", "ゆき", "Yuki Yoshikawa"];
 export function b159_6Card(name: string): GeneratedCard {
@@ -69,7 +69,7 @@ export function b159_14Card(name: string): GeneratedCard {
 }
 export const B159_15_NAMES = ["堀京介", "ほりきょうすけ", "ホリキョウスケ", "京介（ホリミヤ）", "きょうすけ", "Kyousuke Hori"];
 export function b159_15Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "豪快な父", classId: "fighter", elementId: "battle", subElementId: "flame", hp: 276, atk: 48, spd: 39, form: "humanoid", species: "hrmkyousuke", skin: "#ffe3d0", hair: "#23232e", primary: "#5a5a6e", secondary: "#ffffff", accent: "#d43a2a", s1: ["京介の豪快さ", 296, "battle"], d1: "豪快さの圧で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。この攻撃で敵カードを倒すと、こうげきが2段階アップし、すばやさも1段階アップする。", s2: ["親公認の号令嵐", 168, "flame"], d2: "親公認の号令の嵐で敵全体を近距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["宮村を気に入る父", "3ターン目まで、わざの威力が半減する。3ターン目からわざの威力が1.5倍になる。片桐高校の絆：自分以外のホリミヤの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "豪快な父", classId: "fighter", elementId: "brave", subElementId: "flame", hp: 276, atk: 48, spd: 39, form: "humanoid", species: "hrmkyousuke", skin: "#ffe3d0", hair: "#23232e", primary: "#5a5a6e", secondary: "#ffffff", accent: "#d43a2a", s1: ["京介の豪快さ", 296, "brave"], d1: "豪快さの圧で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。この攻撃で敵カードを倒すと、こうげきが2段階アップし、すばやさも1段階アップする。", s2: ["親公認の号令嵐", 168, "flame"], d2: "親公認の号令の嵐で敵全体を近距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["宮村を気に入る父", "3ターン目まで、わざの威力が半減する。3ターン目からわざの威力が1.5倍になる。片桐高校の絆：自分以外のホリミヤの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B159_16_NAMES = ["井浦基子", "いうらもとこ", "イウラモトコ", "基子（ホリミヤ）", "もとこ", "Motoko Iura"];
 export function b159_16Card(name: string): GeneratedCard {
@@ -81,7 +81,7 @@ export function b159_17Card(name: string): GeneratedCard {
 }
 export const B159_18_NAMES = ["谷惟之", "たにこれゆき", "タニコレユキ", "惟之（氷菓）", "これゆき", "Koreyuki Tani"];
 export function b159_18Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "神山高校の生徒", classId: "fighter", elementId: "battle", subElementId: "earth", hp: 260, atk: 45, spd: 42, form: "humanoid", species: "hktani", skin: "#ffe3d0", hair: "#23232e", primary: "#23232e", secondary: "#ffffff", accent: "#7cc7ff", s1: ["谷の自信", 290, "battle"], d1: "自信の圧で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["文化祭の熱気嵐", 166, "earth"], d2: "文化祭の熱気の嵐で敵全体を近距離から打つ。20%の確率で相手を興奮状態にする。クールタイム1。", ab: ["文化祭の立役者", "敵カードによって能力をダウンさせられると、そのカードに100ダメージを与える。古典部の絆：自分以外の氷菓の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "神山高校の生徒", classId: "fighter", elementId: "brave", subElementId: "earth", hp: 260, atk: 45, spd: 42, form: "humanoid", species: "hktani", skin: "#ffe3d0", hair: "#23232e", primary: "#23232e", secondary: "#ffffff", accent: "#7cc7ff", s1: ["谷の自信", 290, "brave"], d1: "自信の圧で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["文化祭の熱気嵐", 166, "earth"], d2: "文化祭の熱気の嵐で敵全体を近距離から打つ。20%の確率で相手を興奮状態にする。クールタイム1。", ab: ["文化祭の立役者", "敵カードによって能力をダウンさせられると、そのカードに100ダメージを与える。古典部の絆：自分以外の氷菓の味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B159_19_NAMES = ["善名梨絵", "ぜんなりえ", "ゼンナリエ", "梨絵（氷菓）", "りえ", "Rie Zenna"];
 export function b159_19Card(name: string): GeneratedCard {

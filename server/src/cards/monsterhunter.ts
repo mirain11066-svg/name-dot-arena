@@ -18,15 +18,15 @@ export function rathalosCard(name: string): GeneratedCard {
 }
 export const RATHIAN_NAMES = ["リオレイア", "Rathian"];
 export function rathianCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "大地の女王", classId: "monster", elementId: "earth", subElementId: "flame", hp: 180, atk: 32, spd: 24, form: "dragon", species: "rathian", skin: "#5a7a3a", hair: "#3d5c26", primary: "#5a7a3a", secondary: "#8a6a3a", accent: "#d9c9a0", s1: ["サマーソルト", 230, "battle"], s2: ["火球連弾", 200, "flame"] });
+  return extraFixedCard(name, { epithet: "大地の女王", classId: "monster", elementId: "earth", subElementId: "flame", hp: 180, atk: 32, spd: 24, form: "dragon", species: "rathian", skin: "#5a7a3a", hair: "#3d5c26", primary: "#5a7a3a", secondary: "#8a6a3a", accent: "#d9c9a0", s1: ["サマーソルト", 230, "brave"], s2: ["火球連弾", 200, "flame"] });
 }
 export const TIGREX_NAMES = ["ティガレックス", "てぃがれっくす", "Tigrex"];
 export function tigrexCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "轟竜", classId: "monster", elementId: "battle", subElementId: "ice", hp: 190, atk: 36, spd: 30, form: "beast", species: "tigrex", skin: "#e8862a", hair: "#5d4037", primary: "#e8862a", secondary: "#5d4037", accent: "#e8ecf2", s1: ["怒涛の突進", 250, "battle"], s2: ["轟く咆哮", 180, "normal"] });
+  return extraFixedCard(name, { epithet: "轟竜", classId: "monster", elementId: "brave", subElementId: "ice", hp: 190, atk: 36, spd: 30, form: "beast", species: "tigrex", skin: "#e8862a", hair: "#5d4037", primary: "#e8862a", secondary: "#5d4037", accent: "#e8ecf2", s1: ["怒涛の突進", 250, "brave"], s2: ["轟く咆哮", 180, "normal"] });
 }
 export const NARGACUGA_NAMES = ["ナルガクルガ", "なるがくるが", "Nargacuga"];
 export function nargacugaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "迅竜", classId: "monster", elementId: "dark", subElementId: "wind", hp: 170, atk: 33, spd: 38, form: "beast", species: "nargacuga", skin: "#23232e", hair: "#1a1a22", primary: "#23232e", secondary: "#3a3a4a", accent: "#ff2d2d", s1: ["尾刃旋回", 240, "dark"], s2: ["棘飛ばし", 190, "battle"] });
+  return extraFixedCard(name, { epithet: "迅竜", classId: "monster", elementId: "dark", subElementId: "wind", hp: 170, atk: 33, spd: 38, form: "beast", species: "nargacuga", skin: "#23232e", hair: "#1a1a22", primary: "#23232e", secondary: "#3a3a4a", accent: "#ff2d2d", s1: ["尾刃旋回", 240, "dark"], s2: ["棘飛ばし", 190, "brave"] });
 }
 export const ZINOGRE_NAMES = ["ジンオウガ", "じんおうが", "Zinogre"];
 export function zinogreCard(name: string): GeneratedCard {

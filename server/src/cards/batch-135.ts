@@ -13,7 +13,7 @@ export function b135_0Card(name: string): GeneratedCard {
 }
 export const B135_1_NAMES = ["マックス（サイバーパンク エッジランナーズ）", "サイバーパンク エッジランナーズのマックス", "マキシム・クズネツォフ", "マキシムクズネツォフ", "まきしむ・くずねつぉふ", "まきしむくずねつぉふ", "マキシム", "まきしむ", "Maxim Kuznetsov"];
 export function b135_1Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "アラサカの運転手兼護衛", classId: "knight", elementId: "metal", subElementId: "battle", hp: 292, atk: 43, spd: 38, form: "humanoid", species: "cpedmaxim", skin: "#ffe3d0", hair: "#f4d97a", primary: "#23232e", secondary: "#37a8d9", accent: "#d92b3a", s1: ["マキシムの護衛射撃", 290, "metal"], d1: "護衛の射撃で敵1体を遠距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["マキシムの体当たり", 284, "battle"], d2: "巨体で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["護衛の盾", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。エッジランナーの絆：自分以外のサイバーパンク エッジランナーズの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "アラサカの運転手兼護衛", classId: "knight", elementId: "metal", subElementId: "brave", hp: 292, atk: 43, spd: 38, form: "humanoid", species: "cpedmaxim", skin: "#ffe3d0", hair: "#f4d97a", primary: "#23232e", secondary: "#37a8d9", accent: "#d92b3a", s1: ["マキシムの護衛射撃", 290, "metal"], d1: "護衛の射撃で敵1体を遠距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["マキシムの体当たり", 284, "brave"], d2: "巨体で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["護衛の盾", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。エッジランナーの絆：自分以外のサイバーパンク エッジランナーズの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B135_2_NAMES = ["トンプソン", "とんぷそん", "ライル・トンプソン", "ライルトンプソン", "らいるとんぷそん", "トンプソン（サイバーパンク エッジランナーズ）", "サイバーパンク エッジランナーズのトンプソン", "Lyle Thompson"];
 export function b135_2Card(name: string): GeneratedCard {
@@ -41,7 +41,7 @@ export function b135_7Card(name: string): GeneratedCard {
 }
 export const B135_8_NAMES = ["春川フキ", "はるかわふき", "ハルカワフキ", "フキ", "ふき", "春川フキ（リコリス・リコイル）", "リコリス・リコイルの春川フキ", "Fuki Harukawa"];
 export function b135_8Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "一級リコリス", classId: "ranger", elementId: "flame", subElementId: "battle", hp: 280, atk: 43, spd: 44, form: "humanoid", species: "lrfuki", skin: "#ffe3d0", hair: "#3a2018", primary: "#d92b3a", secondary: "#23232e", accent: "#f4c92f", s1: ["フキの指揮射撃", 288, "flame"], d1: "指揮下の射撃で敵1体を遠距離から打つ。20%の確率で相手をやけど状態にする。", s2: ["フキの号令嵐", 168, "battle"], d2: "号令の嵐で敵全体を遠距離から打つ。30%で相手を激怒状態にする。", ab: ["一級の看破", "ダメージを受けるとき、相手の攻撃力・威力アップ効果を無効化する。リコリスの連携：自分以外のリコリス・リコイルの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "一級リコリス", classId: "ranger", elementId: "flame", subElementId: "brave", hp: 280, atk: 43, spd: 44, form: "humanoid", species: "lrfuki", skin: "#ffe3d0", hair: "#3a2018", primary: "#d92b3a", secondary: "#23232e", accent: "#f4c92f", s1: ["フキの指揮射撃", 288, "flame"], d1: "指揮下の射撃で敵1体を遠距離から打つ。20%の確率で相手をやけど状態にする。", s2: ["フキの号令嵐", 168, "brave"], d2: "号令の嵐で敵全体を遠距離から打つ。30%で相手を激怒状態にする。", ab: ["一級の看破", "ダメージを受けるとき、相手の攻撃力・威力アップ効果を無効化する。リコリスの連携：自分以外のリコリス・リコイルの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B135_9_NAMES = ["乙女サクラ", "おとめさくら", "オトメサクラ", "乙女サクラ（リコリス・リコイル）", "リコリス・リコイルの乙女サクラ", "Sakura Otome"];
 export function b135_9Card(name: string): GeneratedCard {

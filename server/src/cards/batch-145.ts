@@ -13,15 +13,15 @@ export function b145_0Card(name: string): GeneratedCard {
 }
 export const B145_1_NAMES = ["ミドロ号", "みどろごう", "ミドロゴウ", "ミドロ", "Midoro"];
 export function b145_1Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "妖怪に取り憑かれた馬", classId: "monster", elementId: "dark", subElementId: "battle", hp: 270, atk: 46, spd: 47, form: "beast", species: "drmidoro", skin: "#ffe3d0", hair: "#1a1a22", primary: "#2a2a32", secondary: "#5a1f2a", accent: "#d92b3a", s1: ["ミドロ号の蹴り", 292, "battle"], d1: "妖馬の後ろ蹴りで敵1体を近距離から打つ。HPが半分以上のとき威力292、半分以下になると威力220になる。20%の確率で相手を麻痺状態にする。", s2: ["暴走する妖馬", 164, "dark"], d2: "暴走する妖馬の突進で敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["乗り手を操る妖怪", "攻撃を回避されると、こうげきが3段階上がる。鬼神退治の旅：自分以外のどろろの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "妖怪に取り憑かれた馬", classId: "monster", elementId: "dark", subElementId: "brave", hp: 270, atk: 46, spd: 47, form: "beast", species: "drmidoro", skin: "#ffe3d0", hair: "#1a1a22", primary: "#2a2a32", secondary: "#5a1f2a", accent: "#d92b3a", s1: ["ミドロ号の蹴り", 292, "brave"], d1: "妖馬の後ろ蹴りで敵1体を近距離から打つ。HPが半分以上のとき威力292、半分以下になると威力220になる。20%の確率で相手を麻痺状態にする。", s2: ["暴走する妖馬", 164, "dark"], d2: "暴走する妖馬の突進で敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["乗り手を操る妖怪", "攻撃を回避されると、こうげきが3段階上がる。鬼神退治の旅：自分以外のどろろの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B145_2_NAMES = ["陸奥（どろろ）", "むつ", "ムツ", "Mutsu Dororo"];
 export function b145_2Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "多宝丸の弓使い", classId: "swordsman", elementId: "wind", subElementId: "battle", hp: 262, atk: 45, spd: 46, form: "humanoid", species: "drmutsu", skin: "#ffe3d0", hair: "#1a1a22", primary: "#2e4a3a", secondary: "#1a1a22", accent: "#c8ccd8", s1: ["陸奥の弓矢", 290, "wind"], d1: "弓矢で敵1体を遠距離から射る。40%の確率で相手の能力アップを自分のものにする。20%の確率で相手を麻痺状態にする。", s2: ["多宝丸への忠誠", 164, "battle"], d2: "忠誠の矢の雨で敵全体を遠距離から打つ。20%の確率で相手を封印状態にする。クールタイム1。", ab: ["姉弟の絆", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。鬼神退治の旅：自分以外のどろろの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "多宝丸の弓使い", classId: "swordsman", elementId: "wind", subElementId: "brave", hp: 262, atk: 45, spd: 46, form: "humanoid", species: "drmutsu", skin: "#ffe3d0", hair: "#1a1a22", primary: "#2e4a3a", secondary: "#1a1a22", accent: "#c8ccd8", s1: ["陸奥の弓矢", 290, "wind"], d1: "弓矢で敵1体を遠距離から射る。40%の確率で相手の能力アップを自分のものにする。20%の確率で相手を麻痺状態にする。", s2: ["多宝丸への忠誠", 164, "brave"], d2: "忠誠の矢の雨で敵全体を遠距離から打つ。20%の確率で相手を封印状態にする。クールタイム1。", ab: ["姉弟の絆", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。鬼神退治の旅：自分以外のどろろの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B145_3_NAMES = ["兵庫", "ひょうご", "ヒョウゴ", "兵庫（どろろ）", "Hyogo Dororo"];
 export function b145_3Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "多宝丸の剣士", classId: "swordsman", elementId: "battle", subElementId: "earth", hp: 268, atk: 45, spd: 40, form: "humanoid", species: "drhyogo", skin: "#ffe3d0", hair: "#1a1a22", primary: "#2a3a4a", secondary: "#1a1a22", accent: "#c8ccd8", s1: ["兵庫の太刀", 280, "battle"], d1: "太刀で敵1体を近距離から斬る。状態異常にかかっているときのみ使用できる。状態異常の効果を無視する。20%の確率で相手を麻痺状態にする。", s2: ["姉を守る剣", 164, "earth"], d2: "姉を守る剣の波で敵全体を近距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["陸奥の弟", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。鬼神退治の旅：自分以外のどろろの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "多宝丸の剣士", classId: "swordsman", elementId: "brave", subElementId: "earth", hp: 268, atk: 45, spd: 40, form: "humanoid", species: "drhyogo", skin: "#ffe3d0", hair: "#1a1a22", primary: "#2a3a4a", secondary: "#1a1a22", accent: "#c8ccd8", s1: ["兵庫の太刀", 280, "brave"], d1: "太刀で敵1体を近距離から斬る。状態異常にかかっているときのみ使用できる。状態異常の効果を無視する。20%の確率で相手を麻痺状態にする。", s2: ["姉を守る剣", 164, "earth"], d2: "姉を守る剣の波で敵全体を近距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["陸奥の弟", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。鬼神退治の旅：自分以外のどろろの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B145_4_NAMES = ["イタチ（どろろ）", "いたち", "イタチの斎吾", "いたちのさいご", "Itachi Dororo"];
 export function b145_4Card(name: string): GeneratedCard {
@@ -37,7 +37,7 @@ export function b145_6Card(name: string): GeneratedCard {
 }
 export const B145_7_NAMES = ["田之介", "たのすけ", "タノスケ", "仁木田之介", "にきたのすけ", "Tanosuke"];
 export function b145_7Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "妖刀に取り憑かれた浪人", classId: "swordsman", elementId: "dark", subElementId: "battle", hp: 264, atk: 45, spd: 42, form: "humanoid", species: "drtanosuke", skin: "#ffe3d0", hair: "#1a1a22", primary: "#2a2a3a", secondary: "#5a1f2a", accent: "#c8ccd8", s1: ["妖刀・似蛭", 294, "dark"], d1: "妖刀・似蛭で敵1体を近距離から斬る。20%の確率で相手を呪い状態にする。クールタイム1。", s2: ["似蛭に操られて", 164, "battle"], d2: "妖刀に操られた斬撃で敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["妖刀の呪い", "ダメージを受けるたびに、与えるダメージが1.03倍ずつ上がる。鬼神退治の旅：自分以外のどろろの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "妖刀に取り憑かれた浪人", classId: "swordsman", elementId: "dark", subElementId: "brave", hp: 264, atk: 45, spd: 42, form: "humanoid", species: "drtanosuke", skin: "#ffe3d0", hair: "#1a1a22", primary: "#2a2a3a", secondary: "#5a1f2a", accent: "#c8ccd8", s1: ["妖刀・似蛭", 294, "dark"], d1: "妖刀・似蛭で敵1体を近距離から斬る。20%の確率で相手を呪い状態にする。クールタイム1。", s2: ["似蛭に操られて", 164, "brave"], d2: "妖刀に操られた斬撃で敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["妖刀の呪い", "ダメージを受けるたびに、与えるダメージが1.03倍ずつ上がる。鬼神退治の旅：自分以外のどろろの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B145_8_NAMES = ["どんぶり長者", "どんぶりちょうじゃ", "ドンブリチョウジャ", "Donburi Choja"];
 export function b145_8Card(name: string): GeneratedCard {
@@ -45,7 +45,7 @@ export function b145_8Card(name: string): GeneratedCard {
 }
 export const B145_9_NAMES = ["火袋", "ひぶくろ", "ヒブクロ", "Hibukuro"];
 export function b145_9Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "どろろの父の盗賊頭", classId: "fighter", elementId: "flame", subElementId: "battle", hp: 270, atk: 46, spd: 38, form: "humanoid", species: "drhibukuro", skin: "#ffe3d0", hair: "#1a1a22", primary: "#6a5230", secondary: "#3a2a1a", accent: "#d92b3a", s1: ["盗賊頭の太刀", 292, "battle"], d1: "盗賊頭の太刀で敵1体を近距離から斬る。20%の確率で相手を麻痺状態にする。", s2: ["奪った米を分け与える", 164, "flame"], d2: "奪った米を分け与える義賊の炎で敵全体を遠距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["義賊の頭領", "相手の攻撃力・威力アップ効果を無効化する。鬼神退治の旅：自分以外のどろろの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "どろろの父の盗賊頭", classId: "fighter", elementId: "flame", subElementId: "brave", hp: 270, atk: 46, spd: 38, form: "humanoid", species: "drhibukuro", skin: "#ffe3d0", hair: "#1a1a22", primary: "#6a5230", secondary: "#3a2a1a", accent: "#d92b3a", s1: ["盗賊頭の太刀", 292, "brave"], d1: "盗賊頭の太刀で敵1体を近距離から斬る。20%の確率で相手を麻痺状態にする。", s2: ["奪った米を分け与える", 164, "flame"], d2: "奪った米を分け与える義賊の炎で敵全体を遠距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["義賊の頭領", "相手の攻撃力・威力アップ効果を無効化する。鬼神退治の旅：自分以外のどろろの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B145_10_NAMES = ["しらぬい", "シラヌイ", "しらぬい（どろろ）", "Shiranui Dororo"];
 export function b145_10Card(name: string): GeneratedCard {
@@ -77,7 +77,7 @@ export function b145_16Card(name: string): GeneratedCard {
 }
 export const B145_17_NAMES = ["唐瓜", "からうり", "カラウリ", "Karauri"];
 export function b145_17Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "しっかり者の小鬼獄卒", classId: "fighter", elementId: "battle", subElementId: "earth", hp: 252, atk: 43, spd: 42, form: "humanoid", species: "hzkarauri", skin: "#ffe3d0", hair: "#8a6a4a", primary: "#2a2a32", secondary: "#5a6a7a", accent: "#c8ccd8", s1: ["唐瓜の金棒", 288, "battle"], d1: "金棒で敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["真面目な新人獄卒", 162, "earth"], d2: "真面目な新人獄卒の号令で敵全体を遠距離から打つ。20%の確率で相手を封印状態にする。", ab: ["二本角のしっかり者", "状態異常が治るとHPが最大HPの1/4回復する。地獄の獄卒連携：自分以外の鬼灯の冷徹の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "しっかり者の小鬼獄卒", classId: "fighter", elementId: "brave", subElementId: "earth", hp: 252, atk: 43, spd: 42, form: "humanoid", species: "hzkarauri", skin: "#ffe3d0", hair: "#8a6a4a", primary: "#2a2a32", secondary: "#5a6a7a", accent: "#c8ccd8", s1: ["唐瓜の金棒", 288, "brave"], d1: "金棒で敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["真面目な新人獄卒", 162, "earth"], d2: "真面目な新人獄卒の号令で敵全体を遠距離から打つ。20%の確率で相手を封印状態にする。", ab: ["二本角のしっかり者", "状態異常が治るとHPが最大HPの1/4回復する。地獄の獄卒連携：自分以外の鬼灯の冷徹の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B145_18_NAMES = ["茄子（鬼灯の冷徹）", "なすび", "ナスビ", "Nasubi Hoozuki"];
 export function b145_18Card(name: string): GeneratedCard {

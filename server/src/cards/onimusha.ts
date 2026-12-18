@@ -15,19 +15,19 @@ import type { GeneratedCard } from "../card-core";
 // power at or below 300.
 export const SAMANOSUKE_NAMES = ["明智左馬介秀満", "左馬介", "明智左馬介", "サマノスケ", "Samanosuke Akechi", "Samanosuke"];
 export function samanosukeCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "鬼の籠手を持つ侍", classId: "swordsman", elementId: "battle", subElementId: "thunder", hp: 175, atk: 34, spd: 30, form: "humanoid", species: "samanosuke", skin: "#f2c79b", hair: "#1a1a22", primary: "#26355e", secondary: "#d92b3a", accent: "#f4c92f", s1: ["稲妻斬り", 250, "thunder"], s2: ["旋風斬", 200, "wind"] });
+  return extraFixedCard(name, { epithet: "鬼の籠手を持つ侍", classId: "swordsman", elementId: "brave", subElementId: "thunder", hp: 175, atk: 34, spd: 30, form: "humanoid", species: "samanosuke", skin: "#f2c79b", hair: "#1a1a22", primary: "#26355e", secondary: "#d92b3a", accent: "#f4c92f", s1: ["稲妻斬り", 250, "thunder"], s2: ["旋風斬", 200, "wind"] });
 }
 export const JUBEI_NAMES = ["柳生十兵衛", "十兵衛", "ジュウベエ", "Jubei Yagyu", "Jubei"];
 export function jubeiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "鬼武者を受け継ぐ剣士", classId: "swordsman", elementId: "battle", subElementId: "wind", hp: 170, atk: 33, spd: 32, form: "humanoid", species: "jubei", skin: "#e8b48c", hair: "#2a2018", primary: "#5a7a4a", secondary: "#6b4a2a", accent: "#7cc7ff", s1: ["竜巻斬り", 230, "wind"], s2: ["雷光一閃", 210, "thunder"] });
+  return extraFixedCard(name, { epithet: "鬼武者を受け継ぐ剣士", classId: "swordsman", elementId: "brave", subElementId: "wind", hp: 170, atk: 33, spd: 32, form: "humanoid", species: "jubei", skin: "#e8b48c", hair: "#2a2018", primary: "#5a7a4a", secondary: "#6b4a2a", accent: "#7cc7ff", s1: ["竜巻斬り", 230, "wind"], s2: ["雷光一閃", 210, "thunder"] });
 }
 export const JACQUES_NAMES = ["ジャック・ブラン", "ジャック", "Jacques Blanc", "Jacques"];
 export function jacquesCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "時を越えた戦士", classId: "hero", elementId: "battle", subElementId: null, hp: 160, atk: 30, spd: 27, form: "humanoid", species: "jacques", skin: "#f2c79b", hair: "#e8c85a", primary: "#3a4030", secondary: "#23232e", accent: "#c0c8d4", s1: ["蛇剣乱舞", 220, "battle"], s2: ["ライフル連射", 200, "battle"] });
+  return extraFixedCard(name, { epithet: "時を越えた戦士", classId: "hero", elementId: "brave", subElementId: null, hp: 160, atk: 30, spd: 27, form: "humanoid", species: "jacques", skin: "#f2c79b", hair: "#e8c85a", primary: "#3a4030", secondary: "#23232e", accent: "#c0c8d4", s1: ["蛇剣乱舞", 220, "brave"], s2: ["ライフル連射", 200, "brave"] });
 }
 export const KAEDE_NAMES = ["かえで", "楓", "Kaede"];
 export function kaedeCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "影のくノ一", classId: "assassin", elementId: "dark", subElementId: "battle", hp: 140, atk: 28, spd: 36, form: "humanoid", species: "kaede", skin: "#ffe0d0", hair: "#1a1a22", primary: "#3a2a5e", secondary: "#d92b3a", accent: "#c0c8d4", s1: ["苦無連投", 210, "dark"], s2: ["影縫い斬", 190, "battle"] });
+  return extraFixedCard(name, { epithet: "影のくノ一", classId: "assassin", elementId: "dark", subElementId: "brave", hp: 140, atk: 28, spd: 36, form: "humanoid", species: "kaede", skin: "#ffe0d0", hair: "#1a1a22", primary: "#3a2a5e", secondary: "#d92b3a", accent: "#c0c8d4", s1: ["苦無連投", 210, "dark"], s2: ["影縫い斬", 190, "brave"] });
 }
 export const NOBUNAGA_NAMES = ["織田信長", "信長", "魔王信長", "Nobunaga Oda", "Nobunaga"];
 export function nobunagaCard(name: string): GeneratedCard {

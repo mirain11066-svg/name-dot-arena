@@ -17,7 +17,7 @@ export function b151_1Card(name: string): GeneratedCard {
 }
 export const B151_2_NAMES = ["壬生紗耶香", "みぶさやか", "ミブサヤカ", "紗耶香", "さやか", "Sayaka Mibu"];
 export function b151_2Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "剣道部のエース", classId: "fighter", elementId: "battle", subElementId: "wind", hp: 266, atk: 46, spd: 45, form: "humanoid", species: "mksayaka", skin: "#ffe3d0", hair: "#1a2a4a", primary: "#ffffff", secondary: "#2a2a32", accent: "#7cc7ff", s1: ["壬生流剣術", 294, "battle"], d1: "剣術で敵1体を近距離から斬る。20%の確率で相手を毒状態にする。", s2: ["紗耶香の袈裟斬り", 164, "wind"], d2: "袈裟斬りの風圧で敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["剣道部の意地", "攻撃を回避されると、こうげきが3段階上がる。第一高校の連携：自分以外の魔法科高校の劣等生の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "剣道部のエース", classId: "fighter", elementId: "brave", subElementId: "wind", hp: 266, atk: 46, spd: 45, form: "humanoid", species: "mksayaka", skin: "#ffe3d0", hair: "#1a2a4a", primary: "#ffffff", secondary: "#2a2a32", accent: "#7cc7ff", s1: ["壬生流剣術", 294, "brave"], d1: "剣術で敵1体を近距離から斬る。20%の確率で相手を毒状態にする。", s2: ["紗耶香の袈裟斬り", 164, "wind"], d2: "袈裟斬りの風圧で敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["剣道部の意地", "攻撃を回避されると、こうげきが3段階上がる。第一高校の連携：自分以外の魔法科高校の劣等生の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B151_3_NAMES = ["桐原武明", "きりはらたけあき", "キリハラタケアキ", "武明", "たけあき", "Takeaki Kirihara"];
 export function b151_3Card(name: string): GeneratedCard {
@@ -45,7 +45,7 @@ export function b151_8Card(name: string): GeneratedCard {
 }
 export const B151_9_NAMES = ["九重八雲", "ここのえやくも", "ココノエヤクモ", "八雲", "やくも", "Yakumo Kokonoe"];
 export function b151_9Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "忍術の師匠", classId: "fighter", elementId: "battle", subElementId: "dark", hp: 274, atk: 47, spd: 48, form: "humanoid", species: "mkyakumo", skin: "#ffe3d0", hair: "#1a1a22", primary: "#2a2a32", secondary: "#1a1a22", accent: "#7cc7ff", s1: ["八雲の忍術", 294, "battle"], d1: "忍術の体術で敵1体を近距離から打つ。20%の確率で相手をすくみ状態にする。", s2: ["忍びの幻術", 164, "dark"], d2: "幻術で敵全体を遠距離から打つ。20%の確率で相手を幻状態にする。", ab: ["忍術の師", "毎ターン終了時、HPが60回復する。第一高校の連携：自分以外の魔法科高校の劣等生の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "忍術の師匠", classId: "fighter", elementId: "brave", subElementId: "dark", hp: 274, atk: 47, spd: 48, form: "humanoid", species: "mkyakumo", skin: "#ffe3d0", hair: "#1a1a22", primary: "#2a2a32", secondary: "#1a1a22", accent: "#7cc7ff", s1: ["八雲の忍術", 294, "brave"], d1: "忍術の体術で敵1体を近距離から打つ。20%の確率で相手をすくみ状態にする。", s2: ["忍びの幻術", 164, "dark"], d2: "幻術で敵全体を遠距離から打つ。20%の確率で相手を幻状態にする。", ab: ["忍術の師", "毎ターン終了時、HPが60回復する。第一高校の連携：自分以外の魔法科高校の劣等生の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B151_10_NAMES = ["風間玄信", "かざまげんしん", "カザマゲンシン", "玄信", "げんしん", "Harunobu Kazama"];
 export function b151_10Card(name: string): GeneratedCard {

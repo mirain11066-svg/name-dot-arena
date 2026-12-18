@@ -13,7 +13,7 @@ export function b169_0Card(name: string): GeneratedCard {
 }
 export const B169_1_NAMES = ["始皇帝", "しこうてい", "シコウテイ", "QinShiHuang"];
 export function b169_1Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "中華統一の皇帝", classId: "fighter", elementId: "battle", subElementId: "earth", hp: 268, atk: 47, spd: 42, form: "humanoid", species: "wkshikoutei", skin: "#ffe3d0", hair: "#1a1a22", primary: "#c8a83a", secondary: "#8a2a2a", accent: "#f4c92f", s1: ["天下一統の拳", 292, "battle"], d1: "皇帝の拳で敵1体を近距離から打つ。20%の確率で相手を封印状態にする。クールタイム1。", s2: ["兵馬俑の進軍", 162, "earth"], d2: "兵馬俑の軍勢で敵全体を遠距離から打つ。", ab: ["皇帝の威光", "敵カードが全て健在の間、与ダメが30%アップする。神器錬成の絆：自分以外の終末のワルキューレの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "中華統一の皇帝", classId: "fighter", elementId: "brave", subElementId: "earth", hp: 268, atk: 47, spd: 42, form: "humanoid", species: "wkshikoutei", skin: "#ffe3d0", hair: "#1a1a22", primary: "#c8a83a", secondary: "#8a2a2a", accent: "#f4c92f", s1: ["天下一統の拳", 292, "brave"], d1: "皇帝の拳で敵1体を近距離から打つ。20%の確率で相手を封印状態にする。クールタイム1。", s2: ["兵馬俑の進軍", 162, "earth"], d2: "兵馬俑の軍勢で敵全体を遠距離から打つ。", ab: ["皇帝の威光", "敵カードが全て健在の間、与ダメが30%アップする。神器錬成の絆：自分以外の終末のワルキューレの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B169_2_NAMES = ["ハデス（終末のワルキューレ）", "ハデス", "はです", "HadesValkyrie"];
 export function b169_2Card(name: string): GeneratedCard {
@@ -29,7 +29,7 @@ export function b169_4Card(name: string): GeneratedCard {
 }
 export const B169_5_NAMES = ["レオニダス王", "れおにだすおう", "レオニダス", "れおにだす", "LeonidasValkyrie"];
 export function b169_5Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "スパルタの王", classId: "knight", elementId: "battle", subElementId: "earth", hp: 270, atk: 48, spd: 36, form: "humanoid", species: "wkleonidas", skin: "#ffe3d0", hair: "#e8e8e8", primary: "#2a2a2a", secondary: "#8a2a2a", accent: "#c8a83a", s1: ["スパルタの槍", 292, "battle"], d1: "スパルタの槍で敵1体を近距離から貫く。クールタイム1。", s2: ["盾の壁", 150, "earth"], d2: "盾の壁で味方全体のHPを150回復する。", ab: ["スパルタの誇り", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。神器錬成の絆：自分以外の終末のワルキューレの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "スパルタの王", classId: "knight", elementId: "brave", subElementId: "earth", hp: 270, atk: 48, spd: 36, form: "humanoid", species: "wkleonidas", skin: "#ffe3d0", hair: "#e8e8e8", primary: "#2a2a2a", secondary: "#8a2a2a", accent: "#c8a83a", s1: ["スパルタの槍", 292, "brave"], d1: "スパルタの槍で敵1体を近距離から貫く。クールタイム1。", s2: ["盾の壁", 150, "earth"], d2: "盾の壁で味方全体のHPを150回復する。", ab: ["スパルタの誇り", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。神器錬成の絆：自分以外の終末のワルキューレの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B169_6_NAMES = ["アポロン（終末のワルキューレ）", "アポロン", "あぽろん", "ApolloValkyrie"];
 export function b169_6Card(name: string): GeneratedCard {
@@ -37,7 +37,7 @@ export function b169_6Card(name: string): GeneratedCard {
 }
 export const B169_7_NAMES = ["沖田総司（終末のワルキューレ）", "沖田総司", "おきたそうじ", "OkitaValkyrie"];
 export function b169_7Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "新選組一番隊隊長", classId: "swordsman", elementId: "wind", subElementId: "battle", hp: 254, atk: 46, spd: 48, form: "humanoid", species: "wkokita", skin: "#ffe3d0", hair: "#1a1a22", primary: "#7cc7e8", secondary: "#4a2a6b", accent: "#f2f2f2", s1: ["三段突き", 288, "wind"], d1: "三段突きで敵1体を近距離から斬る。", s2: ["桜花の太刀", 154, "battle"], d2: "桜花の太刀で敵全体を近距離から斬る。", ab: ["天才剣士", "敵カードによって能力を低下させられると、そのカードに100ダメージを与える。神器錬成の絆：自分以外の終末のワルキューレの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "新選組一番隊隊長", classId: "swordsman", elementId: "wind", subElementId: "brave", hp: 254, atk: 46, spd: 48, form: "humanoid", species: "wkokita", skin: "#ffe3d0", hair: "#1a1a22", primary: "#7cc7e8", secondary: "#4a2a6b", accent: "#f2f2f2", s1: ["三段突き", 288, "wind"], d1: "三段突きで敵1体を近距離から斬る。", s2: ["桜花の太刀", 154, "brave"], d2: "桜花の太刀で敵全体を近距離から斬る。", ab: ["天才剣士", "敵カードによって能力を低下させられると、そのカードに100ダメージを与える。神器錬成の絆：自分以外の終末のワルキューレの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B169_8_NAMES = ["スサノヲノミコト（終末のワルキューレ）", "スサノヲノミコト", "すさのをのみこと", "スサノオ", "すさのお", "SusanooValkyrie"];
 export function b169_8Card(name: string): GeneratedCard {
@@ -57,7 +57,7 @@ export function b169_11Card(name: string): GeneratedCard {
 }
 export const B169_12_NAMES = ["坂田金時（終末のワルキューレ）", "坂田金時", "さかたきんとき", "KintokiValkyrie"];
 export function b169_12Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "金太郎", classId: "fighter", elementId: "battle", subElementId: "thunder", hp: 266, atk: 48, spd: 43, form: "humanoid", species: "wkkintoki", skin: "#ffe3d0", hair: "#f2d38a", primary: "#2a3a6b", secondary: "#4a2a6b", accent: "#d43a2a", s1: ["黄金の斧", 292, "battle"], d1: "黄金の斧で敵1体を近距離から打つ。クールタイム1。", s2: ["雷鳴の咆哮", 162, "thunder"], d2: "雷鳴の咆哮で敵全体を遠距離から打つ。20%の確率で相手を麻痺状態にする。", ab: ["怪力無双", "攻撃で相手の能力を1段階ダウンさせるたび、自分のこうげきが1段階アップする。神器錬成の絆：自分以外の終末のワルキューレの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "金太郎", classId: "fighter", elementId: "brave", subElementId: "thunder", hp: 266, atk: 48, spd: 43, form: "humanoid", species: "wkkintoki", skin: "#ffe3d0", hair: "#f2d38a", primary: "#2a3a6b", secondary: "#4a2a6b", accent: "#d43a2a", s1: ["黄金の斧", 292, "brave"], d1: "黄金の斧で敵1体を近距離から打つ。クールタイム1。", s2: ["雷鳴の咆哮", 162, "thunder"], d2: "雷鳴の咆哮で敵全体を遠距離から打つ。20%の確率で相手を麻痺状態にする。", ab: ["怪力無双", "攻撃で相手の能力を1段階ダウンさせるたび、自分のこうげきが1段階アップする。神器錬成の絆：自分以外の終末のワルキューレの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B169_13_NAMES = ["ミシェル・ノストラダムス", "ミシェルノストラダムス", "みしぇるのすとらだむす", "ノストラダムス", "のすとらだむす", "NostradamusValkyrie"];
 export function b169_13Card(name: string): GeneratedCard {
@@ -77,7 +77,7 @@ export function b169_16Card(name: string): GeneratedCard {
 }
 export const B169_17_NAMES = ["ハナ（黄泉のツガイ）", "ハナ", "はな", "段野ハナ", "だんのはな", "HanaYomi"];
 export function b169_17Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "墓掘りの番小者", classId: "fighter", elementId: "battle", subElementId: "earth", hp: 254, atk: 46, spd: 44, form: "humanoid", species: "ythana", skin: "#ffe3d0", hair: "#1a1a22", primary: "#2a2a3a", secondary: "#f28cb8", accent: "#f28cb8", s1: ["メリケンサック", 286, "battle"], d1: "メリケンサックで敵1体を近距離から打つ。", s2: ["前虎後狼", 158, "earth"], d2: "虎と狼のツガイで敵全体を近距離から打つ。", ab: ["墓掘り", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。ツガイの絆：自分以外の黄泉のツガイの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
+  return extraFixedCard(name, { epithet: "墓掘りの番小者", classId: "fighter", elementId: "brave", subElementId: "earth", hp: 254, atk: 46, spd: 44, form: "humanoid", species: "ythana", skin: "#ffe3d0", hair: "#1a1a22", primary: "#2a2a3a", secondary: "#f28cb8", accent: "#f28cb8", s1: ["メリケンサック", 286, "brave"], d1: "メリケンサックで敵1体を近距離から打つ。", s2: ["前虎後狼", 158, "earth"], d2: "虎と狼のツガイで敵全体を近距離から打つ。", ab: ["墓掘り", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。ツガイの絆：自分以外の黄泉のツガイの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
 export const B169_18_NAMES = ["ガブちゃん", "がぶちゃん", "GabuYomi"];
 export function b169_18Card(name: string): GeneratedCard {

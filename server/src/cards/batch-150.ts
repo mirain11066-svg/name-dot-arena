@@ -37,7 +37,7 @@ export function b150_6Card(name: string): GeneratedCard {
 }
 export const B150_7_NAMES = ["キャシー・ウォード", "きゃしー・うぉーど", "キャシーウォード", "キャシー", "きゃしー", "Catherine Ward"];
 export function b150_7Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "サディストな女看守", classId: "fighter", elementId: "battle", subElementId: "horror", hp: 264, atk: 46, spd: 44, form: "humanoid", species: "atcathy", skin: "#ffe3d0", hair: "#e8c85a", primary: "#1a1a22", secondary: "#d92b3a", accent: "#ff8fc7", s1: ["キャシーの鞭", 294, "battle"], d1: "鞭で敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["キャシーの刑務所", 164, "horror"], d2: "刑務所の圧で敵全体を遠距離から打つ。20%の確率で相手を封印状態にする。クールタイム1。", ab: ["罪人を裁く楽しみ", "状態異常の間、与えるダメージが1.5倍になる。フロアの主の裁き：自分以外の殺戮の天使の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "サディストな女看守", classId: "fighter", elementId: "brave", subElementId: "horror", hp: 264, atk: 46, spd: 44, form: "humanoid", species: "atcathy", skin: "#ffe3d0", hair: "#e8c85a", primary: "#1a1a22", secondary: "#d92b3a", accent: "#ff8fc7", s1: ["キャシーの鞭", 294, "brave"], d1: "鞭で敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["キャシーの刑務所", 164, "horror"], d2: "刑務所の圧で敵全体を遠距離から打つ。20%の確率で相手を封印状態にする。クールタイム1。", ab: ["罪人を裁く楽しみ", "状態異常の間、与えるダメージが1.5倍になる。フロアの主の裁き：自分以外の殺戮の天使の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B150_8_NAMES = ["エイブラハム・グレイ", "えいぶらはむ・ぐれい", "エイブラハムグレイ", "グレイ神父", "グレイ", "ぐれい", "Abraham Gray"];
 export function b150_8Card(name: string): GeneratedCard {
@@ -57,7 +57,7 @@ export function b150_11Card(name: string): GeneratedCard {
 }
 export const B150_12_NAMES = ["千葉エリカ", "ちばえりか", "チバエリカ", "エリカ", "えりか", "Erika Chiba"];
 export function b150_12Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "千葉流剣術の使い手", classId: "fighter", elementId: "battle", subElementId: "wind", hp: 262, atk: 46, spd: 48, form: "humanoid", species: "mkerika", skin: "#ffe3d0", hair: "#d92b3a", primary: "#2e5a4a", secondary: "#ffffff", accent: "#f4c92f", s1: ["千葉流・山津波", 292, "battle"], d1: "剣術と魔法で敵1体を近距離から斬る。20%の確率で相手を毒状態にする。", s2: ["エリカの警棒乱舞", 164, "wind"], d2: "警棒の乱舞で敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["チャーミングなトラブルメーカー", "攻撃を回避されると、こうげきが3段階上がる。第一高校の連携：自分以外の魔法科高校の劣等生の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "千葉流剣術の使い手", classId: "fighter", elementId: "brave", subElementId: "wind", hp: 262, atk: 46, spd: 48, form: "humanoid", species: "mkerika", skin: "#ffe3d0", hair: "#d92b3a", primary: "#2e5a4a", secondary: "#ffffff", accent: "#f4c92f", s1: ["千葉流・山津波", 292, "brave"], d1: "剣術と魔法で敵1体を近距離から斬る。20%の確率で相手を毒状態にする。", s2: ["エリカの警棒乱舞", 164, "wind"], d2: "警棒の乱舞で敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["チャーミングなトラブルメーカー", "攻撃を回避されると、こうげきが3段階上がる。第一高校の連携：自分以外の魔法科高校の劣等生の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B150_13_NAMES = ["西城レオンハルト", "さいじょうれおんはると", "サイジョウレオンハルト", "レオンハルト", "レオ", "れお", "Leonhart Saijou"];
 export function b150_13Card(name: string): GeneratedCard {
@@ -85,7 +85,7 @@ export function b150_18Card(name: string): GeneratedCard {
 }
 export const B150_19_NAMES = ["渡辺摩利", "わたなべまり", "ワタナベマリ", "摩利", "まり", "Mari Watanabe"];
 export function b150_19Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "風紀委員長の武闘派", classId: "fighter", elementId: "battle", subElementId: "wind", hp: 264, atk: 46, spd: 46, form: "humanoid", species: "mkmari", skin: "#ffe3d0", hair: "#8a8a9a", primary: "#ffffff", secondary: "#2e5a4a", accent: "#d92b3a", s1: ["摩利の対人戦闘術", 292, "battle"], d1: "対人戦闘術で敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["摩利の風紀指導", 164, "wind"], d2: "風紀指導の圧で敵全体を遠距離から打つ。20%の確率で相手を封印状態にする。", ab: ["学内最強の武闘派", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。第一高校の連携：自分以外の魔法科高校の劣等生の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "風紀委員長の武闘派", classId: "fighter", elementId: "brave", subElementId: "wind", hp: 264, atk: 46, spd: 46, form: "humanoid", species: "mkmari", skin: "#ffe3d0", hair: "#8a8a9a", primary: "#ffffff", secondary: "#2e5a4a", accent: "#d92b3a", s1: ["摩利の対人戦闘術", 292, "brave"], d1: "対人戦闘術で敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["摩利の風紀指導", 164, "wind"], d2: "風紀指導の圧で敵全体を遠距離から打つ。20%の確率で相手を封印状態にする。", ab: ["学内最強の武闘派", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。第一高校の連携：自分以外の魔法科高校の劣等生の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const BATCH150_CARDS: [string[], (name: string) => GeneratedCard][] = [[B150_0_NAMES, b150_0Card], [B150_1_NAMES, b150_1Card], [B150_2_NAMES, b150_2Card], [B150_3_NAMES, b150_3Card], [B150_4_NAMES, b150_4Card], [B150_5_NAMES, b150_5Card], [B150_6_NAMES, b150_6Card], [B150_7_NAMES, b150_7Card], [B150_8_NAMES, b150_8Card], [B150_9_NAMES, b150_9Card], [B150_10_NAMES, b150_10Card], [B150_11_NAMES, b150_11Card], [B150_12_NAMES, b150_12Card], [B150_13_NAMES, b150_13Card], [B150_14_NAMES, b150_14Card], [B150_15_NAMES, b150_15Card], [B150_16_NAMES, b150_16Card], [B150_17_NAMES, b150_17Card], [B150_18_NAMES, b150_18Card], [B150_19_NAMES, b150_19Card]];
 export function batch150Card(name: string): GeneratedCard | null {
