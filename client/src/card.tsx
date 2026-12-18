@@ -973,6 +973,21 @@ export function RarityBadge({ rarity, small = false }: { rarity: string; small?:
   return <RarityBadgeImg rarity={rarity} size={small ? 24 : 32} />;
 }
 
+// Holo kirakira tier (nda-holo-kira-v1): LR strongest, UR next,
+// SSR and below restrained. Pure CSS layer over the art and
+// under every text plate; owned cards get it too because it
+// lives in CardView/CardTile themselves.
+export function kiraClass(rarity: string, animated: boolean): string {
+  const tier =
+    rarity === "splr" ? "lr"
+    : rarity === "legend" || rarity === "sp" ? "ur"
+    : rarity === "super" || rarity === "ultra" ? "ssr"
+    : rarity === "sr" ? "sr"
+    : rarity === "rare" ? "r"
+    : "n";
+  return `nda-kira nda-kira--${tier}${animated ? " nda-kira--anim" : ""}`;
+}
+
 // A card illustration thumbnail that outputs nothing until the
 // picture has fully loaded: no placeholder, no dashed ring, no
 // half-painted image — the picture fades in only once its load
@@ -1098,6 +1113,9 @@ export function CardTile({
         >
           イラスト生成中…
         </span>
+      )}
+      {art && (
+        <span aria-hidden="true" className={`pointer-events-none absolute inset-0 ${kiraClass(fighter.rarity, false)}`} />
       )}
       {/* Holo sheen + top light line, like the full card face. */}
       <span
@@ -3042,6 +3060,18 @@ export function CardView({
             }}
           />
         ))}
+        {/* Kirakira (nda-holo-kira-v1): rainbow diagonal light
+            + star grains over the art only. This stack paints
+            under the z-2 face layout, so HP/name/skills stay
+            readable. Animated only on large non-battle cards
+            (summon/detail); compact lists, battle (bare) and
+            still/PNG stay static, and CSS stills it on phones
+            and under prefers-reduced-motion. */}
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 ${kiraClass(fighter.rarity, !compact && !bare && !still)}`}
+          style={{ zIndex: 1 }}
+        />
         {/* Holo foil over the illustration: the prism wash and
             guilloche cross-hatch used to be painted under the
             full-bleed art, so the card's material vanished
