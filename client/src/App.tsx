@@ -139,7 +139,7 @@ import uiModePill from "./assets/ui-mode-pill.webp";
 import uiSortieButton from "./assets/ui-sortie-button.webp";
 import uiDeckprepInterior from "./assets/ui-deckprep-interior.webp";
 import uiSortieButtonOpaque from "./assets/ui-sortie-button-opaque.webp";
-import { CardTile, CardView, RarityBadge, RarityBadgeImg, SkillEfficacy, StatusText } from "./card";
+import { CardTile, CardView, RarityBadge, RarityBadgeImg, StatusText } from "./card";
 import { AVATARS, avatarById } from "./avatars";
 import { BattleView } from "./battle";
 import { MyProfileModal, TitleBadge } from "./player-level";
@@ -742,9 +742,6 @@ function SummonCardDetail({ card, meta }: { card: Card; meta?: string }) {
                     </span>
                   </p>
                   <StatusText text={skillDescOrFallback(sk.desc, sk.name)} className="dqw-desc block" />
-                  {sk.power > 0 && !isHealSkill(sk.name) && !isReviveSkill(sk.name) && (
-                    <SkillEfficacy elementId={sk.element ?? card.elementId} />
-                  )}
                 </div>
               ) : null,
             )}

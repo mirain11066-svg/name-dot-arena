@@ -98,7 +98,6 @@ isMegaFormSpecies,
 openViaApp,
 isHealSkill,
 isReviveSkill,
-skillEfficacyRows,
 itemEffectFor,
 skillMarkTextFor, skillPowerLabel, skillRubyOf, nameRubyOf, normalizeDescText, thirdSkillOfSpecies, skillDescOrFallback, abilityDescOrFallback, defenseOf,
 skillRangeMarkFor,
@@ -209,23 +208,9 @@ type Fighter,
 // explaining what that status does (STATUS_INFO in game.ts).
 // Used by the card detail panels so すくみ・麻痺・混乱・幻・
 // ずぶ濡れ etc. are always tappable, wherever they appear.
-// 技の効き具合 (player request 2026-12-18): shown right
-// at the skill in the card detail and the skill tap popup
-// — とても効く / 効く / 効かない / 全く効かない with the
-// elements each applies to. Attack skills only; healing
-// and revive skills never render this.
-export function SkillEfficacy({ elementId }: { elementId: string }) {
-  return (
-    <div className="nda-skill-efficacy-v1" aria-label="技の効き具合">
-      {skillEfficacyRows(elementId).map((row) => (
-        <p key={row.tone} className="nda-skill-efficacy-row">
-          <span className={`nda-skill-efficacy-label nda-skill-efficacy-label--${row.tone}`}>{row.label}</span>
-          <span className="nda-skill-efficacy-targets">{row.targets.length ? row.targets.join("・") : "―"}</span>
-        </p>
-      ))}
-    </div>
-  );
-}
+// nda-no-efficacy-in-card-detail-v1 (2026-12-19): コレクション・
+// カードのわざ閲覧では効く/効かない表示を完全削除（player request）。
+// バトルのロックオンバッジ(skillEfficacyVs)は対象外で残す。
 
 export function StatusText({ text, className }: { text: string; className?: string }) {
   const [open, setOpen] = useState<string | null>(null);
@@ -2984,9 +2969,6 @@ function CardViewInner({
                     >
                       {ds ?? "説明はまだない"}
                     </p>
-                    {pw > 0 && !isHealSkill(nm) && !isReviveSkill(nm) && (
-                      <SkillEfficacy elementId={el} />
-                    )}
                   </>
                 );
               })()}

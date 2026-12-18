@@ -10337,56 +10337,7 @@ h1, h2, h3 {
 @media (max-height: 700px) and (min-width: 720px) {
   .deck-sortie-panel .deck-sortie-row { max-width: min(430px, 62dvh) !important; }
 }
-/* nda-skill-efficacy-v1 (2026-12-18): 技の効き具合を
-   カード詳細の技のところに表示。とても効く/効く/
-   効かない/全く効かないの4段階ラベル＋対象属性。 */
-.nda-skill-efficacy-v1 {
-  margin: 2px 0 12px;
-  padding: 8px 10px;
-  border-radius: 10px;
-  background: rgba(6, 10, 24, 0.55);
-  border: 1px solid rgba(244, 201, 47, 0.45);
-  display: grid;
-  gap: 5px;
-}
-.nda-skill-efficacy-row {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 7px;
-  margin: 0;
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.45;
-}
-.nda-skill-efficacy-label {
-  flex: none;
-  min-width: 86px;
-  text-align: center;
-  padding: 1px 8px;
-  border-radius: 999px;
-  border: 1.5px solid rgba(0, 0, 0, 0.65);
-  color: #fff;
-  font-size: 12.5px;
-  font-weight: 900;
-  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.55);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 2px 0 rgba(0, 0, 0, 0.45);
-}
-.nda-skill-efficacy-label--great { background: linear-gradient(180deg, #ffb03a, #e8490f); }
-.nda-skill-efficacy-label--good { background: linear-gradient(180deg, #7ed957, #2e8b2e); }
-.nda-skill-efficacy-label--bad { background: linear-gradient(180deg, #6f87b8, #3d4f7a); }
-.nda-skill-efficacy-label--none { background: linear-gradient(180deg, #5a4a7a, #2c2145); }
-.nda-skill-efficacy-targets { color: #fff6dd; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.8); }
 
-/* nda-polish-efficacy-parchment-v1 (2026-12-18): 直前に追加された
-   技の効き具合表示が紺の暗い下地だったので、明るいファンタジー
-   ＋羊皮紙＋金に統一する。ラベルの4色はそのまま。末尾固定。 */
-.nda-skill-efficacy-v1 {
-  background: linear-gradient(180deg, rgba(255, 250, 230, .96), rgba(247, 234, 208, .96));
-  border: 1.5px solid #c9a44a;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), 0 2px 6px rgba(122, 88, 20, .18);
-}
-.nda-skill-efficacy-targets { color: #4a3200; text-shadow: none; }
 
 /* nda-polish-volume-slider-v1 (2026-12-18): 設定の音量スライダーを
    ブラウザ既定の細い灰色から、羊皮紙の溝＋金のつまみに統一。
@@ -10544,7 +10495,6 @@ input[type="range"]::-moz-range-thumb {
 .deck-sortie-panel{display:block!important;visibility:visible!important;opacity:1!important;max-height:none!important}
 .deck-sortie-panel .deck-sortie-row{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;width:100%!important}
 .deck-sortie-panel .party-slot,.deck-sortie-panel .deck-sortie-empty{width:100%!important;aspect-ratio:5/7!important}
-.nda-skill-efficacy-v1{display:grid!important;visibility:visible!important;opacity:1!important}
 
 /* nda-polish-input-nozoom-v1 (2026-12-18): スマホで入力欄をタップした瞬間に
    iOSが画面を勝手にズームして一画面レイアウトが崩れるのを止める。
@@ -13248,3 +13198,6 @@ html[data-nda-fps="30"] .nda-ticket-slot-flash { animation-duration: 1.45s !impo
   .topbar-cp { flex: .72 1 0 !important; }
   .topbar-ticket { flex: 1.08 1 0 !important; }
 }
+
+/* nda-no-efficacy-in-card-detail-v1 (2026-12-19): コレクション・
+   カードのわざ閲覧の効く/効かない表示を完全削除。CSSも残さない。 */

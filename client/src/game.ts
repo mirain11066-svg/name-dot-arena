@@ -10287,31 +10287,9 @@ export function elementMultiplierVs(
   return main * sub;
 }
 
-// Skill efficacy display (player request 2026-12-18): the
-// card detail shows, right at each skill, how well it hits
-// — とても効く / 効く / 効かない / 全く効かない — read
-// from the same BEATS / WEAK_TO tables elementMultiplier
-// fights by. A single weakness is 効く (x1.25) and a dual
-// type weak in both elements is とても効く (x1.56); a
-// single resistance is 効かない (x0.8) and both resisting
-// is 全く効かない (x0.64).
+// nda-no-efficacy-in-card-detail-v1 (2026-12-19): カード詳細の
+// 効く/効かない一覧(skillEfficacyRows)は完全削除。
 export type SkillEfficacyTone = "great" | "good" | "bad" | "none";
-export function skillEfficacyRows(
-  elementId: string,
-): { label: string; tone: SkillEfficacyTone; targets: string[] }[] {
-  const a = normElement(elementId);
-  const strong = BEATS[a] ?? [];
-  const weak = WEAK_TO[a] ?? [];
-  const pairs = (ids: string[]) =>
-    ids.flatMap((x, i) => ids.slice(i + 1).map((y) => `${ELEMENT_NAMES[x] ?? x}＋${ELEMENT_NAMES[y] ?? y}`));
-  const names = (ids: string[]) => ids.map((x) => ELEMENT_NAMES[x] ?? x);
-  return [
-    { label: "とても効く", tone: "great", targets: pairs(strong) },
-    { label: "効く", tone: "good", targets: strong.length ? names(strong) : ["全属性"] },
-    { label: "効かない", tone: "bad", targets: names(weak) },
-    { label: "全く効かない", tone: "none", targets: pairs(weak) },
-  ];
-}
 
 // ロックオン中の敵にそのわざが効くかどうか
 // (player request 2026-12-18): the battle skill buttons
