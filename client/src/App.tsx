@@ -5940,7 +5940,12 @@ export function App() {
     };
   }, []);
   const cards = (cardsQuery.data?.cards ?? []).map((c) =>
-    !c.artUrl && storedArt.has(c.name)
+    // nda-ceruledge-art-v2: 固定絵があるカードには端末保存の
+    // 旧生成絵をartUrlとして被せない (所持ソウブレイズの
+    // 肩顔旧絵がIndexedDBから復活するのを防ぐ)。
+    !c.artUrl &&
+    storedArt.has(c.name) &&
+    !FULL_CARD_ART[(c.appearance as Appearance).species ?? ""]
       ? { ...c, artUrl: storedArt.get(c.name) ?? null }
       : c,
   );

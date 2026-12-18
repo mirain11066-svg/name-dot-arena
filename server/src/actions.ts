@@ -1020,7 +1020,7 @@ kazuma: "kazuma2026-art.webp",
 regilrazzo2026: "regilrazzo2026-art.webp",
 android172026: "android172026-art.webp",
 android17: "android172026-art.webp",
-ceruledge: "ceruledge2026b-art.webp",
+ceruledge: "ceruledge2026c-art.webp",
 greninja: "greninja2026b-art.webp",
 megagreninja: "megagreninja2026b-art.webp",
 delphox: "delphox2026b-art.webp",
@@ -1890,8 +1890,14 @@ async function toCard(ctx: Ctx, row: CardRow) {
     // that blob IS the character's own bundled illustration,
     // mirrored into storage by attachBundledArt, so it is served
     // as the card's artUrl like any other card's picture.
+    // nda-ceruledge-art-v2: ソウブレイズは肩顔なし新絵
+    // (ceruledge2026c) をクライアントのFULL_CARD_ARTで
+    // 常に表示する。所持行の旧artBlobKey (builtin-art/
+    // ceruledge の旧blob含む) をartUrlとして渡すと旧絵が
+    // 残る経路があるため、ここでは渡さない。
     artUrl:
       row.artBlobKey &&
+      fixed.appearance.species !== "ceruledge" &&
       (!isFixed || row.artBlobKey.startsWith(BUNDLED_ART_KEY_PREFIX))
         ? await artKeyUrl(ctx, row.artBlobKey)
         : null,
@@ -2337,7 +2343,13 @@ async function upgradeToFixed(ctx: Ctx, row: CardRow): Promise<CardRow> {
   } catch {
     return row;
   }
+  // nda-ceruledge-art-v2: speciesが同じ (ceruledge) でも
+  // 旧絵blobを持つ所持行は更新対象にし、artBlobKeyを
+  // 消して新絵 (FULL_CARD_ART) に切り替える。
+  const ceruledgeOldArt =
+    gen.appearance.species === "ceruledge" && !!row.artBlobKey;
   const stale =
+    ceruledgeOldArt ||
     row.name !== gen.name ||
     app.species !== gen.appearance.species ||
     row.skill1Desc !== gen.skill1Desc ||
@@ -2383,7 +2395,7 @@ async function upgradeToFixed(ctx: Ctx, row: CardRow): Promise<CardRow> {
       // Species changed (old definition row): drop the old
       // art blob key so the old picture URL cannot shadow
       // the current bundled art (デク 2026-12-18).
-      ...(app.species !== gen.appearance.species
+      ...(app.species !== gen.appearance.species || ceruledgeOldArt
         ? { artBlobKey: null }
         : {}),
     })
@@ -4376,6 +4388,9 @@ export const Actions = {
         // bundled illustration, so it counts as in-sync and is
         // preserved by the update below.
         if (
+          // nda-ceruledge-art-v2: 旧絵blobを持つソウブレイズは
+          // 同期済み扱いにせず、下の更新でartBlobKeyを消す。
+          !(gen.appearance.species === "ceruledge" && row.artBlobKey) &&
           (!row.artBlobKey || row.artBlobKey.startsWith(BUNDLED_ART_KEY_PREFIX)) &&
           row.epithet === gen.epithet &&
           row.classId === gen.classId &&
@@ -4427,9 +4442,11 @@ export const Actions = {
             subElementId: gen.subElementId,
             appearance: JSON.stringify(gen.appearance),
             scene: JSON.stringify(gen.scene),
-            artBlobKey: row.artBlobKey?.startsWith(BUNDLED_ART_KEY_PREFIX)
-              ? row.artBlobKey
-              : null,
+            artBlobKey:
+              gen.appearance.species !== "ceruledge" &&
+              row.artBlobKey?.startsWith(BUNDLED_ART_KEY_PREFIX)
+                ? row.artBlobKey
+                : null,
           })
           .where(eq(schema.cards.id, row.id));
         registered.push(row.name);
@@ -4472,7 +4489,12 @@ export const Actions = {
       // itself, awaited the same way — never a stand-in.
       // A Pokémon-human card whose bundled illustration
       // has been mirrored into storage serves that picture.
-      if (row.artBlobKey?.startsWith(BUNDLED_ART_KEY_PREFIX)) {
+      // nda-ceruledge-art-v2: 旧blobを返さず、下の固定
+      // カード判定でartUrlなし (新絵はFULL_CARD_ART) にする。
+      if (
+        row.artBlobKey?.startsWith(BUNDLED_ART_KEY_PREFIX) &&
+        generateFromName(row.name).appearance.species !== "ceruledge"
+      ) {
         return { artUrl: await ctx.blobs.getUrl(row.artBlobKey), needsDot: false, clientGenerate: false };
       }
       // Fixed characters (ピカチュウなど) ship with built-in full-card

@@ -214,6 +214,10 @@ function insertCard(gen: GeneratedCard): StoredCard {
 // instead of generating a new picture through the free image
 // service; generation is only for names the box cannot cover.
 function withBoxArt(card: StoredCard): StoredCard {
+  // nda-ceruledge-art-v2: 固定絵 (speciesあり) のカードに
+  // 箱絵をartUrlとして被せない。所持ソウブレイズの旧絵が
+  // boxArtId経由で残るのを防ぎ、新絵を表示する。
+  if (card.appearance.species) return card;
   const src = card.boxArtId ? BOX_ART[card.boxArtId]?.src : undefined;
   return src ? { ...card, artUrl: src } : card;
 }

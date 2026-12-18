@@ -7,7 +7,9 @@ import izunaArt from "../assets/izuna-art.webp";
 import kuboyasuArt from "../assets/kuboyasu-art.webp";
 import escavalierArt from "../assets/escavalier-art.webp";
 import spidopsArt from "../assets/spidops-art.webp";
-import ceruledgeArt from "../assets/ceruledge2026b-art.webp";
+// nda-ceruledge-art-v2: 肩の顔を消した絵を新ファイル名で
+// 差し替え (旧2026b URLのキャッシュ/旧blobに負けない)。
+import ceruledgeArt from "../assets/ceruledge2026c-art.webp";
 import belliboltArt from "../assets/bellibolt-art.webp";
 import phinksArt from "../assets/phinks-art.webp";
 import promptoArt from "../assets/prompto-art.webp";

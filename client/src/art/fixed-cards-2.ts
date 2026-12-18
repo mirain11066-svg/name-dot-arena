@@ -11,7 +11,9 @@ import NaclstackArt from "../assets/naclstack-art.webp";
 import GarganaclArt from "../assets/garganacl-art.webp";
 import CharcadetArt from "../assets/charcadet-art.webp";
 import ArmarougeArt from "../assets/armarouge-art.webp";
-import CeruledgeArt from "../assets/ceruledge-art.webp";
+// nda-ceruledge-art-v2: 旧定義側も肩顔なし新絵を指す
+// (マージ順で旧絵が勝っても新絵になる)。
+import CeruledgeArt from "../assets/ceruledge2026c-art.webp";
 import TadbulbArt from "../assets/tadbulb-art.webp";
 import BelliboltArt from "../assets/bellibolt-art.webp";
 import WattrelArt from "../assets/wattrel-art.webp";
