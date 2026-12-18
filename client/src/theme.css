@@ -12360,3 +12360,13 @@ img, canvas, video {
     scroll-behavior: auto !important;
   }
 }
+
+/* nda-polish-target-text-gold-v1 (2026-12-18): 共有リンクの
+   文字指定（#:~:text=）で開くと、該当文字がブラウザ既定の
+   紫青ハイライトで羊皮紙画面から浮いて見えることがある。
+   ハイライトだけ金地・茶文字に揃える。寸法は変えない。
+   末尾固定。 */
+::target-text {
+  background-color: #ffe27a;
+  color: #4a3200;
+}
