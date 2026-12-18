@@ -304,3 +304,63 @@ export const friendGifts = sqliteTable("friend_gifts", {
     .notNull()
     .$defaultFn(() => new Date()),
 });
+
+// ---- マイコレ (nda-mycolle-v1, 2026-12-18) ----
+// Shared tables: a player's showcase collections (max 20,
+// max 3x30 cards each) with a generated background, a name
+// and a visibility (private / friend / public). Card
+// snapshots are stored as JSON so other players can view
+// cards they do not own. Likes / comments / saves
+// (bookmarks) and unlocked treasure-chest backgrounds.
+export const myCollections = sqliteTable("my_collections", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  ownerId: text("owner_id").notNull(),
+  name: text("name").notNull(),
+  bgId: text("bg_id").notNull().default("castle"),
+  visibility: text("visibility", { enum: ["private", "friend", "public"] })
+    .notNull().default("friend"),
+  cardsJson: text("cards_json").notNull().default("[]"),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull().$defaultFn(() => new Date()),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+    .notNull().$defaultFn(() => new Date()),
+});
+
+export const myColleProfile = sqliteTable("my_colle_profile", {
+  userId: text("user_id").primaryKey(),
+  visibility: text("visibility", { enum: ["private", "friend", "public"] })
+    .notNull().default("friend"),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+    .notNull().$defaultFn(() => new Date()),
+});
+
+export const myColleLikes = sqliteTable("my_colle_likes", {
+  collectionId: integer("collection_id").notNull(),
+  userId: text("user_id").notNull(),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull().$defaultFn(() => new Date()),
+});
+
+export const myColleSaves = sqliteTable("my_colle_saves", {
+  collectionId: integer("collection_id").notNull(),
+  userId: text("user_id").notNull(),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull().$defaultFn(() => new Date()),
+});
+
+export const myColleComments = sqliteTable("my_colle_comments", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  collectionId: integer("collection_id").notNull(),
+  userId: text("user_id").notNull(),
+  name: text("name").notNull(),
+  text: text("text").notNull(),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull().$defaultFn(() => new Date()),
+});
+
+export const myColleBgs = sqliteTable("my_colle_bgs", {
+  userId: text("user_id").notNull(),
+  bgId: text("bg_id").notNull(),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull().$defaultFn(() => new Date()),
+});

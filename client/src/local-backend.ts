@@ -94,6 +94,19 @@ interface Store {
   premiumSeals?: number;
   // ローカル保存時の週間ランキングスコア。完全初期化でも残す。
   scoreAttack?: Record<string, { name: string; score: number }>;
+  // マイコレ (nda-mycolle-v1) ローカル保存。
+  myColle?: {
+    visibility: "private" | "friend" | "public";
+    unlockedBgs: string[];
+    nextId: number;
+    collections: {
+      id: number; name: string; bgId: string;
+      visibility: "private" | "friend" | "public";
+      cards: StoredCard[]; updatedAt: number;
+      likes: string[]; saves: string[];
+      comments: { id: number; userId: string; name: string; text: string; createdAt: number }[];
+    }[];
+  };
 }
 
 const KEY = "nda:local-store:v1";
@@ -289,6 +302,59 @@ function missionViewLocal(def: (typeof MISSION_DEFS)[number], s: Store) {
     rewardLabel: def.rewardLabel, done: raw >= def.target,
     claimed, claimable: raw >= def.target && !claimed,
   };
+}
+
+
+// ---- マイコレ (nda-mycolle-v1) ローカル ----
+const MYCOLLE_DEFAULT_BGS_LOCAL = [
+  "castle", "library", "sakura", "aurora", "beach",
+  "autumn", "sunset", "rainbow", "ruins", "sky",
+];
+const MYCOLLE_CHEST_BGS_LOCAL: Record<string, string> = {
+  deepsea: "深海宮殿", volcano: "溶岩火山", prism: "虹プリズム",
+  treasure: "宝物庫", moonforest: "月夜の森", space: "宇宙",
+};
+function myColleLocal(s: Store) {
+  if (!s.myColle) {
+    s.myColle = { visibility: "friend", unlockedBgs: [], nextId: 1, collections: [] };
+  }
+  return s.myColle;
+}
+function myColleLocalUnlocked(s: Store): string[] {
+  return [...MYCOLLE_DEFAULT_BGS_LOCAL, ...myColleLocal(s).unlockedBgs];
+}
+function myColleLocalState() {
+  const s = db();
+  const m = myColleLocal(s);
+  return {
+    mine: m.collections.map((c) => ({
+      id: c.id, ownerId: s.userId,
+      ownerName: s.playerName ?? "プレイヤー",
+      ownerAvatarId: s.avatarId,
+      name: c.name, bgId: c.bgId, visibility: c.visibility,
+      cards: c.cards,
+      likeCount: c.likes.length, commentCount: c.comments.length,
+      saveCount: c.saves.length,
+      liked: c.likes.includes(s.userId),
+      saved: c.saves.includes(s.userId),
+      mine: true, updatedAt: c.updatedAt,
+    })),
+    unlockedBgs: myColleLocalUnlocked(s),
+    profileVisibility: m.visibility,
+    myName: s.playerName ?? "プレイヤー",
+    myAvatarId: s.avatarId,
+    maxCollections: 20, maxCards: 90,
+  };
+}
+function rollMyColleChestLocal(): { bgId: string; bgName: string } | null {
+  const s = db();
+  const m = myColleLocal(s);
+  const locked = Object.keys(MYCOLLE_CHEST_BGS_LOCAL)
+    .filter((id) => !m.unlockedBgs.includes(id));
+  if (locked.length === 0 || Math.random() >= 0.2) return null;
+  const bgId = locked[Math.floor(Math.random() * locked.length)]!;
+  m.unlockedBgs.push(bgId);
+  return { bgId, bgName: MYCOLLE_CHEST_BGS_LOCAL[bgId]! };
 }
 
 export const localActions: Record<string, (args: any) => Promise<any>> = {
@@ -676,8 +742,9 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
         losses: s.rankLosses, streak: s.rankStreak,
       };
     }
+    const chestBg = args.won ? rollMyColleChestLocal() : null;
     save();
-    return { cards, coins: s.coins, coinsGained, rank };
+    return { cards, coins: s.coins, coinsGained, chestBg, rank };
   },
 
   async resetAllData() {
@@ -823,6 +890,97 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     }
     save();
     return { rewardLabel: def.rewardLabel, ticketsGained: def.tickets, cpGained, card, alreadyOwned };
+  },
+
+
+  // ---- マイコレ (nda-mycolle-v1) ローカル保存版 ----
+  // サーバー未接続時は自分のマイコレだけ端末に保存する。
+  // みんなのマイコレはサーバー接続時のみ。
+  async getMyColle() {
+    return myColleLocalState();
+  },
+  async saveMyColle(args) {
+    const s = db();
+    const m = myColleLocal(s);
+    if (!myColleLocalUnlocked(s).includes(args.bgId)) {
+      throw new Error("その背景はまだ手に入っていないよ");
+    }
+    const ids = [...new Set(args.cardIds as number[])].slice(0, 90);
+    const snapshots = ids.map((id) => {
+      const card = s.cards.find((c) => c.id === id);
+      if (!card) throw new Error("カードが見つかりません");
+      return { ...card };
+    });
+    const visibility = args.visibility ?? m.visibility;
+    if (args.id) {
+      const row = m.collections.find((c) => c.id === args.id);
+      if (!row) throw new Error("マイコレが見つかりません");
+      row.name = args.name; row.bgId = args.bgId;
+      row.visibility = visibility; row.cards = snapshots;
+      row.updatedAt = Date.now();
+    } else {
+      if (m.collections.length >= 20) throw new Error("マイコレは最大20個までだよ");
+      m.collections.push({
+        id: m.nextId++, name: args.name, bgId: args.bgId,
+        visibility, cards: snapshots, updatedAt: Date.now(),
+        likes: [], saves: [], comments: [],
+      });
+    }
+    save();
+    return myColleLocalState();
+  },
+  async deleteMyColle(args) {
+    const s = db();
+    const m = myColleLocal(s);
+    m.collections = m.collections.filter((c) => c.id !== args.id);
+    save();
+    return myColleLocalState();
+  },
+  async setMyColleVisibility(args) {
+    const s = db();
+    const m = myColleLocal(s);
+    m.visibility = args.visibility;
+    for (const c of m.collections) c.visibility = args.visibility;
+    save();
+    return myColleLocalState();
+  },
+  async listPublicMyColle() {
+    return { collections: [] };
+  },
+  async toggleMyColleLike(args) {
+    const s = db();
+    const row = myColleLocal(s).collections.find((c) => c.id === args.id);
+    if (!row) throw new Error("マイコレが見つかりません");
+    const i = row.likes.indexOf(s.userId);
+    if (i >= 0) row.likes.splice(i, 1); else row.likes.push(s.userId);
+    save();
+    return { liked: i < 0, likeCount: row.likes.length };
+  },
+  async toggleMyColleSave(args) {
+    const s = db();
+    const row = myColleLocal(s).collections.find((c) => c.id === args.id);
+    if (!row) throw new Error("マイコレが見つかりません");
+    const i = row.saves.indexOf(s.userId);
+    if (i >= 0) row.saves.splice(i, 1); else row.saves.push(s.userId);
+    save();
+    return { saved: i < 0, saveCount: row.saves.length };
+  },
+  async listMyColleComments(args) {
+    const row = myColleLocal(db()).collections.find((c) => c.id === args.id);
+    if (!row) throw new Error("マイコレが見つかりません");
+    return { comments: [...row.comments].reverse().slice(0, 100) };
+  },
+  async addMyColleComment(args) {
+    const s = db();
+    const row = myColleLocal(s).collections.find((c) => c.id === args.id);
+    if (!row) throw new Error("マイコレが見つかりません");
+    row.comments.push({
+      id: row.comments.length + 1, userId: s.userId,
+      name: s.playerName ?? "プレイヤー",
+      text: String(args.text).slice(0, 120), createdAt: Date.now(),
+    });
+    save();
+    return { commentCount: row.comments.length };
   },
 
   async dataStats() {

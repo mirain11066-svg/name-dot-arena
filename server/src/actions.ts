@@ -3331,6 +3331,179 @@ const friendStateSchema = z.object({
   giftInbox: z.number(),
 });
 
+
+// ---- マイコレ (nda-mycolle-v1, 2026-12-18) ----
+// カード内タブ「マイコレ」: 好きなカードを3×30=90枚まで
+// 並べるマイコレクションを最大20個。背景はデフォルト10種、
+// バトル勝利報酬の宝箱から確率で新しい背景が手に入る。
+// 左上のマイプロフィールから公開設定（非公開/フレンド/
+// みんな）。「みんなのマイコレ」で公開・フレンドのものを
+// 閲覧でき、いいね・コメント・保存ができる。
+export const MYCOLLE_DEFAULT_BGS = [
+  "castle", "library", "sakura", "aurora", "beach",
+  "autumn", "sunset", "rainbow", "ruins", "sky",
+] as const;
+export const MYCOLLE_CHEST_BGS = [
+  "deepsea", "volcano", "prism", "treasure", "moonforest", "space",
+] as const;
+export const MYCOLLE_BG_NAMES: Record<string, string> = {
+  castle: "城下町", library: "王宮図書館", sakura: "桜庭園",
+  aurora: "オーロラ雪山", beach: "南国の海", autumn: "紅葉の森",
+  sunset: "夕焼け草原", rainbow: "虹の花畑", ruins: "古代遺跡",
+  sky: "天空城", deepsea: "深海宮殿", volcano: "溶岩火山",
+  prism: "虹プリズム", treasure: "宝物庫", moonforest: "月夜の森",
+  space: "宇宙",
+};
+const MYCOLLE_MAX_COLLECTIONS = 20;
+const MYCOLLE_MAX_CARDS = 90; // 3 × 30
+const MYCOLLE_CHEST_CHANCE = 0.2;
+
+const myColleVisibilitySchema = z.enum(["private", "friend", "public"]);
+type MyColleVisibility = z.infer<typeof myColleVisibilitySchema>;
+
+const myColleCardSchema = fighterSchema.extend({
+  id: z.number(),
+  premium: z.boolean().optional(),
+});
+const myColleViewSchema = z.object({
+  id: z.number(),
+  ownerId: z.string(),
+  ownerName: z.string(),
+  ownerAvatarId: z.string().nullable(),
+  name: z.string(),
+  bgId: z.string(),
+  visibility: myColleVisibilitySchema,
+  cards: z.array(myColleCardSchema),
+  likeCount: z.number(),
+  commentCount: z.number(),
+  saveCount: z.number(),
+  liked: z.boolean(),
+  saved: z.boolean(),
+  mine: z.boolean(),
+  updatedAt: z.number(),
+});
+const myColleStateSchema = z.object({
+  mine: z.array(myColleViewSchema),
+  unlockedBgs: z.array(z.string()),
+  profileVisibility: myColleVisibilitySchema,
+  myName: z.string(),
+  myAvatarId: z.string().nullable(),
+  myId: z.string(),
+});
+
+async function myColleUnlocked(ctx: Ctx, userId: string): Promise<string[]> {
+  const db = ctx.db<typeof schema>();
+  const rows = await db.select().from(schema.myColleBgs)
+    .where(eq(schema.myColleBgs.userId, userId));
+  return [...MYCOLLE_DEFAULT_BGS, ...rows.map((r) => r.bgId)];
+}
+
+async function myColleProfileVisibility(ctx: Ctx, userId: string): Promise<MyColleVisibility> {
+  const db = ctx.db<typeof schema>();
+  const rows = await db.select().from(schema.myColleProfile)
+    .where(eq(schema.myColleProfile.userId, userId)).limit(1);
+  return (rows[0]?.visibility ?? "friend") as MyColleVisibility;
+}
+
+async function myColleFriendIds(ctx: Ctx, me: string): Promise<Set<string>> {
+  const db = ctx.db<typeof schema>();
+  const rows = await db.select().from(schema.friendships);
+  const out = new Set<string>();
+  for (const r of rows) {
+    if (r.status !== "accepted") continue;
+    if (r.fromId === me) out.add(r.toId);
+    if (r.toId === me) out.add(r.fromId);
+  }
+  return out;
+}
+
+type MyColleRow = typeof schema.myCollections.$inferSelect;
+
+async function myColleViews(ctx: Ctx, me: string, rows: MyColleRow[]) {
+  const db = ctx.db<typeof schema>();
+  const [likes, saves, comments, players] = await Promise.all([
+    db.select().from(schema.myColleLikes),
+    db.select().from(schema.myColleSaves),
+    db.select().from(schema.myColleComments),
+    db.select().from(schema.friendPlayers),
+  ]);
+  const byId = new Map(players.map((p) => [p.userId, p]));
+  return rows.map((row) => {
+    let cards: unknown[] = [];
+    try {
+      const parsed = JSON.parse(row.cardsJson) as unknown;
+      if (Array.isArray(parsed)) cards = parsed;
+    } catch { cards = []; }
+    return {
+      id: row.id,
+      ownerId: row.ownerId,
+      ownerName: byId.get(row.ownerId)?.name ?? "プレイヤー",
+      ownerAvatarId: byId.get(row.ownerId)?.avatarId ?? null,
+      name: row.name,
+      bgId: row.bgId,
+      visibility: row.visibility as MyColleVisibility,
+      cards: cards as z.infer<typeof myColleCardSchema>[],
+      likeCount: likes.filter((l) => l.collectionId === row.id).length,
+      commentCount: comments.filter((c) => c.collectionId === row.id).length,
+      saveCount: saves.filter((s) => s.collectionId === row.id).length,
+      liked: likes.some((l) => l.collectionId === row.id && l.userId === me),
+      saved: saves.some((s) => s.collectionId === row.id && s.userId === me),
+      mine: row.ownerId === me,
+      updatedAt: row.updatedAt?.getTime() ?? 0,
+    };
+  });
+}
+
+async function myColleState(ctx: Ctx) {
+  const prof = await registerFriendPlayer(ctx);
+  const me = prof.userId!;
+  const db = ctx.db<typeof schema>();
+  const rows = await db.select().from(schema.myCollections)
+    .where(eq(schema.myCollections.ownerId, me));
+  rows.sort((a, b) => a.id - b.id);
+  return {
+    mine: await myColleViews(ctx, me, rows),
+    unlockedBgs: await myColleUnlocked(ctx, me),
+    profileVisibility: await myColleProfileVisibility(ctx, me),
+    myName: prof.playerName ?? "プレイヤー",
+    myAvatarId: prof.avatarId,
+    myId: me,
+  };
+}
+
+// Can `me` see this collection? Own always; public anyone;
+// friend only accepted friends.
+async function myColleVisible(ctx: Ctx, me: string, row: MyColleRow): Promise<boolean> {
+  if (row.ownerId === me || row.visibility === "public") return true;
+  if (row.visibility !== "friend") return false;
+  return (await myColleFriendIds(ctx, me)).has(row.ownerId);
+}
+
+async function myColleRowOrThrow(ctx: Ctx, me: string, id: number): Promise<MyColleRow> {
+  const db = ctx.db<typeof schema>();
+  const rows = await db.select().from(schema.myCollections)
+    .where(eq(schema.myCollections.id, id)).limit(1);
+  const row = rows[0];
+  if (!row || !(await myColleVisible(ctx, me, row))) {
+    throw new Error("このマイコレは見られないよ");
+  }
+  return row;
+}
+
+// Victory treasure chest: 20% chance of a new background.
+async function rollMyColleChest(ctx: Ctx): Promise<{ bgId: string; bgName: string } | null> {
+  const prof = await ensureProfile(ctx);
+  const me = prof.userId!;
+  const unlocked = new Set(await myColleUnlocked(ctx, me));
+  const locked = MYCOLLE_CHEST_BGS.filter((b) => !unlocked.has(b));
+  if (locked.length === 0 || Math.random() >= MYCOLLE_CHEST_CHANCE) return null;
+  const bgId = locked[Math.floor(Math.random() * locked.length)]!;
+  const db = ctx.db<typeof schema>();
+  await db.insert(schema.myColleBgs).values({ userId: me, bgId })
+    .onConflictDoNothing();
+  return { bgId, bgName: MYCOLLE_BG_NAMES[bgId] ?? bgId };
+}
+
 export const Actions = {
   ...onlineActions,
   getProfile: defineAction({
@@ -3355,6 +3528,265 @@ export const Actions = {
     request: z.object({}),
     response: friendStateSchema,
     async handler(ctx) { return friendState(ctx); },
+  }),
+
+  // ---- マイコレ (nda-mycolle-v1) ----
+  getMyColle: defineAction({
+    description: "自分のマイコレ一覧（最大20個・各3×30枚）、解放済み背景、マイプロフィールの公開設定。",
+    request: z.object({}),
+    response: myColleStateSchema,
+    async handler(ctx) { return myColleState(ctx); },
+  }),
+
+  saveMyColle: defineAction({
+    description: "マイコレを作成/更新する（名前・背景・カード最大90枚・公開設定）。",
+    request: z.object({
+      id: z.number().int().positive().nullable().optional(),
+      name: z.string().trim().min(1).max(24),
+      bgId: z.string().min(1).max(24),
+      visibility: myColleVisibilitySchema.optional(),
+      cardIds: z.array(z.number().int().positive()).max(MYCOLLE_MAX_CARDS),
+    }),
+    response: myColleStateSchema,
+    async handler(ctx, args) {
+      const prof = await registerFriendPlayer(ctx);
+      const me = prof.userId!;
+      const db = ctx.db<typeof schema>();
+      const unlocked = await myColleUnlocked(ctx, me);
+      if (!unlocked.includes(args.bgId)) throw new Error("その背景はまだ手に入っていないよ");
+      const ids = [...new Set(args.cardIds)].slice(0, MYCOLLE_MAX_CARDS);
+      const snapshots = [];
+      for (const id of ids) {
+        const rows = await db.select().from(schema.cards)
+          .where(eq(schema.cards.id, id)).limit(1);
+        if (!rows[0]) throw new Error("カードが見つかりません");
+        const card = await toCard(ctx, rows[0]);
+        snapshots.push({
+          id: card.id, name: card.name, epithet: card.epithet,
+          classId: card.classId, elementId: card.elementId,
+          rarity: card.rarity, hp: card.hp, atk: card.atk,
+          def: card.def, spd: card.spd,
+          skill1Name: card.skill1Name, skill1Power: card.skill1Power,
+          skill1Desc: card.skill1Desc, skill1Element: card.skill1Element,
+          skill2Name: card.skill2Name, skill2Power: card.skill2Power,
+          skill2Desc: card.skill2Desc, skill2Element: card.skill2Element,
+          abilityName: card.abilityName, abilityDesc: card.abilityDesc,
+          subElementId: card.subElementId, appearance: card.appearance,
+          scene: card.scene, artUrl: card.artUrl ?? null,
+          premium: card.premium,
+        });
+      }
+      const visibility = args.visibility
+        ?? await myColleProfileVisibility(ctx, me);
+      if (args.id) {
+        const rows = await db.select().from(schema.myCollections)
+          .where(eq(schema.myCollections.id, args.id)).limit(1);
+        if (!rows[0] || rows[0].ownerId !== me) throw new Error("マイコレが見つかりません");
+        await db.update(schema.myCollections).set({
+          name: args.name, bgId: args.bgId, visibility,
+          cardsJson: JSON.stringify(snapshots), updatedAt: new Date(),
+        }).where(eq(schema.myCollections.id, args.id));
+      } else {
+        const mine = await db.select().from(schema.myCollections)
+          .where(eq(schema.myCollections.ownerId, me));
+        if (mine.length >= MYCOLLE_MAX_COLLECTIONS) {
+          throw new Error(`マイコレは最大${MYCOLLE_MAX_COLLECTIONS}個までだよ`);
+        }
+        await db.insert(schema.myCollections).values({
+          ownerId: me, name: args.name, bgId: args.bgId, visibility,
+          cardsJson: JSON.stringify(snapshots),
+        });
+      }
+      return myColleState(ctx);
+    },
+  }),
+
+  deleteMyColle: defineAction({
+    description: "自分のマイコレを削除する（いいね・コメント・保存も消える）。",
+    request: z.object({ id: z.number().int().positive() }),
+    response: myColleStateSchema,
+    async handler(ctx, args) {
+      const prof = await registerFriendPlayer(ctx);
+      const me = prof.userId!;
+      const db = ctx.db<typeof schema>();
+      const rows = await db.select().from(schema.myCollections)
+        .where(eq(schema.myCollections.id, args.id)).limit(1);
+      if (!rows[0] || rows[0].ownerId !== me) throw new Error("マイコレが見つかりません");
+      await db.delete(schema.myColleLikes)
+        .where(eq(schema.myColleLikes.collectionId, args.id));
+      await db.delete(schema.myColleSaves)
+        .where(eq(schema.myColleSaves.collectionId, args.id));
+      await db.delete(schema.myColleComments)
+        .where(eq(schema.myColleComments.collectionId, args.id));
+      await db.delete(schema.myCollections)
+        .where(eq(schema.myCollections.id, args.id));
+      return myColleState(ctx);
+    },
+  }),
+
+  setMyColleVisibility: defineAction({
+    description: "マイプロフィールの公開設定（非公開/フレンド/みんな）を変え、自分のマイコレ全部に反映する。",
+    request: z.object({ visibility: myColleVisibilitySchema }),
+    response: myColleStateSchema,
+    async handler(ctx, args) {
+      const prof = await registerFriendPlayer(ctx);
+      const me = prof.userId!;
+      const db = ctx.db<typeof schema>();
+      const existing = await db.select().from(schema.myColleProfile)
+        .where(eq(schema.myColleProfile.userId, me)).limit(1);
+      if (existing[0]) {
+        await db.update(schema.myColleProfile)
+          .set({ visibility: args.visibility, updatedAt: new Date() })
+          .where(eq(schema.myColleProfile.userId, me));
+      } else {
+        await db.insert(schema.myColleProfile)
+          .values({ userId: me, visibility: args.visibility });
+      }
+      await db.update(schema.myCollections)
+        .set({ visibility: args.visibility, updatedAt: new Date() })
+        .where(eq(schema.myCollections.ownerId, me));
+      return myColleState(ctx);
+    },
+  }),
+
+  listPublicMyColle: defineAction({
+    description: "みんなのマイコレ: 公開中とフレンド公開（フレンドのみ）のマイコレを新しい順に。scopeで絞り込み（all/public/friend/saved）。",
+    request: z.object({
+      scope: z.enum(["all", "public", "friend", "saved"]).optional(),
+    }),
+    response: z.object({ collections: z.array(myColleViewSchema) }),
+    async handler(ctx, args) {
+      const prof = await registerFriendPlayer(ctx);
+      const me = prof.userId!;
+      const db = ctx.db<typeof schema>();
+      const [rows, friendIds, saves] = await Promise.all([
+        db.select().from(schema.myCollections),
+        myColleFriendIds(ctx, me),
+        db.select().from(schema.myColleSaves)
+          .where(eq(schema.myColleSaves.userId, me)),
+      ]);
+      const savedIds = new Set(saves.map((s) => s.collectionId));
+      const scope = args.scope ?? "all";
+      const visible = rows.filter((row) => {
+        if (scope === "saved") return savedIds.has(row.id);
+        if (row.ownerId === me) return false;
+        if (scope === "public") return row.visibility === "public";
+        if (scope === "friend") {
+          return row.visibility === "friend" && friendIds.has(row.ownerId);
+        }
+        return row.visibility === "public"
+          || (row.visibility === "friend" && friendIds.has(row.ownerId));
+      });
+      visible.sort((a, b) =>
+        (b.updatedAt?.getTime() ?? 0) - (a.updatedAt?.getTime() ?? 0));
+      return { collections: await myColleViews(ctx, me, visible.slice(0, 60)) };
+    },
+  }),
+
+  toggleMyColleLike: defineAction({
+    description: "マイコレにいいね/いいね解除する。",
+    request: z.object({ id: z.number().int().positive() }),
+    response: z.object({ liked: z.boolean(), likeCount: z.number() }),
+    async handler(ctx, args) {
+      const prof = await registerFriendPlayer(ctx);
+      const me = prof.userId!;
+      await myColleRowOrThrow(ctx, me, args.id);
+      const db = ctx.db<typeof schema>();
+      const existing = await db.select().from(schema.myColleLikes)
+        .where(and(
+          eq(schema.myColleLikes.collectionId, args.id),
+          eq(schema.myColleLikes.userId, me),
+        )).limit(1);
+      if (existing[0]) {
+        await db.delete(schema.myColleLikes).where(and(
+          eq(schema.myColleLikes.collectionId, args.id),
+          eq(schema.myColleLikes.userId, me),
+        ));
+      } else {
+        await db.insert(schema.myColleLikes)
+          .values({ collectionId: args.id, userId: me });
+      }
+      const all = await db.select().from(schema.myColleLikes)
+        .where(eq(schema.myColleLikes.collectionId, args.id));
+      return { liked: !existing[0], likeCount: all.length };
+    },
+  }),
+
+  toggleMyColleSave: defineAction({
+    description: "マイコレを保存（ブックマーク）/保存解除する。",
+    request: z.object({ id: z.number().int().positive() }),
+    response: z.object({ saved: z.boolean(), saveCount: z.number() }),
+    async handler(ctx, args) {
+      const prof = await registerFriendPlayer(ctx);
+      const me = prof.userId!;
+      await myColleRowOrThrow(ctx, me, args.id);
+      const db = ctx.db<typeof schema>();
+      const existing = await db.select().from(schema.myColleSaves)
+        .where(and(
+          eq(schema.myColleSaves.collectionId, args.id),
+          eq(schema.myColleSaves.userId, me),
+        )).limit(1);
+      if (existing[0]) {
+        await db.delete(schema.myColleSaves).where(and(
+          eq(schema.myColleSaves.collectionId, args.id),
+          eq(schema.myColleSaves.userId, me),
+        ));
+      } else {
+        await db.insert(schema.myColleSaves)
+          .values({ collectionId: args.id, userId: me });
+      }
+      const all = await db.select().from(schema.myColleSaves)
+        .where(eq(schema.myColleSaves.collectionId, args.id));
+      return { saved: !existing[0], saveCount: all.length };
+    },
+  }),
+
+  listMyColleComments: defineAction({
+    description: "マイコレのコメント一覧（新しい順・最大100件）。",
+    request: z.object({ id: z.number().int().positive() }),
+    response: z.object({
+      comments: z.array(z.object({
+        id: z.number(), userId: z.string(), name: z.string(),
+        text: z.string(), createdAt: z.number(),
+      })),
+    }),
+    async handler(ctx, args) {
+      const prof = await registerFriendPlayer(ctx);
+      await myColleRowOrThrow(ctx, prof.userId!, args.id);
+      const db = ctx.db<typeof schema>();
+      const rows = await db.select().from(schema.myColleComments)
+        .where(eq(schema.myColleComments.collectionId, args.id));
+      rows.sort((a, b) =>
+        (b.createdAt?.getTime() ?? 0) - (a.createdAt?.getTime() ?? 0));
+      return {
+        comments: rows.slice(0, 100).map((r) => ({
+          id: r.id, userId: r.userId, name: r.name, text: r.text,
+          createdAt: r.createdAt?.getTime() ?? 0,
+        })),
+      };
+    },
+  }),
+
+  addMyColleComment: defineAction({
+    description: "マイコレにコメントする（最大120文字）。",
+    request: z.object({
+      id: z.number().int().positive(),
+      text: z.string().trim().min(1).max(120),
+    }),
+    response: z.object({ commentCount: z.number() }),
+    async handler(ctx, args) {
+      const prof = await registerFriendPlayer(ctx);
+      const me = prof.userId!;
+      await myColleRowOrThrow(ctx, me, args.id);
+      const db = ctx.db<typeof schema>();
+      await db.insert(schema.myColleComments).values({
+        collectionId: args.id, userId: me,
+        name: prof.playerName ?? "プレイヤー", text: args.text,
+      });
+      const all = await db.select().from(schema.myColleComments)
+        .where(eq(schema.myColleComments.collectionId, args.id));
+      return { commentCount: all.length };
+    },
   }),
 
   searchFriend: defineAction({
@@ -4724,6 +5156,9 @@ export const Actions = {
       coins: z.number(),
       coinsGained: z.number(),
       // Present only for ランクマッチ results.
+      // 勝利報酬の宝箱 (nda-mycolle-v1): 確率で新しい
+      // マイコレ背景が手に入る。
+      chestBg: z.object({ bgId: z.string(), bgName: z.string() }).nullable(),
       rank: z
         .object({
           rateBefore: z.number(),
@@ -4817,11 +5252,13 @@ export const Actions = {
       if (args.won) {
         await db.insert(schema.questClaims).values({ questKey: `${missionCountPrefix("winsToday")}${stamp}` }).onConflictDoNothing();
       }
+      const chestBg = args.won ? await rollMyColleChest(ctx) : null;
       ctx.invalidateQueries();
       return {
         cards: updatedCards,
         coins: updated[0]?.coins ?? prof.coins + coinsGained,
         coinsGained,
+        chestBg,
         rank,
       };
     },
@@ -5150,6 +5587,29 @@ export const Actions = {
       );
       await db.delete(schema.friendPlayers)
         .where(eq(schema.friendPlayers.userId, oldUserId));
+      // マイコレも完全消去 (nda-mycolle-v1)。
+      const myColleRows = await db.select().from(schema.myCollections)
+        .where(eq(schema.myCollections.ownerId, oldUserId));
+      for (const row of myColleRows) {
+        await db.delete(schema.myColleLikes)
+          .where(eq(schema.myColleLikes.collectionId, row.id));
+        await db.delete(schema.myColleSaves)
+          .where(eq(schema.myColleSaves.collectionId, row.id));
+        await db.delete(schema.myColleComments)
+          .where(eq(schema.myColleComments.collectionId, row.id));
+      }
+      await db.delete(schema.myCollections)
+        .where(eq(schema.myCollections.ownerId, oldUserId));
+      await db.delete(schema.myColleLikes)
+        .where(eq(schema.myColleLikes.userId, oldUserId));
+      await db.delete(schema.myColleSaves)
+        .where(eq(schema.myColleSaves.userId, oldUserId));
+      await db.delete(schema.myColleComments)
+        .where(eq(schema.myColleComments.userId, oldUserId));
+      await db.delete(schema.myColleBgs)
+        .where(eq(schema.myColleBgs.userId, oldUserId));
+      await db.delete(schema.myColleProfile)
+        .where(eq(schema.myColleProfile.userId, oldUserId));
       if (args.onlineToken) {
         const digest = await globalThis.crypto.subtle.digest(
           "SHA-256",

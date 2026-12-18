@@ -18,6 +18,7 @@ loadAllStoredArt,
 import { OtherView } from "./other";
 import { MissionsView } from "./missions";
 import { FriendsView } from "./friends";
+import { MyColleView } from "./mycolle"; // nda-mycolle-v1
 import { InstallGuide, shouldShowInstallGuide } from "./install-guide";
 import {
 TutorialOverlay,
@@ -2607,7 +2608,7 @@ function CardFilterBar({
   );
 }
 
-type AlbumTab = "monster" | "item" | "sp";
+type AlbumTab = "monster" | "item" | "sp" | "mycolle"; // nda-mycolle-v1
 
 // ---- Collection joy helpers ----------------------------------
 // Favourites live on this device only (localStorage): a ★ the
@@ -2999,7 +3000,7 @@ function CollectionView({
 
   if (cards.length === 0) {
     return (
-      <div className="mx-auto w-full max-w-md px-4 py-14 text-center">
+      <div className="mx-auto w-full max-w-4xl px-4 py-8 text-center">
         <p className="font-dot text-[20px] text-[#5a3d05]" style={{ textShadow: "0 1.5px 0 #fff" }}>コレクションはまだ空っぽ</p>
         <p className="mt-2 text-[14px] font-bold leading-relaxed text-[#6b4d12]">
           名前を呼んでガチャすると、その名前のカードがここに集まっていく。
@@ -3020,6 +3021,9 @@ function CollectionView({
             <span aria-hidden="true" className="dot-summon-spark dot-summon-spark--gold" />
           </button>
         )}
+        <div className="-mx-4 mt-8 text-left">
+          <MyColleView cards={cards} />
+        </div>
       </div>
     );
   }
@@ -3031,6 +3035,7 @@ function CollectionView({
         ? cards.filter((c) => c.classId === "item")
         : cards.filter((c) => c.rarity !== "legend" && c.rarity !== "splr" && c.classId !== "item");
   const tabCounts: Record<AlbumTab, number> = {
+    mycolle: 0,
     monster: cards.filter((c) => c.rarity !== "legend" && c.rarity !== "splr" && c.classId !== "item").length,
     item: cards.filter((c) => c.classId === "item").length,
     sp: cards.filter((c) => c.rarity === "legend" || c.rarity === "splr").length,
@@ -3065,6 +3070,7 @@ function CollectionView({
     { id: "monster", label: "モンスター" },
     { id: "item", label: "アイテム" },
     { id: "sp", label: "UR・LR" },
+    { id: "mycolle", label: "マイコレ" },
   ];
 
   // Detail browsing: 前のカード / 次のカード walks the list
@@ -3326,7 +3332,7 @@ function CollectionView({
             }}
           >
             {t.label}
-            <span
+            {t.id !== "mycolle" && (<span
               className="ml-1.5 rounded-full px-1.5 py-0.5 align-middle font-dot text-[11px]"
               style={{
                 background: albumTab === t.id ? "rgba(42,28,0,0.22)" : "rgba(232,195,58,0.20)",
@@ -3334,11 +3340,16 @@ function CollectionView({
               }}
             >
               {tabCounts[t.id]}
-            </span>
+            </span>)}
           </button>
         ))}
       </div>
 
+      {albumTab === "mycolle" ? (
+        <div className="-mx-4 mt-2">
+          <MyColleView cards={cards} onOpenCard={(id) => setDetailId(id)} />
+        </div>
+      ) : (<>
       {/* open book */}
       <div
         className="relative rounded-b-2xl rounded-tr-2xl p-2"
@@ -3581,6 +3592,7 @@ function CollectionView({
           </button>
         </div>
       </div>
+      </>)}
 
       {saveJob && detail && (
         <div

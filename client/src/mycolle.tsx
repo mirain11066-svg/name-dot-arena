@@ -1,0 +1,584 @@
+// マイコレ (nda-mycolle-v1, 2026-12-18)
+// カード内タブ「マイコレ」: 好きなカードを3×30=90枚まで
+// 並べるマイコレクションを最大20個。背景は生成ドット絵
+// デフォルト10種＋勝利宝箱で増える6種。左上の
+// マイプロフィールから公開設定（非公開/フレンド/みんな）。
+// 「みんなのマイコレ」で公開・フレンドのものを閲覧し、
+// いいね・コメント・保存ができる。
+
+import { useMemo, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { api, type ApiResponse } from "./api";
+import { CardTile } from "./card";
+import { avatarById } from "./avatars";
+import type { Card, Fighter } from "./game";
+
+import bgCastle from "./assets/mycolle-bg-castle.webp";
+import bgLibrary from "./assets/mycolle-bg-library.webp";
+import bgSakura from "./assets/mycolle-bg-sakura.webp";
+import bgAurora from "./assets/mycolle-bg-aurora.webp";
+import bgBeach from "./assets/mycolle-bg-beach.webp";
+import bgAutumn from "./assets/mycolle-bg-autumn.webp";
+import bgSunset from "./assets/mycolle-bg-sunset.webp";
+import bgRainbow from "./assets/mycolle-bg-rainbow.webp";
+import bgRuins from "./assets/mycolle-bg-ruins.webp";
+import bgSky from "./assets/mycolle-bg-sky.webp";
+import bgDeepsea from "./assets/mycolle-bg-deepsea.webp";
+import bgVolcano from "./assets/mycolle-bg-volcano.webp";
+import bgPrism from "./assets/mycolle-bg-prism.webp";
+import bgTreasure from "./assets/mycolle-bg-treasure.webp";
+import bgMoonforest from "./assets/mycolle-bg-moonforest.webp";
+import bgSpace from "./assets/mycolle-bg-space.webp";
+
+export const MYCOLLE_BGS: { id: string; name: string; src: string; chest?: boolean }[] = [
+  { id: "castle", name: "城下町", src: bgCastle },
+  { id: "library", name: "王宮図書館", src: bgLibrary },
+  { id: "sakura", name: "桜庭園", src: bgSakura },
+  { id: "aurora", name: "オーロラ雪山", src: bgAurora },
+  { id: "beach", name: "南国の海", src: bgBeach },
+  { id: "autumn", name: "紅葉の森", src: bgAutumn },
+  { id: "sunset", name: "夕焼け草原", src: bgSunset },
+  { id: "rainbow", name: "虹の花畑", src: bgRainbow },
+  { id: "ruins", name: "古代遺跡", src: bgRuins },
+  { id: "sky", name: "天空城", src: bgSky },
+  { id: "deepsea", name: "深海宮殿", src: bgDeepsea, chest: true },
+  { id: "volcano", name: "溶岩火山", src: bgVolcano, chest: true },
+  { id: "prism", name: "虹プリズム", src: bgPrism, chest: true },
+  { id: "treasure", name: "宝物庫", src: bgTreasure, chest: true },
+  { id: "moonforest", name: "月夜の森", src: bgMoonforest, chest: true },
+  { id: "space", name: "宇宙", src: bgSpace, chest: true },
+];
+const bgSrc = (id: string) =>
+  MYCOLLE_BGS.find((b) => b.id === id)?.src ?? bgCastle;
+const bgName = (id: string) =>
+  MYCOLLE_BGS.find((b) => b.id === id)?.name ?? id;
+
+type Visibility = "private" | "friend" | "public";
+const VIS_LABEL: Record<Visibility, string> = {
+  private: "非公開",
+  friend: "フレンド公開",
+  public: "みんなに公開",
+};
+type Colle = ApiResponse<typeof api, "getMyColle">["mine"][number];
+
+const goldBtn =
+  "font-dot min-h-[38px] rounded-full px-4 text-[13px] font-black text-[#2a1c00] active:translate-y-[1px] disabled:opacity-50";
+const goldStyle = {
+  background: "linear-gradient(180deg,#ffe27a,#e8b81e)",
+  border: "2px solid #a87b14",
+  boxShadow: "0 3px 0 #6e4f08, inset 0 1px 0 #fff",
+} as const;
+const paleBtn =
+  "font-dot min-h-[38px] rounded-full px-4 text-[13px] font-bold text-[#5a3d05] active:translate-y-[1px] disabled:opacity-50";
+const paleStyle = {
+  background: "linear-gradient(180deg,#fffdf4,#f3e5bd)",
+  border: "2px solid #b98d2f",
+  boxShadow: "0 2px 0 rgba(110,79,8,0.7), inset 0 1px 0 #fff",
+} as const;
+
+function ColleBoard({
+  colle,
+  onCard,
+}: {
+  colle: Colle;
+  onCard?: (id: number) => void;
+}) {
+  return (
+    <div
+      className="relative overflow-hidden rounded-2xl p-2.5"
+      style={{
+        backgroundImage: `linear-gradient(rgba(20,14,4,0.18),rgba(20,14,4,0.30)), url(${bgSrc(colle.bgId)})`,
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        border: "3px solid #a87b14",
+        boxShadow: "0 6px 0 rgba(110,79,8,0.85), 0 18px 34px rgba(0,0,0,0.45), inset 0 0 0 2px rgba(255,240,190,0.65)",
+      }}
+    >
+      <div className="mb-2 flex items-center gap-2">
+        <span
+          className="font-dot max-w-[70%] truncate rounded-full px-3 py-1 text-[14px] font-black text-[#2a1c00]"
+          style={{ background: "linear-gradient(180deg,#fff8dc,#f3d98b)", border: "2px solid #a87b14", boxShadow: "0 2px 0 rgba(110,79,8,0.8)" }}
+        >
+          {colle.name}
+        </span>
+        <span className="font-dot rounded-full bg-black/55 px-2 py-0.5 text-[11px] font-bold text-[#ffe9a8]">
+          {colle.cards.length} / 90枚
+        </span>
+        <span className="font-dot ml-auto rounded-full bg-black/55 px-2 py-0.5 text-[11px] font-bold text-white">
+          {bgName(colle.bgId)}
+        </span>
+      </div>
+      {colle.cards.length === 0 ? (
+        <p className="font-dot py-10 text-center text-[13px] font-bold text-white" style={{ textShadow: "0 1px 3px #000" }}>
+          まだカードがない
+        </p>
+      ) : (
+        <div className="grid grid-cols-3 gap-2">
+          {colle.cards.map((card, i) => (
+            <button
+              key={`${card.id}-${i}`}
+              type="button"
+              disabled={!onCard}
+              onClick={() => onCard?.(card.id)}
+              aria-label={`${card.name}の詳細`}
+              className="block w-full text-left"
+            >
+              <CardTile fighter={card as unknown as Fighter} />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SocialBar({ colle }: { colle: Colle }) {
+  const queryClient = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState("");
+  const [local, setLocal] = useState<{
+    liked: boolean; likeCount: number; saved: boolean; saveCount: number; commentCount: number;
+  } | null>(null);
+  const cur = local ?? {
+    liked: colle.liked, likeCount: colle.likeCount,
+    saved: colle.saved, saveCount: colle.saveCount,
+    commentCount: colle.commentCount,
+  };
+  const comments = useQuery({
+    queryKey: ["mycolle-comments", colle.id],
+    queryFn: () => api.listMyColleComments({ id: colle.id }),
+    enabled: open,
+  });
+  const like = useMutation({
+    mutationFn: () => api.toggleMyColleLike({ id: colle.id }),
+    onSuccess: (r) => setLocal({ ...cur, liked: r.liked, likeCount: r.likeCount }),
+  });
+  const save = useMutation({
+    mutationFn: () => api.toggleMyColleSave({ id: colle.id }),
+    onSuccess: (r) => {
+      setLocal({ ...cur, saved: r.saved, saveCount: r.saveCount });
+      void queryClient.invalidateQueries({ queryKey: ["mycolle-public"] });
+    },
+  });
+  const comment = useMutation({
+    mutationFn: () => api.addMyColleComment({ id: colle.id, text: text.trim() }),
+    onSuccess: (r) => {
+      setText("");
+      setLocal({ ...cur, commentCount: r.commentCount });
+      void queryClient.invalidateQueries({ queryKey: ["mycolle-comments", colle.id] });
+    },
+  });
+  return (
+    <div className="mt-2">
+      <div className="flex flex-wrap gap-1.5">
+        <button type="button" className={cur.liked ? goldBtn : paleBtn} style={cur.liked ? goldStyle : paleStyle}
+          aria-pressed={cur.liked} disabled={like.isPending} onClick={() => like.mutate()}>
+          ♥ いいね {cur.likeCount}
+        </button>
+        <button type="button" className={paleBtn} style={paleStyle} aria-expanded={open}
+          onClick={() => setOpen((o) => !o)}>
+          コメント {cur.commentCount}
+        </button>
+        <button type="button" className={cur.saved ? goldBtn : paleBtn} style={cur.saved ? goldStyle : paleStyle}
+          aria-pressed={cur.saved} disabled={save.isPending} onClick={() => save.mutate()}>
+          {cur.saved ? "保存済み" : "保存"} {cur.saveCount}
+        </button>
+      </div>
+      {open && (
+        <div className="mt-2 rounded-2xl p-3" style={{ background: "linear-gradient(180deg,#fffaf0,#f3e5bd)", border: "2px solid #b98d2f" }}>
+          <div className="flex gap-1.5">
+            <input
+              value={text}
+              onChange={(e) => setText(e.target.value.slice(0, 120))}
+              placeholder="コメント"
+              aria-label="コメント"
+              className="font-dot min-h-[40px] min-w-0 flex-1 rounded-full px-3 text-[13px] text-[#3a2a05]"
+              style={{ background: "#fffdf4", border: "2px solid #b98d2f" }}
+            />
+            <button type="button" className={goldBtn} style={goldStyle}
+              disabled={!text.trim() || comment.isPending} onClick={() => comment.mutate()}>
+              送る
+            </button>
+          </div>
+          <ul className="mt-2 space-y-1.5">
+            {(comments.data?.comments ?? []).map((c) => (
+              <li key={c.id} className="rounded-xl bg-white/70 px-3 py-1.5">
+                <span className="font-dot text-[12px] font-black text-[#7a5a1e]">{c.name}</span>
+                <span className="font-dot ml-2 text-[13px] text-[#3a2a05]">{c.text}</span>
+              </li>
+            ))}
+            {comments.isSuccess && comments.data.comments.length === 0 && (
+              <li className="font-dot py-2 text-center text-[12px] text-[#8a6d3a]">まだコメントがない</li>
+            )}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function MyColleView({
+  cards,
+  onOpenCard,
+}: {
+  cards: Card[];
+  onOpenCard?: (id: number) => void;
+}) {
+  const queryClient = useQueryClient();
+  const [mode, setMode] = useState<"mine" | "public">("mine");
+  const [scope, setScope] = useState<"all" | "public" | "friend" | "saved">("all");
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [editing, setEditing] = useState<Colle | "new" | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const state = useQuery({
+    queryKey: ["mycolle"],
+    queryFn: () => api.getMyColle({}),
+  });
+  const pub = useQuery({
+    queryKey: ["mycolle-public", scope],
+    queryFn: () => api.listPublicMyColle({ scope }),
+    enabled: mode === "public",
+  });
+  const invalidate = () => {
+    void queryClient.invalidateQueries({ queryKey: ["mycolle"] });
+    void queryClient.invalidateQueries({ queryKey: ["mycolle-public"] });
+  };
+  const setVis = useMutation({
+    mutationFn: (visibility: Visibility) => api.setMyColleVisibility({ visibility }),
+    onSuccess: () => { invalidate(); setNotice("公開設定を変えた"); },
+    onError: (e) => setNotice(e instanceof Error ? e.message : "失敗した"),
+  });
+  const del = useMutation({
+    mutationFn: (id: number) => api.deleteMyColle({ id }),
+    onSuccess: () => { invalidate(); setNotice("マイコレを消した"); },
+    onError: (e) => setNotice(e instanceof Error ? e.message : "失敗した"),
+  });
+
+  const data = state.data;
+  const avatar = avatarById(data?.myAvatarId);
+
+  return (
+    <div className="mx-auto w-full max-w-4xl px-4 pb-6">
+      {/* 左上マイプロフィール → フレンド公開設定 */}
+      <div className="mb-3 flex items-start gap-2">
+        <button
+          type="button"
+          aria-expanded={profileOpen}
+          aria-label="マイプロフィールと公開設定"
+          onClick={() => setProfileOpen((o) => !o)}
+          className="flex min-h-[52px] items-center gap-2 rounded-2xl py-1 pl-1 pr-3 text-left active:translate-y-[1px]"
+          style={{ background: "linear-gradient(180deg,#fffaf0,#f3e5bd)", border: "2.5px solid #a87b14", boxShadow: "0 3px 0 #6e4f08, inset 0 1px 0 #fff" }}
+        >
+          {avatar ? (
+            <img src={avatar.src} alt="" className="h-11 w-9 object-contain" draggable={false} />
+          ) : (
+            <span className="font-dot flex h-11 w-9 items-center justify-center rounded-xl bg-[#f4c92f] text-[16px] font-black text-[#2a1c00]">私</span>
+          )}
+          <span>
+            <span className="font-dot block max-w-[150px] truncate text-[14px] font-black leading-tight text-[#2a1c00]">
+              {data?.myName ?? "マイプロフィール"}
+            </span>
+            <span className="font-dot block text-[11px] font-bold leading-tight text-[#7a5a1e]">
+              {data ? VIS_LABEL[data.profileVisibility] : "公開設定"}
+            </span>
+          </span>
+        </button>
+        <div className="ml-auto flex gap-1.5" role="tablist" aria-label="マイコレの切り替え">
+          {([["mine", "マイコレ"], ["public", "みんなのマイコレ"]] as const).map(([id, label]) => (
+            <button key={id} type="button" role="tab" aria-selected={mode === id}
+              className={mode === id ? goldBtn : paleBtn} style={mode === id ? goldStyle : paleStyle}
+              onClick={() => setMode(id)}>
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {profileOpen && data && (
+        <section aria-label="公開設定" className="mb-3 rounded-2xl p-3"
+          style={{ background: "linear-gradient(180deg,#fffaf0,#f3e5bd)", border: "2.5px solid #a87b14", boxShadow: "0 3px 0 #6e4f08" }}>
+          <p className="font-dot text-[13px] font-black text-[#2a1c00]">マイコレの公開設定</p>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {(Object.keys(VIS_LABEL) as Visibility[]).map((v) => (
+              <button key={v} type="button" aria-pressed={data.profileVisibility === v}
+                className={data.profileVisibility === v ? goldBtn : paleBtn}
+                style={data.profileVisibility === v ? goldStyle : paleStyle}
+                disabled={setVis.isPending} onClick={() => setVis.mutate(v)}>
+                {VIS_LABEL[v]}
+              </button>
+            ))}
+          </div>
+          <p className="font-dot mt-2 text-[11.5px] font-bold text-[#7a5a1e]">
+            背景 {data.unlockedBgs.length} / {MYCOLLE_BGS.length}種
+          </p>
+        </section>
+      )}
+
+      {notice && (
+        <p role="status" className="font-dot mb-3 rounded-full px-3 py-1.5 text-center text-[12.5px] font-bold text-[#2a1c00]"
+          style={{ background: "linear-gradient(180deg,#ffe27a,#e8b81e)", border: "2px solid #a87b14" }}>
+          {notice}
+        </p>
+      )}
+
+      {editing && data ? (
+        <MyColleEditor
+          cards={cards}
+          colle={editing === "new" ? null : editing}
+          unlockedBgs={data.unlockedBgs}
+          defaultVisibility={data.profileVisibility}
+          onClose={() => setEditing(null)}
+          onSaved={() => { setEditing(null); invalidate(); setNotice("マイコレを保存した"); }}
+        />
+      ) : mode === "mine" ? (
+        <>
+          <div className="mb-3 flex items-center gap-2">
+            <span className="font-dot text-[13px] font-black text-[#5a3d05]">
+              {data ? `${data.mine.length} / 20個` : "読み込み中"}
+            </span>
+            <button type="button" className={`${goldBtn} ml-auto`} style={goldStyle}
+              disabled={!data || data.mine.length >= 20}
+              onClick={() => setEditing("new")}>
+              ＋ 新しいマイコレ
+            </button>
+          </div>
+          {state.isError && (
+            <p className="font-dot py-8 text-center text-[13px] font-bold text-[#8a3a2a]">
+              読み込めなかった。もう一度開いてみて
+            </p>
+          )}
+          <div className="space-y-5">
+            {(data?.mine ?? []).map((colle) => (
+              <section key={colle.id} aria-label={colle.name}>
+                <ColleBoard colle={colle} onCard={onOpenCard} />
+                <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                  <span className="font-dot rounded-full bg-black/45 px-2.5 py-1 text-[11.5px] font-bold text-[#ffe9a8]">
+                    {VIS_LABEL[colle.visibility]}
+                  </span>
+                  <button type="button" className={paleBtn} style={paleStyle}
+                    onClick={() => setEditing(colle)}>編集</button>
+                  <button type="button" className={paleBtn} style={paleStyle}
+                    disabled={del.isPending}
+                    onClick={() => { if (window.confirm(`「${colle.name}」を消す？`)) del.mutate(colle.id); }}>
+                    削除
+                  </button>
+                </div>
+                <SocialBar colle={colle} />
+              </section>
+            ))}
+            {data && data.mine.length === 0 && (
+              <p className="font-dot py-10 text-center text-[13px] font-bold text-[#7a5a1e]">
+                まだマイコレがない
+              </p>
+            )}
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="mb-3 flex flex-wrap gap-1.5" role="tablist" aria-label="みんなのマイコレの絞り込み">
+            {([["all", "ぜんぶ"], ["public", "公開"], ["friend", "フレンド"], ["saved", "保存済み"]] as const).map(([id, label]) => (
+              <button key={id} type="button" role="tab" aria-selected={scope === id}
+                className={scope === id ? goldBtn : paleBtn} style={scope === id ? goldStyle : paleStyle}
+                onClick={() => setScope(id)}>
+                {label}
+              </button>
+            ))}
+          </div>
+          {pub.isError && (
+            <p className="font-dot py-8 text-center text-[13px] font-bold text-[#8a3a2a]">
+              読み込めなかった。もう一度開いてみて
+            </p>
+          )}
+          <div className="space-y-5">
+            {(pub.data?.collections ?? []).map((colle) => {
+              const ownerAvatar = avatarById(colle.ownerAvatarId);
+              return (
+                <section key={colle.id} aria-label={`${colle.ownerName}の${colle.name}`}>
+                  <div className="mb-1.5 flex items-center gap-2">
+                    {ownerAvatar && (
+                      <img src={ownerAvatar.src} alt="" className="h-9 w-7 object-contain" draggable={false} />
+                    )}
+                    <span className="font-dot text-[13px] font-black text-[#2a1c00]">{colle.ownerName}</span>
+                    <span className="font-dot rounded-full bg-black/45 px-2 py-0.5 text-[11px] font-bold text-[#ffe9a8]">
+                      {VIS_LABEL[colle.visibility]}
+                    </span>
+                  </div>
+                  <ColleBoard colle={colle} />
+                  <SocialBar colle={colle} />
+                </section>
+              );
+            })}
+            {pub.isSuccess && pub.data.collections.length === 0 && (
+              <p className="font-dot py-10 text-center text-[13px] font-bold text-[#7a5a1e]">
+                まだ公開マイコレがない
+              </p>
+            )}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function MyColleEditor({
+  cards,
+  colle,
+  unlockedBgs,
+  defaultVisibility,
+  onClose,
+  onSaved,
+}: {
+  cards: Card[];
+  colle: Colle | null;
+  unlockedBgs: string[];
+  defaultVisibility: Visibility;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const [name, setName] = useState(colle?.name ?? "マイコレ");
+  const [bgId, setBgId] = useState(colle?.bgId ?? "castle");
+  const [visibility, setVisibility] = useState<Visibility>(colle?.visibility ?? defaultVisibility);
+  const [picked, setPicked] = useState<number[]>(() => colle?.cards.map((c) => c.id) ?? []);
+  const [query, setQuery] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const pickedSet = useMemo(() => new Set(picked), [picked]);
+  const byId = useMemo(() => new Map(cards.map((c) => [c.id, c])), [cards]);
+  const shown = useMemo(() => {
+    const q = query.trim();
+    const list = q ? cards.filter((c) => c.name.includes(q) || c.epithet.includes(q)) : cards;
+    return list.slice(0, 120);
+  }, [cards, query]);
+
+  const save = useMutation({
+    mutationFn: () => api.saveMyColle({
+      id: colle?.id ?? null, name: name.trim(), bgId, visibility, cardIds: picked,
+    }),
+    onSuccess: onSaved,
+    onError: (e) => setError(e instanceof Error ? e.message : "保存できなかった"),
+  });
+
+  const toggle = (id: number) => {
+    setPicked((prev) => {
+      if (prev.includes(id)) return prev.filter((x) => x !== id);
+      if (prev.length >= 90) return prev;
+      return [...prev, id];
+    });
+  };
+
+  const preview: Colle = {
+    id: colle?.id ?? 0,
+    ownerId: colle?.ownerId ?? "",
+    ownerName: colle?.ownerName ?? "",
+    ownerAvatarId: colle?.ownerAvatarId ?? null,
+    name: name.trim() || "マイコレ",
+    bgId,
+    visibility,
+    cards: picked
+      .map((id) => byId.get(id))
+      .filter((c): c is Card => !!c) as unknown as Colle["cards"],
+    likeCount: colle?.likeCount ?? 0,
+    commentCount: colle?.commentCount ?? 0,
+    saveCount: colle?.saveCount ?? 0,
+    liked: false, saved: false, mine: true,
+    updatedAt: colle?.updatedAt ?? 0,
+  };
+
+  return (
+    <section aria-label="マイコレ編集" className="rounded-2xl p-3"
+      style={{ background: "linear-gradient(180deg,#fffaf0,#f3e5bd)", border: "2.5px solid #a87b14", boxShadow: "0 3px 0 #6e4f08" }}>
+      <div className="flex items-center gap-2">
+        <input
+          value={name}
+          onChange={(e) => setName(e.target.value.slice(0, 24))}
+          aria-label="マイコレ名"
+          placeholder="マイコレ名"
+          className="font-dot min-h-[42px] min-w-0 flex-1 rounded-full px-4 text-[15px] font-black text-[#2a1c00]"
+          style={{ background: "#fffdf4", border: "2px solid #b98d2f" }}
+        />
+        <button type="button" className={paleBtn} style={paleStyle} onClick={onClose}>戻る</button>
+        <button type="button" className={goldBtn} style={goldStyle}
+          disabled={!name.trim() || save.isPending} onClick={() => save.mutate()}>
+          保存
+        </button>
+      </div>
+      {error && <p role="alert" className="font-dot mt-2 text-[12.5px] font-bold text-[#8a3a2a]">{error}</p>}
+
+      <p className="font-dot mt-3 text-[12.5px] font-black text-[#5a3d05]">背景</p>
+      <div className="mt-1.5 grid grid-cols-4 gap-1.5 sm:grid-cols-8">
+        {MYCOLLE_BGS.map((bg) => {
+          const unlocked = unlockedBgs.includes(bg.id);
+          const on = bgId === bg.id;
+          return (
+            <button key={bg.id} type="button" disabled={!unlocked} aria-pressed={on}
+              aria-label={unlocked ? `背景 ${bg.name}` : `背景 ${bg.name}（宝箱で入手）`}
+              onClick={() => setBgId(bg.id)}
+              className="relative overflow-hidden rounded-xl disabled:opacity-45"
+              style={{
+                border: on ? "3px solid #f4c92f" : "2px solid #b98d2f",
+                boxShadow: on ? "0 0 12px rgba(244,201,47,0.9)" : undefined,
+              }}>
+              <img src={bg.src} alt="" className="block aspect-[8/5] w-full object-cover" draggable={false} />
+              <span className="font-dot absolute inset-x-0 bottom-0 bg-black/55 px-0.5 py-px text-center text-[9.5px] font-bold leading-tight text-white">
+                {unlocked ? bg.name : "宝箱"}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <p className="font-dot mt-3 text-[12.5px] font-black text-[#5a3d05]">公開設定</p>
+      <div className="mt-1.5 flex flex-wrap gap-1.5">
+        {(Object.keys(VIS_LABEL) as Visibility[]).map((v) => (
+          <button key={v} type="button" aria-pressed={visibility === v}
+            className={visibility === v ? goldBtn : paleBtn}
+            style={visibility === v ? goldStyle : paleStyle}
+            onClick={() => setVisibility(v)}>
+            {VIS_LABEL[v]}
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-3">
+        <ColleBoard colle={preview} />
+      </div>
+
+      <div className="mt-3 flex items-center gap-2">
+        <p className="font-dot text-[12.5px] font-black text-[#5a3d05]">
+          カード {picked.length} / 90枚（3×30）
+        </p>
+        <input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="カード検索"
+          aria-label="カード検索"
+          className="font-dot ml-auto min-h-[38px] w-36 rounded-full px-3 text-[13px] text-[#3a2a05]"
+          style={{ background: "#fffdf4", border: "2px solid #b98d2f" }}
+        />
+      </div>
+      <div className="mt-2 grid max-h-[52dvh] grid-cols-3 gap-2 overflow-y-auto pr-1 sm:grid-cols-5">
+        {shown.map((card) => {
+          const on = pickedSet.has(card.id);
+          return (
+            <button key={card.id} type="button" aria-pressed={on}
+              aria-label={`${card.name}を${on ? "外す" : "入れる"}`}
+              onClick={() => toggle(card.id)}
+              className="relative block w-full text-left"
+              style={{ opacity: on || picked.length < 90 ? 1 : 0.45 }}>
+              <CardTile fighter={card as unknown as Fighter} selected={on} />
+              {on && (
+                <span className="font-dot absolute right-1 top-1 z-20 flex h-6 w-6 items-center justify-center rounded-full text-[13px] font-black text-[#2a1c00]"
+                  style={{ background: "radial-gradient(circle at 35% 30%,#fffbe0,#f4c92f 70%)", border: "2px solid #a87b14" }}>
+                  {picked.indexOf(card.id) + 1}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+      {shown.length === 0 && (
+        <p className="font-dot py-6 text-center text-[12.5px] font-bold text-[#7a5a1e]">カードがない</p>
+      )}
+    </section>
+  );
+}
