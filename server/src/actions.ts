@@ -1681,6 +1681,8 @@ if (species === "pisaro2026" || species === "despisaro2026" || species === "kato
   if (species === "valkhazak2026") return "legend"; // UR (player spec 2026-12-18)
   if (species === "bakugo2026" || species === "rakko2026") return "ultra"; // SSR (player spec 2026-12-18)
   if (species === "nyxavatar2026") return "splr"; // LR (player spec 2026-12-18)
+  if (species === "reze2026") return "sr"; // SR (player spec 2026-12-18)
+  if (species === "reze-bomb") return "ultra"; // SSR (player spec 2026-12-18)
   if (species === "hassan2026" || species === "mireyu2026") return "sr"; // SR (player spec 2026-12-18)
   if (species === "biscuit2026" || species === "biscuit-true") return "sr"; // SR (player spec 2026-12-18)
   if (species === "morau") return "ultra"; // SSR (player spec 2026-12-18)

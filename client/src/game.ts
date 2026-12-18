@@ -6482,6 +6482,9 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "rakko2026" && skillName === "師匠の教え（ししょうのおしえ）") return 2;
   if (species === "nyxavatar2026" && skillName === "夜の女王（よるのじょおう）") return 1;
   if (species === "nyxavatar2026" && skillName === "アポカリプス") return 3;
+  if (species === "reze2026" && skillName === "誘惑（ゆうわく）") return 1;
+  if (species === "reze-bomb" && skillName === "部分爆破（ぶぶんばくは）") return 1;
+  if (species === "reze-bomb" && skillName === "全身爆破（ぜんしんばくは）") return 2;
   if (species === "hassan2026" && skillName === "せいけんづき") return 1;
   if (species === "mireyu2026" && skillName === "ベホイミ") return 1;
   if (species === "mireyu2026" && skillName === "スクルト") return 2;
@@ -6633,6 +6636,10 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "rakko2026" && skillName === "師匠の教え（ししょうのおしえ）") return "遠";
   if (species === "rakko2026") return "近";
   if (species === "nyxavatar2026") return "遠";
+  if (species === "reze2026" && skillName === "誘惑（ゆうわく）") return "遠";
+  if (species === "reze2026") return "近";
+  if (species === "reze-bomb" && skillName === "全身爆破（ぜんしんばくは）") return "近";
+  if (species === "reze-bomb") return "遠";
   if (species === "jinshi2026" && skillName === "剣術（けんじゅつ）") return "近";
   if (species === "jinshi2026") return "遠";
   if (species === "despisaro2026" && skillName === "魔族の爪（まぞくのつめ）") return "近";
@@ -9448,6 +9455,10 @@ export function skillScopeMarkFor(skillName: string, species?: string): "単" | 
   if (species === "rakko2026") return "単";
   if (species === "nyxavatar2026" && skillName === "アポカリプス") return "全";
   if (species === "nyxavatar2026") return "単";
+  if (species === "reze2026" && skillName === "誘惑（ゆうわく）") return "全";
+  if (species === "reze2026") return "単";
+  if (species === "reze-bomb" && skillName === "全身爆破（ぜんしんばくは）") return "全";
+  if (species === "reze-bomb") return "単";
   if (species === "chamoro") return "単";
   if (species === "lucci" || species === "lucci-awakened" || species === "dhoulmagus" || species === "dhoulmagus-bird") return "単";
   if (species === "jahagaros" || species === "retis") return "単";
@@ -16171,4 +16182,35 @@ export function thirdSkillOfSpecies(
     default:
       return null;
   }
+}
+
+// レゼ（爆弾の悪魔） (player spec 2026-12-18):
+// HP50%以下で安全ピンにより変身、HP引き継ぎ、
+// ファイア・ホラー、こうげき44・すばやさ46。
+// 爆発: 攻撃命中時30%で威力100追撃 (battle.tsx)。
+// 部分爆破270遠単ファイア30%やけどCT1、
+// 全身爆破140近全ファイア30%すくみCT2。
+export function rezeBombForm(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "レゼ（爆弾の悪魔）",
+    epithet: "爆弾の武器人間",
+    elementId: "fire",
+    subElementId: "horror",
+    hp: f.hp,
+    atk: 44,
+    spd: 46,
+    skill1Name: "部分爆破（ぶぶんばくは）",
+    skill1Power: 270,
+    skill1Desc: "体の一部を爆破して遠距離から相手1体を攻撃する。命中した相手に30%の確率でやけどを付与する。使った後は1ターン使えない。",
+    skill1Element: "fire",
+    skill2Name: "全身爆破（ぜんしんばくは）",
+    skill2Power: 140,
+    skill2Desc: "全身を爆破して近距離の相手全員を攻撃する。命中した相手に30%の確率ですくみを付与する。使った後は2ターン使えない。",
+    skill2Element: "fire",
+    abilityName: "爆発（ばくはつ）",
+    abilityDesc: "攻撃が命中した時、30%の確率で威力100の追撃をする。",
+    appearance: { ...f.appearance, species: "reze-bomb" },
+  };
 }

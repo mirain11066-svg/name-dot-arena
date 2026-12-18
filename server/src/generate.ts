@@ -6789,6 +6789,7 @@ function remapHpForBalance(card) {
   if (species === "bakugo2026") return { ...card, hp: 980 };
   if (species === "rakko2026") return { ...card, hp: 970 };
   if (species === "nyxavatar2026") return { ...card, hp: 2800 };
+  if (species === "reze2026") return { ...card, hp: 900 };
   if (species === "hassan2026") return { ...card, hp: 950 };
   if (species === "mireyu2026") return { ...card, hp: 880 };
   if (species === "biscuit2026") return { ...card, hp: 900 };

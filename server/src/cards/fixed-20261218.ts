@@ -1661,3 +1661,28 @@ ab: ["アルカナシフト", "ターンごとに属性がランダムに変化�
 scene: { bgTop: "#1a2a22", bgBottom: "#0d1512", pattern: "vortex", effect: "sparkles", effectColor: "#7ee8a2"},
 });
 }
+
+// レゼ（表のすがた）【SR】カフェ二道の店員、
+// ラブリー・フェイカー、HP900・こうげき36・
+// すばやさ44 (player spec 2026-12-18, チェンソーマン)。
+// 安全ピン: HP50%以下で爆弾の悪魔へ変身1回
+// (battle.tsx / game.ts rezeBombForm)。格闘術240近単
+// ブレイブ30%拘束、誘惑-遠全ラブリー相手全体30%
+// 興奮CT1 (useRezeYuwaku)。
+export const REZE2026_NAMES = ["レゼ", "れぜ", "レゼ（表のすがた）", "レゼ（爆弾の悪魔）", "爆弾の悪魔", "Reze", "チェンソーマンのレゼ"];
+export function reze2026Card(name: string): GeneratedCard {
+return fixed20261218("レゼ（表のすがた）", {
+epithet: "カフェ二道の店員", classId: "hero",
+elementId: "lovely", subElementId: "faker",
+hp: 900, atk: 36, def: 30, spd: 44,
+form: "humanoid", species: "reze2026",
+skin: "#ffe0d0", hair: "#2a3a5a", primary: "#ffffff",
+secondary: "#23232e", accent: "#e94a6a",
+s1: ["格闘術（かくとうじゅつ）", 240, "brave"],
+d1: "格闘術で近距離から相手1体を攻撃する。命中した相手に30%の確率で拘束を付与する。",
+s2: ["誘惑（ゆうわく）", 0, "lovely"],
+d2: "遠距離から相手全体を誘惑する。相手全体に30%の確率で興奮を付与する。使った後は1ターン使えない。",
+ab: ["安全ピン（あんぜんピン）", "HP50%以下になった時、首のピンを抜いて爆弾の悪魔に変身する。1試合に1回。"],
+scene: { bgTop: "#f6e3c8", bgBottom: "#c98a5a", pattern: "stars", effect: "sparkles", effectColor: "#ff8fc7"},
+});
+}
