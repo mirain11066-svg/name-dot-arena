@@ -6426,6 +6426,9 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "lugia" && skillName === "エアロブラスト") return 1;
   if (species === "primalgroudon" && skillName === "ほのおのパンチ") return 1;
   if (species === "primalgroudon" && skillName === "だんがいのつるぎ") return 3;
+  if (species === "primalkyogre" && skillName === "こんげんのはどう") return 1;
+  if (species === "primalkyogre" && skillName === "しおふき") return 3;
+  if (species === "megarayquaza" && skillName === "ガリョウテンセイ") return 3;
   // 固定カード追加 (player specs 2026-12-18): CT。
   if (species === "hydreigon" && skillName === "あくのはどう") return 1;
   if (species === "izuna" && skillName === "須佐能乎") return 2;
@@ -6772,6 +6775,8 @@ if (species === "ryanhoimin2026") return "近";
 if (species === "ryza2026") return "遠";
 if (species === "heatran" || species === "megaheatran") return "遠";
 if (species === "primalgroudon") return "近";
+if (species === "primalkyogre") return "遠";
+if (species === "megarayquaza") return "近";
   if (species === "achilles2026" || species === "golurk2026" || species === "druddigon2026" || species === "conkeldurr2026") return "近";
   if (species === "chiikabu-true" && skillName === "羽音（はおと）") return "遠";
   if (species === "chiikabu-true") return "近";
@@ -9532,6 +9537,9 @@ export function skillScopeMarkFor(skillName: string, species?: string): "単" | 
   if (species === "ajurozak" && skillName === "アジュロラッシュ") return "全";
   if (species === "primalgroudon" && skillName === "だんがいのつるぎ") return "全";
   if (species === "primalgroudon") return "単";
+  if (species === "primalkyogre" && skillName === "しおふき") return "全";
+  if (species === "primalkyogre") return "単";
+  if (species === "megarayquaza") return "単";
   // 固定カード追加 (player specs 2026-12-18): 範囲。
   if (species === "izuna" && skillName === "須佐能乎") return "全";
   if (species === "kuboyasu" && skillName === "威圧") return "全";
@@ -11936,6 +11944,8 @@ export type ItemEffectKind =
   | "megaLP"
   | "megaDN"
   | "megaHT"
+  | "genshiOmega"
+  | "genshiAlpha"
   | "megaGC"
   | "megaGCZ"
   | "megaLC"
@@ -12464,6 +12474,25 @@ export const MEGA_STONE_HT: ItemEffectDef = {
   cpuEpithet: "赤の球に銀と黄色の炎模様のメガストーン",
 };
 
+// べにいろのたま / あいいろのたま (player spec
+// 2026-12-19): ゲンシカイキ items. Ω for グラードン,
+// α for カイオーガ (αΩ UI in card.tsx).
+export const BENIIRO_NO_TAMA: ItemEffectDef = {
+  kind: "genshiOmega",
+  label: "ゲンシカイキ",
+  desc: "グラードンに使うと、ゲンシグラードンにゲンシカイキする。",
+  cpuName: "べにいろのたま",
+  cpuEpithet: "Ωの模様が浮かぶ紅色のたま",
+};
+
+export const AIIIRO_NO_TAMA: ItemEffectDef = {
+  kind: "genshiAlpha",
+  label: "ゲンシカイキ",
+  desc: "カイオーガに使うと、ゲンシカイオーガにゲンシカイキする。",
+  cpuName: "あいいろのたま",
+  cpuEpithet: "αの模様が浮かぶ藍色のたま",
+};
+
 export const MEGA_STONE_GC: ItemEffectDef = {
   kind: "megaGC",
   label: "メガシンカ",
@@ -12937,6 +12966,8 @@ export function itemEffectFor(cardName: string): ItemEffectDef {
   if (cardName.includes("ミミロップナイト")) return MEGA_STONE_LP;
   if (cardName.includes("カイリュナイト")) return MEGA_STONE_DN;
   if (cardName.includes("ヒードラナイト")) return MEGA_STONE_HT;
+  if (cardName.includes("べにいろのたま")) return BENIIRO_NO_TAMA;
+  if (cardName.includes("あいいろのたま")) return AIIIRO_NO_TAMA;
   if (cardName.includes("ガブリアスナイトZ")) return MEGA_STONE_GCZ;
   if (cardName.includes("ガブリアスナイト")) return MEGA_STONE_GC;
   if (cardName.includes("ルカリオナイトZ")) return MEGA_STONE_LCZ;
@@ -16140,6 +16171,64 @@ export function megaHeatranFighter(base: Fighter): Fighter {
     abilityName: "みずがため",
     abilityDesc: "ウォータの攻撃を受けた時、ぼうぎょが1段階上昇する。",
     appearance: { ...base.appearance, species: "megaheatran", form: "beast" },
+  };
+}
+
+// ゲンシグラードン (battle form, べにいろのたま
+// 2026-12-19): UR たいりくポケモン グラウンド・
+// ファイア HP1080・こうげき50・すばやさ34。
+// おわりのだいち / ほのおのパンチ280近単30%やけど
+// CT1 / だんがいのつるぎ150近全30%すくみCT3。
+export function primalGroudonFighter(base: Fighter): Fighter {
+  return {
+    ...base,
+    name: "ゲンシグラードン",
+    epithet: "たいりくポケモン",
+    elementId: "earth",
+    subElementId: "flame",
+    hp: 1080,
+    atk: 50,
+    spd: 34,
+    skill1Name: "ほのおのパンチ",
+    skill1Power: 280,
+    skill1Desc: "炎の拳で敵1体を近距離から殴る。30%の確率で相手をやけど状態にする。使用後は1ターン休む。",
+    skill1Element: "flame",
+    skill2Name: "だんがいのつるぎ",
+    skill2Power: 150,
+    skill2Desc: "大地から岩の剣を突き上げ、敵全体を近距離から貫く。30%の確率で相手をすくみ状態にする。使用後は3ターン休む。",
+    skill2Element: "earth",
+    abilityName: "おわりのだいち",
+    abilityDesc: "ウォータの攻撃を受けてもダメージを受けず、自身のファイアの与ダメが20%アップする。",
+    appearance: { ...base.appearance, species: "primalgroudon", form: "dragon" },
+  };
+}
+
+// ゲンシカイオーガ (battle form, あいいろのたま
+// 2026-12-19): UR かいていポケモン ウォータ
+// HP1080・こうげき50・すばやさ36。はじまりのうみ /
+// こんげんのはどう280遠単30%すくみCT1 /
+// しおふき150遠全30%すばやさ-1CT3。
+export function primalKyogreFighter(base: Fighter): Fighter {
+  return {
+    ...base,
+    name: "ゲンシカイオーガ",
+    epithet: "かいていポケモン",
+    elementId: "water",
+    subElementId: null,
+    hp: 1080,
+    atk: 50,
+    spd: 36,
+    skill1Name: "こんげんのはどう",
+    skill1Power: 280,
+    skill1Desc: "根源の波動で敵1体を遠距離から貫く。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。",
+    skill1Element: "water",
+    skill2Name: "しおふき",
+    skill2Power: 150,
+    skill2Desc: "海水を噴き上げ、敵全体を遠距離から飲み込む。30%の確率で相手のすばやさを1段階低下させる。使用後は3ターン休む。",
+    skill2Element: "water",
+    abilityName: "はじまりのうみ",
+    abilityDesc: "ファイアの攻撃を受けてもダメージを受けず、自身のウォータの与ダメが20%アップする。",
+    appearance: { ...base.appearance, species: "primalkyogre", form: "fish" },
   };
 }
 

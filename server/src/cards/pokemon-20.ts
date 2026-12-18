@@ -281,6 +281,103 @@ export function primalGroudonCard(name: string): GeneratedCard {
     scene: { bgTop: "#33100a", bgBottom: "#120404", pattern: "vortex", effect: "embers", effectColor: "#ff7a2e" },
   };
 }
+// ゲンシカイオーガ (Primal Kyogre, fixed, player spec
+// 2026-12-19): UR, かいていポケモン, ウォータ,
+// HP 1080 pinned, こうげき 50, すばやさ 36, ability
+// はじまりのうみ (ファイア無効 + ウォータ与ダメ+20%,
+// riders in battle.tsx). こんげんのはどう (遠・単・
+// ウォータ, 280) 30% すくみ CT1, しおふき (遠・全・
+// ウォータ, 150) 30% すばやさ-1 CT3.
+export const PRIMAL_KYOGRE_NAMES = ["ゲンシカイオーガ", "げんしかいおーが", "Primal Kyogre"];
+export function primalKyogreCard(name: string): GeneratedCard {
+  return {
+    name: "ゲンシカイオーガ",
+    epithet: "かいていポケモン",
+    classId: "monster",
+    elementId: "water",
+    rarity: "ur",
+    hp: 1080,
+    atk: 50,
+    intel: 44,
+    def: 40,
+    spd: 36,
+    skill1Name: "こんげんのはどう",
+    skill1Power: 280,
+    skill1Desc: "根源の波動で敵1体を遠距離から貫く。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。",
+    skill1Element: "water",
+    skill2Name: "しおふき",
+    skill2Power: 150,
+    skill2Desc: "海水を噴き上げ、敵全体を遠距離から飲み込む。30%の確率で相手のすばやさを1段階低下させる。使用後は3ターン休む。",
+    skill2Element: "water",
+    abilityName: "はじまりのうみ",
+    abilityDesc: "ファイアの攻撃を受けてもダメージを受けず、自身のウォータの与ダメが20%アップする。",
+    subElementId: null,
+    appearance: {
+      species: "primalkyogre",
+      form: "fish",
+      skin: "#1d4e9e",
+      hairStyle: 0,
+      hair: "#123a7a",
+      primary: "#1d4e9e",
+      secondary: "#5ac8e8",
+      accent: "#ffb02e",
+      headgear: "none",
+      weapon: "none",
+      back: "none",
+      eye: "#ffb02e",
+    },
+    scene: { bgTop: "#0a2a4d", bgBottom: "#04101f", pattern: "waves", effect: "bubbles", effectColor: "#5ac8e8" },
+  };
+}
+
+// メガレックウザ (Mega Rayquaza, fixed, player photo
+// 2026-12-19): standalone summonable, same spec as the
+// いんせき mega form. UR, てんくうポケモン,
+// ドラゴン/ウィンド, HP 1055 pinned, こうげき 50,
+// すばやさ 40, ability デルタストリーム.
+// ガリョウテンセイ (近・単・ウィンド, 300) 使用後
+// こうげき-1 CT3, ドラゴンクロー (近・単・ドラゴン, 200).
+export const MEGA_RAYQUAZA_NAMES = ["メガレックウザ", "めがれっくうざ", "Mega Rayquaza"];
+export function megaRayquazaCard(name: string): GeneratedCard {
+  return {
+    name: "メガレックウザ",
+    epithet: "てんくうポケモン",
+    classId: "monster",
+    elementId: "dragon",
+    rarity: "ur",
+    hp: 1055,
+    atk: 50,
+    intel: 44,
+    def: 38,
+    spd: 40,
+    skill1Name: "ガリョウテンセイ",
+    skill1Power: 300,
+    skill1Desc: "天空の画竜点睛で敵1体を近距離から撃つ。使用後、自身のこうげきが1段階低下する。使用後は3ターン休む。",
+    skill1Element: "wind",
+    skill2Name: "ドラゴンクロー",
+    skill2Power: 200,
+    skill2Desc: "鋭い爪で敵1体を近距離から切り裂く。",
+    skill2Element: "dragon",
+    abilityName: "デルタストリーム",
+    abilityDesc: "場にいる間ずっと「乱気流」状態になる。乱気流の間は、ウィンドタイプのカードが弱点のわざから受けるダメージが等倍になる。",
+    subElementId: "wind",
+    appearance: {
+      species: "megarayquaza",
+      form: "dragon",
+      skin: "#2a9a5a",
+      hairStyle: 0,
+      hair: "#1d7a44",
+      primary: "#2a9a5a",
+      secondary: "#2b2b33",
+      accent: "#ffb02e",
+      headgear: "none",
+      weapon: "none",
+      back: "none",
+      eye: "#ffb02e",
+    },
+    scene: { bgTop: "#0d3a4d", bgBottom: "#04141f", pattern: "vortex", effect: "sparkles", effectColor: "#7ae8c8" },
+  };
+}
 // バドレックス (Calyrex, fixed SP, player spec
 // 2026-12-09): epithet キングポケモン, サイコ/リーフ,
 // HP 360, こうげき 35, すばやさ 30. Ability

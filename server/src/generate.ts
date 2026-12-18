@@ -720,7 +720,7 @@ volcaronaCard, vullabyCard, zweilousCard
 import {
 braixenCard, bunnelbyCard, calyrexCard, chesnaughtCard, chespinCard, delphoxCard,
 diggersbyCard, fennekinCard, fletchinderCard, fletchlingCard, froakieCard, frogadierCard,
-blackKyuremCard, BLACK_KYUREM_NAMES, primalGroudonCard, PRIMAL_GROUDON_NAMES, genesectCard, glastrierCard, greninjaCard, keldeoCard, kyuremCard, landorusCard, litleoCard,
+blackKyuremCard, BLACK_KYUREM_NAMES, primalGroudonCard, PRIMAL_GROUDON_NAMES, primalKyogreCard, PRIMAL_KYOGRE_NAMES, megaRayquazaCard, MEGA_RAYQUAZA_NAMES, genesectCard, glastrierCard, greninjaCard, keldeoCard, kyuremCard, landorusCard, litleoCard,
 meloettaCard, quilladinCard, reshiramCard, scatterbugCard, spectrierCard, spewpaCard,
 talonflameCard, vivillonCard, zekromCard
 } from "./cards/pokemon-20";
@@ -1797,6 +1797,10 @@ function generateFromNameInner(rawName) {
     return blackKyuremCard(name);
   if (PRIMAL_GROUDON_NAMES.includes(name))
     return primalGroudonCard(name);
+  if (PRIMAL_KYOGRE_NAMES.includes(name))
+    return primalKyogreCard(name);
+  if (MEGA_RAYQUAZA_NAMES.includes(name))
+    return megaRayquazaCard(name);
   if (KYUREM_NAMES.includes(name))
     return kyuremCard(name);
   if (CALYREX_NAMES.includes(name))
@@ -6636,6 +6640,10 @@ function remapHpForBalance(card) {
     return { ...card, hp: 2000 };
   if (species === "primalgroudon")
     return { ...card, hp: 1080 };
+  if (species === "primalkyogre")
+    return { ...card, hp: 1080 };
+  if (species === "megarayquaza")
+    return { ...card, hp: 1055 };
   if (species === "satoshi")
     return { ...card, hp: 980 };
   if (species === "yaju")

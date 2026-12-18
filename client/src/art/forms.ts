@@ -48,7 +48,7 @@ import megasalamenceArt from "../assets/megasalamence-art.webp";
 import megametagrossArt from "../assets/megametagross-art.webp";
 import megalatiasArt from "../assets/megalatias-art.webp";
 import megalatiosArt from "../assets/megalatios-art.webp";
-import megarayquazaArt from "../assets/megarayquaza-art.webp";
+import megarayquazaArt from "../assets/megarayquaza-art-v2.webp";
 import megastaraptorArt from "../assets/megastaraptor-art.webp";
 import megalopunnyArt from "../assets/megalopunny-art.webp";
 import megadragoniteArt from "../assets/megadragonite-art.webp";
@@ -108,6 +108,7 @@ import yoshitsuneUltimateArt from "../assets/yoshitsune-ultimate-art.webp";
 import satoshigekkougaArt from "../assets/satoshigekkouga-art.webp";
 import blackkyuremArt from "../assets/blackkyurem-art-v3.webp";
 import primalgroudonArt from "../assets/primalgroudon-art.webp";
+import primalkyogreArt from "../assets/primalkyogre-art.webp";
 import whitekyuremArt from "../assets/whitekyurem-art.webp";
 import orgo2Art from "../assets/orgo2-art.webp";
 import orgo3Art from "../assets/orgo3-art.webp";
@@ -225,6 +226,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   satoshigekkouga: { src: satoshigekkougaArt, objectPosition: "50% 50%" },
   blackkyurem: { src: blackkyuremArt, objectPosition: "50% 50%" },
   primalgroudon: { src: primalgroudonArt, objectPosition: "50% 50%" },
+  primalkyogre: { src: primalkyogreArt, objectPosition: "50% 50%" },
   whitekyurem: { src: whitekyuremArt, objectPosition: "25% 50%" },
   orgo2: { src: orgo2Art, objectPosition: "50% 50%" },
   orgo3: { src: orgo3Art, objectPosition: "50% 50%" },

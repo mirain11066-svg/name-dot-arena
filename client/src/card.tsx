@@ -156,6 +156,8 @@ megaStaraptorFighter,
 megaLopunnyFighter,
 megaDragoniteFighter,
 megaHeatranFighter,
+primalGroudonFighter,
+primalKyogreFighter,
 megaGarchompFighter,
 megaGarchompZFighter,
 megaLucarioFighter,
@@ -1286,7 +1288,7 @@ function CardViewInner({
   // buttons that swap the shown fighter to its mega form
   // (name, HP, stats, skills and art), like the fusion
   // preview; tapping the active form's button releases it.
-  const [megaPreview, setMegaPreview] = useState<"x" | "y" | "b" | "v" | "a" | "s" | "p" | "rx" | "ry" | "c" | "vb" | "ak" | "g" | "st" | "gy" | "ae" | "mx" | "my" | "pn" | "mg" | "fr" | "am" | "sx" | "sz" | "hr" | "sk" | "hg" | "tt" | "sp" | "bz" | "sw" | "gn" | "sb" | "mw" | "ag" | "md" | "mn" | "sh" | "cm" | "al" | "bn" | "ch" | "ab" | "abz" | "sm" | "mt" | "la" | "lo" | "rq" | "sr" | "lp" | "dn" | "ht" | "gc" | "gcz" | "lc" | "lcz" | "yn" | "gl" | "yk" | "eb" | "dk" | "ex" | "sc" | "zk" | "el" | "cn" | "gg" | "br" | "dp" | "gr" | "py" | "dg" | "dc" | "kb" | "gs" | "dr" | "ma" | "zr" | "fl" | "sv" | "gm" | "tg" | "bx" | "ga" | "hw" | "bc" | "nk" | "ft" | "ml" | "zp" | "zm" | "yu" | "kh" | "yd" | null>(null);
+  const [megaPreview, setMegaPreview] = useState<"x" | "y" | "b" | "v" | "a" | "s" | "p" | "rx" | "ry" | "c" | "vb" | "ak" | "g" | "st" | "gy" | "ae" | "mx" | "my" | "pn" | "mg" | "fr" | "am" | "sx" | "sz" | "hr" | "sk" | "hg" | "tt" | "sp" | "bz" | "sw" | "gn" | "sb" | "mw" | "ag" | "md" | "mn" | "sh" | "cm" | "al" | "bn" | "ch" | "ab" | "abz" | "sm" | "mt" | "la" | "lo" | "rq" | "sr" | "lp" | "dn" | "ht" | "gc" | "gcz" | "lc" | "lcz" | "yn" | "gl" | "yk" | "eb" | "dk" | "ex" | "sc" | "zk" | "el" | "cn" | "gg" | "br" | "dp" | "gr" | "py" | "dg" | "dc" | "kb" | "gs" | "dr" | "ma" | "zr" | "fl" | "sv" | "gm" | "tg" | "bx" | "ga" | "hw" | "bc" | "nk" | "ft" | "ml" | "zp" | "zm" | "yu" | "kh" | "yd" | "omega" | "alpha" | null>(null);
   // ハンコック awakening preview (player spec
   // 2026-12-09): like the mega previews, the preview's
   // 覚醒 button swaps the shown fighter to
@@ -1488,6 +1490,8 @@ function CardViewInner({
   const isLopunny = (baseFighter.appearance as Appearance).species === "lopunny";
   const isDragonite = (baseFighter.appearance as Appearance).species === "dragonite";
   const isHeatran = (baseFighter.appearance as Appearance).species === "heatran";
+  const isGroudon = (baseFighter.appearance as Appearance).species === "groudon";
+  const isKyogre = (baseFighter.appearance as Appearance).species === "kyogre";
   const isGarchomp = (baseFighter.appearance as Appearance).species === "garchomp";
   const isLucario = (baseFighter.appearance as Appearance).species === "lucario";
   const isAbomasnow = (baseFighter.appearance as Appearance).species === "abomasnow";
@@ -1630,6 +1634,10 @@ function CardViewInner({
                                                                                                         ? megaDragoniteFighter(baseFighter)
                                                                                                       : megaPreview === "ht" && isHeatran
                                                                                                         ? megaHeatranFighter(baseFighter)
+                                      : megaPreview === "omega" && isGroudon
+                                        ? primalGroudonFighter(baseFighter)
+                                      : megaPreview === "alpha" && isKyogre
+                                        ? primalKyogreFighter(baseFighter)
                                                                                                       : megaPreview === "gc" && isGarchomp
                                                                                                         ? megaGarchompFighter(baseFighter)
                                                                                                         : megaPreview === "gcz" && isGarchomp
@@ -5705,6 +5713,82 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
           </button>
         </div>
       )}
+      {!compact && !still && isGroudon && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "omega" ? "ゲンシカイキを解除する" : "ゲンシグラードンのプレビューを見る"}
+            aria-pressed={megaPreview === "omega"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "omega" ? null : "omega");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 16,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(200,40,30,0.95), rgba(90,20,10,0.95))",
+              border: megaPreview === "omega" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "omega"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,140,60,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(255,140,60,0.85)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            Ω
+          </button>
+        </div>
+      )}
+      {!compact && !still && isKyogre && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "alpha" ? "ゲンシカイキを解除する" : "ゲンシカイオーガのプレビューを見る"}
+            aria-pressed={megaPreview === "alpha"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "alpha" ? null : "alpha");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 16,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(30,110,220,0.95), rgba(10,40,110,0.95))",
+              border: megaPreview === "alpha" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "alpha"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(90,200,255,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(90,200,255,0.85)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            α
+          </button>
+        </div>
+      )}
       {!compact && !still && isAbomasnow && (
         <div
           className="absolute flex flex-col gap-2"
@@ -7787,6 +7871,10 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
                                                             ? "カイリュー → メガカイリュー"
                                                           : fx.kind === "megaHT"
                                                             ? "ヒードラン → メガヒードラン"
+                                                          : fx.kind === "genshiOmega"
+                                                            ? "グラードン → ゲンシグラードン"
+                                                          : fx.kind === "genshiAlpha"
+                                                            ? "カイオーガ → ゲンシカイオーガ"
                                                           : null;
     const nameFs =
       (fighter.name.length > 10 ? 15 : fighter.name.length > 7 ? 19 : 24) * fs + (compact ? 2 : 0);
