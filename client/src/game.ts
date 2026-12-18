@@ -268,6 +268,7 @@ export const STATUS_NAME_PATTERN =
 export function isHealSkill(skillName: string): boolean {
   return (
     // バッチ165〜170 heals whose names carry no heal keyword.
+    skillName === "つきのひかり" ||
     skillName === "酒場の料理" ||
     skillName === "お守りの力" ||
     skillName === "蛞蝓大活劇" ||
@@ -6414,6 +6415,21 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "chrollo" && skillName === "栞のテーマ") return 2;
   if (species === "citron" && skillName === "じしん") return 1;
   if (species === "zoroark2026" && skillName === "シャドークロー") return 1;
+  if (species === "muku2026" && skillName === "かえんほうしゃ") return 1;
+  if (species === "megalopunny" && skillName === "でんこうせっか") return 1;
+  if (species === "hisuizoroark" && skillName === "シャドークロー") return 1;
+  if (species === "kingambit" && skillName === "アイアンヘッド") return 1;
+  if (species === "ardyn" && skillName === "闇の力（やみのちから）") return 1;
+  if (species === "ardyn" && skillName === "星の病（ほしのやまい）") return 3;
+  if (species === "killua2026" && skillName === "落雷（ナルカミ）") return 1;
+  if (species === "killua-kannmuru" && skillName === "神速・雷掌（カンムル・イズツシ）") return 2;
+  if (species === "barbaracle" && skillName === "ストーンエッジ") return 1;
+  if (species === "chandelure" && skillName === "シャドーボール") return 1;
+  if (species === "pippi2026" && skillName === "つきのひかり") return 1;
+  if (species === "roaringmoon" && skillName === "あくのはどう") return 1;
+  if (species === "chili2026" && skillName === "じしん") return 1;
+  if (species === "furadari" && skillName === "ブレイブバード") return 1;
+  if (species === "nanjamo" && skillName === "エレキネット") return 1;
   if (species === "lugia" && skillName === "ぼうふう") return 3;
   if (species === "kanari" && skillName === "ほうでん") return 1;
   if (species === "luida" && skillName === "酒場の応援") return 2;
@@ -6495,6 +6511,26 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "citron" && skillName === "じしん") return "近";
   if (species === "zoroark2026" && skillName === "ナイトバースト") return "遠";
   if (species === "zoroark2026" && skillName === "シャドークロー") return "近";
+  if (species === "muku2026") return "遠";
+  if (species === "megalopunny") return "近";
+  if (species === "hisuizoroark" && skillName === "ひゃっきやこう") return "遠";
+  if (species === "hisuizoroark" && skillName === "シャドークロー") return "近";
+  if (species === "kingambit") return "近";
+  if (species === "ardyn" && skillName === "闇の力（やみのちから）") return "近";
+  if (species === "ardyn" && skillName === "星の病（ほしのやまい）") return "遠";
+  if (species === "killua2026" && skillName === "雷掌（イズツシ）") return "近";
+  if (species === "killua2026" && skillName === "落雷（ナルカミ）") return "遠";
+  if (species === "killua-kannmuru") return "近";
+  if (species === "hisoka" && skillName === "トランプアサルト") return "遠";
+  if (species === "barbaracle") return "近";
+  if (species === "chandelure") return "遠";
+  if (species === "pippi2026") return "遠";
+  if (species === "roaringmoon" && skillName === "ドラゴンクロー") return "近";
+  if (species === "roaringmoon" && skillName === "あくのはどう") return "遠";
+  if (species === "chili2026") return "近";
+  if (species === "furadari" && skillName === "ハイドロポンプ") return "遠";
+  if (species === "furadari" && skillName === "ブレイブバード") return "近";
+  if (species === "nanjamo") return "遠";
   if (species === "megaaerodactyl" && skillName === "ストーンエッジ") return "近";
   // ユフィ's 忍術 (player spec 2026-12-10) is loosed
   // from afar; ハンゾー's same-named 忍術 stays 近.
@@ -10299,6 +10335,35 @@ export function chochoButterflyForm(f: Fighter): Fighter {
     abilityName: "蝶のチャクラ",
     abilityDesc: "変身時にこうげきが1段階上昇し、変身中はぼうぎょが上がって受けるダメージが20%減る。",
     appearance: { ...f.appearance, species: "chocho-butterfly" },
+  };
+}
+
+
+// キルア（神速形態） (player spec 2026-12-18):
+// HP50%以下で神速（カンムル）により変身、HP引き継ぎ、
+// こうげき42・すばやさ50。電光石火: 必ず先行・30%回避。
+export function killuaKannmuruForm(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "キルア＝ゾルディック（神速形態）",
+    epithet: "暗殺一家の三男",
+    elementId: "thunder",
+    subElementId: "brave",
+    hp: f.hp,
+    atk: 42,
+    spd: 50,
+    skill1Name: "疾風迅雷（しっぷうじんらい）",
+    skill1Power: 260,
+    skill1Desc: "電気を纏って目にも止まらぬ速さで近距離から相手1体を攻撃する。命中した相手に30%の確率で麻痺を付与する。",
+    skill1Element: "thunder",
+    skill2Name: "神速・雷掌（カンムル・イズツシ）",
+    skill2Power: 130,
+    skill2Desc: "神速で近距離の相手全員に雷掌を叩き込む。命中した相手に30%の確率ですくみを付与する。使った後は2ターン使えない。",
+    skill2Element: "thunder",
+    abilityName: "電光石火（でんこうせっか）",
+    abilityDesc: "必ず相手より先に行動でき、攻撃を30%の確率で回避する。",
+    appearance: { ...f.appearance, species: "killua-kannmuru" },
   };
 }
 

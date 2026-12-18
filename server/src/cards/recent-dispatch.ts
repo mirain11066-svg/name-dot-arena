@@ -11,12 +11,28 @@ meltanCard, mrfmariaCard, yakumoreisoCard
 import {
 BELLIBOLT_NAMES, CERULEDGE2026_NAMES, ESCAVALIER_NAMES, HYDREIGON_NAMES, IZUNA_NAMES,
 CHROLLO2026_NAMES, CITRON_NAMES, FUTON2026_NAMES, GENTHRU2026_NAMES, KUBOYASU2026_NAMES, PHINKS_NAMES, PROMPTO_NAMES, SPIDOPS_NAMES, ZOROARK2026_NAMES, belliboltCard, ceruledge2026Card, chrollo2026Card, citronCard, escavalierCard,
-futon2026Card, genthru2026Card, hydreigonCard, izunaCard, kuboyasu2026Card, phinksCard, promptoCard, spidopsCard, zoroark2026Card
+futon2026Card, genthru2026Card, hydreigonCard, izunaCard, kuboyasu2026Card, phinksCard, promptoCard, spidopsCard, zoroark2026Card,
+ARDYN_NAMES, BARBARACLE2026_NAMES, CHANDELURE2026_NAMES, CHILI2026_NAMES, FURADARI_NAMES, HISOKA2026_NAMES, HISUIZOROARK_NAMES, KILLUA2026_NAMES, KINGAMBIT2026_NAMES, MEGALOPUNNY_NAMES, MUKU2026_NAMES, NANJAMO_NAMES, PIPPI2026_NAMES, ROARINGMOON2026_NAMES, ardynCard, barbaracle2026Card, chandelure2026Card, chili2026Card, furadariCard, hisoka2026Card, hisuizoroarkCard, killua2026Card, kingambit2026Card, megalopunnyCard, muku2026Card, nanjamoCard, pippi2026Card, roaringmoon2026Card
 } from "./fixed-20261218";
 
 export function recentFixedCard(name) {
   // 固定カード追加 (player specs 2026-12-18) は旧定義
   // (ソウブレイズ / 窪谷須亜蓮) より先に解決する。
+  // 未反映21枚 (2026-12-18 15:54): 旧定義より先に解決。
+  if (MUKU2026_NAMES.includes(name)) return muku2026Card(name);
+  if (MEGALOPUNNY_NAMES.includes(name)) return megalopunnyCard(name);
+  if (HISUIZOROARK_NAMES.includes(name)) return hisuizoroarkCard(name);
+  if (KINGAMBIT2026_NAMES.includes(name)) return kingambit2026Card(name);
+  if (ARDYN_NAMES.includes(name)) return ardynCard(name);
+  if (KILLUA2026_NAMES.includes(name)) return killua2026Card(name);
+  if (HISOKA2026_NAMES.includes(name)) return hisoka2026Card(name);
+  if (BARBARACLE2026_NAMES.includes(name)) return barbaracle2026Card(name);
+  if (CHANDELURE2026_NAMES.includes(name)) return chandelure2026Card(name);
+  if (PIPPI2026_NAMES.includes(name)) return pippi2026Card(name);
+  if (ROARINGMOON2026_NAMES.includes(name)) return roaringmoon2026Card(name);
+  if (CHILI2026_NAMES.includes(name)) return chili2026Card(name);
+  if (FURADARI_NAMES.includes(name)) return furadariCard(name);
+  if (NANJAMO_NAMES.includes(name)) return nanjamoCard(name);
   if (GENTHRU2026_NAMES.includes(name))
     return genthru2026Card(name);
   if (CHROLLO2026_NAMES.includes(name))

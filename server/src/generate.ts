@@ -958,7 +958,19 @@ import { generateSeriesBatchCard } from "./cards/series-dispatch";
 import { recentFixedCard } from "./cards/recent-dispatch";
 
 function generateFromNameInner(rawName) {
+  // 生の名前でも直近固定を先に当てる: ムクは正規名変換で
+  // ムク（ドラえもん）に寄ってしまうため (2026-12-18)。
+  const recentFixedRaw = recentFixedCard(String(rawName).trim());
+  if (recentFixedRaw)
+    return recentFixedRaw;
   const name = canonicalNameFor(rawName);
+  // 直近固定カード (player specs 2026-12-18) は全ての
+  // 旧定義・バッチより先に解決する。後ろに置くと同名の
+  // 旧カード (サザンドラ等) が先に当たって新仕様・新絵が
+  // 反映されなかった (2026-12-18 15:54 指摘)。
+  const recentFixedFirst = recentFixedCard(name);
+  if (recentFixedFirst)
+    return recentFixedFirst;
   if (PIKACHU_GMAX_NAMES.includes(name))
     return pikachuGigantamaxCard(name);
   if (name === "ピカチュウ" || name === "ぴかちゅう")
@@ -6726,6 +6738,20 @@ function remapHpForBalance(card) {
     return { ...card, hp: 890 };
   if (species === "zoroark2026")
     return { ...card, hp: 960 };
+  if (species === "muku2026") return { ...card, hp: 880 };
+  if (species === "megalopunny") return { ...card, hp: 980 };
+  if (species === "hisuizoroark") return { ...card, hp: 970 };
+  if (species === "kingambit") return { ...card, hp: 960 };
+  if (species === "ardyn") return { ...card, hp: 1070 };
+  if (species === "killua2026") return { ...card, hp: 900 };
+  if (species === "hisoka") return { ...card, hp: 165 };
+  if (species === "barbaracle") return { ...card, hp: 920 };
+  if (species === "chandelure") return { ...card, hp: 900 };
+  if (species === "pippi2026") return { ...card, hp: 800 };
+  if (species === "roaringmoon") return { ...card, hp: 1000 };
+  if (species === "chili2026") return { ...card, hp: 900 };
+  if (species === "furadari") return { ...card, hp: 980 };
+  if (species === "nanjamo") return { ...card, hp: 880 };
   if (species === "lugia")
     return { ...card, hp: 1050 };
   if (species === "kanari")

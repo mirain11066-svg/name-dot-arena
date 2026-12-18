@@ -1640,6 +1640,20 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   if (species === "chrollo") return "legend"; // UR (player spec 2026-12-18)
   if (species === "citron") return "sr"; // SR (player spec 2026-12-18)
   if (species === "zoroark2026") return "ultra"; // SSR (player spec 2026-12-18)
+  if (species === "muku2026") return "sr";
+  if (species === "megalopunny") return "ultra";
+  if (species === "hisuizoroark") return "ultra";
+  if (species === "kingambit") return "sr";
+  if (species === "ardyn") return "legend";
+  if (species === "killua2026" || species === "killua-kannmuru") return "sr";
+  if (species === "hisoka") return "sr";
+  if (species === "barbaracle") return "sr";
+  if (species === "chandelure") return "sr";
+  if (species === "pippi2026") return "normal";
+  if (species === "roaringmoon") return "ultra";
+  if (species === "chili2026") return "sr";
+  if (species === "furadari") return "ultra";
+  if (species === "nanjamo") return "sr";
   const s = strengthScore(c);
   if (c.classId === "item") return s >= 430 ? "sr" : "rare";
   if (s >= 625) return "splr"; // LR

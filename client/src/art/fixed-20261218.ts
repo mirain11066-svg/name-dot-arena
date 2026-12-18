@@ -16,6 +16,22 @@ import chrolloArt from "../assets/chrollo-art.webp";
 import citronArt from "../assets/citron-art.webp";
 import zoroarkArt from "../assets/zoroark-art.webp";
 
+import muku2026Art from "../assets/muku2026-art.webp";
+import megalopunnyArt from "../assets/megalopunny-art.webp";
+import hisuizoroarkArt from "../assets/hisuizoroark-art.webp";
+import kingambitArt from "../assets/kingambit2026-art.webp";
+import ardynArt from "../assets/ardyn-art.webp";
+import killua2026Art from "../assets/killua2026-art.webp";
+import killua_kannmuruArt from "../assets/killua-kannmuru-art.webp";
+import hisokaArt from "../assets/hisoka2026-art.webp";
+import barbaracleArt from "../assets/barbaracle2026-art.webp";
+import chandelureArt from "../assets/chandelure2026-art.webp";
+import pippi2026Art from "../assets/pippi2026-art.webp";
+import roaringmoonArt from "../assets/roaringmoon2026-art.webp";
+import chili2026Art from "../assets/chili2026-art.webp";
+import furadariArt from "../assets/furadari-art.webp";
+import nanjamoArt from "../assets/nanjamo-art.webp";
+
 export const ART: Record<string, { src: string; objectPosition: string }> = {
   hydreigon: { src: hydreigonArt, objectPosition: "50% 50%" },
   izuna: { src: izunaArt, objectPosition: "50% 50%" },
@@ -30,4 +46,19 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   chrollo: { src: chrolloArt, objectPosition: "50% 50%" },
   citron: { src: citronArt, objectPosition: "50% 50%" },
   zoroark2026: { src: zoroarkArt, objectPosition: "50% 50%" },
+  muku2026: { src: muku2026Art, objectPosition: "50% 50%" },
+  megalopunny: { src: megalopunnyArt, objectPosition: "50% 50%" },
+  hisuizoroark: { src: hisuizoroarkArt, objectPosition: "50% 50%" },
+  kingambit: { src: kingambitArt, objectPosition: "50% 50%" },
+  ardyn: { src: ardynArt, objectPosition: "50% 50%" },
+  killua2026: { src: killua2026Art, objectPosition: "50% 50%" },
+  "killua-kannmuru": { src: killua_kannmuruArt, objectPosition: "50% 50%" },
+  hisoka: { src: hisokaArt, objectPosition: "50% 50%" },
+  barbaracle: { src: barbaracleArt, objectPosition: "50% 50%" },
+  chandelure: { src: chandelureArt, objectPosition: "50% 50%" },
+  pippi2026: { src: pippi2026Art, objectPosition: "50% 50%" },
+  roaringmoon: { src: roaringmoonArt, objectPosition: "50% 50%" },
+  chili2026: { src: chili2026Art, objectPosition: "50% 50%" },
+  furadari: { src: furadariArt, objectPosition: "50% 50%" },
+  nanjamo: { src: nanjamoArt, objectPosition: "50% 50%" },
 };

@@ -248,7 +248,7 @@ export function futon2026Card(name: string): GeneratedCard {
 // わざ1威力+20 (最大+60、battle.tsx)。廻天240近単
 // ブレイブ30%すくみ、旅団の拳130近全ブレイブ
 // 30%こうげき-1 CT2。
-export const PHINKS_NAMES = ["フィンクス", "フィンクス＝マグカブ", "ふぃんくす", "Phinks", "Phinks Magcub"];
+export const PHINKS_NAMES = ["フィンクス", "フィンクス＝マグカブ", "フィンクス・マグカブ", "ふぃんくす", "Phinks", "Phinks Magcub"];
 export function phinksCard(name: string): GeneratedCard {
   return fixed20261218("フィンクス＝マグカブ", {
     epithet: "幻影旅団", classId: "hero",
@@ -389,5 +389,268 @@ export function zoroark2026Card(name: string): GeneratedCard {
     d2: "影の爪で切り裂いて近距離から相手1体を攻撃する。30%の確率でクリティカルになる。使った後は1ターン使えない。",
     ab: ["イリュージョン", "バトル開始後、攻撃を受けるまで自分のコレクション内のランダムな別のカードに姿を変える。見た目だけ変わるので、能力はそのまま。"],
     scene: { bgTop: "#27124d", bgBottom: "#090514", pattern: "vortex", effect: "motes", effectColor: "#c81e3a" },
+  });
+}
+
+// ---- 未反映21枚の反映 (2026-12-18 15:54) ----
+// ムク【SR】シャンデラ使い、ホラー・ファイア、HP880。
+export const MUKU2026_NAMES = ["ムク", "むく", "Muku"];
+export function muku2026Card(name: string): GeneratedCard {
+  return fixed20261218("ムク", {
+    epithet: "シャンデラ使い", classId: "hero",
+    elementId: "horror", subElementId: "fire",
+    hp: 880, atk: 36, def: 30, spd: 38,
+    form: "humanoid", species: "muku2026",
+    skin: "#f6cfa5", hair: "#7a4a8a", primary: "#3a2a5e",
+    secondary: "#e8e4f4", accent: "#b18cff",
+    s1: ["シャドーボール", 240, "horror"],
+    d1: "シャンデラを繰り出し、影の球を放って遠距離から相手1体を攻撃する。命中した相手のこうげきを30%の確率で1段階低下させる。",
+    s2: ["かえんほうしゃ", 220, "fire"],
+    d2: "シャンデラを繰り出し、炎を放って遠距離から相手1体を攻撃する。命中した相手に30%の確率でやけどを付与する。使った後は1ターン使えない。",
+    ab: ["ジャスティス", "攻撃が命中した時、20%の確率で相手にやけどを付与する。"],
+    scene: { bgTop: "#241040", bgBottom: "#0a0518", pattern: "vortex", effect: "embers", effectColor: "#b18cff" },
+  });
+}
+// メガミミロップ【SSR】(仕様未着のためミミロップ既存
+// 仕様をメガ化した暫定) ノーン・ブレイブ、HP980。
+export const MEGALOPUNNY_NAMES = ["メガミミロップ", "めがみみろっぷ", "Mega Lopunny"];
+export function megalopunnyCard(name: string): GeneratedCard {
+  return fixed20261218("メガミミロップ", {
+    epithet: "月下の淑女兎", classId: "monster",
+    elementId: "normal", subElementId: "brave",
+    hp: 980, atk: 43, def: 32, spd: 48,
+    form: "humanoid", species: "megalopunny",
+    skin: "#a87c48", hair: "#7a5626", primary: "#7a5626",
+    secondary: "#f2e4cc", accent: "#e8c85a",
+    s1: ["とびひざげり", 260, "brave"],
+    d1: "跳び上がって膝を叩き込み、近距離から相手1体を攻撃する。命中した相手に30%の確率ですくみを付与する。",
+    s2: ["でんこうせっか", 220, "normal"],
+    d2: "目にも止まらぬ速さで近距離から相手1体を攻撃する。必ず相手より先に行動できる。使った後は1ターン使えない。",
+    ab: ["きもったま", "攻撃が命中した時、30%の確率で自身のすばやさを1段階上昇する。"],
+    scene: { bgTop: "#2b3040", bgBottom: "#0c0f16", pattern: "stars", effect: "sparkles", effectColor: "#c8ccd8" },
+  });
+}
+// ゾロアーク（ヒスイのすがた）【SSR】ばけぎつね
+// ポケモン、ホラー・ノーン、HP970、背景雪原。
+export const HISUIZOROARK_NAMES = ["ゾロアーク（ヒスイのすがた）", "ヒスイゾロアーク", "ひすいぞろあーく", "Hisuian Zoroark"];
+export function hisuizoroarkCard(name: string): GeneratedCard {
+  return fixed20261218("ゾロアーク（ヒスイのすがた）", {
+    epithet: "ばけぎつねポケモン", classId: "monster",
+    elementId: "horror", subElementId: "normal",
+    hp: 970, atk: 43, def: 32, spd: 46,
+    form: "beast", species: "hisuizoroark",
+    skin: "#e8e4da", hair: "#c81e3a", primary: "#e8e4da",
+    secondary: "#8a94a4", accent: "#c81e3a",
+    s1: ["ひゃっきやこう", 260, "horror"],
+    d1: "怨念の行列を呼び出して遠距離から相手1体を攻撃する。命中した相手に30%の確率で恐怖を付与する。",
+    s2: ["シャドークロー", 240, "horror"],
+    d2: "影の爪で切り裂いて近距離から相手1体を攻撃する。30%の確率でクリティカルになる。使った後は1ターン使えない。",
+    ab: ["イリュージョン", "バトル開始後、攻撃を受けるまで自分のコレクション内のランダムな別のカードに姿を変える。見た目だけ変わるので、能力はそのまま。"],
+    scene: { bgTop: "#cfe8f7", bgBottom: "#7ab8d9", pattern: "waves", effect: "snow", effectColor: "#ffffff" },
+  });
+}
+// ドドゲザン【SR】刃の覇王、ダークネス・メタル、
+// HP960、背景戦国の原。仕様は既存のまま+生成絵。
+export const KINGAMBIT2026_NAMES = ["ドドゲザン", "どどげざん", "Kingambit"];
+export function kingambit2026Card(name: string): GeneratedCard {
+  return fixed20261218("ドドゲザン", {
+    epithet: "刃の覇王", classId: "monster",
+    elementId: "dark", subElementId: "metal",
+    hp: 960, atk: 36, def: 40, spd: 18,
+    form: "humanoid", species: "kingambit",
+    skin: "#6a2a3a", hair: "#2e3440", primary: "#6a2a3a",
+    secondary: "#2e3440", accent: "#c9a227",
+    s1: ["ドゲザン", 240, "dark"],
+    d1: "頭の刃を振り下ろして近距離から相手1体を斬る。命中した相手に30%の確率ですくみを付与する。",
+    s2: ["アイアンヘッド", 230, "metal"],
+    d2: "鋼の頭で突進して近距離から相手1体を攻撃する。命中した相手に30%の確率ですくみを付与する。使った後は1ターン使えない。",
+    ab: ["そうだいしょう", "自分が最後の1枚になると、こうげきが2倍になる。"],
+    scene: { bgTop: "#f7d9a0", bgBottom: "#b87a3a", pattern: "rays", effect: "embers", effectColor: "#ffb74d" },
+  });
+}
+// アーデン・イズニア【UR】帝国宰相、ダークネス・
+// フェイカー、HP1070。
+export const ARDYN_NAMES = ["アーデン・イズニア", "アーデン", "あーでん", "Ardyn", "Ardyn Izunia"];
+export function ardynCard(name: string): GeneratedCard {
+  return fixed20261218("アーデン・イズニア", {
+    epithet: "帝国宰相", classId: "hero",
+    elementId: "dark", subElementId: "faker",
+    hp: 1070, atk: 48, def: 36, spd: 42,
+    form: "humanoid", species: "ardyn",
+    skin: "#f0c8a0", hair: "#8a2a3a", primary: "#2a2a3a",
+    secondary: "#e8e4da", accent: "#c9a227",
+    s1: ["闇の力（やみのちから）", 280, "dark"],
+    d1: "闇の力を纏って近距離から相手1体を斬りつける。命中した相手の能力上昇を解除する。使った後は1ターン使えない。",
+    s2: ["星の病（ほしのやまい）", 150, "dark"],
+    d2: "闇を広げて遠距離から相手全員を蝕む。命中した相手に30%の確率で呪いを付与する。使った後は3ターン使えない。",
+    ab: ["シガイの力（シガイのちから）", "攻撃を受けた時、30%の確率で相手に呪いを付与する。HP50%以下では与ダメが20%アップする。"],
+    scene: { bgTop: "#241040", bgBottom: "#0a0518", pattern: "vortex", effect: "motes", effectColor: "#c81e3a" },
+  });
+}
+// キルア＝ゾルディック【SR】暗殺一家の三男、
+// エレキ・ブレイブ、HP900。神速（カンムル）で
+// HP50%以下に神速形態へ変身 (game.ts killuaKannmuruForm)。
+export const KILLUA2026_NAMES = ["キルア＝ゾルディック", "キルア・ゾルディック", "キルア", "きるあ", "Killua", "Killua Zoldyck"];
+export function killua2026Card(name: string): GeneratedCard {
+  return fixed20261218("キルア＝ゾルディック", {
+    epithet: "暗殺一家の三男", classId: "hero",
+    elementId: "thunder", subElementId: "brave",
+    hp: 900, atk: 37, def: 30, spd: 48,
+    form: "humanoid", species: "killua2026",
+    skin: "#ffe0d0", hair: "#e8ecf2", primary: "#3a4a8a",
+    secondary: "#e8ecf2", accent: "#7ad8f7",
+    s1: ["雷掌（イズツシ）", 240, "thunder"],
+    d1: "掌に電気を集めて近距離から相手1体を攻撃する。命中した相手に30%の確率で麻痺を付与する。",
+    s2: ["落雷（ナルカミ）", 220, "thunder"],
+    d2: "頭上から雷を落として遠距離から相手1体を攻撃する。命中した相手のすばやさを30%の確率で1段階低下させる。使った後は1ターン使えない。",
+    ab: ["神速（カンムル）", "HP50%以下になると、神速形態に変身する。1回のみ。"],
+    scene: { bgTop: "#0d2a4a", bgBottom: "#06182e", pattern: "rays", effect: "sparks", effectColor: "#7ad8f7" },
+  });
+}
+// ヒソカ【SR】奇術師、フェイカー、HP165固定のまま。
+export const HISOKA2026_NAMES = ["ヒソカ・モロウ", "ヒソカ", "ひそか", "Hisoka"];
+export function hisoka2026Card(name: string): GeneratedCard {
+  return fixed20261218("ヒソカ", {
+    epithet: "奇術師", classId: "monster",
+    elementId: "faker", subElementId: null,
+    hp: 165, atk: 34, def: 24, spd: 33,
+    form: "humanoid", species: "hisoka",
+    skin: "#ffe0d0", hair: "#c03a2a", primary: "#ffffff",
+    secondary: "#ffffff", accent: "#c81e3a",
+    s1: ["バンジーガム", 270, "faker"],
+    d1: "ゴムとオーラの性質を持つ念をまとう構え。攻撃を受けると、近・遠を問わずその敵に反撃ダメージを与える。",
+    s2: ["トランプアサルト", 100, "faker"],
+    d2: "念を込めたトランプを遠距離から敵全体へ投げつける。",
+    ab: ["ドッキリテクスチャー", "攻撃してきた敵を1度だけ2ターンの間、幻状態にする。"],
+    scene: { bgTop: "#3a0d2a", bgBottom: "#14050f", pattern: "vortex", effect: "sparkles", effectColor: "#c81e3a" },
+  });
+}
+// ガメノデス【SR】岩の集合体、グラウンド・ウォータ、
+// HP920。仕様は既存のまま+生成絵。
+export const BARBARACLE2026_NAMES = ["ガメノデス", "がめのです", "Barbaracle"];
+export function barbaracle2026Card(name: string): GeneratedCard {
+  return fixed20261218("ガメノデス", {
+    epithet: "岩の集合体", classId: "monster",
+    elementId: "earth", subElementId: "water",
+    hp: 920, atk: 32, def: 42, spd: 20,
+    form: "golem", species: "barbaracle",
+    skin: "#8a7a5c", hair: "#6a5a44", primary: "#9a8a6a",
+    secondary: "#7a6a50", accent: "#f4e542",
+    s1: ["シェルブレード", 200, "water"],
+    d1: "貝の刃で近距離から相手1体を斬る。命中した相手のぼうぎょを30%の確率で1段階低下させる。",
+    s2: ["ストーンエッジ", 210, "earth"],
+    d2: "尖った岩を突き上げて近距離から相手1体を攻撃する。30%の確率でクリティカルになる。使った後は1ターン使えない。",
+    ab: ["かたいツメ", "近距離わざの与ダメが20%アップする。"],
+    scene: { bgTop: "#3d2c08", bgBottom: "#171004", pattern: "grid", effect: "motes", effectColor: "#d8b25c" },
+  });
+}
+// シャンデラ【SR】魂を吊るす燭台、ホラー・ファイア、
+// HP900、背景タワーオブヘブン内部。仕様は既存+生成絵。
+export const CHANDELURE2026_NAMES = ["シャンデラ", "しゃんでら", "Chandelure"];
+export function chandelure2026Card(name: string): GeneratedCard {
+  return fixed20261218("シャンデラ", {
+    epithet: "魂を吊るす燭台", classId: "monster",
+    elementId: "horror", subElementId: "fire",
+    hp: 900, atk: 36, def: 30, spd: 28,
+    form: "ghost", species: "chandelure",
+    skin: "#3a3a5a", hair: "#2e2438", primary: "#3a3a5a",
+    secondary: "#2e2438", accent: "#b18cff",
+    s1: ["オーバーヒート", 250, "fire"],
+    d1: "燃え盛る炎を放って遠距離から相手1体を攻撃する。命中した相手に30%の確率でやけどを付与する。",
+    s2: ["シャドーボール", 230, "horror"],
+    d2: "影の球を放って遠距離から相手1体を攻撃する。命中した相手のこうげきを30%の確率で1段階低下させる。使った後は1ターン使えない。",
+    ab: ["もらいび", "ファイアの攻撃を受けた時、ダメージを受けずにこうげきを1段階上昇する。"],
+    scene: { bgTop: "#1e1038", bgBottom: "#07040f", pattern: "stars", effect: "motes", effectColor: "#8a6ac8" },
+  });
+}
+// ピッピ【N】ようせいポケモン、ラブリー、HP800。
+export const PIPPI2026_NAMES = ["ピッピ", "ぴっぴ", "Clefairy"];
+export function pippi2026Card(name: string): GeneratedCard {
+  return fixed20261218("ピッピ", {
+    epithet: "ようせいポケモン", classId: "monster",
+    elementId: "lovely", subElementId: null,
+    hp: 800, atk: 24, def: 28, spd: 30,
+    form: "beast", species: "pippi2026",
+    skin: "#f7c8d8", hair: "#f7c8d8", primary: "#f7c8d8",
+    secondary: "#ffffff", accent: "#c94f7a",
+    s1: ["ゆびをふる", 180, "normal"],
+    d1: "指を振って不思議な力を呼び、遠距離から相手1体を攻撃する。命中した相手に30%の確率で幻を付与する。",
+    s2: ["つきのひかり", 150, "light"],
+    d2: "月の光で味方1人のHPを150回復する単体回復。使った後は1ターン使えない。",
+    ab: ["フレンドガード", "味方全体の被ダメを10%軽減する。"],
+    scene: { bgTop: "#2b3040", bgBottom: "#0c0f16", pattern: "stars", effect: "sparkles", effectColor: "#f7c8d8" },
+  });
+}
+// トドロクツキ【SSR】パラドックスポケモン、ドラゴン・
+// ダークネス、HP1000、背景エリアゼロ。
+export const ROARINGMOON2026_NAMES = ["トドロクツキ", "とどろくつき", "Roaring Moon"];
+export function roaringmoon2026Card(name: string): GeneratedCard {
+  return fixed20261218("トドロクツキ", {
+    epithet: "パラドックスポケモン", classId: "monster",
+    elementId: "dragon", subElementId: "dark",
+    hp: 1000, atk: 45, def: 34, spd: 44,
+    form: "dragon", species: "roaringmoon",
+    skin: "#5e35b1", hair: "#ef5350", primary: "#5e35b1",
+    secondary: "#ef5350", accent: "#4527a0",
+    s1: ["ドラゴンクロー", 260, "dragon"],
+    d1: "鋭い爪で近距離から相手1体を斬り裂く。命中した相手の能力上昇を30%の確率で解除する。",
+    s2: ["あくのはどう", 240, "dark"],
+    d2: "悪意に満ちたオーラを放って遠距離から相手1体を攻撃する。命中した相手に30%の確率ですくみを付与する。使った後は1ターン使えない。",
+    ab: ["こだいかっせい", "バトル開始時、こうげきを1段階上昇する。"],
+    scene: { bgTop: "#2a1450", bgBottom: "#0c0618", pattern: "rays", effect: "embers", effectColor: "#9a7bff" },
+  });
+}
+// チリ【SR】パルデア四天王、グラウンド・ブレイブ、HP900。
+export const CHILI2026_NAMES = ["チリ", "ちり", "Rika"];
+export function chili2026Card(name: string): GeneratedCard {
+  return fixed20261218("チリ", {
+    epithet: "パルデア四天王", classId: "hero",
+    elementId: "earth", subElementId: "brave",
+    hp: 900, atk: 37, def: 36, spd: 36,
+    form: "humanoid", species: "chili2026",
+    skin: "#f0c8a0", hair: "#2a7a4a", primary: "#3a3a3a",
+    secondary: "#e8e4da", accent: "#7ac74a",
+    s1: ["どくづき", 240, "creepy"],
+    d1: "ドオーを繰り出し、毒の指で近距離から相手1体を突く。命中した相手に30%の確率で毒を付与する。",
+    s2: ["じしん", 120, "earth"],
+    d2: "ナマズンを繰り出し、大地を揺らして近距離から相手全員を攻撃する。命中した相手のすばやさを30%の確率で1段階低下させる。使った後は1ターン使えない。",
+    ab: ["四天王の貫禄（してんのうのかんろく）", "被ダメを15%軽減する。"],
+    scene: { bgTop: "#3d2c08", bgBottom: "#171004", pattern: "grid", effect: "motes", effectColor: "#d8b25c" },
+  });
+}
+// フラダリ【SSR】フレア団ボス、ファイア・ダークネス、HP980。
+export const FURADARI_NAMES = ["フラダリ", "ふらだり", "Lysandre"];
+export function furadariCard(name: string): GeneratedCard {
+  return fixed20261218("フラダリ", {
+    epithet: "フレア団ボス", classId: "hero",
+    elementId: "fire", subElementId: "dark",
+    hp: 980, atk: 42, def: 34, spd: 38,
+    form: "humanoid", species: "furadari",
+    skin: "#f0c8a0", hair: "#c81e3a", primary: "#1a1a22",
+    secondary: "#c81e3a", accent: "#f5821f",
+    s1: ["ハイドロポンプ", 260, "water"],
+    d1: "ギャラドスを繰り出し、水を勢いよく噴射して遠距離から相手1体を攻撃する。命中した相手に30%の確率ですくみを付与する。",
+    s2: ["ブレイブバード", 240, "wind"],
+    d2: "ファイアローを繰り出し、炎を纏って近距離から相手1体に突進する。反動で最大HPの10%のダメージを受ける。使った後は1ターン使えない。",
+    ab: ["美しい世界（うつくしいせかい）", "HP50%以下の時、与ダメが20%アップする。"],
+    scene: { bgTop: "#4a0d1a", bgBottom: "#18050a", pattern: "rays", effect: "embers", effectColor: "#ff7a3c" },
+  });
+}
+// ナンジャモ【SR】エレキ配信者、エレキ・ラブリー、HP880。
+export const NANJAMO_NAMES = ["ナンジャモ", "なんじゃも", "Iono"];
+export function nanjamoCard(name: string): GeneratedCard {
+  return fixed20261218("ナンジャモ", {
+    epithet: "エレキ配信者", classId: "hero",
+    elementId: "thunder", subElementId: "lovely",
+    hp: 880, atk: 34, def: 28, spd: 44,
+    form: "humanoid", species: "nanjamo",
+    skin: "#ffe0d0", hair: "#7ad8f7", primary: "#f7c8d8",
+    secondary: "#7ad8f7", accent: "#ffe94a",
+    s1: ["でんじほう", 240, "thunder"],
+    d1: "ハラバリーを繰り出し、電磁砲を放って遠距離から相手1体を攻撃する。命中した相手に30%の確率で麻痺を付与する。",
+    s2: ["エレキネット", 110, "thunder"],
+    d2: "電気の網を広げて遠距離から相手全員を攻撃する。命中した相手のすばやさを30%の確率で1段階低下させる。使った後は1ターン使えない。",
+    ab: ["エレキ配信（エレキはいしん）", "攻撃が命中した時、30%の確率で自身のすばやさを1段階上昇する。"],
+    scene: { bgTop: "#0d2a4a", bgBottom: "#06182e", pattern: "waves", effect: "sparks", effectColor: "#ffe94a" },
   });
 }
