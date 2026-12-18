@@ -12899,3 +12899,7 @@ select[aria-label="ページを選ぶ"] {
   .nda-kira::before,
   .nda-kira::after { animation: none !important; }
 }
+
+/* マイコレ編集 (nda-mycolle-edit-v3): 誤タップ・スクロール干渉を減らす */
+.nda-mycolle-vibe button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.nda-mycolle-vibe img { -webkit-user-drag: none; user-select: none; }
