@@ -1336,3 +1336,29 @@ export function yoshinama2026Card(name: string): GeneratedCard {
     scene: { bgTop: "#2a2a4a", bgBottom: "#141428", pattern: "rays", effect: "motes", effectColor: "#ffb8d8" },
   });
 }
+
+// ガルマッゾ【SSR】魔界の門の主、ダークネス・
+// クリーピー、HP1020・こうげき43・すばやさ30
+// (player spec 2026-12-18, ドラゴンクエストVII)。
+// 魔界の門: 倒された時、相手全体のこうげき・
+// すばやさ1段階低下 (両側、battle.tsx
+// genericAfterAttack + ターン終了時 sweep)。
+// ドルマドン270遠単ダークネス30%呪い、イオナズン
+// 140遠全ホーリー30%すくみCT2。
+export const GARUMAZZO2026_NAMES = ["ガルマッゾ", "がるまっぞ", "Galmazzo", "Garumazzo"];
+export function garumazzo2026Card(name: string): GeneratedCard {
+return fixed20261218("ガルマッゾ", {
+epithet: "魔界の門の主", classId: "monster",
+elementId: "dark", subElementId: "creepy",
+hp: 1020, atk: 43, def: 36, spd: 30,
+form: "beast", species: "garumazzo2026",
+skin: "#e88bb0", hair: "#2a1a3a", primary: "#c95a8a",
+secondary: "#3a1a5a", accent: "#9a3aff",
+s1: ["ドルマドン", 270, "dark"],
+d1: "闇の魔力を凝縮して遠距離から相手1体を攻撃する。命中した相手に30%の確率で呪いを付与する。",
+s2: ["イオナズン", 140, "light"],
+d2: "爆発の呪文で遠距離から相手全員を攻撃する。命中した相手に30%の確率ですくみを付与する。使った後は2ターン使えない。",
+ab: ["魔界の門（まかいもん）", "倒された時、相手全体のこうげきとすばやさが1段階低下する。"],
+scene: { bgTop: "#1a0d2e", bgBottom: "#07030f", pattern: "vortex", effect: "embers", effectColor: "#c95aff" },
+});
+}
