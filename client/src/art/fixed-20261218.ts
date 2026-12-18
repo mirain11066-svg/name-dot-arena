@@ -92,6 +92,8 @@ import achilles2026Art from "../assets/achilles2026-art.webp";
 import golurk2026Art from "../assets/golurk2026-art.webp";
 import druddigon2026Art from "../assets/druddigon2026-art.webp";
 import conkeldurr2026Art from "../assets/conkeldurr2026-art.webp";
+import hendrickson2026Art from "../assets/hendrickson2026-art.webp";
+import hendricksonGreyArt from "../assets/hendrickson-grey-art.webp";
 
 export const ART: Record<string, { src: string; objectPosition: string }> = {
   hydreigon: { src: hydreigonArt, objectPosition: "50% 50%" },
@@ -184,4 +186,6 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   druddigon2026: { src: druddigon2026Art, objectPosition: "50% 50%" },
   stunfisk2026: { src: stunfisk2026Art, objectPosition: "50% 50%" },
   conkeldurr2026: { src: conkeldurr2026Art, objectPosition: "50% 50%" },
+  hendrickson2026: { src: hendrickson2026Art, objectPosition: "50% 50%" },
+  "hendrickson-grey": { src: hendricksonGreyArt, objectPosition: "50% 50%" },
 };

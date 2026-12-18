@@ -1896,3 +1896,28 @@ ab: ["こんじょう", "状態異常の時、与ダメが20%アップする。"
 scene: { bgTop: "#c9b896", bgBottom: "#6a5a42", pattern: "grid", effect: "motes", effectColor: "#e8d8a8"},
 });
 }
+
+// ヘンドリクセン（七つの大罪）【SSR】聖騎士長、
+// クリーピー・ブレイブ、HP960・こうげき42・
+// すばやさ40 (player spec 2026-12-18)。
+// 魔神の血: HP50%以下で灰魔神化へ変身1回・HP引き継ぎ
+// (battle.tsx / game.ts hendricksonGreyForm、プレビュー切替)。
+// 腐蝕の塔260遠単クリーピー30%毒、万物の腐壊130遠全
+// クリーピー30%こうげき1段階低下CT2。
+export const HENDRICKSON2026_NAMES = ["ヘンドリクセン", "へんどりくせん", "Hendrickson", "ヘンドリクセン（七つの大罪）", "七つの大罪のヘンドリクセン", "ヘンドリクセン（灰魔神化）", "灰魔神ヘンドリクセン", "魔神化ヘンドリクセン"];
+export function hendrickson2026Card(name: string): GeneratedCard {
+return fixed20261218("ヘンドリクセン（七つの大罪）", {
+epithet: "聖騎士長", classId: "hero",
+elementId: "creepy", subElementId: "brave",
+hp: 960, atk: 42, def: 34, spd: 40,
+form: "humanoid", species: "hendrickson2026",
+skin: "#ffe0d0", hair: "#e8ecf2", primary: "#232a4a",
+secondary: "#e8ecf2", accent: "#7ac74f",
+s1: ["腐蝕の塔（アシッドタワー）", 260, "creepy"],
+d1: "腐蝕の塔で遠距離から相手1体を攻撃する。命中した相手に30%の確率で毒を付与する。",
+s2: ["万物の腐壊（アシッド・ダウン）", 130, "creepy"],
+d2: "万物の腐壊で遠距離の相手全員を攻撃する。命中した相手のこうげきが30%の確率で1段階低下する。使った後は2ターン使えない。",
+ab: ["魔神の血（まじんのち）", "HP50%以下になった時、灰魔神化に変身する。HPは引き継ぐ。1試合に1回。"],
+scene: { bgTop: "#2a3a2a", bgBottom: "#141f16", pattern: "motes", effect: "sparkles", effectColor: "#a8e86a"},
+});
+}

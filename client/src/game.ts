@@ -6482,6 +6482,9 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "rakko2026" && skillName === "師匠の教え（ししょうのおしえ）") return 2;
   if (species === "nyxavatar2026" && skillName === "夜の女王（よるのじょおう）") return 1;
   if (species === "nyxavatar2026" && skillName === "アポカリプス") return 3;
+  if (species === "hendrickson2026" && skillName === "万物の腐壊（アシッド・ダウン）") return 2;
+  if (species === "hendrickson-grey" && skillName === "黒雪（ダーク・スノウ）") return 1;
+  if (species === "hendrickson-grey" && skillName === "暗黒の環（ダーク・ネビュラ）") return 2;
   if (species === "reze2026" && skillName === "誘惑（ゆうわく）") return 1;
   if (species === "reze-bomb" && skillName === "部分爆破（ぶぶんばくは）") return 1;
   if (species === "reze-bomb" && skillName === "全身爆破（ぜんしんばくは）") return 2;
@@ -6653,6 +6656,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "rakko2026" && skillName === "師匠の教え（ししょうのおしえ）") return "遠";
   if (species === "rakko2026") return "近";
   if (species === "nyxavatar2026") return "遠";
+  if (species === "hendrickson2026" || species === "hendrickson-grey") return "遠";
   if (species === "reze2026" && skillName === "誘惑（ゆうわく）") return "遠";
   if (species === "reze2026") return "近";
   if (species === "reze-bomb" && skillName === "全身爆破（ぜんしんばくは）") return "近";
@@ -9484,6 +9488,10 @@ export function skillScopeMarkFor(skillName: string, species?: string): "単" | 
   if (species === "rakko2026") return "単";
   if (species === "nyxavatar2026" && skillName === "アポカリプス") return "全";
   if (species === "nyxavatar2026") return "単";
+  if (species === "hendrickson2026" && skillName === "万物の腐壊（アシッド・ダウン）") return "全";
+  if (species === "hendrickson2026") return "単";
+  if (species === "hendrickson-grey" && skillName === "暗黒の環（ダーク・ネビュラ）") return "全";
+  if (species === "hendrickson-grey") return "単";
   if (species === "reze2026" && skillName === "誘惑（ゆうわく）") return "全";
   if (species === "reze2026") return "単";
   if (species === "reze-bomb" && skillName === "全身爆破（ぜんしんばくは）") return "全";
@@ -16294,5 +16302,36 @@ export function chiikabuTrueForm(f: Fighter): Fighter {
     abilityName: "ムキムキ",
     abilityDesc: "変身した時、こうげきが1段階上昇し、被ダメを15%軽減する。",
     appearance: { ...f.appearance, species: "chiikabu-true" },
+  };
+}
+
+// ヘンドリクセン（灰魔神化）【SSR】 (player spec 2026-12-18):
+// HP50%以下で魔神の血により変身、HP引き継ぎ、
+// ダークネス・クリーピー、こうげき46・すばやさ42。
+// 獄炎: 攻撃命中時30%やけど (battle.tsx)。
+// 黒雪280遠単ダークネス30%恐怖CT1、
+// 暗黒の環140遠全ダークネス30%呪いCT2。
+export function hendricksonGreyForm(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "ヘンドリクセン（灰魔神化）",
+    epithet: "灰色の魔神",
+    elementId: "dark",
+    subElementId: "creepy",
+    hp: f.hp,
+    atk: 46,
+    spd: 42,
+    skill1Name: "黒雪（ダーク・スノウ）",
+    skill1Power: 280,
+    skill1Desc: "黒雪で遠距離から相手1体を攻撃する。命中した相手に30%の確率で恐怖を付与する。使った後は1ターン使えない。",
+    skill1Element: "dark",
+    skill2Name: "暗黒の環（ダーク・ネビュラ）",
+    skill2Power: 140,
+    skill2Desc: "暗黒の環で遠距離の相手全員を攻撃する。命中した相手に30%の確率で呪いを付与する。使った後は2ターン使えない。",
+    skill2Element: "dark",
+    abilityName: "獄炎（ヘルブレイズ）",
+    abilityDesc: "攻撃が命中した時、30%の確率で相手をやけど状態にする。",
+    appearance: { ...f.appearance, species: "hendrickson-grey" },
   };
 }
