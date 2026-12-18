@@ -148,6 +148,11 @@ export const RAYQUAZA_NAMES = ["レックウザ", "Rayquaza"];
 export const JIRACHI_NAMES = ["ジラーチ", "じらーち", "Jirachi"]; // nda-jirachi-fixed-v1
 export const REGIELEKI_NAMES = ["レジエレキ", "れじえれき", "Regieleki"]; // nda-regieleki-fixed-v1
 export const REGIDRAGO_NAMES = ["レジドラゴ", "れじどらご", "Regidrago"]; // nda-regidrago-fixed-v1
+// オーガポン4種 (nda-ogerpon-masks-v1, 2026-12-19)
+export const OGERPON_TEAL_NAMES = ["オーガポン", "おーがぽん", "オーガポン（みどりのめん）", "みどりのめんのオーガポン", "Ogerpon"];
+export const OGERPON_WELLSPRING_NAMES = ["オーガポン（いどのめん）", "いどのめんのオーガポン", "おーがぽん（いどのめん）", "Ogerpon Wellspring Mask"];
+export const OGERPON_HEARTHFLAME_NAMES = ["オーガポン（かまどのめん）", "かまどのめんのオーガポン", "おーがぽん（かまどのめん）", "Ogerpon Hearthflame Mask"];
+export const OGERPON_CORNERSTONE_NAMES = ["オーガポン（いしずえのめん）", "いしずえのめんのオーガポン", "おーがぽん（いしずえのめん）", "Ogerpon Cornerstone Mask"];
 export const DEOXYS_NAMES = ["デオキシス", "Deoxys"];
 
 

@@ -29,7 +29,10 @@ import SinistchaArt from "../assets/sinistcha-art.webp";
 import DipplinArt from "../assets/dipplin-art.webp";
 import HydrappleArt from "../assets/hydrapple-art.webp";
 import PecharuntArt from "../assets/pecharunt-art.webp";
-import OgerponArt from "../assets/ogerpon-art.webp";
+import OgerponArt from "../assets/ogerpon-art-v2.webp"; // nda-ogerpon-masks-v1
+import OgerponWellspringArt from "../assets/ogerponwellspring-art-v1.webp";
+import OgerponHearthflameArt from "../assets/ogerponhearthflame-art-v1.webp";
+import OgerponCornerstoneArt from "../assets/ogerponcornerstone-art-v1.webp";
 import OkidogiArt from "../assets/okidogi-art.webp";
 import MunkidoriArt from "../assets/munkidori-art.webp";
 import FezandipitiArt from "../assets/fezandipiti-art.webp";
@@ -64,7 +67,10 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   dipplin: { src: DipplinArt, objectPosition: "50% 50%" },
   hydrapple: { src: HydrappleArt, objectPosition: "50% 50%" },
   pecharunt: { src: PecharuntArt, objectPosition: "50% 50%" },
-  ogerpon: { src: OgerponArt, objectPosition: "50% 50%" },
+  ogerpon: { src: OgerponArt, objectPosition: "50% 50%" }, // nda-ogerpon-masks-v1
+  ogerponwellspring: { src: OgerponWellspringArt, objectPosition: "50% 50%" },
+  ogerponhearthflame: { src: OgerponHearthflameArt, objectPosition: "50% 50%" },
+  ogerponcornerstone: { src: OgerponCornerstoneArt, objectPosition: "50% 50%" },
   okidogi: { src: OkidogiArt, objectPosition: "50% 50%" },
   munkidori: { src: MunkidoriArt, objectPosition: "50% 50%" },
   fezandipiti: { src: FezandipitiArt, objectPosition: "50% 50%" },

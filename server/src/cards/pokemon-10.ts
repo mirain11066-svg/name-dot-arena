@@ -1332,3 +1332,89 @@ export function regidragoCard(name: string): GeneratedCard {
     scene: { bgTop: "#10241c", bgBottom: "#040a08", pattern: "vortex", effect: "sparkles", effectColor: "#d92b5a" },
   };
 }
+
+// オーガポン4種 (Ogerpon masks, fixed, player photos
+// 2026-12-19): 全種SSR・かめんポケモン・HP960・
+// こうげき45・すばやさ44 (暫定仕様). みどり=リーフ、
+// いど=リーフ/ウォータ、かまど=リーフ/ファイア、
+// いしずえ=リーフ/グラウンド。まけんきは battle.tsx。
+// ツタこんぼう270近単30%状態、わざ2は全体140-150
+// 30%状態CT2。めんアイテムで相互変身 (game.ts /
+// battle.tsx / card.tsx 変身UI). nda-ogerpon-masks-v1
+export function ogerponFormCard(name: string): GeneratedCard {
+  const form = name.includes("いど") || name.includes("Wellspring")
+    ? "ido"
+    : name.includes("かまど") || name.includes("Hearthflame")
+      ? "kamado"
+      : name.includes("いしずえ") || name.includes("Cornerstone")
+        ? "ishizue"
+        : "midori";
+  const spec = {
+    midori: {
+      name: "オーガポン", species: "ogerpon", sub: null as string | null,
+      s1Element: "leaf", s1Desc: "蔓の棍棒で敵1体を近距離から殴る。30%の確率で相手をすくみ状態にする。",
+      s2Name: "パワーウィップ", s2Power: 150, s2Element: "leaf",
+      s2Desc: "蔓をしならせて近距離の敵全体を薙ぎ払う。30%の確率で相手を拘束状態にする。使用後は2ターン休む。",
+      primary: "#43a047", secondary: "#26a6a0", accent: "#f6cf2e",
+    },
+    ido: {
+      name: "オーガポン（いどのめん）", species: "ogerponwellspring", sub: "water",
+      s1Element: "water", s1Desc: "水を纏った蔓の棍棒で敵1体を近距離から殴る。30%の確率で相手をずぶ濡れ状態にする。",
+      s2Name: "たきのぼり", s2Power: 140, s2Element: "water",
+      s2Desc: "滝を駆け上がる勢いで近距離の敵全体へ突っ込む。30%の確率で相手をすくみ状態にする。使用後は2ターン休む。",
+      primary: "#2a7ac4", secondary: "#7ac8e8", accent: "#eaf6ff",
+    },
+    kamado: {
+      name: "オーガポン（かまどのめん）", species: "ogerponhearthflame", sub: "flame",
+      s1Element: "flame", s1Desc: "炎を纏った蔓の棍棒で敵1体を近距離から殴る。30%の確率で相手をやけど状態にする。",
+      s2Name: "フレアドライブ", s2Power: 150, s2Element: "flame",
+      s2Desc: "炎を纏って近距離の敵全体へ突っ込む。30%の確率で相手をやけど状態にする。使用後は2ターン休む。",
+      primary: "#c43a2a", secondary: "#f6a92e", accent: "#3ab6e8",
+    },
+    ishizue: {
+      name: "オーガポン（いしずえのめん）", species: "ogerponcornerstone", sub: "earth",
+      s1Element: "earth", s1Desc: "岩を纏った蔓の棍棒で敵1体を近距離から殴る。30%の確率で相手をすくみ状態にする。",
+      s2Name: "いわなだれ", s2Power: 140, s2Element: "earth",
+      s2Desc: "岩を崩して遠距離から敵全体へ落とす。30%の確率で相手をすくみ状態にする。使用後は2ターン休む。",
+      primary: "#5a646e", secondary: "#39424a", accent: "#3ab6e8",
+    },
+  }[form];
+  return {
+    name: spec.name,
+    epithet: "かめんポケモン",
+    classId: "monster",
+    elementId: "leaf",
+    rarity: "ultra",
+    hp: 960,
+    atk: 45,
+    intel: 36,
+    def: 36,
+    spd: 44,
+    skill1Name: "ツタこんぼう",
+    skill1Power: 270,
+    skill1Desc: spec.s1Desc,
+    skill1Element: spec.s1Element,
+    skill2Name: spec.s2Name,
+    skill2Power: spec.s2Power,
+    skill2Desc: spec.s2Desc,
+    skill2Element: spec.s2Element,
+    abilityName: "まけんき",
+    abilityDesc: "相手の効果で能力が下がった時、こうげきが2段階上がる。",
+    subElementId: spec.sub,
+    appearance: {
+      species: spec.species,
+      form: "humanoid",
+      skin: "#f0a03a",
+      hairStyle: 0,
+      hair: "#2a2a2a",
+      primary: spec.primary,
+      secondary: spec.secondary,
+      accent: spec.accent,
+      headgear: "none",
+      weapon: "none",
+      back: "none",
+      eye: "#f6cf2e",
+    },
+    scene: { bgTop: "#123f2a", bgBottom: "#071a10", pattern: "rays", effect: "leaves", effectColor: "#7be495" },
+  };
+}

@@ -160,6 +160,10 @@ megaDragoniteFighter,
 megaHeatranFighter,
 primalGroudonFighter,
 primalKyogreFighter,
+ogerponMidoriFighter,
+ogerponIdoFighter,
+ogerponKamadoFighter,
+ogerponIshizueFighter, // nda-ogerpon-masks-v1
 megaGarchompFighter,
 megaGarchompZFighter,
 megaLucarioFighter,
@@ -1290,7 +1294,7 @@ function CardViewInner({
   // buttons that swap the shown fighter to its mega form
   // (name, HP, stats, skills and art), like the fusion
   // preview; tapping the active form's button releases it.
-  const [megaPreview, setMegaPreview] = useState<"x" | "y" | "b" | "v" | "a" | "s" | "p" | "rx" | "ry" | "c" | "vb" | "ak" | "g" | "st" | "gy" | "ae" | "mx" | "my" | "pn" | "mg" | "fr" | "am" | "sx" | "sz" | "hr" | "sk" | "hg" | "tt" | "sp" | "bz" | "sw" | "gn" | "sb" | "mw" | "ag" | "md" | "mn" | "sh" | "cm" | "al" | "bn" | "ch" | "ab" | "abz" | "sm" | "mt" | "la" | "lo" | "rq" | "sr" | "lp" | "dn" | "ht" | "gc" | "gcz" | "lc" | "lcz" | "yn" | "gl" | "yk" | "eb" | "dk" | "ex" | "sc" | "zk" | "el" | "cn" | "gg" | "br" | "dp" | "gr" | "py" | "dg" | "dc" | "kb" | "gs" | "dr" | "ma" | "zr" | "fl" | "sv" | "gm" | "tg" | "bx" | "ga" | "hw" | "bc" | "nk" | "ft" | "ml" | "zp" | "zm" | "yu" | "kh" | "yd" | "omega" | "alpha" | null>(null);
+  const [megaPreview, setMegaPreview] = useState<"x" | "y" | "b" | "v" | "a" | "s" | "p" | "rx" | "ry" | "c" | "vb" | "ak" | "g" | "st" | "gy" | "ae" | "mx" | "my" | "pn" | "mg" | "fr" | "am" | "sx" | "sz" | "hr" | "sk" | "hg" | "tt" | "sp" | "bz" | "sw" | "gn" | "sb" | "mw" | "ag" | "md" | "mn" | "sh" | "cm" | "al" | "bn" | "ch" | "ab" | "abz" | "sm" | "mt" | "la" | "lo" | "rq" | "sr" | "lp" | "dn" | "ht" | "gc" | "gcz" | "lc" | "lcz" | "yn" | "gl" | "yk" | "eb" | "dk" | "ex" | "sc" | "zk" | "el" | "cn" | "gg" | "br" | "dp" | "gr" | "py" | "dg" | "dc" | "kb" | "gs" | "dr" | "ma" | "zr" | "fl" | "sv" | "gm" | "tg" | "bx" | "ga" | "hw" | "bc" | "nk" | "ft" | "ml" | "zp" | "zm" | "yu" | "kh" | "yd" | "omega" | "alpha" | "ogm" | "ogi" | "ogk" | "ogs" | null>(null); // nda-ogerpon-masks-v1
   // ハンコック awakening preview (player spec
   // 2026-12-09): like the mega previews, the preview's
   // 覚醒 button swaps the shown fighter to
@@ -1494,6 +1498,7 @@ function CardViewInner({
   const isHeatran = (baseFighter.appearance as Appearance).species === "heatran";
   const isGroudon = (baseFighter.appearance as Appearance).species === "groudon";
   const isKyogre = (baseFighter.appearance as Appearance).species === "kyogre";
+  const isOgerpon = ["ogerpon", "ogerponwellspring", "ogerponhearthflame", "ogerponcornerstone"].includes((baseFighter.appearance as Appearance).species); // nda-ogerpon-masks-v1
   const isGarchomp = (baseFighter.appearance as Appearance).species === "garchomp";
   const isLucario = (baseFighter.appearance as Appearance).species === "lucario";
   const isAbomasnow = (baseFighter.appearance as Appearance).species === "abomasnow";
@@ -1640,6 +1645,14 @@ function CardViewInner({
                                         ? primalGroudonFighter(baseFighter)
                                       : megaPreview === "alpha" && isKyogre
                                         ? primalKyogreFighter(baseFighter)
+                                      : megaPreview === "ogm" && isOgerpon
+                                        ? ogerponMidoriFighter(baseFighter)
+                                      : megaPreview === "ogi" && isOgerpon
+                                        ? ogerponIdoFighter(baseFighter)
+                                      : megaPreview === "ogk" && isOgerpon
+                                        ? ogerponKamadoFighter(baseFighter)
+                                      : megaPreview === "ogs" && isOgerpon
+                                        ? ogerponIshizueFighter(baseFighter) // nda-ogerpon-masks-v1
                                                                                                       : megaPreview === "gc" && isGarchomp
                                                                                                         ? megaGarchompFighter(baseFighter)
                                                                                                         : megaPreview === "gcz" && isGarchomp
@@ -5814,6 +5827,52 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
           </button>
         </div>
       )}
+      {!compact && !still && isOgerpon && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          {([
+            ["ogm", "みどり", "みどりのめんの姿", "linear-gradient(180deg, rgba(38,166,160,0.95), rgba(20,90,50,0.95))"],
+            ["ogi", "いど", "いどのめんの姿", "linear-gradient(180deg, rgba(42,122,196,0.95), rgba(10,50,110,0.95))"],
+            ["ogk", "かまど", "かまどのめんの姿", "linear-gradient(180deg, rgba(196,58,42,0.95), rgba(100,20,10,0.95))"],
+            ["ogs", "いしずえ", "いしずえのめんの姿", "linear-gradient(180deg, rgba(110,120,130,0.95), rgba(45,52,60,0.95))"],
+          ] as const).map(([code, label, aria, bg]) => (
+            <button
+              key={code}
+              type="button"
+              aria-label={megaPreview === code ? "めんチェンジを解除する" : `${aria}のプレビューを見る`}
+              aria-pressed={megaPreview === code}
+              onClick={(e) => {
+                e.stopPropagation();
+                setSkillDetail(null);
+                setAbilityOpen(false);
+                setMegaPreview(megaPreview === code ? null : code);
+              }}
+              className="font-dot"
+              style={{
+                writingMode: "vertical-rl",
+                letterSpacing: "0.14em",
+                padding: "10px 7px",
+                borderRadius: 999,
+                fontSize: 13,
+                lineHeight: 1,
+                color: "#fff",
+                textShadow: "0 1px 0 #000",
+                background: bg,
+                border: megaPreview === code ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+                boxShadow: megaPreview === code
+                  ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,230,150,0.9)"
+                  : "0 4px 14px rgba(0,0,0,0.6)",
+                cursor: "pointer",
+                minHeight: 0,
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
       {!compact && !still && isAbomasnow && (
         <div
           className="absolute flex flex-col gap-2"
@@ -7904,6 +7963,14 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
                                                             ? "グラードン → ゲンシグラードン"
                                                           : fx.kind === "genshiAlpha"
                                                             ? "カイオーガ → ゲンシカイオーガ"
+                                                          : fx.kind === "ogerponMidori"
+                                                            ? "オーガポン → みどりのめん"
+                                                          : fx.kind === "ogerponIdo"
+                                                            ? "オーガポン → いどのめん"
+                                                          : fx.kind === "ogerponKamado"
+                                                            ? "オーガポン → かまどのめん"
+                                                          : fx.kind === "ogerponIshizue"
+                                                            ? "オーガポン → いしずえのめん" // nda-ogerpon-masks-v1
                                                           : null;
     const nameFs =
       (fighter.name.length > 10 ? 15 : fighter.name.length > 7 ? 19 : 24) * fs + (compact ? 2 : 0);

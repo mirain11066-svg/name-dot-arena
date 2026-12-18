@@ -12006,6 +12006,10 @@ export type ItemEffectKind =
   | "megaHT"
   | "genshiOmega"
   | "genshiAlpha"
+  | "ogerponMidori"
+  | "ogerponIdo"
+  | "ogerponKamado"
+  | "ogerponIshizue" // nda-ogerpon-masks-v1
   | "megaGC"
   | "megaGCZ"
   | "megaLC"
@@ -12553,6 +12557,38 @@ export const AIIIRO_NO_TAMA: ItemEffectDef = {
   cpuEpithet: "αの模様が浮かぶ藍色のたま",
 };
 
+// オーガポンのめん4種 (nda-ogerpon-masks-v1,
+// 2026-12-19): どの姿のオーガポンにも使えて、
+// 対応する姿へ変身する。
+export const MIDORI_NO_MEN: ItemEffectDef = {
+  kind: "ogerponMidori",
+  label: "めんチェンジ",
+  desc: "オーガポンに使うと、みどりのめんの姿に変身する。",
+  cpuName: "みどりのめん",
+  cpuEpithet: "青緑の星飾りが輝く鬼の仮面",
+};
+export const IDO_NO_MEN: ItemEffectDef = {
+  kind: "ogerponIdo",
+  label: "めんチェンジ",
+  desc: "オーガポンに使うと、いどのめんの姿に変身する。",
+  cpuName: "いどのめん",
+  cpuEpithet: "涙の宝石が光る青い水の仮面",
+};
+export const KAMADO_NO_MEN: ItemEffectDef = {
+  kind: "ogerponKamado",
+  label: "めんチェンジ",
+  desc: "オーガポンに使うと、かまどのめんの姿に変身する。",
+  cpuName: "かまどのめん",
+  cpuEpithet: "炎のように燃える赤い鬼の仮面",
+};
+export const ISHIZUE_NO_MEN: ItemEffectDef = {
+  kind: "ogerponIshizue",
+  label: "めんチェンジ",
+  desc: "オーガポンに使うと、いしずえのめんの姿に変身する。",
+  cpuName: "いしずえのめん",
+  cpuEpithet: "岩でできた重厚な灰色の仮面",
+};
+
 export const MEGA_STONE_GC: ItemEffectDef = {
   kind: "megaGC",
   label: "メガシンカ",
@@ -13028,6 +13064,10 @@ export function itemEffectFor(cardName: string): ItemEffectDef {
   if (cardName.includes("ヒードラナイト")) return MEGA_STONE_HT;
   if (cardName.includes("べにいろのたま")) return BENIIRO_NO_TAMA;
   if (cardName.includes("あいいろのたま")) return AIIIRO_NO_TAMA;
+  if (cardName.includes("みどりのめん")) return MIDORI_NO_MEN; // nda-ogerpon-masks-v1
+  if (cardName.includes("いどのめん")) return IDO_NO_MEN;
+  if (cardName.includes("かまどのめん")) return KAMADO_NO_MEN;
+  if (cardName.includes("いしずえのめん")) return ISHIZUE_NO_MEN;
   if (cardName.includes("ガブリアスナイトZ")) return MEGA_STONE_GCZ;
   if (cardName.includes("ガブリアスナイト")) return MEGA_STONE_GC;
   if (cardName.includes("ルカリオナイトZ")) return MEGA_STONE_LCZ;
@@ -16291,6 +16331,67 @@ export function primalKyogreFighter(base: Fighter): Fighter {
     appearance: { ...base.appearance, species: "primalkyogre", form: "fish" },
   };
 }
+
+
+// オーガポン4種 (battle forms, めんアイテム
+// 2026-12-19): 全種SSR相当・かめんポケモン・
+// HP960・こうげき45・すばやさ44・まけんき。
+// ツタこんぼう270近単30%状態、わざ2全体140-150
+// 30%状態CT2。server ogerponFormCard と同仕様。
+// nda-ogerpon-masks-v1
+function ogerponFormFighter(base: Fighter, form: "midori" | "ido" | "kamado" | "ishizue"): Fighter {
+  const spec = {
+    midori: {
+      name: "オーガポン", species: "ogerpon", sub: null as string | null,
+      s1Element: "leaf", s1Desc: "蔓の棍棒で敵1体を近距離から殴る。30%の確率で相手をすくみ状態にする。",
+      s2Name: "パワーウィップ", s2Power: 150, s2Element: "leaf",
+      s2Desc: "蔓をしならせて近距離の敵全体を薙ぎ払う。30%の確率で相手を拘束状態にする。使用後は2ターン休む。",
+    },
+    ido: {
+      name: "オーガポン（いどのめん）", species: "ogerponwellspring", sub: "water",
+      s1Element: "water", s1Desc: "水を纏った蔓の棍棒で敵1体を近距離から殴る。30%の確率で相手をずぶ濡れ状態にする。",
+      s2Name: "たきのぼり", s2Power: 140, s2Element: "water",
+      s2Desc: "滝を駆け上がる勢いで近距離の敵全体へ突っ込む。30%の確率で相手をすくみ状態にする。使用後は2ターン休む。",
+    },
+    kamado: {
+      name: "オーガポン（かまどのめん）", species: "ogerponhearthflame", sub: "flame",
+      s1Element: "flame", s1Desc: "炎を纏った蔓の棍棒で敵1体を近距離から殴る。30%の確率で相手をやけど状態にする。",
+      s2Name: "フレアドライブ", s2Power: 150, s2Element: "flame",
+      s2Desc: "炎を纏って近距離の敵全体へ突っ込む。30%の確率で相手をやけど状態にする。使用後は2ターン休む。",
+    },
+    ishizue: {
+      name: "オーガポン（いしずえのめん）", species: "ogerponcornerstone", sub: "earth",
+      s1Element: "earth", s1Desc: "岩を纏った蔓の棍棒で敵1体を近距離から殴る。30%の確率で相手をすくみ状態にする。",
+      s2Name: "いわなだれ", s2Power: 140, s2Element: "earth",
+      s2Desc: "岩を崩して遠距離から敵全体へ落とす。30%の確率で相手をすくみ状態にする。使用後は2ターン休む。",
+    },
+  }[form];
+  return {
+    ...base,
+    name: spec.name,
+    epithet: "かめんポケモン",
+    elementId: "leaf",
+    subElementId: spec.sub,
+    hp: 960,
+    atk: 45,
+    spd: 44,
+    skill1Name: "ツタこんぼう",
+    skill1Power: 270,
+    skill1Desc: spec.s1Desc,
+    skill1Element: spec.s1Element,
+    skill2Name: spec.s2Name,
+    skill2Power: spec.s2Power,
+    skill2Desc: spec.s2Desc,
+    skill2Element: spec.s2Element,
+    abilityName: "まけんき",
+    abilityDesc: "相手の効果で能力が下がった時、こうげきが2段階上がる。",
+    appearance: { ...base.appearance, species: spec.species, form: "humanoid" },
+  };
+}
+export function ogerponMidoriFighter(base: Fighter): Fighter { return ogerponFormFighter(base, "midori"); }
+export function ogerponIdoFighter(base: Fighter): Fighter { return ogerponFormFighter(base, "ido"); }
+export function ogerponKamadoFighter(base: Fighter): Fighter { return ogerponFormFighter(base, "kamado"); }
+export function ogerponIshizueFighter(base: Fighter): Fighter { return ogerponFormFighter(base, "ishizue"); }
 
 // メガガブリアス (battle-only mega): ドラゴン /
 // グラウンド. すなのちから lifts his ドラゴン・

@@ -59,6 +59,15 @@ export function canonicalNameFor(rawName) {
     return "レジドラゴ";
   if (name === "ブリムオン" || name === "ぶりむおん" || name === "Hatterene")
     return "ブリムオン"; // nda-hatterene-photo-v1
+  // nda-ogerpon-masks-v1: 4種は旧オーガポンより先に解決
+  if (name === "オーガポン" || name === "おーがぽん" || name === "オーガポン（みどりのめん）" || name === "みどりのめんのオーガポン" || name === "Ogerpon")
+    return "オーガポン";
+  if (name === "オーガポン（いどのめん）" || name === "いどのめんのオーガポン" || name === "おーがぽん（いどのめん）")
+    return "オーガポン（いどのめん）";
+  if (name === "オーガポン（かまどのめん）" || name === "かまどのめんのオーガポン" || name === "おーがぽん（かまどのめん）")
+    return "オーガポン（かまどのめん）";
+  if (name === "オーガポン（いしずえのめん）" || name === "いしずえのめんのオーガポン" || name === "おーがぽん（いしずえのめん）")
+    return "オーガポン（いしずえのめん）";
   if (name === "進化の秘法" || name === "しんかのひほう")
     return "進化の秘宝";
   if (name === "ムク" || name === "むく")
