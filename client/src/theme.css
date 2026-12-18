@@ -12831,3 +12831,71 @@ select[aria-label="ページを選ぶ"] {
     transition-property: transform, opacity !important;
   }
 }
+
+/* nda-holo-kira-v2 (2026-12-19): キラ調整。参考写真の全面
+   虹箔そのままでは絵・顔・文字が読みにくいので、基本は
+   ほぼ透明なホログラム膜だけにして、数秒に一度だけ斜め
+   光がキラッと一閃する形へ弱めた。星粒は小さく疎らに。
+   レアリティ差は不透明度の微差と一閃の間隔だけ (LRでも
+   常時は薄い)。一覧・バトル・スマホ・視差軽減は静止の
+   ままさらに薄く。v1 の上書き (末尾固定)。 */
+.nda-kira--r { --kira-o: 0.05; }
+.nda-kira--sr { --kira-o: 0.07; }
+.nda-kira--ssr { --kira-o: 0.09; }
+.nda-kira--ur { --kira-o: 0.12; }
+.nda-kira--lr { --kira-o: 0.15; }
+.nda-kira::before {
+  /* 常時は膜だけ: ごく薄い虹の膜 + 細い斜め帯1本 */
+  background:
+    linear-gradient(115deg, transparent 40%, rgba(255, 170, 220, 0.16) 46%, rgba(255, 240, 190, 0.24) 50%, rgba(170, 255, 220, 0.16) 54%, rgba(170, 210, 255, 0.2) 58%, transparent 66%),
+    linear-gradient(125deg, rgba(255, 190, 230, 0.05), rgba(190, 230, 255, 0.06) 45%, rgba(210, 255, 225, 0.04) 70%, rgba(230, 210, 255, 0.05));
+  background-size: 280% 280%, 100% 100%;
+  background-position: 85% 50%, 50% 50%;
+  opacity: 0.4;
+}
+.nda-kira::after {
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.55) 0.5px, transparent 1px),
+    radial-gradient(rgba(255, 240, 200, 0.5) 0.5px, transparent 1px),
+    radial-gradient(rgba(205, 232, 255, 0.5) 0.4px, transparent 0.9px),
+    radial-gradient(rgba(255, 220, 245, 0.45) 0.6px, transparent 1.2px);
+  background-size: 27px 27px, 35px 35px, 44px 44px, 59px 59px;
+  background-position: 0 0, 9px 13px, 15px 6px, 23px 29px;
+  opacity: 0.5;
+}
+.nda-kira--lr::after {
+  background-size: 21px 21px, 28px 28px, 35px 35px, 47px 47px;
+}
+/* 一閃: 周期の大半は膜のまま静か、終わり際の約1秒だけ
+   斜め光が横切ってキラッと光る。間隔はレアリティで微差。 */
+.nda-kira--anim::before {
+  animation: nda-kira-flash-v2 9s ease-in-out infinite;
+}
+.nda-kira--r.nda-kira--anim::before { animation-duration: 13s; }
+.nda-kira--sr.nda-kira--anim::before { animation-duration: 11s; }
+.nda-kira--ssr.nda-kira--anim::before { animation-duration: 9s; }
+.nda-kira--ur.nda-kira--anim::before { animation-duration: 7.5s; }
+.nda-kira--lr.nda-kira--anim::before { animation-duration: 6s; }
+.nda-kira--anim::after {
+  animation: nda-kira-twinkle-v2 5.5s ease-in-out infinite;
+}
+@keyframes nda-kira-flash-v2 {
+  0%, 74% { opacity: 0.4; background-position: 88% 50%, 50% 50%; }
+  82% { opacity: 1; background-position: 50% 50%, 50% 50%; }
+  90%, 100% { opacity: 0.4; background-position: 10% 50%, 50% 50%; }
+}
+@keyframes nda-kira-twinkle-v2 {
+  0%, 100% { opacity: 0.28; }
+  50% { opacity: 0.6; }
+}
+/* スマホは静止に近い形: 動きなし + 膜もさらに薄く */
+@media (pointer: coarse), (max-width: 900px) {
+  .nda-kira { opacity: calc(var(--kira-o, 0) * 0.7); }
+  .nda-kira::before,
+  .nda-kira::after { animation: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nda-kira { opacity: calc(var(--kira-o, 0) * 0.6); }
+  .nda-kira::before,
+  .nda-kira::after { animation: none !important; }
+}
