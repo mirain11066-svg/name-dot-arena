@@ -1001,6 +1001,11 @@ const BUNDLED_ART_FILES: Record<string, string> = {
   sdszeldris: "zeldris2026-art.webp",
   kangaskhan: "kangaskhan2026-art.webp",
   daigo2026: "daigo2026-art.webp",
+  yumeko2026: "yumeko2026-art.webp",
+  momonga2026: "momonga2026-art.webp",
+  momonga: "momonga2026-art.webp",
+  megametagross: "megametagross-art.webp",
+  garp: "garp-art.webp",
   pkhudaigo: "daigo2026-art.webp",
   mhabakugo: "mhabakugo-art.webp",
   mhatodoroki: "mhatodoroki-art.webp",
@@ -1689,13 +1694,14 @@ if (species === "pisaro2026" || species === "despisaro2026" || species === "kato
   if (species === "valkhazak2026") return "legend"; // UR (player spec 2026-12-18)
   if (species === "bakugo2026" || species === "rakko2026") return "ultra"; // SSR (player spec 2026-12-18)
   if (species === "nyxavatar2026") return "splr"; // LR (player spec 2026-12-18)
-  if (species === "hendrickson2026" || species === "hendrickson-grey" || species === "daigo2026") return "ultra"; // SSR (player spec 2026-12-18)
+  if (species === "hendrickson2026" || species === "hendrickson-grey" || species === "daigo2026" || species === "yumeko2026") return "ultra"; // SSR (player spec 2026-12-18)
   if (species === "reze2026") return "sr"; // SR (player spec 2026-12-18)
   if (species === "reze-bomb") return "ultra"; // SSR (player spec 2026-12-18)
   if (species === "deku2026" || species === "barboros2026" || species === "greynal2026" || species === "zeldris2026" || species === "meliodas2026") return "legend"; // UR (player spec 2026-12-18)
   if (species === "gyumei2026") return "ultra"; // SSR (player spec 2026-12-18)
   if (species === "jorogumo2026" || species === "chiikabu-true") return "sr"; // SR (player spec 2026-12-18)
   if (species === "chiikabu2026") return "rare"; // R (player spec 2026-12-18)
+  if (species === "momonga2026") return "rare"; // R (player spec 2026-12-18)
   if (species === "achilles2026" || species === "druddigon2026" || species === "stunfisk2026") return "sr"; // SR (2026-12-18 audit)
   if (species === "golurk2026" || species === "conkeldurr2026") return "ultra"; // SSR (2026-12-18 audit)
   if (species === "hassan2026" || species === "mireyu2026") return "sr"; // SR (player spec 2026-12-18)
@@ -4294,7 +4300,7 @@ export const Actions = {
         "メリオダス", "めりおだす",
         "ゼルドリス", "ぜるどりす",
         "ガルーラ",
-        "ホウエンのダイゴ", "ツワブキダイゴ", "ダイゴ（ポケットモンスター）",
+        "ホウエンのダイゴ", "ツワブキダイゴ", "ダイゴ（ポケットモンスター）", "ユメコ", "モモンガ", "モモンガ（ちいかわ）",
       ]);
       const upgraded = await Promise.all(
         rows.map((r) => (FIXED_UPGRADE_NAMES.has(r.name) ? upgradeToFixed(ctx, r) : r)),

@@ -1993,3 +1993,49 @@ ab: ["石マニア", "能力低下を受けない。"],
 scene: { bgTop: "#4a3a6a", bgBottom: "#1a1426", pattern: "grid", effect: "sparkles", effectColor: "#c9b8ff" },
 });
 }
+
+// ユメコ【SSR】ゴーストポケモンと暮らす少女、アイス・ホラー、
+// HP960・こうげき43・すばやさ44 (player spec)。
+// ずっと一緒にいたい: 命中30%凍結。れいとうビーム260遠単
+// アイス30%凍結、ふぶき140遠全アイス30%すばやさ-1 CT2。
+export const YUMEKO2026_NAMES = ["ユメコ", "ゆめこ", "Yumeko", "ユメコ（ポケットモンスター）", "アニポケのユメコ", "ポケットモンスターのユメコ"];
+export function yumeko2026Card(name: string): GeneratedCard {
+return fixed20261218("ユメコ", {
+epithet: "ゴーストポケモンと暮らす少女", classId: "hero",
+elementId: "ice", subElementId: "horror",
+hp: 960, atk: 43, def: 34, spd: 44,
+form: "humanoid", species: "yumeko2026",
+skin: "#ffe0d0", hair: "#a8d8f0", primary: "#ffffff",
+secondary: "#5a6ac9", accent: "#e03a4a",
+s1: ["れいとうビーム", 260, "ice"],
+d1: "冷気を遠距離から相手1体に放って凍らせる。命中した相手に30%の確率で凍結を付与する。",
+s2: ["ふぶき", 140, "ice"],
+d2: "白い闇の吹雪で遠距離から相手全員を包む。命中した相手のすばやさを30%の確率で1段階低下する。使った後は2ターン使えない。",
+ab: ["ずっと一緒にいたい", "攻撃が命中した時、30%の確率で相手に凍結を付与する。"],
+scene: { bgTop: "#bfe6f5", bgBottom: "#3a4a7a", pattern: "sparkles", effect: "sparkles", effectColor: "#a8e0ff" },
+});
+}
+
+// モモンガ（ちいかわ）【R】褒められたいモモンガ、
+// ラブリー・フェイカー、HP840・こうげき31・すばやさ42
+// (player spec)。褒めろ: 被弾時30%相手に興奮。
+// 滑空200近単ウィンド30%すくみ、おねだり-遠全
+// ラブリー相手全体30%興奮CT1。読みはルビ。
+// 同名アインズ（モモンガ）と候補で分ける。
+export const MOMONGA2026_NAMES = ["モモンガ（ちいかわ）", "ちいかわのモモンガ", "Momonga（ちいかわ）"];
+export function momonga2026Card(name: string): GeneratedCard {
+return fixed20261218("モモンガ（ちいかわ）", {
+epithet: "褒められたいモモンガ", classId: "monster",
+elementId: "lovely", subElementId: "faker",
+hp: 840, atk: 31, def: 28, spd: 42,
+form: "beast", species: "momonga2026",
+skin: "#ffffff", hair: "#a8d8f0", primary: "#ffffff",
+secondary: "#ffd7ec", accent: "#f49ac1",
+s1: ["滑空", 200, "wind"],
+d1: "膜を広げて滑空し、近距離から相手1体に体当たりする。命中した相手に30%の確率ですくみを付与する。",
+s2: ["おねだり", 0, "lovely"],
+d2: "かわいくおねだりして遠距離から相手全員を惑わせる。相手全体に30%の確率で興奮を付与する。使った後は1ターン使えない。",
+ab: ["褒めろ", "攻撃を受けた時、30%の確率で相手に興奮を付与する。"],
+scene: { bgTop: "#cfeeff", bgBottom: "#7ab86a", pattern: "sparkles", effect: "sparkles", effectColor: "#ffd7ec" },
+});
+}
