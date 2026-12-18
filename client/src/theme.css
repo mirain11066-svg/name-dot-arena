@@ -12613,3 +12613,48 @@ select[aria-label="ページを選ぶ"] {
   .gacha-stage--charge .gacha-stage-bg,
   .gacha-stage--materialize .gacha-stage-bg { transition-duration: 0.45s !important; }
 }
+
+/* ===== ガチャ演出アップグレード v3 (nda-gacha-rainbow-upgrade-v3, 2026-12-18) =====
+   生成素材2枚: 虹龍門 (LR/URのみ) + 虹スターバースト輪。
+   暗幕の上で mix-blend screen。LR最大・最長、UR次点、
+   SSRは輪だけ中、以下は輪だけ小。軽さのため素材は
+   640px・品質72に軽量化し、transform/opacityのみ動かす。 */
+.gacha-rainbow-starburst {
+  position: absolute; left: 50%; top: 52%; width: 300px; height: 300px; z-index: 6;
+  transform: translate(-50%, -50%);
+  background: url(./embedded-art/gacha-rainbow-starburst-ring-v3.webp) center / contain no-repeat;
+  opacity: 0; mix-blend-mode: screen; will-change: transform, opacity;
+  animation: gacha-rainbow-ring 1.9s cubic-bezier(0.22, 1.2, 0.36, 1) 2.1s both;
+}
+.gacha-rainbow-starburst--ssr { width: 440px; height: 440px; animation-duration: 2.3s; }
+.gacha-rainbow-starburst--ur { width: 560px; height: 560px; animation-duration: 2.7s; filter: saturate(1.3) brightness(1.15); }
+.gacha-rainbow-starburst--lr { width: min(98vw, 760px); height: min(98vw, 760px); animation-duration: 3.4s; filter: saturate(1.55) brightness(1.3); }
+@keyframes gacha-rainbow-ring {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(0deg) scale(0.25); }
+  26% { opacity: 1; transform: translate(-50%, -50%) rotate(38deg) scale(1.14); }
+  55% { opacity: 0.95; transform: translate(-50%, -50%) rotate(74deg) scale(0.97); }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotate(150deg) scale(1.32); }
+}
+.gacha-dragon-gate {
+  position: absolute; left: 50%; top: 52%; z-index: 7;
+  transform: translate(-50%, -50%);
+  background: url(./embedded-art/gacha-lr-rainbow-dragon-gate-v3.webp) center / contain no-repeat;
+  opacity: 0; mix-blend-mode: screen; will-change: transform, opacity;
+}
+.gacha-dragon-gate--ur { width: 520px; height: 520px; animation: gacha-dragon-gate 3.4s cubic-bezier(0.22, 1, 0.36, 1) 1.5s both; }
+.gacha-dragon-gate--lr { width: min(96vw, 720px); height: min(96vw, 720px); filter: saturate(1.5) brightness(1.25); animation: gacha-dragon-gate 4.6s cubic-bezier(0.22, 1, 0.36, 1) 1.35s both; }
+@keyframes gacha-dragon-gate {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(-24deg) scale(0.4); }
+  24% { opacity: 1; }
+  58% { opacity: 1; transform: translate(-50%, -50%) rotate(52deg) scale(1.06); }
+  82% { opacity: 0.92; transform: translate(-50%, -50%) rotate(88deg) scale(1.12); }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotate(128deg) scale(1.3); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gacha-rainbow-starburst { animation-duration: 1.9s !important; animation-delay: 2.1s !important; }
+  .gacha-rainbow-starburst--ssr { animation-duration: 2.3s !important; }
+  .gacha-rainbow-starburst--ur { animation-duration: 2.7s !important; }
+  .gacha-rainbow-starburst--lr { animation-duration: 3.4s !important; }
+  .gacha-dragon-gate--ur { animation-duration: 3.4s !important; animation-delay: 1.5s !important; }
+  .gacha-dragon-gate--lr { animation-duration: 4.6s !important; animation-delay: 1.35s !important; }
+}

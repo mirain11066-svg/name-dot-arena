@@ -6541,6 +6541,7 @@ if (species === "ryanhoimin2026" && skillName === "絆のいやし") return 1;
 if (species === "heatran" && skillName === "マグマストーム") return 1;
 if (species === "megaheatran" && skillName === "マグマストーム") return 1;
 if (species === "megaheatran" && skillName === "ねっぷう") return 2;
+if (species === "ryza2026" && skillName === "フォトンクエーサー") return 2;
   if (species === "chiikabu-true" && skillName === "羽音（はおと）") return 1;
   if (species === "hassan2026" && skillName === "せいけんづき") return 1;
   if (species === "mireyu2026" && skillName === "ベホイミ") return 1;
@@ -6742,6 +6743,7 @@ if (species === "torneko2026" && skillName === "けんじゃの石") return "遠
 if (species === "torneko2026") return "近";
 if (species === "ryanhoimin2026" && skillName === "絆のいやし") return "遠";
 if (species === "ryanhoimin2026") return "近";
+if (species === "ryza2026") return "遠";
 if (species === "heatran" || species === "megaheatran") return "遠";
   if (species === "achilles2026" || species === "golurk2026" || species === "druddigon2026" || species === "conkeldurr2026") return "近";
   if (species === "chiikabu-true" && skillName === "羽音（はおと）") return "遠";
@@ -9628,6 +9630,8 @@ if (species === "cellmax2026") return "単";
 if (species === "torneko2026" && skillName === "けんじゃの石") return "全";
 if (species === "torneko2026") return "単";
 if (species === "ryanhoimin2026") return "単";
+if (species === "ryza2026" && skillName === "フォトンクエーサー") return "全";
+if (species === "ryza2026") return "単";
 if (species === "megaheatran" && skillName === "ねっぷう") return "全";
 if (species === "heatran" || species === "megaheatran") return "単";
   if (species === "druddigon2026" || species === "conkeldurr2026") return "単";
@@ -9837,6 +9841,8 @@ export const SKILL_RUBY: Record<string, string> = {
 "友情タッグ": "ゆうじょうタッグ",
 "疾風コンビネーション": "しっぷうコンビネーション",
 "絆のいやし": "きずなのいやし",
+"錬金術の真髄": "れんきんじゅつのしんずい",
+"錬金爆弾": "れんきんばくだん",
   "魔蝕": "ましょく",
   "全反撃": "フルカウンター",
   "神千斬り": "かみちぎり",
@@ -10292,22 +10298,6 @@ export function skillEfficacyRows(
     { label: "効かない", tone: "bad", targets: names(weak) },
     { label: "全く効かない", tone: "none", targets: pairs(weak) },
   ];
-}
-
-// ロックオン中の敵にそのわざが効くかどうか
-// (player request 2026-12-18): the battle skill buttons
-// show this badge per move while an enemy is locked on,
-// read from the same multiplier the fight itself uses.
-export function skillEfficacyVs(
-  elementId: string,
-  def: { elementId: string; subElementId?: string | null },
-): { label: string; tone: SkillEfficacyTone | "normal"; mult: number } {
-  const mult = elementMultiplierVs(elementId, def);
-  if (mult >= 1.5) return { label: "とても効く", tone: "great", mult };
-  if (mult > 1) return { label: "効く", tone: "good", mult };
-  if (mult <= 0.7) return { label: "全く効かない", tone: "none", mult };
-  if (mult < 1) return { label: "効かない", tone: "bad", mult };
-  return { label: "ふつう", tone: "normal", mult };
 }
 
 // レアリティは N / R / SR / SSR / UR / LR の6段階

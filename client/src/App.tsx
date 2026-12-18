@@ -2033,6 +2033,13 @@ function SummonView({
               <span className="gacha-gear gacha-gear--b" aria-hidden="true" />
               <span className={`gacha-prism-gate${summoned?.card.rarity === "splr" ? " gacha-prism-gate--lr" : summoned?.card.rarity === "legend" ? " gacha-prism-gate--ur" : ""}`} aria-hidden="true" />
               <span className={`gacha-gold-burst${summoned?.card.rarity === "splr" ? " gacha-gold-burst--lr" : summoned?.card.rarity === "legend" || summoned?.card.rarity === "ultra" ? " gacha-gold-burst--high" : ""}`} aria-hidden="true" />
+              {/* nda-gacha-rainbow-upgrade-v3: 生成素材の虹龍門+
+                  虹スターバースト輪。LR最大・最長、UR次点、
+                  SSR以下は輪だけ控えめ。暗幕の上でscreen合成。 */}
+              <span className={`gacha-rainbow-starburst${summoned?.card.rarity === "splr" ? " gacha-rainbow-starburst--lr" : summoned?.card.rarity === "legend" ? " gacha-rainbow-starburst--ur" : summoned?.card.rarity === "ultra" ? " gacha-rainbow-starburst--ssr" : ""}`} aria-hidden="true" />
+              {(summoned?.card.rarity === "splr" || summoned?.card.rarity === "legend") && (
+                <span className={`gacha-dragon-gate${summoned?.card.rarity === "splr" ? " gacha-dragon-gate--lr" : " gacha-dragon-gate--ur"}`} aria-hidden="true" />
+              )}
               <span className="gacha-starburst" aria-hidden="true" />
               <span className="gacha-rainbow-ring" aria-hidden="true" />
               <span className="gacha-slot-glow" />

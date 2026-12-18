@@ -126,6 +126,7 @@ import cellmax2026Art from "../assets/cellmax2026-art.webp";
 import torneko2026Art from "../assets/torneko2026-art.webp";
 import ryanhoimin2026Art from "../assets/ryanhoimin2026-art.webp";
 import megaheatranArt from "../assets/megaheatran-art.webp";
+import ryza2026Art from "../assets/ryza2026-art.webp";
 
 export const ART: Record<string, { src: string; objectPosition: string }> = {
   hydreigon: { src: hydreigonArt, objectPosition: "50% 50%" },
@@ -263,4 +264,5 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   torneko2026: { src: torneko2026Art, objectPosition: "50% 50%" },
   ryanhoimin2026: { src: ryanhoimin2026Art, objectPosition: "50% 50%" },
   megaheatran: { src: megaheatranArt, objectPosition: "50% 50%" },
+  ryza2026: { src: ryza2026Art, objectPosition: "50% 50%" },
 };

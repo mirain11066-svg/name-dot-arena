@@ -2470,3 +2470,29 @@ ab: ["みずがため", "ウォータの攻撃を受けた時、ぼうぎょが1
 scene: { bgTop: "#2a0d2e", bgBottom: "#12030f", pattern: "vortex", effect: "embers", effectColor: "#f68a2e"},
 });
 }
+
+// ライザリン・シュタウト【SR】錬金術士、
+// ラブリー・リーフ、HP890・こうげき36・
+// すばやさ42 (player spec 2026-12-18)。
+// 錬金術の真髄: 命中30%自身こうげき+1。
+// 錬金爆弾240遠単ファイア30%やけど、
+// フォトンクエーサー130遠全ホーリー30%幻CT2。
+// 裸名「ライザ」はメイドインアビスのライザと
+// 候補選択 (collisions)。読みはルビ。
+export const RYZA2026_NAMES = ["ライザリン・シュタウト", "ライザリンシュタウト", "ライザ（ライザのアトリエ）", "ライザのアトリエのライザ", "Reisalin Stout", "Ryza"];
+export function ryza2026Card(name: string): GeneratedCard {
+return fixed20261218("ライザリン・シュタウト", {
+epithet: "錬金術士", classId: "alchemist",
+elementId: "lovely", subElementId: "leaf",
+hp: 890, atk: 36, def: 28, spd: 42,
+form: "humanoid", species: "ryza2026",
+skin: "#ffe0d0", hair: "#8a5a3a", primary: "#ffffff",
+secondary: "#c94f2a", accent: "#f4c92f",
+s1: ["錬金爆弾", 240, "flame"],
+d1: "錬金術で作った爆弾を遠距離の相手1体へ投げる。命中した相手に30%の確率でやけどを付与する。",
+s2: ["フォトンクエーサー", 130, "holy"],
+d2: "巨大な魔法陣から光を遠距離の相手全員へ降らせる。命中した相手に30%の確率で幻を付与する。使った後は2ターン使えない。",
+ab: ["錬金術の真髄", "攻撃が命中した時、30%の確率で自身のこうげきが1段階上昇する。"],
+scene: { bgTop: "#7ec8f4", bgBottom: "#3a7a3a", pattern: "sparkles", effect: "sparkles", effectColor: "#ffe9a8"},
+});
+}

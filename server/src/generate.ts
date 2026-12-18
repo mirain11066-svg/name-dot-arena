@@ -6819,6 +6819,7 @@ function remapHpForBalance(card) {
   if (species === "android172026") return { ...card, hp: 970 };
   if (species === "android182026") return { ...card, hp: 960 };
   if (species === "abengane2026") return { ...card, hp: 900 };
+  if (species === "ryza2026") return { ...card, hp: 890 };
   if (species === "android162026") return { ...card, hp: 1000 };
   if (species === "cellmax2026") return { ...card, hp: 3000 };
   if (species === "torneko2026") return { ...card, hp: 920 };
