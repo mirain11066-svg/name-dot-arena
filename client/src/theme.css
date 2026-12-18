@@ -12246,3 +12246,15 @@ input, textarea, select {
   caret-color: #b96f06;
   accent-color: #b96f06;
 }
+
+/* nda-polish-search-decoration-v1 (2026-12-18): カード検索欄は
+   羊皮紙ピルの生成画像地なのに、Safari/Chrome既定の虫眼鏡
+   装飾(search-decoration)が左端に残って文字と被ることがある。
+   装飾だけ消し、消去ボタン(×)は今まで通り残す。
+   寸法は変えない。末尾固定。 */
+input[type="search"]::-webkit-search-decoration,
+input[type="search"]::-webkit-search-results-button,
+input[type="search"]::-webkit-search-results-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
