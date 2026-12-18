@@ -12318,3 +12318,13 @@ html, body {
 body {
   text-spacing-trim: trim-start;
 }
+
+/* nda-polish-hanging-punctuation-v1 (2026-12-18): カード名・
+   二つ名・わざ説明などの日本語ラベルは、行末に来た「。」や
+   「、」の全角アキで右端が不揃いに空いて見えることがある。
+   対応ブラウザだけ句読点を行末の外へぶら下げて文字の端を
+   揃える。未対応ブラウザは無視するだけ。寸法は変えない。
+   末尾固定。 */
+body {
+  hanging-punctuation: allow-end;
+}
