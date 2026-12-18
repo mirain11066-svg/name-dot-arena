@@ -1806,6 +1806,7 @@ if (species === "kurapika-emperor") return "legend"; // UR
 if (species === "uvogin2026") return "ultra"; // SSR
 if (species === "gonsan2026") return "legend"; // UR nda-gonsan-v1
 if (species === "razor2026") return "ultra"; // SSR nda-razor-v1
+if (species === "gawain2026") return "ultra"; // SSR nda-gawain-v1
 if (species === "conan2026") return "ultra"; // SSR nda-conan-v1
 if (species === "primalgroudon" || species === "primalkyogre" || species === "megarayquaza") return "legend"; // UR (player spec 2026-12-19)
   if (species === "achilles2026" || species === "druddigon2026" || species === "stunfisk2026") return "sr"; // SR (2026-12-18 audit)

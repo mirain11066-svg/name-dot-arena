@@ -6384,6 +6384,8 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "gonsan2026") return 1;
   if (species === "razor2026" && skillName === "ドッジボール") return 2; // nda-razor-v1
   if (species === "razor2026") return 1;
+  if (species === "gawain2026" && skillName === "サンシャインバースト") return 2; // nda-gawain-v1
+  if (species === "gawain2026") return 1;
   // nda-all-20261219e CT
   if (species === "darkrai" && skillName === "ダークホール") return 2;
   if (species === "darkrai") return 0;
@@ -6873,6 +6875,8 @@ if (species === "uvogin2026") return "近";
 if (species === "gonsan2026" && skillName === "ジャンケンパー") return "遠"; // nda-gonsan-v1
 if (species === "gonsan2026") return "近";
 if (species === "razor2026") return "遠"; // nda-razor-v1
+if (species === "gawain2026" && skillName === "サンシャインバースト") return "遠"; // nda-gawain-v1
+if (species === "gawain2026") return "近";
 // nda-all-20261219e range
 if (species === "darkrai" || species === "razor2026") return "遠";
 if (species === "gon" && skillName === "ジャジャン拳・パー") return "遠";
@@ -9687,6 +9691,8 @@ if (species === "gonsan2026" && skillName === "ジャンケンパー") return "�
 if (species === "gonsan2026") return "単";
 if (species === "razor2026" && skillName === "ドッジボール") return "全"; // nda-razor-v1
 if (species === "razor2026") return "単";
+if (species === "gawain2026" && skillName === "サンシャインバースト") return "全"; // nda-gawain-v1
+if (species === "gawain2026") return "単";
 // nda-all-20261219e scope
 if (species === "darkrai" && skillName === "ダークホール") return "全";
 if (species === "razor2026" && skillName === "14人の悪魔") return "全";

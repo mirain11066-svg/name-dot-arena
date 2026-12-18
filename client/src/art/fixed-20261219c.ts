@@ -8,6 +8,7 @@ import KurapikaEmperorArt from "../assets/kurapika-emperor-art-v1.webp";
 import UvoginArt from "../assets/uvogin2026-art-v1.webp";
 import RazorArt from "../assets/razor2026-art-v1.webp"; // nda-razor-v1
 import ConanArt from "../assets/conan2026-art-v1.webp"; // nda-conan-v1
+import GawainArt from "../assets/gawain2026-art-v1.webp"; // nda-gawain-v1
 export const ART: Record<string, { src: string; objectPosition: string }> = {
   usapyon2026: { src: UsapyonArt, objectPosition: "50% 50%" },
   "usapyon-vader": { src: UsapyonVaderArt, objectPosition: "50% 50%" },
@@ -17,4 +18,5 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   uvogin2026: { src: UvoginArt, objectPosition: "50% 50%" },
   razor2026: { src: RazorArt, objectPosition: "50% 50%" }, // nda-razor-v1
   conan2026: { src: ConanArt, objectPosition: "50% 50%" }, // nda-conan-v1
+  gawain2026: { src: GawainArt, objectPosition: "50% 50%" }, // nda-gawain-v1
 };

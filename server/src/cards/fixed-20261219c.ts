@@ -99,7 +99,19 @@ export function conan2026Card(): GeneratedCard {
     abilityName: "真実はいつもひとつ", abilityDesc: "自身の与ダメが20%アップする。",
     appearance: { species: "conan2026", primary: "#26355e", secondary: "#d92b3a", hair: "#4a2c1a", eye: "#2a6ad9" } });
 }
+export const GAWAIN2026_NAMES = ["ガウェイン（七つの大罪）", "七つの大罪のガウェイン", "ガウェイン（黙示録の四騎士）", "黙示録の四騎士のガウェイン", "がうぇいん（ななつのたいざい）", "Gawain (The Seven Deadly Sins)"]; // nda-gawain-v1
+export function gawain2026Card(): GeneratedCard {
+  return base({ name: "ガウェイン（七つの大罪）", epithet: "飢餓の騎士", elementId: "flame", subElementId: "brave",
+    rarity: "ultra", hp: 1040, atk: 46, spd: 36,
+    skill1Name: "神剣リッタ（しんけんリッタ）", skill1Power: 280, skill1Element: "flame",
+    skill1Desc: "神剣リッタで敵1体を近距離から斬りつける。30%の確率でやけどを付与する。使用後は1ターン休む。",
+    skill2Name: "サンシャインバースト", skill2Power: 140, skill2Element: "flame",
+    skill2Desc: "太陽の魔力を遠距離の相手全員へ放つ。30%の確率でやけどを付与する。使用後は2ターン休む。",
+    abilityName: "暁（ドーン）", abilityDesc: "自身の与ダメが20%アップする。",
+    appearance: { species: "gawain2026", primary: "#2e6b34", secondary: "#e8e4f4", hair: "#1d3a8a", eye: "#2a6ad9" } });
+}
 export function fixed20261219cCard(name: string): GeneratedCard | null {
+  if (GAWAIN2026_NAMES.includes(name)) return gawain2026Card(); // nda-gawain-v1
   if (CONAN2026_NAMES.includes(name)) return conan2026Card(); // nda-conan-v1
   if (USAPYON_EMPEROR_NAMES.includes(name)) return usapyonEmperorCard();
   if (USAPYON_VADER_NAMES.includes(name)) return usapyonVaderCard();
