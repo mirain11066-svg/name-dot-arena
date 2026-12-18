@@ -1050,7 +1050,7 @@ torneko2026: "torneko2026-art.webp",
 ryanhoimin2026: "ryanhoimin2026-art.webp",
 megaheatran: "megaheatran-art.webp",
 groudon: "groudon-art-v2.webp", // nda-groudon-omega-v1
-primalgroudon: "primalgroudon-art.webp",
+primalgroudon: "primalgroudon-art-v2.webp",
 primalkyogre: "primalkyogre-art.webp",
 megarayquaza: "megarayquaza-art-v2.webp",
   megametagross: "megametagross-art.webp",

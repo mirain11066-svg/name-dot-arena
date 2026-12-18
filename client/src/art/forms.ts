@@ -107,7 +107,7 @@ import hanakappaBloomArt from "../assets/hanakappa-bloom-art.webp";
 import yoshitsuneUltimateArt from "../assets/yoshitsune-ultimate-art.webp";
 import satoshigekkougaArt from "../assets/satoshigekkouga-art.webp";
 import blackkyuremArt from "../assets/blackkyurem-art-v3.webp";
-import primalgroudonArt from "../assets/primalgroudon-art.webp";
+import primalgroudonArt from "../assets/primalgroudon-art-v2.webp";
 import primalkyogreArt from "../assets/primalkyogre-art.webp";
 import whitekyuremArt from "../assets/whitekyurem-art.webp";
 import orgo2Art from "../assets/orgo2-art.webp";
