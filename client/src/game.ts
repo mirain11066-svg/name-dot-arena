@@ -6455,6 +6455,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "leopardo" && skillName === "翼刃の豪雨（よくじんのごうう）") return 2;
   if (species === "chamoro") return 1;
   if (species === "terry2026" && skillName === "らいめいのけん") return 2;
+  if (species === "yoshinama2026" && skillName === "運命の歯車（うんめいのはしゃ）") return 1;
   if (species === "barbara2026" && skillName === "ベギラマ") return 1;
   if (species === "barbara2026" && skillName === "マダンテ") return 3;
   if (species === "maomao2026" && skillName === "薬の調合（くすりのちょうごう）") return 1;
@@ -6599,6 +6600,8 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "chamoro" && skillName === "バギマ") return "遠";
   if (species === "terry2026" && skillName === "はやぶさぎり") return "近";
   if (species === "terry2026" && skillName === "らいめいのけん") return "遠";
+  if (species === "yoshinama2026" && skillName === "全部...全部出す。") return "近";
+  if (species === "yoshinama2026") return "遠";
   if (species === "barbara2026" || species === "maomao2026" || species === "pisaro2026" || species === "katojun2026") return "遠";
   if (species === "jinshi2026" && skillName === "剣術（けんじゅつ）") return "近";
   if (species === "jinshi2026") return "遠";
@@ -9380,6 +9383,8 @@ export function skillScopeMarkFor(skillName: string, species?: string): "単" | 
   if (species === "chamoro" && skillName === "バギマ") return "全";
   if (species === "terry2026" && skillName === "らいめいのけん") return "全";
   if (species === "terry2026") return "単";
+  if (species === "yoshinama2026" && skillName === "運命の歯車（うんめいのはしゃ）") return "全";
+  if (species === "yoshinama2026") return "単";
   if (species === "barbara2026") return "全";
   if (species === "maomao2026") return "単";
   if (species === "jinshi2026" && skillName === "月の君（つきのきみ）") return "全";

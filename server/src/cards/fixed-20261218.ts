@@ -1312,3 +1312,27 @@ ab: ["インターネットヒーロー", "攻撃が命中した時、30%の確�
 scene: { bgTop: "#5a3a2a", bgBottom: "#2a1a12", pattern: "motes", effect: "sparkles", effectColor: "#ffe98a"},
 });
 }
+
+// よしなま【SR】子孫繁栄ガチ勢、ブレイブ・ラブリー、
+// HP910・こうげき37・すばやさ42 (player spec
+// 2026-12-18、バトルはブレイブ統一)。善なま: 攻撃した
+// 相手を20%で混乱。全部...全部出す。240近単ブレイブ、
+// 運命の歯車（うんめいのはしゃ）110遠全ラブリー
+// 30%興奮CT1。旧よしなまより先に解決。
+export const YOSHINAMA2026_NAMES = ["よしなま", "ヨシナマ", "Yoshinama"];
+export function yoshinama2026Card(name: string): GeneratedCard {
+  return fixed20261218("よしなま", {
+    epithet: "子孫繁栄ガチ勢", classId: "hero",
+    elementId: "brave", subElementId: "lovely",
+    hp: 910, atk: 37, def: 32, spd: 42,
+    form: "humanoid", species: "yoshinama2026",
+    skin: "#ffe0d0", hair: "#6a4a2a", primary: "#6a7a4a",
+    secondary: "#3a3a4a", accent: "#e85a8a",
+    s1: ["全部...全部出す。", 240, "brave"],
+    d1: "何かは分からないが、全部出すらしい。近距離から相手1体を攻撃する。",
+    s2: ["運命の歯車（うんめいのはしゃ）", 110, "lovely"],
+    d2: "とんでもない漢字間違いで、視聴者を爆笑の渦で包む。遠距離から相手全員を攻撃し、命中した相手に30%の確率で興奮を付与する。使った後は1ターン使えない。",
+    ab: ["善なま", "悪意なき行動で、攻撃した相手を20%の確率で混乱させる。"],
+    scene: { bgTop: "#2a2a4a", bgBottom: "#141428", pattern: "rays", effect: "motes", effectColor: "#ffb8d8" },
+  });
+}
