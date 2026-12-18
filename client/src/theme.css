@@ -12166,3 +12166,15 @@ body {
 body {
   font-synthesis-style: none;
 }
+
+/* nda-polish-search-clear-size-v1 (2026-12-18): カード検索の
+   消去ボタン(×)は色だけ金寄せ済みだが既定の小さいままで、
+   スマホでは押し外しやすい。アイコン自体はブラウザ標準のまま
+   大きさと余白だけ広げて押しやすくする。寸法は入力欄の
+   内側だけの話でレイアウトは変えない。末尾固定。 */
+input[type="search"]::-webkit-search-cancel-button {
+  width: 22px;
+  height: 22px;
+  margin-inline-start: 6px;
+  cursor: pointer;
+}
