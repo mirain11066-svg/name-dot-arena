@@ -1224,7 +1224,7 @@ function SummonView({
   const [insertedKind, setInsertedKind] = useState<"monster" | "item" | null>(null);
   // nda-ticket-cut-suck-v1: 投入時はチケットがミシン目で
   // 切れて、投入口へ吸い込まれて消える演出を挟む。
-  const [ticketCut, setTicketCut] = useState<{ kind: "monster" | "item"; label: string; left: number; top: number; width: number; height: number; dx: number; dy: number } | null>(null);
+  const [ticketCut, setTicketCut] = useState<{ kind: "monster" | "item"; label: string; left: number; top: number; width: number; height: number; dx: number; dy: number; slotLeft: number; slotTop: number } | null>(null);
   const ticketCutTimerRef = useRef<number | null>(null);
   const [dialProgress, setDialProgress] = useState(0);
   const dialProgressRef = useRef(0);
@@ -1564,9 +1564,13 @@ function SummonView({
       left: tr.left, top: tr.top, width: tr.width, height: tr.height,
       dx: sr.left + sr.width / 2 - (tr.left + tr.width / 2),
       dy: sr.top + sr.height / 2 - (tr.top + tr.height / 2),
+      slotLeft: sr.left + sr.width / 2,
+      slotTop: sr.top + sr.height / 2,
     });
     playCoinTick(0.85);
-    try { navigator.vibrate?.([18, 30, 55]); } catch { /* no haptics */ }
+    window.setTimeout(() => playFileSe(dialRatchetSe, 0.55), 520);
+    window.setTimeout(() => playFileSe(gachaHeavyTapSe, 0.8), 1180);
+    try { navigator.vibrate?.([18, 40, 30, 60, 70]); } catch { /* no haptics */ }
     const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     if (ticketCutTimerRef.current) window.clearTimeout(ticketCutTimerRef.current);
     ticketCutTimerRef.current = window.setTimeout(() => {
@@ -1575,7 +1579,7 @@ function SummonView({
       // ガチャ後はデフォルト位置に戻る（置いた場所に残さない）。
       setTicketPos({ x: 0, y: 0 });
       setInsertedKind(target);
-    }, reduced ? 140 : 980);
+    }, reduced ? 160 : 1450);
   }
   // nda-polish-ticket-keyboard-v1: PCではドラッグしなくても
   // チケットにフォーカスして ↑/Enter=上の段、↓=下の段へ
@@ -2263,8 +2267,10 @@ function SummonView({
         ticketCut ? (
           <>
             <div aria-hidden="true" style={{ height: ticketCut.height }} />
+            <span className="nda-ticket-vortex" aria-hidden="true" style={{ left: ticketCut.slotLeft, top: ticketCut.slotTop }}><i /><i /><i /></span>
+            <span className="nda-ticket-slot-flash" aria-hidden="true" style={{ left: ticketCut.slotLeft, top: ticketCut.slotTop }} />
             <div
-              className="ticket-cut"
+              className="ticket-cut nda-ticket-suck2"
               aria-hidden="true"
               style={{
                 left: ticketCut.left, top: ticketCut.top,
@@ -2278,7 +2284,7 @@ function SummonView({
                 <b>PLATINUM TICKET</b>
                 <em className="font-dot">{ticketCut.label}</em>
               </span>
-              <span className="ticket-cut-sparks"><i /><i /><i /><i /><i /><i /></span>
+              <span className="ticket-cut-sparks"><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /></span><span className="nda-ticket-trail" aria-hidden="true" />
             </div>
           </>
         ) : insertedKind && phase === "idle" && !summonChoices ? (
