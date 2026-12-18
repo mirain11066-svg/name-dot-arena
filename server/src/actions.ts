@@ -1821,6 +1821,9 @@ if (species === "primalgroudon" || species === "primalkyogre" || species === "me
   if (species === "biscuit2026" || species === "biscuit-true") return "sr"; // SR (player spec 2026-12-18)
   if (species === "morau") return "ultra"; // SSR (player spec 2026-12-18)
   if (species === "netero") return "legend"; // UR (player spec 2026-12-18)
+  // nda-cardsA-20261219: 指定/仮レアリティを強さ再判定で変えない
+  if (["kastrohxh","machi","quaquaval","hsamurott","leorio"].includes(species)) return "sr";
+  if (["slshun","rimuru","whitebeard"].includes(species)) return "legend";
   const s = strengthScore(c);
   if (c.classId === "item") return s >= 430 ? "sr" : "rare";
   if (s >= 625) return "splr"; // LR
