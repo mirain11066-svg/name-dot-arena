@@ -727,3 +727,29 @@ export function meruem2026Card(name: string): GeneratedCard {
     scene: { bgTop: "#1a2a1a", bgBottom: "#081208", pattern: "rays", effect: "motes", effectColor: "#b8e87a" },
   });
 }
+
+// モラウ＝マッカーナーシ【SSR】海洋ハンター、
+// ウィンド・ウォータ、HP1010・こうげき43・
+// すばやさ36。旧カード (species morau) を仕様・絵とも
+// 上書き。紫煙機兵隊（ディープパープル）: ターン終了時
+// 30%で相手1体に拘束 (battle.tsx turn-end hooks)。
+// 煙の兵隊260近単ウィンド30%幻 (zetsuOnHit)、
+// スモーキージャイル-遠全ウィンド相手全体30%拘束CT2
+// (useSmokyJail)。
+export const MORAU2026_NAMES = ["モラウ＝マッカーナーシ", "モラウ・マッカーナーシ", "モラウマッカーナーシ", "モラウ", "もらう", "Morel"];
+export function morau2026Card(name: string): GeneratedCard {
+  return fixed20261218("モラウ＝マッカーナーシ", {
+    epithet: "海洋ハンター", classId: "hero",
+    elementId: "wind", subElementId: "water",
+    hp: 1010, atk: 43, def: 40, spd: 36,
+    form: "humanoid", species: "morau",
+    skin: "#c98a5e", hair: "#cfd8dc", primary: "#546e7a",
+    secondary: "#263238", accent: "#b388ff",
+    s1: ["煙の兵隊（けむりのへいたい）", 260, "wind"],
+    d1: "煙で作った兵隊に攻撃させて近距離から相手1体を攻撃する。命中した相手に30%の確率で幻を付与する。",
+    s2: ["スモーキージャイル", 0, "wind"],
+    d2: "煙の檻で相手全員を閉じ込める。相手全体に30%の確率で拘束を付与する。使った後は2ターン使えない。",
+    ab: ["紫煙機兵隊（ディープパープル）", "ターン終了時、30%の確率で相手1体に拘束を付与する。"],
+    scene: { bgTop: "#311b5e", bgBottom: "#120826", pattern: "waves", effect: "motes", effectColor: "#b388ff" },
+  });
+}
