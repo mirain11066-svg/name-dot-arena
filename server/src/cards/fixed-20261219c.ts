@@ -77,6 +77,17 @@ export function uvoginCard(): GeneratedCard {
     abilityName: "強化系（きょうかけい）", abilityDesc: "自身の被ダメが20%ダウンする。",
     appearance: { species: "uvogin2026", form: "beast", primary: "#5a4a3a", secondary: "#8a8a9a", hair: "#b8b8c8" } });
 }
+export const RAZOR2026_NAMES = ["レイザー", "レイザー（HUNTER×HUNTER）", "HUNTER×HUNTERのレイザー", "ハンターハンターのレイザー", "れいざー", "Razor"];
+export function razor2026Card(): GeneratedCard {
+  return base({ name: "レイザー", epithet: "ゲームマスター", elementId: "brave", subElementId: null,
+    rarity: "ultra", hp: 1020, atk: 44, spd: 36,
+    skill1Name: "念弾", skill1Power: 280, skill1Element: "brave",
+    skill1Desc: "オーラの球を敵1体へ遠距離から投げつける。30%の確率ですくみを付与する。使用後は1ターン休む。",
+    skill2Name: "ドッジボール", skill2Power: 140, skill2Element: "brave",
+    skill2Desc: "念を込めたボールを遠距離の相手全員へ投げる。30%の確率で相手のすばやさが1段階低下する。使用後は2ターン休む。",
+    abilityName: "14人の悪魔", abilityDesc: "自身の与ダメが20%アップする。",
+    appearance: { species: "razor2026", primary: "#f0ead8", secondary: "#8a1a2a", hair: "#3a2a5a" } });
+}
 export function fixed20261219cCard(name: string): GeneratedCard | null {
   if (USAPYON_EMPEROR_NAMES.includes(name)) return usapyonEmperorCard();
   if (USAPYON_VADER_NAMES.includes(name)) return usapyonVaderCard();
@@ -84,5 +95,6 @@ export function fixed20261219cCard(name: string): GeneratedCard | null {
   if (KURAPIKA_EMPEROR_NAMES.includes(name)) return kurapikaEmperorCard();
   if (KURAPIKA2026_NAMES.includes(name)) return kurapikaCard();
   if (UVOGIN2026_NAMES.includes(name)) return uvoginCard();
+  if (RAZOR2026_NAMES.includes(name)) return razor2026Card(); // nda-razor-v1
   return null;
 }

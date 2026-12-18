@@ -6382,6 +6382,8 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "uvogin2026") return 1;
   if (species === "gonsan2026" && skillName === "ジャンケンパー") return 2; // nda-gonsan-v1
   if (species === "gonsan2026") return 1;
+  if (species === "razor2026" && skillName === "ドッジボール") return 2; // nda-razor-v1
+  if (species === "razor2026") return 1;
   if (species === "endo") {
     if (skillName === "ゴッドハンド") return 1;
     if (skillName === "マジンザハンド" || skillName === "マジン・ザ・ハンド") return 2;
@@ -6861,6 +6863,7 @@ if (species === "uvogin2026" && skillName.startsWith("破岩弾")) return "遠";
 if (species === "uvogin2026") return "近";
 if (species === "gonsan2026" && skillName === "ジャンケンパー") return "遠"; // nda-gonsan-v1
 if (species === "gonsan2026") return "近";
+if (species === "razor2026") return "遠"; // nda-razor-v1
 if (species === "dragapult" && skillName === "ドラゴンアロー") return "遠"; // nda-dragapult-fixed-v1
 if (species === "dragapult") return "近";
 if (species === "primalgroudon") return "近";
@@ -9668,6 +9671,8 @@ if (species === "uvogin2026" && skillName.startsWith("破岩弾")) return "全";
 if (species === "uvogin2026") return "単";
 if (species === "gonsan2026" && skillName === "ジャンケンパー") return "全"; // nda-gonsan-v1
 if (species === "gonsan2026") return "単";
+if (species === "razor2026" && skillName === "ドッジボール") return "全"; // nda-razor-v1
+if (species === "razor2026") return "単";
 if (species === "dragapult") return "単"; // nda-dragapult-fixed-v1
   if (species === "primalgroudon" && skillName === "だんがいのつるぎ") return "全";
   if (species === "primalgroudon") return "単";

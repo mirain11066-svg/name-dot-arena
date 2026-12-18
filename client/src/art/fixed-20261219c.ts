@@ -6,6 +6,7 @@ import UsapyonEmperorArt from "../assets/usapyon-emperor-art-v1.webp";
 import KurapikaArt from "../assets/kurapika2026-art-v1.webp";
 import KurapikaEmperorArt from "../assets/kurapika-emperor-art-v1.webp";
 import UvoginArt from "../assets/uvogin2026-art-v1.webp";
+import RazorArt from "../assets/razor2026-art-v1.webp"; // nda-razor-v1
 export const ART: Record<string, { src: string; objectPosition: string }> = {
   usapyon2026: { src: UsapyonArt, objectPosition: "50% 50%" },
   "usapyon-vader": { src: UsapyonVaderArt, objectPosition: "50% 50%" },
@@ -13,4 +14,5 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   kurapika2026: { src: KurapikaArt, objectPosition: "50% 50%" },
   "kurapika-emperor": { src: KurapikaEmperorArt, objectPosition: "50% 50%" },
   uvogin2026: { src: UvoginArt, objectPosition: "50% 50%" },
+  razor2026: { src: RazorArt, objectPosition: "50% 50%" }, // nda-razor-v1
 };
