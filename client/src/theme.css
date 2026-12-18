@@ -12188,3 +12188,15 @@ input[type="range"]::-moz-range-progress {
   border-radius: 999px;
   background: linear-gradient(180deg, #ffd76a, #e8a91c);
 }
+
+/* nda-polish-slow-refresh-v1 (2026-12-18): 電子ペーパー等
+   画面更新が遅い端末(update: slow)では、浮遊ドットや
+   きらめき等の常時アニメーションが残像・ちらつきになる。
+   その環境だけアニメーションと遷移を止め、静止した画面で
+   そのまま遊べるようにする。通常端末は無影響。末尾固定。 */
+@media (update: slow) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
