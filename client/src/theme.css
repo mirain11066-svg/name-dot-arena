@@ -12146,3 +12146,14 @@ body {
   .battle-rank-screen .prebattle-panel button { min-height: 46px !important; }
   .battle-rank-screen .rank-start-btn { min-height: 54px !important; }
 }
+
+/* nda-polish-ios-input-zoom-v1: iOS Safari auto-zooms the whole
+   page when a focused field's font is under 16px and often never
+   zooms back, breaking the one-screen layout (name entry, search,
+   room code). Floor field text at 16px on touch / small screens;
+   larger field fonts keep their size via max(). */
+@media (pointer: coarse), (max-width: 900px) {
+  input, textarea, select {
+    font-size: max(16px, 1em) !important;
+  }
+}
