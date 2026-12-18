@@ -11976,3 +11976,12 @@ h1, h2, h3, h4, label, summary, legend {
 :where([aria-disabled="true"]) {
   cursor: not-allowed;
 }
+
+/* nda-polish-jp-punct-trim-v1 (2026-12-18): カード説明やラベルで
+   行頭の「「」や句読点まわりに全角分の空きが残って字面が
+   ぐらつくので、対応ブラウザだけ約物の空きを詰める。
+   未対応ブラウザは無視するだけで、寸法指定は変えない。末尾固定。 */
+body {
+  text-spacing-trim: trim-start;
+  hanging-punctuation: first allow-end;
+}
