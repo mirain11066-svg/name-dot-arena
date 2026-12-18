@@ -6403,6 +6403,23 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "gawain2026" && skillName.startsWith("炸裂する太陽")) return 2; // CT2 指定仕様
   if (species === "gawain2026") return 1;
   // nda-all-20261219e CT
+  // nda-ff-20261219 CT
+  if (species === "auron") return skillName.startsWith("牙龍") ? 2 : 1;
+  if (species === "sephiroth") return skillName === "スーパーノヴァ" ? 3 : 1;
+  if (species === "safer-sephiroth") return skillName === "スーパーノヴァ" ? 2 : 1;
+  if (species === "ffseymour") return skillName === "ペイン" ? 1 : 0;
+  if (species === "seymour-final") return skillName === "アルテマ" ? 2 : 1;
+  if (species === "ffyuna") return skillName === "シューティング・パワー" ? 2 : 0;
+  if (species === "ffxlulu") return skillName === "テンプテーション" ? 1 : 0;
+  if (species === "ffxwakka") return skillName === "アタックリール" ? 2 : 0;
+  if (species === "ffxyunalesca") return skillName === "カウンター" ? 2 : 1;
+  if (species === "ffxyunalesca2") return skillName === "ケアルガ" ? 2 : 1;
+  if (species === "ffxyunalescafinal") return skillName === "メガデス" ? 2 : 1;
+  if (species === "ffxmagus") return skillName === "デルタアタック" ? 2 : 1;
+  if (species === "ffxyuyevon") return skillName === "グラビジャ・全体" ? 2 : 1;
+  if (species === "sin-gui") return skillName === "グラビデ" ? 2 : 0;
+  if (species === "ffvincent") return skillName === "デスペナルティ" ? 2 : 0;
+  if (species === "chaos-vincent") return skillName === "サタンスラム" ? 2 : 1;
   if (species === "darkrai" && skillName === "ダークホール") return 2;
   if (species === "darkrai") return 0;
   if (species === "gon-san") return 1;
@@ -6902,6 +6919,12 @@ if (species === "razor2026") return "遠"; // nda-razor-v1
 if (species === "gawain2026" && skillName.startsWith("炸裂する太陽")) return "遠"; // 指定仕様
 if (species === "gawain2026") return "近";
 // nda-all-20261219e range
+// nda-ff-20261219 距離
+if (species === "auron") return "近";
+if (species === "sephiroth" && skillName.startsWith("八刀一閃")) return "近";
+if (species === "chaos-vincent" && skillName === "カオスセイバー") return "近";
+if (species === "ffxmagus" && skillName === "リトルナーレ") return "近";
+if (["sephiroth","safer-sephiroth","ffseymour","seymour-final","ffyuna","ffxlulu","ffxwakka","ffxyunalesca","ffxyunalesca2","ffxyunalescafinal","ffxmagus","ffxyuyevon","sin-gui","ffvincent","chaos-vincent"].includes(species)) return "遠";
 if (species === "darkrai" || species === "razor2026") return "遠";
 if (species === "gon" && skillName.startsWith("ジャジャン拳パー")) return "遠";
 if (["gon","gon-san","mimikyu","mimikyu-busted"].includes(species)) return "近";
@@ -9722,6 +9745,11 @@ if (species === "razor2026") return "単";
 if (species === "gawain2026" && skillName.startsWith("炸裂する太陽")) return "全"; // 指定仕様
 if (species === "gawain2026") return "単";
 // nda-all-20261219e scope
+// nda-ff-20261219 範囲
+if (species === "auron" && skillName.startsWith("牙龍")) return "全";
+if (species === "auron") return "単";
+if (["スーパーノヴァ","シューティング・パワー","カウンター","ケアルガ","メガデス","リトルナーレ","デルタアタック","グラビジャ・全体","グラビデ","デスペナルティ","サタンスラム","アルテマ"].includes(skillName) && ["sephiroth","safer-sephiroth","seymour-final","ffyuna","ffxyunalesca","ffxyunalesca2","ffxyunalescafinal","ffxmagus","ffxyuyevon","sin-gui","ffvincent","chaos-vincent"].includes(species ?? "")) return "全";
+if (["sephiroth","safer-sephiroth","ffseymour","seymour-final","ffyuna","ffxlulu","ffxwakka","ffxyunalesca","ffxyunalesca2","ffxyunalescafinal","ffxmagus","ffxyuyevon","sin-gui","ffvincent","chaos-vincent"].includes(species ?? "")) return "単";
 if (species === "darkrai" && skillName === "ダークホール") return "全";
 if (["darkrai","gon","gon-san","mimikyu","mimikyu-busted","razor2026"].includes(species)) return "単";
 if (species === "ran2026") return "単"; // nda-ran-v1
@@ -9970,6 +9998,10 @@ export function skillHitCount(skillName: string, species?: string | null): numbe
   if (species === "ffxlulu" && skillName === "テンプテーション") return 3;
   if (species === "ffxmagus" && skillName === "リトルナーレ") return 15;
   if (species === "ffxmagus" && skillName === "デルタアタック") return 6;
+  // nda-ff-20261219 多段 (メーガスはランダム全体の汎用処理で回すため含めない)
+  if (species === "sephiroth" && skillName.startsWith("八刀一閃")) return 8;
+  if (species === "seymour-final" && skillName.startsWith("四連続魔法")) return 4;
+  if (species === "ffxlulu" && skillName === "テンプテーション") return 3;
   if (species === "kastrohxh" && skillName.startsWith("虎咬真拳")) return 2; // nda-cardsA-20261219 120x2
   // nda-ff20261219-v1 多段
   if (species === "seymourfinal" && skillName.startsWith("四連続魔法")) return 4;
@@ -10050,6 +10082,11 @@ export function skillHitCount(skillName: string, species?: string | null): numbe
 export function skillPowerLabel(skillName: string, power: number, species?: string | null): string {
   if (!power) return "-";
   if (species === "ffxwakka" && skillName === "アタックリール") return "25×？"; // nda-ff20261219-v1
+  if (species === "ffxwakka" && skillName === "アタックリール") return `${power}×?`; // FFX スロット回数可変
+  // nda-ff-20261219: ランダム回数・ランダム全体の表示。
+  if (species === "ffxwakka" && skillName === "アタックリール") return "25×？";
+  if (species === "ffxmagus" && skillName === "リトルナーレ") return "20×15";
+  if (species === "ffxmagus" && skillName === "デルタアタック") return "25×6";
   const hits = skillHitCount(skillName, species);
   return hits > 1 ? `${power}×${hits}` : `${power}`;
 }
@@ -10060,6 +10097,14 @@ export function skillPowerLabel(skillName: string, power: number, species?: stri
 // show in small type above the name (2026-12-09: クザン's
 // 氷河時代 reads アイス・エイジ).
 export const SKILL_RUBY: Record<string, string> = {
+  // nda-ff-20261219
+  "征伐（せいばつ）": "せいばつ", "牙龍（がりゅう）": "がりゅう",
+  "八刀一閃（はっとういっせん）": "はっとういっせん", "片翼の天使（かたよくのてんし）": "かたよくのてんし",
+  "絶望（ぜつぼう）": "ぜつぼう", "連続魔法（れんぞくまほう）": "れんぞくまほう",
+  "アニマ召喚（アニましょうかん）": "アニましょうかん", "四連続魔法（よんれんぞくまほう）": "よんれんぞくまほう",
+  "幻光天極（げんこうてんきょく）": "げんこうてんきょく", "召喚士（しょうかんし）": "しょうかんし",
+  "黒魔法（くろまほう）": "くろまほう", "変身（へんしん）": "へんしん",
+  "三姉妹の連携（さんしまいのれんけい）": "さんしまいのれんけい", "毒液（どくえき）": "どくえき",
   // メリオダス/ゼルドリス (player spec 2026-12-18):
   // （）の中は読みで、文字の上にルビ表示する。
   "石マニア": "いしマニア",
@@ -10301,6 +10346,11 @@ export const SKILL_RUBY: Record<string, string> = {
 // Card-name ruby readings (player spec 2026-12-16).
 export const NAME_RUBY: Record<string, string> = {
   "メーガス三姉妹": "メーガスさんしまい", // nda-ffx-c-v1
+  // nda-ff-20261219
+  "シーモア・最終異体": "シーモア・さいしゅういたい",
+  "メーガス三姉妹": "メーガスさんしまい",
+  "ユウナレスカ（第二形態）": "ユウナレスカ（だいにけいたい）",
+  "ユウナレスカ（最終形態）": "ユウナレスカ（さいしゅうけいたい）",
   "邪蒼鎧デルメゼ": "じゃそうがいデルメゼ",
   "人造人間17号": "じんぞうにんげん17ごう",
   "人造人間18号": "じんぞうにんげん18ごう",
@@ -16629,6 +16679,37 @@ export function gonSanFighter(base: Fighter): Fighter {
     skill2Desc: "念の刃で敵1体を近距離から切り裂く。30%の確率で恐怖を付与する。使用後は1ターン休む。",
     abilityName: "強制的成長（きょうせいてきせいちょう）", abilityDesc: "自身の与ダメが30%アップする。ターン終了時、自身のHPが最大HPの10%減る。",
     appearance: { ...base.appearance, species: "gon-san", form: "beast" } };
+}
+// nda-ff-20261219 変身フォーム (カオス/ユウナレスカ第二・最終)
+export function chaosVincentFighter(base: Fighter): Fighter {
+  return { ...base, artUrl: null, name: "カオス（FINAL FANTASY VII）", epithet: "星のウェポン",
+    elementId: "dark", subElementId: "horror", rarity: "legend", hp: 1080, atk: 49, def: 38, spd: 46,
+    skill1Name: "カオスセイバー", skill1Power: 290, skill1Element: "dark",
+    skill1Desc: "闇の刃で近距離から相手1体を斬り裂く。命中した相手に30%の確率で呪いを付与する。使った後は1ターン使えない。",
+    skill2Name: "サタンスラム", skill2Power: 150, skill2Element: "dark",
+    skill2Desc: "魔の翼で遠距離の相手全員を薙ぎ払う。命中した相手に30%の確率で恐怖を付与する。使った後は2ターン使えない。",
+    abilityName: "カオス", abilityDesc: "被ダメが20%ダウンし、与ダメが20%アップする。",
+    appearance: { ...base.appearance, species: "chaos-vincent", form: "beast" } };
+}
+export function ffxyunalescaSecondFighter(base: Fighter): Fighter {
+  return { ...base, artUrl: null, name: "ユウナレスカ（第二形態）", epithet: "最初の大召喚士",
+    elementId: "dark", subElementId: "holy", rarity: "splr", hp: 2900, atk: 48, def: 40, spd: 40,
+    skill1Name: "ヘルバイター", skill1Power: 290, skill1Element: "dark",
+    skill1Desc: "地獄の顎で遠距離から相手1体を噛み砕く。命中した相手を呪い状態にする。使った後は1ターン使えない。",
+    skill2Name: "ケアルガ", skill2Power: 200, skill2Element: "holy",
+    skill2Desc: "聖なる光で遠距離の相手全員を攻撃する。呪い状態の相手を傷つける。使った後は2ターン使えない。",
+    abilityName: "ゾンビ", abilityDesc: "バトル開始時と変身時に、相手全体を呪い状態にする。",
+    appearance: { ...base.appearance, species: "ffxyunalesca2", form: "beast" } };
+}
+export function ffxyunalescaFinalFighter(base: Fighter): Fighter {
+  return { ...base, artUrl: null, name: "ユウナレスカ（最終形態）", epithet: "最初の大召喚士",
+    elementId: "dark", subElementId: "holy", rarity: "splr", hp: 2900, atk: 50, def: 42, spd: 42,
+    skill1Name: "マインドブラスト", skill1Power: 300, skill1Element: "psycho",
+    skill1Desc: "精神を砕く波動で遠距離から相手1体を攻撃する。命中した相手に30%の確率で恐怖を付与する。使った後は1ターン使えない。",
+    skill2Name: "メガデス", skill2Power: 150, skill2Element: "dark",
+    skill2Desc: "死の魔法で遠距離の相手全員を攻撃する。命中した相手に30%の確率で呪いを付与する。使った後は2ターン使えない。",
+    abilityName: "メガデス", abilityDesc: "変身時に相手全体を恐怖状態と呪い状態にする。",
+    appearance: { ...base.appearance, species: "ffxyunalescafinal", form: "beast" } };
 }
 export function mimikyuBustedFighter(base: Fighter): Fighter {
   return { ...base, name: "ミミッキュ（ばれたすがた）", epithet: "ばけのかわポケモン",
