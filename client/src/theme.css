@@ -5598,41 +5598,6 @@ nav, .bottom-nav, [class*="bottom-nav"] {
   100% { filter: drop-shadow(0 14px 18px rgba(60,30,0,0.45)) brightness(1.08); }
 }
 .gacha-cinema { position: absolute; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; }
-/* ガチャ演出一新 (2026-12-18): 生成素材の虹プリズム魔法陣
-   と金バースト。LRが最大・最長、UR次点、低レアは控えめ。 */
-.gacha-prism-gate {
-  position: absolute; left: 50%; top: 52%; width: 340px; height: 340px; z-index: 5;
-  transform: translate(-50%, -50%);
-  background: url(./embedded-art/gacha-lr-prism-gate.webp) center / contain no-repeat;
-  opacity: 0; mix-blend-mode: screen;
-  animation: gacha-prism 2.6s cubic-bezier(0.22, 1, 0.36, 1) 1.15s both;
-}
-.gacha-prism-gate--ur { width: 480px; height: 480px; animation-duration: 3.2s; }
-.gacha-prism-gate--lr { width: min(92vw, 680px); height: min(92vw, 680px); animation-duration: 4.2s; filter: saturate(1.5) brightness(1.25); }
-@keyframes gacha-prism {
-  0% { opacity: 0; transform: translate(-50%, -50%) rotate(-40deg) scale(0.35); }
-  28% { opacity: 0.95; }
-  72% { opacity: 1; transform: translate(-50%, -50%) rotate(120deg) scale(1.08); }
-  100% { opacity: 0; transform: translate(-50%, -50%) rotate(210deg) scale(1.28); }
-}
-.gacha-gold-burst {
-  position: absolute; left: 50%; top: 52%; width: 300px; height: 300px; z-index: 6;
-  transform: translate(-50%, -50%);
-  background: url(./embedded-art/gacha-gold-burst.webp) center / contain no-repeat;
-  opacity: 0; mix-blend-mode: screen;
-  animation: gacha-burst 1.7s cubic-bezier(0.22, 1.2, 0.36, 1) 2.35s both;
-}
-.gacha-gold-burst--high { width: 470px; height: 470px; animation-duration: 2.2s; }
-.gacha-gold-burst--lr { width: min(96vw, 720px); height: min(96vw, 720px); animation-duration: 3s; filter: brightness(1.3) saturate(1.4); }
-@keyframes gacha-burst {
-  0% { opacity: 0; transform: translate(-50%, -50%) rotate(0deg) scale(0.3); }
-  30% { opacity: 1; transform: translate(-50%, -50%) rotate(28deg) scale(1.12); }
-  62% { opacity: 0.95; transform: translate(-50%, -50%) rotate(52deg) scale(0.96); }
-  100% { opacity: 0; transform: translate(-50%, -50%) rotate(96deg) scale(1.3); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .gacha-prism-gate, .gacha-gold-burst { animation-duration: 0.01s; }
-}
 .gacha-name-orb {
   position: absolute; left: 50%; bottom: 12%; z-index: 8;
   transform: translate(-50%, 0);
@@ -12495,4 +12460,14 @@ select option {
 select option:checked {
   background-color: #f3d98b;
   color: #4a3200;
+}
+
+/* nda-polish-page-select-parchment-v1 (2026-12-18): アルバムの
+   ページ選択セレクトだけ閉じた状態が紺地（#101736）で、
+   明るいファンタジー＋羊皮紙＋金の画面から浮く。地と文字と
+   枠だけ羊皮紙色に揃える。寸法・配置は変えない。末尾固定。 */
+select[aria-label="ページを選ぶ"] {
+  background: linear-gradient(180deg, #fffaf0, #f3e5bd) !important;
+  color: #4a3200 !important;
+  border: 1px solid #b98d2f !important;
 }
