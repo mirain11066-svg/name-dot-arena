@@ -1,7 +1,8 @@
 import { KAMEN_RIDER_EFFECTS } from "./kamen-rider-effects";
 import { SENTAI_EFFECTS } from "./sentai-effects";
 import { PRECURE_EFFECTS } from "./precure-effects";
-const TABLE_EFFECTS = { ...KAMEN_RIDER_EFFECTS, ...SENTAI_EFFECTS, ...PRECURE_EFFECTS };
+import { BSD_EFFECTS } from "./bsd-effects"; // nda-bsd50-v1
+const TABLE_EFFECTS = { ...KAMEN_RIDER_EFFECTS, ...SENTAI_EFFECTS, ...PRECURE_EFFECTS, ...BSD_EFFECTS };
 
 // 表記統一 (2026-12-14): stored cards may still carry the
 // old wording; normalize at display / detection time.
@@ -10682,6 +10683,21 @@ export function precureTransformForm(f: Fighter): Fighter | null {
     skill1Name: form.s1[0], skill1Power: form.s1[1], skill1Element: form.s1[2], skill1Desc: form.s1[3],
     skill2Name: form.s2[0], skill2Power: form.s2[1], skill2Element: form.s2[2], skill2Desc: form.s2[3],
     abilityName: "変身パワー", abilityDesc: "変身中、与えるダメージが20%アップする。",
+    appearance: { ...f.appearance, species: form.species } };
+}
+
+
+// 文豪ストレイドッグス変身系 (2026-12-19): 月下獣・天魔纏鎧・
+// 汚濁・旧支配者はHP50%以下で変身、夜叉白雪はプレビュー。
+export const BSD_TRANSFORM_FORMS: Record<string, any> = {"bsdatsushi": {"name": "中島敦（月下獣）", "epithet": "白虎の異能", "species": "bsdatsushitiger", "hp": 1080, "atk": 48, "spd": 48, "rarity": "legend", "element": "brave", "subElement": "light", "abilityName": "月下獣（げっかじゅう）", "abilityDesc": "HPが半分以下のとき与えるダメージが25%アップする。", "s1": ["白虎の爪撃", 290, "brave", "敵1体に近距離から攻撃する。30%の確率ですくみ状態にする。使った後は1ターン使えない。"], "s2": ["月光の咆哮", 150, "light", "敵全体に遠距離から攻撃する。30%の確率で恐怖状態にする。使った後は2ターン使えない。"]}, "bsdkyouka": {"name": "夜叉白雪", "epithet": "白雪の夜叉", "species": "bsdyasha", "hp": 980, "atk": 46, "spd": 48, "rarity": "ultra", "element": "dark", "subElement": "ice", "abilityName": "夜叉白雪（やしゃしらゆき）", "abilityDesc": "クリティカル率が15%アップする。", "s1": ["雪夜の太刀", 280, "ice", "敵1体に近距離から攻撃する。30%の確率で凍結状態にする。使った後は1ターン使えない。"], "s2": ["白雪乱舞", 150, "dark", "敵全体に遠距離から攻撃する。30%の確率で恐怖状態にする。使った後は2ターン使えない。"]}, "bsdakutagawa": {"name": "芥川龍之介（天魔纏鎧）", "epithet": "天魔纏鎧", "species": "bsdakutagawatenma", "hp": 1060, "atk": 50, "spd": 46, "rarity": "legend", "element": "dark", "subElement": "metal", "abilityName": "天魔纏鎧（てんまてんがい）", "abilityDesc": "HPが半分以下のとき与えるダメージが25%アップする。", "s1": ["天魔の爪", 290, "dark", "敵1体に近距離から攻撃する。30%の確率で出血状態にする。使った後は1ターン使えない。"], "s2": ["羅生門・天魔顎", 150, "metal", "敵全体に遠距離から攻撃する。30%の確率で恐怖状態にする。使った後は2ターン使えない。"]}, "bsdchuuya": {"name": "中原中也（汚濁）", "epithet": "荒覇吐", "species": "bsdchuuyacorruption", "hp": 2600, "atk": 50, "spd": 48, "rarity": "splr", "element": "earth", "subElement": "dark", "abilityName": "汚濁（おだく）", "abilityDesc": "HPが半分以下のとき与えるダメージが25%アップする。", "s1": ["汚濁の重力球", 300, "earth", "敵1体に遠距離から攻撃する。30%の確率で恐怖状態にする。使った後は1ターン使えない。"], "s2": ["荒覇吐の咆哮", 150, "dark", "敵全体に遠距離から攻撃する。30%の確率で恐怖状態にする。使った後は2ターン使えない。"]}, "bsdlovecraft": {"name": "ハワード・フィリップス・ラヴクラフト（旧支配者）", "epithet": "旧支配者", "species": "bsdlovecraftbeast", "hp": 1100, "atk": 50, "spd": 30, "rarity": "legend", "element": "horror", "subElement": "creepy", "abilityName": "旧支配者（きゅうしはいしゃ）", "abilityDesc": "HPが半分以下のとき与えるダメージが25%アップする。", "s1": ["旧支配者の触手", 290, "creepy", "敵1体に近距離から攻撃する。30%の確率で拘束状態にする。使った後は1ターン使えない。"], "s2": ["深淵の咆哮", 150, "horror", "敵全体に遠距離から攻撃する。30%の確率で恐怖状態にする。使った後は2ターン使えない。"]}};
+export function bsdTransformForm(f: Fighter): Fighter | null {
+  const form = BSD_TRANSFORM_FORMS[(f.appearance as any).species];
+  if (!form) return null;
+  return { ...f, name: form.name, epithet: form.epithet, rarity: form.rarity, hp: form.hp, atk: form.atk, spd: form.spd,
+    elementId: form.element, subElementId: form.subElement,
+    skill1Name: form.s1[0], skill1Power: form.s1[1], skill1Element: form.s1[2], skill1Desc: form.s1[3],
+    skill2Name: form.s2[0], skill2Power: form.s2[1], skill2Element: form.s2[2], skill2Desc: form.s2[3],
+    abilityName: form.abilityName, abilityDesc: form.abilityDesc,
     appearance: { ...f.appearance, species: form.species } };
 }
 
