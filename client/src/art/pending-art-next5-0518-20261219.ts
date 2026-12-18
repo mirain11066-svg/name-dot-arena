@@ -4,7 +4,7 @@ import mcallayArt from "../assets/mcallay-art.webp";
 import mcaxolotlArt from "../assets/mcaxolotl-art.webp";
 import mcbeeArt from "../assets/mcbee-art.webp";
 
-export const PENDING_ART_NEXT5_0518_20261219 = {
+export const ART: Record<string, { src: string; objectPosition: string }> = {
   mcalex: { src: mcalexArt, objectPosition: "50% 50%" },
   mcallay: { src: mcallayArt, objectPosition: "50% 50%" },
   mcaxolotl: { src: mcaxolotlArt, objectPosition: "50% 50%" },
