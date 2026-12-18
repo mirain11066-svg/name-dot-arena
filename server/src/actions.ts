@@ -1050,8 +1050,11 @@ torneko2026: "torneko2026-art.webp",
 ryanhoimin2026: "ryanhoimin2026-art.webp",
 megaheatran: "megaheatran-art.webp",
 groudon: "groudon-art-v2.webp", // nda-groudon-omega-v1
+kyogre: "kyogre-art-v2.webp", // nda-kyogre-alpha-v1
+malamar: "malamar-art-v2.webp", // nda-malamar-photo-v1
+darkdialga: "darkdialga-art-v1.webp", // 闇のディアルガ (player spec 2026-12-19)
 metagroudon: "metagroudon-art.webp", // nda-meta-groudon-v1
-primalgroudon: "primalgroudon-art.webp",
+primalgroudon: "primalgroudon-art-v2.webp",
 primalkyogre: "primalkyogre-art-v2.webp",
 megarayquaza: "megarayquaza-art-v2.webp",
   megametagross: "megametagross-art.webp",
@@ -1769,7 +1772,9 @@ if (species === "cellmax2026") return "splr"; // LR (player spec 2026-12-18)
 if (species === "torneko2026" || species === "ryanhoimin2026") return "sr"; // SR (player spec 2026-12-18)
   if (species === "evilpriest2026") return "ultra"; // SSR (player spec 2026-12-18)
   if (species === "ultimateevilpriest2026") return "legend"; // UR (player spec 2026-12-18)
-if (species === "groudon") return "ultra"; // SSR (nda-groudon-omega-v1)
+if (species === "groudon" || species === "kyogre") return "ultra"; // SSR (nda-groudon-omega-v1 / nda-kyogre-alpha-v1)
+if (species === "malamar") return "sr"; // SR (nda-malamar-photo-v1)
+if (species === "darkdialga") return "splr"; // LR (player spec 2026-12-19)
 if (species === "heatran") return "ultra"; // SSR (player spec 2026-12-18)
 if (species === "megaheatran") return "legend"; // UR暫定 (player spec 2026-12-18)
 if (species === "metagroudon") return "splr"; // LR (player spec 2026-12-19, nda-meta-groudon-v1)
@@ -2376,8 +2381,10 @@ async function upgradeToFixed(ctx: Ctx, row: CardRow): Promise<CardRow> {
     gen.appearance.species === "satoshi" && !!row.artBlobKey;
   const groudonOldArt =
     gen.appearance.species === "groudon" && !!row.artBlobKey; // nda-groudon-omega-v1
+  const kyogreMalamarOldArt =
+    (gen.appearance.species === "kyogre" || gen.appearance.species === "malamar") && !!row.artBlobKey; // nda-kyogre-alpha-v1
   const stale =
-    ceruledgeOldArt || satoshiOldArt || groudonOldArt ||
+    ceruledgeOldArt || satoshiOldArt || groudonOldArt || kyogreMalamarOldArt ||
     row.name !== gen.name ||
     app.species !== gen.appearance.species ||
     row.skill1Desc !== gen.skill1Desc ||

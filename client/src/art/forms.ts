@@ -108,7 +108,8 @@ import yoshitsuneUltimateArt from "../assets/yoshitsune-ultimate-art.webp";
 import satoshigekkougaArt from "../assets/satoshigekkouga-art.webp";
 import blackkyuremArt from "../assets/blackkyurem-art-v3.webp";
 import metagroudonArt from "../assets/metagroudon-art.webp";
-import primalgroudonArt from "../assets/primalgroudon-art.webp";
+import primalgroudonArt from "../assets/primalgroudon-art-v2.webp";
+import darkdialgaArt from "../assets/darkdialga-art-v1.webp";
 import primalkyogreArt from "../assets/primalkyogre-art-v2.webp";
 import whitekyuremArt from "../assets/whitekyurem-art.webp";
 import orgo2Art from "../assets/orgo2-art.webp";
@@ -229,6 +230,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   metagroudon: { src: metagroudonArt, objectPosition: "50% 50%" }, // nda-meta-groudon-v1
   primalgroudon: { src: primalgroudonArt, objectPosition: "50% 50%" },
   primalkyogre: { src: primalkyogreArt, objectPosition: "50% 50%" },
+  darkdialga: { src: darkdialgaArt, objectPosition: "50% 50%" },
   whitekyurem: { src: whitekyuremArt, objectPosition: "25% 50%" },
   orgo2: { src: orgo2Art, objectPosition: "50% 50%" },
   orgo3: { src: orgo3Art, objectPosition: "50% 50%" },

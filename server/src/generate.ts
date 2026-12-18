@@ -720,7 +720,7 @@ volcaronaCard, vullabyCard, zweilousCard
 import {
 braixenCard, bunnelbyCard, calyrexCard, chesnaughtCard, chespinCard, delphoxCard,
 diggersbyCard, fennekinCard, fletchinderCard, fletchlingCard, froakieCard, frogadierCard,
-blackKyuremCard, BLACK_KYUREM_NAMES, metaGroudonCard, META_GROUDON_NAMES, primalGroudonCard, PRIMAL_GROUDON_NAMES, primalKyogreCard, PRIMAL_KYOGRE_NAMES, megaRayquazaCard, MEGA_RAYQUAZA_NAMES, genesectCard, glastrierCard, greninjaCard, keldeoCard, kyuremCard, landorusCard, litleoCard,
+blackKyuremCard, BLACK_KYUREM_NAMES, metaGroudonCard, META_GROUDON_NAMES, primalGroudonCard, PRIMAL_GROUDON_NAMES, primalKyogreCard, PRIMAL_KYOGRE_NAMES, darkDialgaCard, DARK_DIALGA_NAMES, megaRayquazaCard, MEGA_RAYQUAZA_NAMES, genesectCard, glastrierCard, greninjaCard, keldeoCard, kyuremCard, landorusCard, litleoCard,
 meloettaCard, quilladinCard, reshiramCard, scatterbugCard, spectrierCard, spewpaCard,
 talonflameCard, vivillonCard, zekromCard
 } from "./cards/pokemon-20";
@@ -1801,6 +1801,8 @@ function generateFromNameInner(rawName) {
     return primalGroudonCard(name);
   if (PRIMAL_KYOGRE_NAMES.includes(name))
     return primalKyogreCard(name);
+  if (DARK_DIALGA_NAMES.includes(name))
+    return darkDialgaCard(name); // 闇のディアルガ (player spec 2026-12-19)
   if (MEGA_RAYQUAZA_NAMES.includes(name))
     return megaRayquazaCard(name);
   if (KYUREM_NAMES.includes(name))
@@ -6642,6 +6644,12 @@ function remapHpForBalance(card) {
     return { ...card, hp: 2000 };
   if (species === "groudon")
     return { ...card, hp: 1050 }; // nda-groudon-omega-v1
+  if (species === "kyogre")
+    return { ...card, hp: 1050 }; // nda-kyogre-alpha-v1
+  if (species === "malamar")
+    return { ...card, hp: 920 }; // nda-malamar-photo-v1
+  if (species === "darkdialga")
+    return { ...card, hp: 2900 }; // 闇のディアルガ LR (player spec 2026-12-19)
   if (species === "metagroudon")
     return { ...card, hp: 3000 }; // nda-meta-groudon-v1
   if (species === "primalgroudon")

@@ -828,30 +828,35 @@ export function inkayCard(name: string): GeneratedCard {
     scene: { bgTop: "#241a3d", bgBottom: "#0b0716", pattern: "vortex", effect: "motes", effectColor: "#9a5cf0" },
   };
 }
-// カラマネロ (Malamar): element dark, サイコカッター and ナイトスラッシュ.
+// カラマネロ (Malamar, fixed, player photo 2026-12-19):
+// SR, ぎゃくてんポケモン, ダークネス/サイコ(light),
+// HP920 pinned, こうげき42, すばやさ36, ability
+// あまのじゃく (stage flips in battle.tsx, like the
+// mega). サイコカッター240近単30%急所、ばかぢから
+// 200近単ブレイブ・使うとこうげき-1 (あまのじゃくで+1).
 export function malamarCard(name: string): GeneratedCard {
   return {
-    name,
-    epithet: "催眠の支配者",
+    name: "カラマネロ",
+    epithet: "ぎゃくてんポケモン",
     classId: "monster",
     elementId: "dark",
     rarity: "sp",
-    hp: 160,
-    atk: 30,
-    intel: 28,
-    def: 22,
-    spd: 24,
+    hp: 920,
+    atk: 42,
+    intel: 40,
+    def: 34,
+    spd: 36,
     skill1Name: "サイコカッター",
-    skill1Power: 190,
-    skill1Desc: null,
-    skill1Element: "light",
-    skill2Name: "ナイトスラッシュ",
-    skill2Power: 180,
-    skill2Desc: null,
-    skill2Element: "dark",
-    abilityName: null,
-    abilityDesc: null,
-    subElementId: "light",
+    skill1Power: 240,
+    skill1Desc: "心の刃で敵1体を近距離から切り裂く。30%の確率で急所に当たる。",
+    skill1Element: "psycho",
+    skill2Name: "ばかぢから",
+    skill2Power: 200,
+    skill2Desc: "怪力で敵1体を近距離から叩きつぶす。使うと自分のこうげきが1段階下がる（あまのじゃくでアップになる）。",
+    skill2Element: "brave",
+    abilityName: "あまのじゃく",
+    abilityDesc: "自分の能力のアップと低下の効果が逆になる。",
+    subElementId: "psycho",
     appearance: {
       species: "malamar",
       form: "beast",

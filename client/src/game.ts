@@ -6431,6 +6431,8 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "groudon" && skillName === "かえんほうしゃ") return 2; // nda-groudon-omega-v1
   if (species === "primalkyogre" && skillName === "こんげんのはどう") return 1;
   if (species === "primalkyogre" && skillName === "しおふき") return 3;
+  if (species === "kyogre" && skillName === "れいとうビーム") return 2; // nda-kyogre-alpha-v1
+  if (species === "darkdialga" && skillName === "ときのほうこう") return 2; // 闇のディアルガ CT2
   if (species === "megarayquaza" && skillName === "ガリョウテンセイ") return 3;
   // 固定カード追加 (player specs 2026-12-18): CT。
   if (species === "hydreigon" && skillName === "あくのはどう") return 1;
@@ -6783,6 +6785,10 @@ if (species === "primalgroudon") return "近";
 if (species === "groudon" && skillName === "かえんほうしゃ") return "遠"; // nda-groudon-omega-v1
 if (species === "groudon") return "近";
 if (species === "primalkyogre") return "遠";
+if (species === "kyogre") return "遠"; // nda-kyogre-alpha-v1
+if (species === "malamar") return "近"; // nda-malamar-photo-v1
+if (species === "darkdialga" && skillName === "ときのほうこう") return "遠";
+if (species === "darkdialga") return "近";
 if (species === "megarayquaza") return "近";
   if (species === "achilles2026" || species === "golurk2026" || species === "druddigon2026" || species === "conkeldurr2026") return "近";
   if (species === "chiikabu-true" && skillName === "羽音（はおと）") return "遠";
@@ -9550,6 +9556,11 @@ export function skillScopeMarkFor(skillName: string, species?: string): "単" | 
   if (species === "groudon") return "単";
   if (species === "primalkyogre" && skillName === "しおふき") return "全";
   if (species === "primalkyogre") return "単";
+  if (species === "kyogre" && skillName === "れいとうビーム") return "全"; // nda-kyogre-alpha-v1
+  if (species === "kyogre") return "単";
+  if (species === "malamar") return "単"; // nda-malamar-photo-v1
+  if (species === "darkdialga" && skillName === "ときのほうこう") return "全";
+  if (species === "darkdialga") return "単";
   if (species === "megarayquaza") return "単";
   // 固定カード追加 (player specs 2026-12-18): 範囲。
   if (species === "izuna" && skillName === "須佐能乎") return "全";

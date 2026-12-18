@@ -1055,29 +1055,34 @@ export function latiosCard(name: string): GeneratedCard {
   };
 }
 
-// カイオーガ (Kyogre): element water, ハイドロポンプ and れいとうビーム.
+// カイオーガ (Kyogre, fixed, player photo 2026-12-19):
+// SSR, かいていポケモン, ウォータ, HP1050 pinned,
+// こうげき47, すばやさ34, ability あめふらし (rain
+// 3 turns, riders in battle.tsx). α UI / あいいろのたまで
+// ゲンシカイオーガへ変身。ハイドロポンプ260遠単
+// 30%すくみ、れいとうビーム140遠全30%凍結CT2.
 export function kyogreCard(name: string): GeneratedCard {
   return {
-    name,
-    epithet: "大海の創世獣",
+    name: "カイオーガ",
+    epithet: "かいていポケモン",
     classId: "monster",
     elementId: "water",
     rarity: "sp",
-    hp: 190,
-    atk: 28,
-    intel: 38,
-    def: 26,
-    spd: 26,
+    hp: 1050,
+    atk: 47,
+    intel: 44,
+    def: 40,
+    spd: 34,
     skill1Name: "ハイドロポンプ",
-    skill1Power: 220,
-    skill1Desc: null,
+    skill1Power: 260,
+    skill1Desc: "大海の水流を遠距離から敵1体に叩き込む。30%の確率で相手をすくみ状態にする。",
     skill1Element: "water",
     skill2Name: "れいとうビーム",
-    skill2Power: 240,
-    skill2Desc: null,
+    skill2Power: 140,
+    skill2Desc: "冷気を遠距離から吹きつけ、敵全体を凍らせる。30%の確率で相手を凍結状態にする。使用後は2ターン休む。",
     skill2Element: "ice",
-    abilityName: null,
-    abilityDesc: null,
+    abilityName: "あめふらし",
+    abilityDesc: "場に出ている間、3ターンの間あめ状態になる。ウォータの技の威力が1.5倍になり、ファイアの技の威力が0.5倍になる。",
     subElementId: null,
     appearance: {
       species: "kyogre",

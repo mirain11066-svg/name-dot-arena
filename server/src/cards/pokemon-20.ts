@@ -1433,3 +1433,52 @@ export function litleoCard(name: string): GeneratedCard {
     scene: { bgTop: "#4a1408", bgBottom: "#170602", pattern: "flames", effect: "embers", effectColor: "#ff9a5c" },
   };
 }
+
+// 闇のディアルガ (Dark Dialga, fixed, player spec
+// 2026-12-19): LR, 暴君, メタル/ドラゴン, HP2900
+// pinned, こうげき50, すばやさ40, ability
+// プレッシャー (ミュウツーと同仕様: CT技のクールタイム
+// +1ターン, battle.tsx). ドラゴンクロー290近単
+// ドラゴン30%クリティカル、ときのほうこう150遠全
+// ドラゴン30%恐怖CT2.
+export const DARK_DIALGA_NAMES = ["闇のディアルガ", "闇ディアルガ", "やみのディアルガ", "ダークディアルガ", "Dark Dialga"];
+export function darkDialgaCard(name: string): GeneratedCard {
+  return {
+    name: "闇のディアルガ",
+    epithet: "暴君",
+    classId: "monster",
+    elementId: "metal",
+    rarity: "lr",
+    hp: 2900,
+    atk: 50,
+    intel: 44,
+    def: 42,
+    spd: 40,
+    skill1Name: "ドラゴンクロー",
+    skill1Power: 290,
+    skill1Desc: "鋭い爪で敵1体を近距離から切り裂く。30%の確率でクリティカルになる。",
+    skill1Element: "dragon",
+    skill2Name: "ときのほうこう",
+    skill2Power: 150,
+    skill2Desc: "時を歪める咆哮を遠距離から放ち、敵全体を震え上がらせる。30%の確率で相手を恐怖状態にする。使用後は2ターン休む。",
+    skill2Element: "dragon",
+    abilityName: "プレッシャー",
+    abilityDesc: "相手がクールタイム（CT）のある技を使うと、その技のクールタイムが追加で1ターン延びる。",
+    subElementId: "dragon",
+    appearance: {
+      species: "darkdialga",
+      form: "dragon",
+      skin: "#2a2a3a",
+      hairStyle: 0,
+      hair: "#16161f",
+      primary: "#3a3a4a",
+      secondary: "#c8ccd4",
+      accent: "#5ac8e8",
+      headgear: "none",
+      weapon: "none",
+      back: "none",
+      eye: "#e23a2e",
+    },
+    scene: { bgTop: "#4a0a12", bgBottom: "#12040a", pattern: "vortex", effect: "embers", effectColor: "#5ac8e8" },
+  };
+}

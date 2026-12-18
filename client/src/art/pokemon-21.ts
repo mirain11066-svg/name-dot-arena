@@ -21,7 +21,7 @@ import aromatisseArt from "../assets/aromatisse-art.webp";
 import swirlixArt from "../assets/swirlix-art.webp";
 import slurpuffArt from "../assets/slurpuff-art.webp";
 import inkayArt from "../assets/inkay-art.webp";
-import malamarArt from "../assets/malamar-art.webp";
+import malamarArt from "../assets/malamar-art-v2.webp";
 import binacleArt from "../assets/binacle-art.webp";
 import barbaracleArt from "../assets/barbaracle-art.webp";
 import skrelpArt from "../assets/skrelp-art.webp";
