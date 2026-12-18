@@ -1275,24 +1275,21 @@ function SummonView({
     // 一体で揺らす。チケット投入後のダイヤル操作とQRボタン・
     // 入力欄だけは除く（投入前ダイヤル上クリックでも揺れる）。
     const target = e.target as HTMLElement;
-    if (target.closest(".gacha-qr-switch, input")) return;
+    if (target.closest("input")) return;
     if (insertedKind && target.closest(".gacha-dial-hotspot")) return;
     playFileSe(gachaHeavyTapSe, 0.95); // nda-gacha-tap-instant-v1: 候補1の0.1〜0.5秒切り抜きを押した瞬間に即再生
     try { navigator.vibrate?.(16); } catch { /* no haptics */ }
     const el = machineArtRef.current;
-    if (!el || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-    el.animate(
-      [
-        { translate: "0 0", rotate: "0deg" },
-        { translate: "-11px 1px", rotate: "-1.3deg", offset: 0.18 },
-        { translate: "10px 0", rotate: "1.15deg", offset: 0.38 },
-        { translate: "-6px 1px", rotate: "-0.7deg", offset: 0.58 },
-        { translate: "4px 0", rotate: "0.45deg", offset: 0.76 },
-        { translate: "-2px 0", rotate: "-0.2deg", offset: 0.9 },
-        { translate: "0 0", rotate: "0deg" },
-      ],
-      { duration: 300, easing: "cubic-bezier(.22,1.4,.36,1)" },
-    );
+    if (!el) return;
+    // nda-gacha-shake-whole-v2: WAAPIのtranslate/rotate
+    // キーフレームは一部ブラウザで無言で無視され、transformは
+    // 中央寄せ!importantに負ける。CSSクラス+@keyframes
+    // (translate/rotate個別プロパティ) で確実に機体全体
+    // （モンスター/アイテム/QRリーダー/ダイヤル含む）を揺らす。
+    el.classList.remove("gacha-2tier--tap-shake");
+    void el.offsetWidth;
+    el.classList.add("gacha-2tier--tap-shake");
+    window.setTimeout(() => el.classList.remove("gacha-2tier--tap-shake"), 380);
   }
   const dialDragRef = useRef<{ startX: number; pointerId: number; kind: "monster" | "item"; cx: number; cy: number; width: number; lastAngle: number; angleAccum: number; tick: number; base: number } | null>(null);
 

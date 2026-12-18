@@ -13057,3 +13057,26 @@ html[data-nda-fps="30"] .battle-arena .nda-item-chance-band {
 @media (prefers-reduced-motion: reduce) {
   .nda-item-chance-band { animation: none !important; }
 }
+
+/* ガチャ一体揺れ v2 (nda-gacha-shake-whole-v2): 機体コンテナ
+   全体をtranslate/rotate個別プロパティで揺らすので、中の
+   モンスター/アイテム/QRリーダー/ダイヤルも一緒に動く。
+   中央寄せtransform!importantと競合しない。 */
+.gacha-2tier--tap-shake {
+  animation: gacha-tap-shake .34s cubic-bezier(.22,1.4,.36,1), gacha-breathe 3.6s ease-in-out infinite !important;
+}
+@keyframes gacha-tap-shake {
+  0% { translate: 0 0; rotate: 0deg; }
+  18% { translate: -11px 1px; rotate: -1.3deg; }
+  38% { translate: 10px 0; rotate: 1.15deg; }
+  58% { translate: -6px 1px; rotate: -.7deg; }
+  76% { translate: 4px 0; rotate: .45deg; }
+  90% { translate: -2px 0; rotate: -.2deg; }
+  100% { translate: 0 0; rotate: 0deg; }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* タップした本人の明示フィードバックとして揺れだけ残す */
+  .gacha-2tier--tap-shake {
+    animation: gacha-tap-shake .34s cubic-bezier(.22,1.4,.36,1) !important;
+  }
+}
