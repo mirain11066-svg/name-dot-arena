@@ -36,7 +36,7 @@ import nanjamoArt from "../assets/nanjamo-art.webp";
 import biscuit2026Art from "../assets/biscuit2026-art.webp";
 import biscuitTrueArt from "../assets/biscuit-true-art.webp";
 import marshadow2026Art from "../assets/marshadow2026-art.webp";
-import pheromosa2026Art from "../assets/pheromosa2026-art.webp";
+import pheromosa2026Art from "../assets/pheromosa-art-prev.webp";
 import meruem2026Art from "../assets/meruem2026-art.webp";
 import morau2026Art from "../assets/morau2026-art.webp";
 import zeno2026Art from "../assets/zeno2026-art.webp";
