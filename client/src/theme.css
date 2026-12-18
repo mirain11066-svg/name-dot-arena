@@ -11900,3 +11900,7 @@ html {
   .gacha-dial-burst i { animation: none !important; }
   .gacha-dial-burst { display: none !important; }
 }
+
+/* nda-polish-tabular-nums-v1: HPカウントダウン・CP/チケット数の増減で
+   数字の幅が変わって周りがガタつかないよう、数字を等幅で揃える */
+body { font-variant-numeric: tabular-nums; }
