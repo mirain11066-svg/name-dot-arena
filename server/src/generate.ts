@@ -6740,6 +6740,7 @@ function remapHpForBalance(card) {
     return { ...card, hp: 960 };
   if (species === "muku2026") return { ...card, hp: 880 };
   if (species === "megalopunny") return { ...card, hp: 980 };
+  if (species === "megadragonite") return { ...card, hp: 1060 };
   if (species === "hisuizoroark") return { ...card, hp: 970 };
   if (species === "kingambit") return { ...card, hp: 960 };
   if (species === "ardyn") return { ...card, hp: 1070 };

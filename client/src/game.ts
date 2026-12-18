@@ -6475,6 +6475,8 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "netero" && skillName === "百式観音・壱乃掌（ひゃくしきかんのん・いちのて）") return 1;
   if (species === "netero" && skillName === "百式観音・零の掌（ひゃくしきかんのん・ゼロのて）") return 3;
   if (species === "lugia" && skillName === "ぼうふう") return 3;
+  if (species === "megadragonite" && skillName === "りゅうせいぐん") return 1;
+  if (species === "megadragonite" && skillName === "ぼうふう") return 2;
   if (species === "kanari" && skillName === "ほうでん") return 1;
   if (species === "luida" && skillName === "酒場の応援") return 2;
   if (species === "poporo" && skillName === "お守りの力") return 1;
@@ -6603,7 +6605,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "terry2026" && skillName === "らいめいのけん") return "遠";
   if (species === "yoshinama2026" && skillName === "全部...全部出す。") return "近";
   if (species === "yoshinama2026") return "遠";
-  if (species === "barbara2026" || species === "maomao2026" || species === "pisaro2026" || species === "katojun2026" || species === "garumazzo2026") return "遠";
+  if (species === "barbara2026" || species === "maomao2026" || species === "pisaro2026" || species === "katojun2026" || species === "garumazzo2026" || species === "megadragonite") return "遠";
   if (species === "jinshi2026" && skillName === "剣術（けんじゅつ）") return "近";
   if (species === "jinshi2026") return "遠";
   if (species === "despisaro2026" && skillName === "魔族の爪（まぞくのつめ）") return "近";
@@ -9411,7 +9413,8 @@ export function skillScopeMarkFor(skillName: string, species?: string): "単" | 
   if (species === "hydreigon" || species === "izuna" || species === "kuboyasu" || species === "escavalier" || species === "spidops" || species === "ceruledge" || species === "bellibolt" || species === "futon2026" || species === "phinks" || species === "prompto" || species === "genthru" || species === "chrollo") return "単";
   if (species === "citron" && skillName === "じしん") return "全";
   if (species === "hydreigon" || species === "izuna" || species === "kuboyasu" || species === "escavalier" || species === "spidops" || species === "ceruledge" || species === "bellibolt" || species === "futon2026" || species === "phinks" || species === "prompto" || species === "citron" || species === "zoroark2026" || species === "marshadow2026" || species === "pheromosa2026") return "単";
-  if ((species === "megapidgeot" || species === "pidgeot" || species === "lugia") && skillName === "ぼうふう") return "全";
+  if ((species === "megapidgeot" || species === "pidgeot" || species === "lugia" || species === "megadragonite") && skillName === "ぼうふう") return "全";
+  if (species === "megadragonite") return "単";
   if (species === "luida" && skillName === "酒場の応援") return "全";
   if (species === "fuura" && (skillName === "バギクロス" || skillName === "ピオリム")) return "全";
   if (species === "megaraichuy" && skillName === "ほうでん") return "全";
@@ -11530,6 +11533,7 @@ export type ItemEffectKind =
   | "megaRQ"
   | "megaSR"
   | "megaLP"
+  | "megaDN"
   | "megaGC"
   | "megaGCZ"
   | "megaLC"
@@ -12038,6 +12042,14 @@ export const MEGA_STONE_LP: ItemEffectDef = {
   cpuEpithet: "黄色の球に茶色とピンクの波模様のメガストーン",
 };
 
+export const MEGA_STONE_DN: ItemEffectDef = {
+  kind: "megaDN",
+  label: "メガシンカ",
+  desc: "カイリューに使うと、メガカイリューにメガシンカする。",
+  cpuName: "カイリュナイト",
+  cpuEpithet: "オレンジの球にクリームと青緑とピンクの渦模様のメガストーン",
+};
+
 export const MEGA_STONE_GC: ItemEffectDef = {
   kind: "megaGC",
   label: "メガシンカ",
@@ -12499,6 +12511,7 @@ export function itemEffectFor(cardName: string): ItemEffectDef {
   if (cardName.includes("いんせき")) return METEORITE;
   if (cardName.includes("ムクホークナイト")) return MEGA_STONE_SR;
   if (cardName.includes("ミミロップナイト")) return MEGA_STONE_LP;
+  if (cardName.includes("カイリュナイト")) return MEGA_STONE_DN;
   if (cardName.includes("ガブリアスナイトZ")) return MEGA_STONE_GCZ;
   if (cardName.includes("ガブリアスナイト")) return MEGA_STONE_GC;
   if (cardName.includes("ルカリオナイトZ")) return MEGA_STONE_LCZ;
@@ -12570,7 +12583,7 @@ export const MEGA_FORM_SPECIES: ReadonlySet<string> = new Set([
   "megagallade", "megagarchomp", "megagarchompz", "megagardevoir", "megagengar",
   "megaglalie", "megaglimmora", "megagolisopod", "megagolurk", "megagreninja",
   "megagyarados", "megahawlucha", "megaheracross", "megahoundoom", "megalatias",
-  "megalatios", "megalopunny", "megalucario", "megalucarioz", "megamagearna",
+  "megalatios", "megalopunny", "megadragonite", "megalucario", "megalucarioz", "megamagearna",
   "megamalamar", "megamanectric", "megamawile", "megamedicham", "megameganium",
   "megameowstic", "megametagross", "megamewtwox", "megamewtwoy", "megapidgeot",
   "megapinsir", "megapyroar", "megaraichux", "megaraichuy", "megarayquaza",
@@ -15637,6 +15650,37 @@ export function megaLopunnyFighter(base: Fighter): Fighter {
     abilityName: "きもったま",
     abilityDesc: "バトルタイプのわざが、ホラータイプのカードにも当たる。「いかく」の効果を受けない。",
     appearance: { ...base.appearance, species: "megalopunny", form: "beast" },
+  };
+}
+
+// メガカイリュー (battle-only mega, player spec
+// 2026-12-18): 【UR】ドラゴン・ウィンド、HP1060・
+// こうげき47・すばやさ42。マルチスケイルは
+// battle.tsx の同名アビリティ処理 (HP満タン時
+// 被ダメ30%軽減)。りゅうせいぐん280遠単、命中後
+// こうげき1段階低下CT1 (battle.tsx rider)。
+// ぼうふう140遠全30%幻CT2。
+export function megaDragoniteFighter(base: Fighter): Fighter {
+  return {
+    ...base,
+    name: "メガカイリュー",
+    epithet: "ドラゴンポケモン",
+    elementId: "dragon",
+    subElementId: "wind",
+    hp: 1060,
+    atk: 47,
+    spd: 42,
+    skill1Name: "りゅうせいぐん",
+    skill1Power: 280,
+    skill1Desc: "隕石を降らせて遠距離から相手1体を攻撃する。命中した後、自身のこうげきが1段階低下する。使った後は1ターン使えない。",
+    skill1Element: "dragon",
+    skill2Name: "ぼうふう",
+    skill2Power: 140,
+    skill2Desc: "激しい風で遠距離から相手全員を攻撃する。命中した相手に30%の確率で幻を付与する。使った後は2ターン使えない。",
+    skill2Element: "wind",
+    abilityName: "マルチスケイル",
+    abilityDesc: "HPが満タンの時、受けるダメージが30%軽減される。",
+    appearance: { ...base.appearance, species: "megadragonite", form: "dragon" },
   };
 }
 

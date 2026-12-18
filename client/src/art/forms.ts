@@ -51,6 +51,7 @@ import megalatiosArt from "../assets/megalatios-art.webp";
 import megarayquazaArt from "../assets/megarayquaza-art.webp";
 import megastaraptorArt from "../assets/megastaraptor-art.webp";
 import megalopunnyArt from "../assets/megalopunny-art.webp";
+import megadragoniteArt from "../assets/megadragonite-art.webp";
 import megagarchompArt from "../assets/megagarchomp-art.webp";
 import megagarchompzArt from "../assets/megagarchompz-art.webp";
 import megalucarioArt from "../assets/megalucario-art.webp";
@@ -165,6 +166,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   megarayquaza: { src: megarayquazaArt, objectPosition: "50% 50%" },
   megastaraptor: { src: megastaraptorArt, objectPosition: "50% 50%" },
   megalopunny: { src: megalopunnyArt, objectPosition: "50% 50%" },
+  megadragonite: { src: megadragoniteArt, objectPosition: "50% 50%" },
   megagarchomp: { src: megagarchompArt, objectPosition: "50% 50%" },
   megagarchompz: { src: megagarchompzArt, objectPosition: "50% 50%" },
   megalucario: { src: megalucarioArt, objectPosition: "50% 50%" },

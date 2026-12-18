@@ -1362,3 +1362,29 @@ ab: ["魔界の門（まかいもん）", "倒された時、相手全体のこ�
 scene: { bgTop: "#1a0d2e", bgBottom: "#07030f", pattern: "vortex", effect: "embers", effectColor: "#c95aff" },
 });
 }
+
+// メガカイリュー【UR】ドラゴンポケモン、ドラゴン・
+// ウィンド、HP1060・こうげき47・すばやさ42
+// (player spec 2026-12-18)。カイリュナイトで
+// カイリューからメガシンカ、プレビュー切替付き。
+// マルチスケイル: HP満タン時被ダメ30%軽減
+// (battle.tsx)。りゅうせいぐん280遠単ドラゴン
+// 命中後こうげき1段階低下CT1、ぼうふう140遠全
+// ウィンド30%幻CT2。
+export const MEGADRAGONITE_NAMES = ["メガカイリュー", "めがかいりゅー", "Mega Dragonite"];
+export function megadragoniteCard(name: string): GeneratedCard {
+  return fixed20261218("メガカイリュー", {
+    epithet: "ドラゴンポケモン", classId: "monster",
+    elementId: "dragon", subElementId: "wind",
+    hp: 1060, atk: 47, def: 38, spd: 42,
+    form: "dragon", species: "megadragonite", back: "wings",
+    skin: "#e8a04a", hair: "#f2e8d8", primary: "#e8a04a",
+    secondary: "#f7ead0", accent: "#2a9a8a",
+    s1: ["りゅうせいぐん", 280, "dragon"],
+    d1: "隕石を降らせて遠距離から相手1体を攻撃する。命中した後、自身のこうげきが1段階低下する。使った後は1ターン使えない。",
+    s2: ["ぼうふう", 140, "wind"],
+    d2: "激しい風で遠距離から相手全員を攻撃する。命中した相手に30%の確率で幻を付与する。使った後は2ターン使えない。",
+    ab: ["マルチスケイル", "HPが満タンの時、受けるダメージが30%軽減される。"],
+    scene: { bgTop: "#a8d8f0", bgBottom: "#5a9ac8", pattern: "waves", effect: "sparkles", effectColor: "#ffffff" },
+  });
+}

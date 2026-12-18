@@ -1642,6 +1642,7 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   if (species === "zoroark2026") return "ultra"; // SSR (player spec 2026-12-18)
   if (species === "muku2026") return "sr";
   if (species === "megalopunny") return "ultra";
+  if (species === "megadragonite") return "legend"; // UR (player spec 2026-12-18)
   if (species === "hisuizoroark") return "ultra";
   if (species === "kingambit") return "sr";
   if (species === "ardyn") return "legend";
