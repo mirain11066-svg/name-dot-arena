@@ -25,7 +25,9 @@ import { kamenRiderCard } from "./kamen-rider";
 import { sentaiCard } from "./sentai";
 import { precureCard } from "./precure";
 import { bsdCard } from "./bsd"; // nda-bsd50-v1
+import { yaibaCard } from "./yaiba"; // nda-yaiba30-v1
 export function recentFixedCard(name) {
+  const yaiba = yaibaCard(name); if (yaiba) return yaiba; // YAIBA30枚
   const bsd = bsdCard(name); if (bsd) return bsd; // 文豪ストレイドッグス50枚 (2026-12-19) 旧定義より先
   const fe = fixed20261219eCard(name); if (fe) return fe; // nda-all-20261219e exact specs first (並行ゴンさん仮仕様より指定仕様優先)
   const fd = fixed20261219dCard(name); if (fd) return fd; // nda-gonsan-v1
