@@ -63,6 +63,8 @@ import detailPanelFrame from "./assets/detail-panel-frame.webp";
 import titleKeyvisual from "./assets/title-keyvisual.webp";
 import titleLogoArt from "./assets/title-logo.webp";
 import titleStartArt from "./assets/title-start.webp";
+// nda-candidate-frame-v1: 召喚複数候補の生成枠（羊皮紙＋金）
+import candidateFrameArt from "./assets/candidate-frame.webp";
 
 // Generated dot-art UI kit (2026-12-17, restored after a
 // parallel overwrite dropped the references; battle plates
@@ -1853,11 +1855,20 @@ function SummonView({
                   type="button"
                   onClick={() => pickCandidate(c.name)}
                   aria-label={`${c.work}の${c.name}をガチャする`}
-                  className="font-dot rounded-2xl px-4 py-3 text-[16px] font-bold text-[#4a3200]"
+                  className="nda-candidate-frame font-dot text-[16px] font-bold text-[#4a3200]"
                   style={{
-                    background: "linear-gradient(178deg,#fffaf0,#f7ead0 58%,#ecd9a8)",
-                    border: "2.5px solid #a87b14",
-                    boxShadow: "0 4px 0 #6e4f08, 0 14px 26px rgba(74,48,8,.42), inset 0 2px 0 #fff",
+                    // nda-candidate-frame-v1: 生成枠をそのまま敷く。
+                    // 中央の羊皮紙は不透明、外側だけ透過済み。
+                    backgroundImage: `url(${candidateFrameArt})`,
+                    backgroundSize: "100% 100%",
+                    backgroundRepeat: "no-repeat",
+                    backgroundPosition: "center",
+                    border: "none",
+                    boxShadow: "none",
+                    filter: "drop-shadow(0 10px 18px rgba(74,48,8,.42))",
+                    width: "min(340px, 92vw)",
+                    minHeight: "88px",
+                    padding: "18px 58px 16px",
                     animation: `floaty 2.8s ease-in-out ${i * 0.5}s infinite`,
                   }}
                 >
