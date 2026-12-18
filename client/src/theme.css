@@ -11767,3 +11767,11 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
+
+/* nda-polish-textarea-resize-v1 (2026-12-18): コード入力欄(textarea)を
+   PCでドラッグすると横にも広がって一画面レイアウトを崩せたので、
+   縦方向だけ・画面の4割までに制限する。末尾固定。 */
+:where(textarea) {
+  resize: vertical;
+  max-height: 40dvh;
+}
