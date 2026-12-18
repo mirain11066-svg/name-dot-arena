@@ -3,7 +3,8 @@ import { SENTAI_EFFECTS } from "./sentai-effects";
 import { PRECURE_EFFECTS } from "./precure-effects";
 import { BSD_EFFECTS } from "./bsd-effects"; // nda-bsd50-v1
 import { YAIBA_EFFECTS } from "./yaiba-effects"; // nda-yaiba30-v1
-const TABLE_EFFECTS = { ...KAMEN_RIDER_EFFECTS, ...SENTAI_EFFECTS, ...PRECURE_EFFECTS, ...BSD_EFFECTS, ...YAIBA_EFFECTS };
+import { FFX_EFFECTS } from "./ffx-effects"; // nda-ffx-c-v1
+const TABLE_EFFECTS = { ...KAMEN_RIDER_EFFECTS, ...SENTAI_EFFECTS, ...PRECURE_EFFECTS, ...BSD_EFFECTS, ...YAIBA_EFFECTS, ...FFX_EFFECTS };
 
 // 表記統一 (2026-12-14): stored cards may still carry the
 // old wording; normalize at display / detection time.
@@ -9964,6 +9965,10 @@ export function skillMarkText(skillName: string): string {
 // スキルリンク. 伝説の弓射 is 源義経（究極体）'s third skill
 // and only ever exists as the five-arrow volley.
 export function skillHitCount(skillName: string, species?: string | null): number {
+  // FFX未公開分C (2026-12-19): 回数表示。
+  if (species === "ffxlulu" && skillName === "テンプテーション") return 3;
+  if (species === "ffxmagus" && skillName === "リトルナーレ") return 15;
+  if (species === "ffxmagus" && skillName === "デルタアタック") return 6;
   if (species === "kastrohxh" && skillName.startsWith("虎咬真拳")) return 2; // nda-cardsA-20261219 120x2
   if (species === "ajurozak" && skillName === "アジュロラッシュ") return 5;
   if (species === "urshifu-rapid-gigantamax" && skillName === "キョダイレンゲキ") return 3;
@@ -10036,6 +10041,7 @@ export function skillHitCount(skillName: string, species?: string | null): numbe
 // multi-hit skills above, and "-" for powerless skills.
 export function skillPowerLabel(skillName: string, power: number, species?: string | null): string {
   if (!power) return "-";
+  if (species === "ffxwakka" && skillName === "アタックリール") return `${power}×?`; // FFX スロット回数可変
   const hits = skillHitCount(skillName, species);
   return hits > 1 ? `${power}×${hits}` : `${power}`;
 }
@@ -10286,6 +10292,7 @@ export const SKILL_RUBY: Record<string, string> = {
 };
 // Card-name ruby readings (player spec 2026-12-16).
 export const NAME_RUBY: Record<string, string> = {
+  "メーガス三姉妹": "メーガスさんしまい", // nda-ffx-c-v1
   "邪蒼鎧デルメゼ": "じゃそうがいデルメゼ",
   "人造人間17号": "じんぞうにんげん17ごう",
   "人造人間18号": "じんぞうにんげん18ごう",
@@ -10719,6 +10726,20 @@ export function precureTransformForm(f: Fighter): Fighter | null {
 export const BSD_TRANSFORM_FORMS: Record<string, any> = {"bsdatsushi": {"name": "中島敦（月下獣・虎化）", "epithet": "月下に吼える白虎", "species": "bsdatsushitiger", "hp": 1080, "atk": 46, "spd": 50, "rarity": "legend", "element": "brave", "subElement": "wind", "abilityName": "白虎の再生", "abilityDesc": "毎ターン終了時、自分のHPが回復する。", "s1": ["白虎の爪撃", 260, "brave", "敵1体に近距離から攻撃する。相手ぼうぎょ-1段階。使った後は1ターン使えない。"], "s2": ["虎の跳躍", 150, "wind", "敵1体に近距離から攻撃する。自分のすばやさ+1段階。"]}, "bsdkyouka": {"name": "泉鏡花（夜叉白雪）", "epithet": "白雪を纏う夜叉", "species": "bsdyasha", "hp": 1000, "atk": 45, "spd": 48, "rarity": "legend", "element": "dark", "subElement": "ice", "abilityName": "夜叉の守護", "abilityDesc": "攻撃を受けたとき、相手に状態異常を与えることがある。", "s1": ["夜叉白雪・乱舞", 110, "dark", "敵全体に近距離から攻撃する。30%の確率ですくみ状態にする。使った後は2ターン使えない。"], "s2": ["白雪の太刀", 260, "ice", "敵1体に近距離から攻撃する。30%の確率で凍結状態にする。使った後は1ターン使えない。"]}, "bsdakutagawa": {"name": "芥川龍之介（天魔纏鎧）", "epithet": "天魔を纏う羅生門", "species": "bsdakutagawatenma", "hp": 2600, "atk": 48, "spd": 46, "rarity": "splr", "element": "dark", "subElement": "brave", "abilityName": "天魔纏鎧", "abilityDesc": "HPが半分以下のとき、与えるダメージが25%アップする。", "s1": ["天魔纏鎧・拳撃", 290, "dark", "敵1体に近距離から攻撃する。30%の確率ですくみ状態にする。使った後は2ターン使えない。"], "s2": ["羅生門・空間断絶", 220, "dark", "敵1体に近距離から攻撃する。相手ぼうぎょ-2段階。使った後は1ターン使えない。"]}, "bsdchuuya": {"name": "中原中也（汚濁）", "epithet": "汚濁に吼える荒覇吐", "species": "bsdchuuyacorruption", "hp": 2800, "atk": 50, "spd": 50, "rarity": "splr", "element": "earth", "subElement": "dark", "abilityName": "荒覇吐", "abilityDesc": "HPが半分以下のとき、与えるダメージが25%アップする。", "s1": ["重力球・ブラックホール", 300, "earth", "敵1体に遠距離から攻撃する。相手ぼうぎょ-2段階。使った後は2ターン使えない。"], "s2": ["汚濁の暴走", 110, "dark", "敵全体に遠距離から攻撃する。30%の確率で恐怖状態にする。使った後は1ターン使えない。"]}, "bsdlovecraft": {"name": "ハワード（旧支配者化）", "epithet": "深淵の旧支配者", "species": "bsdlovecraftbeast", "hp": 2650, "atk": 47, "spd": 40, "rarity": "splr", "element": "horror", "subElement": "brave", "abilityName": "深淵の再生", "abilityDesc": "毎ターン終了時、自分のHPが回復する。", "s1": ["触手乱舞", 110, "horror", "敵全体に近距離から攻撃する。30%の確率で恐怖状態にする。使った後は2ターン使えない。"], "s2": ["旧支配者の顎", 290, "horror", "敵1体に近距離から攻撃する。相手ぼうぎょ-2段階。使った後は2ターン使えない。"]}};
 export function bsdTransformForm(f: Fighter): Fighter | null {
   const form = BSD_TRANSFORM_FORMS[(f.appearance as any).species];
+  if (!form) return null;
+  return { ...f, name: form.name, epithet: form.epithet, rarity: form.rarity, hp: form.hp, atk: form.atk, spd: form.spd,
+    elementId: form.element, subElementId: form.subElement,
+    skill1Name: form.s1[0], skill1Power: form.s1[1], skill1Element: form.s1[2], skill1Desc: form.s1[3],
+    skill2Name: form.s2[0], skill2Power: form.s2[1], skill2Element: form.s2[2], skill2Desc: form.s2[3],
+    abilityName: form.abilityName, abilityDesc: form.abilityDesc,
+    appearance: { ...f.appearance, species: form.species } };
+}
+
+// ユウナレスカ変身 (2026-12-19, nda-ffx-c-v1): HP66%以下で第二形態、
+// 33%以下で最終形態。プレビュー/直接召喚は各形態カード自体。
+export const FFX_TRANSFORM_FORMS: Record<string, any> = {"ffxyunalesca": {"name": "ユウナレスカ（第二形態）", "epithet": "最初の大召喚士", "species": "ffxyunalesca2", "hp": 2900, "atk": 48, "spd": 40, "rarity": "splr", "element": "dark", "subElement": "light", "abilityName": "ゾンビ", "abilityDesc": "バトル開始時と変身時に、相手全体を呪い状態にする。", "s1": ["ヘルバイター", 290, "dark", "敵1体に遠距離から攻撃する。呪い状態にする。使った後は1ターン使えない。"], "s2": ["ケアルガ", 200, "light", "相手全体に遠距離からダメージを与える。呪い状態の相手を傷つける。使った後は2ターン使えない。"]}, "ffxyunalesca2": {"name": "ユウナレスカ（最終形態）", "epithet": "最初の大召喚士", "species": "ffxyunalescafinal", "hp": 2900, "atk": 50, "spd": 42, "rarity": "splr", "element": "dark", "subElement": "light", "abilityName": "メガデス", "abilityDesc": "変身時に相手全体を恐怖と呪い状態にする。", "s1": ["マインドブラスト", 300, "psycho", "敵1体に遠距離から攻撃する。30%の確率で恐怖状態にする。使った後は1ターン使えない。"], "s2": ["メガデス", 150, "dark", "相手全体に遠距離から攻撃する。30%の確率で呪い状態にする。使った後は2ターン使えない。"]}};
+export function ffxTransformForm(f: Fighter): Fighter | null {
+  const form = FFX_TRANSFORM_FORMS[(f.appearance as any).species];
   if (!form) return null;
   return { ...f, name: form.name, epithet: form.epithet, rarity: form.rarity, hp: form.hp, atk: form.atk, spd: form.spd,
     elementId: form.element, subElementId: form.subElement,
