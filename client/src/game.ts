@@ -9267,6 +9267,9 @@ export function skillScopeMark(skillName: string): "単" | "全" {
 // ほうでん roll over the whole enemy side only on those
 // forms (user-confirmed for the ピジョット line).
 export function skillScopeMarkFor(skillName: string, species?: string): "単" | "全" {
+  // nda-ajuro-rush-random-all-v1: アジュロラッシュは全体攻撃として
+  // ランダムな相手へ合計5回（1人あたり50×5ではない）。
+  if (species === "ajurozak" && skillName === "アジュロラッシュ") return "全";
   // 固定カード追加 (player specs 2026-12-18): 範囲。
   if (species === "izuna" && skillName === "須佐能乎") return "全";
   if (species === "kuboyasu" && skillName === "威圧") return "全";

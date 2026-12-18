@@ -144,6 +144,8 @@ import { CLASS_NAMES, RARITY_COLOR, RARITY_LABEL, RARITY_STARS, ELEMENT_COLORS, 
 // Spending counts down quietly without the fanfare.
 // nda-stock-ui-se-v1: 株UI押下で候補5を即再生（先読み済み）
 function playStockUiSe() { playFileSe(stockUiSe, 0.95); }
+// nda-bottom-nav-tap-se-v1: 下部UIも押した瞬間に同じ候補5を即再生。
+function playBottomNavTapSe() { playFileSe(stockUiSe, 0.95); }
 function CpCounter({ value }: { value: number }) {
   useEffect(() => { void loadAudioBuffer(stockUiSe); }, []);
   const [shown, setShown] = useState(value);
@@ -6252,6 +6254,7 @@ export function App() {
             <button
               key={t.id}
               type="button"
+              onPointerDown={playBottomNavTapSe}
               onClick={t.onClick}
               aria-current={active ? "page" : undefined}
               aria-label={t.id === "kourin" ? "降臨（スコアアタック）" : t.label}

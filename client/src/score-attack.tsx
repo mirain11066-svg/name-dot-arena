@@ -336,7 +336,7 @@ export function ScoreAttackView({
             </span>
           </p>
           <p className="mt-1 hidden text-[11.5px] font-bold leading-snug text-[#c4b5fd] sm:block">
-            アジュロラッシュ50×5／たぎる／邪神のおたけび100全体／邪眼250
+            アジュロラッシュ50×5全体／たぎる／邪神のおたけび100全体／邪眼250
           </p>
           <button type="button" onClick={() => setBossMovesOpen(true)} aria-label="邪神アジュロザークのわざ1から4の詳細を見る"
             className="font-dot mt-1.5 rounded-full px-3 py-1 text-[12px] font-black text-white"
@@ -358,7 +358,7 @@ export function ScoreAttackView({
               <p className="text-[13.5px] leading-relaxed text-[#ede9fe]">1ラウンドに2回行動する。各行動でわざをランダムに選ぶ。ブレイブ属性のわざがとても効きやすい。</p>
             </div>
             {[
-              { name: "アジュロラッシュ", power: "50×5", element: "ダークネス", desc: "ランダムな相手へ5回攻撃する。1ヒットにつき10%の確率で恐怖状態にする。" },
+              { name: "アジュロラッシュ", power: "50×5", element: "ダークネス", desc: "相手全体へランダムに合計5回攻撃する。1ヒットにつき10%の確率で恐怖状態にする。" },
               { name: "たぎる", power: "-", element: "ダークネス", desc: "邪神の力がたぎり、こうげきが1段階アップする。" },
               { name: "邪神のおたけび", power: "100", element: "ホラー・全体", desc: "邪神の咆哮で敵全体を打つ。25%の確率ですくみ状態にする。" },
               { name: "邪眼", power: "250", element: "ホラー・単体", desc: "三つの邪眼で敵1体を打つ。40%の確率で石化状態にする。" },
