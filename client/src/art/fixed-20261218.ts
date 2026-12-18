@@ -75,6 +75,9 @@ import tashigi2026Art from "../assets/tashigi2026-art.webp";
 import siren2026Art from "../assets/siren2026-art.webp";
 import gloriosa2026Art from "../assets/gloriosa2026-art.webp";
 import valkhazak2026Art from "../assets/valkhazak2026-art.webp";
+import bakugo2026Art from "../assets/bakugo2026-art.webp";
+import rakko2026Art from "../assets/rakko2026-art.webp";
+import nyxavatar2026Art from "../assets/nyxavatar2026-art.webp";
 
 export const ART: Record<string, { src: string; objectPosition: string }> = {
   hydreigon: { src: hydreigonArt, objectPosition: "50% 50%" },
@@ -149,4 +152,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   siren2026: { src: siren2026Art, objectPosition: "50% 50%" },
   gloriosa2026: { src: gloriosa2026Art, objectPosition: "50% 50%" },
   valkhazak2026: { src: valkhazak2026Art, objectPosition: "50% 50%" },
+  bakugo2026: { src: bakugo2026Art, objectPosition: "50% 50%" },
+  rakko2026: { src: rakko2026Art, objectPosition: "50% 50%" },
+  nyxavatar2026: { src: nyxavatar2026Art, objectPosition: "50% 50%" },
 };

@@ -1587,3 +1587,77 @@ ab: ["瘴気（しょうき）", "ターン終了時、相手全体に30%の確�
 scene: { bgTop: "#26324f", bgBottom: "#17251f", pattern: "vortex", effect: "embers", effectColor: "#b7e33a"},
 });
 }
+
+// 爆豪勝己【SSR】大・爆・殺・神ダイナマイト、
+// ファイア・ブレイブ、HP980・こうげき45・すばやさ46
+// (player spec 2026-12-18, 僕のヒーローアカデミア)。
+// 爆破: 命中毎与ダメ5%アップ最大20% (battle.tsx)。
+// 榴弾砲着弾270近単ファイア30%やけどCT1、閃光弾
+// -遠全ホーリー全体30%幻CT1 (useBakugoFlash)。
+export const BAKUGO2026_NAMES = ["爆豪勝己", "ばくごうかつき", "爆豪", "かっちゃん", "Katsuki Bakugo", "大・爆・殺・神ダイナマイト"];
+export function bakugo2026Card(name: string): GeneratedCard {
+return fixed20261218("爆豪勝己", {
+epithet: "大・爆・殺・神ダイナマイト", classId: "hero",
+elementId: "fire", subElementId: "brave",
+hp: 980, atk: 45, def: 34, spd: 46,
+form: "humanoid", species: "bakugo2026",
+skin: "#f6c9a0", hair: "#e8d9a0", primary: "#23232e",
+secondary: "#2e7d4f", accent: "#f4532a",
+s1: ["榴弾砲着弾（ハウザーインパクト）", 270, "fire"],
+d1: "爆発を溜めて近距離から相手1体に叩き込む。命中した相手に30%の確率でやけどを付与する。使った後は1ターン使えない。",
+s2: ["閃光弾（スタングレネード）", 0, "light"],
+d2: "閃光で遠距離から相手全体の目を眩ませる。相手全体に30%の確率で幻を付与する。使った後は1ターン使えない。",
+ab: ["爆破（ばくは）", "攻撃が命中するたびに与ダメが5%アップする。最大20%まで上がる。"],
+scene: { bgTop: "#a8dcf0", bgBottom: "#f4a03a", pattern: "vortex", effect: "embers", effectColor: "#f4532a"},
+});
+}
+
+// ラッコ【SSR】討伐者ランキング1位、ブレイブ・
+// メタル、HP970・こうげき44・すばやさ46 (player spec
+// 2026-12-18, ちいかわ)。最強のランカー: 倒すと
+// こうげき・すばやさ+1。刀260近単メタル30%
+// クリティカル (calcDamage)、師匠の教え-遠全
+// ブレイブ味方全体こうげき・すばやさ+1 CT2
+// (useRakkoTeach)。
+export const RAKKO2026_NAMES = ["ラッコ", "らっこ", "ラッコ先生", "ちいかわのラッコ", "Rakko"];
+export function rakko2026Card(name: string): GeneratedCard {
+return fixed20261218("ラッコ", {
+epithet: "討伐者ランキング1位", classId: "hero",
+elementId: "brave", subElementId: "metal",
+hp: 970, atk: 44, def: 35, spd: 46,
+form: "beast", species: "rakko2026",
+skin: "#ffffff", hair: "#8a5a3a", primary: "#ffffff",
+secondary: "#5a3a22", accent: "#7fd4e8",
+s1: ["刀（かたな）", 260, "metal"],
+d1: "刀で近距離から相手1体を斬る。30%の確率でクリティカルになる。",
+s2: ["師匠の教え（ししょうのおしえ）", 0, "brave"],
+d2: "師匠として味方全体を導く。味方全体のこうげきとすばやさが1段階上昇する。使った後は2ターン使えない。",
+ab: ["最強のランカー", "相手を倒した時、こうげきとすばやさが1段階上昇する。"],
+scene: { bgTop: "#cfeef8", bgBottom: "#7ac9e8", pattern: "waves", effect: "sparkles", effectColor: "#ffffff"},
+});
+}
+
+// ニュクス・アバター【LR】ニュクスの化身、
+// ダークネス・ホラー、HP2800・こうげき50・
+// すばやさ38 (player spec 2026-12-18, ペルソナ3)。
+// 別名デス (デセンバー・ホリデーと候補選択)。
+// アルカナシフト: ターンごとに属性ランダム変化、
+// 弱点与ダメ20%アップ。夜の女王290遠単30%恐怖
+// CT1、アポカリプス150遠全30%呪いCT3。
+export const NYXAVATAR2026_NAMES = ["ニュクス・アバター", "ニュクスアバター", "にゅくす・あばたー", "デス", "です", "Nyx Avatar", "ペルソナ3のニュクス・アバター"];
+export function nyxavatar2026Card(name: string): GeneratedCard {
+return fixed20261218("ニュクス・アバター", {
+epithet: "ニュクスの化身", classId: "monster",
+elementId: "dark", subElementId: "horror",
+hp: 2800, atk: 50, def: 42, spd: 38,
+form: "humanoid", species: "nyxavatar2026", back: "wings",
+skin: "#dfe6f5", hair: "#23232e", primary: "#3a3f4a",
+secondary: "#8a1420", accent: "#7ee8a2",
+s1: ["夜の女王（よるのじょおう）", 290, "dark"],
+d1: "闇の力を放って遠距離から相手1体を攻撃する。命中した相手に30%の確率で恐怖を付与する。使った後は1ターン使えない。",
+s2: ["アポカリプス", 150, "dark"],
+d2: "終末の力を解放して遠距離から相手全体を攻撃する。命中した相手に30%の確率で呪いを付与する。使った後は3ターン使えない。",
+ab: ["アルカナシフト", "ターンごとに属性がランダムに変化し、弱点への与ダメが20%アップする。"],
+scene: { bgTop: "#1a2a22", bgBottom: "#0d1512", pattern: "vortex", effect: "sparkles", effectColor: "#7ee8a2"},
+});
+}
