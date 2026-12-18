@@ -6432,6 +6432,8 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "nanjamo" && skillName === "エレキネット") return 1;
   if (species === "marshadow2026" && skillName === "インファイト") return 1;
   if (species === "pheromosa2026" && skillName === "トリプルアクセル") return 1;
+  if (species === "meruem" && skillName === "尻尾の一撃（しっぽのいちげき）") return 1;
+  if (species === "meruem" && skillName === "王のオーラ（おうのオーラ）") return 3;
   if (species === "lugia" && skillName === "ぼうふう") return 3;
   if (species === "kanari" && skillName === "ほうでん") return 1;
   if (species === "luida" && skillName === "酒場の応援") return 2;
@@ -6535,6 +6537,8 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "nanjamo") return "遠";
   if (species === "marshadow2026") return "近";
   if (species === "pheromosa2026") return "近";
+  if (species === "meruem" && skillName === "尻尾の一撃（しっぽのいちげき）") return "近";
+  if (species === "meruem" && skillName === "王のオーラ（おうのオーラ）") return "遠";
   if (species === "megaaerodactyl" && skillName === "ストーンエッジ") return "近";
   // ユフィ's 忍術 (player spec 2026-12-10) is loosed
   // from afar; ハンゾー's same-named 忍術 stays 近.
@@ -9282,6 +9286,8 @@ export function skillScopeMarkFor(skillName: string, species?: string): "単" | 
   if (species === "phinks" && skillName === "旅団の拳") return "全";
   if (species === "prompto" && skillName === "スターシェル") return "全";
   if (species === "chrollo" && skillName === "栞のテーマ") return "全";
+  if (species === "meruem" && skillName === "王のオーラ（おうのオーラ）") return "全";
+  if (species === "meruem") return "単";
   if (species === "hydreigon" || species === "izuna" || species === "kuboyasu" || species === "escavalier" || species === "spidops" || species === "ceruledge" || species === "bellibolt" || species === "futon2026" || species === "phinks" || species === "prompto" || species === "genthru" || species === "chrollo") return "単";
   if (species === "citron" && skillName === "じしん") return "全";
   if (species === "hydreigon" || species === "izuna" || species === "kuboyasu" || species === "escavalier" || species === "spidops" || species === "ceruledge" || species === "bellibolt" || species === "futon2026" || species === "phinks" || species === "prompto" || species === "citron" || species === "zoroark2026" || species === "marshadow2026" || species === "pheromosa2026") return "単";

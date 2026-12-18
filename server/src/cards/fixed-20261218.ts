@@ -701,3 +701,29 @@ export function pheromosa2026Card(name: string): GeneratedCard {
     scene: { bgTop: "#0d3d33", bgBottom: "#051713", pattern: "aurora", effect: "leaves", effectColor: "#5ad2c8" },
   });
 }
+
+// メルエム UR キメラアントの王、リーフ・ブレイブ
+// (バトルはすべてブレイブに統一)、HP1090・
+// こうげき49・すばやさ47。旧カード (species meruem)
+// を仕様・絵とも上書き。王の資質（おうのししつ）:
+// 相手を倒した時こうげき+1・最大HP10%回復
+// (battle.tsx KO hooks)。尻尾の一撃280近単ブレイブ
+// 能力上昇解除CT1、王のオーラ150遠全ホーリー
+// 30%恐怖CT3 (zetsuOnHit)。
+export const MERUEM2026_NAMES = ["メルエム", "めるえむ", "Meruem"];
+export function meruem2026Card(name: string): GeneratedCard {
+  return fixed20261218("メルエム", {
+    epithet: "キメラアントの王", classId: "monster",
+    elementId: "leaf", subElementId: "brave",
+    hp: 1090, atk: 49, def: 38, spd: 47,
+    form: "humanoid", species: "meruem",
+    skin: "#9ab86a", hair: "#2e5a3a", primary: "#3a4a3a",
+    secondary: "#5e35b1", accent: "#c9a227",
+    s1: ["尻尾の一撃（しっぽのいちげき）", 280, "brave"],
+    d1: "硬い尻尾を振り抜いて近距離から相手1体を攻撃する。命中した相手の能力上昇を解除する。使った後は1ターン使えない。",
+    s2: ["王のオーラ（おうのオーラ）", 150, "light"],
+    d2: "圧倒的なオーラを放って遠距離から相手全員を圧倒する。命中した相手に30%の確率で恐怖を付与する。使った後は3ターン使えない。",
+    ab: ["王の資質（おうのししつ）", "相手を倒した時、こうげきを1段階上昇し、HPを最大HPの10%回復する。"],
+    scene: { bgTop: "#1a2a1a", bgBottom: "#081208", pattern: "rays", effect: "motes", effectColor: "#b8e87a" },
+  });
+}
