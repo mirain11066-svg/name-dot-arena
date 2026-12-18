@@ -9,6 +9,7 @@ import escavalierArt from "../assets/escavalier-art.webp";
 import spidopsArt from "../assets/spidops-art.webp";
 import ceruledgeArt from "../assets/ceruledge-art.webp";
 import belliboltArt from "../assets/bellibolt-art.webp";
+import phinksArt from "../assets/phinks-art.webp";
 
 export const ART: Record<string, { src: string; objectPosition: string }> = {
   hydreigon: { src: hydreigonArt, objectPosition: "50% 50%" },
@@ -18,4 +19,5 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   spidops: { src: spidopsArt, objectPosition: "50% 50%" },
   ceruledge: { src: ceruledgeArt, objectPosition: "50% 50%" },
   bellibolt: { src: belliboltArt, objectPosition: "50% 50%" },
+  phinks: { src: phinksArt, objectPosition: "50% 50%" },
 };

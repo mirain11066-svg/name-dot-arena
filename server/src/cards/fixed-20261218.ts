@@ -1,7 +1,8 @@
 // @ts-nocheck
 // 固定カード追加 (player specs 2026-12-18):
 // サザンドラ / うちはイズナ / 窪谷須亜蓮 / シュバルゴ /
-// ワナイダー / ソウブレイズ / ハラバリー / 布団ちゃん。
+// ワナイダー / ソウブレイズ / ハラバリー / 布団ちゃん /
+// フィンクス。
 // HP・レアリティは仕様通り固定 (HP は generate.ts
 // remapHpForBalance、レアリティは actions.ts
 // strengthRarity にピン)。絵は生成ドット絵
@@ -238,5 +239,29 @@ export function futon2026Card(name: string): GeneratedCard {
     d2: "わざとらしく相手全員の気を引く。相手全体に30%の確率で興奮を付与する。使った後は1ターン使えない。",
     ab: ["てめぇじゃできない大ノンデリ", "攻撃が命中した時、30%の確率で相手に恐怖を付与する。"],
     scene: { bgTop: "#f2e6d0", bgBottom: "#c9b18a", pattern: "waves", effect: "motes", effectColor: "#ffffff" },
+  });
+}
+
+// フィンクス＝マグカブ【SSR】幻影旅団、ブレイブ
+// (バトルはすべてブレイブに統一)、HP1000・
+// こうげき44・すばやさ38。廻天: ターンごとに
+// わざ1威力+20 (最大+60、battle.tsx)。廻天240近単
+// ブレイブ30%すくみ、旅団の拳130近全ブレイブ
+// 30%こうげき-1 CT2。
+export const PHINKS_NAMES = ["フィンクス", "フィンクス＝マグカブ", "ふぃんくす", "Phinks", "Phinks Magcub"];
+export function phinksCard(name: string): GeneratedCard {
+  return fixed20261218("フィンクス＝マグカブ", {
+    epithet: "幻影旅団", classId: "hero",
+    elementId: "brave", subElementId: null,
+    hp: 1000, atk: 44, def: 36, spd: 38,
+    form: "humanoid", species: "phinks",
+    skin: "#e8b08a", hair: "#d9b23a", primary: "#e8e4da",
+    secondary: "#7a8a4a", accent: "#f5821f",
+    s1: ["廻天（リッパー・サイクロトロン）", 240, "brave"],
+    d1: "腕を回してオーラを溜め、拳を叩き込んで近距離から相手1体を攻撃する。命中した相手に30%の確率ですくみを付与する。",
+    s2: ["旅団の拳", 130, "brave"],
+    d2: "力任せに近距離の相手全員を薙ぎ払う。命中した相手のこうげきを30%の確率で1段階低下させる。使った後は2ターン使えない。",
+    ab: ["廻天（リッパー・サイクロトロン）", "ターンが進むごとに、わざ1の威力が20アップする（最大60まで）。"],
+    scene: { bgTop: "#4a1408", bgBottom: "#180602", pattern: "rays", effect: "embers", effectColor: "#ffb74d" },
   });
 }
