@@ -1154,7 +1154,10 @@ export const B132_3_NAMES = ["ディーデリヒ", "でぃーでりひ", "ディ
 export function b132_3Card(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "ドイツの貴族", classId: "knight", elementId: "metal", subElementId: "earth", hp: 280, atk: 41, spd: 36, form: "humanoid", species: "kshdiedrich", skin: "#ffe3d0", hair: "#2a2a2a", primary: "#2e5e4e", secondary: "#23232e", accent: "#f4c92f", s1: ["ディーデリヒの射撃", 286, "metal"], d1: "銃で敵1体を遠距離から撃つ。20%の確率で相手を麻痺状態にする。", s2: ["銀の盆嵐", 168, "earth"], d2: "銀食器の嵐で敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["貴族の看破", "ダメージを受けるとき、相手の攻撃力・威力アップ効果を無効化する。女王の番犬の連携：自分以外の黒執事の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
-export const B132_4_NAMES = ["ジョーカー（黒執事）", "ジョーカー", "じょーかー", "黒執事のジョーカー", "Joker (Black Butler)"];
+// 裸名「ジョーカー」「じょーかー」は登録しない: ペルソナ5の
+// ジョーカー【SSR】HP980 (series-defs-9 smtjoker) が先に出る。
+// 裸名は collisions.ts の候補選択 (ペルソナ5/黒執事) 経由。
+export const B132_4_NAMES = ["ジョーカー（黒執事）", "黒執事のジョーカー", "Joker (Black Butler)"];
 export function b132_4Card(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "サーカスの座長", classId: "assassin", elementId: "faker", subElementId: "flame", hp: 278, atk: 42, spd: 45, form: "humanoid", species: "kshjoker", skin: "#ffe3d0", hair: "#e8862a", primary: "#6a3a8a", secondary: "#f4c92f", accent: "#d92b3a", s1: ["ジョーカーの骨手", 288, "faker"], d1: "骨の義手で敵1体を近距離から打つ。20%の確率で相手を恐怖状態にする。", s2: ["ジャグリング嵐", 96, "flame"], d2: "ランダムな相手へ3回攻撃する。", ab: ["座長の悪戯", "自分の攻撃は状態異常耐性・無効化を無視する。女王の番犬の連携：自分以外の黒執事の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
