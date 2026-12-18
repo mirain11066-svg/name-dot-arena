@@ -87,6 +87,7 @@ import jorogumo2026Art from "../assets/jorogumo2026-art.webp";
 import gyumei2026Art from "../assets/gyumei2026-art.webp";
 import chiikabu2026Art from "../assets/chiikabu2026-art.webp";
 import chiikabuTrueArt from "../assets/chiikabu-true-art.webp";
+import stunfisk2026Art from "../assets/stunfisk2026-art.webp";
 
 export const ART: Record<string, { src: string; objectPosition: string }> = {
   hydreigon: { src: hydreigonArt, objectPosition: "50% 50%" },
@@ -173,4 +174,5 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   gyumei2026: { src: gyumei2026Art, objectPosition: "50% 50%" },
   chiikabu2026: { src: chiikabu2026Art, objectPosition: "50% 50%" },
   "chiikabu-true": { src: chiikabuTrueArt, objectPosition: "50% 50%" },
+  stunfisk: { src: stunfisk2026Art, objectPosition: "50% 50%" },
 };
