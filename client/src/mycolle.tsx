@@ -1,4 +1,11 @@
 // マイコレ (nda-mycolle-v1, 2026-12-18)
+// 展示ボード化 (nda-mycolle-vibe-v2, 2026-12-19): 参考写真の
+// 雰囲気だけ取り入れ。白ラベンダーの丸い操作パネル＋虹の細線、
+// ウォールナット木目＋真鍮リベットの展示フレーム＋スタンド脚、
+// マスタード金のコイン星パターンの題字帯、スリーブ入りカードの
+// 3列展示。キャラ・ロゴ・文字・公式素材は不使用。素材は生成
+// ドット質感タイル2枚 (embedded-art/mycolle-board-wood.webp /
+// mycolle-mat-gold.webp、文字なし)。
 // カード内タブ「マイコレ」: 好きなカードを3×30=90枚まで
 // 並べるマイコレクションを最大20個。背景は生成ドット絵
 // デフォルト10種＋勝利宝箱で増える6種。左上の
@@ -29,6 +36,8 @@ import bgPrism from "./assets/mycolle-bg-prism.webp";
 import bgTreasure from "./assets/mycolle-bg-treasure.webp";
 import bgMoonforest from "./assets/mycolle-bg-moonforest.webp";
 import bgSpace from "./assets/mycolle-bg-space.webp";
+import boardWood from "./assets/mycolle-board-wood.webp";
+import matGold from "./assets/mycolle-mat-gold.webp";
 
 export const MYCOLLE_BGS: { id: string; name: string; src: string; chest?: boolean }[] = [
   { id: "castle", name: "城下町", src: bgCastle },
@@ -70,10 +79,28 @@ const goldStyle = {
 } as const;
 const paleBtn =
   "font-dot min-h-[38px] rounded-full px-4 text-[13px] font-bold text-[#5a3d05] active:translate-y-[1px] disabled:opacity-50";
+// 写真1の白ラベンダー操作パネル
+const panelStyle = {
+  background: "linear-gradient(160deg,#ffffff 0%,#f4f1fd 55%,#e7e2f7 100%)",
+  border: "2px solid #d9d2ef",
+  boxShadow: "0 4px 14px rgba(90,70,160,0.16), inset 0 1px 0 #fff",
+} as const;
+const segStyle = {
+  background: "linear-gradient(180deg,#ece8fa,#ddd6f2)",
+  border: "2px solid #cfc6ea",
+  boxShadow: "inset 0 2px 5px rgba(90,70,160,0.18)",
+} as const;
 const paleStyle = {
   background: "linear-gradient(180deg,#fffdf4,#f3e5bd)",
   border: "2px solid #b98d2f",
   boxShadow: "0 2px 0 rgba(110,79,8,0.7), inset 0 1px 0 #fff",
+} as const;
+
+const rivetStyle = {
+  background:
+    "radial-gradient(circle at 35% 30%,#fff6d8 0%,#f4d67a 38%,#c79a2e 72%,#7a5a10 100%)",
+  border: "1.5px solid #5a3f08",
+  boxShadow: "0 1px 3px rgba(0,0,0,0.55), inset 0 -2px 3px rgba(90,60,0,0.55)",
 } as const;
 
 function ColleBoard({
@@ -84,50 +111,111 @@ function ColleBoard({
   onCard?: (id: number) => void;
 }) {
   return (
-    <div
-      className="relative overflow-hidden rounded-2xl p-2.5"
-      style={{
-        backgroundImage: `linear-gradient(rgba(20,14,4,0.18),rgba(20,14,4,0.30)), url(${bgSrc(colle.bgId)})`,
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-        border: "3px solid #a87b14",
-        boxShadow: "0 6px 0 rgba(110,79,8,0.85), 0 18px 34px rgba(0,0,0,0.45), inset 0 0 0 2px rgba(255,240,190,0.65)",
-      }}
-    >
-      <div className="mb-2 flex items-center gap-2">
-        <span
-          className="font-dot max-w-[70%] truncate rounded-full px-3 py-1 text-[14px] font-black text-[#2a1c00]"
-          style={{ background: "linear-gradient(180deg,#fff8dc,#f3d98b)", border: "2px solid #a87b14", boxShadow: "0 2px 0 rgba(110,79,8,0.8)" }}
+    <div>
+      <div
+        className="relative rounded-[20px] p-[11px]"
+        style={{
+          backgroundImage: `linear-gradient(165deg,rgba(255,214,140,0.20),rgba(0,0,0,0.28) 78%), url(${boardWood})`,
+          backgroundSize: "auto, 340px 340px",
+          border: "2.5px solid #4a2c0c",
+          boxShadow:
+            "0 10px 22px rgba(40,22,2,0.45), inset 0 1px 0 rgba(255,230,170,0.55), inset 0 0 0 2px rgba(244,201,47,0.35)",
+        }}
+      >
+        {/* 真鍮リベット（展示フレームの四隅） */}
+        {["left-[5px] top-[5px]", "right-[5px] top-[5px]", "bottom-[5px] left-[5px]", "bottom-[5px] right-[5px]"].map(
+          (pos) => (
+            <span key={pos} aria-hidden className={`absolute z-20 h-[13px] w-[13px] rounded-full ${pos}`} style={rivetStyle} />
+          ),
+        )}
+        {/* 題字帯: マスタード金パターンに名前を左寄せ */}
+        <div
+          className="mb-[9px] flex items-center gap-2 rounded-xl px-3 py-[7px]"
+          style={{
+            backgroundImage: `linear-gradient(180deg,rgba(255,252,230,0.35),rgba(146,96,0,0.16)), url(${matGold})`,
+            backgroundSize: "auto, 230px 230px",
+            border: "2px solid #9a6d10",
+            boxShadow: "inset 0 1px 0 rgba(255,255,255,0.7), 0 2px 5px rgba(40,22,2,0.35)",
+          }}
         >
-          {colle.name}
-        </span>
-        <span className="font-dot rounded-full bg-black/55 px-2 py-0.5 text-[11px] font-bold text-[#ffe9a8]">
-          {colle.cards.length} / 90枚
-        </span>
-        <span className="font-dot ml-auto rounded-full bg-black/55 px-2 py-0.5 text-[11px] font-bold text-white">
-          {bgName(colle.bgId)}
-        </span>
-      </div>
-      {colle.cards.length === 0 ? (
-        <p className="font-dot py-10 text-center text-[13px] font-bold text-white" style={{ textShadow: "0 1px 3px #000" }}>
-          まだカードがない
-        </p>
-      ) : (
-        <div className="grid grid-cols-3 gap-2">
-          {colle.cards.map((card, i) => (
-            <button
-              key={`${card.id}-${i}`}
-              type="button"
-              disabled={!onCard}
-              onClick={() => onCard?.(card.id)}
-              aria-label={`${card.name}の詳細`}
-              className="block w-full text-left"
-            >
-              <CardTile fighter={card as unknown as Fighter} />
-            </button>
-          ))}
+          <span className="font-dot min-w-0 flex-1 truncate text-[16px] font-black leading-tight text-[#3d2703]">
+            {colle.name}
+          </span>
+          <span className="font-dot shrink-0 rounded-full bg-[#2b1d05]/85 px-2 py-0.5 text-[11px] font-bold text-[#ffe9a8]">
+            {colle.cards.length} / 90枚
+          </span>
+          <span className="font-dot hidden shrink-0 rounded-full bg-white/75 px-2 py-0.5 text-[11px] font-bold text-[#5a3d05] min-[420px]:block">
+            {bgName(colle.bgId)}
+          </span>
         </div>
-      )}
+        {/* 展示マット: 選んだ背景の上にスリーブ入り3列 */}
+        <div
+          className="rounded-xl p-2"
+          style={{
+            backgroundImage: `linear-gradient(180deg,rgba(255,255,255,0.20),rgba(255,255,255,0) 42%,rgba(20,12,2,0.26)), url(${bgSrc(colle.bgId)})`,
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+            border: "2px solid rgba(255,232,170,0.75)",
+            boxShadow: "inset 0 3px 14px rgba(0,0,0,0.38), inset 0 0 0 1px rgba(90,60,8,0.5)",
+          }}
+        >
+          {colle.cards.length === 0 ? (
+            <div>
+              <div className="grid grid-cols-3 gap-[7px]" aria-hidden>
+                {[0, 1, 2].map((i) => (
+                  <span
+                    key={i}
+                    className="block aspect-[5/7] rounded-[10px]"
+                    style={{ border: "2.5px dashed rgba(255,255,255,0.65)", background: "rgba(255,255,255,0.14)" }}
+                  />
+                ))}
+              </div>
+              <p className="font-dot py-3 text-center text-[13px] font-bold text-white" style={{ textShadow: "0 1px 3px #000" }}>
+                まだカードがない
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-3 gap-[7px]">
+              {colle.cards.map((card, i) => (
+                <button
+                  key={`${card.id}-${i}`}
+                  type="button"
+                  disabled={!onCard}
+                  onClick={() => onCard?.(card.id)}
+                  aria-label={`${card.name}の詳細`}
+                  className="relative block w-full rounded-[10px] bg-white p-[3px] text-left"
+                  style={{ boxShadow: "0 3px 8px rgba(20,10,0,0.45), inset 0 0 0 1px rgba(180,160,120,0.5)" }}
+                >
+                  <CardTile fighter={card as unknown as Fighter} />
+                  {/* スリーブの斜め光（静止・軽量） */}
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute inset-0 rounded-[10px]"
+                    style={{
+                      background:
+                        "linear-gradient(115deg,rgba(255,255,255,0.30) 0%,rgba(255,255,255,0.05) 34%,rgba(255,255,255,0) 52%,rgba(255,255,255,0.14) 100%)",
+                    }}
+                  />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+      {/* スタンド脚 */}
+      <div className="relative mx-[13%] flex justify-between" aria-hidden>
+        {[0, 1].map((i) => (
+          <span
+            key={i}
+            className="block h-[15px] w-[62px]"
+            style={{
+              background: "linear-gradient(180deg,#f7dc8a,#c79a2e 62%,#8a6410)",
+              clipPath: "polygon(18% 0,82% 0,100% 100%,0 100%)",
+              filter: "drop-shadow(0 3px 3px rgba(40,22,2,0.4))",
+            }}
+          />
+        ))}
+      </div>
     </div>
   );
 }
@@ -169,11 +257,11 @@ function SocialBar({ colle }: { colle: Colle }) {
     },
   });
   return (
-    <div className="mt-2">
+    <div className="mt-2 rounded-[20px] p-2" style={panelStyle}>
       <div className="flex flex-wrap gap-1.5">
         <button type="button" className={cur.liked ? goldBtn : paleBtn} style={cur.liked ? goldStyle : paleStyle}
           aria-pressed={cur.liked} disabled={like.isPending} onClick={() => like.mutate()}>
-          ♥ いいね {cur.likeCount}
+          いいね {cur.likeCount}
         </button>
         <button type="button" className={paleBtn} style={paleStyle} aria-expanded={open}
           onClick={() => setOpen((o) => !o)}>
@@ -259,16 +347,16 @@ export function MyColleView({
   const avatar = avatarById(data?.myAvatarId);
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 pb-6">
-      {/* 左上マイプロフィール → フレンド公開設定 */}
-      <div className="mb-3 flex items-start gap-2">
+    <div className="nda-mycolle-vibe mx-auto w-full max-w-4xl px-3 pb-6 sm:px-4">
+      {/* 左上マイプロフィール → フレンド公開設定（白ラベンダーの操作パネル） */}
+      <div className="mb-1.5 flex flex-wrap items-center gap-2 rounded-[26px] p-2.5" style={panelStyle}>
         <button
           type="button"
           aria-expanded={profileOpen}
           aria-label="マイプロフィールと公開設定"
           onClick={() => setProfileOpen((o) => !o)}
-          className="flex min-h-[52px] items-center gap-2 rounded-2xl py-1 pl-1 pr-3 text-left active:translate-y-[1px]"
-          style={{ background: "linear-gradient(180deg,#fffaf0,#f3e5bd)", border: "2.5px solid #a87b14", boxShadow: "0 3px 0 #6e4f08, inset 0 1px 0 #fff" }}
+          className="flex min-h-[52px] items-center gap-2 rounded-full py-1 pl-1 pr-3 text-left active:translate-y-[1px]"
+          style={{ background: "linear-gradient(180deg,#ffffff,#efeafd)", border: "2px solid #cfc6ea", boxShadow: "0 2px 6px rgba(90,70,160,0.18), inset 0 1px 0 #fff" }}
         >
           {avatar ? (
             <img src={avatar.src} alt="" className="h-11 w-9 object-contain" draggable={false} />
@@ -284,20 +372,22 @@ export function MyColleView({
             </span>
           </span>
         </button>
-        <div className="ml-auto flex gap-1.5" role="tablist" aria-label="マイコレの切り替え">
+        <div className="ml-auto flex rounded-full p-[3px]" style={segStyle} role="tablist" aria-label="マイコレの切り替え">
           {([["mine", "マイコレ"], ["public", "みんなのマイコレ"]] as const).map(([id, label]) => (
             <button key={id} type="button" role="tab" aria-selected={mode === id}
-              className={mode === id ? goldBtn : paleBtn} style={mode === id ? goldStyle : paleStyle}
+              className={`font-dot min-h-[36px] rounded-full px-3.5 text-[13px] font-black active:translate-y-[1px] ${mode === id ? "text-[#2a1c00]" : "text-[#5a5480]"}`}
+              style={mode === id ? goldStyle : undefined}
               onClick={() => setMode(id)}>
               {label}
             </button>
           ))}
         </div>
       </div>
+      {/* 虹の細線 */}
+      <div aria-hidden className="mb-3 h-[3px] rounded-full" style={{ background: "linear-gradient(90deg,#ff8fb2,#ffc46b,#fff3a0,#9fe8b0,#8fd0ff,#c3a6ff)" }} />
 
       {profileOpen && data && (
-        <section aria-label="公開設定" className="mb-3 rounded-2xl p-3"
-          style={{ background: "linear-gradient(180deg,#fffaf0,#f3e5bd)", border: "2.5px solid #a87b14", boxShadow: "0 3px 0 #6e4f08" }}>
+        <section aria-label="公開設定" className="mb-3 rounded-[22px] p-3" style={panelStyle}>
           <p className="font-dot text-[13px] font-black text-[#2a1c00]">マイコレの公開設定</p>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {(Object.keys(VIS_LABEL) as Visibility[]).map((v) => (
@@ -333,7 +423,7 @@ export function MyColleView({
         />
       ) : mode === "mine" ? (
         <>
-          <div className="mb-3 flex items-center gap-2">
+          <div className="mb-3 flex items-center gap-2 rounded-full py-1.5 pl-4 pr-1.5" style={panelStyle}>
             <span className="font-dot text-[13px] font-black text-[#5a3d05]">
               {data ? `${data.mine.length} / 20個` : "読み込み中"}
             </span>
@@ -352,7 +442,7 @@ export function MyColleView({
             {(data?.mine ?? []).map((colle) => (
               <section key={colle.id} aria-label={colle.name}>
                 <ColleBoard colle={colle} onCard={onOpenCard} />
-                <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                <div className="mt-2 flex flex-wrap items-center gap-1.5 rounded-[20px] p-2" style={panelStyle}>
                   <span className="font-dot rounded-full bg-black/45 px-2.5 py-1 text-[11.5px] font-bold text-[#ffe9a8]">
                     {VIS_LABEL[colle.visibility]}
                   </span>
@@ -376,10 +466,11 @@ export function MyColleView({
         </>
       ) : (
         <>
-          <div className="mb-3 flex flex-wrap gap-1.5" role="tablist" aria-label="みんなのマイコレの絞り込み">
+          <div className="mb-3 flex w-fit max-w-full flex-wrap rounded-full p-[3px]" style={segStyle} role="tablist" aria-label="みんなのマイコレの絞り込み">
             {([["all", "ぜんぶ"], ["public", "公開"], ["friend", "フレンド"], ["saved", "保存済み"]] as const).map(([id, label]) => (
               <button key={id} type="button" role="tab" aria-selected={scope === id}
-                className={scope === id ? goldBtn : paleBtn} style={scope === id ? goldStyle : paleStyle}
+                className={`font-dot min-h-[36px] rounded-full px-3.5 text-[13px] font-black active:translate-y-[1px] ${scope === id ? "text-[#2a1c00]" : "text-[#5a5480]"}`}
+                style={scope === id ? goldStyle : undefined}
                 onClick={() => setScope(id)}>
                 {label}
               </button>
@@ -397,7 +488,9 @@ export function MyColleView({
                 <section key={colle.id} aria-label={`${colle.ownerName}の${colle.name}`}>
                   <div className="mb-1.5 flex items-center gap-2">
                     {ownerAvatar && (
-                      <img src={ownerAvatar.src} alt="" className="h-9 w-7 object-contain" draggable={false} />
+                      <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-white" style={{ border: "2px solid #e8b81e", boxShadow: "0 2px 5px rgba(90,60,8,0.3)" }}>
+                        <img src={ownerAvatar.src} alt="" className="h-9 w-7 object-contain" draggable={false} />
+                      </span>
                     )}
                     <span className="font-dot text-[13px] font-black text-[#2a1c00]">{colle.ownerName}</span>
                     <span className="font-dot rounded-full bg-black/45 px-2 py-0.5 text-[11px] font-bold text-[#ffe9a8]">
@@ -485,8 +578,7 @@ function MyColleEditor({
   };
 
   return (
-    <section aria-label="マイコレ編集" className="rounded-2xl p-3"
-      style={{ background: "linear-gradient(180deg,#fffaf0,#f3e5bd)", border: "2.5px solid #a87b14", boxShadow: "0 3px 0 #6e4f08" }}>
+    <section aria-label="マイコレ編集" className="rounded-[24px] p-3" style={panelStyle}>
       <div className="flex items-center gap-2">
         <input
           value={name}
@@ -494,7 +586,7 @@ function MyColleEditor({
           aria-label="マイコレ名"
           placeholder="マイコレ名"
           className="font-dot min-h-[42px] min-w-0 flex-1 rounded-full px-4 text-[15px] font-black text-[#2a1c00]"
-          style={{ background: "#fffdf4", border: "2px solid #b98d2f" }}
+          style={{ background: "#ffffff", border: "2px solid #cfc6ea", boxShadow: "inset 0 2px 5px rgba(90,70,160,0.12)" }}
         />
         <button type="button" className={paleBtn} style={paleStyle} onClick={onClose}>戻る</button>
         <button type="button" className={goldBtn} style={goldStyle}
@@ -553,18 +645,18 @@ function MyColleEditor({
           placeholder="カード検索"
           aria-label="カード検索"
           className="font-dot ml-auto min-h-[38px] w-36 rounded-full px-3 text-[13px] text-[#3a2a05]"
-          style={{ background: "#fffdf4", border: "2px solid #b98d2f" }}
+          style={{ background: "#ffffff", border: "2px solid #cfc6ea", boxShadow: "inset 0 2px 5px rgba(90,70,160,0.12)" }}
         />
       </div>
-      <div className="mt-2 grid max-h-[52dvh] grid-cols-3 gap-2 overflow-y-auto pr-1 sm:grid-cols-5">
+      <div className="mt-2 grid max-h-[52dvh] grid-cols-3 gap-[7px] overflow-y-auto pr-1 sm:grid-cols-5">
         {shown.map((card) => {
           const on = pickedSet.has(card.id);
           return (
             <button key={card.id} type="button" aria-pressed={on}
               aria-label={`${card.name}を${on ? "外す" : "入れる"}`}
               onClick={() => toggle(card.id)}
-              className="relative block w-full text-left"
-              style={{ opacity: on || picked.length < 90 ? 1 : 0.45 }}>
+              className="relative block w-full rounded-[10px] bg-white p-[3px] text-left"
+              style={{ opacity: on || picked.length < 90 ? 1 : 0.45, boxShadow: "0 3px 8px rgba(60,45,120,0.22)" }}>
               <CardTile fighter={card as unknown as Fighter} selected={on} />
               {on && (
                 <span className="font-dot absolute right-1 top-1 z-20 flex h-6 w-6 items-center justify-center rounded-full text-[13px] font-black text-[#2a1c00]"
