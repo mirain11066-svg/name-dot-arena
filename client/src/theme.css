@@ -13314,3 +13314,52 @@ html[data-nda-fps="30"] .nda-ticket-slot { animation-duration: 1.2s !important; 
   margin-top: 26px !important;
 }
 .gacha-dial-big .gacha-dial-orbit { inset: -4% !important; }
+
+/* nda-all0227-v2 (2026-12-19): CPまだ切れる/ガチャ上小さい/ダイヤル下。
+   上部は称号枠を守りつつCPへ幅を回しチケット表示を締める。
+   投入〜ダイヤル中は舞台高さをdvh固定で機体を通常サイズにし、
+   スペーサーで押し上げない。ダイヤルは少し上へ戻しちょぼは
+   overflow visibleで見せる。 */
+@media (max-width: 767px) {
+  .topbar-player { flex: 1.7 1 0 !important; }
+  .topbar-cp { flex: 1.12 1 0 !important; }
+  .topbar-ticket { flex: .86 1 0 !important; }
+  .topbar-orb { width: 34px !important; height: 34px !important; }
+  .topbar-ticket img { width: 30px !important; height: 20px !important; }
+  .nda-ticket-label { display: none !important; }
+  .nda-cp-num { font-size: 14px !important; }
+  .summon-screen--gacha-only:has(.nda-ticket-insert) .gacha-stage,
+  .summon-screen--gacha-only:has(.gacha-dial-closeup) .gacha-stage {
+    height: min(56dvh, 500px) !important;
+    flex: none !important;
+  }
+  .nda-ticket-spacer { display: none !important; }
+}
+.gacha-dial-closeup {
+  overflow: visible !important;
+  padding-top: calc(38px + env(safe-area-inset-top, 0px)) !important;
+  padding-bottom: calc(150px + var(--shell-bottom, 0px)) !important;
+}
+.gacha-dial-big {
+  width: min(88vw, 460px, max(230px, calc(100dvh - 360px))) !important;
+  margin-top: 10px !important;
+}
+
+/* nda-ticket-handwriting-v1 (2026-12-19): チケットの名前は
+   手書き風・太く・黒く・見やすく。 */
+.platinum-ticket-name,
+.nda-ticket-insert-name {
+  font-family: "Yusei Magic", "M PLUS Rounded 1c", sans-serif !important;
+  color: #000 !important;
+  font-weight: 400 !important;
+  -webkit-text-stroke: .7px #000;
+  text-shadow: 0 1px 0 rgba(255,255,255,.55);
+  letter-spacing: .06em !important;
+}
+.summon-screen--gacha-only .platinum-ticket-name {
+  font-size: clamp(24px, 6vw, 32px) !important;
+}
+.platinum-ticket-name::placeholder {
+  color: rgba(0,0,0,.55) !important;
+  -webkit-text-stroke: 0;
+}
