@@ -111,6 +111,7 @@ import jelzark2026Art from "../assets/jelzark2026-art.webp";
 import barashuna2026Art from "../assets/barashuna2026-art.webp";
 import kazuma2026Art from "../assets/kazuma2026-art.webp";
 import regilrazzo2026Art from "../assets/regilrazzo2026-art.webp";
+import android172026Art from "../assets/android172026-art.webp";
 
 export const ART: Record<string, { src: string; objectPosition: string }> = {
   hydreigon: { src: hydreigonArt, objectPosition: "50% 50%" },
@@ -231,4 +232,6 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   kazuma2026: { src: kazuma2026Art, objectPosition: "50% 50%" },
   kazuma: { src: kazuma2026Art, objectPosition: "50% 50%" },
   regilrazzo2026: { src: regilrazzo2026Art, objectPosition: "50% 50%" },
+  android172026: { src: android172026Art, objectPosition: "50% 50%" },
+  android17: { src: android172026Art, objectPosition: "50% 50%" },
 };

@@ -2248,3 +2248,27 @@ ab: ["二体連携", "攻撃が命中した時、30%の確率でもう一体が�
 scene: { bgTop: "#2a1a4a", bgBottom: "#0a0618", pattern: "grid", effect: "embers", effectColor: "#f06292"},
 });
 }
+
+// 人造人間17号自然保護官、メタル・エレキ、
+// HP970・こうげき43・すばやさ46 (player spec)。
+// 永久エネルギー炉: 命中30%自身すばやさ+1。
+// パワーブリッツ260遠単エレキ30%麻痺、バリヤー
+// -遠全エレキ味方全体被ダメ30%軽減1ターンCT2。
+// 「17号」でもヒット。読みはルビ（文字の上）。
+export const ANDROID172026_NAMES = ["人造人間17号", "17号", "じんぞうにんげん17ごう", "じんぞうにんげん１７ごう", "人造人間１７号", "１７号", "Android 17", "人造人間17号（ドラゴンボール）", "ドラゴンボールの人造人間17号"];
+export function android172026Card(name: string): GeneratedCard {
+return fixed20261218("人造人間17号", {
+epithet: "自然保護官", classId: "hero",
+elementId: "metal", subElementId: "thunder",
+hp: 970, atk: 43, def: 34, spd: 46,
+form: "humanoid", species: "android172026",
+skin: "#ffe0d0", hair: "#1a1a22", primary: "#23232e",
+secondary: "#e86a2a", accent: "#38bdf8",
+s1: ["パワーブリッツ", 260, "thunder"],
+d1: "片手から気功波を遠距離へ放ち、相手1体を攻撃する。命中した相手に30%の確率で麻痺を付与する。",
+s2: ["バリヤー", 0, "thunder"],
+d2: "球状の障壁で味方全員を守る。1ターンの間、味方全員の被ダメを30%軽減する。使った後は2ターン使えない。",
+ab: ["永久エネルギー炉", "攻撃が命中した時、30%の確率で自身のすばやさが1段階上昇する。"],
+scene: { bgTop: "#3a2a5a", bgBottom: "#14101f", pattern: "rays", effect: "sparkles", effectColor: "#ffe9a8"},
+});
+}

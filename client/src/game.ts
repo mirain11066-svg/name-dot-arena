@@ -6529,6 +6529,7 @@ if (species === "barashuna2026" && skillName === "八門崩絶") return 3;
 if (species === "kazuma2026" && skillName === "窃盗") return 1;
 if (species === "regilrazzo2026" && skillName === "狂い裂き") return 1;
 if (species === "regilrazzo2026" && skillName === "シールドブーメラン") return 2;
+if (species === "android172026" && skillName === "バリヤー") return 2;
   if (species === "chiikabu-true" && skillName === "羽音（はおと）") return 1;
   if (species === "hassan2026" && skillName === "せいけんづき") return 1;
   if (species === "mireyu2026" && skillName === "ベホイミ") return 1;
@@ -6719,6 +6720,7 @@ if (species === "kazuma2026" && skillName === "窃盗") return "遠";
 if (species === "kazuma2026") return "近";
 if (species === "regilrazzo2026" && skillName === "シールドブーメラン") return "遠";
 if (species === "regilrazzo2026") return "近";
+if (species === "android172026") return "遠";
   if (species === "achilles2026" || species === "golurk2026" || species === "druddigon2026" || species === "conkeldurr2026") return "近";
   if (species === "chiikabu-true" && skillName === "羽音（はおと）") return "遠";
   if (species === "chiikabu-true") return "近";
@@ -9591,6 +9593,8 @@ if (species === "barashuna2026") return "単";
 if (species === "kazuma2026") return "単";
 if (species === "regilrazzo2026" && skillName === "シールドブーメラン") return "全";
 if (species === "regilrazzo2026") return "単";
+if (species === "android172026" && skillName === "バリヤー") return "全";
+if (species === "android172026") return "単";
   if (species === "druddigon2026" || species === "conkeldurr2026") return "単";
   if (species === "chiikabu-true" && skillName === "羽音（はおと）") return "全";
   if (species === "chiikabu-true") return "単";
@@ -9786,6 +9790,7 @@ export const SKILL_RUBY: Record<string, string> = {
 "窃盗": "スティール",
 "二体連携": "にたいれんけい",
 "狂い裂き": "くるいざき",
+"永久エネルギー炉": "えいきゅうエネルギーろ",
   "魔蝕": "ましょく",
   "全反撃": "フルカウンター",
   "神千斬り": "かみちぎり",
@@ -9983,6 +9988,7 @@ export const SKILL_RUBY: Record<string, string> = {
 // Card-name ruby readings (player spec 2026-12-16).
 export const NAME_RUBY: Record<string, string> = {
   "邪蒼鎧デルメゼ": "じゃそうがいデルメゼ",
+  "人造人間17号": "じんぞうにんげん17ごう",
   "窪谷須亜蓮": "くぼやす あれん",
   "綱手": "つなで",
   "ゼツ": "ぜつ",
