@@ -11985,3 +11985,25 @@ body {
   text-spacing-trim: trim-start;
   hanging-punctuation: first allow-end;
 }
+
+/* nda-polish-touch-hover-sticky-v1 (2026-12-18): スマホでは
+   タップ後に :hover が残り、わざボタンや入口ボタンが明るい
+   ままになって「押しっぱなし・反応してない」ように見える
+   ことがあった。hover が無い端末では、押している間
+   (:active) を除いて hover の明るさ・拡大を打ち消す。
+   PCのhover演出と押下の手応えはそのまま。末尾固定。 */
+@media (hover: none) {
+  .battle-skill-btn:hover:not(:active),
+  .excite-btn:hover:not(:active),
+  .hub-entry:hover:not(:active),
+  .dot-summon-btn:hover:not(:active) {
+    filter: none;
+  }
+  .dot-summon-btn:hover:not(:active) .dot-summon-spark {
+    scale: 1;
+  }
+  .title-screen:hover .title-start-art {
+    transform: none;
+    filter: drop-shadow(0 10px 20px rgba(2,8,24,.5));
+  }
+}
