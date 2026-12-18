@@ -12308,3 +12308,13 @@ html, body {
 .type-chart-scroll {
   overscroll-behavior: contain;
 }
+
+/* nda-polish-jp-spacing-trim-v1 (2026-12-18): 行頭に来た「（や
+   句読点の全角アキが、カード名・二つ名・ラベルの左端に
+   不揃いな空白として残り、羊皮紙の枠の中で文字が右に
+   ずれて見えることがある。対応ブラウザだけ行頭の約物の
+   アキを詰めて左端を揃える。未対応ブラウザは無視するだけ。
+   寸法は変えない。末尾固定。 */
+body {
+  text-spacing-trim: trim-start;
+}
