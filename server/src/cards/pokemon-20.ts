@@ -184,6 +184,54 @@ export function kyuremCard(name: string): GeneratedCard {
     scene: { bgTop: "#22104d", bgBottom: "#0a0418", pattern: "vortex", effect: "embers", effectColor: "#9a7aff" },
   };
 }
+// ブラックキュレム (Black Kyurem, fixed, player photo
+// 2026-12-19): standalone summonable card, same spec as
+// the fusion form. きょうかいポケモン, ドラゴン/アイス,
+// HP 2000 pinned, こうげき 50, すばやさ 35, ability
+// テラボルテージ. フリーズボルト （近・単・アイス, 220)
+// 30% paralysis, クロスサンダー （近・単・エレキ, 220)
+// 30% foe すばやさ down (riders in battle.tsx).
+export const BLACK_KYUREM_NAMES = ["ブラックキュレム", "ぶらっくきゅれむ", "Black Kyurem"];
+export function blackKyuremCard(name: string): GeneratedCard {
+  return {
+    name: "ブラックキュレム",
+    epithet: "きょうかいポケモン",
+    classId: "monster",
+    elementId: "dragon",
+    rarity: "lr",
+    hp: 2000,
+    atk: 50,
+    intel: 40,
+    def: 35,
+    spd: 35,
+    skill1Name: "フリーズボルト",
+    skill1Power: 220,
+    skill1Desc: "凍てつく電撃の塊を敵1体に近距離から叩き込む。30%の確率で相手を麻痺状態にする。",
+    skill1Element: "ice",
+    skill2Name: "クロスサンダー",
+    skill2Power: 220,
+    skill2Desc: "交差する雷を敵1体に近距離から落とす。30%の確率で相手のすばやさを1段階下げる。",
+    skill2Element: "thunder",
+    abilityName: "テラボルテージ",
+    abilityDesc: "相手のアビリティの効果を無視してわざを出せる。",
+    subElementId: "ice",
+    appearance: {
+      species: "blackkyurem",
+      form: "dragon",
+      skin: "#2e3440",
+      hairStyle: 0,
+      hair: "#7ac8e8",
+      primary: "#2e3440",
+      secondary: "#7ac8e8",
+      accent: "#f4d24f",
+      headgear: "none",
+      weapon: "none",
+      back: "none",
+      eye: "#f4d24f",
+    },
+    scene: { bgTop: "#0a1a33", bgBottom: "#04101f", pattern: "vortex", effect: "embers", effectColor: "#7ac8e8" },
+  };
+}
 // バドレックス (Calyrex, fixed SP, player spec
 // 2026-12-09): epithet キングポケモン, サイコ/リーフ,
 // HP 360, こうげき 35, すばやさ 30. Ability
