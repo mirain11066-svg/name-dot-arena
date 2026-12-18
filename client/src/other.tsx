@@ -391,7 +391,7 @@ function PasswordView() {
           }}
           placeholder="あいことばを入力"
           className="font-dot min-w-0 flex-1 bg-transparent text-[18px] tracking-[0.08em] text-[#4a3200] outline-none placeholder:text-[#9a7b3a]"
-          style={{ caretColor: "#38bdf8" }}
+          style={{ caretColor: "#b96f06" }}
         />
       </div>
       {error && (

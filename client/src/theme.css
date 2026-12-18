@@ -12237,3 +12237,12 @@ body {
   font-optical-sizing: auto;
   font-kerning: normal;
 }
+
+/* nda-polish-gold-caret-accent-v1 (2026-12-18): 入力欄のキャレットと
+   チェック/ラジオ/スライダーのネイティブ部品が既定の青・黒のままで
+   羊皮紙＋金から浮いていた。全入力のキャレットとaccent-colorを
+   他画面と同じ金(#b96f06)に統一する。寸法は変えない。末尾固定。 */
+input, textarea, select {
+  caret-color: #b96f06;
+  accent-color: #b96f06;
+}
