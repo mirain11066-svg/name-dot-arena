@@ -11758,3 +11758,12 @@ rp { display: none; }
 :where(p, li, dd, dt, td, th, blockquote, figcaption) {
   overflow-wrap: break-word;
 }
+
+/* nda-polish-text-size-adjust-v1 (2026-12-18): iPhone Safariが
+   横向き時に文字を勝手に拡大してレイアウトを崩すのを止める。
+   文字サイズは画面設計どおりに固定し、ピンチズーム自体は
+   禁止しない。末尾固定。 */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
