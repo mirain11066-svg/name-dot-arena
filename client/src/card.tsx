@@ -2867,16 +2867,6 @@ function CardViewInner({
               >
                 {normalizeDescText(abilityDescOrFallback(fighter.abilityDesc))}
               </p>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setAbilityOpen(false);
-                }}
-                className="mt-2 min-h-[36px] w-full rounded-lg bg-[#1d2c5c] text-[13px] font-bold text-white"
-              >
-                閉じる
-              </button>
             </div>
           </div>
         )}
@@ -2990,16 +2980,6 @@ function CardViewInner({
                   </>
                 );
               })()}
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setSkillDetail(null);
-                }}
-                className="mt-2 min-h-[36px] w-full rounded-lg bg-[#1d2c5c] text-[13px] font-bold text-white"
-              >
-                閉じる
-              </button>
             </div>
           </div>
         )}
@@ -8096,11 +8076,11 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
               <div
                 className="absolute flex"
                 style={{
-                  right: compact ? 4 : 8,
+                  right: compact ? 0 : 2, // nda-card-name-wide-v1
                   top: compact ? 42 : 62,
                   bottom: compact ? 74 : 108,
                   zIndex: 3,
-                  padding: compact ? "3px 2px" : "7px 5px",
+                  padding: compact ? "3px 7px" : "7px 10px", // nda-card-name-wide-v1
                   borderRadius: 8,
                   background:
                     "linear-gradient(270deg, rgba(20,12,0,0.82) 0%, rgba(20,12,0,0.55) 74%, rgba(20,12,0,0) 100%)",

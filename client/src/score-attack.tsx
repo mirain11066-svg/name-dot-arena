@@ -348,7 +348,8 @@ export function ScoreAttackView({
 
       {bossMovesOpen && (
         <div className="nda-boss-moves-v1 fixed inset-0 z-[80] flex items-center justify-center bg-black/75 p-4" role="dialog" aria-label="邪神アジュロザークのわざ詳細" onClick={() => setBossMovesOpen(false)}>
-          <div className="max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-3xl px-5 py-4" style={{ background: "linear-gradient(180deg,#2e1065,#120826)", border: "2px solid #a855f7", boxShadow: "0 0 34px rgba(168,85,247,0.55)" }} onClick={(e) => e.stopPropagation()}>
+          <div className="relative max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-3xl px-5 py-4" style={{ background: "linear-gradient(180deg,#2e1065,#120826)", border: "2px solid #a855f7", boxShadow: "0 0 34px rgba(168,85,247,0.55)" }} onClick={(e) => e.stopPropagation()}>
+            <button type="button" aria-label="詳細を閉じる" onClick={() => setBossMovesOpen(false)} className="nda-detail-redx-v1" style={{ position: "absolute", top: 8, right: 8, zIndex: 7, width: 36, height: 36, borderRadius: 999, display: "flex", alignItems: "center", justifyContent: "center", background: "linear-gradient(180deg,#ff7a6b,#e0231a 55%,#a8120c)", border: "2px solid #5c0a06", boxShadow: "0 3px 0 #5c0a06, inset 0 2px 0 rgba(255,255,255,0.55)", color: "#fff", fontSize: 18, fontWeight: 900, lineHeight: 1, cursor: "pointer" }}>✕</button>
             <img src={ajurozakArt} alt="" aria-hidden="true" className="mx-auto max-h-[24dvh] w-auto object-contain" style={{ filter: "drop-shadow(0 10px 22px rgba(0,0,0,0.85)) drop-shadow(0 0 26px rgba(147,51,234,0.6))" }} />
             <p className="font-dot mt-1 text-center text-[20px] font-black text-white">邪神アジュロザーク</p>
             <p className="mt-1 text-center text-[12.5px] font-bold text-[#ddd6fe]">ダークネス・ホラー／こうげき48／すばやさ38</p>
@@ -369,7 +370,6 @@ export function ScoreAttackView({
                 <p className="text-[13.5px] leading-relaxed text-[#ede9fe]">{sk.desc}</p>
               </div>
             ))}
-            <button type="button" onClick={() => setBossMovesOpen(false)} className="font-dot mt-4 min-h-[46px] w-full rounded-xl text-[15px] font-black text-white" style={{ background: "linear-gradient(180deg,#7e22ce,#581c87)", border: "1.5px solid #d8b4fe" }}>閉じる</button>
           </div>
         </div>
       )}
