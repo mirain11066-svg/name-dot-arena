@@ -12293,3 +12293,18 @@ html, body,
 html, body {
   overscroll-behavior-y: none;
 }
+
+/* nda-polish-list-overscroll-contain-v1 (2026-12-18): アルバム・
+   出撃選択の横スクロール一覧を端までスワイプすると、ブラウザの
+   戻るスワイプや画面全体の引っ張りに連鎖して、カードを見ている
+   途中で画面が戻ったり跳ねたりすることがある。一覧の中で
+   行き過ぎを止め、スクロールは一覧の中だけに閉じ込める。
+   デッキ一覧・相性表も同じ。寸法は変えない。末尾固定。 */
+.album-scroll-grid,
+.select-scroll-grid {
+  overscroll-behavior-x: contain;
+}
+.deck-scroll-list,
+.type-chart-scroll {
+  overscroll-behavior: contain;
+}
