@@ -420,6 +420,25 @@ function playSummonChargeSe() {
 // （候補3、2秒）をカード入手時のドパ演出音として鳴らす。
 // 先読み済みバッファで入手演出と同時に即再生する。
 // 既に持っているカードだけは今まで通り控えめな2音。
+// nda-card-get-vibrate-v1 (player 2026-12-19): カード入手時に
+// スマホだけ短く振動。PC (pointer: fine) では鳴らさない。
+// iPhone Safari は navigator.vibrate 非対応の可能性があり、
+// その場合は何も起きない (実機未確認)。
+function vibrateCardGet(rarity: string, alreadyOwned: boolean) {
+  try {
+    if (typeof window === "undefined" || !("vibrate" in navigator)) return;
+    if (!window.matchMedia?.("(pointer: coarse)").matches) return;
+    const pattern = alreadyOwned
+      ? [14, 40, 14]
+      : rarity === "splr" || rarity === "lr" || rarity === "sp" || rarity === "legend"
+        ? [22, 45, 22, 45, 70]
+        : rarity === "ur" || rarity === "ssr" || rarity === "super"
+          ? [18, 40, 18, 40, 45]
+          : [16, 40, 28];
+    navigator.vibrate(pattern);
+  } catch { /* no haptics */ }
+}
+
 function playAcquisitionSe(rarity: string, alreadyOwned = false) {
   void rarity;
   if (alreadyOwned) {
@@ -664,7 +683,7 @@ function SummonCardDetail({ card, meta }: { card: Card; meta?: string }) {
   if (card.classId === "item") {
     return (
       <div className="detail-panel detail-panel--dqw text-left" aria-label={`${card.name}の詳細`}>
-        <div className="dqw-nameplate"><p className="dqw-name"><SkillRubyName name={card.name} /></p></div>
+        <div className="dqw-nameplate"><p className="dqw-name"><SkillRubyName name={card.name} cardName /></p></div>
         <p className="dqw-band">効果</p>
         <p className="dqw-ability-name">{itemEffectFor(card.name).label}</p>
         <p className="dqw-desc"><StatusText text={itemEffectFor(card.name).desc} /></p>
@@ -683,7 +702,7 @@ function SummonCardDetail({ card, meta }: { card: Card; meta?: string }) {
   return (
     <div className="detail-panel detail-panel--dqw text-left" aria-label={`${card.name}の詳細`}>
       <div className="dqw-nameplate">
-        <p className="dqw-name"><SkillRubyName name={card.name} /></p>
+        <p className="dqw-name"><SkillRubyName name={card.name} cardName /></p>
         <span className="dqw-rarity" aria-hidden="true">
           <RarityBadgeImg rarity={card.rarity} size={54} />
           <span className="detail-stars">{RARITY_STARS[card.rarity] ?? ""}</span>
@@ -691,7 +710,7 @@ function SummonCardDetail({ card, meta }: { card: Card; meta?: string }) {
       </div>
       <p className="dqw-epithet-row">
         <span>二つ名</span>
-        <strong>{card.epithet}</strong>
+        <strong><SkillRubyName name={card.epithet} /></strong>
       </p>
       <div className="dqw-chips">
         <span className="detail-chip" style={{ background: ELEMENT_COLORS[card.elementId] ?? "#8d99b8", color: "#0a0f24" }}>
@@ -721,7 +740,7 @@ function SummonCardDetail({ card, meta }: { card: Card; meta?: string }) {
             <p className="dqw-stat-row"><span>ぼうぎょ</span><strong>{defenseOf(card)}</strong></p>
             <p className="dqw-stat-row"><span>すばやさ</span><strong>{card.spd}</strong></p>
             <p className="dqw-band">アビリティ</p>
-            <p className="dqw-ability-name"><span className="dqw-ability-mark" aria-hidden="true">★</span>{abilityName}</p>
+            <p className="dqw-ability-name"><span className="dqw-ability-mark" aria-hidden="true">★</span><SkillRubyName name={abilityName} /></p>
             <StatusText text={abilityDescOrFallback(card.abilityDesc)} className="dqw-desc block" />
           </>
         ) : (
@@ -732,7 +751,7 @@ function SummonCardDetail({ card, meta }: { card: Card; meta?: string }) {
                 <div key={i} className="dqw-skill">
                   <p className="dqw-skill-name">
                     <span className="dqw-skill-icon" aria-hidden="true" style={{ background: ELEMENT_COLORS[sk.element ?? card.elementId] ?? "#e07b1f" }} />
-                    {sk.name}
+                    <SkillRubyName name={sk.name} />
                     <span className="dqw-skill-power" style={{ color: isHealSkill(sk.name) || isReviveSkill(sk.name) ? "#a8e063" : undefined }}>
                       {sk.power > 0 ? skillPowerLabel(sk.name, sk.power, species) : "―"}
                     </span>
@@ -746,7 +765,7 @@ function SummonCardDetail({ card, meta }: { card: Card; meta?: string }) {
               ) : null,
             )}
             <p className="dqw-band">アビリティ</p>
-            <p className="dqw-ability-name"><span className="dqw-ability-mark" aria-hidden="true">★</span>{abilityName}</p>
+            <p className="dqw-ability-name"><span className="dqw-ability-mark" aria-hidden="true">★</span><SkillRubyName name={abilityName} /></p>
             <StatusText text={abilityDescOrFallback(card.abilityDesc)} className="dqw-desc block" />
           </>
         )}
@@ -783,6 +802,7 @@ function CodeSummonView({ onDeck }: { onDeck: () => void }) {
       const card = await ensureIllustration(data.card);
       if (!data.alreadyOwned && isTakadaCard(card)) playTakadaTheme();
       playAcquisitionSe(card.rarity, data.alreadyOwned);
+      vibrateCardGet(card.rarity, data.alreadyOwned);
       setPreview(false);
       setPendingImport(null);
       setResult({ ...data, card });
@@ -1906,6 +1926,7 @@ function SummonView({
       document.querySelector(".summon-screen")?.scrollTo({ top: 0 });
       window.scrollTo({ top: 0 });
       playAcquisitionSe(summoned.card.rarity, summoned.alreadyOwned);
+      vibrateCardGet(summoned.card.rarity, summoned.alreadyOwned);
       // nda-card-get-vibrate-v1: スマホだけポコポコ振動
       // (PCは振動なし。iPhone Safariはnavigator.vibrate
       // 未対応の可能性があり、その場合は鳴らない)
@@ -2039,7 +2060,7 @@ function SummonView({
               className="font-dot rounded-full px-4 py-1 text-[14px] text-[#5a3d05]"
               style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0)", border: "2px solid #a87b14", boxShadow: "0 3px 0 #6e4f08, 0 10px 20px rgba(74,48,8,.38)" }}
             >
-              どちらの「{summonChoices.name}」をガチャする？
+              どちらの「<SkillRubyName name={summonChoices.name} cardName />」をガチャする？
             </p>
             <div className="flex flex-wrap items-start justify-center gap-3 px-2 pt-1">
               {summonChoices.candidates.map((c, i) => (
@@ -2066,7 +2087,7 @@ function SummonView({
                   }}
                 >
                   {c.work}
-                  <span className="mt-0.5 block text-[11px] font-normal text-[#7a5a10]">{c.name}</span>
+                  <span className="mt-0.5 block pt-0.5 text-[11px] font-normal leading-normal text-[#7a5a10]"><SkillRubyName name={c.name} cardName /></span>
                 </button>
               ))}
             </div>
@@ -3875,7 +3896,7 @@ function CollectionView({
                     filter: "drop-shadow(0 2px 0 rgba(60,35,0,0.9))",
                   }}
                 >
-                  {detail.name}
+                  <SkillRubyName name={detail.name} cardName />
                 </p>
                 <div className="mt-3">
                   <p className="text-[12px] font-bold text-[#8fa876]">効果</p>
@@ -4529,8 +4550,8 @@ function DeckView({
                     {card && (
                       <DeckRemoveButton name={card.name} onRemove={() => side.remove(card.id)} />
                     )}
-                    <p className="mt-1 truncate text-center text-[13px] font-bold leading-snug text-[#4a3200]">
-                      {card?.name ?? "空き"}
+                    <p className="mt-1 truncate pt-1 text-center text-[13px] font-bold leading-normal text-[#4a3200]">
+                      {card ? <SkillRubyName name={card.name} cardName /> : "空き"}
                     </p>
                   </div>
                 );
@@ -6174,6 +6195,7 @@ export function App() {
         // 肩顔旧絵がIndexedDBから復活するのを防ぐ)。
         !c.artUrl &&
         storedArt.has(c.name) &&
+        !ITEM_ART[c.name] &&
         !FULL_CARD_ART[(c.appearance as Appearance).species ?? ""]
           ? { ...c, artUrl: storedArt.get(c.name) ?? null }
           : c,

@@ -250,7 +250,7 @@ export function openViaApp(appUrl: string, webUrl: string): void {
 // Status-ailment reference: the Japanese name of each status
 // and what it actually does in battle (mirrors the battle
 // engine's mechanics). Skill and ability descriptions render
-// these names in yellow-green, and tapping one opens this
+// these names in purple with a dot icon, and tapping one opens this
 // explanation. Keep the wording in step with battle.tsx.
 export const STATUS_INFO: Record<string, string> = {
   "すくみ": "2ターンのあいだ、攻撃わざが使えなくなる。",

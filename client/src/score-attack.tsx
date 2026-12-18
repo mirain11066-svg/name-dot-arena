@@ -11,7 +11,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./api";
 import { shareRanking } from "./share-rank";
-import { CardTile, StatusText } from "./card";
+import { CardTile, SkillRubyName, StatusText } from "./card";
 import ajurozakArt from "./assets/ajurozak-art.webp";
 import {
   ELEMENT_COLORS,
@@ -366,7 +366,7 @@ export function ScoreAttackView({
             ].map((sk, i) => (
               <div key={sk.name} className="mt-3.5">
                 <p className="text-[12px] font-bold text-[#c4b5fd]">わざ{i + 1}</p>
-                <p className="text-[15px] font-bold text-white">{sk.name}<span className="font-dot ml-2 font-black text-[#ff9a3d]">{sk.power}</span><span className="ml-2 text-[12px] font-bold text-[#ddd6fe]">{sk.element}</span></p>
+                <p className="text-[15px] font-bold text-white"><SkillRubyName name={sk.name} /><span className="font-dot ml-2 font-black text-[#ff9a3d]">{sk.power}</span><span className="ml-2 text-[12px] font-bold text-[#ddd6fe]">{sk.element}</span></p>
                 <p className="text-[13.5px] leading-relaxed text-[#ede9fe]"><StatusText text={sk.desc} /></p>
               </div>
             ))}
@@ -619,13 +619,13 @@ export function ScoreAttackView({
                       <span className="min-w-0 flex-1 pt-0.5">
                         {members.map((c) => (
                           <span key={c.id} className="flex items-baseline gap-1 text-[11.5px] font-bold leading-snug text-[#4a3a14]">
-                            <span className="min-w-0 flex-1 truncate">{c.name}</span>
+                            <span className="min-w-0 flex-1 truncate pt-0.5 leading-normal"><SkillRubyName name={c.name} cardName /></span>
                             <span className="font-dot shrink-0 text-[10px] text-[#8a6d2f]">HP{c.hp}</span>
                           </span>
                         ))}
                         {members.length === 0 && <span className="text-[11.5px] font-bold text-[#8a6d2f]">カードが入っていないよ</span>}
                         {lrCount > 1 && <span className="mt-1 block text-[10.5px] font-bold text-[#b45309]">LR2枚以上：選ぶと1枚に調整</span>}
-                        {items.length > 0 && <span className="mt-1 block truncate text-[10.5px] font-bold text-[#8a5f08]">アイテム: {items.slice(0, 3).map((c) => c.name).join(" / ")}</span>}
+                        {items.length > 0 && <span className="mt-1 block truncate text-[10.5px] font-bold text-[#8a5f08]">アイテム: {items.slice(0, 3).map((c, i) => <span key={c.id}>{i > 0 ? " / " : ""}<SkillRubyName name={c.name} cardName /></span>)}</span>}
                       </span>
                     </span>
                   </button>
@@ -679,9 +679,9 @@ export function ScoreAttackView({
                         <span className="font-dot inline-block rounded-full px-1.5 py-px text-[10.5px] font-bold text-[#3a2c08]" style={{ background: `${color}40`, border: `1px solid ${color}` }}>{ELEMENT_NAMES[card.elementId] ?? card.elementId}</span>{" "}
                         HP{card.hp}・攻{card.atk}・速{card.spd}
                         <br />
-                        <span style={{ color: isHealSkill(card.skill1Name) ? "#4d7c0f" : "#c2410c" }}>{card.skill1Name} {skillPowerLabel(card.skill1Name, card.skill1Power, species)} {skillMarkTextFor(card.skill1Name, species)}</span>
+                        <span style={{ color: isHealSkill(card.skill1Name) ? "#4d7c0f" : "#c2410c" }}><SkillRubyName name={card.skill1Name} /> {skillPowerLabel(card.skill1Name, card.skill1Power, species)} {skillMarkTextFor(card.skill1Name, species)}</span>
                         <br />
-                        <span style={{ color: isHealSkill(card.skill2Name) ? "#4d7c0f" : "#c2410c" }}>{card.skill2Name} {skillPowerLabel(card.skill2Name, card.skill2Power, species)} {skillMarkTextFor(card.skill2Name, species)}</span>
+                        <span style={{ color: isHealSkill(card.skill2Name) ? "#4d7c0f" : "#c2410c" }}><SkillRubyName name={card.skill2Name} /> {skillPowerLabel(card.skill2Name, card.skill2Power, species)} {skillMarkTextFor(card.skill2Name, species)}</span>
                       </span>
                     </button>
                   );

@@ -258,6 +258,7 @@ type Fighter,
 // nda-status-purple-icon-v1 (player 2026-12-19): 状態異常は
 // 紫文字+文頭に小さなドットアイコン。タップで効果プレビュー
 // (紫) を開く。場は黄色のまま (nda-field-yellow-tap-v1)。
+export const STATUS_PURPLE = "#c084fc"; // nda-status-purple-icon-v1
 export const STATUS_ICONS: Record<string, string> = {
   "すくみ": statusIcon_sukumi,
   "麻痺": statusIcon_paralysis,
@@ -389,20 +390,41 @@ export function StatusText({ text, className }: { text: string; className?: stri
 
 // A skill name with its ruby reading (SKILL_RUBY) shown in
 // small type above it, when the skill has one.
-export function SkillRubyName({ name }: { name: string }) {
-  // nda-ruby-all-v1 (player 2026-12-19): （）の中はそのまま
-  // 出さず、文字の上のルビ振りにする。今までの全部も対象。
+export function SkillRubyName({ name, cardName = false }: { name: string; cardName?: boolean }) {
+  // nda-ruby-all-v2 (player 2026-12-19): 括弧内読みは今までの
+  // 全部、文字の上のルビ振りにする。作品/形態の区別括弧
+  // （ヴァルキリー（パズドラ）、オーガポン（かまどのめん）、
+  // ○○（キョダイマックス）等）は対象外で括弧のまま出す。
+  // ペネトレイトも対象外（ルビを付けない）。
+  if (name === "ペネトレイト") return <>{name}</>;
   const m = name.match(/^(.*?)（([^）]+)）(.*)$/);
   if (m) {
-    return (
-      <>
-        <ruby>
-          {m[1]}
-          <rt style={{ fontSize: "0.52em", letterSpacing: "0.08em", fontWeight: 700 }}>{m[2]}</rt>
-        </ruby>
-        {m[3] ? <SkillRubyName name={m[3]} /> : null}
-      </>
-    );
+    const base = m[1]!;
+    const paren = m[2]!;
+    const rest = m[3]!;
+    const qualifier =
+      /(キョダイマックス|ムゲンダイマックス|モード|形態|状態\d|フォルム|のめん|のかた|覚醒|正体|究極体|武装|人獣型|巨大石像|超蝶|灰魔神化|戒禁暴走|絶対時間|人柱力|パーフェクトフォルム)/.test(paren) ||
+      ["先代", "女", "表", "裏", "2代目", "どろろ", "ぼくのなつやすみ", "ひぐらし", "ばらかもん", "ちいかわ", "くにおくん"].includes(paren);
+    // カード名の括弧は大半が作品区別（アリス（モンスト）等）。
+    // 読みとしてルビにするのは、漢字を含む名前＋ひらがな読み
+    // （エヴァンゲリオン初号機（しょごうき）等）と
+    // フランキー将軍（フランキーしょうぐん）だけ。
+    const cardReading =
+      !qualifier &&
+      ((/^[ぁ-んー・]+$/.test(paren) && /[一-龠々]/.test(base)) ||
+        name === "フランキー将軍（フランキーしょうぐん）");
+    if (cardName ? cardReading : !qualifier) {
+      return (
+        <>
+          <ruby>
+            {base}
+            <rt style={{ fontSize: "0.52em", letterSpacing: "0.08em", fontWeight: 700 }}>{paren}</rt>
+          </ruby>
+          {rest ? <SkillRubyName name={rest} cardName={cardName} /> : null}
+        </>
+      );
+    }
+    return <>{name}</>;
   }
   const ruby = skillRubyOf(name) ?? nameRubyOf(name);
   if (!ruby) return <>{name}</>;
@@ -853,7 +875,7 @@ function AbilityRibbonFace({ name, tail }: { name: string; tail: string }) {
           textShadow: "0 1px 0 rgba(255,255,255,0.35)",
         }}
       >
-        <SkillRubyName name={name} />
+        <SkillRubyName name={name} cardName />
       </span>
       <span
         aria-hidden="true"
@@ -966,7 +988,7 @@ function SkillBanner({
               textShadow: "0 1px 0 #000",
             }}
           >
-            <SkillRubyName name={name} />
+            <SkillRubyName name={name} cardName />
           </span>
           <span
             className="font-round shrink-0"
@@ -1297,7 +1319,7 @@ function CardTileInner({
           className="font-pop block whitespace-nowrap text-center leading-tight"
           style={{ fontSize: nameSize, color: "#fffbe8", fontWeight: 900, textShadow: "0 1.5px 0 #3a2403, 0 0 9px rgba(255,215,106,0.55)" }}
         >
-          <SkillRubyName name={fighter.name} />
+          <SkillRubyName name={fighter.name} cardName />
         </span>
         <span className="font-dot mt-0.5 block whitespace-nowrap text-center text-[8.5px] leading-none" style={{ letterSpacing: "-0.04em" }}>
           {fighter.classId === "item" ? (
@@ -2723,7 +2745,7 @@ function CardViewInner({
                   filter: NAME_OUTLINE_FILTER,
                 }}
               >
-                <SkillRubyName name={fighter.name} />
+                <SkillRubyName name={fighter.name} cardName />
               </span>
             </div>
           </div>
@@ -3080,7 +3102,7 @@ function CardViewInner({
                         className="font-dot leading-snug text-white"
                         style={{ fontSize: 16, textShadow: "0 1px 0 #000, 0 0 12px rgba(255,255,255,0.35)" }}
                       >
-                        {nm}
+                        <SkillRubyName name={nm} />
                       </span>
                       <span
                         className="font-round"
@@ -8030,7 +8052,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
           ネームドットアリーナ
         </p>
         <p className="mt-1.5 text-[11.5px] font-bold" style={{ color: rc }}>
-          {RARITY_LABEL[fighter.rarity]}　<SkillRubyName name={fighter.name} />
+          {RARITY_LABEL[fighter.rarity]}　<SkillRubyName name={fighter.name} cardName />
         </p>
         <div className="mb-[6%] mt-auto flex flex-col items-center gap-1.5">
           <div className="rounded-lg bg-white p-1.5" style={{ lineHeight: 0 }}>
@@ -8363,7 +8385,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
                     filter: "drop-shadow(0 1px 0 #000) drop-shadow(1px 0 0 rgba(0,0,0,0.85)) drop-shadow(0 0 7px rgba(244,201,47,0.45))",
                   }}
                 >
-                  <SkillRubyName name={fighter.name} />
+                  <SkillRubyName name={fighter.name} cardName />
                 </span>
               </div>
               {/* bottom: a slim effect strip hugging the lower
@@ -8452,7 +8474,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
               }}
               onClick={(e) => e.stopPropagation()}
             >
-              <p className="font-dot text-[18px]" style={{ color: "#8c1d18", textShadow: "0 1px 0 #fff" }}><SkillRubyName name={fighter.name} /></p>
+              <p className="font-dot text-[18px]" style={{ color: "#8c1d18", textShadow: "0 1px 0 #fff" }}><SkillRubyName name={fighter.name} cardName /></p>
               <div className="mx-auto mt-3 w-fit rounded-xl bg-white p-3" style={{ lineHeight: 0, border: "2px solid #b98d2f", boxShadow: "inset 0 0 0 2px #f6e7c2, 0 3px 8px rgba(80,55,0,.3)" }}>
                 <QRCode value={code} size={232} />
               </div>
@@ -8601,7 +8623,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
           }}
           onClick={(e) => e.stopPropagation()}
         >
-          <p className="font-dot text-[18px]" style={{ color: "#8c1d18", textShadow: "0 1px 0 #fff" }}><SkillRubyName name={fighter.name} /></p>
+          <p className="font-dot text-[18px]" style={{ color: "#8c1d18", textShadow: "0 1px 0 #fff" }}><SkillRubyName name={fighter.name} cardName /></p>
           <div className="mx-auto mt-3 w-fit rounded-xl bg-white p-3" style={{ lineHeight: 0, border: "2px solid #b98d2f", boxShadow: "inset 0 0 0 2px #f6e7c2, 0 3px 8px rgba(80,55,0,.3)" }}>
             <QRCode value={code} size={232} />
           </div>

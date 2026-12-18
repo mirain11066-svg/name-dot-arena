@@ -13604,3 +13604,10 @@ html[data-nda-fps="30"] .nda-eject-rarity { animation-iteration-count: 1 !import
 
 /* nda-ticket-feed-v2 (2026-12-19): 縦チケットが表示されない修正。
    body直下ポータル＋最前面＋視差軽減でもフル尺。 */
+
+/* nda-ruby-all-v2 (2026-12-19): ルビは文字の上（縦書きでは
+   右側）に中央揃え。状態異常は紫、場は黄色のまま。 */
+ruby { ruby-position: over; ruby-align: center; }
+rt { line-height: 1; text-align: center; }
+.nda-status-name-v1 { color: #c084fc; }
+.nda-field-name-v1 { color: #ffd21f; }
