@@ -12225,3 +12225,15 @@ select option:checked {
     filter: invert(1) hue-rotate(180deg);
   }
 }
+
+/* nda-polish-font-smoothing-v1 (2026-12-18): PCブラウザでは
+   既定の文字描画が太くにじんで羊皮紙地の茶文字がぼやける。
+   アンチエイリアス描画と光学サイズ自動調整で、見出しも
+   小さいラベルも輪郭をはっきりさせる。寸法は変えない。
+   末尾固定。 */
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+  font-kerning: normal;
+}
