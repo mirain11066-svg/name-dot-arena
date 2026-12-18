@@ -6435,6 +6435,10 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "pheromosa2026" && skillName === "トリプルアクセル") return 1;
   if (species === "meruem" && skillName === "尻尾の一撃（しっぽのいちげき）") return 1;
   if (species === "meruem" && skillName === "王のオーラ（おうのオーラ）") return 3;
+  if (species === "morau" && skillName === "スモーキージャイル") return 2;
+  if (species === "zenohxh" && skillName === "龍星群（ドラゴンダイブ）") return 2;
+  if (species === "silva" && skillName === "オーラ爆発（オーラばくはつ）") return 2;
+  if (species === "pitou" && skillName === "円（えん）") return 1;
   if (species === "biscuit2026" && skillName === "パンチ") return 1;
   if (species === "biscuit-true" && skillName === "大地砕き（だいちくだき）") return 2;
   if (species === "morau" && skillName === "スモーキージャイル") return 2;
@@ -6545,6 +6549,11 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "pheromosa2026") return "近";
   if (species === "meruem" && skillName === "尻尾の一撃（しっぽのいちげき）") return "近";
   if (species === "meruem" && skillName === "王のオーラ（おうのオーラ）") return "遠";
+  if (species === "morau" && skillName === "煙の兵隊（けむりのへいたい）") return "近";
+  if (species === "morau" && skillName === "スモーキージャイル") return "遠";
+  if (species === "zenohxh" || species === "silva") return "遠";
+  if (species === "pitou" && skillName === "黒子無想（テレプシコーラ）") return "近";
+  if (species === "pitou" && skillName === "円（えん）") return "遠";
   if (species === "biscuit2026" || species === "biscuit-true") return "近";
   if (species === "morau" && skillName === "煙の兵隊（けむりのへいたい）") return "近";
   if (species === "morau" && skillName === "スモーキージャイル") return "遠";
@@ -9298,6 +9307,12 @@ export function skillScopeMarkFor(skillName: string, species?: string): "単" | 
   if (species === "prompto" && skillName === "スターシェル") return "全";
   if (species === "chrollo" && skillName === "栞のテーマ") return "全";
   if (species === "meruem" && skillName === "王のオーラ（おうのオーラ）") return "全";
+  if (species === "morau" && skillName === "スモーキージャイル") return "全";
+  if (species === "morau") return "単";
+  if (species === "zenohxh" && skillName === "龍星群（ドラゴンダイブ）") return "全";
+  if (species === "silva" && skillName === "オーラ爆発（オーラばくはつ）") return "全";
+  if (species === "pitou" && skillName === "円（えん）") return "全";
+  if (species === "zenohxh" || species === "silva" || species === "pitou") return "単";
   if (species === "biscuit-true" && skillName === "大地砕き（だいちくだき）") return "全";
   if (species === "biscuit2026" || species === "biscuit-true") return "単";
   if (species === "netero" && skillName === "百式観音・零の掌（ひゃくしきかんのん・ゼロのて）") return "全";

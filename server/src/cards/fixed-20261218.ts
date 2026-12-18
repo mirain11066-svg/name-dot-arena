@@ -804,3 +804,74 @@ export function morau2026Card(name: string): GeneratedCard {
     scene: { bgTop: "#311b5e", bgBottom: "#120826", pattern: "waves", effect: "motes", effectColor: "#b388ff" },
   });
 }
+
+// ゼノ＝ゾルディック【UR】暗殺一家の前当主、ドラゴン・
+// ダークネス、HP1000・こうげき44・すばやさ42
+// (player spec 2026-12-18)。旧カード (species zenohxh)
+// を仕様・絵とも上書き。変化系の念: 命中時30%で
+// すばやさ+1。龍頭戯画270遠単ドラゴン30%拘束、
+// 龍星群140遠全ドラゴン30%すばやさ-1 CT2。
+export const ZENO2026_NAMES = ["ゼノ＝ゾルディック", "ゼノ・ゾルディック", "ゼノゾルディック", "ゼノ", "ぜの", "ぜのぞるでぃっく", "Zeno Zoldyck"];
+export function zeno2026Card(name: string): GeneratedCard {
+  return fixed20261218("ゼノ＝ゾルディック", {
+    epithet: "暗殺一家の前当主", classId: "hero",
+    elementId: "dragon", subElementId: "dark",
+    hp: 1000, atk: 44, def: 34, spd: 42,
+    form: "humanoid", species: "zenohxh",
+    skin: "#f2c79b", hair: "#e8e2d0", primary: "#3a4a2a",
+    secondary: "#8a6a4a", accent: "#c9a227",
+    s1: ["龍頭戯画（ドラゴンヘッド）", 270, "dragon"],
+    d1: "龍の形のオーラを放って遠距離から相手1体を攻撃する。命中した相手に30%の確率で拘束を付与する。",
+    s2: ["龍星群（ドラゴンダイブ）", 140, "dragon"],
+    d2: "無数の龍の矢を降らせて遠距離から相手全員を攻撃する。命中した相手のすばやさを30%の確率で1段階低下させる。使った後は2ターン使えない。",
+    ab: ["変化系の念（へんかけいのねん）", "攻撃が命中した時、30%の確率で自身のすばやさを1段階上昇する。"],
+    scene: { bgTop: "#2a1a3a", bgBottom: "#0d0618", pattern: "rays", effect: "embers", effectColor: "#b89aff" },
+  });
+}
+// シルバ＝ゾルディック【UR】暗殺一家の当主、ダークネス・
+// ブレイブ、HP1020・こうげき45・すばやさ40
+// (player spec 2026-12-18)。旧カード (species silva)
+// を仕様・絵とも上書き。暗殺者: 命中時30%クリティカル
+// (calcDamage)。念弾270遠単ダークネス30%恐怖、
+// オーラ爆発140遠全ダークネス30%こうげき-1 CT2。
+export const SILVA2026_NAMES = ["シルバ＝ゾルディック", "シルバ・ゾルディック", "シルバゾルディック", "シルバ", "しるば", "しるばぞるでぃっく", "Silva Zoldyck", "Silva"];
+export function silva2026Card(name: string): GeneratedCard {
+  return fixed20261218("シルバ＝ゾルディック", {
+    epithet: "暗殺一家の当主", classId: "hero",
+    elementId: "dark", subElementId: "brave",
+    hp: 1020, atk: 45, def: 36, spd: 40,
+    form: "humanoid", species: "silva",
+    skin: "#f2c79b", hair: "#e8ecf2", primary: "#2a2a3a",
+    secondary: "#5a3a6a", accent: "#9a6aff",
+    s1: ["念弾（ねんだん）", 270, "dark"],
+    d1: "念の弾を放って遠距離から相手1体を攻撃する。命中した相手に30%の確率で恐怖を付与する。",
+    s2: ["オーラ爆発（オーラばくはつ）", 140, "dark"],
+    d2: "オーラを爆発させて遠距離から相手全員を攻撃する。命中した相手のこうげきを30%の確率で1段階低下させる。使った後は2ターン使えない。",
+    ab: ["暗殺者（あんさつしゃ）", "攻撃が命中した時、30%の確率でクリティカルになる。"],
+    scene: { bgTop: "#1a0d2a", bgBottom: "#07030f", pattern: "rays", effect: "motes", effectColor: "#9a6aff" },
+  });
+}
+// ネフェルピトー【SSR】王直属護衛軍、ブレイブ・
+// クリーピー、HP1000・こうげき44・すばやさ45
+// (player spec 2026-12-18)。旧カード (species pitou)
+// を仕様・絵とも上書き。玩具修理者: ターン終了時
+// HPが最も低い味方を最大HP5%回復。黒子無想260近単
+// クリーピー30%すくみ、円-遠全サイコ 相手全体
+// すばやさ-1 CT1。
+export const PITOU2026_NAMES = ["ネフェルピトー", "ネフェルピト", "ピトー", "ねふぇるぴとー", "Neferpitou", "Pitou"];
+export function pitou2026Card(name: string): GeneratedCard {
+  return fixed20261218("ネフェルピトー", {
+    epithet: "王直属護衛軍", classId: "monster",
+    elementId: "brave", subElementId: "creepy",
+    hp: 1000, atk: 44, def: 32, spd: 45,
+    form: "humanoid", species: "pitou",
+    skin: "#ffe0d0", hair: "#e8e2d0", primary: "#2a4a6a",
+    secondary: "#f4c92f", accent: "#e85a7a",
+    s1: ["黒子無想（テレプシコーラ）", 260, "creepy"],
+    d1: "黒子の糸に操られて近距離から相手1体を攻撃する。命中した相手に30%の確率ですくみを付与する。",
+    s2: ["円（えん）", 0, "psycho"],
+    d2: "円を広げて遠距離の相手全員のすばやさを1段階低下させる。使った後は1ターン使えない。",
+    ab: ["玩具修理者（ドクターブライス）", "ターン終了時、HPが最も低い味方を最大HPの5%回復する。"],
+    scene: { bgTop: "#0d1a2a", bgBottom: "#04080f", pattern: "waves", effect: "motes", effectColor: "#7ac8e8" },
+  });
+}
