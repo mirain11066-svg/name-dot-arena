@@ -9739,7 +9739,8 @@ export const TYPE_CHART_ORDER: string[] = [
 ];
 // おまかせ編成 (2026-12-12): auto-build a legal deck from
 // the collection — three monsters (SPLR / solo streamers
-// deploy alone, アクジキング counts as two), preferring a
+// deploy alone; アクジキング counts as one card,
+// nda-guzzlord-one-slot-v1), preferring a
 // spread of elements, plus up to three random items.
 export function omakaseDeck(cards: Card[]): { cardIds: number[]; itemIds: number[] } {
   const speciesOf = (c: Card) => (c.appearance as Fighter["appearance"] | undefined)?.species ?? "";
@@ -9758,7 +9759,7 @@ export function omakaseDeck(cards: Card[]): { cardIds: number[]; itemIds: number
   for (const c of monsters) {
     if (weight >= 3) break;
     if (c.rarity === "splr" || speciesOf(c) === "hanjou" || speciesOf(c) === "takada") continue;
-    const w = speciesOf(c) === "guzzlord" ? 2 : 1;
+    const w = 1;
     if (weight + w > 3) continue;
     if (picked.some((x) => x.elementId === c.elementId)) continue;
     picked.push(c); weight += w;
@@ -9768,7 +9769,7 @@ export function omakaseDeck(cards: Card[]): { cardIds: number[]; itemIds: number
     if (weight >= 3) break;
     if (picked.includes(c)) continue;
     if (c.rarity === "splr" || speciesOf(c) === "hanjou" || speciesOf(c) === "takada") continue;
-    const w = speciesOf(c) === "guzzlord" ? 2 : 1;
+    const w = 1;
     if (weight + w > 3) continue;
     picked.push(c); weight += w;
   }

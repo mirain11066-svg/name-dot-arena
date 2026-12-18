@@ -4008,15 +4008,16 @@ function DeckView({
   }
 
   // The same deployment rules the battle picker enforces:
-  // SPLR and the solo streamers fight alone, アクジキング
-  // counts as two cards.
+  // SPLR and the solo streamers fight alone. アクジキング
+  // counts as one card like everyone else
+  // (nda-guzzlord-one-slot-v1).
   function toggleMonster(id: number) {
     if (!editing) return;
     const speciesOf = (cid: number) =>
       (byId.get(cid)?.appearance as Appearance | undefined)?.species;
     const isSolo = (cid: number) => speciesOf(cid) === "hanjou" || speciesOf(cid) === "takada";
     const isSplr = (cid: number) => byId.get(cid)?.rarity === "splr";
-    const weightOf = (cid: number) => (speciesOf(cid) === "guzzlord" ? 2 : 1);
+    const weightOf = (_cid: number) => 1;
     if (editing.cardIds.includes(id)) {
       setNotice(null);
       setEditing({ ...editing, cardIds: editing.cardIds.filter((x) => x !== id) });
@@ -4031,11 +4032,7 @@ function DeckView({
     const base = editing.cardIds.filter((x) => !isSolo(x) && !isSplr(x));
     const weight = base.reduce((a, x) => a + weightOf(x), 0);
     if (weight + weightOf(id) > 3) {
-      setNotice(
-        speciesOf(id) === "guzzlord"
-          ? "アクジキングはカード2枚分として扱われるため、枠が足りない"
-          : "モンスターは最大3枚まで",
-      );
+      setNotice("モンスターは最大3枚まで");
       return;
     }
     setNotice(null);

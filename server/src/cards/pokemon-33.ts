@@ -945,7 +945,7 @@ export function guzzlordCard(name) {
     skill2Desc: null,
     skill2Element: "dark",
     abilityName: "ビーストブースト",
-    abilityDesc: "このカードはカード2枚分として扱われる。このカードで敵を倒すと、こうげきが1段階アップする",
+    abilityDesc: "このカードで敵を倒すと、こうげきが1段階アップする",
     subElementId: "dragon",
     appearance: {
       species: "guzzlord",
