@@ -1182,6 +1182,12 @@ function SummonView({
   const [name, setName] = useState("");
   const [nameError, setNameError] = useState<string | null>(null);
   const [phase, setPhase] = useState<"idle" | "charge" | "materialize" | "revealed">("idle");
+  // nda-gacha-ticket-hide-during-cinema-v1 (2026-12-18):
+  // ガチャ演出中は下部のチケットを完全に消す。ダイヤルを
+  // 回し切ってから候補確認・生成・排出が終わるまで、名前
+  // 入力チケット自体を描画しない（候補確認の非同期待ちで
+  // 一瞬戻ってくるのも防ぐ）。
+  const [gachaBusy, setGachaBusy] = useState(false);
   const [summoned, setSummoned] = useState<SummonResult | null>(null);
   const [formCard, setFormCard] = useState<Fighter | null>(null);
   const [preview, setPreview] = useState(false);
@@ -1674,6 +1680,7 @@ function SummonView({
 
   async function cancelSummonWait() {
     submitLockRef.current = false;
+    setGachaBusy(false);
     const cardId = summoned?.card.id;
     summonTokenRef.current += 1;
     setArtWaitSec(0);
@@ -1726,6 +1733,7 @@ function SummonView({
     },
     onError: (e) => {
       submitLockRef.current = false;
+      setGachaBusy(false);
       setNameError(
         e instanceof Error && (e.message.includes("チケット") || e.message.includes("エナジー"))
           ? e.message
@@ -1787,6 +1795,7 @@ function SummonView({
       return;
     }
     submitLockRef.current = true;
+    setGachaBusy(true);
     // 高田健志's theme starts with this very press, and only
     // when one of his names is being summoned. Any other name
     // never touches the theme audio at all.
@@ -1809,6 +1818,7 @@ function SummonView({
         const res = await api.summonCandidates({ name: n });
         if (res.candidates.length >= 2) {
           submitLockRef.current = false;
+          setGachaBusy(false);
           setSummonChoices({ name: n, candidates: res.candidates });
           setPhase("idle");
           return;
@@ -1824,6 +1834,7 @@ function SummonView({
   function pickCandidate(candidateName: string) {
     if (submitLockRef.current) return;
     submitLockRef.current = true;
+    setGachaBusy(true);
     playSummonChargeSe();
     setSummonChoices(null);
     setPhase("charge");
@@ -1832,6 +1843,7 @@ function SummonView({
 
   function reset() {
     submitLockRef.current = false;
+    setGachaBusy(false);
     setPhase("idle");
     setPreview(false);
     setShowDetail(false);
@@ -2190,6 +2202,11 @@ function SummonView({
         </div>
       ) : mode === "code" ? (
         <CodeSummonView onDeck={onDeck} />
+      ) : gachaBusy || phase === "charge" || phase === "materialize" || summonChoices ? (
+        // nda-gacha-ticket-hide-during-cinema-v1: 演出中（候補
+        // 選択中も含む）は下部チケットを完全に消す。透明化や
+        // 画面外移動ではなく、要素自体を描画しない。
+        null
       ) : (
         ticketCut ? (
           <>
