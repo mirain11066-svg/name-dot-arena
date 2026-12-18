@@ -1,7 +1,7 @@
 // @ts-nocheck
 // 固定カード追加 (player specs 2026-12-18):
 // サザンドラ / うちはイズナ / 窪谷須亜蓮 / シュバルゴ /
-// ワナイダー / ソウブレイズ / ハラバリー。
+// ワナイダー / ソウブレイズ / ハラバリー / 布団ちゃん。
 // HP・レアリティは仕様通り固定 (HP は generate.ts
 // remapHpForBalance、レアリティは actions.ts
 // strengthRarity にピン)。絵は生成ドット絵
@@ -213,5 +213,30 @@ export function belliboltCard(name: string): GeneratedCard {
     d2: "酸の液体を投げつけて遠距離から相手1体を攻撃する。命中した相手のこうげきを30%の確率で1段階低下させる。使った後は1ターン使えない。",
     ab: ["でんきにかえる", "攻撃を受けた時、こうげきを1段階上昇する。"],
     scene: { bgTop: "#0d2a3a", bgBottom: "#05141c", pattern: "waves", effect: "sparks", effectColor: "#ffe94a" },
+  });
+}
+
+// 布団ちゃん【SR】魔神、ノーン・フェイカー、HP850・
+// こうげき31・すばやさ34。旧カード (species futon、
+// 支配の魔神・HP170) を仕様・絵とも上書き。
+// てめぇじゃできない大ノンデリ: 攻撃命中時30%恐怖
+// (zetsuOnHit)。講釈ハリケーン200遠単ウィンド30%幻、
+// わ、ざと-遠全ノーン相手全体30%興奮CT1
+// (useWazato)。
+export const FUTON2026_NAMES = ["布団ちゃん", "ふとんちゃん", "Futon-chan"];
+export function futon2026Card(name: string): GeneratedCard {
+  return fixed20261218("布団ちゃん", {
+    epithet: "魔神", classId: "hero",
+    elementId: "normal", subElementId: "faker",
+    hp: 850, atk: 31, def: 30, spd: 34,
+    form: "humanoid", species: "futon2026",
+    skin: "#f0c8a0", hair: "#1a1a22", primary: "#9aa0a8",
+    secondary: "#e8e0d0", accent: "#c94f7a",
+    s1: ["講釈ハリケーン", 200, "wind"],
+    d1: "誰も求めていない講釈をまくし立てて遠距離から相手1体を攻撃する。命中した相手に30%の確率で幻を付与する。",
+    s2: ["わ、ざと", 0, "normal"],
+    d2: "わざとらしく相手全員の気を引く。相手全体に30%の確率で興奮を付与する。使った後は1ターン使えない。",
+    ab: ["てめぇじゃできない大ノンデリ", "攻撃が命中した時、30%の確率で相手に恐怖を付与する。"],
+    scene: { bgTop: "#f2e6d0", bgBottom: "#c9b18a", pattern: "waves", effect: "motes", effectColor: "#ffffff" },
   });
 }

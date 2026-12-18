@@ -7,6 +7,7 @@ import jibanyanArt from "../assets/jibanyan-art.webp";
 import whisperArt from "../assets/whisper-art.webp";
 import buchinyanArt from "../assets/buchinyan-art.webp";
 import futonImg from "../assets/futon-sprite.png";
+import futon2026Art from "../assets/futon2026-art.webp";
 import mokouArt from "../assets/mokou-art.webp";
 import hanjouImg from "../assets/hanjou-sprite.png";
 import takadaArt from "../assets/takada-art.webp";
@@ -22,6 +23,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   whisper: { src: whisperArt, objectPosition: "50% 50%" },
   buchinyan: { src: buchinyanArt, objectPosition: "50% 50%" },
   futon: { src: futonImg, objectPosition: "50% 50%" },
+  futon2026: { src: futon2026Art, objectPosition: "50% 50%" },
   mokou: { src: mokouArt, objectPosition: "50% 50%" },
   hanjou: { src: hanjouImg, objectPosition: "50% 50%" },
   takada: { src: takadaArt, objectPosition: "50% 50%" },

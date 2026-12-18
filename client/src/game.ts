@@ -6407,6 +6407,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "spidops" && skillName === "糸を吐く") return 1;
   if (species === "ceruledge" && skillName === "かげうち") return 1;
   if (species === "bellibolt" && skillName === "アシッドボム") return 1;
+  if (species === "futon2026" && skillName === "わ、ざと") return 1;
   if (species === "lugia" && skillName === "ぼうふう") return 3;
   if (species === "kanari" && skillName === "ほうでん") return 1;
   if (species === "luida" && skillName === "酒場の応援") return 2;
@@ -6477,6 +6478,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "spidops" && skillName === "糸を吐く") return "遠";
   if (species === "ceruledge") return "近";
   if (species === "bellibolt") return "遠";
+  if (species === "futon2026") return "遠";
   if (species === "megaaerodactyl" && skillName === "ストーンエッジ") return "近";
   // ユフィ's 忍術 (player spec 2026-12-10) is loosed
   // from afar; ハンゾー's same-named 忍術 stays 近.
@@ -9217,7 +9219,8 @@ export function skillScopeMarkFor(skillName: string, species?: string): "単" | 
   if (species === "izuna" && skillName === "須佐能乎") return "全";
   if (species === "kuboyasu" && skillName === "威圧") return "全";
   if (species === "spidops" && skillName === "糸を吐く") return "全";
-  if (species === "hydreigon" || species === "izuna" || species === "kuboyasu" || species === "escavalier" || species === "spidops" || species === "ceruledge" || species === "bellibolt") return "単";
+  if (species === "futon2026" && skillName === "わ、ざと") return "全";
+  if (species === "hydreigon" || species === "izuna" || species === "kuboyasu" || species === "escavalier" || species === "spidops" || species === "ceruledge" || species === "bellibolt" || species === "futon2026") return "単";
   if ((species === "megapidgeot" || species === "pidgeot" || species === "lugia") && skillName === "ぼうふう") return "全";
   if (species === "luida" && skillName === "酒場の応援") return "全";
   if (species === "fuura" && (skillName === "バギクロス" || skillName === "ピオリム")) return "全";
@@ -9363,6 +9366,7 @@ export const SKILL_RUBY: Record<string, string> = {
   "喧嘩パンチ": "けんかパンチ",
   "威圧": "いあつ",
   "糸を吐く": "いとをはく",
+  "講釈ハリケーン": "こうしゃくハリケーン",
   "氷河時代": "アイス・エイジ",
   // ルイーダ (player spec 2026-12-17): readings as ruby.
   "仲間集め": "なかまあつめ",
