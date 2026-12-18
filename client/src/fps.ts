@@ -39,3 +39,16 @@ export function hpTickIntervalMs(): number {
     ? 50
     : 0;
 }
+
+// 初回スマホ案内 (nda-perf-guide-v1): チュートリアル前に
+// パフォーマンス設定を選んでもらう。一度見たら出さない。
+const GUIDE_KEY = "nda-perf-guide-v1";
+export function shouldShowPerfGuide(): boolean {
+  try {
+    if (window.localStorage.getItem(GUIDE_KEY)) return false;
+  } catch { return false; }
+  return window.matchMedia?.("(max-width: 820px)").matches === true;
+}
+export function markPerfGuideSeen(): void {
+  try { window.localStorage.setItem(GUIDE_KEY, "1"); } catch { /* ignore */ }
+}

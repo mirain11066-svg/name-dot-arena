@@ -21,6 +21,7 @@ import { FriendsView } from "./friends";
 import { MyColleView } from "./mycolle"; // nda-mycolle-v1
 import mycolleEntryArt from "./assets/mycolle-bg-castle.webp"; // nda-mycolle-entry-topright-v1
 import { InstallGuide, shouldShowInstallGuide } from "./install-guide";
+import { getFpsMode, setFpsMode, shouldShowPerfGuide, markPerfGuideSeen, type FpsMode } from "./fps"; // nda-perf-guide-v1
 import {
 TutorialOverlay,
 TutorialWelcome,
@@ -5943,6 +5944,9 @@ export function App() {
   const [tutorialKind, setTutorialKind] = useState<TutorialKind | null>(null);
   const [tutorialRentals, setTutorialRentals] = useState<Card[]>([]);
   const [tutorialWelcome, setTutorialWelcome] = useState(false);
+  // 初回スマホ: チュートリアル前にパフォーマンス案内
+  const [perfGuide, setPerfGuide] = useState(false);
+  const [perfGuideFps, setPerfGuideFps] = useState<FpsMode>(() => getFpsMode());
   const tutorialCheckedRef = useRef(false);
   const startTutorial = (kind: TutorialKind) => {
     if (kind === "summon") {
@@ -6212,7 +6216,10 @@ export function App() {
       markTutorialWelcomed();
       return;
     }
-    setTutorialWelcome(true);
+    // nda-perf-guide-v1: スマホ初回はチュートリアル前に
+    // パフォーマンス設定（FPS3段階）を選んでもらう。
+    if (shouldShowPerfGuide()) setPerfGuide(true);
+    else setTutorialWelcome(true);
   }, [titleState, profile.data, cardsQuery.isSuccess, playerName, playerAvatar, cards.length]);
   // Bottom nav (2026-12-17, Rivals order): 降臨 / ガチャ /
   // ソロプレイ / バトル / カード / ショップ / 共有.
@@ -6631,7 +6638,55 @@ export function App() {
       </nav>
       )}
 
-      {tutorialWelcome && !tutorialKind && (
+      {perfGuide && (
+        <div className="nda-perf-guide-v1 fixed inset-0 z-[95] flex items-center justify-center bg-black/70 p-4"
+          role="dialog" aria-modal="true" aria-label="パフォーマンス設定">
+          <div className="font-dot w-full max-w-md rounded-[26px] border-[3px] border-[#a87b14] px-5 py-5 text-center shadow-[0_6px_0_#6e4f08,0_24px_50px_rgba(74,48,8,0.5)]"
+            style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)" }}>
+            <h2 className="text-[23px] font-black text-[#4a3200]">パフォーマンス設定</h2>
+            <p className="mt-1.5 text-[13.5px] font-bold leading-relaxed text-[#7a5a1e]">
+              スマホの重さに合わせて選んでね。<br />あとで設定から変えられるよ。
+            </p>
+            <div className="mt-4 grid grid-cols-3 gap-2" role="radiogroup" aria-label="FPSを選ぶ">
+              {([
+                { v: 30 as FpsMode, label: "30", sub: "軽い", desc: "重い・熱い時", on: "linear-gradient(180deg,#9fe8b0,#3ecf5a)", edge: "#1e7d32" },
+                { v: 60 as FpsMode, label: "60", sub: "標準", desc: "おすすめ", on: "linear-gradient(180deg,#ffe27a,#e8b81e)", edge: "#a87b14" },
+                { v: 120 as FpsMode, label: "120", sub: "なめらか", desc: "高性能スマホ", on: "linear-gradient(180deg,#a8dcff,#38bdf8)", edge: "#0369a1" },
+              ]).map((o) => {
+                const selected = perfGuideFps === o.v;
+                return (
+                  <button key={o.v} type="button" role="radio" aria-checked={selected}
+                    aria-label={`FPS ${o.label} ${o.sub}${selected ? "（選択中）" : ""}`}
+                    onClick={() => setPerfGuideFps(setFpsMode(o.v))}
+                    className="font-dot min-h-[84px] rounded-2xl px-1 py-2 active:translate-y-[1px]"
+                    style={{
+                      background: selected ? o.on : "linear-gradient(180deg,#fffdf4,#f3e5bd)",
+                      border: `3px solid ${selected ? o.edge : "#c9b078"}`,
+                      boxShadow: selected ? `0 4px 0 ${o.edge}, 0 0 16px ${o.edge}66, inset 0 1px 0 #fff` : "0 2px 0 rgba(110,79,8,0.55), inset 0 1px 0 #fff",
+                      color: selected ? "#1d2c05" : "#7a6a45",
+                    }}>
+                    <span className="block text-[24px] font-black leading-none">{selected ? "● " : ""}{o.label}</span>
+                    <span className="mt-1.5 block text-[13px] font-black leading-none">{o.sub}</span>
+                    <span className="mt-1 block text-[10.5px] font-bold leading-none">{o.desc}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <button type="button"
+              className="font-dot mt-4 min-h-[56px] w-full rounded-full border-[3px] border-[#a87b14] text-[18px] font-black text-[#2a1c00] shadow-[0_4px_0_#6e4f08] active:translate-y-[1px]"
+              style={{ background: "linear-gradient(180deg,#ffe27a,#e8b81e)" }}
+              onClick={() => {
+                markPerfGuideSeen();
+                setPerfGuide(false);
+                setTutorialWelcome(true);
+              }}>
+              これで始める
+            </button>
+          </div>
+        </div>
+      )}
+
+      {tutorialWelcome && !tutorialKind && !perfGuide && (
         <TutorialWelcome
           onStart={(kind) => {
             markTutorialWelcomed();
