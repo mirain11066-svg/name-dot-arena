@@ -31,6 +31,8 @@ import roaringmoonArt from "../assets/roaringmoon2026-art.webp";
 import chili2026Art from "../assets/chili2026-art.webp";
 import furadariArt from "../assets/furadari-art.webp";
 import nanjamoArt from "../assets/nanjamo-art.webp";
+import marshadow2026Art from "../assets/marshadow2026-art.webp";
+import pheromosa2026Art from "../assets/pheromosa2026-art.webp";
 
 export const ART: Record<string, { src: string; objectPosition: string }> = {
   hydreigon: { src: hydreigonArt, objectPosition: "50% 50%" },
@@ -61,4 +63,6 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   chili2026: { src: chili2026Art, objectPosition: "50% 50%" },
   furadari: { src: furadariArt, objectPosition: "50% 50%" },
   nanjamo: { src: nanjamoArt, objectPosition: "50% 50%" },
+  marshadow2026: { src: marshadow2026Art, objectPosition: "50% 50%" },
+  pheromosa2026: { src: pheromosa2026Art, objectPosition: "50% 50%" },
 };

@@ -654,3 +654,50 @@ export function nanjamoCard(name: string): GeneratedCard {
     scene: { bgTop: "#0d2a4a", bgBottom: "#06182e", pattern: "waves", effect: "sparks", effectColor: "#ffe94a" },
   });
 }
+// マーシャドー【SSR】かげすみポケモン、ブレイブ・ホラー、
+// HP980・こうげき44・すばやさ46 (player spec 2026-12-18)。
+// テクニシャン: 威力200以下のわざ与ダメ20%アップ
+// (genericDamageAdjust)。シャドースチール260近単ホラー:
+// 命中相手の能力上昇を解除し自分の能力を同じだけ上昇。
+// インファイト240近単ブレイブCT1: 命中後1ターン被ダメ
+// 20%アップ (ぼうぎょ計算後の倍率)。
+export const MARSHADOW2026_NAMES = ["マーシャドー", "まーしゃどー", "Marshadow"];
+export function marshadow2026Card(name: string): GeneratedCard {
+  return fixed20261218("マーシャドー", {
+    epithet: "かげすみポケモン", classId: "monster",
+    elementId: "brave", subElementId: "horror",
+    hp: 980, atk: 44, def: 36, spd: 46,
+    form: "ghost", species: "marshadow2026",
+    skin: "#37474f", hair: "#66bb6a", primary: "#37474f",
+    secondary: "#263238", accent: "#66bb6a",
+    s1: ["シャドースチール", 260, "horror"],
+    d1: "影の拳で近距離から相手1体を攻撃する。命中した相手の能力上昇を解除し、自分の能力を同じだけ上昇させる。",
+    s2: ["インファイト", 240, "brave"],
+    d2: "捨て身で近距離から相手1体に突っ込む。命中後、1ターンの間被ダメが20%アップする。使った後は1ターン使えない。",
+    ab: ["テクニシャン", "威力200以下のわざの与ダメが20%アップする。"],
+    scene: { bgTop: "#1a237e", bgBottom: "#050818", pattern: "rays", effect: "sparkles", effectColor: "#66bb6a" },
+  });
+}
+// フェローチェ【SSR】うつろポケモン、リーフ・ブレイブ、
+// HP940・こうげき45・すばやさ50 (player spec 2026-12-18)。
+// ビーストブースト: 相手を倒した時すばやさ1段階上昇。
+// とびひざげり270近単ブレイブ: 外れた時自身も最大HP
+// 10%ダメージ。トリプルアクセル80×3近単アイスCT1:
+// 命中時10%凍結。
+export const PHEROMOSA2026_NAMES = ["フェローチェ", "ふぇろーちぇ", "Pheromosa"];
+export function pheromosa2026Card(name: string): GeneratedCard {
+  return fixed20261218("フェローチェ", {
+    epithet: "うつろポケモン", classId: "monster",
+    elementId: "leaf", subElementId: "brave",
+    hp: 940, atk: 45, def: 28, spd: 50,
+    form: "beast", species: "pheromosa2026", back: "wings",
+    skin: "#eceff1", hair: "#f5f5f5", primary: "#f5f5f5",
+    secondary: "#e0e0e0", accent: "#b39ddb",
+    s1: ["とびひざげり", 270, "brave"],
+    d1: "跳び上がって近距離から相手1体に膝蹴りを放つ。外れた時は自身も最大HPの10%のダメージを受ける。",
+    s2: ["トリプルアクセル", 80, "ice"],
+    d2: "氷を纏って近距離から相手1体を3回蹴り上げる。命中した相手に10%の確率で凍結を付与する。使った後は1ターン使えない。",
+    ab: ["ビーストブースト", "相手を倒した時、すばやさが1段階上昇する。"],
+    scene: { bgTop: "#0d3d33", bgBottom: "#051713", pattern: "aurora", effect: "leaves", effectColor: "#5ad2c8" },
+  });
+}
