@@ -27,6 +27,7 @@ type GeneratedCard,
 import { SUMMON_NAME_COLLISIONS } from "./collisions";
 import { KAMEN_RIDER_RARITY } from "./cards/kamen-rider";
 import { SENTAI_RARITY } from "./cards/sentai";
+import { PRECURE_RARITY } from "./cards/precure";
 import { DATA_STATS } from "./data-stats";
 import { CHECK_SUMMARY } from "./check-summary";
 import { onlineActions } from "./online";
@@ -1638,7 +1639,8 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   // though his strength score alone would rank him SSR.
   const species = c.species ?? (c as { appearance?: { species?: string } }).appearance?.species;
   if (species && KAMEN_RIDER_RARITY[species]) return KAMEN_RIDER_RARITY[species] as StrengthRarity;
-  if (species && SENTAI_RARITY[species]) return SENTAI_RARITY[species] as StrengthRarity; // スーパー戦隊100枚 // 仮面ライダー100枚
+  if (species && SENTAI_RARITY[species]) return SENTAI_RARITY[species] as StrengthRarity;
+  if (species && PRECURE_RARITY[species]) return PRECURE_RARITY[species] as StrengthRarity; // プリキュア100枚 // スーパー戦隊100枚 // 仮面ライダー100枚
   if (species === "deidara") return "sr";
   if (species === "sasuke") return "sr";
   if (species === "naruto") return "sr";

@@ -100,11 +100,19 @@ import evioliteArt from "../assets/eviolite-art.webp";
 import focussashArt from "../assets/focussash-art.webp";
 import lizardniteyArt from "../assets/lizardnitey-art.webp";
 import shinkaNoHihouArt from "../assets/shinka-no-hihou-art.webp";
+import itemrainbowjewelArt from "../assets/itemrainbowjewel-art.webp";
+import itemheartperfumeArt from "../assets/itemheartperfume-art.webp";
+import itemlovelypadArt from "../assets/itemlovelypad-art.webp";
+import itemprincessperfumeArt from "../assets/itemprincessperfume-art.webp";
 
 export const ART: Record<string, { src: string; objectPosition: string }> = {
   "いでんしのくさび": { src: dnasplicersArt, objectPosition: "50% 50%" },
   "進化の秘宝": { src: shinkaNoHihouArt, objectPosition: "50% 50%" },
   "進化の秘法": { src: shinkaNoHihouArt, objectPosition: "50% 50%" },
+  "プリキュア・レインボージュエル": { src: itemrainbowjewelArt, objectPosition: "50% 50%" },
+  "ハートキャッチパフューム": { src: itemheartperfumeArt, objectPosition: "50% 50%" },
+  "マジカルラブリーパッド": { src: itemlovelypadArt, objectPosition: "50% 50%" },
+  "プリンセスパフューム": { src: itemprincessperfumeArt, objectPosition: "50% 50%" },
   "リザードナイトX": { src: lizardnitexArt, objectPosition: "50% 50%" },
   "カメックスナイト": { src: blastoisiniteArt, objectPosition: "50% 50%" },
   "フシギバナイト": { src: venusauriteArt, objectPosition: "50% 50%" },

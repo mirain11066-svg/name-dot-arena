@@ -1,6 +1,7 @@
 import { KAMEN_RIDER_EFFECTS } from "./kamen-rider-effects";
 import { SENTAI_EFFECTS } from "./sentai-effects";
-const TABLE_EFFECTS = { ...KAMEN_RIDER_EFFECTS, ...SENTAI_EFFECTS };
+import { PRECURE_EFFECTS } from "./precure-effects";
+const TABLE_EFFECTS = { ...KAMEN_RIDER_EFFECTS, ...SENTAI_EFFECTS, ...PRECURE_EFFECTS };
 
 // 表記統一 (2026-12-14): stored cards may still carry the
 // old wording; normalize at display / detection time.
@@ -10466,6 +10467,33 @@ export function decodeCardCode(text: string): Fighter | null {
   }
 }
 
+
+// プリキュア変身フォーム (2026-12-19): 変身アビリティ
+// (HP50%以下) と変身アイテムでこの姿になる。HPは変身前
+// の残りを引き継ぎ、こうげき/すばやさが1段階ずつ上がる
+// (battle.tsx precureTransformCheck / applyItemEffect)。
+export const PRECURE_TRANSFORM_FORMS: Record<string, any> = {
+  pcblack: { name: "スーパーキュアブラック", epithet: "虹の力の戦士", species: "pcsuperblack", hp: 1100, atk: 48, spd: 44,
+    s1: ["レインボーストーム", 290, "lovely", "虹の光の嵐を敵1体に遠距離から放つ。"], s2: ["マーブルスクリュー・マックス", 150, "light", "虹色の光を敵全体に放つ。30%の確率で相手を幻状態にする。使った後は2ターン使えない。"] },
+  pcwhite: { name: "スーパーキュアホワイト", epithet: "虹の力の戦士", species: "pcsuperwhite", hp: 1100, atk: 47, spd: 45,
+    s1: ["レインボーストーム", 290, "lovely", "虹の光の嵐を敵1体に遠距離から放つ。"], s2: ["マーブルスクリュー・マックス", 150, "light", "虹色の光を敵全体に放つ。30%の確率で相手を幻状態にする。使った後は2ターン使えない。"] },
+  pcblossom: { name: "キュアブロッサム・スーパーシルエット", epithet: "大地に咲く一輪の花", species: "pcsuperblossom", hp: 1100, atk: 48, spd: 43,
+    s1: ["ブロッサムシャワー・フォルテ", 290, "lovely", "花びらの光を敵1体に遠距離から放つ。"], s2: ["ハートキャッチ・オーケストラ", 150, "light", "心の花の光を敵全体に放つ。30%の確率で相手を幻状態にする。使った後は2ターン使えない。"] },
+  pcheart: { name: "キュアハート・パルテノンモード", epithet: "愛の女神", species: "pcparthenonheart", hp: 1100, atk: 48, spd: 44,
+    s1: ["マイスイートハート", 290, "lovely", "愛の光を敵1体に遠距離から放つ。"], s2: ["ラブリーフォースアロー", 150, "light", "愛の矢を敵全体に放つ。30%の確率で相手を魅了状態にする。使った後は2ターン使えない。"] },
+  pcflora: { name: "キュアフローラ・グランプリンセス", epithet: "花のプリンセス", species: "pcgrandflora", hp: 1100, atk: 48, spd: 44,
+    s1: ["フローラル・トルビヨン", 290, "leaf", "花の竜巻を敵1体に遠距離から放つ。"], s2: ["グランプリンセス・セレブレーション", 150, "light", "花と光の祝福を敵全体に放つ。30%の確率で相手を幻状態にする。使った後は2ターン使えない。"] },
+};
+export function precureTransformForm(f: Fighter): Fighter | null {
+  const form = PRECURE_TRANSFORM_FORMS[(f.appearance as any).species];
+  if (!form) return null;
+  return { ...f, name: form.name, epithet: form.epithet, hp: form.hp, atk: form.atk, spd: form.spd,
+    skill1Name: form.s1[0], skill1Power: form.s1[1], skill1Element: form.s1[2], skill1Desc: form.s1[3],
+    skill2Name: form.s2[0], skill2Power: form.s2[1], skill2Element: form.s2[2], skill2Desc: form.s2[3],
+    abilityName: "変身パワー", abilityDesc: "変身中、与えるダメージが20%アップする。",
+    appearance: { ...f.appearance, species: form.species } };
+}
+
 // ---- Ability fusion forms (preview) ---------------------------------------
 // Cards whose ability fuses them with a partner into a different
 // card: ゲッコウガ's きずなへんげ fuses with サトシ into
@@ -11970,7 +11998,11 @@ export type ItemEffectKind =
   | "dna"
   | "focusSash"
   | "gimmickSeal"
-  | "daiKinoko";
+  | "daiKinoko"
+  | "precureRainbow"
+  | "precurePerfume"
+  | "precurePad"
+  | "precurePrincess";
 
 export interface ItemEffectDef {
   kind: ItemEffectKind;
@@ -12812,6 +12844,14 @@ export const SHINKA_NO_HIHOU: ItemEffectDef = {
   cpuEpithet: "進化を促す秘宝",
 };
 
+
+// プリキュア変身アイテム (2026-12-19): 対応するプリキュアに
+// 使うと変身フォームになる。HPは変身前の残りを引き継ぐ。
+export const PRECURE_RAINBOW: ItemEffectDef = { kind: "precureRainbow", label: "変身", desc: "キュアブラックに使うとスーパーキュアブラック、キュアホワイトに使うとスーパーキュアホワイトに変身する。HPは変身前の残りを引き継ぐ。", cpuName: "プリキュア・レインボージュエル", cpuEpithet: "虹の宝石" };
+export const PRECURE_PERFUME: ItemEffectDef = { kind: "precurePerfume", label: "変身", desc: "キュアブロッサムに使うとスーパーシルエットに変身する。HPは変身前の残りを引き継ぐ。", cpuName: "ハートキャッチパフューム", cpuEpithet: "心の香水" };
+export const PRECURE_PAD: ItemEffectDef = { kind: "precurePad", label: "変身", desc: "キュアハートに使うとパルテノンモードに変身する。HPは変身前の残りを引き継ぐ。", cpuName: "マジカルラブリーパッド", cpuEpithet: "愛のパッド" };
+export const PRECURE_PRINCESS: ItemEffectDef = { kind: "precurePrincess", label: "変身", desc: "キュアフローラに使うとグランプリンセスに変身する。HPは変身前の残りを引き継ぐ。", cpuName: "プリンセスパフューム", cpuEpithet: "姫の香水" };
+
 // Pokémon that can still evolve (mega evolution does not
 // count): the only legal targets for しんかのきせき.
 export const EVIOLITE_SPECIES: ReadonlySet<string> = new Set(
@@ -12932,6 +12972,10 @@ export function itemEffectFor(cardName: string): ItemEffectDef {
   if (cardName.includes("レジェンドプレート")) return LEGEND_PLATE;
   if (cardName.includes("いでんしのくさび")) return DNA_SPLICERS;
   if (cardName.includes("進化の秘宝") || cardName.includes("進化の秘法")) return SHINKA_NO_HIHOU;
+  if (cardName.includes("レインボージュエル")) return PRECURE_RAINBOW;
+  if (cardName.includes("ハートキャッチパフューム")) return PRECURE_PERFUME;
+  if (cardName.includes("マジカルラブリーパッド")) return PRECURE_PAD;
+  if (cardName.includes("プリンセスパフューム")) return PRECURE_PRINCESS;
   if (cardName.includes("しんかのきせき")) return EVIOLITE;
   if (cardName.includes("きあいのタスキ")) return FOCUS_SASH;
   let h = 2166136261 >>> 0;
