@@ -13271,3 +13271,15 @@ html[data-nda-fps="30"] .nda-ticket-slot { animation-duration: 1.2s !important; 
 @media (prefers-reduced-motion: reduce) {
   .nda-ticket-insert, .nda-ticket-slot { animation-duration: .16s !important; }
 }
+
+/* nda-topbar-title-frame-v4 (2026-12-19): スマホ上部の称号枠が
+   小さい正方形になっていた真因は、スマホ用
+   .topbar-plate img { max-width:40px } が称号枠絵にも効き、
+   横長(4:1)の枠絵が40px幅に潰れていたこと。文字は問題なし。
+   称号枠絵だけ上限を外し、枠いっぱいに横長で表示する。 */
+.topbar-player .nda-title-badge > img {
+  max-width: none !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: fill !important;
+}
