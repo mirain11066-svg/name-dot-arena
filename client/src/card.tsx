@@ -1478,7 +1478,7 @@ export function CardView({
   const isScrafty = (baseFighter.appearance as Appearance).species === "scrafty";
   const isEelektross = (baseFighter.appearance as Appearance).species === "eelektross";
   const isChandelure = (baseFighter.appearance as Appearance).species === "chandelure";
-  const isGolurk = (baseFighter.appearance as Appearance).species === "golurk";
+  const isGolurk = ["golurk", "golurk2026"].includes((baseFighter.appearance as Appearance).species);
   const isChesnaught = (baseFighter.appearance as Appearance).species === "chesnaught";
   const isDelphox = (baseFighter.appearance as Appearance).species === "delphox";
   const isGreninja = (baseFighter.appearance as Appearance).species === "greninja";
