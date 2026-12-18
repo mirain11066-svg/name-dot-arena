@@ -12739,3 +12739,95 @@ select[aria-label="ページを選ぶ"] {
     animation: none !important;
   }
 }
+
+/* nda-skill-btn-fit-v1 (2026-12-19): わざボタンの右見切れ修正。
+   2段目=近遠単全+属性、3段目=CTn+ロックオン効くバッジに分離
+   (battle.tsx skillBtnInner)。バッジはボタン内で折り返し可、
+   わざ名/威力/近遠単全は隠さない。PC/スマホ共通。末尾固定。 */
+.nda-skill-row2-v1,
+.nda-skill-row3-v1 { min-width: 0; }
+.nda-skill-row3-v1 .nda-ct-badge-v1 {
+  margin-left: 0 !important;
+  flex: none;
+}
+.nda-skill-row3-v1 .nda-lockon-efficacy-v1 {
+  flex: none;
+  max-width: 100%;
+}
+.skill-wrap .battle-skill-btn { overflow: hidden; }
+
+/* nda-sp-battle-lite-v3 (2026-12-19): スマホバトル軽量化。
+   既存 sp-light v1/v2 (filter/backdrop 全切り) の上に、バトル
+   画面だけ常時アニメと大きな影を静止・削減する。PCは不変。
+   選択/ロックオン照準/CT/HP/カットインの順序と表示自体は
+   残し、動きは transform/opacity の単発演出だけにする。 */
+@media (pointer: coarse), (max-width: 900px) {
+  /* 背景の浮遊ドット格子と回転魔法陣は静止でなく消す
+     (mask+conic+大きな影の全画面レイヤーが常時描画される) */
+  .battle-arena .nda-arena-dots-v1,
+  .battle-arena .arena-circle { display: none !important; }
+  .battle-arena .nda-arena-line-v1 { box-shadow: none !important; }
+  /* カード上下動は静止。攻撃ランジ (attack-lunge) は残す */
+  .battle-arena .battle-card-bob:not(.attack-lunge) { animation: none !important; }
+  /* ロックオン照準は表示したまま静止 (回転+脈動を止める) */
+  .battle-arena .aim-reticle,
+  .battle-arena .aim-reticle g { animation: none !important; }
+  /* 狙い矢印は表示したまま静止、選択可能グローは静的な金の内枠に */
+  .battle-arena .aim-arrow-dash { animation: none !important; }
+  .battle-arena .pickable-glow {
+    animation: none !important;
+    box-shadow: inset 0 0 0 2px rgba(255, 215, 106, .95) !important;
+  }
+  /* アビリティ星・アイテムチャンスの常時脈動を静止 */
+  .battle-arena .ability-star { animation: none !important; }
+  .battle-arena .nda-item-chance {
+    animation: none !important;
+    box-shadow: 0 0 0 2px rgba(255, 226, 122, .95) !important;
+  }
+  /* ホロキラはバトル中 mix-blend を外して静止のまま薄く
+     (screen 合成レイヤーをカード枚数分作らせない) */
+  .battle-arena .nda-kira {
+    mix-blend-mode: normal !important;
+    opacity: calc(var(--kira-o, 0) * .55) !important;
+  }
+  .battle-arena .nda-kira::before,
+  .battle-arena .nda-kira::after { animation: none !important; }
+  /* 大きなぼかし影を小さな落とし影に。HPバーの枠絵の
+     drop-shadow も切る (filter は v2 で全切り済みだが
+     末尾追加分への明示) */
+  .battle-arena .command-deck,
+  .battle-arena .battle-skill-btn,
+  .battle-arena .pass-btn,
+  .battle-arena .item-btn {
+    box-shadow: 0 2px 0 rgba(0, 0, 0, .45) !important;
+  }
+  .battle-arena .hp-block [role="progressbar"],
+  .battle-arena .hp-block-compact [role="progressbar"] {
+    box-shadow: inset 0 2px 5px rgba(0,0,0,.95) !important;
+  }
+  .battle-arena .hp-block [role="progressbar"]::after,
+  .battle-arena .hp-block-compact [role="progressbar"]::after {
+    filter: none !important;
+  }
+  /* カットイン: 速度線と火花だけ消し、帯/パネル/順序は維持。
+     攻撃ズームのフィルタも 900px まで切る */
+  .diag-cutin-speedline,
+  .ability-cutin-spark { display: none !important; }
+  .attack-zoom-card { filter: none !important; }
+  .diag-cutin-panel,
+  .attack-zoom-band { box-shadow: 0 4px 10px rgba(0,0,0,.5) !important; }
+  /* 勝利紙吹雪は1回だけ落として止める (無限落下をやめる) */
+  .nda-win-confetti-v1 {
+    animation-iteration-count: 1 !important;
+    animation-fill-mode: forwards !important;
+  }
+  /* バトル内の遷移は transform/opacity 中心に
+     (HPバーの幅遷移だけは除く) */
+  .battle-arena .fighter-card-box,
+  .battle-arena .battle-skill-btn,
+  .battle-arena .pass-btn,
+  .battle-arena .item-btn,
+  .battle-arena .ability-star-btn {
+    transition-property: transform, opacity !important;
+  }
+}

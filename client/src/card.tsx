@@ -292,7 +292,7 @@ export function CooldownBadge({ skillName, species }: { skillName: string; speci
   if (!ct) return null;
   return (
     <span
-      className="font-round"
+      className="nda-ct-badge-v1 font-round"
       style={{
         display: "inline-flex",
         alignItems: "center",
