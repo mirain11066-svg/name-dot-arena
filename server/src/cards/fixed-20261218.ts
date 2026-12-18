@@ -1023,3 +1023,28 @@ export function dhoulmagus2026Card(name: string): GeneratedCard {
     scene: { bgTop: "#2a1a4a", bgBottom: "#0d0820", pattern: "vortex", effect: "motes", effectColor: "#9a6aff" },
   });
 }
+
+// 魔犬レオパルド【SSR】魔犬、ダークネス・ウィンド、
+// HP990・こうげき44・すばやさ42 (player spec
+// 2026-12-18)。高く飛びあがる: 被ダメ20%軽減
+// (rikyuDamageMult)＋攻撃を受けた時30%で相手に
+// すくみ。つうこん270近単ブレイブ30%クリティカル
+// (calcDamage)、翼刃の豪雨140遠全ウィンド30%恐怖
+// CT2。
+export const LEOPARDO2026_NAMES = ["魔犬レオパルド", "まけんレオパルド", "レオパルド", "れおぱるど", "Leopardo"];
+export function leopardo2026Card(name: string): GeneratedCard {
+  return fixed20261218("魔犬レオパルド（まけんレオパルド）", {
+    epithet: "魔犬", classId: "monster",
+    elementId: "dark", subElementId: "wind",
+    hp: 990, atk: 44, def: 34, spd: 42,
+    form: "beast", species: "leopardo", back: "wings",
+    skin: "#3a6ac8", hair: "#3a2a22", primary: "#4a3428",
+    secondary: "#a83a22", accent: "#f4a92f",
+    s1: ["つうこん", 270, "brave"],
+    d1: "痛恨の一撃を近距離から相手1体に叩き込む。30%の確率でクリティカルになる。",
+    s2: ["翼刃の豪雨（よくじんのごうう）", 140, "wind"],
+    d2: "翼の刃を雨のように降らせて遠距離から相手全員を攻撃する。命中した相手に30%の確率で恐怖を付与する。使った後は2ターン使えない。",
+    ab: ["高く飛びあがる（たかくとびあがる）", "バトル開始時、被ダメを20%軽減する状態になる。攻撃を受けた時、30%の確率で相手にすくみを付与する。"],
+    scene: { bgTop: "#2a1a5a", bgBottom: "#0d0820", pattern: "rays", effect: "motes", effectColor: "#7a9aff" },
+  });
+}

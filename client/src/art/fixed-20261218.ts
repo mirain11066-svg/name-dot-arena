@@ -51,6 +51,7 @@ import lucci2026Art from "../assets/lucci2026-art.webp";
 import lucciAwakenedArt from "../assets/lucci-awakened-art.webp";
 import dhoulmagus2026Art from "../assets/dhoulmagus2026-art.webp";
 import dhoulmagusBirdArt from "../assets/dhoulmagus-bird-art.webp";
+import leopardo2026Art from "../assets/leopardo2026-art.webp";
 
 export const ART: Record<string, { src: string; objectPosition: string }> = {
   hydreigon: { src: hydreigonArt, objectPosition: "50% 50%" },
@@ -101,4 +102,5 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   "lucci-awakened": { src: lucciAwakenedArt, objectPosition: "50% 50%" },
   dhoulmagus: { src: dhoulmagus2026Art, objectPosition: "50% 50%" },
   "dhoulmagus-bird": { src: dhoulmagusBirdArt, objectPosition: "50% 50%" },
+  leopardo: { src: leopardo2026Art, objectPosition: "50% 50%" },
 };

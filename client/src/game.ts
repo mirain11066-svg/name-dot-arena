@@ -6451,6 +6451,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "lucci-awakened" && skillName === "手銃・斑（シュガン・マダラ）") return 2;
   if (species === "dhoulmagus" && skillName === "まばゆい光（まばゆいひかり）") return 2;
   if (species === "dhoulmagus-bird" && skillName === "闇のブレス（やみのブレス）") return 2;
+  if (species === "leopardo" && skillName === "翼刃の豪雨（よくじんのごうう）") return 2;
   if (species === "biscuit2026" && skillName === "パンチ") return 1;
   if (species === "biscuit-true" && skillName === "大地砕き（だいちくだき）") return 2;
   if (species === "morau" && skillName === "スモーキージャイル") return 2;
@@ -6578,6 +6579,8 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "dhoulmagus") return "遠";
   if (species === "dhoulmagus-bird" && skillName === "闇の爪（やみのつめ）") return "近";
   if (species === "dhoulmagus-bird" && skillName === "闇のブレス（やみのブレス）") return "遠";
+  if (species === "leopardo" && skillName === "つうこん") return "近";
+  if (species === "leopardo" && skillName === "翼刃の豪雨（よくじんのごうう）") return "遠";
   if (species === "biscuit2026" || species === "biscuit-true") return "近";
   if (species === "morau" && skillName === "煙の兵隊（けむりのへいたい）") return "近";
   if (species === "morau" && skillName === "スモーキージャイル") return "遠";
@@ -9343,6 +9346,8 @@ export function skillScopeMarkFor(skillName: string, species?: string): "単" | 
   if (species === "lucci-awakened" && skillName === "手銃・斑（シュガン・マダラ）") return "全";
   if (species === "dhoulmagus" && skillName === "まばゆい光（まばゆいひかり）") return "全";
   if (species === "dhoulmagus-bird" && skillName === "闇のブレス（やみのブレス）") return "全";
+  if (species === "leopardo" && skillName === "翼刃の豪雨（よくじんのごうう）") return "全";
+  if (species === "leopardo") return "単";
   if (species === "lucci" || species === "lucci-awakened" || species === "dhoulmagus" || species === "dhoulmagus-bird") return "単";
   if (species === "jahagaros" || species === "retis") return "単";
   if (species === "feitan" || species === "feitan-rising" || species === "knov") return "単";
