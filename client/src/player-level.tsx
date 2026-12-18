@@ -61,16 +61,23 @@ export function TitleBadge({
   titleId,
   level,
   width = 168,
+  fit = false,
 }: {
   titleId: string | null | undefined;
   level?: number | null;
   width?: number;
+  /** 称号名の長さに枠の長さを合わせる（スマホ上部用）。
+      width は上限。短い称号で枠だけ長くならず、長い称号は
+      文字を縮めて枠内に収める。 */
+  fit?: boolean;
 }) {
   const title = titleViewById(titleId);
+  const len = [...title.name].length;
+  const actualWidth = fit ? Math.min(width, Math.max(72, len * 13 + 30)) : width;
   return (
     <span
       className="nda-title-badge relative inline-block shrink-0 align-middle"
-      style={{ width, aspectRatio: "4 / 1" }}
+      style={{ width: actualWidth, maxWidth: "100%", aspectRatio: "4 / 1" }}
       role="img"
       aria-label={level != null ? `Lv${level} 称号 ${title.name}` : `称号 ${title.name}`}
     >
@@ -82,9 +89,12 @@ export function TitleBadge({
         className="absolute inset-0 h-full w-full object-fill"
       />
       <span
-        className="font-dot absolute inset-0 flex items-center justify-center px-[16%] text-center font-bold leading-none text-[#4a3200]"
+        className="font-dot absolute inset-0 flex items-center justify-center px-[14%] text-center font-bold leading-none text-[#4a3200]"
         style={{
-          fontSize: Math.max(9, Math.min(17, width / 11)),
+          whiteSpace: "nowrap",
+          fontSize: fit
+            ? Math.max(7.5, Math.min(12, (actualWidth * 0.68) / len))
+            : Math.max(9, Math.min(17, Math.min(width / 11, (width * 0.7) / len))),
           textShadow: "0 1px 0 #fff6dd, 0 0 6px rgba(255,246,221,0.9)",
         }}
       >

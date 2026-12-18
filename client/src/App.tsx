@@ -6417,7 +6417,7 @@ export function App() {
               </span>
               {playerName && profile.data && (
                 <span className="mt-0.5 block">
-                  <TitleBadge titleId={profile.data.titleId} width={118} />
+                  <TitleBadge titleId={profile.data.titleId} width={132} fit />
                 </span>
               )}
             </span>

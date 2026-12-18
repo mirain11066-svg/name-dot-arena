@@ -13094,7 +13094,6 @@ html[data-nda-fps="30"] .battle-arena .nda-item-chance-band {
   .topbar-player { flex: 1.45 1 0 !important; min-width: 0 !important; }
   .topbar-player > img { width: 24px !important; height: 34px !important; }
   .topbar-player-name { font-size: 12px !important; }
-  .topbar-player .nda-title-badge { width: 88px !important; max-width: 100% !important; }
   .topbar-cp { flex: .95 1 0 !important; }
   .topbar-cp .topbar-coin-art { width: 24px !important; height: 24px !important; }
   .topbar-cp span { font-size: 13.5px !important; }
@@ -13144,8 +13143,6 @@ html[data-nda-fps="30"] .gacha-2tier--tap-shake {
   .nda-collection-page-count { font-size: 14px !important; padding-inline: 8px; }
   .nda-collection-total { font-size: 12.5px !important; padding-inline: 7px; }
   .topbar-player { flex: 1.62 1 0 !important; }
-  .topbar-player .nda-title-badge { width: 104px !important; }
-  .topbar-player .nda-title-badge > span { font-size: 10.5px !important; padding-inline: 13% !important; white-space: nowrap; }
   .topbar-cp { flex: .78 1 0 !important; padding-inline: 4px !important; }
   .topbar-orb { width: 38px !important; height: 38px !important; }
   .topbar-ticket { flex: 1.18 1 0 !important; gap: 3px !important; padding-inline: 4px !important; }
@@ -13237,4 +13234,17 @@ html[data-nda-fps="30"] .nda-ticket-vortex,
 html[data-nda-fps="30"] .nda-ticket-slot-flash { animation-duration: 1.45s !important; }
 @media (prefers-reduced-motion: reduce) {
   .nda-ticket-suck2, .nda-ticket-vortex, .nda-ticket-slot-flash { animation-duration: .16s !important; }
+}
+
+/* nda-topbar-title-fit-v3 (2026-12-19): スマホ上部の称号枠の
+   長さを称号名に合わせる。固定104pxだと短い称号で枠だけ
+   長く、長い称号で文字が枠からはみ出していた。枠幅は
+   TitleBadge(fit)が文字数で決め、ここではプレート内に
+   収める上限と、プレイヤープレートの取り分だけ調整。 */
+@media (max-width: 767px) {
+  .topbar-player { flex: 1.9 1 0 !important; }
+  .topbar-player .nda-title-badge { max-width: 100% !important; display: block; }
+  .topbar-player .nda-title-badge > span { padding-inline: 14% !important; white-space: nowrap; }
+  .topbar-cp { flex: .72 1 0 !important; }
+  .topbar-ticket { flex: 1.08 1 0 !important; }
 }
