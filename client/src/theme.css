@@ -11739,3 +11739,14 @@ rp { display: none; }
 @media (prefers-reduced-motion: reduce) {
   :where(a[href]) { transition: none; }
 }
+
+/* nda-polish-list-marker-gold-v1 (2026-12-18): リスト(ul/ol)の
+   点・番号がブラウザ既定の黒のまま羊皮紙＋金の画面で浮いて
+   いたので、金色に統一する。番号は少し太くして読みやすく。
+   レイアウト寸法は変えない。末尾固定。 */
+:where(ul, ol) > li::marker {
+  color: #b8860b;
+}
+:where(ol) > li::marker {
+  font-weight: 700;
+}
