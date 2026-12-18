@@ -12,6 +12,10 @@
 // マイプロフィールから公開設定（非公開/フレンド/みんな）。
 // 「みんなのマイコレ」で公開・フレンドのものを閲覧し、
 // いいね・コメント・保存ができる。
+// 未入手の宝箱背景は絵も名前も出さない (nda-mycolle-bg-lock-v1):
+// 背景一覧・プレビュー・みんなのマイコレとも「？？？／宝箱で入手」
+// のロック表示だけにし、絵ファイルも読み込まない。入手済みと
+// デフォルト10種だけ表示・選択できる。宝箱入手時の開示は維持。
 
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -57,10 +61,18 @@ export const MYCOLLE_BGS: { id: string; name: string; src: string; chest?: boole
   { id: "moonforest", name: "月夜の森", src: bgMoonforest, chest: true },
   { id: "space", name: "宇宙", src: bgSpace, chest: true },
 ];
-const bgSrc = (id: string) =>
-  MYCOLLE_BGS.find((b) => b.id === id)?.src ?? bgCastle;
-const bgName = (id: string) =>
-  MYCOLLE_BGS.find((b) => b.id === id)?.name ?? id;
+// nda-mycolle-bg-lock-v1: 宝箱背景は入手済みのときだけ絵・名前を
+// 出す。未入手（サーバーが伏せた "locked" 含む）は絵ファイルへ
+// 一切触れず、名前も返さない。デフォルト10種は常時表示可。
+const bgEntry = (id: string) => MYCOLLE_BGS.find((b) => b.id === id);
+const bgVisible = (id: string, unlockedBgs?: string[]) => {
+  const bg = bgEntry(id);
+  return !!bg && (!bg.chest || (unlockedBgs?.includes(bg.id) ?? false));
+};
+const bgSrc = (id: string, unlockedBgs?: string[]) =>
+  bgVisible(id, unlockedBgs) ? bgEntry(id)!.src : null;
+const bgName = (id: string, unlockedBgs?: string[]) =>
+  bgVisible(id, unlockedBgs) ? bgEntry(id)!.name : "？？？";
 
 type Visibility = "private" | "friend" | "public";
 const VIS_LABEL: Record<Visibility, string> = {
@@ -106,10 +118,16 @@ const rivetStyle = {
 function ColleBoard({
   colle,
   onCard,
+  unlockedBgs,
 }: {
   colle: Colle;
   onCard?: (id: number) => void;
+  // 見る側の入手済み背景。未入手の宝箱背景はロック表示にする
+  // (nda-mycolle-bg-lock-v1)。未取得の間も伏せる側に倒す。
+  unlockedBgs?: string[];
 }) {
+  const shownBgSrc = bgSrc(colle.bgId, unlockedBgs);
+  const bgLocked = shownBgSrc === null;
   return (
     <div>
       <div
@@ -145,20 +163,29 @@ function ColleBoard({
             {colle.cards.length} / 90枚
           </span>
           <span className="font-dot hidden shrink-0 rounded-full bg-white/75 px-2 py-0.5 text-[11px] font-bold text-[#5a3d05] min-[420px]:block">
-            {bgName(colle.bgId)}
+            {bgName(colle.bgId, unlockedBgs)}
           </span>
         </div>
-        {/* 展示マット: 選んだ背景の上にスリーブ入り3列 */}
+        {/* 展示マット: 選んだ背景の上にスリーブ入り3列。
+            未入手の宝箱背景は絵を読まずロック模様だけ
+            (nda-mycolle-bg-lock-v1)。 */}
         <div
-          className="rounded-xl p-2"
+          className="relative rounded-xl p-2"
           style={{
-            backgroundImage: `linear-gradient(180deg,rgba(255,255,255,0.20),rgba(255,255,255,0) 42%,rgba(20,12,2,0.26)), url(${bgSrc(colle.bgId)})`,
-            backgroundSize: "cover",
+            backgroundImage: bgLocked
+              ? "repeating-linear-gradient(45deg,rgba(255,233,168,0.10) 0 14px,rgba(0,0,0,0.10) 14px 28px), linear-gradient(160deg,#4a4266 0%,#2e2a45 58%,#1d1a30 100%)"
+              : `linear-gradient(180deg,rgba(255,255,255,0.20),rgba(255,255,255,0) 42%,rgba(20,12,2,0.26)), url(${shownBgSrc})`,
+            backgroundSize: bgLocked ? "auto" : "cover",
             backgroundPosition: "center",
             border: "2px solid rgba(255,232,170,0.75)",
             boxShadow: "inset 0 3px 14px rgba(0,0,0,0.38), inset 0 0 0 1px rgba(90,60,8,0.5)",
           }}
         >
+          {bgLocked && (
+            <span className="font-dot pointer-events-none absolute right-2 top-2 z-10 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-black text-[#ffe9a8]">
+              ？？？・宝箱で入手
+            </span>
+          )}
           {colle.cards.length === 0 ? (
             <div>
               <div className="grid grid-cols-3 gap-[7px]" aria-hidden>
@@ -441,7 +468,7 @@ export function MyColleView({
           <div className="space-y-5">
             {(data?.mine ?? []).map((colle) => (
               <section key={colle.id} aria-label={colle.name}>
-                <ColleBoard colle={colle} onCard={onOpenCard} />
+                <ColleBoard colle={colle} onCard={onOpenCard} unlockedBgs={data?.unlockedBgs} />
                 <div className="mt-2 flex flex-wrap items-center gap-1.5 rounded-[20px] p-2" style={panelStyle}>
                   <span className="font-dot rounded-full bg-black/45 px-2.5 py-1 text-[11.5px] font-bold text-[#ffe9a8]">
                     {VIS_LABEL[colle.visibility]}
@@ -497,7 +524,7 @@ export function MyColleView({
                       {VIS_LABEL[colle.visibility]}
                     </span>
                   </div>
-                  <ColleBoard colle={colle} />
+                  <ColleBoard colle={colle} unlockedBgs={data?.unlockedBgs} />
                   <SocialBar colle={colle} />
                 </section>
               );
@@ -530,7 +557,12 @@ function MyColleEditor({
   onSaved: () => void;
 }) {
   const [name, setName] = useState(colle?.name ?? "マイコレ");
-  const [bgId, setBgId] = useState(colle?.bgId ?? "castle");
+  // 未入手背景が設定済みの既存マイコレは、編集を開いた時点で
+  // デフォルト背景へ戻す (nda-mycolle-bg-lock-v1)。保存すれば
+  // そのままデフォルトで確定する。
+  const [bgId, setBgId] = useState(() =>
+    colle && bgVisible(colle.bgId, unlockedBgs) ? colle.bgId : "castle",
+  );
   const [visibility, setVisibility] = useState<Visibility>(colle?.visibility ?? defaultVisibility);
   const [picked, setPicked] = useState<number[]>(() => colle?.cards.map((c) => c.id) ?? []);
   const [query, setQuery] = useState("");
@@ -599,20 +631,32 @@ function MyColleEditor({
       <p className="font-dot mt-3 text-[12.5px] font-black text-[#5a3d05]">背景</p>
       <div className="mt-1.5 grid grid-cols-4 gap-1.5 sm:grid-cols-8">
         {MYCOLLE_BGS.map((bg) => {
-          const unlocked = unlockedBgs.includes(bg.id);
-          const on = bgId === bg.id;
+          // デフォルト10種は常時可。宝箱6種は入手済みだけ絵・名前を
+          // 出し、未入手は絵を読まずロック表示のみ
+          // (nda-mycolle-bg-lock-v1)。
+          const unlocked = !bg.chest || unlockedBgs.includes(bg.id);
+          const on = unlocked && bgId === bg.id;
           return (
             <button key={bg.id} type="button" disabled={!unlocked} aria-pressed={on}
-              aria-label={unlocked ? `背景 ${bg.name}` : `背景 ${bg.name}（宝箱で入手）`}
+              aria-label={unlocked ? `背景 ${bg.name}` : "未入手の背景（宝箱で入手）"}
               onClick={() => setBgId(bg.id)}
-              className="relative overflow-hidden rounded-xl disabled:opacity-45"
+              className="relative overflow-hidden rounded-xl"
               style={{
                 border: on ? "3px solid #f4c92f" : "2px solid #b98d2f",
                 boxShadow: on ? "0 0 12px rgba(244,201,47,0.9)" : undefined,
+                background: unlocked
+                  ? undefined
+                  : "repeating-linear-gradient(45deg,rgba(255,233,168,0.12) 0 10px,rgba(0,0,0,0.12) 10px 20px), linear-gradient(160deg,#4a4266,#241f3d)",
               }}>
-              <img src={bg.src} alt="" className="block aspect-[8/5] w-full object-cover" draggable={false} />
+              {unlocked ? (
+                <img src={bg.src} alt="" className="block aspect-[8/5] w-full object-cover" draggable={false} />
+              ) : (
+                <span aria-hidden className="font-dot flex aspect-[8/5] w-full items-center justify-center text-[17px] font-black tracking-[0.18em] text-[#ffe9a8]">
+                  ？？？
+                </span>
+              )}
               <span className="font-dot absolute inset-x-0 bottom-0 bg-black/55 px-0.5 py-px text-center text-[9.5px] font-bold leading-tight text-white">
-                {unlocked ? bg.name : "宝箱"}
+                {unlocked ? bg.name : "宝箱で入手"}
               </span>
             </button>
           );
@@ -632,7 +676,7 @@ function MyColleEditor({
       </div>
 
       <div className="mt-3">
-        <ColleBoard colle={preview} />
+        <ColleBoard colle={preview} unlockedBgs={unlockedBgs} />
       </div>
 
       <div className="mt-3 flex items-center gap-2">

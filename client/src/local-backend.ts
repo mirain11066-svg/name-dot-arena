@@ -330,12 +330,17 @@ function myColleLocalUnlocked(s: Store): string[] {
 function myColleLocalState() {
   const s = db();
   const m = myColleLocal(s);
+  // nda-mycolle-bg-lock-v1: 未入手の宝箱背景が設定済みでも
+  // 絵・名前を出さないよう bgId を "locked" に伏せる。
+  const unlocked = new Set(myColleLocalUnlocked(s));
   return {
     mine: m.collections.map((c) => ({
       id: c.id, ownerId: s.userId,
       ownerName: s.playerName ?? "プレイヤー",
       ownerAvatarId: s.avatarId,
-      name: c.name, bgId: c.bgId, visibility: c.visibility,
+      name: c.name,
+      bgId: unlocked.has(c.bgId) ? c.bgId : "locked",
+      visibility: c.visibility,
       cards: c.cards,
       likeCount: c.likes.length, commentCount: c.comments.length,
       saveCount: c.saves.length,

@@ -3435,12 +3435,18 @@ type MyColleRow = typeof schema.myCollections.$inferSelect;
 
 async function myColleViews(ctx: Ctx, me: string, rows: MyColleRow[]) {
   const db = ctx.db<typeof schema>();
-  const [likes, saves, comments, players] = await Promise.all([
+  const [likes, saves, comments, players, viewerUnlocked] = await Promise.all([
     db.select().from(schema.myColleLikes),
     db.select().from(schema.myColleSaves),
     db.select().from(schema.myColleComments),
     db.select().from(schema.friendPlayers),
+    myColleUnlocked(ctx, me),
   ]);
+  // nda-mycolle-bg-lock-v1: 見る側が未入手の宝箱背景は、絵も
+  // 名前も辿れないよう bgId 自体を "locked" に伏せて返す
+  // （みんなのマイコレ・既存の未入手設定とも）。デフォルト10種と
+  // 入手済みだけそのまま返す。
+  const viewerUnlockedSet = new Set(viewerUnlocked);
   const byId = new Map(players.map((p) => [p.userId, p]));
   return rows.map((row) => {
     let cards: unknown[] = [];
@@ -3454,7 +3460,7 @@ async function myColleViews(ctx: Ctx, me: string, rows: MyColleRow[]) {
       ownerName: byId.get(row.ownerId)?.name ?? "プレイヤー",
       ownerAvatarId: byId.get(row.ownerId)?.avatarId ?? null,
       name: row.name,
-      bgId: row.bgId,
+      bgId: viewerUnlockedSet.has(row.bgId) ? row.bgId : "locked",
       visibility: row.visibility as MyColleVisibility,
       cards: cards as z.infer<typeof myColleCardSchema>[],
       likeCount: likes.filter((l) => l.collectionId === row.id).length,
