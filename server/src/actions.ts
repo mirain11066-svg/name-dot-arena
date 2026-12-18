@@ -1673,6 +1673,7 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   if (species === "terry2026") return "ultra"; // SSR (player spec 2026-12-18)
   if (species === "yoshinama2026") return "sr"; // SR (player spec 2026-12-18)
 if (species === "barbara2026" || species === "maomao2026" || species === "jinshi2026" || species === "famsul") return "sr"; // SR (player spec 2026-12-18)
+if (species === "hachiware2026") return "rare"; // R (player spec 2026-12-18)
 if (species === "pisaro2026" || species === "despisaro2026" || species === "katojun2026" || species === "garumazzo2026") return "ultra"; // SSR (player spec 2026-12-18)
   if (species === "hassan2026" || species === "mireyu2026") return "sr"; // SR (player spec 2026-12-18)
   if (species === "biscuit2026" || species === "biscuit-true") return "sr"; // SR (player spec 2026-12-18)

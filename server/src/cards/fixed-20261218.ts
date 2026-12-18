@@ -1388,3 +1388,27 @@ export function megadragoniteCard(name: string): GeneratedCard {
     scene: { bgTop: "#a8d8f0", bgBottom: "#5a9ac8", pattern: "waves", effect: "sparkles", effectColor: "#ffffff" },
   });
 }
+
+// ハチワレ【R】ちいかわの親友、ラブリー・ノーン、
+// HP850・こうげき32・すばやさ40 (player spec
+// 2026-12-18)。チャリメラ: HP50%以下で最大HP15%
+// 回復1回。さすまた210近単メタル30%拘束、
+// なんとかなれーッ200近単ラブリー30%能力上昇
+// 解除CT1。旧ハチワレより先に解決。
+export const HACHIWARE2026_NAMES = ["ハチワレ", "はちわれ", "Hachiware"];
+export function hachiware2026Card(name: string): GeneratedCard {
+  return fixed20261218("ハチワレ", {
+    epithet: "ちいかわの親友", classId: "monster",
+    elementId: "lovely", subElementId: "normal",
+    hp: 850, atk: 32, def: 28, spd: 40,
+    form: "beast", species: "hachiware2026",
+    skin: "#ffffff", hair: "#5a7ba6", primary: "#ffffff",
+    secondary: "#7aa2c9", accent: "#f49ac1",
+    s1: ["さすまた", 210, "metal"],
+    d1: "水色のさすまたで近距離から相手1体を突く。命中した相手に30%の確率で拘束を付与する。",
+    s2: ["なんとかなれーッ", 200, "lovely"],
+    d2: "勢いのままさすまたで近距離から相手1体を押し切る。命中した相手の能力上昇を30%の確率で解除する。使った後は1ターン使えない。",
+    ab: ["チャリメラ", "HPが50%以下になった時、HPを最大HPの15%回復する。1試合に1回だけ発動する。"],
+    scene: { bgTop: "#f7b955", bgBottom: "#fff3c4", pattern: "rays", effect: "sparkles", effectColor: "#ffffff" },
+  });
+}
