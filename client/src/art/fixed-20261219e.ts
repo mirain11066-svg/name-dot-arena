@@ -5,7 +5,7 @@ import CarnivineArt from "../assets/carnivine-art-v2.webp";
 import MimikyuArt from "../assets/mimikyu-art-v2.webp";
 import MimikyuBustedArt from "../assets/mimikyu-busted-art-v1.webp";
 import GonSanArt from "../assets/gon-san-art-v1.webp";
-import RazorArt from "../assets/razor2026-art-v1.webp";
+import RazorArt from "../assets/razor2026-art-v2.webp";
 export const ART: Record<string, { src: string; objectPosition: string }> = {
   darkrai: { src: DarkraiArt, objectPosition: "50% 50%" },
   carnivine: { src: CarnivineArt, objectPosition: "50% 50%" },

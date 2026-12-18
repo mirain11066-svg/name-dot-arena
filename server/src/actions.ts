@@ -1825,6 +1825,11 @@ if (species === "primalgroudon" || species === "primalkyogre" || species === "me
   if (species === "netero") return "legend"; // UR (player spec 2026-12-18)
   // nda-cardsA-20261219: 指定/仮レアリティを強さ再判定で変えない
   if (["kastrohxh","machi","quaquaval","hsamurott","leorio"].includes(species)) return "sr";
+  // nda-ff20261219-v1 + FFX指定レアリティを再判定で変えない
+  if (["seymourfinal","safersephiroth","ffxyunalesca","ffxyunalesca2","ffxyunalescafinal","ffxyuyevon"].includes(species)) return "splr"; // LR
+  if (["chaos2026","sephiroth2026","ffxmagus"].includes(species)) return "legend"; // UR
+  if (["vincent2026","yuna2026","singui","auronffx","seymourguado"].includes(species)) return "ultra"; // SSR
+  if (["arlongop","ffxlulu","ffxwakka"].includes(species)) return "sr"; // SR
   if (["slshun","rimuru","whitebeard"].includes(species)) return "legend";
   const s = strengthScore(c);
   if (c.classId === "item") return s >= 430 ? "sr" : "rare";
@@ -4567,6 +4572,16 @@ export const Actions = {
       }
       const aiDesigned =
         mode === "monster" && !!aiCard && aiCardFor === summonName;
+      // nda-ff20261219-v1: 生成結果の正規名が所持済みなら新規保存
+      // せず、その行を新仕様・新絵へ更新して返す。
+      if (mode === "monster" && gen.name !== name) {
+        const ownedGen = await db
+          .select()
+          .from(schema.cards)
+          .where(eq(schema.cards.name, gen.name))
+          .limit(1);
+        if (ownedGen[0]) return finish(await upgradeToFixed(ctx, ownedGen[0]), true);
+      }
       try {
         const row = await insertGenerated(ctx, gen, aiDesigned);
         // First AI design for a name becomes its canonical
@@ -4592,12 +4607,20 @@ export const Actions = {
         ctx.invalidateQueries();
         return finish(row, false);
       } catch {
+        // nda-ff20261219-v1: 別名召喚で正規名の所持行と衝突した
+        // 場合は正規名側を引いて更新して返す（保存失敗にしない）。
         const raced = await db
+          .select()
+          .from(schema.cards)
+          .where(eq(schema.cards.name, gen.name))
+          .limit(1);
+        if (raced[0]) return finish(await upgradeToFixed(ctx, raced[0]), true);
+        const raced2 = await db
           .select()
           .from(schema.cards)
           .where(eq(schema.cards.name, summonName))
           .limit(1);
-        if (raced[0]) return finish(raced[0], true);
+        if (raced2[0]) return finish(raced2[0], true);
         throw new Error("カードの保存に失敗しました");
       }
     },
@@ -4650,6 +4673,7 @@ export const Actions = {
           // 同期済み扱いにせず、下の更新でartBlobKeyを消す。
           !(gen.appearance.species === "ceruledge" && row.artBlobKey) &&
           (!row.artBlobKey || row.artBlobKey.startsWith(BUNDLED_ART_KEY_PREFIX)) &&
+          (row.name === gen.name || owned.some((r) => r.id !== row.id && r.name === gen.name)) &&
           row.epithet === gen.epithet &&
           row.classId === gen.classId &&
           row.elementId === gen.elementId &&
@@ -4678,6 +4702,12 @@ export const Actions = {
         await db
           .update(schema.cards)
           .set({
+            // nda-ff20261219-v1: 旧名の所持行は正規名へ移す
+            // (ガウェイン（七つの大罪）→（黙示録の四騎士）等)。
+            // 正規名の行が別に居る場合は衝突回避で旧名のまま。
+            ...(gen.name !== row.name && !owned.some((r) => r.id !== row.id && r.name === gen.name)
+              ? { name: gen.name }
+              : {}),
             epithet: gen.epithet,
             classId: gen.classId,
             elementId: gen.elementId,

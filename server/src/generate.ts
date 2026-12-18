@@ -6713,6 +6713,21 @@ function remapHpForBalance(card) {
   if (species === "hsamurott") return { ...card, hp: 920 };
   if (species === "leorio") return { ...card, hp: 920 };
   if (species === "whitebeard") return { ...card, hp: 1100 };
+  // nda-ff20261219-v1 指定HP
+  if (species === "vincent2026") return { ...card, hp: 960 };
+  if (species === "chaos2026") return { ...card, hp: 1080 };
+  if (species === "seymourfinal" || species === "safersephiroth") return { ...card, hp: 2900 };
+  if (species === "yuna2026") return { ...card, hp: 950 };
+  if (species === "singui") return { ...card, hp: 1050 };
+  if (species === "arlongop") return { ...card, hp: 920 };
+  if (species === "auronffx") return { ...card, hp: 1000 };
+  if (species === "sephiroth2026") return { ...card, hp: 1050 };
+  if (species === "seymourguado") return { ...card, hp: 980 };
+  if (species === "ffxwakka") return { ...card, hp: 920 };
+  if (species === "ffxlulu") return { ...card, hp: 900 };
+  if (species === "ffxyunalesca" || species === "ffxyunalesca2" || species === "ffxyunalescafinal") return { ...card, hp: 2900 };
+  if (species === "ffxmagus") return { ...card, hp: 1080 };
+  if (species === "ffxyuyevon") return { ...card, hp: 3000 };
   if (species === "shinichi2026") return { ...card, hp: 920 }; // 指定仕様
   if (species === "ran2026") return { ...card, hp: 900 }; // nda-ran-v1
   if (species === "conan2026") return { ...card, hp: 860 }; // 指定仕様

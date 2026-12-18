@@ -6,7 +6,7 @@ import UsapyonEmperorArt from "../assets/usapyon-emperor-art-v1.webp";
 import KurapikaArt from "../assets/kurapika2026-art-v1.webp";
 import KurapikaEmperorArt from "../assets/kurapika-emperor-art-v1.webp";
 import UvoginArt from "../assets/uvogin2026-art-v1.webp";
-import RazorArt from "../assets/razor2026-art-v1.webp"; // nda-razor-v1
+import RazorArt from "../assets/razor2026-art-v2.webp"; // nda-razor-v2 新絵v3・キャッシュ回避で改名
 import ConanArt from "../assets/conan2026-art-v1.webp"; // nda-conan-v1
 import GawainArt from "../assets/gawain2026-art-v1.webp"; // nda-gawain-v1
 import RanArt from "../assets/ran2026-art-v1.webp"; // nda-ran-v1

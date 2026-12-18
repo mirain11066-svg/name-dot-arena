@@ -33,8 +33,13 @@ export const SUMMON_NAME_COLLISIONS: Record<string, { name: string; work: string
   // ゴン: HUNTER×HUNTERと鬼灯の冷徹の檎から選べる (2026-12-19, nda-gon-art-v1)。
   "ゴン": [{ name: "ゴン＝フリークス", work: "HUNTER×HUNTER" }, { name: "檎（鬼灯の冷徹）", work: "鬼灯の冷徹" }],
   // ガウェイン: グラブル側と七つの大罪側から選べる (2026-12-19, nda-gawain-v1)。
-  "ガウェイン": [{ name: "ガウェイン（七つの大罪）", work: "七つの大罪" }, { name: "ガウェイン", work: "グランブルーファンタジー" }],
-  "がうぇいん": [{ name: "ガウェイン（七つの大罪）", work: "七つの大罪" }, { name: "ガウェイン", work: "グランブルーファンタジー" }],
+  "ガウェイン": [{ name: "ガウェイン（黙示録の四騎士）", work: "黙示録の四騎士" }, { name: "ガウェイン", work: "グランブルーファンタジー" }],
+  "がうぇいん": [{ name: "ガウェイン（黙示録の四騎士）", work: "黙示録の四騎士" }, { name: "ガウェイン", work: "グランブルーファンタジー" }],
+  // アーロン/カオス: 作品で選べる (2026-12-19, nda-ff20261219-v1)。
+  "アーロン": [{ name: "アーロン（ONE PIECE）", work: "ONE PIECE" }, { name: "アーロン（FINAL FANTASY X）", work: "FINAL FANTASY X" }],
+  "あーろん": [{ name: "アーロン（ONE PIECE）", work: "ONE PIECE" }, { name: "アーロン（FINAL FANTASY X）", work: "FINAL FANTASY X" }],
+  "カオス": [{ name: "カオス", work: "FINAL FANTASY" }, { name: "カオス（FINAL FANTASY VII）", work: "FINAL FANTASY VII" }],
+  "かおす": [{ name: "カオス", work: "FINAL FANTASY" }, { name: "カオス（FINAL FANTASY VII）", work: "FINAL FANTASY VII" }],
   "ごん": [{ name: "ゴン＝フリークス", work: "HUNTER×HUNTER" }, { name: "檎（鬼灯の冷徹）", work: "鬼灯の冷徹" }],
   // セイレーン: ちいかわ側とパズドラ側から選べる (2026-12-18)。
   "セイレーン": [{ name: "セイレーン（ちいかわ）", work: "ちいかわ" }, { name: "パズドラのセイレーン", work: "パズル&ドラゴンズ" }],
@@ -301,8 +306,8 @@ export const SUMMON_NAME_COLLISIONS: Record<string, { name: string; work: string
   "テト": [{ name: "テト", work: "風の谷のナウシカ" }, { name: "テト（ノーゲーム・ノーライフ）", work: "ノーゲーム・ノーライフ" }],
   "てと": [{ name: "テト", work: "風の谷のナウシカ" }, { name: "テト（ノーゲーム・ノーライフ）", work: "ノーゲーム・ノーライフ" }],
   // バッチ132: 裸名が他作品と衝突する。
-  "ヴィンセント": [{ name: "ヴィンセント", work: "ファイナルファンタジーVII" }, { name: "ヴィンセント・ファントムハイヴ", work: "黒執事" }],
-  "ゔぃんせんと": [{ name: "ヴィンセント", work: "ファイナルファンタジーVII" }, { name: "ヴィンセント・ファントムハイヴ", work: "黒執事" }],
+  "ヴィンセント": [{ name: "ヴィンセント・ヴァレンタイン", work: "ファイナルファンタジーVII" }, { name: "ヴィンセント・ファントムハイヴ", work: "黒執事" }],
+  "ゔぃんせんと": [{ name: "ヴィンセント・ヴァレンタイン", work: "ファイナルファンタジーVII" }, { name: "ヴィンセント・ファントムハイヴ", work: "黒執事" }],
   "レイチェル": [{ name: "レイチェル", work: "シャドウバース" }, { name: "レイチェル・ファントムハイヴ", work: "黒執事" }, { name: "レイチェル・ガードナー", work: "殺戮の天使" }],
   "れいちぇる": [{ name: "レイチェル", work: "シャドウバース" }, { name: "レイチェル・ファントムハイヴ", work: "黒執事" }, { name: "レイチェル・ガードナー", work: "殺戮の天使" }],
   "クローディア": [{ name: "クローディア・ウルフ", work: "サイレントヒル" }, { name: "クローディア・ファントムハイヴ", work: "黒執事" }],

@@ -196,7 +196,7 @@ ogerponIshizueFighter, // nda-ogerpon-masks-v1
 usapyonVaderFighter,
 usapyonEmperorFighter,
 kurapikaEmperorFighter, // nda-all-20261219c
-kurapikaEmperorFighter, gonSanFighter, mimikyuBustedFighter, // nda-all-20261219e
+kurapikaEmperorFighter, gonSanFighter, mimikyuBustedFighter, chaosFighter, yunalesca2Fighter, yunalescaFinalFighter, // nda-ff20261219-v1
 megaGarchompFighter,
 megaGarchompZFighter,
 megaLucarioFighter,
@@ -1449,7 +1449,7 @@ function CardViewInner({
   // buttons that swap the shown fighter to its mega form
   // (name, HP, stats, skills and art), like the fusion
   // preview; tapping the active form's button releases it.
-  const [megaPreview, setMegaPreview] = useState<"x" | "y" | "b" | "v" | "a" | "s" | "p" | "rx" | "ry" | "c" | "vb" | "ak" | "g" | "st" | "gy" | "ae" | "mx" | "my" | "pn" | "mg" | "fr" | "am" | "sx" | "sz" | "hr" | "sk" | "hg" | "tt" | "sp" | "bz" | "sw" | "gn" | "sb" | "mw" | "ag" | "md" | "mn" | "sh" | "cm" | "al" | "bn" | "ch" | "ab" | "abz" | "sm" | "mt" | "la" | "lo" | "rq" | "sr" | "lp" | "dn" | "ht" | "gc" | "gcz" | "lc" | "lcz" | "yn" | "gl" | "yk" | "eb" | "dk" | "ex" | "sc" | "zk" | "el" | "cn" | "gg" | "br" | "dp" | "gr" | "py" | "dg" | "dc" | "kb" | "gs" | "dr" | "ma" | "zr" | "fl" | "sv" | "gm" | "tg" | "bx" | "ga" | "hw" | "bc" | "nk" | "ft" | "ml" | "zp" | "zm" | "yu" | "kh" | "yd" | "omega" | "alpha" | "ogm" | "ogi" | "ogk" | "ogs" | "usv" | "use" | "kre" | "gons" | "mimb" | null>(null); // nda-all-20261219c
+  const [megaPreview, setMegaPreview] = useState<"x" | "y" | "b" | "v" | "a" | "s" | "p" | "rx" | "ry" | "c" | "vb" | "ak" | "g" | "st" | "gy" | "ae" | "mx" | "my" | "pn" | "mg" | "fr" | "am" | "sx" | "sz" | "hr" | "sk" | "hg" | "tt" | "sp" | "bz" | "sw" | "gn" | "sb" | "mw" | "ag" | "md" | "mn" | "sh" | "cm" | "al" | "bn" | "ch" | "ab" | "abz" | "sm" | "mt" | "la" | "lo" | "rq" | "sr" | "lp" | "dn" | "ht" | "gc" | "gcz" | "lc" | "lcz" | "yn" | "gl" | "yk" | "eb" | "dk" | "ex" | "sc" | "zk" | "el" | "cn" | "gg" | "br" | "dp" | "gr" | "py" | "dg" | "dc" | "kb" | "gs" | "dr" | "ma" | "zr" | "fl" | "sv" | "gm" | "tg" | "bx" | "ga" | "hw" | "bc" | "nk" | "ft" | "ml" | "zp" | "zm" | "yu" | "kh" | "yd" | "omega" | "alpha" | "ogm" | "ogi" | "ogk" | "ogs" | "usv" | "use" | "kre" | "gons" | "mimb" | "chaos" | "yuna2" | "yunaf" | null>(null); // nda-all-20261219c
   // ハンコック awakening preview (player spec
   // 2026-12-09): like the mega previews, the preview's
   // 覚醒 button swaps the shown fighter to
@@ -1662,6 +1662,8 @@ function CardViewInner({
   const isKurapika = ["kurapika2026", "kurapika-emperor"].includes((baseFighter.appearance as Appearance).species);
   const isGon = ["gon", "gon-san", "gonsan2026"].includes((baseFighter.appearance as Appearance).species); // nda-all-20261219e
   const isMimikyu = ["mimikyu", "mimikyu-busted"].includes((baseFighter.appearance as Appearance).species);
+  const isVincent = ["vincent2026", "chaos2026"].includes((baseFighter.appearance as Appearance).species); // nda-ff20261219-v1
+  const isYunalesca = ["ffxyunalesca", "ffxyunalesca2", "ffxyunalescafinal"].includes((baseFighter.appearance as Appearance).species); // nda-ff20261219-v1
   const isGarchomp = (baseFighter.appearance as Appearance).species === "garchomp";
   const isLucario = (baseFighter.appearance as Appearance).species === "lucario";
   const isAbomasnow = (baseFighter.appearance as Appearance).species === "abomasnow";
@@ -1824,6 +1826,12 @@ function CardViewInner({
                                         ? kurapikaEmperorFighter(baseFighter) // nda-all-20261219c
                                       : megaPreview === "gons" && isGon
                                         ? gonSanFighter(baseFighter) // nda-all-20261219e
+                                      : megaPreview === "chaos" && isVincent
+                                        ? chaosFighter(baseFighter) // nda-ff20261219-v1
+                                      : megaPreview === "yuna2" && isYunalesca
+                                        ? yunalesca2Fighter(baseFighter) // nda-ff20261219-v1
+                                      : megaPreview === "yunaf" && isYunalesca
+                                        ? yunalescaFinalFighter(baseFighter) // nda-ff20261219-v1
                                       : megaPreview === "mimb" && isMimikyu
                                         ? mimikyuBustedFighter(baseFighter)
                                                                                                       : megaPreview === "gc" && isGarchomp
@@ -6050,7 +6058,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
           ))}
         </div>
       )}
-      {!compact && !still && (isUsapyon || isKurapika || isGon || isMimikyu) && (
+      {!compact && !still && (isUsapyon || isKurapika || isGon || isMimikyu || isVincent || isYunalesca) && (
         <div
           className="absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
@@ -6062,6 +6070,11 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
             ["gons", "ゴンさん", "ゴンさん", "linear-gradient(180deg, rgba(44,110,53,0.95), rgba(10,40,16,0.95))"],
           ] as const) : isMimikyu ? ([
             ["mimb", "ばれたすがた", "ばれたすがた", "linear-gradient(180deg, rgba(120,90,40,0.95), rgba(50,36,10,0.95))"],
+          ] as const) : isVincent ? ([
+            ["chaos", "カオス", "カオス", "linear-gradient(180deg, rgba(160,30,40,0.95), rgba(60,8,16,0.95))"],
+          ] as const) : isYunalesca ? ([
+            ["yuna2", "第二形態", "第二形態", "linear-gradient(180deg, rgba(90,60,140,0.95), rgba(36,20,70,0.95))"],
+            ["yunaf", "最終形態", "最終形態", "linear-gradient(180deg, rgba(190,140,30,0.95), rgba(90,50,8,0.95))"],
           ] as const) : ([
             ["kre", "絶対時間", "絶対時間", "linear-gradient(180deg, rgba(196,58,42,0.95), rgba(90,16,10,0.95))"],
           ] as const)).map(([code, label, aria, bg]) => (

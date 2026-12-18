@@ -103,6 +103,21 @@ export function canonicalNameFor(rawName) {
   if (["ダイケンキ（ヒスイのすがた）","ヒスイダイケンキ","だいけんき（ひすいのすがた）","ひすいだいけんき"].includes(name)) return "ダイケンキ（ヒスイのすがた）";
   if (["レオリオ＝パラディナイト","レオリオ・パラディナイト","レオリオ","れおりお","れおりお＝ぱらでぃないと"].includes(name)) return "レオリオ＝パラディナイト";
   if (["エドワード・ニューゲート","えどわーど・にゅーげーと","白ひげ","しろひげ"].includes(name)) return "エドワード・ニューゲート";
+  // nda-ff20261219-v1: 作品名付き・別名を正規名へ寄せる
+  // (所持済み召喚が保存失敗した原因の修正。ガウェイン/レイザー含む)。
+  if (["ガウェイン（黙示録の四騎士）","黙示録の四騎士のガウェイン","ガウェイン（七つの大罪）","七つの大罪のガウェイン","がうぇいん（もくしろくのよんきし）","がうぇいん（ななつのたいざい）"].includes(name)) return "ガウェイン（黙示録の四騎士）";
+  if (["ハンターハンターのレイザー"].includes(name)) return "レイザー";
+  if (["ヴィンセント","う゛ぃんせんと","ゔぃんせんと","ヴィンセント・ヴァレンタイン"].includes(name)) return "ヴィンセント・ヴァレンタイン";
+  if (["カオス（FINAL FANTASY VII）","カオス（FFVII）","FFVIIのカオス","FINAL FANTASY VIIのカオス","ヴィンセントのカオス"].includes(name)) return "カオス（FINAL FANTASY VII）";
+  if (["シーモア最終異体","エストシーモア","シーモア・最終異体","最終異体シーモア","しーもあさいしゅういたい","えすとしーもあ"].includes(name)) return "シーモア・最終異体（さいしゅういたい）";
+  if (["ユウナ","ゆうな","FFXのユウナ"].includes(name)) return "ユウナ";
+  if (["シンのコケラ","ギィ","ぎぃ","しんのこけら"].includes(name)) return "シンのコケラ：ギィ";
+  if (["アーロン（ONE PIECE）","ONE PIECEのアーロン","ワンピースのアーロン"].includes(name)) return "アーロン（ONE PIECE）";
+  if (["アーロン（FINAL FANTASY X）","FINAL FANTASY Xのアーロン","FFXのアーロン","アーロン（FFX）"].includes(name)) return "アーロン（FINAL FANTASY X）";
+  if (["セフィロス","せふぃろす"].includes(name)) return "セフィロス";
+  if (["セーファ・セフィロス","セーファセフィロス","せーふぁ・せふぃろす","せーふぁせふぃろす"].includes(name)) return "セーファ・セフィロス";
+  if (["シーモア","シーモア＝グアド","しーもあ"].includes(name)) return "シーモア＝グアド";
+  if (["エボンジュ","えぼんじゅ","エボン＝ジュ"].includes(name)) return "エボン＝ジュ";
   if (name === "エンペラーチップ")
     return "エンペラーチップ";
   if (name === "進化の秘法" || name === "しんかのひほう")

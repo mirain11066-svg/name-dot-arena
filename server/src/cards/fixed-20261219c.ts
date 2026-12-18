@@ -99,9 +99,9 @@ export function conan2026Card(): GeneratedCard {
     abilityName: "推理（すいり）", abilityDesc: "ターン終了時、相手全体の能力上昇を解除する。",
     appearance: { species: "conan2026", primary: "#26355e", secondary: "#d92b3a", hair: "#4a2c1a", eye: "#2a6ad9" } });
 }
-export const GAWAIN2026_NAMES = ["ガウェイン（七つの大罪）", "七つの大罪のガウェイン", "ガウェイン（黙示録の四騎士）", "黙示録の四騎士のガウェイン", "がうぇいん（ななつのたいざい）", "Gawain (The Seven Deadly Sins)"]; // nda-gawain-v1
+export const GAWAIN2026_NAMES = ["ガウェイン（黙示録の四騎士）", "黙示録の四騎士のガウェイン", "ガウェイン（七つの大罪）", "七つの大罪のガウェイン", "がうぇいん（もくしろくのよんきし）", "がうぇいん（ななつのたいざい）", "Gawain (Four Knights of the Apocalypse)"]; // nda-gawain-v2 作品表記は黙示録の四騎士（未來指定）
 export function gawain2026Card(): GeneratedCard {
-  return base({ name: "ガウェイン（七つの大罪）", epithet: "太陽の騎士", elementId: "flame", subElementId: "light",
+  return base({ name: "ガウェイン（黙示録の四騎士）", epithet: "太陽の騎士", elementId: "flame", subElementId: "light",
     rarity: "legend", hp: 1020, atk: 46, spd: 40,
     skill1Name: "ルースレス・バイオレンス", skill1Power: 280, skill1Element: "flame",
     skill1Desc: "太陽の魔力を込めた一撃を敵1体へ近距離から叩き込む。30%の確率でやけどを付与する。使用後は1ターン休む。",

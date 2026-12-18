@@ -28,7 +28,9 @@ import { precureCard } from "./precure";
 import { bsdCard } from "./bsd"; // nda-bsd50-v1
 import { yaibaCard } from "./yaiba"; // nda-yaiba30-v1
 import { ffxCard } from "./ffx"; // nda-ffx-c-v1
+import { ff20261219Card } from "./ff20261219"; // nda-ff20261219-v1
 export function recentFixedCard(name) {
+  const ff19 = ff20261219Card(name); if (ff19) return ff19; // nda-ff20261219-v1 指定仕様・旧定義より先
   const ffx = ffxCard(name); if (ffx) return ffx; // FFX未公開分C 旧定義より先
   const ca = fixed20261219CardsACard(name); if (ca) return ca; // nda-cardsA-20261219 未公開分A8枚・旧定義より先
   const yaiba = yaibaCard(name); if (yaiba) return yaiba; // YAIBA30枚

@@ -4,7 +4,8 @@ import { PRECURE_EFFECTS } from "./precure-effects";
 import { BSD_EFFECTS } from "./bsd-effects"; // nda-bsd50-v1
 import { YAIBA_EFFECTS } from "./yaiba-effects"; // nda-yaiba30-v1
 import { FFX_EFFECTS } from "./ffx-effects"; // nda-ffx-c-v1
-const TABLE_EFFECTS = { ...KAMEN_RIDER_EFFECTS, ...SENTAI_EFFECTS, ...PRECURE_EFFECTS, ...BSD_EFFECTS, ...YAIBA_EFFECTS, ...FFX_EFFECTS };
+import { FF20261219_EFFECTS } from "./ff20261219-effects"; // nda-ff20261219-v1
+const TABLE_EFFECTS = { ...KAMEN_RIDER_EFFECTS, ...SENTAI_EFFECTS, ...PRECURE_EFFECTS, ...BSD_EFFECTS, ...YAIBA_EFFECTS, ...FFX_EFFECTS, ...FF20261219_EFFECTS };
 
 // 表記統一 (2026-12-14): stored cards may still carry the
 // old wording; normalize at display / detection time.
@@ -9970,6 +9971,13 @@ export function skillHitCount(skillName: string, species?: string | null): numbe
   if (species === "ffxmagus" && skillName === "リトルナーレ") return 15;
   if (species === "ffxmagus" && skillName === "デルタアタック") return 6;
   if (species === "kastrohxh" && skillName.startsWith("虎咬真拳")) return 2; // nda-cardsA-20261219 120x2
+  // nda-ff20261219-v1 多段
+  if (species === "seymourfinal" && skillName.startsWith("四連続魔法")) return 4;
+  if (species === "ffxlulu" && skillName === "テンプテーション") return 3;
+  if (species === "ffxmagus" && skillName === "リトルナーレ") return 15;
+  if (species === "ffxmagus" && skillName === "デルタアタック") return 6;
+  if (species === "sephiroth2026" && skillName.startsWith("八刀一閃")) return 8;
+  if (species === "ffxwakka" && skillName === "アタックリール") { const n = 1 + Math.floor(Math.random() * 12); return Math.random() < 0.2 ? n * 2 : n; } // スロット: 1〜12回、揃うと2倍
   if (species === "ajurozak" && skillName === "アジュロラッシュ") return 5;
   if (species === "urshifu-rapid-gigantamax" && skillName === "キョダイレンゲキ") return 3;
   if (species === "urshifu-rapid" && skillName === "すいりゅうれんだ") return 3;
@@ -10041,7 +10049,7 @@ export function skillHitCount(skillName: string, species?: string | null): numbe
 // multi-hit skills above, and "-" for powerless skills.
 export function skillPowerLabel(skillName: string, power: number, species?: string | null): string {
   if (!power) return "-";
-  if (species === "ffxwakka" && skillName === "アタックリール") return `${power}×?`; // FFX スロット回数可変
+  if (species === "ffxwakka" && skillName === "アタックリール") return "25×？"; // nda-ff20261219-v1
   const hits = skillHitCount(skillName, species);
   return hits > 1 ? `${power}×${hits}` : `${power}`;
 }
@@ -16631,6 +16639,39 @@ export function mimikyuBustedFighter(base: Fighter): Fighter {
     skill2Desc: "影を伸ばして敵1体を近距離から打つ。必ず先制できる。30%の確率ですくみを付与する。",
     abilityName: "ばれたすがた", abilityDesc: "自身の与ダメが10%アップする。",
     appearance: { ...base.appearance, species: "mimikyu-busted", form: "ghost" } };
+}
+
+
+// ヴィンセント→カオス / ユウナレスカ変身 forms (nda-ff20261219-v1)
+export function chaosFighter(base: Fighter): Fighter {
+  return { ...base, name: "カオス（FINAL FANTASY VII）", epithet: "星のウェポン",
+    elementId: "dark", subElementId: "horror", rarity: "legend", hp: 1080, atk: 49, spd: 46,
+    skill1Name: "カオスセイバー", skill1Power: 290, skill1Element: "dark",
+    skill1Desc: "翼と爪で敵1体を近距離から切り裂く。30%の確率で呪い状態にする。使用後は1ターン休む。",
+    skill2Name: "サタンスラム", skill2Power: 150, skill2Element: "dark",
+    skill2Desc: "闇の衝撃で遠距離の相手全員を葬る。30%の確率で恐怖状態にする。使用後は2ターン休む。",
+    abilityName: "カオス", abilityDesc: "自身の被ダメが20%ダウンし、与ダメが20%アップする。",
+    appearance: { ...base.appearance, species: "chaos2026", form: "beast" } };
+}
+export function yunalesca2Fighter(base: Fighter): Fighter {
+  return { ...base, name: "ユウナレスカ（第二形態）", epithet: "最初の大召喚士",
+    elementId: "dark", subElementId: "light", rarity: "splr", hp: 2900, atk: 48, spd: 40,
+    skill1Name: "ヘルバイター", skill1Power: 290, skill1Element: "dark",
+    skill1Desc: "地獄の牙で敵1体を遠距離から噛みつく。呪い状態にする。使用後は1ターン休む。",
+    skill2Name: "ケアルガ", skill2Power: 200, skill2Element: "light",
+    skill2Desc: "回復魔法を相手全員に放ち、呪い状態の相手を傷つける。使用後は2ターン休む。",
+    abilityName: "ゾンビ", abilityDesc: "バトル開始時と変身時に、相手全体を呪い状態にする。",
+    appearance: { ...base.appearance, species: "ffxyunalesca2", form: "beast" } };
+}
+export function yunalescaFinalFighter(base: Fighter): Fighter {
+  return { ...base, name: "ユウナレスカ（最終形態）", epithet: "最初の大召喚士",
+    elementId: "dark", subElementId: "light", rarity: "splr", hp: 2900, atk: 50, spd: 42,
+    skill1Name: "マインドブラスト", skill1Power: 300, skill1Element: "psycho",
+    skill1Desc: "精神を破壊する一撃を敵1体へ遠距離から放つ。30%の確率で恐怖状態にする。使用後は1ターン休む。",
+    skill2Name: "メガデス", skill2Power: 150, skill2Element: "dark",
+    skill2Desc: "死の魔法で遠距離の相手全員を葬る。30%の確率で呪い状態にする。使用後は2ターン休む。",
+    abilityName: "メガデス", abilityDesc: "変身時に相手全体を恐怖と呪い状態にする。",
+    appearance: { ...base.appearance, species: "ffxyunalescafinal", form: "beast" } };
 }
 
 // メガガブリアス (battle-only mega): ドラゴン /
