@@ -6384,6 +6384,13 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "gonsan2026") return 1;
   if (species === "razor2026" && skillName === "ドッジボール") return 2; // nda-razor-v1
   if (species === "razor2026") return 1;
+  // nda-all-20261219e CT
+  if (species === "darkrai" && skillName === "ダークホール") return 2;
+  if (species === "darkrai") return 0;
+  if (species === "gon-san") return 1;
+  if (species === "gon" || species === "mimikyu" || species === "mimikyu-busted") return 0;
+  if (species === "razor2026" && skillName === "14人の悪魔") return 1;
+  if (species === "razor2026") return 0;
   if (species === "endo") {
     if (skillName === "ゴッドハンド") return 1;
     if (skillName === "マジンザハンド" || skillName === "マジン・ザ・ハンド") return 2;
@@ -6864,6 +6871,10 @@ if (species === "uvogin2026") return "近";
 if (species === "gonsan2026" && skillName === "ジャンケンパー") return "遠"; // nda-gonsan-v1
 if (species === "gonsan2026") return "近";
 if (species === "razor2026") return "遠"; // nda-razor-v1
+// nda-all-20261219e range
+if (species === "darkrai" || species === "razor2026") return "遠";
+if (species === "gon" && skillName === "ジャジャン拳・パー") return "遠";
+if (["gon","gon-san","mimikyu","mimikyu-busted"].includes(species)) return "近";
 if (species === "dragapult" && skillName === "ドラゴンアロー") return "遠"; // nda-dragapult-fixed-v1
 if (species === "dragapult") return "近";
 if (species === "primalgroudon") return "近";
@@ -9673,6 +9684,10 @@ if (species === "gonsan2026" && skillName === "ジャンケンパー") return "�
 if (species === "gonsan2026") return "単";
 if (species === "razor2026" && skillName === "ドッジボール") return "全"; // nda-razor-v1
 if (species === "razor2026") return "単";
+// nda-all-20261219e scope
+if (species === "darkrai" && skillName === "ダークホール") return "全";
+if (species === "razor2026" && skillName === "14人の悪魔") return "全";
+if (["darkrai","gon","gon-san","mimikyu","mimikyu-busted","razor2026"].includes(species)) return "単";
 if (species === "dragapult") return "単"; // nda-dragapult-fixed-v1
   if (species === "primalgroudon" && skillName === "だんがいのつるぎ") return "全";
   if (species === "primalgroudon") return "単";
@@ -16522,16 +16537,26 @@ export function kurapikaEmperorFighter(base: Fighter): Fighter {
     abilityName: "絶対時間（エンペラータイム）", abilityDesc: "自身の与ダメが20%アップする。ターン終了時、自身のHPが5%減る。",
     appearance: { ...base.appearance, species: "kurapika-emperor", form: "humanoid" } };
 }
-// ゴンさん form (nda-gonsan-v1, spec provisional)
+// ゴンさん / ミミッキュばれたすがた forms (nda-all-20261219e)
 export function gonSanFighter(base: Fighter): Fighter {
-  return { ...base, name: "ゴンさん", epithet: "ありったけ",
-    elementId: "brave", subElementId: "horror", rarity: "legend", hp: 1100, atk: 50, spd: 40,
-    skill1Name: "ジャンケングー", skill1Power: 300, skill1Element: "brave",
-    skill1Desc: "ありったけのオーラを込めた拳で敵1体を近距離から打つ。30%の確率ですくみを付与する。使用後は1ターン休む。",
-    skill2Name: "ジャンケンパー", skill2Power: 150, skill2Element: "brave",
-    skill2Desc: "オーラの衝撃波で遠距離の相手全員をなぎ払う。30%の確率で恐怖を付与する。使用後は2ターン休む。",
-    abilityName: "ありったけ", abilityDesc: "自身の与ダメが30%アップし、被ダメが10%ダウンする。",
-    appearance: { ...base.appearance, species: "gonsan2026", form: "humanoid" } };
+  return { ...base, name: "ゴンさん", epithet: "強制的成長",
+    elementId: "brave", subElementId: "dark", rarity: "legend", hp: 1080, atk: 50, spd: 44,
+    skill1Name: "ジャジャン拳・グー", skill1Power: 300, skill1Element: "brave",
+    skill1Desc: "全てを込めた拳で敵1体を近距離から殴る。30%の確率でクリティカルとなる。使用後は1ターン休む。",
+    skill2Name: "ジャジャン拳・チー", skill2Power: 280, skill2Element: "brave",
+    skill2Desc: "念の刃で敵1体を近距離から切り裂く。30%の確率で恐怖を付与する。使用後は1ターン休む。",
+    abilityName: "強制的成長", abilityDesc: "自身の与ダメが30%アップする。ターン終了時、自身のHPが最大HPの10%減る。",
+    appearance: { ...base.appearance, species: "gon-san", form: "beast" } };
+}
+export function mimikyuBustedFighter(base: Fighter): Fighter {
+  return { ...base, name: "ミミッキュ（ばれたすがた）", epithet: "ばけのかわポケモン",
+    elementId: "horror", subElementId: "lovely", rarity: "sr", hp: 880, atk: 42, spd: 38,
+    skill1Name: "じゃれつく", skill1Power: 260, skill1Element: "lovely",
+    skill1Desc: "敵1体に近距離でじゃれついて攻撃する。30%の確率で相手のこうげきが1段階低下する。",
+    skill2Name: "かげうち", skill2Power: 240, skill2Element: "horror",
+    skill2Desc: "影を伸ばして敵1体を近距離から打つ。必ず先制できる。30%の確率ですくみを付与する。",
+    abilityName: "ばれたすがた", abilityDesc: "自身の与ダメが10%アップする。",
+    appearance: { ...base.appearance, species: "mimikyu-busted", form: "ghost" } };
 }
 
 // メガガブリアス (battle-only mega): ドラゴン /
@@ -16745,15 +16770,15 @@ export function megaDarkraiFighter(base: Fighter): Fighter {
     epithet: "あんこくポケモン",
     elementId: "dark",
     subElementId: null,
-    hp: 845,
-    atk: 40,
-    spd: 40,
+    hp: 1020,
+    atk: 48,
+    spd: 50,
     skill1Name: "ダークホール",
-    skill1Power: 100,
+    skill1Power: 140,
     skill1Desc: "闇の渦で敵全体を包む遠距離攻撃。40%で相手を「ねむけ」状態にする。",
     skill1Element: "dark",
     skill2Name: "ゆめくい",
-    skill2Power: 200,
+    skill2Power: 260,
     skill2Desc: "眠っている敵1体の夢を食べる遠距離攻撃。相手が「ねむけ」か「眠り」状態のときだけ当たる。与えたダメージの1/2だけ、自分のHPが回復する。",
     skill2Element: "faker",
     abilityName: "ナイトメア",
