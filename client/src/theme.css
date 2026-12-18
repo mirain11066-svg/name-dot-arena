@@ -12018,3 +12018,11 @@ body {
   text-decoration-thickness: .06em;
   text-decoration-skip-ink: auto;
 }
+
+/* nda-polish-text-pretty-v1 (2026-12-18): カード説明・メール等の
+   本文で最終行だけ1〜2文字残って読みにくくなるのを、対応
+   ブラウザだけ text-wrap: pretty で均す。見出しの balance と
+   対で、未対応ブラウザは無視するだけ。寸法は変えない。末尾固定。 */
+:where(p, li, dd, figcaption) {
+  text-wrap: pretty;
+}
