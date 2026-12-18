@@ -1806,7 +1806,10 @@ if (species === "usapyon-emperor") return "legend"; // UR
 if (species === "kurapika2026") return "ultra"; // SSR
 if (species === "kurapika-emperor") return "legend"; // UR
 if (species === "uvogin2026") return "ultra"; // SSR
-if (species === "gonsan2026") return "legend"; // UR nda-gonsan-v1
+if (species === "gonsan2026" || species === "gon-san") return "legend"; // UR 指定仕様
+if (species === "gon") return "sr"; // SR 指定仕様
+if (species === "darkrai") return "ultra"; // SSR
+if (species === "mimikyu" || species === "mimikyu-busted") return "sr"; // SR
 if (species === "razor2026") return "ultra"; // SSR nda-razor-v1
 if (species === "gawain2026") return "legend"; // UR 指定仕様
 if (species === "shinichi2026") return "ultra"; // SSR 指定仕様
