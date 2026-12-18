@@ -11931,3 +11931,28 @@ h1, h2, h3, h4, label, summary, legend {
     max-width: 100%;
   }
 }
+
+/* nda-polish-forced-colors-v1 (2026-12-18): Windowsの高コントラスト
+   (forced-colors)では背景・影・グラデーションが剥がれるため、
+   影で示していた金のフォーカス輪郭や選択中ボタンが見えなくなる。
+   その環境だけシステム色の輪郭で示し直し、通常表示は変えない。末尾固定。 */
+@media (forced-colors: active) {
+  :where(button, a, input, select, textarea, [tabindex]):focus-visible {
+    outline: 3px solid Highlight !important;
+    outline-offset: 2px;
+  }
+  :where(button, [role="button"])[aria-pressed="true"],
+  :where(button, [role="button"])[aria-selected="true"],
+  :where(button, [role="button"]).is-selected,
+  :where(button, [role="button"]).selected {
+    outline: 3px solid Highlight !important;
+    outline-offset: -3px;
+  }
+  :where(button, input, select, textarea):disabled {
+    color: GrayText !important;
+    border-color: GrayText !important;
+  }
+  :where(a) {
+    color: LinkText !important;
+  }
+}
