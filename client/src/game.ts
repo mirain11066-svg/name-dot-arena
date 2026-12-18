@@ -270,6 +270,8 @@ export const STATUS_NAME_PATTERN =
 export function isHealSkill(skillName: string): boolean {
   return (
     // バッチ165〜170 heals whose names carry no heal keyword.
+    skillName === "けんじゃの石" ||
+    skillName === "絆のいやし" ||
     skillName === "つきのひかり" ||
     skillName === "魔法美容師（マジカルエステ）" ||
     skillName === "酒場の料理" ||
@@ -6530,6 +6532,15 @@ if (species === "kazuma2026" && skillName === "窃盗") return 1;
 if (species === "regilrazzo2026" && skillName === "狂い裂き") return 1;
 if (species === "regilrazzo2026" && skillName === "シールドブーメラン") return 2;
 if (species === "android172026" && skillName === "バリヤー") return 2;
+if (species === "android182026" && skillName === "パワーブリッツ") return 2;
+if (species === "android162026" && skillName === "ヘルズフラッシュ") return 2;
+if (species === "cellmax2026" && skillName === "マキシマムスマッシュ") return 1;
+if (species === "cellmax2026" && skillName === "怪光線") return 3;
+if (species === "torneko2026" && skillName === "けんじゃの石") return 2;
+if (species === "ryanhoimin2026" && skillName === "絆のいやし") return 1;
+if (species === "heatran" && skillName === "マグマストーム") return 1;
+if (species === "megaheatran" && skillName === "マグマストーム") return 1;
+if (species === "megaheatran" && skillName === "ねっぷう") return 2;
   if (species === "chiikabu-true" && skillName === "羽音（はおと）") return 1;
   if (species === "hassan2026" && skillName === "せいけんづき") return 1;
   if (species === "mireyu2026" && skillName === "ベホイミ") return 1;
@@ -6721,6 +6732,17 @@ if (species === "kazuma2026") return "近";
 if (species === "regilrazzo2026" && skillName === "シールドブーメラン") return "遠";
 if (species === "regilrazzo2026") return "近";
 if (species === "android172026") return "遠";
+if (species === "android182026") return "遠";
+if (species === "abengane2026" && skillName === "森の精霊の儀式") return "遠";
+if (species === "abengane2026") return "近";
+if (species === "android162026") return "遠";
+if (species === "cellmax2026" && skillName === "怪光線") return "遠";
+if (species === "cellmax2026") return "近";
+if (species === "torneko2026" && skillName === "けんじゃの石") return "遠";
+if (species === "torneko2026") return "近";
+if (species === "ryanhoimin2026" && skillName === "絆のいやし") return "遠";
+if (species === "ryanhoimin2026") return "近";
+if (species === "heatran" || species === "megaheatran") return "遠";
   if (species === "achilles2026" || species === "golurk2026" || species === "druddigon2026" || species === "conkeldurr2026") return "近";
   if (species === "chiikabu-true" && skillName === "羽音（はおと）") return "遠";
   if (species === "chiikabu-true") return "近";
@@ -9595,6 +9617,19 @@ if (species === "regilrazzo2026" && skillName === "シールドブーメラン")
 if (species === "regilrazzo2026") return "単";
 if (species === "android172026" && skillName === "バリヤー") return "全";
 if (species === "android172026") return "単";
+if (species === "android182026" && skillName === "パワーブリッツ") return "全";
+if (species === "android182026") return "単";
+if (species === "abengane2026" && skillName === "森の精霊の儀式") return "全";
+if (species === "abengane2026") return "単";
+if (species === "android162026" && skillName === "ヘルズフラッシュ") return "全";
+if (species === "android162026") return "単";
+if (species === "cellmax2026" && skillName === "怪光線") return "全";
+if (species === "cellmax2026") return "単";
+if (species === "torneko2026" && skillName === "けんじゃの石") return "全";
+if (species === "torneko2026") return "単";
+if (species === "ryanhoimin2026") return "単";
+if (species === "megaheatran" && skillName === "ねっぷう") return "全";
+if (species === "heatran" || species === "megaheatran") return "単";
   if (species === "druddigon2026" || species === "conkeldurr2026") return "単";
   if (species === "chiikabu-true" && skillName === "羽音（はおと）") return "全";
   if (species === "chiikabu-true") return "単";
@@ -9791,6 +9826,17 @@ export const SKILL_RUBY: Record<string, string> = {
 "二体連携": "にたいれんけい",
 "狂い裂き": "くるいざき",
 "永久エネルギー炉": "えいきゅうエネルギーろ",
+"気円斬": "きえんざん",
+"除念": "じょねん",
+"念獣": "ねんじゅう",
+"森の精霊の儀式": "もりのせいれいのぎしき",
+"優しい心": "やさしいこころ",
+"暴走": "ぼうそう",
+"怪光線": "かいこうせん",
+"商人の知恵": "しょうにんのちえ",
+"友情タッグ": "ゆうじょうタッグ",
+"疾風コンビネーション": "しっぷうコンビネーション",
+"絆のいやし": "きずなのいやし",
   "魔蝕": "ましょく",
   "全反撃": "フルカウンター",
   "神千斬り": "かみちぎり",
@@ -9989,6 +10035,8 @@ export const SKILL_RUBY: Record<string, string> = {
 export const NAME_RUBY: Record<string, string> = {
   "邪蒼鎧デルメゼ": "じゃそうがいデルメゼ",
   "人造人間17号": "じんぞうにんげん17ごう",
+  "人造人間18号": "じんぞうにんげん18ごう",
+  "人造人間16号": "じんぞうにんげん16ごう",
   "窪谷須亜蓮": "くぼやす あれん",
   "綱手": "つなで",
   "ゼツ": "ぜつ",
@@ -11782,6 +11830,7 @@ export type ItemEffectKind =
   | "megaSR"
   | "megaLP"
   | "megaDN"
+  | "megaHT"
   | "megaGC"
   | "megaGCZ"
   | "megaLC"
@@ -12298,6 +12347,14 @@ export const MEGA_STONE_DN: ItemEffectDef = {
   cpuEpithet: "オレンジの球にクリームと青緑とピンクの渦模様のメガストーン",
 };
 
+export const MEGA_STONE_HT: ItemEffectDef = {
+  kind: "megaHT",
+  label: "メガシンカ",
+  desc: "ヒードランに使うと、メガヒードランにメガシンカする。",
+  cpuName: "ヒードラナイト",
+  cpuEpithet: "赤の球に銀と黄色の炎模様のメガストーン",
+};
+
 export const MEGA_STONE_GC: ItemEffectDef = {
   kind: "megaGC",
   label: "メガシンカ",
@@ -12760,6 +12817,7 @@ export function itemEffectFor(cardName: string): ItemEffectDef {
   if (cardName.includes("ムクホークナイト")) return MEGA_STONE_SR;
   if (cardName.includes("ミミロップナイト")) return MEGA_STONE_LP;
   if (cardName.includes("カイリュナイト")) return MEGA_STONE_DN;
+  if (cardName.includes("ヒードラナイト")) return MEGA_STONE_HT;
   if (cardName.includes("ガブリアスナイトZ")) return MEGA_STONE_GCZ;
   if (cardName.includes("ガブリアスナイト")) return MEGA_STONE_GC;
   if (cardName.includes("ルカリオナイトZ")) return MEGA_STONE_LCZ;
@@ -12831,7 +12889,7 @@ export const MEGA_FORM_SPECIES: ReadonlySet<string> = new Set([
   "megagallade", "megagarchomp", "megagarchompz", "megagardevoir", "megagengar",
   "megaglalie", "megaglimmora", "megagolisopod", "megagolurk", "megagreninja",
   "megagyarados", "megahawlucha", "megaheracross", "megahoundoom", "megalatias",
-  "megalatios", "megalopunny", "megadragonite", "megalucario", "megalucarioz", "megamagearna",
+  "megalatios", "megalopunny", "megadragonite", "megaheatran", "megalucario", "megalucarioz", "megamagearna",
   "megamalamar", "megamanectric", "megamawile", "megamedicham", "megameganium",
   "megameowstic", "megametagross", "megamewtwox", "megamewtwoy", "megapidgeot",
   "megapinsir", "megapyroar", "megaraichux", "megaraichuy", "megarayquaza",
@@ -15929,6 +15987,36 @@ export function megaDragoniteFighter(base: Fighter): Fighter {
     abilityName: "マルチスケイル",
     abilityDesc: "HPが満タンの時、受けるダメージが30%軽減される。",
     appearance: { ...base.appearance, species: "megadragonite", form: "dragon" },
+  };
+}
+
+// メガヒードラン (battle-only mega, ヒードラナイト
+// 追加 2026-12-18): 【UR暫定】ファイア・メタル、
+// HP1070・こうげき48・すばやさ30。みずがためは
+// battle.tsx (ウォータ被弾でぼうぎょ+1)。
+// マグマストーム280遠単30%やけどCT1、ねっぷう
+// 140遠全30%やけどCT2。
+export function megaHeatranFighter(base: Fighter): Fighter {
+  return {
+    ...base,
+    name: "メガヒードラン",
+    epithet: "熔岩ポケモン",
+    elementId: "flame",
+    subElementId: "metal",
+    hp: 1070,
+    atk: 48,
+    spd: 30,
+    skill1Name: "マグマストーム",
+    skill1Power: 280,
+    skill1Desc: "熔岩の渦で遠距離から相手1体を攻撃する。命中した相手に30%の確率でやけどを付与する。使った後は1ターン使えない。",
+    skill1Element: "flame",
+    skill2Name: "ねっぷう",
+    skill2Power: 140,
+    skill2Desc: "熱い風で遠距離から相手全員を攻撃する。命中した相手に30%の確率でやけどを付与する。使った後は2ターン使えない。",
+    skill2Element: "flame",
+    abilityName: "みずがため",
+    abilityDesc: "ウォータの攻撃を受けた時、ぼうぎょが1段階上昇する。",
+    appearance: { ...base.appearance, species: "megaheatran", form: "beast" },
   };
 }
 
