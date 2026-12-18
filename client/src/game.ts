@@ -11980,6 +11980,12 @@ export function fusionFormFor(f: Fighter): Fighter | null {
   // so her form is previewed through the mega-style
   // オルギア button in card.tsx (orgiaAigisForm) and
   // never through the fusion （合体） slot.
+  // フランキー合体UI (player 2026-12-19: 合体UIがない):
+  // battle already transforms at HP50%以下 (battle.tsx);
+  // the card/detail 合体 button previews 将軍 from here.
+  if (species === "franky") {
+    return { ...frankyShogunFighter(f), artUrl: null };
+  }
   if (species === "greninja" && f.abilityName === "きずなへんげ") {
     return {
       ...f,
