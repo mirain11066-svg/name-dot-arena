@@ -2457,16 +2457,19 @@ function CardViewInner({
                 right: 0,
                 top: 0,
                 bottom: 0,
-                overflow: "hidden",
+                // nda-card-name-wide-v1: 名前の文字が左に
+                // 見切れる対策。表示範囲を広げ、縁取り
+                // フィルタ分も切らない。
+                overflow: "visible",
                 alignItems: "flex-start",
-                gap: compact ? 1 : 2,
+                gap: compact ? 3 : 5,
                 // Name plate: a dot-textured banner down the
                 // right edge with a solid gold spine, so the
                 // vertical name and epithet always read as one
                 // proud title strip standing on the plate —
                 // never scattered bare across the character's
                 // face or the scenery.
-                padding: compact ? "5px 1px" : "7px 2px",
+                padding: compact ? "5px 5px 5px 7px" : "7px 7px 7px 10px", // nda-card-name-wide-v1
                 borderRadius: 10,
                 background:
                   "radial-gradient(rgba(244,201,47,0.10) 1.2px, transparent 1.6px) 0 0 / 8px 8px, linear-gradient(270deg, rgba(5,8,20,0.55) 0%, rgba(5,8,20,0.30) 72%, rgba(5,8,20,0) 100%)",
@@ -2516,6 +2519,7 @@ function CardViewInner({
                   // (player fix 2026-12-09: it was too small to
                   // read), in the same pop font.
                   whiteSpace: "nowrap",
+                  padding: "0 3px", // nda-card-name-wide-v1
                   fontSize: epithetFontSize,
                   fontWeight: 700,
                   color: ec,
@@ -2553,6 +2557,7 @@ function CardViewInner({
                   // as messy); the excitement comes from the
                   // pop font, the size and the soft gradient.
                   whiteSpace: "nowrap",
+                  padding: "0 4px", // nda-card-name-wide-v1
                   fontSize: nameFontSize,
                   lineHeight: 1.08,
                   letterSpacing: "0.03em",
@@ -6336,6 +6341,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
               e.stopPropagation();
               setSkillDetail(null);
               setAbilityOpen(false);
+              setFusionFormName(null); // nda-greninja-fusion-ui-v1
               setMegaPreview(megaPreview === "gr" ? null : "gr");
             }}
             className="font-dot"
@@ -6364,8 +6370,10 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
               the mega UI and the fusion UI never overlap.
               A card with two fusion forms （キュレム) gets
               one button per form. */}
-          {bare &&
-            fusionForms.map((fm) => {
+          {/* nda-greninja-fusion-ui-v1: 合体UIはプレビュー内
+              だけでなくカード詳細でも常に出す (player
+              2026-12-19: プレビュー内にしかない)。 */}
+          {fusionForms.map((fm) => {
               const thisActive = fusedActive && activeFusionForm?.name === fm.name;
               const shortLabel =
                 fm.name === "ブラックキュレム"
@@ -6401,6 +6409,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
                     e.stopPropagation();
                     setSkillDetail(null);
                     setAbilityOpen(false);
+                    setMegaPreview(null); // nda-greninja-fusion-ui-v1
                     setFusionFormName(thisActive ? null : fm.name);
                   }}
                   className="font-dot"

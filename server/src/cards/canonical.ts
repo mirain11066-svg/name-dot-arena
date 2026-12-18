@@ -38,6 +38,19 @@ export function canonicalNameFor(rawName) {
   // アーデンイズニア（中点なし）は別名未登録で当たらなかった。
   // 進化の秘宝 (2026-12-18): 旧表記「進化の秘法」も
   // 同じアイテムに当たる。
+  // nda-fixed-names-0354-v1: 直近固定は旧別名・AI判定より
+  // 先に正規名へ。メタグラードンがメタグロスに寄った、
+  // ジラーチ仕様が変わらない、の再発防止。
+  if (name === "メタグラードン" || name === "メタ・グラードン" ||
+      name === "めたぐらーどん" || name === "めた・ぐらーどん" ||
+      name === "Meta Groudon")
+    return "メタ・グラードン";
+  if (name === "ジラーチ" || name === "じらーち" || name === "Jirachi")
+    return "ジラーチ";
+  if (name === "ドラパルト" || name === "どらぱると" || name === "Dragapult")
+    return "ドラパルト";
+  if (name === "レジドラゴ" || name === "れじどらご" || name === "Regidrago")
+    return "レジドラゴ";
   if (name === "進化の秘法" || name === "しんかのひほう")
     return "進化の秘宝";
   if (name === "ムク" || name === "むく")

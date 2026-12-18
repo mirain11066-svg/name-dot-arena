@@ -1285,3 +1285,50 @@ export function regielekiCard(name: string): GeneratedCard {
     scene: { bgTop: "#101736", bgBottom: "#04061a", pattern: "vortex", effect: "sparkles", effectColor: "#f6d92e" },
   };
 }
+
+// レジドラゴ (Regidrago, fixed, player photo/spec 2026-12-19):
+// SSR, りゅうぎょくポケモン, ドラゴン, HP1040 pinned,
+// こうげき38, すばやさ38, ability りゅうのあぎと
+// (自身のドラゴン与ダメ30%アップ: battle.tsx power lift).
+// りゅうのはどう (遠・単・ドラゴン, 260) 30%恐怖,
+// ドラゴンエナジー (遠・全・ドラゴン, 150) HP50%以上で
+// 与ダメ20%アップ CT2. nda-regidrago-fixed-v1
+export function regidragoCard(name: string): GeneratedCard {
+  return {
+    name: "レジドラゴ",
+    epithet: "りゅうぎょくポケモン",
+    classId: "monster",
+    elementId: "dragon",
+    rarity: "ultra",
+    hp: 1040,
+    atk: 38,
+    intel: 38,
+    def: 36,
+    spd: 38,
+    skill1Name: "りゅうのはどう",
+    skill1Power: 260,
+    skill1Desc: "竜の波動を敵1体へ遠距離から放つ。30%の確率で相手を恐怖状態にする。",
+    skill1Element: "dragon",
+    skill2Name: "ドラゴンエナジー",
+    skill2Power: 150,
+    skill2Desc: "生命力を竜のエネルギーに変えて敵全体へ遠距離から放つ。自身のHPが50%以上なら与ダメが20%アップする。使用後は2ターン休む。",
+    skill2Element: "dragon",
+    abilityName: "りゅうのあぎと",
+    abilityDesc: "自身のドラゴンの与ダメが30%アップする。",
+    appearance: {
+      species: "regidrago",
+      form: "dragon",
+      skin: "#d92b5a",
+      hairStyle: 0,
+      hair: "#33555a",
+      primary: "#d92b5a",
+      secondary: "#33555a",
+      accent: "#3ab6e8",
+      headgear: "none",
+      weapon: "none",
+      back: "none",
+      eye: "#3ab6e8",
+    },
+    scene: { bgTop: "#10241c", bgBottom: "#040a08", pattern: "vortex", effect: "sparkles", effectColor: "#d92b5a" },
+  };
+}

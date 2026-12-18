@@ -434,44 +434,50 @@ export function drakloakCard(name) {
     scene: { bgTop: "#2c1a5e", bgBottom: "#0d0618", pattern: "rays", effect: "embers", effectColor: "#9a7bff" }
   };
 }
+// ドラパルト (Dragapult, fixed, player photo/spec 2026-12-19):
+// SSR, ステルスポケモン, ホラー/ドラゴン, HP900 pinned,
+// こうげき36, すばやさ48, ability クリアボディ.
+// ドラゴンアロー (遠・単・ドラゴン, 120x2) 15%恐怖,
+// ゴーストダイブ (近・単・ホラー, 240) 30%呪い.
+// nda-dragapult-fixed-v1
 export function dragapultCard(name) {
   return {
-    name,
-    epithet: "音速の幽竜",
+    name: "ドラパルト",
+    epithet: "ステルスポケモン",
     classId: "monster",
-    elementId: "dragon",
-    rarity: "sp",
-    hp: 165,
-    atk: 30,
-    intel: 27,
-    def: 22,
-    spd: 38,
-    skill1Name: "ドラゴンダーツ",
-    skill1Power: 260,
-    skill1Desc: null,
+    elementId: "horror",
+    rarity: "ultra",
+    hp: 900,
+    atk: 36,
+    intel: 36,
+    def: 34,
+    spd: 48,
+    skill1Name: "ドラゴンアロー",
+    skill1Power: 120,
+    skill1Desc: "ドラメシヤを2匹、敵1体へ遠距離から射出する。ヒットした相手に15%の確率で恐怖を付与する。",
     skill1Element: "dragon",
     skill2Name: "ゴーストダイブ",
     skill2Power: 240,
-    skill2Desc: null,
+    skill2Desc: "姿を消してから敵1体へ近距離で奇襲する。30%の確率で相手を呪い状態にする。",
     skill2Element: "horror",
-    abilityName: null,
-    abilityDesc: null,
-    subElementId: "horror",
+    abilityName: "クリアボディ",
+    abilityDesc: "相手の効果で自身の能力が低下しない。",
+    subElementId: "dragon",
     appearance: {
       species: "dragapult",
       form: "dragon",
-      skin: "#a5d6a7",
+      skin: "#7fd8d2",
       hairStyle: 0,
-      hair: "#2e7d32",
-      primary: "#2e7d32",
-      secondary: "#263238",
-      accent: "#e53935",
+      hair: "#2b3a42",
+      primary: "#7fd8d2",
+      secondary: "#2b3a42",
+      accent: "#e2546a",
       headgear: "none",
       weapon: "none",
       back: "none",
-      eye: "#20242e"
+      eye: "#f6d92e"
     },
-    scene: { bgTop: "#2c1a5e", bgBottom: "#0d0618", pattern: "rays", effect: "embers", effectColor: "#9a7bff" }
+    scene: { bgTop: "#141a3d", bgBottom: "#05070f", pattern: "rays", effect: "sparkles", effectColor: "#7fd8d2" }
   };
 }
 export function zacianCard(name) {

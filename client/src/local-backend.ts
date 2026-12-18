@@ -498,6 +498,13 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     }
     const existing = s.cards.find((c) => c.name === name);
     if (existing) {
+      // nda-fixed-names-0354-v1: 所持済み固定カードは召喚時も
+      // 現在の固定仕様へ更新 (ジラーチ仕様が変わらない対策)。
+      const gen0 = generateFromName(existing.name);
+      if (gen0.appearance.species && (existing.hp !== gen0.hp || existing.skill1Name !== gen0.skill1Name || existing.skill2Name !== gen0.skill2Name || existing.abilityName !== gen0.abilityName || existing.epithet !== gen0.epithet || existing.atk !== gen0.atk || existing.spd !== gen0.spd)) {
+        Object.assign(existing, gen0, { id: existing.id, serial: existing.serial, certCode: existing.certCode, wins: existing.wins, losses: existing.losses, createdAt: existing.createdAt, artUrl: null, boxArtId: existing.boxArtId });
+        save();
+      }
       return { card: withBoxArt(ensureBoxArt(existing)), alreadyOwned: true, cpGained: 0, summonEnergy: settleTickets(s), levelUp: null };
     }
     if (settleTickets(s) < 1) throw new Error("ガチャチケットが足りないよ。毎日ログインで100枚もらえるよ");
@@ -535,7 +542,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     for (const card of s.cards) {
       const gen = generateFromName(card.name);
       if (!gen.appearance.species) continue;
-      if (card.hp === gen.hp && card.skill1Name === gen.skill1Name && card.epithet === gen.epithet) continue;
+      if (card.hp === gen.hp && card.skill1Name === gen.skill1Name && card.skill2Name === gen.skill2Name && card.skill1Power === gen.skill1Power && card.skill2Power === gen.skill2Power && card.abilityName === gen.abilityName && card.atk === gen.atk && card.spd === gen.spd && card.epithet === gen.epithet) continue; // nda-fixed-names-0354-v1
       Object.assign(card, gen, { id: card.id, serial: card.serial, certCode: card.certCode, wins: card.wins, losses: card.losses, createdAt: card.createdAt, artUrl: null });
       registered.push(card.name);
     }
@@ -666,13 +673,13 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     // Owned rows from old definitions (デク/メリオダス/
     // ゼルドリス/ガルーラ, player specs 2026-12-18) upgrade
     // to the current fixed spec/art on listing.
-    const UPGRADE = new Set(["緑谷出久", "デク", "メリオダス", "ゼルドリス", "ガルーラ", "ホウエンのダイゴ", "ツワブキダイゴ", "ダイゴ（ポケットモンスター）", "ユメコ", "モモンガ", "モモンガ（ちいかわ）", "邪蒼鎧デルメゼ", "デルメゼ", "相澤消太", "イレイザーヘッド", "魔神王", "マエル", "まえる", "最高神", "翠将鬼ジェルザーク", "ジェルザーク", "羅刹王バラシュナ", "バラシュナ", "佐藤和真", "冥骸魔レギルラッゾ＆獣魔ローガスト", "レギルラッゾ", "ローガスト", "ネビル・ロングボトム", "ネビル", "人造人間17号", "17号", "ソウブレイズ", "ゲッコウガ", "マフォクシー", "東山コベニ", "コベニ", "人造人間18号", "18号", "アベンガネ", "人造人間16号", "16号", "セルマックス", "トルネコ", "ライアン＆ホイミン", "ライアン", "ホイミン", "ヒードラン", "メガヒードラン", "ライザリン・シュタウト"]);
+    const UPGRADE = new Set(["緑谷出久", "デク", "メリオダス", "ゼルドリス", "ガルーラ", "ホウエンのダイゴ", "ツワブキダイゴ", "ダイゴ（ポケットモンスター）", "ユメコ", "モモンガ", "モモンガ（ちいかわ）", "邪蒼鎧デルメゼ", "デルメゼ", "相澤消太", "イレイザーヘッド", "魔神王", "マエル", "まえる", "最高神", "翠将鬼ジェルザーク", "ジェルザーク", "羅刹王バラシュナ", "バラシュナ", "佐藤和真", "冥骸魔レギルラッゾ＆獣魔ローガスト", "レギルラッゾ", "ローガスト", "ネビル・ロングボトム", "ネビル", "人造人間17号", "17号", "ソウブレイズ", "ゲッコウガ", "マフォクシー", "東山コベニ", "コベニ", "人造人間18号", "18号", "アベンガネ", "人造人間16号", "16号", "セルマックス", "トルネコ", "ライアン＆ホイミン", "ライアン", "ホイミン", "ヒードラン", "メガヒードラン", "ライザリン・シュタウト", "ジラーチ", "じらーち", "レジエレキ", "れじえれき", "レジドラゴ", "れじどらご", "ドラパルト", "どらぱると", "メタ・グラードン", "メタグラードン", "めたぐらーどん"]); // nda-fixed-names-0354-v1
     let dirty = false;
     for (const c of db().cards) {
       if (!UPGRADE.has(c.name)) continue;
       const gen = generateFromName(c.name);
       if (!gen.appearance.species) continue;
-      if (c.appearance.species !== gen.appearance.species || c.skill1Name !== gen.skill1Name || c.hp !== gen.hp) {
+      if (c.appearance.species !== gen.appearance.species || c.skill1Name !== gen.skill1Name || c.skill2Name !== gen.skill2Name || c.skill1Power !== gen.skill1Power || c.skill2Power !== gen.skill2Power || c.abilityName !== gen.abilityName || c.epithet !== gen.epithet || c.atk !== gen.atk || c.spd !== gen.spd || c.hp !== gen.hp) { // nda-fixed-names-0354-v1
         Object.assign(c, gen, { id: c.id, serial: c.serial, certCode: c.certCode, wins: c.wins, losses: c.losses, createdAt: c.createdAt, artUrl: null, boxArtId: c.boxArtId });
         dirty = true;
       } else if (c.artUrl) { c.artUrl = null; dirty = true; }

@@ -1054,7 +1054,9 @@ kyogre: "kyogre-art-v2.webp", // nda-kyogre-alpha-v1
 malamar: "malamar-art-v2.webp", // nda-malamar-photo-v1
 darkdialga: "darkdialga-art-v1.webp", // 闇のディアルガ (player spec 2026-12-19)
 metagroudon: "metagroudon-art.webp", // nda-meta-groudon-v1
-jirachi: "jirachi-art-v2.webp", // nda-jirachi-fixed-v1
+jirachi: "jirachi-art-prev.webp", // 前の絵 (player 2026-12-19)
+dragapult: "dragapult-art-v2.webp", // nda-dragapult-fixed-v1
+regidrago: "regidrago-art-v1.webp", // nda-regidrago-fixed-v1
 regieleki: "regieleki-art-v1.webp", // nda-regieleki-fixed-v1
 hagoromo: "hagoromo-art-v2.webp", // nda-hagoromo-photo-v1
 floette: "floette-art-v2.webp", // nda-floette-photo-v1
@@ -1789,6 +1791,8 @@ if (species === "megaheatran") return "legend"; // UR暫定 (player spec 2026-12
 if (species === "metagroudon") return "splr"; // LR (player spec 2026-12-19, nda-meta-groudon-v1)
 if (species === "jirachi") return "ultra"; // SSR (player spec 2026-12-19, nda-jirachi-fixed-v1)
 if (species === "regieleki") return "ultra"; // SSR (player spec 2026-12-19, nda-regieleki-fixed-v1)
+if (species === "regidrago") return "ultra"; // SSR (player spec 2026-12-19, nda-regidrago-fixed-v1)
+if (species === "dragapult") return "ultra"; // SSR (player spec 2026-12-19, nda-dragapult-fixed-v1)
 if (species === "primalgroudon" || species === "primalkyogre" || species === "megarayquaza") return "legend"; // UR (player spec 2026-12-19)
   if (species === "achilles2026" || species === "druddigon2026" || species === "stunfisk2026") return "sr"; // SR (2026-12-18 audit)
   if (species === "golurk2026" || species === "conkeldurr2026") return "ultra"; // SSR (2026-12-18 audit)
@@ -1939,6 +1943,9 @@ async function toCard(ctx: Ctx, row: CardRow) {
       fixed.appearance.species !== "ceruledge" &&
       fixed.appearance.species !== "jirachi" && // nda-jirachi-fixed-v1: 旧絵blobを渡さず新絵を表示
       fixed.appearance.species !== "regieleki" && // nda-regieleki-fixed-v1
+      fixed.appearance.species !== "dragapult" && // nda-dragapult-fixed-v1
+      fixed.appearance.species !== "regidrago" && // nda-regidrago-fixed-v1
+      fixed.appearance.species !== "metagroudon" && // nda-fixed-names-0354-v1
       (!isFixed || row.artBlobKey.startsWith(BUNDLED_ART_KEY_PREFIX))
         ? await artKeyUrl(ctx, row.artBlobKey)
         : null,
@@ -2400,16 +2407,26 @@ async function upgradeToFixed(ctx: Ctx, row: CardRow): Promise<CardRow> {
     gen.appearance.species === "jirachi" && !!row.artBlobKey; // nda-jirachi-fixed-v1
   const regielekiOldArt =
     gen.appearance.species === "regieleki" && !!row.artBlobKey; // nda-regieleki-fixed-v1
+  const fixed0354OldArt =
+    (gen.appearance.species === "dragapult" ||
+      gen.appearance.species === "regidrago" ||
+      gen.appearance.species === "metagroudon") && !!row.artBlobKey; // nda-fixed-names-0354-v1
   const hagoromoFloetteOldArt =
     (gen.appearance.species === "hagoromo" || gen.appearance.species === "floette") && !!row.artBlobKey; // nda-hagoromo-photo-v1
   const stale =
-    ceruledgeOldArt || satoshiOldArt || groudonOldArt || kyogreMalamarOldArt || jirachiOldArt || regielekiOldArt || hagoromoFloetteOldArt ||
+    ceruledgeOldArt || satoshiOldArt || groudonOldArt || kyogreMalamarOldArt || jirachiOldArt || regielekiOldArt || fixed0354OldArt || hagoromoFloetteOldArt ||
     row.name !== gen.name ||
     app.species !== gen.appearance.species ||
     row.skill1Desc !== gen.skill1Desc ||
     row.skill1Name !== gen.skill1Name ||
+    row.skill1Power !== gen.skill1Power ||
     row.skill2Name !== gen.skill2Name ||
     row.skill2Power !== gen.skill2Power ||
+    row.abilityName !== gen.abilityName ||
+    row.abilityDesc !== gen.abilityDesc ||
+    row.classId !== gen.classId ||
+    row.intel !== gen.intel ||
+    row.def !== gen.def ||
     row.epithet !== gen.epithet ||
     row.rarity !== strengthRarity(gen) ||
     row.elementId !== gen.elementId ||
@@ -2449,7 +2466,7 @@ async function upgradeToFixed(ctx: Ctx, row: CardRow): Promise<CardRow> {
       // Species changed (old definition row): drop the old
       // art blob key so the old picture URL cannot shadow
       // the current bundled art (デク 2026-12-18).
-      ...(app.species !== gen.appearance.species || ceruledgeOldArt || satoshiOldArt || groudonOldArt || jirachiOldArt || regielekiOldArt || kyogreMalamarOldArt || hagoromoFloetteOldArt
+      ...(app.species !== gen.appearance.species || ceruledgeOldArt || satoshiOldArt || groudonOldArt || jirachiOldArt || regielekiOldArt || fixed0354OldArt || kyogreMalamarOldArt || hagoromoFloetteOldArt
         ? { artBlobKey: null }
         : {}),
     })
@@ -5037,7 +5054,7 @@ export const Actions = {
         "ガルーラ",
         "ホウエンのダイゴ", "ツワブキダイゴ", "ダイゴ（ポケットモンスター）", "ユメコ", "モモンガ", "モモンガ（ちいかわ）", "邪蒼鎧デルメゼ", "デルメゼ", "相澤消太", "イレイザーヘッド", "魔神王", "マエル", "まえる", "最高神", "翠将鬼ジェルザーク", "ジェルザーク", "羅刹王バラシュナ", "バラシュナ", "佐藤和真", "冥骸魔レギルラッゾ＆獣魔ローガスト", "レギルラッゾ", "ローガスト", "ネビル・ロングボトム", "ネビル", "人造人間17号", "17号", "ソウブレイズ", "ゲッコウガ", "マフォクシー", "東山コベニ", "コベニ",
         "ホウエンのダイゴ", "ツワブキダイゴ", "ダイゴ（ポケットモンスター）", "ユメコ", "モモンガ", "モモンガ（ちいかわ）", "邪蒼鎧デルメゼ", "デルメゼ", "相澤消太", "イレイザーヘッド", "魔神王", "マエル", "まえる", "最高神", "翠将鬼ジェルザーク", "ジェルザーク", "羅刹王バラシュナ", "バラシュナ", "佐藤和真", "冥骸魔レギルラッゾ＆獣魔ローガスト", "レギルラッゾ", "ローガスト", "ネビル・ロングボトム", "ネビル", "人造人間17号", "17号", "人造人間18号", "18号", "アベンガネ", "人造人間16号", "16号", "セルマックス", "ライザリン・シュタウト",
-        "ホウエンのダイゴ", "ツワブキダイゴ", "ダイゴ（ポケットモンスター）", "ユメコ", "モモンガ", "モモンガ（ちいかわ）", "邪蒼鎧デルメゼ", "デルメゼ", "相澤消太", "イレイザーヘッド", "魔神王", "マエル", "まえる", "最高神", "翠将鬼ジェルザーク", "ジェルザーク", "羅刹王バラシュナ", "バラシュナ", "佐藤和真", "冥骸魔レギルラッゾ＆獣魔ローガスト", "レギルラッゾ", "ローガスト", "ネビル・ロングボトム", "ネビル", "人造人間17号", "17号", "トルネコ", "ライアン＆ホイミン", "ライアン", "ホイミン", "ヒードラン", "メガヒードラン", "ジラーチ", "じらーち", "レジエレキ", "れじえれき", // nda-regieleki-fixed-v1
+        "ホウエンのダイゴ", "ツワブキダイゴ", "ダイゴ（ポケットモンスター）", "ユメコ", "モモンガ", "モモンガ（ちいかわ）", "邪蒼鎧デルメゼ", "デルメゼ", "相澤消太", "イレイザーヘッド", "魔神王", "マエル", "まえる", "最高神", "翠将鬼ジェルザーク", "ジェルザーク", "羅刹王バラシュナ", "バラシュナ", "佐藤和真", "冥骸魔レギルラッゾ＆獣魔ローガスト", "レギルラッゾ", "ローガスト", "ネビル・ロングボトム", "ネビル", "人造人間17号", "17号", "トルネコ", "ライアン＆ホイミン", "ライアン", "ホイミン", "ヒードラン", "メガヒードラン", "ジラーチ", "じらーち", "レジエレキ", "れじえれき", "レジドラゴ", "れじどらご", "ドラパルト", "どらぱると", "メタ・グラードン", "メタグラードン", "めたぐらーどん", // nda-fixed-names-0354-v1
       ]);
       const upgraded = await Promise.all(
         rows.map((r) => (FIXED_UPGRADE_NAMES.has(r.name) ? upgradeToFixed(ctx, r) : r)),

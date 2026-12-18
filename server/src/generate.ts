@@ -551,7 +551,7 @@ COMBUSKEN_NAMES, CORPHISH_NAMES, CRADILY_NAMES, CRAWDAUNT_NAMES, DELCATTY_NAMES,
 DUSCLOPS_NAMES, DUSKNOIR_NAMES, DUSKULL_NAMES, DUSTOX_NAMES, ELECTRIKE_NAMES, EXPLOUD_NAMES,
 FEEBAS_NAMES, FLYGON_NAMES, FROSLASS_NAMES, GALLADE_NAMES, GARDEVOIR_NAMES, GLALIE_NAMES,
 GLINOONE_NAMES, GOREBYSS_NAMES, GROUDON_NAMES, GROVYLE_NAMES, GRUMPIG_NAMES, GULPIN_NAMES,
-GZIGZAGOON_NAMES, HARIYAMA_NAMES, HUNTAIL_NAMES, ILLUMISE_NAMES, JIRACHI_NAMES, KECLEON_NAMES, REGIELEKI_NAMES,
+GZIGZAGOON_NAMES, HARIYAMA_NAMES, HUNTAIL_NAMES, ILLUMISE_NAMES, JIRACHI_NAMES, KECLEON_NAMES, REGIELEKI_NAMES, REGIDRAGO_NAMES,
 KIRLIA_NAMES, KYOGRE_NAMES, LAIRON_NAMES, LATIAS_NAMES, LATIOS_NAMES, LILEEP_NAMES,
 LINOONE_NAMES, LOMBRE_NAMES, LOTAD_NAMES, LOUDRED_NAMES, LUDICOLO_NAMES, LUNATONE_NAMES,
 LUVDISC_NAMES, MAKUHITA_NAMES, MANECTRIC_NAMES, MARSHTOMP_NAMES, MASQUERAIN_NAMES, MAWILE_NAMES,
@@ -595,7 +595,7 @@ zangooseCard
 } from "./cards/pokemon-9";
 import {
 absolCard, bagonCard, beldumCard, chimechoCard, clamperlCard, froslassCard, glalieCard,
-gorebyssCard, groudonCard, huntailCard, jirachiCard, kyogreCard, latiasCard, latiosCard, regielekiCard,
+gorebyssCard, groudonCard, huntailCard, jirachiCard, kyogreCard, latiasCard, latiosCard, regielekiCard, regidragoCard,
 luvdiscCard, metangCard, rayquazaCard, regiceCard, regirockCard, registeelCard, relicanthCard,
 salamenceCard, sealeoCard, shelgonCard, snoruntCard, sphealCard, tropiusCard, walreinCard,
 wynautCard
@@ -1283,6 +1283,8 @@ function generateFromNameInner(rawName) {
     return jirachiCard(name);
   if (REGIELEKI_NAMES.includes(name))
     return regielekiCard(name); // nda-regieleki-fixed-v1
+  if (REGIDRAGO_NAMES.includes(name))
+    return regidragoCard(name); // nda-regidrago-fixed-v1
   if (DEOXYS_NAMES.includes(name))
     return deoxysCard(name);
   if (TURTWIG_NAMES.includes(name))
@@ -6660,6 +6662,10 @@ function remapHpForBalance(card) {
     return { ...card, hp: 960 }; // nda-jirachi-fixed-v1
   if (species === "regieleki")
     return { ...card, hp: 880 }; // nda-regieleki-fixed-v1
+  if (species === "regidrago")
+    return { ...card, hp: 1040 }; // nda-regidrago-fixed-v1
+  if (species === "dragapult")
+    return { ...card, hp: 900 }; // nda-dragapult-fixed-v1
   if (species === "hagoromo")
     return { ...card, hp: 1080 }; // nda-hagoromo-photo-v1
   if (species === "floette")

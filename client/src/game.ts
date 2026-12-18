@@ -6431,6 +6431,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "floette" && skillName === "ようせいのかぜ") return 2; // nda-floette-photo-v1
   if (species === "jirachi" && skillName === "はめつのねがい") return 2; // nda-jirachi-fixed-v1
   if (species === "regieleki" && skillName === "ライジングボルト") return 1; // nda-regieleki-fixed-v1
+  if (species === "regidrago" && skillName === "ドラゴンエナジー") return 2; // nda-regidrago-fixed-v1
   if (species === "primalgroudon" && skillName === "ほのおのパンチ") return 1;
   if (species === "primalgroudon" && skillName === "だんがいのつるぎ") return 3;
   if (species === "groudon" && skillName === "かえんほうしゃ") return 2; // nda-groudon-omega-v1
@@ -6792,6 +6793,9 @@ if (species === "floette") return "遠"; // nda-floette-photo-v1
 if (species === "jirachi" && skillName === "はめつのねがい") return "遠"; // nda-jirachi-fixed-v1
 if (species === "jirachi") return "近";
 if (species === "regieleki") return "遠"; // nda-regieleki-fixed-v1
+if (species === "regidrago") return "遠"; // nda-regidrago-fixed-v1
+if (species === "dragapult" && skillName === "ドラゴンアロー") return "遠"; // nda-dragapult-fixed-v1
+if (species === "dragapult") return "近";
 if (species === "primalgroudon") return "近";
 if (species === "groudon" && skillName === "かえんほうしゃ") return "遠"; // nda-groudon-omega-v1
 if (species === "groudon") return "近";
@@ -9569,6 +9573,9 @@ export function skillScopeMarkFor(skillName: string, species?: string): "単" | 
   if (species === "floette") return "単";
   if (species === "jirachi") return "単"; // nda-jirachi-fixed-v1
   if (species === "regieleki") return "単"; // nda-regieleki-fixed-v1
+  if (species === "regidrago" && skillName === "ドラゴンエナジー") return "全"; // nda-regidrago-fixed-v1
+  if (species === "regidrago") return "単";
+  if (species === "dragapult") return "単"; // nda-dragapult-fixed-v1
   if (species === "primalgroudon" && skillName === "だんがいのつるぎ") return "全";
   if (species === "primalgroudon") return "単";
   if (species === "groudon" && skillName === "かえんほうしゃ") return "全"; // nda-groudon-omega-v1
@@ -9810,6 +9817,7 @@ export function skillHitCount(skillName: string, species?: string | null): numbe
   if (species === "ajurozak" && skillName === "アジュロラッシュ") return 5;
   if (species === "urshifu-rapid-gigantamax" && skillName === "キョダイレンゲキ") return 3;
   if (species === "urshifu-rapid" && skillName === "すいりゅうれんだ") return 3;
+  if (species === "dragapult" && skillName === "ドラゴンアロー") return 2; // nda-dragapult-fixed-v1 120x2
   if (species === "neji" && skillName === "柔拳法・八卦六十四掌") return 5;
   if (skillName === "伝説の弓射") return 5;
   switch (species) {

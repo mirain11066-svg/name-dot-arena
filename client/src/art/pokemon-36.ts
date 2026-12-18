@@ -13,7 +13,7 @@ import duraludonArt from "../assets/duraludon-art.webp";
 import archaludonArt from "../assets/archaludon-art.webp";
 import dreepyArt from "../assets/dreepy-art.webp";
 import drakloakArt from "../assets/drakloak-art.webp";
-import dragapultArt from "../assets/dragapult-art.webp";
+import dragapultArt from "../assets/dragapult-art-v2.webp"; // nda-dragapult-fixed-v1
 import zacianArt from "../assets/zacian-art.webp";
 import zamazentaArt from "../assets/zamazenta-art.webp";
 import eternatusArt from "../assets/eternatus-art.webp";
