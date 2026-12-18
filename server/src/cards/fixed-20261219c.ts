@@ -88,7 +88,19 @@ export function razor2026Card(): GeneratedCard {
     abilityName: "14人の悪魔", abilityDesc: "自身の与ダメが20%アップする。",
     appearance: { species: "razor2026", primary: "#f0ead8", secondary: "#8a1a2a", hair: "#3a2a5a" } });
 }
+export const CONAN2026_NAMES = ["江戸川コナン", "コナン", "江戸川コナン（名探偵コナン）", "名探偵コナンの江戸川コナン", "えどがわこなん", "こなん", "Edogawa Conan", "Conan Edogawa"]; // nda-conan-v1
+export function conan2026Card(): GeneratedCard {
+  return base({ name: "江戸川コナン", epithet: "見た目は子供、頭脳は大人", elementId: "brave", subElementId: "light",
+    rarity: "ultra", hp: 920, atk: 38, spd: 42,
+    skill1Name: "キック力増強シューズ", skill1Power: 270, skill1Element: "brave",
+    skill1Desc: "巨大サッカーボールを敵1体へ遠距離から蹴り飛ばす。30%の確率ですくみを付与する。使用後は1ターン休む。",
+    skill2Name: "腕時計型麻酔銃", skill2Power: 0, skill2Element: "normal",
+    skill2Desc: "敵1体へ遠距離から麻酔針を撃ち、ねむけを付与する。使用後は2ターン休む。",
+    abilityName: "真実はいつもひとつ", abilityDesc: "自身の与ダメが20%アップする。",
+    appearance: { species: "conan2026", primary: "#26355e", secondary: "#d92b3a", hair: "#4a2c1a", eye: "#2a6ad9" } });
+}
 export function fixed20261219cCard(name: string): GeneratedCard | null {
+  if (CONAN2026_NAMES.includes(name)) return conan2026Card(); // nda-conan-v1
   if (USAPYON_EMPEROR_NAMES.includes(name)) return usapyonEmperorCard();
   if (USAPYON_VADER_NAMES.includes(name)) return usapyonVaderCard();
   if (USAPYON2026_NAMES.includes(name)) return usapyonCard();

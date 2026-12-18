@@ -6391,6 +6391,8 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "gon" || species === "mimikyu" || species === "mimikyu-busted") return 0;
   if (species === "razor2026" && skillName === "14人の悪魔") return 1;
   if (species === "razor2026") return 0;
+  if (species === "conan2026" && skillName === "腕時計型麻酔銃") return 2; // nda-conan-v1
+  if (species === "conan2026") return 1;
   if (species === "endo") {
     if (skillName === "ゴッドハンド") return 1;
     if (skillName === "マジンザハンド" || skillName === "マジン・ザ・ハンド") return 2;
@@ -6875,6 +6877,7 @@ if (species === "razor2026") return "遠"; // nda-razor-v1
 if (species === "darkrai" || species === "razor2026") return "遠";
 if (species === "gon" && skillName === "ジャジャン拳・パー") return "遠";
 if (["gon","gon-san","mimikyu","mimikyu-busted"].includes(species)) return "近";
+if (species === "conan2026") return "遠"; // nda-conan-v1
 if (species === "dragapult" && skillName === "ドラゴンアロー") return "遠"; // nda-dragapult-fixed-v1
 if (species === "dragapult") return "近";
 if (species === "primalgroudon") return "近";
@@ -9688,6 +9691,7 @@ if (species === "razor2026") return "単";
 if (species === "darkrai" && skillName === "ダークホール") return "全";
 if (species === "razor2026" && skillName === "14人の悪魔") return "全";
 if (["darkrai","gon","gon-san","mimikyu","mimikyu-busted","razor2026"].includes(species)) return "単";
+if (species === "conan2026") return "単"; // nda-conan-v1
 if (species === "dragapult") return "単"; // nda-dragapult-fixed-v1
   if (species === "primalgroudon" && skillName === "だんがいのつるぎ") return "全";
   if (species === "primalgroudon") return "単";

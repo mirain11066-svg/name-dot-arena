@@ -6694,6 +6694,7 @@ function remapHpForBalance(card) {
   if (species === "gon") return { ...card, hp: 900 };
   if (species === "gon-san") return { ...card, hp: 1080 };
   if (species === "razor2026") return { ...card, hp: 960 };
+  if (species === "conan2026") return { ...card, hp: 920 }; // nda-conan-v1
   if (species === "hagoromo")
     return { ...card, hp: 1080 }; // nda-hagoromo-photo-v1
   if (species === "floette")
