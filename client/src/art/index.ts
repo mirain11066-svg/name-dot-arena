@@ -211,6 +211,7 @@ import { ART as ART_fixed_20261219d } from "./fixed-20261219d"; // nda-gon-art-v
 import { ART as ART_pending_art_0445_20261219 } from "./pending-art-0445-20261219"; // nda-pending-art-51-v1
 import { ART as ART_pending_art_d_20261219 } from "./pending-art-d-20261219"; // nda-pending-art-51-v1
 import { ART as ART_pending_art_next_20261219 } from "./pending-art-next-20261219"; // nda-pending-art-next-25-v1
+import { ART as ART_pending_art_next2_20261219 } from "./pending-art-next2-20261219"; // nda-pending-art-next2-25-v1
 import { ART as ART_fixed_20261219e } from "./fixed-20261219e"; // nda-all-20261219e
 
 export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string }> = {
@@ -420,6 +421,7 @@ export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string
   ...ART_pending_art_0445_20261219, // nda-pending-art-51-v1 (25枚)
   ...ART_pending_art_d_20261219, // nda-pending-art-51-v1 (26枚)
   ...ART_pending_art_next_20261219, // nda-pending-art-next-25-v1 (ベレス〜シグルド25枚)
+  ...ART_pending_art_next2_20261219, // nda-pending-art-next2-25-v1 (タクミ〜糸魚川養子25枚)
   ...ART_fixed_20261219e, // nda-all-20261219e
 };
 
@@ -628,5 +630,6 @@ export const ART_WORK_MODULES: { file: string; title: string }[] = [
   { file: "art/pending-art-0445-20261219.ts", title: "イラスト未生成pending生成バッチ0445（25枚）" },
   { file: "art/pending-art-d-20261219.ts", title: "イラスト未生成pending生成バッチD（26枚）" },
   { file: "art/pending-art-next-20261219.ts", title: "イラスト未生成pending生成バッチnext（25枚）" },
+  { file: "art/pending-art-next2-20261219.ts", title: "イラスト未生成pending生成バッチnext2（25枚）" },
   { file: "art/fixed-20261219e.ts", title: "ダークライ・ミミッキュ・ゴンさん・レイザー・マスキッパ絵差し替え" },
 ];
