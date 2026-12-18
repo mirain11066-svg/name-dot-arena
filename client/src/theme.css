@@ -12328,3 +12328,11 @@ body {
 body {
   hanging-punctuation: allow-end;
 }
+
+/* nda-polish-no-ligature-v1 (2026-12-18): 英字のカード名・二つ名で
+   fi や ffi が合字にくっついて1文字に見え、名前の綴りが
+   読み取りにくくなることがある。合字だけ止めて1文字ずつ
+   そのまま読めるようにする。寸法は変えない。末尾固定。 */
+body {
+  font-variant-ligatures: none;
+}
