@@ -12214,3 +12214,14 @@ select option:checked {
   background-color: #f4c92f;
   color: #4a2f06;
 }
+
+/* nda-polish-inverted-colors-v1 (2026-12-18): OSの色反転
+   (inverted-colors)では画面全体が反転し、カード絵やQRカメラ映像
+   までネガになって誰の絵か分からなくなる。その環境だけ絵・映像・
+   キャンバスをもう一度反転して元の色に戻す。通常表示は無影響で
+   寸法も変えない。末尾固定。 */
+@media (inverted-colors: inverted) {
+  img, video, canvas {
+    filter: invert(1) hue-rotate(180deg);
+  }
+}
