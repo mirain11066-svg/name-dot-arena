@@ -1563,3 +1563,27 @@ ab: ["セイレーンの歌声（セイレーンのうたごえ）", "ターン�
 scene: { bgTop: "#a8dcf0", bgBottom: "#4a9ac8", pattern: "waves", effect: "sparkles", effectColor: "#ffffff"},
 });
 }
+
+// ヴァルハザク【UR】屍套龍、ドラゴン・クリーピー、
+// HP1070・こうげき47・すばやさ30 (player spec
+// 2026-12-18, モンスターハンター)。瘴気: ターン終了時
+// 相手全体30%毒 (battle.tsx ターン終了時 sweep、両側)。
+// 瘴気ブレス280遠単クリーピー30%毒CT1、瘴気拡散150
+// 遠全クリーピー30%こうげき1段階低下CT3。
+export const VALKHAZAK2026_NAMES = ["ヴァルハザク", "バルハザク", "ゔぁるはざく", "ばるはざく", "Vaal Hazak"];
+export function valkhazak2026Card(name: string): GeneratedCard {
+return fixed20261218("ヴァルハザク", {
+epithet: "屍套龍（しとうりゅう）", classId: "monster",
+elementId: "dragon", subElementId: "creepy",
+hp: 1070, atk: 47, def: 38, spd: 30,
+form: "dragon", species: "valkhazak2026", back: "wings",
+skin: "#7fb6c9", hair: "#8e2434", primary: "#7fb6c9",
+secondary: "#8e2434", accent: "#b7e33a",
+s1: ["瘴気ブレス（しょうきブレス）", 280, "creepy"],
+d1: "溜め込んだ瘴気を照射して遠距離から相手1体を攻撃する。命中した相手に30%の確率で毒を付与する。使った後は1ターン使えない。",
+s2: ["瘴気拡散（しょうきかくさん）", 150, "creepy"],
+d2: "瘴気を広範囲に拡散させて遠距離から相手全員を攻撃する。命中した相手のこうげきが30%の確率で1段階低下する。使った後は3ターン使えない。",
+ab: ["瘴気（しょうき）", "ターン終了時、相手全体に30%の確率で毒を付与する。"],
+scene: { bgTop: "#26324f", bgBottom: "#17251f", pattern: "vortex", effect: "embers", effectColor: "#b7e33a"},
+});
+}

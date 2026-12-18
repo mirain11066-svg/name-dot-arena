@@ -6476,6 +6476,8 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
  if (species === "tashigi2026" && skillName === "乱香蝶（らんがちょう）") return 1;
   if (species === "siren2026" && skillName === "人魚のコーラス（にんぎょのコーラス）") return 2;
   if (species === "gloriosa2026" && skillName === "老いてなおの護身術（おいてなおのごしんじゅつ）") return 1;
+  if (species === "valkhazak2026" && skillName === "瘴気ブレス（しょうきブレス）") return 1;
+  if (species === "valkhazak2026" && skillName === "瘴気拡散（しょうきかくさん）") return 3;
   if (species === "hassan2026" && skillName === "せいけんづき") return 1;
   if (species === "mireyu2026" && skillName === "ベホイミ") return 1;
   if (species === "mireyu2026" && skillName === "スクルト") return 2;
@@ -6621,6 +6623,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
  if (species === "tashigi2026") return "近";
   if (species === "barbara2026" || species === "maomao2026" || species === "pisaro2026" || species === "katojun2026" || species === "garumazzo2026" || species === "megadragonite" || species === "siren2026") return "遠";
   if (species === "gloriosa2026") return "近";
+  if (species === "valkhazak2026") return "遠";
   if (species === "jinshi2026" && skillName === "剣術（けんじゅつ）") return "近";
   if (species === "jinshi2026") return "遠";
   if (species === "despisaro2026" && skillName === "魔族の爪（まぞくのつめ）") return "近";
@@ -9428,6 +9431,8 @@ export function skillScopeMarkFor(skillName: string, species?: string): "単" | 
   if (species === "siren2026" && skillName === "人魚のコーラス（にんぎょのコーラス）") return "全";
   if (species === "siren2026") return "単";
   if (species === "gloriosa2026") return "単";
+  if (species === "valkhazak2026" && skillName === "瘴気拡散（しょうきかくさん）") return "全";
+  if (species === "valkhazak2026") return "単";
   if (species === "chamoro") return "単";
   if (species === "lucci" || species === "lucci-awakened" || species === "dhoulmagus" || species === "dhoulmagus-bird") return "単";
   if (species === "jahagaros" || species === "retis") return "単";
