@@ -10009,7 +10009,7 @@ export function skillHitCount(skillName: string, species?: string | null): numbe
   if (species === "ffxmagus" && skillName === "リトルナーレ") return 15;
   if (species === "ffxmagus" && skillName === "デルタアタック") return 6;
   if (species === "sephiroth2026" && skillName.startsWith("八刀一閃")) return 8;
-  if (species === "ffxwakka" && skillName === "アタックリール") { const n = 1 + Math.floor(Math.random() * 12); return Math.random() < 0.2 ? n * 2 : n; } // スロット: 1〜12回、揃うと2倍
+  if (species === "ffxwakka" && skillName === "アタックリール") { const n = 1 + Math.floor(Math.random() * 12); return Math.random() < 0.25 ? n * 2 : n; } // スロット: 1〜12回、揃うと2倍 (nda-wakka-slot-v1 battle側と25%統一)
   if (species === "ajurozak" && skillName === "アジュロラッシュ") return 5;
   if (species === "urshifu-rapid-gigantamax" && skillName === "キョダイレンゲキ") return 3;
   if (species === "urshifu-rapid" && skillName === "すいりゅうれんだ") return 3;
