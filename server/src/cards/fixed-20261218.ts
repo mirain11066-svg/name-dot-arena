@@ -972,3 +972,54 @@ export function knov2026Card(name: string): GeneratedCard {
     scene: { bgTop: "#0d1a2a", bgBottom: "#04080f", pattern: "waves", effect: "motes", effectColor: "#7ac8e8" },
   });
 }
+
+// ロブ・ルッチ【SSR】CP0、ブレイブ・ダークネス
+// (バトルはすべてブレイブに統一)、HP980・こうげき44・
+// すばやさ46 (player spec 2026-12-18)。旧カード
+// (species lucci) を仕様・絵とも上書き。
+// ネコネコの実・モデル豹（レオパルド）: HP50%以下で
+// 覚醒1回 (battle.tsx / game.ts lucciAwakenedForm)。
+// 指銃・黄連90×3近単ブレイブ10%すくみ、六王銃270
+// 近単ブレイブ能力上昇解除CT1。
+export const LUCCI2026_NAMES = ["ロブ・ルッチ", "ロブルッチ", "ルッチ", "ろぶ・るっち", "Rob Lucci", "Lucci"];
+export function lucci2026Card(name: string): GeneratedCard {
+  return fixed20261218("ロブ・ルッチ", {
+    epithet: "CP0", classId: "assassin",
+    elementId: "brave", subElementId: "dark",
+    hp: 980, atk: 44, def: 34, spd: 46,
+    form: "humanoid", species: "lucci",
+    skin: "#ffe0d0", hair: "#1a1a22", primary: "#e8eef4",
+    secondary: "#3a2a6a", accent: "#c94f7a",
+    s1: ["指銃・黄連（しがん・おうれん）", 90, "brave"],
+    d1: "指銃を連射して近距離から相手1体を蜂の巣にする。3回攻撃し、命中した相手に10%の確率ですくみを付与する。",
+    s2: ["六王銃（ロクオウガン）", 270, "brave"],
+    d2: "両拳から衝撃を体内へ送り込んで近距離から相手1体を攻撃する。命中した相手の能力上昇を解除する。使った後は1ターン使えない。",
+    ab: ["ネコネコの実・モデル豹（レオパルド）", "HP50%以下になった時、覚醒する。1試合に1回。"],
+    scene: { bgTop: "#1a0d2a", bgBottom: "#07030f", pattern: "vortex", effect: "embers", effectColor: "#9a6aff" },
+  });
+}
+// ドルマゲス【SSR】暗黒の道化師、ダークネス・
+// フェイカー、HP970・こうげき43・すばやさ40 (player
+// spec 2026-12-18)。旧カード (species dhoulmagus) を
+// 仕様・絵とも上書き。暗黒神ラプソーンの杖:
+// HP50%以下で魔鳥形態へ変身1回 (battle.tsx / game.ts
+// dhoulmagusBirdForm)。ドルモーア260遠単ダークネス
+// 30%呪い、まばゆい光-遠全ホーリー相手全体30%幻CT2
+// (useDhoulmagusLight)。
+export const DHOULMAGUS2026_NAMES = ["ドルマゲス", "どるまげす", "Dhoulmagus"];
+export function dhoulmagus2026Card(name: string): GeneratedCard {
+  return fixed20261218("ドルマゲス", {
+    epithet: "暗黒の道化師", classId: "mage",
+    elementId: "dark", subElementId: "faker",
+    hp: 970, atk: 43, def: 34, spd: 40,
+    form: "humanoid", species: "dhoulmagus",
+    skin: "#7ac87a", hair: "#1a1a22", primary: "#a83a4a",
+    secondary: "#5a2a6a", accent: "#f4c92f",
+    s1: ["ドルモーア", 260, "dark"],
+    d1: "闇の呪文を放って遠距離から相手1体を攻撃する。命中した相手に30%の確率で呪いを付与する。",
+    s2: ["まばゆい光（まばゆいひかり）", 0, "light"],
+    d2: "眩い光で相手全員の目を眩ませ、30%の確率で幻を付与する。使った後は2ターン使えない。",
+    ab: ["暗黒神ラプソーンの杖（あんこくしんラプソーンのつえ）", "HP50%以下になった時、魔鳥形態に変身する。1試合に1回。"],
+    scene: { bgTop: "#2a1a4a", bgBottom: "#0d0820", pattern: "vortex", effect: "motes", effectColor: "#9a6aff" },
+  });
+}

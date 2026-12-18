@@ -6446,6 +6446,11 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "jahagaros" && skillName === "はげしいいなずま") return 2;
   if (species === "jahagaros" && skillName === "闇の斬撃（やみのざんげき）") return 1;
   if (species === "retis" && skillName === "いてつく波動（いてつくはどう）") return 2;
+  if (species === "lucci" && skillName === "六王銃（ロクオウガン）") return 1;
+  if (species === "lucci-awakened" && skillName === "手銃（シュガン）") return 1;
+  if (species === "lucci-awakened" && skillName === "手銃・斑（シュガン・マダラ）") return 2;
+  if (species === "dhoulmagus" && skillName === "まばゆい光（まばゆいひかり）") return 2;
+  if (species === "dhoulmagus-bird" && skillName === "闇のブレス（やみのブレス）") return 2;
   if (species === "biscuit2026" && skillName === "パンチ") return 1;
   if (species === "biscuit-true" && skillName === "大地砕き（だいちくだき）") return 2;
   if (species === "morau" && skillName === "スモーキージャイル") return 2;
@@ -6569,6 +6574,10 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "jahagaros" && skillName === "闇の斬撃（やみのざんげき）") return "近";
   if (species === "retis" && skillName === "わしづかみ") return "近";
   if (species === "retis" && skillName === "いてつく波動（いてつくはどう）") return "遠";
+  if (species === "lucci" || species === "lucci-awakened") return "近";
+  if (species === "dhoulmagus") return "遠";
+  if (species === "dhoulmagus-bird" && skillName === "闇の爪（やみのつめ）") return "近";
+  if (species === "dhoulmagus-bird" && skillName === "闇のブレス（やみのブレス）") return "遠";
   if (species === "biscuit2026" || species === "biscuit-true") return "近";
   if (species === "morau" && skillName === "煙の兵隊（けむりのへいたい）") return "近";
   if (species === "morau" && skillName === "スモーキージャイル") return "遠";
@@ -9331,6 +9340,10 @@ export function skillScopeMarkFor(skillName: string, species?: string): "単" | 
   if (species === "knov" && skillName === "四次元マンションへの誘い（ハイドアンドシークへのいざない）") return "全";
   if (species === "jahagaros" && skillName === "はげしいいなずま") return "全";
   if (species === "retis" && skillName === "いてつく波動（いてつくはどう）") return "全";
+  if (species === "lucci-awakened" && skillName === "手銃・斑（シュガン・マダラ）") return "全";
+  if (species === "dhoulmagus" && skillName === "まばゆい光（まばゆいひかり）") return "全";
+  if (species === "dhoulmagus-bird" && skillName === "闇のブレス（やみのブレス）") return "全";
+  if (species === "lucci" || species === "lucci-awakened" || species === "dhoulmagus" || species === "dhoulmagus-bird") return "単";
   if (species === "jahagaros" || species === "retis") return "単";
   if (species === "feitan" || species === "feitan-rising" || species === "knov") return "単";
   if (species === "zenohxh" || species === "silva" || species === "pitou") return "単";
@@ -9449,6 +9462,10 @@ export function skillHitCount(skillName: string, species?: string | null): numbe
       return skillName === "魔鏡氷晶" ? 3 : 1;
     case "kiba":
       return skillName === "牙通牙" ? 3 : 1;
+    case "lucci":
+      // ロブ・ルッチ's 指銃・黄連 (player spec
+      // 2026-12-18) strikes three times at 90.
+      return skillName === "指銃・黄連（しがん・おうれん）" ? 3 : 1;
     case "pheromosa2026":
       // フェローチェ's トリプルアクセル (player spec
       // 2026-12-18) strikes three times at 80.
@@ -10496,6 +10513,71 @@ export function feitanRisingForm(f: Fighter): Fighter {
     abilityName: "太陽の鎧（たいようのよろい）",
     abilityDesc: "ファイアの攻撃を受けない。攻撃を受けた時、30%の確率で相手にやけどを付与する。",
     appearance: { ...f.appearance, species: "feitan-rising" },
+  };
+}
+
+
+// ロブ・ルッチ（覚醒） (player spec 2026-12-18):
+// HP50%以下でネコネコの実・モデル豹により覚醒、HP
+// 引き継ぎ、ブレイブ・ダークネス、こうげき48・
+// すばやさ50。動物系覚醒: ターン終了時最大HP5%回復
+// (battle.tsx)＋被弾時30%回避 (rkEvadeChance)。
+// 手銃280近単ブレイブ30%恐怖CT1、手銃・斑140近全
+// ブレイブ30%すくみCT2。
+export function lucciAwakenedForm(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "ロブ・ルッチ（覚醒）",
+    epithet: "CP0",
+    elementId: "brave",
+    subElementId: "dark",
+    hp: f.hp,
+    atk: 48,
+    spd: 50,
+    skill1Name: "手銃（シュガン）",
+    skill1Power: 280,
+    skill1Desc: "目にも留まらぬ速さで貫手を叩き込み、近距離から相手1体を攻撃する。命中した相手に30%の確率で恐怖を付与する。使った後は1ターン使えない。",
+    skill1Element: "brave",
+    skill2Name: "手銃・斑（シュガン・マダラ）",
+    skill2Power: 140,
+    skill2Desc: "両手で手銃を連打して近距離から相手全員を攻撃する。命中した相手に30%の確率ですくみを付与する。使った後は2ターン使えない。",
+    skill2Element: "brave",
+    abilityName: "動物系覚醒（どうぶつけいかくせい）",
+    abilityDesc: "ターン終了時、HPを最大HPの5%回復する。攻撃を受けた時、30%の確率で回避する。",
+    appearance: { ...f.appearance, species: "lucci-awakened" },
+  };
+}
+
+// ドルマゲス（魔鳥形態） (player spec 2026-12-18):
+// HP50%以下で暗黒神ラプソーンの杖により変身、HP
+// 引き継ぎ、ダークネス・ウィンド、こうげき47・
+// すばやさ44。魔鳥の翼: グラウンド無効
+// (megaChimechoGroundNullify)＋被弾時30%回避
+// (rkEvadeChance)。闇の爪270近単ダークネス30%恐怖、
+// 闇のブレス140遠全ダークネス30%こうげき-1 CT2。
+export function dhoulmagusBirdForm(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "ドルマゲス（魔鳥形態）",
+    epithet: "暗黒の道化師",
+    elementId: "dark",
+    subElementId: "wind",
+    hp: f.hp,
+    atk: 47,
+    spd: 44,
+    skill1Name: "闇の爪（やみのつめ）",
+    skill1Power: 270,
+    skill1Desc: "鋭い爪で切り裂いて近距離から相手1体を攻撃する。命中した相手に30%の確率で恐怖を付与する。",
+    skill1Element: "dark",
+    skill2Name: "闇のブレス（やみのブレス）",
+    skill2Power: 140,
+    skill2Desc: "闇の息を吐いて遠距離から相手全員を攻撃する。命中した相手のこうげきを30%の確率で1段階低下させる。使った後は2ターン使えない。",
+    skill2Element: "dark",
+    abilityName: "魔鳥の翼（まちょうのつばさ）",
+    abilityDesc: "グラウンドの攻撃を受けない。攻撃を受けた時、30%の確率で回避する。",
+    appearance: { ...f.appearance, species: "dhoulmagus-bird" },
   };
 }
 

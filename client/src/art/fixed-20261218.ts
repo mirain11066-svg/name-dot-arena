@@ -47,6 +47,10 @@ import knov2026Art from "../assets/knov2026-art.webp";
 import jahagaros2026Art from "../assets/jahagaros2026-art.webp";
 import nobunaga2026Art from "../assets/nobunaga2026-art.webp";
 import retis2026Art from "../assets/retis2026-art.webp";
+import lucci2026Art from "../assets/lucci2026-art.webp";
+import lucciAwakenedArt from "../assets/lucci-awakened-art.webp";
+import dhoulmagus2026Art from "../assets/dhoulmagus2026-art.webp";
+import dhoulmagusBirdArt from "../assets/dhoulmagus-bird-art.webp";
 
 export const ART: Record<string, { src: string; objectPosition: string }> = {
   hydreigon: { src: hydreigonArt, objectPosition: "50% 50%" },
@@ -93,4 +97,8 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   jahagaros: { src: jahagaros2026Art, objectPosition: "50% 50%" },
   nobunagahxh: { src: nobunaga2026Art, objectPosition: "50% 50%" },
   retis: { src: retis2026Art, objectPosition: "50% 50%" },
+  lucci: { src: lucci2026Art, objectPosition: "50% 50%" },
+  "lucci-awakened": { src: lucciAwakenedArt, objectPosition: "50% 50%" },
+  dhoulmagus: { src: dhoulmagus2026Art, objectPosition: "50% 50%" },
+  "dhoulmagus-bird": { src: dhoulmagusBirdArt, objectPosition: "50% 50%" },
 };
