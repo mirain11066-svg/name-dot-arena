@@ -6412,6 +6412,8 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "prompto" && skillName === "スターシェル") return 1;
   if (species === "genthru" && skillName === "カウントダウン") return 3;
   if (species === "chrollo" && skillName === "栞のテーマ") return 2;
+  if (species === "citron" && skillName === "じしん") return 1;
+  if (species === "zoroark2026" && skillName === "シャドークロー") return 1;
   if (species === "lugia" && skillName === "ぼうふう") return 3;
   if (species === "kanari" && skillName === "ほうでん") return 1;
   if (species === "luida" && skillName === "酒場の応援") return 2;
@@ -6489,6 +6491,10 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "genthru" && skillName === "カウントダウン") return "遠";
   if (species === "chrollo" && skillName === "盗賊の極意（スキルハンター）") return "近";
   if (species === "chrollo" && skillName === "栞のテーマ") return "遠";
+  if (species === "citron" && skillName === "かみなり") return "遠";
+  if (species === "citron" && skillName === "じしん") return "近";
+  if (species === "zoroark2026" && skillName === "ナイトバースト") return "遠";
+  if (species === "zoroark2026" && skillName === "シャドークロー") return "近";
   if (species === "megaaerodactyl" && skillName === "ストーンエッジ") return "近";
   // ユフィ's 忍術 (player spec 2026-12-10) is loosed
   // from afar; ハンゾー's same-named 忍術 stays 近.
@@ -9234,6 +9240,8 @@ export function skillScopeMarkFor(skillName: string, species?: string): "単" | 
   if (species === "prompto" && skillName === "スターシェル") return "全";
   if (species === "chrollo" && skillName === "栞のテーマ") return "全";
   if (species === "hydreigon" || species === "izuna" || species === "kuboyasu" || species === "escavalier" || species === "spidops" || species === "ceruledge" || species === "bellibolt" || species === "futon2026" || species === "phinks" || species === "prompto" || species === "genthru" || species === "chrollo") return "単";
+  if (species === "citron" && skillName === "じしん") return "全";
+  if (species === "hydreigon" || species === "izuna" || species === "kuboyasu" || species === "escavalier" || species === "spidops" || species === "ceruledge" || species === "bellibolt" || species === "futon2026" || species === "phinks" || species === "prompto" || species === "citron" || species === "zoroark2026") return "単";
   if ((species === "megapidgeot" || species === "pidgeot" || species === "lugia") && skillName === "ぼうふう") return "全";
   if (species === "luida" && skillName === "酒場の応援") return "全";
   if (species === "fuura" && (skillName === "バギクロス" || skillName === "ピオリム")) return "全";

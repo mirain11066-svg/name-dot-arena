@@ -1638,6 +1638,8 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   if (species === "prompto") return "sr"; // SR (player spec 2026-12-18)
   if (species === "genthru") return "ultra"; // SSR (player spec 2026-12-18)
   if (species === "chrollo") return "legend"; // UR (player spec 2026-12-18)
+  if (species === "citron") return "sr"; // SR (player spec 2026-12-18)
+  if (species === "zoroark2026") return "ultra"; // SSR (player spec 2026-12-18)
   const s = strengthScore(c);
   if (c.classId === "item") return s >= 430 ? "sr" : "rare";
   if (s >= 625) return "splr"; // LR

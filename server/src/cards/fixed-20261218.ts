@@ -2,7 +2,7 @@
 // 固定カード追加 (player specs 2026-12-18):
 // サザンドラ / うちはイズナ / 窪谷須亜蓮 / シュバルゴ /
 // ワナイダー / ソウブレイズ / ハラバリー / 布団ちゃん /
-// フィンクス / プロンプト。
+// フィンクス / プロンプト / シトロン / ゾロアーク。
 // HP・レアリティは仕様通り固定 (HP は generate.ts
 // remapHpForBalance、レアリティは actions.ts
 // strengthRarity にピン)。絵は生成ドット絵
@@ -339,5 +339,55 @@ export function chrollo2026Card(name: string): GeneratedCard {
     d2: "盗んだ能力を組み合わせて遠距離から相手全員を攻撃する。命中した相手に30%の確率で恐怖を付与する。使った後は2ターン使えない。",
     ab: ["盗賊の極意（スキルハンター）", "攻撃が命中した時、30%の確率で相手のアビリティを盗み、試合中自分のものにする。変身系のアビリティは盗んでも発動できない。"],
     scene: { bgTop: "#241040", bgBottom: "#0a0518", pattern: "vortex", effect: "motes", effectColor: "#b39ddb" },
+  });
+}
+
+// シトロン【SR】ミアレジムリーダー、エレキ・メタル、
+// HP890・こうげき36・すばやさ36。シトロニックギア:
+// ターン終了時30%で味方全体を最大HPの3%回復
+// (applyGenericTurnEndRegen)。かみなり250遠単エレキ
+// 30%麻痺、じしん120近全グラウンド30%すばやさ-1 CT1
+// (zetsuOnHit / skillCooldownTurnsFor)。
+export const CITRON_NAMES = ["シトロン", "しとろん", "Citron", "Clemont"];
+export function citronCard(name: string): GeneratedCard {
+  return fixed20261218("シトロン", {
+    epithet: "ミアレジムリーダー", classId: "hero",
+    elementId: "thunder", subElementId: "metal",
+    hp: 890, atk: 36, def: 32, spd: 36,
+    form: "humanoid", species: "citron",
+    skin: "#f6cfa5", hair: "#f7d94c", primary: "#3a6fd8",
+    secondary: "#f7d94c", accent: "#ffe94a",
+    s1: ["かみなり", 250, "thunder"],
+    d1: "レントラーを繰り出し、雷を落として遠距離から相手1体を攻撃する。命中した相手に30%の確率で麻痺を付与する。",
+    s2: ["じしん", 120, "earth"],
+    d2: "ホルードを繰り出し、大地を揺らして近距離から相手全員を攻撃する。命中した相手のすばやさを30%の確率で1段階低下させる。使った後は1ターン使えない。",
+    ab: ["シトロニックギア", "ターン終了時、30%の確率で味方全体のHPを最大HPの3%回復する。"],
+    scene: { bgTop: "#0d2a4a", bgBottom: "#06182e", pattern: "waves", effect: "sparks", effectColor: "#ffe94a" },
+  });
+}
+
+// ゾロアーク【SSR】ばけぎつねポケモン、ダークネス・
+// フェイカー、HP960・こうげき43・すばやさ46。
+// イリュージョン: バトル開始後、攻撃を受けるまで
+// 自分のコレクション内ランダム別カードの姿になる
+// (battle.tsx illusionDisguise、能力はそのまま)。
+// ナイトバースト260遠単ダークネス30%恐怖、
+// シャドークロー240近単ホラー30%クリティカルCT1
+// (zetsuOnHit / calcDamage / skillCooldownTurnsFor)。
+export const ZOROARK2026_NAMES = ["ゾロアーク", "ぞろあーく", "Zoroark"];
+export function zoroark2026Card(name: string): GeneratedCard {
+  return fixed20261218("ゾロアーク", {
+    epithet: "ばけぎつねポケモン", classId: "monster",
+    elementId: "dark", subElementId: "faker",
+    hp: 960, atk: 43, def: 34, spd: 46,
+    form: "beast", species: "zoroark2026",
+    skin: "#5a3a4a", hair: "#c81e3a", primary: "#2a2a3a",
+    secondary: "#c81e3a", accent: "#3ad8d8",
+    s1: ["ナイトバースト", 260, "dark"],
+    d1: "闇の衝撃波を放って遠距離から相手1体を攻撃する。命中した相手に30%の確率で恐怖を付与する。",
+    s2: ["シャドークロー", 240, "horror"],
+    d2: "影の爪で切り裂いて近距離から相手1体を攻撃する。30%の確率でクリティカルになる。使った後は1ターン使えない。",
+    ab: ["イリュージョン", "バトル開始後、攻撃を受けるまで自分のコレクション内のランダムな別のカードに姿を変える。見た目だけ変わるので、能力はそのまま。"],
+    scene: { bgTop: "#27124d", bgBottom: "#090514", pattern: "vortex", effect: "motes", effectColor: "#c81e3a" },
   });
 }

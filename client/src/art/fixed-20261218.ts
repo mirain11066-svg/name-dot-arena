@@ -13,6 +13,8 @@ import phinksArt from "../assets/phinks-art.webp";
 import promptoArt from "../assets/prompto-art.webp";
 import genthruArt from "../assets/genthru-art.webp";
 import chrolloArt from "../assets/chrollo-art.webp";
+import citronArt from "../assets/citron-art.webp";
+import zoroarkArt from "../assets/zoroark-art.webp";
 
 export const ART: Record<string, { src: string; objectPosition: string }> = {
   hydreigon: { src: hydreigonArt, objectPosition: "50% 50%" },
@@ -26,4 +28,6 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   prompto: { src: promptoArt, objectPosition: "50% 50%" },
   genthru: { src: genthruArt, objectPosition: "50% 50%" },
   chrollo: { src: chrolloArt, objectPosition: "50% 50%" },
+  citron: { src: citronArt, objectPosition: "50% 50%" },
+  zoroark2026: { src: zoroarkArt, objectPosition: "50% 50%" },
 };
