@@ -19,6 +19,7 @@ import { OtherView } from "./other";
 import { MissionsView } from "./missions";
 import { FriendsView } from "./friends";
 import { MyColleView } from "./mycolle"; // nda-mycolle-v1
+import mycolleEntryArt from "./assets/mycolle-bg-castle.webp"; // nda-mycolle-entry-topright-v1
 import { InstallGuide, shouldShowInstallGuide } from "./install-guide";
 import {
 TutorialOverlay,
@@ -2700,13 +2701,59 @@ function MilestoneBar({ count }: { count: number }) {
   );
 }
 
+// nda-mycolle-entry-topright-v1: マイコレの入口はカード画面の
+// 右上。生成済みマイコレ背景の小窓＋金羊皮紙ボタンで、
+// 文字「マイコレ」が一目で読める形にする（タブの中に埋めない）。
+function MyColleEntryButton({
+  onClick,
+  active = false,
+}: {
+  onClick: () => void;
+  active?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      aria-label={active ? "マイコレを閉じてカード一覧に戻る" : "マイコレを開く"}
+      className="nda-mycolle-entry-topright-v1 font-dot flex min-h-[46px] shrink-0 items-center gap-2 rounded-2xl py-1 pl-1.5 pr-3 active:translate-y-[1px]"
+      style={{
+        background: active
+          ? "linear-gradient(180deg,#ffe27a,#e8b81e)"
+          : "linear-gradient(180deg,#fffaf0,#f3e5bd)",
+        color: "#2a1c00",
+        border: "2.5px solid #a87b14",
+        boxShadow: "0 3px 0 #6e4f08, 0 10px 20px rgba(74,48,8,0.35), inset 0 1px 0 #fff",
+      }}
+    >
+      <img
+        src={mycolleEntryArt}
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        className="h-[34px] w-[46px] shrink-0 rounded-[10px] object-cover"
+        style={{ border: "1.5px solid #a87b14" }}
+      />
+      <span className="whitespace-nowrap text-[16px] font-black leading-none">マイコレ</span>
+      <span aria-hidden="true" className="text-[13px] font-black leading-none text-[#8a5a00]">
+        {active ? "▴" : "▶"}
+      </span>
+    </button>
+  );
+}
+
 function CollectionView({
   cards,
   onSummon,
   openCard,
+  openMyColle,
 }: {
   cards: Card[];
   onSummon?: () => void;
+  // nda-mycolle-entry-topright-v1: カード画面右上の「マイコレ」
+  // から来た合図。nonceで同じ入口を何度でも開き直せる。
+  openMyColle?: { nonce: number } | null;
   // A card picked on the カード hub (recent strip / showcase):
   // open its detail straight away. The nonce lets the same
   // card be opened again after closing.
@@ -2804,6 +2851,14 @@ function CollectionView({
       document.body.style.overflow = prev;
     };
   }, [detailId]);
+
+  useEffect(() => {
+    if (openMyColle) {
+      setAlbumTab("mycolle");
+      setPage(0);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openMyColle?.nonce]);
 
   useEffect(() => {
     if (openCard) setDetailId(openCard.id);
@@ -2999,8 +3054,23 @@ function CollectionView({
   });
 
   if (cards.length === 0) {
+    if (albumTab === "mycolle") {
+      return (
+        <div className="mx-auto w-full max-w-4xl px-4 pt-3">
+          <div className="mb-2.5 flex justify-end">
+            <MyColleEntryButton active onClick={() => setAlbumTab("monster")} />
+          </div>
+          <div className="-mx-4">
+            <MyColleView cards={cards} />
+          </div>
+        </div>
+      );
+    }
     return (
-      <div className="mx-auto w-full max-w-4xl px-4 py-8 text-center">
+      <div className="mx-auto w-full max-w-4xl px-4 pb-8 pt-3 text-center">
+        <div className="mb-2.5 flex justify-end">
+          <MyColleEntryButton onClick={() => setAlbumTab("mycolle")} />
+        </div>
         <p className="font-dot text-[20px] text-[#5a3d05]" style={{ textShadow: "0 1.5px 0 #fff" }}>コレクションはまだ空っぽ</p>
         <p className="mt-2 text-[14px] font-bold leading-relaxed text-[#6b4d12]">
           名前を呼んでガチャすると、その名前のカードがここに集まっていく。
@@ -3021,9 +3091,6 @@ function CollectionView({
             <span aria-hidden="true" className="dot-summon-spark dot-summon-spark--gold" />
           </button>
         )}
-        <div className="-mx-4 mt-8 text-left">
-          <MyColleView cards={cards} />
-        </div>
       </div>
     );
   }
@@ -3070,7 +3137,8 @@ function CollectionView({
     { id: "monster", label: "モンスター" },
     { id: "item", label: "アイテム" },
     { id: "sp", label: "UR・LR" },
-    { id: "mycolle", label: "マイコレ" },
+    // マイコレはタブではなく右上入口が正
+    // (nda-mycolle-entry-topright-v1)。
   ];
 
   // Detail browsing: 前のカード / 次のカード walks the list
@@ -3086,7 +3154,20 @@ function CollectionView({
   };
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 pb-6">
+    <div className="mx-auto w-full max-w-4xl px-4 pb-6 pt-3">
+      {/* nda-mycolle-entry-topright-v1: 右上入口。マイコレ中は
+          押すとカード一覧へ戻る。 */}
+      <div className="mb-2.5 flex justify-end">
+        <MyColleEntryButton
+          active={albumTab === "mycolle"}
+          onClick={() => {
+            setAlbumTab(albumTab === "mycolle" ? "monster" : "mycolle");
+            setPage(0);
+            albumScrollRef.current?.scrollTo({ left: 0 });
+          }}
+        />
+      </div>
+      {albumTab !== "mycolle" && (<>
       {/* Collection header: the haul at a glance, the next
           milestone to chase, rarity chips that double as
           filters, and the 属性コレクション coverage. */}
@@ -3307,6 +3388,7 @@ function CollectionView({
           </button>
         </div>
       )}
+      </>)}
       {/* album category tabs */}
       <div className="flex items-end gap-1 px-1" role="tablist" aria-label="アルバムの分類">
         {albumTabs.map((t) => (
@@ -4548,11 +4630,14 @@ function CardsHubView({
   cards,
   onDeck,
   onCollection,
+  onMyColle,
   onOpenCard,
 }: {
   cards: Card[];
   onDeck: () => void;
   onCollection: () => void;
+  // nda-mycolle-entry-topright-v1
+  onMyColle: () => void;
   onOpenCard: (id: number) => void;
 }) {
   const monsters = cards.filter((c) => c.classId !== "item").length;
@@ -4574,7 +4659,12 @@ function CardsHubView({
   const favSet = loadFavorites();
   const favCount = cards.filter((c) => favSet.has(c.id)).length;
   return (
-    <div className="px-4 pt-4">
+    <div className="px-4 pt-3">
+      {/* nda-mycolle-entry-topright-v1: カード画面を開いて
+          すぐ右上にマイコレ入口。他UIと重ねず1行で置く。 */}
+      <div className="mx-auto mb-2.5 flex w-full max-w-sm justify-end lg:max-w-4xl">
+        <MyColleEntryButton onClick={onMyColle} />
+      </div>
       <div className="mx-auto grid w-full max-w-sm gap-3 [&>*]:min-w-0 lg:max-w-4xl lg:grid-cols-2 lg:gap-4">
         {/* Hero: the collection at a glance — top cards fanned
             over the arena wash, counts as glowing chips. */}
@@ -5875,6 +5965,8 @@ export function App() {
   }, [titleState]);
   const [battleCardId, setBattleCardId] = useState<number | null>(null);
   const [collectionOpen, setCollectionOpen] = useState<{ id: number; nonce: number } | null>(null);
+  // nda-mycolle-entry-topright-v1
+  const [collectionMyColle, setCollectionMyColle] = useState<{ nonce: number } | null>(null);
   const [battleEntry, setBattleEntry] = useState<{ mode: "cpu" | "score" | null; nonce: number }>({ mode: null, nonce: 0 });
   const [battleDeck, setBattleDeck] = useState<{
     cardIds: number[];
@@ -6262,15 +6354,23 @@ export function App() {
           <CardsHubView
             cards={cards}
             onDeck={goDeck}
-            onCollection={() => setTab("collection")}
+            onCollection={() => {
+              setCollectionMyColle(null);
+              setTab("collection");
+            }}
+            onMyColle={() => {
+              setCollectionMyColle({ nonce: Date.now() });
+              setTab("collection");
+            }}
             onOpenCard={(id) => {
+              setCollectionMyColle(null);
               setCollectionOpen({ id, nonce: Date.now() });
               setTab("collection");
             }}
           />
         )}
         {tab === "collection" && (
-          <CollectionView cards={cards} onSummon={() => setTab("summon")} openCard={collectionOpen} />
+          <CollectionView cards={cards} onSummon={() => setTab("summon")} openCard={collectionOpen} openMyColle={collectionMyColle} />
         )}
         {tab === "deck" && <DeckView cards={cards} onBattleDeck={goBattleDeck} />}
         {tab === "battle" && (
