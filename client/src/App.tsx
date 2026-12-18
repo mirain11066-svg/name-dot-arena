@@ -151,13 +151,17 @@ function playStockUiSe() { playFileSe(stockUiSe, 0.95); }
 // nda-bottom-nav-tap-se-v1: 下部UIも押した瞬間に同じ候補5を即再生。
 function playBottomNavTapSe() { playFileSe(stockUiSe, 0.95); }
 // nda-ui-tap-se-v1: 通常UI（ボタン全般）のタップ音は候補4
-// 「やわらかいコツン」。押した瞬間に即再生し、連打でも
+// 「やわらかいコツン」mp3だけ。旧版のブラウザ生成（WebAudio
+// 合成）の決定音 playConfirmSe は削除済み
+// （nda-old-ui-tap-synth-removed-v1）で、二重に鳴らない。
+// 押した瞬間に即再生し、連打でも
 // 前の音を止めて重ねない（playFileSe側）。専用音がある
 // 下部ナビ・上部リソースバー・ガチャダイヤル／QR切替は
 // 除外して二重に鳴らさない。キーボードのEnter／Space
 // 決定（detail=0のclick）でも鳴らす。
 function playUiTapSe() { playFileSe(uiTapSe, 0.9); }
 function installUiTapSe(): () => void {
+  document.documentElement.dataset.uiTapSe = "nda-old-ui-tap-synth-removed-v1";
   void loadAudioBuffer(uiTapSe);
   const excluded = ".rivals-nav, .topbar, .gacha-dial-hotspot, .gacha-qr-switch, [data-no-ui-se]";
   const targetButton = (e: Event): HTMLElement | null => {
