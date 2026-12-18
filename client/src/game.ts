@@ -269,6 +269,7 @@ export function isHealSkill(skillName: string): boolean {
   return (
     // バッチ165〜170 heals whose names carry no heal keyword.
     skillName === "つきのひかり" ||
+    skillName === "魔法美容師（マジカルエステ）" ||
     skillName === "酒場の料理" ||
     skillName === "お守りの力" ||
     skillName === "蛞蝓大活劇" ||
@@ -6434,7 +6435,8 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "pheromosa2026" && skillName === "トリプルアクセル") return 1;
   if (species === "meruem" && skillName === "尻尾の一撃（しっぽのいちげき）") return 1;
   if (species === "meruem" && skillName === "王のオーラ（おうのオーラ）") return 3;
-  if (species === "morau" && skillName === "スモーキージャイル") return 2;
+  if (species === "biscuit2026" && skillName === "パンチ") return 1;
+  if (species === "biscuit-true" && skillName === "大地砕き（だいちくだき）") return 2;
   if (species === "lugia" && skillName === "ぼうふう") return 3;
   if (species === "kanari" && skillName === "ほうでん") return 1;
   if (species === "luida" && skillName === "酒場の応援") return 2;
@@ -6540,8 +6542,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "pheromosa2026") return "近";
   if (species === "meruem" && skillName === "尻尾の一撃（しっぽのいちげき）") return "近";
   if (species === "meruem" && skillName === "王のオーラ（おうのオーラ）") return "遠";
-  if (species === "morau" && skillName === "煙の兵隊（けむりのへいたい）") return "近";
-  if (species === "morau" && skillName === "スモーキージャイル") return "遠";
+  if (species === "biscuit2026" || species === "biscuit-true") return "近";
   if (species === "megaaerodactyl" && skillName === "ストーンエッジ") return "近";
   // ユフィ's 忍術 (player spec 2026-12-10) is loosed
   // from afar; ハンゾー's same-named 忍術 stays 近.
@@ -9290,9 +9291,9 @@ export function skillScopeMarkFor(skillName: string, species?: string): "単" | 
   if (species === "prompto" && skillName === "スターシェル") return "全";
   if (species === "chrollo" && skillName === "栞のテーマ") return "全";
   if (species === "meruem" && skillName === "王のオーラ（おうのオーラ）") return "全";
+  if (species === "biscuit-true" && skillName === "大地砕き（だいちくだき）") return "全";
+  if (species === "biscuit2026" || species === "biscuit-true") return "単";
   if (species === "meruem") return "単";
-  if (species === "morau" && skillName === "スモーキージャイル") return "全";
-  if (species === "morau") return "単";
   if (species === "hydreigon" || species === "izuna" || species === "kuboyasu" || species === "escavalier" || species === "spidops" || species === "ceruledge" || species === "bellibolt" || species === "futon2026" || species === "phinks" || species === "prompto" || species === "genthru" || species === "chrollo") return "単";
   if (species === "citron" && skillName === "じしん") return "全";
   if (species === "hydreigon" || species === "izuna" || species === "kuboyasu" || species === "escavalier" || species === "spidops" || species === "ceruledge" || species === "bellibolt" || species === "futon2026" || species === "phinks" || species === "prompto" || species === "citron" || species === "zoroark2026" || species === "marshadow2026" || species === "pheromosa2026") return "単";
@@ -10387,6 +10388,37 @@ export function killuaKannmuruForm(f: Fighter): Fighter {
     abilityName: "電光石火（でんこうせっか）",
     abilityDesc: "必ず相手より先に行動でき、攻撃を30%の確率で回避する。",
     appearance: { ...f.appearance, species: "killua-kannmuru" },
+  };
+}
+
+// ビスケット＝クルーガー（真の姿） (player spec
+// 2026-12-18): HP50%以下で真の姿（しんのすがた）により
+// 変身、HP引き継ぎ、ブレイブ、こうげき44・すばやさ36。
+// 鍛え抜かれた肉体: 被ダメ20%軽減 (rikyuDamageMult)。
+// 剛拳270近単30%能力上昇解除、大地砕き130近全
+// グラウンド30%すばやさ-1 CT2。
+export function biscuitTrueForm(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "ビスケット＝クルーガー（真の姿）",
+    epithet: "魔法美容師",
+    elementId: "brave",
+    subElementId: null,
+    hp: f.hp,
+    atk: 44,
+    spd: 36,
+    skill1Name: "剛拳（ごうけん）",
+    skill1Power: 270,
+    skill1Desc: "筋肉を活かした拳を近距離から相手1体に叩き込む。命中した相手の能力上昇を30%の確率で解除する。",
+    skill1Element: "brave",
+    skill2Name: "大地砕き（だいちくだき）",
+    skill2Power: 130,
+    skill2Desc: "地面を殴って衝撃波を起こし、近距離の相手全員を攻撃する。命中した相手のすばやさを30%の確率で1段階低下させる。使った後は2ターン使えない。",
+    skill2Element: "earth",
+    abilityName: "鍛え抜かれた肉体（きたえぬかれたにくたい）",
+    abilityDesc: "被ダメを20%軽減する。",
+    appearance: { ...f.appearance, species: "biscuit-true" },
   };
 }
 

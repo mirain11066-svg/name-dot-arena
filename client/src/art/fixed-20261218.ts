@@ -31,10 +31,11 @@ import roaringmoonArt from "../assets/roaringmoon2026-art.webp";
 import chili2026Art from "../assets/chili2026-art.webp";
 import furadariArt from "../assets/furadari-art.webp";
 import nanjamoArt from "../assets/nanjamo-art.webp";
+import biscuit2026Art from "../assets/biscuit2026-art.webp";
+import biscuitTrueArt from "../assets/biscuit-true-art.webp";
 import marshadow2026Art from "../assets/marshadow2026-art.webp";
 import pheromosa2026Art from "../assets/pheromosa2026-art.webp";
 import meruem2026Art from "../assets/meruem2026-art.webp";
-import morau2026Art from "../assets/morau2026-art.webp";
 
 export const ART: Record<string, { src: string; objectPosition: string }> = {
   hydreigon: { src: hydreigonArt, objectPosition: "50% 50%" },
@@ -68,5 +69,6 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   marshadow2026: { src: marshadow2026Art, objectPosition: "50% 50%" },
   pheromosa2026: { src: pheromosa2026Art, objectPosition: "50% 50%" },
   meruem: { src: meruem2026Art, objectPosition: "50% 50%" },
-  morau: { src: morau2026Art, objectPosition: "50% 50%" },
+  biscuit2026: { src: biscuit2026Art, objectPosition: "50% 50%" },
+  "biscuit-true": { src: biscuitTrueArt, objectPosition: "50% 50%" },
 };

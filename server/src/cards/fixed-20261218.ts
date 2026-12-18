@@ -728,28 +728,27 @@ export function meruem2026Card(name: string): GeneratedCard {
   });
 }
 
-// モラウ＝マッカーナーシ【SSR】海洋ハンター、
-// ウィンド・ウォータ、HP1010・こうげき43・
-// すばやさ36。旧カード (species morau) を仕様・絵とも
-// 上書き。紫煙機兵隊（ディープパープル）: ターン終了時
-// 30%で相手1体に拘束 (battle.tsx turn-end hooks)。
-// 煙の兵隊260近単ウィンド30%幻 (zetsuOnHit)、
-// スモーキージャイル-遠全ウィンド相手全体30%拘束CT2
-// (useSmokyJail)。
-export const MORAU2026_NAMES = ["モラウ＝マッカーナーシ", "モラウ・マッカーナーシ", "モラウマッカーナーシ", "モラウ", "もらう", "Morel"];
-export function morau2026Card(name: string): GeneratedCard {
-  return fixed20261218("モラウ＝マッカーナーシ", {
-    epithet: "海洋ハンター", classId: "hero",
-    elementId: "wind", subElementId: "water",
-    hp: 1010, atk: 43, def: 40, spd: 36,
-    form: "humanoid", species: "morau",
-    skin: "#c98a5e", hair: "#cfd8dc", primary: "#546e7a",
-    secondary: "#263238", accent: "#b388ff",
-    s1: ["煙の兵隊（けむりのへいたい）", 260, "wind"],
-    d1: "煙で作った兵隊に攻撃させて近距離から相手1体を攻撃する。命中した相手に30%の確率で幻を付与する。",
-    s2: ["スモーキージャイル", 0, "wind"],
-    d2: "煙の檻で相手全員を閉じ込める。相手全体に30%の確率で拘束を付与する。使った後は2ターン使えない。",
-    ab: ["紫煙機兵隊（ディープパープル）", "ターン終了時、30%の確率で相手1体に拘束を付与する。"],
-    scene: { bgTop: "#311b5e", bgBottom: "#120826", pattern: "waves", effect: "motes", effectColor: "#b388ff" },
+// ビスケット＝クルーガー【SR】魔法美容師、
+// ラブリー・ブレイブ、HP900・こうげき36・すばやさ40。
+// 真の姿（しんのすがた）: HP50%以下で真の姿へ変身
+// 1回 (battle.tsx / game.ts biscuitTrueForm)。
+// 魔法美容師（マジカルエステ）200単体回復・回復量は
+// 威力と同じ・状態異常1つ解除 (useSuture)。
+// パンチ240近単ブレイブ30%すくみCT1。
+export const BISCUIT2026_NAMES = ["ビスケット＝クルーガー", "ビスケット・クルーガー", "ビスケ", "びすけ", "Biscuit Krueger", "Bisky"];
+export function biscuit2026Card(name: string): GeneratedCard {
+  return fixed20261218("ビスケット＝クルーガー", {
+    epithet: "魔法美容師", classId: "hero",
+    elementId: "lovely", subElementId: "brave",
+    hp: 900, atk: 36, def: 30, spd: 40,
+    form: "humanoid", species: "biscuit2026",
+    skin: "#ffe0d0", hair: "#f6d94c", primary: "#8a1a3a",
+    secondary: "#f2a0b5", accent: "#ff7ab8",
+    s1: ["魔法美容師（マジカルエステ）", 200, "lovely"],
+    d1: "念能力で味方1体の疲れを癒やす単体回復。回復量は威力と同じで、状態異常も1つ解除する。",
+    s2: ["パンチ", 240, "brave"],
+    d2: "見た目に反した重い拳を近距離から相手1体に叩き込む。命中した相手に30%の確率ですくみを付与する。使った後は1ターン使えない。",
+    ab: ["真の姿（しんのすがた）", "HP50%以下になった時、真の姿に変身する。1試合に1回。"],
+    scene: { bgTop: "#3a0d2a", bgBottom: "#14050f", pattern: "stars", effect: "sparkles", effectColor: "#ff7ab8" },
   });
 }
