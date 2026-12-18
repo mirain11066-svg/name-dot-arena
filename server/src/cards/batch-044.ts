@@ -23,7 +23,7 @@ export function brtralaleroCard(name: string): GeneratedCard {
 }
 export const BRBOMBARDIRO_NAMES = ["ボンバルディーロ・クロコディーロ", "ボンバルディーロクロコディーロ", "ぼんばるでぃーろ・くろこでぃーろ", "ぼんばるでぃーろくろこでぃーろ", "ボンバルディーロ・クロコディーロ（イタリアン・ブレインロット）", "イタリアン・ブレインロットのボンバルディーロ・クロコディーロ", "Bombardiro Crocodilo"];
 export function brbombardiroCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "爆撃ワニ", classId: "monster", elementId: "metal", subElementId: "flame", hp: 272, atk: 39, spd: 28, form: "dragon", species: "brbombardiro", skin: "#5a8a3a", hair: "#3a5a2a", primary: "#5a6b4a", secondary: "#8a9a7a", accent: "#e8862a", s1: ["ボンバルディーロ爆撃", 168, "flame"], d1: "爆撃機の体から敵全体を遠距離から爆撃する。20%の確率で相手をやけど状態にする。", s2: ["ワニの急降下", 226, "battle"], d2: "ワニの顎で敵1体を近距離から噛み砕く。", ab: ["ボンバルディーロの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。呪文の連呼：生存する他のブレインロット味方1枚につき、与えるダメージが5%上がる。"] });
+  return extraFixedCard(name, { epithet: "爆撃ワニ", classId: "monster", elementId: "metal", subElementId: "flame", hp: 272, atk: 39, spd: 28, form: "dragon", species: "brbombardiro", skin: "#5a8a3a", hair: "#3a5a2a", primary: "#5a6b4a", secondary: "#8a9a7a", accent: "#e8862a", s1: ["ボンバルディーロ爆撃", 168, "flame"], d1: "爆撃機の体から敵全体を遠距離から爆撃する。20%の確率で相手をやけど状態にする。", s2: ["ワニの急降下", 226, "brave"], d2: "ワニの顎で敵1体を近距離から噛み砕く。", ab: ["ボンバルディーロの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。呪文の連呼：生存する他のブレインロット味方1枚につき、与えるダメージが5%上がる。"] });
 }
 export const BRBALLERINA_NAMES = ["バレリーナ・カプチーナ", "バレリーナカプチーナ", "ばれりーな・かぷちーな", "ばれりーなかぷちーな", "バレリーナ・カプチーナ（イタリアン・ブレインロット）", "イタリアン・ブレインロットのバレリーナ・カプチーナ", "Ballerina Cappuccina"];
 export function brballerinaCard(name: string): GeneratedCard {
@@ -31,7 +31,7 @@ export function brballerinaCard(name: string): GeneratedCard {
 }
 export const BRCAPPUCCINO_NAMES = ["カプチーノ・アサシーノ", "カプチーノアサシーノ", "かぷちーの・あさしーの", "かぷちーのあさしーの", "カプチーノ・アサシーノ（イタリアン・ブレインロット）", "イタリアン・ブレインロットのカプチーノ・アサシーノ", "Cappuccino Assassino"];
 export function brcappuccinoCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "暗殺カプチーノ", classId: "assassin", elementId: "dark", subElementId: "battle", hp: 250, atk: 38, spd: 42, form: "humanoid", species: "brcappuccino", skin: "#fff3e0", hair: "#5a3a1a", primary: "#23232e", secondary: "#3a3a4a", accent: "#d92b3a", s1: ["アサシーノ双刀", 104, "dark"], d1: "二刀の刀で敵1体を近距離から2回連続で斬る。", s2: ["忍び寄る泡", 0, "dark"], d2: "忍び寄る泡の気配で敵1体のすばやさを1段階低下させる。", ab: ["アサシーノの急所", "クリティカル率が30%になる。呪文の連呼：生存する他のブレインロット味方1枚につき、与えるダメージが5%上がる。"] });
+  return extraFixedCard(name, { epithet: "暗殺カプチーノ", classId: "assassin", elementId: "dark", subElementId: "brave", hp: 250, atk: 38, spd: 42, form: "humanoid", species: "brcappuccino", skin: "#fff3e0", hair: "#5a3a1a", primary: "#23232e", secondary: "#3a3a4a", accent: "#d92b3a", s1: ["アサシーノ双刀", 104, "dark"], d1: "二刀の刀で敵1体を近距離から2回連続で斬る。", s2: ["忍び寄る泡", 0, "dark"], d2: "忍び寄る泡の気配で敵1体のすばやさを1段階低下させる。", ab: ["アサシーノの急所", "クリティカル率が30%になる。呪文の連呼：生存する他のブレインロット味方1枚につき、与えるダメージが5%上がる。"] });
 }
 export const BRPATAPIM_NAMES = ["ブルブル・パタピム", "ブルブルパタピム", "ぶるぶる・ぱたぴむ", "ぶるぶるぱたぴむ", "ブルブル・パタピム（イタリアン・ブレインロット）", "イタリアン・ブレインロットのブルブル・パタピム", "Brr Brr Patapim"];
 export function brpatapimCard(name: string): GeneratedCard {
@@ -87,7 +87,7 @@ export function tthenryCard(name: string): GeneratedCard {
 }
 export const TTGORDON_NAMES = ["ゴードン（きかんしゃトーマス）", "きかんしゃトーマスのゴードン", "Gordon the Big Engine"];
 export function ttgordonCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "4番の特急機関車", classId: "monster", elementId: "metal", subElementId: "battle", hp: 276, atk: 39, spd: 32, form: "golem", species: "ttgordon", skin: "#c0c8d4", hair: "#23232e", primary: "#2a6db0", secondary: "#d92b3a", accent: "#f4c92f", s1: ["ゴードンの特急突進", 238, "metal"], d1: "特急の勢いで敵1体を近距離から轢き倒す。", s2: ["威厳の汽笛", 0, "battle"], d2: "威厳の汽笛で敵全体のこうげきを1段階低下させる。", ab: ["ゴードンの威圧", "自分が場にいる間、敵全体の与えるダメージが0.9倍になる。定時運行：HPが満タンの間、与えるダメージが15%上がる。"] });
+  return extraFixedCard(name, { epithet: "4番の特急機関車", classId: "monster", elementId: "metal", subElementId: "brave", hp: 276, atk: 39, spd: 32, form: "golem", species: "ttgordon", skin: "#c0c8d4", hair: "#23232e", primary: "#2a6db0", secondary: "#d92b3a", accent: "#f4c92f", s1: ["ゴードンの特急突進", 238, "metal"], d1: "特急の勢いで敵1体を近距離から轢き倒す。", s2: ["威厳の汽笛", 0, "brave"], d2: "威厳の汽笛で敵全体のこうげきを1段階低下させる。", ab: ["ゴードンの威圧", "自分が場にいる間、敵全体の与えるダメージが0.9倍になる。定時運行：HPが満タンの間、与えるダメージが15%上がる。"] });
 }
 export const TTJAMES_NAMES = ["ジェームス（きかんしゃトーマス）", "ジェームス", "じぇーむす", "きかんしゃトーマスのジェームス", "James the Red Engine"];
 export function ttjamesCard(name: string): GeneratedCard {

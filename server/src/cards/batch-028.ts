@@ -31,11 +31,11 @@ export function mvLokiCard(name: string): GeneratedCard {
 }
 export const MVDEADPOOL_NAMES = ["デッドプール", "でっどぷーる", "Deadpool", "ウェイド・ウィルソン", "うぇいど・うぃるそん"];
 export function mvDeadpoolCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "俺ちゃん", classId: "assassin", elementId: "dark", subElementId: "battle", hp: 270, atk: 38, spd: 45, form: "humanoid", species: "mvdeadpool", skin: "#d92b3a", hair: "#23232e", primary: "#d92b3a", secondary: "#23232e", accent: "#ffffff", s1: ["二刀流カタナ", 255, "battle"], d1: "二刀のカタナで敵1体を近距離から斬りつける。25%の確率で相手を恐怖状態にする。", s2: ["俺ちゃんの銃撃", 170, "dark"], d2: "二丁拳銃の乱射で敵全体を遠距離から撃つ。20%の確率で相手を混乱状態にする。", ab: ["超再生", "HPが0になるダメージを受けても、1回だけHP1で耐える。"] });
+  return extraFixedCard(name, { epithet: "俺ちゃん", classId: "assassin", elementId: "dark", subElementId: "brave", hp: 270, atk: 38, spd: 45, form: "humanoid", species: "mvdeadpool", skin: "#d92b3a", hair: "#23232e", primary: "#d92b3a", secondary: "#23232e", accent: "#ffffff", s1: ["二刀流カタナ", 255, "brave"], d1: "二刀のカタナで敵1体を近距離から斬りつける。25%の確率で相手を恐怖状態にする。", s2: ["俺ちゃんの銃撃", 170, "dark"], d2: "二丁拳銃の乱射で敵全体を遠距離から撃つ。20%の確率で相手を混乱状態にする。", ab: ["超再生", "HPが0になるダメージを受けても、1回だけHP1で耐える。"] });
 }
 export const MVWOLVERINE_NAMES = ["ウルヴァリン", "うるゔぁりん", "Wolverine", "ローガン（MARVEL）", "ろーがん（MARVEL）"];
 export function mvWolverineCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "アダマンチウムの爪", classId: "hero", elementId: "battle", subElementId: "metal", hp: 290, atk: 40, spd: 40, form: "humanoid", species: "mvwolverine", skin: "#f2c79b", hair: "#6d4c41", primary: "#f4c92f", secondary: "#26355e", accent: "#c0c8d4", s1: ["アダマンチウムクロー", 265, "metal"], d1: "鋼の爪で敵1体を近距離から切り裂く。25%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["ベルセルクバラージ", 175, "battle"], d2: "野生の連撃で敵全体を近距離から薙ぎ払う。20%の確率で相手を混乱状態にする。", ab: ["野生の怒り", "攻撃を受けて生き残ったとき、自分のこうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "アダマンチウムの爪", classId: "hero", elementId: "brave", subElementId: "metal", hp: 290, atk: 40, spd: 40, form: "humanoid", species: "mvwolverine", skin: "#f2c79b", hair: "#6d4c41", primary: "#f4c92f", secondary: "#26355e", accent: "#c0c8d4", s1: ["アダマンチウムクロー", 265, "metal"], d1: "鋼の爪で敵1体を近距離から切り裂く。25%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["ベルセルクバラージ", 175, "brave"], d2: "野生の連撃で敵全体を近距離から薙ぎ払う。20%の確率で相手を混乱状態にする。", ab: ["野生の怒り", "攻撃を受けて生き残ったとき、自分のこうげきが1段階アップする。"] });
 }
 export const MVCYCLOPS_NAMES = ["サイクロップス", "さいくろっぷす", "Cyclops", "スコット・サマーズ", "すこっと・さまーず"];
 export function mvCyclopsCard(name: string): GeneratedCard {
@@ -51,11 +51,11 @@ export function mvThanosCard(name: string): GeneratedCard {
 }
 export const BMWTENMEIJIN_NAMES = ["天命人", "てんめいじん", "テンメイジン", "天命人（黒神話：悟空）", "Destined One"];
 export function bmwTenmeijinCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "大聖の継承者", classId: "hero", elementId: "battle", subElementId: "wind", hp: 285, atk: 39, spd: 44, form: "humanoid", species: "bmwtenmeijin", skin: "#a9744f", hair: "#6d4c41", primary: "#5d4037", secondary: "#f4c92f", accent: "#d92b3a", s1: ["如意金箍棒", 260, "battle"], d1: "如意金箍棒の一撃で敵1体を近距離から打つ。25%の確率で相手を混乱状態にする。", s2: ["定身術", 165, "psycho"], d2: "定身の法術で敵全体を遠距離から縛る。20%の確率で相手を麻痺状態にする。", ab: ["六根の継承", "味方全員が健在な間、自分の与えるダメージが1.2倍になる。"] });
+  return extraFixedCard(name, { epithet: "大聖の継承者", classId: "hero", elementId: "brave", subElementId: "wind", hp: 285, atk: 39, spd: 44, form: "humanoid", species: "bmwtenmeijin", skin: "#a9744f", hair: "#6d4c41", primary: "#5d4037", secondary: "#f4c92f", accent: "#d92b3a", s1: ["如意金箍棒", 260, "brave"], d1: "如意金箍棒の一撃で敵1体を近距離から打つ。25%の確率で相手を混乱状態にする。", s2: ["定身術", 165, "psycho"], d2: "定身の法術で敵全体を遠距離から縛る。20%の確率で相手を麻痺状態にする。", ab: ["六根の継承", "味方全員が健在な間、自分の与えるダメージが1.2倍になる。"] });
 }
 export const BMWSONGOKU_NAMES = ["孫悟空（黒神話：悟空）", "そんごくう（黒神話：悟空）", "黒神話の孫悟空", "斉天大聖", "せいてんたいせい", "Sun Wukong (Black Myth)"];
 export function bmwSongokuCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "斉天大聖", classId: "hero", elementId: "battle", subElementId: "light", hp: 310, atk: 40, spd: 46, form: "humanoid", species: "bmwsongoku", skin: "#8a6a4a", hair: "#e8ecf2", primary: "#c9862a", secondary: "#d92b3a", accent: "#f4c92f", s1: ["大聖の金箍棒", 270, "battle"], d1: "大聖の金箍棒で敵1体を近距離から叩き潰す。25%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["大聖の分身", 180, "light"], d2: "分身の群れで敵全体を遠距離から襲う。20%の確率で相手を幻状態にする。", ab: ["火眼金睛", "クリティカル率が30%に上がる。"] });
+  return extraFixedCard(name, { epithet: "斉天大聖", classId: "hero", elementId: "brave", subElementId: "light", hp: 310, atk: 40, spd: 46, form: "humanoid", species: "bmwsongoku", skin: "#8a6a4a", hair: "#e8ecf2", primary: "#c9862a", secondary: "#d92b3a", accent: "#f4c92f", s1: ["大聖の金箍棒", 270, "brave"], d1: "大聖の金箍棒で敵1体を近距離から叩き潰す。25%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["大聖の分身", 180, "light"], d2: "分身の群れで敵全体を遠距離から襲う。20%の確率で相手を幻状態にする。", ab: ["火眼金睛", "クリティカル率が30%に上がる。"] });
 }
 export const BMWERLANG_NAMES = ["二郎神", "にろうしん", "ニロウシン", "二郎真君", "にろうしんくん", "楊戩", "ようせん", "Erlang Shen"];
 export function bmwErlangCard(name: string): GeneratedCard {

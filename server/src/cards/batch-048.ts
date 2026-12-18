@@ -33,11 +33,11 @@ export function mhktarothCard(name: string): GeneratedCard {
 }
 export const MHRAJANSP_NAMES = ["ラージャン特殊個体", "らーじゃんとくしゅこたい", "ラージャン（特殊個体）", "特殊個体ラージャン", "Rajang (Special Individual)"];
 export function mhrajanspCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "特殊個体の金獅子", classId: "monster", elementId: "thunder", subElementId: "battle", hp: 278, atk: 40, spd: 36, form: "beast", species: "mhrajansp", skin: "#3a2a1a", hair: "#f4c92f", primary: "#3a2a1a", secondary: "#23232e", accent: "#f4c92f", s1: ["特殊個体の雷拳", 252, "thunder"], d1: "雷を纏う拳で敵1体を近距離から打ち倒す。20%の確率で相手を麻痺状態にする。", s2: ["金獅子の気弾", 210, "thunder"], d2: "気弾を放って敵1体を遠距離から撃ち抜く。", ab: ["特殊個体の執念", "ダメージを受けるたび、こうげきが1段階アップする。古龍の咆哮：HPが半分以下の間、与えるダメージが15%上がる。"] });
+  return extraFixedCard(name, { epithet: "特殊個体の金獅子", classId: "monster", elementId: "thunder", subElementId: "brave", hp: 278, atk: 40, spd: 36, form: "beast", species: "mhrajansp", skin: "#3a2a1a", hair: "#f4c92f", primary: "#3a2a1a", secondary: "#23232e", accent: "#f4c92f", s1: ["特殊個体の雷拳", 252, "thunder"], d1: "雷を纏う拳で敵1体を近距離から打ち倒す。20%の確率で相手を麻痺状態にする。", s2: ["金獅子の気弾", 210, "thunder"], d2: "気弾を放って敵1体を遠距離から撃ち抜く。", ab: ["特殊個体の執念", "ダメージを受けるたび、こうげきが1段階アップする。古龍の咆哮：HPが半分以下の間、与えるダメージが15%上がる。"] });
 }
 export const MHFRAJANG_NAMES = ["激昂したラージャン", "げきこうしたらーじゃん", "激昂ラージャン", "げきこうらーじゃん", "Furious Rajang"];
 export function mhfrajangCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "激昂の金獅子", classId: "monster", elementId: "thunder", subElementId: "dark", hp: 282, atk: 40, spd: 38, form: "beast", species: "mhfrajang", skin: "#23232e", hair: "#f4c92f", primary: "#23232e", secondary: "#c0272d", accent: "#ff5a2a", s1: ["激昂の拳", 258, "battle"], d1: "激昂の拳で敵1体を近距離から叩き潰す。20%の確率で相手を恐怖状態にする。", s2: ["雷光ブレス", 168, "thunder"], d2: "雷光のブレスで敵全体を遠距離から焼く。20%の確率で相手を麻痺状態にする。", ab: ["激昂ラージャンの身捌き", "25%の確率で攻撃を回避する。古龍の咆哮：HPが半分以下の間、与えるダメージが15%上がる。"] });
+  return extraFixedCard(name, { epithet: "激昂の金獅子", classId: "monster", elementId: "thunder", subElementId: "dark", hp: 282, atk: 40, spd: 38, form: "beast", species: "mhfrajang", skin: "#23232e", hair: "#f4c92f", primary: "#23232e", secondary: "#c0272d", accent: "#ff5a2a", s1: ["激昂の拳", 258, "brave"], d1: "激昂の拳で敵1体を近距離から叩き潰す。20%の確率で相手を恐怖状態にする。", s2: ["雷光ブレス", 168, "thunder"], d2: "雷光のブレスで敵全体を遠距離から焼く。20%の確率で相手を麻痺状態にする。", ab: ["激昂ラージャンの身捌き", "25%の確率で攻撃を回避する。古龍の咆哮：HPが半分以下の間、与えるダメージが15%上がる。"] });
 }
 export const MHSEETHING_NAMES = ["紅蓮滾るバゼルギウス", "ぐれんたぎるばぜるぎうす", "紅蓮バゼルギウス", "Seething Bazelgeuse"];
 export function mhseethingCard(name: string): GeneratedCard {
@@ -45,15 +45,15 @@ export function mhseethingCard(name: string): GeneratedCard {
 }
 export const MHSAVAGE_NAMES = ["怒り喰らうイビルジョー", "いかりくらういびるじょー", "怒りイビルジョー", "Savage Deviljho"];
 export function mhsavageCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "怒り喰らう恐暴竜", classId: "monster", elementId: "dragon", subElementId: "battle", hp: 286, atk: 40, spd: 30, form: "dragon", species: "mhsavage", skin: "#2e5a2e", hair: "#c0272d", primary: "#2e5a2e", secondary: "#101018", accent: "#ff5a2a", s1: ["恐暴竜の丸かじり", 256, "dragon"], d1: "巨大な顎で敵1体を近距離から丸かじりする。20%の確率で相手を呪い状態にする。", s2: ["龍属性ブレス", 164, "dragon"], d2: "龍属性のブレスで敵全体を遠距離から侵す。20%の確率で相手を呪い状態にする。", ab: ["恐暴竜の吸収", "与えたダメージの25%分、自分のHPを回復する。古龍の咆哮：HPが半分以下の間、与えるダメージが15%上がる。"] });
+  return extraFixedCard(name, { epithet: "怒り喰らう恐暴竜", classId: "monster", elementId: "dragon", subElementId: "brave", hp: 286, atk: 40, spd: 30, form: "dragon", species: "mhsavage", skin: "#2e5a2e", hair: "#c0272d", primary: "#2e5a2e", secondary: "#101018", accent: "#ff5a2a", s1: ["恐暴竜の丸かじり", 256, "dragon"], d1: "巨大な顎で敵1体を近距離から丸かじりする。20%の確率で相手を呪い状態にする。", s2: ["龍属性ブレス", 164, "dragon"], d2: "龍属性のブレスで敵全体を遠距離から侵す。20%の確率で相手を呪い状態にする。", ab: ["恐暴竜の吸収", "与えたダメージの25%分、自分のHPを回復する。古龍の咆哮：HPが半分以下の間、与えるダメージが15%上がる。"] });
 }
 export const MHRNERG_NAMES = ["悉くを殲ぼすネルギガンテ", "ことごとくをほろぼすねるぎがんて", "悉くネルギガンテ", "Ruiner Nergigante"];
 export function mhrnergCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "悉くを殲ぼす滅尽龍", classId: "monster", elementId: "dragon", subElementId: "battle", hp: 288, atk: 39, spd: 34, form: "dragon", species: "mhrnerg", skin: "#23232e", hair: "#e8ecf2", primary: "#23232e", secondary: "#5a5a72", accent: "#c0c8d4", s1: ["滅尽の棘突進", 254, "dragon"], d1: "鋼の棘を纏って敵1体へ近距離から突進する。", s2: ["棘雨", 166, "dragon"], d2: "棘の雨で敵全体を遠距離から刺す。20%の確率で相手を呪い状態にする。", ab: ["滅尽龍の根性", "HPが0になるダメージを受けても、1回だけHP1で耐える。古龍の咆哮：HPが半分以下の間、与えるダメージが15%上がる。"] });
+  return extraFixedCard(name, { epithet: "悉くを殲ぼす滅尽龍", classId: "monster", elementId: "dragon", subElementId: "brave", hp: 288, atk: 39, spd: 34, form: "dragon", species: "mhrnerg", skin: "#23232e", hair: "#e8ecf2", primary: "#23232e", secondary: "#5a5a72", accent: "#c0c8d4", s1: ["滅尽の棘突進", 254, "dragon"], d1: "鋼の棘を纏って敵1体へ近距離から突進する。", s2: ["棘雨", 166, "dragon"], d2: "棘の雨で敵全体を遠距離から刺す。20%の確率で相手を呪い状態にする。", ab: ["滅尽龍の根性", "HPが0になるダメージを受けても、1回だけHP1で耐える。古龍の咆哮：HPが半分以下の間、与えるダメージが15%上がる。"] });
 }
 export const MHSCORNED_NAMES = ["怨嗟響めくマガイマガド", "えんさひびめくまがいまがど", "怨嗟マガイマガド", "Scorned Magnamalo"];
 export function mhscornedCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "怨嗟響めく怨虎竜", classId: "monster", elementId: "battle", subElementId: "flame", hp: 284, atk: 39, spd: 36, form: "beast", species: "mhscorned", skin: "#2a3a6a", hair: "#7a4fd0", primary: "#2a3a6a", secondary: "#f4c92f", accent: "#b39ddb", s1: ["鬼火の大爆発", 252, "flame"], d1: "鬼火を大爆発させて敵1体を遠距離から吹き飛ばす。20%の確率で相手を混乱状態にする。", s2: ["怨虎の腕刃", 226, "battle"], d2: "腕刃で敵1体を近距離から斬り裂く。", ab: ["マガイマガドの悪戯", "攻撃が命中したとき、25%の確率で相手を興奮状態にする。古龍の咆哮：HPが半分以下の間、与えるダメージが15%上がる。"] });
+  return extraFixedCard(name, { epithet: "怨嗟響めく怨虎竜", classId: "monster", elementId: "brave", subElementId: "flame", hp: 284, atk: 39, spd: 36, form: "beast", species: "mhscorned", skin: "#2a3a6a", hair: "#7a4fd0", primary: "#2a3a6a", secondary: "#f4c92f", accent: "#b39ddb", s1: ["鬼火の大爆発", 252, "flame"], d1: "鬼火を大爆発させて敵1体を遠距離から吹き飛ばす。20%の確率で相手を混乱状態にする。", s2: ["怨虎の腕刃", 226, "brave"], d2: "腕刃で敵1体を近距離から斬り裂く。", ab: ["マガイマガドの悪戯", "攻撃が命中したとき、25%の確率で相手を興奮状態にする。古龍の咆哮：HPが半分以下の間、与えるダメージが15%上がる。"] });
 }
 export const MHPRIMORD_NAMES = ["原初を刻むメル・ゼナ", "原初を刻むメルゼナ", "げんしょをきざむめる・ぜな", "げんしょをきざむめるぜな", "Primordial Malzeno"];
 export function mhprimordCard(name: string): GeneratedCard {
@@ -81,7 +81,7 @@ export function kjtsukikoCard(name: string): GeneratedCard {
 }
 export const KJTSUBASA_NAMES = ["五十嵐翼", "いがらしつばさ", "イガラシツバサ", "五十嵐翼（氷の城壁）", "Tsubasa Igarashi"];
 export function kjtsubasaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "小雪の元彼", classId: "hero", elementId: "wind", subElementId: "battle", hp: 254, atk: 35, spd: 37, form: "humanoid", species: "kjtsubasa", skin: "#ffe0d0", hair: "#23232e", primary: "#3a3a4a", secondary: "#ffffff", accent: "#38bdf8", s1: ["翼の練習試合", 214, "battle"], d1: "練習試合の勢いで敵1体を近距離から押し倒す。", s2: ["翼の告白", 198, "wind"], d2: "真っ直ぐな告白で敵1体を遠距離から惑わせる。20%の確率で相手を混乱状態にする。", ab: ["翼の先手", "常に先手で攻撃する。心の城壁：HPが半分以上の間、与えるダメージが10%上がる。"] });
+  return extraFixedCard(name, { epithet: "小雪の元彼", classId: "hero", elementId: "wind", subElementId: "brave", hp: 254, atk: 35, spd: 37, form: "humanoid", species: "kjtsubasa", skin: "#ffe0d0", hair: "#23232e", primary: "#3a3a4a", secondary: "#ffffff", accent: "#38bdf8", s1: ["翼の練習試合", 214, "brave"], d1: "練習試合の勢いで敵1体を近距離から押し倒す。", s2: ["翼の告白", 198, "wind"], d2: "真っ直ぐな告白で敵1体を遠距離から惑わせる。20%の確率で相手を混乱状態にする。", ab: ["翼の先手", "常に先手で攻撃する。心の城壁：HPが半分以上の間、与えるダメージが10%上がる。"] });
 }
 export const KJMINAMAMA_NAMES = ["ミナトの母親", "みなとの母親", "みなとのははおや", "雨宮湊の母親", "あまみやみなとの母親"];
 export function kjminamamaCard(name: string): GeneratedCard {

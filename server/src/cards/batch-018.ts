@@ -23,11 +23,11 @@ export function naCopiedCard(name: string): GeneratedCard {
 }
 export const NRNIERYOUNG_NAMES = ["ニーア（少年期）", "にーあ（しょうねんき）", "少年ニーア", "しょうねんにーあ", "ニーア少年期"];
 export function nrNierYoungCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "妹を想う少年", classId: "hero", elementId: "brave", subElementId: "battle", hp: 510, atk: 37, spd: 40, form: "humanoid", species: "nrnieryoung", skin: "#ffe8dc", hair: "#e8e8e8", primary: "#23232e", secondary: "#c8ccd8", accent: "#7cc7ff", s1: ["少年の剣", 240, "battle"], d1: "剣で敵1体を近距離から斬る。25%の確率で相手をすくみ状態にする。", s2: ["ヨナへの想い", 155, "lovely"], d2: "妹への想いで味方全体のHPを回復する。", ab: ["妹を守る約束", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "妹を想う少年", classId: "hero", elementId: "brave", subElementId: "brave", hp: 510, atk: 37, spd: 40, form: "humanoid", species: "nrnieryoung", skin: "#ffe8dc", hair: "#e8e8e8", primary: "#23232e", secondary: "#c8ccd8", accent: "#7cc7ff", s1: ["少年の剣", 240, "brave"], d1: "剣で敵1体を近距離から斬る。25%の確率で相手をすくみ状態にする。", s2: ["ヨナへの想い", 155, "lovely"], d2: "妹への想いで味方全体のHPを回復する。", ab: ["妹を守る約束", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
 }
 export const NRNIERADULT_NAMES = ["ニーア（青年期）", "にーあ（せいねんき）", "青年ニーア", "せいねんにーあ", "ニーア青年期"];
 export function nrNierAdultCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "復讐に生きる青年", classId: "hero", elementId: "battle", subElementId: "dark", hp: 575, atk: 40, spd: 38, form: "humanoid", species: "nrnieradult", skin: "#ffe8dc", hair: "#e8e8e8", primary: "#23232e", secondary: "#3a3f52", accent: "#d92b3a", s1: ["百獣の剣王", 270, "battle"], d1: "大剣で敵1体を近距離から斬り裂く。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["闇の手", 175, "dark"], d2: "闇の手で敵全体を遠距離から掴み潰す。25%の確率で相手を恐怖状態にする。", ab: ["復讐の青年", "攻撃が命中したとき、20%の確率で自分のこうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "復讐に生きる青年", classId: "hero", elementId: "brave", subElementId: "dark", hp: 575, atk: 40, spd: 38, form: "humanoid", species: "nrnieradult", skin: "#ffe8dc", hair: "#e8e8e8", primary: "#23232e", secondary: "#3a3f52", accent: "#d92b3a", s1: ["百獣の剣王", 270, "brave"], d1: "大剣で敵1体を近距離から斬り裂く。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["闇の手", 175, "dark"], d2: "闇の手で敵全体を遠距離から掴み潰す。25%の確率で相手を恐怖状態にする。", ab: ["復讐の青年", "攻撃が命中したとき、20%の確率で自分のこうげきが1段階アップする。"] });
 }
 export const NRYONAH_NAMES = ["ヨナ（ニーアレプリカント）", "よな（にーあれぷりかんと）", "ニーアレプリカントのヨナ", "ヨナちゃん"];
 export function nrYonahCard(name: string): GeneratedCard {
@@ -35,7 +35,7 @@ export function nrYonahCard(name: string): GeneratedCard {
 }
 export const NRKAINE_NAMES = ["カイネ", "かいね", "カイネ（ニーアレプリカント）", "Kainé"];
 export function nrKaineCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "マモノ憑きの剣士", classId: "assassin", elementId: "battle", subElementId: "dark", hp: 560, atk: 40, spd: 44, form: "humanoid", species: "nrkaine", skin: "#ffe8dc", hair: "#e8e8e8", primary: "#1f4e5f", secondary: "#23232e", accent: "#ffffff", s1: ["カイネの鋸剣", 260, "battle"], d1: "鋸剣で敵1体を近距離から切り裂く。25%の確率で相手をやけど状態にする。使用後は1ターン休む。", s2: ["暴言の嵐", 170, "dark"], d2: "暴言の嵐で敵全体を遠距離から震え上がらせる。25%の確率で相手を恐怖状態にする。", ab: ["マモノ憑き", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "マモノ憑きの剣士", classId: "assassin", elementId: "brave", subElementId: "dark", hp: 560, atk: 40, spd: 44, form: "humanoid", species: "nrkaine", skin: "#ffe8dc", hair: "#e8e8e8", primary: "#1f4e5f", secondary: "#23232e", accent: "#ffffff", s1: ["カイネの鋸剣", 260, "brave"], d1: "鋸剣で敵1体を近距離から切り裂く。25%の確率で相手をやけど状態にする。使用後は1ターン休む。", s2: ["暴言の嵐", 170, "dark"], d2: "暴言の嵐で敵全体を遠距離から震え上がらせる。25%の確率で相手を恐怖状態にする。", ab: ["マモノ憑き", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
 }
 export const NRWEISS_NAMES = ["白の書", "しろのしょ", "シロの書", "グリモア・ヴァイス", "ぐりもあ・ゔぁいす"];
 export function nrWeissCard(name: string): GeneratedCard {
@@ -47,15 +47,15 @@ export function nrNoirCard(name: string): GeneratedCard {
 }
 export const NRSHADOWLORD_NAMES = ["魔王（ニーアレプリカント）", "まおう（にーあれぷりかんと）", "ニーアレプリカントの魔王", "シャドウロード"];
 export function nrShadowlordCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "娘を想う魔王", classId: "monster", elementId: "dark", subElementId: "battle", hp: 585, atk: 40, spd: 36, form: "humanoid", species: "nrshadowlord", skin: "#ffe8dc", hair: "#e8e8e8", primary: "#23232e", secondary: "#3a3f52", accent: "#d92b3a", s1: ["魔王の大剣", 275, "dark"], d1: "大剣で敵1体を近距離から斬り裂く。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["影の波動", 180, "dark"], d2: "影の波動で敵全体を遠距離から震え上がらせる。25%の確率で相手を恐怖状態にする。", ab: ["娘への執着", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "娘を想う魔王", classId: "monster", elementId: "dark", subElementId: "brave", hp: 585, atk: 40, spd: 36, form: "humanoid", species: "nrshadowlord", skin: "#ffe8dc", hair: "#e8e8e8", primary: "#23232e", secondary: "#3a3f52", accent: "#d92b3a", s1: ["魔王の大剣", 275, "dark"], d1: "大剣で敵1体を近距離から斬り裂く。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["影の波動", 180, "dark"], d2: "影の波動で敵全体を遠距離から震え上がらせる。25%の確率で相手を恐怖状態にする。", ab: ["娘への執着", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
 }
 export const NRMASKEDKING_NAMES = ["仮面の王", "かめんのおう", "仮面の王（ニーアレプリカント）"];
 export function nrMaskedKingCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "砂の国の仮面の王", classId: "knight", elementId: "earth", subElementId: "brave", hp: 530, atk: 36, spd: 33, form: "humanoid", species: "nrmaskedking", skin: "#ffe8dc", hair: "#23232e", primary: "#3a2a1a", secondary: "#f4c92f", accent: "#d92b3a", s1: ["仮面の王の槍", 245, "battle"], d1: "槍で敵1体を近距離から貫く。25%の確率で相手のすばやさが1段階低下する。", s2: ["砂の国の号令", 0, "earth"], d2: "号令で味方全体のこうげきを1段階アップさせる。", ab: ["掟の王", "HPが半分以下になったとき、1回だけ味方全体のこうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "砂の国の仮面の王", classId: "knight", elementId: "earth", subElementId: "brave", hp: 530, atk: 36, spd: 33, form: "humanoid", species: "nrmaskedking", skin: "#ffe8dc", hair: "#23232e", primary: "#3a2a1a", secondary: "#f4c92f", accent: "#d92b3a", s1: ["仮面の王の槍", 245, "brave"], d1: "槍で敵1体を近距離から貫く。25%の確率で相手のすばやさが1段階低下する。", s2: ["砂の国の号令", 0, "earth"], d2: "号令で味方全体のこうげきを1段階アップさせる。", ab: ["掟の王", "HPが半分以下になったとき、1回だけ味方全体のこうげきが1段階アップする。"] });
 }
 export const NRFYRA_NAMES = ["フィーア", "ふぃーあ", "フィーア（ニーアレプリカント）", "Fyra"];
 export function nrFyraCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "王に仕える侍女", classId: "hero", elementId: "wind", subElementId: "earth", hp: 515, atk: 35, spd: 39, form: "humanoid", species: "nrfyra", skin: "#ffe8dc", hair: "#23232e", primary: "#3a3f52", secondary: "#f4c92f", accent: "#d92b3a", s1: ["フィーアの槍", 240, "battle"], d1: "槍で敵1体を近距離から貫く。20%の確率で相手をすくみ状態にする。", s2: ["砂塵の舞", 160, "wind"], d2: "砂塵の舞で敵全体を遠距離から惑わせる。20%の確率で相手を混乱状態にする。", ab: ["王への忠誠", "攻撃が命中したとき、25%の確率で自分のすばやさが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "王に仕える侍女", classId: "hero", elementId: "wind", subElementId: "earth", hp: 515, atk: 35, spd: 39, form: "humanoid", species: "nrfyra", skin: "#ffe8dc", hair: "#23232e", primary: "#3a3f52", secondary: "#f4c92f", accent: "#d92b3a", s1: ["フィーアの槍", 240, "brave"], d1: "槍で敵1体を近距離から貫く。20%の確率で相手をすくみ状態にする。", s2: ["砂塵の舞", 160, "wind"], d2: "砂塵の舞で敵全体を遠距離から惑わせる。20%の確率で相手を混乱状態にする。", ab: ["王への忠誠", "攻撃が命中したとき、25%の確率で自分のすばやさが1段階アップする。"] });
 }
 export const NRTYRANN_NAMES = ["テュラン", "てゅらん", "テュラン（ニーアレプリカント）", "Tyrann"];
 export function nrTyrannCard(name: string): GeneratedCard {
@@ -79,7 +79,7 @@ export function nrLouiseCard(name: string): GeneratedCard {
 }
 export const NRHOOK_NAMES = ["フック", "ふっく", "フック（ニーアレプリカント）", "Hook"];
 export function nrHookCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "鉤爪の巨大マモノ", classId: "monster", elementId: "horror", subElementId: "battle", hp: 570, atk: 40, spd: 24, form: "ghost", species: "nrhook", skin: "#23232e", hair: "#23232e", primary: "#1a1a24", secondary: "#3a3f52", accent: "#f4c92f", s1: ["フックの鉤爪", 265, "horror"], d1: "鉤爪で敵1体を近距離から引き裂く。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["影の咆哮", 175, "horror"], d2: "咆哮で敵全体を遠距離から震え上がらせる。25%の確率で相手を恐怖状態にする。", ab: ["巨大なマモノ", "攻撃を受けたとき、25%の確率で攻撃した相手を恐怖状態にする。"] });
+  return extraFixedCard(name, { epithet: "鉤爪の巨大マモノ", classId: "monster", elementId: "horror", subElementId: "brave", hp: 570, atk: 40, spd: 24, form: "ghost", species: "nrhook", skin: "#23232e", hair: "#23232e", primary: "#1a1a24", secondary: "#3a3f52", accent: "#f4c92f", s1: ["フックの鉤爪", 265, "horror"], d1: "鉤爪で敵1体を近距離から引き裂く。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["影の咆哮", 175, "horror"], d2: "咆哮で敵全体を遠距離から震え上がらせる。25%の確率で相手を恐怖状態にする。", ab: ["巨大なマモノ", "攻撃を受けたとき、25%の確率で攻撃した相手を恐怖状態にする。"] });
 }
 export const NRP33_NAMES = ["P-33", "ぴーさんじゅうさん", "ピー33", "P33"];
 export function nrP33Card(name: string): GeneratedCard {

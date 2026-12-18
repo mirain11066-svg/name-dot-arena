@@ -14,7 +14,7 @@ import type { GeneratedCard } from "../card-core";
 // 与ダメージ+12%、battle.tsx tgCareMult）。境井正は対峙の型。
 export const GOTTADASHI_NAMES = ["境井正", "さかいただし", "サカイタダシ", "境井 正", "境井正（ゴースト・オブ・ツシマ）", "ゴースト・オブ・ツシマの境井正", "Kazumasa Sakai", "Tadashi Sakai"];
 export function gottadashiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "壱岐の人斬り", classId: "knight", elementId: "brave", subElementId: "dark", hp: 282, atk: 40, spd: 32, form: "humanoid", species: "gottadashi", skin: "#f2c79b", hair: "#1a1a22", primary: "#23232e", secondary: "#2a4d9b", accent: "#d92b3a", s1: ["正の太刀", 248, "battle"], d1: "人斬りの太刀で敵1体を近距離から斬り裂く。使用後は1ターン休む。", s2: ["境井家の号令", 0, "brave"], d2: "境井家の号令で味方全体のこうげきを1段階アップさせる。", ab: ["正の威圧", "自分が場にいる間、敵全体の与えるダメージが0.9倍になる。対峙の型：HPが満タンの間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "壱岐の人斬り", classId: "knight", elementId: "brave", subElementId: "dark", hp: 282, atk: 40, spd: 32, form: "humanoid", species: "gottadashi", skin: "#f2c79b", hair: "#1a1a22", primary: "#23232e", secondary: "#2a4d9b", accent: "#d92b3a", s1: ["正の太刀", 248, "brave"], d1: "人斬りの太刀で敵1体を近距離から斬り裂く。使用後は1ターン休む。", s2: ["境井家の号令", 0, "brave"], d2: "境井家の号令で味方全体のこうげきを1段階アップさせる。", ab: ["正の威圧", "自分が場にいる間、敵全体の与えるダメージが0.9倍になる。対峙の型：HPが満タンの間、与えるダメージが12%上がる。"] });
 }
 export const TGMAME_NAMES = ["まめっち", "マメッチ", "まめっち（たまごっち）", "たまごっちのまめっち", "Mametchi"];
 export function tgmameCard(name: string): GeneratedCard {
@@ -38,7 +38,7 @@ export function tggozaruCard(name: string): GeneratedCard {
 }
 export const TGMIMI_NAMES = ["みみっち", "ミミッチ", "みみっち（たまごっち）", "たまごっちのみみっち", "Mimitchi"];
 export function tgmimiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "長い耳の優等生", classId: "hero", elementId: "normal", subElementId: "light", hp: 258, atk: 35, spd: 42, form: "humanoid", species: "tgmimi", skin: "#ffffff", hair: "#ffffff", primary: "#ffffff", secondary: "#26355e", accent: "#f49ac1", s1: ["みみっちの耳センサー", 0, "psycho"], d1: "長い耳で動きを読み、敵全体のすばやさを1段階低下させる。", s2: ["みみっちのキック", 216, "battle"], d2: "長い耳をなびかせて敵1体を近距離から蹴り上げる。", ab: ["みみっちの急所", "クリティカル率が30%になる。お世話の心：HPが半分以下の間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "長い耳の優等生", classId: "hero", elementId: "normal", subElementId: "light", hp: 258, atk: 35, spd: 42, form: "humanoid", species: "tgmimi", skin: "#ffffff", hair: "#ffffff", primary: "#ffffff", secondary: "#26355e", accent: "#f49ac1", s1: ["みみっちの耳センサー", 0, "psycho"], d1: "長い耳で動きを読み、敵全体のすばやさを1段階低下させる。", s2: ["みみっちのキック", 216, "brave"], d2: "長い耳をなびかせて敵1体を近距離から蹴り上げる。", ab: ["みみっちの急所", "クリティカル率が30%になる。お世話の心：HPが半分以下の間、与えるダメージが12%上がる。"] });
 }
 export const TGICHIGO_NAMES = ["いちごっち", "イチゴッチ", "いちごっち（たまごっち）", "たまごっちのいちごっち", "Ichigotchi"];
 export function tgichigoCard(name: string): GeneratedCard {
@@ -66,7 +66,7 @@ export function tgmoririCard(name: string): GeneratedCard {
 }
 export const TGKUROMAME_NAMES = ["くろまめっち", "クロマメッチ", "くろまめっち（たまごっち）", "たまごっちのくろまめっち", "KuroMametchi"];
 export function tgkuromameCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "クールな一匹狼", classId: "hero", elementId: "dark", subElementId: "battle", hp: 264, atk: 39, spd: 42, form: "humanoid", species: "tgkuromame", skin: "#23232e", hair: "#1a1a22", primary: "#23232e", secondary: "#5a5a72", accent: "#d92b3a", s1: ["くろまめっちのギター", 244, "dark"], d1: "ギターを叩きつけて敵1体を近距離から打つ。使用後は1ターン休む。", s2: ["くろまめっちのサッカーシュート", 220, "battle"], d2: "サッカーボールを蹴って敵1体を遠距離から打つ。", ab: ["くろまめっちの執念", "ダメージを受けるたび、こうげきが1段階アップする。お世話の心：HPが半分以下の間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "クールな一匹狼", classId: "hero", elementId: "dark", subElementId: "brave", hp: 264, atk: 39, spd: 42, form: "humanoid", species: "tgkuromame", skin: "#23232e", hair: "#1a1a22", primary: "#23232e", secondary: "#5a5a72", accent: "#d92b3a", s1: ["くろまめっちのギター", 244, "dark"], d1: "ギターを叩きつけて敵1体を近距離から打つ。使用後は1ターン休む。", s2: ["くろまめっちのサッカーシュート", 220, "brave"], d2: "サッカーボールを蹴って敵1体を遠距離から打つ。", ab: ["くろまめっちの執念", "ダメージを受けるたび、こうげきが1段階アップする。お世話の心：HPが半分以下の間、与えるダメージが12%上がる。"] });
 }
 export const TGCHAMAME_NAMES = ["ちゃまめっち", "チャマメッチ", "ちゃまめっち（たまごっち）", "たまごっちのちゃまめっち", "Chamametchi"];
 export function tgchamameCard(name: string): GeneratedCard {
@@ -74,7 +74,7 @@ export function tgchamameCard(name: string): GeneratedCard {
 }
 export const TGSHIMASHIMA_NAMES = ["しましまっち", "シマシマッチ", "しましまっち（たまごっち）", "たまごっちのしましまっち", "Shimashimatchi"];
 export function tgshimashimaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "しましま大好き", classId: "hero", elementId: "earth", subElementId: "battle", hp: 266, atk: 38, spd: 36, form: "humanoid", species: "tgshimashima", skin: "#f59e4c", hair: "#23232e", primary: "#f59e4c", secondary: "#23232e", accent: "#ffffff", s1: ["しましまっちの体当たり", 234, "earth"], d1: "しましま体当たりで敵1体を近距離から打つ。", s2: ["しましまっちの咆哮", 176, "battle"], d2: "虎の咆哮で敵全体を近距離から震わせる。20%の確率で相手を恐怖状態にする。", ab: ["しましまっちの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。お世話の心：HPが半分以下の間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "しましま大好き", classId: "hero", elementId: "earth", subElementId: "brave", hp: 266, atk: 38, spd: 36, form: "humanoid", species: "tgshimashima", skin: "#f59e4c", hair: "#23232e", primary: "#f59e4c", secondary: "#23232e", accent: "#ffffff", s1: ["しましまっちの体当たり", 234, "earth"], d1: "しましま体当たりで敵1体を近距離から打つ。", s2: ["しましまっちの咆哮", 176, "brave"], d2: "虎の咆哮で敵全体を近距離から震わせる。20%の確率で相手を恐怖状態にする。", ab: ["しましまっちの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。お世話の心：HPが半分以下の間、与えるダメージが12%上がる。"] });
 }
 export const TGMAKIKO_NAMES = ["まきこ", "マキコ", "まきこ（たまごっち）", "たまごっちのまきこ", "Makiko"];
 export function tgmakikoCard(name: string): GeneratedCard {

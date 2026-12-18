@@ -24,7 +24,7 @@ export function bymoekoCard(name: string): GeneratedCard {
 }
 export const BYSERINA_NAMES = ["吉田芹那", "よしだせりな", "ヨシダセリナ", "吉田芹那（僕の心のヤバイやつ）", "Serina Yoshida"];
 export function byserinaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "姉御肌のにゃあ", classId: "hero", elementId: "battle", subElementId: "flame", hp: 262, atk: 37, spd: 33, form: "humanoid", species: "byserina", skin: "#ffe0d0", hair: "#3a2a1a", primary: "#f6e3c0", secondary: "#2a4d9b", accent: "#e8862a", s1: ["芹那のバスケ叩きつけ", 224, "battle"], d1: "バスケットボールを叩きつけて敵1体を近距離から威圧する。", s2: ["芹那の啖呵", 154, "flame"], d2: "姉御肌の啖呵で敵全体を遠距離から怯えさせる。20%の確率で相手を恐怖状態にする。", ab: ["芹那の執念", "ダメージを受けるたび、こうげきが1段階アップする。図書室の距離：ダメージを受けている間、与えるダメージが15%上がる。"] });
+  return extraFixedCard(name, { epithet: "姉御肌のにゃあ", classId: "hero", elementId: "brave", subElementId: "flame", hp: 262, atk: 37, spd: 33, form: "humanoid", species: "byserina", skin: "#ffe0d0", hair: "#3a2a1a", primary: "#f6e3c0", secondary: "#2a4d9b", accent: "#e8862a", s1: ["芹那のバスケ叩きつけ", 224, "brave"], d1: "バスケットボールを叩きつけて敵1体を近距離から威圧する。", s2: ["芹那の啖呵", 154, "flame"], d2: "姉御肌の啖呵で敵全体を遠距離から怯えさせる。20%の確率で相手を恐怖状態にする。", ab: ["芹那の執念", "ダメージを受けるたび、こうげきが1段階アップする。図書室の距離：ダメージを受けている間、与えるダメージが15%上がる。"] });
 }
 export const BYADACHI_NAMES = ["足立翔", "あだちしょう", "アダチショウ", "足立翔（僕の心のヤバイやつ）", "Sho Adachi"];
 export function byadachiCard(name: string): GeneratedCard {
@@ -36,7 +36,7 @@ export function bykanzakiCard(name: string): GeneratedCard {
 }
 export const BYOTA_NAMES = ["太田力", "おおたちから", "オオタチカラ", "太田力（僕の心のヤバイやつ）", "Chikara Ota"];
 export function byotaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "力持ちのクラスメイト", classId: "hero", elementId: "earth", subElementId: "battle", hp: 270, atk: 37, spd: 26, form: "humanoid", species: "byota", skin: "#ffe0d0", hair: "#101018", primary: "#ffffff", secondary: "#2a4d9b", accent: "#e8862a", s1: ["太田の力仕事", 228, "earth"], d1: "力仕事の勢いで敵1体を近距離から押し倒す。", s2: ["太田の地団駄", 150, "earth"], d2: "地団駄の振動で敵全体を遠距離から揺らす。20%の確率で相手を麻痺状態にする。", ab: ["太田の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。図書室の距離：ダメージを受けている間、与えるダメージが15%上がる。"] });
+  return extraFixedCard(name, { epithet: "力持ちのクラスメイト", classId: "hero", elementId: "earth", subElementId: "brave", hp: 270, atk: 37, spd: 26, form: "humanoid", species: "byota", skin: "#ffe0d0", hair: "#101018", primary: "#ffffff", secondary: "#2a4d9b", accent: "#e8862a", s1: ["太田の力仕事", 228, "earth"], d1: "力仕事の勢いで敵1体を近距離から押し倒す。", s2: ["太田の地団駄", 150, "earth"], d2: "地団駄の振動で敵全体を遠距離から揺らす。20%の確率で相手を麻痺状態にする。", ab: ["太田の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。図書室の距離：ダメージを受けている間、与えるダメージが15%上がる。"] });
 }
 export const BYHARA_NAMES = ["原穂乃香", "はらほのか", "ハラホノカ", "原穂乃香（僕の心のヤバイやつ）", "Honoka Hara"];
 export function byharaCard(name: string): GeneratedCard {
@@ -44,7 +44,7 @@ export function byharaCard(name: string): GeneratedCard {
 }
 export const BYNANJO_NAMES = ["南条ハルヤ", "なんじょうはるや", "ナンジョウハルヤ", "南条ハルヤ（僕の心のヤバイやつ）", "Haruya Nanjo"];
 export function bynanjoCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "バスケ部の先輩", classId: "hero", elementId: "brave", subElementId: "wind", hp: 266, atk: 38, spd: 36, form: "humanoid", species: "bynanjo", skin: "#ffe0d0", hair: "#5a4a3a", primary: "#ffffff", secondary: "#c0272d", accent: "#e8862a", s1: ["南条のダンク", 232, "battle"], d1: "豪快なダンクで敵1体を近距離から叩き込む。", s2: ["南条の3ポイント", 206, "wind"], d2: "3ポイントシュートで敵1体を遠距離から射抜く。", ab: ["南条の先手", "常に先手で攻撃する。図書室の距離：ダメージを受けている間、与えるダメージが15%上がる。"] });
+  return extraFixedCard(name, { epithet: "バスケ部の先輩", classId: "hero", elementId: "brave", subElementId: "wind", hp: 266, atk: 38, spd: 36, form: "humanoid", species: "bynanjo", skin: "#ffe0d0", hair: "#5a4a3a", primary: "#ffffff", secondary: "#c0272d", accent: "#e8862a", s1: ["南条のダンク", 232, "brave"], d1: "豪快なダンクで敵1体を近距離から叩き込む。", s2: ["南条の3ポイント", 206, "wind"], d2: "3ポイントシュートで敵1体を遠距離から射抜く。", ab: ["南条の先手", "常に先手で攻撃する。図書室の距離：ダメージを受けている間、与えるダメージが15%上がる。"] });
 }
 export const BYANDO_NAMES = ["安堂カンナ", "あんどうかんな", "アンドウカンナ", "安堂カンナ（僕の心のヤバイやつ）", "Kanna Ando"];
 export function byandoCard(name: string): GeneratedCard {
@@ -60,7 +60,7 @@ export function byyamamamaCard(name: string): GeneratedCard {
 }
 export const BYYAMAPAPA_NAMES = ["山田の父", "やまだのちち", "山田の父（僕の心のヤバイやつ）", "Anna Yamada's Father"];
 export function byyamapapaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "大柄で怖い見た目の父", classId: "hero", elementId: "dark", subElementId: "battle", hp: 278, atk: 39, spd: 27, form: "humanoid", species: "byyamapapa", skin: "#f2c79b", hair: "#101018", primary: "#23232e", secondary: "#3a3a4a", accent: "#38bdf8", s1: ["父の威圧感", 234, "dark"], d1: "大柄な体格の威圧感で敵1体を近距離から怯えさせる。20%の確率で相手を恐怖状態にする。", s2: ["父のゲーム対戦", 198, "battle"], d2: "ゲーム対戦の腕前で敵1体を遠距離から翻弄する。", ab: ["父の根性", "HPが0になるダメージを受けても、1回だけHP1で耐える。図書室の距離：ダメージを受けている間、与えるダメージが15%上がる。"] });
+  return extraFixedCard(name, { epithet: "大柄で怖い見た目の父", classId: "hero", elementId: "dark", subElementId: "brave", hp: 278, atk: 39, spd: 27, form: "humanoid", species: "byyamapapa", skin: "#f2c79b", hair: "#101018", primary: "#23232e", secondary: "#3a3a4a", accent: "#38bdf8", s1: ["父の威圧感", 234, "dark"], d1: "大柄な体格の威圧感で敵1体を近距離から怯えさせる。20%の確率で相手を恐怖状態にする。", s2: ["父のゲーム対戦", 198, "brave"], d2: "ゲーム対戦の腕前で敵1体を遠距離から翻弄する。", ab: ["父の根性", "HPが0になるダメージを受けても、1回だけHP1で耐える。図書室の距離：ダメージを受けている間、与えるダメージが15%上がる。"] });
 }
 export const BYTENCHO_NAMES = ["職業体験先の店長", "しょくぎょうたいけんさきのてんちょう", "ショクギョウタイケンサキノテンチョウ", "職業体験先の店長（僕の心のヤバイやつ）"];
 export function bytenchoCard(name: string): GeneratedCard {
@@ -76,7 +76,7 @@ export function sncatraCard(name: string): GeneratedCard {
 }
 export const SNKYLE_NAMES = ["カイル（白猫プロジェクト）", "白猫プロジェクトのカイル", "しろねこぷろじぇくとかいる", "カイル・ハイトランド", "Kyle (Shironeko Project)"];
 export function snkyleCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "冒険家の剣士", classId: "knight", elementId: "brave", subElementId: "wind", hp: 270, atk: 39, spd: 36, form: "humanoid", species: "snkyle", skin: "#ffe0d0", hair: "#e8c85a", primary: "#2a4d9b", secondary: "#ffffff", accent: "#f4c92f", s1: ["カイルの剣技", 238, "battle"], d1: "冒険家の剣技で敵1体を近距離から斬り裂く。", s2: ["カイルの疾風斬", 210, "wind"], d2: "疾風の斬撃で敵1体を遠距離から切り裂く。", ab: ["カイルの先手", "常に先手で攻撃する。ルーン共鳴：HPが半分以上の間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "冒険家の剣士", classId: "knight", elementId: "brave", subElementId: "wind", hp: 270, atk: 39, spd: 36, form: "humanoid", species: "snkyle", skin: "#ffe0d0", hair: "#e8c85a", primary: "#2a4d9b", secondary: "#ffffff", accent: "#f4c92f", s1: ["カイルの剣技", 238, "brave"], d1: "冒険家の剣技で敵1体を近距離から斬り裂く。", s2: ["カイルの疾風斬", 210, "wind"], d2: "疾風の斬撃で敵1体を遠距離から切り裂く。", ab: ["カイルの先手", "常に先手で攻撃する。ルーン共鳴：HPが半分以上の間、与えるダメージが12%上がる。"] });
 }
 export const SNFAIOS_NAMES = ["ファイオス", "ふぁいおす", "ファイオス（白猫プロジェクト）", "白猫プロジェクトのファイオス", "Faios"];
 export function snfaiosCard(name: string): GeneratedCard {

@@ -30,7 +30,7 @@ export function ff14HydaelynCard(name: string): GeneratedCard {
 }
 export const FF15RAVUS_NAMES = ["レイヴス", "れいぶす", "Ravus"];
 export function ff15RavusCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "テネブラエの王子", classId: "knight", elementId: "battle", subElementId: "dark", hp: 550, atk: 39, spd: 37, form: "humanoid", species: "ff15ravus", skin: "#ffe0d0", hair: "#e8ecf2", primary: "#ffffff", secondary: "#23232e", accent: "#9b59d0", s1: ["王子のレイピア", 250, "battle"], d1: "レイピアで敵1体を近距離から突く。25%の確率で相手をすくみ状態にする。", s2: ["魔導義手の衝撃", 170, "dark"], d2: "魔導義手の衝撃波で敵全体を遠距離から打つ。20%の確率で相手を麻痺状態にする。", ab: ["王子の執念", "攻撃が命中したとき、20%の確率で相手のすばやさが1段階下がる。"] });
+  return extraFixedCard(name, { epithet: "テネブラエの王子", classId: "knight", elementId: "brave", subElementId: "dark", hp: 550, atk: 39, spd: 37, form: "humanoid", species: "ff15ravus", skin: "#ffe0d0", hair: "#e8ecf2", primary: "#ffffff", secondary: "#23232e", accent: "#9b59d0", s1: ["王子のレイピア", 250, "brave"], d1: "レイピアで敵1体を近距離から突く。25%の確率で相手をすくみ状態にする。", s2: ["魔導義手の衝撃", 170, "dark"], d2: "魔導義手の衝撃波で敵全体を遠距離から打つ。20%の確率で相手を麻痺状態にする。", ab: ["王子の執念", "攻撃が命中したとき、20%の確率で相手のすばやさが1段階下がる。"] });
 }
 export const FF15REGIS_NAMES = ["レギス", "れぎす", "Regis"];
 export function ff15RegisCard(name: string): GeneratedCard {
@@ -42,7 +42,7 @@ export function ff15CindyCard(name: string): GeneratedCard {
 }
 export const FF15ARANEA_NAMES = ["アラネア", "あらねあ", "Aranea"];
 export function ff15AraneaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "空賊の竜騎士", classId: "knight", elementId: "wind", subElementId: "battle", hp: 545, atk: 40, spd: 44, form: "humanoid", species: "ff15aranea", skin: "#ffe0d0", hair: "#e8ecf2", primary: "#23232e", secondary: "#a83a2a", accent: "#c0c8d4", s1: ["ハイウィンドの槍", 260, "battle"], d1: "槍で敵1体を近距離から突く。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["竜騎士の急降下", 175, "wind"], d2: "空から急降下し、敵全体を遠距離から薙ぐ。20%の確率で相手を混乱状態にする。", ab: ["空の女王", "クリティカル率が30%に上がる。"] });
+  return extraFixedCard(name, { epithet: "空賊の竜騎士", classId: "knight", elementId: "wind", subElementId: "brave", hp: 545, atk: 40, spd: 44, form: "humanoid", species: "ff15aranea", skin: "#ffe0d0", hair: "#e8ecf2", primary: "#23232e", secondary: "#a83a2a", accent: "#c0c8d4", s1: ["ハイウィンドの槍", 260, "brave"], d1: "槍で敵1体を近距離から突く。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["竜騎士の急降下", 175, "wind"], d2: "空から急降下し、敵全体を遠距離から薙ぐ。20%の確率で相手を混乱状態にする。", ab: ["空の女王", "クリティカル率が30%に上がる。"] });
 }
 export const FF15TALCOTT_NAMES = ["タルコット", "たるこっと", "Talcott"];
 export function ff15TalcottCard(name: string): GeneratedCard {
@@ -62,11 +62,11 @@ export function ff15IedolasCard(name: string): GeneratedCard {
 }
 export const FF15NYX_NAMES = ["ニックス", "にっくす", "ニックス・ウルリック", "Nyx"];
 export function ff15NyxCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "王の剣の英雄", classId: "knight", elementId: "battle", subElementId: "wind", hp: 535, atk: 39, spd: 45, form: "humanoid", species: "ff15nyx", skin: "#f2c79b", hair: "#23232e", primary: "#23232e", secondary: "#c0c8d4", accent: "#7cc7ff", s1: ["ククリの連撃", 245, "battle"], d1: "双ククリで敵1体を近距離から斬る。25%の確率で相手をすくみ状態にする。", s2: ["シフトの奇襲", 170, "wind"], d2: "シフトで背後に回り、敵1体を遠距離から奇襲する。25%の確率で相手を幻状態にする。", ab: ["王の剣の誇り", "常に先手で攻撃する。"] });
+  return extraFixedCard(name, { epithet: "王の剣の英雄", classId: "knight", elementId: "brave", subElementId: "wind", hp: 535, atk: 39, spd: 45, form: "humanoid", species: "ff15nyx", skin: "#f2c79b", hair: "#23232e", primary: "#23232e", secondary: "#c0c8d4", accent: "#7cc7ff", s1: ["ククリの連撃", 245, "brave"], d1: "双ククリで敵1体を近距離から斬る。25%の確率で相手をすくみ状態にする。", s2: ["シフトの奇襲", 170, "wind"], d2: "シフトで背後に回り、敵1体を遠距離から奇襲する。25%の確率で相手を幻状態にする。", ab: ["王の剣の誇り", "常に先手で攻撃する。"] });
 }
 export const FF15LIBERTUS_NAMES = ["リベルト", "りべると", "Libertus"];
 export function ff15LibertusCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "王の剣の猛者", classId: "knight", elementId: "earth", subElementId: "battle", hp: 565, atk: 40, spd: 30, form: "humanoid", species: "ff15libertus", skin: "#f2c79b", hair: "#6d4c41", primary: "#23232e", secondary: "#c0c8d4", accent: "#d92b3a", s1: ["重斧の一撃", 260, "earth"], d1: "重斧で敵1体を近距離から叩き割る。25%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["リベルトの咆哮", 0, "battle"], d2: "咆哮で味方全体のこうげきを1段階アップさせる。", ab: ["不屈の猛者", "攻撃を受けて生き残ったとき、自分のこうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "王の剣の猛者", classId: "knight", elementId: "earth", subElementId: "brave", hp: 565, atk: 40, spd: 30, form: "humanoid", species: "ff15libertus", skin: "#f2c79b", hair: "#6d4c41", primary: "#23232e", secondary: "#c0c8d4", accent: "#d92b3a", s1: ["重斧の一撃", 260, "earth"], d1: "重斧で敵1体を近距離から叩き割る。25%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["リベルトの咆哮", 0, "brave"], d2: "咆哮で味方全体のこうげきを1段階アップさせる。", ab: ["不屈の猛者", "攻撃を受けて生き残ったとき、自分のこうげきが1段階アップする。"] });
 }
 export const GSAETHER_NAMES = ["旅人（空）", "たびびとそら", "旅人空", "空（原神）", "Aether"];
 export function gsAetherCard(name: string): GeneratedCard {

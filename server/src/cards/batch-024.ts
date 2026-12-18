@@ -19,11 +19,11 @@ export function gsAlbedoCard(name: string): GeneratedCard {
 }
 export const GSEULA_NAMES = ["エウルア", "えうるあ", "エウルア・ローレンス", "Eula"];
 export function gsEulaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "氷霧の淑女", classId: "knight", elementId: "ice", subElementId: "battle", hp: 270, atk: 39, spd: 36, form: "humanoid", species: "gseula", skin: "#ffe0d0", hair: "#a8d8f0", primary: "#26355e", secondary: "#ffffff", accent: "#7cc7ff", s1: ["氷潮の渦", 185, "ice"], d1: "大剣の舞いで敵全体を近距離から薙ぐ。20%の確率で相手を凍結状態にする。", s2: ["凝浪の光剣", 265, "ice"], d2: "氷の光剣で敵1体を近距離から叩き斬る。25%の確率で相手を凍結状態にする。使用後は1ターン休む。", ab: ["復讐の舞踏", "攻撃を受けて生き残ったとき、自分のこうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "氷霧の淑女", classId: "knight", elementId: "ice", subElementId: "brave", hp: 270, atk: 39, spd: 36, form: "humanoid", species: "gseula", skin: "#ffe0d0", hair: "#a8d8f0", primary: "#26355e", secondary: "#ffffff", accent: "#7cc7ff", s1: ["氷潮の渦", 185, "ice"], d1: "大剣の舞いで敵全体を近距離から薙ぐ。20%の確率で相手を凍結状態にする。", s2: ["凝浪の光剣", 265, "ice"], d2: "氷の光剣で敵1体を近距離から叩き斬る。25%の確率で相手を凍結状態にする。使用後は1ターン休む。", ab: ["復讐の舞踏", "攻撃を受けて生き残ったとき、自分のこうげきが1段階アップする。"] });
 }
 export const GSKEQING_NAMES = ["刻晴", "こくせい", "コクセイ", "Keqing"];
 export function gsKeqingCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "疾雷の玉衡", classId: "swordsman", elementId: "thunder", subElementId: "battle", hp: 235, atk: 38, spd: 46, form: "humanoid", species: "gskeqing", skin: "#ffe0d0", hair: "#c9a8e8", primary: "#5e2a8a", secondary: "#ffffff", accent: "#f4c92f", s1: ["星辰帰位", 240, "thunder"], d1: "雷楔と共に瞬移し、敵1体を近距離から斬る。25%の確率で相手を麻痺状態にする。", s2: ["天街巡遊", 170, "thunder"], d2: "雷の影で敵全体を遠距離から斬り抜ける。20%の確率で相手を麻痺状態にする。", ab: ["雷楔の疾走", "常に先手で攻撃する。"] });
+  return extraFixedCard(name, { epithet: "疾雷の玉衡", classId: "swordsman", elementId: "thunder", subElementId: "brave", hp: 235, atk: 38, spd: 46, form: "humanoid", species: "gskeqing", skin: "#ffe0d0", hair: "#c9a8e8", primary: "#5e2a8a", secondary: "#ffffff", accent: "#f4c92f", s1: ["星辰帰位", 240, "thunder"], d1: "雷楔と共に瞬移し、敵1体を近距離から斬る。25%の確率で相手を麻痺状態にする。", s2: ["天街巡遊", 170, "thunder"], d2: "雷の影で敵全体を遠距離から斬り抜ける。20%の確率で相手を麻痺状態にする。", ab: ["雷楔の疾走", "常に先手で攻撃する。"] });
 }
 export const GSQIQI_NAMES = ["七七", "なな", "ナナ", "Qiqi"];
 export function gsQiqiCard(name: string): GeneratedCard {
@@ -39,7 +39,7 @@ export function gsZhongliCard(name: string): GeneratedCard {
 }
 export const GSTARTAGLIA_NAMES = ["タルタリヤ", "たるたりや", "公子", "Tartaglia"];
 export function gsTartagliaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "闘争の渦", classId: "knight", elementId: "water", subElementId: "battle", hp: 255, atk: 40, spd: 44, form: "humanoid", species: "gstartaglia", skin: "#ffe0d0", hair: "#e07b2a", primary: "#5d6d7e", secondary: "#d92b3a", accent: "#7cc7ff", s1: ["魔王武装・狂瀾", 255, "water"], d1: "水の双剣で敵1体を近距離から斬り裂く。25%の確率で相手を混乱状態にする。", s2: ["断流・斬", 175, "water"], d2: "水刃の乱舞で敵全体を近距離から薙ぐ。20%の確率で相手を混乱状態にする。", ab: ["闘争本能", "HPが半分以下のとき、与えるダメージが1.25倍になる。"] });
+  return extraFixedCard(name, { epithet: "闘争の渦", classId: "knight", elementId: "water", subElementId: "brave", hp: 255, atk: 40, spd: 44, form: "humanoid", species: "gstartaglia", skin: "#ffe0d0", hair: "#e07b2a", primary: "#5d6d7e", secondary: "#d92b3a", accent: "#7cc7ff", s1: ["魔王武装・狂瀾", 255, "water"], d1: "水の双剣で敵1体を近距離から斬り裂く。25%の確率で相手を混乱状態にする。", s2: ["断流・斬", 175, "water"], d2: "水刃の乱舞で敵全体を近距離から薙ぐ。20%の確率で相手を混乱状態にする。", ab: ["闘争本能", "HPが半分以下のとき、与えるダメージが1.25倍になる。"] });
 }
 export const GSXIAO_NAMES = ["魈", "しょう", "ショウ", "Xiao"];
 export function gsXiaoCard(name: string): GeneratedCard {

@@ -20,7 +20,7 @@ export function skhibullCard(name: string): GeneratedCard {
 }
 export const SKJUZOU_NAMES = ["うわばみの重蔵", "うわばみのじゅうぞう", "ウワバミノジュウゾウ", "重蔵", "じゅうぞう", "うわばみの重蔵（SEKIRO）", "SEKIROのうわばみの重蔵", "Juzou the Drunkard"];
 export function skjuzouCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "うわばみの酒豪", classId: "knight", elementId: "battle", subElementId: "water", hp: 272, atk: 39, spd: 24, form: "humanoid", species: "skjuzou", skin: "#f2c79b", hair: "#23232e", primary: "#5e2a3a", secondary: "#e8e2d0", accent: "#7cc7ff", s1: ["重蔵の大太刀", 242, "battle"], d1: "大太刀で敵1体を近距離から叩き斬る。", s2: ["重蔵の酒吹き", 180, "water"], d2: "酒を吹きかけて敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["重蔵の吸収", "与えたダメージの25%分、自分のHPを回復する。忍びの覚悟：HPが半分以下の間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "うわばみの酒豪", classId: "knight", elementId: "brave", subElementId: "water", hp: 272, atk: 39, spd: 24, form: "humanoid", species: "skjuzou", skin: "#f2c79b", hair: "#23232e", primary: "#5e2a3a", secondary: "#e8e2d0", accent: "#7cc7ff", s1: ["重蔵の大太刀", 242, "brave"], d1: "大太刀で敵1体を近距離から叩き斬る。", s2: ["重蔵の酒吹き", 180, "water"], d2: "酒を吹きかけて敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["重蔵の吸収", "与えたダメージの25%分、自分のHPを回復する。忍びの覚悟：HPが半分以下の間、与えるダメージが12%上がる。"] });
 }
 export const SKKOYOU_NAMES = ["孤影衆", "こえいしゅう", "コエイシュウ", "孤影衆（SEKIRO）", "SEKIROの孤影衆", "孤影衆 太刀足", "Lone Shadow"];
 export function skkoyouCard(name: string): GeneratedCard {
@@ -28,11 +28,11 @@ export function skkoyouCard(name: string): GeneratedCard {
 }
 export const SKSHICHINON_NAMES = ["七本槍・山内式部利勝", "七本槍山内式部利勝", "しちほんやり・やまうちしきぶとしかつ", "しちほんやりやまうちしきぶとしかつ", "山内式部利勝", "やまうちしきぶとしかつ", "葦名七本槍", "あしなしちほんやり", "Seven Ashina Spears"];
 export function skshichihonCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "葦名七本槍", classId: "knight", elementId: "battle", subElementId: "metal", hp: 268, atk: 39, spd: 34, form: "humanoid", species: "skshichihon", skin: "#f2c79b", hair: "#23232e", primary: "#26355e", secondary: "#5a5a72", accent: "#f4c92f", s1: ["七本槍の十字槍", 244, "battle"], d1: "十字槍で敵1体を近距離から突く。使用後は1ターン休む。", s2: ["七本槍の槍旋風", 184, "wind"], d2: "槍の旋風で敵全体を近距離から薙ぎ払う。", ab: ["七本槍の急所", "急所を突く勘でクリティカル率が30%になる。忍びの覚悟：HPが半分以下の間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "葦名七本槍", classId: "knight", elementId: "brave", subElementId: "metal", hp: 268, atk: 39, spd: 34, form: "humanoid", species: "skshichihon", skin: "#f2c79b", hair: "#23232e", primary: "#26355e", secondary: "#5a5a72", accent: "#f4c92f", s1: ["七本槍の十字槍", 244, "brave"], d1: "十字槍で敵1体を近距離から突く。使用後は1ターン休む。", s2: ["七本槍の槍旋風", 184, "wind"], d2: "槍の旋風で敵全体を近距離から薙ぎ払う。", ab: ["七本槍の急所", "急所を突く勘でクリティカル率が30%になる。忍びの覚悟：HPが半分以下の間、与えるダメージが12%上がる。"] });
 }
 export const SKKATCHU_NAMES = ["甲冑武者", "かっちゅうむしゃ", "カッチュウムシャ", "甲冑武者（SEKIRO）", "SEKIROの甲冑武者", "Armoured Warrior"];
 export function skkatchuCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "西洋甲冑の武者", classId: "knight", elementId: "metal", subElementId: "battle", hp: 274, atk: 38, spd: 22, form: "humanoid", species: "skkatchu", skin: "#ffe0d0", hair: "#6d4c41", primary: "#8a94a8", secondary: "#5a5a72", accent: "#d92b3a", s1: ["甲冑武者の大剣", 240, "metal"], d1: "大剣で敵1体を近距離から叩き斬る。", s2: ["甲冑武者の睨み", 0, "battle"], d2: "甲冑越しの睨みで敵全体のこうげきを1段階低下させる。", ab: ["甲冑武者の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。忍びの覚悟：HPが半分以下の間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "西洋甲冑の武者", classId: "knight", elementId: "metal", subElementId: "brave", hp: 274, atk: 38, spd: 22, form: "humanoid", species: "skkatchu", skin: "#ffe0d0", hair: "#6d4c41", primary: "#8a94a8", secondary: "#5a5a72", accent: "#d92b3a", s1: ["甲冑武者の大剣", 240, "metal"], d1: "大剣で敵1体を近距離から叩き斬る。", s2: ["甲冑武者の睨み", 0, "brave"], d2: "甲冑越しの睨みで敵全体のこうげきを1段階低下させる。", ab: ["甲冑武者の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。忍びの覚悟：HPが半分以下の間、与えるダメージが12%上がる。"] });
 }
 export const SKDOJUN_NAMES = ["道順", "どうじゅん", "ドウジュン", "道順（SEKIRO）", "SEKIROの道順", "Doujun"];
 export function skdojunCard(name: string): GeneratedCard {

@@ -18,7 +18,7 @@ import type { GeneratedCard } from "../card-core";
 // 絵未生成）。
 export const NJHARU_NAMES = ["甲斐田晴", "かいだはる", "カイダハル", "甲斐田晴（にじさんじ）"];
 export function njharuCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "歌う花の魔法使い", classId: "mage", elementId: "wind", subElementId: "light", hp: 252, atk: 35, spd: 34, form: "humanoid", species: "njharu", skin: "#ffe0d0", hair: "#c0c8d4", primary: "#23232e", secondary: "#2a9d8f", accent: "#f4c92f", s1: ["花束の歌声", 176, "wind"], d1: "花束を抱えて歌い、敵全体を遠距離から惑わす。20%の確率で相手を混乱状態にする。", s2: ["晴のギター撃ち", 204, "battle"], d2: "ギターを振り回して敵1体を近距離から打つ。", ab: ["甲斐田晴の応援", "自分が場にいる間、味方全体の与えるダメージが1.15倍になる。"] });
+  return extraFixedCard(name, { epithet: "歌う花の魔法使い", classId: "mage", elementId: "wind", subElementId: "light", hp: 252, atk: 35, spd: 34, form: "humanoid", species: "njharu", skin: "#ffe0d0", hair: "#c0c8d4", primary: "#23232e", secondary: "#2a9d8f", accent: "#f4c92f", s1: ["花束の歌声", 176, "wind"], d1: "花束を抱えて歌い、敵全体を遠距離から惑わす。20%の確率で相手を混乱状態にする。", s2: ["晴のギター撃ち", 204, "brave"], d2: "ギターを振り回して敵1体を近距離から打つ。", ab: ["甲斐田晴の応援", "自分が場にいる間、味方全体の与えるダメージが1.15倍になる。"] });
 }
 export const NJSARA_NAMES = ["星川サラ", "ほしかわさら", "ホシカワサラ", "星川サラ（にじさんじ）"];
 export function njsaraCard(name: string): GeneratedCard {
@@ -62,15 +62,15 @@ export function p3toriumiCard(name: string): GeneratedCard {
 }
 export const P3KENJI_NAMES = ["友近健二", "ともちかけんじ", "トモチカケンジ", "友近健二（ペルソナ3）"];
 export function p3kenjiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "親友", classId: "hero", elementId: "battle", subElementId: "lovely", hp: 254, atk: 35, spd: 33, form: "humanoid", species: "p3kenji", skin: "#f2c79b", hair: "#4a2c14", primary: "#23232e", secondary: "#ffffff", accent: "#d92b3a", s1: ["友近の拳", 210, "battle"], d1: "親友の拳で敵1体を近距離から打つ。", s2: ["健二のナンパ声援", 0, "lovely"], d2: "元気な声援で味方全体のこうげきを1段階アップさせる。", ab: ["友近健二の絆", "味方全員が場にいる間、自分の与えるダメージが1.2倍になる。"] });
+  return extraFixedCard(name, { epithet: "親友", classId: "hero", elementId: "brave", subElementId: "lovely", hp: 254, atk: 35, spd: 33, form: "humanoid", species: "p3kenji", skin: "#f2c79b", hair: "#4a2c14", primary: "#23232e", secondary: "#ffffff", accent: "#d92b3a", s1: ["友近の拳", 210, "brave"], d1: "親友の拳で敵1体を近距離から打つ。", s2: ["健二のナンパ声援", 0, "lovely"], d2: "元気な声援で味方全体のこうげきを1段階アップさせる。", ab: ["友近健二の絆", "味方全員が場にいる間、自分の与えるダメージが1.2倍になる。"] });
 }
 export const P3YUKO_NAMES = ["西脇結子", "にしわきゆうこ", "ニシワキユウコ", "西脇結子（ペルソナ3）"];
 export function p3yukoCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "陸上部のエース", classId: "hero", elementId: "wind", subElementId: "battle", hp: 252, atk: 34, spd: 38, form: "humanoid", species: "p3yuko", skin: "#ffe0d0", hair: "#23232e", primary: "#ffffff", secondary: "#26355e", accent: "#f2a0c0", s1: ["結子の全力疾走", 204, "wind"], d1: "全力疾走の勢いで敵1体を近距離から打つ。", s2: ["西脇のバトン投げ", 188, "wind"], d2: "バトンを投げて敵1体を遠距離から打つ。25%の確率で相手を麻痺状態にする。", ab: ["西脇結子の先手", "常に先手で攻撃する。"] });
+  return extraFixedCard(name, { epithet: "陸上部のエース", classId: "hero", elementId: "wind", subElementId: "brave", hp: 252, atk: 34, spd: 38, form: "humanoid", species: "p3yuko", skin: "#ffe0d0", hair: "#23232e", primary: "#ffffff", secondary: "#26355e", accent: "#f2a0c0", s1: ["結子の全力疾走", 204, "wind"], d1: "全力疾走の勢いで敵1体を近距離から打つ。", s2: ["西脇のバトン投げ", 188, "wind"], d2: "バトンを投げて敵1体を遠距離から打つ。25%の確率で相手を麻痺状態にする。", ab: ["西脇結子の先手", "常に先手で攻撃する。"] });
 }
 export const P3KAZUSHI_NAMES = ["宮本一志", "みやもとかずし", "ミヤモトカズシ", "宮本一志（ペルソナ3）"];
 export function p3kazushiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "剣道部の主将", classId: "hero", elementId: "battle", subElementId: "earth", hp: 260, atk: 37, spd: 30, form: "humanoid", species: "p3kazushi", skin: "#f2c79b", hair: "#23232e", primary: "#ffffff", secondary: "#26355e", accent: "#d92b3a", s1: ["宮本の竹刀一閃", 224, "battle"], d1: "竹刀の一閃で敵1体を近距離から打つ。", s2: ["宮本の気合薙ぎ", 168, "battle"], d2: "気合の薙ぎ払いで敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["宮本一志の根性", "HPが0になるダメージを受けても、1回だけHP1で耐える。"] });
+  return extraFixedCard(name, { epithet: "剣道部の主将", classId: "hero", elementId: "brave", subElementId: "earth", hp: 260, atk: 37, spd: 30, form: "humanoid", species: "p3kazushi", skin: "#f2c79b", hair: "#23232e", primary: "#ffffff", secondary: "#26355e", accent: "#d92b3a", s1: ["宮本の竹刀一閃", 224, "brave"], d1: "竹刀の一閃で敵1体を近距離から打つ。", s2: ["宮本の気合薙ぎ", 168, "brave"], d2: "気合の薙ぎ払いで敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["宮本一志の根性", "HPが0になるダメージを受けても、1回だけHP1で耐える。"] });
 }
 export const P3CHIHIRO_NAMES = ["伏見千尋", "ふしみちひろ", "フシミチヒロ", "伏見千尋（ペルソナ3）"];
 export function p3chihiroCard(name: string): GeneratedCard {
@@ -90,7 +90,7 @@ export function p3nozomiCard(name: string): GeneratedCard {
 }
 export const P3MAMORU_NAMES = ["早瀬護", "はやせまもる", "ハヤセマモル", "早瀬護（ペルソナ3）"];
 export function p3mamoruCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ライバルの陸上選手", classId: "hero", elementId: "wind", subElementId: "battle", hp: 258, atk: 36, spd: 40, form: "humanoid", species: "p3mamoru", skin: "#f2c79b", hair: "#23232e", primary: "#7cc7ff", secondary: "#23232e", accent: "#ffffff", s1: ["早瀬のスプリント蹴り", 218, "wind"], d1: "スプリントの勢いで敵1体を近距離から蹴る。", s2: ["護の長距離走", 0, "wind"], d2: "長距離走の粘りで味方全体のこうげきを1段階アップさせる。", ab: ["早瀬護の先手", "常に先手で攻撃する。"] });
+  return extraFixedCard(name, { epithet: "ライバルの陸上選手", classId: "hero", elementId: "wind", subElementId: "brave", hp: 258, atk: 36, spd: 40, form: "humanoid", species: "p3mamoru", skin: "#f2c79b", hair: "#23232e", primary: "#7cc7ff", secondary: "#23232e", accent: "#ffffff", s1: ["早瀬のスプリント蹴り", 218, "wind"], d1: "スプリントの勢いで敵1体を近距離から蹴る。", s2: ["護の長距離走", 0, "wind"], d2: "長距離走の粘りで味方全体のこうげきを1段階アップさせる。", ab: ["早瀬護の先手", "常に先手で攻撃する。"] });
 }
 export const P3AKINARI_NAMES = ["神木秋成", "かみきあきなり", "カミキアキナリ", "神木秋成（ペルソナ3）"];
 export function p3akinariCard(name: string): GeneratedCard {

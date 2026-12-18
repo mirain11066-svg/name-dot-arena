@@ -27,7 +27,7 @@ export function aanayutaCard(name: string): GeneratedCard {
 }
 export const AAASOGI_NAMES = ["亜双義一真", "あそうぎかずま", "アソウギカズマ", "あそうぎ かずま", "亜双義", "あそうぎ", "亜双義一真（大逆転裁判）", "大逆転裁判の亜双義一真", "亜双義一真（逆転裁判）", "Kazuma Asogi"];
 export function aaasogiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "狩魔を帯びし留学生", classId: "swordsman", elementId: "battle", subElementId: "wind", hp: 260, atk: 40, spd: 42, form: "humanoid", species: "aaasogi", skin: "#ffe0d0", hair: "#23232e", primary: "#ffffff", secondary: "#26355e", accent: "#d92b3a", s1: ["亜双義の狩魔斬り", 250, "battle"], d1: "刀・狩魔の一閃で敵1体を近距離から斬る。20%の確率で相手を恐怖状態にする。", s2: ["亜双義の剣風嵐", 188, "wind"], d2: "剣風の嵐で敵全体を遠距離から薙ぎ払う。20%の確率で相手を混乱状態にする。", ab: ["亜双義の急所", "剣の勘でクリティカル率が30%になる。法廷の共鳴：自分以外の逆転裁判の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "狩魔を帯びし留学生", classId: "swordsman", elementId: "brave", subElementId: "wind", hp: 260, atk: 40, spd: 42, form: "humanoid", species: "aaasogi", skin: "#ffe0d0", hair: "#23232e", primary: "#ffffff", secondary: "#26355e", accent: "#d92b3a", s1: ["亜双義の狩魔斬り", 250, "brave"], d1: "刀・狩魔の一閃で敵1体を近距離から斬る。20%の確率で相手を恐怖状態にする。", s2: ["亜双義の剣風嵐", 188, "wind"], d2: "剣風の嵐で敵全体を遠距離から薙ぎ払う。20%の確率で相手を混乱状態にする。", ab: ["亜双義の急所", "剣の勘でクリティカル率が30%になる。法廷の共鳴：自分以外の逆転裁判の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const AASUSATO_NAMES = ["御琴羽寿沙都", "みことばすさと", "ミコトバスサト", "みことば すさと", "寿沙都", "すさと", "御琴羽寿沙都（大逆転裁判）", "大逆転裁判の御琴羽寿沙都", "Susato Mikotoba"];
 export function aasusatoCard(name: string): GeneratedCard {
@@ -47,7 +47,7 @@ export function aavanzieksCard(name: string): GeneratedCard {
 }
 export const AAGINA_NAMES = ["ジーナ・レストレード", "ジーナレストレード", "じーな・れすとれーど", "じーなれすとれーど", "ジーナ・レストレード（大逆転裁判）", "大逆転裁判のジーナ・レストレード", "Gina Lestrade"];
 export function aaginaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ロンドンの刑事", classId: "hero", elementId: "wind", subElementId: "battle", hp: 248, atk: 37, spd: 43, form: "humanoid", species: "aagina", skin: "#ffe0d0", hair: "#8a5a3a", primary: "#2a9d5a", secondary: "#d92b3a", accent: "#f4c92f", s1: ["ジーナのスリ技", 242, "wind"], d1: "スリの技で敵1体を近距離から翻弄する。20%の確率で相手を混乱状態にする。", s2: ["ジーナの手当て", 176, "wind"], d2: "手当てで味方1体のHPを回復する。", ab: ["ジーナの悪戯", "攻撃が命中したとき、25%の確率で相手を混乱状態にする。法廷の共鳴：自分以外の逆転裁判の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "ロンドンの刑事", classId: "hero", elementId: "wind", subElementId: "brave", hp: 248, atk: 37, spd: 43, form: "humanoid", species: "aagina", skin: "#ffe0d0", hair: "#8a5a3a", primary: "#2a9d5a", secondary: "#d92b3a", accent: "#f4c92f", s1: ["ジーナのスリ技", 242, "wind"], d1: "スリの技で敵1体を近距離から翻弄する。20%の確率で相手を混乱状態にする。", s2: ["ジーナの手当て", 176, "wind"], d2: "手当てで味方1体のHPを回復する。", ab: ["ジーナの悪戯", "攻撃が命中したとき、25%の確率で相手を混乱状態にする。法廷の共鳴：自分以外の逆転裁判の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const AADOBINBO_NAMES = ["ベンジャミン・ドビンボー", "ベンジャミンドビンボー", "べんじゃみん・どびんぼー", "べんじゃみんどびんぼー", "ドビンボー", "どびんぼー", "ドビンボー博士", "どびんぼーはかせ", "ベンジャミン・ドビンボー（大逆転裁判）", "大逆転裁判のドビンボー", "Benjamin Dobinbough"];
 export function aadobinboCard(name: string): GeneratedCard {
@@ -67,7 +67,7 @@ export function tweshikiCard(name: string): GeneratedCard {
 }
 export const TWEBEAT_NAMES = ["ビイト", "びいと", "尾藤大輔", "びとうだいすけ", "ビイト（すばらしきこのせかい）", "すばらしきこのせかいのビイト", "すばせかのビイト", "Beat", "Daisukenojo Bito"];
 export function twebeatCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "スケボーの熱血漢", classId: "hero", elementId: "battle", subElementId: "flame", hp: 266, atk: 40, spd: 40, form: "humanoid", species: "twebeat", skin: "#ffe0d0", hair: "#e8c85a", primary: "#ffffff", secondary: "#f4c92f", accent: "#23232e", s1: ["ビイトのスケボー突進", 250, "battle"], d1: "スケボー突進で敵1体を近距離から打つ。20%の確率で相手をやけど状態にする。", s2: ["ビイトの号令", 0, "flame"], d2: "熱血の号令で味方全体のこうげきを1段階アップさせる。", ab: ["ビイトの執念", "ダメージを受けるたび、こうげきが1段階アップする。渋谷の共鳴：自分以外のすばらしきこのせかいの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "スケボーの熱血漢", classId: "hero", elementId: "brave", subElementId: "flame", hp: 266, atk: 40, spd: 40, form: "humanoid", species: "twebeat", skin: "#ffe0d0", hair: "#e8c85a", primary: "#ffffff", secondary: "#f4c92f", accent: "#23232e", s1: ["ビイトのスケボー突進", 250, "brave"], d1: "スケボー突進で敵1体を近距離から打つ。20%の確率で相手をやけど状態にする。", s2: ["ビイトの号令", 0, "flame"], d2: "熱血の号令で味方全体のこうげきを1段階アップさせる。", ab: ["ビイトの執念", "ダメージを受けるたび、こうげきが1段階アップする。渋谷の共鳴：自分以外のすばらしきこのせかいの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const TWEYOSHUA_NAMES = ["ヨシュア（すばらしきこのせかい）", "よしゅあ（すばらしきこのせかい）", "ヨシュア（すばせか）", "すばらしきこのせかいのヨシュア", "すばせかのヨシュア", "桐生義弥", "きりゅうよしや", "Yoshiya Kiryu", "Joshua (TWEWY)"];
 export function tweyoshuaCard(name: string): GeneratedCard {

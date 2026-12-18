@@ -46,11 +46,11 @@ export function bspocoCard(name: string): GeneratedCard {
 }
 export const BSELPRIMO_NAMES = ["エル・プリモ", "える・ぷりも", "エルプリモ", "えるぷりも", "エル・プリモ（ブロスタ）"];
 export function bselprimoCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "最強のルチャドール", classId: "hero", elementId: "battle", subElementId: "earth", hp: 276, atk: 39, spd: 31, form: "humanoid", species: "bselprimo", skin: "#c98a5a", hair: "#2a4d9b", primary: "#2a4d9b", secondary: "#d92b3a", accent: "#f4c92f", s1: ["フライングエルボー", 242, "battle"], d1: "飛びかかるエルボーで敵1体を近距離から叩き潰す。25%の確率で相手を麻痺状態にする。", s2: ["リングの咆哮", 0, "earth"], d2: "リングの咆哮で味方全体のこうげきを1段階アップさせる。", ab: ["エル・プリモの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。"] });
+  return extraFixedCard(name, { epithet: "最強のルチャドール", classId: "hero", elementId: "brave", subElementId: "earth", hp: 276, atk: 39, spd: 31, form: "humanoid", species: "bselprimo", skin: "#c98a5a", hair: "#2a4d9b", primary: "#2a4d9b", secondary: "#d92b3a", accent: "#f4c92f", s1: ["フライングエルボー", 242, "brave"], d1: "飛びかかるエルボーで敵1体を近距離から叩き潰す。25%の確率で相手を麻痺状態にする。", s2: ["リングの咆哮", 0, "earth"], d2: "リングの咆哮で味方全体のこうげきを1段階アップさせる。", ab: ["エル・プリモの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const BSNITA_NAMES = ["ニタ", "にた", "ニタ（ブロスタ）"];
 export function bsnitaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "熊を呼ぶ少女", classId: "hero", elementId: "earth", subElementId: "battle", hp: 254, atk: 35, spd: 34, form: "humanoid", species: "bsnita", skin: "#c98a5a", hair: "#d92b3a", primary: "#3ecf5a", secondary: "#8a4a2a", accent: "#7cc7ff", s1: ["熊の衝撃波", 176, "earth"], d1: "熊の衝撃波で敵全体を遠距離から揺らす。20%の確率で相手を混乱状態にする。", s2: ["ブルースの爪撃", 222, "battle"], d2: "相棒の熊ブルースが敵1体を近距離から爪で斬る。", ab: ["ニタの絆", "味方全員が場にいる間、自分の与えるダメージが1.2倍になる。"] });
+  return extraFixedCard(name, { epithet: "熊を呼ぶ少女", classId: "hero", elementId: "earth", subElementId: "brave", hp: 254, atk: 35, spd: 34, form: "humanoid", species: "bsnita", skin: "#c98a5a", hair: "#d92b3a", primary: "#3ecf5a", secondary: "#8a4a2a", accent: "#7cc7ff", s1: ["熊の衝撃波", 176, "earth"], d1: "熊の衝撃波で敵全体を遠距離から揺らす。20%の確率で相手を混乱状態にする。", s2: ["ブルースの爪撃", 222, "brave"], d2: "相棒の熊ブルースが敵1体を近距離から爪で斬る。", ab: ["ニタの絆", "味方全員が場にいる間、自分の与えるダメージが1.2倍になる。"] });
 }
 export const BSBO_NAMES = ["ボウ（ブロスタ）", "ボウ（ブロールスターズ）"];
 export function bsboCard(name: string): GeneratedCard {
@@ -62,11 +62,11 @@ export function bsedgarCard(name: string): GeneratedCard {
 }
 export const BSFANG_NAMES = ["ファング（ブロスタ）", "ファング（ブロールスターズ）"];
 export function bsfangCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "功夫の映画少年", classId: "hero", elementId: "battle", subElementId: "wind", hp: 258, atk: 38, spd: 40, form: "humanoid", species: "bsfang", skin: "#f2c79b", hair: "#5e2a8a", primary: "#2a4d9b", secondary: "#ffffff", accent: "#7cc7ff", s1: ["飛び蹴りシューズ", 216, "wind"], d1: "蹴り飛ばしたシューズで敵1体を遠距離から撃つ。25%の確率で相手を混乱状態にする。", s2: ["功夫の回し蹴り", 172, "battle"], d2: "功夫の回し蹴りで敵全体を近距離から薙ぎ払う。20%の確率で相手を興奮状態にする。", ab: ["ファングの先手", "常に先手で攻撃する。"] });
+  return extraFixedCard(name, { epithet: "功夫の映画少年", classId: "hero", elementId: "brave", subElementId: "wind", hp: 258, atk: 38, spd: 40, form: "humanoid", species: "bsfang", skin: "#f2c79b", hair: "#5e2a8a", primary: "#2a4d9b", secondary: "#ffffff", accent: "#7cc7ff", s1: ["飛び蹴りシューズ", 216, "wind"], d1: "蹴り飛ばしたシューズで敵1体を遠距離から撃つ。25%の確率で相手を混乱状態にする。", s2: ["功夫の回し蹴り", 172, "brave"], d2: "功夫の回し蹴りで敵全体を近距離から薙ぎ払う。20%の確率で相手を興奮状態にする。", ab: ["ファングの先手", "常に先手で攻撃する。"] });
 }
 export const NCBATTLE_NAMES = ["バトルネコ", "ばとるねこ", "バトルネコ（にゃんこ大戦争）"];
 export function ncbattleCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "斧を担ぐ戦士", classId: "monster", elementId: "battle", subElementId: "metal", hp: 262, atk: 38, spd: 29, form: "cat", species: "ncbattle", skin: "#ffffff", hair: "#ffffff", primary: "#ffffff", secondary: "#b8bcc8", accent: "#8a4a2a", s1: ["バトル斧の大振り", 238, "battle"], d1: "大きな斧を大振りして敵1体を近距離から斬りつける。", s2: ["斧の回転薙ぎ", 158, "metal"], d2: "斧を回転させて敵全体を近距離から薙ぎ払う。20%の確率で相手を混乱状態にする。", ab: ["バトルネコの執念", "ダメージを受けるたび、こうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "斧を担ぐ戦士", classId: "monster", elementId: "brave", subElementId: "metal", hp: 262, atk: 38, spd: 29, form: "cat", species: "ncbattle", skin: "#ffffff", hair: "#ffffff", primary: "#ffffff", secondary: "#b8bcc8", accent: "#8a4a2a", s1: ["バトル斧の大振り", 238, "brave"], d1: "大きな斧を大振りして敵1体を近距離から斬りつける。", s2: ["斧の回転薙ぎ", 158, "metal"], d2: "斧を回転させて敵全体を近距離から薙ぎ払う。20%の確率で相手を混乱状態にする。", ab: ["バトルネコの執念", "ダメージを受けるたび、こうげきが1段階アップする。"] });
 }
 export const NCKIMO_NAMES = ["キモネコ", "きもねこ", "キモネコ（にゃんこ大戦争）"];
 export function nckimoCard(name: string): GeneratedCard {

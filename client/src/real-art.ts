@@ -151,7 +151,7 @@ const ELEMENT_WORDS: Record<string, string> = {
   lovely: "lovely pink",
   horror: "horror",
   brave: "brave hero",
-  battle: "battle",
+  battle: "brave hero",
   faker: "trickster",
   creepy: "creepy",
   dragon: "dragon",

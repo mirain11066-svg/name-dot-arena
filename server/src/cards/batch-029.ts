@@ -44,7 +44,7 @@ export function bmwTieshanCard(name: string): GeneratedCard {
 }
 export const BMWHONGHAIER_NAMES = ["紅孩児", "こうがいじ", "コウガイジ", "紅孩児（黒神話：悟空）", "聖嬰大王", "せいえいたいおう", "Red Boy"];
 export function bmwHonghaierCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "聖嬰大王", classId: "hero", elementId: "flame", subElementId: "battle", hp: 260, atk: 38, spd: 44, form: "humanoid", species: "bmwhonghaier", skin: "#ffe0d0", hair: "#23232e", primary: "#c0272d", secondary: "#f4c92f", accent: "#e07b2a", s1: ["火尖槍", 255, "flame"], d1: "炎の槍で敵1体を近距離から貫く。25%の確率で相手をやけど状態にする。", s2: ["三昧真火", 185, "flame"], d2: "消えない真火で敵全体を遠距離から焼き尽くす。20%の確率で相手をやけど状態にする。", ab: ["聖嬰の執念", "攻撃を受けて生き残ったとき、自分のこうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "聖嬰大王", classId: "hero", elementId: "flame", subElementId: "brave", hp: 260, atk: 38, spd: 44, form: "humanoid", species: "bmwhonghaier", skin: "#ffe0d0", hair: "#23232e", primary: "#c0272d", secondary: "#f4c92f", accent: "#e07b2a", s1: ["火尖槍", 255, "flame"], d1: "炎の槍で敵1体を近距離から貫く。25%の確率で相手をやけど状態にする。", s2: ["三昧真火", 185, "flame"], d2: "消えない真火で敵全体を遠距離から焼き尽くす。20%の確率で相手をやけど状態にする。", ab: ["聖嬰の執念", "攻撃を受けて生き残ったとき、自分のこうげきが1段階アップする。"] });
 }
 export const BMWHUANGMEI_NAMES = ["黄眉大王", "こうびだいおう", "コウビダイオウ", "黄眉", "こうび", "黄眉大王（黒神話：悟空）", "Yellowbrow"];
 export function bmwHuangmeiCard(name: string): GeneratedCard {
@@ -64,11 +64,11 @@ export function fgoNeroCard(name: string): GeneratedCard {
 }
 export const FGOOKITA_NAMES = ["沖田総司（FGO）", "おきたそうじ（FGO）", "FGOの沖田総司", "沖田総司（Fate）", "Okita Souji (FGO)"];
 export function fgoOkitaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "新選組一番隊隊長", classId: "swordsman", elementId: "wind", subElementId: "battle", hp: 250, atk: 38, spd: 47, form: "humanoid", species: "fgookita", skin: "#ffe0d0", hair: "#f6e3a1", primary: "#f49ac1", secondary: "#c0275e", accent: "#23232e", s1: ["無明三段突き", 260, "wind"], d1: "神速の三段突きで敵1体を近距離から貫く。25%の確率で相手を恐怖状態にする。", s2: ["桜吹雪の斬撃", 170, "wind"], d2: "桜吹雪とともに敵全体を遠距離から斬る。20%の確率で相手を混乱状態にする。", ab: ["沖田の急所", "クリティカル率が30%になる。"] });
+  return extraFixedCard(name, { epithet: "新選組一番隊隊長", classId: "swordsman", elementId: "wind", subElementId: "brave", hp: 250, atk: 38, spd: 47, form: "humanoid", species: "fgookita", skin: "#ffe0d0", hair: "#f6e3a1", primary: "#f49ac1", secondary: "#c0275e", accent: "#23232e", s1: ["無明三段突き", 260, "wind"], d1: "神速の三段突きで敵1体を近距離から貫く。25%の確率で相手を恐怖状態にする。", s2: ["桜吹雪の斬撃", 170, "wind"], d2: "桜吹雪とともに敵全体を遠距離から斬る。20%の確率で相手を混乱状態にする。", ab: ["沖田の急所", "クリティカル率が30%になる。"] });
 }
 export const FGOMUSASHI_NAMES = ["宮本武蔵（FGO）", "みやもとむさし（FGO）", "FGOの宮本武蔵", "宮本武蔵（Fate）", "Miyamoto Musashi (FGO)"];
 export function fgoMusashiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "二天一流", classId: "swordsman", elementId: "battle", subElementId: "wind", hp: 275, atk: 39, spd: 42, form: "humanoid", species: "fgomusashi", skin: "#ffe0d0", hair: "#e8d8e8", primary: "#c0272d", secondary: "#26355e", accent: "#ffffff", s1: ["六道五輪・倶利伽羅天象", 270, "battle"], d1: "仁王の剣で敵1体を近距離から斬り伏せる。25%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["二天一流・双剣", 185, "wind"], d2: "双剣の乱舞で敵全体を近距離から斬る。20%の確率で相手を混乱状態にする。", ab: ["空の境地", "25%の確率で攻撃を回避する。"] });
+  return extraFixedCard(name, { epithet: "二天一流", classId: "swordsman", elementId: "brave", subElementId: "wind", hp: 275, atk: 39, spd: 42, form: "humanoid", species: "fgomusashi", skin: "#ffe0d0", hair: "#e8d8e8", primary: "#c0272d", secondary: "#26355e", accent: "#ffffff", s1: ["六道五輪・倶利伽羅天象", 270, "brave"], d1: "仁王の剣で敵1体を近距離から斬り伏せる。25%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["二天一流・双剣", 185, "wind"], d2: "双剣の乱舞で敵全体を近距離から斬る。20%の確率で相手を混乱状態にする。", ab: ["空の境地", "25%の確率で攻撃を回避する。"] });
 }
 export const FGONOBUNAGA_NAMES = ["織田信長（FGO）", "おだのぶなが（FGO）", "FGOの織田信長", "織田信長（Fate）", "Oda Nobunaga (FGO)"];
 export function fgoNobunagaCard(name: string): GeneratedCard {
@@ -76,7 +76,7 @@ export function fgoNobunagaCard(name: string): GeneratedCard {
 }
 export const FGOKINTOKI_NAMES = ["坂田金時", "さかたきんとき", "サカタキントキ", "坂田金時（FGO）", "Sakata Kintoki"];
 export function fgoKintokiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "黄金のバーサーカー", classId: "hero", elementId: "thunder", subElementId: "battle", hp: 290, atk: 40, spd: 37, form: "humanoid", species: "fgokintoki", skin: "#f2c79b", hair: "#f6c945", primary: "#ffffff", secondary: "#23232e", accent: "#f4c92f", s1: ["ゴールデンスパーク", 265, "thunder"], d1: "黄金の雷をまとった斧で敵1体を近距離から叩き割る。25%の確率で相手を麻痺状態にする。使用後は1ターン休む。", s2: ["黄金の斧", 180, "thunder"], d2: "黄金の斧を振り回し敵全体を近距離から薙ぐ。20%の確率で相手を混乱状態にする。", ab: ["黄金の根性", "HPが0になるダメージを受けても、1回だけHP1で耐える。状態異常の間、与えるダメージが1.5倍になる。"] });
+  return extraFixedCard(name, { epithet: "黄金のバーサーカー", classId: "hero", elementId: "thunder", subElementId: "brave", hp: 290, atk: 40, spd: 37, form: "humanoid", species: "fgokintoki", skin: "#f2c79b", hair: "#f6c945", primary: "#ffffff", secondary: "#23232e", accent: "#f4c92f", s1: ["ゴールデンスパーク", 265, "thunder"], d1: "黄金の雷をまとった斧で敵1体を近距離から叩き割る。25%の確率で相手を麻痺状態にする。使用後は1ターン休む。", s2: ["黄金の斧", 180, "thunder"], d2: "黄金の斧を振り回し敵全体を近距離から薙ぐ。20%の確率で相手を混乱状態にする。", ab: ["黄金の根性", "HPが0になるダメージを受けても、1回だけHP1で耐える。状態異常の間、与えるダメージが1.5倍になる。"] });
 }
 export const FGOMERLIN_NAMES = ["マーリン（FGO）", "まーりん（FGO）", "FGOのマーリン", "マーリン（Fate）", "Merlin (FGO)"];
 export function fgoMerlinCard(name: string): GeneratedCard {
@@ -84,7 +84,7 @@ export function fgoMerlinCard(name: string): GeneratedCard {
 }
 export const FGOSCATHACH_NAMES = ["スカサハ", "すかさは", "スカサハ（FGO）", "すかさは（FGO）", "FGOのスカサハ", "Scathach"];
 export function fgoScathachCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "影の国の女王", classId: "hero", elementId: "dark", subElementId: "battle", hp: 285, atk: 40, spd: 43, form: "humanoid", species: "fgoscathach", skin: "#ffe0d0", hair: "#3a1a5e", primary: "#23232e", secondary: "#5e2a8a", accent: "#c0272d", s1: ["ゲイ・ボルク・オルタナティブ", 270, "dark"], d1: "魔槍を敵1体へ遠距離から投げ貫く。25%の確率で相手を呪い状態にする。使用後は1ターン休む。", s2: ["魔境の智慧", 0, "dark"], d2: "魔境の智慧で味方全体のこうげきを1段階アップさせる。", ab: ["影の女王の急所", "クリティカル率が30%になる。"] });
+  return extraFixedCard(name, { epithet: "影の国の女王", classId: "hero", elementId: "dark", subElementId: "brave", hp: 285, atk: 40, spd: 43, form: "humanoid", species: "fgoscathach", skin: "#ffe0d0", hair: "#3a1a5e", primary: "#23232e", secondary: "#5e2a8a", accent: "#c0272d", s1: ["ゲイ・ボルク・オルタナティブ", 270, "dark"], d1: "魔槍を敵1体へ遠距離から投げ貫く。25%の確率で相手を呪い状態にする。使用後は1ターン休む。", s2: ["魔境の智慧", 0, "dark"], d2: "魔境の智慧で味方全体のこうげきを1段階アップさせる。", ab: ["影の女王の急所", "クリティカル率が30%になる。"] });
 }
 export const FGOMELT_NAMES = ["メルトリリス", "めるとりりす", "メルトリリス（FGO）", "Meltryllis"];
 export function fgoMeltCard(name: string): GeneratedCard {

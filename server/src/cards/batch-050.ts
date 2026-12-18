@@ -20,7 +20,7 @@ export function snsayaCard(name: string): GeneratedCard {
 }
 export const SNJIN_NAMES = ["ジン（白猫プロジェクト）", "白猫プロジェクトのジン", "しろねこぷろじぇくとのじん", "白猫ジン", "Jin (Shironeko Project)"];
 export function snjinCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "青き鎖の剣士", classId: "knight", elementId: "brave", subElementId: "wind", hp: 272, atk: 39, spd: 36, form: "humanoid", species: "snjin", skin: "#ffe8e0", hair: "#e8ecf2", primary: "#26355e", secondary: "#ffffff", accent: "#e8862a", s1: ["ジンの聖剣", 242, "battle"], d1: "聖剣の一撃で敵1体を近距離から斬り裂く。使用後は1ターン休む。", s2: ["青き鎖の波", 164, "wind"], d2: "青いエネルギーの鎖の波で敵全体を遠距離から薙ぎ払う。", ab: ["ジンの先手", "常に先手で攻撃する。ルーン共鳴：HPが半分以上の間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "青き鎖の剣士", classId: "knight", elementId: "brave", subElementId: "wind", hp: 272, atk: 39, spd: 36, form: "humanoid", species: "snjin", skin: "#ffe8e0", hair: "#e8ecf2", primary: "#26355e", secondary: "#ffffff", accent: "#e8862a", s1: ["ジンの聖剣", 242, "brave"], d1: "聖剣の一撃で敵1体を近距離から斬り裂く。使用後は1ターン休む。", s2: ["青き鎖の波", 164, "wind"], d2: "青いエネルギーの鎖の波で敵全体を遠距離から薙ぎ払う。", ab: ["ジンの先手", "常に先手で攻撃する。ルーン共鳴：HPが半分以上の間、与えるダメージが12%上がる。"] });
 }
 export const SNIXIA_NAMES = ["イクシア", "いくしあ", "イクシア", "イクシア（白猫プロジェクト）", "白猫プロジェクトのイクシア", "Ixia (Shironeko Project)"];
 export function snixiaCard(name: string): GeneratedCard {
@@ -44,7 +44,7 @@ export function snrousheCard(name: string): GeneratedCard {
 }
 export const SNCHARLOTTE_NAMES = ["シャルロット", "しゃるろっと", "シャルロット", "シャルロット（白猫プロジェクト）", "白猫プロジェクトのシャルロット", "Charlotte (Shironeko Project)"];
 export function sncharlotteCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "炎剣の猫耳姫", classId: "knight", elementId: "flame", subElementId: "battle", hp: 268, atk: 40, spd: 35, form: "humanoid", species: "sncharlotte", skin: "#ffe8e0", hair: "#f6c945", primary: "#c0272d", secondary: "#f4c92f", accent: "#f06292", s1: ["シャルロットの炎剣", 246, "flame"], d1: "燃え盛る炎剣で敵1体を近距離から斬り裂く。20%の確率で相手をやけど状態にする。使用後は1ターン休む。", s2: ["猫耳フレイム", 166, "flame"], d2: "猫耳姫の炎で敵全体を遠距離から焼く。", ab: ["シャルロットの執念", "ダメージを受けるたび、こうげきが1段階アップする。ルーン共鳴：HPが半分以上の間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "炎剣の猫耳姫", classId: "knight", elementId: "flame", subElementId: "brave", hp: 268, atk: 40, spd: 35, form: "humanoid", species: "sncharlotte", skin: "#ffe8e0", hair: "#f6c945", primary: "#c0272d", secondary: "#f4c92f", accent: "#f06292", s1: ["シャルロットの炎剣", 246, "flame"], d1: "燃え盛る炎剣で敵1体を近距離から斬り裂く。20%の確率で相手をやけど状態にする。使用後は1ターン休む。", s2: ["猫耳フレイム", 166, "flame"], d2: "猫耳姫の炎で敵全体を遠距離から焼く。", ab: ["シャルロットの執念", "ダメージを受けるたび、こうげきが1段階アップする。ルーン共鳴：HPが半分以上の間、与えるダメージが12%上がる。"] });
 }
 export const SNJUDA_NAMES = ["ジュダ", "じゅだ", "ジュダ", "ジュダ（白猫プロジェクト）", "白猫プロジェクトのジュダ", "Juda (Shironeko Project)"];
 export function snjudaCard(name: string): GeneratedCard {
@@ -52,7 +52,7 @@ export function snjudaCard(name: string): GeneratedCard {
 }
 export const SNAISHA_NAMES = ["アイシャ（白猫プロジェクト）", "白猫プロジェクトのアイシャ", "しろねこぷろじぇくとのあいしゃ", "白猫アイシャ", "Aisha (Shironeko Project)"];
 export function snaishaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "炎の大剣使い", classId: "hero", elementId: "flame", subElementId: "battle", hp: 264, atk: 39, spd: 34, form: "humanoid", species: "snaisha", skin: "#ffe8e0", hair: "#23232e", primary: "#c0272d", secondary: "#23232e", accent: "#f4c92f", s1: ["アイシャの大剣", 240, "battle"], d1: "大きな剣の一撃で敵1体を近距離から叩き斬る。", s2: ["アイシャの炎薙ぎ", 162, "flame"], d2: "炎をまとった薙ぎ払いで敵全体を遠距離から焼く。20%の確率で相手をやけど状態にする。", ab: ["アイシャの根性", "HPが0になるダメージを受けても、1回だけHP1で耐える。ルーン共鳴：HPが半分以上の間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "炎の大剣使い", classId: "hero", elementId: "flame", subElementId: "brave", hp: 264, atk: 39, spd: 34, form: "humanoid", species: "snaisha", skin: "#ffe8e0", hair: "#23232e", primary: "#c0272d", secondary: "#23232e", accent: "#f4c92f", s1: ["アイシャの大剣", 240, "brave"], d1: "大きな剣の一撃で敵1体を近距離から叩き斬る。", s2: ["アイシャの炎薙ぎ", 162, "flame"], d2: "炎をまとった薙ぎ払いで敵全体を遠距離から焼く。20%の確率で相手をやけど状態にする。", ab: ["アイシャの根性", "HPが0になるダメージを受けても、1回だけHP1で耐える。ルーン共鳴：HPが半分以上の間、与えるダメージが12%上がる。"] });
 }
 export const SNSETSUNA_NAMES = ["セツナ", "せつな", "セツナ", "セツナ（白猫プロジェクト）", "白猫プロジェクトのセツナ", "Setsuna (Shironeko Project)"];
 export function snsetsunaCard(name: string): GeneratedCard {

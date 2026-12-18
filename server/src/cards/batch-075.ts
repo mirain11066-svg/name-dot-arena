@@ -21,7 +21,7 @@ export function rayeagleCard(name: string): GeneratedCard {
 }
 export const RAYGEO_NAMES = ["ジェオ・メトロ", "じぇお・めとろ", "ジェオメトロ", "じぇおめとろ", "ジェオ", "じぇお", "ジェオ・メトロ（魔法騎士レイアース）", "魔法騎士レイアースのジェオ・メトロ", "Geo Metro"];
 export function raygeoCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "オートザムの副官", classId: "hero", elementId: "battle", subElementId: "earth", hp: 272, atk: 40, spd: 36, form: "humanoid", species: "raygeo", skin: "#f2c79b", hair: "#23232e", primary: "#2a9d5a", secondary: "#23232e", accent: "#ffffff", s1: ["ジェオの豪腕", 250, "battle"], d1: "豪腕で敵1体を近距離から殴る。20%の確率で相手を麻痺状態にする。", s2: ["ジェオの突進嵐", 188, "earth"], d2: "突進の嵐で敵全体を近距離から薙ぎ倒す。20%の確率で相手を混乱状態にする。", ab: ["ジェオの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。セフィーロの共鳴：自分以外の魔法騎士レイアースの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "オートザムの副官", classId: "hero", elementId: "brave", subElementId: "earth", hp: 272, atk: 40, spd: 36, form: "humanoid", species: "raygeo", skin: "#f2c79b", hair: "#23232e", primary: "#2a9d5a", secondary: "#23232e", accent: "#ffffff", s1: ["ジェオの豪腕", 250, "brave"], d1: "豪腕で敵1体を近距離から殴る。20%の確率で相手を麻痺状態にする。", s2: ["ジェオの突進嵐", 188, "earth"], d2: "突進の嵐で敵全体を近距離から薙ぎ倒す。20%の確率で相手を混乱状態にする。", ab: ["ジェオの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。セフィーロの共鳴：自分以外の魔法騎士レイアースの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const RAYZETA_NAMES = ["ゼータ", "ぜーた", "ゼータ（魔法騎士レイアース）", "魔法騎士レイアースのゼータ", "レイアースのゼータ", "チゼータのゼータ", "Zeta (Rayearth)"];
 export function rayzetaCard(name: string): GeneratedCard {
@@ -49,7 +49,7 @@ export function ahkyoCard(name: string): GeneratedCard {
 }
 export const AHHARYU_NAMES = ["針生健吾", "はりゅうけんご", "ハリュウケンゴ", "針生", "はりゅう", "針生健吾（アオのハコ）", "アオのハコの針生健吾", "Kengo Haryu"];
 export function ahharyuCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "バドミントン部の先輩", classId: "hero", elementId: "flame", subElementId: "battle", hp: 266, atk: 40, spd: 44, form: "humanoid", species: "ahharyu", skin: "#ffe0d0", hair: "#a85a3a", primary: "#d92b3a", secondary: "#23232e", accent: "#f4c92f", s1: ["針生の跳躍スマッシュ", 252, "flame"], d1: "跳躍スマッシュで敵1体を近距離から打つ。使用後は1ターン休む。20%の確率で相手をやけど状態にする。", s2: ["針生の煽り嵐", 188, "battle"], d2: "煽りの嵐で敵全体を遠距離から威圧する。20%の確率で相手を恐怖状態にする。", ab: ["針生の悪戯", "攻撃が命中したとき、25%の確率で相手を混乱状態にする。青春の共鳴：自分以外のアオのハコの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "バドミントン部の先輩", classId: "hero", elementId: "flame", subElementId: "brave", hp: 266, atk: 40, spd: 44, form: "humanoid", species: "ahharyu", skin: "#ffe0d0", hair: "#a85a3a", primary: "#d92b3a", secondary: "#23232e", accent: "#f4c92f", s1: ["針生の跳躍スマッシュ", 252, "flame"], d1: "跳躍スマッシュで敵1体を近距離から打つ。使用後は1ターン休む。20%の確率で相手をやけど状態にする。", s2: ["針生の煽り嵐", 188, "brave"], d2: "煽りの嵐で敵全体を遠距離から威圧する。20%の確率で相手を恐怖状態にする。", ab: ["針生の悪戯", "攻撃が命中したとき、25%の確率で相手を混乱状態にする。青春の共鳴：自分以外のアオのハコの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const AHAYAME_NAMES = ["守屋菖蒲", "もりやあやめ", "モリヤアヤメ", "守屋菖蒲（アオのハコ）", "アオのハコの守屋菖蒲", "Ayame Moriya"];
 export function ahayameCard(name: string): GeneratedCard {
@@ -65,7 +65,7 @@ export function ahhyodoCard(name: string): GeneratedCard {
 }
 export const AHKISHI_NAMES = ["岸祥一郎", "きししょういちろう", "キシショウイチロウ", "岸", "きし", "岸祥一郎（アオのハコ）", "アオのハコの岸祥一郎", "Shoichiro Kishi"];
 export function ahkishiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "バスケ部のムードメーカー", classId: "hero", elementId: "battle", subElementId: "water", hp: 270, atk: 40, spd: 40, form: "humanoid", species: "ahkishi", skin: "#f2c79b", hair: "#23232e", primary: "#e8862a", secondary: "#ffffff", accent: "#2a6fd9", s1: ["岸のダンク", 250, "battle"], d1: "豪快なダンクで敵1体を近距離から打つ。使用後は1ターン休む。20%の確率で相手を麻痺状態にする。", s2: ["岸の速攻嵐", 188, "water"], d2: "速攻の嵐で敵全体を近距離から切り込む。20%の確率で相手を混乱状態にする。", ab: ["岸の執念", "ダメージを受けるたび、こうげきが1段階アップする。青春の共鳴：自分以外のアオのハコの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "バスケ部のムードメーカー", classId: "hero", elementId: "brave", subElementId: "water", hp: 270, atk: 40, spd: 40, form: "humanoid", species: "ahkishi", skin: "#f2c79b", hair: "#23232e", primary: "#e8862a", secondary: "#ffffff", accent: "#2a6fd9", s1: ["岸のダンク", 250, "brave"], d1: "豪快なダンクで敵1体を近距離から打つ。使用後は1ターン休む。20%の確率で相手を麻痺状態にする。", s2: ["岸の速攻嵐", 188, "water"], d2: "速攻の嵐で敵全体を近距離から切り込む。20%の確率で相手を混乱状態にする。", ab: ["岸の執念", "ダメージを受けるたび、こうげきが1段階アップする。青春の共鳴：自分以外のアオのハコの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const AHCHIHARU_NAMES = ["鹿野千春", "かのちはる", "カノチハル", "鹿野千春（アオのハコ）", "アオのハコの鹿野千春", "Chiharu Kano"];
 export function ahchiharuCard(name: string): GeneratedCard {

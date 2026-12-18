@@ -40,7 +40,7 @@ export function saankiCard(name: string): GeneratedCard {
 }
 export const SKWOLF_NAMES = ["狼（隻狼）", "おおかみ（せきろう）", "隻狼", "せきろう", "狼（SEKIRO）", "SEKIROの狼", "隻狼の狼", "Wolf (SEKIRO)", "Sekiro"];
 export function skwolfCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "隻狼", classId: "hero", elementId: "battle", subElementId: "dark", hp: 264, atk: 39, spd: 46, form: "humanoid", species: "skwolf", skin: "#f2c79b", hair: "#23232e", primary: "#c96a2e", secondary: "#5a5a72", accent: "#d92b3a", s1: ["狼の忍殺", 246, "battle"], d1: "忍殺で敵1体を近距離から仕留める。使用後は1ターン休む。20%の確率で相手を恐怖状態にする。", s2: ["狼の手裏剣", 186, "metal"], d2: "手裏剣を投げて敵全体を遠距離から打つ。", ab: ["狼の身捌き", "25%の確率で攻撃を回避する。忍びの覚悟：HPが半分以下の間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "隻狼", classId: "hero", elementId: "brave", subElementId: "dark", hp: 264, atk: 39, spd: 46, form: "humanoid", species: "skwolf", skin: "#f2c79b", hair: "#23232e", primary: "#c96a2e", secondary: "#5a5a72", accent: "#d92b3a", s1: ["狼の忍殺", 246, "brave"], d1: "忍殺で敵1体を近距離から仕留める。使用後は1ターン休む。20%の確率で相手を恐怖状態にする。", s2: ["狼の手裏剣", 186, "metal"], d2: "手裏剣を投げて敵全体を遠距離から打つ。", ab: ["狼の身捌き", "25%の確率で攻撃を回避する。忍びの覚悟：HPが半分以下の間、与えるダメージが12%上がる。"] });
 }
 export const SKKURO_NAMES = ["九郎", "くろう", "九郎（SEKIRO）", "SEKIROの九郎", "平田九郎", "ひらたくろう", "Kuro (SEKIRO)"];
 export function skkuroCard(name: string): GeneratedCard {
@@ -48,15 +48,15 @@ export function skkuroCard(name: string): GeneratedCard {
 }
 export const SKGENICHIRO_NAMES = ["葦名弦一郎", "あしなげんいちろう", "弦一郎", "げんいちろう", "葦名弦一郎（SEKIRO）", "SEKIROの葦名弦一郎", "Genichiro Ashina"];
 export function skgenichiroCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "葦名の若き当主", classId: "knight", elementId: "thunder", subElementId: "battle", hp: 266, atk: 38, spd: 40, form: "humanoid", species: "skgenichiro", skin: "#f2c79b", hair: "#23232e", primary: "#26355e", secondary: "#f4c92f", accent: "#7cc7ff", s1: ["弦一郎の巴流雷返し", 244, "thunder"], d1: "巴流雷返しで敵1体を遠距離から打つ。使用後は1ターン休む。20%の確率で相手を麻痺状態にする。", s2: ["弦一郎の浮舟", 182, "battle"], d2: "浮舟の連斬で敵全体を近距離から切り裂く。", ab: ["弦一郎の執念", "ダメージを受けるたび、こうげきが1段階アップする。忍びの覚悟：HPが半分以下の間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "葦名の若き当主", classId: "knight", elementId: "thunder", subElementId: "brave", hp: 266, atk: 38, spd: 40, form: "humanoid", species: "skgenichiro", skin: "#f2c79b", hair: "#23232e", primary: "#26355e", secondary: "#f4c92f", accent: "#7cc7ff", s1: ["弦一郎の巴流雷返し", 244, "thunder"], d1: "巴流雷返しで敵1体を遠距離から打つ。使用後は1ターン休む。20%の確率で相手を麻痺状態にする。", s2: ["弦一郎の浮舟", 182, "brave"], d2: "浮舟の連斬で敵全体を近距離から切り裂く。", ab: ["弦一郎の執念", "ダメージを受けるたび、こうげきが1段階アップする。忍びの覚悟：HPが半分以下の間、与えるダメージが12%上がる。"] });
 }
 export const SKISSHIN_NAMES = ["葦名一心", "あしないっしん", "一心", "いっしん", "葦名一心（SEKIRO）", "SEKIROの葦名一心", "剣聖一心", "Isshin Ashina"];
 export function skisshinCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "剣聖", classId: "knight", elementId: "battle", subElementId: "flame", hp: 270, atk: 40, spd: 38, form: "humanoid", species: "skisshin", skin: "#f2c79b", hair: "#e8e8f0", primary: "#23232e", secondary: "#5a5a72", accent: "#f07f2e", s1: ["一心の葦名十字", 248, "battle"], d1: "葦名十字で敵1体を近距離から切り裂く。使用後は1ターン休む。", s2: ["一心の炎上斬り", 188, "flame"], d2: "炎の剣気で敵全体を遠距離から焼く。20%の確率で相手をやけど状態にする。", ab: ["一心の威圧", "自分が場にいる間、敵全体の与えるダメージが0.9倍になる。忍びの覚悟：HPが半分以下の間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "剣聖", classId: "knight", elementId: "brave", subElementId: "flame", hp: 270, atk: 40, spd: 38, form: "humanoid", species: "skisshin", skin: "#f2c79b", hair: "#e8e8f0", primary: "#23232e", secondary: "#5a5a72", accent: "#f07f2e", s1: ["一心の葦名十字", 248, "brave"], d1: "葦名十字で敵1体を近距離から切り裂く。使用後は1ターン休む。", s2: ["一心の炎上斬り", 188, "flame"], d2: "炎の剣気で敵全体を遠距離から焼く。20%の確率で相手をやけど状態にする。", ab: ["一心の威圧", "自分が場にいる間、敵全体の与えるダメージが0.9倍になる。忍びの覚悟：HPが半分以下の間、与えるダメージが12%上がる。"] });
 }
 export const SKEMMA_NAMES = ["エマ（SEKIRO）", "えま（せきろう）", "SEKIROのエマ", "隻狼のエマ", "Emma (SEKIRO)"];
 export function skemmaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "医師", classId: "priest", elementId: "light", subElementId: "battle", hp: 256, atk: 35, spd: 38, form: "humanoid", species: "skemma", skin: "#ffe0d0", hair: "#23232e", primary: "#5e2a3a", secondary: "#d92b3a", accent: "#f4c92f", s1: ["エマの葦名流", 232, "battle"], d1: "葦名流の剣で敵1体を近距離から切り裂く。", s2: ["エマの傷薬", 176, "light"], d2: "傷薬で味方1体のHPを回復する。", ab: ["エマの癒し", "ターン終了時、味方全体のHPが最大HPの5%回復する。忍びの覚悟：HPが半分以下の間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "医師", classId: "priest", elementId: "light", subElementId: "brave", hp: 256, atk: 35, spd: 38, form: "humanoid", species: "skemma", skin: "#ffe0d0", hair: "#23232e", primary: "#5e2a3a", secondary: "#d92b3a", accent: "#f4c92f", s1: ["エマの葦名流", 232, "brave"], d1: "葦名流の剣で敵1体を近距離から切り裂く。", s2: ["エマの傷薬", 176, "light"], d2: "傷薬で味方1体のHPを回復する。", ab: ["エマの癒し", "ターン終了時、味方全体のHPが最大HPの5%回復する。忍びの覚悟：HPが半分以下の間、与えるダメージが12%上がる。"] });
 }
 export const SKBUSSHI_NAMES = ["仏師", "ぶっし", "仏師（SEKIRO）", "SEKIROの仏師", "荒れ寺の仏師", "Sculptor (SEKIRO)"];
 export function skbusshiCard(name: string): GeneratedCard {
@@ -72,7 +72,7 @@ export function skochouCard(name: string): GeneratedCard {
 }
 export const SKSHISHI_NAMES = ["獅子猿", "ししざる", "獅子猿（SEKIRO）", "SEKIROの獅子猿", "Guardian Ape"];
 export function skshishiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "谷底の守り猿", classId: "monster", elementId: "earth", subElementId: "battle", hp: 274, atk: 40, spd: 32, form: "beast", species: "skshishi", skin: "#e8e2d0", hair: "#ffffff", primary: "#e8e2d0", secondary: "#5a5a72", accent: "#d92b3a", s1: ["獅子猿の雄叫び", 0, "battle"], d1: "雄叫びで敵全体のこうげきを1段階低下させる。", s2: ["獅子猿の不死斬り", 246, "battle"], d2: "首の不死斬りで敵1体を近距離から切り裂く。使用後は1ターン休む。20%の確率で相手を恐怖状態にする。", ab: ["獅子猿の根性", "HPが0になるダメージを受けても、1回だけHP1で耐える。忍びの覚悟：HPが半分以下の間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "谷底の守り猿", classId: "monster", elementId: "earth", subElementId: "brave", hp: 274, atk: 40, spd: 32, form: "beast", species: "skshishi", skin: "#e8e2d0", hair: "#ffffff", primary: "#e8e2d0", secondary: "#5a5a72", accent: "#d92b3a", s1: ["獅子猿の雄叫び", 0, "brave"], d1: "雄叫びで敵全体のこうげきを1段階低下させる。", s2: ["獅子猿の不死斬り", 246, "brave"], d2: "首の不死斬りで敵1体を近距離から切り裂く。使用後は1ターン休む。20%の確率で相手を恐怖状態にする。", ab: ["獅子猿の根性", "HPが0になるダメージを受けても、1回だけHP1で耐える。忍びの覚悟：HPが半分以下の間、与えるダメージが12%上がる。"] });
 }
 export const SKHAKAISHOU_NAMES = ["破戒僧（SEKIRO）", "はかいそう（せきろう）", "SEKIROの破戒僧", "隻狼の破戒僧", "Corrupted Monk"];
 export function skhakaishouCard(name: string): GeneratedCard {
@@ -92,7 +92,7 @@ export function sksakuraCard(name: string): GeneratedCard {
 }
 export const SKGYOUBU_NAMES = ["鬼形部", "おにぎょうぶ", "鬼形部（SEKIRO）", "SEKIROの鬼形部", "鬼庭形部雅孝", "Gyoubu Oniwa"];
 export function skgyoubuCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "葦名の鬼形部", classId: "knight", elementId: "battle", subElementId: "earth", hp: 270, atk: 39, spd: 33, form: "humanoid", species: "skgyoubu", skin: "#f2c79b", hair: "#23232e", primary: "#5a3a2a", secondary: "#23232e", accent: "#f4c92f", s1: ["鬼形部の大槍", 244, "battle"], d1: "大槍で敵1体を近距離から突く。使用後は1ターン休む。20%の確率で相手を恐怖状態にする。", s2: ["鬼形部の鬼馬突撃", 186, "earth"], d2: "鬼馬の突撃で敵全体を近距離から踏み荒らす。", ab: ["鬼形部の応援", "自分が場にいる間、味方全体の与えるダメージが1.15倍になる。忍びの覚悟：HPが半分以下の間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "葦名の鬼形部", classId: "knight", elementId: "brave", subElementId: "earth", hp: 270, atk: 39, spd: 33, form: "humanoid", species: "skgyoubu", skin: "#f2c79b", hair: "#23232e", primary: "#5a3a2a", secondary: "#23232e", accent: "#f4c92f", s1: ["鬼形部の大槍", 244, "brave"], d1: "大槍で敵1体を近距離から突く。使用後は1ターン休む。20%の確率で相手を恐怖状態にする。", s2: ["鬼形部の鬼馬突撃", 186, "earth"], d2: "鬼馬の突撃で敵全体を近距離から踏み荒らす。", ab: ["鬼形部の応援", "自分が場にいる間、味方全体の与えるダメージが1.15倍になる。忍びの覚悟：HPが半分以下の間、与えるダメージが12%上がる。"] });
 }
 export const BATCH57_CARDS: [string[], (name: string) => GeneratedCard][] = [[SAALADDIN_NAMES, saaladdinCard], [SASCHEHERAZADE_NAMES, sascheherazadeCard], [SARAOU_NAMES, saraouCard], [SAYOKUBOU_NAMES, sayokubouCard], [SAGISHIN_NAMES, sagishinCard], [SAANKI_NAMES, saankiCard], [SKWOLF_NAMES, skwolfCard], [SKKURO_NAMES, skkuroCard], [SKGENICHIRO_NAMES, skgenichiroCard], [SKISSHIN_NAMES, skisshinCard], [SKEMMA_NAMES, skemmaCard], [SKBUSSHI_NAMES, skbusshiCard], [SKFUKURO_NAMES, skfukuroCard], [SKOCHOU_NAMES, skochouCard], [SKSHISHI_NAMES, skshishiCard], [SKHAKAISHOU_NAMES, skhakaishouCard], [SKSANZARU_NAMES, sksanzaruCard], [SKMIYA_NAMES, skmiyaCard], [SKSAKURA_NAMES, sksakuraCard], [SKGYOUBU_NAMES, skgyoubuCard]];
 export function batch57Card(name: string): GeneratedCard | null {

@@ -16,11 +16,11 @@ import type { GeneratedCard } from "../card-core";
 // FULL_CARD_ART に所有。
 export const IDVMERCENARY_NAMES = ["傭兵", "ようへい", "ヨウヘイ", "傭兵（第五人格）", "ナワーブ・サベダー", "なわーぶ・さべだー", "ナワーブサベダー"];
 export function idvMercenaryCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "荘園の傭兵", classId: "hero", elementId: "battle", subElementId: "wind", hp: 268, atk: 36, spd: 38, form: "humanoid", species: "idvmercenary", skin: "#f2c79b", hair: "#6b4a2a", primary: "#2e7d4f", secondary: "#3a3f4a", accent: "#f4c92f", s1: ["肘当てダッシュ", 216, "battle"], d1: "肘当てで加速して敵1体に近距離から体当たりする。25%の確率で相手を恐怖状態にする。", s2: ["戦場の救助", 0, "lovely"], d2: "仲間を救助する勢いで味方全体のこうげきを1段階アップさせる。", ab: ["傭兵の根性", "HPが0になるダメージを受けても、1回だけHP1で耐える。"] });
+  return extraFixedCard(name, { epithet: "荘園の傭兵", classId: "hero", elementId: "brave", subElementId: "wind", hp: 268, atk: 36, spd: 38, form: "humanoid", species: "idvmercenary", skin: "#f2c79b", hair: "#6b4a2a", primary: "#2e7d4f", secondary: "#3a3f4a", accent: "#f4c92f", s1: ["肘当てダッシュ", 216, "brave"], d1: "肘当てで加速して敵1体に近距離から体当たりする。25%の確率で相手を恐怖状態にする。", s2: ["戦場の救助", 0, "lovely"], d2: "仲間を救助する勢いで味方全体のこうげきを1段階アップさせる。", ab: ["傭兵の根性", "HPが0になるダメージを受けても、1回だけHP1で耐える。"] });
 }
 export const IDVCOORDINATOR_NAMES = ["空軍", "くうぐん", "クウグン", "空軍（第五人格）", "マルタ・ベハンフィール", "まるた・べはんふぃーる", "マルタベハンフィール"];
 export function idvCoordinatorCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "荘園の空軍", classId: "hero", elementId: "wind", subElementId: "battle", hp: 254, atk: 33, spd: 36, form: "humanoid", species: "idvcoordinator", skin: "#ffe0d0", hair: "#3a2a1a", primary: "#5d4037", secondary: "#ffffff", accent: "#7cc7ff", s1: ["信号銃の閃光", 188, "wind"], d1: "信号銃の閃光で敵1体を遠距離から眩ませる。25%の確率で相手を幻状態にする。", s2: ["航空支援の号令", 0, "battle"], d2: "航空支援の号令で味方全体のこうげきを1段階アップさせる。", ab: ["空軍の先手", "常に先手で攻撃する。"] });
+  return extraFixedCard(name, { epithet: "荘園の空軍", classId: "hero", elementId: "wind", subElementId: "brave", hp: 254, atk: 33, spd: 36, form: "humanoid", species: "idvcoordinator", skin: "#ffe0d0", hair: "#3a2a1a", primary: "#5d4037", secondary: "#ffffff", accent: "#7cc7ff", s1: ["信号銃の閃光", 188, "wind"], d1: "信号銃の閃光で敵1体を遠距離から眩ませる。25%の確率で相手を幻状態にする。", s2: ["航空支援の号令", 0, "brave"], d2: "航空支援の号令で味方全体のこうげきを1段階アップさせる。", ab: ["空軍の先手", "常に先手で攻撃する。"] });
 }
 export const IDVPRIESTESS_NAMES = ["祭司", "さいし", "サイシ", "祭司（第五人格）", "フィオナ・ギルマン", "ふぃおな・ぎるまん", "フィオナギルマン"];
 export function idvPriestessCard(name: string): GeneratedCard {
@@ -32,7 +32,7 @@ export function idvMechanicCard(name: string): GeneratedCard {
 }
 export const IDVFORWARD_NAMES = ["オフェンス", "おふぇんす", "オフェンス（第五人格）", "ウィリアム・エリス", "うぃりあむ・えりす", "ウィリアムエリス"];
 export function idvForwardCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "荘園のオフェンス", classId: "hero", elementId: "battle", subElementId: "earth", hp: 272, atk: 37, spd: 34, form: "humanoid", species: "idvforward", skin: "#8a5a3a", hair: "#23232e", primary: "#2a4d9b", secondary: "#f4c92f", accent: "#d92b3a", s1: ["全力ラグビータックル", 238, "battle"], d1: "全力のタックルで敵1体を近距離から吹き飛ばす。25%の確率で相手を恐怖状態にする。", s2: ["スクラムの咆哮", 146, "earth"], d2: "スクラムの咆哮で敵全体を遠距離からすくませる。20%の確率で相手を混乱状態にする。", ab: ["オフェンスの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。"] });
+  return extraFixedCard(name, { epithet: "荘園のオフェンス", classId: "hero", elementId: "brave", subElementId: "earth", hp: 272, atk: 37, spd: 34, form: "humanoid", species: "idvforward", skin: "#8a5a3a", hair: "#23232e", primary: "#2a4d9b", secondary: "#f4c92f", accent: "#d92b3a", s1: ["全力ラグビータックル", 238, "brave"], d1: "全力のタックルで敵1体を近距離から吹き飛ばす。25%の確率で相手を恐怖状態にする。", s2: ["スクラムの咆哮", 146, "earth"], d2: "スクラムの咆哮で敵全体を遠距離からすくませる。20%の確率で相手を混乱状態にする。", ab: ["オフェンスの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const IDVMINDSEYE_NAMES = ["心眼", "しんがん", "シンガン", "心眼（第五人格）", "ヘレナ・アダムス", "へれな・あだむす", "ヘレナアダムス"];
 export function idvMindseyeCard(name: string): GeneratedCard {
@@ -76,7 +76,7 @@ export function dbdWraithCard(name: string): GeneratedCard {
 }
 export const DBDHILLBILLY_NAMES = ["ヒルビリー", "ひるびりー", "ヒルビリー（DBD）", "マックス・トンプソン", "まっくす・とんぷそん", "マックストンプソン"];
 export function dbdHillbillyCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "農場の狂気", classId: "monster", elementId: "horror", subElementId: "battle", hp: 270, atk: 39, spd: 33, form: "humanoid", species: "dbdhillbilly", skin: "#f2c79b", hair: "#6b4a2a", primary: "#3a4a5a", secondary: "#5d4037", accent: "#d92b3a", s1: ["チェーンソーの疾走", 248, "battle"], d1: "チェーンソーを振り回して疾走し、敵1体を近距離から斬る。25%の確率で相手を恐怖状態にする。", s2: ["ハンマーの一撃", 224, "horror"], d2: "ハンマーの一撃で敵1体を近距離から打つ。", ab: ["ヒルビリーの執念", "ダメージを受けるたび、こうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "農場の狂気", classId: "monster", elementId: "horror", subElementId: "brave", hp: 270, atk: 39, spd: 33, form: "humanoid", species: "dbdhillbilly", skin: "#f2c79b", hair: "#6b4a2a", primary: "#3a4a5a", secondary: "#5d4037", accent: "#d92b3a", s1: ["チェーンソーの疾走", 248, "brave"], d1: "チェーンソーを振り回して疾走し、敵1体を近距離から斬る。25%の確率で相手を恐怖状態にする。", s2: ["ハンマーの一撃", 224, "horror"], d2: "ハンマーの一撃で敵1体を近距離から打つ。", ab: ["ヒルビリーの執念", "ダメージを受けるたび、こうげきが1段階アップする。"] });
 }
 export const DBDNURSE_NAMES = ["ナース", "なーす", "ナース（DBD）", "サリー・スミスソン", "さりー・すみすそん", "サリースミスソン"];
 export function dbdNurseCard(name: string): GeneratedCard {

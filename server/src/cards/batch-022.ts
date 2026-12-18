@@ -14,7 +14,7 @@ import type { GeneratedCard } from "../card-core";
 // 重複組はふりがな召喚だけ補完する（下の登録参照）。
 export const NTSGRIAMORE_NAMES = ["グリアモール", "ぐりあもーる", "Griamore"];
 export function ntsGriamoreCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "結界の聖騎士", classId: "knight", elementId: "earth", subElementId: "brave", hp: 560, atk: 37, spd: 30, form: "humanoid", species: "ntsgriamore", skin: "#f2c79b", hair: "#2a2018", primary: "#d92b3a", secondary: "#5d4037", accent: "#7cc7ff", s1: ["結界の拳", 210, "battle"], d1: "結界をまとった拳で敵1体を近距離から打つ。25%の確率で相手を恐怖状態にする。こうげきが上がっている相手への威力が1.5倍になる。", s2: ["ウォールの圧殺", 160, "earth"], d2: "巨大な結界壁で敵全体を遠距離から圧し潰す。20%の確率で相手を混乱状態にする。", ab: ["鉄壁の結界", "ぼうぎょが上がって受けるダメージが20%減る。"] });
+  return extraFixedCard(name, { epithet: "結界の聖騎士", classId: "knight", elementId: "earth", subElementId: "brave", hp: 560, atk: 37, spd: 30, form: "humanoid", species: "ntsgriamore", skin: "#f2c79b", hair: "#2a2018", primary: "#d92b3a", secondary: "#5d4037", accent: "#7cc7ff", s1: ["結界の拳", 210, "brave"], d1: "結界をまとった拳で敵1体を近距離から打つ。25%の確率で相手を恐怖状態にする。こうげきが上がっている相手への威力が1.5倍になる。", s2: ["ウォールの圧殺", 160, "earth"], d2: "巨大な結界壁で敵全体を遠距離から圧し潰す。20%の確率で相手を混乱状態にする。", ab: ["鉄壁の結界", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const NTSHENDRICKSON_NAMES = ["ヘンドリクセン", "へんどりくせん", "Hendrickson"];
 export function ntsHendricksonCard(name: string): GeneratedCard {
@@ -22,7 +22,7 @@ export function ntsHendricksonCard(name: string): GeneratedCard {
 }
 export const NTSDREYFUS_NAMES = ["ドレファス", "どれふぁす", "Dreyfus"];
 export function ntsDreyfusCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "貫通の元聖騎士長", classId: "knight", elementId: "battle", subElementId: "brave", hp: 555, atk: 39, spd: 32, form: "humanoid", species: "ntsdreyfus", skin: "#f2c79b", hair: "#3a2410", primary: "#d92b3a", secondary: "#f4c92f", accent: "#c0c8d4", s1: ["ブレイク", 260, "battle"], d1: "貫通の剣撃で敵1体を近距離から斬る。25%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["スターの衝撃波", 170, "brave"], d2: "衝撃波で敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["貫通の剣", "クリティカル率が30%に上がる。"] });
+  return extraFixedCard(name, { epithet: "貫通の元聖騎士長", classId: "knight", elementId: "brave", subElementId: "brave", hp: 555, atk: 39, spd: 32, form: "humanoid", species: "ntsdreyfus", skin: "#f2c79b", hair: "#3a2410", primary: "#d92b3a", secondary: "#f4c92f", accent: "#c0c8d4", s1: ["ブレイク", 260, "brave"], d1: "貫通の剣撃で敵1体を近距離から斬る。25%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["スターの衝撃波", 170, "brave"], d2: "衝撃波で敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["貫通の剣", "クリティカル率が30%に上がる。"] });
 }
 export const NTSHELBRAM_NAMES = ["ヘルブラム", "へるぶらむ", "Helbram"];
 export function ntsHelbramCard(name: string): GeneratedCard {
@@ -38,7 +38,7 @@ export function ntsGerheadeCard(name: string): GeneratedCard {
 }
 export const NTSMATRONA_NAMES = ["マトローナ", "まとろーな", "Matrona"];
 export function ntsMatronaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "巨人族の戦士", classId: "hero", elementId: "earth", subElementId: "battle", hp: 585, atk: 40, spd: 28, form: "humanoid", species: "ntsmatrona", skin: "#f2c79b", hair: "#6d4c41", primary: "#5d4037", secondary: "#d9c8a9", accent: "#e8862a", s1: ["大地の舞踏", 250, "earth"], d1: "大地を踏む舞踏で敵1体を近距離から打つ。30%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["岩盤砕き", 175, "earth"], d2: "岩盤を砕き、敵全体に近距離から岩を浴びせる。20%の確率で相手を混乱状態にする。", ab: ["巨人の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。"] });
+  return extraFixedCard(name, { epithet: "巨人族の戦士", classId: "hero", elementId: "earth", subElementId: "brave", hp: 585, atk: 40, spd: 28, form: "humanoid", species: "ntsmatrona", skin: "#f2c79b", hair: "#6d4c41", primary: "#5d4037", secondary: "#d9c8a9", accent: "#e8862a", s1: ["大地の舞踏", 250, "earth"], d1: "大地を踏む舞踏で敵1体を近距離から打つ。30%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["岩盤砕き", 175, "earth"], d2: "岩盤を砕き、敵全体に近距離から岩を浴びせる。20%の確率で相手を混乱状態にする。", ab: ["巨人の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const NTSSARIEL_NAMES = ["サリエル", "さりえる", "Sariel"];
 export function ntsSarielCard(name: string): GeneratedCard {
@@ -62,7 +62,7 @@ export function ntsCathCard(name: string): GeneratedCard {
 }
 export const NTSWILD_NAMES = ["ワイルド", "わいるど", "ワイルド（七つの大罪）", "Wild"];
 export function ntsWildCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "煉獄の放浪戦士", classId: "monster", elementId: "earth", subElementId: "battle", hp: 580, atk: 39, spd: 26, form: "beast", species: "ntswild", skin: "#c98a5a", hair: "#5d4037", primary: "#c98a5a", secondary: "#ffffff", accent: "#d92b3a", s1: ["煉獄の突進", 260, "battle"], d1: "巨大な牙で敵1体に近距離から突進する。30%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["兄貴の咆哮", 165, "earth"], d2: "大咆哮で敵全体を遠距離から吹き飛ばす。20%の確率で相手を混乱状態にする。", ab: ["弟探しの執念", "攻撃を受けて生き残ったとき、自分のこうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "煉獄の放浪戦士", classId: "monster", elementId: "earth", subElementId: "brave", hp: 580, atk: 39, spd: 26, form: "beast", species: "ntswild", skin: "#c98a5a", hair: "#5d4037", primary: "#c98a5a", secondary: "#ffffff", accent: "#d92b3a", s1: ["煉獄の突進", 260, "brave"], d1: "巨大な牙で敵1体に近距離から突進する。30%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["兄貴の咆哮", 165, "earth"], d2: "大咆哮で敵全体を遠距離から吹き飛ばす。20%の確率で相手を混乱状態にする。", ab: ["弟探しの執念", "攻撃を受けて生き残ったとき、自分のこうげきが1段階アップする。"] });
 }
 export const FF14URIANGER_NAMES = ["ウリエンジェ", "うりえんじぇ", "Urianger"];
 export function ff14UriangerCard(name: string): GeneratedCard {
@@ -86,7 +86,7 @@ export function ff14NanamoCard(name: string): GeneratedCard {
 }
 export const FF14RAUBAHN_NAMES = ["ラウバーン", "らうばーん", "Raubahn"];
 export function ff14RaubahnCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ウルダハの猛牛", classId: "knight", elementId: "battle", subElementId: "earth", hp: 570, atk: 40, spd: 29, form: "humanoid", species: "ff14raubahn", skin: "#8a5a3a", hair: "#3a3f52", primary: "#ffffff", secondary: "#f4c92f", accent: "#23232e", s1: ["猛牛の拳", 265, "battle"], d1: "猛牛の拳で敵1体を近距離から打つ。30%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["大地の雄叫び", 170, "earth"], d2: "雄叫びで敵全体を遠距離から震え上がらせる。20%の確率で相手を恐怖状態にする。", ab: ["猛牛の執念", "攻撃を受けて生き残ったとき、自分のこうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "ウルダハの猛牛", classId: "knight", elementId: "brave", subElementId: "earth", hp: 570, atk: 40, spd: 29, form: "humanoid", species: "ff14raubahn", skin: "#8a5a3a", hair: "#3a3f52", primary: "#ffffff", secondary: "#f4c92f", accent: "#23232e", s1: ["猛牛の拳", 265, "brave"], d1: "猛牛の拳で敵1体を近距離から打つ。30%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["大地の雄叫び", 170, "earth"], d2: "雄叫びで敵全体を遠距離から震え上がらせる。20%の確率で相手を恐怖状態にする。", ab: ["猛牛の執念", "攻撃を受けて生き残ったとき、自分のこうげきが1段階アップする。"] });
 }
 export const FF14MERLWYB_NAMES = ["メルウィブ", "めるうぃぶ", "Merlwyb"];
 export function ff14MerlwybCard(name: string): GeneratedCard {

@@ -17,7 +17,7 @@ export function twtreinCard(name: string): GeneratedCard {
 }
 export const TWVARGAS_NAMES = ["アシュトン・バルガス", "アシュトンバルガス", "あしゅとん・ばるがす", "あしゅとんばるがす", "アシュトン・バルガス（ツイステッドワンダーランド）", "ツイステッドワンダーランドのアシュトン・バルガス", "ツイステのアシュトン・バルガス", "ツイステのアシュトンバルガス", "バルガス先生", "Ashton Vargas"];
 export function twvargasCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "筋肉こそ魔法", classId: "hero", elementId: "battle", subElementId: "earth", hp: 278, atk: 40, spd: 36, form: "humanoid", species: "twvargas", skin: "#ffe0d0", hair: "#5a4028", primary: "#d92b3a", secondary: "#23232e", accent: "#f4c92f", s1: ["バルガスの筋肉拳", 250, "battle"], d1: "鍛え抜いた筋肉の拳で敵1体を近距離から打つ。", s2: ["バルガスの飛行術嵐", 188, "earth"], d2: "箒の飛行術の嵐で敵全体を遠距離から薙ぎ払う。", ab: ["バルガスの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。ツイステの共鳴：自分以外のツイステッドワンダーランドの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "筋肉こそ魔法", classId: "hero", elementId: "brave", subElementId: "earth", hp: 278, atk: 40, spd: 36, form: "humanoid", species: "twvargas", skin: "#ffe0d0", hair: "#5a4028", primary: "#d92b3a", secondary: "#23232e", accent: "#f4c92f", s1: ["バルガスの筋肉拳", 250, "brave"], d1: "鍛え抜いた筋肉の拳で敵1体を近距離から打つ。", s2: ["バルガスの飛行術嵐", 188, "earth"], d2: "箒の飛行術の嵐で敵全体を遠距離から薙ぎ払う。", ab: ["バルガスの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。ツイステの共鳴：自分以外のツイステッドワンダーランドの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const TWSAM_NAMES = ["サム（ツイステッドワンダーランド）", "サム（ツイステ）", "ツイステッドワンダーランドのサム", "ツイステのサム", "さむ（ついすて）", "Mr.サム", "ミスターサム", "Sam (Twisted Wonderland)"];
 export function twsamCard(name: string): GeneratedCard {
@@ -25,7 +25,7 @@ export function twsamCard(name: string): GeneratedCard {
 }
 export const PMPACMAN_NAMES = ["パックマン", "ぱっくまん", "パックマン（パックマンシリーズ）", "パックマンシリーズのパックマン", "Pac-Man", "Pacman"];
 export function pmpacmanCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ドットイーターの英雄", classId: "hero", elementId: "light", subElementId: "battle", hp: 266, atk: 39, spd: 40, form: "beast", species: "pmpacman", skin: "#f4c92f", hair: "#f4c92f", primary: "#f4c92f", secondary: "#e8862a", accent: "#d92b3a", s1: ["パックマンのパワーエサ", 252, "light"], d1: "パワーエサを食べて敵1体に近距離から噛みつく。使用後は1ターン休む。20%の確率で相手を恐怖状態にする。", s2: ["パックマンのドット嵐", 188, "battle"], d2: "ドットの嵐で敵全体を遠距離から打つ。", ab: ["パックマンの吸収", "与えたダメージの25%分、自分のHPを回復する。パックの共鳴：自分以外のパックマンシリーズの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "ドットイーターの英雄", classId: "hero", elementId: "light", subElementId: "brave", hp: 266, atk: 39, spd: 40, form: "beast", species: "pmpacman", skin: "#f4c92f", hair: "#f4c92f", primary: "#f4c92f", secondary: "#e8862a", accent: "#d92b3a", s1: ["パックマンのパワーエサ", 252, "light"], d1: "パワーエサを食べて敵1体に近距離から噛みつく。使用後は1ターン休む。20%の確率で相手を恐怖状態にする。", s2: ["パックマンのドット嵐", 188, "brave"], d2: "ドットの嵐で敵全体を遠距離から打つ。", ab: ["パックマンの吸収", "与えたダメージの25%分、自分のHPを回復する。パックの共鳴：自分以外のパックマンシリーズの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const PMMSPAC_NAMES = ["ミズ・パックマン", "ミズパックマン", "みず・ぱっくまん", "みずぱっくまん", "ミズ・パックマン（パックマンシリーズ）", "パックマンシリーズのミズ・パックマン", "Ms. Pac-Man", "Ms Pac-Man"];
 export function pmmspacCard(name: string): GeneratedCard {

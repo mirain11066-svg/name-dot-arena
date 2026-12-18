@@ -30,7 +30,7 @@ export function bnsaoriCard(name: string): GeneratedCard {
 }
 export const BNKENBO_NAMES = ["ケン坊", "けんぼう", "ケン坊（ぼくのなつやすみ）", "ぼくのなつやすみのケン坊", "Kenbo"];
 export function bnkenboCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "海辺の釣り少年", classId: "hero", elementId: "water", subElementId: "battle", hp: 248, atk: 35, spd: 36, form: "humanoid", species: "bnkenbo", skin: "#f2c79b", hair: "#23232e", primary: "#2e7d32", secondary: "#8a5a2a", accent: "#38bdf8", s1: ["ケン坊の釣り竿", 202, "water"], d1: "釣り竿を操って敵1体を遠距離から引き倒す。", s2: ["ケン坊の岩場ダッシュ", 214, "battle"], d2: "岩場を駆ける勢いで敵1体を近距離から押し倒す。", ab: ["ケン坊の先手", "常に先手で攻撃する。夏休みの思い出：HPが80%以上の間、与えるダメージが15%上がる。"] });
+  return extraFixedCard(name, { epithet: "海辺の釣り少年", classId: "hero", elementId: "water", subElementId: "brave", hp: 248, atk: 35, spd: 36, form: "humanoid", species: "bnkenbo", skin: "#f2c79b", hair: "#23232e", primary: "#2e7d32", secondary: "#8a5a2a", accent: "#38bdf8", s1: ["ケン坊の釣り竿", 202, "water"], d1: "釣り竿を操って敵1体を遠距離から引き倒す。", s2: ["ケン坊の岩場ダッシュ", 214, "brave"], d2: "岩場を駆ける勢いで敵1体を近距離から押し倒す。", ab: ["ケン坊の先手", "常に先手で攻撃する。夏休みの思い出：HPが80%以上の間、与えるダメージが15%上がる。"] });
 }
 export const BNKENJII_NAMES = ["ケン坊のおじいちゃん", "けんぼうのおじいちゃん", "ケン坊のおじいちゃん（ぼくのなつやすみ）", "ぼくのなつやすみのケン坊のおじいちゃん"];
 export function bnkenjiiCard(name: string): GeneratedCard {
@@ -46,7 +46,7 @@ export function bnyoshikoCard(name: string): GeneratedCard {
 }
 export const BNANIKI_NAMES = ["アニキくん", "あにきくん", "アニキくん（ぼくのなつやすみ）", "ぼくのなつやすみのアニキくん"];
 export function bnanikiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "頼れる兄貴分", classId: "hero", elementId: "battle", subElementId: "wind", hp: 258, atk: 37, spd: 33, form: "humanoid", species: "bnaniki", skin: "#f2c79b", hair: "#23232e", primary: "#d92b3a", secondary: "#ffffff", accent: "#f4c92f", s1: ["アニキの拳", 222, "battle"], d1: "頼れる拳で敵1体を近距離から打ち倒す。", s2: ["アニキの睨み", 0, "dark"], d2: "兄貴分の睨みで敵全体のこうげきを1段階低下させる。", ab: ["アニキの威圧", "自分が場にいる間、敵全体の与えるダメージが0.9倍になる。夏休みの思い出：HPが80%以上の間、与えるダメージが15%上がる。"] });
+  return extraFixedCard(name, { epithet: "頼れる兄貴分", classId: "hero", elementId: "brave", subElementId: "wind", hp: 258, atk: 37, spd: 33, form: "humanoid", species: "bnaniki", skin: "#f2c79b", hair: "#23232e", primary: "#d92b3a", secondary: "#ffffff", accent: "#f4c92f", s1: ["アニキの拳", 222, "brave"], d1: "頼れる拳で敵1体を近距離から打ち倒す。", s2: ["アニキの睨み", 0, "dark"], d2: "兄貴分の睨みで敵全体のこうげきを1段階低下させる。", ab: ["アニキの威圧", "自分が場にいる間、敵全体の与えるダメージが0.9倍になる。夏休みの思い出：HPが80%以上の間、与えるダメージが15%上がる。"] });
 }
 export const BNTAKESHI_NAMES = ["タケシ（ぼくのなつやすみ）", "ぼくのなつやすみのタケシ", "たけし（ぼくのなつやすみ）", "Takeshi (Boku no Natsuyasumi)"];
 export function bntakeshiCard(name: string): GeneratedCard {

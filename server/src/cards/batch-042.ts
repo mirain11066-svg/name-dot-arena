@@ -56,11 +56,11 @@ export function p4aiCard(name: string): GeneratedCard {
 }
 export const P4DAISUKE_NAMES = ["長瀬大輔", "ながせだいすけ", "ナガセダイスケ", "長瀬大輔（ペルソナ4）", "ペルソナ4の長瀬大輔"];
 export function p4daisukeCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "サッカー部のエース", classId: "hero", elementId: "wind", subElementId: "battle", hp: 254, atk: 35, spd: 39, form: "humanoid", species: "p4daisuke", skin: "#f2c79b", hair: "#c89a62", primary: "#23232e", secondary: "#3ecf5a", accent: "#ffffff", s1: ["長瀬のシュート", 220, "wind"], d1: "鋭いシュートで敵1体を遠距離から打つ。", s2: ["サッカー部の号令", 0, "battle"], d2: "サッカー部の号令で味方全体のこうげきを1段階アップさせる。", ab: ["長瀬大輔の先手", "常に先手で攻撃する。"] });
+  return extraFixedCard(name, { epithet: "サッカー部のエース", classId: "hero", elementId: "wind", subElementId: "brave", hp: 254, atk: 35, spd: 39, form: "humanoid", species: "p4daisuke", skin: "#f2c79b", hair: "#c89a62", primary: "#23232e", secondary: "#3ecf5a", accent: "#ffffff", s1: ["長瀬のシュート", 220, "wind"], d1: "鋭いシュートで敵1体を遠距離から打つ。", s2: ["サッカー部の号令", 0, "brave"], d2: "サッカー部の号令で味方全体のこうげきを1段階アップさせる。", ab: ["長瀬大輔の先手", "常に先手で攻撃する。"] });
 }
 export const P4KOU_NAMES = ["一条康", "いちじょうこう", "イチジョウコウ", "一条康（ペルソナ4）", "ペルソナ4の一条康"];
 export function p4kouCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "バスケ部の主将", classId: "hero", elementId: "battle", subElementId: "light", hp: 252, atk: 34, spd: 34, form: "humanoid", species: "p4kou", skin: "#ffe0d0", hair: "#26355e", primary: "#23232e", secondary: "#f47a2a", accent: "#ffffff", s1: ["一条のダンクシュート", 216, "battle"], d1: "豪快なダンクで敵1体を近距離から打つ。", s2: ["バスケ部の手当て", 166, "light"], d2: "部活仕込みの手当てで味方1体のHPを回復する。", ab: ["一条康の絆", "味方全員が場にいる間、自分の与えるダメージが1.2倍になる。"] });
+  return extraFixedCard(name, { epithet: "バスケ部の主将", classId: "hero", elementId: "brave", subElementId: "light", hp: 252, atk: 34, spd: 34, form: "humanoid", species: "p4kou", skin: "#ffe0d0", hair: "#26355e", primary: "#23232e", secondary: "#f47a2a", accent: "#ffffff", s1: ["一条のダンクシュート", 216, "brave"], d1: "豪快なダンクで敵1体を近距離から打つ。", s2: ["バスケ部の手当て", 166, "light"], d2: "部活仕込みの手当てで味方1体のHPを回復する。", ab: ["一条康の絆", "味方全員が場にいる間、自分の与えるダメージが1.2倍になる。"] });
 }
 export const P4AYANE_NAMES = ["松永綾音", "まつながあやね", "マツナガアヤネ", "松永綾音（ペルソナ4）", "ペルソナ4の松永綾音"];
 export function p4ayaneCard(name: string): GeneratedCard {
@@ -96,7 +96,7 @@ export function p4izanamiCard(name: string): GeneratedCard {
 }
 export const IGGIHUN_NAMES = ["ソン・ギフン", "ソンギフン", "そん・ぎふん", "そんぎふん", "ソン・ギフン（イカゲーム）", "イカゲームのソン・ギフン", "ギフン", "ぎふん"];
 export function iggihunCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "456番の男", classId: "hero", elementId: "battle", subElementId: "normal", hp: 258, atk: 36, spd: 33, form: "humanoid", species: "iggihun", skin: "#f2c79b", hair: "#23232e", primary: "#0f766e", secondary: "#ffffff", accent: "#d92b3a", s1: ["ギフンのビー玉勝負", 0, "normal"], d1: "ビー玉勝負の駆け引きで味方全体のこうげきを1段階アップさせる。", s2: ["456番の意地", 222, "battle"], d2: "456番の意地で敵1体を近距離から打つ。", ab: ["ソン・ギフンの根性", "HPが0になるダメージを受けても、1回だけHP1で耐える。"] });
+  return extraFixedCard(name, { epithet: "456番の男", classId: "hero", elementId: "brave", subElementId: "normal", hp: 258, atk: 36, spd: 33, form: "humanoid", species: "iggihun", skin: "#f2c79b", hair: "#23232e", primary: "#0f766e", secondary: "#ffffff", accent: "#d92b3a", s1: ["ギフンのビー玉勝負", 0, "normal"], d1: "ビー玉勝負の駆け引きで味方全体のこうげきを1段階アップさせる。", s2: ["456番の意地", 222, "brave"], d2: "456番の意地で敵1体を近距離から打つ。", ab: ["ソン・ギフンの根性", "HPが0になるダメージを受けても、1回だけHP1で耐える。"] });
 }
 export const BATCH42_CARDS: [string[], (name: string) => GeneratedCard][] = [
   [P3MAIKO_NAMES, p3maikoCard], [P3BUNKICHI_NAMES, p3bunkichiCard],

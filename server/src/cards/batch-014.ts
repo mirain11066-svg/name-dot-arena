@@ -24,7 +24,7 @@ export function sgUkkiBlueCard(name: string): GeneratedCard {
 }
 export const SGUKKIRED_NAMES = ["ウッキーレッド", "うっきーれっど", "ウッキーレッド（サルゲッチュ）", "Ukki Red"];
 export function sgUkkiRedCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "熱血の赤のサル", classId: "monster", elementId: "flame", subElementId: "battle", hp: 540, atk: 39, spd: 36, form: "beast", species: "sgukkired", skin: "#8a5a34", hair: "#d92b3a", primary: "#d92b3a", secondary: "#f4c92f", accent: "#f28c28", s1: ["レッドの炎パンチ", 250, "flame"], d1: "炎のパンチで敵1体を近距離から殴る。25%の確率で相手をやけど状態にする。使用後は1ターン休む。", s2: ["レッドの雄叫び", 160, "battle"], d2: "雄叫びで敵全体を近距離から震え上がらせる。25%の確率で相手を恐怖状態にする。", ab: ["熱血リーダー", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "熱血の赤のサル", classId: "monster", elementId: "flame", subElementId: "brave", hp: 540, atk: 39, spd: 36, form: "beast", species: "sgukkired", skin: "#8a5a34", hair: "#d92b3a", primary: "#d92b3a", secondary: "#f4c92f", accent: "#f28c28", s1: ["レッドの炎パンチ", 250, "flame"], d1: "炎のパンチで敵1体を近距離から殴る。25%の確率で相手をやけど状態にする。使用後は1ターン休む。", s2: ["レッドの雄叫び", 160, "brave"], d2: "雄叫びで敵全体を近距離から震え上がらせる。25%の確率で相手を恐怖状態にする。", ab: ["熱血リーダー", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
 }
 export const SGUKKIWHITE_NAMES = ["ウッキーホワイト", "うっきーほわいと", "ウッキーホワイト（サルゲッチュ）", "Ukki White"];
 export function sgUkkiWhiteCard(name: string): GeneratedCard {
@@ -40,15 +40,15 @@ export function sgUkkiGreenCard(name: string): GeneratedCard {
 }
 export const SGUKKIORANGE_NAMES = ["ウッキーオレンジ", "うっきーおれんじ", "ウッキーオレンジ（サルゲッチュ）", "Ukki Orange"];
 export function sgUkkiOrangeCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "元気な橙のサル", classId: "monster", elementId: "battle", subElementId: "flame", hp: 510, atk: 35, spd: 41, form: "beast", species: "sgukkiorange", skin: "#8a5a34", hair: "#f28c28", primary: "#f28c28", secondary: "#ffffff", accent: "#f4c92f", s1: ["オレンジの回転アタック", 235, "battle"], d1: "回転アタックで敵1体に近距離から突っ込む。25%の確率で相手をすくみ状態にする。", s2: ["オレンジの夕焼け弾", 160, "flame"], d2: "夕焼け色の弾で敵全体を遠距離から焼く。20%の確率で相手をやけど状態にする。", ab: ["元気いっぱい", "HPが半分以下になったとき、1回だけ味方全体のすばやさが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "元気な橙のサル", classId: "monster", elementId: "brave", subElementId: "flame", hp: 510, atk: 35, spd: 41, form: "beast", species: "sgukkiorange", skin: "#8a5a34", hair: "#f28c28", primary: "#f28c28", secondary: "#ffffff", accent: "#f4c92f", s1: ["オレンジの回転アタック", 235, "brave"], d1: "回転アタックで敵1体に近距離から突っ込む。25%の確率で相手をすくみ状態にする。", s2: ["オレンジの夕焼け弾", 160, "flame"], d2: "夕焼け色の弾で敵全体を遠距離から焼く。20%の確率で相手をやけど状態にする。", ab: ["元気いっぱい", "HPが半分以下になったとき、1回だけ味方全体のすばやさが1段階アップする。"] });
 }
 export const SGUKKIKING_NAMES = ["ウッキーキング", "うっきーきんぐ", "ウッキーキング（サルゲッチュ）", "Ukki King"];
 export function sgUkkiKingCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "サルの王", classId: "monster", elementId: "battle", subElementId: "earth", hp: 575, atk: 40, spd: 26, form: "beast", species: "sgukkiking", skin: "#8a5a34", hair: "#f4c92f", primary: "#d92b3a", secondary: "#f4c92f", accent: "#5e2a8a", s1: ["キングの王冠プレス", 260, "battle"], d1: "巨大な体で敵1体を近距離から押し潰す。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["キングの号令", 0, "earth"], d2: "王の号令で味方全体のこうげきを1段階アップさせる。", ab: ["サルの王の威厳", "攻撃を受けたとき、25%の確率で攻撃した相手を恐怖状態にする。"] });
+  return extraFixedCard(name, { epithet: "サルの王", classId: "monster", elementId: "brave", subElementId: "earth", hp: 575, atk: 40, spd: 26, form: "beast", species: "sgukkiking", skin: "#8a5a34", hair: "#f4c92f", primary: "#d92b3a", secondary: "#f4c92f", accent: "#5e2a8a", s1: ["キングの王冠プレス", 260, "brave"], d1: "巨大な体で敵1体を近距離から押し潰す。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["キングの号令", 0, "earth"], d2: "王の号令で味方全体のこうげきを1段階アップさせる。", ab: ["サルの王の威厳", "攻撃を受けたとき、25%の確率で攻撃した相手を恐怖状態にする。"] });
 }
 export const SMTHERO_NAMES = ["ザ・ヒーロー", "ざ・ひーろー", "ザヒーロー", "真・女神転生の主人公", "Hero (Shin Megami Tensei)"];
 export function smtHeroCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "悪魔召喚士", classId: "hero", elementId: "brave", subElementId: "metal", hp: 535, atk: 37, spd: 38, form: "humanoid", species: "smthero", skin: "#ffe0d0", hair: "#23232e", primary: "#3a3f52", secondary: "#c8ccd8", accent: "#2e7fd9", s1: ["ヒーローの剣", 245, "battle"], d1: "剣で敵1体を近距離から斬る。25%の確率で相手をすくみ状態にする。", s2: ["悪魔召喚プログラム", 165, "dark"], d2: "召喚した悪魔の力で敵全体を遠距離から震え上がらせる。25%の確率で相手を恐怖状態にする。", ab: ["召喚士の素質", "攻撃が命中したとき、20%の確率で自分のこうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "悪魔召喚士", classId: "hero", elementId: "brave", subElementId: "metal", hp: 535, atk: 37, spd: 38, form: "humanoid", species: "smthero", skin: "#ffe0d0", hair: "#23232e", primary: "#3a3f52", secondary: "#c8ccd8", accent: "#2e7fd9", s1: ["ヒーローの剣", 245, "brave"], d1: "剣で敵1体を近距離から斬る。25%の確率で相手をすくみ状態にする。", s2: ["悪魔召喚プログラム", 165, "dark"], d2: "召喚した悪魔の力で敵全体を遠距離から震え上がらせる。25%の確率で相手を恐怖状態にする。", ab: ["召喚士の素質", "攻撃が命中したとき、20%の確率で自分のこうげきが1段階アップする。"] });
 }
 export const SMTLAWHERO_NAMES = ["ロウヒーロー", "ろうひーろー", "ロウ・ヒーロー", "Law Hero"];
 export function smtLawHeroCard(name: string): GeneratedCard {
@@ -56,11 +56,11 @@ export function smtLawHeroCard(name: string): GeneratedCard {
 }
 export const SMTCHAOSHERO_NAMES = ["カオスヒーロー", "かおすひーろー", "カオス・ヒーロー", "Chaos Hero"];
 export function smtChaosHeroCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "自由に殉じる者", classId: "hero", elementId: "dark", subElementId: "battle", hp: 530, atk: 38, spd: 37, form: "humanoid", species: "smtchaoshero", skin: "#ffe0d0", hair: "#23232e", primary: "#23232e", secondary: "#5e2a8a", accent: "#d92b3a", s1: ["カオスの魔剣", 255, "dark"], d1: "魔剣で敵1体を近距離から斬り裂く。25%の確率で相手を呪い状態にする。使用後は1ターン休む。", s2: ["カオスの咆哮", 165, "dark"], d2: "自由への咆哮で敵全体を遠距離から震え上がらせる。25%の確率で相手を恐怖状態にする。", ab: ["自由への渇望", "攻撃を受けたとき、20%の確率で攻撃した相手を恐怖状態にする。"] });
+  return extraFixedCard(name, { epithet: "自由に殉じる者", classId: "hero", elementId: "dark", subElementId: "brave", hp: 530, atk: 38, spd: 37, form: "humanoid", species: "smtchaoshero", skin: "#ffe0d0", hair: "#23232e", primary: "#23232e", secondary: "#5e2a8a", accent: "#d92b3a", s1: ["カオスの魔剣", 255, "dark"], d1: "魔剣で敵1体を近距離から斬り裂く。25%の確率で相手を呪い状態にする。使用後は1ターン休む。", s2: ["カオスの咆哮", 165, "dark"], d2: "自由への咆哮で敵全体を遠距離から震え上がらせる。25%の確率で相手を恐怖状態にする。", ab: ["自由への渇望", "攻撃を受けたとき、20%の確率で攻撃した相手を恐怖状態にする。"] });
 }
 export const SMTALEPH_NAMES = ["アレフ", "あれふ", "アレフ（真・女神転生）", "Aleph"];
 export function smtAlephCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "真の救世主", classId: "hero", elementId: "brave", subElementId: "psycho", hp: 545, atk: 38, spd: 40, form: "humanoid", species: "smtaleph", skin: "#ffe0d0", hair: "#3a2a5e", primary: "#23232e", secondary: "#5e2a8a", accent: "#f4c92f", s1: ["アレフの剣", 250, "battle"], d1: "剣で敵1体を近距離から斬る。30%の確率で相手をすくみ状態にする。", s2: ["ヒノカグツチの炎", 170, "flame"], d2: "ヒノカグツチの炎で敵全体を遠距離から焼き尽くす。25%の確率で相手をやけど状態にする。", ab: ["救世主の宿命", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "真の救世主", classId: "hero", elementId: "brave", subElementId: "psycho", hp: 545, atk: 38, spd: 40, form: "humanoid", species: "smtaleph", skin: "#ffe0d0", hair: "#3a2a5e", primary: "#23232e", secondary: "#5e2a8a", accent: "#f4c92f", s1: ["アレフの剣", 250, "brave"], d1: "剣で敵1体を近距離から斬る。30%の確率で相手をすくみ状態にする。", s2: ["ヒノカグツチの炎", 170, "flame"], d2: "ヒノカグツチの炎で敵全体を遠距離から焼き尽くす。25%の確率で相手をやけど状態にする。", ab: ["救世主の宿命", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
 }
 export const SMTHIROKO_NAMES = ["ヒロコ", "ひろこ", "ヒロコ（真・女神転生）", "Hiroko"];
 export function smtHirokoCard(name: string): GeneratedCard {

@@ -11,19 +11,19 @@ import type { GeneratedCard } from "../card-core";
 // collisions.ts候補選択に登録（裸名・ふりがなで候補表示）。
 export const KOKSAGAWA_NAMES = ["佐川直也", "さがわなおや", "サガワナオヤ", "佐川"];
 export function kokSagawaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "三橋と伊藤の舎弟", classId: "hero", elementId: "battle", subElementId: "faker", hp: 240, atk: 33, spd: 38, form: "humanoid", species: "koksagawa", skin: "#f2c79b", hair: "#23232e", primary: "#23232e", secondary: "#23232e", accent: "#f4c92f", s1: ["舎弟の突撃", 245, "battle"], d1: "舎弟の突撃で敵1体を近距離から打つ。25%の確率で相手を混乱状態にする。", s2: ["舎弟の声援", 0, "faker"], d2: "舎弟の声援で味方全体のこうげきを1段階アップさせる。", ab: ["舎弟の絆", "味方全員が健在な間、自分の与えるダメージが1.2倍になる。"] });
+  return extraFixedCard(name, { epithet: "三橋と伊藤の舎弟", classId: "hero", elementId: "brave", subElementId: "faker", hp: 240, atk: 33, spd: 38, form: "humanoid", species: "koksagawa", skin: "#f2c79b", hair: "#23232e", primary: "#23232e", secondary: "#23232e", accent: "#f4c92f", s1: ["舎弟の突撃", 245, "brave"], d1: "舎弟の突撃で敵1体を近距離から打つ。25%の確率で相手を混乱状態にする。", s2: ["舎弟の声援", 0, "faker"], d2: "舎弟の声援で味方全体のこうげきを1段階アップさせる。", ab: ["舎弟の絆", "味方全員が健在な間、自分の与えるダメージが1.2倍になる。"] });
 }
 export const KOKTOMOMI_NAMES = ["川崎朋美", "かわさきともみ", "カワサキトモミ"];
 export function kokTomomiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "成蘭の蹴り姫", classId: "hero", elementId: "battle", subElementId: "wind", hp: 245, atk: 35, spd: 44, form: "humanoid", species: "koktomomi", skin: "#ffe0d0", hair: "#23232e", primary: "#5d6d7e", secondary: "#ffffff", accent: "#d92b3a", s1: ["朋美の飛び蹴り", 250, "wind"], d1: "飛び蹴りで敵1体を近距離から打つ。25%の確率で相手を混乱状態にする。", s2: ["朋美の威圧", 160, "battle"], d2: "スケバンの威圧で敵全体を遠距離から怯えさせる。20%の確率で相手を恐怖状態にする。", ab: ["朋美の身捌き", "25%の確率で攻撃を回避する。"] });
+  return extraFixedCard(name, { epithet: "成蘭の蹴り姫", classId: "hero", elementId: "brave", subElementId: "wind", hp: 245, atk: 35, spd: 44, form: "humanoid", species: "koktomomi", skin: "#ffe0d0", hair: "#23232e", primary: "#5d6d7e", secondary: "#ffffff", accent: "#d92b3a", s1: ["朋美の飛び蹴り", 250, "wind"], d1: "飛び蹴りで敵1体を近距離から打つ。25%の確率で相手を混乱状態にする。", s2: ["朋美の威圧", 160, "brave"], d2: "スケバンの威圧で敵全体を遠距離から怯えさせる。20%の確率で相手を恐怖状態にする。", ab: ["朋美の身捌き", "25%の確率で攻撃を回避する。"] });
 }
 export const KOKAKEMI_NAMES = ["川崎明美", "かわさきあけみ", "カワサキアケミ"];
 export function kokAkemiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "京子を慕うスケバン", classId: "hero", elementId: "lovely", subElementId: "battle", hp: 250, atk: 34, spd: 39, form: "humanoid", species: "kokakemi", skin: "#ffe0d0", hair: "#23232e", primary: "#26355e", secondary: "#f4c92f", accent: "#f49ac1", s1: ["明美のツッコミ", 235, "battle"], d1: "鋭いツッコミで敵1体を近距離から打つ。25%の確率で相手を恐怖状態にする。", s2: ["明美の声援", 165, "lovely"], d2: "明美の声援で味方全体のHPを回復する。", ab: ["明美の応援", "自分が場にいる間、味方全体の与えるダメージが1.15倍になる。"] });
+  return extraFixedCard(name, { epithet: "京子を慕うスケバン", classId: "hero", elementId: "lovely", subElementId: "brave", hp: 250, atk: 34, spd: 39, form: "humanoid", species: "kokakemi", skin: "#ffe0d0", hair: "#23232e", primary: "#26355e", secondary: "#f4c92f", accent: "#f49ac1", s1: ["明美のツッコミ", 235, "brave"], d1: "鋭いツッコミで敵1体を近距離から打つ。25%の確率で相手を恐怖状態にする。", s2: ["明美の声援", 165, "lovely"], d2: "明美の声援で味方全体のHPを回復する。", ab: ["明美の応援", "自分が場にいる間、味方全体の与えるダメージが1.15倍になる。"] });
 }
 export const KOKRYOKO_NAMES = ["森川涼子", "もりかわりょうこ", "モリカワリョウコ", "涼子（今日から俺は）"];
 export function kokRyokoCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "剣道有段の女番長", classId: "swordsman", elementId: "battle", subElementId: "brave", hp: 275, atk: 38, spd: 40, form: "humanoid", species: "kokryoko", skin: "#ffe0d0", hair: "#6d4c41", primary: "#a9744f", secondary: "#26355e", accent: "#d92b3a", s1: ["涼子の竹刀", 265, "battle"], d1: "竹刀の一撃で敵1体を近距離から打つ。25%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["涼子の面打ち", 175, "brave"], d2: "面打ちの連撃で敵全体を近距離から薙ぐ。20%の確率で相手を混乱状態にする。", ab: ["いとこを守る心", "攻撃を受けて生き残ったとき、自分のこうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "剣道有段の女番長", classId: "swordsman", elementId: "brave", subElementId: "brave", hp: 275, atk: 38, spd: 40, form: "humanoid", species: "kokryoko", skin: "#ffe0d0", hair: "#6d4c41", primary: "#a9744f", secondary: "#26355e", accent: "#d92b3a", s1: ["涼子の竹刀", 265, "brave"], d1: "竹刀の一撃で敵1体を近距離から打つ。25%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["涼子の面打ち", 175, "brave"], d2: "面打ちの連撃で敵全体を近距離から薙ぐ。20%の確率で相手を混乱状態にする。", ab: ["いとこを守る心", "攻撃を受けて生き残ったとき、自分のこうげきが1段階アップする。"] });
 }
 export const KOKSATORU_NAMES = ["森川悟", "もりかわさとる", "モリカワサトル"];
 export function kokSatoruCard(name: string): GeneratedCard {
@@ -35,15 +35,15 @@ export function kokYanagiCard(name: string): GeneratedCard {
 }
 export const KOKOTAKE_NAMES = ["大嶽重弘", "おおたけしげひろ", "オオタケシゲヒロ"];
 export function kokOtakeCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "鋼のボディの巨漢", classId: "knight", elementId: "battle", subElementId: "earth", hp: 310, atk: 40, spd: 28, form: "humanoid", species: "kokotake", skin: "#f2c79b", hair: "#23232e", primary: "#1a6d5a", secondary: "#23232e", accent: "#f4c92f", s1: ["大嶽の鉄拳", 270, "battle"], d1: "巨漢の鉄拳で敵1体を近距離から殴り倒す。25%の確率で相手を混乱状態にする。使用後は1ターン休む。", s2: ["大嶽の地響き", 175, "earth"], d2: "地響きの踏みつけで敵全体を近距離から震わせる。20%の確率で相手を恐怖状態にする。", ab: ["鋼の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。"] });
+  return extraFixedCard(name, { epithet: "鋼のボディの巨漢", classId: "knight", elementId: "brave", subElementId: "earth", hp: 310, atk: 40, spd: 28, form: "humanoid", species: "kokotake", skin: "#f2c79b", hair: "#23232e", primary: "#1a6d5a", secondary: "#23232e", accent: "#f4c92f", s1: ["大嶽の鉄拳", 270, "brave"], d1: "巨漢の鉄拳で敵1体を近距離から殴り倒す。25%の確率で相手を混乱状態にする。使用後は1ターン休む。", s2: ["大嶽の地響き", 175, "earth"], d2: "地響きの踏みつけで敵全体を近距離から震わせる。20%の確率で相手を恐怖状態にする。", ab: ["鋼の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const KOKKOYAMA_NAMES = ["小山太郎", "こやまたろう", "コヤマタロウ"];
 export function kokKoyamaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "紅羽の巨漢", classId: "knight", elementId: "battle", subElementId: "normal", hp: 305, atk: 38, spd: 26, form: "humanoid", species: "kokkoyama", skin: "#f2c79b", hair: "#f2d06b", primary: "#23232e", secondary: "#23232e", accent: "#d92b3a", s1: ["小山の圧殺", 260, "battle"], d1: "巨体の圧殺で敵1体を近距離から押し潰す。25%の確率で相手を麻痺状態にする。", s2: ["小山の雄叫び", 170, "normal"], d2: "雄叫びで敵全体を遠距離から震わせる。20%の確率で相手を恐怖状態にする。", ab: ["小山の怒り", "攻撃を受けて生き残ったとき、自分のこうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "紅羽の巨漢", classId: "knight", elementId: "brave", subElementId: "normal", hp: 305, atk: 38, spd: 26, form: "humanoid", species: "kokkoyama", skin: "#f2c79b", hair: "#f2d06b", primary: "#23232e", secondary: "#23232e", accent: "#d92b3a", s1: ["小山の圧殺", 260, "brave"], d1: "巨体の圧殺で敵1体を近距離から押し潰す。25%の確率で相手を麻痺状態にする。", s2: ["小山の雄叫び", 170, "normal"], d2: "雄叫びで敵全体を遠距離から震わせる。20%の確率で相手を恐怖状態にする。", ab: ["小山の怒り", "攻撃を受けて生き残ったとき、自分のこうげきが1段階アップする。"] });
 }
 export const KOKTANAKA_NAMES = ["田中良", "たなかりょう", "タナカリョウ"];
 export function kokTanakaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "赤坂道場の門下生", classId: "hero", elementId: "brave", subElementId: "battle", hp: 245, atk: 34, spd: 36, form: "humanoid", species: "koktanaka", skin: "#ffe0d0", hair: "#23232e", primary: "#ffffff", secondary: "#26355e", accent: "#7ac74f", s1: ["田中の合気投げ", 240, "battle"], d1: "合気道の投げで敵1体を近距離から投げ飛ばす。25%の確率で相手を麻痺状態にする。", s2: ["田中の正義の声援", 0, "brave"], d2: "正義の声援で味方全体のこうげきを1段階アップさせる。", ab: ["田中の絆", "味方全員が健在な間、自分の与えるダメージが1.2倍になる。"] });
+  return extraFixedCard(name, { epithet: "赤坂道場の門下生", classId: "hero", elementId: "brave", subElementId: "brave", hp: 245, atk: 34, spd: 36, form: "humanoid", species: "koktanaka", skin: "#ffe0d0", hair: "#23232e", primary: "#ffffff", secondary: "#26355e", accent: "#7ac74f", s1: ["田中の合気投げ", 240, "brave"], d1: "合気道の投げで敵1体を近距離から投げ飛ばす。25%の確率で相手を麻痺状態にする。", s2: ["田中の正義の声援", 0, "brave"], d2: "正義の声援で味方全体のこうげきを1段階アップさせる。", ab: ["田中の絆", "味方全員が健在な間、自分の与えるダメージが1.2倍になる。"] });
 }
 export const KOKMUKUNOKI_NAMES = ["椋木先生", "むくのきせんせい", "ムクノキセンセイ", "椋木"];
 export function kokMukunokiCard(name: string): GeneratedCard {

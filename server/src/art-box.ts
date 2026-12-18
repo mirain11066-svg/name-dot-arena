@@ -53,7 +53,7 @@ export interface ArtBoxEntry {
 export const ART_BOX: ArtBoxEntry[] = [
   // ---- バッチ1 (2026-12-16): 属性19種を一巡＋スライム ----
   {
-    id: "box001", motif: "炎の竜騎士少女", element: "flame", subElements: ["dragon", "battle"],
+    id: "box001", motif: "炎の竜騎士少女", element: "flame", subElements: ["dragon", "brave"],
     forms: ["humanoid"], gender: "female", colors: ["red", "black", "gold"],
     keywords: ["炎", "焔", "火", "竜騎士", "ドラゴン", "槍", "溶岩", "マグマ", "紅"],
     tags: ["人間", "竜人", "騎士", "槍", "火山", "溶岩", "ツインテール", "角", "翼"],
@@ -95,7 +95,7 @@ export const ART_BOX: ArtBoxEntry[] = [
     tags: ["吸血鬼", "貴族", "マント", "城", "満月", "コウモリ", "銀髪"],
   },
   {
-    id: "box008", motif: "天使の聖騎士", element: "light", subElements: ["brave", "battle"],
+    id: "box008", motif: "天使の聖騎士", element: "light", subElements: ["brave"],
     forms: ["humanoid", "bird"], gender: "male", colors: ["white", "gold", "blue"],
     keywords: ["天使", "聖", "騎士", "光", "天", "翼", "神聖", "エンジェル"],
     tags: ["天使", "騎士", "大剣", "雲海", "大聖堂", "輪", "金髪"],
@@ -107,7 +107,7 @@ export const ART_BOX: ArtBoxEntry[] = [
     tags: ["人間", "占い師", "水晶玉", "宇宙", "三日月", "ローブ"],
   },
   {
-    id: "box010", motif: "鋼鉄ロボット少女", element: "metal", subElements: ["thunder", "battle"],
+    id: "box010", motif: "鋼鉄ロボット少女", element: "metal", subElements: ["thunder", "brave"],
     forms: ["robot", "humanoid"], gender: "female", colors: ["silver", "teal", "white"],
     keywords: ["ロボット", "アンドロイド", "鋼", "鉄", "機械", "メカ", "サイバー", "砲"],
     tags: ["ロボット", "少女", "キャノン砲", "未来都市", "ネオン", "アンテナ"],
@@ -125,13 +125,13 @@ export const ART_BOX: ArtBoxEntry[] = [
     tags: ["幽霊", "少女", "洋館", "ランタン", "人魂", "ドレス", "長髪"],
   },
   {
-    id: "box013", motif: "ブレイブ少年勇者", element: "brave", subElements: ["battle", "light", "normal"],
+    id: "box013", motif: "ブレイブ少年勇者", element: "brave", subElements: ["brave", "light", "normal"],
     forms: ["humanoid"], gender: "male", colors: ["blue", "orange", "brown"],
     keywords: ["勇者", "少年", "冒険", "剣", "盾", "旅", "朝日", "王国"],
     tags: ["人間", "勇者", "剣", "盾", "丘", "城", "スカーフ"],
   },
   {
-    id: "box014", motif: "バトル虎獣人格闘家", element: "battle", subElements: ["brave", "normal"],
+    id: "box014", motif: "バトル虎獣人格闘家", element: "brave", subElements: ["brave", "normal"],
     forms: ["beast", "cat", "humanoid"], gender: "male", colors: ["orange", "black", "red"],
     keywords: ["虎", "トラ", "格闘", "拳", "獣人", "闘技場", "武道", "筋肉"],
     tags: ["獣人", "虎", "格闘家", "闘技場", "拳", "道着"],
@@ -198,6 +198,7 @@ function normElement(id: string | null | undefined): string {
     case "fire": return "flame";
     case "holy": return "light";
     case "forest": return "leaf";
+    case "battle": return "brave"; // バトル→ブレイブ統一
     default: return id ?? "";
   }
 }

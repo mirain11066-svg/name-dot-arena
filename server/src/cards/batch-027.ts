@@ -18,7 +18,7 @@ export function stsLagavulinCard(name: string): GeneratedCard {
 }
 export const STSGREMLINNOB_NAMES = ["グレムリンの貴族", "ぐれむりんのきぞく", "グレムリン貴族", "Gremlin Nob"];
 export function stsGremlinNobCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "激怒する貴族", classId: "monster", elementId: "battle", subElementId: "dark", hp: 285, atk: 40, spd: 34, form: "humanoid", species: "stsgremlinnob", skin: "#d92b3a", hair: "#f4c92f", primary: "#d92b3a", secondary: "#6d4c41", accent: "#f4c92f", s1: ["頭蓋骨砕き", 265, "battle"], d1: "骨の棍棒で敵1体を近距離から叩き潰す。25%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["怒号の突進", 175, "dark"], d2: "怒号とともに敵全体へ近距離から突進する。20%の確率で相手を混乱状態にする。", ab: ["激怒", "攻撃を受けて生き残ったとき、自分のこうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "激怒する貴族", classId: "monster", elementId: "brave", subElementId: "dark", hp: 285, atk: 40, spd: 34, form: "humanoid", species: "stsgremlinnob", skin: "#d92b3a", hair: "#f4c92f", primary: "#d92b3a", secondary: "#6d4c41", accent: "#f4c92f", s1: ["頭蓋骨砕き", 265, "brave"], d1: "骨の棍棒で敵1体を近距離から叩き潰す。25%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["怒号の突進", 175, "dark"], d2: "怒号とともに敵全体へ近距離から突進する。20%の確率で相手を混乱状態にする。", ab: ["激怒", "攻撃を受けて生き残ったとき、自分のこうげきが1段階アップする。"] });
 }
 export const STSGREMLINWIZARD_NAMES = ["グレムリンの魔術師", "ぐれむりんのまじゅつし", "グレムリン魔術師", "Gremlin Wizard"];
 export function stsGremlinWizardCard(name: string): GeneratedCard {
@@ -30,7 +30,7 @@ export function stsGremlinMinionCard(name: string): GeneratedCard {
 }
 export const STSGREMLINMAD_NAMES = ["グレムリンの暴漢", "ぐれむりんのぼうかん", "グレムリン暴漢", "Mad Gremlin"];
 export function stsGremlinMadCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "怒れる暴漢", classId: "monster", elementId: "battle", subElementId: "creepy", hp: 260, atk: 38, spd: 36, form: "humanoid", species: "stsgremlinmad", skin: "#e07b2a", hair: "#d92b3a", primary: "#8a4a2a", secondary: "#23232e", accent: "#f4c92f", s1: ["暴漢の棍棒", 250, "battle"], d1: "棍棒を振り回し敵1体を近距離から殴る。25%の確率で相手を混乱状態にする。", s2: ["暴れ回る", 170, "creepy"], d2: "暴れ回って敵全体を近距離から薙ぎ払う。20%の確率で相手を恐怖状態にする。", ab: ["暴漢の根性", "HPが0になるダメージを受けても、1回だけHP1で耐える。"] });
+  return extraFixedCard(name, { epithet: "怒れる暴漢", classId: "monster", elementId: "brave", subElementId: "creepy", hp: 260, atk: 38, spd: 36, form: "humanoid", species: "stsgremlinmad", skin: "#e07b2a", hair: "#d92b3a", primary: "#8a4a2a", secondary: "#23232e", accent: "#f4c92f", s1: ["暴漢の棍棒", 250, "brave"], d1: "棍棒を振り回し敵1体を近距離から殴る。25%の確率で相手を混乱状態にする。", s2: ["暴れ回る", 170, "creepy"], d2: "暴れ回って敵全体を近距離から薙ぎ払う。20%の確率で相手を恐怖状態にする。", ab: ["暴漢の根性", "HPが0になるダメージを受けても、1回だけHP1で耐える。"] });
 }
 export const STSSLIMEBOSS_NAMES = ["スライムボス", "すらいむぼす", "Slime Boss"];
 export function stsSlimeBossCard(name: string): GeneratedCard {
@@ -50,11 +50,11 @@ export function stsBronzeCard(name: string): GeneratedCard {
 }
 export const STSCHAMP_NAMES = ["チャンプ", "ちゃんぷ", "The Champ"];
 export function stsChampCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "尖塔の王者", classId: "knight", elementId: "battle", subElementId: "metal", hp: 300, atk: 40, spd: 33, form: "humanoid", species: "stschamp", skin: "#5d6d7e", hair: "#26355e", primary: "#26355e", secondary: "#5d6d7e", accent: "#f4c92f", s1: ["処刑の一撃", 270, "battle"], d1: "大剣の処刑の一撃で敵1体を近距離から斬る。25%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["挑発の演説", 0, "faker"], d2: "王者の挑発の演説で味方全体のこうげきを1段階アップさせる。", ab: ["王者の威圧", "自分が場にいる間、敵全体の与えるダメージが10%減る。"] });
+  return extraFixedCard(name, { epithet: "尖塔の王者", classId: "knight", elementId: "brave", subElementId: "metal", hp: 300, atk: 40, spd: 33, form: "humanoid", species: "stschamp", skin: "#5d6d7e", hair: "#26355e", primary: "#26355e", secondary: "#5d6d7e", accent: "#f4c92f", s1: ["処刑の一撃", 270, "brave"], d1: "大剣の処刑の一撃で敵1体を近距離から斬る。25%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["挑発の演説", 0, "faker"], d2: "王者の挑発の演説で味方全体のこうげきを1段階アップさせる。", ab: ["王者の威圧", "自分が場にいる間、敵全体の与えるダメージが10%減る。"] });
 }
 export const MVSPIDERMAN_NAMES = ["スパイダーマン", "すぱいだーまん", "Spider-Man", "Spiderman"];
 export function mvSpidermanCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "親愛なる隣人", classId: "hero", elementId: "battle", subElementId: "wind", hp: 255, atk: 36, spd: 48, form: "humanoid", species: "mvspiderman", skin: "#ffe0d0", hair: "#6d4c41", primary: "#d92b3a", secondary: "#2a4d9b", accent: "#ffffff", s1: ["ウェブストライク", 245, "battle"], d1: "糸で引き寄せ敵1体を近距離から殴る。25%の確率で相手を麻痺状態にする。", s2: ["ウェブシューター", 165, "wind"], d2: "蜘蛛の糸を敵全体へ遠距離から浴びせる。20%の確率で相手を混乱状態にする。", ab: ["スパイダーセンス", "25%の確率で攻撃を回避する。"] });
+  return extraFixedCard(name, { epithet: "親愛なる隣人", classId: "hero", elementId: "brave", subElementId: "wind", hp: 255, atk: 36, spd: 48, form: "humanoid", species: "mvspiderman", skin: "#ffe0d0", hair: "#6d4c41", primary: "#d92b3a", secondary: "#2a4d9b", accent: "#ffffff", s1: ["ウェブストライク", 245, "brave"], d1: "糸で引き寄せ敵1体を近距離から殴る。25%の確率で相手を麻痺状態にする。", s2: ["ウェブシューター", 165, "wind"], d2: "蜘蛛の糸を敵全体へ遠距離から浴びせる。20%の確率で相手を混乱状態にする。", ab: ["スパイダーセンス", "25%の確率で攻撃を回避する。"] });
 }
 export const MVIRONMAN_NAMES = ["アイアンマン", "あいあんまん", "Iron Man", "Ironman"];
 export function mvIronmanCard(name: string): GeneratedCard {
@@ -66,11 +66,11 @@ export function mvCaptainAmericaCard(name: string): GeneratedCard {
 }
 export const MVHULK_NAMES = ["ハルク", "はるく", "Hulk", "The Hulk"];
 export function mvHulkCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "怒れる緑の巨人", classId: "monster", elementId: "battle", subElementId: "earth", hp: 320, atk: 40, spd: 30, form: "humanoid", species: "mvhulk", skin: "#5cc94a", hair: "#23232e", primary: "#5cc94a", secondary: "#5e2a8a", accent: "#7ac74f", s1: ["ハルクスマッシュ", 270, "battle"], d1: "巨大な拳で敵1体を近距離から叩き潰す。25%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["地面砕き", 180, "earth"], d2: "地面を砕く衝撃で敵全体を近距離から震わせる。20%の確率で相手を麻痺状態にする。", ab: ["怒りの巨躯", "攻撃を受けて生き残ったとき、自分のこうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "怒れる緑の巨人", classId: "monster", elementId: "brave", subElementId: "earth", hp: 320, atk: 40, spd: 30, form: "humanoid", species: "mvhulk", skin: "#5cc94a", hair: "#23232e", primary: "#5cc94a", secondary: "#5e2a8a", accent: "#7ac74f", s1: ["ハルクスマッシュ", 270, "brave"], d1: "巨大な拳で敵1体を近距離から叩き潰す。25%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["地面砕き", 180, "earth"], d2: "地面を砕く衝撃で敵全体を近距離から震わせる。20%の確率で相手を麻痺状態にする。", ab: ["怒りの巨躯", "攻撃を受けて生き残ったとき、自分のこうげきが1段階アップする。"] });
 }
 export const MVBLACKWIDOW_NAMES = ["ブラック・ウィドウ", "ぶらっく・うぃどう", "ブラックウィドウ", "Black Widow"];
 export function mvBlackWidowCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "黒い未亡人", classId: "assassin", elementId: "dark", subElementId: "battle", hp: 245, atk: 36, spd: 46, form: "humanoid", species: "mvblackwidow", skin: "#ffe0d0", hair: "#d92b3a", primary: "#23232e", secondary: "#23232e", accent: "#d92b3a", s1: ["ウィドウズバイト", 245, "thunder"], d1: "手首の電撃で敵1体を近距離から打つ。25%の確率で相手を麻痺状態にする。", s2: ["応急手当", 180, "lovely"], d2: "味方1体のHPを回復する。", ab: ["黒い未亡人の急所", "クリティカル率が30%に上がる。"] });
+  return extraFixedCard(name, { epithet: "黒い未亡人", classId: "assassin", elementId: "dark", subElementId: "brave", hp: 245, atk: 36, spd: 46, form: "humanoid", species: "mvblackwidow", skin: "#ffe0d0", hair: "#d92b3a", primary: "#23232e", secondary: "#23232e", accent: "#d92b3a", s1: ["ウィドウズバイト", 245, "thunder"], d1: "手首の電撃で敵1体を近距離から打つ。25%の確率で相手を麻痺状態にする。", s2: ["応急手当", 180, "lovely"], d2: "味方1体のHPを回復する。", ab: ["黒い未亡人の急所", "クリティカル率が30%に上がる。"] });
 }
 export const MVHAWKEYE_NAMES = ["ホークアイ（MARVEL）", "ほーくあい（MARVEL）", "マーベルのホークアイ", "Hawkeye (Marvel)"];
 export function mvHawkeyeCard(name: string): GeneratedCard {
@@ -82,11 +82,11 @@ export function mvStrangeCard(name: string): GeneratedCard {
 }
 export const MVBLACKPANTHER_NAMES = ["ブラックパンサー", "ぶらっくぱんさー", "ブラック・パンサー", "Black Panther"];
 export function mvBlackPantherCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ワカンダの王", classId: "hero", elementId: "dark", subElementId: "battle", hp: 275, atk: 39, spd: 45, form: "humanoid", species: "mvblackpanther", skin: "#8a5a3a", hair: "#23232e", primary: "#23232e", secondary: "#23232e", accent: "#c0c8d4", s1: ["ヴィブラニウムクロー", 260, "metal"], d1: "爪で敵1体を近距離から切り裂く。25%の確率で相手を恐怖状態にする。", s2: ["ワカンダの咆哮", 0, "brave"], d2: "王の咆哮で味方全体のこうげきを1段階アップさせる。", ab: ["ヴィブラニウムスーツ", "ぼうぎょが上がって受けるダメージが20%減る。"] });
+  return extraFixedCard(name, { epithet: "ワカンダの王", classId: "hero", elementId: "dark", subElementId: "brave", hp: 275, atk: 39, spd: 45, form: "humanoid", species: "mvblackpanther", skin: "#8a5a3a", hair: "#23232e", primary: "#23232e", secondary: "#23232e", accent: "#c0c8d4", s1: ["ヴィブラニウムクロー", 260, "metal"], d1: "爪で敵1体を近距離から切り裂く。25%の確率で相手を恐怖状態にする。", s2: ["ワカンダの咆哮", 0, "brave"], d2: "王の咆哮で味方全体のこうげきを1段階アップさせる。", ab: ["ヴィブラニウムスーツ", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const MVANTMAN_NAMES = ["アントマン", "あんとまん", "Ant-Man", "Antman"];
 export function mvAntmanCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "縮むヒーロー", classId: "hero", elementId: "creepy", subElementId: "battle", hp: 240, atk: 34, spd: 44, form: "humanoid", species: "mvantman", skin: "#ffe0d0", hair: "#6d4c41", primary: "#d92b3a", secondary: "#23232e", accent: "#c0c8d4", s1: ["縮小パンチ", 240, "battle"], d1: "縮んで加速した拳で敵1体を近距離から殴る。25%の確率で相手を混乱状態にする。", s2: ["蟻の大群", 165, "creepy"], d2: "蟻の大群で敵全体を遠距離から襲う。20%の確率で相手を麻痺状態にする。", ab: ["蟻の絆", "味方全員が健在な間、自分の与えるダメージが1.2倍になる。"] });
+  return extraFixedCard(name, { epithet: "縮むヒーロー", classId: "hero", elementId: "creepy", subElementId: "brave", hp: 240, atk: 34, spd: 44, form: "humanoid", species: "mvantman", skin: "#ffe0d0", hair: "#6d4c41", primary: "#d92b3a", secondary: "#23232e", accent: "#c0c8d4", s1: ["縮小パンチ", 240, "brave"], d1: "縮んで加速した拳で敵1体を近距離から殴る。25%の確率で相手を混乱状態にする。", s2: ["蟻の大群", 165, "creepy"], d2: "蟻の大群で敵全体を遠距離から襲う。20%の確率で相手を麻痺状態にする。", ab: ["蟻の絆", "味方全員が健在な間、自分の与えるダメージが1.2倍になる。"] });
 }
 export const MVWASP_NAMES = ["ワスプ", "わすぷ", "Wasp", "The Wasp"];
 export function mvWaspCard(name: string): GeneratedCard {

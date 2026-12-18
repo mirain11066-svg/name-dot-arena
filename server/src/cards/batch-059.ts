@@ -16,7 +16,7 @@ import type { GeneratedCard } from "../card-core";
 // でどちらもHP半分以下で与ダメージ+12%。
 export const SPTATARIME_NAMES = ["アタリメ司令", "あたりめしれい", "アタリメシレイ", "アタリメ司令（スプラトゥーン）", "スプラトゥーンのアタリメ司令", "Cap'n Cuttlefish"];
 export function sptatarimeCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "カラストンビ部隊の司令", classId: "hero", elementId: "brave", subElementId: "water", hp: 262, atk: 36, spd: 30, form: "humanoid", species: "sptatarime", skin: "#ffe0d0", hair: "#ffffff", primary: "#3a5a3a", secondary: "#5d4037", accent: "#f4c92f", s1: ["アタリメの司令杖", 232, "battle"], d1: "司令杖で敵1体を近距離から打つ。", s2: ["アタリメの号令", 0, "light"], d2: "号令で味方全体のこうげきを1段階アップさせる。", ab: ["アタリメの応援", "自分が場にいる間、味方全体の与えるダメージが1.15倍になる。インクの勢い：HPが半分以下の間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "カラストンビ部隊の司令", classId: "hero", elementId: "brave", subElementId: "water", hp: 262, atk: 36, spd: 30, form: "humanoid", species: "sptatarime", skin: "#ffe0d0", hair: "#ffffff", primary: "#3a5a3a", secondary: "#5d4037", accent: "#f4c92f", s1: ["アタリメの司令杖", 232, "brave"], d1: "司令杖で敵1体を近距離から打つ。", s2: ["アタリメの号令", 0, "light"], d2: "号令で味方全体のこうげきを1段階アップさせる。", ab: ["アタリメの応援", "自分が場にいる間、味方全体の与えるダメージが1.15倍になる。インクの勢い：HPが半分以下の間、与えるダメージが12%上がる。"] });
 }
 export const SPTTAKOWASA_NAMES = ["タコワサ将軍", "たこわさしょうぐん", "タコワサショウグン", "タコワサ将軍（スプラトゥーン）", "スプラトゥーンのタコワサ将軍", "Octavio"];
 export function spttakowasaCard(name: string): GeneratedCard {
@@ -28,7 +28,7 @@ export function sptdjtakowasaCard(name: string): GeneratedCard {
 }
 export const SPTKUMA_NAMES = ["クマサン", "くまさん", "クマサン（スプラトゥーン）", "スプラトゥーンのクマサン", "Mr. Grizz"];
 export function sptkumaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "クマサン商会の社長", classId: "monster", elementId: "earth", subElementId: "dark", hp: 276, atk: 40, spd: 24, form: "beast", species: "sptkuma", skin: "#8a5a3a", hair: "#f49ac1", primary: "#8a5a3a", secondary: "#5d4037", accent: "#f07f2e", s1: ["クマサンの爪薙ぎ", 248, "earth"], d1: "巨大な爪で敵1体を近距離から薙ぎ払う。使用後は1ターン休む。", s2: ["クマサンの咆哮", 0, "battle"], d2: "咆哮で敵全体のこうげきを1段階低下させる。", ab: ["クマサンの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。インクの勢い：HPが半分以下の間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "クマサン商会の社長", classId: "monster", elementId: "earth", subElementId: "dark", hp: 276, atk: 40, spd: 24, form: "beast", species: "sptkuma", skin: "#8a5a3a", hair: "#f49ac1", primary: "#8a5a3a", secondary: "#5d4037", accent: "#f07f2e", s1: ["クマサンの爪薙ぎ", 248, "earth"], d1: "巨大な爪で敵1体を近距離から薙ぎ払う。使用後は1ターン休む。", s2: ["クマサンの咆哮", 0, "brave"], d2: "咆哮で敵全体のこうげきを1段階低下させる。", ab: ["クマサンの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。インクの勢い：HPが半分以下の間、与えるダメージが12%上がる。"] });
 }
 export const SPTDOWNY_NAMES = ["ダウニー", "だうにー", "ダウニー（スプラトゥーン）", "スプラトゥーンのダウニー", "Murch"];
 export function sptdownyCard(name: string): GeneratedCard {

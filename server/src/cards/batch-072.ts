@@ -45,7 +45,7 @@ export function twekanonCard(name: string): GeneratedCard {
 }
 export const TWESUSUKICHI_NAMES = ["ススキチ", "すすきち", "ススキチ（すばらしきこのせかい）", "すばらしきこのせかいのススキチ", "すばせかのススキチ", "Susukichi"];
 export function twesusukichiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "リバーシの巨漢", classId: "hero", elementId: "battle", subElementId: "earth", hp: 276, atk: 40, spd: 30, form: "humanoid", species: "twesusukichi", skin: "#ffe0d0", hair: "#23232e", primary: "#23232e", secondary: "#ffffff", accent: "#2a9d5a", s1: ["ススキチのリバーシ拳", 252, "battle"], d1: "巨大な拳で敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["ススキチの盤面嵐", 188, "earth"], d2: "盤面の嵐で敵全体を遠距離から包む。20%の確率で相手を混乱状態にする。", ab: ["ススキチの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。渋谷の共鳴：自分以外のすばらしきこのせかいの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "リバーシの巨漢", classId: "hero", elementId: "brave", subElementId: "earth", hp: 276, atk: 40, spd: 30, form: "humanoid", species: "twesusukichi", skin: "#ffe0d0", hair: "#23232e", primary: "#23232e", secondary: "#ffffff", accent: "#2a9d5a", s1: ["ススキチのリバーシ拳", 252, "brave"], d1: "巨大な拳で敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["ススキチの盤面嵐", 188, "earth"], d2: "盤面の嵐で敵全体を遠距離から包む。20%の確率で相手を混乱状態にする。", ab: ["ススキチの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。渋谷の共鳴：自分以外のすばらしきこのせかいの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const TWETSUGUMI_NAMES = ["ツグミ", "つぐみ", "松苗ツグミ", "まつなえつぐみ", "ツグミ（すばらしきこのせかい）", "すばらしきこのせかいのツグミ", "すばせかのツグミ", "Tsugumi Matsunae"];
 export function twetsugumiCard(name: string): GeneratedCard {

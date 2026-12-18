@@ -27,19 +27,19 @@ export function nrDollCard(name: string): GeneratedCard {
 }
 export const NRDIMOS_NAMES = ["ディミス", "でぃみす", "ディミス（ニーアリィンカーネーション）", "Dimos"];
 export function nrDimosCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "包帯の銃手", classId: "assassin", elementId: "battle", subElementId: "dark", hp: 535, atk: 38, spd: 37, form: "humanoid", species: "nrdimos", skin: "#ffe8dc", hair: "#3a3f52", primary: "#5a4a3a", secondary: "#23232e", accent: "#2e7d32", s1: ["ディミスの銃撃", 250, "metal"], d1: "銃撃で敵1体を遠距離から撃つ。25%の確率で相手をすくみ状態にする。", s2: ["包帯の煙幕", 160, "dark"], d2: "煙幕で敵全体を遠距離から幻惑する。25%の確率で相手を幻状態にする。", ab: ["亡霊の銃手", "攻撃が命中したとき、20%の確率で自分のこうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "包帯の銃手", classId: "assassin", elementId: "brave", subElementId: "dark", hp: 535, atk: 38, spd: 37, form: "humanoid", species: "nrdimos", skin: "#ffe8dc", hair: "#3a3f52", primary: "#5a4a3a", secondary: "#23232e", accent: "#2e7d32", s1: ["ディミスの銃撃", 250, "metal"], d1: "銃撃で敵1体を遠距離から撃つ。25%の確率で相手をすくみ状態にする。", s2: ["包帯の煙幕", 160, "dark"], d2: "煙幕で敵全体を遠距離から幻惑する。25%の確率で相手を幻状態にする。", ab: ["亡霊の銃手", "攻撃が命中したとき、20%の確率で自分のこうげきが1段階アップする。"] });
 }
 export const NRAKEHA_NAMES = ["アケハ", "あけは", "アケハ（ニーアリィンカーネーション）", "Akeha"];
 export function nrAkehaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "静かな怒り、咲き誇る花", classId: "assassin", elementId: "battle", subElementId: "dark", hp: 555, atk: 40, spd: 44, form: "humanoid", species: "nrakeha", skin: "#ffe8dc", hair: "#8a8a95", primary: "#ffffff", secondary: "#23232e", accent: "#d92b3a", s1: ["アケハの居合", 265, "battle"], d1: "居合で敵1体を近距離から斬り裂く。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["咲き誇る花", 175, "lovely"], d2: "花の舞で敵全体に近距離から斬り込む。25%の確率で相手を興奮状態にする。", ab: ["暗殺者の当主", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "静かな怒り、咲き誇る花", classId: "assassin", elementId: "brave", subElementId: "dark", hp: 555, atk: 40, spd: 44, form: "humanoid", species: "nrakeha", skin: "#ffe8dc", hair: "#8a8a95", primary: "#ffffff", secondary: "#23232e", accent: "#d92b3a", s1: ["アケハの居合", 265, "brave"], d1: "居合で敵1体を近距離から斬り裂く。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["咲き誇る花", 175, "lovely"], d2: "花の舞で敵全体に近距離から斬り込む。25%の確率で相手を興奮状態にする。", ab: ["暗殺者の当主", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
 }
 export const NRARGO_NAMES = ["アルゴー", "あるごー", "アルゴー（ニーアリィンカーネーション）", "Argo"];
 export function nrArgoCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "冒険者", classId: "hero", elementId: "battle", subElementId: "earth", hp: 575, atk: 40, spd: 28, form: "humanoid", species: "nrargo", skin: "#f2c79b", hair: "#5a3a22", primary: "#7a5a3a", secondary: "#3a3f52", accent: "#f28c28", s1: ["アルゴーの大斧", 270, "battle"], d1: "大斧で敵1体を近距離から叩き割る。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["大地割り", 170, "earth"], d2: "大地割りで敵全体を近距離から震わせる。20%の確率で相手を麻痺状態にする。", ab: ["冒険者の意地", "攻撃を受けたとき、25%の確率で攻撃した相手を恐怖状態にする。"] });
+  return extraFixedCard(name, { epithet: "冒険者", classId: "hero", elementId: "brave", subElementId: "earth", hp: 575, atk: 40, spd: 28, form: "humanoid", species: "nrargo", skin: "#f2c79b", hair: "#5a3a22", primary: "#7a5a3a", secondary: "#3a3f52", accent: "#f28c28", s1: ["アルゴーの大斧", 270, "brave"], d1: "大斧で敵1体を近距離から叩き割る。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["大地割り", 170, "earth"], d2: "大地割りで敵全体を近距離から震わせる。20%の確率で相手を麻痺状態にする。", ab: ["冒険者の意地", "攻撃を受けたとき、25%の確率で攻撃した相手を恐怖状態にする。"] });
 }
 export const NRLARS_NAMES = ["ラルス", "らるす", "ラルス（ニーアリィンカーネーション）", "Lars"];
 export function nrLarsCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "王子", classId: "hero", elementId: "brave", subElementId: "battle", hp: 515, atk: 36, spd: 38, form: "humanoid", species: "nrlars", skin: "#ffe8dc", hair: "#e8e8e8", primary: "#23232e", secondary: "#f4c92f", accent: "#d92b3a", s1: ["ラルスの剣", 240, "battle"], d1: "剣で敵1体を近距離から斬る。25%の確率で相手のすばやさが1段階低下する。", s2: ["王子の号令", 0, "brave"], d2: "号令で味方全体のこうげきを1段階アップさせる。", ab: ["王子の覚悟", "HPが半分以下になったとき、1回だけ味方全体のこうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "王子", classId: "hero", elementId: "brave", subElementId: "brave", hp: 515, atk: 36, spd: 38, form: "humanoid", species: "nrlars", skin: "#ffe8dc", hair: "#e8e8e8", primary: "#23232e", secondary: "#f4c92f", accent: "#d92b3a", s1: ["ラルスの剣", 240, "brave"], d1: "剣で敵1体を近距離から斬る。25%の確率で相手のすばやさが1段階低下する。", s2: ["王子の号令", 0, "brave"], d2: "号令で味方全体のこうげきを1段階アップさせる。", ab: ["王子の覚悟", "HPが半分以下になったとき、1回だけ味方全体のこうげきが1段階アップする。"] });
 }
 export const NRGRIFF_NAMES = ["グリフ", "ぐりふ", "グリフ（ニーアリィンカーネーション）", "Griff"];
 export function nrGriffCard(name: string): GeneratedCard {
@@ -71,7 +71,7 @@ export function nrRionCard(name: string): GeneratedCard {
 }
 export const NR063Y_NAMES = ["063y", "063Y", "ぜろろくさんわい", "ゼロロクサンワイ", "063y（ニーアリィンカーネーション）"];
 export function nr063yCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "囚人", classId: "monster", elementId: "metal", subElementId: "battle", hp: 560, atk: 39, spd: 30, form: "robot", species: "nr063y", skin: "#8a5a3a", hair: "#8a5a3a", primary: "#ffffff", secondary: "#c8ccd8", accent: "#f4c92f", s1: ["063yの大剣", 265, "metal"], d1: "大剣で敵1体を近距離から叩き割る。25%の確率で相手を麻痺状態にする。使用後は1ターン休む。", s2: ["囚人の咆哮", 170, "battle"], d2: "咆哮で敵全体を近距離から震え上がらせる。25%の確率で相手を恐怖状態にする。", ab: ["不屈の囚人", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "囚人", classId: "monster", elementId: "metal", subElementId: "brave", hp: 560, atk: 39, spd: 30, form: "robot", species: "nr063y", skin: "#8a5a3a", hair: "#8a5a3a", primary: "#ffffff", secondary: "#c8ccd8", accent: "#f4c92f", s1: ["063yの大剣", 265, "metal"], d1: "大剣で敵1体を近距離から叩き割る。25%の確率で相手を麻痺状態にする。使用後は1ターン休む。", s2: ["囚人の咆哮", 170, "brave"], d2: "咆哮で敵全体を近距離から震え上がらせる。25%の確率で相手を恐怖状態にする。", ab: ["不屈の囚人", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
 }
 export const NR10H_NAMES = ["10H", "10h", "てんえいち", "テンエイチ", "ヨルハ十号H型", "よるはじゅうごうえいちがた", "10H（ニーアリィンカーネーション）"];
 export function nr10HCard(name: string): GeneratedCard {
@@ -83,19 +83,19 @@ export function nrMarieCard(name: string): GeneratedCard {
 }
 export const BKBAKI_NAMES = ["範馬刃牙", "はんまばき", "ハンマバキ", "刃牙", "ばき", "バキ", "Baki Hanma"];
 export function bkBakiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "地上最強を目指す少年", classId: "hero", elementId: "battle", subElementId: "brave", hp: 565, atk: 40, spd: 45, form: "humanoid", species: "bkbaki", skin: "#f2c79b", hair: "#7a2a1a", primary: "#d92b3a", secondary: "#ffffff", accent: "#23232e", s1: ["刃牙の正拳", 260, "battle"], d1: "正拳で敵1体を近距離から殴り飛ばす。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["鬼の血", 175, "dark"], d2: "鬼の血の圧で敵全体を近距離から震え上がらせる。25%の確率で相手を恐怖状態にする。", ab: ["範馬の血", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "地上最強を目指す少年", classId: "hero", elementId: "brave", subElementId: "brave", hp: 565, atk: 40, spd: 45, form: "humanoid", species: "bkbaki", skin: "#f2c79b", hair: "#7a2a1a", primary: "#d92b3a", secondary: "#ffffff", accent: "#23232e", s1: ["刃牙の正拳", 260, "brave"], d1: "正拳で敵1体を近距離から殴り飛ばす。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["鬼の血", 175, "dark"], d2: "鬼の血の圧で敵全体を近距離から震え上がらせる。25%の確率で相手を恐怖状態にする。", ab: ["範馬の血", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
 }
 export const BKYUJIRO_NAMES = ["範馬勇次郎", "はんまゆうじろう", "ハンマユウジロウ", "勇次郎", "ゆうじろう", "Yujiro Hanma"];
 export function bkYujiroCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "地上最強の生物", classId: "monster", elementId: "battle", subElementId: "horror", hp: 590, atk: 40, spd: 38, form: "humanoid", species: "bkyujiro", skin: "#f2c79b", hair: "#8a1a1a", primary: "#23232e", secondary: "#3a3f52", accent: "#d92b3a", s1: ["勇次郎の拳", 280, "battle"], d1: "拳で敵1体を近距離から殴り潰す。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["鬼の背中", 185, "horror"], d2: "鬼の背中の圧で敵全体を近距離から震え上がらせる。30%の確率で相手を恐怖状態にする。", ab: ["地上最強", "攻撃を受けたとき、25%の確率で攻撃した相手を恐怖状態にする。"] });
+  return extraFixedCard(name, { epithet: "地上最強の生物", classId: "monster", elementId: "brave", subElementId: "horror", hp: 590, atk: 40, spd: 38, form: "humanoid", species: "bkyujiro", skin: "#f2c79b", hair: "#8a1a1a", primary: "#23232e", secondary: "#3a3f52", accent: "#d92b3a", s1: ["勇次郎の拳", 280, "brave"], d1: "拳で敵1体を近距離から殴り潰す。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["鬼の背中", 185, "horror"], d2: "鬼の背中の圧で敵全体を近距離から震え上がらせる。30%の確率で相手を恐怖状態にする。", ab: ["地上最強", "攻撃を受けたとき、25%の確率で攻撃した相手を恐怖状態にする。"] });
 }
 export const BKJACK_NAMES = ["範馬ジャック", "はんまじゃっく", "ハンマジャック", "ジャック・ハンマ", "Jack Hanma"];
 export function bkJackCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "噛道", classId: "hero", elementId: "battle", subElementId: "dark", hp: 560, atk: 39, spd: 34, form: "humanoid", species: "bkjack", skin: "#ffe8dc", hair: "#f6c945", primary: "#23232e", secondary: "#3a3f52", accent: "#f4c92f", s1: ["ジャックの噛みつき", 255, "battle"], d1: "噛みつきで敵1体を近距離から食いちぎる。25%の確率で相手を毒状態にする。", s2: ["マキシマム", 170, "battle"], d2: "マキシマムの連撃で敵全体に近距離から殴り込む。25%の確率で相手をすくみ状態にする。", ab: ["骨延長", "攻撃が命中したとき、20%の確率で自分のこうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "噛道", classId: "hero", elementId: "brave", subElementId: "dark", hp: 560, atk: 39, spd: 34, form: "humanoid", species: "bkjack", skin: "#ffe8dc", hair: "#f6c945", primary: "#23232e", secondary: "#3a3f52", accent: "#f4c92f", s1: ["ジャックの噛みつき", 255, "brave"], d1: "噛みつきで敵1体を近距離から食いちぎる。25%の確率で相手を毒状態にする。", s2: ["マキシマム", 170, "brave"], d2: "マキシマムの連撃で敵全体に近距離から殴り込む。25%の確率で相手をすくみ状態にする。", ab: ["骨延長", "攻撃が命中したとき、20%の確率で自分のこうげきが1段階アップする。"] });
 }
 export const BKYUICHIRO_NAMES = ["範馬勇一郎", "はんまゆういちろう", "ハンマユウイチロウ", "勇一郎", "ゆういちろう", "Yuichiro Hanma"];
 export function bkYuichiroCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "範馬の始祖", classId: "hero", elementId: "battle", subElementId: "earth", hp: 580, atk: 40, spd: 32, form: "humanoid", species: "bkyuichiro", skin: "#f2c79b", hair: "#23232e", primary: "#2e4a2e", secondary: "#3a3f52", accent: "#f28c28", s1: ["勇一郎の拳", 270, "battle"], d1: "拳で敵1体を近距離から殴り飛ばす。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["範馬の威圧", 175, "horror"], d2: "威圧で敵全体を遠距離から震え上がらせる。25%の確率で相手を恐怖状態にする。", ab: ["範馬の始祖", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "範馬の始祖", classId: "hero", elementId: "brave", subElementId: "earth", hp: 580, atk: 40, spd: 32, form: "humanoid", species: "bkyuichiro", skin: "#f2c79b", hair: "#23232e", primary: "#2e4a2e", secondary: "#3a3f52", accent: "#f28c28", s1: ["勇一郎の拳", 270, "brave"], d1: "拳で敵1体を近距離から殴り飛ばす。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["範馬の威圧", 175, "horror"], d2: "威圧で敵全体を遠距離から震え上がらせる。25%の確率で相手を恐怖状態にする。", ab: ["範馬の始祖", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
 }
 export const BATCH19_CARDS: [string[], (name: string) => GeneratedCard][] = [
   [NRBLACKGIRL_NAMES, nrBlackGirlCard], [NRDOLL_NAMES, nrDollCard],

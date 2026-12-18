@@ -26,7 +26,7 @@ export function nckasajizoCard(name: string): GeneratedCard {
 }
 export const NCMOMOTARO_NAMES = ["ももたろう", "桃太郎", "モモタロウ", "ももたろう（にゃんこ大戦争）", "桃太郎（にゃんこ大戦争）"];
 export function ncmomotaroCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "日本一を目指す桃尻猫", classId: "hero", elementId: "brave", subElementId: "battle", hp: 258, atk: 37, spd: 34, form: "cat", species: "ncmomotaro", skin: "#ffffff", hair: "#8a8a96", primary: "#26355e", secondary: "#ffffff", accent: "#d92b3a", s1: ["桃尻の日本一斬り", 226, "battle"], d1: "刀を振るって敵1体を近距離から斬る。25%の確率で相手を凍結状態にする。", s2: ["きびだんごの号令", 0, "brave"], d2: "きびだんごを分け合って味方全体のこうげきを1段階アップさせる。", ab: ["ももたろうの絆", "味方全員が場にいる間、自分の与えるダメージが1.2倍になる。"] });
+  return extraFixedCard(name, { epithet: "日本一を目指す桃尻猫", classId: "hero", elementId: "brave", subElementId: "brave", hp: 258, atk: 37, spd: 34, form: "cat", species: "ncmomotaro", skin: "#ffffff", hair: "#8a8a96", primary: "#26355e", secondary: "#ffffff", accent: "#d92b3a", s1: ["桃尻の日本一斬り", 226, "brave"], d1: "刀を振るって敵1体を近距離から斬る。25%の確率で相手を凍結状態にする。", s2: ["きびだんごの号令", 0, "brave"], d2: "きびだんごを分け合って味方全体のこうげきを1段階アップさせる。", ab: ["ももたろうの絆", "味方全員が場にいる間、自分の与えるダメージが1.2倍になる。"] });
 }
 export const NCURASHIMA_NAMES = ["浦島太郎", "うらしまたろう", "ウラシマタロウ", "うらしま", "浦島太郎（にゃんこ大戦争）"];
 export function ncurashimaCard(name: string): GeneratedCard {
@@ -54,7 +54,7 @@ export function njkaedeCard(name: string): GeneratedCard {
 }
 export const NJTOYA_NAMES = ["剣持刀也", "けんもちとうや", "ケンモチトウヤ", "剣持刀也（にじさんじ）"];
 export function njtoyaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "制服の剣士", classId: "swordsman", elementId: "battle", subElementId: "dark", hp: 256, atk: 37, spd: 35, form: "humanoid", species: "njtoya", skin: "#ffe0d0", hair: "#3a2a5e", primary: "#26355e", secondary: "#d92b3a", accent: "#3ecf5a", s1: ["刀也の居合斬り", 224, "battle"], d1: "居合の斬撃で敵1体を近距離から斬る。", s2: ["制服の毒舌", 164, "dark"], d2: "鋭い毒舌で敵全体を遠距離から刺す。20%の確率で相手を混乱状態にする。", ab: ["剣持刀也の急所", "クリティカル率が30%になる。"] });
+  return extraFixedCard(name, { epithet: "制服の剣士", classId: "swordsman", elementId: "brave", subElementId: "dark", hp: 256, atk: 37, spd: 35, form: "humanoid", species: "njtoya", skin: "#ffe0d0", hair: "#3a2a5e", primary: "#26355e", secondary: "#d92b3a", accent: "#3ecf5a", s1: ["刀也の居合斬り", 224, "brave"], d1: "居合の斬撃で敵1体を近距離から斬る。", s2: ["制服の毒舌", 164, "dark"], d2: "鋭い毒舌で敵全体を遠距離から刺す。20%の確率で相手を混乱状態にする。", ab: ["剣持刀也の急所", "クリティカル率が30%になる。"] });
 }
 export const NJGAKU_NAMES = ["伏見ガク", "ふしみがく", "フシミガク", "伏見ガク（にじさんじ）"];
 export function njgakuCard(name: string): GeneratedCard {

@@ -32,7 +32,7 @@ export function gdmcgillisCard(name: string): GeneratedCard {
 }
 export const GDSEKAI_NAMES = ["カミキ・セカイ", "かみき・せかい", "カミキセカイ", "かみきせかい", "セカイ", "せかい", "カミキ・セカイ（ガンダム）", "ガンダムのカミキ・セカイ", "ビルドファイターズトライのカミキ・セカイ", "Sekai Kamiki"];
 export function gdsekaiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "次元覇王流拳法の使い手", classId: "hero", elementId: "battle", subElementId: "flame", hp: 260, atk: 38, spd: 43, form: "humanoid", species: "gdsekai", skin: "#f2c79b", hair: "#d92b3a", primary: "#ffffff", secondary: "#d92b3a", accent: "#f07f2e", s1: ["セカイの次元覇王流聖拳突き", 244, "battle"], d1: "次元覇王流聖拳突きで敵1体を近距離から突く。使用後は1ターン休む。", s2: ["セカイの鳳凰覇王拳", 186, "flame"], d2: "鳳凰覇王拳の炎で敵全体を遠距離から焼く。20%の確率で相手をやけど状態にする。", ab: ["セカイの身捌き", "25%の確率で攻撃を回避する。ニュータイプの閃き：HPが半分以下の間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "次元覇王流拳法の使い手", classId: "hero", elementId: "brave", subElementId: "flame", hp: 260, atk: 38, spd: 43, form: "humanoid", species: "gdsekai", skin: "#f2c79b", hair: "#d92b3a", primary: "#ffffff", secondary: "#d92b3a", accent: "#f07f2e", s1: ["セカイの次元覇王流聖拳突き", 244, "brave"], d1: "次元覇王流聖拳突きで敵1体を近距離から突く。使用後は1ターン休む。", s2: ["セカイの鳳凰覇王拳", 186, "flame"], d2: "鳳凰覇王拳の炎で敵全体を遠距離から焼く。20%の確率で相手をやけど状態にする。", ab: ["セカイの身捌き", "25%の確率で攻撃を回避する。ニュータイプの閃き：HPが半分以下の間、与えるダメージが12%上がる。"] });
 }
 export const SAALICE_NAMES = ["アリス（シノアリス）", "ありす（しのありす）", "シノアリスのアリス", "SINoALICEのアリス", "Alice (SINoALICE)"];
 export function saaliceCard(name: string): GeneratedCard {
@@ -72,7 +72,7 @@ export function sagretelCard(name: string): GeneratedCard {
 }
 export const SAPIGS_NAMES = ["三匹の子豚", "さんびきのこぶた", "三匹の子豚（シノアリス）", "シノアリスの三匹の子豚", "SINoALICEの三匹の子豚", "Three Little Pigs (SINoALICE)"];
 export function sapigsCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "暴食の三姉妹", classId: "hero", elementId: "lovely", subElementId: "earth", hp: 272, atk: 38, spd: 30, form: "humanoid", species: "sapigs", skin: "#ffd7ec", hair: "#f49ac1", primary: "#d92b3a", secondary: "#2a7ad0", accent: "#3ecf5a", s1: ["子豚の暴食バイト", 240, "battle"], d1: "暴食の噛みつきで敵1体を近距離から噛み砕く。使用後は1ターン休む。", s2: ["子豚のケーキ投げ", 176, "lovely"], d2: "ケーキを投げて敵全体を遠距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["三匹の子豚の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。ライブラリの衝動：HPが半分以下の間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "暴食の三姉妹", classId: "hero", elementId: "lovely", subElementId: "earth", hp: 272, atk: 38, spd: 30, form: "humanoid", species: "sapigs", skin: "#ffd7ec", hair: "#f49ac1", primary: "#d92b3a", secondary: "#2a7ad0", accent: "#3ecf5a", s1: ["子豚の暴食バイト", 240, "brave"], d1: "暴食の噛みつきで敵1体を近距離から噛み砕く。使用後は1ターン休む。", s2: ["子豚のケーキ投げ", 176, "lovely"], d2: "ケーキを投げて敵全体を遠距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["三匹の子豚の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。ライブラリの衝動：HPが半分以下の間、与えるダメージが12%上がる。"] });
 }
 export const SADOROTHY_NAMES = ["ドロシー（シノアリス）", "どろしー（しのありす）", "シノアリスのドロシー", "SINoALICEのドロシー", "Dorothy (SINoALICE)"];
 export function sadorothyCard(name: string): GeneratedCard {
@@ -80,7 +80,7 @@ export function sadorothyCard(name: string): GeneratedCard {
 }
 export const SANUTCRACKER_NAMES = ["くるみ割り人形", "くるみわりにんぎょう", "くるみ割り人形（シノアリス）", "シノアリスのくるみ割り人形", "SINoALICEのくるみ割り人形", "Nutcracker (SINoALICE)"];
 export function sanutcrackerCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "老害の翁", classId: "knight", elementId: "earth", subElementId: "battle", hp: 270, atk: 39, spd: 24, form: "humanoid", species: "sanutcracker", skin: "#c98a5a", hair: "#ffffff", primary: "#d92b3a", secondary: "#f4c92f", accent: "#23232e", s1: ["くるみ割り人形の噛み潰し", 246, "battle"], d1: "大きな顎で敵1体の頭を近距離からクルミの如く噛み潰す。使用後は1ターン休む。20%の確率で相手を恐怖状態にする。", s2: ["くるみ割り人形の説教", 0, "normal"], d2: "これだから最近の若者は、の説教で敵全体のこうげきを1段階低下させる。", ab: ["くるみ割り人形の威圧", "自分が場にいる間、敵全体の与えるダメージが0.9倍になる。ライブラリの衝動：HPが半分以下の間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "老害の翁", classId: "knight", elementId: "earth", subElementId: "brave", hp: 270, atk: 39, spd: 24, form: "humanoid", species: "sanutcracker", skin: "#c98a5a", hair: "#ffffff", primary: "#d92b3a", secondary: "#f4c92f", accent: "#23232e", s1: ["くるみ割り人形の噛み潰し", 246, "brave"], d1: "大きな顎で敵1体の頭を近距離からクルミの如く噛み潰す。使用後は1ターン休む。20%の確率で相手を恐怖状態にする。", s2: ["くるみ割り人形の説教", 0, "normal"], d2: "これだから最近の若者は、の説教で敵全体のこうげきを1段階低下させる。", ab: ["くるみ割り人形の威圧", "自分が場にいる間、敵全体の与えるダメージが0.9倍になる。ライブラリの衝動：HPが半分以下の間、与えるダメージが12%上がる。"] });
 }
 export const SARAPUNZEL_NAMES = ["ラプンツェル（シノアリス）", "らぷんつぇる（しのありす）", "シノアリスのラプンツェル", "SINoALICEのラプンツェル", "Rapunzel (SINoALICE)"];
 export function sarapunzelCard(name: string): GeneratedCard {

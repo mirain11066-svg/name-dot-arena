@@ -1671,12 +1671,13 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   if (species === "leopardo") return "ultra"; // SSR (player spec 2026-12-18)
   if (species === "chamoro") return "sr"; // SR (player spec 2026-12-18)
   if (species === "terry2026") return "ultra"; // SSR (player spec 2026-12-18)
-  if (species === "yoshinama2026") return "sr"; // SR (player spec 2026-12-18)
+  if (species === "yoshinama2026" || species === "gloriosa2026") return "sr"; // SR (player spec 2026-12-18)
 if (species === "barbara2026" || species === "maomao2026" || species === "jinshi2026" || species === "famsul") return "sr"; // SR (player spec 2026-12-18)
 if (species === "hachiware2026") return "rare"; // R (player spec 2026-12-18)
 if (species === "pisaro2026" || species === "despisaro2026" || species === "katojun2026" || species === "garumazzo2026") return "ultra"; // SSR (player spec 2026-12-18)
 if (species === "pisaro2026" || species === "despisaro2026" || species === "katojun2026" || species === "garumazzo2026" || species === "king2026" || species === "smoker2026") return "ultra"; // SSR (player spec 2026-12-18)
  if (species === "usagi2026" || species === "tashigi2026") return "sr"; // SR (player spec 2026-12-18)
+if (species === "pisaro2026" || species === "despisaro2026" || species === "katojun2026" || species === "garumazzo2026" || species === "siren2026") return "ultra"; // SSR (player spec 2026-12-18)
   if (species === "hassan2026" || species === "mireyu2026") return "sr"; // SR (player spec 2026-12-18)
   if (species === "biscuit2026" || species === "biscuit-true") return "sr"; // SR (player spec 2026-12-18)
   if (species === "morau") return "ultra"; // SSR (player spec 2026-12-18)
@@ -2023,14 +2024,14 @@ async function generateWithAi(
       const color = (v: string, fb: string) => (HEX.test(v) ? v : fb);
       const elementId =
         AI_ELEMENT_ALIASES[d.elementId] ??
-        (["fire", "water", "wind", "thunder", "light", "dark", "normal", "metal", "lovely", "horror", "battle", "faker", "creepy", "dragon", "earth", "ice"].includes(d.elementId)
+        (["fire", "water", "wind", "thunder", "light", "dark", "normal", "metal", "lovely", "horror", "brave", "faker", "creepy", "dragon", "earth", "ice"].includes(d.elementId)
           ? d.elementId
           : fallback.elementId);
       // こうげき is capped at 40 for every card, however it is made.
       const atk = clampInt(d.atk, 5, 40);
       const skillElement = (v: string, fb: string) =>
         AI_ELEMENT_ALIASES[v] ??
-        (["fire", "water", "wind", "thunder", "light", "dark", "normal", "flame", "metal", "lovely", "horror", "battle", "faker", "creepy", "dragon", "earth", "ice"].includes(v) ? v : fb);
+        (["fire", "water", "wind", "thunder", "light", "dark", "normal", "flame", "metal", "lovely", "horror", "brave", "faker", "creepy", "dragon", "earth", "ice"].includes(v) ? v : fb);
       // Balance guard shared by every host: the two skills
       // never both sit at top power — the weaker one is
       // pulled back so the pair keeps distinct roles.
@@ -4152,7 +4153,7 @@ export const Actions = {
         classId: pickEnum(f.classId, AI_CLASS_IDS, "monster"),
         elementId:
           AI_ELEMENT_ALIASES[f.elementId] ??
-          (["fire", "water", "wind", "thunder", "light", "dark", "normal", "flame", "metal", "lovely", "horror", "battle", "faker", "creepy", "dragon", "earth", "ice"].includes(f.elementId)
+          (["fire", "water", "wind", "thunder", "light", "dark", "normal", "flame", "metal", "lovely", "horror", "brave", "faker", "creepy", "dragon", "earth", "ice"].includes(f.elementId)
             ? f.elementId
             : "normal"),
         rarity: f.rarity,
@@ -4170,7 +4171,7 @@ export const Actions = {
         skill1Desc: f.skill1Desc ? f.skill1Desc.slice(0, 60) : null,
         skill1Element:
           AI_ELEMENT_ALIASES[f.skill1Element] ??
-          (["fire", "water", "wind", "thunder", "light", "dark", "normal", "flame", "metal", "lovely", "horror", "battle", "faker", "creepy", "dragon", "earth", "ice"].includes(f.skill1Element)
+          (["fire", "water", "wind", "thunder", "light", "dark", "normal", "flame", "metal", "lovely", "horror", "brave", "faker", "creepy", "dragon", "earth", "ice"].includes(f.skill1Element)
             ? f.skill1Element
             : f.elementId),
         skill2Name: f.skill2Name.slice(0, 24),
@@ -4178,14 +4179,14 @@ export const Actions = {
         skill2Desc: f.skill2Desc ? f.skill2Desc.slice(0, 60) : null,
         skill2Element:
           AI_ELEMENT_ALIASES[f.skill2Element] ??
-          (["fire", "water", "wind", "thunder", "light", "dark", "normal", "flame", "metal", "lovely", "horror", "battle", "faker", "creepy", "dragon", "earth", "ice"].includes(f.skill2Element)
+          (["fire", "water", "wind", "thunder", "light", "dark", "normal", "flame", "metal", "lovely", "horror", "brave", "faker", "creepy", "dragon", "earth", "ice"].includes(f.skill2Element)
             ? f.skill2Element
             : f.elementId),
         abilityName: f.abilityName ? f.abilityName.slice(0, 24) : null,
         abilityDesc: f.abilityDesc ? f.abilityDesc.slice(0, 60) : null,
         subElementId:
           f.subElementId &&
-          ["fire", "water", "wind", "thunder", "light", "dark", "normal", "flame", "metal", "lovely", "horror", "battle", "faker", "creepy", "dragon", "earth", "ice"].includes(f.subElementId)
+          ["fire", "water", "wind", "thunder", "light", "dark", "normal", "flame", "metal", "lovely", "horror", "brave", "faker", "creepy", "dragon", "earth", "ice"].includes(f.subElementId)
             ? f.subElementId
             : null,
         appearance: {

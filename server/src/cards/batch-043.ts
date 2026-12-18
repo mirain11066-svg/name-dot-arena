@@ -29,7 +29,7 @@ export function igilnamCard(name: string): GeneratedCard {
 }
 export const IGDEOKSU_NAMES = ["チャン・ドクス", "チャンドクス", "ちゃん・どくす", "ちゃんどくす", "チャン・ドクス（イカゲーム）", "イカゲームのチャン・ドクス", "ドクス", "どくす", "101番"];
 export function igdeoksuCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "101番のチンピラ", classId: "hero", elementId: "battle", subElementId: "dark", hp: 272, atk: 39, spd: 27, form: "humanoid", species: "igdeoksu", skin: "#e8b184", hair: "#23232e", primary: "#0f766e", secondary: "#ffffff", accent: "#d92b3a", s1: ["101番の鉄拳", 228, "battle"], d1: "101番の鉄拳で敵1体を近距離から殴り倒す。", s2: ["夜の襲撃", 156, "dark"], d2: "消灯後の襲撃で敵全体を近距離から襲う。20%の確率で相手を混乱状態にする。", ab: ["ドクスの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。賞金プール：倒れた味方1枚につき、自分の与えるダメージが10%上がる。"] });
+  return extraFixedCard(name, { epithet: "101番のチンピラ", classId: "hero", elementId: "brave", subElementId: "dark", hp: 272, atk: 39, spd: 27, form: "humanoid", species: "igdeoksu", skin: "#e8b184", hair: "#23232e", primary: "#0f766e", secondary: "#ffffff", accent: "#d92b3a", s1: ["101番の鉄拳", 228, "brave"], d1: "101番の鉄拳で敵1体を近距離から殴り倒す。", s2: ["夜の襲撃", 156, "dark"], d2: "消灯後の襲撃で敵全体を近距離から襲う。20%の確率で相手を混乱状態にする。", ab: ["ドクスの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。賞金プール：倒れた味方1枚につき、自分の与えるダメージが10%上がる。"] });
 }
 export const IGMINYEO_NAMES = ["ハン・ミニョ", "ハンミニョ", "はん・みにょ", "はんみにょ", "ハン・ミニョ（イカゲーム）", "イカゲームのハン・ミニョ", "ミニョ", "みにょ", "212番"];
 export function igminyeoCard(name: string): GeneratedCard {
@@ -57,7 +57,7 @@ export function igmyeonggiCard(name: string): GeneratedCard {
 }
 export const IGHYUNJU_NAMES = ["チョ・ヒョンジュ", "チョヒョンジュ", "ちょ・ひょんじゅ", "ちょひょんじゅ", "チョ・ヒョンジュ（イカゲーム）", "イカゲームのチョ・ヒョンジュ", "ヒョンジュ", "ひょんじゅ", "120番"];
 export function ighyunjuCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "120番の元特殊部隊", classId: "hero", elementId: "brave", subElementId: "battle", hp: 262, atk: 38, spd: 37, form: "humanoid", species: "ighyunju", skin: "#ffe0d0", hair: "#23232e", primary: "#0f766e", secondary: "#ffffff", accent: "#d92b3a", s1: ["ヒョンジュの援護射撃", 176, "metal"], d1: "援護射撃で敵全体を遠距離から制圧する。", s2: ["120番の格闘術", 216, "battle"], d2: "特殊部隊仕込みの格闘術で敵1体を近距離から倒す。", ab: ["ヒョンジュの応援", "自分が場にいる間、味方全体の与えるダメージが1.15倍になる。賞金プール：倒れた味方1枚につき、自分の与えるダメージが10%上がる。"] });
+  return extraFixedCard(name, { epithet: "120番の元特殊部隊", classId: "hero", elementId: "brave", subElementId: "brave", hp: 262, atk: 38, spd: 37, form: "humanoid", species: "ighyunju", skin: "#ffe0d0", hair: "#23232e", primary: "#0f766e", secondary: "#ffffff", accent: "#d92b3a", s1: ["ヒョンジュの援護射撃", 176, "metal"], d1: "援護射撃で敵全体を遠距離から制圧する。", s2: ["120番の格闘術", 216, "brave"], d2: "特殊部隊仕込みの格闘術で敵1体を近距離から倒す。", ab: ["ヒョンジュの応援", "自分が場にいる間、味方全体の与えるダメージが1.15倍になる。賞金プール：倒れた味方1枚につき、自分の与えるダメージが10%上がる。"] });
 }
 export const IGYONGSIK_NAMES = ["パク・ヨンシク", "パクヨンシク", "ぱく・よんしく", "ぱくよんしく", "パク・ヨンシク（イカゲーム）", "イカゲームのパク・ヨンシク", "ヨンシク", "よんしく", "007番"];
 export function igyongsikCard(name: string): GeneratedCard {
@@ -69,7 +69,7 @@ export function iggeumjaCard(name: string): GeneratedCard {
 }
 export const IGDAEHO_NAMES = ["カン・デホ", "カンデホ", "かん・でほ", "かんでほ", "カン・デホ（イカゲーム）", "イカゲームのカン・デホ", "デホ", "でほ", "388番"];
 export function igdaehoCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "388番の海兵隊", classId: "hero", elementId: "battle", subElementId: "wind", hp: 258, atk: 36, spd: 38, form: "humanoid", species: "igdaeho", skin: "#f2c79b", hair: "#23232e", primary: "#0f766e", secondary: "#ffffff", accent: "#38bdf8", s1: ["デホの突撃", 208, "battle"], d1: "海兵隊の突撃で敵1体を近距離から押し倒す。", s2: ["弾薬の運搬", 154, "normal"], d2: "弾薬を運ぶ勢いで敵全体を遠距離から圧する。20%の確率で相手を興奮状態にする。", ab: ["デホの身捌き", "25%の確率で攻撃を回避する。賞金プール：倒れた味方1枚につき、自分の与えるダメージが10%上がる。"] });
+  return extraFixedCard(name, { epithet: "388番の海兵隊", classId: "hero", elementId: "brave", subElementId: "wind", hp: 258, atk: 36, spd: 38, form: "humanoid", species: "igdaeho", skin: "#f2c79b", hair: "#23232e", primary: "#0f766e", secondary: "#ffffff", accent: "#38bdf8", s1: ["デホの突撃", 208, "brave"], d1: "海兵隊の突撃で敵1体を近距離から押し倒す。", s2: ["弾薬の運搬", 154, "normal"], d2: "弾薬を運ぶ勢いで敵全体を遠距離から圧する。20%の確率で相手を興奮状態にする。", ab: ["デホの身捌き", "25%の確率で攻撃を回避する。賞金プール：倒れた味方1枚につき、自分の与えるダメージが10%上がる。"] });
 }
 export const IGNOEUL_NAMES = ["ノウル", "のうる", "ノウル（イカゲーム）", "イカゲームのノウル", "カン・ノウル", "カンノウル", "かん・のうる", "かんのうる", "011番"];
 export function ignoeulCard(name: string): GeneratedCard {

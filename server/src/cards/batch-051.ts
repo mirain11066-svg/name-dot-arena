@@ -18,7 +18,7 @@ import type { GeneratedCard } from "../card-core";
 // +15%、battle.tsx tlSurvivorMult）。
 export const SNFENEKKA_NAMES = ["フェネッカ", "ふぇねっか", "フェネッカ（白猫プロジェクト）", "白猫プロジェクトのフェネッカ", "Fenecca (Shironeko Project)"];
 export function snfenekkaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "シガーファングの新卒団員", classId: "hero", elementId: "flame", subElementId: "battle", hp: 258, atk: 38, spd: 40, form: "humanoid", species: "snfenekka", skin: "#ffe8e0", hair: "#f07f2e", primary: "#23232e", secondary: "#ffffff", accent: "#f06292", s1: ["フェネッカのメリケン", 232, "battle"], d1: "メリケンサックの拳で敵1体を近距離から殴りつける。25%の確率で相手を興奮状態にする。", s2: ["星飾りの号令", 0, "lovely"], d2: "元気な号令で味方全体のこうげきを1段階アップさせる。", ab: ["フェネッカの身捌き", "25%の確率で攻撃を回避する。ルーン共鳴：HPが半分以上の間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "シガーファングの新卒団員", classId: "hero", elementId: "flame", subElementId: "brave", hp: 258, atk: 38, spd: 40, form: "humanoid", species: "snfenekka", skin: "#ffe8e0", hair: "#f07f2e", primary: "#23232e", secondary: "#ffffff", accent: "#f06292", s1: ["フェネッカのメリケン", 232, "brave"], d1: "メリケンサックの拳で敵1体を近距離から殴りつける。25%の確率で相手を興奮状態にする。", s2: ["星飾りの号令", 0, "lovely"], d2: "元気な号令で味方全体のこうげきを1段階アップさせる。", ab: ["フェネッカの身捌き", "25%の確率で攻撃を回避する。ルーン共鳴：HPが半分以上の間、与えるダメージが12%上がる。"] });
 }
 export const SNKORUNE_NAMES = ["コルネ", "ころね", "コルネ（白猫プロジェクト）", "白猫プロジェクトのコルネ", "Korune (Shironeko Project)"];
 export function snkoruneCard(name: string): GeneratedCard {
@@ -26,11 +26,11 @@ export function snkoruneCard(name: string): GeneratedCard {
 }
 export const TLJOEL_NAMES = ["ジョエル・ミラー", "ジョエルミラー", "じょえる・みらー", "じょえるみらー", "ジョエル（ラスト・オブ・アス）", "ラスト・オブ・アスのジョエル", "Joel Miller"];
 export function tljoelCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "テキサスの密輸業者", classId: "hero", elementId: "battle", subElementId: "earth", hp: 282, atk: 40, spd: 30, form: "humanoid", species: "tljoel", skin: "#f2c79b", hair: "#5a4a3a", primary: "#6d4c41", secondary: "#3a3a4a", accent: "#8d99b8", s1: ["ジョエルのショットガン", 244, "metal"], d1: "ショットガンの至近射撃で敵1体を遠距離から撃ち抜く。20%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["レンガ投げ", 196, "earth"], d2: "拾ったレンガを投げつけて敵1体を遠距離から怯ませる。", ab: ["ジョエルの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。生存者の本能：HPが半分以下の間、与えるダメージが15%上がる。"] });
+  return extraFixedCard(name, { epithet: "テキサスの密輸業者", classId: "hero", elementId: "brave", subElementId: "earth", hp: 282, atk: 40, spd: 30, form: "humanoid", species: "tljoel", skin: "#f2c79b", hair: "#5a4a3a", primary: "#6d4c41", secondary: "#3a3a4a", accent: "#8d99b8", s1: ["ジョエルのショットガン", 244, "metal"], d1: "ショットガンの至近射撃で敵1体を遠距離から撃ち抜く。20%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["レンガ投げ", 196, "earth"], d2: "拾ったレンガを投げつけて敵1体を遠距離から怯ませる。", ab: ["ジョエルの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。生存者の本能：HPが半分以下の間、与えるダメージが15%上がる。"] });
 }
 export const TLELLIE_NAMES = ["エリー・ウィリアムズ", "エリーウィリアムズ", "えりー・うぃりあむず", "えりーうぃりあむず", "エリー（ラスト・オブ・アス）", "ラスト・オブ・アスのエリー", "Ellie Williams"];
 export function tlellieCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "免疫を持つ少女", classId: "hero", elementId: "brave", subElementId: "wind", hp: 256, atk: 37, spd: 38, form: "humanoid", species: "tlellie", skin: "#ffe0d0", hair: "#6d4c41", primary: "#2e5a3a", secondary: "#5a5a72", accent: "#d92b3a", s1: ["エリーのナイフ", 226, "battle"], d1: "飛び出しナイフで敵1体を近距離から切りつける。", s2: ["エリーの弓矢", 214, "wind"], d2: "弓矢で敵1体を遠距離から静かに射抜く。", ab: ["エリーの身捌き", "25%の確率で攻撃を回避する。生存者の本能：HPが半分以下の間、与えるダメージが15%上がる。"] });
+  return extraFixedCard(name, { epithet: "免疫を持つ少女", classId: "hero", elementId: "brave", subElementId: "wind", hp: 256, atk: 37, spd: 38, form: "humanoid", species: "tlellie", skin: "#ffe0d0", hair: "#6d4c41", primary: "#2e5a3a", secondary: "#5a5a72", accent: "#d92b3a", s1: ["エリーのナイフ", 226, "brave"], d1: "飛び出しナイフで敵1体を近距離から切りつける。", s2: ["エリーの弓矢", 214, "wind"], d2: "弓矢で敵1体を遠距離から静かに射抜く。", ab: ["エリーの身捌き", "25%の確率で攻撃を回避する。生存者の本能：HPが半分以下の間、与えるダメージが15%上がる。"] });
 }
 export const TLTESS_NAMES = ["テス（ラスト・オブ・アス）", "ラスト・オブ・アスのテス", "てす（らすと・おぶ・あす）", "Tess (The Last of Us)"];
 export function tltessCard(name: string): GeneratedCard {
@@ -58,15 +58,15 @@ export function tlsamCard(name: string): GeneratedCard {
 }
 export const TLRILEY_NAMES = ["ライリー", "らいりー", "ライリー・エイベル", "ライリーエイベル", "ライリー（ラスト・オブ・アス）", "ラスト・オブ・アスのライリー", "Riley Abel"];
 export function tlrileyCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ファイアフライの少女", classId: "hero", elementId: "faker", subElementId: "wind", hp: 250, atk: 35, spd: 39, form: "humanoid", species: "tlriley", skin: "#a86a42", hair: "#1a1a22", primary: "#2a4d9b", secondary: "#e8dcc0", accent: "#f4c92f", s1: ["ライリーのナイフ", 216, "battle"], d1: "ナイフで敵1体を近距離から切りつける。", s2: ["水鉄砲バトル", 156, "water"], d2: "水鉄砲の水しぶきで敵全体を遠距離から翻弄する。20%の確率で相手を混乱状態にする。", ab: ["ライリーの悪戯", "攻撃が命中したとき、25%の確率で相手を興奮状態にする。生存者の本能：HPが半分以下の間、与えるダメージが15%上がる。"] });
+  return extraFixedCard(name, { epithet: "ファイアフライの少女", classId: "hero", elementId: "faker", subElementId: "wind", hp: 250, atk: 35, spd: 39, form: "humanoid", species: "tlriley", skin: "#a86a42", hair: "#1a1a22", primary: "#2a4d9b", secondary: "#e8dcc0", accent: "#f4c92f", s1: ["ライリーのナイフ", 216, "brave"], d1: "ナイフで敵1体を近距離から切りつける。", s2: ["水鉄砲バトル", 156, "water"], d2: "水鉄砲の水しぶきで敵全体を遠距離から翻弄する。20%の確率で相手を混乱状態にする。", ab: ["ライリーの悪戯", "攻撃が命中したとき、25%の確率で相手を興奮状態にする。生存者の本能：HPが半分以下の間、与えるダメージが15%上がる。"] });
 }
 export const TLDAVID_NAMES = ["デビッド", "でびっど", "デビッド（ラスト・オブ・アス）", "ラスト・オブ・アスのデビッド", "David (The Last of Us)"];
 export function tldavidCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "シルバーレイクの指導者", classId: "hero", elementId: "horror", subElementId: "dark", hp: 274, atk: 40, spd: 31, form: "humanoid", species: "tldavid", skin: "#f2c79b", hair: "#5a4a3a", primary: "#23232e", secondary: "#7a3a2a", accent: "#c0c8d4", s1: ["デビッドのマチェーテ", 246, "battle"], d1: "マチェーテで敵1体を近距離から斬りつける。20%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["デビッドの説教", 0, "horror"], d2: "静かな説教で敵全体のこうげきを1段階低下させる。", ab: ["デビッドの威圧", "自分が場にいる間、敵全体の与えるダメージが0.9倍になる。生存者の本能：HPが半分以下の間、与えるダメージが15%上がる。"] });
+  return extraFixedCard(name, { epithet: "シルバーレイクの指導者", classId: "hero", elementId: "horror", subElementId: "dark", hp: 274, atk: 40, spd: 31, form: "humanoid", species: "tldavid", skin: "#f2c79b", hair: "#5a4a3a", primary: "#23232e", secondary: "#7a3a2a", accent: "#c0c8d4", s1: ["デビッドのマチェーテ", 246, "brave"], d1: "マチェーテで敵1体を近距離から斬りつける。20%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["デビッドの説教", 0, "horror"], d2: "静かな説教で敵全体のこうげきを1段階低下させる。", ab: ["デビッドの威圧", "自分が場にいる間、敵全体の与えるダメージが0.9倍になる。生存者の本能：HPが半分以下の間、与えるダメージが15%上がる。"] });
 }
 export const TLABBY_NAMES = ["アビー・アンダーソン", "アビーアンダーソン", "あびー・あんだーそん", "あびーあんだーそん", "アビー（ラスト・オブ・アス）", "ラスト・オブ・アスのアビー", "Abby Anderson"];
 export function tlabbyCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "WLFの兵士", classId: "knight", elementId: "battle", subElementId: "metal", hp: 280, atk: 40, spd: 34, form: "humanoid", species: "tlabby", skin: "#ffe0d0", hair: "#6d4c41", primary: "#5a5a72", secondary: "#23232e", accent: "#d92b3a", s1: ["アビーの格闘術", 240, "battle"], d1: "鍛え上げた格闘術で敵1体を近距離から叩きのめす。使用後は1ターン休む。", s2: ["アビーのライフル", 222, "metal"], d2: "ライフルで敵1体を遠距離から撃ち抜く。", ab: ["アビーの執念", "ダメージを受けるたび、こうげきが1段階アップする。生存者の本能：HPが半分以下の間、与えるダメージが15%上がる。"] });
+  return extraFixedCard(name, { epithet: "WLFの兵士", classId: "knight", elementId: "brave", subElementId: "metal", hp: 280, atk: 40, spd: 34, form: "humanoid", species: "tlabby", skin: "#ffe0d0", hair: "#6d4c41", primary: "#5a5a72", secondary: "#23232e", accent: "#d92b3a", s1: ["アビーの格闘術", 240, "brave"], d1: "鍛え上げた格闘術で敵1体を近距離から叩きのめす。使用後は1ターン休む。", s2: ["アビーのライフル", 222, "metal"], d2: "ライフルで敵1体を遠距離から撃ち抜く。", ab: ["アビーの執念", "ダメージを受けるたび、こうげきが1段階アップする。生存者の本能：HPが半分以下の間、与えるダメージが15%上がる。"] });
 }
 export const TLDINA_NAMES = ["ディーナ", "でぃーな", "ディーナ（ラスト・オブ・アス）", "ラスト・オブ・アスのディーナ", "Dina (The Last of Us)"];
 export function tldinaCard(name: string): GeneratedCard {

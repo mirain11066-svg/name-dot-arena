@@ -37,7 +37,7 @@ export function dodFuriaeCard(name: string): GeneratedCard {
 }
 export const DODINUART_NAMES = ["イウヴァルト", "いうゔぁると", "イウヴァルト（ドラッグオンドラグーン）", "Inuart"];
 export function dodInuartCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "竪琴の貴公子", classId: "hero", elementId: "wind", subElementId: "lovely", hp: 515, atk: 35, spd: 36, form: "humanoid", species: "dodinuart", skin: "#ffe0d0", hair: "#c0392b", primary: "#d92b3a", secondary: "#5a3a2a", accent: "#f4c92f", s1: ["イウヴァルトの竪琴", 235, "wind"], d1: "竪琴の音色で敵1体を遠距離から惑わせる。25%の確率で相手を混乱状態にする。", s2: ["貴公子の剣", 160, "battle"], d2: "貴公子の剣で敵全体を近距離から斬り払う。20%の確率で相手をすくみ状態にする。", ab: ["フリアエへの想い", "攻撃が命中したとき、20%の確率で自分のこうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "竪琴の貴公子", classId: "hero", elementId: "wind", subElementId: "lovely", hp: 515, atk: 35, spd: 36, form: "humanoid", species: "dodinuart", skin: "#ffe0d0", hair: "#c0392b", primary: "#d92b3a", secondary: "#5a3a2a", accent: "#f4c92f", s1: ["イウヴァルトの竪琴", 235, "wind"], d1: "竪琴の音色で敵1体を遠距離から惑わせる。25%の確率で相手を混乱状態にする。", s2: ["貴公子の剣", 160, "brave"], d2: "貴公子の剣で敵全体を近距離から斬り払う。20%の確率で相手をすくみ状態にする。", ab: ["フリアエへの想い", "攻撃が命中したとき、20%の確率で自分のこうげきが1段階アップする。"] });
 }
 export const DODVERDELET_NAMES = ["ヴェルドレ", "うゔぇるどれ", "ヴェルドレ（ドラッグオンドラグーン）", "Verdelet"];
 export function dodVerdeletCard(name: string): GeneratedCard {
@@ -45,7 +45,7 @@ export function dodVerdeletCard(name: string): GeneratedCard {
 }
 export const DODARIOCH_NAMES = ["アリオーシュ", "ありおーしゅ", "アリオーシュ（ドラッグオンドラグーン）", "Arioch"];
 export function dodAriochCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "狂気の女戦士", classId: "hero", elementId: "battle", subElementId: "dark", hp: 545, atk: 39, spd: 37, form: "humanoid", species: "dodarioch", skin: "#ffe0d0", hair: "#23232e", primary: "#c8a86a", secondary: "#8a5a34", accent: "#d92b3a", s1: ["アリオーシュの斧", 255, "battle"], d1: "大斧で敵1体を近距離から叩き割る。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["狂気の咆哮", 165, "dark"], d2: "狂気の咆哮で敵全体を近距離から震え上がらせる。25%の確率で相手を恐怖状態にする。", ab: ["子を喰らう狂気", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "狂気の女戦士", classId: "hero", elementId: "brave", subElementId: "dark", hp: 545, atk: 39, spd: 37, form: "humanoid", species: "dodarioch", skin: "#ffe0d0", hair: "#23232e", primary: "#c8a86a", secondary: "#8a5a34", accent: "#d92b3a", s1: ["アリオーシュの斧", 255, "brave"], d1: "大斧で敵1体を近距離から叩き割る。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["狂気の咆哮", 165, "dark"], d2: "狂気の咆哮で敵全体を近距離から震え上がらせる。25%の確率で相手を恐怖状態にする。", ab: ["子を喰らう狂気", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
 }
 export const DODLEONARD_NAMES = ["レオナール", "れおなーる", "レオナール（ドラッグオンドラグーン）", "Leonard"];
 export function dodLeonardCard(name: string): GeneratedCard {
@@ -61,11 +61,11 @@ export function dodManahCard(name: string): GeneratedCard {
 }
 export const DODNOWE_NAMES = ["ノウェ", "のうぇ", "ノウェ（ドラッグオンドラグーン）", "Nowe"];
 export function dodNoweCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "竜と契約せし騎士", classId: "hero", elementId: "brave", subElementId: "dragon", hp: 555, atk: 39, spd: 39, form: "humanoid", species: "dodnowe", skin: "#ffe0d0", hair: "#8a5a34", primary: "#ffffff", secondary: "#b08a4a", accent: "#2e7fd9", s1: ["ノウェの剣", 255, "battle"], d1: "騎士の剣で敵1体を近距離から斬る。25%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["レグナへの号令", 0, "dragon"], d2: "竜への号令で味方全体のこうげきを1段階アップさせる。", ab: ["竜の騎士", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "竜と契約せし騎士", classId: "hero", elementId: "brave", subElementId: "dragon", hp: 555, atk: 39, spd: 39, form: "humanoid", species: "dodnowe", skin: "#ffe0d0", hair: "#8a5a34", primary: "#ffffff", secondary: "#b08a4a", accent: "#2e7fd9", s1: ["ノウェの剣", 255, "brave"], d1: "騎士の剣で敵1体を近距離から斬る。25%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["レグナへの号令", 0, "dragon"], d2: "竜への号令で味方全体のこうげきを1段階アップさせる。", ab: ["竜の騎士", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
 }
 export const DODERIS_NAMES = ["エリス（ドラッグオンドラグーン）", "えりす（どらっぐおんどらぐーん）", "ドラッグオンドラグーンのエリス", "Eris (Drakengard)"];
 export function dodErisCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "封印の騎士", classId: "hero", elementId: "brave", subElementId: "metal", hp: 530, atk: 37, spd: 36, form: "humanoid", species: "doderis", skin: "#ffe0d0", hair: "#8a5a34", primary: "#c8ccd8", secondary: "#ffffff", accent: "#2e7fd9", s1: ["エリスの槍", 245, "battle"], d1: "両刃の槍で敵1体を近距離から貫く。25%の確率で相手のすばやさが1段階低下する。", s2: ["封印騎士の突撃", 160, "wind"], d2: "封印騎士の突撃で敵全体に近距離から斬り込む。20%の確率で相手をすくみ状態にする。", ab: ["幼馴染の騎士", "攻撃が命中したとき、20%の確率で自分のHPが最大HPの1/16回復する。"] });
+  return extraFixedCard(name, { epithet: "封印の騎士", classId: "hero", elementId: "brave", subElementId: "metal", hp: 530, atk: 37, spd: 36, form: "humanoid", species: "doderis", skin: "#ffe0d0", hair: "#8a5a34", primary: "#c8ccd8", secondary: "#ffffff", accent: "#2e7fd9", s1: ["エリスの槍", 245, "brave"], d1: "両刃の槍で敵1体を近距離から貫く。25%の確率で相手のすばやさが1段階低下する。", s2: ["封印騎士の突撃", 160, "wind"], d2: "封印騎士の突撃で敵全体に近距離から斬り込む。20%の確率で相手をすくみ状態にする。", ab: ["幼馴染の騎士", "攻撃が命中したとき、20%の確率で自分のHPが最大HPの1/16回復する。"] });
 }
 export const DODURICK_NAMES = ["ユーリック", "ゆーりっく", "ユーリック（ドラッグオンドラグーン）", "Urick"];
 export function dodUrickCard(name: string): GeneratedCard {
@@ -73,7 +73,7 @@ export function dodUrickCard(name: string): GeneratedCard {
 }
 export const DODGISMOR_NAMES = ["ジスモア", "じすもあ", "ジスモア（ドラッグオンドラグーン）", "Gismor"];
 export function dodGismorCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "封印騎士団長", classId: "knight", elementId: "metal", subElementId: "dark", hp: 560, atk: 40, spd: 28, form: "humanoid", species: "dodgismor", skin: "#ffe0d0", hair: "#3a2a1a", primary: "#f4c92f", secondary: "#8a5a34", accent: "#23232e", s1: ["ジスモアの剣", 260, "battle"], d1: "団長の剣で敵1体を近距離から斬り裂く。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["黄金の威圧", 170, "dark"], d2: "黄金の鎧の威圧で敵全体を遠距離から震え上がらせる。25%の確率で相手を恐怖状態にする。", ab: ["騎士団長の威厳", "攻撃を受けたとき、25%の確率で攻撃した相手を恐怖状態にする。"] });
+  return extraFixedCard(name, { epithet: "封印騎士団長", classId: "knight", elementId: "metal", subElementId: "dark", hp: 560, atk: 40, spd: 28, form: "humanoid", species: "dodgismor", skin: "#ffe0d0", hair: "#3a2a1a", primary: "#f4c92f", secondary: "#8a5a34", accent: "#23232e", s1: ["ジスモアの剣", 260, "brave"], d1: "団長の剣で敵1体を近距離から斬り裂く。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["黄金の威圧", 170, "dark"], d2: "黄金の鎧の威圧で敵全体を遠距離から震え上がらせる。25%の確率で相手を恐怖状態にする。", ab: ["騎士団長の威厳", "攻撃を受けたとき、25%の確率で攻撃した相手を恐怖状態にする。"] });
 }
 export const DODHANCH_NAMES = ["ハンチ", "はんち", "ハンチ（ドラッグオンドラグーン）", "Hanch"];
 export function dodHanchCard(name: string): GeneratedCard {
@@ -85,7 +85,7 @@ export function dodLegnaCard(name: string): GeneratedCard {
 }
 export const DODZERO_NAMES = ["ゼロ（ドラッグオンドラグーン）", "ぜろ（どらっぐおんどらぐーん）", "ドラッグオンドラグーンのゼロ", "Zero (Drakengard)"];
 export function dodZeroCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "歌姫を狩る女", classId: "hero", elementId: "battle", subElementId: "dark", hp: 565, atk: 40, spd: 44, form: "humanoid", species: "dodzero", skin: "#ffe0d0", hair: "#f2f2f2", primary: "#ffffff", secondary: "#23232e", accent: "#f49ac1", s1: ["ゼロの剣", 265, "battle"], d1: "歌姫狩りの剣で敵1体を近距離から斬り裂く。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["滅びの歌", 170, "dark"], d2: "滅びの歌で敵全体を遠距離から蝕む。25%の確率で相手を呪い状態にする。", ab: ["滅びの歌姫", "攻撃が命中したとき、20%の確率で自分のこうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "歌姫を狩る女", classId: "hero", elementId: "brave", subElementId: "dark", hp: 565, atk: 40, spd: 44, form: "humanoid", species: "dodzero", skin: "#ffe0d0", hair: "#f2f2f2", primary: "#ffffff", secondary: "#23232e", accent: "#f49ac1", s1: ["ゼロの剣", 265, "brave"], d1: "歌姫狩りの剣で敵1体を近距離から斬り裂く。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["滅びの歌", 170, "dark"], d2: "滅びの歌で敵全体を遠距離から蝕む。25%の確率で相手を呪い状態にする。", ab: ["滅びの歌姫", "攻撃が命中したとき、20%の確率で自分のこうげきが1段階アップする。"] });
 }
 export const DODONE_NAMES = ["ワン", "わん", "ワン（ドラッグオンドラグーン）", "歌姫ワン", "One (Drakengard)"];
 export function dodOneCard(name: string): GeneratedCard {

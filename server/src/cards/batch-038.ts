@@ -21,7 +21,7 @@ export function dbdShapeCard(name: string): GeneratedCard {
 }
 export const DBDCANNIBAL_NAMES = ["カニバル", "かにばる", "カニバル（DBD）", "レザーフェイス", "れざーふぇいす"];
 export function dbdCannibalCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "テキサスの食人鬼", classId: "monster", elementId: "horror", subElementId: "battle", hp: 274, atk: 39, spd: 27, form: "humanoid", species: "dbdcannibal", skin: "#f2c79b", hair: "#3a2a1a", primary: "#d8a028", secondary: "#5d4037", accent: "#d92b3a", s1: ["チェーンソーの大暴れ", 152, "battle"], d1: "チェーンソーを振り回して敵全体を近距離から薙ぎ払う。20%の確率で相手を混乱状態にする。", s2: ["ハンマーの追撃", 218, "horror"], d2: "ハンマーで敵1体を近距離から殴りつける。", ab: ["カニバルの執念", "ダメージを受けるたび、こうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "テキサスの食人鬼", classId: "monster", elementId: "horror", subElementId: "brave", hp: 274, atk: 39, spd: 27, form: "humanoid", species: "dbdcannibal", skin: "#f2c79b", hair: "#3a2a1a", primary: "#d8a028", secondary: "#5d4037", accent: "#d92b3a", s1: ["チェーンソーの大暴れ", 152, "brave"], d1: "チェーンソーを振り回して敵全体を近距離から薙ぎ払う。20%の確率で相手を混乱状態にする。", s2: ["ハンマーの追撃", 218, "horror"], d2: "ハンマーで敵1体を近距離から殴りつける。", ab: ["カニバルの執念", "ダメージを受けるたび、こうげきが1段階アップする。"] });
 }
 export const DBDNIGHTMARE_NAMES = ["ナイトメア（DBD）", "ナイトメア（Dead by Daylight）", "フレディ・クルーガー", "ふれでぃ・くるーがー", "フレディクルーガー"];
 export function dbdNightmareCard(name: string): GeneratedCard {
@@ -41,7 +41,7 @@ export function dbdSpiritCard(name: string): GeneratedCard {
 }
 export const DBDLEGION_NAMES = ["リージョン", "りーじょん", "リージョン（DBD）", "フランク・モリソン", "ふらんく・もりそん", "フランクモリソン"];
 export function dbdLegionCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "四人の殺人鬼", classId: "monster", elementId: "faker", subElementId: "battle", hp: 252, atk: 33, spd: 40, form: "humanoid", species: "dbdlegion", skin: "#ffe0d0", hair: "#3a2a1a", primary: "#3a3f4a", secondary: "#ffffff", accent: "#d92b3a", s1: ["狂乱の連続刺し", 196, "battle"], d1: "狂乱状態で駆け回り、敵1体を近距離から連続で刺す。25%の確率で相手を麻痺状態にする。", s2: ["レッグサックの脅し", 0, "faker"], d2: "四人の気配で脅し、味方全体のこうげきを1段階アップさせる。", ab: ["リージョンの絆", "味方全員が場にいる間、自分の与えるダメージが1.2倍になる。"] });
+  return extraFixedCard(name, { epithet: "四人の殺人鬼", classId: "monster", elementId: "faker", subElementId: "brave", hp: 252, atk: 33, spd: 40, form: "humanoid", species: "dbdlegion", skin: "#ffe0d0", hair: "#3a2a1a", primary: "#3a3f4a", secondary: "#ffffff", accent: "#d92b3a", s1: ["狂乱の連続刺し", 196, "brave"], d1: "狂乱状態で駆け回り、敵1体を近距離から連続で刺す。25%の確率で相手を麻痺状態にする。", s2: ["レッグサックの脅し", 0, "faker"], d2: "四人の気配で脅し、味方全体のこうげきを1段階アップさせる。", ab: ["リージョンの絆", "味方全員が場にいる間、自分の与えるダメージが1.2倍になる。"] });
 }
 export const DBDPLAGUE_NAMES = ["プレイグ", "ぷれいぐ", "プレイグ（DBD）", "アディリス", "あでぃりす"];
 export function dbdPlagueCard(name: string): GeneratedCard {
@@ -57,7 +57,7 @@ export function dbdDemogorgonCard(name: string): GeneratedCard {
 }
 export const DBDONI_NAMES = ["鬼（DBD）", "鬼", "おに", "オニ", "山岡火山", "やまおかかざん", "ヤマオカカザン"];
 export function dbdOniCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "山岡火山の鬼", classId: "monster", elementId: "battle", subElementId: "dark", hp: 276, atk: 39, spd: 30, form: "humanoid", species: "dbdoni", skin: "#c0392b", hair: "#ffffff", primary: "#3a3f4a", secondary: "#5d4037", accent: "#d92b3a", s1: ["金棒の大振り", 252, "battle"], d1: "金棒を大振りして敵1体を近距離から叩き潰す。25%の確率で相手を恐怖状態にする。", s2: ["血の怒りの突進", 172, "dark"], d2: "血の怒りで突進して敵全体を近距離から薙ぎ倒す。20%の確率で相手を混乱状態にする。", ab: ["鬼の執念", "ダメージを受けるたび、こうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "山岡火山の鬼", classId: "monster", elementId: "brave", subElementId: "dark", hp: 276, atk: 39, spd: 30, form: "humanoid", species: "dbdoni", skin: "#c0392b", hair: "#ffffff", primary: "#3a3f4a", secondary: "#5d4037", accent: "#d92b3a", s1: ["金棒の大振り", 252, "brave"], d1: "金棒を大振りして敵1体を近距離から叩き潰す。25%の確率で相手を恐怖状態にする。", s2: ["血の怒りの突進", 172, "dark"], d2: "血の怒りで突進して敵全体を近距離から薙ぎ倒す。20%の確率で相手を混乱状態にする。", ab: ["鬼の執念", "ダメージを受けるたび、こうげきが1段階アップする。"] });
 }
 export const DBDDEATHSLINGER_NAMES = ["デススリンガー", "ですすりんがー", "デススリンガー（DBD）", "ケイレブ・クイン", "けいれぶ・くいん", "ケイレブクイン"];
 export function dbdDeathslingerCard(name: string): GeneratedCard {
@@ -65,7 +65,7 @@ export function dbdDeathslingerCard(name: string): GeneratedCard {
 }
 export const BSSHELLY_NAMES = ["シェリー（ブロスタ）", "シェリー（ブロールスターズ）"];
 export function bsShellyCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "散弾の保安官", classId: "hero", elementId: "battle", subElementId: "flame", hp: 256, atk: 36, spd: 33, form: "humanoid", species: "bsshelly", skin: "#c98a5a", hair: "#7a3aa0", primary: "#7a3aa0", secondary: "#f4a028", accent: "#7cc7ff", s1: ["散弾の至近射撃", 224, "battle"], d1: "ショットガンの散弾を敵1体に近距離から浴びせる。", s2: ["スーパーシェルの吹き飛ばし", 166, "flame"], d2: "スーパーシェルで敵全体を遠距離から吹き飛ばす。20%の確率で相手を混乱状態にする。", ab: ["シェリーの根性", "HPが0になるダメージを受けても、1回だけHP1で耐える。"] });
+  return extraFixedCard(name, { epithet: "散弾の保安官", classId: "hero", elementId: "brave", subElementId: "flame", hp: 256, atk: 36, spd: 33, form: "humanoid", species: "bsshelly", skin: "#c98a5a", hair: "#7a3aa0", primary: "#7a3aa0", secondary: "#f4a028", accent: "#7cc7ff", s1: ["散弾の至近射撃", 224, "brave"], d1: "ショットガンの散弾を敵1体に近距離から浴びせる。", s2: ["スーパーシェルの吹き飛ばし", 166, "flame"], d2: "スーパーシェルで敵全体を遠距離から吹き飛ばす。20%の確率で相手を混乱状態にする。", ab: ["シェリーの根性", "HPが0になるダメージを受けても、1回だけHP1で耐える。"] });
 }
 export const BSCOLT_NAMES = ["コルト（ブロスタ）", "コルト（ブロールスターズ）"];
 export function bsColtCard(name: string): GeneratedCard {
@@ -73,7 +73,7 @@ export function bsColtCard(name: string): GeneratedCard {
 }
 export const BSBULL_NAMES = ["ブル", "ぶる", "ブル（ブロスタ）"];
 export function bsBullCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "荒くれダイナー店主", classId: "hero", elementId: "battle", subElementId: "earth", hp: 274, atk: 39, spd: 31, form: "humanoid", species: "bsbull", skin: "#f2c79b", hair: "#1a1a22", primary: "#23232e", secondary: "#ffffff", accent: "#f4c92f", s1: ["ブルドーザーの突進", 240, "battle"], d1: "ブルドーザーのように突進して敵1体を近距離から吹き飛ばす。25%の確率で相手を麻痺状態にする。", s2: ["散弾の薙ぎ払い", 154, "earth"], d2: "散弾を薙ぎ払って敵全体を遠距離から撃つ。20%の確率で相手を恐怖状態にする。", ab: ["ブルの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。"] });
+  return extraFixedCard(name, { epithet: "荒くれダイナー店主", classId: "hero", elementId: "brave", subElementId: "earth", hp: 274, atk: 39, spd: 31, form: "humanoid", species: "bsbull", skin: "#f2c79b", hair: "#1a1a22", primary: "#23232e", secondary: "#ffffff", accent: "#f4c92f", s1: ["ブルドーザーの突進", 240, "brave"], d1: "ブルドーザーのように突進して敵1体を近距離から吹き飛ばす。25%の確率で相手を麻痺状態にする。", s2: ["散弾の薙ぎ払い", 154, "earth"], d2: "散弾を薙ぎ払って敵全体を遠距離から撃つ。20%の確率で相手を恐怖状態にする。", ab: ["ブルの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const BSBROCK_NAMES = ["ブロック（ブロスタ）", "ブロック（ブロールスターズ）"];
 export function bsBrockCard(name: string): GeneratedCard {

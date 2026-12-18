@@ -17,7 +17,7 @@ import type { GeneratedCard } from "../card-core";
 // 顔可視）を sprite.tsx FULL_CARD_ART に所有。
 export const BASHIROKO_NAMES = ["砂狼シロコ", "すなおおかみしろこ", "スナオオカミシロコ", "シロコ", "しろこ", "Shiroko"];
 export function baShirokoCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "アビドスの狼", classId: "hero", elementId: "battle", subElementId: "wind", hp: 262, atk: 35, spd: 38, form: "humanoid", species: "bashiroko", skin: "#ffe0d0", hair: "#b8bcc8", primary: "#2a4d9b", secondary: "#ffffff", accent: "#7cc7ff", s1: ["ドローン支援射撃", 228, "battle"], d1: "ドローンの支援射撃で敵1体を遠距離から撃つ。25%の確率で相手を恐怖状態にする。", s2: ["砂嵐の掃射", 164, "wind"], d2: "砂嵐の中の掃射で敵全体を遠距離から薙ぐ。20%の確率で相手を混乱状態にする。", ab: ["シロコの身捌き", "25%の確率で攻撃を回避する。"] });
+  return extraFixedCard(name, { epithet: "アビドスの狼", classId: "hero", elementId: "brave", subElementId: "wind", hp: 262, atk: 35, spd: 38, form: "humanoid", species: "bashiroko", skin: "#ffe0d0", hair: "#b8bcc8", primary: "#2a4d9b", secondary: "#ffffff", accent: "#7cc7ff", s1: ["ドローン支援射撃", 228, "brave"], d1: "ドローンの支援射撃で敵1体を遠距離から撃つ。25%の確率で相手を恐怖状態にする。", s2: ["砂嵐の掃射", 164, "wind"], d2: "砂嵐の中の掃射で敵全体を遠距離から薙ぐ。20%の確率で相手を混乱状態にする。", ab: ["シロコの身捌き", "25%の確率で攻撃を回避する。"] });
 }
 export const BAKAYOKO_NAMES = ["鬼方カヨコ", "おにかたかよこ", "オニカタカヨコ", "カヨコ", "かよこ", "Kayoko"];
 export function baKayokoCard(name: string): GeneratedCard {
@@ -29,7 +29,7 @@ export function baMutsukiCard(name: string): GeneratedCard {
 }
 export const BAHARUKA_NAMES = ["伊草ハルカ", "いぐさはるか", "イグサハルカ", "Haruka Igusa"];
 export function baHarukaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "便利屋の新人", classId: "hero", elementId: "dark", subElementId: "battle", hp: 258, atk: 36, spd: 27, form: "humanoid", species: "baharuka", skin: "#ffe0d0", hair: "#5e2a8a", primary: "#23232e", secondary: "#ffffff", accent: "#b39ddb", s1: ["ハルカの散弾", 238, "battle"], d1: "散弾で敵1体を近距離から撃つ。25%の確率で相手を恐怖状態にする。", s2: ["アル様への忠誠", 0, "lovely"], d2: "アル様への忠誠で味方全体のこうげきを1段階アップさせる。", ab: ["ハルカの執念", "ダメージを受けるたび、こうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "便利屋の新人", classId: "hero", elementId: "dark", subElementId: "brave", hp: 258, atk: 36, spd: 27, form: "humanoid", species: "baharuka", skin: "#ffe0d0", hair: "#5e2a8a", primary: "#23232e", secondary: "#ffffff", accent: "#b39ddb", s1: ["ハルカの散弾", 238, "brave"], d1: "散弾で敵1体を近距離から撃つ。25%の確率で相手を恐怖状態にする。", s2: ["アル様への忠誠", 0, "lovely"], d2: "アル様への忠誠で味方全体のこうげきを1段階アップさせる。", ab: ["ハルカの執念", "ダメージを受けるたび、こうげきが1段階アップする。"] });
 }
 export const BAAKO_NAMES = ["天雨アコ", "あまうあこ", "アマウアコ", "アコ", "あこ", "Ako"];
 export function baAkoCard(name: string): GeneratedCard {
@@ -37,7 +37,7 @@ export function baAkoCard(name: string): GeneratedCard {
 }
 export const BAIORI_NAMES = ["銀鏡イオリ", "しろみいおり", "シロミイオリ", "Iori Shiromi"];
 export function baIoriCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "風紀委員会の突撃隊長", classId: "hero", elementId: "flame", subElementId: "battle", hp: 260, atk: 37, spd: 35, form: "humanoid", species: "baiori", skin: "#c98a5a", hair: "#e8e8f0", primary: "#23232e", secondary: "#d92b3a", accent: "#f4c92f", s1: ["イオリの狙撃", 246, "flame"], d1: "狙撃で敵1体を遠距離から撃ち抜く。25%の確率で相手を火傷状態にする。", s2: ["突撃掃射", 168, "battle"], d2: "突撃掃射で敵全体を遠距離から薙ぐ。20%の確率で相手を恐怖状態にする。", ab: ["イオリの先手", "常に先手で攻撃する。"] });
+  return extraFixedCard(name, { epithet: "風紀委員会の突撃隊長", classId: "hero", elementId: "flame", subElementId: "brave", hp: 260, atk: 37, spd: 35, form: "humanoid", species: "baiori", skin: "#c98a5a", hair: "#e8e8f0", primary: "#23232e", secondary: "#d92b3a", accent: "#f4c92f", s1: ["イオリの狙撃", 246, "flame"], d1: "狙撃で敵1体を遠距離から撃ち抜く。25%の確率で相手を火傷状態にする。", s2: ["突撃掃射", 168, "brave"], d2: "突撃掃射で敵全体を遠距離から薙ぐ。20%の確率で相手を恐怖状態にする。", ab: ["イオリの先手", "常に先手で攻撃する。"] });
 }
 export const BACHINATSU_NAMES = ["火宮チナツ", "ひのみやちなつ", "ヒノミヤチナツ", "チナツ", "ちなつ", "Chinatsu"];
 export function baChinatsuCard(name: string): GeneratedCard {
@@ -65,7 +65,7 @@ export function baMikaCard(name: string): GeneratedCard {
 }
 export const BATSURUGI_NAMES = ["剣先ツルギ", "けんざきつるぎ", "ケンザキツルギ", "ツルギ", "つるぎ", "Tsurugi"];
 export function baTsurugiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "正義実現委員会の委員長", classId: "hero", elementId: "battle", subElementId: "dark", hp: 268, atk: 39, spd: 40, form: "humanoid", species: "batsurugi", skin: "#ffe0d0", hair: "#23232e", primary: "#ffffff", secondary: "#2a4d9b", accent: "#d92b3a", s1: ["ツルギの散弾乱射", 244, "battle"], d1: "散弾乱射で敵1体を近距離から撃つ。25%の確率で相手を恐怖状態にする。", s2: ["委員長の咆哮", 162, "dark"], d2: "委員長の咆哮で敵全体を遠距離からすくませる。20%の確率で相手を恐怖状態にする。", ab: ["ツルギの根性", "HPが0になるダメージを受けても、1回だけHP1で耐える。"] });
+  return extraFixedCard(name, { epithet: "正義実現委員会の委員長", classId: "hero", elementId: "brave", subElementId: "dark", hp: 268, atk: 39, spd: 40, form: "humanoid", species: "batsurugi", skin: "#ffe0d0", hair: "#23232e", primary: "#ffffff", secondary: "#2a4d9b", accent: "#d92b3a", s1: ["ツルギの散弾乱射", 244, "brave"], d1: "散弾乱射で敵1体を近距離から撃つ。25%の確率で相手を恐怖状態にする。", s2: ["委員長の咆哮", 162, "dark"], d2: "委員長の咆哮で敵全体を遠距離からすくませる。20%の確率で相手を恐怖状態にする。", ab: ["ツルギの根性", "HPが0になるダメージを受けても、1回だけHP1で耐える。"] });
 }
 export const IDVLUCKY_NAMES = ["幸運児", "こううんじ", "コウウンジ", "幸運児（第五人格）", "ラッキーガイ", "らっきーがい"];
 export function idvLuckyCard(name: string): GeneratedCard {

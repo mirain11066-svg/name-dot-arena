@@ -17,7 +17,7 @@ import type { GeneratedCard } from "../card-core";
 // 絵が未生成（生成できなかったため）。
 export const TFMICHELLE_NAMES = ["ミッシェル・K・デイヴス", "みっしぇる・k・でいゔす", "ミッシェル", "みっしぇる", "ミッシェル・デイヴス", "Michelle K. Davis"];
 export function tfMichelleCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "バクダンオオアリの班長", classId: "hero", elementId: "battle", subElementId: "flame", hp: 280, atk: 39, spd: 36, form: "humanoid", species: "tfmichelle", skin: "#ffe0d0", hair: "#f6c945", primary: "#ffffff", secondary: "#c0272d", accent: "#d92b3a", s1: ["バクダンオオアリの爆発", 260, "flame"], d1: "触れた場所を爆発させて敵1体を近距離から吹き飛ばす。25%の確率で相手をやけど状態にする。", s2: ["第2班の号令", 0, "battle"], d2: "第2班の号令で味方全体のこうげきを1段階アップさせる。", ab: ["班長の威圧", "自分が場にいる間、敵全体の与えるダメージが0.9倍になる。"] });
+  return extraFixedCard(name, { epithet: "バクダンオオアリの班長", classId: "hero", elementId: "brave", subElementId: "flame", hp: 280, atk: 39, spd: 36, form: "humanoid", species: "tfmichelle", skin: "#ffe0d0", hair: "#f6c945", primary: "#ffffff", secondary: "#c0272d", accent: "#d92b3a", s1: ["バクダンオオアリの爆発", 260, "flame"], d1: "触れた場所を爆発させて敵1体を近距離から吹き飛ばす。25%の確率で相手をやけど状態にする。", s2: ["第2班の号令", 0, "brave"], d2: "第2班の号令で味方全体のこうげきを1段階アップさせる。", ab: ["班長の威圧", "自分が場にいる間、敵全体の与えるダメージが0.9倍になる。"] });
 }
 export const TFADOLF_NAMES = ["アドルフ・ラインハルト", "あどるふ・らいんはると", "アドルフ", "あどるふ", "Adolf Reinhard"];
 export function tfAdolfCard(name: string): GeneratedCard {
@@ -25,15 +25,15 @@ export function tfAdolfCard(name: string): GeneratedCard {
 }
 export const TFMARCOS_NAMES = ["マルコス・エリングラッド・ガルシア", "まるこす・えりんぐらっど・がるしあ", "マルコス", "まるこす", "マルコス・E・ガルシア", "Marcos Garcia"];
 export function tfMarcosCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "アシダカグモの疾走", classId: "hero", elementId: "battle", subElementId: "wind", hp: 260, atk: 37, spd: 46, form: "humanoid", species: "tfmarcos", skin: "#ffe0d0", hair: "#f6c945", primary: "#ffffff", secondary: "#26355e", accent: "#7cc7ff", s1: ["アシダカグモの初速", 250, "battle"], d1: "圧倒的な初速で敵1体へ近距離から突っ込む。25%の確率で相手を恐怖状態にする。", s2: ["マルコスの声援", 0, "lovely"], d2: "マルコスの声援で味方全体のこうげきを1段階アップさせる。", ab: ["マルコスの身捌き", "25%の確率で攻撃を回避する。"] });
+  return extraFixedCard(name, { epithet: "アシダカグモの疾走", classId: "hero", elementId: "brave", subElementId: "wind", hp: 260, atk: 37, spd: 46, form: "humanoid", species: "tfmarcos", skin: "#ffe0d0", hair: "#f6c945", primary: "#ffffff", secondary: "#26355e", accent: "#7cc7ff", s1: ["アシダカグモの初速", 250, "brave"], d1: "圧倒的な初速で敵1体へ近距離から突っ込む。25%の確率で相手を恐怖状態にする。", s2: ["マルコスの声援", 0, "lovely"], d2: "マルコスの声援で味方全体のこうげきを1段階アップさせる。", ab: ["マルコスの身捌き", "25%の確率で攻撃を回避する。"] });
 }
 export const TFALEX_NAMES = ["アレックス・カンドリ・スチュワート", "あれっくす・かんどり・すちゅわーと", "アレックス・スチュワート", "あれっくす・すちゅわーと", "Alex Stewart"];
 export function tfAlexCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "オウギワシの翼", classId: "hero", elementId: "wind", subElementId: "battle", hp: 255, atk: 36, spd: 44, form: "humanoid", species: "tfalex", skin: "#ffe0d0", hair: "#2e7d4f", primary: "#ffffff", secondary: "#2a9d8a", accent: "#7cc7ff", s1: ["オウギワシの急降下", 255, "wind"], d1: "鷲の翼で急降下し敵1体を近距離から掴み裂く。25%の確率で相手を混乱状態にする。", s2: ["鷲の羽ばたき", 170, "wind"], d2: "鷲の羽ばたきの突風で敵全体を遠距離から惑わす。20%の確率で相手を混乱状態にする。", ab: ["鷲の急所", "クリティカル率が30%になる。"] });
+  return extraFixedCard(name, { epithet: "オウギワシの翼", classId: "hero", elementId: "wind", subElementId: "brave", hp: 255, atk: 36, spd: 44, form: "humanoid", species: "tfalex", skin: "#ffe0d0", hair: "#2e7d4f", primary: "#ffffff", secondary: "#2a9d8a", accent: "#7cc7ff", s1: ["オウギワシの急降下", 255, "wind"], d1: "鷲の翼で急降下し敵1体を近距離から掴み裂く。25%の確率で相手を混乱状態にする。", s2: ["鷲の羽ばたき", 170, "wind"], d2: "鷲の羽ばたきの突風で敵全体を遠距離から惑わす。20%の確率で相手を混乱状態にする。", ab: ["鷲の急所", "クリティカル率が30%になる。"] });
 }
 export const TFONIZUKA_NAMES = ["鬼塚慶次", "おにづかけいじ", "オニヅカケイジ", "鬼塚", "おにづか", "Onizuka Keiji"];
 export function tfOnizukaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "モンハナシャコの拳", classId: "hero", elementId: "battle", subElementId: "water", hp: 270, atk: 39, spd: 38, form: "humanoid", species: "tfonizuka", skin: "#ffe0d0", hair: "#6b4a2a", primary: "#ffffff", secondary: "#26355e", accent: "#2a9d8a", s1: ["モンハナシャコのパンチ", 270, "battle"], d1: "シャコの拳で敵1体を近距離から砕く。25%の確率で相手を麻痺状態にする。使用後は1ターン休む。", s2: ["ライト級の連打", 180, "battle"], d2: "元世界王者の連打で敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["鬼塚の根性", "HPが0になるダメージを受けても、1回だけHP1で耐える。"] });
+  return extraFixedCard(name, { epithet: "モンハナシャコの拳", classId: "hero", elementId: "brave", subElementId: "water", hp: 270, atk: 39, spd: 38, form: "humanoid", species: "tfonizuka", skin: "#ffe0d0", hair: "#6b4a2a", primary: "#ffffff", secondary: "#26355e", accent: "#2a9d8a", s1: ["モンハナシャコのパンチ", 270, "brave"], d1: "シャコの拳で敵1体を近距離から砕く。25%の確率で相手を麻痺状態にする。使用後は1ターン休む。", s2: ["ライト級の連打", 180, "brave"], d2: "元世界王者の連打で敵全体を近距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["鬼塚の根性", "HPが0になるダメージを受けても、1回だけHP1で耐える。"] });
 }
 export const TFSANJO_NAMES = ["三条加奈子", "さんじょうかなこ", "サンジョウカナコ", "加奈子", "かなこ", "Sanjo Kanako"];
 export function tfSanjoCard(name: string): GeneratedCard {
@@ -41,7 +41,7 @@ export function tfSanjoCard(name: string): GeneratedCard {
 }
 export const TFSYLVESTER_NAMES = ["シルヴェスター・アシモフ", "しるゔぇすたー・あしもふ", "シルヴェスター", "しるゔぇすたー", "Sylvester Asimov"];
 export function tfSylvesterCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "タスマニアン・キング・クラブ", classId: "hero", elementId: "earth", subElementId: "metal", hp: 295, atk: 40, spd: 28, form: "humanoid", species: "tfsylvester", skin: "#f2c79b", hair: "#a84a2a", primary: "#ffffff", secondary: "#26355e", accent: "#f4c92f", s1: ["キングクラブの鋏", 265, "earth"], d1: "巨大な蟹の鋏で敵1体を近距離から挟み砕く。25%の確率で相手を恐怖状態にする。", s2: ["第3班の号令", 0, "battle"], d2: "第3班の号令で味方全体のこうげきを1段階アップさせる。", ab: ["キングクラブの甲殻", "ぼうぎょが上がって受けるダメージが20%減る。"] });
+  return extraFixedCard(name, { epithet: "タスマニアン・キング・クラブ", classId: "hero", elementId: "earth", subElementId: "metal", hp: 295, atk: 40, spd: 28, form: "humanoid", species: "tfsylvester", skin: "#f2c79b", hair: "#a84a2a", primary: "#ffffff", secondary: "#26355e", accent: "#f4c92f", s1: ["キングクラブの鋏", 265, "earth"], d1: "巨大な蟹の鋏で敵1体を近距離から挟み砕く。25%の確率で相手を恐怖状態にする。", s2: ["第3班の号令", 0, "brave"], d2: "第3班の号令で味方全体のこうげきを1段階アップさせる。", ab: ["キングクラブの甲殻", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const TFIVAN_NAMES = ["イワン・ペレペルキナ", "いわん・ぺれぺるきな", "イワン", "いわん", "Ivan Perepelkina"];
 export function tfIvanCard(name: string): GeneratedCard {
@@ -49,15 +49,15 @@ export function tfIvanCard(name: string): GeneratedCard {
 }
 export const TFLIU_NAMES = ["劉翊武", "りゅういーうー", "リュウイーウー", "劉将軍", "りゅうしょうぐん", "Liu Yiwu"];
 export function tfLiuCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ヒョウモンダコの将軍", classId: "hero", elementId: "water", subElementId: "dark", hp: 285, atk: 39, spd: 35, form: "humanoid", species: "tfliu", skin: "#f2c79b", hair: "#23232e", primary: "#26355e", secondary: "#23232e", accent: "#7cc7ff", s1: ["ヒョウモンダコの毒手", 255, "water"], d1: "青い輪の触手で敵1体を近距離から締め上げる。25%の確率で相手を毒状態にする。", s2: ["中国拳法の連撃", 185, "battle"], d2: "中国拳法の連撃で敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["劉将軍の威圧", "自分が場にいる間、敵全体の与えるダメージが0.9倍になる。"] });
+  return extraFixedCard(name, { epithet: "ヒョウモンダコの将軍", classId: "hero", elementId: "water", subElementId: "dark", hp: 285, atk: 39, spd: 35, form: "humanoid", species: "tfliu", skin: "#f2c79b", hair: "#23232e", primary: "#26355e", secondary: "#23232e", accent: "#7cc7ff", s1: ["ヒョウモンダコの毒手", 255, "water"], d1: "青い輪の触手で敵1体を近距離から締め上げる。25%の確率で相手を毒状態にする。", s2: ["中国拳法の連撃", 185, "brave"], d2: "中国拳法の連撃で敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["劉将軍の威圧", "自分が場にいる間、敵全体の与えるダメージが0.9倍になる。"] });
 }
 export const TFJOSEPH_NAMES = ["ジョセフ・G・ニュートン", "じょせふ・g・にゅーとん", "ジョセフ・ニュートン", "じょせふ・にゅーとん", "Joseph G. Newton"];
 export function tfJosephCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "人類の到達点", classId: "hero", elementId: "battle", subElementId: "light", hp: 290, atk: 40, spd: 42, form: "humanoid", species: "tfjoseph", skin: "#ffe0d0", hair: "#f6c945", primary: "#c0c8d4", secondary: "#26355e", accent: "#f4c92f", s1: ["ニュートンの剣", 285, "battle"], d1: "人類の到達点の剣で敵1体を近距離から斬り伏せる。25%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["ジョセフの号令", 0, "light"], d2: "ジョセフの号令で味方全体のこうげきを1段階アップさせる。", ab: ["人類到達点の加護", "自分が場にいる間、味方全体の与えるダメージが1.15倍になる。"] });
+  return extraFixedCard(name, { epithet: "人類の到達点", classId: "hero", elementId: "brave", subElementId: "light", hp: 290, atk: 40, spd: 42, form: "humanoid", species: "tfjoseph", skin: "#ffe0d0", hair: "#f6c945", primary: "#c0c8d4", secondary: "#26355e", accent: "#f4c92f", s1: ["ニュートンの剣", 285, "brave"], d1: "人類の到達点の剣で敵1体を近距離から斬り伏せる。25%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["ジョセフの号令", 0, "light"], d2: "ジョセフの号令で味方全体のこうげきを1段階アップさせる。", ab: ["人類到達点の加護", "自分が場にいる間、味方全体の与えるダメージが1.15倍になる。"] });
 }
 export const TFEVA_NAMES = ["エヴァ・フロスト", "えゔぁ・ふろすと", "エヴァ（テラフォーマーズ）", "えゔぁ（テラフォーマーズ）", "Eva Frost"];
 export function tfEvaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "プラナリアの再生", classId: "hero", elementId: "lovely", subElementId: "water", hp: 245, atk: 33, spd: 36, form: "humanoid", species: "tfeva", skin: "#ffe0d0", hair: "#f6e3a1", primary: "#ffffff", secondary: "#26355e", accent: "#7cc7ff", s1: ["プラナリアの再生", 180, "lovely"], d1: "プラナリアの再生力で味方全体のHPを回復する。", s2: ["エヴァの叫び", 210, "battle"], d2: "退きなさいと叫び敵1体を遠距離から怯ませる。25%の確率で相手を恐怖状態にする。", ab: ["エヴァの癒し", "ターン終了時、味方全体のHPが最大HPの5%回復する。"] });
+  return extraFixedCard(name, { epithet: "プラナリアの再生", classId: "hero", elementId: "lovely", subElementId: "water", hp: 245, atk: 33, spd: 36, form: "humanoid", species: "tfeva", skin: "#ffe0d0", hair: "#f6e3a1", primary: "#ffffff", secondary: "#26355e", accent: "#7cc7ff", s1: ["プラナリアの再生", 180, "lovely"], d1: "プラナリアの再生力で味方全体のHPを回復する。", s2: ["エヴァの叫び", 210, "brave"], d2: "退きなさいと叫び敵1体を遠距離から怯ませる。25%の確率で相手を恐怖状態にする。", ab: ["エヴァの癒し", "ターン終了時、味方全体のHPが最大HPの5%回復する。"] });
 }
 export const TFHONG_NAMES = ["紅（テラフォーマーズ）", "ほん（テラフォーマーズ）", "テラフォーマーズの紅", "Hong (Terra Formars)"];
 export function tfHongCard(name: string): GeneratedCard {
@@ -77,7 +77,7 @@ export function tfYaekoCard(name: string): GeneratedCard {
 }
 export const TFALEXANDER_NAMES = ["アレクサンドル・アシモフ", "あれくさんどる・あしもふ", "アレクサンドル", "あれくさんどる", "Alexander Asimov"];
 export function tfAlexanderCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "スマトラオオヒラタクワガタ", classId: "hero", elementId: "battle", subElementId: "earth", hp: 285, atk: 40, spd: 32, form: "humanoid", species: "tfalexander", skin: "#f2c79b", hair: "#a84a2a", primary: "#ffffff", secondary: "#26355e", accent: "#23232e", s1: ["クワガタの大顎", 275, "battle"], d1: "クワガタの大顎で敵1体を近距離から挟み砕く。25%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["アシモフの咆哮", 175, "battle"], d2: "アシモフの咆哮で敵全体を近距離から怯ませる。20%の確率で相手を恐怖状態にする。", ab: ["アレクサンドルの執念", "攻撃を受けて生き残ったとき、自分のこうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "スマトラオオヒラタクワガタ", classId: "hero", elementId: "brave", subElementId: "earth", hp: 285, atk: 40, spd: 32, form: "humanoid", species: "tfalexander", skin: "#f2c79b", hair: "#a84a2a", primary: "#ffffff", secondary: "#26355e", accent: "#23232e", s1: ["クワガタの大顎", 275, "brave"], d1: "クワガタの大顎で敵1体を近距離から挟み砕く。25%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["アシモフの咆哮", 175, "brave"], d2: "アシモフの咆哮で敵全体を近距離から怯ませる。20%の確率で相手を恐怖状態にする。", ab: ["アレクサンドルの執念", "攻撃を受けて生き残ったとき、自分のこうげきが1段階アップする。"] });
 }
 export const TFKUSAMA_NAMES = ["草間朝太郎", "くさまあさたろう", "クサマアサタロウ", "草間", "くさま", "Asataro Kusama"];
 export function tfKusamaCard(name: string): GeneratedCard {
@@ -85,7 +85,7 @@ export function tfKusamaCard(name: string): GeneratedCard {
 }
 export const TFHONGO_NAMES = ["本郷丈一", "ほんごうじょういち", "ホンゴウジョウイチ", "Joichi Hongo"];
 export function tfHongoCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "サバクトビバッタの脚", classId: "hero", elementId: "battle", subElementId: "wind", hp: 265, atk: 37, spd: 45, form: "humanoid", species: "tfhongo", skin: "#ffe0d0", hair: "#6b4a2a", primary: "#ffffff", secondary: "#26355e", accent: "#7cc7ff", s1: ["タイガーショット", 255, "battle"], d1: "バッタの脚力の蹴りで敵1体を近距離から弾く。25%の確率で相手を麻痺状態にする。", s2: ["バッタの跳躍蹴り", 175, "wind"], d2: "跳躍蹴りで敵全体を近距離から薙ぐ。20%の確率で相手を混乱状態にする。", ab: ["本郷の身捌き", "25%の確率で攻撃を回避する。"] });
+  return extraFixedCard(name, { epithet: "サバクトビバッタの脚", classId: "hero", elementId: "brave", subElementId: "wind", hp: 265, atk: 37, spd: 45, form: "humanoid", species: "tfhongo", skin: "#ffe0d0", hair: "#6b4a2a", primary: "#ffffff", secondary: "#26355e", accent: "#7cc7ff", s1: ["タイガーショット", 255, "brave"], d1: "バッタの脚力の蹴りで敵1体を近距離から弾く。25%の確率で相手を麻痺状態にする。", s2: ["バッタの跳躍蹴り", 175, "wind"], d2: "跳躍蹴りで敵全体を近距離から薙ぐ。20%の確率で相手を混乱状態にする。", ab: ["本郷の身捌き", "25%の確率で攻撃を回避する。"] });
 }
 export const VVYUZUKI_NAMES = ["柚木薫", "ゆずきかおる", "ユズキカオル", "薫", "かおる", "Kaoru Yuzuki"];
 export function vvYuzukiCard(name: string): GeneratedCard {

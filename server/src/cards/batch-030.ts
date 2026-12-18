@@ -25,7 +25,7 @@ export function fgoEreshkigalCard(name: string): GeneratedCard {
 }
 export const FGOMORDRED_NAMES = ["モードレッド", "もーどれっど", "モードレッド", "モードレッド（FGO）", "モーさん", "Mordred"];
 export function fgoMordredCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "叛逆の騎士", classId: "knight", elementId: "battle", subElementId: "flame", hp: 285, atk: 40, spd: 38, form: "humanoid", species: "fgomordred", skin: "#ffe0d0", hair: "#f6c945", primary: "#ffffff", secondary: "#c0272d", accent: "#d92b3a", s1: ["我が麗しき父への叛逆", 275, "battle"], d1: "赤雷をまとった剣で敵1体を近距離から斬り伏せる。25%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["クラレントの赤雷", 170, "thunder"], d2: "赤い雷で敵全体を近距離から薙ぐ。20%の確率で相手を混乱状態にする。", ab: ["叛逆の執念", "攻撃を受けて生き残ったとき、自分のこうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "叛逆の騎士", classId: "knight", elementId: "brave", subElementId: "flame", hp: 285, atk: 40, spd: 38, form: "humanoid", species: "fgomordred", skin: "#ffe0d0", hair: "#f6c945", primary: "#ffffff", secondary: "#c0272d", accent: "#d92b3a", s1: ["我が麗しき父への叛逆", 275, "brave"], d1: "赤雷をまとった剣で敵1体を近距離から斬り伏せる。25%の確率で相手を恐怖状態にする。使用後は1ターン休む。", s2: ["クラレントの赤雷", 170, "thunder"], d2: "赤い雷で敵全体を近距離から薙ぐ。20%の確率で相手を混乱状態にする。", ab: ["叛逆の執念", "攻撃を受けて生き残ったとき、自分のこうげきが1段階アップする。"] });
 }
 export const FGOOBERON_NAMES = ["オベロン（FGO）", "おべろん（FGO）", "オベロン（Fate）", "FGOのオベロン", "Oberon (FGO)"];
 export function fgoOberonCard(name: string): GeneratedCard {
@@ -53,7 +53,7 @@ export function hlAyameCard(name: string): GeneratedCard {
 }
 export const HLSUBARU_NAMES = ["大空スバル", "おおぞらすばる", "オオゾラスバル", "スバル（ホロライブ）", "Oozora Subaru"];
 export function hlSubaruCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "元気なマネージャー", classId: "hero", elementId: "battle", subElementId: "wind", hp: 270, atk: 37, spd: 40, form: "humanoid", species: "hlsubaru", skin: "#ffe0d0", hair: "#23232e", primary: "#26355e", secondary: "#ffffff", accent: "#f4c92f", s1: ["スバルのタックル", 235, "battle"], d1: "全力のタックルで敵1体を近距離から吹き飛ばす。25%の確率で相手を麻痺状態にする。", s2: ["大空の声援", 180, "wind"], d2: "大空へ響く声援で味方全体のHPを回復する。", ab: ["スバルの根性", "HPが0になるダメージを受けても、1回だけHP1で耐える。"] });
+  return extraFixedCard(name, { epithet: "元気なマネージャー", classId: "hero", elementId: "brave", subElementId: "wind", hp: 270, atk: 37, spd: 40, form: "humanoid", species: "hlsubaru", skin: "#ffe0d0", hair: "#23232e", primary: "#26355e", secondary: "#ffffff", accent: "#f4c92f", s1: ["スバルのタックル", 235, "brave"], d1: "全力のタックルで敵1体を近距離から吹き飛ばす。25%の確率で相手を麻痺状態にする。", s2: ["大空の声援", 180, "wind"], d2: "大空へ響く声援で味方全体のHPを回復する。", ab: ["スバルの根性", "HPが0になるダメージを受けても、1回だけHP1で耐える。"] });
 }
 export const HLMIO_NAMES = ["大神ミオ", "おおかみみお", "オオカミミオ", "ミオ（ホロライブ）", "Ookami Mio"];
 export function hlMioCard(name: string): GeneratedCard {
@@ -89,11 +89,11 @@ export function hlBotanCard(name: string): GeneratedCard {
 }
 export const TFAKARI_NAMES = ["膝丸燈", "ひざまるあかり", "ヒザマルアカリ", "燈（テラフォーマーズ）", "Hizamaru Akari"];
 export function tfAkariCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "火星の手術者", classId: "hero", elementId: "battle", subElementId: "thunder", hp: 275, atk: 38, spd: 39, form: "humanoid", species: "tfakari", skin: "#ffe0d0", hair: "#23232e", primary: "#ffffff", secondary: "#26355e", accent: "#7cc7ff", s1: ["膝丸の蹴撃", 255, "battle"], d1: "手術の力を込めた蹴りで敵1体を近距離から弾く。25%の確率で相手を麻痺状態にする。", s2: ["燈の手当て", 175, "lovely"], d2: "燈の手当てで味方1体のHPを回復する。", ab: ["燈の吸収", "与えたダメージの25%だけ自分のHPが回復する。"] });
+  return extraFixedCard(name, { epithet: "火星の手術者", classId: "hero", elementId: "brave", subElementId: "thunder", hp: 275, atk: 38, spd: 39, form: "humanoid", species: "tfakari", skin: "#ffe0d0", hair: "#23232e", primary: "#ffffff", secondary: "#26355e", accent: "#7cc7ff", s1: ["膝丸の蹴撃", 255, "brave"], d1: "手術の力を込めた蹴りで敵1体を近距離から弾く。25%の確率で相手を麻痺状態にする。", s2: ["燈の手当て", 175, "lovely"], d2: "燈の手当てで味方1体のHPを回復する。", ab: ["燈の吸収", "与えたダメージの25%だけ自分のHPが回復する。"] });
 }
 export const TFSHOKICHI_NAMES = ["小町小吉", "こまちしょうきち", "コマチショウキチ", "小吉", "Komachi Shokichi"];
 export function tfShokichiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "オオスズメバチの手術", classId: "hero", elementId: "battle", subElementId: "flame", hp: 285, atk: 39, spd: 38, form: "humanoid", species: "tfshokichi", skin: "#ffe0d0", hair: "#23232e", primary: "#ffffff", secondary: "#26355e", accent: "#f4c92f", s1: ["小吉の針", 265, "battle"], d1: "スズメバチの針で敵1体を近距離から刺す。25%の確率で相手を毒状態にする。", s2: ["スズメバチの羽音", 175, "wind"], d2: "羽音の振動で敵全体を近距離から惑わす。20%の確率で相手を混乱状態にする。", ab: ["小吉の執念", "攻撃を受けて生き残ったとき、自分のこうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "オオスズメバチの手術", classId: "hero", elementId: "brave", subElementId: "flame", hp: 285, atk: 39, spd: 38, form: "humanoid", species: "tfshokichi", skin: "#ffe0d0", hair: "#23232e", primary: "#ffffff", secondary: "#26355e", accent: "#f4c92f", s1: ["小吉の針", 265, "brave"], d1: "スズメバチの針で敵1体を近距離から刺す。25%の確率で相手を毒状態にする。", s2: ["スズメバチの羽音", 175, "wind"], d2: "羽音の振動で敵全体を近距離から惑わす。20%の確率で相手を混乱状態にする。", ab: ["小吉の執念", "攻撃を受けて生き残ったとき、自分のこうげきが1段階アップする。"] });
 }
 export const BATCH30_CARDS: [string[], (name: string) => GeneratedCard][] = [
   [FGOISHTAR_NAMES, fgoIshtarCard], [FGOERESHKIGAL_NAMES, fgoEreshkigalCard],

@@ -20,7 +20,7 @@ export function zzAkiraCard(name: string): GeneratedCard {
 }
 export const ZZRIN_NAMES = ["リン（ゼンゼロ）", "りん（ぜんぜろ）", "リン（ゼンレスゾーンゼロ）", "りん（ぜんれすぞーんぜろ）"];
 export function zzRinCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "もう一人のプロキシ", classId: "hero", elementId: "lovely", subElementId: "normal", hp: 248, atk: 29, spd: 34, form: "humanoid", species: "zzrin", skin: "#ffe0d0", hair: "#26355e", primary: "#23232e", secondary: "#e8862a", accent: "#f4c92f", s1: ["ビデオ屋の声援", 168, "lovely"], d1: "明るい声援で味方全体のHPを回復する。", s2: ["妹の突進", 214, "battle"], d2: "元気よく突進して敵1体を近距離から弾く。25%の確率で相手を興奮状態にする。", ab: ["プロキシ兄妹の絆", "味方全員が場にいる間、自分の与えるダメージが1.2倍になる。"] });
+  return extraFixedCard(name, { epithet: "もう一人のプロキシ", classId: "hero", elementId: "lovely", subElementId: "normal", hp: 248, atk: 29, spd: 34, form: "humanoid", species: "zzrin", skin: "#ffe0d0", hair: "#26355e", primary: "#23232e", secondary: "#e8862a", accent: "#f4c92f", s1: ["ビデオ屋の声援", 168, "lovely"], d1: "明るい声援で味方全体のHPを回復する。", s2: ["妹の突進", 214, "brave"], d2: "元気よく突進して敵1体を近距離から弾く。25%の確率で相手を興奮状態にする。", ab: ["プロキシ兄妹の絆", "味方全員が場にいる間、自分の与えるダメージが1.2倍になる。"] });
 }
 export const ZZNICOLE_NAMES = ["ニコ・デマラ", "にこ・でまら", "ニコデマラ", "にこでまら", "Nicole Demara"];
 export function zzNicoleCard(name: string): GeneratedCard {
@@ -28,11 +28,11 @@ export function zzNicoleCard(name: string): GeneratedCard {
 }
 export const ZZANBY_NAMES = ["アンビー・デマラ", "あんびー・でまら", "アンビーデマラ", "あんびーでまら", "Anby Demara", "アンビー", "あんびー"];
 export function zzAnbyCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "邪兎屋の剣士", classId: "swordsman", elementId: "thunder", subElementId: "battle", hp: 258, atk: 35, spd: 38, form: "humanoid", species: "zzanby", skin: "#ffe0d0", hair: "#e8e8f0", primary: "#23232e", secondary: "#6abe30", accent: "#f4c92f", s1: ["電撃の太刀", 244, "thunder"], d1: "電撃をまとった太刀で敵1体を近距離から斬る。", s2: ["雷光の斬撃波", 168, "thunder"], d2: "雷光の斬撃波で敵全体を遠距離から薙ぐ。20%の確率で相手を麻痺状態にする。", ab: ["アンビーの身捌き", "25%の確率で攻撃を回避する。"] });
+  return extraFixedCard(name, { epithet: "邪兎屋の剣士", classId: "swordsman", elementId: "thunder", subElementId: "brave", hp: 258, atk: 35, spd: 38, form: "humanoid", species: "zzanby", skin: "#ffe0d0", hair: "#e8e8f0", primary: "#23232e", secondary: "#6abe30", accent: "#f4c92f", s1: ["電撃の太刀", 244, "thunder"], d1: "電撃をまとった太刀で敵1体を近距離から斬る。", s2: ["雷光の斬撃波", 168, "thunder"], d2: "雷光の斬撃波で敵全体を遠距離から薙ぐ。20%の確率で相手を麻痺状態にする。", ab: ["アンビーの身捌き", "25%の確率で攻撃を回避する。"] });
 }
 export const ZZBILLY_NAMES = ["ビリー・キッド", "びりー・きっど", "ビリーキッド", "びりーきっど", "Billy Kid"];
 export function zzBillyCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "スターライトナイトのファン", classId: "hero", elementId: "metal", subElementId: "battle", hp: 260, atk: 34, spd: 33, form: "humanoid", species: "zzbilly", skin: "#3a3f4a", hair: "#ffffff", primary: "#d92b3a", secondary: "#23232e", accent: "#f4c92f", s1: ["双銃乱射", 226, "metal"], d1: "双銃の乱射で敵1体を遠距離から撃つ。25%の確率で相手を恐怖状態にする。", s2: ["スターライトの輝き", 154, "lovely"], d2: "決めポーズの輝きで敵全体を遠距離から魅了する。20%の確率で相手を興奮状態にする。", ab: ["ビリーの先手", "常に先手で攻撃する。"] });
+  return extraFixedCard(name, { epithet: "スターライトナイトのファン", classId: "hero", elementId: "metal", subElementId: "brave", hp: 260, atk: 34, spd: 33, form: "humanoid", species: "zzbilly", skin: "#3a3f4a", hair: "#ffffff", primary: "#d92b3a", secondary: "#23232e", accent: "#f4c92f", s1: ["双銃乱射", 226, "metal"], d1: "双銃の乱射で敵1体を遠距離から撃つ。25%の確率で相手を恐怖状態にする。", s2: ["スターライトの輝き", 154, "lovely"], d2: "決めポーズの輝きで敵全体を遠距離から魅了する。20%の確率で相手を興奮状態にする。", ab: ["ビリーの先手", "常に先手で攻撃する。"] });
 }
 export const ZZNEKOMATA_NAMES = ["猫宮又奈", "ねこみやまたな", "ネコミヤマタナ"];
 export function zzNekomataCard(name: string): GeneratedCard {
@@ -40,11 +40,11 @@ export function zzNekomataCard(name: string): GeneratedCard {
 }
 export const ZZBEN_NAMES = ["ベン・ビガー", "べん・びがー", "ベンビガー", "べんびがー", "Ben Bigger"];
 export function zzBenCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "白祇重工の熊", classId: "hero", elementId: "earth", subElementId: "battle", hp: 292, atk: 38, spd: 20, form: "beast", species: "zzben", skin: "#8a5a3a", hair: "#5d4037", primary: "#ffffff", secondary: "#e8862a", accent: "#23232e", s1: ["杭打ちの重撃", 262, "earth"], d1: "杭打ち機の重撃で敵1体を近距離から打ち込む。25%の確率で相手を恐怖状態にする。", s2: ["杭の衝撃", 168, "earth"], d2: "杭の衝撃波で敵全体を近距離から震わせる。20%の確率で相手を麻痺状態にする。", ab: ["ベンの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。"] });
+  return extraFixedCard(name, { epithet: "白祇重工の熊", classId: "hero", elementId: "earth", subElementId: "brave", hp: 292, atk: 38, spd: 20, form: "beast", species: "zzben", skin: "#8a5a3a", hair: "#5d4037", primary: "#ffffff", secondary: "#e8862a", accent: "#23232e", s1: ["杭打ちの重撃", 262, "earth"], d1: "杭打ち機の重撃で敵1体を近距離から打ち込む。25%の確率で相手を恐怖状態にする。", s2: ["杭の衝撃", 168, "earth"], d2: "杭の衝撃波で敵全体を近距離から震わせる。20%の確率で相手を麻痺状態にする。", ab: ["ベンの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const ZZKOLEDA_NAMES = ["クレタ・ベロボーグ", "くれた・べろぼーぐ", "クレタベロボーグ", "くれたべろぼーぐ", "Koleda Belobog", "クレタ", "くれた"];
 export function zzKoledaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "白祇重工の社長", classId: "hero", elementId: "flame", subElementId: "battle", hp: 256, atk: 34, spd: 30, form: "humanoid", species: "zzkoleda", skin: "#ffe0d0", hair: "#f07f2e", primary: "#ffffff", secondary: "#e8862a", accent: "#d92b3a", s1: ["炎のハンマー", 248, "flame"], d1: "炎のハンマーで敵1体を近距離から叩く。25%の確率で相手を火傷状態にする。", s2: ["白祇社長の号令", 0, "battle"], d2: "社長の号令で味方全体のこうげきを1段階アップさせる。", ab: ["クレタの執念", "ダメージを受けるたび、こうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "白祇重工の社長", classId: "hero", elementId: "flame", subElementId: "brave", hp: 256, atk: 34, spd: 30, form: "humanoid", species: "zzkoleda", skin: "#ffe0d0", hair: "#f07f2e", primary: "#ffffff", secondary: "#e8862a", accent: "#d92b3a", s1: ["炎のハンマー", 248, "flame"], d1: "炎のハンマーで敵1体を近距離から叩く。25%の確率で相手を火傷状態にする。", s2: ["白祇社長の号令", 0, "brave"], d2: "社長の号令で味方全体のこうげきを1段階アップさせる。", ab: ["クレタの執念", "ダメージを受けるたび、こうげきが1段階アップする。"] });
 }
 export const ZZANTON_NAMES = ["アンドー・イワノフ", "あんどー・いわのふ", "アンドーイワノフ", "あんどーいわのふ", "Anton Ivanov", "アンドー", "あんどー"];
 export function zzAntonCard(name: string): GeneratedCard {
@@ -56,7 +56,7 @@ export function zzGraceCard(name: string): GeneratedCard {
 }
 export const ZZLYCAON_NAMES = ["フォン・ライカン", "ふぉん・らいかん", "フォンライカン", "ふぉんらいかん", "Von Lycaon", "ライカン", "らいかん"];
 export function zzLycaonCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ヴィクトリア家政の執事", classId: "hero", elementId: "ice", subElementId: "battle", hp: 272, atk: 37, spd: 35, form: "beast", species: "zzlycaon", skin: "#ffffff", hair: "#e8e8f0", primary: "#23232e", secondary: "#ffffff", accent: "#d92b3a", s1: ["氷の蹴撃", 252, "ice"], d1: "氷をまとった蹴撃で敵1体を近距離から蹴り上げる。25%の確率で相手を凍結状態にする。", s2: ["執事の威圧", 166, "dark"], d2: "執事の威圧で敵全体を遠距離からすくませる。20%の確率で相手を恐怖状態にする。", ab: ["ライカンの威圧", "自分が場にいる間、敵全体の与えるダメージが0.9倍になる。"] });
+  return extraFixedCard(name, { epithet: "ヴィクトリア家政の執事", classId: "hero", elementId: "ice", subElementId: "brave", hp: 272, atk: 37, spd: 35, form: "beast", species: "zzlycaon", skin: "#ffffff", hair: "#e8e8f0", primary: "#23232e", secondary: "#ffffff", accent: "#d92b3a", s1: ["氷の蹴撃", 252, "ice"], d1: "氷をまとった蹴撃で敵1体を近距離から蹴り上げる。25%の確率で相手を凍結状態にする。", s2: ["執事の威圧", 166, "dark"], d2: "執事の威圧で敵全体を遠距離からすくませる。20%の確率で相手を恐怖状態にする。", ab: ["ライカンの威圧", "自分が場にいる間、敵全体の与えるダメージが0.9倍になる。"] });
 }
 export const ZZELLEN_NAMES = ["エレン・ジョー", "えれん・じょー", "エレンジョー", "えれんじょー", "Ellen Joe"];
 export function zzEllenCard(name: string): GeneratedCard {

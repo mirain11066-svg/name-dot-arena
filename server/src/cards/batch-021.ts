@@ -20,7 +20,7 @@ export function bdRingabelCard(name: string): GeneratedCard {
 }
 export const BDEDEA_NAMES = ["イデア・リー", "いでありー", "Edea Lee"];
 export function bdEdeaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "公国の剣士", classId: "knight", elementId: "brave", subElementId: "battle", hp: 545, atk: 38, spd: 34, form: "humanoid", species: "bdedea", skin: "#ffe0d0", hair: "#f2d06b", primary: "#ffffff", secondary: "#d92b3a", accent: "#c0c8d4", s1: ["イデアの剣", 250, "brave"], d1: "剣で敵1体を近距離から斬る。25%の確率で相手をすくみ状態にする。", s2: ["イデアの突進", 170, "battle"], d2: "突進で敵全体に近距離から斬り込む。20%の確率で相手を恐怖状態にする。", ab: ["正義の心", "HPが半分以下になったとき、1回だけこうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "公国の剣士", classId: "knight", elementId: "brave", subElementId: "brave", hp: 545, atk: 38, spd: 34, form: "humanoid", species: "bdedea", skin: "#ffe0d0", hair: "#f2d06b", primary: "#ffffff", secondary: "#d92b3a", accent: "#c0c8d4", s1: ["イデアの剣", 250, "brave"], d1: "剣で敵1体を近距離から斬る。25%の確率で相手をすくみ状態にする。", s2: ["イデアの突進", 170, "brave"], d2: "突進で敵全体に近距離から斬り込む。20%の確率で相手を恐怖状態にする。", ab: ["正義の心", "HPが半分以下になったとき、1回だけこうげきが1段階アップする。"] });
 }
 export const BDAIRY_NAMES = ["エアリー", "えありー", "Airy"];
 export function bdAiryCard(name: string): GeneratedCard {
@@ -48,7 +48,7 @@ export function bdPurinCard(name: string): GeneratedCard {
 }
 export const BDJEAN_NAMES = ["ジャン・アンガルド", "じゃんあんがるど", "ジャン", "じゃん", "Jean Angard"];
 export function bdJeanCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "フェンサー", classId: "swordsman", elementId: "wind", subElementId: "battle", hp: 535, atk: 38, spd: 46, form: "humanoid", species: "bdjean", skin: "#f2c79b", hair: "#6d4c41", primary: "#2a4d9b", secondary: "#ffffff", accent: "#f4c92f", s1: ["ジャンのレイピア", 245, "wind"], d1: "レイピアで敵1体を近距離から突く。25%の確率で相手のすばやさが1段階下がる。", s2: ["フェンシングの舞", 160, "battle"], d2: "舞うような剣技で敵全体を近距離から斬る。20%の確率で相手をすくみ状態にする。", ab: ["烈火のウルフ", "攻撃が命中したとき、25%の確率で自分のすばやさが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "フェンサー", classId: "swordsman", elementId: "wind", subElementId: "brave", hp: 535, atk: 38, spd: 46, form: "humanoid", species: "bdjean", skin: "#f2c79b", hair: "#6d4c41", primary: "#2a4d9b", secondary: "#ffffff", accent: "#f4c92f", s1: ["ジャンのレイピア", 245, "wind"], d1: "レイピアで敵1体を近距離から突く。25%の確率で相手のすばやさが1段階下がる。", s2: ["フェンシングの舞", 160, "brave"], d2: "舞うような剣技で敵全体を近距離から斬る。20%の確率で相手をすくみ状態にする。", ab: ["烈火のウルフ", "攻撃が命中したとき、25%の確率で自分のすばやさが1段階アップする。"] });
 }
 export const BDNIKOLAI_NAMES = ["ニコライ・ニコラニコフ", "にこらいにこらにこふ", "ニコライ", "にこらい", "Nikolai Nikolanikov"];
 export function bdNikolaiCard(name: string): GeneratedCard {

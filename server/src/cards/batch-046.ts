@@ -85,7 +85,7 @@ export function bnshirabeCard(name: string): GeneratedCard {
 }
 export const BNOJI_NAMES = ["おじちゃん", "おじちゃん（ぼくのなつやすみ）", "ぼくのなつやすみのおじちゃん"];
 export function bnojiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "陶芸のおじちゃん", classId: "hero", elementId: "earth", subElementId: "battle", hp: 268, atk: 38, spd: 26, form: "humanoid", species: "bnoji", skin: "#f2c79b", hair: "#23232e", primary: "#2a5ab0", secondary: "#5a3a2a", accent: "#e8862a", s1: ["おじちゃんの陶芸", 224, "earth"], d1: "陶芸の腕前で敵1体を近距離から打ち倒す。", s2: ["おじちゃんのろくろ", 0, "earth"], d2: "ろくろの圧で敵1体のすばやさを1段階低下させる。", ab: ["おじちゃんの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。夏休みの思い出：HPが80%以上の間、与えるダメージが15%上がる。"] });
+  return extraFixedCard(name, { epithet: "陶芸のおじちゃん", classId: "hero", elementId: "earth", subElementId: "brave", hp: 268, atk: 38, spd: 26, form: "humanoid", species: "bnoji", skin: "#f2c79b", hair: "#23232e", primary: "#2a5ab0", secondary: "#5a3a2a", accent: "#e8862a", s1: ["おじちゃんの陶芸", 224, "earth"], d1: "陶芸の腕前で敵1体を近距離から打ち倒す。", s2: ["おじちゃんのろくろ", 0, "earth"], d2: "ろくろの圧で敵1体のすばやさを1段階低下させる。", ab: ["おじちゃんの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。夏休みの思い出：HPが80%以上の間、与えるダメージが15%上がる。"] });
 }
 export const BNOBA_NAMES = ["おばちゃん", "おばちゃん（ぼくのなつやすみ）", "ぼくのなつやすみのおばちゃん"];
 export function bnobaCard(name: string): GeneratedCard {
@@ -93,7 +93,7 @@ export function bnobaCard(name: string): GeneratedCard {
 }
 export const BNGUTS_NAMES = ["ガッツ", "がっつ", "ガッツ（ぼくのなつやすみ）", "ぼくのなつやすみのガッツ", "Guts (Boku no Natsuyasumi)"];
 export function bngutsCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "カブトムシの少年", classId: "hero", elementId: "leaf", subElementId: "battle", hp: 254, atk: 37, spd: 39, form: "humanoid", species: "bnguts", skin: "#f2c79b", hair: "#23232e", primary: "#2e7d32", secondary: "#f4c92f", accent: "#6b4a2a", s1: ["ガッツのカブトムシ相撲", 228, "leaf"], d1: "カブトムシ相撲の勢いで敵1体を近距離から押し倒す。", s2: ["ガッツの虫かご投げ", 196, "battle"], d2: "虫かごを投げて敵1体を遠距離から打ち倒す。20%の確率で相手を麻痺状態にする。", ab: ["ガッツの執念", "ダメージを受けるたび、こうげきが1段階アップする。夏休みの思い出：HPが80%以上の間、与えるダメージが15%上がる。"] });
+  return extraFixedCard(name, { epithet: "カブトムシの少年", classId: "hero", elementId: "leaf", subElementId: "brave", hp: 254, atk: 37, spd: 39, form: "humanoid", species: "bnguts", skin: "#f2c79b", hair: "#23232e", primary: "#2e7d32", secondary: "#f4c92f", accent: "#6b4a2a", s1: ["ガッツのカブトムシ相撲", 228, "leaf"], d1: "カブトムシ相撲の勢いで敵1体を近距離から押し倒す。", s2: ["ガッツの虫かご投げ", 196, "brave"], d2: "虫かごを投げて敵1体を遠距離から打ち倒す。20%の確率で相手を麻痺状態にする。", ab: ["ガッツの執念", "ダメージを受けるたび、こうげきが1段階アップする。夏休みの思い出：HPが80%以上の間、与えるダメージが15%上がる。"] });
 }
 export const BATCH46_CARDS: [string[], (name: string) => GeneratedCard][] = [[CGSTEVE_NAMES, cgsteveCard], [CGBETSY_NAMES, cgbetsyCard], [CGBILL_NAMES, cgbillCard], [CGHUNDLEY_NAMES, cghundleyCard], [CGMARGARET_NAMES, cgmargaretCard], [CGJUNIOR_NAMES, cgjuniorCard], [CGLARRY_NAMES, cglarryCard], [CGALLIE_NAMES, cgallieCard], [CGCHARKIE_NAMES, cgcharkieCard], [CGFLAMES_NAMES, cgflamesCard], [CGPEPPERONI_NAMES, cgpepperoniCard], [CGCLAUDIA_NAMES, cgclaudiaCard], [CGRANKIN_NAMES, cgrankinCard], [CGBLOOMSBERRY_NAMES, cgbloomsberryCard], [BNBOKU_NAMES, bnbokuCard], [BNMOE_NAMES, bnmoeCard], [BNSHIRABE_NAMES, bnshirabeCard], [BNOJI_NAMES, bnojiCard], [BNOBA_NAMES, bnobaCard], [BNGUTS_NAMES, bngutsCard]];
 export function batch46Card(name: string): GeneratedCard | null {

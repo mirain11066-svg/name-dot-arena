@@ -15,7 +15,7 @@ import type { GeneratedCard } from "../card-core";
 // FULL_CARD_ART に所有。
 export const UTUNDYNE_NAMES = ["アンダイン", "あんだいん", "アンダイン（UNDERTALE）", "あんだいん（UNDERTALE）", "Undyne"];
 export function utUndyneCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "正義の槍使い", classId: "knight", elementId: "water", subElementId: "battle", hp: 288, atk: 39, spd: 34, form: "humanoid", species: "utundyne", skin: "#3e9be8", hair: "#d92b3a", primary: "#3a3f4a", secondary: "#23232e", accent: "#7cc7ff", s1: ["正義の槍", 268, "water"], d1: "正義の槍で敵1体を近距離から突く。25%の確率で相手を恐怖状態にする。", s2: ["アンダインの槍雨", 172, "water"], d2: "アンダインの槍雨を降らせ敵全体を遠距離から撃つ。20%の確率で相手を恐怖状態にする。", ab: ["アンダインの根性", "HPが0になるダメージを受けても、1回だけHP1で耐える。"] });
+  return extraFixedCard(name, { epithet: "正義の槍使い", classId: "knight", elementId: "water", subElementId: "brave", hp: 288, atk: 39, spd: 34, form: "humanoid", species: "utundyne", skin: "#3e9be8", hair: "#d92b3a", primary: "#3a3f4a", secondary: "#23232e", accent: "#7cc7ff", s1: ["正義の槍", 268, "water"], d1: "正義の槍で敵1体を近距離から突く。25%の確率で相手を恐怖状態にする。", s2: ["アンダインの槍雨", 172, "water"], d2: "アンダインの槍雨を降らせ敵全体を遠距離から撃つ。20%の確率で相手を恐怖状態にする。", ab: ["アンダインの根性", "HPが0になるダメージを受けても、1回だけHP1で耐える。"] });
 }
 export const UTNAPSTABLOOK_NAMES = ["ナプスタブルーク", "なぷすたぶるーく", "ナプスタ", "なぷすた", "Napstablook", "ナプスタブークのおじさん", "なぷすたぶーくのおじさん", "ナプスタブルークのおじさん", "なぷすたぶるーくのおじさん"];
 export function utNapstablookCard(name: string): GeneratedCard {
@@ -63,11 +63,11 @@ export function utSnowdrakeCard(name: string): GeneratedCard {
 }
 export const UTRG01_NAMES = ["ロイヤル・ガード1号", "ろいやる・がーどいちごう", "ロイヤルガード1号", "ろいやるがーどいちごう", "Royal Guard 01", "RG01", "ロイヤル・ガード", "ろいやる・がーど", "ロイヤルガード", "ろいやるがーど", "Royal Guard"];
 export function utRg01Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "兎耳の王立騎士", classId: "knight", elementId: "metal", subElementId: "battle", hp: 280, atk: 37, spd: 30, form: "humanoid", species: "utrg01", skin: "#ffffff", hair: "#8a8a9a", primary: "#3a3f4a", secondary: "#23232e", accent: "#c8ccd8", s1: ["王立騎士の槍", 252, "metal"], d1: "王立騎士の槍で敵1体を近距離から突く。25%の確率で相手を恐怖状態にする。", s2: ["守護の号令", 0, "battle"], d2: "守護の号令で味方全体のこうげきを1段階アップさせる。", ab: ["ロイヤルガード1号の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。"] });
+  return extraFixedCard(name, { epithet: "兎耳の王立騎士", classId: "knight", elementId: "metal", subElementId: "brave", hp: 280, atk: 37, spd: 30, form: "humanoid", species: "utrg01", skin: "#ffffff", hair: "#8a8a9a", primary: "#3a3f4a", secondary: "#23232e", accent: "#c8ccd8", s1: ["王立騎士の槍", 252, "metal"], d1: "王立騎士の槍で敵1体を近距離から突く。25%の確率で相手を恐怖状態にする。", s2: ["守護の号令", 0, "brave"], d2: "守護の号令で味方全体のこうげきを1段階アップさせる。", ab: ["ロイヤルガード1号の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const UTRG02_NAMES = ["ロイヤル・ガード2号", "ろいやる・がーどにごう", "ロイヤルガード2号", "ろいやるがーどにごう", "Royal Guard 02", "RG02"];
 export function utRg02Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "竜角の王立騎士", classId: "knight", elementId: "battle", subElementId: "metal", hp: 282, atk: 38, spd: 28, form: "dragon", species: "utrg02", skin: "#8a8a9a", hair: "#23232e", primary: "#23232e", secondary: "#3a3f4a", accent: "#9a5cf0", s1: ["王立騎士の大剣", 262, "battle"], d1: "王立騎士の大剣で敵1体を近距離から斬る。25%の確率で相手を恐怖状態にする。", s2: ["王立騎士の咆哮", 174, "battle"], d2: "王立騎士の咆哮で敵全体を遠距離から怯ませる。20%の確率で相手を混乱状態にする。", ab: ["ロイヤルガード2号の執念", "攻撃を受けて生き残ったとき、自分のこうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "竜角の王立騎士", classId: "knight", elementId: "brave", subElementId: "metal", hp: 282, atk: 38, spd: 28, form: "dragon", species: "utrg02", skin: "#8a8a9a", hair: "#23232e", primary: "#23232e", secondary: "#3a3f4a", accent: "#9a5cf0", s1: ["王立騎士の大剣", 262, "brave"], d1: "王立騎士の大剣で敵1体を近距離から斬る。25%の確率で相手を恐怖状態にする。", s2: ["王立騎士の咆哮", 174, "brave"], d2: "王立騎士の咆哮で敵全体を遠距離から怯ませる。20%の確率で相手を混乱状態にする。", ab: ["ロイヤルガード2号の執念", "攻撃を受けて生き残ったとき、自分のこうげきが1段階アップする。"] });
 }
 export const UTGLYDE_NAMES = ["グライド", "ぐらいど", "グライド（UNDERTALE）", "ぐらいど（UNDERTALE）", "Glyde"];
 export function utGlydeCard(name: string): GeneratedCard {
@@ -75,19 +75,19 @@ export function utGlydeCard(name: string): GeneratedCard {
 }
 export const UTGREATERDOG_NAMES = ["グレータードッグ", "ぐれーたーどっぐ", "Greater Dog"];
 export function utGreaterDogCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "鎧の大きな犬", classId: "knight", elementId: "battle", subElementId: "normal", hp: 286, atk: 39, spd: 31, form: "beast", species: "utgreaterdog", skin: "#ffffff", hair: "#ffffff", primary: "#c8ccd8", secondary: "#8a8a9a", accent: "#3e9be8", s1: ["グレータードッグの槍", 272, "battle"], d1: "大きな槍で敵1体を近距離から突く。25%の確率で相手を恐怖状態にする。", s2: ["グレータードッグの突進", 180, "normal"], d2: "グレータードッグの突進で敵全体へ近距離から体当たりする。20%の確率で相手を混乱状態にする。", ab: ["グレータードッグの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。"] });
+  return extraFixedCard(name, { epithet: "鎧の大きな犬", classId: "knight", elementId: "brave", subElementId: "normal", hp: 286, atk: 39, spd: 31, form: "beast", species: "utgreaterdog", skin: "#ffffff", hair: "#ffffff", primary: "#c8ccd8", secondary: "#8a8a9a", accent: "#3e9be8", s1: ["グレータードッグの槍", 272, "brave"], d1: "大きな槍で敵1体を近距離から突く。25%の確率で相手を恐怖状態にする。", s2: ["グレータードッグの突進", 180, "normal"], d2: "グレータードッグの突進で敵全体へ近距離から体当たりする。20%の確率で相手を混乱状態にする。", ab: ["グレータードッグの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。"] });
 }
 export const UTLESSERDOG_NAMES = ["レッサードッグ", "れっさーどっぐ", "Lesser Dog"];
 export function utLesserDogCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "首の伸びる犬騎士", classId: "knight", elementId: "normal", subElementId: "battle", hp: 240, atk: 30, spd: 41, form: "beast", species: "utlesserdog", skin: "#ffffff", hair: "#f6e3c0", primary: "#8a8a9a", secondary: "#23232e", accent: "#f49ac1", s1: ["レッサードッグの剣", 208, "battle"], d1: "剣で敵1体を近距離から斬る。25%の確率で相手を興奮状態にする。", s2: ["首伸ばしアタック", 202, "normal"], d2: "伸びた首で敵1体を遠距離から頭突きする。25%の確率で相手を混乱状態にする。", ab: ["レッサードッグの先手", "常に先手で攻撃する。"] });
+  return extraFixedCard(name, { epithet: "首の伸びる犬騎士", classId: "knight", elementId: "normal", subElementId: "brave", hp: 240, atk: 30, spd: 41, form: "beast", species: "utlesserdog", skin: "#ffffff", hair: "#f6e3c0", primary: "#8a8a9a", secondary: "#23232e", accent: "#f49ac1", s1: ["レッサードッグの剣", 208, "brave"], d1: "剣で敵1体を近距離から斬る。25%の確率で相手を興奮状態にする。", s2: ["首伸ばしアタック", 202, "normal"], d2: "伸びた首で敵1体を遠距離から頭突きする。25%の確率で相手を混乱状態にする。", ab: ["レッサードッグの先手", "常に先手で攻撃する。"] });
 }
 export const UTDOGAMY_NAMES = ["ドッグミー", "どっぐみー", "Dogamy"];
 export function utDogamyCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "斧の犬夫婦・夫", classId: "knight", elementId: "battle", subElementId: "lovely", hp: 268, atk: 36, spd: 34, form: "beast", species: "utdogamy", skin: "#ffffff", hair: "#23232e", primary: "#23232e", secondary: "#3a3f4a", accent: "#f49ac1", s1: ["ドッグミーの斧", 258, "battle"], d1: "斧で敵1体を近距離から斬る。25%の確率で相手を恐怖状態にする。", s2: ["夫婦の連携", 170, "lovely"], d2: "夫婦の連携で敵全体を近距離から薙ぐ。20%の確率で相手を興奮状態にする。", ab: ["ドッグミーの絆", "味方全員が健在の間、自分のこうげきが1.2倍になる。"] });
+  return extraFixedCard(name, { epithet: "斧の犬夫婦・夫", classId: "knight", elementId: "brave", subElementId: "lovely", hp: 268, atk: 36, spd: 34, form: "beast", species: "utdogamy", skin: "#ffffff", hair: "#23232e", primary: "#23232e", secondary: "#3a3f4a", accent: "#f49ac1", s1: ["ドッグミーの斧", 258, "brave"], d1: "斧で敵1体を近距離から斬る。25%の確率で相手を恐怖状態にする。", s2: ["夫婦の連携", 170, "lovely"], d2: "夫婦の連携で敵全体を近距離から薙ぐ。20%の確率で相手を興奮状態にする。", ab: ["ドッグミーの絆", "味方全員が健在の間、自分のこうげきが1.2倍になる。"] });
 }
 export const UTDOGARESSA_NAMES = ["ドッグアミー", "どっぐあみー", "Dogaressa"];
 export function utDogaressaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "斧の犬夫婦・妻", classId: "knight", elementId: "battle", subElementId: "lovely", hp: 266, atk: 35, spd: 35, form: "beast", species: "utdogaressa", skin: "#ffffff", hair: "#23232e", primary: "#23232e", secondary: "#3a3f4a", accent: "#e83a8a", s1: ["ドッグアミーの斧", 238, "battle"], d1: "斧で敵1体を近距離から斬る。25%の確率で相手を混乱状態にする。", s2: ["ドッグアミーの手当て", 160, "lovely"], d2: "ドッグアミーの手当てで味方1体のHPを回復する。", ab: ["ドッグアミーの応援", "自分が場にいる間、味方全体の与えるダメージが1.15倍になる。"] });
+  return extraFixedCard(name, { epithet: "斧の犬夫婦・妻", classId: "knight", elementId: "brave", subElementId: "lovely", hp: 266, atk: 35, spd: 35, form: "beast", species: "utdogaressa", skin: "#ffffff", hair: "#23232e", primary: "#23232e", secondary: "#3a3f4a", accent: "#e83a8a", s1: ["ドッグアミーの斧", 238, "brave"], d1: "斧で敵1体を近距離から斬る。25%の確率で相手を混乱状態にする。", s2: ["ドッグアミーの手当て", 160, "lovely"], d2: "ドッグアミーの手当てで味方1体のHPを回復する。", ab: ["ドッグアミーの応援", "自分が場にいる間、味方全体の与えるダメージが1.15倍になる。"] });
 }
 export const UTJERRY_NAMES = ["ジェリー", "じぇりー", "ジェリー（UNDERTALE）", "じぇりー（UNDERTALE）", "Jerry"];
 export function utJerryCard(name: string): GeneratedCard {

@@ -31,7 +31,7 @@ export function dkkiddyCard(name: string): GeneratedCard {
 }
 export const DKCHUNKY_NAMES = ["チャンキーコング", "ちゃんきーこんぐ", "チャンキー", "ちゃんきー", "チャンキーコング（ドンキーコング）", "ドンキーコングのチャンキーコング", "Chunky Kong"];
 export function dkchunkyCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "心優しい巨漢", classId: "hero", elementId: "earth", subElementId: "battle", hp: 282, atk: 40, spd: 22, form: "beast", species: "dkchunky", skin: "#8a5a34", hair: "#5d3a1a", primary: "#2a4d9b", secondary: "#ffffff", accent: "#d92b3a", s1: ["チャンキーの大パンチ", 248, "battle"], d1: "大きな拳で敵1体を近距離から殴る。使用後は1ターン休む。", s2: ["チャンキーの地面ドンドン", 178, "earth"], d2: "地面を叩いて敵全体を近距離から震わせる。20%の確率で相手を恐怖状態にする。", ab: ["チャンキーの根性", "HPが0になるダメージを受けても、1回だけHP1で耐える。バナナの恵み：HPが半分以下の間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "心優しい巨漢", classId: "hero", elementId: "earth", subElementId: "brave", hp: 282, atk: 40, spd: 22, form: "beast", species: "dkchunky", skin: "#8a5a34", hair: "#5d3a1a", primary: "#2a4d9b", secondary: "#ffffff", accent: "#d92b3a", s1: ["チャンキーの大パンチ", 248, "brave"], d1: "大きな拳で敵1体を近距離から殴る。使用後は1ターン休む。", s2: ["チャンキーの地面ドンドン", 178, "earth"], d2: "地面を叩いて敵全体を近距離から震わせる。20%の確率で相手を恐怖状態にする。", ab: ["チャンキーの根性", "HPが0になるダメージを受けても、1回だけHP1で耐える。バナナの恵み：HPが半分以下の間、与えるダメージが12%上がる。"] });
 }
 export const DKTINY_NAMES = ["タイニーコング", "たいにーこんぐ", "タイニー", "たいにー", "タイニーコング（ドンキーコング）", "ドンキーコングのタイニーコング", "Tiny Kong"];
 export function dktinyCard(name: string): GeneratedCard {
@@ -39,7 +39,7 @@ export function dktinyCard(name: string): GeneratedCard {
 }
 export const DKLANKY_NAMES = ["ランキーコング", "らんきーこんぐ", "ランキー", "らんきー", "ランキーコング（ドンキーコング）", "ドンキーコングのランキーコング", "Lanky Kong"];
 export function dklankyCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "長い腕の道化師", classId: "hero", elementId: "wind", subElementId: "battle", hp: 254, atk: 35, spd: 40, form: "beast", species: "dklanky", skin: "#d97a2a", hair: "#d97a2a", primary: "#2a4d9b", secondary: "#ffffff", accent: "#d92b3a", s1: ["ランキーの長い腕パンチ", 228, "battle"], d1: "長い腕を伸ばして敵1体を遠距離から殴る。", s2: ["ランキーの逆立ちキック", 176, "wind"], d2: "逆立ちキックで敵全体を近距離から蹴り回す。", ab: ["ランキーの急所", "クリティカル率が30%になる。バナナの恵み：HPが半分以下の間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "長い腕の道化師", classId: "hero", elementId: "wind", subElementId: "brave", hp: 254, atk: 35, spd: 40, form: "beast", species: "dklanky", skin: "#d97a2a", hair: "#d97a2a", primary: "#2a4d9b", secondary: "#ffffff", accent: "#d92b3a", s1: ["ランキーの長い腕パンチ", 228, "brave"], d1: "長い腕を伸ばして敵1体を遠距離から殴る。", s2: ["ランキーの逆立ちキック", 176, "wind"], d2: "逆立ちキックで敵全体を近距離から蹴り回す。", ab: ["ランキーの急所", "クリティカル率が30%になる。バナナの恵み：HPが半分以下の間、与えるダメージが12%上がる。"] });
 }
 export const DKKROOL_NAMES = ["キングクルール", "きんぐくるーる", "キング・クルール", "きんぐ・くるーる", "クルール", "くるーる", "キングクルール（ドンキーコング）", "ドンキーコングのキングクルール", "King K. Rool"];
 export function dkkroolCard(name: string): GeneratedCard {
@@ -51,11 +51,11 @@ export function dkqueenbCard(name: string): GeneratedCard {
 }
 export const DKKRUSHA_NAMES = ["クラッシャ", "くらっしゃ", "クラッシャ（ドンキーコング）", "ドンキーコングのクラッシャ", "Krusha"];
 export function dkkrushaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "青い筋肉クレムリン", classId: "monster", elementId: "battle", subElementId: "dark", hp: 280, atk: 39, spd: 24, form: "beast", species: "dkkrusha", skin: "#4a7ad0", hair: "#2a4d9b", primary: "#4a7ad0", secondary: "#f6e3c0", accent: "#d92b3a", s1: ["クラッシャの突進", 244, "battle"], d1: "筋肉の体で敵1体に近距離から突進する。使用後は1ターン休む。", s2: ["クラッシャの咆哮", 174, "battle"], d2: "筋肉の咆哮で敵全体を近距離から打つ。", ab: ["クラッシャの執念", "ダメージを受けるたび、こうげきが1段階アップする。バナナの恵み：HPが半分以下の間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "青い筋肉クレムリン", classId: "monster", elementId: "brave", subElementId: "dark", hp: 280, atk: 39, spd: 24, form: "beast", species: "dkkrusha", skin: "#4a7ad0", hair: "#2a4d9b", primary: "#4a7ad0", secondary: "#f6e3c0", accent: "#d92b3a", s1: ["クラッシャの突進", 244, "brave"], d1: "筋肉の体で敵1体に近距離から突進する。使用後は1ターン休む。", s2: ["クラッシャの咆哮", 174, "brave"], d2: "筋肉の咆哮で敵全体を近距離から打つ。", ab: ["クラッシャの執念", "ダメージを受けるたび、こうげきが1段階アップする。バナナの恵み：HPが半分以下の間、与えるダメージが12%上がる。"] });
 }
 export const DKKAPTAIN_NAMES = ["キャプテンクルール", "きゃぷてんくるーる", "キャプテン・クルール", "きゃぷてん・くるーる", "キャプテンクルール（ドンキーコング）", "ドンキーコングのキャプテンクルール", "Kaptain K. Rool", "Captain K. Rool"];
 export function dkkaptainCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "海賊船長クルール", classId: "monster", elementId: "water", subElementId: "dark", hp: 278, atk: 39, spd: 30, form: "beast", species: "dkkaptain", skin: "#3e9d4e", hair: "#2e7d32", primary: "#d92b3a", secondary: "#23232e", accent: "#f4c92f", s1: ["キャプテンの大砲", 182, "dark"], d1: "大砲を一斉射撃して敵全体を遠距離から打つ。20%の確率で相手をやけど状態にする。", s2: ["キャプテンの鉤爪", 236, "battle"], d2: "海賊の鉤爪で敵1体を近距離から切り裂く。", ab: ["キャプテンの絆", "味方全員が立っている間、こうげきが1.2倍になる。バナナの恵み：HPが半分以下の間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "海賊船長クルール", classId: "monster", elementId: "water", subElementId: "dark", hp: 278, atk: 39, spd: 30, form: "beast", species: "dkkaptain", skin: "#3e9d4e", hair: "#2e7d32", primary: "#d92b3a", secondary: "#23232e", accent: "#f4c92f", s1: ["キャプテンの大砲", 182, "dark"], d1: "大砲を一斉射撃して敵全体を遠距離から打つ。20%の確率で相手をやけど状態にする。", s2: ["キャプテンの鉤爪", 236, "brave"], d2: "海賊の鉤爪で敵1体を近距離から切り裂く。", ab: ["キャプテンの絆", "味方全員が立っている間、こうげきが1.2倍になる。バナナの恵み：HPが半分以下の間、与えるダメージが12%上がる。"] });
 }
 export const DKBARON_NAMES = ["バロンクルール", "ばろんくるーる", "バロン・クルール", "ばろん・くるーる", "バロンクルール（ドンキーコング）", "ドンキーコングのバロンクルール", "Baron K. Roolenstein"];
 export function dkbaronCard(name: string): GeneratedCard {
@@ -75,11 +75,11 @@ export function dksquitterCard(name: string): GeneratedCard {
 }
 export const DKRAMBI_NAMES = ["ランビ", "らんび", "ランビ（ドンキーコング）", "ドンキーコングのランビ", "Rambi"];
 export function dkrambiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "頼れるサイ", classId: "monster", elementId: "earth", subElementId: "battle", hp: 284, atk: 40, spd: 34, form: "beast", species: "dkrambi", skin: "#9aa3b2", hair: "#5a5a72", primary: "#9aa3b2", secondary: "#ffffff", accent: "#d92b3a", s1: ["ランビの突進", 246, "earth"], d1: "大きな角で敵1体に近距離から突進する。使用後は1ターン休む。", s2: ["ランビの角薙ぎ", 176, "earth"], d2: "角を薙ぎ払って敵全体を近距離から打つ。", ab: ["ランビの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。バナナの恵み：HPが半分以下の間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "頼れるサイ", classId: "monster", elementId: "earth", subElementId: "brave", hp: 284, atk: 40, spd: 34, form: "beast", species: "dkrambi", skin: "#9aa3b2", hair: "#5a5a72", primary: "#9aa3b2", secondary: "#ffffff", accent: "#d92b3a", s1: ["ランビの突進", 246, "earth"], d1: "大きな角で敵1体に近距離から突進する。使用後は1ターン休む。", s2: ["ランビの角薙ぎ", 176, "earth"], d2: "角を薙ぎ払って敵全体を近距離から打つ。", ab: ["ランビの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。バナナの恵み：HPが半分以下の間、与えるダメージが12%上がる。"] });
 }
 export const DKEXPRESSO_NAMES = ["エクスプレッソ", "えくすぷれっそ", "エクスプレッソ（ドンキーコング）", "ドンキーコングのエクスプレッソ", "Expresso"];
 export function dkexpressoCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "俊足のダチョウ", classId: "monster", elementId: "wind", subElementId: "normal", hp: 244, atk: 33, spd: 48, form: "beast", species: "dkexpresso", skin: "#f49ac1", hair: "#5a5a72", primary: "#5a5a72", secondary: "#ffffff", accent: "#f49ac1", s1: ["エクスプレッソのキック", 224, "battle"], d1: "長い脚のキックで敵1体を近距離から蹴る。", s2: ["エクスプレッソの旋風", 170, "wind"], d2: "羽ばたき旋風で敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["エクスプレッソの急所", "クリティカル率が30%になる。バナナの恵み：HPが半分以下の間、与えるダメージが12%上がる。"] });
+  return extraFixedCard(name, { epithet: "俊足のダチョウ", classId: "monster", elementId: "wind", subElementId: "normal", hp: 244, atk: 33, spd: 48, form: "beast", species: "dkexpresso", skin: "#f49ac1", hair: "#5a5a72", primary: "#5a5a72", secondary: "#ffffff", accent: "#f49ac1", s1: ["エクスプレッソのキック", 224, "brave"], d1: "長い脚のキックで敵1体を近距離から蹴る。", s2: ["エクスプレッソの旋風", 170, "wind"], d2: "羽ばたき旋風で敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["エクスプレッソの急所", "クリティカル率が30%になる。バナナの恵み：HPが半分以下の間、与えるダメージが12%上がる。"] });
 }
 export const DKSQUAWKS_NAMES = ["スコークス", "すこーくす", "スコークス（ドンキーコング）", "ドンキーコングのスコークス", "Squawks"];
 export function dksquawksCard(name: string): GeneratedCard {
@@ -91,7 +91,7 @@ export function gdamuroCard(name: string): GeneratedCard {
 }
 export const GDCHAR_NAMES = ["シャア・アズナブル", "しゃあ・あずなぶる", "シャアアズナブル", "しゃああずなぶる", "シャア", "しゃあ", "赤い彗星", "あかいすいせい", "シャア・アズナブル（ガンダム）", "ガンダムのシャア・アズナブル", "機動戦士ガンダムのシャア・アズナブル", "Char Aznable"];
 export function gdcharCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "赤い彗星", classId: "knight", elementId: "flame", subElementId: "dark", hp: 268, atk: 39, spd: 46, form: "humanoid", species: "gdchar", skin: "#f2c79b", hair: "#f6d94a", primary: "#d92b3a", secondary: "#23232e", accent: "#f4c92f", s1: ["シャアのキック", 240, "battle"], d1: "通常の3倍の速さのキックで敵1体を近距離から蹴る。", s2: ["シャアのバズーカ", 180, "flame"], d2: "バズーカを一斉射撃して敵全体を遠距離から打つ。20%の確率で相手をやけど状態にする。", ab: ["シャアの先手", "通常の3倍の速さで常に先手で攻撃する。"] });
+  return extraFixedCard(name, { epithet: "赤い彗星", classId: "knight", elementId: "flame", subElementId: "dark", hp: 268, atk: 39, spd: 46, form: "humanoid", species: "gdchar", skin: "#f2c79b", hair: "#f6d94a", primary: "#d92b3a", secondary: "#23232e", accent: "#f4c92f", s1: ["シャアのキック", 240, "brave"], d1: "通常の3倍の速さのキックで敵1体を近距離から蹴る。", s2: ["シャアのバズーカ", 180, "flame"], d2: "バズーカを一斉射撃して敵全体を遠距離から打つ。20%の確率で相手をやけど状態にする。", ab: ["シャアの先手", "通常の3倍の速さで常に先手で攻撃する。"] });
 }
 export const BATCH54_CARDS: [string[], (name: string) => GeneratedCard][] = [[DKDIXIE_NAMES, dkdixieCard], [DKCRANKY_NAMES, dkcrankyCard], [DKFUNKY_NAMES, dkfunkyCard], [DKKIDDY_NAMES, dkkiddyCard], [DKCHUNKY_NAMES, dkchunkyCard], [DKTINY_NAMES, dktinyCard], [DKLANKY_NAMES, dklankyCard], [DKKROOL_NAMES, dkkroolCard], [DKQUEENB_NAMES, dkqueenbCard], [DKKRUSHA_NAMES, dkkrushaCard], [DKKAPTAIN_NAMES, dkkaptainCard], [DKBARON_NAMES, dkbaronCard], [DKCANDY_NAMES, dkcandyCard], [DKSWANKY_NAMES, dkswankyCard], [DKSQUITTER_NAMES, dksquitterCard], [DKRAMBI_NAMES, dkrambiCard], [DKEXPRESSO_NAMES, dkexpressoCard], [DKSQUAWKS_NAMES, dksquawksCard], [GDAMURO_NAMES, gdamuroCard], [GDCHAR_NAMES, gdcharCard]];
 export function batch54Card(name: string): GeneratedCard | null {

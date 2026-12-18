@@ -29,11 +29,11 @@ export function mscoreCard(name: string): GeneratedCard {
 }
 export const KKKUNIO_NAMES = ["くにお", "クニオ", "くにお（くにおくん）", "くにおくんのくにお", "熱血硬派くにおくんのくにお", "Kunio"];
 export function kkkunioCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "熱血硬派", classId: "hero", elementId: "battle", subElementId: "flame", hp: 268, atk: 40, spd: 42, form: "humanoid", species: "kkkunio", skin: "#ffe0d0", hair: "#8a5a3a", primary: "#ffffff", secondary: "#d92b3a", accent: "#d92b3a", s1: ["くにおの熱血パンチ", 252, "battle"], d1: "熱血パンチで敵1体を近距離から殴る。使用後は1ターン休む。20%の確率で相手を麻痺状態にする。", s2: ["くにおの号令", 0, "flame"], d2: "熱血の号令で味方全体のこうげきを1段階アップさせる。", ab: ["くにおの絆", "味方全員が立っている間、こうげきが1.2倍になる。熱血の共鳴：自分以外のくにおくんシリーズの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "熱血硬派", classId: "hero", elementId: "brave", subElementId: "flame", hp: 268, atk: 40, spd: 42, form: "humanoid", species: "kkkunio", skin: "#ffe0d0", hair: "#8a5a3a", primary: "#ffffff", secondary: "#d92b3a", accent: "#d92b3a", s1: ["くにおの熱血パンチ", 252, "brave"], d1: "熱血パンチで敵1体を近距離から殴る。使用後は1ターン休む。20%の確率で相手を麻痺状態にする。", s2: ["くにおの号令", 0, "flame"], d2: "熱血の号令で味方全体のこうげきを1段階アップさせる。", ab: ["くにおの絆", "味方全員が立っている間、こうげきが1.2倍になる。熱血の共鳴：自分以外のくにおくんシリーズの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const KKRIKI_NAMES = ["りき", "リキ", "りき（くにおくん）", "くにおくんのりき", "Riki"];
 export function kkrikiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "花園の番長", classId: "hero", elementId: "battle", subElementId: "wind", hp: 266, atk: 40, spd: 40, form: "humanoid", species: "kkriki", skin: "#ffe0d0", hair: "#26355e", primary: "#26355e", secondary: "#ffffff", accent: "#57b7e8", s1: ["りきのマッハパンチ", 250, "battle"], d1: "マッハパンチで敵1体を近距離から殴る。20%の確率で相手を麻痺状態にする。", s2: ["りきの突進嵐", 188, "wind"], d2: "突進の嵐で敵全体を近距離から薙ぎ倒す。20%の確率で相手を混乱状態にする。", ab: ["りきの執念", "ダメージを受けるたび、こうげきが1段階アップする。熱血の共鳴：自分以外のくにおくんシリーズの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "花園の番長", classId: "hero", elementId: "brave", subElementId: "wind", hp: 266, atk: 40, spd: 40, form: "humanoid", species: "kkriki", skin: "#ffe0d0", hair: "#26355e", primary: "#26355e", secondary: "#ffffff", accent: "#57b7e8", s1: ["りきのマッハパンチ", 250, "brave"], d1: "マッハパンチで敵1体を近距離から殴る。20%の確率で相手を麻痺状態にする。", s2: ["りきの突進嵐", 188, "wind"], d2: "突進の嵐で敵全体を近距離から薙ぎ倒す。20%の確率で相手を混乱状態にする。", ab: ["りきの執念", "ダメージを受けるたび、こうげきが1段階アップする。熱血の共鳴：自分以外のくにおくんシリーズの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const KKSHINJI_NAMES = ["しんじ", "しんじ（くにおくん）", "くにおくんのしんじ", "横浜ファンキーのしんじ", "Shinji (Kunio-kun)"];
 export function kkshinjiCard(name: string): GeneratedCard {
@@ -41,7 +41,7 @@ export function kkshinjiCard(name: string): GeneratedCard {
 }
 export const KKMISUZU_NAMES = ["みすず（くにおくん）", "みすず（くにお）", "くにおくんのみすず", "太陽学園のみすず", "Misuzu (Kunio-kun)"];
 export function kkmisuzuCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "太陽学園のスケ番", classId: "hero", elementId: "battle", subElementId: "earth", hp: 276, atk: 40, spd: 30, form: "humanoid", species: "kkmisuzu", skin: "#ffe0d0", hair: "#a83a2a", primary: "#26355e", secondary: "#ffffff", accent: "#d92b3a", s1: ["みすずの巨体タックル", 252, "battle"], d1: "巨体タックルで敵1体を近距離から吹き飛ばす。使用後は1ターン休む。20%の確率で相手を麻痺状態にする。", s2: ["みすずの張り手嵐", 190, "earth"], d2: "巨大な張り手の嵐で敵全体を近距離から薙ぐ。20%の確率で相手を恐怖状態にする。", ab: ["みすずの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。熱血の共鳴：自分以外のくにおくんシリーズの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "太陽学園のスケ番", classId: "hero", elementId: "brave", subElementId: "earth", hp: 276, atk: 40, spd: 30, form: "humanoid", species: "kkmisuzu", skin: "#ffe0d0", hair: "#a83a2a", primary: "#26355e", secondary: "#ffffff", accent: "#d92b3a", s1: ["みすずの巨体タックル", 252, "brave"], d1: "巨体タックルで敵1体を近距離から吹き飛ばす。使用後は1ターン休む。20%の確率で相手を麻痺状態にする。", s2: ["みすずの張り手嵐", 190, "earth"], d2: "巨大な張り手の嵐で敵全体を近距離から薙ぐ。20%の確率で相手を恐怖状態にする。", ab: ["みすずの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。熱血の共鳴：自分以外のくにおくんシリーズの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const KKSABU_NAMES = ["さぶ", "さぶ（くにおくん）", "くにおくんのさぶ", "三和会のさぶ", "Sabu (Kunio-kun)"];
 export function kksabuCard(name: string): GeneratedCard {
@@ -61,23 +61,23 @@ export function kkmorimotoCard(name: string): GeneratedCard {
 }
 export const KKGODAI_NAMES = ["ごだい", "ゴダイ", "五代奨", "ごだいすすむ", "ごだい（くにおくん）", "くにおくんのごだい", "Godai Susumu"];
 export function kkgodaiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "木刀を愛する番長", classId: "swordsman", elementId: "battle", subElementId: "wind", hp: 260, atk: 39, spd: 41, form: "humanoid", species: "kkgodai", skin: "#ffe0d0", hair: "#23232e", primary: "#23232e", secondary: "#8a5a3a", accent: "#d92b3a", s1: ["ごだいの棒術スペシャル", 248, "battle"], d1: "棒術スペシャルで敵1体を近距離から打つ。20%の確率で相手を混乱状態にする。", s2: ["ごだいの木刀嵐", 188, "wind"], d2: "木刀の風圧の嵐で敵全体を遠距離から薙ぐ。20%の確率で相手を麻痺状態にする。", ab: ["ごだいの急所", "勘でクリティカル率が30%になる。熱血の共鳴：自分以外のくにおくんシリーズの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "木刀を愛する番長", classId: "swordsman", elementId: "brave", subElementId: "wind", hp: 260, atk: 39, spd: 41, form: "humanoid", species: "kkgodai", skin: "#ffe0d0", hair: "#23232e", primary: "#23232e", secondary: "#8a5a3a", accent: "#d92b3a", s1: ["ごだいの棒術スペシャル", 248, "brave"], d1: "棒術スペシャルで敵1体を近距離から打つ。20%の確率で相手を混乱状態にする。", s2: ["ごだいの木刀嵐", 188, "wind"], d2: "木刀の風圧の嵐で敵全体を遠距離から薙ぐ。20%の確率で相手を麻痺状態にする。", ab: ["ごだいの急所", "勘でクリティカル率が30%になる。熱血の共鳴：自分以外のくにおくんシリーズの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const KKGOUDA_NAMES = ["ごうだ", "ゴウダ", "豪田剛", "ごうだつよし", "ごうだ（くにおくん）", "くにおくんのごうだ", "Gouda Tsuyoshi"];
 export function kkgoudaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "宝陵高校の番長", classId: "hero", elementId: "battle", subElementId: "earth", hp: 270, atk: 40, spd: 34, form: "humanoid", species: "kkgouda", skin: "#ffe0d0", hair: "#8a5a3a", primary: "#2a9d5a", secondary: "#ffffff", accent: "#f4c92f", s1: ["ごうだの頭突きスペシャル", 250, "battle"], d1: "頭突きスペシャルで敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["ごうだの号令", 0, "earth"], d2: "漢気の号令で味方全体のこうげきを1段階アップさせる。", ab: ["ごうだの根性", "倒れる攻撃を受けても、1度だけHP1で耐える。熱血の共鳴：自分以外のくにおくんシリーズの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "宝陵高校の番長", classId: "hero", elementId: "brave", subElementId: "earth", hp: 270, atk: 40, spd: 34, form: "humanoid", species: "kkgouda", skin: "#ffe0d0", hair: "#8a5a3a", primary: "#2a9d5a", secondary: "#ffffff", accent: "#f4c92f", s1: ["ごうだの頭突きスペシャル", 250, "brave"], d1: "頭突きスペシャルで敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["ごうだの号令", 0, "earth"], d2: "漢気の号令で味方全体のこうげきを1段階アップさせる。", ab: ["ごうだの根性", "倒れる攻撃を受けても、1度だけHP1で耐える。熱血の共鳴：自分以外のくにおくんシリーズの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const KKGOUKETSU_NAMES = ["ごうけつ", "ゴウケツ", "豪傑", "ごうけつ（くにおくん）", "くにおくんのごうけつ", "Gouketsu"];
 export function kkgouketsuCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "豪腕の豪傑", classId: "hero", elementId: "battle", subElementId: "flame", hp: 274, atk: 40, spd: 32, form: "humanoid", species: "kkgouketsu", skin: "#ffe0d0", hair: "#23232e", primary: "#23232e", secondary: "#ffffff", accent: "#e8862a", s1: ["ごうけつの豪腕", 252, "battle"], d1: "豪腕の一撃で敵1体を近距離から殴る。使用後は1ターン休む。20%の確率で相手を麻痺状態にする。", s2: ["ごうけつの大暴れ", 190, "flame"], d2: "大暴れで敵全体を近距離から薙ぎ倒す。20%の確率で相手を恐怖状態にする。", ab: ["ごうけつの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。熱血の共鳴：自分以外のくにおくんシリーズの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "豪腕の豪傑", classId: "hero", elementId: "brave", subElementId: "flame", hp: 274, atk: 40, spd: 32, form: "humanoid", species: "kkgouketsu", skin: "#ffe0d0", hair: "#23232e", primary: "#23232e", secondary: "#ffffff", accent: "#e8862a", s1: ["ごうけつの豪腕", 252, "brave"], d1: "豪腕の一撃で敵1体を近距離から殴る。使用後は1ターン休む。20%の確率で相手を麻痺状態にする。", s2: ["ごうけつの大暴れ", 190, "flame"], d2: "大暴れで敵全体を近距離から薙ぎ倒す。20%の確率で相手を恐怖状態にする。", ab: ["ごうけつの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。熱血の共鳴：自分以外のくにおくんシリーズの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const KKTAIRA_NAMES = ["たいら", "タイラ", "平清文", "たいらきよふみ", "たいら（くにおくん）", "くにおくんのたいら", "Taira Kiyofumi"];
 export function kktairaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "冷峰四天王の頭脳派", classId: "assassin", elementId: "faker", subElementId: "battle", hp: 254, atk: 38, spd: 40, form: "humanoid", species: "kktaira", skin: "#ffe0d0", hair: "#23232e", primary: "#23232e", secondary: "#ffffff", accent: "#57b7e8", s1: ["たいらのハッタリ", 244, "faker"], d1: "ハッタリで敵1体を遠距離から惑わす。20%の確率で相手を混乱状態にする。", s2: ["たいらのバックドロップ", 188, "battle"], d2: "バックドロップで敵1体を近距離から投げる。20%の確率で相手を麻痺状態にする。", ab: ["たいらの悪戯", "攻撃が命中したとき、25%の確率で相手を混乱状態にする。熱血の共鳴：自分以外のくにおくんシリーズの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "冷峰四天王の頭脳派", classId: "assassin", elementId: "faker", subElementId: "brave", hp: 254, atk: 38, spd: 40, form: "humanoid", species: "kktaira", skin: "#ffe0d0", hair: "#23232e", primary: "#23232e", secondary: "#ffffff", accent: "#57b7e8", s1: ["たいらのハッタリ", 244, "faker"], d1: "ハッタリで敵1体を遠距離から惑わす。20%の確率で相手を混乱状態にする。", s2: ["たいらのバックドロップ", 188, "brave"], d2: "バックドロップで敵1体を近距離から投げる。20%の確率で相手を麻痺状態にする。", ab: ["たいらの悪戯", "攻撃が命中したとき、25%の確率で相手を混乱状態にする。熱血の共鳴：自分以外のくにおくんシリーズの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const KKNISHIMURA_NAMES = ["にしむら（くにおくん）", "西村成孝", "にしむらなりたか", "くにおくんのにしむら", "白鷹工業のにしむら", "Nishimura Naritaka"];
 export function kknishimuraCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "白鷹工業の番長", classId: "hero", elementId: "earth", subElementId: "battle", hp: 268, atk: 39, spd: 28, form: "humanoid", species: "kknishimura", skin: "#ffe0d0", hair: "#23232e", primary: "#23232e", secondary: "#ffffff", accent: "#f4c92f", s1: ["にしむらの溜めパンチ", 248, "earth"], d1: "溜めパンチで敵1体を近距離から殴る。20%の確率で相手を麻痺状態にする。", s2: ["にしむらの張り手スペシャル", 188, "battle"], d2: "張り手スペシャルで敵全体を近距離から薙ぐ。20%の確率で相手を混乱状態にする。", ab: ["にしむらの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。熱血の共鳴：自分以外のくにおくんシリーズの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "白鷹工業の番長", classId: "hero", elementId: "earth", subElementId: "brave", hp: 268, atk: 39, spd: 28, form: "humanoid", species: "kknishimura", skin: "#ffe0d0", hair: "#23232e", primary: "#23232e", secondary: "#ffffff", accent: "#f4c92f", s1: ["にしむらの溜めパンチ", 248, "earth"], d1: "溜めパンチで敵1体を近距離から殴る。20%の確率で相手を麻痺状態にする。", s2: ["にしむらの張り手スペシャル", 188, "brave"], d2: "張り手スペシャルで敵全体を近距離から薙ぐ。20%の確率で相手を混乱状態にする。", ab: ["にしむらの巨躯", "ぼうぎょが上がって受けるダメージが20%減る。熱血の共鳴：自分以外のくにおくんシリーズの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const KKSAOTOME_NAMES = ["さおとめ", "サオトメ", "五月女光", "さおとめひかる", "さおとめ（くにおくん）", "くにおくんのさおとめ", "Saotome Hikaru"];
 export function kksaotomeCard(name: string): GeneratedCard {
@@ -105,11 +105,11 @@ export function kktodoCard(name: string): GeneratedCard {
 }
 export const KKRYUICHI_NAMES = ["りゅういち", "服部竜一", "はっとりりゅういち", "ハットリリュウイチ", "りゅういち（くにおくん）", "くにおくんのりゅういち", "Hattori Ryuichi"];
 export function kkryuichiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "水龍神の忍", classId: "hero", elementId: "water", subElementId: "battle", hp: 268, atk: 40, spd: 46, form: "humanoid", species: "kkryuichi", skin: "#ffe0d0", hair: "#23232e", primary: "#26355e", secondary: "#57b7e8", accent: "#ffffff", s1: ["りゅういちの水龍神", 252, "water"], d1: "水龍神の忍術で敵1体を近距離から打つ。使用後は1ターン休む。20%の確率で相手を凍結状態にする。", s2: ["りゅういちの水龍嵐", 190, "water"], d2: "水龍の嵐で敵全体を遠距離から包む。20%の確率で相手を凍結状態にする。", ab: ["りゅういちの急所", "勘でクリティカル率が30%になる。熱血の共鳴：自分以外のくにおくんシリーズの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "水龍神の忍", classId: "hero", elementId: "water", subElementId: "brave", hp: 268, atk: 40, spd: 46, form: "humanoid", species: "kkryuichi", skin: "#ffe0d0", hair: "#23232e", primary: "#26355e", secondary: "#57b7e8", accent: "#ffffff", s1: ["りゅういちの水龍神", 252, "water"], d1: "水龍神の忍術で敵1体を近距離から打つ。使用後は1ターン休む。20%の確率で相手を凍結状態にする。", s2: ["りゅういちの水龍嵐", 190, "water"], d2: "水龍の嵐で敵全体を遠距離から包む。20%の確率で相手を凍結状態にする。", ab: ["りゅういちの急所", "勘でクリティカル率が30%になる。熱血の共鳴：自分以外のくにおくんシリーズの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const KKRYUJI_NAMES = ["りゅうじ", "服部竜二", "はっとりりゅうじ", "りゅうじ（くにおくん）", "くにおくんのりゅうじ", "Hattori Ryuji"];
 export function kkryujiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "焔龍神の忍", classId: "hero", elementId: "flame", subElementId: "battle", hp: 268, atk: 40, spd: 45, form: "humanoid", species: "kkryuji", skin: "#ffe0d0", hair: "#a83a2a", primary: "#23232e", secondary: "#d92b3a", accent: "#f4c92f", s1: ["りゅうじの焔龍神", 250, "flame"], d1: "焔龍神の忍術で敵1体を近距離から打つ。20%の確率で相手をやけど状態にする。", s2: ["りゅうじの焔龍嵐", 188, "flame"], d2: "焔龍の嵐で敵全体を遠距離から包む。20%の確率で相手をやけど状態にする。", ab: ["りゅうじの執念", "ダメージを受けるたび、こうげきが1段階アップする。熱血の共鳴：自分以外のくにおくんシリーズの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "焔龍神の忍", classId: "hero", elementId: "flame", subElementId: "brave", hp: 268, atk: 40, spd: 45, form: "humanoid", species: "kkryuji", skin: "#ffe0d0", hair: "#a83a2a", primary: "#23232e", secondary: "#d92b3a", accent: "#f4c92f", s1: ["りゅうじの焔龍神", 250, "flame"], d1: "焔龍神の忍術で敵1体を近距離から打つ。20%の確率で相手をやけど状態にする。", s2: ["りゅうじの焔龍嵐", 188, "flame"], d2: "焔龍の嵐で敵全体を遠距離から包む。20%の確率で相手をやけど状態にする。", ab: ["りゅうじの執念", "ダメージを受けるたび、こうげきが1段階アップする。熱血の共鳴：自分以外のくにおくんシリーズの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const KKKINOSHITA_NAMES = ["きのした", "木下忠", "きのしたただし", "キノシタ", "きのした（くにおくん）", "くにおくんのきのした", "冷峰四天王のきのした", "Kinoshita Tadashi"];
 export function kkkinoshitaCard(name: string): GeneratedCard {
@@ -117,7 +117,7 @@ export function kkkinoshitaCard(name: string): GeneratedCard {
 }
 export const KKKUMADA_NAMES = ["くまだ", "熊田重蔵", "くまだじゅうぞう", "クマダ", "くまだ（くにおくん）", "くにおくんのくまだ", "Kumada Juzo"];
 export function kkkumadaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "世界一を目指す柔道家", classId: "hero", elementId: "earth", subElementId: "battle", hp: 274, atk: 40, spd: 30, form: "humanoid", species: "kkkumada", skin: "#ffe0d0", hair: "#23232e", primary: "#ffffff", secondary: "#23232e", accent: "#d92b3a", s1: ["くまだの一本背負い", 252, "earth"], d1: "一本背負いで敵1体を近距離から投げる。使用後は1ターン休む。20%の確率で相手を麻痺状態にする。", s2: ["くまだの柔道嵐", 188, "battle"], d2: "柔道の嵐で敵全体を近距離から薙ぎ倒す。20%の確率で相手を混乱状態にする。", ab: ["くまだの根性", "倒れる攻撃を受けても、1度だけHP1で耐える。熱血の共鳴：自分以外のくにおくんシリーズの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "世界一を目指す柔道家", classId: "hero", elementId: "earth", subElementId: "brave", hp: 274, atk: 40, spd: 30, form: "humanoid", species: "kkkumada", skin: "#ffe0d0", hair: "#23232e", primary: "#ffffff", secondary: "#23232e", accent: "#d92b3a", s1: ["くまだの一本背負い", 252, "earth"], d1: "一本背負いで敵1体を近距離から投げる。使用後は1ターン休む。20%の確率で相手を麻痺状態にする。", s2: ["くまだの柔道嵐", 188, "brave"], d2: "柔道の嵐で敵全体を近距離から薙ぎ倒す。20%の確率で相手を混乱状態にする。", ab: ["くまだの根性", "倒れる攻撃を受けても、1度だけHP1で耐える。熱血の共鳴：自分以外のくにおくんシリーズの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const KKONIZUKA_NAMES = ["鬼塚崇", "おにづかたかし", "オニヅカタカシ", "鬼塚", "おにづか", "鬼塚崇（くにおくん）", "くにおくんの鬼塚崇", "Onizuka Takashi"];
 export function kkonizukaCard(name: string): GeneratedCard {
@@ -145,7 +145,7 @@ export function rayclefCard(name: string): GeneratedCard {
 }
 export const RAYFERIO_NAMES = ["フェリオ（魔法騎士レイアース）", "ふぇりお（まほうきしれいあーす）", "魔法騎士レイアースのフェリオ", "レイアースのフェリオ", "Ferio (Rayearth)"];
 export function rayferioCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "沈黙の森の剣士", classId: "swordsman", elementId: "wind", subElementId: "battle", hp: 264, atk: 40, spd: 44, form: "humanoid", species: "rayferio", skin: "#ffe0d0", hair: "#2a9d5a", primary: "#2a9d5a", secondary: "#ffffff", accent: "#f4c92f", s1: ["フェリオの大剣", 250, "battle"], d1: "身長ほどの大剣で敵1体を近距離から斬る。20%の確率で相手を麻痺状態にする。", s2: ["フェリオの森の嵐", 188, "wind"], d2: "森の嵐で敵全体を近距離から薙ぐ。20%の確率で相手を混乱状態にする。", ab: ["フェリオの先手", "常に先手で攻撃する。セフィーロの共鳴：自分以外の魔法騎士レイアースの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "沈黙の森の剣士", classId: "swordsman", elementId: "wind", subElementId: "brave", hp: 264, atk: 40, spd: 44, form: "humanoid", species: "rayferio", skin: "#ffe0d0", hair: "#2a9d5a", primary: "#2a9d5a", secondary: "#ffffff", accent: "#f4c92f", s1: ["フェリオの大剣", 250, "brave"], d1: "身長ほどの大剣で敵1体を近距離から斬る。20%の確率で相手を麻痺状態にする。", s2: ["フェリオの森の嵐", 188, "wind"], d2: "森の嵐で敵全体を近距離から薙ぐ。20%の確率で相手を混乱状態にする。", ab: ["フェリオの先手", "常に先手で攻撃する。セフィーロの共鳴：自分以外の魔法騎士レイアースの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const RAYPRESEA_NAMES = ["プレセア", "ぷれせあ", "プレセア（魔法騎士レイアース）", "魔法騎士レイアースのプレセア", "Presea (Rayearth)"];
 export function raypreseaCard(name: string): GeneratedCard {

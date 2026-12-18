@@ -33,11 +33,11 @@ export function smtYokoCard(name: string): GeneratedCard {
 }
 export const DDARISEN_NAMES = ["覚者", "かくしゃ", "カクシャ", "覚者（ドラゴンズドグマ）", "Arisen"];
 export function ddArisenCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "心臓を奪われし者", classId: "hero", elementId: "brave", subElementId: "dragon", hp: 565, atk: 40, spd: 38, form: "humanoid", species: "ddarisen", skin: "#ffe0d0", hair: "#3a3f52", primary: "#3a3f52", secondary: "#d92b3a", accent: "#f28c28", s1: ["覚者の剣", 260, "battle"], d1: "大剣で敵1体を近距離から斬り裂く。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["ポーンへの号令", 0, "brave"], d2: "ポーンへの号令で味方全体のこうげきを1段階アップさせる。", ab: ["心臓を奪われし者", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "心臓を奪われし者", classId: "hero", elementId: "brave", subElementId: "dragon", hp: 565, atk: 40, spd: 38, form: "humanoid", species: "ddarisen", skin: "#ffe0d0", hair: "#3a3f52", primary: "#3a3f52", secondary: "#d92b3a", accent: "#f28c28", s1: ["覚者の剣", 260, "brave"], d1: "大剣で敵1体を近距離から斬り裂く。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["ポーンへの号令", 0, "brave"], d2: "ポーンへの号令で味方全体のこうげきを1段階アップさせる。", ab: ["心臓を奪われし者", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
 }
 export const DDMERCEDES_NAMES = ["メルセデス（ドラゴンズドグマ）", "めるせです（どらごんずどぐま）", "ドラゴンズドグマのメルセデス", "サー・メルセデス", "Mercedes Marten"];
 export function ddMercedesCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "誇り高き女騎士", classId: "hero", elementId: "battle", subElementId: "brave", hp: 540, atk: 38, spd: 36, form: "humanoid", species: "ddmercedes", skin: "#c88a5a", hair: "#23232e", primary: "#c8ccd8", secondary: "#d92b3a", accent: "#ffffff", s1: ["メルセデスの剣", 245, "battle"], d1: "騎士の剣で敵1体を近距離から斬る。25%の確率で相手をすくみ状態にする。", s2: ["白いマントの突撃", 160, "wind"], d2: "白いマントを翻して敵全体に近距離から突撃する。25%の確率で相手のすばやさが1段階低下する。", ab: ["誇り高き騎士", "HPが半分以下になったとき、1回だけ味方全体のこうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "誇り高き女騎士", classId: "hero", elementId: "brave", subElementId: "brave", hp: 540, atk: 38, spd: 36, form: "humanoid", species: "ddmercedes", skin: "#c88a5a", hair: "#23232e", primary: "#c8ccd8", secondary: "#d92b3a", accent: "#ffffff", s1: ["メルセデスの剣", 245, "brave"], d1: "騎士の剣で敵1体を近距離から斬る。25%の確率で相手をすくみ状態にする。", s2: ["白いマントの突撃", 160, "wind"], d2: "白いマントを翻して敵全体に近距離から突撃する。25%の確率で相手のすばやさが1段階低下する。", ab: ["誇り高き騎士", "HPが半分以下になったとき、1回だけ味方全体のこうげきが1段階アップする。"] });
 }
 export const DDQUINA_NAMES = ["キナ", "きな", "キナ（ドラゴンズドグマ）", "ドラゴンズドグマのキナ", "Quina"];
 export function ddQuinaCard(name: string): GeneratedCard {
@@ -57,7 +57,7 @@ export function ddMadeleineCard(name: string): GeneratedCard {
 }
 export const DDJULIEN_NAMES = ["ジュリアン", "じゅりあん", "ジュリアン（ドラゴンズドグマ）", "ドラゴンズドグマのジュリアン", "Julien"];
 export function ddJulienCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "救済の指導者", classId: "hero", elementId: "dark", subElementId: "battle", hp: 550, atk: 39, spd: 35, form: "humanoid", species: "ddjulien", skin: "#ffe0d0", hair: "#c8a86a", primary: "#23232e", secondary: "#5e2a8a", accent: "#f4c92f", s1: ["ジュリアンのメイス", 255, "battle"], d1: "ねじれたメイスで敵1体を近距離から叩く。25%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["救済の教え", 165, "dark"], d2: "救済の教えで敵全体を遠距離から震え上がらせる。25%の確率で相手を恐怖状態にする。", ab: ["救済の指導者", "攻撃を受けたとき、25%の確率で攻撃した相手を恐怖状態にする。"] });
+  return extraFixedCard(name, { epithet: "救済の指導者", classId: "hero", elementId: "dark", subElementId: "brave", hp: 550, atk: 39, spd: 35, form: "humanoid", species: "ddjulien", skin: "#ffe0d0", hair: "#c8a86a", primary: "#23232e", secondary: "#5e2a8a", accent: "#f4c92f", s1: ["ジュリアンのメイス", 255, "brave"], d1: "ねじれたメイスで敵1体を近距離から叩く。25%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["救済の教え", 165, "dark"], d2: "救済の教えで敵全体を遠距離から震え上がらせる。25%の確率で相手を恐怖状態にする。", ab: ["救済の指導者", "攻撃を受けたとき、25%の確率で攻撃した相手を恐怖状態にする。"] });
 }
 export const DDFESTE_NAMES = ["フェステ", "ふぇすて", "フェステ（ドラゴンズドグマ）", "道化フェステ", "Feste"];
 export function ddFesteCard(name: string): GeneratedCard {
@@ -73,7 +73,7 @@ export function ddBarnabyCard(name: string): GeneratedCard {
 }
 export const DDEDMUN_NAMES = ["エドマン", "えどまん", "エドマン（ドラゴンズドグマ）", "領王エドマン", "Duke Edmun"];
 export function ddEdmunCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "竜を討ちし領王", classId: "hero", elementId: "brave", subElementId: "dark", hp: 560, atk: 39, spd: 28, form: "humanoid", species: "ddedmun", skin: "#ffe0d0", hair: "#5a3a2a", primary: "#2a4d9b", secondary: "#d92b3a", accent: "#f4c92f", s1: ["エドマンの王剣", 255, "battle"], d1: "王剣で敵1体を近距離から斬る。25%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["領王の威圧", 170, "dark"], d2: "領王の威圧で敵全体を遠距離から震え上がらせる。25%の確率で相手を恐怖状態にする。", ab: ["竜を討ちし領王", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "竜を討ちし領王", classId: "hero", elementId: "brave", subElementId: "dark", hp: 560, atk: 39, spd: 28, form: "humanoid", species: "ddedmun", skin: "#ffe0d0", hair: "#5a3a2a", primary: "#2a4d9b", secondary: "#d92b3a", accent: "#f4c92f", s1: ["エドマンの王剣", 255, "brave"], d1: "王剣で敵1体を近距離から斬る。25%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["領王の威圧", 170, "dark"], d2: "領王の威圧で敵全体を遠距離から震え上がらせる。25%の確率で相手を恐怖状態にする。", ab: ["竜を討ちし領王", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
 }
 export const DDGRIGORI_NAMES = ["グレゴル", "ぐれごる", "グレゴル（ドラゴンズドグマ）", "竜グレゴル", "Grigori"];
 export function ddGrigoriCard(name: string): GeneratedCard {
@@ -85,11 +85,11 @@ export function ddAsalamCard(name: string): GeneratedCard {
 }
 export const DDREYNARD_NAMES = ["レイナード", "れいなーど", "レイナード（ドラゴンズドグマ）", "行商人レイナード", "Reynard"];
 export function ddReynardCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "父を探す行商人", classId: "assassin", elementId: "wind", subElementId: "faker", hp: 495, atk: 34, spd: 43, form: "humanoid", species: "ddreynard", skin: "#ffe0d0", hair: "#23232e", primary: "#8a5a34", secondary: "#ffffff", accent: "#d92b3a", s1: ["レイナードの短剣", 235, "battle"], d1: "短剣で敵1体を近距離から斬る。20%の確率で相手をすくみ状態にする。", s2: ["行商人の品揃え", 150, "faker"], d2: "品揃えの披露で敵全体を遠距離から惑わせる。20%の確率で相手を混乱状態にする。", ab: ["父を探す行商人", "攻撃が命中したとき、20%の確率で自分のすばやさが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "父を探す行商人", classId: "assassin", elementId: "wind", subElementId: "faker", hp: 495, atk: 34, spd: 43, form: "humanoid", species: "ddreynard", skin: "#ffe0d0", hair: "#23232e", primary: "#8a5a34", secondary: "#ffffff", accent: "#d92b3a", s1: ["レイナードの短剣", 235, "brave"], d1: "短剣で敵1体を近距離から斬る。20%の確率で相手をすくみ状態にする。", s2: ["行商人の品揃え", 150, "faker"], d2: "品揃えの披露で敵全体を遠距離から惑わせる。20%の確率で相手を混乱状態にする。", ab: ["父を探す行商人", "攻撃が命中したとき、20%の確率で自分のすばやさが1段階アップする。"] });
 }
 export const DDSERDUNCAN_NAMES = ["サー・ダンカン", "さー・だんかん", "サーダンカン", "ダンカン（ドラゴンズドグマ）", "Ser Duncan"];
 export function ddSerDuncanCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "竜狩りの使者", classId: "hero", elementId: "battle", subElementId: "metal", hp: 530, atk: 37, spd: 33, form: "humanoid", species: "ddserduncan", skin: "#ffe0d0", hair: "#5a3a2a", primary: "#c8ccd8", secondary: "#d92b3a", accent: "#f4c92f", s1: ["ダンカンの剣", 245, "battle"], d1: "騎士の剣で敵1体を近距離から斬る。25%の確率で相手をすくみ状態にする。", s2: ["竜狩りの許可証", 0, "battle"], d2: "竜狩りの許可証の提示で味方全体のこうげきを1段階アップさせる。", ab: ["竜狩りの使者", "攻撃が命中したとき、20%の確率で自分のこうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "竜狩りの使者", classId: "hero", elementId: "brave", subElementId: "metal", hp: 530, atk: 37, spd: 33, form: "humanoid", species: "ddserduncan", skin: "#ffe0d0", hair: "#5a3a2a", primary: "#c8ccd8", secondary: "#d92b3a", accent: "#f4c92f", s1: ["ダンカンの剣", 245, "brave"], d1: "騎士の剣で敵1体を近距離から斬る。25%の確率で相手をすくみ状態にする。", s2: ["竜狩りの許可証", 0, "brave"], d2: "竜狩りの許可証の提示で味方全体のこうげきを1段階アップさせる。", ab: ["竜狩りの使者", "攻撃が命中したとき、20%の確率で自分のこうげきが1段階アップする。"] });
 }
 export const DDAESTELLA_NAMES = ["エステラ（ドラゴンズドグマ）", "えすてら（どらごんずどぐま）", "ドラゴンズドグマのエステラ", "雑貨屋エステラ", "Aestella"];
 export function ddAestellaCard(name: string): GeneratedCard {

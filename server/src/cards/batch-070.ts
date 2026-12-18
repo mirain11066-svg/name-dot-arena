@@ -41,7 +41,7 @@ export function aapearlCard(name: string): GeneratedCard {
 }
 export const AAGUMSHOE_NAMES = ["糸鋸圭介", "いとのこぎりけいすけ", "イトノコギリケイスケ", "いとのこぎり けいすけ", "糸鋸", "いとのこぎり", "糸鋸刑事", "糸鋸圭介（逆転裁判）", "逆転裁判の糸鋸圭介", "Dick Gumshoe"];
 export function aagumshoeCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "熱血刑事", classId: "hero", elementId: "battle", subElementId: "earth", hp: 274, atk: 40, spd: 34, form: "humanoid", species: "aagumshoe", skin: "#ffe0d0", hair: "#23232e", primary: "#2e7d32", secondary: "#8a5a3a", accent: "#f4c92f", s1: ["糸鋸の体当たり", 248, "battle"], d1: "体当たりで敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["糸鋸の捜査嵐", 186, "earth"], d2: "捜査の嵐で敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["糸鋸の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。法廷の共鳴：自分以外の逆転裁判の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "熱血刑事", classId: "hero", elementId: "brave", subElementId: "earth", hp: 274, atk: 40, spd: 34, form: "humanoid", species: "aagumshoe", skin: "#ffe0d0", hair: "#23232e", primary: "#2e7d32", secondary: "#8a5a3a", accent: "#f4c92f", s1: ["糸鋸の体当たり", 248, "brave"], d1: "体当たりで敵1体を近距離から打つ。20%の確率で相手を麻痺状態にする。", s2: ["糸鋸の捜査嵐", 186, "earth"], d2: "捜査の嵐で敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["糸鋸の巨躯", "ぼうぎょが上がって受けるダメージが20%減る。法廷の共鳴：自分以外の逆転裁判の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const AAKARUMAGOU_NAMES = ["狩魔豪", "かるまごう", "カルマゴウ", "かるま ごう", "狩魔豪（逆転裁判）", "逆転裁判の狩魔豪", "Manfred von Karma"];
 export function aakarumagouCard(name: string): GeneratedCard {

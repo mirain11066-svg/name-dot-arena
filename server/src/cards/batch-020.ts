@@ -15,15 +15,15 @@ import type { GeneratedCard } from "../card-core";
 // 愚地克巳・ビスケット・オリバは絵が未生成（生成失敗）。
 export const BKHANAYAMA_NAMES = ["花山薫", "はなやまかおる", "ハナヤマカオル", "花山", "はなやま", "Kaoru Hanayama"];
 export function bkHanayamaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "日本一の喧嘩師", classId: "hero", elementId: "battle", subElementId: "earth", hp: 575, atk: 40, spd: 26, form: "humanoid", species: "bkhanayama", skin: "#f2c79b", hair: "#1a1a22", primary: "#ffffff", secondary: "#5e2a8a", accent: "#f4c92f", s1: ["侠客立ち", 265, "battle"], d1: "侠客立ちの重い一撃で敵1体を近距離から殴る。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["花山の握力", 165, "earth"], d2: "凄まじい握力で敵全体を近距離から締め上げる。25%の確率で相手を恐怖状態にする。", ab: ["背中の侠客立ち", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "日本一の喧嘩師", classId: "hero", elementId: "brave", subElementId: "earth", hp: 575, atk: 40, spd: 26, form: "humanoid", species: "bkhanayama", skin: "#f2c79b", hair: "#1a1a22", primary: "#ffffff", secondary: "#5e2a8a", accent: "#f4c92f", s1: ["侠客立ち", 265, "brave"], d1: "侠客立ちの重い一撃で敵1体を近距離から殴る。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["花山の握力", 165, "earth"], d2: "凄まじい握力で敵全体を近距離から締め上げる。25%の確率で相手を恐怖状態にする。", ab: ["背中の侠客立ち", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
 }
 export const BKDOPPO_NAMES = ["愚地独歩", "おろちどっぽ", "オロチドッポ", "独歩", "どっぽ", "Doppo Orochi"];
 export function bkDoppoCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "武神", classId: "hero", elementId: "battle", subElementId: "brave", hp: 555, atk: 39, spd: 34, form: "humanoid", species: "bkdoppo", skin: "#f2c79b", hair: "#1a1a22", primary: "#ffffff", secondary: "#23232e", accent: "#d92b3a", s1: ["独歩の正拳", 250, "battle"], d1: "正拳で敵1体を近距離から突く。25%の確率で相手をすくみ状態にする。", s2: ["独歩の蹴り", 180, "battle"], d2: "蹴りで敵1体を近距離から打つ。25%の確率で相手のすばやさが1段階下がる。", ab: ["武神の眼", "攻撃を受けたとき、25%の確率で攻撃した相手を恐怖状態にする。"] });
+  return extraFixedCard(name, { epithet: "武神", classId: "hero", elementId: "brave", subElementId: "brave", hp: 555, atk: 39, spd: 34, form: "humanoid", species: "bkdoppo", skin: "#f2c79b", hair: "#1a1a22", primary: "#ffffff", secondary: "#23232e", accent: "#d92b3a", s1: ["独歩の正拳", 250, "brave"], d1: "正拳で敵1体を近距離から突く。25%の確率で相手をすくみ状態にする。", s2: ["独歩の蹴り", 180, "brave"], d2: "蹴りで敵1体を近距離から打つ。25%の確率で相手のすばやさが1段階下がる。", ab: ["武神の眼", "攻撃を受けたとき、25%の確率で攻撃した相手を恐怖状態にする。"] });
 }
 export const BKKATSUMI_NAMES = ["愚地克巳", "おろちかつみ", "オロチカツミ", "克巳", "かつみ", "Katsumi Orochi"];
 export function bkKatsumiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "神心会の若き虎", classId: "hero", elementId: "battle", subElementId: "wind", hp: 545, atk: 38, spd: 40, form: "humanoid", species: "bkkatsumi", skin: "#f2c79b", hair: "#1a1a22", primary: "#ffffff", secondary: "#23232e", accent: "#7cc7ff", s1: ["マッハ突き", 245, "battle"], d1: "音速の突きで敵1体を近距離から打つ。25%の確率で相手をすくみ状態にする。", s2: ["音速の連打", 155, "wind"], d2: "音速の連打で敵全体に近距離から殴り込む。20%の確率で相手のすばやさが1段階下がる。", ab: ["音速の拳", "攻撃が命中したとき、25%の確率で自分のすばやさが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "神心会の若き虎", classId: "hero", elementId: "brave", subElementId: "wind", hp: 545, atk: 38, spd: 40, form: "humanoid", species: "bkkatsumi", skin: "#f2c79b", hair: "#1a1a22", primary: "#ffffff", secondary: "#23232e", accent: "#7cc7ff", s1: ["マッハ突き", 245, "brave"], d1: "音速の突きで敵1体を近距離から打つ。25%の確率で相手をすくみ状態にする。", s2: ["音速の連打", 155, "wind"], d2: "音速の連打で敵全体に近距離から殴り込む。20%の確率で相手のすばやさが1段階下がる。", ab: ["音速の拳", "攻撃が命中したとき、25%の確率で自分のすばやさが1段階アップする。"] });
 }
 export const BKSHIBUKAWA_NAMES = ["渋川剛気", "しぶかわごうき", "シブカワゴウキ", "渋川", "しぶかわ", "Goki Shibukawa"];
 export function bkShibukawaCard(name: string): GeneratedCard {
@@ -31,7 +31,7 @@ export function bkShibukawaCard(name: string): GeneratedCard {
 }
 export const BKRESTU_NAMES = ["烈海王", "れつかいおう", "レツカイオウ", "烈", "れつ", "Retsu Kaioh"];
 export function bkRestuCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "中国拳法の海王", classId: "hero", elementId: "battle", subElementId: "brave", hp: 565, atk: 40, spd: 38, form: "humanoid", species: "bkrestu", skin: "#f2c79b", hair: "#1a1a22", primary: "#23232e", secondary: "#ffffff", accent: "#d92b3a", s1: ["烈海王の蹴撃", 260, "battle"], d1: "鋭い蹴撃で敵1体を近距離から打つ。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["辮髪の鞭", 175, "wind"], d2: "辮髪を鞭のように振るい、敵全体を遠距離から打つ。25%の確率で相手を幻状態にする。", ab: ["海王の誇り", "攻撃が命中したとき、20%の確率で自分のこうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "中国拳法の海王", classId: "hero", elementId: "brave", subElementId: "brave", hp: 565, atk: 40, spd: 38, form: "humanoid", species: "bkrestu", skin: "#f2c79b", hair: "#1a1a22", primary: "#23232e", secondary: "#ffffff", accent: "#d92b3a", s1: ["烈海王の蹴撃", 260, "brave"], d1: "鋭い蹴撃で敵1体を近距離から打つ。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["辮髪の鞭", 175, "wind"], d2: "辮髪を鞭のように振るい、敵全体を遠距離から打つ。25%の確率で相手を幻状態にする。", ab: ["海王の誇り", "攻撃が命中したとき、20%の確率で自分のこうげきが1段階アップする。"] });
 }
 export const BKKUO_NAMES = ["郭海皇", "かくかいおう", "カクカイオウ", "郭", "かく", "Kaku Kaioh"];
 export function bkKuoCard(name: string): GeneratedCard {
@@ -39,23 +39,23 @@ export function bkKuoCard(name: string): GeneratedCard {
 }
 export const BKOLIVA_NAMES = ["ビスケット・オリバ", "びすけっとおりば", "ビスケットオリバ", "オリバ", "おりば", "Biscuit Oliva"];
 export function bkOlivaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ミスター・アンチェイン", classId: "monster", elementId: "battle", subElementId: "earth", hp: 585, atk: 40, spd: 28, form: "humanoid", species: "bkoliva", skin: "#c98a5a", hair: "#1a1a22", primary: "#23232e", secondary: "#ffffff", accent: "#f4c92f", s1: ["オリバの拳", 270, "battle"], d1: "巨大な拳で敵1体を近距離から殴り潰す。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["アンチェインの圧", 180, "earth"], d2: "アンチェインの圧で敵全体を近距離から震え上がらせる。25%の確率で相手を恐怖状態にする。", ab: ["アンチェイン", "HPが半分以下になったとき、1回だけ味方全体のこうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "ミスター・アンチェイン", classId: "monster", elementId: "brave", subElementId: "earth", hp: 585, atk: 40, spd: 28, form: "humanoid", species: "bkoliva", skin: "#c98a5a", hair: "#1a1a22", primary: "#23232e", secondary: "#ffffff", accent: "#f4c92f", s1: ["オリバの拳", 270, "brave"], d1: "巨大な拳で敵1体を近距離から殴り潰す。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["アンチェインの圧", 180, "earth"], d2: "アンチェインの圧で敵全体を近距離から震え上がらせる。25%の確率で相手を恐怖状態にする。", ab: ["アンチェイン", "HPが半分以下になったとき、1回だけ味方全体のこうげきが1段階アップする。"] });
 }
 export const BKPICKLE_NAMES = ["ピクル", "ぴくる", "Pickle"];
 export function bkPickleCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "原始の男", classId: "monster", elementId: "battle", subElementId: "horror", hp: 590, atk: 40, spd: 32, form: "humanoid", species: "bkpickle", skin: "#c98a5a", hair: "#1a1a22", primary: "#8a7a5a", secondary: "#3a3f52", accent: "#d92b3a", s1: ["ピクルの噛みつき", 255, "battle"], d1: "噛みつきで敵1体を近距離から食いちぎる。25%の確率で相手を毒状態にする。", s2: ["ピクルの咆哮", 175, "horror"], d2: "ピクルの咆哮で敵全体を遠距離から震え上がらせる。25%の確率で相手を恐怖状態にする。", ab: ["原始の本能", "攻撃が命中したとき、20%の確率で自分のHPが最大HPの1/16回復する。"] });
+  return extraFixedCard(name, { epithet: "原始の男", classId: "monster", elementId: "brave", subElementId: "horror", hp: 590, atk: 40, spd: 32, form: "humanoid", species: "bkpickle", skin: "#c98a5a", hair: "#1a1a22", primary: "#8a7a5a", secondary: "#3a3f52", accent: "#d92b3a", s1: ["ピクルの噛みつき", 255, "brave"], d1: "噛みつきで敵1体を近距離から食いちぎる。25%の確率で相手を毒状態にする。", s2: ["ピクルの咆哮", 175, "horror"], d2: "ピクルの咆哮で敵全体を遠距離から震え上がらせる。25%の確率で相手を恐怖状態にする。", ab: ["原始の本能", "攻撃が命中したとき、20%の確率で自分のHPが最大HPの1/16回復する。"] });
 }
 export const BKMOTOBE_NAMES = ["本部以蔵", "もとべいぞう", "モトベイゾウ", "本部", "もとべ", "Izou Motobe"];
 export function bkMotobeCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "柔術の達人", classId: "hero", elementId: "battle", subElementId: "metal", hp: 535, atk: 37, spd: 33, form: "humanoid", species: "bkmotobe", skin: "#f2c79b", hair: "#1a1a22", primary: "#3a3f52", secondary: "#23232e", accent: "#c0c8d4", s1: ["本部の武器術", 240, "metal"], d1: "武器術で敵1体を遠距離から打つ。25%の確率で相手をすくみ状態にする。", s2: ["本部の柔術", 165, "battle"], d2: "柔術で敵全体を近距離から崩す。20%の確率で相手のすばやさが1段階下がる。", ab: ["武器の達人", "HPが半分以下になったとき、1回だけ味方全体のすばやさが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "柔術の達人", classId: "hero", elementId: "brave", subElementId: "metal", hp: 535, atk: 37, spd: 33, form: "humanoid", species: "bkmotobe", skin: "#f2c79b", hair: "#1a1a22", primary: "#3a3f52", secondary: "#23232e", accent: "#c0c8d4", s1: ["本部の武器術", 240, "metal"], d1: "武器術で敵1体を遠距離から打つ。25%の確率で相手をすくみ状態にする。", s2: ["本部の柔術", 165, "brave"], d2: "柔術で敵全体を近距離から崩す。20%の確率で相手のすばやさが1段階下がる。", ab: ["武器の達人", "HPが半分以下になったとき、1回だけ味方全体のすばやさが1段階アップする。"] });
 }
 export const BKSHIBA_NAMES = ["柴千春", "しばちはる", "シバチハル", "千春", "ちはる", "Chiharu Shiba"];
 export function bkShibaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "根性の天才", classId: "hero", elementId: "battle", subElementId: "dark", hp: 500, atk: 35, spd: 30, form: "humanoid", species: "bkshiba", skin: "#f2c79b", hair: "#f6c945", primary: "#23232e", secondary: "#5e2a8a", accent: "#ffffff", s1: ["柴千春の頭突き", 235, "battle"], d1: "根性の頭突きで敵1体を近距離から打つ。25%の確率で相手をすくみ状態にする。", s2: ["根性の連打", 150, "dark"], d2: "根性の連打で敵全体に近距離から殴り込む。20%の確率で相手を恐怖状態にする。", ab: ["根性の天才", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "根性の天才", classId: "hero", elementId: "brave", subElementId: "dark", hp: 500, atk: 35, spd: 30, form: "humanoid", species: "bkshiba", skin: "#f2c79b", hair: "#f6c945", primary: "#23232e", secondary: "#5e2a8a", accent: "#ffffff", s1: ["柴千春の頭突き", 235, "brave"], d1: "根性の頭突きで敵1体を近距離から打つ。25%の確率で相手をすくみ状態にする。", s2: ["根性の連打", 150, "dark"], d2: "根性の連打で敵全体に近距離から殴り込む。20%の確率で相手を恐怖状態にする。", ab: ["根性の天才", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
 }
 export const BKKOSHO_NAMES = ["鎬昂昇", "しのぎこうしょう", "シノギコウショウ", "昂昇", "こうしょう", "Kosho Shinogi"];
 export function bkKoshoCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "斬撃空手", classId: "hero", elementId: "battle", subElementId: "wind", hp: 520, atk: 36, spd: 42, form: "humanoid", species: "bkkosho", skin: "#f2c79b", hair: "#1a1a22", primary: "#23232e", secondary: "#3a3f52", accent: "#7cc7ff", s1: ["鎬流斬撃", 245, "battle"], d1: "斬撃空手で敵1体を近距離から斬る。25%の確率で相手を毒状態にする。", s2: ["昂昇の飛び蹴り", 165, "wind"], d2: "飛び蹴りで敵1体を遠距離から打つ。25%の確率で相手のすばやさが1段階下がる。", ab: ["斬撃の空手家", "攻撃が命中したとき、25%の確率で自分のすばやさが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "斬撃空手", classId: "hero", elementId: "brave", subElementId: "wind", hp: 520, atk: 36, spd: 42, form: "humanoid", species: "bkkosho", skin: "#f2c79b", hair: "#1a1a22", primary: "#23232e", secondary: "#3a3f52", accent: "#7cc7ff", s1: ["鎬流斬撃", 245, "brave"], d1: "斬撃空手で敵1体を近距離から斬る。25%の確率で相手を毒状態にする。", s2: ["昂昇の飛び蹴り", 165, "wind"], d2: "飛び蹴りで敵1体を遠距離から打つ。25%の確率で相手のすばやさが1段階下がる。", ab: ["斬撃の空手家", "攻撃が命中したとき、25%の確率で自分のすばやさが1段階アップする。"] });
 }
 export const BKKUREHA_NAMES = ["鎬紅葉", "しのぎくれは", "シノギクレハ", "紅葉", "くれは", "Kureha Shinogi"];
 export function bkKurehaCard(name: string): GeneratedCard {
@@ -67,7 +67,7 @@ export function bkDorianCard(name: string): GeneratedCard {
 }
 export const BKSPECK_NAMES = ["スペック", "すぺっく", "Spec"];
 export function bkSpeckCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "無呼吸連打の男", classId: "monster", elementId: "battle", subElementId: "horror", hp: 540, atk: 38, spd: 36, form: "humanoid", species: "bkspeck", skin: "#f2c79b", hair: "#1a1a22", primary: "#23232e", secondary: "#3a3f52", accent: "#d92b3a", s1: ["無呼吸連打", 250, "battle"], d1: "無呼吸連打で敵1体を近距離から殴り続ける。25%の確率で相手をすくみ状態にする。", s2: ["スペックの蹴り", 170, "horror"], d2: "蹴りで敵全体を近距離から薙ぎ払う。25%の確率で相手を恐怖状態にする。", ab: ["持久力", "攻撃が命中したとき、20%の確率で自分のHPが最大HPの1/16回復する。"] });
+  return extraFixedCard(name, { epithet: "無呼吸連打の男", classId: "monster", elementId: "brave", subElementId: "horror", hp: 540, atk: 38, spd: 36, form: "humanoid", species: "bkspeck", skin: "#f2c79b", hair: "#1a1a22", primary: "#23232e", secondary: "#3a3f52", accent: "#d92b3a", s1: ["無呼吸連打", 250, "brave"], d1: "無呼吸連打で敵1体を近距離から殴り続ける。25%の確率で相手をすくみ状態にする。", s2: ["スペックの蹴り", 170, "horror"], d2: "蹴りで敵全体を近距離から薙ぎ払う。25%の確率で相手を恐怖状態にする。", ab: ["持久力", "攻撃が命中したとき、20%の確率で自分のHPが最大HPの1/16回復する。"] });
 }
 export const BKRYU_NAMES = ["柳龍光", "やなぎりゅうこう", "ヤナギリュウコウ", "柳", "やなぎ", "Ryuukou Yanagi"];
 export function bkRyuCard(name: string): GeneratedCard {

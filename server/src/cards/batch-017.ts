@@ -17,15 +17,15 @@ import type { GeneratedCard } from "../card-core";
 // in game.ts.
 export const DODTHREE_NAMES = ["スリー", "すりー", "スリー（ドラッグオンドラグーン）", "歌姫スリー", "Three (Drakengard)"];
 export function dodThreeCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "人形を愛する歌姫", classId: "mage", elementId: "dark", subElementId: "creepy", hp: 520, atk: 37, spd: 34, form: "humanoid", species: "dodthree", skin: "#ffe0d0", hair: "#8a4fd9", primary: "#5e2a8a", secondary: "#23232e", accent: "#f49ac1", s1: ["スリーの大鋏", 250, "battle"], d1: "巨大な鋏で敵1体を近距離から切り裂く。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["人形の歌", 165, "dark"], d2: "人形への歌で敵全体を遠距離から惑わせる。25%の確率で相手を混乱状態にする。", ab: ["人形への愛着", "攻撃を受けたとき、20%の確率で攻撃した相手を幻状態にする。"] });
+  return extraFixedCard(name, { epithet: "人形を愛する歌姫", classId: "mage", elementId: "dark", subElementId: "creepy", hp: 520, atk: 37, spd: 34, form: "humanoid", species: "dodthree", skin: "#ffe0d0", hair: "#8a4fd9", primary: "#5e2a8a", secondary: "#23232e", accent: "#f49ac1", s1: ["スリーの大鋏", 250, "brave"], d1: "巨大な鋏で敵1体を近距離から切り裂く。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["人形の歌", 165, "dark"], d2: "人形への歌で敵全体を遠距離から惑わせる。25%の確率で相手を混乱状態にする。", ab: ["人形への愛着", "攻撃を受けたとき、20%の確率で攻撃した相手を幻状態にする。"] });
 }
 export const DODFOUR_NAMES = ["フォウ", "ふぉう", "フォウ（ドラッグオンドラグーン）", "歌姫フォウ", "Four (Drakengard)"];
 export function dodFourCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "妹思いの歌姫", classId: "hero", elementId: "earth", subElementId: "brave", hp: 535, atk: 38, spd: 36, form: "humanoid", species: "dodfour", skin: "#ffe0d0", hair: "#8a5a34", primary: "#2e7d32", secondary: "#ffffff", accent: "#f4c92f", s1: ["フォウの槍", 245, "battle"], d1: "槍で敵1体を近距離から貫く。25%の確率で相手のすばやさが1段階低下する。", s2: ["山の歌", 160, "earth"], d2: "山への歌で敵全体を遠距離から震え上がらせる。25%の確率で相手を恐怖状態にする。", ab: ["姉妹への執着", "攻撃が命中したとき、20%の確率で自分のこうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "妹思いの歌姫", classId: "hero", elementId: "earth", subElementId: "brave", hp: 535, atk: 38, spd: 36, form: "humanoid", species: "dodfour", skin: "#ffe0d0", hair: "#8a5a34", primary: "#2e7d32", secondary: "#ffffff", accent: "#f4c92f", s1: ["フォウの槍", 245, "brave"], d1: "槍で敵1体を近距離から貫く。25%の確率で相手のすばやさが1段階低下する。", s2: ["山の歌", 160, "earth"], d2: "山への歌で敵全体を遠距離から震え上がらせる。25%の確率で相手を恐怖状態にする。", ab: ["姉妹への執着", "攻撃が命中したとき、20%の確率で自分のこうげきが1段階アップする。"] });
 }
 export const NA2B_NAMES = ["2B", "つーびー", "ツービー", "ヨルハ二号B型", "2B（ニーアオートマタ）"];
 export function na2BCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ヨルハ二号B型", classId: "hero", elementId: "battle", subElementId: "dark", hp: 560, atk: 40, spd: 42, form: "humanoid", species: "na2b", skin: "#ffe8dc", hair: "#f2f2f2", primary: "#23232e", secondary: "#ffffff", accent: "#d92b3a", s1: ["白の契約", 260, "battle"], d1: "白の契約で敵1体を近距離から斬り裂く。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["ポッドの射撃", 170, "metal"], d2: "ポッドの射撃で敵全体を遠距離から撃つ。20%の確率で相手を麻痺状態にする。", ab: ["人類に栄光あれ", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "ヨルハ二号B型", classId: "hero", elementId: "brave", subElementId: "dark", hp: 560, atk: 40, spd: 42, form: "humanoid", species: "na2b", skin: "#ffe8dc", hair: "#f2f2f2", primary: "#23232e", secondary: "#ffffff", accent: "#d92b3a", s1: ["白の契約", 260, "brave"], d1: "白の契約で敵1体を近距離から斬り裂く。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["ポッドの射撃", 170, "metal"], d2: "ポッドの射撃で敵全体を遠距離から撃つ。20%の確率で相手を麻痺状態にする。", ab: ["人類に栄光あれ", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
 }
 export const NA9S_NAMES = ["9S", "ないんえす", "ナインエス", "ヨルハ九号S型", "9S（ニーアオートマタ）"];
 export function na9SCard(name: string): GeneratedCard {
@@ -33,7 +33,7 @@ export function na9SCard(name: string): GeneratedCard {
 }
 export const NAA2_NAMES = ["A2", "えーつー", "エーツー", "ヨルハA型二号", "A2（ニーアオートマタ）"];
 export function naA2Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ヨルハA型二号", classId: "assassin", elementId: "battle", subElementId: "dark", hp: 555, atk: 40, spd: 44, form: "humanoid", species: "naa2", skin: "#ffe8dc", hair: "#f2f2f2", primary: "#23232e", secondary: "#c8ccd8", accent: "#d92b3a", s1: ["四〇式戦術刀", 265, "battle"], d1: "四〇式戦術刀で敵1体を近距離から斬り裂く。25%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["怒りの斬撃", 175, "dark"], d2: "怒りの斬撃で敵全体に近距離から斬り込む。25%の確率で相手を恐怖状態にする。", ab: ["復讐の炎", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "ヨルハA型二号", classId: "assassin", elementId: "brave", subElementId: "dark", hp: 555, atk: 40, spd: 44, form: "humanoid", species: "naa2", skin: "#ffe8dc", hair: "#f2f2f2", primary: "#23232e", secondary: "#c8ccd8", accent: "#d92b3a", s1: ["四〇式戦術刀", 265, "brave"], d1: "四〇式戦術刀で敵1体を近距離から斬り裂く。25%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["怒りの斬撃", 175, "dark"], d2: "怒りの斬撃で敵全体に近距離から斬り込む。25%の確率で相手を恐怖状態にする。", ab: ["復讐の炎", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
 }
 export const NAWHITE_NAMES = ["司令官ホワイト", "しれいかんほわいと", "ホワイト司令官", "司令官ホワイト（ニーアオートマタ）", "Commander White", "ヨルハ部隊司令官", "よるはぶたいしれいかん"];
 export function naWhiteCard(name: string): GeneratedCard {
@@ -53,7 +53,7 @@ export function naAdamCard(name: string): GeneratedCard {
 }
 export const NAEVE_NAMES = ["イヴ（ニーアオートマタ）", "いゔ（にーあおーとまた）", "ニーアオートマタのイヴ", "機械生命体イヴ"];
 export function naEveCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "アダムの弟", classId: "hero", elementId: "dark", subElementId: "battle", hp: 550, atk: 39, spd: 38, form: "humanoid", species: "naeve", skin: "#ffe8dc", hair: "#f2f2f2", primary: "#23232e", secondary: "#d92b3a", accent: "#f4c92f", s1: ["イヴの拳", 255, "battle"], d1: "拳で敵1体を近距離から殴り飛ばす。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["暴走の衝撃波", 170, "dark"], d2: "暴走の衝撃波で敵全体を近距離から吹き飛ばす。25%の確率で相手を恐怖状態にする。", ab: ["兄への想い", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "アダムの弟", classId: "hero", elementId: "dark", subElementId: "brave", hp: 550, atk: 39, spd: 38, form: "humanoid", species: "naeve", skin: "#ffe8dc", hair: "#f2f2f2", primary: "#23232e", secondary: "#d92b3a", accent: "#f4c92f", s1: ["イヴの拳", 255, "brave"], d1: "拳で敵1体を近距離から殴り飛ばす。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["暴走の衝撃波", 170, "dark"], d2: "暴走の衝撃波で敵全体を近距離から吹き飛ばす。25%の確率で相手を恐怖状態にする。", ab: ["兄への想い", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
 }
 export const NAPASCAL_NAMES = ["パスカル", "ぱすかる", "パスカル（ニーアオートマタ）", "Pascal"];
 export function naPascalCard(name: string): GeneratedCard {
@@ -61,7 +61,7 @@ export function naPascalCard(name: string): GeneratedCard {
 }
 export const NADEVOLA_NAMES = ["デボル", "でぼる", "デボル（ニーアオートマタ）", "Devola", "デボル（ニーアレプリカント）", "でぼる（にーあれぷりかんと）"];
 export function naDevolaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "双子のレジスタンス", classId: "hero", elementId: "flame", subElementId: "lovely", hp: 525, atk: 36, spd: 37, form: "humanoid", species: "nadevola", skin: "#ffe8dc", hair: "#c0392b", primary: "#23232e", secondary: "#ffffff", accent: "#d92b3a", s1: ["デボルの剣", 245, "battle"], d1: "剣で敵1体を近距離から斬る。25%の確率で相手をやけど状態にする。", s2: ["酒場の歌", 160, "flame"], d2: "酒場の歌で敵全体を遠距離からときめかせる。25%の確率で相手を興奮状態にする。", ab: ["双子の絆", "攻撃が命中したとき、20%の確率で自分のこうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "双子のレジスタンス", classId: "hero", elementId: "flame", subElementId: "lovely", hp: 525, atk: 36, spd: 37, form: "humanoid", species: "nadevola", skin: "#ffe8dc", hair: "#c0392b", primary: "#23232e", secondary: "#ffffff", accent: "#d92b3a", s1: ["デボルの剣", 245, "brave"], d1: "剣で敵1体を近距離から斬る。25%の確率で相手をやけど状態にする。", s2: ["酒場の歌", 160, "flame"], d2: "酒場の歌で敵全体を遠距離からときめかせる。25%の確率で相手を興奮状態にする。", ab: ["双子の絆", "攻撃が命中したとき、20%の確率で自分のこうげきが1段階アップする。"] });
 }
 export const NAPOPOLA_NAMES = ["ポポル", "ぽぽる", "ポポル（ニーアオートマタ）", "Popola", "ポポル（ニーアレプリカント）", "ぽぽる（にーあれぷりかんと）"];
 export function naPopolaCard(name: string): GeneratedCard {
@@ -73,7 +73,7 @@ export function naEmilCard(name: string): GeneratedCard {
 }
 export const NAANEMONE_NAMES = ["アネモネ", "あねもね", "アネモネ（ニーアオートマタ）", "Anemone"];
 export function naAnemoneCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "レジスタンスのリーダー", classId: "hero", elementId: "battle", subElementId: "wind", hp: 530, atk: 37, spd: 36, form: "humanoid", species: "naanemone", skin: "#ffe8dc", hair: "#23232e", primary: "#7a8a4a", secondary: "#f2e8d0", accent: "#f4c92f", s1: ["アネモネのライフル", 245, "metal"], d1: "ライフルで敵1体を遠距離から撃つ。25%の確率で相手のすばやさが1段階低下する。", s2: ["アネモネの号令", 0, "battle"], d2: "号令で味方全体のこうげきを1段階アップさせる。", ab: ["百年の戦い", "HPが半分以下になったとき、1回だけ味方全体のすばやさが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "レジスタンスのリーダー", classId: "hero", elementId: "brave", subElementId: "wind", hp: 530, atk: 37, spd: 36, form: "humanoid", species: "naanemone", skin: "#ffe8dc", hair: "#23232e", primary: "#7a8a4a", secondary: "#f2e8d0", accent: "#f4c92f", s1: ["アネモネのライフル", 245, "metal"], d1: "ライフルで敵1体を遠距離から撃つ。25%の確率で相手のすばやさが1段階低下する。", s2: ["アネモネの号令", 0, "brave"], d2: "号令で味方全体のこうげきを1段階アップさせる。", ab: ["百年の戦い", "HPが半分以下になったとき、1回だけ味方全体のすばやさが1段階アップする。"] });
 }
 export const NALILY_NAMES = ["リリィ（ニーアオートマタ）", "りりぃ（にーあおーとまた）", "ニーアオートマタのリリィ", "レジスタンスのリリィ"];
 export function naLilyCard(name: string): GeneratedCard {

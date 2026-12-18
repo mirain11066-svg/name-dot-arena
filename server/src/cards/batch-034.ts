@@ -25,7 +25,7 @@ export function utBibliofilCard(name: string): GeneratedCard {
 }
 export const UTFINALFROGGIT_NAMES = ["ファイナル・フロギット", "ふぁいる・ふろぎっと", "ファイナルフロギット", "ふぁいるふろぎっと", "Final Froggit"];
 export function utFinalFroggitCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "最終形態のカエル", classId: "monster", elementId: "normal", subElementId: "battle", hp: 272, atk: 36, spd: 30, form: "beast", species: "utfinalfroggit", skin: "#e8e8f0", hair: "#8a8a9a", primary: "#c8ccd8", secondary: "#5a5a72", accent: "#f4c92f", s1: ["ファイナルフロギットの跳躍", 266, "normal"], d1: "大きく跳躍して敵1体へ近距離から飛びかかる。25%の確率で相手を恐怖状態にする。", s2: ["ハエの群れ", 158, "normal"], d2: "ハエの群れを敵全体へ遠距離から放つ。20%の確率で相手を毒状態にする。", ab: ["ファイナルフロギットの根性", "HPが0になるダメージを受けても、1回だけHP1で耐える。"] });
+  return extraFixedCard(name, { epithet: "最終形態のカエル", classId: "monster", elementId: "normal", subElementId: "brave", hp: 272, atk: 36, spd: 30, form: "beast", species: "utfinalfroggit", skin: "#e8e8f0", hair: "#8a8a9a", primary: "#c8ccd8", secondary: "#5a5a72", accent: "#f4c92f", s1: ["ファイナルフロギットの跳躍", 266, "normal"], d1: "大きく跳躍して敵1体へ近距離から飛びかかる。25%の確率で相手を恐怖状態にする。", s2: ["ハエの群れ", 158, "normal"], d2: "ハエの群れを敵全体へ遠距離から放つ。20%の確率で相手を毒状態にする。", ab: ["ファイナルフロギットの根性", "HPが0になるダメージを受けても、1回だけHP1で耐える。"] });
 }
 export const UTAMALGAMATE_NAMES = ["アマルガム", "あまるがむ", "Amalgamate", "メモリーヘッド", "めもりーへっど", "Memoryhead"];
 export function utAmalgamateCard(name: string): GeneratedCard {
