@@ -11956,3 +11956,23 @@ h1, h2, h3, h4, label, summary, legend {
     color: LinkText !important;
   }
 }
+
+/* nda-polish-aria-busy-v1 (2026-12-18): 処理中(aria-busy)の
+   ボタン等が押せる見た目のままで、連打や「反応してない」
+   誤解のもとになっていたので、待ちカーソルと少しの減光で
+   処理中だと分かるようにする。寸法は変えない。末尾固定。 */
+:where([aria-busy="true"]) {
+  cursor: progress;
+}
+:where(button[aria-busy="true"], a[aria-busy="true"]) {
+  opacity: .72;
+}
+
+/* nda-polish-disabled-cursor-v1 (2026-12-18): 押せないボタン・
+   入力欄が通常カーソルのままで「押したのに反応しない」誤解の
+   もとになっていたので、PCでは禁止カーソルで示す。見た目の
+   寸法・色は変えず、スマホ表示には影響しない。末尾固定。 */
+:where(button, input, select, textarea):disabled,
+:where([aria-disabled="true"]) {
+  cursor: not-allowed;
+}
