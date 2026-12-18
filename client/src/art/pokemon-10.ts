@@ -30,6 +30,7 @@ import kyogreArt from "../assets/kyogre-art-v2.webp";
 import groudonArt from "../assets/groudon-art-v2.webp";
 import rayquazaArt from "../assets/rayquaza-art.webp";
 import jirachiArt from "../assets/jirachi-art-prev.webp"; // nda-jirachi-prev-art-v1
+import regielekiArt from "../assets/regieleki-art-v1.webp"; // nda-regieleki-fixed-v1
 
 export const ART: Record<string, { src: string; objectPosition: string }> = {
   tropius: { src: tropiusArt, objectPosition: "50% 50%" },
@@ -61,4 +62,5 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   groudon: { src: groudonArt, objectPosition: "50% 50%" },
   rayquaza: { src: rayquazaArt, objectPosition: "50% 50%" },
   jirachi: { src: jirachiArt, objectPosition: "50% 50%" },
+  regieleki: { src: regielekiArt, objectPosition: "50% 50%" }, // nda-regieleki-fixed-v1
 };
