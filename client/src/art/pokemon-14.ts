@@ -7,7 +7,7 @@ import mespritArt from "../assets/mesprit-art.webp";
 import azelfArt from "../assets/azelf-art.webp";
 import dialgaArt from "../assets/dialga-art.webp";
 import palkiaArt from "../assets/palkia-art.webp";
-import heatranArt from "../assets/heatran-art.webp";
+import heatranArt from "../assets/heatran-art-v2.webp";
 import regigigasArt from "../assets/regigigas-art.webp";
 import giratinaArt from "../assets/giratina-art.webp";
 import cresseliaArt from "../assets/cresselia-art.webp";
