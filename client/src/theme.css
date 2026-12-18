@@ -11750,3 +11750,11 @@ rp { display: none; }
 :where(ol) > li::marker {
   font-weight: 700;
 }
+
+/* nda-polish-longtext-wrap-v1 (2026-12-18): 長い名前・URL・
+   コード等の切れ目のない文字列が、メール・詳細・リスト・表で
+   スマホ画面の横にはみ出してレイアウトを崩さないよう折り返す。
+   カード面の名前等には触れない。末尾固定。 */
+:where(p, li, dd, dt, td, th, blockquote, figcaption) {
+  overflow-wrap: break-word;
+}
