@@ -38,6 +38,8 @@ import magicGacha2Tier from "./assets/magic-gacha-2tier.webp";
 import gachaHeavyTapSe from "./assets/gacha-heavy-tap.mp3";
 // nda-stock-ui-se-v1: 株UI（上部リソースバー）押下音、候補5「ポップ＋キラッ」
 import stockUiSe from "./assets/stock-ui-pop.mp3";
+// nda-card-get-coin-v1: カード入手ドパ音、DSコインジングル候補3
+import cardGetSe from "./assets/card-get-coin.mp3";
 import gachaDialArt from "./assets/gacha-dial.webp";
 import navCardIcon from "./assets/nav-card-icon.webp";
 import navBattleIcon from "./assets/nav-battle-icon.webp";
@@ -361,79 +363,23 @@ function playSummonChargeSe() {
   }
 }
 
-const SE_TIER: Record<string, number> = {
-  normal: 0,
-  rare: 1,
-  super: 2,
-  ultra: 3,
-  legend: 4,
-  sp: 4,
-  splr: 5,
-};
-
-// The acquisition fanfare, scaled by rarity tier.
+// The acquisition fanfare.
+// nda-card-get-coin-v1: ユーザーが選んだDSコインジングル
+// （候補3、2秒）をカード入手時のドパ演出音として鳴らす。
+// 先読み済みバッファで入手演出と同時に即再生する。
+// 既に持っているカードだけは今まで通り控えめな2音。
 function playAcquisitionSe(rarity: string, alreadyOwned = false) {
-  const ctx = ensureSeCtx();
-  if (!ctx) return;
-  const out = seMaster(ctx);
-  const t = ctx.currentTime + 0.01;
+  void rarity;
   if (alreadyOwned) {
+    const ctx = ensureSeCtx();
+    if (!ctx) return;
+    const out = seMaster(ctx);
+    const t = ctx.currentTime + 0.01;
     seTone(ctx, out, 523, t, 0.35, "triangle", 0.09);
     seTone(ctx, out, 392, t + 0.16, 0.45, "triangle", 0.09);
     return;
   }
-  const tier = SE_TIER[rarity] ?? 0;
-  // Pentatonic chime arpeggio, longer and higher per tier,
-  // each note doubled an octave up for glassiness.
-  const scale = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51, 1567.98, 1760, 2093];
-  const notes = 3 + tier * 1.4;
-  const step = 0.085;
-  for (let i = 0; i < notes; i++) {
-    const f = scale[Math.min(scale.length - 1, i)] ?? 2093;
-    const at = t + i * step;
-    seTone(ctx, out, f, at, 0.85, "triangle", 0.16);
-    seTone(ctx, out, f * 2, at, 0.55, "sine", 0.07);
-    seTone(ctx, out, f * 3, at + 0.01, 0.3, "sine", 0.025);
-  }
-  const land = t + notes * step;
-  // Sparkle rain over the landing.
-  seNoise(ctx, out, t, 0.5 + tier * 0.22, "highpass", 5200, 9000, 0.05 + tier * 0.012);
-  for (let i = 0; i < 4 + tier * 3; i++) {
-    seTone(ctx, out, 2637 * Math.pow(1.059, (i * 7) % 12), land + i * 0.055, 0.4, "sine", 0.035);
-  }
-  // Final chord.
-  const chord = tier >= 4 ? [523.25, 659.25, 783.99, 1046.5] : [523.25, 783.99, 1046.5];
-  for (const f of chord) seTone(ctx, out, f, land, 1.25 + tier * 0.18, "triangle", 0.11);
-  if (tier >= 2) {
-    // Sub boom under the landing.
-    seTone(ctx, out, 130, land - 0.02, 0.9, "sine", 0.34, 42);
-    seNoise(ctx, out, land - 0.02, 0.55, "lowpass", 900, 120, 0.14);
-  }
-  if (tier >= 4) {
-    // Detuned choir pad swelling behind the chord.
-    for (const f of [261.63, 392, 523.25]) {
-      for (const det of [-6, 5]) {
-        const osc = ctx.createOscillator();
-        const g = ctx.createGain();
-        osc.type = "sawtooth";
-        osc.frequency.value = f;
-        osc.detune.value = det;
-        const filter = ctx.createBiquadFilter();
-        filter.type = "lowpass";
-        filter.frequency.value = 1400;
-        g.gain.setValueAtTime(0, land);
-        g.gain.linearRampToValueAtTime(0.028, land + 0.35);
-        g.gain.exponentialRampToValueAtTime(0.0001, land + 1.9);
-        osc.connect(filter);
-        filter.connect(g);
-        g.connect(out);
-        osc.start(land);
-        osc.stop(land + 2);
-      }
-    }
-    // One last high bell for SPLR.
-    if (tier >= 5) seTone(ctx, out, 3135.96, land + 0.42, 1.4, "sine", 0.09);
-  }
+  playFileSe(cardGetSe, 0.95);
 }
 
 // Share a card (native sheet, clipboard fallback): the text
@@ -1262,7 +1208,7 @@ function SummonView({
   // transform は中央寄せの !important に負けるので、別プロパティの
   // translate を WAAPI で揺らす（中央位置は崩れない）。
   const machineArtRef = useRef<HTMLImageElement | null>(null);
-  useEffect(() => { void loadAudioBuffer(gachaHeavyTapSe); }, []);
+  useEffect(() => { void loadAudioBuffer(gachaHeavyTapSe); void loadAudioBuffer(cardGetSe); }, []); // nda-card-get-coin-v1: 入手音も先読み
   function tapGachaMachine(e: React.PointerEvent<HTMLElement>) {
     if (phase !== "idle") return;
     if ((e.target as HTMLElement).closest(".gacha-dial-hotspot, .gacha-qr-switch, button, input")) return;
