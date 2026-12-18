@@ -18,7 +18,9 @@ ARDYN_NAMES, BARBARACLE2026_NAMES, MARSHADOW2026_NAMES, PHEROMOSA2026_NAMES, MER
 } from "./fixed-20261218";
 
 import { kamenRiderCard } from "./kamen-rider";
+import { sentaiCard } from "./sentai";
 export function recentFixedCard(name) {
+  const st = sentaiCard(name); if (st) return st; // スーパー戦隊100枚 (2026-12-19) 旧定義より先
   const kr = kamenRiderCard(name); if (kr) return kr; // 仮面ライダー100枚 (2026-12-19) 旧定義より先
   // 固定カード追加 (player specs 2026-12-18) は旧定義
   // (ソウブレイズ / 窪谷須亜蓮) より先に解決する。
