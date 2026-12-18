@@ -277,7 +277,7 @@ export function zangooseCard(name: string): GeneratedCard {
     skill2Name: "インファイト",
     skill2Power: 240,
     skill2Desc: null,
-    skill2Element: "battle",
+    skill2Element: "brave",
     abilityName: null,
     abilityDesc: null,
     subElementId: null,

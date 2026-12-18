@@ -14,11 +14,11 @@ import type { GeneratedCard } from "../card-core";
 // skill power at or below 300.
 export const SAIKI_NAMES = ["斉木楠雄", "楠雄", "さいきくすお", "Kusuo Saiki", "Saiki Kusuo"];
 export function saikiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "最強の超能力者", classId: "mage", elementId: "faker", subElementId: "light", hp: 150, atk: 30, spd: 34, form: "humanoid", species: "saiki", skin: "#ffe0d0", hair: "#f49ac1", primary: "#2e7d32", secondary: "#ffffff", accent: "#f06292", s1: ["テレキネシス", 240, "faker"], s2: ["瞬間移動アタック", 200, "battle"] });
+  return extraFixedCard(name, { epithet: "最強の超能力者", classId: "mage", elementId: "faker", subElementId: "light", hp: 150, atk: 30, spd: 34, form: "humanoid", species: "saiki", skin: "#ffe0d0", hair: "#f49ac1", primary: "#2e7d32", secondary: "#ffffff", accent: "#f06292", s1: ["テレキネシス", 240, "faker"], s2: ["瞬間移動アタック", 200, "brave"] });
 }
 export const NENDOU_NAMES = ["燃堂力", "燃堂", "ねんどう", "Riki Nendou", "Nendou"];
 export function nendouCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "脳筋の相棒", classId: "hero", elementId: "battle", subElementId: null, hp: 190, atk: 35, spd: 18, form: "humanoid", species: "nendou", skin: "#e8b48c", hair: "#1a1a22", primary: "#2e7d32", secondary: "#ffffff", accent: "#e8862a", s1: ["ラーメンパンチ", 230, "battle"], s2: ["おっふ連打", 190, "normal"] });
+  return extraFixedCard(name, { epithet: "脳筋の相棒", classId: "hero", elementId: "brave", subElementId: null, hp: 190, atk: 35, spd: 18, form: "humanoid", species: "nendou", skin: "#e8b48c", hair: "#1a1a22", primary: "#2e7d32", secondary: "#ffffff", accent: "#e8862a", s1: ["ラーメンパンチ", 230, "brave"], s2: ["おっふ連打", 190, "normal"] });
 }
 export const KAIDOU_NAMES = ["海藤瞬", "海藤", "かいどう", "Shun Kaidou", "Kaidou"];
 export function kaidouCard(name: string): GeneratedCard {
@@ -30,7 +30,7 @@ export function teruhashiCard(name: string): GeneratedCard {
 }
 export const KUBOYASU_NAMES = ["窪谷須亜蓮", "窪谷須", "亜蓮", "Aren Kuboyasu", "Kuboyasu"];
 export function kuboyasuCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "元ヤンの転校生", classId: "hero", elementId: "battle", subElementId: "flame", hp: 170, atk: 33, spd: 27, form: "humanoid", species: "kuboyasu", skin: "#f2c79b", hair: "#5e2a8a", primary: "#2e7d32", secondary: "#ffffff", accent: "#c0c8d4", s1: ["元ヤンパンチ", 240, "battle"], s2: ["本気の一撃", 210, "battle"] });
+  return extraFixedCard(name, { epithet: "元ヤンの転校生", classId: "hero", elementId: "brave", subElementId: "flame", hp: 170, atk: 33, spd: 27, form: "humanoid", species: "kuboyasu", skin: "#f2c79b", hair: "#5e2a8a", primary: "#2e7d32", secondary: "#ffffff", accent: "#c0c8d4", s1: ["元ヤンパンチ", 240, "brave"], s2: ["本気の一撃", 210, "brave"] });
 }
 export const TORITSUKA_NAMES = ["鳥束零太", "鳥束", "とりつか", "Reita Toritsuka", "Toritsuka"];
 export function toritsukaCard(name: string): GeneratedCard {

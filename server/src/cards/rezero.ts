@@ -61,7 +61,7 @@ export function emiliaCard(name: string): GeneratedCard {
 export const REM_NAMES = ["レム", "Rem"];
 export function remCard(name: string): GeneratedCard {
   return {
-    ...extraFixedCard(name, { epithet: "鬼のメイド", classId: "hero", elementId: "battle", subElementId: "water", hp: 155, atk: 30, spd: 28, form: "humanoid", species: "rem", skin: "#ffe0d0", hair: "#2a2018", primary: "#7cc7ff", secondary: "#ffffff", accent: "#7cc7ff", s1: ["モーニングスター", 250, "battle"], s2: ["鬼化", 240, "dark"] }),
+    ...extraFixedCard(name, { epithet: "鬼のメイド", classId: "hero", elementId: "brave", subElementId: "water", hp: 155, atk: 30, spd: 28, form: "humanoid", species: "rem", skin: "#ffe0d0", hair: "#2a2018", primary: "#7cc7ff", secondary: "#ffffff", accent: "#7cc7ff", s1: ["モーニングスター", 250, "brave"], s2: ["鬼化", 240, "dark"] }),
     abilityName: "いいえ、ゼロから",
     abilityDesc: "死に戻り後のナツキ・スバルが致命傷を受けても、1度だけHP1で耐える",
   };
@@ -69,7 +69,7 @@ export function remCard(name: string): GeneratedCard {
 export const RAM_NAMES = ["ラム", "Ram"];
 export function ramCard(name: string): GeneratedCard {
   return {
-    ...extraFixedCard(name, { epithet: "毒舌メイド", classId: "mage", elementId: "wind", subElementId: "battle", hp: 150, atk: 28, spd: 27, form: "humanoid", species: "ram", skin: "#ffe0d0", hair: "#2a2018", primary: "#f49ac1", secondary: "#ffffff", accent: "#f49ac1", s1: ["風魔法・エル・フーラ", 240, "wind"], s2: ["千里眼", 0, "faker"] }),
+    ...extraFixedCard(name, { epithet: "毒舌メイド", classId: "mage", elementId: "wind", subElementId: "brave", hp: 150, atk: 28, spd: 27, form: "humanoid", species: "ram", skin: "#ffe0d0", hair: "#2a2018", primary: "#f49ac1", secondary: "#ffffff", accent: "#f49ac1", s1: ["風魔法・エル・フーラ", 240, "wind"], s2: ["千里眼", 0, "faker"] }),
     skill2Desc: "生き物の眼を借りて、このターン中、遠距離攻撃を回避する",
   };
 }
@@ -141,5 +141,5 @@ export function reinhartCard(name: string): GeneratedCard {
 }
 export const FELT_NAMES = ["フェルト", "Felt"];
 export function feltCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "盗賊の少女", classId: "assassin", elementId: "wind", subElementId: "battle", hp: 145, atk: 27, spd: 35, form: "humanoid", species: "felt", skin: "#ffe0d0", hair: "#2a2018", primary: "#f6e3a1", secondary: "#ffffff", accent: "#f6e3a1", s1: ["風の疾走", 230, "wind"], s2: ["盗賊の短剣", 210, "battle"] });
+  return extraFixedCard(name, { epithet: "盗賊の少女", classId: "assassin", elementId: "wind", subElementId: "brave", hp: 145, atk: 27, spd: 35, form: "humanoid", species: "felt", skin: "#ffe0d0", hair: "#2a2018", primary: "#f6e3a1", secondary: "#ffffff", accent: "#f6e3a1", s1: ["風の疾走", 230, "wind"], s2: ["盗賊の短剣", 210, "brave"] });
 }
