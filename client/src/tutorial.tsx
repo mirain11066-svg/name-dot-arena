@@ -126,7 +126,7 @@ const summonSteps: Step[] = [
     text: () => "チケットをつかんで、ガチャの上の段（モンスター）へドラッグ！",
     targets: () => findAll(["#platinum-ticket"]),
     doneWhen: () =>
-      exists([".gacha-dial-closeup", ".ticket-cut", ".gacha-status", ".gacha-wait", ".summon-reveal"]) ||
+      exists([".gacha-dial-closeup", ".nda-feed", ".gacha-status", ".gacha-wait", ".summon-reveal"]) ||
       exists(['button[aria-label$="をガチャする"]']),
   },
   {
@@ -178,7 +178,7 @@ const summonSteps: Step[] = [
     text: () => "チケットをつかんで、ガチャの下の段（アイテム）へドラッグ！",
     targets: () => findAll(["#platinum-ticket"]),
     doneWhen: () =>
-      exists([".gacha-dial-closeup", ".ticket-cut", ".gacha-status", ".gacha-wait", ".summon-reveal"]) ||
+      exists([".gacha-dial-closeup", ".nda-feed", ".gacha-status", ".gacha-wait", ".summon-reveal"]) ||
       exists(['button[aria-label$="をガチャする"]']),
   },
   {

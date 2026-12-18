@@ -1219,15 +1219,20 @@ function SummonView({
   // Ticket inserted into a tier; the card comes out only when
   // that tier's dial is dragged left -> right (2026-12-17).
   const [insertedKind, setInsertedKind] = useState<"monster" | "item" | null>(null);
-  // nda-ticket-cut-suck-v1: 投入時はチケットがミシン目で
-  // 切れて、投入口へ吸い込まれて消える演出を挟む。
-  const [ticketCut, setTicketCut] = useState<{ kind: "monster" | "item"; label: string; left: number; top: number; width: number; height: number; dx: number; dy: number; slotLeft: number; slotTop: number } | null>(null);
+  // nda-ticket-feed-v1 (2026-12-19): ダイヤル前のチケット投入
+  // 演出は旧方式(切断・渦・回転縮小)を全削除し一から作り直し。
+  // チケットが縦になって口(モンスター上段/アイテム下段)の真下へ
+  // 移動し、上端から口へ吸い込まれて消える。吸い込みは
+  // clip-pathで口より上を切り落とすので、口から下へ伸びない。
+  const [ticketFeed, setTicketFeed] = useState<{ kind: "monster" | "item"; label: string; left: number; top: number; width: number; height: number; slotLeft: number; slotTop: number; slotW: number } | null>(null);
+  const ticketFeedRef = useRef<HTMLDivElement | null>(null);
+  const ticketFeedSlotRef = useRef<HTMLDivElement | null>(null);
   // nda-ticket-vertical-v3: 投入演出〜ダイヤル中もチケット分の
   // 高さを残し、ガチャ機の大きさ・位置を通常時から変えない。
   const [ticketSpacerH, setTicketSpacerH] = useState(0);
   const [stageFreezeH, setStageFreezeH] = useState(0); // 投入〜ダイヤル中は舞台高さを固定し機体を小さくしない
-  const ticketCutTimerRef = useRef<number | null>(null);
-  const ticketInsertPendingRef = useRef(false); // nda-ticket-insert-v4
+  const ticketFeedTimerRef = useRef<number | null>(null);
+  const ticketInsertPendingRef = useRef(false); // nda-ticket-feed-kb
   const [dialProgress, setDialProgress] = useState(0);
   const dialProgressRef = useRef(0);
   // nda-dial-dopa-v1: ラチェットの刻みごとに光の輪が弾ける
@@ -1543,15 +1548,15 @@ function SummonView({
       });
       return;
     }
-    if (ticketCut || ticketInsertPendingRef.current) return;
-    // nda-ticket-insert-v4: キーボードが閉じる前に測ると、
+    if (ticketFeed || ticketInsertPendingRef.current) return;
+    // nda-ticket-feed-kb: キーボードが閉じる前に測ると、
     // 閉じた後のレイアウトとずれてチケットが下へ入り機体が
     // 上に小さく見えた。先に閉じ、落ち着いてから測って始める。
     const ae = document.activeElement as HTMLElement | null;
     if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA")) {
       ticketInsertPendingRef.current = true;
       ae.blur();
-      // nda-ticket-insert-v5: 固定360msではiOSのキーボード閉じ
+      // nda-ticket-feed-kb2: 固定360msではiOSのキーボード閉じ
       // アニメーション途中で測ってしまい、投入先が下へずれた。
       // ビューポート高さが安定するまで待ってから測る。
       const viewH = () => Math.round(window.visualViewport?.height ?? window.innerHeight);
@@ -1600,33 +1605,71 @@ function SummonView({
     const machineEl = tierEl.parentElement as HTMLElement | null;
     const mr = machineEl?.getBoundingClientRect() ?? sr;
     const slotLeft = mr.left + mr.width / 2;
-    // nda-ticket-mouth-v6: 口は写真IMG_9108の「ココ」2箇所。
-    // 機体絵(508x1280)実測: モンスター口37.6%・アイテム口77.2%
-    // (各ダイヤルのすぐ上)。旧47.8/93.8%はダイヤル下で下入りだった。
+    // 口は写真IMG_9108の「ココ」2箇所。機体絵実測:
+    // モンスター口37.6%・アイテム口77.2%(各ダイヤルのすぐ上)。
     const slotTop = mr.top + mr.height * (target === "monster" ? 0.376 : 0.772);
-    setTicketCut({
+    const slotW = Math.max(54, Math.min(112, mr.width * 0.3));
+    setTicketFeed({
       kind: target,
       label: name.trim(),
       left: tr.left, top: tr.top, width: tr.width, height: tr.height,
-      dx: slotLeft - (tr.left + tr.width / 2),
-      dy: slotTop - (tr.top + tr.height / 2),
       slotLeft,
       slotTop,
+      slotW,
     });
     playCoinTick(0.85);
-    window.setTimeout(() => playFileSe(dialRatchetSe, 0.55), 520);
-    window.setTimeout(() => playFileSe(gachaHeavyTapSe, 0.8), 980);
+    window.setTimeout(() => playFileSe(dialRatchetSe, 0.55), 600);
+    window.setTimeout(() => playFileSe(gachaHeavyTapSe, 0.8), 1180);
     try { navigator.vibrate?.([18, 40, 30, 60, 70]); } catch { /* no haptics */ }
     const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (ticketCutTimerRef.current) window.clearTimeout(ticketCutTimerRef.current);
-    ticketCutTimerRef.current = window.setTimeout(() => {
-      ticketCutTimerRef.current = null;
-      setTicketCut(null);
+    if (ticketFeedTimerRef.current) window.clearTimeout(ticketFeedTimerRef.current);
+    ticketFeedTimerRef.current = window.setTimeout(() => {
+      ticketFeedTimerRef.current = null;
+      setTicketFeed(null);
       // ガチャ後はデフォルト位置に戻る（置いた場所に残さない）。
       setTicketPos({ x: 0, y: 0 });
       setInsertedKind(target);
-    }, reduced ? 160 : 1200);
+    }, reduced ? 180 : 1320);
   }
+  // nda-ticket-feed-v1: 投入アニメーション本体(WAAPI)。
+  // 1) 浮き上がって縦(-90度)になり、口の真下へ移動。
+  //    縦チケットの上端が口にちょうど触れる位置で止まる。
+  // 2) そのまま上へ吸い込まれる。clip-pathの右インセット
+  //    (回転後は上側)を移動量と同率で増やすので、口より上に
+  //    出た部分は見えず、下端だけが口へ近づいて消える。
+  useEffect(() => {
+    const el = ticketFeedRef.current;
+    if (!ticketFeed || !el) return;
+    const { left, top, width: W, height: H, slotLeft, slotTop, slotW } = ticketFeed;
+    const cx = left + W / 2;
+    const cy = top + H / 2;
+    const scale = slotW / H; // 縦になった時の横幅 = 口の幅
+    const visualH = W * scale; // 縦になった時の高さ
+    const dx = slotLeft - cx;
+    const dy = slotTop + visualH / 2 - cy; // 上端が口に触れる中心位置
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const total = reduced ? 160 : 1280;
+    const at = (x: number, y: number, r: number, sc: number) =>
+      `translate(${x}px, ${y}px) rotate(${r}deg) scale(${sc})`;
+    const anim = el.animate([
+      { transform: at(0, 0, -1, 1), clipPath: "inset(0 0% 0 0)", opacity: 1, offset: 0 },
+      { transform: at(0, -20, -4, 1.03), clipPath: "inset(0 0% 0 0)", opacity: 1, offset: 0.14 },
+      { transform: at(dx * 0.5, dy * 0.32 - 34, -90, (1 + scale) / 2), clipPath: "inset(0 0% 0 0)", opacity: 1, offset: 0.34 },
+      { transform: at(dx, dy, -90, scale), clipPath: "inset(0 0% 0 0)", opacity: 1, offset: 0.46 },
+      { transform: at(dx, dy - visualH * 0.45, -90, scale), clipPath: "inset(0 45% 0 0)", opacity: 1, offset: 0.72 },
+      { transform: at(dx, dy - visualH * 0.82, -90, scale), clipPath: "inset(0 82% 0 0)", opacity: 1, offset: 0.9 },
+      { transform: at(dx, dy - visualH, -90, scale), clipPath: "inset(0 100% 0 0)", opacity: 1, offset: 1 },
+    ], { duration: total, easing: "cubic-bezier(.45,.02,.3,1)", fill: "both" });
+    const slot = ticketFeedSlotRef.current;
+    const slotAnim = slot?.animate([
+      { opacity: 0, transform: "translate(-50%,-50%) scaleX(.35)", offset: 0 },
+      { opacity: 0, transform: "translate(-50%,-50%) scaleX(.35)", offset: 0.4 },
+      { opacity: 1, transform: "translate(-50%,-50%) scaleX(1)", offset: 0.52 },
+      { opacity: 1, transform: "translate(-50%,-50%) scaleX(1)", offset: 0.92 },
+      { opacity: 0, transform: "translate(-50%,-50%) scaleX(.6)", offset: 1 },
+    ], { duration: total, easing: "ease-out", fill: "both" });
+    return () => { anim.cancel(); slotAnim?.cancel(); };
+  }, [ticketFeed]);
   // nda-polish-ticket-keyboard-v1: PCではドラッグしなくても
   // チケットにフォーカスして ↑/Enter=上の段、↓=下の段へ
   // 入れられる。名前欄・ボタン内のキーは邪魔しない。
@@ -1931,7 +1974,7 @@ function SummonView({
     summonTokenRef.current += 1;
     setName("");
     setInsertedKind(null);
-    setTicketCut(null);
+    setTicketFeed(null);
     setTicketPos({ x: 0, y: 0 });
     setDialProgress(0);
   }
@@ -1951,7 +1994,7 @@ function SummonView({
       )}
       {/* nda-gacha-xshare-popup-v1: 右下ポップアップ。ドパ感で
           「共有してみようか」となる見た目にする。 */}
-      {xSharePopup && phase === "idle" && !insertedKind && !ticketCut && (
+      {xSharePopup && phase === "idle" && !insertedKind && !ticketFeed && (
         <div className="gacha-xshare-popup" role="dialog" aria-label="ガチャチケット100枚ゲット。Xに共有">
           <span className="gacha-xshare-rays" aria-hidden="true" />
           <span className="gacha-xshare-sparks" aria-hidden="true"><i /><i /><i /><i /><i /><i /></span>
@@ -2027,7 +2070,7 @@ function SummonView({
             and the rarity plate. */}
         <div
           className={`gacha-stage gacha-stage--castle-town gacha-stage--${phase}${phase === "idle" && mode === "name" && name.trim() ? " gacha-stage--ready" : ""}`}
-          style={{ ["--gacha-accent" as string]: accent, ["--nda-stage-freeze-h" as string]: stageFreezeH ? `${stageFreezeH}px` : undefined, ...(stageFreezeH > 0 && (ticketCut || insertedKind) ? { height: stageFreezeH, flex: "none" } : {}) } as CSSProperties}
+          style={{ ["--gacha-accent" as string]: accent, ["--nda-stage-freeze-h" as string]: stageFreezeH ? `${stageFreezeH}px` : undefined, ...(stageFreezeH > 0 && (ticketFeed || insertedKind) ? { height: stageFreezeH, flex: "none" } : {}) } as CSSProperties}
         >
           <img src={castleTownBg} alt="" aria-hidden="true" className="gacha-stage-bg gacha-stage-bg--castle-town" draggable={false} />
           <div className="gacha-light-shaft" aria-hidden="true" />
@@ -2249,25 +2292,29 @@ function SummonView({
         // 画面外移動ではなく、要素自体を描画しない。
         null
       ) : (
-        ticketCut ? (
+        ticketFeed ? (
           <>
-            {/* nda-ticket-vertical-v3: チケットが縦になって
-                チケット入れへ滑り込む演出。渦・円・閃光なし。
+            {/* nda-ticket-feed-v1: 縦チケットが口へ吸い込まれる。
                 機体は通常サイズ・通常位置のまま。 */}
             <div className="nda-ticket-spacer" aria-hidden="true" style={{ height: ticketSpacerH }} />
             <div
-              className="nda-ticket-insert"
+              ref={ticketFeedSlotRef}
+              className="nda-feed-slot"
+              aria-hidden="true"
+              style={{ left: ticketFeed.slotLeft, top: ticketFeed.slotTop, width: ticketFeed.slotW + 26 }}
+            />
+            <div
+              ref={ticketFeedRef}
+              className="nda-feed"
               aria-hidden="true"
               style={{
-                left: ticketCut.left, top: ticketCut.top,
-                width: ticketCut.width, height: ticketCut.height,
-                ["--cut-dx" as string]: `${ticketCut.dx}px`,
-                ["--cut-dy" as string]: `${ticketCut.dy}px`,
+                left: ticketFeed.left, top: ticketFeed.top,
+                width: ticketFeed.width, height: ticketFeed.height,
                 ["--gacha-ticket-art" as string]: `url(${gachaTicketArt})`,
               } as CSSProperties}
             >
               <b>GACHA TICKET</b>
-              <em className="nda-ticket-insert-name">{ticketCut.label}</em>
+              <em className="nda-feed-name">{ticketFeed.label}</em>
             </div>
           </>
         ) : insertedKind && phase === "idle" && !summonChoices ? (
