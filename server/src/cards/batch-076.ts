@@ -657,7 +657,7 @@ export function tpmomoshiroCard(name: string): GeneratedCard {
 }
 export const TPKAIDO_NAMES = ["海堂薫", "かいどうかおる", "カイドウカオル", "海堂", "かいどう", "薫", "かおる", "マムシ", "Kaoru Kaido", "海堂薫（テニスの王子様）", "テニスの王子様の海堂薫", "テニプリの海堂薫", "海堂薫（テニプリ）"];
 export function tpkaidoCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "青学のマムシ", classId: "assassin", elementId: "poison", subElementId: "wind", hp: 250, atk: 37, spd: 41, form: "humanoid", species: "tpkaido", skin: "#ffe0d0", hair: "#23232e", primary: "#2a4d9b", secondary: "#ffffff", accent: "#2e7d32", s1: ["スネイク", 240, "poison"], d1: "敵1体を遠距離から打つ。20%の確率で相手を毒状態にする。", s2: ["海堂のブーメランスネイク嵐", 170, "wind"], d2: "敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["海堂の吸収", "攻撃で与えたダメージの25%だけ自分のHPが回復する。青学の共鳴：自分以外のテニスの王子様の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "青学のマムシ", classId: "assassin", elementId: "creepy", subElementId: "wind", hp: 250, atk: 37, spd: 41, form: "humanoid", species: "tpkaido", skin: "#ffe0d0", hair: "#23232e", primary: "#2a4d9b", secondary: "#ffffff", accent: "#2e7d32", s1: ["スネイク", 240, "creepy"], d1: "敵1体を遠距離から打つ。20%の確率で相手を毒状態にする。", s2: ["海堂のブーメランスネイク嵐", 170, "wind"], d2: "敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。", ab: ["海堂の吸収", "攻撃で与えたダメージの25%だけ自分のHPが回復する。青学の共鳴：自分以外のテニスの王子様の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const TPATOBE_NAMES = ["跡部景吾", "あとべきご", "アトベケイゴ", "跡部", "あとべ", "景吾", "けいご", "Keigo Atobe", "跡部景吾（テニスの王子様）", "テニスの王子様の跡部景吾", "テニプリの跡部景吾", "跡部景吾（テニプリ）"];
 export function tpatobeCard(name: string): GeneratedCard {
@@ -721,7 +721,7 @@ export function tpkiriharaCard(name: string): GeneratedCard {
 }
 export const TPSHIRAISHI_NAMES = ["白石蔵ノ介", "しらいしくらのすけ", "シライシクラノスケ", "白石", "しらいし", "蔵ノ介", "くらのすけ", "Kuranosuke Shiraishi", "白石蔵ノ介（テニスの王子様）", "テニスの王子様の白石蔵ノ介", "テニプリの白石蔵ノ介", "白石蔵ノ介（テニプリ）"];
 export function tpshiraishiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "四天宝寺の聖書", classId: "hero", elementId: "light", subElementId: "poison", hp: 260, atk: 39, spd: 40, form: "humanoid", species: "tpshiraishi", skin: "#ffe0d0", hair: "#c8b8a8", primary: "#2e7d32", secondary: "#ffffff", accent: "#f4c92f", s1: ["白石の円卓ショット", 254, "light"], d1: "敵1体を遠距離から打つ。20%の確率で相手を毒状態にする。", s2: ["白石の癒し", 160, "poison"], d2: "味方全体のHPを回復する。", ab: ["白石の絆", "味方が全員立っている間、攻撃力が1.2倍になる。青学の共鳴：自分以外のテニスの王子様の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "四天宝寺の聖書", classId: "hero", elementId: "light", subElementId: "creepy", hp: 260, atk: 39, spd: 40, form: "humanoid", species: "tpshiraishi", skin: "#ffe0d0", hair: "#c8b8a8", primary: "#2e7d32", secondary: "#ffffff", accent: "#f4c92f", s1: ["白石の円卓ショット", 254, "light"], d1: "敵1体を遠距離から打つ。20%の確率で相手を毒状態にする。", s2: ["白石の癒し", 160, "creepy"], d2: "味方全体のHPを回復する。", ab: ["白石の絆", "味方が全員立っている間、攻撃力が1.2倍になる。青学の共鳴：自分以外のテニスの王子様の味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const HJIPPO_NAMES = ["幕之内一歩", "まくのうちいっぽ", "マクノウチイッポ", "幕之内", "まくのうち", "一歩", "いっぽ", "Ippo Makunouchi", "幕之内一歩（はじめの一歩）", "はじめの一歩の幕之内一歩", "幕之内一歩（はじめの一歩）"];
 export function hjippoCard(name: string): GeneratedCard {

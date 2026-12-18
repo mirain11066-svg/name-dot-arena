@@ -161,6 +161,14 @@ export const ELEMENT_NAMES: Record<string, string> = {
   dragon: "ドラゴン",
   earth: "グラウンド",
   ice: "アイス",
+  // nda-element-alias-fix-v1 (2026-12-19): 仮面ライダー100枚等で
+  // electric/ground/none/poison という存在しない属性idが混入し
+  // 生表示になっていた。所持済みカードも正しく読めるよう別名で受ける
+  // (electric=エレキ、ground=グラウンド、none=ノーン、poison=クリーピー)。
+  electric: "エレキ",
+  ground: "グラウンド",
+  none: "ノーン",
+  poison: "クリーピー",
 };
 
 export const ELEMENT_COLORS: Record<string, string> = {
@@ -188,6 +196,10 @@ export const ELEMENT_COLORS: Record<string, string> = {
   dragon: "#7038f8",
   earth: "#c9a227",
   ice: "#7fd4e8",
+  electric: "#f4c92f",
+  ground: "#c9a227",
+  none: "#c8ccd8",
+  poison: "#9b7ede",
 };
 
 // Healing skills show their power number in light green (not the
@@ -10248,6 +10260,11 @@ function normElement(id: string): string {
   // 2026-12-18): owned/legacy battle cards fight,
   // match and display as ブレイブ.
   if (id === "battle") return "brave";
+  // nda-element-alias-fix-v1: 混入した存在しない属性idを正規属性へ寄せる
+  if (id === "electric") return "thunder";
+  if (id === "ground") return "earth";
+  if (id === "none") return "normal";
+  if (id === "poison") return "creepy";
   return id === "forest" ? "leaf" : id;
 }
 

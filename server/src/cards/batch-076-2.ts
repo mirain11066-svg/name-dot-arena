@@ -272,7 +272,7 @@ export function trkstarjunCard(name: string): GeneratedCard {
 }
 export const TRKGRINPATCH_NAMES = ["グリンパーチ", "ぐりんぱーち", "グリンパーチ（トリコ）", "トリコのグリンパーチ", "グリン", "ぐりん", "Grinpatch"];
 export function trkgrinpatchCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "美食會副料理長", classId: "mage", elementId: "wind", subElementId: "poison", hp: 266, atk: 38, spd: 35, form: "humanoid", species: "trkgrinpatch", skin: "#ffe0d0", hair: "#16161c", primary: "#5d4037", secondary: "#d9c9a0", accent: "#2e9e8a", s1: ["ブレスバズーカ", 258, "wind"], d1: "敵1体を遠距離から打つ。20%の確率で相手を混乱状態にする。", s2: ["ブレスミサイル", 172, "poison"], d2: "敵全体を遠距離から打つ。20%の確率で相手を毒状態にする。", ab: ["グリンパーチの吸収", "攻撃で与えたダメージの25%だけ自分のHPが回復する。トリコの共鳴：自分以外のトリコの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "美食會副料理長", classId: "mage", elementId: "wind", subElementId: "creepy", hp: 266, atk: 38, spd: 35, form: "humanoid", species: "trkgrinpatch", skin: "#ffe0d0", hair: "#16161c", primary: "#5d4037", secondary: "#d9c9a0", accent: "#2e9e8a", s1: ["ブレスバズーカ", 258, "wind"], d1: "敵1体を遠距離から打つ。20%の確率で相手を混乱状態にする。", s2: ["ブレスミサイル", 172, "creepy"], d2: "敵全体を遠距離から打つ。20%の確率で相手を毒状態にする。", ab: ["グリンパーチの吸収", "攻撃で与えたダメージの25%だけ自分のHPが回復する。トリコの共鳴：自分以外のトリコの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const TRKTOMMYROD_NAMES = ["トミーロッド", "とみーろっど", "トミーロッド（トリコ）", "トリコのトミーロッド", "とみー", "Tommyrod"];
 export function trktommyrodCard(name: string): GeneratedCard {
