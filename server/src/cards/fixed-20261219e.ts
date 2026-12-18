@@ -55,11 +55,11 @@ export const GON2026_NAMES = ["ゴン", "ゴン＝フリークス", "ゴンフ�
 export function gon2026Card(): GeneratedCard {
 return base({ name: "ゴン＝フリークス", epithet: "強化系の少年", elementId: "brave", subElementId: null,
 rarity: "sr", hp: 900, atk: 36, spd: 42,
-skill1Name: "ジャジャン拳・グー", skill1Power: 250, skill1Element: "brave",
+skill1Name: "ジャジャン拳グー（じゃじゃんけんグー）", skill1Power: 250, skill1Element: "brave",
 skill1Desc: "念を込めた拳で敵1体を近距離から殴る。30%の確率ですくみを付与する。",
-skill2Name: "ジャジャン拳・パー", skill2Power: 230, skill2Element: "normal",
+skill2Name: "ジャジャン拳パー（じゃじゃんけんパー）", skill2Power: 230, skill2Element: "normal",
 skill2Desc: "念の衝撃波を敵1体へ遠距離から放つ。30%の確率で相手のすばやさが1段階低下する。",
-abilityName: "もうこれで終わってもいい...", abilityDesc: "自身のHPが30%以下になった時、ゴンさんに変身する。",
+abilityName: "もうこれで終わってもいい", abilityDesc: "自身のHPが30%以下になった時、ゴンさんに変身する。",
 appearance: { species: "gon", primary: "#3f9e4d", secondary: "#2c6e35", hair: "#1d4028", eye: "#4a2c14"},
 scene: { bgTop: "#1d4028", bgBottom: "#08170d", pattern: "rays", effect: "leaves", effectColor: "#7ed491"}});
 }
@@ -68,24 +68,24 @@ export const GONSAN_NAMES = ["ゴンさん", "ごんさん", "ゴンさん（HUN
 export function gonsanCard(): GeneratedCard {
 return base({ name: "ゴンさん", epithet: "強制的成長", elementId: "brave", subElementId: "dark",
 rarity: "legend", hp: 1080, atk: 50, spd: 44,
-skill1Name: "ジャジャン拳・グー", skill1Power: 300, skill1Element: "brave",
+skill1Name: "ジャジャン拳グー（じゃじゃんけんグー）", skill1Power: 300, skill1Element: "brave",
 skill1Desc: "全てを込めた拳で敵1体を近距離から殴る。30%の確率でクリティカルとなる。使用後は1ターン休む。",
-skill2Name: "ジャジャン拳・チー", skill2Power: 280, skill2Element: "brave",
+skill2Name: "ジャジャン拳チー（じゃじゃんけんチー）", skill2Power: 280, skill2Element: "brave",
 skill2Desc: "念の刃で敵1体を近距離から切り裂く。30%の確率で恐怖を付与する。使用後は1ターン休む。",
-abilityName: "強制的成長", abilityDesc: "自身の与ダメが30%アップする。ターン終了時、自身のHPが最大HPの10%減る。",
+abilityName: "強制的成長（きょうせいてきせいちょう）", abilityDesc: "自身の与ダメが30%アップする。ターン終了時、自身のHPが最大HPの10%減る。",
 appearance: { species: "gon-san", form: "beast", primary: "#2c6e35", secondary: "#f6f0e0", hair: "#101408", eye: "#8a2a1a"},
 scene: { bgTop: "#2b2118", bgBottom: "#0d0906", pattern: "rays", effect: "embers", effectColor: "#d98a3a"}});
 }
-// レイザー(HUNTER×HUNTER)(仮仕様)
+// レイザー(HUNTER×HUNTER) 指定仕様 2026-12-19
 export const RAZOR2026_NAMES = ["レイザー", "れいざー", "レイザー（HUNTER×HUNTER）", "HUNTER×HUNTERのレイザー", "Razor (Hunter x Hunter)"];
 export function razor2026Card(): GeneratedCard {
-return base({ name: "レイザー", epithet: "14人の悪魔を操る男", elementId: "brave", subElementId: null,
-rarity: "ultra", hp: 960, atk: 44, spd: 38,
-skill1Name: "14人の悪魔", skill1Power: 140, skill1Element: "brave",
-skill1Desc: "念獣の悪魔たちが遠距離の相手全員へ襲いかかる。30%の確率ですくみを付与する。使用後は1ターン休む。",
-skill2Name: "念弾ドッジボール", skill2Power: 270, skill2Element: "brave",
-skill2Desc: "念のボールを敵1体へ遠距離から全力で投げつける。30%の確率で恐怖を付与する。",
-abilityName: "ゲームマスター", abilityDesc: "自身が受ける遠距離のダメージが20%ダウンする。",
+return base({ name: "レイザー", epithet: "ゲームマスター", elementId: "brave", subElementId: null,
+rarity: "ultra", hp: 1020, atk: 44, spd: 36,
+skill1Name: "オーラ球（オーラきゅう）", skill1Power: 280, skill1Element: "normal",
+skill1Desc: "オーラの球を敵1体へ遠距離から投げつける。30%の確率ですくみを付与する。使用後は1ターン休む。",
+skill2Name: "ドッジボール", skill2Power: 140, skill2Element: "brave",
+skill2Desc: "念を込めたボールを遠距離の相手全員へ投げる。30%の確率で相手のこうげきが1段階低下する。使用後は2ターン休む。",
+abilityName: "14人の悪魔（じゅうよにんのあくま）", abilityDesc: "攻撃が命中した時、30%の確率で威力100の追撃を行う。",
 appearance: { species: "razor2026", primary: "#f6f0e0", secondary: "#a8122a", hair: "#3a2a5a", skin: "#d9a06a"},
 scene: { bgTop: "#2a1040", bgBottom: "#0d0518", pattern: "vortex", effect: "sparkles", effectColor: "#c05cf0"}});
 }

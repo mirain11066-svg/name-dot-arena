@@ -6385,17 +6385,19 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "gonsan2026") return 1;
   if (species === "razor2026" && skillName === "ドッジボール") return 2; // nda-razor-v1
   if (species === "razor2026") return 1;
-  if (species === "gawain2026" && skillName === "サンシャインバースト") return 2; // nda-gawain-v1
+  if (species === "gawain2026" && skillName.startsWith("炸裂する太陽")) return 2; // CT2 指定仕様
   if (species === "gawain2026") return 1;
   // nda-all-20261219e CT
   if (species === "darkrai" && skillName === "ダークホール") return 2;
   if (species === "darkrai") return 0;
   if (species === "gon-san") return 1;
   if (species === "gon" || species === "mimikyu" || species === "mimikyu-busted") return 0;
-  if (species === "razor2026" && skillName === "14人の悪魔") return 1;
-  if (species === "razor2026") return 0;
-  if (species === "conan2026" && skillName === "腕時計型麻酔銃") return 2; // nda-conan-v1
-  if (species === "conan2026") return 1;
+  if (species === "razor2026") return 1; // オーラ球CT1
+  if (species === "ran2026") return 0; // nda-ran-v1
+  if (species === "conan2026" && skillName.startsWith("腕時計型麻酔銃")) return 1; // CT1 指定仕様
+  if (species === "conan2026") return 0;
+  if (species === "shinichi2026" && skillName.startsWith("推理披露")) return 1; // CT1
+  if (species === "shinichi2026") return 0;
   if (species === "endo") {
     if (skillName === "ゴッドハンド") return 1;
     if (skillName === "マジンザハンド" || skillName === "マジン・ザ・ハンド") return 2;
@@ -6876,13 +6878,14 @@ if (species === "uvogin2026") return "近";
 if (species === "gonsan2026" && skillName === "ジャンケンパー") return "遠"; // nda-gonsan-v1
 if (species === "gonsan2026") return "近";
 if (species === "razor2026") return "遠"; // nda-razor-v1
-if (species === "gawain2026" && skillName === "サンシャインバースト") return "遠"; // nda-gawain-v1
+if (species === "gawain2026" && skillName.startsWith("炸裂する太陽")) return "遠"; // 指定仕様
 if (species === "gawain2026") return "近";
 // nda-all-20261219e range
 if (species === "darkrai" || species === "razor2026") return "遠";
-if (species === "gon" && skillName === "ジャジャン拳・パー") return "遠";
+if (species === "gon" && skillName.startsWith("ジャジャン拳パー")) return "遠";
 if (["gon","gon-san","mimikyu","mimikyu-busted"].includes(species)) return "近";
-if (species === "conan2026") return "遠"; // nda-conan-v1
+if (species === "ran2026") return "近"; // nda-ran-v1
+if (species === "conan2026" || species === "shinichi2026") return "遠"; // nda-conan-v1
 if (species === "dragapult" && skillName === "ドラゴンアロー") return "遠"; // nda-dragapult-fixed-v1
 if (species === "dragapult") return "近";
 if (species === "primalgroudon") return "近";
@@ -9692,13 +9695,14 @@ if (species === "gonsan2026" && skillName === "ジャンケンパー") return "�
 if (species === "gonsan2026") return "単";
 if (species === "razor2026" && skillName === "ドッジボール") return "全"; // nda-razor-v1
 if (species === "razor2026") return "単";
-if (species === "gawain2026" && skillName === "サンシャインバースト") return "全"; // nda-gawain-v1
+if (species === "gawain2026" && skillName.startsWith("炸裂する太陽")) return "全"; // 指定仕様
 if (species === "gawain2026") return "単";
 // nda-all-20261219e scope
 if (species === "darkrai" && skillName === "ダークホール") return "全";
-if (species === "razor2026" && skillName === "14人の悪魔") return "全";
 if (["darkrai","gon","gon-san","mimikyu","mimikyu-busted","razor2026"].includes(species)) return "単";
-if (species === "conan2026") return "単"; // nda-conan-v1
+if (species === "ran2026") return "単"; // nda-ran-v1
+if (species === "shinichi2026" && skillName.startsWith("推理披露")) return "全";
+if (species === "conan2026" || species === "shinichi2026") return "単"; // nda-conan-v1
 if (species === "dragapult") return "単"; // nda-dragapult-fixed-v1
   if (species === "primalgroudon" && skillName === "だんがいのつるぎ") return "全";
   if (species === "primalgroudon") return "単";
@@ -16567,11 +16571,11 @@ export function kurapikaEmperorFighter(base: Fighter): Fighter {
 export function gonSanFighter(base: Fighter): Fighter {
   return { ...base, name: "ゴンさん", epithet: "強制的成長",
     elementId: "brave", subElementId: "dark", rarity: "legend", hp: 1080, atk: 50, spd: 44,
-    skill1Name: "ジャジャン拳・グー", skill1Power: 300, skill1Element: "brave",
+    skill1Name: "ジャジャン拳グー（じゃじゃんけんグー）", skill1Power: 300, skill1Element: "brave",
     skill1Desc: "全てを込めた拳で敵1体を近距離から殴る。30%の確率でクリティカルとなる。使用後は1ターン休む。",
-    skill2Name: "ジャジャン拳・チー", skill2Power: 280, skill2Element: "brave",
+    skill2Name: "ジャジャン拳チー（じゃじゃんけんチー）", skill2Power: 280, skill2Element: "brave",
     skill2Desc: "念の刃で敵1体を近距離から切り裂く。30%の確率で恐怖を付与する。使用後は1ターン休む。",
-    abilityName: "強制的成長", abilityDesc: "自身の与ダメが30%アップする。ターン終了時、自身のHPが最大HPの10%減る。",
+    abilityName: "強制的成長（きょうせいてきせいちょう）", abilityDesc: "自身の与ダメが30%アップする。ターン終了時、自身のHPが最大HPの10%減る。",
     appearance: { ...base.appearance, species: "gon-san", form: "beast" } };
 }
 export function mimikyuBustedFighter(base: Fighter): Fighter {

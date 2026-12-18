@@ -13611,3 +13611,11 @@ ruby { ruby-position: over; ruby-align: center; }
 rt { line-height: 1; text-align: center; }
 .nda-status-name-v1 { color: #c084fc; }
 .nda-field-name-v1 { color: #ffd21f; }
+
+/* nda-ticket-handwriting-v2 (2026-12-19): 文字入力中の表示も
+   チケット名と同じ手書き風。詳細度を上げて末尾固定。 */
+.summon-screen input.platinum-ticket-name,
+.summon-screen input.platinum-ticket-name:focus,
+input.platinum-ticket-name::placeholder {
+  font-family: "Yusei Magic", "M PLUS Rounded 1c", sans-serif !important;
+}

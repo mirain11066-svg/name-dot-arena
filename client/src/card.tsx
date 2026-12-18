@@ -2649,7 +2649,7 @@ function CardViewInner({
                 // proud title strip standing on the plate —
                 // never scattered bare across the character's
                 // face or the scenery.
-                padding: compact ? "5px 5px 5px 7px" : "7px 7px 7px 10px", // nda-card-name-wide-v1
+                padding: compact ? "5px 6px 5px 16px" : "7px 8px 7px 24px", // nda-card-name-wide-v2 名前の見える範囲を左へ超拡大
                 borderRadius: 10,
                 background:
                   "radial-gradient(rgba(244,201,47,0.10) 1.2px, transparent 1.6px) 0 0 / 8px 8px, linear-gradient(270deg, rgba(5,8,20,0.55) 0%, rgba(5,8,20,0.30) 72%, rgba(5,8,20,0) 100%)",
@@ -2737,7 +2737,7 @@ function CardViewInner({
                   // as messy); the excitement comes from the
                   // pop font, the size and the soft gradient.
                   whiteSpace: "nowrap",
-                  padding: "0 4px", // nda-card-name-wide-v1
+                  padding: "0 8px 0 10px", // nda-card-name-wide-v2
                   fontSize: nameFontSize,
                   lineHeight: 1.08,
                   letterSpacing: "0.03em",

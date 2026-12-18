@@ -81,37 +81,62 @@ export const RAZOR2026_NAMES = ["レイザー", "レイザー（HUNTER×HUNTER�
 export function razor2026Card(): GeneratedCard {
   return base({ name: "レイザー", epithet: "ゲームマスター", elementId: "brave", subElementId: null,
     rarity: "ultra", hp: 1020, atk: 44, spd: 36,
-    skill1Name: "念弾", skill1Power: 280, skill1Element: "brave",
+    skill1Name: "オーラ球（オーラきゅう）", skill1Power: 280, skill1Element: "normal",
     skill1Desc: "オーラの球を敵1体へ遠距離から投げつける。30%の確率ですくみを付与する。使用後は1ターン休む。",
     skill2Name: "ドッジボール", skill2Power: 140, skill2Element: "brave",
-    skill2Desc: "念を込めたボールを遠距離の相手全員へ投げる。30%の確率で相手のすばやさが1段階低下する。使用後は2ターン休む。",
-    abilityName: "14人の悪魔", abilityDesc: "自身の与ダメが20%アップする。",
+    skill2Desc: "念を込めたボールを遠距離の相手全員へ投げる。30%の確率で相手のこうげきが1段階低下する。使用後は2ターン休む。",
+    abilityName: "14人の悪魔（じゅうよにんのあくま）", abilityDesc: "攻撃が命中した時、30%の確率で威力100の追撃を行う。",
     appearance: { species: "razor2026", primary: "#f0ead8", secondary: "#8a1a2a", hair: "#3a2a5a" } });
 }
 export const CONAN2026_NAMES = ["江戸川コナン", "コナン", "江戸川コナン（名探偵コナン）", "名探偵コナンの江戸川コナン", "えどがわこなん", "こなん", "Edogawa Conan", "Conan Edogawa"]; // nda-conan-v1
 export function conan2026Card(): GeneratedCard {
-  return base({ name: "江戸川コナン", epithet: "見た目は子供、頭脳は大人", elementId: "brave", subElementId: "light",
-    rarity: "ultra", hp: 920, atk: 38, spd: 42,
-    skill1Name: "キック力増強シューズ", skill1Power: 270, skill1Element: "brave",
-    skill1Desc: "巨大サッカーボールを敵1体へ遠距離から蹴り飛ばす。30%の確率ですくみを付与する。使用後は1ターン休む。",
-    skill2Name: "腕時計型麻酔銃", skill2Power: 0, skill2Element: "normal",
-    skill2Desc: "敵1体へ遠距離から麻酔針を撃ち、ねむけを付与する。使用後は2ターン休む。",
-    abilityName: "真実はいつもひとつ", abilityDesc: "自身の与ダメが20%アップする。",
+  return base({ name: "江戸川コナン", epithet: "真実はいつもひとつ", elementId: "faker", subElementId: null,
+    rarity: "sr", hp: 860, atk: 32, spd: 44,
+    skill1Name: "キック力増強シューズ（キックりょくぞうきょうシューズ）", skill1Power: 240, skill1Element: "thunder",
+    skill1Desc: "巨大サッカーボールを敵1体へ遠距離から蹴り飛ばす。30%の確率ですくみを付与する。",
+    skill2Name: "腕時計型麻酔銃（うでどけいがたますいじゅう）", skill2Power: 0, skill2Element: "normal",
+    skill2Desc: "敵1体へ遠距離から麻酔針を撃ち、ねむけを付与する。使用後は1ターン休む。",
+    abilityName: "推理（すいり）", abilityDesc: "ターン終了時、相手全体の能力上昇を解除する。",
     appearance: { species: "conan2026", primary: "#26355e", secondary: "#d92b3a", hair: "#4a2c1a", eye: "#2a6ad9" } });
 }
 export const GAWAIN2026_NAMES = ["ガウェイン（七つの大罪）", "七つの大罪のガウェイン", "ガウェイン（黙示録の四騎士）", "黙示録の四騎士のガウェイン", "がうぇいん（ななつのたいざい）", "Gawain (The Seven Deadly Sins)"]; // nda-gawain-v1
 export function gawain2026Card(): GeneratedCard {
-  return base({ name: "ガウェイン（七つの大罪）", epithet: "飢餓の騎士", elementId: "flame", subElementId: "brave",
-    rarity: "ultra", hp: 1040, atk: 46, spd: 36,
-    skill1Name: "神剣リッタ（しんけんリッタ）", skill1Power: 280, skill1Element: "flame",
-    skill1Desc: "神剣リッタで敵1体を近距離から斬りつける。30%の確率でやけどを付与する。使用後は1ターン休む。",
-    skill2Name: "サンシャインバースト", skill2Power: 140, skill2Element: "flame",
+  return base({ name: "ガウェイン（七つの大罪）", epithet: "太陽の騎士", elementId: "flame", subElementId: "light",
+    rarity: "legend", hp: 1020, atk: 46, spd: 40,
+    skill1Name: "ルースレス・バイオレンス", skill1Power: 280, skill1Element: "flame",
+    skill1Desc: "太陽の魔力を込めた一撃を敵1体へ近距離から叩き込む。30%の確率でやけどを付与する。使用後は1ターン休む。",
+    skill2Name: "炸裂する太陽（サンシャインバースト）", skill2Power: 150, skill2Element: "flame",
     skill2Desc: "太陽の魔力を遠距離の相手全員へ放つ。30%の確率でやけどを付与する。使用後は2ターン休む。",
-    abilityName: "暁（ドーン）", abilityDesc: "自身の与ダメが20%アップする。",
+    abilityName: "金色の魔力（こんじきのまりょく）", abilityDesc: "ターン終了時、自身のこうげきが1段階アップする（最大3段階）。",
     appearance: { species: "gawain2026", primary: "#2e6b34", secondary: "#e8e4f4", hair: "#1d3a8a", eye: "#2a6ad9" } });
 }
+
+export const SHINICHI2026_NAMES = ["工藤新一", "工藤新一（くどうしんいち）", "工藤新一（名探偵コナン）", "名探偵コナンの工藤新一", "くどうしんいち", "Shinichi Kudo", "Kudo Shinichi"]; // nda-shinichi-v1
+export function shinichi2026Card(): GeneratedCard {
+  return base({ name: "工藤新一", epithet: "平成のホームズ", elementId: "faker", subElementId: null,
+    rarity: "ultra", hp: 920, atk: 38, spd: 42,
+    skill1Name: "サッカーシュート", skill1Power: 260, skill1Element: "normal",
+    skill1Desc: "サッカーボールを敵1体へ遠距離から蹴り飛ばす。30%の確率でクリティカルとなる。",
+    skill2Name: "推理披露（すいりひろう）", skill2Power: 0, skill2Element: "faker",
+    skill2Desc: "推理を披露し、遠距離の相手全員へ30%の確率で恐怖を付与する。使用後は1ターン休む。",
+    abilityName: "推理（すいり）", abilityDesc: "ターン終了時、相手全体の能力上昇を解除し、こうげきを1段階低下させる。",
+    appearance: { species: "shinichi2026", primary: "#26355e", secondary: "#d92b3a", hair: "#2a2018", eye: "#2a6ad9" } });
+}
+export const RAN2026_NAMES = ["毛利蘭", "毛利蘭（もうりらん）", "毛利蘭（名探偵コナン）", "名探偵コナンの毛利蘭", "もうりらん", "蘭", "らん", "Ran Mori", "Mori Ran"]; // nda-ran-v1
+export function ran2026Card(): GeneratedCard {
+  return base({ name: "毛利蘭", epithet: "空手部主将", elementId: "brave", subElementId: null,
+    rarity: "sr", hp: 900, atk: 36, spd: 40,
+    skill1Name: "回し蹴り（まわしげり）", skill1Power: 250, skill1Element: "brave",
+    skill1Desc: "鋭い回し蹴りを敵1体へ近距離から放つ。30%の確率でクリティカルとなる。",
+    skill2Name: "正拳突き（せいけんづき）", skill2Power: 240, skill2Element: "brave",
+    skill2Desc: "正拳で敵1体を近距離から突く。30%の確率で相手のこうげきが1段階低下する。",
+    abilityName: "守るための力（まもるためのちから）", abilityDesc: "味方のHPが50%以下の時、自身の与ダメが20%アップする。",
+    appearance: { species: "ran2026", primary: "#26355e", secondary: "#ffffff", hair: "#2a2018", eye: "#2a6ad9" } });
+}
 export function fixed20261219cCard(name: string): GeneratedCard | null {
+  if (SHINICHI2026_NAMES.includes(name)) return shinichi2026Card(); // nda-shinichi-v1
   if (GAWAIN2026_NAMES.includes(name)) return gawain2026Card(); // nda-gawain-v1
+  if (RAN2026_NAMES.includes(name)) return ran2026Card(); // nda-ran-v1
   if (CONAN2026_NAMES.includes(name)) return conan2026Card(); // nda-conan-v1
   if (USAPYON_EMPEROR_NAMES.includes(name)) return usapyonEmperorCard();
   if (USAPYON_VADER_NAMES.includes(name)) return usapyonVaderCard();

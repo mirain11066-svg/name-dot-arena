@@ -6696,9 +6696,11 @@ function remapHpForBalance(card) {
   if (species === "mimikyu" || species === "mimikyu-busted") return { ...card, hp: 880 };
   if (species === "gon") return { ...card, hp: 900 };
   if (species === "gon-san") return { ...card, hp: 1080 };
-  if (species === "razor2026") return { ...card, hp: 960 };
-  if (species === "gawain2026") return { ...card, hp: 1040 }; // nda-gawain-v1
-  if (species === "conan2026") return { ...card, hp: 920 }; // nda-conan-v1
+  if (species === "razor2026") return { ...card, hp: 1020 };
+  if (species === "gawain2026") return { ...card, hp: 1020 }; // 指定仕様
+  if (species === "shinichi2026") return { ...card, hp: 920 }; // 指定仕様
+  if (species === "ran2026") return { ...card, hp: 900 }; // nda-ran-v1
+  if (species === "conan2026") return { ...card, hp: 860 }; // 指定仕様
   if (species === "hagoromo")
     return { ...card, hp: 1080 }; // nda-hagoromo-photo-v1
   if (species === "floette")
