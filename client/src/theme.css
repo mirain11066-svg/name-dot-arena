@@ -12258,3 +12258,19 @@ input[type="search"]::-webkit-search-results-decoration {
   -webkit-appearance: none;
   appearance: none;
 }
+
+/* nda-polish-scroll-anchor-v1 (2026-12-18): コレクション・デッキ・
+   アルバムのカード一覧は絵の読み込みや再描画で高さが変わり、
+   ブラウザのスクロールアンカリングが表示位置を勝手にずらして
+   見ていたカードが跳ねることがある。一覧と画面全体で
+   アンカリングを止め、スクロール位置は指の操作だけに従わせる。
+   寸法は変えない。末尾固定。 */
+html, body,
+.album-scroll-grid,
+.collection-detail-scroll,
+.deck-scroll-list,
+.kourin-scroll,
+.select-scroll-grid,
+.type-chart-scroll {
+  overflow-anchor: none;
+}
