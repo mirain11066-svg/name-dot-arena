@@ -12370,3 +12370,12 @@ img, canvas, video {
   background-color: #ffe27a;
   color: #4a3200;
 }
+
+/* nda-polish-jp-autospace-v1 (2026-12-18): 説明文や一覧で
+   日本語と英字・数字（HP100、CT1など）がくっついて
+   読み取りにくいことがある。対応ブラウザだけ境目に
+   小さなアキを入れて読みやすくする。ラベル等の寸法は
+   変えず、未対応ブラウザは無視するだけ。末尾固定。 */
+:where(p, li) {
+  text-autospace: normal;
+}
