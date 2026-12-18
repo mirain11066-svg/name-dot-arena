@@ -40,6 +40,8 @@ import gachaHeavyTapSe from "./assets/gacha-heavy-tap.mp3";
 import stockUiSe from "./assets/stock-ui-pop.mp3";
 // nda-card-get-coin-v1: カード入手ドパ音、DSコインジングル候補3
 import cardGetSe from "./assets/card-get-coin.mp3";
+// nda-dial-ratchet-jijiji-v1: ダイヤルを動かした時の音、候補1「ラチェット ジジジジ」
+import dialRatchetSe from "./assets/dial-ratchet-jijiji.mp3";
 import gachaDialArt from "./assets/gacha-dial.webp";
 import navCardIcon from "./assets/nav-card-icon.webp";
 import navBattleIcon from "./assets/nav-battle-icon.webp";
@@ -1208,7 +1210,7 @@ function SummonView({
   // transform は中央寄せの !important に負けるので、別プロパティの
   // translate を WAAPI で揺らす（中央位置は崩れない）。
   const machineArtRef = useRef<HTMLImageElement | null>(null);
-  useEffect(() => { void loadAudioBuffer(gachaHeavyTapSe); void loadAudioBuffer(cardGetSe); }, []); // nda-card-get-coin-v1: 入手音も先読み
+  useEffect(() => { void loadAudioBuffer(gachaHeavyTapSe); void loadAudioBuffer(cardGetSe); void loadAudioBuffer(dialRatchetSe); }, []); // nda-dial-ratchet-jijiji-v1: ダイヤル音も先読みして即鳴らす
   function tapGachaMachine(e: React.PointerEvent<HTMLElement>) {
     if (phase !== "idle") return;
     if ((e.target as HTMLElement).closest(".gacha-dial-hotspot, .gacha-qr-switch, button, input")) return;
@@ -1294,7 +1296,7 @@ function SummonView({
     const tick = Math.floor(progress * 12) + (progress >= 0.75 ? Math.floor((progress - 0.75) * 48) : 0);
     if (tick > d.tick) {
       d.tick = tick;
-      playCoinTick(progress);
+      playFileSe(dialRatchetSe, 0.95); // nda-dial-ratchet-jijiji-v1: 回すたびジジジジ（先読み済み・即再生）
       try { navigator.vibrate?.(progress >= 0.75 ? 14 : 8); } catch { /* no haptics */ }
     }
     if (progress >= 1) dialFinish(d.kind);
@@ -1346,7 +1348,7 @@ function SummonView({
       const progress = Math.min(1, dialProgressRef.current + 0.125);
       dialProgressRef.current = progress;
       setDialProgress(progress);
-      playCoinTick(progress);
+      playFileSe(dialRatchetSe, 0.95); // nda-dial-ratchet-jijiji-v1: キー操作でもジジジジ
       try { navigator.vibrate?.(8); } catch { /* no haptics */ }
       if (progress >= 1) dialFinish(kind);
     };
