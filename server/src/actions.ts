@@ -1831,6 +1831,11 @@ if (species === "primalgroudon" || species === "primalkyogre" || species === "me
   if (["vincent2026","yuna2026","singui","auronffx","seymourguado"].includes(species)) return "ultra"; // SSR
   if (["arlongop","ffxlulu","ffxwakka"].includes(species)) return "sr"; // SR
   if (["slshun","rimuru","whitebeard"].includes(species)) return "legend";
+  // nda-ff-20261219 FF16枚レアリティ固定
+  if (species === "auron" || species === "ffseymour" || species === "ffyuna" || species === "sin-gui" || species === "ffvincent") return "ultra"; // SSR
+  if (species === "sephiroth" || species === "ffxmagus" || species === "chaos-vincent") return "legend"; // UR
+  if (species === "ffxlulu" || species === "ffxwakka") return "sr"; // SR
+  if (species === "safer-sephiroth" || species === "seymour-final" || species === "ffxyunalesca" || species === "ffxyunalesca2" || species === "ffxyunalescafinal" || species === "ffxyuyevon") return "splr"; // LR
   const s = strengthScore(c);
   if (c.classId === "item") return s >= 430 ? "sr" : "rare";
   if (s >= 625) return "splr"; // LR
