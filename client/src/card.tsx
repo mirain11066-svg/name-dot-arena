@@ -30,6 +30,8 @@ TAKADA_YOUTUBE_URL,
 encodeCardCode,
 STATUS_INFO,
 STATUS_NAME_PATTERN,
+FIELD_INFO,
+FIELD_NAME_PATTERN,
 fusionFormsFor,
 hancockAwakenedForm,
 orgiaAigisForm,
@@ -225,19 +227,39 @@ type Fighter,
 // バトルのロックオンバッジ(skillEfficacyVs)は対象外で残す。
 
 export function StatusText({ text, className }: { text: string; className?: string }) {
-  const [open, setOpen] = useState<string | null>(null);
-  const parts = text.split(STATUS_NAME_PATTERN);
+  // nda-field-yellow-tap-v1 (player 2026-12-19): 場は黄色。
+  // タップで詳細確認できるように。Field names （冥界・
+  // リバース・天界・ひでり・あめ) render yellow and tappable
+  // wherever StatusText is used, next to the status names.
+  const [open, setOpen] = useState<{ name: string; field: boolean } | null>(null);
+  const combined = new RegExp(`${FIELD_NAME_PATTERN.source}|${STATUS_NAME_PATTERN.source}`, "g");
+  const parts = text.split(combined);
+  const openInfo = open ? (open.field ? FIELD_INFO[open.name] : STATUS_INFO[open.name]) : null;
   return (
     <span className={className}>
       {parts.map((part, i) =>
-        STATUS_INFO[part] ? (
+        FIELD_INFO[part] ? (
+          <button
+            key={i}
+            type="button"
+            aria-label={`場「${part}」の効果`}
+            onClick={(e) => {
+              e.stopPropagation();
+              setOpen({ name: part, field: true });
+            }}
+            className="nda-field-name-v1 font-bold underline decoration-dotted underline-offset-2"
+            style={{ color: "#ffd21f", textShadow: "0 1px 0 rgba(0,0,0,0.65), 0 0 8px rgba(255,210,31,0.45)" }}
+          >
+            {part}
+          </button>
+        ) : STATUS_INFO[part] ? (
           <button
             key={i}
             type="button"
             aria-label={`状態異常「${part}」の効果`}
             onClick={(e) => {
               e.stopPropagation();
-              setOpen(part);
+              setOpen({ name: part, field: false });
             }}
             className="font-bold underline decoration-dotted underline-offset-2"
             style={{ color: "#b5e048" }}
@@ -248,22 +270,52 @@ export function StatusText({ text, className }: { text: string; className?: stri
           <span key={i}>{part}</span>
         ),
       )}
-      {open && STATUS_INFO[open] && (
+      {open && openInfo && (
         <span
           className="fixed inset-0 z-[90] flex items-center justify-center bg-black/60 p-6 shell-pb-6"
           role="dialog"
-          aria-label={`${open}の効果`}
+          aria-label={`${open.field ? "場" : ""}${open.name}の効果`}
           onClick={(e) => {
             e.stopPropagation();
             setOpen(null);
           }}
         >
-          <span className="block w-full max-w-xs rounded-2xl border border-[#3c5222] bg-[#10160a] px-5 py-4 text-left shadow-2xl">
-            <span className="font-dot block text-[17px] font-bold" style={{ color: "#b5e048" }}>
-              {open}
+          <span
+            className="relative block w-full max-w-xs rounded-2xl px-5 py-4 text-left shadow-2xl"
+            style={
+              open.field
+                ? { border: "2px solid #ffd21f", background: "#171204", boxShadow: "0 0 26px rgba(255,210,31,0.4)" }
+                : { border: "1px solid #3c5222", background: "#10160a" }
+            }
+          >
+            <button
+              type="button"
+              aria-label="詳細を閉じる"
+              onClick={(e) => {
+                e.stopPropagation();
+                setOpen(null);
+              }}
+              className="nda-detail-redx-v1"
+              style={{
+                position: "absolute", top: 6, right: 6, zIndex: 7,
+                width: 34, height: 34, borderRadius: 999,
+                display: "flex", alignItems: "center", justifyContent: "center",
+                background: "linear-gradient(180deg,#ff7a6b,#e0231a 55%,#a8120c)",
+                border: "2px solid #5c0a06",
+                boxShadow: "0 3px 0 #5c0a06, inset 0 2px 0 rgba(255,255,255,0.55), 0 0 12px rgba(224,35,26,0.55)",
+                color: "#fff", fontSize: 18, fontWeight: 900, lineHeight: 1,
+                cursor: "pointer", textShadow: "0 1px 0 rgba(0,0,0,0.6)",
+              }}
+            >
+              ✕
+            </button>
+            <span
+              className="font-dot block text-[17px] font-bold"
+              style={{ color: open.field ? "#ffd21f" : "#b5e048", paddingRight: 40 }}
+            >
+              {open.field ? `場：${open.name}` : open.name}
             </span>
-            <span className="mt-2 block text-[14px] leading-relaxed text-[#e8f2d8]">{STATUS_INFO[open]}</span>
-            <span className="mt-3 block text-center text-[12px] text-[#8fa876]">タップで閉じる</span>
+            <span className="mt-2 block text-[14px] leading-relaxed text-[#e8f2d8]">{openInfo}</span>
           </span>
         </span>
       )}

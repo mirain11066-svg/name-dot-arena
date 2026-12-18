@@ -284,6 +284,26 @@ export const STATUS_INFO: Record<string, string> = {
 export const STATUS_NAME_PATTERN =
   /(死の宣告|ずぶ濡れ|すくみ|麻痺|混乱|やけど|出血|凍結|封印|激怒|恐怖|呪い|ねむけ|ずっこけ|風圧|興奮|冥界|リバース|天界|拘束(?=状態|にする|を付与|させる|になる)|石化(?=状態|にする|を付与|させる|になる)|幻(?=状態|にする|を付与|させる|になる)|毒(?=状態|にする|を付与|させる|になる))/g;
 
+// Field-effect reference (player 2026-12-19: 場は黄色。タップで
+// 詳細確認できるように). Field names inside skill/ability
+// descriptions render in yellow, and tapping one opens this
+// explanation; the battle field badge is yellow and tappable
+// too. Keep the wording in step with battle.tsx field rules:
+// one field at a time, a new field overwrites the old one.
+export const FIELD_INFO: Record<string, string> = {
+  "冥界": "場効果。3ターンのあいだ、回復がダメージになる。新しい場が出ると上書きされる。",
+  "リバース": "場効果。3ターンのあいだ、すばやさの低い順に行動する。新しい場が出ると上書きされる。",
+  "天界": "場効果。3ターンのあいだ、回復効果が1.5倍になる。新しい場が出ると上書きされる。",
+  "ひでり": "場効果。3ターンのあいだ、ファイアのわざの威力が1.5倍になり、ウォータのわざの威力が0.5倍になる。新しい場が出ると上書きされる。",
+  "あめ": "場効果。3ターンのあいだ、ウォータのわざの威力が1.5倍になり、ファイアのわざの威力が0.5倍になる。新しい場が出ると上書きされる。",
+};
+
+// Field names are matched only in their field forms so place
+// names and move names （冥界の門・天界の祈り・リバース・〇〇等）
+// are left alone. ひでり is distinctive enough to match bare.
+export const FIELD_NAME_PATTERN =
+  /(冥界(?=[』」]?にする|状態|では|のとき|中|（)|リバース(?=[』」]?にする|状態|では|中|（|、|。)|天界(?=[』」]?にする|状態|では|のとき|中|（)|ひでり|あめ(?=状態|ふらし|のとき|中))/g;
+
 export function isHealSkill(skillName: string): boolean {
   return (
     // バッチ165〜170 heals whose names carry no heal keyword.
