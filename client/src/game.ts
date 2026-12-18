@@ -6426,6 +6426,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "lugia" && skillName === "エアロブラスト") return 1;
   if (species === "primalgroudon" && skillName === "ほのおのパンチ") return 1;
   if (species === "primalgroudon" && skillName === "だんがいのつるぎ") return 3;
+  if (species === "groudon" && skillName === "かえんほうしゃ") return 2; // nda-groudon-omega-v1
   if (species === "primalkyogre" && skillName === "こんげんのはどう") return 1;
   if (species === "primalkyogre" && skillName === "しおふき") return 3;
   if (species === "megarayquaza" && skillName === "ガリョウテンセイ") return 3;
@@ -6775,6 +6776,8 @@ if (species === "ryanhoimin2026") return "近";
 if (species === "ryza2026") return "遠";
 if (species === "heatran" || species === "megaheatran") return "遠";
 if (species === "primalgroudon") return "近";
+if (species === "groudon" && skillName === "かえんほうしゃ") return "遠"; // nda-groudon-omega-v1
+if (species === "groudon") return "近";
 if (species === "primalkyogre") return "遠";
 if (species === "megarayquaza") return "近";
   if (species === "achilles2026" || species === "golurk2026" || species === "druddigon2026" || species === "conkeldurr2026") return "近";
@@ -9537,6 +9540,8 @@ export function skillScopeMarkFor(skillName: string, species?: string): "単" | 
   if (species === "ajurozak" && skillName === "アジュロラッシュ") return "全";
   if (species === "primalgroudon" && skillName === "だんがいのつるぎ") return "全";
   if (species === "primalgroudon") return "単";
+  if (species === "groudon" && skillName === "かえんほうしゃ") return "全"; // nda-groudon-omega-v1
+  if (species === "groudon") return "単";
   if (species === "primalkyogre" && skillName === "しおふき") return "全";
   if (species === "primalkyogre") return "単";
   if (species === "megarayquaza") return "単";

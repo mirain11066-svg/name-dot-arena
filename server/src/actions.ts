@@ -1049,6 +1049,7 @@ cellmax: "cellmax2026-art.webp",
 torneko2026: "torneko2026-art.webp",
 ryanhoimin2026: "ryanhoimin2026-art.webp",
 megaheatran: "megaheatran-art.webp",
+groudon: "groudon-art-v2.webp", // nda-groudon-omega-v1
 primalgroudon: "primalgroudon-art.webp",
 primalkyogre: "primalkyogre-art.webp",
 megarayquaza: "megarayquaza-art-v2.webp",
@@ -1767,6 +1768,7 @@ if (species === "cellmax2026") return "splr"; // LR (player spec 2026-12-18)
 if (species === "torneko2026" || species === "ryanhoimin2026") return "sr"; // SR (player spec 2026-12-18)
   if (species === "evilpriest2026") return "ultra"; // SSR (player spec 2026-12-18)
   if (species === "ultimateevilpriest2026") return "legend"; // UR (player spec 2026-12-18)
+if (species === "groudon") return "ultra"; // SSR (nda-groudon-omega-v1)
 if (species === "heatran") return "ultra"; // SSR (player spec 2026-12-18)
 if (species === "megaheatran") return "legend"; // UR暫定 (player spec 2026-12-18)
 if (species === "primalgroudon" || species === "primalkyogre" || species === "megarayquaza") return "legend"; // UR (player spec 2026-12-19)
@@ -2370,8 +2372,10 @@ async function upgradeToFixed(ctx: Ctx, row: CardRow): Promise<CardRow> {
   // nda-satoshi-art-v2: 旧絵blobを持つ所持サトシも新絵へ。
   const satoshiOldArt =
     gen.appearance.species === "satoshi" && !!row.artBlobKey;
+  const groudonOldArt =
+    gen.appearance.species === "groudon" && !!row.artBlobKey; // nda-groudon-omega-v1
   const stale =
-    ceruledgeOldArt || satoshiOldArt ||
+    ceruledgeOldArt || satoshiOldArt || groudonOldArt ||
     row.name !== gen.name ||
     app.species !== gen.appearance.species ||
     row.skill1Desc !== gen.skill1Desc ||
@@ -2417,7 +2421,7 @@ async function upgradeToFixed(ctx: Ctx, row: CardRow): Promise<CardRow> {
       // Species changed (old definition row): drop the old
       // art blob key so the old picture URL cannot shadow
       // the current bundled art (デク 2026-12-18).
-      ...(app.species !== gen.appearance.species || ceruledgeOldArt || satoshiOldArt
+      ...(app.species !== gen.appearance.species || ceruledgeOldArt || satoshiOldArt || groudonOldArt
         ? { artBlobKey: null }
         : {}),
     })

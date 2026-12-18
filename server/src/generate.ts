@@ -6638,6 +6638,8 @@ function remapHpForBalance(card) {
   const species = card.appearance.species ?? "";
   if (species === "blackkyurem")
     return { ...card, hp: 2000 };
+  if (species === "groudon")
+    return { ...card, hp: 1050 }; // nda-groudon-omega-v1
   if (species === "primalgroudon")
     return { ...card, hp: 1080 };
   if (species === "primalkyogre")

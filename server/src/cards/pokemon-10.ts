@@ -1097,26 +1097,31 @@ export function kyogreCard(name: string): GeneratedCard {
   };
 }
 
-// グラードン (Groudon): element earth, だんがいのつるぎ and かえんほうしゃ.
+// グラードン (Groudon, fixed, player photo 2026-12-19):
+// SSR, たいりくポケモン, グラウンド, HP1050 pinned,
+// こうげき47, すばやさ30, ability ひでり. Ω UI /
+// べにいろのたまでゲンシグラードンへ変身。
+// だんがいのつるぎ260近単30%すくみ、
+// かえんほうしゃ140遠全30%やけどCT2.
 export function groudonCard(name: string): GeneratedCard {
   return {
-    name,
-    epithet: "大地の創世獣",
+    name: "グラードン",
+    epithet: "たいりくポケモン",
     classId: "monster",
     elementId: "earth",
     rarity: "sp",
-    hp: 190,
-    atk: 38,
-    intel: 30,
-    def: 34,
-    spd: 26,
+    hp: 1050,
+    atk: 47,
+    intel: 40,
+    def: 44,
+    spd: 30,
     skill1Name: "だんがいのつるぎ",
-    skill1Power: 280,
-    skill1Desc: null,
+    skill1Power: 260,
+    skill1Desc: "大地から岩の剣を突き上げ、敵1体を近距離から貫く。30%の確率で相手をすくみ状態にする。",
     skill1Element: "earth",
     skill2Name: "かえんほうしゃ",
-    skill2Power: 250,
-    skill2Desc: null,
+    skill2Power: 140,
+    skill2Desc: "炎を遠距離から吹きつけ、敵全体を焼く。30%の確率で相手をやけど状態にする。使用後は2ターン休む。",
     skill2Element: "flame",
     abilityName: "ひでり",
     abilityDesc: "場に出ている間、3ターンの間ひでり状態になる。炎の技の威力が1.5倍になり、水の技の威力が0.5倍になる。",
@@ -1135,7 +1140,7 @@ export function groudonCard(name: string): GeneratedCard {
       back: "none",
       eye: "#f6cf2e",
     },
-    scene: { bgTop: "#33270e", bgBottom: "#120c04", pattern: "grid", effect: "motes", effectColor: "#c9a227" },
+    scene: { bgTop: "#33100a", bgBottom: "#120404", pattern: "vortex", effect: "embers", effectColor: "#ff7a2e" },
   };
 }
 

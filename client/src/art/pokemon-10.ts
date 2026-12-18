@@ -27,7 +27,7 @@ import registeelArt from "../assets/registeel-art.webp";
 import latiasArt from "../assets/latias-art.webp";
 import latiosArt from "../assets/latios-art.webp";
 import kyogreArt from "../assets/kyogre-art.webp";
-import groudonArt from "../assets/groudon-art.webp";
+import groudonArt from "../assets/groudon-art-v2.webp";
 import rayquazaArt from "../assets/rayquaza-art.webp";
 import jirachiArt from "../assets/jirachi-art.webp";
 
