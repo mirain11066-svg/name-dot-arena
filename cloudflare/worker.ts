@@ -254,6 +254,13 @@ const SHARED_DDL = [
     user_id TEXT NOT NULL, bg_id TEXT NOT NULL,
     created_at INTEGER NOT NULL,
     PRIMARY KEY (user_id, bg_id))`,
+  // いいねチケット (nda-mycolle-like-ticket-v1): 1マイコレ×
+  // 1いいねした人で生涯1枚、受け取りまで数字通知。
+  `CREATE TABLE IF NOT EXISTS my_colle_like_tickets (
+    collection_id INTEGER NOT NULL, liker_id TEXT NOT NULL,
+    owner_id TEXT NOT NULL, claimed INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (collection_id, liker_id))`,
   `CREATE TABLE IF NOT EXISTS blob_store (
     key TEXT PRIMARY KEY NOT NULL, content_type TEXT NOT NULL,
     data_b64 TEXT NOT NULL, updated_at INTEGER NOT NULL)`,

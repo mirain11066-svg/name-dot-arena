@@ -384,3 +384,83 @@
   .kourin-screen .kourin-item-slots { margin-top: 5px; gap: 4px; }
   .kourin-screen .kourin-item-slot { min-height: 28px; font-size: 10px; padding: 2px 3px; }
 }
+
+/* ===== PC降臨前ロビー再配置 (nda-kourin-pc-lobby-v2, 2026-12-19)
+   左620px=ボス大きく+参加チーム、右=タブ/ボーナス/ハイスコア/
+   開始。一画面に収め、見切れ・重なりなし。末尾固定。 ===== */
+@media (min-width: 1024px) {
+  .kourin-screen.kourin-lobby {
+    grid-template-columns: minmax(540px, 620px) minmax(0, 1fr) !important;
+    grid-template-rows: auto minmax(0, auto) auto minmax(0, 1fr) auto auto !important;
+    grid-template-areas:
+      "back back"
+      "boss tabs"
+      "boss items"
+      "team msg"
+      "team highscore"
+      "team start" !important;
+    column-gap: 24px !important;
+    row-gap: 8px !important;
+    align-content: stretch !important;
+    overflow: hidden !important;
+  }
+  .kourin-screen.kourin-lobby .kourin-boss {
+    max-width: none !important;
+    margin-top: 4px !important;
+    padding: 18px 26px !important;
+    gap: 16px !important;
+    align-self: stretch !important;
+    overflow: hidden !important;
+  }
+  .kourin-screen.kourin-lobby .kourin-boss-art {
+    width: clamp(220px, 15vw, 260px) !important;
+    height: clamp(190px, 24dvh, 230px) !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    transform: none !important;
+    object-fit: contain !important;
+  }
+  .kourin-screen.kourin-lobby .kourin-boss > div > p:first-child {
+    font-size: 30px !important;
+    white-space: nowrap !important;
+  }
+  .kourin-screen.kourin-lobby .prebattle-panel.kourin-team {
+    max-width: none !important;
+    margin-top: 0 !important;
+    padding: 12px 8% 14px !important;
+    align-self: stretch !important;
+  }
+  .kourin-screen.kourin-lobby .kourin-team .deck-party-row {
+    max-width: min(460px, 42dvh) !important;
+  }
+  .kourin-screen.kourin-lobby .kourin-tabs {
+    margin-top: 4px !important;
+    align-self: start !important;
+  }
+  .kourin-screen.kourin-lobby .kourin-tabs button {
+    min-height: 58px !important;
+    font-size: 17px !important;
+  }
+  .kourin-screen.kourin-lobby .kourin-items {
+    padding: 12px 40px !important;
+  }
+  .kourin-screen.kourin-lobby .kourin-deckmsg {
+    align-self: end !important;
+    font-size: 15px !important;
+  }
+  .kourin-screen.kourin-lobby .kourin-highscore {
+    margin-top: 0 !important;
+    padding: 10px 26px 12px !important;
+    align-self: end !important;
+  }
+  .kourin-screen.kourin-lobby .kourin-highscore-score {
+    font-size: clamp(44px, 6.4dvh, 60px) !important;
+  }
+  .kourin-screen.kourin-lobby .kourin-start {
+    min-height: clamp(84px, 12dvh, 110px) !important;
+    margin-top: 0 !important;
+    padding: 10px 24px !important;
+    font-size: clamp(28px, 4dvh, 38px) !important;
+    align-self: end !important;
+  }
+}

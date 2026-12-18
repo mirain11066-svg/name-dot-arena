@@ -4,7 +4,7 @@
 // over a burst of rays inside a sparkling holo frame. Also exports the
 // summoning circle used on the summon screen.
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { memo, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import QRCode from "react-qr-code";
 import { FULL_CARD_ART, ITEM_ART, type Appearance } from "./sprite";
 import megaMark from "./assets/mega-mark.webp";
@@ -1042,7 +1042,7 @@ export function GatedArtImg({
 // with HP/こうげき/すばやさ on a plate at the bottom — never a
 // square icon with text under it. Cards without an
 // illustration yet show the empty frame (no placeholder art).
-export function CardTile({
+function CardTileInner({
   fighter,
   selected = false,
   dimmed = false,
@@ -1163,12 +1163,12 @@ export function CardTile({
         className="absolute inset-x-0 bottom-0 z-10 block px-1 pb-1.5 pt-5"
         style={{
           background:
-            "linear-gradient(180deg, transparent 0%, rgba(4,6,18,0.55) 34%, rgba(4,6,18,0.92) 68%, rgba(4,6,18,0.97) 100%)",
+            "linear-gradient(180deg, transparent 0%, rgba(38,24,6,0.42) 34%, rgba(58,38,10,0.88) 68%, rgba(74,48,12,0.96) 100%)",
         }}
       >
         <span
-          className="font-pop block whitespace-nowrap text-center leading-tight text-white"
-          style={{ fontSize: nameSize, textShadow: "0 1px 0 #000, 0 0 8px rgba(0,0,0,0.8)" }}
+          className="font-pop block whitespace-nowrap text-center leading-tight"
+          style={{ fontSize: nameSize, color: "#fffbe8", fontWeight: 900, textShadow: "0 1.5px 0 #3a2403, 0 0 9px rgba(255,215,106,0.55)" }}
         >
           <SkillRubyName name={fighter.name} />
         </span>
@@ -1189,7 +1189,12 @@ export function CardTile({
   );
 }
 
-export function CardView({
+// nda-sp-battle-perf-v4: 一覧・マイコレ・出撃のタイルは
+// fighter参照が同じ間は再描画しない（親の再レンダリングで
+// 全タイルの絵・名前・影を作り直していた）。
+export const CardTile = memo(CardTileInner);
+
+function CardViewInner({
   fighter: baseFighter,
   compact = false,
   tight = false,
@@ -1826,6 +1831,7 @@ export function CardView({
     setEpithetFit(1);
   }, [fighter.name, fighter.epithet, compact]);
   useLayoutEffect(() => {
+    if (bare) return; // nda-sp-battle-perf-v4: バトル面は名前帯がなく計測不要（強制レイアウト回避）
     const plate = plateRef.current;
     if (!plate) return;
     const avail = plate.clientHeight - (compact ? 10 : 16);
@@ -1859,7 +1865,7 @@ export function CardView({
         : (fighter.rarity === "super" || fighter.rarity === "sr") || fighter.rarity === "ultra" || fighter.rarity === "legend"
           ? GOLD_NAME_GRADIENT
           : `linear-gradient(180deg,#ffffff 0%,#ffffff 32%,${shade(ec, 45)} 76%,${ec} 100%)`;
-  const code = encodeCardCode(fighter);
+  const code = bare ? "" : encodeCardCode(fighter); // nda-sp-battle-perf-v4: バトル面にQRはないので毎回生成しない
   // Full-bleed generated art (see FULL_CARD_ART in sprite.tsx):
   // every fixed character wears a complete scene picture — the
   // character in a place that fits them, opaque edge to edge —
@@ -2146,6 +2152,11 @@ export function CardView({
         {/* AI-designed background: its own gradient, pattern and glow,
             with a faint holo prism wash over it, deepened by a top
             light and an edge vignette for a premium printed feel */}
+        {/* nda-sp-battle-perf-v4: 不透明な全面絵があるときは
+            下の場面グラデーション/模様/効果レイヤーは見えない
+            ので描かない（バトル6枚分の常時ペイント削減）。
+            絵がないカードだけ従来どおり場面を出す。 */}
+        {!fullArt && (<>
         <div
           className="absolute inset-0"
           style={{
@@ -2175,6 +2186,7 @@ export function CardView({
         />
         {/* AI-designed drifting effect */}
         <EffectLayer scene={scene} compact={compact} />
+        </>)}
 
         {/* left spine */}
         {!bare && (
@@ -8247,3 +8259,10 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
     </>
   );
 }
+
+// nda-sp-battle-perf-v4: カード面はpropsが同じ間は再描画しない。
+// バトルでは選択・タイマー・HP演出のたびに親が再レンダリング
+// され、6枚全部の巨大な面（絵・枠・影・QR生成）を作り直して
+// いたのがスマホの重さの主因の一つ。fighter参照・実効値・
+// 形態フラグが変わったカードだけ描き直す。
+export const CardView = memo(CardViewInner);

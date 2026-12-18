@@ -3211,7 +3211,7 @@ async function refundEnergy(ctx: Ctx): Promise<number> {
   return energy;
 }
 
-function profileView(row: ProfileRow, cardCount: number) {
+function profileView(row: ProfileRow, cardCount: number, likeTicketInbox = 0) {
   const standing = rankStanding(row.rankRate);
   return {
     coins: row.coins,
@@ -3238,6 +3238,9 @@ function profileView(row: ProfileRow, cardCount: number) {
     expToNext: levelProgress(row.playerExp ?? 0).expToNext,
     titleId: titleById(row.titleId).id,
     titleName: titleById(row.titleId).name,
+    // いいねチケット未受取数 (nda-mycolle-like-ticket-v1):
+    // 画面上のチケット表示に数字で通知する。
+    likeTicketInbox,
   };
 }
 
@@ -3266,6 +3269,7 @@ const profileResponse = z.object({
   expToNext: z.number().nullable(),
   titleId: z.string(),
   titleName: z.string(),
+  likeTicketInbox: z.number(),
 });
 
 // Weekly スコアアタック week (Monday-start, JST-naive ISO week key).
@@ -3447,6 +3451,7 @@ const myColleViewSchema = z.object({
   updatedAt: z.number(),
 });
 const myColleStateSchema = z.object({
+  likeTicketInbox: z.number(),
   mine: z.array(myColleViewSchema),
   unlockedBgs: z.array(z.string()),
   profileVisibility: myColleVisibilitySchema,
@@ -3527,6 +3532,14 @@ async function myColleViews(ctx: Ctx, me: string, rows: MyColleRow[]) {
   });
 }
 
+// いいねチケット未受取数 (nda-mycolle-like-ticket-v1)
+async function myColleLikeTicketInbox(ctx: Ctx, ownerId: string): Promise<number> {
+  const db = ctx.db<typeof schema>();
+  const rows = await db.select().from(schema.myColleLikeTickets)
+    .where(eq(schema.myColleLikeTickets.ownerId, ownerId));
+  return rows.filter((r) => !r.claimed).length;
+}
+
 async function myColleState(ctx: Ctx) {
   const prof = await registerFriendPlayer(ctx);
   const me = prof.userId!;
@@ -3535,6 +3548,7 @@ async function myColleState(ctx: Ctx) {
     .where(eq(schema.myCollections.ownerId, me));
   rows.sort((a, b) => a.id - b.id);
   return {
+    likeTicketInbox: await myColleLikeTicketInbox(ctx, me),
     mine: await myColleViews(ctx, me, rows),
     unlockedBgs: await myColleUnlocked(ctx, me),
     profileVisibility: await myColleProfileVisibility(ctx, me),
@@ -3599,7 +3613,10 @@ export const Actions = {
       const count = await db
         .select({ n: sql<number>`count(*)` })
         .from(schema.cards);
-      return profileView(prof, count[0]?.n ?? 0);
+      const likeTicketInbox = prof.userId
+        ? await myColleLikeTicketInbox(ctx, prof.userId)
+        : 0;
+      return profileView(prof, count[0]?.n ?? 0, likeTicketInbox);
     },
   }),
 
@@ -3771,7 +3788,7 @@ export const Actions = {
     async handler(ctx, args) {
       const prof = await registerFriendPlayer(ctx);
       const me = prof.userId!;
-      await myColleRowOrThrow(ctx, me, args.id);
+      const colleRow = await myColleRowOrThrow(ctx, me, args.id);
       const db = ctx.db<typeof schema>();
       const existing = await db.select().from(schema.myColleLikes)
         .where(and(
@@ -3786,10 +3803,60 @@ export const Actions = {
       } else {
         await db.insert(schema.myColleLikes)
           .values({ collectionId: args.id, userId: me });
+        // いいねチケット (nda-mycolle-like-ticket-v1): 他人の
+        // マイコレへのいいねで持ち主に1枚。同じ人が同じ
+        // マイコレに再いいねしても増えない（行が残るため）。
+        // 自分のマイコレへのいいねは対象外。
+        if (colleRow.ownerId !== me) {
+          const granted = await db.select().from(schema.myColleLikeTickets)
+            .where(and(
+              eq(schema.myColleLikeTickets.collectionId, args.id),
+              eq(schema.myColleLikeTickets.likerId, me),
+            )).limit(1);
+          if (!granted[0]) {
+            await db.insert(schema.myColleLikeTickets).values({
+              collectionId: args.id, likerId: me, ownerId: colleRow.ownerId,
+            }).onConflictDoNothing();
+          }
+        }
       }
       const all = await db.select().from(schema.myColleLikes)
         .where(eq(schema.myColleLikes.collectionId, args.id));
       return { liked: !existing[0], likeCount: all.length };
+    },
+  }),
+
+  claimMyColleLikeTickets: defineAction({
+    description: "マイコレのいいねで貯まったガチャチケットを受け取る（いいね1件=1枚、重複付与なし）。",
+    request: z.object({}),
+    response: z.object({
+      claimed: z.number(), ticketsGained: z.number(), summonEnergy: z.number(),
+    }),
+    async handler(ctx) {
+      const prof = await registerFriendPlayer(ctx);
+      const me = prof.userId!;
+      const db = ctx.db<typeof schema>();
+      const inbox = (await db.select().from(schema.myColleLikeTickets)
+        .where(eq(schema.myColleLikeTickets.ownerId, me)))
+        .filter((r) => !r.claimed);
+      if (inbox.length === 0) {
+        return { claimed: 0, ticketsGained: 0, summonEnergy: (await readEnergy(ctx)).energy };
+      }
+      for (const row of inbox) {
+        await db.update(schema.myColleLikeTickets)
+          .set({ claimed: 1 })
+          .where(and(
+            eq(schema.myColleLikeTickets.collectionId, row.collectionId),
+            eq(schema.myColleLikeTickets.likerId, row.likerId),
+          ));
+      }
+      const base = await ensureProfile(ctx);
+      const settled = settleEnergy(base);
+      const summonEnergy = settled.energy + inbox.length;
+      await db.update(schema.profile)
+        .set({ summonEnergy, summonEnergyAt: settled.anchor })
+        .where(eq(schema.profile.id, base.id));
+      return { claimed: inbox.length, ticketsGained: inbox.length, summonEnergy };
     },
   }),
 

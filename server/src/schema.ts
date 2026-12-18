@@ -371,3 +371,18 @@ export const myColleBgs = sqliteTable("my_colle_bgs", {
   createdAt: integer("created_at", { mode: "timestamp_ms" })
     .notNull().$defaultFn(() => new Date()),
 });
+
+// いいねチケット (nda-mycolle-like-ticket-v1): 他人のマイコレに
+// いいねされた分だけ持ち主にガチャチケット1枚。1マイコレ×
+// 1いいねした人につき生涯1回だけ（いいね解除→再いいねでも
+// 増えない）。持ち主が受け取るまで claimed=0 で残り、画面上の
+// 数字通知になる。
+export const myColleLikeTickets = sqliteTable("my_colle_like_tickets", {
+  collectionId: integer("collection_id").notNull(),
+  likerId: text("liker_id").notNull(),
+  ownerId: text("owner_id").notNull(),
+  claimed: integer("claimed").notNull().default(0),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+});

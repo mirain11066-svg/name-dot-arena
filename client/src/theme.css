@@ -12906,3 +12906,154 @@ select[aria-label="ページを選ぶ"] {
 /* nda-player-level-v1: VS画面でも称号枠の文字を枠内に収める */
 .nda-vs-side .nda-title-badge span{font-size:inherit;color:#4a3200;text-shadow:0 1px 0 #fff6dd;max-width:none;overflow:visible;white-space:normal}
 .nda-vs-side .nda-title-badge>span:last-child{color:#fff;text-shadow:none}
+
+/* ===== nda-pc-detail-big-v2 + nda-sp-battle-perf-v4 +
+   nda-fps-setting-v1 + nda-item-chance-cutin-v1 (2026-12-19) ===== */
+
+/* PCコレクション/カード詳細: カードをもっともっと大きく。
+   旧440px上限・高さ予算348px圧迫をやめ、見出し44px+
+   カード(100dvh-216px)+下部操作で一画面。詳細は右560px。 */
+@media (min-width: 1024px) {
+  .collection-detail-scroll {
+    max-width: min(1560px, 98vw) !important;
+    overflow-y: hidden !important;
+  }
+  .collection-detail-scroll .detail-heading {
+    height: 44px !important;
+    margin-bottom: 6px !important;
+  }
+  .collection-detail-scroll .detail-layout { gap: 22px !important; }
+  .collection-detail-scroll .detail-cardcol {
+    width: min(640px, 46vw, calc((100dvh - 216px) * 5 / 7)) !important;
+    min-width: 300px !important;
+  }
+  .collection-detail-scroll .detail-layout:has(> div:nth-child(2)) > div:last-child {
+    flex: 0 1 560px !important;
+    max-width: 560px !important;
+  }
+  .collection-detail-scroll .detail-panel--dqw {
+    max-height: calc(100dvh - 216px) !important;
+  }
+  .collection-detail-scroll > div:nth-of-type(3),
+  .collection-detail-scroll > div:last-of-type {
+    max-width: 1180px !important;
+    margin-top: 6px !important;
+  }
+  .collection-detail-scroll > div:last-of-type {
+    grid-template-columns: repeat(4, 1fr) !important;
+  }
+}
+
+/* スマホバトル根本軽量化v4: 影の多層ペイントを削る。
+   filter/backdropはv1-v3で無効化済み。カード枠・fighter
+   aura・ボタン影を小さくし、合成レイヤーを減らす。 */
+@media (max-width: 767px), (pointer: coarse) and (max-width: 1023px) {
+  .battle-arena .card-frame-live {
+    box-shadow: 0 4px 10px rgba(0,0,0,.45) !important;
+  }
+  .battle-arena .fighter-card-box,
+  .battle-arena .fighter-wrap {
+    box-shadow: none !important;
+  }
+  .battle-arena .dot-chip-btn,
+  .battle-arena .skill-btn,
+  .battle-arena button {
+    box-shadow: 0 2px 0 rgba(0,0,0,.35) !important;
+  }
+  .battle-arena .battle-hpbar,
+  .battle-arena .hp-bar {
+    box-shadow: none !important;
+  }
+}
+
+/* FPS 30（軽い）: 装飾の常時アニメと影を止める。
+   選択・ロックオン・状態異常の表示自体は残す。 */
+html[data-nda-fps="30"] .battle-arena .card-frame-live,
+html[data-nda-fps="30"] .battle-arena .fighter-card-box {
+  box-shadow: none !important;
+}
+html[data-nda-fps="30"] .battle-arena .battle-bg-dots,
+html[data-nda-fps="30"] .battle-arena .battle-spectrum,
+html[data-nda-fps="30"] .battle-arena .aim-rays,
+html[data-nda-fps="30"] .gacha-window-glow,
+html[data-nda-fps="30"] .gacha-light-shaft {
+  display: none !important;
+}
+html[data-nda-fps="30"] .battle-arena *,
+html[data-nda-fps="30"] .gacha-2tier {
+  animation-duration: 0.01s !important;
+  animation-iteration-count: 1 !important;
+}
+html[data-nda-fps="30"] .battle-arena .nda-item-chance-band {
+  animation-duration: 1.5s !important;
+  animation-iteration-count: 1 !important;
+}
+
+/* FPS 120（なめらか）: スマホでもカード上下動を戻す。 */
+@media (max-width: 767px), (pointer: coarse) and (max-width: 1023px) {
+  html[data-nda-fps="120"] .battle-arena .card-bob {
+    animation: card-bob 2.3s ease-in-out infinite !important;
+  }
+}
+
+/* アイテムチャンスカットイン: 斜め金帯が横切る。
+   transform/opacityのみ、blur/backdropなしで軽い。 */
+.nda-item-chance-band {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: min(680px, 104vw);
+  padding: 16px 24px 18px;
+  transform: rotate(-4deg);
+  background:
+    repeating-linear-gradient(45deg, rgba(255,255,255,.18) 0 14px, transparent 14px 28px),
+    linear-gradient(90deg, rgba(180,83,9,0) 0%, #f59e0b 12%, #ffd94a 50%, #f59e0b 88%, rgba(180,83,9,0) 100%);
+  border-top: 4px solid #fff3c4;
+  border-bottom: 4px solid #b45309;
+  box-shadow: 0 14px 34px rgba(122,60,0,.5);
+  animation: nda-item-chance-in 1.5s cubic-bezier(.16,.84,.3,1) both;
+  will-change: transform, opacity;
+}
+.nda-item-chance-band--foe {
+  background:
+    repeating-linear-gradient(45deg, rgba(255,255,255,.14) 0 14px, transparent 14px 28px),
+    linear-gradient(90deg, rgba(88,28,135,0) 0%, #9333ea 12%, #c084fc 50%, #9333ea 88%, rgba(88,28,135,0) 100%);
+  border-top-color: #f3e8ff;
+  border-bottom-color: #581c87;
+  box-shadow: 0 14px 34px rgba(88,28,135,.5);
+}
+.nda-item-chance-title {
+  font-size: clamp(30px, 7.2vw, 52px);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: .04em;
+  color: #fffdf2;
+  -webkit-text-stroke: 2px #7c2d12;
+  text-shadow: 0 3px 0 #b45309, 0 6px 16px rgba(124,45,18,.55);
+  white-space: nowrap;
+}
+.nda-item-chance-band--foe .nda-item-chance-title {
+  -webkit-text-stroke-color: #3b1478;
+  text-shadow: 0 3px 0 #581c87, 0 6px 16px rgba(88,28,135,.55);
+}
+.nda-item-chance-sub {
+  font-size: clamp(14px, 3.4vw, 19px);
+  font-weight: 900;
+  color: #4a2406;
+  background: rgba(255,253,242,.92);
+  border: 2px solid #b45309;
+  border-radius: 999px;
+  padding: 2px 16px;
+  white-space: nowrap;
+}
+@keyframes nda-item-chance-in {
+  0% { transform: translateX(-72vw) rotate(-4deg) scale(.92); opacity: 0; }
+  16% { transform: translateX(2.5vw) rotate(-4deg) scale(1.04); opacity: 1; }
+  24% { transform: translateX(0) rotate(-4deg) scale(1); opacity: 1; }
+  78% { transform: translateX(0) rotate(-4deg) scale(1); opacity: 1; }
+  100% { transform: translateX(72vw) rotate(-4deg) scale(.96); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nda-item-chance-band { animation: none !important; }
+}

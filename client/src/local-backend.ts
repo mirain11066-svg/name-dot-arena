@@ -340,6 +340,7 @@ function myColleLocalState() {
   // 絵・名前を出さないよう bgId を "locked" に伏せる。
   const unlocked = new Set(myColleLocalUnlocked(s));
   return {
+    likeTicketInbox: 0,
     mine: m.collections.map((c) => ({
       id: c.id, ownerId: s.userId,
       ownerName: s.playerName ?? "プレイヤー",
@@ -361,6 +362,7 @@ function myColleLocalState() {
     profileVisibility: m.visibility,
     myName: s.playerName ?? "プレイヤー",
     myAvatarId: s.avatarId,
+    myId: s.userId,
     maxCollections: 20, maxCards: 90,
   };
 }
@@ -408,6 +410,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
       playerLevel: prog.level, playerExp: prog.exp,
       expInLevel: prog.expInLevel, expToNext: prog.expToNext,
       titleId: titleById(s.titleId).id, titleName: titleById(s.titleId).name,
+      likeTicketInbox: 0,
     };
   },
 
@@ -1018,6 +1021,10 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     if (i >= 0) row.likes.splice(i, 1); else row.likes.push(s.userId);
     save();
     return { liked: i < 0, likeCount: row.likes.length };
+  },
+  async claimMyColleLikeTickets() {
+    // ローカル保存では他人のいいねは発生しない。
+    return { claimed: 0, ticketsGained: 0, summonEnergy: settleTickets(db()) };
   },
   async toggleMyColleSave(args) {
     const s = db();

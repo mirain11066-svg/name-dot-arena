@@ -90,6 +90,12 @@ const VIS_LABEL: Record<Visibility, string> = {
   friend: "フレンド公開",
   public: "みんなに公開",
 };
+// 公開設定の色分け (nda-mycolle-vis-color-v1)
+const VIS_COLOR: Record<Visibility, { on: string; edge: string; off: string; ink: string }> = {
+  private: { on: "linear-gradient(180deg,#b9a8e8,#7c5cd6)", edge: "#4c2a9e", off: "linear-gradient(180deg,#f4f0ff,#e2d9fb)", ink: "#4c2a9e" },
+  friend: { on: "linear-gradient(180deg,#a8dcff,#2f9be8)", edge: "#0369a1", off: "linear-gradient(180deg,#f0f9ff,#d6ecfd)", ink: "#0369a1" },
+  public: { on: "linear-gradient(180deg,#b6f0c2,#2fbf5a)", edge: "#1e7d32", off: "linear-gradient(180deg,#f2fff5,#d9f7e0)", ink: "#1e7d32" },
+};
 type Colle = ApiResponse<typeof api, "getMyColle">["mine"][number];
 
 const goldBtn =
@@ -156,7 +162,7 @@ function ColleBoard({
   return (
     <div>
       <div
-        className="relative rounded-[20px] p-[11px]"
+        className="relative rounded-[20px] p-[7px] sm:p-[11px]"
         style={{
           backgroundImage: `linear-gradient(165deg,rgba(255,214,140,0.20),rgba(0,0,0,0.28) 78%), url(${boardWood})`,
           backgroundSize: "auto, 340px 340px",
@@ -195,7 +201,7 @@ function ColleBoard({
             未入手の宝箱背景は絵を読まずロック模様だけ
             (nda-mycolle-bg-lock-v1)。 */}
         <div
-          className="relative rounded-xl p-2"
+          className="relative rounded-xl p-1.5 sm:p-2"
           style={{
             backgroundImage: bgLocked
               ? "repeating-linear-gradient(45deg,rgba(255,233,168,0.10) 0 14px,rgba(0,0,0,0.10) 14px 28px), linear-gradient(160deg,#4a4266 0%,#2e2a45 58%,#1d1a30 100%)"
@@ -211,7 +217,7 @@ function ColleBoard({
               ？？？・宝箱で入手
             </span>
           )}
-          <div className="grid grid-cols-3 gap-[7px]">
+          <div className="grid grid-cols-3 gap-[5px] sm:gap-[7px]">
             {colle.cards.map((card, i) => {
               const selected = onEditSelect != null && editIndex === i;
               return (
@@ -398,6 +404,9 @@ export function MyColleView({
   const [profileOpen, setProfileOpen] = useState(false);
   const [editing, setEditing] = useState<Colle | "new" | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  // nda-mycolle-vis-color-v1: 公開設定はタップした瞬間に色が
+  // 変わって反応が分かるよう楽観表示する。
+  const [visOverride, setVisOverride] = useState<Visibility | null>(null);
 
   const state = useQuery({
     queryKey: ["mycolle"],
@@ -415,8 +424,40 @@ export function MyColleView({
   const setVis = useMutation({
     mutationFn: (visibility: Visibility) => api.setMyColleVisibility({ visibility }),
     onSuccess: () => { invalidate(); setNotice("公開設定を変えた"); },
+    onError: (e) => { setVisOverride(null); setNotice(e instanceof Error ? e.message : "失敗した"); },
+  });
+  // いいねチケット受け取り (nda-mycolle-like-ticket-v1)
+  const claimLike = useMutation({
+    mutationFn: () => api.claimMyColleLikeTickets({}),
+    onSuccess: (r) => {
+      invalidate();
+      void queryClient.invalidateQueries({ queryKey: ["profile"] });
+      setNotice(r.ticketsGained > 0 ? `いいねチケット +${r.ticketsGained}枚！` : "受け取るチケットはない");
+    },
     onError: (e) => setNotice(e instanceof Error ? e.message : "失敗した"),
   });
+  // 他人のマイコレからフレンド申請 (nda-mycolle-friend-v1)
+  const friends = useQuery({
+    queryKey: ["friends"],
+    queryFn: () => api.listFriends({}),
+    enabled: mode === "public",
+  });
+  const requestFriend = useMutation({
+    mutationFn: (userId: string) => api.requestFriend({ userId }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["friends"] });
+      setNotice("フレンド申請した！");
+    },
+    onError: (e) => setNotice(e instanceof Error ? e.message : "申請できなかった"),
+  });
+  const friendStatus = (ownerId: string): "friend" | "outgoing" | "incoming" | "none" => {
+    const f = friends.data;
+    if (!f) return "none";
+    if (f.friends.some((x) => x.userId === ownerId)) return "friend";
+    if (f.outgoing.some((x) => x.userId === ownerId)) return "outgoing";
+    if (f.incoming.some((x) => x.userId === ownerId)) return "incoming";
+    return "none";
+  };
   const del = useMutation({
     mutationFn: (id: number) => api.deleteMyColle({ id }),
     onSuccess: () => { invalidate(); setNotice("マイコレを消した"); },
@@ -427,7 +468,7 @@ export function MyColleView({
   const avatar = avatarById(data?.myAvatarId);
 
   return (
-    <div className="nda-mycolle-vibe mx-auto w-full max-w-4xl px-3 pb-6 sm:px-4">
+    <div className="nda-mycolle-vibe mx-auto w-full max-w-4xl px-2 pb-6 sm:px-4">
       {/* 左上マイプロフィール → フレンド公開設定（白ラベンダーの操作パネル） */}
       <div className="mb-1.5 flex flex-wrap items-center gap-2 rounded-[26px] p-2.5" style={panelStyle}>
         <button
@@ -448,17 +489,20 @@ export function MyColleView({
               {data?.myName ?? "マイプロフィール"}
             </span>
             <span className="font-dot block text-[11px] font-bold leading-tight text-[#7a5a1e]">
-              {data ? VIS_LABEL[data.profileVisibility] : "公開設定"}
+              {data ? VIS_LABEL[visOverride ?? data.profileVisibility] : "公開設定"}
             </span>
           </span>
         </button>
         <div className="ml-auto flex rounded-full p-[3px]" style={segStyle} role="tablist" aria-label="マイコレの切り替え">
           {([["mine", "マイコレ"], ["public", "みんなのマイコレ"]] as const).map(([id, label]) => (
             <button key={id} type="button" role="tab" aria-selected={mode === id}
-              className={`font-dot min-h-[44px] rounded-full px-3.5 text-[13px] font-black active:translate-y-[1px] ${mode === id ? "text-[#2a1c00]" : "text-[#5a5480]"}`}
-              style={mode === id ? goldStyle : undefined}
+              aria-label={`${label}${mode === id ? "（選択中）" : ""}`}
+              className={`font-dot min-h-[48px] rounded-full px-3.5 text-[13.5px] font-black active:translate-y-[1px] ${mode === id ? "text-[#2a1c00]" : "text-[#6a6396]"}`}
+              style={mode === id
+                ? { background: id === "mine" ? "linear-gradient(180deg,#ffe27a,#e8b81e)" : "linear-gradient(180deg,#ffc2d9,#ff7aab)", border: `2.5px solid ${id === "mine" ? "#a87b14" : "#c2185b"}`, boxShadow: `0 3px 0 ${id === "mine" ? "#6e4f08" : "#8e0f45"}, 0 0 12px ${id === "mine" ? "rgba(232,184,30,0.55)" : "rgba(255,122,171,0.55)"}, inset 0 1px 0 #fff` }
+                : { background: "rgba(255,255,255,0.55)", border: "2.5px solid transparent" }}
               onClick={() => setMode(id)}>
-              {label}
+              {mode === id ? "● " : ""}{label}
             </button>
           ))}
         </div>
@@ -469,15 +513,29 @@ export function MyColleView({
       {profileOpen && data && (
         <section aria-label="公開設定" className="mb-3 rounded-[22px] p-3" style={panelStyle}>
           <p className="font-dot text-[13px] font-black text-[#2a1c00]">マイコレの公開設定</p>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {(Object.keys(VIS_LABEL) as Visibility[]).map((v) => (
-              <button key={v} type="button" aria-pressed={data.profileVisibility === v}
-                className={data.profileVisibility === v ? goldBtn : paleBtn}
-                style={data.profileVisibility === v ? goldStyle : paleStyle}
-                disabled={setVis.isPending} onClick={() => setVis.mutate(v)}>
-                {VIS_LABEL[v]}
-              </button>
-            ))}
+          <div className="mt-2 flex flex-wrap gap-2">
+            {(Object.keys(VIS_LABEL) as Visibility[]).map((v) => {
+              const selected = (visOverride ?? data.profileVisibility) === v;
+              const c = VIS_COLOR[v];
+              return (
+                <button key={v} type="button" aria-pressed={selected}
+                  aria-label={`公開設定 ${VIS_LABEL[v]}${selected ? "（選択中）" : ""}`}
+                  className="font-dot relative z-10 min-h-[52px] flex-1 rounded-2xl px-3 text-[14px] font-black active:translate-y-[1px]"
+                  style={{
+                    background: selected ? c.on : c.off,
+                    border: `2.5px solid ${selected ? c.edge : "#cfc6ea"}`,
+                    boxShadow: selected
+                      ? `0 3px 0 ${c.edge}, 0 0 14px ${c.edge}55, inset 0 1px 0 #fff`
+                      : "0 2px 0 rgba(110,90,160,0.35), inset 0 1px 0 #fff",
+                    color: selected ? "#ffffff" : c.ink,
+                    textShadow: selected ? "0 1px 2px rgba(0,0,0,0.45)" : "none",
+                    touchAction: "manipulation",
+                  }}
+                  onClick={() => { setVisOverride(v); setVis.mutate(v); }}>
+                  {selected ? "● " : ""}{VIS_LABEL[v]}
+                </button>
+              );
+            })}
           </div>
           <p className="font-dot mt-2 text-[11.5px] font-bold text-[#7a5a1e]">
             背景 {data.unlockedBgs.length} / {MYCOLLE_BGS.length}種
@@ -490,6 +548,16 @@ export function MyColleView({
           style={{ background: "linear-gradient(180deg,#ffe27a,#e8b81e)", border: "2px solid #a87b14" }}>
           {notice}
         </p>
+      )}
+
+      {(data?.likeTicketInbox ?? 0) > 0 && (
+        <button type="button" disabled={claimLike.isPending}
+          onClick={() => claimLike.mutate()}
+          aria-label={`いいねチケット${data?.likeTicketInbox}枚を受け取る`}
+          className="font-dot mb-3 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full px-4 text-[15px] font-black text-white active:translate-y-[1px]"
+          style={{ background: "linear-gradient(180deg,#ff8fb2,#e0245e)", border: "2.5px solid #a3133f", boxShadow: "0 3px 0 #7a0d2e, 0 0 16px rgba(224,36,94,0.5), inset 0 1px 0 #fff", textShadow: "0 1px 2px rgba(0,0,0,0.4)" }}>
+          いいねチケット +{data?.likeTicketInbox}枚　受け取る
+        </button>
       )}
 
       {editing && data ? (
@@ -549,10 +617,13 @@ export function MyColleView({
           <div className="mb-3 flex w-fit max-w-full flex-wrap rounded-full p-[3px]" style={segStyle} role="tablist" aria-label="みんなのマイコレの絞り込み">
             {([["all", "ぜんぶ"], ["public", "公開"], ["friend", "フレンド"], ["saved", "保存済み"]] as const).map(([id, label]) => (
               <button key={id} type="button" role="tab" aria-selected={scope === id}
-                className={`font-dot min-h-[44px] rounded-full px-3.5 text-[13px] font-black active:translate-y-[1px] ${scope === id ? "text-[#2a1c00]" : "text-[#5a5480]"}`}
-                style={scope === id ? goldStyle : undefined}
+                aria-label={`${label}${scope === id ? "（選択中）" : ""}`}
+                className={`font-dot min-h-[48px] rounded-full px-3.5 text-[13.5px] font-black active:translate-y-[1px] ${scope === id ? "text-[#2a1c00]" : "text-[#6a6396]"}`}
+                style={scope === id
+                  ? { ...goldStyle, border: "2.5px solid #a87b14", boxShadow: "0 3px 0 #6e4f08, 0 0 12px rgba(232,184,30,0.55), inset 0 1px 0 #fff" }
+                  : { background: "rgba(255,255,255,0.55)", border: "2.5px solid transparent" }}
                 onClick={() => setScope(id)}>
-                {label}
+                {scope === id ? "● " : ""}{label}
               </button>
             ))}
           </div>
@@ -577,6 +648,21 @@ export function MyColleView({
                     <span className="font-dot rounded-full bg-black/45 px-2 py-0.5 text-[11px] font-bold text-[#ffe9a8]">
                       {VIS_LABEL[colle.visibility]}
                     </span>
+                    {data && colle.ownerId !== data.myId && (() => {
+                      const st = friendStatus(colle.ownerId);
+                      return (
+                        <button type="button"
+                          disabled={st === "friend" || st === "outgoing" || requestFriend.isPending}
+                          onClick={() => requestFriend.mutate(colle.ownerId)}
+                          aria-label={st === "friend" ? `${colle.ownerName}とはフレンド` : st === "outgoing" ? `${colle.ownerName}へ申請中` : `${colle.ownerName}にフレンド申請`}
+                          className="font-dot ml-auto min-h-[44px] shrink-0 rounded-full px-3.5 text-[12.5px] font-black active:translate-y-[1px] disabled:opacity-70"
+                          style={st === "friend" || st === "outgoing"
+                            ? { background: "linear-gradient(180deg,#e6f7e9,#c8ecd0)", border: "2px solid #7fc98f", color: "#1e7d32" }
+                            : { background: "linear-gradient(180deg,#a8dcff,#2f9be8)", border: "2px solid #0369a1", boxShadow: "0 3px 0 #024a73, inset 0 1px 0 #fff", color: "#fff", textShadow: "0 1px 2px rgba(0,0,0,0.4)" }}>
+                          {st === "friend" ? "フレンド" : st === "outgoing" ? "申請中" : st === "incoming" ? "申請を承諾" : "フレンド申請"}
+                        </button>
+                      );
+                    })()}
                   </div>
                   <ColleBoard colle={colle} unlockedBgs={data?.unlockedBgs} />
                   <SocialBar colle={colle} />
@@ -760,7 +846,7 @@ function MyColleEditor({
         className="font-dot mt-2 min-h-[48px] w-full rounded-full px-4 text-[15px] text-[#3a2a05]"
         style={{ background: "#ffffff", border: "2px solid #cfc6ea", boxShadow: "inset 0 2px 5px rgba(90,70,160,0.12)" }}
       />
-      <div className="mt-2 grid grid-cols-3 gap-[7px] sm:grid-cols-5">
+      <div className="mt-2 grid grid-cols-2 gap-2 min-[480px]:grid-cols-3 sm:grid-cols-5">
         {shown.map((card) => {
           const on = pickedSet.has(card.id);
           return (

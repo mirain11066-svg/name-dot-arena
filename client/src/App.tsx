@@ -1266,11 +1266,17 @@ function SummonView({
   // タップするとガタッと横に揺れて、選んだ重いガチャ機の音が鳴る。
   // transform は中央寄せの !important に負けるので、別プロパティの
   // translate を WAAPI で揺らす（中央位置は崩れない）。
-  const machineArtRef = useRef<HTMLImageElement | null>(null);
+  const machineArtRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => { void loadAudioBuffer(gachaHeavyTapSe); void loadAudioBuffer(cardGetSe); void loadAudioBuffer(dialRatchetSe); }, []); // nda-dial-ratchet-jijiji-v1: ダイヤル音も先読みして即鳴らす
   function tapGachaMachine(e: React.PointerEvent<HTMLElement>) {
     if (phase !== "idle") return;
-    if ((e.target as HTMLElement).closest(".gacha-dial-hotspot, .gacha-qr-switch, button, input")) return;
+    // nda-gacha-shake-whole-v1: PCクリックでも揺れるよう、機体
+    // 全体（モンスター/アイテム/QRリーダー/ダイヤル含む）を
+    // 一体で揺らす。チケット投入後のダイヤル操作とQRボタン・
+    // 入力欄だけは除く（投入前ダイヤル上クリックでも揺れる）。
+    const target = e.target as HTMLElement;
+    if (target.closest(".gacha-qr-switch, input")) return;
+    if (insertedKind && target.closest(".gacha-dial-hotspot")) return;
     playFileSe(gachaHeavyTapSe, 0.95); // nda-gacha-tap-instant-v1: 候補1の0.1〜0.5秒切り抜きを押した瞬間に即再生
     try { navigator.vibrate?.(16); } catch { /* no haptics */ }
     const el = machineArtRef.current;
@@ -1278,8 +1284,8 @@ function SummonView({
     el.animate(
       [
         { translate: "0 0", rotate: "0deg" },
-        { translate: "-9px 1px", rotate: "-1.1deg", offset: 0.18 },
-        { translate: "8px 0", rotate: "1deg", offset: 0.38 },
+        { translate: "-11px 1px", rotate: "-1.3deg", offset: 0.18 },
+        { translate: "10px 0", rotate: "1.15deg", offset: 0.38 },
         { translate: "-6px 1px", rotate: "-0.7deg", offset: 0.58 },
         { translate: "4px 0", rotate: "0.45deg", offset: 0.76 },
         { translate: "-2px 0", rotate: "-0.2deg", offset: 0.9 },
@@ -1967,8 +1973,8 @@ function SummonView({
               monster, lower tier = item. Drop the platinum
               ticket on a tier to pull that gacha. The QR
               reader is a switch on the machine itself. */}
-          <div className={`gacha-2tier gacha-2tier--art gacha-2tier--tap-heavy${phase !== "idle" ? " gacha-2tier--busy" : ""}`} data-sfx="nda-gacha-tap-instant-v1" onPointerDown={tapGachaMachine}>
-            <img ref={machineArtRef} src={magicGacha2Tier} alt="魔法のカードガチャ" className="gacha-machine-art" draggable={false} />
+          <div ref={machineArtRef} className={`gacha-2tier gacha-2tier--art gacha-2tier--tap-heavy${phase !== "idle" ? " gacha-2tier--busy" : ""}`} data-sfx="nda-gacha-tap-instant-v1" onPointerDown={tapGachaMachine}>
+            <img src={magicGacha2Tier} alt="魔法のカードガチャ" className="gacha-machine-art" draggable={false} />
             <div
               ref={tierMonsterRef}
               className={`gacha-dropzone gacha-dropzone--monster${ticketDrag.target === "monster" ? " gacha-dropzone--drop" : ""}`}
@@ -3390,7 +3396,10 @@ function CollectionView({
         </div>
       )}
       </>)}
-      {/* album category tabs */}
+      {/* album category tabs
+          nda-mycolle-clean-top-v1: マイコレ中はモンスター/
+          アイテム/UR・LRタブを残さない（透明UIの残り対策）。 */}
+      {albumTab !== "mycolle" && (
       <div className="flex items-end gap-1 px-1" role="tablist" aria-label="アルバムの分類">
         {albumTabs.map((t) => (
           <button
@@ -3428,6 +3437,7 @@ function CollectionView({
         ))}
       </div>
 
+      )}
       {albumTab === "mycolle" ? (
         <div className="-mx-4 mt-2">
           <MyColleView cards={cards} onOpenCard={(id) => setDetailId(id)} />
@@ -5912,6 +5922,9 @@ export function App() {
   useEffect(() => {
     let alive = true;
     const tick = () => {
+      // nda-sp-battle-perf-v4: バトル中は申し込みポップアップを
+      // 出さない仕様なので、5秒ごとの通信自体を止める。
+      if (battleActiveRef.current) return;
       void api.pollFriendChallenge({ inBattle: battleActiveRef.current })
         .then((res) => {
           if (!alive) return;
@@ -5954,6 +5967,20 @@ export function App() {
   // マイプロフィール (nda-player-level-v1): 左上からレベル・称号。
   const [myProfileOpen, setMyProfileOpen] = useState(false);
   const [levelUpPop, setLevelUpPop] = useState<number | null>(null);
+  // いいねチケット通知 (nda-mycolle-like-ticket-v1): 画面上の
+  // チケット表示に未受取数を数字で出し、タップで受け取る。
+  const [likeTicketMsg, setLikeTicketMsg] = useState<string | null>(null);
+  const claimLikeTickets = useMutation({
+    mutationFn: () => api.claimMyColleLikeTickets({}),
+    onSuccess: (r) => {
+      if (r.ticketsGained > 0) {
+        setLikeTicketMsg(`いいねチケット +${r.ticketsGained}枚！`);
+        window.setTimeout(() => setLikeTicketMsg(null), 3200);
+      }
+      void queryClient.invalidateQueries({ queryKey: ["profile"] });
+      void queryClient.invalidateQueries({ queryKey: ["mycolle"] });
+    },
+  });
   const seenLevelRef = useRef<number | null>(null);
   const [titleState, setTitleState] = useState<"show" | "leaving" | "gone">("show");
   const [titleBlackout, setTitleBlackout] = useState(false);
@@ -6001,7 +6028,8 @@ export function App() {
     queryKey: ["profile"],
     queryFn: () => api.getProfile({}),
     // 毎日ログインのチケット付与を開いたまま反映する。
-    refetchInterval: 30000,
+    // nda-sp-battle-perf-v4: バトル中は止める（再描画と通信削減）。
+    refetchInterval: battleActive ? false : 30000,
   });
   const cardsQuery = useQuery({
     queryKey: ["cards"],
@@ -6035,15 +6063,21 @@ export function App() {
       window.removeEventListener("nda-art-ready", onArtReady);
     };
   }, []);
-  const cards = (cardsQuery.data?.cards ?? []).map((c) =>
-    // nda-ceruledge-art-v2: 固定絵があるカードには端末保存の
-    // 旧生成絵をartUrlとして被せない (所持ソウブレイズの
-    // 肩顔旧絵がIndexedDBから復活するのを防ぐ)。
-    !c.artUrl &&
-    storedArt.has(c.name) &&
-    !FULL_CARD_ART[(c.appearance as Appearance).species ?? ""]
-      ? { ...c, artUrl: storedArt.get(c.name) ?? null }
-      : c,
+  // nda-sp-battle-perf-v4: カード一覧の参照を安定させる。
+  // 毎レンダリング新しい配列だとバトル全体が作り直されていた。
+  const cards = useMemo(
+    () =>
+      (cardsQuery.data?.cards ?? []).map((c) =>
+        // nda-ceruledge-art-v2: 固定絵があるカードには端末保存の
+        // 旧生成絵をartUrlとして被せない (所持ソウブレイズの
+        // 肩顔旧絵がIndexedDBから復活するのを防ぐ)。
+        !c.artUrl &&
+        storedArt.has(c.name) &&
+        !FULL_CARD_ART[(c.appearance as Appearance).species ?? ""]
+          ? { ...c, artUrl: storedArt.get(c.name) ?? null }
+          : c,
+      ),
+    [cardsQuery.data, storedArt],
   );
   // A card whose illustration never finished (summon left
   // mid-generation, an older non-dot picture) must not sit
@@ -6092,6 +6126,39 @@ export function App() {
     queryFn: () => api.listMissions({}),
   });
   const missionBadge = (missionsQuery.data?.missions ?? []).filter((m) => m.claimable).length;
+  // フレンド申請通知 (nda-friend-request-popup-v1): アイコンに
+  // 赤丸数字、新着は上から承諾ポップアップ。バトル中は止める。
+  const friendsQuery = useQuery({
+    queryKey: ["friends"],
+    queryFn: () => api.listFriends({}),
+    refetchInterval: battleActive ? false : 15000,
+  });
+  const friendRequestBadge = friendsQuery.data?.incoming.length ?? 0;
+  const [friendReqPopup, setFriendReqPopup] = useState<{
+    userId: string; name: string; avatarId: string | null;
+  } | null>(null);
+  const friendReqSeenRef = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    if (battleActive) return;
+    const incoming = friendsQuery.data?.incoming ?? [];
+    const fresh = incoming.find((f) => !friendReqSeenRef.current.has(f.userId));
+    if (fresh) {
+      friendReqSeenRef.current.add(fresh.userId);
+      setFriendReqPopup({ userId: fresh.userId, name: fresh.name, avatarId: fresh.avatarId });
+    }
+  }, [friendsQuery.data, battleActive]);
+  const respondFriendReq = useMutation({
+    mutationFn: (args: { userId: string; accept: boolean }) => api.respondFriend(args),
+    onSuccess: (_r, args) => {
+      setFriendReqPopup(null);
+      void queryClient.invalidateQueries({ queryKey: ["friends"] });
+      if (args.accept) {
+        setLikeTicketMsg("フレンドになった！");
+        window.setTimeout(() => setLikeTicketMsg(null), 3000);
+      }
+    },
+    onError: () => setFriendReqPopup(null),
+  });
 
   function goDeck() {
     // Deck building has its own dedicated screen now: decks
@@ -6314,7 +6381,7 @@ export function App() {
               { label: "メール", badge: mailBadge, art: iconMail, go: () => goOther("mail") },
               { label: "あいことば", badge: 0, art: iconGift, go: () => goOther("password") },
               { label: "ミッション", badge: missionBadge, art: iconScroll, go: () => setTab("mission") },
-              { label: "フレンド", badge: 0, art: iconFriend, go: () => setTab("friend") },
+              { label: "フレンド", badge: friendRequestBadge, art: iconFriend, go: () => setTab("friend") },
               { label: "設定", badge: 0, art: iconGear, go: () => goOther("settings") },
             ].map((b) => (
               <button
@@ -6351,10 +6418,22 @@ export function App() {
               生成ドット絵チケット素材＋枚数表示。 */}
           <div
             onPointerDown={playStockUiSe}
-            className="topbar-plate flex min-w-0 flex-[1.2] items-center gap-1.5 px-2 py-1 sm:px-2.5"
+            className="topbar-plate relative flex min-w-0 flex-[1.2] items-center gap-1.5 px-2 py-1 sm:px-2.5"
             role="status"
-            aria-label={`ガチャチケット ${profile.data?.summonEnergy ?? 100}枚。新しいカードのガチャに1枚使う。毎日ログインで100枚もらえる`}
+            aria-label={`ガチャチケット ${profile.data?.summonEnergy ?? 100}枚。新しいカードのガチャに1枚使う。毎日ログインで100枚もらえる${(profile.data?.likeTicketInbox ?? 0) > 0 ? `。いいねチケットが${profile.data?.likeTicketInbox}枚届いている` : ""}`}
           >
+            {(profile.data?.likeTicketInbox ?? 0) > 0 && (
+              <button
+                type="button"
+                aria-label={`いいねチケット${profile.data?.likeTicketInbox}枚を受け取る`}
+                disabled={claimLikeTickets.isPending}
+                onClick={() => claimLikeTickets.mutate()}
+                className="font-dot absolute -right-1.5 -top-2 z-30 flex min-h-[26px] min-w-[26px] items-center justify-center rounded-full px-1.5 text-[13px] font-black text-white"
+                style={{ background: "linear-gradient(180deg,#ff7a9c,#e0245e)", border: "2px solid #fff", boxShadow: "0 3px 8px rgba(224,36,94,0.55)" }}
+              >
+                +{profile.data?.likeTicketInbox}
+              </button>
+            )}
             <img src={gachaTicketArt} alt="" aria-hidden="true" draggable={false} className="h-[30px] w-[54px] shrink-0 object-contain sm:h-[36px] sm:w-[64px]" style={{ filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.5))" }} />
             <span className="font-dot flex min-w-0 flex-col leading-none">
               <span className="truncate text-[9px] text-[#9adcff] sm:text-[10.5px]">ガチャチケット</span>
@@ -6367,6 +6446,12 @@ export function App() {
       </header>
       )}
 
+      {likeTicketMsg && (
+        <p role="status" className="font-dot fixed left-1/2 top-[calc(env(safe-area-inset-top,0px)+64px)] z-[90] -translate-x-1/2 whitespace-nowrap rounded-full px-4 py-2 text-[14px] font-black text-[#2a1c00]"
+          style={{ background: "linear-gradient(180deg,#ffe27a,#f4b92f)", border: "2.5px solid #a87b14", boxShadow: "0 8px 22px rgba(122,82,0,0.45)" }}>
+          {likeTicketMsg}
+        </p>
+      )}
       <main className={tab === "summon" ? "relative z-10 mx-auto w-full max-w-3xl min-h-0 flex-1 lg:max-w-[1440px]" : tab === "battle" ? "relative z-10 mx-auto w-full max-w-3xl shell-main-pb lg:max-w-[1600px]" : "relative z-10 mx-auto max-w-3xl shell-main-pb lg:max-w-5xl"}>
         {tab === "summon" && (
           <SummonView onDeck={() => setTab("deck")} cards={cards} />
@@ -6400,7 +6485,7 @@ export function App() {
             initialMode={battleEntry.mode === "score" ? null : battleEntry.mode}
             initialScoreAttack={battleEntry.mode === "score"}
             onGoFriend={() => setTab("friend")}
-            friendBadge={mailBadge}
+            friendBadge={friendRequestBadge}
             topIcons={[
               { label: "メール", badge: mailBadge, art: iconMail, go: () => goOther("mail") },
               { label: "あいことば", badge: 0, art: iconGift, go: () => goOther("password") },
@@ -6408,7 +6493,7 @@ export function App() {
               // アイコンと枠（rivals-top-iconの生成枠）を出す。
               // PC上部と同じ5つ並びにそろえる。
               { label: "ミッション", badge: missionBadge, art: iconScroll, go: () => setTab("mission") },
-              { label: "フレンド", badge: 0, art: iconFriend, go: () => setTab("friend") },
+              { label: "フレンド", badge: friendRequestBadge, art: iconFriend, go: () => setTab("friend") },
               { label: "設定", badge: 0, art: iconGear, go: () => goOther("settings") },
             ]}
             cards={tutorialRentals.length ? [...cards, ...tutorialRentals] : cards}
@@ -6435,6 +6520,47 @@ export function App() {
             コレクション / バトル / お題. */}
         {tab !== "summon" && tab !== "battle" && tab !== "utility" && <DebugReset />}
       </main>
+      {friendReqPopup && !challengePopup && (
+        <div className="nda-friend-request-popup-v1 fixed inset-x-0 top-0 z-[91] flex justify-center px-3 pt-[max(0.75rem,env(safe-area-inset-top))]"
+          style={{ animation: "nda-challenge-drop 0.45s cubic-bezier(0.2,1.4,0.4,1) both" }}>
+          <style>{`@keyframes nda-challenge-drop{from{transform:translateY(-130%)}to{transform:translateY(0)}}`}</style>
+          <div role="alertdialog" aria-label={`${friendReqPopup.name}からフレンド申請が来た`}
+            className="font-dot w-full max-w-md rounded-3xl border-2 border-[#0369a1] px-4 py-3 text-center shadow-[0_4px_0_#024a73,0_16px_36px_rgba(3,105,161,0.45)]"
+            style={{ background: "linear-gradient(180deg,#f0f9ff,#d6ecfd 58%,#bfe3fb)" }}>
+            <div className="flex items-center justify-center gap-3">
+              {avatarById(friendReqPopup.avatarId) && (
+                <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white" style={{ border: "2.5px solid #2f9be8" }}>
+                  <img src={avatarById(friendReqPopup.avatarId)!.src} alt="" className="h-12 w-10 object-contain" draggable={false} />
+                </span>
+              )}
+              <p className="text-left text-[17px] font-black leading-snug text-[#083a5c]">
+                {friendReqPopup.name}から<br />フレンド申請が来た！
+                {friendRequestBadge > 1 && (
+                  <span className="ml-1 rounded-full bg-[#e60033] px-2 py-0.5 text-[12px] font-black text-white">あと{friendRequestBadge - 1}件</span>
+                )}
+              </p>
+            </div>
+            <div className="mt-2.5 flex justify-center gap-2">
+              <button type="button" disabled={respondFriendReq.isPending}
+                className="min-h-[48px] rounded-full border-2 border-[#1e7d32] px-7 text-[16px] font-black text-white shadow-[0_3px_0_#14532d] disabled:opacity-50"
+                style={{ background: "linear-gradient(180deg,#4ade80,#22c55e)", textShadow: "0 1px 2px rgba(0,0,0,0.4)" }}
+                onClick={() => respondFriendReq.mutate({ userId: friendReqPopup.userId, accept: true })}>
+                承諾する
+              </button>
+              <button type="button" disabled={respondFriendReq.isPending}
+                className="min-h-[48px] rounded-full border-2 border-[#7fb6d9] bg-white px-5 text-[15px] font-bold text-[#0369a1] disabled:opacity-50"
+                onClick={() => setFriendReqPopup(null)}>
+                あとで
+              </button>
+              <button type="button" disabled={respondFriendReq.isPending}
+                className="min-h-[48px] rounded-full border-2 border-[#e0a3a3] bg-white px-5 text-[15px] font-bold text-[#b3261e] disabled:opacity-50"
+                onClick={() => respondFriendReq.mutate({ userId: friendReqPopup.userId, accept: false })}>
+                拒否
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {challengePopup && (
         <div className="nda-friend-challenge-v1 fixed inset-x-0 top-0 z-[90] flex justify-center px-3 pt-[max(0.75rem,env(safe-area-inset-top))]"
           style={{ animation: "nda-challenge-drop 0.45s cubic-bezier(0.2,1.4,0.4,1) both" }}>

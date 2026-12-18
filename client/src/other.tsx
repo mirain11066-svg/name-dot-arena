@@ -20,6 +20,7 @@ setSoundSettings,
 type SoundSettings,
 } from "./audio";
 import { CardView } from "./card";
+import { getFpsMode, setFpsMode, type FpsMode } from "./fps"; // nda-fps-setting-v1
 import type { Card } from "./game";
 import { ensureIllustration } from "./real-art";
 import type { TutorialKind } from "./tutorial";
@@ -76,6 +77,7 @@ function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void
   const [settings, setSettings] = useState<SoundSettings>(() =>
     getSoundSettings(),
   );
+  const [fps, setFps] = useState<FpsMode>(() => getFpsMode());
   const update = (patch: Partial<SoundSettings>) => {
     const next = { ...settings, ...patch };
     setSettings(next);
@@ -107,6 +109,49 @@ function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void
         />
         <p className="mt-1 text-[12px] leading-relaxed text-[#6b4d12]">
           マスター音量は全体、音楽はBGM、効果音はガチャやバトルの音にかかるよ。この端末に保存されるよ。
+        </p>
+      </section>
+      <section
+        aria-label="FPS設定"
+        className="mt-3 rounded-2xl px-4 py-3"
+        style={panelStyle}
+      >
+        <h3 className="font-dot text-[16px] text-[#7a5200]">FPS</h3>
+        <div className="mt-2 grid grid-cols-3 gap-2" role="radiogroup" aria-label="FPSを選ぶ">
+          {([
+            { v: 30 as FpsMode, label: "30", sub: "軽い", on: "linear-gradient(180deg,#9fe8b0,#3ecf5a)", edge: "#1e7d32" },
+            { v: 60 as FpsMode, label: "60", sub: "標準", on: "linear-gradient(180deg,#ffe27a,#e8b81e)", edge: "#a87b14" },
+            { v: 120 as FpsMode, label: "120", sub: "なめらか", on: "linear-gradient(180deg,#a8dcff,#38bdf8)", edge: "#0369a1" },
+          ]).map((o) => {
+            const selected = fps === o.v;
+            return (
+              <button
+                key={o.v}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                aria-label={`FPS ${o.label} ${o.sub}${selected ? "（選択中）" : ""}`}
+                onClick={() => setFps(setFpsMode(o.v))}
+                className="font-dot min-h-[56px] rounded-xl px-2 py-1.5 active:translate-y-[1px]"
+                style={{
+                  background: selected ? o.on : "linear-gradient(180deg,#fffdf4,#f3e5bd)",
+                  border: `2.5px solid ${selected ? o.edge : "#c9b078"}`,
+                  boxShadow: selected
+                    ? `0 3px 0 ${o.edge}, 0 0 14px ${o.edge}66, inset 0 1px 0 #fff`
+                    : "0 2px 0 rgba(110,79,8,0.55), inset 0 1px 0 #fff",
+                  color: selected ? "#1d2c05" : "#7a6a45",
+                }}
+              >
+                <span className="block text-[19px] font-black leading-none">
+                  {selected ? "● " : ""}{o.label}
+                </span>
+                <span className="mt-1 block text-[11.5px] font-bold leading-none">{o.sub}</span>
+              </button>
+            );
+          })}
+        </div>
+        <p className="mt-2 text-[12px] leading-relaxed text-[#6b4d12]">
+          30はスマホの重さ・発熱を抑える軽い設定、60は標準、120は動きがなめらかになる代わりに重くなるよ。この端末に保存されるよ。
         </p>
       </section>
       <section

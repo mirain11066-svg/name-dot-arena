@@ -4,6 +4,7 @@ import { Component, StrictMode, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { installArtFallback } from "./nda-config";
+import { applyFpsMode } from "./fps"; // nda-fps-setting-v1
 import "./theme.css";
 import "./kourin-dopa.css";
 import "./kourin-ui-art";
@@ -11,6 +12,7 @@ import "./kourin-ui-art";
 // Hosted-build art files that fail on the CDN (jsDelivr 403)
 // retry once from the GitHub-raw mirror; inert inside Muse.
 installArtFallback();
+applyFpsMode(); // nda-fps-setting-v1: 保存済みFPS設定を起動時に反映
 
 // Stale-cache self-heal (2026-12-17, revised same day): GitHub
 // Pages serves index.html/version.json with max-age=600 and no
@@ -116,8 +118,12 @@ if (ndaBuild) {
     // まで更新チェックを遅らせる。
     const booted = (window as unknown as { __NDA_BOOTED__?: boolean }).__NDA_BOOTED__;
     if (!booted && Date.now() - startedAt < 45000) return;
+    // nda-sp-battle-perf-v4: バトル中は更新チェック通信を止める
+    // （タップのたびに5秒間隔でfetchしていた）。バトルを出たら
+    // focus/intervalで拾う。
+    if (inBattle()) return;
     const now = Date.now();
-    if (now - lastCheck < 5000) return;
+    if (now - lastCheck < 15000) return;
     lastCheck = now;
     fetch(`./version.json?t=${now}`, { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
@@ -150,7 +156,7 @@ if (ndaBuild) {
   document.addEventListener("pointerdown", () => { postpone(); checkForUpdate(); }, { passive: true });
   document.addEventListener("keydown", postpone);
   checkForUpdate();
-  setInterval(checkForUpdate, 10000);
+  setInterval(checkForUpdate, 20000);
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") { lastCheck = 0; checkForUpdate(); }
   });
