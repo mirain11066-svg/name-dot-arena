@@ -12415,3 +12415,14 @@ body {
   max-height: 9rem;
   overflow-y: auto;
 }
+
+/* nda-polish-jp-punctuation-trim-v1 (2026-12-18): カード名・
+   二つ名・わざ説明などの日本語で、行頭の「「」や句読点の
+   前後の余白が空いて枠の中で文字が浮いて見えることがある。
+   対応ブラウザでは行頭の開き括弧をぶら下げ、句読点の余白を
+   詰めて読みやすくする。寸法は変えず、未対応ブラウザは
+   無視するだけ。末尾固定。 */
+body {
+  hanging-punctuation: first allow-end;
+  text-spacing-trim: trim-start;
+}
