@@ -219,6 +219,7 @@ import { ART as ART_pending_art_next5_20261219 } from "./pending-art-next5-20261
 import { ART as ART_pending_art_next6_20261219 } from "./pending-art-next6-20261219"; // nda-pending-art-next6-4-v1
 import { ART as ART_fixed_20261219e } from "./fixed-20261219e"; // nda-all-20261219e
 import { ART as ART_bsd } from "./bsd"; // nda-bsd50-v1
+import { ART as ART_yaiba } from "./yaiba"; // nda-yaiba30-v1
 
 export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string }> = {
   ...ART_pokemon,
@@ -435,6 +436,7 @@ export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string
   ...ART_pending_art_next6_20261219, // nda-pending-art-next6-4-v1 (クイーンメトロイド/クワイエットローブ/レイヴンビーク/SA-X 4枚)
   ...ART_fixed_20261219e, // nda-all-20261219e
   ...ART_bsd, // nda-bsd50-v1
+  ...ART_yaiba, // nda-yaiba30-v1
 };
 
 export const ITEM_ART: Record<string, { src: string; objectPosition: string }> = {
