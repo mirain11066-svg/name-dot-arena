@@ -1238,3 +1238,50 @@ export function jirachiCard(name: string): GeneratedCard {
     scene: { bgTop: "#101736", bgBottom: "#04061a", pattern: "vortex", effect: "sparkles", effectColor: "#f6cf2e" },
   };
 }
+
+// レジエレキ (Regieleki, fixed, player spec 2026-12-19):
+// SSR, でんしポケモン, エレキ, HP 880 pinned, こうげき 38,
+// すばやさ 50, ability トランジスタ (自身のエレキ与ダメ
+// 30%アップ: battle.tsx regielekiPowerLift, both chains).
+// サンダープリズン (遠・単・エレキ, 260) 30%拘束,
+// ライジングボルト (遠・単・エレキ, 280) 30%麻痺 CT1.
+// nda-regieleki-fixed-v1
+export function regielekiCard(name: string): GeneratedCard {
+  return {
+    name: "レジエレキ",
+    epithet: "でんしポケモン",
+    classId: "monster",
+    elementId: "thunder",
+    rarity: "ultra",
+    hp: 880,
+    atk: 38,
+    intel: 38,
+    def: 28,
+    spd: 50,
+    skill1Name: "サンダープリズン",
+    skill1Power: 260,
+    skill1Desc: "電気の檻で敵1体を遠距離から拘束する。30%の確率で相手を拘束状態にする。",
+    skill1Element: "thunder",
+    skill2Name: "ライジングボルト",
+    skill2Power: 280,
+    skill2Desc: "大地から電撃を敵1体へ遠距離から放つ。30%の確率で相手を麻痺状態にする。使用後は1ターン休む。",
+    skill2Element: "thunder",
+    abilityName: "トランジスタ",
+    abilityDesc: "自身のエレキの与ダメが30%アップする。",
+    appearance: {
+      species: "regieleki",
+      form: "humanoid",
+      skin: "#f6d92e",
+      hairStyle: 0,
+      hair: "#f6d92e",
+      primary: "#f6d92e",
+      secondary: "#2a3a7a",
+      accent: "#e88bb0",
+      headgear: "none",
+      weapon: "none",
+      back: "none",
+      eye: "#e88bb0",
+    },
+    scene: { bgTop: "#101736", bgBottom: "#04061a", pattern: "vortex", effect: "sparkles", effectColor: "#f6d92e" },
+  };
+}

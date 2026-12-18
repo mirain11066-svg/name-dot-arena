@@ -146,6 +146,7 @@ export const KYOGRE_NAMES = ["カイオーガ", "かいおーが", "Kyogre"];
 export const GROUDON_NAMES = ["グラードン", "ぐらーどん", "Groudon"];
 export const RAYQUAZA_NAMES = ["レックウザ", "Rayquaza"];
 export const JIRACHI_NAMES = ["ジラーチ", "じらーち", "Jirachi"]; // nda-jirachi-fixed-v1
+export const REGIELEKI_NAMES = ["レジエレキ", "れじえれき", "Regieleki"]; // nda-regieleki-fixed-v1
 export const DEOXYS_NAMES = ["デオキシス", "Deoxys"];
 
 
