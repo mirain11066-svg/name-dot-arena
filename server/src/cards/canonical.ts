@@ -68,6 +68,14 @@ export function canonicalNameFor(rawName) {
     return "オーガポン（かまどのめん）";
   if (name === "オーガポン（いしずえのめん）" || name === "いしずえのめんのオーガポン" || name === "おーがぽん（いしずえのめん）")
     return "オーガポン（いしずえのめん）";
+  // nda-all-20261219b
+  if (["フランキー将軍","ふらんきーしょうぐん"].includes(name)) return "フランキー将軍（フランキーしょうぐん）";
+  if (["フランキー","ふらんきー","フランキー（ONE PIECE）"].includes(name)) return "フランキー";
+  if (["エヴァ初号機","初号機","しょごうき","エヴァンゲリオン初号機"].includes(name)) return "エヴァンゲリオン初号機（しょごうき）";
+  if (["ダストダス","だすとだす"].includes(name)) return "ダストダス";
+  if (["ミルホッグ","みるほっぐ"].includes(name)) return "ミルホッグ";
+  if (["パズドラのヴァルキリー","ヴァルキリー（パズドラ）"].includes(name)) return "ヴァルキリー（パズル＆ドラゴンズ）";
+  if (["アロエ","あろえ","アロエ（ポケットモンスター）"].includes(name)) return "アロエ";
   if (name === "進化の秘法" || name === "しんかのひほう")
     return "進化の秘宝";
   if (name === "ムク" || name === "むく")

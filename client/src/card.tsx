@@ -271,6 +271,20 @@ export function StatusText({ text, className }: { text: string; className?: stri
 // A skill name with its ruby reading (SKILL_RUBY) shown in
 // small type above it, when the skill has one.
 export function SkillRubyName({ name }: { name: string }) {
+  // nda-ruby-all-v1 (player 2026-12-19): （）の中はそのまま
+  // 出さず、文字の上のルビ振りにする。今までの全部も対象。
+  const m = name.match(/^(.*?)（([^）]+)）(.*)$/);
+  if (m) {
+    return (
+      <>
+        <ruby>
+          {m[1]}
+          <rt style={{ fontSize: "0.52em", letterSpacing: "0.08em", fontWeight: 700 }}>{m[2]}</rt>
+        </ruby>
+        {m[3] ? <SkillRubyName name={m[3]} /> : null}
+      </>
+    );
+  }
   const ruby = skillRubyOf(name) ?? nameRubyOf(name);
   if (!ruby) return <>{name}</>;
   return (
@@ -2540,7 +2554,7 @@ function CardViewInner({
                   letterSpacing: "0.06em",
                 }}
               >
-                {fighter.epithet}
+                <SkillRubyName name={fighter.epithet} />
                 {/* The class name completes a short modifier-style
                     epithet (〜の, up to 3 characters). A complete
                     title (歩くブラックホール, 選ばれしもの etc.)
@@ -2582,7 +2596,7 @@ function CardViewInner({
                   filter: NAME_OUTLINE_FILTER,
                 }}
               >
-                {fighter.name}
+                <SkillRubyName name={fighter.name} />
               </span>
             </div>
           </div>
@@ -7839,7 +7853,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
           ネームドットアリーナ
         </p>
         <p className="mt-1.5 text-[11.5px] font-bold" style={{ color: rc }}>
-          {RARITY_LABEL[fighter.rarity]}　{fighter.name}
+          {RARITY_LABEL[fighter.rarity]}　<SkillRubyName name={fighter.name} />
         </p>
         <div className="mb-[6%] mt-auto flex flex-col items-center gap-1.5">
           <div className="rounded-lg bg-white p-1.5" style={{ lineHeight: 0 }}>
@@ -8170,7 +8184,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
                     filter: "drop-shadow(0 1px 0 #000) drop-shadow(1px 0 0 rgba(0,0,0,0.85)) drop-shadow(0 0 7px rgba(244,201,47,0.45))",
                   }}
                 >
-                  {fighter.name}
+                  <SkillRubyName name={fighter.name} />
                 </span>
               </div>
               {/* bottom: a slim effect strip hugging the lower
@@ -8259,7 +8273,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
               }}
               onClick={(e) => e.stopPropagation()}
             >
-              <p className="font-dot text-[18px]" style={{ color: "#8c1d18", textShadow: "0 1px 0 #fff" }}>{fighter.name}</p>
+              <p className="font-dot text-[18px]" style={{ color: "#8c1d18", textShadow: "0 1px 0 #fff" }}><SkillRubyName name={fighter.name} /></p>
               <div className="mx-auto mt-3 w-fit rounded-xl bg-white p-3" style={{ lineHeight: 0, border: "2px solid #b98d2f", boxShadow: "inset 0 0 0 2px #f6e7c2, 0 3px 8px rgba(80,55,0,.3)" }}>
                 <QRCode value={code} size={232} />
               </div>
@@ -8408,7 +8422,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
           }}
           onClick={(e) => e.stopPropagation()}
         >
-          <p className="font-dot text-[18px]" style={{ color: "#8c1d18", textShadow: "0 1px 0 #fff" }}>{fighter.name}</p>
+          <p className="font-dot text-[18px]" style={{ color: "#8c1d18", textShadow: "0 1px 0 #fff" }}><SkillRubyName name={fighter.name} /></p>
           <div className="mx-auto mt-3 w-fit rounded-xl bg-white p-3" style={{ lineHeight: 0, border: "2px solid #b98d2f", boxShadow: "inset 0 0 0 2px #f6e7c2, 0 3px 8px rgba(80,55,0,.3)" }}>
             <QRCode value={code} size={232} />
           </div>

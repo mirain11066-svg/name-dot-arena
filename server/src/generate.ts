@@ -6671,8 +6671,16 @@ function remapHpForBalance(card) {
     return { ...card, hp: 1040 }; // nda-regidrago-fixed-v1
   if (species === "dragapult")
     return { ...card, hp: 900 }; // nda-dragapult-fixed-v1
-  if (["ogerpon", "ogerponwellspring", "ogerponhearthflame", "ogerponcornerstone"].includes(species))
+  if (species === "ogerponcornerstone")
+    return { ...card, hp: 1020 }; // nda-all-20261219b exact
+  if (["ogerpon", "ogerponwellspring", "ogerponhearthflame"].includes(species))
     return { ...card, hp: 960 }; // nda-ogerpon-masks-v1
+  if (species === "franky") return { ...card, hp: 980 }; // nda-all-20261219b
+  if (species === "franky-shogun") return { ...card, hp: 1100 };
+  if (species === "eva01") return { ...card, hp: 2900 };
+  if (species === "garbodor") return { ...card, hp: 940 };
+  if (species === "watchog" || species === "aloe-pokemon") return { ...card, hp: 900 };
+  if (species === "padvalkyrie") return { ...card, hp: 980 };
   if (species === "hagoromo")
     return { ...card, hp: 1080 }; // nda-hagoromo-photo-v1
   if (species === "floette")

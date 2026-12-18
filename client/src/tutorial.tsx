@@ -20,7 +20,7 @@ type TutorialState = {
 };
 
 // 旧チュートリアルの記録 (nda-tutorial-v1) は使わない。
-const STORAGE_KEY = "nda-tutorial-v3";
+const STORAGE_KEY = "nda-tutorial-v4"; // nda-tutorial-existing-v1: 既存プレイヤーにも新チュートリアルを1回出す
 
 export function loadTutorialState(): TutorialState {
   try {

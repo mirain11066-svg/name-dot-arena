@@ -6337,6 +6337,18 @@ export function skillCooldownTurns(skillName: string): number {
 // keyed by his species, not by the skill name alone.)
 export function skillCooldownTurnsFor(skillName: string, species?: string): number {
   const krCt = species ? TABLE_EFFECTS[species] : null; if (krCt) return skillName === krCt.s1 ? krCt.s1Ct : skillName === krCt.s2 ? krCt.s2Ct : 0;
+  if (species === "ogerpon" && skillName === "パワーウィップ") return 2; // nda-all-20261219b
+  if (["ogerponwellspring","ogerponhearthflame","ogerponcornerstone"].includes(species ?? "")) return 0;
+  if (species === "franky" && skillName === "ラディカルビーム") return 1;
+  if (species === "franky") return 0;
+  if (species === "franky-shogun" && skillName.startsWith("フラン剣")) return 2;
+  if (species === "franky-shogun") return 0;
+  if (species === "eva01" && skillName.startsWith("捕食")) return 2;
+  if (species === "eva01") return 0;
+  if (species === "garbodor" && skillName === "ヘドロウェーブ") return 2;
+  if (species === "garbodor") return 0;
+  if (species === "padvalkyrie" && skillName === "セイクリッドレイ") return 2;
+  if (species === "padvalkyrie") return 0;
   if (species === "endo") {
     if (skillName === "ゴッドハンド") return 1;
     if (skillName === "マジンザハンド" || skillName === "マジン・ザ・ハンド") return 2;
@@ -6799,6 +6811,15 @@ if (species === "regieleki") return "遠"; // nda-regieleki-fixed-v1
 if ((species === "asuka-soryu" && skillName === "弐号機・獣化") || (species === "asuka-shikinami" && skillName === "パレットライフル")) return "遠"; // nda-asuka-two-v1
 if (species === "asuka-soryu" || species === "asuka-shikinami") return "近";
 if (species === "regidrago") return "遠"; // nda-regidrago-fixed-v1
+if (["ogerpon","ogerponwellspring","ogerponhearthflame","ogerponcornerstone"].includes(species)) return "近"; // nda-all-20261219b
+if (species === "franky" && skillName === "ラディカルビーム") return "遠";
+if (species === "franky" || species === "franky-shogun") return "近";
+if (species === "eva01") return "近";
+if (species === "garbodor") return "遠";
+if ((species === "watchog" || species === "aloe-pokemon") && skillName === "さいみんじゅつ") return "遠";
+if (species === "watchog" || species === "aloe-pokemon") return "近";
+if (species === "padvalkyrie" && skillName === "セイクリッドレイ") return "遠";
+if (species === "padvalkyrie") return "近";
 if (species === "dragapult" && skillName === "ドラゴンアロー") return "遠"; // nda-dragapult-fixed-v1
 if (species === "dragapult") return "近";
 if (species === "primalgroudon") return "近";
@@ -9584,7 +9605,18 @@ export function skillScopeMarkFor(skillName: string, species?: string): "単" | 
   if (species === "asuka-soryu" || species === "asuka-shikinami") return "単";
   if (species === "regidrago" && skillName === "ドラゴンエナジー") return "全"; // nda-regidrago-fixed-v1
   if (species === "regidrago") return "単";
-  if (species === "dragapult") return "単"; // nda-dragapult-fixed-v1
+  if (species === "ogerpon" && skillName === "パワーウィップ") return "全"; // nda-all-20261219b
+if (["ogerpon","ogerponwellspring","ogerponhearthflame","ogerponcornerstone"].includes(species)) return "単";
+if (species === "franky-shogun" && skillName.startsWith("フラン剣")) return "全";
+if (species === "franky" || species === "franky-shogun") return "単";
+if (species === "eva01" && skillName.startsWith("捕食")) return "全";
+if (species === "eva01") return "単";
+if (species === "garbodor" && skillName === "ヘドロウェーブ") return "全";
+if (species === "garbodor") return "単";
+if (species === "watchog" || species === "aloe-pokemon") return "単";
+if (species === "padvalkyrie" && skillName === "セイクリッドレイ") return "全";
+if (species === "padvalkyrie") return "単";
+if (species === "dragapult") return "単"; // nda-dragapult-fixed-v1
   if (species === "primalgroudon" && skillName === "だんがいのつるぎ") return "全";
   if (species === "primalgroudon") return "単";
   if (species === "groudon" && skillName === "かえんほうしゃ") return "全"; // nda-groudon-omega-v1
@@ -16340,58 +16372,51 @@ export function primalKyogreFighter(base: Fighter): Fighter {
 // 30%状態CT2。server ogerponFormCard と同仕様。
 // nda-ogerpon-masks-v1
 function ogerponFormFighter(base: Fighter, form: "midori" | "ido" | "kamado" | "ishizue"): Fighter {
+  // nda-all-20261219b exact player spec
   const spec = {
-    midori: {
-      name: "オーガポン", species: "ogerpon", sub: null as string | null,
-      s1Element: "leaf", s1Desc: "蔓の棍棒で敵1体を近距離から殴る。30%の確率で相手をすくみ状態にする。",
-      s2Name: "パワーウィップ", s2Power: 150, s2Element: "leaf",
-      s2Desc: "蔓をしならせて近距離の敵全体を薙ぎ払う。30%の確率で相手を拘束状態にする。使用後は2ターン休む。",
-    },
-    ido: {
-      name: "オーガポン（いどのめん）", species: "ogerponwellspring", sub: "water",
-      s1Element: "water", s1Desc: "水を纏った蔓の棍棒で敵1体を近距離から殴る。30%の確率で相手をずぶ濡れ状態にする。",
-      s2Name: "たきのぼり", s2Power: 140, s2Element: "water",
-      s2Desc: "滝を駆け上がる勢いで近距離の敵全体へ突っ込む。30%の確率で相手をすくみ状態にする。使用後は2ターン休む。",
-    },
-    kamado: {
-      name: "オーガポン（かまどのめん）", species: "ogerponhearthflame", sub: "flame",
-      s1Element: "flame", s1Desc: "炎を纏った蔓の棍棒で敵1体を近距離から殴る。30%の確率で相手をやけど状態にする。",
-      s2Name: "フレアドライブ", s2Power: 150, s2Element: "flame",
-      s2Desc: "炎を纏って近距離の敵全体へ突っ込む。30%の確率で相手をやけど状態にする。使用後は2ターン休む。",
-    },
-    ishizue: {
-      name: "オーガポン（いしずえのめん）", species: "ogerponcornerstone", sub: "earth",
-      s1Element: "earth", s1Desc: "岩を纏った蔓の棍棒で敵1体を近距離から殴る。30%の確率で相手をすくみ状態にする。",
-      s2Name: "いわなだれ", s2Power: 140, s2Element: "earth",
-      s2Desc: "岩を崩して遠距離から敵全体へ落とす。30%の確率で相手をすくみ状態にする。使用後は2ターン休む。",
-    },
+    midori: { name: "オーガポン（みどりのめん）", species: "ogerpon", sub: null as string | null, hp: 960, atk: 44, spd: 46,
+      abilityName: "まけんき", abilityDesc: "能力が低下した時、こうげきが2段階上昇する。",
+      s1Power: 270, s1Element: "leaf", s1Desc: "蔦のこんぼうで敵1体を近距離から殴る。30%の確率でクリティカルとなる。",
+      s2Name: "パワーウィップ", s2Power: 130, s2Element: "leaf",
+      s2Desc: "蔦を振り回し近距離の相手全員をなぎ払う。30%の確率で相手のすばやさが1段階低下する。使用後は2ターン休む。" },
+    ido: { name: "オーガポン（いどのめん）", species: "ogerponwellspring", sub: "water", hp: 960, atk: 44, spd: 46,
+      abilityName: "ちょすい", abilityDesc: "ウォータの攻撃を受けてもダメージを受けず、HPを10%回復する。",
+      s1Power: 270, s1Element: "water", s1Desc: "水の力を宿した蔦のこんぼうで敵1体を近距離から殴る。30%の確率でクリティカルとなる。",
+      s2Name: "ウッドホーン", s2Power: 240, s2Element: "leaf",
+      s2Desc: "角で敵1体を近距離から突き刺し養分を吸う。与えたダメージの20%分HPを回復する。" },
+    kamado: { name: "オーガポン（かまどのめん）", species: "ogerponhearthflame", sub: "flame", hp: 960, atk: 48, spd: 46,
+      abilityName: "かたやぶり", abilityDesc: "相手のアビリティによるダメージ軽減や無効を無視して攻撃する。",
+      s1Power: 280, s1Element: "flame", s1Desc: "炎の力を宿した蔦のこんぼうで敵1体を近距離から殴る。30%の確率でクリティカルとなる。",
+      s2Name: "じゃれつく", s2Power: 240, s2Element: "lovely",
+      s2Desc: "敵1体に近距離でじゃれついて攻撃する。30%の確率で相手のこうげきが1段階低下する。" },
+    ishizue: { name: "オーガポン（いしずえのめん）", species: "ogerponcornerstone", sub: "earth", hp: 1020, atk: 44, spd: 42,
+      abilityName: "がんじょう", abilityDesc: "HPが満タンの時、倒れるダメージを受けてもHP1で耐える。1試合に1回。",
+      s1Power: 270, s1Element: "earth", s1Desc: "岩の力を宿した蔦のこんぼうで敵1体を近距離から殴る。30%の確率でクリティカルとなる。",
+      s2Name: "でんこうせっか", s2Power: 220, s2Element: "normal",
+      s2Desc: "目にも止まらぬ速さで敵1体へ近距離から突進する。30%の確率ですくみを付与する。" },
   }[form];
-  return {
-    ...base,
-    name: spec.name,
-    epithet: "かめんポケモン",
-    elementId: "leaf",
-    subElementId: spec.sub,
-    hp: 960,
-    atk: 45,
-    spd: 44,
-    skill1Name: "ツタこんぼう",
-    skill1Power: 270,
-    skill1Desc: spec.s1Desc,
-    skill1Element: spec.s1Element,
-    skill2Name: spec.s2Name,
-    skill2Power: spec.s2Power,
-    skill2Desc: spec.s2Desc,
-    skill2Element: spec.s2Element,
-    abilityName: "まけんき",
-    abilityDesc: "相手の効果で能力が下がった時、こうげきが2段階上がる。",
-    appearance: { ...base.appearance, species: spec.species, form: "humanoid" },
-  };
+  return { ...base, name: spec.name, epithet: "かめんポケモン", elementId: "leaf", subElementId: spec.sub,
+    hp: spec.hp, atk: spec.atk, spd: spec.spd,
+    skill1Name: "ツタこんぼう", skill1Power: spec.s1Power, skill1Desc: spec.s1Desc, skill1Element: spec.s1Element,
+    skill2Name: spec.s2Name, skill2Power: spec.s2Power, skill2Desc: spec.s2Desc, skill2Element: spec.s2Element,
+    abilityName: spec.abilityName, abilityDesc: spec.abilityDesc,
+    appearance: { ...base.appearance, species: spec.species, form: "humanoid" } };
 }
 export function ogerponMidoriFighter(base: Fighter): Fighter { return ogerponFormFighter(base, "midori"); }
 export function ogerponIdoFighter(base: Fighter): Fighter { return ogerponFormFighter(base, "ido"); }
 export function ogerponKamadoFighter(base: Fighter): Fighter { return ogerponFormFighter(base, "kamado"); }
 export function ogerponIshizueFighter(base: Fighter): Fighter { return ogerponFormFighter(base, "ishizue"); }
+// フランキー将軍 form (nda-all-20261219b exact spec)
+export function frankyShogunFighter(base: Fighter): Fighter {
+  return { ...base, name: "フランキー将軍（フランキーしょうぐん）", epithet: "男の夢",
+    elementId: "metal", subElementId: "brave", rarity: "legend", hp: 1100, atk: 48, spd: 28,
+    skill1Name: "将軍おもみ（ジェネラルおもみ）", skill1Power: 280, skill1Element: "metal",
+    skill1Desc: "巨大ロボの重さで敵1体を近距離から押し潰す。30%の確率で拘束を付与する。",
+    skill2Name: "フラン剣（フランケン）", skill2Power: 150, skill2Element: "metal",
+    skill2Desc: "背中の巨大な刀を振り回し、近距離の相手全員を切り裂く。30%の確率で相手のこうげきが1段階低下する。使用後は2ターン休む。",
+    abilityName: "ワポメタル", abilityDesc: "自身の被ダメが20%ダウンする。",
+    appearance: { ...base.appearance, species: "franky-shogun", form: "beast" } };
+}
 
 // メガガブリアス (battle-only mega): ドラゴン /
 // グラウンド. すなのちから lifts his ドラゴン・

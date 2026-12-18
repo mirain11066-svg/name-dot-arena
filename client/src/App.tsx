@@ -139,7 +139,7 @@ import uiModePill from "./assets/ui-mode-pill.webp";
 import uiSortieButton from "./assets/ui-sortie-button.webp";
 import uiDeckprepInterior from "./assets/ui-deckprep-interior.webp";
 import uiSortieButtonOpaque from "./assets/ui-sortie-button-opaque.webp";
-import { CardTile, CardView, RarityBadge, RarityBadgeImg, StatusText } from "./card";
+import { CardTile, CardView, RarityBadge, RarityBadgeImg, SkillRubyName, StatusText } from "./card";
 import { AVATARS, avatarById } from "./avatars";
 import { BattleView } from "./battle";
 import { MyProfileModal, TitleBadge } from "./player-level";
@@ -664,7 +664,7 @@ function SummonCardDetail({ card, meta }: { card: Card; meta?: string }) {
   if (card.classId === "item") {
     return (
       <div className="detail-panel detail-panel--dqw text-left" aria-label={`${card.name}の詳細`}>
-        <div className="dqw-nameplate"><p className="dqw-name">{card.name}</p></div>
+        <div className="dqw-nameplate"><p className="dqw-name"><SkillRubyName name={card.name} /></p></div>
         <p className="dqw-band">効果</p>
         <p className="dqw-ability-name">{itemEffectFor(card.name).label}</p>
         <p className="dqw-desc">{itemEffectFor(card.name).desc}</p>
@@ -683,7 +683,7 @@ function SummonCardDetail({ card, meta }: { card: Card; meta?: string }) {
   return (
     <div className="detail-panel detail-panel--dqw text-left" aria-label={`${card.name}の詳細`}>
       <div className="dqw-nameplate">
-        <p className="dqw-name">{card.name}</p>
+        <p className="dqw-name"><SkillRubyName name={card.name} /></p>
         <span className="dqw-rarity" aria-hidden="true">
           <RarityBadgeImg rarity={card.rarity} size={54} />
           <span className="detail-stars">{RARITY_STARS[card.rarity] ?? ""}</span>
@@ -6314,10 +6314,9 @@ export function App() {
     if (!playerName || !playerAvatar) return;
     tutorialCheckedRef.current = true;
     if (loadTutorialState().welcomed) return;
-    if (cards.length > 0) {
-      markTutorialWelcomed();
-      return;
-    }
+    // nda-tutorial-existing-v1: カード所持済みの既存
+    // プレイヤーにも新チュートリアル案内を1回出す
+    // (旧: 所持で自動スキップして二度と出なかった)。
     // nda-perf-guide-v1: スマホ初回はチュートリアル前に
     // パフォーマンス設定（FPS3段階）を選んでもらう。
     if (shouldShowPerfGuide()) setPerfGuide(true);
