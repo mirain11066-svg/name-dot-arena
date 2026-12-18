@@ -1097,3 +1097,28 @@ export function mireyu2026Card(name: string): GeneratedCard {
     scene: { bgTop: "#a8d8f2", bgBottom: "#e8f2ff", pattern: "motes", effect: "motes", effectColor: "#ffffff" },
   });
 }
+
+// チャモロ【SR】ゲント族の大僧侶、ホーリー・ウィンド、
+// HP900・こうげき34・すばやさ34 (player spec
+// 2026-12-18)。癒しの力: ターン終了時HPが最も低い
+// 味方を最大HP5%回復 (battle.tsx 玩具修理者と同枠)。
+// ベホマ250単体回復ホーリー・回復量=威力・状態異常
+// 1つ解除CT1、バギマ120遠全ウィンド30%すばやさ-1
+// CT1。
+export const CHAMORO_NAMES = ["チャモロ", "ちゃもろ", "Chamoro"];
+export function chamoroCard(name: string): GeneratedCard {
+  return fixed20261218("チャモロ", {
+    epithet: "ゲント族の大僧侶", classId: "monster",
+    elementId: "light", subElementId: "wind",
+    hp: 900, atk: 34, def: 32, spd: 34,
+    form: "humanoid", species: "chamoro",
+    skin: "#ffe0d0", hair: "#e86a9a", primary: "#f4c92f",
+    secondary: "#e85a8a", accent: "#7ac8e8",
+    s1: ["ベホマ", 250, "light"],
+    d1: "味方1体のHPを250回復する。状態異常も1つ解除する。使った後は1ターン使えない。",
+    s2: ["バギマ", 120, "wind"],
+    d2: "竜巻で遠距離から相手全員を攻撃する。命中した相手のすばやさを30%の確率で1段階低下させる。使った後は1ターン使えない。",
+    ab: ["癒しの力（いやしのちから）", "ターン終了時、HPが最も低い味方を最大HPの5%回復する。"],
+    scene: { bgTop: "#1a2a5a", bgBottom: "#0d1430", pattern: "rays", effect: "motes", effectColor: "#ffe98a" },
+  });
+}

@@ -6452,6 +6452,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "dhoulmagus" && skillName === "まばゆい光（まばゆいひかり）") return 2;
   if (species === "dhoulmagus-bird" && skillName === "闇のブレス（やみのブレス）") return 2;
   if (species === "leopardo" && skillName === "翼刃の豪雨（よくじんのごうう）") return 2;
+  if (species === "chamoro") return 1;
   if (species === "hassan2026" && skillName === "せいけんづき") return 1;
   if (species === "mireyu2026" && skillName === "ベホイミ") return 1;
   if (species === "mireyu2026" && skillName === "スクルト") return 2;
@@ -6584,6 +6585,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "dhoulmagus-bird" && skillName === "闇のブレス（やみのブレス）") return "遠";
   if (species === "leopardo" && skillName === "つうこん") return "近";
   if (species === "leopardo" && skillName === "翼刃の豪雨（よくじんのごうう）") return "遠";
+  if (species === "chamoro" && skillName === "バギマ") return "遠";
   if (species === "hassan2026") return "近";
   if (species === "mireyu2026") return "遠";
   if (species === "biscuit2026" || species === "biscuit-true") return "近";
@@ -9355,6 +9357,8 @@ export function skillScopeMarkFor(skillName: string, species?: string): "単" | 
   if (species === "mireyu2026" && skillName === "スクルト") return "全";
   if (species === "hassan2026" || species === "mireyu2026") return "単";
   if (species === "leopardo") return "単";
+  if (species === "chamoro" && skillName === "バギマ") return "全";
+  if (species === "chamoro") return "単";
   if (species === "lucci" || species === "lucci-awakened" || species === "dhoulmagus" || species === "dhoulmagus-bird") return "単";
   if (species === "jahagaros" || species === "retis") return "単";
   if (species === "feitan" || species === "feitan-rising" || species === "knov") return "単";
