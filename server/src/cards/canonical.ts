@@ -76,6 +76,17 @@ export function canonicalNameFor(rawName) {
   if (["ミルホッグ","みるほっぐ"].includes(name)) return "ミルホッグ";
   if (["パズドラのヴァルキリー","ヴァルキリー（パズドラ）"].includes(name)) return "ヴァルキリー（パズル＆ドラゴンズ）";
   if (["アロエ","あろえ","アロエ（ポケットモンスター）"].includes(name)) return "アロエ";
+  // nda-usapyon-reflect-v1: USAピョン3形態は旧定義・
+  // 別名登録・AI判定より先に正規名へ寄せる。裸の
+  // 「ベイダー」「エンペラー」は別キャラの可能性があるため対象外。
+  if (["USAピョン", "USAピョン（妖怪ウォッチ）", "妖怪ウォッチのUSAピョン", "うさぴょん", "Usapyon"].includes(name))
+    return "USAピョン";
+  if (["USAピョン（ベイダーモード）", "ベイダーモードのUSAピョン", "うさぴょん（べいだーもーど）"].includes(name))
+    return "USAピョン（ベイダーモード）";
+  if (["USAピョン（エンペラーモード）", "エンペラーモードのUSAピョン", "うさぴょん（えんぺらーもーど）"].includes(name))
+    return "USAピョン（エンペラーモード）";
+  if (name === "エンペラーチップ")
+    return "エンペラーチップ";
   if (name === "進化の秘法" || name === "しんかのひほう")
     return "進化の秘宝";
   if (name === "ムク" || name === "むく")

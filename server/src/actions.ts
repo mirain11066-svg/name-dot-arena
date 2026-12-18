@@ -1797,6 +1797,13 @@ if (["ogerpon","ogerponwellspring","ogerponhearthflame","ogerponcornerstone","fr
 if (species === "franky-shogun") return "legend"; // UR
 if (species === "eva01") return "splr"; // LR
 if (["garbodor","watchog","aloe-pokemon"].includes(species)) return "sr"; // SR
+// nda-usapyon-reflect-v1: 指定レアリティを強さ再判定で変えない。
+if (species === "usapyon2026") return "sr"; // SR
+if (species === "usapyon-vader") return "ultra"; // SSR
+if (species === "usapyon-emperor") return "legend"; // UR
+if (species === "kurapika2026") return "ultra"; // SSR
+if (species === "kurapika-emperor") return "legend"; // UR
+if (species === "uvogin2026") return "ultra"; // SSR
 if (species === "primalgroudon" || species === "primalkyogre" || species === "megarayquaza") return "legend"; // UR (player spec 2026-12-19)
   if (species === "achilles2026" || species === "druddigon2026" || species === "stunfisk2026") return "sr"; // SR (2026-12-18 audit)
   if (species === "golurk2026" || species === "conkeldurr2026") return "ultra"; // SSR (2026-12-18 audit)
