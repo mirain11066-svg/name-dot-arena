@@ -457,6 +457,17 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
   async ensureFixedCards() {
     const s = db();
     const registered: string[] = [];
+    // 進化の秘宝 (2026-12-18): 旧アイテム名を新名へ。
+    if (
+      s.cards.some((c) => c.name === "進化の秘法") &&
+      !s.cards.some((c) => c.name === "進化の秘宝")
+    ) {
+      for (const c of s.cards)
+        if (c.name === "進化の秘法") {
+          c.name = "進化の秘宝";
+          registered.push(c.name);
+        }
+    }
     for (const card of s.cards) {
       const gen = generateFromName(card.name);
       if (!gen.appearance.species) continue;

@@ -12658,3 +12658,10 @@ select[aria-label="ページを選ぶ"] {
   .gacha-dragon-gate--ur { animation-duration: 3.4s !important; animation-delay: 1.5s !important; }
   .gacha-dragon-gate--lr { animation-duration: 4.6s !important; animation-delay: 1.35s !important; }
 }
+
+/* アイテム使用チャンス: ボタンが光る (2026-12-18) */
+@keyframes nda-item-chance-pulse {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(255,226,122,0.9), 0 0 14px 4px rgba(255,201,47,0.75); filter: brightness(1); }
+  50% { box-shadow: 0 0 0 3px rgba(255,246,190,1), 0 0 26px 10px rgba(255,201,47,0.95); filter: brightness(1.18); }
+}
+.nda-item-chance { animation: nda-item-chance-pulse 0.9s ease-in-out infinite; }

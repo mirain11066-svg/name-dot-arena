@@ -62,7 +62,9 @@ import maomao2026Art from "../assets/maomao2026-art.webp";
 import jinshi2026Art from "../assets/jinshi2026-art.webp";
 import helectrode2026Art from "../assets/helectrode-art.webp";
 import pisaro2026Art from "../assets/pisaro2026-art.webp";
-import despisaro2026Art from "../assets/despisaro2026-art.webp";
+import despisaro2026Art from "../assets/despisaro2026b-art.webp";
+import evilpriest2026Art from "../assets/evilpriest2026-art.webp";
+import ultimateevilpriest2026Art from "../assets/ultimateevilpriest2026-art.webp";
 import famsulArt from "../assets/famsul-art.webp";
 import katojun2026Art from "../assets/katojun2026-art.webp";
 import garumazzo2026Art from "../assets/garumazzo2026-art.webp";
@@ -189,6 +191,9 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   helectrode: { src: helectrode2026Art, objectPosition: "50% 50%" },
   pisaro2026: { src: pisaro2026Art, objectPosition: "50% 50%" },
   despisaro2026: { src: despisaro2026Art, objectPosition: "50% 50%" },
+  evilpriest2026: { src: evilpriest2026Art, objectPosition: "50% 50%" },
+  evilpriest: { src: evilpriest2026Art, objectPosition: "50% 50%" },
+  ultimateevilpriest2026: { src: ultimateevilpriest2026Art, objectPosition: "50% 50%" },
   famsul: { src: famsulArt, objectPosition: "50% 50%" },
   katojun2026: { src: katojun2026Art, objectPosition: "50% 50%" },
   garumazzo2026: { src: garumazzo2026Art, objectPosition: "50% 50%" },

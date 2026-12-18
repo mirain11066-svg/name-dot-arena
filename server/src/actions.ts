@@ -1747,6 +1747,8 @@ if (species === "ryza2026") return "sr"; // SR (player spec 2026-12-18)
 if (species === "android162026") return "ultra"; // SSR (player spec 2026-12-18)
 if (species === "cellmax2026") return "splr"; // LR (player spec 2026-12-18)
 if (species === "torneko2026" || species === "ryanhoimin2026") return "sr"; // SR (player spec 2026-12-18)
+  if (species === "evilpriest2026") return "ultra"; // SSR (player spec 2026-12-18)
+  if (species === "ultimateevilpriest2026") return "legend"; // UR (player spec 2026-12-18)
 if (species === "heatran") return "ultra"; // SSR (player spec 2026-12-18)
 if (species === "megaheatran") return "legend"; // UR暫定 (player spec 2026-12-18)
   if (species === "achilles2026" || species === "druddigon2026" || species === "stunfisk2026") return "sr"; // SR (2026-12-18 audit)
@@ -4341,6 +4343,23 @@ export const Actions = {
       const db = ctx.db<typeof schema>();
       const owned = await db.select().from(schema.cards);
       const registered: string[] = [];
+      // 進化の秘宝 (2026-12-18): 所持済みの旧アイテム
+      // 「進化の秘法」を新名へ移す (新名所持時は旧名の
+      // ままでも効果は当たる)。
+      if (
+        owned.some((r) => r.name === "進化の秘法") &&
+        !owned.some((r) => r.name === "進化の秘宝")
+      ) {
+        for (const row of owned) {
+          if (row.name !== "進化の秘法") continue;
+          await db
+            .update(schema.cards)
+            .set({ name: "進化の秘宝" })
+            .where(eq(schema.cards.id, row.id));
+          row.name = "進化の秘宝";
+          registered.push(row.name);
+        }
+      }
       for (let row of owned) {
         // Batch-5 Pokémon-human cards first mirror their bundled
         // dedicated illustration into storage, so the re-sync

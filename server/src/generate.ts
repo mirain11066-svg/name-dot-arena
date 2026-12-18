@@ -6775,6 +6775,8 @@ function remapHpForBalance(card) {
   if (species === "jinshi2026") return { ...card, hp: 900 };
   if (species === "pisaro2026") return { ...card, hp: 1000 };
   if (species === "despisaro2026") return { ...card, hp: 1000 };
+  if (species === "evilpriest2026") return { ...card, hp: 1000 };
+  if (species === "ultimateevilpriest2026") return { ...card, hp: 1000 };
   if (species === "famsul") return { ...card, hp: 900 };
   if (species === "katojun2026") return { ...card, hp: 960 };
   if (species === "garumazzo2026") return { ...card, hp: 1020 };

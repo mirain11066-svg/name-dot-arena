@@ -6468,6 +6468,10 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "pisaro2026") return 2;
   if (species === "despisaro2026" && skillName === "魔族の爪（まぞくのつめ）") return 1;
   if (species === "despisaro2026" && skillName === "かがやくいき") return 3;
+  if (species === "evilpriest2026" && skillName === "ドルマドン") return 1;
+  if (species === "evilpriest2026" && skillName === "イオグランデ") return 2;
+  if (species === "ultimateevilpriest2026" && skillName === "連続ドルマドン（れんぞくドルマドン）") return 1;
+  if (species === "ultimateevilpriest2026" && skillName === "マダンテ") return 3;
   if (species === "famsul" && skillName === "ピューキーキス") return 2;
   if (species === "katojun2026" && skillName === "とてつもない大声（とてつもないおおごえ）") return 2;
   if (species === "garumazzo2026" && skillName === "イオナズン") return 2;
@@ -6752,6 +6756,7 @@ if (species === "heatran" || species === "megaheatran") return "遠";
   if (species === "jinshi2026") return "遠";
   if (species === "despisaro2026" && skillName === "魔族の爪（まぞくのつめ）") return "近";
   if (species === "despisaro2026") return "遠";
+  if (species === "evilpriest2026" || species === "ultimateevilpriest2026") return "遠";
   if (species === "famsul" && skillName === "ピューキーキス") return "近";
   if (species === "famsul") return "遠";
   if (species === "hachiware2026") return "近";
@@ -9539,6 +9544,10 @@ export function skillScopeMarkFor(skillName: string, species?: string): "単" | 
   if (species === "pisaro2026") return "全";
   if (species === "despisaro2026" && skillName === "かがやくいき") return "全";
   if (species === "despisaro2026") return "単";
+  if (species === "evilpriest2026" && skillName === "イオグランデ") return "全";
+  if (species === "evilpriest2026") return "単";
+  if (species === "ultimateevilpriest2026" && skillName === "マダンテ") return "全";
+  if (species === "ultimateevilpriest2026") return "単";
   if (species === "famsul") return "単";
   if (species === "katojun2026" && skillName === "とてつもない大声（とてつもないおおごえ）") return "全";
   if (species === "katojun2026") return "単";
@@ -10959,9 +10968,9 @@ export function dhoulmagusBirdForm(f: Fighter): Fighter {
 }
 
 // デスピサロ (player spec 2026-12-18): アイテム
-// 進化の秘法でピサロから進化、HPは変身前の残りを
+// 進化の秘宝でピサロから進化、HPは変身前の残りを
 // 引き継ぎ。進化した魔族の王、ダークネス・ドラゴン、
-// こうげき48・すばやさ38。進化の秘法: ターン終了時
+// こうげき48・すばやさ38。進化の秘宝: ターン終了時
 // 最大HP5%回復・HP50%以下与ダメ20%アップ
 // (battle.tsx)。魔族の爪280近単・能力上昇解除CT1、
 // かがやくいき150遠全アイス30%凍結CT3。
@@ -10984,9 +10993,44 @@ export function despisaroForm(f: Fighter): Fighter {
     skill2Power: 150,
     skill2Desc: "輝く息で遠距離から相手全員を攻撃する。命中した相手に30%の確率で凍結を付与する。使った後は3ターン使えない。",
     skill2Element: "ice",
-    abilityName: "進化の秘法（しんかのひほう）",
+    abilityName: "進化の秘宝（しんかのひほう）",
     abilityDesc: "ターン終了時、最大HPの5%回復する。HPが50%以下の間、与えるダメージが20%アップする。",
     appearance: { ...f.appearance, species: "despisaro2026" },
+  };
+}
+
+// 究極エビルプリースト (player spec 2026-12-18):
+// アイテム進化の秘宝でエビルプリーストから進化、
+// HPは変身前の残りを引き継ぎ。【UR】邪教司祭、
+// ダークネス・ドラゴン、こうげき49・すばやさ42。
+// 進化の秘宝: ターン終了時最大HP5%回復・HP50%以下
+// 与ダメ20%アップ (battle.tsx)。連続ドルマドン
+// 280遠単ダークネス30%呪いCT1、マダンテ150遠全
+// ホーリー30%恐怖CT3。
+export function ultimateEvilPriestForm(f: Fighter): Fighter {
+  return {
+    ...f,
+    artUrl: null,
+    name: "究極エビルプリースト",
+    epithet: "邪教司祭",
+    rarity: "legend",
+    classId: "monster",
+    elementId: "dark",
+    subElementId: "dragon",
+    hp: f.hp,
+    atk: 49,
+    spd: 42,
+    skill1Name: "連続ドルマドン（れんぞくドルマドン）",
+    skill1Power: 280,
+    skill1Desc: "闇の魔力を連続で放ち、遠距離から相手1体を攻撃する。命中した相手に30%の確率で呪いを付与する。使った後は1ターン使えない。",
+    skill1Element: "dark",
+    skill2Name: "マダンテ",
+    skill2Power: 150,
+    skill2Desc: "魔力の全てを爆発させ、遠距離から相手全体を攻撃する。命中した相手に30%の確率で恐怖を付与する。使った後は3ターン使えない。",
+    skill2Element: "light",
+    abilityName: "進化の秘宝（しんかのひほう）",
+    abilityDesc: "ターン終了時、最大HPの5%回復する。HPが50%以下の間、与えるダメージが20%アップする。",
+    appearance: { ...f.appearance, species: "ultimateevilpriest2026" },
   };
 }
 
@@ -12754,15 +12798,17 @@ export const DNA_SPLICERS: ItemEffectDef = {
   cpuEpithet: "合体の鍵",
 };
 
-// 進化の秘法 (player spec 2026-12-18): ピサロに使うと
-// デスピサロに進化する固定アイテム。HPは変身前の
-// 残りを引き継ぐ (battle.tsx applyItemEffect)。
+// 進化の秘宝 (player spec 2026-12-18): ピサロに使うと
+// デスピサロ、エビルプリーストに使うと究極エビル
+// プリーストに進化する固定アイテム。旧表記
+// 「進化の秘法」も当たる。HPは変身前の残りを引き継ぐ
+// (battle.tsx applyItemEffect)。
 export const SHINKA_NO_HIHOU: ItemEffectDef = {
   kind: "shinkaNoHihou",
   label: "進化",
-  desc: "ピサロに使うと、デスピサロに進化する。HPは変身前の残りを引き継ぐ。",
-  cpuName: "進化の秘法",
-  cpuEpithet: "魔族の王の秘法",
+  desc: "ピサロに使うとデスピサロ、エビルプリーストに使うと究極エビルプリーストに進化する。HPは変身前の残りを引き継ぐ。",
+  cpuName: "進化の秘宝",
+  cpuEpithet: "進化を促す秘宝",
 };
 
 // Pokémon that can still evolve (mega evolution does not
@@ -12884,7 +12930,7 @@ export function itemEffectFor(cardName: string): ItemEffectDef {
   if (cardName.includes("ダイキノコ")) return DAI_KINOKO;
   if (cardName.includes("レジェンドプレート")) return LEGEND_PLATE;
   if (cardName.includes("いでんしのくさび")) return DNA_SPLICERS;
-  if (cardName.includes("進化の秘法")) return SHINKA_NO_HIHOU;
+  if (cardName.includes("進化の秘宝") || cardName.includes("進化の秘法")) return SHINKA_NO_HIHOU;
   if (cardName.includes("しんかのきせき")) return EVIOLITE;
   if (cardName.includes("きあいのタスキ")) return FOCUS_SASH;
   let h = 2166136261 >>> 0;
