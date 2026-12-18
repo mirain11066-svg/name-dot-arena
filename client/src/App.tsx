@@ -2481,6 +2481,12 @@ function CardFilterBar({
           onChange={(e) => onChange({ ...value, query: e.target.value })}
           placeholder="名前・二つ名・技・アビリティで検索"
           aria-label="カードを検索"
+          data-nda-polish="search-input-hints-v1"
+          autoComplete="off"
+          autoCapitalize="off"
+          autoCorrect="off"
+          spellCheck={false}
+          enterKeyHint="search"
           className="min-h-[42px] min-w-0 flex-1 rounded-xl px-3 text-[14px] font-bold text-[#3a2c08] placeholder:text-[#9a7b3a]"
           style={{ background: "radial-gradient(rgba(185,141,47,0.12) 1.5px, transparent 1.7px) 0 0 / 12px 12px, linear-gradient(#fffdf2,#fff6dd)", border: "2px solid #b98d2f", boxShadow: "inset 0 2px 6px rgba(138,106,36,0.22), 0 2px 0 rgba(110,79,8,.45)", caretColor: "#b96f06" }}
         />
@@ -5064,6 +5070,12 @@ function ShopView({ cards }: { cards: Card[] }) {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="カード名で検索"
+          aria-label="カード名で検索"
+          autoComplete="off"
+          autoCapitalize="off"
+          autoCorrect="off"
+          spellCheck={false}
+          enterKeyHint="search"
           className="font-dot w-full rounded-[10px] px-3 py-2 text-[14px] font-bold text-[#3a2c08] placeholder:text-[#9a7b3a]"
           style={{ background: "radial-gradient(rgba(185,141,47,0.12) 1.5px, transparent 1.7px) 0 0 / 12px 12px, linear-gradient(#fffdf2,#fff6dd)", border: "2px solid #b98d2f", boxShadow: "inset 0 2px 6px rgba(138,106,36,0.22)", caretColor: "#b96f06" }}
         />
