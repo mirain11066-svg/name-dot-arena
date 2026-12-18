@@ -197,6 +197,7 @@ usapyonVaderFighter,
 usapyonEmperorFighter,
 kurapikaEmperorFighter, // nda-all-20261219c
 kurapikaEmperorFighter, gonSanFighter, mimikyuBustedFighter, chaosFighter, yunalesca2Fighter, yunalescaFinalFighter, // nda-ff20261219-v1
+kurapikaEmperorFighter, gonSanFighter, mimikyuBustedFighter, chaosVincentFighter, ffxyunalescaSecondFighter, ffxyunalescaFinalFighter, // nda-all-20261219e / nda-ff-20261219
 megaGarchompFighter,
 megaGarchompZFighter,
 megaLucarioFighter,
@@ -1664,6 +1665,7 @@ function CardViewInner({
   const isMimikyu = ["mimikyu", "mimikyu-busted"].includes((baseFighter.appearance as Appearance).species);
   const isVincent = ["vincent2026", "chaos2026"].includes((baseFighter.appearance as Appearance).species); // nda-ff20261219-v1
   const isYunalesca = ["ffxyunalesca", "ffxyunalesca2", "ffxyunalescafinal"].includes((baseFighter.appearance as Appearance).species); // nda-ff20261219-v1
+  const isVincentFF = ["ffvincent", "chaos-vincent"].includes((baseFighter.appearance as Appearance).species); // nda-ff-20261219
   const isGarchomp = (baseFighter.appearance as Appearance).species === "garchomp";
   const isLucario = (baseFighter.appearance as Appearance).species === "lucario";
   const isAbomasnow = (baseFighter.appearance as Appearance).species === "abomasnow";
@@ -1826,6 +1828,8 @@ function CardViewInner({
                                         ? kurapikaEmperorFighter(baseFighter) // nda-all-20261219c
                                       : megaPreview === "gons" && isGon
                                         ? gonSanFighter(baseFighter) // nda-all-20261219e
+                                      : megaPreview === "chaos" && isVincentFF
+                                        ? chaosVincentFighter(baseFighter) // nda-ff-20261219
                                       : megaPreview === "chaos" && isVincent
                                         ? chaosFighter(baseFighter) // nda-ff20261219-v1
                                       : megaPreview === "yuna2" && isYunalesca
@@ -6058,7 +6062,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
           ))}
         </div>
       )}
-      {!compact && !still && (isUsapyon || isKurapika || isGon || isMimikyu || isVincent || isYunalesca) && (
+      {!compact && !still && (isUsapyon || isKurapika || isGon || isMimikyu || isVincent || isVincentFF || isYunalesca) && (
         <div
           className="absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
@@ -6071,6 +6075,11 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
           ] as const) : isMimikyu ? ([
             ["mimb", "ばれたすがた", "ばれたすがた", "linear-gradient(180deg, rgba(120,90,40,0.95), rgba(50,36,10,0.95))"],
           ] as const) : isVincent ? ([
+            ["chaos", "カオス", "カオス", "linear-gradient(180deg, rgba(160,30,40,0.95), rgba(60,8,16,0.95))"],
+          ] as const) : isYunalesca ? ([
+            ["yuna2", "第二形態", "第二形態", "linear-gradient(180deg, rgba(90,60,140,0.95), rgba(36,20,70,0.95))"],
+            ["yunaf", "最終形態", "最終形態", "linear-gradient(180deg, rgba(190,140,30,0.95), rgba(90,50,8,0.95))"],
+          ] as const) : (isVincent || isVincentFF) ? ([
             ["chaos", "カオス", "カオス", "linear-gradient(180deg, rgba(160,30,40,0.95), rgba(60,8,16,0.95))"],
           ] as const) : isYunalesca ? ([
             ["yuna2", "第二形態", "第二形態", "linear-gradient(180deg, rgba(90,60,140,0.95), rgba(36,20,70,0.95))"],
