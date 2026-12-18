@@ -1774,6 +1774,7 @@ if (species === "torneko2026" || species === "ryanhoimin2026") return "sr"; // S
   if (species === "ultimateevilpriest2026") return "legend"; // UR (player spec 2026-12-18)
 if (species === "groudon" || species === "kyogre") return "ultra"; // SSR (nda-groudon-omega-v1 / nda-kyogre-alpha-v1)
 if (species === "malamar") return "sr"; // SR (nda-malamar-photo-v1)
+if (species === "metagross") return "ultra"; // SSR (nda-metagross-photo-v1)
 if (species === "darkdialga") return "splr"; // LR (player spec 2026-12-19)
 if (species === "heatran") return "ultra"; // SSR (player spec 2026-12-18)
 if (species === "megaheatran") return "legend"; // UR暫定 (player spec 2026-12-18)
@@ -2382,7 +2383,7 @@ async function upgradeToFixed(ctx: Ctx, row: CardRow): Promise<CardRow> {
   const groudonOldArt =
     gen.appearance.species === "groudon" && !!row.artBlobKey; // nda-groudon-omega-v1
   const kyogreMalamarOldArt =
-    (gen.appearance.species === "kyogre" || gen.appearance.species === "malamar") && !!row.artBlobKey; // nda-kyogre-alpha-v1
+    (gen.appearance.species === "kyogre" || gen.appearance.species === "malamar" || gen.appearance.species === "metagross") && !!row.artBlobKey; // nda-kyogre-alpha-v1
   const stale =
     ceruledgeOldArt || satoshiOldArt || groudonOldArt || kyogreMalamarOldArt ||
     row.name !== gen.name ||

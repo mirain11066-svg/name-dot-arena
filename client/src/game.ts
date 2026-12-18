@@ -6432,6 +6432,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "primalkyogre" && skillName === "こんげんのはどう") return 1;
   if (species === "primalkyogre" && skillName === "しおふき") return 3;
   if (species === "kyogre" && skillName === "れいとうビーム") return 2; // nda-kyogre-alpha-v1
+  if (species === "metagross" && skillName === "ラスターカノン") return 2; // nda-metagross-photo-v1
   if (species === "darkdialga" && skillName === "ときのほうこう") return 2; // 闇のディアルガ CT2
   if (species === "megarayquaza" && skillName === "ガリョウテンセイ") return 3;
   // 固定カード追加 (player specs 2026-12-18): CT。
@@ -6787,6 +6788,8 @@ if (species === "groudon") return "近";
 if (species === "primalkyogre") return "遠";
 if (species === "kyogre") return "遠"; // nda-kyogre-alpha-v1
 if (species === "malamar") return "近"; // nda-malamar-photo-v1
+if (species === "metagross" && skillName === "ラスターカノン") return "遠";
+if (species === "metagross") return "近";
 if (species === "darkdialga" && skillName === "ときのほうこう") return "遠";
 if (species === "darkdialga") return "近";
 if (species === "megarayquaza") return "近";
@@ -9559,6 +9562,8 @@ export function skillScopeMarkFor(skillName: string, species?: string): "単" | 
   if (species === "kyogre" && skillName === "れいとうビーム") return "全"; // nda-kyogre-alpha-v1
   if (species === "kyogre") return "単";
   if (species === "malamar") return "単"; // nda-malamar-photo-v1
+if (species === "metagross" && skillName === "ラスターカノン") return "全";
+if (species === "metagross") return "単";
   if (species === "darkdialga" && skillName === "ときのほうこう") return "全";
   if (species === "darkdialga") return "単";
   if (species === "megarayquaza") return "単";

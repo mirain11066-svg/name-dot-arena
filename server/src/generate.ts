@@ -5023,7 +5023,7 @@ function generateFromNameInner(rawName) {
     return linkCard(name);
   if (name === "はなかっぱ")
     return hanakappaCard(name);
-  if (name === "メタグロス")
+  if (name === "メタグロス" || name === "めたぐろす")
     return metagrossCard(name);
   if (NANA_NAMES.includes(name))
     return nanaCard(name);
@@ -6648,6 +6648,8 @@ function remapHpForBalance(card) {
     return { ...card, hp: 1050 }; // nda-kyogre-alpha-v1
   if (species === "malamar")
     return { ...card, hp: 920 }; // nda-malamar-photo-v1
+  if (species === "metagross")
+    return { ...card, hp: 1040 }; // nda-metagross-photo-v1
   if (species === "darkdialga")
     return { ...card, hp: 2900 }; // 闇のディアルガ LR (player spec 2026-12-19)
   if (species === "metagroudon")
