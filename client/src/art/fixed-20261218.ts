@@ -100,6 +100,7 @@ import kangaskhan2026Art from "../assets/kangaskhan2026-art.webp";
 import daigo2026Art from "../assets/daigo2026-art.webp";
 import yumeko2026Art from "../assets/yumeko2026-art.webp";
 import momonga2026Art from "../assets/momonga2026-art.webp";
+import delmeze2026Art from "../assets/delmeze2026-art.webp";
 
 export const ART: Record<string, { src: string; objectPosition: string }> = {
   hydreigon: { src: hydreigonArt, objectPosition: "50% 50%" },
@@ -206,4 +207,5 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   yumeko2026: { src: yumeko2026Art, objectPosition: "50% 50%" },
   momonga2026: { src: momonga2026Art, objectPosition: "50% 50%" },
   momonga: { src: momonga2026Art, objectPosition: "50% 50%" },
+  delmeze2026: { src: delmeze2026Art, objectPosition: "50% 50%" },
 };

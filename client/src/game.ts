@@ -6512,6 +6512,8 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "daigo2026" && skillName === "じしん") return 2;
   if (species === "yumeko2026" && skillName === "ふぶき") return 2;
   if (species === "momonga2026" && skillName === "おねだり") return 1;
+  if (species === "delmeze2026" && skillName === "ファイナルレイ") return 1;
+  if (species === "delmeze2026" && skillName === "魔蝕") return 3;
   if (species === "chiikabu-true" && skillName === "羽音（はおと）") return 1;
   if (species === "hassan2026" && skillName === "せいけんづき") return 1;
   if (species === "mireyu2026" && skillName === "ベホイミ") return 1;
@@ -6686,6 +6688,8 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "yumeko2026") return "遠";
   if (species === "momonga2026" && skillName === "おねだり") return "遠";
   if (species === "momonga2026") return "近";
+  if (species === "delmeze2026" && skillName === "魔蝕") return "近";
+  if (species === "delmeze2026") return "遠";
   if (species === "achilles2026" || species === "golurk2026" || species === "druddigon2026" || species === "conkeldurr2026") return "近";
   if (species === "chiikabu-true" && skillName === "羽音（はおと）") return "遠";
   if (species === "chiikabu-true") return "近";
@@ -9540,6 +9544,8 @@ export function skillScopeMarkFor(skillName: string, species?: string): "単" | 
   if (species === "yumeko2026") return "単";
   if (species === "momonga2026" && skillName === "おねだり") return "全";
   if (species === "momonga2026") return "単";
+  if (species === "delmeze2026" && skillName === "魔蝕") return "全";
+  if (species === "delmeze2026") return "単";
   if (species === "druddigon2026" || species === "conkeldurr2026") return "単";
   if (species === "chiikabu-true" && skillName === "羽音（はおと）") return "全";
   if (species === "chiikabu-true") return "単";
@@ -9710,6 +9716,8 @@ export const SKILL_RUBY: Record<string, string> = {
   "石マニア": "いしマニア",
   "褒めろ": "ほめろ",
   "滑空": "かっくう",
+  "邪蒼鎧": "じゃそうがい",
+  "魔蝕": "ましょく",
   "全反撃": "フルカウンター",
   "神千斬り": "かみちぎり",
   "全反応": "フルリアクト",
@@ -9905,6 +9913,7 @@ export const SKILL_RUBY: Record<string, string> = {
 };
 // Card-name ruby readings (player spec 2026-12-16).
 export const NAME_RUBY: Record<string, string> = {
+  "邪蒼鎧デルメゼ": "じゃそうがいデルメゼ",
   "窪谷須亜蓮": "くぼやす あれん",
   "綱手": "つなで",
   "ゼツ": "ぜつ",

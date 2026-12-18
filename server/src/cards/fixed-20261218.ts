@@ -2039,3 +2039,27 @@ ab: ["褒めろ", "攻撃を受けた時、30%の確率で相手に興奮を付�
 scene: { bgTop: "#cfeeff", bgBottom: "#7ab86a", pattern: "sparkles", effect: "sparkles", effectColor: "#ffd7ec" },
 });
 }
+
+// 邪蒼鎧デルメゼ【LR】邪蒼鎧、メタル・ダークネス、
+// HP2900・こうげき50・すばやさ42 (player spec)。
+// 邪蒼鎧: 被ダメ25%軽減 (calcDamage)、ターン終了時
+// 最大HP5%回復 (genericTurnEndRegen)。ファイナルレイ
+// 300遠単ダークネス30%恐怖CT1、魔蝕150近全
+// ダークネス30%幻・呪いCT3。読みはルビ。
+export const DELMEZE2026_NAMES = ["邪蒼鎧デルメゼ", "デルメゼ", "じゃそうがいデルメゼ", "Delmeze", "邪蒼鎧デルメゼ（ドラゴンクエストX）", "ドラゴンクエストXのデルメゼ", "ドラクエXのデルメゼ"];
+export function delmeze2026Card(name: string): GeneratedCard {
+return fixed20261218("邪蒼鎧デルメゼ", {
+epithet: "邪蒼鎧", classId: "monster",
+elementId: "metal", subElementId: "dark",
+hp: 2900, atk: 50, def: 44, spd: 42,
+form: "beast", species: "delmeze2026",
+skin: "#2a3a5a", hair: "#1a1a2a", primary: "#2a7ae0",
+secondary: "#14141f", accent: "#9a6aff",
+s1: ["ファイナルレイ", 300, "dark"],
+d1: "前方に強烈な光線を放ち、遠距離から相手1体を貫く。命中した相手に30%の確率で恐怖を付与する。使った後は1ターン使えない。",
+s2: ["魔蝕", 150, "dark"],
+d2: "周囲を魔力で蝕み、近距離の相手全員を攻撃する。命中した相手に30%の確率で幻と呪いを付与する。使った後は3ターン使えない。",
+ab: ["邪蒼鎧", "被ダメを25%軽減する。毎ターン終了時、HPを最大HPの5%回復する。"],
+scene: { bgTop: "#1a2a4a", bgBottom: "#0a0a18", pattern: "grid", effect: "embers", effectColor: "#6ac9ff" },
+});
+}
