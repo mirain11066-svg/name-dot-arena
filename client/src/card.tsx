@@ -169,6 +169,7 @@ ogerponIshizueFighter, // nda-ogerpon-masks-v1
 usapyonVaderFighter,
 usapyonEmperorFighter,
 kurapikaEmperorFighter, // nda-all-20261219c
+gonSanFighter, // nda-gonsan-v1
 megaGarchompFighter,
 megaGarchompZFighter,
 megaLucarioFighter,
@@ -1570,6 +1571,7 @@ function CardViewInner({
   const isOgerpon = ["ogerpon", "ogerponwellspring", "ogerponhearthflame", "ogerponcornerstone"].includes((baseFighter.appearance as Appearance).species); // nda-ogerpon-masks-v1
   const isUsapyon = ["usapyon2026", "usapyon-vader", "usapyon-emperor"].includes((baseFighter.appearance as Appearance).species); // nda-all-20261219c
   const isKurapika = ["kurapika2026", "kurapika-emperor"].includes((baseFighter.appearance as Appearance).species);
+  const isGon = ["gon", "gonsan2026"].includes((baseFighter.appearance as Appearance).species); // nda-gonsan-v1
   const isGarchomp = (baseFighter.appearance as Appearance).species === "garchomp";
   const isLucario = (baseFighter.appearance as Appearance).species === "lucario";
   const isAbomasnow = (baseFighter.appearance as Appearance).species === "abomasnow";
@@ -1730,6 +1732,8 @@ function CardViewInner({
                                         ? usapyonEmperorFighter(baseFighter)
                                       : megaPreview === "kre" && isKurapika
                                         ? kurapikaEmperorFighter(baseFighter) // nda-all-20261219c
+                                      : megaPreview === "gonsan" && isGon
+                                        ? gonSanFighter(baseFighter) // nda-gonsan-v1
                                                                                                       : megaPreview === "gc" && isGarchomp
                                                                                                         ? megaGarchompFighter(baseFighter)
                                                                                                         : megaPreview === "gcz" && isGarchomp
@@ -5950,7 +5954,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
           ))}
         </div>
       )}
-      {!compact && !still && (isUsapyon || isKurapika) && (
+      {!compact && !still && (isUsapyon || isKurapika || isGon) && (
         <div
           className="absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
@@ -5958,8 +5962,10 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
           {(isUsapyon ? ([
             ["usv", "ベイダー", "ベイダーモード", "linear-gradient(180deg, rgba(60,60,70,0.95), rgba(10,10,16,0.95))"],
             ["use", "エンペラー", "エンペラーモード", "linear-gradient(180deg, rgba(232,90,160,0.95), rgba(110,20,80,0.95))"],
-          ] as const) : ([
+          ] as const) : isKurapika ? ([
             ["kre", "絶対時間", "絶対時間", "linear-gradient(180deg, rgba(196,58,42,0.95), rgba(90,16,10,0.95))"],
+          ] as const) : ([
+            ["gonsan", "ゴンさん", "ゴンさん", "linear-gradient(180deg, rgba(120,90,20,0.95), rgba(40,26,6,0.95))"],
           ] as const)).map(([code, label, aria, bg]) => (
             <button
               key={code}

@@ -6380,6 +6380,8 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "kurapika2026") return 0;
   if (species === "kurapika-emperor") return 1;
   if (species === "uvogin2026") return 1;
+  if (species === "gonsan2026" && skillName === "ジャンケンパー") return 2; // nda-gonsan-v1
+  if (species === "gonsan2026") return 1;
   if (species === "endo") {
     if (skillName === "ゴッドハンド") return 1;
     if (skillName === "マジンザハンド" || skillName === "マジン・ザ・ハンド") return 2;
@@ -6857,6 +6859,8 @@ if (species === "kurapika-emperor" && skillName.startsWith("律する小指の�
 if (species === "kurapika-emperor") return "遠";
 if (species === "uvogin2026" && skillName.startsWith("破岩弾")) return "遠";
 if (species === "uvogin2026") return "近";
+if (species === "gonsan2026" && skillName === "ジャンケンパー") return "遠"; // nda-gonsan-v1
+if (species === "gonsan2026") return "近";
 if (species === "dragapult" && skillName === "ドラゴンアロー") return "遠"; // nda-dragapult-fixed-v1
 if (species === "dragapult") return "近";
 if (species === "primalgroudon") return "近";
@@ -9662,6 +9666,8 @@ if (species === "usapyon-emperor") return "単";
 if (species === "kurapika2026" || species === "kurapika-emperor") return "単";
 if (species === "uvogin2026" && skillName.startsWith("破岩弾")) return "全";
 if (species === "uvogin2026") return "単";
+if (species === "gonsan2026" && skillName === "ジャンケンパー") return "全"; // nda-gonsan-v1
+if (species === "gonsan2026") return "単";
 if (species === "dragapult") return "単"; // nda-dragapult-fixed-v1
   if (species === "primalgroudon" && skillName === "だんがいのつるぎ") return "全";
   if (species === "primalgroudon") return "単";
@@ -16510,6 +16516,17 @@ export function kurapikaEmperorFighter(base: Fighter): Fighter {
     skill2Desc: "短剣の鎖を敵1体の心臓へ近距離から刺す。30%の確率で封印を付与する。使用後は1ターン休む。",
     abilityName: "絶対時間（エンペラータイム）", abilityDesc: "自身の与ダメが20%アップする。ターン終了時、自身のHPが5%減る。",
     appearance: { ...base.appearance, species: "kurapika-emperor", form: "humanoid" } };
+}
+// ゴンさん form (nda-gonsan-v1, spec provisional)
+export function gonSanFighter(base: Fighter): Fighter {
+  return { ...base, name: "ゴンさん", epithet: "ありったけ",
+    elementId: "brave", subElementId: "horror", rarity: "legend", hp: 1100, atk: 50, spd: 40,
+    skill1Name: "ジャンケングー", skill1Power: 300, skill1Element: "brave",
+    skill1Desc: "ありったけのオーラを込めた拳で敵1体を近距離から打つ。30%の確率ですくみを付与する。使用後は1ターン休む。",
+    skill2Name: "ジャンケンパー", skill2Power: 150, skill2Element: "brave",
+    skill2Desc: "オーラの衝撃波で遠距離の相手全員をなぎ払う。30%の確率で恐怖を付与する。使用後は2ターン休む。",
+    abilityName: "ありったけ", abilityDesc: "自身の与ダメが30%アップし、被ダメが10%ダウンする。",
+    appearance: { ...base.appearance, species: "gonsan2026", form: "humanoid" } };
 }
 
 // メガガブリアス (battle-only mega): ドラゴン /
