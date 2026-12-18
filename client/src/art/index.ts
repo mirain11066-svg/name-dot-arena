@@ -201,6 +201,7 @@ import { ART as ART_series_defs_8 } from "./series-defs-8";
 import { ART as ART_series_defs_9 } from "./series-defs-9";
 import { ART as ART_forms } from "./forms";
 import { ART as ART_items } from "./items";
+import { ART as ART_fixed_20261218 } from "./fixed-20261218";
 
 export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string }> = {
   ...ART_pokemon,
@@ -399,6 +400,7 @@ export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string
   ...ART_series_defs_8,
   ...ART_series_defs_9,
   ...ART_forms,
+  ...ART_fixed_20261218,
 };
 
 export const ITEM_ART: Record<string, { src: string; objectPosition: string }> = {

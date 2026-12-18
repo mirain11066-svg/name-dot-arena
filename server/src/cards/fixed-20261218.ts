@@ -1,0 +1,217 @@
+// @ts-nocheck
+// 固定カード追加 (player specs 2026-12-18):
+// サザンドラ / うちはイズナ / 窪谷須亜蓮 / シュバルゴ /
+// ワナイダー / ソウブレイズ / ハラバリー。
+// HP・レアリティは仕様通り固定 (HP は generate.ts
+// remapHpForBalance、レアリティは actions.ts
+// strengthRarity にピン)。絵は生成ドット絵
+// (背景あり・顔可視・文字なし) を art/fixed-20261218.ts
+// に所有。わざ・アビリティ効果は battle.tsx の
+// species フックで実装。
+import type { GeneratedCard } from "../card-core";
+
+function fixed20261218(name, c) {
+  return {
+    name,
+    epithet: c.epithet,
+    classId: c.classId,
+    elementId: c.elementId,
+    rarity: "sp",
+    hp: c.hp,
+    atk: c.atk,
+    intel: Math.max(10, c.atk - 4),
+    def: c.def,
+    spd: c.spd,
+    skill1Name: c.s1[0],
+    skill1Power: c.s1[1],
+    skill1Desc: c.d1,
+    skill1Element: c.s1[2],
+    skill2Name: c.s2[0],
+    skill2Power: c.s2[1],
+    skill2Desc: c.d2,
+    skill2Element: c.s2[2],
+    abilityName: c.ab[0],
+    abilityDesc: c.ab[1],
+    subElementId: c.subElementId,
+    appearance: {
+      species: c.species,
+      form: c.form,
+      skin: c.skin,
+      hairStyle: 0,
+      hair: c.hair,
+      primary: c.primary,
+      secondary: c.secondary,
+      accent: c.accent,
+      headgear: "none",
+      weapon: "none",
+      back: c.back ?? "none",
+      eye: "#20242e",
+    },
+    scene: c.scene,
+  };
+}
+
+// サザンドラ【SSR】きょうぼうポケモン、ドラゴン・
+// ダークネス、HP1010・こうげき44・すばやさ40。
+// ふゆう: グラウンド無効 (megaChimechoGroundNullify)。
+// りゅうのはどう260遠単30%恐怖、あくのはどう240遠単
+// 30%すくみCT1 (zetsuOnHit / skillCooldownTurnsFor)。
+export const HYDREIGON_NAMES = ["サザンドラ", "さざんどら", "Hydreigon"];
+export function hydreigonCard(name: string): GeneratedCard {
+  return fixed20261218("サザンドラ", {
+    epithet: "きょうぼうポケモン", classId: "monster",
+    elementId: "dragon", subElementId: "dark",
+    hp: 1010, atk: 44, def: 36, spd: 40,
+    form: "dragon", species: "hydreigon", back: "wings",
+    skin: "#3a4a8a", hair: "#2a2a3a", primary: "#3a4a8a",
+    secondary: "#8a2a5a", accent: "#c94f7a",
+    s1: ["りゅうのはどう", 260, "dragon"],
+    d1: "3つの頭から衝撃波を放って遠距離から相手1体を攻撃する。命中した相手に30%の確率で恐怖を付与する。",
+    s2: ["あくのはどう", 240, "dark"],
+    d2: "悪意に満ちたオーラを放って遠距離から相手1体を攻撃する。命中した相手に30%の確率ですくみを付与する。使った後は1ターン使えない。",
+    ab: ["ふゆう", "グラウンドタイプのわざのダメージを受けない。"],
+    scene: { bgTop: "#2a1a4a", bgBottom: "#0d0820", pattern: "vortex", effect: "embers", effectColor: "#9a6aff" },
+  });
+}
+
+// うちはイズナ【SSR】マダラの弟、ダークネス・ファイア、
+// HP960・こうげき42・すばやさ46。万華鏡写輪眼:
+// 30%回避 (rkEvadeChance)、回避時に相手こうげき-1
+// (evade branches)。火遁・豪火球の術250遠単30%やけど、
+// 須佐能乎130近全30%恐怖CT2。
+export const IZUNA_NAMES = ["うちはイズナ", "イズナ", "うちはいずな", "Izuna Uchiha"];
+export function izunaCard(name: string): GeneratedCard {
+  return fixed20261218("うちはイズナ", {
+    epithet: "マダラの弟", classId: "hero",
+    elementId: "dark", subElementId: "fire",
+    hp: 960, atk: 42, def: 32, spd: 46,
+    form: "humanoid", species: "izuna",
+    skin: "#ffe0d0", hair: "#1a1a22", primary: "#2a2a4a",
+    secondary: "#8a2a2a", accent: "#d92b3a",
+    s1: ["火遁・豪火球の術", 250, "fire"],
+    d1: "巨大な火の玉を放って遠距離から相手1体を攻撃する。命中した相手に30%の確率でやけどを付与する。",
+    s2: ["須佐能乎", 130, "dark"],
+    d2: "須佐能乎の腕で近距離の相手全員を薙ぎ払う。命中した相手に30%の確率で恐怖を付与する。使った後は2ターン使えない。",
+    ab: ["万華鏡写輪眼", "攻撃を受けた時、30%の確率で回避する。回避した時、相手のこうげきを1段階低下させる。"],
+    scene: { bgTop: "#3a0d1a", bgBottom: "#14050a", pattern: "rays", effect: "embers", effectColor: "#ff5a3c" },
+  });
+}
+
+// 窪谷須亜蓮【SR】元ヤンキー、バトル・ブレイブ、
+// HP920・こうげき38・すばやさ42。旧カード
+// (species kuboyasu) を仕様・絵とも上書き。
+// 元ヤンキー: HP50%以下で与ダメ25%アップ
+// (rikyuDamageMult)。喧嘩パンチ240近単30%すくみ、
+// 威圧120近全ダークネス30%恐怖CT1。
+export const KUBOYASU2026_NAMES = ["窪谷須亜蓮", "窪谷須", "亜蓮", "くぼやすあれん", "Aren Kuboyasu", "Kuboyasu"];
+export function kuboyasu2026Card(name: string): GeneratedCard {
+  return fixed20261218("窪谷須亜蓮", {
+    epithet: "元ヤンキー", classId: "hero",
+    elementId: "battle", subElementId: "brave",
+    hp: 920, atk: 38, def: 34, spd: 42,
+    form: "humanoid", species: "kuboyasu",
+    skin: "#f2c79b", hair: "#5e2a8a", primary: "#2e7d32",
+    secondary: "#ffffff", accent: "#c0c8d4",
+    s1: ["喧嘩パンチ", 240, "battle"],
+    d1: "鍛え抜かれた拳を叩き込んで近距離から相手1体を攻撃する。命中した相手に30%の確率ですくみを付与する。",
+    s2: ["威圧", 120, "dark"],
+    d2: "鋭い眼光で近距離の相手全員を睨みつける。命中した相手に30%の確率で恐怖を付与する。使った後は1ターン使えない。",
+    ab: ["元ヤンキー", "HP50%以下の時、与ダメが25%アップする。"],
+    scene: { bgTop: "#1a3a2a", bgBottom: "#08140d", pattern: "rays", effect: "sparks", effectColor: "#7aff9a" },
+  });
+}
+
+// シュバルゴ【SR】きしポケモン、メタル・リーフ、
+// HP930・こうげき39・すばやさ28、背景セッカシティ。
+// シェルアーマー: クリティカルを受けない (calcDamage)、
+// 被ダメ15%軽減 (rikyuDamageMult)。メガホーン250近単
+// リーフ30%能力上昇解除、アイアンヘッド240近単
+// メタル30%すくみCT1。
+export const ESCAVALIER_NAMES = ["シュバルゴ", "しゅばるご", "Escavalier"];
+export function escavalierCard(name: string): GeneratedCard {
+  return fixed20261218("シュバルゴ", {
+    epithet: "きしポケモン", classId: "monster",
+    elementId: "metal", subElementId: "leaf",
+    hp: 930, atk: 39, def: 42, spd: 28,
+    form: "golem", species: "escavalier",
+    skin: "#c0c8d4", hair: "#e86a2a", primary: "#8a94a4",
+    secondary: "#c94f2a", accent: "#e8c83a",
+    s1: ["メガホーン", 250, "leaf"],
+    d1: "硬い角を突き刺して近距離から相手1体を攻撃する。命中した相手の能力上昇を30%の確率で解除する。",
+    s2: ["アイアンヘッド", 240, "metal"],
+    d2: "鋼の頭で突進して近距離から相手1体を攻撃する。命中した相手に30%の確率ですくみを付与する。使った後は1ターン使えない。",
+    ab: ["シェルアーマー", "クリティカルを受けない。被ダメを15%軽減する。"],
+    scene: { bgTop: "#cfe8f7", bgBottom: "#7ab8d9", pattern: "waves", effect: "snow", effectColor: "#ffffff" },
+  });
+}
+
+// ワナイダー【R】わなポケモン、リーフ・クリーピー、
+// HP830・こうげき29・すばやさ34。はりこみ: 最初の
+// 攻撃は必ず先制し与ダメ20%アップ (priorityOf /
+// rikyuDamageMult / zetsuOnHit)。とびかかる190近単
+// リーフ30%すばやさ-1、糸を吐く100遠全リーフ
+// 30%拘束CT1。
+export const SPIDOPS_NAMES = ["ワナイダー", "わないだー", "Spidops"];
+export function spidopsCard(name: string): GeneratedCard {
+  return fixed20261218("ワナイダー", {
+    epithet: "わなポケモン", classId: "monster",
+    elementId: "leaf", subElementId: "creepy",
+    hp: 830, atk: 29, def: 30, spd: 34,
+    form: "beast", species: "spidops",
+    skin: "#5a7a3a", hair: "#2a3a1a", primary: "#5a7a3a",
+    secondary: "#e8e0c8", accent: "#c94f2a",
+    s1: ["とびかかる", 190, "leaf"],
+    d1: "糸の罠から飛びかかって近距離から相手1体を攻撃する。命中した相手のすばやさを30%の確率で1段階低下させる。",
+    s2: ["糸を吐く", 100, "leaf"],
+    d2: "粘る糸を相手全員に絡ませて遠距離から攻撃する。命中した相手に30%の確率で拘束を付与する。使った後は1ターン使えない。",
+    ab: ["はりこみ", "バトル開始後、最初に攻撃する時、必ず相手より先に行動でき、与ダメが20%アップする。"],
+    scene: { bgTop: "#1a3a1a", bgBottom: "#081408", pattern: "vortex", effect: "sparks", effectColor: "#b8e87a" },
+  });
+}
+
+// ソウブレイズ【SSR】ひのけんポケモン、ファイア・
+// ホラー、HP950・こうげき41・すばやさ40。旧定義
+// (species ceruledge) を仕様・絵とも上書き。
+// もらいび: ファイア無効+こうげき+1
+// (ceruledgeFlashFire)。むねんのつるぎ240近単
+// 与ダメ20%回復、かげうち220近単ホラー先制CT1。
+export const CERULEDGE2026_NAMES = ["ソウブレイズ", "そうぶれいず", "Ceruledge"];
+export function ceruledge2026Card(name: string): GeneratedCard {
+  return fixed20261218("ソウブレイズ", {
+    epithet: "ひのけんポケモン", classId: "monster",
+    elementId: "fire", subElementId: "horror",
+    hp: 950, atk: 41, def: 32, spd: 40,
+    form: "humanoid", species: "ceruledge",
+    skin: "#5e35b1", hair: "#4fc3f7", primary: "#5e35b1",
+    secondary: "#4fc3f7", accent: "#ff7a3c",
+    s1: ["むねんのつるぎ", 240, "fire"],
+    d1: "怨念の炎を纏った剣で近距離から相手1体を斬る。命中した時、与えたダメージの20%分HPを回復する。",
+    s2: ["かげうち", 220, "horror"],
+    d2: "影に潜んで相手の背後から近距離で斬る。必ず相手より先に行動できる。使った後は1ターン使えない。",
+    ab: ["もらいび", "ファイアの攻撃を受けた時、ダメージを受けずにこうげきを1段階上昇する。"],
+    scene: { bgTop: "#571f06", bgBottom: "#1c0802", pattern: "vortex", effect: "embers", effectColor: "#ffb74d" },
+  });
+}
+
+// ハラバリー【SR】でんきカエルポケモン、エレキ・
+// ウォータ、HP920・こうげき36・すばやさ28。
+// でんきにかえる: 攻撃を受けた時こうげき+1
+// (zetsuOnHit)。10まんボルト240遠単30%麻痺、
+// アシッドボム220遠単クリーピー30%こうげき-1 CT1。
+export const BELLIBOLT_NAMES = ["ハラバリー", "はらばりー", "Bellibolt"];
+export function belliboltCard(name: string): GeneratedCard {
+  return fixed20261218("ハラバリー", {
+    epithet: "でんきカエルポケモン", classId: "monster",
+    elementId: "thunder", subElementId: "water",
+    hp: 920, atk: 36, def: 34, spd: 28,
+    form: "slime", species: "bellibolt",
+    skin: "#2a9a8a", hair: "#e8c83a", primary: "#2a9a8a",
+    secondary: "#e8a83a", accent: "#f4e04a",
+    s1: ["10まんボルト", 240, "thunder"],
+    d1: "強い電撃を浴びせて遠距離から相手1体を攻撃する。命中した相手に30%の確率で麻痺を付与する。",
+    s2: ["アシッドボム", 220, "creepy"],
+    d2: "酸の液体を投げつけて遠距離から相手1体を攻撃する。命中した相手のこうげきを30%の確率で1段階低下させる。使った後は1ターン使えない。",
+    ab: ["でんきにかえる", "攻撃を受けた時、こうげきを1段階上昇する。"],
+    scene: { bgTop: "#0d2a3a", bgBottom: "#05141c", pattern: "waves", effect: "sparks", effectColor: "#ffe94a" },
+  });
+}

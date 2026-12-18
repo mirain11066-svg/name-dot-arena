@@ -6010,7 +6010,7 @@ var SPECIAL_ENEMY_NAMES = [
   "ヘルガー", "キングドラ", "ゴマゾウ", "ドンファン", "ポリゴン2", "ポリゴンZ",
   "オドシシ", "アヤシシ", "ドーブル", "バルキー", "カポエラー", "ムチュール",
   "エレキッド", "ブビィ", "ミルタンク", "ハピナス", "ライコウ", "エンテイ",
-  "スイクン", "ヨーギラス", "サナギラス", "バンギラス", "ルギア", "カナリィ",
+  "スイクン", "ヨーギラス", "サナギラス", "バンギラス", "ルギア", "カナリィ", "ワナイダー", "ハラバリー", "ソウブレイズ",
   "ホウオウ", "セレビィ", "アルル・ナジャ", "アミティ", "ドラコケンタウロス", "シェゾ・ウィグィィ",
   "ルルー", "サタン（ぷよぷよ）", "カーバンクル", "ラグナス・ビシャシ", "ウィッチ（ぷよぷよ）", "セリリ",
   "ハーピー", "スケルトンT", "すけとうだら", "ミノタウロス", "キキーモラ", "チコ",
@@ -6697,6 +6697,21 @@ function remapHpForBalance(card) {
     return { ...card, hp: 2700 };
   if (species === "sdsecanor")
     return { ...card, hp: 1080 };
+  // 固定カード追加 (player specs 2026-12-18): HP固定。
+  if (species === "hydreigon")
+    return { ...card, hp: 1010 };
+  if (species === "izuna")
+    return { ...card, hp: 960 };
+  if (species === "kuboyasu")
+    return { ...card, hp: 920 };
+  if (species === "escavalier")
+    return { ...card, hp: 930 };
+  if (species === "spidops")
+    return { ...card, hp: 830 };
+  if (species === "ceruledge")
+    return { ...card, hp: 950 };
+  if (species === "bellibolt")
+    return { ...card, hp: 920 };
   if (species === "lugia")
     return { ...card, hp: 1050 };
   if (species === "kanari")

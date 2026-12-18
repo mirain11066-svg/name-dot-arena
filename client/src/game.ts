@@ -6399,6 +6399,14 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "law-awakened" && skillName === "K・ROOM") return 1;
   if (species === "law-awakened" && skillName === "R・ROOM") return 3;
   if (species === "lugia" && skillName === "エアロブラスト") return 1;
+  // 固定カード追加 (player specs 2026-12-18): CT。
+  if (species === "hydreigon" && skillName === "あくのはどう") return 1;
+  if (species === "izuna" && skillName === "須佐能乎") return 2;
+  if (species === "kuboyasu" && skillName === "威圧") return 1;
+  if (species === "escavalier" && skillName === "アイアンヘッド") return 1;
+  if (species === "spidops" && skillName === "糸を吐く") return 1;
+  if (species === "ceruledge" && skillName === "かげうち") return 1;
+  if (species === "bellibolt" && skillName === "アシッドボム") return 1;
   if (species === "lugia" && skillName === "ぼうふう") return 3;
   if (species === "kanari" && skillName === "ほうでん") return 1;
   if (species === "luida" && skillName === "酒場の応援") return 2;
@@ -6459,6 +6467,16 @@ export function skillRangeMark(skillName: string): "近" | "遠" {
 // メガプテラ's ストーンエッジ is a close-range slash,
 // while the base users throw theirs from afar.
 export function skillRangeMarkFor(skillName: string, species?: string): "近" | "遠" {
+  // 固定カード追加 (player specs 2026-12-18): 距離。
+  if (species === "hydreigon") return "遠";
+  if (species === "izuna" && skillName === "火遁・豪火球の術") return "遠";
+  if (species === "izuna" && skillName === "須佐能乎") return "近";
+  if (species === "kuboyasu") return "近";
+  if (species === "escavalier") return "近";
+  if (species === "spidops" && skillName === "とびかかる") return "近";
+  if (species === "spidops" && skillName === "糸を吐く") return "遠";
+  if (species === "ceruledge") return "近";
+  if (species === "bellibolt") return "遠";
   if (species === "megaaerodactyl" && skillName === "ストーンエッジ") return "近";
   // ユフィ's 忍術 (player spec 2026-12-10) is loosed
   // from afar; ハンゾー's same-named 忍術 stays 近.
@@ -9195,6 +9213,11 @@ export function skillScopeMark(skillName: string): "単" | "全" {
 // ほうでん roll over the whole enemy side only on those
 // forms (user-confirmed for the ピジョット line).
 export function skillScopeMarkFor(skillName: string, species?: string): "単" | "全" {
+  // 固定カード追加 (player specs 2026-12-18): 範囲。
+  if (species === "izuna" && skillName === "須佐能乎") return "全";
+  if (species === "kuboyasu" && skillName === "威圧") return "全";
+  if (species === "spidops" && skillName === "糸を吐く") return "全";
+  if (species === "hydreigon" || species === "izuna" || species === "kuboyasu" || species === "escavalier" || species === "spidops" || species === "ceruledge" || species === "bellibolt") return "単";
   if ((species === "megapidgeot" || species === "pidgeot" || species === "lugia") && skillName === "ぼうふう") return "全";
   if (species === "luida" && skillName === "酒場の応援") return "全";
   if (species === "fuura" && (skillName === "バギクロス" || skillName === "ピオリム")) return "全";
@@ -9333,6 +9356,13 @@ export function skillPowerLabel(skillName: string, power: number, species?: stri
 // show in small type above the name (2026-12-09: クザン's
 // 氷河時代 reads アイス・エイジ).
 export const SKILL_RUBY: Record<string, string> = {
+  // 固定カード追加 (player specs 2026-12-18): 読みはルビ。
+  "万華鏡写輪眼": "まんげきょうしゃりんがん",
+  "火遁・豪火球の術": "かとん・ごうかきゅうのじゅつ",
+  "須佐能乎": "すさのお",
+  "喧嘩パンチ": "けんかパンチ",
+  "威圧": "いあつ",
+  "糸を吐く": "いとをはく",
   "氷河時代": "アイス・エイジ",
   // ルイーダ (player spec 2026-12-17): readings as ruby.
   "仲間集め": "なかまあつめ",
@@ -9509,6 +9539,7 @@ export const SKILL_RUBY: Record<string, string> = {
 };
 // Card-name ruby readings (player spec 2026-12-16).
 export const NAME_RUBY: Record<string, string> = {
+  "窪谷須亜蓮": "くぼやす あれん",
   "綱手": "つなで",
   "ゼツ": "ぜつ",
   "秋道チョウチョウ": "あきみち ちょうちょう",

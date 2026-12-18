@@ -8,8 +8,29 @@ ARAICHU_NAMES, BEHEMOTH_NAMES, CARNIVINE_NAMES, MELMETAL_NAMES, MELMETAL_GMAX_NA
 MRFMARIA_NAMES, YAKUMOREISO_NAMES, araichuCard, behemothCard, carnivineCard, melmetalCard, melmetalGigantamaxCard,
 meltanCard, mrfmariaCard, yakumoreisoCard
 } from "./meltan";
+import {
+BELLIBOLT_NAMES, CERULEDGE2026_NAMES, ESCAVALIER_NAMES, HYDREIGON_NAMES, IZUNA_NAMES,
+KUBOYASU2026_NAMES, SPIDOPS_NAMES, belliboltCard, ceruledge2026Card, escavalierCard,
+hydreigonCard, izunaCard, kuboyasu2026Card, spidopsCard
+} from "./fixed-20261218";
 
 export function recentFixedCard(name) {
+  // 固定カード追加 (player specs 2026-12-18) は旧定義
+  // (ソウブレイズ / 窪谷須亜蓮) より先に解決する。
+  if (HYDREIGON_NAMES.includes(name))
+    return hydreigonCard(name);
+  if (IZUNA_NAMES.includes(name))
+    return izunaCard(name);
+  if (KUBOYASU2026_NAMES.includes(name))
+    return kuboyasu2026Card(name);
+  if (ESCAVALIER_NAMES.includes(name))
+    return escavalierCard(name);
+  if (SPIDOPS_NAMES.includes(name))
+    return spidopsCard(name);
+  if (CERULEDGE2026_NAMES.includes(name))
+    return ceruledge2026Card(name);
+  if (BELLIBOLT_NAMES.includes(name))
+    return belliboltCard(name);
   if (MELTAN_NAMES.includes(name))
     return meltanCard(name);
   if (MELMETAL_GMAX_NAMES.includes(name))
