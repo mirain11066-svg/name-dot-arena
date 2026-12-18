@@ -12178,3 +12178,13 @@ input[type="search"]::-webkit-search-cancel-button {
   margin-inline-start: 6px;
   cursor: pointer;
 }
+
+/* nda-polish-slider-progress-v1 (2026-12-18): 設定の音量スライダーは
+   Firefoxだと溝が全部同じ色で、今どこまで上げてるか一目で分からない。
+   つまみより左側だけ金色に塗って位置が読めるようにする。
+   WebKit系は既存の見た目のまま。寸法は変えない。末尾固定。 */
+input[type="range"]::-moz-range-progress {
+  height: 12px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffd76a, #e8a91c);
+}
