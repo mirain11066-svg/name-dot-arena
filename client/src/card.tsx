@@ -9,6 +9,8 @@ import QRCode from "react-qr-code";
 import { FULL_CARD_ART, ITEM_ART, type Appearance } from "./sprite";
 import megaMark from "./assets/mega-mark.webp";
 import dynamaxIcon from "./assets/dynamax-mark2026.webp";
+import beniiroTamaMark from "./assets/beniiro-tama-mark.webp";
+import aiiroTamaMark from "./assets/aiiro-tama-mark.webp";
 import rarityBadgeN from "./assets/ui-rarity-n.webp";
 import rarityBadgeR from "./assets/ui-rarity-r-v2.webp";
 import rarityBadgeSr from "./assets/ui-rarity-sr-gold.webp";
@@ -3038,6 +3040,44 @@ function CardViewInner({
               bottom: compact ? 2 : 7,
               width: compact ? "24%" : 36,
               height: "auto",
+              filter: "drop-shadow(0 1px 3px rgba(0,0,0,0.65))",
+            }}
+          />
+        )}
+        {/* ゲンシカイキの印 (nda-tama-mark-v1): べにいろのたま
+            (Ω・ゲンシグラードン) / あいいろのたま (α・
+            ゲンシカイオーガ) をメガ・キョダイマックスと
+            同じ左下に。黄緑クロマキー生成→透過済み。 */}
+        {(fighter.appearance as Appearance).species === "primalgroudon" && (
+          <img
+            src={beniiroTamaMark}
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute"
+            style={{
+              zIndex: 6,
+              left: compact ? 2 : 7,
+              bottom: compact ? 2 : 7,
+              width: compact ? "24%" : 36,
+              height: "auto",
+              background: "transparent",
+              filter: "drop-shadow(0 1px 3px rgba(0,0,0,0.65))",
+            }}
+          />
+        )}
+        {(fighter.appearance as Appearance).species === "primalkyogre" && (
+          <img
+            src={aiiroTamaMark}
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute"
+            style={{
+              zIndex: 6,
+              left: compact ? 2 : 7,
+              bottom: compact ? 2 : 7,
+              width: compact ? "24%" : 36,
+              height: "auto",
+              background: "transparent",
               filter: "drop-shadow(0 1px 3px rgba(0,0,0,0.65))",
             }}
           />
