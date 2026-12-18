@@ -5603,7 +5603,7 @@ nav, .bottom-nav, [class*="bottom-nav"] {
 .gacha-prism-gate {
   position: absolute; left: 50%; top: 52%; width: 340px; height: 340px; z-index: 5;
   transform: translate(-50%, -50%);
-  background: url(./embedded-art/gacha-lr-prism-gate.webp) center / contain no-repeat;
+  background: url(./embedded-art/gacha-lr-prism-gate-v2.webp) center / contain no-repeat;
   opacity: 0; mix-blend-mode: screen;
   animation: gacha-prism 2.6s cubic-bezier(0.22, 1, 0.36, 1) 1.15s both;
 }
@@ -5618,7 +5618,7 @@ nav, .bottom-nav, [class*="bottom-nav"] {
 .gacha-gold-burst {
   position: absolute; left: 50%; top: 52%; width: 300px; height: 300px; z-index: 6;
   transform: translate(-50%, -50%);
-  background: url(./embedded-art/gacha-gold-burst.webp) center / contain no-repeat;
+  background: url(./embedded-art/gacha-gold-burst-v2.webp) center / contain no-repeat;
   opacity: 0; mix-blend-mode: screen;
   animation: gacha-burst 1.7s cubic-bezier(0.22, 1.2, 0.36, 1) 2.35s both;
 }
@@ -12568,4 +12568,48 @@ select[aria-label="ページを選ぶ"] {
 @media (prefers-reduced-motion: reduce) {
   .hp-block [role="progressbar"] > div,
   .hp-block-compact [role="progressbar"] > div { transition: none !important; animation: none !important; }
+}
+
+/* ===== ガチャ演出の暗幕+視差軽減例外 (nda-gacha-cinema-veil-v1, 2026-12-18) =====
+   黒背景絵+mix-blend screen のプリズム魔法陣/金バーストは
+   明るい城下町の上だと白飛びして飛ぶ。演出中 (charge/
+   materialize) だけ背景絵を落とし、cinema最下層の暗幕の
+   上で光らせる。幕は演出が終わる頃に自然に消える
+   (LR最長・UR次点・通常は短め)。チケット演出中非表示は
+   既存のまま触らない。軽さのため幕は単色グラデ1枚のみ。 */
+.gacha-stage-bg { transition: filter 0.45s ease; }
+.gacha-stage--charge .gacha-stage-bg,
+.gacha-stage--materialize .gacha-stage-bg {
+  filter: saturate(0.85) brightness(0.42);
+  transition: filter 0.45s ease;
+}
+.gacha-cinema-veil {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(ellipse 78% 72% at 50% 52%, rgba(10, 8, 34, 0.62), rgba(6, 4, 22, 0.86) 78%);
+  opacity: 0;
+  animation: gacha-cinema-veil 4.15s ease both;
+}
+.gacha-cinema-veil--ur { animation-duration: 4.65s; }
+.gacha-cinema-veil--lr { animation-duration: 5.5s; }
+@keyframes gacha-cinema-veil {
+  0% { opacity: 0; }
+  10% { opacity: 1; }
+  84% { opacity: 1; }
+  100% { opacity: 0; }
+}
+/* 視差軽減でもガチャ演出は例外: 全体ルールの
+   animation-duration 0.01s !important に潰されず、
+   プリズム/金バースト/暗幕は本来の長さで出る。 */
+@media (prefers-reduced-motion: reduce) {
+  .gacha-cinema-veil { animation-duration: 4.15s !important; }
+  .gacha-cinema-veil--ur { animation-duration: 4.65s !important; }
+  .gacha-cinema-veil--lr { animation-duration: 5.5s !important; }
+  .gacha-prism-gate { animation-duration: 2.6s !important; animation-delay: 1.15s !important; }
+  .gacha-prism-gate--ur { animation-duration: 3.2s !important; }
+  .gacha-prism-gate--lr { animation-duration: 4.2s !important; }
+  .gacha-gold-burst { animation-duration: 1.7s !important; animation-delay: 2.35s !important; }
+  .gacha-gold-burst--high { animation-duration: 2.2s !important; }
+  .gacha-gold-burst--lr { animation-duration: 3s !important; }
+  .gacha-stage--charge .gacha-stage-bg,
+  .gacha-stage--materialize .gacha-stage-bg { transition-duration: 0.45s !important; }
 }
