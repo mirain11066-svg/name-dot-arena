@@ -6514,6 +6514,21 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "momonga2026" && skillName === "おねだり") return 1;
   if (species === "delmeze2026" && skillName === "ファイナルレイ") return 1;
   if (species === "delmeze2026" && skillName === "魔蝕") return 3;
+if (species === "aizawa2026" && skillName === "抹消の視線") return 2;
+if (species === "demonking2026") return 1;
+if (species === "mael2026" && skillName === "救済の矢") return 1;
+if (species === "mael2026" && skillName === "真実の鐘") return 2;
+if (species === "mael-commandment" && skillName === "沈黙の大鎌") return 1;
+if (species === "mael-commandment" && skillName === "純潔の香＆慈愛の光玉") return 3;
+if (species === "supreme2026" && skillName === "閃光") return 2;
+if (species === "supreme2026" && skillName === "竜巻") return 3;
+if (species === "jelzark2026" && skillName === "翠光魔弾") return 1;
+if (species === "jelzark2026" && skillName === "リミットボルケーノ") return 3;
+if (species === "barashuna2026" && skillName === "羅刹弾") return 1;
+if (species === "barashuna2026" && skillName === "八門崩絶") return 3;
+if (species === "kazuma2026" && skillName === "窃盗") return 1;
+if (species === "regilrazzo2026" && skillName === "狂い裂き") return 1;
+if (species === "regilrazzo2026" && skillName === "シールドブーメラン") return 2;
   if (species === "chiikabu-true" && skillName === "羽音（はおと）") return 1;
   if (species === "hassan2026" && skillName === "せいけんづき") return 1;
   if (species === "mireyu2026" && skillName === "ベホイミ") return 1;
@@ -6690,6 +6705,20 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "momonga2026") return "近";
   if (species === "delmeze2026" && skillName === "魔蝕") return "近";
   if (species === "delmeze2026") return "遠";
+if (species === "aizawa2026" && skillName === "抹消の視線") return "遠";
+if (species === "aizawa2026") return "近";
+if (species === "demonking2026" && skillName === "嘆息の賢人") return "遠";
+if (species === "demonking2026") return "近";
+if (species === "mael2026") return "遠";
+if (species === "mael-commandment" && skillName === "沈黙の大鎌") return "近";
+if (species === "mael-commandment") return "遠";
+if (species === "supreme2026") return "遠";
+if (species === "jelzark2026") return "遠";
+if (species === "barashuna2026") return "遠";
+if (species === "kazuma2026" && skillName === "窃盗") return "遠";
+if (species === "kazuma2026") return "近";
+if (species === "regilrazzo2026" && skillName === "シールドブーメラン") return "遠";
+if (species === "regilrazzo2026") return "近";
   if (species === "achilles2026" || species === "golurk2026" || species === "druddigon2026" || species === "conkeldurr2026") return "近";
   if (species === "chiikabu-true" && skillName === "羽音（はおと）") return "遠";
   if (species === "chiikabu-true") return "近";
@@ -9546,6 +9575,22 @@ export function skillScopeMarkFor(skillName: string, species?: string): "単" | 
   if (species === "momonga2026") return "単";
   if (species === "delmeze2026" && skillName === "魔蝕") return "全";
   if (species === "delmeze2026") return "単";
+if (species === "aizawa2026" && skillName === "抹消の視線") return "全";
+if (species === "aizawa2026") return "単";
+if (species === "demonking2026") return "全";
+if (species === "mael2026" && skillName === "真実の鐘") return "全";
+if (species === "mael2026") return "単";
+if (species === "mael-commandment" && skillName === "純潔の香＆慈愛の光玉") return "全";
+if (species === "mael-commandment") return "単";
+if (species === "supreme2026" && skillName === "竜巻") return "全";
+if (species === "supreme2026") return "単";
+if (species === "jelzark2026" && skillName === "リミットボルケーノ") return "全";
+if (species === "jelzark2026") return "単";
+if (species === "barashuna2026" && skillName === "八門崩絶") return "全";
+if (species === "barashuna2026") return "単";
+if (species === "kazuma2026") return "単";
+if (species === "regilrazzo2026" && skillName === "シールドブーメラン") return "全";
+if (species === "regilrazzo2026") return "単";
   if (species === "druddigon2026" || species === "conkeldurr2026") return "単";
   if (species === "chiikabu-true" && skillName === "羽音（はおと）") return "全";
   if (species === "chiikabu-true") return "単";
@@ -9717,6 +9762,30 @@ export const SKILL_RUBY: Record<string, string> = {
   "褒めろ": "ほめろ",
   "滑空": "かっくう",
   "邪蒼鎧": "じゃそうがい",
+ "抹消": "まっしょう",
+"捕縛布": "ほばくふ",
+"抹消の視線": "まっしょうのしせん",
+"支配者": "ザ・ルーラー",
+"薙ぎ払い": "なぎはらい",
+"嘆息の賢人": "たんそくのけんじん",
+"太陽": "サンシャイン",
+"救済の矢": "アロー・オブ・サルベーション",
+"真実の鐘": "しんじつのかね",
+"堕落天使": "だらくてんし",
+"沈黙の大鎌": "ちんもくのおおがま",
+"純潔の香＆慈愛の光玉": "じゅんけつのかおり＆じあいのひかりだま",
+"魔力無効化": "まりょくむこうか",
+"閃光": "フラッシュ",
+"竜巻": "トルネード",
+"徴兵の号令": "ちょうへいのごうれい",
+"翠光魔弾": "すいこうまだん",
+"羅刹王の覇道": "らせつおうのはどう",
+"羅刹弾": "らせつだん",
+"八門崩絶": "はちもんほうぜつ",
+"高い幸運": "たかいこううん",
+"窃盗": "スティール",
+"二体連携": "にたいれんけい",
+"狂い裂き": "くるいざき",
   "魔蝕": "ましょく",
   "全反撃": "フルカウンター",
   "神千斬り": "かみちぎり",
@@ -16385,4 +16454,30 @@ export function hendricksonGreyForm(f: Fighter): Fighter {
     abilityDesc: "攻撃が命中した時、30%の確率で相手をやけど状態にする。",
     appearance: { ...f.appearance, species: "hendrickson-grey" },
   };
+}
+
+// マエル（戒禁暴走） (player spec 2026-12-18)
+export function maelCommandmentForm(f: Fighter): Fighter {
+return {
+...f,
+artUrl: null,
+name: "マエル（戒禁暴走）",
+epithet: "絶望の天使",
+elementId: "dark",
+subElementId: "holy",
+hp: f.hp,
+atk: 50,
+spd: 42,
+skill1Name: "沈黙の大鎌",
+skill1Power: 290,
+skill1Desc: "闇の大鎌で近距離から相手1体を斬り裂く。命中した相手に30%の確率で封印を付与する。使った後は1ターン使えない。",
+skill1Element: "dark",
+skill2Name: "純潔の香＆慈愛の光玉",
+skill2Power: 150,
+skill2Desc: "光玉で遠距離の相手全員を焼く。命中した相手のこうげきとすばやさが30%の確率で1段階低下する。使った後は3ターン使えない。",
+skill2Element: "holy",
+abilityName: "堕落天使",
+abilityDesc: "変身した時、こうげきが1段階上昇し、状態異常を解除する。",
+appearance: {...f.appearance, species: "mael-commandment"},
+};
 }
