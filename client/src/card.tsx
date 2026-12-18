@@ -154,6 +154,7 @@ megaRayquazaFighter,
 megaStaraptorFighter,
 megaLopunnyFighter,
 megaDragoniteFighter,
+megaHeatranFighter,
 megaGarchompFighter,
 megaGarchompZFighter,
 megaLucarioFighter,
@@ -1275,7 +1276,7 @@ export function CardView({
   // buttons that swap the shown fighter to its mega form
   // (name, HP, stats, skills and art), like the fusion
   // preview; tapping the active form's button releases it.
-  const [megaPreview, setMegaPreview] = useState<"x" | "y" | "b" | "v" | "a" | "s" | "p" | "rx" | "ry" | "c" | "vb" | "ak" | "g" | "st" | "gy" | "ae" | "mx" | "my" | "pn" | "mg" | "fr" | "am" | "sx" | "sz" | "hr" | "sk" | "hg" | "tt" | "sp" | "bz" | "sw" | "gn" | "sb" | "mw" | "ag" | "md" | "mn" | "sh" | "cm" | "al" | "bn" | "ch" | "ab" | "abz" | "sm" | "mt" | "la" | "lo" | "rq" | "sr" | "lp" | "dn" | "gc" | "gcz" | "lc" | "lcz" | "yn" | "gl" | "yk" | "eb" | "dk" | "ex" | "sc" | "zk" | "el" | "cn" | "gg" | "br" | "dp" | "gr" | "py" | "dg" | "dc" | "kb" | "gs" | "dr" | "ma" | "zr" | "fl" | "sv" | "gm" | "tg" | "bx" | "ga" | "hw" | "bc" | "nk" | "ft" | "ml" | "zp" | "zm" | "yu" | "kh" | "yd" | null>(null);
+  const [megaPreview, setMegaPreview] = useState<"x" | "y" | "b" | "v" | "a" | "s" | "p" | "rx" | "ry" | "c" | "vb" | "ak" | "g" | "st" | "gy" | "ae" | "mx" | "my" | "pn" | "mg" | "fr" | "am" | "sx" | "sz" | "hr" | "sk" | "hg" | "tt" | "sp" | "bz" | "sw" | "gn" | "sb" | "mw" | "ag" | "md" | "mn" | "sh" | "cm" | "al" | "bn" | "ch" | "ab" | "abz" | "sm" | "mt" | "la" | "lo" | "rq" | "sr" | "lp" | "dn" | "ht" | "gc" | "gcz" | "lc" | "lcz" | "yn" | "gl" | "yk" | "eb" | "dk" | "ex" | "sc" | "zk" | "el" | "cn" | "gg" | "br" | "dp" | "gr" | "py" | "dg" | "dc" | "kb" | "gs" | "dr" | "ma" | "zr" | "fl" | "sv" | "gm" | "tg" | "bx" | "ga" | "hw" | "bc" | "nk" | "ft" | "ml" | "zp" | "zm" | "yu" | "kh" | "yd" | null>(null);
   // ハンコック awakening preview (player spec
   // 2026-12-09): like the mega previews, the preview's
   // 覚醒 button swaps the shown fighter to
@@ -1472,6 +1473,7 @@ export function CardView({
   const isStaraptor = (baseFighter.appearance as Appearance).species === "staraptor";
   const isLopunny = (baseFighter.appearance as Appearance).species === "lopunny";
   const isDragonite = (baseFighter.appearance as Appearance).species === "dragonite";
+  const isHeatran = (baseFighter.appearance as Appearance).species === "heatran";
   const isGarchomp = (baseFighter.appearance as Appearance).species === "garchomp";
   const isLucario = (baseFighter.appearance as Appearance).species === "lucario";
   const isAbomasnow = (baseFighter.appearance as Appearance).species === "abomasnow";
@@ -1612,6 +1614,8 @@ export function CardView({
                                                                                                       ? megaLopunnyFighter(baseFighter)
                                                                                                       : megaPreview === "dn" && isDragonite
                                                                                                         ? megaDragoniteFighter(baseFighter)
+                                                                                                      : megaPreview === "ht" && isHeatran
+                                                                                                        ? megaHeatranFighter(baseFighter)
                                                                                                       : megaPreview === "gc" && isGarchomp
                                                                                                         ? megaGarchompFighter(baseFighter)
                                                                                                         : megaPreview === "gcz" && isGarchomp
@@ -5566,6 +5570,44 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
           </button>
         </div>
       )}
+      {!compact && !still && isHeatran && (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(-42%)" }}
+        >
+          <button
+            type="button"
+            aria-label={megaPreview === "ht" ? "メガシンカを解除する" : "メガヒードランのプレビューを見る"}
+            aria-pressed={megaPreview === "ht"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSkillDetail(null);
+              setAbilityOpen(false);
+              setMegaPreview(megaPreview === "ht" ? null : "ht");
+            }}
+            className="font-dot"
+            style={{
+              writingMode: "vertical-rl",
+              letterSpacing: "0.14em",
+              padding: "12px 7px",
+              borderRadius: 999,
+              fontSize: 13,
+              lineHeight: 1,
+              color: "#fff",
+              textShadow: "0 1px 0 #000",
+              background: "linear-gradient(180deg, rgba(216,74,42,0.95), rgba(106,111,122,0.95))",
+              border: megaPreview === "ht" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "ht"
+                ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,180,120,0.85)"
+                : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(216,74,42,0.45)",
+              cursor: "pointer",
+              minHeight: 0,
+            }}
+          >
+            メガ
+          </button>
+        </div>
+      )}
       {!compact && !still && isAbomasnow && (
         <div
           className="absolute flex flex-col gap-2"
@@ -7646,6 +7688,8 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
                                                           ? "エアームド → メガエアームド"
                                                           : fx.kind === "megaDN"
                                                             ? "カイリュー → メガカイリュー"
+                                                          : fx.kind === "megaHT"
+                                                            ? "ヒードラン → メガヒードラン"
                                                           : null;
     const nameFs =
       (fighter.name.length > 10 ? 15 : fighter.name.length > 7 ? 19 : 24) * fs + (compact ? 2 : 0);
