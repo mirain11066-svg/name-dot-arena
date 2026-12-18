@@ -318,3 +318,15 @@ createRoot(rootEl).render(
       .catch(() => {});
   }
 }
+
+// nda-polish-no-img-drag-v1 (2026-12-18): カード絵のドラッグ
+// ゴースト抑制はCSSの -webkit-user-drag だけだとFirefoxで
+// 効かず、PCでカードを掴んだ時に絵が半透明で付いてくる。
+// 画像のドラッグ開始だけ止める（保存はカードメニューから）。
+{
+  document.documentElement.dataset.ndaNoImgDrag =
+    "nda-polish-no-img-drag-v1";
+  document.addEventListener("dragstart", (e) => {
+    if (e.target instanceof HTMLImageElement) e.preventDefault();
+  });
+}
