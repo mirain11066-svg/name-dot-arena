@@ -13080,3 +13080,29 @@ html[data-nda-fps="30"] .battle-arena .nda-item-chance-band {
     animation: gacha-tap-shake .34s cubic-bezier(.22,1.4,.36,1) !important;
   }
 }
+
+/* スマホ上部UI整理 + PCアイコン重複解消
+   (nda-topbar-sp-fix-v1, 2026-12-19 写真IMG_9100):
+   名前にLv称号が被る・CP「1,…」省略・カード丸が重なる・
+   ガチャチケット見切れを直す。バトル入口アイコン列は
+   スマホ専用にし、PC上部アイコンと重複させない。 */
+@media (min-width: 768px) {
+  .nda-sp-battle-icons { display: none !important; }
+}
+@media (max-width: 767px) {
+  .topbar > div { gap: 3px !important; padding: 4px 5px !important; }
+  .topbar-player { flex: 1.45 1 0 !important; min-width: 0 !important; }
+  .topbar-player > img { width: 24px !important; height: 34px !important; }
+  .topbar-player-name { font-size: 12px !important; }
+  .topbar-player .nda-title-badge { width: 88px !important; max-width: 100% !important; }
+  .topbar-cp { flex: .95 1 0 !important; }
+  .topbar-cp .topbar-coin-art { width: 24px !important; height: 24px !important; }
+  .topbar-cp span { font-size: 13.5px !important; }
+  .topbar-orb { width: 40px !important; height: 40px !important; flex: none !important; margin: 0 !important; }
+  .topbar-orb span:last-child { font-size: 15px !important; }
+  .topbar-ticket { flex: 1.05 1 0 !important; }
+  .topbar-ticket > img { width: 34px !important; height: 24px !important; }
+  .topbar-ticket span { font-size: 13.5px !important; }
+  .topbar-ticket span span:first-child { font-size: 8.5px !important; }
+  .rivals-nav button { font-size: 9.5px !important; }
+}

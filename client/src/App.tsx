@@ -6404,7 +6404,7 @@ export function App() {
           </div>
 
           {/* CP: gold-coin pill on a navy plate (モンストのゴールド表示風) */}
-          <div onPointerDown={playStockUiSe} className="topbar-plate flex min-w-0 flex-[1.1] items-center gap-1 px-2 py-1 sm:gap-1.5 sm:px-2.5">
+          <div onPointerDown={playStockUiSe} className="topbar-plate topbar-cp flex min-w-0 flex-[1.1] items-center gap-1 px-2 py-1 sm:gap-1.5 sm:px-2.5">
             <CpCounter value={profile.data?.coins ?? 0} />
           </div>
 
@@ -6422,7 +6422,7 @@ export function App() {
               生成ドット絵チケット素材＋枚数表示。 */}
           <div
             onPointerDown={playStockUiSe}
-            className="topbar-plate relative flex min-w-0 flex-[1.2] items-center gap-1.5 px-2 py-1 sm:px-2.5"
+            className="topbar-plate topbar-ticket relative flex min-w-0 flex-[1.2] items-center gap-1.5 px-2 py-1 sm:px-2.5"
             role="status"
             aria-label={`ガチャチケット ${profile.data?.summonEnergy ?? 100}枚。新しいカードのガチャに1枚使う。毎日ログインで100枚もらえる${(profile.data?.likeTicketInbox ?? 0) > 0 ? `。いいねチケットが${profile.data?.likeTicketInbox}枚届いている` : ""}`}
           >
