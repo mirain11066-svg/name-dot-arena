@@ -2063,3 +2063,188 @@ ab: ["邪蒼鎧", "被ダメを25%軽減する。毎ターン終了時、HPを�
 scene: { bgTop: "#1a2a4a", bgBottom: "#0a0a18", pattern: "grid", effect: "embers", effectColor: "#6ac9ff" },
 });
 }
+
+// 相澤消太抹消ヒーロー イレイザー・ヘッド、
+// ダークネス・ブレイブ、HP950・こうげき42・すばやさ44
+// (player spec)。抹消: 命中30%封印。捕縛布260近単
+// メタル30%拘束、抹消の視線-遠全ダークネス能力上昇
+// 解除+30%封印CT2。読みはルビ。
+export const AIZAWA2026_NAMES = ["相澤消太", "あいざわしょうた", "イレイザーヘッド", "イレイザー・ヘッド", "相澤", "Shota Aizawa", "Eraser Head", "相澤消太（僕のヒーローアカデミア）", "僕のヒーローアカデミアの相澤消太"];
+export function aizawa2026Card(name: string): GeneratedCard {
+return fixed20261218("相澤消太", {
+epithet: "抹消ヒーロー イレイザー・ヘッド", classId: "hero",
+elementId: "dark", subElementId: "brave",
+hp: 950, atk: 42, def: 34, spd: 44,
+form: "humanoid", species: "aizawa2026",
+skin: "#ffe0d0", hair: "#1a1a22", primary: "#23232e",
+secondary: "#c0c8d4", accent: "#e03a4a",
+s1: ["捕縛布", 260, "metal"],
+d1: "捕縛布で近距離から相手1体を拘束する。命中した相手に30%の確率で拘束を付与する。",
+s2: ["抹消の視線", 0, "dark"],
+d2: "凝視して遠距離の相手全員の個性を抹消する。相手全員の能力上昇を解除し、30%の確率で封印を付与する。使った後は2ターン使えない。",
+ab: ["抹消", "攻撃が命中した時、30%の確率で相手に封印を付与する。"],
+scene: { bgTop: "#2a2a3a", bgBottom: "#101018", pattern: "grid", effect: "embers", effectColor: "#ff8a5c"},
+});
+}
+
+// 魔神王魔神族の長、ダークネス・ホラー、
+// HP2900・こうげき50・すばやさ40 (player spec)。
+// 支配者: 被弾ダメージ20%回復、能力低下は代わりに
+// 同じ能力+1。薙ぎ払い150近全メタル30%すくみCT1、
+// 嘆息の賢人150遠全ファイア30%やけどCT1。ルビ。
+export const DEMONKING2026_NAMES = ["魔神王", "まじんおう", "Demon King", "魔神王（七つの大罪）", "七つの大罪の魔神王"];
+export function demonking2026Card(name: string): GeneratedCard {
+return fixed20261218("魔神王", {
+epithet: "魔神族の長", classId: "monster",
+elementId: "dark", subElementId: "horror",
+hp: 2900, atk: 50, def: 44, spd: 40,
+form: "beast", species: "demonking2026",
+skin: "#3a3a4a", hair: "#e8e8f2", primary: "#14141f",
+secondary: "#5a2a7a", accent: "#9a6aff",
+s1: ["薙ぎ払い", 150, "metal"],
+d1: "巨大な大剣で近距離の相手全員を薙ぎ払う。命中した相手に30%の確率ですくみを付与する。使った後は1ターン使えない。",
+s2: ["嘆息の賢人", 150, "flame"],
+d2: "生成した顔から遠距離の相手全員へ大規模な炎を吐く。命中した相手に30%の確率でやけどを付与する。使った後は1ターン使えない。",
+ab: ["支配者", "攻撃を受けた時、そのダメージの20%分HPを回復する。能力低下を受けた時、代わりに同じ能力が1段階上昇する。"],
+scene: { bgTop: "#1a1026", bgBottom: "#05050f", pattern: "motes", effect: "embers", effectColor: "#9a6aff"},
+});
+}
+
+// マエル四大天使、ホーリー・ファイア、
+// HP1070・こうげき49・すばやさ44 (player spec)。
+// 太陽: HP50%以下で戒禁暴走へ変身1回・HP引き継ぎ、
+// ターンごとに与ダメ10%アップ最大30% (battle.tsx)。
+// 救済の矢280遠単ホーリー30%封印CT1、真実の鐘140遠全
+// ホーリー30%こうげき1段階低下CT2。読みはルビ。
+export const MAEL2026_NAMES = ["マエル", "まえる", "Mael", "マエル（七つの大罪）", "七つの大罪のマエル", "マエル（戒禁暴走）", "戒禁暴走マエル", "四大天使マエル"];
+export function mael2026Card(name: string): GeneratedCard {
+return fixed20261218("マエル", {
+epithet: "四大天使", classId: "hero",
+elementId: "holy", subElementId: "flame",
+hp: 1070, atk: 49, def: 36, spd: 44,
+form: "humanoid", species: "mael2026",
+skin: "#ffe0d0", hair: "#e8ecf2", primary: "#ffffff",
+secondary: "#c9a227", accent: "#ff7a1a",
+s1: ["救済の矢", 280, "holy"],
+d1: "光の矢で遠距離から相手1体を貫く。命中した相手に30%の確率で封印を付与する。使った後は1ターン使えない。",
+s2: ["真実の鐘", 140, "holy"],
+d2: "鐘の音で遠距離の相手全員を打ちのめす。命中した相手のこうげきが30%の確率で1段階低下する。使った後は2ターン使えない。",
+ab: ["太陽", "HP50%以下になった時、戒禁を取り込み変身する。HPは引き継ぐ。ターンごとに与ダメが10%アップする（最大30%）。"],
+scene: { bgTop: "#f6d98a", bgBottom: "#7a4a12", pattern: "rays", effect: "sparkles", effectColor: "#ffe9a8"},
+});
+}
+
+// 最高神女神族の創造主、ホーリー・ウィンド、
+// HP2900・こうげき50・すばやさ42 (player spec)。
+// 魔力無効化: 状態異常無効・被ダメ20%軽減。閃光300
+// 遠単ホーリー30%幻CT2、竜巻150遠全ウィンド30%
+// すくみCT3。読みはルビ。
+export const SUPREME2026_NAMES = ["最高神", "さいこうしん", "Supreme Deity", "最高神（七つの大罪）", "七つの大罪の最高神"];
+export function supreme2026Card(name: string): GeneratedCard {
+return fixed20261218("最高神", {
+epithet: "女神族の創造主", classId: "mage",
+elementId: "holy", subElementId: "wind",
+hp: 2900, atk: 50, def: 42, spd: 42,
+form: "humanoid", species: "supreme2026",
+skin: "#ffffff", hair: "#ffe9a8", primary: "#ffffff",
+secondary: "#bfe6f5", accent: "#ffd76a",
+s1: ["閃光", 300, "holy"],
+d1: "光速の光で遠距離から相手1体を貫く。命中した相手に30%の確率で幻を付与する。使った後は2ターン使えない。",
+s2: ["竜巻", 150, "wind"],
+d2: "あらゆるものを切り裂く暴風を起こし、遠距離の相手全員を攻撃する。命中した相手に30%の確率ですくみを付与する。使った後は3ターン使えない。",
+ab: ["魔力無効化", "状態異常を受けず、被ダメを20%軽減する。"],
+scene: { bgTop: "#fff3b0", bgBottom: "#7ab8e8", pattern: "rays", effect: "sparkles", effectColor: "#ffffff"},
+});
+}
+
+// 翠将鬼ジェルザーク翠将鬼、リーフ・ファイア、
+// HP1070・こうげき48・すばやさ38 (player spec)。
+// 徴兵の号令: 開始時味方全体こうげき+1。翠光魔弾280
+// 遠単リーフ30%幻CT1、リミットボルケーノ150遠全
+// ファイア30%やけどCT3。読みはルビ。
+export const JELZARK2026_NAMES = ["翠将鬼ジェルザーク", "ジェルザーク", "すいしょうきジェルザーク", "Jelzark", "翠将鬼ジェルザーク（ドラゴンクエストX）", "ドラゴンクエストXのジェルザーク"];
+export function jelzark2026Card(name: string): GeneratedCard {
+return fixed20261218("翠将鬼ジェルザーク", {
+epithet: "翠将鬼", classId: "monster",
+elementId: "leaf", subElementId: "flame",
+hp: 1070, atk: 48, def: 38, spd: 38,
+form: "beast", species: "jelzark2026",
+skin: "#7ac7b8", hair: "#2a7a6a", primary: "#3ecf9a",
+secondary: "#c9d8d2", accent: "#ff8a5c",
+s1: ["翠光魔弾", 280, "leaf"],
+d1: "翠の魔弾を遠距離から相手1体へ放つ。命中した相手に30%の確率で幻を付与する。使った後は1ターン使えない。",
+s2: ["リミットボルケーノ", 150, "flame"],
+d2: "周囲にマグマを出現させ、遠距離の相手全員を攻撃する。命中した相手に30%の確率でやけどを付与する。使った後は3ターン使えない。",
+ab: ["徴兵の号令", "バトル開始時、味方全体のこうげきが1段階上昇する。"],
+scene: { bgTop: "#123a2a", bgBottom: "#081a12", pattern: "grid", effect: "embers", effectColor: "#3ecf9a"},
+});
+}
+
+// 羅刹王バラシュナ羅刹王、ドラゴン・ダークネス、
+// HP3000・こうげき50・すばやさ44 (player spec)。
+// 羅刹王の覇道: 与ダメ20%アップ・被ダメ20%軽減。
+// 羅刹弾300遠単ダークネス30%恐怖CT1、八門崩絶150
+// 遠全ダークネス30%攻速-1CT3。読みはルビ。
+export const BARASHUNA2026_NAMES = ["羅刹王バラシュナ", "バラシュナ", "らせつおうバラシュナ", "Barashuna", "羅刹王バラシュナ（ドラゴンクエストX）", "ドラゴンクエストXのバラシュナ"];
+export function barashuna2026Card(name: string): GeneratedCard {
+return fixed20261218("羅刹王バラシュナ", {
+epithet: "羅刹王", classId: "monster",
+elementId: "dragon", subElementId: "dark",
+hp: 3000, atk: 50, def: 44, spd: 44,
+form: "beast", species: "barashuna2026",
+skin: "#23232e", hair: "#c9a227", primary: "#14141f",
+secondary: "#c9a227", accent: "#e03a4a",
+s1: ["羅刹弾", 300, "dark"],
+d1: "前方直線状に魔弾を放ち、遠距離から相手1体を攻撃する。命中した相手に30%の確率で恐怖を付与する。使った後は1ターン使えない。",
+s2: ["八門崩絶", 150, "dark"],
+d2: "八方向に破壊の力を放ち、遠距離の相手全員を攻撃する。命中した相手のこうげきとすばやさが30%の確率で1段階低下する。使った後は3ターン使えない。",
+ab: ["羅刹王の覇道", "与ダメが20%アップし、被ダメを20%軽減する。"],
+scene: { bgTop: "#2a1026", bgBottom: "#0a0512", pattern: "rays", effect: "embers", effectColor: "#e03a4a"},
+});
+}
+
+// 佐藤和真最弱職の冒険者、ノーン・フェイカー、
+// HP880・こうげき34・すばやさ42 (player spec)。
+// 高い幸運: 命中30%クリティカル与ダメ50%アップ。
+// ドレインタッチ240近単ダークネス与ダメ20%吸収、
+// 窃盗-遠単フェイカー能力上昇解除+こうげき-1CT1。ルビ。
+export const KAZUMA2026_NAMES = ["佐藤和真", "さとうかずま", "カズマ（このすば）", "このすばのカズマ", "Kazuma Satou", "佐藤和真（この素晴らしい世界に祝福を！）"];
+export function kazuma2026Card(name: string): GeneratedCard {
+return fixed20261218("佐藤和真", {
+epithet: "最弱職の冒険者", classId: "hero",
+elementId: "normal", subElementId: "faker",
+hp: 880, atk: 34, def: 30, spd: 42,
+form: "humanoid", species: "kazuma2026",
+skin: "#ffe0d0", hair: "#6b4a2a", primary: "#2e7d32",
+secondary: "#ffffff", accent: "#38bdf8",
+s1: ["ドレインタッチ", 240, "dark"],
+d1: "触れた相手の魔力と体力を近距離から吸収する。与えたダメージの20%分HPを回復する。",
+s2: ["窃盗", 0, "faker"],
+d2: "相手の所有物を遠距離から奪い取る。相手の能力上昇を解除し、こうげきを1段階低下する。使った後は1ターン使えない。",
+ab: ["高い幸運", "攻撃が命中した時、30%の確率でクリティカルとなり与ダメが50%アップする。"],
+scene: { bgTop: "#bfe6f5", bgBottom: "#3a7a4a", pattern: "sparkles", effect: "sparkles", effectColor: "#9adcff"},
+});
+}
+
+// 冥骸魔レギルラッゾ＆獣魔ローガスト聖守護者、
+// ホラー・ダークネス、HP1090・こうげき48・すばやさ42
+// (player spec)。二体連携: 命中30%威力100追撃。
+// 狂い裂き280近単ブレイブ30%恐怖CT1、シールド
+// ブーメラン140遠全メタル30%こうげき-1CT2。ルビ。
+export const REGILRAZZO2026_NAMES = ["冥骸魔レギルラッゾ＆獣魔ローガスト", "レギルラッゾ＆ローガスト", "レギルラッゾ", "ローガスト", "めいがいまレギルラッゾ＆じゅうまローガスト", "冥骸魔レギルラッゾ", "獣魔ローガスト"];
+export function regilrazzo2026Card(name: string): GeneratedCard {
+return fixed20261218("冥骸魔レギルラッゾ＆獣魔ローガスト", {
+epithet: "聖守護者", classId: "monster",
+elementId: "horror", subElementId: "dark",
+hp: 1090, atk: 48, def: 40, spd: 42,
+form: "beast", species: "regilrazzo2026",
+skin: "#b8a8e8", hair: "#e03a6a", primary: "#5a3a8a",
+secondary: "#23232e", accent: "#38bdf8",
+s1: ["狂い裂き", 280, "brave"],
+d1: "ローガストが爪で近距離から相手1体を切り裂き、レギルラッゾが追い討ちする。命中した相手に30%の確率で恐怖を付与する。使った後は1ターン使えない。",
+s2: ["シールドブーメラン", 140, "metal"],
+d2: "レギルラッゾが盾を投げ、遠距離の相手全員を薙ぎ払う。命中した相手のこうげきが30%の確率で1段階低下する。使った後は2ターン使えない。",
+ab: ["二体連携", "攻撃が命中した時、30%の確率でもう一体が威力100の追撃を行う。"],
+scene: { bgTop: "#2a1a4a", bgBottom: "#0a0618", pattern: "grid", effect: "embers", effectColor: "#f06292"},
+});
+}

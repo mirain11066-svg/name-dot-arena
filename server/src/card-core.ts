@@ -738,26 +738,29 @@ export const RARITY_MULT: Record<Rarity, number> = {
   splr: 2.2,
 };
 
-// Random rolls never produce SP or SPLR: SP belongs only to the
-// fixed anime/manga characters, and SPLR (スペシャルレジェンド
-// レア) belongs only to はんじょう.
-export type RolledRarity = Exclude<Rarity, "sp" | "splr" | "sr">;
+// Random rolls never produce SP. LR (splr) rolls at 2%
+// for original cards (player spec 2026-12-18).
+export type RolledRarity = Exclude<Rarity, "sp" | "sr">;
 
 export function rollRarity(r: number): RolledRarity {
-  if (r < 0.02) return "legend";
-  if (r < 0.1) return "ultra";
-  if (r < 0.3) return "super";
-  if (r < 0.6) return "rare";
+  // オリジナル排出率 (player spec 2026-12-18):
+  // LR2% UR8% SSR20% SR20% R30% N20%。
+  if (r < 0.02) return "splr";
+  if (r < 0.1) return "legend";
+  if (r < 0.3) return "ultra";
+  if (r < 0.5) return "super";
+  if (r < 0.8) return "rare";
   return "normal";
 }
 
 export const RARITY_MULT_MAP: Record<Rarity, number> = RARITY_MULT;
 export const GACHA_RARITY_RATES: { rarity: Rarity; rate: number }[] = [
-  { rarity: "normal", rate: 40 },
+  { rarity: "normal", rate: 20 },
   { rarity: "rare", rate: 30 },
   { rarity: "super", rate: 20 },
-  { rarity: "ultra", rate: 8 },
-  { rarity: "legend", rate: 2 },
+  { rarity: "ultra", rate: 20 },
+  { rarity: "legend", rate: 8 },
+  { rarity: "splr", rate: 2 },
 ];
 
 export function rollGachaRarity(r: number): RolledRarity {

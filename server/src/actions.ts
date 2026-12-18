@@ -1005,6 +1005,19 @@ const BUNDLED_ART_FILES: Record<string, string> = {
   momonga2026: "momonga2026-art.webp",
   momonga: "momonga2026-art.webp",
   delmeze2026: "delmeze2026-art.webp",
+aizawa2026: "aizawa2026-art.webp",
+mhaaizawa: "aizawa2026-art.webp",
+demonking2026: "demonking2026-art.webp",
+mael2026: "mael2026-art.webp",
+ntsmael: "mael2026-art.webp",
+"mael-commandment": "mael-commandment-art.webp",
+supreme2026: "supreme2026-art.webp",
+neville: "neville2026-art.webp",
+jelzark2026: "jelzark2026-art.webp",
+barashuna2026: "barashuna2026-art.webp",
+kazuma2026: "kazuma2026-art.webp",
+kazuma: "kazuma2026-art.webp",
+regilrazzo2026: "regilrazzo2026-art.webp",
   megametagross: "megametagross-art.webp",
   garp: "garp-art.webp",
   pkhudaigo: "daigo2026-art.webp",
@@ -1704,6 +1717,10 @@ if (species === "pisaro2026" || species === "despisaro2026" || species === "kato
   if (species === "chiikabu2026") return "rare"; // R (player spec 2026-12-18)
   if (species === "momonga2026") return "rare"; // R (player spec 2026-12-18)
   if (species === "delmeze2026") return "splr"; // LR (player spec 2026-12-18)
+if (species === "aizawa2026") return "ultra"; // SSR (player spec 2026-12-18)
+if (species === "demonking2026" || species === "supreme2026" || species === "barashuna2026") return "splr"; // LR (player spec 2026-12-18)
+if (species === "mael2026" || species === "mael-commandment" || species === "jelzark2026" || species === "regilrazzo2026") return "legend"; // UR (player spec 2026-12-18)
+if (species === "kazuma2026") return "sr"; // SR (player spec 2026-12-18)
   if (species === "achilles2026" || species === "druddigon2026" || species === "stunfisk2026") return "sr"; // SR (2026-12-18 audit)
   if (species === "golurk2026" || species === "conkeldurr2026") return "ultra"; // SSR (2026-12-18 audit)
   if (species === "hassan2026" || species === "mireyu2026") return "sr"; // SR (player spec 2026-12-18)
@@ -4302,7 +4319,7 @@ export const Actions = {
         "メリオダス", "めりおだす",
         "ゼルドリス", "ぜるどりす",
         "ガルーラ",
-        "ホウエンのダイゴ", "ツワブキダイゴ", "ダイゴ（ポケットモンスター）", "ユメコ", "モモンガ", "モモンガ（ちいかわ）", "邪蒼鎧デルメゼ", "デルメゼ",
+        "ホウエンのダイゴ", "ツワブキダイゴ", "ダイゴ（ポケットモンスター）", "ユメコ", "モモンガ", "モモンガ（ちいかわ）", "邪蒼鎧デルメゼ", "デルメゼ", "相澤消太", "イレイザーヘッド", "魔神王", "マエル", "まえる", "最高神", "翠将鬼ジェルザーク", "ジェルザーク", "羅刹王バラシュナ", "バラシュナ", "佐藤和真", "冥骸魔レギルラッゾ＆獣魔ローガスト", "レギルラッゾ", "ローガスト", "ネビル・ロングボトム", "ネビル",
       ]);
       const upgraded = await Promise.all(
         rows.map((r) => (FIXED_UPGRADE_NAMES.has(r.name) ? upgradeToFixed(ctx, r) : r)),
