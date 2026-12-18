@@ -85,31 +85,36 @@ export function pikachuGigantamaxCard(name: string): GeneratedCard {
   };
 }
 
-// The name サトシ always summons a pixel-art Satoshi: ノーン element,
-// with the fixed moves ぶんまわし and ゲットだぜ！.
+// サトシ (fixed, player photo 2026-12-19, background
+// ミアレシティ, text removed): ポケモンマスター,
+// ブレイブ/エレキ, SSR HP 980, こうげき 42, すばやさ 44.
+// きずなの力: 命中30%味方全体HP5%回復 (battle.tsx).
+// ピカチュウ、10まんボルト (遠・単・エレキ 260) 30%麻痺,
+// ゲットだぜ！ (遠・全・ブレイブ 140) 30%興奮 CT2
+// (range/scope/CT in client/src/game.ts).
 export function satoshiCard(name: string): GeneratedCard {
   return {
-    name,
-    epithet: "旅立ちの",
+    name: "サトシ",
+    epithet: "ポケモンマスター",
     classId: "trainer",
-    elementId: "normal",
-    rarity: "sp",
-    hp: 112,
-    atk: 22,
-    intel: 26,
-    def: 14,
-    spd: 24,
-    skill1Name: "ぶんまわし",
-    skill1Power: 140,
-    skill1Desc: "丸太を持ち上げて振り回す",
-    skill1Element: "normal",
+    elementId: "brave",
+    rarity: "ssr",
+    hp: 980,
+    atk: 42,
+    intel: 36,
+    def: 32,
+    spd: 44,
+    skill1Name: "ピカチュウ、10まんボルト",
+    skill1Power: 260,
+    skill1Desc: "相棒ピカチュウの10まんボルトを敵1体に遠距離から放つ。30%の確率で相手を麻痺状態にする。",
+    skill1Element: "thunder",
     skill2Name: "ゲットだぜ！",
-    skill2Power: 180,
-    skill2Desc: "某ボールを投げつける",
-    skill2Element: "normal",
-    abilityName: null,
-    abilityDesc: null,
-    subElementId: null,
+    skill2Power: 140,
+    skill2Desc: "モンスターボールを敵全体に遠距離から投げつける。30%の確率で相手を興奮状態にする。使った後は2ターン使えない。",
+    skill2Element: "brave",
+    abilityName: "きずなの力",
+    abilityDesc: "攻撃が命中した時、30%の確率で味方全員のHPを最大HPの5%回復する。",
+    subElementId: "thunder",
     appearance: {
       species: "satoshi",
       form: "humanoid",
@@ -118,13 +123,13 @@ export function satoshiCard(name: string): GeneratedCard {
       hair: "#1a1a22",
       primary: "#2a4ad0",
       secondary: "#3a4a6a",
-      accent: "#2a9d5a",
+      accent: "#d92b3a",
       headgear: "none",
       weapon: "none",
       back: "none",
       eye: "#20242e",
     },
-    scene: { bgTop: "#274a6e", bgBottom: "#0a1626", pattern: "stars", effect: "sparkles", effectColor: "#9adcff" },
+    scene: { bgTop: "#7cc7ff", bgBottom: "#2a6eae", pattern: "stars", effect: "sparkles", effectColor: "#ffe066" },
   };
 }
 

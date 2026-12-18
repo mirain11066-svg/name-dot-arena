@@ -981,7 +981,7 @@ function generateFromNameInner(rawName) {
     return pikachuGigantamaxCard(name);
   if (name === "ピカチュウ" || name === "ぴかちゅう")
     return pikachuCard(name);
-  if (name === "サトシ")
+  if (name === "サトシ" || name === "サトシ（ポケットモンスター）" || name === "ポケットモンスターのサトシ" || name === "Ash Ketchum")
     return satoshiCard(name);
   if (name === "フシギダネ")
     return bulbasaurCard(name);
@@ -6632,6 +6632,8 @@ function remapHpForBalance(card) {
   const species = card.appearance.species ?? "";
   if (species === "blackkyurem")
     return { ...card, hp: 2000 };
+  if (species === "satoshi")
+    return { ...card, hp: 980 };
   if (species === "yaju")
     return { ...card, hp: 810 };
   if (species === "piccolo")

@@ -6555,6 +6555,7 @@ if (species === "regilrazzo2026" && skillName === "シールドブーメラン")
 if (species === "android172026" && skillName === "バリヤー") return 2;
 if (species === "android182026" && skillName === "パワーブリッツ") return 2;
 if (species === "android162026" && skillName === "ヘルズフラッシュ") return 2;
+if (species === "satoshi" && skillName === "ゲットだぜ！") return 2;
 if (species === "cellmax2026" && skillName === "マキシマムスマッシュ") return 1;
 if (species === "cellmax2026" && skillName === "怪光線") return 3;
 if (species === "torneko2026" && skillName === "けんじゃの石") return 2;
@@ -6759,6 +6760,7 @@ if (species === "android182026") return "遠";
 if (species === "abengane2026" && skillName === "森の精霊の儀式") return "遠";
 if (species === "abengane2026") return "近";
 if (species === "android162026") return "遠";
+if (species === "satoshi") return "遠";
 if (species === "cellmax2026" && skillName === "怪光線") return "遠";
 if (species === "cellmax2026") return "近";
 if (species === "torneko2026" && skillName === "けんじゃの石") return "遠";
@@ -9653,6 +9655,8 @@ if (species === "abengane2026" && skillName === "森の精霊の儀式") return 
 if (species === "abengane2026") return "単";
 if (species === "android162026" && skillName === "ヘルズフラッシュ") return "全";
 if (species === "android162026") return "単";
+if (species === "satoshi" && skillName === "ゲットだぜ！") return "全";
+if (species === "satoshi") return "単";
 if (species === "cellmax2026" && skillName === "怪光線") return "全";
 if (species === "cellmax2026") return "単";
 if (species === "torneko2026" && skillName === "けんじゃの石") return "全";

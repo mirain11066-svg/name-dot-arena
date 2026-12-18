@@ -2363,8 +2363,11 @@ async function upgradeToFixed(ctx: Ctx, row: CardRow): Promise<CardRow> {
   // 消して新絵 (FULL_CARD_ART) に切り替える。
   const ceruledgeOldArt =
     gen.appearance.species === "ceruledge" && !!row.artBlobKey;
+  // nda-satoshi-art-v2: 旧絵blobを持つ所持サトシも新絵へ。
+  const satoshiOldArt =
+    gen.appearance.species === "satoshi" && !!row.artBlobKey;
   const stale =
-    ceruledgeOldArt ||
+    ceruledgeOldArt || satoshiOldArt ||
     row.name !== gen.name ||
     app.species !== gen.appearance.species ||
     row.skill1Desc !== gen.skill1Desc ||
@@ -2410,7 +2413,7 @@ async function upgradeToFixed(ctx: Ctx, row: CardRow): Promise<CardRow> {
       // Species changed (old definition row): drop the old
       // art blob key so the old picture URL cannot shadow
       // the current bundled art (デク 2026-12-18).
-      ...(app.species !== gen.appearance.species || ceruledgeOldArt
+      ...(app.species !== gen.appearance.species || ceruledgeOldArt || satoshiOldArt
         ? { artBlobKey: null }
         : {}),
     })
