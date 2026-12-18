@@ -961,11 +961,13 @@ import { SENTAI_DEFS } from "./cards/sentai";
 import { PRECURE_DEFS } from "./cards/precure";
 import { BSD_DEFS } from "./cards/bsd"; // nda-bsd50-v1
 import { YAIBA_DEFS } from "./cards/yaiba"; // nda-yaiba30-v1
+import { FFX_DEFS } from "./cards/ffx"; // nda-ffx-c-v1
 const KAMEN_RIDER_SPECIES = new Set(KAMEN_RIDER_DEFS.map((d) => d.species));
 const SENTAI_SPECIES = new Set(SENTAI_DEFS.map((d) => d.species));
 const PRECURE_SPECIES = new Set(PRECURE_DEFS.map((d) => d.species));
 const BSD_SPECIES = new Set(BSD_DEFS.map((d) => d.species)); // nda-bsd50-v1
 const YAIBA_SPECIES = new Set(YAIBA_DEFS.map((d) => d.species)); // nda-yaiba30-v1
+const FFX_SPECIES = new Set(FFX_DEFS.map((d) => d.species)); // nda-ffx-c-v1
 
 function generateFromNameInner(rawName) {
   // 生の名前でも直近固定を先に当てる: ムクは正規名変換で
@@ -6649,7 +6651,8 @@ function remapHpForBalance(card) {
   if (KAMEN_RIDER_SPECIES.has(card.appearance.species ?? "")) return card;
   if (SENTAI_SPECIES.has(card.appearance.species ?? "")) return card;
   if (BSD_SPECIES.has(card.appearance.species ?? "")) return card; // 文豪ストレイドッグス50枚 HP固定
-  if (YAIBA_SPECIES.has(card.appearance.species ?? "")) return card; // YAIBA30枚 HP固定
+  if (FFX_SPECIES.has(card.appearance.species ?? "")) return card; // FFX未公開分C HP固定
+    if (YAIBA_SPECIES.has(card.appearance.species ?? "")) return card; // YAIBA30枚 HP固定
   if (PRECURE_SPECIES.has(card.appearance.species ?? "")) return card; // プリキュア100枚 HP固定 // スーパー戦隊100枚 HP固定 (2026-12-19) // 仮面ライダー100枚 HP固定 (2026-12-19)
   if (card.appearance.species === "buchinyan") {
     return { ...card, hp: scalePinnedHp(520, card.rarity) };
