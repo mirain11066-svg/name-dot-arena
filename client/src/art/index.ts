@@ -214,6 +214,9 @@ import { ART as ART_pending_art_next_20261219 } from "./pending-art-next-2026121
 import { ART as ART_pending_art_next2_20261219 } from "./pending-art-next2-20261219"; // nda-pending-art-next2-25-v1
 import { ART as ART_pending_art_next3_20261219 } from "./pending-art-next3-20261219"; // nda-pending-art-next3-28-v1 (並行pushで消えた登録を復旧)
 import { ART as ART_pending_art_next4_20261219 } from "./pending-art-next4-20261219"; // nda-pending-art-next4-25-v1
+import { ART as ART_pending_art_next5_0518_20261219 } from "./pending-art-next5-0518-20261219"; // nda-pending-art-next5-0518-v1 (並行pushで消えた配線を復旧)
+import { ART as ART_pending_art_next5_20261219 } from "./pending-art-next5-20261219"; // nda-pending-art-next5-25-v1
+import { ART as ART_pending_art_next6_20261219 } from "./pending-art-next6-20261219"; // nda-pending-art-next6-4-v1
 import { ART as ART_fixed_20261219e } from "./fixed-20261219e"; // nda-all-20261219e
 import { ART as ART_bsd } from "./bsd"; // nda-bsd50-v1
 
@@ -427,6 +430,9 @@ export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string
   ...ART_pending_art_next2_20261219, // nda-pending-art-next2-25-v1 (タクミ〜糸魚川養子25枚)
   ...ART_pending_art_next3_20261219, // nda-pending-art-next3-28-v1
   ...ART_pending_art_next4_20261219, // nda-pending-art-next4-25-v1 (伊井野ミコ〜メカどん25枚)
+  ...ART_pending_art_next5_0518_20261219, // nda-pending-art-next5-0518-v1 (アレックス・アレイ・ウーパールーパー・ミツバチ4枚)
+  ...ART_pending_art_next5_20261219, // nda-pending-art-next5-25-v1 (名人どん〜スペースパイレーツ25枚)
+  ...ART_pending_art_next6_20261219, // nda-pending-art-next6-4-v1 (クイーンメトロイド/クワイエットローブ/レイヴンビーク/SA-X 4枚)
   ...ART_fixed_20261219e, // nda-all-20261219e
   ...ART_bsd, // nda-bsd50-v1
 };
@@ -639,5 +645,8 @@ export const ART_WORK_MODULES: { file: string; title: string }[] = [
   { file: "art/pending-art-next2-20261219.ts", title: "イラスト未生成pending生成バッチnext2（25枚）" },
   { file: "art/pending-art-next3-20261219.ts", title: "イラスト未生成pending生成バッチnext3（28枚）" },
   { file: "art/pending-art-next4-20261219.ts", title: "イラスト未生成pending生成バッチnext4（25枚）" },
+  { file: "art/pending-art-next5-0518-20261219.ts", title: "イラスト未生成pending生成バッチnext5-0518（4枚）" },
+  { file: "art/pending-art-next5-20261219.ts", title: "イラスト未生成pending生成バッチnext5（25枚）" },
+  { file: "art/pending-art-next6-20261219.ts", title: "イラスト未生成pending生成バッチnext6途中（4枚）" },
   { file: "art/fixed-20261219e.ts", title: "ダークライ・ミミッキュ・ゴンさん・レイザー・マスキッパ絵差し替え" },
 ];
