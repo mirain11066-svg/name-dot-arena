@@ -6409,6 +6409,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "bellibolt" && skillName === "アシッドボム") return 1;
   if (species === "futon2026" && skillName === "わ、ざと") return 1;
   if (species === "phinks" && skillName === "旅団の拳") return 2;
+  if (species === "prompto" && skillName === "スターシェル") return 1;
   if (species === "lugia" && skillName === "ぼうふう") return 3;
   if (species === "kanari" && skillName === "ほうでん") return 1;
   if (species === "luida" && skillName === "酒場の応援") return 2;
@@ -6481,6 +6482,7 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "bellibolt") return "遠";
   if (species === "futon2026") return "遠";
   if (species === "phinks") return "近";
+  if (species === "prompto") return "遠";
   if (species === "megaaerodactyl" && skillName === "ストーンエッジ") return "近";
   // ユフィ's 忍術 (player spec 2026-12-10) is loosed
   // from afar; ハンゾー's same-named 忍術 stays 近.
@@ -9223,7 +9225,8 @@ export function skillScopeMarkFor(skillName: string, species?: string): "単" | 
   if (species === "spidops" && skillName === "糸を吐く") return "全";
   if (species === "futon2026" && skillName === "わ、ざと") return "全";
   if (species === "phinks" && skillName === "旅団の拳") return "全";
-  if (species === "hydreigon" || species === "izuna" || species === "kuboyasu" || species === "escavalier" || species === "spidops" || species === "ceruledge" || species === "bellibolt" || species === "futon2026" || species === "phinks") return "単";
+  if (species === "prompto" && skillName === "スターシェル") return "全";
+  if (species === "hydreigon" || species === "izuna" || species === "kuboyasu" || species === "escavalier" || species === "spidops" || species === "ceruledge" || species === "bellibolt" || species === "futon2026" || species === "phinks" || species === "prompto") return "単";
   if ((species === "megapidgeot" || species === "pidgeot" || species === "lugia") && skillName === "ぼうふう") return "全";
   if (species === "luida" && skillName === "酒場の応援") return "全";
   if (species === "fuura" && (skillName === "バギクロス" || skillName === "ピオリム")) return "全";

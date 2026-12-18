@@ -2,7 +2,7 @@
 // 固定カード追加 (player specs 2026-12-18):
 // サザンドラ / うちはイズナ / 窪谷須亜蓮 / シュバルゴ /
 // ワナイダー / ソウブレイズ / ハラバリー / 布団ちゃん /
-// フィンクス。
+// フィンクス / プロンプト。
 // HP・レアリティは仕様通り固定 (HP は generate.ts
 // remapHpForBalance、レアリティは actions.ts
 // strengthRarity にピン)。絵は生成ドット絵
@@ -263,5 +263,28 @@ export function phinksCard(name: string): GeneratedCard {
     d2: "力任せに近距離の相手全員を薙ぎ払う。命中した相手のこうげきを30%の確率で1段階低下させる。使った後は2ターン使えない。",
     ab: ["廻天（リッパー・サイクロトロン）", "ターンが進むごとに、わざ1の威力が20アップする（最大60まで）。"],
     scene: { bgTop: "#4a1408", bgBottom: "#180602", pattern: "rays", effect: "embers", effectColor: "#ffb74d" },
+  });
+}
+
+// プロンプト・アージェンタム【SR】王子の親友、
+// メタル・ラブリー、HP880・こうげき35・すばやさ44。
+// スナップショット: 攻撃命中時30%すばやさ+1
+// (zetsuOnHit)。ペネトレイト240遠単メタル
+// 30%すばやさ-1、スターシェル120遠全メタル30%幻CT1。
+export const PROMPTO_NAMES = ["プロンプト", "プロンプト・アージェンタム", "ぷろんぷと", "Prompto", "Prompto Argentum"];
+export function promptoCard(name: string): GeneratedCard {
+  return fixed20261218("プロンプト・アージェンタム", {
+    epithet: "王子の親友", classId: "hero",
+    elementId: "metal", subElementId: "lovely",
+    hp: 880, atk: 35, def: 30, spd: 44,
+    form: "humanoid", species: "prompto",
+    skin: "#f2c79b", hair: "#f4d24a", primary: "#4a5a3a",
+    secondary: "#2a2a2a", accent: "#e8c83a",
+    s1: ["ペネトレイト", 240, "metal"],
+    d1: "銃で素早く撃ち抜いて遠距離から相手1体を攻撃する。命中した相手のすばやさを30%の確率で1段階低下させる。",
+    s2: ["スターシェル", 120, "metal"],
+    d2: "閃光弾を撃ち込んで遠距離から相手全員を攻撃する。命中した相手に30%の確率で幻を付与する。使った後は1ターン使えない。",
+    ab: ["スナップショット", "攻撃が命中した時、30%の確率で自身のすばやさを1段階上昇する。"],
+    scene: { bgTop: "#7ac7f0", bgBottom: "#3a7ab8", pattern: "rays", effect: "sparks", effectColor: "#ffffff" },
   });
 }
