@@ -6670,6 +6670,8 @@ function remapHpForBalance(card) {
     return { ...card, hp: 1080 }; // nda-hagoromo-photo-v1
   if (species === "floette")
     return { ...card, hp: 880 }; // nda-floette-photo-v1
+  if (species === "hatterene")
+    return { ...card, hp: 940 }; // nda-hatterene-photo-v1
   if (species === "primalgroudon")
     return { ...card, hp: 1080 };
   if (species === "primalkyogre")

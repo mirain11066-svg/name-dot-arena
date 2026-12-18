@@ -764,44 +764,51 @@ export function hattremCard(name) {
     scene: { bgTop: "#4d3d10", bgBottom: "#171106", pattern: "rays", effect: "sparkles", effectColor: "#ffe9a8" }
   };
 }
+// ブリムオン (Hatterene, fixed, player photo 2026-12-19):
+// SR, ものしずかポケモン, サイコ・ラブリー, HP940,
+// こうげき42, すばやさ24, ability マジックミラー
+// (状態異常の追加効果を跳ね返す: game.ts既存配線).
+// サイコキネシス (遠・単・サイコ, 260) 30%こうげき-1,
+// マジカルシャイン (遠・全・ラブリー, 140) 30%幻 CT2.
+// Art embedded-art/hatterene-art-v2.webp. nda-hatterene-photo-v1
 export function hattereneCard(name) {
   return {
-    name,
-    epithet: "森の静寂魔女",
+    name: "ブリムオン",
+    epithet: "ものしずかポケモン",
     classId: "monster",
-    elementId: "light",
-    rarity: "sp",
-    hp: 155,
-    atk: 24,
-    intel: 21,
-    def: 26,
-    spd: 12,
+    elementId: "psycho",
+    rarity: "sr",
+    hp: 940,
+    atk: 42,
+    intel: 42,
+    def: 36,
+    spd: 24,
     skill1Name: "サイコキネシス",
-    skill1Power: 250,
-    skill1Desc: null,
-    skill1Element: "light",
+    skill1Power: 260,
+    skill1Desc: "サイコパワーを敵1体へ遠距離から放つ。命中した相手のこうげきを30%の確率で1段階低下させる。",
+    skill1Element: "psycho",
     skill2Name: "マジカルシャイン",
-    skill2Power: 240,
-    skill2Desc: null,
+    skill2Power: 140,
+    skill2Desc: "まばゆい光を敵全体へ遠距離から放つ。命中した相手に30%の確率で幻状態にする。使用後は2ターン休む。",
     skill2Element: "lovely",
-    abilityName: null,
-    abilityDesc: null,
+    abilityName: "マジックミラー",
+    abilityDesc: "相手のわざの状態異常の追加効果を跳ね返す。",
     subElementId: "lovely",
     appearance: {
       species: "hatterene",
       form: "beast",
       skin: "#f8bbd0",
       hairStyle: 0,
-      hair: "#f06292",
-      primary: "#f06292",
+      hair: "#7fb3d5",
+      primary: "#7fb3d5",
       secondary: "#fce4ec",
-      accent: "#80deea",
+      accent: "#f06292",
       headgear: "none",
       weapon: "none",
       back: "none",
       eye: "#20242e"
     },
-    scene: { bgTop: "#4d3d10", bgBottom: "#171106", pattern: "rays", effect: "sparkles", effectColor: "#ffe9a8" }
+    scene: { bgTop: "#1d3a2a", bgBottom: "#0a1a12", pattern: "rays", effect: "sparkles", effectColor: "#ffe9a8" }
   };
 }
 // ブリムオン（キョダイマックス） (fixed SR, player spec 2026-12-17):

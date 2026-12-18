@@ -51,6 +51,8 @@ export function canonicalNameFor(rawName) {
     return "ドラパルト";
   if (name === "レジドラゴ" || name === "れじどらご" || name === "Regidrago")
     return "レジドラゴ";
+  if (name === "ブリムオン" || name === "ぶりむおん" || name === "Hatterene")
+    return "ブリムオン"; // nda-hatterene-photo-v1
   if (name === "進化の秘法" || name === "しんかのひほう")
     return "進化の秘宝";
   if (name === "ムク" || name === "むく")

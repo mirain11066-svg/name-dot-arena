@@ -21,7 +21,7 @@ import sinisteaArt from "../assets/sinistea-art.webp";
 import polteageistArt from "../assets/polteageist-art.webp";
 import hatennaArt from "../assets/hatenna-art.webp";
 import hattremArt from "../assets/hattrem-art.webp";
-import hattereneArt from "../assets/hatterene-art.webp";
+import hattereneArt from "../assets/hatterene-art-v2.webp"; // nda-hatterene-photo-v1
 import hattereneGigantamaxArt from "../assets/hatterene-gigantamax-art.webp";
 import impidimpArt from "../assets/impidimp-art.webp";
 import morgremArt from "../assets/morgrem-art.webp";

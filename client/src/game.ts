@@ -6429,6 +6429,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "hagoromo" && skillName === "求道玉") return 1; // nda-hagoromo-photo-v1
   if (species === "hagoromo" && skillName === "地爆天星") return 3;
   if (species === "floette" && skillName === "ようせいのかぜ") return 2; // nda-floette-photo-v1
+  if (species === "hatterene" && skillName === "マジカルシャイン") return 2; // nda-hatterene-photo-v1
   if (species === "jirachi" && skillName === "はめつのねがい") return 2; // nda-jirachi-fixed-v1
   if (species === "regieleki" && skillName === "ライジングボルト") return 1; // nda-regieleki-fixed-v1
   if (species === "regidrago" && skillName === "ドラゴンエナジー") return 2; // nda-regidrago-fixed-v1
@@ -6790,6 +6791,7 @@ if (species === "metagroudon" && skillName === "触手（しょくしゅ）") re
 if (species === "metagroudon") return "近";
 if (species === "hagoromo") return "遠"; // nda-hagoromo-photo-v1
 if (species === "floette") return "遠"; // nda-floette-photo-v1
+if (species === "hatterene") return "遠"; // nda-hatterene-photo-v1
 if (species === "jirachi" && skillName === "はめつのねがい") return "遠"; // nda-jirachi-fixed-v1
 if (species === "jirachi") return "近";
 if (species === "regieleki") return "遠"; // nda-regieleki-fixed-v1
@@ -9571,6 +9573,8 @@ export function skillScopeMarkFor(skillName: string, species?: string): "単" | 
   if (species === "hagoromo") return "単";
   if (species === "floette" && skillName === "ようせいのかぜ") return "全"; // nda-floette-photo-v1
   if (species === "floette") return "単";
+  if (species === "hatterene" && skillName === "マジカルシャイン") return "全"; // nda-hatterene-photo-v1
+  if (species === "hatterene") return "単";
   if (species === "jirachi") return "単"; // nda-jirachi-fixed-v1
   if (species === "regieleki") return "単"; // nda-regieleki-fixed-v1
   if (species === "regidrago" && skillName === "ドラゴンエナジー") return "全"; // nda-regidrago-fixed-v1
