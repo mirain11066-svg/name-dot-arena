@@ -2769,7 +2769,7 @@ export function CardView({
             aria-label={`アビリティ「${fighter.abilityName}」の詳細`}
           >
             <div
-              className="skill-plate detail-pop"
+              className="skill-plate detail-pop relative"
               style={{
                 background:
                   "radial-gradient(rgba(201,236,74,0.14) 1.2px, transparent 1.6px) 0 0 / 9px 9px, linear-gradient(160deg, rgba(24,38,10,0.97), rgba(6,10,24,0.96) 55%)",
@@ -2780,7 +2780,28 @@ export function CardView({
                   "0 14px 34px rgba(0,0,0,0.7), 0 0 22px rgba(163,204,46,0.4), inset 0 1px 0 rgba(255,255,255,0.25)",
               }}
             >
-              <p className="flex items-center gap-1.5">
+              <button
+                type="button"
+                aria-label="詳細を閉じる"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setAbilityOpen(false);
+                }}
+                className="nda-detail-redx-v1"
+                style={{
+                  position: "absolute", top: 6, right: 6, zIndex: 7,
+                  width: 34, height: 34, borderRadius: 999,
+                  display: "flex", alignItems: "center", justifyContent: "center",
+                  background: "linear-gradient(180deg,#ff7a6b,#e0231a 55%,#a8120c)",
+                  border: "2px solid #5c0a06",
+                  boxShadow: "0 3px 0 #5c0a06, inset 0 2px 0 rgba(255,255,255,0.55), 0 0 12px rgba(224,35,26,0.55)",
+                  color: "#fff", fontSize: 18, fontWeight: 900, lineHeight: 1,
+                  cursor: "pointer", textShadow: "0 1px 0 rgba(0,0,0,0.6)",
+                }}
+              >
+                ✕
+              </button>
+              <p className="flex items-center gap-1.5" style={{ paddingRight: 40 }}>
                 <span
                   aria-hidden="true"
                   className="font-dot"
@@ -2831,7 +2852,7 @@ export function CardView({
             onClick={(e) => e.stopPropagation()}
           >
             <div
-              className="skill-plate detail-pop"
+              className="skill-plate detail-pop relative"
               style={{
                 background: `radial-gradient(rgba(255,255,255,0.12) 1.2px, transparent 1.6px) 0 0 / 9px 9px, linear-gradient(160deg, ${(ELEMENT_COLORS[skillDetail === 1 ? fighter.skill1Element : skillDetail === 2 ? fighter.skill2Element : (thirdSkillOfSpecies(species, fighter.name)?.element ?? "normal")] ?? "#5a7bd4")}40, rgba(6,10,24,0.96) 55%)`,
                 border: `2px solid ${ELEMENT_COLORS[skillDetail === 1 ? fighter.skill1Element : skillDetail === 2 ? fighter.skill2Element : (thirdSkillOfSpecies(species, fighter.name)?.element ?? "normal")] ?? "#5a7bd4"}`,
@@ -2840,6 +2861,28 @@ export function CardView({
                 boxShadow: `0 14px 34px rgba(0,0,0,0.7), 0 0 22px ${(ELEMENT_COLORS[skillDetail === 1 ? fighter.skill1Element : skillDetail === 2 ? fighter.skill2Element : (thirdSkillOfSpecies(species, fighter.name)?.element ?? "normal")] ?? "#5a7bd4")}66, inset 0 1px 0 rgba(255,255,255,0.25)`,
               }}
             >
+              <button
+                type="button"
+                aria-label="詳細を閉じる"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSkillDetail(null);
+                }}
+                className="nda-detail-redx-v1"
+                style={{
+                  position: "absolute", top: 6, right: 6, zIndex: 7,
+                  width: 34, height: 34, borderRadius: 999,
+                  display: "flex", alignItems: "center", justifyContent: "center",
+                  background: "linear-gradient(180deg,#ff7a6b,#e0231a 55%,#a8120c)",
+                  border: "2px solid #5c0a06",
+                  boxShadow: "0 3px 0 #5c0a06, inset 0 2px 0 rgba(255,255,255,0.55), 0 0 12px rgba(224,35,26,0.55)",
+                  color: "#fff", fontSize: 18, fontWeight: 900, lineHeight: 1,
+                  cursor: "pointer", textShadow: "0 1px 0 rgba(0,0,0,0.6)",
+                }}
+              >
+                ✕
+              </button>
+
               {(() => {
                 const third = thirdSkillOfSpecies(species, fighter.name);
                 const nm = skillDetail === 1 ? fighter.skill1Name : skillDetail === 2 ? fighter.skill2Name : (third?.name ?? "");
