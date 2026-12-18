@@ -1412,3 +1412,102 @@ export function hachiware2026Card(name: string): GeneratedCard {
     scene: { bgTop: "#f7b955", bgBottom: "#fff3c4", pattern: "rays", effect: "sparkles", effectColor: "#ffffff" },
   });
 }
+
+// キング怠惰の罪、リーフ・ラブリー、
+// HP940・こうげき43・すばやさ44 (player spec
+// 2026-12-18、七つの大罪)。災厄（ディザスター）:
+// 状態異常の相手への与ダメ20%アップ
+// (rikyuDamageMult)。霊槍シャスティフォル260遠単
+// リーフ30%石化、光華（サンフラワー）140遠全
+// ファイア30%やけどCT2。裸名キングは候補選択
+// (ワンパンマン／七つの大罪)。
+export const KING2026_NAMES = ["キング（七つの大罪）", "七つの大罪のキング", "ハーレクイン", "はーれくいん", "きんぐ（ななつのたいざい）", "King (Seven Deadly Sins)", "Harlequin"];
+export function king2026Card(name: string): GeneratedCard {
+return fixed20261218("キング（七つの大罪）", {
+epithet: "怠惰の罪", classId: "mage",
+elementId: "leaf", subElementId: "lovely",
+hp: 940, atk: 43, def: 34, spd: 44,
+form: "humanoid", species: "king2026",
+skin: "#ffe0d0", hair: "#c96a2a", primary: "#26355e",
+secondary: "#e8862a", accent: "#3ecf8a",
+s1: ["霊槍シャスティフォル（れいそうシャスティフォル）", 260, "leaf"],
+d1: "霊槍シャスティフォルで遠距離から相手1体を貫く。命中した相手に30%の確率で石化を付与する。",
+s2: ["光華（サンフラワー）", 140, "flame"],
+d2: "光華の光線で遠距離から相手全員を焼く。命中した相手に30%の確率でやけどを付与する。使った後は2ターン使えない。",
+ab: ["災厄（ディザスター）", "状態異常の相手への与ダメが20%アップする。"],
+scene: { bgTop: "#2a5a3a", bgBottom: "#122a1a", pattern: "motes", effect: "sparkles", effectColor: "#a8e8b8"},
+});
+}
+
+// スモーカー白猟のスモーカー、ウィンド・
+// ブレイブ、HP980・こうげき42・すばやさ40
+// (player spec 2026-12-18、ONE PIECE)。
+// モクモクの実: 攻撃を受けた時30%煙になって回避
+// (rkEvadeChance)。ホワイト・ブロー260遠単
+// ウィンド30%すくみ、ホワイト・アウト威力なし
+// 遠全・相手全体30%拘束CT2 (useWhiteOut)。
+export const SMOKER2026_NAMES = ["スモーカー", "すもーかー", "Smoker"];
+export function smoker2026Card(name: string): GeneratedCard {
+return fixed20261218("スモーカー", {
+epithet: "白猟のスモーカー", classId: "hero",
+elementId: "wind", subElementId: "brave",
+hp: 980, atk: 42, def: 36, spd: 40,
+form: "humanoid", species: "smoker2026",
+skin: "#ffe0d0", hair: "#e8ecf2", primary: "#3a4a5a",
+secondary: "#e8ecf2", accent: "#8ab8d8",
+s1: ["ホワイト・ブロー", 260, "wind"],
+d1: "煙の拳で遠距離から相手1体を殴り飛ばす。命中した相手に30%の確率ですくみを付与する。",
+s2: ["ホワイト・アウト", 0, "wind"],
+d2: "煙で相手全員を包み込む。相手全体に30%の確率で拘束を付与する。使った後は2ターン使えない。",
+ab: ["モクモクの実", "攻撃を受けた時、30%の確率で煙になって回避する。"],
+scene: { bgTop: "#4a5a6a", bgBottom: "#222a33", pattern: "waves", effect: "motes", effectColor: "#e8ecf2"},
+});
+}
+
+// うさぎ草むしり検定3級、ラブリー・
+// ブレイブ、HP890・こうげき37・すばやさ46
+// (player spec 2026-12-18、ちいかわ)。
+// 草むしり検定3級: 攻撃命中時30%自身すばやさ+1。
+// 黄色い棒240近単ファイア30%やけど、ウラララ
+// 110遠全ノーン30%幻CT1。
+export const USAGI2026_NAMES = ["うさぎ", "うさぎ（ちいかわ）", "Usagi"];
+export function usagi2026Card(name: string): GeneratedCard {
+return fixed20261218("うさぎ", {
+epithet: "草むしり検定3級", classId: "monster",
+elementId: "lovely", subElementId: "brave",
+hp: 890, atk: 37, def: 30, spd: 46,
+form: "beast", species: "usagi2026",
+skin: "#f6e3a1", hair: "#f4c92f", primary: "#f6c945",
+secondary: "#fff6d8", accent: "#e8862a",
+s1: ["黄色い棒（きいろいぼう）", 240, "flame"],
+d1: "両端が爆発する黄色い棒で近距離から相手1体を攻撃する。命中した相手に30%の確率でやけどを付与する。",
+s2: ["ウラララ", 110, "normal"],
+d2: "奇声を上げて遠距離から相手全員を驚かせる。命中した相手に30%の確率で幻を付与する。使った後は1ターン使えない。",
+ab: ["草むしり検定3級（くさむしりけんていさんきゅう）", "攻撃が命中した時、30%の確率で自身のすばやさが1段階上昇する。"],
+scene: { bgTop: "#7ac74a", bgBottom: "#3a7a2a", pattern: "motes", effect: "sparkles", effectColor: "#fff6a8"},
+});
+}
+
+// たしぎ海軍大佐、メタル・ブレイブ、
+// HP890・こうげき36・すばやさ44 (player spec
+// 2026-12-18、ONE PIECE)。刀マニア: メタル属性の
+// 相手への与ダメ20%アップ (rikyuDamageMult)。
+// 斬時雨240近単メタル30%すくみ、乱香蝶120近全
+// メタル30%すばやさ1段階低下CT1。
+export const TASHIGI2026_NAMES = ["たしぎ", "Tashigi"];
+export function tashigi2026Card(name: string): GeneratedCard {
+return fixed20261218("たしぎ", {
+epithet: "海軍大佐", classId: "swordsman",
+elementId: "metal", subElementId: "brave",
+hp: 890, atk: 36, def: 30, spd: 44,
+form: "humanoid", species: "tashigi2026",
+skin: "#ffe0d0", hair: "#2a3a6a", primary: "#2a4d9b",
+secondary: "#ffffff", accent: "#d92b3a",
+s1: ["斬時雨（きりしぐれ）", 240, "metal"],
+d1: "名刀・時雨で近距離から相手1体を斬る。命中した相手に30%の確率ですくみを付与する。",
+s2: ["乱香蝶（らんがちょう）", 120, "metal"],
+d2: "蝶のように舞う斬撃で近距離から相手全員を斬る。命中した相手に30%の確率ですばやさが1段階低下する。使った後は1ターン使えない。",
+ab: ["刀マニア（かたなマニア）", "メタル属性の相手への与ダメが20%アップする。"],
+scene: { bgTop: "#3a6a9a", bgBottom: "#1a3350", pattern: "waves", effect: "sparkles", effectColor: "#b8dcff"},
+});
+}

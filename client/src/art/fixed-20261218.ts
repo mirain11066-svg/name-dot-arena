@@ -68,6 +68,10 @@ import katojun2026Art from "../assets/katojun2026-art.webp";
 import garumazzo2026Art from "../assets/garumazzo2026-art.webp";
 import megadragoniteArt from "../assets/megadragonite-art.webp";
 import hachiware2026Art from "../assets/hachiware2026-art.webp";
+import king2026Art from "../assets/king2026-art.webp";
+import smoker2026Art from "../assets/smoker2026-art.webp";
+import usagi2026Art from "../assets/usagi2026-art.webp";
+import tashigi2026Art from "../assets/tashigi2026-art.webp";
 
 export const ART: Record<string, { src: string; objectPosition: string }> = {
   hydreigon: { src: hydreigonArt, objectPosition: "50% 50%" },
@@ -135,4 +139,8 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   garumazzo2026: { src: garumazzo2026Art, objectPosition: "50% 50%" },
   megadragonite: { src: megadragoniteArt, objectPosition: "50% 50%" },
   hachiware2026: { src: hachiware2026Art, objectPosition: "50% 50%" },
+  king2026: { src: king2026Art, objectPosition: "50% 50%" },
+  smoker2026: { src: smoker2026Art, objectPosition: "50% 50%" },
+  usagi2026: { src: usagi2026Art, objectPosition: "50% 50%" },
+  tashigi2026: { src: tashigi2026Art, objectPosition: "50% 50%" },
 };

@@ -6467,6 +6467,10 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "katojun2026" && skillName === "とてつもない大声（とてつもないおおごえ）") return 2;
   if (species === "garumazzo2026" && skillName === "イオナズン") return 2;
   if (species === "hachiware2026" && skillName === "なんとかなれーッ") return 1;
+ if (species === "king2026" && skillName === "光華（サンフラワー）") return 2;
+ if (species === "smoker2026" && skillName === "ホワイト・アウト") return 2;
+ if (species === "usagi2026" && skillName === "ウラララ") return 1;
+ if (species === "tashigi2026" && skillName === "乱香蝶（らんがちょう）") return 1;
   if (species === "hassan2026" && skillName === "せいけんづき") return 1;
   if (species === "mireyu2026" && skillName === "ベホイミ") return 1;
   if (species === "mireyu2026" && skillName === "スクルト") return 2;
@@ -6606,7 +6610,10 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "terry2026" && skillName === "らいめいのけん") return "遠";
   if (species === "yoshinama2026" && skillName === "全部...全部出す。") return "近";
   if (species === "yoshinama2026") return "遠";
-  if (species === "barbara2026" || species === "maomao2026" || species === "pisaro2026" || species === "katojun2026" || species === "garumazzo2026" || species === "megadragonite") return "遠";
+  if (species === "barbara2026" || species === "maomao2026" || species === "pisaro2026" || species === "katojun2026" || species === "garumazzo2026" || species === "megadragonite" || species === "king2026" || species === "smoker2026") return "遠";
+ if (species === "usagi2026" && skillName === "黄色い棒（きいろいぼう）") return "近";
+ if (species === "usagi2026") return "遠";
+ if (species === "tashigi2026") return "近";
   if (species === "jinshi2026" && skillName === "剣術（けんじゅつ）") return "近";
   if (species === "jinshi2026") return "遠";
   if (species === "despisaro2026" && skillName === "魔族の爪（まぞくのつめ）") return "近";
@@ -9402,6 +9409,14 @@ export function skillScopeMarkFor(skillName: string, species?: string): "単" | 
   if (species === "katojun2026" && skillName === "とてつもない大声（とてつもないおおごえ）") return "全";
   if (species === "katojun2026") return "単";
   if (species === "garumazzo2026" && skillName === "イオナズン") return "全";
+ if (species === "king2026" && skillName === "光華（サンフラワー）") return "全";
+ if (species === "king2026") return "単";
+ if (species === "smoker2026" && skillName === "ホワイト・アウト") return "全";
+ if (species === "smoker2026") return "単";
+ if (species === "usagi2026" && skillName === "ウラララ") return "全";
+ if (species === "usagi2026") return "単";
+ if (species === "tashigi2026" && skillName === "乱香蝶（らんがちょう）") return "全";
+ if (species === "tashigi2026") return "単";
   if (species === "garumazzo2026") return "単";
   if (species === "chamoro") return "単";
   if (species === "lucci" || species === "lucci-awakened" || species === "dhoulmagus" || species === "dhoulmagus-bird") return "単";
