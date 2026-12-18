@@ -956,6 +956,8 @@ import "./cards/series-defs-8"; // 作品別DEFSテーブル（続き）
 import "./cards/series-defs-9"; // 作品別DEFSテーブル（続き）
 import { generateSeriesBatchCard } from "./cards/series-dispatch";
 import { recentFixedCard } from "./cards/recent-dispatch";
+import { KAMEN_RIDER_DEFS } from "./cards/kamen-rider";
+const KAMEN_RIDER_SPECIES = new Set(KAMEN_RIDER_DEFS.map((d) => d.species));
 
 function generateFromNameInner(rawName) {
   // 生の名前でも直近固定を先に当てる: ムクは正規名変換で
@@ -6615,6 +6617,7 @@ var FINAL_HP_PIN = {
   ffgilgamesh: 500
 };
 function remapHpForBalance(card) {
+  if (KAMEN_RIDER_SPECIES.has(card.appearance.species ?? "")) return card; // 仮面ライダー100枚 HP固定 (2026-12-19)
   if (card.appearance.species === "buchinyan") {
     return { ...card, hp: scalePinnedHp(520, card.rarity) };
   }

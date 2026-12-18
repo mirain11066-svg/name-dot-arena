@@ -1,3 +1,4 @@
+import { KAMEN_RIDER_EFFECTS } from "./kamen-rider-effects";
 
 // 表記統一 (2026-12-14): stored cards may still carry the
 // old wording; normalize at display / detection time.
@@ -6320,6 +6321,7 @@ export function skillCooldownTurns(skillName: string): number {
 // ゴッドハンド is a plain strike with no cooldown, so these are
 // keyed by his species, not by the skill name alone.)
 export function skillCooldownTurnsFor(skillName: string, species?: string): number {
+  const krCt = species ? KAMEN_RIDER_EFFECTS[species] : null; if (krCt) return skillName === krCt.s1 ? krCt.s1Ct : skillName === krCt.s2 ? krCt.s2Ct : 0;
   if (species === "endo") {
     if (skillName === "ゴッドハンド") return 1;
     if (skillName === "マジンザハンド" || skillName === "マジン・ザ・ハンド") return 2;
@@ -6617,6 +6619,7 @@ export function skillRangeMark(skillName: string): "近" | "遠" {
 // メガプテラ's ストーンエッジ is a close-range slash,
 // while the base users throw theirs from afar.
 export function skillRangeMarkFor(skillName: string, species?: string): "近" | "遠" {
+  const krR = species ? KAMEN_RIDER_EFFECTS[species] : null; if (krR) return skillName === krR.s2 ? krR.s2Range : krR.s1Range;
   // 固定カード追加 (player specs 2026-12-18): 距離。
   if (species === "hydreigon") return "遠";
   if (species === "izuna" && skillName === "火遁・豪火球の術") return "遠";
@@ -9503,6 +9506,7 @@ export function skillScopeMark(skillName: string): "単" | "全" {
 // ほうでん roll over the whole enemy side only on those
 // forms (user-confirmed for the ピジョット line).
 export function skillScopeMarkFor(skillName: string, species?: string): "単" | "全" {
+  const krS = species ? KAMEN_RIDER_EFFECTS[species] : null; if (krS) return skillName === krS.s2 ? krS.s2Scope : krS.s1Scope;
   // nda-ajuro-rush-random-all-v1: アジュロラッシュは全体攻撃として
   // ランダムな相手へ合計5回（1人あたり50×5ではない）。
   if (species === "ajurozak" && skillName === "アジュロラッシュ") return "全";
