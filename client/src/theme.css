@@ -12336,3 +12336,12 @@ body {
 body {
   font-variant-ligatures: none;
 }
+
+/* nda-polish-forced-colors-art-v1 (2026-12-18): Windowsの
+   高コントラスト（強制カラー）で開くと、カード絵や生成UI
+   素材の色がシステム色に置き換わってドット絵が潰れて
+   見えることがある。画像だけ元の色のまま出し、文字や
+   ボタンは今まで通り。寸法は変えない。末尾固定。 */
+img, canvas, video {
+  forced-color-adjust: none;
+}
