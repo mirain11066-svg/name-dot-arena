@@ -11794,9 +11794,10 @@ export function fusionFormFor(f: Fighter): Fighter | null {
 export const RARITY_COLOR: Record<string, string> = {
   normal: "#8d99b8",
   rare: "#3fa7f5",
-  sr: "#f5a623",
-  super: "#b06af0",
-  ultra: "#f06292",
+  // SR gold / SSR purple (player request 2026-12-19).
+  sr: "#f5b921",
+  super: "#9a5cf0",
+  ultra: "#9a5cf0",
   // UR (legend) wears crimson red （紅色）.
   legend: "#e60033",
   // SP is shown rainbow wherever a gradient can be used; this is

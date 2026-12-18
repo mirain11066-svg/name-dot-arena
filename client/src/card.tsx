@@ -10,9 +10,9 @@ import { FULL_CARD_ART, ITEM_ART, type Appearance } from "./sprite";
 import megaMark from "./assets/mega-mark.webp";
 import dynamaxIcon from "./assets/dynamax-icon.webp";
 import rarityBadgeN from "./assets/ui-rarity-n.webp";
-import rarityBadgeR from "./assets/ui-rarity-r.webp";
-import rarityBadgeSr from "./assets/ui-rarity-sr.webp";
-import rarityBadgeSsr from "./assets/ui-rarity-ssr.webp";
+import rarityBadgeR from "./assets/ui-rarity-r-v2.webp";
+import rarityBadgeSr from "./assets/ui-rarity-sr-gold.webp";
+import rarityBadgeSsr from "./assets/ui-rarity-ssr-purple.webp";
 import rarityBadgeUr from "./assets/ui-rarity-ur.webp";
 import rarityBadgeLr from "./assets/ui-rarity-lr.webp";
 import premiumSleeveArt from "./assets/ui-premium-sleeve.webp";
@@ -922,7 +922,7 @@ function SkillBanner({
 }
 
 // Rarity crest art (generated dot-art diamond badges, one per
-// tier: N grey / R blue / SR purple / SSR gold-winged / UR
+// tier: N grey / R blue / SR gold / SSR purple-winged / UR
 // crimson-winged / LR rainbow-white-winged). Legacy ids read as
 // their modern tier, matching RARITY_LABEL.
 export const RARITY_BADGE_ART: Record<string, string> = {
@@ -1908,10 +1908,14 @@ export function CardView({
       : fighter.rarity === "legend"
         ? // UR wears crimson （紅色）.
           "linear-gradient(115deg,#8f0020,#e60033,#ff5c7a,#b3001b,#8f0020,#e60033,#ff8fa3)"
-        : fighter.rarity === "ultra" || fighter.rarity === "sp"
+        : fighter.rarity === "sp"
           ? "linear-gradient(115deg,#f4b92f,#f06292,#9a5cf0,#38bdf8,#3ecf5a,#f4b92f,#f06292)"
-      : (fighter.rarity === "super" || fighter.rarity === "sr")
-        ? "linear-gradient(115deg,#9a5cf0,#f06292,#38bdf8,#9a5cf0,#f06292)"
+        : fighter.rarity === "ultra" || fighter.rarity === "super"
+          ? // SSR wears purple (player request 2026-12-19).
+            "linear-gradient(115deg,#5b21b6,#9a5cf0,#c9a6ff,#7c3aed,#5b21b6,#9a5cf0,#c9a6ff)"
+      : fighter.rarity === "sr"
+        ? // SR wears gold (player request 2026-12-19).
+          "linear-gradient(115deg,#8a5a00,#f4c92f,#fff3b0,#d97706,#8a5a00,#f4c92f,#fff3b0)"
         : fighter.rarity === "rare"
           ? "linear-gradient(115deg,#3fa7f5,#9adcff,#3fa7f5,#7ab8f5)"
           : "linear-gradient(115deg,#5a6890,#8d99b8,#5a6890,#8d99b8)";
