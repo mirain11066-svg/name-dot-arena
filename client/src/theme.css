@@ -13201,3 +13201,73 @@ html[data-nda-fps="30"] .nda-ticket-slot-flash { animation-duration: 1.45s !impo
 
 /* nda-no-efficacy-in-card-detail-v1 (2026-12-19): コレクション・
    カードのわざ閲覧の効く/効かない表示を完全削除。CSSも残さない。 */
+
+/* nda-ticket-vertical-v3 (2026-12-19 写真IMG_9103): 投入演出で
+   ガチャ機が小さくなって上に行き、下に渦の円が出ていた。
+   渦・閃光・光尾・切断は全廃。チケットが縦(90度)になって
+   チケット入れへ滑り込む演出だけにする。演出〜ダイヤル中も
+   チケット分の高さを残して機体を通常サイズ・通常位置に固定。
+   transform/opacityのみでFPS30でも軽い。末尾固定。 */
+.nda-ticket-vortex, .nda-ticket-slot-flash, .nda-ticket-trail { display: none !important; }
+.nda-ticket-spacer { flex: none !important; width: 100%; }
+@media (min-width: 1024px) {
+  /* PCはチケットが左下固定で流れに入っていないので高さ不要 */
+  .nda-ticket-spacer { display: none !important; }
+}
+@media (max-width: 767px) {
+  .summon-screen--gacha-only:has(.nda-ticket-insert) > .summon-stage,
+  .summon-screen--gacha-only:has(.gacha-dial-closeup) > .summon-stage {
+    flex: 1 1 auto !important; height: auto !important; min-height: 0 !important;
+  }
+  .summon-screen--gacha-only:has(.nda-ticket-insert) .gacha-stage,
+  .summon-screen--gacha-only:has(.gacha-dial-closeup) .gacha-stage {
+    flex: 1 1 auto !important; min-height: 0 !important;
+  }
+}
+.nda-ticket-insert {
+  position: fixed; z-index: 72; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px; padding: 10px 18px; box-sizing: border-box;
+  background-image: var(--gacha-ticket-art);
+  background-size: 100% 100%; background-repeat: no-repeat; background-position: center;
+  border-radius: 8px; color: #241a4d;
+  filter: drop-shadow(0 16px 26px rgba(74,48,8,.5));
+  will-change: transform, opacity;
+  animation: nda-ticket-insert 1.2s cubic-bezier(.45,.02,.25,1) both !important;
+}
+.nda-ticket-insert b {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(12px, 3.2vw, 18px); letter-spacing: .14em; white-space: nowrap;
+}
+.nda-ticket-insert em {
+  font-style: normal; font-weight: 900; font-size: clamp(18px, 5vw, 28px);
+  max-width: 92%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+@keyframes nda-ticket-insert {
+  0% { transform: translate(0,0) rotate(-1deg) scale(1); opacity: 1; }
+  18% { transform: translate(0,-16px) rotate(0deg) scale(1.04); opacity: 1; }
+  42% { transform: translate(calc(var(--cut-dx)*.18),calc(var(--cut-dy)*.18 - 26px)) rotate(-90deg) scale(.86); opacity: 1; }
+  68% { transform: translate(calc(var(--cut-dx)*.82),calc(var(--cut-dy)*.82 + 40px)) rotate(-90deg) scale(.8); opacity: 1; }
+  86% { transform: translate(var(--cut-dx),calc(var(--cut-dy) + 8px)) rotate(-90deg) scale(.6,.78); opacity: 1; }
+  96% { transform: translate(var(--cut-dx),calc(var(--cut-dy) - 10px)) rotate(-90deg) scale(.16,.62); opacity: 1; }
+  100% { transform: translate(var(--cut-dx),calc(var(--cut-dy) - 16px)) rotate(-90deg) scale(.04,.55); opacity: 0; }
+}
+/* チケット入れの口: 細い横スリットだけ（円は出さない） */
+.nda-ticket-slot {
+  position: fixed; z-index: 71; pointer-events: none;
+  width: min(128px, 36vw); height: 13px; border-radius: 999px;
+  background: linear-gradient(180deg, #2b1c05, #120b02 55%, #3a2708);
+  box-shadow: 0 0 0 3px #d9a83c, 0 0 18px rgba(255,215,106,.9), inset 0 3px 6px #000;
+  transform: translate(-50%,-50%) scaleX(.4); opacity: 0;
+  animation: nda-ticket-slot 1.2s ease-out both !important;
+}
+@keyframes nda-ticket-slot {
+  0%, 45% { opacity: 0; transform: translate(-50%,-50%) scaleX(.4); }
+  62%, 90% { opacity: 1; transform: translate(-50%,-50%) scaleX(1); }
+  100% { opacity: 0; transform: translate(-50%,-50%) scaleX(.7); }
+}
+html[data-nda-fps="30"] .nda-ticket-insert,
+html[data-nda-fps="30"] .nda-ticket-slot { animation-duration: 1.2s !important; animation-iteration-count: 1 !important; }
+@media (prefers-reduced-motion: reduce) {
+  .nda-ticket-insert, .nda-ticket-slot { animation-duration: .16s !important; }
+}

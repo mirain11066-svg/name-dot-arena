@@ -1222,6 +1222,9 @@ function SummonView({
   // nda-ticket-cut-suck-v1: 投入時はチケットがミシン目で
   // 切れて、投入口へ吸い込まれて消える演出を挟む。
   const [ticketCut, setTicketCut] = useState<{ kind: "monster" | "item"; label: string; left: number; top: number; width: number; height: number; dx: number; dy: number; slotLeft: number; slotTop: number } | null>(null);
+  // nda-ticket-vertical-v3: 投入演出〜ダイヤル中もチケット分の
+  // 高さを残し、ガチャ機の大きさ・位置を通常時から変えない。
+  const [ticketSpacerH, setTicketSpacerH] = useState(0);
   const ticketCutTimerRef = useRef<number | null>(null);
   const [dialProgress, setDialProgress] = useState(0);
   const dialProgressRef = useRef(0);
@@ -1553,8 +1556,12 @@ function SummonView({
       setInsertedKind(target);
       return;
     }
+    // キーボードが開いたままだと画面高さが縮んで機体まで
+    // 小さくなるので、投入前に閉じる。
+    (document.activeElement as HTMLElement | null)?.blur?.();
     const tr = ticketEl.getBoundingClientRect();
     const sr = tierEl.getBoundingClientRect();
+    setTicketSpacerH(tr.height + 6);
     setTicketCut({
       kind: target,
       label: name.trim(),
@@ -1566,7 +1573,7 @@ function SummonView({
     });
     playCoinTick(0.85);
     window.setTimeout(() => playFileSe(dialRatchetSe, 0.55), 520);
-    window.setTimeout(() => playFileSe(gachaHeavyTapSe, 0.8), 1180);
+    window.setTimeout(() => playFileSe(gachaHeavyTapSe, 0.8), 980);
     try { navigator.vibrate?.([18, 40, 30, 60, 70]); } catch { /* no haptics */ }
     const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     if (ticketCutTimerRef.current) window.clearTimeout(ticketCutTimerRef.current);
@@ -1576,7 +1583,7 @@ function SummonView({
       // ガチャ後はデフォルト位置に戻る（置いた場所に残さない）。
       setTicketPos({ x: 0, y: 0 });
       setInsertedKind(target);
-    }, reduced ? 160 : 1450);
+    }, reduced ? 160 : 1200);
   }
   // nda-polish-ticket-keyboard-v1: PCではドラッグしなくても
   // チケットにフォーカスして ↑/Enter=上の段、↓=下の段へ
@@ -2263,28 +2270,29 @@ function SummonView({
       ) : (
         ticketCut ? (
           <>
-            <div aria-hidden="true" style={{ height: ticketCut.height }} />
-            <span className="nda-ticket-vortex" aria-hidden="true" style={{ left: ticketCut.slotLeft, top: ticketCut.slotTop }}><i /><i /><i /></span>
-            <span className="nda-ticket-slot-flash" aria-hidden="true" style={{ left: ticketCut.slotLeft, top: ticketCut.slotTop }} />
+            {/* nda-ticket-vertical-v3: チケットが縦になって
+                チケット入れへ滑り込む演出。渦・円・閃光なし。
+                機体は通常サイズ・通常位置のまま。 */}
+            <div className="nda-ticket-spacer" aria-hidden="true" style={{ height: ticketSpacerH }} />
+            <span className="nda-ticket-slot" aria-hidden="true" style={{ left: ticketCut.slotLeft, top: ticketCut.slotTop }} />
             <div
-              className="ticket-cut nda-ticket-suck2"
+              className="nda-ticket-insert"
               aria-hidden="true"
               style={{
                 left: ticketCut.left, top: ticketCut.top,
                 width: ticketCut.width, height: ticketCut.height,
                 ["--cut-dx" as string]: `${ticketCut.dx}px`,
                 ["--cut-dy" as string]: `${ticketCut.dy}px`,
+                ["--gacha-ticket-art" as string]: `url(${gachaTicketArt})`,
               } as CSSProperties}
             >
-              <span className="ticket-cut-half ticket-cut-half--stub"><i>★</i></span>
-              <span className="ticket-cut-half ticket-cut-half--main">
-                <b>PLATINUM TICKET</b>
-                <em className="font-dot">{ticketCut.label}</em>
-              </span>
-              <span className="ticket-cut-sparks"><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /></span><span className="nda-ticket-trail" aria-hidden="true" />
+              <b>PLATINUM TICKET</b>
+              <em className="font-dot">{ticketCut.label}</em>
             </div>
           </>
         ) : insertedKind && phase === "idle" && !summonChoices ? (
+          <>
+          <div className="nda-ticket-spacer" aria-hidden="true" style={{ height: ticketSpacerH }} />
           <div className="gacha-dial-closeup" role="dialog" aria-label="ダイヤルを円を描いて時計回りに回す" style={{ ["--dial-progress" as string]: dialProgress } as CSSProperties}>
             <div
               className={`gacha-dial-big${dialProgress >= 0.75 ? " gacha-dial-big--near" : ""}${dialProgress >= 0.5 ? " gacha-dial-big--charge2" : dialProgress >= 0.25 ? " gacha-dial-big--charge1" : ""}${dialReverse ? " gacha-dial-big--reverse" : ""}`}
@@ -2320,6 +2328,7 @@ function SummonView({
             <span className={`gacha-dial-closeup-hint gacha-dial-mawase font-dot${dialReverse ? " gacha-dial-closeup-hint--reverse" : ""}`} aria-hidden="true">回せ！</span>
             <button type="button" className="platinum-ticket-btn gacha-dial-closeup-back" onClick={ejectTicket}>取り出す</button>
           </div>
+          </>
         ) : (
         <div
           id="platinum-ticket"
