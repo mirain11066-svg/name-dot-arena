@@ -12379,3 +12379,13 @@ img, canvas, video {
 :where(p, li) {
   text-autospace: normal;
 }
+
+/* nda-polish-jp-line-break-strict-v1 (2026-12-18): カード名・
+   二つ名・わざ説明などの日本語ラベルで、行頭に「っ」や
+   「ー」「ゃ」が来て読みにくく、枠の中で文字の並びが
+   崩れて見えることがある。禁則処理を厳密にして小さい
+   かなや長音が行頭に来ないようにする。寸法は変えない。
+   未対応ブラウザは無視するだけ。末尾固定。 */
+body {
+  line-break: strict;
+}
