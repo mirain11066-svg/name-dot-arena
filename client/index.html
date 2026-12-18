@@ -53,6 +53,8 @@
          出る静的起動画面。Reactが描画したら main.tsx / ガードが消す。
          旧indexに掴まった端末はこの画面すら出ないため、脱出は
          SW v3 の activate 時強制再読み込みが担う。 -->
+    <!-- nda-polish-boot-noscript-v1: JS無効時に読み込み中のまま固まらず理由を出し、
+         起動画面は読み上げにも出す（role=status） -->
     <!-- nda-polish-boot-loading-v1: 起動画面に金の読み込みバー（動きが苦手な設定では静止） -->
     <style>
       .nda-boot-bar{width:min(280px,70vw);height:14px;border:2px solid #b8860b;border-radius:999px;background:rgba(255,248,220,.85);overflow:hidden;box-shadow:0 2px 0 rgba(255,255,255,.9),inset 0 2px 4px rgba(74,48,0,.25)}
@@ -60,10 +62,14 @@
       @keyframes nda-boot-slide{from{transform:translateX(-8%)}to{transform:translateX(148%)}}
       @media (prefers-reduced-motion: reduce){.nda-boot-bar span{animation:none;width:100%}}
     </style>
-    <div id="nda-boot-splash" aria-hidden="true" style="position:fixed;inset:0;z-index:150;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(ellipse 340px 90px at 12% 8%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%),radial-gradient(ellipse 420px 110px at 82% 5%,rgba(255,255,255,.9),rgba(255,255,255,0) 70%),linear-gradient(180deg,#4f9fe0 0%,#8ec9f2 34%,#cfeafb 58%,#f3e5bd 82%,#e8d29a 100%);color:#4a3200;font-family:'DotGothic16','Hiragino Kaku Gothic ProN',sans-serif;text-align:center;padding:24px;pointer-events:none">
+    <div id="nda-boot-splash" role="status" aria-label="ネームドットアリーナ 読み込み中" style="position:fixed;inset:0;z-index:150;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(ellipse 340px 90px at 12% 8%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%),radial-gradient(ellipse 420px 110px at 82% 5%,rgba(255,255,255,.9),rgba(255,255,255,0) 70%),linear-gradient(180deg,#4f9fe0 0%,#8ec9f2 34%,#cfeafb 58%,#f3e5bd 82%,#e8d29a 100%);color:#4a3200;font-family:'DotGothic16','Hiragino Kaku Gothic ProN',sans-serif;text-align:center;padding:24px;pointer-events:none">
       <div style="font-size:clamp(28px,7vw,56px);font-weight:800;letter-spacing:.04em;text-shadow:0 2px 0 #fff,0 4px 14px rgba(74,48,0,.35)">ネームドットアリーナ</div>
       <div id="nda-boot-msg" style="font-size:clamp(15px,3.5vw,20px);font-weight:700;text-shadow:0 1px 0 #fff">読み込み中…</div>
       <div class="nda-boot-bar" aria-hidden="true"><span></span></div>
+      <noscript>
+        <style>#nda-boot-msg,.nda-boot-bar{display:none}</style>
+        <div style="font-size:clamp(15px,3.5vw,20px);font-weight:700;text-shadow:0 1px 0 #fff">JavaScriptを有効にしてね</div>
+      </noscript>
     </div>
     <div
       data-generated-space-root=""
