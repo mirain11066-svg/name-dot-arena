@@ -1227,6 +1227,7 @@ function SummonView({
   const [ticketSpacerH, setTicketSpacerH] = useState(0);
   const [stageFreezeH, setStageFreezeH] = useState(0); // 投入〜ダイヤル中は舞台高さを固定し機体を小さくしない
   const ticketCutTimerRef = useRef<number | null>(null);
+  const ticketInsertPendingRef = useRef(false); // nda-ticket-insert-v4
   const [dialProgress, setDialProgress] = useState(0);
   const dialProgressRef = useRef(0);
   // nda-dial-dopa-v1: ラチェットの刻みごとに光の輪が弾ける
@@ -1542,7 +1543,17 @@ function SummonView({
       });
       return;
     }
-    if (ticketCut) return;
+    if (ticketCut || ticketInsertPendingRef.current) return;
+    // nda-ticket-insert-v4: キーボードが閉じる前に測ると、
+    // 閉じた後のレイアウトとずれてチケットが下へ入り機体が
+    // 上に小さく見えた。先に閉じ、落ち着いてから測って始める。
+    const ae = document.activeElement as HTMLElement | null;
+    if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA")) {
+      ticketInsertPendingRef.current = true;
+      ae.blur();
+      window.setTimeout(() => { ticketInsertPendingRef.current = false; insertTicket(target); }, 360);
+      return;
+    }
     kindRef.current = target;
     setSummonKind(target);
     setNameError(null);
@@ -2004,7 +2015,7 @@ function SummonView({
             and the rarity plate. */}
         <div
           className={`gacha-stage gacha-stage--castle-town gacha-stage--${phase}${phase === "idle" && mode === "name" && name.trim() ? " gacha-stage--ready" : ""}`}
-          style={{ ["--gacha-accent" as string]: accent, ["--nda-stage-freeze-h" as string]: stageFreezeH ? `${stageFreezeH}px` : undefined } as CSSProperties}
+          style={{ ["--gacha-accent" as string]: accent, ["--nda-stage-freeze-h" as string]: stageFreezeH ? `${stageFreezeH}px` : undefined, ...(stageFreezeH > 0 && (ticketCut || insertedKind) ? { height: stageFreezeH, flex: "none" } : {}) } as CSSProperties}
         >
           <img src={castleTownBg} alt="" aria-hidden="true" className="gacha-stage-bg gacha-stage-bg--castle-town" draggable={false} />
           <div className="gacha-light-shaft" aria-hidden="true" />
