@@ -206,6 +206,7 @@ import { ART as ART_kamen_rider } from "./kamen-rider";
 import { ART as ART_sentai } from "./sentai";
 import { ART as ART_precure } from "./precure";
 import { ART as ART_fixed_20261219b } from "./fixed-20261219b";
+import { ART as ART_fixed_20261219c } from "./fixed-20261219c"; // nda-all-20261219c
 
 export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string }> = {
   ...ART_pokemon,
@@ -409,6 +410,7 @@ export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string
   ...ART_sentai,
   ...ART_precure,
   ...ART_fixed_20261219b,
+  ...ART_fixed_20261219c, // nda-all-20261219c
 };
 
 export const ITEM_ART: Record<string, { src: string; objectPosition: string }> = {

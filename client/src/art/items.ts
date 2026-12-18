@@ -57,8 +57,9 @@ import dragonititeArt from "../assets/dragonitite-art.webp";
 import heatraniteArt from "../assets/heatranite-art.webp";
 import beniiroArt from "../assets/beniiro-no-tama-art.webp";
 import aiiroArt from "../assets/aiiro-no-tama-art.webp";
-import midoriMenArt from "../assets/midori-no-men-art-v1.webp"; // nda-ogerpon-masks-v1
-import idoMenArt from "../assets/ido-no-men-art-v1.webp";
+import midoriMenArt from "../assets/midori-no-men-art-v2.webp"; // nda-all-20261219c photo mask
+import idoMenArt from "../assets/ido-no-men-art-v2.webp"; // nda-all-20261219c photo mask
+import emperorChipArt from "../assets/emperor-chip-art-v1.webp"; // nda-all-20261219c
 import kamadoMenArt from "../assets/kamado-no-men-art-v1.webp";
 import ishizueMenArt from "../assets/ishizue-no-men-art-v1.webp";
 import garchompiteArt from "../assets/garchompite-art.webp";
@@ -175,6 +176,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   "あいいろのたま": { src: aiiroArt, objectPosition: "50% 50%" },
   "みどりのめん": { src: midoriMenArt, objectPosition: "50% 50%" }, // nda-ogerpon-masks-v1
   "いどのめん": { src: idoMenArt, objectPosition: "50% 50%" },
+  "エンペラーチップ": { src: emperorChipArt, objectPosition: "50% 50%" }, // nda-all-20261219c
   "かまどのめん": { src: kamadoMenArt, objectPosition: "50% 50%" },
   "いしずえのめん": { src: ishizueMenArt, objectPosition: "50% 50%" },
   "ガブリアスナイト": { src: garchompiteArt, objectPosition: "50% 50%" },

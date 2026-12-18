@@ -6681,6 +6681,12 @@ function remapHpForBalance(card) {
   if (species === "garbodor") return { ...card, hp: 940 };
   if (species === "watchog" || species === "aloe-pokemon") return { ...card, hp: 900 };
   if (species === "padvalkyrie") return { ...card, hp: 980 };
+  if (species === "usapyon2026") return { ...card, hp: 880 }; // nda-all-20261219c
+  if (species === "usapyon-vader") return { ...card, hp: 920 };
+  if (species === "usapyon-emperor") return { ...card, hp: 1000 };
+  if (species === "kurapika2026") return { ...card, hp: 940 };
+  if (species === "kurapika-emperor") return { ...card, hp: 980 };
+  if (species === "uvogin2026") return { ...card, hp: 1050 };
   if (species === "hagoromo")
     return { ...card, hp: 1080 }; // nda-hagoromo-photo-v1
   if (species === "floette")

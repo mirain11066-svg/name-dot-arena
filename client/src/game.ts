@@ -6349,6 +6349,16 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "garbodor") return 0;
   if (species === "padvalkyrie" && skillName === "セイクリッドレイ") return 2;
   if (species === "padvalkyrie") return 0;
+  // nda-all-20261219c CT
+  if (species === "usapyon2026" && skillName.startsWith("あられの術")) return 1;
+  if (species === "usapyon2026") return 0;
+  if (species === "usapyon-vader" && skillName.startsWith("極太USAビーム")) return 2;
+  if (species === "usapyon-vader") return 0;
+  if (species === "usapyon-emperor" && skillName === "ラビットショット") return 1;
+  if (species === "usapyon-emperor" && skillName === "インペリアルビーム") return 2;
+  if (species === "kurapika2026") return 0;
+  if (species === "kurapika-emperor") return 1;
+  if (species === "uvogin2026") return 1;
   if (species === "endo") {
     if (skillName === "ゴッドハンド") return 1;
     if (skillName === "マジンザハンド" || skillName === "マジン・ザ・ハンド") return 2;
@@ -6820,6 +6830,12 @@ if ((species === "watchog" || species === "aloe-pokemon") && skillName === "さ�
 if (species === "watchog" || species === "aloe-pokemon") return "近";
 if (species === "padvalkyrie" && skillName === "セイクリッドレイ") return "遠";
 if (species === "padvalkyrie") return "近";
+if (["usapyon2026","usapyon-vader","usapyon-emperor"].includes(species)) return "遠"; // nda-all-20261219c
+if (species === "kurapika2026") return "遠";
+if (species === "kurapika-emperor" && skillName.startsWith("律する小指の鎖")) return "近";
+if (species === "kurapika-emperor") return "遠";
+if (species === "uvogin2026" && skillName.startsWith("破岩弾")) return "遠";
+if (species === "uvogin2026") return "近";
 if (species === "dragapult" && skillName === "ドラゴンアロー") return "遠"; // nda-dragapult-fixed-v1
 if (species === "dragapult") return "近";
 if (species === "primalgroudon") return "近";
@@ -9616,6 +9632,15 @@ if (species === "garbodor") return "単";
 if (species === "watchog" || species === "aloe-pokemon") return "単";
 if (species === "padvalkyrie" && skillName === "セイクリッドレイ") return "全";
 if (species === "padvalkyrie") return "単";
+if (species === "usapyon2026" && skillName.startsWith("あられの術")) return "全"; // nda-all-20261219c
+if (species === "usapyon2026") return "単";
+if (species === "usapyon-vader" && skillName.startsWith("極太USAビーム")) return "全";
+if (species === "usapyon-vader") return "単";
+if (species === "usapyon-emperor" && skillName === "インペリアルビーム") return "全";
+if (species === "usapyon-emperor") return "単";
+if (species === "kurapika2026" || species === "kurapika-emperor") return "単";
+if (species === "uvogin2026" && skillName.startsWith("破岩弾")) return "全";
+if (species === "uvogin2026") return "単";
 if (species === "dragapult") return "単"; // nda-dragapult-fixed-v1
   if (species === "primalgroudon" && skillName === "だんがいのつるぎ") return "全";
   if (species === "primalgroudon") return "単";
@@ -11955,12 +11980,6 @@ export function fusionFormFor(f: Fighter): Fighter | null {
   // so her form is previewed through the mega-style
   // オルギア button in card.tsx (orgiaAigisForm) and
   // never through the fusion （合体） slot.
-  // フランキー合体UI (player 2026-12-19: 合体UIがない):
-  // battle already transforms at HP50%以下 (battle.tsx);
-  // the card/detail 合体 button previews 将軍 from here.
-  if (species === "franky") {
-    return { ...frankyShogunFighter(f), artUrl: null };
-  }
   if (species === "greninja" && f.abilityName === "きずなへんげ") {
     return {
       ...f,
@@ -12048,6 +12067,7 @@ export type ItemEffectKind =
   | "ogerponIdo"
   | "ogerponKamado"
   | "ogerponIshizue" // nda-ogerpon-masks-v1
+  | "emperorChip" // nda-all-20261219c
   | "megaGC"
   | "megaGCZ"
   | "megaLC"
@@ -12626,6 +12646,15 @@ export const ISHIZUE_NO_MEN: ItemEffectDef = {
   cpuName: "いしずえのめん",
   cpuEpithet: "岩でできた重厚な灰色の仮面",
 };
+// エンペラーチップ (nda-all-20261219c): ベイダーモードの
+// USAピョンに使うとエンペラーモードに変身する。
+export const EMPEROR_CHIP: ItemEffectDef = {
+  kind: "emperorChip",
+  label: "エンペラーモード",
+  desc: "ベイダーモードのUSAピョンに使うと、エンペラーモードに変身する。",
+  cpuName: "エンペラーチップ",
+  cpuEpithet: "妖怪ウォッチに差し込む虹色のチップ",
+};
 
 export const MEGA_STONE_GC: ItemEffectDef = {
   kind: "megaGC",
@@ -13106,6 +13135,7 @@ export function itemEffectFor(cardName: string): ItemEffectDef {
   if (cardName.includes("いどのめん")) return IDO_NO_MEN;
   if (cardName.includes("かまどのめん")) return KAMADO_NO_MEN;
   if (cardName.includes("いしずえのめん")) return ISHIZUE_NO_MEN;
+  if (cardName.includes("エンペラーチップ")) return EMPEROR_CHIP; // nda-all-20261219c
   if (cardName.includes("ガブリアスナイトZ")) return MEGA_STONE_GCZ;
   if (cardName.includes("ガブリアスナイト")) return MEGA_STONE_GC;
   if (cardName.includes("ルカリオナイトZ")) return MEGA_STONE_LCZ;
@@ -16422,6 +16452,37 @@ export function frankyShogunFighter(base: Fighter): Fighter {
     skill2Desc: "背中の巨大な刀を振り回し、近距離の相手全員を切り裂く。30%の確率で相手のこうげきが1段階低下する。使用後は2ターン休む。",
     abilityName: "ワポメタル", abilityDesc: "自身の被ダメが20%ダウンする。",
     appearance: { ...base.appearance, species: "franky-shogun", form: "beast" } };
+}
+// USAピョン / クラピカ forms (nda-all-20261219c exact spec)
+export function usapyonVaderFighter(base: Fighter): Fighter {
+  return { ...base, name: "USAピョン（ベイダーモード）", epithet: "メリケン妖怪",
+    elementId: "brave", subElementId: "dark", rarity: "ultra", hp: 920, atk: 42, spd: 44,
+    skill1Name: "ラビットショット", skill1Power: 260, skill1Element: "dark",
+    skill1Desc: "赤いビームを敵1体へ遠距離から乱射する。30%の確率で恐怖を付与する。",
+    skill2Name: "極太USAビーム（ごくぶとUSAビーム）", skill2Power: 140, skill2Element: "brave",
+    skill2Desc: "極太ビームで遠距離の相手全員をなぎ払う。30%の確率でやけどを付与する。使用後は2ターン休む。",
+    abilityName: "怒り", abilityDesc: "自身の与ダメが20%アップする。アイテム「エンペラーチップ」を使うとエンペラーモードに変身する。",
+    appearance: { ...base.appearance, species: "usapyon-vader", form: "humanoid" } };
+}
+export function usapyonEmperorFighter(base: Fighter): Fighter {
+  return { ...base, name: "USAピョン（エンペラーモード）", epithet: "メリケン妖怪",
+    elementId: "brave", subElementId: "dark", rarity: "legend", hp: 1000, atk: 48, spd: 48,
+    skill1Name: "ラビットショット", skill1Power: 280, skill1Element: "dark",
+    skill1Desc: "ピンクのビームを敵1体へ遠距離から高速で乱射する。30%の確率で恐怖を付与する。使用後は1ターン休む。",
+    skill2Name: "インペリアルビーム", skill2Power: 150, skill2Element: "brave",
+    skill2Desc: "絶大な威力のビームで遠距離の相手全員をなぎ払う。30%の確率でやけどを付与する。使用後は2ターン休む。",
+    abilityName: "エンペラーモード", abilityDesc: "自身の与ダメが30%アップし、被ダメが10%ダウンする。",
+    appearance: { ...base.appearance, species: "usapyon-emperor", form: "humanoid" } };
+}
+export function kurapikaEmperorFighter(base: Fighter): Fighter {
+  return { ...base, name: "クラピカ（絶対時間）", epithet: "クルタ族の生き残り",
+    elementId: "metal", subElementId: "dark", rarity: "legend", hp: 980, atk: 46, spd: 46,
+    skill1Name: "束縛する中指の鎖（チェーンジェイル）", skill1Power: 280, skill1Element: "metal",
+    skill1Desc: "鎖で敵1体を遠距離から拘束し、絶状態にする。30%の確率で拘束を付与する。使用後は1ターン休む。",
+    skill2Name: "律する小指の鎖（ジャッジメントチェーン）", skill2Power: 270, skill2Element: "metal",
+    skill2Desc: "短剣の鎖を敵1体の心臓へ近距離から刺す。30%の確率で封印を付与する。使用後は1ターン休む。",
+    abilityName: "絶対時間（エンペラータイム）", abilityDesc: "自身の与ダメが20%アップする。ターン終了時、自身のHPが5%減る。",
+    appearance: { ...base.appearance, species: "kurapika-emperor", form: "humanoid" } };
 }
 
 // メガガブリアス (battle-only mega): ドラゴン /

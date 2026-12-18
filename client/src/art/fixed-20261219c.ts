@@ -1,0 +1,16 @@
+// @ts-nocheck
+// nda-all-20261219c art (photo-reference generated dot art)
+import UsapyonArt from "../assets/usapyon2026-art-v1.webp";
+import UsapyonVaderArt from "../assets/usapyon-vader-art-v1.webp";
+import UsapyonEmperorArt from "../assets/usapyon-emperor-art-v1.webp";
+import KurapikaArt from "../assets/kurapika2026-art-v1.webp";
+import KurapikaEmperorArt from "../assets/kurapika-emperor-art-v1.webp";
+import UvoginArt from "../assets/uvogin2026-art-v1.webp";
+export const ART: Record<string, { src: string; objectPosition: string }> = {
+  usapyon2026: { src: UsapyonArt, objectPosition: "50% 50%" },
+  "usapyon-vader": { src: UsapyonVaderArt, objectPosition: "50% 50%" },
+  "usapyon-emperor": { src: UsapyonEmperorArt, objectPosition: "50% 50%" },
+  kurapika2026: { src: KurapikaArt, objectPosition: "50% 50%" },
+  "kurapika-emperor": { src: KurapikaEmperorArt, objectPosition: "50% 50%" },
+  uvogin2026: { src: UvoginArt, objectPosition: "50% 50%" },
+};

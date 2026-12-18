@@ -18,10 +18,12 @@ ARDYN_NAMES, BARBARACLE2026_NAMES, MARSHADOW2026_NAMES, PHEROMOSA2026_NAMES, MER
 } from "./fixed-20261218";
 
 import { fixed20261219bCard } from "./fixed-20261219b";
+import { fixed20261219cCard } from "./fixed-20261219c"; // nda-all-20261219c
 import { kamenRiderCard } from "./kamen-rider";
 import { sentaiCard } from "./sentai";
 import { precureCard } from "./precure";
 export function recentFixedCard(name) {
+  const fc = fixed20261219cCard(name); if (fc) return fc; // nda-all-20261219c exact specs first
   const fb = fixed20261219bCard(name); if (fb) return fb; // nda-all-20261219b exact specs first
   const pc = precureCard(name); if (pc) return pc; // プリキュア100枚 (2026-12-19) 旧定義より先
   const st = sentaiCard(name); if (st) return st; // スーパー戦隊100枚 (2026-12-19) 旧定義より先
