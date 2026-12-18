@@ -6443,6 +6443,9 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "feitan-rising" && skillName === "許されざる者（ライジングサン）") return 1;
   if (species === "feitan-rising" && skillName === "太陽に灼かれて（たいようにやかれて）") return 3;
   if (species === "knov" && skillName === "四次元マンションへの誘い（ハイドアンドシークへのいざない）") return 2;
+  if (species === "jahagaros" && skillName === "はげしいいなずま") return 2;
+  if (species === "jahagaros" && skillName === "闇の斬撃（やみのざんげき）") return 1;
+  if (species === "retis" && skillName === "いてつく波動（いてつくはどう）") return 2;
   if (species === "biscuit2026" && skillName === "パンチ") return 1;
   if (species === "biscuit-true" && skillName === "大地砕き（だいちくだき）") return 2;
   if (species === "morau" && skillName === "スモーキージャイル") return 2;
@@ -6562,6 +6565,10 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "feitan-rising") return "遠";
   if (species === "knov" && skillName === "窓を開く者（スクリーム）") return "近";
   if (species === "knov" && skillName === "四次元マンションへの誘い（ハイドアンドシークへのいざない）") return "遠";
+  if (species === "jahagaros" && skillName === "はげしいいなずま") return "遠";
+  if (species === "jahagaros" && skillName === "闇の斬撃（やみのざんげき）") return "近";
+  if (species === "retis" && skillName === "わしづかみ") return "近";
+  if (species === "retis" && skillName === "いてつく波動（いてつくはどう）") return "遠";
   if (species === "biscuit2026" || species === "biscuit-true") return "近";
   if (species === "morau" && skillName === "煙の兵隊（けむりのへいたい）") return "近";
   if (species === "morau" && skillName === "スモーキージャイル") return "遠";
@@ -9322,6 +9329,9 @@ export function skillScopeMarkFor(skillName: string, species?: string): "単" | 
   if (species === "pitou" && skillName === "円（えん）") return "全";
   if (species === "feitan-rising" && skillName === "太陽に灼かれて（たいようにやかれて）") return "全";
   if (species === "knov" && skillName === "四次元マンションへの誘い（ハイドアンドシークへのいざない）") return "全";
+  if (species === "jahagaros" && skillName === "はげしいいなずま") return "全";
+  if (species === "retis" && skillName === "いてつく波動（いてつくはどう）") return "全";
+  if (species === "jahagaros" || species === "retis") return "単";
   if (species === "feitan" || species === "feitan-rising" || species === "knov") return "単";
   if (species === "zenohxh" || species === "silva" || species === "pitou") return "単";
   if (species === "biscuit-true" && skillName === "大地砕き（だいちくだき）") return "全";

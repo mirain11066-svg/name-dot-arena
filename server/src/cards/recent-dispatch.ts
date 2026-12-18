@@ -12,7 +12,7 @@ import {
 BELLIBOLT_NAMES, CERULEDGE2026_NAMES, ESCAVALIER_NAMES, HYDREIGON_NAMES, IZUNA_NAMES,
 CHROLLO2026_NAMES, CITRON_NAMES, FUTON2026_NAMES, GENTHRU2026_NAMES, KUBOYASU2026_NAMES, PHINKS_NAMES, PROMPTO_NAMES, SPIDOPS_NAMES, ZOROARK2026_NAMES, belliboltCard, ceruledge2026Card, chrollo2026Card, citronCard, escavalierCard,
 futon2026Card, genthru2026Card, hydreigonCard, izunaCard, kuboyasu2026Card, phinksCard, promptoCard, spidopsCard, zoroark2026Card,
-ARDYN_NAMES, BARBARACLE2026_NAMES, MARSHADOW2026_NAMES, PHEROMOSA2026_NAMES, MERUEM2026_NAMES, BISCUIT2026_NAMES, MORAU2026_NAMES, NETERO2026_NAMES, ZENO2026_NAMES, SILVA2026_NAMES, PITOU2026_NAMES, FEITAN2026_NAMES, KNOV2026_NAMES, biscuit2026Card, marshadow2026Card, pheromosa2026Card, meruem2026Card, morau2026Card, netero2026Card, zeno2026Card, silva2026Card, pitou2026Card, feitan2026Card, knov2026Card, CHANDELURE2026_NAMES, CHILI2026_NAMES, FURADARI_NAMES, HISOKA2026_NAMES, HISUIZOROARK_NAMES, KILLUA2026_NAMES, KINGAMBIT2026_NAMES, MEGALOPUNNY_NAMES, MUKU2026_NAMES, NANJAMO_NAMES, PIPPI2026_NAMES, ROARINGMOON2026_NAMES, ardynCard, barbaracle2026Card, chandelure2026Card, chili2026Card, furadariCard, hisoka2026Card, hisuizoroarkCard, killua2026Card, kingambit2026Card, megalopunnyCard, muku2026Card, nanjamoCard, pippi2026Card, roaringmoon2026Card
+ARDYN_NAMES, BARBARACLE2026_NAMES, MARSHADOW2026_NAMES, PHEROMOSA2026_NAMES, MERUEM2026_NAMES, BISCUIT2026_NAMES, MORAU2026_NAMES, NETERO2026_NAMES, ZENO2026_NAMES, SILVA2026_NAMES, PITOU2026_NAMES, FEITAN2026_NAMES, KNOV2026_NAMES, JAHAGAROS_NAMES, RETIS_NAMES, jahagarosCard, retisCard, biscuit2026Card, marshadow2026Card, pheromosa2026Card, meruem2026Card, morau2026Card, netero2026Card, zeno2026Card, silva2026Card, pitou2026Card, feitan2026Card, knov2026Card, CHANDELURE2026_NAMES, CHILI2026_NAMES, FURADARI_NAMES, HISOKA2026_NAMES, HISUIZOROARK_NAMES, KILLUA2026_NAMES, KINGAMBIT2026_NAMES, MEGALOPUNNY_NAMES, MUKU2026_NAMES, NANJAMO_NAMES, PIPPI2026_NAMES, ROARINGMOON2026_NAMES, ardynCard, barbaracle2026Card, chandelure2026Card, chili2026Card, furadariCard, hisoka2026Card, hisuizoroarkCard, killua2026Card, kingambit2026Card, megalopunnyCard, muku2026Card, nanjamoCard, pippi2026Card, roaringmoon2026Card
 } from "./fixed-20261218";
 
 export function recentFixedCard(name) {
@@ -41,6 +41,8 @@ export function recentFixedCard(name) {
   if (PITOU2026_NAMES.includes(name)) return pitou2026Card(name);
   if (FEITAN2026_NAMES.includes(name)) return feitan2026Card(name);
   if (KNOV2026_NAMES.includes(name)) return knov2026Card(name);
+  if (JAHAGAROS_NAMES.includes(name)) return jahagarosCard(name);
+  if (RETIS_NAMES.includes(name)) return retisCard(name);
   if (MERUEM2026_NAMES.includes(name)) return meruem2026Card(name);
   if (MARSHADOW2026_NAMES.includes(name)) return marshadow2026Card(name);
   if (PHEROMOSA2026_NAMES.includes(name)) return pheromosa2026Card(name);

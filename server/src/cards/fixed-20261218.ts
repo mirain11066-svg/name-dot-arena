@@ -908,6 +908,53 @@ export function feitan2026Card(name: string): GeneratedCard {
 // 攻撃を受けた時30%回避 (rkEvadeChance)。窓を開く者
 // 260近単フェイカー30%能力上昇解除、四次元マンション
 // への誘い30遠全サイコ相手全体30%封印 CT2。
+// ジャハガロス【SSR】闇の王、ダークネス・ドラゴン、
+// HP1020・こうげき44・すばやさ38 (player spec
+// 2026-12-18)。闇の王: 被ダメ15%軽減・HP50%以下で
+// 与ダメ20%アップ (rikyuDamageMult)。はげしい
+// いなずま140遠全エレキ30%麻痺CT2、闇の斬撃270
+// 近単ダークネス30%呪いCT1。
+export const JAHAGAROS_NAMES = ["ジャハガロス", "じゃはがろす", "Jahagaros"];
+export function jahagarosCard(name: string): GeneratedCard {
+  return fixed20261218("ジャハガロス", {
+    epithet: "闇の王", classId: "monster",
+    elementId: "dark", subElementId: "dragon",
+    hp: 1020, atk: 44, def: 38, spd: 38,
+    form: "dragon", species: "jahagaros", back: "wings",
+    skin: "#3a4a6a", hair: "#1a1a2a", primary: "#2a2a4a",
+    secondary: "#5a2a6a", accent: "#9a6aff",
+    s1: ["はげしいいなずま", 140, "thunder"],
+    d1: "激しい稲妻を落として遠距離から相手全員を攻撃する。命中した相手に30%の確率で麻痺を付与する。使った後は2ターン使えない。",
+    s2: ["闇の斬撃（やみのざんげき）", 270, "dark"],
+    d2: "闇を纏った爪で近距離から相手1体を切り裂く。命中した相手に30%の確率で呪いを付与する。使った後は1ターン使えない。",
+    ab: ["闇の王（やみのおう）", "被ダメを15%軽減する。HP50%以下では与ダメが20%アップする。"],
+    scene: { bgTop: "#1a0d2a", bgBottom: "#07030f", pattern: "rays", effect: "embers", effectColor: "#9a6aff" },
+  });
+}
+// レティス【UR】闇のレティシアの主、ウィンド・
+// ブレイブ (バトルはすべてブレイブに統一)、HP990・
+// こうげき43・すばやさ42 (player spec 2026-12-18)。
+// 2回行動: 攻撃命中時30%で威力100追撃
+// (zetsuOnHit)。わしづかみ260近単ブレイブ30%拘束、
+// いてつく波動-遠全ウィンド 相手全体の能力上昇と
+// 特殊効果を解除CT2 (useRetisWave)。
+export const RETIS_NAMES = ["レティス", "れてぃす", "Retis"];
+export function retisCard(name: string): GeneratedCard {
+  return fixed20261218("レティス", {
+    epithet: "闇のレティシアの主", classId: "monster",
+    elementId: "wind", subElementId: "brave",
+    hp: 990, atk: 43, def: 34, spd: 42,
+    form: "beast", species: "retis", back: "wings",
+    skin: "#b39ddb", hair: "#5e2a8a", primary: "#7a5aa8",
+    secondary: "#d8e8f2", accent: "#f4c92f",
+    s1: ["わしづかみ", 260, "brave"],
+    d1: "大きな爪で近距離から相手1体を掴み上げる。命中した相手に30%の確率で拘束を付与する。",
+    s2: ["いてつく波動（いてつくはどう）", 0, "wind"],
+    d2: "凍てつく波動を放ち、相手全体の能力上昇と特殊効果を解除する。使った後は2ターン使えない。",
+    ab: ["2回行動（にかいこうどう）", "攻撃が命中した時、30%の確率で威力100の追撃をする。"],
+    scene: { bgTop: "#2a2a3a", bgBottom: "#0d0d18", pattern: "waves", effect: "motes", effectColor: "#b39ddb" },
+  });
+}
 export const KNOV2026_NAMES = ["ノヴ", "のヴ", "ノブ", "のぶ", "Knov"];
 export function knov2026Card(name: string): GeneratedCard {
   return fixed20261218("ノヴ", {
