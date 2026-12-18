@@ -11904,3 +11904,14 @@ html {
 /* nda-polish-tabular-nums-v1: HPカウントダウン・CP/チケット数の増減で
    数字の幅が変わって周りがガタつかないよう、数字を等幅で揃える */
 body { font-variant-numeric: tabular-nums; }
+
+/* nda-polish-jp-kerning-v1: 日本語の字間を整える。見出し・ラベルは
+   palt で「、。」や括弧まわりの空きを詰めて締まった字面にし、
+   本文は和欧間（日本語と英数字の境目）に自動で四分アキを入れて
+   「HP100」「LRカード」等がくっついて見えないようにする。
+   未対応ブラウザは無視するだけ。数字の等幅（tabular-nums）は
+   font-variant-numeric 側で維持し、寸法指定は変えない。 */
+body { text-autospace: normal; }
+h1, h2, h3, h4, label, summary, legend {
+  font-feature-settings: "palt" 1, "kern" 1;
+}
