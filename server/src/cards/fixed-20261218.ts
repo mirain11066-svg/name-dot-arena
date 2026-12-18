@@ -288,3 +288,56 @@ export function promptoCard(name: string): GeneratedCard {
     scene: { bgTop: "#7ac7f0", bgBottom: "#3a7ab8", pattern: "rays", effect: "sparks", effectColor: "#ffffff" },
   });
 }
+
+// ゲンスルー【SSR】爆弾魔、ファイア・フェイカー、
+// HP960・こうげき42・すばやさ40。旧カード
+// (species genthru) を仕様・絵とも上書き。
+// 命の音（リト・ル・フラワー）: 攻撃命中時30%爆弾
+// (3ターン後威力150、battle.tsx genthruBomb)。
+// リト・ル・フラワー260近単ファイア30%やけど、
+// カウントダウン-遠単ファイア拘束+3ターン後威力250
+// CT3 (useCountdown)。爆弾UI・リミットゲージ表示。
+export const GENTHRU2026_NAMES = ["ゲンスルー", "げんするー", "Genthru"];
+export function genthru2026Card(name: string): GeneratedCard {
+  return fixed20261218("ゲンスルー", {
+    epithet: "爆弾魔", classId: "hero",
+    elementId: "fire", subElementId: "faker",
+    hp: 960, atk: 42, def: 34, spd: 40,
+    form: "humanoid", species: "genthru",
+    skin: "#f0c8a0", hair: "#e8c83a", primary: "#e8e0c8",
+    secondary: "#2a7ab8", accent: "#f5821f",
+    s1: ["リト・ル・フラワー", 260, "fire"],
+    d1: "手のひらの火薬を爆発させて近距離から相手1体を攻撃する。命中した相手に30%の確率でやけどを付与する。",
+    s2: ["カウントダウン", 0, "fire"],
+    d2: "相手に爆弾を付け、解除条件を告げる。相手に拘束を付与し、3ターン後に威力250のダメージを与える。使った後は3ターン使えない。",
+    ab: ["命の音（リト・ル・フラワー）", "攻撃が命中した時、30%の確率で相手に爆弾を付ける。爆弾は3ターン後に爆発し、威力150のダメージを与える。"],
+    scene: { bgTop: "#4a0d1a", bgBottom: "#18050a", pattern: "rays", effect: "embers", effectColor: "#ff7a3c" },
+  });
+}
+
+// クロロ＝ルシルフル【UR】幻影旅団団長、
+// ダークネス・フェイカー、HP1040・こうげき47・
+// すばやさ44。旧カード (species chrollo) を仕様・絵
+// とも上書き。盗賊の極意（スキルハンター）: 攻撃
+// 命中時30%相手アビリティを盗み試合中自分のものに
+// する、変身系は盗んでも発動できない
+// (battle.tsx chrolloSteal)。盗賊の極意260近単
+// ダークネス30%封印、栞のテーマ140遠全ダークネス
+// 30%恐怖CT2。
+export const CHROLLO2026_NAMES = ["クロロ＝ルシルフル", "クロロ・ルシルフル", "クロロ", "くろろ", "Chrollo", "Chrollo Lucilfer"];
+export function chrollo2026Card(name: string): GeneratedCard {
+  return fixed20261218("クロロ＝ルシルフル", {
+    epithet: "幻影旅団団長", classId: "hero",
+    elementId: "dark", subElementId: "faker",
+    hp: 1040, atk: 47, def: 36, spd: 44,
+    form: "humanoid", species: "chrollo",
+    skin: "#ffe0d0", hair: "#1a1a22", primary: "#3a1a5e",
+    secondary: "#e8e4f4", accent: "#c9a227",
+    s1: ["盗賊の極意（スキルハンター）", 260, "dark"],
+    d1: "本に能力を盗み取って近距離から相手1体を攻撃する。命中した相手に30%の確率で封印を付与する。",
+    s2: ["栞のテーマ", 140, "dark"],
+    d2: "盗んだ能力を組み合わせて遠距離から相手全員を攻撃する。命中した相手に30%の確率で恐怖を付与する。使った後は2ターン使えない。",
+    ab: ["盗賊の極意（スキルハンター）", "攻撃が命中した時、30%の確率で相手のアビリティを盗み、試合中自分のものにする。変身系のアビリティは盗んでも発動できない。"],
+    scene: { bgTop: "#241040", bgBottom: "#0a0518", pattern: "vortex", effect: "motes", effectColor: "#b39ddb" },
+  });
+}

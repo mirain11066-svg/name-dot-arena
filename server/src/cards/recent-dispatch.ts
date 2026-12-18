@@ -10,13 +10,17 @@ meltanCard, mrfmariaCard, yakumoreisoCard
 } from "./meltan";
 import {
 BELLIBOLT_NAMES, CERULEDGE2026_NAMES, ESCAVALIER_NAMES, HYDREIGON_NAMES, IZUNA_NAMES,
-FUTON2026_NAMES, KUBOYASU2026_NAMES, PHINKS_NAMES, PROMPTO_NAMES, SPIDOPS_NAMES, belliboltCard, ceruledge2026Card, escavalierCard,
-futon2026Card, hydreigonCard, izunaCard, kuboyasu2026Card, phinksCard, promptoCard, spidopsCard
+CHROLLO2026_NAMES, FUTON2026_NAMES, GENTHRU2026_NAMES, KUBOYASU2026_NAMES, PHINKS_NAMES, PROMPTO_NAMES, SPIDOPS_NAMES, belliboltCard, ceruledge2026Card, chrollo2026Card, escavalierCard,
+futon2026Card, genthru2026Card, hydreigonCard, izunaCard, kuboyasu2026Card, phinksCard, promptoCard, spidopsCard
 } from "./fixed-20261218";
 
 export function recentFixedCard(name) {
   // 固定カード追加 (player specs 2026-12-18) は旧定義
   // (ソウブレイズ / 窪谷須亜蓮) より先に解決する。
+  if (GENTHRU2026_NAMES.includes(name))
+    return genthru2026Card(name);
+  if (CHROLLO2026_NAMES.includes(name))
+    return chrollo2026Card(name);
   if (PROMPTO_NAMES.includes(name))
     return promptoCard(name);
   if (PHINKS_NAMES.includes(name))
