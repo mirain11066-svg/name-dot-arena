@@ -1048,3 +1048,52 @@ export function leopardo2026Card(name: string): GeneratedCard {
     scene: { bgTop: "#2a1a5a", bgBottom: "#0d0820", pattern: "rays", effect: "motes", effectColor: "#7a9aff" },
   });
 }
+
+// ハッサン【SR】旅の武闘家、ブレイブ (バトルはすべて
+// ブレイブに統一)、HP950・こうげき40・すばやさ28
+// (player spec 2026-12-18)。におうだち: 味方が攻撃を
+// 受ける時30%で代わりに受ける (battle.tsx 両方向)。
+// せいけんづき260近単ブレイブ30%すくみCT1、すてみ
+// 240近単ブレイブ命中後1ターン被ダメ20%アップ
+// (inFightVulnUntilRound)。
+export const HASSAN2026_NAMES = ["ハッサン", "はっさん", "Hassan"];
+export function hassan2026Card(name: string): GeneratedCard {
+  return fixed20261218("ハッサン", {
+    epithet: "旅の武闘家", classId: "hero",
+    elementId: "brave", subElementId: null,
+    hp: 950, atk: 40, def: 38, spd: 28,
+    form: "humanoid", species: "hassan2026",
+    skin: "#c88a5a", hair: "#1a1a22", primary: "#3a5a8a",
+    secondary: "#e8d8b0", accent: "#c94f2a",
+    s1: ["せいけんづき", 260, "brave"],
+    d1: "力を込めて拳を突き、近距離から相手1体を攻撃する。命中した相手に30%の確率ですくみを付与する。使った後は1ターン使えない。",
+    s2: ["すてみ", 240, "brave"],
+    d2: "守りを忘れて近距離から相手1体を攻撃する。命中した後、自身の被ダメが1ターンの間20%アップする。",
+    ab: ["におうだち", "味方が攻撃を受ける時、30%の確率で代わりに受ける。"],
+    scene: { bgTop: "#7ab8e8", bgBottom: "#e8d8a0", pattern: "rays", effect: "motes", effectColor: "#f4c92f" },
+  });
+}
+// ミレーユ【SR】占い師、ホーリー・ラブリー、HP880・
+// こうげき34・すばやさ44 (player spec 2026-12-18)。
+// 旧カード (species dqmireyu) を仕様・絵とも上書き。
+// 占い（うらない）: バトル開始時味方全体すばやさ
+// 1段階上昇。ベホイミ220単体回復ホーリー回復量=威力・
+// 状態異常1つ解除CT1、スクルト-全体補助ホーリー
+// 1ターン味方全体被ダメ20%軽減CT2 (useMireyuSukurut)。
+export const MIREYU2026_NAMES = ["ミレーユ", "みれーゆ", "Mireille", "Mireyu"];
+export function mireyu2026Card(name: string): GeneratedCard {
+  return fixed20261218("ミレーユ", {
+    epithet: "占い師", classId: "mage",
+    elementId: "light", subElementId: "lovely",
+    hp: 880, atk: 34, def: 30, spd: 44,
+    form: "humanoid", species: "mireyu2026",
+    skin: "#ffe0d0", hair: "#d8c8a8", primary: "#3a5ab8",
+    secondary: "#f2f2f2", accent: "#f4c92f",
+    s1: ["ベホイミ", 220, "light"],
+    d1: "味方1体のHPを220回復する。状態異常も1つ解除する。使った後は1ターン使えない。",
+    s2: ["スクルト", 0, "light"],
+    d2: "味方全体の守備力を上げる。1ターンの間、味方全体の被ダメを20%軽減する。使った後は2ターン使えない。",
+    ab: ["占い（うらない）", "バトル開始時、味方全体のすばやさを1段階上昇する。"],
+    scene: { bgTop: "#a8d8f2", bgBottom: "#e8f2ff", pattern: "motes", effect: "motes", effectColor: "#ffffff" },
+  });
+}
