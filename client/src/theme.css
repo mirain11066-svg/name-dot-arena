@@ -11915,3 +11915,19 @@ body { text-autospace: normal; }
 h1, h2, h3, h4, label, summary, legend {
   font-feature-settings: "palt" 1, "kern" 1;
 }
+
+/* nda-polish-print-layout-v1 (2026-12-18): 印刷・PDF保存した時に
+   下部ナビが紙面に残ったり、カードや図がページ境界で真っ二つに
+   切れたりしていたので、印刷時だけナビを消し、カード等の塊は
+   ページ内で切れないようにする。画面表示は一切変えない。末尾固定。 */
+@media print {
+  nav, .bottom-nav, [class*="bottom-nav"] {
+    display: none !important;
+  }
+  :where(article, figure, li) {
+    break-inside: avoid;
+  }
+  :where(img) {
+    max-width: 100%;
+  }
+}
