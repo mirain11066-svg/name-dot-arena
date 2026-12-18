@@ -13106,3 +13106,49 @@ html[data-nda-fps="30"] .battle-arena .nda-item-chance-band {
   .topbar-ticket span span:first-child { font-size: 8.5px !important; }
   .rivals-nav button { font-size: 9.5px !important; }
 }
+
+/* nda-home-collection-topbar-v2 (2026-12-19): ホーム背景を
+   ファンタジーカード店ドット絵へ。コレクション下部を
+   羊皮紙プレートで読みやすく、空き枠でページ形を固定。
+   スマホ上部は称号とLvを分離し、ガチャチケットを切らない。
+   FPS30でもガチャタップ揺れだけは止めない。 */
+.nda-home-bg { background-size: cover !important; background-position: center 38% !important; }
+html[data-nda-fps="30"] .gacha-2tier--tap-shake {
+  animation-duration: .42s, 3.6s !important;
+  animation-iteration-count: 1, infinite !important;
+}
+.nda-album-scroll { scroll-snap-type: x mandatory !important; overscroll-behavior-x: contain; }
+.nda-album-scroll > div { flex: 0 0 100% !important; scroll-snap-align: start !important; scroll-snap-stop: always; align-content: start; }
+.nda-album-empty-slot {
+  border: 2px dashed rgba(138,106,36,.45); border-radius: 10px;
+  background: rgba(255,250,240,.35);
+}
+.nda-collection-pager {
+  margin-top: 8px; padding: 7px 8px !important; border-radius: 14px;
+  background: linear-gradient(180deg,#fffaf0,#f3e0b2);
+  border: 2px solid #a87b14; box-shadow: 0 3px 0 #6e4f08, inset 0 1px 0 #fff;
+  flex-wrap: nowrap !important;
+}
+.nda-collection-page-count, .nda-collection-total {
+  padding: 4px 10px; border-radius: 999px; background: #ffe27a;
+  border: 1.5px solid #a87b14; line-height: 1.15;
+}
+.nda-topbar-lv { background: linear-gradient(180deg,#38bdf8,#1d6fa5); border: 1.5px solid #fff6dd; }
+@media (max-width: 767px) {
+  .nda-collection-quick { display: grid !important; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 5px !important; }
+  .nda-collection-quick > button { min-width: 0 !important; padding-inline: 2px !important; font-size: 11.5px !important; white-space: nowrap; }
+  .nda-collection-quick > button:nth-child(5) { grid-column: span 2; }
+  .nda-collection-quick > span { grid-column: span 2; margin-left: 0 !important; justify-content: flex-end; }
+  .nda-collection-pager { gap: 5px !important; }
+  .nda-collection-pager > button { width: 42px !important; height: 38px !important; flex: none; }
+  .nda-collection-page-count { font-size: 14px !important; padding-inline: 8px; }
+  .nda-collection-total { font-size: 12.5px !important; padding-inline: 7px; }
+  .topbar-player { flex: 1.62 1 0 !important; }
+  .topbar-player .nda-title-badge { width: 104px !important; }
+  .topbar-player .nda-title-badge > span { font-size: 10.5px !important; padding-inline: 13% !important; white-space: nowrap; }
+  .topbar-cp { flex: .78 1 0 !important; padding-inline: 4px !important; }
+  .topbar-orb { width: 38px !important; height: 38px !important; }
+  .topbar-ticket { flex: 1.18 1 0 !important; gap: 3px !important; padding-inline: 4px !important; }
+  .topbar-ticket > img { width: 30px !important; height: 22px !important; }
+  .topbar-ticket .nda-ticket-label { font-size: 8.5px !important; letter-spacing: -.04em; }
+}

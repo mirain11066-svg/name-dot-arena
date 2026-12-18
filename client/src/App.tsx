@@ -36,6 +36,7 @@ import menuBgmUrl from "./assets/menu-bgm.mp3";
 import { LoopPlayer, audioCtx, evictAudioBuffer, installAudioUnlock, loadAudioBuffer, playCoinFanfare, playCoinTick, playFileSe, seBus } from "./audio";
 import navSummonIcon from "./assets/nav-summon-icon.webp";
 import castleTownBg from "./assets/castle-town-bg.webp";
+import homeArcadeFantasyBg from "./assets/home-arcade-fantasy-bg.webp"; // nda-home-bg-arcade-fantasy-v1
 import magicGacha2Tier from "./assets/magic-gacha-2tier.webp";
 // nda-gacha-tap-instant-v1: 候補1「重いガチャ機」の0.1〜0.5秒切り抜きMP3
 import gachaHeavyTapSe from "./assets/gacha-heavy-tap.mp3";
@@ -1236,12 +1237,24 @@ function SummonView({
   // ガチャチケット100枚を祝うX共有ポップアップを1日1回だけ出す。
   const [xSharePopup, setXSharePopup] = useState(false);
   useEffect(() => {
+    // nda-xshare-after-tutorial-v1: 最初のチュートリアル中は
+    // 100枚ポップアップを出さず、終わってから出す。
     const today = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
     let seen = "";
     try { seen = localStorage.getItem("nda-xshare-ticket-popup-date") ?? ""; } catch { /* storage unavailable */ }
     if (seen === today) return;
-    const t = window.setTimeout(() => setXSharePopup(true), 900);
-    return () => window.clearTimeout(t);
+    let shown = false;
+    const tryShow = () => {
+      if (shown) return;
+      const tutorialPending = !loadTutorialState().welcomed;
+      const tutorialOnScreen = !!document.querySelector(".nda-guide-root, .nda-guide-welcome");
+      if (tutorialPending || tutorialOnScreen) return;
+      shown = true;
+      setXSharePopup(true);
+    };
+    const t = window.setTimeout(tryShow, 900);
+    const id = window.setInterval(tryShow, 700);
+    return () => { window.clearTimeout(t); window.clearInterval(id); };
   }, []);
   function closeXSharePopup() {
     setXSharePopup(false);
@@ -1290,7 +1303,24 @@ function SummonView({
     el.classList.remove("gacha-2tier--tap-shake");
     void el.offsetWidth;
     el.classList.add("gacha-2tier--tap-shake");
-    window.setTimeout(() => el.classList.remove("gacha-2tier--tap-shake"), 380);
+    // nda-gacha-shake-whole-v3: CSSクラスだけでは実機で
+    // 揺れなかったので、WAAPIでtransform自体を直接揺らす。
+    // 中央寄せtranslateX(-50%)を含めたキーフレームなので
+    // 位置は崩れず、機体全体（ラベル・QR含む）が一体で動く。
+    try {
+      el.getAnimations().forEach((a) => { if ((a as Animation & { id?: string }).id === "nda-gacha-tap-shake") a.cancel(); });
+      const anim = el.animate([
+        { transform: "translateX(-50%) rotate(0deg)" },
+        { transform: "translateX(calc(-50% - 14px)) translateY(1px) rotate(-1.5deg)", offset: 0.18 },
+        { transform: "translateX(calc(-50% + 12px)) rotate(1.3deg)", offset: 0.38 },
+        { transform: "translateX(calc(-50% - 8px)) translateY(1px) rotate(-0.8deg)", offset: 0.58 },
+        { transform: "translateX(calc(-50% + 5px)) rotate(0.5deg)", offset: 0.76 },
+        { transform: "translateX(calc(-50% - 2px)) rotate(-0.2deg)", offset: 0.9 },
+        { transform: "translateX(-50%) rotate(0deg)" },
+      ], { duration: 420, easing: "cubic-bezier(.22,1.4,.36,1)" });
+      anim.id = "nda-gacha-tap-shake";
+    } catch { /* CSSクラス側の揺れに任せる */ }
+    window.setTimeout(() => el.classList.remove("gacha-2tier--tap-shake"), 460);
   }
   const dialDragRef = useRef<{ startX: number; pointerId: number; kind: "monster" | "item"; cx: number; cy: number; width: number; lastAngle: number; angleAccum: number; tick: number; base: number } | null>(null);
 
@@ -2215,7 +2245,7 @@ function SummonView({
             <button type="button" onClick={() => setPreview(true)} aria-label={`${summoned.card.name}のプレビューを見る`} className="min-h-[50px] rounded-xl text-[16px] font-bold text-white" style={{ background: "linear-gradient(180deg,#7b2fbf,#4a1d7a)" }}>
               プレビュー
             </button>
-            <button type="button" onClick={reset} className="min-h-[50px] rounded-xl text-[16px] font-bold" style={{ background: "linear-gradient(180deg,#fffaf0,#f3e5bd)", color: "#5a3d05", border: "2px solid #b98d2f", boxShadow: "0 3px 0 rgba(110,79,8,.8), inset 0 1px 0 #fff" }}>
+            <button type="button" onClick={reset} aria-label="もう一度ガチャする" className="min-h-[50px] rounded-xl text-[16px] font-bold" style={{ background: "linear-gradient(180deg,#fffaf0,#f3e5bd)", color: "#5a3d05", border: "2px solid #b98d2f", boxShadow: "0 3px 0 rgba(110,79,8,.8), inset 0 1px 0 #fff" }}>
               もう一度ガチャ
             </button>
           </div>
@@ -3302,7 +3332,7 @@ function CollectionView({
       />
       {/* Quick controls: the sorts and views a big collection
           needs every visit, without opening the filter panel. */}
-      <div className="mb-3 flex flex-wrap items-center gap-1.5" aria-label="並び替えと表示">
+      <div className="nda-collection-quick mb-3 flex flex-wrap items-center gap-1.5" aria-label="並び替えと表示">
         {(
           [
             { id: "new", label: "新着順", dir: -1 },
@@ -3536,7 +3566,7 @@ function CollectionView({
                   setPage(Math.round(el.scrollLeft / el.clientWidth));
                 }
               }}
-              className="flex overflow-x-auto pb-1"
+              className="nda-album-scroll flex overflow-x-auto pb-1"
               style={{ scrollSnapType: "x mandatory", scrollbarWidth: "none" }}
             >
               {Array.from({ length: pageCount }, (_, pi) => {
@@ -3601,6 +3631,12 @@ function CollectionView({
                 : pageCards.map((c) => (
                     <span key={c.id} aria-hidden="true" className="block w-full" style={{ aspectRatio: "5 / 7" }} />
                   ))}
+              {/* nda-collection-page-fill-v1: 最終ページ等で
+                  1〜2枚だけ陣取って見えないよう、空き枠で
+                  ページの形をそろえる。 */}
+              {Array.from({ length: Math.max(0, pageSize - pageCards.length) }, (_, i) => (
+                <span key={`empty-${i}`} aria-hidden="true" className="nda-album-empty-slot block w-full" style={{ aspectRatio: "5 / 7" }} />
+              ))}
               </div>
                 );
               })}
@@ -3608,7 +3644,7 @@ function CollectionView({
           )}
         </div>
 
-        <div className="flex items-center justify-center gap-2 pt-2">
+        <div className="nda-collection-pager flex items-center justify-center gap-2 pt-2">
           <button
             type="button"
             aria-label="前のページ"
@@ -3625,7 +3661,7 @@ function CollectionView({
               <path d="M15 4 L7 12 L15 20" />
             </svg>
           </button>
-          <span className="font-dot text-[13px] text-[#e8d9a8]">
+          <span className="nda-collection-page-count font-dot whitespace-nowrap text-[15px] font-black text-[#2a1c00]">
             {safePage + 1} / {pageCount} ページ
           </span>
           {pageCount > 1 && pageCount <= 10 && (
@@ -3664,7 +3700,7 @@ function CollectionView({
               ))}
             </select>
           )}
-          <span className="font-dot text-[11px] text-[#cbbd97]">{filtered.length}枚表示中</span>
+          <span className="nda-collection-total font-dot whitespace-nowrap text-[13px] font-black text-[#2a1c00]">{filtered.length}枚</span>
           <button
             type="button"
             aria-label="次のページ"
@@ -6325,7 +6361,7 @@ export function App() {
         ["--detail-panel-frame" as string]: `url(${detailPanelFrame})`,
       }}
     >
-      <div aria-hidden="true" className="castle-town-bg" style={{ backgroundImage: `url(${castleTownBg})` }} />
+      <div aria-hidden="true" className="castle-town-bg nda-home-bg" style={{ backgroundImage: `url(${homeArcadeFantasyBg})` }} />
       <RisingDots />
       <SafeAreaTopScrim backgroundColor="var(--bg)" />
       {!(tab === "battle" && battleActive) && (
@@ -6369,10 +6405,13 @@ export function App() {
                 style={{ textShadow: "0 2px 0 rgba(0,0,0,0.65)", ["--name-len" as string]: [...(playerName ?? "名前を決める")].length }}
               >
                 {playerName ?? "名前を決める"}
+                {playerName && profile.data && (
+                  <span className="nda-topbar-lv font-dot ml-1.5 rounded-full px-1.5 py-px align-middle text-[10px] font-black text-white">Lv{profile.data.playerLevel}</span>
+                )}
               </span>
               {playerName && profile.data && (
                 <span className="mt-0.5 block">
-                  <TitleBadge titleId={profile.data.titleId} level={profile.data.playerLevel} width={118} />
+                  <TitleBadge titleId={profile.data.titleId} width={118} />
                 </span>
               )}
             </span>
@@ -6440,7 +6479,7 @@ export function App() {
             )}
             <img src={gachaTicketArt} alt="" aria-hidden="true" draggable={false} className="h-[30px] w-[54px] shrink-0 object-contain sm:h-[36px] sm:w-[64px]" style={{ filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.5))" }} />
             <span className="font-dot flex min-w-0 flex-col leading-none">
-              <span className="truncate text-[9px] text-[#9adcff] sm:text-[10.5px]">ガチャチケット</span>
+              <span className="nda-ticket-label whitespace-nowrap text-[9px] text-[#9adcff] sm:text-[10.5px]">ガチャチケット</span>
               <span className="text-[15px] font-bold text-[#ffe9a8] sm:text-[17px]" style={{ textShadow: "0 2px 0 rgba(0,0,0,0.65)" }}>
                 {profile.data?.summonEnergy ?? 100}<span className="text-[9px] text-[#b8c6e8]">枚</span>
               </span>

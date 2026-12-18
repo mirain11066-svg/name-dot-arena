@@ -150,8 +150,17 @@ const summonSteps: Step[] = [
   {
     id: "monster-reveal",
     title: "モンスター入手！",
-    text: () => "この1枚がバトルの確定枠になるよ。次はアイテム！「もう一度ガチャ」を押してね。",
-    targets: () => findAll([".summon-reveal-cardcol", ".summon-reveal-actions button:last-child"]),
+    text: () => "この1枚がバトルの確定枠になるよ。",
+    targets: () => findAll([".summon-reveal-cardcol"]),
+    manual: "次へ",
+  },
+  {
+    // nda-tutorial-again-first-v1: アイテムの前に、まず
+    // 「もう一度ガチャを押してね」を先に出す。
+    id: "monster-again",
+    title: "もう一度ガチャ",
+    text: () => "「もう一度ガチャ」を押してね。次はアイテムを引くよ。",
+    targets: () => findAll(['button[aria-label="もう一度ガチャする"]']),
     doneWhen: () => exists(["#summon-name"]),
   },
   {
