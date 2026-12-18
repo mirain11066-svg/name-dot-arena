@@ -7,7 +7,8 @@ import jibanyanArt from "../assets/jibanyan-art.webp";
 import whisperArt from "../assets/whisper-art.webp";
 import buchinyanArt from "../assets/buchinyan-art.webp";
 import futonImg from "../assets/futon-sprite.png";
-import futon2026Art from "../assets/futon2026-art.webp";
+// 布団ちゃんの絵を写真風からドット絵に差し替え (nda-futonchan-dot-art-v1)。
+import futon2026Art from "../assets/futon2026-dot-art.webp";
 import mokouArt from "../assets/mokou-art.webp";
 import hanjouImg from "../assets/hanjou-sprite.png";
 import takadaArt from "../assets/takada-art.webp";
