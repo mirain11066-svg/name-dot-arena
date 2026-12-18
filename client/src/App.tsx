@@ -667,7 +667,7 @@ function SummonCardDetail({ card, meta }: { card: Card; meta?: string }) {
         <div className="dqw-nameplate"><p className="dqw-name"><SkillRubyName name={card.name} /></p></div>
         <p className="dqw-band">効果</p>
         <p className="dqw-ability-name">{itemEffectFor(card.name).label}</p>
-        <p className="dqw-desc">{itemEffectFor(card.name).desc}</p>
+        <p className="dqw-desc"><StatusText text={itemEffectFor(card.name).desc} /></p>
       </div>
     );
   }
@@ -3877,7 +3877,7 @@ function CollectionView({
                     {itemEffectFor(detail.name).label}
                   </p>
                   <p className="mt-0.5 text-[13px] leading-relaxed text-[#e8f2d8]">
-                    {itemEffectFor(detail.name).desc}
+                    <StatusText text={itemEffectFor(detail.name).desc} />
                   </p>
                 </div>
               </div>

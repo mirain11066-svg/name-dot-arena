@@ -11,7 +11,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./api";
 import { shareRanking } from "./share-rank";
-import { CardTile } from "./card";
+import { CardTile, StatusText } from "./card";
 import ajurozakArt from "./assets/ajurozak-art.webp";
 import {
   ELEMENT_COLORS,
@@ -367,7 +367,7 @@ export function ScoreAttackView({
               <div key={sk.name} className="mt-3.5">
                 <p className="text-[12px] font-bold text-[#c4b5fd]">わざ{i + 1}</p>
                 <p className="text-[15px] font-bold text-white">{sk.name}<span className="font-dot ml-2 font-black text-[#ff9a3d]">{sk.power}</span><span className="ml-2 text-[12px] font-bold text-[#ddd6fe]">{sk.element}</span></p>
-                <p className="text-[13.5px] leading-relaxed text-[#ede9fe]">{sk.desc}</p>
+                <p className="text-[13.5px] leading-relaxed text-[#ede9fe]"><StatusText text={sk.desc} /></p>
               </div>
             ))}
           </div>

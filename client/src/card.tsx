@@ -2903,7 +2903,7 @@ function CardViewInner({
                 className="mt-2 rounded-lg px-2.5 py-2 text-[12.5px] leading-relaxed text-[#f2ffe0]"
                 style={{ background: "rgba(6,10,24,0.72)", border: "1px solid rgba(163,204,46,0.4)" }}
               >
-                {normalizeDescText(abilityDescOrFallback(fighter.abilityDesc))}
+                <StatusText text={normalizeDescText(abilityDescOrFallback(fighter.abilityDesc))} />
               </p>
             </div>
           </div>
@@ -3013,7 +3013,7 @@ function CardViewInner({
                       className="mt-2 rounded-lg px-2.5 py-2 text-[12px] leading-relaxed text-[#eef3ff]"
                       style={{ background: "rgba(6,10,24,0.72)", border: "1px solid rgba(255,255,255,0.18)" }}
                     >
-                      {ds ?? "説明はまだない"}
+                      {ds ? <StatusText text={ds} /> : "説明はまだない"}
                     </p>
                   </>
                 );
