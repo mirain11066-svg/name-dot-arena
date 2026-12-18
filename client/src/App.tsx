@@ -4237,12 +4237,13 @@ function DeckView({
   const shown = applyCardFilter(pool, filter);
   const canSave = editing.name.trim().length > 0 && editing.cardIds.length > 0 && !save.isPending;
   return (
-    <div className="deck-editing-screen px-4 pb-6 pt-2">
-      <h2 className="font-dot text-[20px] text-white">
+    <div className="deck-editing-screen px-4 pb-6 pt-2" data-nda-polish="deck-edit-parchment-v1">
+      {/* nda-polish-deck-edit-parchment-v1: デッキ編集の紺地を羊皮紙＋金へ */}
+      <h2 className="font-dot text-[20px] text-[#4a3200]">
         {editing.id != null ? "デッキ編集" : "新規デッキ作成"}
       </h2>
       <label className="mt-3 block">
-        <span className="font-dot text-[12px] text-[#7d8db0]">デッキ名</span>
+        <span className="font-dot text-[12px] text-[#7a5c1e]">デッキ名</span>
         <input
           {...FIELDS.saveDeck.name}
           type="text"
@@ -4250,8 +4251,9 @@ function DeckView({
           onChange={(e) => setEditing({ ...editing, name: e.target.value })}
           placeholder="デッキ名を入力"
           aria-label="デッキ名"
-          className="mt-1 min-h-[46px] w-full rounded-xl px-3 font-dot text-[16px] text-white placeholder:text-[#5f7099]"
-          style={{ background: "#101736", border: "1px solid #38bdf8" }}
+          autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} enterKeyHint="done"
+          className="mt-1 min-h-[46px] w-full rounded-xl px-3 font-dot text-[16px] text-[#3a2c08] outline-none placeholder:text-[#9a7b3a]"
+          style={{ background: "linear-gradient(180deg,#fffdf2,#fff6dd)", border: "2px solid #b98d2f", boxShadow: "inset 0 2px 6px rgba(138,106,36,0.22)", caretColor: "#b96f06" }}
         />
       </label>
       {/* Deck frames (2026-12-17): always monsters big on
@@ -4259,7 +4261,7 @@ function DeckView({
           phones. Minus at each slot's top-right removes. */}
       <div
         className="mt-3 grid gap-4 rounded-2xl p-3 sm:p-4 lg:grid-cols-2"
-        style={{ background: "rgba(10,15,34,0.92)", border: "1px solid #26336b" }}
+        style={{ background: "rgba(255,246,221,0.92)", border: "2px solid #b98d2f", boxShadow: "0 6px 18px rgba(138,106,36,0.25)" }}
       >
         {(
           [
@@ -4268,7 +4270,7 @@ function DeckView({
           ] as const
         ).map((side) => (
           <section key={side.label} aria-label={side.label} className="min-w-0">
-            <h3 className="font-dot text-[16px] font-bold text-white">{side.label}</h3>
+            <h3 className="font-dot text-[16px] font-bold text-[#4a3200]">{side.label}</h3>
             <div className="mt-2 grid grid-cols-3 gap-2.5">
               {[0, 1, 2].map((i) => {
                 const id = side.ids[i];
@@ -4292,7 +4294,7 @@ function DeckView({
                     {card && (
                       <DeckRemoveButton name={card.name} onRemove={() => side.remove(card.id)} />
                     )}
-                    <p className="mt-1 truncate text-center text-[13px] font-bold leading-snug text-white">
+                    <p className="mt-1 truncate text-center text-[13px] font-bold leading-snug text-[#4a3200]">
                       {card?.name ?? "空き"}
                     </p>
                   </div>
@@ -4301,7 +4303,7 @@ function DeckView({
             </div>
           </section>
         ))}
-        {notice && <p className="text-[13px] font-bold text-[#f4c92f] lg:col-span-2">{notice}</p>}
+        {notice && <p className="text-[13px] font-bold text-[#b96f06] lg:col-span-2">{notice}</p>}
       </div>
       <div className="mt-3 flex gap-2" role="tablist" aria-label="カード一覧の切り替え">
         {(
@@ -4318,23 +4320,20 @@ function DeckView({
             onClick={() => setPickTab(t.id)}
             className="min-h-[40px] flex-1 rounded-xl font-dot text-[14px] font-bold"
             style={{
-              background: pickTab === t.id ? "linear-gradient(180deg,#2a7ab0,#1d4e79)" : "#101736",
-              color: pickTab === t.id ? "#fff" : "#9fb2d8",
-              border: pickTab === t.id ? "2px solid #7ac7ff" : "1px solid #26336b",
+              background: pickTab === t.id ? "linear-gradient(180deg,#ffd76a,#e8a91c)" : "#fff6dd",
+              color: pickTab === t.id ? "#4a3200" : "#7a5c1e",
+              border: pickTab === t.id ? "2px solid #b96f06" : "1px solid #d9bd7a",
             }}
           >
             {t.label}
           </button>
         ))}
       </div>
-      <p className="mt-2 text-[11px] text-[#7d8db0]">
-        カードをタップすると詳細が見れる。右上の＋でそのままデッキに入れられる。
-      </p>
       <div className="mt-2">
         <CardFilterBar cards={pool} value={filter} resultCount={shown.length} onChange={setFilter} />
       </div>
       {shown.length === 0 ? (
-        <p className="py-10 text-center text-[13px] text-[#7d8db0]">
+        <p className="py-10 text-center text-[13px] text-[#7a5c1e]">
           {pool.length === 0
             ? pickTab === "item"
               ? "アイテムはアイテムガチャで手に入る"
@@ -4365,10 +4364,10 @@ function DeckView({
                   onClick={() => (pickTab === "item" ? toggleItem(c.id) : toggleMonster(c.id))}
                   className="absolute right-1 top-1 z-10 flex h-10 w-10 items-center justify-center rounded-full font-dot text-[17px] font-bold"
                   style={{
-                    background: chosen ? "#38bdf8" : "rgba(10,15,34,0.9)",
-                    color: chosen ? "#06283f" : "#7ac7ff",
-                    border: "1.5px solid #38bdf8",
-                    boxShadow: "0 2px 8px rgba(0,0,0,0.5)",
+                    background: chosen ? "#f4c92f" : "#fffaf0",
+                    color: chosen ? "#4a3200" : "#b96f06",
+                    border: "1.5px solid #b98d2f",
+                    boxShadow: "0 2px 8px rgba(138,106,36,0.35)",
                   }}
                 >
                   {chosen ? order + 1 : "＋"}
@@ -4378,9 +4377,9 @@ function DeckView({
           })}
         </div>
       )}
-      {saveError && <p className="mt-3 text-[13px] font-bold text-[#ff9a8a]">{saveError}</p>}
+      {saveError && <p className="mt-3 text-[13px] font-bold text-[#b3261e]">{saveError}</p>}
       {editing.cardIds.length === 0 && (
-        <p className="mt-3 text-center text-[12px] text-[#7d8db0]">モンスターを1枚以上選ぶと保存できる</p>
+        <p className="mt-3 text-center text-[12px] text-[#7a5c1e]">モンスターを1枚以上選ぶと保存できる</p>
       )}
       <div className="sticky shell-sticky-bottom mt-4 flex gap-2">
         <button
@@ -4407,8 +4406,8 @@ function DeckView({
         <button
           type="button"
           onClick={() => setEditing(null)}
-          className="min-h-[52px] flex-1 rounded-2xl font-dot text-[14px] font-bold text-white"
-          style={{ background: "#1d2c5c", border: "1px solid #26336b", boxShadow: "0 10px 24px rgba(0,0,0,0.5)" }}
+          className="min-h-[52px] flex-1 rounded-2xl font-dot text-[14px] font-bold text-[#6b4d12]"
+          style={{ background: "#fff6dd", border: "2px solid #b98d2f", boxShadow: "0 6px 18px rgba(138,106,36,0.3)" }}
         >
           やめる
         </button>
