@@ -12008,29 +12008,13 @@ body {
   }
 }
 
-/* nda-sp-light-v3 (2026-12-18): スマホさらに軽量化。v1/v2の
-   ぼかし・filter・粒子停止に加え、スマホだけ次を落とす。
-   色・配置・操作・カードの動きは変えない。末尾固定。
-   - コレクション/選択/デッキ一覧の画面外カードは描画を
-     スキップし、スクロール中の影も小さくして再描画を減らす
-   - 光輪・オーラ等の装飾の無限アニメは止める（見た目は残す）
-   - mix-blend-modeはオフスクリーン描画になるので通常描画へ
-   - なめらかスクロールはスマホでは即時スクロールへ */
-@media (pointer: coarse), (max-width: 900px) {
-  html { scroll-behavior: auto !important; }
-  *, *::before, *::after { mix-blend-mode: normal !important; }
-  .album-scroll-grid > *, .select-scroll-grid > *,
-  .deck-list-grid > * {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 110px auto 160px;
-    box-shadow: 0 2px 6px rgba(0,0,0,.35) !important;
-  }
-  .deck-edit-list > * {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 300px auto 72px;
-  }
-  [class*="glow"], [class*="halo"], [class*="rays"],
-  [class*="aura"], [class*="orbit"] {
-    animation: none !important;
-  }
+/* nda-polish-link-underline-v1 (2026-12-18): メール・共有等の
+   テキストリンクの下線が文字に密着して日本語の字面と重なり
+   読みにくかったので、下線を少し下げて細くし、文字の
+   ディセンダ部分では線を切る(skip-ink)。ボタン風リンクの
+   個別指定は :where の弱さでそのまま優先される。末尾固定。 */
+:where(a[href]) {
+  text-underline-offset: .18em;
+  text-decoration-thickness: .06em;
+  text-decoration-skip-ink: auto;
 }
