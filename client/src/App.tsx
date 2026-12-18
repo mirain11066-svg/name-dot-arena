@@ -1618,10 +1618,12 @@ function SummonView({
       slotW,
     });
     playCoinTick(0.85);
-    window.setTimeout(() => playFileSe(dialRatchetSe, 0.55), 600);
-    window.setTimeout(() => playFileSe(gachaHeavyTapSe, 0.8), 1180);
+    window.setTimeout(() => playFileSe(dialRatchetSe, 0.55), 700);
+    window.setTimeout(() => playFileSe(gachaHeavyTapSe, 0.8), 1420);
     try { navigator.vibrate?.([18, 40, 30, 60, 70]); } catch { /* no haptics */ }
-    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    // nda-ticket-feed-v2: 視差軽減ONの実機で160msに縮んで
+    // 縦チケットが見えなかった。ガチャ演出と同じく例外にして
+    // 常にフル尺で見せる。
     if (ticketFeedTimerRef.current) window.clearTimeout(ticketFeedTimerRef.current);
     ticketFeedTimerRef.current = window.setTimeout(() => {
       ticketFeedTimerRef.current = null;
@@ -1629,7 +1631,7 @@ function SummonView({
       // ガチャ後はデフォルト位置に戻る（置いた場所に残さない）。
       setTicketPos({ x: 0, y: 0 });
       setInsertedKind(target);
-    }, reduced ? 180 : 1320);
+    }, 1560);
   }
   // nda-ticket-feed-v1: 投入アニメーション本体(WAAPI)。
   // 1) 浮き上がって縦(-90度)になり、口の真下へ移動。
@@ -1647,28 +1649,29 @@ function SummonView({
     const visualH = W * scale; // 縦になった時の高さ
     const dx = slotLeft - cx;
     const dy = slotTop + visualH / 2 - cy; // 上端が口に触れる中心位置
-    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    const total = reduced ? 160 : 1280;
+    const total = 1500; // nda-ticket-feed-v2: 視差軽減でも縮めない
     const at = (x: number, y: number, r: number, sc: number) =>
       `translate(${x}px, ${y}px) rotate(${r}deg) scale(${sc})`;
-    const anim = el.animate([
+    let anim: Animation | null = null;
+    try { anim = el.animate([
       { transform: at(0, 0, -1, 1), clipPath: "inset(0 0% 0 0)", opacity: 1, offset: 0 },
       { transform: at(0, -20, -4, 1.03), clipPath: "inset(0 0% 0 0)", opacity: 1, offset: 0.14 },
       { transform: at(dx * 0.5, dy * 0.32 - 34, -90, (1 + scale) / 2), clipPath: "inset(0 0% 0 0)", opacity: 1, offset: 0.34 },
-      { transform: at(dx, dy, -90, scale), clipPath: "inset(0 0% 0 0)", opacity: 1, offset: 0.46 },
-      { transform: at(dx, dy - visualH * 0.45, -90, scale), clipPath: "inset(0 45% 0 0)", opacity: 1, offset: 0.72 },
-      { transform: at(dx, dy - visualH * 0.82, -90, scale), clipPath: "inset(0 82% 0 0)", opacity: 1, offset: 0.9 },
+      { transform: at(dx, dy, -90, scale), clipPath: "inset(0 0% 0 0)", opacity: 1, offset: 0.42 },
+      { transform: at(dx, dy, -90, scale), clipPath: "inset(0 0% 0 0)", opacity: 1, offset: 0.54 },
+      { transform: at(dx, dy - visualH * 0.45, -90, scale), clipPath: "inset(0 45% 0 0)", opacity: 1, offset: 0.78 },
+      { transform: at(dx, dy - visualH * 0.82, -90, scale), clipPath: "inset(0 82% 0 0)", opacity: 1, offset: 0.92 },
       { transform: at(dx, dy - visualH, -90, scale), clipPath: "inset(0 100% 0 0)", opacity: 1, offset: 1 },
-    ], { duration: total, easing: "cubic-bezier(.45,.02,.3,1)", fill: "both" });
+    ], { duration: total, easing: "cubic-bezier(.45,.02,.3,1)", fill: "both" }); } catch { el.style.transform = at(dx, dy, -90, scale); el.style.opacity = "1"; }
     const slot = ticketFeedSlotRef.current;
     const slotAnim = slot?.animate([
       { opacity: 0, transform: "translate(-50%,-50%) scaleX(.35)", offset: 0 },
-      { opacity: 0, transform: "translate(-50%,-50%) scaleX(.35)", offset: 0.4 },
-      { opacity: 1, transform: "translate(-50%,-50%) scaleX(1)", offset: 0.52 },
+      { opacity: 0, transform: "translate(-50%,-50%) scaleX(.35)", offset: 0.36 },
+      { opacity: 1, transform: "translate(-50%,-50%) scaleX(1)", offset: 0.46 },
       { opacity: 1, transform: "translate(-50%,-50%) scaleX(1)", offset: 0.92 },
       { opacity: 0, transform: "translate(-50%,-50%) scaleX(.6)", offset: 1 },
     ], { duration: total, easing: "ease-out", fill: "both" });
-    return () => { anim.cancel(); slotAnim?.cancel(); };
+    return () => { anim?.cancel(); slotAnim?.cancel(); };
   }, [ticketFeed]);
   // nda-polish-ticket-keyboard-v1: PCではドラッグしなくても
   // チケットにフォーカスして ↑/Enter=上の段、↓=下の段へ
@@ -2297,6 +2300,9 @@ function SummonView({
             {/* nda-ticket-feed-v1: 縦チケットが口へ吸い込まれる。
                 機体は通常サイズ・通常位置のまま。 */}
             <div className="nda-ticket-spacer" aria-hidden="true" style={{ height: ticketSpacerH }} />
+            {/* nda-ticket-feed-v2: 祖先のoverflow/transformに
+                切られないようbody直下へポータルする。 */}
+            {createPortal(<>
             <div
               ref={ticketFeedSlotRef}
               className="nda-feed-slot"
@@ -2316,6 +2322,7 @@ function SummonView({
               <b>GACHA TICKET</b>
               <em className="nda-feed-name">{ticketFeed.label}</em>
             </div>
+            </>, document.body)}
           </>
         ) : insertedKind && phase === "idle" && !summonChoices ? (
           <>
