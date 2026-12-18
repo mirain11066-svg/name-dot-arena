@@ -6437,6 +6437,9 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "meruem" && skillName === "王のオーラ（おうのオーラ）") return 3;
   if (species === "biscuit2026" && skillName === "パンチ") return 1;
   if (species === "biscuit-true" && skillName === "大地砕き（だいちくだき）") return 2;
+  if (species === "morau" && skillName === "スモーキージャイル") return 2;
+  if (species === "netero" && skillName === "百式観音・壱乃掌（ひゃくしきかんのん・いちのて）") return 1;
+  if (species === "netero" && skillName === "百式観音・零の掌（ひゃくしきかんのん・ゼロのて）") return 3;
   if (species === "lugia" && skillName === "ぼうふう") return 3;
   if (species === "kanari" && skillName === "ほうでん") return 1;
   if (species === "luida" && skillName === "酒場の応援") return 2;
@@ -6543,6 +6546,10 @@ export function skillRangeMarkFor(skillName: string, species?: string): "近" | 
   if (species === "meruem" && skillName === "尻尾の一撃（しっぽのいちげき）") return "近";
   if (species === "meruem" && skillName === "王のオーラ（おうのオーラ）") return "遠";
   if (species === "biscuit2026" || species === "biscuit-true") return "近";
+  if (species === "morau" && skillName === "煙の兵隊（けむりのへいたい）") return "近";
+  if (species === "morau" && skillName === "スモーキージャイル") return "遠";
+  if (species === "netero" && skillName === "百式観音・壱乃掌（ひゃくしきかんのん・いちのて）") return "近";
+  if (species === "netero" && skillName === "百式観音・零の掌（ひゃくしきかんのん・ゼロのて）") return "遠";
   if (species === "megaaerodactyl" && skillName === "ストーンエッジ") return "近";
   // ユフィ's 忍術 (player spec 2026-12-10) is loosed
   // from afar; ハンゾー's same-named 忍術 stays 近.
@@ -9293,6 +9300,8 @@ export function skillScopeMarkFor(skillName: string, species?: string): "単" | 
   if (species === "meruem" && skillName === "王のオーラ（おうのオーラ）") return "全";
   if (species === "biscuit-true" && skillName === "大地砕き（だいちくだき）") return "全";
   if (species === "biscuit2026" || species === "biscuit-true") return "単";
+  if (species === "netero" && skillName === "百式観音・零の掌（ひゃくしきかんのん・ゼロのて）") return "全";
+  if (species === "netero") return "単";
   if (species === "meruem") return "単";
   if (species === "hydreigon" || species === "izuna" || species === "kuboyasu" || species === "escavalier" || species === "spidops" || species === "ceruledge" || species === "bellibolt" || species === "futon2026" || species === "phinks" || species === "prompto" || species === "genthru" || species === "chrollo") return "単";
   if (species === "citron" && skillName === "じしん") return "全";

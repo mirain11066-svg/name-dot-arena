@@ -752,3 +752,55 @@ export function biscuit2026Card(name: string): GeneratedCard {
     scene: { bgTop: "#3a0d2a", bgBottom: "#14050f", pattern: "stars", effect: "sparkles", effectColor: "#ff7ab8" },
   });
 }
+
+// アイザック＝ネテロ UR ハンター協会会長、
+// ホーリー・ブレイブ (バトルはすべてブレイブに統一)、
+// HP1060・こうげき48・すばやさ46。旧カード
+// (species netero) を仕様・絵とも上書き。
+// 百式観音（ひゃくしきかんのん）: 攻撃を受けた時
+// 30%で威力120反撃 (zetsuOnHit)。
+// 百式観音・壱乃掌280近単ホーリー30%すくみCT1、
+// 百式観音・零の掌150遠全ホーリー能力上昇解除CT3。
+export const NETERO2026_NAMES = ["アイザック＝ネテロ", "アイザック・ネテロ", "アイザックネテロ", "あいざっくねてろ", "ネテロ", "ねてろ", "ネテロ会長", "Netero", "Isaac Netero"];
+export function netero2026Card(name: string): GeneratedCard {
+  return fixed20261218("アイザック＝ネテロ", {
+    epithet: "ハンター協会会長", classId: "hero",
+    elementId: "light", subElementId: "brave",
+    hp: 1060, atk: 48, def: 38, spd: 46,
+    form: "humanoid", species: "netero",
+    skin: "#f2c79b", hair: "#e8e2d0", primary: "#2456a8",
+    secondary: "#ffffff", accent: "#e94a6a",
+    s1: ["百式観音・壱乃掌（ひゃくしきかんのん・いちのて）", 280, "light"],
+    d1: "観音像の掌で近距離から相手1体を打つ。命中した相手に30%の確率ですくみを付与する。使った後は1ターン使えない。",
+    s2: ["百式観音・零の掌（ひゃくしきかんのん・ゼロのて）", 150, "light"],
+    d2: "観音像の全ての掌で遠距離から相手全員を打つ。命中した相手の能力上昇を解除する。使った後は3ターン使えない。",
+    ab: ["百式観音（ひゃくしきかんのん）", "攻撃を受けた時、30%の確率で威力120の反撃をする。"],
+    scene: { bgTop: "#2a2410", bgBottom: "#0d0a04", pattern: "rays", effect: "sparkles", effectColor: "#f4c92f" },
+  });
+}
+
+// モラウ＝マッカーナーシ【SSR】海洋ハンター、
+// ウィンド・ウォータ、HP1010・こうげき43・
+// すばやさ36。旧カード (species morau) を仕様・絵とも
+// 上書き。紫煙機兵隊（ディープパープル）: ターン終了時
+// 30%で相手1体に拘束 (battle.tsx turn-end hooks)。
+// 煙の兵隊260近単ウィンド30%幻 (zetsuOnHit)、
+// スモーキージャイル-遠全ウィンド相手全体30%拘束CT2
+// (useSmokyJail)。
+export const MORAU2026_NAMES = ["モラウ＝マッカーナーシ", "モラウ・マッカーナーシ", "モラウマッカーナーシ", "モラウ", "もらう", "Morel"];
+export function morau2026Card(name: string): GeneratedCard {
+  return fixed20261218("モラウ＝マッカーナーシ", {
+    epithet: "海洋ハンター", classId: "hero",
+    elementId: "wind", subElementId: "water",
+    hp: 1010, atk: 43, def: 40, spd: 36,
+    form: "humanoid", species: "morau",
+    skin: "#c98a5e", hair: "#cfd8dc", primary: "#546e7a",
+    secondary: "#263238", accent: "#b388ff",
+    s1: ["煙の兵隊（けむりのへいたい）", 260, "wind"],
+    d1: "煙で作った兵隊に攻撃させて近距離から相手1体を攻撃する。命中した相手に30%の確率で幻を付与する。",
+    s2: ["スモーキージャイル", 0, "wind"],
+    d2: "煙の檻で相手全員を閉じ込める。相手全体に30%の確率で拘束を付与する。使った後は2ターン使えない。",
+    ab: ["紫煙機兵隊（ディープパープル）", "ターン終了時、30%の確率で相手1体に拘束を付与する。"],
+    scene: { bgTop: "#311b5e", bgBottom: "#120826", pattern: "waves", effect: "motes", effectColor: "#b388ff" },
+  });
+}
