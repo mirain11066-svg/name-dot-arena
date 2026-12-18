@@ -12426,3 +12426,11 @@ body {
   hanging-punctuation: first allow-end;
   text-spacing-trim: trim-start;
 }
+
+/* nda-polish-accent-gold-v1 (2026-12-18): 設定の音量スライダーなど
+   ブラウザ標準部品だけ既定の青で残り、羊皮紙＋金の画面から
+   浮いて見えることがある。標準部品の色だけ金に揃える。
+   寸法・配置は変えない。末尾固定。 */
+:root {
+  accent-color: #c98a12;
+}
