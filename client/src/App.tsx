@@ -2295,7 +2295,7 @@ function SummonView({
                 ["--gacha-ticket-art" as string]: `url(${gachaTicketArt})`,
               } as CSSProperties}
             >
-              <b>PLATINUM TICKET</b>
+              <b>GACHA TICKET</b>
               <em className="nda-ticket-insert-name">{ticketCut.label}</em>
             </div>
           </>
@@ -2354,8 +2354,7 @@ function SummonView({
           onPointerCancel={ticketDragCancel}
         >
           <div className="platinum-ticket-head">
-            <span className="platinum-ticket-title">PLATINUM TICKET</span>
-            <span className="platinum-ticket-grip" aria-hidden="true" />
+            <span className="platinum-ticket-title">GACHA TICKET</span>
           </div>
           <div className="platinum-ticket-row">
             <input

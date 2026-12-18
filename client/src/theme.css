@@ -13447,3 +13447,14 @@ button { text-shadow: 0 1px 0 rgba(255,255,255,.35); }
   .nda-precure-transform-btn { animation: none !important; }
   .nda-collection-pager > button { transition: none !important; }
 }
+
+/* nda-gacha-ticket-text-v1 (2026-12-19): チケット表記は
+   GACHA TICKET、右上の縞々グリップ描画は削除、
+   「名前を入力してね」は濃く太く。 */
+.platinum-ticket-grip { display: none !important; }
+.platinum-ticket-name::placeholder {
+  color: rgba(43,29,5,.95) !important;
+  opacity: 1 !important;
+  font-weight: 900 !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.9);
+}
