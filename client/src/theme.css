@@ -12284,3 +12284,12 @@ html, body,
 ::grammar-error {
   text-decoration: none;
 }
+
+/* nda-polish-overscroll-v1 (2026-12-18): ガチャのダイヤル回しや
+   バトル中のスワイプで画面端まで引くと、スマホブラウザの
+   引っ張って更新やゴムバンドで白い余白が見え、対戦や生成中
+   に再読み込みが走ることがある。画面全体の行き過ぎだけ止め、
+   一覧内のスクロールは今まで通り。寸法は変えない。末尾固定。 */
+html, body {
+  overscroll-behavior-y: none;
+}
