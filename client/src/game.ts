@@ -10300,6 +10300,22 @@ export function skillEfficacyRows(
   ];
 }
 
+// ロックオン中の敵にそのわざが効くかどうか
+// (player request 2026-12-18): the battle skill buttons
+// show this badge per move while an enemy is locked on,
+// read from the same multiplier the fight itself uses.
+export function skillEfficacyVs(
+  elementId: string,
+  def: { elementId: string; subElementId?: string | null },
+): { label: string; tone: SkillEfficacyTone | "normal"; mult: number } {
+  const mult = elementMultiplierVs(elementId, def);
+  if (mult >= 1.5) return { label: "とても効く", tone: "great", mult };
+  if (mult > 1) return { label: "効く", tone: "good", mult };
+  if (mult <= 0.7) return { label: "全く効かない", tone: "none", mult };
+  if (mult < 1) return { label: "効かない", tone: "bad", mult };
+  return { label: "ふつう", tone: "normal", mult };
+}
+
 // レアリティは N / R / SR / SSR / UR / LR の6段階
 // (player request 2026-12-15), assigned by card strength
 // on the server. super/sp are legacy ids that are never
