@@ -25,7 +25,7 @@ export function pekoraCard(name: string): GeneratedCard {
 }
 export const HOUSHOU_NAMES = ["宝鐘マリン", "マリン船長", "マリン", "Marine Houshou", "Houshou Marine"];
 export function houshouCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "宝鐘海賊団船長", classId: "swordsman", elementId: "water", subElementId: null, hp: 150, atk: 29, spd: 25, form: "humanoid", species: "houshou", skin: "#ffe0d0", hair: "#d92b3a", primary: "#a01828", secondary: "#1a1a22", accent: "#f4b92f", s1: ["出航ヨーソロー", 240, "water"], s2: ["宝剣スラッシュ", 200, "battle"] });
+  return extraFixedCard(name, { epithet: "宝鐘海賊団船長", classId: "swordsman", elementId: "water", subElementId: null, hp: 150, atk: 29, spd: 25, form: "humanoid", species: "houshou", skin: "#ffe0d0", hair: "#d92b3a", primary: "#a01828", secondary: "#1a1a22", accent: "#f4b92f", s1: ["出航ヨーソロー", 240, "water"], s2: ["宝剣スラッシュ", 200, "brave"] });
 }
 export const SHIRAKAMI_NAMES = ["白上フブキ", "白上", "Shirakami Fubuki", "Fubuki Shirakami"];
 export function shirakamiCard(name: string): GeneratedCard {
@@ -37,7 +37,7 @@ export function suiseiCard(name: string): GeneratedCard {
 }
 export const MIKO_NAMES = ["さくらみこ", "みこ", "みこち", "Miko Sakura", "Sakura Miko"];
 export function mikoCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "エリート巫女アイドル", classId: "mage", elementId: "fire", subElementId: null, hp: 140, atk: 25, spd: 27, form: "humanoid", species: "miko", skin: "#ffe0d0", hair: "#f49ac1", primary: "#ffffff", secondary: "#d92b3a", accent: "#f06292", s1: ["桜舞う炎", 220, "fire"], s2: ["エリート巫女キック", 200, "battle"] });
+  return extraFixedCard(name, { epithet: "エリート巫女アイドル", classId: "mage", elementId: "fire", subElementId: null, hp: 140, atk: 25, spd: 27, form: "humanoid", species: "miko", skin: "#ffe0d0", hair: "#f49ac1", primary: "#ffffff", secondary: "#d92b3a", accent: "#f06292", s1: ["桜舞う炎", 220, "fire"], s2: ["エリート巫女キック", 200, "brave"] });
 }
 export const KORONE_NAMES = ["戌神ころね", "ころね", "Korone Inugami", "Inugami Korone"];
 export function koroneCard(name: string): GeneratedCard {

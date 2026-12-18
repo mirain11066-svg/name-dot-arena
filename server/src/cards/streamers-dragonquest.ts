@@ -25,7 +25,7 @@ import type { GeneratedCard } from "../card-core";
 // cooldowns live in game.ts.
 export const YTSHIBATA_NAMES = ["シバター", "しばたー", "シバター（YouTuber）", "Shibata (YouTuber)"];
 export function ytShibataCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "炎上の格闘家", classId: "hero", elementId: "battle", subElementId: "flame", hp: 545, atk: 39, spd: 32, form: "humanoid", species: "ytshibata", skin: "#f2c79b", hair: "#6b4a2a", primary: "#ffffff", secondary: "#d92b3a", accent: "#23232e", s1: ["シバターの鉄拳", 250, "battle"], d1: "元格闘家の鉄拳で敵1体を近距離から殴り飛ばす。30%の確率で相手をすくみ状態にする。", s2: ["炎上の絶叫", 165, "flame"], d2: "炎上覚悟の絶叫で敵全体を遠距離から震え上がらせる。25%の確率で相手を恐怖状態にする。", ab: ["格闘家の意地", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "炎上の格闘家", classId: "hero", elementId: "brave", subElementId: "flame", hp: 545, atk: 39, spd: 32, form: "humanoid", species: "ytshibata", skin: "#f2c79b", hair: "#6b4a2a", primary: "#ffffff", secondary: "#d92b3a", accent: "#23232e", s1: ["シバターの鉄拳", 250, "brave"], d1: "元格闘家の鉄拳で敵1体を近距離から殴り飛ばす。30%の確率で相手をすくみ状態にする。", s2: ["炎上の絶叫", 165, "flame"], d2: "炎上覚悟の絶叫で敵全体を遠距離から震え上がらせる。25%の確率で相手を恐怖状態にする。", ab: ["格闘家の意地", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
 }
 export const YTCOMDOT_NAMES = ["コムドット", "こむどっと", "コムドット（YouTuber）", "Comdot"];
 export function ytComdotCard(name: string): GeneratedCard {
@@ -49,11 +49,11 @@ export function ytPockyCard(name: string): GeneratedCard {
 }
 export const YTANIJA_NAMES = ["兄者弟者", "あにじゃおとうとじゃ", "アニジャオトウトジャ", "兄者弟者（2BRO）", "2BRO"];
 export function ytAnijaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "実況兄弟", classId: "hero", elementId: "normal", subElementId: "battle", hp: 540, atk: 36, spd: 34, form: "humanoid", species: "ytanija", skin: "#ffe0d0", hair: "#23232e", primary: "#26355e", secondary: "#ffffff", accent: "#7fb8e8", s1: ["兄者の冷静な狙撃", 230, "battle"], d1: "兄者の冷静な狙撃で敵1体を遠距離から射抜く。25%の確率で相手のすばやさが1段階低下する。", s2: ["弟者の援護射撃", 165, "normal"], d2: "弟者の援護射撃で敵全体を遠距離から牽制する。20%の確率で相手を恐怖状態にする。", ab: ["兄弟の絆", "HPが半分以下になったとき、1回だけ味方全体のHPが最大HPの1/10回復する。"] });
+  return extraFixedCard(name, { epithet: "実況兄弟", classId: "hero", elementId: "normal", subElementId: "brave", hp: 540, atk: 36, spd: 34, form: "humanoid", species: "ytanija", skin: "#ffe0d0", hair: "#23232e", primary: "#26355e", secondary: "#ffffff", accent: "#7fb8e8", s1: ["兄者の冷静な狙撃", 230, "brave"], d1: "兄者の冷静な狙撃で敵1体を遠距離から射抜く。25%の確率で相手のすばやさが1段階低下する。", s2: ["弟者の援護射撃", 165, "normal"], d2: "弟者の援護射撃で敵全体を遠距離から牽制する。20%の確率で相手を恐怖状態にする。", ab: ["兄弟の絆", "HPが半分以下になったとき、1回だけ味方全体のHPが最大HPの1/10回復する。"] });
 }
 export const YTSHAKA_NAMES = ["釈迦", "しゃか", "シャカ", "SHAKA", "釈迦（配信者）", "Shaka"];
 export function ytShakaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "FPSの神", classId: "hero", elementId: "battle", subElementId: "metal", hp: 560, atk: 40, spd: 39, form: "humanoid", species: "ytshaka", skin: "#ffe0d0", hair: "#1a1a22", primary: "#23232e", secondary: "#f4c92f", accent: "#7fb8e8", s1: ["釈迦のヘッドショット", 260, "metal"], d1: "神業のヘッドショットで敵1体を遠距離から射抜く。25%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["Boyaの掛け声", 0, "battle"], d2: "決め台詞の掛け声で味方全体のこうげきを1段階アップさせる。", ab: ["FPSの神", "攻撃が命中したとき、20%の確率で自分のすばやさが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "FPSの神", classId: "hero", elementId: "brave", subElementId: "metal", hp: 560, atk: 40, spd: 39, form: "humanoid", species: "ytshaka", skin: "#ffe0d0", hair: "#1a1a22", primary: "#23232e", secondary: "#f4c92f", accent: "#7fb8e8", s1: ["釈迦のヘッドショット", 260, "metal"], d1: "神業のヘッドショットで敵1体を遠距離から射抜く。25%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["Boyaの掛け声", 0, "brave"], d2: "決め台詞の掛け声で味方全体のこうげきを1段階アップさせる。", ab: ["FPSの神", "攻撃が命中したとき、20%の確率で自分のすばやさが1段階アップする。"] });
 }
 export const YTSUTANMI_NAMES = ["スタンミ", "すたんみ", "スタンミじゃぱん", "すたんみじゃぱん", "Sutanmi"];
 export function ytSutanmiCard(name: string): GeneratedCard {
@@ -65,7 +65,7 @@ export function ytYoshinamaCard(name: string): GeneratedCard {
 }
 export const YTRASSYA_NAMES = ["らっしゃー", "ラッシャー", "らっしゃー（配信者）", "Rassya"];
 export function ytRassyaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "顔芸の配信者", classId: "hero", elementId: "battle", subElementId: "flame", hp: 495, atk: 35, spd: 41, form: "humanoid", species: "ytrassya", skin: "#ffe0d0", hair: "#23232e", primary: "#d92b3a", secondary: "#ffffff", accent: "#f4c92f", s1: ["らっしゃーの顔芸", 225, "battle"], d1: "顔芸全開の表情で敵1体を近距離から混乱させる。30%の確率で相手を混乱状態にする。", s2: ["らっしゃーの突撃", 170, "flame"], d2: "勢い任せの突撃で敵全体を近距離から焼き尽くす。20%の確率で相手をやけど状態にする。", ab: ["顔芸の達人", "攻撃を受けたとき、20%の確率で攻撃した相手を混乱状態にする。"] });
+  return extraFixedCard(name, { epithet: "顔芸の配信者", classId: "hero", elementId: "brave", subElementId: "flame", hp: 495, atk: 35, spd: 41, form: "humanoid", species: "ytrassya", skin: "#ffe0d0", hair: "#23232e", primary: "#d92b3a", secondary: "#ffffff", accent: "#f4c92f", s1: ["らっしゃーの顔芸", 225, "brave"], d1: "顔芸全開の表情で敵1体を近距離から混乱させる。30%の確率で相手を混乱状態にする。", s2: ["らっしゃーの突撃", 170, "flame"], d2: "勢い任せの突撃で敵全体を近距離から焼き尽くす。20%の確率で相手をやけど状態にする。", ab: ["顔芸の達人", "攻撃を受けたとき、20%の確率で攻撃した相手を混乱状態にする。"] });
 }
 export const YTMYAKO_NAMES = ["みゃこ", "ミャコ", "みゃこ（配信者）", "Myako"];
 export function ytMyakoCard(name: string): GeneratedCard {
@@ -93,7 +93,7 @@ export function dqGaikotsuCard(name: string): GeneratedCard {
 }
 export const DQCATLIBERIO_NAMES = ["キャットリベリオ", "きゃっとりべりお", "キャット・リベリオ", "Cat Liberio"];
 export function dqCatLiberioCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "海賊猫", classId: "monster", elementId: "battle", subElementId: "water", hp: 550, atk: 39, spd: 40, form: "beast", species: "dqcatliberio", skin: "#e8862a", hair: "#e8862a", primary: "#26355e", secondary: "#d92b3a", accent: "#d8b25a", s1: ["リベリオの剣撃", 255, "battle"], d1: "海賊猫の剣撃で敵1体を近距離から斬り裂く。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["天翔轟嵐斬", 170, "water"], d2: "水と風の斬撃で敵全体を遠距離から薙ぎ払う。20%の確率で相手のすばやさが1段階低下する。", ab: ["海賊猫の意地", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "海賊猫", classId: "monster", elementId: "brave", subElementId: "water", hp: 550, atk: 39, spd: 40, form: "beast", species: "dqcatliberio", skin: "#e8862a", hair: "#e8862a", primary: "#26355e", secondary: "#d92b3a", accent: "#d8b25a", s1: ["リベリオの剣撃", 255, "brave"], d1: "海賊猫の剣撃で敵1体を近距離から斬り裂く。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", s2: ["天翔轟嵐斬", 170, "water"], d2: "水と風の斬撃で敵全体を遠距離から薙ぎ払う。20%の確率で相手のすばやさが1段階低下する。", ab: ["海賊猫の意地", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
 }
 export const DQbedlar_NAMES = ["魔導鬼べドラー", "まどうきべどらー", "魔導鬼ベドラー", "べドラー", "Bedlar"];
 export function dqBedlarCard(name: string): GeneratedCard {

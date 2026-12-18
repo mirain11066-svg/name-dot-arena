@@ -33,11 +33,11 @@ scMasaoCard, scMisaeCard, scNeneCard, scShiroCard
 // ranged / all-target marks and cooldowns live in game.ts.
 export const SCACTION_NAMES = ["アクション仮面", "あくしょんかめん", "アクションカメン", "Action Mask"];
 export function scActionCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "正義のヒーロー", classId: "hero", elementId: "brave", subElementId: "battle", hp: 560, atk: 40, spd: 38, form: "humanoid", species: "scaction", skin: "#ffe0d0", hair: "#26355e", primary: "#2e8a5a", secondary: "#26355e", accent: "#d92b3a", s1: ["アクションパンチ", 245, "battle"], d1: "正義の拳で敵1体を近距離から殴り飛ばす。30%の確率で相手をすくみ状態にする。", s2: ["アクションビーム", 165, "light"], d2: "額のビームで敵全体を遠距離から照射する。20%の確率で相手を恐怖状態にする。", ab: ["正義の心", "攻撃が命中したとき、20%の確率で自分のこうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "正義のヒーロー", classId: "hero", elementId: "brave", subElementId: "brave", hp: 560, atk: 40, spd: 38, form: "humanoid", species: "scaction", skin: "#ffe0d0", hair: "#26355e", primary: "#2e8a5a", secondary: "#26355e", accent: "#d92b3a", s1: ["アクションパンチ", 245, "brave"], d1: "正義の拳で敵1体を近距離から殴り飛ばす。30%の確率で相手をすくみ状態にする。", s2: ["アクションビーム", 165, "light"], d2: "額のビームで敵全体を遠距離から照射する。20%の確率で相手を恐怖状態にする。", ab: ["正義の心", "攻撃が命中したとき、20%の確率で自分のこうげきが1段階アップする。"] });
 }
 export const SCBURIBURI_NAMES = ["ぶりぶりざえもん", "ブリブリザエモン", "ぶりぶり", "Buriburizaemon"];
 export function scBuriburiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "自由な豚侍", classId: "hero", elementId: "faker", subElementId: "battle", hp: 485, atk: 34, spd: 36, form: "beast", species: "scburiburi", skin: "#f2a0b5", hair: "#f2a0b5", primary: "#7a5af5", secondary: "#ffffff", accent: "#d8b25a", s1: ["ぶりぶり剣術", 225, "battle"], d1: "豚侍の剣術で敵1体を近距離から斬りつける。25%の確率で相手をすくみ状態にする。", s2: ["ぶりぶりの屁", 150, "creepy"], d2: "強烈な屁で敵全体を遠距離から混乱させる。30%の確率で相手を混乱状態にする。", ab: ["自由奔放", "攻撃を受けたとき、20%の確率で攻撃した相手を混乱状態にする。"] });
+  return extraFixedCard(name, { epithet: "自由な豚侍", classId: "hero", elementId: "faker", subElementId: "brave", hp: 485, atk: 34, spd: 36, form: "beast", species: "scburiburi", skin: "#f2a0b5", hair: "#f2a0b5", primary: "#7a5af5", secondary: "#ffffff", accent: "#d8b25a", s1: ["ぶりぶり剣術", 225, "brave"], d1: "豚侍の剣術で敵1体を近距離から斬りつける。25%の確率で相手をすくみ状態にする。", s2: ["ぶりぶりの屁", 150, "creepy"], d2: "強烈な屁で敵全体を遠距離から混乱させる。30%の確率で相手を混乱状態にする。", ab: ["自由奔放", "攻撃を受けたとき、20%の確率で攻撃した相手を混乱状態にする。"] });
 }
 export const SCAI_NAMES = ["酢乙女あい", "すおとめあい", "スオトメアイ", "あいちゃん", "Ai Suotome"];
 export function scAiCard(name: string): GeneratedCard {
@@ -45,7 +45,7 @@ export function scAiCard(name: string): GeneratedCard {
 }
 export const SCKUROISO_NAMES = ["黒磯", "くろいそ", "クロイソ", "Kuroiso"];
 export function scKuroisoCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "あいちゃんのボディガード", classId: "hero", elementId: "battle", subElementId: "metal", hp: 540, atk: 38, spd: 34, form: "humanoid", species: "sckuroiso", skin: "#f2c79b", hair: "#1a1a22", primary: "#23232e", secondary: "#ffffff", accent: "#7fb8e8", s1: ["黒磯の護衛術", 240, "battle"], d1: "ボディガードの護衛術で敵1体を近距離から制圧する。25%の確率で相手のすばやさが1段階低下する。", s2: ["黒磯の威圧射撃", 160, "metal"], d2: "威圧射撃で敵全体を遠距離から牽制する。25%の確率で相手を恐怖状態にする。", ab: ["ボディガードの忠誠", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "あいちゃんのボディガード", classId: "hero", elementId: "brave", subElementId: "metal", hp: 540, atk: 38, spd: 34, form: "humanoid", species: "sckuroiso", skin: "#f2c79b", hair: "#1a1a22", primary: "#23232e", secondary: "#ffffff", accent: "#7fb8e8", s1: ["黒磯の護衛術", 240, "brave"], d1: "ボディガードの護衛術で敵1体を近距離から制圧する。25%の確率で相手のすばやさが1段階低下する。", s2: ["黒磯の威圧射撃", 160, "metal"], d2: "威圧射撃で敵全体を遠距離から牽制する。25%の確率で相手を恐怖状態にする。", ab: ["ボディガードの忠誠", "HPが半分以下になったとき、1回だけ最大HPの1/6回復し、こうげきが1段階アップする。"] });
 }
 export const SCYOSHINAGA_NAMES = ["よしなが先生", "吉永みどり", "よしながみどり", "ヨシナガセンセイ", "吉永先生", "よしなが", "Midori Yoshinaga"];
 export function scYoshinagaCard(name: string): GeneratedCard {
@@ -73,7 +73,7 @@ export function scTsuruCard(name: string): GeneratedCard {
 }
 export const SCRYUKO_NAMES = ["ふかづめ竜子", "フカヅメリュウコ", "竜子", "りゅうこ（クレヨンしんちゃん）", "Ryuko Fukazume"];
 export function scRyukoCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "紅さそり隊隊長", classId: "hero", elementId: "battle", subElementId: "flame", hp: 505, atk: 36, spd: 37, form: "humanoid", species: "scryuko", skin: "#ffe0d0", hair: "#8a5a34", primary: "#d92b3a", secondary: "#ffffff", accent: "#23232e", s1: ["紅さそり隊の鉄拳", 235, "battle"], d1: "紅さそり隊隊長の鉄拳で敵1体を近距離から殴る。25%の確率で相手をすくみ状態にする。", s2: ["竜子の啖呵", 160, "flame"], d2: "啖呵を切って敵全体を遠距離から圧倒する。25%の確率で相手を恐怖状態にする。", ab: ["紅さそり隊隊長", "攻撃が命中したとき、20%の確率で自分のこうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "紅さそり隊隊長", classId: "hero", elementId: "brave", subElementId: "flame", hp: 505, atk: 36, spd: 37, form: "humanoid", species: "scryuko", skin: "#ffe0d0", hair: "#8a5a34", primary: "#d92b3a", secondary: "#ffffff", accent: "#23232e", s1: ["紅さそり隊の鉄拳", 235, "brave"], d1: "紅さそり隊隊長の鉄拳で敵1体を近距離から殴る。25%の確率で相手をすくみ状態にする。", s2: ["竜子の啖呵", 160, "flame"], d2: "啖呵を切って敵全体を遠距離から圧倒する。25%の確率で相手を恐怖状態にする。", ab: ["紅さそり隊隊長", "攻撃が命中したとき、20%の確率で自分のこうげきが1段階アップする。"] });
 }
 export const POIPOLE_NAMES = ["ベベノム", "べべのむ", "ベベノム（ポケモン）", "Poipole"];
 export function poipoleCard(name: string): GeneratedCard {

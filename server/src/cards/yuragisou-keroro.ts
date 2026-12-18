@@ -26,7 +26,7 @@ export function yrChitoseCard(name: string): GeneratedCard {
 }
 export const YROBORO_NAMES = ["神刀朧", "しんとうおぼろ", "シントウオボロ", "朧", "おぼろ", "Oboro Shinto"];
 export function yrOboroCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "龍雅家の護り刀", classId: "swordsman", elementId: "battle", subElementId: "metal", hp: 520, atk: 38, spd: 40, form: "humanoid", species: "yroboro", skin: "#ffe0d0", hair: "#e8ecf2", primary: "#23232e", secondary: "#ffffff", accent: "#7fb8e8", s1: ["神刀一閃", 240, "battle"], d1: "腕を刀に変えた一閃で敵1体を近距離から斬り裂く。30%の確率で相手をすくみ状態にする。", s2: ["腕刀乱舞", 160, "metal"], d2: "両腕の刀の乱舞で敵全体を近距離から斬り刻む。", ab: ["護り刀の忠誠", "攻撃が命中したとき、20%の確率で自分のこうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "龍雅家の護り刀", classId: "swordsman", elementId: "brave", subElementId: "metal", hp: 520, atk: 38, spd: 40, form: "humanoid", species: "yroboro", skin: "#ffe0d0", hair: "#e8ecf2", primary: "#23232e", secondary: "#ffffff", accent: "#7fb8e8", s1: ["神刀一閃", 240, "brave"], d1: "腕を刀に変えた一閃で敵1体を近距離から斬り裂く。30%の確率で相手をすくみ状態にする。", s2: ["腕刀乱舞", 160, "metal"], d2: "両腕の刀の乱舞で敵全体を近距離から斬り刻む。", ab: ["護り刀の忠誠", "攻撃が命中したとき、20%の確率で自分のこうげきが1段階アップする。"] });
 }
 export const YRHYODO_NAMES = ["兵藤聡", "ひょうどうさとし", "ヒョウドウサトシ", "Satoshi Hyodo"];
 export function yrHyodoCard(name: string): GeneratedCard {
@@ -46,7 +46,7 @@ export function yrHarumuCard(name: string): GeneratedCard {
 }
 export const YRMATORA_NAMES = ["マトラ", "まとら", "巳虎神マトラ", "みこがみまとら", "Matora Mikogami"];
 export function yrMatoraCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "鵺の妖怪", classId: "monster", elementId: "battle", subElementId: "horror", hp: 545, atk: 39, spd: 36, form: "humanoid", species: "yrmatora", skin: "#c98a5a", hair: "#3a2a22", primary: "#7a4a2a", secondary: "#23232e", accent: "#f4c92f", s1: ["鵺の爪撃", 240, "battle"], d1: "鵺の爪撃で敵1体を近距離から切り裂く。25%の確率で相手をすくみ状態にする。", s2: ["マトラのタイマン", 155, "horror"], d2: "タイマン勝負の気迫で敵全体を近距離から圧倒する。25%の確率で相手を恐怖状態にする。", ab: ["好戦的な鵺", "攻撃が命中したとき、20%の確率で自分のHPが最大HPの1/12回復する。"] });
+  return extraFixedCard(name, { epithet: "鵺の妖怪", classId: "monster", elementId: "brave", subElementId: "horror", hp: 545, atk: 39, spd: 36, form: "humanoid", species: "yrmatora", skin: "#c98a5a", hair: "#3a2a22", primary: "#7a4a2a", secondary: "#23232e", accent: "#f4c92f", s1: ["鵺の爪撃", 240, "brave"], d1: "鵺の爪撃で敵1体を近距離から切り裂く。25%の確率で相手をすくみ状態にする。", s2: ["マトラのタイマン", 155, "horror"], d2: "タイマン勝負の気迫で敵全体を近距離から圧倒する。25%の確率で相手を恐怖状態にする。", ab: ["好戦的な鵺", "攻撃が命中したとき、20%の確率で自分のHPが最大HPの1/12回復する。"] });
 }
 export const YRSHAKUHITO_NAMES = ["宵ノ坂酌人", "よいのざかしゃくひと", "ヨイノザカシャクヒト", "酌人", "しゃくひと"];
 export function yrShakuhitoCard(name: string): GeneratedCard {
@@ -62,11 +62,11 @@ export function yrRyuzenCard(name: string): GeneratedCard {
 }
 export const YRHIBARI_NAMES = ["雨野雲雀", "あまのひばり", "アマノヒバリ", "あめのひばり", "雲雀", "ひばり", "Hibari Ameno"];
 export function yrHibariCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "誅魔忍軍の忍者", classId: "hero", elementId: "battle", subElementId: "wind", hp: 485, atk: 35, spd: 43, form: "humanoid", species: "yrhibari", skin: "#ffe0d0", hair: "#7a5af5", primary: "#26355e", secondary: "#23232e", accent: "#f2a0b5", s1: ["雲雀の苦無", 220, "battle"], d1: "苦無の投擲で敵1体を遠距離から封じ込める。20%の確率で相手を封印状態にする。", s2: ["誅魔忍軍の連携", 155, "wind"], d2: "誅魔忍軍の連携で敵全体を近距離から翻弄する。", ab: ["負けず嫌い", "攻撃が命中したとき、25%の確率で自分のすばやさが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "誅魔忍軍の忍者", classId: "hero", elementId: "brave", subElementId: "wind", hp: 485, atk: 35, spd: 43, form: "humanoid", species: "yrhibari", skin: "#ffe0d0", hair: "#7a5af5", primary: "#26355e", secondary: "#23232e", accent: "#f2a0b5", s1: ["雲雀の苦無", 220, "brave"], d1: "苦無の投擲で敵1体を遠距離から封じ込める。20%の確率で相手を封印状態にする。", s2: ["誅魔忍軍の連携", 155, "wind"], d2: "誅魔忍軍の連携で敵全体を近距離から翻弄する。", ab: ["負けず嫌い", "攻撃が命中したとき、25%の確率で自分のすばやさが1段階アップする。"] });
 }
 export const YRYUNAGI_NAMES = ["雨野夕凪", "あまのゆうなぎ", "アマノユウナギ", "あめのゆうなぎ", "夕凪", "ゆうなぎ"];
 export function yrYunagiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "雨野家の母", classId: "hero", elementId: "dark", subElementId: "battle", hp: 510, atk: 34, spd: 32, form: "humanoid", species: "yryunagi", skin: "#ffe0d0", hair: "#5e2a8a", primary: "#26355e", secondary: "#23232e", accent: "#7fb8e8", s1: ["夕凪の忍術", 225, "dark"], d1: "夕凪の忍術で敵1体を近距離から幻惑する。25%の確率で相手を幻状態にする。", s2: ["雨野家の家訓", 0, "battle"], d2: "雨野家の家訓で味方全体のこうげきを1段階アップさせる。", ab: ["雨野家の母", "HPが半分以下になったとき、1回だけ味方全体のすばやさが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "雨野家の母", classId: "hero", elementId: "dark", subElementId: "brave", hp: 510, atk: 34, spd: 32, form: "humanoid", species: "yryunagi", skin: "#ffe0d0", hair: "#5e2a8a", primary: "#26355e", secondary: "#23232e", accent: "#7fb8e8", s1: ["夕凪の忍術", 225, "dark"], d1: "夕凪の忍術で敵1体を近距離から幻惑する。25%の確率で相手を幻状態にする。", s2: ["雨野家の家訓", 0, "brave"], d2: "雨野家の家訓で味方全体のこうげきを1段階アップさせる。", ab: ["雨野家の母", "HPが半分以下になったとき、1回だけ味方全体のすばやさが1段階アップする。"] });
 }
 export const YRYUUNADAD_NAMES = ["湯ノ花幽奈の父", "ゆのはなゆうなのちち", "ユノハナユウナノチチ", "幽奈の父", "ゆうなのちち"];
 export function yrYuunaDadCard(name: string): GeneratedCard {
@@ -86,7 +86,7 @@ export function krKururuCard(name: string): GeneratedCard {
 }
 export const KRDORORO_NAMES = ["ドロロ兵長", "どろろへいちょう", "ドロロヘイチョウ", "ドロロ", "どろろ", "Dororo"];
 export function krDororoCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ケロン軍兵長", classId: "hero", elementId: "battle", subElementId: "dark", hp: 500, atk: 37, spd: 45, form: "beast", species: "krdororo", skin: "#ffffff", hair: "#7fb8e8", primary: "#7fb8e8", secondary: "#ffffff", accent: "#8a8a8a", s1: ["ドロロの手裏剣", 225, "battle"], d1: "手裏剣の投擲で敵1体を遠距離から斬り裂く。", s2: ["忍びの残像", 160, "dark"], d2: "忍びの残像で敵全体を近距離から幻惑する。25%の確率で相手を幻状態にする。", ab: ["忍びの心", "攻撃が命中したとき、25%の確率で自分のすばやさが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "ケロン軍兵長", classId: "hero", elementId: "brave", subElementId: "dark", hp: 500, atk: 37, spd: 45, form: "beast", species: "krdororo", skin: "#ffffff", hair: "#7fb8e8", primary: "#7fb8e8", secondary: "#ffffff", accent: "#8a8a8a", s1: ["ドロロの手裏剣", 225, "brave"], d1: "手裏剣の投擲で敵1体を遠距離から斬り裂く。", s2: ["忍びの残像", 160, "dark"], d2: "忍びの残像で敵全体を近距離から幻惑する。25%の確率で相手を幻状態にする。", ab: ["忍びの心", "攻撃が命中したとき、25%の確率で自分のすばやさが1段階アップする。"] });
 }
 export const KRFUYUKI_NAMES = ["日向冬樹", "ひなたふゆき", "ヒナタフユキ", "冬樹", "ふゆき", "Fuyuki Hinata"];
 export function krFuyukiCard(name: string): GeneratedCard {
@@ -94,7 +94,7 @@ export function krFuyukiCard(name: string): GeneratedCard {
 }
 export const KRNATSUMI_NAMES = ["日向夏美", "ひなたなつみ", "ヒナタナツミ", "なつみ（ケロロ軍曹）", "Natsumi Hinata"];
 export function krNatsumiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "日向家の長女", classId: "hero", elementId: "battle", subElementId: "flame", hp: 495, atk: 36, spd: 39, form: "humanoid", species: "krnatsumi", skin: "#ffe0d0", hair: "#f2a0b5", primary: "#d92b3a", secondary: "#ffffff", accent: "#f4c92f", s1: ["夏美のパンチ", 230, "battle"], d1: "渾身のパンチで敵1体を近距離から殴り飛ばす。30%の確率で相手をすくみ状態にする。", s2: ["夏美の怒り", 160, "flame"], d2: "怒りのオーラで敵全体を近距離から圧倒する。20%の確率で相手を恐怖状態にする。", ab: ["運動神経抜群", "HPが半分以下になったとき、1回だけ味方全体のこうげきが1段階アップする。"] });
+  return extraFixedCard(name, { epithet: "日向家の長女", classId: "hero", elementId: "brave", subElementId: "flame", hp: 495, atk: 36, spd: 39, form: "humanoid", species: "krnatsumi", skin: "#ffe0d0", hair: "#f2a0b5", primary: "#d92b3a", secondary: "#ffffff", accent: "#f4c92f", s1: ["夏美のパンチ", 230, "brave"], d1: "渾身のパンチで敵1体を近距離から殴り飛ばす。30%の確率で相手をすくみ状態にする。", s2: ["夏美の怒り", 160, "flame"], d2: "怒りのオーラで敵全体を近距離から圧倒する。20%の確率で相手を恐怖状態にする。", ab: ["運動神経抜群", "HPが半分以下になったとき、1回だけ味方全体のこうげきが1段階アップする。"] });
 }
 export const KRAKI_NAMES = ["日向秋", "ひなたあき", "ヒナタアキ", "あき（ケロロ軍曹）", "Aki Hinata"];
 export function krAkiCard(name: string): GeneratedCard {
