@@ -12903,3 +12903,6 @@ select[aria-label="ページを選ぶ"] {
 /* マイコレ編集 (nda-mycolle-edit-v3): 誤タップ・スクロール干渉を減らす */
 .nda-mycolle-vibe button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .nda-mycolle-vibe img { -webkit-user-drag: none; user-select: none; }
+/* nda-player-level-v1: VS画面でも称号枠の文字を枠内に収める */
+.nda-vs-side .nda-title-badge span{font-size:inherit;color:#4a3200;text-shadow:0 1px 0 #fff6dd;max-width:none;overflow:visible;white-space:normal}
+.nda-vs-side .nda-title-badge>span:last-child{color:#fff;text-shadow:none}

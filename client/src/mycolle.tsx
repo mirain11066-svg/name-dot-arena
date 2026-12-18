@@ -29,6 +29,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, type ApiResponse } from "./api";
 import { CardTile } from "./card";
 import { avatarById } from "./avatars";
+import { TitleBadge } from "./player-level";
 import type { Card, Fighter } from "./game";
 
 import bgCastle from "./assets/mycolle-bg-castle.webp";
@@ -572,6 +573,7 @@ export function MyColleView({
                       </span>
                     )}
                     <span className="font-dot text-[13px] font-black text-[#2a1c00]">{colle.ownerName}</span>
+                    <TitleBadge titleId={colle.ownerTitleId} level={colle.ownerLevel} width={128} />
                     <span className="font-dot rounded-full bg-black/45 px-2 py-0.5 text-[11px] font-bold text-[#ffe9a8]">
                       {VIS_LABEL[colle.visibility]}
                     </span>

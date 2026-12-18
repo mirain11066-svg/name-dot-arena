@@ -66,7 +66,7 @@ import helectrode2026Art from "../assets/helectrode-art.webp";
 import pisaro2026Art from "../assets/pisaro2026-art.webp";
 import despisaro2026Art from "../assets/despisaro2026b-art.webp";
 import evilpriest2026Art from "../assets/evilpriest2026-art.webp";
-import ultimateevilpriest2026Art from "../assets/ultimateevilpriest2026-art.webp";
+import ultimateevilpriest2026Art from "../assets/ultimateevilpriest2026-art-v2.webp"; // 粗ドット差し替え (nda-ultimate-evil-coarse-v2)
 import famsulArt from "../assets/famsul-art.webp";
 import katojun2026Art from "../assets/katojun2026-art.webp";
 import garumazzo2026Art from "../assets/garumazzo2026-art.webp";

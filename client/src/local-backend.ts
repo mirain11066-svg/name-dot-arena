@@ -49,6 +49,9 @@ import {
   pickArtBoxEntry,
 } from "../../server/src/art-box";
 import { BOX_ART } from "../../client/src/art/art-box";
+import {
+  expAward, levelFromExp, levelProgress, titleById, PLAYER_TITLES,
+} from "../../server/src/player-level";
 
 interface StoredCard extends GeneratedCard {
   id: number;
@@ -92,6 +95,9 @@ interface Store {
   tickets?: number;
   ticketsDay?: number;
   premiumSeals?: number;
+  // プレイヤーレベル・称号 (nda-player-level-v1)
+  playerExp?: number;
+  titleId?: string | null;
   // ローカル保存時の週間ランキングスコア。完全初期化でも残す。
   scoreAttack?: Record<string, { name: string; score: number }>;
   // マイコレ (nda-mycolle-v1) ローカル保存。
@@ -338,6 +344,9 @@ function myColleLocalState() {
       id: c.id, ownerId: s.userId,
       ownerName: s.playerName ?? "プレイヤー",
       ownerAvatarId: s.avatarId,
+      ownerLevel: levelFromExp(s.playerExp ?? 0),
+      ownerTitleId: titleById(s.titleId).id,
+      ownerTitleName: titleById(s.titleId).name,
       name: c.name,
       bgId: unlocked.has(c.bgId) ? c.bgId : "locked",
       visibility: c.visibility,
@@ -366,10 +375,27 @@ function rollMyColleChestLocal(): { bgId: string; bgName: string } | null {
   return { bgId, bgName: MYCOLLE_CHEST_BGS_LOCAL[bgId]! };
 }
 
+function awardExpLocal(gained: number) {
+  const s = db();
+  const award = expAward(s.playerExp ?? 0, gained);
+  s.playerExp = (s.playerExp ?? 0) + award.expGained;
+  s.coins += award.cpGained;
+  settleTickets(s);
+  s.tickets = (s.tickets ?? 0) + award.ticketsGained;
+  return award;
+}
+
 export const localActions: Record<string, (args: any) => Promise<any>> = {
   async getProfile() {
     const s = db();
+    const loginKey = `level-login:${jstDayStartLocal()}`;
+    if (!s.claimedQuests.includes(loginKey)) {
+      s.claimedQuests.push(loginKey);
+      awardExpLocal(20);
+      save();
+    }
     const standing = rankStanding(s.rankRate);
+    const prog = levelProgress(s.playerExp ?? 0);
     return {
       coins: s.coins, cardCount: s.cards.length, userId: s.userId,
       rankRate: s.rankRate, rankWins: s.rankWins, rankLosses: s.rankLosses,
@@ -379,6 +405,9 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
       summonEnergy: settleTickets(s), summonEnergyMax: 100,
       summonEnergyCost: 1, summonEnergyNextAt: jstDayStartLocal() + 24 * 60 * 60 * 1000,
       premiumSeals: s.premiumSeals ?? 0, premiumSealPrice: 5000,
+      playerLevel: prog.level, playerExp: prog.exp,
+      expInLevel: prog.expInLevel, expToNext: prog.expToNext,
+      titleId: titleById(s.titleId).id, titleName: titleById(s.titleId).name,
     };
   },
 
@@ -388,6 +417,18 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     s.avatarId = String(args.avatarId);
     save();
     return { playerName: s.playerName, avatarId: s.avatarId };
+  },
+
+  async setPlayerTitle(args) {
+    const s = db();
+    const title = PLAYER_TITLES.find((t) => t.id === String(args.titleId));
+    if (!title) throw new Error("その称号はないよ");
+    if (levelFromExp(s.playerExp ?? 0) < title.level) {
+      throw new Error(`Lv${title.level}で解放される称号だよ`);
+    }
+    s.titleId = title.id;
+    save();
+    return { titleId: title.id, titleName: title.name };
   },
 
   async listQuests() {
@@ -444,7 +485,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     }
     const existing = s.cards.find((c) => c.name === name);
     if (existing) {
-      return { card: withBoxArt(ensureBoxArt(existing)), alreadyOwned: true, cpGained: 0, summonEnergy: settleTickets(s) };
+      return { card: withBoxArt(ensureBoxArt(existing)), alreadyOwned: true, cpGained: 0, summonEnergy: settleTickets(s), levelUp: null };
     }
     if (settleTickets(s) < 1) throw new Error("ガチャチケットが足りないよ。毎日ログインで100枚もらえるよ");
     s.tickets = (s.tickets ?? 0) - 1;
@@ -459,8 +500,9 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     const card = ensureBoxArt(insertCard(gen));
     const cpGained = CP_BY_RARITY[card.rarity] ?? 10;
     s.coins += cpGained;
+    const levelUp = awardExpLocal(15);
     save();
-    return { card: withBoxArt(card), alreadyOwned: false, cpGained, summonEnergy: s.tickets ?? 0 };
+    return { card: withBoxArt(card), alreadyOwned: false, cpGained, summonEnergy: s.tickets ?? 0, levelUp };
   },
 
   async ensureFixedCards() {
@@ -763,8 +805,9 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
       };
     }
     const chestBg = args.won ? rollMyColleChestLocal() : null;
+    const levelUp = awardExpLocal(args.won ? 30 : 10);
     save();
-    return { cards, coins: s.coins, coinsGained, chestBg, rank };
+    return { cards, coins: s.coins, coinsGained, chestBg, levelUp, rank };
   },
 
   async resetAllData() {

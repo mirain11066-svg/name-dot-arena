@@ -37,6 +37,9 @@ const deckSchema = z.object({
   // フレンドID (nda-friend-after-battle-v1): 対戦後に相手へ
   // フレンド申請できるよう、自分のIDをデッキに添える。
   userId: z.string().regex(/^NDA-[A-Z0-9]{4}-[A-Z0-9]{4}$/).optional(),
+  // レベル・称号 (nda-player-level-v1): 対戦時に相手へ見せる。
+  level: z.number().int().min(1).max(100).optional(),
+  titleId: z.string().regex(/^lv(1|5|10|15|20|25|30|35|40|45|50|55|60|65|70|75|80|85|90|95|100)$/).optional(),
   cards: z.array(z.record(z.string(), z.unknown())).max(3).optional(),
   items: z.array(z.record(z.string(), z.unknown())).max(3).optional(),
 });
@@ -67,6 +70,10 @@ const matchViewSchema = z.object({
   opponentName: z.string().nullable(),
   yourAvatarId: z.string().nullable(),
   opponentAvatarId: z.string().nullable(),
+  yourLevel: z.number(),
+  opponentLevel: z.number().nullable(),
+  yourTitleId: z.string(),
+  opponentTitleId: z.string().nullable(),
   opponentUserId: z.string().nullable(),
   yourDeck: deckSchema,
   opponentDeck: deckSchema.nullable(),
@@ -249,6 +256,10 @@ function matchView(row: MatchRow, key: string): MatchView {
     opponentName: youAre === "host" ? row.guestName : row.hostName,
     yourAvatarId: yourDeck.avatarId ?? null,
     opponentAvatarId: opponentDeck?.avatarId ?? null,
+    yourLevel: yourDeck.level ?? 1,
+    opponentLevel: row.status === "waiting" ? null : (opponentDeck?.level ?? 1),
+    yourTitleId: yourDeck.titleId ?? "lv1",
+    opponentTitleId: row.status === "waiting" ? null : (opponentDeck?.titleId ?? "lv1"),
     opponentUserId: row.status === "waiting" ? null : (opponentDeck?.userId ?? null),
     yourDeck,
     opponentDeck: row.status === "waiting" ? null : opponentDeck,

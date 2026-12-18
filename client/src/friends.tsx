@@ -7,6 +7,7 @@ import jsQR from "jsqr";
 import QRCode from "react-qr-code";
 import { api } from "./api";
 import { avatarById } from "./avatars";
+import { TitleBadge } from "./player-level";
 
 const panel = {
   background:
@@ -17,7 +18,7 @@ const panel = {
 const btn =
   "font-dot shrink-0 rounded-full border-2 border-[#a87b14] bg-gradient-to-b from-[#ffe9a8] to-[#e8b93e] px-4 py-1.5 text-[14px] font-bold text-[#5a3d00] shadow-[0_2px_0_#6e4f08] disabled:opacity-45";
 
-type Friend = { userId: string; name: string; avatarId: string | null; giftSentToday: boolean };
+type Friend = { userId: string; name: string; avatarId: string | null; giftSentToday: boolean; level: number; titleId: string; titleName: string };
 
 // nda-polish-friend-id-input-v1: ID入力は小文字・空白・
 // ハイフンなし・NDAなしの8文字でも受け付け、入力中から
@@ -43,6 +44,7 @@ function Row({ f, children }: { f: Friend; children?: React.ReactNode }) {
       )}
       <span className="min-w-0 flex-1">
         <span className="font-dot block truncate text-[16px] font-bold text-[#4a3200]">{f.name}</span>
+        <span className="mt-0.5 block"><TitleBadge titleId={f.titleId} level={f.level} width={140} /></span>
         <span className="block text-[11px] tracking-wider text-[#8a6a24]">{f.userId}</span>
       </span>
       {children}

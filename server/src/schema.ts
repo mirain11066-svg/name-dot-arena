@@ -81,6 +81,10 @@ export const profile = sqliteTable("profile", {
   // プレミアムスリーブ inventory bought in the ショップ
   // (5000CP each); applying one premium-izes a card.
   premiumSeals: integer("premium_seals").notNull().default(0),
+  // プレイヤーレベル (nda-player-level-v1): 累計経験値と
+  // 選択中の称号ID。レベルは経験値から算出 (1〜100)。
+  playerExp: integer("player_exp").notNull().default(0),
+  titleId: text("title_id"),
 });
 
 export const blankCards = sqliteTable("blank_cards", {
@@ -260,6 +264,9 @@ export const friendPlayers = sqliteTable("friend_players", {
   // フレンド対戦申し込み (nda-friend-challenge-v1): 在席と
   // 対戦中かどうか。クライアントが数秒ごとに更新する。
   presenceAt: integer("presence_at").notNull().default(0),
+  // 他人のレベル・称号表示 (nda-player-level-v1)。
+  level: integer("level").notNull().default(1),
+  titleId: text("title_id"),
   inBattle: integer("in_battle").notNull().default(0),
   updatedAt: integer("updated_at", { mode: "timestamp_ms" })
     .notNull()

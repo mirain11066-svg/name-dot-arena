@@ -140,6 +140,7 @@ import uiSortieButtonOpaque from "./assets/ui-sortie-button-opaque.webp";
 import { CardTile, CardView, RarityBadge, RarityBadgeImg, SkillEfficacy, StatusText } from "./card";
 import { AVATARS, avatarById } from "./avatars";
 import { BattleView } from "./battle";
+import { MyProfileModal, TitleBadge } from "./player-level";
 import { CLASS_NAMES, RARITY_COLOR, RARITY_LABEL, RARITY_STARS, ELEMENT_COLORS, ELEMENT_NAMES, TYPE_BEATS, TYPE_CHART_ORDER, decodeCardCode, encodeCardCode, hasFusionPreview, isHealSkill, isReviveSkill, itemEffectFor, openViaApp, skillPowerLabel, skillRangeMarkFor, skillScopeMarkFor, thirdSkillOfSpecies, skillDescOrFallback, abilityDescOrFallback, defenseOf, typeWeakTo, omakaseDeck, type Card, type Fighter } from "./game";
 
 
@@ -5669,7 +5670,6 @@ function ProfileSetup({
                 }}
               >
                 <div className="absolute left-4 top-3 z-10">
-                  <p className="font-dot text-[12px] tracking-[0.3em] text-[#8a5f08]">プレイヤー</p>
                   <p
                     className="font-dot max-w-[320px] truncate text-[32px] leading-tight text-[#4a3200] sm:text-[38px]"
                     style={{ textShadow: "0 2px 0 #fff6dd, 0 3px 0 rgba(185,141,47,0.4)" }}
@@ -5951,6 +5951,10 @@ export function App() {
     setTutorialKind(kind);
   };
   const [profileEditing, setProfileEditing] = useState(false);
+  // マイプロフィール (nda-player-level-v1): 左上からレベル・称号。
+  const [myProfileOpen, setMyProfileOpen] = useState(false);
+  const [levelUpPop, setLevelUpPop] = useState<number | null>(null);
+  const seenLevelRef = useRef<number | null>(null);
   const [titleState, setTitleState] = useState<"show" | "leaving" | "gone">("show");
   const [titleBlackout, setTitleBlackout] = useState(false);
   // nda-install-guide-v1: 初回スマホだけ、タイトル後に
@@ -6112,6 +6116,21 @@ export function App() {
   // bar plate reopens it for changes.
   const playerName = profile.data?.playerName ?? null;
   const playerAvatar = avatarById(profile.data?.avatarId);
+  // レベルアップ表示 (nda-player-level-v1): 前回見たレベルより
+  // 上がっていたら祝う。初回表示では出さない。
+  useEffect(() => {
+    const lv = profile.data?.playerLevel;
+    if (lv == null) return;
+    if (seenLevelRef.current == null) {
+      try {
+        const saved = Number(window.localStorage.getItem("nda-seen-level-v1"));
+        seenLevelRef.current = Number.isFinite(saved) && saved > 0 ? saved : lv;
+      } catch { seenLevelRef.current = lv; }
+    }
+    if (lv > seenLevelRef.current) setLevelUpPop(lv);
+    seenLevelRef.current = lv;
+    try { window.localStorage.setItem("nda-seen-level-v1", String(lv)); } catch { /* ignore */ }
+  }, [profile.data?.playerLevel]);
   const needsProfileSetup =
     !!profile.data && (!playerName || !playerAvatar) && titleState === "gone";
   // First launch only: once the title is gone, the profile
@@ -6249,10 +6268,10 @@ export function App() {
               name/avatar setup to change either. */}
           <button
             type="button"
-            onClick={() => setProfileEditing(true)}
+            onClick={() => (playerName ? setMyProfileOpen(true) : setProfileEditing(true))}
             aria-label={
               playerName
-                ? `プレイヤー ${playerName}。名前とアバターを変更する`
+                ? `マイプロフィール ${playerName} Lv${profile.data?.playerLevel ?? 1} 称号 ${profile.data?.titleName ?? ""}`
                 : "名前とアバターを決める"
             }
             className="topbar-plate topbar-player flex min-w-0 items-center gap-1 py-0.5 pl-1 pr-2 text-left sm:gap-1.5 sm:pl-1.5 sm:pr-2.5"
@@ -6274,15 +6293,17 @@ export function App() {
               </span>
             )}
             <span className="min-w-0">
-              <span className="font-dot block text-[8.5px] leading-none tracking-[0.24em] text-[#7dd3fc]">
-                プレイヤー
-              </span>
               <span
                 className="font-dot topbar-player-name block whitespace-nowrap text-[13px] leading-tight text-white sm:text-[15px]"
                 style={{ textShadow: "0 2px 0 rgba(0,0,0,0.65)", ["--name-len" as string]: [...(playerName ?? "名前を決める")].length }}
               >
                 {playerName ?? "名前を決める"}
               </span>
+              {playerName && profile.data && (
+                <span className="mt-0.5 block">
+                  <TitleBadge titleId={profile.data.titleId} level={profile.data.playerLevel} width={118} />
+                </span>
+              )}
             </span>
           </button>
 
@@ -6520,6 +6541,39 @@ export function App() {
             setTab("battle");
           }}
         />
+      )}
+
+      {myProfileOpen && profile.data && (
+        <MyProfileModal
+          profile={profile.data}
+          onEditNameAvatar={() => { setMyProfileOpen(false); setProfileEditing(true); }}
+          onClose={() => setMyProfileOpen(false)}
+        />
+      )}
+      {levelUpPop != null && profile.data && (
+        <div
+          className="fixed inset-x-0 top-0 z-[90] flex justify-center px-3 pt-[max(0.75rem,env(safe-area-inset-top))]"
+          role="alertdialog"
+          aria-label={`レベルアップ Lv${levelUpPop}`}
+        >
+          <div
+            className="font-dot w-full max-w-md rounded-3xl border-2 border-[#a87b14] px-4 py-3 text-center shadow-[0_4px_0_#6e4f08,0_16px_36px_rgba(74,48,8,0.45)]"
+            style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)" }}
+          >
+            <p className="text-[22px] font-bold text-[#4a3200]">レベルアップ！ Lv{levelUpPop}</p>
+            <p className="mt-1 text-[13.5px] font-bold text-[#8a6a24]">CPとガチャチケットをもらった！</p>
+            <div className="mt-2 flex justify-center">
+              <TitleBadge titleId={profile.data.titleId} level={levelUpPop} width={196} />
+            </div>
+            <button
+              type="button"
+              onClick={() => setLevelUpPop(null)}
+              className="mt-3 rounded-full border-2 border-[#a87b14] bg-gradient-to-b from-[#ffe9a8] to-[#e8b93e] px-8 py-2 text-[16px] font-bold text-[#5a3d00] shadow-[0_2px_0_#6e4f08]"
+            >
+              やった！
+            </button>
+          </div>
+        </div>
       )}
 
       {(needsProfileSetup || profileEditing) && (

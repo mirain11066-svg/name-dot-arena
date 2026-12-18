@@ -29,6 +29,14 @@ import { DATA_STATS } from "./data-stats";
 import { CHECK_SUMMARY } from "./check-summary";
 import { onlineActions } from "./online";
 import {
+expAward,
+levelFromExp,
+levelProgress,
+titleById,
+PLAYER_TITLES,
+type ExpAward,
+} from "./player-level";
+import {
 artKeyUrl,
 canonicalNameKey,
 getCanonical,
@@ -3037,6 +3045,27 @@ async function awardCp(ctx: Ctx, rarity: string): Promise<number> {
   return cp;
 }
 
+// プレイヤー経験値 (nda-player-level-v1): レベルアップで
+// CP・ガチャチケットをその場で付与し、称号はレベルで解放。
+async function awardPlayerExp(ctx: Ctx, gained: number): Promise<ExpAward> {
+  const prof = await ensureProfile(ctx);
+  const award = expAward(prof.playerExp ?? 0, gained);
+  const db = ctx.db<typeof schema>();
+  const s = settleEnergy(prof);
+  await db.update(schema.profile).set({
+    playerExp: (prof.playerExp ?? 0) + award.expGained,
+    coins: prof.coins + award.cpGained,
+    summonEnergy: s.energy + award.ticketsGained,
+    summonEnergyAt: s.anchor,
+  }).where(eq(schema.profile.id, prof.id));
+  return award;
+}
+const expAwardSchema = z.object({
+  expGained: z.number(), levelBefore: z.number(), levelAfter: z.number(),
+  cpGained: z.number(), ticketsGained: z.number(),
+  newTitleIds: z.array(z.string()),
+});
+
 // ---- Player identity & ランクマッチ ladder ----
 // Every player gets one unique, permanent user ID
 // (NDA-XXXX-XXXX), assigned on first sight of the profile
@@ -3203,6 +3232,12 @@ function profileView(row: ProfileRow, cardCount: number) {
     summonEnergyNextAt: settleEnergy(row).nextAt,
     premiumSeals: row.premiumSeals,
     premiumSealPrice: PREMIUM_SEAL_PRICE,
+    playerLevel: levelProgress(row.playerExp ?? 0).level,
+    playerExp: levelProgress(row.playerExp ?? 0).exp,
+    expInLevel: levelProgress(row.playerExp ?? 0).expInLevel,
+    expToNext: levelProgress(row.playerExp ?? 0).expToNext,
+    titleId: titleById(row.titleId).id,
+    titleName: titleById(row.titleId).name,
   };
 }
 
@@ -3225,6 +3260,12 @@ const profileResponse = z.object({
   summonEnergyNextAt: z.number().nullable(),
   premiumSeals: z.number(),
   premiumSealPrice: z.number(),
+  playerLevel: z.number(),
+  playerExp: z.number(),
+  expInLevel: z.number(),
+  expToNext: z.number().nullable(),
+  titleId: z.string(),
+  titleName: z.string(),
 });
 
 // Weekly スコアアタック week (Monday-start, JST-naive ISO week key).
@@ -3284,6 +3325,9 @@ const friendViewSchema = z.object({
   name: z.string(),
   avatarId: z.string().nullable(),
   giftSentToday: z.boolean(),
+  level: z.number(),
+  titleId: z.string(),
+  titleName: z.string(),
 });
 function normalizeFriendId(raw: string): string {
   const t = raw.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -3298,11 +3342,11 @@ async function registerFriendPlayer(ctx: Ctx) {
     .where(eq(schema.friendPlayers.userId, prof.userId!)).limit(1);
   if (existing[0]) {
     await db.update(schema.friendPlayers)
-      .set({ name, avatarId: prof.avatarId, updatedAt: new Date() })
+      .set({ name, avatarId: prof.avatarId, level: levelFromExp(prof.playerExp ?? 0), titleId: titleById(prof.titleId).id, updatedAt: new Date() })
       .where(eq(schema.friendPlayers.userId, prof.userId!));
   } else {
     await db.insert(schema.friendPlayers)
-      .values({ userId: prof.userId!, name, avatarId: prof.avatarId });
+      .values({ userId: prof.userId!, name, avatarId: prof.avatarId, level: levelFromExp(prof.playerExp ?? 0), titleId: titleById(prof.titleId).id });
   }
   return prof;
 }
@@ -3325,6 +3369,9 @@ async function friendState(ctx: Ctx) {
     name: byId.get(id)?.name ?? "プレイヤー",
     avatarId: byId.get(id)?.avatarId ?? null,
     giftSentToday: sentToday.has(id),
+    level: byId.get(id)?.level ?? 1,
+    titleId: titleById(byId.get(id)?.titleId).id,
+    titleName: titleById(byId.get(id)?.titleId).name,
   });
   const other = (r: (typeof mine)[number]) => (r.fromId === me ? r.toId : r.fromId);
   return {
@@ -3384,6 +3431,9 @@ const myColleViewSchema = z.object({
   ownerId: z.string(),
   ownerName: z.string(),
   ownerAvatarId: z.string().nullable(),
+  ownerLevel: z.number(),
+  ownerTitleId: z.string(),
+  ownerTitleName: z.string(),
   name: z.string(),
   bgId: z.string(),
   visibility: myColleVisibilitySchema,
@@ -3459,6 +3509,9 @@ async function myColleViews(ctx: Ctx, me: string, rows: MyColleRow[]) {
       ownerId: row.ownerId,
       ownerName: byId.get(row.ownerId)?.name ?? "プレイヤー",
       ownerAvatarId: byId.get(row.ownerId)?.avatarId ?? null,
+      ownerLevel: byId.get(row.ownerId)?.level ?? 1,
+      ownerTitleId: titleById(byId.get(row.ownerId)?.titleId).id,
+      ownerTitleName: titleById(byId.get(row.ownerId)?.titleId).name,
       name: row.name,
       bgId: viewerUnlockedSet.has(row.bgId) ? row.bgId : "locked",
       visibility: row.visibility as MyColleVisibility,
@@ -3534,6 +3587,14 @@ export const Actions = {
     async handler(ctx) {
       const db = ctx.db<typeof schema>();
       await readEnergy(ctx);
+      // 毎日ログイン経験値 (nda-player-level-v1): JST日ごとに1回。
+      const loginKey = `level-login:${jstDayStart()}`;
+      const seen = await db.select().from(schema.questClaims)
+        .where(eq(schema.questClaims.questKey, loginKey)).limit(1);
+      if (!seen[0]) {
+        await db.insert(schema.questClaims).values({ questKey: loginKey }).onConflictDoNothing();
+        await awardPlayerExp(ctx, 20);
+      }
       const prof = await ensureProfile(ctx);
       const count = await db
         .select({ n: sql<number>`count(*)` })
@@ -3821,7 +3882,7 @@ export const Actions = {
       const rows = await db.select().from(schema.friendPlayers)
         .where(eq(schema.friendPlayers.userId, id)).limit(1);
       if (!rows[0]) return { found: false, player: null };
-      return { found: true, player: { userId: rows[0].userId, name: rows[0].name, avatarId: rows[0].avatarId, giftSentToday: false } };
+      return { found: true, player: { userId: rows[0].userId, name: rows[0].name, avatarId: rows[0].avatarId, giftSentToday: false, level: rows[0].level ?? 1, titleId: titleById(rows[0].titleId).id, titleName: titleById(rows[0].titleId).name } };
     },
   }),
 
@@ -4045,6 +4106,25 @@ export const Actions = {
     },
   }),
 
+  setPlayerTitle: defineAction({
+    description: "称号を変更する（nda-player-level-v1）。解放済み（必要レベル以下）の称号だけ選べる。",
+    request: z.object({ titleId: z.string().min(2).max(16) }),
+    response: z.object({ titleId: z.string(), titleName: z.string() }),
+    async handler(ctx, args) {
+      const prof = await ensureProfile(ctx);
+      const title = PLAYER_TITLES.find((t) => t.id === args.titleId);
+      if (!title) throw new Error("その称号はないよ");
+      if (levelFromExp(prof.playerExp ?? 0) < title.level) {
+        throw new Error(`Lv${title.level}で解放される称号だよ`);
+      }
+      const db = ctx.db<typeof schema>();
+      await db.update(schema.profile).set({ titleId: title.id })
+        .where(eq(schema.profile.id, prof.id));
+      ctx.invalidateQueries();
+      return { titleId: title.id, titleName: title.name };
+    },
+  }),
+
   listQuests: defineAction({
     description: "Lists the Professor's quests （お題） with live progress, completion and claim state, plus whether item summoning is unlocked.",
     request: z.object({}),
@@ -4150,6 +4230,7 @@ export const Actions = {
       alreadyOwned: z.boolean(),
       cpGained: z.number(),
       summonEnergy: z.number(),
+      levelUp: expAwardSchema.nullable(),
     }),
     privileged: [privileged.readBundledArt],
     async handler(ctx, args) {
@@ -4159,12 +4240,14 @@ export const Actions = {
       // Every summon answer passes through here so a
       // Pokémon-human card always leaves with its dedicated
       // bundled illustration attached as artUrl.
-      const finish = async (row: CardRow, alreadyOwned: boolean) => ({
-        card: await toCard(ctx, await attachBundledArt(ctx, row)),
-        alreadyOwned,
-        cpGained: alreadyOwned ? 0 : await awardCp(ctx, row.rarity),
-        summonEnergy: alreadyOwned ? (await readEnergy(ctx)).energy : await spendEnergy(ctx),
-      });
+      const finish = async (row: CardRow, alreadyOwned: boolean) => {
+        const card = await toCard(ctx, await attachBundledArt(ctx, row));
+        const cpGained = alreadyOwned ? 0 : await awardCp(ctx, row.rarity);
+        const summonEnergy = alreadyOwned ? (await readEnergy(ctx)).energy : await spendEnergy(ctx);
+        // ガチャ新規入手で経験値 (nda-player-level-v1)
+        const levelUp = alreadyOwned ? null : await awardPlayerExp(ctx, 15);
+        return { card, alreadyOwned, cpGained, summonEnergy, levelUp };
+      };
       // アイテム召喚は常時解放 (player request 2026-12-15): no quest gate.
       // Fixed characters summoned by an alias （ハンターハンター,
       // スタープラチナ…) are stored under the canonical name, so
@@ -5206,6 +5289,7 @@ export const Actions = {
       // 勝利報酬の宝箱 (nda-mycolle-v1): 確率で新しい
       // マイコレ背景が手に入る。
       chestBg: z.object({ bgId: z.string(), bgName: z.string() }).nullable(),
+      levelUp: expAwardSchema,
       rank: z
         .object({
           rateBefore: z.number(),
@@ -5300,12 +5384,15 @@ export const Actions = {
         await db.insert(schema.questClaims).values({ questKey: `${missionCountPrefix("winsToday")}${stamp}` }).onConflictDoNothing();
       }
       const chestBg = args.won ? await rollMyColleChest(ctx) : null;
+      // バトル経験値 (nda-player-level-v1): 勝利30・敗北10。
+      const levelUp = await awardPlayerExp(ctx, args.won ? 30 : 10);
       ctx.invalidateQueries();
       return {
         cards: updatedCards,
-        coins: updated[0]?.coins ?? prof.coins + coinsGained,
+        coins: (updated[0]?.coins ?? prof.coins + coinsGained) + levelUp.cpGained,
         coinsGained,
         chestBg,
+        levelUp,
         rank,
       };
     },

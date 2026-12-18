@@ -153,7 +153,8 @@ function personalDdl(p: string): string[] {
       rank_streak INTEGER NOT NULL DEFAULT 0,
       player_name TEXT, avatar_id TEXT,
       summon_energy INTEGER NOT NULL DEFAULT 50, summon_energy_at INTEGER,
-      premium_seals INTEGER NOT NULL DEFAULT 0)`,
+      premium_seals INTEGER NOT NULL DEFAULT 0,
+      player_exp INTEGER NOT NULL DEFAULT 0, title_id TEXT)`,
     `CREATE UNIQUE INDEX IF NOT EXISTS "${p}profile_user_id_unique" ON "${p}profile" (user_id)`,
     `CREATE TABLE IF NOT EXISTS "${p}blank_cards" (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -272,6 +273,8 @@ async function ensureSchema(env: Env, prefix: string): Promise<void> {
       for (const sql of [
         "ALTER TABLE friend_players ADD COLUMN presence_at INTEGER NOT NULL DEFAULT 0",
         "ALTER TABLE friend_players ADD COLUMN in_battle INTEGER NOT NULL DEFAULT 0",
+        "ALTER TABLE friend_players ADD COLUMN level INTEGER NOT NULL DEFAULT 1",
+        "ALTER TABLE friend_players ADD COLUMN title_id TEXT",
       ]) await env.DB.prepare(sql).run().catch(() => undefined);
     })());
   }
@@ -290,6 +293,11 @@ async function ensureSchema(env: Env, prefix: string): Promise<void> {
         )
           .run()
           .catch(() => undefined);
+        // プレイヤーレベル・称号 (nda-player-level-v1)
+        for (const sql of [
+          `ALTER TABLE "${prefix}profile" ADD COLUMN player_exp INTEGER NOT NULL DEFAULT 0`,
+          `ALTER TABLE "${prefix}profile" ADD COLUMN title_id TEXT`,
+        ]) await env.DB.prepare(sql).run().catch(() => undefined);
       })(),
     );
   }
