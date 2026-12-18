@@ -12274,3 +12274,13 @@ html, body,
 .type-chart-scroll {
   overflow-anchor: none;
 }
+
+/* nda-polish-spelling-squiggle-v1 (2026-12-18): 名前・検索・
+   デッキ名などの入力欄で、ブラウザのスペル/文法チェックが
+   日本語やローマ字の名前に赤・青の波線を引いて羊皮紙の
+   世界観から浮くことがある。波線だけ消し、入力・変換・
+   寸法は変えない。未対応ブラウザは無視するだけ。末尾固定。 */
+::spelling-error,
+::grammar-error {
+  text-decoration: none;
+}
