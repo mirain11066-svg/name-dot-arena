@@ -281,6 +281,54 @@ export function primalGroudonCard(name: string): GeneratedCard {
     scene: { bgTop: "#33100a", bgBottom: "#120404", pattern: "vortex", effect: "embers", effectColor: "#ff7a2e" },
   };
 }
+// メタ・グラードン (Meta Groudon, fixed, player photo/spec
+// 2026-12-19): LR, グラードンのような何か,
+// グラウンド/クリーピー, HP 3000 pinned, こうげき 50,
+// すばやさ 30, ability 生命吸収 (命中時 相手最大HP5%吸収回復,
+// riders in battle.tsx). 吸収の触手 (遠・単・クリーピー, 300)
+// 30% 拘束・与ダメ20%回復 CT1, 大地の怒り (近・全・
+// グラウンド, 150) 30% こうげき-1 CT2.
+export const META_GROUDON_NAMES = ["メタ・グラードン", "メタグラードン", "めた・ぐらーどん", "めたぐらーどん", "Meta Groudon"];
+export function metaGroudonCard(name: string): GeneratedCard {
+  return {
+    name: "メタ・グラードン",
+    epithet: "グラードンのような何か",
+    classId: "monster",
+    elementId: "earth",
+    rarity: "lr",
+    hp: 3000,
+    atk: 50,
+    intel: 40,
+    def: 44,
+    spd: 30,
+    skill1Name: "吸収の触手",
+    skill1Power: 300,
+    skill1Desc: "青く光る触手を伸ばして敵1体を遠距離から捕らえる。30%の確率で相手を拘束状態にし、与えたダメージの20%分HPを回復する。使用後は1ターン休む。",
+    skill1Element: "creepy",
+    skill2Name: "大地の怒り",
+    skill2Power: 150,
+    skill2Desc: "大地を揺らして敵全体を近距離から襲う。30%の確率で相手のこうげきを1段階低下させる。使用後は2ターン休む。",
+    skill2Element: "earth",
+    abilityName: "生命吸収",
+    abilityDesc: "攻撃が命中した時、相手の最大HPの5%分の生命エネルギーを吸収してHPを回復する。",
+    subElementId: "creepy",
+    appearance: {
+      species: "metagroudon",
+      form: "dragon",
+      skin: "#3a0d0d",
+      hairStyle: 0,
+      hair: "#1a0505",
+      primary: "#a82323",
+      secondary: "#2b0a0a",
+      accent: "#2ee6e6",
+      headgear: "none",
+      weapon: "none",
+      back: "none",
+      eye: "#ffb02e",
+    },
+    scene: { bgTop: "#140a33", bgBottom: "#05020f", pattern: "vortex", effect: "embers", effectColor: "#2ee6e6" },
+  };
+}
 // ゲンシカイオーガ (Primal Kyogre, fixed, player spec
 // 2026-12-19): UR, かいていポケモン, ウォータ,
 // HP 1080 pinned, こうげき 50, すばやさ 36, ability

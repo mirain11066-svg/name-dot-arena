@@ -6424,6 +6424,8 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "law-awakened" && skillName === "K・ROOM") return 1;
   if (species === "law-awakened" && skillName === "R・ROOM") return 3;
   if (species === "lugia" && skillName === "エアロブラスト") return 1;
+  if (species === "metagroudon" && skillName === "吸収の触手") return 1; // nda-meta-groudon-v1
+  if (species === "metagroudon" && skillName === "大地の怒り") return 2;
   if (species === "primalgroudon" && skillName === "ほのおのパンチ") return 1;
   if (species === "primalgroudon" && skillName === "だんがいのつるぎ") return 3;
   if (species === "groudon" && skillName === "かえんほうしゃ") return 2; // nda-groudon-omega-v1
@@ -6775,6 +6777,8 @@ if (species === "ryanhoimin2026" && skillName === "絆のいやし") return "遠
 if (species === "ryanhoimin2026") return "近";
 if (species === "ryza2026") return "遠";
 if (species === "heatran" || species === "megaheatran") return "遠";
+if (species === "metagroudon" && skillName === "吸収の触手") return "遠"; // nda-meta-groudon-v1
+if (species === "metagroudon") return "近";
 if (species === "primalgroudon") return "近";
 if (species === "groudon" && skillName === "かえんほうしゃ") return "遠"; // nda-groudon-omega-v1
 if (species === "groudon") return "近";
@@ -9538,6 +9542,8 @@ export function skillScopeMarkFor(skillName: string, species?: string): "単" | 
   // nda-ajuro-rush-random-all-v1: アジュロラッシュは全体攻撃として
   // ランダムな相手へ合計5回（1人あたり50×5ではない）。
   if (species === "ajurozak" && skillName === "アジュロラッシュ") return "全";
+  if (species === "metagroudon" && skillName === "大地の怒り") return "全"; // nda-meta-groudon-v1
+  if (species === "metagroudon") return "単";
   if (species === "primalgroudon" && skillName === "だんがいのつるぎ") return "全";
   if (species === "primalgroudon") return "単";
   if (species === "groudon" && skillName === "かえんほうしゃ") return "全"; // nda-groudon-omega-v1

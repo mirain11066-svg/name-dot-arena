@@ -1050,6 +1050,7 @@ torneko2026: "torneko2026-art.webp",
 ryanhoimin2026: "ryanhoimin2026-art.webp",
 megaheatran: "megaheatran-art.webp",
 groudon: "groudon-art-v2.webp", // nda-groudon-omega-v1
+metagroudon: "metagroudon-art.webp", // nda-meta-groudon-v1
 primalgroudon: "primalgroudon-art.webp",
 primalkyogre: "primalkyogre-art-v2.webp",
 megarayquaza: "megarayquaza-art-v2.webp",
@@ -1771,6 +1772,7 @@ if (species === "torneko2026" || species === "ryanhoimin2026") return "sr"; // S
 if (species === "groudon") return "ultra"; // SSR (nda-groudon-omega-v1)
 if (species === "heatran") return "ultra"; // SSR (player spec 2026-12-18)
 if (species === "megaheatran") return "legend"; // UR暫定 (player spec 2026-12-18)
+if (species === "metagroudon") return "splr"; // LR (player spec 2026-12-19, nda-meta-groudon-v1)
 if (species === "primalgroudon" || species === "primalkyogre" || species === "megarayquaza") return "legend"; // UR (player spec 2026-12-19)
   if (species === "achilles2026" || species === "druddigon2026" || species === "stunfisk2026") return "sr"; // SR (2026-12-18 audit)
   if (species === "golurk2026" || species === "conkeldurr2026") return "ultra"; // SSR (2026-12-18 audit)
