@@ -12026,3 +12026,115 @@ body {
 :where(p, li, dd, figcaption) {
   text-wrap: pretty;
 }
+
+/* nda-rank-generated-ui-v1 (2026-12-18): ランクマッチ画面を
+   生成素材で高クオリティ化。シーズンパネル枠・ランク徽章・
+   順位を共有ボタン・マッチング開始ボタンの生成ドット絵を敷き
+   （外側だけ透過、中央・ボタン内部は不透明）、羊皮紙の上で
+   白く読めなかった級・ランク／順位／レートを濃色＋改行なしに。
+   徽章を中央に据えた縦組みでスマホ一画面に収める。末尾固定。 */
+.battle-rank-screen .prebattle-panel.rank-panel {
+  position: relative;
+  background: url(./embedded-art/nda-rank-panel-frame.webp) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  padding: 102px 34px 34px;
+  filter: drop-shadow(0 12px 22px rgba(60, 35, 0, .35));
+}
+.battle-rank-screen .prebattle-panel-head {
+  position: absolute;
+  top: 17%;
+  left: 23%;
+  right: 23%;
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  color: #ffe9a8 !important;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, .75) !important;
+  white-space: nowrap;
+}
+.battle-rank-screen .prebattle-panel > div:nth-child(2) {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+  padding: 0 2px 8px !important;
+}
+.battle-rank-screen .prebattle-rank-circle {
+  background: url(./embedded-art/nda-rank-badge.webp) center / 100% 100% no-repeat;
+  border: none !important;
+  border-radius: 0;
+  box-shadow: none;
+  width: 112px !important;
+  height: 120px !important;
+  padding-top: 20px;
+  color: #7a4a00;
+  filter: drop-shadow(0 6px 10px rgba(120, 70, 0, .35));
+}
+.battle-rank-screen .prebattle-rank-circle span:last-child {
+  color: #a83226;
+  text-shadow: 0 1.5px 0 rgba(255, 248, 220, .95);
+}
+.battle-rank-screen .prebattle-panel .min-w-0 {
+  width: 100%;
+}
+.battle-rank-screen .prebattle-panel .min-w-0 > p:nth-of-type(1) {
+  color: #4a3200 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .85) !important;
+  font-weight: 900;
+  font-size: clamp(18px, 5.4vw, 24px) !important;
+  white-space: nowrap;
+}
+.battle-rank-screen .prebattle-panel .min-w-0 > p:nth-of-type(2) {
+  color: #7a4a10 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .85) !important;
+  font-weight: 800;
+  font-size: clamp(14px, 4.2vw, 17px) !important;
+  white-space: nowrap;
+}
+.battle-rank-screen .prebattle-panel .min-w-0 > div {
+  max-width: 340px;
+  margin-inline: auto;
+  text-align: left;
+}
+.battle-rank-screen .prebattle-panel .min-w-0 > p:nth-of-type(3) {
+  color: #a83226 !important;
+  min-height: 1.2em;
+}
+.battle-rank-screen .prebattle-panel > div:nth-child(3) {
+  padding: 2px 8px 0 !important;
+}
+.battle-rank-screen .prebattle-panel button {
+  background: url(./embedded-art/nda-rank-share-button.webp) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  min-height: 54px !important;
+  color: #fff !important;
+  text-shadow: 0 1.5px 0 rgba(120, 0, 50, .55) !important;
+  filter: drop-shadow(0 6px 10px rgba(140, 0, 60, .35));
+}
+.battle-rank-screen .rank-start-btn {
+  background: url(./embedded-art/nda-rank-matching-button.webp) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  min-height: 64px !important;
+  padding: 8px 64px !important;
+  color: #5a3d05 !important;
+  text-shadow: 0 1px 0 rgba(255, 248, 220, .95) !important;
+  filter: drop-shadow(0 8px 16px rgba(120, 70, 0, .45));
+}
+@media (max-height: 720px) {
+  .battle-rank-screen .prebattle-panel.rank-panel { padding: 82px 30px 26px; }
+  .battle-rank-screen .prebattle-rank-circle {
+    width: 88px !important;
+    height: 94px !important;
+    padding-top: 14px;
+  }
+  .battle-rank-screen .prebattle-panel button { min-height: 46px !important; }
+  .battle-rank-screen .rank-start-btn { min-height: 54px !important; }
+}
