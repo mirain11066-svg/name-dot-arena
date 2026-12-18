@@ -107,6 +107,7 @@ import hanakappaBloomArt from "../assets/hanakappa-bloom-art.webp";
 import yoshitsuneUltimateArt from "../assets/yoshitsune-ultimate-art.webp";
 import satoshigekkougaArt from "../assets/satoshigekkouga-art.webp";
 import blackkyuremArt from "../assets/blackkyurem-art-v3.webp";
+import primalgroudonArt from "../assets/primalgroudon-art.webp";
 import whitekyuremArt from "../assets/whitekyurem-art.webp";
 import orgo2Art from "../assets/orgo2-art.webp";
 import orgo3Art from "../assets/orgo3-art.webp";
@@ -223,6 +224,7 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   "yoshitsune-ultimate": { src: yoshitsuneUltimateArt, objectPosition: "50% 50%" },
   satoshigekkouga: { src: satoshigekkougaArt, objectPosition: "50% 50%" },
   blackkyurem: { src: blackkyuremArt, objectPosition: "50% 50%" },
+  primalgroudon: { src: primalgroudonArt, objectPosition: "50% 50%" },
   whitekyurem: { src: whitekyuremArt, objectPosition: "25% 50%" },
   orgo2: { src: orgo2Art, objectPosition: "50% 50%" },
   orgo3: { src: orgo3Art, objectPosition: "50% 50%" },

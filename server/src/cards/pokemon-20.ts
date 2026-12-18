@@ -232,6 +232,55 @@ export function blackKyuremCard(name: string): GeneratedCard {
     scene: { bgTop: "#0a1a33", bgBottom: "#04101f", pattern: "vortex", effect: "embers", effectColor: "#7ac8e8" },
   };
 }
+
+// ゲンシグラードン (Primal Groudon, fixed, player spec
+// 2026-12-19): UR, たいりくポケモン, グラウンド/ファイア,
+// HP 1080 pinned, こうげき 50, すばやさ 34, ability
+// おわりのだいち (ウォータ無効 + ファイア与ダメ+20%,
+// riders in battle.tsx). ほのおのパンチ (近・単・ファイア,
+// 280) 30% burn CT1, だんがいのつるぎ (近・全・グラウンド,
+// 150) 30% すくみ CT3.
+export const PRIMAL_GROUDON_NAMES = ["ゲンシグラードン", "げんしぐらーどん", "Primal Groudon"];
+export function primalGroudonCard(name: string): GeneratedCard {
+  return {
+    name: "ゲンシグラードン",
+    epithet: "たいりくポケモン",
+    classId: "monster",
+    elementId: "earth",
+    rarity: "ur",
+    hp: 1080,
+    atk: 50,
+    intel: 40,
+    def: 44,
+    spd: 34,
+    skill1Name: "ほのおのパンチ",
+    skill1Power: 280,
+    skill1Desc: "炎の拳で敵1体を近距離から殴る。30%の確率で相手をやけど状態にする。使用後は1ターン休む。",
+    skill1Element: "flame",
+    skill2Name: "だんがいのつるぎ",
+    skill2Power: 150,
+    skill2Desc: "大地から岩の剣を突き上げ、敵全体を近距離から貫く。30%の確率で相手をすくみ状態にする。使用後は3ターン休む。",
+    skill2Element: "earth",
+    abilityName: "おわりのだいち",
+    abilityDesc: "ウォータの攻撃を受けてもダメージを受けず、自身のファイアの与ダメが20%アップする。",
+    subElementId: "flame",
+    appearance: {
+      species: "primalgroudon",
+      form: "dragon",
+      skin: "#8a1f1f",
+      hairStyle: 0,
+      hair: "#2b2b33",
+      primary: "#a82323",
+      secondary: "#2b2b33",
+      accent: "#ffb02e",
+      headgear: "none",
+      weapon: "none",
+      back: "none",
+      eye: "#ffb02e",
+    },
+    scene: { bgTop: "#33100a", bgBottom: "#120404", pattern: "vortex", effect: "embers", effectColor: "#ff7a2e" },
+  };
+}
 // バドレックス (Calyrex, fixed SP, player spec
 // 2026-12-09): epithet キングポケモン, サイコ/リーフ,
 // HP 360, こうげき 35, すばやさ 30. Ability

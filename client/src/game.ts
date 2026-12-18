@@ -6424,6 +6424,8 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "law-awakened" && skillName === "K・ROOM") return 1;
   if (species === "law-awakened" && skillName === "R・ROOM") return 3;
   if (species === "lugia" && skillName === "エアロブラスト") return 1;
+  if (species === "primalgroudon" && skillName === "ほのおのパンチ") return 1;
+  if (species === "primalgroudon" && skillName === "だんがいのつるぎ") return 3;
   // 固定カード追加 (player specs 2026-12-18): CT。
   if (species === "hydreigon" && skillName === "あくのはどう") return 1;
   if (species === "izuna" && skillName === "須佐能乎") return 2;
@@ -6769,6 +6771,7 @@ if (species === "ryanhoimin2026" && skillName === "絆のいやし") return "遠
 if (species === "ryanhoimin2026") return "近";
 if (species === "ryza2026") return "遠";
 if (species === "heatran" || species === "megaheatran") return "遠";
+if (species === "primalgroudon") return "近";
   if (species === "achilles2026" || species === "golurk2026" || species === "druddigon2026" || species === "conkeldurr2026") return "近";
   if (species === "chiikabu-true" && skillName === "羽音（はおと）") return "遠";
   if (species === "chiikabu-true") return "近";
@@ -9527,6 +9530,8 @@ export function skillScopeMarkFor(skillName: string, species?: string): "単" | 
   // nda-ajuro-rush-random-all-v1: アジュロラッシュは全体攻撃として
   // ランダムな相手へ合計5回（1人あたり50×5ではない）。
   if (species === "ajurozak" && skillName === "アジュロラッシュ") return "全";
+  if (species === "primalgroudon" && skillName === "だんがいのつるぎ") return "全";
+  if (species === "primalgroudon") return "単";
   // 固定カード追加 (player specs 2026-12-18): 範囲。
   if (species === "izuna" && skillName === "須佐能乎") return "全";
   if (species === "kuboyasu" && skillName === "威圧") return "全";
