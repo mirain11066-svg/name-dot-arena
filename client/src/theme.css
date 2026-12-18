@@ -12157,3 +12157,12 @@ body {
     font-size: max(16px, 1em) !important;
   }
 }
+
+/* nda-polish-no-faux-italic-v1 (2026-12-18): DotGothic16等の
+   ドット書体には斜体が無く、斜体指定が当たるとブラウザが
+   文字を無理に傾けてドットが潰れて読みにくくなる。太字の
+   合成はそのままに、斜体の合成だけ止める。寸法は変えない。
+   未対応ブラウザは無視するだけ。末尾固定。 */
+body {
+  font-synthesis-style: none;
+}
