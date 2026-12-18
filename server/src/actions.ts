@@ -39,6 +39,7 @@ titleById,
 PLAYER_TITLES,
 type ExpAward,
 } from "./player-level";
+import { parseWorkTitleId, workTitleProgress } from "./work-titles";
 import {
 artKeyUrl,
 canonicalNameKey,
@@ -4185,12 +4186,25 @@ export const Actions = {
     response: z.object({ titleId: z.string(), titleName: z.string() }),
     async handler(ctx, args) {
       const prof = await ensureProfile(ctx);
+      const db = ctx.db<typeof schema>();
+      // 作品称号 (2026-12-19): シークレット。解放済みかだけ判定し、
+      // 未解放でも入手ヒントは出さない。
+      const wt = parseWorkTitleId(args.titleId);
+      if (wt) {
+        const rows = await db.select({ appearance: schema.cards.appearance }).from(schema.cards);
+        const species = rows.map((r) => { try { return JSON.parse(r.appearance)?.species as string; } catch { return null; } });
+        const ok = workTitleProgress(species).some((w) => w.workKey === wt.workKey && w.tiers.includes(wt.tier));
+        if (!ok) throw new Error("その称号はまだ解放されていないよ");
+        await db.update(schema.profile).set({ titleId: args.titleId })
+          .where(eq(schema.profile.id, prof.id));
+        ctx.invalidateQueries();
+        return { titleId: args.titleId, titleName: wt.name };
+      }
       const title = PLAYER_TITLES.find((t) => t.id === args.titleId);
       if (!title) throw new Error("その称号はないよ");
       if (levelFromExp(prof.playerExp ?? 0) < title.level) {
         throw new Error(`Lv${title.level}で解放される称号だよ`);
       }
-      const db = ctx.db<typeof schema>();
       await db.update(schema.profile).set({ titleId: title.id })
         .where(eq(schema.profile.id, prof.id));
       ctx.invalidateQueries();

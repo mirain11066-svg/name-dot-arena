@@ -4,6 +4,8 @@
 // 5レベルごとに称号がもらえる。称号枠の絵はクライアント
 // (client/src/player-level.tsx) が同じIDで持つ。
 
+import { parseWorkTitleId } from "./work-titles";
+
 export const PLAYER_LEVEL_MAX = 100;
 
 export type PlayerTitle = { id: string; level: number; name: string };
@@ -33,7 +35,11 @@ export const PLAYER_TITLES: PlayerTitle[] = [
 ];
 
 export function titleById(id: string | null | undefined): PlayerTitle {
-  return PLAYER_TITLES.find((t) => t.id === id) ?? PLAYER_TITLES[0]!;
+  const found = PLAYER_TITLES.find((t) => t.id === id);
+  if (found) return found;
+  const wt = parseWorkTitleId(id);
+  if (wt) return { id: id!, level: 0, name: wt.name };
+  return PLAYER_TITLES[0]!;
 }
 
 /** そのレベルに上がるまでの累計経験値。 */

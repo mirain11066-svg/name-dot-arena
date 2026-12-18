@@ -4,6 +4,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "./api";
 import { avatarById } from "./avatars";
+import { parseWorkTitleId, workTitleId, workTitleName, workTitleProgress } from "../../server/src/work-titles";
 import titleLv1 from "./assets/title-lv1.webp";
 import titleLv5 from "./assets/title-lv5.webp";
 import titleLv10 from "./assets/title-lv10.webp";
@@ -53,7 +54,15 @@ export const PLAYER_TITLE_VIEWS: PlayerTitleView[] = [
 ];
 
 export function titleViewById(id: string | null | undefined): PlayerTitleView {
-  return PLAYER_TITLE_VIEWS.find((t) => t.id === id) ?? PLAYER_TITLE_VIEWS[0]!;
+  const found = PLAYER_TITLE_VIEWS.find((t) => t.id === id);
+  if (found) return found;
+  // 作品称号 (2026-12-19): 枠は段階ごとの生成枠を流用。
+  const wt = parseWorkTitleId(id);
+  if (wt) {
+    const frame = wt.tier >= 50 ? titleLv50 : wt.tier >= 30 ? titleLv30 : titleLv10;
+    return { id: id!, level: 0, name: wt.name, frame };
+  }
+  return PLAYER_TITLE_VIEWS[0]!;
 }
 
 /** 称号枠つき表示。枠絵の中央に称号名を載せる。 */
@@ -129,10 +138,12 @@ export type ProfileLevelInfo = {
 /** 左上マイプロフィール: レベル・経験値・称号の確認と変更。 */
 export function MyProfileModal({
   profile,
+  speciesList,
   onEditNameAvatar,
   onClose,
 }: {
   profile: ProfileLevelInfo;
+  speciesList?: (string | null | undefined)[];
   onEditNameAvatar: () => void;
   onClose: () => void;
 }) {
@@ -273,6 +284,48 @@ export function MyProfileModal({
               </button>
             );
           })}
+        </div>
+        <h3 className="font-dot mt-4 text-[17px] font-bold text-[#4a3200]">シークレット称号</h3>
+        <div className="mt-2 grid grid-cols-1 gap-2 min-[480px]:grid-cols-2">
+          {workTitleProgress(speciesList ?? []).flatMap((w) =>
+            w.tiers.map((tier) => {
+              const id = workTitleId(w.workKey, tier);
+              const selected = profile.titleId === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  disabled={setTitle.isPending}
+                  aria-pressed={selected}
+                  aria-label={`称号 ${workTitleName(w.work, tier)} を使う`}
+                  onClick={() => setTitle.mutate(id)}
+                  className="flex flex-col items-center gap-1 rounded-2xl px-2 py-2"
+                  style={{
+                    background: selected
+                      ? "linear-gradient(180deg,#fff3b0,#ffd76a)"
+                      : "linear-gradient(180deg,rgba(255,253,242,0.9),rgba(246,231,194,0.9))",
+                    border: selected ? "2.5px solid #b96f06" : "1.5px solid #d8b45a",
+                    boxShadow: selected ? "0 0 14px rgba(255,215,106,0.8)" : "none",
+                  }}
+                >
+                  <TitleBadge titleId={id} width={190} />
+                  <span className="text-[12px] font-bold text-[#6b4d12]">{selected ? "使用中" : "解放済み"}</span>
+                </button>
+              );
+            }),
+          )}
+          {/* 未入手はシークレット: 名前も入手ヒントも出さない */}
+          <div
+            aria-label="シークレット称号"
+            className="flex flex-col items-center gap-1 rounded-2xl px-2 py-2"
+            style={{
+              background: "linear-gradient(180deg,rgba(58,42,16,0.92),rgba(43,28,4,0.92))",
+              border: "1.5px solid #6e4f08",
+            }}
+          >
+            <span className="font-dot flex h-[47px] items-center text-[20px] font-bold tracking-[0.3em] text-[#ffd76a]">？？？</span>
+            <span className="text-[12px] font-bold text-[#c9a44a]">シークレット</span>
+          </div>
         </div>
         {setTitle.isError && (
           <p className="mt-2 text-[13px] font-bold text-[#b3261e]">

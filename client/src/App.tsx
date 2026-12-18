@@ -231,7 +231,7 @@ function CpCounter({ value }: { value: number }) {
   return (
     <span className="relative flex min-w-0 items-center gap-1 sm:gap-1.5">
       <img src={cpCoinArt} alt="" aria-hidden="true" draggable={false} className={`topbar-coin-art ${gain > 0 ? "cp-coin-spin" : ""}`} />
-      <span className={`font-dot truncate text-[15px] leading-none text-[#ffd76a] sm:text-[17px] ${gain > 0 ? "cp-number-pop" : ""}`} style={{ textShadow: "0 2px 0 rgba(0,0,0,0.65)" }}>
+      <span className={`nda-cp-num font-dot whitespace-nowrap text-[15px] leading-none text-[#ffd76a] sm:text-[17px] ${gain > 0 ? "cp-number-pop" : ""}`} style={{ textShadow: "0 2px 0 rgba(0,0,0,0.65)" }}>
         {shown.toLocaleString()}
       </span>
       {gain > 0 && (
@@ -1225,6 +1225,7 @@ function SummonView({
   // nda-ticket-vertical-v3: 投入演出〜ダイヤル中もチケット分の
   // 高さを残し、ガチャ機の大きさ・位置を通常時から変えない。
   const [ticketSpacerH, setTicketSpacerH] = useState(0);
+  const [stageFreezeH, setStageFreezeH] = useState(0); // 投入〜ダイヤル中は舞台高さを固定し機体を小さくしない
   const ticketCutTimerRef = useRef<number | null>(null);
   const [dialProgress, setDialProgress] = useState(0);
   const dialProgressRef = useRef(0);
@@ -1562,6 +1563,8 @@ function SummonView({
     const tr = ticketEl.getBoundingClientRect();
     const sr = tierEl.getBoundingClientRect();
     setTicketSpacerH(tr.height + 6);
+    const stageEl = tierEl.closest(".gacha-stage") as HTMLElement | null;
+    if (stageEl) setStageFreezeH(stageEl.getBoundingClientRect().height);
     setTicketCut({
       kind: target,
       label: name.trim(),
@@ -1995,7 +1998,7 @@ function SummonView({
             and the rarity plate. */}
         <div
           className={`gacha-stage gacha-stage--castle-town gacha-stage--${phase}${phase === "idle" && mode === "name" && name.trim() ? " gacha-stage--ready" : ""}`}
-          style={{ ["--gacha-accent" as string]: accent } as CSSProperties}
+          style={{ ["--gacha-accent" as string]: accent, ...((ticketCut || insertedKind) && stageFreezeH > 0 ? { height: stageFreezeH, flex: "none" } : {}) } as CSSProperties}
         >
           <img src={castleTownBg} alt="" aria-hidden="true" className="gacha-stage-bg gacha-stage-bg--castle-town" draggable={false} />
           <div className="gacha-light-shaft" aria-hidden="true" />
@@ -6784,6 +6787,7 @@ export function App() {
       {myProfileOpen && profile.data && (
         <MyProfileModal
           profile={profile.data}
+          speciesList={cards.map((c) => (c.appearance as Appearance | undefined)?.species)}
           onEditNameAvatar={() => { setMyProfileOpen(false); setProfileEditing(true); }}
           onClose={() => setMyProfileOpen(false)}
         />

@@ -52,6 +52,7 @@ import { BOX_ART } from "../../client/src/art/art-box";
 import {
   expAward, levelFromExp, levelProgress, titleById, PLAYER_TITLES,
 } from "../../server/src/player-level";
+import { parseWorkTitleId, workTitleProgress } from "../../server/src/work-titles";
 
 interface StoredCard extends GeneratedCard {
   id: number;
@@ -424,6 +425,15 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
 
   async setPlayerTitle(args) {
     const s = db();
+    const wt = parseWorkTitleId(String(args.titleId));
+    if (wt) {
+      const species = s.cards.map((c) => c.appearance?.species);
+      const ok = workTitleProgress(species).some((w) => w.workKey === wt.workKey && w.tiers.includes(wt.tier));
+      if (!ok) throw new Error("その称号はまだ解放されていないよ");
+      s.titleId = String(args.titleId);
+      save();
+      return { titleId: s.titleId, titleName: wt.name };
+    }
     const title = PLAYER_TITLES.find((t) => t.id === String(args.titleId));
     if (!title) throw new Error("その称号はないよ");
     if (levelFromExp(s.playerExp ?? 0) < title.level) {
