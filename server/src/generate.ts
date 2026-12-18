@@ -6701,6 +6701,15 @@ function remapHpForBalance(card) {
   if (species === "gon-san") return { ...card, hp: 1080 };
   if (species === "razor2026") return { ...card, hp: 1020 };
   if (species === "gawain2026") return { ...card, hp: 1020 }; // 指定仕様
+  // nda-cardsA-20261219 exact HP
+  if (species === "kastrohxh") return { ...card, hp: 880 };
+  if (species === "slshun") return { ...card, hp: 1080 };
+  if (species === "rimuru") return { ...card, hp: 1040 };
+  if (species === "machi") return { ...card, hp: 900 };
+  if (species === "quaquaval") return { ...card, hp: 940 };
+  if (species === "hsamurott") return { ...card, hp: 920 };
+  if (species === "leorio") return { ...card, hp: 920 };
+  if (species === "whitebeard") return { ...card, hp: 1100 };
   if (species === "shinichi2026") return { ...card, hp: 920 }; // 指定仕様
   if (species === "ran2026") return { ...card, hp: 900 }; // nda-ran-v1
   if (species === "conan2026") return { ...card, hp: 860 }; // 指定仕様

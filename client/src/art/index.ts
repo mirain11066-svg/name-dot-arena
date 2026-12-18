@@ -222,6 +222,7 @@ import { ART as ART_bsd } from "./bsd"; // nda-bsd50-v1
 import { ART as ART_yaiba } from "./yaiba"; // nda-yaiba30-v1
 import { ART as ART_pending_art_next7_20261219 } from "./pending-art-next7-20261219"; // nda-pending-art-next7-2-v1
 import { ART as ART_pending_art_next8_20261219 } from "./pending-art-next8-20261219"; // nda-pending-art-next8-2-v1
+import { ART as ART_cardsA } from "./fixed-20261219-cardsA"; // nda-cardsA-20261219
 
 export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string }> = {
   ...ART_pokemon,
@@ -441,6 +442,7 @@ export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string
   ...ART_yaiba, // nda-yaiba30-v1
   ...ART_pending_art_next7_20261219, // nda-pending-art-next7-2-v1 (人形の霊/ニンジャどん2枚)
   ...ART_pending_art_next8_20261219, // nda-pending-art-next8-2-v1 (姉母ネモ/立花仙蔵2枚、ブラックパンサーはnext6側)
+  ...ART_cardsA, // nda-cardsA-20261219 旧絵より先(後勝ち)
 };
 
 export const ITEM_ART: Record<string, { src: string; objectPosition: string }> = {
@@ -657,4 +659,5 @@ export const ART_WORK_MODULES: { file: string; title: string }[] = [
   { file: "art/pending-art-next7-20261219.ts", title: "イラスト未生成pending生成バッチnext7途中（2枚）" },
   { file: "art/pending-art-next8-20261219.ts", title: "イラスト未生成pending生成バッチnext8（2枚）" },
   { file: "art/fixed-20261219e.ts", title: "ダークライ・ミミッキュ・ゴンさん・レイザー・マスキッパ絵差し替え" },
+  { file: "art/fixed-20261219-cardsA.ts", title: "未公開分A8枚絵差し替え" },
 ];

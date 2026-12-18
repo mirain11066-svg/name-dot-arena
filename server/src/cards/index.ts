@@ -205,4 +205,5 @@ export const CARD_WORK_MODULES: { file: string; title: string }[] = [
   { file: "cards/series-defs-9.ts", title: "作品別DEFSテーブル（続き）" },
   { file: "cards/series-dispatch.ts", title: "作品別バッチ振り分け" },
   { file: "cards/recent-dispatch.ts", title: "直近固定カード振り分け" },
+  { file: "cards/fixed-20261219-cardsA.ts", title: "未公開分A8枚" },
 ];

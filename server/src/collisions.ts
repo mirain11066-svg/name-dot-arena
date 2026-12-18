@@ -7,6 +7,9 @@
 // definition tables (qualified names and work-qualified
 // aliases) plus hand-verified entries for リコ / キメラ / カスミ.
 export const SUMMON_NAME_COLLISIONS: Record<string, { name: string; work: string }[]> = {
+  // ダイケンキ: 通常／ヒスイのすがたから選べる (nda-cardsA-20261219)。
+  "ダイケンキ": [{ name: "ダイケンキ", work: "通常のすがた" }, { name: "ダイケンキ（ヒスイのすがた）", work: "ヒスイのすがた" }],
+  "だいけんき": [{ name: "ダイケンキ", work: "通常のすがた" }, { name: "ダイケンキ（ヒスイのすがた）", work: "ヒスイのすがた" }],
   // ムク: ポケモン側とドラえもん側から選べる (2026-12-18)。
   "柳生十兵衛": [{ name: "柳生十兵衛", work: "鬼武者" }, { name: "柳生十兵衛（YAIBA）", work: "YAIBA" }],
   "やぎゅうじゅうべえ": [{ name: "柳生十兵衛", work: "鬼武者" }, { name: "柳生十兵衛（YAIBA）", work: "YAIBA" }],

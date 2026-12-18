@@ -94,6 +94,15 @@ export function canonicalNameFor(rawName) {
   if (["レイザー","れいざー","レイザー（HUNTER×HUNTER）","HUNTER×HUNTERのレイザー"].includes(name)) return "レイザー";
   if (["ウボォーギン","ウボォー","うぼぉーぎん","うぼぉー","ウヴォーギン"].includes(name)) return "ウヴォーギン";
   if (["マスキッパ","ますきっぱ","Carnivine"].includes(name)) return "マスキッパ";
+  // nda-cardsA-20261219
+  if (["カストロ","かすとろ","カストロ（HUNTER×HUNTER）","HUNTER×HUNTERのカストロ"].includes(name)) return "カストロ";
+  if (["水篠旬","みずしのしゅん","ソン・ジヌ","そん・じぬ","ソンジヌ","そんじぬ"].includes(name)) return "水篠旬";
+  if (["リムル＝テンペスト","リムル・テンペスト","リムル","りむる","りむる＝てんぺすと"].includes(name)) return "リムル＝テンペスト";
+  if (["マチ＝コマチネ","マチ・コマチネ","マチ","まち","まち＝こまちね"].includes(name)) return "マチ＝コマチネ";
+  if (["ウェーニバル","うぇーにばる"].includes(name)) return "ウェーニバル";
+  if (["ダイケンキ（ヒスイのすがた）","ヒスイダイケンキ","だいけんき（ひすいのすがた）","ひすいだいけんき"].includes(name)) return "ダイケンキ（ヒスイのすがた）";
+  if (["レオリオ＝パラディナイト","レオリオ・パラディナイト","レオリオ","れおりお","れおりお＝ぱらでぃないと"].includes(name)) return "レオリオ＝パラディナイト";
+  if (["エドワード・ニューゲート","えどわーど・にゅーげーと","白ひげ","しろひげ"].includes(name)) return "エドワード・ニューゲート";
   if (name === "エンペラーチップ")
     return "エンペラーチップ";
   if (name === "進化の秘法" || name === "しんかのひほう")

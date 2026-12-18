@@ -308,6 +308,7 @@ export const FIELD_NAME_PATTERN =
 
 export function isHealSkill(skillName: string): boolean {
   return (
+    skillName === "超音波エコー（ちょうおんぱエコー）" || // nda-cardsA-20261219 全体回復
     skillName === "君死にたまふこと勿れ・治療" ||
     skillName === "応援コール" ||
     skillName === "カレーライスの約束" ||
@@ -6365,6 +6366,12 @@ export function skillCooldownTurns(skillName: string): number {
 // keyed by his species, not by the skill name alone.)
 export function skillCooldownTurnsFor(skillName: string, species?: string): number {
   const krCt = species ? TABLE_EFFECTS[species] : null; if (krCt) return skillName === krCt.s1 ? krCt.s1Ct : skillName === krCt.s2 ? krCt.s2Ct : 0;
+  // nda-cardsA-20261219 CT
+  if (species === "hsamurott" && skillName === "アンコール") return 4;
+  if (species === "whitebeard" && skillName.startsWith("むら雲切")) return 1;
+  if (["kastrohxh","slshun","rimuru","machi","quaquaval","hsamurott","leorio","whitebeard"].includes(species ?? "")) {
+    return ["起きよ（おきよ）","黒稲妻（くろいなずま）","糸の罠（いとのわな）","ウェーブタックル","超音波エコー（ちょうおんぱエコー）","海震（かいしん）"].includes(skillName) ? 2 : 0;
+  }
   if (species === "ogerpon" && skillName === "パワーウィップ") return 2; // nda-all-20261219b
   if (["ogerponwellspring","ogerponhearthflame","ogerponcornerstone"].includes(species ?? "")) return 0;
   if (species === "franky" && skillName === "ラディカルビーム") return 1;
@@ -6722,6 +6729,12 @@ export function skillRangeMark(skillName: string): "近" | "遠" {
 // while the base users throw theirs from afar.
 export function skillRangeMarkFor(skillName: string, species?: string): "近" | "遠" {
   const krR = species ? TABLE_EFFECTS[species] : null; if (krR) return skillName === krR.s2 ? krR.s2Range : krR.s1Range;
+  // nda-cardsA-20261219 距離
+  if (["kastrohxh","quaquaval"].includes(species ?? "")) return skillName === "ウェーブタックル" ? "遠" : "近";
+  if (["slshun","rimuru","machi"].includes(species ?? "")) return ["起きよ（おきよ）","黒稲妻（くろいなずま）","糸の罠（いとのわな）"].includes(skillName) ? "遠" : "近";
+  if (species === "hsamurott") return skillName === "アンコール" ? "遠" : "近";
+  if (species === "leorio") return "遠";
+  if (species === "whitebeard") return skillName.startsWith("海震") ? "遠" : "近";
   // 固定カード追加 (player specs 2026-12-18): 距離。
   if (species === "hydreigon") return "遠";
   if (species === "izuna" && skillName === "火遁・豪火球の術") return "遠";
@@ -9660,6 +9673,9 @@ export function skillScopeMark(skillName: string): "単" | "全" {
 // forms (user-confirmed for the ピジョット line).
 export function skillScopeMarkFor(skillName: string, species?: string): "単" | "全" {
   const krS = species ? TABLE_EFFECTS[species] : null; if (krS) return skillName === krS.s2 ? krS.s2Scope : krS.s1Scope;
+  // nda-cardsA-20261219 範囲
+  if (["起きよ（おきよ）","黒稲妻（くろいなずま）","糸の罠（いとのわな）","ウェーブタックル","超音波エコー（ちょうおんぱエコー）","海震（かいしん）"].includes(skillName) && ["slshun","rimuru","machi","quaquaval","leorio","whitebeard"].includes(species ?? "")) return "全";
+  if (["kastrohxh","slshun","rimuru","machi","quaquaval","hsamurott","leorio","whitebeard"].includes(species ?? "")) return "単";
   // nda-ajuro-rush-random-all-v1: アジュロラッシュは全体攻撃として
   // ランダムな相手へ合計5回（1人あたり50×5ではない）。
   if (species === "ajurozak" && skillName === "アジュロラッシュ") return "全";
@@ -9948,6 +9964,7 @@ export function skillMarkText(skillName: string): string {
 // スキルリンク. 伝説の弓射 is 源義経（究極体）'s third skill
 // and only ever exists as the five-arrow volley.
 export function skillHitCount(skillName: string, species?: string | null): number {
+  if (species === "kastrohxh" && skillName.startsWith("虎咬真拳")) return 2; // nda-cardsA-20261219 120x2
   if (species === "ajurozak" && skillName === "アジュロラッシュ") return 5;
   if (species === "urshifu-rapid-gigantamax" && skillName === "キョダイレンゲキ") return 3;
   if (species === "urshifu-rapid" && skillName === "すいりゅうれんだ") return 3;
