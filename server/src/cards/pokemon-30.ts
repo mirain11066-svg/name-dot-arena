@@ -899,6 +899,7 @@ export function jotaroCard(name: string): GeneratedCard {
 // too, as the user asked.
 export const GON_NAMES = [
   "ゴン",
+  "ごん",
   "ゴン＝フリークス",
   "ゴンフリークス",
   "Gon",

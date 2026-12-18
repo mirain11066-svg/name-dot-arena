@@ -207,6 +207,7 @@ import { ART as ART_sentai } from "./sentai";
 import { ART as ART_precure } from "./precure";
 import { ART as ART_fixed_20261219b } from "./fixed-20261219b";
 import { ART as ART_fixed_20261219c } from "./fixed-20261219c"; // nda-all-20261219c
+import { ART as ART_fixed_20261219d } from "./fixed-20261219d"; // nda-gon-art-v1
 
 export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string }> = {
   ...ART_pokemon,
@@ -411,6 +412,7 @@ export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string
   ...ART_precure,
   ...ART_fixed_20261219b,
   ...ART_fixed_20261219c, // nda-all-20261219c
+  ...ART_fixed_20261219d, // nda-gon-art-v1
 };
 
 export const ITEM_ART: Record<string, { src: string; objectPosition: string }> = {

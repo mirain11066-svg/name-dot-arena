@@ -27,7 +27,7 @@ export const B146_4_NAMES = ["ピーチ・マキ", "ぴーちまき", "ピーチ
 export function b146_4Card(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "地獄のアイドル", classId: "mage", elementId: "lovely", subElementId: "faker", hp: 254, atk: 44, spd: 46, form: "humanoid", species: "hzmaki", skin: "#ffe3d0", hair: "#1a1a22", primary: "#ff8fc7", secondary: "#ffffff", accent: "#d92b3a", s1: ["キャラメル桃ジャム120%", 290, "lovely"], d1: "アイドルソングで敵1体を遠距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["金魚草イメージガール", 164, "faker"], d2: "金魚草大使の笑顔で敵全体を遠距離から打つ。20%の確率で相手を混乱状態にする。クールタイム1。", ab: ["迷走するキャラ", "敵カードがHPを回復するたびに、こうげきが1段階上がる。地獄の獄卒連携：自分以外の鬼灯の冷徹の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
-export const B146_5_NAMES = ["檎", "ごん", "ゴン", "檎（鬼灯の冷徹）", "Gon Hoozuki"];
+export const B146_5_NAMES = ["檎", "檎（鬼灯の冷徹）", "Gon Hoozuki"]; // 裸名ゴン/ごんはHUNTER×HUNTERのゴンと衝突するため候補選択 (nda-gon-art-v1)
 export function b146_5Card(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "野干の情報屋", classId: "assassin", elementId: "faker", subElementId: "dark", hp: 256, atk: 44, spd: 47, form: "humanoid", species: "hzgon", skin: "#ffe3d0", hair: "#3a2a1a", primary: "#6a5230", secondary: "#2a2a32", accent: "#f4c92f", s1: ["野干の情報網", 288, "faker"], d1: "裏社会の情報で敵1体を遠距離から打つ。50%の確率で相手の能力アップを自分のものにする。20%の確率で相手を混乱状態にする。", s2: ["賭博狂いの野干", 162, "dark"], d2: "賭けの駆け引きで敵全体を遠距離から打つ。20%の確率で相手を幻状態にする。", ab: ["変化上手の野干", "自分の攻撃は状態異常耐性・無効化を無視する。地獄の獄卒連携：自分以外の鬼灯の冷徹の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
