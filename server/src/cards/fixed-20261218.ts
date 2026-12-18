@@ -470,7 +470,7 @@ export function kingambit2026Card(name: string): GeneratedCard {
 }
 // アーデン・イズニア【UR】帝国宰相、ダークネス・
 // フェイカー、HP1070。
-export const ARDYN_NAMES = ["アーデン・イズニア", "アーデン", "あーでん", "Ardyn", "Ardyn Izunia"];
+export const ARDYN_NAMES = ["アーデン・イズニア", "アーデンイズニア", "あーでんいずにあ", "アーデン＝イズニア", "アーデン", "あーでん", "Ardyn", "Ardyn Izunia"];
 export function ardynCard(name: string): GeneratedCard {
   return fixed20261218("アーデン・イズニア", {
     epithet: "帝国宰相", classId: "hero",

@@ -7,6 +7,9 @@
 // definition tables (qualified names and work-qualified
 // aliases) plus hand-verified entries for リコ / キメラ / カスミ.
 export const SUMMON_NAME_COLLISIONS: Record<string, { name: string; work: string }[]> = {
+  // ムク: ポケモン側とドラえもん側から選べる (2026-12-18)。
+  "ムク": [{ name: "ムク", work: "ポケットモンスター LEGENDS Z-A" }, { name: "ムク（ドラえもん）", work: "ドラえもん" }],
+  "むく": [{ name: "ムク", work: "ポケットモンスター LEGENDS Z-A" }, { name: "ムク（ドラえもん）", work: "ドラえもん" }],
   "ヤマト": [{ name: "ヤマト（NARUTO）", work: "NARUTO" }, { name: "ヤマト（ONE PIECE）", work: "ONE PIECE" }],
   "やまと": [{ name: "ヤマト（NARUTO）", work: "NARUTO" }, { name: "ヤマト（ONE PIECE）", work: "ONE PIECE" }],
   // ルガルガン: 召喚時に形態から選べる (player spec 2026-12-17).

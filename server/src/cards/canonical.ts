@@ -30,6 +30,18 @@ export function canonicalNameFor(rawName) {
   const name = rawName.trim();
   if (!name)
     return name;
+  // nda-muku-ardyn-alias-v1 (2026-12-18): 直近固定の裸名は
+  // 旧別名登録より先に解決する。ムクは別名登録で
+  // ムク（ドラえもん）に寄ってポケモンのムクが出なかった。
+  // 作品選択は collisions の候補（ムク／ムク（ドラえもん））
+  // で行い、選んだ側の名前がそのままここへ来る。
+  // アーデンイズニア（中点なし）は別名未登録で当たらなかった。
+  if (name === "ムク" || name === "むく")
+    return "ムク";
+  if (name === "アーデン" || name === "あーでん" ||
+      name === "アーデンイズニア" || name === "あーでんいずにあ" ||
+      name === "アーデン＝イズニア" || name === "アーデン=イズニア")
+    return "アーデン・イズニア";
   const exact = ALIAS_CANONICAL[name];
   if (exact)
     return exact;
