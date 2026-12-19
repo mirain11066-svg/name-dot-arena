@@ -229,6 +229,12 @@ import { ART as ART_ff20261219ff } from "./fixed-20261219-ff"; // nda-ff-2026121
 import { ART as ART_fixed_20261219f } from "./fixed-20261219f"; // nda-six-20261219f
 import { ART as ART_fixed_20261219g } from "./fixed-20261219g"; // nda-all-20261219g
 import { ART as ART_pending_art_final_20261219 } from "./pending-art-final-20261219"; // nda-pending-art-final-20261219-v1
+import { ART as ART_dqm4_001 } from "./dqm4-001"; // nda-dqm4-580-v1
+import { ART as ART_dqm4_101 } from "./dqm4-101"; // nda-dqm4-580-v1
+import { ART as ART_dqm4_201 } from "./dqm4-201"; // nda-dqm4-580-v1
+import { ART as ART_dqm4_301 } from "./dqm4-301"; // nda-dqm4-580-v1
+import { ART as ART_dqm4_401 } from "./dqm4-401"; // nda-dqm4-580-v1
+import { ART as ART_dqm4_501 } from "./dqm4-501"; // nda-dqm4-580-v1
 
 export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string }> = {
   ...ART_pokemon,
@@ -455,6 +461,12 @@ export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string
   ...ART_fixed_20261219f, // nda-six-20261219f 6枚・旧絵より先(後勝ち)
   ...ART_fixed_20261219g, // nda-all-20261219g 4枚・旧絵より先(後勝ち)
   ...ART_pending_art_final_20261219, // nda-pending-art-final-20261219-v1 未生成156枚・後勝ち
+  ...ART_dqm4_001, // nda-dqm4-580-v1 モンスターズ4 No.1-100・後勝ち
+  ...ART_dqm4_101, // nda-dqm4-580-v1 モンスターズ4 No.101-200・後勝ち
+  ...ART_dqm4_201, // nda-dqm4-580-v1 モンスターズ4 No.201-300・後勝ち
+  ...ART_dqm4_301, // nda-dqm4-580-v1 モンスターズ4 No.301-400・後勝ち
+  ...ART_dqm4_401, // nda-dqm4-580-v1 モンスターズ4 No.401-500・後勝ち
+  ...ART_dqm4_501, // nda-dqm4-580-v1 モンスターズ4 No.501-580・後勝ち
 };
 
 export const ITEM_ART: Record<string, { src: string; objectPosition: string }> = {
