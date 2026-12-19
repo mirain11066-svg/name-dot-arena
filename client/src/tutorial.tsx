@@ -229,7 +229,7 @@ const summonSteps: Step[] = [
     id: "card-detail",
     title: "カードの見方",
     text: () =>
-      "黄色い文字がアビリティ、わざは2つ。カードをタップすると詳しく見られるよ。",
+      "モンスターにはアビリティとわざが2つあるよ！カードをタップすると詳しく見られるよ。",
     targets: () => findAll([".summon-reveal-cardcol"]),
     manual: "わかった！",
   },
