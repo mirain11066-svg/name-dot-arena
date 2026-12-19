@@ -2492,7 +2492,7 @@ function SummonView({
                 <img className="gacha-dial-big-art" src={gachaDialArt} alt="" draggable={false} />
               </span>
               <span className="gacha-dial-big-hub font-dot" aria-hidden="true">？</span>
-              <span className="gacha-dial-big-arrow font-dot" aria-hidden="true">↻</span>
+              
             </div>
             <span className={`gacha-dial-closeup-hint gacha-dial-mawase font-dot${dialReverse ? " gacha-dial-closeup-hint--reverse" : ""}`} aria-hidden="true">回せ！</span>
             <button type="button" className="nda-dial-cancel font-dot" aria-label="中止してチケットを取り出す" onClick={ejectTicket}>×</button>
@@ -2544,9 +2544,6 @@ function SummonView({
               placeholder="名前を入力してね"
               className="platinum-ticket-name font-dot"
             />
-            {/* nda-ticket-name-plain-v1: 書き始めたら「消す」が出る */}
-            {name && (
-            )}
           </div>
           {nameError && (
             <p id="summon-name-error" role="alert" className="summon-name-error font-dot">
@@ -6016,7 +6013,7 @@ function ShopView({ cards }: { cards: Card[] }) {
           ))}
           {fruitCelebrate.card && (
             <div style={{ width: "min(62vw,300px)", animation: "win-panel-in 0.55s cubic-bezier(0.2,1.6,0.4,1) both", filter: `drop-shadow(0 0 34px ${fruitCelebrate.color})` }}>
-              <CardView card={fruitCelebrate.card} />
+              <CardView fighter={fruitCelebrate.card} />
             </div>
           )}
           <p className="font-dot relative z-10 mt-4 text-center font-black text-white"
