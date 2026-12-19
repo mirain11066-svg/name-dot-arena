@@ -5669,7 +5669,7 @@ function ShopView({ cards }: { cards: Card[] }) {
       </div>
 
 
-      <div className="mt-4 flex items-center gap-3 rounded-[14px] p-3 sm:gap-4 sm:p-4"
+      <div className="nda-shop-reset mt-4 flex items-center gap-3 rounded-[14px] p-3 sm:gap-4 sm:p-4"
         style={{ background: "linear-gradient(135deg,#fffdf2,#dff3ff 55%,#e6e0ff)", border: "2px solid #b98d2f", boxShadow: "0 4px 0 #6e4f08, inset 0 1.5px 0 #fff" }}>
         <span aria-hidden="true" className="relative block h-[92px] w-[66px] shrink-0 overflow-hidden rounded-[8px] sm:h-[104px] sm:w-[74px]"
           style={{ border: "2px solid rgba(90,58,0,0.9)", boxShadow: "0 0 22px rgba(56,189,248,0.55)", transform: "rotate(-5deg)" }}>
