@@ -14137,3 +14137,22 @@ html[data-nda-fps="30"] .battle-arena .fighter-card-box[style*="hit-shake"] {
    見出し・所持一覧・カード一覧は出さない（使うでコレクション）。 */
 .shop-screen > h2, .shop-screen > h3, .shop-screen > label,
 .shop-screen > p, .shop-screen > div.grid { display: none !important; }
+
+/* nda-opponent-name-red-v1 (2026-12-20): 黒帯真ん中の相手名は
+   文字だけ・赤。ラウンドと戦闘速度の間。 */
+.battle-opponent-name {
+  position: absolute; left: 50%; top: 4px; transform: translateX(-50%);
+  z-index: 40; margin: 0; white-space: nowrap; pointer-events: none;
+  color: #ff2d2d !important; font-size: 15px; font-weight: 900;
+  background: none !important; border: none !important; box-shadow: none !important;
+  text-shadow: 0 1px 0 #000, 0 0 8px rgba(255,45,45,.65);
+}
+/* nda-surrender-symmetric-v1 (2026-12-20): スマホ降参は
+   アイテム袋（味方左カードの枠外上）と対称に右側へ。 */
+@media (max-width: 1023px) {
+  .surrender-btn {
+    top: auto !important;
+    bottom: calc(var(--shell-bottom, 0px) + 176px) !important;
+    right: 8px !important;
+  }
+}
