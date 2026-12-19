@@ -235,6 +235,8 @@ import { ART as ART_dqm4_201 } from "./dqm4-201"; // nda-dqm4-580-v1
 import { ART as ART_dqm4_301 } from "./dqm4-301"; // nda-dqm4-580-v1
 import { ART as ART_dqm4_401 } from "./dqm4-401"; // nda-dqm4-580-v1
 import { ART as ART_dqm4_501 } from "./dqm4-501"; // nda-dqm4-580-v1
+import { ART as ART_dqm3_0 } from "./dqm3-0"; // nda-dqm3-120-v1
+import { ART as ART_dqm3_1 } from "./dqm3-1"; // nda-dqm3-120-v1
 
 export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string }> = {
   ...ART_pokemon,
@@ -467,6 +469,8 @@ export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string
   ...ART_dqm4_301, // nda-dqm4-580-v1 モンスターズ4 No.301-400・後勝ち
   ...ART_dqm4_401, // nda-dqm4-580-v1 モンスターズ4 No.401-500・後勝ち
   ...ART_dqm4_501, // nda-dqm4-580-v1 モンスターズ4 No.501-580・後勝ち
+  ...ART_dqm3_0, // nda-dqm3-120-v1 モンスターズ3・後勝ち
+  ...ART_dqm3_1, // nda-dqm3-120-v1 モンスターズ3・後勝ち
 };
 
 export const ITEM_ART: Record<string, { src: string; objectPosition: string }> = {

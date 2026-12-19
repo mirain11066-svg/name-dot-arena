@@ -32,6 +32,7 @@ import { BSD_RARITY } from "./cards/bsd"; // nda-bsd50-v1
 import { YAIBA_RARITY } from "./cards/yaiba"; // nda-yaiba30-v1
 import { FFX_RARITY } from "./cards/ffx"; // nda-ffx-c-v1
 import { DQM4_RARITY } from "./cards/dqm4"; // nda-dqm4-580-v1
+import { DQM3_RARITY } from "./cards/dqm3"; // nda-dqm3-120-v1
 import { DATA_STATS } from "./data-stats";
 import { CHECK_SUMMARY } from "./check-summary";
 import { onlineActions } from "./online";
@@ -1663,6 +1664,7 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   if (species && BSD_RARITY[species]) return BSD_RARITY[species] as StrengthRarity; // 文豪ストレイドッグス50枚
   if (species && FFX_RARITY[species]) return FFX_RARITY[species] as StrengthRarity; // FFX未公開分C
   if (species && DQM4_RARITY[species]) return DQM4_RARITY[species] as StrengthRarity; // nda-dqm4-580-v1 モンスターズ4
+  if (species && DQM3_RARITY[species]) return DQM3_RARITY[species] as StrengthRarity; // nda-dqm3-120-v1 モンスターズ3
     if (species && YAIBA_RARITY[species]) return YAIBA_RARITY[species] as StrengthRarity; // YAIBA30枚
   if (species && PRECURE_RARITY[species]) return PRECURE_RARITY[species] as StrengthRarity; // プリキュア100枚 // スーパー戦隊100枚 // 仮面ライダー100枚
   if (species === "deidara") return "sr";

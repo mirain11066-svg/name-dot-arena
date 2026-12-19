@@ -42,7 +42,7 @@ import magicGacha2Tier from "./assets/magic-gacha-2tier.webp";
 import gachaHeavyTapSe from "./assets/gacha-heavy-tap.mp3";
 // nda-stock-ui-se-v1: 株UI（上部リソースバー）押下音、候補5「ポップ＋キラッ」
 import stockUiSe from "./assets/stock-ui-pop.mp3";
-// nda-card-get-coin-v1: カード入手ドパ音、DSコインジングル候補3
+// nda-card-get-chirp-v1: カード入手音、候補5アイテム入手チャープ（未來選択2026-12-20、DSコインから置き換え）
 import cardGetSe from "./assets/card-get-coin.mp3";
 // nda-dial-ratchet-jijiji-v1: ダイヤルを動かした時の音、候補1「ラチェット ジジジジ」
 import dialRatchetSe from "./assets/dial-ratchet-jijiji.mp3";
@@ -602,18 +602,7 @@ function AcquisitionCelebration({ card, alreadyOwned }: { card: Card; alreadyOwn
           />
         );
       })}
-      <span
-        aria-hidden="true"
-        className="reveal-rarity-banner font-dot"
-        style={{
-          color: "#fff",
-          background: `linear-gradient(90deg, transparent, ${rc} 18%, ${rc} 82%, transparent)`,
-          textShadow: "0 2px 0 rgba(0,0,0,0.55), 0 0 18px rgba(255,255,255,0.8)",
-          boxShadow: `0 0 34px ${rc}aa`,
-        }}
-      >
-        <RarityBadgeImg rarity={card.rarity} size={58} style={{ display: "block", margin: "-16px auto" }} />
-      </span>
+      {/* nda-reveal-banner-remove-v1: ガチャでカードの上のレアリティ紋章バナーは出さない */}
       {Array.from({ length: grand ? 36 : 22 }, (_, i) => {
         const size = 3 + ((i * 11) % 6);
         return (
