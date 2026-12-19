@@ -1262,6 +1262,9 @@ function SummonView({
   // clip-pathで口より上を切り落とすので、口から下へ伸びない。
   const [ticketFeed, setTicketFeed] = useState<{ kind: "monster" | "item"; label: string; left: number; top: number; width: number; height: number; slotLeft: number; slotTop: number; slotW: number } | null>(null);
   const ticketFeedRef = useRef<HTMLDivElement | null>(null);
+  const lastTicketFeedRef = useRef<{ kind: "monster" | "item"; label: string; left: number; top: number; width: number; height: number; slotLeft: number; slotTop: number; slotW: number } | null>(null);
+  const [ticketReturn, setTicketReturn] = useState<{ kind: "monster" | "item"; label: string; left: number; top: number; width: number; height: number; slotLeft: number; slotTop: number; slotW: number } | null>(null);
+  const ticketReturnRef = useRef<HTMLDivElement | null>(null);
   const ticketFeedSlotRef = useRef<HTMLDivElement | null>(null);
   // nda-ticket-vertical-v3: 投入演出〜ダイヤル中もチケット分の
   // 高さを残し、ガチャ機の大きさ・位置を通常時から変えない。
@@ -1499,13 +1502,50 @@ function SummonView({
   function ejectTicket() {
     dialReverseAccumRef.current = 0;
     setDialReverse(false);
-    setInsertedKind(null);
     dialProgressRef.current = 0;
     setDialProgress(0);
-    requestAnimationFrame(() => {
-      document.getElementById("platinum-ticket")?.focus({ preventScroll: true });
-    });
+    // nda-ticket-return-v1: 入れた口からチケットが出てきて
+    // 元の初期位置へ戻る演出をしてから通常チケットに戻す。
+    const back = lastTicketFeedRef.current;
+    setInsertedKind(null);
+    setTicketPos({ x: 0, y: 0 });
+    if (back) {
+      setTicketReturn(back);
+      playCoinTick(0.7);
+      window.setTimeout(() => {
+        setTicketReturn(null);
+        document.getElementById("platinum-ticket")?.focus({ preventScroll: true });
+      }, 1450);
+    } else {
+      requestAnimationFrame(() => {
+        document.getElementById("platinum-ticket")?.focus({ preventScroll: true });
+      });
+    }
   }
+  useEffect(() => {
+    const el = ticketReturnRef.current;
+    if (!ticketReturn || !el) return;
+    const { left, top, width: W, height: H, slotLeft, slotTop, slotW } = ticketReturn;
+    const cx = left + W / 2;
+    const cy = top + H / 2;
+    const scale = slotW / H;
+    const visualH = W * scale;
+    const dx = slotLeft - cx;
+    const dy = slotTop + visualH / 2 - cy;
+    const at = (x: number, y: number, r: number, sc: number) =>
+      `translate(${x}px, ${y}px) rotate(${r}deg) scale(${sc})`;
+    let anim: Animation | null = null;
+    try { anim = el.animate([
+      { transform: at(dx, dy - visualH, -90, scale), clipPath: "inset(0 100% 0 0)", opacity: 1, offset: 0 },
+      { transform: at(dx, dy - visualH * 0.55, -90, scale), clipPath: "inset(0 55% 0 0)", opacity: 1, offset: 0.22 },
+      { transform: at(dx, dy, -90, scale), clipPath: "inset(0 0% 0 0)", opacity: 1, offset: 0.42 },
+      { transform: at(dx, dy, -90, scale), clipPath: "inset(0 0% 0 0)", opacity: 1, offset: 0.54 },
+      { transform: at(dx * 0.5, dy * 0.32 - 34, -90, (1 + scale) / 2), clipPath: "inset(0 0% 0 0)", opacity: 1, offset: 0.72 },
+      { transform: at(0, -20, -4, 1.03), clipPath: "inset(0 0% 0 0)", opacity: 1, offset: 0.9 },
+      { transform: at(0, 0, -1, 1), clipPath: "inset(0 0% 0 0)", opacity: 1, offset: 1 },
+    ], { duration: 1400, easing: "cubic-bezier(.3,.02,.45,1)", fill: "both" }); } catch { /* ignore */ }
+    return () => { anim?.cancel(); };
+  }, [ticketReturn]);
   function clearTicket() {
     setName(""); setNameError(null);
     // nda-polish-ticket-clear-v1: 消したらすぐ打ち直せるよう
@@ -1658,6 +1698,14 @@ function SummonView({
     // モンスター口37.6%・アイテム口77.2%(各ダイヤルのすぐ上)。
     const slotTop = mr.top + mr.height * (target === "monster" ? 0.376 : 0.772);
     const slotW = Math.max(54, Math.min(112, mr.width * 0.3));
+    lastTicketFeedRef.current = {
+      kind: target,
+      label: name.trim(),
+      left: tr.left, top: tr.top, width: tr.width, height: tr.height,
+      slotLeft,
+      slotTop,
+      slotW,
+    };
     setTicketFeed({
       kind: target,
       label: name.trim(),
@@ -2372,7 +2420,17 @@ function SummonView({
         // 画面外移動ではなく、要素自体を描画しない。
         null
       ) : (
-        ticketFeed ? (
+        ticketReturn ? (
+          <>
+            <div className="nda-ticket-spacer" aria-hidden="true" style={{ height: ticketSpacerH }} />
+            {createPortal(
+            <div ref={ticketReturnRef} className="nda-feed" aria-hidden="true"
+              style={{ left: ticketReturn.left, top: ticketReturn.top, width: ticketReturn.width, height: ticketReturn.height, ["--gacha-ticket-art" as string]: `url(${gachaTicketArt})` } as CSSProperties}>
+              <b>GACHA TICKET</b>
+              <em className="nda-feed-name">{ticketReturn.label}</em>
+            </div>, document.body)}
+          </>
+        ) : ticketFeed ? (
           <>
             {/* nda-ticket-feed-v1: 縦チケットが口へ吸い込まれる。
                 機体は通常サイズ・通常位置のまま。 */}
@@ -2437,7 +2495,7 @@ function SummonView({
               <span className="gacha-dial-big-arrow font-dot" aria-hidden="true">↻</span>
             </div>
             <span className={`gacha-dial-closeup-hint gacha-dial-mawase font-dot${dialReverse ? " gacha-dial-closeup-hint--reverse" : ""}`} aria-hidden="true">回せ！</span>
-            <button type="button" className="platinum-ticket-btn gacha-dial-closeup-back" onClick={ejectTicket}>取り出す</button>
+            <button type="button" className="nda-dial-cancel font-dot" aria-label="中止してチケットを取り出す" onClick={ejectTicket}>×</button>
           </div>
           </>
         ) : (
@@ -7315,7 +7373,7 @@ export function App() {
             the summon tab it would push the one-screen summon
             layout into scrolling. It stays reachable from
             コレクション / バトル / お題. */}
-        {tab !== "summon" && tab !== "battle" && tab !== "utility" && <DebugReset />}
+        {tab === "cards" && <DebugReset />} {/* nda-debug-cards-only-v1 カード下部だけ */}
       </main>
       {friendReqPopup && !challengePopup && (
         <div className="nda-friend-request-popup-v1 fixed inset-x-0 top-0 z-[91] flex justify-center px-3 pt-[max(0.75rem,env(safe-area-inset-top))]"
