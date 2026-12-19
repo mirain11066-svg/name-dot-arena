@@ -14275,3 +14275,22 @@ html[data-nda-fps="30"] .battle-arena .fighter-card-box[style*="hit-shake"] {
   overscroll-behavior-y: none !important;
   overscroll-behavior-x: none !important;
 }
+
+/* nda-item-bag-restore-v1 + nda-surrender-above-ability-v1 (2026-12-20):
+   袋アイコンはバトル中ずっと表示（選択中だけにしない）。
+   降参は味方一番右カードのアビリティ星の上。 */
+.battle-arena .ally-row { overflow: visible !important; }
+.nda-item-bag-wrap { overflow: visible !important; }
+.surrender-btn.nda-surrender-inrow {
+  position: absolute !important;
+  top: -46px !important;
+  bottom: auto !important;
+  right: calc(1% - 4px) !important;
+  z-index: 45 !important;
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .surrender-btn.nda-surrender-inrow { right: calc(9% - 4px) !important; }
+}
+@media (min-width: 1024px) {
+  .surrender-btn.nda-surrender-inrow { right: calc(4% - 4px) !important; top: -50px !important; }
+}
