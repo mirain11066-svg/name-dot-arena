@@ -14215,3 +14215,16 @@ html[data-nda-fps="30"] .battle-arena .fighter-card-box[style*="hit-shake"] {
   border-color:#c40000 !important;
   box-shadow:0 3px 0 #8f0000, 0 0 16px rgba(255,45,45,.75), inset 0 0 0 2px rgba(255,255,255,.45) !important;
 }
+
+/* nda-gacha-no-black-frame-v1 (2026-12-20): ガチャ背景の透明黒枠を完全削除。 */
+.summon-screen, .summon-screen--gacha-only, .summon-stage,
+.summon-screen--gacha-only > .summon-stage, .gacha-stage,
+.summon-screen--gacha-only .gacha-stage, .gacha-stage-bg, .gacha-stage-shade {
+  border:none !important; outline:none !important; box-shadow:none !important;
+}
+.gacha-stage-shade { display:none !important; background:transparent !important; }
+.summon-screen--gacha-only .gacha-stage::before,
+.summon-screen--gacha-only .gacha-stage::after,
+.gacha-stage::before, .gacha-stage::after {
+  border:none !important; box-shadow:none !important; background:transparent !important;
+}
