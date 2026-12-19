@@ -4587,7 +4587,7 @@ function DeckView({
         )}
         {!decksQuery.isPending && decks.length === 0 && (
           <p className="mx-auto mt-6 max-w-[420px] rounded-2xl px-4 py-4 text-center text-[13px] font-bold leading-relaxed text-[#5a3d05]" style={{ background: "linear-gradient(180deg,#fffaf0,#f3e5bd)", border: "2px solid #b98d2f", boxShadow: "0 3px 0 #6e4f08" }}>
-            まだデッキがない。
+            ないよ
             <br />
             「＋新規作成」から最初のデッキを組もう。
           </p>

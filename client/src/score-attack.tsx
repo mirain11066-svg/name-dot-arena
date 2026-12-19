@@ -586,7 +586,7 @@ export function ScoreAttackView({
             {decksQuery.isPending && <p className="py-6 text-center text-[13px] font-bold text-[#6b4d12]" role="status">デッキ読み込み中…</p>}
             {!decksQuery.isPending && savedDecks.length === 0 && (
               <div className="mx-auto w-full max-w-[720px] rounded-2xl px-4 py-5 text-center" style={panelStyle}>
-                <p className="font-dot text-[15px] font-bold text-[#4a3200]">まだデッキがないよ</p>
+                <p className="font-dot text-[15px] font-bold text-[#4a3200]">ないよ</p>
                 <p className="mt-1 text-[12.5px] leading-relaxed text-[#6b4d12]">「カード」タブのデッキ編成で組むか、「1枚ずつ選ぶ」から選ぼう。</p>
               </div>
             )}
