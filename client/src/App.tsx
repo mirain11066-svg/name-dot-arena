@@ -5458,6 +5458,7 @@ function ShopView({ cards }: { cards: Card[] }) {
   const spdFruits = profile.data?.spdFruits ?? 0;
   const spdFruitPrice = profile.data?.spdFruitPrice ?? 1500;
   const [confirmSpdCard, setConfirmSpdCard] = useState<Card | null>(null);
+  const [fruitCelebrate, setFruitCelebrate] = useState<{ art: string; title: string; line: string; color: string } | null>(null);
   const price = profile.data?.premiumSealPrice ?? 5000;
   const buy = useMutation({
     mutationFn: async () => await api.buyPremiumSeal({}),
@@ -5502,7 +5503,7 @@ function ShopView({ cards }: { cards: Card[] }) {
     onSuccess: (data) => {
       setError(null); setConfirmFruitCard(null);
       playAcquisitionSe("sr");
-      setMsg(`「${data.cardName}」のこうげき+1！（パワーベリー×${data.atkBoost}・強化合計+${data.totalBoost}/10・残り${data.powerFruits}個）`);
+      setMsg(`「${data.cardName}」のこうげき+1！（パワーベリー×${data.atkBoost}・強化合計+${data.totalBoost}/10・残り${data.powerFruits}個）`); setFruitCelebrate({ art: chikaraNoMiArt, title: "こうげき+1！", line: `「${data.cardName}」 パワーベリー×${data.atkBoost}・${data.totalBoost}/10`, color: "#f4532a" });
       void queryClient.invalidateQueries();
     },
     onError: (e) => { setMsg(null); setError(e instanceof Error ? e.message : "パワーベリーの使用に失敗しました"); },
@@ -5514,7 +5515,7 @@ function ShopView({ cards }: { cards: Card[] }) {
   });
   const applyResetFruit = useMutation({
     mutationFn: async (cardId: number) => await api.applyResetFruit({ cardId }),
-    onSuccess: (data) => { setError(null); setConfirmResetCard(null); setMsg(`「${data.cardName}」の強化が元に戻った！（マッサラサラダ残り${data.resetFruits}個）`); void queryClient.invalidateQueries(); },
+    onSuccess: (data) => { setError(null); setConfirmResetCard(null); setMsg(`「${data.cardName}」の強化が元に戻った！（マッサラサラダ残り${data.resetFruits}個）`); playAcquisitionSe("sr"); setFruitCelebrate({ art: resetNoMiArt, title: "リセット！", line: `「${data.cardName}」 強化 0/10`, color: "#0284c7" }); void queryClient.invalidateQueries(); },
     onError: (e) => { setMsg(null); setError(e instanceof Error ? e.message : "マッサラサラダの使用に失敗しました"); },
   });
   const buyDefFruit = useMutation({
@@ -5524,7 +5525,7 @@ function ShopView({ cards }: { cards: Card[] }) {
   });
   const applyDefFruit = useMutation({
     mutationFn: async (cardId: number) => await api.applyDefFruit({ cardId }),
-    onSuccess: (data) => { setError(null); setConfirmDefCard(null); playAcquisitionSe("sr"); setMsg(`「${data.cardName}」のぼうぎょ+1！（カチコチメロン×${data.defBoost}・強化合計+${data.totalBoost}/10・残り${data.defFruits}個）`); void queryClient.invalidateQueries(); },
+    onSuccess: (data) => { setError(null); setConfirmDefCard(null); playAcquisitionSe("sr"); setMsg(`「${data.cardName}」のぼうぎょ+1！（カチコチメロン×${data.defBoost}・強化合計+${data.totalBoost}/10・残り${data.defFruits}個）`); setFruitCelebrate({ art: kachikochiMelonArt, title: "ぼうぎょ+1！", line: `「${data.cardName}」 カチコチメロン×${data.defBoost}・${data.totalBoost}/10`, color: "#16a34a" }); void queryClient.invalidateQueries(); },
     onError: (e) => { setMsg(null); setError(e instanceof Error ? e.message : "カチコチメロンの使用に失敗しました"); },
   });
   const buySpdFruit = useMutation({
@@ -5534,7 +5535,7 @@ function ShopView({ cards }: { cards: Card[] }) {
   });
   const applySpdFruit = useMutation({
     mutationFn: async (cardId: number) => await api.applySpdFruit({ cardId }),
-    onSuccess: (data) => { setError(null); setConfirmSpdCard(null); playAcquisitionSe("sr"); setMsg(`「${data.cardName}」のすばやさ+1！（スピードグレープ×${data.spdBoost}・強化合計+${data.totalBoost}/10・残り${data.spdFruits}個）`); void queryClient.invalidateQueries(); },
+    onSuccess: (data) => { setError(null); setConfirmSpdCard(null); playAcquisitionSe("sr"); setMsg(`「${data.cardName}」のすばやさ+1！（スピードグレープ×${data.spdBoost}・強化合計+${data.totalBoost}/10・残り${data.spdFruits}個）`); setFruitCelebrate({ art: speedGrapeArt, title: "すばやさ+1！", line: `「${data.cardName}」 スピードグレープ×${data.spdBoost}・${data.totalBoost}/10`, color: "#9333ea" }); void queryClient.invalidateQueries(); },
     onError: (e) => { setMsg(null); setError(e instanceof Error ? e.message : "スピードグレープの使用に失敗しました"); },
   });
   const targets = cards.filter(
@@ -5912,6 +5913,34 @@ function ShopView({ cards }: { cards: Card[] }) {
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {fruitCelebrate && (
+        <div className="fixed inset-0 z-[70] flex flex-col items-center justify-center overflow-hidden px-4"
+          role="dialog" aria-modal="true" aria-label={fruitCelebrate.title} onClick={() => setFruitCelebrate(null)}
+          style={{ background: `radial-gradient(ellipse at 50% 42%, ${fruitCelebrate.color}66 0%, rgba(10,8,20,0.88) 68%)` }}>
+          <span aria-hidden="true" className="premium-celebrate-rays" />
+          <span aria-hidden="true" className="premium-celebrate-flash" />
+          {Array.from({ length: 36 }).map((_, i) => (
+            <span key={i} aria-hidden="true" className="nda-win-confetti-v1 absolute top-0"
+              style={{ left: `${(i * 37) % 100}%`, width: 6 + (i % 3) * 2, height: 9 + (i % 4) * 2,
+                background: ["#f4c92f", fruitCelebrate.color, "#38bdf8", "#3ecf5a", "#f06292", "#fff"][i % 6],
+                ["--sway" as string]: `${((i * 53) % 60) - 30}px`,
+                animation: `reveal-confetti-fall ${1.6 + (i % 5) * 0.3}s ease-in ${(i % 9) * 0.12}s infinite` }} />
+          ))}
+          <img src={fruitCelebrate.art} alt="" draggable={false}
+            className="relative z-10 w-[min(240px,62vw)] rounded-[18px] object-cover"
+            style={{ aspectRatio: "5/7", border: `3px solid ${fruitCelebrate.color}`, boxShadow: `0 0 60px ${fruitCelebrate.color}, 0 18px 40px rgba(0,0,0,0.7)`, animation: "win-panel-in 0.55s cubic-bezier(0.2,1.6,0.4,1) both" }} />
+          <p className="font-dot relative z-10 mt-4 text-center font-black text-white"
+            style={{ fontSize: "clamp(40px,11vw,68px)", lineHeight: 1.05, textShadow: `0 4px 0 ${fruitCelebrate.color}, 0 0 28px ${fruitCelebrate.color}`, animation: "win-title-pop 0.6s cubic-bezier(0.2,1.6,0.4,1) both" }}>
+            {fruitCelebrate.title}
+          </p>
+          <p className="font-dot relative z-10 mt-2 rounded-full px-5 py-1.5 text-[16px] font-black text-[#2a1c00]"
+            style={{ background: "linear-gradient(180deg,#ffe98a,#f4b92f)", border: "2px solid #a87b14", boxShadow: "0 0 24px rgba(244,201,47,0.8)" }}>
+            {fruitCelebrate.line}
+          </p>
+          <p className="relative z-10 mt-4 text-[12px] font-bold text-white/85">タップで閉じる</p>
         </div>
       )}
       {confirmCard && (
