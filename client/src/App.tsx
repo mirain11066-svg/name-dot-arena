@@ -194,13 +194,23 @@ function installUiTapSe(): () => void {
     window.removeEventListener("click", onClick, true);
   };
 }
-function CpCounter({ value }: { value: number }) {
+function CpCounter({ value, ready = true }: { value: number; ready?: boolean }) { // nda-cp-load-silent-v1
   useEffect(() => { void loadAudioBuffer(stockUiSe); }, []);
   const [shown, setShown] = useState(value);
   const [gain, setGain] = useState(0);
   const prev = useRef(value);
   const raf = useRef(0);
+  const primed = useRef(false);
   useEffect(() => {
+    // ロード時 (初期表示・再読み込み) は無音で現在値を出すだけ。
+    // 実際に増えたときだけカウント音・ファンファーレを鳴らす。
+    if (!ready || !primed.current) {
+      if (ready) primed.current = true;
+      prev.current = value;
+      setShown(value);
+      setGain(0);
+      return;
+    }
     const from = prev.current;
     prev.current = value;
     if (from === value) { setShown(value); return; }
@@ -6745,7 +6755,7 @@ export function App() {
 
           {/* CP: gold-coin pill on a navy plate (モンストのゴールド表示風) */}
           <div onPointerDown={playStockUiSe} className="topbar-plate topbar-cp flex min-w-0 flex-[1.1] items-center gap-1 px-2 py-1 sm:gap-1.5 sm:px-2.5">
-            <CpCounter value={profile.data?.coins ?? 0} />
+            <CpCounter value={profile.data?.coins ?? 0} ready={!!profile.data} />
           </div>
 
           {/* Card total in a blue hexagon badge (モンストのランク表示風) */}
