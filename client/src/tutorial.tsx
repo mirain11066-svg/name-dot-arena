@@ -306,7 +306,7 @@ const summonSteps: Step[] = [
     id: "item-reveal",
     title: "アイテム入手！",
     text: () =>
-      "アイテムも生まれた！ 効果は名前通りになってるかな。",
+      "アイテムもゲットだ！ 効果は名前通りになってるかな。",
     targets: () => findAll([".summon-reveal-cardcol"]),
     manual: "次へ",
   },
