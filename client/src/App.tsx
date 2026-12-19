@@ -6610,7 +6610,6 @@ export function App() {
   const menuBgmRef = useRef<LoopPlayer | null>(null);
   const menuBgmUrlRef = useRef<string>(menuBgmUrl);
   const homeBgmFadeRef = useRef(false);
-  const rankBgmActiveRef = useRef(false); // nda-rank-bgm-v1
   // nda-home-bgm-random-v4: ホームBGMは5曲候補。10分間隔で
   // 25%の確率で別の曲にフェードで切り替わる。
   const [homeBgmUrl, setHomeBgmUrl] = useState<string>(menuBgmUrl);
@@ -6648,7 +6647,7 @@ export function App() {
     // element trick was paused by Chrome and the OGG error
     // fallback was undecodable on iOS: the browser silence.
     const start = () => {
-      if (inBattle || rankBgmActiveRef.current) return; // nda-rank-bgm-v1
+      if (inBattle) return;
       // 高田健志's theme owns the speaker while it plays.
       if (isTakadaThemePlaying()) {
         player.pause();
@@ -6672,10 +6671,6 @@ export function App() {
     const events = ["pointerdown", "touchend", "click", "keydown"] as const;
     for (const ev of events) window.addEventListener(ev, start, { passive: true });
     const yieldToTakada = () => player.pause();
-    const yieldToRank = () => { rankBgmActiveRef.current = true; player.pause(0.8); };
-    const resumeFromRank = () => { rankBgmActiveRef.current = false; start(); };
-    window.addEventListener("nda-rank-bgm-on", yieldToRank);
-    window.addEventListener("nda-rank-bgm-off", resumeFromRank);
     window.addEventListener("nda-takada-theme", yieldToTakada);
     window.addEventListener("nda-takada-ended", start);
     window.addEventListener("focus", start);
@@ -6683,8 +6678,6 @@ export function App() {
     document.addEventListener("visibilitychange", start);
     return () => {
       for (const ev of events) window.removeEventListener(ev, start);
-      window.removeEventListener("nda-rank-bgm-on", yieldToRank);
-      window.removeEventListener("nda-rank-bgm-off", resumeFromRank);
       window.removeEventListener("nda-takada-theme", yieldToTakada);
       window.removeEventListener("nda-takada-ended", start);
       window.removeEventListener("focus", start);
