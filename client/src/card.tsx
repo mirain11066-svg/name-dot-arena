@@ -19,6 +19,7 @@ import rarityBadgeUr from "./assets/ui-rarity-ur.webp";
 import rarityBadgeLr from "./assets/ui-rarity-lr.webp";
 import premiumSleeveArt from "./assets/ui-premium-sleeve.webp";
 import statAtkIcon from "./assets/stat-atk-icon-v2.webp"; // nda-stat-icons-v2
+import chikaraNoMiArt from "./assets/chikara-no-mi-art.webp"; // nda-power-fruit-v1
 import statDefIcon from "./assets/stat-def-icon-v2.webp";
 import statSpdIcon from "./assets/stat-spd-icon-v2.webp";
 import statusIcon_sukumi from "./assets/status-icon-sukumi-v1.webp";
@@ -2641,6 +2642,17 @@ function CardViewInner({
                   <img src={statSpdIcon} alt="" aria-hidden="true" draggable={false} style={{ width: Math.round((compact ? 16 : 19) * statScale), height: Math.round((compact ? 16 : 19) * statScale), imageRendering: "pixelated", pointerEvents: "none" }} />
                 }
               />
+              {((fighter as { atkBoost?: number }).atkBoost ?? 0) > 0 && (
+                <span aria-label={`力の実×${(fighter as { atkBoost?: number }).atkBoost}`}
+                  className="font-dot inline-flex items-center gap-0.5 self-start rounded-full font-black text-white"
+                  style={{ padding: compact ? "1px 5px 1px 1px" : "1.5px 7px 1.5px 1.5px", fontSize: compact ? 9.5 : 11.5, lineHeight: 1.15,
+                    background: "linear-gradient(180deg,rgba(244,83,42,0.92),rgba(194,46,12,0.92))", border: "1.5px solid rgba(255,233,168,0.9)",
+                    boxShadow: "0 2px 6px rgba(0,0,0,0.45)", textShadow: "0 1px 0 rgba(90,26,0,0.8)" }}>
+                  <img src={chikaraNoMiArt} alt="" aria-hidden="true" draggable={false}
+                    style={{ width: compact ? 13 : 16, height: compact ? 13 : 16, borderRadius: "999px", objectFit: "cover", pointerEvents: "none" }} />
+                  ×{(fighter as { atkBoost?: number }).atkBoost}
+                </span>
+              )}
             </div>
             <div
               ref={plateRef}

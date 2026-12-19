@@ -65,6 +65,10 @@ interface StoredCard extends GeneratedCard {
   // オリジナルイラスト箱から取り出した絵のID (box001…)。割り当ては
   // Store.boxClaims に名前キーで残り、同じ名前は同じ絵に固定される。
   boxArtId?: string | null;
+  premium?: boolean;
+  atkBoost?: number;
+  defBoost?: number;
+  spdBoost?: number;
 }
 
 interface StoredDeck {
@@ -96,6 +100,8 @@ interface Store {
   tickets?: number;
   ticketsDay?: number;
   premiumSeals?: number;
+  powerFruits?: number;
+  resetFruits?: number;
   // プレイヤーレベル・称号 (nda-player-level-v1)
   playerExp?: number;
   titleId?: string | null;
@@ -419,6 +425,8 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
       summonEnergy: settleTickets(s), summonEnergyMax: 100,
       summonEnergyCost: 1, summonEnergyNextAt: jstDayStartLocal() + 24 * 60 * 60 * 1000,
       premiumSeals: s.premiumSeals ?? 0, premiumSealPrice: 5000,
+      powerFruits: s.powerFruits ?? 0, powerFruitPrice: 1500,
+      resetFruits: s.resetFruits ?? 0, resetFruitPrice: 100,
       playerLevel: prog.level, playerExp: prog.exp,
       expInLevel: prog.expInLevel, expToNext: prog.expToNext,
       titleId: titleById(s.titleId).id, titleName: titleById(s.titleId).name,
@@ -453,6 +461,57 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     s.titleId = title.id;
     save();
     return { titleId: title.id, titleName: title.name };
+  },
+
+  async buyPremiumSeal() {
+    const s = db();
+    if (s.coins < 5000) throw new Error(`CPが足りないよ。プレミアムスリーブは5,000CP（今 ${s.coins.toLocaleString()}CP）`);
+    s.coins -= 5000; s.premiumSeals = (s.premiumSeals ?? 0) + 1; save();
+    return { ok: true as const, coins: s.coins, premiumSeals: s.premiumSeals };
+  },
+  async applyPremiumSeal(args) {
+    const s = db();
+    if ((s.premiumSeals ?? 0) < 1) throw new Error("プレミアムスリーブを持っていないよ。ショップで買ってね");
+    const card = s.cards.find((c) => c.id === args.cardId);
+    if (!card) throw new Error("カードが見つかりません");
+    if (card.premium) throw new Error(`「${card.name}」はもうプレミアム化済みだよ`);
+    card.premium = true; s.premiumSeals = (s.premiumSeals ?? 0) - 1; save();
+    return { ok: true as const, premiumSeals: s.premiumSeals, cardName: card.name };
+  },
+  async buyPowerFruit() {
+    const s = db();
+    if (s.coins < 1500) throw new Error(`CPが足りないよ。力の実は1,500CP（今 ${s.coins.toLocaleString()}CP）`);
+    s.coins -= 1500; s.powerFruits = (s.powerFruits ?? 0) + 1; save();
+    return { ok: true as const, coins: s.coins, powerFruits: s.powerFruits };
+  },
+  async applyPowerFruit(args) {
+    const s = db();
+    if ((s.powerFruits ?? 0) < 1) throw new Error("力の実を持っていないよ。ショップで買ってね");
+    const card = s.cards.find((c) => c.id === args.cardId);
+    if (!card) throw new Error("カードが見つかりません");
+    const total = (card.atkBoost ?? 0) + (card.defBoost ?? 0) + (card.spdBoost ?? 0);
+    if (total >= 10) throw new Error(`「${card.name}」はステータス強化が合計+10で上限だよ`);
+    card.atkBoost = (card.atkBoost ?? 0) + 1;
+    s.powerFruits = (s.powerFruits ?? 0) - 1; save();
+    return { ok: true as const, powerFruits: s.powerFruits, cardName: card.name, atkBoost: card.atkBoost, totalBoost: total + 1 };
+  },
+
+  async buyResetFruit() {
+    const s = db();
+    if (s.coins < 100) throw new Error(`CPが足りないよ。リセットの実は100CP（今 ${s.coins.toLocaleString()}CP）`);
+    s.coins -= 100; s.resetFruits = (s.resetFruits ?? 0) + 1; save();
+    return { ok: true as const, coins: s.coins, resetFruits: s.resetFruits };
+  },
+  async applyResetFruit(args) {
+    const s = db();
+    if ((s.resetFruits ?? 0) < 1) throw new Error("リセットの実を持っていないよ。ショップで買ってね");
+    const card = s.cards.find((c) => c.id === args.cardId);
+    if (!card) throw new Error("カードが見つかりません");
+    const total = (card.atkBoost ?? 0) + (card.defBoost ?? 0) + (card.spdBoost ?? 0);
+    if (total < 1) throw new Error(`「${card.name}」はまだ強化されていないよ`);
+    card.atkBoost = 0; card.defBoost = 0; card.spdBoost = 0;
+    s.resetFruits = (s.resetFruits ?? 0) - 1; save();
+    return { ok: true as const, resetFruits: s.resetFruits, cardName: card.name };
   },
 
   async listQuests() {
@@ -697,7 +756,10 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     }
     if (dirty) save();
     return {
-      cards: [...db().cards].sort((a, b) => b.id - a.id).map(withBoxArt),
+      cards: [...db().cards].sort((a, b) => b.id - a.id).map((c) => {
+        const w = withBoxArt(c);
+        return { ...w, premium: !!c.premium, atk: c.atk + (c.atkBoost ?? 0), def: (c.def ?? 0) + (c.defBoost ?? 0), spd: c.spd + (c.spdBoost ?? 0), atkBoost: c.atkBoost ?? 0, defBoost: c.defBoost ?? 0, spdBoost: c.spdBoost ?? 0 };
+      }),
     };
   },
 

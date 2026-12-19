@@ -139,6 +139,9 @@ function personalDdl(p: string): string[] {
       appearance TEXT NOT NULL, scene TEXT, art_blob_key TEXT,
       serial_no INTEGER, cert_code TEXT,
       premium INTEGER NOT NULL DEFAULT 0,
+      atk_boost INTEGER NOT NULL DEFAULT 0,
+      def_boost INTEGER NOT NULL DEFAULT 0,
+      spd_boost INTEGER NOT NULL DEFAULT 0,
       ai_designed INTEGER NOT NULL DEFAULT 0,
       wins INTEGER NOT NULL DEFAULT 0, losses INTEGER NOT NULL DEFAULT 0,
       created_at INTEGER NOT NULL)`,
@@ -154,6 +157,8 @@ function personalDdl(p: string): string[] {
       player_name TEXT, avatar_id TEXT,
       summon_energy INTEGER NOT NULL DEFAULT 50, summon_energy_at INTEGER,
       premium_seals INTEGER NOT NULL DEFAULT 0,
+      power_fruits INTEGER NOT NULL DEFAULT 0,
+      reset_fruits INTEGER NOT NULL DEFAULT 0,
       player_exp INTEGER NOT NULL DEFAULT 0, title_id TEXT)`,
     `CREATE UNIQUE INDEX IF NOT EXISTS "${p}profile_user_id_unique" ON "${p}profile" (user_id)`,
     `CREATE TABLE IF NOT EXISTS "${p}blank_cards" (
@@ -304,6 +309,11 @@ async function ensureSchema(env: Env, prefix: string): Promise<void> {
         for (const sql of [
           `ALTER TABLE "${prefix}profile" ADD COLUMN player_exp INTEGER NOT NULL DEFAULT 0`,
           `ALTER TABLE "${prefix}profile" ADD COLUMN title_id TEXT`,
+          `ALTER TABLE "${prefix}profile" ADD COLUMN power_fruits INTEGER NOT NULL DEFAULT 0`,
+          `ALTER TABLE "${prefix}profile" ADD COLUMN reset_fruits INTEGER NOT NULL DEFAULT 0`,
+          `ALTER TABLE "${prefix}cards" ADD COLUMN atk_boost INTEGER NOT NULL DEFAULT 0`,
+          `ALTER TABLE "${prefix}cards" ADD COLUMN def_boost INTEGER NOT NULL DEFAULT 0`,
+          `ALTER TABLE "${prefix}cards" ADD COLUMN spd_boost INTEGER NOT NULL DEFAULT 0`,
         ]) await env.DB.prepare(sql).run().catch(() => undefined);
       })(),
     );

@@ -38,6 +38,11 @@ export const cards = sqliteTable("cards", {
   // the seal has been stuck on — the card wears the gold
   // rainbow premium frame everywhere it appears.
   premium: integer("premium").notNull().default(0),
+  // ステータス強化 (力の実等): こうげき/ぼうぎょ/すばやさ
+  // 合計+10まで。atk/def/spd本体は基礎値のまま。
+  atkBoost: integer("atk_boost").notNull().default(0),
+  defBoost: integer("def_boost").notNull().default(0),
+  spdBoost: integer("spd_boost").notNull().default(0),
   // 1 when this original card's design came from the AI
   // name-reading design (Muse inference / Workers AI),
   // 0 for fixed characters and the deterministic fallback.
@@ -81,6 +86,10 @@ export const profile = sqliteTable("profile", {
   // プレミアムスリーブ inventory bought in the ショップ
   // (5000CP each); applying one premium-izes a card.
   premiumSeals: integer("premium_seals").notNull().default(0),
+  // 力の実 (ショップ1500CP): 使うとカードのこうげき+1。
+  powerFruits: integer("power_fruits").notNull().default(0),
+  // リセットの実 (ショップ100CP): 強化分を全部元に戻す。
+  resetFruits: integer("reset_fruits").notNull().default(0),
   // プレイヤーレベル (nda-player-level-v1): 累計経験値と
   // 選択中の称号ID。レベルは経験値から算出 (1〜100)。
   playerExp: integer("player_exp").notNull().default(0),

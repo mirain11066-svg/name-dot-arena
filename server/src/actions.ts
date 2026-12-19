@@ -133,6 +133,9 @@ const fighterSchema = z.object({
   artNeedsDot: z.boolean().optional(),
   // プレミアム化済み (プレミアムスリーブ): gold rainbow frame.
   premium: z.boolean().optional(),
+  atkBoost: z.number().optional(),
+  defBoost: z.number().optional(),
+  spdBoost: z.number().optional(),
   // 正規カード台帳のID (normalized name) and canonical art
   // hash, carried by QR exchange codes so the importer can
   // resolve the shared canonical card / illustration.
@@ -142,6 +145,9 @@ const fighterSchema = z.object({
 
 const cardSchema = fighterSchema.extend({
   premium: z.boolean(),
+  atkBoost: z.number(),
+  defBoost: z.number(),
+  spdBoost: z.number(),
   id: z.number(),
   serial: z.number(),
   certCode: z.string(),
@@ -1870,15 +1876,18 @@ function rowStrengthRarity(row: CardRow): StrengthRarity {
   return strengthRarity({
     species: fixed.appearance.species,
     hp: isFixed ? fixed.hp : remapStoredHp(row.hp, row.rarity),
-    atk: row.atk,
+    atk: row.atk + (row.atkBoost ?? 0),
+    atkBoost: row.atkBoost ?? 0,
+    defBoost: row.defBoost ?? 0,
+    spdBoost: row.spdBoost ?? 0,
     def: defenseForCard({
       name: row.name,
       hp: isFixed ? fixed.hp : remapStoredHp(row.hp, row.rarity),
       atk: row.atk, spd: row.spd, classId: row.classId,
       elementId,
       subElementId: isFixed ? fixed.subElementId : row.subElementId,
-    }),
-    spd: row.spd,
+    }) + (row.defBoost ?? 0),
+    spd: row.spd + (row.spdBoost ?? 0),
     skill1Power: row.skill1Power,
     skill2Power: row.skill2Power,
     abilityName: isFixed ? fixed.abilityName : row.abilityName,
@@ -1916,15 +1925,18 @@ async function toCard(ctx: Ctx, row: CardRow) {
     // carry old-scale HP, so fixed cards show their current
     // definition HP and the rest are remapped into band.
     hp: isFixed ? fixed.hp : remapStoredHp(row.hp, row.rarity),
-    atk: row.atk,
+    atk: row.atk + (row.atkBoost ?? 0),
+    atkBoost: row.atkBoost ?? 0,
+    defBoost: row.defBoost ?? 0,
+    spdBoost: row.spdBoost ?? 0,
     def: defenseForCard({
       name: row.name,
       hp: isFixed ? fixed.hp : remapStoredHp(row.hp, row.rarity),
       atk: row.atk, spd: row.spd, classId: row.classId,
       elementId: elOf(row.elementId),
       subElementId: isFixed ? fixed.subElementId : row.subElementId,
-    }),
-    spd: row.spd,
+    }) + (row.defBoost ?? 0),
+    spd: row.spd + (row.spdBoost ?? 0),
     skill1Name: sushi && !isFixed ? sushi.skill : row.skill1Name,
     skill1Power: row.skill1Power,
     // Every card shows ability/skill descriptions in its
@@ -3281,6 +3293,9 @@ export const GACHA_TICKET_DAILY = 100;
 // 旧あいことば互換のため残す（チケット100枚付与に使う）。
 export const SUMMON_ENERGY_MAX = GACHA_TICKET_DAILY;
 const PREMIUM_SEAL_PRICE = 5000;
+const POWER_FRUIT_PRICE = 1500;
+const RESET_FRUIT_PRICE = 100;
+const STAT_BOOST_CAP = 10; // こうげき+ぼうぎょ+すばやさ合計
 export const SUMMON_ENERGY_COST = 1;
 const DAY_MS = 24 * 60 * 60 * 1000;
 // JST 0時（UTC 15時）のms。ms % DAY_MS == 15h。
@@ -3359,6 +3374,10 @@ function profileView(row: ProfileRow, cardCount: number, likeTicketInbox = 0) {
     summonEnergyNextAt: settleEnergy(row).nextAt,
     premiumSeals: row.premiumSeals,
     premiumSealPrice: PREMIUM_SEAL_PRICE,
+    powerFruits: row.powerFruits ?? 0,
+    powerFruitPrice: POWER_FRUIT_PRICE,
+    resetFruits: row.resetFruits ?? 0,
+    resetFruitPrice: RESET_FRUIT_PRICE,
     playerLevel: levelProgress(row.playerExp ?? 0).level,
     playerExp: levelProgress(row.playerExp ?? 0).exp,
     expInLevel: levelProgress(row.playerExp ?? 0).expInLevel,
@@ -3390,6 +3409,10 @@ const profileResponse = z.object({
   summonEnergyNextAt: z.number().nullable(),
   premiumSeals: z.number(),
   premiumSealPrice: z.number(),
+  powerFruits: z.number(),
+  powerFruitPrice: z.number(),
+  resetFruits: z.number(),
+  resetFruitPrice: z.number(),
   playerLevel: z.number(),
   playerExp: z.number(),
   expInLevel: z.number(),
@@ -5925,6 +5948,82 @@ export const Actions = {
     },
   }),
 
+  buyPowerFruit: defineAction({
+    description: "Buys one 力の実 in the ショップ for 1500 CP.",
+    request: z.object({}),
+    response: z.object({ ok: z.literal(true), coins: z.number(), powerFruits: z.number() }),
+    async handler(ctx): Promise<{ ok: true; coins: number; powerFruits: number }> {
+      const prof = await ensureProfile(ctx);
+      if (prof.coins < POWER_FRUIT_PRICE) {
+        throw new Error(`CPが足りないよ。力の実は${POWER_FRUIT_PRICE.toLocaleString()}CP（今 ${prof.coins.toLocaleString()}CP）`);
+      }
+      const db = ctx.db<typeof schema>();
+      await db.update(schema.profile).set({
+        coins: sql`${schema.profile.coins} - ${POWER_FRUIT_PRICE}`,
+        powerFruits: sql`${schema.profile.powerFruits} + 1`,
+      }).where(eq(schema.profile.id, prof.id));
+      ctx.invalidateQueries();
+      return { ok: true, coins: prof.coins - POWER_FRUIT_PRICE, powerFruits: (prof.powerFruits ?? 0) + 1 };
+    },
+  }),
+
+  applyPowerFruit: defineAction({
+    description: "Uses one 力の実 on a card: こうげき+1 permanently. Stat boosts cap at +10 total across こうげき/ぼうぎょ/すばやさ.",
+    request: z.object({ cardId: z.number().int().positive() }),
+    response: z.object({ ok: z.literal(true), powerFruits: z.number(), cardName: z.string(), atkBoost: z.number(), totalBoost: z.number() }),
+    async handler(ctx, args) {
+      const prof = await ensureProfile(ctx);
+      if ((prof.powerFruits ?? 0) < 1) throw new Error("力の実を持っていないよ。ショップで買ってね");
+      const db = ctx.db<typeof schema>();
+      const rows = await db.select().from(schema.cards).where(eq(schema.cards.id, args.cardId)).limit(1);
+      const row = rows[0];
+      if (!row) throw new Error("カードが見つかりません");
+      const total = (row.atkBoost ?? 0) + (row.defBoost ?? 0) + (row.spdBoost ?? 0);
+      if (total >= STAT_BOOST_CAP) throw new Error(`「${row.name}」はステータス強化が合計+${STAT_BOOST_CAP}で上限だよ`);
+      await db.update(schema.cards).set({ atkBoost: sql`${schema.cards.atkBoost} + 1` }).where(eq(schema.cards.id, row.id));
+      await db.update(schema.profile).set({ powerFruits: sql`${schema.profile.powerFruits} - 1` }).where(eq(schema.profile.id, prof.id));
+      ctx.invalidateQueries();
+      return { ok: true as const, powerFruits: (prof.powerFruits ?? 0) - 1, cardName: row.name, atkBoost: (row.atkBoost ?? 0) + 1, totalBoost: total + 1 };
+    },
+  }),
+
+  buyResetFruit: defineAction({
+    description: "Buys one リセットの実 in the ショップ for 100 CP.",
+    request: z.object({}),
+    response: z.object({ ok: z.literal(true), coins: z.number(), resetFruits: z.number() }),
+    async handler(ctx): Promise<{ ok: true; coins: number; resetFruits: number }> {
+      const prof = await ensureProfile(ctx);
+      if (prof.coins < RESET_FRUIT_PRICE) throw new Error(`CPが足りないよ。リセットの実は${RESET_FRUIT_PRICE}CP（今 ${prof.coins.toLocaleString()}CP）`);
+      const db = ctx.db<typeof schema>();
+      await db.update(schema.profile).set({
+        coins: sql`${schema.profile.coins} - ${RESET_FRUIT_PRICE}`,
+        resetFruits: sql`${schema.profile.resetFruits} + 1`,
+      }).where(eq(schema.profile.id, prof.id));
+      ctx.invalidateQueries();
+      return { ok: true, coins: prof.coins - RESET_FRUIT_PRICE, resetFruits: (prof.resetFruits ?? 0) + 1 };
+    },
+  }),
+
+  applyResetFruit: defineAction({
+    description: "Uses one リセットの実: all stat boosts on the card return to zero and the boost display disappears.",
+    request: z.object({ cardId: z.number().int().positive() }),
+    response: z.object({ ok: z.literal(true), resetFruits: z.number(), cardName: z.string() }),
+    async handler(ctx, args) {
+      const prof = await ensureProfile(ctx);
+      if ((prof.resetFruits ?? 0) < 1) throw new Error("リセットの実を持っていないよ。ショップで買ってね");
+      const db = ctx.db<typeof schema>();
+      const rows = await db.select().from(schema.cards).where(eq(schema.cards.id, args.cardId)).limit(1);
+      const row = rows[0];
+      if (!row) throw new Error("カードが見つかりません");
+      const total = (row.atkBoost ?? 0) + (row.defBoost ?? 0) + (row.spdBoost ?? 0);
+      if (total < 1) throw new Error(`「${row.name}」はまだ強化されていないよ`);
+      await db.update(schema.cards).set({ atkBoost: 0, defBoost: 0, spdBoost: 0 }).where(eq(schema.cards.id, row.id));
+      await db.update(schema.profile).set({ resetFruits: sql`${schema.profile.resetFruits} - 1` }).where(eq(schema.profile.id, prof.id));
+      ctx.invalidateQueries();
+      return { ok: true as const, resetFruits: (prof.resetFruits ?? 0) - 1, cardName: row.name };
+    },
+  }),
+
   resetAllData: defineAction({
     description:
       "Debug full reset (nda-debug-full-reset-v1): deletes all of this player's data except score-attack ranking scores, including profile name/avatar/ID, cards, decks, claims, CP, tickets, friends, gifts, challenges and online identity, returning to first-launch name entry.",
@@ -6019,6 +6118,8 @@ export const Actions = {
             summonEnergy: GACHA_TICKET_DAILY,
             summonEnergyAt: jstDayStart(),
             premiumSeals: 0,
+            powerFruits: 0,
+            resetFruits: 0,
           });
           break;
         } catch {

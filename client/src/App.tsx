@@ -134,6 +134,8 @@ import iconKey from "./assets/icon-key.webp";
 import iconCrown from "./assets/icon-crown.webp";
 import gachaTicketArt from "./assets/ui-gacha-ticket.webp";
 import premiumSleeveArt from "./assets/ui-premium-sleeve.webp";
+import chikaraNoMiArt from "./assets/chikara-no-mi-art.webp"; // nda-power-fruit-v1
+import resetNoMiArt from "./assets/reset-no-mi-art.webp"; // nda-reset-fruit-v1
 import cardCountBadgeArt from "./assets/ui-card-count-badge.webp";
 import cpCoinArt from "./assets/ui-cp-coin.webp";
 import uiIconFrame from "./assets/ui-icon-frame.webp";
@@ -5442,6 +5444,12 @@ function ShopView({ cards }: { cards: Card[] }) {
   const [celebrateCard, setCelebrateCard] = useState<Card | null>(null);
   const coins = profile.data?.coins ?? 0;
   const seals = profile.data?.premiumSeals ?? 0;
+  const fruits = profile.data?.powerFruits ?? 0;
+  const fruitPrice = profile.data?.powerFruitPrice ?? 1500;
+  const [confirmFruitCard, setConfirmFruitCard] = useState<Card | null>(null);
+  const resetFruits = profile.data?.resetFruits ?? 0;
+  const resetFruitPrice = profile.data?.resetFruitPrice ?? 100;
+  const [confirmResetCard, setConfirmResetCard] = useState<Card | null>(null);
   const price = profile.data?.premiumSealPrice ?? 5000;
   const buy = useMutation({
     mutationFn: async () => await api.buyPremiumSeal({}),
@@ -5472,6 +5480,35 @@ function ShopView({ cards }: { cards: Card[] }) {
       setError(e instanceof Error ? e.message : "プレミアム化に失敗しました");
     },
   });
+  const buyFruit = useMutation({
+    mutationFn: async () => await api.buyPowerFruit({}),
+    onSuccess: (data) => {
+      setError(null);
+      setMsg(`力の実を買った！（所持 ${data.powerFruits}個）下のカードを選んで使ってね`);
+      void queryClient.invalidateQueries();
+    },
+    onError: (e) => { setMsg(null); setError(e instanceof Error ? e.message : "購入に失敗しました"); },
+  });
+  const applyFruit = useMutation({
+    mutationFn: async (cardId: number) => await api.applyPowerFruit({ cardId }),
+    onSuccess: (data) => {
+      setError(null); setConfirmFruitCard(null);
+      playAcquisitionSe("sr");
+      setMsg(`「${data.cardName}」のこうげき+1！（力の実×${data.atkBoost}・強化合計+${data.totalBoost}/10・残り${data.powerFruits}個）`);
+      void queryClient.invalidateQueries();
+    },
+    onError: (e) => { setMsg(null); setError(e instanceof Error ? e.message : "力の実の使用に失敗しました"); },
+  });
+  const buyResetFruit = useMutation({
+    mutationFn: async () => await api.buyResetFruit({}),
+    onSuccess: (data) => { setError(null); setMsg(`リセットの実を買った！（所持 ${data.resetFruits}個）強化したカードを選んで使ってね`); void queryClient.invalidateQueries(); },
+    onError: (e) => { setMsg(null); setError(e instanceof Error ? e.message : "購入に失敗しました"); },
+  });
+  const applyResetFruit = useMutation({
+    mutationFn: async (cardId: number) => await api.applyResetFruit({ cardId }),
+    onSuccess: (data) => { setError(null); setConfirmResetCard(null); setMsg(`「${data.cardName}」の強化が元に戻った！（リセットの実残り${data.resetFruits}個）`); void queryClient.invalidateQueries(); },
+    onError: (e) => { setMsg(null); setError(e instanceof Error ? e.message : "リセットの実の使用に失敗しました"); },
+  });
   const targets = cards.filter(
     (c) => !c.premium && (search.trim() === "" || c.name.includes(search.trim())),
   );
@@ -5485,6 +5522,10 @@ function ShopView({ cards }: { cards: Card[] }) {
         所持CP <span className="text-[16px] font-black text-[#7a5200]">{coins.toLocaleString()} CP</span>
         <span className="mx-2 text-[#b98d2f]">|</span>
         プレミアムスリーブ <span className="text-[16px] font-black text-[#7a5200]">{seals}枚</span>
+        <span className="mx-2 text-[#b98d2f]">|</span>
+        力の実 <span className="text-[16px] font-black text-[#7a5200]">{fruits}個</span>
+        <span className="mx-2 text-[#b98d2f]">|</span>
+        リセットの実 <span className="text-[16px] font-black text-[#7a5200]">{resetFruits}個</span>
       </p>
       {msg && (
         <p className="font-dot mt-3 rounded-[10px] px-3 py-2 text-[13.5px] font-bold text-[#1e7d32]" role="status"
@@ -5534,6 +5575,92 @@ function ShopView({ cards }: { cards: Card[] }) {
           {buy.isPending ? "購入中…" : coins < price ? "CP不足" : "買う"}
         </button>
       </div>
+
+
+      <div
+        className="mt-4 flex items-center gap-3 rounded-[14px] p-3 sm:gap-4 sm:p-4"
+        style={{
+          background: "radial-gradient(rgba(185,141,47,0.14) 1.5px, transparent 1.7px) 0 0 / 12px 12px, linear-gradient(135deg,#fffdf2,#ffe3d6 55%,#ffd6d6)",
+          border: "2px solid #b98d2f",
+          boxShadow: "0 4px 0 #6e4f08, 0 10px 24px rgba(110,79,8,0.28), inset 0 1.5px 0 #fff",
+        }}
+      >
+        <span aria-hidden="true" className="relative block h-[92px] w-[66px] shrink-0 overflow-hidden rounded-[8px] sm:h-[104px] sm:w-[74px]"
+          style={{ border: "2px solid rgba(90,58,0,0.9)", boxShadow: "0 0 22px rgba(244,83,42,0.55), 0 6px 14px rgba(0,0,0,0.35)", transform: "rotate(5deg)" }}>
+          <img src={chikaraNoMiArt} alt="" className="absolute inset-0 h-full w-full object-cover" draggable={false} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="font-dot text-[17px] font-black leading-tight text-[#5a3d05]" style={{ textShadow: "0 1px 0 #fff" }}>力の実</p>
+          <p className="mt-1 text-[12.5px] font-bold leading-relaxed text-[#6b4d12]">
+            カードに使うとこうげき+1。ステータス強化はこうげき・ぼうぎょ・すばやさ合わせて+10まで。
+          </p>
+          <p className="font-dot mt-1 text-[15px] font-black text-[#7a5200]">{fruitPrice.toLocaleString()} CP</p>
+        </div>
+        <button
+          type="button"
+          disabled={buyFruit.isPending || coins < fruitPrice}
+          onClick={() => buyFruit.mutate()}
+          aria-label={`力の実を${fruitPrice.toLocaleString()}CPで買う`}
+          className="font-dot shrink-0 rounded-[10px] px-3 py-2.5 text-[15px] font-black disabled:opacity-45 sm:px-5"
+          style={{ background: "linear-gradient(180deg,#ffb26b,#f4532a 55%,#c22e0c)", color: "#fff", border: "1.5px solid #8a2a08", boxShadow: "0 3px 0 #8a2a08, 0 0 14px rgba(244,83,42,0.55)", textShadow: "0 1.5px 0 rgba(90,26,0,0.7)" }}
+        >
+          {buyFruit.isPending ? "購入中…" : coins < fruitPrice ? "CP不足" : "買う"}
+        </button>
+      </div>
+      <h3 className="font-dot mt-6 text-[16px] font-black text-[#5a3d05]" style={{ textShadow: "0 1.5px 0 #fff, 0 0 12px rgba(255,233,168,0.9)" }}>
+        力の実を使うカード{fruits > 0 ? `（あと${fruits}個使える）` : ""}
+      </h3>
+      {fruits === 0 && (
+        <p className="mt-1 text-[12.5px] font-bold text-[#6b4d12]">まず力の実を買ってね。買ったらここでカードを選んで使えるよ。</p>
+      )}
+      <div className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
+        {cards.filter((c) => c.classId !== "item" && (search.trim() === "" || c.name.includes(search.trim()))).slice(0, 60).map((card) => {
+          const total = (card.atkBoost ?? 0) + (card.defBoost ?? 0) + (card.spdBoost ?? 0);
+          return (
+            <button key={card.id} type="button" disabled={fruits === 0 || applyFruit.isPending || total >= 10}
+              onClick={() => setConfirmFruitCard(card)}
+              aria-label={`「${card.name}」に力の実を使う（強化合計+${total}/10）`}
+              className="block text-left disabled:opacity-60">
+              <CardTile fighter={card} />
+              <p className="font-dot mt-0.5 text-center text-[11px] font-black text-[#8c3a08]">強化 +{total}/10</p>
+            </button>
+          );
+        })}
+      </div>
+
+
+      <div className="mt-4 flex items-center gap-3 rounded-[14px] p-3 sm:gap-4 sm:p-4"
+        style={{ background: "linear-gradient(135deg,#fffdf2,#dff3ff 55%,#e6e0ff)", border: "2px solid #b98d2f", boxShadow: "0 4px 0 #6e4f08, inset 0 1.5px 0 #fff" }}>
+        <span aria-hidden="true" className="relative block h-[92px] w-[66px] shrink-0 overflow-hidden rounded-[8px] sm:h-[104px] sm:w-[74px]"
+          style={{ border: "2px solid rgba(90,58,0,0.9)", boxShadow: "0 0 22px rgba(56,189,248,0.55)", transform: "rotate(-5deg)" }}>
+          <img src={resetNoMiArt} alt="" className="absolute inset-0 h-full w-full object-cover" draggable={false} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="font-dot text-[17px] font-black leading-tight text-[#5a3d05]">リセットの実</p>
+          <p className="mt-1 text-[12.5px] font-bold leading-relaxed text-[#6b4d12]">カードに使うとステータス強化分が全部元に戻る。アイコンと数の表示もなくなる。</p>
+          <p className="font-dot mt-1 text-[15px] font-black text-[#7a5200]">{resetFruitPrice.toLocaleString()} CP</p>
+        </div>
+        <button type="button" disabled={buyResetFruit.isPending || coins < resetFruitPrice} onClick={() => buyResetFruit.mutate()}
+          aria-label={`リセットの実を${resetFruitPrice.toLocaleString()}CPで買う`}
+          className="font-dot shrink-0 rounded-[10px] px-3 py-2.5 text-[15px] font-black text-white disabled:opacity-45 sm:px-5"
+          style={{ background: "linear-gradient(180deg,#7dd3fc,#0284c7 55%,#075985)", border: "1.5px solid #0c4a6e", boxShadow: "0 3px 0 #0c4a6e" }}>
+          {buyResetFruit.isPending ? "購入中…" : coins < resetFruitPrice ? "CP不足" : "買う"}
+        </button>
+      </div>
+      <h3 className="font-dot mt-6 text-[16px] font-black text-[#5a3d05]">リセットの実を使うカード{resetFruits > 0 ? `（あと${resetFruits}個使える）` : ""}</h3>
+      <div className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
+        {cards.filter((c) => ((c.atkBoost ?? 0) + (c.defBoost ?? 0) + (c.spdBoost ?? 0)) > 0 && (search.trim() === "" || c.name.includes(search.trim()))).map((card) => (
+          <button key={card.id} type="button" disabled={resetFruits === 0 || applyResetFruit.isPending}
+            onClick={() => setConfirmResetCard(card)} aria-label={`「${card.name}」にリセットの実を使う`}
+            className="block text-left disabled:opacity-60">
+            <CardTile fighter={card} />
+            <p className="font-dot mt-0.5 text-center text-[11px] font-black text-[#075985]">強化 +{(card.atkBoost ?? 0) + (card.defBoost ?? 0) + (card.spdBoost ?? 0)}/10</p>
+          </button>
+        ))}
+      </div>
+      {cards.every((c) => ((c.atkBoost ?? 0) + (c.defBoost ?? 0) + (c.spdBoost ?? 0)) === 0) && (
+        <p className="mt-1 text-[12.5px] font-bold text-[#6b4d12]">まだ強化したカードがないよ。</p>
+      )}
 
       <h3 className="font-dot mt-6 text-[16px] font-black text-[#5a3d05]" style={{ textShadow: "0 1.5px 0 #fff, 0 0 12px rgba(255,233,168,0.9)" }}>
         スリーブに入れるカード{seals > 0 ? `（あと${seals}枚入れられる）` : ""}
@@ -5591,6 +5718,53 @@ function ShopView({ cards }: { cards: Card[] }) {
             ))}
           </div>
         </>
+      )}
+
+      {confirmFruitCard && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center px-4" style={{ background: "rgba(58,38,4,0.62)" }}
+          role="dialog" aria-modal="true" aria-label="力の実の確認" onClick={() => setConfirmFruitCard(null)}>
+          <div className="w-full max-w-[320px] rounded-[16px] p-4 text-center"
+            style={{ background: "linear-gradient(180deg,#fffdf2,#ffe3d6)", border: "2px solid #b98d2f", boxShadow: "0 5px 0 #6e4f08" }}
+            onClick={(e) => e.stopPropagation()}>
+            <img src={chikaraNoMiArt} alt="" className="mx-auto h-[150px] w-[108px] rounded-[10px] object-cover" draggable={false} />
+            <p className="font-dot mt-3 text-[15px] font-black text-[#5a3d05]">「{confirmFruitCard.name}」に力の実を使う？</p>
+            <p className="mt-1 text-[12px] font-bold text-[#6b4d12]">こうげき+1（強化合計+{(confirmFruitCard.atkBoost ?? 0) + (confirmFruitCard.defBoost ?? 0) + (confirmFruitCard.spdBoost ?? 0)}/10 → +{(confirmFruitCard.atkBoost ?? 0) + (confirmFruitCard.defBoost ?? 0) + (confirmFruitCard.spdBoost ?? 0) + 1}/10）</p>
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <button type="button" onClick={() => setConfirmFruitCard(null)}
+                className="font-dot rounded-[10px] py-2.5 text-[14px] font-black text-[#5a3d05]"
+                style={{ background: "linear-gradient(180deg,#fffdf2,#ffe9a8)", border: "1.5px solid #b98d2f", boxShadow: "0 3px 0 #6e4f08" }}>やめる</button>
+              <button type="button" disabled={applyFruit.isPending} onClick={() => applyFruit.mutate(confirmFruitCard.id)}
+                aria-label={`「${confirmFruitCard.name}」に力の実を使う`}
+                className="font-dot rounded-[10px] py-2.5 text-[14px] font-black text-white disabled:opacity-50"
+                style={{ background: "linear-gradient(180deg,#ffb26b,#f4532a 55%,#c22e0c)", border: "1.5px solid #8a2a08", boxShadow: "0 3px 0 #8a2a08" }}>
+                {applyFruit.isPending ? "使ってる…" : "使う！"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {confirmResetCard && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center px-4" style={{ background: "rgba(58,38,4,0.62)" }}
+          role="dialog" aria-modal="true" aria-label="リセットの実の確認" onClick={() => setConfirmResetCard(null)}>
+          <div className="w-full max-w-[320px] rounded-[16px] p-4 text-center"
+            style={{ background: "linear-gradient(180deg,#fffdf2,#dff3ff)", border: "2px solid #b98d2f", boxShadow: "0 5px 0 #6e4f08" }}
+            onClick={(e) => e.stopPropagation()}>
+            <img src={resetNoMiArt} alt="" className="mx-auto h-[150px] w-[108px] rounded-[10px] object-cover" draggable={false} />
+            <p className="font-dot mt-3 text-[15px] font-black text-[#5a3d05]">「{confirmResetCard.name}」にリセットの実を使う？</p>
+            <p className="mt-1 text-[12px] font-bold text-[#6b4d12]">強化分が全部元に戻り、アイコンと数の表示もなくなる。</p>
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <button type="button" onClick={() => setConfirmResetCard(null)} className="font-dot rounded-[10px] py-2.5 text-[14px] font-black text-[#5a3d05]"
+                style={{ background: "linear-gradient(180deg,#fffdf2,#ffe9a8)", border: "1.5px solid #b98d2f", boxShadow: "0 3px 0 #6e4f08" }}>やめる</button>
+              <button type="button" disabled={applyResetFruit.isPending} onClick={() => applyResetFruit.mutate(confirmResetCard.id)}
+                aria-label={`「${confirmResetCard.name}」にリセットの実を使う`}
+                className="font-dot rounded-[10px] py-2.5 text-[14px] font-black text-white disabled:opacity-50"
+                style={{ background: "linear-gradient(180deg,#7dd3fc,#0284c7 55%,#075985)", border: "1.5px solid #0c4a6e", boxShadow: "0 3px 0 #0c4a6e" }}>
+                {applyResetFruit.isPending ? "使ってる…" : "使う！"}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
       {confirmCard && (
         <div
