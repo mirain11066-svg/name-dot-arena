@@ -13878,3 +13878,25 @@ html[data-nda-fps="30"] .battle-arena .fighter-card-box[style*="hit-shake"] {
 @media (prefers-reduced-motion: reduce) {
   .nda-victory-dance { animation-duration: 0.8s !important; animation-iteration-count: infinite !important; }
 }
+
+/* nda-defeat-yokai-v1 (2026-12-20): 敗北画面、勝利と同じ要領。
+   背景なし・大きな敗北文字＋ルビ風はいぼく・少し暗めで傾く・紙吹雪なし。 */
+.nda-defeat-ruby {
+  font-size: clamp(22px, 7vw, 40px);
+  letter-spacing: 0.55em;
+  text-indent: 0.55em;
+  color: #9db4e8;
+  -webkit-text-stroke: 2px #0a1028;
+  text-shadow: 0 3px 0 #0a1028, 0 0 16px rgba(110,140,255,0.55);
+  transform: rotate(2deg);
+  animation: lose-title-kakun 0.38s steps(2, end) 2s both;
+}
+.nda-defeat-title {
+  background: linear-gradient(180deg, #e8eeff 0%, #aebadd 35%, #6d7fb8 65%, #3d4a7d 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 3px #05081a;
+  filter: drop-shadow(0 6px 0 #1c2752) drop-shadow(0 10px 0 rgba(0,0,0,0.55));
+  transform: skewX(4deg) rotate(1.5deg);
+}
