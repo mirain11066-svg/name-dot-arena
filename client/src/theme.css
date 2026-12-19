@@ -14390,3 +14390,7 @@ body:has(.nda-field-lose-slump) .battle-field-badges {
 
 /* nda-victory-oneline-v1: 勝利！！/敗北... は段にならず一行、！！はくっつける */
 .nda-victory-title,.nda-defeat-title{white-space:nowrap !important;max-width:100%}
+
+/* nda-result-fade-v1: リザルト→初期画面の暗転・明転 */
+@keyframes nda-result-fade-out{from{opacity:0}to{opacity:1}}
+@keyframes nda-result-fade-in{from{opacity:1}to{opacity:0}}
