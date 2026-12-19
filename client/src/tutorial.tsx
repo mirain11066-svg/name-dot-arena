@@ -698,6 +698,8 @@ export function TutorialOverlay({
   const readDoneRef = useRef(false);
   const [sectionSkip, setSectionSkip] = useState(false);
   const [tapSignal, setTapSignal] = useState(0);
+  const [hideBubble, setHideBubble] = useState(false);
+  const stepStartRef = useRef(Date.now());
   const targetClickedRef = useRef(false);
   const step = steps[Math.min(stepIdx, steps.length - 1)];
   const stepRef = useRef(step);
@@ -736,6 +738,7 @@ export function TutorialOverlay({
     targetClickedRef.current = false;
     setReadDone(false);
     setSectionSkip(false);
+    stepStartRef.current = Date.now();
   }, [kind, stepIdx]);
 
   // 対象の位置を追跡し、画面状態で自動で次へ進む
@@ -744,6 +747,18 @@ export function TutorialOverlay({
     const tick = () => {
       if (!alive) return;
       const s = stepRef.current;
+      // nda-tutorial-hide-bubble-v1: ガチャ演出中（チケット
+      // 投入・ダイヤル・生成中・カード登場）は吹き出しを
+      // 出さない。うるさいから。演出が終わってから出す。
+      const演出中 =
+        exists([".nda-feed", ".gacha-wait"]) ||
+        /-(dial|wait)$/.test(s.id) ||
+        (/-reveal$/.test(s.id) && Date.now() - stepStartRef.current < 1600);
+      setHideBubble(演出中);
+      if (/-(dial|wait)$/.test(s.id) && !readDoneRef.current) {
+        readDoneRef.current = true;
+        setReadDone(true);
+      }
       // nda-tutorial-noskip-v1: ガチャをキャンセル・失敗で
       // 名前入力へ戻ったら、その段の最初へ戻す。スキップ
       // 不可でも詰まって進めなくならないように。
@@ -961,6 +976,7 @@ export function TutorialOverlay({
       <div
         ref={guideRef}
         className={`nda-guide-panel${panelAtTop ? " nda-guide-panel--top" : ""}`}
+        style={hideBubble ? { visibility: "hidden" } : undefined}
       >
         <div className="nda-guide-head">
           <p className="font-dot nda-guide-step">
