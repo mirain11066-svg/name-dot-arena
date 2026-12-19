@@ -523,6 +523,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     }
     const title = PLAYER_TITLES.find((t) => t.id === String(args.titleId));
     if (title?.id === "lucky" && !db().claimedQuests.includes("chest-title-lucky")) throw new Error("その称号はまだ解放されていないよ");
+    if (title?.id === "sandbag" && !db().claimedQuests.includes("title-sandbag")) throw new Error("その称号はまだ解放されていないよ");
     if (!title) throw new Error("その称号はないよ");
     if (levelFromExp(s.playerExp ?? 0) < title.level) {
       throw new Error(`Lv${title.level}で解放される称号だよ`);
@@ -983,6 +984,14 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     const stamp = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     s.claimedQuests.push(`${missionCountPrefix("battlesToday")}${stamp}`);
     if (args.won) s.claimedQuests.push(`${missionCountPrefix("winsToday")}${stamp}`);
+    else {
+      // nda-sandbag-title-v1: 10回敗北で称号「サンドバック」
+      s.claimedQuests.push(`title-sandbag-loss:${stamp}`);
+      const losses = s.claimedQuests.filter((k) => k.startsWith("title-sandbag-loss:")).length;
+      if (losses >= 10 && !s.claimedQuests.includes("title-sandbag")) {
+        s.claimedQuests.push("title-sandbag"); s.titleId = "sandbag";
+      }
+    }
     let rank = null;
     if (args.mode === "league") {
       const rateBefore = s.rankRate;

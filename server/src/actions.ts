@@ -4438,6 +4438,10 @@ export const Actions = {
         const rows = await db.select().from(schema.questClaims).where(eq(schema.questClaims.questKey, "chest-title-lucky")).limit(1);
         if (!rows[0]) throw new Error("その称号はまだ解放されていないよ");
       }
+      if (title.id === "sandbag") {
+        const rows = await db.select().from(schema.questClaims).where(eq(schema.questClaims.questKey, "title-sandbag")).limit(1);
+        if (!rows[0]) throw new Error("その称号はまだ解放されていないよ");
+      }
       if (levelFromExp(prof.playerExp ?? 0) < title.level) {
         throw new Error(`Lv${title.level}で解放される称号だよ`);
       }
@@ -5738,6 +5742,15 @@ export const Actions = {
       await db.insert(schema.questClaims).values({ questKey: `${missionCountPrefix("battlesToday")}${stamp}` }).onConflictDoNothing();
       if (args.won) {
         await db.insert(schema.questClaims).values({ questKey: `${missionCountPrefix("winsToday")}${stamp}` }).onConflictDoNothing();
+      } else {
+        // nda-sandbag-title-v1: 10回敗北で称号「サンドバック」
+        await db.insert(schema.questClaims).values({ questKey: `title-sandbag-loss:${stamp}` }).onConflictDoNothing();
+        const claimed = await claimedQuestKeys(ctx);
+        const losses = [...claimed].filter((k) => k.startsWith("title-sandbag-loss:")).length;
+        if (losses >= 10 && !claimed.has("title-sandbag")) {
+          await db.insert(schema.questClaims).values({ questKey: "title-sandbag" }).onConflictDoNothing();
+          await db.update(schema.profile).set({ titleId: "sandbag" }).where(eq(schema.profile.id, prof.id));
+        }
       }
       const chest = args.won ? await rollVictoryChest(ctx) : null;
       const chestBg = chest?.rewardKind === "mycolle" ? { bgId: chest.rewardValue, bgName: chest.rewardLabel } : null;
