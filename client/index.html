@@ -140,6 +140,11 @@
           return !document.querySelector(".rivals-nav") &&
             !document.querySelector(".title-screen");
         }
+        // nda-tutorial-start-noload-v1: チュートリアル案内・進行中は
+        // 自動リロードしない（「ガチャからはじめる」で読み込み失敗）。
+        function inTutorial() {
+          return !!document.querySelector(".nda-guide-welcome, .nda-guide-root");
+        }
         function reloadTo(build) {
           try {
             var key = "nda-cache-guard-v6";
@@ -161,6 +166,7 @@
               if (!v || !v.build || v.build === myBuild) {
                 pendingBuild = ""; pendingSince = 0; return;
               }
+              if (inTutorial()) return;
               if (inBattle() && Date.now() - started > 10000) return;
               if (Date.now() - started < 10000) { reloadTo(v.build); return; }
               if (pendingBuild !== v.build) {

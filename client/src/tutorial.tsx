@@ -5,7 +5,7 @@
 // 確定枠、残りはレンタル。バトル内でアイテムも使う。
 // 実際の画面にガイドを重ね、光る対象だけ操作できる。
 
-import { useEffect, useRef, useState } from "react";
+import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import guideSprite from "./assets/slime-sprite.webp";
 import { playTypeBlip } from "./audio";
 import { generateFromName } from "../../server/src/generate";
@@ -96,6 +96,17 @@ function unionRect(els: HTMLElement[]): Rect | null {
     right: Math.min(window.innerWidth - 2, right + pad),
     bottom: Math.min(window.innerHeight - 2, bottom + pad),
   };
+}
+
+function sameRect(a: Rect | null, b: Rect | null): boolean {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  return (
+    Math.abs(a.left - b.left) < 1 &&
+    Math.abs(a.top - b.top) < 1 &&
+    Math.abs(a.right - b.right) < 1 &&
+    Math.abs(a.bottom - b.bottom) < 1
+  );
 }
 
 // ---- Steps ------------------------------------------------
@@ -672,7 +683,7 @@ export function TutorialWelcome({
   );
 }
 
-export function TutorialOverlay({
+function TutorialOverlayInner({
   kind,
   onClose,
   onStart,
@@ -754,7 +765,9 @@ export function TutorialOverlay({
         exists([".nda-feed", ".gacha-wait"]) ||
         /-(dial|wait)$/.test(s.id) ||
         (/-reveal$/.test(s.id) && Date.now() - stepStartRef.current < 1600);
-      setHideBubble(演出中);
+      // nda-tutorial-start-noload-v1: 値が同じtickでは再描画
+      // しない（スマホでガイドが重くなって落ちるのを防ぐ）。
+      setHideBubble((prev) => (prev === 演出中 ? prev : 演出中));
       if (/-(dial|wait)$/.test(s.id) && !readDoneRef.current) {
         readDoneRef.current = true;
         setReadDone(true);
@@ -781,7 +794,8 @@ export function TutorialOverlay({
       }
       // nda-tutorial-item-guide-v1: 目的地の枠は読んでいる
       // 間も見せる。失敗で戻る判定も読み待ちより先に行う。
-      setExtraRect(s.extraRing ? unionRect(s.extraRing()) : null);
+      const nextExtra = s.extraRing ? unionRect(s.extraRing()) : null;
+      setExtraRect((prev) => (sameRect(prev, nextExtra) ? prev : nextExtra));
       if (s.backWhen?.() && s.backTo) {
         const backIdx = steps.findIndex((x) => x.id === s.backTo);
         if (backIdx >= 0 && backIdx !== stepIdx) {
@@ -792,8 +806,8 @@ export function TutorialOverlay({
       // nda-tutorial-thorough-v1: 操作段は最後の一文まで
       // 読んでから対象が光る。読み飛ばし防止。
       if (s.gateRead && !readDoneRef.current) {
-        setRect(null);
-        setManualReady(false);
+        setRect((prev) => (prev === null ? prev : null));
+        setManualReady((prev) => (prev === false ? prev : false));
         return;
       }
       if (s.advanceOnClickSelector && targetClickedRef.current) {
@@ -805,8 +819,10 @@ export function TutorialOverlay({
         return;
       }
       const targets = s.ringTargets ? s.ringTargets() : s.targets();
-      setRect(unionRect(targets));
-      setManualReady(s.manual ? (s.manualReady ? s.manualReady() : true) : false);
+      const nextRect = unionRect(targets);
+      setRect((prev) => (sameRect(prev, nextRect) ? prev : nextRect));
+      const nextReady = s.manual ? (s.manualReady ? s.manualReady() : true) : false;
+      setManualReady((prev) => (prev === nextReady ? prev : nextReady));
     };
     tick();
     const id = window.setInterval(tick, 200);
@@ -1018,5 +1034,57 @@ export function TutorialOverlay({
         )}
       </div>
     </div>
+  );
+}
+
+// nda-tutorial-start-noload-v1: ガイド描画で例外が出ても、
+// アプリ全体の「読み込みに失敗したよ」画面に落とさない。
+// 1回だけ自動で作り直し、それでも駄目ならガイド内だけに
+// 再試行ボタンを出す（ガチャ画面自体はそのまま生きる）。
+class TutorialGuideBoundary extends Component<
+  { children: ReactNode },
+  { failed: boolean; retries: number }
+> {
+  state = { failed: false, retries: 0 };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch() {
+    if (this.state.retries < 1) {
+      window.setTimeout(() => {
+        this.setState((s) => ({ failed: false, retries: s.retries + 1 }));
+      }, 300);
+    }
+  }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    if (this.state.retries < 1) return null;
+    return (
+      <div className="nda-guide-root" role="dialog" aria-modal="true" aria-label="チュートリアル">
+        <div className="nda-guide-panel">
+          <div className="nda-guide-head">
+            <h2 className="font-dot nda-guide-title">チュートリアル</h2>
+          </div>
+          <button
+            type="button"
+            className="font-dot nda-guide-main-btn"
+            aria-label="チュートリアルをもう一度はじめる"
+            onClick={() => this.setState({ failed: false, retries: 0 })}
+          >
+            もう一度はじめる
+          </button>
+        </div>
+      </div>
+    );
+  }
+}
+
+export function TutorialOverlay(
+  props: Parameters<typeof TutorialOverlayInner>[0],
+) {
+  return (
+    <TutorialGuideBoundary>
+      <TutorialOverlayInner {...props} />
+    </TutorialGuideBoundary>
   );
 }

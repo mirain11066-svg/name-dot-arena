@@ -69,6 +69,12 @@ if (ndaBuild) {
   const inBattle = () =>
     !document.querySelector(".rivals-nav") &&
     !document.querySelector(".title-screen");
+  // nda-tutorial-start-noload-v1: チュートリアル案内・進行中は
+  // 自動更新リロードを割り込ませない。「ガチャからはじめる」を
+  // 押した直後に新版検知のリロードが走ると、読み込み失敗画面に
+  // なってチュートリアルが始まらなかった。終わってから更新する。
+  const inTutorial = () =>
+    !!document.querySelector(".nda-guide-welcome, .nda-guide-root");
   const scheduleReload = () => {
     window.clearTimeout(reloadTimer);
     reloadTimer = window.setTimeout(() => {
@@ -80,7 +86,7 @@ if (ndaBuild) {
       // the update forever: "毎回入ってない"). The banner has
       // warned for 90s by then; tap updates immediately.
       const forced = pendingSince > 0 && Date.now() - pendingSince > 90000;
-      if ((!forced && inBattle()) || (!forced && Date.now() < postponeUntil) || document.visibilityState !== "visible") {
+      if (inTutorial() || (!forced && inBattle()) || (!forced && Date.now() < postponeUntil) || document.visibilityState !== "visible") {
         scheduleReload();
         return;
       }
@@ -121,7 +127,7 @@ if (ndaBuild) {
     // nda-sp-battle-perf-v4: バトル中は更新チェック通信を止める
     // （タップのたびに5秒間隔でfetchしていた）。バトルを出たら
     // focus/intervalで拾う。
-    if (inBattle()) return;
+    if (inBattle() || inTutorial()) return;
     const now = Date.now();
     if (now - lastCheck < 15000) return;
     lastCheck = now;
@@ -211,7 +217,9 @@ class NdaErrorBoundary extends Component<{ children: ReactNode }, { failed: bool
       const backup: Record<string, string> = {};
       for (let i = localStorage.length - 1; i >= 0; i--) {
         const k = localStorage.key(i);
-        if (k && /tutorial|guide|onboard|popup|banner|notice/i.test(k)) {
+        // nda-tutorial-start-noload-v1: チュートリアル記録は消さない。
+        // 消すと案内が最初から出直して、同じ所で読み込み失敗を繰り返す。
+        if (k && /guide|onboard|popup|banner|notice/i.test(k) && !/tutorial/i.test(k)) {
           backup[k] = localStorage.getItem(k) ?? "";
           localStorage.removeItem(k);
         }
