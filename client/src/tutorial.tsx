@@ -457,7 +457,7 @@ const battleSteps: Step[] = [
     section: "ラウンド",
     title: "ラウンド開始！",
     text: () =>
-      "すばやい順にぶつかるよ。黄色い星の数字がダメージだ。",
+      "",
     targets: () => [],
     doneWhen: () =>
       exists([".skill-grid"]) ||
