@@ -6708,6 +6708,7 @@ function remapHpForBalance(card) {
   if (species === "stakataka") return { ...card, hp: 1060 };
   if (species === "blacephalon") return { ...card, hp: 900 };
   if (species === "megaferaligatr") return { ...card, hp: 1055 };
+  if (species === "suguri-blueberry") return { ...card, hp: 980 }; // nda-suguri-blueberry-v1 仮仕様HP
   // nda-cardsA-20261219 exact HP
   if (species === "kastrohxh") return { ...card, hp: 880 };
   if (species === "slshun") return { ...card, hp: 1080 };
