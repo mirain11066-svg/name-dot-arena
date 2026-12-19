@@ -3296,6 +3296,7 @@ const PREMIUM_SEAL_PRICE = 5000;
 const POWER_FRUIT_PRICE = 1500;
 const RESET_FRUIT_PRICE = 100;
 const DEF_FRUIT_PRICE = 1500;
+const SPD_FRUIT_PRICE = 1500;
 const STAT_BOOST_CAP = 10; // こうげき+ぼうぎょ+すばやさ合計
 export const SUMMON_ENERGY_COST = 1;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -3381,6 +3382,8 @@ function profileView(row: ProfileRow, cardCount: number, likeTicketInbox = 0) {
     resetFruitPrice: RESET_FRUIT_PRICE,
     defFruits: row.defFruits ?? 0,
     defFruitPrice: DEF_FRUIT_PRICE,
+    spdFruits: row.spdFruits ?? 0,
+    spdFruitPrice: SPD_FRUIT_PRICE,
     playerLevel: levelProgress(row.playerExp ?? 0).level,
     playerExp: levelProgress(row.playerExp ?? 0).exp,
     expInLevel: levelProgress(row.playerExp ?? 0).expInLevel,
@@ -3418,6 +3421,8 @@ const profileResponse = z.object({
   resetFruitPrice: z.number(),
   defFruits: z.number(),
   defFruitPrice: z.number(),
+  spdFruits: z.number(),
+  spdFruitPrice: z.number(),
   playerLevel: z.number(),
   playerExp: z.number(),
   expInLevel: z.number(),
@@ -6061,6 +6066,38 @@ export const Actions = {
     },
   }),
 
+  buySpdFruit: defineAction({
+    description: "Buys one スピードグレープ in the ショップ for 1500 CP.",
+    request: z.object({}),
+    response: z.object({ ok: z.literal(true), coins: z.number(), spdFruits: z.number() }),
+    async handler(ctx): Promise<{ ok: true; coins: number; spdFruits: number }> {
+      const prof = await ensureProfile(ctx);
+      if (prof.coins < SPD_FRUIT_PRICE) throw new Error(`CPが足りないよ。スピードグレープは${SPD_FRUIT_PRICE.toLocaleString()}CP（今 ${prof.coins.toLocaleString()}CP）`);
+      const db = ctx.db<typeof schema>();
+      await db.update(schema.profile).set({ coins: sql`${schema.profile.coins} - ${SPD_FRUIT_PRICE}`, spdFruits: sql`${schema.profile.spdFruits} + 1` }).where(eq(schema.profile.id, prof.id));
+      ctx.invalidateQueries();
+      return { ok: true, coins: prof.coins - SPD_FRUIT_PRICE, spdFruits: (prof.spdFruits ?? 0) + 1 };
+    },
+  }),
+  applySpdFruit: defineAction({
+    description: "Uses one スピードグレープ: すばやさ+1. Stat boosts cap at +10 total.",
+    request: z.object({ cardId: z.number().int().positive() }),
+    response: z.object({ ok: z.literal(true), spdFruits: z.number(), cardName: z.string(), spdBoost: z.number(), totalBoost: z.number() }),
+    async handler(ctx, args) {
+      const prof = await ensureProfile(ctx);
+      if ((prof.spdFruits ?? 0) < 1) throw new Error("スピードグレープを持っていないよ。ショップで買ってね");
+      const db = ctx.db<typeof schema>();
+      const rows = await db.select().from(schema.cards).where(eq(schema.cards.id, args.cardId)).limit(1);
+      const row = rows[0]; if (!row) throw new Error("カードが見つかりません");
+      const total = (row.atkBoost ?? 0) + (row.defBoost ?? 0) + (row.spdBoost ?? 0);
+      if (total >= STAT_BOOST_CAP) throw new Error(`「${row.name}」はステータス強化が合計+${STAT_BOOST_CAP}で上限だよ`);
+      await db.update(schema.cards).set({ spdBoost: sql`${schema.cards.spdBoost} + 1` }).where(eq(schema.cards.id, row.id));
+      await db.update(schema.profile).set({ spdFruits: sql`${schema.profile.spdFruits} - 1` }).where(eq(schema.profile.id, prof.id));
+      ctx.invalidateQueries();
+      return { ok: true as const, spdFruits: (prof.spdFruits ?? 0) - 1, cardName: row.name, spdBoost: (row.spdBoost ?? 0) + 1, totalBoost: total + 1 };
+    },
+  }),
+
   resetAllData: defineAction({
     description:
       "Debug full reset (nda-debug-full-reset-v1): deletes all of this player's data except score-attack ranking scores, including profile name/avatar/ID, cards, decks, claims, CP, tickets, friends, gifts, challenges and online identity, returning to first-launch name entry.",
@@ -6158,6 +6195,7 @@ export const Actions = {
             powerFruits: 0,
             resetFruits: 0,
             defFruits: 0,
+            spdFruits: 0,
           });
           break;
         } catch {

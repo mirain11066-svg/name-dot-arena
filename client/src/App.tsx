@@ -137,6 +137,7 @@ import premiumSleeveArt from "./assets/ui-premium-sleeve.webp";
 import chikaraNoMiArt from "./assets/chikara-no-mi-art.webp"; // nda-power-fruit-v1
 import resetNoMiArt from "./assets/reset-no-mi-art.webp"; // nda-reset-fruit-v1
 import kachikochiMelonArt from "./assets/kachikochi-melon-art.webp"; // nda-def-fruit-v1
+import speedGrapeArt from "./assets/speed-grape-art.webp"; // nda-spd-fruit-v1
 import cardCountBadgeArt from "./assets/ui-card-count-badge.webp";
 import cpCoinArt from "./assets/ui-cp-coin.webp";
 import uiIconFrame from "./assets/ui-icon-frame.webp";
@@ -5454,6 +5455,9 @@ function ShopView({ cards }: { cards: Card[] }) {
   const defFruits = profile.data?.defFruits ?? 0;
   const defFruitPrice = profile.data?.defFruitPrice ?? 1500;
   const [confirmDefCard, setConfirmDefCard] = useState<Card | null>(null);
+  const spdFruits = profile.data?.spdFruits ?? 0;
+  const spdFruitPrice = profile.data?.spdFruitPrice ?? 1500;
+  const [confirmSpdCard, setConfirmSpdCard] = useState<Card | null>(null);
   const price = profile.data?.premiumSealPrice ?? 5000;
   const buy = useMutation({
     mutationFn: async () => await api.buyPremiumSeal({}),
@@ -5523,6 +5527,16 @@ function ShopView({ cards }: { cards: Card[] }) {
     onSuccess: (data) => { setError(null); setConfirmDefCard(null); playAcquisitionSe("sr"); setMsg(`「${data.cardName}」のぼうぎょ+1！（カチコチメロン×${data.defBoost}・強化合計+${data.totalBoost}/10・残り${data.defFruits}個）`); void queryClient.invalidateQueries(); },
     onError: (e) => { setMsg(null); setError(e instanceof Error ? e.message : "カチコチメロンの使用に失敗しました"); },
   });
+  const buySpdFruit = useMutation({
+    mutationFn: async () => await api.buySpdFruit({}),
+    onSuccess: (data) => { setError(null); setMsg(`スピードグレープを買った！（所持 ${data.spdFruits}個）下のカードを選んで使ってね`); void queryClient.invalidateQueries(); },
+    onError: (e) => { setMsg(null); setError(e instanceof Error ? e.message : "購入に失敗しました"); },
+  });
+  const applySpdFruit = useMutation({
+    mutationFn: async (cardId: number) => await api.applySpdFruit({ cardId }),
+    onSuccess: (data) => { setError(null); setConfirmSpdCard(null); playAcquisitionSe("sr"); setMsg(`「${data.cardName}」のすばやさ+1！（スピードグレープ×${data.spdBoost}・強化合計+${data.totalBoost}/10・残り${data.spdFruits}個）`); void queryClient.invalidateQueries(); },
+    onError: (e) => { setMsg(null); setError(e instanceof Error ? e.message : "スピードグレープの使用に失敗しました"); },
+  });
   const targets = cards.filter(
     (c) => !c.premium && (search.trim() === "" || c.name.includes(search.trim())),
   );
@@ -5542,6 +5556,8 @@ function ShopView({ cards }: { cards: Card[] }) {
         マッサラサラダ <span className="text-[16px] font-black text-[#7a5200]">{resetFruits}個</span>
         <span className="mx-2 text-[#b98d2f]">|</span>
         カチコチメロン <span className="text-[16px] font-black text-[#7a5200]">{defFruits}個</span>
+        <span className="mx-2 text-[#b98d2f]">|</span>
+        スピードグレープ <span className="text-[16px] font-black text-[#7a5200]">{spdFruits}個</span>
       </p>
       {msg && (
         <p className="font-dot mt-3 rounded-[10px] px-3 py-2 text-[13.5px] font-bold text-[#1e7d32]" role="status"
@@ -5713,6 +5729,41 @@ function ShopView({ cards }: { cards: Card[] }) {
         })}
       </div>
 
+
+      <div className="mt-4 flex items-center gap-3 rounded-[14px] p-3 sm:gap-4 sm:p-4"
+        style={{ background: "linear-gradient(135deg,#fffdf2,#f3e8ff 55%,#e9d5ff)", border: "2px solid #b98d2f", boxShadow: "0 4px 0 #6e4f08, inset 0 1.5px 0 #fff" }}>
+        <span aria-hidden="true" className="relative block h-[92px] w-[66px] shrink-0 overflow-hidden rounded-[8px] sm:h-[104px] sm:w-[74px]"
+          style={{ border: "2px solid rgba(90,58,0,0.9)", boxShadow: "0 0 22px rgba(168,85,247,0.55)", transform: "rotate(-5deg)" }}>
+          <img src={speedGrapeArt} alt="" className="absolute inset-0 h-full w-full object-cover" draggable={false} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="font-dot text-[17px] font-black leading-tight text-[#5a3d05]">スピードグレープ</p>
+          <p className="mt-1 text-[12.5px] font-bold leading-relaxed text-[#6b4d12]">カードに使うとすばやさ+1。ステータス強化はこうげき・ぼうぎょ・すばやさ合わせて+10まで。</p>
+          <p className="font-dot mt-1 text-[15px] font-black text-[#7a5200]">{spdFruitPrice.toLocaleString()} CP</p>
+        </div>
+        <button type="button" disabled={buySpdFruit.isPending || coins < spdFruitPrice} onClick={() => buySpdFruit.mutate()}
+          aria-label={`スピードグレープを${spdFruitPrice.toLocaleString()}CPで買う`}
+          className="font-dot shrink-0 rounded-[10px] px-3 py-2.5 text-[15px] font-black text-white disabled:opacity-45 sm:px-5"
+          style={{ background: "linear-gradient(180deg,#c084fc,#9333ea 55%,#6b21a8)", border: "1.5px solid #581c87", boxShadow: "0 3px 0 #581c87" }}>
+          {buySpdFruit.isPending ? "購入中…" : coins < spdFruitPrice ? "CP不足" : "買う"}
+        </button>
+      </div>
+      <h3 className="font-dot mt-6 text-[16px] font-black text-[#5a3d05]">スピードグレープを使うカード{spdFruits > 0 ? `（あと${spdFruits}個使える）` : ""}</h3>
+      {spdFruits === 0 && <p className="mt-1 text-[12.5px] font-bold text-[#6b4d12]">まずスピードグレープを買ってね。</p>}
+      <div className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
+        {cards.filter((c) => c.classId !== "item" && (search.trim() === "" || c.name.includes(search.trim()))).slice(0, 60).map((card) => {
+          const total = (card.atkBoost ?? 0) + (card.defBoost ?? 0) + (card.spdBoost ?? 0);
+          return (
+            <button key={card.id} type="button" disabled={spdFruits === 0 || applySpdFruit.isPending || total >= 10}
+              onClick={() => setConfirmSpdCard(card)} aria-label={`「${card.name}」にスピードグレープを使う（強化合計+${total}/10）`}
+              className="block text-left disabled:opacity-60">
+              <CardTile fighter={card} />
+              <p className="font-dot mt-0.5 text-center text-[11px] font-black text-[#6b21a8]">強化 +{total}/10</p>
+            </button>
+          );
+        })}
+      </div>
+
       <h3 className="font-dot mt-6 text-[16px] font-black text-[#5a3d05]" style={{ textShadow: "0 1.5px 0 #fff, 0 0 12px rgba(255,233,168,0.9)" }}>
         スリーブに入れるカード{seals > 0 ? `（あと${seals}枚入れられる）` : ""}
       </h3>
@@ -5835,6 +5886,29 @@ function ShopView({ cards }: { cards: Card[] }) {
                 className="font-dot rounded-[10px] py-2.5 text-[14px] font-black text-white disabled:opacity-50"
                 style={{ background: "linear-gradient(180deg,#4ade80,#16a34a 55%,#166534)", border: "1.5px solid #14532d", boxShadow: "0 3px 0 #14532d" }}>
                 {applyDefFruit.isPending ? "使ってる…" : "使う！"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {confirmSpdCard && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center px-4" style={{ background: "rgba(58,38,4,0.62)" }}
+          role="dialog" aria-modal="true" aria-label="スピードグレープの確認" onClick={() => setConfirmSpdCard(null)}>
+          <div className="w-full max-w-[320px] rounded-[16px] p-4 text-center"
+            style={{ background: "linear-gradient(180deg,#fffdf2,#f3e8ff)", border: "2px solid #b98d2f", boxShadow: "0 5px 0 #6e4f08" }}
+            onClick={(e) => e.stopPropagation()}>
+            <img src={speedGrapeArt} alt="" className="mx-auto h-[150px] w-[108px] rounded-[10px] object-cover" draggable={false} />
+            <p className="font-dot mt-3 text-[15px] font-black text-[#5a3d05]">「{confirmSpdCard.name}」にスピードグレープを使う？</p>
+            <p className="mt-1 text-[12px] font-bold text-[#6b4d12]">すばやさ+1（強化合計+{(confirmSpdCard.atkBoost ?? 0) + (confirmSpdCard.defBoost ?? 0) + (confirmSpdCard.spdBoost ?? 0)}/10 → +{(confirmSpdCard.atkBoost ?? 0) + (confirmSpdCard.defBoost ?? 0) + (confirmSpdCard.spdBoost ?? 0) + 1}/10）</p>
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <button type="button" onClick={() => setConfirmSpdCard(null)} className="font-dot rounded-[10px] py-2.5 text-[14px] font-black text-[#5a3d05]"
+                style={{ background: "linear-gradient(180deg,#fffdf2,#ffe9a8)", border: "1.5px solid #b98d2f", boxShadow: "0 3px 0 #6e4f08" }}>やめる</button>
+              <button type="button" disabled={applySpdFruit.isPending} onClick={() => applySpdFruit.mutate(confirmSpdCard.id)}
+                aria-label={`「${confirmSpdCard.name}」にスピードグレープを使う`}
+                className="font-dot rounded-[10px] py-2.5 text-[14px] font-black text-white disabled:opacity-50"
+                style={{ background: "linear-gradient(180deg,#c084fc,#9333ea 55%,#6b21a8)", border: "1.5px solid #581c87", boxShadow: "0 3px 0 #581c87" }}>
+                {applySpdFruit.isPending ? "使ってる…" : "使う！"}
               </button>
             </div>
           </div>

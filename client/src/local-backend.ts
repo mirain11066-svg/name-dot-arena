@@ -103,6 +103,7 @@ interface Store {
   powerFruits?: number;
   resetFruits?: number;
   defFruits?: number;
+  spdFruits?: number;
   // プレイヤーレベル・称号 (nda-player-level-v1)
   playerExp?: number;
   titleId?: string | null;
@@ -429,6 +430,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
       powerFruits: s.powerFruits ?? 0, powerFruitPrice: 1500,
       resetFruits: s.resetFruits ?? 0, resetFruitPrice: 100,
       defFruits: s.defFruits ?? 0, defFruitPrice: 1500,
+      spdFruits: s.spdFruits ?? 0, spdFruitPrice: 1500,
       playerLevel: prog.level, playerExp: prog.exp,
       expInLevel: prog.expInLevel, expToNext: prog.expToNext,
       titleId: titleById(s.titleId).id, titleName: titleById(s.titleId).name,
@@ -531,6 +533,23 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     if (total >= 10) throw new Error(`「${card.name}」はステータス強化が合計+10で上限だよ`);
     card.defBoost = (card.defBoost ?? 0) + 1; s.defFruits = (s.defFruits ?? 0) - 1; save();
     return { ok: true as const, defFruits: s.defFruits, cardName: card.name, defBoost: card.defBoost, totalBoost: total + 1 };
+  },
+
+  async buySpdFruit() {
+    const s = db();
+    if (s.coins < 1500) throw new Error(`CPが足りないよ。スピードグレープは1,500CP（今 ${s.coins.toLocaleString()}CP）`);
+    s.coins -= 1500; s.spdFruits = (s.spdFruits ?? 0) + 1; save();
+    return { ok: true as const, coins: s.coins, spdFruits: s.spdFruits };
+  },
+  async applySpdFruit(args) {
+    const s = db();
+    if ((s.spdFruits ?? 0) < 1) throw new Error("スピードグレープを持っていないよ。ショップで買ってね");
+    const card = s.cards.find((c) => c.id === args.cardId);
+    if (!card) throw new Error("カードが見つかりません");
+    const total = (card.atkBoost ?? 0) + (card.defBoost ?? 0) + (card.spdBoost ?? 0);
+    if (total >= 10) throw new Error(`「${card.name}」はステータス強化が合計+10で上限だよ`);
+    card.spdBoost = (card.spdBoost ?? 0) + 1; s.spdFruits = (s.spdFruits ?? 0) - 1; save();
+    return { ok: true as const, spdFruits: s.spdFruits, cardName: card.name, spdBoost: card.spdBoost, totalBoost: total + 1 };
   },
 
   async listQuests() {

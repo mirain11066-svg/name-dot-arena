@@ -21,6 +21,7 @@ import premiumSleeveArt from "./assets/ui-premium-sleeve.webp";
 import statAtkIcon from "./assets/stat-atk-icon-v2.webp"; // nda-stat-icons-v2
 import chikaraNoMiArt from "./assets/chikara-no-mi-art.webp"; // nda-power-fruit-v1
 import kachikochiMelonArt from "./assets/kachikochi-melon-art.webp"; // nda-def-fruit-v1
+import speedGrapeArt from "./assets/speed-grape-art.webp"; // nda-spd-fruit-v1
 import statDefIcon from "./assets/stat-def-icon-v2.webp";
 import statSpdIcon from "./assets/stat-spd-icon-v2.webp";
 import statusIcon_sukumi from "./assets/status-icon-sukumi-v1.webp";
@@ -2663,6 +2664,17 @@ function CardViewInner({
                   <img src={kachikochiMelonArt} alt="" aria-hidden="true" draggable={false}
                     style={{ width: compact ? 13 : 16, height: compact ? 13 : 16, borderRadius: "999px", objectFit: "cover", pointerEvents: "none" }} />
                   ×{(fighter as { defBoost?: number }).defBoost}
+                </span>
+              )}
+              {((fighter as { spdBoost?: number }).spdBoost ?? 0) > 0 && (
+                <span aria-label={`スピードグレープ×${(fighter as { spdBoost?: number }).spdBoost}`}
+                  className="font-dot inline-flex items-center gap-0.5 self-start rounded-full font-black text-white"
+                  style={{ padding: compact ? "1px 5px 1px 1px" : "1.5px 7px 1.5px 1.5px", fontSize: compact ? 9.5 : 11.5, lineHeight: 1.15,
+                    background: "linear-gradient(180deg,rgba(147,51,234,0.92),rgba(107,33,168,0.92))", border: "1.5px solid rgba(243,232,255,0.9)",
+                    boxShadow: "0 2px 6px rgba(0,0,0,0.45)", textShadow: "0 1px 0 rgba(88,28,135,0.8)" }}>
+                  <img src={speedGrapeArt} alt="" aria-hidden="true" draggable={false}
+                    style={{ width: compact ? 13 : 16, height: compact ? 13 : 16, borderRadius: "999px", objectFit: "cover", pointerEvents: "none" }} />
+                  ×{(fighter as { spdBoost?: number }).spdBoost}
                 </span>
               )}
               <span aria-label={`強化合計 ${(((fighter as { atkBoost?: number }).atkBoost ?? 0) + ((fighter as { defBoost?: number }).defBoost ?? 0) + ((fighter as { spdBoost?: number }).spdBoost ?? 0))}/10`}

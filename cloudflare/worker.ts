@@ -160,6 +160,7 @@ function personalDdl(p: string): string[] {
       power_fruits INTEGER NOT NULL DEFAULT 0,
       reset_fruits INTEGER NOT NULL DEFAULT 0,
       def_fruits INTEGER NOT NULL DEFAULT 0,
+      spd_fruits INTEGER NOT NULL DEFAULT 0,
       player_exp INTEGER NOT NULL DEFAULT 0, title_id TEXT)`,
     `CREATE UNIQUE INDEX IF NOT EXISTS "${p}profile_user_id_unique" ON "${p}profile" (user_id)`,
     `CREATE TABLE IF NOT EXISTS "${p}blank_cards" (
@@ -313,6 +314,7 @@ async function ensureSchema(env: Env, prefix: string): Promise<void> {
           `ALTER TABLE "${prefix}profile" ADD COLUMN power_fruits INTEGER NOT NULL DEFAULT 0`,
           `ALTER TABLE "${prefix}profile" ADD COLUMN reset_fruits INTEGER NOT NULL DEFAULT 0`,
           `ALTER TABLE "${prefix}profile" ADD COLUMN def_fruits INTEGER NOT NULL DEFAULT 0`,
+          `ALTER TABLE "${prefix}profile" ADD COLUMN spd_fruits INTEGER NOT NULL DEFAULT 0`,
           `ALTER TABLE "${prefix}cards" ADD COLUMN atk_boost INTEGER NOT NULL DEFAULT 0`,
           `ALTER TABLE "${prefix}cards" ADD COLUMN def_boost INTEGER NOT NULL DEFAULT 0`,
           `ALTER TABLE "${prefix}cards" ADD COLUMN spd_boost INTEGER NOT NULL DEFAULT 0`,

@@ -92,6 +92,8 @@ export const profile = sqliteTable("profile", {
   resetFruits: integer("reset_fruits").notNull().default(0),
   // カチコチメロン (ショップ1500CP): ぼうぎょ+1。
   defFruits: integer("def_fruits").notNull().default(0),
+  // スピードグレープ (ショップ1500CP): すばやさ+1。
+  spdFruits: integer("spd_fruits").notNull().default(0),
   // プレイヤーレベル (nda-player-level-v1): 累計経験値と
   // 選択中の称号ID。レベルは経験値から算出 (1〜100)。
   playerExp: integer("player_exp").notNull().default(0),
