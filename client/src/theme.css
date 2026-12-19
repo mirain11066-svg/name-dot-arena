@@ -14416,3 +14416,7 @@ body:has(.nda-field-lose-slump) .battle-field-badges {
 /* nda-popup-front-v1 (2026-12-20): ポップアップは最前レイヤー。 */
 .collection-detail-overlay,.nda-cpu-diff-overlay,[class*="-overlay"],[class*="popup"],[class*="modal"]{z-index:500 !important}
 .nda-cpu-diff-close{z-index:510 !important}
+
+/* nda-hub-fan-fixed-v1 (2026-12-20): 集めたカード右のカードは
+   最初から右傾き固定。開く度に縦から傾く動きを見せない。 */
+.hub-fan-card{animation:none !important;transform:rotate(var(--hub-rot,0deg)) !important;transition:none !important}
