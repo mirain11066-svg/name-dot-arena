@@ -13787,3 +13787,37 @@ section[aria-label="コレクションの進み具合"] button[aria-pressed="fal
   box-shadow: 0 12px 26px rgba(74,48,8,.36) !important;
   animation: nda-col-in .28s ease both;
 }
+
+/* nda-damage-shake-v1 (2026-12-19 ユーザー指示「ダメージ
+   受けた時、カードが左右に揺れるように」):
+   ダメージ数字が出るたびカードが短く左右に揺れる。
+   単体・全体・多段・追加ダメージ・反撃の全部が対象で、
+   回復・ミス・回避では揺らさない (battle.tsx 側で判定)。
+   多段で毎ヒット揺れ直すよう a/b 2つの名前を交互に使う。
+   transform だけの短いアニメでスマホでも重くない。
+   視差軽減ON・FPS30の全体0.01s規則でも見えるよう、
+   ダメージ表記と同じく例外で尺を戻す。 */
+@keyframes hit-shake-a {
+  0%, 100% { transform: translateX(0); }
+  18% { transform: translateX(-7px); filter: brightness(1.7); }
+  38% { transform: translateX(6px); }
+  58% { transform: translateX(-4px); }
+  78% { transform: translateX(3px); }
+}
+@keyframes hit-shake-b {
+  0%, 100% { transform: translateX(0); }
+  18% { transform: translateX(-7px); filter: brightness(1.7); }
+  38% { transform: translateX(6px); }
+  58% { transform: translateX(-4px); }
+  78% { transform: translateX(3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fighter-card-box[style*="hit-shake"] {
+    animation-duration: 0.38s !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+html[data-nda-fps="30"] .battle-arena .fighter-card-box[style*="hit-shake"] {
+  animation-duration: 0.38s !important;
+  animation-iteration-count: 1 !important;
+}
