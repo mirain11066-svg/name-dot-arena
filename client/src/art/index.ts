@@ -237,6 +237,14 @@ import { ART as ART_dqm4_401 } from "./dqm4-401"; // nda-dqm4-580-v1
 import { ART as ART_dqm4_501 } from "./dqm4-501"; // nda-dqm4-580-v1
 import { ART as ART_dqm3_0 } from "./dqm3-0"; // nda-dqm3-120-v1
 import { ART as ART_dqm3_1 } from "./dqm3-1"; // nda-dqm3-120-v1
+import { ART as ART_iruruka_0 } from "./iruruka-0"; // nda-iruruka-476-v1
+import { ART as ART_iruruka_1 } from "./iruruka-1"; // nda-iruruka-476-v1
+import { ART as ART_iruruka_2 } from "./iruruka-2"; // nda-iruruka-476-v1
+import { ART as ART_iruruka_3 } from "./iruruka-3"; // nda-iruruka-476-v1
+import { ART as ART_iruruka_4 } from "./iruruka-4"; // nda-iruruka-476-v1
+import { ART as ART_iruruka_5 } from "./iruruka-5"; // nda-iruruka-476-v1
+import { ART as ART_iruruka_6 } from "./iruruka-6"; // nda-iruruka-476-v1
+import { ART as ART_iruruka_7 } from "./iruruka-7"; // nda-iruruka-476-v1
 
 export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string }> = {
   ...ART_pokemon,
@@ -471,6 +479,14 @@ export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string
   ...ART_dqm4_501, // nda-dqm4-580-v1 モンスターズ4 No.501-580・後勝ち
   ...ART_dqm3_0, // nda-dqm3-120-v1 モンスターズ3・後勝ち
   ...ART_dqm3_1, // nda-dqm3-120-v1 モンスターズ3・後勝ち
+  ...ART_iruruka_0, // nda-iruruka-476-v1 イルルカSP・後勝ち
+  ...ART_iruruka_1, // nda-iruruka-476-v1 イルルカSP・後勝ち
+  ...ART_iruruka_2, // nda-iruruka-476-v1 イルルカSP・後勝ち
+  ...ART_iruruka_3, // nda-iruruka-476-v1 イルルカSP・後勝ち
+  ...ART_iruruka_4, // nda-iruruka-476-v1 イルルカSP・後勝ち
+  ...ART_iruruka_5, // nda-iruruka-476-v1 イルルカSP・後勝ち
+  ...ART_iruruka_6, // nda-iruruka-476-v1 イルルカSP・後勝ち
+  ...ART_iruruka_7, // nda-iruruka-476-v1 イルルカSP・後勝ち
 };
 
 export const ITEM_ART: Record<string, { src: string; objectPosition: string }> = {
