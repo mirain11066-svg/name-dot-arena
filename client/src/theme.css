@@ -14406,3 +14406,9 @@ body:has(.nda-field-lose-slump) .battle-field-badges {
 .nda-cpu-diff-close{position:absolute !important;top:max(14px,env(safe-area-inset-top,0px)) !important;right:14px !important;left:auto !important;z-index:310 !important}
 .kourin-screen{padding-top:calc(env(safe-area-inset-top,0px) + 92px) !important}
 @media (max-width:767px){.kourin-screen{padding-top:calc(env(safe-area-inset-top,0px) + 104px) !important}}
+
+/* nda-collection-detail-tilt-fixed-v1 (2026-12-20): 集めたカード右の
+   カードは右に傾いた状態で固定（動かない）。 */
+.collection-detail-scroll .detail-cardcol{transform:rotate(2deg) !important;animation:none !important;transition:none !important}
+.collection-detail-scroll .detail-cardcol .card-bob,
+.collection-detail-scroll .detail-cardcol .battle-card-bob{animation:none !important}
