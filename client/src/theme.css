@@ -14463,3 +14463,6 @@ body:has(.nda-field-lose-slump) .battle-field-badges {
 .nda-victory-chest-wrap{position:absolute !important;right:14px;bottom:calc(var(--shell-bottom,0px) + 56px);z-index:30;animation:nda-chest-drop .72s cubic-bezier(.25,1.35,.4,1) both}
 @keyframes nda-chest-drop{0%{transform:translateY(-72dvh) scale(.92)}62%{transform:translateY(10px) scale(1.04,.94)}78%{transform:translateY(-8px) scale(1)}100%{transform:translateY(0) scale(1)}}
 @media (prefers-reduced-motion:reduce){.nda-victory-chest-wrap{animation:none}}
+
+/* nda-rank-season-band-v2 (2026-12-20): シーズン01は紺の帯の真ん中。 */
+.battle-rank-screen .prebattle-panel-head{top:calc(10.5% + 24px) !important}
