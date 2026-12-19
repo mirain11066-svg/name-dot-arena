@@ -14412,3 +14412,7 @@ body:has(.nda-field-lose-slump) .battle-field-badges {
 .collection-detail-scroll .detail-cardcol{transform:rotate(2deg) !important;animation:none !important;transition:none !important}
 .collection-detail-scroll .detail-cardcol .card-bob,
 .collection-detail-scroll .detail-cardcol .battle-card-bob{animation:none !important}
+
+/* nda-popup-front-v1 (2026-12-20): ポップアップは最前レイヤー。 */
+.collection-detail-overlay,.nda-cpu-diff-overlay,[class*="-overlay"],[class*="popup"],[class*="modal"]{z-index:500 !important}
+.nda-cpu-diff-close{z-index:510 !important}
