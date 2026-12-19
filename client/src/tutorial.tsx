@@ -420,28 +420,9 @@ const battleSteps: Step[] = [
     section: "アビリティ・属性",
     title: "アビリティと属性",
     text: () =>
-      "黄色い星がアビリティ。カードごとに変な力があって、ここが一番面白いところ。属性が合うと1.2倍、弱点ならもっと痛いよ。",
+      "黄色い星がアビリティ。カードごとに変な力があって、ここが一番面白いところ。わざとカードの属性で、効く・効かないが変わるよ。属性が合うと1.2倍、弱点ならもっと痛いよ。",
     targets: () => findAll([".ally-row", ".foe-row"]),
     manual: "わかった！",
-  },
-  {
-    id: "item",
-    section: "アイテムチャンス",
-    title: "アイテムを使おう",
-    text: () =>
-      "アイテムチャンスが来たラウンドだけ、切り札を1回使えるよ。変身アイテムで姿が変わることもある。",
-    targets: () =>
-      findAll([
-        'button[aria-label="アイテム"]:not(:disabled)',
-        'button[aria-label^="アイテム「"][aria-label$="を使う"]:not(:disabled)',
-        ".ally-row",
-        ".command-deck",
-      ]),
-    gateRead: true,
-    doneWhen: () => {
-      const btn = document.querySelector('button[aria-label="アイテム"]') as HTMLButtonElement | null;
-      return (!!btn && btn.disabled) || exists(['[aria-label="勝利"]', '[aria-label="敗北"]']);
-    },
   },
   {
     id: "skill",
@@ -479,10 +460,29 @@ const battleSteps: Step[] = [
       exists(['[aria-label="勝利"]', '[aria-label="敗北"]']),
   },
   {
-    id: "finish",
-    title: "チュートリアル完了！",
+    id: "item",
+    section: "アイテムチャンス",
+    title: "アイテムを使おう",
     text: () =>
-      "名前を入れるたび、新しいカードが生まれる。変な名前ほど、変なカードになるかもね。",
+      "2ターン目はアイテムチャンス確定。切り札を1回使えるよ。変身アイテムで姿が変わることもある。",
+    targets: () =>
+      findAll([
+        'button[aria-label="アイテム"]:not(:disabled)',
+        'button[aria-label^="アイテム「"][aria-label$="を使う"]:not(:disabled)',
+        ".ally-row",
+        ".command-deck",
+      ]),
+    gateRead: true,
+    doneWhen: () => {
+      const btn = document.querySelector('button[aria-label="アイテム"]') as HTMLButtonElement | null;
+      return (!!btn && btn.disabled) || exists(['[aria-label="勝利"]', '[aria-label="敗北"]']);
+    },
+  },
+  {
+    id: "finish",
+    title: "自由に戦ってみよう！",
+    text: () =>
+      "ここからは自由。好きな名前で、好きに戦ってみよう！",
     targets: () => findAll([".skill-grid"]),
     manual: "終わる",
   },
