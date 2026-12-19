@@ -6539,13 +6539,9 @@ function TitleScreen({ leaving, onStart }: { leaving: boolean; onStart: () => vo
         <img className="title-logo-art" src={titleLogoArt} alt="ネームドットアリーナ" draggable={false} />
         <span className="title-logo-shine" aria-hidden="true" />
       </div>
-      <p className="title-sub font-dot">なまえを呼ぶと、カードが目覚める！</p>
       <div className="title-start-wrap">
         <span className="title-start-ring" aria-hidden="true" />
         <img className="title-start-art" src={titleStartArt} alt="START" draggable={false} />
-      </div>
-      <div className="title-tap font-dot">
-        <span>タップではじめる</span>
       </div>
       <p className="title-credit font-dot">POIPRO</p>
     </div>
