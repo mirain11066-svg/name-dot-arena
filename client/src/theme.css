@@ -14253,3 +14253,9 @@ html[data-nda-fps="30"] .battle-arena .fighter-card-box[style*="hit-shake"] {
   max-width:100vw !important; height:100dvh !important; max-height:100dvh !important;
   overscroll-behavior:none !important; touch-action:pan-y !important;
 }
+
+/* nda-kourin-detail-down-v1 (2026-12-20): 降臨詳細を上部UIの下へ。 */
+.kourin-screen { padding-top:calc(env(safe-area-inset-top,0px) + 64px) !important; box-sizing:border-box !important; }
+@media (max-width:767px) {
+  .kourin-screen { padding-top:calc(env(safe-area-inset-top,0px) + 72px) !important; }
+}
