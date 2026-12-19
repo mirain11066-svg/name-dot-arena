@@ -1461,7 +1461,11 @@ function SummonView({
         ejectTicket();
         return;
       }
-      if (e.key !== "ArrowRight" && e.key !== " " && e.key !== "Enter") return;
+      // nda-gacha-no-enter-v1 (player request 2026-12-19
+      // 「Enterでガチャできないように」): Enterではダイヤルは
+      // 進まない。回す操作でのみガチャが進む。
+      if (e.key === "Enter") { e.preventDefault(); return; }
+      if (e.key !== "ArrowRight" && e.key !== " ") return;
       e.preventDefault();
       const progress = Math.min(1, dialProgressRef.current + 0.125);
       dialProgressRef.current = progress;
@@ -1693,12 +1697,14 @@ function SummonView({
     return () => { anim?.cancel(); slotAnim?.cancel(); };
   }, [ticketFeed]);
   // nda-polish-ticket-keyboard-v1: PCではドラッグしなくても
-  // チケットにフォーカスして ↑/Enter=上の段、↓=下の段へ
+  // チケットにフォーカスして ↑=上の段、↓=下の段へ
   // 入れられる。名前欄・ボタン内のキーは邪魔しない。
+  // nda-gacha-no-enter-v1: Enterでは投入しない。
   function ticketKey(e: React.KeyboardEvent<HTMLElement>) {
     if (phase !== "idle") return;
     if ((e.target as HTMLElement).closest("input, button")) return;
-    if (e.key === "ArrowUp" || e.key === "Enter") {
+    if (e.key === "Enter") { e.preventDefault(); return; }
+    if (e.key === "ArrowUp") {
       e.preventDefault(); insertTicket("monster");
     } else if (e.key === "ArrowDown") {
       e.preventDefault(); insertTicket("item");
@@ -2066,6 +2072,8 @@ function SummonView({
                 <button
                   key={c.name}
                   type="button"
+                  // nda-gacha-no-enter-v1: Enterで候補確定しない
+                  onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); }}
                   onClick={() => pickCandidate(c.name)}
                   aria-label={`${c.work}の${c.name}をガチャする`}
                   className="nda-candidate-frame font-dot text-[16px] font-bold text-[#4a3200]"
@@ -2423,21 +2431,22 @@ function SummonView({
               id="summon-name"
               {...FIELDS.generateCard.name}
               // nda-polish-input-hint-v1: スマホで自動入力候補が
-              // チケットを覆わないようにし、Enterキーを「投入」表示に。
+              // チケットを覆わないようにする。
               autoComplete="off"
               autoCapitalize="off"
               autoCorrect="off"
               spellCheck={false}
-              enterKeyHint="go"
+              enterKeyHint="done"
               value={name}
               onChange={(e) => { setName(e.target.value); if (nameError) setNameError(null); }}
               aria-invalid={nameError ? true : undefined}
               aria-describedby={nameError ? "summon-name-error" : undefined}
-              // nda-polish-ime-enter-v1: IME変換確定のEnterで
-              // 誤投入しない（変換中は確定だけに使う）。
+              // nda-gacha-no-enter-v1: Enterでは投入しない
+              // （IME変換確定も含め、ガチャはチケット投入と
+              // ダイヤルを回す操作でのみ進む）。
               onKeyDown={(e) => {
                 if (e.nativeEvent.isComposing) return;
-                if (e.key === "Enter") insertTicket("monster");
+                if (e.key === "Enter") { e.preventDefault(); return; }
                 // nda-polish-name-esc-clear-v1: Escで名前を一気に
                 // 消せる（空ならカーソルを外す）。打ち直しが速い。
                 else if (e.key === "Escape") { e.preventDefault(); if (name) clearTicket(); else e.currentTarget.blur(); }
