@@ -463,15 +463,21 @@ const battleSteps: Step[] = [
     id: "item",
     section: "アイテムチャンス",
     title: "アイテムを使おう",
+    // nda-tutorial-item-chance-lines-v1: セリフは未來指定の
+    // 1→2→アイテムへ誘導。それ以外は触れない。2ターン目
+    // 確定とは言わない（通常は確率で来るものとして案内）。
     text: () =>
-      "2ターン目はアイテムチャンス確定。切り札を1回使えるよ。変身アイテムで姿が変わることもある。",
-    targets: () =>
-      findAll([
+      "アイテムチャンスだ！毎ターン確率でアイテムチャンスが来るんだ。アイテムチャンスではアイテムを1枚だけ使うことができるよ、さっそく使ってみよう！",
+    targets: () => {
+      const items = findAll([
         'button[aria-label="アイテム"]:not(:disabled)',
-        'button[aria-label^="アイテム「"][aria-label$="を使う"]:not(:disabled)',
-        ".ally-row",
-        ".command-deck",
-      ]),
+        'button[aria-label^="アイテム「"][aria-label$="を大きく見て効果を確認する"]:not(:disabled)',
+        'button[aria-label^="アイテム「"][aria-label$="を使用する"]:not(:disabled)',
+        'button[aria-label="使用しないで戻る"]:not(:disabled)',
+      ]);
+      // アイテム使用後の対象選択だけ味方カードを許す。
+      return items.length ? items : findAll([".ally-row"]);
+    },
     gateRead: true,
     doneWhen: () => {
       const btn = document.querySelector('button[aria-label="アイテム"]') as HTMLButtonElement | null;
