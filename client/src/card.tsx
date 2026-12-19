@@ -735,6 +735,7 @@ function StatBadge({
   compact,
   icon,
   scale = 1,
+  stage = 0,
 }: {
   label: string;
   value: number;
@@ -750,6 +751,8 @@ function StatBadge({
   // full-size badges, so すばやさ is scaled down to fit instead
   // of being clipped away by the column's overflow.
   scale?: number;
+  // nda-stat-triangles-v1: 段階は数値の下に小さい三角で最大3つ
+  stage?: number;
 }) {
   const changed = baseValue != null && value !== baseValue;
   const valueColor = !changed ? "#fff" : value > (baseValue ?? value) ? "#b5e048" : "#f4532a";
@@ -776,6 +779,15 @@ function StatBadge({
         >
           {value}
         </span>
+        {stage !== 0 && (
+          <span aria-label={`${label}が${Math.abs(stage)}段階${stage > 0 ? "上がっている" : "下がっている"}`}
+            className="block font-black"
+            style={{ fontSize: Math.max(7, 8.5 * scale), lineHeight: 1.05, letterSpacing: 1,
+              color: stage > 0 ? "#ff2d2d" : "#2f7bff",
+              textShadow: stage > 0 ? "0 1px 0 #fff, 0 0 5px rgba(255,45,45,.85)" : "0 1px 0 #fff, 0 0 5px rgba(47,123,255,.85)" }}>
+            {(stage > 0 ? "▲" : "▼").repeat(Math.min(3, Math.abs(stage)))}
+          </span>
+        )}
         <span
           className="block font-bold"
           style={{ fontSize: Math.max(6.5, (compact ? 10 : 9) * scale), color: "#ffe9a8", textShadow: "0 1px 0 #000" }}
@@ -1365,6 +1377,9 @@ function CardViewInner({
   effAtk,
   effDef,
   effSpd,
+  atkStage = 0,
+  defStage = 0,
+  spdStage = 0,
 }: {
   fighter: Fighter;
   // Kept in the props for callers, but the win/loss record is no
@@ -1423,6 +1438,9 @@ function CardViewInner({
   effAtk?: number;
   effDef?: number;
   effSpd?: number;
+  atkStage?: number;
+  defStage?: number;
+  spdStage?: number;
 }) {
   // Ability fusion preview: a card whose ability fuses it into
   // another card （ゲッコウガ's きずなへんげ → サトシゲッコウガ)
@@ -2616,6 +2634,7 @@ function CardViewInner({
                 value={effAtk ?? fighter.atk}
                 baseValue={effAtk != null ? fighter.atk : undefined}
                 color="#e23a3a"
+                stage={atkStage}
                 compact={compact}
                 scale={statScale}
                 icon={
@@ -2627,6 +2646,7 @@ function CardViewInner({
                 value={effDef ?? defenseOf(fighter)}
                 baseValue={effDef != null ? defenseOf(fighter) : undefined}
                 color="#2f7bff"
+                stage={defStage}
                 compact={compact}
                 scale={statScale}
                 icon={
@@ -2638,6 +2658,7 @@ function CardViewInner({
                 value={effSpd ?? fighter.spd}
                 baseValue={effSpd != null ? fighter.spd : undefined}
                 color="#a8d81f"
+                stage={spdStage}
                 compact={compact}
                 scale={statScale}
                 icon={
