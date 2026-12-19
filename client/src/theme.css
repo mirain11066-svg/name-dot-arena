@@ -14420,3 +14420,28 @@ body:has(.nda-field-lose-slump) .battle-field-badges {
 /* nda-hub-fan-fixed-v1 (2026-12-20): 集めたカード右のカードは
    最初から右傾き固定。開く度に縦から傾く動きを見せない。 */
 .hub-fan-card{animation:none !important;transform:rotate(var(--hub-rot,0deg)) !important;transition:none !important}
+
+/* nda-0746-fix-v1 (2026-12-20): 降臨天井はモード選択UIの上、
+   カード詳細の傾き修正・天井は詳細UIの上、詳細下ボタンの
+   破線/ドット枠エフェクト完全削除、保存キャプチャのアニメ
+   初期フレームで中身が消える問題、ダイヤル上の白いチョボ削除。 */
+.kourin-screen{padding-top:calc(var(--shell-top,0px) + 118px) !important;overscroll-behavior:none !important}
+@media (max-width:767px){.kourin-screen{padding-top:calc(var(--shell-top,0px) + 122px) !important}}
+.collection-detail-scroll .detail-cardcol{transform:none !important;animation:none !important;transition:none !important}
+.collection-detail-overlay{padding-top:calc(var(--shell-top,0px) + 118px) !important}
+.collection-detail-scroll{height:calc(94dvh - var(--shell-bottom,0px) - 118px) !important;overscroll-behavior:contain !important;scroll-padding-top:8px}
+.collection-detail-scroll .excite-btn{animation:none !important;border:3px solid rgba(0,0,0,.28) !important}
+.collection-detail-scroll .excite-btn::after{display:none !important;content:none !important}
+.collection-detail-scroll .excite-spark{display:none !important}
+.collection-detail-scroll .excite-btn--save{background:linear-gradient(180deg,#fda04b,#f4532a 55%,#c22e0c) !important}
+.collection-detail-scroll .excite-btn--delete{background:linear-gradient(180deg,#fffdf2,#f7ead0 58%,#ecd9a8) !important;color:#7a1f1f !important;text-shadow:none !important}
+.collection-detail-scroll .excite-btn--delete-armed{background:linear-gradient(180deg,#f87171,#dc2626 55%,#991b1b) !important;color:#fff !important}
+.collection-detail-scroll .excite-btn--copy{background:linear-gradient(180deg,#7dd3fc,#38bdf8 55%,#0284c7) !important}
+.collection-detail-scroll .excite-btn--copied{background:linear-gradient(180deg,#86efac,#22c55e 55%,#15803d) !important}
+.collection-detail-scroll .excite-btn--share{background:linear-gradient(100deg,#ec4899,#a855f7,#6366f1) !important}
+.collection-detail-scroll .excite-btn--preview{background:linear-gradient(180deg,#a78bfa,#7c3aed 55%,#5b21b6) !important}
+.collection-detail-scroll .excite-btn--close{background:linear-gradient(180deg,#fffdf2,#f7ead0 58%,#ecd9a8) !important;color:#5a3d05 !important;text-shadow:none !important}
+.collection-detail-scroll .excite-panel{animation:none !important}
+.nda-save-capture,.nda-save-capture *{animation:none !important;transition:none !important}
+.nda-save-capture img{opacity:1 !important}
+.gacha-dial-orbit{display:none !important;animation:none !important}

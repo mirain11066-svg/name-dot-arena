@@ -3239,6 +3239,14 @@ function CollectionView({
           img.style.opacity = "1";
           img.style.transition = "none";
         }
+        // nda-save-art-v3: html-to-image のクローンではアニメーションが
+        // 初期フレーム（opacity:0）から始まり、枠だけ残って中身が
+        // 真っ暗になる。撮る前に全要素のアニメを止めて不透明にする。
+        for (const el of Array.from(node.querySelectorAll<HTMLElement>("*"))) {
+          el.style.animation = "none";
+          el.style.transition = "none";
+          if (getComputedStyle(el).opacity === "0") el.style.opacity = "1";
+        }
         await new Promise((r) => setTimeout(r, 150));
         if (cancelled) return;
         // skipFonts: embedding every @font-face makes the SVG
@@ -4036,7 +4044,8 @@ function CollectionView({
       {saveJob && detail && (
         <div
           aria-hidden="true"
-          style={{ position: "fixed", left: 0, top: 0, width: 400, pointerEvents: "none", zIndex: -1 }}
+          className="nda-save-capture"
+          style={{ position: "fixed", left: 0, top: 0, width: 400, pointerEvents: "none", zIndex: -1, background: "#fff" }}
         >
           <div ref={saveCaptureRef}>
             {/* still: the capture face is a flat front-only sheet.
@@ -4227,7 +4236,7 @@ function CollectionView({
                     disabled={saveJob !== null}
                     onClick={() => { setSaveError(null); setSavePreviewUrl(null); setSaveJob({ bare: false, n: Date.now() }); }}
                     className="excite-btn excite-btn--sub flex-1"
-                    style={{ background: "linear-gradient(180deg,#f5a83d,#e8862a 55%,#b85e10) padding-box, repeating-linear-gradient(90deg,#f4c92f 0 10px,#fff 10px 20px,transparent 20px 30px) border-box" }}
+                    style={{ background: "linear-gradient(180deg,#f5a83d,#e8862a 55%,#b85e10) padding-box" }}
                   >
                     <span>UIありで保存</span>
                   </button>
@@ -4236,7 +4245,7 @@ function CollectionView({
                     disabled={saveJob !== null}
                     onClick={() => { setSaveError(null); setSavePreviewUrl(null); setSaveJob({ bare: true, n: Date.now() }); }}
                     className="excite-btn excite-btn--sub flex-1"
-                    style={{ background: "linear-gradient(180deg,#3cb371,#2a7d4f 55%,#1c5c39) padding-box, repeating-linear-gradient(90deg,#f4c92f 0 10px,#fff 10px 20px,transparent 20px 30px) border-box" }}
+                    style={{ background: "linear-gradient(180deg,#3cb371,#2a7d4f 55%,#1c5c39) padding-box" }}
                   >
                     <span>UIなしで保存</span>
                   </button>
@@ -4324,7 +4333,7 @@ function CollectionView({
                     )
                   }
                   className="excite-btn excite-btn--sub flex-1"
-                  style={{ background: "linear-gradient(180deg,#3a3a3a,#000 60%,#000) padding-box, repeating-linear-gradient(90deg,#9fb2d8 0 10px,#fff 10px 20px,transparent 20px 30px) border-box" }}
+                  style={{ background: "linear-gradient(180deg,#3a3a3a,#000 60%,#000) padding-box" }}
                 >
                   <span>X</span>
                 </button>
@@ -4338,7 +4347,7 @@ function CollectionView({
                     )
                   }
                   className="excite-btn excite-btn--sub flex-1"
-                  style={{ background: "linear-gradient(180deg,#2ee06f,#06c755 55%,#04963f) padding-box, repeating-linear-gradient(90deg,#f4c92f 0 10px,#fff 10px 20px,transparent 20px 30px) border-box" }}
+                  style={{ background: "linear-gradient(180deg,#2ee06f,#06c755 55%,#04963f) padding-box" }}
                 >
                   <span>LINE</span>
                 </button>
