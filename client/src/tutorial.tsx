@@ -140,6 +140,9 @@ type Step = {
   // nda-tutorial-battle-fast-v1: バトル説明のセクション名。
   // セクションごとに説明を飛ばせる（全体スキップは不可）。
   section?: string;
+  // nda-tutorial-attack-free-v1: 吹き出し・黄色枠・黒い覆いを
+  // 完全に出さず自由に操作させる段（アイテムチャンスで再表示）。
+  hidden?: boolean;
 };
 
 // 投入済みの段（機体のダイヤルがready表示）で判定する。
@@ -429,7 +432,7 @@ const battleSteps: Step[] = [
     section: "わざ・威力・CT",
     title: "わざを選ぼう",
     text: () =>
-      "オレンジ数字が威力。強いわざほどCT（待ち時間）が付くから、使うタイミングが大事だよ。",
+      "オレンジ数字が威力。強いわざほどCT（待ち時間）が付くから、使うタイミングが大事だよ。さあ、実際に攻撃してみよう！",
     targets: () => {
       const grid = findAll([".skill-grid"]);
       // nda-tutorial-lockon-v1: わざ選びの途中でも、相手を
@@ -450,6 +453,7 @@ const battleSteps: Step[] = [
   },
   {
     id: "watch",
+    hidden: true,
     section: "ラウンド",
     title: "ラウンド開始！",
     text: () =>
@@ -871,6 +875,7 @@ function TutorialOverlayInner({
       if (!t) return false;
       if (guideRef.current?.contains(t)) return true;
       const s = stepRef.current;
+      if (s.hidden || (s.id === "skill" && readDoneRef.current)) return true;
       if (s.gateRead && !readDoneRef.current) return false;
       if (s.manual && !s.id.endsWith("-name")) return false;
       const targets = s.targets();
@@ -965,6 +970,13 @@ function TutorialOverlayInner({
     }
   };
 
+  // nda-tutorial-attack-free-v1: CT説明の最後「さあ、実際に
+  // 攻撃してみよう！」を読み終わったら、吹き出しも誘導の
+  // 黄色枠も黒い覆いも完全に消して自由に攻撃させる。
+  // アイテムチャンスの段で吹き出しがまた出る。
+  if (step.hidden || (step.id === "skill" && readDone)) {
+    return <div className="nda-guide-root" style={{ pointerEvents: "none" }} aria-hidden="true" />;
+  }
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const panelAtTop = rect ? (rect.top + rect.bottom) / 2 > vh * 0.52 : false;
