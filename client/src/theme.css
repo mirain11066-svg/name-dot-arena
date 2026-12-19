@@ -14473,3 +14473,27 @@ body:has(.nda-field-lose-slump) .battle-field-badges {
 /* nda-boss-detail-ceiling-floor-v1: アジュロ詳細の天井を下げ底も作る。 */
 .nda-boss-moves-v1{align-items:flex-start !important;padding-top:calc(var(--shell-top,0px) + 122px) !important;padding-bottom:calc(var(--shell-bottom,0px) + 104px) !important;overscroll-behavior:none !important}
 .nda-boss-moves-v1>div{max-height:100% !important;overscroll-behavior:contain !important}
+
+/* nda-rank-match-title-v1 (2026-12-20): RANK MATCH をドット文字で
+   大きく重厚に。グラデーションがゆっくり揺蕩うように流れる。 */
+.nda-rank-match-title{
+  font-family:"DotGothic16","Hiragino Kaku Gothic ProN",sans-serif !important;
+  font-size:clamp(38px,11vw,64px) !important;
+  font-weight:400 !important;
+  letter-spacing:.04em !important;
+  line-height:1.05 !important;
+  background:linear-gradient(100deg,#fff3b0 0%,#f7c948 18%,#f4532a 38%,#e04fa0 55%,#7a5cff 72%,#35c4e8 88%,#fff3b0 100%);
+  background-size:300% 100%;
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent !important;
+  -webkit-text-fill-color:transparent;
+  text-shadow:none !important;
+  filter:drop-shadow(0 3px 0 rgba(60,30,0,.55)) drop-shadow(0 7px 14px rgba(0,0,0,.35));
+  animation:nda-rank-match-flow 9s ease-in-out infinite alternate !important;
+}
+@keyframes nda-rank-match-flow{
+  0%{background-position:0% 50%}
+  50%{background-position:55% 50%}
+  100%{background-position:100% 50%}
+}
