@@ -3759,7 +3759,7 @@ async function rollMyColleChest(ctx: Ctx, force = false): Promise<{ bgId: string
 export type VictoryChest = { kind: string; label: string; rewardKind: string; rewardLabel: string; rewardValue: string };
 const CHEST_ITEM_NAMES = ["回復ポーション","きずぐすり","毒薬","解毒剤","蘇生の羽根","爆弾","鉄の盾","疾風の羽根","力の指輪","守りのお守り"];
 async function rollVictoryChest(ctx: Ctx): Promise<VictoryChest | null> {
-  if (Math.random() >= 0.5) return null;
+  // nda-victory-chest-v2: 勝利時は最低でも木の宝箱が毎回出る
   const tiers = [
     { kind: "wood", label: "木の宝箱", w: 40, cpMin: 30, cpMax: 50, tickets: 3, rare: 0 },
     { kind: "copper", label: "銅の宝箱", w: 25, cpMin: 30, cpMax: 80, tickets: 5, rare: 1 },

@@ -782,8 +782,8 @@ function StatBadge({
         </span>
         {stage !== 0 && (
           <span aria-label={`${label}が${Math.abs(stage)}段階${stage > 0 ? "上がっている" : "下がっている"}`}
-            className="block font-black"
-            style={{ fontSize: Math.max(7, 8.5 * scale), lineHeight: 1.05, letterSpacing: 1,
+            className="relative z-30 block font-black"
+            style={{ fontSize: Math.max(10, 11 * scale), lineHeight: 1.05, letterSpacing: 1,
               color: stage > 0 ? "#ff2d2d" : "#2f7bff",
               textShadow: stage > 0 ? "0 1px 0 #fff, 0 0 5px rgba(255,45,45,.85)" : "0 1px 0 #fff, 0 0 5px rgba(47,123,255,.85)" }}>
             {(stage > 0 ? "▲" : "▼").repeat(Math.min(3, Math.abs(stage)))}
@@ -791,7 +791,7 @@ function StatBadge({
         )}
         <span
           className="block font-bold"
-          style={{ fontSize: Math.max(6.5, (compact ? 10 : 9) * scale), color: "#ffe9a8", textShadow: "0 1px 0 #000" }}
+          style={{ fontSize: Math.max(6.5, (compact ? 10 : 9) * scale), color: label === "A" || label === "こうげき" ? "#ff2d2d" : label === "B" || label === "ぼうぎょ" ? "#4ec8e0" : label === "S" || label === "すばやさ" ? "#b5e048" : "#ffe9a8", textShadow: "0 1px 0 #000, 0 0 5px rgba(0,0,0,0.65)" }}
         >
           {label}
         </span>
@@ -2627,7 +2627,7 @@ function CardViewInner({
                 top: compact ? 2 : 4,
                 gap: Math.max(3, (compact ? 4 : 10) * statScale),
                 maxHeight: "100%",
-                overflow: "hidden",
+                overflow: "visible",
               }}
             >
               <StatBadge

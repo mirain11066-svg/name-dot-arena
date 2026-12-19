@@ -389,7 +389,7 @@ function rollMyColleChestLocal(force = false): { bgId: string; bgName: string } 
 
 // nda-victory-chest-v1 (local mirror)
 function rollVictoryChestLocal() {
-  if (Math.random() >= 0.5) return null;
+  // nda-victory-chest-v2: 勝利時は最低でも木の宝箱が毎回出る
   const s = db();
   const tiers = [
     { kind: "wood", label: "木の宝箱", w: 40, cpMin: 30, cpMax: 50, tickets: 3, rare: 0 },

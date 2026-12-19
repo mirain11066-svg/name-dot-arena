@@ -14399,3 +14399,10 @@ body:has(.nda-field-lose-slump) .battle-field-badges {
 .nda-cpu-diff-btn{display:block;width:min(88vw,520px);margin:10px auto 0;padding:18px 10px;border-radius:999px;border:4px solid #fff;color:#fff;font-size:clamp(34px,9vw,54px);font-weight:900;line-height:1.1;letter-spacing:.08em;text-shadow:0 3px 0 rgba(0,0,0,.45);box-shadow:0 8px 0 rgba(0,0,0,.35),0 18px 34px rgba(0,0,0,.45),inset 0 3px 0 rgba(255,255,255,.55);cursor:pointer;animation:nda-cpu-diff-drop .55s cubic-bezier(.2,1.7,.4,1) both}
 .nda-cpu-diff-btn:active{transform:scale(.94)}
 @keyframes nda-cpu-diff-drop{from{opacity:0;transform:translateY(-90px) scale(.7)}60%{opacity:1;transform:translateY(10px) scale(1.06)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+/* nda-cpu-diff-pos-v2 (2026-12-20): 難易度選択は上部UIの下から。
+   右上バツはダイヤル中止の流用。降臨の天井はもう少し下。 */
+.nda-cpu-diff-overlay{z-index:300 !important;padding-top:max(132px,calc(var(--shell-top,0px) + 112px)) !important}
+.nda-cpu-diff-close{position:absolute !important;top:max(14px,env(safe-area-inset-top,0px)) !important;right:14px !important;left:auto !important;z-index:310 !important}
+.kourin-screen{padding-top:calc(env(safe-area-inset-top,0px) + 92px) !important}
+@media (max-width:767px){.kourin-screen{padding-top:calc(env(safe-area-inset-top,0px) + 104px) !important}}
