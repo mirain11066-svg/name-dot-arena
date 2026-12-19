@@ -14502,3 +14502,31 @@ body:has(.nda-field-lose-slump) .battle-field-badges {
    （軌道ドット・キラキラ・バースト星）を要素ごと削除済み。
    念のためCSSでも完全非表示。 */
 .gacha-dial-orbit,.gacha-dial-sparkles,.gacha-dial-burst{display:none !important;animation:none !important}
+
+/* nda-chest-fix-v2 (2026-12-20): 宝箱は右下の角にゴトッと。
+   上から落ちてくるのが見えるよう落下を長く・視差軽減でも
+   消えない例外付き。最前面固定でタップが届くように。 */
+.nda-victory-chest-wrap{
+  position:fixed !important;
+  right:max(12px,env(safe-area-inset-right)) !important;
+  bottom:calc(env(safe-area-inset-bottom,0px) + 16px) !important;
+  left:auto !important;top:auto !important;
+  z-index:9999 !important;
+  pointer-events:auto !important;
+  animation:nda-chest-drop-v2 .85s cubic-bezier(.3,1.15,.4,1) .3s both !important;
+}
+@keyframes nda-chest-drop-v2{
+  0%{transform:translateY(-108dvh) scale(.94);opacity:1}
+  58%{transform:translateY(0) scale(1.06,.88)}
+  72%{transform:translateY(-14px) scale(.98,1.04)}
+  86%{transform:translateY(0) scale(1.03,.95)}
+  100%{transform:translateY(0) scale(1)}
+}
+.nda-victory-chest{width:min(36vw,190px) !important;pointer-events:auto !important}
+@media (prefers-reduced-motion:reduce){
+  .nda-victory-chest-wrap{animation:nda-chest-drop-v2 .85s cubic-bezier(.3,1.15,.4,1) .3s both !important;animation-duration:.85s !important}
+  .nda-victory-chest{animation-duration:.45s !important}
+  .nda-victory-chest--open{animation-duration:.8s !important}
+}
+html[data-nda-fps="30"] .battle-arena .nda-victory-chest-wrap{animation-duration:.85s !important}
+html[data-nda-fps="30"] .battle-arena .nda-victory-chest{animation-duration:.45s !important}
