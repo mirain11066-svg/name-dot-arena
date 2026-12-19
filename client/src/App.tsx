@@ -2487,9 +2487,6 @@ function SummonView({
             >
               <span className="gacha-dial-rays" aria-hidden="true" />
               <span className="gacha-dial-big-ring" aria-hidden="true" />
-              <span className="gacha-dial-orbit" aria-hidden="true"><i /><i /><i /><i /><i /><i /></span>
-              {dialTick > 0 && <span key={dialTick} className="gacha-dial-burst" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /><i /></span>}
-              <span className="gacha-dial-sparkles" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /><i /></span>
               <span
                 className="gacha-dial-big-wheel"
                 aria-hidden="true"

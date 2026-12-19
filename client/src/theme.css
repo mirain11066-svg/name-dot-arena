@@ -14497,3 +14497,8 @@ body:has(.nda-field-lose-slump) .battle-field-badges {
   50%{background-position:55% 50%}
   100%{background-position:100% 50%}
 }
+
+/* nda-dial-no-white-chobo-v2 (2026-12-20): ぐるぐる動く白チョボ
+   （軌道ドット・キラキラ・バースト星）を要素ごと削除済み。
+   念のためCSSでも完全非表示。 */
+.gacha-dial-orbit,.gacha-dial-sparkles,.gacha-dial-burst{display:none !important;animation:none !important}
