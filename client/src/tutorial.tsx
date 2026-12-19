@@ -272,16 +272,38 @@ const summonSteps: Step[] = [
     text: () =>
       "アイテムも手に入れた！ 効果が名前の通りになっているか、見てみてね。モンスターとアイテム、両方そろったね。このアイテムもバトルの確定枠になるよ。次は実際にバトルしてみよう。",
     targets: () => findAll([".summon-reveal-cardcol"]),
-    manual: "バトルへ",
+    manual: "次へ",
+  },
+  {
+    // nda-tutorial-item-transform-v1: アイテムによる変身の案内。
+    id: "item-transform",
+    title: "変身するアイテムもあるよ",
+    text: () =>
+      "アイテムの中には、モンスターを変身させるものもあるよ。たとえば「リザードナイト」のようなメガストーンは、対応するモンスターをメガシンカさせるよ。「進化の秘宝」は、対応するモンスターを進化させるよ。どのモンスターに対応するかは、アイテムの説明に書いてあるよ。カードの詳細を開くと、変身後の姿を先に見られるボタンが出ることもあるよ。バトルでは、アイテムチャンスが来たラウンドに変身アイテムを選んでね。次に、変身させたい味方モンスターを選ぶよ。選ぶとそのモンスターが変身して、姿も力もわざも変わるよ。対応していないモンスターには使えないから、説明をよく見て選んでね。変身はそのバトルの間だけだよ。終わったら元の姿に戻るよ。",
+    targets: () => findAll([".summon-reveal-cardcol"]),
+    manual: "バトルへ行こう",
   },
 ];
 
 const battleSteps: Step[] = [
   {
+    // nda-tutorial-nav-battle-v1: バトルへ勝手に飛ばさず、
+    // 下部UI「バトル」→CPU対戦の実際の手順で押させる。
+    id: "nav-battle",
+    title: "下の「バトル」を押そう",
+    text: () =>
+      "次はバトルだよ。画面の下に並んでいるボタンの中から、「バトル」を押してね。光っているのが「バトル」だよ。ほかのボタンは今は押せないよ。",
+    targets: () =>
+      findAll(['nav[aria-label="画面切り替え"] button[aria-label="バトル"]']),
+    gateRead: true,
+    doneWhen: () =>
+      exists(['button[aria-label="CPU対戦を選ぶ"]', ".deck-select-screen", ".foe-row"]),
+  },
+  {
     id: "cpu",
     title: "CPU対戦を選ぼう",
     text: () =>
-      "バトルには、コンピュータと戦うソロプレイと、ほかの人と戦うオンライン対戦があるよ。まずは練習に、CPU対戦を選んでね。光ってるボタンを押そう。",
+      "バトル画面に来たね。バトルには、コンピュータと戦うCPU対戦と、ほかの人と戦うオンライン対戦があるよ。まずは練習に、光っている「CPU対戦」を押してね。ほかのボタンは今は押せないよ。",
     targets: () => findAll(['button[aria-label="CPU対戦を選ぶ"]']),
     gateRead: true,
     doneWhen: () => exists([".deck-select-screen", ".foe-row"]),
@@ -345,7 +367,7 @@ const battleSteps: Step[] = [
     id: "item",
     title: "アイテムを使おう",
     text: () =>
-      "バトルではアイテムも使えるよ。ただしアイテムが使えるのは、アイテムチャンスが来たラウンドだけだよ。アイテムチャンスは、毎ラウンド30パーセントの確率で来るよ。来たときは「アイテムチャンス！」のカットインが出るよ。相手にも同じ確率で来るから、相手が使うこともあるよ。アイテムは1試合に1回だけ使えるよ。チャンスが来ていたら「アイテム」を押して、確定枠のアイテムを選んでね。使う相手を選ぶアイテムもあるよ。チャンスが来ていないラウンドは、内容を見るだけだよ。そのときは、そのままわざ選びに進んでね。降臨では例外で、アイテムを全部使えるよ。",
+      "バトルではアイテムも使えるよ。ただしアイテムが使えるのは、アイテムチャンスが来たラウンドだけだよ。アイテムチャンスは、毎ラウンド30パーセントの確率で来るよ。来たときは「アイテムチャンス！」のカットインが出るよ。相手にも同じ確率で来るから、相手が使うこともあるよ。アイテムは1試合に1回だけ使えるよ。チャンスが来ていたら「アイテム」を押して、確定枠のアイテムを選んでね。使う相手を選ぶアイテムもあるよ。メガストーンや進化の秘宝のような変身アイテムは、対応する味方を選ぶと、そのモンスターが変身するよ。チャンスが来ていないラウンドは、内容を見るだけだよ。そのときは、そのままわざ選びに進んでね。降臨では例外で、アイテムを全部使えるよ。",
     targets: () =>
       findAll([
         'button[aria-label="アイテム"]:not(:disabled)',
@@ -398,7 +420,9 @@ function initialStep(kind: TutorialKind): number {
   if (kind === "summon") return 0;
   if (exists([".skill-grid"])) return battleSteps.findIndex((s) => s.id === "item");
   if (exists([".foe-row"])) return battleSteps.findIndex((s) => s.id === "watch");
-  if (exists([".deck-select-screen"])) return 1;
+  if (exists([".deck-select-screen"])) return battleSteps.findIndex((s) => s.id === "party");
+  if (exists(['button[aria-label="CPU対戦を選ぶ"]']))
+    return battleSteps.findIndex((s) => s.id === "cpu");
   return 0;
 }
 
@@ -673,8 +697,25 @@ export function TutorialOverlay({
     }
   }, [kind, stepIdx]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // ガイド対象とガイド自身以外、キー操作も反応させない
+  // nda-tutorial-order-only-v1: チュートリアルの順序で今
+  // 押すべきUI以外は、タップ・クリック・キー・ホイール
+  // どれでも反応させない。読むだけの段（manual）では
+  // ガイド以外すべて止める。名前入力の段だけ入力欄を通す。
   useEffect(() => {
+    const canInteract = (t: HTMLElement | null): boolean => {
+      if (!t) return false;
+      if (guideRef.current?.contains(t)) return true;
+      const s = stepRef.current;
+      if (s.gateRead && !readDoneRef.current) return false;
+      if (s.manual && !s.id.endsWith("-name")) return false;
+      const targets = s.targets();
+      return targets.some((el) => el === t || el.contains(t));
+    };
+    const block = (e: Event) => {
+      if (canInteract(e.target as HTMLElement | null)) return;
+      e.preventDefault();
+      e.stopPropagation();
+    };
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
       if (t && guideRef.current?.contains(t)) return;
@@ -693,24 +734,19 @@ export function TutorialOverlay({
         e.stopPropagation();
         return;
       }
-      const targets = stepRef.current.targets();
-      if (t && targets.some((el) => el === t || el.contains(t))) return;
-      e.preventDefault();
-      e.stopPropagation();
+      block(e);
     };
-    const onWheel = (e: WheelEvent) => {
-      const t = e.target as HTMLElement | null;
-      if (t && guideRef.current?.contains(t)) return;
-      const targets = stepRef.current.targets();
-      if (t && targets.some((el) => el === t || el.contains(t))) return;
-      e.preventDefault();
-      e.stopPropagation();
-    };
+    window.addEventListener("pointerdown", block, true);
+    window.addEventListener("click", block, true);
+    window.addEventListener("touchstart", block, { capture: true, passive: false });
     window.addEventListener("keydown", onKey, true);
-    window.addEventListener("wheel", onWheel, { capture: true, passive: false });
+    window.addEventListener("wheel", block, { capture: true, passive: false });
     return () => {
+      window.removeEventListener("pointerdown", block, true);
+      window.removeEventListener("click", block, true);
+      window.removeEventListener("touchstart", block, true);
       window.removeEventListener("keydown", onKey, true);
-      window.removeEventListener("wheel", onWheel, true);
+      window.removeEventListener("wheel", block, true);
     };
   }, []);
 

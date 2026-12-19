@@ -6266,7 +6266,9 @@ export function App() {
       setBattleEntry({ mode: null, nonce: Date.now() });
       setBattleDeck({ cardIds: party.cardIds, itemIds: party.itemIds, nonce: Date.now() });
       setBattleCardId(null);
-      setTab("battle");
+      // nda-tutorial-nav-battle-v1: バトル画面へ勝手に
+      // 飛ばさない。下部UI「バトル」→CPU対戦の実際の
+      // 手順をチュートリアルで押させる。
     }
     setTutorialKind(kind);
   };
