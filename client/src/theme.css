@@ -14457,3 +14457,9 @@ body:has(.nda-field-lose-slump) .battle-field-badges {
 .kourin-screen{padding-top:12px !important}
 @media (max-width:767px){.kourin-screen{padding-top:8px !important}}
 .nda-room-choice-close{position:absolute !important;top:-22px !important;right:-10px !important;left:auto !important;z-index:520 !important}
+
+/* nda-chest-drop-corner-v1 (2026-12-20): 宝箱は上からドスッと
+   落ちて右下の角にゴトッと着地。 */
+.nda-victory-chest-wrap{position:absolute !important;right:14px;bottom:calc(var(--shell-bottom,0px) + 56px);z-index:30;animation:nda-chest-drop .72s cubic-bezier(.25,1.35,.4,1) both}
+@keyframes nda-chest-drop{0%{transform:translateY(-72dvh) scale(.92)}62%{transform:translateY(10px) scale(1.04,.94)}78%{transform:translateY(-8px) scale(1)}100%{transform:translateY(0) scale(1)}}
+@media (prefers-reduced-motion:reduce){.nda-victory-chest-wrap{animation:none}}
