@@ -1014,7 +1014,7 @@ function TutorialOverlayInner({
 
       <div
         ref={guideRef}
-        className={`nda-guide-panel${panelAtTop ? " nda-guide-panel--top" : ""}`}
+        className={`nda-guide-panel${step.id === "skill" ? " nda-guide-panel--center" : panelAtTop ? " nda-guide-panel--top" : ""}`}
         style={hideBubble ? { visibility: "hidden" } : undefined}
       >
         <div className="nda-guide-head">
