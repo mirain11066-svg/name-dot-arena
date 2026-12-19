@@ -344,11 +344,37 @@ export function buildTutorialParty(cards: Card[]): {
 
 // ---- Guide overlay ----------------------------------------
 
-function GuideBubble({ text }: { text: string }) {
+// nda-tutorial-sentence-v1: 説明は1文ずつ。タップで次の一文へ。
+function splitSentences(text: string): string[] {
+  const parts = text.match(/[^。！？…]+[。！？…]*/g) ?? [text];
+  return parts.map((s) => s.trim()).filter(Boolean);
+}
+
+function GuideBubble({
+  text,
+  onAllShown,
+}: {
+  text: string;
+  onAllShown?: (done: boolean) => void;
+}) {
+  const sentences = splitSentences(text);
+  const [idx, setIdx] = useState(0);
   const [shown, setShown] = useState(0);
+  const sentence = sentences[Math.min(idx, sentences.length - 1)] ?? "";
+  const isLast = idx >= sentences.length - 1;
+  const typing = shown < sentence.length;
+
+  useEffect(() => {
+    setIdx(0);
+  }, [text]);
+
+  useEffect(() => {
+    onAllShown?.(isLast && !typing);
+  }, [isLast, typing]); // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setShown(text.length);
+      setShown(sentence.length);
       return;
     }
     setShown(0);
@@ -356,20 +382,40 @@ function GuideBubble({ text }: { text: string }) {
     const id = window.setInterval(() => {
       n += 1;
       setShown(n);
-      const ch = text[n - 1];
+      const ch = sentence[n - 1];
       if (ch && ch !== " " && ch !== "　") playTypeBlip();
-      if (n >= text.length) window.clearInterval(id);
+      if (n >= sentence.length) window.clearInterval(id);
     }, 36);
     return () => window.clearInterval(id);
-  }, [text]);
+  }, [sentence]);
+
+  const advance = () => {
+    if (typing) {
+      setShown(sentence.length);
+    } else if (!isLast) {
+      setIdx(idx + 1);
+    }
+  };
+
   return (
-    <div className="nda-guide-bubble" role="status" aria-live="polite" aria-label={text}>
+    <button
+      type="button"
+      className="nda-guide-bubble"
+      role="status"
+      aria-live="polite"
+      aria-label={sentence}
+      onClick={advance}
+      style={{ width: "100%", textAlign: "left", cursor: isLast && !typing ? "default" : "pointer" }}
+    >
       <img src={guideSprite} alt="" aria-hidden="true" draggable={false} className="nda-guide-char" />
-      <p className="font-dot nda-guide-text">
-        {text.slice(0, shown)}
-        {shown < text.length && <span aria-hidden="true" className="nda-guide-caret">▌</span>}
-      </p>
-    </div>
+      <span className="font-dot nda-guide-text">
+        {sentence.slice(0, shown)}
+        {typing && <span aria-hidden="true" className="nda-guide-caret">▌</span>}
+        {!isLast && !typing && (
+          <span aria-hidden="true" className="nda-guide-caret"> ▼</span>
+        )}
+      </span>
+    </button>
   );
 }
 
@@ -378,16 +424,21 @@ export function TutorialWelcome({
 }: {
   onStart: (kind: TutorialKind) => void;
 }) {
+  const [readDone, setReadDone] = useState(false);
   return (
     <div className="nda-guide-welcome" role="dialog" aria-modal="true" aria-label="チュートリアルの案内">
       <div className="nda-guide-welcome-card">
         <p className="font-dot nda-guide-kicker">ようこそ</p>
         <h2 className="font-dot nda-guide-welcome-title">ネームドットアリーナへ！</h2>
-        <GuideBubble text="まずはガチャから確定！ モンスターとアイテムを引いて、そのままバトルへ行こう。" />
+        <GuideBubble
+          text="まずはガチャから確定！ モンスターとアイテムを引いて、そのままバトルへ行こう。"
+          onAllShown={setReadDone}
+        />
         <button
           type="button"
           className="font-dot nda-guide-main-btn"
           aria-label="ガチャチュートリアルをはじめる"
+          disabled={!readDone}
           onClick={() => onStart("summon")}
         >
           ガチャからはじめる
@@ -418,6 +469,7 @@ export function TutorialOverlay({
   const [stepIdx, setStepIdx] = useState(() => initialStep(kind));
   const [rect, setRect] = useState<Rect | null>(null);
   const [manualReady, setManualReady] = useState(false);
+  const [readDone, setReadDone] = useState(false);
   const step = steps[Math.min(stepIdx, steps.length - 1)];
   const stepRef = useRef(step);
   stepRef.current = step;
@@ -562,12 +614,12 @@ export function TutorialOverlay({
           </p>
           <h2 className="font-dot nda-guide-title">{step.title}</h2>
         </div>
-        <GuideBubble text={step.text()} />
+        <GuideBubble key={`${kind}-${step.id}`} text={step.text()} onAllShown={setReadDone} />
         {step.manual && (
           <button
             type="button"
             className="font-dot nda-guide-main-btn"
-            disabled={!manualReady}
+            disabled={!manualReady || !readDone}
             aria-label={step.manual}
             onClick={manualNext}
           >
