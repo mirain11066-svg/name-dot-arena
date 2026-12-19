@@ -106,6 +106,10 @@ type Step = {
   text: () => string;
   // Guide target(s): only these elements stay operable.
   targets: () => HTMLElement[];
+  // 操作できる範囲と、光らせる範囲を分けたい段用。
+  ringTargets?: () => HTMLElement[];
+  // このセレクタの要素を実際に押したら次へ進む段用。
+  advanceOnClickSelector?: string;
   // Auto-advance when the actual screen reaches this state.
   doneWhen?: () => boolean;
   // Manual advance button label (typing / reading steps).
@@ -382,14 +386,45 @@ const battleSteps: Step[] = [
     },
   },
   {
+    // nda-tutorial-lockon-v1: わざ選びの前に、赤い照準で
+    // 狙う相手を実際にタップして決めさせる。
+    id: "lockon",
+    title: "ロックオンしよう",
+    text: () =>
+      "わざを選ぶ前に、狙う相手を決めるよ。赤い照準が出ている相手が、今ロックオンしている相手だよ。狙いたい相手のカードをタップすると、照準がその相手へ移るよ。単体の攻撃わざは、ロックオンした相手に当たるよ。矢印は、自分のカードから狙いへ伸びるよ。左の味方は赤、真ん中の味方は青、右の味方は緑の矢印だよ。全体わざを選ぶと、矢印が敵全員へ分かれるよ。回復や味方を助けるわざは、矢印が味方へ向くよ。わざボタンに出る「とても効く」「効く」「ふつう」「効かない」「全く効かない」は、ロックオン中の相手との相性だよ。相手を変えると、相性の印も変わるよ。狙い直したいときは、わざを選ぶ前に別の相手をタップしてね。では、狙いたい相手をタップしてみてね。",
+    targets: () =>
+      findAll([
+        'button[aria-label*="にロックオンする"]:not(:disabled)',
+        ".command-deck",
+        ".ally-row",
+      ]),
+    ringTargets: () => {
+      const foes = findAll(['button[aria-label*="にロックオンする"]:not(:disabled)']);
+      return foes.length ? foes : findAll([".command-deck", ".ally-row"]);
+    },
+    gateRead: true,
+    advanceOnClickSelector: 'button[aria-label*="にロックオンする"]',
+    doneWhen: () =>
+      exists(['[aria-label="勝利"]', '[aria-label="敗北"]']) ||
+      (exists([".foe-row"]) && !exists([".command-deck"])),
+  },
+  {
     id: "skill",
     title: "わざを選ぼう",
     text: () =>
-      "味方1枚ずつ、使うわざを選んでね。わざのオレンジの数字が威力だよ。威力が大きいほど、ダメージも大きいよ。ダメージは、威力と自分のこうげき、相手のぼうぎょで決まるよ。威力が「-」のわざは、回復や能力変化などの効果わざだよ。「近」は近くの攻撃、「遠」は遠くの攻撃だよ。「単」は相手1枚、「全」は相手全員に当たるよ。全体わざは威力が低めだけど、全員に当たるよ。CTはクールタイムのことだよ。CT1と書いてあるわざは、使ったあと1ラウンド待たないと使えないよ。待っている間は、そのわざは選べないよ。単体のわざは、狙う相手も選んでね。矢印が出たら、狙いが合ってる合図だよ。わざ名の横の印を押すと、わざの説明が見られるよ。全部選ぶとラウンドが始まるよ。",
+      "味方1枚ずつ、使うわざを選んでね。わざのオレンジの数字が威力だよ。威力が大きいほど、ダメージも大きいよ。ダメージは、威力と自分のこうげき、相手のぼうぎょで決まるよ。威力が「-」のわざは、回復や能力変化などの効果わざだよ。「近」は近くの攻撃、「遠」は遠くの攻撃だよ。「単」は相手1枚、「全」は相手全員に当たるよ。全体わざは威力が低めだけど、全員に当たるよ。CTはクールタイムのことだよ。CT1と書いてあるわざは、使ったあと1ラウンド待たないと使えないよ。待っている間は、そのわざは選べないよ。単体のわざは、赤い照準でロックオンした相手に当たるよ。狙い直したいときは、わざを選ぶ前に別の相手をタップしてね。矢印が出たら、狙いが合ってる合図だよ。わざ名の横の印を押すと、わざの説明が見られるよ。全部選ぶとラウンドが始まるよ。",
     targets: () => {
       const grid = findAll([".skill-grid"]);
-      if (grid.length) return grid;
+      // nda-tutorial-lockon-v1: わざ選びの途中でも、相手を
+      // タップしてロックオンを移し替えられる。
+      const foes = findAll(['button[aria-label*="にロックオンする"]:not(:disabled)']);
+      if (grid.length) return [...grid, ...foes];
       // 回復先・アイテム先の選択中はコマンド欄全体が対象。
+      return findAll([".command-deck", ".ally-row"]);
+    },
+    ringTargets: () => {
+      const grid = findAll([".skill-grid"]);
+      if (grid.length) return grid;
       return findAll([".command-deck", ".ally-row"]);
     },
     gateRead: true,
@@ -478,7 +513,9 @@ export function buildTutorialParty(cards: Card[]): {
 
 // ---- Guide overlay ----------------------------------------
 
-// nda-tutorial-sentence-v1: 説明は1文ずつ。タップで次の一文へ。
+// nda-tutorial-sentence-v1: 説明は1文ずつ。
+// nda-tutorial-auto-sentence-v1: 吹き出しをタップしなくても、
+// 読み終わる間隔で自動で次の一文へ進む。
 function splitSentences(text: string): string[] {
   const parts = text.match(/[^。！？…]+[。！？…]*/g) ?? [text];
   return parts.map((s) => s.trim()).filter(Boolean);
@@ -519,37 +556,34 @@ function GuideBubble({
       const ch = sentence[n - 1];
       if (ch && ch !== " " && ch !== "　") playTypeBlip();
       if (n >= sentence.length) window.clearInterval(id);
-    }, 36);
+    }, 28);
     return () => window.clearInterval(id);
   }, [sentence]);
 
-  const advance = () => {
-    if (typing) {
-      setShown(sentence.length);
-    } else if (!isLast) {
-      setIdx(idx + 1);
-    }
-  };
+  // 最後の一文以外は、表示し終わって少し読む間を置いてから
+  // 自動で次へ。操作段は最後の一文まで表示されてから
+  // 対象が押せる（gateRead）形を維持する。
+  useEffect(() => {
+    if (typing || isLast) return;
+    const wait = Math.min(1900, Math.max(950, 850 + sentence.length * 30));
+    const id = window.setTimeout(() => setIdx((i) => i + 1), wait);
+    return () => window.clearTimeout(id);
+  }, [typing, isLast, sentence]);
 
   return (
-    <button
-      type="button"
+    <div
       className="nda-guide-bubble"
       role="status"
       aria-live="polite"
       aria-label={sentence}
-      onClick={advance}
-      style={{ width: "100%", textAlign: "left", cursor: isLast && !typing ? "default" : "pointer" }}
+      style={{ width: "100%", textAlign: "left" }}
     >
       <img src={guideSprite} alt="" aria-hidden="true" draggable={false} className="nda-guide-char" />
       <span className="font-dot nda-guide-text">
         {sentence.slice(0, shown)}
         {typing && <span aria-hidden="true" className="nda-guide-caret">▌</span>}
-        {!isLast && !typing && (
-          <span aria-hidden="true" className="nda-guide-caret"> ▼</span>
-        )}
       </span>
-    </button>
+    </div>
   );
 }
 
@@ -565,7 +599,7 @@ export function TutorialWelcome({
         <p className="font-dot nda-guide-kicker">ようこそ</p>
         <h2 className="font-dot nda-guide-welcome-title">ネームドットアリーナへ！</h2>
         <GuideBubble
-          text="ようこそ、ネームドットアリーナへ！ このゲームは、名前を入れるとその名前のカードが生まれるよ。モンスターとアイテムを引いて、そのままバトルまで案内するね。説明は1文ずつ出るから、吹き出しをタップして読んでね。"
+          text="ようこそ、ネームドットアリーナへ！ このゲームは、名前を入れるとその名前のカードが生まれるよ。モンスターとアイテムを引いて、そのままバトルまで案内するね。説明は1文ずつ、自動で進むよ。"
           onAllShown={setReadDone}
         />
         <button
@@ -606,6 +640,7 @@ export function TutorialOverlay({
   const [manualReady, setManualReady] = useState(false);
   const [readDone, setReadDone] = useState(false);
   const readDoneRef = useRef(false);
+  const targetClickedRef = useRef(false);
   const step = steps[Math.min(stepIdx, steps.length - 1)];
   const stepRef = useRef(step);
   stepRef.current = step;
@@ -620,6 +655,7 @@ export function TutorialOverlay({
 
   useEffect(() => {
     readDoneRef.current = false;
+    targetClickedRef.current = false;
     setReadDone(false);
   }, [kind, stepIdx]);
 
@@ -632,9 +668,13 @@ export function TutorialOverlay({
       // nda-tutorial-noskip-v1: ガチャをキャンセル・失敗で
       // 名前入力へ戻ったら、その段の最初へ戻す。スキップ
       // 不可でも詰まって進めなくならないように。
+      // nda-tutorial-loop-fix-v1: チケット段では名前入力欄が
+      // 画面に残っているため、それを「名前入力へ戻った」と
+      // 誤判定して1段目へ戻し、1/13でループしていた。
+      // 戻すのはダイヤル・生成待ちから戻ったときだけ。
       if (
         kind === "summon" &&
-        /-(ticket|dial|wait)$/.test(s.id) &&
+        /-(dial|wait)$/.test(s.id) &&
         exists(["#summon-name"]) &&
         !exists([".gacha-wait", ".summon-reveal", ".gacha-dial-closeup"])
       ) {
@@ -662,11 +702,15 @@ export function TutorialOverlay({
         setManualReady(false);
         return;
       }
+      if (s.advanceOnClickSelector && targetClickedRef.current) {
+        setStepIdx((i) => Math.min(i + 1, steps.length - 1));
+        return;
+      }
       if (s.doneWhen?.()) {
         setStepIdx((i) => Math.min(i + 1, steps.length - 1));
         return;
       }
-      const targets = s.targets();
+      const targets = s.ringTargets ? s.ringTargets() : s.targets();
       setRect(unionRect(targets));
       setManualReady(s.manual ? (s.manualReady ? s.manualReady() : true) : false);
     };
@@ -712,7 +756,18 @@ export function TutorialOverlay({
       return targets.some((el) => el === t || el.contains(t));
     };
     const block = (e: Event) => {
-      if (canInteract(e.target as HTMLElement | null)) return;
+      const t = e.target as HTMLElement | null;
+      if (canInteract(t)) {
+        const s = stepRef.current;
+        if (
+          e.type === "click" &&
+          s.advanceOnClickSelector &&
+          t?.closest(s.advanceOnClickSelector)
+        ) {
+          targetClickedRef.current = true;
+        }
+        return;
+      }
       e.preventDefault();
       e.stopPropagation();
     };
