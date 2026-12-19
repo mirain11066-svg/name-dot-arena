@@ -37,6 +37,8 @@ import menuBgmUrl from "./assets/menu-bgm.mp3";
 import homeBgm2Url from "./assets/home-bgm-forget-me-not.mp3";
 // nda-home-bgm-random-v2: ランダムなホームBGM3つ目（未來添付2026-12-20）
 import homeBgm3Url from "./assets/home-bgm-spell-and-hearth.mp3";
+// nda-home-bgm-random-v3: ランダムなホームBGM4つ目（Drive・未來指定2026-12-20）
+import homeBgm4Url from "./assets/home-bgm-konbini-coffee.mp3";
 import { LoopPlayer, audioCtx, evictAudioBuffer, installAudioUnlock, loadAudioBuffer, playCoinFanfare, playCoinTick, playFileSe, seBus } from "./audio";
 import navSummonIcon from "./assets/nav-summon-icon.webp";
 import castleTownBg from "./assets/castle-town-bg.webp";
@@ -6605,13 +6607,14 @@ export function App() {
   // battle BGM.
   const menuBgmRef = useRef<LoopPlayer | null>(null);
   const menuBgmUrlRef = useRef<string>(menuBgmUrl);
-  // nda-home-bgm-random-v2: ホームBGMは3曲候補。10分間隔で
-  // 40%の確率で別の曲に切り替わる。
+  const homeBgmFadeRef = useRef(false);
+  // nda-home-bgm-random-v3: ホームBGMは4曲候補。10分間隔で
+  // 25%の確率で別の曲にフェードで切り替わる。
   const [homeBgmUrl, setHomeBgmUrl] = useState<string>(menuBgmUrl);
   useEffect(() => {
-    const candidates = [menuBgmUrl, homeBgm2Url, homeBgm3Url];
+    const candidates = [menuBgmUrl, homeBgm2Url, homeBgm3Url, homeBgm4Url];
     const t = window.setInterval(() => {
-      if (Math.random() >= 0.4) return;
+      if (Math.random() >= 0.25) return;
       setHomeBgmUrl((prev) => {
         const others = candidates.filter((u) => u !== prev);
         return others[Math.floor(Math.random() * others.length)] ?? prev;
@@ -6623,8 +6626,12 @@ export function App() {
     const inBattle = tab === "battle" && battleActive;
     if (!menuBgmRef.current || menuBgmUrlRef.current !== homeBgmUrl) {
       if (menuBgmRef.current) {
-        menuBgmRef.current.pause();
-        evictAudioBuffer(menuBgmUrlRef.current);
+        // nda-home-bgm-crossfade-v1: 旧曲は長めにフェードアウト、
+        // 新曲は下の start でフェードインして重なる。
+        menuBgmRef.current.pause(2.5);
+        homeBgmFadeRef.current = true;
+        const oldUrl = menuBgmUrlRef.current;
+        window.setTimeout(() => evictAudioBuffer(oldUrl), 3000);
       }
       menuBgmUrlRef.current = homeBgmUrl;
       menuBgmRef.current = new LoopPlayer(homeBgmUrl, 0.32, true);
@@ -6644,7 +6651,12 @@ export function App() {
         player.pause();
         return;
       }
-      player.play();
+      if (homeBgmFadeRef.current) {
+        homeBgmFadeRef.current = false;
+        player.play(2.5);
+      } else {
+        player.play();
+      }
     };
     if (inBattle) {
       player.pause();

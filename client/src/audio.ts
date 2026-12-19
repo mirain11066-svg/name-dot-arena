@@ -350,6 +350,7 @@ export class LoopPlayer {
   private generation = 0;
   wanted = false;
   playing = false;
+  private pendingFadeIn = 0; // nda-home-bgm-crossfade-v1
   onEnded: (() => void) | null = null;
 
   constructor(
@@ -372,7 +373,8 @@ export class LoopPlayer {
     }
   }
 
-  play(): void {
+  play(fadeInSeconds = 0): void {
+    if (fadeInSeconds > 0) this.pendingFadeIn = fadeInSeconds;
     this.wanted = true;
     if (audioHidden()) {
       pendingPlayers.add(this);
@@ -441,7 +443,7 @@ export class LoopPlayer {
     this.play();
   }
 
-  pause(): void {
+  pause(fadeSeconds = 0.28): void {
     this.wanted = false;
     this.generation += 1;
     pendingPlayers.delete(this);
@@ -465,9 +467,9 @@ export class LoopPlayer {
         if (gain) {
           gain.gain.cancelScheduledValues(t);
           gain.gain.setValueAtTime(gain.gain.value, t);
-          gain.gain.linearRampToValueAtTime(0, t + 0.28);
+          gain.gain.linearRampToValueAtTime(0, t + fadeSeconds); // nda-home-bgm-crossfade-v1
         }
-        source.stop(t + 0.3);
+        source.stop(t + fadeSeconds + 0.02);
       } catch {
         // Already stopped.
       }
@@ -538,9 +540,12 @@ export class LoopPlayer {
     // BGMフェードインは短く。長く0から上げると、再開の
     // たびに「勝手に音量が下がった」ように聞こえる。
     const fadeStart = ctx.currentTime;
-    const from = this.offset > 0 ? this.volume * 0.85 : this.volume * 0.4;
+    // nda-home-bgm-crossfade-v1: 曲切替時は長めにフェードイン。
+    const fadeIn = this.pendingFadeIn;
+    this.pendingFadeIn = 0;
+    const from = fadeIn > 0 ? 0 : this.offset > 0 ? this.volume * 0.85 : this.volume * 0.4;
     gain.gain.setValueAtTime(from, fadeStart);
-    gain.gain.linearRampToValueAtTime(this.volume, fadeStart + 0.18);
+    gain.gain.linearRampToValueAtTime(this.volume, fadeStart + (fadeIn > 0 ? fadeIn : 0.18));
     this.gainNode = gain;
     source.connect(gain);
     // Through the music bus: 設定のマスター／音楽音量が効く。
