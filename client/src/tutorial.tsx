@@ -761,13 +761,18 @@ function TutorialOverlayInner({
       // nda-tutorial-hide-bubble-v1: ガチャ演出中（チケット
       // 投入・ダイヤル・生成中・カード登場）は吹き出しを
       // 出さない。うるさいから。演出が終わってから出す。
-      const演出中 =
+      // nda-tutorial-guide-exception-v1: ここは元々
+      // 「const演出中 =」と空白なしで書かれていて、宣言で
+      // なく未宣言変数への代入になり、strict modeで毎tick
+      // ReferenceError→ガイド例外受け皿の「もう一度
+      // はじめる」が無限に出ていた。変数名は英字にする。
+      const inCinema =
         exists([".nda-feed", ".gacha-wait"]) ||
         /-(dial|wait)$/.test(s.id) ||
         (/-reveal$/.test(s.id) && Date.now() - stepStartRef.current < 1600);
       // nda-tutorial-start-noload-v1: 値が同じtickでは再描画
       // しない（スマホでガイドが重くなって落ちるのを防ぐ）。
-      setHideBubble((prev) => (prev === 演出中 ? prev : 演出中));
+      setHideBubble((prev) => (prev === inCinema ? prev : inCinema));
       if (/-(dial|wait)$/.test(s.id) && !readDoneRef.current) {
         readDoneRef.current = true;
         setReadDone(true);
