@@ -32,6 +32,9 @@ export const SUMMON_NAME_COLLISIONS: Record<string, { name: string; work: string
   // ガウェイン: グラブル側と七つの大罪側から選べる (2026-12-19, nda-gawain-v1)。
   "ガウェイン": [{ name: "ガウェイン（黙示録の四騎士）", work: "黙示録の四騎士" }, { name: "ガウェイン", work: "グランブルーファンタジー" }],
   "がうぇいん": [{ name: "ガウェイン（黙示録の四騎士）", work: "黙示録の四騎士" }, { name: "ガウェイン", work: "グランブルーファンタジー" }],
+  // スグリ: 通常と青の円盤から選べる (2026-12-19, nda-suguri-kasumi-v1)。
+  "スグリ": [{ name: "スグリ", work: "碧の仮面" }, { name: "スグリ（青の円盤）", work: "青の円盤" }],
+  "すぎり": [{ name: "スグリ", work: "碧の仮面" }, { name: "スグリ（青の円盤）", work: "青の円盤" }],
   // アーロン/カオス: 作品で選べる (2026-12-19, nda-ff20261219-v1)。
   "アーロン": [{ name: "アーロン（ONE PIECE）", work: "ONE PIECE" }, { name: "アーロン（FINAL FANTASY X）", work: "FINAL FANTASY X" }],
   "あーろん": [{ name: "アーロン（ONE PIECE）", work: "ONE PIECE" }, { name: "アーロン（FINAL FANTASY X）", work: "FINAL FANTASY X" }],
