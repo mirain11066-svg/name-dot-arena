@@ -2643,7 +2643,7 @@ function CardViewInner({
                 }
               />
               {((fighter as { atkBoost?: number }).atkBoost ?? 0) > 0 && (
-                <span aria-label={`力の実×${(fighter as { atkBoost?: number }).atkBoost}`}
+                <span aria-label={`パワーベリー×${(fighter as { atkBoost?: number }).atkBoost}`}
                   className="font-dot inline-flex items-center gap-0.5 self-start rounded-full font-black text-white"
                   style={{ padding: compact ? "1px 5px 1px 1px" : "1.5px 7px 1.5px 1.5px", fontSize: compact ? 9.5 : 11.5, lineHeight: 1.15,
                     background: "linear-gradient(180deg,rgba(244,83,42,0.92),rgba(194,46,12,0.92))", border: "1.5px solid rgba(255,233,168,0.9)",

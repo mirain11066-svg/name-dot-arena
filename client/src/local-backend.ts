@@ -480,13 +480,13 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
   },
   async buyPowerFruit() {
     const s = db();
-    if (s.coins < 1500) throw new Error(`CPが足りないよ。力の実は1,500CP（今 ${s.coins.toLocaleString()}CP）`);
+    if (s.coins < 1500) throw new Error(`CPが足りないよ。パワーベリーは1,500CP（今 ${s.coins.toLocaleString()}CP）`);
     s.coins -= 1500; s.powerFruits = (s.powerFruits ?? 0) + 1; save();
     return { ok: true as const, coins: s.coins, powerFruits: s.powerFruits };
   },
   async applyPowerFruit(args) {
     const s = db();
-    if ((s.powerFruits ?? 0) < 1) throw new Error("力の実を持っていないよ。ショップで買ってね");
+    if ((s.powerFruits ?? 0) < 1) throw new Error("パワーベリーを持っていないよ。ショップで買ってね");
     const card = s.cards.find((c) => c.id === args.cardId);
     if (!card) throw new Error("カードが見つかりません");
     const total = (card.atkBoost ?? 0) + (card.defBoost ?? 0) + (card.spdBoost ?? 0);
@@ -498,13 +498,13 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
 
   async buyResetFruit() {
     const s = db();
-    if (s.coins < 100) throw new Error(`CPが足りないよ。リセットの実は100CP（今 ${s.coins.toLocaleString()}CP）`);
+    if (s.coins < 100) throw new Error(`CPが足りないよ。マッサラサラダは100CP（今 ${s.coins.toLocaleString()}CP）`);
     s.coins -= 100; s.resetFruits = (s.resetFruits ?? 0) + 1; save();
     return { ok: true as const, coins: s.coins, resetFruits: s.resetFruits };
   },
   async applyResetFruit(args) {
     const s = db();
-    if ((s.resetFruits ?? 0) < 1) throw new Error("リセットの実を持っていないよ。ショップで買ってね");
+    if ((s.resetFruits ?? 0) < 1) throw new Error("マッサラサラダを持っていないよ。ショップで買ってね");
     const card = s.cards.find((c) => c.id === args.cardId);
     if (!card) throw new Error("カードが見つかりません");
     const total = (card.atkBoost ?? 0) + (card.defBoost ?? 0) + (card.spdBoost ?? 0);

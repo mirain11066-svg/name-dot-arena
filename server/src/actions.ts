@@ -5949,13 +5949,13 @@ export const Actions = {
   }),
 
   buyPowerFruit: defineAction({
-    description: "Buys one 力の実 in the ショップ for 1500 CP.",
+    description: "Buys one パワーベリー in the ショップ for 1500 CP.",
     request: z.object({}),
     response: z.object({ ok: z.literal(true), coins: z.number(), powerFruits: z.number() }),
     async handler(ctx): Promise<{ ok: true; coins: number; powerFruits: number }> {
       const prof = await ensureProfile(ctx);
       if (prof.coins < POWER_FRUIT_PRICE) {
-        throw new Error(`CPが足りないよ。力の実は${POWER_FRUIT_PRICE.toLocaleString()}CP（今 ${prof.coins.toLocaleString()}CP）`);
+        throw new Error(`CPが足りないよ。パワーベリーは${POWER_FRUIT_PRICE.toLocaleString()}CP（今 ${prof.coins.toLocaleString()}CP）`);
       }
       const db = ctx.db<typeof schema>();
       await db.update(schema.profile).set({
@@ -5968,12 +5968,12 @@ export const Actions = {
   }),
 
   applyPowerFruit: defineAction({
-    description: "Uses one 力の実 on a card: こうげき+1 permanently. Stat boosts cap at +10 total across こうげき/ぼうぎょ/すばやさ.",
+    description: "Uses one パワーベリー on a card: こうげき+1 permanently. Stat boosts cap at +10 total across こうげき/ぼうぎょ/すばやさ.",
     request: z.object({ cardId: z.number().int().positive() }),
     response: z.object({ ok: z.literal(true), powerFruits: z.number(), cardName: z.string(), atkBoost: z.number(), totalBoost: z.number() }),
     async handler(ctx, args) {
       const prof = await ensureProfile(ctx);
-      if ((prof.powerFruits ?? 0) < 1) throw new Error("力の実を持っていないよ。ショップで買ってね");
+      if ((prof.powerFruits ?? 0) < 1) throw new Error("パワーベリーを持っていないよ。ショップで買ってね");
       const db = ctx.db<typeof schema>();
       const rows = await db.select().from(schema.cards).where(eq(schema.cards.id, args.cardId)).limit(1);
       const row = rows[0];
@@ -5988,12 +5988,12 @@ export const Actions = {
   }),
 
   buyResetFruit: defineAction({
-    description: "Buys one リセットの実 in the ショップ for 100 CP.",
+    description: "Buys one マッサラサラダ in the ショップ for 100 CP.",
     request: z.object({}),
     response: z.object({ ok: z.literal(true), coins: z.number(), resetFruits: z.number() }),
     async handler(ctx): Promise<{ ok: true; coins: number; resetFruits: number }> {
       const prof = await ensureProfile(ctx);
-      if (prof.coins < RESET_FRUIT_PRICE) throw new Error(`CPが足りないよ。リセットの実は${RESET_FRUIT_PRICE}CP（今 ${prof.coins.toLocaleString()}CP）`);
+      if (prof.coins < RESET_FRUIT_PRICE) throw new Error(`CPが足りないよ。マッサラサラダは${RESET_FRUIT_PRICE}CP（今 ${prof.coins.toLocaleString()}CP）`);
       const db = ctx.db<typeof schema>();
       await db.update(schema.profile).set({
         coins: sql`${schema.profile.coins} - ${RESET_FRUIT_PRICE}`,
@@ -6005,12 +6005,12 @@ export const Actions = {
   }),
 
   applyResetFruit: defineAction({
-    description: "Uses one リセットの実: all stat boosts on the card return to zero and the boost display disappears.",
+    description: "Uses one マッサラサラダ: all stat boosts on the card return to zero and the boost display disappears.",
     request: z.object({ cardId: z.number().int().positive() }),
     response: z.object({ ok: z.literal(true), resetFruits: z.number(), cardName: z.string() }),
     async handler(ctx, args) {
       const prof = await ensureProfile(ctx);
-      if ((prof.resetFruits ?? 0) < 1) throw new Error("リセットの実を持っていないよ。ショップで買ってね");
+      if ((prof.resetFruits ?? 0) < 1) throw new Error("マッサラサラダを持っていないよ。ショップで買ってね");
       const db = ctx.db<typeof schema>();
       const rows = await db.select().from(schema.cards).where(eq(schema.cards.id, args.cardId)).limit(1);
       const row = rows[0];
