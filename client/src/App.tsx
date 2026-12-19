@@ -5462,6 +5462,7 @@ function ShopView({ cards }: { cards: Card[] }) {
   const spdFruits = profile.data?.spdFruits ?? 0;
   const spdFruitPrice = profile.data?.spdFruitPrice ?? 1500;
   const [confirmSpdCard, setConfirmSpdCard] = useState<Card | null>(null);
+  const [useKind, setUseKind] = useState<"sleeve" | "atk" | "reset" | "def" | "spd" | null>(null);
   const [fruitCelebrate, setFruitCelebrate] = useState<{ art: string; title: string; line: string; color: string } | null>(null);
   const price = profile.data?.premiumSealPrice ?? 5000;
   const buy = useMutation({
@@ -5611,6 +5612,7 @@ function ShopView({ cards }: { cards: Card[] }) {
         >
           {buy.isPending ? "購入中…" : coins < price ? "CP不足" : "買う"}
         </button>
+        <button type="button" disabled={seals === 0} onClick={() => setUseKind("sleeve")} aria-label="使うカードを選ぶ" className="font-dot shrink-0 rounded-[10px] px-3 py-2.5 text-[15px] font-black text-white disabled:opacity-40 sm:px-5" style={{ background: "linear-gradient(180deg,#7ac7ff,#2f7bff 55%,#1d4ed8)", border: "1.5px solid #1e3a8a", boxShadow: "0 3px 0 #1e3a8a", textShadow: "0 1.5px 0 rgba(10,20,80,0.7)" }}>使う</button>
       </div>
 
 
@@ -5643,6 +5645,7 @@ function ShopView({ cards }: { cards: Card[] }) {
         >
           {buyFruit.isPending ? "購入中…" : coins < fruitPrice ? "CP不足" : "買う"}
         </button>
+        <button type="button" disabled={fruits === 0} onClick={() => setUseKind("atk")} aria-label="使うカードを選ぶ" className="font-dot shrink-0 rounded-[10px] px-3 py-2.5 text-[15px] font-black text-white disabled:opacity-40 sm:px-5" style={{ background: "linear-gradient(180deg,#7ac7ff,#2f7bff 55%,#1d4ed8)", border: "1.5px solid #1e3a8a", boxShadow: "0 3px 0 #1e3a8a", textShadow: "0 1.5px 0 rgba(10,20,80,0.7)" }}>使う</button>
       </div>
       <h3 className="font-dot mt-6 text-[16px] font-black text-[#5a3d05]" style={{ textShadow: "0 1.5px 0 #fff, 0 0 12px rgba(255,233,168,0.9)" }}>
         パワーベリーを使うカード{fruits > 0 ? `（あと${fruits}個使える）` : ""}
@@ -5683,6 +5686,7 @@ function ShopView({ cards }: { cards: Card[] }) {
           style={{ background: "linear-gradient(180deg,#7dd3fc,#0284c7 55%,#075985)", border: "1.5px solid #0c4a6e", boxShadow: "0 3px 0 #0c4a6e" }}>
           {buyResetFruit.isPending ? "購入中…" : coins < resetFruitPrice ? "CP不足" : "買う"}
         </button>
+        <button type="button" disabled={resetFruits === 0} onClick={() => setUseKind("reset")} aria-label="使うカードを選ぶ" className="font-dot shrink-0 rounded-[10px] px-3 py-2.5 text-[15px] font-black text-white disabled:opacity-40 sm:px-5" style={{ background: "linear-gradient(180deg,#7ac7ff,#2f7bff 55%,#1d4ed8)", border: "1.5px solid #1e3a8a", boxShadow: "0 3px 0 #1e3a8a", textShadow: "0 1.5px 0 rgba(10,20,80,0.7)" }}>使う</button>
       </div>
       <h3 className="font-dot mt-6 text-[16px] font-black text-[#5a3d05]">マッサラサラダを使うカード{resetFruits > 0 ? `（あと${resetFruits}個使える）` : ""}</h3>
       <div className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
@@ -5717,6 +5721,7 @@ function ShopView({ cards }: { cards: Card[] }) {
           style={{ background: "linear-gradient(180deg,#4ade80,#16a34a 55%,#166534)", border: "1.5px solid #14532d", boxShadow: "0 3px 0 #14532d" }}>
           {buyDefFruit.isPending ? "購入中…" : coins < defFruitPrice ? "CP不足" : "買う"}
         </button>
+        <button type="button" disabled={defFruits === 0} onClick={() => setUseKind("def")} aria-label="使うカードを選ぶ" className="font-dot shrink-0 rounded-[10px] px-3 py-2.5 text-[15px] font-black text-white disabled:opacity-40 sm:px-5" style={{ background: "linear-gradient(180deg,#7ac7ff,#2f7bff 55%,#1d4ed8)", border: "1.5px solid #1e3a8a", boxShadow: "0 3px 0 #1e3a8a", textShadow: "0 1.5px 0 rgba(10,20,80,0.7)" }}>使う</button>
       </div>
       <h3 className="font-dot mt-6 text-[16px] font-black text-[#5a3d05]">カチコチメロンを使うカード{defFruits > 0 ? `（あと${defFruits}個使える）` : ""}</h3>
       {defFruits === 0 && <p className="mt-1 text-[12.5px] font-bold text-[#6b4d12]">まずカチコチメロンを買ってね。</p>}
@@ -5752,6 +5757,7 @@ function ShopView({ cards }: { cards: Card[] }) {
           style={{ background: "linear-gradient(180deg,#c084fc,#9333ea 55%,#6b21a8)", border: "1.5px solid #581c87", boxShadow: "0 3px 0 #581c87" }}>
           {buySpdFruit.isPending ? "購入中…" : coins < spdFruitPrice ? "CP不足" : "買う"}
         </button>
+        <button type="button" disabled={spdFruits === 0} onClick={() => setUseKind("spd")} aria-label="使うカードを選ぶ" className="font-dot shrink-0 rounded-[10px] px-3 py-2.5 text-[15px] font-black text-white disabled:opacity-40 sm:px-5" style={{ background: "linear-gradient(180deg,#7ac7ff,#2f7bff 55%,#1d4ed8)", border: "1.5px solid #1e3a8a", boxShadow: "0 3px 0 #1e3a8a", textShadow: "0 1.5px 0 rgba(10,20,80,0.7)" }}>使う</button>
       </div>
       <h3 className="font-dot mt-6 text-[16px] font-black text-[#5a3d05]">スピードグレープを使うカード{spdFruits > 0 ? `（あと${spdFruits}個使える）` : ""}</h3>
       {spdFruits === 0 && <p className="mt-1 text-[12.5px] font-bold text-[#6b4d12]">まずスピードグレープを買ってね。</p>}
@@ -5825,6 +5831,27 @@ function ShopView({ cards }: { cards: Card[] }) {
             ))}
           </div>
         </>
+      )}
+
+      {useKind && (
+        <div className="fixed inset-0 z-[60] overflow-y-auto p-3" style={{ background: "linear-gradient(180deg,#fff8e6,#ffe9c9)" }} role="dialog" aria-modal="true" aria-label="使うカードを選ぶ">
+          <div className="mx-auto max-w-[760px]">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="font-dot text-[18px] font-black text-[#5a3d05]">使うカードを選んでね</h3>
+              <button type="button" onClick={() => setUseKind(null)} aria-label="閉じる" className="font-dot rounded-full px-4 py-2 text-[14px] font-black text-white" style={{ background: "linear-gradient(180deg,#ff8a7a,#d92b2b)", border: "1.5px solid #8a1408", boxShadow: "0 3px 0 #8a1408" }}>閉じる</button>
+            </div>
+            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="カード名で検索" aria-label="カード名で検索" autoComplete="off" className="font-dot mt-3 w-full rounded-[10px] px-3 py-2 text-[14px] font-bold text-[#3a2c08]" style={{ background: "#fffdf2", border: "2px solid #b98d2f" }} />
+            <div className="mt-3 grid grid-cols-3 gap-2.5 pb-8 sm:grid-cols-4 lg:grid-cols-6">
+              {cards.filter((c) => c.classId !== "item" && (search.trim() === "" || c.name.includes(search.trim())) && (useKind === "sleeve" ? !c.premium : useKind === "reset" ? ((c.atkBoost ?? 0) + (c.defBoost ?? 0) + (c.spdBoost ?? 0)) > 0 : ((c.atkBoost ?? 0) + (c.defBoost ?? 0) + (c.spdBoost ?? 0)) < 10)).slice(0, 120).map((card) => (
+                <button key={card.id} type="button" className="block text-left" aria-label={`「${card.name}」に使う`}
+                  onClick={() => { setUseKind(null); if (useKind === "sleeve") setConfirmCard(card); else if (useKind === "atk") setConfirmFruitCard(card); else if (useKind === "reset") setConfirmResetCard(card); else if (useKind === "def") setConfirmDefCard(card); else setConfirmSpdCard(card); }}>
+                  <CardTile fighter={card} />
+                  <p className="font-dot mt-0.5 text-center text-[11px] font-black text-[#8c3a08]">強化 +{(card.atkBoost ?? 0) + (card.defBoost ?? 0) + (card.spdBoost ?? 0)}/10</p>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
       )}
 
       {confirmFruitCard && (

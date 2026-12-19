@@ -14132,3 +14132,8 @@ html[data-nda-fps="30"] .battle-arena .fighter-card-box[style*="hit-shake"] {
   top: 50% !important; bottom: auto !important;
   transform: translate(-50%, -50%) !important;
 }
+
+/* nda-shop-products-only-v1 (2026-12-20): ショップは商品だけ。
+   見出し・所持一覧・カード一覧は出さない（使うでコレクション）。 */
+.shop-screen > h2, .shop-screen > h3, .shop-screen > label,
+.shop-screen > p, .shop-screen > div.grid { display: none !important; }
