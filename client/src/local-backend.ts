@@ -375,17 +375,79 @@ function myColleLocalState() {
     maxCollections: 20, maxCards: 90,
   };
 }
-function rollMyColleChestLocal(): { bgId: string; bgName: string } | null {
+function rollMyColleChestLocal(force = false): { bgId: string; bgName: string } | null {
   const s = db();
   const m = myColleLocal(s);
   const locked = Object.keys(MYCOLLE_CHEST_BGS_LOCAL)
     .filter((id) => !m.unlockedBgs.includes(id));
-  if (locked.length === 0 || Math.random() >= 0.2) return null;
+  if (locked.length === 0 || (!force && Math.random() >= 0.2)) return null;
   const bgId = locked[Math.floor(Math.random() * locked.length)]!;
   m.unlockedBgs.push(bgId);
   return { bgId, bgName: MYCOLLE_CHEST_BGS_LOCAL[bgId]! };
 }
 
+
+// nda-victory-chest-v1 (local mirror)
+function rollVictoryChestLocal() {
+  if (Math.random() >= 0.5) return null;
+  const s = db();
+  const tiers = [
+    { kind: "wood", label: "木の宝箱", w: 40, cp: 100, tickets: 3 },
+    { kind: "copper", label: "銅の宝箱", w: 25, cp: 200, tickets: 5 },
+    { kind: "silver", label: "銀の宝箱", w: 15, cp: 400, tickets: 10 },
+    { kind: "gold", label: "金の宝箱", w: 10, cp: 800, tickets: 20 },
+    { kind: "purple", label: "紫の宝箱", w: 6, cp: 1500, tickets: 30 },
+    { kind: "gradient", label: "虹色の宝箱", w: 4, cp: 3000, tickets: 50 },
+  ];
+  let roll = Math.random() * 100;
+  const tier = tiers.find((t) => (roll -= t.w) < 0) ?? tiers[0]!;
+  const rewards = [
+    { k: "cp", w: 30 }, { k: "item", w: 15 }, { k: "monster", w: 15 },
+    { k: "ticket", w: 15 }, { k: "title", w: 5 }, { k: "homeBg", w: 5 },
+    { k: "homeBgm", w: 5 }, { k: "mycolle", w: 10 },
+  ];
+  roll = Math.random() * 100;
+  const rewardKind = (rewards.find((r) => (roll -= r.w) < 0) ?? rewards[0]!).k;
+  const base = { kind: tier.kind, label: tier.label };
+  if (rewardKind === "ticket") {
+    settleTickets(s); s.tickets = (s.tickets ?? 0) + tier.tickets;
+    return { ...base, rewardKind, rewardLabel: `ガチャチケット×${tier.tickets}`, rewardValue: String(tier.tickets) };
+  }
+  if (rewardKind === "title" && !s.claimedQuests.includes("chest-title-lucky")) {
+    s.claimedQuests.push("chest-title-lucky"); s.titleId = "lucky";
+    return { ...base, rewardKind, rewardLabel: "称号「ラッキーマン」", rewardValue: "lucky" };
+  }
+  if (rewardKind === "homeBg") {
+    const opts = [{ v: "bright", n: "明るい城下町" }, { v: "castle", n: "城下町" }, { v: "none", n: "羊皮紙" }];
+    const o = opts[Math.floor(Math.random() * opts.length)]!;
+    return { ...base, rewardKind, rewardLabel: `ホーム背景「${o.n}」`, rewardValue: o.v };
+  }
+  if (rewardKind === "homeBgm") {
+    const names = ["いつもの曲","Forget-Me-Not","Spell And Hearth","コンビニコーヒー","Midnight BGM","Firefly Stream","ChillLofi"];
+    const idx = Math.floor(Math.random() * names.length);
+    return { ...base, rewardKind, rewardLabel: `ホームBGM「${names[idx]}」`, rewardValue: String(idx) };
+  }
+  if (rewardKind === "mycolle") {
+    const bg = rollMyColleChestLocal(true);
+    if (bg) return { ...base, rewardKind, rewardLabel: `マイコレ背景「${bg.bgName}」`, rewardValue: bg.bgId };
+  }
+  if (rewardKind === "monster" || rewardKind === "item") {
+    const owned = new Set(s.cards.map((c) => c.name));
+    const pool = rewardKind === "monster" ? SPECIAL_ENEMY_NAMES : ["回復ポーション","きずぐすり","毒薬","解毒剤","蘇生の羽根","爆弾","鉄の盾","疾風の羽根","力の指輪","守りのお守り"];
+    for (let t = 0; t < 40; t++) {
+      const name = pool[Math.floor(Math.random() * pool.length)]!;
+      const gen0 = generateFromName(name);
+      if (owned.has(gen0.name)) continue;
+      if (rewardKind === "monster" && !gen0.appearance.species) continue;
+      const gen = rewardKind === "item" ? { ...gen0, classId: "item", rarity: "rare", appearance: { ...gen0.appearance, species: "" } } : gen0;
+      s.cards.push({ ...gen, id: s.nextId, serial: s.nextId, certCode: "", wins: 0, losses: 0, createdAt: new Date().toISOString() } as StoredCard);
+      s.nextId++;
+      return { ...base, rewardKind, rewardLabel: `${rewardKind === "item" ? "アイテム" : "モンスター"}「${gen.name}」`, rewardValue: gen.name };
+    }
+  }
+  s.coins += tier.cp;
+  return { ...base, rewardKind: "cp", rewardLabel: `${tier.cp} CP`, rewardValue: String(tier.cp) };
+}
 function awardExpLocal(gained: number) {
   const s = db();
   const award = expAward(s.playerExp ?? 0, gained);
@@ -458,6 +520,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
       return { titleId: s.titleId, titleName: wt.name };
     }
     const title = PLAYER_TITLES.find((t) => t.id === String(args.titleId));
+    if (title?.id === "lucky" && !db().claimedQuests.includes("chest-title-lucky")) throw new Error("その称号はまだ解放されていないよ");
     if (!title) throw new Error("その称号はないよ");
     if (levelFromExp(s.playerExp ?? 0) < title.level) {
       throw new Error(`Lv${title.level}で解放される称号だよ`);
@@ -935,10 +998,11 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
         losses: s.rankLosses, streak: s.rankStreak,
       };
     }
-    const chestBg = args.won ? rollMyColleChestLocal() : null;
+    const chest = args.won ? rollVictoryChestLocal() : null;
+    const chestBg = chest?.rewardKind === "mycolle" ? { bgId: chest.rewardValue, bgName: chest.rewardLabel } : null;
     const levelUp = awardExpLocal(args.won ? 30 : 10);
     save();
-    return { cards, coins: s.coins, coinsGained, chestBg, levelUp, rank };
+    return { cards, coins: s.coins, coinsGained, chestBg, chest, levelUp, rank };
   },
 
   async resetAllData(args) {

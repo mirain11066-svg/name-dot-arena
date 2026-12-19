@@ -32,6 +32,7 @@ export const PLAYER_TITLES: PlayerTitle[] = [
   { id: "lv90", level: 90, name: "創造神の加護" },
   { id: "lv95", level: 95, name: "究極のレジェンド" },
   { id: "lv100", level: 100, name: "ネームドットアリーナの神" },
+  { id: "lucky", level: 1, name: "ラッキーマン" }, // nda-victory-chest-v1 宝箱限定
 ];
 
 export function titleById(id: string | null | undefined): PlayerTitle {

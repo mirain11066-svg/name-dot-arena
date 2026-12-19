@@ -3739,17 +3739,93 @@ async function myColleRowOrThrow(ctx: Ctx, me: string, id: number): Promise<MyCo
 }
 
 // Victory treasure chest: 20% chance of a new background.
-async function rollMyColleChest(ctx: Ctx): Promise<{ bgId: string; bgName: string } | null> {
+async function rollMyColleChest(ctx: Ctx, force = false): Promise<{ bgId: string; bgName: string } | null> {
   const prof = await ensureProfile(ctx);
   const me = prof.userId!;
   const unlocked = new Set(await myColleUnlocked(ctx, me));
   const locked = MYCOLLE_CHEST_BGS.filter((b) => !unlocked.has(b));
-  if (locked.length === 0 || Math.random() >= MYCOLLE_CHEST_CHANCE) return null;
+  if (locked.length === 0 || (!force && Math.random() >= MYCOLLE_CHEST_CHANCE)) return null;
   const bgId = locked[Math.floor(Math.random() * locked.length)]!;
   const db = ctx.db<typeof schema>();
   await db.insert(schema.myColleBgs).values({ userId: me, bgId })
     .onConflictDoNothing();
   return { bgId, bgName: MYCOLLE_BG_NAMES[bgId] ?? bgId };
+}
+
+
+// nda-victory-chest-v1: 勝利で50%宝箱。中身はCP/アイテム/
+ // モンスター/チケット/称号ラッキーマン/ホーム背景/ホームBGM/
+ // マイコレ背景。付与はここで確定し、クライアントは5タップ演出。
+export type VictoryChest = { kind: string; label: string; rewardKind: string; rewardLabel: string; rewardValue: string };
+const CHEST_ITEM_NAMES = ["回復ポーション","きずぐすり","毒薬","解毒剤","蘇生の羽根","爆弾","鉄の盾","疾風の羽根","力の指輪","守りのお守り"];
+async function rollVictoryChest(ctx: Ctx): Promise<VictoryChest | null> {
+  if (Math.random() >= 0.5) return null;
+  const tiers = [
+    { kind: "wood", label: "木の宝箱", w: 40, cp: 100, tickets: 3 },
+    { kind: "copper", label: "銅の宝箱", w: 25, cp: 200, tickets: 5 },
+    { kind: "silver", label: "銀の宝箱", w: 15, cp: 400, tickets: 10 },
+    { kind: "gold", label: "金の宝箱", w: 10, cp: 800, tickets: 20 },
+    { kind: "purple", label: "紫の宝箱", w: 6, cp: 1500, tickets: 30 },
+    { kind: "gradient", label: "虹色の宝箱", w: 4, cp: 3000, tickets: 50 },
+  ];
+  let roll = Math.random() * 100;
+  const tier = tiers.find((t) => (roll -= t.w) < 0) ?? tiers[0]!;
+  const rewards = [
+    { k: "cp", w: 30 }, { k: "item", w: 15 }, { k: "monster", w: 15 },
+    { k: "ticket", w: 15 }, { k: "title", w: 5 }, { k: "homeBg", w: 5 },
+    { k: "homeBgm", w: 5 }, { k: "mycolle", w: 10 },
+  ];
+  roll = Math.random() * 100;
+  const rewardKind = (rewards.find((r) => (roll -= r.w) < 0) ?? rewards[0]!).k;
+  const db = ctx.db<typeof schema>();
+  const prof = await ensureProfile(ctx);
+  const base = { kind: tier.kind, label: tier.label };
+  if (rewardKind === "ticket") {
+    const st = settleEnergy(prof);
+    await db.update(schema.profile).set({ summonEnergy: st.energy + tier.tickets, summonEnergyAt: st.anchor }).where(eq(schema.profile.id, prof.id));
+    return { ...base, rewardKind, rewardLabel: `ガチャチケット×${tier.tickets}`, rewardValue: String(tier.tickets) };
+  }
+  if (rewardKind === "title") {
+    const rows = await db.select().from(schema.questClaims).where(eq(schema.questClaims.questKey, "chest-title-lucky")).limit(1);
+    if (!rows[0]) {
+      await db.insert(schema.questClaims).values({ questKey: "chest-title-lucky" }).onConflictDoNothing();
+      await db.update(schema.profile).set({ titleId: "lucky" }).where(eq(schema.profile.id, prof.id));
+      return { ...base, rewardKind, rewardLabel: "称号「ラッキーマン」", rewardValue: "lucky" };
+    }
+  }
+  if (rewardKind === "homeBg") {
+    const opts = [{ v: "bright", n: "明るい城下町" }, { v: "castle", n: "城下町" }, { v: "none", n: "羊皮紙" }];
+    const o = opts[Math.floor(Math.random() * opts.length)]!;
+    return { ...base, rewardKind, rewardLabel: `ホーム背景「${o.n}」`, rewardValue: o.v };
+  }
+  if (rewardKind === "homeBgm") {
+    const names = ["いつもの曲","Forget-Me-Not","Spell And Hearth","コンビニコーヒー","Midnight BGM","Firefly Stream","ChillLofi"];
+    const idx = Math.floor(Math.random() * names.length);
+    return { ...base, rewardKind, rewardLabel: `ホームBGM「${names[idx]}」`, rewardValue: String(idx) };
+  }
+  if (rewardKind === "mycolle") {
+    const bg = await rollMyColleChest(ctx, true);
+    if (bg) return { ...base, rewardKind, rewardLabel: `マイコレ背景「${bg.bgName}」`, rewardValue: bg.bgId };
+  }
+  if (rewardKind === "monster" || rewardKind === "item") {
+    const owned = new Set((await db.select({ name: schema.cards.name }).from(schema.cards)).map((r) => r.name));
+    const pool = rewardKind === "monster" ? SPECIAL_ENEMY_NAMES : CHEST_ITEM_NAMES;
+    for (let t = 0; t < 40; t++) {
+      const name = pool[Math.floor(Math.random() * pool.length)]!;
+      const gen0 = generateFromName(name);
+      if (owned.has(gen0.name)) continue;
+      if (rewardKind === "monster" && !gen0.appearance.species) continue;
+      const gen = rewardKind === "item"
+        ? { ...gen0, classId: "item", rarity: "rare", appearance: { ...gen0.appearance, species: "" } }
+        : gen0;
+      try {
+        await insertGenerated(ctx, gen as GeneratedCard);
+        return { ...base, rewardKind, rewardLabel: `${rewardKind === "item" ? "アイテム" : "モンスター"}「${gen.name}」`, rewardValue: gen.name };
+      } catch { break; }
+    }
+  }
+  await awardCpAmount(ctx, tier.cp);
+  return { ...base, rewardKind: "cp", rewardLabel: `${tier.cp} CP`, rewardValue: String(tier.cp) };
 }
 
 export const Actions = {
@@ -4356,6 +4432,10 @@ export const Actions = {
       }
       const title = PLAYER_TITLES.find((t) => t.id === args.titleId);
       if (!title) throw new Error("その称号はないよ");
+      if (title.id === "lucky") {
+        const rows = await db.select().from(schema.questClaims).where(eq(schema.questClaims.questKey, "chest-title-lucky")).limit(1);
+        if (!rows[0]) throw new Error("その称号はまだ解放されていないよ");
+      }
       if (levelFromExp(prof.playerExp ?? 0) < title.level) {
         throw new Error(`Lv${title.level}で解放される称号だよ`);
       }
@@ -5562,6 +5642,7 @@ export const Actions = {
       // 勝利報酬の宝箱 (nda-mycolle-v1): 確率で新しい
       // マイコレ背景が手に入る。
       chestBg: z.object({ bgId: z.string(), bgName: z.string() }).nullable(),
+      chest: z.object({ kind: z.string(), label: z.string(), rewardKind: z.string(), rewardLabel: z.string(), rewardValue: z.string() }).nullable().optional(),
       levelUp: expAwardSchema,
       rank: z
         .object({
@@ -5656,7 +5737,8 @@ export const Actions = {
       if (args.won) {
         await db.insert(schema.questClaims).values({ questKey: `${missionCountPrefix("winsToday")}${stamp}` }).onConflictDoNothing();
       }
-      const chestBg = args.won ? await rollMyColleChest(ctx) : null;
+      const chest = args.won ? await rollVictoryChest(ctx) : null;
+      const chestBg = chest?.rewardKind === "mycolle" ? { bgId: chest.rewardValue, bgName: chest.rewardLabel } : null;
       // バトル経験値 (nda-player-level-v1): 勝利30・敗北10。
       const levelUp = await awardPlayerExp(ctx, args.won ? 30 : 10);
       ctx.invalidateQueries();
@@ -5665,6 +5747,7 @@ export const Actions = {
         coins: (updated[0]?.coins ?? prof.coins + coinsGained) + levelUp.cpGained,
         coinsGained,
         chestBg,
+        chest,
         levelUp,
         rank,
       };
