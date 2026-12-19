@@ -6517,12 +6517,37 @@ function TitleScreen({ leaving, onStart }: { leaving: boolean; onStart: () => vo
       }}
     >
       <div className="title-screen-shade" />
-      <img className="title-logo-art" src={titleLogoArt} alt="ネームドットアリーナ" draggable={false} />
+      {/* nda-title-renew-v2: ソシャゲ風タイトル。光の粒・ロゴの
+          きらめき・STARTの脈動リング・下部クレジット */}
+      <div className="title-sparkles" aria-hidden="true">
+        {Array.from({ length: 26 }, (_, i) => (
+          <span
+            key={i}
+            className="title-sparkle"
+            style={{
+              left: `${(i * 37 + 11) % 100}%`,
+              top: `${(i * 53 + 7) % 92}%`,
+              width: 3 + (i % 4) * 2,
+              height: 3 + (i % 4) * 2,
+              animationDelay: `${(i % 9) * 0.37}s`,
+              animationDuration: `${2.4 + (i % 5) * 0.6}s`,
+            }}
+          />
+        ))}
+      </div>
+      <div className="title-logo-wrap">
+        <img className="title-logo-art" src={titleLogoArt} alt="ネームドットアリーナ" draggable={false} />
+        <span className="title-logo-shine" aria-hidden="true" />
+      </div>
       <p className="title-sub font-dot">なまえを呼ぶと、カードが目覚める！</p>
-      <img className="title-start-art" src={titleStartArt} alt="START" draggable={false} />
+      <div className="title-start-wrap">
+        <span className="title-start-ring" aria-hidden="true" />
+        <img className="title-start-art" src={titleStartArt} alt="START" draggable={false} />
+      </div>
       <div className="title-tap font-dot">
         <span>タップではじめる</span>
       </div>
+      <p className="title-credit font-dot">POIPRO</p>
     </div>
   );
 }
