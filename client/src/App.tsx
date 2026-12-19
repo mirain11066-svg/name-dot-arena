@@ -2271,7 +2271,7 @@ function SummonView({
                   →中央へ浮いて裏返る→レアリティ表示、だけの一本道。 */}
               <span className="nda-eject-veil" aria-hidden="true" />
               <span className="nda-eject-tray-glow" aria-hidden="true" />
-              <span className="nda-eject-rays" aria-hidden="true" />
+              
               <span className="nda-eject-card font-dot" aria-hidden="true"><i>？</i></span>
               <span className="nda-eject-flash" aria-hidden="true" />
               {[0,1,2,3,4,5,6,7].map((i) => (

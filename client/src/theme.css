@@ -14199,3 +14199,11 @@ html[data-nda-fps="30"] .battle-arena .fighter-card-box[style*="hit-shake"] {
   text-shadow:2px 2px 0 #000; cursor:pointer;
 }
 .nda-dial-cancel:active { transform:translateY(3px); box-shadow:0 0 0 #7a1010, 0 0 14px rgba(255,45,45,.65); }
+
+/* nda-no-white-swirl-v2 + nda-ticket-no-yellow-frame-v1 (2026-12-20) */
+.reveal-rays, .reveal-rays-rev, .nda-eject-rays { display:none !important; opacity:0 !important; animation:none !important; }
+.platinum-ticket, .summon-screen--gacha-only .platinum-ticket {
+  border:none !important; outline:none !important;
+  box-shadow:0 10px 24px rgba(60,35,5,.35) !important;
+}
+.platinum-ticket:focus, .platinum-ticket:focus-visible { outline:none !important; border:none !important; }
