@@ -592,7 +592,7 @@ const GOLD_NAME_GRADIENT =
 // gradient-clipped text), plus a deep cast shadow so the
 // name punches off any artwork behind it.
 const NAME_OUTLINE_FILTER =
-  "drop-shadow(1.8px 0 0 #000) drop-shadow(-1.8px 0 0 #000) drop-shadow(0 1.8px 0 #000) drop-shadow(0 -1.8px 0 #000) drop-shadow(0 4px 7px rgba(0,0,0,0.85))";
+  "drop-shadow(2px 0 0 #000) drop-shadow(-2px 0 0 #000) drop-shadow(0 2px 0 #000) drop-shadow(0 -2px 0 #000) drop-shadow(2px 2px 0 #000) drop-shadow(-2px 2px 0 #000) drop-shadow(2px -2px 0 #000) drop-shadow(-2px -2px 0 #000) drop-shadow(0 4px 0 rgba(0,0,0,0.85))"; // nda-dot-black-outline-v1 名前もドット黒枠
 
 // The HP number gets the full arcade treatment: a taller gold
 // gradient with a bright shine band that keeps sweeping down
@@ -606,8 +606,9 @@ const HP_GOLD_TEXT: CSSProperties = {
   WebkitBackgroundClip: "text",
   backgroundClip: "text",
   color: "transparent",
+  fontFamily: '"DotGothic16", "M PLUS Rounded 1c", sans-serif', // nda-dot-black-outline-v1 HP数字ドット黒枠
   filter:
-    "drop-shadow(2px 0 0 #40260a) drop-shadow(-2px 0 0 #40260a) drop-shadow(0 2px 0 #40260a) drop-shadow(0 -2px 0 #40260a) drop-shadow(0 4px 5px rgba(0,0,0,0.55)) drop-shadow(0 0 13px rgba(255,170,0,0.7))",
+    "drop-shadow(2px 0 0 #000) drop-shadow(-2px 0 0 #000) drop-shadow(0 2px 0 #000) drop-shadow(0 -2px 0 #000) drop-shadow(2px 2px 0 #000) drop-shadow(-2px 2px 0 #000) drop-shadow(2px -2px 0 #000) drop-shadow(-2px -2px 0 #000) drop-shadow(0 4px 0 rgba(0,0,0,0.55))",
 };
 
 function Sparkle({ size, color = "#fffbe8" }: { size: number; color?: string }) {
@@ -2795,7 +2796,7 @@ function CardViewInner({
               )}
               <span
                 ref={nameSpanRef}
-                className="font-pop"
+                className="font-dot"
                 style={{
                   writingMode: "vertical-rl",
                   // One single column, always: without nowrap a

@@ -2236,13 +2236,9 @@ function SummonView({
               )}
             </div>
           )}
-          {phase === "charge" && (
-            <p className="gacha-status font-dot" role="status">ガチャ中…</p>
-          )}
           {phase === "materialize" && summoned && !artReady && !artFailed && (
             <div className="gacha-wait">
-              <p className="font-dot text-[18px] text-[#4a3200]" role="status">ガチャ中…</p>
-              {artWaitSec > 0 && (
+                            {artWaitSec > 0 && (
                 <p className="text-[13px] font-bold text-[#7a4a00]" role="status">
                   生成制限のため約{artWaitSec}秒待機中…回復したら自動で続けるよ
                 </p>
