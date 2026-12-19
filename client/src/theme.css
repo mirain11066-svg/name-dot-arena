@@ -14179,3 +14179,10 @@ html[data-nda-fps="30"] .battle-arena .fighter-card-box[style*="hit-shake"] {
 /* nda-shop-reset-bottom-v1 (2026-12-20): マッサラサラダは一番下。 */
 .shop-screen { display:flex; flex-direction:column; }
 .shop-screen .nda-shop-reset { order:99; }
+
+/* nda-rank-season-band-v1 (2026-12-20): シーズン01は帯の中へ上へ。 */
+.battle-rank-screen .prebattle-panel-head {
+  top: 10.5% !important;
+  text-align: center !important;
+  line-height: 1.1 !important;
+}
