@@ -2449,8 +2449,13 @@ async function upgradeToFixed(ctx: Ctx, row: CardRow): Promise<CardRow> {
       gen.appearance.species === "metagroudon") && !!row.artBlobKey; // nda-fixed-names-0354-v1
   const hagoromoFloetteOldArt =
     (gen.appearance.species === "hagoromo" || gen.appearance.species === "floette") && !!row.artBlobKey; // nda-hagoromo-photo-v1
+  // ダイケンキ訂正 (2026-12-19): speciesが同じ (hsamurott)
+  // でも旧ヒスイ絵blobが残ると通常形態の新絵を隠す。
+  // 所持済み旧ヒスイ行は名前・属性・絵すべて通常へ更新。
+  const daikenkiOldArt =
+    gen.appearance.species === "hsamurott" && !!row.artBlobKey; // nda-daikenki-normal-v2
   const stale =
-    ceruledgeOldArt || satoshiOldArt || groudonOldArt || kyogreMalamarOldArt || jirachiOldArt || regielekiOldArt || fixed0354OldArt || hagoromoFloetteOldArt ||
+    ceruledgeOldArt || satoshiOldArt || groudonOldArt || kyogreMalamarOldArt || jirachiOldArt || regielekiOldArt || fixed0354OldArt || hagoromoFloetteOldArt || daikenkiOldArt ||
     row.name !== gen.name ||
     app.species !== gen.appearance.species ||
     row.skill1Desc !== gen.skill1Desc ||
@@ -2502,7 +2507,7 @@ async function upgradeToFixed(ctx: Ctx, row: CardRow): Promise<CardRow> {
       // Species changed (old definition row): drop the old
       // art blob key so the old picture URL cannot shadow
       // the current bundled art (デク 2026-12-18).
-      ...(app.species !== gen.appearance.species || ceruledgeOldArt || satoshiOldArt || groudonOldArt || jirachiOldArt || regielekiOldArt || fixed0354OldArt || kyogreMalamarOldArt || hagoromoFloetteOldArt
+      ...(app.species !== gen.appearance.species || ceruledgeOldArt || satoshiOldArt || groudonOldArt || jirachiOldArt || regielekiOldArt || fixed0354OldArt || kyogreMalamarOldArt || hagoromoFloetteOldArt || daikenkiOldArt
         ? { artBlobKey: null }
         : {}),
     })
@@ -5120,7 +5125,7 @@ export const Actions = {
         ,"ダークライ","マスキッパ","ミミッキュ","ミミッキュ（ばれたすがた）","ゴン＝フリークス","ゴン","ゴンさん","レイザー","ウボォーギン","ウボォー","ウヴォーギン", // nda-all-20261219e
         "かまどのめん","いしずえのめん","ダークライ","マスキッパ","ミミッキュ","ミミッキュ（ばれたすがた）","ゴン＝フリークス","ゴン","ゴンさん","レイザー","ウボォーギン","ウボォー","ウヴォーギン", // nda-all-20261219e
         "江戸川コナン","コナン","毛利蘭","蘭","工藤新一","ガウェイン（七つの大罪）","ガウェイン（黙示録の四騎士）", // 指定仕様2026-12-19
-        "カストロ","かすとろ","水篠旬","みずしのしゅん","ソン・ジヌ","リムル＝テンペスト","リムル・テンペスト","リムル","りむる","マチ＝コマチネ","マチ・コマチネ","マチ","まち","ウェーニバル","うぇーにばる","ダイケンキ（ヒスイのすがた）","ヒスイダイケンキ","レオリオ＝パラディナイト","レオリオ・パラディナイト","レオリオ","れおりお","エドワード・ニューゲート","白ひげ","しろひげ", // nda-cardsA-20261219
+        "カストロ","かすとろ","水篠旬","みずしのしゅん","ソン・ジヌ","リムル＝テンペスト","リムル・テンペスト","リムル","りむる","マチ＝コマチネ","マチ・コマチネ","マチ","まち","ウェーニバル","うぇーにばる","ダイケンキ（ヒスイのすがた）","ヒスイダイケンキ","ダイケンキ","ワッカ（FFX）","ワッカ（FINAL FANTASY X）","FFXのワッカ","レオリオ＝パラディナイト","レオリオ・パラディナイト","レオリオ","れおりお","エドワード・ニューゲート","白ひげ","しろひげ", // nda-cardsA-20261219
       ]);
       const upgraded = await Promise.all(
         rows.map((r) => (FIXED_UPGRADE_NAMES.has(r.name) ? upgradeToFixed(ctx, r) : r)),
