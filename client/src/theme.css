@@ -14259,3 +14259,19 @@ html[data-nda-fps="30"] .battle-arena .fighter-card-box[style*="hit-shake"] {
 @media (max-width:767px) {
   .kourin-screen { padding-top:calc(env(safe-area-inset-top,0px) + 72px) !important; }
 }
+
+/* nda-kourin-vertical-lock-v1 (2026-12-20): 降臨の縦にも天井と底。
+   画面自体と内側一覧のどちらを引っ張っても、端で止まって
+   それ以上動かない (ゴム引き・ページへの伝播なし)。 */
+.kourin-screen {
+  overscroll-behavior: none !important;
+  overflow: hidden !important;
+  overflow-x: hidden !important;
+  overflow-y: hidden !important;
+}
+.kourin-screen .kourin-scroll,
+.kourin-screen .rank-list,
+.kourin-screen .deck-scroll-list {
+  overscroll-behavior-y: none !important;
+  overscroll-behavior-x: none !important;
+}
