@@ -14228,3 +14228,10 @@ html[data-nda-fps="30"] .battle-arena .fighter-card-box[style*="hit-shake"] {
 .gacha-stage::before, .gacha-stage::after {
   border:none !important; box-shadow:none !important; background:transparent !important;
 }
+
+/* nda-guide-outer-remove-v1 (2026-12-20): 吹き出し外の古いパネルを消す。 */
+.nda-guide-panel {
+  background:transparent !important; border:none !important;
+  box-shadow:none !important; border-radius:0 !important; padding:0 !important;
+}
+.nda-guide-panel::before, .nda-guide-panel::after { content:none !important; display:none !important; }
