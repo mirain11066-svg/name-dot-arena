@@ -14449,3 +14449,11 @@ body:has(.nda-field-lose-slump) .battle-field-badges {
 .nda-room-choice-btn{width:min(88vw,420px);min-height:92px;border-radius:22px;border:3px solid rgba(255,255,255,.75);color:#fff;font-size:30px;font-weight:900;letter-spacing:.06em;text-shadow:0 2px 0 rgba(0,0,0,.45);box-shadow:0 7px 0 rgba(0,0,0,.45),0 16px 30px rgba(0,0,0,.45);cursor:pointer}
 .nda-room-choice-btn:active{transform:translateY(4px) scale(.98)}
 .nda-id-show-btn{margin-left:6px;padding:2px 10px;border-radius:999px;border:2px solid #b98d2f;background:linear-gradient(180deg,#fffdf2,#f7ead0);color:#5a3d05;font-size:12px;font-weight:900;cursor:pointer}
+
+/* nda-kourin-ceiling-lower-v2 + nda-room-close-above-create-v1 (2026-12-20):
+   降臨天井はモード選択UIのすぐ上（上部バーは通常フローで既に
+   上にあるので二重に余白を足さない）。ルーム選択のバツは
+   「ルームを作成」のすぐ右上。 */
+.kourin-screen{padding-top:12px !important}
+@media (max-width:767px){.kourin-screen{padding-top:8px !important}}
+.nda-room-choice-close{position:absolute !important;top:-22px !important;right:-10px !important;left:auto !important;z-index:520 !important}
