@@ -4,6 +4,7 @@
 // over a burst of rays inside a sparkling holo frame. Also exports the
 // summoning circle used on the summon screen.
 
+import { statAtkIcon, statDefIcon, statSpdIcon } from "./stat-icons-v3"; // nda-stat-icons-v3
 import { memo, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import QRCode from "react-qr-code";
 import { FULL_CARD_ART, ITEM_ART, type Appearance } from "./sprite";
@@ -18,12 +19,9 @@ import rarityBadgeSsr from "./assets/ui-rarity-ssr-purple.webp";
 import rarityBadgeUr from "./assets/ui-rarity-ur.webp";
 import rarityBadgeLr from "./assets/ui-rarity-lr.webp";
 import premiumSleeveArt from "./assets/ui-premium-sleeve.webp";
-import statAtkIcon from "./assets/stat-atk-icon-v2.webp"; // nda-stat-icons-v2
 import chikaraNoMiArt from "./assets/chikara-no-mi-art.webp"; // nda-power-fruit-v1
 import kachikochiMelonArt from "./assets/kachikochi-melon-art.webp"; // nda-def-fruit-v1
 import speedGrapeArt from "./assets/speed-grape-art.webp"; // nda-spd-fruit-v1
-import statDefIcon from "./assets/stat-def-icon-v2.webp";
-import statSpdIcon from "./assets/stat-spd-icon-v2.webp";
 import statusIcon_sukumi from "./assets/status-icon-sukumi-v1.webp";
 import statusIcon_paralysis from "./assets/status-icon-paralysis-v1.webp";
 import statusIcon_confusion from "./assets/status-icon-confusion-v1.webp";
