@@ -50,7 +50,10 @@ export function markTutorialWelcomed() {
 function markTutorial(kind: TutorialKind, mark: TutorialMark) {
   const current = loadTutorialState();
   if (current[kind] === "done" && mark === "skipped") return;
-  saveTutorialState({ welcomed: true, [kind]: mark });
+  // nda-tutorial-noskip-v1: welcomed は最後まで終わった
+  // ときだけ立てる。途中で閉じても次回また案内が出て、
+  // スキップにはならない。
+  saveTutorialState({ [kind]: mark });
 }
 
 // ---- DOM helpers (actual game screens) -------------------
@@ -372,10 +375,8 @@ function GuideBubble({ text }: { text: string }) {
 
 export function TutorialWelcome({
   onStart,
-  onSkip,
 }: {
   onStart: (kind: TutorialKind) => void;
-  onSkip: () => void;
 }) {
   return (
     <div className="nda-guide-welcome" role="dialog" aria-modal="true" aria-label="チュートリアルの案内">
@@ -390,14 +391,6 @@ export function TutorialWelcome({
           onClick={() => onStart("summon")}
         >
           ガチャからはじめる
-        </button>
-        <button
-          type="button"
-          className="font-dot nda-guide-skip-btn"
-          aria-label="チュートリアルをスキップしてゲームをはじめる"
-          onClick={onSkip}
-        >
-          スキップしてはじめる
         </button>
       </div>
     </div>
@@ -441,6 +434,22 @@ export function TutorialOverlay({
     const tick = () => {
       if (!alive) return;
       const s = stepRef.current;
+      // nda-tutorial-noskip-v1: ガチャをキャンセル・失敗で
+      // 名前入力へ戻ったら、その段の最初へ戻す。スキップ
+      // 不可でも詰まって進めなくならないように。
+      if (
+        kind === "summon" &&
+        /-(ticket|dial|wait)$/.test(s.id) &&
+        exists(["#summon-name"]) &&
+        !exists([".gacha-wait", ".summon-reveal", ".gacha-dial-closeup"])
+      ) {
+        const backId = s.id.startsWith("item-") ? "item-name" : "monster-name";
+        const backIdx = steps.findIndex((x) => x.id === backId);
+        if (backIdx >= 0) {
+          setStepIdx(backIdx);
+          return;
+        }
+      }
       if (s.doneWhen?.()) {
         setStepIdx((i) => Math.min(i + 1, steps.length - 1));
         return;
@@ -507,13 +516,10 @@ export function TutorialOverlay({
     if (kind === "summon") {
       onStart("battle");
     } else {
+      // 最後まで終わって初めて完了扱い。再表示しない。
+      markTutorialWelcomed();
       onClose();
     }
-  };
-
-  const skip = () => {
-    markTutorial(kind, "skipped");
-    onClose();
   };
 
   const manualNext = () => {
@@ -555,9 +561,6 @@ export function TutorialOverlay({
             {kind === "summon" ? "ガチャ" : "戦闘"} {stepIdx + 1} / {steps.length}
           </p>
           <h2 className="font-dot nda-guide-title">{step.title}</h2>
-          <button type="button" className="font-dot nda-guide-close" aria-label="チュートリアルをやめる" onClick={skip}>
-            やめる
-          </button>
         </div>
         <GuideBubble text={step.text()} />
         {step.manual && (

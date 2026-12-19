@@ -27,7 +27,6 @@ TutorialOverlay,
 TutorialWelcome,
 buildTutorialParty,
 loadTutorialState,
-markTutorialWelcomed,
 type TutorialKind,
 } from "./tutorial";
 import takadaThemeUrl from "./assets/takada-theme.mp3";
@@ -6967,13 +6966,10 @@ export function App() {
       {tutorialWelcome && !tutorialKind && !perfGuide && (
         <TutorialWelcome
           onStart={(kind) => {
-            markTutorialWelcomed();
+            // nda-tutorial-noskip-v1: スキップ不可。完了記録は
+            // 最後まで終わったときだけ付く。
             setTutorialWelcome(false);
             startTutorial(kind);
-          }}
-          onSkip={() => {
-            markTutorialWelcomed();
-            setTutorialWelcome(false);
           }}
         />
       )}
