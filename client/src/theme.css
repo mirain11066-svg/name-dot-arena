@@ -14156,3 +14156,22 @@ html[data-nda-fps="30"] .battle-arena .fighter-card-box[style*="hit-shake"] {
     right: 8px !important;
   }
 }
+
+/* nda-statup-effect-v1 (2026-12-20): ステ上昇したカードに
+   赤い三角が下から舞い上がるエフェクト。 */
+.nda-statup-effect { position:absolute; inset:0; z-index:35; pointer-events:none; overflow:visible; }
+.nda-statup-effect i {
+  position:absolute; bottom:6%; font-style:normal; font-size:15px; font-weight:900;
+  color:#ff2d2d; text-shadow:0 1px 0 #fff,0 0 9px rgba(255,45,45,.95);
+  animation:nda-statup-rise 1.25s ease-out both;
+}
+@keyframes nda-statup-rise {
+  0% { transform:translateY(0) scale(.6); opacity:0; }
+  18% { opacity:1; }
+  100% { transform:translateY(-120px) scale(1.25); opacity:0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nda-statup-effect i { animation-duration:1.25s !important; }
+}
+/* nda-defeat-position-v1 (2026-12-20): 敗北カードは上へ。 */
+.nda-field-lose-slump { transform:translateY(-7dvh); z-index:5; }
