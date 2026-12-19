@@ -27,6 +27,7 @@ TutorialOverlay,
 TutorialWelcome,
 buildTutorialParty,
 loadTutorialState,
+tutorialSlotLock,
 type TutorialKind,
 } from "./tutorial";
 import takadaThemeUrl from "./assets/takada-theme.mp3";
@@ -1528,7 +1529,11 @@ function SummonView({
       const r = el.getBoundingClientRect();
       return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
     };
-    const target = inside(tierMonsterRef.current) ? "monster" : inside(tierItemRef.current) ? "item" : null;
+    const rawTarget = inside(tierMonsterRef.current) ? "monster" : inside(tierItemRef.current) ? "item" : null;
+    // nda-tutorial-slot-lock-v1: チュートリアル中は段が固定。
+    // 間違った段の上では光らず・音もせず、入れられない。
+    const slotLock = tutorialSlotLock();
+    const target = slotLock && rawTarget !== slotLock ? null : rawTarget;
     if (target !== ticketTargetRef.current) {
       ticketTargetRef.current = target;
       // Entering a tier clicks + buzzes lightly, so the hand
@@ -1560,6 +1565,11 @@ function SummonView({
     setTicketDrag({ active: false, target: null });
   }
   function insertTicket(target: "monster" | "item") {
+    // nda-tutorial-slot-lock-v1: チュートリアルのモンスター
+    // 段では下の段（アイテム）に、アイテム段では上の段に
+    // 入れられない。ドラッグ・キーどちらもここで止める。
+    const slotLock = tutorialSlotLock();
+    if (slotLock && slotLock !== target) return;
     if (!name.trim()) {
       // nda-polish-ticket-empty-shake-v1: an empty ticket
       // dropped on a tier shakes and puts the cursor back

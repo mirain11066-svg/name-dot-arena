@@ -139,6 +139,21 @@ const itemDropzone = () => findAll(['[aria-label="アイテムガチャ（下の
 const monsterDropzone = () =>
   findAll(['[aria-label="モンスターガチャ（上の段）"]']);
 
+// nda-tutorial-slot-lock-v1: チュートリアル中は入れる段を
+// 段ごとに固定する。モンスター段では上の段だけ、アイテム
+// 段では下の段だけ。間違った段へドラッグしても反応せず、
+// 入れられない（App側の投入判定がこの値を見る）。
+export type TutorialSlotLock = "monster" | "item" | null;
+export function tutorialSlotLock(): TutorialSlotLock {
+  const v = (window as unknown as { __ndaTutorialSlot?: unknown })
+    .__ndaTutorialSlot;
+  return v === "monster" || v === "item" ? v : null;
+}
+function setTutorialSlotLock(v: TutorialSlotLock) {
+  (window as unknown as { __ndaTutorialSlot?: TutorialSlotLock })
+    .__ndaTutorialSlot = v;
+}
+
 // nda-tutorial-thorough-v1: 初めての人が迷わないよう、
 // 各段で「何をするか・どこを押すか・何が起きるか」を
 // 1文ずつ丁寧に案内する。
@@ -652,6 +667,26 @@ export function TutorialOverlay({
   useEffect(() => {
     setStepIdx(initialStep(kind));
   }, [kind]);
+
+  // nda-tutorial-slot-lock-v1: 今の段で入れられる段を固定。
+  // モンスターの名前・チケット段は上の段だけ、アイテムの
+  // 名前・チケット段は下の段だけ。それ以外の段・終了後は
+  // 固定なし（通常のガチャに戻る）。
+  useEffect(() => {
+    if (kind !== "summon") {
+      setTutorialSlotLock(null);
+      return;
+    }
+    const id = steps[Math.min(stepIdx, steps.length - 1)]?.id ?? "";
+    setTutorialSlotLock(
+      id === "monster-name" || id === "monster-ticket"
+        ? "monster"
+        : id === "item-name" || id === "item-ticket"
+          ? "item"
+          : null,
+    );
+  }, [kind, stepIdx, steps]);
+  useEffect(() => () => setTutorialSlotLock(null), []);
 
   useEffect(() => {
     readDoneRef.current = false;
