@@ -14380,3 +14380,10 @@ body:has(.nda-field-lose-slump) .battle-field-badges {
    box-shadow:0 1px 0 #9c2b0e,inset 0 3px 0 rgba(255,255,255,.85) !important;
  }
  .nda-collection-pager > button:disabled{opacity:.35 !important;filter:grayscale(.4)}
+
+/* nda-item-bag-tap-fix-v1: 袋アイコンは最前面で必ずタップを受け、
+   トレイ/プレビューはarena直下の固定オーバーレイとして出す */
+.battle-arena .ally-row{position:relative;z-index:40}
+.nda-item-bag-wrap{pointer-events:auto !important;z-index:95 !important}
+.nda-item-bag{pointer-events:auto !important;touch-action:manipulation}
+.nda-item-tray-v1,.nda-item-preview-v1{pointer-events:auto !important}
