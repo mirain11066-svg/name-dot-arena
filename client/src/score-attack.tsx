@@ -110,6 +110,7 @@ export function ScoreAttackView({
   const [screen, setScreen] = useState<"lobby" | "deck" | "pick" | "ranking">("lobby");
   const [claimMsg, setClaimMsg] = useState<string | null>(null);
   const [bossMovesOpen, setBossMovesOpen] = useState(false);
+  const [openDeckRank, setOpenDeckRank] = useState<number | null>(null); // nda-kourin-ranking-deck-v1
   const [now, setNow] = useState(() => new Date());
   const [reduceMotion] = useState(
     () =>
@@ -550,6 +551,17 @@ export function ScoreAttackView({
                             style={{ color: "#f59e0b", WebkitTextStroke: "1.4px #7a3c00", textShadow: "0 2.5px 0 #8a5f08, 0 4px 8px rgba(122,60,0,0.35)" }}>
                             {row.score.toLocaleString()}
                           </span>
+                          <button type="button" aria-label={`${row.rank}位のデッキを見る`} aria-expanded={openDeckRank === row.rank}
+                            onClick={() => setOpenDeckRank(openDeckRank === row.rank ? null : row.rank)}
+                            className="font-dot mt-1 rounded-full px-2.5 py-0.5 text-[11px] font-black text-white"
+                            style={{ background: "linear-gradient(180deg,#38bdf8,#0369a1)", border: "1.5px solid #075985", textShadow: "0 1px 0 rgba(0,0,0,0.4)" }}>
+                            デッキ{openDeckRank === row.rank ? "▲" : "▼"}
+                          </button>
+                          {openDeckRank === row.rank && (
+                            <span className="mt-1 block text-[12.5px] font-bold leading-snug text-[#5b4306]">
+                              {(row.deck?.length ? row.deck.join("／") : "デッキ未記録")}
+                            </span>
+                          )}
                         </span>
                       </li>
                     );

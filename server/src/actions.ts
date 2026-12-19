@@ -3433,6 +3433,19 @@ const profileResponse = z.object({
   likeTicketInbox: z.number(),
 });
 
+async function scoreDeckMap(ctx: Ctx, weekKey: string): Promise<Map<string, string[]>> {
+  const claimed = await claimedQuestKeys(ctx);
+  const map = new Map<string, string[]>();
+  for (const k of claimed) {
+    if (!k.startsWith(`score-deck:${weekKey}:`)) continue;
+    const rest = k.slice(`score-deck:${weekKey}:`.length);
+    const parts = rest.split(":");
+    if (parts.length < 3) continue;
+    map.set(`${parts[0]}:${parts[1]}`, parts.slice(2).join(":").split("・").filter(Boolean));
+  }
+  return map;
+}
+
 // Weekly スコアアタック week (Monday-start, JST-naive ISO week key).
 function scoreWeekKey(d: Date): string {
   const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
@@ -6337,6 +6350,8 @@ export const Actions = {
     },
   }),
 
+  // nda-kourin-ranking-deck-v1: スコアのデッキはquestClaimsに
+  // score-deck:<week>:<playerKey>:<score>:<名前・名前・名前> で保存
   submitScoreAttack: defineAction({
     description:
       "Records the player's weekly スコアアタック score (best score per week is kept) and returns the top-100 ranking plus the player's own rank, even outside the top 100.",
@@ -6344,6 +6359,7 @@ export const Actions = {
       playerKey: z.string().min(8).max(128),
       playerName: z.string().trim().min(1).max(16),
       score: z.number().int().min(0).max(100_000_000),
+      deck: z.array(z.string().max(40)).max(3).optional(),
     }),
     response: z.object({
       weekKey: z.string(),
@@ -6352,7 +6368,7 @@ export const Actions = {
       cpGained: z.number(),
       rank: z.number(),
       total: z.number(),
-      top: z.array(z.object({ rank: z.number(), name: z.string(), score: z.number() })),
+      top: z.array(z.object({ rank: z.number(), name: z.string(), score: z.number(), deck: z.array(z.string()) })),
     }),
     async handler(ctx, args) {
       const db = ctx.db<typeof schema>();
@@ -6367,6 +6383,9 @@ export const Actions = {
       const cpGained = Math.min(300, Math.floor(args.score / 100));
       if (cpGained > 0) await awardCpAmount(ctx, cpGained);
       await db.insert(schema.questClaims).values({ questKey: `mission-count:scorePlays:all:${Date.now()}-${Math.random().toString(36).slice(2, 8)}` }).onConflictDoNothing();
+      if (args.deck?.length) {
+        await db.insert(schema.questClaims).values({ questKey: `score-deck:${weekKey}:${args.playerKey}:${args.score}:${args.deck.join("・")}` }).onConflictDoNothing();
+      }
       if (!mine) {
         await db.insert(schema.scoreAttack).values({
           weekKey, playerKey: args.playerKey,
@@ -6381,6 +6400,7 @@ export const Actions = {
         .where(eq(schema.scoreAttack.weekKey, weekKey)))
         .sort((a, b) => b.score - a.score);
       const myIdx = all.findIndex((r) => r.playerKey === args.playerKey);
+      const deckMap = await scoreDeckMap(ctx, weekKey);
       ctx.invalidateQueries();
       return {
         weekKey,
@@ -6389,7 +6409,7 @@ export const Actions = {
         cpGained,
         rank: myIdx + 1,
         total: all.length,
-        top: all.slice(0, 100).map((r, i) => ({ rank: i + 1, name: r.playerName, score: r.score })),
+        top: all.slice(0, 100).map((r, i) => ({ rank: i + 1, name: r.playerName, score: r.score, deck: deckMap.get(`${r.playerKey}:${r.score}`) ?? [] })),
       };
     },
   }),
@@ -6403,7 +6423,7 @@ export const Actions = {
       best: z.number().nullable(),
       rank: z.number().nullable(),
       total: z.number(),
-      top: z.array(z.object({ rank: z.number(), name: z.string(), score: z.number() })),
+      top: z.array(z.object({ rank: z.number(), name: z.string(), score: z.number(), deck: z.array(z.string()) })),
     }),
     async handler(ctx, args) {
       const db = ctx.db<typeof schema>();
@@ -6412,12 +6432,13 @@ export const Actions = {
         .where(eq(schema.scoreAttack.weekKey, weekKey)))
         .sort((a, b) => b.score - a.score);
       const myIdx = all.findIndex((r) => r.playerKey === args.playerKey);
+      const deckMap = await scoreDeckMap(ctx, weekKey);
       return {
         weekKey,
         best: myIdx >= 0 ? all[myIdx]!.score : null,
         rank: myIdx >= 0 ? myIdx + 1 : null,
         total: all.length,
-        top: all.slice(0, 100).map((r, i) => ({ rank: i + 1, name: r.playerName, score: r.score })),
+        top: all.slice(0, 100).map((r, i) => ({ rank: i + 1, name: r.playerName, score: r.score, deck: deckMap.get(`${r.playerKey}:${r.score}`) ?? [] })),
       };
     },
   }),

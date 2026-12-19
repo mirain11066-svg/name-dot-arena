@@ -750,7 +750,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     const prev = s.scoreAttack[weekKey];
     const prevBest = prev ? prev.score : null;
     if (!prev || args.score > prev.score) {
-      s.scoreAttack[weekKey] = { name: args.playerName, score: args.score };
+      s.scoreAttack[weekKey] = { name: args.playerName, score: args.score, deck: args.deck ?? [] };
     }
     // 降臨リザルト報酬CP: スコア100につき1CP、上限300CP。
     const cpGained = Math.min(300, Math.floor(args.score / 100));
@@ -758,14 +758,14 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     s.claimedQuests.push(`mission-count:scorePlays:all:${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
     save();
     const best = s.scoreAttack[weekKey].score;
-    return { weekKey, best, prevBest, cpGained, rank: 1, total: 1, top: [{ rank: 1, name: args.playerName, score: best }] };
+    return { weekKey, best, prevBest, cpGained, rank: 1, total: 1, top: [{ rank: 1, name: args.playerName, score: best, deck: s.scoreAttack[weekKey].deck ?? [] }] };
   },
   async scoreAttackRanking() {
     const weekKey = scoreWeekKeyLocal(new Date());
     const row = db().scoreAttack?.[weekKey];
     return {
       weekKey, best: row?.score ?? null, rank: row ? 1 : null, total: row ? 1 : 0,
-      top: row ? [{ rank: 1, name: row.name, score: row.score }] : [],
+      top: row ? [{ rank: 1, name: row.name, score: row.score, deck: row.deck ?? [] }] : [],
     };
   },
   async claimScoreAttackReward() {
