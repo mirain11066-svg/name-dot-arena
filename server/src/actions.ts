@@ -1815,7 +1815,8 @@ if (species === "razor2026") return "ultra"; // SSR nda-razor-v1
 if (species === "gawain2026") return "legend"; // UR 指定仕様
 if (species === "stakataka" || species === "blacephalon") return "ultra"; // SSR nda-six-20261219f
 if (species === "megaferaligatr") return "legend"; // UR nda-six-20261219f
-if (species === "suguri-blueberry") return "ultra"; // SSR nda-suguri-blueberry-v1 仮仕様
+if (species === "sazare2026") return "sr"; // SR nda-all-20261219g 仮仕様
+if (species === "suguri-blueberry") return "ultra"; // SSR nda-all-20261219g 仮仕様
 if (species === "shinichi2026") return "ultra"; // SSR 指定仕様
 if (species === "ran2026") return "sr"; // SR nda-ran-v1
 if (species === "conan2026") return "sr"; // SR 指定仕様
@@ -5129,8 +5130,8 @@ export const Actions = {
         "かまどのめん","いしずえのめん","ダークライ","マスキッパ","ミミッキュ","ミミッキュ（ばれたすがた）","ゴン＝フリークス","ゴン","ゴンさん","レイザー","ウボォーギン","ウボォー","ウヴォーギン", // nda-all-20261219e
         "江戸川コナン","コナン","毛利蘭","蘭","工藤新一","ガウェイン（七つの大罪）","ガウェイン（黙示録の四騎士）", // 指定仕様2026-12-19
         "カストロ","かすとろ","水篠旬","みずしのしゅん","ソン・ジヌ","リムル＝テンペスト","リムル・テンペスト","リムル","りむる","マチ＝コマチネ","マチ・コマチネ","マチ","まち","ウェーニバル","うぇーにばる","ダイケンキ（ヒスイのすがた）","ヒスイダイケンキ","ダイケンキ","ワッカ（FFX）","ワッカ（FINAL FANTASY X）","FFXのワッカ","レオリオ＝パラディナイト","レオリオ・パラディナイト","レオリオ","れおりお","エドワード・ニューゲート","白ひげ","しろひげ", // nda-cardsA-20261219
-        "スグリ（青の円盤）","すぎり（あおのえんばん）","青の円盤のスグリ","ブルーベリー学園のスグリ", // nda-suguri-blueberry-v1
         "ツンデツンデ","つんでつんで","ズガドーン","ずがどーん","ラウドボーン","らうどぼーん","カミツルギ","かみつるぎ","ジヘッド","じへっど","メガオーダイル","めがおーだいる", // nda-six-20261219f
+        "スグリ","すぎり","ゼイユ","ぜいゆ","サザレ","さざれ","スグリ（青の円盤）","スグリ青の円盤","すぎり（あおのえんばん）", // nda-all-20261219g
       ]);
       const upgraded = await Promise.all(
         rows.map((r) => (FIXED_UPGRADE_NAMES.has(r.name) ? upgradeToFixed(ctx, r) : r)),

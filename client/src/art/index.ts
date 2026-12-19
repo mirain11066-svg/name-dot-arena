@@ -227,7 +227,7 @@ import { ART as ART_pending_art_next8_20261219 } from "./pending-art-next8-20261
 import { ART as ART_cardsA } from "./fixed-20261219-cardsA"; // nda-cardsA-20261219
 import { ART as ART_ff20261219ff } from "./fixed-20261219-ff"; // nda-ff-20261219
 import { ART as ART_fixed_20261219f } from "./fixed-20261219f"; // nda-six-20261219f
-import { ART as ART_fixed_20261219g } from "./fixed-20261219g"; // nda-suguri-blueberry-v1
+import { ART as ART_fixed_20261219g } from "./fixed-20261219g"; // nda-all-20261219g
 
 export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string }> = {
   ...ART_pokemon,
@@ -452,7 +452,7 @@ export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string
   ...ART_cardsA, // nda-cardsA-20261219 旧絵より先(後勝ち)
   ...ART_ff20261219ff, // nda-ff-20261219 FF16枚・旧絵より先(後勝ち)
   ...ART_fixed_20261219f, // nda-six-20261219f 6枚・旧絵より先(後勝ち)
-  ...ART_fixed_20261219g, // nda-suguri-blueberry-v1 スグリ（青の円盤）・旧絵より先(後勝ち)
+  ...ART_fixed_20261219g, // nda-all-20261219g 4枚・旧絵より先(後勝ち)
 };
 
 export const ITEM_ART: Record<string, { src: string; objectPosition: string }> = {
@@ -672,5 +672,5 @@ export const ART_WORK_MODULES: { file: string; title: string }[] = [
   { file: "art/fixed-20261219-cardsA.ts", title: "未公開分A8枚絵差し替え" },
   { file: "art/fixed-20261219-ff.ts", title: "FINAL FANTASY指定カード16枚" },
   { file: "art/fixed-20261219f.ts", title: "ツンデツンデ・ズガドーン・ラウドボーン・カミツルギ・メガオーダイル絵" },
-  { file: "art/fixed-20261219g.ts", title: "スグリ（青の円盤）絵" },
+  { file: "art/fixed-20261219g.ts", title: "スグリ・ゼイユ・サザレ・スグリ（青の円盤）絵" },
 ];
