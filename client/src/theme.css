@@ -14394,3 +14394,8 @@ body:has(.nda-field-lose-slump) .battle-field-badges {
 /* nda-result-fade-v1: リザルト→初期画面の暗転・明転 */
 @keyframes nda-result-fade-out{from{opacity:0}to{opacity:1}}
 @keyframes nda-result-fade-in{from{opacity:1}to{opacity:0}}
+
+/* nda-cpu-difficulty-v1: 上からポップに大きく難易度 */
+.nda-cpu-diff-btn{display:block;width:min(88vw,520px);margin:10px auto 0;padding:18px 10px;border-radius:999px;border:4px solid #fff;color:#fff;font-size:clamp(34px,9vw,54px);font-weight:900;line-height:1.1;letter-spacing:.08em;text-shadow:0 3px 0 rgba(0,0,0,.45);box-shadow:0 8px 0 rgba(0,0,0,.35),0 18px 34px rgba(0,0,0,.45),inset 0 3px 0 rgba(255,255,255,.55);cursor:pointer;animation:nda-cpu-diff-drop .55s cubic-bezier(.2,1.7,.4,1) both}
+.nda-cpu-diff-btn:active{transform:scale(.94)}
+@keyframes nda-cpu-diff-drop{from{opacity:0;transform:translateY(-90px) scale(.7)}60%{opacity:1;transform:translateY(10px) scale(1.06)}to{opacity:1;transform:translateY(0) scale(1)}}
