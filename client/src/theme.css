@@ -13619,3 +13619,89 @@ rt { line-height: 1; text-align: center; }
 input.platinum-ticket-name::placeholder {
   font-family: "Yusei Magic", "M PLUS Rounded 1c", sans-serif !important;
 }
+
+/* nda-dq-damage-v1 (2026-12-19 ユーザー報告「スマホ版、
+   ダメージ表記が出ない。ドラクエ参照」「回復表記は
+   ドラクエ参照」):
+   原因は2つ。(1) 視差軽減の全体規則
+   (animation-duration:0.01s !important) で dmg-pop が
+   一瞬で終わり opacity:0 の最終フレームで固定され、
+   数字が見えなかった（視差軽減ONのスマホだけ発生）。
+   (2) 生成雲枠版は min-width:168px＋左右padding44px＋
+   数字1桁43px幅で、スマホのカード幅(31vw)を大きく
+   超えて画面端で切れていた。
+   ドラクエ11参照: ダメージ=黄色い星型バースト＋
+   オレンジ太字数字、回復=緑の丸い雲＋緑数字で
+   色・形を分け、スマホ幅に収まる大きさにする。 */
+.dmg-burst {
+  background: radial-gradient(circle at 50% 45%, #fff3a6 0%, #ffd21f 45%, #f5a400 78%, #e07b00 100%) !important;
+  clip-path: polygon(50% 0%, 57% 14%, 70% 3%, 73% 18%, 88% 9%, 86% 25%, 100% 24%, 91% 38%, 100% 50%, 90% 59%, 98% 72%, 84% 73%, 88% 88%, 73% 82%, 70% 97%, 58% 86%, 50% 100%, 42% 86%, 30% 97%, 27% 82%, 12% 88%, 16% 73%, 2% 72%, 10% 59%, 0% 50%, 9% 38%, 0% 24%, 14% 25%, 12% 9%, 27% 18%, 30% 3%, 43% 14%) !important;
+  min-width: 0 !important;
+  width: max-content;
+  max-width: 48vw;
+  padding: 18px 26px 16px !important;
+  top: 30%;
+  z-index: 60;
+  filter: drop-shadow(0 4px 6px rgba(74,48,8,.55)) !important;
+  animation: dmg-pop 1.65s cubic-bezier(0.2, 1.4, 0.4, 1) forwards !important;
+}
+.dmg-burst .dmg-digit {
+  width: 27px !important;
+  height: 36px !important;
+}
+.dmg-burst .dmg-digit-plus { font-size: 34px !important; }
+.dmg-burst-label { display: none !important; }
+.dmg-burst--crit {
+  background: radial-gradient(circle at 50% 45%, #ffe9a8 0%, #ffb020 40%, #f4532a 78%, #c22e0c 100%) !important;
+  padding: 22px 32px 20px !important;
+  filter: drop-shadow(0 5px 8px rgba(74,48,8,.6)) drop-shadow(0 0 16px rgba(244,83,42,.85)) !important;
+}
+.dmg-burst--crit .dmg-digit {
+  width: 32px !important;
+  height: 43px !important;
+}
+.dmg-burst-crit {
+  display: block;
+  color: #7a1400 !important;
+  text-shadow: 0 1px 0 rgba(255,248,220,.95) !important;
+}
+/* 回復: 緑の丸い雲枠＋緑数字。星型のダメージと形で分ける */
+.dmg-burst--heal {
+  background: radial-gradient(circle at 50% 40%, #eaffea 0%, #8ff0a4 42%, #2fbf71 78%, #159947 100%) !important;
+  clip-path: none !important;
+  border-radius: 999px 999px 999px 999px / 820px 820px 820px 820px;
+  padding: 16px 28px 14px !important;
+  filter: drop-shadow(0 4px 6px rgba(6,60,26,.5)) drop-shadow(0 0 14px rgba(62,207,90,.7)) !important;
+}
+.dmg-burst--heal .dmg-burst-label {
+  display: block !important;
+  color: #065f2e !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.9) !important;
+}
+/* 回避・ミス・無効化: 青い丸枠 */
+.dmg-burst--word {
+  background: radial-gradient(circle at 50% 42%, #eaf6ff 0%, #7ac7ff 48%, #2a6ad4 100%) !important;
+  clip-path: none !important;
+  border-radius: 999px;
+  padding: 14px 24px !important;
+  filter: drop-shadow(0 4px 6px rgba(30,50,90,.5)) !important;
+}
+.dmg-burst--word .dmg-burst-num {
+  font-size: 22px;
+  color: #0b2a6b !important;
+  text-shadow: 0 2px 0 rgba(255,255,255,.9) !important;
+}
+@media (min-width: 1024px) {
+  .dmg-burst { max-width: 340px; padding: 24px 38px 22px !important; }
+  .dmg-burst .dmg-digit { width: 38px !important; height: 51px !important; }
+  .dmg-burst--crit .dmg-digit { width: 44px !important; height: 59px !important; }
+  .dmg-burst .dmg-digit-plus { font-size: 46px !important; }
+}
+/* 視差軽減でもダメージ・回復表記は必ず見える尺で出す
+   (全体の0.01s規則より後に置き、詳細度で勝たせる) */
+@media (prefers-reduced-motion: reduce) {
+  .fighter-card-box .dmg-burst {
+    animation-duration: 1.65s !important;
+    animation-iteration-count: 1 !important;
+  }
+}
