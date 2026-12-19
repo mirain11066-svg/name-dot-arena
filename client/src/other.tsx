@@ -78,6 +78,14 @@ function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void
     getSoundSettings(),
   );
   const [fps, setFps] = useState<FpsMode>(() => getFpsMode());
+  void onTutorial; // nda-settings-no-tutorial-v1: 設定からチュートリアル削除
+  const [homeBg, setHomeBg] = useState(() => { try { return localStorage.getItem("nda-home-bg-choice") ?? "bright"; } catch { return "bright"; } });
+  const [homeBgm, setHomeBgm] = useState(() => { try { return localStorage.getItem("nda-home-bgm-choice") ?? "random"; } catch { return "random"; } });
+  const chooseHome = (key: string, value: string, set: (v: string) => void) => {
+    set(value);
+    try { localStorage.setItem(key, value); } catch { /* ignore */ }
+    window.dispatchEvent(new Event("nda-home-appearance"));
+  };
   const update = (patch: Partial<SoundSettings>) => {
     const next = { ...settings, ...patch };
     setSettings(next);
@@ -155,31 +163,60 @@ function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void
         </p>
       </section>
       <section
-        aria-label="チュートリアル設定"
+        aria-label="ホーム背景とBGM設定"
         className="mt-3 rounded-2xl px-4 py-3"
         style={panelStyle}
       >
-        <h3 className="font-dot text-[16px] text-[#7a5200]">チュートリアル</h3>
-        <p className="mt-1 text-[12px] leading-relaxed text-[#6b4d12]">
-          実際の画面で、ガイドつきで見直せるよ。光る場所だけ触れるよ。
-        </p>
-        <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <button
-            type="button"
-            onClick={() => onTutorial("summon")}
-            aria-label="ガチャチュートリアルをもう一度やる"
-            className="font-dot min-h-[48px] rounded-xl bg-[#f4c92f] text-[15px] font-bold text-[#4a3200]"
-          >
-            ガチャチュートリアル
-          </button>
-          <button
-            type="button"
-            onClick={() => onTutorial("battle")}
-            aria-label="戦闘チュートリアルをもう一度やる"
-            className="font-dot min-h-[48px] rounded-xl bg-[#f4c92f] text-[15px] font-bold text-[#4a3200]"
-          >
-            戦闘チュートリアル
-          </button>
+        <h3 className="font-dot text-[16px] text-[#7a5200]">ホーム背景</h3>
+        <div className="mt-2 grid grid-cols-3 gap-2" role="radiogroup" aria-label="ホーム背景を選ぶ">
+          {[
+            { v: "bright", label: "明るい城下町" },
+            { v: "castle", label: "城下町" },
+            { v: "none", label: "羊皮紙" },
+          ].map((o) => {
+            const selected = homeBg === o.v;
+            return (
+              <button key={o.v} type="button" role="radio" aria-checked={selected}
+                aria-label={`ホーム背景 ${o.label}${selected ? "（選択中）" : ""}`}
+                onClick={() => chooseHome("nda-home-bg-choice", o.v, setHomeBg)}
+                className="font-dot min-h-[48px] rounded-xl px-2 py-1.5 text-[13px] font-bold active:translate-y-[1px]"
+                style={{
+                  background: selected ? "linear-gradient(180deg,#ffe27a,#e8b81e)" : "linear-gradient(180deg,#fffdf4,#f3e5bd)",
+                  border: `2.5px solid ${selected ? "#a87b14" : "#c9b078"}`,
+                  color: selected ? "#4a3200" : "#7a6a45",
+                }}>
+                {selected ? "● " : ""}{o.label}
+              </button>
+            );
+          })}
+        </div>
+        <h3 className="font-dot mt-4 text-[16px] text-[#7a5200]">ホームBGM</h3>
+        <div className="mt-2 grid grid-cols-2 gap-2" role="radiogroup" aria-label="ホームBGMを選ぶ">
+          {[
+            { v: "random", label: "ランダム" },
+            { v: "0", label: "いつもの曲" },
+            { v: "1", label: "Forget-Me-Not" },
+            { v: "2", label: "Spell And Hearth" },
+            { v: "3", label: "コンビニコーヒー" },
+            { v: "4", label: "Midnight BGM" },
+            { v: "5", label: "Firefly Stream" },
+            { v: "6", label: "ChillLofi" },
+          ].map((o) => {
+            const selected = homeBgm === o.v;
+            return (
+              <button key={o.v} type="button" role="radio" aria-checked={selected}
+                aria-label={`ホームBGM ${o.label}${selected ? "（選択中）" : ""}`}
+                onClick={() => chooseHome("nda-home-bgm-choice", o.v, setHomeBgm)}
+                className="font-dot min-h-[44px] rounded-xl px-2 py-1.5 text-[13px] font-bold active:translate-y-[1px]"
+                style={{
+                  background: selected ? "linear-gradient(180deg,#ffe27a,#e8b81e)" : "linear-gradient(180deg,#fffdf4,#f3e5bd)",
+                  border: `2.5px solid ${selected ? "#a87b14" : "#c9b078"}`,
+                  color: selected ? "#4a3200" : "#7a6a45",
+                }}>
+                {selected ? "● " : ""}{o.label}
+              </button>
+            );
+          })}
         </div>
       </section>
     </div>

@@ -6012,7 +6012,7 @@ function ShopView({ cards }: { cards: Card[] }) {
                 animation: `reveal-confetti-fall ${1.6 + (i % 5) * 0.3}s ease-in ${(i % 9) * 0.12}s infinite` }} />
           ))}
           {fruitCelebrate.card && (
-            <div style={{ width: "min(62vw,300px)", animation: "win-panel-in 0.55s cubic-bezier(0.2,1.6,0.4,1) both", filter: `drop-shadow(0 0 34px ${fruitCelebrate.color})` }}>
+            <div style={{ width: "min(92vw,520px,54dvh)", animation: "win-panel-in 0.55s cubic-bezier(0.2,1.6,0.4,1) both", filter: `drop-shadow(0 0 34px ${fruitCelebrate.color})` }}>
               <CardView fighter={fruitCelebrate.card} />
             </div>
           )}
@@ -7071,9 +7071,26 @@ export function App() {
   const homeBgmFadeRef = useRef(false);
   // nda-home-bgm-random-v6: ホームBGMは7曲候補。10分間隔で
   // 25%の確率で別の曲にフェードで切り替わる。
+  // nda-home-appearance-v1: 設定でホーム背景・ホームBGMを選べる。
+  const [homeAppearance, setHomeAppearance] = useState(() => {
+    try { return { bg: localStorage.getItem("nda-home-bg-choice") ?? "bright", bgm: localStorage.getItem("nda-home-bgm-choice") ?? "random" }; }
+    catch { return { bg: "bright", bgm: "random" }; }
+  });
+  useEffect(() => {
+    const onChange = () => {
+      try { setHomeAppearance({ bg: localStorage.getItem("nda-home-bg-choice") ?? "bright", bgm: localStorage.getItem("nda-home-bgm-choice") ?? "random" }); } catch { /* ignore */ }
+    };
+    window.addEventListener("nda-home-appearance", onChange);
+    return () => window.removeEventListener("nda-home-appearance", onChange);
+  }, []);
   const [homeBgmUrl, setHomeBgmUrl] = useState<string>(menuBgmUrl);
   useEffect(() => {
     const candidates = [menuBgmUrl, homeBgm2Url, homeBgm3Url, homeBgm4Url, homeBgm5Url, homeBgm6Url, homeBgm7Url];
+    if (homeAppearance.bgm !== "random") {
+      const idx = Number(homeAppearance.bgm);
+      if (candidates[idx]) setHomeBgmUrl(candidates[idx]);
+      return;
+    }
     const t = window.setInterval(() => {
       if (Math.random() >= 0.25) return;
       setHomeBgmUrl((prev) => {
@@ -7082,7 +7099,7 @@ export function App() {
       });
     }, 10 * 60 * 1000);
     return () => window.clearInterval(t);
-  }, []);
+  }, [homeAppearance.bgm]);
   useEffect(() => {
     const inBattle = tab === "battle" && (battleActive || rankBgmActive);
     if (!menuBgmRef.current || menuBgmUrlRef.current !== homeBgmUrl) {
@@ -7171,7 +7188,7 @@ export function App() {
         ["--detail-panel-frame" as string]: `url(${detailPanelFrame})`,
       }}
     >
-      <div aria-hidden="true" className="castle-town-bg nda-home-bg" style={{ backgroundImage: `url(${homeCastleTownBrightBg})` }} />
+      <div aria-hidden="true" className="castle-town-bg nda-home-bg" style={homeAppearance.bg === "none" ? { backgroundImage: "linear-gradient(180deg,#fff6dd,#f3e2b8 55%,#e6cf9a)" } : { backgroundImage: `url(${homeAppearance.bg === "castle" ? castleTownBg : homeCastleTownBrightBg})` }} />
       <RisingDots />
       <SafeAreaTopScrim backgroundColor="var(--bg)" />
       {!(tab === "battle" && battleActive) && (
