@@ -6704,6 +6704,10 @@ function remapHpForBalance(card) {
   if (species === "gon-san") return { ...card, hp: 1080 };
   if (species === "razor2026") return { ...card, hp: 1020 };
   if (species === "gawain2026") return { ...card, hp: 1020 }; // 指定仕様
+  // nda-six-20261219f exact HP
+  if (species === "stakataka") return { ...card, hp: 1060 };
+  if (species === "blacephalon") return { ...card, hp: 900 };
+  if (species === "megaferaligatr") return { ...card, hp: 1055 };
   // nda-cardsA-20261219 exact HP
   if (species === "kastrohxh") return { ...card, hp: 880 };
   if (species === "slshun") return { ...card, hp: 1080 };

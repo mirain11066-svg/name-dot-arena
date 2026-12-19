@@ -30,7 +30,9 @@ import { bsdCard } from "./bsd"; // nda-bsd50-v1
 import { yaibaCard } from "./yaiba"; // nda-yaiba30-v1
 import { ffxCard } from "./ffx"; // nda-ffx-c-v1
 import { ff20261219Card } from "./ff20261219"; // nda-ff20261219-v1
+import { fixed20261219fCard } from "./fixed-20261219f"; // nda-six-20261219f
 export function recentFixedCard(name) {
+  const f6 = fixed20261219fCard(name); if (f6) return f6; // nda-six-20261219f ツンデツンデ等6枚・旧定義より先
   const ff19 = ff20261219Card(name); if (ff19) return ff19; // nda-ff20261219-v1 指定仕様・バトル配線済みを先に
   const ff = ffAll20261219Card(name); if (ff) return ff; // nda-ff-20261219 FF16枚・旧定義より先
   const ffx = ffxCard(name); if (ffx) return ffx; // FFX未公開分C 旧定義より先
