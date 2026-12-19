@@ -14081,3 +14081,15 @@ html[data-nda-fps="30"] .battle-arena .fighter-card-box[style*="hit-shake"] {
   .title-sparkle,.title-logo-shine,.title-start-ring,.title-tap { animation:none !important; }
   .title-sparkle { opacity:.5; }
 }
+
+/* nda-title-pc-sharp-v1 (2026-12-20): PC版タイトル背景が
+   ぼやけて見えない指摘。ぼかしレイヤーを消し、背景を
+   coverではっきり出す。 */
+@media (min-width: 900px) {
+  .title-screen {
+    background-size: cover !important;
+    background-position: center 38% !important;
+    background-repeat: no-repeat !important;
+  }
+  .title-screen::before { content: none !important; filter: none !important; }
+}
