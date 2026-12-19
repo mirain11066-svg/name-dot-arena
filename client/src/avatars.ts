@@ -1,4 +1,5 @@
-// The player's own avatar types: 100 original dot-art
+// The player's own avatar types: 130 original dot-art
+// (100 human + 30 monster, mon01-mon30 added 2026-12-19).
 // standing figures (50 male / 50 female). The first 20
 // (m01-m10 / f01-f10) are wizard, maid, samurai,
 // astronaut and other original archetypes; m11-m30 /
@@ -112,10 +113,40 @@ import avatarF47 from "./assets/avatar-f47.png";
 import avatarF48 from "./assets/avatar-f48.png";
 import avatarF49 from "./assets/avatar-f49.png";
 import avatarF50 from "./assets/avatar-f50.png";
+import avatarMon01 from "./assets/avatar-mon01.png";
+import avatarMon02 from "./assets/avatar-mon02.png";
+import avatarMon03 from "./assets/avatar-mon03.png";
+import avatarMon04 from "./assets/avatar-mon04.png";
+import avatarMon05 from "./assets/avatar-mon05.png";
+import avatarMon06 from "./assets/avatar-mon06.png";
+import avatarMon07 from "./assets/avatar-mon07.png";
+import avatarMon08 from "./assets/avatar-mon08.png";
+import avatarMon09 from "./assets/avatar-mon09.png";
+import avatarMon10 from "./assets/avatar-mon10.png";
+import avatarMon11 from "./assets/avatar-mon11.png";
+import avatarMon12 from "./assets/avatar-mon12.png";
+import avatarMon13 from "./assets/avatar-mon13.png";
+import avatarMon14 from "./assets/avatar-mon14.png";
+import avatarMon15 from "./assets/avatar-mon15.png";
+import avatarMon16 from "./assets/avatar-mon16.png";
+import avatarMon17 from "./assets/avatar-mon17.png";
+import avatarMon18 from "./assets/avatar-mon18.png";
+import avatarMon19 from "./assets/avatar-mon19.png";
+import avatarMon20 from "./assets/avatar-mon20.png";
+import avatarMon21 from "./assets/avatar-mon21.png";
+import avatarMon22 from "./assets/avatar-mon22.png";
+import avatarMon23 from "./assets/avatar-mon23.png";
+import avatarMon24 from "./assets/avatar-mon24.png";
+import avatarMon25 from "./assets/avatar-mon25.png";
+import avatarMon26 from "./assets/avatar-mon26.png";
+import avatarMon27 from "./assets/avatar-mon27.png";
+import avatarMon28 from "./assets/avatar-mon28.png";
+import avatarMon29 from "./assets/avatar-mon29.png";
+import avatarMon30 from "./assets/avatar-mon30.png";
 
 export type AvatarDef = {
   id: string;
-  gender: "male" | "female";
+  gender: "male" | "female" | "monster";
   label: string;
   src: string;
 };
@@ -221,6 +252,36 @@ export const AVATARS: AvatarDef[] = [
   { id: "f48", gender: "female", label: "占星術師", src: avatarF48 },
   { id: "f49", gender: "female", label: "剣道少女", src: avatarF49 },
   { id: "f50", gender: "female", label: "漁師少女", src: avatarF50 },
+  { id: "mon01", gender: "monster", label: "スライム", src: avatarMon01 },
+  { id: "mon02", gender: "monster", label: "ドラゴン", src: avatarMon02 },
+  { id: "mon03", gender: "monster", label: "ゴーレム", src: avatarMon03 },
+  { id: "mon04", gender: "monster", label: "ガーゴイル", src: avatarMon04 },
+  { id: "mon05", gender: "monster", label: "ケルベロス", src: avatarMon05 },
+  { id: "mon06", gender: "monster", label: "フェニックス", src: avatarMon06 },
+  { id: "mon07", gender: "monster", label: "ユニコーン", src: avatarMon07 },
+  { id: "mon08", gender: "monster", label: "クラーケン", src: avatarMon08 },
+  { id: "mon09", gender: "monster", label: "ミミック", src: avatarMon09 },
+  { id: "mon10", gender: "monster", label: "ゴースト", src: avatarMon10 },
+  { id: "mon11", gender: "monster", label: "スケルトン", src: avatarMon11 },
+  { id: "mon12", gender: "monster", label: "ヴァンパイア", src: avatarMon12 },
+  { id: "mon13", gender: "monster", label: "オーガ", src: avatarMon13 },
+  { id: "mon14", gender: "monster", label: "トロール", src: avatarMon14 },
+  { id: "mon15", gender: "monster", label: "ハーピー", src: avatarMon15 },
+  { id: "mon16", gender: "monster", label: "サイクロプス", src: avatarMon16 },
+  { id: "mon17", gender: "monster", label: "ミノタウロス", src: avatarMon17 },
+  { id: "mon18", gender: "monster", label: "キメラ", src: avatarMon18 },
+  { id: "mon19", gender: "monster", label: "ヒドラ", src: avatarMon19 },
+  { id: "mon20", gender: "monster", label: "バジリスク", src: avatarMon20 },
+  { id: "mon21", gender: "monster", label: "ワイバーン", src: avatarMon21 },
+  { id: "mon22", gender: "monster", label: "グリフォン", src: avatarMon22 },
+  { id: "mon23", gender: "monster", label: "ペガサス", src: avatarMon23 },
+  { id: "mon24", gender: "monster", label: "ケンタウロス", src: avatarMon24 },
+  { id: "mon25", gender: "monster", label: "マンドラゴラ", src: avatarMon25 },
+  { id: "mon26", gender: "monster", label: "キノコ", src: avatarMon26 },
+  { id: "mon27", gender: "monster", label: "カボチャ", src: avatarMon27 },
+  { id: "mon28", gender: "monster", label: "雪だるま", src: avatarMon28 },
+  { id: "mon29", gender: "monster", label: "ロボット", src: avatarMon29 },
+  { id: "mon30", gender: "monster", label: "宇宙モンスター", src: avatarMon30 },
 ];
 
 export function avatarById(id: string | null | undefined): AvatarDef | null {

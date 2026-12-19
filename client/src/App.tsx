@@ -5796,7 +5796,7 @@ function ProfileSetup({
   const [step, setStep] = useState<1 | 2>(1);
   const [name, setName] = useState(initialName);
   const [nameError, setNameError] = useState<string | null>(null);
-  const [gender, setGender] = useState<"male" | "female">(
+  const [gender, setGender] = useState<"male" | "female" | "monster">(
     avatarById(initialAvatarId)?.gender ?? "male",
   );
   const [avatarId, setAvatarId] = useState<string | null>(initialAvatarId);
@@ -5960,6 +5960,7 @@ function ProfileSetup({
                 [
                   { id: "male", label: "男の子" },
                   { id: "female", label: "女の子" },
+                  { id: "monster", label: "モンスター" },
                 ] as const
               ).map((t) => (
                 <button
@@ -5970,7 +5971,7 @@ function ProfileSetup({
                   onClick={() => setGender(t.id)}
                   className="dot-chip-btn min-h-[56px] flex-1 rounded-2xl font-dot text-[19px] sm:text-[22px]"
                   style={{
-                    background: gender === t.id ? (t.id === "male" ? "linear-gradient(180deg,#5ec8e8,#1f7ac0)" : "linear-gradient(180deg,#ff9ec4,#e5488c)") : "linear-gradient(180deg,#fffdf2,#ecd9a8)",
+                    background: gender === t.id ? (t.id === "male" ? "linear-gradient(180deg,#5ec8e8,#1f7ac0)" : t.id === "female" ? "linear-gradient(180deg,#ff9ec4,#e5488c)" : "linear-gradient(180deg,#8ee86a,#2f9e44)") : "linear-gradient(180deg,#fffdf2,#ecd9a8)",
                     color: gender === t.id ? "#ffffff" : "#6b4d12",
                     border: "2px solid #b98d2f",
                     textShadow: gender === t.id ? "0 1.5px 0 rgba(0,0,0,0.35)" : "0 1px 0 #fff",
