@@ -13922,3 +13922,76 @@ html[data-nda-fps="30"] .battle-arena .fighter-card-box[style*="hit-shake"] {
   filter: drop-shadow(0 6px 0 #1c2752) drop-shadow(0 10px 0 rgba(0,0,0,0.55));
   transform: skewX(4deg) rotate(1.5deg);
 }
+
+/* nda-item-bag-v1 / nda-field-dance-v1 (未來指定2026-12-20):
+   アイテムは丸い袋アイコンで場所を取らない。敵カードは
+   上へ、敵味方の間を広げてターゲット矢印に余裕を。
+   勝利時は場のカードがその位置で大きく少し下で踊る。 */
+.nda-item-bag-wrap { display:flex; flex-direction:column; align-items:center; margin-bottom:2px; }
+.nda-item-bag {
+  position:relative; width:64px; height:64px; border-radius:999px;
+  border:2.5px solid #a87b14;
+  background:radial-gradient(circle at 35% 28%, #fff3c4 0%, #ffd94a 42%, #e8a91c 78%, #b8860b 100%);
+  box-shadow:0 3.5px 0 #6e4f08, inset 0 2px 0 rgba(255,255,255,.8), 0 6px 16px rgba(0,0,0,.35);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0;
+  cursor:pointer; touch-action:manipulation;
+}
+.nda-item-bag:active { transform:translateY(2px); box-shadow:0 1.5px 0 #6e4f08; }
+.nda-item-bag:disabled { opacity:.45; }
+.nda-item-bag--used { filter:grayscale(.65); opacity:.75; }
+.nda-item-bag--chance { animation:nda-item-bag-pulse .8s ease-in-out infinite; }
+@keyframes nda-item-bag-pulse {
+  0%,100% { box-shadow:0 3.5px 0 #6e4f08, 0 0 0 0 rgba(255,217,74,.85); }
+  50% { box-shadow:0 3.5px 0 #6e4f08, 0 0 0 12px rgba(255,217,74,0); }
+}
+.nda-item-bag-icon {
+  position:relative; width:26px; height:24px; margin-top:-4px;
+  border-radius:46% 46% 52% 52% / 58% 58% 42% 42%;
+  background:linear-gradient(180deg,#c98a3d,#8a5a1e);
+  border:2px solid #5f3c0e;
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.45);
+}
+.nda-item-bag-icon::before {
+  content:""; position:absolute; left:50%; top:-9px; width:14px; height:10px;
+  transform:translateX(-50%);
+  border-radius:50% 50% 40% 40%;
+  background:linear-gradient(180deg,#e0aa55,#a8742a);
+  border:2px solid #5f3c0e; border-bottom:none;
+}
+.nda-item-bag-icon::after {
+  content:""; position:absolute; left:50%; top:1px; width:16px; height:4px;
+  transform:translateX(-50%); border-radius:999px; background:#5f3c0e;
+}
+.nda-item-bag-label { font-size:10.5px; font-weight:900; color:#4a3200; line-height:1.1; margin-top:1px; }
+.nda-item-bag-badge {
+  position:absolute; top:-8px; right:-22px; padding:2px 8px; border-radius:999px;
+  background:linear-gradient(180deg,#ff8a5c,#f4532a); color:#fff;
+  font-size:11px; font-weight:900; border:2px solid #fff3c4;
+  box-shadow:0 2px 8px rgba(0,0,0,.4); transform:rotate(6deg); white-space:nowrap;
+}
+.nda-item-bag-msg { margin-top:2px; font-size:12px; font-weight:700; color:#f28a8a; text-align:center; }
+.battle-arena .foe-row { margin-top:2px !important; transform:translateY(-8px); }
+.battle-arena .battle-mid { min-height:12dvh; }
+.battle-arena .ally-row { margin-top:6px; }
+@media (max-width:1023px) {
+  .battle-arena .foe-row { transform:translateY(-12px); }
+  .battle-arena .battle-mid { min-height:14dvh; }
+}
+.nda-field-win-dance { transform:translateY(10px); z-index:5; }
+.nda-field-win-dance .fighter-slot { animation:nda-victory-dance .8s ease-in-out infinite; }
+.nda-field-win-dance .fighter-slot:nth-child(2) { animation-delay:.18s; }
+.nda-field-win-dance .fighter-slot:nth-child(3) { animation-delay:.36s; }
+.nda-field-win-dance .fighter-card-box { transform:scale(1.14); transform-origin:50% 100%; filter:drop-shadow(0 0 14px rgba(244,201,47,.7)); }
+.nda-field-lose-slump { transform:translateY(8px); }
+.nda-field-lose-slump .fighter-card-box { transform:scale(1.08) rotate(1.5deg); transform-origin:50% 100%; filter:grayscale(.35) brightness(.85); }
+@media (prefers-reduced-motion: reduce) {
+  .nda-item-bag--chance, .nda-field-win-dance .fighter-slot { animation:none !important; }
+}
+
+/* nda-cutin-name-fit-v1: わざ名は省略せず全文。長ければ
+   文字を小さくして最大2行で帯に収める。 */
+.nda-cutin-skill-name {
+  white-space: normal; overflow: visible; text-overflow: clip;
+  overflow-wrap: anywhere; word-break: break-all;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+}
