@@ -14361,3 +14361,22 @@ body:has(.nda-field-lose-slump) .battle-field-badges {
 /* nda-item-bag-above-hex-v1: 袋アイコンは味方1枚目の行動順六角形の上、バトル中ずっと最前面で見えるように */
 .ally-row{overflow:visible !important}
 .nda-item-bag-wrap{overflow:visible !important;z-index:90 !important}
+
+ /* nda-collection-pager-pop-v1: ページ送り矢印をポップに */
+ .nda-collection-pager > button{
+   width:56px !important;height:50px !important;border-radius:999px !important;
+   background:linear-gradient(180deg,#ffd76a 0%,#ff9e3d 45%,#f4532a 100%) !important;
+   border:3px solid #fff !important;
+   box-shadow:0 6px 0 #9c2b0e,0 10px 20px rgba(244,83,42,.45),inset 0 3px 0 rgba(255,255,255,.85),inset 0 -7px 0 rgba(0,0,0,.16) !important;
+   transition:transform .16s cubic-bezier(.2,2.4,.4,1),box-shadow .16s ease,filter .16s ease !important;
+ }
+ .nda-collection-pager > button svg{
+   width:28px !important;height:28px !important;stroke-width:4.6 !important;
+   filter:drop-shadow(0 2px 0 rgba(124,45,18,.85)) drop-shadow(0 0 6px rgba(255,255,255,.65));
+ }
+ .nda-collection-pager > button:hover:not(:disabled){transform:translateY(-3px) scale(1.1,1.05) !important;filter:brightness(1.08)}
+ .nda-collection-pager > button:active:not(:disabled){
+   transform:translateY(5px) scale(1.18,.7) !important;
+   box-shadow:0 1px 0 #9c2b0e,inset 0 3px 0 rgba(255,255,255,.85) !important;
+ }
+ .nda-collection-pager > button:disabled{opacity:.35 !important;filter:grayscale(.4)}
