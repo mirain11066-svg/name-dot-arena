@@ -14207,3 +14207,11 @@ html[data-nda-fps="30"] .battle-arena .fighter-card-box[style*="hit-shake"] {
   box-shadow:0 10px 24px rgba(60,35,5,.35) !important;
 }
 .platinum-ticket:focus, .platinum-ticket:focus-visible { outline:none !important; border:none !important; }
+
+/* nda-dial-cancel-v2 (2026-12-20 訂正): バツは右・ちょい上、黒地はポップな赤。 */
+.nda-dial-cancel {
+  left:auto !important; right:14px !important; top:-14px !important;
+  background:linear-gradient(180deg,#ff5a5a,#ff2222) !important;
+  border-color:#c40000 !important;
+  box-shadow:0 3px 0 #8f0000, 0 0 16px rgba(255,45,45,.75), inset 0 0 0 2px rgba(255,255,255,.45) !important;
+}
