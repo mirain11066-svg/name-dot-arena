@@ -39,6 +39,8 @@ import homeBgm2Url from "./assets/home-bgm-forget-me-not.mp3";
 import homeBgm3Url from "./assets/home-bgm-spell-and-hearth.mp3";
 // nda-home-bgm-random-v3: ランダムなホームBGM4つ目（Drive・未來指定2026-12-20）
 import homeBgm4Url from "./assets/home-bgm-konbini-coffee.mp3";
+// nda-home-bgm-random-v4: ランダムなホームBGM5つ目 Midnight BGM（Drive・未來指定2026-12-20、冒頭3分）
+import homeBgm5Url from "./assets/home-bgm-midnight.mp3";
 import { LoopPlayer, audioCtx, evictAudioBuffer, installAudioUnlock, loadAudioBuffer, playCoinFanfare, playCoinTick, playFileSe, seBus } from "./audio";
 import navSummonIcon from "./assets/nav-summon-icon.webp";
 import castleTownBg from "./assets/castle-town-bg.webp";
@@ -6608,11 +6610,11 @@ export function App() {
   const menuBgmRef = useRef<LoopPlayer | null>(null);
   const menuBgmUrlRef = useRef<string>(menuBgmUrl);
   const homeBgmFadeRef = useRef(false);
-  // nda-home-bgm-random-v3: ホームBGMは4曲候補。10分間隔で
+  // nda-home-bgm-random-v4: ホームBGMは5曲候補。10分間隔で
   // 25%の確率で別の曲にフェードで切り替わる。
   const [homeBgmUrl, setHomeBgmUrl] = useState<string>(menuBgmUrl);
   useEffect(() => {
-    const candidates = [menuBgmUrl, homeBgm2Url, homeBgm3Url, homeBgm4Url];
+    const candidates = [menuBgmUrl, homeBgm2Url, homeBgm3Url, homeBgm4Url, homeBgm5Url];
     const t = window.setInterval(() => {
       if (Math.random() >= 0.25) return;
       setHomeBgmUrl((prev) => {
