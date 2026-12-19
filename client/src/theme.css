@@ -14121,3 +14121,7 @@ html[data-nda-fps="30"] .battle-arena .fighter-card-box[style*="hit-shake"] {
    黄色い四角背景が写る真因は .nda-feed の background-color。
    チケット絵自体は透過なので背景色を消す。 */
 .nda-feed { background-color: transparent !important; }
+
+/* nda-reveal-no-white-swirl-v1 (2026-12-20): ガチャ演出の
+   白いふたつのクルクル（逆回転の光線ホイール）は目障りなので消す。 */
+.reveal-rays, .reveal-rays-rev { display: none !important; }

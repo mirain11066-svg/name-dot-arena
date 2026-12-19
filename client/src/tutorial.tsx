@@ -224,7 +224,7 @@ const summonSteps: Step[] = [
     id: "monster-reveal",
     title: "モンスター入手！",
     text: () =>
-      "生まれた！ レアリティはNからLRまで6段階。LRはめったに出ないよ。",
+      "はじめてのカードゲットだ！ レアリティはNからLRまで6段階。LRはめったに出ないよ。",
     targets: () => findAll([".summon-reveal-cardcol"]),
     manual: "次へ",
   },
