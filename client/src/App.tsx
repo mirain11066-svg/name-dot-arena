@@ -41,6 +41,8 @@ import homeBgm3Url from "./assets/home-bgm-spell-and-hearth.mp3";
 import homeBgm4Url from "./assets/home-bgm-konbini-coffee.mp3";
 // nda-home-bgm-random-v4: ランダムなホームBGM5つ目 Midnight BGM（Drive・未來指定2026-12-20、冒頭3分）
 import homeBgm5Url from "./assets/home-bgm-midnight.mp3";
+// nda-home-bgm-random-v5: ランダムなホームBGM6つ目 Firefly Stream（未來添付2026-12-20）
+import homeBgm6Url from "./assets/home-bgm-firefly-stream.mp3";
 import { LoopPlayer, audioCtx, evictAudioBuffer, installAudioUnlock, loadAudioBuffer, playCoinFanfare, playCoinTick, playFileSe, seBus } from "./audio";
 import navSummonIcon from "./assets/nav-summon-icon.webp";
 import castleTownBg from "./assets/castle-town-bg.webp";
@@ -6604,6 +6606,9 @@ export function App() {
   // on the battle tab's mode/deployment screens too and
   // yields only once the fight itself starts.
   const [battleActive, setBattleActive] = useState(false);
+  // nda-rank-bgm-bugmintide-v1: ランクマッチ画面・対戦相手待機中は
+  // 専用BGM（battle.tsx）が鳴るのでホーム曲を止める。
+  const [rankBgmActive, setRankBgmActive] = useState(false);
   // フレンド対戦申し込み (nda-friend-challenge-v1)
   const [friendBattle, setFriendBattle] = useState<{
     targetId?: string; targetName?: string; roomCode?: string; nonce: number;
@@ -6961,11 +6966,11 @@ export function App() {
   const menuBgmRef = useRef<LoopPlayer | null>(null);
   const menuBgmUrlRef = useRef<string>(menuBgmUrl);
   const homeBgmFadeRef = useRef(false);
-  // nda-home-bgm-random-v4: ホームBGMは5曲候補。10分間隔で
+  // nda-home-bgm-random-v5: ホームBGMは6曲候補。10分間隔で
   // 25%の確率で別の曲にフェードで切り替わる。
   const [homeBgmUrl, setHomeBgmUrl] = useState<string>(menuBgmUrl);
   useEffect(() => {
-    const candidates = [menuBgmUrl, homeBgm2Url, homeBgm3Url, homeBgm4Url, homeBgm5Url];
+    const candidates = [menuBgmUrl, homeBgm2Url, homeBgm3Url, homeBgm4Url, homeBgm5Url, homeBgm6Url];
     const t = window.setInterval(() => {
       if (Math.random() >= 0.25) return;
       setHomeBgmUrl((prev) => {
@@ -6976,7 +6981,7 @@ export function App() {
     return () => window.clearInterval(t);
   }, []);
   useEffect(() => {
-    const inBattle = tab === "battle" && battleActive;
+    const inBattle = tab === "battle" && (battleActive || rankBgmActive);
     if (!menuBgmRef.current || menuBgmUrlRef.current !== homeBgmUrl) {
       if (menuBgmRef.current) {
         // nda-home-bgm-crossfade-v1: 旧曲は長めにフェードアウト、
@@ -7035,7 +7040,7 @@ export function App() {
       window.removeEventListener("pageshow", start);
       document.removeEventListener("visibilitychange", start);
     };
-  }, [tab, battleActive, homeBgmUrl]);
+  }, [tab, battleActive, rankBgmActive, homeBgmUrl]);
 
   return (
     <div
@@ -7246,6 +7251,7 @@ export function App() {
             initialDeck={battleDeck}
             onGoSummon={() => setTab("summon")}
             onBattleActiveChange={setBattleActive}
+            onRankBgmActiveChange={setRankBgmActive}
             friendChallenge={friendBattle}
           />
         )}
