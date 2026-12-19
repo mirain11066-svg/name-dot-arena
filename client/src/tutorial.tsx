@@ -126,6 +126,9 @@ type Step = {
   // 暗くて分からない、がアイテム誘導の失敗原因だった）。
   extraRing?: () => HTMLElement[];
   extraLabel?: string;
+  // nda-tutorial-battle-fast-v1: バトル説明のセクション名。
+  // セクションごとに説明を飛ばせる（全体スキップは不可）。
+  section?: string;
 };
 
 // 投入済みの段（機体のダイヤルがready表示）で判定する。
@@ -162,7 +165,7 @@ const summonSteps: Step[] = [
     id: "monster-name",
     title: "モンスターの名前を入れよう",
     text: () =>
-      "まずはガチャから！ このゲームは、名前を入れるとその名前のカードが生まれるよ。好きなモンスターの名前を、チケットに入力してね。ひらがなで入れても大丈夫だよ。同じ名前は、いつも同じカードになるよ。チケットは毎日100枚もらえるよ。新しいカードで1枚使って、持ってるカードは無料だよ。",
+      "好きなモンスターの名前を入れてみて。同じ名前は、いつも同じカードになるよ。",
     targets: () => findAll(["#summon-name"]),
     manual: "入れた！",
     manualReady: () =>
@@ -172,7 +175,7 @@ const summonSteps: Step[] = [
     id: "monster-ticket",
     title: "上の段へ入れよう",
     text: () =>
-      "名前を書いたチケットを、指でつかんでね。そのままガチャの上の段、モンスターの口までドラッグして離そう。チケットが切れて吸い込まれたら、次はダイヤルだよ。",
+      "チケットを上の段へドラッグしてね。",
     targets: () => findAll(["#platinum-ticket"]),
     gateRead: true,
     extraRing: monsterDropzone,
@@ -186,8 +189,8 @@ const summonSteps: Step[] = [
     title: "回せ！",
     text: () =>
       exists(['button[aria-label$="をガチャする"]'])
-        ? "同じ名前のカードが2つあるみたい。作品名を見て、ほしい方を選んでね。"
-        : "ダイヤルに指を置いて、円を描いて時計回りに回そう。ぐるっと回すと、ガチャが始まるよ。",
+        ? "同じ名前が2つあるね。ほしい方を選んで。"
+        : "ダイヤルを時計回りにぐるっと回して。",
     targets: () =>
       findAll([".gacha-dial-big", 'button[aria-label$="をガチャする"]', ".gacha-wait"]),
     gateRead: true,
@@ -199,7 +202,7 @@ const summonSteps: Step[] = [
     id: "monster-wait",
     title: "ガチャ中…",
     text: () =>
-      "モンスターが生まれてるよ。絵ができるまで、ちょっと待ってね。この間はキャンセル以外、押せないよ。",
+      "生まれてるよ。どんな姿になるかな。",
     targets: () => findAll([".gacha-wait"]),
     doneWhen: () => exists([".summon-reveal"]),
   },
@@ -207,7 +210,7 @@ const summonSteps: Step[] = [
     id: "monster-reveal",
     title: "モンスター入手！",
     text: () =>
-      "やった、モンスターを手に入れた！ この1枚が、このあとのバトルの確定枠になるよ。カードの上にある色と文字がレアリティで、NからLRまで6段階あるよ。",
+      "生まれた！ レアリティはNからLRまで6段階。LRはめったに出ないよ。",
     targets: () => findAll([".summon-reveal-cardcol"]),
     manual: "次へ",
   },
@@ -215,7 +218,7 @@ const summonSteps: Step[] = [
     id: "card-detail",
     title: "カードの見方",
     text: () =>
-      "カードにはHP、こうげき、ぼうぎょ、すばやさの4つの力があるよ。黄色い文字がアビリティで、バトル中に自動で発動する特別な力だよ。わざは2つあって、数字が威力だよ。あとでカードをタップすると、くわしい説明が見られるよ。わざの名前をタップすると、わざの説明が見られるよ。",
+      "黄色い文字がアビリティ、わざは2つ。カードをタップすると詳しく見られるよ。",
     targets: () => findAll([".summon-reveal-cardcol"]),
     manual: "わかった！",
   },
@@ -227,7 +230,7 @@ const summonSteps: Step[] = [
     id: "monster-again",
     title: "次はアイテムを引こう",
     text: () =>
-      "次はアイテムを引くよ。アイテムは、ガチャの下の段に入れるよ。上の段はモンスターだから、間違えないようにね。もし間違えても、「取り出す」で戻せるから大丈夫だよ。まずは「もう一度ガチャ」を押して、名前入力に戻ってね。",
+      "アイテムも名前から生まれるよ。「もう一度ガチャ」を押して。",
     targets: () => findAll(['button[aria-label="もう一度ガチャする"]']),
     gateRead: true,
     doneWhen: () => exists(["#summon-name"]),
@@ -236,7 +239,7 @@ const summonSteps: Step[] = [
     id: "item-name",
     title: "アイテムの名前を入れよう",
     text: () =>
-      "今度はアイテムの名前を、チケットに入力してね。アイテムの効果は、名前から決まるよ。たとえば「回復ポーション」なら、HPを回復するアイテムになるよ。「毒薬」なら毒、「鉄の盾」なら守りが強くなるよ。武器や防具、食べ物の名前でも大丈夫だよ。ひらがなで入れても大丈夫だよ。名前が空っぽだと進めないから、必ず何か入れてね。入れ終わったら、下の「入れた！」を押してね。",
+      "アイテムの効果は名前通り。「回復ポーション」は回復、「毒薬」は毒。好きな名前を入れて。",
     targets: () => findAll(["#summon-name"]),
     extraRing: itemDropzone,
     extraLabel: "下の段がアイテム",
@@ -248,7 +251,7 @@ const summonSteps: Step[] = [
     id: "item-ticket",
     title: "下の段へ入れよう",
     text: () =>
-      "名前を書いたチケットを、指でつかんでね。光ってる緑の枠が、入れる先だよ。ガチャの下の段、「アイテム」と書いてある口までドラッグして離そう。上の段に入れるとモンスターになっちゃうから、下の段だよ。口に近づくと音がするから、それが合図だよ。途中で離しても大丈夫だよ。もう一度つかんで運んでね。名前が消えちゃったら、書き直してから運んでね。",
+      "チケットを下の段へドラッグしてね。",
     targets: () => findAll(["#platinum-ticket"]),
     gateRead: true,
     extraRing: itemDropzone,
@@ -262,10 +265,10 @@ const summonSteps: Step[] = [
     title: "回せ！",
     text: () =>
       insertedMonster()
-        ? "あれ、上の段に入っちゃったね。大丈夫だよ。「取り出す」を押してね。チケットが戻ってくるから、今度は下の段へ入れ直そう。"
+        ? "上の段に入っちゃった。「取り出す」を押して。"
         : exists(['button[aria-label$="をガチャする"]'])
-          ? "同じ名前のカードが2つあるみたい。作品名を見て、ほしい方を選んでね。やめたらチケットに戻るから、もう一度下の段へ入れ直してね。"
-          : "下の段に入ったね。ダイヤルに指を置いて、円を描いて時計回りに回そう。中心じゃなく、外側を大きく回すと進むよ。逆向きに回しても進まないよ。途中で指を離しても、回した分は戻らないよ。続きから回せば大丈夫だよ。ぐるっと回し切ると、アイテムガチャが始まるよ。",
+          ? "同じ名前が2つあるね。ほしい方を選んで。"
+          : "ダイヤルを時計回りにぐるっと回して。",
     targets: () =>
       insertedMonster()
         ? findAll([".gacha-dial-closeup-back"])
@@ -281,7 +284,7 @@ const summonSteps: Step[] = [
     id: "item-wait",
     title: "ガチャ中…",
     text: () =>
-      "アイテムが生まれてるよ。絵ができるまで、ちょっと待ってね。この間はキャンセル以外、押せないよ。もし失敗の表示が出たら、「もう一度生成する」を押してね。「やめる」を押したら、名前入力に戻って最初からやり直せるよ。",
+      "生まれてるよ。名前通りの効果になるかな。",
     targets: () => findAll([".gacha-wait"]),
     doneWhen: () => exists([".summon-reveal"]),
   },
@@ -289,7 +292,7 @@ const summonSteps: Step[] = [
     id: "item-reveal",
     title: "アイテム入手！",
     text: () =>
-      "アイテムも手に入れた！ 効果が名前の通りになっているか、見てみてね。モンスターとアイテム、両方そろったね。このアイテムもバトルの確定枠になるよ。次は実際にバトルしてみよう。",
+      "アイテムも生まれた！ 効果は名前通りになってるかな。",
     targets: () => findAll([".summon-reveal-cardcol"]),
     manual: "次へ",
   },
@@ -298,7 +301,7 @@ const summonSteps: Step[] = [
     id: "item-transform",
     title: "変身するアイテムもあるよ",
     text: () =>
-      "アイテムの中には、モンスターを変身させるものもあるよ。たとえば「リザードナイト」のようなメガストーンは、対応するモンスターをメガシンカさせるよ。「進化の秘宝」は、対応するモンスターを進化させるよ。どのモンスターに対応するかは、アイテムの説明に書いてあるよ。カードの詳細を開くと、変身後の姿を先に見られるボタンが出ることもあるよ。バトルでは、アイテムチャンスが来たラウンドに変身アイテムを選んでね。次に、変身させたい味方モンスターを選ぶよ。選ぶとそのモンスターが変身して、姿も力もわざも変わるよ。対応していないモンスターには使えないから、説明をよく見て選んでね。変身はそのバトルの間だけだよ。終わったら元の姿に戻るよ。",
+      "メガストーンみたいな変身アイテムもあるよ。対応するモンスターが、そのバトルだけ姿を変える。",
     targets: () => findAll([".summon-reveal-cardcol"]),
     manual: "バトルへ行こう",
   },
@@ -311,7 +314,7 @@ const battleSteps: Step[] = [
     id: "nav-battle",
     title: "下の「バトル」を押そう",
     text: () =>
-      "次はバトルだよ。画面の下に並んでいるボタンの中から、「バトル」を押してね。光っているのが「バトル」だよ。ほかのボタンは今は押せないよ。",
+      "引いたカードで戦ってみよう。下の「バトル」を押してね。",
     targets: () =>
       findAll(['nav[aria-label="画面切り替え"] button[aria-label="バトル"]']),
     gateRead: true,
@@ -322,7 +325,7 @@ const battleSteps: Step[] = [
     id: "cpu",
     title: "CPU対戦を選ぼう",
     text: () =>
-      "バトル画面に来たね。バトルには、コンピュータと戦うCPU対戦と、ほかの人と戦うオンライン対戦があるよ。まずは練習に、光っている「CPU対戦」を押してね。ほかのボタンは今は押せないよ。",
+      "まずはCPU対戦。勝ち方を覚えたら、オンラインで人とも戦えるよ。",
     targets: () => findAll(['button[aria-label="CPU対戦を選ぶ"]']),
     gateRead: true,
     doneWhen: () => exists([".deck-select-screen", ".foe-row"]),
@@ -331,7 +334,7 @@ const battleSteps: Step[] = [
     id: "party",
     title: "出撃チーム",
     text: () =>
-      "チームはモンスター3枚と、アイテム3つで戦うよ。最初に手に入れたモンスターとアイテムが確定枠で、残りはレンタルだよ。レンタルはこのバトルだけ借りるカードだよ。あとでデッキ画面で、好きな組み合わせに変えられるよ。",
+      "3対3のチーム戦。組み合わせ次第で、弱いカードも化けるよ。",
     targets: () => findAll([".deck-sortie-panel"]),
     manual: "いいね！",
     manualReady: () => {
@@ -343,16 +346,17 @@ const battleSteps: Step[] = [
     id: "start",
     title: "バトル開始！",
     text: () =>
-      "準備ができたね。開始ボタンを押すと、相手のチームが登場するよ。",
+      "いくよ。相手の3枚、どんな名前か楽しみだね。",
     targets: () => findAll([".deck-start-btn:not(:disabled)"]),
     gateRead: true,
     doneWhen: () => exists([".foe-row", ".skill-grid"]),
   },
   {
     id: "screen",
+    section: "勝利条件",
     title: "バトル画面の見方",
     text: () =>
-      "上が相手のチーム、下が自分のチームだよ。左上の数字がラウンド数だよ。勝利条件は、相手チーム全員を倒すことだよ。自分のチームが全員倒れたら負けだよ。1枚でも残っていれば、まだ戦えるよ。",
+      "相手全員を倒せば勝ち。1枚残れば、逆転もあり得るよ。",
     targets: () => findAll([".foe-row", ".ally-row"]),
     manual: "わかった！",
   },
@@ -360,33 +364,37 @@ const battleSteps: Step[] = [
     // nda-tutorial-battle-detail-v1: HPバー・ステータス・
     // アビリティ・属性相性を1文ずつ丁寧に案内する。
     id: "hpbar",
+    section: "HPバー",
     title: "HPバーの見方",
     text: () =>
-      "HPバーは、各カードの下にある横長のバーだよ。バーが長いほど元気で、攻撃を受けると短くなるよ。バーの数字が今のHPで、右側が最大HPだよ。ダメージの数字が出たあと、HPバーが減っていくよ。HPが0になると、そのカードは倒れて戦えなくなるよ。回復すると緑の数字が出て、HPバーが伸びるよ。",
+      "カードの下がHPバー。ギリギリで残ると、めちゃくちゃ熱いよ。",
     targets: () => findAll([".foe-row", ".ally-row"]),
     manual: "わかった！",
   },
   {
     id: "status",
+    section: "ステータス",
     title: "ステータスの見方",
     text: () =>
-      "カードの力は4つあるよ。HPは体力、こうげきは与えるダメージの大きさだよ。ぼうぎょは受けるダメージを減らす力だよ。すばやさは行動する順番で、大きいほど先に動くよ。バトル中は、こうげきがA、ぼうぎょがB、すばやさがSと出るよ。赤い三角が付いたら能力アップ、青い三角は能力ダウンだよ。三角の数が多いほど、変化が大きいよ。",
+      "A=こうげき、B=ぼうぎょ、S=すばやさ。速いやつが先に殴る。赤三角で強化、青で弱体だよ。",
     targets: () => findAll([".ally-row", ".foe-row"]),
     manual: "わかった！",
   },
   {
     id: "ability-element",
+    section: "アビリティ・属性",
     title: "アビリティと属性",
     text: () =>
-      "アビリティは、カードごとに決まった特別な力だよ。黄色い文字で書いてあって、星のマークが目印だよ。条件を満たすと自動で発動して、カットインで名前が出るよ。カットインが終わってから、攻撃やダメージになるよ。カードとわざには、ファイアやウォータなどの属性があるよ。わざの属性が自分のカードの属性と同じだと、タイプ一致でダメージが1.2倍になるよ。相手の弱点の属性で攻めると、ダメージが大きくなるよ。狙いを選ぶときに出る印で、相性の良さが分かるよ。",
+      "黄色い星がアビリティ。カードごとに変な力があって、ここが一番面白いところ。属性が合うと1.2倍、弱点ならもっと痛いよ。",
     targets: () => findAll([".ally-row", ".foe-row"]),
     manual: "わかった！",
   },
   {
     id: "item",
+    section: "アイテムチャンス",
     title: "アイテムを使おう",
     text: () =>
-      "バトルではアイテムも使えるよ。ただしアイテムが使えるのは、アイテムチャンスが来たラウンドだけだよ。アイテムチャンスは、毎ラウンド30パーセントの確率で来るよ。来たときは「アイテムチャンス！」のカットインが出るよ。相手にも同じ確率で来るから、相手が使うこともあるよ。アイテムは1試合に1回だけ使えるよ。チャンスが来ていたら「アイテム」を押して、確定枠のアイテムを選んでね。使う相手を選ぶアイテムもあるよ。メガストーンや進化の秘宝のような変身アイテムは、対応する味方を選ぶと、そのモンスターが変身するよ。チャンスが来ていないラウンドは、内容を見るだけだよ。そのときは、そのままわざ選びに進んでね。降臨では例外で、アイテムを全部使えるよ。",
+      "アイテムチャンスが来たラウンドだけ、切り札を1回使えるよ。変身アイテムで姿が変わることもある。",
     targets: () =>
       findAll([
         'button[aria-label="アイテム"]:not(:disabled)',
@@ -404,9 +412,10 @@ const battleSteps: Step[] = [
     // nda-tutorial-lockon-v1: わざ選びの前に、赤い照準で
     // 狙う相手を実際にタップして決めさせる。
     id: "lockon",
+    section: "ロックオン",
     title: "ロックオンしよう",
     text: () =>
-      "わざを選ぶ前に、狙う相手を決めるよ。赤い照準が出ている相手が、今ロックオンしている相手だよ。狙いたい相手のカードをタップすると、照準がその相手へ移るよ。単体の攻撃わざは、ロックオンした相手に当たるよ。矢印は、自分のカードから狙いへ伸びるよ。左の味方は赤、真ん中の味方は青、右の味方は緑の矢印だよ。全体わざを選ぶと、矢印が敵全員へ分かれるよ。回復や味方を助けるわざは、矢印が味方へ向くよ。わざボタンに出る「とても効く」「効く」「ふつう」「効かない」「全く効かない」は、ロックオン中の相手との相性だよ。相手を変えると、相性の印も変わるよ。狙い直したいときは、わざを選ぶ前に別の相手をタップしてね。では、狙いたい相手をタップしてみてね。",
+      "赤い照準が狙い。誰から倒すかで勝敗が変わるよ。相手をタップしてみて。",
     targets: () =>
       findAll([
         'button[aria-label*="にロックオンする"]:not(:disabled)',
@@ -425,9 +434,10 @@ const battleSteps: Step[] = [
   },
   {
     id: "skill",
+    section: "わざ・威力・CT",
     title: "わざを選ぼう",
     text: () =>
-      "味方1枚ずつ、使うわざを選んでね。わざのオレンジの数字が威力だよ。威力が大きいほど、ダメージも大きいよ。ダメージは、威力と自分のこうげき、相手のぼうぎょで決まるよ。威力が「-」のわざは、回復や能力変化などの効果わざだよ。「近」は近くの攻撃、「遠」は遠くの攻撃だよ。「単」は相手1枚、「全」は相手全員に当たるよ。全体わざは威力が低めだけど、全員に当たるよ。CTはクールタイムのことだよ。CT1と書いてあるわざは、使ったあと1ラウンド待たないと使えないよ。待っている間は、そのわざは選べないよ。単体のわざは、赤い照準でロックオンした相手に当たるよ。狙い直したいときは、わざを選ぶ前に別の相手をタップしてね。矢印が出たら、狙いが合ってる合図だよ。わざ名の横の印を押すと、わざの説明が見られるよ。全部選ぶとラウンドが始まるよ。",
+      "オレンジ数字が威力。強いわざほどCT（待ち時間）が付くから、使うタイミングが大事だよ。",
     targets: () => {
       const grid = findAll([".skill-grid"]);
       // nda-tutorial-lockon-v1: わざ選びの途中でも、相手を
@@ -448,9 +458,10 @@ const battleSteps: Step[] = [
   },
   {
     id: "watch",
+    section: "ラウンド",
     title: "ラウンド開始！",
     text: () =>
-      "すばやい順に攻撃するよ。アビリティが発動するときは、カットインで名前が出てから攻撃になるよ。黄色い星型の中のオレンジ数字がダメージだよ。緑の数字は回復だよ。ダメージのあと、相手のHPバーが減るのを見守ろう。",
+      "すばやい順にぶつかるよ。黄色い星の数字がダメージだ。",
     targets: () => [],
     doneWhen: () =>
       exists([".skill-grid"]) ||
@@ -460,7 +471,7 @@ const battleSteps: Step[] = [
     id: "finish",
     title: "チュートリアル完了！",
     text: () =>
-      "あとは同じ繰り返しで、相手を全員倒したら勝ちだよ。集めたカードは、下の「カード」からいつでも見られるよ。デッキは「カード」の中から作って、好きな3枚で戦えるよ。下のボタンは、降臨、ガチャ、ソロプレイ、バトル、カード、ショップ、共有だよ。降臨は、強いボスに挑むスコアアタックだよ。バトルでは、ほかの人とオンライン対戦もできるよ。チケットは毎日100枚もらえるから、名前を入れてどんどん集めよう。",
+      "名前を入れるたび、新しいカードが生まれる。変な名前ほど、変なカードになるかもね。",
     targets: () => findAll([".skill-grid"]),
     manual: "終わる",
   },
@@ -539,13 +550,24 @@ function splitSentences(text: string): string[] {
 function GuideBubble({
   text,
   onAllShown,
+  fast,
+  fastForward,
+  tapSignal,
 }: {
   text: string;
   onAllShown?: (done: boolean) => void;
+  // nda-tutorial-battle-fast-v1: バトルは速く、セクション
+  // スキップで最後の一文まで一気に進む。
+  fast?: boolean;
+  fastForward?: boolean;
+  // nda-tutorial-tap-advance-v1: 自動送りはやめた。画面の
+  // どこをタップしても即次の一文へ（表示中は全文表示）。
+  tapSignal?: number;
 }) {
   const sentences = splitSentences(text);
   const [idx, setIdx] = useState(0);
   const [shown, setShown] = useState(0);
+  const fullRef = useRef(false);
   const sentence = sentences[Math.min(idx, sentences.length - 1)] ?? "";
   const isLast = idx >= sentences.length - 1;
   const typing = shown < sentence.length;
@@ -553,6 +575,13 @@ function GuideBubble({
   useEffect(() => {
     setIdx(0);
   }, [text]);
+
+  useEffect(() => {
+    if (fastForward) {
+      setIdx(sentences.length - 1);
+      setShown(sentences[sentences.length - 1]?.length ?? 0);
+    }
+  }, [fastForward]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     onAllShown?.(isLast && !typing);
@@ -564,26 +593,28 @@ function GuideBubble({
       return;
     }
     setShown(0);
+    fullRef.current = false;
     let n = 0;
     const id = window.setInterval(() => {
+      if (fullRef.current) { window.clearInterval(id); return; }
       n += 1;
       setShown(n);
       const ch = sentence[n - 1];
       if (ch && ch !== " " && ch !== "　") playTypeBlip();
       if (n >= sentence.length) window.clearInterval(id);
-    }, 28);
+    }, fast ? 10 : 28);
     return () => window.clearInterval(id);
   }, [sentence]);
 
-  // 最後の一文以外は、表示し終わって少し読む間を置いてから
-  // 自動で次へ。操作段は最後の一文まで表示されてから
-  // 対象が押せる（gateRead）形を維持する。
+  // nda-tutorial-tap-advance-v1: 自動では進まない。タップで
+  // 即次へ。文字表示中なら、まず全文を出す。
+  const tapRef = useRef(tapSignal ?? 0);
   useEffect(() => {
-    if (typing || isLast) return;
-    const wait = Math.min(1900, Math.max(950, 850 + sentence.length * 30));
-    const id = window.setTimeout(() => setIdx((i) => i + 1), wait);
-    return () => window.clearTimeout(id);
-  }, [typing, isLast, sentence]);
+    if (tapSignal === undefined || tapSignal === tapRef.current) return;
+    tapRef.current = tapSignal;
+    if (typing) { fullRef.current = true; setShown(sentence.length); }
+    else if (!isLast) setIdx((i) => i + 1);
+  }, [tapSignal]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div
@@ -608,13 +639,23 @@ export function TutorialWelcome({
   onStart: (kind: TutorialKind) => void;
 }) {
   const [readDone, setReadDone] = useState(false);
+  const [tapSignal, setTapSignal] = useState(0);
   return (
-    <div className="nda-guide-welcome" role="dialog" aria-modal="true" aria-label="チュートリアルの案内">
+    <div
+      className="nda-guide-welcome"
+      role="dialog"
+      aria-modal="true"
+      aria-label="チュートリアルの案内"
+      onPointerDown={(e) => {
+        if (!(e.target as HTMLElement).closest("button")) setTapSignal((n) => n + 1);
+      }}
+    >
       <div className="nda-guide-welcome-card">
         <p className="font-dot nda-guide-kicker">ようこそ</p>
         <h2 className="font-dot nda-guide-welcome-title">ネームドットアリーナへ！</h2>
         <GuideBubble
-          text="ようこそ、ネームドットアリーナへ！ このゲームは、名前を入れるとその名前のカードが生まれるよ。モンスターとアイテムを引いて、そのままバトルまで案内するね。説明は1文ずつ、自動で進むよ。"
+          text="ようこそ、ネームドットアリーナへ！ 名前を入れると、その名前のカードが生まれるよ。どんな名前でも、カードになる。"
+          tapSignal={tapSignal}
           onAllShown={setReadDone}
         />
         <button
@@ -655,6 +696,8 @@ export function TutorialOverlay({
   const [manualReady, setManualReady] = useState(false);
   const [readDone, setReadDone] = useState(false);
   const readDoneRef = useRef(false);
+  const [sectionSkip, setSectionSkip] = useState(false);
+  const [tapSignal, setTapSignal] = useState(0);
   const targetClickedRef = useRef(false);
   const step = steps[Math.min(stepIdx, steps.length - 1)];
   const stepRef = useRef(step);
@@ -692,6 +735,7 @@ export function TutorialOverlay({
     readDoneRef.current = false;
     targetClickedRef.current = false;
     setReadDone(false);
+    setSectionSkip(false);
   }, [kind, stepIdx]);
 
   // 対象の位置を追跡し、画面状態で自動で次へ進む
@@ -792,6 +836,15 @@ export function TutorialOverlay({
     };
     const block = (e: Event) => {
       const t = e.target as HTMLElement | null;
+      // nda-tutorial-tap-advance-v1: 読み終わる前は、画面の
+      // どこをタップしても次の一文へ。ボタンだけ除く。
+      if (
+        e.type === "pointerdown" &&
+        !readDoneRef.current &&
+        !t?.closest("button")
+      ) {
+        setTapSignal((n) => n + 1);
+      }
       if (canInteract(t)) {
         const s = stepRef.current;
         if (
@@ -856,6 +909,20 @@ export function TutorialOverlay({
     else setStepIdx(stepIdx + 1);
   };
 
+  // nda-tutorial-battle-fast-v1: セクション単位のスキップ。
+  // 読むだけの段は次のセクションへ飛ぶ。操作段は説明だけ
+  // 飛ばして、実際の操作はそのままやらせる（全体スキップ
+  // 不可は維持）。
+  const skipSection = () => {
+    if (step.manual) {
+      let i = stepIdx + 1;
+      while (i < steps.length - 1 && steps[i]?.section === step.section) i += 1;
+      setStepIdx(i);
+    } else {
+      setSectionSkip(true);
+    }
+  };
+
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const panelAtTop = rect ? (rect.top + rect.bottom) / 2 > vh * 0.52 : false;
@@ -903,6 +970,9 @@ export function TutorialOverlay({
         </div>
         <GuideBubble
           key={`${kind}-${step.id}`}
+          fast={kind === "battle"}
+          fastForward={sectionSkip}
+          tapSignal={tapSignal}
           text={step.text()}
           onAllShown={(d) => {
             readDoneRef.current = d;
@@ -918,6 +988,16 @@ export function TutorialOverlay({
             onClick={manualNext}
           >
             {step.manual}
+          </button>
+        )}
+        {kind === "battle" && step.section && !readDone && (
+          <button
+            type="button"
+            className="font-dot nda-guide-skip-btn"
+            aria-label={`${step.section}の説明を飛ばす`}
+            onClick={skipSection}
+          >
+            {step.section}の説明を飛ばす
           </button>
         )}
       </div>
