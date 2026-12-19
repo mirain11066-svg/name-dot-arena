@@ -3295,6 +3295,7 @@ export const SUMMON_ENERGY_MAX = GACHA_TICKET_DAILY;
 const PREMIUM_SEAL_PRICE = 5000;
 const POWER_FRUIT_PRICE = 1500;
 const RESET_FRUIT_PRICE = 100;
+const DEF_FRUIT_PRICE = 1500;
 const STAT_BOOST_CAP = 10; // こうげき+ぼうぎょ+すばやさ合計
 export const SUMMON_ENERGY_COST = 1;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -3378,6 +3379,8 @@ function profileView(row: ProfileRow, cardCount: number, likeTicketInbox = 0) {
     powerFruitPrice: POWER_FRUIT_PRICE,
     resetFruits: row.resetFruits ?? 0,
     resetFruitPrice: RESET_FRUIT_PRICE,
+    defFruits: row.defFruits ?? 0,
+    defFruitPrice: DEF_FRUIT_PRICE,
     playerLevel: levelProgress(row.playerExp ?? 0).level,
     playerExp: levelProgress(row.playerExp ?? 0).exp,
     expInLevel: levelProgress(row.playerExp ?? 0).expInLevel,
@@ -3413,6 +3416,8 @@ const profileResponse = z.object({
   powerFruitPrice: z.number(),
   resetFruits: z.number(),
   resetFruitPrice: z.number(),
+  defFruits: z.number(),
+  defFruitPrice: z.number(),
   playerLevel: z.number(),
   playerExp: z.number(),
   expInLevel: z.number(),
@@ -6024,6 +6029,38 @@ export const Actions = {
     },
   }),
 
+  buyDefFruit: defineAction({
+    description: "Buys one カチコチメロン in the ショップ for 1500 CP.",
+    request: z.object({}),
+    response: z.object({ ok: z.literal(true), coins: z.number(), defFruits: z.number() }),
+    async handler(ctx): Promise<{ ok: true; coins: number; defFruits: number }> {
+      const prof = await ensureProfile(ctx);
+      if (prof.coins < DEF_FRUIT_PRICE) throw new Error(`CPが足りないよ。カチコチメロンは${DEF_FRUIT_PRICE.toLocaleString()}CP（今 ${prof.coins.toLocaleString()}CP）`);
+      const db = ctx.db<typeof schema>();
+      await db.update(schema.profile).set({ coins: sql`${schema.profile.coins} - ${DEF_FRUIT_PRICE}`, defFruits: sql`${schema.profile.defFruits} + 1` }).where(eq(schema.profile.id, prof.id));
+      ctx.invalidateQueries();
+      return { ok: true, coins: prof.coins - DEF_FRUIT_PRICE, defFruits: (prof.defFruits ?? 0) + 1 };
+    },
+  }),
+  applyDefFruit: defineAction({
+    description: "Uses one カチコチメロン: ぼうぎょ+1. Stat boosts cap at +10 total.",
+    request: z.object({ cardId: z.number().int().positive() }),
+    response: z.object({ ok: z.literal(true), defFruits: z.number(), cardName: z.string(), defBoost: z.number(), totalBoost: z.number() }),
+    async handler(ctx, args) {
+      const prof = await ensureProfile(ctx);
+      if ((prof.defFruits ?? 0) < 1) throw new Error("カチコチメロンを持っていないよ。ショップで買ってね");
+      const db = ctx.db<typeof schema>();
+      const rows = await db.select().from(schema.cards).where(eq(schema.cards.id, args.cardId)).limit(1);
+      const row = rows[0]; if (!row) throw new Error("カードが見つかりません");
+      const total = (row.atkBoost ?? 0) + (row.defBoost ?? 0) + (row.spdBoost ?? 0);
+      if (total >= STAT_BOOST_CAP) throw new Error(`「${row.name}」はステータス強化が合計+${STAT_BOOST_CAP}で上限だよ`);
+      await db.update(schema.cards).set({ defBoost: sql`${schema.cards.defBoost} + 1` }).where(eq(schema.cards.id, row.id));
+      await db.update(schema.profile).set({ defFruits: sql`${schema.profile.defFruits} - 1` }).where(eq(schema.profile.id, prof.id));
+      ctx.invalidateQueries();
+      return { ok: true as const, defFruits: (prof.defFruits ?? 0) - 1, cardName: row.name, defBoost: (row.defBoost ?? 0) + 1, totalBoost: total + 1 };
+    },
+  }),
+
   resetAllData: defineAction({
     description:
       "Debug full reset (nda-debug-full-reset-v1): deletes all of this player's data except score-attack ranking scores, including profile name/avatar/ID, cards, decks, claims, CP, tickets, friends, gifts, challenges and online identity, returning to first-launch name entry.",
@@ -6120,6 +6157,7 @@ export const Actions = {
             premiumSeals: 0,
             powerFruits: 0,
             resetFruits: 0,
+            defFruits: 0,
           });
           break;
         } catch {

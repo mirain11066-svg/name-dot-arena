@@ -102,6 +102,7 @@ interface Store {
   premiumSeals?: number;
   powerFruits?: number;
   resetFruits?: number;
+  defFruits?: number;
   // プレイヤーレベル・称号 (nda-player-level-v1)
   playerExp?: number;
   titleId?: string | null;
@@ -427,6 +428,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
       premiumSeals: s.premiumSeals ?? 0, premiumSealPrice: 5000,
       powerFruits: s.powerFruits ?? 0, powerFruitPrice: 1500,
       resetFruits: s.resetFruits ?? 0, resetFruitPrice: 100,
+      defFruits: s.defFruits ?? 0, defFruitPrice: 1500,
       playerLevel: prog.level, playerExp: prog.exp,
       expInLevel: prog.expInLevel, expToNext: prog.expToNext,
       titleId: titleById(s.titleId).id, titleName: titleById(s.titleId).name,
@@ -512,6 +514,23 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     card.atkBoost = 0; card.defBoost = 0; card.spdBoost = 0;
     s.resetFruits = (s.resetFruits ?? 0) - 1; save();
     return { ok: true as const, resetFruits: s.resetFruits, cardName: card.name };
+  },
+
+  async buyDefFruit() {
+    const s = db();
+    if (s.coins < 1500) throw new Error(`CPが足りないよ。カチコチメロンは1,500CP（今 ${s.coins.toLocaleString()}CP）`);
+    s.coins -= 1500; s.defFruits = (s.defFruits ?? 0) + 1; save();
+    return { ok: true as const, coins: s.coins, defFruits: s.defFruits };
+  },
+  async applyDefFruit(args) {
+    const s = db();
+    if ((s.defFruits ?? 0) < 1) throw new Error("カチコチメロンを持っていないよ。ショップで買ってね");
+    const card = s.cards.find((c) => c.id === args.cardId);
+    if (!card) throw new Error("カードが見つかりません");
+    const total = (card.atkBoost ?? 0) + (card.defBoost ?? 0) + (card.spdBoost ?? 0);
+    if (total >= 10) throw new Error(`「${card.name}」はステータス強化が合計+10で上限だよ`);
+    card.defBoost = (card.defBoost ?? 0) + 1; s.defFruits = (s.defFruits ?? 0) - 1; save();
+    return { ok: true as const, defFruits: s.defFruits, cardName: card.name, defBoost: card.defBoost, totalBoost: total + 1 };
   },
 
   async listQuests() {

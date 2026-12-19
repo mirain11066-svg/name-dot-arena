@@ -90,6 +90,8 @@ export const profile = sqliteTable("profile", {
   powerFruits: integer("power_fruits").notNull().default(0),
   // マッサラサラダ (ショップ100CP): 強化分を全部元に戻す。
   resetFruits: integer("reset_fruits").notNull().default(0),
+  // カチコチメロン (ショップ1500CP): ぼうぎょ+1。
+  defFruits: integer("def_fruits").notNull().default(0),
   // プレイヤーレベル (nda-player-level-v1): 累計経験値と
   // 選択中の称号ID。レベルは経験値から算出 (1〜100)。
   playerExp: integer("player_exp").notNull().default(0),
