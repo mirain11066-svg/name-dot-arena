@@ -3040,6 +3040,19 @@ const ART_GENERATOR_CHAIN: {
   { id: "pollinations-server", run: generateArtViaFreeService },
 ];
 
+
+// nda-admin-password-v1 (2026-12-19): internal data
+// aggregation and full data deletion are the owner's
+// operations only. The password itself is never stored;
+// only its SHA-256 hash is compared, on the server too,
+// so calling the action directly cannot bypass the UI.
+const ADMIN_PASSWORD_SHA256 = "a4910fc3288daa3420b49252180b02134a08e2380e840c0850e6cd8f93288c80";
+async function requireAdminPassword(password: string | undefined): Promise<void> {
+  if (!password) throw new Error("パスワードが必要です");
+  const digest = await sha256Hex(new TextEncoder().encode(password));
+  if (digest !== ADMIN_PASSWORD_SHA256) throw new Error("パスワードが違います");
+}
+
 const resetResponse = z.object({ ok: z.literal(true) });
 
 const dataStatsResponse = z.object({
@@ -5909,9 +5922,10 @@ export const Actions = {
   resetAllData: defineAction({
     description:
       "Debug full reset (nda-debug-full-reset-v1): deletes all of this player's data except score-attack ranking scores, including profile name/avatar/ID, cards, decks, claims, CP, tickets, friends, gifts, challenges and online identity, returning to first-launch name entry.",
-    request: z.object({ onlineToken: z.string().min(16).max(128).optional() }),
+    request: z.object({ onlineToken: z.string().min(16).max(128).optional(), adminPassword: z.string().max(128).optional() }),
     response: resetResponse,
     async handler(ctx, args): Promise<z.infer<typeof resetResponse>> {
+      await requireAdminPassword(args.adminPassword);
       const db = ctx.db<typeof schema>();
       const prof = await ensureProfile(ctx);
       const oldUserId = prof.userId!;
@@ -6165,14 +6179,15 @@ export const Actions = {
 
   artBoxStatus: defineAction({
     description:
-      "Reports the original art box: how many pre-made original illustrations it holds in total, how many have been claimed by summoned original cards, and how many unused ones remain for future original summons.",
-    request: z.object({}),
+      "Reports the original art box: how many pre-made original illustrations it holds in total, how many have been claimed by summoned original cards, and how many unused ones remain for future original summons. Owner-only: requires the admin password.",
+    request: z.object({ adminPassword: z.string().max(128).optional() }),
     response: z.object({
       total: z.number(),
       used: z.number(),
       remaining: z.number(),
     }),
-    async handler(ctx) {
+    async handler(ctx, args) {
+      await requireAdminPassword(args.adminPassword);
       const db = ctx.db<typeof schema>();
       const claims = await db.select().from(schema.artBoxClaims);
       const used = new Set(claims.map((c) => c.boxId));
@@ -6187,9 +6202,10 @@ export const Actions = {
   dataStats: defineAction({
     description:
       "Returns the read-only aggregated counts of the game's internal definition data — fixed card bodies, aliases, item definitions, form definitions and random-generation pattern tables with their combination counts — computed from the source definition tables by scripts/count-data.mjs, plus the automatic data check summary (duplicates, missing art, registration gaps, description gaps, rule violations) from scripts/check-data.mjs. The player's collection is not part of the aggregation and nothing is modified.",
-    request: z.object({}),
+    request: z.object({ adminPassword: z.string().max(128).optional() }),
     response: dataStatsResponse,
-    async handler(): Promise<z.infer<typeof dataStatsResponse>> {
+    async handler(_ctx, args): Promise<z.infer<typeof dataStatsResponse>> {
+      await requireAdminPassword(args.adminPassword);
       return { ...DATA_STATS, check: CHECK_SUMMARY };
     },
   }),

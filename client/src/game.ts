@@ -12209,6 +12209,7 @@ export const RARITY_COLOR: Record<string, string> = {
 // hash of the name — so the collection face, the battle tray
 // and the cut-in all agree without any extra storage.
 export type ItemEffectKind =
+  | "gen"
   | "healAll"
   | "healPct"
   | "healOne"
@@ -12340,6 +12341,9 @@ export interface ItemEffectDef {
   // epithet per effect, shown in its cut-in.
   cpuName: string;
   cpuEpithet: string;
+  // nda-item-name-effects-v1: generated-item ops + category.
+  gen?: GenItemOp[];
+  category?: string;
 }
 
 export const ITEM_EFFECTS: ItemEffectDef[] = [
@@ -12355,6 +12359,286 @@ export const ITEM_EFFECTS: ItemEffectDef[] = [
   { kind: "snipe", label: "狙撃", desc: "HPが最も高い敵1体に150のダメージを与える。", cpuName: "狙撃の宝珠", cpuEpithet: "必中の矢" },
   { kind: "gimmickSeal", label: "ギミック封じ", desc: "このバトル中、ペルソナ・パズドラ・モンストなどのギミックが発生しなくなる。", cpuName: "ギミック封じの札", cpuEpithet: "静寂の封印" },
 ];
+
+
+// nda-item-name-effects-v1 (2026-12-19): generated item
+// cards carry an effect that matches their NAME (a 回復
+// ポーション heals; it never randomly raises speed), and
+// the effect catalog grows by 200+ real variations. Every
+// variation is a list of ops the battle actually applies
+// (heal / revive / cleanse / stage / damage / status);
+// the printed desc is generated from the same ops, so the
+// text and the implementation cannot drift apart. Fixed
+// items (mega stones, masks, ...) are matched before this
+// catalog and never change. Owned generated items update
+// automatically because the effect is derived from the
+// name at display / battle time, with no stored copy.
+export type GenItemTarget =
+  | "allies"
+  | "allyLowest"
+  | "enemies"
+  | "enemyHighest"
+  | "enemyLowest";
+export interface GenItemOp {
+  op: "heal" | "healPct" | "revive" | "cleanse" | "stage" | "damage" | "damagePct" | "status";
+  target: GenItemTarget;
+  amount?: number;
+  stat?: "atk" | "def" | "spd" | "all";
+  delta?: number;
+  status?: string;
+  chance?: number;
+}
+
+const GEN_STATUS_LABEL: Record<string, string> = {
+  poison: "毒", burn: "やけど", paralysis: "麻痺", freeze: "凍結",
+  fear: "恐怖", illusion: "幻", confusion: "混乱", curse: "呪い",
+  petrify: "石化", sukumi: "すくみ", excitement: "興奮", rage: "激怒",
+  seal: "封印",
+};
+const GEN_STAT_LABEL: Record<string, string> = {
+  atk: "こうげき", def: "ぼうぎょ", spd: "すばやさ", all: "こうげき・ぼうぎょ・すばやさ",
+};
+const GEN_TARGET_LABEL: Record<GenItemTarget, string> = {
+  allies: "味方全体",
+  allyLowest: "HP割合が最も低い味方1体",
+  enemies: "敵全体",
+  enemyHighest: "HPが最も高い敵1体",
+  enemyLowest: "HPが最も低い敵1体",
+};
+
+function genOpDesc(o: GenItemOp): string {
+  const t = GEN_TARGET_LABEL[o.target];
+  switch (o.op) {
+    case "heal": return `${t}のHPを${o.amount}回復する`;
+    case "healPct": return `${t}のHPを最大HPの${o.amount}%回復する`;
+    case "revive": return `倒れた味方1体をHP${o.amount}%で生き返らせる`;
+    case "cleanse": return `${t}の状態異常をすべて治す`;
+    case "stage": return `${t}の${GEN_STAT_LABEL[o.stat ?? "atk"]}段階を${Math.abs(o.delta ?? 1)}${(o.delta ?? 1) > 0 ? "上げる" : "下げる"}`;
+    case "damage": return `${t}に${o.amount}のダメージを与える`;
+    case "damagePct": return `${t}に最大HPの${o.amount}%のダメージを与える`;
+    case "status": return `${t}を${o.chance}%の確率で${GEN_STATUS_LABEL[o.status ?? "poison"]}状態にする`;
+  }
+}
+
+interface GenItemEntry { category: string; label: string; cpuName: string; cpuEpithet: string; ops: GenItemOp[] }
+const GEN_ITEM_ENTRIES: GenItemEntry[] = [];
+function genAdd(category: string, label: string, cpuName: string, cpuEpithet: string, ops: GenItemOp[]): void {
+  GEN_ITEM_ENTRIES.push({ category, label, cpuName, cpuEpithet, ops });
+}
+
+// 回復 (flat / % / single)
+for (const n of [40, 60, 80, 100, 120, 150, 180, 200]) {
+  genAdd("heal", `全体回復${n}`, `回復の雫・${n}`, "薬師の調合", [{ op: "heal", target: "allies", amount: n }]);
+}
+for (const n of [10, 15, 20, 25, 30, 35, 40]) {
+  genAdd("heal", `全体回復${n}%`, `命の泉の水・${n}`, "奇跡の雫", [{ op: "healPct", target: "allies", amount: n }]);
+}
+for (const n of [100, 150, 200, 250, 300, 400]) {
+  genAdd("heal", `特効回復${n}`, `濃厚回復ポーション・${n}`, "薬師の秘蔵", [{ op: "heal", target: "allyLowest", amount: n }]);
+}
+for (const n of [30, 40, 50, 60, 70, 80, 100]) {
+  genAdd("heal", `特効回復${n}%`, `万能回復薬・${n}`, "伝説の秘薬", [{ op: "healPct", target: "allyLowest", amount: n }]);
+}
+// 蘇生
+for (const n of [25, 30, 40, 50, 60, 75, 100]) {
+  genAdd("revive", `蘇生${n}%`, `蘇生の羽根・${n}`, "不死鳥の羽根", [{ op: "revive", target: "allyLowest", amount: n }]);
+}
+genAdd("revive", "蘇生＋全体回復", "命還しの聖杯", "還魂の器", [
+  { op: "revive", target: "allyLowest", amount: 50 },
+  { op: "heal", target: "allies", amount: 80 },
+]);
+genAdd("revive", "蘇生＋状態回復", "浄魂の鈴", "清らかな音色", [
+  { op: "revive", target: "allyLowest", amount: 40 },
+  { op: "cleanse", target: "allies" },
+]);
+// 状態回復
+genAdd("cleanse", "状態回復", "清めの聖水", "浄化の雫", [{ op: "cleanse", target: "allies" }]);
+for (const n of [50, 100, 150]) {
+  genAdd("cleanse", `状態回復＋回復${n}`, `万能薬・${n}`, "百病に効く薬", [
+    { op: "cleanse", target: "allies" },
+    { op: "heal", target: "allies", amount: n },
+  ]);
+}
+for (const n of [10, 20, 30]) {
+  genAdd("cleanse", `状態回復＋回復${n}%`, `解毒の霊薬・${n}`, "毒消しの秘伝", [
+    { op: "cleanse", target: "allies" },
+    { op: "healPct", target: "allies", amount: n },
+  ]);
+}
+// 能力アップ / ダウン
+const GEN_STATS = ["atk", "def", "spd"] as const;
+const GEN_STAT_CPU: Record<string, [string, string]> = {
+  atk: ["力の香炉", "闘志の炎"], def: ["鉄壁の結界石", "守護の結晶"], spd: ["疾風の羽根", "風の加護"],
+};
+for (const stat of GEN_STATS) {
+  for (const d of [1, 2]) {
+    genAdd(`${stat}Up`, `${GEN_STAT_LABEL[stat]}アップ${d}`, `${GEN_STAT_CPU[stat]![0]}・${d}`, GEN_STAT_CPU[stat]![1], [
+      { op: "stage", target: "allies", stat, delta: d },
+    ]);
+  }
+  for (const d of [1, 2, 3]) {
+    genAdd(`${stat}Up`, `${GEN_STAT_LABEL[stat]}集中アップ${d}`, `一点集中の証・${GEN_STAT_LABEL[stat]}${d}`, "研ぎ澄まされた力", [
+      { op: "stage", target: "allyLowest", stat, delta: d },
+    ]);
+  }
+  for (const d of [1, 2]) {
+    genAdd(`${stat}Down`, `${GEN_STAT_LABEL[stat]}ダウン${d}`, `弱体の霧・${GEN_STAT_LABEL[stat]}${d}`, "力を奪う霧", [
+      { op: "stage", target: "enemies", stat, delta: -d },
+    ]);
+  }
+  for (const d of [1, 2, 3]) {
+    genAdd(`${stat}Down`, `${GEN_STAT_LABEL[stat]}集中ダウン${d}`, `衰弱の針・${GEN_STAT_LABEL[stat]}${d}`, "急所を突く針", [
+      { op: "stage", target: "enemyHighest", stat, delta: -d },
+    ]);
+  }
+}
+genAdd("allUp", "全能力アップ", "勇者の紋章", "英雄の証", [{ op: "stage", target: "allies", stat: "all", delta: 1 }]);
+genAdd("allUp", "全能力集中アップ", "覚醒の宝玉", "眠れる力", [{ op: "stage", target: "allyLowest", stat: "all", delta: 1 }]);
+genAdd("allUp", "全能力集中アップ2", "覚醒の宝玉・真", "解き放たれた力", [{ op: "stage", target: "allyLowest", stat: "all", delta: 2 }]);
+genAdd("allDown", "全能力ダウン", "衰弱の呪符", "力を封じる札", [{ op: "stage", target: "enemies", stat: "all", delta: -1 }]);
+genAdd("allDown", "全能力集中ダウン", "封魔の鎖", "魔力を縛る鎖", [{ op: "stage", target: "enemyHighest", stat: "all", delta: -1 }]);
+genAdd("allDown", "全能力集中ダウン2", "封魔の鎖・真", "逃れられぬ束縛", [{ op: "stage", target: "enemyHighest", stat: "all", delta: -2 }]);
+// ダメージ
+for (const n of [40, 60, 80, 100, 120, 150]) {
+  genAdd("bomb", `全体攻撃${n}`, `爆裂玉・${n}`, "轟く火薬", [{ op: "damage", target: "enemies", amount: n }]);
+}
+for (const n of [80, 100, 120, 150, 180, 200, 250, 300]) {
+  genAdd("snipe", `狙撃${n}`, `狙撃の宝珠・${n}`, "必中の矢", [{ op: "damage", target: "enemyHighest", amount: n }]);
+}
+for (const n of [80, 100, 120, 150, 180, 200]) {
+  genAdd("snipe", `追撃${n}`, `とどめの短剣・${n}`, "弱り目に祟り目", [{ op: "damage", target: "enemyLowest", amount: n }]);
+}
+for (const n of [10, 15, 20, 25, 30]) {
+  genAdd("snipe", `割合ダメージ${n}%`, `命削りの鎌・${n}`, "寿命を刈る刃", [{ op: "damagePct", target: "enemyHighest", amount: n }]);
+}
+for (const n of [5, 10, 15]) {
+  genAdd("bomb", `全体割合ダメージ${n}%`, `疫病の壺・${n}`, "広がる病魔", [{ op: "damagePct", target: "enemies", amount: n }]);
+}
+// 状態異常 (全体 / 単体 × 確率)
+for (const status of Object.keys(GEN_STATUS_LABEL)) {
+  const label = GEN_STATUS_LABEL[status]!;
+  for (const chance of [30, 50, 70]) {
+    genAdd(`status:${status}`, `全体${label}${chance}%`, `${label}の粉・${chance}`, `${label}をまき散らす粉`, [
+      { op: "status", target: "enemies", status, chance },
+    ]);
+  }
+  for (const chance of [50, 70, 100]) {
+    genAdd(`status:${status}`, `${label}${chance}%`, `${label}の針・${chance}`, `${label}を仕込む針`, [
+      { op: "status", target: "enemyHighest", status, chance },
+    ]);
+  }
+}
+// 吸収・複合
+for (const n of [80, 120, 160, 200]) {
+  genAdd("drain", `吸収${n}`, `吸血の牙・${n}`, "命を吸う牙", [
+    { op: "damage", target: "enemyHighest", amount: n },
+    { op: "heal", target: "allies", amount: Math.floor(n / 2) },
+  ]);
+}
+for (const n of [60, 100, 140]) {
+  genAdd("drain", `全体吸収${n}`, `魂喰らいの壺・${n}`, "魂を集める壺", [
+    { op: "damage", target: "enemies", amount: n },
+    { op: "heal", target: "allies", amount: Math.floor(n / 2) },
+  ]);
+}
+for (const stat of GEN_STATS) {
+  genAdd("combo", `回復＋${GEN_STAT_LABEL[stat]}アップ`, `戦いの霊薬・${GEN_STAT_LABEL[stat]}`, "戦士の常備薬", [
+    { op: "heal", target: "allies", amount: 80 },
+    { op: "stage", target: "allies", stat, delta: 1 },
+  ]);
+  genAdd("combo", `全体攻撃＋${GEN_STAT_LABEL[stat]}ダウン`, `破城の槌・${GEN_STAT_LABEL[stat]}`, "城門を砕く槌", [
+    { op: "damage", target: "enemies", amount: 80 },
+    { op: "stage", target: "enemies", stat, delta: -1 },
+  ]);
+}
+for (const status of ["poison", "burn", "paralysis", "freeze", "fear", "curse"]) {
+  genAdd("combo", `全体攻撃＋${GEN_STATUS_LABEL[status]}`, `${GEN_STATUS_LABEL[status]}爆弾`, `${GEN_STATUS_LABEL[status]}をまく爆弾`, [
+    { op: "damage", target: "enemies", amount: 60 },
+    { op: "status", target: "enemies", status, chance: 50 },
+  ]);
+  genAdd("combo", `狙撃＋${GEN_STATUS_LABEL[status]}`, `${GEN_STATUS_LABEL[status]}の矢`, `${GEN_STATUS_LABEL[status]}を仕込んだ矢`, [
+    { op: "damage", target: "enemyHighest", amount: 120 },
+    { op: "status", target: "enemyHighest", status, chance: 70 },
+  ]);
+}
+
+export const GEN_ITEM_EFFECTS: ItemEffectDef[] = GEN_ITEM_ENTRIES.map((e) => ({
+  kind: "gen",
+  label: e.label,
+  desc: e.ops.map(genOpDesc).join("。") + "。",
+  cpuName: e.cpuName,
+  cpuEpithet: e.cpuEpithet,
+  gen: e.ops,
+  category: e.category,
+}));
+ITEM_EFFECTS.push(...GEN_ITEM_EFFECTS);
+
+const GEN_BY_CATEGORY = new Map<string, ItemEffectDef[]>();
+for (const fx of GEN_ITEM_EFFECTS) {
+  const list = GEN_BY_CATEGORY.get(fx.category ?? "") ?? [];
+  list.push(fx);
+  GEN_BY_CATEGORY.set(fx.category ?? "", list);
+}
+
+// Name -> effect category. Ordered: specific meanings
+// first (解毒 before 毒, 蘇生の羽 before 羽), so the
+// effect always matches what the name says.
+const GEN_NAME_RULES: [RegExp, string][] = [
+  [/解毒|毒消し|万能薬|状態回復|清め|浄化|聖水| antidote/i, "cleanse"],
+  [/蘇生|復活|還魂|不死鳥|フェニックス|命の羽|生き返/, "revive"],
+  [/回復|ポーション|薬草|傷薬|きずぐすり|エリクサー|秘薬|霊薬|ヒール|ケアル|まんたん|げんき|癒|治癒|手当|生命の|命の泉|泉の水|potion|heal/i, "heal"],
+  [/毒|ベノム|poison/i, "status:poison"],
+  [/石化|化石|石像/, "status:petrify"],
+  [/凍|氷|雪|霜|フリーズ/, "status:freeze"],
+  [/麻痺|痺|しびれ|雷|電気|電撃|サンダー/, "status:paralysis"],
+  [/やけど|火傷|燃|炎|火炎|フレア|ファイア/, "status:burn"],
+  [/呪い|呪符|呪文|カース/, "status:curse"],
+  [/恐怖|ホラー|幽霊|悪夢|ナイトメア/, "status:fear"],
+  [/混乱|幻惑|幻影|催眠|眠り|夢幻/, "status:confusion"],
+  [/興奮|熱狂|フィーバー/, "status:excitement"],
+  [/激怒|怒り|憤怒/, "status:rage"],
+  [/封印|封じ|封魔/, "status:seal"],
+  [/すくみ|怯|威圧/, "status:sukumi"],
+  [/爆弾|爆裂|ダイナマイト|火薬|手榴弾|地雷|爆発|ボム/, "bomb"],
+  [/弓|矢|銃|弾丸|狙撃|スナイパー|ライフル|ピストル|大砲|キャノン/, "snipe"],
+  [/吸血|吸収|ドレイン|魂喰/, "drain"],
+  [/剣|刀|斧|槍|矛|爪|牙|武器|棍棒|ハンマー|槌|鞭|格闘|拳|力の|怪力|筋肉|プロテイン/, "atkUp"],
+  [/盾|鎧|防具|結界|バリア|守り|護符|お守り|アミュレット|鉄壁|防壁/, "defUp"],
+  [/靴|ブーツ|羽|翼|疾風|風の|スピード|俊足|速さ|ランニング/, "spdUp"],
+  [/弱体|衰弱|弱ら|デバフ/, "allDown"],
+  [/本|書物|巻物|知識|知恵|賢者|紋章|宝玉|クリスタル|宝石|指輪|王冠|勇者|覚醒|秘宝|秘伝/, "allUp"],
+  [/料理|食べ物|パン|肉|果物|きのみ|おにぎり|ケーキ|お菓子|飴|チョコ|ジュース|ミルク|飲み物|お茶|スープ|弁当|ごはん|食事/, "heal"],
+  [/花|香水|香り|アロマ|ハーブ/, "cleanse"],
+  [/歌|笛|太鼓|ラッパ|音楽|メロディ|鈴/, "spdUp"],
+  [/光|太陽|聖なる|天使|祝福/, "heal"],
+  [/闇|影|悪魔|死神|鎌/, "snipe"],
+  [/薬|錠剤|カプセル|注射|ワクチン/, "heal"],
+  [/石|岩|鉱石|金属|鉄|鋼|ダイヤ/, "defUp"],
+  [/木|森|葉|草|種|実/, "heal"],
+  [/水|海|波|雨|雫|しずく/, "heal"],
+  [/金|コイン|財宝|宝箱|お金|マネー/, "allUp"],
+];
+
+function genHashName(name: string): number {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < name.length; i++) {
+    h ^= name.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h;
+}
+
+// The generated-item effect for a name: category from the
+// name's meaning, exact variation fixed by name hash.
+export function genItemEffectFor(cardName: string): ItemEffectDef {
+  for (const [re, category] of GEN_NAME_RULES) {
+    if (re.test(cardName)) {
+      const pool = GEN_BY_CATEGORY.get(category);
+      if (pool && pool.length > 0) return pool[genHashName(cardName) % pool.length]!;
+    }
+  }
+  return GEN_ITEM_EFFECTS[genHashName(cardName) % GEN_ITEM_EFFECTS.length]!;
+}
 
 // The two mega stones are fixed items: their effect is the
 // mega evolution itself, never a hashed catalog effect.
@@ -13371,12 +13655,9 @@ export function itemEffectFor(cardName: string): ItemEffectDef {
   if (cardName.includes("プリンセスパフューム")) return PRECURE_PRINCESS;
   if (cardName.includes("しんかのきせき")) return EVIOLITE;
   if (cardName.includes("きあいのタスキ")) return FOCUS_SASH;
-  let h = 2166136261 >>> 0;
-  for (let i = 0; i < cardName.length; i++) {
-    h ^= cardName.charCodeAt(i);
-    h = Math.imul(h, 16777619) >>> 0;
-  }
-  return ITEM_EFFECTS[h % ITEM_EFFECTS.length]!;
+  // nda-item-name-effects-v1: generated items get the
+  // effect their name means, never a random catalog pick.
+  return genItemEffectFor(cardName);
 }
 
 // ---- メガシンカ (mega evolution) ----

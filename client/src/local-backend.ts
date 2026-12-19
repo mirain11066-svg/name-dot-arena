@@ -388,6 +388,17 @@ function awardExpLocal(gained: number) {
   return award;
 }
 
+
+// nda-admin-password-v1: same owner-only gate as the
+// server (hash comparison only, no plaintext stored).
+const ADMIN_PASSWORD_SHA256 = "a4910fc3288daa3420b49252180b02134a08e2380e840c0850e6cd8f93288c80";
+async function requireAdminPasswordLocal(password) {
+  if (!password) throw new Error("パスワードが必要です");
+  const digest = await globalThis.crypto.subtle.digest("SHA-256", new TextEncoder().encode(password));
+  const hex = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  if (hex !== ADMIN_PASSWORD_SHA256) throw new Error("パスワードが違います");
+}
+
 export const localActions: Record<string, (args: any) => Promise<any>> = {
   async getProfile() {
     const s = db();
@@ -830,7 +841,8 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     return { cards, coins: s.coins, coinsGained, chestBg, levelUp, rank };
   },
 
-  async resetAllData() {
+  async resetAllData(args) {
+    await requireAdminPasswordLocal(args?.adminPassword);
     // nda-debug-full-reset-v1: ランキングスコア以外は完全消去。
     // 名前・アバター・ID・カード・デッキ・CP・チケット・受取記録・
     // 箱絵割り当てまで初期状態へ戻し、名前入力からやり直す。
@@ -1070,7 +1082,8 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     return { commentCount: row.comments.length };
   },
 
-  async dataStats() {
+  async dataStats(args) {
+    await requireAdminPasswordLocal(args?.adminPassword);
     return { ...DATA_STATS, check: CHECK_SUMMARY };
   },
 };

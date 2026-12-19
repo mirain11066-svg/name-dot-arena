@@ -2945,7 +2945,8 @@ function CollectionView({
   const [shareOpen, setShareOpen] = useState(false);
   const [saveOpen, setSaveOpen] = useState(false);
   const [saveJob, setSaveJob] = useState<{ bare: boolean; n: number } | null>(null);
-  const [saveError, setSaveError] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [savePreviewUrl, setSavePreviewUrl] = useState<string | null>(null);
   const saveCaptureRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -2954,7 +2955,8 @@ function CollectionView({
     setShowDetail(false);
     setShareOpen(false);
     setSaveOpen(false);
-    setSaveError(false);
+    setSaveError(null);
+    setSavePreviewUrl(null);
     setConfirmDelete(false);
     setCopied(false);
   }, [detailId]);
@@ -2997,63 +2999,136 @@ function CollectionView({
     let cancelled = false;
     void (async () => {
       try {
-        await document.fonts.ready;
+        await document.fonts.ready.catch(() => undefined);
         const node = saveCaptureRef.current;
         if (!node || cancelled) return;
-        // Wait until every image inside the capture node has
-        // actually loaded — rasterising early drops the art.
+        // nda-save-art-v2: 保存PNGでカード枠だけ出て中の
+        // イラストが空っぽになる／保存自体が失敗する問題の修正。
+        // 原因は主に3つ: (1) 絵が jsDelivr / Worker の別オリジン
+        // WebP で、html-to-image がクローン時に取り直す fetch が
+        // 失敗すると無言で絵だけ落ちる。(2) data URL 化しても
+        // WebP のままだと iOS Safari の SVG foreignObject 内で
+        // 描かれないことがある。(3) フォント埋め込みが巨大な
+        // CSS を丸ごと抱えて失敗・タイムアウトする。
+        // 対策: 全画像（img と CSS 背景）を fetch→blob→canvas で
+        // PNG data URL に変換してから撮る。PNG なら Safari でも
+        // 確実に描かれ、blob 経由なので canvas も汚染されない。
+        const toPngDataUrl = async (src: string): Promise<string | null> => {
+          try {
+            let blob: Blob;
+            if (src.startsWith("data:")) {
+              blob = await (await fetch(src)).blob();
+            } else {
+              const res = await fetch(src, { mode: "cors" });
+              if (!res.ok) return null;
+              blob = await res.blob();
+            }
+            const objUrl = URL.createObjectURL(blob);
+            try {
+              const bmp = await new Promise<HTMLImageElement>((res2, rej) => {
+                const im = new Image();
+                im.onload = () => res2(im);
+                im.onerror = () => rej(new Error("image decode failed"));
+                im.src = objUrl;
+              });
+              const scale = Math.min(1, 800 / Math.max(bmp.naturalWidth, 1));
+              const canvas = document.createElement("canvas");
+              canvas.width = Math.max(1, Math.round(bmp.naturalWidth * scale));
+              canvas.height = Math.max(1, Math.round(bmp.naturalHeight * scale));
+              const ctx2d = canvas.getContext("2d");
+              if (!ctx2d) return null;
+              ctx2d.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+              return canvas.toDataURL("image/png");
+            } finally {
+              URL.revokeObjectURL(objUrl);
+            }
+          } catch {
+            return null;
+          }
+        };
         const imgs = Array.from(node.querySelectorAll("img"));
+        // Wait for load (with timeout; a broken image also
+        // reports complete, so check naturalWidth too).
         await Promise.all(
           imgs.map((img) =>
-            img.complete
+            img.complete && img.naturalWidth > 0
               ? Promise.resolve()
               : new Promise<void>((res) => {
-                  img.addEventListener("load", () => res(), { once: true });
-                  img.addEventListener("error", () => res(), { once: true });
+                  const done = () => res();
+                  img.addEventListener("load", done, { once: true });
+                  img.addEventListener("error", done, { once: true });
+                  window.setTimeout(done, 8000);
                 }),
           ),
         );
-        // Inline every image as a data URL before rasterising.
-        // html-to-image re-fetches each <img> src while cloning;
-        // when that fetch fails (blob URLs served with sandbox
-        // headers are the known case) it silently drops the
-        // image, and the saved PNG came out as the blank card
-        // frame with no illustration. A data URL is
-        // self-contained, so the art always survives the clone.
+        if (cancelled) return;
+        let artInlined = 0;
         await Promise.all(
           imgs.map(async (img) => {
             const src = img.currentSrc || img.src;
-            if (!src || src.startsWith("data:")) return;
-            try {
-              const res = await fetch(src);
-              if (!res.ok) return;
-              const blob = await res.blob();
-              const dataUrl = await new Promise<string>((res2, rej) => {
-                const fr = new FileReader();
-                fr.onload = () => res2(String(fr.result));
-                fr.onerror = () => rej(new Error("read failed"));
-                fr.readAsDataURL(blob);
-              });
-              img.src = dataUrl;
+            if (!src) return;
+            const png = await toPngDataUrl(src);
+            if (png) {
+              img.removeAttribute("srcset");
+              img.src = png;
+              artInlined += 1;
               await img.decode().catch(() => undefined);
-            } catch {
-              // Keep the original src; html-to-image may still
-              // manage to embed it.
             }
           }),
         );
-        // Force every capture image fully opaque (the gated
-        // fade-in must not leak into the PNG) and give the
-        // clone a beat to paint before rasterising.
+        // CSS background images (frame plates etc.) get the
+        // same PNG treatment; a failed background fetch must
+        // not take the whole save down with it.
+        const bgEls = Array.from(node.querySelectorAll<HTMLElement>("*"));
+        await Promise.all(
+          bgEls.map(async (el) => {
+            const bg = getComputedStyle(el).backgroundImage;
+            if (!bg || !bg.includes("url(")) return;
+            const urls = Array.from(bg.matchAll(/url\(["']?([^"')]+)["']?\)/g)).map((m) => m[1]);
+            let next = bg;
+            for (const u of urls) {
+              if (u.startsWith("data:image/png")) continue;
+              const png = await toPngDataUrl(u);
+              if (png) next = next.split(u).join(png);
+            }
+            if (next !== bg) el.style.backgroundImage = next;
+          }),
+        );
         for (const img of imgs) {
           img.style.opacity = "1";
           img.style.transition = "none";
         }
-        await new Promise((r) => setTimeout(r, 120));
+        await new Promise((r) => setTimeout(r, 150));
         if (cancelled) return;
-        const blob = await toBlob(node, { pixelRatio: 2 });
+        // skipFonts: embedding every @font-face makes the SVG
+        // huge and is the usual toBlob failure on phones; the
+        // already-loaded page fonts still render in the clone.
+        // Retry at lower pixel ratios instead of failing outright.
+        let blob: Blob | null = null;
+        let lastError: unknown = null;
+        for (const ratio of [2, 1.5, 1]) {
+          try {
+            blob = await toBlob(node, {
+              pixelRatio: ratio,
+              skipFonts: true,
+              cacheBust: false,
+              imagePlaceholder:
+                "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=",
+            });
+            if (blob && blob.size > 8000) break;
+            lastError = new Error("png too small");
+            blob = null;
+          } catch (e) {
+            lastError = e;
+            blob = null;
+          }
+        }
         if (cancelled) return;
-        if (!blob) throw new Error("png rasterise failed");
+        if (!blob) {
+          throw new Error(
+            `PNG作成に失敗（絵${artInlined}枚取込済み${lastError instanceof Error ? ` / ${lastError.message}` : ""}）`,
+          );
+        }
         const filename = `${detail?.name ?? "カード"}${saveJob.bare ? "-イラスト" : ""}.png`;
         const file = new File([blob], filename, { type: "image/png" });
         const nav = navigator as Navigator & {
@@ -3065,9 +3140,10 @@ function CollectionView({
             await nav.share({ files: [file] });
             return;
           } catch (e) {
-            // The user dismissing the sheet is not a failure.
             if ((e as Error)?.name === "AbortError") return;
-            // Any other share failure falls through to download.
+            // Share sheet can refuse after the long rasterise
+            // (user activation expired on iOS). Fall through to
+            // download + on-screen preview for long-press save.
           }
         }
         if (cancelled) return;
@@ -3078,9 +3154,20 @@ function CollectionView({
         document.body.appendChild(a);
         a.click();
         a.remove();
-        window.setTimeout(() => URL.revokeObjectURL(objUrl), 10000);
-      } catch {
-        if (!cancelled) setSaveError(true);
+        // Phones often ignore download links; always leave the
+        // finished PNG on screen so long-press → 「画像を保存」
+        // works as the guaranteed route.
+        if (window.matchMedia?.("(pointer: coarse)").matches) {
+          setSavePreviewUrl(objUrl);
+        } else {
+          window.setTimeout(() => URL.revokeObjectURL(objUrl), 10000);
+        }
+      } catch (e) {
+        if (!cancelled) {
+          setSaveError(
+            e instanceof Error ? e.message : "保存に失敗しました",
+          );
+        }
       } finally {
         if (!cancelled) setSaveJob(null);
       }
@@ -3808,7 +3895,7 @@ function CollectionView({
       {saveJob && detail && (
         <div
           aria-hidden="true"
-          style={{ position: "fixed", left: -10000, top: 0, width: 400, pointerEvents: "none" }}
+          style={{ position: "fixed", left: 0, top: 0, width: 400, pointerEvents: "none", zIndex: -1 }}
         >
           <div ref={saveCaptureRef}>
             {/* still: the capture face is a flat front-only sheet.
@@ -3997,7 +4084,7 @@ function CollectionView({
                   <button
                     type="button"
                     disabled={saveJob !== null}
-                    onClick={() => { setSaveError(false); setSaveJob({ bare: false, n: Date.now() }); }}
+                    onClick={() => { setSaveError(null); setSavePreviewUrl(null); setSaveJob({ bare: false, n: Date.now() }); }}
                     className="excite-btn excite-btn--sub flex-1"
                     style={{ background: "linear-gradient(180deg,#f5a83d,#e8862a 55%,#b85e10) padding-box, repeating-linear-gradient(90deg,#f4c92f 0 10px,#fff 10px 20px,transparent 20px 30px) border-box" }}
                   >
@@ -4006,7 +4093,7 @@ function CollectionView({
                   <button
                     type="button"
                     disabled={saveJob !== null}
-                    onClick={() => { setSaveError(false); setSaveJob({ bare: true, n: Date.now() }); }}
+                    onClick={() => { setSaveError(null); setSavePreviewUrl(null); setSaveJob({ bare: true, n: Date.now() }); }}
                     className="excite-btn excite-btn--sub flex-1"
                     style={{ background: "linear-gradient(180deg,#3cb371,#2a7d4f 55%,#1c5c39) padding-box, repeating-linear-gradient(90deg,#f4c92f 0 10px,#fff 10px 20px,transparent 20px 30px) border-box" }}
                   >
@@ -4018,7 +4105,13 @@ function CollectionView({
                   <p className="pt-2 text-center font-dot text-[14px] text-[#a83226]">PNGを作成しています…</p>
                 )}
                 {saveError && (
-                  <p className="pt-2 text-center text-[13px] font-bold text-[#b91c1c]">保存に失敗しました。もう一度お試しください。</p>
+                  <p className="pt-2 text-center text-[13px] font-bold text-[#b91c1c]">保存に失敗しました（{saveError}）。もう一度お試しください。</p>
+                )}
+                {savePreviewUrl && (
+                  <div className="pt-2 text-center">
+                    <img src={savePreviewUrl} alt="保存用カード画像" className="mx-auto w-40 rounded-lg shadow" />
+                    <p className="pt-1 text-[12px] font-bold text-[#5a3d05]">画像を長押しして「画像を保存」でも保存できます</p>
+                  </div>
                 )}
               </div>
             )}
@@ -4959,9 +5052,16 @@ function CardsHubView({
 // here, and opening this panel changes nothing.
 // nda-polish-datapanel-parchment-v1: 内部データ集計も明るい羊皮紙＋金に統一（紺の暗さ禁止）
 function DataStatsPanel() {
+  // nda-admin-password-v1: owner-only. The aggregation is
+  // not even requested until the password is entered; the
+  // server (and local backend) verify it by hash as well.
+  const [adminPassword, setAdminPassword] = useState("");
+  const [unlockedPassword, setUnlockedPassword] = useState<string | null>(null);
   const statsQuery = useQuery({
-    queryKey: ["dataStats"],
-    queryFn: () => api.dataStats({}),
+    queryKey: ["dataStats", unlockedPassword],
+    queryFn: () => api.dataStats({ adminPassword: unlockedPassword ?? undefined }),
+    enabled: unlockedPassword != null,
+    retry: false,
   });
   const s = statsQuery.data;
   const num = (n: number) => n.toLocaleString("ja-JP");
@@ -4981,9 +5081,44 @@ function DataStatsPanel() {
       <p className="mt-1 text-[11px] leading-relaxed text-[#7a5c1e]">
         ゲーム内部の定義データを集計した読み取り専用のレポートです。所持カード（コレクション）は含みません。
       </p>
-      {!s && (
+      {unlockedPassword == null && (
+        <div className="mt-2 flex items-center gap-2">
+          <input
+            type="password"
+            value={adminPassword}
+            onChange={(e) => setAdminPassword(e.target.value)}
+            placeholder="パスワード"
+            aria-label="内部データ集計のパスワード"
+            autoComplete="current-password"
+            className="min-w-0 flex-1 rounded-lg border px-3 py-2 text-[14px]"
+            style={{ borderColor: "#b98d2f", background: "#fffaf0", color: "#3a2a10" }}
+          />
+          <button
+            type="button"
+            disabled={!adminPassword}
+            onClick={() => setUnlockedPassword(adminPassword)}
+            className="font-dot shrink-0 rounded-lg px-4 py-2 text-[14px]"
+            style={{ background: "linear-gradient(180deg,#fffaf0,#f3e5bd)", color: "#5a3d05", border: "2px solid #b98d2f" }}
+          >
+            開く
+          </button>
+        </div>
+      )}
+      {unlockedPassword != null && statsQuery.isError && (
+        <div className="mt-2">
+          <p className="text-[13px] text-[#a31621]" role="alert">パスワードが違います</p>
+          <button
+            type="button"
+            onClick={() => { setUnlockedPassword(null); setAdminPassword(""); }}
+            className="mt-1 text-[13px] text-[#7a5c1e] underline"
+          >
+            パスワードを入れ直す
+          </button>
+        </div>
+      )}
+      {unlockedPassword != null && !s && !statsQuery.isError && (
         <p className="mt-2 text-[12px] text-[#6b4e12]">
-          {statsQuery.isError ? "集計を読み込めませんでした" : "読み込み中…"}
+          読み込み中…
         </p>
       )}
       {s && (
@@ -5448,6 +5583,7 @@ function ShopView({ cards }: { cards: Card[] }) {
 
 function DebugReset() {
   const [armed, setArmed] = useState(false);
+  const [adminPassword, setAdminPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const reset = useMutation({
     mutationFn: async () => {
@@ -5457,7 +5593,7 @@ function DebugReset() {
       try {
         onlineToken = window.localStorage.getItem("nda-online-token") ?? undefined;
       } catch { /* storage unavailable */ }
-      await api.resetAllData(onlineToken ? { onlineToken } : {});
+      await api.resetAllData({ ...(onlineToken ? { onlineToken } : {}), adminPassword });
 
       // 端末内も完全消去。残すのはランキング連携キーと
       // 降臨の全期間ハイスコアだけ。サーバー未接続時は、
@@ -5537,9 +5673,19 @@ function DebugReset() {
           {error}
         </p>
       )}
+      <input
+        type="password"
+        value={adminPassword}
+        onChange={(e) => setAdminPassword(e.target.value)}
+        placeholder="パスワード"
+        aria-label="データ完全初期化のパスワード"
+        autoComplete="current-password"
+        className="mt-3 w-full rounded-lg border px-3 py-2 text-[14px]"
+        style={{ borderColor: "#a33", background: "rgba(0,0,0,0.35)", color: "#fff" }}
+      />
       <button
         type="button"
-        disabled={reset.isPending}
+        disabled={reset.isPending || !adminPassword}
         onClick={() => {
           if (!armed) {
             setArmed(true);
