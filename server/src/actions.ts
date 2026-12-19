@@ -3761,21 +3761,22 @@ const CHEST_ITEM_NAMES = ["回復ポーション","きずぐすり","毒薬","�
 async function rollVictoryChest(ctx: Ctx): Promise<VictoryChest | null> {
   if (Math.random() >= 0.5) return null;
   const tiers = [
-    { kind: "wood", label: "木の宝箱", w: 40, cp: 100, tickets: 3 },
-    { kind: "copper", label: "銅の宝箱", w: 25, cp: 200, tickets: 5 },
-    { kind: "silver", label: "銀の宝箱", w: 15, cp: 400, tickets: 10 },
-    { kind: "gold", label: "金の宝箱", w: 10, cp: 800, tickets: 20 },
-    { kind: "purple", label: "紫の宝箱", w: 6, cp: 1500, tickets: 30 },
-    { kind: "gradient", label: "虹色の宝箱", w: 4, cp: 3000, tickets: 50 },
+    { kind: "wood", label: "木の宝箱", w: 40, cpMin: 30, cpMax: 50, tickets: 3, rare: 0 },
+    { kind: "copper", label: "銅の宝箱", w: 25, cpMin: 30, cpMax: 80, tickets: 5, rare: 1 },
+    { kind: "silver", label: "銀の宝箱", w: 15, cpMin: 60, cpMax: 120, tickets: 10, rare: 2 },
+    { kind: "gold", label: "金の宝箱", w: 10, cpMin: 100, cpMax: 200, tickets: 20, rare: 3 },
+    { kind: "purple", label: "紫の宝箱", w: 6, cpMin: 350, cpMax: 430, tickets: 30, rare: 4 },
+    { kind: "gradient", label: "ミスリルの宝箱", w: 4, cpMin: 800, cpMax: 1200, tickets: 50, rare: 5 },
   ];
   let roll = Math.random() * 100;
   const tier = tiers.find((t) => (roll -= t.w) < 0) ?? tiers[0]!;
+  const r = tier.rare;
   const rewards = [
-    { k: "cp", w: 30 }, { k: "item", w: 15 }, { k: "monster", w: 15 },
-    { k: "ticket", w: 15 }, { k: "title", w: 5 }, { k: "homeBg", w: 5 },
-    { k: "homeBgm", w: 5 }, { k: "mycolle", w: 10 },
+    { k: "cp", w: 46 - r * 6 }, { k: "item", w: 12 + r }, { k: "monster", w: 10 + r * 2 },
+    { k: "ticket", w: 14 }, { k: "title", w: 1 + r * 2 }, { k: "homeBg", w: 2 + r * 2 },
+    { k: "homeBgm", w: 2 + r * 2 }, { k: "mycolle", w: 4 + r * 2 },
   ];
-  roll = Math.random() * 100;
+  roll = Math.random() * rewards.reduce((a, x) => a + x.w, 0);
   const rewardKind = (rewards.find((r) => (roll -= r.w) < 0) ?? rewards[0]!).k;
   const db = ctx.db<typeof schema>();
   const prof = await ensureProfile(ctx);
@@ -3824,8 +3825,9 @@ async function rollVictoryChest(ctx: Ctx): Promise<VictoryChest | null> {
       } catch { break; }
     }
   }
-  await awardCpAmount(ctx, tier.cp);
-  return { ...base, rewardKind: "cp", rewardLabel: `${tier.cp} CP`, rewardValue: String(tier.cp) };
+  const cpAmt = tier.cpMin + Math.floor(Math.random() * (tier.cpMax - tier.cpMin + 1));
+  await awardCpAmount(ctx, cpAmt);
+  return { ...base, rewardKind: "cp", rewardLabel: `${cpAmt} CP`, rewardValue: String(cpAmt) };
 }
 
 export const Actions = {
