@@ -29,7 +29,7 @@ import mandibuzzArt from "../assets/mandibuzz-art.webp";
 import heatmorArt from "../assets/heatmor-art.webp";
 import durantArt from "../assets/durant-art.webp";
 import deinoArt from "../assets/deino-art.webp";
-import zweilousArt from "../assets/zweilous-art.webp";
+import zweilousArt from "../assets/jiheddo-art-v1.webp"; // 2026-12-19: 写真参考の新絵（きのみの森）、embedded登録
 
 export const ART: Record<string, { src: string; objectPosition: string }> = {
   cryogonal: { src: cryogonalArt, objectPosition: "50% 50%" },
