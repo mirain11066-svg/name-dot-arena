@@ -363,6 +363,30 @@ const battleSteps: Step[] = [
     doneWhen: () => exists([".foe-row", ".skill-grid"]),
   },
   {
+    // nda-tutorial-lockon-v1: わざ選びの前に、赤い照準で
+    // 狙う相手を実際にタップして決めさせる。
+    id: "lockon",
+    section: "ロックオン",
+    title: "ロックオンしよう",
+    text: () =>
+      "赤い照準が狙い。誰から倒すかで勝敗が変わるよ。相手をタップしてみて。",
+    targets: () =>
+      findAll([
+        'button[aria-label*="にロックオンする"]:not(:disabled)',
+        ".command-deck",
+        ".ally-row",
+      ]),
+    ringTargets: () => {
+      const foes = findAll(['button[aria-label*="にロックオンする"]:not(:disabled)']);
+      return foes.length ? foes : findAll([".command-deck", ".ally-row"]);
+    },
+    gateRead: true,
+    advanceOnClickSelector: 'button[aria-label*="にロックオンする"]',
+    doneWhen: () =>
+      exists(['[aria-label="勝利"]', '[aria-label="敗北"]']) ||
+      (exists([".foe-row"]) && !exists([".command-deck"])),
+  },
+  {
     id: "screen",
     section: "勝利条件",
     title: "バトル画面の見方",
@@ -387,7 +411,7 @@ const battleSteps: Step[] = [
     section: "ステータス",
     title: "ステータスの見方",
     text: () =>
-      "A=こうげき、B=ぼうぎょ、S=すばやさ。速いやつが先に殴る。赤三角で強化、青で弱体だよ。",
+      "A=こうげき、B=ぼうぎょ、S=すばやさ。速いやつが先に殴る。能力が上がると赤くなって、下がると逆に青くなるよ。",
     targets: () => findAll([".ally-row", ".foe-row"]),
     manual: "わかった！",
   },
@@ -418,30 +442,6 @@ const battleSteps: Step[] = [
       const btn = document.querySelector('button[aria-label="アイテム"]') as HTMLButtonElement | null;
       return (!!btn && btn.disabled) || exists(['[aria-label="勝利"]', '[aria-label="敗北"]']);
     },
-  },
-  {
-    // nda-tutorial-lockon-v1: わざ選びの前に、赤い照準で
-    // 狙う相手を実際にタップして決めさせる。
-    id: "lockon",
-    section: "ロックオン",
-    title: "ロックオンしよう",
-    text: () =>
-      "赤い照準が狙い。誰から倒すかで勝敗が変わるよ。相手をタップしてみて。",
-    targets: () =>
-      findAll([
-        'button[aria-label*="にロックオンする"]:not(:disabled)',
-        ".command-deck",
-        ".ally-row",
-      ]),
-    ringTargets: () => {
-      const foes = findAll(['button[aria-label*="にロックオンする"]:not(:disabled)']);
-      return foes.length ? foes : findAll([".command-deck", ".ally-row"]);
-    },
-    gateRead: true,
-    advanceOnClickSelector: 'button[aria-label*="にロックオンする"]',
-    doneWhen: () =>
-      exists(['[aria-label="勝利"]', '[aria-label="敗北"]']) ||
-      (exists([".foe-row"]) && !exists([".command-deck"])),
   },
   {
     id: "skill",
@@ -490,7 +490,7 @@ const battleSteps: Step[] = [
 
 function initialStep(kind: TutorialKind): number {
   if (kind === "summon") return 0;
-  if (exists([".skill-grid"])) return battleSteps.findIndex((s) => s.id === "item");
+  if (exists([".skill-grid"])) return battleSteps.findIndex((s) => s.id === "lockon");
   if (exists([".foe-row"])) return battleSteps.findIndex((s) => s.id === "watch");
   if (exists([".deck-select-screen"])) return battleSteps.findIndex((s) => s.id === "party");
   if (exists(['button[aria-label="CPU対戦を選ぶ"]']))

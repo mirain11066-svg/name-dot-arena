@@ -13821,3 +13821,27 @@ html[data-nda-fps="30"] .battle-arena .fighter-card-box[style*="hit-shake"] {
   animation-duration: 0.38s !important;
   animation-iteration-count: 1 !important;
 }
+
+/* ---- Battle row distance (player report 2026-12-20:
+   敵と味方の距離が近すぎる) ----
+   Phone card width was budgeted at 21dvh, so each 5:7 row
+   took ~29dvh and the flexible middle band between the
+   foe and ally rows collapsed to nothing — the rows
+   touched. Re-budget the phone/tablet card width from
+   height so both rows plus the command deck leave a real
+   open band (aim arrows cross it), and floor that band
+   so it can never fully collapse. PC keeps its budget. */
+@media (max-width: 1023px) {
+  .battle-arena .fighter-card-box {
+    width: min(100%, 31vw, 16.8dvh) !important;
+  }
+  .battle-arena .fighter-card-box--solo {
+    width: min(62vw, 20dvh) !important;
+  }
+  .battle-arena .battle-mid {
+    flex: 1 1 auto;
+    min-height: 6.5dvh;
+  }
+  .battle-arena .ally-row { margin-top: 2px; }
+  .battle-arena .command-deck { max-height: 34dvh; }
+}
