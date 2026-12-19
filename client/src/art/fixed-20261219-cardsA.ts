@@ -5,7 +5,7 @@ import JinwooArt from "../assets/slshun-art-v2.webp";
 import RimuruArt from "../assets/rimuru-art-v2.webp";
 import MachiArt from "../assets/machi-art-v2.webp";
 import QuaquavalArt from "../assets/quaquaval-art-v2.webp";
-import HsamurottArt from "../assets/samurott-art.webp"; // 2026-12-19訂正: 通常形態の絵
+import HsamurottArt from "../assets/daikenki-art-v3.webp"; // 2026-12-19: 写真参考の新絵、embedded登録
 import LeorioArt from "../assets/leorio-art-v2.webp";
 import WhitebeardArt from "../assets/whitebeard-art-v2.webp";
 export const ART: Record<string, { src: string; objectPosition: string }> = {
