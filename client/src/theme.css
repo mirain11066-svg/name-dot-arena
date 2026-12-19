@@ -14294,3 +14294,29 @@ html[data-nda-fps="30"] .battle-arena .fighter-card-box[style*="hit-shake"] {
 @media (min-width: 1024px) {
   .surrender-btn.nda-surrender-inrow { right: calc(4% - 4px) !important; top: -50px !important; }
 }
+
+/* nda-order-hex-topleft-v1 (2026-12-20): 左上レアリティ金メダル＋
+   アルファベット削除、そこへ行動順六角形。敵上中央レアリティ
+   アイコンは黒帯より上レイヤー。 */
+.battle-frame-rank { display:none !important; }
+.battle-arena .foe-row { position:relative; z-index:35; }
+.battle-arena .foe-row .nda-rarity-top-icon { z-index:60 !important; }
+
+/* nda-result-no-shell-ui-v1 (2026-12-20): バトルリザルト時は
+   上部・下部UIを出さない。 */
+body:has(.nda-field-win-dance) .topbar,
+body:has(.nda-field-lose-slump) .topbar,
+body:has(.nda-field-win-dance) .rivals-nav,
+body:has(.nda-field-lose-slump) .rivals-nav,
+body:has(.nda-field-win-dance) .battle-topband,
+body:has(.nda-field-lose-slump) .battle-topband,
+body:has(.nda-field-win-dance) .battle-speed-btn,
+body:has(.nda-field-lose-slump) .battle-speed-btn,
+body:has(.nda-field-win-dance) .battle-opponent-name,
+body:has(.nda-field-lose-slump) .battle-opponent-name,
+body:has(.nda-field-win-dance) .battle-turn-pill,
+body:has(.nda-field-lose-slump) .battle-turn-pill,
+body:has(.nda-field-win-dance) .battle-field-badges,
+body:has(.nda-field-lose-slump) .battle-field-badges {
+  display:none !important;
+}
