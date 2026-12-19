@@ -1852,6 +1852,7 @@ if (species === "primalgroudon" || species === "primalkyogre" || species === "me
   if (species === "sephiroth" || species === "ffxmagus" || species === "chaos-vincent") return "legend"; // UR
   if (species === "ffxlulu" || species === "ffxwakka") return "sr"; // SR
   if (species === "safer-sephiroth" || species === "seymour-final" || species === "ffxyunalesca" || species === "ffxyunalesca2" || species === "ffxyunalescafinal" || species === "ffxyuyevon") return "splr"; // LR
+  if (species === "saitama") return "legend"; // UR nda-saitama-ur99-v1
   const s = strengthScore(c);
   if (c.classId === "item") return s >= 430 ? "sr" : "rare";
   if (s >= 625) return "splr"; // LR
@@ -1876,7 +1877,7 @@ function rowStrengthRarity(row: CardRow): StrengthRarity {
   return strengthRarity({
     species: fixed.appearance.species,
     hp: isFixed ? fixed.hp : remapStoredHp(row.hp, row.rarity),
-    atk: row.atk + (row.atkBoost ?? 0),
+    atk: (fixed.appearance.species === "saitama" ? 99 : row.atk) + (row.atkBoost ?? 0),
     atkBoost: row.atkBoost ?? 0,
     defBoost: row.defBoost ?? 0,
     spdBoost: row.spdBoost ?? 0,
@@ -1887,7 +1888,7 @@ function rowStrengthRarity(row: CardRow): StrengthRarity {
       elementId,
       subElementId: isFixed ? fixed.subElementId : row.subElementId,
     }) + (row.defBoost ?? 0),
-    spd: row.spd + (row.spdBoost ?? 0),
+    spd: (fixed.appearance.species === "saitama" ? 99 : row.spd) + (row.spdBoost ?? 0),
     skill1Power: row.skill1Power,
     skill2Power: row.skill2Power,
     abilityName: isFixed ? fixed.abilityName : row.abilityName,
@@ -1925,7 +1926,7 @@ async function toCard(ctx: Ctx, row: CardRow) {
     // carry old-scale HP, so fixed cards show their current
     // definition HP and the rest are remapped into band.
     hp: isFixed ? fixed.hp : remapStoredHp(row.hp, row.rarity),
-    atk: row.atk + (row.atkBoost ?? 0),
+    atk: (fixed.appearance.species === "saitama" ? 99 : row.atk) + (row.atkBoost ?? 0), // nda-saitama-ur99-v1 所持済みも99
     atkBoost: row.atkBoost ?? 0,
     defBoost: row.defBoost ?? 0,
     spdBoost: row.spdBoost ?? 0,
@@ -1936,7 +1937,7 @@ async function toCard(ctx: Ctx, row: CardRow) {
       elementId: elOf(row.elementId),
       subElementId: isFixed ? fixed.subElementId : row.subElementId,
     }) + (row.defBoost ?? 0),
-    spd: row.spd + (row.spdBoost ?? 0),
+    spd: (fixed.appearance.species === "saitama" ? 99 : row.spd) + (row.spdBoost ?? 0), // nda-saitama-ur99-v1
     skill1Name: sushi && !isFixed ? sushi.skill : row.skill1Name,
     skill1Power: row.skill1Power,
     // Every card shows ability/skill descriptions in its
