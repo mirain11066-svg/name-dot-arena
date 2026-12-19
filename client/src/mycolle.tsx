@@ -109,7 +109,7 @@ const paleBtn =
   "font-dot min-h-[44px] rounded-full px-4 text-[13.5px] font-bold text-[#5a3d05] active:translate-y-[1px] disabled:opacity-50";
 // 写真1の白ラベンダー操作パネル
 const panelStyle = {
-  backgroundImage: `linear-gradient(160deg,rgba(255,255,255,0.82) 0%,rgba(244,241,253,0.72) 55%,rgba(231,226,247,0.78) 100%), url(${panelLavender})`,
+  backgroundImage: `linear-gradient(160deg,rgb(255,255,255) 0%,rgb(244,241,253) 55%,rgb(231,226,247) 100%), url(${panelLavender})`,
   backgroundSize: "auto, 300px 300px",
   border: "2px solid #d9d2ef",
   boxShadow: "0 4px 14px rgba(90,70,160,0.16), inset 0 1px 0 #fff",
@@ -875,7 +875,7 @@ function MyColleEditor({
         <p className="font-dot py-6 text-center text-[12.5px] font-bold text-[#7a5a1e]">カードがない</p>
       )}
       {filtered.length > shown.length && (
-        <button type="button" className={`${paleBtn} mt-3 w-full`} style={paleStyle}
+        <button type="button" className={`${goldBtn} mt-3 min-h-[52px] w-full text-[15px]`} style={goldStyle}
           onClick={() => setShowCount((n) => n + 60)}>
           もっと見る（残り{filtered.length - shown.length}枚）
         </button>

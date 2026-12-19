@@ -602,6 +602,9 @@ export function ScoreAttackView({
                   <button key={deck.id} type="button" disabled={members.length === 0} onClick={() => applyDeck(deck)} aria-pressed={chosen}
                     aria-label={members.length > 0 ? `デッキ「${deck.name}」を出撃させる。${members.map((c) => c.name).join("、")}` : `デッキ「${deck.name}」は出撃できるカードがない`}
                     className="kourin-deck-panel w-full min-w-0 overflow-hidden rounded-2xl p-3 text-left transition-all duration-200 active:scale-[0.98] disabled:opacity-50"
+                    style={chosen
+                      ? { background: "linear-gradient(180deg,#fff6d8,#ffe98a 60%,#f4c92f)", border: "3px solid #a87b14", boxShadow: "0 0 0 2px #fff3b0, 0 4px 0 #6e4f08, 0 12px 26px rgba(74,48,8,0.40), inset 0 1.5px 0 #fff" }
+                      : { background: "linear-gradient(180deg,#fffaf0,#f7ead0 60%,#ecd9a8)", border: "2px solid #a87b14", boxShadow: "0 3px 0 #6e4f08, 0 10px 24px rgba(74,48,8,0.32), inset 0 1.5px 0 #fff" }}
                     data-chosen={chosen || undefined}>
                     <span className="flex min-w-0 items-baseline justify-between gap-2">
                       <span className="font-dot min-w-0 truncate text-[16px] font-bold text-[#4a3200]">{chosen ? "★ " : ""}{deck.name}</span>

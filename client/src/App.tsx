@@ -4480,10 +4480,10 @@ function DeckView({
     return (
       <div className="deck-edit-screen px-4 pb-6 pt-2">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="font-dot text-[20px] text-white">デッキ編成</h2>
-          <span className="font-dot text-[12px] text-[#7d8db0]">{decks.length}デッキ</span>
+          <h2 className="font-dot text-[20px] font-black text-[#4a3200]" style={{ textShadow: "0 1px 0 #fff8e0, 0 0 8px rgba(255,248,224,0.9)" }}>デッキ編成</h2>
+          <span className="font-dot rounded-full px-2.5 py-1 text-[12px] font-bold text-[#5a3d05]" style={{ background: "linear-gradient(180deg,#fffaf0,#f3e5bd)", border: "2px solid #b98d2f" }}>{decks.length}デッキ</span>
         </div>
-        <p className="mt-0.5 text-[12px] text-[#7d8db0]">
+        <p className="mt-0.5 text-[12px] font-bold text-[#5a3d05]" style={{ textShadow: "0 1px 0 #fff8e0, 0 0 8px rgba(255,248,224,0.9)" }}>
           バトルの前にデッキを組んでおける。出撃選択でそのまま使える。
         </p>
         <button
@@ -4492,9 +4492,10 @@ function DeckView({
           aria-label="新しいデッキを作成する"
           className="mt-3 flex min-h-[64px] w-full items-center justify-center gap-2 rounded-2xl font-dot text-[17px] font-bold"
           style={{
-            background: "linear-gradient(180deg, rgba(56,189,248,0.22), rgba(56,189,248,0.08))",
-            border: "2px dashed #38bdf8",
-            color: "#7ac7ff",
+            background: "linear-gradient(180deg,#fff6d8 0%,#ffe98a 55%,#f4c92f 100%)",
+            border: "3px solid #a87b14",
+            color: "#4a3200",
+            boxShadow: "0 4px 0 #6e4f08, 0 10px 22px rgba(74,48,8,0.35), inset 0 1.5px 0 #fff",
           }}
         >
           <span aria-hidden="true" className="text-[24px] leading-none">＋</span>
@@ -4519,7 +4520,7 @@ function DeckView({
           <p className="mt-6 text-center text-[13px] text-[#7d8db0]">読み込み中…</p>
         )}
         {!decksQuery.isPending && decks.length === 0 && (
-          <p className="mt-6 text-center text-[13px] leading-relaxed text-[#7d8db0]">
+          <p className="mx-auto mt-6 max-w-[420px] rounded-2xl px-4 py-4 text-center text-[13px] font-bold leading-relaxed text-[#5a3d05]" style={{ background: "linear-gradient(180deg,#fffaf0,#f3e5bd)", border: "2px solid #b98d2f", boxShadow: "0 3px 0 #6e4f08" }}>
             まだデッキがない。
             <br />
             「＋新規作成」から最初のデッキを組もう。
@@ -5021,13 +5022,14 @@ function CardsHubView({
           )}
         </section>
         {recent.length > 0 && (
-          <section aria-label="最近手に入れたカード" className="lg:col-span-2">
-            <div className="flex items-baseline justify-between px-0.5">
-              <p className="font-dot text-[14px] text-[#ffe9a8]">最近手に入れたカード</p>
+          <section aria-label="最近手に入れたカード" className="rounded-2xl p-2.5 lg:col-span-2" style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0 60%,#ecd9a8)", border: "2px solid #a87b14", boxShadow: "0 3px 0 #6e4f08, 0 10px 24px rgba(74,48,8,0.30), inset 0 1.5px 0 #fff" }}>
+            <div className="flex items-center justify-between px-0.5">
+              <p className="font-dot text-[15px] font-black text-[#4a3200]">最近手に入れたカード</p>
               <button
                 type="button"
                 onClick={onCollection}
-                className="font-dot min-h-[32px] text-[12px] text-[#7ac7ff]"
+                className="font-dot min-h-[36px] rounded-full px-3 text-[12.5px] font-black text-[#4a3200]"
+                style={{ background: "linear-gradient(180deg,#ffe98a,#f4b92f)", border: "2px solid #a87b14", boxShadow: "0 2.5px 0 #6e4f08, inset 0 1px 0 #fff" }}
                 aria-label="コレクションを全部見る"
               >
                 全部見る ▶

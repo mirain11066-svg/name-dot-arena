@@ -7484,7 +7484,7 @@ html, body {
   background: linear-gradient(180deg, rgba(255,250,240,.85), rgba(243,229,189,.85));
   border: 2.5px dashed #b98d2f;
 }
-.kourin-empty-thumb { aspect-ratio: 5 / 7; color: #b98d2f; border: 2px dashed #d8b45a; background: rgba(255,250,240,.7); }
+.kourin-empty-thumb { aspect-ratio: 5 / 7; color: #8a5f08; border: 2px dashed #b98d2f; background: #fff6dd; }
 .kourin-items {
   background:
     radial-gradient(rgba(255,255,255,.35) 1.2px, transparent 1.6px) 0 0 / 10px 10px,
