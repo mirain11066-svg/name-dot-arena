@@ -44,6 +44,7 @@ import gachaHeavyTapSe from "./assets/gacha-heavy-tap.mp3";
 import stockUiSe from "./assets/stock-ui-pop.mp3";
 // nda-card-get-chirp-v1: カード入手音、候補5アイテム入手チャープ（未來選択2026-12-20、DSコインから置き換え）
 import cardGetSe from "./assets/card-get-coin.mp3";
+import dialCardDoorSe from "./assets/dial-card-door-se.mp3"; // nda-dial-card-door-v1 重い扉＋ワクワク（未來選択2026-12-20）
 // nda-dial-ratchet-jijiji-v1: ダイヤルを動かした時の音、候補1「ラチェット ジジジジ」
 import dialRatchetSe from "./assets/dial-ratchet-jijiji.mp3";
 // nda-ui-tap-se-v1: 通常UIタップ音、候補4「やわらかいコツン」
@@ -1307,7 +1308,7 @@ function SummonView({
   // transform は中央寄せの !important に負けるので、別プロパティの
   // translate を WAAPI で揺らす（中央位置は崩れない）。
   const machineArtRef = useRef<HTMLDivElement | null>(null);
-  useEffect(() => { void loadAudioBuffer(gachaHeavyTapSe); void loadAudioBuffer(cardGetSe); void loadAudioBuffer(dialRatchetSe); }, []); // nda-dial-ratchet-jijiji-v1: ダイヤル音も先読みして即鳴らす
+  useEffect(() => { void loadAudioBuffer(gachaHeavyTapSe); void loadAudioBuffer(cardGetSe); void loadAudioBuffer(dialCardDoorSe); void loadAudioBuffer(dialRatchetSe); }, []); // nda-dial-ratchet-jijiji-v1: ダイヤル音も先読みして即鳴らす
   function tapGachaMachine(e: React.PointerEvent<HTMLElement>) {
     if (phase !== "idle") return;
     // nda-gacha-shake-whole-v1: PCクリックでも揺れるよう、機体
@@ -1911,6 +1912,16 @@ function SummonView({
       void queryClient.invalidateQueries({ queryKey: ["profile"] });
     },
   });
+
+  const doorSePlayedForRef = useRef<number | null>(null);
+  useEffect(() => {
+    // nda-dial-card-door-v1: ダイヤル後、カードが出るとき重い扉＋ワクワク
+    if (phase === "materialize" && summoned && doorSePlayedForRef.current !== summoned.card.id) {
+      doorSePlayedForRef.current = summoned.card.id;
+      playFileSe(dialCardDoorSe, 0.95);
+    }
+    if (phase === "idle") doorSePlayedForRef.current = null;
+  }, [phase, summoned]);
 
   useEffect(() => {
     if (phase === "materialize" && summoned && artReady) {
