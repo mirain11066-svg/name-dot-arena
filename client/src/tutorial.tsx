@@ -114,7 +114,26 @@ type Step = {
   // 操作できない。読み飛ばし防止。
   gateRead?: boolean;
   manualReady?: () => boolean;
+  // nda-tutorial-item-guide-v1: 失敗（取り出し・候補やめる等）で
+  // 前の段へ戻って再案内する。スキップ不可でも詰まらない。
+  backWhen?: () => boolean;
+  backTo?: string;
+  // 目的地を別枠で光らせる（チケットだけ光ると入れる先が
+  // 暗くて分からない、がアイテム誘導の失敗原因だった）。
+  extraRing?: () => HTMLElement[];
+  extraLabel?: string;
 };
+
+// 投入済みの段（機体のダイヤルがready表示）で判定する。
+const insertedMonster = () =>
+  exists([".gacha-dial-hotspot--monster.gacha-tier-dial--ready"]);
+const ticketBack = () =>
+  exists(["#platinum-ticket"]) &&
+  !exists([".gacha-dial-closeup", ".nda-feed", ".gacha-wait", ".summon-reveal"]) &&
+  !exists(['button[aria-label$="をガチャする"]']);
+const itemDropzone = () => findAll(['[aria-label="アイテムガチャ（下の段）"]']);
+const monsterDropzone = () =>
+  findAll(['[aria-label="モンスターガチャ（上の段）"]']);
 
 // nda-tutorial-thorough-v1: 初めての人が迷わないよう、
 // 各段で「何をするか・どこを押すか・何が起きるか」を
@@ -137,6 +156,8 @@ const summonSteps: Step[] = [
       "名前を書いたチケットを、指でつかんでね。そのままガチャの上の段、モンスターの口までドラッグして離そう。チケットが切れて吸い込まれたら、次はダイヤルだよ。",
     targets: () => findAll(["#platinum-ticket"]),
     gateRead: true,
+    extraRing: monsterDropzone,
+    extraLabel: "ここ！ 上の段",
     doneWhen: () =>
       exists([".gacha-dial-closeup", ".nda-feed", ".gacha-status", ".gacha-wait", ".summon-reveal"]) ||
       exists(['button[aria-label$="をガチャする"]']),
@@ -151,6 +172,8 @@ const summonSteps: Step[] = [
     targets: () =>
       findAll([".gacha-dial-big", 'button[aria-label$="をガチャする"]', ".gacha-wait"]),
     gateRead: true,
+    backWhen: ticketBack,
+    backTo: "monster-ticket",
     doneWhen: () => exists([".summon-reveal", ".gacha-status", ".gacha-wait"]),
   },
   {
@@ -180,10 +203,12 @@ const summonSteps: Step[] = [
   {
     // nda-tutorial-again-first-v1: アイテムの前に、まず
     // 「もう一度ガチャを押してね」を先に出す。
+    // nda-tutorial-item-guide-v1: アイテム誘導は特に丁寧に。
+    // 下の段であること・間違えても取り出せることを先に言う。
     id: "monster-again",
-    title: "もう一度ガチャ",
+    title: "次はアイテムを引こう",
     text: () =>
-      "次はアイテムを引くよ。「もう一度ガチャ」を押して、名前入力に戻ってね。",
+      "次はアイテムを引くよ。アイテムは、ガチャの下の段に入れるよ。上の段はモンスターだから、間違えないようにね。もし間違えても、「取り出す」で戻せるから大丈夫だよ。まずは「もう一度ガチャ」を押して、名前入力に戻ってね。",
     targets: () => findAll(['button[aria-label="もう一度ガチャする"]']),
     gateRead: true,
     doneWhen: () => exists(["#summon-name"]),
@@ -192,8 +217,10 @@ const summonSteps: Step[] = [
     id: "item-name",
     title: "アイテムの名前を入れよう",
     text: () =>
-      "今度はアイテムの名前を入力してね。アイテムの効果は、名前から決まるよ。たとえば回復ポーションなら、HPを回復するアイテムになるよ。武器や防具の名前でも大丈夫だよ。",
+      "今度はアイテムの名前を、チケットに入力してね。アイテムの効果は、名前から決まるよ。たとえば「回復ポーション」なら、HPを回復するアイテムになるよ。「毒薬」なら毒、「鉄の盾」なら守りが強くなるよ。武器や防具、食べ物の名前でも大丈夫だよ。ひらがなで入れても大丈夫だよ。名前が空っぽだと進めないから、必ず何か入れてね。入れ終わったら、下の「入れた！」を押してね。",
     targets: () => findAll(["#summon-name"]),
+    extraRing: itemDropzone,
+    extraLabel: "下の段がアイテム",
     manual: "入れた！",
     manualReady: () =>
       ((document.getElementById("summon-name") as HTMLInputElement | null)?.value ?? "").trim().length > 0,
@@ -202,9 +229,11 @@ const summonSteps: Step[] = [
     id: "item-ticket",
     title: "下の段へ入れよう",
     text: () =>
-      "チケットをつかんでね。今度はガチャの下の段、アイテムの口へドラッグして離そう。上の段がモンスター、下の段がアイテムだよ。",
+      "名前を書いたチケットを、指でつかんでね。光ってる緑の枠が、入れる先だよ。ガチャの下の段、「アイテム」と書いてある口までドラッグして離そう。上の段に入れるとモンスターになっちゃうから、下の段だよ。口に近づくと音がするから、それが合図だよ。途中で離しても大丈夫だよ。もう一度つかんで運んでね。名前が消えちゃったら、書き直してから運んでね。",
     targets: () => findAll(["#platinum-ticket"]),
     gateRead: true,
+    extraRing: itemDropzone,
+    extraLabel: "ここ！ 下の段",
     doneWhen: () =>
       exists([".gacha-dial-closeup", ".nda-feed", ".gacha-status", ".gacha-wait", ".summon-reveal"]) ||
       exists(['button[aria-label$="をガチャする"]']),
@@ -213,18 +242,27 @@ const summonSteps: Step[] = [
     id: "item-dial",
     title: "回せ！",
     text: () =>
-      exists(['button[aria-label$="をガチャする"]'])
-        ? "同じ名前のカードが2つあるみたい。作品名を見て、ほしい方を選んでね。"
-        : "ダイヤルを円を描いて時計回りに回そう。さっきと同じやり方だよ。",
+      insertedMonster()
+        ? "あれ、上の段に入っちゃったね。大丈夫だよ。「取り出す」を押してね。チケットが戻ってくるから、今度は下の段へ入れ直そう。"
+        : exists(['button[aria-label$="をガチャする"]'])
+          ? "同じ名前のカードが2つあるみたい。作品名を見て、ほしい方を選んでね。やめたらチケットに戻るから、もう一度下の段へ入れ直してね。"
+          : "下の段に入ったね。ダイヤルに指を置いて、円を描いて時計回りに回そう。中心じゃなく、外側を大きく回すと進むよ。逆向きに回しても進まないよ。途中で指を離しても、回した分は戻らないよ。続きから回せば大丈夫だよ。ぐるっと回し切ると、アイテムガチャが始まるよ。",
     targets: () =>
-      findAll([".gacha-dial-big", 'button[aria-label$="をガチャする"]', ".gacha-wait"]),
+      insertedMonster()
+        ? findAll([".gacha-dial-closeup-back"])
+        : findAll([".gacha-dial-big", 'button[aria-label$="をガチャする"]', ".gacha-wait"]),
     gateRead: true,
-    doneWhen: () => exists([".summon-reveal", ".gacha-status", ".gacha-wait"]),
+    backWhen: ticketBack,
+    backTo: "item-ticket",
+    doneWhen: () =>
+      !insertedMonster() &&
+      exists([".summon-reveal", ".gacha-status", ".gacha-wait"]),
   },
   {
     id: "item-wait",
     title: "ガチャ中…",
-    text: () => "アイテムが生まれてるよ。ちょっと待ってね。",
+    text: () =>
+      "アイテムが生まれてるよ。絵ができるまで、ちょっと待ってね。この間はキャンセル以外、押せないよ。もし失敗の表示が出たら、「もう一度生成する」を押してね。「やめる」を押したら、名前入力に戻って最初からやり直せるよ。",
     targets: () => findAll([".gacha-wait"]),
     doneWhen: () => exists([".summon-reveal"]),
   },
@@ -232,7 +270,7 @@ const summonSteps: Step[] = [
     id: "item-reveal",
     title: "アイテム入手！",
     text: () =>
-      "アイテムも手に入れた！ モンスターとアイテム、両方そろったね。このアイテムもバトルの確定枠になるよ。次は実際にバトルしてみよう。",
+      "アイテムも手に入れた！ 効果が名前の通りになっているか、見てみてね。モンスターとアイテム、両方そろったね。このアイテムもバトルの確定枠になるよ。次は実際にバトルしてみよう。",
     targets: () => findAll([".summon-reveal-cardcol"]),
     manual: "バトルへ",
   },
@@ -514,12 +552,15 @@ export function TutorialOverlay({
   const steps = kind === "summon" ? summonSteps : battleSteps;
   const [stepIdx, setStepIdx] = useState(() => initialStep(kind));
   const [rect, setRect] = useState<Rect | null>(null);
+  const [extraRect, setExtraRect] = useState<Rect | null>(null);
   const [manualReady, setManualReady] = useState(false);
   const [readDone, setReadDone] = useState(false);
   const readDoneRef = useRef(false);
   const step = steps[Math.min(stepIdx, steps.length - 1)];
   const stepRef = useRef(step);
   stepRef.current = step;
+  const kindRef = useRef(kind);
+  kindRef.current = kind;
   const guideRef = useRef<HTMLDivElement>(null);
 
   // kind切替（ガチャ→バトル）で先頭へ
@@ -550,6 +591,16 @@ export function TutorialOverlay({
         const backId = s.id.startsWith("item-") ? "item-name" : "monster-name";
         const backIdx = steps.findIndex((x) => x.id === backId);
         if (backIdx >= 0) {
+          setStepIdx(backIdx);
+          return;
+        }
+      }
+      // nda-tutorial-item-guide-v1: 目的地の枠は読んでいる
+      // 間も見せる。失敗で戻る判定も読み待ちより先に行う。
+      setExtraRect(s.extraRing ? unionRect(s.extraRing()) : null);
+      if (s.backWhen?.() && s.backTo) {
+        const backIdx = steps.findIndex((x) => x.id === s.backTo);
+        if (backIdx >= 0 && backIdx !== stepIdx) {
           setStepIdx(backIdx);
           return;
         }
@@ -601,6 +652,21 @@ export function TutorialOverlay({
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
       if (t && guideRef.current?.contains(t)) return;
+      // nda-tutorial-item-guide-v1: 名前欄のEnterとチケットの
+      // ↑/Enterは上の段（モンスター）投入になる。アイテム段
+      // では止めて、下の段への誘導を失敗させない。↓は下の
+      // 段投入なので通す。モンスター段では↓を止める。
+      const sid = stepRef.current.id;
+      if (
+        kindRef.current === "summon" &&
+        ((sid === "item-name" && e.key === "Enter") ||
+          (sid === "item-ticket" && (e.key === "Enter" || e.key === "ArrowUp")) ||
+          (sid === "monster-ticket" && e.key === "ArrowDown"))
+      ) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
       const targets = stepRef.current.targets();
       if (t && targets.some((el) => el === t || el.contains(t))) return;
       e.preventDefault();
@@ -661,6 +727,16 @@ export function TutorialOverlay({
         </>
       ) : (
         <div className="nda-guide-block" style={{ left: 0, top: 0, width: vw, height: vh }} />
+      )}
+
+      {extraRect && step.extraLabel && (
+        <div
+          className="nda-guide-ring nda-guide-ring--dest"
+          aria-hidden="true"
+          style={{ left: extraRect.left, top: extraRect.top, width: extraRect.right - extraRect.left, height: extraRect.bottom - extraRect.top }}
+        >
+          <span className="nda-guide-dest-label font-dot">{step.extraLabel}</span>
+        </div>
       )}
 
       <div

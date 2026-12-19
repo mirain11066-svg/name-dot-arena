@@ -9995,6 +9995,9 @@ h1, h2, h3 {
 .nda-guide-block{position:fixed;z-index:95;background:rgba(20,12,2,.52);pointer-events:auto;touch-action:none}
 .nda-guide-ring{position:fixed;z-index:96;border:4px solid #ffd76a;border-radius:18px;box-shadow:0 0 0 3px rgba(122,82,0,.85),0 0 26px rgba(255,215,106,.95),inset 0 0 18px rgba(255,215,106,.35);pointer-events:none;animation:nda-guide-ring-pulse 1.1s ease-in-out infinite}
 @keyframes nda-guide-ring-pulse{0%,100%{box-shadow:0 0 0 3px rgba(122,82,0,.85),0 0 14px rgba(255,215,106,.65),inset 0 0 10px rgba(255,215,106,.25)}50%{box-shadow:0 0 0 5px rgba(122,82,0,.9),0 0 34px rgba(255,215,106,1),inset 0 0 22px rgba(255,215,106,.45)}}
+/* nda-tutorial-item-guide-v1: 目的地（下の段）を示す緑枠＋ラベル */
+.nda-guide-ring--dest{border-color:#5ee08a;box-shadow:0 0 0 3px rgba(10,80,35,.85),0 0 26px rgba(94,224,138,.95),inset 0 0 18px rgba(94,224,138,.30)}
+.nda-guide-dest-label{position:absolute;left:50%;transform:translateX(-50%);top:-16px;white-space:nowrap;font-size:15px;font-weight:700;color:#063d1a;background:linear-gradient(180deg,#c9ffd9,#5ee08a);border:2.5px solid #0a5023;border-radius:999px;padding:3px 12px;box-shadow:0 3px 0 rgba(10,80,35,.8)}
 .nda-guide-arrow{position:absolute;left:50%;transform:translateX(-50%);top:-34px;font-size:26px;line-height:1;color:#ffd76a;text-shadow:0 2px 0 #6e4f08,0 0 12px rgba(255,215,106,.9);animation:nda-guide-arrow-bob .7s ease-in-out infinite}
 @keyframes nda-guide-arrow-bob{0%,100%{margin-top:0}50%{margin-top:6px}}
 .nda-guide-panel{position:fixed;z-index:97;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 76px);width:min(560px,calc(100vw - 20px));pointer-events:auto;background:radial-gradient(rgba(138,106,36,.10) 1px,transparent 1.4px) 0 0/11px 11px,linear-gradient(180deg,#fffdf2,#f7ead0 58%,#ecd9a8);border:3px solid #b98d2f;border-radius:18px;box-shadow:0 0 0 2px #fffaf0,0 0 0 4px rgba(168,123,20,.55),0 5px 0 rgba(110,79,8,.85),0 16px 34px rgba(40,24,2,.5);padding:10px 14px 12px;color:#3a2c08}
@@ -13704,4 +13707,83 @@ input.platinum-ticket-name::placeholder {
     animation-duration: 1.65s !important;
     animation-iteration-count: 1 !important;
   }
+}
+
+/* nda-filter-selected-v1 (2026-12-19 ユーザー指示「絞込みタップで
+   UI色つけて。何で絞込みしてるか分からないから」):
+   生成ピルプレートが全チップ同じ絵で、選択中は明るさが少し
+   変わるだけだった。選択中＝鮮やかな橙＋白太字＋✓＋太枠＋光、
+   未選択＝淡い羊皮紙＋薄茶文字に統一し一目で分かる形にする。
+   対象: 絞り込みパネル内チップ、コレクション上部のレアリティ・
+   属性チップ、並び替え/お気に入り/表示サイズ列。 */
+section[aria-label="コレクションの進み具合"] button[aria-pressed="true"],
+div[aria-label="並び替えと表示"] button[aria-pressed="true"],
+.card-filter-bar button[aria-pressed="true"] {
+  background: linear-gradient(180deg, #ffb03a, #f2760a) !important;
+  color: #fff !important;
+  text-shadow: 0 1px 2px rgba(120, 50, 0, .6) !important;
+  border: 2.5px solid #9a4a00 !important;
+  box-shadow: 0 2px 0 #7a3a00, 0 0 12px rgba(242, 118, 10, .75), inset 0 1.5px 0 rgba(255,255,255,.65) !important;
+  font-weight: 900 !important;
+  filter: none !important;
+  opacity: 1 !important;
+}
+section[aria-label="コレクションの進み具合"] button[aria-pressed="true"]::before,
+div[aria-label="並び替えと表示"] button[aria-pressed="true"]::before,
+.card-filter-bar button[aria-pressed="true"]::before {
+  content: "✓ ";
+  font-weight: 900;
+}
+section[aria-label="コレクションの進み具合"] button[aria-pressed="false"],
+div[aria-label="並び替えと表示"] button[aria-pressed="false"],
+.card-filter-bar button[aria-pressed="false"] {
+  background: linear-gradient(180deg, #fffdf4, #f1e2ba) !important;
+  color: #8a6d2f !important;
+  text-shadow: none !important;
+  border: 1.5px solid #c9a84c !important;
+  box-shadow: 0 1.5px 0 rgba(110, 79, 8, .4), inset 0 1px 0 #fff !important;
+  filter: saturate(.55) !important;
+  opacity: .82 !important;
+}
+section[aria-label="コレクションの進み具合"] button[aria-pressed="false"]:disabled {
+  filter: grayscale(.6) !important;
+  opacity: .5 !important;
+}
+/* 絞り込みボタン自体: 条件が効いている間は鮮やかな橙 */
+.card-filter-bar button[data-filter-active="true"] {
+  background: linear-gradient(180deg, #ffb03a, #f2760a) !important;
+  color: #fff !important;
+  text-shadow: 0 1px 2px rgba(120, 50, 0, .6) !important;
+  border: 2.5px solid #9a4a00 !important;
+  box-shadow: 0 3px 0 #7a3a00, 0 0 14px rgba(242, 118, 10, .8) !important;
+}
+.card-filter-bar button[data-filter-active="false"] {
+  background: linear-gradient(180deg, #fffdf4, #f1e2ba) !important;
+  color: #8a6d2f !important;
+  border: 1.5px solid #c9a84c !important;
+}
+/* 検索文字が入っている間は検索欄も色付く */
+.card-filter-bar input[data-has-query="true"] {
+  border: 2.5px solid #f2760a !important;
+  box-shadow: 0 0 12px rgba(242, 118, 10, .65), inset 0 2px 6px rgba(138,106,36,.22) !important;
+}
+/* 絞り込み中の条件チップ列（タップで個別解除） */
+.nda-active-filter-chip {
+  background: linear-gradient(180deg, #ffb03a, #f2760a) !important;
+  color: #fff !important;
+  text-shadow: 0 1px 2px rgba(120, 50, 0, .6);
+  border: 2px solid #9a4a00 !important;
+  box-shadow: 0 2px 0 #7a3a00, 0 0 10px rgba(242, 118, 10, .6) !important;
+  font-weight: 900 !important;
+  padding-inline: 12px !important;
+}
+.nda-active-filter-chip:active { transform: translateY(1px); }
+/* 条件チップ列を挟んでもパネル枠が効くようクラス指定でも当てる */
+.card-filter-bar > .card-filter-panel {
+  border: 18px solid transparent !important;
+  border-image: var(--nda-col-panel) 118 fill / 18px stretch !important;
+  background: none !important;
+  border-radius: 0 !important;
+  box-shadow: 0 12px 26px rgba(74,48,8,.36) !important;
+  animation: nda-col-in .28s ease both;
 }

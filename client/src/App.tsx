@@ -2623,6 +2623,29 @@ function CardFilterBar({
     { id: "rarity", label: "レアリティ" },
     { id: "wins", label: "勝利数" },
   ];
+  // nda-filter-selected-v1: 今何で絞り込んでいるか、パネルを
+  // 閉じていても一目で分かる条件チップ列（タップで個別解除）。
+  const activeConditions: { label: string; clear: () => void }[] = [
+    ...(value.query.trim()
+      ? [{ label: `「${value.query.trim()}」`, clear: () => onChange({ ...value, query: "" }) }]
+      : []),
+    ...value.rarities.map((r) => ({
+      label: RARITY_LABEL[r] ?? r,
+      clear: () => onChange({ ...value, rarities: value.rarities.filter((x) => x !== r) }),
+    })),
+    ...value.elements.map((el) => ({
+      label: ELEMENT_NAMES[el] ?? el,
+      clear: () => onChange({ ...value, elements: value.elements.filter((x) => x !== el) }),
+    })),
+    ...value.classes.map((cl) => ({
+      label: CLASS_NAMES[cl] ?? cl,
+      clear: () => onChange({ ...value, classes: value.classes.filter((x) => x !== cl) }),
+    })),
+    ...(value.healOnly ? [{ label: "回復・蘇生持ち", clear: () => onChange({ ...value, healOnly: false }) }] : []),
+    ...(value.allTargetOnly ? [{ label: "全体技持ち", clear: () => onChange({ ...value, allTargetOnly: false }) }] : []),
+    ...(value.abilityOnly ? [{ label: "アビリティあり", clear: () => onChange({ ...value, abilityOnly: false }) }] : []),
+    ...(value.favOnly ? [{ label: "★ お気に入り", clear: () => onChange({ ...value, favOnly: false }) }] : []),
+  ];
   return (
     <div className="card-filter-bar mb-3">
       <div className="flex gap-2">
@@ -2633,6 +2656,7 @@ function CardFilterBar({
           placeholder="名前・技で検索"
           aria-label="カードを検索"
           data-nda-polish="search-input-hints-v1"
+          data-has-query={value.query.trim() ? "true" : "false"}
           autoComplete="off"
           autoCapitalize="off"
           autoCorrect="off"
@@ -2645,6 +2669,7 @@ function CardFilterBar({
           type="button"
           aria-expanded={open}
           aria-label="絞り込みと並び替えを開く"
+          data-filter-active={active > 0 ? "true" : "false"}
           onClick={() => setOpen((o) => !o)}
           className="min-h-[42px] shrink-0 rounded-xl px-3 font-dot text-[13px]"
           style={{
@@ -2658,9 +2683,25 @@ function CardFilterBar({
           絞り込み{active ? ` ${active}` : ""} {open ? "▴" : "▾"}
         </button>
       </div>
+      {activeConditions.length > 0 && (
+        <div className="nda-active-filters mt-2 flex flex-wrap items-center gap-1.5" role="status" aria-label="絞り込み中の条件">
+          <span className="font-dot text-[12px] font-black text-[#b35400]">絞り込み中</span>
+          {activeConditions.map((c) => (
+            <button
+              key={c.label}
+              type="button"
+              aria-label={`${c.label}の絞り込みを解除`}
+              onClick={c.clear}
+              className="nda-active-filter-chip font-dot min-h-[30px] rounded-full px-2.5 text-[12px]"
+            >
+              {c.label} ×
+            </button>
+          ))}
+        </div>
+      )}
       {open && (
         <div
-          className="mt-2 rounded-2xl p-3"
+          className="card-filter-panel mt-2 rounded-2xl p-3"
           style={{ background: "radial-gradient(rgba(185,141,47,0.13) 1.5px, transparent 1.7px) 0 0 / 12px 12px, linear-gradient(180deg,#fffdf2,#fff3cf)", border: "2px solid #b98d2f", boxShadow: "0 4px 0 #6e4f08, 0 12px 26px rgba(110,79,8,.28), inset 0 1.5px 0 #fff" }}
         >
           <p className="font-dot text-[12px] text-[#7a5a10] font-black">並び替え（{resultCount}枚表示中）</p>
