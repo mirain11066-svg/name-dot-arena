@@ -6358,7 +6358,7 @@ function ProfileSetup({
                     textShadow: gender === t.id ? "0 1.5px 0 rgba(0,0,0,0.35)" : "0 1px 0 #fff",
                   }}
                 >
-                  {t.label}・{AVATARS.filter((a) => a.gender === t.id).length}種
+                  {t.label}
                 </button>
               ))}
             </div>

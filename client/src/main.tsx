@@ -275,7 +275,7 @@ createRoot(rootEl).render(
     if (ready) {
       (window as unknown as { __NDA_BOOTED__?: boolean }).__NDA_BOOTED__ = true;
       window.clearInterval(splashTimer);
-      document.getElementById("nda-boot-splash")?.remove();
+      { const sp = document.getElementById("nda-boot-splash"); if (sp && !sp.dataset.fading) { sp.dataset.fading = "1"; sp.classList.add("nda-boot-fadeout"); window.setTimeout(() => sp.remove(), 950); } }
       try { sessionStorage.removeItem("nda-boot-guard-v3"); } catch { /* ignore */ }
     }
   }, 300);
