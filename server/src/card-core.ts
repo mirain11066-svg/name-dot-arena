@@ -829,6 +829,8 @@ export function defenseForCard(c: {
   const elemBonus: Record<string, number> = {
     metal: 4, earth: 3, dragon: 2, ice: 1, lovely: -1, wind: -2,
   };
+  // nda-saitama-ur99-v1: サイタマのぼうぎょは99
+  if (c.name === "サイタマ") return 99;
   const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
   const vary = (hashName(c.name) % 7) - 3;
   const def =
