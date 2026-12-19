@@ -1930,6 +1930,28 @@
   78% { transform: scale(1.62); }
   100% { transform: scale(0.94); }
 }
+/* nda-finish-bakiin-v1: カード位置からズームアップして
+   バキーんと光が爆発、スローで倒れて消える。 */
+@keyframes finish-bakiin {
+  0% { transform: translate(-50%,-50%) scale(1) rotate(0deg); opacity: 1; filter: brightness(1); }
+  12% { transform: translate(-50%,-50%) scale(calc(var(--fin-scale, 2.4) * 1.06)) rotate(-1.5deg); filter: brightness(1.9); }
+  22% { transform: translate(-50%,-50%) scale(var(--fin-scale, 2.4)) rotate(0deg); filter: brightness(1.25); }
+  62% { transform: translate(-50%,-50%) scale(var(--fin-scale, 2.4)) rotate(-4deg); opacity: 1; filter: brightness(1.05) grayscale(0.25); }
+  100% { transform: translate(-50%,-38%) scale(calc(var(--fin-scale, 2.4) * 0.96)) rotate(-10deg); opacity: 0; filter: grayscale(0.85) brightness(0.8); }
+}
+@keyframes finish-flash {
+  0% { transform: translate(-50%,-50%) scale(0.25); opacity: 0; }
+  10% { opacity: 1; }
+  26% { transform: translate(-50%,-50%) scale(2.1); opacity: 0.95; }
+  55% { opacity: 0.45; }
+  100% { transform: translate(-50%,-50%) scale(3.1); opacity: 0; }
+}
+@keyframes finish-lines {
+  0% { opacity: 0; }
+  14% { opacity: 1; }
+  70% { opacity: 0.75; }
+  100% { opacity: 0; }
+}
 @keyframes finish-fall {
   0% { transform: rotate(0deg) translateY(0); opacity: 1; filter: none; }
   100% { transform: rotate(-9deg) translateY(52px); opacity: 0.45; filter: grayscale(0.8) brightness(0.75); }

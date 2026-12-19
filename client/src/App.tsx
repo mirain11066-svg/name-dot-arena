@@ -33,6 +33,8 @@ type TutorialKind,
 import takadaThemeUrl from "./assets/takada-theme.mp3";
 // The player's own MP3 for everywhere OUTSIDE a battle.
 import menuBgmUrl from "./assets/menu-bgm.mp3";
+// nda-home-bgm-random-v1: ランダムなホームBGM2つ目（未來添付2026-12-20）
+import homeBgm2Url from "./assets/home-bgm-forget-me-not.mp3";
 import { LoopPlayer, audioCtx, evictAudioBuffer, installAudioUnlock, loadAudioBuffer, playCoinFanfare, playCoinTick, playFileSe, seBus } from "./audio";
 import navSummonIcon from "./assets/nav-summon-icon.webp";
 import castleTownBg from "./assets/castle-town-bg.webp";
@@ -6600,10 +6602,30 @@ export function App() {
   // running (battleActive), when battle.tsx runs the
   // battle BGM.
   const menuBgmRef = useRef<LoopPlayer | null>(null);
+  const menuBgmUrlRef = useRef<string>(menuBgmUrl);
+  // nda-home-bgm-random-v1: ホームBGMは2曲候補。10分間隔で
+  // 40%の確率で別の曲に切り替わる。
+  const [homeBgmUrl, setHomeBgmUrl] = useState<string>(menuBgmUrl);
+  useEffect(() => {
+    const candidates = [menuBgmUrl, homeBgm2Url];
+    const t = window.setInterval(() => {
+      if (Math.random() >= 0.4) return;
+      setHomeBgmUrl((prev) => {
+        const others = candidates.filter((u) => u !== prev);
+        return others[Math.floor(Math.random() * others.length)] ?? prev;
+      });
+    }, 10 * 60 * 1000);
+    return () => window.clearInterval(t);
+  }, []);
   useEffect(() => {
     const inBattle = tab === "battle" && battleActive;
-    if (!menuBgmRef.current) {
-      menuBgmRef.current = new LoopPlayer(menuBgmUrl, 0.32, true);
+    if (!menuBgmRef.current || menuBgmUrlRef.current !== homeBgmUrl) {
+      if (menuBgmRef.current) {
+        menuBgmRef.current.pause();
+        evictAudioBuffer(menuBgmUrlRef.current);
+      }
+      menuBgmUrlRef.current = homeBgmUrl;
+      menuBgmRef.current = new LoopPlayer(homeBgmUrl, 0.32, true);
     }
     const player = menuBgmRef.current;
     // WebAudio buffer playback (audio.ts): starts as soon as
@@ -6626,7 +6648,7 @@ export function App() {
       player.pause();
       // Free the decoded menu buffer while the battle BGM
       // holds its own; it re-decodes on the way back.
-      evictAudioBuffer(menuBgmUrl);
+      evictAudioBuffer(menuBgmUrlRef.current);
       return;
     }
     start();
@@ -6646,7 +6668,7 @@ export function App() {
       window.removeEventListener("pageshow", start);
       document.removeEventListener("visibilitychange", start);
     };
-  }, [tab, battleActive]);
+  }, [tab, battleActive, homeBgmUrl]);
 
   return (
     <div
