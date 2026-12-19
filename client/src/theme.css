@@ -14387,3 +14387,6 @@ body:has(.nda-field-lose-slump) .battle-field-badges {
 .nda-item-bag-wrap{pointer-events:auto !important;z-index:95 !important}
 .nda-item-bag{pointer-events:auto !important;touch-action:manipulation}
 .nda-item-tray-v1,.nda-item-preview-v1{pointer-events:auto !important}
+
+/* nda-victory-oneline-v1: 勝利！！/敗北... は段にならず一行、！！はくっつける */
+.nda-victory-title,.nda-defeat-title{white-space:nowrap !important;max-width:100%}
