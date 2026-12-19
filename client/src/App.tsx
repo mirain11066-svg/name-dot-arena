@@ -2027,6 +2027,12 @@ function SummonView({
       // element, BGM race), start his theme at the reveal of
       // this same summon — never at any other time.
       if (isTakadaCard(summoned.card) && !isTakadaThemePlaying()) playTakadaTheme();
+      // nda-takada-title-v1: 初入手で称号「神を召喚せし者」と
+      // ホームBGM「てーん」を入手（設定で選べるようになる）
+      if (isTakadaCard(summoned.card) && !summoned.alreadyOwned) {
+        try { localStorage.setItem("nda-takada-bgm-unlocked", "1"); } catch { /* ignore */ }
+        void api.setPlayerTitle({ titleId: "takada-god" }).catch(() => undefined);
+      }
     }
     if (phase === "idle") sePlayedForRef.current = null;
   }, [phase, summoned]);
@@ -7085,7 +7091,7 @@ export function App() {
   }, []);
   const [homeBgmUrl, setHomeBgmUrl] = useState<string>(menuBgmUrl);
   useEffect(() => {
-    const candidates = [menuBgmUrl, homeBgm2Url, homeBgm3Url, homeBgm4Url, homeBgm5Url, homeBgm6Url, homeBgm7Url];
+    const candidates = [menuBgmUrl, homeBgm2Url, homeBgm3Url, homeBgm4Url, homeBgm5Url, homeBgm6Url, homeBgm7Url, takadaThemeUrl]; // 7=てーん（高田健志初入手で解放、ランダムには入らない）
     if (homeAppearance.bgm !== "random") {
       const idx = Number(homeAppearance.bgm);
       if (candidates[idx]) setHomeBgmUrl(candidates[idx]);
@@ -7094,7 +7100,7 @@ export function App() {
     const t = window.setInterval(() => {
       if (Math.random() >= 0.25) return;
       setHomeBgmUrl((prev) => {
-        const others = candidates.filter((u) => u !== prev);
+        const others = candidates.slice(0, 7).filter((u) => u !== prev);
         return others[Math.floor(Math.random() * others.length)] ?? prev;
       });
     }, 10 * 60 * 1000);

@@ -201,6 +201,7 @@ function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void
             { v: "4", label: "Midnight BGM" },
             { v: "5", label: "Firefly Stream" },
             { v: "6", label: "ChillLofi" },
+            ...((() => { try { return localStorage.getItem("nda-takada-bgm-unlocked") === "1"; } catch { return false; } })() ? [{ v: "7", label: "てーん" }] : []),
           ].map((o) => {
             const selected = homeBgm === o.v;
             return (

@@ -4438,6 +4438,11 @@ export const Actions = {
         const rows = await db.select().from(schema.questClaims).where(eq(schema.questClaims.questKey, "chest-title-lucky")).limit(1);
         if (!rows[0]) throw new Error("その称号はまだ解放されていないよ");
       }
+      if (title.id === "takada-god") {
+        const rows = await db.select({ appearance: schema.cards.appearance }).from(schema.cards);
+        const ok = rows.some((r) => { try { return JSON.parse(r.appearance)?.species === "takada"; } catch { return false; } });
+        if (!ok) throw new Error("その称号はまだ解放されていないよ");
+      }
       if (title.id === "sandbag") {
         const rows = await db.select().from(schema.questClaims).where(eq(schema.questClaims.questKey, "title-sandbag")).limit(1);
         if (!rows[0]) throw new Error("その称号はまだ解放されていないよ");
