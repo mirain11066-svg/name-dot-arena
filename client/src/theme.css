@@ -14602,3 +14602,14 @@ html[data-nda-fps="30"] .battle-arena .nda-victory-chest{animation-duration:.45s
 .nda-chest-card-reveal-card{position:relative;z-index:2;width:min(46vw,205px);filter:drop-shadow(0 10px 26px rgba(0,0,0,.55)) drop-shadow(0 0 22px rgba(255,217,74,.85))}
 @keyframes nda-chest-card-pop{0%{transform:translate(-50%,-38%) scale(.35) rotateY(82deg);opacity:0}55%{transform:translate(-50%,-54%) scale(1.07) rotateY(-8deg);opacity:1}100%{transform:translate(-50%,-50%) scale(1) rotateY(0deg);opacity:1}}
 @keyframes nda-chest-rays-spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+
+/* nda-chest-goton-v1 (2026-12-20): 宝箱の影削除、開封ドパがっつり */
+.nda-victory-chest{filter:none !important}
+.nda-victory-chest--open .nda-chest-lid{animation:nda-chest-lid-open-back .9s cubic-bezier(.15,1.55,.35,1) both !important}
+.nda-victory-chest--open .nda-chest-inner-glow{animation:nda-chest-glow-in .9s ease-out both !important}
+.nda-chest-label--open{animation:nda-chest-label-pop .7s cubic-bezier(.2,1.7,.4,1) both !important}
+@keyframes nda-chest-label-pop{0%{transform:scale(.6)}55%{transform:scale(1.22)}100%{transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){
+  .nda-victory-chest--open .nda-chest-lid{animation:nda-chest-lid-open-back .9s cubic-bezier(.15,1.55,.35,1) both !important;animation-duration:.9s !important}
+  .nda-chest-label--open{animation:nda-chest-label-pop .7s cubic-bezier(.2,1.7,.4,1) both !important;animation-duration:.7s !important}
+}
