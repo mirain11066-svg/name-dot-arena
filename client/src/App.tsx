@@ -1000,7 +1000,7 @@ function CodeSummonView({ onDeck }: { onDeck: () => void }) {
         <div>
           <video
             ref={videoRef}
-            className="max-h-[26dvh] w-full rounded-xl object-cover"
+            className="max-h-[calc(var(--app-h,_100dvh)_*_0.26)] w-full rounded-xl object-cover"
             style={{ border: "3px solid #b98d2f", background: "#000", boxShadow: "0 4px 0 rgba(110,79,8,.55)" }}
             playsInline
             muted
@@ -1115,7 +1115,7 @@ function TypeChart({ onClose }: { onClose: () => void }) {
   );
   return (
     <div
-      className="type-chart-panel max-h-[calc(100dvh-20px)] overflow-y-auto rounded-2xl px-3 py-2.5"
+      className="type-chart-panel max-h-[calc(var(--app-h,_100dvh)-20px)] overflow-y-auto rounded-2xl px-3 py-2.5"
       style={{
         background:
           "radial-gradient(rgba(138,106,36,0.10) 1px, transparent 1.4px) 0 0 / 9px 9px, linear-gradient(180deg, #fffaf0 0%, #f7ead0 58%, #ecd9a8 100%)",
@@ -4063,7 +4063,7 @@ function CollectionView({
           onClick={() => setDetailId(null)}
         >
           <div
-            className="collection-detail-scroll h-[calc(94dvh_-_var(--shell-bottom,0px))] w-full max-w-[1420px] overflow-y-auto px-2 py-2"
+            className="collection-detail-scroll h-[calc(calc(var(--app-h,_100dvh)_*_0.94)_-_var(--shell-bottom,0px))] w-full max-w-[1420px] overflow-y-auto px-2 py-2"
             onClick={(e) => {
               if (e.target === e.currentTarget) setDetailId(null);
               else e.stopPropagation();
@@ -4925,7 +4925,7 @@ function DeckView({
               tall detail text, unreachable without scrolling
               inside the dialog). */}
           <div
-            className="detail-pop flex max-h-[calc(94dvh_-_var(--shell-bottom,0px))] w-full max-w-[1420px] flex-col"
+            className="detail-pop flex max-h-[calc(calc(var(--app-h,_100dvh)_*_0.94)_-_var(--shell-bottom,0px))] w-full max-w-[1420px] flex-col"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="min-h-0 flex-1 overflow-y-auto px-1">
@@ -6039,7 +6039,7 @@ function ShopView({ cards }: { cards: Card[] }) {
                 animation: `reveal-confetti-fall ${1.6 + (i % 5) * 0.3}s ease-in ${(i % 9) * 0.12}s infinite` }} />
           ))}
           {fruitCelebrate.card && (
-            <div style={{ width: "min(92vw,520px,54dvh)", animation: "win-panel-in 0.55s cubic-bezier(0.2,1.6,0.4,1) both", filter: `drop-shadow(0 0 34px ${fruitCelebrate.color})` }}>
+            <div style={{ width: "min(92vw,520px,calc(var(--app-h, 100dvh) * 0.54))", animation: "win-panel-in 0.55s cubic-bezier(0.2,1.6,0.4,1) both", filter: `drop-shadow(0 0 34px ${fruitCelebrate.color})` }}>
               <CardView fighter={fruitCelebrate.card} />
             </div>
           )}
@@ -6403,7 +6403,7 @@ function ProfileSetup({
                     alt=""
                     className="avatar-bob w-auto max-w-[19%] object-contain"
                     style={{
-                      height: i === 2 ? "min(30vh, 230px)" : "min(24vh, 185px)",
+                      height: i === 2 ? "min(calc(var(--app-h, 100dvh) * 0.3), 230px)" : "min(calc(var(--app-h, 100dvh) * 0.24), 185px)",
                       animationDelay: `${i * 0.18}s`,
                       filter: "drop-shadow(0 10px 14px rgba(0,0,0,0.55))",
                     }}

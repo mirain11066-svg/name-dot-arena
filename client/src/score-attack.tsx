@@ -291,7 +291,7 @@ export function ScoreAttackView({
   );
   return (
     <div className={`kourin-screen deck-select-screen relative mx-auto flex w-full max-w-3xl flex-col px-4 lg:max-w-[1440px] lg:px-8 ${screen === "lobby" ? "kourin-lobby" : "kourin-select-screen"}`} data-kourin-screen={screen}
-      style={{ height: "calc(100dvh - 156px - var(--shell-bottom, 0px))", minHeight: 0, overflow: "hidden", paddingBottom: 6 }}
+      style={{ height: "calc(var(--app-h, 100dvh) - 156px - var(--shell-bottom, 0px))", minHeight: 0, overflow: "hidden", paddingBottom: 6 }}
       onContextMenu={(e) => e.preventDefault()}>
       <div className="kourin-backrow flex shrink-0 items-center justify-between pt-1">
         <button type="button" onClick={screen === "lobby" ? onClose : () => setScreen("lobby")} aria-label={screen === "lobby" ? "降臨を閉じてモード選択に戻る" : "選択を終えて降臨画面に戻る"}
@@ -309,7 +309,7 @@ export function ScoreAttackView({
         data-kourin-boss={KOURIN_BOSS_SPECIES} role="img" aria-label="今週のボス 邪神アジュロザーク。来週も同じボスが出る。属性ダークネス・ホラー、こうげき48、すばやさ38。アビリティ邪神のオーラで1ラウンドに2回行動し、ブレイブ属性がとても効きやすい。わざはアジュロラッシュ、たぎる、邪神のおたけび、邪眼">
         <span className="relative shrink-0" aria-hidden="true">
           <img src={ajurozakArt} alt="" aria-hidden="true" className="kourin-boss-art"
-            style={{ width: "clamp(118px, 30vw, 248px)", height: "clamp(92px, 17dvh, 196px)" }} />
+            style={{ width: "clamp(118px, 30vw, 248px)", height: "clamp(92px, calc(var(--app-h, 100dvh) * 0.17), 196px)" }} />
           {/* 邪気の火の粉: purple/gold embers drifting up off
               the boss so the panel feels alive (2026-12-17).
               Skipped entirely under prefers-reduced-motion. */}
@@ -354,9 +354,9 @@ export function ScoreAttackView({
 
       {bossMovesOpen && (
         <div className="nda-boss-moves-v1 fixed inset-0 z-[80] flex items-center justify-center bg-black/75 p-4" role="dialog" aria-label="邪神アジュロザークのわざ詳細" onClick={() => setBossMovesOpen(false)}>
-          <div className="relative max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-3xl px-5 py-4" style={{ background: "linear-gradient(180deg,#2e1065,#120826)", border: "2px solid #a855f7", boxShadow: "0 0 34px rgba(168,85,247,0.55)" }} onClick={(e) => e.stopPropagation()}>
+          <div className="relative max-h-[calc(var(--app-h,_100dvh)_*_0.88)] w-full max-w-md overflow-y-auto rounded-3xl px-5 py-4" style={{ background: "linear-gradient(180deg,#2e1065,#120826)", border: "2px solid #a855f7", boxShadow: "0 0 34px rgba(168,85,247,0.55)" }} onClick={(e) => e.stopPropagation()}>
             <button type="button" aria-label="詳細を閉じる" onClick={() => setBossMovesOpen(false)} className="nda-detail-redx-v1" style={{ position: "absolute", top: 8, right: 8, zIndex: 7, width: 36, height: 36, borderRadius: 999, display: "flex", alignItems: "center", justifyContent: "center", background: "linear-gradient(180deg,#ff7a6b,#e0231a 55%,#a8120c)", border: "2px solid #5c0a06", boxShadow: "0 3px 0 #5c0a06, inset 0 2px 0 rgba(255,255,255,0.55)", color: "#fff", fontSize: 18, fontWeight: 900, lineHeight: 1, cursor: "pointer" }}>✕</button>
-            <img src={ajurozakArt} alt="" aria-hidden="true" className="mx-auto max-h-[24dvh] w-auto object-contain" style={{ filter: "drop-shadow(0 10px 22px rgba(0,0,0,0.85)) drop-shadow(0 0 26px rgba(147,51,234,0.6))" }} />
+            <img src={ajurozakArt} alt="" aria-hidden="true" className="mx-auto max-h-[calc(var(--app-h,_100dvh)_*_0.24)] w-auto object-contain" style={{ filter: "drop-shadow(0 10px 22px rgba(0,0,0,0.85)) drop-shadow(0 0 26px rgba(147,51,234,0.6))" }} />
             <p className="font-dot mt-1 text-center text-[20px] font-black text-white">邪神アジュロザーク</p>
             <p className="mt-1 text-center text-[12.5px] font-bold text-[#ddd6fe]">ダークネス・ホラー／こうげき48／すばやさ38</p>
             <div className="mt-3">

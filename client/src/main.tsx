@@ -14,6 +14,50 @@ import "./kourin-ui-art";
 installArtFallback();
 applyFpsMode(); // nda-fps-setting-v1: 保存済みFPS設定を起動時に反映
 
+// nda-inapp-viewport-v1 (2026-12-21): X等のアプリ内ブラウザは
+// 上下に自前UIバーが被り、100dvh が「見えている高さ」と
+// 一致しないことがある（下部ナビがバーの下に隠れる・画面が
+// 押し込まれる）。visualViewport の実寸を --app-h に流し、
+// theme.css の高さ計算は全部これ基準にする。下端・上端の
+// 隠れ分も --nda-vv-bottom / --nda-vv-top として渡し、固定
+// ナビと上部バーを可視領域の中へ寄せる。
+{
+  const rootStyle = document.documentElement.style;
+  const inAppUa = /Twitter|FBAN|FBAV|Instagram|Line\/|MicroMessenger|Snapchat|Pinterest/i.test(navigator.userAgent);
+  let raf = 0;
+  const syncViewport = () => {
+    raf = 0;
+    const vv = window.visualViewport;
+    // ピンチズーム中は visualViewport が縮むだけなので追従しない
+    if (vv && vv.scale && Math.abs(vv.scale - 1) > 0.01) return;
+    const h = vv ? vv.height : window.innerHeight;
+    const w = vv ? vv.width : window.innerWidth;
+    if (!(h > 0) || !(w > 0)) return;
+    rootStyle.setProperty("--app-h", `${h}px`);
+    rootStyle.setProperty("--nda-vvw", `${w}px`);
+    const topGap = vv ? Math.max(0, vv.offsetTop) : 0;
+    const bottomGap = vv ? Math.max(0, window.innerHeight - vv.offsetTop - vv.height) : 0;
+    // ページスクロール由来の offsetTop は上部バー被りではない。
+    // 最上部にいる時だけ上端の隠れとして扱い、どちらも
+    // キーボード分まで持ち上げないよう上限を付ける。
+    const atTop = window.scrollY < 2;
+    rootStyle.setProperty("--nda-vv-top", `${atTop ? Math.min(topGap, 120) : 0}px`);
+    const typing = /INPUT|TEXTAREA/.test(document.activeElement?.tagName ?? "");
+    rootStyle.setProperty("--nda-vv-bottom", `${typing ? 0 : Math.min(bottomGap, 120)}px`);
+    document.documentElement.classList.toggle(
+      "nda-inapp",
+      inAppUa || topGap > 2 || bottomGap > 2 || h < window.innerHeight - 2,
+    );
+  };
+  const queueSync = () => { if (!raf) raf = requestAnimationFrame(syncViewport); };
+  syncViewport();
+  window.visualViewport?.addEventListener("resize", queueSync);
+  window.visualViewport?.addEventListener("scroll", queueSync);
+  window.addEventListener("resize", queueSync);
+  window.addEventListener("orientationchange", queueSync);
+  window.addEventListener("pageshow", queueSync);
+}
+
 // Stale-cache self-heal (2026-12-17, revised same day): GitHub
 // Pages serves index.html/version.json with max-age=600 and no
 // header control, and deploys land every few minutes while the

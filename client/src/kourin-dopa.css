@@ -29,7 +29,7 @@
 }
 .kourin-screen .kourin-boss-art {
   width: clamp(150px, 30vw, 210px) !important;
-  height: clamp(118px, 20dvh, 168px) !important;
+  height: clamp(118px, calc(var(--app-h, 100dvh) * 0.2), 168px) !important;
   transform: scale(1.55) translate(-7%, 3%);
   transform-origin: 40% 55%;
 }
@@ -116,7 +116,7 @@
   text-shadow: 0 1.5px 0 #fff8dc !important;
 }
 .kourin-screen .kourin-highscore-score {
-  font-size: clamp(52px, 8dvh, 76px) !important;
+  font-size: clamp(52px, calc(var(--app-h, 100dvh) * 0.08), 76px) !important;
   font-weight: 900 !important;
   line-height: .98 !important;
   letter-spacing: .02em !important;
@@ -169,7 +169,7 @@
   }
   .kourin-screen .kourin-boss-art {
     width: clamp(230px, 17vw, 272px) !important;
-    height: clamp(190px, 25dvh, 238px) !important;
+    height: clamp(190px, calc(var(--app-h, 100dvh) * 0.25), 238px) !important;
     min-height: 190px !important;
     max-height: 238px !important;
     transform: scale(1.42) translate(-6%, 1%);
@@ -178,7 +178,7 @@
     padding: 16px 17% 18px !important;
   }
   .kourin-screen.kourin-lobby .kourin-highscore-score {
-    font-size: clamp(60px, 8.6dvh, 86px) !important;
+    font-size: clamp(60px, calc(var(--app-h, 100dvh) * 0.086), 86px) !important;
   }
   .kourin-screen.kourin-lobby .kourin-highscore-label { font-size: 17px !important; }
   .kourin-screen .kourin-items { padding: 15px 76px !important; }
@@ -218,7 +218,7 @@
   }
   .kourin-screen .kourin-boss-art {
     width: clamp(104px, 30vw, 128px) !important;
-    height: clamp(84px, 12dvh, 104px) !important;
+    height: clamp(84px, calc(var(--app-h, 100dvh) * 0.12), 104px) !important;
     transform: scale(1.78) translate(-8%, 4%);
   }
   .kourin-screen .kourin-boss > div > p:first-child {
@@ -250,7 +250,7 @@
     padding: 12px 9% 14px !important;
   }
   .kourin-screen.kourin-lobby .kourin-team .deck-party-row {
-    max-width: min(196px, 24dvh) !important;
+    max-width: min(196px, calc(var(--app-h, 100dvh) * 0.24)) !important;
   }
   .kourin-screen .kourin-tabs { gap: 6px !important; }
   .kourin-screen .kourin-tabs button {
@@ -300,14 +300,14 @@
   .kourin-screen .kourin-boss { padding: 12px 24px 12px 12px !important; }
   .kourin-screen .kourin-boss-art {
     width: clamp(92px, 27vw, 112px) !important;
-    height: clamp(74px, 11dvh, 92px) !important;
+    height: clamp(74px, calc(var(--app-h, 100dvh) * 0.11), 92px) !important;
   }
   .kourin-screen .kourin-boss > div > p:first-child { font-size: 18px !important; }
   .kourin-screen.kourin-lobby .prebattle-panel.kourin-team {
     padding: 9px 9% 11px !important;
   }
   .kourin-screen.kourin-lobby .kourin-team .deck-party-row {
-    max-width: min(168px, 22dvh) !important;
+    max-width: min(168px, calc(var(--app-h, 100dvh) * 0.22)) !important;
   }
   .kourin-screen .kourin-tabs button { min-height: 35px !important; }
   .kourin-screen .kourin-items { padding: 7px 38px !important; }
@@ -414,7 +414,7 @@
   }
   .kourin-screen.kourin-lobby .kourin-boss-art {
     width: clamp(220px, 15vw, 260px) !important;
-    height: clamp(190px, 24dvh, 230px) !important;
+    height: clamp(190px, calc(var(--app-h, 100dvh) * 0.24), 230px) !important;
     min-height: 0 !important;
     max-height: none !important;
     transform: none !important;
@@ -431,7 +431,7 @@
     align-self: stretch !important;
   }
   .kourin-screen.kourin-lobby .kourin-team .deck-party-row {
-    max-width: min(460px, 42dvh) !important;
+    max-width: min(460px, calc(var(--app-h, 100dvh) * 0.42)) !important;
   }
   .kourin-screen.kourin-lobby .kourin-tabs {
     margin-top: 4px !important;
@@ -454,13 +454,13 @@
     align-self: end !important;
   }
   .kourin-screen.kourin-lobby .kourin-highscore-score {
-    font-size: clamp(44px, 6.4dvh, 60px) !important;
+    font-size: clamp(44px, calc(var(--app-h, 100dvh) * 0.064), 60px) !important;
   }
   .kourin-screen.kourin-lobby .kourin-start {
-    min-height: clamp(84px, 12dvh, 110px) !important;
+    min-height: clamp(84px, calc(var(--app-h, 100dvh) * 0.12), 110px) !important;
     margin-top: 0 !important;
     padding: 10px 24px !important;
-    font-size: clamp(28px, 4dvh, 38px) !important;
+    font-size: clamp(28px, calc(var(--app-h, 100dvh) * 0.04), 38px) !important;
     align-self: end !important;
   }
 }

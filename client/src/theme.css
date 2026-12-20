@@ -328,7 +328,7 @@
    the card grows much larger so it does not sit tiny in a sea
    of empty space; the height cap still guarantees no scroll. */
 .summon-reveal {
-  max-width: min(28rem, 92vw, calc((100dvh - 452px) * 5 / 7));
+  max-width: min(28rem, 92vw, calc((var(--app-h, 100dvh) - 452px) * 5 / 7));
 }
 /* Desktop: the card is sized by WIDTH, never by the window
    height. The old height-derived cap crushed the card to
@@ -398,7 +398,7 @@
 
 /* The whole summon screen is one self-contained screenful:
    header + this column + the fixed bottom nav add up to
-   exactly 100dvh, so nothing ever needs scrolling — the magic
+   exactly var(--app-h, 100dvh), so nothing ever needs scrolling — the magic
    stage flexes and the circle scales down on short screens
    instead of pushing the form off the bottom. */
 .summon-screen {
@@ -418,7 +418,7 @@
 }
 @media (min-width: 768px) {
   .summon-screen {
-    height: calc(100dvh - 56px - var(--shell-bottom, 0px));
+    height: calc(var(--app-h, 100dvh) - 56px - var(--shell-bottom, 0px));
     touch-action: auto;
   }
 }
@@ -449,7 +449,7 @@
 @media (min-width: 768px) {
   .summon-screen:has(.summon-reveal) {
     height: auto;
-    min-height: calc(100dvh - 56px - var(--shell-bottom, 0px));
+    min-height: calc(var(--app-h, 100dvh) - 56px - var(--shell-bottom, 0px));
     overflow: visible;
     padding-bottom: 104px;
   }
@@ -459,10 +459,10 @@
   min-height: 0;
 }
 .summon-stage-box {
-  height: clamp(64px, 14dvh, 150px);
+  height: clamp(64px, calc(var(--app-h, 100dvh) * 0.14), 150px);
 }
 .summon-circle-wrap {
-  margin-top: clamp(-64px, -7dvh, -28px);
+  margin-top: clamp(-64px, calc(var(--app-h, 100dvh) * -0.07), -28px);
 }
 .summon-circle-scale {
   scale: 1;
@@ -828,12 +828,12 @@
   animation: reveal-flash 0.85s ease-out both;
 }
 @keyframes reveal-confetti-fall {
-  0% { transform: translate(0, -6vh) rotate(0deg); opacity: 0; }
+  0% { transform: translate(0, calc(var(--app-h, 100dvh) * -0.06)) rotate(0deg); opacity: 0; }
   8% { opacity: 1; }
-  30% { transform: translate(var(--sway, 18px), 18vh) rotate(210deg); }
-  55% { transform: translate(calc(var(--sway, 18px) * -1), 38vh) rotate(420deg); }
+  30% { transform: translate(var(--sway, 18px), calc(var(--app-h, 100dvh) * 0.18)) rotate(210deg); }
+  55% { transform: translate(calc(var(--sway, 18px) * -1), calc(var(--app-h, 100dvh) * 0.38)) rotate(420deg); }
   82% { opacity: 1; }
-  100% { transform: translate(var(--sway, 18px), 72vh) rotate(680deg); opacity: 0; }
+  100% { transform: translate(var(--sway, 18px), calc(var(--app-h, 100dvh) * 0.72)) rotate(680deg); opacity: 0; }
 }
 /* Counter-rotating second ray layer, tighter and faster. */
 .reveal-rays-rev {
@@ -1276,18 +1276,18 @@
    transform/opacity so phones stay smooth. The whole
    timeline is ~2s, matching presentAttackZoom. */
 @keyframes attack-zoom-in {
-  0% { opacity: 0; transform: translate(-34vw, 26vh) scale(0.32) rotate(-9deg); }
-  20% { opacity: 1; transform: translate(0, -1.5vh) scale(1.07) rotate(1.6deg); }
+  0% { opacity: 0; transform: translate(-34vw, calc(var(--app-h, 100dvh) * 0.26)) scale(0.32) rotate(-9deg); }
+  20% { opacity: 1; transform: translate(0, calc(var(--app-h, 100dvh) * -0.015)) scale(1.07) rotate(1.6deg); }
   27% { transform: translate(0, 0) scale(1) rotate(0deg); }
   88% { opacity: 1; transform: translate(0, 0) scale(1.015) rotate(0deg); }
-  100% { opacity: 0; transform: translate(6vw, -9vh) scale(1.22) rotate(2.5deg); }
+  100% { opacity: 0; transform: translate(6vw, calc(var(--app-h, 100dvh) * -0.09)) scale(1.22) rotate(2.5deg); }
 }
 @keyframes attack-zoom-in-foe {
-  0% { opacity: 0; transform: translate(34vw, -26vh) scale(0.32) rotate(9deg); }
-  20% { opacity: 1; transform: translate(0, 1.5vh) scale(1.07) rotate(-1.6deg); }
+  0% { opacity: 0; transform: translate(34vw, calc(var(--app-h, 100dvh) * -0.26)) scale(0.32) rotate(9deg); }
+  20% { opacity: 1; transform: translate(0, calc(var(--app-h, 100dvh) * 0.015)) scale(1.07) rotate(-1.6deg); }
   27% { transform: translate(0, 0) scale(1) rotate(0deg); }
   88% { opacity: 1; transform: translate(0, 0) scale(1.015) rotate(0deg); }
-  100% { opacity: 0; transform: translate(-6vw, 9vh) scale(1.22) rotate(-2.5deg); }
+  100% { opacity: 0; transform: translate(-6vw, calc(var(--app-h, 100dvh) * 0.09)) scale(1.22) rotate(-2.5deg); }
 }
 .attack-zoom-card {
   animation: attack-zoom-in 2s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -1362,7 +1362,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  height: 7vh;
+  height: calc(var(--app-h, 100dvh) * 0.07);
   pointer-events: none;
   background: linear-gradient(180deg, #000 62%, rgba(216,247,106,0.55) 88%, rgba(216,247,106,0.9));
   animation: ability-letterbox-top 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -1392,9 +1392,9 @@
   animation: ability-spark-fall 1.15s ease-in both;
 }
 @keyframes ability-spark-fall {
-  0% { opacity: 0; transform: translateY(-4vh) rotate(0deg) scale(0.6); }
+  0% { opacity: 0; transform: translateY(calc(var(--app-h, 100dvh) * -0.04)) rotate(0deg) scale(0.6); }
   16% { opacity: 1; }
-  100% { opacity: 0; transform: translateY(56vh) rotate(220deg) scale(1.15); }
+  100% { opacity: 0; transform: translateY(calc(var(--app-h, 100dvh) * 0.56)) rotate(220deg) scale(1.15); }
 }
 .ability-cutin-name {
   animation: ability-name-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 0.16s both;
@@ -1793,7 +1793,7 @@
   background-size: cover;
   background-position: center 32%;
   image-rendering: pixelated;
-  padding: calc(var(--shell-top, 0px) + 9dvh) 16px calc(var(--shell-bottom, 0px) + 5dvh);
+  padding: calc(var(--shell-top, 0px) + calc(var(--app-h, 100dvh) * 0.09)) 16px calc(var(--shell-bottom, 0px) + calc(var(--app-h, 100dvh) * 0.05));
   -webkit-tap-highlight-color: transparent;
 }
 .title-screen--leaving {
@@ -1971,7 +1971,7 @@
    its row (flex-1 area + 5/7 aspect), never by a fixed dvh
    budget that assumed a tall window. Enemy row, banner,
    skill picker and ally row therefore always fit inside
-   100dvh together — no card is ever clipped at the bottom
+   var(--app-h, 100dvh) together — no card is ever clipped at the bottom
    again, however short the window is; the card just gets
    smaller. Below lg the inline width sizing is untouched. */
 @media (min-width: 1024px) {
@@ -2423,16 +2423,16 @@
    shadows, so phones stay light (2026-12-12). */
 .rising-dots { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
 .rising-dot {
-  position: absolute; bottom: -4vh; border-radius: 1px;
+  position: absolute; bottom: calc(var(--app-h, 100dvh) * -0.04); border-radius: 1px;
   animation-name: dot-rise; animation-timing-function: linear; animation-iteration-count: infinite;
   animation-duration: var(--dot-dur, 18s);
 }
 @keyframes dot-rise {
   0% { transform: translate3d(0, 0, 0); opacity: 0; }
   8% { opacity: var(--dot-o, 0.7); }
-  50% { transform: translate3d(var(--dot-sway, 24px), -55vh, 0); }
+  50% { transform: translate3d(var(--dot-sway, 24px), calc(var(--app-h, 100dvh) * -0.55), 0); }
   92% { opacity: var(--dot-o, 0.7); }
-  100% { transform: translate3d(calc(var(--dot-sway, 24px) * -0.6), -112vh, 0); opacity: 0; }
+  100% { transform: translate3d(calc(var(--dot-sway, 24px) * -0.6), calc(var(--app-h, 100dvh) * -1.12), 0); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .rising-dot { animation: none; opacity: 0.35; } }
 
@@ -2466,18 +2466,18 @@
    the skill buttons stop spanning the arena. */
 @media (min-width: 1024px) {
   .fighter-card-box {
-    width: clamp(104px, calc((100dvh - 414px) * 0.357), 230px) !important;
+    width: clamp(104px, calc((var(--app-h, 100dvh) - 414px) * 0.357), 230px) !important;
     flex: none !important;
     aspect-ratio: 5 / 7;
     max-width: 92%;
     margin-inline: auto;
   }
   .fighter-card-box--solo {
-    width: clamp(170px, calc((100dvh - 414px) * 0.52), 340px) !important;
+    width: clamp(170px, calc((var(--app-h, 100dvh) - 414px) * 0.52), 340px) !important;
   }
   .hp-wrap,
   .ability-chip-wrap {
-    width: clamp(150px, calc((100dvh - 414px) * 0.357 + 52px), 282px) !important;
+    width: clamp(150px, calc((var(--app-h, 100dvh) - 414px) * 0.357 + 52px), 282px) !important;
     max-width: 96%;
   }
   .hp-block { max-width: none; padding: 2px 8px 4px; }
@@ -2734,7 +2734,7 @@ body > div {
 .app-root--summon {
   display: flex;
   flex-direction: column;
-  height: 100dvh;
+  height: var(--app-h, 100dvh);
   overflow: hidden;
   overscroll-behavior: none;
 }
@@ -2742,7 +2742,7 @@ body > div {
   .app-root--summon {
     display: block;
     height: auto;
-    min-height: 100dvh;
+    min-height: var(--app-h, 100dvh);
     overflow: visible;
   }
 }
@@ -2830,7 +2830,7 @@ html, body {
    (2026-12-12), everything else on summon stays fixed. */
 @media (max-width: 767px) {
   .app-root--summon .summon-screen .type-chart-scroll {
-    max-height: 62dvh;
+    max-height: calc(var(--app-h, 100dvh) * 0.62);
     overflow-y: auto;
     touch-action: pan-y;
     overscroll-behavior: contain;
@@ -2844,14 +2844,14 @@ html, body {
    and both rows centre as one group. */
 @media (min-width: 1024px) {
   .fighter-card-box {
-    width: clamp(150px, calc((100dvh - 348px) * 0.40), 278px) !important;
+    width: clamp(150px, calc((var(--app-h, 100dvh) - 348px) * 0.40), 278px) !important;
   }
   .fighter-card-box--solo {
-    width: clamp(200px, calc((100dvh - 348px) * 0.56), 380px) !important;
+    width: clamp(200px, calc((var(--app-h, 100dvh) - 348px) * 0.56), 380px) !important;
   }
   .fighter-slot {
     flex: 0 0 auto !important;
-    width: calc(clamp(150px, calc((100dvh - 348px) * 0.40), 278px) + 20px);
+    width: calc(clamp(150px, calc((var(--app-h, 100dvh) - 348px) * 0.40), 278px) + 20px);
     padding-inline: 10px;
   }
   .foe-row, .ally-row {
@@ -2861,36 +2861,36 @@ html, body {
     padding-right: 0 !important;
   }
   .hp-wrap, .ability-chip-wrap {
-    width: clamp(150px, calc((100dvh - 348px) * 0.40), 278px) !important;
+    width: clamp(150px, calc((var(--app-h, 100dvh) - 348px) * 0.40), 278px) !important;
     margin-inline: auto;
   }
   .command-deck { max-width: 980px; margin-inline: auto; width: 100%; }
 }
 
 /* PC summon fits one screen (player report 2026-12-12):
-   header + this column + fixed bottom nav = 100dvh, the
+   header + this column + fixed bottom nav = var(--app-h, 100dvh), the
    circle stage flexes down on short windows so the name
    field and summon buttons never sink under the nav. */
 @media (min-width: 768px) {
   .summon-screen {
-    height: calc(100dvh - 158px - var(--shell-bottom, 0px));
-    max-height: calc(100dvh - 158px - var(--shell-bottom, 0px));
+    height: calc(var(--app-h, 100dvh) - 158px - var(--shell-bottom, 0px));
+    max-height: calc(var(--app-h, 100dvh) - 158px - var(--shell-bottom, 0px));
     padding-bottom: 6px;
     gap: 6px;
     overflow: hidden;
   }
   .summon-screen .summon-stage { flex: 1 1 auto; min-height: 0; }
-  .summon-screen .summon-stage-box { height: clamp(110px, 21dvh, 185px); }
+  .summon-screen .summon-stage-box { height: clamp(110px, calc(var(--app-h, 100dvh) * 0.21), 185px); }
   .summon-screen .summon-circle-scale { scale: 1.12; }
   .summon-screen:has(.summon-reveal) {
-    height: calc(100dvh - 158px - var(--shell-bottom, 0px));
+    height: calc(var(--app-h, 100dvh) - 158px - var(--shell-bottom, 0px));
     min-height: 0;
     overflow-y: auto;
     padding-bottom: 12px;
   }
 }
 @media (min-width: 768px) and (max-height: 760px) {
-  .summon-screen .summon-stage-box { height: clamp(84px, 16dvh, 130px); }
+  .summon-screen .summon-stage-box { height: clamp(84px, calc(var(--app-h, 100dvh) * 0.16), 130px); }
   .summon-screen .summon-circle-scale { scale: 0.92; }
 }
 
@@ -2899,16 +2899,16 @@ html, body {
    shrinks to a modest console between the rows. */
 @media (min-width: 1024px) {
   .fighter-card-box {
-    width: clamp(168px, calc((100dvh - 286px) * 0.42), 300px) !important;
+    width: clamp(168px, calc((var(--app-h, 100dvh) - 286px) * 0.42), 300px) !important;
   }
   .fighter-card-box--solo {
-    width: clamp(220px, calc((100dvh - 286px) * 0.58), 410px) !important;
+    width: clamp(220px, calc((var(--app-h, 100dvh) - 286px) * 0.58), 410px) !important;
   }
   .fighter-slot {
-    width: calc(clamp(168px, calc((100dvh - 286px) * 0.42), 300px) + 20px);
+    width: calc(clamp(168px, calc((var(--app-h, 100dvh) - 286px) * 0.42), 300px) + 20px);
   }
   .hp-wrap, .ability-chip-wrap {
-    width: clamp(168px, calc((100dvh - 286px) * 0.42), 300px) !important;
+    width: clamp(168px, calc((var(--app-h, 100dvh) - 286px) * 0.42), 300px) !important;
   }
   .foe-row { margin-top: 14px !important; }
   .command-deck {
@@ -2968,7 +2968,7 @@ html, body {
 @keyframes reveal-fountain-up {
   0% { transform: translate(0, 0) scale(0.4); opacity: 0; }
   14% { opacity: 1; }
-  100% { transform: translate(var(--fx, 0px), -62vh) scale(1.1) rotate(200deg); opacity: 0; }
+  100% { transform: translate(var(--fx, 0px), calc(var(--app-h, 100dvh) * -0.62)) scale(1.1) rotate(200deg); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .reveal-rarity-banner, .reveal-fountain { animation: none !important; }
@@ -2986,7 +2986,7 @@ html, body {
    button sticky above the bottom nav so it is always
    reachable. On PC the decks sit in two columns. ---- */
 .deck-select-screen {
-  min-height: calc(100dvh - 154px - var(--shell-bottom, 0px));
+  min-height: calc(var(--app-h, 100dvh) - 154px - var(--shell-bottom, 0px));
   padding-bottom: 14px;
   overscroll-behavior-y: auto;
 }
@@ -3002,7 +3002,7 @@ html, body {
 /* Short windows: shrink the party row so the first decks
    are visible without scrolling. */
 @media (max-height: 700px) {
-  .deck-party-row { max-width: min(430px, 62dvh) !important; }
+  .deck-party-row { max-width: min(430px, calc(var(--app-h, 100dvh) * 0.62)) !important; }
 }
 
 /* ---- PC summon, organised (player report 2026-12-13):
@@ -3016,7 +3016,7 @@ html, body {
   .summon-screen .summon-mode-tabs,
   .summon-screen .summon-name-form,
   .summon-screen .summon-code-form { max-width: 660px; }
-  .summon-screen .summon-stage-box { height: clamp(96px, 16dvh, 150px); }
+  .summon-screen .summon-stage-box { height: clamp(96px, calc(var(--app-h, 100dvh) * 0.16), 150px); }
   .summon-screen .summon-circle-wrap { margin-top: -30px; }
   .summon-screen .summon-circle-scale { scale: 1.05; }
   .summon-screen .summon-mode-tabs {
@@ -3128,13 +3128,13 @@ html, body {
   .battle-entry {
     max-width: 880px !important;
     height: auto !important;
-    min-height: calc(100dvh - 190px);
+    min-height: calc(var(--app-h, 100dvh) - 190px);
     justify-content: center;
     padding-bottom: 24px;
   }
   .battle-entry-grid {
     flex: 0 0 auto !important;
-    height: min(46dvh, 420px);
+    height: min(calc(var(--app-h, 100dvh) * 0.46), 420px);
     width: 100%;
   }
 }
@@ -3188,7 +3188,7 @@ html, body {
 /* ---- PC summon fits ONE screen, no scroll (player report
    2026-12-14, screenshot 1795x823): the fixed-height stage
    (340px) + chart row + panel added up to more than the
-   summon column's calc(100dvh - 158px), so the column
+   summon column's calc(var(--app-h, 100dvh) - 158px), so the column
    scrolled internally and, being centre-justified, the
    chart button and the top of the magic circle were cut
    off above the scroll origin. Now the PC summon tab is
@@ -3204,7 +3204,7 @@ html, body {
   .app-root--summon {
     display: flex;
     flex-direction: column;
-    height: 100dvh;
+    height: var(--app-h, 100dvh);
     min-height: 0;
     overflow: hidden;
   }
@@ -3232,8 +3232,8 @@ html, body {
     min-height: 0;
   }
   .summon-screen .summon-circle-wrap {
-    width: clamp(150px, calc((100dvh - 540px) * 1.76), 500px);
-    height: clamp(86px, calc(100dvh - 540px), 282px);
+    width: clamp(150px, calc((var(--app-h, 100dvh) - 540px) * 1.76), 500px);
+    height: clamp(86px, calc(var(--app-h, 100dvh) - 540px), 282px);
   }
   .summon-screen .summon-circle-wrap svg {
     width: 100%;
@@ -3258,8 +3258,8 @@ html, body {
   .summon-screen .summon-name-form [role="radiogroup"] button { min-height: 32px; }
   .summon-screen .summon-name-form .dot-summon-btn { min-height: 54px; }
   .summon-screen .summon-circle-wrap {
-    width: clamp(150px, calc((100dvh - 508px) * 1.76), 500px);
-    height: clamp(86px, calc(100dvh - 508px), 282px);
+    width: clamp(150px, calc((var(--app-h, 100dvh) - 508px) * 1.76), 500px);
+    height: clamp(86px, calc(var(--app-h, 100dvh) - 508px), 282px);
   }
 }
 
@@ -3278,13 +3278,13 @@ html, body {
   .summon-screen .summon-circle-wrap {
     top: 50%;
     bottom: auto;
-    width: clamp(140px, calc((100dvh - 540px) * 1.62), 470px);
+    width: clamp(140px, calc((var(--app-h, 100dvh) - 540px) * 1.62), 470px);
     transform: translateY(-50%) perspective(900px) rotateX(58deg) !important;
   }
 }
 @media (min-width: 768px) and (max-height: 760px) {
   .summon-screen .summon-circle-wrap {
-    width: clamp(140px, calc((100dvh - 508px) * 1.62), 470px);
+    width: clamp(140px, calc((var(--app-h, 100dvh) - 508px) * 1.62), 470px);
   }
 }
 
@@ -3356,7 +3356,7 @@ html, body {
     width: min(340px, 90%);
   }
   .summon-screen .summon-circle-wrap {
-    width: min(610px, 98%, calc((100dvh - 350px) * 1.62));
+    width: min(610px, 98%, calc((var(--app-h, 100dvh) - 350px) * 1.62));
   }
   .summon-screen .summon-mode-tabs {
     grid-column: 1;
@@ -3460,7 +3460,7 @@ html, body {
     width: min(360px, 92%);
   }
   .summon-screen .summon-circle-wrap {
-    width: min(640px, 100%, calc((100dvh - 330px) * 1.7));
+    width: min(640px, 100%, calc((var(--app-h, 100dvh) - 330px) * 1.7));
   }
   .summon-avatar-panel {
     align-self: center;
@@ -3577,14 +3577,14 @@ html, body {
   .summon-screen .summon-stage {
     grid-column: 2;
     grid-row: 1 / 4;
-    transform: translate(-3.2vw, 6dvh);
+    transform: translate(-3.2vw, calc(var(--app-h, 100dvh) * 0.06));
     pointer-events: none;
   }
   .summon-screen .summon-stage button {
     pointer-events: auto;
   }
   .summon-screen .summon-circle-wrap {
-    width: min(700px, 104%, calc((100dvh - 300px) * 1.72));
+    width: min(700px, 104%, calc((var(--app-h, 100dvh) - 300px) * 1.72));
   }
   .summon-screen .summon-mode-tabs {
     grid-column: 1;
@@ -3694,11 +3694,11 @@ html, body {
 /* Phone / tablet: picker at the bottom, cards a touch
    shorter so the arrow band between the rows stays open. */
 @media (max-width: 1023px) {
-  .fighter-card-box { width: min(100%, 31vw, 19dvh) !important; }
-  .fighter-card-box--solo { width: min(68vw, 24dvh) !important; }
+  .fighter-card-box { width: min(100%, 31vw, calc(var(--app-h, 100dvh) * 0.19)) !important; }
+  .fighter-card-box--solo { width: min(68vw, calc(var(--app-h, 100dvh) * 0.24)) !important; }
   .command-deck {
     width: 100%;
-    max-height: 38dvh;
+    max-height: calc(var(--app-h, 100dvh) * 0.38);
     overflow-y: auto;
     overscroll-behavior: contain;
   }
@@ -3724,7 +3724,7 @@ html, body {
     max-width: 302px !important;
     margin: 0 !important;
     padding: 12px !important;
-    max-height: calc(100dvh - 130px);
+    max-height: calc(var(--app-h, 100dvh) - 130px);
     overflow-y: auto;
     overscroll-behavior: contain;
   }
@@ -3733,16 +3733,16 @@ html, body {
   .command-deck .item-btn { width: 100%; min-height: 44px; }
   .command-deck .battle-skill-btn { min-height: 58px !important; }
   .fighter-card-box {
-    width: clamp(150px, calc((100dvh - 330px) * 0.40), 262px) !important;
+    width: clamp(150px, calc((var(--app-h, 100dvh) - 330px) * 0.40), 262px) !important;
   }
   .fighter-card-box--solo {
-    width: clamp(210px, calc((100dvh - 330px) * 0.56), 370px) !important;
+    width: clamp(210px, calc((var(--app-h, 100dvh) - 330px) * 0.56), 370px) !important;
   }
   .fighter-slot {
-    width: calc(clamp(150px, calc((100dvh - 330px) * 0.40), 262px) + 20px);
+    width: calc(clamp(150px, calc((var(--app-h, 100dvh) - 330px) * 0.40), 262px) + 20px);
   }
   .hp-wrap, .ability-chip-wrap {
-    width: clamp(150px, calc((100dvh - 330px) * 0.40), 262px) !important;
+    width: clamp(150px, calc((var(--app-h, 100dvh) - 330px) * 0.40), 262px) !important;
   }
 }
 
@@ -3760,8 +3760,8 @@ html, body {
    and reduced motion shows the card standing still for
    the beat instead of hiding it. */
 .attack-zoom-card {
-  width: min(88vw, 54vh);
-  width: min(88vw, 54dvh);
+  width: min(88vw, calc(var(--app-h, 100dvh) * 0.54));
+  width: min(88vw, calc(var(--app-h, 100dvh) * 0.54));
   filter: drop-shadow(0 24px 44px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 34px var(--zoom-glow, rgba(244, 122, 42, 0.53)));
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
@@ -3774,7 +3774,7 @@ html, body {
      for the 実行中 line. */
   .command-deck { min-height: 124px; }
   .command-deck .battle-skill-btn { min-height: 58px !important; }
-  .fighter-card-box { width: min(100%, 32.5vw, 21dvh) !important; }
+  .fighter-card-box { width: min(100%, 32.5vw, calc(var(--app-h, 100dvh) * 0.21)) !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   .attack-zoom-card, .attack-zoom-band, .attack-zoom-wrap {
@@ -3959,7 +3959,7 @@ html, body {
     justify-content: center;
   }
   .summon-screen .summon-circle-wrap {
-    width: min(600px, 97%, calc((100dvh - 290px) * 1.55));
+    width: min(600px, 97%, calc((var(--app-h, 100dvh) - 290px) * 1.55));
   }
   .summon-screen .summon-mode-tabs {
     grid-column: 1;
@@ -4003,7 +4003,7 @@ html, body {
   }
   .summon-showcase-panel {
     flex: none;
-    width: min(310px, 100%, calc((100dvh - 300px) * 5 / 7));
+    width: min(310px, 100%, calc((var(--app-h, 100dvh) - 300px) * 5 / 7));
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -4092,7 +4092,7 @@ html, body {
   }
   .summon-reveal-cardcol {
     flex: none !important;
-    width: min(480px, 50vw, calc((100dvh - 335px) * 5 / 7));
+    width: min(480px, 50vw, calc((var(--app-h, 100dvh) - 335px) * 5 / 7));
     min-width: 230px;
   }
   .summon-reveal-detail {
@@ -4134,14 +4134,14 @@ html, body {
     --battle-card-w: clamp(
       150px,
       min(
-        calc((100dvh - 205px) * 0.357),
+        calc((var(--app-h, 100dvh) - 205px) * 0.357),
         calc((100vw - var(--battle-console-w) - 190px) / 3)
       ),
       330px
     );
     --battle-card-w-solo: min(
       calc(var(--battle-card-w) * 1.38),
-      calc((100dvh - 205px) * 0.5),
+      calc((var(--app-h, 100dvh) - 205px) * 0.5),
       470px
     );
   }
@@ -4215,7 +4215,7 @@ html, body {
   }
   /* The centre magic circle grows with the field. */
   .battle-arena .arena-circle {
-    width: min(62vw, 92dvh, 920px) !important;
+    width: min(62vw, calc(var(--app-h, 100dvh) * 0.92), 920px) !important;
     left: calc(50% + var(--battle-console-w) / 2);
   }
   /* Result panel steps up with the arena. */
@@ -4232,7 +4232,7 @@ html, body {
   .battle-entry-grid {
     width: min(1180px, 100%);
     margin-inline: auto;
-    height: min(54dvh, 520px);
+    height: min(calc(var(--app-h, 100dvh) * 0.54), 520px);
     gap: 20px !important;
   }
   /* Deck select: party bigger, controls in one centred
@@ -4335,7 +4335,7 @@ html, body {
 }
 @media (min-width: 768px) {
   .summon-screen:has(.summon-reveal) {
-    height: calc(100dvh - 158px - var(--shell-bottom, 0px));
+    height: calc(var(--app-h, 100dvh) - 158px - var(--shell-bottom, 0px));
     min-height: 0;
     padding-bottom: 10px;
   }
@@ -4528,7 +4528,7 @@ html, body {
     --battle-card-w: clamp(
       150px,
       min(
-        calc((100dvh - 205px) * 0.357),
+        calc((var(--app-h, 100dvh) - 205px) * 0.357),
         calc((100vw - var(--battle-console-w) * 2 - 130px) / 3)
       ),
       330px
@@ -4981,7 +4981,7 @@ html, body {
    the CARD, not the sheet. Phones keep their layout. ---- */
 @media (min-width: 768px) {
   .summon-screen:has(.summon-reveal) {
-    height: calc(100dvh - 62px - var(--shell-bottom, 0px));
+    height: calc(var(--app-h, 100dvh) - 62px - var(--shell-bottom, 0px));
     min-height: 0;
     overflow: hidden;
     justify-content: center;
@@ -4994,7 +4994,7 @@ html, body {
   }
   .summon-reveal,
   .summon-reveal--detail {
-    --reveal-card-w: min(480px, calc((100dvh - 175px) * 0.7143), 47vw);
+    --reveal-card-w: min(480px, calc((var(--app-h, 100dvh) - 175px) * 0.7143), 47vw);
     display: grid;
     grid-template-columns: var(--reveal-card-w) clamp(320px, 27vw, 390px);
     grid-template-rows: minmax(0, 1fr) auto auto;
@@ -5007,7 +5007,7 @@ html, body {
     justify-content: center;
     max-width: 100%;
     height: min(
-      calc(100dvh - 140px - var(--shell-bottom, 0px)),
+      calc(var(--app-h, 100dvh) - 140px - var(--shell-bottom, 0px)),
       calc(var(--reveal-card-w) * 1.4 + 44px)
     );
     margin-inline: auto;
@@ -5163,7 +5163,7 @@ html, body {
 .battle-arena--victory .ally-row>*{animation:win-card-bounce .72s ease-in-out infinite}
 .battle-arena--victory .ally-row>*:nth-child(2){animation-delay:.15s}
 .battle-arena--victory .ally-row>*:nth-child(3){animation-delay:.3s}
-.battle-arena--victory .battle-result-panel{margin-top:auto;margin-bottom:1vh}
+.battle-arena--victory .battle-result-panel{margin-top:auto;margin-bottom:calc(var(--app-h, 100dvh) * 0.01)}
 
 /* Smartphone battle lightening (2026-12-16): heavy blur /
    drop-shadows / backdrop filters are the main jank on
@@ -5565,7 +5565,7 @@ nav, .bottom-nav, [class*="bottom-nav"] {
 .gacha-stage {
   position: relative;
   width: min(620px, 100%);
-  height: clamp(300px, 46dvh, 460px);
+  height: clamp(300px, calc(var(--app-h, 100dvh) * 0.46), 460px);
   margin-top: 4px;
   border-radius: 22px;
   overflow: hidden;
@@ -5803,7 +5803,7 @@ nav, .bottom-nav, [class*="bottom-nav"] {
   background: rgba(10,15,34,0.86); border: 1px solid #26336b;
 }
 @media (max-width: 767px) {
-  .gacha-stage { height: clamp(300px, 44dvh, 400px); }
+  .gacha-stage { height: clamp(300px, calc(var(--app-h, 100dvh) * 0.44), 400px); }
   .gacha-stage-sign { font-size: 13px; }
   .gacha-name-orb { font-size: 17px; }
 }
@@ -5829,7 +5829,7 @@ html, body {
 }
 /* Castle-town silhouette along the bottom, pure CSS */
 body::before {
-  content: ""; position: fixed; inset: auto 0 0 0; height: 46vh; z-index: 0; pointer-events: none; opacity: .5;
+  content: ""; position: fixed; inset: auto 0 0 0; height: calc(var(--app-h, 100dvh) * 0.46); z-index: 0; pointer-events: none; opacity: .5;
   background:
     linear-gradient(180deg, transparent 62%, rgba(214,190,140,.85) 62.2%),
     conic-gradient(from 180deg at 8% 62%, #b98d4f 0 12deg, transparent 12deg 348deg, #b98d4f 348deg),
@@ -6648,11 +6648,11 @@ button:focus-visible, input:focus-visible, [role="radio"]:focus-visible {
     align-items: center;
   }
   .summon-reveal-cardcol > * {
-    width: min(99vw, calc((100dvh - 278px - var(--shell-bottom, 0px)) * 0.72));
+    width: min(99vw, calc((var(--app-h, 100dvh) - 278px - var(--shell-bottom, 0px)) * 0.72));
     height: auto; aspect-ratio: 0.72; margin-inline: auto;
   }
   .summon-reveal:not(:has(.summon-reveal-actions)) .summon-reveal-cardcol > * {
-    width: min(99vw, calc((100dvh - 152px - var(--shell-bottom, 0px)) * 0.72));
+    width: min(99vw, calc((var(--app-h, 100dvh) - 152px - var(--shell-bottom, 0px)) * 0.72));
   }
   .summon-reveal .card-stage { padding: 4px 2px 6px 4px !important; }
   .summon-reveal-strip { margin-top: 4px !important; padding: 5px 8px !important; flex-shrink: 0; }
@@ -7064,31 +7064,31 @@ html, body {
 
 /* ホーム全体: 上部バー(約58px)〜下部ナビ(64px+shell)の間に収める */
 .rivals-home {
-  height: calc(100dvh - 134px - var(--shell-bottom, 0px)) !important;
+  height: calc(var(--app-h, 100dvh) - 134px - var(--shell-bottom, 0px)) !important;
   min-height: 0; padding-top: 2px; padding-bottom: 6px; box-sizing: border-box;
 }
 .rivals-home .rivals-friend-btn { min-height: 38px; padding: 4px 18px; font-size: 15px; }
 .rivals-home-grid {
   flex: 1 1 auto; min-height: 0; align-items: stretch;
-  gap: clamp(10px, 2dvh, 18px); padding-bottom: 2px;
+  gap: clamp(10px, calc(var(--app-h, 100dvh) * 0.02), 18px); padding-bottom: 2px;
 }
 .rivals-home-left, .rivals-home-right {
-  justify-content: center; gap: clamp(8px, 1.6dvh, 14px); min-height: 0;
+  justify-content: center; gap: clamp(8px, calc(var(--app-h, 100dvh) * 0.016), 14px); min-height: 0;
 }
 /* 左右ボタン: 高さ・間隔・整列を揃える */
 .rivals-oval {
-  height: clamp(56px, 10.5dvh, 74px); min-height: 0; flex: none;
+  height: clamp(56px, calc(var(--app-h, 100dvh) * 0.105), 74px); min-height: 0; flex: none;
   padding: 6px 42px 6px 10px; gap: 12px;
 }
 .rivals-oval-icon {
-  width: clamp(42px, 7.6dvh, 56px); height: clamp(42px, 7.6dvh, 56px);
-  font-size: clamp(19px, 3.4dvh, 25px); margin-left: 0;
+  width: clamp(42px, calc(var(--app-h, 100dvh) * 0.076), 56px); height: clamp(42px, calc(var(--app-h, 100dvh) * 0.076), 56px);
+  font-size: clamp(19px, calc(var(--app-h, 100dvh) * 0.034), 25px); margin-left: 0;
 }
-.rivals-oval-label { font-size: clamp(18px, 3.4dvh, 26px); }
+.rivals-oval-label { font-size: clamp(18px, calc(var(--app-h, 100dvh) * 0.034), 26px); }
 .rivals-oval-sub { font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* 左バナー: 黒地 → 羊皮紙の看板（深紅インク＋金縁） */
 .rivals-banner {
-  flex: none; padding: clamp(7px, 1.4dvh, 11px) 16px;
+  flex: none; padding: clamp(7px, calc(var(--app-h, 100dvh) * 0.014), 11px) 16px;
   background:
     radial-gradient(rgba(138,106,36,.10) 1px, transparent 1.4px) 0 0 / 11px 11px,
     linear-gradient(180deg, #fffaf0, #f7ead0 58%, #ecd9a8);
@@ -7097,7 +7097,7 @@ html, body {
 }
 .rivals-banner::before { border-color: rgba(168,123,20,.5); }
 .rivals-banner-kicker { color: #a83226; }
-.rivals-banner-main { color: #7c1d10; text-shadow: 0 1px 0 #fff; font-size: clamp(16px, 3dvh, 22px); white-space: nowrap; }
+.rivals-banner-main { color: #7c1d10; text-shadow: 0 1px 0 #fff; font-size: clamp(16px, calc(var(--app-h, 100dvh) * 0.03), 22px); white-space: nowrap; }
 .rivals-banner-dots { color: #b98d2f; }
 /* ID: 羊皮紙プレートで確実に読める濃さに */
 .rivals-home-id {
@@ -7107,25 +7107,25 @@ html, body {
 /* 中央アーチ: 画面高に連動して縮み、扉を大きく余白を詰める */
 .rivals-arch {
   align-self: center;
-  width: min(470px, 100%, calc((100dvh - 270px) * 1.02));
-  padding: clamp(20px, 3.6dvh, 32px) 20px clamp(12px, 2dvh, 18px);
+  width: min(470px, 100%, calc((var(--app-h, 100dvh) - 270px) * 1.02));
+  padding: clamp(20px, calc(var(--app-h, 100dvh) * 0.036), 32px) 20px clamp(12px, calc(var(--app-h, 100dvh) * 0.02), 18px);
 }
-.rivals-arch-crest { width: clamp(44px, 7dvh, 56px); height: clamp(44px, 7dvh, 56px); top: -20px; font-size: clamp(24px, 4dvh, 30px); }
+.rivals-arch-crest { width: clamp(44px, calc(var(--app-h, 100dvh) * 0.07), 56px); height: clamp(44px, calc(var(--app-h, 100dvh) * 0.07), 56px); top: -20px; font-size: clamp(24px, calc(var(--app-h, 100dvh) * 0.04), 30px); }
 .rivals-arch-door { width: 56%; aspect-ratio: 4 / 4.55; padding: 10px; }
-.rivals-shield { padding: clamp(8px, 1.6dvh, 14px) 18px clamp(14px, 2.6dvh, 22px); }
+.rivals-shield { padding: clamp(8px, calc(var(--app-h, 100dvh) * 0.016), 14px) 18px clamp(14px, calc(var(--app-h, 100dvh) * 0.026), 22px); }
 .rivals-shield-wings { font-size: 12px; }
 .rivals-shield-rank { font-size: 13px; }
-.rivals-shield-num { font-size: clamp(36px, 6.6dvh, 56px); }
+.rivals-shield-num { font-size: clamp(36px, calc(var(--app-h, 100dvh) * 0.066), 56px); }
 .rivals-shield-tier { font-size: 14px; }
-.rivals-arch-stars { margin-top: clamp(4px, 1dvh, 8px); font-size: 15px; }
-.rivals-ribbon { margin-top: 5px; padding: 5px 40px; font-size: clamp(19px, 3.6dvh, 29px); white-space: nowrap; }
-.rivals-arch-label { margin-top: clamp(5px, 1.2dvh, 10px); font-size: clamp(22px, 4.2dvh, 33px); line-height: 1.15; }
+.rivals-arch-stars { margin-top: clamp(4px, calc(var(--app-h, 100dvh) * 0.01), 8px); font-size: 15px; }
+.rivals-ribbon { margin-top: 5px; padding: 5px 40px; font-size: clamp(19px, calc(var(--app-h, 100dvh) * 0.036), 29px); white-space: nowrap; }
+.rivals-arch-label { margin-top: clamp(5px, calc(var(--app-h, 100dvh) * 0.012), 10px); font-size: clamp(22px, calc(var(--app-h, 100dvh) * 0.042), 33px); line-height: 1.15; }
 .rivals-arch-sub { font-size: 12px; white-space: nowrap; }
 /* スマホ: 左右モードを2列にして全て一画面に */
 @media (max-width: 899px) {
-  .rivals-home { height: calc(100dvh - 128px - var(--shell-bottom, 0px)) !important; }
+  .rivals-home { height: calc(var(--app-h, 100dvh) - 128px - var(--shell-bottom, 0px)) !important; }
   .rivals-home-grid { overflow: visible; gap: 8px; }
-  .rivals-arch { width: min(320px, 92vw, calc((100dvh - 520px) * 1.05)); padding: 18px 14px 8px; }
+  .rivals-arch { width: min(320px, 92vw, calc((var(--app-h, 100dvh) - 520px) * 1.05)); padding: 18px 14px 8px; }
   .rivals-arch-sub { display: none; }
   .rivals-arch-stars { font-size: 13px; }
   .rivals-arch-door { width: 54%; }
@@ -7218,25 +7218,25 @@ html, body {
     linear-gradient(180deg, #7ed957 0%, #4fbf3a 46%, #35a02c 78%, #2b8a24 100%);
 }
 .score-result::after {
-  content: ""; position: absolute; inset: auto 0 0 0; height: 16dvh;
+  content: ""; position: absolute; inset: auto 0 0 0; height: calc(var(--app-h, 100dvh) * 0.16);
   background: linear-gradient(180deg, transparent, rgba(20,90,16,.38));
   pointer-events: none;
 }
 .score-result-inner {
   position: relative; z-index: 1; width: min(620px, 100%);
-  max-height: calc(100dvh - 20px);
+  max-height: calc(var(--app-h, 100dvh) - 20px);
   display: flex; flex-direction: column; align-items: center;
   text-align: center;
 }
 .score-result-kicker {
   align-self: flex-start; margin: 0;
-  font-size: clamp(15px, 2.6dvh, 21px); font-weight: 900; letter-spacing: .14em;
+  font-size: clamp(15px, calc(var(--app-h, 100dvh) * 0.026), 21px); font-weight: 900; letter-spacing: .14em;
   color: #14532d;
   text-shadow: 0 1.5px 0 rgba(255,255,255,.75);
 }
 .score-result-title {
   margin: 0; line-height: 1.08;
-  font-size: clamp(38px, 8.5dvh, 68px); font-weight: 900; letter-spacing: .02em;
+  font-size: clamp(38px, calc(var(--app-h, 100dvh) * 0.085), 68px); font-weight: 900; letter-spacing: .02em;
   color: #ffd91f;
   -webkit-text-stroke: 2px #7a4a00;
   text-shadow:
@@ -7250,25 +7250,25 @@ html, body {
   to { transform: scale(1) rotate(-1.5deg); opacity: 1; }
 }
 .score-result-score {
-  margin-top: clamp(4px, 1.4dvh, 14px); width: 100%;
+  margin-top: clamp(4px, calc(var(--app-h, 100dvh) * 0.014), 14px); width: 100%;
   display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
-  padding: clamp(4px, 1dvh, 10px) 16px;
+  padding: clamp(4px, calc(var(--app-h, 100dvh) * 0.01), 10px) 16px;
   background: linear-gradient(90deg, rgba(255,250,240,.94), rgba(247,234,208,.88));
   border: 2.5px solid #a87b14; border-radius: 16px;
   box-shadow: 0 4px 0 #6e4f08, 0 14px 30px rgba(20,80,10,.35), inset 0 1.5px 0 #fff;
 }
 .score-result-score-label {
-  font-size: clamp(19px, 3.6dvh, 28px); font-weight: 900; color: #6e4f08;
+  font-size: clamp(19px, calc(var(--app-h, 100dvh) * 0.036), 28px); font-weight: 900; color: #6e4f08;
   letter-spacing: .1em; white-space: nowrap;
 }
 .score-result-score-num {
-  font-size: clamp(38px, 8dvh, 66px); font-weight: 900; line-height: 1;
+  font-size: clamp(38px, calc(var(--app-h, 100dvh) * 0.08), 66px); font-weight: 900; line-height: 1;
   color: #e8860c; font-variant-numeric: tabular-nums;
   text-shadow: 0 2.5px 0 #7a4a00, 0 0 22px rgba(255,217,31,.75);
 }
 .score-result-bonus {
   width: 100%; padding: 2px 20px 0;
-  font-size: clamp(13.5px, 2.5dvh, 18px); font-weight: 800; color: #14532d;
+  font-size: clamp(13.5px, calc(var(--app-h, 100dvh) * 0.025), 18px); font-weight: 800; color: #14532d;
 }
 .score-result-bonus p {
   margin: 2px 0; display: flex; justify-content: flex-end; gap: 14px;
@@ -7276,13 +7276,13 @@ html, body {
 }
 .score-result-bonus b { color: #7a4a00; font-variant-numeric: tabular-nums; }
 .score-result-rows {
-  margin-top: clamp(6px, 1.6dvh, 16px); width: 100%;
-  display: flex; flex-direction: column; gap: clamp(4px, .9dvh, 8px);
+  margin-top: clamp(6px, calc(var(--app-h, 100dvh) * 0.016), 16px); width: 100%;
+  display: flex; flex-direction: column; gap: clamp(4px, .calc(var(--app-h, 100dvh) * 0.09), 8px);
 }
 .score-result-rows p {
   margin: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: clamp(4px, 1dvh, 9px) 16px;
-  font-size: clamp(15px, 2.9dvh, 21px); font-weight: 900; color: #4a3200;
+  padding: clamp(4px, calc(var(--app-h, 100dvh) * 0.01), 9px) 16px;
+  font-size: clamp(15px, calc(var(--app-h, 100dvh) * 0.029), 21px); font-weight: 900; color: #4a3200;
   background: linear-gradient(90deg, rgba(255,250,240,.92), rgba(243,229,189,.85));
   border: 2px solid #b98d2f; border-radius: 13px;
   box-shadow: 0 3px 0 rgba(110,79,8,.85), inset 0 1px 0 #fff;
@@ -7306,12 +7306,12 @@ html, body {
   background: rgba(255,250,240,.92); border-radius: 10px; padding: 4px 12px;
 }
 .score-result-party {
-  margin-top: clamp(6px, 1.8dvh, 18px);
+  margin-top: clamp(6px, calc(var(--app-h, 100dvh) * 0.018), 18px);
   display: flex; align-items: flex-end; justify-content: center;
   gap: clamp(10px, 3vw, 26px);
 }
 .score-result-card {
-  width: clamp(62px, 15dvh, 104px);
+  width: clamp(62px, calc(var(--app-h, 100dvh) * 0.15), 104px);
   filter: drop-shadow(0 10px 14px rgba(20,80,10,.45));
   animation: score-result-bounce .62s cubic-bezier(.34,1.6,.5,1) infinite alternate;
 }
@@ -7320,12 +7320,12 @@ html, body {
   to { transform: translateY(-13px) rotate(1.2deg); }
 }
 .score-result-buttons {
-  margin-top: clamp(8px, 2dvh, 20px); width: min(420px, 100%);
+  margin-top: clamp(8px, calc(var(--app-h, 100dvh) * 0.02), 20px); width: min(420px, 100%);
   display: flex; flex-direction: column; gap: 8px;
 }
 .score-result-next {
-  min-height: clamp(52px, 8dvh, 68px); width: 100%;
-  font-size: clamp(21px, 3.8dvh, 28px); font-weight: 900; letter-spacing: .22em;
+  min-height: clamp(52px, calc(var(--app-h, 100dvh) * 0.08), 68px); width: 100%;
+  font-size: clamp(21px, calc(var(--app-h, 100dvh) * 0.038), 28px); font-weight: 900; letter-spacing: .22em;
   color: #4a3200; cursor: pointer;
   background: linear-gradient(180deg, #fff3a0, #ffd91f 55%, #f4b92f);
   border: 3px solid #a87b14; border-radius: 999px;
@@ -7345,7 +7345,7 @@ html, body {
   outline: 3px solid #fff3c4; outline-offset: 2px;
 }
 @media (max-height: 680px) {
-  .score-result-card { width: clamp(50px, 12dvh, 76px); }
+  .score-result-card { width: clamp(50px, calc(var(--app-h, 100dvh) * 0.12), 76px); }
   .score-result-sub { min-height: 38px; font-size: 13.5px; }
   .score-result-bonus { font-size: 12.5px; }
 }
@@ -7470,7 +7470,7 @@ html, body {
   align-self: center;
   padding: 3px 26px 5px;
   border-radius: 999px;
-  font-size: clamp(19px, 3.4dvh, 26px);
+  font-size: clamp(19px, calc(var(--app-h, 100dvh) * 0.034), 26px);
   font-weight: 900;
   letter-spacing: .06em;
   color: #4a3200;
@@ -7490,15 +7490,15 @@ html, body {
 }
 .kourin-boss-art {
   flex: none;
-  width: clamp(76px, 13dvh, 118px);
-  height: clamp(58px, 10dvh, 88px);
+  width: clamp(76px, calc(var(--app-h, 100dvh) * 0.13), 118px);
+  height: clamp(58px, calc(var(--app-h, 100dvh) * 0.1), 88px);
   object-fit: contain;
   object-position: center bottom;
   filter: drop-shadow(0 6px 10px rgba(0,0,0,.65)) drop-shadow(0 0 14px rgba(168,85,247,.55));
   pointer-events: none;
 }
 .kourin-team .deck-party-row {
-  max-width: min(330px, 42dvh) !important;
+  max-width: min(330px, calc(var(--app-h, 100dvh) * 0.42)) !important;
 }
 .kourin-empty-slot {
   aspect-ratio: 5 / 7;
@@ -7529,7 +7529,7 @@ html, body {
 @media (max-height: 720px) {
   .kourin-title { font-size: 18px; padding: 2px 20px 4px; }
   .kourin-boss-art { width: 68px; height: 52px; }
-  .kourin-team .deck-party-row { max-width: min(280px, 38dvh) !important; }
+  .kourin-team .deck-party-row { max-width: min(280px, calc(var(--app-h, 100dvh) * 0.38)) !important; }
   .kourin-screen .kourin-start { min-height: 48px !important; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -7543,8 +7543,8 @@ html, body {
    使い切り、スマホは各部を圧縮して一画面。ランキングも一覧
    行を締めて自分バー・開始ボタンまで見切れなしにする。 */
 .kourin-screen {
-  height: calc(100dvh - 132px - var(--shell-bottom, 0px)) !important;
-  max-height: calc(100dvh - 132px - var(--shell-bottom, 0px)) !important;
+  height: calc(var(--app-h, 100dvh) - 132px - var(--shell-bottom, 0px)) !important;
+  max-height: calc(var(--app-h, 100dvh) - 132px - var(--shell-bottom, 0px)) !important;
 }
 .kourin-scroll { min-height: 0 !important; }
 .rank-board .rank-row { padding-top: 7px; padding-bottom: 7px; }
@@ -7571,7 +7571,7 @@ html, body {
   .kourin-boss { grid-area: boss; max-width: none !important; margin-top: 8px !important; align-self: stretch; }
   .kourin-boss-art { width: 186px; height: 100%; min-height: 158px; max-height: 196px; }
   .kourin-team { grid-area: team; max-width: none !important; margin-top: 12px !important; align-self: center; }
-  .kourin-team .deck-party-row { max-width: min(438px, 50dvh) !important; }
+  .kourin-team .deck-party-row { max-width: min(438px, calc(var(--app-h, 100dvh) * 0.5)) !important; }
   .kourin-deckmsg { grid-area: msg; max-width: none !important; align-self: center; text-align: left !important; }
   .kourin-tabs { grid-area: tabs; max-width: none !important; margin-top: 8px !important; align-self: end; }
   .kourin-items-wrap { grid-area: items; max-width: none !important; }
@@ -7587,11 +7587,11 @@ html, body {
   .kourin-screen:has(.rank-board) .kourin-start { max-width: 880px !important; justify-self: center; width: 100%; }
 }
 @media (max-width: 1023px) {
-  .kourin-screen { height: calc(100dvh - 128px - var(--shell-bottom, 0px)) !important; max-height: calc(100dvh - 128px - var(--shell-bottom, 0px)) !important; }
+  .kourin-screen { height: calc(var(--app-h, 100dvh) - 128px - var(--shell-bottom, 0px)) !important; max-height: calc(var(--app-h, 100dvh) - 128px - var(--shell-bottom, 0px)) !important; }
   .kourin-title { font-size: 17px; padding: 2px 18px 3px; }
   .kourin-boss { padding-top: 6px; padding-bottom: 6px; }
   .kourin-boss-art { width: 66px; height: 52px; }
-  .kourin-team .deck-party-row { max-width: min(288px, 34dvh) !important; }
+  .kourin-team .deck-party-row { max-width: min(288px, calc(var(--app-h, 100dvh) * 0.34)) !important; }
   .kourin-tabs button { min-height: 40px !important; }
   .kourin-items { padding-top: 6px; padding-bottom: 6px; }
   .kourin-screen .kourin-start { min-height: 48px !important; }
@@ -7656,9 +7656,9 @@ html, body {
   background: linear-gradient(180deg, transparent, rgba(43,138,36,.94) 34%);
 }
 @media (max-height: 760px) {
-  .score-result-title { font-size: clamp(32px, 7dvh, 52px); }
-  .score-result-score-num { font-size: clamp(32px, 6.5dvh, 52px); }
-  .score-result-card { width: clamp(48px, 11dvh, 76px); }
+  .score-result-title { font-size: clamp(32px, calc(var(--app-h, 100dvh) * 0.07), 52px); }
+  .score-result-score-num { font-size: clamp(32px, calc(var(--app-h, 100dvh) * 0.065), 52px); }
+  .score-result-card { width: clamp(48px, calc(var(--app-h, 100dvh) * 0.11), 76px); }
   .score-result-next { min-height: 50px; }
 }
 .collection-detail-overlay {
@@ -7667,8 +7667,8 @@ html, body {
   padding-bottom: calc(78px + var(--shell-bottom, 0px) + env(safe-area-inset-bottom, 0px)) !important;
 }
 .collection-detail-scroll {
-  height: calc(100dvh - 104px - var(--shell-bottom, 0px) - env(safe-area-inset-bottom, 0px)) !important;
-  max-height: calc(100dvh - 104px - var(--shell-bottom, 0px) - env(safe-area-inset-bottom, 0px)) !important;
+  height: calc(var(--app-h, 100dvh) - 104px - var(--shell-bottom, 0px) - env(safe-area-inset-bottom, 0px)) !important;
+  max-height: calc(var(--app-h, 100dvh) - 104px - var(--shell-bottom, 0px) - env(safe-area-inset-bottom, 0px)) !important;
   padding-bottom: 88px !important;
   overscroll-behavior: contain;
 }
@@ -7694,7 +7694,7 @@ html, body {
   top: calc(var(--shell-top, 0px) + 54px);
   right: 8px;
   width: min(44vw, 172px);
-  max-height: calc(100dvh - var(--shell-top, 0px) - var(--shell-bottom, 0px) - 128px);
+  max-height: calc(var(--app-h, 100dvh) - var(--shell-top, 0px) - var(--shell-bottom, 0px) - 128px);
   overflow: hidden;
   pointer-events: none;
   display: flex;
@@ -8005,7 +8005,7 @@ html, body {
   box-shadow: inset 0 1px 0 rgba(255,255,255,.8);
 }
 .platinum-ticket-canvas {
-  display: block; width: 100%; height: clamp(64px, 11dvh, 96px);
+  display: block; width: 100%; height: clamp(64px, calc(var(--app-h, 100dvh) * 0.11), 96px);
   border-radius: 10px; cursor: crosshair; touch-action: none;
   background:
     repeating-linear-gradient(0deg, transparent 0 30px, rgba(28,24,48,.14) 30px 31.5px),
@@ -8095,7 +8095,7 @@ html, body {
 @media (max-width: 767px) {
   .gacha-2tier { width: min(300px, 76vw); }
   .gacha-qr-switch { right: -8px; }
-  .platinum-ticket-canvas { height: clamp(58px, 10dvh, 84px); }
+  .platinum-ticket-canvas { height: clamp(58px, calc(var(--app-h, 100dvh) * 0.1), 84px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .gacha-2tier, .gacha-tier-card, .gacha-tier-orb, .platinum-ticket,
@@ -8215,7 +8215,7 @@ html, body {
 }
 .gacha-dial-big {
   position: relative; flex: none;
-  width: min(82vw, 52dvh, 460px); aspect-ratio: 1; border-radius: 50%;
+  width: min(82vw, calc(var(--app-h, 100dvh) * 0.52), 460px); aspect-ratio: 1; border-radius: 50%;
   cursor: grab; touch-action: none;
   filter: drop-shadow(0 26px 34px rgba(60,36,0,.55));
 }
@@ -8387,7 +8387,7 @@ html, body {
   .summon-reveal, .summon-reveal--detail { max-width: min(1280px, 100%); }
   .summon-reveal-row { gap: 30px; }
   .summon-reveal-cardcol {
-    width: min(580px, 46vw, calc((100dvh - 245px) * 5 / 7));
+    width: min(580px, 46vw, calc((var(--app-h, 100dvh) - 245px) * 5 / 7));
   }
   .summon-reveal-detail { width: clamp(370px, 30vw, 470px); }
 }
@@ -8530,7 +8530,7 @@ html, body {
 .detail-layout { justify-content: center; }
 @media (min-width: 640px) {
   .detail-cardcol {
-    width: min(620px, 46vw, calc((100dvh - 225px) * 5 / 7)) !important;
+    width: min(620px, 46vw, calc((var(--app-h, 100dvh) - 225px) * 5 / 7)) !important;
     max-width: none !important;
   }
   .detail-layout > :last-child { max-width: 540px; }
@@ -8542,7 +8542,7 @@ html, body {
 /* reveal card grows again now actions are one row */
 @media (min-width: 768px) {
   .summon-reveal, .summon-reveal--detail { max-width: min(1420px, 100%); }
-  .summon-reveal-cardcol { width: min(640px, 48vw, calc((100dvh - 232px) * 5 / 7)); }
+  .summon-reveal-cardcol { width: min(640px, 48vw, calc((var(--app-h, 100dvh) - 232px) * 5 / 7)); }
   .summon-reveal-detail { width: clamp(390px, 33vw, 540px); }
 }
 
@@ -8884,7 +8884,7 @@ button { touch-action: manipulation; }
     grid-column: 1 / -1 !important; justify-self: center !important;
     width: min(72%, 320px) !important;
   }
-  .rivals-arch { width: min(300px, 88vw, calc((100dvh - 540px) * 1.05)) !important; }
+  .rivals-arch { width: min(300px, 88vw, calc((var(--app-h, 100dvh) - 540px) * 1.05)) !important; }
   .rivals-shield { max-width: 100% !important; box-sizing: border-box !important; }
   .rivals-shield-rank, .rivals-shield-tier { white-space: nowrap !important; }
   .rivals-nav button span {
@@ -8967,7 +8967,7 @@ button { touch-action: manipulation; }
 .rivals-arch {
   container-type: inline-size;
   align-self: center; justify-self: center;
-  width: min(360px, 100%, calc((100dvh - 210px) * 0.68)) !important;
+  width: min(360px, 100%, calc((var(--app-h, 100dvh) - 210px) * 0.68)) !important;
   aspect-ratio: 422 / 620 !important;
   padding: 0 !important; margin: 0 auto;
   border: none !important; border-radius: 0 !important;
@@ -9026,7 +9026,7 @@ button { touch-action: manipulation; }
 }
 @media (max-width: 899px) {
   .rivals-arch {
-    width: min(240px, 64vw, calc((100dvh - 390px) * 0.68)) !important;
+    width: min(240px, 64vw, calc((var(--app-h, 100dvh) - 390px) * 0.68)) !important;
   }
   .rivals-oval { padding: 4px 28px 4px 24px !important; }
   .rivals-arch-sub { display: none !important; }
@@ -9085,18 +9085,18 @@ button { touch-action: manipulation; }
    スマホは高さ予約278pxを232pxまで詰めてカードへ回す。 */
 @media (min-width: 768px) {
   .summon-screen:has(.summon-reveal) {
-    height: calc(100dvh - 54px - var(--shell-bottom, 0px));
+    height: calc(var(--app-h, 100dvh) - 54px - var(--shell-bottom, 0px));
     padding-top: 2px;
     padding-bottom: calc(62px + var(--shell-bottom, 0px));
   }
   .summon-reveal, .summon-reveal--detail {
-    --reveal-card-w: min(760px, calc((100dvh - 128px - var(--shell-bottom, 0px)) * 5 / 7), 54vw);
+    --reveal-card-w: min(760px, calc((var(--app-h, 100dvh) - 128px - var(--shell-bottom, 0px)) * 5 / 7), 54vw);
     grid-template-columns: var(--reveal-card-w) clamp(360px, 31vw, 520px);
     column-gap: 26px;
     row-gap: 6px;
     max-width: min(1520px, 99vw);
     height: min(
-      calc(100dvh - 118px - var(--shell-bottom, 0px)),
+      calc(var(--app-h, 100dvh) - 118px - var(--shell-bottom, 0px)),
       calc(var(--reveal-card-w) * 1.4 + 26px)
     );
   }
@@ -9117,7 +9117,7 @@ button { touch-action: manipulation; }
 }
 @media (min-width: 640px) and (max-width: 767px) {
   .summon-reveal-cardcol > * {
-    width: min(96vw, calc((100dvh - 236px - var(--shell-bottom, 0px)) * 0.72));
+    width: min(96vw, calc((var(--app-h, 100dvh) - 236px - var(--shell-bottom, 0px)) * 0.72));
     height: auto;
     aspect-ratio: 0.72;
     margin-inline: auto;
@@ -9126,10 +9126,10 @@ button { touch-action: manipulation; }
 @media (max-width: 639px) {
   .summon-reveal { max-width: 99vw; width: 99vw; }
   .summon-reveal-cardcol > * {
-    width: min(99vw, calc((100dvh - 232px - var(--shell-bottom, 0px)) * 0.72));
+    width: min(99vw, calc((var(--app-h, 100dvh) - 232px - var(--shell-bottom, 0px)) * 0.72));
   }
   .summon-reveal:not(:has(.summon-reveal-actions)) .summon-reveal-cardcol > * {
-    width: min(99vw, calc((100dvh - 118px - var(--shell-bottom, 0px)) * 0.72));
+    width: min(99vw, calc((var(--app-h, 100dvh) - 118px - var(--shell-bottom, 0px)) * 0.72));
   }
   .summon-reveal-strip { margin-top: 3px !important; padding: 4px 8px !important; }
   .summon-reveal-strip p { line-height: 1.25 !important; }
@@ -9203,11 +9203,11 @@ button { touch-action: manipulation; }
 .title-sub, .title-tap { position: relative; z-index: 1; }
 @media (min-width: 900px) {
   .title-screen {
-    background-size: auto 100dvh;
+    background-size: auto var(--app-h, 100dvh);
     background-position: center;
     background-repeat: no-repeat;
     background-color: #0a0f2e;
-    padding: calc(var(--shell-top, 0px) + 4.5dvh) 24px calc(var(--shell-bottom, 0px) + 4dvh);
+    padding: calc(var(--shell-top, 0px) + calc(var(--app-h, 100dvh) * 0.045)) 24px calc(var(--shell-bottom, 0px) + calc(var(--app-h, 100dvh) * 0.04));
   }
   .title-screen::before {
     content: ""; position: absolute; inset: -4%;
@@ -9221,10 +9221,10 @@ button { touch-action: manipulation; }
       linear-gradient(90deg, rgba(6,8,28,.55) 0%, rgba(6,8,28,0) 26%, rgba(6,8,28,0) 74%, rgba(6,8,28,.55) 100%),
       linear-gradient(180deg, rgba(6,8,28,.28) 0%, rgba(6,8,28,0) 30%, rgba(6,8,28,0) 62%, rgba(6,8,28,.5) 100%);
   }
-  .title-logo-art { width: min(880px, 76vw, 102dvh); }
+  .title-logo-art { width: min(880px, 76vw, calc(var(--app-h, 100dvh) * 1.02)); }
   .title-sub { margin-top: 10px; font-size: clamp(16px, 1.5vw, 21px); }
   .title-start-art {
-    width: min(400px, 34vw, 54dvh);
+    width: min(400px, 34vw, calc(var(--app-h, 100dvh) * 0.54));
     margin-top: auto;
     transition: transform .16s ease, filter .16s ease;
   }
@@ -9386,7 +9386,7 @@ button { touch-action: manipulation; }
 }
 .gacha-dial-closeup-kind, .gacha-dial-closeup-name { display: none !important; }
 .gacha-dial-big {
-  width: min(88vw, 460px, max(230px, calc(100dvh - 350px))) !important;
+  width: min(88vw, 460px, max(230px, calc(var(--app-h, 100dvh) - 350px))) !important;
   flex: none !important;
 }
 .gacha-dial-mawase {
@@ -9496,7 +9496,7 @@ button { touch-action: manipulation; }
   filter: drop-shadow(0 0 34px rgba(244,201,47,0.85)) drop-shadow(0 18px 30px rgba(0,0,0,0.6));
 }
 @keyframes premium-card-bounce {
-  0% { transform: translateY(46vh) scale(0.55) rotate(-7deg); opacity: 0; }
+  0% { transform: translateY(calc(var(--app-h, 100dvh) * 0.46)) scale(0.55) rotate(-7deg); opacity: 0; }
   55% { transform: translateY(-16px) scale(1.07) rotate(2deg); opacity: 1; }
   75% { transform: translateY(7px) scale(0.98) rotate(-1deg); }
   100% { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
@@ -9567,7 +9567,7 @@ button { touch-action: manipulation; }
    広がったら明転してバトル画面へ。末尾固定。 */
 .nda-vs-intro{position:fixed;inset:0;z-index:120;overflow:hidden;background:#0b1026;cursor:pointer}
 .nda-vs-side{position:absolute;top:0;bottom:0;width:56%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vmin}
-.nda-vs-side img{height:min(62dvh,520px);max-width:92%;object-fit:contain;filter:drop-shadow(0 18px 24px rgba(0,0,0,.55))}
+.nda-vs-side img{height:min(calc(var(--app-h, 100dvh) * 0.62),520px);max-width:92%;object-fit:contain;filter:drop-shadow(0 18px 24px rgba(0,0,0,.55))}
 .nda-vs-side span{font-family:inherit;font-weight:900;font-size:clamp(24px,6vmin,54px);color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.65),0 0 22px rgba(255,255,255,.35);max-width:92%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nda-vs-side--me{left:0;background:linear-gradient(105deg,#0d47c9 0%,#1e88e5 62%,rgba(30,136,229,0) 100%);clip-path:polygon(0 0,100% 0,86% 100%,0 100%);animation:nda-vs-me .55s cubic-bezier(.16,1.4,.3,1) both}
 .nda-vs-side--foe{right:0;background:linear-gradient(255deg,#b71c1c 0%,#f4511e 62%,rgba(244,81,30,0) 100%);clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);animation:nda-vs-foe .55s cubic-bezier(.16,1.4,.3,1) both}
@@ -9729,8 +9729,8 @@ html, body { overscroll-behavior-y: none; }
    高さを実寸に合わせ、各部を圧縮し、出撃ボタンは常に見える位置へ。 */
 @media (max-width: 1023px) {
   .kourin-screen {
-    height: calc(100dvh - 154px - var(--shell-bottom, 0px)) !important;
-    max-height: calc(100dvh - 154px - var(--shell-bottom, 0px)) !important;
+    height: calc(var(--app-h, 100dvh) - 154px - var(--shell-bottom, 0px)) !important;
+    max-height: calc(var(--app-h, 100dvh) - 154px - var(--shell-bottom, 0px)) !important;
   }
   .kourin-backrow { padding-top: 2px !important; }
   .kourin-back { min-height: 34px !important; }
@@ -9738,10 +9738,10 @@ html, body { overscroll-behavior-y: none; }
   .kourin-boss { margin-top: 6px !important; padding-top: 5px !important; padding-bottom: 5px !important; }
   .kourin-boss-art {
     width: clamp(84px, 24vw, 112px) !important;
-    height: clamp(62px, 11dvh, 84px) !important;
+    height: clamp(62px, calc(var(--app-h, 100dvh) * 0.11), 84px) !important;
   }
   .kourin-team { margin-top: 6px !important; }
-  .kourin-team .deck-party-row { max-width: min(246px, 29dvh) !important; }
+  .kourin-team .deck-party-row { max-width: min(246px, calc(var(--app-h, 100dvh) * 0.29)) !important; }
   .kourin-tabs { margin-top: 6px !important; }
   .kourin-tabs button { min-height: 38px !important; }
   .kourin-items-wrap { margin-top: 6px !important; }
@@ -9775,7 +9775,7 @@ html, body { overscroll-behavior-y: none; }
   }
   .collection-detail-scroll .detail-cardcol {
     flex: none !important;
-    width: min(560px, 44vw, calc((100dvh - 318px) * 5 / 7)) !important;
+    width: min(560px, 44vw, calc((var(--app-h, 100dvh) - 318px) * 5 / 7)) !important;
     max-width: none !important;
   }
   .collection-detail-scroll .detail-cardcol .card-stage {
@@ -9787,7 +9787,7 @@ html, body { overscroll-behavior-y: none; }
     min-width: 0 !important;
   }
   .collection-detail-scroll .detail-panel--dqw {
-    max-height: calc(100dvh - 318px) !important;
+    max-height: calc(var(--app-h, 100dvh) - 318px) !important;
     overflow-y: auto !important;
   }
 }
@@ -9993,7 +9993,7 @@ h1, h2, h3 {
   opacity: 1 !important;
   visibility: visible !important;
   background-color: #7ec8f7 !important;
-  min-height: 100dvh !important;
+  min-height: var(--app-h, 100dvh) !important;
 }
 .title-screen--leaving { opacity: 1 !important; }
 .title-logo-art { max-width: 94vw !important; }
@@ -10037,7 +10037,7 @@ h1, h2, h3 {
 .nda-guide-sub-btn:active{transform:translateY(2px);box-shadow:0 2px 0 #8a6a1c}
 .nda-guide-skip-btn{display:block;width:100%;margin-top:8px;font-size:14px;font-weight:700;color:#6b4d12;background:transparent;border:none;padding:6px;text-decoration:underline;text-underline-offset:3px}
 .nda-guide-welcome{position:fixed;inset:0;z-index:96;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(20,12,2,.55)}
-.nda-guide-welcome-card{width:min(520px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;background:radial-gradient(rgba(138,106,36,.10) 1px,transparent 1.4px) 0 0/11px 11px,linear-gradient(180deg,#fffdf2,#f7ead0 58%,#ecd9a8);border:3.5px solid #b98d2f;border-radius:22px;box-shadow:0 0 0 2px #fffaf0,0 0 0 5px rgba(168,123,20,.55),0 8px 0 rgba(110,79,8,.85),0 24px 48px rgba(40,24,2,.55);padding:18px 18px 14px;color:#3a2c08}
+.nda-guide-welcome-card{width:min(520px,100%);max-height:calc(var(--app-h, 100dvh) - 32px);overflow-y:auto;background:radial-gradient(rgba(138,106,36,.10) 1px,transparent 1.4px) 0 0/11px 11px,linear-gradient(180deg,#fffdf2,#f7ead0 58%,#ecd9a8);border:3.5px solid #b98d2f;border-radius:22px;box-shadow:0 0 0 2px #fffaf0,0 0 0 5px rgba(168,123,20,.55),0 8px 0 rgba(110,79,8,.85),0 24px 48px rgba(40,24,2,.55);padding:18px 18px 14px;color:#3a2c08}
 .nda-guide-kicker{font-size:13px;font-weight:700;color:#a83226;letter-spacing:.2em}
 .nda-guide-welcome-title{font-size:clamp(24px,6vw,32px);font-weight:700;color:#5a3d05;text-shadow:0 2px 0 #fff;margin-top:2px}
 @media (prefers-reduced-motion: reduce){
@@ -10111,12 +10111,12 @@ h1, h2, h3 {
     justify-self: stretch;
     width: 100% !important;
     max-width: none !important;
-    min-height: clamp(108px, 19dvh, 156px) !important;
+    min-height: clamp(108px, calc(var(--app-h, 100dvh) * 0.19), 156px) !important;
     margin-top: 14px !important;
     padding: 10px 24px;
     border-radius: 30px !important;
     border: 4px solid #ffe9a8 !important;
-    font-size: clamp(30px, 4.6dvh, 42px) !important;
+    font-size: clamp(30px, calc(var(--app-h, 100dvh) * 0.046), 42px) !important;
     font-weight: 900;
     letter-spacing: .08em;
     line-height: 1.15;
@@ -10274,7 +10274,7 @@ h1, h2, h3 {
   .deck-sortie-panel .deck-sortie-row { max-width: 430px !important; }
 }
 @media (max-height: 700px) and (min-width: 720px) {
-  .deck-sortie-panel .deck-sortie-row { max-width: min(430px, 62dvh) !important; }
+  .deck-sortie-panel .deck-sortie-row { max-width: min(430px, calc(var(--app-h, 100dvh) * 0.62)) !important; }
 }
 
 
@@ -10368,7 +10368,7 @@ input[type="range"]::-moz-range-thumb {
   }
   .collection-detail-scroll .detail-cardcol {
     flex: none !important;
-    width: min(440px, 36vw, calc((100dvh - 348px) * 5 / 7)) !important;
+    width: min(440px, 36vw, calc((var(--app-h, 100dvh) - 348px) * 5 / 7)) !important;
     min-width: 260px !important;
     max-width: none !important;
   }
@@ -10381,7 +10381,7 @@ input[type="range"]::-moz-range-thumb {
     min-width: 0 !important;
   }
   .collection-detail-scroll .detail-panel--dqw {
-    max-height: max(340px, calc(100dvh - 348px)) !important;
+    max-height: max(340px, calc(var(--app-h, 100dvh) - 348px)) !important;
     overflow-y: auto !important;
     padding: 10px 20px 20px !important;
     scrollbar-width: thin;
@@ -10562,7 +10562,7 @@ select:-webkit-autofill {
   text-shadow: 0 1.5px 0 #fff3c4;
 }
 .kourin-highscore-score {
-  font-size: clamp(34px, 6dvh, 52px);
+  font-size: clamp(34px, calc(var(--app-h, 100dvh) * 0.06), 52px);
   font-weight: 900;
   letter-spacing: .03em;
   color: #fff;
@@ -10601,13 +10601,13 @@ select:-webkit-autofill {
     padding: 14px 26px 16px;
     border-radius: 26px;
   }
-  .kourin-screen.kourin-lobby .kourin-highscore-score { font-size: clamp(46px, 7.5dvh, 68px); }
+  .kourin-screen.kourin-lobby .kourin-highscore-score { font-size: clamp(46px, calc(var(--app-h, 100dvh) * 0.075), 68px); }
   .kourin-screen.kourin-lobby .kourin-highscore-label { font-size: 17px; }
   .kourin-screen.kourin-lobby .kourin-highscore-rank { font-size: 24px; padding: 7px 18px; }
 }
 @media (max-width: 1023px) {
   .kourin-highscore { margin-top: 6px !important; padding: 5px 14px 7px; gap: 8px; border-radius: 16px; }
-  .kourin-highscore-score { font-size: clamp(28px, 5dvh, 40px); }
+  .kourin-highscore-score { font-size: clamp(28px, calc(var(--app-h, 100dvh) * 0.05), 40px); }
   .kourin-highscore-label { font-size: 12px; }
   .kourin-highscore-rank { font-size: 16px; padding: 3px 11px; }
   .kourin-highscore-trophy svg { width: 30px; height: 30px; }
@@ -10629,12 +10629,12 @@ select:-webkit-autofill {
    締めて高さ予算をボスへ回す。末尾固定。 */
 .kourin-boss-art {
   width: clamp(190px, 34vw, 272px) !important;
-  height: clamp(148px, 24dvh, 224px) !important;
+  height: clamp(148px, calc(var(--app-h, 100dvh) * 0.24), 224px) !important;
 }
 @media (min-width: 1024px) {
   .kourin-boss-art {
     width: clamp(248px, 19vw, 292px) !important;
-    height: clamp(196px, 27dvh, 248px) !important;
+    height: clamp(196px, calc(var(--app-h, 100dvh) * 0.27), 248px) !important;
     min-height: 196px !important;
     max-height: 248px !important;
   }
@@ -10642,9 +10642,9 @@ select:-webkit-autofill {
 @media (max-width: 1023px) {
   .kourin-boss-art {
     width: clamp(138px, 40vw, 176px) !important;
-    height: clamp(104px, 16dvh, 132px) !important;
+    height: clamp(104px, calc(var(--app-h, 100dvh) * 0.16), 132px) !important;
   }
-  .kourin-team .deck-party-row { max-width: min(228px, 26dvh) !important; }
+  .kourin-team .deck-party-row { max-width: min(228px, calc(var(--app-h, 100dvh) * 0.26)) !important; }
 }
 
 /* nda-polish-selection-gold-v1: 文字選択・入力カーソル・標準部品も明るい羊皮紙＋金に統一（紺の暗さ禁止） */
@@ -11697,7 +11697,7 @@ html {
    縦方向だけ・画面の4割までに制限する。末尾固定。 */
 :where(textarea) {
   resize: vertical;
-  max-height: 40dvh;
+  max-height: calc(var(--app-h, 100dvh) * 0.4);
 }
 /* nda-polish-reduced-transparency-v1 (2026-12-18): OSで
    「透明度を下げる」設定の人向けに、すりガラスぼかし
@@ -12801,7 +12801,7 @@ select[aria-label="ページを選ぶ"] {
 
 /* PCコレクション/カード詳細: カードをもっともっと大きく。
    旧440px上限・高さ予算348px圧迫をやめ、見出し44px+
-   カード(100dvh-216px)+下部操作で一画面。詳細は右560px。 */
+   カード(var(--app-h, 100dvh)-216px)+下部操作で一画面。詳細は右560px。 */
 @media (min-width: 1024px) {
   .collection-detail-scroll {
     max-width: min(1560px, 98vw) !important;
@@ -12813,7 +12813,7 @@ select[aria-label="ページを選ぶ"] {
   }
   .collection-detail-scroll .detail-layout { gap: 22px !important; }
   .collection-detail-scroll .detail-cardcol {
-    width: min(640px, 46vw, calc((100dvh - 216px) * 5 / 7)) !important;
+    width: min(640px, 46vw, calc((var(--app-h, 100dvh) - 216px) * 5 / 7)) !important;
     min-width: 300px !important;
   }
   .collection-detail-scroll .detail-layout:has(> div:nth-child(2)) > div:last-child {
@@ -12821,7 +12821,7 @@ select[aria-label="ページを選ぶ"] {
     max-width: 560px !important;
   }
   .collection-detail-scroll .detail-panel--dqw {
-    max-height: calc(100dvh - 216px) !important;
+    max-height: calc(var(--app-h, 100dvh) - 216px) !important;
   }
   .collection-detail-scroll > div:nth-of-type(3),
   .collection-detail-scroll > div:last-of-type {
@@ -13100,7 +13100,7 @@ html[data-nda-fps="30"] .gacha-2tier--tap-shake {
   padding-top: calc(72px + env(safe-area-inset-top, 0px)) !important;
 }
 .gacha-dial-big {
-  width: min(84vw, 440px, max(220px, calc(100dvh - 400px))) !important;
+  width: min(84vw, 440px, max(220px, calc(var(--app-h, 100dvh) - 400px))) !important;
   margin-top: 26px !important;
 }
 .gacha-dial-big .gacha-dial-orbit { inset: -4% !important; }
@@ -13120,7 +13120,7 @@ html[data-nda-fps="30"] .gacha-2tier--tap-shake {
   .nda-cp-num { font-size: 14px !important; }
   .summon-screen--gacha-only:has(.nda-feed) .gacha-stage,
   .summon-screen--gacha-only:has(.gacha-dial-closeup) .gacha-stage {
-    height: min(56dvh, 500px) !important;
+    height: min(calc(var(--app-h, 100dvh) * 0.56), 500px) !important;
     flex: none !important;
   }
   .nda-ticket-spacer { display: none !important; }
@@ -13131,7 +13131,7 @@ html[data-nda-fps="30"] .gacha-2tier--tap-shake {
   padding-bottom: calc(150px + var(--shell-bottom, 0px)) !important;
 }
 .gacha-dial-big {
-  width: min(88vw, 460px, max(230px, calc(100dvh - 360px))) !important;
+  width: min(88vw, 460px, max(230px, calc(var(--app-h, 100dvh) - 360px))) !important;
   margin-top: 10px !important;
 }
 
@@ -13156,7 +13156,7 @@ html[data-nda-fps="30"] .gacha-2tier--tap-shake {
 
 /* nda-pop-text-collection-ticket-v1 (2026-12-19): 文字ポップ統一、
    コレクションページぷにっと、チケット投入で機体を動かさない。
-   真因: stageFreezeHを測っても使わず、56dvh固定+スペーサー削除で
+   真因: stageFreezeHを測っても使わず、calc(var(--app-h, 100dvh) * 0.56)固定+スペーサー削除で
    舞台が縮み機体が上へ小さくなっていた。投入前の実高さを固定し、
    チケット分の高さも残す。末尾固定。 */
 body, button, input, select, textarea {
@@ -13218,7 +13218,7 @@ button { text-shadow: 0 1px 0 rgba(255,255,255,.35); }
   padding-bottom: calc(168px + var(--shell-bottom, 0px)) !important;
 }
 .gacha-dial-big {
-  width: min(82vw, 46dvh, 440px) !important;
+  width: min(82vw, calc(var(--app-h, 100dvh) * 0.46), 440px) !important;
   margin-top: 18px !important;
 }
 .gacha-dial-big .gacha-dial-orbit { inset: -5% !important; }
@@ -13247,7 +13247,7 @@ button { text-shadow: 0 1px 0 rgba(255,255,255,.35); }
   padding-bottom: calc(120px + var(--shell-bottom, 0px)) !important;
 }
 .gacha-dial-big {
-  width: min(84vw, 48dvh, 440px) !important;
+  width: min(84vw, calc(var(--app-h, 100dvh) * 0.48), 440px) !important;
   margin-top: 8px !important;
 }
 
@@ -13841,8 +13841,8 @@ html[data-nda-fps="30"] .battle-arena .fighter-card-box[style*="hit-shake"] {
 
 /* ---- Battle row distance (player report 2026-12-20:
    敵と味方の距離が近すぎる) ----
-   Phone card width was budgeted at 21dvh, so each 5:7 row
-   took ~29dvh and the flexible middle band between the
+   Phone card width was budgeted at calc(var(--app-h, 100dvh) * 0.21), so each 5:7 row
+   took ~calc(var(--app-h, 100dvh) * 0.29) and the flexible middle band between the
    foe and ally rows collapsed to nothing — the rows
    touched. Re-budget the phone/tablet card width from
    height so both rows plus the command deck leave a real
@@ -13850,17 +13850,17 @@ html[data-nda-fps="30"] .battle-arena .fighter-card-box[style*="hit-shake"] {
    so it can never fully collapse. PC keeps its budget. */
 @media (max-width: 1023px) {
   .battle-arena .fighter-card-box {
-    width: min(100%, 31vw, 16.8dvh) !important;
+    width: min(100%, 31vw, calc(var(--app-h, 100dvh) * 0.168)) !important;
   }
   .battle-arena .fighter-card-box--solo {
-    width: min(62vw, 20dvh) !important;
+    width: min(62vw, calc(var(--app-h, 100dvh) * 0.2)) !important;
   }
   .battle-arena .battle-mid {
     flex: 1 1 auto;
-    min-height: 6.5dvh;
+    min-height: calc(var(--app-h, 100dvh) * 0.065);
   }
   .battle-arena .ally-row { margin-top: 2px; }
-  .battle-arena .command-deck { max-height: 34dvh; }
+  .battle-arena .command-deck { max-height: calc(var(--app-h, 100dvh) * 0.34); }
 }
 
 /* nda-victory-yokai-v1 (2026-12-20): 勝利画面一新。
@@ -13966,11 +13966,11 @@ html[data-nda-fps="30"] .battle-arena .fighter-card-box[style*="hit-shake"] {
 }
 .nda-item-bag-msg { margin-top:2px; font-size:12px; font-weight:700; color:#f28a8a; text-align:center; }
 .battle-arena .foe-row { margin-top:2px !important; transform:translateY(-8px); }
-.battle-arena .battle-mid { min-height:12dvh; }
+.battle-arena .battle-mid { min-height:calc(var(--app-h, 100dvh) * 0.12); }
 .battle-arena .ally-row { margin-top:6px; }
 @media (max-width:1023px) {
   .battle-arena .foe-row { transform:translateY(-12px); }
-  .battle-arena .battle-mid { min-height:14dvh; }
+  .battle-arena .battle-mid { min-height:calc(var(--app-h, 100dvh) * 0.14); }
 }
 .nda-field-win-dance { transform:translateY(10px); z-index:5; }
 .nda-field-win-dance .fighter-slot { animation:nda-victory-dance .8s ease-in-out infinite; }
@@ -14086,7 +14086,7 @@ html[data-nda-fps="30"] .battle-arena .fighter-card-box[style*="hit-shake"] {
     padding-top: calc(10px + env(safe-area-inset-top, 0px)) !important;
     padding-bottom: calc(150px + var(--shell-bottom, 0px)) !important;
   }
-  .gacha-dial-big { transform: translateY(-5dvh); }
+  .gacha-dial-big { transform: translateY(calc(var(--app-h, 100dvh) * -0.05)); }
 }
 
 /* nda-guide-bubble-pop-v1 (2026-12-20): チュートリアル吹き出しを
@@ -14158,7 +14158,7 @@ html[data-nda-fps="30"] .battle-arena .fighter-card-box[style*="hit-shake"] {
   .nda-statup-effect i { animation-duration:1.25s !important; }
 }
 /* nda-defeat-position-v1 (2026-12-20): 敗北カードは上へ。 */
-.nda-field-lose-slump { transform:translateY(-7dvh); z-index:5; }
+.nda-field-lose-slump { transform:translateY(calc(var(--app-h, 100dvh) * -0.07)); z-index:5; }
 
 /* nda-shop-reset-bottom-v1 (2026-12-20): マッサラサラダは一番下。 */
 .shop-screen { display:flex; flex-direction:column; }
@@ -14234,7 +14234,7 @@ html[data-nda-fps="30"] .battle-arena .fighter-card-box[style*="hit-shake"] {
 }
 .battle-rank-screen {
   overflow:hidden !important; overflow-x:hidden !important; overflow-y:hidden !important;
-  max-width:100vw !important; height:100dvh !important; max-height:100dvh !important;
+  max-width:100vw !important; height:var(--app-h, 100dvh) !important; max-height:var(--app-h, 100dvh) !important;
   overscroll-behavior:none !important; touch-action:pan-y !important;
 }
 
@@ -14414,7 +14414,7 @@ body:has(.nda-field-lose-slump) .battle-field-badges {
 @media (max-width:767px){.kourin-screen{padding-top:calc(var(--shell-top,0px) + 122px) !important}}
 .collection-detail-scroll .detail-cardcol{transform:none !important;animation:none !important;transition:none !important}
 .collection-detail-overlay{padding-top:calc(var(--shell-top,0px) + 118px) !important}
-.collection-detail-scroll{height:calc(94dvh - var(--shell-bottom,0px) - 118px) !important;overscroll-behavior:contain !important;scroll-padding-top:8px}
+.collection-detail-scroll{height:calc(calc(var(--app-h, 100dvh) * 0.94) - var(--shell-bottom,0px) - 118px) !important;overscroll-behavior:contain !important;scroll-padding-top:8px}
 .collection-detail-scroll .excite-btn{animation:none !important;border:3px solid rgba(0,0,0,.28) !important}
 .collection-detail-scroll .excite-btn::after{display:none !important;content:none !important}
 .collection-detail-scroll .excite-spark{display:none !important}
@@ -14446,7 +14446,7 @@ body:has(.nda-field-lose-slump) .battle-field-badges {
 /* nda-chest-drop-corner-v1 (2026-12-20): 宝箱は上からドスッと
    落ちて右下の角にゴトッと着地。 */
 .nda-victory-chest-wrap{position:absolute !important;right:14px;bottom:calc(var(--shell-bottom,0px) + 56px);z-index:30;animation:nda-chest-drop .72s cubic-bezier(.25,1.35,.4,1) both}
-@keyframes nda-chest-drop{0%{transform:translateY(-72dvh) scale(.92)}62%{transform:translateY(10px) scale(1.04,.94)}78%{transform:translateY(-8px) scale(1)}100%{transform:translateY(0) scale(1)}}
+@keyframes nda-chest-drop{0%{transform:translateY(calc(var(--app-h, 100dvh) * -0.72)) scale(.92)}62%{transform:translateY(10px) scale(1.04,.94)}78%{transform:translateY(-8px) scale(1)}100%{transform:translateY(0) scale(1)}}
 @media (prefers-reduced-motion:reduce){.nda-victory-chest-wrap{animation:none}}
 
 /* nda-rank-season-band-v2 (2026-12-20): シーズン01は紺の帯の真ん中。 */
@@ -14501,7 +14501,7 @@ body:has(.nda-field-lose-slump) .battle-field-badges {
   animation:nda-chest-drop-v2 .85s cubic-bezier(.3,1.15,.4,1) .3s both !important;
 }
 @keyframes nda-chest-drop-v2{
-  0%{transform:translateY(-108dvh) scale(.94);opacity:1}
+  0%{transform:translateY(calc(var(--app-h, 100dvh) * -1.08)) scale(.94);opacity:1}
   58%{transform:translateY(0) scale(1.06,.88)}
   72%{transform:translateY(-14px) scale(.98,1.04)}
   86%{transform:translateY(0) scale(1.03,.95)}
@@ -14655,14 +14655,14 @@ html[data-nda-fps="30"] .battle-arena .nda-victory-chest{animation-duration:.45s
 .score-result-inner{margin:auto !important;width:min(620px,100%) !important;max-width:100% !important;box-sizing:border-box !important;min-width:0 !important}
 .score-result-score{box-sizing:border-box !important;max-width:100% !important;min-width:0 !important;gap:8px !important;padding-left:12px !important;padding-right:12px !important}
 .score-result-score-label{flex:0 1 auto !important;min-width:0 !important;font-size:clamp(16px,4.6vw,28px) !important}
-.score-result-score-num{flex:1 1 auto !important;min-width:0 !important;text-align:right !important;white-space:nowrap !important;font-size:clamp(24px,min(8dvh,10.5vw),66px) !important}
+.score-result-score-num{flex:1 1 auto !important;min-width:0 !important;text-align:right !important;white-space:nowrap !important;font-size:clamp(24px,min(calc(var(--app-h, 100dvh) * 0.08),10.5vw),66px) !important}
 .score-result-bonus,.score-result-rows{box-sizing:border-box !important;max-width:100% !important;min-width:0 !important}
 .score-result-rows p{box-sizing:border-box !important;min-width:0 !important}
 .score-result-rows p>span:first-child{min-width:0 !important}
 .score-result-bonus b,.score-result-rows b{white-space:nowrap !important}
 @media (max-width:767px){
   .score-result{padding-left:10px !important;padding-right:10px !important}
-  .score-result-score-num{font-size:clamp(22px,min(7dvh,10vw),52px) !important}
+  .score-result-score-num{font-size:clamp(22px,min(calc(var(--app-h, 100dvh) * 0.07),10vw),52px) !important}
 }
 
 /* nda-chest-behind-dopa-v1 (2026-12-20): 宝箱の後ろはドパ演出。
@@ -14795,7 +14795,7 @@ html[data-nda-fps="30"] .battle-arena .nda-victory-chest{animation-duration:.45s
 /* 紙吹雪: 入手表示の間ずっと降る（transformのみで軽く） */
 .nda-chest-reward-reveal::before,.nda-chest-reward-reveal::after,
 .nda-chest-card-reveal::before,.nda-chest-card-reveal::after{
-  content:"";position:absolute;left:50%;top:-62dvh;width:110vw;height:150dvh;pointer-events:none;z-index:1;
+  content:"";position:absolute;left:50%;top:calc(var(--app-h, 100dvh) * -0.62);width:110vw;height:calc(var(--app-h, 100dvh) * 1.5);pointer-events:none;z-index:1;
   transform:translateX(-50%);
   background-image:
     radial-gradient(circle,#ffd94a 0 5px,transparent 6px),
@@ -14811,7 +14811,7 @@ html[data-nda-fps="30"] .battle-arena .nda-victory-chest{animation-duration:.45s
   background-position:70px 20px,10px 120px,35px 85px,90px 10px,15px 140px;
   animation-duration:4.3s !important;animation-delay:-1.6s !important;opacity:.85;
 }
-@keyframes nda-chest-confetti-fall{from{transform:translate(-50%,-18dvh)}to{transform:translate(-50%,42dvh)}}
+@keyframes nda-chest-confetti-fall{from{transform:translate(-50%,calc(var(--app-h, 100dvh) * -0.18))}to{transform:translate(-50%,calc(var(--app-h, 100dvh) * 0.42))}}
 .nda-chest-card-reveal-text{font-size:clamp(24px,7vw,38px) !important;padding:.3em .5em;margin:-.3em -.5em .1em;-webkit-text-stroke:2px #b45309;paint-order:stroke fill;animation:nda-chest-reward-bounce .7s ease-in-out infinite alternate !important;animation-duration:.7s !important}
 @media (prefers-reduced-motion:reduce){
   .nda-chest-reward-reveal{animation:nda-chest-card-pop .85s cubic-bezier(.2,1.55,.4,1) both !important;animation-duration:.85s !important}
@@ -14877,7 +14877,7 @@ html[data-nda-fps="30"] .battle-arena .nda-victory-chest{animation-duration:.45s
 .nda-guide-kicker, .nda-guide-welcome-title { display: none !important; }
 .nda-guide-welcome {
   align-items: flex-start !important;
-  padding-top: calc(env(safe-area-inset-top, 0px) + 13dvh) !important;
+  padding-top: calc(env(safe-area-inset-top, 0px) + calc(var(--app-h, 100dvh) * 0.13)) !important;
 }
 .nda-guide-bubble {
   background: linear-gradient(180deg, rgba(255,250,224,.88), rgba(255,220,138,.82)) !important;
@@ -14928,7 +14928,7 @@ html[data-nda-fps="30"] .battle-arena .nda-victory-chest{animation-duration:.45s
 }
 .title-hero-card-art {
   display: block;
-  height: min(40dvh, 420px); aspect-ratio: 5 / 7; max-width: 72vw;
+  height: min(calc(var(--app-h, 100dvh) * 0.4), 420px); aspect-ratio: 5 / 7; max-width: 72vw;
   object-fit: cover; border-radius: 12px; user-select: none;
   -webkit-user-drag: none; image-rendering: pixelated;
 }
@@ -14941,3 +14941,33 @@ html[data-nda-fps="30"] .battle-arena .nda-victory-chest{animation-duration:.45s
 
 /* nda-tutorial-churia-v1: 案内役チュリア全身が小さくならないよう少し大きく */
 .nda-guide-char { width: 62px !important; height: 76px !important; object-fit: contain !important; }
+
+/* nda-inapp-viewport-v1 (2026-12-21): X等のアプリ内ブラウザ
+   対策。高さは main.tsx が visualViewport 実寸を --app-h に
+   流し、dvh/vh 由来の計算は全部 --app-h 基準に置換済み。
+   ここでは固定UIを可視領域の中へ寄せる分だけ足す。 */
+:root {
+  --app-h: 100dvh;
+  --nda-vv-top: 0px;
+  --nda-vv-bottom: 0px;
+}
+/* 下部ナビはアプリ側の下バーに隠れない高さへ */
+.rivals-nav { bottom: var(--nda-vv-bottom, 0px) !important; }
+/* 上部バーはアプリ側の上バー分だけ下げる（通常ブラウザでは0） */
+.topbar { padding-top: calc(var(--shell-top, 0px) + var(--nda-vv-top, 0px)) !important; }
+/* 一画面固定の根っこは可視高さちょうどに */
+.app-root--summon { height: var(--app-h, 100dvh); }
+@media (min-width: 768px) {
+  .app-root--summon { height: auto; min-height: var(--app-h, 100dvh); }
+}
+html.nda-inapp, html.nda-inapp body {
+  /* アプリ内ブラウザの引っ張り更新・横スワイプ戻りで
+     ゲーム画面ごと動かないようにする */
+  overscroll-behavior: none;
+}
+html.nda-inapp .nda-guide-panel {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + var(--nda-vv-bottom, 0px) + 76px);
+}
+html.nda-inapp .nda-guide-panel--top {
+  top: calc(env(safe-area-inset-top, 0px) + var(--nda-vv-top, 0px) + 58px);
+}
