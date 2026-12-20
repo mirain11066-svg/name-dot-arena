@@ -14781,3 +14781,56 @@ html[data-nda-fps="30"] .battle-arena .nda-victory-chest{animation-duration:.45s
   .nda-chest-dopa-bg::after{animation:nda-chest-behind-glow 1.1s ease-in-out infinite alternate !important;animation-duration:1.1s !important}
   .nda-chest-label.nda-chest-akero{animation:nda-chest-akero-dopa .55s ease-in-out infinite alternate !important;animation-duration:.55s !important}
 }
+
+/* nda-chest-akero-reward-v10 (2026-12-20): 「開けろ！」の光が
+   文字要素の四角い範囲で切れて見える問題。要素に大きな
+   余白を持たせ（負マージンで見た目位置は維持）、光が
+   四角の縁で切れないようにする。入手時ドパ: CP・称号・
+   背景・BGM等もカード入手と同じく大きくゲット表示＋
+   放射光＋紙吹雪が降り続ける。 */
+.nda-victory-chest-wrap{overflow:visible !important}
+.nda-chest-label.nda-chest-akero{
+  width:max-content !important;max-width:97vw !important;overflow:visible !important;
+  box-sizing:border-box !important;
+  padding:.55em .8em !important;margin:-.45em -.8em -.55em !important;
+  font-size:clamp(38px,11vw,68px) !important;
+  text-shadow:0 4px 0 #7f1d1d,0 7px 0 rgba(69,10,10,.5),0 0 18px rgba(255,215,106,.95) !important;
+}
+.nda-chest-akero--t2{text-shadow:0 4px 0 #831843,0 7px 0 rgba(80,7,36,.5),0 0 20px rgba(240,98,146,1) !important}
+.nda-chest-akero--t3{text-shadow:0 4px 0 #075985,0 7px 0 rgba(8,47,73,.5),0 0 22px rgba(56,189,248,1) !important}
+.nda-chest-akero--t4{text-shadow:0 4px 0 #b91c1c,0 7px 0 #be185d,0 10px 0 rgba(3,105,161,.65),0 0 24px rgba(255,217,74,1) !important}
+.nda-chest-label.nda-chest-akero.nda-chest-akero--long{
+  font-size:clamp(21px,6vw,34px) !important;letter-spacing:.03em !important;white-space:nowrap !important;
+}
+/* 入手時ドパ（全報酬共通） */
+.nda-chest-reward-reveal{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);z-index:165;pointer-events:none;display:flex;flex-direction:column;align-items:center;animation:nda-chest-card-pop .85s cubic-bezier(.2,1.55,.4,1) both !important;animation-duration:.85s !important}
+.nda-chest-reward-head{position:relative;z-index:2;font-size:clamp(26px,7.4vw,42px);font-weight:900;color:#fff7ae;-webkit-text-stroke:2px #b45309;paint-order:stroke fill;text-shadow:0 3px 0 #7a5200,0 0 22px rgba(255,217,74,1);white-space:nowrap;padding:.3em .5em;margin:-.3em -.5em -.1em;animation:nda-chest-reward-bounce .7s ease-in-out infinite alternate !important;animation-duration:.7s !important}
+.nda-chest-reward-main{position:relative;z-index:2;font-size:clamp(36px,10.5vw,66px);font-weight:900;line-height:1.12;color:#fff;-webkit-text-stroke:3px #92400e;paint-order:stroke fill;text-shadow:0 5px 0 #7a5200,0 0 26px rgba(255,217,74,1);text-align:center;max-width:94vw;padding:.35em .55em;margin:-.3em -.55em}
+@keyframes nda-chest-reward-bounce{from{transform:scale(1) rotate(-1.5deg)}to{transform:scale(1.09) rotate(1.5deg)}}
+/* 紙吹雪: 入手表示の間ずっと降る（transformのみで軽く） */
+.nda-chest-reward-reveal::before,.nda-chest-reward-reveal::after,
+.nda-chest-card-reveal::before,.nda-chest-card-reveal::after{
+  content:"";position:absolute;left:50%;top:-62dvh;width:110vw;height:150dvh;pointer-events:none;z-index:1;
+  transform:translateX(-50%);
+  background-image:
+    radial-gradient(circle,#ffd94a 0 5px,transparent 6px),
+    radial-gradient(circle,#f06292 0 4px,transparent 5px),
+    radial-gradient(circle,#7df3ff 0 5px,transparent 6px),
+    radial-gradient(circle,#ffffff 0 3px,transparent 4px),
+    radial-gradient(circle,#a3e635 0 4px,transparent 5px);
+  background-size:130px 170px,170px 210px,150px 190px,110px 150px,190px 230px;
+  background-position:0 0,45px 70px,80px 30px,25px 110px,65px 50px;
+  animation:nda-chest-confetti-fall 3.2s linear infinite !important;animation-duration:3.2s !important;
+}
+.nda-chest-reward-reveal::after,.nda-chest-card-reveal::after{
+  background-position:70px 20px,10px 120px,35px 85px,90px 10px,15px 140px;
+  animation-duration:4.3s !important;animation-delay:-1.6s !important;opacity:.85;
+}
+@keyframes nda-chest-confetti-fall{from{transform:translate(-50%,-18dvh)}to{transform:translate(-50%,42dvh)}}
+.nda-chest-card-reveal-text{font-size:clamp(24px,7vw,38px) !important;padding:.3em .5em;margin:-.3em -.5em .1em;-webkit-text-stroke:2px #b45309;paint-order:stroke fill;animation:nda-chest-reward-bounce .7s ease-in-out infinite alternate !important;animation-duration:.7s !important}
+@media (prefers-reduced-motion:reduce){
+  .nda-chest-reward-reveal{animation:nda-chest-card-pop .85s cubic-bezier(.2,1.55,.4,1) both !important;animation-duration:.85s !important}
+  .nda-chest-reward-head,.nda-chest-card-reveal-text{animation:nda-chest-reward-bounce .7s ease-in-out infinite alternate !important;animation-duration:.7s !important}
+  .nda-chest-reward-reveal::before,.nda-chest-reward-reveal::after,
+  .nda-chest-card-reveal::before,.nda-chest-card-reveal::after{animation:nda-chest-confetti-fall 3.2s linear infinite !important;animation-duration:3.2s !important}
+}
