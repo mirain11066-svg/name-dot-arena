@@ -117,9 +117,9 @@ export function InstallGuide({ onDone }: { onDone: () => void }) {
 
   // nda-browser-recommend-v1: X等のアプリ内ブラウザだと下部UIが
   // 被って操作しづらいので、ホーム画面追加の前にSafari/Chrome等の
-  // ブラウザでの操作を推奨し、短いURLをコピーできるようにする。
+  // ブラウザでの操作を推奨し、URLをコピーできるようにする。
   const copyUrl = async () => {
-    const url = "https://ndarena.pages.dev/";
+    const url = "https://mirain11066-svg.github.io/name-dot-arena/";
     try {
       await navigator.clipboard.writeText(url);
     } catch {
@@ -164,7 +164,7 @@ export function InstallGuide({ onDone }: { onDone: () => void }) {
             onClick={() => void copyUrl()}
           >
             {copied ? "コピーした！" : "URLをコピー"}
-            <small>ndarena.pages.dev</small>
+            <small>mirain11066-svg.github.io/name-dot-arena</small>
           </button>
         </div>
 

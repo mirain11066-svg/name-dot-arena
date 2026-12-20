@@ -24,7 +24,7 @@ minify = true
 
 [vars]
 # Browsers allowed to call /actions (the Pages origin).
-ALLOWED_ORIGINS = "https://ndarena.pages.dev,https://mirain11066-svg.github.io,http://localhost:8787,http://127.0.0.1:8787"
+ALLOWED_ORIGINS = "https://mirain11066-svg.github.io,http://localhost:8787,http://127.0.0.1:8787"
 # Repository whose art-0 / art-1 branches hold the bundled
 # illustration files the Worker fetches + caches in R2.
 ART_REPO = "mirain11066-svg/name-dot-arena"
