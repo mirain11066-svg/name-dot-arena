@@ -6625,7 +6625,40 @@ function ProfileSetup({
 // drawn as 「ト」 wearing two miniature cards as its dakuten
 // (the user's idea), bobbing in choppy dot steps. A tap
 // anywhere starts the game; the splash fades out as it goes.
-function TitleScreen({ leaving, onStart, heroArt }: { leaving: boolean; onStart: () => void; heroArt?: { src: string; objectPosition: string } | null }) {
+type TitleHeroCard = { src: string; objectPosition: string; rarity: string };
+function TitleScreen({ leaving, onStart, heroCards }: { leaving: boolean; onStart: () => void; heroCards?: TitleHeroCard[] }) {
+  // nda-title-hero-frame-spin-v1: 枠付き・10秒ごとにクルッと
+  // 一回転して別の所持カードへ。UI（文字・バッジ）はなし。
+  const [heroIdx, setHeroIdx] = useState(() =>
+    heroCards && heroCards.length ? Math.floor(Math.random() * heroCards.length) : 0,
+  );
+  const [heroSpinning, setHeroSpinning] = useState(false);
+  const heroCount = heroCards?.length ?? 0;
+  useEffect(() => {
+    if (heroCount < 2) return;
+    const timers: number[] = [];
+    const iv = window.setInterval(() => {
+      setHeroSpinning(true);
+      timers.push(window.setTimeout(() => {
+        setHeroIdx((cur) => {
+          let next = Math.floor(Math.random() * heroCount);
+          if (next === cur) next = (next + 1) % heroCount;
+          return next;
+        });
+      }, 400));
+      timers.push(window.setTimeout(() => setHeroSpinning(false), 820));
+    }, 10000);
+    return () => { window.clearInterval(iv); timers.forEach((t) => window.clearTimeout(t)); };
+  }, [heroCount]);
+  const heroArt = heroCards && heroCards.length ? heroCards[heroIdx % heroCards.length] : null;
+  const heroFrameBg = !heroArt ? undefined
+    : heroArt.rarity === "splr" ? "linear-gradient(115deg,#9a5cf0,#7cc7ff,#f4f6fb,#ffd7ec,#b18cff,#7cc7ff,#f4f6fb,#ffd7ec)"
+    : heroArt.rarity === "legend" ? "linear-gradient(115deg,#8f0020,#e60033,#ff5c7a,#b3001b,#8f0020,#e60033,#ff8fa3)"
+    : heroArt.rarity === "sp" ? "linear-gradient(115deg,#f4b92f,#f06292,#9a5cf0,#38bdf8,#3ecf5a,#f4b92f,#f06292)"
+    : heroArt.rarity === "ultra" || heroArt.rarity === "super" ? "linear-gradient(115deg,#5b21b6,#9a5cf0,#c9a6ff,#7c3aed,#5b21b6,#9a5cf0,#c9a6ff)"
+    : heroArt.rarity === "sr" ? "linear-gradient(115deg,#8a5a00,#f4c92f,#fff3b0,#d97706,#8a5a00,#f4c92f,#fff3b0)"
+    : heroArt.rarity === "rare" ? "linear-gradient(115deg,#3fa7f5,#9adcff,#3fa7f5,#7ab8f5)"
+    : "linear-gradient(115deg,#5a6890,#8d99b8,#5a6890,#8d99b8)";
   // nda-title-smartphone-v2: スマホ版だけ新絵＋新ロゴ。PC版は従来のまま。
   const [isPhoneTitle, setIsPhoneTitle] = useState(
     () => typeof window !== "undefined" && window.matchMedia("(max-width: 899px)").matches,
@@ -6675,18 +6708,26 @@ function TitleScreen({ leaving, onStart, heroArt }: { leaving: boolean; onStart:
         <img className="title-logo-art" src={isPhoneTitle ? titleLogoV2 : titleLogoArt} alt="ネームドットアリーナ" draggable={false} />
         <span className="title-logo-shine" aria-hidden="true" />
       </div>
-      {/* nda-title-hero-card-v1: 真ん中に所持コレクションから
-          ランダムなカードをUIなし（イラストだけ）で表示。
-          初回・所持なしは何も出さない。 */}
+      {/* nda-title-hero-frame-spin-v1: 真ん中に所持コレクションから
+          ランダムなカードをUIなし・カード枠付きで表示。
+          10秒ごとに一回転して別のカードへ。初回は何もなし。 */}
       <div className="title-hero-card" aria-hidden="true">
         {heroArt && (
-          <img
-            className="title-hero-card-art"
-            src={heroArt.src}
-            alt=""
-            draggable={false}
-            style={{ objectPosition: heroArt.objectPosition }}
-          />
+          <div className="title-hero-card-bob">
+            <div
+              className={`title-hero-card-frame${heroSpinning ? " is-spinning" : ""}`}
+              style={{ background: heroFrameBg, backgroundSize: "220% 220%" }}
+            >
+              <div className="card-frame-marquee pointer-events-none absolute inset-0 rounded-[18px]" style={{ zIndex: 4 }} />
+              <img
+                className="title-hero-card-art"
+                src={heroArt.src}
+                alt=""
+                draggable={false}
+                style={{ objectPosition: heroArt.objectPosition }}
+              />
+            </div>
+          </div>
         )}
       </div>
       <div className="title-start-wrap">
@@ -6958,22 +6999,18 @@ export function App() {
       ),
     [cardsQuery.data, storedArt],
   );
-  // nda-title-hero-card-v1: タイトル真ん中のランダム所持カード。
-  // 一度決めたらその表示中は変えない。所持なし（初回）は何もなし。
-  const [titleHeroArt, setTitleHeroArt] = useState<{ src: string; objectPosition: string } | null>(null);
-  const titleHeroPickedRef = useRef(false);
-  useEffect(() => {
-    if (titleHeroPickedRef.current || cards.length === 0) return;
-    const candidates = cards.flatMap((c) => {
-      if (c.classId === "item") return [];
-      const species = (c.appearance as Appearance).species ?? "";
-      const art = FULL_CARD_ART[species] ?? (c.artUrl ? { src: c.artUrl, objectPosition: "50% 50%" } : undefined);
-      return art ? [art] : [];
-    });
-    if (candidates.length === 0) return;
-    titleHeroPickedRef.current = true;
-    setTitleHeroArt(candidates[Math.floor(Math.random() * candidates.length)]);
-  }, [cards]);
+  // nda-title-hero-frame-spin-v1: タイトル真ん中の所持カード候補。
+  // 枠の色用にレアリティも渡す。所持なし（初回）は空＝何もなし。
+  const titleHeroCards = useMemo(
+    () =>
+      cards.flatMap((c) => {
+        if (c.classId === "item") return [];
+        const species = (c.appearance as Appearance).species ?? "";
+        const art = FULL_CARD_ART[species] ?? (c.artUrl ? { src: c.artUrl, objectPosition: "50% 50%" } : undefined);
+        return art ? [{ src: art.src, objectPosition: art.objectPosition, rarity: c.rarity }] : [];
+      }),
+    [cards],
+  );
   // A card whose illustration never finished (summon left
   // mid-generation, an older non-dot picture) must not sit
   // in the collection at 「イラスト生成中…」 forever: queue
@@ -7715,7 +7752,7 @@ export function App() {
 
       {titleState !== "gone" && (
         <TitleScreen
-          heroArt={titleHeroArt}
+          heroCards={titleHeroCards}
           leaving={titleState === "leaving"}
           onStart={() => {
             if (titleState !== "show") return;

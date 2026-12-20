@@ -14905,24 +14905,39 @@ html[data-nda-fps="30"] .battle-arena .nda-victory-chest{animation-duration:.45s
 }
 .nda-guide-welcome .nda-guide-main-btn:disabled { opacity: .78 !important; }
 
-/* nda-title-hero-card-v1: タイトル真ん中の所持カード（UIなし・
-   イラストだけ）。枠・文字・バッジは付けない。初回は何もなし。
+/* nda-title-hero-frame-spin-v1: タイトル真ん中の所持カード。
+   UI（文字・バッジ）はなし、カード枠は出す。10秒ごとに
+   クルッと一回転して別のカードへ。初回は何もなし。
    nda-title-start-no-ring-v1: START周りの黄色い枠（リング）は廃止。 */
 .title-hero-card {
   position: relative; z-index: 2; flex: 1 1 auto; min-height: 0;
   display: flex; align-items: center; justify-content: center;
-  width: 100%; pointer-events: none;
+  width: 100%; pointer-events: none; perspective: 900px;
+}
+.title-hero-card-bob {
+  animation: nda-title-hero-in .7s ease-out both, nda-title-hero-bob 2.3s steps(2, end) .7s infinite;
+}
+.title-hero-card-frame {
+  position: relative; padding: 7px; border-radius: 18px;
+  box-shadow: 0 16px 38px rgba(2,8,24,.55), 0 0 0 1px rgba(255,255,255,.30),
+    inset 0 1px 0 rgba(255,255,255,.65), inset 0 -2px 0 rgba(0,0,0,.38);
+  transform-style: preserve-3d; will-change: transform;
+}
+.title-hero-card-frame.is-spinning {
+  animation: nda-title-hero-spin .82s ease-in-out both;
 }
 .title-hero-card-art {
+  display: block;
   height: min(40dvh, 420px); aspect-ratio: 5 / 7; max-width: 72vw;
-  object-fit: cover; border-radius: 14px; user-select: none;
+  object-fit: cover; border-radius: 12px; user-select: none;
   -webkit-user-drag: none; image-rendering: pixelated;
-  filter: drop-shadow(0 14px 28px rgba(2,8,24,.45));
-  animation: nda-title-hero-in .7s ease-out both, nda-title-hero-bob 2.3s steps(2, end) .7s infinite;
 }
 @keyframes nda-title-hero-in { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @keyframes nda-title-hero-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
-@media (prefers-reduced-motion: reduce) { .title-hero-card-art { animation: none !important; } }
+@keyframes nda-title-hero-spin { from { transform: rotateY(0deg); } to { transform: rotateY(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .title-hero-card-bob, .title-hero-card-frame.is-spinning { animation: none !important; }
+}
 
 /* nda-tutorial-churia-v1: 案内役チュリア全身が小さくならないよう少し大きく */
 .nda-guide-char { width: 62px !important; height: 76px !important; object-fit: contain !important; }
