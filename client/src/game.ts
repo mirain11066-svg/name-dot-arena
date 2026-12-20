@@ -6,9 +6,10 @@ import { YAIBA_EFFECTS } from "./yaiba-effects"; // nda-yaiba30-v1
 import { FFX_EFFECTS } from "./ffx-effects"; // nda-ffx-c-v1
 import { DQM4_EFFECTS } from "./dqm4-effects"; // nda-dqm4-580-v1
 import { DQM3_EFFECTS } from "./dqm3-effects"; // nda-dqm3-120-v1
+import { DQMSL_EFFECTS } from "./dqmsl-effects"; // nda-dqmsl-910-v1
 import { IRURUKA_EFFECTS } from "./iruruka-effects"; // nda-iruruka-476-v1
 import { FF20261219_EFFECTS } from "./ff20261219-effects"; // nda-ff20261219-v1
-const TABLE_EFFECTS = { ...KAMEN_RIDER_EFFECTS, ...SENTAI_EFFECTS, ...PRECURE_EFFECTS, ...BSD_EFFECTS, ...YAIBA_EFFECTS, ...FFX_EFFECTS, ...FF20261219_EFFECTS, ...DQM4_EFFECTS, ...DQM3_EFFECTS, ...IRURUKA_EFFECTS }; // nda-dqm3-120-v1
+const TABLE_EFFECTS = { ...KAMEN_RIDER_EFFECTS, ...SENTAI_EFFECTS, ...PRECURE_EFFECTS, ...BSD_EFFECTS, ...YAIBA_EFFECTS, ...FFX_EFFECTS, ...FF20261219_EFFECTS, ...DQM4_EFFECTS, ...DQM3_EFFECTS, ...IRURUKA_EFFECTS, ...DQMSL_EFFECTS }; // nda-dqm3-120-v1
 
 // 表記統一 (2026-12-14): stored cards may still carry the
 // old wording; normalize at display / detection time.
