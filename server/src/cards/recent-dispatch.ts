@@ -31,6 +31,7 @@ import { yaibaCard } from "./yaiba"; // nda-yaiba30-v1
 import { ffxCard } from "./ffx"; // nda-ffx-c-v1
 import { dqm4Card } from "./dqm4"; // nda-dqm4-580-v1
 import { dqm3Card } from "./dqm3"; // nda-dqm3-120-v1
+import { dqmslCard } from "./dqmsl"; // nda-dqmsl-910-v1
 import { irurukaCard } from "./iruruka"; // nda-iruruka-476-v1
 import { ff20261219Card } from "./ff20261219"; // nda-ff20261219-v1
 import { fixed20261219fCard } from "./fixed-20261219f"; // nda-six-20261219f
@@ -40,6 +41,7 @@ export function recentFixedCard(name) {
   const f6 = fixed20261219fCard(name); if (f6) return f6; // nda-six-20261219f ツンデツンデ等6枚・旧定義より先
   const ff19 = ff20261219Card(name); if (ff19) return ff19; // nda-ff20261219-v1 指定仕様・バトル配線済みを先に
   const ff = ffAll20261219Card(name); if (ff) return ff; // nda-ff-20261219 FF16枚・旧定義より先
+  const sl = dqmslCard(name); if (sl) return sl; // nda-dqmsl-910-v1 スーパーライト908件・旧定義より先
   const ir = irurukaCard(name); if (ir) return ir; // nda-iruruka-476-v1 イルルカSP 476件・旧定義より先
   const dq3 = dqm3Card(name); if (dq3) return dq3; // nda-dqm3-120-v1 モンスターズ3 120件・旧定義より先
   const dq4 = dqm4Card(name); if (dq4) return dq4; // nda-dqm4-580-v1 モンスターズ4全580件・旧定義より先（裸名衝突は正規名に含めない）

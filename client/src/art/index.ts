@@ -245,6 +245,22 @@ import { ART as ART_iruruka_4 } from "./iruruka-4"; // nda-iruruka-476-v1
 import { ART as ART_iruruka_5 } from "./iruruka-5"; // nda-iruruka-476-v1
 import { ART as ART_iruruka_6 } from "./iruruka-6"; // nda-iruruka-476-v1
 import { ART as ART_iruruka_7 } from "./iruruka-7"; // nda-iruruka-476-v1
+import { ART as ART_dqmsl_0 } from "./dqmsl-0"; // nda-dqmsl-910-v1
+import { ART as ART_dqmsl_1 } from "./dqmsl-1"; // nda-dqmsl-910-v1
+import { ART as ART_dqmsl_2 } from "./dqmsl-2"; // nda-dqmsl-910-v1
+import { ART as ART_dqmsl_3 } from "./dqmsl-3"; // nda-dqmsl-910-v1
+import { ART as ART_dqmsl_4 } from "./dqmsl-4"; // nda-dqmsl-910-v1
+import { ART as ART_dqmsl_5 } from "./dqmsl-5"; // nda-dqmsl-910-v1
+import { ART as ART_dqmsl_6 } from "./dqmsl-6"; // nda-dqmsl-910-v1
+import { ART as ART_dqmsl_7 } from "./dqmsl-7"; // nda-dqmsl-910-v1
+import { ART as ART_dqmsl_8 } from "./dqmsl-8"; // nda-dqmsl-910-v1
+import { ART as ART_dqmsl_9 } from "./dqmsl-9"; // nda-dqmsl-910-v1
+import { ART as ART_dqmsl_10 } from "./dqmsl-10"; // nda-dqmsl-910-v1
+import { ART as ART_dqmsl_11 } from "./dqmsl-11"; // nda-dqmsl-910-v1
+import { ART as ART_dqmsl_12 } from "./dqmsl-12"; // nda-dqmsl-910-v1
+import { ART as ART_dqmsl_13 } from "./dqmsl-13"; // nda-dqmsl-910-v1
+import { ART as ART_dqmsl_14 } from "./dqmsl-14"; // nda-dqmsl-910-v1
+import { ART as ART_dqmsl_15 } from "./dqmsl-15"; // nda-dqmsl-910-v1
 
 export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string }> = {
   ...ART_pokemon,
@@ -487,6 +503,22 @@ export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string
   ...ART_iruruka_5, // nda-iruruka-476-v1 イルルカSP・後勝ち
   ...ART_iruruka_6, // nda-iruruka-476-v1 イルルカSP・後勝ち
   ...ART_iruruka_7, // nda-iruruka-476-v1 イルルカSP・後勝ち
+  ...ART_dqmsl_0, // nda-dqmsl-910-v1 スーパーライト・後勝ち
+  ...ART_dqmsl_1, // nda-dqmsl-910-v1 スーパーライト・後勝ち
+  ...ART_dqmsl_2, // nda-dqmsl-910-v1 スーパーライト・後勝ち
+  ...ART_dqmsl_3, // nda-dqmsl-910-v1 スーパーライト・後勝ち
+  ...ART_dqmsl_4, // nda-dqmsl-910-v1 スーパーライト・後勝ち
+  ...ART_dqmsl_5, // nda-dqmsl-910-v1 スーパーライト・後勝ち
+  ...ART_dqmsl_6, // nda-dqmsl-910-v1 スーパーライト・後勝ち
+  ...ART_dqmsl_7, // nda-dqmsl-910-v1 スーパーライト・後勝ち
+  ...ART_dqmsl_8, // nda-dqmsl-910-v1 スーパーライト・後勝ち
+  ...ART_dqmsl_9, // nda-dqmsl-910-v1 スーパーライト・後勝ち
+  ...ART_dqmsl_10, // nda-dqmsl-910-v1 スーパーライト・後勝ち
+  ...ART_dqmsl_11, // nda-dqmsl-910-v1 スーパーライト・後勝ち
+  ...ART_dqmsl_12, // nda-dqmsl-910-v1 スーパーライト・後勝ち
+  ...ART_dqmsl_13, // nda-dqmsl-910-v1 スーパーライト・後勝ち
+  ...ART_dqmsl_14, // nda-dqmsl-910-v1 スーパーライト・後勝ち
+  ...ART_dqmsl_15, // nda-dqmsl-910-v1 スーパーライト・後勝ち
 };
 
 export const ITEM_ART: Record<string, { src: string; objectPosition: string }> = {

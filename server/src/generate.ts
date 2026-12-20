@@ -964,6 +964,7 @@ import { YAIBA_DEFS } from "./cards/yaiba"; // nda-yaiba30-v1
 import { FFX_DEFS } from "./cards/ffx"; // nda-ffx-c-v1
 import { DQM4_DEFS } from "./cards/dqm4"; // nda-dqm4-580-v1
 import { DQM3_DEFS } from "./cards/dqm3"; // nda-dqm3-120-v1
+import { DQMSL_DEFS } from "./cards/dqmsl"; // nda-dqmsl-910-v1
 import { IRURUKA_DEFS } from "./cards/iruruka"; // nda-iruruka-476-v1
 const KAMEN_RIDER_SPECIES = new Set(KAMEN_RIDER_DEFS.map((d) => d.species));
 const SENTAI_SPECIES = new Set(SENTAI_DEFS.map((d) => d.species));
@@ -973,6 +974,7 @@ const YAIBA_SPECIES = new Set(YAIBA_DEFS.map((d) => d.species)); // nda-yaiba30-
 const FFX_SPECIES = new Set(FFX_DEFS.map((d) => d.species)); // nda-ffx-c-v1
 const DQM4_SPECIES = new Set(DQM4_DEFS.map((d) => d.species)); // nda-dqm4-580-v1
 const DQM3_SPECIES = new Set(DQM3_DEFS.map((d) => d.species)); // nda-dqm3-120-v1
+const DQMSL_SPECIES = new Set(DQMSL_DEFS.map((d) => d.species)); // nda-dqmsl-910-v1
 const IRURUKA_SPECIES = new Set(IRURUKA_DEFS.map((d) => d.species)); // nda-iruruka-476-v1
 
 function generateFromNameInner(rawName) {
@@ -6660,6 +6662,7 @@ function remapHpForBalance(card) {
   if (FFX_SPECIES.has(card.appearance.species ?? "")) return card; // FFX未公開分C HP固定
   if (DQM4_SPECIES.has(card.appearance.species ?? "")) return card; // nda-dqm4-580-v1 モンスターズ4 HP固定
   if (DQM3_SPECIES.has(card.appearance.species ?? "")) return card; // nda-dqm3-120-v1 モンスターズ3 HP固定
+  if (DQMSL_SPECIES.has(card.appearance.species ?? "")) return card; // nda-dqmsl-910-v1 スーパーライト HP固定
   if (IRURUKA_SPECIES.has(card.appearance.species ?? "")) return card; // nda-iruruka-476-v1 イルルカSP HP固定
     if (YAIBA_SPECIES.has(card.appearance.species ?? "")) return card; // YAIBA30枚 HP固定
   if (PRECURE_SPECIES.has(card.appearance.species ?? "")) return card; // プリキュア100枚 HP固定 // スーパー戦隊100枚 HP固定 (2026-12-19) // 仮面ライダー100枚 HP固定 (2026-12-19)
