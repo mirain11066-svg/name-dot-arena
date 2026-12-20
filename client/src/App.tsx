@@ -6625,7 +6625,7 @@ function ProfileSetup({
 // drawn as 「ト」 wearing two miniature cards as its dakuten
 // (the user's idea), bobbing in choppy dot steps. A tap
 // anywhere starts the game; the splash fades out as it goes.
-function TitleScreen({ leaving, onStart }: { leaving: boolean; onStart: () => void }) {
+function TitleScreen({ leaving, onStart, heroArt }: { leaving: boolean; onStart: () => void; heroArt?: { src: string; objectPosition: string } | null }) {
   // nda-title-smartphone-v2: スマホ版だけ新絵＋新ロゴ。PC版は従来のまま。
   const [isPhoneTitle, setIsPhoneTitle] = useState(
     () => typeof window !== "undefined" && window.matchMedia("(max-width: 899px)").matches,
@@ -6675,8 +6675,21 @@ function TitleScreen({ leaving, onStart }: { leaving: boolean; onStart: () => vo
         <img className="title-logo-art" src={isPhoneTitle ? titleLogoV2 : titleLogoArt} alt="ネームドットアリーナ" draggable={false} />
         <span className="title-logo-shine" aria-hidden="true" />
       </div>
+      {/* nda-title-hero-card-v1: 真ん中に所持コレクションから
+          ランダムなカードをUIなし（イラストだけ）で表示。
+          初回・所持なしは何も出さない。 */}
+      <div className="title-hero-card" aria-hidden="true">
+        {heroArt && (
+          <img
+            className="title-hero-card-art"
+            src={heroArt.src}
+            alt=""
+            draggable={false}
+            style={{ objectPosition: heroArt.objectPosition }}
+          />
+        )}
+      </div>
       <div className="title-start-wrap">
-        <span className="title-start-ring" aria-hidden="true" />
         <img className="title-start-art" src={titleStartArt} alt="START" draggable={false} />
       </div>
       <p className="title-credit font-dot">POILAB</p>
@@ -6945,6 +6958,22 @@ export function App() {
       ),
     [cardsQuery.data, storedArt],
   );
+  // nda-title-hero-card-v1: タイトル真ん中のランダム所持カード。
+  // 一度決めたらその表示中は変えない。所持なし（初回）は何もなし。
+  const [titleHeroArt, setTitleHeroArt] = useState<{ src: string; objectPosition: string } | null>(null);
+  const titleHeroPickedRef = useRef(false);
+  useEffect(() => {
+    if (titleHeroPickedRef.current || cards.length === 0) return;
+    const candidates = cards.flatMap((c) => {
+      if (c.classId === "item") return [];
+      const species = (c.appearance as Appearance).species ?? "";
+      const art = FULL_CARD_ART[species] ?? (c.artUrl ? { src: c.artUrl, objectPosition: "50% 50%" } : undefined);
+      return art ? [art] : [];
+    });
+    if (candidates.length === 0) return;
+    titleHeroPickedRef.current = true;
+    setTitleHeroArt(candidates[Math.floor(Math.random() * candidates.length)]);
+  }, [cards]);
   // A card whose illustration never finished (summon left
   // mid-generation, an older non-dot picture) must not sit
   // in the collection at 「イラスト生成中…」 forever: queue
@@ -7686,6 +7715,7 @@ export function App() {
 
       {titleState !== "gone" && (
         <TitleScreen
+          heroArt={titleHeroArt}
           leaving={titleState === "leaving"}
           onStart={() => {
             if (titleState !== "show") return;
