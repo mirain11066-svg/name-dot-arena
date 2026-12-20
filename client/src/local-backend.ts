@@ -159,7 +159,7 @@ function fresh(): Store {
   return {
     cards: [], decks: [], claimedQuests: [], coins: 0,
     userId: newUserId(), playerName: null, avatarId: null,
-    rankRate: 1200, rankWins: 0, rankLosses: 0, rankStreak: 0,
+    rankRate: 1000, rankWins: 0, rankLosses: 0, rankStreak: 0,
     nextId: 1, boxClaims: {},
   };
 }
@@ -189,7 +189,8 @@ function makeCertCode(id: number, name: string): string {
 }
 
 const RANK_TIERS = [
-  { min: 1000, name: "ルーキー級" }, { min: 1400, name: "ブロンズ級" },
+  { min: 1000, name: "ビギナー級" }, { min: 1200, name: "ルーキー級" },
+  { min: 1400, name: "ブロンズ級" },
   { min: 1550, name: "シルバー級" }, { min: 1700, name: "ゴールド級" },
   { min: 1850, name: "プラチナ級" }, { min: 2000, name: "ダイヤモンド級" },
   { min: 2150, name: "マスター級" }, { min: 2300, name: "グランドマスター級" },
@@ -200,15 +201,15 @@ function rankStanding(rate: number) {
   for (let i = 0; i < RANK_TIERS.length; i++) if (rate >= RANK_TIERS[i]!.min) idx = i;
   const tier = RANK_TIERS[idx]!;
   const next = RANK_TIERS[idx + 1];
-  let subRank = "I";
+  let subRank = "V";
   if (next) {
     const p = (rate - tier.min) / (next.min - tier.min);
-    subRank = p >= 2 / 3 ? "I" : p >= 1 / 3 ? "II" : "III";
+    subRank = p >= 4 / 5 ? "I" : p >= 3 / 5 ? "II" : p >= 2 / 5 ? "III" : p >= 1 / 5 ? "IV" : "V";
   }
   return {
     tier: tier.name,
     subRank,
-    position: Math.max(1, Math.round(30000 * Math.exp(-(rate - 1000) / 450))),
+    position: rate >= 2150 ? Math.max(1, Math.round(30000 * Math.exp(-(rate - 1000) / 450))) : 0,
   };
 }
 

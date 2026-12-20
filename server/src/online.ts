@@ -112,7 +112,10 @@ const playerViewSchema = z.object({
 
 // Same tier bands / position curve as the profile ladder.
 const RANK_TIERS: { min: number; name: string }[] = [
-  { min: 1000, name: "ルーキー級" },
+  // nda-rank-rivals-v1: ライバルズ仕様。ビギナー(銅)級Vから開始、
+  // 各級V→I、ランキング(順位)はマスター級から
+  { min: 1000, name: "ビギナー級" },
+  { min: 1200, name: "ルーキー級" },
   { min: 1400, name: "ブロンズ級" },
   { min: 1550, name: "シルバー級" },
   { min: 1700, name: "ゴールド級" },
@@ -129,12 +132,12 @@ function rankStanding(rate: number): { tier: string; subRank: string; position: 
   }
   const tier = RANK_TIERS[idx]!;
   const next = RANK_TIERS[idx + 1];
-  let subRank = "I";
+  let subRank = "V";
   if (next) {
     const progress = (rate - tier.min) / (next.min - tier.min);
-    subRank = progress >= 2 / 3 ? "I" : progress >= 1 / 3 ? "II" : "III";
+    subRank = progress >= 4 / 5 ? "I" : progress >= 3 / 5 ? "II" : progress >= 2 / 5 ? "III" : progress >= 1 / 5 ? "IV" : "V";
   }
-  const position = Math.max(1, Math.round(30000 * Math.exp(-(rate - 1000) / 450)));
+  const position = rate >= 2150 ? Math.max(1, Math.round(30000 * Math.exp(-(rate - 1000) / 450))) : 0; // ランキングはマスター級から
   return { tier: tier.name, subRank, position };
 }
 

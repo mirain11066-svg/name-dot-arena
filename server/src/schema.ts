@@ -66,7 +66,7 @@ export const profile = sqliteTable("profile", {
   userId: text("user_id").unique(),
   // ランクマッチ ladder state: rating, record and the
   // current win streak (streak feeds the rating bonus).
-  rankRate: integer("rank_rate").notNull().default(1200),
+  rankRate: integer("rank_rate").notNull().default(1000),
   rankWins: integer("rank_wins").notNull().default(0),
   rankLosses: integer("rank_losses").notNull().default(0),
   rankStreak: integer("rank_streak").notNull().default(0),
@@ -145,7 +145,7 @@ export const questClaims = sqliteTable("quest_claims", {
 export const onlinePlayers = sqliteTable("online_players", {
   key: text("key").primaryKey(),
   name: text("name").notNull(),
-  rating: integer("rating").notNull().default(1200),
+  rating: integer("rating").notNull().default(1000),
   wins: integer("wins").notNull().default(0),
   losses: integer("losses").notNull().default(0),
   streak: integer("streak").notNull().default(0),
