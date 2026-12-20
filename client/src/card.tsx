@@ -794,8 +794,8 @@ function StatBadge({
           {value}
         </span>
         {stage !== 0 && (
-          <span aria-label={`${label}が${Math.abs(stage)}段階${stage > 0 ? "上がっている" : "下がっている"}`}
-            className="relative z-30 block font-black"
+          <span key={stage} aria-label={`${label}が${Math.abs(stage)}段階${stage > 0 ? "上がっている" : "下がっている"}`}
+            className={stage > 0 ? "nda-stat-triangles-up relative z-30 block font-black" : "nda-stat-triangles-down relative z-30 block font-black"}
             style={{ fontSize: Math.max(10, 11 * scale), lineHeight: 1.05, letterSpacing: 1,
               color: stage > 0 ? "#ff2d2d" : "#2f7bff",
               textShadow: stage > 0 ? "0 1px 0 #fff, 0 0 5px rgba(255,45,45,.85)" : "0 1px 0 #fff, 0 0 5px rgba(47,123,255,.85)" }}>
