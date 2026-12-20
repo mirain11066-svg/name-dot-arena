@@ -14659,3 +14659,23 @@ html[data-nda-fps="30"] .battle-arena .nda-victory-chest{animation-duration:.45s
 .battle-rank-screen{padding-top:calc(env(safe-area-inset-top,0px) + 84px) !important;box-sizing:border-box !important}
 .battle-rank-screen .prebattle-panel.rank-panel{margin-top:26px !important}
 @media (max-width:767px){.battle-rank-screen{padding-top:calc(env(safe-area-inset-top,0px) + 92px) !important}}
+
+/* nda-kourin-result-score-fit-v1 (2026-12-20): 降臨リザルトの
+   スコアが見切れる修正。数字サイズがdvh基準だけで画面幅を
+   見ておらず、桁数が多いとラベル＋数字が横にはみ出していた。
+   数字はvwでも上限をかけ、行全体をborder-box＋min-width:0で
+   画面内に収める。縦も、内容が画面より高い時に上（スコア）が
+   切れないようmargin:auto方式にする。 */
+.score-result{align-items:flex-start !important}
+.score-result-inner{margin:auto !important;width:min(620px,100%) !important;max-width:100% !important;box-sizing:border-box !important;min-width:0 !important}
+.score-result-score{box-sizing:border-box !important;max-width:100% !important;min-width:0 !important;gap:8px !important;padding-left:12px !important;padding-right:12px !important}
+.score-result-score-label{flex:0 1 auto !important;min-width:0 !important;font-size:clamp(16px,4.6vw,28px) !important}
+.score-result-score-num{flex:1 1 auto !important;min-width:0 !important;text-align:right !important;white-space:nowrap !important;font-size:clamp(24px,min(8dvh,10.5vw),66px) !important}
+.score-result-bonus,.score-result-rows{box-sizing:border-box !important;max-width:100% !important;min-width:0 !important}
+.score-result-rows p{box-sizing:border-box !important;min-width:0 !important}
+.score-result-rows p>span:first-child{min-width:0 !important}
+.score-result-bonus b,.score-result-rows b{white-space:nowrap !important}
+@media (max-width:767px){
+  .score-result{padding-left:10px !important;padding-right:10px !important}
+  .score-result-score-num{font-size:clamp(22px,min(7dvh,10vw),52px) !important}
+}
