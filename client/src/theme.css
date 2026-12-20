@@ -15031,3 +15031,25 @@ html.nda-inapp .nda-guide-panel--top {
   .battle-opponent-name { top: calc(var(--shell-top, 0px) + 8px) !important; }
   .battle-topband { top: 0 !important; height: calc(var(--shell-top, 0px) + 38px) !important; }
 }
+
+/* nda-rivals-safari-fit-v1: Safari下URLバーで可視高さが減っても
+   ランクマッチがフリー/ルームに被らないようスマホ圧縮 */
+@media (max-width: 899px) {
+  .rivals-home-grid { gap: 6px !important; align-content: start !important; overflow: hidden !important; }
+  .rivals-arch { width: min(230px, 60vw) !important; padding: 14px 10px 6px !important; justify-self: center !important; }
+  .rivals-arch-door { width: 46% !important; }
+  .rivals-shield { padding: 4px 10px 8px !important; }
+  .rivals-shield-num { font-size: 30px !important; line-height: 1 !important; }
+  .rivals-arch-stars { display: none !important; }
+  .rivals-ribbon { margin-top: 3px !important; padding: 2px 22px !important; font-size: 16px !important; }
+  .rivals-arch-label { margin-top: 3px !important; font-size: 20px !important; line-height: 1.1 !important; }
+  .rivals-home-left, .rivals-home-right { gap: 6px !important; }
+  .rivals-oval { height: 44px !important; }
+  .rivals-oval-icon { width: 32px !important; height: 32px !important; }
+  .rivals-oval-label { font-size: 14px !important; }
+  .rivals-oval-sub { display: none !important; }
+  .rivals-banner { padding: 4% 16% 3.5% !important; }
+  .rivals-banner-kicker { display: none !important; }
+  .rivals-banner-main { font-size: 14px !important; }
+  .rivals-home-id { padding: 2px 10px !important; font-size: 11px !important; }
+}
