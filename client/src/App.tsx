@@ -1371,7 +1371,7 @@ function SummonView({
     } catch { /* CSSクラス側の揺れに任せる */ }
     window.setTimeout(() => el.classList.remove("gacha-2tier--tap-shake"), 460);
   }
-  const dialDragRef = useRef<{ startX: number; pointerId: number; kind: "monster" | "item"; cx: number; cy: number; width: number; lastAngle: number; angleAccum: number; tick: number; base: number } | null>(null);
+  const dialDragRef = useRef<{ startX: number; startY: number; pointerId: number; kind: "monster" | "item"; cx: number; cy: number; width: number; lastAngle: number; angleAccum: number; tick: number; base: number } | null>(null);
 
   // Dial close-up (2026-12-17): the painted dial hotspot was
   // too small/misaligned to turn, so once the ticket is
@@ -1387,7 +1387,7 @@ function SummonView({
       const cx = r.left + r.width / 2;
       const cy = r.top + r.height / 2;
       dialDragRef.current = {
-        startX: e.clientX, pointerId: e.pointerId, kind, cx, cy,
+        startX: e.clientX, startY: e.clientY, pointerId: e.pointerId, kind, cx, cy,
         width: Math.max(120, r.width),
         lastAngle: Math.atan2(e.clientY - cy, e.clientX - cx),
         angleAccum: 0, tick: Math.floor(dialProgressRef.current * 12),
@@ -1460,9 +1460,19 @@ function SummonView({
     if (dialProgressRef.current >= 0.92) {
       dialFinish(d.kind);
     } else {
-      // Ratchet: letting go mid-turn keeps the dial where it
-      // is, so the next grab continues instead of restarting.
+      // nda-iframe-click-insert-v1: 円ドラッグが効かない
+      // 環境でも、ダイヤルをクリックするたび少しずつ回る。
+      if (Math.hypot(e.clientX - d.startX, e.clientY - d.startY) >= 10) {
+        dialDragRef.current = null;
+        return;
+      }
+      const progress = Math.min(1, dialProgressRef.current + 0.2);
+      dialProgressRef.current = progress;
+      setDialProgress(progress);
+      setDialTick((t) => t + 1);
+      playFileSe(dialRatchetSe, 0.95);
       dialDragRef.current = null;
+      if (progress >= 1) dialFinish(d.kind);
     }
   }
 
@@ -1613,6 +1623,13 @@ function SummonView({
     setTicketDrag({ active: false, target: null });
     // No home position: wherever it was dropped, it stays.
     if (target) insertTicket(target);
+    // nda-iframe-click-insert-v1: iframe/PCマウスでドラッグが
+    // 効かない環境向け。チュートリアル中はチケットを
+    // クリック/タップするだけでも固定段へ入る。
+    else if (Math.hypot(e.clientX-d.startX, e.clientY-d.startY) < 10) {
+      const lock = tutorialSlotLock();
+      if (lock && name.trim()) insertTicket(lock);
+    }
   }
   // nda-polish-pointer-cancel-v1: 中断時は段の上であっても
   // 挿入しない（置いた場所に残るだけ）。
@@ -2231,6 +2248,7 @@ function SummonView({
               ref={tierMonsterRef}
               className={`gacha-dropzone gacha-dropzone--monster${ticketDrag.target === "monster" ? " gacha-dropzone--drop" : ""}`}
               aria-label="モンスターガチャ（上の段）"
+              onClick={() => { if (!insertedKind && name.trim()) insertTicket("monster"); }}
             >
               <span className="gacha-tier-label gacha-tier-label--monster font-dot">モンスター</span>
             </div>
@@ -2238,6 +2256,7 @@ function SummonView({
               ref={tierItemRef}
               className={`gacha-dropzone gacha-dropzone--item${ticketDrag.target === "item" ? " gacha-dropzone--drop" : ""}`}
               aria-label="アイテムガチャ（下の段）"
+              onClick={() => { if (!insertedKind && name.trim()) insertTicket("item"); }}
             >
               <span className="gacha-tier-label gacha-tier-label--item font-dot">アイテム</span>
             </div>

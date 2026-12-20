@@ -201,7 +201,7 @@ const summonSteps: Step[] = [
     id: "monster-ticket",
     title: "上の段へ入れよう",
     text: () =>
-      "チケットを上の段へドラッグしてね。",
+      "チケットをクリックするか、上の段へドラッグしてね。",
     targets: () => findAll(["#platinum-ticket"]),
     gateRead: true,
     extraRing: monsterDropzone,
@@ -277,7 +277,7 @@ const summonSteps: Step[] = [
     id: "item-ticket",
     title: "下の段へ入れよう",
     text: () =>
-      "チケットを下の段へドラッグしてね。",
+      "チケットをクリックするか、下の段へドラッグしてね。",
     targets: () => findAll(["#platinum-ticket"]),
     gateRead: true,
     extraRing: itemDropzone,
@@ -925,7 +925,8 @@ function TutorialOverlayInner({
       if (s.hidden || (s.id === "skill" && readDoneRef.current)) return true;
       if (s.gateRead && !readDoneRef.current) return false;
       if (s.manual && !s.id.endsWith("-name")) return false;
-      return targetsRef.current.some((el) => el === t || el.contains(t));
+      const extra = s.extraRing ? s.extraRing() : [];
+      return [...targetsRef.current, ...extra].some((el) => el === t || el.contains(t));
     };
     const block = (e: Event) => {
       const t = e.target as HTMLElement | null;
