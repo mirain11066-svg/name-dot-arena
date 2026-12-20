@@ -6,7 +6,7 @@
 // 実際の画面にガイドを重ね、光る対象だけ操作できる。
 
 import { Component, useEffect, useRef, useState, type ReactNode } from "react";
-import guideSprite from "./assets/churia-guide.webp"; // nda-tutorial-churia-v1: 案内役チュリア（スライムではない）
+import guideSprite from "./assets/churia-guide-v3.webp"; // nda-tutorial-churia-v3: 案内役チュリア（壺ではなくカード）
 import { playTypeBlip } from "./audio";
 import { generateFromName } from "../../server/src/generate";
 import type { Card } from "./game";
