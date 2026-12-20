@@ -14652,3 +14652,10 @@ html[data-nda-fps="30"] .battle-arena .nda-victory-chest{animation-duration:.45s
   .nda-victory-chest--open .nda-chest-beam{animation:nda-chest-beam-in 1.1s ease-out both !important;animation-duration:1.1s !important}
   .nda-victory-chest--kakuen{animation:nda-chest-kakuen-pulse .55s ease-in-out infinite alternate !important;animation-duration:.55s !important}
 }
+
+/* nda-rank-top-visible-v1 (2026-12-20): ランクマッチ遷移UIの上
+   （王冠）が見切れるので、見える範囲を上へ広げて王冠まで
+   全部見えるようにする。 */
+.battle-rank-screen{padding-top:calc(env(safe-area-inset-top,0px) + 84px) !important;box-sizing:border-box !important}
+.battle-rank-screen .prebattle-panel.rank-panel{margin-top:26px !important}
+@media (max-width:767px){.battle-rank-screen{padding-top:calc(env(safe-area-inset-top,0px) + 92px) !important}}
