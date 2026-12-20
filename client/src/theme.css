@@ -14679,3 +14679,32 @@ html[data-nda-fps="30"] .battle-arena .nda-victory-chest{animation-duration:.45s
   .score-result{padding-left:10px !important;padding-right:10px !important}
   .score-result-score-num{font-size:clamp(22px,min(7dvh,10vw),52px) !important}
 }
+
+/* nda-chest-behind-dopa-v1 (2026-12-20): 宝箱の後ろはドパ演出。
+   常時、宝箱の後ろで放射光が回り、金色グローが脈打つ。
+   ドパ少ない指摘で放射・グローとも大きく濃くした。 */
+.nda-victory-chest-wrap::before{
+  content:"";position:absolute;left:50%;top:42%;z-index:-1;
+  width:min(118vw,560px);aspect-ratio:1;pointer-events:none;
+  transform:translate(-50%,-50%);border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,rgba(255,232,140,.95) 0deg 6deg,rgba(255,200,60,0) 6deg 15deg);
+  -webkit-mask-image:radial-gradient(circle,#000 0%,rgba(0,0,0,.85) 42%,transparent 70%);
+  mask-image:radial-gradient(circle,#000 0%,rgba(0,0,0,.85) 42%,transparent 70%);
+  animation:nda-chest-behind-rays 5.5s linear infinite !important;animation-duration:5.5s !important;
+}
+.nda-victory-chest-wrap::after{
+  content:"";position:absolute;left:50%;top:42%;z-index:-1;
+  width:min(92vw,440px);aspect-ratio:1;pointer-events:none;
+  transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle,rgba(255,246,200,.98) 0%,rgba(255,217,74,.88) 34%,rgba(244,169,47,.45) 58%,rgba(244,169,47,0) 74%);
+  animation:nda-chest-behind-glow .9s ease-in-out infinite alternate !important;animation-duration:.9s !important;
+}
+@keyframes nda-chest-behind-rays{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes nda-chest-behind-glow{from{transform:translate(-50%,-50%) scale(.92);opacity:.82}to{transform:translate(-50%,-50%) scale(1.1);opacity:1}}
+.nda-chest-spark{box-shadow:0 0 16px rgba(255,230,140,1),0 0 30px rgba(255,200,60,.85) !important}
+.nda-chest-open-rays{width:460px !important;height:460px !important;background:repeating-conic-gradient(from 0deg,rgba(255,236,160,.98) 0deg 7deg,rgba(255,200,60,0) 7deg 16deg) !important}
+.nda-chest-open-flash{width:240px !important;height:240px !important}
+@media (prefers-reduced-motion:reduce){
+  .nda-victory-chest-wrap::before{animation:nda-chest-behind-rays 5.5s linear infinite !important;animation-duration:5.5s !important}
+  .nda-victory-chest-wrap::after{animation:nda-chest-behind-glow .9s ease-in-out infinite alternate !important;animation-duration:.9s !important}
+}
