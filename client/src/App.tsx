@@ -7598,6 +7598,7 @@ export function App() {
 
       {tutorialWelcome && !tutorialKind && !perfGuide && (
         <TutorialWelcome
+          onSkip={() => setTutorialWelcome(false)}
           onStart={(kind) => {
             // nda-tutorial-noskip-v1: スキップ不可。完了記録は
             // 最後まで終わったときだけ付く。

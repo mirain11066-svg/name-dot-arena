@@ -14835,3 +14835,54 @@ html[data-nda-fps="30"] .battle-arena .nda-victory-chest{animation-duration:.45s
   .nda-chest-reward-reveal::before,.nda-chest-reward-reveal::after,
   .nda-chest-card-reveal::before,.nda-chest-card-reveal::after{animation:nda-chest-confetti-fall 3.2s linear infinite !important;animation-duration:3.2s !important}
 }
+
+/* nda-tutorial-renew-v1 (2026-12-20): 吹き出し後ろの背景を完全廃止。
+   パネル・ウェルカムカード・吹き出し枠の背景/枠/影をすべて消し、
+   文字だけを縁取りで読める形にする。 */
+.nda-guide-panel,
+.nda-guide-welcome-card,
+.nda-guide-bubble {
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+.nda-guide-panel::before, .nda-guide-panel::after,
+.nda-guide-welcome-card::before, .nda-guide-welcome-card::after,
+.nda-guide-bubble::before, .nda-guide-bubble::after {
+  content: none !important; display: none !important;
+}
+.nda-guide-welcome { background: transparent !important; }
+.nda-guide-title,
+.nda-guide-welcome-title,
+.nda-guide-kicker {
+  color: #fff !important;
+  text-shadow: 0 2px 0 rgba(58,36,5,.95), 2px 0 0 rgba(58,36,5,.95),
+    -2px 0 0 rgba(58,36,5,.95), 0 -2px 0 rgba(58,36,5,.95),
+    0 0 14px rgba(0,0,0,.55) !important;
+}
+.nda-guide-bubble .nda-guide-text {
+  color: #fff !important;
+  text-shadow: 0 2px 0 rgba(58,36,5,.95), 2px 0 0 rgba(58,36,5,.95),
+    -2px 0 0 rgba(58,36,5,.95), 0 -2px 0 rgba(58,36,5,.95),
+    0 0 14px rgba(0,0,0,.55) !important;
+}
+/* nda-tutorial-skip-v1: いつでも押せる小さいスキップ。右上の
+   邪魔にならない位置に固定する。 */
+.nda-guide-skip-fixed {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  right: 10px;
+  z-index: 400;
+  pointer-events: auto;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  background: rgba(40, 26, 4, .55);
+  border: 2px solid rgba(255, 255, 255, .75);
+  border-radius: 999px;
+  padding: 5px 14px;
+  text-shadow: 0 1px 0 rgba(0,0,0,.6);
+}
+.nda-guide-skip-fixed:active { transform: translateY(1px); }

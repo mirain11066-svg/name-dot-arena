@@ -1,4 +1,4 @@
-// チュートリアル (nda-tutorial-v3, 2026-12-18):
+// チュートリアル一新 (nda-tutorial-renew-v1, 2026-12-20):
 // 最初は必ずガチャから確定。モンスターガチャと
 // アイテムガチャの両方を実際に回し、その後バトルへ。
 // バトルは最初に手に入れたモンスター1枚・アイテム1枚が
@@ -20,7 +20,7 @@ type TutorialState = {
 };
 
 // 旧チュートリアルの記録 (nda-tutorial-v1) は使わない。
-const STORAGE_KEY = "nda-tutorial-v4"; // nda-tutorial-existing-v1: 既存プレイヤーにも新チュートリアルを1回出す
+const STORAGE_KEY = "nda-tutorial-v5"; // nda-tutorial-renew-v1: 一新版を全員に1回出す
 
 export function loadTutorialState(): TutorialState {
   try {
@@ -45,6 +45,12 @@ function saveTutorialState(patch: Partial<TutorialState>): TutorialState {
 
 export function markTutorialWelcomed() {
   saveTutorialState({ welcomed: true });
+}
+
+// nda-tutorial-skip-v1: いつでもスキップできる。完了扱いにして
+// 次回は出さない。
+export function skipTutorial() {
+  saveTutorialState({ welcomed: true, summon: "skipped", battle: "skipped" });
 }
 
 function markTutorial(kind: TutorialKind, mark: TutorialMark) {
@@ -179,7 +185,7 @@ const summonSteps: Step[] = [
     id: "monster-name",
     title: "モンスターの名前を入れよう",
     text: () =>
-      "好きなモンスターの名前を入れてみて。同じ名前は、いつも同じカードになるよ。",
+      "好きなモンスターの名前を入れてみて。同じ名前は、いつも同じカードになるよ。チケットは毎日ログインで100枚もらえるよ。",
     targets: () => findAll(["#summon-name"]),
     manual: "入れた！",
     manualReady: () =>
@@ -224,7 +230,7 @@ const summonSteps: Step[] = [
     id: "monster-reveal",
     title: "モンスター入手！",
     text: () =>
-      "はじめてのカードゲットだ！ レアリティはNからLRまで6段階。LRはめったに出ないよ。",
+      "はじめてのカードゲットだ！ レアリティはN・R・SR・SSR・UR・LRの6段階。LRはめったに出ないよ。",
     targets: () => findAll([".summon-reveal-cardcol"]),
     manual: "次へ",
   },
@@ -232,7 +238,7 @@ const summonSteps: Step[] = [
     id: "card-detail",
     title: "カードの見方",
     text: () =>
-      "モンスターにはアビリティとわざが2つあるよ！カードをタップすると詳しく見られるよ。",
+      "モンスターにはアビリティとわざが2つあるよ！ Aはこうげき、Bはぼうぎょ、Sはすばやさ。黄緑の星がアビリティだよ。",
     targets: () => findAll([".summon-reveal-cardcol"]),
     manual: "わかった！",
   },
@@ -315,7 +321,7 @@ const summonSteps: Step[] = [
     id: "item-transform",
     title: "変身するアイテムもあるよ",
     text: () =>
-      "メガストーンみたいな変身アイテムもあるよ。対応するモンスターが、そのバトルだけ姿を変える。",
+      "メガストーンみたいな変身アイテムもあるよ。アイテムは3枚まで持ち込めて、1試合に最大3枚まで使えるよ。",
     targets: () => findAll([".summon-reveal-cardcol"]),
     manual: "バトルへ行こう",
   },
@@ -342,13 +348,23 @@ const battleSteps: Step[] = [
       "まずはCPU対戦。勝ち方を覚えたら、オンラインで人とも戦えるよ。",
     targets: () => findAll(['button[aria-label="CPU対戦を選ぶ"]']),
     gateRead: true,
+    doneWhen: () =>
+      exists([".nda-cpu-diff-overlay", ".deck-select-screen", ".foe-row"]),
+  },
+  {
+    id: "difficulty",
+    title: "難易度を選ぼう",
+    text: () =>
+      "難易度は、よわい・ふつう・つよい・鬼つよ。最初は、よわいがおすすめだよ。",
+    targets: () => findAll([".nda-cpu-diff-btn"]),
+    gateRead: true,
     doneWhen: () => exists([".deck-select-screen", ".foe-row"]),
   },
   {
     id: "party",
     title: "出撃チーム",
     text: () =>
-      "3対3のチーム戦。組み合わせ次第で、弱いカードも化けるよ。",
+      "3対3のチーム戦。モンスター3枚とアイテム3枚まで持ち込めるよ。組み合わせ次第で、弱いカードも化けるよ。",
     targets: () => findAll([".deck-sortie-panel"]),
     manual: "いいね！",
     manualReady: () => {
@@ -360,7 +376,7 @@ const battleSteps: Step[] = [
     id: "start",
     title: "バトル開始！",
     text: () =>
-      "いくよ。相手の3枚、どんな名前か楽しみだね。",
+      "いくよ。暗転してTipsが出たら、明転でバトル開始だよ。",
     targets: () => findAll([".deck-start-btn:not(:disabled)"]),
     gateRead: true,
     doneWhen: () => exists([".foe-row", ".skill-grid"]),
@@ -414,7 +430,7 @@ const battleSteps: Step[] = [
     section: "ステータス",
     title: "ステータスの見方",
     text: () =>
-      "A=こうげき、B=ぼうぎょ、S=すばやさ。速いやつが先に殴る。能力が上がると赤くなって、下がると逆に青くなるよ。",
+      "Aは赤でこうげき、Bは水色でぼうぎょ、Sは黄緑ですばやさ。速いやつが先に殴る。能力が上がると赤い三角、下がると青い三角が出るよ。",
     targets: () => findAll([".ally-row", ".foe-row"]),
     manual: "わかった！",
   },
@@ -423,7 +439,7 @@ const battleSteps: Step[] = [
     section: "アビリティ・属性",
     title: "アビリティと属性",
     text: () =>
-      "黄緑の星がアビリティ。カードごとに違うアビリティがあって、ここが一番面白いところ。わざとカードの属性で、効く・効かないが変わるよ。属性が合うと1.2倍、弱点ならもっと痛いよ。",
+      "黄緑の星がアビリティ。ロックオン中は、わざごとに効き具合の印が出るよ。属性が合うと1.2倍、弱点ならもっと痛いよ。",
     targets: () => findAll([".ally-row", ".foe-row"]),
     manual: "わかった！",
   },
@@ -432,7 +448,7 @@ const battleSteps: Step[] = [
     section: "わざ・威力・CT",
     title: "わざを選ぼう",
     text: () =>
-      "オレンジ数字が威力。強いわざほどCT（待ち時間）が付くから、使うタイミングが大事だよ。さあ、実際に攻撃してみよう！",
+      "オレンジ数字が威力。近と遠、単と全も見てね。強いわざほどCTが付くから、使うタイミングが大事だよ。さあ、実際に攻撃してみよう！",
     targets: () => {
       const grid = findAll([".skill-grid"]);
       // nda-tutorial-lockon-v1: わざ選びの途中でも、相手を
@@ -489,10 +505,19 @@ const battleSteps: Step[] = [
     },
   },
   {
+    id: "chest",
+    section: "宝箱",
+    title: "勝利したら宝箱だよ",
+    text: () =>
+      "勝つと真ん中に宝箱が落ちてくるよ。「開けろ！」の宝箱を5回タップして開けてね。3回目に確変が起きることもあるよ。",
+    targets: () => findAll([".nda-victory-chest"]),
+    manual: "わかった！",
+  },
+  {
     id: "finish",
     title: "自由に戦ってみよう！",
     text: () =>
-      "ここからは自由。好きな名前で、好きに戦ってみよう！",
+      "ここからは自由。好きな名前で、好きに戦ってみよう！ ランクマッチや降臨にも挑戦してみてね。",
     targets: () => findAll([".skill-grid"]),
     manual: "終わる",
   },
@@ -656,8 +681,10 @@ function GuideBubble({
 
 export function TutorialWelcome({
   onStart,
+  onSkip,
 }: {
   onStart: (kind: TutorialKind) => void;
+  onSkip?: () => void;
 }) {
   const [readDone, setReadDone] = useState(false);
   const [tapSignal, setTapSignal] = useState(0);
@@ -675,7 +702,7 @@ export function TutorialWelcome({
         <p className="font-dot nda-guide-kicker">ようこそ</p>
         <h2 className="font-dot nda-guide-welcome-title">ネームドットアリーナへ！</h2>
         <GuideBubble
-          text="ようこそ、ネームドットアリーナへ！ 名前を入れると、その名前のカードが生まれるよ。どんな名前でも、カードになる。"
+          text="ようこそ、ネームドットアリーナへ！ 名前を書いたチケットを入れてダイヤルを回すと、その名前のカードが生まれるよ。上の段はモンスター、下の段はアイテムだよ。"
           tapSignal={tapSignal}
           onAllShown={setReadDone}
         />
@@ -687,6 +714,14 @@ export function TutorialWelcome({
           onClick={() => onStart("summon")}
         >
           ガチャからはじめる
+        </button>
+        <button
+          type="button"
+          className="font-dot nda-guide-skip-fixed"
+          aria-label="チュートリアルをスキップする"
+          onClick={() => { skipTutorial(); onSkip?.(); }}
+        >
+          スキップ
         </button>
       </div>
     </div>
@@ -975,7 +1010,19 @@ function TutorialOverlayInner({
   // 黄色枠も黒い覆いも完全に消して自由に攻撃させる。
   // アイテムチャンスの段で吹き出しがまた出る。
   if (step.hidden || (step.id === "skill" && readDone)) {
-    return <div className="nda-guide-root" style={{ pointerEvents: "none" }} aria-hidden="true" />;
+    return (
+      <div className="nda-guide-root" style={{ pointerEvents: "none" }}>
+        <button
+          type="button"
+          className="font-dot nda-guide-skip-fixed"
+          style={{ pointerEvents: "auto" }}
+          aria-label="チュートリアルをスキップする"
+          onClick={() => { skipTutorial(); onClose(); }}
+        >
+          スキップ
+        </button>
+      </div>
+    );
   }
   const vw = window.innerWidth;
   const vh = window.innerHeight;
@@ -1012,6 +1059,14 @@ function TutorialOverlayInner({
         </div>
       )}
 
+      <button
+        type="button"
+        className="font-dot nda-guide-skip-fixed"
+        aria-label="チュートリアルをスキップする"
+        onClick={() => { skipTutorial(); onClose(); }}
+      >
+        スキップ
+      </button>
       <div
         ref={guideRef}
         className={`nda-guide-panel${step.id === "skill" ? " nda-guide-panel--center" : panelAtTop ? " nda-guide-panel--top" : ""}`}
