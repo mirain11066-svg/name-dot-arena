@@ -22,6 +22,7 @@ import { MyColleView } from "./mycolle"; // nda-mycolle-v1
 import mycolleEntryArt from "./assets/mycolle-bg-castle.webp"; // nda-mycolle-entry-topright-v1
 import { InstallGuide, shouldShowInstallGuide } from "./install-guide";
 import { getFpsMode, setFpsMode, shouldShowPerfGuide, markPerfGuideSeen, type FpsMode } from "./fps"; // nda-perf-guide-v1
+import { LANGUAGES, hasChosenLanguage, t, useLanguage, type LangCode } from "./i18n"; // nda-i18n-18-v1
 import {
 TutorialOverlay,
 TutorialWelcome,
@@ -6795,6 +6796,9 @@ function RisingDots() {
 }
 
 export function App() {
+  const [lang, setLang] = useLanguage(); // nda-i18n-18-v1
+  const [langGuide, setLangGuide] = useState(() => !hasChosenLanguage());
+  const [langPick, setLangPick] = useState<LangCode>(lang);
   useEffect(() => {
     installAudioUnlock();
     return installUiTapSe(); // nda-ui-tap-se-v1
@@ -7174,13 +7178,13 @@ export function App() {
     } catch { /* user cancelled */ }
   };
   const tabs: { id: string; label: string; icon: string | null; active: boolean; onClick: () => void; badge?: number }[] = [
-    { id: "kourin", label: "降臨", icon: iconKourin, active: tab === "battle" && battleEntry.mode === "score", onClick: () => { setBattleEntry({ mode: "score", nonce: Date.now() }); setTab("battle"); } },
-    { id: "summon", label: "ガチャ", icon: navSummonIcon, active: tab === "summon", onClick: () => setTab("summon") },
-    { id: "solo", label: "ソロプレイ", icon: iconSolo, active: tab === "battle" && battleEntry.mode === "cpu", onClick: () => { setBattleEntry({ mode: "cpu", nonce: Date.now() }); setTab("battle"); } },
-    { id: "battle", label: "バトル", icon: navBattleIcon, active: tab === "battle" && battleEntry.mode === null, onClick: () => { setBattleEntry({ mode: null, nonce: Date.now() }); setTab("battle"); } },
-    { id: "cards", label: `カード${cards.length ? ` ${cards.length}` : ""}`, icon: navCardIcon, active: tab === "cards" || tab === "collection" || tab === "deck", onClick: () => setTab("cards") },
-    { id: "shop", label: "ショップ", icon: iconShop, active: tab === "shop", onClick: () => setTab("shop") },
-    { id: "share", label: "共有", icon: iconShare, active: false, onClick: () => void shareGame() },
+    { id: "kourin", label: t(lang, "kourin"), icon: iconKourin, active: tab === "battle" && battleEntry.mode === "score", onClick: () => { setBattleEntry({ mode: "score", nonce: Date.now() }); setTab("battle"); } },
+    { id: "summon", label: t(lang, "gacha"), icon: navSummonIcon, active: tab === "summon", onClick: () => setTab("summon") },
+    { id: "solo", label: t(lang, "solo"), icon: iconSolo, active: tab === "battle" && battleEntry.mode === "cpu", onClick: () => { setBattleEntry({ mode: "cpu", nonce: Date.now() }); setTab("battle"); } },
+    { id: "battle", label: t(lang, "battle"), icon: navBattleIcon, active: tab === "battle" && battleEntry.mode === null, onClick: () => { setBattleEntry({ mode: null, nonce: Date.now() }); setTab("battle"); } },
+    { id: "cards", label: `${t(lang, "cards")}${cards.length ? ` ${cards.length}` : ""}`, icon: navCardIcon, active: tab === "cards" || tab === "collection" || tab === "deck", onClick: () => setTab("cards") },
+    { id: "shop", label: t(lang, "shop"), icon: iconShop, active: tab === "shop", onClick: () => setTab("shop") },
+    { id: "share", label: t(lang, "share"), icon: iconShare, active: false, onClick: () => void shareGame() },
   ];
 
   // Non-battle BGM: the player's mp3 everywhere outside an
@@ -7370,11 +7374,11 @@ export function App() {
               scroll / friend / settings, all into その他. */}
           <div className="hidden shrink-0 items-center gap-1.5 self-center md:flex" aria-label="お知らせ・プレゼント・フレンド・設定">
             {[
-              { label: "メール", badge: mailBadge, art: iconMail, go: () => goOther("mail") },
-              { label: "あいことば", badge: 0, art: iconGift, go: () => goOther("password") },
-              { label: "ミッション", badge: missionBadge, art: iconScroll, go: () => setTab("mission") },
-              { label: "フレンド", badge: friendRequestBadge, art: iconFriend, go: () => setTab("friend") },
-              { label: "設定", badge: 0, art: iconGear, go: () => goOther("settings") },
+              { label: t(lang, "mail"), badge: mailBadge, art: iconMail, go: () => goOther("mail") },
+              { label: t(lang, "password"), badge: 0, art: iconGift, go: () => goOther("password") },
+              { label: t(lang, "mission"), badge: missionBadge, art: iconScroll, go: () => setTab("mission") },
+              { label: t(lang, "friend"), badge: friendRequestBadge, art: iconFriend, go: () => setTab("friend") },
+              { label: t(lang, "settings"), badge: 0, art: iconGear, go: () => goOther("settings") },
             ].map((b) => (
               <button
                 key={b.label}
@@ -7479,14 +7483,14 @@ export function App() {
             onGoFriend={() => setTab("friend")}
             friendBadge={friendRequestBadge}
             topIcons={[
-              { label: "メール", badge: mailBadge, art: iconMail, go: () => goOther("mail") },
-              { label: "あいことば", badge: 0, art: iconGift, go: () => goOther("password") },
+              { label: t(lang, "mail"), badge: mailBadge, art: iconMail, go: () => goOther("mail") },
+              { label: t(lang, "password"), badge: 0, art: iconGift, go: () => goOther("password") },
               // nda-mission-sp-icon-v1: スマホ版にもミッションの
               // アイコンと枠（rivals-top-iconの生成枠）を出す。
               // PC上部と同じ5つ並びにそろえる。
-              { label: "ミッション", badge: missionBadge, art: iconScroll, go: () => setTab("mission") },
-              { label: "フレンド", badge: friendRequestBadge, art: iconFriend, go: () => setTab("friend") },
-              { label: "設定", badge: 0, art: iconGear, go: () => goOther("settings") },
+              { label: t(lang, "mission"), badge: missionBadge, art: iconScroll, go: () => setTab("mission") },
+              { label: t(lang, "friend"), badge: friendRequestBadge, art: iconFriend, go: () => setTab("friend") },
+              { label: t(lang, "settings"), badge: 0, art: iconGear, go: () => goOther("settings") },
             ]}
             cards={tutorialRentals.length ? [...cards, ...tutorialRentals] : cards}
             initialCardId={battleCardId}
@@ -7627,7 +7631,34 @@ export function App() {
       </nav>
       )}
 
-      {perfGuide && (
+      {langGuide && (
+        <div className="nda-language-guide-v1 fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true" aria-label={t(langPick, "chooseLanguage")}>
+          <div className="font-dot w-full max-w-md rounded-[26px] border-[3px] border-[#a87b14] px-5 py-5 text-center shadow-[0_6px_0_#6e4f08,0_24px_50px_rgba(74,48,8,0.5)]" style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)", maxHeight: "calc(var(--app-h, 100dvh) - 32px)", overflowY: "auto" }}>
+            <h2 className="text-[23px] font-black text-[#4a3200]">{t(langPick, "chooseLanguage")}</h2>
+            <p className="mt-1.5 text-[13.5px] font-bold text-[#7a5a1e]">{t(langPick, "laterChange")}</p>
+            <div className="mt-4 grid grid-cols-3 gap-2" role="radiogroup" aria-label={t(langPick, "language")}>
+              {LANGUAGES.map((l) => {
+                const selected = langPick === l.code;
+                return (
+                  <button key={l.code} type="button" role="radio" aria-checked={selected} aria-label={l.label}
+                    onClick={() => { setLangPick(l.code); setLang(l.code); }}
+                    className="font-dot min-h-[48px] rounded-xl px-1 py-1.5 text-[13px] font-black active:translate-y-[1px]"
+                    style={{ background: selected ? "linear-gradient(180deg,#ffe27a,#e8b81e)" : "linear-gradient(180deg,#fffdf4,#f3e5bd)", border: `2.5px solid ${selected ? "#a87b14" : "#c9b078"}`, color: selected ? "#4a3200" : "#7a6a45" }}>
+                    {selected ? "● " : ""}{l.label}
+                  </button>
+                );
+              })}
+            </div>
+            <button type="button" className="font-dot mt-4 min-h-[56px] w-full rounded-full border-[3px] border-[#a87b14] text-[18px] font-black text-[#2a1c00] shadow-[0_4px_0_#6e4f08] active:translate-y-[1px]"
+              style={{ background: "linear-gradient(180deg,#ffe27a,#e8b81e)" }}
+              onClick={() => { setLang(langPick); setLangGuide(false); }}>
+              {t(langPick, "decide")}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {perfGuide && !langGuide && (
         <div className="nda-perf-guide-v1 fixed inset-0 z-[95] flex items-center justify-center bg-black/70 p-4"
           role="dialog" aria-modal="true" aria-label="パフォーマンス設定">
           <div className="font-dot w-full max-w-md rounded-[26px] border-[3px] border-[#a87b14] px-5 py-5 text-center shadow-[0_6px_0_#6e4f08,0_24px_50px_rgba(74,48,8,0.5)]"

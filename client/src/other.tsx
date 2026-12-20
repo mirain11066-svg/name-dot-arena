@@ -21,6 +21,7 @@ type SoundSettings,
 } from "./audio";
 import { CardView } from "./card";
 import { getFpsMode, setFpsMode, type FpsMode } from "./fps"; // nda-fps-setting-v1
+import { LANGUAGES, t, useLanguage } from "./i18n"; // nda-i18n-18-v1
 import type { Card } from "./game";
 import { ensureIllustration } from "./real-art";
 import type { TutorialKind } from "./tutorial";
@@ -74,6 +75,7 @@ function VolumeSlider({
 }
 
 function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void }) {
+  const [lang, setLang] = useLanguage(); // nda-i18n-18-v1
   const [settings, setSettings] = useState<SoundSettings>(() =>
     getSoundSettings(),
   );
@@ -93,25 +95,41 @@ function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void
   };
   return (
     <div className="mx-auto w-full max-w-2xl px-4 pb-6 pt-2">
-      <h2 className="font-dot other-heading">設定</h2>
+      <h2 className="font-dot other-heading">{t(lang, "settings")}</h2>
+      <section aria-label={t(lang, "language")} className="mt-3 rounded-2xl px-4 py-3" style={panelStyle}>
+        <h3 className="font-dot text-[16px] text-[#7a5200]">{t(lang, "language")}</h3>
+        <div className="mt-2 grid grid-cols-3 gap-2" role="radiogroup" aria-label={t(lang, "language")}>
+          {LANGUAGES.map((l) => {
+            const selected = lang === l.code;
+            return (
+              <button key={l.code} type="button" role="radio" aria-checked={selected} aria-label={l.label}
+                onClick={() => setLang(l.code)}
+                className="font-dot min-h-[48px] rounded-xl px-1 py-1.5 text-[13px] font-black active:translate-y-[1px]"
+                style={{ background: selected ? "linear-gradient(180deg,#ffe27a,#e8b81e)" : "linear-gradient(180deg,#fffdf4,#f3e5bd)", border: `2.5px solid ${selected ? "#a87b14" : "#c9b078"}`, color: selected ? "#4a3200" : "#7a6a45" }}>
+                {selected ? "● " : ""}{l.label}
+              </button>
+            );
+          })}
+        </div>
+      </section>
       <section
         aria-label="サウンド設定"
         className="mt-3 rounded-2xl px-4 py-3"
         style={panelStyle}
       >
-        <h3 className="font-dot text-[16px] text-[#7a5200]">サウンド</h3>
+        <h3 className="font-dot text-[16px] text-[#7a5200]">{t(lang, "sound")}</h3>
         <VolumeSlider
-          label="マスター音量"
+          label={t(lang, "master")}
           value={settings.master}
           onChange={(master) => update({ master })}
         />
         <VolumeSlider
-          label="音楽"
+          label={t(lang, "music")}
           value={settings.music}
           onChange={(music) => update({ music })}
         />
         <VolumeSlider
-          label="効果音"
+          label={t(lang, "se")}
           value={settings.se}
           onChange={(se) => update({ se })}
         />
@@ -167,7 +185,7 @@ function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void
         className="mt-3 rounded-2xl px-4 py-3"
         style={panelStyle}
       >
-        <h3 className="font-dot text-[16px] text-[#7a5200]">ホーム背景</h3>
+        <h3 className="font-dot text-[16px] text-[#7a5200]">{t(lang, "homeBg")}</h3>
         <div className="mt-2 grid grid-cols-3 gap-2" role="radiogroup" aria-label="ホーム背景を選ぶ">
           {[
             { v: "bright", label: "明るい城下町" },
@@ -190,7 +208,7 @@ function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void
             );
           })}
         </div>
-        <h3 className="font-dot mt-4 text-[16px] text-[#7a5200]">ホームBGM</h3>
+        <h3 className="font-dot mt-4 text-[16px] text-[#7a5200]">{t(lang, "homeBgm")}</h3>
         <div className="mt-2 grid grid-cols-2 gap-2" role="radiogroup" aria-label="ホームBGMを選ぶ">
           {[
             { v: "random", label: "ランダム" },
