@@ -14543,3 +14543,37 @@ html[data-nda-fps="30"] .battle-arena .nda-victory-chest{animation-duration:.45s
 .nda-chest-open-flash{position:absolute;left:50%;top:42%;width:180px;height:180px;border-radius:50%;pointer-events:none;z-index:4;background:radial-gradient(circle,rgba(255,255,235,1) 0%,rgba(255,230,140,.85) 38%,rgba(255,200,60,0) 70%)}
 .nda-chest-open-rays{position:absolute;left:50%;top:42%;width:340px;height:340px;border-radius:50%;pointer-events:none;z-index:3;background:repeating-conic-gradient(from 0deg,rgba(255,230,140,.75) 0deg 7deg,rgba(255,230,140,0) 7deg 18deg);-webkit-mask-image:radial-gradient(circle,#000 0%,transparent 68%);mask-image:radial-gradient(circle,#000 0%,transparent 68%)}
 .nda-chest-dust-ring{position:absolute;left:50%;bottom:8px;width:170px;height:44px;border-radius:50%;pointer-events:none;z-index:2;border:5px solid rgba(255,240,200,.85);box-shadow:0 0 18px rgba(255,230,140,.8)}
+
+/* nda-chest-center-v5 (2026-12-20): 宝箱は右下ではなく
+   画面の真ん中に上からゴトンと落ちてくる。 */
+.nda-victory-chest-wrap{
+  position:fixed !important;
+  left:50% !important;right:auto !important;
+  top:52% !important;bottom:auto !important;
+  z-index:9999 !important;
+  pointer-events:auto !important;
+  animation:none !important;
+}
+.nda-victory-chest{width:min(52vw,260px) !important}
+
+/* nda-chest-lid-v6 (2026-12-20): 開封演出で宝箱の口（蓋）が
+   開く。蓋（上46%）と本体（下部）を同じ絵から分けて描画し、
+   5回目で蓋が左の蝶番から大きく開いて中から光が漏れる。 */
+.nda-victory-chest{position:relative !important;background-image:none !important;overflow:visible !important}
+.nda-chest-body,.nda-chest-lid,.nda-chest-inner-glow{position:absolute;display:block;pointer-events:none;background-repeat:no-repeat}
+.nda-chest-body{inset:0;background-size:100% 100%;background-position:center;clip-path:inset(44% 0 0 0);z-index:1}
+.nda-chest-inner-glow{left:8%;right:8%;top:26%;height:34%;z-index:2;opacity:0;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,255,235,1) 0%,rgba(255,217,74,.95) 42%,rgba(255,180,40,0) 72%)}
+.nda-chest-lid{left:0;top:0;width:100%;height:46%;z-index:3;background-size:100% 217.4%;background-position:top center;transform-origin:7% 97%}
+.nda-victory-chest--open .nda-chest-lid{animation:nda-chest-lid-open .7s cubic-bezier(.2,1.45,.4,1) both !important}
+.nda-victory-chest--open .nda-chest-inner-glow{animation:nda-chest-glow-in .7s ease-out both !important}
+@keyframes nda-chest-lid-open{
+  0%{transform:rotate(0deg) translate(0,0)}
+  55%{transform:rotate(-52deg) translate(-7%,-16%)}
+  78%{transform:rotate(-43deg) translate(-5%,-11%)}
+  100%{transform:rotate(-48deg) translate(-6%,-13%)}
+}
+@keyframes nda-chest-glow-in{0%{opacity:0;transform:scale(.4)}55%{opacity:1;transform:scale(1.25)}100%{opacity:.95;transform:scale(1.05)}}
+@media (prefers-reduced-motion:reduce){
+  .nda-victory-chest--open .nda-chest-lid{animation:nda-chest-lid-open .7s cubic-bezier(.2,1.45,.4,1) both !important;animation-duration:.7s !important}
+  .nda-victory-chest--open .nda-chest-inner-glow{animation:nda-chest-glow-in .7s ease-out both !important;animation-duration:.7s !important}
+}
