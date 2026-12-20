@@ -699,10 +699,8 @@ export function TutorialWelcome({
       }}
     >
       <div className="nda-guide-welcome-card">
-        <p className="font-dot nda-guide-kicker">ようこそ</p>
-        <h2 className="font-dot nda-guide-welcome-title">ネームドットアリーナへ！</h2>
         <GuideBubble
-          text="ようこそ、ネームドットアリーナへ！ 名前を書いたチケットを入れてダイヤルを回すと、その名前のカードが生まれるよ。上の段はモンスター、下の段はアイテムだよ。"
+          text="名前を書いたチケットを入れてダイヤルを回すと、その名前のカードが生まれるよ。上の段はモンスター、下の段はアイテムだよ。"
           tapSignal={tapSignal}
           onAllShown={setReadDone}
         />
