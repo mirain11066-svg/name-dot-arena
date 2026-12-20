@@ -6293,11 +6293,24 @@ function ProfileSetup({
   const save = useMutation({
     mutationFn: async () =>
       await api.setPlayerProfile({ name: name.trim(), avatarId: avatarId ?? "m01" }),
-    onSuccess: () => {
+    onSuccess: (res) => {
+      // nda-avatar-decide-v1: 保存できたら再取得を待たず即進む。
+      // 再取得が遅い/失敗すると「この姿で決定」を押しても
+      // セットアップ画面から進まなかった。
+      queryClient.setQueryData(["profile"], (old: unknown) =>
+        old && typeof old === "object"
+          ? { ...(old as Record<string, unknown>), playerName: res.playerName, avatarId: res.avatarId }
+          : old,
+      );
       void queryClient.invalidateQueries({ queryKey: ["profile"] });
       onDone();
     },
-    onError: () => setNameError("保存に失敗しました。もう一度試してください。"),
+    onError: (e) =>
+      setNameError(
+        e instanceof Error && e.message
+          ? `保存に失敗しました。${e.message}`
+          : "保存に失敗しました。もう一度試してください。",
+      ),
   });
   const picked = avatarById(avatarId);
 
@@ -6572,6 +6585,11 @@ function ProfileSetup({
               className="sticky bottom-0 z-20 mx-auto mt-6 grid w-full max-w-3xl grid-cols-[130px_1fr] gap-3 pb-1 pt-3 sm:grid-cols-[170px_1fr]"
               style={{ background: "linear-gradient(180deg, transparent, rgba(243,229,189,0.96) 38%)" }}
             >
+              {nameError && (
+                <p className="col-span-2 text-center text-[15px] font-bold text-[#b3261e]" role="alert">
+                  {nameError}
+                </p>
+              )}
               <button
                 type="button"
                 onClick={() => setStep(1)}
