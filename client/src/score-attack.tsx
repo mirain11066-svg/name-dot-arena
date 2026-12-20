@@ -13,6 +13,11 @@ import { api } from "./api";
 import { shareRanking } from "./share-rank";
 import { CardTile, SkillRubyName, StatusText } from "./card";
 import ajurozakArt from "./assets/ajurozak-art.webp";
+
+// nda-kourin-boss-fixed-v1 (2026-12-20): 降臨ボスは週替わりで
+// 変えない。来週も邪神アジュロザークがそのまま出る。
+// ランキングだけが週ごとに切り替わる。
+export const KOURIN_BOSS_SPECIES = "ajurozak";
 import {
   ELEMENT_COLORS,
   ELEMENT_NAMES,
@@ -301,7 +306,7 @@ export function ScoreAttackView({
           Rule chips and rank live elsewhere; the boss art is
           as large as the panel allows without hiding the UI. */}
       {screen === "lobby" && <div className="kourin-boss mx-auto mt-1.5 flex w-full max-w-[720px] shrink-0 items-center gap-3 rounded-2xl px-3 py-2"
-        role="img" aria-label="今週のボス 邪神アジュロザーク。属性ダークネス・ホラー、こうげき48、すばやさ38。アビリティ邪神のオーラで1ラウンドに2回行動し、ブレイブ属性がとても効きやすい。わざはアジュロラッシュ、たぎる、邪神のおたけび、邪眼">
+        data-kourin-boss={KOURIN_BOSS_SPECIES} role="img" aria-label="今週のボス 邪神アジュロザーク。来週も同じボスが出る。属性ダークネス・ホラー、こうげき48、すばやさ38。アビリティ邪神のオーラで1ラウンドに2回行動し、ブレイブ属性がとても効きやすい。わざはアジュロラッシュ、たぎる、邪神のおたけび、邪眼">
         <span className="relative shrink-0" aria-hidden="true">
           <img src={ajurozakArt} alt="" aria-hidden="true" className="kourin-boss-art"
             style={{ width: "clamp(118px, 30vw, 248px)", height: "clamp(92px, 17dvh, 196px)" }} />
