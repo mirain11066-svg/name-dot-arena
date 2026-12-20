@@ -14725,3 +14725,59 @@ html[data-nda-fps="30"] .battle-arena .nda-victory-chest{animation-duration:.45s
 @media (prefers-reduced-motion:reduce){
   .nda-chest-label.nda-chest-akero{animation:nda-dial-mawase-pulse .62s ease-in-out infinite alternate !important;animation-duration:.62s !important}
 }
+
+/* nda-chest-dopa-full-v9 (2026-12-20): 宝箱開封演出が重い・
+   見切れる指摘。後ろドパは画面全体の固定レイヤー2枚
+   (放射光+グロー、transformのみ) にし、粒の影や
+   drop-shadow等の重い描画を削って軽くする。
+   開けろ！はタップ毎に色・傾き・大きさがどんどん変わる。 */
+.nda-victory-chest-wrap::before,.nda-victory-chest-wrap::after{content:none !important;animation:none !important}
+.nda-chest-dopa-bg{position:fixed;inset:0;z-index:140;pointer-events:none;overflow:hidden}
+.nda-chest-dopa-bg::before{
+  content:"";position:absolute;left:50%;top:52%;width:170vmax;height:170vmax;
+  transform:translate(-50%,-50%);border-radius:50%;will-change:transform;
+  background:repeating-conic-gradient(from 0deg,rgba(255,232,140,.8) 0deg 6deg,rgba(255,200,60,0) 6deg 15deg);
+  -webkit-mask-image:radial-gradient(circle,#000 0%,rgba(0,0,0,.75) 45%,transparent 72%);
+  mask-image:radial-gradient(circle,#000 0%,rgba(0,0,0,.75) 45%,transparent 72%);
+  animation:nda-chest-behind-rays 9s linear infinite !important;animation-duration:9s !important;
+}
+.nda-chest-dopa-bg::after{
+  content:"";position:absolute;left:50%;top:52%;width:120vmin;height:120vmin;
+  transform:translate(-50%,-50%);border-radius:50%;will-change:transform,opacity;
+  background:radial-gradient(circle,rgba(255,246,200,.95) 0%,rgba(255,217,74,.75) 34%,rgba(244,169,47,.35) 58%,rgba(244,169,47,0) 74%);
+  animation:nda-chest-behind-glow 1.1s ease-in-out infinite alternate !important;animation-duration:1.1s !important;
+}
+.nda-chest-dopa-bg--t0{opacity:.55}.nda-chest-dopa-bg--t1{opacity:.68}
+.nda-chest-dopa-bg--t2{opacity:.8}.nda-chest-dopa-bg--t3{opacity:.92}
+.nda-chest-dopa-bg--t4{opacity:1}.nda-chest-dopa-bg--t5{opacity:1}
+.nda-chest-dopa-bg--t3::before{background:repeating-conic-gradient(from 0deg,rgba(255,190,230,.85) 0deg 6deg,rgba(240,98,146,0) 6deg 15deg)}
+.nda-chest-dopa-bg--t4::before,.nda-chest-dopa-bg--t5::before{background:repeating-conic-gradient(from 0deg,rgba(160,240,255,.9) 0deg 5deg,rgba(255,217,74,0) 5deg 13deg)}
+/* 軽量化: 粒・フラッシュ・放射の重い影を外す */
+.nda-chest-spark{box-shadow:none !important;will-change:transform,opacity}
+.nda-chest-open-flash{width:170px !important;height:170px !important;will-change:transform,opacity}
+.nda-chest-open-rays{width:min(96vw,420px) !important;height:min(96vw,420px) !important;will-change:transform,opacity}
+.nda-victory-chest--kakuen{filter:none !important}
+/* 開けろ！タップ毎にどんどんドパ: 色・縁・傾き・大きさ変化 */
+.nda-chest-label.nda-chest-akero{--akero-rot:0deg;--akero-skew:0deg;--akero-scale:1;
+  animation:nda-chest-akero-dopa .55s ease-in-out infinite alternate !important;animation-duration:.55s !important}
+@keyframes nda-chest-akero-dopa{
+  from{transform:rotate(var(--akero-rot)) skewX(var(--akero-skew)) scale(calc(var(--akero-scale) * .96))}
+  to{transform:rotate(calc(var(--akero-rot) * -1)) skewX(calc(var(--akero-skew) * -1)) scale(calc(var(--akero-scale) * 1.07))}
+}
+.nda-chest-akero--t1{--akero-rot:-3deg;--akero-skew:-4deg;--akero-scale:1.06;color:#fff7ae !important;
+  -webkit-text-stroke:3px #ea580c;
+  text-shadow:0 4px 0 #9a3412,0 8px 0 rgba(124,45,18,.55),0 0 30px rgba(255,170,40,1),0 14px 30px rgba(60,36,0,.55) !important}
+.nda-chest-akero--t2{--akero-rot:4deg;--akero-skew:5deg;--akero-scale:1.13;color:#ffe4f3 !important;
+  -webkit-text-stroke:3px #be185d;letter-spacing:.12em !important;
+  text-shadow:0 4px 0 #831843,0 8px 0 rgba(80,7,36,.55),0 0 34px rgba(240,98,146,1),0 0 60px rgba(255,217,74,.9) !important}
+.nda-chest-akero--t3{--akero-rot:-6deg;--akero-skew:-7deg;--akero-scale:1.2;color:#e0fbff !important;
+  -webkit-text-stroke:3px #0369a1;letter-spacing:.16em !important;
+  text-shadow:0 4px 0 #075985,0 8px 0 rgba(8,47,73,.55),0 0 38px rgba(56,189,248,1),0 0 70px rgba(240,98,146,.95) !important}
+.nda-chest-akero--t4{--akero-rot:7deg;--akero-skew:8deg;--akero-scale:1.28;color:#fffbe6 !important;
+  -webkit-text-stroke:4px #7c2d12;letter-spacing:.2em !important;
+  text-shadow:0 4px 0 #b91c1c,0 8px 0 #be185d,0 12px 0 rgba(3,105,161,.7),0 0 44px rgba(255,217,74,1),0 0 90px rgba(125,243,255,1) !important}
+@media (prefers-reduced-motion:reduce){
+  .nda-chest-dopa-bg::before{animation:nda-chest-behind-rays 9s linear infinite !important;animation-duration:9s !important}
+  .nda-chest-dopa-bg::after{animation:nda-chest-behind-glow 1.1s ease-in-out infinite alternate !important;animation-duration:1.1s !important}
+  .nda-chest-label.nda-chest-akero{animation:nda-chest-akero-dopa .55s ease-in-out infinite alternate !important;animation-duration:.55s !important}
+}
