@@ -2052,10 +2052,10 @@ function CardViewInner({
   // caps at roughly half the name's size.
   const nameFontSize =
     (compact
-      ? Math.min(17, Math.floor(nameBudget / Math.max(1, fighter.name.length)))
-      : Math.min(38, Math.floor(nameBudget / Math.max(1, fighter.name.length)))) * nameFit;
+      ? Math.min(14, Math.floor(nameBudget / Math.max(1, fighter.name.length)))
+      : Math.min(27, Math.floor(nameBudget / Math.max(1, fighter.name.length)))) * nameFit;
   const epithetFontSize =
-    Math.min(13, nameFontSize * 0.5, Math.floor(nameBudget / Math.max(1, fighter.epithet.length))) *
+    Math.min(11, nameFontSize * 0.5, Math.floor(nameBudget / Math.max(1, fighter.epithet.length))) *
     epithetFit;
   useEffect(() => {
     setNameFit(1);
@@ -2739,7 +2739,7 @@ function CardViewInner({
                 // proud title strip standing on the plate —
                 // never scattered bare across the character's
                 // face or the scenery.
-                padding: compact ? "5px 6px 5px 16px" : "7px 8px 7px 24px", // nda-card-name-wide-v2 名前の見える範囲を左へ超拡大
+                padding: compact ? "4px 4px 4px 8px" : "6px 5px 6px 10px", // nda-card-nameplate-small-v1 名前枠をカードに合わせて小さく
                 borderRadius: 10,
                 background:
                   "radial-gradient(rgba(244,201,47,0.10) 1.2px, transparent 1.6px) 0 0 / 8px 8px, linear-gradient(270deg, rgba(5,8,20,0.55) 0%, rgba(5,8,20,0.30) 72%, rgba(5,8,20,0) 100%)",
@@ -2827,7 +2827,7 @@ function CardViewInner({
                   // as messy); the excitement comes from the
                   // pop font, the size and the soft gradient.
                   whiteSpace: "nowrap",
-                  padding: "0 8px 0 10px", // nda-card-name-wide-v2
+                  padding: "0 2px", // nda-card-nameplate-small-v1
                   fontSize: nameFontSize,
                   lineHeight: 1.08,
                   letterSpacing: "0.03em",
