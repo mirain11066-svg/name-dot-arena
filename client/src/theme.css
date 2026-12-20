@@ -14577,3 +14577,28 @@ html[data-nda-fps="30"] .battle-arena .nda-victory-chest{animation-duration:.45s
   .nda-victory-chest--open .nda-chest-lid{animation:nda-chest-lid-open .7s cubic-bezier(.2,1.45,.4,1) both !important;animation-duration:.7s !important}
   .nda-victory-chest--open .nda-chest-inner-glow{animation:nda-chest-glow-in .7s ease-out both !important;animation-duration:.7s !important}
 }
+
+/* nda-chest-v7 (2026-12-20): 宝箱が見切れないサイズに。
+   蓋は横ではなく後ろ（奥）へ開く。暗転（z200）の下に置いて
+   暗転時も宝箱が消える。カード入手はガチャ風に大きく見せる。 */
+.nda-victory-chest-wrap{z-index:150 !important}
+.nda-victory-chest{width:min(44vw,220px) !important;perspective:720px}
+.nda-chest-label{max-width:92vw;white-space:normal !important;text-align:center;font-size:15px;line-height:1.25}
+.nda-chest-label--open{font-size:17px}
+.nda-chest-lid{transform-origin:50% 97% !important}
+.nda-victory-chest--open .nda-chest-lid{animation:nda-chest-lid-open-back .75s cubic-bezier(.2,1.3,.4,1) both !important}
+@keyframes nda-chest-lid-open-back{
+  0%{transform:rotateX(0deg)}
+  55%{transform:rotateX(84deg) translateY(-4%)}
+  78%{transform:rotateX(72deg) translateY(-2%)}
+  100%{transform:rotateX(78deg) translateY(-3%)}
+}
+@media (prefers-reduced-motion:reduce){
+  .nda-victory-chest--open .nda-chest-lid{animation:nda-chest-lid-open-back .75s cubic-bezier(.2,1.3,.4,1) both !important;animation-duration:.75s !important}
+}
+.nda-chest-card-reveal{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);z-index:160;pointer-events:none;display:flex;flex-direction:column;align-items:center;animation:nda-chest-card-pop .8s cubic-bezier(.2,1.5,.4,1) both}
+.nda-chest-card-reveal-rays{position:absolute;left:50%;top:52%;width:min(92vw,430px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,230,140,.8) 0deg 8deg,rgba(255,230,140,0) 8deg 20deg);-webkit-mask-image:radial-gradient(circle,#000 0%,transparent 68%);mask-image:radial-gradient(circle,#000 0%,transparent 68%);animation:nda-chest-rays-spin 7s linear infinite}
+.nda-chest-card-reveal-text{position:relative;z-index:2;font-size:clamp(18px,5.4vw,26px);font-weight:900;color:#fff;text-shadow:0 2px 0 #7a5200,0 0 18px rgba(244,201,47,.95);white-space:nowrap;margin-bottom:8px}
+.nda-chest-card-reveal-card{position:relative;z-index:2;width:min(46vw,205px);filter:drop-shadow(0 10px 26px rgba(0,0,0,.55)) drop-shadow(0 0 22px rgba(255,217,74,.85))}
+@keyframes nda-chest-card-pop{0%{transform:translate(-50%,-38%) scale(.35) rotateY(82deg);opacity:0}55%{transform:translate(-50%,-54%) scale(1.07) rotateY(-8deg);opacity:1}100%{transform:translate(-50%,-50%) scale(1) rotateY(0deg);opacity:1}}
+@keyframes nda-chest-rays-spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
