@@ -3769,7 +3769,7 @@ async function rollMyColleChest(ctx: Ctx, force = false): Promise<{ bgId: string
 // nda-victory-chest-v1: 勝利で50%宝箱。中身はCP/アイテム/
  // モンスター/チケット/称号ラッキーマン/ホーム背景/ホームBGM/
  // マイコレ背景。付与はここで確定し、クライアントは5タップ演出。
-export type VictoryChest = { kind: string; label: string; rewardKind: string; rewardLabel: string; rewardValue: string };
+export type VictoryChest = { kind: string; label: string; kakuenKind?: string; kakuenLabel?: string; rewardKind: string; rewardLabel: string; rewardValue: string }; // nda-chest-kakuen-v1
 const CHEST_ITEM_NAMES = ["回復ポーション","きずぐすり","毒薬","解毒剤","蘇生の羽根","爆弾","鉄の盾","疾風の羽根","力の指輪","守りのお守り"];
 async function rollVictoryChest(ctx: Ctx): Promise<VictoryChest | null> {
   // nda-victory-chest-v2: 勝利時は最低でも木の宝箱が毎回出る
@@ -3782,7 +3782,17 @@ async function rollVictoryChest(ctx: Ctx): Promise<VictoryChest | null> {
     { kind: "gradient", label: "ミスリルの宝箱", w: 4, cpMin: 800, cpMax: 1200, tickets: 50, rare: 5 },
   ];
   let roll = Math.random() * 100;
-  const tier = tiers.find((t) => (roll -= t.w) < 0) ?? tiers[0]!;
+  const firstTier = tiers.find((t) => (roll -= t.w) < 0) ?? tiers[0]!;
+  // nda-chest-kakuen-v1: 10%で確変（3回目のタップで演出）。
+  // まず1ランクアップ、2ランク以上アップする確率は元の
+  // レアリティが高いほど低い。中身はアップ後のレアリティで確定。
+  let tier = firstTier;
+  if (firstTier.rare < 5 && Math.random() < 0.1) {
+    tier = tiers[firstTier.rare + 1]!;
+    const extraP = [0.45, 0.35, 0.25, 0.16, 0.08][firstTier.rare] ?? 0;
+    while (tier.rare < 5 && Math.random() < extraP) tier = tiers[tier.rare + 1]!;
+  }
+  const kakuen = tier.rare > firstTier.rare ? { kakuenKind: tier.kind, kakuenLabel: tier.label } : {};
   const r = tier.rare;
   const rewards = [
     { k: "cp", w: 46 - r * 6 }, { k: "item", w: 12 + r }, { k: "monster", w: 10 + r * 2 },
@@ -3793,7 +3803,7 @@ async function rollVictoryChest(ctx: Ctx): Promise<VictoryChest | null> {
   const rewardKind = (rewards.find((r) => (roll -= r.w) < 0) ?? rewards[0]!).k;
   const db = ctx.db<typeof schema>();
   const prof = await ensureProfile(ctx);
-  const base = { kind: tier.kind, label: tier.label };
+  const base = { kind: firstTier.kind, label: firstTier.label, ...kakuen }; // nda-chest-kakuen-v1
   if (rewardKind === "ticket") {
     const st = settleEnergy(prof);
     await db.update(schema.profile).set({ summonEnergy: st.energy + tier.tickets, summonEnergyAt: st.anchor }).where(eq(schema.profile.id, prof.id));
@@ -5666,7 +5676,7 @@ export const Actions = {
       // 勝利報酬の宝箱 (nda-mycolle-v1): 確率で新しい
       // マイコレ背景が手に入る。
       chestBg: z.object({ bgId: z.string(), bgName: z.string() }).nullable(),
-      chest: z.object({ kind: z.string(), label: z.string(), rewardKind: z.string(), rewardLabel: z.string(), rewardValue: z.string() }).nullable().optional(),
+      chest: z.object({ kind: z.string(), label: z.string(), kakuenKind: z.string().optional(), kakuenLabel: z.string().optional(), rewardKind: z.string(), rewardLabel: z.string(), rewardValue: z.string() }).nullable().optional(), // nda-chest-kakuen-v1
       levelUp: expAwardSchema,
       rank: z
         .object({

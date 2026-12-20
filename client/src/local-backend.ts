@@ -400,7 +400,17 @@ function rollVictoryChestLocal() {
     { kind: "gradient", label: "ミスリルの宝箱", w: 4, cpMin: 800, cpMax: 1200, tickets: 50, rare: 5 },
   ];
   let roll = Math.random() * 100;
-  const tier = tiers.find((t) => (roll -= t.w) < 0) ?? tiers[0]!;
+  const firstTier = tiers.find((t) => (roll -= t.w) < 0) ?? tiers[0]!;
+  // nda-chest-kakuen-v1: 10%で確変（3回目のタップで演出）。
+  // まず1ランクアップ、2ランク以上アップする確率は元の
+  // レアリティが高いほど低い。中身はアップ後のレアリティで確定。
+  let tier = firstTier;
+  if (firstTier.rare < 5 && Math.random() < 0.1) {
+    tier = tiers[firstTier.rare + 1]!;
+    const extraP = [0.45, 0.35, 0.25, 0.16, 0.08][firstTier.rare] ?? 0;
+    while (tier.rare < 5 && Math.random() < extraP) tier = tiers[tier.rare + 1]!;
+  }
+  const kakuen = tier.rare > firstTier.rare ? { kakuenKind: tier.kind, kakuenLabel: tier.label } : {};
   const r = tier.rare;
   const rewards = [
     { k: "cp", w: 46 - r * 6 }, { k: "item", w: 12 + r }, { k: "monster", w: 10 + r * 2 },
@@ -409,7 +419,7 @@ function rollVictoryChestLocal() {
   ];
   roll = Math.random() * rewards.reduce((a, x) => a + x.w, 0);
   const rewardKind = (rewards.find((r) => (roll -= r.w) < 0) ?? rewards[0]!).k;
-  const base = { kind: tier.kind, label: tier.label };
+  const base = { kind: firstTier.kind, label: firstTier.label, ...kakuen }; // nda-chest-kakuen-v1
   if (rewardKind === "ticket") {
     settleTickets(s); s.tickets = (s.tickets ?? 0) + tier.tickets;
     return { ...base, rewardKind, rewardLabel: `ガチャチケット×${tier.tickets}`, rewardValue: String(tier.tickets) };
