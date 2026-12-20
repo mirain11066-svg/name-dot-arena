@@ -2136,7 +2136,6 @@ function SummonView({
           <span className="gacha-xshare-sparks" aria-hidden="true"><i /><i /><i /><i /><i /><i /></span>
           <button type="button" className="gacha-xshare-close" aria-label="閉じる" onClick={closeXSharePopup}>×</button>
           <img src={gachaTicketArt} alt="" aria-hidden="true" draggable={false} className="gacha-xshare-ticket" />
-          <span className="nda-chest-ticket nda-chest-ticket--small" aria-hidden="true" style={{ margin: "2px auto 6px" }}><span className="nda-chest-ticket-main"><span className="nda-chest-ticket-title">GACHA TICKET</span><span className="nda-chest-ticket-sub">ネームドットアリーナ</span></span><span className="nda-chest-ticket-count">×100</span></span>
           <p className="gacha-xshare-title font-dot">ガチャチケット<br /><b>100枚ゲット！</b></p>
           <p className="gacha-xshare-sub font-dot">毎日ログインでもらえる！</p>
           <button type="button" className="gacha-xshare-btn font-dot" onClick={shareTicketsOnX}>
@@ -7631,7 +7630,7 @@ export function App() {
           >
             <p className="text-[22px] font-bold text-[#4a3200]">レベルアップ！ Lv{levelUpPop}</p>
             <p className="mt-1 text-[13.5px] font-bold text-[#8a6a24]">CPとガチャチケットをもらった！</p>
-            <span className="nda-chest-ticket nda-chest-ticket--small" aria-hidden="true" style={{ margin: "8px auto 2px" }}><span className="nda-chest-ticket-main"><span className="nda-chest-ticket-title">GACHA TICKET</span><span className="nda-chest-ticket-sub">ネームドットアリーナ</span></span><span className="nda-chest-ticket-count">GET!</span></span>
+            <img src={gachaTicketArt} alt="" aria-hidden="true" draggable={false} style={{ display: "block", width: 190, maxWidth: "72%", margin: "8px auto 2px", objectFit: "contain", filter: "drop-shadow(0 4px 6px rgba(0,0,0,0.35))" }} />
             <div className="mt-2 flex justify-center">
               <TitleBadge titleId={profile.data.titleId} level={levelUpPop} width={196} />
             </div>
