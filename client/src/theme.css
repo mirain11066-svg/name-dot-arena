@@ -14928,3 +14928,6 @@ html[data-nda-fps="30"] .battle-arena .nda-victory-chest{animation-duration:.45s
 @keyframes nda-title-hero-in { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @keyframes nda-title-hero-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
 @media (prefers-reduced-motion: reduce) { .title-hero-card-art { animation: none !important; } }
+
+/* nda-tutorial-churia-v1: 案内役チュリア全身が小さくならないよう少し大きく */
+.nda-guide-char { width: 62px !important; height: 76px !important; object-fit: contain !important; }
