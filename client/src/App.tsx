@@ -80,7 +80,9 @@ import uiPrebattleTab from "./assets/ui-prebattle-tab.webp";
 import detailHeadingPlate from "./assets/detail-heading-plate.webp";
 import detailPanelFrame from "./assets/detail-panel-frame.webp";
 import titleKeyvisual from "./assets/title-keyvisual.webp";
+import titleSmartphoneV2 from "./assets/title-smartphone-v2.webp"; // nda-title-smartphone-v2
 import titleLogoArt from "./assets/title-logo.webp";
+import titleLogoV2 from "./assets/title-logo-v2.webp"; // nda-title-logo-v2 透過済み
 import titleStartArt from "./assets/title-start.webp";
 // nda-candidate-frame-v1: 召喚複数候補の生成枠（羊皮紙＋金）
 import candidateFrameArt from "./assets/candidate-frame.webp";
@@ -6624,13 +6626,24 @@ function ProfileSetup({
 // (the user's idea), bobbing in choppy dot steps. A tap
 // anywhere starts the game; the splash fades out as it goes.
 function TitleScreen({ leaving, onStart }: { leaving: boolean; onStart: () => void }) {
+  // nda-title-smartphone-v2: スマホ版だけ新絵＋新ロゴ。PC版は従来のまま。
+  const [isPhoneTitle, setIsPhoneTitle] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(max-width: 899px)").matches,
+  );
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 899px)");
+    const onChange = () => setIsPhoneTitle(mq.matches);
+    onChange();
+    mq.addEventListener?.("change", onChange);
+    return () => mq.removeEventListener?.("change", onChange);
+  }, []);
   return (
     <div
       role="button"
       tabIndex={0}
       aria-label="タップしてゲームをはじめる"
       className={leaving ? "title-screen title-screen--leaving" : "title-screen"}
-      style={{ backgroundImage: `url(${titleKeyvisual})` }}
+      style={{ backgroundImage: `url(${isPhoneTitle ? titleSmartphoneV2 : titleKeyvisual})` }}
       onClick={onStart}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
@@ -6659,14 +6672,14 @@ function TitleScreen({ leaving, onStart }: { leaving: boolean; onStart: () => vo
         ))}
       </div>
       <div className="title-logo-wrap">
-        <img className="title-logo-art" src={titleLogoArt} alt="ネームドットアリーナ" draggable={false} />
+        <img className="title-logo-art" src={isPhoneTitle ? titleLogoV2 : titleLogoArt} alt="ネームドットアリーナ" draggable={false} />
         <span className="title-logo-shine" aria-hidden="true" />
       </div>
       <div className="title-start-wrap">
         <span className="title-start-ring" aria-hidden="true" />
         <img className="title-start-art" src={titleStartArt} alt="START" draggable={false} />
       </div>
-      <p className="title-credit font-dot">POIPRO</p>
+      <p className="title-credit font-dot">POILAB</p>
     </div>
   );
 }
