@@ -5610,6 +5610,16 @@ function ShopView({ cards }: { cards: Card[] }) {
     (c) => !c.premium && (search.trim() === "" || c.name.includes(search.trim())),
   );
   const premiumCards = cards.filter((c) => c.premium);
+  // nda-premium-toggle-v1: プレミアム表示のオンオフ（端末保存）
+  const [premiumOff, setPremiumOff] = useState<string[]>(() => { try { const v = JSON.parse(localStorage.getItem("nda-premium-off") || "[]"); return Array.isArray(v) ? v : []; } catch { return []; } });
+  const togglePremium = (name: string) => {
+    setPremiumOff((prev) => {
+      const next = prev.includes(name) ? prev.filter((n) => n !== name) : [...prev, name];
+      try { localStorage.setItem("nda-premium-off", JSON.stringify(next)); } catch { /* ignore */ }
+      window.dispatchEvent(new Event("nda-premium-toggle"));
+      return next;
+    });
+  };
   return (
     <section aria-label="ショップ" className="shop-screen px-3 pb-6 pt-3 sm:px-4">
       <h2 className="font-dot text-[22px] font-black text-[#5a3d05]" style={{ textShadow: "0 1.5px 0 #fff, 0 0 14px rgba(255,233,168,0.9)" }}>
@@ -5890,6 +5900,9 @@ function ShopView({ cards }: { cards: Card[] }) {
             {premiumCards.map((card) => (
               <div key={card.id}>
                 <CardTile fighter={card} />
+                <button type="button" onClick={() => togglePremium(card.name)} aria-label={`「${card.name}」のプレミアムを${premiumOff.includes(card.name) ? "オン" : "オフ"}にする`} aria-pressed={!premiumOff.includes(card.name)} className="font-dot mt-1 w-full rounded-full py-1.5 text-[12px] font-black text-white" style={{ background: premiumOff.includes(card.name) ? "linear-gradient(180deg,#9ca3af,#6b7280)" : "linear-gradient(180deg,#f4c92f,#d97706)", border: "1.5px solid #8a5a00", boxShadow: "0 2px 0 #8a5a00", textShadow: "0 1px 0 rgba(0,0,0,0.4)" }}>
+                  プレミアム {premiumOff.includes(card.name) ? "OFF" : "ON"}
+                </button>
               </div>
             ))}
           </div>

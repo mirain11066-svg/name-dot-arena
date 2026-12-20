@@ -19,6 +19,21 @@ import rarityBadgeSsr from "./assets/ui-rarity-ssr-purple.webp";
 import rarityBadgeUr from "./assets/ui-rarity-ur.webp";
 import rarityBadgeLr from "./assets/ui-rarity-lr.webp";
 import premiumSleeveArt from "./assets/ui-premium-sleeve.webp";
+// nda-premium-toggle-v1: プレミアム化したカードはオンオフ可能。
+// オフにしたカード名を端末に保存し、表示だけ通常に戻す
+// （スリーブ自体は失われない）。
+export function premiumOffNames(): string[] {
+  try { const v = JSON.parse(localStorage.getItem("nda-premium-off") || "[]"); return Array.isArray(v) ? v.filter((x) => typeof x === "string") : []; } catch { return []; }
+}
+function usePremiumOn(fighter: Fighter): boolean {
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const on = () => setTick((t) => t + 1);
+    window.addEventListener("nda-premium-toggle", on);
+    return () => window.removeEventListener("nda-premium-toggle", on);
+  }, []);
+  return !!(fighter as { premium?: boolean }).premium && !premiumOffNames().includes(fighter.name);
+}
 import chikaraNoMiArt from "./assets/chikara-no-mi-art.webp"; // nda-power-fruit-v1
 import kachikochiMelonArt from "./assets/kachikochi-melon-art.webp"; // nda-def-fruit-v1
 import speedGrapeArt from "./assets/speed-grape-art.webp"; // nda-spd-fruit-v1
@@ -1235,7 +1250,7 @@ function CardTileInner({
         (fighter.artUrl
           ? { src: fighter.artUrl, objectPosition: "50% 50%" }
           : undefined));
-  const premium = !!(fighter as { premium?: boolean }).premium;
+  const premium = usePremiumOn(fighter); // nda-premium-toggle-v1
   const rc = premium ? "#f4c92f" : (RARITY_COLOR[fighter.rarity] ?? "#8d99b8");
   const ec = ELEMENT_COLORS[fighter.elementId] ?? "#8d99b8";
   const grand = premium || fighter.rarity === "splr" || fighter.rarity === "sp" || fighter.rarity === "legend";
@@ -2143,7 +2158,7 @@ function CardViewInner({
   // プレミアム化 (プレミアムスリーブ): the frame becomes a
   // flowing gold-rainbow foil whatever the rarity, with a
   // PREMIUM seal badge — the shop's 5000CP prize.
-  const premium = !!(fighter as { premium?: boolean }).premium;
+  const premium = usePremiumOn(fighter); // nda-premium-toggle-v1
   const frameBg = premium
     ? "linear-gradient(115deg,#8a5a00,#f4c92f,#fff3b0,#f06292,#9a5cf0,#38bdf8,#3ecf5a,#f4c92f,#fff3b0,#8a5a00)"
     : fighter.rarity === "splr"
