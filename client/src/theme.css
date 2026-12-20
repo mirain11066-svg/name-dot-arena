@@ -14971,3 +14971,24 @@ html.nda-inapp .nda-guide-panel {
 html.nda-inapp .nda-guide-panel--top {
   top: calc(env(safe-area-inset-top, 0px) + var(--nda-vv-top, 0px) + 58px);
 }
+
+/* nda-browser-recommend-v1: ホーム画面追加案内の前に出す
+   ブラウザ推奨＋URLコピーのポップなボタン。 */
+.install-guide-browser {
+  margin-top: 14px; padding: 14px 12px 12px;
+  background: linear-gradient(180deg, #e8f7ff, #cdeffd);
+  border: 2.5px solid #2b9fd8; border-radius: 16px;
+  box-shadow: 0 4px 0 rgba(20,100,140,.55), inset 0 1px 0 #fff;
+}
+.install-guide-browser-text { font-size: 17px; line-height: 1.45; color: #075a86; text-shadow: 0 1.5px 0 #fff; }
+.install-guide-browser-sub { margin-top: 6px; font-size: 13px; font-weight: 700; line-height: 1.55; color: #33566b; }
+.install-guide-copy {
+  width: 100%; min-height: 58px; margin-top: 10px; padding: 8px 10px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  font-size: 20px; color: #fff; text-shadow: 0 1.5px 0 rgba(0,0,0,.35);
+  background: linear-gradient(180deg, #ff8fb2, #f43f7f);
+  border: 2.5px solid #b81d55; border-radius: 999px;
+  box-shadow: 0 4px 0 rgba(140,20,70,.85), inset 0 2px 0 rgba(255,255,255,.55);
+}
+.install-guide-copy small { font-size: 12.5px; letter-spacing: .04em; opacity: .95; }
+.install-guide-copy:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(140,20,70,.85); }

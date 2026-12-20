@@ -80,6 +80,7 @@ export function InstallGuide({ onDone }: { onDone: () => void }) {
   const [installPrompt, setInstallPrompt] =
     useState<InstallPromptEvent | null>(null);
   const [installed, setInstalled] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   // Android Chromeはインストール可能なときにこのイベントを出す。
   // 捕まえておけば、案内の中のボタンから直接インストールできる。
@@ -114,6 +115,27 @@ export function InstallGuide({ onDone }: { onDone: () => void }) {
     setInstallPrompt(null);
   };
 
+  // nda-browser-recommend-v1: X等のアプリ内ブラウザだと下部UIが
+  // 被って操作しづらいので、ホーム画面追加の前にSafari/Chrome等の
+  // ブラウザでの操作を推奨し、短いURLをコピーできるようにする。
+  const copyUrl = async () => {
+    const url = "https://ndarena.pages.dev/";
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = url;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch { /* noop */ }
+      ta.remove();
+    }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2500);
+  };
+
   const guide = os ? STEPS[os] : null;
 
   return (
@@ -128,6 +150,23 @@ export function InstallGuide({ onDone }: { onDone: () => void }) {
         <h2 className="install-guide-title font-dot">
           {guide ? guide.title : "アプリみたいに開けるよ"}
         </h2>
+
+        <div className="install-guide-browser">
+          <p className="install-guide-browser-text font-dot">
+            SafariやChromeなどのブラウザでの操作がおすすめ！
+          </p>
+          <p className="install-guide-browser-sub">
+            Xなどのアプリの中で開くと、下のボタンが隠れて押しづらいことがあるよ。URLをコピーしてブラウザに貼ってね。
+          </p>
+          <button
+            type="button"
+            className="install-guide-copy font-dot"
+            onClick={() => void copyUrl()}
+          >
+            {copied ? "コピーした！" : "URLをコピー"}
+            <small>ndarena.pages.dev</small>
+          </button>
+        </div>
 
         {!guide && (
           <>
