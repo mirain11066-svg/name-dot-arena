@@ -102,6 +102,12 @@ const playerViewSchema = z.object({
   subRank: z.string(),
   position: z.number(),
   activeMatchId: z.number().nullable(),
+  // nda-matching-waiting-count-v1: モード別に今待機中の人数
+  waitingCounts: z.object({
+    league: z.number(),
+    random: z.number(),
+    custom: z.number(),
+  }),
 });
 
 // Same tier bands / position curve as the profile ladder.
@@ -427,6 +433,19 @@ export const onlineActions = {
           Date.now() - m.updatedAt.getTime() < 15 * 60 * 1000,
       );
       const standing = rankStanding(player.rating);
+      // nda-matching-waiting-count-v1: 直近2分に生存確認のある
+      // 待機中の部屋をモード別に数える（自分は除く）。
+      const waitingRows = await db
+        .select()
+        .from(schema.onlineMatches)
+        .where(eq(schema.onlineMatches.status, "waiting"))
+        .limit(200);
+      const waitingCounts = { league: 0, random: 0, custom: 0 };
+      for (const row of waitingRows) {
+        if (row.hostKey === key) continue;
+        if (Date.now() - row.hostSeenAt > 120 * 1000) continue;
+        waitingCounts[row.mode] += 1;
+      }
       return {
         name: player.name,
         rating: player.rating,
@@ -437,6 +456,7 @@ export const onlineActions = {
         subRank: standing.subRank,
         position: standing.position,
         activeMatchId: active?.id ?? null,
+        waitingCounts,
       };
     },
   }),

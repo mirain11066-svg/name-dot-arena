@@ -5897,7 +5897,7 @@ function ShopView({ cards }: { cards: Card[] }) {
       )}
 
       {useKind && (
-        <div className="fixed inset-0 z-[60] overflow-y-auto p-3" style={{ background: "linear-gradient(180deg,#fff8e6,#ffe9c9)" }} role="dialog" aria-modal="true" aria-label="使うカードを選ぶ">
+        <div className="nda-shop-use-picker fixed inset-0 z-[60] overflow-y-auto p-3" style={{ background: "linear-gradient(180deg,#fff8e6,#ffe9c9)", paddingTop: "calc(var(--shell-top, 0px) + 108px)", overscrollBehavior: "none" }} role="dialog" aria-modal="true" aria-label="使うカードを選ぶ">{/* nda-shop-picker-ceiling-v1: 天井を下げて「使うカードを選んでね」が上部UIの下に見える */}
           <div className="mx-auto max-w-[760px]">
             <div className="flex items-center justify-between gap-2">
               <h3 className="font-dot text-[18px] font-black text-[#5a3d05]">使うカードを選んでね</h3>
