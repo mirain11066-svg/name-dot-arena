@@ -64,11 +64,12 @@ function markTutorial(kind: TutorialKind, mark: TutorialMark) {
 
 // ---- DOM helpers (actual game screens) -------------------
 
+// nda-tutorial-light-v1: getComputedStyleは毎tick呼ぶと重い
+// (スタイル再計算)。display:noneはrectが0になるので不要。
 function visible(el: Element | null): el is HTMLElement {
   if (!(el instanceof HTMLElement)) return false;
   const r = el.getBoundingClientRect();
-  const s = window.getComputedStyle(el);
-  return r.width > 0 && r.height > 0 && s.display !== "none" && s.visibility !== "hidden";
+  return r.width > 0 && r.height > 0;
 }
 
 function findAll(selectors: string[]): HTMLElement[] {
@@ -82,7 +83,12 @@ function findAll(selectors: string[]): HTMLElement[] {
 }
 
 function exists(selectors: string[]): boolean {
-  return findAll(selectors).length > 0;
+  // nda-tutorial-light-v1: 全件集めず、1つ見つけたら終わり。
+  for (const sel of selectors) {
+    const els = document.querySelectorAll(sel);
+    for (const el of els) if (visible(el)) return true;
+  }
+  return false;
 }
 
 type Rect = { left: number; top: number; right: number; bottom: number };
@@ -334,7 +340,7 @@ const battleSteps: Step[] = [
     id: "nav-battle",
     title: "下の「バトル」を押そう",
     text: () =>
-      "引いたカードで戦ってみよう。下の「バトル」を押してね。",
+      "引いたカードで戦おう。下の「バトル」を押してね。",
     targets: () =>
       findAll(['nav[aria-label="画面切り替え"] button[aria-label="バトル"]']),
     gateRead: true,
@@ -345,7 +351,7 @@ const battleSteps: Step[] = [
     id: "cpu",
     title: "CPU対戦を選ぼう",
     text: () =>
-      "まずはCPU対戦。勝ち方を覚えたら、オンラインで人とも戦えるよ。",
+      "まずはCPU対戦だよ。",
     targets: () => findAll(['button[aria-label="CPU対戦を選ぶ"]']),
     gateRead: true,
     doneWhen: () =>
@@ -355,7 +361,7 @@ const battleSteps: Step[] = [
     id: "difficulty",
     title: "難易度を選ぼう",
     text: () =>
-      "難易度は、よわい・ふつう・つよい・鬼つよ。最初は、よわいがおすすめだよ。",
+      "最初は「よわい」がおすすめ。慣れたら鬼つよにも挑戦してね。",
     targets: () => findAll([".nda-cpu-diff-btn"]),
     gateRead: true,
     doneWhen: () => exists([".deck-select-screen", ".foe-row"]),
@@ -364,7 +370,7 @@ const battleSteps: Step[] = [
     id: "party",
     title: "出撃チーム",
     text: () =>
-      "3対3のチーム戦。モンスター3枚とアイテム3枚まで持ち込めるよ。組み合わせ次第で、弱いカードも化けるよ。",
+      "3対3だよ。モンスター3枚、アイテム3枚まで持ち込めるよ。",
     targets: () => findAll([".deck-sortie-panel"]),
     manual: "いいね！",
     manualReady: () => {
@@ -376,7 +382,7 @@ const battleSteps: Step[] = [
     id: "start",
     title: "バトル開始！",
     text: () =>
-      "いくよ。暗転してTipsが出たら、明転でバトル開始だよ。",
+      "よし、さっそくバトルしてみよう！",
     targets: () => findAll([".deck-start-btn:not(:disabled)"]),
     gateRead: true,
     doneWhen: () => exists([".foe-row", ".skill-grid"]),
@@ -388,7 +394,7 @@ const battleSteps: Step[] = [
     section: "ロックオン",
     title: "ロックオンしよう",
     text: () =>
-      "赤い照準が狙い。誰から倒すかで勝敗が変わるよ。相手をタップしてみて。",
+      "赤い照準が狙いだよ。倒したい相手をタップしてね。",
     targets: () =>
       findAll([
         'button[aria-label*="にロックオンする"]:not(:disabled)',
@@ -410,7 +416,7 @@ const battleSteps: Step[] = [
     section: "勝利条件",
     title: "バトル画面の見方",
     text: () =>
-      "相手全員を倒せば勝ち。1枚残れば、逆転もあり得るよ。",
+      "相手全員を倒せば勝ちだよ。",
     targets: () => findAll([".foe-row", ".ally-row"]),
     manual: "わかった！",
   },
@@ -421,7 +427,7 @@ const battleSteps: Step[] = [
     section: "HPバー",
     title: "HPバーの見方",
     text: () =>
-      "カードの下がHPバー。ギリギリで残ると、めちゃくちゃ熱いよ。",
+      "カードの下の緑がHPだよ。0になると倒れるよ。",
     targets: () => findAll([".foe-row", ".ally-row"]),
     manual: "わかった！",
   },
@@ -430,7 +436,7 @@ const battleSteps: Step[] = [
     section: "ステータス",
     title: "ステータスの見方",
     text: () =>
-      "Aは赤でこうげき、Bは水色でぼうぎょ、Sは黄緑ですばやさ。速いやつが先に殴る。能力が上がると赤い三角、下がると青い三角が出るよ。",
+      "Aこうげき、Bぼうぎょ、Sすばやさ。速い順に動くよ。赤い三角はアップ、青い三角はダウンだよ。",
     targets: () => findAll([".ally-row", ".foe-row"]),
     manual: "わかった！",
   },
@@ -439,7 +445,7 @@ const battleSteps: Step[] = [
     section: "アビリティ・属性",
     title: "アビリティと属性",
     text: () =>
-      "黄緑の星がアビリティ。ロックオン中は、わざごとに効き具合の印が出るよ。属性が合うと1.2倍、弱点ならもっと痛いよ。",
+      "黄緑の星がアビリティだよ。わざの印は効き具合、◎ほど大ダメージだよ。",
     targets: () => findAll([".ally-row", ".foe-row"]),
     manual: "わかった！",
   },
@@ -448,7 +454,7 @@ const battleSteps: Step[] = [
     section: "わざ・威力・CT",
     title: "わざを選ぼう",
     text: () =>
-      "オレンジ数字が威力。近と遠、単と全も見てね。強いわざほどCTが付くから、使うタイミングが大事だよ。さあ、実際に攻撃してみよう！",
+      "オレンジ数字が威力だよ。CTが付いたわざは、次に使えるまで待つよ。さあ、実際に攻撃してみよう！",
     targets: () => {
       const grid = findAll([".skill-grid"]);
       // nda-tutorial-lockon-v1: わざ選びの途中でも、相手を
@@ -509,7 +515,7 @@ const battleSteps: Step[] = [
     section: "宝箱",
     title: "勝利したら宝箱だよ",
     text: () =>
-      "勝つと真ん中に宝箱が落ちてくるよ。「開けろ！」の宝箱を5回タップして開けてね。3回目に確変が起きることもあるよ。",
+      "勝つと宝箱が落ちてくるよ。5回タップで開くよ。3回目に確変もあるよ。",
     targets: () => findAll([".nda-victory-chest"]),
     manual: "わかった！",
   },
@@ -517,7 +523,7 @@ const battleSteps: Step[] = [
     id: "finish",
     title: "自由に戦ってみよう！",
     text: () =>
-      "ここからは自由。好きな名前で、好きに戦ってみよう！ ランクマッチや降臨にも挑戦してみてね。",
+      "ここからは自由だよ。ランクマッチや降臨にも挑戦してみてね。",
     targets: () => findAll([".skill-grid"]),
     manual: "終わる",
   },
@@ -641,14 +647,18 @@ function GuideBubble({
     setShown(0);
     fullRef.current = false;
     let n = 0;
+    // nda-tutorial-light-v1: 1文字ごとの再描画＋音が重くて
+    // 説明表示が遅く感じた。バトルは4文字ずつ進め、音も
+    // 4文字に1回だけ。表示自体も速くなる。
+    const stepChars = fast ? 4 : 1;
     const id = window.setInterval(() => {
       if (fullRef.current) { window.clearInterval(id); return; }
-      n += 1;
+      n = Math.min(sentence.length, n + stepChars);
       setShown(n);
       const ch = sentence[n - 1];
       if (ch && ch !== " " && ch !== "　") playTypeBlip();
       if (n >= sentence.length) window.clearInterval(id);
-    }, fast ? 10 : 28);
+    }, fast ? 16 : 28);
     return () => window.clearInterval(id);
   }, [sentence]);
 
@@ -761,6 +771,8 @@ function TutorialOverlayInner({
   const kindRef = useRef(kind);
   kindRef.current = kind;
   const guideRef = useRef<HTMLDivElement>(null);
+  // nda-tutorial-light-v1: 操作可否判定用に対象をキャッシュ。
+  const targetsRef = useRef<HTMLElement[]>([]);
 
   // kind切替（ガチャ→バトル）で先頭へ
   useEffect(() => {
@@ -866,21 +878,32 @@ function TutorialOverlayInner({
         setStepIdx((i) => Math.min(i + 1, steps.length - 1));
         return;
       }
-      const targets = s.ringTargets ? s.ringTargets() : s.targets();
+      targetsRef.current = s.targets();
+      const targets = s.ringTargets ? s.ringTargets() : targetsRef.current;
       const nextRect = unionRect(targets);
       setRect((prev) => (sameRect(prev, nextRect) ? prev : nextRect));
       const nextReady = s.manual ? (s.manualReady ? s.manualReady() : true) : false;
       setManualReady((prev) => (prev === nextReady ? prev : nextReady));
     };
     tick();
-    const id = window.setInterval(tick, 200);
-    window.addEventListener("resize", tick);
-    window.addEventListener("scroll", tick, true);
+    const id = window.setInterval(() => {
+      if (!document.hidden) tick();
+    }, 200);
+    // nda-tutorial-light-v1: scrollのたびに全検索しない。
+    // 1フレームに1回までに間引く。
+    let queued = false;
+    const onScrollResize = () => {
+      if (queued) return;
+      queued = true;
+      window.requestAnimationFrame(() => { queued = false; tick(); });
+    };
+    window.addEventListener("resize", onScrollResize);
+    window.addEventListener("scroll", onScrollResize, true);
     return () => {
       alive = false;
       window.clearInterval(id);
-      window.removeEventListener("resize", tick);
-      window.removeEventListener("scroll", tick, true);
+      window.removeEventListener("resize", onScrollResize);
+      window.removeEventListener("scroll", onScrollResize, true);
     };
   }, [kind, stepIdx, steps.length]);
 
@@ -911,8 +934,7 @@ function TutorialOverlayInner({
       if (s.hidden || (s.id === "skill" && readDoneRef.current)) return true;
       if (s.gateRead && !readDoneRef.current) return false;
       if (s.manual && !s.id.endsWith("-name")) return false;
-      const targets = s.targets();
-      return targets.some((el) => el === t || el.contains(t));
+      return targetsRef.current.some((el) => el === t || el.contains(t));
     };
     const block = (e: Event) => {
       const t = e.target as HTMLElement | null;
