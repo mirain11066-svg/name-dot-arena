@@ -14530,3 +14530,16 @@ body:has(.nda-field-lose-slump) .battle-field-badges {
 }
 html[data-nda-fps="30"] .battle-arena .nda-victory-chest-wrap{animation-duration:.85s !important}
 html[data-nda-fps="30"] .battle-arena .nda-victory-chest{animation-duration:.45s !important}
+
+/* nda-chest-portal-v3 (2026-12-20): 宝箱はbody直下ポータル。
+   落下はWAAPI駆動なのでCSS落下アニメは止める（切り取り・
+   視差軽減・FPS30で消えない）。タップ粒・開封フラッシュ・
+   放射光・土煙リングのドパ演出。 */
+.nda-victory-chest-wrap{animation:none !important;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.nda-victory-chest{animation:none !important}
+.nda-chest-label{font-size:17px;background:rgba(20,12,2,.72);border:2px solid rgba(255,217,74,.85);border-radius:999px;padding:3px 14px;text-shadow:0 2px 0 #000,0 0 14px rgba(244,201,47,.9);white-space:nowrap}
+.nda-chest-label--open{font-size:22px;background:linear-gradient(180deg,rgba(122,82,0,.92),rgba(60,36,0,.92));box-shadow:0 0 26px rgba(255,217,74,.95)}
+.nda-chest-spark{position:absolute;left:50%;top:42%;border-radius:2px;pointer-events:none;z-index:5;box-shadow:0 0 10px rgba(255,230,140,.95)}
+.nda-chest-open-flash{position:absolute;left:50%;top:42%;width:180px;height:180px;border-radius:50%;pointer-events:none;z-index:4;background:radial-gradient(circle,rgba(255,255,235,1) 0%,rgba(255,230,140,.85) 38%,rgba(255,200,60,0) 70%)}
+.nda-chest-open-rays{position:absolute;left:50%;top:42%;width:340px;height:340px;border-radius:50%;pointer-events:none;z-index:3;background:repeating-conic-gradient(from 0deg,rgba(255,230,140,.75) 0deg 7deg,rgba(255,230,140,0) 7deg 18deg);-webkit-mask-image:radial-gradient(circle,#000 0%,transparent 68%);mask-image:radial-gradient(circle,#000 0%,transparent 68%)}
+.nda-chest-dust-ring{position:absolute;left:50%;bottom:8px;width:170px;height:44px;border-radius:50%;pointer-events:none;z-index:2;border:5px solid rgba(255,240,200,.85);box-shadow:0 0 18px rgba(255,230,140,.8)}
