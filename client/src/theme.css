@@ -14708,3 +14708,20 @@ html[data-nda-fps="30"] .battle-arena .nda-victory-chest{animation-duration:.45s
   .nda-victory-chest-wrap::before{animation:nda-chest-behind-rays 5.5s linear infinite !important;animation-duration:5.5s !important}
   .nda-victory-chest-wrap::after{animation:nda-chest-behind-glow .9s ease-in-out infinite alternate !important;animation-duration:.9s !important}
 }
+
+/* nda-chest-akero-v1 (2026-12-20): 宝箱の下は「木の宝箱だ！
+   タップ！」ではなく、ダイヤルの「回せ！」と同じ要領で
+   大きく迫真の「開けろ！」だけを表示する。 */
+.nda-chest-label.nda-chest-akero{
+  background:none !important;border:none !important;box-shadow:none !important;
+  margin-top:10px !important;padding:0 !important;
+  font-size:clamp(44px,13vw,76px) !important;font-weight:900 !important;
+  line-height:1.05 !important;letter-spacing:.08em !important;color:#fff !important;
+  -webkit-text-stroke:3px #b91c1c;paint-order:stroke fill;
+  text-shadow:0 4px 0 #7f1d1d,0 8px 0 rgba(69,10,10,.55),0 0 26px rgba(255,215,106,.95),0 14px 30px rgba(60,36,0,.55) !important;
+  animation:nda-dial-mawase-pulse .62s ease-in-out infinite alternate !important;animation-duration:.62s !important;
+  white-space:nowrap !important;
+}
+@media (prefers-reduced-motion:reduce){
+  .nda-chest-label.nda-chest-akero{animation:nda-dial-mawase-pulse .62s ease-in-out infinite alternate !important;animation-duration:.62s !important}
+}
