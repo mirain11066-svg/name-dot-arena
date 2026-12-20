@@ -511,15 +511,6 @@ const battleSteps: Step[] = [
     },
   },
   {
-    id: "chest",
-    section: "宝箱",
-    title: "勝利したら宝箱だよ",
-    text: () =>
-      "勝つと宝箱が落ちてくるよ。5回タップで開くよ。3回目に確変もあるよ。",
-    targets: () => findAll([".nda-victory-chest"]),
-    manual: "わかった！",
-  },
-  {
     id: "finish",
     title: "自由に戦ってみよう！",
     text: () =>
