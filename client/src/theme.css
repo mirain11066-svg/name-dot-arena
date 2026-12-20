@@ -14403,7 +14403,8 @@ body:has(.nda-field-lose-slump) .battle-field-badges {
 /* nda-cpu-diff-pos-v2 (2026-12-20): 難易度選択は上部UIの下から。
    右上バツはダイヤル中止の流用。降臨の天井はもう少し下。 */
 .nda-cpu-diff-overlay{z-index:300 !important;padding-top:max(132px,calc(var(--shell-top,0px) + 112px)) !important}
-.nda-cpu-diff-close{position:absolute !important;top:max(14px,env(safe-area-inset-top,0px)) !important;right:14px !important;left:auto !important;z-index:310 !important}
+/* nda-cpu-diff-close-lower-v3 (2026-12-20): CPU対戦の右上バツをもう少し下に。 */
+.nda-cpu-diff-close{position:absolute !important;top:calc(max(14px,env(safe-area-inset-top,0px)) + 30px) !important;right:14px !important;left:auto !important;z-index:310 !important}
 .kourin-screen{padding-top:calc(env(safe-area-inset-top,0px) + 92px) !important}
 @media (max-width:767px){.kourin-screen{padding-top:calc(env(safe-area-inset-top,0px) + 104px) !important}}
 
