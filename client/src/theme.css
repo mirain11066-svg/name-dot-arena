@@ -8107,11 +8107,7 @@ html, body {
    clockwise and the card comes out at full turn. */
 .gacha-tier-dial { cursor: grab; touch-action: none; z-index: 6; }
 .gacha-tier-dial:active { cursor: grabbing; }
-.gacha-tier-dial i {
-  position: absolute; left: 50%; top: 2px; width: 7px; height: 12px;
-  transform: translateX(-50%); border-radius: 999px;
-  background: #fff; box-shadow: 0 0 6px rgba(255,255,255,.95), 0 1px 3px rgba(0,0,0,.5);
-}
+/* nda-dial-no-white-mark-v1: ダイヤル上の白い縦ちょぼは要素ごと削除（未來2026-12-21、再発防止にCSSも残さない） */
 .gacha-tier-dial::after {
   content: ""; position: absolute; inset: 9px; border-radius: 50%;
   border: 2.5px dashed rgba(255,255,255,.75);
@@ -8172,7 +8168,6 @@ html, body {
 }
 .gacha-dial-hotspot--monster { top: 41.2%; }
 .gacha-dial-hotspot--item { top: 85.8%; }
-.gacha-dial-hotspot i { top: 4%; width: 9%; height: 20%; }
 .gacha-dial-hotspot::after { display: none; }
 .gacha-dial-hotspot.gacha-tier-dial--ready {
   border-radius: 50%;

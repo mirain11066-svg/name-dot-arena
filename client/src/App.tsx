@@ -2249,7 +2249,7 @@ function SummonView({
               onPointerMove={dialMove}
               onPointerUp={dialEnd}
               onPointerCancel={dialCancel}
-            ><i /></span>
+            ></span>
             <span
               className={`gacha-tier-dial gacha-dial-hotspot gacha-dial-hotspot--item${insertedKind === "item" ? " gacha-tier-dial--ready" : ""}`}
               role="button"
@@ -2259,7 +2259,7 @@ function SummonView({
               onPointerMove={dialMove}
               onPointerUp={dialEnd}
               onPointerCancel={dialCancel}
-            ><i /></span>
+            ></span>
             <button
               type="button"
               className={`gacha-qr-switch${mode === "code" ? " gacha-qr-switch--on" : ""}`}

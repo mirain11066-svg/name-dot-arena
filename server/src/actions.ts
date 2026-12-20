@@ -2310,7 +2310,7 @@ function canonicalDesignFromJson(
     const rarity = str(raw.rarity, fallback.rarity);
     return applyGenericMechanics({
       name,
-      epithet: str(raw.epithet, fallback.epithet).slice(0, 12),
+      epithet: str(raw.epithet, fallback.epithet).slice(0, 24), // nda-original-same-name-v1
       classId: str(raw.classId, fallback.classId),
       elementId: str(raw.elementId, fallback.elementId),
       rarity: (["normal", "rare", "sr", "super", "ultra", "legend", "sp", "splr"].includes(rarity)
@@ -2319,7 +2319,7 @@ function canonicalDesignFromJson(
       hp: clampInt(num(raw.hp, fallback.hp), 100, 3000),
       atk: clampInt(num(raw.atk, fallback.atk), 5, 60),
       intel: clampInt(num(raw.intel, fallback.intel), 5, 60),
-      def: 10,
+      def: clampInt(num(raw.def, fallback.def), 1, 60), // nda-original-same-name-v1: 台帳から復元してもぼうぎょまで同じ
       spd: clampInt(num(raw.spd, fallback.spd), 5, 70),
       skill1Name: str(raw.skill1Name, fallback.skill1Name),
       skill1Power: clampInt(num(raw.skill1Power, fallback.skill1Power), 0, 300),
@@ -2358,12 +2358,13 @@ function canonicalDesignFromJson(
   }
 }
 
-// An already-owned original that was made by the fallback
-// (or before the registry existed) is upgraded in place to
-// the canonical design when one stands for its name,
-// keeping serial, certificate, record and picture.
+// nda-original-same-name-v1 (未來2026-12-21): オリジナルは
+// 全く同じ名前なら全員・何回でも同じカード。所持済みでも
+// 台帳の正規デザインへ寄せる（AI生成で別デザインになって
+// いた旧カードも含む）。serial・証明・戦績は保持し、絵は
+// 台帳に絵がある時だけ台帳の絵へ寄せる。
 async function upgradeToCanonical(ctx: Ctx, row: CardRow): Promise<CardRow> {
-  if (row.classId === "item" || row.aiDesigned) return row;
+  if (row.classId === "item") return row;
   if (generateFromName(row.name).appearance.species) return row;
   const canonical = await getCanonical(ctx, row.name).catch(() => null);
   if (!canonical) return row;
@@ -4631,6 +4632,33 @@ export const Actions = {
         .where(eq(schema.cards.name, name))
         .limit(1);
       if (existing[0]) {
+        // nda-original-same-name-v1: 台帳未登録の所持オリジナルは
+        // そのデザイン・絵を先勝ちで台帳へ入れ、以後同名は全員
+        // 同じカードにする。台帳が既にあればそちらへ寄せる。
+        if (
+          existing[0].classId !== "item" &&
+          !generateFromName(existing[0].name).appearance.species
+        ) {
+          const r = existing[0];
+          await registerCanonical(ctx, {
+            name: r.name,
+            cardJson: JSON.stringify({
+              name: r.name, epithet: r.epithet, classId: r.classId,
+              elementId: r.elementId, rarity: r.rarity, hp: r.hp,
+              atk: r.atk, intel: r.intel, def: r.def, spd: r.spd,
+              skill1Name: r.skill1Name, skill1Power: r.skill1Power,
+              skill1Desc: r.skill1Desc, skill1Element: r.skill1Element,
+              skill2Name: r.skill2Name, skill2Power: r.skill2Power,
+              skill2Desc: r.skill2Desc, skill2Element: r.skill2Element,
+              abilityName: r.abilityName, abilityDesc: r.abilityDesc,
+              subElementId: r.subElementId,
+              appearance: JSON.parse(r.appearance),
+              scene: JSON.parse(r.scene),
+            }),
+            artBlobKey: r.artBlobKey,
+            source: "owned-original",
+          }).catch(() => null);
+        }
         const fresh = await upgradeToCanonical(
           ctx,
           await upgradeToFixed(ctx, existing[0]),
@@ -4735,7 +4763,9 @@ export const Actions = {
               throw new Error("カードの保存に失敗しました");
             }
           }
-          summonName = canonical;
+          // nda-original-same-name-v1: 固定カードでない場合は
+          // AIの言い換え名に変えず、入力した名前そのままで
+          // オリジナルを出す（全く同じ名前＝同じカード）。
         }
       }
       // Item summons never wait for the AI design: an item
@@ -4772,17 +4802,18 @@ export const Actions = {
         if (ownedGen[0]) return finish(await upgradeToFixed(ctx, ownedGen[0]), true);
       }
       try {
-        const row = await insertGenerated(ctx, gen, aiDesigned);
-        // First AI design for a name becomes its canonical
-        // design for everyone (the illustration joins it in
-        // generateCardArt / saveCardArt). A fallback design
-        // is never registered.
-        if (aiDesigned) {
+        let row = await insertGenerated(ctx, gen, aiDesigned);
+        // nda-original-same-name-v1: オリジナルはAI設計でも
+        // 決定的フォールバックでも、最初の1枚を台帳に登録して
+        // 以後全員同じカードにする。登録レースで負けた場合は
+        // 勝ったデザインへ自分の行も寄せる。
+        if (mode === "monster" && !gen.appearance.species) {
           await registerCanonical(ctx, {
-            name: summonName,
+            name: gen.name,
             cardJson: JSON.stringify(gen),
-            source: "ai-design",
+            source: aiDesigned ? "ai-design" : "deterministic-design",
           }).catch(() => null);
+          row = await upgradeToCanonical(ctx, row);
         }
         // The illustration is NOT made here: generating the
         // picture inside the summon stretched every original
@@ -5012,20 +5043,26 @@ export const Actions = {
       // for names the box cannot cover.
       const boxed = await claimBoxArt(ctx, row);
       if (boxed?.artBlobKey) {
-        // The box picture joins the canonical design, so
-        // every device shows the same face for this name.
-        if (row.aiDesigned) {
-          await registerCanonical(ctx, {
+        // nda-original-same-name-v1: 箱絵も台帳へ。先に登録
+        // された絵があればそちらが正で、自分の行も寄せる。
+        let boxedKey = boxed.artBlobKey;
+        if (row.classId !== "item") {
+          const canonicalArt = await registerCanonical(ctx, {
             name: row.name,
             cardJson: JSON.stringify(await toCard(ctx, boxed)),
             artBlobKey: boxed.artBlobKey,
             source: "art-box",
           }).catch(() => null);
+          if (canonicalArt?.artBlobKey) boxedKey = canonicalArt.artBlobKey;
+          if (boxedKey !== boxed.artBlobKey) {
+            const db2 = ctx.db<typeof schema>();
+            await db2.update(schema.cards).set({ artBlobKey: boxedKey }).where(eq(schema.cards.id, row.id));
+          }
         }
         ctx.invalidateQueries();
         return {
-          artUrl: await ctx.blobs.getUrl(boxed.artBlobKey),
-          needsDot: false,
+          artUrl: await artKeyUrl(ctx, boxedKey),
+          needsDot: isRawFreeArtKey(boxedKey),
           clientGenerate: false,
         };
       }
@@ -5037,24 +5074,27 @@ export const Actions = {
       if (!withArt.artBlobKey) {
         return { artUrl: null, needsDot: false, clientGenerate };
       }
-      // A server-generated picture for an AI-designed card
-      // becomes the canonical illustration at once (first art
-      // wins) — including a raw free-service picture, whose
-      // generated-art/*.jpg key keeps needsDot on for every
-      // device, so the same name never generates a second,
-      // different picture on another device.
-      if (row.aiDesigned) {
-        await registerCanonical(ctx, {
+      // nda-original-same-name-v1: 生成絵はAI設計かどうか
+      // によらず台帳へ（最初の絵が正）。レースで負けたら
+      // 勝った絵へ自分の行も寄せて返す。
+      let finalArtKey = withArt.artBlobKey;
+      if (row.classId !== "item") {
+        const canonicalArt = await registerCanonical(ctx, {
           name: row.name,
           cardJson: JSON.stringify(await toCard(ctx, withArt)),
           artBlobKey: withArt.artBlobKey,
           source: "generated-art",
         }).catch(() => null);
+        if (canonicalArt?.artBlobKey) finalArtKey = canonicalArt.artBlobKey;
+        if (finalArtKey !== withArt.artBlobKey) {
+          const db2 = ctx.db<typeof schema>();
+          await db2.update(schema.cards).set({ artBlobKey: finalArtKey }).where(eq(schema.cards.id, row.id));
+        }
       }
       ctx.invalidateQueries();
       return {
-        artUrl: await ctx.blobs.getUrl(withArt.artBlobKey),
-        needsDot: isRawFreeArtKey(withArt.artBlobKey),
+        artUrl: await artKeyUrl(ctx, finalArtKey),
+        needsDot: isRawFreeArtKey(finalArtKey),
         clientGenerate: false,
       };
     },
@@ -5118,13 +5158,9 @@ export const Actions = {
           contentType: `image/${validated.format}`,
         });
       }
-      // Only an AI-designed card (or a name whose canonical
-      // design already stands) locks its picture into the
-      // registry; a fallback card's picture stays its own,
-      // so it cannot become the shared face of a design
-      // that was never AI-made.
+      // nda-original-same-name-v1: アップロード絵も台帳へ。
       const canonical =
-        row.aiDesigned || existing
+        row.classId !== "item"
           ? await registerCanonical(ctx, {
               name: row.name,
               cardJson: JSON.stringify(await toCard(ctx, row)),
