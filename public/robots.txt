@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mirain11066-svg.github.io/name-dot-arena/sitemap.xml

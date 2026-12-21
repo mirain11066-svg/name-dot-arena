@@ -9,11 +9,11 @@
     <!-- nda-polish-format-detection-v1: iOS Safariがレート・ダメージ等の数字列を勝手に電話番号リンク化して青く下線付きにするのを止める -->
     <meta name="format-detection" content="telephone=no" />
     <!-- nda-ogp-v1: X等で共有した時にタイトル・説明・アイコンが出るように -->
-    <meta name="description" content="名前を込めてガチャを引くドット絵カードバトル。1億パターン以上、あなただけのオリジナルカードが作れる。" />
+    <meta name="description" content="ネームドットアリーナは、名前を入れてガチャを引くとオリジナルのドット絵カードが生まれる無料ブラウザゲーム。1億パターン以上、登録不要でスマホ・PCからすぐ遊べるカードバトル。" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="ネームドットアリーナ" />
     <meta property="og:title" content="ネームドットアリーナ" />
-    <meta property="og:description" content="名前を込めてガチャを引くドット絵カードバトル。1億パターン以上、あなただけのオリジナルカードが作れる。" />
+    <meta property="og:description" content="ネームドットアリーナは、名前を入れてガチャを引くとオリジナルのドット絵カードが生まれる無料ブラウザゲーム。1億パターン以上、登録不要でスマホ・PCからすぐ遊べるカードバトル。" />
     <meta property="og:url" content="https://mirain11066-svg.github.io/name-dot-arena/" />
     <meta property="og:image" content="https://mirain11066-svg.github.io/name-dot-arena/embedded-art/app-icon-512.png" />
     <!-- nda-polish-canonical-og-image-v1: ?v=付き等の別URLで開かれても
@@ -29,11 +29,19 @@
     <meta property="og:image:alt" content="ネームドットアリーナのアイコン" />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="ネームドットアリーナ" />
-    <meta name="twitter:description" content="名前を込めてガチャを引くドット絵カードバトル。1億パターン以上、あなただけのオリジナルカードが作れる。" />
+    <meta name="twitter:description" content="ネームドットアリーナは、名前を入れてガチャを引くとオリジナルのドット絵カードが生まれる無料ブラウザゲーム。1億パターン以上、登録不要でスマホ・PCからすぐ遊べるカードバトル。" />
     <meta name="twitter:image" content="https://mirain11066-svg.github.io/name-dot-arena/embedded-art/app-icon-512.png" />
     <meta name="twitter:image:alt" content="ネームドットアリーナのアイコン" />
     <!-- nda-pwa-v1: ホーム画面に追加したらアプリ化（standalone表示で
          SafariのURLバーを出さない）。アイコンは生成画像NDA。 -->
+    <!-- nda-seo-v1: 検索1位狙い title/description/robots/構造化データ -->
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1" />
+    <meta name="keywords" content="ネームドットアリーナ,Name Dot Arena,無料ゲーム,ブラウザゲーム,ドット絵,カードバトル,ガチャ,名前ガチャ,オンライン対戦" />
+    <meta name="author" content="POILAB" />
+    <meta name="application-name" content="ネームドットアリーナ" />
+    <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"VideoGame","name":"ネームドットアリーナ","alternateName":"Name Dot Arena","url":"https://mirain11066-svg.github.io/name-dot-arena/","description":"名前を入れてガチャを引くとオリジナルのドット絵カードが生まれる無料ブラウザゲーム。1億パターン以上、登録不要でスマホ・PCからすぐ遊べるカードバトル。","genre":["カードバトル","RPG"],"gamePlatform":["Web browser","スマートフォン","PC"],"applicationCategory":"Game","operatingSystem":"Web","inLanguage":"ja","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"author":{"@type":"Organization","name":"POILAB"},"image":"https://mirain11066-svg.github.io/name-dot-arena/embedded-art/app-icon-512.png"}
+    </script>
     <link rel="manifest" href="./manifest.webmanifest" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -51,10 +59,14 @@
       rel="stylesheet" media="print" onload="this.media='all'"
     />
     <link rel="icon" type="image/png" href="./embedded-art/app-icon-192.png" />
-    <title>ネームドットアリーナ</title>
+    <title>ネームドットアリーナ | 名前でカードが生まれる無料ドット絵カードバトル</title>
     <script src="./src/main.tsx" type="module"></script>
   </head>
   <body>
+    <noscript>
+      <h1>ネームドットアリーナ</h1>
+      <p>名前を入れてガチャを引くと、オリジナルのドット絵カードが生まれる無料ブラウザゲームです。1億パターン以上。集めたカードでソロバトル、スコアアタック「降臨」、オンライン対戦が遊べます。登録不要、スマホ・PC対応。遊ぶにはJavaScriptを有効にしてください。</p>
+    </noscript>
     <!-- nda-boot-splash-v2 (2026-12-18): 本体JS/CSSが読めなくても
          背景グラデーションだけの無表示画面にしない。index単体で
          出る静的起動画面。Reactが描画したら main.tsx / ガードが消す。
