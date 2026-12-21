@@ -3648,7 +3648,9 @@ export function installI18nDom(): void {
   if (i18nInstalled || typeof document === "undefined") return;
   i18nInstalled = true;
   const originals = new WeakMap<Text, string>();
+  const applied = new WeakMap<Text, string>();
   const attrOriginals = new WeakMap<Element, Record<string, string>>();
+  const attrApplied = new WeakMap<Element, Record<string, string>>();
   let applying = false;
   const skipEl = (el: Element | null): boolean => {
     for (let n: Element | null = el; n; n = n.parentElement) {
@@ -3663,12 +3665,15 @@ export function installI18nDom(): void {
     if (skipEl(node.parentElement)) return;
     const cur = node.nodeValue ?? "";
     let orig = originals.get(node);
-    if (orig === undefined || (cur !== orig && cur !== translateUiText(lang, orig))) {
-      // Reactが新しい日本語を書いたらそれを原文として覚え直す
+    if (orig === undefined || (cur !== orig && cur !== applied.get(node))) {
+      // Reactが新しい日本語を書いたらそれを原文として覚え直す。
+      // 自分が書いた翻訳文（applied）は原文にしない（jaへ戻す時に
+      // 中国語等を原文と誤認して戻らなくなるため）。
       if (/[\u3040-\u30ff\u4e00-\u9fff]/.test(cur)) { orig = cur; originals.set(node, cur); }
       else if (orig === undefined) return;
     }
     const next = lang === "ja" ? orig : translateUiText(lang, orig);
+    applied.set(node, next);
     if (next !== cur) node.nodeValue = next;
   };
   const applyAttrs = (el: Element, lang: LangCode) => {
@@ -3678,11 +3683,14 @@ export function installI18nDom(): void {
       if (!cur) continue;
       let rec = attrOriginals.get(el);
       if (!rec) { rec = {}; attrOriginals.set(el, rec); }
-      if (rec[attr] === undefined || (cur !== rec[attr] && cur !== translateUiText(lang, rec[attr]))) {
+      let arec = attrApplied.get(el);
+      if (!arec) { arec = {}; attrApplied.set(el, arec); }
+      if (rec[attr] === undefined || (cur !== rec[attr] && cur !== arec[attr])) {
         if (/[\u3040-\u30ff\u4e00-\u9fff]/.test(cur)) rec[attr] = cur;
         else if (rec[attr] === undefined) continue;
       }
       const next = lang === "ja" ? rec[attr] : translateUiText(lang, rec[attr]);
+      arec[attr] = next;
       if (next !== cur) el.setAttribute(attr, next);
     }
   };
