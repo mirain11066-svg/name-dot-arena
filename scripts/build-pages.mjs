@@ -119,7 +119,8 @@ const result = await Bun.build({
   outdir: DIST,
   target: "browser",
   minify: true,
-  naming: "[name].[ext]",
+  splitting: true, // nda-iframe-boot-v1 後読み分割で起動軽量化
+  naming: { entry: "[name].[ext]", chunk: "chunk-[hash].[ext]" },
   plugins: [aliasPlugin, tailwind],
   define: { "process.env.NODE_ENV": '"production"' },
 });

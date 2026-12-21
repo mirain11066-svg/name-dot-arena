@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { Suspense, lazy, useEffect, useMemo, useRef, useState, type CSSProperties } from "react"; // nda-iframe-boot-v1
 import { createPortal } from "react-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import jsQR from "jsqr";
@@ -18,7 +18,7 @@ loadAllStoredArt,
 import { OtherView } from "./other";
 import { MissionsView } from "./missions";
 import { FriendsView } from "./friends";
-import { MyColleView } from "./mycolle"; // nda-mycolle-v1
+const MyColleView = lazy(() => import("./mycolle").then(m => ({ default: m.MyColleView }))); // nda-iframe-boot-v1 後読み
 import mycolleEntryArt from "./assets/mycolle-bg-castle.webp"; // nda-mycolle-entry-topright-v1
 import { InstallGuide, shouldShowInstallGuide } from "./install-guide";
 import { getFpsMode, setFpsMode, shouldShowPerfGuide, markPerfGuideSeen, type FpsMode } from "./fps"; // nda-perf-guide-v1
@@ -161,7 +161,9 @@ import uiDeckprepInterior from "./assets/ui-deckprep-interior.webp";
 import uiSortieButtonOpaque from "./assets/ui-sortie-button-opaque.webp";
 import { CardTile, CardView, RarityBadge, RarityBadgeImg, SkillRubyName, StatusText } from "./card";
 import { AVATARS, avatarById } from "./avatars";
-import { BattleView } from "./battle";
+const BattleView = lazy(() => import("./battle").then(m => ({ default: m.BattleView }))); // nda-iframe-boot-v1 後読み
+// 起動後に裏で先読み（タイトル表示を止めない）
+if (typeof window !== "undefined") window.setTimeout(() => { void import("./battle").catch(() => {}); }, 4000);
 import { MyProfileModal, TitleBadge } from "./player-level";
 import { CLASS_NAMES, RARITY_COLOR, RARITY_LABEL, RARITY_STARS, ELEMENT_COLORS, ELEMENT_NAMES, TYPE_BEATS, TYPE_CHART_ORDER, decodeCardCode, encodeCardCode, hasFusionPreview, isHealSkill, isReviveSkill, itemEffectFor, openViaApp, skillPowerLabel, skillRangeMarkFor, skillScopeMarkFor, thirdSkillOfSpecies, skillDescOrFallback, abilityDescOrFallback, defenseOf, typeWeakTo, omakaseDeck, type Card, type Fighter } from "./game";
 
@@ -3492,7 +3494,7 @@ function CollectionView({
             <MyColleEntryButton active onClick={() => setAlbumTab("monster")} />
           </div>
           <div className="-mx-4">
-            <MyColleView cards={cards} />
+            <Suspense fallback={null}><MyColleView cards={cards} /></Suspense>
           </div>
         </div>
       );
@@ -3865,7 +3867,7 @@ function CollectionView({
       )}
       {albumTab === "mycolle" ? (
         <div className="-mx-4 mt-2">
-          <MyColleView cards={cards} onOpenCard={(id) => setDetailId(id)} />
+          <Suspense fallback={null}><MyColleView cards={cards} onOpenCard={(id) => setDetailId(id)} /></Suspense>
         </div>
       ) : (<>
       {/* open book */}
@@ -7553,7 +7555,7 @@ export function App() {
         )}
         {tab === "deck" && <DeckView cards={cards} onBattleDeck={goBattleDeck} />}
         {tab === "battle" && (
-          <BattleView
+          <Suspense fallback={<div style={{padding:40,textAlign:"center",fontWeight:800}}>読み込み中…</div>}><BattleView
             key={battleEntry.nonce}
             initialMode={battleEntry.mode === "score" ? null : battleEntry.mode}
             initialScoreAttack={battleEntry.mode === "score"}
@@ -7576,7 +7578,7 @@ export function App() {
             onBattleActiveChange={setBattleActive}
             onRankBgmActiveChange={setRankBgmActive}
             friendChallenge={friendBattle}
-          />
+          /></Suspense>
         )}
         {tab === "shop" && <ShopView cards={cards} />}
         {tab === "mission" && <MissionsView />}
