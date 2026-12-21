@@ -15,7 +15,8 @@ formForName,
 generateFromName,
 fallbackSkillDesc,
 isPsychicSpecies,
-remapRawHp,
+remapOriginalRawHp,
+remapOriginalStoredHp,
 remapStoredHp,
 randomEnemyName,
 sceneForElement,
@@ -1864,9 +1865,16 @@ if (species === "primalgroudon" || species === "primalkyogre" || species === "me
   if (s >= 362) return "rare"; // R
   return "normal"; // N
 }
+function originalRarity(r: string): StrengthRarity {
+  // nda-original-hp-band-v1: original HP no longer inflates the
+  // strength score, so keep the rolled rarity instead of demoting.
+  return r === "super" ? "sr" : r === "sp" ? "ultra" :
+    (["normal","rare","sr","ultra","legend","splr"].includes(r) ? r as StrengthRarity : "normal");
+}
 function rowStrengthRarity(row: CardRow): StrengthRarity {
   const fixed = generateFromName(row.name);
   const isFixed = !!fixed.appearance.species;
+  if (!isFixed && row.classId !== "item") return originalRarity(row.rarity);
   // Same element unification as toCard's elOf (2026-12-17:
   // referencing toCard's local elOf here threw for every
   // owned card, so listCards failed and the collection
@@ -1878,14 +1886,14 @@ function rowStrengthRarity(row: CardRow): StrengthRarity {
       : unifyElementId(row.elementId);
   return strengthRarity({
     species: fixed.appearance.species,
-    hp: isFixed ? fixed.hp : remapStoredHp(row.hp, row.rarity),
+    hp: isFixed ? fixed.hp : remapOriginalStoredHp(row.hp, row.rarity),
     atk: (fixed.appearance.species === "saitama" ? 99 : row.atk) + (row.atkBoost ?? 0),
     atkBoost: row.atkBoost ?? 0,
     defBoost: row.defBoost ?? 0,
     spdBoost: row.spdBoost ?? 0,
     def: defenseForCard({
       name: row.name,
-      hp: isFixed ? fixed.hp : remapStoredHp(row.hp, row.rarity),
+      hp: isFixed ? fixed.hp : remapOriginalStoredHp(row.hp, row.rarity),
       atk: row.atk, spd: row.spd, classId: row.classId,
       elementId,
       subElementId: isFixed ? fixed.subElementId : row.subElementId,
@@ -1927,14 +1935,14 @@ async function toCard(ctx: Ctx, row: CardRow) {
     // 800-1100. Stored rows from before the renewal still
     // carry old-scale HP, so fixed cards show their current
     // definition HP and the rest are remapped into band.
-    hp: isFixed ? fixed.hp : remapStoredHp(row.hp, row.rarity),
+    hp: isFixed ? fixed.hp : remapOriginalStoredHp(row.hp, row.rarity),
     atk: (fixed.appearance.species === "saitama" ? 99 : row.atk) + (row.atkBoost ?? 0), // nda-saitama-ur99-v1 所持済みも99
     atkBoost: row.atkBoost ?? 0,
     defBoost: row.defBoost ?? 0,
     spdBoost: row.spdBoost ?? 0,
     def: defenseForCard({
       name: row.name,
-      hp: isFixed ? fixed.hp : remapStoredHp(row.hp, row.rarity),
+      hp: isFixed ? fixed.hp : remapOriginalStoredHp(row.hp, row.rarity),
       atk: row.atk, spd: row.spd, classId: row.classId,
       elementId: elOf(row.elementId),
       subElementId: isFixed ? fixed.subElementId : row.subElementId,
@@ -2029,7 +2037,7 @@ async function insertGenerated(ctx: Ctx, gen: GeneratedCard, aiDesigned = false)
       epithet: gen.epithet,
       classId: gen.classId,
       elementId: gen.elementId,
-      rarity: strengthRarity(gen),
+      rarity: gen.appearance.species ? strengthRarity(gen) : originalRarity(gen.rarity),
       hp: gen.hp,
       atk: gen.atk,
       intel: gen.intel,
@@ -2239,7 +2247,7 @@ async function generateWithAi(
         rarity: pickEnum(d.rarity, AI_RARITIES, fallback.rarity),
         // HP joins the current bands (LR/SPLR 2500-3000, others
         // 800-1100): the AI's design-scale HP is remapped by rarity.
-        hp: remapRawHp(clampInt(d.hp, 50, 200), pickEnum(d.rarity, AI_RARITIES, fallback.rarity)),
+        hp: remapOriginalRawHp(clampInt(d.hp, 50, 200), pickEnum(d.rarity, AI_RARITIES, fallback.rarity)), // nda-original-hp-band-v1
         atk,
         intel: atk,
         def: 10,
@@ -2316,7 +2324,7 @@ function canonicalDesignFromJson(
       rarity: (["normal", "rare", "sr", "super", "ultra", "legend", "sp", "splr"].includes(rarity)
         ? rarity
         : fallback.rarity) as GeneratedCard["rarity"],
-      hp: clampInt(num(raw.hp, fallback.hp), 100, 3000),
+      hp: remapOriginalStoredHp(clampInt(num(raw.hp, fallback.hp), 100, 3000), rarity), // nda-original-hp-band-v1: 台帳の既存オリジナルも新帯へ
       atk: clampInt(num(raw.atk, fallback.atk), 5, 60),
       intel: clampInt(num(raw.intel, fallback.intel), 5, 60),
       def: clampInt(num(raw.def, fallback.def), 1, 60), // nda-original-same-name-v1: 台帳から復元してもぼうぎょまで同じ
@@ -2377,7 +2385,7 @@ async function upgradeToCanonical(ctx: Ctx, row: CardRow): Promise<CardRow> {
       epithet: gen.epithet,
       classId: gen.classId,
       elementId: gen.elementId,
-      rarity: strengthRarity(gen),
+      rarity: gen.appearance.species ? strengthRarity(gen) : originalRarity(gen.rarity),
       hp: gen.hp,
       atk: gen.atk,
       intel: gen.intel,

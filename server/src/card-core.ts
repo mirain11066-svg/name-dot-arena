@@ -727,6 +727,37 @@ export function remapStoredHp(storedHp: number, rarity?: string): number {
   return Math.min(band.max, Math.max(band.min, next));
 }
 
+// Original (name-generated) cards: rarity must not triple HP
+// (Gogashare feedback 2026-12-21: HP 2559 vs 865 made name-hunting
+// into stat-hunting). Originals live in one narrow 800-1300 band;
+// rarity difference shows in skill power/effects instead. Fixed
+// SP/LR cards keep their specified HP bands above.
+export function originalHpBand(rarity?: string): { min: number; max: number } {
+  switch (rarity) {
+    case "legend": case "splr": return { min: 1100, max: 1300 };
+    case "ultra": return { min: 1000, max: 1200 };
+    case "super": case "sp": return { min: 900, max: 1100 };
+    case "sr": return { min: 900, max: 1050 };
+    case "rare": return { min: 850, max: 1000 };
+    default: return { min: 800, max: 950 };
+  }
+}
+export function remapOriginalRawHp(rawHp: number, rarity?: string): number {
+  const band = originalHpBand(rarity);
+  const t = Math.min(1, Math.max(0, (rawHp - 80) / 120));
+  return Math.round(band.min + t * (band.max - band.min));
+}
+export function remapOriginalStoredHp(storedHp: number, rarity?: string): number {
+  const band = originalHpBand(rarity);
+  if (storedHp >= band.min && storedHp <= band.max) return storedHp;
+  const t = storedHp >= 2000
+    ? (storedHp - 2500) / 500
+    : storedHp > 1300 ? 1
+    : (storedHp - 800) / 300;
+  const c = Math.min(1, Math.max(0, t));
+  return Math.round(band.min + c * (band.max - band.min));
+}
+
 export const RARITY_MULT: Record<Rarity, number> = {
   normal: 1.0,
   rare: 1.15,
@@ -784,7 +815,7 @@ export function applyForcedRarity(gen: GeneratedCard, forced: Rarity): Generated
   return {
     ...gen,
     rarity: forced,
-    hp: (() => { const b = hpBandForRarity(forced); return Math.min(b.max, Math.max(b.min, scale(gen.hp))); })(),
+    hp: gen.appearance.species ? (() => { const b = hpBandForRarity(forced); return Math.min(b.max, Math.max(b.min, scale(gen.hp))); })() : remapOriginalStoredHp(gen.hp, forced),
     // こうげき is capped at 40 for every card, however it is made.
     atk: Math.min(40, scale(gen.atk)),
     intel: scale(gen.intel),

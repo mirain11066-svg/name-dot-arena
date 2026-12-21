@@ -9,7 +9,7 @@ export * from "./card-core";
 import {
 CLASSES, CLOTHS, ELEMENTS, ELEMENT_COLORS, ELEMENT_EPITHETS, ELEMENT_SKILLS, EYES, HAIRS,
 NEUTRAL_EPITHETS, RARITY_MULT, SKINS, clampHp, defenseForCard, formForName, hashName, mulberry32, pick,
-remapRawHp, rollRarity, scalePinnedHp, sceneForElement, sushiKindForName
+remapOriginalRawHp, remapRawHp, rollRarity, scalePinnedHp, sceneForElement, sushiKindForName
 } from "./card-core";
 import {
 AIPOM_NAMES, AMBIPOM_NAMES, AMPHAROS_NAMES, ARIADOS_NAMES, AZUMARILL_NAMES, BAYLEEF_NAMES,
@@ -5119,8 +5119,8 @@ function generateFromNameInner(rawName) {
   const skill2Name = useElementSkill ? cls.skills[1] : elemSkills[1];
   const skill1Element = useElementSkill ? element : "normal";
   const skill2Element = useElementSkill ? "normal" : element;
-  const skill1Power = Math.round((100 + rng() * 70) * (0.8 + mult * 0.2));
-  const skill2Power = Math.round((130 + rng() * 100) * (0.8 + mult * 0.2));
+  const skill1Power = Math.min(300, Math.round((100 + rng() * 70) * (0.7 + mult * 0.3)));
+  const skill2Power = Math.min(300, Math.round((130 + rng() * 100) * (0.7 + mult * 0.3)));
   const headgear = rarity === "legend" && rng() < 0.5 ? "crown" : pick(rng, cls.headgear);
   const back = rarity === "legend" ? rng() < 0.6 ? "wings" : "cape" : rarity === "ultra" ? rng() < 0.4 ? "cape" : "none" : rng() < 0.15 ? "cape" : "none";
   const appearance = {
@@ -6656,6 +6656,7 @@ var FINAL_HP_PIN = {
   ffgilgamesh: 500
 };
 function remapHpForBalance(card) {
+  if (!card.appearance.species) return { ...card, hp: remapOriginalRawHp(card.hp, card.rarity) }; // nda-original-hp-band-v1
   if (KAMEN_RIDER_SPECIES.has(card.appearance.species ?? "")) return card;
   if (SENTAI_SPECIES.has(card.appearance.species ?? "")) return card;
   if (BSD_SPECIES.has(card.appearance.species ?? "")) return card; // 文豪ストレイドッグス50枚 HP固定

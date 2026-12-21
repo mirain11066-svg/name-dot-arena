@@ -22,6 +22,7 @@ import {
   applySushiDesign,
   canonicalNameFor,
   generateFromName,
+  remapOriginalStoredHp,
   randomEnemyName,
   SPECIAL_ENEMY_NAMES,
   type GeneratedCard,
@@ -727,7 +728,14 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     }
     for (const card of s.cards) {
       const gen = generateFromName(card.name);
-      if (!gen.appearance.species) continue;
+      if (!gen.appearance.species) {
+        // nda-original-hp-band-v1: 所持オリジナルもHPだけ新帯へ
+        if (card.classId !== "item") {
+          const hp = remapOriginalStoredHp(card.hp, card.rarity);
+          if (hp !== card.hp) { card.hp = hp; registered.push(card.name); }
+        }
+        continue;
+      }
       if (card.hp === gen.hp && card.skill1Name === gen.skill1Name && card.skill2Name === gen.skill2Name && card.skill1Power === gen.skill1Power && card.skill2Power === gen.skill2Power && card.abilityName === gen.abilityName && card.atk === gen.atk && card.spd === gen.spd && card.epithet === gen.epithet) continue; // nda-fixed-names-0354-v1
       Object.assign(card, gen, { id: card.id, serial: card.serial, certCode: card.certCode, wins: card.wins, losses: card.losses, createdAt: card.createdAt, artUrl: null });
       registered.push(card.name);
