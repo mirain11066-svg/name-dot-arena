@@ -7,7 +7,6 @@
 
 import type { Actions } from "../../server/src/actions";
 import { ndaConfig } from "./nda-config";
-import { localActions } from "./local-backend";
 
 type Api = {
   [K in keyof Actions]: Actions[K] extends {
@@ -102,6 +101,10 @@ export const api = new Proxy(
           args = { ...a, cardIds: a.cardIds.filter((id) => id > 0) };
         }
         if (apiBase) return callRemote(prop, args);
+        // nda-iframe-boot-v2: ローカルバックエンドは全カード定義
+        // 約17MBを含む。apiBase有り(通常公開)では一切読まず、
+        // 起動をiframe/iPhoneでも止めない。空の時だけ後読み。
+        const { localActions } = await import("./local-backend");
         const fn = localActions[prop];
         if (!fn) throw new Error(`未対応の操作です: ${prop}`);
         return fn(args ?? {});

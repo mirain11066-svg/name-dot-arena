@@ -6946,14 +6946,14 @@ export function App() {
   const [perfGuide, setPerfGuide] = useState(false);
   const [perfGuideFps, setPerfGuideFps] = useState<FpsMode>(() => getFpsMode());
   const tutorialCheckedRef = useRef(false);
-  const startTutorial = (kind: TutorialKind) => {
+  const startTutorial = async (kind: TutorialKind) => {
     if (kind === "summon") {
       setTutorialRentals([]);
       setTab("summon");
     } else {
       // nda-tutorial-v3: 最初に手に入れたモンスター1枚・
       // アイテム1枚が確定枠、残りはレンタルで出撃する。
-      const party = buildTutorialParty(cards);
+      const party = await buildTutorialParty(cards);
       setTutorialRentals(party.rentals);
       setBattleEntry({ mode: null, nonce: Date.now() });
       setBattleDeck({ cardIds: party.cardIds, itemIds: party.itemIds, nonce: Date.now() });

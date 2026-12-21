@@ -8,7 +8,6 @@
 import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import guideSprite from "./assets/churia-guide-v3.webp"; // nda-tutorial-churia-v3: 案内役チュリア（壺ではなくカード）
 import { playTypeBlip } from "./audio";
-import { generateFromName } from "../../server/src/generate";
 import type { Card } from "./game";
 
 export type TutorialKind = "summon" | "battle";
@@ -534,11 +533,15 @@ function initialStep(kind: TutorialKind): number {
 // ---- Tutorial party: first cards fixed + rentals --------
 // 最初に手に入れたモンスター1枚・アイテム1枚を確定枠にし、
 // 残りの枠はレンタル（所持品には入らない負IDのカード）で埋める。
-export function buildTutorialParty(cards: Card[]): {
+export async function buildTutorialParty(cards: Card[]): Promise<{
   rentals: Card[];
   cardIds: number[];
   itemIds: number[];
-} {
+}> {
+  // nda-iframe-boot-v2: generateは全カード定義約17MB。起動時に
+  // 読むとiframe/iPhoneで黒画面のまま止まるため、チュートリアル
+  // バトル開始時だけ後読みする。
+  const { generateFromName } = await import("../../server/src/generate");
   const firstMonster = cards
     .filter((c) => c.classId !== "item")
     .sort((a, b) => a.id - b.id)[0];
