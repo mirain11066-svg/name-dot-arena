@@ -2,6 +2,7 @@ import { spaceQueryClient } from "@hatch/space-sdk/client";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Component, StrictMode, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
+import "./iframe-boot"; // nda-iframe-boot-v3: Appより先にStorageを安全化
 import { App } from "./App";
 import { installArtFallback } from "./nda-config";
 import { applyFpsMode } from "./fps"; // nda-fps-setting-v1

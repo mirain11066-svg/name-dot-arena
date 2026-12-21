@@ -1,8 +1,6 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState, type CSSProperties } from "react"; // nda-iframe-boot-v1
 import { createPortal } from "react-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import jsQR from "jsqr";
-import { toBlob } from "html-to-image";
 import { SafeAreaTopScrim } from "@hatch/space-sdk/client";
 import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import type { Actions } from "../../server/src/actions";
@@ -15,9 +13,9 @@ ensureIllustration,
 isHostedBuild,
 loadAllStoredArt,
 } from "./real-art";
-import { OtherView } from "./other";
-import { MissionsView } from "./missions";
-import { FriendsView } from "./friends";
+const OtherView = lazy(() => import("./other").then((m) => ({ default: m.OtherView }))); // nda-iframe-boot-v3
+const MissionsView = lazy(() => import("./missions").then((m) => ({ default: m.MissionsView })));
+const FriendsView = lazy(() => import("./friends").then((m) => ({ default: m.FriendsView })));
 const MyColleView = lazy(() => import("./mycolle").then(m => ({ default: m.MyColleView }))); // nda-iframe-boot-v1 後読み
 import mycolleEntryArt from "./assets/mycolle-bg-castle.webp"; // nda-mycolle-entry-topright-v1
 import { InstallGuide, shouldShowInstallGuide } from "./install-guide";
@@ -890,7 +888,7 @@ function CodeSummonView({ onDeck }: { onDeck: () => void }) {
         if (!video) return;
         video.srcObject = stream;
         void video.play().catch(() => {});
-        timerRef.current = window.setInterval(() => {
+        timerRef.current = window.setInterval(async () => {
           const v = videoRef.current;
           if (!v || v.readyState < 2 || v.videoWidth === 0) return;
           const canvas = document.createElement("canvas");
@@ -900,7 +898,7 @@ function CodeSummonView({ onDeck }: { onDeck: () => void }) {
           if (!g) return;
           g.drawImage(v, 0, 0);
           const img = g.getImageData(0, 0, canvas.width, canvas.height);
-          const found = jsQR(img.data, img.width, img.height);
+          const found = (await import("jsqr")).default(img.data, img.width, img.height);
           if (found && found.data) {
             const text = found.data;
             stopScan();
@@ -924,7 +922,7 @@ function CodeSummonView({ onDeck }: { onDeck: () => void }) {
       if (!g) throw new Error("no canvas");
       g.drawImage(bmp, 0, 0);
       const img = g.getImageData(0, 0, canvas.width, canvas.height);
-      const found = jsQR(img.data, img.width, img.height);
+      const found = (await import("jsqr")).default(img.data, img.width, img.height);
       if (found && found.data) submitCode(found.data);
       else setError("画像からQRコードが見つからなかった");
     } catch {
@@ -3336,7 +3334,7 @@ function CollectionView({
         let lastError: unknown = null;
         for (const ratio of [2, 1.5, 1]) {
           try {
-            blob = await toBlob(node, {
+            blob = await (await import("html-to-image")).toBlob(node, {
               pixelRatio: ratio,
               skipFonts: true,
               cacheBust: false,
@@ -7581,15 +7579,15 @@ export function App() {
           /></Suspense>
         )}
         {tab === "shop" && <ShopView cards={cards} />}
-        {tab === "mission" && <MissionsView />}
+        {tab === "mission" && <Suspense fallback={null}><MissionsView /></Suspense>}
         {tab === "friend" && (
-          <FriendsView onChallenge={(f) => {
+          <Suspense fallback={null}><FriendsView onChallenge={(f) => {
             setFriendBattle({ targetId: f.userId, targetName: f.name, nonce: Date.now() });
             setBattleEntry({ mode: null, nonce: Date.now() });
             setTab("battle");
-          }} />
+          }} /></Suspense>
         )}
-        {tab === "utility" && <OtherView key={otherEntry.nonce} initialSection={otherEntry.section} onTutorial={startTutorial} />}
+        {tab === "utility" && <Suspense fallback={null}><OtherView key={otherEntry.nonce} initialSection={otherEntry.section} onTutorial={startTutorial} /></Suspense>}
         {/* The debug reset lives below the other tabs only: on
             the summon tab it would push the one-screen summon
             layout into scrolling. It stays reachable from
