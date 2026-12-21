@@ -20,7 +20,7 @@ const MyColleView = lazy(() => import("./mycolle").then(m => ({ default: m.MyCol
 import mycolleEntryArt from "./assets/mycolle-bg-castle.webp"; // nda-mycolle-entry-topright-v1
 import { InstallGuide, shouldShowInstallGuide } from "./install-guide";
 import { getFpsMode, setFpsMode, shouldShowPerfGuide, markPerfGuideSeen, type FpsMode } from "./fps"; // nda-perf-guide-v1
-import { LANGUAGES, hasChosenLanguage, t, useLanguage, type LangCode } from "./i18n"; // nda-i18n-18-v1
+import { LANGUAGES, getLanguage, hasChosenLanguage, t, useLanguage, type LangCode } from "./i18n"; // nda-i18n-18-v1 nda-i18n-major-v2
 import {
 TutorialOverlay,
 TutorialWelcome,
@@ -488,7 +488,8 @@ function playAcquisitionSe(rarity: string, alreadyOwned = false) {
 // carries its exchange code for コードガチャ.
 async function shareCard(card: Card) {
   const code = encodeCardCode(card as unknown as Fighter);
-  const text = `【ネームドットアリーナ】${card.epithet} ${card.name}（HP${card.hp}）のカードを手に入れた！\nコードガチャでゲット：${code}`;
+  const lang = getLanguage(); // nda-i18n-major-v2
+  const text = `【ネームドットアリーナ】${card.epithet} ${card.name}（HP${card.hp}）${t(lang, "gotCardShare")}\n${t(lang, "codeGachaGet")}：${code}`;
   if (navigator.share) {
     try {
       await navigator.share({ title: "ネームドットアリーナ", text });
@@ -674,6 +675,7 @@ function AcquisitionCelebration({ card, alreadyOwned }: { card: Card; alreadyOwn
 // nda-lr-first-churia-v1: LR初ゲット時だけチュリア説明（タップで進む・1回だけ）。
 // 現行編成はLR1枚だけで出陣（3枚分ではない）ため文言を合わせた。
 function LrFirstChuriaPopup({ card, alreadyOwned }: { card: Card; alreadyOwned: boolean }) {
+  const [lang] = useLanguage(); // nda-i18n-major-v2
   const [step, setStep] = useState(0);
   const [show, setShow] = useState(false);
   useEffect(() => {
@@ -684,12 +686,9 @@ function LrFirstChuriaPopup({ card, alreadyOwned }: { card: Card; alreadyOwned: 
     } catch { /* storage unavailable */ }
   }, [card.id, card.rarity, alreadyOwned]);
   if (!show) return null;
-  const lines = [
-    "ワオ！LRカードを手に入れたんだね！",
-    "ただLRカードは強い分、1枚だけで出陣するから注意が必要だよん",
-  ];
+  const lines = [t(lang, "lrLine1"), t(lang, "lrLine2")]; // nda-i18n-major-v2
   return createPortal(
-    <button type="button" aria-label="チュリアの説明を進める"
+    <button type="button" aria-label={t(lang, "tapNext")}
       className="fixed inset-0 z-[9999] flex items-end justify-center p-4"
       style={{ background: "rgba(20,12,40,0.45)" }}
       onClick={() => {
@@ -705,7 +704,7 @@ function LrFirstChuriaPopup({ card, alreadyOwned }: { card: Card; alreadyOwned: 
         <span>
           <span className="font-dot block text-[13px] font-black" style={{ color: "#7a5200" }}>チュリア</span>
           <span className="font-dot block text-[17px] font-bold leading-relaxed" style={{ color: "#3a2a05" }}>{lines[step]}</span>
-          <span className="mt-1 block text-right text-[12px] font-bold" style={{ color: "#7a5200" }}>タップで進む {step + 1}/{lines.length}</span>
+          <span className="mt-1 block text-right text-[12px] font-bold" style={{ color: "#7a5200" }}>{t(lang, "tapNext")} {step + 1}/{lines.length}</span>
         </span>
       </span>
     </button>,
@@ -1016,7 +1015,7 @@ function CodeSummonView({ onDeck }: { onDeck: () => void }) {
             デッキ編成
           </button>
           <button type="button" onClick={() => void shareCard(result.card)} aria-label={`${result.card.name}をシェアする`} className="min-h-[50px] rounded-xl text-[16px] font-bold text-white" style={{ background: "linear-gradient(90deg,#f06292,#9a5cf0)" }}>
-            シェア
+            {t(getLanguage(), "share")}
           </button>
           <button type="button" onClick={() => setPreview(true)} aria-label={`${result.card.name}のプレビューを見る`} className="min-h-[50px] rounded-xl text-[16px] font-bold text-white" style={{ background: "linear-gradient(180deg,#7b2fbf,#4a1d7a)" }}>
             プレビュー
@@ -6856,6 +6855,28 @@ function TitleScreen({ leaving, onStart, heroCards }: { leaving: boolean; onStar
       <div className="title-start-wrap">
         <img className="title-start-art" src={titleStartArt} alt="START" draggable={false} />
       </div>
+      {/* nda-title-share-v1: タイトル共有（短ラベルのみ・説明文なし）。
+          押してもSTARTにはならないよう伝播を止める。 */}
+      <button
+        type="button"
+        aria-label={t(getLanguage(), "share")}
+        onClick={(e) => {
+          e.stopPropagation();
+          const url = "https://mirain11066-svg.github.io/name-dot-arena/";
+          const text = t(getLanguage(), "shareText");
+          void (async () => {
+            try {
+              if (navigator.share) await navigator.share({ title: "ネームドットアリーナ", text, url });
+              else await navigator.clipboard.writeText(`${text} ${url}`);
+            } catch { /* user cancelled */ }
+          })();
+        }}
+        onKeyDown={(e) => e.stopPropagation()}
+        className="font-dot"
+        style={{ position: "absolute", right: 16, bottom: 56, zIndex: 6, minHeight: 44, padding: "10px 18px", borderRadius: 999, border: "2px solid #b98d2f", background: "linear-gradient(180deg,#fffaf0,#f3e5bd)", color: "#5a3d05", fontSize: 15, fontWeight: 900, boxShadow: "0 3px 0 rgba(110,79,8,.8)" }}
+      >
+        {t(getLanguage(), "share")}
+      </button>
       <p className="title-credit font-dot">POILAB</p>
     </div>
   );
@@ -7293,7 +7314,7 @@ export function App() {
   // the battle home instead of the nav.
   const shareGame = async () => {
     const url = "https://mirain11066-svg.github.io/name-dot-arena/";
-    const text = "名前を込めて引く魔法のカードガチャ「ネームドットアリーナ」で遊ぼう！";
+    const text = t(lang, "shareText"); // nda-i18n-major-v2
     try {
       if (navigator.share) await navigator.share({ title: "ネームドットアリーナ", text, url });
       else await navigator.clipboard.writeText(`${text} ${url}`);

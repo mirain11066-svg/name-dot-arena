@@ -6,6 +6,7 @@ import "./iframe-boot"; // nda-iframe-boot-v3: Appより先にStorageを安全�
 // nda-iframe-boot-v5: App(重いchunk)は後読み。先にタイトル起動画面を出す
 import { installArtFallback } from "./nda-config";
 import { applyFpsMode } from "./fps"; // nda-fps-setting-v1
+import { installI18nDom } from "./i18n"; // nda-i18n-major-v2
 import "./theme.css";
 import "./kourin-dopa.css";
 import "./kourin-ui-art";
@@ -14,6 +15,7 @@ import "./kourin-ui-art";
 // retry once from the GitHub-raw mirror; inert inside Muse.
 installArtFallback();
 applyFpsMode(); // nda-fps-setting-v1: 保存済みFPS設定を起動時に反映
+installI18nDom(); // nda-i18n-major-v2: 主要画面の直書きUI文言を辞書で置換
 
 // nda-inapp-viewport-v1 (2026-12-21): X等のアプリ内ブラウザは
 // 上下に自前UIバーが被り、100dvh が「見えている高さ」と
