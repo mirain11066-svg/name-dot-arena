@@ -15076,3 +15076,8 @@ html.nda-inapp .nda-guide-panel--top {
 @media (prefers-reduced-motion: reduce) {
   .nda-stat-triangles-up, .nda-stat-triangles-down { animation-duration: .7s !important; }
 }
+
+/* nda-iframe-drag-v2: 名前欄・ダイヤル画像がドラッグを奪わない */
+.platinum-ticket-name { touch-action: none; }
+.platinum-ticket img, .gacha-dial-big img { pointer-events: none; -webkit-user-drag: none; user-select: none; }
+.gacha-dial-big, .platinum-ticket { touch-action: none !important; }

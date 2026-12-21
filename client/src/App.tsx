@@ -1252,6 +1252,13 @@ function SummonView({
   // so a fast flick-and-release still inserts into the tier
   // under the finger, even before React re-renders the state.
   const ticketTargetRef = useRef<"monster" | "item" | null>(null);
+  // nda-iframe-drag-v2: 名前欄から掴んでもドラッグになる候補と、
+  // window全体でmove/upを受けるための最新ハンドラ参照。
+  // iframeではチュートリアル覆い等が要素へのmoveを奪い、
+  // pointer captureも失敗し得るため要素任せにしない。
+  const ticketElRef = useRef<HTMLDivElement | null>(null);
+  const ticketCandidateRef = useRef<{ startX: number; startY: number; pointerId: number } | null>(null);
+  const dragWindowHandlersRef = useRef<{ move: (e: PointerEvent) => void; up: (e: PointerEvent) => void; cancel: (e: PointerEvent) => void } | null>(null);
   const tierMonsterRef = useRef<HTMLDivElement | null>(null);
   const tierItemRef = useRef<HTMLDivElement | null>(null);
   const kindRef = useRef<"monster" | "item">("monster");
@@ -1382,7 +1389,7 @@ function SummonView({
     return (e: React.PointerEvent<HTMLElement>) => {
       if (phase !== "idle" || insertedKind !== kind) return;
       e.preventDefault();
-      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+      try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* iframe等で失敗してもwindow側で受ける */ }
       const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
       const cx = r.left + r.width / 2;
       const cy = r.top + r.height / 2;
@@ -1395,7 +1402,7 @@ function SummonView({
       };
     };
   }
-  function dialMove(e: React.PointerEvent<HTMLElement>) {
+  function dialMove(e: { clientX: number; clientY: number; pointerId: number; preventDefault: () => void }) {
     const d = dialDragRef.current;
     if (!d || d.pointerId !== e.pointerId) return;
     e.preventDefault();
@@ -1404,7 +1411,7 @@ function SummonView({
     // 1:1で進む（320度で排出、見た目の回転と一致）。
     const dx = e.clientX - d.cx;
     const dy = e.clientY - d.cy;
-    if (Math.hypot(dx, dy) < d.width * 0.16) return;
+    if (Math.hypot(dx, dy) < d.width * 0.08) return;
     const angle = Math.atan2(dy, dx);
     let delta = angle - d.lastAngle;
     if (delta > Math.PI) delta -= Math.PI * 2;
@@ -1454,7 +1461,7 @@ function SummonView({
     void submit(kind);
     window.setTimeout(() => { dialProgressRef.current = 0; setDialProgress(0); }, 700);
   }
-  function dialEnd(e: React.PointerEvent<HTMLElement>) {
+  function dialEnd(e: { clientX: number; clientY: number; pointerId: number; preventDefault: () => void }) {
     const d = dialDragRef.current;
     if (!d || d.pointerId !== e.pointerId) return;
     if (dialProgressRef.current >= 0.92) {
@@ -1479,7 +1486,7 @@ function SummonView({
   // nda-polish-pointer-cancel-v1: OSジェスチャ等でpointercancelが
   // 来たら「離した」扱いにしない。ダイヤルはラチェット位置のまま
   // 手を離すだけ（92%以上でも誤発動させない）。
-  function dialCancel(e: React.PointerEvent<HTMLElement>) {
+  function dialCancel(e: { clientX: number; clientY: number; pointerId: number; preventDefault: () => void }) {
     const d = dialDragRef.current;
     if (!d || d.pointerId !== e.pointerId) return;
     dialDragRef.current = null;
@@ -1565,13 +1572,39 @@ function SummonView({
     // 名前欄へカーソルを戻す。
     document.getElementById("summon-name")?.focus();
   }
+  // nda-iframe-drag-v2: ドラッグ/ダイヤルのmove・up・cancelは
+  // windowでも受ける。iframe・チュートリアル覆い・capture失敗でも
+  // 途中で止まらない。要素側ハンドラと二重に来ても同じ座標の
+  // 再処理で無害（upはref消去済みなら即return）。
+  dragWindowHandlersRef.current = {
+    move: (e) => { ticketDragMove(e); dialMove(e); },
+    up: (e) => { ticketDragEnd(e); dialEnd(e); },
+    cancel: (e) => { ticketDragCancel(e); dialCancel(e); },
+  };
+  useEffect(() => {
+    const move = (e: PointerEvent) => dragWindowHandlersRef.current?.move(e);
+    const up = (e: PointerEvent) => dragWindowHandlersRef.current?.up(e);
+    const cancel = (e: PointerEvent) => dragWindowHandlersRef.current?.cancel(e);
+    window.addEventListener("pointermove", move, { passive: false });
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", cancel);
+    return () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", cancel);
+    };
+  }, []);
   function ticketDragStart(e: React.PointerEvent<HTMLElement>) {
     if (phase !== "idle") return;
-    // The name field and buttons stay usable; everywhere
-    // else on the ticket is a grip.
-    if ((e.target as HTMLElement).closest("input, button")) return;
+    if ((e.target as HTMLElement).closest("button")) return;
+    // nda-iframe-drag-v2: 名前欄はチケットの大半を占めるので、
+    // そこを掴んで動かしたらドラッグ開始（クリックだけなら入力）。
+    if ((e.target as HTMLElement).closest("input")) {
+      ticketCandidateRef.current = { startX: e.clientX, startY: e.clientY, pointerId: e.pointerId };
+      return;
+    }
     e.preventDefault();
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* window側で受ける */ }
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
     const baseLeft = r.left - ticketPos.x;
     const baseTop = r.top - ticketPos.y;
@@ -1586,7 +1619,29 @@ function SummonView({
     ticketTargetRef.current = null;
     setTicketDrag({ active: true, target: null });
   }
-  function ticketDragMove(e: React.PointerEvent<HTMLElement>) {
+  function ticketDragMove(e: { clientX: number; clientY: number; pointerId: number; preventDefault: () => void }) {
+    // 名前欄から掴んで8px以上動いたらチケットドラッグへ昇格
+    const cand = ticketCandidateRef.current;
+    if (!ticketDragRef.current && cand && cand.pointerId === e.pointerId
+        && Math.hypot(e.clientX - cand.startX, e.clientY - cand.startY) >= 8) {
+      ticketCandidateRef.current = null;
+      const el = ticketElRef.current;
+      if (el) {
+        (document.activeElement as HTMLElement | null)?.blur?.();
+        try { el.setPointerCapture(e.pointerId); } catch { /* window側で受ける */ }
+        const r = el.getBoundingClientRect();
+        const baseLeft = r.left - ticketPos.x;
+        const baseTop = r.top - ticketPos.y;
+        ticketDragRef.current = {
+          startX: cand.startX, startY: cand.startY, pointerId: e.pointerId,
+          posX: ticketPos.x, posY: ticketPos.y,
+          minX: 6 - baseLeft, maxX: window.innerWidth - 6 - (baseLeft + r.width),
+          minY: 6 - baseTop, maxY: window.innerHeight - 96 - (baseTop + r.height),
+        };
+        ticketTargetRef.current = null;
+        setTicketDrag({ active: true, target: null });
+      }
+    }
     const d = ticketDragRef.current;
     if (!d || d.pointerId !== e.pointerId) return;
     e.preventDefault();
@@ -1614,7 +1669,8 @@ function SummonView({
     }
     setTicketDrag({ active: true, target });
   }
-  function ticketDragEnd(e: React.PointerEvent<HTMLElement>) {
+  function ticketDragEnd(e: { clientX: number; clientY: number; pointerId: number; preventDefault: () => void }) {
+    ticketCandidateRef.current = null;
     const d = ticketDragRef.current;
     if (!d || d.pointerId !== e.pointerId) return;
     ticketDragRef.current = null;
@@ -1633,7 +1689,8 @@ function SummonView({
   }
   // nda-polish-pointer-cancel-v1: 中断時は段の上であっても
   // 挿入しない（置いた場所に残るだけ）。
-  function ticketDragCancel(e: React.PointerEvent<HTMLElement>) {
+  function ticketDragCancel(e: { clientX: number; clientY: number; pointerId: number; preventDefault: () => void }) {
+    ticketCandidateRef.current = null;
     const d = ticketDragRef.current;
     if (!d || d.pointerId !== e.pointerId) return;
     ticketDragRef.current = null;
@@ -2525,6 +2582,7 @@ function SummonView({
           </>
         ) : (
         <div
+          ref={ticketElRef}
           id="platinum-ticket"
           className={`platinum-ticket${ticketDrag.active ? " platinum-ticket--dragging" : ""}${nameError ? " platinum-ticket--error" : ""}`}
           style={{ transform: `translate(${ticketPos.x}px, ${ticketPos.y}px) rotate(${ticketDrag.active ? -2.5 : -1}deg)`, ["--gacha-ticket-art" as string]: `url(${gachaTicketArt})` }}
