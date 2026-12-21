@@ -30,6 +30,7 @@ tutorialSlotLock,
 type TutorialKind,
 } from "./tutorial";
 import takadaThemeUrl from "./assets/takada-theme.mp3";
+import churiaSprite from "./assets/slime-sprite.webp"; // nda-lr-first-churia-v1
 // The player's own MP3 for everywhere OUTSIDE a battle.
 import menuBgmUrl from "./assets/menu-bgm.mp3";
 // nda-home-bgm-random-v1: ランダムなホームBGM2つ目（未來添付2026-12-20）
@@ -664,7 +665,51 @@ function AcquisitionCelebration({ card, alreadyOwned }: { card: Card; alreadyOwn
           NEW! {RARITY_LABEL[card.rarity] ?? ""}
         </span>
       )}
+      <LrFirstChuriaPopup card={card} alreadyOwned={alreadyOwned} />
     </>
+  );
+}
+
+
+// nda-lr-first-churia-v1: LR初ゲット時だけチュリア説明（タップで進む・1回だけ）。
+// 現行編成はLR1枚だけで出陣（3枚分ではない）ため文言を合わせた。
+function LrFirstChuriaPopup({ card, alreadyOwned }: { card: Card; alreadyOwned: boolean }) {
+  const [step, setStep] = useState(0);
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    if (card.rarity !== "splr") return;
+    try {
+      if (alreadyOwned) { localStorage.setItem("nda-lr-first-churia-v1", "1"); return; }
+      if (!localStorage.getItem("nda-lr-first-churia-v1")) setShow(true);
+    } catch { /* storage unavailable */ }
+  }, [card.id, card.rarity, alreadyOwned]);
+  if (!show) return null;
+  const lines = [
+    "ワオ！LRカードを手に入れたんだね！",
+    "ただLRカードは強い分、1枚だけで出陣するから注意が必要だよん",
+  ];
+  return createPortal(
+    <button type="button" aria-label="チュリアの説明を進める"
+      className="fixed inset-0 z-[9999] flex items-end justify-center p-4"
+      style={{ background: "rgba(20,12,40,0.45)" }}
+      onClick={() => {
+        if (step + 1 < lines.length) setStep(step + 1);
+        else {
+          try { localStorage.setItem("nda-lr-first-churia-v1", "1"); } catch { /* ignore */ }
+          setShow(false);
+        }
+      }}>
+      <span className="flex w-full max-w-[520px] items-end gap-3 rounded-[18px] p-4 text-left"
+        style={{ background: "linear-gradient(180deg,rgba(255,248,190,0.97),rgba(255,231,150,0.97))", border: "3px solid #fff", boxShadow: "0 10px 30px rgba(0,0,0,0.4)" }}>
+        <img src={churiaSprite} alt="チュリア" className="h-20 w-20 shrink-0 object-contain" draggable={false} />
+        <span>
+          <span className="font-dot block text-[13px] font-black" style={{ color: "#7a5200" }}>チュリア</span>
+          <span className="font-dot block text-[17px] font-bold leading-relaxed" style={{ color: "#3a2a05" }}>{lines[step]}</span>
+          <span className="mt-1 block text-right text-[12px] font-bold" style={{ color: "#7a5200" }}>タップで進む {step + 1}/{lines.length}</span>
+        </span>
+      </span>
+    </button>,
+    document.body,
   );
 }
 
