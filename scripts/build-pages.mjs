@@ -159,7 +159,7 @@ html = html
   .replace(
     "</head>",
     `    <meta name="nda-build" content="${buildId}" />\n` +
-      `    <link rel="stylesheet" href="./main.css?v=${buildId}" />\n  </head>`,
+      `    <link rel="preload" as="style" href="./main.css?v=${buildId}" onload="this.onload=null;this.rel=\'stylesheet\'" />\n    <noscript><link rel="stylesheet" href="./main.css?v=${buildId}" /></noscript>\n  </head>`,
   )
   .replace(
     "</body>",

@@ -3,7 +3,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Component, StrictMode, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import "./iframe-boot"; // nda-iframe-boot-v3: Appより先にStorageを安全化
-import { App } from "./App";
+// nda-iframe-boot-v5: App(重いchunk)は後読み。先にタイトル起動画面を出す
 import { installArtFallback } from "./nda-config";
 import { applyFpsMode } from "./fps"; // nda-fps-setting-v1
 import "./theme.css";
@@ -85,7 +85,7 @@ if (ndaBuild && "serviceWorker" in navigator) {
     caches.keys().then((ks) => Promise.all(ks.map((k) => caches.delete(k)))).catch(() => {});
   }
 }
-if (ndaBuild) {
+if (ndaBuild && window.self === window.top) { // nda-iframe-boot-v5 iframeでは自動更新リロードしない
   // nda-auto-update-v2 (2026-12-17): banner-only updates never
   // reached the player ("PC下部UI修正からすべて反映されて
   // いない") — the gold banner blends into the gold UI and an
@@ -290,15 +290,21 @@ class NdaErrorBoundary extends Component<{ children: ReactNode }, { failed: bool
   }
 }
 
-createRoot(rootEl).render(
-  <StrictMode>
-    <QueryClientProvider client={spaceQueryClient}>
-      <div className="hatch-space-root" data-hatch-space-root>
-        <NdaErrorBoundary><App /></NdaErrorBoundary>
-      </div>
-    </QueryClientProvider>
-  </StrictMode>,
-);
+const reactRoot = createRoot(rootEl);
+import("./App").then(({ App }) => {
+  reactRoot.render(
+    <StrictMode>
+      <QueryClientProvider client={spaceQueryClient}>
+        <div className="hatch-space-root" data-hatch-space-root>
+          <NdaErrorBoundary><App /></NdaErrorBoundary>
+        </div>
+      </QueryClientProvider>
+    </StrictMode>,
+  );
+}).catch((e) => {
+  const m = document.getElementById("nda-boot-msg");
+  if (m) m.textContent = "読み込み失敗: " + String(e && e.message ? e.message : e);
+});
 
 // nda-boot-splash-v3: 以前は2フレーム後に無条件で起動画面を
 // 消していたため、Appが空白描画だと背景だけ残り、ガードの
