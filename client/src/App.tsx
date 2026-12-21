@@ -79,7 +79,7 @@ import uiPrebattleTab from "./assets/ui-prebattle-tab.webp";
 import detailHeadingPlate from "./assets/detail-heading-plate.webp";
 import detailPanelFrame from "./assets/detail-panel-frame.webp";
 import titleKeyvisual from "./assets/title-keyvisual.webp";
-import titleSmartphoneV2 from "./assets/title-smartphone-v2.webp"; // nda-title-smartphone-v2
+import titleSmartphoneV3 from "./assets/title-smartphone-v3.webp"; // nda-title-smartphone-v3
 import titleLogoArt from "./assets/title-logo.webp";
 import titleLogoV2 from "./assets/title-logo-v2.webp"; // nda-title-logo-v2 透過済み
 import titleStartArt from "./assets/title-start.webp";
@@ -6737,7 +6737,7 @@ function TitleScreen({ leaving, onStart, heroCards }: { leaving: boolean; onStar
     : heroArt.rarity === "sr" ? "linear-gradient(115deg,#8a5a00,#f4c92f,#fff3b0,#d97706,#8a5a00,#f4c92f,#fff3b0)"
     : heroArt.rarity === "rare" ? "linear-gradient(115deg,#3fa7f5,#9adcff,#3fa7f5,#7ab8f5)"
     : "linear-gradient(115deg,#5a6890,#8d99b8,#5a6890,#8d99b8)";
-  // nda-title-smartphone-v2: スマホ版だけ新絵＋新ロゴ。PC版は従来のまま。
+  // nda-title-smartphone-v3: スマホ版だけ新絵（v3）＋新ロゴ。PC版は従来のまま。
   const [isPhoneTitle, setIsPhoneTitle] = useState(
     () => typeof window !== "undefined" && window.matchMedia("(max-width: 899px)").matches,
   );
@@ -6754,7 +6754,7 @@ function TitleScreen({ leaving, onStart, heroCards }: { leaving: boolean; onStar
       tabIndex={0}
       aria-label="タップしてゲームをはじめる"
       className={leaving ? "title-screen title-screen--leaving" : "title-screen"}
-      style={{ backgroundImage: `url(${isPhoneTitle ? titleSmartphoneV2 : titleKeyvisual})` }}
+      style={{ backgroundImage: `url(${isPhoneTitle ? titleSmartphoneV3 : titleKeyvisual})` }}
       onClick={onStart}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
