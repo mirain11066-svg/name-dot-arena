@@ -91,6 +91,28 @@
     <script>
       (function () {
         var started = Date.now();
+        // nda-boot-error-v1: 起動失敗の理由を即画面に出す（iframe黒画面の原因特定用）
+        function showBootError(label, detail) {
+          if (rootHasContent()) return;
+          var m = document.getElementById("nda-boot-msg");
+          if (!m) return;
+          var sec = Math.round((Date.now() - started) / 1000);
+          m.style.color = "#ffb3b3";
+          m.style.whiteSpace = "pre-wrap";
+          m.style.padding = "0 16px";
+          m.textContent = "起動エラー（" + sec + "秒）: " + label + (detail ? " / " + String(detail).slice(0, 160) : "");
+        }
+        window.addEventListener("error", function (e) {
+          if (e && e.target && e.target !== window && (e.target.src || e.target.href)) {
+            showBootError("読み込み失敗", e.target.src || e.target.href);
+          } else if (e && e.message) {
+            showBootError(e.message, e.filename ? e.filename.split("/").pop() + ":" + e.lineno : "");
+          }
+        }, true);
+        window.addEventListener("unhandledrejection", function (e) {
+          var r = e && e.reason;
+          showBootError("未処理エラー", (r && (r.message || r)) || "");
+        });
         function rootHasContent() {
           var r = document.querySelector("[data-generated-space-root]");
           return !!(r && r.childNodes.length > 0);
@@ -106,7 +128,7 @@
           if (rootHasContent()) { clearInterval(timer); clearSplash(); return; }
           var el = Date.now() - started;
           var m = document.getElementById("nda-boot-msg");
-          if (m && el > 8000) { m.style.color = "rgba(255,255,255,.75)"; m.textContent = "まだ読み込み中…もう少し待ってね"; }
+          if (m && el > 8000 && m.textContent.indexOf("起動エラー") !== 0) { m.style.color = "rgba(255,255,255,.75)"; m.textContent = "まだ読み込み中…もう少し待ってね"; }
           if (el > 45000) {
             clearInterval(timer);
             var s = document.getElementById("nda-boot-splash");
