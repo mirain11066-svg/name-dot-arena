@@ -778,22 +778,22 @@ export function kamoshidamanCard(name: string): GeneratedCard {
 }
 export const YALDABAOTH_NAMES = ["ヤルダバオト", "Yaldabaoth"];
 export function yaldabaothCard(name: string): GeneratedCard {
-  // ヤルダバオト (fixed SPLR, player spec
+  // ヤルダバオト (fixed LR, player spec
   // 2026-12-10): 二つ名 統制の神, ホーリー/
   // ダークネス, HP 790 (pinned in
   // remapHpForBalance), こうげき 48, すばやさ
   // 35. 人々の願望 dispels every foe's raised
   // stages on entry, and once his HP falls to
   // half or below the 四つの戒具 manifest as his
-  // SPLR-only third skill (battle.tsx thirdSkillOf
+  // LR-only third skill (battle.tsx thirdSkillOf
   // + the regalia picker): 処刑の銃 charms
   // (confusion) at 30%, 宣告の鐘 seals at 30%,
   // 信念の剣 drops the foe's こうげき a stage.
-  return { ...extraFixedCard(name, { epithet: "統制の神", classId: "monster", elementId: "light", subElementId: "dark", hp: 790, atk: 48, spd: 35, form: "humanoid", species: "smtyaldabaoth", skin: "#e8ecf2", hair: "#c0c6d4", primary: "#e8ecf2", secondary: "#f4c92f", accent: "#f4c92f", s1: ["光の矢（アロー・オブ・ライト）", 250, "light"], d1: "強烈な光の矢を放ち、敵1体を遠距離から攻撃する。", s2: ["支配の光線（レイズ・オブ・コントロール）", 140, "light"], d2: "神々しい光線を放ち、敵全体を遠距離から攻撃する。", ab: ["人々の願望", "登場時、相手全体の能力アップを解除する。HPが最大HPの1/2以下になったとき、1度だけ四つの戒具をすべて具現化する。"] }), rarity: "splr" };
+  return { ...extraFixedCard(name, { epithet: "統制の神", classId: "monster", elementId: "light", subElementId: "dark", hp: 790, atk: 48, spd: 35, form: "humanoid", species: "smtyaldabaoth", skin: "#e8ecf2", hair: "#c0c6d4", primary: "#e8ecf2", secondary: "#f4c92f", accent: "#f4c92f", s1: ["光の矢（アロー・オブ・ライト）", 250, "light"], d1: "強烈な光の矢を放ち、敵1体を遠距離から攻撃する。", s2: ["支配の光線（レイズ・オブ・コントロール）", 140, "light"], d2: "神々しい光線を放ち、敵全体を遠距離から攻撃する。", ab: ["人々の願望", "登場時、相手全体の能力アップを解除する。HPが最大HPの1/2以下になったとき、1度だけ四つの戒具をすべて具現化する。"] }), rarity: "lr" };
 }
 export const NYXCORE_NAMES = ["ニュクス・コア", "ニュクスコア", "ニュクス", "Nyx Core", "Nyx Avatar Core", "ペルソナ3のニュクス・コア"];
 export function nyxcoreCard(name: string): GeneratedCard {
-  // ニュクス・コア (fixed SPLR, player spec
+  // ニュクス・コア (fixed LR, player spec
   // 2026-12-10): 二つ名 死の母星, ダークネス/
   // ホラー, HP 1500 (pinned in remapHpForBalance),
   // こうげき 50, すばやさ 50. DEATH (遠・全体,
@@ -808,11 +808,11 @@ export function nyxcoreCard(name: string): GeneratedCard {
   // ノーン and ホーリー skills, while cutting the
   // damage it takes from ホラー and ダークネス
   // skills by 30% (battle.tsx calcDamage).
-  return { ...extraFixedCard(name, { epithet: "死の母星", classId: "monster", elementId: "dark", subElementId: "horror", hp: 1500, atk: 50, spd: 50, form: "golem", species: "nyxcore", skin: "#f4c92f", hair: "#1a1a22", primary: "#f4c92f", secondary: "#8a1420", accent: "#d92b3a", s1: ["DEATH", 0, "dark"], d1: "敵全体に死の宣告を付与する。状態異常無効や回避などを無視する。死の宣告を受けた相手は、7ターン経過でHPが0になる。", s2: ["死への導き", 0, "dark"], d2: "敵全体に死の幻影を見せる。35%の確率で相手を幻状態にする。", ab: ["死の化身", "ノーンとホーリーから受けるダメージがさらに2倍になる。その代わりにホラー、ダークネスからぼうぎょが上がって受けるダメージが30%減る。"] }), rarity: "splr" };
+  return { ...extraFixedCard(name, { epithet: "死の母星", classId: "monster", elementId: "dark", subElementId: "horror", hp: 1500, atk: 50, spd: 50, form: "golem", species: "nyxcore", skin: "#f4c92f", hair: "#1a1a22", primary: "#f4c92f", secondary: "#8a1420", accent: "#d92b3a", s1: ["DEATH", 0, "dark"], d1: "敵全体に死の宣告を付与する。状態異常無効や回避などを無視する。死の宣告を受けた相手は、7ターン経過でHPが0になる。", s2: ["死への導き", 0, "dark"], d2: "敵全体に死の幻影を見せる。35%の確率で相手を幻状態にする。", ab: ["死の化身", "ノーンとホーリーから受けるダメージがさらに2倍になる。その代わりにホラー、ダークネスからぼうぎょが上がって受けるダメージが30%減る。"] }), rarity: "lr" };
 }
 export const HEAVYPOKEY_NAMES = ["じゅうそうびポーキー", "重装備ポーキー", "重装備のポーキー", "じゅうそうび", "Heavily Armed Pokey"];
 export function heavypokeyCard(name: string): GeneratedCard {
-  // じゅうそうびポーキー (fixed SPLR, player spec
+  // じゅうそうびポーキー (fixed LR, player spec
   // 2026-12-10): 二つ名 ギーグの手先, クリーピー/
   // ダークネス, HP 1300 (pinned in FINAL_HP_PIN),
   // こうげき 40, すばやさ 30. Ability じゅうそうび
@@ -825,7 +825,7 @@ export function heavypokeyCard(name: string): GeneratedCard {
   // guards). とても臭いガス (クリーピー, 遠・全体,
   // 威力130) drops a hit foe's すばやさ a stage at
   // 30% (battle.tsx heavypokeyGasOnHit).
-  return { ...extraFixedCard(name, { epithet: "ギーグの手先", classId: "monster", elementId: "creepy", subElementId: "dark", hp: 1300, atk: 40, spd: 30, form: "golem", species: "heavypokey", skin: "#f2c79b", hair: "#f6c945", primary: "#3a3f4a", secondary: "#8a1420", accent: "#d92b3a", s1: ["突進", 220, "dark"], d1: "スパイダーメカで敵1体へ近距離から突進する。相手のアビリティの効果を無視して攻撃する。", s2: ["とても臭いガス", 130, "creepy"], d2: "とても臭いガスを遠距離から敵全体に放つ。30%の確率で命中した敵のすばやさを1段階下げる。", ab: ["じゅうそうび", "ぼうぎょが上がって受けるダメージを20%減らす。"] }), rarity: "splr" };
+  return { ...extraFixedCard(name, { epithet: "ギーグの手先", classId: "monster", elementId: "creepy", subElementId: "dark", hp: 1300, atk: 40, spd: 30, form: "golem", species: "heavypokey", skin: "#f2c79b", hair: "#f6c945", primary: "#3a3f4a", secondary: "#8a1420", accent: "#d92b3a", s1: ["突進", 220, "dark"], d1: "スパイダーメカで敵1体へ近距離から突進する。相手のアビリティの効果を無視して攻撃する。", s2: ["とても臭いガス", 130, "creepy"], d2: "とても臭いガスを遠距離から敵全体に放つ。30%の確率で命中した敵のすばやさを1段階下げる。", ab: ["じゅうそうび", "ぼうぎょが上がって受けるダメージを20%減らす。"] }), rarity: "lr" };
 }
 export const ELESA_NAMES = ["カミツレ", "かみつれ", "Elesa", "イッシュのカミツレ"];
 export function elesaCard(name: string): GeneratedCard {

@@ -30,7 +30,7 @@ export function bowserCard(name: string): GeneratedCard {
     epithet: "大魔王",
     classId: "monster",
     elementId: "flame",
-    rarity: "sp",
+    rarity: "ultra",
     hp: 195,
     atk: 37,
     intel: 33,

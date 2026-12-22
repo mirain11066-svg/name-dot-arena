@@ -23,7 +23,7 @@ export function endoCard(name: string): GeneratedCard {
     epithet: "雷門のキャプテン",
     classId: "hero",
     elementId: "earth",
-    rarity: "sp",
+    rarity: "ultra",
     hp: 170,
     atk: 30,
     intel: 26,

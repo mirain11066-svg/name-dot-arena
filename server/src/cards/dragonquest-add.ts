@@ -30,11 +30,11 @@ export function dhoulmagusCard(name: string): GeneratedCard {
 }
 export const RHAPTHORNE_NAMES = ["ラプソーン", "Rhapthorne"];
 export function rhapthorneCard(name: string): GeneratedCard {
-  return { ...extraFixedCard(name, { epithet: "暗黒の魔人", classId: "monster", elementId: "dark", subElementId: "faker", hp: 780, atk: 45, spd: 30, form: "beast", species: "rhapthorne", skin: "#ffe0d0", hair: "#23232e", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["メラゾーマ", 260, "flame"], s2: ["イオナズン", 130, "dark"], d1: "巨大な火球で敵1体を遠距離から焼く。クールタイム2。", d2: "暗黒の爆発で敵全体を遠距離から攻撃する。", ab: ["精神侵食", "わざを使うたび、20%の確率で相手を混乱状態にする。第3の技「痛恨の一撃」も持つ。"] }), rarity: "splr" };
+  return { ...extraFixedCard(name, { epithet: "暗黒の魔人", classId: "monster", elementId: "dark", subElementId: "faker", hp: 780, atk: 45, spd: 30, form: "beast", species: "rhapthorne", skin: "#ffe0d0", hair: "#23232e", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["メラゾーマ", 260, "flame"], s2: ["イオナズン", 130, "dark"], d1: "巨大な火球で敵1体を遠距離から焼く。クールタイム2。", d2: "暗黒の爆発で敵全体を遠距離から攻撃する。", ab: ["精神侵食", "わざを使うたび、20%の確率で相手を混乱状態にする。第3の技「痛恨の一撃」も持つ。"] }), rarity: "lr" };
 }
 export const ORGODEMIR_NAMES = ["オルゴ・デミーラ", "Orgodemir"];
 export function orgodemirCard(name: string): GeneratedCard {
-  return { ...extraFixedCard(name, { epithet: "万物の王", classId: "monster", elementId: "dark", subElementId: "dragon", hp: 330, atk: 40, spd: 25, form: "humanoid", species: "orgodemir", skin: "#ffe0d0", hair: "#2e7d5b", primary: "#2e7d5b", secondary: "#ffffff", accent: "#2e7d5b", s1: ["しゃくねつ", 120, "flame"], s2: ["シッポを振り回す", 220, "brave"], d1: "しゃくねつの炎で敵全体を遠距離から焼く。", d2: "長いシッポを振り回して敵1体を打つ。", ab: ["魔王の降臨", "混乱・封印・幻・麻痺を受けない。HPが0になると第2形態に変身して復活する。"] }), rarity: "splr" };
+  return { ...extraFixedCard(name, { epithet: "万物の王", classId: "monster", elementId: "dark", subElementId: "dragon", hp: 330, atk: 40, spd: 25, form: "humanoid", species: "orgodemir", skin: "#ffe0d0", hair: "#2e7d5b", primary: "#2e7d5b", secondary: "#ffffff", accent: "#2e7d5b", s1: ["しゃくねつ", 120, "flame"], s2: ["シッポを振り回す", 220, "brave"], d1: "しゃくねつの炎で敵全体を遠距離から焼く。", d2: "長いシッポを振り回して敵1体を打つ。", ab: ["魔王の降臨", "混乱・封印・幻・麻痺を受けない。HPが0になると第2形態に変身して復活する。"] }), rarity: "lr" };
 }
 export const MILDRATH_NAMES = ["ミルドラース", "Mildrath"];
 export function mildrathCard(name: string): GeneratedCard {
@@ -406,11 +406,11 @@ export function killburnCard(name: string): GeneratedCard {
 }
 export const VEARN_NAMES = ["バーン（ダイの大冒険）", "大魔王バーン", "Vearn"];
 export function vearnCard(name: string): GeneratedCard {
-  // 大魔王バーン is SPLR (the user's SPLR pick for this
+  // 大魔王バーン is LR (the user's LR pick for this
   // series, 2026-12-06): rarity is raised here and
   // remapHpForBalance moves his HP into the 650-900 band.
   const card = extraFixedCard(name, { epithet: "大魔王", classId: "monster", elementId: "dark", subElementId: "flame", hp: 185, atk: 36, spd: 26, form: "humanoid", species: "vearn", skin: "#ffe0d0", hair: "#e8e2d0", primary: "#7a1a3a", secondary: "#ffffff", accent: "#7a1a3a", s1: ["天地魔闘の構え", 290, "brave"], s2: ["フェニックスウィング", 270, "flame"] });
-  return { ...card, rarity: "splr" };
+  return { ...card, rarity: "lr" };
 }
 export const ZABOERA_NAMES = ["ザボエラ", "Zaboera"];
 export function zaboeraCard(name: string): GeneratedCard {

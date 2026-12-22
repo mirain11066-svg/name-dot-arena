@@ -17,7 +17,7 @@ function fixed20261218(name, c) {
     epithet: c.epithet,
     classId: c.classId,
     elementId: c.elementId,
-    rarity: "sp",
+    rarity: "ultra",
     hp: c.hp,
     atk: c.atk,
     intel: Math.max(10, c.atk - 4),

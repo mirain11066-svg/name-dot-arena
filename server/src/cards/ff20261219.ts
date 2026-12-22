@@ -10,11 +10,11 @@ for (const d of FF20261219_DEFS) {
   for (const a of [...names]) names.push(toHira(a));
   for (const a of names) if (a && !BY_NAME.has(a)) BY_NAME.set(a, d);
 }
-export const FF20261219_RARITY = Object.fromEntries(FF20261219_DEFS.map(d=>[d.species, {LR:"splr",UR:"legend",SSR:"ultra",SR:"sr",R:"rare",N:"normal"}[d.rarity]||"sr"]));
+export const FF20261219_RARITY = Object.fromEntries(FF20261219_DEFS.map(d=>[d.species, {LR:"lr",UR:"legend",SSR:"ultra",SR:"sr",R:"rare",N:"normal"}[d.rarity]||"sr"]));
 export function ff20261219Card(name) {
   const d = BY_NAME.get(name); if (!d) return null;
   return { name:d.name, epithet:d.epithet, classId:"hero", elementId:d.element, subElementId:d.subElement,
-    rarity:"sp", hp:d.hp, atk:d.atk, intel:Math.max(10,d.atk-4), def:d.def, spd:d.spd,
+    rarity:"ultra", hp:d.hp, atk:d.atk, intel:Math.max(10,d.atk-4), def:d.def, spd:d.spd,
     skill1Name:d.s1.name, skill1Power:d.s1.power, skill1Desc:d.s1.desc, skill1Element:d.s1.element,
     skill2Name:d.s2.name, skill2Power:d.s2.power, skill2Desc:d.s2.desc, skill2Element:d.s2.element,
     abilityName:d.abilityName, abilityDesc:d.abilityDesc,

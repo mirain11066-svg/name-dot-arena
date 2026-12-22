@@ -71,7 +71,7 @@ export function frankyShogunCard(): GeneratedCard {
 export const EVA01_NAMES = ["エヴァンゲリオン初号機", "エヴァンゲリオン初号機（しょごうき）", "エヴァ初号機", "初号機", "しょごうき", "EVA初号機", "Evangelion Unit-01"];
 export function eva01Card(): GeneratedCard {
   return base({ name: "エヴァンゲリオン初号機（しょごうき）", epithet: "暴走する獣", elementId: "metal", subElementId: "creepy",
-    rarity: "splr", hp: 2900, atk: 50, spd: 42,
+    rarity: "lr", hp: 2900, atk: 50, spd: 42,
     skill1Name: "プログレッシブナイフ", skill1Power: 300, skill1Element: "metal",
     skill1Desc: "振動する刃で敵1体のコアを近距離から貫く。30%の確率でクリティカルとなる。",
     skill2Name: "捕食（ほしょく）", skill2Power: 150, skill2Element: "creepy",

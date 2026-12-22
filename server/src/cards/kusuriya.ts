@@ -20,7 +20,7 @@ export function maomaoCard(name: string): GeneratedCard {
     epithet: "毒見役の薬屋",
     classId: "mage",
     elementId: "dark",
-    rarity: "sp",
+    rarity: "ultra",
     hp: 140,
     atk: 26,
     intel: 22,

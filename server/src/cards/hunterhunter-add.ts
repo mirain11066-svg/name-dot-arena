@@ -160,7 +160,7 @@ export function mahaCard(name: string): GeneratedCard {
 }
 export const NANIKA_NAMES = ["ナニカ", "Nanika"];
 export function nanikaCard(name: string): GeneratedCard {
-  return { ...extraFixedCard(name, { epithet: "願いを叶える妹", classId: "monster", elementId: "dark", subElementId: "lovely", hp: 770, atk: 20, spd: 35, form: "humanoid", species: "nanika", skin: "#f2f2f2", hair: "#1a1a22", primary: "#f2a0b5", secondary: "#2e7d32", accent: "#d92b3a", s1: ["破壊", 200, "dark"], s2: ["お願い", 300, "lovely"], d1: "触れたものを壊してしまう、近距離の一撃。", d2: "おねだりカウントが3のときだけ使える強力な回復。使ったあと眠りに落ち、次のターンは行動できない。", ab: ["おねだり", "ターン開始時、ランダムな相手1体におねだりする。そのターン相手が行動すると「断った」扱いで最大HPの1/4のダメージを受け、行動しなければ「応えた」扱いでカウントが1増える。カウントが3になると「お願い」が使える。"] }), rarity: "splr" };
+  return { ...extraFixedCard(name, { epithet: "願いを叶える妹", classId: "monster", elementId: "dark", subElementId: "lovely", hp: 770, atk: 20, spd: 35, form: "humanoid", species: "nanika", skin: "#f2f2f2", hair: "#1a1a22", primary: "#f2a0b5", secondary: "#2e7d32", accent: "#d92b3a", s1: ["破壊", 200, "dark"], s2: ["お願い", 300, "lovely"], d1: "触れたものを壊してしまう、近距離の一撃。", d2: "おねだりカウントが3のときだけ使える強力な回復。使ったあと眠りに落ち、次のターンは行動できない。", ab: ["おねだり", "ターン開始時、ランダムな相手1体におねだりする。そのターン相手が行動すると「断った」扱いで最大HPの1/4のダメージを受け、行動しなければ「応えた」扱いでカウントが1増える。カウントが3になると「お願い」が使える。"] }), rarity: "lr" };
 }
 export const BIZEFF_NAMES = ["ビゼフ", "Bizeff"];
 export function bizeffCard(name: string): GeneratedCard {

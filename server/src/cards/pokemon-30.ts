@@ -23,7 +23,7 @@ export function terrakionCard(name: string): GeneratedCard {
     epithet: "大地の聖剣士",
     classId: "monster",
     elementId: "brave",
-    rarity: "sp",
+    rarity: "ultra",
     hp: 150,
     atk: 33,
     intel: 22,
@@ -88,7 +88,7 @@ export function duoCard(name: string): GeneratedCard {
     epithet: "学習を強制する緑の怪鳥",
     classId: "monster",
     elementId: "horror",
-    rarity: "sp",
+    rarity: "ultra",
     hp: 124,
     atk: 28,
     intel: 26,
@@ -151,7 +151,7 @@ export function jibanyanCard(name: string): GeneratedCard {
     epithet: "車にひかれた地縛霊ネコ",
     classId: "monster",
     elementId: "lovely",
-    rarity: "sp",
+    rarity: "ultra",
     hp: 128,
     atk: 30,
     intel: 24,
@@ -215,7 +215,7 @@ export function whisperCard(name: string): GeneratedCard {
     epithet: "自称・妖怪執事",
     classId: "monster",
     elementId: "creepy",
-    rarity: "sp",
+    rarity: "ultra",
     hp: 108,
     atk: 22,
     intel: 30,
@@ -282,7 +282,7 @@ export function buchinyanCard(name: string): GeneratedCard {
     epithet: "ニャウィッス",
     classId: "monster",
     elementId: "lovely",
-    rarity: "sp",
+    rarity: "ultra",
     hp: 520,
     atk: 34,
     intel: 28,
@@ -350,7 +350,7 @@ export function keitaCard(name: string): GeneratedCard {
     epithet: "伝説のウォッチ使い",
     classId: "trainer",
     elementId: "normal",
-    rarity: "sp",
+    rarity: "ultra",
     hp: 122,
     atk: 27,
     intel: 26,
@@ -431,7 +431,7 @@ export function futonCard(name: string): GeneratedCard {
     epithet: "支配の魔神",
     classId: "hero",
     elementId: "normal",
-    rarity: "sp",
+    rarity: "ultra",
     hp: 170,
     atk: 30,
     intel: 24,
@@ -516,7 +516,7 @@ export function mokouCard(name: string): GeneratedCard {
     epithet: "マーモット",
     classId: "trainer",
     elementId: "flame",
-    rarity: "sp",
+    rarity: "ultra",
     hp: 132,
     atk: 30,
     intel: 24,
@@ -578,7 +578,7 @@ export function hanjouCard(name: string): GeneratedCard {
     epithet: "理由は怖いから",
     classId: "trainer",
     elementId: "horror",
-    rarity: "splr",
+    rarity: "lr",
     hp: 420,
     atk: 30,
     intel: 22,
@@ -615,7 +615,7 @@ export function hanjouCard(name: string): GeneratedCard {
 
 // The Takada Kenshi names (高田健志 and every alias / search
 // name the user listed for him) always summon Takada Kenshi:
-// HP 400, SPLR (一枚のみ出撃 — he fights alone, handled in
+// HP 400, LR (一枚のみ出撃 — he fights alone, handled in
 // battle.tsx like はんじょう), ホーリー element, epithet 神.
 // His illustration is the bead-style dot picture the user
 // sent, used as-is in sprite.tsx (species "takada"). 神の裁き (ranged, all-target, ホーリー, power 85)
@@ -658,7 +658,7 @@ export function takadaCard(name: string): GeneratedCard {
     epithet: "神",
     classId: "hero",
     elementId: "light",
-    rarity: "splr",
+    rarity: "lr",
     hp: 400,
     atk: 34,
     intel: 26,
@@ -694,7 +694,7 @@ export function takadaCard(name: string): GeneratedCard {
 }
 
 // The Ender Dragon names always summon the Ender Dragon
-// (Minecraft): SPLR, HP 340 — the SPLR tier is exempt from
+// (Minecraft): LR, HP 340 — the LR tier is exempt from
 // the 200 HP cap. ドラゴン element carrying ホラー as a sub
 // element. ドラゴンブレス (ranged, all-target, ドラゴン,
 // power 80) rains purple breath over every opponent and has
@@ -729,7 +729,7 @@ export function enderDragonCard(name: string): GeneratedCard {
     epithet: "ジ・エンドの支配者",
     classId: "dragoon",
     elementId: "dragon",
-    rarity: "splr",
+    rarity: "lr",
     hp: 340,
     atk: 38,
     intel: 26,
@@ -784,7 +784,7 @@ export function kakyoinCard(name: string): GeneratedCard {
     epithet: "エメラルドの策士",
     classId: "mage",
     elementId: "wind",
-    rarity: "sp",
+    rarity: "ultra",
     hp: 150,
     atk: 28,
     intel: 30,
@@ -849,7 +849,7 @@ export function jotaroCard(name: string): GeneratedCard {
     epithet: "その血の運命",
     classId: "hero",
     elementId: "brave",
-    rarity: "sp",
+    rarity: "ultra",
     hp: 160,
     atk: 32,
     intel: 20,
@@ -915,7 +915,7 @@ export function gonCard(name: string): GeneratedCard {
     epithet: "若干サイコパス",
     classId: "hero",
     elementId: "brave",
-    rarity: "sp",
+    rarity: "ultra",
     hp: 130,
     atk: 29,
     intel: 24,
