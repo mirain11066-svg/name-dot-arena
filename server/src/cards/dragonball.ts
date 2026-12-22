@@ -354,7 +354,7 @@ export function whisCard(name: string): GeneratedCard {
     epithet: "天使ウイス",
     classId: "mage",
     elementId: "light",
-    rarity: "sp",
+    rarity: "ultra",
     hp: 150,
     atk: 36,
     intel: 32,
