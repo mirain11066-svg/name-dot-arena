@@ -6409,6 +6409,10 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "armin2026") return 0;
   if (species === "smartfalcon2026" && skillName.startsWith("目を逸らしちゃダメだよ")) return 2; // nda-falcon-20261222 CT2
   if (species === "smartfalcon2026") return 0;
+  if (species === "eishinflash2026" && skillName.startsWith("乗り換え上手")) return 2; // nda-eishin-20261222 CT2
+  if (species === "eishinflash2026") return 0;
+  if (species === "sakuralaurel2026" && skillName.startsWith("一気呵成")) return 2; // nda-sakura-20261222 CT2
+  if (species === "sakuralaurel2026") return 0;
   if (species === "uvogin2026") return 1;
   if (species === "gonsan2026" && skillName === "ジャンケンパー") return 2; // nda-gonsan-v1
   if (species === "gonsan2026") return 1;
@@ -6934,6 +6938,8 @@ if (species === "armin2026" && skillName.startsWith("撹乱作戦")) return "遠
 if (species === "armin2026") return "近";
 if (species === "smartfalcon2026" && skillName.startsWith("目を逸らしちゃダメだよ")) return "遠"; // nda-falcon-20261222
 if (species === "smartfalcon2026") return "近";
+if (species === "eishinflash2026") return "近"; // nda-eishin-20261222 両わざ近距離
+if (species === "sakuralaurel2026") return "近"; // nda-sakura-20261222 両わざ近距離
 if (species === "uvogin2026" && skillName.startsWith("破岩弾")) return "遠";
 if (species === "uvogin2026") return "近";
 if (species === "gonsan2026" && skillName === "ジャンケンパー") return "遠"; // nda-gonsan-v1
@@ -9766,6 +9772,10 @@ if (species === "armin2026" && skillName.startsWith("撹乱作戦")) return "全
 if (species === "armin2026") return "単";
 if (species === "smartfalcon2026" && skillName.startsWith("目を逸らしちゃダメだよ")) return "全"; // nda-falcon-20261222
 if (species === "smartfalcon2026") return "単";
+if (species === "eishinflash2026" && skillName.startsWith("乗り換え上手")) return "全"; // nda-eishin-20261222
+if (species === "eishinflash2026") return "単";
+if (species === "sakuralaurel2026" && skillName.startsWith("一気呵成")) return "全"; // nda-sakura-20261222
+if (species === "sakuralaurel2026") return "単";
 if (species === "uvogin2026" && skillName.startsWith("破岩弾")) return "全";
 if (species === "uvogin2026") return "単";
 if (species === "gonsan2026" && skillName === "ジャンケンパー") return "全"; // nda-gonsan-v1

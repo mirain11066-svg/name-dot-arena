@@ -70,7 +70,34 @@ export function smartFalcon2026Card(): GeneratedCard {
     abilityDesc: "ターン終了時、自身のすばやさを1段階上昇させる。最大3段階まで。",
     appearance: { species: "smartfalcon2026", hair: "#8a5a34", primary: "#f06aa8", secondary: "#ffffff", accent: "#d92b3a", eye: "#b06a1a" } });
 }
+
+export const EISHINFLASH2026_NAMES = ["エイシンフラッシュ", "エイシンフラッシュ（ウマ娘 プリティーダービー）", "ウマ娘のエイシンフラッシュ", "えいしんふらっしゅ", "Eishin Flash"];
+export function eishinFlash2026Card(): GeneratedCard {
+  return base({ name: "エイシンフラッシュ", epithet: "黒い剣", elementId: "dark", subElementId: "brave",
+    rarity: "sr", hp: 910, atk: 38, spd: 44,
+    skill1Name: "迅速果断（じんそくかだん）", skill1Power: 250, skill1Element: "brave",
+    skill1Desc: "計画通りの差し脚で敵1体へ近距離から一気に駆け抜ける。ヒットした相手に30%の確率ですくみを与える。",
+    skill2Name: "乗り換え上手（のりかえじょうず）", skill2Power: 130, skill2Element: "dark",
+    skill2Desc: "進路を切り替えて近距離の相手全員を抜き去る。ヒットした相手に30%の確率ですばやさを1段階低下させる。使用後は2ターン休む。",
+    abilityName: "Schwarze Schwert（シュヴァルツェ・シュヴェルト）",
+    abilityDesc: "自身のHPが50%以下の時、与ダメが20%アップする。",
+    appearance: { species: "eishinflash2026", hair: "#1a1a2e", primary: "#ffffff", secondary: "#2a2a3a", accent: "#7a1a2e", eye: "#3a9ad9" } });
+}
+export const SAKURALAUREL2026_NAMES = ["サクラローレル", "サクラローレル（ウマ娘 プリティーダービー）", "ウマ娘のサクラローレル", "さくらろーれる", "Sakura Laurel"];
+export function sakuraLaurel2026Card(): GeneratedCard {
+  return base({ name: "サクラローレル", epithet: "遅咲きの桜", elementId: "leaf", subElementId: "lovely",
+    rarity: "sr", hp: 920, atk: 36, spd: 42,
+    skill1Name: "勇往邁進（ゆうおうまいしん）", skill1Power: 240, skill1Element: "leaf",
+    skill1Desc: "中団から敵1体へ近距離から一気に駆け上がる。ヒットした相手に30%の確率ですくみを与える。",
+    skill2Name: "一気呵成（いっきかせい）", skill2Power: 140, skill2Element: "lovely",
+    skill2Desc: "終盤に余力を残して近距離の相手全員を抜き去る。ヒットした相手に30%の確率ですばやさを1段階低下させる。使用後は2ターン休む。",
+    abilityName: "花開き、世界（はなひらき、せかい）",
+    abilityDesc: "自身のHPが50%以下になった時、HPを最大HPの10%回復し、与ダメが10%アップする。1試合に1回。",
+    appearance: { species: "sakuralaurel2026", hair: "#8a5a34", primary: "#3aa84a", secondary: "#ffffff", accent: "#f06aa8", eye: "#c83a7a" } });
+}
 export function fixed20261222Card(name: string): GeneratedCard | null {
+  if (EISHINFLASH2026_NAMES.includes(name)) return eishinFlash2026Card(); // nda-eishin-20261222
+  if (SAKURALAUREL2026_NAMES.includes(name)) return sakuraLaurel2026Card(); // nda-sakura-20261222
   if (SMARTFALCON2026_NAMES.includes(name)) return smartFalcon2026Card(); // nda-falcon-20261222
   if (ARMIN2026_NAMES.includes(name)) return armin2026Card(); // nda-armin-20261222
   if (MIKASA2026_NAMES.includes(name)) return mikasa2026Card(); // nda-mikasa-20261222
