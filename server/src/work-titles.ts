@@ -46,3 +46,4 @@ export function workTitleProgress(speciesList: (string | null | undefined)[]): {
 }
 for (let i = 105; i <= 210; i++) WORK_BY_SPECIES[`yw3${String(i).padStart(3, "0")}`] = "妖怪ウォッチ"; // nda-yw3-200-v1
 for (let i = 211; i <= 329; i++) WORK_BY_SPECIES[`yw3${String(i).padStart(3, "0")}`] = "妖怪ウォッチ"; // nda-yw3-300-v1
+for (let i = 330; i <= 432; i++) WORK_BY_SPECIES[`yw3${String(i).padStart(3, "0")}`] = "妖怪ウォッチ"; // nda-yw3-400-v1
