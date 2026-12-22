@@ -15231,3 +15231,12 @@ body:has(.nda-guide-panel--fixed) main{padding-bottom:168px}
   html.nda-kb-open .platinum-ticket-name{min-height:40px !important;font-size:18px !important}
   html.nda-kb-open .platinum-ticket-confirm{min-width:60px !important;min-height:40px !important}
 }
+
+/* nda-gacha-label-attach-v8 (2026-12-22): 未來「左端にした事で
+   おかしくなった」。プレートが機体から離れて左に浮いていた。
+   プレート右端が機体左端に少し重なる位置へ寄せ、看板が
+   機体に付いてる見た目にする。機体・チケット配分は維持。 */
+@media (max-width:767px){
+  .gacha-dropzone .gacha-tier-label{left:8px !important;transform:translate(-100%,-50%) !important}
+  html.nda-kb-open .gacha-dropzone .gacha-tier-label{left:8px !important;transform:translate(-100%,-50%) !important}
+}
