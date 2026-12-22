@@ -69,7 +69,7 @@ export function b148_14Card(name: string): GeneratedCard {
 }
 export const B148_15_NAMES = ["悪の組織のボス", "あくのそしきのぼす", "アクノソシキノボス", "悪の組織のボス（でんぢゃらすじーさん）", "Evil Boss Dangerous"];
 export function b148_15Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "悪の組織を率いるボス", classId: "mage", elementId: "dark", subElementId: "horror", hp: 280, atk: 47, spd: 33, form: "humanoid", species: "djboss", skin: "#ffe3d0", hair: "#1a1a22", primary: "#1a1a22", secondary: "#5a1f2a", accent: "#d92b3a", s1: ["ボスの暗黒砲", 296, "dark"], d1: "暗黒の砲撃で敵1体を遠距離から打つ。この攻撃は相手の属性相性を無視する。20%の確率で相手を恐怖状態にする。", s2: ["悪の組織一斉攻撃", 166, "horror"], d2: "組織の一斉攻撃で敵全体を遠距離から打つ。20%の確率で相手を封印状態にする。", ab: ["悪のカリスマ", "このターンに敵カードが自分を倒すと、そのカードを道連れにする。LR・SPLRには効かない。でんぢゃらすじーさんの日常：自分以外の絶体絶命でんぢゃらすじーさんの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "悪の組織を率いるボス", classId: "mage", elementId: "dark", subElementId: "horror", hp: 280, atk: 47, spd: 33, form: "humanoid", species: "djboss", skin: "#ffe3d0", hair: "#1a1a22", primary: "#1a1a22", secondary: "#5a1f2a", accent: "#d92b3a", s1: ["ボスの暗黒砲", 296, "dark"], d1: "暗黒の砲撃で敵1体を遠距離から打つ。この攻撃は相手の属性相性を無視する。20%の確率で相手を恐怖状態にする。", s2: ["悪の組織一斉攻撃", 166, "horror"], d2: "組織の一斉攻撃で敵全体を遠距離から打つ。20%の確率で相手を封印状態にする。", ab: ["悪のカリスマ", "このターンに敵カードが自分を倒すと、そのカードを道連れにする。LRには効かない。でんぢゃらすじーさんの日常：自分以外の絶体絶命でんぢゃらすじーさんの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B148_16_NAMES = ["じーさんの父", "じーさんのちち", "ジーサンノチチ", "じーさんの父（でんぢゃらすじーさん）", "Jiisan Father"];
 export function b148_16Card(name: string): GeneratedCard {

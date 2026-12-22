@@ -65,7 +65,7 @@ export function b146_13Card(name: string): GeneratedCard {
 }
 export const B146_14_NAMES = ["漢", "おとこ", "漢さん", "漢の兄貴", "漢（鬼灯の冷徹）", "Otoko"];
 export function b146_14Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "宋帝庁の看板猫", classId: "fighter", elementId: "brave", subElementId: "faker", hp: 260, atk: 44, spd: 42, form: "beast", species: "hzotoko", skin: "#ffe3d0", hair: "#8a6a4a", primary: "#8a6a4a", secondary: "#ffffff", accent: "#d92b3a", s1: ["漢の兄貴の猫パンチ", 290, "brave"], d1: "二足歩行の猫の拳で敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["よきにはからえ", 0, "faker"], d2: "このターンに敵カードが自分を倒すと、そのカードを道連れにする。LR・SPLRには効かない。", ab: ["自由な猫獄卒", "相手の攻撃力・威力アップ効果を無効化する。地獄の獄卒連携：自分以外の鬼灯の冷徹の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "宋帝庁の看板猫", classId: "fighter", elementId: "brave", subElementId: "faker", hp: 260, atk: 44, spd: 42, form: "beast", species: "hzotoko", skin: "#ffe3d0", hair: "#8a6a4a", primary: "#8a6a4a", secondary: "#ffffff", accent: "#d92b3a", s1: ["漢の兄貴の猫パンチ", 290, "brave"], d1: "二足歩行の猫の拳で敵1体を近距離から打つ。20%の確率で相手を興奮状態にする。", s2: ["よきにはからえ", 0, "faker"], d2: "このターンに敵カードが自分を倒すと、そのカードを道連れにする。LRには効かない。", ab: ["自由な猫獄卒", "相手の攻撃力・威力アップ効果を無効化する。地獄の獄卒連携：自分以外の鬼灯の冷徹の味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B146_15_NAMES = ["奪衣婆", "だつえば", "ダツエバ", "奪衣婆（鬼灯の冷徹）", "Datsueba"];
 export function b146_15Card(name: string): GeneratedCard {

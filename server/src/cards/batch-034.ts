@@ -12,7 +12,7 @@ import type { GeneratedCard } from "../card-core";
 // グレータードッグは既存、ナプスタブークのおじさんは既存
 // ナプスタブルークの別名として登録し、いずれも重複扱いで
 // 無視して繰り上げ、新規20枚。フォトショップフラウィーは
-// SPLR。ふりがな・フリガナ・中黒なし表記でも召喚ヒット
+// LR。ふりがな・フリガナ・中黒なし表記でも召喚ヒット
 // するよう各名前リストに読みを登録。20枚全て生成ドット絵
 // （背景あり・顔可視）を sprite.tsx FULL_CARD_ART に所有。
 export const UTSHYREN_NAMES = ["シャイレーン", "しゃいれーん", "Shyren"];
@@ -93,7 +93,7 @@ export function utMuffetPetCard(name: string): GeneratedCard {
 }
 export const UTPHOTOSHOPFLOWEY_NAMES = ["フォトショップフラウィー", "ふぉとしょっぷふらうぃー", "フォトショップ・フラウィー", "ふぉとしょっぷ・ふらうぃー", "オメガフラウィー", "おめがふらうぃー", "Photoshop Flowey", "Omega Flowey"];
 export function utPhotoshopFloweyCard(name: string): GeneratedCard {
-  return { ...extraFixedCard(name, { epithet: "六つのソウルを喰らう花", classId: "monster", elementId: "horror", subElementId: "dark", hp: 640, atk: 40, spd: 38, form: "plant", species: "utphotoshopflowey", skin: "#3a3f4a", hair: "#2e7d32", primary: "#3a3f4a", secondary: "#6abe30", accent: "#d92b3a", s1: ["フォトショップフラウィーのビーム", 292, "horror"], d1: "画面から放つビームで敵1体を遠距離から焼く。25%の確率で相手を呪い状態にする。", s2: ["六つのソウル", 198, "dark"], d2: "六つのソウルの力で敵全体を遠距離から襲う。20%の確率で相手を恐怖状態にする。", ab: ["フォトショップフラウィーの威圧", "自分が場にいる間、敵全体の与えるダメージが0.9倍になる。"] }), rarity: "splr" };
+  return { ...extraFixedCard(name, { epithet: "六つのソウルを喰らう花", classId: "monster", elementId: "horror", subElementId: "dark", hp: 640, atk: 40, spd: 38, form: "plant", species: "utphotoshopflowey", skin: "#3a3f4a", hair: "#2e7d32", primary: "#3a3f4a", secondary: "#6abe30", accent: "#d92b3a", s1: ["フォトショップフラウィーのビーム", 292, "horror"], d1: "画面から放つビームで敵1体を遠距離から焼く。25%の確率で相手を呪い状態にする。", s2: ["六つのソウル", 198, "dark"], d2: "六つのソウルの力で敵全体を遠距離から襲う。20%の確率で相手を恐怖状態にする。", ab: ["フォトショップフラウィーの威圧", "自分が場にいる間、敵全体の与えるダメージが0.9倍になる。"] }), rarity: "lr" };
 }
 export const BATCH34_CARDS: [string[], (name: string) => GeneratedCard][] = [
   [UTSHYREN_NAMES, utShyrenCard], [UTBIBLIOFIL_NAMES, utBibliofilCard],

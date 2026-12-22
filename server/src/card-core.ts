@@ -3,7 +3,15 @@
 // character. A FNV-1a hash of the name seeds a mulberry32 PRNG that derives
 // class, element, rarity, stats, skills, epithet and pixel-art appearance.
 
-export type Rarity = "normal" | "rare" | "sr" | "super" | "ultra" | "legend" | "sp" | "splr";
+export type Rarity = "normal" | "rare" | "sr" | "ultra" | "legend" | "lr";
+// nda-sp-abolish-v1: SP/SPLR abolished. Legacy stored codes
+// normalize on read: sp->ultra, splr->lr, super->sr.
+export function normalizeRarity(r: string | null | undefined): Rarity {
+  if (r === "sp") return "ultra";
+  if (r === "splr") return "lr";
+  if (r === "super") return "sr";
+  return (["normal","rare","sr","ultra","legend","lr"].includes(r ?? "") ? r : "normal") as Rarity;
+}
 
 export type BodyForm =
   | "humanoid"
@@ -664,25 +672,25 @@ export const HAIRS = ["#3a2a1a", "#101018", "#c94f2a", "#e8c93a", "#e8e8f0", "#7
 export const CLOTHS = ["#b03a2e", "#2e5ab0", "#2e8a5a", "#7a3ab0", "#c9862a", "#2a8a8a", "#b02a6a", "#5a5a72", "#8a2a2a", "#2a4a8a", "#3a7a2a", "#a05a2a", "#1a6a7a", "#8a2a6a", "#2a7a9d", "#6a8a2a", "#d94f2a", "#4a3ab0", "#0f766e", "#9d2a4a"];
 export const EYES = ["#20242e", "#7a1f1f", "#1f4d7a", "#2a6a2a", "#6a2a8a", "#b8860b", "#0f766e", "#be123c"];
 
-// Definition-scale HP is capped at 200 here — except SPLR cards
+// Definition-scale HP is capped at 200 here — except LR cards
 // and the fusion-born ブチニャン. This is only the pre-remap
 // scale: remapHpForBalance moves every finished card into the
-// current HP bands (LR/SPLR 2500-3000, others 800-1100).
+// current HP bands (LR 2500-3000, others 800-1100).
 export const MAX_HP = 200;
 export function clampHp(hp: number, rarity?: string, species?: string): number {
-  if (rarity === "splr" || species === "buchinyan") return hp;
+  if (rarity === "lr" || species === "buchinyan") return hp;
   return Math.min(hp, MAX_HP);
 }
 
 // ---- HP bands (renewed again 2026-12-10 at the player's request) -----
 // Every card's HP now lives in one of two bands: LR (the "legend"
-// rarity) and SPLR cards sit at 2500-3000; every other rarity
+// rarity) and LR cards sit at 2500-3000; every other rarity
 // (normal / rare / super / ultra / sp) sits at 800-1100. This
 // supersedes the previous 1200-1650 / 400-600 bands; the
 // per-character final-HP pins from that era are scaled into the
 // new bands proportionally (see remapHpForBalance).
 export function hpBandForRarity(rarity?: string): { min: number; max: number } {
-  return rarity === "legend" || rarity === "splr"
+  return rarity === "legend" || rarity === "lr"
     ? { min: 2500, max: 3000 }
     : { min: 800, max: 1100 };
 }
@@ -700,7 +708,7 @@ export function remapRawHp(rawHp: number, rarity?: string): number {
   return Math.min(band.max, Math.max(band.min, next));
 }
 
-// Scales an HP pinned under the previous bands (LR/SPLR
+// Scales an HP pinned under the previous bands (LR
 // 1200-1650, others 400-600) into the current band at the
 // same relative position, so player-specified HPs keep their
 // ordering and rough strength.
@@ -715,7 +723,7 @@ export function scalePinnedHp(pin: number, rarity?: string): number {
 // Maps an HP value stored under an earlier band into the
 // current bands. A value already inside its current band is
 // kept as-is; older values scale by their position between
-// the historical anchors (others: 200→800, 600→1100; LR/SPLR:
+// the historical anchors (others: 200→800, 600→1100; LR:
 // 1200→2500, 1650→3000).
 export function remapStoredHp(storedHp: number, rarity?: string): number {
   const band = hpBandForRarity(rarity);
@@ -734,9 +742,8 @@ export function remapStoredHp(storedHp: number, rarity?: string): number {
 // SP/LR cards keep their specified HP bands above.
 export function originalHpBand(rarity?: string): { min: number; max: number } {
   switch (rarity) {
-    case "legend": case "splr": return { min: 1100, max: 1300 };
+    case "legend": case "lr": return { min: 1100, max: 1300 };
     case "ultra": return { min: 1000, max: 1200 };
-    case "super": case "sp": return { min: 900, max: 1100 };
     case "sr": return { min: 900, max: 1050 };
     case "rare": return { min: 850, max: 1000 };
     default: return { min: 800, max: 950 };
@@ -762,24 +769,22 @@ export const RARITY_MULT: Record<Rarity, number> = {
   normal: 1.0,
   rare: 1.15,
   sr: 1.25,
-  super: 1.35,
   ultra: 1.6,
   legend: 2.0,
-  sp: 2.0,
-  splr: 2.2,
+  lr: 2.2,
 };
 
-// Random rolls never produce SP. LR (splr) rolls at 2%
+// LR rolls at 2%
 // for original cards (player spec 2026-12-18).
-export type RolledRarity = Exclude<Rarity, "sp" | "sr">;
+export type RolledRarity = Rarity;
 
 export function rollRarity(r: number): RolledRarity {
   // オリジナル排出率 (player spec 2026-12-18):
   // LR2% UR8% SSR20% SR20% R30% N20%。
-  if (r < 0.02) return "splr";
+  if (r < 0.02) return "lr";
   if (r < 0.1) return "legend";
   if (r < 0.3) return "ultra";
-  if (r < 0.5) return "super";
+  if (r < 0.5) return "sr";
   if (r < 0.8) return "rare";
   return "normal";
 }
@@ -788,10 +793,10 @@ export const RARITY_MULT_MAP: Record<Rarity, number> = RARITY_MULT;
 export const GACHA_RARITY_RATES: { rarity: Rarity; rate: number }[] = [
   { rarity: "normal", rate: 20 },
   { rarity: "rare", rate: 30 },
-  { rarity: "super", rate: 20 },
+  { rarity: "sr", rate: 20 },
   { rarity: "ultra", rate: 20 },
   { rarity: "legend", rate: 8 },
-  { rarity: "splr", rate: 2 },
+  { rarity: "lr", rate: 2 },
 ];
 
 export function rollGachaRarity(r: number): RolledRarity {
@@ -878,7 +883,7 @@ export function defenseForCard(c: {
 
 export function extraFixedCard(name: string, c: ExtraCfg): GeneratedCard {
   return {
-    name, epithet: c.epithet, classId: c.classId, elementId: c.elementId, rarity: "sp",
+    name, epithet: c.epithet, classId: c.classId, elementId: c.elementId, rarity: "ultra",
     hp: c.hp, atk: c.atk, intel: Math.max(10, c.atk - 4), def: defenseForCard({ name, hp: c.hp, atk: c.atk, spd: c.spd, classId: c.classId, elementId: c.elementId, subElementId: c.subElementId }), spd: c.spd,
     skill1Name: c.s1[0], skill1Power: c.s1[1], skill1Desc: c.d1 ?? null, skill1Element: c.s1[2],
     skill2Name: c.s2[0], skill2Power: c.s2[1], skill2Desc: c.d2 ?? null, skill2Element: c.s2[2],

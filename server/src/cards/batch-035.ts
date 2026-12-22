@@ -9,7 +9,7 @@ import type { GeneratedCard } from "../card-core";
 // ---- バッチ35: ゼンレスゾーンゼロ20枚 ----
 // リン・バーニスは他作品の同名カードがあるため作品名つき
 // 正規名＋collisions.ts候補選択に登録（裸名・ふりがなで候補
-// 表示）。星見雅はSPLR。ふりがな・フリガナ・中黒なし表記でも
+// 表示）。星見雅はLR。ふりがな・フリガナ・中黒なし表記でも
 // 召喚ヒットするよう各名前リストに読みを登録。カリン・
 // ウィクスは絵が生成できず未生成（通常スプライト表示）、
 // 他19枚は生成ドット絵（背景あり・顔可視）を sprite.tsx
@@ -68,7 +68,7 @@ export function zzCorinCard(name: string): GeneratedCard {
 }
 export const ZZMIYABI_NAMES = ["星見雅", "ほしみみやび", "ホシミミヤビ", "Hoshimi Miyabi"];
 export function zzMiyabiCard(name: string): GeneratedCard {
-  return { ...extraFixedCard(name, { epithet: "対ホロウ6課の課長", classId: "swordsman", elementId: "ice", subElementId: "brave", hp: 620, atk: 39, spd: 40, form: "humanoid", species: "zzmiyabi", skin: "#ffe0d0", hair: "#101018", primary: "#0f766e", secondary: "#ffffff", accent: "#d92b3a", s1: ["霜月の太刀", 282, "ice"], d1: "霜月の太刀で敵1体を近距離から斬り伏せる。25%の確率で相手を凍結状態にする。", s2: ["狐火の斬撃波", 192, "ice"], d2: "狐火の斬撃波で敵全体を遠距離から薙ぐ。20%の確率で相手を凍結状態にする。", ab: ["雅の急所", "クリティカル率が30%になる。"] }), rarity: "splr" };
+  return { ...extraFixedCard(name, { epithet: "対ホロウ6課の課長", classId: "swordsman", elementId: "ice", subElementId: "brave", hp: 620, atk: 39, spd: 40, form: "humanoid", species: "zzmiyabi", skin: "#ffe0d0", hair: "#101018", primary: "#0f766e", secondary: "#ffffff", accent: "#d92b3a", s1: ["霜月の太刀", 282, "ice"], d1: "霜月の太刀で敵1体を近距離から斬り伏せる。25%の確率で相手を凍結状態にする。", s2: ["狐火の斬撃波", 192, "ice"], d2: "狐火の斬撃波で敵全体を遠距離から薙ぐ。20%の確率で相手を凍結状態にする。", ab: ["雅の急所", "クリティカル率が30%になる。"] }), rarity: "lr" };
 }
 export const ZZSOUKAKU_NAMES = ["蒼角", "そうかく", "ソウカク", "Soukaku"];
 export function zzSoukakuCard(name: string): GeneratedCard {

@@ -69,7 +69,7 @@ export function b147_14Card(name: string): GeneratedCard {
 }
 export const B147_15_NAMES = ["ロジャー（かいけつゾロリ）", "ろじゃー", "ロジャーゾロリ", "Roger Zorori"];
 export function b147_15Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "海賊船長", classId: "fighter", elementId: "water", subElementId: "brave", hp: 272, atk: 46, spd: 39, form: "humanoid", species: "zrroger", skin: "#ffe3d0", hair: "#1a1a22", primary: "#2a3a5a", secondary: "#d92b3a", accent: "#f4c92f", s1: ["ロジャーのサーベル", 294, "water"], d1: "海賊のサーベルで敵1体を近距離から斬る。20%の確率で相手を麻痺状態にする。", s2: ["大砲一斉射撃", 166, "brave"], d2: "大砲の一斉射撃で敵全体を遠距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。", ab: ["海賊の意地", "このターンに敵カードが自分を倒すと、そのカードを道連れにする。LR・SPLRには効かない。いたずらの王者の旅：自分以外のかいけつゾロリの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "海賊船長", classId: "fighter", elementId: "water", subElementId: "brave", hp: 272, atk: 46, spd: 39, form: "humanoid", species: "zrroger", skin: "#ffe3d0", hair: "#1a1a22", primary: "#2a3a5a", secondary: "#d92b3a", accent: "#f4c92f", s1: ["ロジャーのサーベル", 294, "water"], d1: "海賊のサーベルで敵1体を近距離から斬る。20%の確率で相手を麻痺状態にする。", s2: ["大砲一斉射撃", 166, "brave"], d2: "大砲の一斉射撃で敵全体を遠距離から打つ。20%の確率で相手を恐怖状態にする。クールタイム1。", ab: ["海賊の意地", "このターンに敵カードが自分を倒すと、そのカードを道連れにする。LRには効かない。いたずらの王者の旅：自分以外のかいけつゾロリの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B147_16_NAMES = ["ルクト", "るくと", "ルクト（かいけつゾロリ）", "Rukuto"];
 export function b147_16Card(name: string): GeneratedCard {

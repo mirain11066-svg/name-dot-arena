@@ -105,7 +105,7 @@ const fighterSchema = z.object({
   epithet: z.string(),
   classId: z.string(),
   elementId: z.string(),
-  rarity: z.enum(["normal", "rare", "sr", "super", "ultra", "legend", "sp", "splr"]),
+  rarity: z.enum(["normal", "rare", "sr", "ultra", "legend", "lr"]),
   hp: z.number(),
   atk: z.number(),
   // ぼうぎょ (2026-12-17): derived stat, see defenseForCard.
@@ -1555,7 +1555,7 @@ function parseScene(row: CardRow): CardScene {
 // is generated — no need to materialise all ~5,400 cards
 // per isolate. サイタマ is excluded here (he walks out at
 // battle start; he enters only through the special path),
-// as are SPLR cards (capped special paths only).
+// as are LR cards (capped special paths only).
 const NO_ART_ENEMY_NAMES = new Set(["プリン", "天野ケータ"]);
 function pickIllustratedEnemy(
   start: number,
@@ -1567,7 +1567,7 @@ function pickIllustratedEnemy(
     if (!name || name === "サイタマ" || NO_ART_ENEMY_NAMES.has(name)) continue;
     if (usedNames.has(name)) continue;
     const gen = generateFromName(name);
-    if (!gen.appearance.species || gen.rarity === "splr") continue;
+    if (!gen.appearance.species || gen.rarity === "lr") continue;
     return { name, gen };
   }
   return undefined;
@@ -1616,7 +1616,7 @@ const unifyElementId = (el: string): string => (el === "holy" ? "light" : el);
 // ---- レアリティ再編 (player request 2026-12-15) ----
 // Rarity is now exactly six tiers — N / R / SR / SSR / UR /
 // LR — assigned by STRENGTH, not by origin: a low-rank card
-// that is actually strong ranks up, and former SP / SPLR
+// that is actually strong ranks up, and former SP / LR
 // cards land wherever their strength puts them (the old
 // internal ids stay as tier ids: normal=N, rare=R, sr=SR,
 // ultra=SSR, legend=UR, splr=LR; super/sp never assigned
@@ -1663,7 +1663,7 @@ export function strengthScore(c: StrengthInput): number {
     abilityStrengthScore(c.abilityDesc)
   );
 }
-export type StrengthRarity = "normal" | "rare" | "sr" | "ultra" | "legend" | "splr";
+export type StrengthRarity = "normal" | "rare" | "sr" | "ultra" | "legend" | "lr";
 export function strengthRarity(c: StrengthInput): StrengthRarity {
   // Player-pinned rarity (2026-12-16): デイダラ is SR even
   // though his strength score alone would rank him SSR.
@@ -1696,7 +1696,7 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   if (species === "ino") return "sr";
   if (species === "neji") return "sr";
   if (species === "hinata") return "sr";
-  if (species === "kaguya") return "splr"; // LR
+  if (species === "kaguya") return "lr"; // LR
   if (species === "nrtkinshiki") return "ultra"; // SSR
   if (species === "nrtisshiki") return "legend"; // UR
   if (species === "nrtmitsuki" || species === "nrtmitsuki-sage") return "sr";
@@ -1712,10 +1712,10 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   if (species === "gai" || species === "gai-shimon") return "ultra"; // SSR
   if (species === "obito" || species === "obito-juubi") return "legend"; // UR
    if (species === "yamato" || species === "yamato-humanbeast") return "ultra"; // SSR
-  if (species === "kaido" || species === "kaido-seiryu") return "splr"; // LR
+  if (species === "kaido" || species === "kaido-seiryu") return "lr"; // LR
   if (species === "pica") return "ultra"; // SSR
   if (species === "law" || species === "law-awakened") return "ultra"; // SSR
-  if (species === "eternatus" || species === "eternatus-gigantamax") return "splr"; // LR
+  if (species === "eternatus" || species === "eternatus-gigantamax") return "lr"; // LR
   if (species === "lugia") return "legend"; // UR (player spec 2026-12-17)
   if (species === "kanari") return "sr"; // SR (player spec 2026-12-17)
   if (species === "luida") return "sr"; // SR (player spec 2026-12-17)
@@ -1777,7 +1777,7 @@ if (species === "pisaro2026" || species === "despisaro2026" || species === "kato
 if (species === "pisaro2026" || species === "despisaro2026" || species === "katojun2026" || species === "garumazzo2026" || species === "siren2026") return "ultra"; // SSR (player spec 2026-12-18)
   if (species === "valkhazak2026") return "legend"; // UR (player spec 2026-12-18)
   if (species === "bakugo2026" || species === "rakko2026") return "ultra"; // SSR (player spec 2026-12-18)
-  if (species === "nyxavatar2026") return "splr"; // LR (player spec 2026-12-18)
+  if (species === "nyxavatar2026") return "lr"; // LR (player spec 2026-12-18)
   if (species === "hendrickson2026" || species === "hendrickson-grey" || species === "daigo2026" || species === "yumeko2026") return "ultra"; // SSR (player spec 2026-12-18)
   if (species === "reze2026") return "sr"; // SR (player spec 2026-12-18)
   if (species === "reze-bomb") return "ultra"; // SSR (player spec 2026-12-18)
@@ -1786,9 +1786,9 @@ if (species === "pisaro2026" || species === "despisaro2026" || species === "kato
   if (species === "jorogumo2026" || species === "chiikabu-true") return "sr"; // SR (player spec 2026-12-18)
   if (species === "chiikabu2026") return "rare"; // R (player spec 2026-12-18)
   if (species === "momonga2026") return "rare"; // R (player spec 2026-12-18)
-  if (species === "delmeze2026") return "splr"; // LR (player spec 2026-12-18)
+  if (species === "delmeze2026") return "lr"; // LR (player spec 2026-12-18)
 if (species === "aizawa2026") return "ultra"; // SSR (player spec 2026-12-18)
-if (species === "demonking2026" || species === "supreme2026" || species === "barashuna2026") return "splr"; // LR (player spec 2026-12-18)
+if (species === "demonking2026" || species === "supreme2026" || species === "barashuna2026") return "lr"; // LR (player spec 2026-12-18)
 if (species === "mael2026" || species === "mael-commandment" || species === "jelzark2026" || species === "regilrazzo2026") return "legend"; // UR (player spec 2026-12-18)
 if (species === "kazuma2026") return "sr"; // SR (player spec 2026-12-18)
 if (species === "android172026") return "ultra"; // SSR (player spec 2026-12-18)
@@ -1796,7 +1796,7 @@ if (species === "android182026") return "ultra"; // SSR (player spec 2026-12-18)
 if (species === "abengane2026") return "sr"; // SR (player spec 2026-12-18)
 if (species === "ryza2026") return "sr"; // SR (player spec 2026-12-18)
 if (species === "android162026") return "ultra"; // SSR (player spec 2026-12-18)
-if (species === "cellmax2026") return "splr"; // LR (player spec 2026-12-18)
+if (species === "cellmax2026") return "lr"; // LR (player spec 2026-12-18)
 if (species === "torneko2026" || species === "ryanhoimin2026") return "sr"; // SR (player spec 2026-12-18)
   if (species === "evilpriest2026") return "ultra"; // SSR (player spec 2026-12-18)
   if (species === "ultimateevilpriest2026") return "legend"; // UR (player spec 2026-12-18)
@@ -1806,17 +1806,17 @@ if (species === "hagoromo") return "legend"; // UR (nda-hagoromo-photo-v1)
 if (species === "floette") return "sr"; // SR (nda-floette-photo-v1)
 if (species === "malamar") return "sr"; // SR (nda-malamar-photo-v1)
 if (species === "metagross") return "ultra"; // SSR (nda-metagross-photo-v1)
-if (species === "darkdialga") return "splr"; // LR (player spec 2026-12-19)
+if (species === "darkdialga") return "lr"; // LR (player spec 2026-12-19)
 if (species === "heatran") return "ultra"; // SSR (player spec 2026-12-18)
 if (species === "megaheatran") return "legend"; // UR暫定 (player spec 2026-12-18)
-if (species === "metagroudon") return "splr"; // LR (player spec 2026-12-19, nda-meta-groudon-v1)
+if (species === "metagroudon") return "lr"; // LR (player spec 2026-12-19, nda-meta-groudon-v1)
 if (species === "jirachi") return "ultra"; // SSR (player spec 2026-12-19, nda-jirachi-fixed-v1)
 if (species === "regieleki") return "ultra"; // SSR (player spec 2026-12-19, nda-regieleki-fixed-v1)
 if (species === "regidrago") return "ultra"; // SSR (player spec 2026-12-19, nda-regidrago-fixed-v1)
 if (species === "dragapult") return "ultra"; // SSR (player spec 2026-12-19, nda-dragapult-fixed-v1)
 if (["ogerpon","ogerponwellspring","ogerponhearthflame","ogerponcornerstone","franky","padvalkyrie"].includes(species)) return "ultra"; // SSR nda-all-20261219b
 if (species === "franky-shogun") return "legend"; // UR
-if (species === "eva01") return "splr"; // LR
+if (species === "eva01") return "lr"; // LR
 if (["garbodor","watchog","aloe-pokemon"].includes(species)) return "sr"; // SR
 // nda-usapyon-reflect-v1: 指定レアリティを強さ再判定で変えない。
 if (species === "usapyon2026") return "sr"; // SR
@@ -1845,7 +1845,7 @@ if (species === "primalgroudon" || species === "primalkyogre" || species === "me
   // nda-cardsA-20261219: 指定/仮レアリティを強さ再判定で変えない
   if (["kastrohxh","machi","quaquaval","hsamurott","leorio"].includes(species)) return "sr";
   // nda-ff20261219-v1 + FFX指定レアリティを再判定で変えない
-  if (["seymourfinal","safersephiroth","ffxyunalesca","ffxyunalesca2","ffxyunalescafinal","ffxyuyevon"].includes(species)) return "splr"; // LR
+  if (["seymourfinal","safersephiroth","ffxyunalesca","ffxyunalesca2","ffxyunalescafinal","ffxyuyevon"].includes(species)) return "lr"; // LR
   if (["chaos2026","sephiroth2026","ffxmagus"].includes(species)) return "legend"; // UR
   if (["vincent2026","yuna2026","singui","auronffx","seymourguado"].includes(species)) return "ultra"; // SSR
   if (["arlongop","ffxlulu","ffxwakka"].includes(species)) return "sr"; // SR
@@ -1854,11 +1854,11 @@ if (species === "primalgroudon" || species === "primalkyogre" || species === "me
   if (species === "auron" || species === "ffseymour" || species === "ffyuna" || species === "sin-gui" || species === "ffvincent") return "ultra"; // SSR
   if (species === "sephiroth" || species === "ffxmagus" || species === "chaos-vincent") return "legend"; // UR
   if (species === "ffxlulu" || species === "ffxwakka") return "sr"; // SR
-  if (species === "safer-sephiroth" || species === "seymour-final" || species === "ffxyunalesca" || species === "ffxyunalesca2" || species === "ffxyunalescafinal" || species === "ffxyuyevon") return "splr"; // LR
+  if (species === "safer-sephiroth" || species === "seymour-final" || species === "ffxyunalesca" || species === "ffxyunalesca2" || species === "ffxyunalescafinal" || species === "ffxyuyevon") return "lr"; // LR
   if (species === "saitama") return "legend"; // UR nda-saitama-ur99-v1
   const s = strengthScore(c);
   if (c.classId === "item") return s >= 430 ? "sr" : "rare";
-  if (s >= 625) return "splr"; // LR
+  if (s >= 625) return "lr"; // LR
   if (s >= 548) return "legend"; // UR
   if (s >= 492) return "ultra"; // SSR
   if (s >= 432) return "sr"; // SR
@@ -1868,8 +1868,8 @@ if (species === "primalgroudon" || species === "primalkyogre" || species === "me
 function originalRarity(r: string): StrengthRarity {
   // nda-original-hp-band-v1: original HP no longer inflates the
   // strength score, so keep the rolled rarity instead of demoting.
-  return r === "super" ? "sr" : r === "sp" ? "ultra" :
-    (["normal","rare","sr","ultra","legend","splr"].includes(r) ? r as StrengthRarity : "normal");
+  return r === "sp" ? "ultra" : r === "splr" ? "lr" : r === "super" ? "sr" :
+    (["normal","rare","sr","ultra","legend","lr"].includes(r) ? r as StrengthRarity : "normal");
 }
 function rowStrengthRarity(row: CardRow): StrengthRarity {
   const fixed = generateFromName(row.name);
@@ -1931,7 +1931,7 @@ async function toCard(ctx: Ctx, row: CardRow) {
     elementId: elOf(row.elementId),
     rarity: rowStrengthRarity(row),
     premium: row.premium === 1,
-    // HP bands (2026-12-10): LR/SPLR 2500-3000, others
+    // HP bands (2026-12-10): LR 2500-3000, others
     // 800-1100. Stored rows from before the renewal still
     // carry old-scale HP, so fixed cards show their current
     // definition HP and the rest are remapped into band.
@@ -2245,7 +2245,7 @@ async function generateWithAi(
         classId: pickEnum(d.classId, AI_CLASS_IDS, fallback.classId as (typeof AI_CLASS_IDS)[number]),
         elementId,
         rarity: pickEnum(d.rarity, AI_RARITIES, fallback.rarity),
-        // HP joins the current bands (LR/SPLR 2500-3000, others
+        // HP joins the current bands (LR 2500-3000, others
         // 800-1100): the AI's design-scale HP is remapped by rarity.
         hp: remapOriginalRawHp(clampInt(d.hp, 50, 200), pickEnum(d.rarity, AI_RARITIES, fallback.rarity)), // nda-original-hp-band-v1
         atk,
@@ -2321,7 +2321,7 @@ function canonicalDesignFromJson(
       epithet: str(raw.epithet, fallback.epithet).slice(0, 24), // nda-original-same-name-v1
       classId: str(raw.classId, fallback.classId),
       elementId: str(raw.elementId, fallback.elementId),
-      rarity: (["normal", "rare", "sr", "super", "ultra", "legend", "sp", "splr"].includes(rarity)
+      rarity: (["normal", "rare", "sr", "ultra", "legend", "lr"].includes(rarity)
         ? rarity
         : fallback.rarity) as GeneratedCard["rarity"],
       hp: remapOriginalStoredHp(clampInt(num(raw.hp, fallback.hp), 100, 3000), rarity), // nda-original-hp-band-v1: 台帳の既存オリジナルも新帯へ
@@ -3171,7 +3171,7 @@ const dataStatsResponse = z.object({
 // カードポイント (CP): summoning a new card pays CP by rarity.
 // Stored in the profile wallet column (formerly coins).
 const CP_BY_RARITY: Record<string, number> = {
-  normal: 10, rare: 20, sr: 40, super: 80, ultra: 80, legend: 150, sp: 150, splr: 500,
+  normal: 10, rare: 20, sr: 40, ultra: 80, legend: 150, lr: 500,
 };
 async function awardCpAmount(ctx: Ctx, cp: number): Promise<number> {
   const db = ctx.db<typeof schema>();
@@ -4789,7 +4789,7 @@ export const Actions = {
       if (mode === "item") {
         // Item summoning: the card joins the collection's item
         // album, so it is stored with the item class, no fixed
-        // character art and no SP/SPLR rarity.
+        // character art and no SP/LR rarity.
         gen = {
           ...gen,
           classId: "item",
@@ -5232,7 +5232,7 @@ export const Actions = {
         rarity: f.rarity,
         // Imported HP arrives on the previous bands' scale (or
         // already renewed): remap it into the renewed bands
-        // (LR/SPLR 2500-3000, others 800-1100), keeping any value
+        // (LR 2500-3000, others 800-1100), keeping any value
         // that already sits inside its band.
         hp: remapStoredHp(f.hp, f.rarity),
         atk,
@@ -5483,7 +5483,7 @@ export const Actions = {
 
   createEnemy: defineAction({
     description:
-      "Generates three enemy fighters whose combined strength matches the player's party (1-3 cards), without saving them. CPU battles field only wild enemies — SP / SPLR cards are strictly banned there, even against an SPLR party (answered with stronger stat scaling instead). League and random battles field fixed characters that carry a real generated illustration (never the procedural-sprite wild monsters), can field special picks including サイタマ (who leaves at battle start), and answer an SPLR party with a strong high-rarity team — SPLR capped at one per CPU team in every mode.",
+      "Generates three enemy fighters whose combined strength matches the player's party (1-3 cards), without saving them. CPU battles field only wild enemies — SP / LR cards are strictly banned there, even against an LR party (answered with stronger stat scaling instead). League and random battles field fixed characters that carry a real generated illustration (never the procedural-sprite wild monsters), can field special picks including サイタマ (who leaves at battle start), and answer an LR party with a strong high-rarity team — LR capped at one per CPU team in every mode.",
     request: z.object({
       cardIds: z.array(z.number().int().positive()).min(1).max(3),
       seed: z.number().int().min(0),
@@ -5495,7 +5495,7 @@ export const Actions = {
       const power = (s: { hp: number; atk: number; spd: number }) =>
         s.hp / 4 + s.atk + s.spd;
       let partyPower = 0;
-      let splrCount = 0;
+      let lrCount = 0;
       for (const id of args.cardIds) {
         const rows = await db
           .select()
@@ -5503,28 +5503,28 @@ export const Actions = {
           .where(eq(schema.cards.id, id))
           .limit(1);
         if (!rows[0]) throw new Error("カードが見つかりません");
-        if (rowStrengthRarity(rows[0]) === "splr") splrCount++;
+        if (rowStrengthRarity(rows[0]) === "lr") lrCount++;
         partyPower += power(rows[0]);
       }
-      // SPLR cards deploy only one per party.
-      if (splrCount > 1) throw new Error("LRカードは1枚だけ出陣できます");
+      // LR cards deploy only one per party.
+      if (lrCount > 1) throw new Error("LRカードは1枚だけ出陣できます");
 
       // The CPU team rules, strictly:
-      // - CPU対戦 never fields SP / SPLR cards. No exceptions —
-      //   not even as an answer to the player's SPLR (there the
+      // - CPU対戦 never fields SP / LR cards. No exceptions —
+      //   not even as an answer to the player's LR (there the
       //   reply is stronger stat scaling, below, with ordinary
       //   wild enemies). Every illustrated fixed character is
-      //   SP or SPLR rarity, so this mode cannot use the
+      //   SP or LR rarity, so this mode cannot use the
       //   illustrated pool at all.
       // - リーグ対戦 / ランダム対戦 may field special picks
       //   (サイタマ included; he leaves at battle start) and
-      //   answer an SPLR party in kind — but SPLR is capped at
+      //   answer an LR party in kind — but LR is capped at
       //   one per CPU team in every mode.
-      const playerHasSplr = splrCount > 0;
+      const playerHasLr = lrCount > 0;
       const specialChance =
         args.mode === "cpu"
           ? 0
-          : playerHasSplr
+          : playerHasLr
             ? 1
             : args.mode === "league"
               ? 0.45
@@ -5539,10 +5539,10 @@ export const Actions = {
       };
 
       const usedNames = new Set<string>();
-      // SPLR is capped at one per team — for the CPU too,
-      // strictly: once an SPLR takes a slot, no later slot
-      // may resolve to an SPLR, however the rolls fall.
-      let cpuSplrUsed = false;
+      // LR is capped at one per team — for the CPU too,
+      // strictly: once an LR takes a slot, no later slot
+      // may resolve to an LR, however the rolls fall.
+      let cpuLrUsed = false;
       const enemies: z.infer<typeof fighterSchema>[] = [];
       for (let i = 0; i < 3; i++) {
         let seed = args.seed + i * 7919;
@@ -5551,9 +5551,9 @@ export const Actions = {
         let specialPick: { name: string; gen: GeneratedCard } | null = null;
         if (rollFor(1000 + i) < specialChance) {
           // A fixed special character takes this slot.
-          if (playerHasSplr) {
-            // The player fielded an SPLR: answer in kind.
-            // Hunt the special pool for an SPLR of our own
+          if (playerHasLr) {
+            // The player fielded an LR: answer in kind.
+            // Hunt the special pool for an LR of our own
             // (Saitama excluded - he would walk out at battle
             // start), falling back to the first SP the rolls
             // offer, so the whole team is high-rarity and strong.
@@ -5567,9 +5567,9 @@ export const Actions = {
                 SPECIAL_ENEMY_NAMES[candIdx % SPECIAL_ENEMY_NAMES.length] ?? "";
               if (!candName || candName === "サイタマ" || usedNames.has(candName)) continue;
               const candGen = generateFromName(candName);
-              if (strengthRarity(candGen) === "splr" && !cpuSplrUsed) {
+              if (strengthRarity(candGen) === "lr" && !cpuLrUsed) {
                 specialPick = { name: candName, gen: candGen };
-              } else if (strengthRarity(candGen) !== "splr" && power(candGen) > bestSpPower) {
+              } else if (strengthRarity(candGen) !== "lr" && power(candGen) > bestSpPower) {
                 bestSp = { name: candName, gen: candGen };
                 bestSpPower = power(candGen);
               }
@@ -5587,9 +5587,9 @@ export const Actions = {
               guardSpecial++;
               if (usedNames.has(pickName)) continue;
               const pickGen = generateFromName(pickName);
-              // The one-SPLR cap binds here too: a second
-              // SPLR name is skipped over, never fielded.
-              if (strengthRarity(pickGen) === "splr" && cpuSplrUsed) continue;
+              // The one-LR cap binds here too: a second
+              // LR name is skipped over, never fielded.
+              if (strengthRarity(pickGen) === "lr" && cpuLrUsed) continue;
               candidate = { name: pickName, gen: pickGen };
               break;
             }
@@ -5599,7 +5599,7 @@ export const Actions = {
           }
           if (specialPick) {
             usedNames.add(specialPick.name);
-            if (strengthRarity(specialPick.gen) === "splr") cpuSplrUsed = true;
+            if (strengthRarity(specialPick.gen) === "lr") cpuLrUsed = true;
           }
         }
         if (specialPick) {
@@ -5608,8 +5608,8 @@ export const Actions = {
         } else if (args.mode === "cpu") {
           // CPU対戦: illustrated fixed characters too (the
           // player asked for real art on CPU foes), but never
-          // SP / SPLR rarity — the pick's rarity is presented
-          // as ultra and SPLR names are skipped outright.
+          // SP / LR rarity — the pick's rarity is presented
+          // as ultra and LR names are skipped outright.
           const start = Math.floor(
             rollFor(5000 + i) * SPECIAL_ENEMY_NAMES.length,
           );
@@ -5657,10 +5657,10 @@ export const Actions = {
         if (args.mode === "random") {
           factor = 0.5 + (((seed >> 11) % 100) / 100) * 1.4;
         }
-        // Facing the player's SPLR, every foe also scales up
+        // Facing the player's LR, every foe also scales up
         // beyond the plain power match, and never below its
         // own base strength.
-        if (playerHasSplr && args.mode !== "random") {
+        if (playerHasLr && args.mode !== "random") {
           factor = Math.min(4, Math.max(1.1, factor * 1.3));
         }
         const enemyHp = Math.round(gen.hp * factor);
@@ -5673,7 +5673,7 @@ export const Actions = {
         });
         // LR is capped at one per CPU team, and CPU対戦
         // never fields an LR at all (UR is its ceiling).
-        if (enemyRarity === "splr" && (args.mode === "cpu" || enemies.some((e) => e.rarity === "splr"))) {
+        if (enemyRarity === "lr" && (args.mode === "cpu" || enemies.some((e) => e.rarity === "lr"))) {
           enemyRarity = "legend";
         }
         enemies.push({
@@ -5706,7 +5706,7 @@ export const Actions = {
       }
       // No boss swap. CPU対戦 teams are always three wild enemies;
       // リーグ対戦 / ランダム対戦 teams may include fixed special
-      // characters (SP / SPLR) rolled above.
+      // characters (SP / LR) rolled above.
       return { enemies };
     },
   }),

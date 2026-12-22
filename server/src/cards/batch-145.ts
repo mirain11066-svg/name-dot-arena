@@ -25,7 +25,7 @@ export function b145_3Card(name: string): GeneratedCard {
 }
 export const B145_4_NAMES = ["イタチ（どろろ）", "いたち", "イタチの斎吾", "いたちのさいご", "Itachi Dororo"];
 export function b145_4Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "火袋を裏切った盗賊", classId: "assassin", elementId: "faker", subElementId: "dark", hp: 256, atk: 44, spd: 45, form: "humanoid", species: "dritachi", skin: "#ffe3d0", hair: "#3a2a1a", primary: "#6a5230", secondary: "#3a2a1a", accent: "#f4c92f", s1: ["雷火筒", 290, "flame"], d1: "短筒の雷火筒で敵1体を遠距離から打つ。20%の確率で相手をやけど状態にする。クールタイム1。", s2: ["道連れの雷火筒", 0, "faker"], d2: "このターンに敵カードが自分を倒すと、そのカードを道連れにする。LR・SPLRには効かない。", ab: ["寝返りの盗賊", "自分の攻撃は状態異常耐性・無効化を無視する。鬼神退治の旅：自分以外のどろろの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
+  return extraFixedCard(name, { epithet: "火袋を裏切った盗賊", classId: "assassin", elementId: "faker", subElementId: "dark", hp: 256, atk: 44, spd: 45, form: "humanoid", species: "dritachi", skin: "#ffe3d0", hair: "#3a2a1a", primary: "#6a5230", secondary: "#3a2a1a", accent: "#f4c92f", s1: ["雷火筒", 290, "flame"], d1: "短筒の雷火筒で敵1体を遠距離から打つ。20%の確率で相手をやけど状態にする。クールタイム1。", s2: ["道連れの雷火筒", 0, "faker"], d2: "このターンに敵カードが自分を倒すと、そのカードを道連れにする。LRには効かない。", ab: ["寝返りの盗賊", "自分の攻撃は状態異常耐性・無効化を無視する。鬼神退治の旅：自分以外のどろろの味方が場にいるほど、与えるダメージが1体につき7%上がる。"] });
 }
 export const B145_5_NAMES = ["助六", "すけろく", "スケロク", "Sukeroku"];
 export function b145_5Card(name: string): GeneratedCard {

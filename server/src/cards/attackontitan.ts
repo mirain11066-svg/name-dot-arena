@@ -24,7 +24,7 @@ export function arminCard(name: string): GeneratedCard {
 }
 export const LEVI_NAMES = ["リヴァイ・アッカーマン", "リヴァイ", "兵長", "Levi Ackerman", "Levi"];
 export function leviCard(name: string): GeneratedCard {
-  return { ...extraFixedCard(name, { epithet: "人類最強の兵士", classId: "hero", elementId: "brave", subElementId: "wind", hp: 200, atk: 38, spd: 39, form: "humanoid", species: "levi", skin: "#ffe0d0", hair: "#1a1a22", primary: "#5d4037", secondary: "#3a4a2a", accent: "#ffffff", s1: ["回転斬", 280, "wind"], s2: ["人類最強の一撃", 250, "brave"] }), rarity: "splr", abilityName: "超立体機動", abilityDesc: "毎ターン接近するか距離を取るか選べる。接近すると遠距離攻撃を受けず、距離を取ると近距離攻撃を受けない" };
+  return { ...extraFixedCard(name, { epithet: "人類最強の兵士", classId: "hero", elementId: "brave", subElementId: "wind", hp: 200, atk: 38, spd: 39, form: "humanoid", species: "levi", skin: "#ffe0d0", hair: "#1a1a22", primary: "#5d4037", secondary: "#3a4a2a", accent: "#ffffff", s1: ["回転斬", 280, "wind"], s2: ["人類最強の一撃", 250, "brave"] }), rarity: "lr", abilityName: "超立体機動", abilityDesc: "毎ターン接近するか距離を取るか選べる。接近すると遠距離攻撃を受けず、距離を取ると近距離攻撃を受けない" };
 }
 export const ERWIN_NAMES = ["エルヴィン・スミス", "エルヴィン", "団長", "Erwin Smith", "Erwin"];
 export function erwinCard(name: string): GeneratedCard {
