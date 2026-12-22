@@ -1890,8 +1890,20 @@ function originalRarity(r: string): StrengthRarity {
   return r === "sp" ? "ultra" : r === "splr" ? "lr" : r === "super" ? "sr" :
     (["normal","rare","sr","ultra","legend","lr"].includes(r) ? r as StrengthRarity : "normal");
 }
+function fixedForRow(row: CardRow) {
+  // nda-yw3-200-v1 同名候補: 所持行のspeciesが妖怪ウォッチ3なら
+  // 裸名の旧定義でなく作品名付きで解決し、説明・アビリティを混ぜない。
+  try {
+    const sp = (JSON.parse(row.appearance) as { species?: string }).species ?? "";
+    if (/^yw3\d{3}$/.test(sp)) {
+      const q = generateFromName(`${row.name}（妖怪ウォッチ）`);
+      if (q.appearance.species === sp) return q;
+    }
+  } catch { /* fall through */ }
+  return generateFromName(row.name);
+}
 function rowStrengthRarity(row: CardRow): StrengthRarity {
-  const fixed = generateFromName(row.name);
+  const fixed = fixedForRow(row);
   const isFixed = !!fixed.appearance.species;
   if (!isFixed && row.classId !== "item") return originalRarity(row.rarity);
   // Same element unification as toCard's elOf (2026-12-17:
@@ -1929,7 +1941,7 @@ function rowStrengthRarity(row: CardRow): StrengthRarity {
 async function toCard(ctx: Ctx, row: CardRow) {
   // Fixed characters always show their current fixed skill descriptions
   // (a stored サイタマ still carries the old supermarket-sale text).
-  const fixed = generateFromName(row.name);
+  const fixed = fixedForRow(row);
   const isFixed = !!fixed.appearance.species;
   const sushi = sushiKindForName(row.name);
   // サイコ (psychic) restoration: a stored psychic
@@ -4906,7 +4918,7 @@ export const Actions = {
         // dedicated illustration into storage, so the re-sync
         // below preserves it instead of dropping it as drift.
         row = await attachBundledArt(ctx, row);
-        const gen = generateFromName(row.name);
+        const gen = fixedForRow(row);
         if (!gen.appearance.species) continue;
         // Fixed characters wear their built-in full-card art; a
         // generated illustration stored before the character became
