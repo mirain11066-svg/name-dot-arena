@@ -1,0 +1,41 @@
+// @ts-nocheck
+// nda-christa-20261222: player spec 2026-12-22
+// クリスタ・レンズ + ヒストリア・レイス覚醒 exact.
+import type { GeneratedCard } from "../card-core";
+function base(o): GeneratedCard {
+  const appearance = { form: "humanoid", skin: "#ffe0d0", hairStyle: 0, hair: "#f6d92e",
+    primary: "#8a5a34", secondary: "#ffffff", accent: "#7cc7ff",
+    headgear: "none", weapon: "none", back: "none", eye: "#2a6ad9", ...o.appearance };
+  return { classId: "hero", intel: 36, def: 34,
+    scene: { bgTop: "#7a9ac8", bgBottom: "#3a4a3a", pattern: "rays", effect: "sparkles", effectColor: "#cfe8ff" },
+    ...o, appearance };
+}
+export const CHRISTA2026_NAMES = ["クリスタ・レンズ", "クリスタ", "ヒストリア", "ヒストリア・レイス", "クリスタ・レンズ（進撃の巨人）", "進撃の巨人のクリスタ", "くりすた", "ひすとりあ", "Christa Lenz", "Historia Reiss"];
+export function christa2026Card(): GeneratedCard {
+  return base({ name: "クリスタ・レンズ", epithet: "女神", elementId: "lovely", subElementId: "brave",
+    rarity: "sr", hp: 900, atk: 34, spd: 38,
+    skill1Name: "立体機動斬撃（りったいきどうざんげき）", skill1Power: 240, skill1Element: "brave",
+    skill1Desc: "立体機動装置で飛び回りながら敵1体を近距離から斬りつける。30%の確率ですくみを付与する。",
+    skill2Name: "兵糧配給（ひょうろうはいきゅう）", skill2Power: 200, skill2Element: "lovely",
+    skill2Desc: "水と食料を届ける単体回復。味方1人のHPを200回復する。",
+    abilityName: "あなたといればどんな世界でも怖くないや！！",
+    abilityDesc: "自身のHPが50%以下になった時、ヒストリア・レイスに覚醒する。1試合に1回。",
+    appearance: { species: "christa2026" } });
+}
+export const HISTORIA2026_NAMES = ["ヒストリア・レイス（覚醒）", "覚醒ヒストリア", "壁内の女王ヒストリア"];
+export function historia2026Card(): GeneratedCard {
+  return base({ name: "ヒストリア・レイス", epithet: "壁内の女王", elementId: "lovely", subElementId: "light",
+    rarity: "ultra", hp: 900, atk: 42, spd: 40,
+    skill1Name: "とどめの一撃（とどめのいちげき）", skill1Power: 270, skill1Element: "brave",
+    skill1Desc: "巨人のうなじを狙って敵1体へ近距離から渾身の一撃を放つ。30%の確率でクリティカルとなる。使用後は1ターン休む。",
+    skill2Name: "吹っ切れる（ふっきれる）", skill2Power: 0, skill2Element: "light",
+    skill2Desc: "吹っ切れて自身のこうげきを3段階アップさせる。このターンに受けるダメージを50%軽減する。使用後は2ターン休む。",
+    abilityName: "胸を張って生きる（むねをはっていきる）",
+    abilityDesc: "覚醒した時、自身の状態異常を解除し、こうげきを1段階上昇させる。ターン終了時、味方全体のHPを5%回復する。",
+    appearance: { species: "historia2026" } });
+}
+export function fixed20261222Card(name: string): GeneratedCard | null {
+  if (HISTORIA2026_NAMES.includes(name)) return historia2026Card();
+  if (CHRISTA2026_NAMES.includes(name)) return christa2026Card();
+  return null;
+}

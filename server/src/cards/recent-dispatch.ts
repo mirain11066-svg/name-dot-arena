@@ -36,7 +36,9 @@ import { irurukaCard } from "./iruruka"; // nda-iruruka-476-v1
 import { ff20261219Card } from "./ff20261219"; // nda-ff20261219-v1
 import { fixed20261219fCard } from "./fixed-20261219f"; // nda-six-20261219f
 import { fixed20261219gCard } from "./fixed-20261219g"; // nda-all-20261219g
+import { fixed20261222Card } from "./fixed-20261222"; // nda-christa-20261222
 export function recentFixedCard(name) {
+  const f22 = fixed20261222Card(name); if (f22) return f22; // nda-christa-20261222 クリスタ/ヒストリア指定仕様・旧定義より先
   const fg = fixed20261219gCard(name); if (fg) return fg; // nda-all-20261219g スグリ等4枚・旧定義より先
   const f6 = fixed20261219fCard(name); if (f6) return f6; // nda-six-20261219f ツンデツンデ等6枚・旧定義より先
   const ff19 = ff20261219Card(name); if (ff19) return ff19; // nda-ff20261219-v1 指定仕様・バトル配線済みを先に

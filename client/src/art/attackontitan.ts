@@ -9,6 +9,8 @@ import erwinArt from "../assets/erwin-art.webp";
 import hangeArt from "../assets/hange-art.webp";
 import sashaArt from "../assets/sasha-art.webp";
 import reinerArt from "../assets/reiner-art.webp";
+import christaArt from "../assets/christa2026-art-v1.webp"; // nda-christa-20261222
+import historiaArt from "../assets/historia2026-art-v1.webp"; // nda-christa-20261222
 
 export const ART: Record<string, { src: string; objectPosition: string }> = {
   eren: { src: erenArt, objectPosition: "50% 50%" },
@@ -19,4 +21,6 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   hange: { src: hangeArt, objectPosition: "50% 50%" },
   sasha: { src: sashaArt, objectPosition: "50% 50%" },
   reiner: { src: reinerArt, objectPosition: "50% 50%" },
+  christa2026: { src: christaArt, objectPosition: "50% 50%" }, // nda-christa-20261222
+  historia2026: { src: historiaArt, objectPosition: "50% 50%" }, // nda-christa-20261222
 };

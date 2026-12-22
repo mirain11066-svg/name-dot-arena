@@ -314,6 +314,7 @@ export const FIELD_NAME_PATTERN =
 
 export function isHealSkill(skillName: string): boolean {
   return (
+    skillName === "兵糧配給（ひょうろうはいきゅう）" || // nda-christa-20261222 単体回復
     skillName === "超音波エコー（ちょうおんぱエコー）" || // nda-cardsA-20261219 全体回復
     skillName === "君死にたまふこと勿れ・治療" ||
     skillName === "応援コール" ||
@@ -6399,6 +6400,9 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "usapyon-emperor" && skillName === "インペリアルビーム") return 2;
   if (species === "kurapika2026") return 0;
   if (species === "kurapika-emperor") return 1;
+  if (species === "christa2026") return 0; // nda-christa-20261222
+  if (species === "historia2026" && skillName.startsWith("吹っ切れる")) return 2;
+  if (species === "historia2026") return 1;
   if (species === "uvogin2026") return 1;
   if (species === "gonsan2026" && skillName === "ジャンケンパー") return 2; // nda-gonsan-v1
   if (species === "gonsan2026") return 1;
@@ -6915,6 +6919,10 @@ if (["usapyon2026","usapyon-vader","usapyon-emperor"].includes(species)) return 
 if (species === "kurapika2026") return "遠";
 if (species === "kurapika-emperor" && skillName.startsWith("律する小指の鎖")) return "近";
 if (species === "kurapika-emperor") return "遠";
+if (species === "christa2026" && skillName.startsWith("兵糧配給")) return "遠"; // nda-christa-20261222
+if (species === "christa2026") return "近";
+if (species === "historia2026" && skillName.startsWith("吹っ切れる")) return "遠";
+if (species === "historia2026") return "近";
 if (species === "uvogin2026" && skillName.startsWith("破岩弾")) return "遠";
 if (species === "uvogin2026") return "近";
 if (species === "gonsan2026" && skillName === "ジャンケンパー") return "遠"; // nda-gonsan-v1
@@ -9740,6 +9748,7 @@ if (species === "usapyon-vader") return "単";
 if (species === "usapyon-emperor" && skillName === "インペリアルビーム") return "全";
 if (species === "usapyon-emperor") return "単";
 if (species === "kurapika2026" || species === "kurapika-emperor") return "単";
+if (species === "christa2026" || species === "historia2026") return "単"; // nda-christa-20261222
 if (species === "uvogin2026" && skillName.startsWith("破岩弾")) return "全";
 if (species === "uvogin2026") return "単";
 if (species === "gonsan2026" && skillName === "ジャンケンパー") return "全"; // nda-gonsan-v1
@@ -16944,6 +16953,18 @@ export function kurapikaEmperorFighter(base: Fighter): Fighter {
     skill2Desc: "短剣の鎖を敵1体の心臓へ近距離から刺す。30%の確率で封印を付与する。使用後は1ターン休む。",
     abilityName: "絶対時間（エンペラータイム）", abilityDesc: "自身の与ダメが20%アップする。ターン終了時、自身のHPが5%減る。",
     appearance: { ...base.appearance, species: "kurapika-emperor", form: "humanoid" } };
+}
+// ヒストリア・レイス覚醒 form (nda-christa-20261222)
+export function historiaAwakenFighter(base: Fighter): Fighter {
+  return { ...base, name: "ヒストリア・レイス", epithet: "壁内の女王",
+    elementId: "lovely", subElementId: "light", rarity: "ultra", hp: 900, atk: 42, spd: 40,
+    skill1Name: "とどめの一撃（とどめのいちげき）", skill1Power: 270, skill1Element: "brave",
+    skill1Desc: "巨人のうなじを狙って敵1体へ近距離から渾身の一撃を放つ。30%の確率でクリティカルとなる。使用後は1ターン休む。",
+    skill2Name: "吹っ切れる（ふっきれる）", skill2Power: 0, skill2Element: "light",
+    skill2Desc: "吹っ切れて自身のこうげきを3段階アップさせる。このターンに受けるダメージを50%軽減する。使用後は2ターン休む。",
+    abilityName: "胸を張って生きる（むねをはっていきる）",
+    abilityDesc: "覚醒した時、自身の状態異常を解除し、こうげきを1段階上昇させる。ターン終了時、味方全体のHPを5%回復する。",
+    appearance: { ...base.appearance, species: "historia2026", form: "humanoid" } };
 }
 // ゴンさん / ミミッキュばれたすがた forms (nda-all-20261219e)
 export function gonSanFighter(base: Fighter): Fighter {
