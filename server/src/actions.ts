@@ -1831,6 +1831,9 @@ if (species === "armin2026") return "sr"; // SR nda-armin-20261222
 if (species === "smartfalcon2026") return "sr"; // SR nda-falcon-20261222
 if (species === "eishinflash2026") return "sr"; // SR nda-eishin-20261222
 if (species === "sakuralaurel2026") return "sr"; // SR nda-sakura-20261222
+if (species === "naritatoproad2026") return "sr"; // SR nda-narita-20261222
+if (species === "mejiroardan2026") return "sr"; // SR nda-ardan-20261222
+if (species === "kitasanblack2026") return "ultra"; // SSR nda-kitasan-20261222
 if (species === "uvogin2026") return "ultra"; // SSR
 if (species === "gonsan2026") return "legend"; // UR nda-gonsan-v1
 if (species === "razor2026") return "ultra"; // SSR nda-razor-v1

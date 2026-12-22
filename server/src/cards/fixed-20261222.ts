@@ -95,7 +95,47 @@ export function sakuraLaurel2026Card(): GeneratedCard {
     abilityDesc: "自身のHPが50%以下になった時、HPを最大HPの10%回復し、与ダメが10%アップする。1試合に1回。",
     appearance: { species: "sakuralaurel2026", hair: "#8a5a34", primary: "#3aa84a", secondary: "#ffffff", accent: "#f06aa8", eye: "#c83a7a" } });
 }
+
+export const NARITATOPROAD2026_NAMES = ["ナリタトップロード", "ナリタトップロード（ウマ娘 プリティーダービー）", "ウマ娘のナリタトップロード", "なりたとっぷろーど", "Narita Top Road"];
+export function naritaTopRoad2026Card(): GeneratedCard {
+  return base({ name: "ナリタトップロード", epithet: "頂点への道", elementId: "brave", subElementId: "light",
+    rarity: "sr", hp: 930, atk: 37, spd: 43,
+    skill1Name: "真打（しんうち）", skill1Power: 250, skill1Element: "brave",
+    skill1Desc: "好位置から敵1体へ近距離から鋭く抜け出す。30%の確率でクリティカルとなる。",
+    skill2Name: "先陣の心得（せんじんのこころえ）", skill2Power: 130, skill2Element: "light",
+    skill2Desc: "先行して近距離の相手全員を置き去りにする。ヒットした相手に30%の確率ですばやさを1段階低下させる。使用後は2ターン休む。",
+    abilityName: "Road to Glory（ロード・トゥ・グローリー）",
+    abilityDesc: "自身のHPが50%以下の時、与ダメが20%アップする。",
+    appearance: { species: "naritatoproad2026", hair: "#d9b380", primary: "#7a3aa8", secondary: "#ffffff", accent: "#f06aa8", eye: "#c83a7a" } });
+}
+export const MEJIROARDAN2026_NAMES = ["メジロアルダン", "メジロアルダン（ウマ娘 プリティーダービー）", "ウマ娘のメジロアルダン", "めじろあるだん", "Mejiro Ardan"];
+export function mejiroArdan2026Card(): GeneratedCard {
+  return base({ name: "メジロアルダン", epithet: "ガラスの脚", elementId: "light", subElementId: "wind",
+    rarity: "sr", hp: 880, atk: 37, spd: 44,
+    skill1Name: "決死の覚悟（けっしのかくご）", skill1Power: 250, skill1Element: "light",
+    skill1Desc: "この瞬間にすべてを懸けて敵1体へ近距離から駆け抜ける。30%の確率でクリティカルとなる。",
+    skill2Name: "レースプランナー", skill2Power: 200, skill2Element: "wind",
+    skill2Desc: "計画通りの走りで持久力を取り戻す単体回復。味方1人のHPを200回復する。",
+    abilityName: "一期の夢、刹那の飛翔（いちごのゆめ、せつなのひしょう）",
+    abilityDesc: "自身のHPが50%以下の時、与ダメが20%アップする。",
+    appearance: { species: "mejiroardan2026", hair: "#bfe8f2", primary: "#2a2a3a", secondary: "#ffffff", accent: "#3ac8d9", eye: "#c83a9a" } });
+}
+export const KITASANBLACK2026_NAMES = ["キタサンブラック", "キタサンブラック（ウマ娘 プリティーダービー）", "ウマ娘のキタサンブラック", "きたさんぶらっく", "Kitasan Black"];
+export function kitasanBlack2026Card(): GeneratedCard {
+  return base({ name: "キタサンブラック", epithet: "祭りの主役", elementId: "brave", subElementId: "flame",
+    rarity: "ultra", hp: 990, atk: 42, spd: 46,
+    skill1Name: "先手必勝（せんてひっしょう）", skill1Power: 260, skill1Element: "brave",
+    skill1Desc: "スタートから敵1体へ近距離から一気にハナを奪う。ヒットした相手に30%の確率ですくみを与える。",
+    skill2Name: "烈風一閃（れっぷういっせん）", skill2Power: 140, skill2Element: "wind",
+    skill2Desc: "烈風のように近距離の相手全員を置き去りにする。ヒットした相手に30%の確率ですばやさを1段階低下させる。使用後は2ターン休む。",
+    abilityName: "勝ち鬨ワッショイ！（かちどきわっしょい）",
+    abilityDesc: "ターン終了時、味方全体のこうげきを1段階上昇させる。最大3段階まで。",
+    appearance: { species: "kitasanblack2026", hair: "#2a2a2a", primary: "#c83a2e", secondary: "#ffffff", accent: "#e8a83a", eye: "#c82e3a" } });
+}
 export function fixed20261222Card(name: string): GeneratedCard | null {
+  if (NARITATOPROAD2026_NAMES.includes(name)) return naritaTopRoad2026Card(); // nda-narita-20261222
+  if (MEJIROARDAN2026_NAMES.includes(name)) return mejiroArdan2026Card(); // nda-ardan-20261222
+  if (KITASANBLACK2026_NAMES.includes(name)) return kitasanBlack2026Card(); // nda-kitasan-20261222
   if (EISHINFLASH2026_NAMES.includes(name)) return eishinFlash2026Card(); // nda-eishin-20261222
   if (SAKURALAUREL2026_NAMES.includes(name)) return sakuraLaurel2026Card(); // nda-sakura-20261222
   if (SMARTFALCON2026_NAMES.includes(name)) return smartFalcon2026Card(); // nda-falcon-20261222
