@@ -6714,6 +6714,7 @@ function remapHpForBalanceInner(card) {
   if (species === "christa2026" || species === "historia2026") return { ...card, hp: 900 }; // nda-christa-20261222
   if (species === "mikasa2026") return { ...card, hp: 980 }; // nda-mikasa-20261222
   if (species === "armin2026") return { ...card, hp: 880 }; // nda-armin-20261222
+  if (species === "smartfalcon2026") return { ...card, hp: 900 }; // nda-falcon-20261222
   if (species === "uvogin2026") return { ...card, hp: 1050 };
   if (species === "gonsan2026") return { ...card, hp: 1100 }; // nda-gonsan-v1
   // nda-all-20261219e exact HP

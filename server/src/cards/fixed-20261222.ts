@@ -58,7 +58,20 @@ export function armin2026Card(): GeneratedCard {
     abilityDesc: "バトル開始時、相手全体のこうげきを1段階低下させる。",
     appearance: { species: "armin2026", hair: "#f6d92e", primary: "#8a5a34", secondary: "#ffffff", accent: "#7cc7ff", eye: "#2a6ad9" } });
 }
+export const SMARTFALCON2026_NAMES = ["スマートファルコン", "スマートファルコン（ウマ娘 プリティーダービー）", "ウマ娘のスマートファルコン", "すまーとふぁるこん", "ファル子", "Smart Falcon"];
+export function smartFalcon2026Card(): GeneratedCard {
+  return base({ name: "スマートファルコン", epithet: "ウマドル", elementId: "lovely", subElementId: "earth",
+    rarity: "sr", hp: 900, atk: 36, spd: 46,
+    skill1Name: "ウマドルパワー急上昇↑↑（うまどるぱわーきゅうじょうしょう）", skill1Power: 240, skill1Element: "lovely",
+    skill1Desc: "ダートを駆け抜けて敵1体へ近距離から体当たりする。ヒットした時、自身のHPを最大HPの5%回復する。",
+    skill2Name: "目を逸らしちゃダメだよ☆（めをそらしちゃだめだよ）", skill2Power: 130, skill2Element: "lovely",
+    skill2Desc: "ライブで相手全員を遠距離から魅了する。ヒットした相手に30%の確率で興奮を与える。使用後は2ターン休む。",
+    abilityName: "キラキラ☆STARDOM",
+    abilityDesc: "ターン終了時、自身のすばやさを1段階上昇させる。最大3段階まで。",
+    appearance: { species: "smartfalcon2026", hair: "#8a5a34", primary: "#f06aa8", secondary: "#ffffff", accent: "#d92b3a", eye: "#b06a1a" } });
+}
 export function fixed20261222Card(name: string): GeneratedCard | null {
+  if (SMARTFALCON2026_NAMES.includes(name)) return smartFalcon2026Card(); // nda-falcon-20261222
   if (ARMIN2026_NAMES.includes(name)) return armin2026Card(); // nda-armin-20261222
   if (MIKASA2026_NAMES.includes(name)) return mikasa2026Card(); // nda-mikasa-20261222
   if (HISTORIA2026_NAMES.includes(name)) return historia2026Card();

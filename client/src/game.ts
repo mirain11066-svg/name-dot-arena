@@ -6407,6 +6407,8 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "mikasa2026") return 0;
   if (species === "armin2026" && skillName.startsWith("撹乱作戦")) return 2; // nda-armin-20261222 CT2
   if (species === "armin2026") return 0;
+  if (species === "smartfalcon2026" && skillName.startsWith("目を逸らしちゃダメだよ")) return 2; // nda-falcon-20261222 CT2
+  if (species === "smartfalcon2026") return 0;
   if (species === "uvogin2026") return 1;
   if (species === "gonsan2026" && skillName === "ジャンケンパー") return 2; // nda-gonsan-v1
   if (species === "gonsan2026") return 1;
@@ -6930,6 +6932,8 @@ if (species === "historia2026") return "近";
 if (species === "mikasa2026") return "近"; // nda-mikasa-20261222 両わざ近距離
 if (species === "armin2026" && skillName.startsWith("撹乱作戦")) return "遠"; // nda-armin-20261222
 if (species === "armin2026") return "近";
+if (species === "smartfalcon2026" && skillName.startsWith("目を逸らしちゃダメだよ")) return "遠"; // nda-falcon-20261222
+if (species === "smartfalcon2026") return "近";
 if (species === "uvogin2026" && skillName.startsWith("破岩弾")) return "遠";
 if (species === "uvogin2026") return "近";
 if (species === "gonsan2026" && skillName === "ジャンケンパー") return "遠"; // nda-gonsan-v1
@@ -9760,6 +9764,8 @@ if (species === "mikasa2026" && skillName.startsWith("回転斬り")) return "�
 if (species === "mikasa2026") return "単";
 if (species === "armin2026" && skillName.startsWith("撹乱作戦")) return "全"; // nda-armin-20261222
 if (species === "armin2026") return "単";
+if (species === "smartfalcon2026" && skillName.startsWith("目を逸らしちゃダメだよ")) return "全"; // nda-falcon-20261222
+if (species === "smartfalcon2026") return "単";
 if (species === "uvogin2026" && skillName.startsWith("破岩弾")) return "全";
 if (species === "uvogin2026") return "単";
 if (species === "gonsan2026" && skillName === "ジャンケンパー") return "全"; // nda-gonsan-v1
