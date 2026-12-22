@@ -13,6 +13,8 @@ import "./kourin-ui-art";
 
 // Hosted-build art files that fail on the CDN (jsDelivr 403)
 // retry once from the GitHub-raw mirror; inert inside Muse.
+// nda-fresh-test-v1: ?fresh=1 でチュートリアルだけ初期状態（データ消去なし）
+try { if (new URLSearchParams(location.search).has("fresh")) localStorage.removeItem("nda-tutorial-v5"); } catch {}
 installArtFallback();
 applyFpsMode(); // nda-fps-setting-v1: 保存済みFPS設定を起動時に反映
 installI18nDom(); // nda-i18n-major-v2: 主要画面の直書きUI文言を辞書で置換
