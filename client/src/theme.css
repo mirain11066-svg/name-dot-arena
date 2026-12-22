@@ -15216,3 +15216,18 @@ body:has(.nda-guide-panel--fixed) main{padding-bottom:168px}
   html.nda-kb-open .summon-screen{padding-top:8px !important}
   html.nda-kb-open .gacha-dropzone .gacha-tier-label{top:3px !important;width:92px !important;font-size:10.5px !important}
 }
+
+/* nda-gacha-label-side-v7 (2026-12-22): 未來「なーんか違和感がある」。
+   モンスター/アイテムのプレートが王冠装飾に重なって浮き、
+   アイテム右端がQRパネルに隠れていた。プレートは投入口の
+   左横へ移し、QR（右）と左右対称に置く。キーボード中は
+   チケットを少し締めて機体ステージを22px広げる。 */
+@media (max-width:767px){
+  .gacha-dropzone .gacha-tier-label{left:-8px !important;right:auto !important;top:50% !important;transform:translate(-100%,-50%) !important;width:96px !important;max-width:none !important;font-size:11px !important;letter-spacing:.12em !important;z-index:8 !important}
+  html.nda-kb-open .summon-screen--gacha-only .gacha-stage{height:calc(var(--app-h,100dvh) - 150px) !important;min-height:180px !important;max-height:calc(var(--app-h,100dvh) - 150px) !important;overflow:visible !important}
+  html.nda-kb-open .gacha-dropzone .gacha-tier-label{left:-8px !important;top:50% !important;transform:translate(-100%,-50%) !important;width:92px !important;font-size:10.5px !important}
+  html.nda-kb-open .summon-screen--gacha-only .platinum-ticket,
+  html.nda-kb-open .platinum-ticket{width:min(292px,80vw) !important;max-width:min(292px,80vw) !important;padding:6px 12px 8px !important}
+  html.nda-kb-open .platinum-ticket-name{min-height:40px !important;font-size:18px !important}
+  html.nda-kb-open .platinum-ticket-confirm{min-width:60px !important;min-height:40px !important}
+}
