@@ -2484,7 +2484,7 @@ async function readSummonIntent(
 // battle record. Non-fixed rows are returned untouched.
 async function upgradeToFixed(ctx: Ctx, row: CardRow): Promise<CardRow> {
   const db = ctx.db<typeof schema>();
-  const gen = generateFromName(row.name);
+  const gen = fixedForRow(row);
   if (!gen.appearance.species) return row;
   let app: GeneratedCard["appearance"];
   try {
