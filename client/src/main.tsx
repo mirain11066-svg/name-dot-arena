@@ -34,6 +34,17 @@ installI18nDom(); // nda-i18n-major-v2: 主要画面の直書きUI文言を辞�
   window.addEventListener("online", syncOnline);
   syncOnline();
 }
+// nda-surume-deep-v4: PC初見のEsc。入力中以外は一番手前の
+// 「閉じる」を押した扱いにして、ダイアログから戻れるようにする。
+window.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || e.defaultPrevented) return;
+  const ae = document.activeElement as HTMLElement | null;
+  if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA" || ae.isContentEditable)) return;
+  const closes = Array.from(document.querySelectorAll<HTMLButtonElement>('button[aria-label="閉じる"],button[aria-label*="閉じる"]'))
+    .filter((b) => b.offsetParent !== null && !b.disabled);
+  const last = closes[closes.length - 1];
+  if (last) { e.preventDefault(); last.click(); }
+});
 
 // nda-inapp-viewport-v1 (2026-12-21): X等のアプリ内ブラウザは
 // 上下に自前UIバーが被り、100dvh が「見えている高さ」と

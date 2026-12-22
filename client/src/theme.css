@@ -15341,3 +15341,25 @@ button:active:not(:disabled){transform:translateY(1px) scale(.99)}
 @keyframes nda-loading-pulse{0%,100%{opacity:.55}50%{opacity:1}}
 .nda-loading-note{animation:nda-loading-pulse 1.2s ease-in-out infinite;font-weight:800}
 @media (prefers-reduced-motion:reduce){.nda-loading-note{animation:none}button:active:not(:disabled){transform:none}}
+
+/* nda-surume-deep-v4 (2026-12-22): 深掘り第4弾。
+   キーボード・横縦切替・入力・候補・詳細・検索・入口・バッジ・設定。 */
+/* 横画面で高さが足りない時: ダイアログ/詳細は画面内でスクロール、閉じるは見失わない */
+@media (orientation:landscape) and (max-height:500px){
+  [role="dialog"]{max-height:94dvh !important;overflow-y:auto !important;-webkit-overflow-scrolling:touch}
+  .profile-setup{max-height:94dvh;overflow-y:auto}
+}
+[role="dialog"]{scroll-padding-bottom:24px}
+/* カード詳細: スクロールしても閉じるボタンが残る */
+button[aria-label="閉じる"]{position:sticky;top:8px;z-index:50}
+/* 検索: 入力欄を大きく、絞り込み中は色＋太字＋下線で分かる */
+input[aria-label*="検索"]{min-height:48px !important;font-size:16px !important}
+.nda-active-filters{font-weight:900;text-decoration:underline;text-underline-offset:3px}
+/* 未受取バッジ: 数字だけだと意味が伝わらないので脈打たせて気づかせる */
+@keyframes nda-badge-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+button[aria-label*="未受取"] span[aria-hidden="true"]{animation:nda-badge-pulse 1.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){button[aria-label*="未受取"] span[aria-hidden="true"]{animation:none}}
+/* Tab移動: 今どこにいるか太い二重枠で（第3弾の続きを全要素へ） */
+a:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid #1a4fd6 !important;outline-offset:2px;box-shadow:0 0 0 5px #fff !important}
+/* 入口画面（ランク/降臨/フレンド）: 戻る/閉じるを前面に */
+button[aria-label="戻る"]{position:relative;z-index:50}

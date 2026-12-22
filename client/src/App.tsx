@@ -1261,6 +1261,18 @@ function SummonView({
       document.getElementById("summon-name")?.focus({ preventScroll: true });
       return;
     }
+    // nda-surume-deep-v4: 絵文字・記号だけ／長すぎる名前は
+    // ガチャ前に理由を出して止める（生成失敗で詰まらせない）。
+    if (!/[\p{L}\p{N}]/u.test(name.trim())) {
+      setNameError("文字の名前を入れてね（絵文字・記号だけだとカードにできないよ）");
+      document.getElementById("summon-name")?.focus({ preventScroll: true });
+      return;
+    }
+    if (name.trim().length > 30) {
+      setNameError("名前は30文字までにしてね（長いとカードで読めなくなるよ）");
+      document.getElementById("summon-name")?.focus({ preventScroll: true });
+      return;
+    }
     setNameError(null);
     setNameConfirmed(true);
     (document.activeElement as HTMLElement | null)?.blur?.();
@@ -2274,7 +2286,7 @@ function SummonView({
               className="font-dot rounded-full px-4 py-1 text-[14px] text-[#5a3d05]"
               style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0)", border: "2px solid #a87b14", boxShadow: "0 3px 0 #6e4f08, 0 10px 20px rgba(74,48,8,.38)" }}
             >
-              どちらの「<SkillRubyName name={summonChoices.name} cardName />」をガチャする？
+              同じ名前のカードが{summonChoices.candidates.length}つあるよ。どちらの「<SkillRubyName name={summonChoices.name} cardName />」をガチャする？
             </p>
             <div className="flex flex-wrap items-start justify-center gap-3 px-2 pt-1">
               {summonChoices.candidates.map((c, i) => (
@@ -2282,7 +2294,12 @@ function SummonView({
                   key={c.name}
                   type="button"
                   // nda-gacha-no-enter-v1: Enterで候補確定しない
-                  onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") e.preventDefault();
+                    // nda-surume-deep-v4: 数字キーで候補、Escでやめる
+                    else if (e.key === "Escape") { e.preventDefault(); setSummonChoices(null); }
+                    else if (/^[1-9]$/.test(e.key)) { const c2 = summonChoices.candidates[Number(e.key) - 1]; if (c2) { e.preventDefault(); pickCandidate(c2.name); } }
+                  }}
                   onClick={() => pickCandidate(c.name)}
                   aria-label={`${c.work}の${c.name}をガチャする`}
                   className="nda-candidate-frame font-dot text-[16px] font-bold text-[#4a3200]"
@@ -2302,8 +2319,8 @@ function SummonView({
                     animation: `floaty 2.8s ease-in-out ${i * 0.5}s infinite`,
                   }}
                 >
-                  {c.work}
-                  <span className="mt-0.5 block pt-0.5 text-[11px] font-normal leading-normal text-[#7a5a10]"><SkillRubyName name={c.name} cardName /></span>
+                  <span className="block text-[12px] font-bold text-[#7a5a10]">{i + 1}. {c.work}</span>
+                  <span className="mt-0.5 block pt-0.5 text-[17px] font-black leading-normal"><SkillRubyName name={c.name} cardName /></span>
                 </button>
               ))}
             </div>

@@ -157,7 +157,7 @@ function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void
         className="mt-3 rounded-2xl px-4 py-3"
         style={panelStyle}
       >
-        <h3 className="font-dot text-[16px] text-[#7a5200]">FPS</h3>
+        <h3 className="font-dot text-[16px] text-[#7a5200]">FPS（動きのなめらかさ）</h3>
         <div className="mt-2 grid grid-cols-3 gap-2" role="radiogroup" aria-label="FPSを選ぶ">
           {([
             { v: 30 as FpsMode, label: "30", sub: "軽い", on: "linear-gradient(180deg,#9fe8b0,#3ecf5a)", edge: "#1e7d32" },
