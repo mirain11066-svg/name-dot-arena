@@ -6720,6 +6720,10 @@ function remapHpForBalanceInner(card) {
   if (species === "naritatoproad2026") return { ...card, hp: 930 }; // nda-narita-20261222
   if (species === "mejiroardan2026") return { ...card, hp: 880 }; // nda-ardan-20261222
   if (species === "kitasanblack2026") return { ...card, hp: 990 }; // nda-kitasan-20261222
+  if (species === "ghislaine2026") return { ...card, hp: 1010 }; // nda-grms-20261223
+  if (species === "roxy2026") return { ...card, hp: 950 }; // nda-grms-20261223
+  if (species === "madara2026" || species === "madararikudo2026") return { ...card, hp: 1250 }; // nda-grms-20261223
+  if (species === "shino2026") return { ...card, hp: 900 }; // nda-grms-20261223
   if (species === "uvogin2026") return { ...card, hp: 1050 };
   if (species === "gonsan2026") return { ...card, hp: 1100 }; // nda-gonsan-v1
   // nda-all-20261219e exact HP

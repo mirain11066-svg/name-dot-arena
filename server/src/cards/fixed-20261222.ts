@@ -132,7 +132,74 @@ export function kitasanBlack2026Card(): GeneratedCard {
     abilityDesc: "ターン終了時、味方全体のこうげきを1段階上昇させる。最大3段階まで。",
     appearance: { species: "kitasanblack2026", hair: "#2a2a2a", primary: "#c83a2e", secondary: "#ffffff", accent: "#e8a83a", eye: "#c82e3a" } });
 }
+
+export const GHISLAINE2026_NAMES = ["ギレーヌ・デドルディア", "ギレーヌ", "ギレーヌ・デドルディア（無職転生）", "無職転生のギレーヌ", "ぎれーぬ", "Ghislaine Dedoldia", "Ghislaine"];
+export function ghislaine2026Card(): GeneratedCard {
+  return base({ name: "ギレーヌ・デドルディア", epithet: "剣王", elementId: "brave", subElementId: "wind",
+    rarity: "ultra", hp: 1010, atk: 45, spd: 47,
+    skill1Name: "ニンブル・スラッシュ", skill1Power: 270, skill1Element: "brave",
+    skill1Desc: "剣王の太刀筋で敵1体を近距離から斬りつける。ヒットした相手に30%の確率ですくみを与える。",
+    skill2Name: "光の太刀（ひかりのたち）", skill2Power: 150, skill2Element: "wind",
+    skill2Desc: "光速の太刀で近距離の相手全員を薙ぎ払う。ヒットした相手に30%の確率ですばやさを1段階低下させる。使用後は2ターン休む。",
+    abilityName: "魔力眼（まりょくがん）",
+    abilityDesc: "バトル開始時、相手全体の能力上昇を解除する。攻撃が命中した時、30%の確率でクリティカルとなる。",
+    appearance: { species: "ghislaine2026", hair: "#3a3f4a", primary: "#23232e", secondary: "#5d4037", accent: "#f4c92f", eye: "#c83a2e" } });
+}
+export const ROXY2026_NAMES = ["ロキシー・ミグルディア", "ロキシー", "ロキシー・ミグルディア（無職転生）", "無職転生のロキシー", "ろきしー", "Roxy Migurdia", "Roxy"];
+export function roxy2026Card(): GeneratedCard {
+  return base({ name: "ロキシー・ミグルディア", epithet: "水王級魔術師", elementId: "water", subElementId: "psycho",
+    rarity: "ultra", hp: 950, atk: 43, spd: 38,
+    skill1Name: "アイススマッシュ", skill1Power: 260, skill1Element: "ice",
+    skill1Desc: "巨大な氷塊を敵1体へ遠距離から叩きつける。ヒットした相手に30%の確率で凍結を与える。",
+    skill2Name: "豪雷積層雲（キュムロニンバス）", skill2Power: 150, skill2Element: "water",
+    skill2Desc: "積乱雲を呼び、豪雨と雷で遠距離の相手全員を打つ。ヒットした相手に30%の確率ですばやさを1段階低下させる。使用後は2ターン休む。",
+    abilityName: "水王級魔術師（すいおうきゅうまじゅつし）",
+    abilityDesc: "状態異常の相手への与ダメが20%アップする。",
+    appearance: { species: "roxy2026", hair: "#2a4d9b", primary: "#2a4d9b", secondary: "#ffffff", accent: "#7fd4e8", eye: "#2a6ad9" } });
+}
+export const MADARA2026_NAMES = ["うちはマダラ", "マダラ", "うちはマダラ（NARUTO）", "NARUTOのマダラ", "うちはまだら", "まだら", "Madara Uchiha", "Madara"];
+export function madara2026Card(): GeneratedCard {
+  return base({ name: "うちはマダラ", epithet: "伝説のうちは一族", elementId: "dark", subElementId: null,
+    rarity: "lr", hp: 1250, atk: 48, spd: 43,
+    skill1Name: "火遁・豪火滅却（かとん・ごうかめっきゃく）", skill1Power: 150, skill1Element: "flame",
+    skill1Desc: "広範囲に巨大な炎を放ち、遠距離から敵全体を攻撃する。",
+    skill2Name: "須佐能乎・八坂ノ勾玉（すさのお・やさかのまがたま）", skill2Power: 280, skill2Element: "dark",
+    skill2Desc: "須佐能乎から巨大な勾玉を投げつけ、遠距離から敵1体を攻撃する。",
+    abilityName: "うちはの伝説",
+    abilityDesc: "初めてHPが50%以下になった時、うちはマダラ（六道）に変身し、こうげきが1段階上昇する。そのターンに受けるダメージを20%軽減する。",
+    appearance: { species: "madara2026", hair: "#1a1a22", primary: "#8a2a2a", secondary: "#ffffff", accent: "#2a6ad9", eye: "#c83a2e" } });
+}
+export const MADARARIKUDO2026_NAMES = ["うちはマダラ（六道）", "六道マダラ", "マダラ（六道）", "うちはまだらりくどう", "Madara Rikudo"];
+export function madaraRikudo2026Card(): GeneratedCard {
+  return base({ name: "うちはマダラ（六道）", epithet: "六道の力を得し者", elementId: "dark", subElementId: "psycho",
+    rarity: "lr", hp: 1250, atk: 50, spd: 46,
+    skill1Name: "輪墓・辺獄（りんぼ・へんごく）", skill1Power: 300, skill1Element: "psycho",
+    skill1Desc: "見えざる世界の分身が近距離から敵1体を攻撃する。ヒットした相手に30%の確率で恐怖を与える。使用後は1ターン休む。",
+    skill2Name: "地爆天星（ちばくてんせい）", skill2Power: 150, skill2Element: "earth",
+    skill2Desc: "引力で岩を引き寄せ、遠距離から相手全体を封殺する。ヒットした相手に30%の確率で拘束を与える。使用後は2ターン休む。",
+    abilityName: "六道の力（りくどうのちから）",
+    abilityDesc: "HPが50%以下になった時、うちはマダラ（六道）の姿になる。与ダメが30%アップし、被ダメが20%ダウンする。",
+    appearance: { species: "madararikudo2026", hair: "#dfe6f5", primary: "#ffffff", secondary: "#23232e", accent: "#9a5cf0", eye: "#9a5cf0" } });
+}
+export const SHINO2026_NAMES = ["油女シノ", "シノ", "油女シノ（NARUTO）", "NARUTOのシノ", "あぶらめしの", "しの", "Shino Aburame", "Shino"];
+export function shino2026Card(): GeneratedCard {
+  return base({ name: "油女シノ", epithet: "蟲使い", elementId: "creepy", subElementId: "dark",
+    rarity: "sr", hp: 900, atk: 36, spd: 38,
+    skill1Name: "寄壊蟲の術（きかいちゅうのじゅつ）", skill1Power: 240, skill1Element: "creepy",
+    skill1Desc: "寄壊蟲を放ち、遠距離から敵1体のチャクラを食わせる。ヒットした相手に30%の確率でこうげきを1段階低下させる。",
+    skill2Name: "蟲の壁（むしのかべ）", skill2Power: 0, skill2Element: "creepy",
+    skill2Desc: "蟲の壁で味方全体を守る。次のターン終了時まで味方全体の被ダメが20%ダウンする。使用後は2ターン休む。",
+    abilityName: "蟲分身（むしぶんしん）",
+    abilityDesc: "攻撃を受けた時、30%の確率で蟲分身と入れ替わり、ダメージを受けない。",
+    appearance: { species: "shino2026", hair: "#2a2018", primary: "#3a4a3a", secondary: "#ffffff", accent: "#23232e", eye: "#23232e" } });
+}
+
 export function fixed20261222Card(name: string): GeneratedCard | null {
+  if (GHISLAINE2026_NAMES.includes(name)) return ghislaine2026Card(); // nda-grms-20261223
+  if (ROXY2026_NAMES.includes(name)) return roxy2026Card(); // nda-grms-20261223
+  if (MADARARIKUDO2026_NAMES.includes(name)) return madaraRikudo2026Card(); // nda-grms-20261223
+  if (MADARA2026_NAMES.includes(name)) return madara2026Card(); // nda-grms-20261223
+  if (SHINO2026_NAMES.includes(name)) return shino2026Card(); // nda-grms-20261223
   if (NARITATOPROAD2026_NAMES.includes(name)) return naritaTopRoad2026Card(); // nda-narita-20261222
   if (MEJIROARDAN2026_NAMES.includes(name)) return mejiroArdan2026Card(); // nda-ardan-20261222
   if (KITASANBLACK2026_NAMES.includes(name)) return kitasanBlack2026Card(); // nda-kitasan-20261222

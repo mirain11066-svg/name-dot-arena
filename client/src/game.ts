@@ -6419,6 +6419,15 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "mejiroardan2026") return 0; // nda-ardan-20261222 CTなし
   if (species === "kitasanblack2026" && skillName.startsWith("烈風一閃")) return 2; // nda-kitasan-20261222 CT2
   if (species === "kitasanblack2026") return 0;
+  if (species === "ghislaine2026" && skillName.startsWith("光の太刀")) return 2; // nda-grms-20261223
+  if (species === "ghislaine2026") return 0;
+  if (species === "roxy2026" && skillName.startsWith("豪雷積層雲")) return 2; // nda-grms-20261223
+  if (species === "roxy2026") return 0;
+  if (species === "madara2026") return 0; // nda-grms-20261223
+  if (species === "madararikudo2026" && skillName.startsWith("地爆天星")) return 2; // nda-grms-20261223
+  if (species === "madararikudo2026") return 1;
+  if (species === "shino2026" && skillName.startsWith("蟲の壁")) return 2; // nda-grms-20261223
+  if (species === "shino2026") return 0;
   if (species === "uvogin2026") return 1;
   if (species === "gonsan2026" && skillName === "ジャンケンパー") return 2; // nda-gonsan-v1
   if (species === "gonsan2026") return 1;
@@ -6950,6 +6959,12 @@ if (species === "naritatoproad2026") return "近"; // nda-narita-20261222 両わ
 if (species === "mejiroardan2026" && skillName.startsWith("レースプランナー")) return "遠"; // nda-ardan-20261222 単体回復
 if (species === "mejiroardan2026") return "近"; // nda-ardan-20261222
 if (species === "kitasanblack2026") return "近"; // nda-kitasan-20261222 両わざ近距離
+if (species === "ghislaine2026") return "近"; // nda-grms-20261223
+if (species === "roxy2026") return "遠"; // nda-grms-20261223
+if (species === "madara2026") return "遠"; // nda-grms-20261223
+if (species === "madararikudo2026" && skillName.startsWith("地爆天星")) return "遠"; // nda-grms-20261223
+if (species === "madararikudo2026") return "近";
+if (species === "shino2026") return "遠"; // nda-grms-20261223
 if (species === "uvogin2026" && skillName.startsWith("破岩弾")) return "遠";
 if (species === "uvogin2026") return "近";
 if (species === "gonsan2026" && skillName === "ジャンケンパー") return "遠"; // nda-gonsan-v1
@@ -9791,6 +9806,16 @@ if (species === "naritatoproad2026") return "単";
 if (species === "mejiroardan2026") return "単"; // nda-ardan-20261222
 if (species === "kitasanblack2026" && skillName.startsWith("烈風一閃")) return "全"; // nda-kitasan-20261222
 if (species === "kitasanblack2026") return "単";
+if (species === "ghislaine2026" && skillName.startsWith("光の太刀")) return "全"; // nda-grms-20261223
+if (species === "ghislaine2026") return "単";
+if (species === "roxy2026" && skillName.startsWith("豪雷積層雲")) return "全"; // nda-grms-20261223
+if (species === "roxy2026") return "単";
+if (species === "madara2026" && skillName.startsWith("火遁")) return "全"; // nda-grms-20261223
+if (species === "madara2026") return "単";
+if (species === "madararikudo2026" && skillName.startsWith("地爆天星")) return "全"; // nda-grms-20261223
+if (species === "madararikudo2026") return "単";
+if (species === "shino2026" && skillName.startsWith("蟲の壁")) return "全"; // nda-grms-20261223
+if (species === "shino2026") return "単";
 if (species === "uvogin2026" && skillName.startsWith("破岩弾")) return "全";
 if (species === "uvogin2026") return "単";
 if (species === "gonsan2026" && skillName === "ジャンケンパー") return "全"; // nda-gonsan-v1
@@ -17008,6 +17033,19 @@ export function historiaAwakenFighter(base: Fighter): Fighter {
     abilityName: "胸を張って生きる（むねをはっていきる）",
     abilityDesc: "覚醒した時、自身の状態異常を解除し、こうげきを1段階上昇させる。ターン終了時、味方全体のHPを5%回復する。",
     appearance: { ...base.appearance, species: "historia2026", form: "humanoid" } };
+}
+
+// マダラ六道 form (nda-grms-20261223)
+export function madaraRikudoFighter(base: Fighter): Fighter {
+  return { ...base, name: "うちはマダラ（六道）", epithet: "六道の力を得し者",
+    elementId: "dark", subElementId: "psycho", rarity: "lr", hp: 1250, atk: 50, spd: 46,
+    skill1Name: "輪墓・辺獄（りんぼ・へんごく）", skill1Power: 300, skill1Element: "psycho",
+    skill1Desc: "見えざる世界の分身が近距離から敵1体を攻撃する。ヒットした相手に30%の確率で恐怖を与える。使用後は1ターン休む。",
+    skill2Name: "地爆天星（ちばくてんせい）", skill2Power: 150, skill2Element: "earth",
+    skill2Desc: "引力で岩を引き寄せ、遠距離から相手全体を封殺する。ヒットした相手に30%の確率で拘束を与える。使用後は2ターン休む。",
+    abilityName: "六道の力（りくどうのちから）",
+    abilityDesc: "HPが50%以下になった時、うちはマダラ（六道）の姿になる。与ダメが30%アップし、被ダメが20%ダウンする。",
+    appearance: { ...base.appearance, species: "madararikudo2026", form: "humanoid" } };
 }
 // ゴンさん / ミミッキュばれたすがた forms (nda-all-20261219e)
 export function gonSanFighter(base: Fighter): Fighter {
