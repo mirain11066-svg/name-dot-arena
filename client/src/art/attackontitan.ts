@@ -11,6 +11,8 @@ import sashaArt from "../assets/sasha-art.webp";
 import reinerArt from "../assets/reiner-art.webp";
 import christaArt from "../assets/christa2026-art-v1.webp"; // nda-christa-20261222
 import historiaArt from "../assets/historia2026-art-v1.webp"; // nda-christa-20261222
+import mikasa2026Art from "../assets/mikasa2026-art-v1.webp"; // nda-mikasa-20261222 トロスト区背景
+import armin2026Art from "../assets/armin2026-art-v1.webp"; // nda-armin-20261222 トロスト区背景
 
 export const ART: Record<string, { src: string; objectPosition: string }> = {
   eren: { src: erenArt, objectPosition: "50% 50%" },
@@ -23,4 +25,6 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   reiner: { src: reinerArt, objectPosition: "50% 50%" },
   christa2026: { src: christaArt, objectPosition: "50% 50%" }, // nda-christa-20261222
   historia2026: { src: historiaArt, objectPosition: "50% 50%" }, // nda-christa-20261222
+  mikasa2026: { src: mikasa2026Art, objectPosition: "50% 50%" }, // nda-mikasa-20261222
+  armin2026: { src: armin2026Art, objectPosition: "50% 50%" }, // nda-armin-20261222
 };

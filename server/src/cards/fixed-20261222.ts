@@ -34,7 +34,33 @@ export function historia2026Card(): GeneratedCard {
     abilityDesc: "覚醒した時、自身の状態異常を解除し、こうげきを1段階上昇させる。ターン終了時、味方全体のHPを5%回復する。",
     appearance: { species: "historia2026" } });
 }
+export const MIKASA2026_NAMES = ["ミカサ・アッカーマン", "ミカサ", "ミカサ・アッカーマン（進撃の巨人）", "進撃の巨人のミカサ", "みかさ", "Mikasa Ackerman", "Mikasa"];
+export function mikasa2026Card(): GeneratedCard {
+  return base({ name: "ミカサ・アッカーマン", epithet: "第104期首席", elementId: "brave", subElementId: "wind",
+    rarity: "ultra", hp: 980, atk: 45, spd: 48,
+    skill1Name: "超硬質ブレード（ちょうこうしつブレード）", skill1Power: 90, skill1Element: "brave",
+    skill1Desc: "立体機動装置で高速移動しながら敵1体を近距離から3回斬りつける。ヒットした相手に10%の確率ですくみを与える。",
+    skill2Name: "回転斬り（かいてんぎり）", skill2Power: 140, skill2Element: "wind",
+    skill2Desc: "立体機動装置で回転しながら近距離の相手全員を薙ぎ払う。ヒットした相手に30%の確率ですばやさを1段階低下させる。使用後は2ターン休む。",
+    abilityName: "エレンへの想い（エレンへのおもい）",
+    abilityDesc: "自身のHPが50%以下の時、与ダメが20%アップし、被ダメが10%ダウンする。",
+    appearance: { species: "mikasa2026", hair: "#1a1a22", primary: "#8a5a34", secondary: "#ffffff", accent: "#d92b3a", eye: "#2a4a6a" } });
+}
+export const ARMIN2026_NAMES = ["アルミン・アルレルト", "アルミン", "アルミン・アルレルト（進撃の巨人）", "進撃の巨人のアルミン", "あるみん", "Armin Arlert", "Armin"];
+export function armin2026Card(): GeneratedCard {
+  return base({ name: "アルミン・アルレルト", epithet: "知将", elementId: "psycho", subElementId: "brave",
+    rarity: "sr", hp: 880, atk: 32, spd: 36,
+    skill1Name: "立体機動斬撃（りったいきどうざんげき）", skill1Power: 230, skill1Element: "brave",
+    skill1Desc: "立体機動装置で飛び回りながら敵1体を近距離から斬りつける。30%の確率ですばやさを1段階低下させる。",
+    skill2Name: "撹乱作戦（かくらんさくせん）", skill2Power: 0, skill2Element: "psycho",
+    skill2Desc: "作戦で相手全体を撹乱し、幻状態にして能力上昇を解除する。使用後は2ターン休む。",
+    abilityName: "戦略眼（せんりゃくがん）",
+    abilityDesc: "バトル開始時、相手全体のこうげきを1段階低下させる。",
+    appearance: { species: "armin2026", hair: "#f6d92e", primary: "#8a5a34", secondary: "#ffffff", accent: "#7cc7ff", eye: "#2a6ad9" } });
+}
 export function fixed20261222Card(name: string): GeneratedCard | null {
+  if (ARMIN2026_NAMES.includes(name)) return armin2026Card(); // nda-armin-20261222
+  if (MIKASA2026_NAMES.includes(name)) return mikasa2026Card(); // nda-mikasa-20261222
   if (HISTORIA2026_NAMES.includes(name)) return historia2026Card();
   if (CHRISTA2026_NAMES.includes(name)) return christa2026Card();
   return null;

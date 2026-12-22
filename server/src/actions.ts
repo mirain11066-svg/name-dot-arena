@@ -1826,6 +1826,8 @@ if (species === "kurapika2026") return "ultra"; // SSR
 if (species === "kurapika-emperor") return "legend"; // UR
 if (species === "christa2026") return "sr"; // SR nda-christa-20261222
 if (species === "historia2026") return "ultra"; // SSR nda-christa-20261222
+if (species === "mikasa2026") return "ultra"; // SSR nda-mikasa-20261222
+if (species === "armin2026") return "sr"; // SR nda-armin-20261222
 if (species === "uvogin2026") return "ultra"; // SSR
 if (species === "gonsan2026") return "legend"; // UR nda-gonsan-v1
 if (species === "razor2026") return "ultra"; // SSR nda-razor-v1

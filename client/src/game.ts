@@ -6403,6 +6403,10 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "christa2026") return 0; // nda-christa-20261222
   if (species === "historia2026" && skillName.startsWith("吹っ切れる")) return 2;
   if (species === "historia2026") return 1;
+  if (species === "mikasa2026" && skillName.startsWith("回転斬り")) return 2; // nda-mikasa-20261222 CT2
+  if (species === "mikasa2026") return 0;
+  if (species === "armin2026" && skillName.startsWith("撹乱作戦")) return 2; // nda-armin-20261222 CT2
+  if (species === "armin2026") return 0;
   if (species === "uvogin2026") return 1;
   if (species === "gonsan2026" && skillName === "ジャンケンパー") return 2; // nda-gonsan-v1
   if (species === "gonsan2026") return 1;
@@ -6923,6 +6927,9 @@ if (species === "christa2026" && skillName.startsWith("兵糧配給")) return "�
 if (species === "christa2026") return "近";
 if (species === "historia2026" && skillName.startsWith("吹っ切れる")) return "遠";
 if (species === "historia2026") return "近";
+if (species === "mikasa2026") return "近"; // nda-mikasa-20261222 両わざ近距離
+if (species === "armin2026" && skillName.startsWith("撹乱作戦")) return "遠"; // nda-armin-20261222
+if (species === "armin2026") return "近";
 if (species === "uvogin2026" && skillName.startsWith("破岩弾")) return "遠";
 if (species === "uvogin2026") return "近";
 if (species === "gonsan2026" && skillName === "ジャンケンパー") return "遠"; // nda-gonsan-v1
@@ -9749,6 +9756,10 @@ if (species === "usapyon-emperor" && skillName === "インペリアルビーム"
 if (species === "usapyon-emperor") return "単";
 if (species === "kurapika2026" || species === "kurapika-emperor") return "単";
 if (species === "christa2026" || species === "historia2026") return "単"; // nda-christa-20261222
+if (species === "mikasa2026" && skillName.startsWith("回転斬り")) return "全"; // nda-mikasa-20261222
+if (species === "mikasa2026") return "単";
+if (species === "armin2026" && skillName.startsWith("撹乱作戦")) return "全"; // nda-armin-20261222
+if (species === "armin2026") return "単";
 if (species === "uvogin2026" && skillName.startsWith("破岩弾")) return "全";
 if (species === "uvogin2026") return "単";
 if (species === "gonsan2026" && skillName === "ジャンケンパー") return "全"; // nda-gonsan-v1
@@ -10027,6 +10038,7 @@ export function skillHitCount(skillName: string, species?: string | null): numbe
   if (species === "urshifu-rapid-gigantamax" && skillName === "キョダイレンゲキ") return 3;
   if (species === "urshifu-rapid" && skillName === "すいりゅうれんだ") return 3;
   if (species === "dragapult" && skillName === "ドラゴンアロー") return 2; // nda-dragapult-fixed-v1 120x2
+  if (species === "mikasa2026" && skillName.startsWith("超硬質ブレード")) return 3; // nda-mikasa-20261222 90x3
   if (species === "neji" && skillName === "柔拳法・八卦六十四掌") return 5;
   if (skillName === "伝説の弓射") return 5;
   switch (species) {
