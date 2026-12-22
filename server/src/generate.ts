@@ -6655,7 +6655,7 @@ var FINAL_HP_PIN = {
   terrybogard: 400,
   ffgilgamesh: 500
 };
-function remapHpForBalance(card) {
+function remapHpForBalanceInner(card) {
   if (!card.appearance.species) return { ...card, hp: remapOriginalRawHp(card.hp, card.rarity) }; // nda-original-hp-band-v1
   if (KAMEN_RIDER_SPECIES.has(card.appearance.species ?? "")) return card;
   if (SENTAI_SPECIES.has(card.appearance.species ?? "")) return card;
@@ -7073,6 +7073,17 @@ function remapHpForBalance(card) {
   const raw = PINNED_RAW_HP[species] ?? card.hp;
   const next = remapRawHp(raw, card.rarity);
   return next === card.hp ? card : { ...card, hp: next };
+}
+// nda-lr-one-slot-hp1300-v1: 固定・変身前含めLR HPは最大1300。
+// 代わりにLRのわざ威力を少し底上げして差を付ける（上限300）。
+function remapHpForBalance(card) {
+  const c = remapHpForBalanceInner(card);
+  if (c.rarity === "lr" || c.hp >= 2500) {
+    const boost = (p) => p > 0 ? Math.min(300, Math.round(p * 1.12) + 8) : p;
+    return { ...c, hp: Math.min(1300, c.hp), skill1Power: boost(c.skill1Power), skill2Power: boost(c.skill2Power) };
+  }
+  if (c.rarity === "legend") return { ...c, hp: Math.min(1250, c.hp) };
+  return c;
 }
 var PSYCHIC_SPECIES = new Set([
   "abra",

@@ -690,9 +690,11 @@ export function clampHp(hp: number, rarity?: string, species?: string): number {
 // per-character final-HP pins from that era are scaled into the
 // new bands proportionally (see remapHpForBalance).
 export function hpBandForRarity(rarity?: string): { min: number; max: number } {
-  return rarity === "legend" || rarity === "lr"
-    ? { min: 2500, max: 3000 }
-    : { min: 800, max: 1100 };
+  // nda-lr-one-slot-hp1300-v1 (2026-12-22): LR HP上限1300。
+  // 差はHPでなくわざ威力・効果で付ける。URもLRを超えない。
+  if (rarity === "lr") return { min: 1100, max: 1300 };
+  if (rarity === "legend") return { min: 1050, max: 1250 };
+  return { min: 800, max: 1100 };
 }
 
 // Maps a definition-scale HP (the historical values the card
@@ -702,8 +704,8 @@ export function hpBandForRarity(rarity?: string): { min: number; max: number } {
 export function remapRawHp(rawHp: number, rarity?: string): number {
   const band = hpBandForRarity(rarity);
   const next =
-    band.min >= 2500
-      ? Math.round(2500 + (rawHp - 100) * 0.625)
+    band.min >= 1050
+      ? Math.round(band.min + (rawHp - 100) * 0.625)
       : Math.round(800 + (rawHp - 80) * 0.9375);
   return Math.min(band.max, Math.max(band.min, next));
 }
@@ -715,7 +717,7 @@ export function remapRawHp(rawHp: number, rarity?: string): number {
 export function scalePinnedHp(pin: number, rarity?: string): number {
   const band = hpBandForRarity(rarity);
   const t =
-    band.min >= 2500 ? (pin - 1200) / 450 : (pin - 400) / 200;
+    band.min >= 1050 ? (pin - 1200) / 450 : (pin - 400) / 200;
   const clamped = Math.min(1, Math.max(0, t));
   return Math.round(band.min + clamped * (band.max - band.min));
 }
@@ -729,8 +731,8 @@ export function remapStoredHp(storedHp: number, rarity?: string): number {
   const band = hpBandForRarity(rarity);
   if (storedHp >= band.min && storedHp <= band.max) return storedHp;
   const next =
-    band.min >= 2500
-      ? Math.round(2500 + (storedHp - 1200) * (500 / 450))
+    band.min >= 1050
+      ? Math.round(band.min + (storedHp - 1200) * ((band.max - band.min) / 450))
       : Math.round(800 + (storedHp - 200) * 0.75);
   return Math.min(band.max, Math.max(band.min, next));
 }
@@ -771,7 +773,7 @@ export const RARITY_MULT: Record<Rarity, number> = {
   sr: 1.25,
   ultra: 1.6,
   legend: 2.0,
-  lr: 2.2,
+  lr: 2.6, // nda-lr-one-slot-hp1300-v1: わざ威力で差
 };
 
 // LR rolls at 2%

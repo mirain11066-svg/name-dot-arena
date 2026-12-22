@@ -15115,3 +15115,22 @@ body:has(.nda-guide-panel--fixed) main{padding-bottom:168px}
 .nda-guide-ring{pointer-events:none !important}
 .nda-guide-tap-next{margin-left:auto;flex:none;font-size:13px;font-weight:900;color:#8a5a00;background:#ffe9a8;border:2px solid #a87b14;border-radius:999px;padding:3px 10px;animation:nda-guide-caret-blink 1s steps(1) infinite}
 .summon-screen:has(.summon-reveal){overflow-y:auto}
+
+/* nda-lr-one-slot-hp1300-v1 + テスト問題6件 (2026-12-22) */
+@media (min-width:768px){
+  /* PC横長ガチャ: 本体を必ず中央に実寸表示。stage高さ固定で崩壊防止 */
+  .summon-screen--gacha-only{overflow:hidden}
+  .summon-screen--gacha-only>.summon-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center}
+  .summon-screen--gacha-only .gacha-stage{flex:none;width:min(1100px,100%);height:min(calc(var(--app-h,100dvh) - 360px),540px);min-height:300px;position:relative}
+  .summon-screen--gacha-only .gacha-2tier--art{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);height:calc(100% - 12px);width:auto;aspect-ratio:508/1280;max-width:44vw;z-index:3}
+  .summon-screen--gacha-only .gacha-machine-art{opacity:1!important;visibility:visible!important;display:block!important}
+  .summon-screen--gacha-only .platinum-ticket{width:min(680px,92vw);margin-inline:auto;flex:none;position:relative;z-index:5}
+  .summon-screen--gacha-only .platinum-ticket-name{color:#1c1030!important;background:rgba(255,255,255,.82)!important;border-radius:10px}
+}
+@media (min-width:768px) and (max-height:760px){
+  .summon-screen--gacha-only .gacha-stage{height:calc(var(--app-h,100dvh) - 320px);min-height:240px}
+}
+/* デッキ: おまかせ/開始が一覧や下部ナビに重ならない */
+.deck-select-screen .deck-start-btn{position:static!important;margin-bottom:calc(18px + var(--shell-bottom,0px))}
+.deck-select-screen .omakase-btn{position:relative;z-index:2;margin-bottom:4px}
+.deck-select-screen{padding-bottom:calc(96px + var(--shell-bottom,0px))!important}

@@ -10510,23 +10510,24 @@ export function omakaseDeck(cards: Card[]): { cardIds: number[]; itemIds: number
   const monsters = shuffle(cards.filter((c) => c.classId !== "item"));
   const picked: Card[] = [];
   let weight = 0;
+  let lrUsed = false; // nda-lr-one-slot-hp1300-v1
   // First pass: one per element for a colourful spread.
   for (const c of monsters) {
     if (weight >= 3) break;
-    if (c.rarity === "lr" || speciesOf(c) === "hanjou" || speciesOf(c) === "takada") continue;
+    if ((c.rarity === "lr" && lrUsed) || speciesOf(c) === "hanjou" || speciesOf(c) === "takada") continue;
     const w = 1;
     if (weight + w > 3) continue;
     if (picked.some((x) => x.elementId === c.elementId)) continue;
-    picked.push(c); weight += w;
+    picked.push(c); weight += w; if (c.rarity === "lr") lrUsed = true;
   }
   // Second pass: fill any remaining slots.
   for (const c of monsters) {
     if (weight >= 3) break;
     if (picked.includes(c)) continue;
-    if (c.rarity === "lr" || speciesOf(c) === "hanjou" || speciesOf(c) === "takada") continue;
+    if ((c.rarity === "lr" && lrUsed) || speciesOf(c) === "hanjou" || speciesOf(c) === "takada") continue;
     const w = 1;
     if (weight + w > 3) continue;
-    picked.push(c); weight += w;
+    picked.push(c); weight += w; if (c.rarity === "lr") lrUsed = true;
   }
   // Nothing but solo/LR cards owned: deploy one alone.
   if (picked.length === 0 && monsters.length > 0) picked.push(monsters[0] as Card);
@@ -10783,7 +10784,7 @@ export const BSD_TRANSFORM_FORMS: Record<string, any> = {"bsdatsushi": {"name": 
 export function bsdTransformForm(f: Fighter): Fighter | null {
   const form = BSD_TRANSFORM_FORMS[(f.appearance as any).species];
   if (!form) return null;
-  return { ...f, name: form.name, epithet: form.epithet, rarity: form.rarity, hp: form.hp, atk: form.atk, spd: form.spd,
+  return { ...f, name: form.name, epithet: form.epithet, rarity: form.rarity, hp: Math.min(1300, form.hp), atk: form.atk, spd: form.spd,
     elementId: form.element, subElementId: form.subElement,
     skill1Name: form.s1[0], skill1Power: form.s1[1], skill1Element: form.s1[2], skill1Desc: form.s1[3],
     skill2Name: form.s2[0], skill2Power: form.s2[1], skill2Element: form.s2[2], skill2Desc: form.s2[3],
@@ -10797,7 +10798,7 @@ export const FFX_TRANSFORM_FORMS: Record<string, any> = {"ffxyunalesca": {"name"
 export function ffxTransformForm(f: Fighter): Fighter | null {
   const form = FFX_TRANSFORM_FORMS[(f.appearance as any).species];
   if (!form) return null;
-  return { ...f, name: form.name, epithet: form.epithet, rarity: form.rarity, hp: form.hp, atk: form.atk, spd: form.spd,
+  return { ...f, name: form.name, epithet: form.epithet, rarity: form.rarity, hp: Math.min(1300, form.hp), atk: form.atk, spd: form.spd,
     elementId: form.element, subElementId: form.subElement,
     skill1Name: form.s1[0], skill1Power: form.s1[1], skill1Element: form.s1[2], skill1Desc: form.s1[3],
     skill2Name: form.s2[0], skill2Power: form.s2[1], skill2Element: form.s2[2], skill2Desc: form.s2[3],
@@ -10830,7 +10831,7 @@ export function blackKyuremForm(f: Fighter): Fighter {
     name: "ブラックキュレム",
     epithet: "きょうかいポケモン",
     rarity: "lr",
-    hp: 2000,
+    hp: 1300,
     atk: 50,
     spd: 35,
     skill1Name: "フリーズボルト",
@@ -10860,7 +10861,7 @@ export function whiteKyuremForm(f: Fighter): Fighter {
     name: "ホワイトキュレム",
     epithet: "きょうかいポケモン",
     rarity: "lr",
-    hp: 2000,
+    hp: 1300,
     atk: 50,
     spd: 30,
     skill1Name: "コールドフレア",

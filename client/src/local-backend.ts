@@ -677,7 +677,8 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
   async summonCandidates(args) {
     const group = SUMMON_NAME_COLLISIONS[String(args.name).trim()];
     if (!group) return { candidates: [] };
-    const candidates = group.filter((c) => generateFromName(c.name).appearance.species);
+    const seenSpecies = new Set<string>();
+      const candidates = group.filter((c) => { const sp = generateFromName(c.name).appearance.species; if (!sp || seenSpecies.has(sp)) return false; seenSpecies.add(sp); return true; }); // nda-candidate-dedupe-v1 同じ実体を別作品として出さない
     return { candidates: candidates.length >= 2 ? candidates : [] };
   },
 

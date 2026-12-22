@@ -13,8 +13,7 @@ import "./kourin-ui-art";
 
 // Hosted-build art files that fail on the CDN (jsDelivr 403)
 // retry once from the GitHub-raw mirror; inert inside Muse.
-// nda-fresh-test-v1: ?fresh=1 でチュートリアルだけ初期状態（データ消去なし）
-try { if (new URLSearchParams(location.search).has("fresh")) localStorage.removeItem("nda-tutorial-v5"); } catch {}
+// nda-fresh-isolated-v1: ?fresh=1 は iframe-boot で別保存領域
 installArtFallback();
 applyFpsMode(); // nda-fps-setting-v1: 保存済みFPS設定を起動時に反映
 installI18nDom(); // nda-i18n-major-v2: 主要画面の直書きUI文言を辞書で置換
@@ -124,6 +123,10 @@ if (ndaBuild && window.self === window.top) { // nda-iframe-boot-v5 iframeでは
   // なってチュートリアルが始まらなかった。終わってから更新する。
   const inTutorial = () =>
     !!document.querySelector(".nda-guide-welcome, .nda-guide-root");
+  // nda-no-update-during-gacha-v1: ガチャ生成・開封・候補選択中は
+  // 自動更新リロードもバナーも出さない（開封が飛ぶ事故防止）。
+  const inGacha = () =>
+    !!document.querySelector(".gacha-generating-blocker, .summon-reveal, .nda-candidate-frame, .gacha-dial-closeup, .nda-eject-cinema");
   const scheduleReload = () => {
     window.clearTimeout(reloadTimer);
     reloadTimer = window.setTimeout(() => {
@@ -135,7 +138,7 @@ if (ndaBuild && window.self === window.top) { // nda-iframe-boot-v5 iframeでは
       // the update forever: "毎回入ってない"). The banner has
       // warned for 90s by then; tap updates immediately.
       const forced = pendingSince > 0 && Date.now() - pendingSince > 90000;
-      if (inTutorial() || (!forced && inBattle()) || (!forced && Date.now() < postponeUntil) || document.visibilityState !== "visible") {
+      if (inTutorial() || inGacha() || (!forced && inBattle()) || (!forced && Date.now() < postponeUntil) || document.visibilityState !== "visible") {
         scheduleReload();
         return;
       }
@@ -176,7 +179,7 @@ if (ndaBuild && window.self === window.top) { // nda-iframe-boot-v5 iframeでは
     // nda-sp-battle-perf-v4: バトル中は更新チェック通信を止める
     // （タップのたびに5秒間隔でfetchしていた）。バトルを出たら
     // focus/intervalで拾う。
-    if (inBattle() || inTutorial()) return;
+    if (inBattle() || inTutorial() || inGacha()) return;
     const now = Date.now();
     if (now - lastCheck < 15000) return;
     lastCheck = now;

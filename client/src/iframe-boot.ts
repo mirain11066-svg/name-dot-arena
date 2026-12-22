@@ -26,3 +26,23 @@ for (const name of ["localStorage", "sessionStorage"] as const) {
 try {
   if (window.self !== window.top) document.documentElement.classList.add("nda-iframed");
 } catch { document.documentElement.classList.add("nda-iframed"); }
+
+// nda-fresh-isolated-v1: ?fresh=1 は完全初見。localStorageを
+// 別名前空間にし、端末IDも新規になるのでサーバー側も新規。
+// 通常データは一切消さない・触らない。
+try {
+  if (new URLSearchParams(location.search).has("fresh")) {
+    const real = window.localStorage;
+    const prefix = "nda-fresh1:";
+    const wrapped: Storage = {
+      get length() { let n=0; for(let i=0;i<real.length;i++){const k=real.key(i); if(k&&k.startsWith(prefix))n++;} return n; },
+      clear: () => { const ks:string[]=[]; for(let i=0;i<real.length;i++){const k=real.key(i); if(k&&k.startsWith(prefix))ks.push(k);} ks.forEach(k=>real.removeItem(k)); },
+      getItem: (k) => real.getItem(prefix+k),
+      key: (i) => { const ks:string[]=[]; for(let j=0;j<real.length;j++){const k=real.key(j); if(k&&k.startsWith(prefix))ks.push(k.slice(prefix.length));} return ks[i] ?? null; },
+      removeItem: (k) => real.removeItem(prefix+k),
+      setItem: (k,v) => real.setItem(prefix+k,String(v)),
+    } as Storage;
+    Object.defineProperty(window,"localStorage",{value:wrapped,configurable:true});
+    document.documentElement.classList.add("nda-fresh");
+  }
+} catch {}

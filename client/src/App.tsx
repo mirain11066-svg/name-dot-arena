@@ -665,51 +665,12 @@ function AcquisitionCelebration({ card, alreadyOwned }: { card: Card; alreadyOwn
           NEW! {RARITY_LABEL[card.rarity] ?? ""}
         </span>
       )}
-      <LrFirstChuriaPopup card={card} alreadyOwned={alreadyOwned} />
     </>
   );
 }
 
 
-// nda-lr-first-churia-v1: LR初ゲット時だけチュリア説明（タップで進む・1回だけ）。
-// 現行編成はLR1枚だけで出陣（3枚分ではない）ため文言を合わせた。
-function LrFirstChuriaPopup({ card, alreadyOwned }: { card: Card; alreadyOwned: boolean }) {
-  const [lang] = useLanguage(); // nda-i18n-major-v2
-  const [step, setStep] = useState(0);
-  const [show, setShow] = useState(false);
-  useEffect(() => {
-    if (card.rarity !== "lr") return;
-    try {
-      if (alreadyOwned) { localStorage.setItem("nda-lr-first-churia-v1", "1"); return; }
-      if (!localStorage.getItem("nda-lr-first-churia-v1")) setShow(true);
-    } catch { /* storage unavailable */ }
-  }, [card.id, card.rarity, alreadyOwned]);
-  if (!show) return null;
-  const lines = [t(lang, "lrLine1"), t(lang, "lrLine2")]; // nda-i18n-major-v2
-  return createPortal(
-    <button type="button" aria-label={t(lang, "tapNext")}
-      className="fixed inset-0 z-[9999] flex items-end justify-center p-4"
-      style={{ background: "rgba(20,12,40,0.45)" }}
-      onClick={() => {
-        if (step + 1 < lines.length) setStep(step + 1);
-        else {
-          try { localStorage.setItem("nda-lr-first-churia-v1", "1"); } catch { /* ignore */ }
-          setShow(false);
-        }
-      }}>
-      <span className="flex w-full max-w-[520px] items-end gap-3 rounded-[18px] p-4 text-left"
-        style={{ background: "linear-gradient(180deg,rgba(255,248,190,0.97),rgba(255,231,150,0.97))", border: "3px solid #fff", boxShadow: "0 10px 30px rgba(0,0,0,0.4)" }}>
-        <img src={churiaSprite} alt="チュリア" className="h-20 w-20 shrink-0 object-contain" draggable={false} />
-        <span>
-          <span className="font-dot block text-[13px] font-black" style={{ color: "#7a5200" }}>チュリア</span>
-          <span className="font-dot block text-[17px] font-bold leading-relaxed" style={{ color: "#3a2a05" }}>{lines[step]}</span>
-          <span className="mt-1 block text-right text-[12px] font-bold" style={{ color: "#7a5200" }}>{t(lang, "tapNext")} {step + 1}/{lines.length}</span>
-        </span>
-      </span>
-    </button>,
-    document.body,
-  );
-}
+// nda-lr-one-slot-hp1300-v1: LR入手時セリフは廃止
 
 // Code summon: scan another player's card QR (camera or image) or paste
 // its code text to obtain that exact card. Cards already in the
@@ -4708,13 +4669,18 @@ function DeckView({
       setEditing({ ...editing, cardIds: editing.cardIds.filter((x) => x !== id) });
       return;
     }
-    if (isSolo(id) || isLr(id)) {
-      setNotice(isLr(id) ? "LRカードは1枚だけ出陣できる" : "このカードは1枚だけで出陣する");
+    if (isSolo(id)) {
+      setNotice("このカードは1枚だけで出陣する");
       setLastSet({ id, n: Date.now() });
       setEditing({ ...editing, cardIds: [id] });
       return;
     }
-    const base = editing.cardIds.filter((x) => !isSolo(x) && !isLr(x));
+    // nda-lr-one-slot-hp1300-v1: LRは1枚分（他2枚と編成可・LRは1枚まで）
+    if (isLr(id) && editing.cardIds.some((x) => isLr(x))) {
+      setNotice("LRカードはデッキに1枚まで");
+      return;
+    }
+    const base = editing.cardIds.filter((x) => !isSolo(x));
     const weight = base.reduce((a, x) => a + weightOf(x), 0);
     if (weight + weightOf(id) > 3) {
       setNotice("モンスターは最大3枚まで");
