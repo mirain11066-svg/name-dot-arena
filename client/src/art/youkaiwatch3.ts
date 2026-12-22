@@ -100,6 +100,106 @@ import art_yw3102 from "../assets/yw3102-art-v1.webp";
 import art_yw3103 from "../assets/yw3103-art-v1.webp";
 import art_yw3104 from "../assets/yw3104-art-v1.webp";
 import art_dorotabo2026 from "../assets/dorotabo2026-art-v1.webp";
+import art_yw3105 from "../assets/yw3105-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3106 from "../assets/yw3106-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3107 from "../assets/yw3107-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3108 from "../assets/yw3108-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3109 from "../assets/yw3109-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3110 from "../assets/yw3110-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3111 from "../assets/yw3111-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3112 from "../assets/yw3112-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3113 from "../assets/yw3113-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3114 from "../assets/yw3114-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3115 from "../assets/yw3115-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3116 from "../assets/yw3116-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3117 from "../assets/yw3117-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3118 from "../assets/yw3118-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3119 from "../assets/yw3119-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3120 from "../assets/yw3120-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3121 from "../assets/yw3121-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3122 from "../assets/yw3122-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3123 from "../assets/yw3123-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3124 from "../assets/yw3124-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3125 from "../assets/yw3125-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3126 from "../assets/yw3126-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3127 from "../assets/yw3127-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3128 from "../assets/yw3128-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3129 from "../assets/yw3129-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3130 from "../assets/yw3130-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3132 from "../assets/yw3132-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3133 from "../assets/yw3133-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3134 from "../assets/yw3134-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3135 from "../assets/yw3135-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3137 from "../assets/yw3137-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3138 from "../assets/yw3138-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3139 from "../assets/yw3139-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3140 from "../assets/yw3140-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3141 from "../assets/yw3141-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3142 from "../assets/yw3142-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3143 from "../assets/yw3143-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3144 from "../assets/yw3144-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3145 from "../assets/yw3145-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3146 from "../assets/yw3146-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3147 from "../assets/yw3147-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3148 from "../assets/yw3148-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3149 from "../assets/yw3149-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3150 from "../assets/yw3150-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3151 from "../assets/yw3151-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3153 from "../assets/yw3153-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3154 from "../assets/yw3154-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3155 from "../assets/yw3155-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3156 from "../assets/yw3156-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3157 from "../assets/yw3157-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3158 from "../assets/yw3158-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3159 from "../assets/yw3159-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3160 from "../assets/yw3160-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3161 from "../assets/yw3161-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3162 from "../assets/yw3162-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3163 from "../assets/yw3163-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3164 from "../assets/yw3164-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3165 from "../assets/yw3165-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3166 from "../assets/yw3166-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3167 from "../assets/yw3167-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3168 from "../assets/yw3168-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3169 from "../assets/yw3169-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3170 from "../assets/yw3170-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3171 from "../assets/yw3171-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3172 from "../assets/yw3172-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3173 from "../assets/yw3173-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3174 from "../assets/yw3174-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3175 from "../assets/yw3175-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3176 from "../assets/yw3176-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3177 from "../assets/yw3177-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3178 from "../assets/yw3178-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3179 from "../assets/yw3179-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3180 from "../assets/yw3180-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3181 from "../assets/yw3181-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3182 from "../assets/yw3182-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3183 from "../assets/yw3183-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3184 from "../assets/yw3184-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3185 from "../assets/yw3185-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3186 from "../assets/yw3186-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3187 from "../assets/yw3187-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3188 from "../assets/yw3188-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3189 from "../assets/yw3189-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3190 from "../assets/yw3190-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3191 from "../assets/yw3191-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3192 from "../assets/yw3192-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3193 from "../assets/yw3193-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3195 from "../assets/yw3195-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3196 from "../assets/yw3196-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3198 from "../assets/yw3198-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3199 from "../assets/yw3199-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3200 from "../assets/yw3200-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3201 from "../assets/yw3201-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3202 from "../assets/yw3202-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3203 from "../assets/yw3203-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3204 from "../assets/yw3204-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3206 from "../assets/yw3206-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3207 from "../assets/yw3207-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3208 from "../assets/yw3208-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3209 from "../assets/yw3209-art-v1.webp"; // nda-yw3-200-v1
+import art_yw3210 from "../assets/yw3210-art-v1.webp"; // nda-yw3-200-v1
 export const ART: Record<string, { src: string; objectPosition: string }> = {
   yw3001: { src: art_yw3001, objectPosition: "50% 50%" },
   yw3002: { src: art_yw3002, objectPosition: "50% 50%" },
@@ -202,4 +302,104 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   yw3103: { src: art_yw3103, objectPosition: "50% 50%" },
   yw3104: { src: art_yw3104, objectPosition: "50% 50%" },
   dorotabo2026: { src: art_dorotabo2026, objectPosition: "50% 50%" },
+  yw3105: { src: art_yw3105, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3106: { src: art_yw3106, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3107: { src: art_yw3107, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3108: { src: art_yw3108, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3109: { src: art_yw3109, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3110: { src: art_yw3110, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3111: { src: art_yw3111, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3112: { src: art_yw3112, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3113: { src: art_yw3113, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3114: { src: art_yw3114, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3115: { src: art_yw3115, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3116: { src: art_yw3116, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3117: { src: art_yw3117, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3118: { src: art_yw3118, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3119: { src: art_yw3119, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3120: { src: art_yw3120, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3121: { src: art_yw3121, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3122: { src: art_yw3122, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3123: { src: art_yw3123, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3124: { src: art_yw3124, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3125: { src: art_yw3125, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3126: { src: art_yw3126, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3127: { src: art_yw3127, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3128: { src: art_yw3128, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3129: { src: art_yw3129, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3130: { src: art_yw3130, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3132: { src: art_yw3132, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3133: { src: art_yw3133, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3134: { src: art_yw3134, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3135: { src: art_yw3135, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3137: { src: art_yw3137, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3138: { src: art_yw3138, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3139: { src: art_yw3139, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3140: { src: art_yw3140, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3141: { src: art_yw3141, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3142: { src: art_yw3142, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3143: { src: art_yw3143, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3144: { src: art_yw3144, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3145: { src: art_yw3145, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3146: { src: art_yw3146, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3147: { src: art_yw3147, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3148: { src: art_yw3148, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3149: { src: art_yw3149, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3150: { src: art_yw3150, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3151: { src: art_yw3151, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3153: { src: art_yw3153, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3154: { src: art_yw3154, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3155: { src: art_yw3155, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3156: { src: art_yw3156, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3157: { src: art_yw3157, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3158: { src: art_yw3158, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3159: { src: art_yw3159, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3160: { src: art_yw3160, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3161: { src: art_yw3161, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3162: { src: art_yw3162, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3163: { src: art_yw3163, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3164: { src: art_yw3164, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3165: { src: art_yw3165, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3166: { src: art_yw3166, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3167: { src: art_yw3167, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3168: { src: art_yw3168, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3169: { src: art_yw3169, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3170: { src: art_yw3170, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3171: { src: art_yw3171, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3172: { src: art_yw3172, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3173: { src: art_yw3173, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3174: { src: art_yw3174, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3175: { src: art_yw3175, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3176: { src: art_yw3176, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3177: { src: art_yw3177, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3178: { src: art_yw3178, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3179: { src: art_yw3179, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3180: { src: art_yw3180, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3181: { src: art_yw3181, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3182: { src: art_yw3182, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3183: { src: art_yw3183, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3184: { src: art_yw3184, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3185: { src: art_yw3185, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3186: { src: art_yw3186, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3187: { src: art_yw3187, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3188: { src: art_yw3188, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3189: { src: art_yw3189, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3190: { src: art_yw3190, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3191: { src: art_yw3191, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3192: { src: art_yw3192, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3193: { src: art_yw3193, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3195: { src: art_yw3195, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3196: { src: art_yw3196, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3198: { src: art_yw3198, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3199: { src: art_yw3199, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3200: { src: art_yw3200, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3201: { src: art_yw3201, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3202: { src: art_yw3202, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3203: { src: art_yw3203, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3204: { src: art_yw3204, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3206: { src: art_yw3206, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3207: { src: art_yw3207, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3208: { src: art_yw3208, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3209: { src: art_yw3209, objectPosition: "50% 50%" }, // nda-yw3-200-v1
+  yw3210: { src: art_yw3210, objectPosition: "50% 50%" }, // nda-yw3-200-v1
 };

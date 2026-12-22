@@ -44,3 +44,4 @@ export function workTitleProgress(speciesList: (string | null | undefined)[]): {
   }
   return out.sort((a,b) => b.count - a.count);
 }
+for (let i = 105; i <= 210; i++) WORK_BY_SPECIES[`yw3${String(i).padStart(3, "0")}`] = "妖怪ウォッチ"; // nda-yw3-200-v1
