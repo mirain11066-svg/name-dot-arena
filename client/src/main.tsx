@@ -170,6 +170,7 @@ if (ndaBuild && window.self === window.top) { // nda-iframe-boot-v5 iframeでは
     window.clearTimeout(reloadTimer);
     reloadTimer = window.setTimeout(() => {
       if (!pendingBuild) return;
+      // nda-surume-deep-v2: バトル・結果・入場中は90秒経っても強制リロードしない
       // nda-auto-update-v7 (2026-12-18): 90s pending forces reload
       // even if the player keeps touching, and even on screens
       // without the bottom nav (inBattle() also matches name
@@ -177,7 +178,7 @@ if (ndaBuild && window.self === window.top) { // nda-iframe-boot-v5 iframeでは
       // the update forever: "毎回入ってない"). The banner has
       // warned for 90s by then; tap updates immediately.
       const forced = pendingSince > 0 && Date.now() - pendingSince > 90000;
-      if (inTutorial() || inGacha() || (!forced && inBattle()) || (!forced && Date.now() < postponeUntil) || document.visibilityState !== "visible") {
+      if (inTutorial() || inGacha() || inBattle() || (!forced && Date.now() < postponeUntil) || document.visibilityState !== "visible") {
         scheduleReload();
         return;
       }
