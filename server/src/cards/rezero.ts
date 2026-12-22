@@ -20,7 +20,7 @@ export function subaruCard(name: string): GeneratedCard {
     epithet: "参上！！",
     classId: "hero",
     elementId: "faker",
-    rarity: "sp",
+    rarity: "ultra",
     hp: 160,
     atk: 26,
     intel: 22,
@@ -90,7 +90,7 @@ export function echidnaCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "強欲の魔女", classId: "mage", elementId: "dark", subElementId: "faker", hp: 165, atk: 32, spd: 26, form: "humanoid", species: "echidna", skin: "#ffe0d0", hair: "#2a2018", primary: "#e8ecf2", secondary: "#ffffff", accent: "#e8ecf2", s1: ["知識の渇望", 250, "dark"], s2: ["お茶会の誘い", 220, "faker"] });
 }
 export const REINHART_NAMES = ["ラインハルト・ヴァン・アストレア", "ラインハルト", "Reinhard"];
-// ラインハルト is SPLR: HP 270 (above the usual 200 cap, as SPLR
+// ラインハルト is LR: HP 270 (above the usual 200 cap, as LR
 // allows), こうげき 40, すばやさ 49, ブレイブ・ホーリー.
 // 剣聖の一撃 (240, 近・単) and 授かった — a random blessing:
 // こうげき or すばやさ +3 stages for 3 turns, a guard that
@@ -105,7 +105,7 @@ export function reinhartCard(name: string): GeneratedCard {
     epithet: "剣聖",
     classId: "swordsman",
     elementId: "brave",
-    rarity: "splr",
+    rarity: "lr",
     hp: 270,
     atk: 40,
     intel: 30,

@@ -33,7 +33,7 @@ export var SZ_DEFS = [
   { name: "サブちゃん（サザエさん）", aliases: ["サブちゃん（サザエさん）", "サブちゃん", "三河屋のサブちゃん", "Sabu-chan"], epithet: "三河屋の配達員", classId: "trainer", elementId: "normal", subElementId: "water", hp: 155, atk: 25, spd: 28, form: "humanoid", species: "szsabu", s1: ["配達自転車の突撃", 230, "normal"], d1: "配達自転車で敵1体に突撃する。", s2: ["御用聞きの回復配達", 150, "light"], d2: "御用聞きの配達で味方1人のHPを回復する。", ab: ["配達の疾走", "HPが半分以下になると、配達の疾走で、すばやさが1.5倍になる。"] },
   { name: "魚屋の三郎", aliases: ["魚屋の三郎", "三郎（サザエさん）", "魚屋のサブ", "Saburo"], epithet: "豪快な魚屋", classId: "trainer", elementId: "water", subElementId: "brave", hp: 165, atk: 28, spd: 22, form: "humanoid", species: "szsaburo", s1: ["マグロの振り回し", 245, "water"], d1: "大きなマグロを振り回し、敵1体を叩き伏せる。", s2: ["値切り交渉の口撃", 200, "brave"], d2: "値切り交渉の口撃で敵1体を遠距離から惑わす。中確率で混乱状態にする。", ab: ["魚屋の意地", "HPが半分以下になると、魚屋の意地でこうげきが1.3倍になる。"] }
 ];
-export var SZ_SPLR_NAMES = new Set(["フグ田サザエ"]);
+export var SZ_LR_NAMES = new Set(["フグ田サザエ"]);
 export function generateSZBatchCard(name) {
   const def = SZ_DEFS.find((d) => d.name === name);
   if (!def)
@@ -62,7 +62,7 @@ export function generateSZBatchCard(name) {
     d2: def.d2,
     ab: def.ab
   });
-  return SZ_SPLR_NAMES.has(name) ? { ...card, rarity: "splr" } : card;
+  return SZ_LR_NAMES.has(name) ? { ...card, rarity: "lr" } : card;
 }
 for (const def of SZ_DEFS) {
   for (const alias of def.aliases)
@@ -100,7 +100,7 @@ export var CM_DEFS = [
   { name: "笹山かず子", aliases: ["笹山かず子", "笹山さん", "笹山", "Kazuko Sasayama"], epithet: "花好きな優しい少女", classId: "priest", elementId: "lovely", subElementId: "wind", hp: 135, atk: 21, spd: 24, form: "humanoid", species: "cmsasayama", s1: ["花束のスイング", 200, "lovely"], d1: "花束を振り回し、敵1体を打つ。", s2: ["野花の回復香り", 150, "light"], d2: "野花の香りで味方1人のHPを回復する。", ab: ["野花の再生", "ターン終了時に、野花の力で最大HPの10%を回復する。"] },
   { name: "長谷川健太", aliases: ["長谷川健太", "ケンタ", "健太", "Kenta Hasegawa"], epithet: "サッカー好きな転校生", classId: "trainer", elementId: "brave", subElementId: "wind", hp: 150, atk: 26, spd: 30, form: "humanoid", species: "cmkenta", s1: ["シュートの弾丸", 235, "brave"], d1: "弾丸シュートで敵1体を遠距離から撃ち抜く。", s2: ["ドリブルの疾風", 220, "wind"], d2: "疾風のドリブルで敵1体を切り裂く。", ab: ["転校生の疾走", "HPが半分以下になると、転校生の疾走で、すばやさが1.5倍になる。"] }
 ];
-export var CM_SPLR_NAMES = new Set(["さくらももこ"]);
+export var CM_LR_NAMES = new Set(["さくらももこ"]);
 export function generateCMBatchCard(name) {
   const def = CM_DEFS.find((d) => d.name === name);
   if (!def)
@@ -129,7 +129,7 @@ export function generateCMBatchCard(name) {
     d2: def.d2,
     ab: def.ab
   });
-  return CM_SPLR_NAMES.has(name) ? { ...card, rarity: "splr" } : card;
+  return CM_LR_NAMES.has(name) ? { ...card, rarity: "lr" } : card;
 }
 for (const def of CM_DEFS) {
   for (const alias of def.aliases)
@@ -167,7 +167,7 @@ export var DRA_DEFS = [
   { name: "ジェドーラ", aliases: ["ジェドーラ", "Jedora"], epithet: "イタリアの美食家", classId: "monster", elementId: "fire", subElementId: "metal", hp: 155, atk: 26, spd: 24, form: "robot", species: "drjedora", s1: ["パスタの投擲", 220, "fire"], d1: "熱々パスタを投げ、敵1体を遠距離から撃つ。", s2: ["本場の回復パスタ", 150, "light"], d2: "本場のパスタで味方1人のHPを回復する。", ab: ["料理人の再生", "ターン終了時に、料理人の力で最大HPの10%を回復する。"] },
   { name: "リルル", aliases: ["リルル", "リルル（ドラえもん）", "鉄人兵団のリルル", "Riruru"], epithet: "鉄人兵団の少女兵", classId: "monster", elementId: "metal", subElementId: "light", hp: 160, atk: 28, spd: 27, form: "robot", species: "drriruru", s1: ["鉄人兵団の光線", 240, "metal"], d1: "兵団の光線で敵1体を遠距離から撃ち抜く。", s2: ["心の回復プログラム", 150, "light"], d2: "心のプログラムで味方1人のHPを回復する。", ab: ["鉄の守り", "HPが半分以下になると、鉄の守りでぼうぎょが上がって受けるダメージを25%減らす。"] }
 ];
-export var DRA_SPLR_NAMES = new Set(["剛田武"]);
+export var DRA_LR_NAMES = new Set(["剛田武"]);
 export function generateDRABatchCard(name) {
   const def = DRA_DEFS.find((d) => d.name === name);
   if (!def)
@@ -196,7 +196,7 @@ export function generateDRABatchCard(name) {
     d2: def.d2,
     ab: def.ab
   });
-  return DRA_SPLR_NAMES.has(name) ? { ...card, rarity: "splr" } : card;
+  return DRA_LR_NAMES.has(name) ? { ...card, rarity: "lr" } : card;
 }
 for (const def of DRA_DEFS) {
   for (const alias of def.aliases)
@@ -320,7 +320,7 @@ export var TL_DEFS = [
   { name: "リンウェル", aliases: ["リンウェル", "Rinwell"], epithet: "魔女の末裔", classId: "mage", elementId: "dark", subElementId: "wind", hp: 155, atk: 29, spd: 28, form: "humanoid", species: "tlrinwell", s1: ["古の魔術弾", 240, "dark"], d1: "古代魔術の弾で敵1体を遠距離から撃つ。", s2: ["旋風の魔術", 105, "wind"], d2: "旋風の魔術で敵全体を遠距離から巻き上げる。", ab: ["魔女の精神", "状態異常を受けない。"] },
   { name: "ロウ", aliases: ["ロウ（アライズ）", "ロウ", "Law"], epithet: "熱血の拳闘士", classId: "trainer", elementId: "brave", subElementId: "earth", hp: 180, atk: 31, spd: 30, form: "humanoid", species: "tllaw", s1: ["鉄拳の連打", 250, "brave"], d1: "鉄拳の連打で敵1体を殴る。", s2: ["震撃の拳", 235, "earth"], d2: "地面を震わせる拳で敵1体を打つ。", ab: ["先手必勝の拳", "常に先手を取って行動する。"] }
 ];
-export var TL_SPLR_NAMES = new Set(["クラトス・アウリオン", "ミラ・マクスウェル"]);
+export var TL_LR_NAMES = new Set(["クラトス・アウリオン", "ミラ・マクスウェル"]);
 export function generateTLBatchCard(name) {
   const def = TL_DEFS.find((d) => d.name === name);
   if (!def)
@@ -349,7 +349,7 @@ export function generateTLBatchCard(name) {
     d2: def.d2,
     ab: def.ab
   });
-  return TL_SPLR_NAMES.has(name) ? { ...card, rarity: "splr" } : card;
+  return TL_LR_NAMES.has(name) ? { ...card, rarity: "lr" } : card;
 }
 for (const def of TL_DEFS) {
   for (const alias of def.aliases)
@@ -466,7 +466,7 @@ export var SIH_DEFS = [
   { name: "ローズ・ダ・シルバ", aliases: ["ローズ・ダ・シルバ", "ローズ", "Rose Da Silva", "Rose"], epithet: "娘を探す母", classId: "hero", elementId: "brave", subElementId: "light", hp: 175, atk: 29, spd: 26, form: "humanoid", species: "sihrose", s1: ["母の決意の拳", 240, "brave"], d1: "母の決意の拳で敵1体を殴る。", s2: ["懐中電灯の光", 220, "light"], d2: "懐中電灯の光で敵1体を遠距離から照らす。", ab: ["母の執念", "攻撃を受けるたび、執念でこうげき段階が1上がる（最大+3）。"] },
   { name: "クリストファー・ダ・シルバ", aliases: ["クリストファー・ダ・シルバ", "Christopher Da Silva"], epithet: "娘を探す父", classId: "trainer", elementId: "normal", subElementId: "brave", hp: 175, atk: 29, spd: 25, form: "humanoid", species: "sihchris", s1: ["父の追跡", 235, "normal"], d1: "父の追跡で敵1体を打つ。", s2: ["父の銃撃", 230, "metal"], d2: "父の銃で敵1体を遠距離から撃つ。", ab: ["父の先手", "常に先手を取って行動する。"] }
 ];
-export var SIH_SPLR_NAMES = new Set(["アレッサ・ギレスピー", "レッドピラミッドシング"]);
+export var SIH_LR_NAMES = new Set(["アレッサ・ギレスピー", "レッドピラミッドシング"]);
 export function generateSIHBatchCard(name) {
   const def = SIH_DEFS.find((d) => d.name === name);
   if (!def)
@@ -495,7 +495,7 @@ export function generateSIHBatchCard(name) {
     d2: def.d2,
     ab: def.ab
   });
-  return SIH_SPLR_NAMES.has(name) ? { ...card, rarity: "splr" } : card;
+  return SIH_LR_NAMES.has(name) ? { ...card, rarity: "lr" } : card;
 }
 for (const def of SIH_DEFS) {
   for (const alias of def.aliases)
@@ -592,7 +592,7 @@ export var AU_DEFS = [
   { name: "スヴェン・スヴェンソン", aliases: ["スヴェン・スヴェンソン", "スヴェン", "Sven Svensson"], epithet: "トパット団の北欧人", classId: "trainer", elementId: "ice", subElementId: "brave", hp: 180, atk: 30, spd: 26, form: "humanoid", species: "ausven", s1: ["北欧の剣", 245, "ice"], d1: "北欧の剣で敵1体を斬りつける。", s2: ["北欧の雪嵐", 105, "ice"], d2: "北欧の雪嵐で敵全体を遠距離から凍らせる。中確率で凍結状態にする。", ab: ["北欧の疾走", "HPが半分以下になると、すばやさが1.5倍になる。"] },
   { name: "バート・カーティス", aliases: ["バート・カーティス", "バート", "Burt Curtis"], epithet: "トパット団の髭男", classId: "trainer", elementId: "normal", subElementId: "earth", hp: 175, atk: 29, spd: 25, form: "humanoid", species: "auburt", s1: ["髭男の拳", 245, "normal"], d1: "髭男の拳で敵1体を殴る。", s2: ["髭男の投石", 225, "earth"], d2: "石を投げ、敵1体を遠距離から打つ。", ab: ["髭男の根性", "倒れる攻撃を受けても、1度だけHP1で耐える。"] }
 ];
-export var AU_SPLR_NAMES = new Set(["インポスター（Among Us）", "ヘンリー・スティックミン", "レジナルド・カッパーボトム"]);
+export var AU_LR_NAMES = new Set(["インポスター（Among Us）", "ヘンリー・スティックミン", "レジナルド・カッパーボトム"]);
 export function generateAUBatchCard(name) {
   const def = AU_DEFS.find((d) => d.name === name);
   if (!def)
@@ -621,7 +621,7 @@ export function generateAUBatchCard(name) {
     d2: def.d2,
     ab: def.ab
   });
-  return AU_SPLR_NAMES.has(name) ? { ...card, rarity: "splr" } : card;
+  return AU_LR_NAMES.has(name) ? { ...card, rarity: "lr" } : card;
 }
 for (const def of AU_DEFS) {
   for (const alias of def.aliases)
@@ -830,7 +830,7 @@ export var FN_DEFS = [
   { name: "ライトライダー", aliases: ["ライトライダー", "Lightrider", "フォートナイトのライトライダー"], epithet: "光の騎手", classId: "knight", elementId: "light", subElementId: "wind", hp: 175, atk: 30, spd: 30, form: "humanoid", species: "fnlightrider", s1: ["ライトライダーの光の槍", 250, "light"], d1: "光の槍で敵1体を遠距離から突く。", s2: ["騎手の光の突進", 240, "light"], d2: "光の突進で敵1体を遠距離から襲う。", ab: ["光の騎手の先手", "常に先手を取って行動する。"] },
   { name: "キャプテンX", aliases: ["キャプテンX", "Captain X", "フォートナイトのキャプテンX"], epithet: "宝探しの船長", classId: "trainer", elementId: "water", subElementId: "metal", hp: 185, atk: 32, spd: 27, form: "humanoid", species: "fncaptainx", s1: ["キャプテンXの宝の剣", 255, "water"], d1: "宝の剣で敵1体を斬りつける。", s2: ["船長の宝箱", 110, "metal"], d2: "船長の宝箱で敵全体を遠距離から襲う。", ab: ["宝探し船長の威圧", "威圧で敵全体の与えるダメージが10%下がる。"] }
 ];
-export var FN_SPLR_NAMES = new Set(["ザ・ファウンデーション", "ミダス", "ジェノ", "ザ・ヘラルド"]);
+export var FN_LR_NAMES = new Set(["ザ・ファウンデーション", "ミダス", "ジェノ", "ザ・ヘラルド"]);
 export function generateFNBatchCard(name) {
   const def = FN_DEFS.find((d) => d.name === name);
   if (!def)
@@ -859,7 +859,7 @@ export function generateFNBatchCard(name) {
     d2: def.d2,
     ab: def.ab
   });
-  return FN_SPLR_NAMES.has(name) ? { ...card, rarity: "splr" } : card;
+  return FN_LR_NAMES.has(name) ? { ...card, rarity: "lr" } : card;
 }
 for (const def of FN_DEFS) {
   for (const alias of def.aliases)
@@ -935,7 +935,7 @@ export var SB_DEFS = [
   { name: "ザコイエロー", aliases: ["ザコイエロー", "Yellow Alloy"], epithet: "黄色い合金ファイター", classId: "hero", elementId: "brave", subElementId: "thunder", hp: 175, atk: 31, spd: 24, form: "humanoid", species: "sbyellowalloy", s1: ["合金プレス", 255, "brave"], d1: "黄色い合金の巨体で敵1体を押し潰す。", s2: ["イエローの地響き", 95, "earth"], d2: "地響きで敵全体を揺らす。", ab: ["黄の巨躯", "受けるダメージを常に20%軽減する。"] },
   { name: "ザコグリーン", aliases: ["ザコグリーン", "Green Alloy"], epithet: "緑の合金ファイター", classId: "hero", elementId: "brave", subElementId: null, hp: 165, atk: 30, spd: 29, form: "humanoid", species: "sbgreenalloy", s1: ["合金の小突き", 235, "brave"], d1: "緑の合金の腕で敵1体を小突く。", s2: ["グリーンの連携", 90, "brave"], d2: "連携で敵全体を襲う。", ab: ["緑の絆", "味方全員が健在な間、こうげきが1.2倍になる。"] }
 ];
-export var SB_SPLR_NAMES = new Set(["マスターハンド", "タブー", "キーラ", "ダーズ"]);
+export var SB_LR_NAMES = new Set(["マスターハンド", "タブー", "キーラ", "ダーズ"]);
 export function generateSBBatchCard(name) {
   const def = SB_DEFS.find((d) => d.name === name);
   if (!def)
@@ -964,7 +964,7 @@ export function generateSBBatchCard(name) {
     d2: def.d2,
     ab: def.ab
   });
-  return SB_SPLR_NAMES.has(name) ? { ...card, rarity: "splr" } : card;
+  return SB_LR_NAMES.has(name) ? { ...card, rarity: "lr" } : card;
 }
 for (const def of SB_DEFS) {
   for (const alias of def.aliases)
@@ -1019,7 +1019,7 @@ export var AP_DEFS = [
   { name: "フォージ", aliases: ["フォージ", "Forge"], epithet: "偽りのレジェンド", classId: "hero", elementId: "brave", subElementId: "faker", hp: 280, atk: 33, spd: 23, form: "humanoid", species: "apforge", s1: ["偽りのパンチ", 235, "brave"], d1: "見せかけの拳で敵1体を殴る。", s2: ["スポンサーの宣伝", 95, "faker"], d2: "大音量の宣伝で敵全体を遠距離から惑わす。中確率で混乱状態にする。", ab: ["虚勢の昂り", "HPが1/3以下になると、こうげきが1.5倍になる。"] },
   { name: "ドック", aliases: ["ドック", "D.O.C.", "ドック（APEX）"], epithet: "ライフラインの医療ドローン", classId: "trainer", elementId: "light", subElementId: "metal", hp: 220, atk: 26, spd: 28, form: "robot", species: "apdoc", s1: ["ヒールビーム", 150, "light"], d1: "回復ビームで味方1人のHPを回復する。", s2: ["電撃パルス", 220, "thunder"], d2: "除細動のパルスで敵1体を遠距離から打つ。中確率で麻痺状態にする。", ab: ["ドローンの再生", "ターン終了時に、最大HPの10%を回復する。"] }
 ];
-export var AP_SPLR_NAMES = new Set(["レヴナント", "BT-7274"]);
+export var AP_LR_NAMES = new Set(["レヴナント", "BT-7274"]);
 export function generateAPBatchCard(name) {
   const def = AP_DEFS.find((d) => d.name === name);
   if (!def)
@@ -1048,7 +1048,7 @@ export function generateAPBatchCard(name) {
     d2: def.d2,
     ab: def.ab
   });
-  return AP_SPLR_NAMES.has(name) ? { ...card, rarity: "splr" } : card;
+  return AP_LR_NAMES.has(name) ? { ...card, rarity: "lr" } : card;
 }
 for (const def of AP_DEFS) {
   for (const alias of def.aliases)
@@ -1112,7 +1112,7 @@ export var PK_DEFS = [
   { name: "ヤタノワスレイヌ", aliases: ["ヤタノワスレイヌ", "Ancient Sirehound", "イヌガミノツカハジメ"], epithet: "宇宙犬の祖先・最終の番犬", classId: "monster", elementId: "dark", subElementId: "horror", hp: 320, atk: 40, spd: 26, form: "beast", species: "pksirehound", s1: ["古代犬の噛みつき", 285, "dark"], d1: "古代の番犬の牙で敵1体に噛みつく。", s2: ["五形態の咆哮", 110, "dark"], d2: "五つの形態の咆哮で敵全体を遠距離から襲う。中確率で恐怖状態にする。", ab: ["古代犬の執念", "攻撃を受けるたび、執念でこうげき段階が1上がる（最大+3）。"] },
   { name: "凶暴クサヤドリアメヒドラ", aliases: ["凶暴クサヤドリアメヒドラ", "Berserk Leech Hydroe"], epithet: "最後の大地の凶暴なヒル", classId: "monster", elementId: "water", subElementId: "dark", hp: 195, atk: 36, spd: 22, form: "serpent", species: "pkhydroe", s1: ["ヒルの吸血", 250, "water"], d1: "ヒルの口で敵1体に吸いつき、与えたダメージの半分を吸収する。", s2: ["凶暴の水流", 110, "water"], d2: "凶暴な水流で敵全体を遠距離から押し流す。", ab: ["凶暴の吸収", "攻撃で与えたダメージの25%を吸収する。"] }
 ];
-export var PK_SPLR_NAMES = new Set(["オリマー", "ヤタノワスレイヌ", "アメボウズ", "アメニュウドウ"]);
+export var PK_LR_NAMES = new Set(["オリマー", "ヤタノワスレイヌ", "アメボウズ", "アメニュウドウ"]);
 export function generatePKBatchCard(name) {
   const def = PK_DEFS.find((d) => d.name === name);
   if (!def)
@@ -1141,7 +1141,7 @@ export function generatePKBatchCard(name) {
     d2: def.d2,
     ab: def.ab
   });
-  return PK_SPLR_NAMES.has(name) ? { ...card, rarity: "splr" } : card;
+  return PK_LR_NAMES.has(name) ? { ...card, rarity: "lr" } : card;
 }
 for (const def of PK_DEFS) {
   for (const alias of def.aliases)

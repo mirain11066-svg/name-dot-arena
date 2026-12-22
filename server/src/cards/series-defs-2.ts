@@ -420,7 +420,7 @@ export var ST_DEFS = [
   { name: "ヒルコ", aliases: ["ヒルコ", "ヒルコ様", "蛭子", "Hiruko"], epithet: "日都ヶ島に祀られし神", classId: "mage", elementId: "horror", subElementId: "light", hp: 260, atk: 37, spd: 25, form: "ghost", species: "sthiruko", s1: ["神の触手", 290, "horror"], d1: "神の影の触手で敵1体を打ち据える。", s2: ["影を生む胎動", 110, "horror"], d2: "影を生み出す胎動の衝撃で敵全体を攻撃する。" },
   { name: "小舟潮の影", aliases: ["小舟潮の影", "影の潮", "影潮", "Ushio's Shadow"], epithet: "潮の影", classId: "monster", elementId: "water", subElementId: "horror", hp: 175, atk: 32, spd: 33, form: "humanoid", species: "stushiokage", s1: ["プリント鉈", 250, "water"], d1: "プリントした鉈で敵1体を斬りつける。", s2: ["プリントショットガン", 235, "water"], d2: "プリントした猟銃で敵1体を遠距離から撃つ。" }
 ];
-export var ST_SPLR_NAMES = new Set(["ヒルコ"]);
+export var ST_LR_NAMES = new Set(["ヒルコ"]);
 export function generateSTBatchCard(name) {
   const def = ST_DEFS.find((d) => d.name === name);
   if (!def)
@@ -449,7 +449,7 @@ export function generateSTBatchCard(name) {
     d2: def.d2,
     ab: def.ab
   });
-  return ST_SPLR_NAMES.has(name) ? { ...card, rarity: "splr" } : card;
+  return ST_LR_NAMES.has(name) ? { ...card, rarity: "lr" } : card;
 }
 for (const def of ST_DEFS) {
   for (const alias of def.aliases)
@@ -548,7 +548,7 @@ export var BT_DEFS = [
   { name: "ドルフィ", aliases: ["ドルフィ", "どるふぃ", "Dolph"], epithet: "獅子組の古参", classId: "knight", elementId: "brave", subElementId: "metal", hp: 200, atk: 34, spd: 21, form: "humanoid", species: "btdolph", s1: ["古参の重拳", 275, "brave"], d1: "古参の重い拳で敵1体を殴る。", s2: ["獅子組の結束", 105, "brave"], d2: "獅子組の結束の一斉攻撃で敵全体を攻撃する。" },
   { name: "フリー", aliases: ["フリー", "ふりー", "Free"], epithet: "自由奔放な獅子", classId: "hero", elementId: "brave", subElementId: "flame", hp: 185, atk: 33, spd: 30, form: "humanoid", species: "btfree", s1: ["奔放な獅子の爪", 265, "brave"], d1: "気ままな獅子の爪で敵1体を切り裂く。", s2: ["炎の鬣", 150, "flame"], d2: "燃える鬣の炎を遠距離から敵1体に放つ。中確率でやけど状態にする。" }
 ];
-export var BT_SPLR_NAMES = new Set(["メロン"]);
+export var BT_LR_NAMES = new Set(["メロン"]);
 export function generateBTBatchCard(name) {
   const def = BT_DEFS.find((d) => d.name === name);
   if (!def)
@@ -577,7 +577,7 @@ export function generateBTBatchCard(name) {
     d2: def.d2,
     ab: def.ab
   });
-  return BT_SPLR_NAMES.has(name) ? { ...card, rarity: "splr" } : card;
+  return BT_LR_NAMES.has(name) ? { ...card, rarity: "lr" } : card;
 }
 for (const def of BT_DEFS) {
   for (const alias of def.aliases)
@@ -1153,7 +1153,7 @@ export var MP_DEFS = [
   { name: "犬川", aliases: ["犬川", "いぬかわ", "Inukawa", "犬川（モブサイコ100）"], epithet: "脳感電波部の部員", classId: "ranger", elementId: "normal", subElementId: "wind", hp: 145, atk: 27, spd: 31, form: "humanoid", species: "mpinukawa", s1: ["犬のような嗅覚", 150, "normal"], d1: "犬のような嗅覚で敵1体を遠距離から惑わす。中確率で幻状態にする。", s2: ["猛ダッシュの噛みつき", 225, "brave"], d2: "猛ダッシュで敵1体に噛みつく。" },
   { name: "白Tポイズン", aliases: ["白Tポイズン", "しろてぃーぽいずん", "White T Poison", "白T"], epithet: "黒酢中の都市伝説", classId: "hero", elementId: "brave", subElementId: "dark", hp: 180, atk: 33, spd: 29, form: "humanoid", species: "mpshirot", s1: ["伝説の鉄拳", 255, "brave"], d1: "都市伝説と恐れられる鉄拳で敵1体を殴る。", s2: ["白Tの衝撃", 105, "brave"], d2: "白Tの衝撃波で敵全体を攻撃する。" }
 ];
-export var MP_SPLR_NAMES = new Set(["影山茂夫", "鈴木統一郎", "最上啓示"]);
+export var MP_LR_NAMES = new Set(["影山茂夫", "鈴木統一郎", "最上啓示"]);
 export function generateMPBatchCard(name) {
   const def = MP_DEFS.find((d) => d.name === name);
   if (!def)
@@ -1182,7 +1182,7 @@ export function generateMPBatchCard(name) {
     d2: def.d2,
     ab: def.ab
   });
-  return MP_SPLR_NAMES.has(name) ? { ...card, rarity: "splr" } : card;
+  return MP_LR_NAMES.has(name) ? { ...card, rarity: "lr" } : card;
 }
 for (const def of MP_DEFS) {
   for (const alias of def.aliases)
