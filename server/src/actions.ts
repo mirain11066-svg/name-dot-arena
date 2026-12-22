@@ -1837,6 +1837,10 @@ if (species === "kitasanblack2026") return "ultra"; // SSR nda-kitasan-20261222
 if (species === "ghislaine2026" || species === "roxy2026") return "ultra"; // SSR nda-grms-20261223
 if (species === "madara2026" || species === "madararikudo2026") return "lr"; // LR nda-grms-20261223
 if (species === "shino2026") return "sr"; // SR nda-grms-20261223
+if (species === "konan2026" || species === "hoshino2026" || species === "kenny2026") return "ultra"; // SSR nda-kjhgrk-20261223
+if (species === "juubi2026") return "lr"; // LR nda-kjhgrk-20261223
+if (species === "hoshinorinsen2026" || species === "gentiana2026") return "legend"; // UR nda-kjhgrk-20261223
+if (species === "rin2026") return "sr"; // SR nda-kjhgrk-20261223
 if (species === "uvogin2026") return "ultra"; // SSR
 if (species === "gonsan2026") return "legend"; // UR nda-gonsan-v1
 if (species === "razor2026") return "ultra"; // SSR nda-razor-v1

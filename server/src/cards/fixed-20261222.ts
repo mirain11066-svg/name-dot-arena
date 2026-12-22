@@ -194,7 +194,100 @@ export function shino2026Card(): GeneratedCard {
     appearance: { species: "shino2026", hair: "#2a2018", primary: "#3a4a3a", secondary: "#ffffff", accent: "#23232e", eye: "#23232e" } });
 }
 
+// nda-kjhgrk-20261223: 小南/十尾/ホシノ/臨戦/ゲンティアナ/ケニー/リン exact
+export const KONAN2026_NAMES = ["小南", "小南（NARUTO）", "NARUTOの小南", "こなん", "Konan"];
+export function konan2026Card(): GeneratedCard {
+  return base({ name: "小南", epithet: "暁の天使", elementId: "wind", subElementId: "light",
+    rarity: "ultra", hp: 970, atk: 43, spd: 44,
+    skill1Name: "紙手裏剣（かみしゅりけん）", skill1Power: 90, skill1Element: "wind",
+    skill1Desc: "紙の手裏剣を3回放ち、遠距離から敵1体を攻撃する。ヒットした相手に10%の確率ですくみを与える。",
+    skill2Name: "神の紙者の術（かみのししゃのじゅつ）", skill2Power: 150, skill2Element: "flame",
+    skill2Desc: "起爆札の海で遠距離から相手全体を攻撃する。ヒットした相手に30%の確率でやけどを与える。使用後は3ターン休む。",
+    abilityName: "式紙の舞（しきがみのまい）",
+    abilityDesc: "被ダメが20%ダウンする。攻撃を受けた時、30%の確率で威力80の反撃をする。",
+    appearance: { species: "konan2026", hair: "#7a86c8", primary: "#23232e", secondary: "#ffffff", accent: "#c83a2e", eye: "#e8a33d" } });
+}
+export const JUUBI2026_NAMES = ["十尾", "十尾（NARUTO）", "NARUTOの十尾", "じゅうび", "Juubi"];
+export function juubi2026Card(): GeneratedCard {
+  return base({ name: "十尾", epithet: "国造りの神", elementId: "dark", subElementId: "creepy",
+    rarity: "lr", hp: 1300, atk: 50, spd: 30,
+    skill1Name: "尾獣玉（びじゅうだま）", skill1Power: 300, skill1Element: "dark",
+    skill1Desc: "巨大な尾獣玉を放ち、遠距離から敵1体を攻撃する。ヒットした相手に30%の確率で恐怖を与える。使用後は1ターン休む。",
+    skill2Name: "天変地異（てんぺんちい）", skill2Power: 150, skill2Element: "earth",
+    skill2Desc: "自然の猛威で遠距離から相手全体を攻撃する。ヒットした相手に30%の確率ですばやさを1段階低下させる。使用後は2ターン休む。",
+    abilityName: "自然エネルギーそのもの（しぜんえねるぎーそのもの）",
+    abilityDesc: "被ダメが20%ダウンし、状態異常にならない。",
+    appearance: { species: "juubi2026", hair: "#8a7a5a", primary: "#6a5a44", secondary: "#3a3226", accent: "#c83a2e", eye: "#c83a2e" } });
+}
+export const HOSHINO2026_NAMES = ["小鳥遊ホシノ", "ホシノ", "小鳥遊ホシノ（ブルーアーカイブ）", "ブルーアーカイブのホシノ", "ブルアカのホシノ", "たかなしほしの", "Takanashi Hoshino"];
+export function hoshino2026Card(): GeneratedCard {
+  return base({ name: "小鳥遊ホシノ", epithet: "アビドスのおじさん", elementId: "brave", subElementId: "light",
+    rarity: "ultra", hp: 1020, atk: 40, spd: 36,
+    skill1Name: "Eye of Horus（あい・おぶ・ほるす）", skill1Power: 260, skill1Element: "brave",
+    skill1Desc: "ショットガンで近距離から敵1体を攻撃する。ヒットした相手に30%の確率ですくみを与える。",
+    skill2Name: "防御姿勢強化（ぼうぎょしせいきょうか）", skill2Power: 0, skill2Element: "light",
+    skill2Desc: "盾で味方全体を守る。次のターン終了時まで味方全体の被ダメが20%ダウンする。使用後は2ターン休む。",
+    abilityName: "臨戦（りんせん）",
+    abilityDesc: "HPが50%以下になった時、小鳥遊ホシノ（臨戦）に変身する。1試合に1回だけ。",
+    appearance: { species: "hoshino2026", hair: "#f2a8c8", primary: "#2a3a5a", secondary: "#ffffff", accent: "#7fd4e8", eye: "#3a6ad9" } });
+}
+export const HOSHINORINSEN2026_NAMES = ["小鳥遊ホシノ（臨戦）", "臨戦ホシノ", "たかなしほしのりんせん", "りんせんほしの"];
+export function hoshinoRinsen2026Card(): GeneratedCard {
+  return base({ name: "小鳥遊ホシノ（臨戦）", epithet: "キヴォトス最高の神秘", elementId: "brave", subElementId: "dark",
+    rarity: "legend", hp: 1020, atk: 48, spd: 42,
+    skill1Name: "ファストローディング", skill1Power: 280, skill1Element: "brave",
+    skill1Desc: "素早い装填から近距離で敵1体を攻撃する。30%の確率でクリティカルになる。使用後は1ターン休む。",
+    skill2Name: "制圧射撃（せいあつしゃげき）", skill2Power: 150, skill2Element: "dark",
+    skill2Desc: "制圧射撃で遠距離から相手全体を攻撃する。ヒットした相手に30%の確率でこうげきを1段階低下させる。使用後は2ターン休む。",
+    abilityName: "防御無視（ぼうぎょむし）",
+    abilityDesc: "与ダメが20%アップし、相手の能力上昇を無効化する。",
+    appearance: { species: "hoshinorinsen2026", hair: "#f2a8c8", primary: "#23232e", secondary: "#3a3f4a", accent: "#f472b6", eye: "#3a6ad9" } });
+}
+export const GENTIANA2026_NAMES = ["ゲンティアナ", "ゲンティアナ（FINAL FANTASY XV）", "FFXVのゲンティアナ", "FF15のゲンティアナ", "げんてぃあな", "Gentiana"];
+export function gentiana2026Card(): GeneratedCard {
+  return base({ name: "ゲンティアナ", epithet: "神凪の使者", elementId: "ice", subElementId: "light",
+    rarity: "legend", hp: 1040, atk: 47, spd: 40,
+    skill1Name: "氷のくちづけ（こおりのくちづけ）", skill1Power: 280, skill1Element: "ice",
+    skill1Desc: "氷のくちづけで近距離から敵1体を攻撃する。ヒットした相手に30%の確率で凍結を与える。使用後は1ターン休む。",
+    skill2Name: "氷晶繚乱（ひょうしょうりょうらん）", skill2Power: 150, skill2Element: "ice",
+    skill2Desc: "氷晶を舞わせ、遠距離から相手全体を攻撃する。ヒットした相手に30%の確率ですばやさを1段階低下させる。使用後は2ターン休む。",
+    abilityName: "氷神シヴァ（ひょうじんしゔぁ）",
+    abilityDesc: "アイスの与ダメが20%アップし、ファイアを無効化する。",
+    appearance: { species: "gentiana2026", hair: "#1a1a22", primary: "#23232e", secondary: "#dfe6f5", accent: "#7fd4e8", eye: "#3a6ad9" } });
+}
+export const KENNY2026_NAMES = ["ケニー・アッカーマン", "ケニー", "ケニー・アッカーマン（進撃の巨人）", "進撃の巨人のケニー", "けにー", "Kenny Ackerman", "Kenny"];
+export function kenny2026Card(): GeneratedCard {
+  return base({ name: "ケニー・アッカーマン", epithet: "切り裂きケニー", elementId: "dark", subElementId: "brave",
+    rarity: "ultra", hp: 990, atk: 45, spd: 46,
+    skill1Name: "散弾銃射撃（さんだんじゅうしゃげき）", skill1Power: 90, skill1Element: "brave",
+    skill1Desc: "散弾銃を3回撃ち、遠距離から敵1体を攻撃する。ヒットした相手に10%の確率ですくみを与える。",
+    skill2Name: "喉切り裂き（のどきりさき）", skill2Power: 280, skill2Element: "dark",
+    skill2Desc: "近距離から敵1体の喉を切り裂く。ヒットした相手に30%の確率で恐怖を与える。使用後は1ターン休む。",
+    abilityName: "人の親にはなれねえよ",
+    abilityDesc: "攻撃がヒットした時、30%の確率で威力80の追撃をする。",
+    appearance: { species: "kenny2026", hair: "#3a3226", primary: "#3a3226", secondary: "#ffffff", accent: "#8a7a5a", eye: "#5a4a3a" } });
+}
+export const RIN2026_NAMES = ["のはらリン", "NARUTOのリン", "リン（NARUTO）", "のはらりん", "Rin Nohara"];
+export function rin2026Card(): GeneratedCard {
+  return base({ name: "のはらリン", epithet: "ミナト班の医療忍者", elementId: "light", subElementId: "water",
+    rarity: "sr", hp: 890, atk: 33, spd: 38,
+    skill1Name: "クナイ投げ（くないなげ）", skill1Power: 230, skill1Element: "brave",
+    skill1Desc: "クナイを投げ、遠距離から敵1体を攻撃する。ヒットした相手に30%の確率ですくみを与える。",
+    skill2Name: "掌仙術（しょうせんじゅつ）", skill2Power: 220, skill2Element: "light",
+    skill2Desc: "掌仙術で味方1体のHPを220回復する単体回復。",
+    abilityName: "医療忍者（いりょうにんじゃ）",
+    abilityDesc: "ターン終了時、味方全体のHPを最大HPの5%回復する。",
+    appearance: { species: "rin2026", hair: "#6a4a2a", primary: "#3a2a4a", secondary: "#ffffff", accent: "#f2a8c8", eye: "#5a3a2a" } });
+}
+
 export function fixed20261222Card(name: string): GeneratedCard | null {
+  if (KONAN2026_NAMES.includes(name)) return konan2026Card(); // nda-kjhgrk-20261223
+  if (JUUBI2026_NAMES.includes(name)) return juubi2026Card(); // nda-kjhgrk-20261223
+  if (HOSHINORINSEN2026_NAMES.includes(name)) return hoshinoRinsen2026Card(); // nda-kjhgrk-20261223
+  if (HOSHINO2026_NAMES.includes(name)) return hoshino2026Card(); // nda-kjhgrk-20261223
+  if (GENTIANA2026_NAMES.includes(name)) return gentiana2026Card(); // nda-kjhgrk-20261223
+  if (KENNY2026_NAMES.includes(name)) return kenny2026Card(); // nda-kjhgrk-20261223
+  if (RIN2026_NAMES.includes(name)) return rin2026Card(); // nda-kjhgrk-20261223
   if (GHISLAINE2026_NAMES.includes(name)) return ghislaine2026Card(); // nda-grms-20261223
   if (ROXY2026_NAMES.includes(name)) return roxy2026Card(); // nda-grms-20261223
   if (MADARARIKUDO2026_NAMES.includes(name)) return madaraRikudo2026Card(); // nda-grms-20261223

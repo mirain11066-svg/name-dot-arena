@@ -6724,6 +6724,12 @@ function remapHpForBalanceInner(card) {
   if (species === "roxy2026") return { ...card, hp: 950 }; // nda-grms-20261223
   if (species === "madara2026" || species === "madararikudo2026") return { ...card, hp: 1250 }; // nda-grms-20261223
   if (species === "shino2026") return { ...card, hp: 900 }; // nda-grms-20261223
+  if (species === "konan2026") return { ...card, hp: 970 }; // nda-kjhgrk-20261223
+  if (species === "juubi2026") return { ...card, hp: 1300 }; // nda-kjhgrk-20261223
+  if (species === "hoshino2026" || species === "hoshinorinsen2026") return { ...card, hp: 1020 }; // nda-kjhgrk-20261223
+  if (species === "gentiana2026") return { ...card, hp: 1040 }; // nda-kjhgrk-20261223
+  if (species === "kenny2026") return { ...card, hp: 990 }; // nda-kjhgrk-20261223
+  if (species === "rin2026") return { ...card, hp: 890 }; // nda-kjhgrk-20261223
   if (species === "uvogin2026") return { ...card, hp: 1050 };
   if (species === "gonsan2026") return { ...card, hp: 1100 }; // nda-gonsan-v1
   // nda-all-20261219e exact HP
@@ -7094,7 +7100,7 @@ function remapHpForBalance(card) {
   if (c.rarity === "lr" || c.hp >= 2500) {
     // nda-grms-20261223: マダラ/六道は指定威力(150/280・300/150)のまま底上げしない
     const sp = c.appearance?.species;
-    if (sp === "madara2026" || sp === "madararikudo2026") return { ...c, hp: Math.min(1300, c.hp) };
+    if (sp === "madara2026" || sp === "madararikudo2026" || sp === "juubi2026") return { ...c, hp: Math.min(1300, c.hp) }; // juubi威力底上げ除外 nda-kjhgrk-20261223
     const boost = (p) => p > 0 ? Math.min(300, Math.round(p * 1.12) + 8) : p;
     return { ...c, hp: Math.min(1300, c.hp), skill1Power: boost(c.skill1Power), skill2Power: boost(c.skill2Power) };
   }

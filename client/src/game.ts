@@ -315,6 +315,7 @@ export const FIELD_NAME_PATTERN =
 export function isHealSkill(skillName: string): boolean {
   return (
     skillName === "兵糧配給（ひょうろうはいきゅう）" || // nda-christa-20261222 単体回復
+    skillName === "掌仙術（しょうせんじゅつ）" || // nda-kjhgrk-20261223 単体回復220
     skillName === "レースプランナー" || // nda-ardan-20261222 単体回復
     skillName === "超音波エコー（ちょうおんぱエコー）" || // nda-cardsA-20261219 全体回復
     skillName === "君死にたまふこと勿れ・治療" ||
@@ -6428,6 +6429,19 @@ export function skillCooldownTurnsFor(skillName: string, species?: string): numb
   if (species === "madararikudo2026") return 1;
   if (species === "shino2026" && skillName.startsWith("蟲の壁")) return 2; // nda-grms-20261223
   if (species === "shino2026") return 0;
+  if (species === "konan2026" && skillName.startsWith("神の紙者")) return 3; // nda-kjhgrk-20261223
+  if (species === "konan2026") return 0;
+  if (species === "juubi2026" && skillName.startsWith("天変地異")) return 2;
+  if (species === "juubi2026") return 1;
+  if (species === "hoshino2026" && skillName.startsWith("防御姿勢強化")) return 2;
+  if (species === "hoshino2026") return 0;
+  if (species === "hoshinorinsen2026" && skillName.startsWith("制圧射撃")) return 2;
+  if (species === "hoshinorinsen2026") return 1;
+  if (species === "gentiana2026" && skillName.startsWith("氷晶繚乱")) return 2;
+  if (species === "gentiana2026") return 1;
+  if (species === "kenny2026" && skillName.startsWith("喉切り裂き")) return 1;
+  if (species === "kenny2026") return 0;
+  if (species === "rin2026") return 0;
   if (species === "uvogin2026") return 1;
   if (species === "gonsan2026" && skillName === "ジャンケンパー") return 2; // nda-gonsan-v1
   if (species === "gonsan2026") return 1;
@@ -6965,6 +6979,17 @@ if (species === "madara2026") return "遠"; // nda-grms-20261223
 if (species === "madararikudo2026" && skillName.startsWith("地爆天星")) return "遠"; // nda-grms-20261223
 if (species === "madararikudo2026") return "近";
 if (species === "shino2026") return "遠"; // nda-grms-20261223
+if (species === "konan2026") return "遠"; // nda-kjhgrk-20261223
+if (species === "juubi2026") return "遠";
+if (species === "hoshino2026" && skillName.startsWith("防御姿勢強化")) return "遠";
+if (species === "hoshino2026") return "近";
+if (species === "hoshinorinsen2026" && skillName.startsWith("制圧射撃")) return "遠";
+if (species === "hoshinorinsen2026") return "近";
+if (species === "gentiana2026" && skillName.startsWith("氷晶繚乱")) return "遠";
+if (species === "gentiana2026") return "近";
+if (species === "kenny2026" && skillName.startsWith("散弾銃射撃")) return "遠";
+if (species === "kenny2026") return "近";
+if (species === "rin2026") return "遠";
 if (species === "uvogin2026" && skillName.startsWith("破岩弾")) return "遠";
 if (species === "uvogin2026") return "近";
 if (species === "gonsan2026" && skillName === "ジャンケンパー") return "遠"; // nda-gonsan-v1
@@ -9816,6 +9841,18 @@ if (species === "madararikudo2026" && skillName.startsWith("地爆天星")) retu
 if (species === "madararikudo2026") return "単";
 if (species === "shino2026" && skillName.startsWith("蟲の壁")) return "全"; // nda-grms-20261223
 if (species === "shino2026") return "単";
+if (species === "konan2026" && skillName.startsWith("神の紙者")) return "全"; // nda-kjhgrk-20261223
+if (species === "konan2026") return "単";
+if (species === "juubi2026" && skillName.startsWith("天変地異")) return "全";
+if (species === "juubi2026") return "単";
+if (species === "hoshino2026" && skillName.startsWith("防御姿勢強化")) return "全";
+if (species === "hoshino2026") return "単";
+if (species === "hoshinorinsen2026" && skillName.startsWith("制圧射撃")) return "全";
+if (species === "hoshinorinsen2026") return "単";
+if (species === "gentiana2026" && skillName.startsWith("氷晶繚乱")) return "全";
+if (species === "gentiana2026") return "単";
+if (species === "kenny2026") return "単";
+if (species === "rin2026") return "単";
 if (species === "uvogin2026" && skillName.startsWith("破岩弾")) return "全";
 if (species === "uvogin2026") return "単";
 if (species === "gonsan2026" && skillName === "ジャンケンパー") return "全"; // nda-gonsan-v1
@@ -10095,6 +10132,8 @@ export function skillHitCount(skillName: string, species?: string | null): numbe
   if (species === "urshifu-rapid" && skillName === "すいりゅうれんだ") return 3;
   if (species === "dragapult" && skillName === "ドラゴンアロー") return 2; // nda-dragapult-fixed-v1 120x2
   if (species === "mikasa2026" && skillName.startsWith("超硬質ブレード")) return 3; // nda-mikasa-20261222 90x3
+  if (species === "konan2026" && skillName.startsWith("紙手裏剣")) return 3; // nda-kjhgrk-20261223 90x3
+  if (species === "kenny2026" && skillName.startsWith("散弾銃射撃")) return 3; // nda-kjhgrk-20261223 90x3
   if (species === "neji" && skillName === "柔拳法・八卦六十四掌") return 5;
   if (skillName === "伝説の弓射") return 5;
   switch (species) {
@@ -17046,6 +17085,18 @@ export function madaraRikudoFighter(base: Fighter): Fighter {
     abilityName: "六道の力（りくどうのちから）",
     abilityDesc: "HPが50%以下になった時、うちはマダラ（六道）の姿になる。与ダメが30%アップし、被ダメが20%ダウンする。",
     appearance: { ...base.appearance, species: "madararikudo2026", form: "humanoid" } };
+}
+// 小鳥遊ホシノ（臨戦） form (nda-kjhgrk-20261223)
+export function hoshinoRinsenFighter(base: Fighter): Fighter {
+  return { ...base, name: "小鳥遊ホシノ（臨戦）", epithet: "キヴォトス最高の神秘",
+    elementId: "brave", subElementId: "dark", rarity: "legend", hp: 1020, atk: 48, spd: 42,
+    skill1Name: "ファストローディング", skill1Power: 280, skill1Element: "brave",
+    skill1Desc: "素早い装填から近距離で敵1体を攻撃する。30%の確率でクリティカルになる。使用後は1ターン休む。",
+    skill2Name: "制圧射撃（せいあつしゃげき）", skill2Power: 150, skill2Element: "dark",
+    skill2Desc: "制圧射撃で遠距離から相手全体を攻撃する。ヒットした相手に30%の確率でこうげきを1段階低下させる。使用後は2ターン休む。",
+    abilityName: "防御無視（ぼうぎょむし）",
+    abilityDesc: "与ダメが20%アップし、相手の能力上昇を無効化する。",
+    appearance: { ...base.appearance, species: "hoshinorinsen2026", form: "humanoid" } };
 }
 // ゴンさん / ミミッキュばれたすがた forms (nda-all-20261219e)
 export function gonSanFighter(base: Fighter): Fighter {
