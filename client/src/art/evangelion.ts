@@ -1,7 +1,7 @@
 // エヴァンゲリオンのカード絵。
 // 絵データは作品ごとにこのファイルへ分けてある。対戦・
 // コレクションでは art/index.ts が全作品を読み込む。
-import shinjiArt from "../assets/shinji-art.webp";
+import shinjiArt from "../assets/shinji-art-v2.webp";
 import reiArt from "../assets/rei-art.webp";
 import asukaArt from "../assets/asuka-art.webp";
 import asukaSoryuArt from "../assets/asuka-soryu-art-v1.webp"; // nda-asuka-two-v1

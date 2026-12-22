@@ -7,6 +7,9 @@
 // definition tables (qualified names and work-qualified
 // aliases) plus hand-verified entries for リコ / キメラ / カスミ.
 export const SUMMON_NAME_COLLISIONS: Record<string, { name: string; work: string }[]> = {
+  // 九尾: NARUTO九喇嘛と妖怪ウォッチキュウビ等は別カード (2026-12-22)。
+  "九尾": [{ name: "九喇嘛", work: "NARUTO" }, { name: "キュウビ", work: "妖怪ウォッチ" }, { name: "九尾の狐（どろろ）", work: "どろろ" }, { name: "九尾の狐", work: "あんさんぶるスターズ！！" }],
+  "きゅうび": [{ name: "九喇嘛", work: "NARUTO" }, { name: "キュウビ", work: "妖怪ウォッチ" }, { name: "九尾の狐（どろろ）", work: "どろろ" }, { name: "九尾の狐", work: "あんさんぶるスターズ！！" }],
   // ワッカ: キングダムハーツ側とFFX側から選べる (2026-12-19, nda-ffx-c-v1)。
   "ワッカ": [{ name: "ワッカ", work: "キングダムハーツ" }, { name: "ワッカ（FFX）", work: "ファイナルファンタジーX" }],
   "わっか": [{ name: "ワッカ", work: "キングダムハーツ" }, { name: "ワッカ（FFX）", work: "ファイナルファンタジーX" }],

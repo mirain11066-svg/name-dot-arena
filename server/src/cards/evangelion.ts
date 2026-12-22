@@ -14,8 +14,8 @@ import type { GeneratedCard } from "../card-core";
 // or below 300. 白上フブキ's bare alias フブキ is NOT registered:
 // it already belongs to the One Punch Man フブキ.
 export const SHINJI_NAMES = ["碇シンジ", "シンジ", "Shinji Ikari", "Ikari Shinji"];
-export function shinjiCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "エヴァに乗る少年", classId: "hero", elementId: "brave", subElementId: null, hp: 140, atk: 26, spd: 24, form: "humanoid", species: "shinji", skin: "#f2c79b", hair: "#4a3428", primary: "#ffffff", secondary: "#2a2f3a", accent: "#d98a3a", s1: ["パレットライフル", 210, "brave"], s2: ["プログレッシブナイフ", 190, "brave"] });
+export function shinjiCard(_name: string): GeneratedCard {
+  return extraFixedCard("碇シンジ", { epithet: "シンクロ率∞のパイロット", classId: "hero", elementId: "brave", subElementId: null, hp: 920, atk: 38, spd: 36, form: "humanoid", species: "shinji", skin: "#f2c79b", hair: "#4a3428", primary: "#ffffff", secondary: "#2a2f3a", accent: "#d98a3a", s1: ["パレットライフル", 240, "brave"], d1: "初号機のパレットライフルで敵1体を遠距離から撃つ。30%の確率で相手のすばやさを1段階下げる。", s2: ["プログレッシブナイフ", 230, "brave"], d2: "初号機のナイフで敵1体を近距離から切り裂く。30%の確率で相手をすくみ状態にする。", ab: ["シンクロ率∞", "自身のブレイブの与ダメが20%アップする。"] });
 }
 export const REI_NAMES = ["綾波レイ", "レイ", "Rei Ayanami", "Ayanami Rei"];
 export function reiCard(name: string): GeneratedCard {

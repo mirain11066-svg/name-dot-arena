@@ -6671,6 +6671,9 @@ function remapHpForBalance(card) {
     return { ...card, hp: scalePinnedHp(520, card.rarity) };
   }
   const species = card.appearance.species ?? "";
+  if (species === "baxcalibur") return { ...card, hp: 900 }; // セグレイブSR指定 (2026-12-22)
+  if (species === "shinji") return { ...card, hp: 920 }; // 碇シンジSP指定 (2026-12-22)
+  if (species === "kuramanar") return { ...card, hp: 1050 }; // 九喇嘛UR (2026-12-22)
   if (species === "blackkyurem")
     return { ...card, hp: 2000 };
   if (species === "groudon")

@@ -602,9 +602,17 @@ export const AYAME_NAMES = ["あやめ", "Ayame"];
 export function ayameCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "一楽の看板娘", classId: "hero", elementId: "lovely", subElementId: "normal", hp: 160, atk: 19, spd: 22, form: "humanoid", species: "ayame", skin: "#ffe0d0", hair: "#4a2c14", primary: "#ffffff", secondary: "#ffffff", accent: "#ffffff", s1: ["ラーメン配達", 190, "lovely"], s2: ["笑顔の接客", 180, "lovely"] });
 }
-export const KURAMA_NARUTO_NAMES = ["九喇嘛", "クラマ"];
-export function kuramaNarutoCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "九尾の狐", classId: "monster", elementId: "flame", subElementId: "dark", hp: 195, atk: 37, spd: 30, form: "beast", species: "kuramanar", skin: "#ffe0d0", hair: "#e8862a", primary: "#e8862a", secondary: "#ffffff", accent: "#e8862a", s1: ["尾獣玉", 290, "flame"], s2: ["咆哮", 110, "dark"] });
+export const KURAMA_NARUTO_NAMES = ["九喇嘛", "クラマ", "九尾", "Kurama"];
+export function kuramaNarutoCard(_name: string): GeneratedCard {
+  return {
+    name: "九喇嘛", epithet: "最強の尾獣", classId: "monster", elementId: "flame", subElementId: "dark", rarity: "ultra",
+    hp: 1050, atk: 44, intel: 40, def: 36, spd: 40,
+    skill1Name: "尾獣玉", skill1Power: 280, skill1Desc: "チャクラを凝縮した尾獣玉を敵1体へ遠距離から放つ。使用後は1ターン休む。30%の確率で相手をやけど状態にする。", skill1Element: "flame",
+    skill2Name: "九尾の咆哮", skill2Power: 140, skill2Desc: "九本の尾を振るい、咆哮で敵全体を遠距離から打つ。30%の確率で相手を恐怖状態にする。", skill2Element: "dark",
+    abilityName: "九尾のチャクラ", abilityDesc: "自身のファイアの与ダメが20%アップする。",
+    appearance: { species: "kuramanar", form: "beast", skin: "#e8862a", hairStyle: 0, hair: "#e8862a", primary: "#e8862a", secondary: "#ffffff", accent: "#d92b3a", headgear: "none", weapon: "none", back: "none", eye: "#d92b3a" },
+    scene: { bgTop: "#4a1408", bgBottom: "#150705", pattern: "flames", effect: "embers", effectColor: "#f47a2a" },
+  };
 }
 export const SHUKAKU_NAMES = ["守鶴", "Shukaku"];
 export function shukakuCard(name: string): GeneratedCard {

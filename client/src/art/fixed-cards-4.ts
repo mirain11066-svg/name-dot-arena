@@ -11,7 +11,7 @@ import IronmothArt from "../assets/ironmoth-art.webp";
 import IronthornsArt from "../assets/ironthorns-art.webp";
 import FrigibaxArt from "../assets/frigibax-art.webp";
 import ArctibaxArt from "../assets/arctibax-art.webp";
-import BaxcaliburArt from "../assets/baxcalibur-art.webp";
+import BaxcaliburArt from "../assets/baxcalibur-art-v2.webp";
 import GimmighoulArt from "../assets/gimmighoul-art.webp";
 import GholdengoArt from "../assets/gholdengo-art.webp";
 import WochienArt from "../assets/wochien-art.webp";

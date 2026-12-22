@@ -89,7 +89,7 @@ import raidoArt from "../assets/raido-art.webp";
 import ebisuArt from "../assets/ebisu-art.webp";
 import teuchiArt from "../assets/teuchi-art.webp";
 import ayameArt from "../assets/ayame-art.webp";
-import kuramanarArt from "../assets/kuramanar-art.webp";
+import kuramanarArt from "../assets/kuramanar-art-v2.webp";
 import shukakuArt from "../assets/shukaku-art.webp";
 import matatabiArt from "../assets/matatabi-art.webp";
 import isobuArt from "../assets/isobu-art.webp";
