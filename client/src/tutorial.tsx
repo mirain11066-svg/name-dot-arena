@@ -277,7 +277,9 @@ const summonSteps: Step[] = [
     title: "アイテムの名前を入れよう",
     text: () =>
       "アイテムの効果は名前通り。「回復ポーション」は回復、「毒薬」は毒。好きな名前を入れて。",
-    targets: () => findAll(["#summon-name"]),
+    // nda-surume-deep-v1: アイテム名段だけ決定ボタンが対象外で
+    // 押せず詰まっていた。モンスター名段と同じく対象に入れる。
+    targets: () => findAll(["#summon-name", ".platinum-ticket-confirm"]),
     extraRing: itemDropzone,
     extraLabel: "下の段がアイテム",
     manual: "入れた！",
@@ -382,7 +384,19 @@ const battleSteps: Step[] = [
     title: "出撃チーム",
     text: () =>
       "3対3だよ。モンスター3枚、アイテム3枚まで持ち込めるよ。",
-    targets: () => findAll([".deck-sortie-panel"]),
+    // nda-surume-deep-v1: デッキが空だと開始できず、読むだけの
+    // 段ではおまかせ編成も押せなくて詰まっていた。おまかせを
+    // 対象に入れ、空の間はそこを光らせる。
+    targets: () =>
+      findAll([".deck-sortie-panel", 'button[aria-label="おまかせ編成でデッキを作る"]']),
+    ringTargets: () => {
+      const start = document.querySelector(".deck-start-btn") as HTMLButtonElement | null;
+      if (start?.disabled) {
+        const auto = findAll(['button[aria-label="おまかせ編成でデッキを作る"]']);
+        if (auto.length) return auto;
+      }
+      return findAll([".deck-sortie-panel"]);
+    },
     manual: "いいね！",
     manualReady: () => {
       const start = document.querySelector(".deck-start-btn") as HTMLButtonElement | null;
@@ -396,6 +410,13 @@ const battleSteps: Step[] = [
       "よし、さっそくバトルしてみよう！",
     targets: () => findAll([".deck-start-btn:not(:disabled)"]),
     gateRead: true,
+    // nda-surume-deep-v1: 開始ボタンが押せない状態なら前の段へ
+    // 戻して、おまかせ編成からやり直せるようにする（詰み防止）。
+    backWhen: () => {
+      const b = document.querySelector(".deck-start-btn") as HTMLButtonElement | null;
+      return !!b && b.disabled && exists([".deck-select-screen"]);
+    },
+    backTo: "party",
     doneWhen: () => exists([".foe-row", ".skill-grid"]),
   },
   {
@@ -885,13 +906,10 @@ function TutorialOverlayInner({
           return;
         }
       }
-      // nda-tutorial-thorough-v1: 操作段は最後の一文まで
-      // 読んでから対象が光る。読み飛ばし防止。
-      if (s.gateRead && !readDoneRef.current) {
-        setRect((prev) => (prev === null ? prev : null));
-        setManualReady((prev) => (prev === false ? prev : false));
-        return;
-      }
+      // nda-surume-deep-v1: 説明を読んでいる間も「次に押す場所」
+      // は光らせて見せる（押せるのは読み終わってから）。
+      // するめ指摘「次に押す場所が直感で分かること」対応。
+      // 以前は読み終わるまで枠が出ず、どこを押すか分からなかった。
       if (s.advanceOnClickSelector && targetClickedRef.current) {
         setStepIdx((i) => Math.min(i + 1, steps.length - 1));
         return;
@@ -955,7 +973,8 @@ function TutorialOverlayInner({
       const s = stepRef.current;
       if (s.hidden || (s.id === "skill" && readDoneRef.current)) return true;
       if (s.gateRead && !readDoneRef.current) return false;
-      if (s.manual && !s.id.endsWith("-name")) return false;
+      // nda-surume-deep-v1: 出撃チーム段はおまかせ編成を押せる。
+      if (s.manual && !s.id.endsWith("-name") && s.id !== "party") return false;
       const extra = s.extraRing ? s.extraRing() : [];
       return [...targetsRef.current, ...extra].some((el) => el === t || el.contains(t));
     };
@@ -963,10 +982,13 @@ function TutorialOverlayInner({
       const t = e.target as HTMLElement | null;
       // nda-tutorial-tap-advance-v1: 読み終わる前は、画面の
       // どこをタップしても次の一文へ。ボタンだけ除く。
+      // nda-surume-deep-v1: 以前はボタンを押すと説明が進まず
+      // 「説明クリックで進まない」状態だった。ガイド自身の
+      // ボタン以外は、対象ボタンでもタップで次の一文へ進める。
       if (
         e.type === "pointerdown" &&
         !readDoneRef.current &&
-        !t?.closest("button")
+        !(t && guideRef.current?.contains(t))
       ) {
         setTapSignal((n) => n + 1);
       }
@@ -983,6 +1005,13 @@ function TutorialOverlayInner({
       }
       e.preventDefault();
       e.stopPropagation();
+      // nda-surume-deep-v1: 対象外を押しても無反応だと壊れて
+      // 見える。吹き出しを小さく揺らして「こっちだよ」と返す。
+      if (e.type === "pointerdown" && guideRef.current) {
+        guideRef.current.classList.remove("nda-guide-panel--nudge");
+        void guideRef.current.offsetWidth;
+        guideRef.current.classList.add("nda-guide-panel--nudge");
+      }
     };
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
@@ -1080,7 +1109,7 @@ function TutorialOverlayInner({
           <div className="nda-guide-block" style={{ left: 0, top: rect.top, width: rect.left, height: rect.bottom - rect.top }} />
           <div className="nda-guide-block" style={{ left: rect.right, top: rect.top, width: Math.max(0, vw - rect.right), height: rect.bottom - rect.top }} />
           <div
-            className="nda-guide-ring"
+            className={`nda-guide-ring${step.gateRead && !readDone ? " nda-guide-ring--reading" : ""}`}
             aria-hidden="true"
             style={{ left: rect.left, top: rect.top, width: rect.right - rect.left, height: rect.bottom - rect.top }}
           >
@@ -1141,7 +1170,12 @@ function TutorialOverlayInner({
             aria-label={step.manual}
             onClick={manualNext}
           >
-            {step.manual}
+            {/* nda-surume-deep-v1: 押せない理由をボタン自体に出す */}
+            {!manualReady && step.id.endsWith("-name")
+              ? "名前を入れると進めるよ"
+              : !manualReady && step.id === "party"
+                ? "おまかせ編成を押してね"
+                : step.manual}
           </button>
         )}
         {kind === "battle" && step.section && !readDone && (

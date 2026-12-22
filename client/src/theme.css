@@ -15266,3 +15266,24 @@ body:has(.nda-guide-panel--fixed) main{padding-bottom:168px}
   .gacha-dropzone .gacha-tier-label{left:50% !important;right:auto !important;top:3px !important;transform:translateX(-50%) !important;width:96px !important;max-width:54% !important;font-size:11px !important}
   html.nda-kb-open .gacha-dropzone .gacha-tier-label{left:50% !important;top:3px !important;transform:translateX(-50%) !important;width:96px !important;font-size:11px !important}
 }
+
+/* nda-surume-deep-v1 (2026-12-22): するめさん改善案の深掘り。
+   説明を読んでいる間も次に押す場所を見せる／対象外タップに
+   反応を返す／生成待ちに進捗感／押せないボタンの見た目差。 */
+.nda-guide-ring--reading{border-style:dashed !important;opacity:.75;animation-duration:1.8s !important}
+.nda-guide-ring--reading .nda-guide-arrow{opacity:.6}
+@keyframes nda-guide-nudge{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}55%{transform:translateX(5px)}80%{transform:translateX(-2px)}}
+.nda-guide-panel--nudge{animation:nda-guide-nudge .32s ease-in-out}
+@media (prefers-reduced-motion: reduce){.nda-guide-panel--nudge{animation:none}}
+/* 生成待ち: 進んでいる感のあるバー（残り時間は断定しない） */
+.gacha-wait{overflow:hidden}
+.gacha-wait::after{content:"";display:block;height:8px;margin-top:8px;border-radius:99px;background:linear-gradient(90deg,#f4b92f,#ffe9a8,#f4b92f);background-size:200% 100%;animation:nda-wait-bar 1.2s linear infinite}
+@keyframes nda-wait-bar{0%{background-position:200% 0}100%{background-position:-200% 0}}
+@media (prefers-reduced-motion: reduce){.gacha-wait::after{animation:none}}
+/* キャンセルは生成中表示から離して誤タップを防ぐ */
+.gacha-wait button{margin-top:10px}
+/* 押せないボタンは沈んで見える／押せる開始ボタンは光る */
+.deck-select-screen .deck-start-btn:not(.kourin-start):disabled{opacity:.55 !important;cursor:not-allowed}
+.battle-skill-btn:disabled{opacity:.45 !important;filter:grayscale(.6);cursor:not-allowed}
+.battle-skill-btn:not(:disabled){cursor:pointer}
+button:focus-visible{outline:3px solid #ffd76a;outline-offset:2px}
