@@ -15134,3 +15134,21 @@ body:has(.nda-guide-panel--fixed) main{padding-bottom:168px}
 .deck-select-screen .deck-start-btn{position:static!important;margin-bottom:calc(18px + var(--shell-bottom,0px))}
 .deck-select-screen .omakase-btn{position:relative;z-index:2;margin-bottom:4px}
 .deck-select-screen{padding-bottom:calc(96px + var(--shell-bottom,0px))!important}
+
+/* nda-kb-freeze-v1 (2026-12-22): スマホのキーボード表示中は
+   --app-h をキーボード前の高さに固定（main.tsx）し、ガチャ
+   画面全体を均一に縮めてキーボードの上に全部収める。機体と
+   チケットの相対位置・比率は変わらない。閉じれば元へ戻る。
+   PC（768px以上）は対象外。 */
+@media (max-width:767px){
+  .app-root--summon{transition:transform .25s ease;transform-origin:top center}
+  html.nda-kb-open .app-root--summon{transform:translateY(calc(-1 * var(--nda-kb-y,0px))) scale(var(--nda-kb-scale,1))}
+  /* キーボード中は下部ナビがキーボード裏に残ってチケットに
+     被らないよう隠す（閉じれば戻る） */
+  html.nda-kb-open .rivals-nav{visibility:hidden}
+  /* チュートリアル吹き出しはキーボードのすぐ上へ */
+  html.nda-kb-open .nda-guide-panel--fixed{bottom:calc(env(safe-area-inset-bottom,0px) + 8px + var(--nda-kb-shift,0px)) !important}
+}
+@media (prefers-reduced-motion: reduce){
+  .app-root--summon{transition:none}
+}

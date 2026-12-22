@@ -29,6 +29,16 @@ installI18nDom(); // nda-i18n-major-v2: 主要画面の直書きUI文言を辞�
   const rootStyle = document.documentElement.style;
   const inAppUa = /Twitter|FBAN|FBAV|Instagram|Line\/|MicroMessenger|Snapchat|Pinterest/i.test(navigator.userAgent);
   let raf = 0;
+  // nda-kb-freeze-v1 (2026-12-22): スマホでチケットに文字入力
+  // するとキーボードで visualViewport が縮み、--app-h 基準の
+  // ガチャ機体・チケット配置が全部圧縮されて位置が変になる。
+  // 入力中はキーボード前の高さで --app-h を固定し（相対位置・
+  // 大きさの比率不変）、代わりに画面全体を --nda-kb-scale で
+  // 均一に縮めてキーボードの上に全部収める。閉じたら戻る。
+  let fullH = 0;
+  let fullW = 0;
+  let kbScale = 1;
+  let kbY = 0;
   const syncViewport = () => {
     raf = 0;
     const vv = window.visualViewport;
@@ -37,7 +47,27 @@ installI18nDom(); // nda-i18n-major-v2: 主要画面の直書きUI文言を辞�
     const h = vv ? vv.height : window.innerHeight;
     const w = vv ? vv.width : window.innerWidth;
     if (!(h > 0) || !(w > 0)) return;
-    rootStyle.setProperty("--app-h", `${h}px`);
+    const typingEl = /INPUT|TEXTAREA/.test(document.activeElement?.tagName ?? "")
+      ? (document.activeElement as HTMLElement)
+      : null;
+    if (!typingEl || Math.abs(w - fullW) > 2) { fullH = h; fullW = w; }
+    const kbH = typingEl && fullH - h > 80 ? fullH - h : 0;
+    if (kbH > 0 && typingEl) {
+      // 縮小は0.75まで（チケット文字を読みやすく保つ）。足りない
+      // 分だけ持ち上げ、入力欄の下端を可視領域の下端-12pxへ。
+      const s = Math.max(0.75, Math.min(1, h / fullH));
+      const unscaledBottom = (typingEl.getBoundingClientRect().bottom + kbY) / kbScale;
+      kbY = Math.max(0, unscaledBottom * s - (h - 12));
+      kbScale = s;
+    } else {
+      kbScale = 1;
+      kbY = 0;
+    }
+    document.documentElement.classList.toggle("nda-kb-open", kbH > 0);
+    rootStyle.setProperty("--nda-kb-shift", `${Math.round(kbH)}px`);
+    rootStyle.setProperty("--nda-kb-scale", kbScale.toFixed(4));
+    rootStyle.setProperty("--nda-kb-y", `${Math.round(kbY)}px`);
+    rootStyle.setProperty("--app-h", `${kbH > 0 ? fullH : h}px`);
     rootStyle.setProperty("--nda-vvw", `${w}px`);
     const topGap = vv ? Math.max(0, vv.offsetTop) : 0;
     const bottomGap = vv ? Math.max(0, window.innerHeight - vv.offsetTop - vv.height) : 0;
@@ -60,6 +90,10 @@ installI18nDom(); // nda-i18n-major-v2: 主要画面の直書きUI文言を辞�
   window.addEventListener("resize", queueSync);
   window.addEventListener("orientationchange", queueSync);
   window.addEventListener("pageshow", queueSync);
+  // nda-kb-freeze-v1: フォーカス出入りでも固定/解除を即反映。
+  // blur直後はキーボードがまだ閉じ切っていないので少し遅らせる。
+  document.addEventListener("focusin", queueSync);
+  document.addEventListener("focusout", () => { queueSync(); window.setTimeout(queueSync, 350); });
 }
 
 // Stale-cache self-heal (2026-12-17, revised same day): GitHub
