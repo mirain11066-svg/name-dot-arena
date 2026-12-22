@@ -593,7 +593,7 @@ export var SCP_DEFS = [
   { name: "壊れた神の教会", aliases: ["壊れた神の教会", "Church of the Broken God", "メカネ", "Mekhane"], epithet: "メカネの信徒", classId: "priest", elementId: "metal", subElementId: "horror", hp: 175, atk: 32, spd: 26, form: "humanoid", species: "scpchurch", s1: ["メカネの破片", 250, "metal"], d1: "メカネの破片で敵1体を斬る。", s2: ["壊れた神の祈り", 150, "light"], d2: "壊れた神の祈りで味方1人のHPを回復する。", ab: ["メカネの再構築", "ターン終了時に、最大HPの10%を回復する。"] },
   { name: "蛇の手", aliases: ["蛇の手", "Serpent's Hand", "サーペンツ・ハンド"], epithet: "図書館の解放者", classId: "mage", elementId: "wind", subElementId: "faker", hp: 170, atk: 32, spd: 30, form: "humanoid", species: "scpserpent", s1: ["蛇の手の解放", 250, "wind"], d1: "蛇の手の解放で敵1体を遠距離から解き放つ。中確率で幻状態にする。", s2: ["放浪者の図書館の加護", 150, "light"], d2: "放浪者の図書館の加護で味方1人のHPを回復する。", ab: ["蛇の守り", "HPが半分以下になると、ぼうぎょが上がって受けるダメージが25%減る。"] }
 ];
-export var SCP_SPLR_NAMES = new Set(["SCP-682", "SCP-343", "SCP-4999", "SCP-001", "SCP-2317", "SCP-076"]);
+export var SCP_LR_NAMES = new Set(["SCP-682", "SCP-343", "SCP-4999", "SCP-001", "SCP-2317", "SCP-076"]);
 export function generateSCPBatchCard(name) {
   const def = SCP_DEFS.find((d) => d.name === name);
   if (!def)
@@ -622,7 +622,7 @@ export function generateSCPBatchCard(name) {
     d2: def.d2,
     ab: def.ab
   });
-  return SCP_SPLR_NAMES.has(name) ? { ...card, rarity: "splr" } : card;
+  return SCP_LR_NAMES.has(name) ? { ...card, rarity: "lr" } : card;
 }
 for (const def of SCP_DEFS) {
   for (const alias of def.aliases)
@@ -737,7 +737,7 @@ export var SCP4_DEFS = [
   { name: "O5-11（嘘つき）", aliases: ["O5-11（嘘つき）", "O5-11 嘘つき", "The Liar", "嘘つき", "Samantha Katrine Biel", "サマンサ・ビール", "サマンサ・カトリーヌ・ビール"], epithet: "ヴェールの守り手", classId: "trainer", elementId: "faker", subElementId: "psycho", hp: 175, atk: 32, spd: 33, form: "humanoid", species: "scp4o511", s1: ["偽情報の嵐", 250, "faker"], d1: "偽情報の嵐で敵1体を遠距離から惑わす。命中すると中確率で敵を混乱状態にする。", s2: ["仮面の裏側", 100, "faker"], d2: "仮面の裏側で敵全体を遠距離から欺く。命中すると敵のすばやさ段階が1下がる。", ab: ["変身の仮面", "攻撃を受けたとき、受けたダメージの25%分だけ自分のHPを回復する。"] },
   { name: "O5-13（死の器）", aliases: ["O5-13（死の器）", "O5-13 死の器", "The Other Overseer", "もう一人の監督者", "Felix Alexander Carter", "フェリックス・カーター", "Death"], epithet: "死との契約者", classId: "trainer", elementId: "dark", subElementId: "horror", hp: 180, atk: 34, spd: 27, form: "humanoid", species: "scp4o513", s1: ["死の契約", 250, "dark"], d1: "死の契約で敵1体を近距離から縛る。命中すると中確率で敵をやけど状態にする。", s2: ["契約の砂時計", 105, "dark"], d2: "契約の砂時計で敵全体を遠距離から刻む。命中すると敵のこうげき段階が1下がる。", ab: ["死との契約", "自分が倒れたとき、味方全体のHPを50回復する。"] }
 ];
-export var SCP4_SPLR_NAMES = new Set(["SCP-001（緋色の王）"]);
+export var SCP4_LR_NAMES = new Set(["SCP-001（緋色の王）"]);
 export function generateScp4BatchCard(name) {
   const def = SCP4_DEFS.find((d) => d.name === name);
   if (!def)
@@ -766,7 +766,7 @@ export function generateScp4BatchCard(name) {
     d2: def.d2,
     ab: def.ab
   });
-  return SCP4_SPLR_NAMES.has(name) ? { ...card, rarity: "splr" } : card;
+  return SCP4_LR_NAMES.has(name) ? { ...card, rarity: "lr" } : card;
 }
 for (const def of SCP4_DEFS) {
   for (const alias of def.aliases)
@@ -840,7 +840,7 @@ export var HOK_DEFS = [
   { name: "ミスミ", aliases: ["ミスミ", "Misumi"], epithet: "種もみの老人", classId: "trainer", elementId: "earth", subElementId: "lovely", hp: 150, atk: 24, spd: 20, form: "humanoid", species: "hokmisumi", s1: ["種もみの祈り", 200, "earth"], d1: "種もみの祈りで敵1体を遠距離から打つ。", s2: ["明日への種蒔き", 150, "earth"], d2: "明日への種蒔きで味方1人のHPを回復する。", ab: ["種もみの癒し", "ターン終了時に、味方全員が最大HPの5%を回復する。"] },
   { name: "トヨ", aliases: ["トヨ", "Toyo"], epithet: "孤児たちの母", classId: "trainer", elementId: "lovely", subElementId: "flame", hp: 150, atk: 24, spd: 20, form: "humanoid", species: "hoktoyo", s1: ["老女の銃撃", 220, "flame"], d1: "老女の銃撃で敵1体を遠距離から撃つ。", s2: ["孤児たちへの愛", 150, "lovely"], d2: "孤児たちへの愛で味方1人のHPを回復する。", ab: ["母の再生", "ターン終了時に、最大HPの10%を回復する。"] }
 ];
-export var HOK_SPLR_NAMES = new Set(["ケンシロウ", "ラオウ", "カイオウ"]);
+export var HOK_LR_NAMES = new Set(["ケンシロウ", "ラオウ", "カイオウ"]);
 export function generateHokBatchCard(name) {
   const def = HOK_DEFS.find((d) => d.name === name);
   if (!def)
@@ -869,7 +869,7 @@ export function generateHokBatchCard(name) {
     d2: def.d2,
     ab: def.ab
   });
-  return HOK_SPLR_NAMES.has(name) ? { ...card, rarity: "splr" } : card;
+  return HOK_LR_NAMES.has(name) ? { ...card, rarity: "lr" } : card;
 }
 for (const def of HOK_DEFS) {
   for (const alias of def.aliases)
@@ -987,7 +987,7 @@ export var KNM_DEFS = [
   { name: "アブドーラ", aliases: ["アブドーラ", "Abdullah"], epithet: "怪獣", classId: "monster", elementId: "earth", subElementId: "brave", hp: 170, atk: 32, spd: 24, form: "beast", species: "knmabdullah", s1: ["怪獣の爪", 240, "earth"], d1: "怪獣の爪で敵1体を切り裂く。", s2: ["怪獣の雄叫び", 105, "earth"], d2: "怪獣の雄叫びで敵全体を遠距離から怯えさせる。", ab: ["怪獣の執念", "攻撃を受けるたび、執念でこうげき段階が1上がる（最大+3）。"] },
   { name: "ナチグロン", aliases: ["ナチグロン", "Nachigron"], epithet: "小さな怪獣", classId: "monster", elementId: "earth", subElementId: "brave", hp: 155, atk: 26, spd: 28, form: "beast", species: "knmnachiguron", s1: ["ナチグロンの噛みつき", 230, "earth"], d1: "ナチグロンの噛みつきで敵1体に噛みつく。", s2: ["小さな怪獣の突進", 100, "earth"], d2: "小さな怪獣の突進で敵全体を遠距離から襲う。", ab: ["小さな怪獣の身捌き", "攻撃を25%の確率で回避する。"] }
 ];
-export var KNM_SPLR_NAMES = new Set(["キン肉マン", "悪魔将軍", "ネメシス"]);
+export var KNM_LR_NAMES = new Set(["キン肉マン", "悪魔将軍", "ネメシス"]);
 export function generateKnmBatchCard(name) {
   const def = KNM_DEFS.find((d) => d.name === name);
   if (!def)
@@ -1016,7 +1016,7 @@ export function generateKnmBatchCard(name) {
     d2: def.d2,
     ab: def.ab
   });
-  return KNM_SPLR_NAMES.has(name) ? { ...card, rarity: "splr" } : card;
+  return KNM_LR_NAMES.has(name) ? { ...card, rarity: "lr" } : card;
 }
 for (const def of KNM_DEFS) {
   for (const alias of def.aliases)
@@ -1060,7 +1060,7 @@ export var MCD_DEFS = [
   { name: "サムライたまご食べ美", aliases: ["サムライたまご食べ美", "Samuraitamagotabemi", "サムライたまごたべみ", "サムライ食べ美"], epithet: "宣伝大将", classId: "swordsman", elementId: "brave", subElementId: "lovely", hp: 320, atk: 35, spd: 37, form: "humanoid", species: "mdnsamuraitabemi", s1: ["侍一閃", 200, "brave"], d1: "侍の一閃で敵1体を近距離から斬る。20%の確率で相手をすくみ状態にする。", s2: ["おいしく食べてね！", 100, "lovely"], d2: "おいしいサムライたまごで味方全体のHPを回復し、味方の状態異常を解除する。", ab: ["食べ美の宣伝大将", "登場時、味方全体のすばやさが1段階アップする。"] },
   { name: "アイ・マッケダ・ブチ・タエスケ", aliases: ["アイ・マッケダ・ブチ・タエスケ", "I Makkeda Buchi Taesuke", "タエスケ"], epithet: "食べ美の解説ハムスター", classId: "monster", elementId: "normal", subElementId: "lovely", hp: 150, atk: 27, spd: 30, form: "beast", species: "mdntaesuke", s1: ["スケッチブックの説明", 230, "normal"], d1: "スケッチブックの説明で敵1体を遠距離から諭す。中確率で混乱状態にする。", s2: ["ハムスターの丸呑み", 100, "normal"], d2: "ハムスターの丸呑みで敵全体を遠距離から襲う。", ab: ["ハムスターの身捌き", "攻撃を25%の確率で回避する。"] }
 ];
-export var MCD_SPLR_NAMES = new Set(["ロナルド・マクドナルド", "グリマス", "ハンバーグラー"]);
+export var MCD_LR_NAMES = new Set(["ロナルド・マクドナルド", "グリマス", "ハンバーグラー"]);
 export function generateMcdBatchCard(name) {
   const def = MCD_DEFS.find((d) => d.name === name);
   if (!def)
@@ -1089,7 +1089,7 @@ export function generateMcdBatchCard(name) {
     d2: def.d2,
     ab: def.ab
   });
-  return MCD_SPLR_NAMES.has(name) ? { ...card, rarity: "splr" } : card;
+  return MCD_LR_NAMES.has(name) ? { ...card, rarity: "lr" } : card;
 }
 for (const def of MCD_DEFS) {
   for (const alias of def.aliases)

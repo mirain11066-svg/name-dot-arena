@@ -8,7 +8,7 @@ import { ALIAS_CANONICAL } from "./alias-register";
 import { FF_PALETTES } from "./series-defs";
 import { PZD_DEFS } from "./series-defs-7";
 
-export var PZD_SPLR_NAMES = ["オーディン（パズドラ）", "ソニア"];
+export var PZD_LR_NAMES = ["オーディン（パズドラ）", "ソニア"];
 export function generatePzdBatchCard(name) {
   const def = PZD_DEFS.find((d) => d.name === name);
   if (!def)
@@ -37,7 +37,7 @@ export function generatePzdBatchCard(name) {
     d2: def.d2,
     ab: def.ab
   });
-  return PZD_SPLR_NAMES.includes(name) ? { ...card, rarity: "splr" } : card;
+  return PZD_LR_NAMES.includes(name) ? { ...card, rarity: "lr" } : card;
 }
 for (const def of PZD_DEFS) {
   for (const alias of def.aliases)
@@ -214,7 +214,7 @@ export var JJK_DEFS = [
   { name: "貫牛", aliases: ["貫牛", "Piercing Ox"], epithet: "突進の式神", classId: "monster", elementId: "brave", subElementId: "earth", hp: 175, atk: 33, spd: 25, form: "beast", species: "jjkpiercingox", s1: ["貫牛の突進", 250, "brave"], d1: "貫牛の突進で敵1体を突く。自分のすばやさ段階が上がっている場合、威力が1.5倍になる。", s2: ["貫牛の角", 110, "brave"], d2: "角で敵全体を攻撃する。命中した敵のこうげき段階を1下げる。", ab: ["牛の式神", "攻撃を受けるたび、こうげき段階が1上がる。自分のHPが半分以下になると、さらにぼうぎょが上がって受けるダメージが20%減る。"] },
   { name: "虎葬", aliases: ["虎葬", "Tiger Funeral"], epithet: "虎の式神", classId: "monster", elementId: "dark", subElementId: "brave", hp: 170, atk: 33, spd: 29, form: "beast", species: "jjktigerfuneral", s1: ["虎葬の爪", 240, "dark"], d1: "虎葬の爪で敵1体を切り裂く。命中すると敵に虎の傷を付け、2ターンの間、毎ターン最大HPの5%のダメージを与える。", s2: ["虎葬の咆哮", 110, "dark"], d2: "咆哮で敵全体を攻撃する。命中した敵を中確率で恐怖状態にする。", ab: ["虎の式神", "クリティカル率が30%になる。クリティカルが発生したとき、自分のこうげき段階が1上がる。"] }
 ];
-export var JJK_SPLR_NAMES = new Set(["五条悟", "両面宿儺", "八握剣異戒神将魔虚羅", "高羽史彦"]);
+export var JJK_LR_NAMES = new Set(["五条悟", "両面宿儺", "八握剣異戒神将魔虚羅", "高羽史彦"]);
 export function generateJJKBatchCard(name) {
   const def = JJK_DEFS.find((d) => d.name === name);
   if (!def)
@@ -243,7 +243,7 @@ export function generateJJKBatchCard(name) {
     d2: def.d2,
     ab: def.ab
   });
-  return JJK_SPLR_NAMES.has(name) ? { ...card, rarity: "splr" } : card;
+  return JJK_LR_NAMES.has(name) ? { ...card, rarity: "lr" } : card;
 }
 for (const def of JJK_DEFS) {
   for (const alias of def.aliases)
@@ -351,7 +351,7 @@ export var YYH_DEFS = [
   { name: "光を奪った妖怪", aliases: ["光を奪った妖怪", "光を奪った刺客"], epithet: "黄泉の光を奪った刺客", classId: "hero", elementId: "dark", subElementId: "faker", hp: 165, atk: 33, spd: 32, form: "humanoid", species: "yyhhikariyoukai", s1: ["二本の短槍", 240, "dark"], d1: "2本の短槍で敵1体を打つ。命中すると敵のすばやさ段階を1下げる。", s2: ["光を奪う一撃", 105, "dark"], d2: "黄泉の光を奪った一撃で敵全体を攻撃する。黄泉が敵にいるとき、威力が1.5倍になる。", ab: ["報酬よりも命", "戦闘開始時、敵全体のすばやさ段階を1下げる。自分のHPが半分以下のとき、ぼうぎょが上がって受けるダメージが20%減る。"] },
   { name: "明石", aliases: ["明石", "明石先生", "Akashi"], epithet: "桑原の担任の理科教師", classId: "mage", elementId: "normal", subElementId: "dark", hp: 150, atk: 27, spd: 28, form: "humanoid", species: "yyhakashi", s1: ["解答用紙の細工", 200, "normal"], d1: "桑原の解答用紙に細工をした卑劣な手口で敵1体を打つ。命中すると中確率で敵を混乱状態にする。", s2: ["卑劣な嘲笑", 100, "normal"], d2: "幽助の死を嘲笑った卑劣な嘲笑で敵全体を攻撃する。桑原和真が敵にいるとき、威力が1.5倍になる。", ab: ["卑劣な小心者", "桑原和真が敵にいるとき、自分の技の威力が1.3倍になる。自分の技が命中するたび、25%の確率で敵のこうげき段階を1下げる。"] }
 ];
-export var YYH_SPLR_NAMES = new Set(["戸愚呂弟"]);
+export var YYH_LR_NAMES = new Set(["戸愚呂弟"]);
 export function generateYyhBatchCard(name) {
   const def = YYH_DEFS.find((d) => d.name === name);
   if (!def)
@@ -380,7 +380,7 @@ export function generateYyhBatchCard(name) {
     d2: def.d2,
     ab: def.ab
   });
-  return YYH_SPLR_NAMES.has(name) ? { ...card, rarity: "splr" } : card;
+  return YYH_LR_NAMES.has(name) ? { ...card, rarity: "lr" } : card;
 }
 for (const def of YYH_DEFS) {
   for (const alias of def.aliases)
@@ -488,7 +488,7 @@ export var SS_DEFS = [
   { name: "ゼータ星アルコルのバド", aliases: ["ゼータ星アルコルのバド", "バド", "Bud", "アルコルのバド"], epithet: "双子の影の牙", classId: "hero", elementId: "dark", subElementId: "ice", hp: 180, atk: 38, spd: 33, form: "humanoid", species: "ssbud", s1: ["シャドウバイキングタイガークロウ", 270, "dark"], d1: "影から放つ虎の爪で敵1体を切り裂く。命中すると30%の確率で敵を2ターン出血状態にする。", s2: ["影の奇襲", 110, "dark"], d2: "影に潜んで敵全体を奇襲する。命中した敵のすばやさ段階を1下げる。", ab: ["影の神闘士", "シドが味方にいるとき、自分の技の威力が1.3倍になる。戦闘開始時、敵全体のすばやさ段階が1下がる。"] },
   { name: "エータ星ベネトナーシュのミーメ", aliases: ["エータ星ベネトナーシュのミーメ", "ミーメ", "Mime", "ベネトナーシュのミーメ"], epithet: "鎮魂歌の奏者", classId: "hero", elementId: "faker", subElementId: "wind", hp: 170, atk: 36, spd: 31, form: "humanoid", species: "ssmime", s1: ["ストリンガーレクイエム", 260, "faker"], d1: "竪琴の弦で敵1体を遠くから縛り上げる。命中すると中確率で敵を封印状態にする。", s2: ["レクイエムの調べ", 105, "faker"], d2: "鎮魂歌の調べで敵全体を攻撃する。命中すると30%の確率で敵をねむけ状態にする。", ab: ["鎮魂の竪琴", "自分の技が命中するたび、25%の確率で敵を混乱状態にする。封印状態の敵への自分の技の威力が1.3倍になる。"] }
 ];
-export var SS_SPLR_NAMES = new Set(["ペガサス星矢", "双子座のサガ"]);
+export var SS_LR_NAMES = new Set(["ペガサス星矢", "双子座のサガ"]);
 export function generateSsBatchCard(name) {
   const def = SS_DEFS.find((d) => d.name === name);
   if (!def)
@@ -517,7 +517,7 @@ export function generateSsBatchCard(name) {
     d2: def.d2,
     ab: def.ab
   });
-  return SS_SPLR_NAMES.has(name) ? { ...card, rarity: "splr" } : card;
+  return SS_LR_NAMES.has(name) ? { ...card, rarity: "lr" } : card;
 }
 for (const def of SS_DEFS) {
   for (const alias of def.aliases)
@@ -535,7 +535,7 @@ export var NCB_DEFS = [
   { name: "フクベエ", aliases: ["フクベエ", "フクベエ（20世紀少年）", "Fukubee"], epithet: "しんよげんの書の作者", classId: "hero", elementId: "faker", subElementId: "dark", hp: 160, atk: 33, spd: 31, form: "humanoid", species: "ncbfukubee", s1: ["しんよげんの書", 250, "faker"], d1: "予言の通りの災いを敵1体に遠くから落とす。命中すると中確率で敵を混乱状態にする。", s2: ["万博への招待", 105, "faker"], d2: "万博への招待の幻影で敵全体を惑わし攻撃する。命中すると中確率で敵を幻状態にする。", ab: ["虚栄の予言者", "混乱状態の敵への自分の技の威力が1.3倍になる。自分の技が命中するたび、25%の確率で敵を混乱状態にする。"] },
   { name: "ともだち", aliases: ["ともだち", "世界大統領", "Tomodachi", "Friend"], epithet: "世界大統領", classId: "hero", elementId: "dark", subElementId: "horror", hp: 270, atk: 45, spd: 33, form: "humanoid", species: "ncbtomodachi", s1: ["よげんの書の実現", 280, "dark"], d1: "予言の通りの破滅を敵1体に遠くから落とす。命中した敵のこうげき段階を1下げる。", s2: ["巨大ロボットの進撃", 130, "dark"], d2: "巨大ロボットで敵全体を踏み潰す。命中すると中確率で敵を恐怖状態にする。第3の技「ウイルス散布」も持つ。", ab: ["世界大統領", "ぼうぎょが上がって受けるダメージが15%減る。倒されたとき、1度だけHP1で復活する。"] }
 ];
-export var NCB_SPLR_NAMES = new Set(["ともだち"]);
+export var NCB_LR_NAMES = new Set(["ともだち"]);
 export function generateNcbBatchCard(name) {
   const def = NCB_DEFS.find((d) => d.name === name);
   if (!def)
@@ -564,7 +564,7 @@ export function generateNcbBatchCard(name) {
     d2: def.d2,
     ab: def.ab
   });
-  return NCB_SPLR_NAMES.has(name) ? { ...card, rarity: "splr" } : card;
+  return NCB_LR_NAMES.has(name) ? { ...card, rarity: "lr" } : card;
 }
 for (const def of NCB_DEFS) {
   for (const alias of def.aliases)
@@ -844,7 +844,7 @@ export var ZELDA_DEFS = [
   { name: "ドン・ゲラー", aliases: ["ドン・ゲラー", "セルヴォ", "Scervo", "ゼルダのドン・ゲラー"], epithet: "砂船の海賊船長", classId: "knight", elementId: "metal", subElementId: "thunder", hp: 186, atk: 38, spd: 26, form: "golem", species: "zldongera", s1: ["電撃ドリル剣", 270, "thunder"], d1: "電気をまとったドリル剣で敵1体を斬る。命中すると中確率で敵を麻痺状態にする。", s2: ["旋回フック", 105, "thunder"], d2: "体を回転させた黄金のフックで敵全体を攻撃する。命中した敵のすばやさ段階を1下げる。", ab: ["三本勝負の落とし合い", "自分の技が3回命中するたび、次の自分の技の威力が1.5倍になる。"] },
   { name: "センサイ", aliases: ["センサイ", "Senza", "ゼルダのセンサイ"], epithet: "語り部の海賊", classId: "hero", elementId: "faker", subElementId: "brave", hp: 171, atk: 35, spd: 30, form: "humanoid", species: "zlsenza", s1: ["口八丁の奇襲", 250, "faker"], d1: "口八丁の話術で油断させ、敵1体を遠くから打つ。命中すると中確率で敵を混乱状態にする。", s2: ["海賊団の掛け声", 105, "brave"], d2: "海賊団の掛け声で敵全体を遠くから威嚇する。命中した敵のすばやさ段階を1下げる。", ab: ["ほら話の語り部", "戦闘開始時、1回だけランダムな敵1体のこうげき段階を1下げ、ランダムな味方1体のこうげき段階を1上げる。"] }
 ];
-export var ZL_SPLR_NAMES = new Set(["ヴァルー", "風のさかな"]);
+export var ZL_LR_NAMES = new Set(["ヴァルー", "風のさかな"]);
 export function generateZeldaBatchCard(name) {
   const def = ZELDA_DEFS.find((d) => d.name === name);
   if (!def)
@@ -873,7 +873,7 @@ export function generateZeldaBatchCard(name) {
     d2: def.d2,
     ab: def.ab
   });
-  return ZL_SPLR_NAMES.has(name) ? { ...card, rarity: "splr" } : card;
+  return ZL_LR_NAMES.has(name) ? { ...card, rarity: "lr" } : card;
 }
 for (const def of ZELDA_DEFS) {
   for (const alias of def.aliases)
@@ -1001,7 +1001,7 @@ export var FRIEREN_DEFS = [
   { name: "グラナト領の神父", aliases: ["グラナト領の神父", "Church Father", "グラナトの神父"], epithet: "傷を癒す神父", classId: "priest", elementId: "light", subElementId: "holy", hp: 188, atk: 35, spd: 25, form: "humanoid", species: "frguranatoshinpu", s1: ["聖水の雫", 240, "light"], d1: "聖水で敵1体を清める。命中すると中確率で敵を呪い状態にする。", s2: ["祈りの鐘", 105, "light"], d2: "祈りの鐘で敵全体を包む。命中すると中確率で敵を混乱状態にする。", ab: ["女神の包帯", "ターン開始時、HPが最も低い味方の状態異常を治し、その味方のHPを20回復する。"] },
   { name: "グラナト領の庭師", aliases: ["グラナト領の庭師", "Graf Granat's gardener", "グラナトの庭師"], epithet: "斧を手にした庭師", classId: "hero", elementId: "earth", subElementId: "brave", hp: 190, atk: 38, spd: 26, form: "humanoid", species: "frguranatoniwashi", s1: ["庭師の大斧", 260, "earth"], d1: "庭師の大斧で敵1体を斬る。命中した敵のこうげき段階を1下げる。", s2: ["刈り込みの嵐", 100, "earth"], d2: "刈り込みの嵐で敵全体を攻撃する。命中した敵のすばやさ段階を1下げる。", ab: ["庭師の斧さばき", "自分の近接技の威力が1.3倍になる。"] }
 ];
-export var FR_SPLR_NAMES = new Set(["フリーレン", "マハト"]);
+export var FR_LR_NAMES = new Set(["フリーレン", "マハト"]);
 export function generateFrierenBatchCard(name) {
   const def = FRIEREN_DEFS.find((d) => d.name === name);
   if (!def)
@@ -1030,7 +1030,7 @@ export function generateFrierenBatchCard(name) {
     d2: def.d2,
     ab: def.ab
   });
-  return FR_SPLR_NAMES.has(name) ? { ...card, rarity: "splr" } : card;
+  return FR_LR_NAMES.has(name) ? { ...card, rarity: "lr" } : card;
 }
 for (const def of FRIEREN_DEFS) {
   for (const alias of def.aliases)

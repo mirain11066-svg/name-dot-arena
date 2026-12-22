@@ -961,7 +961,7 @@ export var DQM_DEFS = [
   { name: "キメラ（ドラクエ）", aliases: ["キメラ（ドラクエ）", "ドラクエのキメラ"], epithet: "合成獣", classId: "monster", elementId: "wind", subElementId: "flame", hp: 170, atk: 33, spd: 33, form: "beast", species: "dqm11chimera", s1: ["キメラの翼の爪", 250, "wind"], d1: "翼の爪で敵1体を切り裂く。命中すると自分のすばやさ段階が1上がる。", s2: ["キメラのかえんの息吹", 110, "flame"], d2: "炎の息吹で敵全体を焼く。命中すると中確率で敵をやけど状態にする。", ab: ["まやかしの翼", "自分が攻撃を受けたとき、20%の確率で攻撃者を混乱状態にする。"] },
   { name: "メタルハンター", aliases: ["メタルハンター", "Metal Hunter", "ドラクエのメタルハンター"], epithet: "鋼の狩人", classId: "robot", elementId: "metal", subElementId: "brave", hp: 175, atk: 34, spd: 27, form: "robot", species: "dqm11metalhunter", s1: ["メタルハンターの鋼の刃", 260, "metal"], d1: "鋼の刃で敵1体を切り裂く。命中すると敵のすばやさ段階が1下がる。", s2: ["メタルハンターのハンターボルト", 110, "metal"], d2: "電撃のボルトで敵全体を打つ。命中すると中確率で敵を麻痺状態にする。", ab: ["鋼の装甲", "ぼうぎょが上がって受けるダメージが20%減る。"] }
 ];
-export var DQM_SPLR_NAMES = new Set(["プラチナキング", "邪神ニズゼルファ", "冥王ネルゲル"]);
+export var DQM_LR_NAMES = new Set(["プラチナキング", "邪神ニズゼルファ", "冥王ネルゲル"]);
 export function generateDqmBatchCard(name) {
   const def = DQM_DEFS.find((d) => d.name === name);
   if (!def)
@@ -990,7 +990,7 @@ export function generateDqmBatchCard(name) {
     d2: def.d2,
     ab: def.ab
   });
-  return DQM_SPLR_NAMES.has(name) ? { ...card, rarity: "splr" } : card;
+  return DQM_LR_NAMES.has(name) ? { ...card, rarity: "lr" } : card;
 }
 for (const def of DQM_DEFS) {
   for (const alias of def.aliases)

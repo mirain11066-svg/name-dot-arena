@@ -180,7 +180,7 @@ export var GTA_DEFS = [
   { name: "ジミー・シルバーマン", aliases: ["ジミー・シルバーマン", "Jimmy Silverman"], epithet: "ブラスティン・フールズのプロデューサー", classId: "mage", elementId: "faker", subElementId: "dark", hp: 170, atk: 32, spd: 29, form: "humanoid", species: "gtxsilverman", s1: ["レコード会社の契約", 220, "faker"], d1: "レコード会社の契約で敵1体を遠距離から惑わせる。命中すると敵のこうげき段階が1下がる。", s2: ["ロシェルのプロデュース", 110, "faker"], d2: "ロシェルのプロデュースで敵全体を遠距離から攻撃する。命中した敵のすばやさ段階が1下がる。", ab: ["プロデューサーの見切り", "戦闘開始時、自分のHPを最大HPの10%回復し、自分のすばやさ段階を1上げる。自分の技が命中したとき、25%の確率で敵をねむけ状態にする。"] },
   { name: "ガル", aliases: ["ガル", "Gal"], epithet: "ロス・デスペラードスのアステカス", classId: "ranger", elementId: "fire", subElementId: "brave", hp: 175, atk: 34, spd: 31, form: "humanoid", species: "gtxgal", s1: ["アステカスの復讐", 240, "fire"], d1: "アステカスの復讐で敵1体に近距離から斬りつける。命中すると敵のこうげき段階が1下がる。", s2: ["エル・コロナの反撃", 110, "fire"], d2: "エル・コロナの反撃で敵全体を遠距離から攻撃する。命中した敵のすばやさ段階が1下がる。", ab: ["奪還の鬨の声", "戦闘開始時、敵全体を25%の確率で混乱状態にする。自分の技が命中したとき、20%の確率で敵をやけど状態にする。"] }
 ];
-export var GTA_SPLR_NAMES = new Set(["トミー・ヴェルセッティ（GTA）", "カール・ジョンソン", "ニコ・ベリック（GTA）", "トレバー・フィリップス", "ジェイソン・デュバル", "ルシア・カミノス", "ヴィクター・ヴァンス"]);
+export var GTA_LR_NAMES = new Set(["トミー・ヴェルセッティ（GTA）", "カール・ジョンソン", "ニコ・ベリック（GTA）", "トレバー・フィリップス", "ジェイソン・デュバル", "ルシア・カミノス", "ヴィクター・ヴァンス"]);
 export function generateGtaBatchCard(name) {
   const def = GTA_DEFS.find((d) => d.name === name);
   if (!def)
@@ -209,7 +209,7 @@ export function generateGtaBatchCard(name) {
     d2: def.d2,
     ab: def.ab
   });
-  return GTA_SPLR_NAMES.has(name) ? { ...card, rarity: "splr" } : card;
+  return GTA_LR_NAMES.has(name) ? { ...card, rarity: "lr" } : card;
 }
 for (const def of GTA_DEFS) {
   for (const alias of def.aliases)
@@ -336,7 +336,7 @@ export var NRT_DEFS = [
   { name: "七尾フウ", aliases: ["七尾フウ", "Fu (Seven-Tails)"], epithet: "七尾の人柱力", classId: "mage", elementId: "wind", subElementId: "lovely", hp: 170, atk: 33, spd: 32, form: "humanoid", species: "nrtfu7", s1: ["七尾の鱗粉", 220, "wind"], d1: "七尾の鱗粉で敵1体を遠距離から惑わせ、中確率で混乱させる。", s2: ["瀧隠れの舞", 180, "wind"], d2: "瀧隠れの舞で敵1体を近距離から打つ。", ab: ["七尾の人柱力", "常に先手で攻撃する。"] },
   { name: "紫陽花", aliases: ["紫陽花", "アジサイ", "Ajisai"], epithet: "雨隠れのくノ一", classId: "mage", elementId: "water", subElementId: "faker", hp: 165, atk: 31, spd: 30, form: "humanoid", species: "nrtajisai", s1: ["雨隠れの術", 220, "water"], d1: "雨隠れの術で敵1体を遠距離から襲う。", s2: ["紫陽花の雨", 110, "water"], d2: "紫陽花の雨で敵全体を攻撃する。", ab: ["雨の忍び", "敵の攻撃を25%の確率で回避する。"] }
 ];
-export var NRT_SPLR_NAMES = new Set(["うずまきボルト", "カワキ", "大筒木モモシキ", "大筒木イッシキ", "大筒木トネリ", "ジゲン"]);
+export var NRT_LR_NAMES = new Set(["うずまきボルト", "カワキ", "大筒木モモシキ", "大筒木イッシキ", "大筒木トネリ", "ジゲン"]);
 export function generateNrtBatchCard(name) {
   const def = NRT_DEFS.find((d) => d.name === name);
   if (!def)
@@ -365,7 +365,7 @@ export function generateNrtBatchCard(name) {
     d2: def.d2,
     ab: def.ab
   });
-  return NRT_SPLR_NAMES.has(name) ? { ...card, rarity: "splr" } : card;
+  return NRT_LR_NAMES.has(name) ? { ...card, rarity: "lr" } : card;
 }
 for (const def of NRT_DEFS) {
   for (const alias of def.aliases)
@@ -727,7 +727,7 @@ export var MST_DEFS = [
   { name: "ベートーヴェン", aliases: ["ベートーヴェン", "Beethoven"], epithet: "楽聖", classId: "mage", elementId: "dark", subElementId: "lovely", hp: 170, atk: 31, spd: 29, form: "humanoid", species: "mstbeethoven", s1: ["楽聖のピアノ", 230, "dark"], d1: "楽聖のピアノで敵1体を遠距離から打つ。", s2: ["ベートーヴェンの運命", 180, "dark"], d2: "運命の力で敵1体を近距離から攻撃し、中確率で恐怖させる。", ab: ["ベートーヴェンの楽聖の加護", "攻撃が命中したとき、中確率で恐怖状態にする。"] },
   { name: "モーツァルト", aliases: ["モーツァルト", "Mozart"], epithet: "神童", classId: "mage", elementId: "light", subElementId: "lovely", hp: 170, atk: 31, spd: 31, form: "humanoid", species: "mstmozart", s1: ["神童のバイオリン", 230, "light"], d1: "神童のバイオリンで敵1体を遠距離から打つ。", s2: ["モーツァルトの神童", 180, "light"], d2: "神童の力で敵1体を近距離から打つ。", ab: ["モーツァルトの神童の加護", "味方全体のこうげきが1.15倍になる。"] }
 ];
-export var MST_SPLR_NAMES = new Set(["ルシファー（モンスト）", "ガブリエル（モンスト）", "ソロモン", "モーセ", "マナ", "パンドラ（モンスト）"]);
+export var MST_LR_NAMES = new Set(["ルシファー（モンスト）", "ガブリエル（モンスト）", "ソロモン", "モーセ", "マナ", "パンドラ（モンスト）"]);
 export function generateMstBatchCard(name) {
   const def = MST_DEFS.find((d) => d.name === name);
   if (!def)
@@ -756,7 +756,7 @@ export function generateMstBatchCard(name) {
     d2: def.d2,
     ab: def.ab
   });
-  return MST_SPLR_NAMES.has(name) ? { ...card, rarity: "splr" } : card;
+  return MST_LR_NAMES.has(name) ? { ...card, rarity: "lr" } : card;
 }
 for (const def of MST_DEFS) {
   for (const alias of def.aliases)
@@ -919,7 +919,7 @@ export var MHA_DEFS = [
   { name: "Mr.コンプレス", aliases: ["Mr.コンプレス", "Mr. Compress", "迫圧紘", "Atsuhiro Sako", "Sako Atsuhiro", "迫", "圧紘", "ミスターコンプレス", "Mr Compress"], epithet: "奇術の圧縮師", classId: "hero", elementId: "faker", subElementId: "wind", hp: 170, atk: 32, spd: 31, form: "humanoid", species: "mha3compress", s1: ["圧縮弾丸", 240, "faker"], d1: "圧縮弾丸で敵1体を遠距離から撃つ。命中すると中確率で敵を麻痺状態にする。", s2: ["ビー玉の解放", 100, "faker"], d2: "ビー玉の解放で敵全体を遠距離から襲う。命中すると敵のこうげき段階が1下がる。", ab: ["奇術の圧縮", "自分の技が命中したとき、自分のHPを10回復する。"] },
   { name: "エリ", aliases: ["エリ", "Eri", "壊理"], epithet: "巻き戻しの少女", classId: "hero", elementId: "lovely", subElementId: "light", hp: 170, atk: 28, spd: 30, form: "humanoid", species: "mha3eri", s1: ["角の閃光", 220, "lovely"], d1: "角の閃光で敵1体を遠距離から照らす。命中すると敵のすばやさ段階が1下がる。", s2: ["巻き戻しの光", 150, "lovely"], d2: "巻き戻しの光で味方1人のHPを150回復する。", ab: ["巻き戻しの奇跡", "戦闘開始時、味方全体のHPを30回復する。"] }
 ];
-export var MHA_SPLR_NAMES = new Set(["オールマイト", "ホークス"]);
+export var MHA_LR_NAMES = new Set(["オールマイト", "ホークス"]);
 export function generateMhaBatchCard(name) {
   const def = MHA_DEFS.find((d) => d.name === name);
   if (!def)
@@ -948,7 +948,7 @@ export function generateMhaBatchCard(name) {
     d2: def.d2,
     ab: def.ab
   });
-  return MHA_SPLR_NAMES.has(name) ? { ...card, rarity: "splr" } : card;
+  return MHA_LR_NAMES.has(name) ? { ...card, rarity: "lr" } : card;
 }
 for (const def of MHA_DEFS) {
   for (const alias of def.aliases)
