@@ -301,6 +301,7 @@ export function ScoreAttackView({
           style={{ background: "linear-gradient(180deg,#ffe98a,#f4b92f)", color: "#231a02", border: "2px solid #a87b14", boxShadow: "0 0 16px rgba(244,201,47,0.55)" }}>{screen === "deck" ? "デッキ選択" : screen === "pick" ? "カード選択" : screen === "ranking" ? "ランキング" : "降臨"}</span>}
       </div>
       {screen === "lobby" && <h2 className="kourin-title font-dot mt-1 shrink-0 text-center">今週のスコアアタック</h2>}
+      {screen === "lobby" && <p className="mx-auto mt-1 w-full max-w-[720px] shrink-0 text-center text-[13px] font-bold leading-snug text-[#fff3c8]" role="note">3分間でボスに与えたダメージがスコアだよ。3ラウンドごとのミッションを達成すると残り時間が1分延びるよ。アイテムは全部使えるよ。</p>}
 
       {/* Boss panel: name + card details only (2026-12-17).
           Rule chips and rank live elsewhere; the boss art is

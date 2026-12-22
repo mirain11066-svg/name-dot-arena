@@ -15363,3 +15363,15 @@ button[aria-label*="未受取"] span[aria-hidden="true"]{animation:nda-badge-pul
 a:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid #1a4fd6 !important;outline-offset:2px;box-shadow:0 0 0 5px #fff !important}
 /* 入口画面（ランク/降臨/フレンド）: 戻る/閉じるを前面に */
 button[aria-label="戻る"]{position:relative;z-index:50}
+
+/* nda-surume-deep-v5 (2026-12-22): 深掘り第5弾＋PC版チュートリアル。
+   PC判定は tutorial.tsx の isDesktopTutorial（幅768px以上＋
+   hover可＋pointer:fine）。スマホでは .nda-guide--pc が付かない。 */
+@media (min-width:768px) and (hover:hover) and (pointer:fine){
+  .nda-guide--pc .nda-guide-panel{width:min(640px,calc(100vw - 48px));bottom:96px}
+  .nda-guide--pc .nda-guide-text{font-size:19px}
+  .nda-guide--pc .nda-guide-char{width:72px;height:72px}
+  .nda-guide-welcome-card{width:min(640px,100%)}
+}
+/* チケット表示: 毎日補充が読める大きさに（第5弾） */
+.nda-ticket-label{letter-spacing:.02em}

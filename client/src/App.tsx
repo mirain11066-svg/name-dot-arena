@@ -2400,12 +2400,12 @@ function SummonView({
               type="button"
               className={`gacha-qr-switch${mode === "code" ? " gacha-qr-switch--on" : ""}`}
               aria-pressed={mode === "code"}
-              aria-label="QRリーダー"
+              aria-label="QRコードを読み取って友達のカードをもらう"
               disabled={phase !== "idle"}
               onClick={() => setMode(mode === "code" ? "name" : "code")}
             >
               <span className="gacha-qr-switch-track" aria-hidden="true"><i /></span>
-              <span className="gacha-qr-switch-label font-dot">QRリーダー</span>
+              <span className="gacha-qr-switch-label font-dot" title="友達のカードのQRコードを読み取ると、そのカードがもらえるよ（持っているカードはもらえないよ）">QRでもらう</span>
             </button>
           </div>
           {(phase === "charge" || phase === "materialize") && (
@@ -2537,7 +2537,7 @@ function SummonView({
           <>
           {summoned.alreadyOwned ? (
             <p className="mt-2 text-center text-[13px] font-bold text-[#7a5a10]">
-              その名前のカードはもう持っている
+              その名前のカードはもう持っているよ。チケットは減っていないよ。別の名前も試してみてね。
             </p>
           ) : (
             <p className="mt-2 text-center text-[14px] font-bold text-[#1e7d32]">
@@ -4999,7 +4999,7 @@ function DeckView({
         <p className="py-10 text-center text-[13px] text-[#7a5c1e]">
           {pool.length === 0
             ? pickTab === "item"
-              ? "アイテムはアイテムガチャで手に入る"
+              ? "アイテムはアイテムガチャで手に入るよ。3枚まで持ち込めて、バトル中のアイテムチャンスで使えるよ。"
               : "まだカードがない。ガチャで集めよう。"
             : "条件に合うカードがない"}
         </p>
@@ -6923,6 +6923,7 @@ function TitleScreen({ leaving, onStart, heroCards }: { leaving: boolean; onStar
       >
         {t(getLanguage(), "share")}
       </button>
+      <p className="font-dot" style={{ position: "absolute", left: 16, bottom: 56, zIndex: 6, margin: 0, padding: "8px 14px", borderRadius: 999, background: "rgba(43,26,0,.62)", border: "2px solid rgba(255,214,110,.9)", color: "#ffe9a8", fontSize: 13, fontWeight: 900 }}>カードやCPは自動で保存されるよ</p>
       <p className="title-credit font-dot">POILAB</p>
     </div>
   );
@@ -7363,7 +7364,7 @@ export function App() {
     const text = t(lang, "shareText"); // nda-i18n-major-v2
     try {
       if (navigator.share) await navigator.share({ title: "ネームドットアリーナ", text, url });
-      else await navigator.clipboard.writeText(`${text} ${url}`);
+      else { await navigator.clipboard.writeText(`${text} ${url}`); setLikeTicketMsg("ゲームのURLをコピーしたよ。友達に送ってね。"); window.setTimeout(() => setLikeTicketMsg(null), 3500); }
     } catch { /* user cancelled */ }
   };
   const tabs: { id: string; label: string; icon: string | null; active: boolean; onClick: () => void; badge?: number }[] = [
@@ -7621,7 +7622,7 @@ export function App() {
             )}
             <img src={gachaTicketArt} alt="" aria-hidden="true" draggable={false} className="h-[30px] w-[54px] shrink-0 object-contain sm:h-[36px] sm:w-[64px]" style={{ filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.5))" }} />
             <span className="font-dot flex min-w-0 flex-col leading-none">
-              <span className="nda-ticket-label whitespace-nowrap text-[9px] text-[#9adcff] sm:text-[10.5px]">ガチャチケット</span>
+              <span className="nda-ticket-label whitespace-nowrap text-[11px] font-bold text-[#9adcff] sm:text-[12px]" title="新しいカードのガチャに1枚使うよ。毎日ログインで100枚もらえるよ。持っているカードはチケットなしで引けるよ。">ガチャチケット（毎日+100）</span>
               <span className="text-[15px] font-bold text-[#ffe9a8] sm:text-[17px]" style={{ textShadow: "0 2px 0 rgba(0,0,0,0.65)" }}>
                 {profile.data?.summonEnergy ?? 100}<span className="text-[9px] text-[#b8c6e8]">枚</span>
               </span>

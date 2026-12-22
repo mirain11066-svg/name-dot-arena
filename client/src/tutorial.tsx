@@ -21,6 +21,31 @@ type TutorialState = {
 // 旧チュートリアルの記録 (nda-tutorial-v1) は使わない。
 const STORAGE_KEY = "nda-tutorial-v5"; // nda-tutorial-renew-v1: 一新版を全員に1回出す
 
+// nda-tutorial-pc-v1 (2026-12-22): パソコン版向けチュートリアル。
+// デスクトップ（横幅768px以上＋マウス等の細かいポインタ＋
+// ホバー可）の時だけクリック/キー操作の案内にする。スマホ
+// （タッチ・細幅）では従来文言のままで、PC向け案内は出さない。
+export function isDesktopTutorial(): boolean {
+  try {
+    return window.matchMedia("(min-width: 768px) and (hover: hover) and (pointer: fine)").matches;
+  } catch { return false; }
+}
+function pcifyTutorialText(text: string, stepId?: string): string {
+  if (!isDesktopTutorial()) return text;
+  let out = text
+    .replaceAll("タップしてね", "クリックしてね")
+    .replaceAll("タップで", "クリックで")
+    .replaceAll("タップ", "クリック")
+    .replace("チケットをクリックするか、上の段へドラッグしてね。", "チケットをクリックすれば上の段へ入るよ。ドラッグでも入れられるよ。")
+    .replace("チケットをクリックするか、下の段へドラッグしてね。", "チケットをクリックすれば下の段へ入るよ。ドラッグでも入れられるよ。")
+    .replace("ほしい方を選んで。", "ほしい方をクリックするか、数字キーで選んでね。Escでやめられるよ。");
+  if (stepId === "monster-name" || stepId === "item-name")
+    out += "キーボードで打って、Enterで決定できるよ。";
+  if (stepId === "monster-dial" || stepId === "item-dial")
+    out += "ダイヤルはマウスで円を描くか、クリック連打でも回せるよ。";
+  return out;
+}
+
 export function loadTutorialState(): TutorialState {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -712,7 +737,7 @@ function GuideBubble({
         {sentence.slice(0, shown)}
         {typing && <span aria-hidden="true" className="nda-guide-caret">▌</span>}
       </span>
-      <span className="font-dot nda-guide-tap-next">タップで次へ</span>
+      <span className="font-dot nda-guide-tap-next">{isDesktopTutorial() ? "クリックで次へ" : "タップで次へ"}</span>
     </div>
   );
 }
@@ -738,7 +763,7 @@ export function TutorialWelcome({
     >
       <div className="nda-guide-welcome-card">
         <GuideBubble
-          text="ぼくはチュリア！名前を入れてカードを作って、そのカードで戦うゲームだよ。上の段はモンスター、下の段はアイテムだよ。"
+          text={isDesktopTutorial() ? "ぼくはチュリア！名前を入れてカードを作って、そのカードで戦うゲームだよ。上の段はモンスター、下の段はアイテムだよ。パソコンではクリックで進めて、名前はEnterで決定、Escで戻れるよ。" : "ぼくはチュリア！名前を入れてカードを作って、そのカードで戦うゲームだよ。上の段はモンスター、下の段はアイテムだよ。"}
           tapSignal={tapSignal}
           onAllShown={setReadDone}
         />
@@ -1100,7 +1125,7 @@ function TutorialOverlayInner({
   const panelAtTop = rect ? (rect.top + rect.bottom) / 2 > vh * 0.52 : false;
 
   return (
-    <div className="nda-guide-root" role="dialog" aria-modal="true" aria-label={`${kind === "summon" ? "ガチャ" : "戦闘"}チュートリアル`}>
+    <div className={`nda-guide-root${isDesktopTutorial() ? " nda-guide--pc" : ""}`} role="dialog" aria-modal="true" aria-label={`${kind === "summon" ? "ガチャ" : "戦闘"}チュートリアル${isDesktopTutorial() ? "（パソコン版）" : ""}`}>
       {/* 対象以外を全面ブロック（穴あき） */}
       {rect ? (
         <>
@@ -1155,7 +1180,7 @@ function TutorialOverlayInner({
           fast={kind === "battle"}
           fastForward={sectionSkip}
           tapSignal={tapSignal}
-          text={step.text()}
+          text={pcifyTutorialText(step.text(), step.id)}
           onAllShown={(d) => {
             readDoneRef.current = d;
             setReadDone(d);
