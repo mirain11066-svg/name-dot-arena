@@ -691,6 +691,7 @@ function GuideBubble({
         {sentence.slice(0, shown)}
         {typing && <span aria-hidden="true" className="nda-guide-caret">▌</span>}
       </span>
+      <span className="font-dot nda-guide-tap-next">タップで次へ</span>
     </div>
   );
 }

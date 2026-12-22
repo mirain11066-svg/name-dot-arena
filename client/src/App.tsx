@@ -6304,6 +6304,7 @@ function ShopView({ cards }: { cards: Card[] }) {
 }
 
 function DebugReset() {
+  if (!new URLSearchParams(window.location.search).has("debug")) return null; // nda-firstfix-v1 一般非表示
   const [armed, setArmed] = useState(false);
   const [adminPassword, setAdminPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
