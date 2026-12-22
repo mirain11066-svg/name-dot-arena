@@ -15257,3 +15257,12 @@ body:has(.nda-guide-panel--fixed) main{padding-bottom:168px}
   html.nda-kb-open .platinum-ticket-confirm{min-width:64px !important;min-height:46px !important}
   html.nda-kb-open .gacha-dropzone .gacha-tier-label{width:96px !important;font-size:11px !important;left:8px !important;transform:translate(-100%,-50%) !important}
 }
+
+/* nda-gacha-label-restore-v10 (2026-12-22): 未來「これの前に
+   看板の位置を戻して」。左横配置(v7/v8)をやめ、看板は
+   元の機体上・投入口上の位置(v6)へ戻す。v9の通常サイズ
+   維持はそのまま。文字は枠内に収まる大きさ。 */
+@media (max-width:767px){
+  .gacha-dropzone .gacha-tier-label{left:50% !important;right:auto !important;top:3px !important;transform:translateX(-50%) !important;width:96px !important;max-width:54% !important;font-size:11px !important}
+  html.nda-kb-open .gacha-dropzone .gacha-tier-label{left:50% !important;top:3px !important;transform:translateX(-50%) !important;width:96px !important;font-size:11px !important}
+}
