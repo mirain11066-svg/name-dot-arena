@@ -15240,3 +15240,20 @@ body:has(.nda-guide-panel--fixed) main{padding-bottom:168px}
   .gacha-dropzone .gacha-tier-label{left:8px !important;transform:translate(-100%,-50%) !important}
   html.nda-kb-open .gacha-dropzone .gacha-tier-label{left:8px !important;transform:translate(-100%,-50%) !important}
 }
+
+/* nda-kb-natural-size-v9 (2026-12-22): 未來「ガチャ関連の
+   サイズはそのままでいいんじゃね。小さくて違和感」。
+   キーボード中も機体・チケット・プレートは通常サイズ。
+   縮小配分をやめ、通常サイズのまま全体を下寄せして
+   チケット入力欄・決定をキーボード上に見せる。
+   機体上部が少し切れるよりサイズ維持を優先。 */
+@media (max-width:767px){
+  html.nda-kb-open .summon-screen{justify-content:flex-end !important;padding-top:0 !important;padding-bottom:8px !important;gap:6px !important}
+  html.nda-kb-open .summon-screen--gacha-only>.summon-stage{flex:1 1 auto !important;min-height:0 !important;justify-content:flex-end !important}
+  html.nda-kb-open .summon-screen--gacha-only .gacha-stage{flex:none !important;height:clamp(380px,calc(var(--nda-full-h,100dvh) - 280px),520px) !important;min-height:380px !important;max-height:520px !important;overflow:visible !important}
+  html.nda-kb-open .summon-screen--gacha-only .platinum-ticket,
+  html.nda-kb-open .platinum-ticket{width:min(440px,92vw) !important;max-width:92vw !important;padding:18px 26px 20px !important;margin-inline:auto !important}
+  html.nda-kb-open .platinum-ticket-name{min-height:46px !important;font-size:clamp(19px,5vw,25px) !important}
+  html.nda-kb-open .platinum-ticket-confirm{min-width:64px !important;min-height:46px !important}
+  html.nda-kb-open .gacha-dropzone .gacha-tier-label{width:96px !important;font-size:11px !important;left:8px !important;transform:translate(-100%,-50%) !important}
+}

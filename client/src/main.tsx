@@ -71,6 +71,8 @@ installI18nDom(); // nda-i18n-major-v2: 主要画面の直書きUI文言を辞�
     rootStyle.setProperty("--nda-kb-y", `${Math.round(kbY)}px`);
     rootStyle.setProperty("--app-h", `${h}px`);
     rootStyle.setProperty("--nda-kb-vis", `${h}px`);
+    // nda-kb-natural-size-v9: キーボード前の通常高さ。機体・チケットを通常サイズのまま置く基準。
+    rootStyle.setProperty("--nda-full-h", `${Math.round(fullH || h)}px`);
     rootStyle.setProperty("--nda-vvw", `${w}px`);
     const topGap = vv ? Math.max(0, vv.offsetTop) : 0;
     const bottomGap = vv ? Math.max(0, window.innerHeight - vv.offsetTop - vv.height) : 0;
