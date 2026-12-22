@@ -59,6 +59,13 @@ installI18nDom(); // nda-i18n-major-v2: 主要画面の直書きUI文言を辞�
     kbScale = 1;
     kbY = 0;
     document.documentElement.classList.toggle("nda-kb-open", kbH > 0);
+    // nda-kb-pin-v3 (2026-12-22): Safariはキーボード表示時に
+    // フォーカス欄へ自動パンし visualViewport.offsetTop が
+    // 大きくなる。レイアウトは上端基準のままなので、機体が
+    // 可視領域の上へ消えチケットだけ上端に見切れた
+    // (18:57実機)。kb-open中は画面を offsetTop に固定して
+    // 可視領域そのものに重ねる。vv scrollで追従する。
+    rootStyle.setProperty("--nda-kb-top", `${kbH > 0 && vv ? Math.round(vv.offsetTop) : 0}px`);
     rootStyle.setProperty("--nda-kb-shift", `${Math.round(kbH)}px`);
     rootStyle.setProperty("--nda-kb-scale", kbScale.toFixed(4));
     rootStyle.setProperty("--nda-kb-y", `${Math.round(kbY)}px`);

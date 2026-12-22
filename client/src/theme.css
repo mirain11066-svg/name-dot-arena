@@ -15166,3 +15166,12 @@ body:has(.nda-guide-panel--fixed) main{padding-bottom:168px}
   html.nda-kb-open .platinum-ticket{flex:none !important;margin-bottom:0 !important}
   html.nda-kb-open .nda-guide-panel--fixed{display:none !important}
 }
+
+/* nda-kb-pin-v3 (2026-12-22): Safari自動パン対策。キーボード中は
+   ガチャ画面を visualViewport.offsetTop に固定し、可視領域に
+   そのまま重ねる。機体・チケットが見切れず、背景だけの
+   空白も出ない。閉じれば通常配置へ戻る。 */
+@media (max-width:767px){
+  html.nda-kb-open .app-root--summon{position:fixed !important;left:0 !important;right:0 !important;top:var(--nda-kb-top,0px) !important;height:var(--app-h,100dvh) !important;z-index:60 !important;overflow:hidden !important}
+  html.nda-kb-open .summon-screen--gacha-only .gacha-stage{height:calc(var(--app-h,100dvh) - 252px) !important;min-height:140px !important;max-height:calc(var(--app-h,100dvh) - 252px) !important}
+}
