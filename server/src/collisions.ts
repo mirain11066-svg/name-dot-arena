@@ -7,6 +7,16 @@
 // definition tables (qualified names and work-qualified
 // aliases) plus hand-verified entries for リコ / キメラ / カスミ.
 export const SUMMON_NAME_COLLISIONS: Record<string, { name: string; work: string }[]> = {
+  // nda-yw3-100-v1 妖怪ウォッチ3同名候補
+  "枕返し": [{ name: "枕返し（妖怪ウォッチ）", work: "妖怪ウォッチ" }, { name: "まくら返し", work: "日本妖怪" }],
+  "まくらがえし": [{ name: "枕返し（妖怪ウォッチ）", work: "妖怪ウォッチ" }, { name: "まくら返し", work: "日本妖怪" }],
+  "まさむね": [{ name: "まさむね（妖怪ウォッチ）", work: "妖怪ウォッチ" }, { name: "和泉正宗", work: "エロマンガ先生" }],
+  "むらまさ": [{ name: "むらまさ（妖怪ウォッチ）", work: "妖怪ウォッチ" }, { name: "千寿ムラマサ", work: "エロマンガ先生" }],
+  "やまと": [{ name: "やまと（妖怪ウォッチ）", work: "妖怪ウォッチ" }, { name: "ヤマト（NARUTO）", work: "NARUTO" }, { name: "ヤマト（ONE PIECE）", work: "ONE PIECE" }],
+  "ヤマト": [{ name: "やまと（妖怪ウォッチ）", work: "妖怪ウォッチ" }, { name: "ヤマト（NARUTO）", work: "NARUTO" }, { name: "ヤマト（ONE PIECE）", work: "ONE PIECE" }],
+  "ハンゾウ": [{ name: "ハンゾウ（妖怪ウォッチ）", work: "妖怪ウォッチ" }, { name: "郷田ハンゾウ", work: "ダンボール戦機" }],
+  "はんぞう": [{ name: "ハンゾウ（妖怪ウォッチ）", work: "妖怪ウォッチ" }, { name: "郷田ハンゾウ", work: "ダンボール戦機" }],
+
   // 九尾: NARUTO九喇嘛と妖怪ウォッチキュウビ等は別カード (2026-12-22)。
   "九尾": [{ name: "九喇嘛", work: "NARUTO" }, { name: "キュウビ", work: "妖怪ウォッチ" }, { name: "九尾の狐（どろろ）", work: "どろろ" }, { name: "九尾の狐", work: "あんさんぶるスターズ！！" }],
   "きゅうび": [{ name: "九喇嘛", work: "NARUTO" }, { name: "キュウビ", work: "妖怪ウォッチ" }, { name: "九尾の狐（どろろ）", work: "どろろ" }, { name: "九尾の狐", work: "あんさんぶるスターズ！！" }],
@@ -55,8 +65,6 @@ export const SUMMON_NAME_COLLISIONS: Record<string, { name: string; work: string
   "バーバラ": [{ name: "バーバラ（ドラゴンクエストVI）", work: "ドラゴンクエストVI" }, { name: "バーバラ（シャドーハウス）", work: "シャドーハウス" }, { name: "バーバラ（約ネバ）", work: "約束のネバーランド" }],
   "ばーばら": [{ name: "バーバラ（ドラゴンクエストVI）", work: "ドラゴンクエストVI" }, { name: "バーバラ（シャドーハウス）", work: "シャドーハウス" }, { name: "バーバラ（約ネバ）", work: "約束のネバーランド" }],
   "むく": [{ name: "ムク", work: "ポケットモンスター LEGENDS Z-A" }, { name: "ムク（ドラえもん）", work: "ドラえもん" }],
-  "ヤマト": [{ name: "ヤマト（NARUTO）", work: "NARUTO" }, { name: "ヤマト（ONE PIECE）", work: "ONE PIECE" }],
-  "やまと": [{ name: "ヤマト（NARUTO）", work: "NARUTO" }, { name: "ヤマト（ONE PIECE）", work: "ONE PIECE" }],
   // ルガルガン: 召喚時に形態から選べる (player spec 2026-12-17).
   "ルガルガン": [{ name: "ルガルガン（まひるのすがた）", work: "まひるのすがた" }, { name: "ルガルガン（まよなかのすがた）", work: "まよなかのすがた" }, { name: "ルガルガン（たそがれのすがた）", work: "たそがれのすがた" }],
   "るがるがん": [{ name: "ルガルガン（まひるのすがた）", work: "まひるのすがた" }, { name: "ルガルガン（まよなかのすがた）", work: "まよなかのすがた" }, { name: "ルガルガン（たそがれのすがた）", work: "たそがれのすがた" }],

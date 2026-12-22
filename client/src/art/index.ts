@@ -143,6 +143,7 @@ import { ART as ART_meltan } from "./meltan";
 import { ART as ART_attackontitan } from "./attackontitan";
 import { ART as ART_umamusume } from "./umamusume"; // nda-falcon-20261222
 import { ART as ART_fixed20261223 } from "./fixed20261223"; // nda-grms-20261223
+import { ART as ART_youkaiwatch3 } from "./youkaiwatch3"; // nda-yw3-100-v1
 import { ART as ART_jojo } from "./jojo";
 import { ART as ART_hunterhunter } from "./hunterhunter";
 import { ART as ART_hunterhunter_add } from "./hunterhunter-add";
@@ -404,6 +405,7 @@ export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string
   ...ART_attackontitan,
   ...ART_umamusume, // nda-falcon-20261222
   ...ART_fixed20261223, // nda-grms-20261223
+  ...ART_youkaiwatch3, // nda-yw3-100-v1
   ...ART_jojo,
   ...ART_hunterhunter,
   ...ART_hunterhunter_add,

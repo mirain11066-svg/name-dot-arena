@@ -956,6 +956,7 @@ import "./cards/series-defs-8"; // 作品別DEFSテーブル（続き）
 import "./cards/series-defs-9"; // 作品別DEFSテーブル（続き）
 import { generateSeriesBatchCard } from "./cards/series-dispatch";
 import { recentFixedCard } from "./cards/recent-dispatch";
+import { YW3_HP } from "./cards/youkaiwatch3-20261223"; // nda-yw3-100-v1
 import { KAMEN_RIDER_DEFS } from "./cards/kamen-rider";
 import { SENTAI_DEFS } from "./cards/sentai";
 import { PRECURE_DEFS } from "./cards/precure";
@@ -6656,6 +6657,7 @@ var FINAL_HP_PIN = {
   ffgilgamesh: 500
 };
 function remapHpForBalanceInner(card) {
+  if (card.appearance?.species && YW3_HP[card.appearance.species]) return { ...card, hp: YW3_HP[card.appearance.species] }; // nda-yw3-100-v1 指定HP
   if (!card.appearance.species) return { ...card, hp: remapOriginalRawHp(card.hp, card.rarity) }; // nda-original-hp-band-v1
   if (KAMEN_RIDER_SPECIES.has(card.appearance.species ?? "")) return card;
   if (SENTAI_SPECIES.has(card.appearance.species ?? "")) return card;

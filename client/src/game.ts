@@ -9,7 +9,8 @@ import { DQM3_EFFECTS } from "./dqm3-effects"; // nda-dqm3-120-v1
 import { DQMSL_EFFECTS } from "./dqmsl-effects"; // nda-dqmsl-910-v1
 import { IRURUKA_EFFECTS } from "./iruruka-effects"; // nda-iruruka-476-v1
 import { FF20261219_EFFECTS } from "./ff20261219-effects"; // nda-ff20261219-v1
-const TABLE_EFFECTS = { ...KAMEN_RIDER_EFFECTS, ...SENTAI_EFFECTS, ...PRECURE_EFFECTS, ...BSD_EFFECTS, ...YAIBA_EFFECTS, ...FFX_EFFECTS, ...FF20261219_EFFECTS, ...DQM4_EFFECTS, ...DQM3_EFFECTS, ...IRURUKA_EFFECTS, ...DQMSL_EFFECTS }; // nda-dqm3-120-v1
+import { YW3_EFFECTS } from "./yw3-effects"; // nda-yw3-100-v1
+const TABLE_EFFECTS = { ...KAMEN_RIDER_EFFECTS, ...SENTAI_EFFECTS, ...PRECURE_EFFECTS, ...BSD_EFFECTS, ...YAIBA_EFFECTS, ...FFX_EFFECTS, ...FF20261219_EFFECTS, ...DQM4_EFFECTS, ...DQM3_EFFECTS, ...IRURUKA_EFFECTS, ...DQMSL_EFFECTS, ...YW3_EFFECTS }; // nda-yw3-100-v1
 
 // 表記統一 (2026-12-14): stored cards may still carry the
 // old wording; normalize at display / detection time.
@@ -38,10 +39,12 @@ export function abilityDescOrFallback(desc: string | null | undefined): string {
 // the base value times the ぼうぎょ stage multiplier
 // (-3..+3). Former 被ダメアップ/ダウン effects are all
 // expressed as ぼうぎょ rising/falling (see normalizeDescText).
+const YW3_DEF: Record<string, number> = {"アチャー": 22, "枕返し": 34, "ぶようじん坊": 20, "がらあきん坊": 24, "さきがけの助": 26, "ダラケ刀": 27, "ザンバラ刀": 31, "ダララだんびら": 34, "かたづ家来": 29, "アライ魔将": 38, "獅子まる": 24, "万尾獅子": 33, "おこ武者": 21, "くしゃ武者": 36, "なまなまはげ": 24, "ちからモチ": 38, "やきモチ": 36, "一瞬ボーイ": 22, "寝ブタ": 34, "ねぶた": 26, "ひつま武士": 26, "ひまつ武士": 32, "ダメジャー": 21, "ダメジャナイン": 27, "カブトさん": 38, "ゲンマ将軍": 40, "黄泉ゲンスイ": 42, "おにぎり侍": 24, "焼きおに斬り": 31, "あかなめ": 22, "総ナメ": 33, "ガチン小僧": 23, "天下無僧": 28, "ニクヤ鬼": 34, "シラ切りスズメ": 21, "ベンケイ": 36, "からくりベンケイ": 38, "グラグライオン": 30, "とどろき獅子": 34, "しょうブシ": 25, "まさむね": 27, "むらまさ": 31, "くさなぎ": 30, "フユニャン": 24, "妖怪ガッツK": 26, "妖怪ガッツF": 27, "いばる〜ん": 28, "やまと": 25, "カブキ猿": 22, "クワノ武士": 32, "クワガ大将": 34, "オオクワノ神": 36, "マスクドニャーン": 33, "モモタロニャン": 40, "ニャン騎士": 45, "ブリー隊長": 28, "ブリー元帥": 35, "鬼食い": 38, "いのちとり": 36, "ヒカリオロチ": 24, "鬼蜘蛛": 38, "ハンゾウ": 27, "コタロウ": 29, "椿姫": 24, "さかさっ傘": 22, "化け草履": 26, "パッカー": 32, "口すべらし": 21, "ズルズルづる": 25, "かぜカモ": 28, "つづかな僧": 20, "やめたい師": 24, "もうせん和尚": 27, "わすれん帽": 20, "メゾン・ドワスレ": 30, "ばか頭巾": 20, "そらミミズク": 23, "じごくミミズク": 42, "ナンデナン": 26, "そーナンだー": 36, "のっぺら坊": 31, "ハナホ人": 21, "ひじょうぐち": 26, "まるナゲット": 29, "ピントコーン": 34, "カラヤブリ": 38, "わらえ姉": 24, "青くちびる": 23, "ババァーン": 30, "ドクロ婆": 22, "モテモ天": 25, "モテマクール": 29, "モテヌス": 35, "一旦ゴメン": 27, "あやまり倒し": 36, "こえんら": 20, "えんらえんら": 28, "でんぱく小僧": 26, "でんじん": 39, "おでんじん": 41}; // nda-yw3-100-v1
 export function defenseOf(c: {
   name: string; hp: number; atk: number; spd: number;
   classId?: string; elementId?: string; subElementId?: string | null;
 }): number {
+  const yw3Def = YW3_DEF[c.name]; if (yw3Def) return yw3Def; // nda-yw3-100-v1 指定ぼうぎょ
   const classBonus: Record<string, number> = {
     knight: 8, golem: 8, fighter: 5, dragoon: 5, robot: 5,
     swordsman: 3, monster: 3, hero: 2, priest: 1, trainer: 0,
@@ -10111,6 +10114,7 @@ export function skillMarkText(skillName: string): string {
 // スキルリンク. 伝説の弓射 is 源義経（究極体）'s third skill
 // and only ever exists as the five-arrow volley.
 export function skillHitCount(skillName: string, species?: string | null): number {
+  const yw3Hits = {"yw3003|ツンツンようじ": 3, "yw3006|つばめがえし": 2, "yw3014|閃光ぎり": 2, "yw3016|閃光ぎり": 3, "yw3021|ねぶたでらっせ～ら～": 3, "yw3039|からくりマシンガン": 3, "yw3043|ワンツーパンチ": 2, "yw3053|ワンツーパンチ": 2, "yw3065|閃光ぎり": 3, "yw3066|風魔流五月雨殺法": 3, "yw3069|アイム ゾーリー": 3, "yw3085|ほじほじほ～じほじ": 3}[`${species}|${skillName}`]; if (yw3Hits) return yw3Hits; // nda-yw3-100-v1
   // FFX未公開分C (2026-12-19): 回数表示。
   if (species === "ffxlulu" && skillName === "テンプテーション") return 3;
   if (species === "ffxmagus" && skillName === "リトルナーレ") return 15;
@@ -10217,6 +10221,33 @@ export function skillPowerLabel(skillName: string, power: number, species?: stri
 // show in small type above the name (2026-12-09: クザン's
 // 氷河時代 reads アイス・エイジ).
 export const SKILL_RUBY: Record<string, string> = {
+  "こいしの術": "じゅつ", // nda-yw3-100-v1
+  "雪かき": "ゆきかき", // nda-yw3-100-v1
+  "エクストリーム枕投げ": "まくらなげ", // nda-yw3-100-v1
+  "火花の術": "ひばなのじゅつ", // nda-yw3-100-v1
+  "特攻精神": "とっこうせいしん", // nda-yw3-100-v1
+  "きりこみ一番": "いちばん", // nda-yw3-100-v1
+  "つむじ風の術": "かぜのじゅつ", // nda-yw3-100-v1
+  "一太刀": "ひとたち", // nda-yw3-100-v1
+  "あられの術": "じゅつ", // nda-yw3-100-v1
+  "怪刀だんびら": "かいとうだんびら", // nda-yw3-100-v1
+  "おかたづけの陣": "じん", // nda-yw3-100-v1
+  "洗浄": "せんじょう", // nda-yw3-100-v1
+  "スプレー発射": "はっしゃ", // nda-yw3-100-v1
+  "ピカピカ除菌の術": "じょきんのじゅつ", // nda-yw3-100-v1
+  "刀はまだ早い拳！": "かたなはまだはやいけん", // nda-yw3-100-v1
+  "満を持す": "まんをじす", // nda-yw3-100-v1
+  "氷結の術": "ひょうけつのじゅつ", // nda-yw3-100-v1
+  "開眼・獅子抜刀": "かいがん・ししばっとう", // nda-yw3-100-v1
+  "閃光ぎり": "せんこうぎり", // nda-yw3-100-v1
+  "狂気": "きょうき", // nda-yw3-100-v1
+  "恐怖のなまなま祭り": "きょうふのなまなままつり", // nda-yw3-100-v1
+  "モチモチ拳": "けん", // nda-yw3-100-v1
+  "やきモチ拳": "けん", // nda-yw3-100-v1
+  "閃光": "せんこう", // nda-yw3-100-v1
+  "落石の術": "らくせきのじゅつ", // nda-yw3-100-v1
+  "田を返せ～田を返せ～": "たをかえせ", // nda-yw3-100-v1
+
   // nda-ff-20261219
   "征伐（せいばつ）": "せいばつ", "牙龍（がりゅう）": "がりゅう",
   "八刀一閃（はっとういっせん）": "はっとういっせん", "片翼の天使（かたよくのてんし）": "かたよくのてんし",
@@ -10465,6 +10496,63 @@ export const SKILL_RUBY: Record<string, string> = {
 };
 // Card-name ruby readings (player spec 2026-12-16).
 export const NAME_RUBY: Record<string, string> = {
+  "枕返し": "まくらがえし", // nda-yw3-100-v1
+  "ぶようじん坊": "ぶようじんぼう", // nda-yw3-100-v1
+  "がらあきん坊": "がらあきんぼう", // nda-yw3-100-v1
+  "さきがけの助": "さきがけのすけ", // nda-yw3-100-v1
+  "ダラケ刀": "だらけとう", // nda-yw3-100-v1
+  "ザンバラ刀": "ざんばらとう", // nda-yw3-100-v1
+  "かたづ家来": "かたづけらい", // nda-yw3-100-v1
+  "アライ魔将": "あらいましょう", // nda-yw3-100-v1
+  "獅子まる": "ししまる", // nda-yw3-100-v1
+  "万尾獅子": "まんおじし", // nda-yw3-100-v1
+  "おこ武者": "おこむしゃ", // nda-yw3-100-v1
+  "くしゃ武者": "くしゃむしゃ", // nda-yw3-100-v1
+  "一瞬ボーイ": "いっしゅんぼーい", // nda-yw3-100-v1
+  "寝ブタ": "ねぶた", // nda-yw3-100-v1
+  "ひつま武士": "ひつまぶし", // nda-yw3-100-v1
+  "ひまつ武士": "ひまつぶし", // nda-yw3-100-v1
+  "ゲンマ将軍": "げんましょうぐん", // nda-yw3-100-v1
+  "黄泉ゲンスイ": "よみげんすい", // nda-yw3-100-v1
+  "おにぎり侍": "おにぎりざむらい", // nda-yw3-100-v1
+  "焼きおに斬り": "やきおにぎり", // nda-yw3-100-v1
+  "総ナメ": "そうなめ", // nda-yw3-100-v1
+  "ガチン小僧": "がちんこぞう", // nda-yw3-100-v1
+  "天下無僧": "てんかむそう", // nda-yw3-100-v1
+  "ニクヤ鬼": "にくやき", // nda-yw3-100-v1
+  "シラ切りスズメ": "しらきりすずめ", // nda-yw3-100-v1
+  "とどろき獅子": "とどろきじし", // nda-yw3-100-v1
+  "妖怪ガッツK": "ようかいがっつK", // nda-yw3-100-v1
+  "妖怪ガッツF": "ようかいがっつF", // nda-yw3-100-v1
+  "カブキ猿": "かぶきざる", // nda-yw3-100-v1
+  "クワノ武士": "くわのぶし", // nda-yw3-100-v1
+  "クワガ大将": "くわがたいしょう", // nda-yw3-100-v1
+  "オオクワノ神": "おおくわのかみ", // nda-yw3-100-v1
+  "ニャン騎士": "にゃんきし", // nda-yw3-100-v1
+  "ブリー隊長": "ぶりーたいちょう", // nda-yw3-100-v1
+  "ブリー元帥": "ぶりーげんすい", // nda-yw3-100-v1
+  "鬼食い": "おにくい", // nda-yw3-100-v1
+  "鬼蜘蛛": "おにぐも", // nda-yw3-100-v1
+  "椿姫": "つばきひめ", // nda-yw3-100-v1
+  "さかさっ傘": "さかさっかさ", // nda-yw3-100-v1
+  "化け草履": "ばけぞうり", // nda-yw3-100-v1
+  "口すべらし": "くちすべらし", // nda-yw3-100-v1
+  "つづかな僧": "つづかなそう", // nda-yw3-100-v1
+  "やめたい師": "やめたいし", // nda-yw3-100-v1
+  "もうせん和尚": "もうせんおしょう", // nda-yw3-100-v1
+  "わすれん帽": "わすれんぼう", // nda-yw3-100-v1
+  "ばか頭巾": "ばかずきん", // nda-yw3-100-v1
+  "のっぺら坊": "のっぺらぼう", // nda-yw3-100-v1
+  "ハナホ人": "はなほじん", // nda-yw3-100-v1
+  "わらえ姉": "わらえねえ", // nda-yw3-100-v1
+  "青くちびる": "あおくちびる", // nda-yw3-100-v1
+  "ドクロ婆": "どくろばあ", // nda-yw3-100-v1
+  "モテモ天": "もてもてん", // nda-yw3-100-v1
+  "一旦ゴメン": "いったんごめん", // nda-yw3-100-v1
+  "あやまり倒し": "あやまりたおし", // nda-yw3-100-v1
+  "でんぱく小僧": "でんぱくこぞう", // nda-yw3-100-v1
+  "泥田坊": "どろたぼう", // nda-yw3-100-v1
+
   "メーガス三姉妹": "メーガスさんしまい", // nda-ffx-c-v1
   // nda-ff-20261219
   "シーモア・最終異体": "シーモア・さいしゅういたい",
