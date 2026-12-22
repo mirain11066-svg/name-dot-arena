@@ -1108,8 +1108,8 @@ function SkillBanner({
 export const RARITY_BADGE_ART: Record<string, string> = {
   normal: rarityBadgeN,
   rare: rarityBadgeR,
-  sr: rarityBadgeSr,
-    ultra: rarityBadgeSsr,
+  sr: rarityBadgeSr, super: rarityBadgeSr,
+    ultra: rarityBadgeSsr, ssr: rarityBadgeSsr,
   legend: rarityBadgeUr,
   lr: rarityBadgeLr,
 };

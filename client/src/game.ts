@@ -11020,8 +11020,8 @@ export function skillEfficacyVs(
 export const RARITY_LABEL: Record<string, string> = {
   normal: "N",
   rare: "R",
-  sr: "SR",
-  ultra: "SSR",
+  sr: "SR", super: "SR", // nda-yw3-rarity-fix-v1
+  ultra: "SSR", ssr: "SSR",
   legend: "UR",
   lr: "LR",
 };
@@ -11029,8 +11029,8 @@ export const RARITY_LABEL: Record<string, string> = {
 export const RARITY_STARS: Record<string, string> = {
   normal: "★",
   rare: "★★",
-  sr: "★★★",
-  ultra: "★★★★",
+  sr: "★★★", super: "★★★",
+  ultra: "★★★★", ssr: "★★★★",
   legend: "★★★★★",
   lr: "★★★★★★",
 };
@@ -12582,8 +12582,8 @@ export const RARITY_COLOR: Record<string, string> = {
   normal: "#8d99b8",
   rare: "#3fa7f5",
   // SR gold / SSR purple (player request 2026-12-19).
-  sr: "#f5b921",
-  ultra: "#9a5cf0",
+  sr: "#f5b921", super: "#f5b921",
+  ultra: "#9a5cf0", ssr: "#9a5cf0",
   // UR (legend) wears crimson red （紅色）.
   legend: "#e60033",
   // LR (スペシャルレジェンドレア) is shown in a purple /
