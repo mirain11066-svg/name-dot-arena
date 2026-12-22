@@ -206,11 +206,11 @@ export function ScoreAttackView({
         notes.push("降臨は3枚までだから、4枚目以降は外したよ");
         break;
       }
-      if (c.rarity === "splr" && lrUsed) {
+      if (c.rarity === "lr" && lrUsed) {
         notes.push(`LRは1枚までだから「${c.name}」は外したよ`);
         continue;
       }
-      if (c.rarity === "splr") lrUsed = true;
+      if (c.rarity === "lr") lrUsed = true;
       chosen.push(c);
     }
     if (chosen.length === 0) {
@@ -237,8 +237,8 @@ export function ScoreAttackView({
       if (prev.length >= 3) return prev;
       // LR (splr) は1枚まで.
       if (
-        card.rarity === "splr" &&
-        prev.some((id) => cards.find((c) => c.id === id)?.rarity === "splr")
+        card.rarity === "lr" &&
+        prev.some((id) => cards.find((c) => c.id === id)?.rarity === "lr")
       )
         return prev;
       return [...prev, card.id];
@@ -613,7 +613,7 @@ export function ScoreAttackView({
                 const members = deck.cardIds.map((id) => byId.get(id)).filter((c): c is Card => c != null && c.classId !== "item");
                 const items = deck.itemIds.map((id) => byId.get(id)).filter((c): c is Card => c != null && c.classId === "item");
                 const chosen = pickedDeckId === deck.id;
-                const lrCount = members.filter((c) => c.rarity === "splr").length;
+                const lrCount = members.filter((c) => c.rarity === "lr").length;
                 const totalHp = members.reduce((a, c) => a + c.hp, 0);
                 return (
                   <button key={deck.id} type="button" disabled={members.length === 0} onClick={() => applyDeck(deck)} aria-pressed={chosen}

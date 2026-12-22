@@ -1109,11 +1109,9 @@ export const RARITY_BADGE_ART: Record<string, string> = {
   normal: rarityBadgeN,
   rare: rarityBadgeR,
   sr: rarityBadgeSr,
-  super: rarityBadgeSsr,
-  ultra: rarityBadgeSsr,
+    ultra: rarityBadgeSsr,
   legend: rarityBadgeUr,
-  sp: rarityBadgeUr,
-  splr: rarityBadgeLr,
+  lr: rarityBadgeLr,
 };
 
 export function RarityBadgeImg({
@@ -1158,9 +1156,9 @@ export function RarityBadge({ rarity, small = false }: { rarity: string; small?:
 // lives in CardView/CardTile themselves.
 export function kiraClass(rarity: string, animated: boolean): string {
   const tier =
-    rarity === "splr" ? "lr"
-    : rarity === "legend" || rarity === "sp" ? "ur"
-    : rarity === "super" || rarity === "ultra" ? "ssr"
+    rarity === "lr" ? "lr"
+    : rarity === "legend" ? "ur"
+    : rarity === "ultra" ? "ssr"
     : rarity === "sr" ? "sr"
     : rarity === "rare" ? "r"
     : "n";
@@ -1253,7 +1251,7 @@ function CardTileInner({
   const premium = usePremiumOn(fighter); // nda-premium-toggle-v1
   const rc = premium ? "#f4c92f" : (RARITY_COLOR[fighter.rarity] ?? "#8d99b8");
   const ec = ELEMENT_COLORS[fighter.elementId] ?? "#8d99b8";
-  const grand = premium || fighter.rarity === "splr" || fighter.rarity === "sp" || fighter.rarity === "legend";
+  const grand = premium || fighter.rarity === "lr" || fighter.rarity === "legend";
   // Sized so the full name always fits the narrowest
   // (4-across) tile instead of truncating (2026-12-12).
   const nameLen = [...fighter.name].length;
@@ -1485,7 +1483,7 @@ function CardViewInner({
   // buttons that swap the shown fighter to its mega form
   // (name, HP, stats, skills and art), like the fusion
   // preview; tapping the active form's button releases it.
-  const [megaPreview, setMegaPreview] = useState<"x" | "y" | "b" | "v" | "a" | "s" | "p" | "rx" | "ry" | "c" | "vb" | "ak" | "g" | "st" | "gy" | "ae" | "mx" | "my" | "pn" | "mg" | "fr" | "am" | "sx" | "sz" | "hr" | "sk" | "hg" | "tt" | "sp" | "bz" | "sw" | "gn" | "sb" | "mw" | "ag" | "md" | "mn" | "sh" | "cm" | "al" | "bn" | "ch" | "ab" | "abz" | "sm" | "mt" | "la" | "lo" | "rq" | "sr" | "lp" | "dn" | "ht" | "gc" | "gcz" | "lc" | "lcz" | "yn" | "gl" | "yk" | "eb" | "dk" | "ex" | "sc" | "zk" | "el" | "cn" | "gg" | "br" | "dp" | "gr" | "py" | "dg" | "dc" | "kb" | "gs" | "dr" | "ma" | "zr" | "fl" | "sv" | "gm" | "tg" | "bx" | "ga" | "hw" | "bc" | "nk" | "ft" | "ml" | "zp" | "zm" | "yu" | "kh" | "yd" | "omega" | "alpha" | "ogm" | "ogi" | "ogk" | "ogs" | "usv" | "use" | "kre" | "gons" | "mimb" | "chaos" | "yuna2" | "yunaf" | null>(null); // nda-all-20261219c
+  const [megaPreview, setMegaPreview] = useState<"x" | "y" | "b" | "v" | "a" | "s" | "p" | "rx" | "ry" | "c" | "vb" | "ak" | "g" | "st" | "gy" | "ae" | "mx" | "my" | "pn" | "mg" | "fr" | "am" | "sx" | "sz" | "hr" | "sk" | "hg" | "tt" | "sceptile" | "bz" | "sw" | "gn" | "sb" | "mw" | "ag" | "md" | "mn" | "sh" | "cm" | "al" | "bn" | "ch" | "ab" | "abz" | "sm" | "mt" | "la" | "lo" | "rq" | "sr" | "lp" | "dn" | "ht" | "gc" | "gcz" | "lc" | "lcz" | "yn" | "gl" | "yk" | "eb" | "dk" | "ex" | "sc" | "zk" | "el" | "cn" | "gg" | "br" | "dp" | "gr" | "py" | "dg" | "dc" | "kb" | "gs" | "dr" | "ma" | "zr" | "fl" | "sv" | "gm" | "tg" | "bx" | "ga" | "hw" | "bc" | "nk" | "ft" | "ml" | "zp" | "zm" | "yu" | "kh" | "yd" | "omega" | "alpha" | "ogm" | "ogi" | "ogk" | "ogs" | "usv" | "use" | "kre" | "gons" | "mimb" | "chaos" | "yuna2" | "yunaf" | null>(null); // nda-all-20261219c
   // ハンコック awakening preview (player spec
   // 2026-12-09): like the mega previews, the preview's
   // 覚醒 button swaps the shown fighter to
@@ -1793,7 +1791,7 @@ function CardViewInner({
                                                       ? megaHoundoomFighter(baseFighter)
                                                       : megaPreview === "tt" && isTyranitar
                                                         ? megaTyranitarFighter(baseFighter)
-                                                        : megaPreview === "sp" && isSceptile
+                                                        : megaPreview === "sceptile" && isSceptile
                                                           ? megaSceptileFighter(baseFighter)
                                                           : megaPreview === "bz" && isBlaziken
                                                             ? megaBlazikenFighter(baseFighter)
@@ -2085,15 +2083,13 @@ function CardViewInner({
   // whole column (player fix 2026-12-09: the first pop
   // edition's saturated rainbow read as garish, so the
   // colours are muted — a soft pastel sheen for SP, the
-  // SPLR pastel prism, gold for the high rarities, and a
+  // LR pastel prism, gold for the high rarities, and a
   // white-to-element tint for the rest). High rarities get
   // a slow shine sweep (gold-shimmer), nothing more.
   const nameGradient =
-    fighter.rarity === "sp"
-      ? "linear-gradient(180deg,#f6d98a 0%,#f2c4ce 26%,#cdbcf0 48%,#b3d2f0 70%,#bfe3cc 88%,#f6d98a 100%)"
-      : fighter.rarity === "splr"
+    fighter.rarity === "lr"
         ? "linear-gradient(180deg,#c9a6ff 0%,#9a5cf0 24%,#7cc7ff 46%,#f4f6fb 62%,#ffd7ec 82%,#c9a6ff 100%)"
-        : (fighter.rarity === "super" || fighter.rarity === "sr") || fighter.rarity === "ultra" || fighter.rarity === "legend"
+        : fighter.rarity === "sr" || fighter.rarity === "ultra" || fighter.rarity === "legend"
           ? GOLD_NAME_GRADIENT
           : `linear-gradient(180deg,#ffffff 0%,#ffffff 32%,${shade(ec, 45)} 76%,${ec} 100%)`;
   const code = bare ? "" : encodeCardCode(fighter); // nda-sp-battle-perf-v4: バトル面にQRはないので毎回生成しない
@@ -2161,14 +2157,12 @@ function CardViewInner({
   const premium = usePremiumOn(fighter); // nda-premium-toggle-v1
   const frameBg = premium
     ? "linear-gradient(115deg,#8a5a00,#f4c92f,#fff3b0,#f06292,#9a5cf0,#38bdf8,#3ecf5a,#f4c92f,#fff3b0,#8a5a00)"
-    : fighter.rarity === "splr"
+    : fighter.rarity === "lr"
       ? "linear-gradient(115deg,#9a5cf0,#7cc7ff,#f4f6fb,#ffd7ec,#b18cff,#7cc7ff,#f4f6fb,#ffd7ec)"
       : fighter.rarity === "legend"
         ? // UR wears crimson （紅色）.
           "linear-gradient(115deg,#8f0020,#e60033,#ff5c7a,#b3001b,#8f0020,#e60033,#ff8fa3)"
-        : fighter.rarity === "sp"
-          ? "linear-gradient(115deg,#f4b92f,#f06292,#9a5cf0,#38bdf8,#3ecf5a,#f4b92f,#f06292)"
-        : fighter.rarity === "ultra" || fighter.rarity === "super"
+        : fighter.rarity === "ultra"
           ? // SSR wears purple (player request 2026-12-19).
             "linear-gradient(115deg,#5b21b6,#9a5cf0,#c9a6ff,#7c3aed,#5b21b6,#9a5cf0,#c9a6ff)"
       : fighter.rarity === "sr"
@@ -3413,7 +3407,7 @@ function CardViewInner({
             the grain a real holo card catches at arm's length.
             Kept very faint — the player asked the sparkle
             effects to stay quiet. */}
-        {((fighter.rarity === "super" || fighter.rarity === "sr") || fighter.rarity === "ultra" || fighter.rarity === "legend" || fighter.rarity === "sp" || fighter.rarity === "splr") && (
+        {(fighter.rarity === "sr" || fighter.rarity === "ultra" || fighter.rarity === "legend" || fighter.rarity === "lr") && (
           <div
             className="pointer-events-none absolute inset-0"
             style={{
@@ -5082,13 +5076,13 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
         >
           <button
             type="button"
-            aria-label={megaPreview === "sp" ? "メガシンカを解除する" : "メガジュカインのプレビューを見る"}
-            aria-pressed={megaPreview === "sp"}
+            aria-label={megaPreview === "sceptile" ? "メガシンカを解除する" : "メガジュカインのプレビューを見る"}
+            aria-pressed={megaPreview === "sceptile"}
             onClick={(e) => {
               e.stopPropagation();
               setSkillDetail(null);
               setAbilityOpen(false);
-              setMegaPreview(megaPreview === "sp" ? null : "sp");
+              setMegaPreview(megaPreview === "sceptile" ? null : "sceptile");
             }}
             className="font-dot"
             style={{
@@ -5101,8 +5095,8 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
               color: "#fff",
               textShadow: "0 1px 0 #000",
               background: "linear-gradient(180deg, rgba(34,197,94,0.95), rgba(185,28,28,0.95))",
-              border: megaPreview === "sp" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
-              boxShadow: megaPreview === "sp"
+              border: megaPreview === "sceptile" ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)",
+              boxShadow: megaPreview === "sceptile"
                 ? "0 4px 14px rgba(0,0,0,0.6), 0 0 16px rgba(255,220,120,0.85)"
                 : "0 4px 14px rgba(0,0,0,0.6), 0 0 10px rgba(34,197,94,0.45)",
               cursor: "pointer",

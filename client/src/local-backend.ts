@@ -22,6 +22,7 @@ import {
   applySushiDesign,
   canonicalNameFor,
   generateFromName,
+  normalizeRarity,
   remapOriginalStoredHp,
   randomEnemyName,
   SPECIAL_ENEMY_NAMES,
@@ -127,7 +128,7 @@ interface Store {
 
 const KEY = "nda:local-store:v1";
 const CP_BY_RARITY: Record<string, number> = {
-  normal: 10, rare: 20, super: 40, ultra: 80, legend: 150, sp: 200, splr: 500, sr: 40,
+  normal: 10, rare: 20, sr: 40, ultra: 80, legend: 150, lr: 500,
 };
 
 const QUEST_DEFS = [
@@ -149,7 +150,14 @@ function newUserId(): string {
 function load(): Store {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return { ...fresh(), ...(JSON.parse(raw) as Store) };
+    if (raw) {
+      const s = { ...fresh(), ...(JSON.parse(raw) as Store) };
+      // nda-sp-abolish-v1: owned legacy SP/SPLR/super -> SSR/LR/SR.
+      for (const c of s.cards ?? []) c.rarity = normalizeRarity(c.rarity);
+      for (const col of s.myColle?.collections ?? [])
+        for (const c of col.cards ?? []) c.rarity = normalizeRarity(c.rarity);
+      return s;
+    }
   } catch {
     // Corrupt / unavailable storage: start fresh in memory.
   }
@@ -700,7 +708,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     if (mode === "item") {
       gen = {
         ...gen, classId: "item",
-        rarity: gen.rarity === "sp" || gen.rarity === "splr" ? "rare" : gen.rarity,
+        rarity: gen.rarity === "lr" ? "rare" : gen.rarity,
         appearance: { ...gen.appearance, species: "" },
       };
     }
@@ -841,7 +849,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
       epithet: String(f.epithet ?? gen.epithet).slice(0, 24),
       classId: String(f.classId ?? gen.classId),
       elementId: String(f.elementId ?? gen.elementId),
-      rarity: f.rarity ?? gen.rarity,
+      rarity: normalizeRarity(f.rarity ?? gen.rarity),
       hp: clamp(f.hp, 1, 3000), atk: clamp(f.atk, 1, 40), spd: clamp(f.spd, 1, 99),
       skill1Name: String(f.skill1Name ?? gen.skill1Name),
       skill1Power: clamp(f.skill1Power, 0, 300),
@@ -944,20 +952,20 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
       if (!card) throw new Error("カードが見つかりません");
       return card;
     });
-    if (party.filter((c) => c.rarity === "splr").length > 1) {
-      throw new Error("SPLRカードは1枚だけ出陣できます");
+    if (party.filter((c) => c.rarity === "lr").length > 1) {
+      throw new Error("LRカードは1枚だけ出陣できます");
     }
     const power = (c: { hp: number; atk: number; spd: number }) => c.hp / 4 + c.atk + c.spd;
     const partyPower = party.reduce((a, c) => a + power(c), 0);
     const mode = args.mode ?? "cpu";
     const enemies: GeneratedCard[] = [];
-    let splrUsed = false;
+    let lrUsed = false;
     const usedNames = new Set<string>();
     for (let i = 0; i < 3; i++) {
       // Every mode fields illustrated fixed characters only
       // (real built-in art; never an art-less original),
-      // SPLR at most one. CPU対戦 never fields SP / SPLR
-      // rarity: SPLR names are skipped and the pick is
+      // LR at most one. CPU対戦 never fields SP / LR
+      // rarity: LR names are skipped and the pick is
       // presented as ultra, exactly like the server.
       let gen: GeneratedCard | null = null;
       for (let t = 0; t < SPECIAL_ENEMY_NAMES.length && !gen; t++) {
@@ -965,8 +973,8 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
         if (usedNames.has(name)) continue;
         const cand = generateFromName(name);
         if (!cand.appearance.species) continue;
-        if (mode === "cpu" && cand.rarity === "splr") continue;
-        if (cand.rarity === "splr" && splrUsed) continue;
+        if (mode === "cpu" && cand.rarity === "lr") continue;
+        if (cand.rarity === "lr" && lrUsed) continue;
         gen = mode === "cpu" ? { ...cand, rarity: "ultra" } : cand;
         usedNames.add(name);
       }
@@ -974,9 +982,9 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
         // Defensive fallback; the illustrated pool is never
         // empty in practice.
         gen = generateFromName(randomEnemyName((args.seed >>> 0) + i * 7919));
-        if (gen.rarity === "sp" || gen.rarity === "splr") gen = { ...gen, rarity: "legend" };
+        if (gen.rarity === "lr") gen = { ...gen, rarity: "legend" };
       }
-      if (gen.rarity === "splr") splrUsed = true;
+      if (gen.rarity === "lr") lrUsed = true;
       // Scale toward the party's strength, like the server.
       const target = (partyPower / Math.max(1, party.length)) * (0.85 + i * 0.12);
       const ratio = Math.max(0.5, Math.min(1.8, target / Math.max(1, power(gen))));

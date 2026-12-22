@@ -1470,7 +1470,7 @@ const RANGED_SKILL_NAMES = new Set([
   "アラジンの魔法のランプ", "アラジンの金貨ばらまき", "シェヘラザードの千夜物語", "シェヘラザードの夜明けの語り", "ラオウの枯れ葉散らし", "ヨクボウの赤い糸", "ヨクボウの渇望", "ギシンの操り糸", "ギシンの煽り口上", "アンキの嘲笑", "狼の手裏剣", "九郎の竜胤の加護", "弦一郎の巴流雷返し", "一心の炎上斬り", "エマの傷薬", "仏師の守り刀", "梟の火薬玉", "お蝶のクナイ", "お蝶のまぼろし蝶", "獅子猿の雄叫び", "破戒僧の幻影", "三猿の屏風隠れ", "三猿の悪戯", "宮の破戒僧の分身", "桜竜の桜吹雪",
   // バッチ56 ranged skills.
   "ガロードのサテライトキャノン", "三日月のテイルブレード", "オルガの号令", "オルガの拳銃", "マクギリスの策謀", "セカイの鳳凰覇王拳", "アリスの青い兎耳炎", "スノウの血薔薇", "赤ずきんの遊び", "シンデレラの銃撃", "かぐやの月光", "いばら姫の子守唄", "人魚姫の悲哀の歌", "ピノキオの杖の暴言", "ピノキオの依存", "グレーテルのワイヤー", "子豚のケーキ投げ", "ドロシーの探究の注射器", "ドロシーの研究薬", "くるみ割り人形の説教", "ラプンツェルの金髪鞭", "ラプンツェルの癒しの杖", "ハーメルンの笛", "マッチ売りの業火", "マッチ売りの節約術",
-  // ニュクス・コア's DEATH (fixed SPLR, player spec
+  // ニュクス・コア's DEATH (fixed LR, player spec
   // 2026-12-10) brands the whole enemy side from afar
   // （遠・全体）.
   "DEATH",
@@ -4182,7 +4182,7 @@ const RANGED_SKILL_NAMES = new Set([
   "ムーンフォース",
   "ダイヤストーム",
   "パワージェム",
-  // ジガルデ's SPLR-only third skill fires its core
+  // ジガルデ's LR-only third skill fires its core
   // beams across the whole field from long range.
   "コアパニッシャー",
   "デスウイング",
@@ -5420,7 +5420,7 @@ const RANGED_SKILL_NAMES = new Set([
   // campfire's flames, an explosive spell, a great
   // fireball and a king's glare cast from afar.
   "焚き火", "イオナズン", "メラゾーマ", "ここにいる全員退学にしてやる", "俺に奪われて終わりってわけ",
-  // ヤルダバオト (fixed SPLR, player spec
+  // ヤルダバオト (fixed LR, player spec
   // 2026-12-10): both of his card skills fly from
   // afar, and so do two of the 四つの戒具 regalia
   // （信念の剣 is a close-range cut).
@@ -6098,7 +6098,7 @@ export const SKILL_COOLDOWN_TURNS: Record<string, number> = {
   "条件射撃": 1,
   "武器の雨": 1,
   "人形の群れ": 1,
-  // 溝口勇児's finisher (fixed SPLR, player spec 2026-12-09).
+  // 溝口勇児's finisher (fixed LR, player spec 2026-12-09).
   "お前腹くくれよ": 4,
   // コロマル's ランダマイザ (fixed SP, player spec 2026-12-09).
   "ランダマイザ": 1,
@@ -6270,7 +6270,7 @@ export const SKILL_COOLDOWN_TURNS: Record<string, number> = {
   "想像の具現化（超人）": 3,
   "漫才（ツッコミ待ち）": 5,
   // ドラゴンクエスト batch cooldown: 邪神ニズゼルファ's
-  // SPLR-only third skill carries CT3.
+  // LR-only third skill carries CT3.
   "天に向かって魔力を放出": 3,
   "冥府の縛鎖": 3,
   "いてつくはどう": 3,
@@ -6280,7 +6280,7 @@ export const SKILL_COOLDOWN_TURNS: Record<string, number> = {
   "剣を勢いよく振りかざす": 2,
   "念じボール": 2,
   "マダンテ": 4,
-  // 20世紀少年 batch cooldown: ともだち's SPLR-only
+  // 20世紀少年 batch cooldown: ともだち's LR-only
   // third skill ウイルス散布 rests 4 turns.
   "ウイルス散布": 4,
   "れんぞく火球": 2,
@@ -7355,7 +7355,7 @@ const ALL_TARGET_SKILL_NAMES = new Set([
   "花山の握力", "音速の連打", "達人の投げ", "辮髪の鞭", "郭海皇の掌底", "アンチェインの圧", "ピクルの咆哮", "本部の柔術", "根性の連打", "紅葉の毒霧", "ドリアンのワイヤー", "スペックの蹴り", "龍光の真空波", "電撃ブレス", "雪崩の咆哮", "氷結ブレス", "地脈エネルギー", "羊飼いの応援",
   "ミャクミャクふえる！",
   "マハザンダイン",
-  // ニュクス・コア's DEATH (fixed SPLR, player spec
+  // ニュクス・コア's DEATH (fixed LR, player spec
   // 2026-12-10) brands the whole enemy side （遠・全体）,
   // and its 死への導き shows every foe death's illusion
   // up close （近・全体）.
@@ -7432,7 +7432,7 @@ const ALL_TARGET_SKILL_NAMES = new Set([
   "じしん",
   // ジガルデ's サウザンドウェーブ shakes the whole
   // enemy side at close range, and コアパニッシャー
-  // (his SPLR-only third skill) sweeps it from afar.
+  // (his LR-only third skill) sweeps it from afar.
   "サウザンドウェーブ",
   "コアパニッシャー",
   // メガダークライ's ダークホール swallows the whole
@@ -8897,7 +8897,7 @@ const ALL_TARGET_SKILL_NAMES = new Set([
   "暗黒龍の爪", "幻朧の洗脳", "大海嘯", "珊瑚の檻", "魔笛の旋律", "ゴッドブレス",
   "六聖獣の襲撃", "最愛の幻影", "クラーケンの触手", "マハローシニー", "グレイテストエクリプス",
   // 20世紀少年 batch all-target skills (damaging ones at power 110
-  // or less; ウイルス散布 is ともだち's SPLR third skill at 150).
+  // or less; ウイルス散布 is ともだち's LR third skill at 150).
   "みんなへの呼びかけ", "氷の女王の号令", "修行僧の瞑想波", "税関の取り調べ",
   "政治犯救出の号令", "花形の咆哮", "カエルの合唱", "万博への招待",
   "巨大ロボットの進撃", "ウイルス散布",
@@ -9351,7 +9351,7 @@ const ALL_TARGET_SKILL_NAMES = new Set([
   // player spec 2026-12-10): a party-wide support
   // skill, so it carries the 全 scope mark too.
   "優しい励まし",
-  // ヤルダバオト (fixed SPLR, player spec
+  // ヤルダバオト (fixed LR, player spec
   // 2026-12-10) all-target skills: his second
   // skill and the 宣告の鐘 regalia sweep the
   // whole foe side.
@@ -10493,7 +10493,7 @@ export const TYPE_CHART_ORDER: string[] = [
   "faker", "earth", "psycho", "leaf", "normal",
 ];
 // おまかせ編成 (2026-12-12): auto-build a legal deck from
-// the collection — three monsters (SPLR / solo streamers
+// the collection — three monsters (LR / solo streamers
 // deploy alone; アクジキング counts as one card,
 // nda-guzzlord-one-slot-v1), preferring a
 // spread of elements, plus up to three random items.
@@ -10513,7 +10513,7 @@ export function omakaseDeck(cards: Card[]): { cardIds: number[]; itemIds: number
   // First pass: one per element for a colourful spread.
   for (const c of monsters) {
     if (weight >= 3) break;
-    if (c.rarity === "splr" || speciesOf(c) === "hanjou" || speciesOf(c) === "takada") continue;
+    if (c.rarity === "lr" || speciesOf(c) === "hanjou" || speciesOf(c) === "takada") continue;
     const w = 1;
     if (weight + w > 3) continue;
     if (picked.some((x) => x.elementId === c.elementId)) continue;
@@ -10523,12 +10523,12 @@ export function omakaseDeck(cards: Card[]): { cardIds: number[]; itemIds: number
   for (const c of monsters) {
     if (weight >= 3) break;
     if (picked.includes(c)) continue;
-    if (c.rarity === "splr" || speciesOf(c) === "hanjou" || speciesOf(c) === "takada") continue;
+    if (c.rarity === "lr" || speciesOf(c) === "hanjou" || speciesOf(c) === "takada") continue;
     const w = 1;
     if (weight + w > 3) continue;
     picked.push(c); weight += w;
   }
-  // Nothing but solo/SPLR cards owned: deploy one alone.
+  // Nothing but solo/LR cards owned: deploy one alone.
   if (picked.length === 0 && monsters.length > 0) picked.push(monsters[0] as Card);
   const items = shuffle(cards.filter((c) => c.classId === "item")).slice(0, 3);
   return { cardIds: picked.map((c) => c.id), itemIds: items.map((c) => c.id) };
@@ -10618,28 +10618,24 @@ export function skillEfficacyVs(
 // レアリティは N / R / SR / SSR / UR / LR の6段階
 // (player request 2026-12-15), assigned by card strength
 // on the server. super/sp are legacy ids that are never
-// assigned anymore; they read as SSR/UR if an old QR code
-// or form definition still carries them.
+// nda-sp-abolish-v1: legacy QR codes normalize sp->SSR,
+// splr->LR, super->SR on decode; never assigned or shown.
 export const RARITY_LABEL: Record<string, string> = {
   normal: "N",
   rare: "R",
   sr: "SR",
-  super: "SSR",
   ultra: "SSR",
   legend: "UR",
-  sp: "UR",
-  splr: "LR",
+  lr: "LR",
 };
 
 export const RARITY_STARS: Record<string, string> = {
   normal: "★",
   rare: "★★",
   sr: "★★★",
-  super: "★★★★",
   ultra: "★★★★",
   legend: "★★★★★",
-  sp: "★★★★★",
-  splr: "★★★★★★",
+  lr: "★★★★★★",
 };
 
 // ---- Card exchange codes (QR) -------------------------------------------
@@ -10704,9 +10700,7 @@ export function decodeCardCode(text: string): Fighter | null {
       epithet: codeStr(data[2]),
       classId: codeStr(data[3], "monster"),
       elementId: codeStr(data[4], "normal"),
-      rarity: (["normal", "rare", "sr", "super", "ultra", "legend", "sp", "splr"].includes(codeStr(data[5]))
-        ? codeStr(data[5])
-        : "normal") as Fighter["rarity"],
+      rarity: (({ sp: "ultra", splr: "lr", super: "sr" } as Record<string, string>)[codeStr(data[5])] ?? (["normal", "rare", "sr", "ultra", "legend", "lr"].includes(codeStr(data[5])) ? codeStr(data[5]) : "normal")) as Fighter["rarity"],
       hp: codeNum(data[6]),
       atk: codeNum(data[7]),
       spd: codeNum(data[8]),
@@ -10785,7 +10779,7 @@ export function precureTransformForm(f: Fighter): Fighter | null {
 
 // 文豪ストレイドッグス変身系 (2026-12-19): 月下獣・天魔纏鎧・
 // 汚濁・旧支配者はHP50%以下で変身、夜叉白雪はプレビュー。
-export const BSD_TRANSFORM_FORMS: Record<string, any> = {"bsdatsushi": {"name": "中島敦（月下獣・虎化）", "epithet": "月下に吼える白虎", "species": "bsdatsushitiger", "hp": 1080, "atk": 46, "spd": 50, "rarity": "legend", "element": "brave", "subElement": "wind", "abilityName": "白虎の再生", "abilityDesc": "毎ターン終了時、自分のHPが回復する。", "s1": ["白虎の爪撃", 260, "brave", "敵1体に近距離から攻撃する。相手ぼうぎょ-1段階。使った後は1ターン使えない。"], "s2": ["虎の跳躍", 150, "wind", "敵1体に近距離から攻撃する。自分のすばやさ+1段階。"]}, "bsdkyouka": {"name": "泉鏡花（夜叉白雪）", "epithet": "白雪を纏う夜叉", "species": "bsdyasha", "hp": 1000, "atk": 45, "spd": 48, "rarity": "legend", "element": "dark", "subElement": "ice", "abilityName": "夜叉の守護", "abilityDesc": "攻撃を受けたとき、相手に状態異常を与えることがある。", "s1": ["夜叉白雪・乱舞", 110, "dark", "敵全体に近距離から攻撃する。30%の確率ですくみ状態にする。使った後は2ターン使えない。"], "s2": ["白雪の太刀", 260, "ice", "敵1体に近距離から攻撃する。30%の確率で凍結状態にする。使った後は1ターン使えない。"]}, "bsdakutagawa": {"name": "芥川龍之介（天魔纏鎧）", "epithet": "天魔を纏う羅生門", "species": "bsdakutagawatenma", "hp": 2600, "atk": 48, "spd": 46, "rarity": "splr", "element": "dark", "subElement": "brave", "abilityName": "天魔纏鎧", "abilityDesc": "HPが半分以下のとき、与えるダメージが25%アップする。", "s1": ["天魔纏鎧・拳撃", 290, "dark", "敵1体に近距離から攻撃する。30%の確率ですくみ状態にする。使った後は2ターン使えない。"], "s2": ["羅生門・空間断絶", 220, "dark", "敵1体に近距離から攻撃する。相手ぼうぎょ-2段階。使った後は1ターン使えない。"]}, "bsdchuuya": {"name": "中原中也（汚濁）", "epithet": "汚濁に吼える荒覇吐", "species": "bsdchuuyacorruption", "hp": 2800, "atk": 50, "spd": 50, "rarity": "splr", "element": "earth", "subElement": "dark", "abilityName": "荒覇吐", "abilityDesc": "HPが半分以下のとき、与えるダメージが25%アップする。", "s1": ["重力球・ブラックホール", 300, "earth", "敵1体に遠距離から攻撃する。相手ぼうぎょ-2段階。使った後は2ターン使えない。"], "s2": ["汚濁の暴走", 110, "dark", "敵全体に遠距離から攻撃する。30%の確率で恐怖状態にする。使った後は1ターン使えない。"]}, "bsdlovecraft": {"name": "ハワード（旧支配者化）", "epithet": "深淵の旧支配者", "species": "bsdlovecraftbeast", "hp": 2650, "atk": 47, "spd": 40, "rarity": "splr", "element": "horror", "subElement": "brave", "abilityName": "深淵の再生", "abilityDesc": "毎ターン終了時、自分のHPが回復する。", "s1": ["触手乱舞", 110, "horror", "敵全体に近距離から攻撃する。30%の確率で恐怖状態にする。使った後は2ターン使えない。"], "s2": ["旧支配者の顎", 290, "horror", "敵1体に近距離から攻撃する。相手ぼうぎょ-2段階。使った後は2ターン使えない。"]}};
+export const BSD_TRANSFORM_FORMS: Record<string, any> = {"bsdatsushi": {"name": "中島敦（月下獣・虎化）", "epithet": "月下に吼える白虎", "species": "bsdatsushitiger", "hp": 1080, "atk": 46, "spd": 50, "rarity": "legend", "element": "brave", "subElement": "wind", "abilityName": "白虎の再生", "abilityDesc": "毎ターン終了時、自分のHPが回復する。", "s1": ["白虎の爪撃", 260, "brave", "敵1体に近距離から攻撃する。相手ぼうぎょ-1段階。使った後は1ターン使えない。"], "s2": ["虎の跳躍", 150, "wind", "敵1体に近距離から攻撃する。自分のすばやさ+1段階。"]}, "bsdkyouka": {"name": "泉鏡花（夜叉白雪）", "epithet": "白雪を纏う夜叉", "species": "bsdyasha", "hp": 1000, "atk": 45, "spd": 48, "rarity": "legend", "element": "dark", "subElement": "ice", "abilityName": "夜叉の守護", "abilityDesc": "攻撃を受けたとき、相手に状態異常を与えることがある。", "s1": ["夜叉白雪・乱舞", 110, "dark", "敵全体に近距離から攻撃する。30%の確率ですくみ状態にする。使った後は2ターン使えない。"], "s2": ["白雪の太刀", 260, "ice", "敵1体に近距離から攻撃する。30%の確率で凍結状態にする。使った後は1ターン使えない。"]}, "bsdakutagawa": {"name": "芥川龍之介（天魔纏鎧）", "epithet": "天魔を纏う羅生門", "species": "bsdakutagawatenma", "hp": 2600, "atk": 48, "spd": 46, "rarity": "lr", "element": "dark", "subElement": "brave", "abilityName": "天魔纏鎧", "abilityDesc": "HPが半分以下のとき、与えるダメージが25%アップする。", "s1": ["天魔纏鎧・拳撃", 290, "dark", "敵1体に近距離から攻撃する。30%の確率ですくみ状態にする。使った後は2ターン使えない。"], "s2": ["羅生門・空間断絶", 220, "dark", "敵1体に近距離から攻撃する。相手ぼうぎょ-2段階。使った後は1ターン使えない。"]}, "bsdchuuya": {"name": "中原中也（汚濁）", "epithet": "汚濁に吼える荒覇吐", "species": "bsdchuuyacorruption", "hp": 2800, "atk": 50, "spd": 50, "rarity": "lr", "element": "earth", "subElement": "dark", "abilityName": "荒覇吐", "abilityDesc": "HPが半分以下のとき、与えるダメージが25%アップする。", "s1": ["重力球・ブラックホール", 300, "earth", "敵1体に遠距離から攻撃する。相手ぼうぎょ-2段階。使った後は2ターン使えない。"], "s2": ["汚濁の暴走", 110, "dark", "敵全体に遠距離から攻撃する。30%の確率で恐怖状態にする。使った後は1ターン使えない。"]}, "bsdlovecraft": {"name": "ハワード（旧支配者化）", "epithet": "深淵の旧支配者", "species": "bsdlovecraftbeast", "hp": 2650, "atk": 47, "spd": 40, "rarity": "lr", "element": "horror", "subElement": "brave", "abilityName": "深淵の再生", "abilityDesc": "毎ターン終了時、自分のHPが回復する。", "s1": ["触手乱舞", 110, "horror", "敵全体に近距離から攻撃する。30%の確率で恐怖状態にする。使った後は2ターン使えない。"], "s2": ["旧支配者の顎", 290, "horror", "敵1体に近距離から攻撃する。相手ぼうぎょ-2段階。使った後は2ターン使えない。"]}};
 export function bsdTransformForm(f: Fighter): Fighter | null {
   const form = BSD_TRANSFORM_FORMS[(f.appearance as any).species];
   if (!form) return null;
@@ -10799,7 +10793,7 @@ export function bsdTransformForm(f: Fighter): Fighter | null {
 
 // ユウナレスカ変身 (2026-12-19, nda-ffx-c-v1): HP66%以下で第二形態、
 // 33%以下で最終形態。プレビュー/直接召喚は各形態カード自体。
-export const FFX_TRANSFORM_FORMS: Record<string, any> = {"ffxyunalesca": {"name": "ユウナレスカ（第二形態）", "epithet": "最初の大召喚士", "species": "ffxyunalesca2", "hp": 2900, "atk": 48, "spd": 40, "rarity": "splr", "element": "dark", "subElement": "light", "abilityName": "ゾンビ", "abilityDesc": "バトル開始時と変身時に、相手全体を呪い状態にする。", "s1": ["ヘルバイター", 290, "dark", "敵1体に遠距離から攻撃する。呪い状態にする。使った後は1ターン使えない。"], "s2": ["ケアルガ", 200, "light", "相手全体に遠距離からダメージを与える。呪い状態の相手を傷つける。使った後は2ターン使えない。"]}, "ffxyunalesca2": {"name": "ユウナレスカ（最終形態）", "epithet": "最初の大召喚士", "species": "ffxyunalescafinal", "hp": 2900, "atk": 50, "spd": 42, "rarity": "splr", "element": "dark", "subElement": "light", "abilityName": "メガデス", "abilityDesc": "変身時に相手全体を恐怖と呪い状態にする。", "s1": ["マインドブラスト", 300, "psycho", "敵1体に遠距離から攻撃する。30%の確率で恐怖状態にする。使った後は1ターン使えない。"], "s2": ["メガデス", 150, "dark", "相手全体に遠距離から攻撃する。30%の確率で呪い状態にする。使った後は2ターン使えない。"]}};
+export const FFX_TRANSFORM_FORMS: Record<string, any> = {"ffxyunalesca": {"name": "ユウナレスカ（第二形態）", "epithet": "最初の大召喚士", "species": "ffxyunalesca2", "hp": 2900, "atk": 48, "spd": 40, "rarity": "lr", "element": "dark", "subElement": "light", "abilityName": "ゾンビ", "abilityDesc": "バトル開始時と変身時に、相手全体を呪い状態にする。", "s1": ["ヘルバイター", 290, "dark", "敵1体に遠距離から攻撃する。呪い状態にする。使った後は1ターン使えない。"], "s2": ["ケアルガ", 200, "light", "相手全体に遠距離からダメージを与える。呪い状態の相手を傷つける。使った後は2ターン使えない。"]}, "ffxyunalesca2": {"name": "ユウナレスカ（最終形態）", "epithet": "最初の大召喚士", "species": "ffxyunalescafinal", "hp": 2900, "atk": 50, "spd": 42, "rarity": "lr", "element": "dark", "subElement": "light", "abilityName": "メガデス", "abilityDesc": "変身時に相手全体を恐怖と呪い状態にする。", "s1": ["マインドブラスト", 300, "psycho", "敵1体に遠距離から攻撃する。30%の確率で恐怖状態にする。使った後は1ターン使えない。"], "s2": ["メガデス", 150, "dark", "相手全体に遠距離から攻撃する。30%の確率で呪い状態にする。使った後は2ターン使えない。"]}};
 export function ffxTransformForm(f: Fighter): Fighter | null {
   const form = FFX_TRANSFORM_FORMS[(f.appearance as any).species];
   if (!form) return null;
@@ -10835,7 +10829,7 @@ export function blackKyuremForm(f: Fighter): Fighter {
     ...f,
     name: "ブラックキュレム",
     epithet: "きょうかいポケモン",
-    rarity: "splr",
+    rarity: "lr",
     hp: 2000,
     atk: 50,
     spd: 35,
@@ -10865,7 +10859,7 @@ export function whiteKyuremForm(f: Fighter): Fighter {
     ...f,
     name: "ホワイトキュレム",
     epithet: "きょうかいポケモン",
-    rarity: "splr",
+    rarity: "lr",
     hp: 2000,
     atk: 50,
     spd: 30,
@@ -12192,17 +12186,13 @@ export const RARITY_COLOR: Record<string, string> = {
   rare: "#3fa7f5",
   // SR gold / SSR purple (player request 2026-12-19).
   sr: "#f5b921",
-  super: "#9a5cf0",
   ultra: "#9a5cf0",
   // UR (legend) wears crimson red （紅色）.
   legend: "#e60033",
-  // SP is shown rainbow wherever a gradient can be used; this is
-  // its representative single color for shadows and borders.
-  sp: "#f06292",
-  // SPLR (スペシャルレジェンドレア) is shown in a purple /
+  // LR (スペシャルレジェンドレア) is shown in a purple /
   // light-blue / silver-white / pale-pink gradient wherever a
   // gradient can be used; this is its representative single color.
-  splr: "#9a5cf0",
+  lr: "#9a5cf0",
 };
 
 // ---- アイテムカード (item cards) ----
@@ -15680,7 +15670,7 @@ export function megaMalamarFighter(base: Fighter): Fighter {
 
 // ジガルデ (パーフェクトフォルム): the form スワーム
 // チェンジ raises him into at half HP — bigger HP /
-// stats, its own ability and the SPLR third skill
+// stats, its own ability and the LR third skill
 // コアパニッシャー at 140 (see battle.tsx thirdSkillOf).
 export function perfectZygardeFighter(base: Fighter): Fighter {
   return {
@@ -15717,7 +15707,7 @@ export function perfectZygardeFighter(base: Fighter): Fighter {
 // 20% (battle.tsx dqDamageTaken). 八艘飛び (ホラー,
 // melee, all foes, 140) can leave foes flinching at
 // 30%, 赤だ。 (バトル, melee, single, 260) is a
-// plain heavy cut, and his SPLR-only third skill
+// plain heavy cut, and his LR-only third skill
 // 伝説の弓射 (バトル, ranged, random targets,
 // 50 x5 hits, per-hit 30% すばやさ drop, CT2) lives
 // in battle.tsx's thirdSkillOf / bow resolver.
@@ -16978,7 +16968,7 @@ export function chaosVincentFighter(base: Fighter): Fighter {
 }
 export function ffxyunalescaSecondFighter(base: Fighter): Fighter {
   return { ...base, artUrl: null, name: "ユウナレスカ（第二形態）", epithet: "最初の大召喚士",
-    elementId: "dark", subElementId: "holy", rarity: "splr", hp: 2900, atk: 48, def: 40, spd: 40,
+    elementId: "dark", subElementId: "holy", rarity: "lr", hp: 2900, atk: 48, def: 40, spd: 40,
     skill1Name: "ヘルバイター", skill1Power: 290, skill1Element: "dark",
     skill1Desc: "地獄の顎で遠距離から相手1体を噛み砕く。命中した相手を呪い状態にする。使った後は1ターン使えない。",
     skill2Name: "ケアルガ", skill2Power: 200, skill2Element: "holy",
@@ -16988,7 +16978,7 @@ export function ffxyunalescaSecondFighter(base: Fighter): Fighter {
 }
 export function ffxyunalescaFinalFighter(base: Fighter): Fighter {
   return { ...base, artUrl: null, name: "ユウナレスカ（最終形態）", epithet: "最初の大召喚士",
-    elementId: "dark", subElementId: "holy", rarity: "splr", hp: 2900, atk: 50, def: 42, spd: 42,
+    elementId: "dark", subElementId: "holy", rarity: "lr", hp: 2900, atk: 50, def: 42, spd: 42,
     skill1Name: "マインドブラスト", skill1Power: 300, skill1Element: "psycho",
     skill1Desc: "精神を砕く波動で遠距離から相手1体を攻撃する。命中した相手に30%の確率で恐怖を付与する。使った後は1ターン使えない。",
     skill2Name: "メガデス", skill2Power: 150, skill2Element: "dark",
@@ -17021,7 +17011,7 @@ export function chaosFighter(base: Fighter): Fighter {
 }
 export function yunalesca2Fighter(base: Fighter): Fighter {
   return { ...base, name: "ユウナレスカ（第二形態）", epithet: "最初の大召喚士",
-    elementId: "dark", subElementId: "light", rarity: "splr", hp: 2900, atk: 48, spd: 40,
+    elementId: "dark", subElementId: "light", rarity: "lr", hp: 2900, atk: 48, spd: 40,
     skill1Name: "ヘルバイター", skill1Power: 290, skill1Element: "dark",
     skill1Desc: "地獄の牙で敵1体を遠距離から噛みつく。呪い状態にする。使用後は1ターン休む。",
     skill2Name: "ケアルガ", skill2Power: 200, skill2Element: "light",
@@ -17031,7 +17021,7 @@ export function yunalesca2Fighter(base: Fighter): Fighter {
 }
 export function yunalescaFinalFighter(base: Fighter): Fighter {
   return { ...base, name: "ユウナレスカ（最終形態）", epithet: "最初の大召喚士",
-    elementId: "dark", subElementId: "light", rarity: "splr", hp: 2900, atk: 50, spd: 42,
+    elementId: "dark", subElementId: "light", rarity: "lr", hp: 2900, atk: 50, spd: 42,
     skill1Name: "マインドブラスト", skill1Power: 300, skill1Element: "psycho",
     skill1Desc: "精神を破壊する一撃を敵1体へ遠距離から放つ。30%の確率で恐怖状態にする。使用後は1ターン休む。",
     skill2Name: "メガデス", skill2Power: 150, skill2Element: "dark",
@@ -17436,7 +17426,7 @@ export function megaEmboarFighter(base: Fighter): Fighter {
   };
 }
 
-// わざ3 (SPLRなどが持つ第3のわざ) for card detail display.
+// わざ3 (LRなどが持つ第3のわざ) for card detail display.
 // Battle resolves the live form; this is the card-face table.
 export function thirdSkillOfSpecies(
   species: string | undefined,
