@@ -27,6 +27,7 @@ TutorialWelcome,
 buildTutorialParty,
 loadTutorialState,
 tutorialSlotLock,
+  tutorialStepId,
 type TutorialKind,
 } from "./tutorial";
 import takadaThemeUrl from "./assets/takada-theme.mp3";
@@ -1292,6 +1293,20 @@ function SummonView({
   // dragged anywhere on the gacha screen and stays exactly
   // where it is dropped; only dropping it on a tier inserts it.
   const [ticketPos, setTicketPos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  // nda-surume-usability-v1: 名前確定（右下ボタン/Enter）。
+  // 確定後はボタンが投入ボタンに変わる。
+  const [nameConfirmed, setNameConfirmed] = useState(false);
+  function confirmName() {
+    if (!name.trim()) {
+      setNameError("名前を入れてね");
+      document.getElementById("summon-name")?.focus({ preventScroll: true });
+      return;
+    }
+    setNameError(null);
+    setNameConfirmed(true);
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    window.dispatchEvent(new CustomEvent("nda-name-confirmed"));
+  }
   const [ticketDrag, setTicketDrag] = useState<{ active: boolean; target: "monster" | "item" | null }>({ active: false, target: null });
   const ticketDragRef = useRef<{ startX: number; startY: number; pointerId: number; posX: number; posY: number; minX: number; maxX: number; minY: number; maxY: number } | null>(null);
   // gacha-ticket-target-v1: mirror the hovered tier in a ref
@@ -1716,9 +1731,22 @@ function SummonView({
     setTicketDrag({ active: true, target });
   }
   function ticketDragEnd(e: { clientX: number; clientY: number; pointerId: number; preventDefault: () => void }) {
+    const cand = ticketCandidateRef.current;
     ticketCandidateRef.current = null;
     const d = ticketDragRef.current;
-    if (!d || d.pointerId !== e.pointerId) return;
+    if (!d || d.pointerId !== e.pointerId) {
+      // nda-surume-usability-v1: 名前欄（チケットの大半）を
+      // クリックしても投入できる。名前段では入力を邪魔しない。
+      if (cand && cand.pointerId === e.pointerId
+          && Math.hypot(e.clientX - cand.startX, e.clientY - cand.startY) < 10
+          && name.trim()) {
+        const lock = tutorialSlotLock();
+        const stepId = tutorialStepId();
+        if (lock && stepId?.endsWith("-ticket")) insertTicket(lock);
+        else if (!lock && nameConfirmed) insertTicket("monster");
+      }
+      return;
+    }
     ticketDragRef.current = null;
     const target = ticketTargetRef.current;
     ticketTargetRef.current = null;
@@ -1731,6 +1759,7 @@ function SummonView({
     else if (Math.hypot(e.clientX-d.startX, e.clientY-d.startY) < 10) {
       const lock = tutorialSlotLock();
       if (lock && name.trim()) insertTicket(lock);
+      else if (!lock && nameConfirmed && name.trim()) insertTicket("monster");
     }
   }
   // nda-polish-pointer-cancel-v1: 中断時は段の上であっても
@@ -1900,7 +1929,7 @@ function SummonView({
   function ticketKey(e: React.KeyboardEvent<HTMLElement>) {
     if (phase !== "idle") return;
     if ((e.target as HTMLElement).closest("input, button")) return;
-    if (e.key === "Enter") { e.preventDefault(); return; }
+    if (e.key === "Enter") { e.preventDefault(); confirmName(); return; }
     if (e.key === "ArrowUp") {
       e.preventDefault(); insertTicket("monster");
     } else if (e.key === "ArrowDown") {
@@ -2009,6 +2038,14 @@ function SummonView({
   // automatically, and can be cancelled (energy refunded —
   // energy is spent only on a successful summon).
   const [artWaitSec, setArtWaitSec] = useState(0);
+  // nda-surume-usability-v1: 生成直後のキャンセル誤押し防止。
+  const [cancelArmed, setCancelArmed] = useState(false);
+  useEffect(() => {
+    if (phase !== "charge" && phase !== "materialize") { setCancelArmed(false); return; }
+    setCancelArmed(false);
+    const t = window.setTimeout(() => setCancelArmed(true), 3000);
+    return () => window.clearTimeout(t);
+  }, [phase === "charge" || phase === "materialize"]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const onWait = (e: Event) => {
       const seconds = (e as CustomEvent<{ seconds?: number }>).detail?.seconds;
@@ -2415,19 +2452,24 @@ function SummonView({
               )}
             </div>
           )}
-          {phase === "materialize" && summoned && !artReady && !artFailed && (
-            <div className="gacha-wait">
-                            {artWaitSec > 0 && (
+          {(phase === "charge" || phase === "materialize") && summoned && !artReady && !artFailed && (
+            <div className="gacha-wait" role="status" aria-live="polite">
+              <span className="font-dot text-[17px] font-bold text-[#5a3d05]">
+                カード生成中…もうすぐ出るよ
+              </span>
+              {artWaitSec > 0 && (
                 <p className="text-[13px] font-bold text-[#7a4a00]" role="status">
                   生成制限のため約{artWaitSec}秒待機中…回復したら自動で続けるよ
                 </p>
               )}
               <button
                 type="button"
-                className="dot-chip-btn min-h-[40px] rounded-xl px-4 text-[14px] font-bold text-[#5a3d05]"
+                className="dot-chip-btn min-h-[36px] rounded-xl px-3 text-[12px] font-bold text-[#5a3d05] disabled:opacity-45"
+                disabled={!cancelArmed}
+                aria-label={cancelArmed ? "キャンセルしてチケットを返却する" : "キャンセルは少し待ってから押せる"}
                 onClick={() => void cancelSummonWait()}
               >
-                キャンセル（チケット返却）
+                {cancelArmed ? "キャンセル（チケット返却）" : "キャンセル（少し待ってね）"}
               </button>
             </div>
           )}
@@ -2660,7 +2702,7 @@ function SummonView({
               spellCheck={false}
               enterKeyHint="done"
               value={name}
-              onChange={(e) => { setName(e.target.value); if (nameError) setNameError(null); }}
+              onChange={(e) => { setName(e.target.value); setNameConfirmed(false); if (nameError) setNameError(null); }}
               aria-invalid={nameError ? true : undefined}
               aria-describedby={nameError ? "summon-name-error" : undefined}
               // nda-gacha-no-enter-v1: Enterでは投入しない
@@ -2668,7 +2710,9 @@ function SummonView({
               // ダイヤルを回す操作でのみ進む）。
               onKeyDown={(e) => {
                 if (e.nativeEvent.isComposing) return;
-                if (e.key === "Enter") { e.preventDefault(); return; }
+                // nda-surume-usability-v1: Enterは名前確定だけ。
+                // ガチャ投入・ダイヤルは進まない。
+                if (e.key === "Enter") { e.preventDefault(); confirmName(); return; }
                 // nda-polish-name-esc-clear-v1: Escで名前を一気に
                 // 消せる（空ならカーソルを外す）。打ち直しが速い。
                 else if (e.key === "Escape") { e.preventDefault(); if (name) clearTicket(); else e.currentTarget.blur(); }
@@ -2676,6 +2720,18 @@ function SummonView({
               placeholder="名前を入力してね"
               className="platinum-ticket-name font-dot"
             />
+            <button
+              type="button"
+              className="platinum-ticket-btn platinum-ticket-confirm font-dot"
+              aria-label={nameConfirmed ? (tutorialSlotLock() === "item" ? "下の段へ入れる" : "上の段へ入れる") : "名前を決定する"}
+              disabled={!name.trim()}
+              onClick={() => {
+                if (nameConfirmed) insertTicket(tutorialSlotLock() ?? "monster");
+                else confirmName();
+              }}
+            >
+              {nameConfirmed ? (tutorialSlotLock() === "item" ? "下の段へ" : "上の段へ") : "決定"}
+            </button>
           </div>
           {nameError && (
             <p id="summon-name-error" role="alert" className="summon-name-error font-dot">

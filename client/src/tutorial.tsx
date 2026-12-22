@@ -181,6 +181,18 @@ function setTutorialSlotLock(v: TutorialSlotLock) {
   (window as unknown as { __ndaTutorialSlot?: TutorialSlotLock })
     .__ndaTutorialSlot = v;
 }
+// nda-surume-usability-v1: App側が「今は名前段かチケット段か」を
+// 知るための現在段ID。名前欄クリックで投入してよいのは
+// チケット段だけ（名前段では入力のため）。
+export function tutorialStepId(): string | null {
+  const v = (window as unknown as { __ndaTutorialStep?: unknown })
+    .__ndaTutorialStep;
+  return typeof v === "string" ? v : null;
+}
+function setTutorialStepId(v: string | null) {
+  (window as unknown as { __ndaTutorialStep?: string | null })
+    .__ndaTutorialStep = v;
+}
 
 // nda-tutorial-thorough-v1: 初めての人が迷わないよう、
 // 各段で「何をするか・どこを押すか・何が起きるか」を
@@ -191,7 +203,7 @@ const summonSteps: Step[] = [
     title: "モンスターの名前を入れよう",
     text: () =>
       "好きなモンスターの名前を入れてみて。同じ名前は、いつも同じカードになるよ。チケットは毎日ログインで100枚もらえるよ。",
-    targets: () => findAll(["#summon-name"]),
+    targets: () => findAll(["#summon-name", ".platinum-ticket-confirm"]),
     manual: "入れた！",
     manualReady: () =>
       ((document.getElementById("summon-name") as HTMLInputElement | null)?.value ?? "").trim().length > 0,
@@ -712,7 +724,6 @@ export function TutorialWelcome({
           type="button"
           className="font-dot nda-guide-main-btn"
           aria-label="ガチャチュートリアルをはじめる"
-          disabled={!readDone}
           onClick={() => onStart("summon")}
         >
           ガチャからはじめる
@@ -792,6 +803,22 @@ function TutorialOverlayInner({
     );
   }, [kind, stepIdx, steps]);
   useEffect(() => () => setTutorialSlotLock(null), []);
+  useEffect(() => {
+    setTutorialStepId(steps[Math.min(stepIdx, steps.length - 1)]?.id ?? null);
+  }, [kind, stepIdx, steps]);
+  useEffect(() => () => setTutorialStepId(null), []);
+  // nda-surume-usability-v1: 名前確定ボタン/Enterで名前段を進める。
+  useEffect(() => {
+    const onConfirmed = () => {
+      const s = stepRef.current;
+      if (kindRef.current === "summon" && s.id.endsWith("-name")) {
+        const v = (document.getElementById("summon-name") as HTMLInputElement | null)?.value ?? "";
+        if (v.trim()) setStepIdx((i) => Math.min(i + 1, steps.length - 1));
+      }
+    };
+    window.addEventListener("nda-name-confirmed", onConfirmed);
+    return () => window.removeEventListener("nda-name-confirmed", onConfirmed);
+  }, [steps.length]);
 
   useEffect(() => {
     readDoneRef.current = false;
@@ -966,8 +993,7 @@ function TutorialOverlayInner({
       const sid = stepRef.current.id;
       if (
         kindRef.current === "summon" &&
-        ((sid === "item-name" && e.key === "Enter") ||
-          (sid === "item-ticket" && (e.key === "Enter" || e.key === "ArrowUp")) ||
+        ((sid === "item-ticket" && (e.key === "Enter" || e.key === "ArrowUp")) ||
           (sid === "monster-ticket" && e.key === "ArrowDown"))
       ) {
         e.preventDefault();
@@ -1057,7 +1083,7 @@ function TutorialOverlayInner({
             aria-hidden="true"
             style={{ left: rect.left, top: rect.top, width: rect.right - rect.left, height: rect.bottom - rect.top }}
           >
-            <span className="nda-guide-arrow font-dot">{panelAtTop ? "▼" : "▲"}</span>
+            <span className="nda-guide-arrow font-dot">{"▲"}</span>
           </div>
         </>
       ) : (
@@ -1084,7 +1110,7 @@ function TutorialOverlayInner({
       </button>
       <div
         ref={guideRef}
-        className={`nda-guide-panel${step.id === "skill" ? " nda-guide-panel--center" : panelAtTop ? " nda-guide-panel--top" : ""}`}
+        className="nda-guide-panel nda-guide-panel--fixed"
         style={hideBubble ? { visibility: "hidden" } : undefined}
       >
         <div className="nda-guide-head">
@@ -1093,6 +1119,7 @@ function TutorialOverlayInner({
           </p>
           <h2 className="font-dot nda-guide-title">{step.title}</h2>
         </div>
+        <div onPointerDown={() => { if (!readDoneRef.current) setTapSignal((n) => n + 1); }}>
         <GuideBubble
           key={`${kind}-${step.id}`}
           fast={kind === "battle"}
@@ -1104,11 +1131,12 @@ function TutorialOverlayInner({
             setReadDone(d);
           }}
         />
+        </div>
         {step.manual && (
           <button
             type="button"
             className="font-dot nda-guide-main-btn"
-            disabled={!manualReady || !readDone}
+            disabled={!manualReady}
             aria-label={step.manual}
             onClick={manualNext}
           >

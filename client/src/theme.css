@@ -15081,3 +15081,16 @@ html.nda-inapp .nda-guide-panel--top {
 .platinum-ticket-name { touch-action: none; }
 .platinum-ticket img, .gacha-dial-big img { pointer-events: none; -webkit-user-drag: none; user-select: none; }
 .gacha-dial-big, .platinum-ticket { touch-action: none !important; }
+
+/* nda-surume-usability-v1: 吹き出しは下部固定・コンパクト。
+   対象が隠れないよう本文側に下余白を確保する。 */
+.nda-guide-panel--fixed{bottom:calc(env(safe-area-inset-bottom,0px) + 84px) !important;top:auto !important;transform:translateX(-50%) !important;padding:6px 12px 8px !important}
+.nda-guide-panel--fixed .nda-guide-title{font-size:clamp(16px,4vw,20px)}
+.nda-guide-panel--fixed .nda-guide-bubble{margin-top:4px;padding:6px 10px !important}
+.nda-guide-panel--fixed .nda-guide-char{width:42px;height:42px}
+.nda-guide-panel--fixed .nda-guide-text{min-height:2.2em;font-size:clamp(14px,3.8vw,17px)}
+.nda-guide-panel--fixed .nda-guide-main-btn{margin-top:6px;padding:8px 14px;font-size:17px}
+body:has(.nda-guide-panel--fixed) .summon-screen{padding-bottom:calc(84px + 168px + var(--shell-bottom,0px)) !important}
+body:has(.nda-guide-panel--fixed) main{padding-bottom:168px}
+.platinum-ticket-confirm{flex:none;align-self:stretch;min-width:64px}
+.platinum-ticket-confirm:disabled{opacity:.45}
