@@ -15152,3 +15152,17 @@ body:has(.nda-guide-panel--fixed) main{padding-bottom:168px}
 @media (prefers-reduced-motion: reduce){
   .app-root--summon{transition:none}
 }
+
+/* nda-kb-fit-v2 (2026-12-22): Safari実機で全体scale方式は
+   縮んだ画面の下に水色空白が残ったため廃止。キーボード中は
+   可視高さ(--app-h=visualViewport.height)に専用レイアウトで
+   収める。背景は可視領域全体を埋め、空白を出さない。 */
+@media (max-width:767px){
+  html.nda-kb-open .app-root--summon{transform:none !important;height:var(--app-h,100dvh) !important;overflow:hidden !important}
+  html.nda-kb-open .summon-screen{height:100% !important;padding-bottom:8px !important;gap:4px !important;overflow:hidden !important}
+  html.nda-kb-open body:has(.nda-guide-panel--fixed) .summon-screen{padding-bottom:8px !important}
+  html.nda-kb-open .summon-screen--gacha-only>.summon-stage{flex:1 1 auto !important;min-height:0 !important}
+  html.nda-kb-open .summon-screen--gacha-only .gacha-stage{height:calc(var(--app-h,100dvh) - 240px) !important;min-height:160px !important;max-height:calc(var(--app-h,100dvh) - 240px) !important}
+  html.nda-kb-open .platinum-ticket{flex:none !important;margin-bottom:0 !important}
+  html.nda-kb-open .nda-guide-panel--fixed{display:none !important}
+}

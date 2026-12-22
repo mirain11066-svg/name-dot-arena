@@ -52,22 +52,18 @@ installI18nDom(); // nda-i18n-major-v2: 主要画面の直書きUI文言を辞�
       : null;
     if (!typingEl || Math.abs(w - fullW) > 2) { fullH = h; fullW = w; }
     const kbH = typingEl && fullH - h > 80 ? fullH - h : 0;
-    if (kbH > 0 && typingEl) {
-      // 縮小は0.75まで（チケット文字を読みやすく保つ）。足りない
-      // 分だけ持ち上げ、入力欄の下端を可視領域の下端-12pxへ。
-      const s = Math.max(0.75, Math.min(1, h / fullH));
-      const unscaledBottom = (typingEl.getBoundingClientRect().bottom + kbY) / kbScale;
-      kbY = Math.max(0, unscaledBottom * s - (h - 12));
-      kbScale = s;
-    } else {
-      kbScale = 1;
-      kbY = 0;
-    }
+    // nda-kb-fit-v2 (2026-12-22): 全体scaleはSafari実機で
+    // 縮んだ画面の下に水色空白が残ったため廃止。可視高さを
+    // そのまま --app-h にし、theme.css の kb-open 専用
+    // レイアウトで機体・チケットを可視領域に収める。
+    kbScale = 1;
+    kbY = 0;
     document.documentElement.classList.toggle("nda-kb-open", kbH > 0);
     rootStyle.setProperty("--nda-kb-shift", `${Math.round(kbH)}px`);
     rootStyle.setProperty("--nda-kb-scale", kbScale.toFixed(4));
     rootStyle.setProperty("--nda-kb-y", `${Math.round(kbY)}px`);
-    rootStyle.setProperty("--app-h", `${kbH > 0 ? fullH : h}px`);
+    rootStyle.setProperty("--app-h", `${h}px`);
+    rootStyle.setProperty("--nda-kb-vis", `${h}px`);
     rootStyle.setProperty("--nda-vvw", `${w}px`);
     const topGap = vv ? Math.max(0, vv.offsetTop) : 0;
     const bottomGap = vv ? Math.max(0, window.innerHeight - vv.offsetTop - vv.height) : 0;
