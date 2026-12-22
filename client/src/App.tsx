@@ -462,9 +462,9 @@ function vibrateCardGet(rarity: string, alreadyOwned: boolean) {
     if (!window.matchMedia?.("(pointer: coarse)").matches) return;
     const pattern = alreadyOwned
       ? [14, 40, 14]
-      : rarity === "splr" || rarity === "lr" || rarity === "sp" || rarity === "legend"
+      : rarity === "lr" || rarity === "legend"
         ? [22, 45, 22, 45, 70]
-        : rarity === "ur" || rarity === "ssr" || rarity === "super"
+        : rarity === "ur" || rarity === "ssr" || rarity === "sr"
           ? [18, 40, 18, 40, 45]
           : [16, 40, 28];
     navigator.vibrate(pattern);
@@ -514,10 +514,10 @@ type ImportResult = ApiResponse<typeof api, "importCard">;
 // code summon: two counter-rotating rarity ray wheels, a
 // pillar of light, shockwave rings, a radial burst of star
 // sparks, swaying dot confetti, lingering twinkles and a
-// NEW! stamp — grander for SP / SPLR / UR.
+// NEW! stamp — grander for SP / LR / UR.
 function AcquisitionCelebration({ card, alreadyOwned }: { card: Card; alreadyOwned: boolean }) {
   const rc = RARITY_COLOR[card.rarity] ?? "#38bdf8";
-  const grand = card.rarity === "splr" || card.rarity === "sp" || card.rarity === "legend";
+  const grand = card.rarity === "lr" || card.rarity === "legend";
   const confettiColors = [rc, "#f4c92f", "#ffffff", ELEMENT_COLORS[card.elementId] ?? "#38bdf8", "#f06292", "#3ecf8a"];
   const burstCount = grand ? 30 : 18;
   return (
@@ -652,11 +652,9 @@ function AcquisitionCelebration({ card, alreadyOwned }: { card: Card; alreadyOwn
           className="reveal-stamp font-dot absolute -right-2 top-3 z-20 px-3 py-1 text-[17px] font-bold"
           style={{
             background:
-              card.rarity === "splr"
+              card.rarity === "lr"
                 ? "linear-gradient(100deg,#b06af0,#7ac7ff 40%,#ffffff 62%,#f49ac1)"
-                : card.rarity === "sp"
-                  ? "linear-gradient(100deg,#f4532a,#f4c92f 30%,#3ecf8a 55%,#38bdf8 78%,#b06af0)"
-                  : `linear-gradient(180deg,#ffe98a,${rc})`,
+                : `linear-gradient(180deg,#ffe98a,${rc})`,
             color: "#1a0f2e",
             border: "2.5px solid #0b0f22",
             borderRadius: 10,
@@ -680,7 +678,7 @@ function LrFirstChuriaPopup({ card, alreadyOwned }: { card: Card; alreadyOwned: 
   const [step, setStep] = useState(0);
   const [show, setShow] = useState(false);
   useEffect(() => {
-    if (card.rarity !== "splr") return;
+    if (card.rarity !== "lr") return;
     try {
       if (alreadyOwned) { localStorage.setItem("nda-lr-first-churia-v1", "1"); return; }
       if (!localStorage.getItem("nda-lr-first-churia-v1")) setShow(true);
@@ -2778,7 +2776,7 @@ const EMPTY_FILTER: CardFilterState = {
   dir: -1,
 };
 const RARITY_ORDER: Record<string, number> = {
-  normal: 0, rare: 1, sr: 2, super: 3, ultra: 3, legend: 4, sp: 4, splr: 5,
+  normal: 0, rare: 1, sr: 2, ultra: 3, legend: 4, lr: 5,
 };
 function filterActiveCount(f: CardFilterState): number {
   return (
@@ -3050,7 +3048,7 @@ function CardFilterBar({
   );
 }
 
-type AlbumTab = "monster" | "item" | "sp" | "mycolle"; // nda-mycolle-v1
+type AlbumTab = "monster" | "item" | "urlr" | "mycolle"; // nda-mycolle-v1
 
 // ---- Collection joy helpers ----------------------------------
 // Favourites live on this device only (localStorage): a ★ the
@@ -3204,10 +3202,10 @@ function CollectionView({
   const [detailId, setDetailId] = useState<number | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [albumTab, setAlbumTab] = useState<AlbumTab>(() =>
-    cards.some((c) => c.rarity !== "legend" && c.rarity !== "splr" && c.classId !== "item")
+    cards.some((c) => c.rarity !== "legend" && c.rarity !== "lr" && c.classId !== "item")
       ? "monster"
-      : cards.some((c) => c.rarity === "legend" || c.rarity === "splr")
-        ? "sp"
+      : cards.some((c) => c.rarity === "legend" || c.rarity === "lr")
+        ? "urlr"
         : "item",
   );
   const [filter, setFilter] = useState<CardFilterState>(EMPTY_FILTER);
@@ -3632,21 +3630,21 @@ function CollectionView({
   }
 
   const tabFiltered =
-    albumTab === "sp"
-      ? cards.filter((c) => c.rarity === "legend" || c.rarity === "splr")
+    albumTab === "urlr"
+      ? cards.filter((c) => c.rarity === "legend" || c.rarity === "lr")
       : albumTab === "item"
         ? cards.filter((c) => c.classId === "item")
-        : cards.filter((c) => c.rarity !== "legend" && c.rarity !== "splr" && c.classId !== "item");
+        : cards.filter((c) => c.rarity !== "legend" && c.rarity !== "lr" && c.classId !== "item");
   const tabCounts: Record<AlbumTab, number> = {
     mycolle: 0,
-    monster: cards.filter((c) => c.rarity !== "legend" && c.rarity !== "splr" && c.classId !== "item").length,
+    monster: cards.filter((c) => c.rarity !== "legend" && c.rarity !== "lr" && c.classId !== "item").length,
     item: cards.filter((c) => c.classId === "item").length,
-    sp: cards.filter((c) => c.rarity === "legend" || c.rarity === "splr").length,
+    urlr: cards.filter((c) => c.rarity === "legend" || c.rarity === "lr").length,
   };
   // Every rarity tier the player holds, rarest first: each
   // chip is also a one-tap filter, so the haul summary and
   // the hunt for a tier are the same control.
-  const rarityCounts = ["splr", "legend", "ultra", "sr", "rare", "normal"]
+  const rarityCounts = ["lr", "legend", "ultra", "sr", "rare", "normal"]
     .map((key) => ({ key, label: RARITY_LABEL[key] ?? key, n: cards.filter((c) => c.rarity === key).length }))
     .filter((r) => r.n > 0);
   const elementsOwned = ownedElements(cards);
@@ -3672,7 +3670,7 @@ function CollectionView({
   const albumTabs: { id: AlbumTab; label: string }[] = [
     { id: "monster", label: "モンスター" },
     { id: "item", label: "アイテム" },
-    { id: "sp", label: "UR・LR" },
+    { id: "urlr", label: "UR・LR" },
     // マイコレはタブではなく右上入口が正
     // (nda-mycolle-entry-topright-v1)。
   ];
@@ -4695,7 +4693,7 @@ function DeckView({
   }
 
   // The same deployment rules the battle picker enforces:
-  // SPLR and the solo streamers fight alone. アクジキング
+  // LR and the solo streamers fight alone. アクジキング
   // counts as one card like everyone else
   // (nda-guzzlord-one-slot-v1).
   function toggleMonster(id: number) {
@@ -4703,20 +4701,20 @@ function DeckView({
     const speciesOf = (cid: number) =>
       (byId.get(cid)?.appearance as Appearance | undefined)?.species;
     const isSolo = (cid: number) => speciesOf(cid) === "hanjou" || speciesOf(cid) === "takada";
-    const isSplr = (cid: number) => byId.get(cid)?.rarity === "splr";
+    const isLr = (cid: number) => byId.get(cid)?.rarity === "lr";
     const weightOf = (_cid: number) => 1;
     if (editing.cardIds.includes(id)) {
       setNotice(null);
       setEditing({ ...editing, cardIds: editing.cardIds.filter((x) => x !== id) });
       return;
     }
-    if (isSolo(id) || isSplr(id)) {
-      setNotice(isSplr(id) ? "LRカードは1枚だけ出陣できる" : "このカードは1枚だけで出陣する");
+    if (isSolo(id) || isLr(id)) {
+      setNotice(isLr(id) ? "LRカードは1枚だけ出陣できる" : "このカードは1枚だけで出陣する");
       setLastSet({ id, n: Date.now() });
       setEditing({ ...editing, cardIds: [id] });
       return;
     }
-    const base = editing.cardIds.filter((x) => !isSolo(x) && !isSplr(x));
+    const base = editing.cardIds.filter((x) => !isSolo(x) && !isLr(x));
     const weight = base.reduce((a, x) => a + weightOf(x), 0);
     if (weight + weightOf(id) > 3) {
       setNotice("モンスターは最大3枚まで");
@@ -5197,11 +5195,11 @@ function CardsHubView({
 }) {
   const monsters = cards.filter((c) => c.classId !== "item").length;
   const items = cards.length - monsters;
-  const splr = cards.filter((c) => c.rarity === "splr").length;
+  const lr = cards.filter((c) => c.rarity === "lr").length;
   const sp = cards.filter((c) => c.rarity === "legend").length;
   // The three proudest cards fan out over the hub hero:
   // rarest first, then the biggest HP.
-  const rarityRank: Record<string, number> = { splr: 5, legend: 4, sp: 4, ultra: 3, super: 3, sr: 2, rare: 1, normal: 0 };
+  const rarityRank: Record<string, number> = { lr: 5, legend: 4, ultra: 3, sr: 2, rare: 1, normal: 0 };
   const showcase = [...cards]
     .filter((c) => c.classId !== "item")
     .sort((a, b) => (rarityRank[b.rarity] ?? 0) - (rarityRank[a.rarity] ?? 0) || b.hp - a.hp)
@@ -5261,7 +5259,7 @@ function CardsHubView({
           <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5" aria-label="レアリティ別の枚数">
             {[
               { label: `モンスター ${monsters}`, kind: "monster", bg: "linear-gradient(180deg,#7dd3fc,#2a7ab0)", fg: "#06283f" },
-              ...(splr > 0 ? [{ label: `LR ${splr}`, bg: RARITY_COLOR.splr ?? "#c9a6ff", fg: "#0a0f24" }] : []),
+              ...(lr > 0 ? [{ label: `LR ${lr}`, bg: RARITY_COLOR.lr ?? "#c9a6ff", fg: "#0a0f24" }] : []),
               ...(sp > 0 ? [{ label: `UR ${sp}`, bg: RARITY_COLOR.legend ?? "#e60033", fg: "#ffffff" }] : []),
               { label: `アイテム ${items}`, kind: "item", bg: "linear-gradient(180deg,#ffe98a,#d9a91f)", fg: "#2a1c00" },
             ].map((chip) => (
@@ -5731,7 +5729,7 @@ function ShopView({ cards }: { cards: Card[] }) {
       const done = cards.find((c) => c.id === cardId) ?? confirmCard;
       setConfirmCard(null);
       if (done) setCelebrateCard({ ...done, premium: true });
-      playAcquisitionSe("splr");
+      playAcquisitionSe("lr");
       try { navigator.vibrate?.([60, 40, 120]); } catch { /* ignore */ }
       setMsg(`「${data.cardName}」がプレミアム化した！（スリーブ残り ${data.premiumSeals}枚）`);
       void queryClient.invalidateQueries();
@@ -6835,10 +6833,9 @@ function TitleScreen({ leaving, onStart, heroCards }: { leaving: boolean; onStar
   }, [heroCount]);
   const heroArt = heroCards && heroCards.length ? heroCards[heroIdx % heroCards.length] : null;
   const heroFrameBg = !heroArt ? undefined
-    : heroArt.rarity === "splr" ? "linear-gradient(115deg,#9a5cf0,#7cc7ff,#f4f6fb,#ffd7ec,#b18cff,#7cc7ff,#f4f6fb,#ffd7ec)"
+    : heroArt.rarity === "lr" ? "linear-gradient(115deg,#9a5cf0,#7cc7ff,#f4f6fb,#ffd7ec,#b18cff,#7cc7ff,#f4f6fb,#ffd7ec)"
     : heroArt.rarity === "legend" ? "linear-gradient(115deg,#8f0020,#e60033,#ff5c7a,#b3001b,#8f0020,#e60033,#ff8fa3)"
-    : heroArt.rarity === "sp" ? "linear-gradient(115deg,#f4b92f,#f06292,#9a5cf0,#38bdf8,#3ecf5a,#f4b92f,#f06292)"
-    : heroArt.rarity === "ultra" || heroArt.rarity === "super" ? "linear-gradient(115deg,#5b21b6,#9a5cf0,#c9a6ff,#7c3aed,#5b21b6,#9a5cf0,#c9a6ff)"
+    : heroArt.rarity === "ultra" ? "linear-gradient(115deg,#5b21b6,#9a5cf0,#c9a6ff,#7c3aed,#5b21b6,#9a5cf0,#c9a6ff)"
     : heroArt.rarity === "sr" ? "linear-gradient(115deg,#8a5a00,#f4c92f,#fff3b0,#d97706,#8a5a00,#f4c92f,#fff3b0)"
     : heroArt.rarity === "rare" ? "linear-gradient(115deg,#3fa7f5,#9adcff,#3fa7f5,#7ab8f5)"
     : "linear-gradient(115deg,#5a6890,#8d99b8,#5a6890,#8d99b8)";
