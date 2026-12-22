@@ -221,10 +221,10 @@ export function stitchCard(name: string): GeneratedCard {
 }
 export const KIRYU_NAMES = ["桐生一馬", "Kiryu"];
 export function kiryuCard(name: string): GeneratedCard {
-  // Upgraded to the 龍が如く batch spec (2026-12-06): SPLR, the
+  // Upgraded to the 龍が如く batch spec (2026-12-06): LR, the
   // guts ability 堂島の龍の根性, an all-target roar, and the
   // generated batch art under the rkkiryu species key.
-  return { ...extraFixedCard(name, { epithet: "堂島の龍", classId: "hero", elementId: "brave", subElementId: "brave", hp: 210, atk: 34, spd: 27, form: "humanoid", species: "rkkiryu", skin: "#ffe0d0", hair: "#23232e", primary: "#e8ecf2", secondary: "#ffffff", accent: "#e8ecf2", s1: ["龍の鉄拳", 280, "brave"], s2: ["龍の咆哮", 105, "brave"], d1: "渾身の鉄拳で敵1体を殴り倒す。", d2: "龍の咆哮と共に衝撃波を放ち、敵全体を攻撃する。", ab: ["堂島の龍の根性", "倒れる攻撃を受けても、1度だけHP1で耐える。"] }), rarity: "splr" };
+  return { ...extraFixedCard(name, { epithet: "堂島の龍", classId: "hero", elementId: "brave", subElementId: "brave", hp: 210, atk: 34, spd: 27, form: "humanoid", species: "rkkiryu", skin: "#ffe0d0", hair: "#23232e", primary: "#e8ecf2", secondary: "#ffffff", accent: "#e8ecf2", s1: ["龍の鉄拳", 280, "brave"], s2: ["龍の咆哮", 105, "brave"], d1: "渾身の鉄拳で敵1体を殴り倒す。", d2: "龍の咆哮と共に衝撃波を放ち、敵全体を攻撃する。", ab: ["堂島の龍の根性", "倒れる攻撃を受けても、1度だけHP1で耐える。"] }), rarity: "lr" };
 }
 export const RYU_NAMES = ["リュウ", "Ryu"];
 export function ryuCard(name: string): GeneratedCard {

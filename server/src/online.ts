@@ -184,13 +184,13 @@ async function validateDeck(ctx: Ctx, deck: Deck): Promise<void> {
   if (cardIds.length !== deck.cardIds.length || itemIds.length !== deck.itemIds.length) {
     throw new Error("同じカードは重複して出撃できない");
   }
-  let splr = 0;
+  let lr = 0;
   let solo = false;
   for (const id of cardIds) {
     const rows = await db.select().from(schema.cards).where(eq(schema.cards.id, id)).limit(1);
     const card = rows[0];
     if (!card || card.classId === "item") throw new Error("出撃カードが見つからない");
-    if (card.rarity === "splr") splr += 1;
+    if (card.rarity === "lr" || card.rarity === "splr") lr += 1;
     // オンライン統合登録: a deck card appearing in online
     // versus is registered into the canonical registry
     // (first registration wins, shared by everyone). Decks
@@ -215,7 +215,7 @@ async function validateDeck(ctx: Ctx, deck: Deck): Promise<void> {
       // Appearance is written by the game itself; ignore.
     }
   }
-  if (splr > 1) throw new Error("LRカードは1枚だけ出撃できる");
+  if (lr > 1) throw new Error("LRカードは1枚だけ出撃できる");
   if (solo && cardIds.length > 1) throw new Error("はんじょう・高田健志は一枚でしか戦えない");
   for (const id of itemIds) {
     const rows = await db.select().from(schema.cards).where(eq(schema.cards.id, id)).limit(1);

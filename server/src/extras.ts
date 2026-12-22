@@ -98,7 +98,7 @@ export const CAMPAIGN_DEFS: CampaignDef[] = [
 
 // The password-only limited card. HP sits in the ordinary
 // 800-1100 band; rarity SP (rainbow) marks it as special
-// without taking the party's single SPLR slot.
+// without taking the party's single LR slot.
 export const LIMITED_CARD: GeneratedCard = {
   name: "アリーナの守護者ドッ太",
   epithet: "開幕記念限定",

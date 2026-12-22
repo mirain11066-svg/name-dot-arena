@@ -9,7 +9,7 @@ export const cards = sqliteTable("cards", {
   classId: text("class_id").notNull(),
   elementId: text("element_id").notNull(),
   rarity: text("rarity", {
-    enum: ["normal", "rare", "sr", "super", "ultra", "legend", "sp", "splr"],
+    enum: ["normal", "rare", "sr", "ultra", "legend", "lr"],
   }).notNull(),
   level: integer("level").notNull().default(1),
   exp: integer("exp").notNull().default(0),
@@ -103,7 +103,7 @@ export const profile = sqliteTable("profile", {
 export const blankCards = sqliteTable("blank_cards", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   rarity: text("rarity", {
-    enum: ["normal", "rare", "super", "ultra", "legend"],
+    enum: ["normal", "rare", "sr", "ultra", "legend"],
   }).notNull(),
   createdAt: integer("created_at", { mode: "timestamp_ms" })
     .notNull()

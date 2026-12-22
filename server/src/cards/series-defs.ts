@@ -625,7 +625,7 @@ export var TA_DEFS = [
   { name: "ビアージョ・ブゾーニ", aliases: ["ビアージョ・ブゾーニ", "ビアージョ", "Biagio Busoni"], epithet: "ローマ正教の司教", classId: "priest", elementId: "light", subElementId: "faker", hp: 155, atk: 29, spd: 23, form: "humanoid", species: "tabiagio", s1: ["十字教の霊装", 230, "light"], d1: "司教の霊装の光で敵1体を遠距離から攻撃する", s2: ["女王艦隊の砲撃", 100, "water"], d2: "アドリア海女王の艦隊が一斉砲撃し、敵全体を遠距離から攻撃する" },
   { name: "リドヴィア・ロレンツェッティ", aliases: ["リドヴィア・ロレンツェッティ", "リドヴィア", "Ridovia Lorenzetti"], epithet: "使徒十字の担い手", classId: "priest", elementId: "light", subElementId: null, hp: 150, atk: 28, spd: 24, form: "humanoid", species: "talidovia", s1: ["使徒十字", 240, "light"], d1: "都市一つを支配する使徒十字の力で敵1体を遠距離から攻撃する", s2: ["癒しの祈祷", 170, "light"], d2: "修道女の祈祷。味方1人のHPを回復する。" }
 ];
-export var TA_SPLR_NAMES = new Set(["アレイスター・クロウリー", "エイワス", "オティヌス", "僧正", "娘々", "ネフテュス", "キメラ", "ゾンビ", "テスカトリポカ", "コロンゾン"]);
+export var TA_LR_NAMES = new Set(["アレイスター・クロウリー", "エイワス", "オティヌス", "僧正", "娘々", "ネフテュス", "キメラ", "ゾンビ", "テスカトリポカ", "コロンゾン"]);
 export function generateTABatchCard(name) {
   const def = TA_DEFS.find((d) => d.name === name);
   if (!def)
@@ -654,7 +654,7 @@ export function generateTABatchCard(name) {
     d2: def.d2,
     ab: def.ab
   });
-  return TA_SPLR_NAMES.has(name) ? { ...card, rarity: "splr" } : card;
+  return TA_LR_NAMES.has(name) ? { ...card, rarity: "lr" } : card;
 }
 for (const def of TA_DEFS) {
   for (const alias of def.aliases)
@@ -973,7 +973,7 @@ export var MM_DEFS = [
   { name: "アルベルティーヌ", aliases: ["アルベルティーヌ", "Albertine"], epithet: "落書きの魔女", classId: "monster", elementId: "horror", subElementId: "faker", hp: 165, atk: 28, spd: 27, form: "ghost", species: "mmalbertine", s1: ["落書きの悪意", 240, "faker"], d1: "落書きの悪意で敵1体を遠距離から攻撃する。", s2: ["子供の落書き", 150, "faker"], d2: "子供の落書きで敵1体を遠距離から惑わす。中確率で混乱状態にする。" },
   { name: "アンソニー", aliases: ["アンソニー", "Anthony"], epithet: "薔薇園の使い魔", classId: "monster", elementId: "earth", subElementId: "horror", hp: 115, atk: 23, spd: 24, form: "plant", species: "mmanthony", s1: ["綿毛の突撃", 200, "earth"], d1: "綿毛の体で敵1体に突撃する。", s2: ["綿毛の群れ", 100, "earth"], d2: "綿毛の群れで敵全体に突撃する。" }
 ];
-export var MM_SPLR_NAMES = new Set(["アルティメットまどか", "悪魔ほむら", "ワルプルギスの夜", "クリームヒルト・グレッチェン"]);
+export var MM_LR_NAMES = new Set(["アルティメットまどか", "悪魔ほむら", "ワルプルギスの夜", "クリームヒルト・グレッチェン"]);
 export function generateMMBatchCard(name) {
   const def = MM_DEFS.find((d) => d.name === name);
   if (!def)
@@ -1002,7 +1002,7 @@ export function generateMMBatchCard(name) {
     d2: def.d2,
     ab: def.ab
   });
-  return MM_SPLR_NAMES.has(name) ? { ...card, rarity: "splr" } : card;
+  return MM_LR_NAMES.has(name) ? { ...card, rarity: "lr" } : card;
 }
 for (const def of MM_DEFS) {
   for (const alias of def.aliases)

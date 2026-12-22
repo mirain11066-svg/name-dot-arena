@@ -9,7 +9,7 @@ export * from "./card-core";
 import {
 CLASSES, CLOTHS, ELEMENTS, ELEMENT_COLORS, ELEMENT_EPITHETS, ELEMENT_SKILLS, EYES, HAIRS,
 NEUTRAL_EPITHETS, RARITY_MULT, SKINS, clampHp, defenseForCard, formForName, hashName, mulberry32, pick,
-remapOriginalRawHp, remapRawHp, rollRarity, scalePinnedHp, sceneForElement, sushiKindForName
+normalizeRarity, remapOriginalRawHp, remapRawHp, rollRarity, scalePinnedHp, sceneForElement, sushiKindForName
 } from "./card-core";
 import {
 AIPOM_NAMES, AMBIPOM_NAMES, AMPHAROS_NAMES, ARIADOS_NAMES, AZUMARILL_NAMES, BAYLEEF_NAMES,
@@ -7256,7 +7256,7 @@ function applyGenericMechanics(gen) {
     } else if (variant === 8) {
       out = { ...out, skill2Name: "リフレク", skill2Power: 0, skill2Desc: "このターン自分を攻撃した相手へ、受けたダメージの1.5倍を反射する。使用後は2ターン休む。" };
     } else if (variant === 10) {
-      out = { ...out, skill2Name: "道連れの構え", skill2Power: 0, skill2Desc: "このターンに敵カードが自分を倒すと、そのカードを道連れにする。LR・SPLRには効かない。" };
+      out = { ...out, skill2Name: "道連れの構え", skill2Power: 0, skill2Desc: "このターンに敵カードが自分を倒すと、そのカードを道連れにする。LRには効かない。" };
     } else if (variant === 11) {
       out = { ...out, skill2Power: 260 + Math.floor(roll(8) * 31), skill2Desc: "状態異常にかかっているときのみ使用できる。状態異常の効果を無視する。" };
     } else if (variant === 12) {
@@ -7314,7 +7314,9 @@ function ensureCardDescriptions(card) {
   return out;
 }
 function generateFromName(rawName) {
-  return ensureCardDescriptions(applyGenericMechanics(remapHpForBalance(withPsychicElement(generateFromNameInner(rawName)))));
+  const card = ensureCardDescriptions(applyGenericMechanics(remapHpForBalance(withPsychicElement(generateFromNameInner(rawName)))));
+  // nda-sp-abolish-v1: only N/R/SR/SSR/UR/LR ever leave here.
+  return { ...card, rarity: normalizeRarity(card.rarity) };
 }
 
 // generateFromNameInner is exported for scripts/check-data.mjs
