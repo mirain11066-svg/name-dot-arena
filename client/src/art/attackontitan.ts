@@ -12,7 +12,7 @@ import reinerArt from "../assets/reiner-art.webp";
 import christaArt from "../assets/christa2026-art-v1.webp"; // nda-christa-20261222
 import historiaArt from "../assets/historia2026-art-v1.webp"; // nda-christa-20261222
 import mikasa2026Art from "../assets/mikasa2026-art-v1.webp"; // nda-mikasa-20261222 トロスト区背景
-import armin2026Art from "../assets/armin2026-art-v1.webp"; // nda-armin-20261222 トロスト区背景
+import armin2026Art from "../assets/armin2026-art-v2.webp"; // nda-armin-20261222 トロスト区背景
 
 export const ART: Record<string, { src: string; objectPosition: string }> = {
   eren: { src: erenArt, objectPosition: "50% 50%" },
