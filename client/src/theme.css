@@ -15189,3 +15189,18 @@ body:has(.nda-guide-panel--fixed) main{padding-bottom:168px}
   html.nda-kb-open .platinum-ticket-name{min-height:44px !important;font-size:19px !important}
   html.nda-kb-open .platinum-ticket-confirm{min-width:64px !important;min-height:44px !important}
 }
+
+/* nda-kb-label-v5 (2026-12-22): Safari実機20:25、キーボード中
+   「モンスター」ラベルが上端で見切れ、「アイテム」が機体に
+   重なって読みにくい。ラベルは投入口の上17pxに置かれ、
+   ステージのoverflow:hiddenで切れていた。キーボード中は
+   ステージ外も見せ、上余白を確保し、ラベルを少し小さく
+   影付きにして重なっても読めるようにする。チケットを
+   わずかに締めて機体ステージを16px広げる。 */
+@media (max-width:767px){
+  html.nda-kb-open .summon-screen{padding-top:22px !important;padding-bottom:6px !important;gap:6px !important}
+  html.nda-kb-open .summon-screen--gacha-only .gacha-stage{height:calc(var(--app-h,100dvh) - 172px) !important;min-height:180px !important;max-height:calc(var(--app-h,100dvh) - 172px) !important;overflow:visible !important}
+  html.nda-kb-open .gacha-dropzone .gacha-tier-label{top:-15px !important;width:112px !important;font-size:12.5px !important;z-index:8 !important;filter:drop-shadow(0 1px 2px rgba(255,248,220,.95)) drop-shadow(0 2px 3px rgba(74,50,0,.45))}
+  html.nda-kb-open .summon-screen--gacha-only .platinum-ticket,
+  html.nda-kb-open .platinum-ticket{width:min(312px,84vw) !important;max-width:min(312px,84vw) !important;padding:8px 14px 10px !important}
+}
