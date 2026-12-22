@@ -4744,7 +4744,7 @@ function DeckView({
           ★ おまかせ編成 ★
         </button>
         {decksQuery.isPending && (
-          <p className="mt-6 text-center text-[13px] text-[#7d8db0]">読み込み中…</p>
+          <p className="nda-loading-note mt-6 text-center text-[15px]">読み込み中…少し待ってね</p>
         )}
         {!decksQuery.isPending && decks.length === 0 && (
           <p className="mx-auto mt-6 max-w-[420px] rounded-2xl px-4 py-4 text-center text-[13px] font-bold leading-relaxed text-[#5a3d05]" style={{ background: "linear-gradient(180deg,#fffaf0,#f3e5bd)", border: "2px solid #b98d2f", boxShadow: "0 3px 0 #6e4f08" }}>
@@ -5774,6 +5774,8 @@ function ShopView({ cards }: { cards: Card[] }) {
       <h2 className="font-dot text-[22px] font-black text-[#5a3d05]" style={{ textShadow: "0 1.5px 0 #fff, 0 0 14px rgba(255,233,168,0.9)" }}>
         ショップ
       </h2>
+      {/* nda-surume-deep-v3: CPが何か分からないまま登場させない */}
+      <p className="font-dot mt-1 text-[13px] font-bold text-[#6b4d12]">CPはバトルやガチャで集まるゲーム内のお金だよ。ここでアイテムと交換できるよ。</p>
       <p className="font-dot mt-1 text-[13px] font-bold text-[#6b4d12]" style={{ textShadow: "0 1px 0 rgba(255,255,255,0.85)" }}>
         所持CP <span className="text-[16px] font-black text-[#7a5200]">{coins.toLocaleString()} CP</span>
         <span className="mx-2 text-[#b98d2f]">|</span>
@@ -7646,7 +7648,7 @@ export function App() {
         )}
         {tab === "deck" && <DeckView cards={cards} onBattleDeck={goBattleDeck} />}
         {tab === "battle" && (
-          <Suspense fallback={<div style={{padding:40,textAlign:"center",fontWeight:800}}>読み込み中…</div>}><BattleView
+          <Suspense fallback={<div className="nda-loading-note" style={{padding:40,textAlign:"center",fontWeight:800}}>読み込み中…少し待ってね</div>}><BattleView
             key={battleEntry.nonce}
             initialMode={battleEntry.mode === "score" ? null : battleEntry.mode}
             initialScoreAttack={battleEntry.mode === "score"}

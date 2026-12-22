@@ -17,6 +17,23 @@ import "./kourin-ui-art";
 installArtFallback();
 applyFpsMode(); // nda-fps-setting-v1: 保存済みFPS設定を起動時に反映
 installI18nDom(); // nda-i18n-major-v2: 主要画面の直書きUI文言を辞書で置換
+// nda-surume-deep-v3: 通信が切れたら画面上部に理由と復帰方法を出す。
+// 無反応＝壊れた、に見えるのを防ぐ。戻ったら自動で消える。
+{
+  let banner: HTMLDivElement | null = null;
+  const syncOnline = () => {
+    if (navigator.onLine) { banner?.remove(); banner = null; return; }
+    if (banner) return;
+    banner = document.createElement("div");
+    banner.className = "nda-offline-banner";
+    banner.setAttribute("role", "alert");
+    banner.textContent = "通信が切れているよ。つながったら自動で戻るよ。カードやCPは消えていないよ。";
+    document.body.appendChild(banner);
+  };
+  window.addEventListener("offline", syncOnline);
+  window.addEventListener("online", syncOnline);
+  syncOnline();
+}
 
 // nda-inapp-viewport-v1 (2026-12-21): X等のアプリ内ブラウザは
 // 上下に自前UIバーが被り、100dvh が「見えている高さ」と

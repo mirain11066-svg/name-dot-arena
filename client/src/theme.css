@@ -15315,3 +15315,29 @@ button[aria-label="閉じる"],button[aria-label="戻る"],button[aria-label*="�
   .profile-setup{padding-left:12px !important;padding-right:12px !important}
   button[aria-label*="戦う"]{width:min(92vw,420px)}
 }
+
+/* nda-surume-deep-v3 (2026-12-22): 深掘り第3弾。
+   音・文字・色覚・誤操作・通信・通貨・戻り道。 */
+/* 音: スライダーのつまみを大きく、押す場所が分かる形に */
+input[type="range"]{min-height:44px !important;cursor:pointer}
+input[type="range"]::-webkit-slider-thumb{width:30px;height:30px}
+input[type="range"]::-moz-range-thumb{width:30px;height:30px}
+/* 文字: 小さすぎる文字を底上げ、薄い灰色文字を濃く */
+.text-\[10px\],.text-\[11px\]{font-size:12px !important}
+.text-\[\#7d8db0\]{color:#42557d !important}
+.text-\[\#8a7a55\],.text-\[\#9a8a68\]{color:#5f4d24 !important}
+/* 色覚: 選択中は色だけでなく下線＋太字、押せないは斜線感＋薄さ */
+.rivals-nav button{font-size:12.5px !important;font-weight:800}
+.rivals-nav button[aria-current="page"]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
+button:disabled{opacity:.55 !important;filter:grayscale(.7);cursor:not-allowed !important}
+button:focus-visible{outline:3px solid #1a4fd6 !important;outline-offset:2px;box-shadow:0 0 0 5px #fff !important}
+/* 危険操作: 削除系は赤い破線枠で他と形でも区別 */
+button[aria-label*="削除"]{outline:2px dashed #b91c1c;outline-offset:1px}
+/* 連打: 押した反応を即見せる */
+button:active:not(:disabled){transform:translateY(1px) scale(.99)}
+/* 通信切れバナー（main.tsxが表示） */
+.nda-offline-banner{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 10px);z-index:2000;max-width:92vw;padding:12px 18px;border-radius:16px;background:#3a2403;color:#fff3d6;border:3px solid #ffb020;font-weight:800;font-size:15px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+/* 読み込み: 進んでる感（点滅で止まって見えない） */
+@keyframes nda-loading-pulse{0%,100%{opacity:.55}50%{opacity:1}}
+.nda-loading-note{animation:nda-loading-pulse 1.2s ease-in-out infinite;font-weight:800}
+@media (prefers-reduced-motion:reduce){.nda-loading-note{animation:none}button:active:not(:disabled){transform:none}}

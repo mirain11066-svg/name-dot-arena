@@ -56,7 +56,7 @@ function VolumeSlider({
         <label htmlFor={`volume-${label}`} className="font-dot text-[15px] text-[#4a3200]">
           {label}
         </label>
-        <span className="font-dot text-[14px] text-[#8a5f08]">{percent}</span>
+        <span className="font-dot text-[14px] text-[#8a5f08]">{percent}%</span>
       </div>
       <input
         id={`volume-${label}`}
@@ -134,8 +134,23 @@ function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void
           onChange={(se) => update({ se })}
         />
         <p className="mt-1 text-[12px] leading-relaxed text-[#6b4d12]">
-          マスター音量は全体、音楽はBGM、効果音はガチャやバトルの音にかかるよ。この端末に保存されるよ。
+          マスター音量は全体、音楽はBGM、効果音はガチャやバトルの音にかかるよ。この端末に保存されるよ。音が出ないときは端末の消音スイッチも見てね。
         </p>
+        {/* nda-surume-deep-v3: 一発で消音/復帰。元の音量は覚えておく */}
+        <button type="button" className="font-dot mt-2 min-h-[48px] w-full rounded-xl text-[15px] font-black"
+          style={{ background: "linear-gradient(180deg,#fffdf4,#f3e5bd)", border: "2.5px solid #a87b14", color: "#4a3200" }}
+          onClick={() => {
+            if (settings.master > 0) {
+              try { localStorage.setItem("nda-master-before-mute", String(settings.master)); } catch { /* ignore */ }
+              update({ master: 0 });
+            } else {
+              let prev = 0.8;
+              try { prev = Number(localStorage.getItem("nda-master-before-mute")) || 0.8; } catch { /* ignore */ }
+              update({ master: prev });
+            }
+          }}>
+          {settings.master > 0 ? "音を全部消す" : "音を戻す"}
+        </button>
       </section>
       <section
         aria-label="FPS設定"
