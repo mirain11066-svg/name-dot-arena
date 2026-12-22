@@ -98,6 +98,8 @@ export function t(lang: LangCode, key: string): string {
 // （React再描画で日本語に戻ってもMutationObserverが再適用）。
 const LANG_ORDER: LangCode[] = ["ja","en","zh-CN","zh-TW","ko","es","pt","fr","de","it","ru","ar","hi","id","vi","th","tr","nl"];
 const EXTRA: Record<string, string[]> = {
+ "titlePurpose": ["名前を入れてカードを作って戦う","Enter a name, make a card, and battle!","输入名字，制作卡牌来对战！","輸入名字，製作卡牌來對戰！","이름을 넣어 카드를 만들고 배틀!","¡Escribe un nombre, crea una carta y lucha!","Digite um nome, crie uma carta e batalhe!","Entre un nom, crée une carte et combats !","Name eingeben, Karte erstellen und kämpfen!","Inserisci un nome, crea una carta e combatti!","Введи имя, создай карту и сражайся!","أدخل اسمًا واصنع بطاقة وقاتل!","नाम डालो, कार्ड बनाओ और लड़ो!","Masukkan nama, buat kartu, dan bertarung!","Nhập tên, tạo thẻ và chiến đấu!","ใส่ชื่อ สร้างการ์ด แล้วต่อสู้!","İsim gir, kart oluştur ve savaş!","Voer een naam in, maak een kaart en vecht!"],
+ "fightNow": ["戦う","Battle!","对战！","對戰！","배틀!","¡Luchar!","Batalhar!","Combattre !","Kämpfen!","Combatti!","В бой!","قاتل!","लड़ो!","Bertarung!","Chiến đấu!","ต่อสู้!","Savaş!","Vecht!"],
  "monster": [
   "モンスター",
   "Monster",
@@ -3571,6 +3573,12 @@ const PHRASES: Record<string, string[]> = {
   "重新开始教程",
   "重新開始教學",
   "튜토리얼 다시 시작"
+ ],
+ "ぼくはチュリア！名前を入れてカードを作って、そのカードで戦うゲームだよ。上の段はモンスター、下の段はアイテムだよ。": [
+  "I'm Churia! Enter a name to make a card, then battle with it. Top slot is monsters, bottom is items.",
+  "我是チュリア！输入名字制作卡牌，再用它来对战。上段是怪兽，下段是道具。",
+  "我是チュリア！輸入名字製作卡牌，再用它來對戰。上段是怪獸，下段是道具。",
+  "나는 튜리아! 이름을 넣어 카드를 만들고 그 카드로 배틀하는 게임이야. 위 칸은 몬스터, 아래 칸은 아이템이야."
  ],
  "ネームドットアリーナの世界へようこそ！ぼくはチュリア！この世界の案内役さ": [
   "Welcome to Name Dot Arena! I am Churia, your guide!",

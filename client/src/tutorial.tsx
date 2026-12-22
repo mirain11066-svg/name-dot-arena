@@ -704,7 +704,7 @@ export function TutorialWelcome({
     >
       <div className="nda-guide-welcome-card">
         <GuideBubble
-          text="ネームドットアリーナの世界へようこそ！ぼくはチュリア！この世界の案内役さ。名前を書いたチケットを入れてダイヤルを回すと、その名前のカードが生まれるよ。上の段はモンスター、下の段はアイテムだよ。"
+          text="ぼくはチュリア！名前を入れてカードを作って、そのカードで戦うゲームだよ。上の段はモンスター、下の段はアイテムだよ。"
           tapSignal={tapSignal}
           onAllShown={setReadDone}
         />

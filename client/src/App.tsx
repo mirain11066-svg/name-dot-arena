@@ -1257,9 +1257,11 @@ function useSummonEnergy() {
 
 function SummonView({
   onDeck,
+  onBattle,
   cards,
 }: {
   onDeck: () => void;
+  onBattle: () => void;
   cards: Card[];
 }) {
   const queryClient = useQueryClient();
@@ -2525,6 +2527,9 @@ function SummonView({
             </p>
           )}
           <div className="summon-reveal-actions mx-auto mt-3 grid w-full max-w-md grid-cols-2 gap-2">
+            <button type="button" onClick={onBattle} className="col-span-2 min-h-[54px] rounded-xl text-[18px] font-black text-white" style={{ background: "linear-gradient(180deg,#ff7a3c,#d92b2b)", border: "2px solid #8a1408", boxShadow: "0 3px 0 #8a1408" }}>
+              {t(getLanguage(), "fightNow")}
+            </button>
             <button type="button" onClick={onDeck} className="min-h-[50px] rounded-xl bg-[#f4532a] text-[16px] font-bold text-white">
               デッキ編成
             </button>
@@ -6830,6 +6835,8 @@ function TitleScreen({ leaving, onStart, heroCards }: { leaving: boolean; onStar
         <img className="title-logo-art" src={isPhoneTitle ? titleLogoV2 : titleLogoArt} alt="ネームドットアリーナ" draggable={false} />
         <span className="title-logo-shine" aria-hidden="true" />
       </div>
+      {/* nda-purpose-v1: 目的が一目で分かる一言（i18n） */}
+      <p className="font-dot" style={{ position: "relative", zIndex: 5, margin: "2px auto 0", width: "fit-content", maxWidth: "92vw", padding: "6px 16px", borderRadius: 999, background: "rgba(43,26,0,.62)", border: "2px solid rgba(255,214,110,.9)", color: "#ffe9a8", fontSize: "clamp(14px,4vw,20px)", fontWeight: 900, textAlign: "center", textShadow: "0 2px 0 rgba(0,0,0,.6)" }}>{t(getLanguage(), "titlePurpose")}</p>
       {/* nda-title-hero-frame-spin-v1: 真ん中に所持コレクションから
           ランダムなカードをUIなし・カード枠付きで表示。
           10秒ごとに一回転して別のカードへ。初回は何もなし。 */}
@@ -7593,7 +7600,7 @@ export function App() {
       )}
       <main className={tab === "summon" ? "relative z-10 mx-auto w-full max-w-3xl min-h-0 flex-1 lg:max-w-[1440px]" : tab === "battle" ? "relative z-10 mx-auto w-full max-w-3xl shell-main-pb lg:max-w-[1600px]" : "relative z-10 mx-auto max-w-3xl shell-main-pb lg:max-w-5xl"}>
         {tab === "summon" && (
-          <SummonView onDeck={() => setTab("deck")} cards={cards} />
+          <SummonView onDeck={() => setTab("deck")} onBattle={() => { setBattleEntry({ mode: "cpu", nonce: Date.now() }); setTab("battle"); }} cards={cards} />
         )}
         {tab === "cards" && (
           <CardsHubView
