@@ -7092,6 +7092,9 @@ function remapHpForBalanceInner(card) {
 function remapHpForBalance(card) {
   const c = remapHpForBalanceInner(card);
   if (c.rarity === "lr" || c.hp >= 2500) {
+    // nda-grms-20261223: マダラ/六道は指定威力(150/280・300/150)のまま底上げしない
+    const sp = c.appearance?.species;
+    if (sp === "madara2026" || sp === "madararikudo2026") return { ...c, hp: Math.min(1300, c.hp) };
     const boost = (p) => p > 0 ? Math.min(300, Math.round(p * 1.12) + 8) : p;
     return { ...c, hp: Math.min(1300, c.hp), skill1Power: boost(c.skill1Power), skill2Power: boost(c.skill2Power) };
   }
