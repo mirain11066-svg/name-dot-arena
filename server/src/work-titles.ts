@@ -49,3 +49,4 @@ for (let i = 211; i <= 329; i++) WORK_BY_SPECIES[`yw3${String(i).padStart(3, "0"
 for (let i = 330; i <= 432; i++) WORK_BY_SPECIES[`yw3${String(i).padStart(3, "0")}`] = "妖怪ウォッチ"; // nda-yw3-400-v1
 for (let i = 433; i <= 537; i++) WORK_BY_SPECIES[`yw3${String(i).padStart(3, "0")}`] = "妖怪ウォッチ"; // nda-yw3-500-v1
 for (let i = 538; i <= 643; i++) WORK_BY_SPECIES[`yw3${i}`] = "妖怪ウォッチ"; // nda-yw3-600-v1
+for (let i = 644; i <= 698; i++) WORK_BY_SPECIES[`yw3${i}`] = "妖怪ウォッチ"; // nda-yw3-700-v1
