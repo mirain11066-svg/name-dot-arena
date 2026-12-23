@@ -1389,4 +1389,8 @@ export const SUMMON_NAME_COLLISIONS: Record<string, { name: string; work: string
   "じみー": [{ name: "ジミー（妖怪ウォッチ）", work: "妖怪ウォッチ" }, { name: "ジミー・クロサキ", work: "サイバーパンク エッジランナーズ" }],
   "カイム": [{ name: "カイム（妖怪ウォッチ）", work: "妖怪ウォッチ" }, { name: "カイム（グラブル）", work: "グランブルーファンタジー" }, { name: "カイム", work: "ゼルダの伝説" }],
   "かいむ": [{ name: "カイム（妖怪ウォッチ）", work: "妖怪ウォッチ" }, { name: "カイム（グラブル）", work: "グランブルーファンタジー" }],
+  // nda-bleach-200-v1 BLEACH同名候補
+  "ホワイト": [{ name: "ホワイト（BLEACH）", work: "BLEACH" }, { name: "メアリー・マクベス", work: "血界戦線" }],
+  "村正": [{ name: "村正（BLEACH）", work: "BLEACH" }, { name: "村正", work: "刀" }],
+  "むらまさ": [{ name: "村正（BLEACH）", work: "BLEACH" }, { name: "むらまさ", work: "妖怪ウォッチ" }],
 };
