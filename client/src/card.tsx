@@ -278,6 +278,8 @@ type Fighter,
 export const STATUS_PURPLE = "#c084fc"; // nda-status-purple-icon-v1
 export const STATUS_ICONS: Record<string, string> = {
   "すくみ": statusIcon_sukumi,
+  "ひるみ": statusIcon_sukumi, // nda-yw3-500-v1
+  "まひ": statusIcon_paralysis, // nda-yw3-500-v1
   "麻痺": statusIcon_paralysis,
   "混乱": statusIcon_confusion,
   "幻": statusIcon_illusion,

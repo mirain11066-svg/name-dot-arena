@@ -265,6 +265,8 @@ export function openViaApp(appUrl: string, webUrl: string): void {
 // explanation. Keep the wording in step with battle.tsx.
 export const STATUS_INFO: Record<string, string> = {
   "すくみ": "2ターンのあいだ、攻撃わざが使えなくなる。",
+  "ひるみ": "2ターンのあいだ、攻撃わざが使えなくなる。", // nda-yw3-500-v1 ひるみ紫+アイコン
+  "まひ": "2ターンのあいだ、攻撃わざを使うとき1/4の確率で体がしびれて失敗する。", // nda-yw3-500-v1
   "麻痺": "2ターンのあいだ、攻撃わざを使うとき1/4の確率で体がしびれて失敗する。",
   "混乱": "2ターンのあいだ、攻撃わざを使うとき1/4の確率で自分を攻撃してしまう。",
   "幻": "3ターンのあいだ、自分の攻撃が当たる確率が70%になる（外れやすくなる）。",
@@ -293,7 +295,7 @@ export const STATUS_INFO: Record<string, string> = {
 // description. 幻 and 毒 are matched only in their status
 // forms so ordinary words （幻想・毒々しい等） are left alone.
 export const STATUS_NAME_PATTERN =
-  /(死の宣告|ずぶ濡れ|すくみ|麻痺|混乱|やけど|出血|凍結|封印|激怒|恐怖|呪い|ねむけ|ずっこけ|風圧|興奮|冥界|リバース|天界|拘束(?=状態|にする|を付与|させる|になる)|石化(?=状態|にする|を付与|させる|になる)|幻(?=状態|にする|を付与|させる|になる)|毒(?=状態|にする|を付与|させる|になる))/g;
+  /(死の宣告|ずぶ濡れ|すくみ|ひるみ|麻痺|まひ|混乱|やけど|出血|凍結|封印|激怒|恐怖|呪い|ねむけ|ずっこけ|風圧|興奮|冥界|リバース|天界|拘束(?=状態|にする|を付与|させる|になる)|石化(?=状態|にする|を付与|させる|になる)|幻(?=状態|にする|を付与|させる|になる)|毒(?=状態|にする|を付与|させる|になる))/g;
 
 // Field-effect reference (player 2026-12-19: 場は黄色。タップで
 // 詳細確認できるように). Field names inside skill/ability
