@@ -153,6 +153,7 @@ import { ART as ART_haikyuu } from "./haikyuu"; // nda-haikyuu-99-v1
 import { ART as ART_gintama } from "./gintama"; // nda-gintama-100-v1
 import { ART as ART_shingeki } from "./shingeki"; // nda-shingeki-100-v1
 import { ART as ART_blackclover } from "./blackclover100"; // nda-blackclover-100-v1
+import { ART as ART_tokyoghoul } from "./tokyoghoul98"; // nda-tokyoghoul-98-v1
 import { ART as ART_jojo } from "./jojo";
 import { ART as ART_hunterhunter } from "./hunterhunter";
 import { ART as ART_hunterhunter_add } from "./hunterhunter-add";
@@ -424,6 +425,7 @@ export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string
   ...ART_gintama, // nda-gintama-100-v1
   ...ART_shingeki, // nda-shingeki-100-v1
   ...ART_blackclover, // nda-blackclover-100-v1
+  ...ART_tokyoghoul, // nda-tokyoghoul-98-v1
   ...ART_jojo,
   ...ART_hunterhunter,
   ...ART_hunterhunter_add,

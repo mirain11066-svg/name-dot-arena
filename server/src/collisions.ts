@@ -1425,8 +1425,8 @@ export const SUMMON_NAME_COLLISIONS: Record<string, { name: string; work: string
   "おりょう": [{ name: "おりょう（銀魂）", work: "銀魂" }, { name: "園崎お魎", work: "ひぐらしのなく頃に" }],
   "ネス": [{ name: "ネス（銀魂）", work: "銀魂" }, { name: "ネス", work: "MOTHER2" }],
   "ねす": [{ name: "ネス（銀魂）", work: "銀魂" }, { name: "ネス", work: "MOTHER2" }],
-  "鯱": [{ name: "鯱（銀魂）", work: "銀魂" }, { name: "鯱", work: "幽遊白書" }],
-  "しゃち": [{ name: "鯱（銀魂）", work: "銀魂" }, { name: "鯱", work: "幽遊白書" }],
+  "鯱": [{ name: "鯱（銀魂）", work: "銀魂" }, { name: "鯱", work: "幽遊白書" }, { name: "鯱（東京喰種）", work: "東京喰種" }],
+  "しゃち": [{ name: "鯱（銀魂）", work: "銀魂" }, { name: "鯱", work: "幽遊白書" }, { name: "鯱（東京喰種）", work: "東京喰種" }],
   // nda-shingeki-100-v1 進撃の巨人同名候補
   "ユミル": [{ name: "ユミル（進撃の巨人）", work: "進撃の巨人" }, { name: "大司祭、ユミル卿", work: "ELDEN RING" }],
   "ゆみる": [{ name: "ユミル（進撃の巨人）", work: "進撃の巨人" }, { name: "大司祭、ユミル卿", work: "ELDEN RING" }],

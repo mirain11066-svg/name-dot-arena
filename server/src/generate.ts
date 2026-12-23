@@ -966,6 +966,7 @@ import { HAIKYUU_HP } from "./cards/haikyuu-20261223"; // nda-haikyuu-99-v1
 import { GINTAMA_HP } from "./cards/gintama-20261223"; // nda-gintama-100-v1
 import { SHINGEKI_HP } from "./cards/shingeki-20261224"; // nda-shingeki-100-v1
 import { BLACKCLOVER_HP } from "./cards/blackclover-20261224"; // nda-blackclover-100-v1
+import { TOKYOGHOUL_HP } from "./cards/tokyoghoul-20261224"; // nda-tokyoghoul-98-v1
 import { KAMEN_RIDER_DEFS } from "./cards/kamen-rider";
 import { SENTAI_DEFS } from "./cards/sentai";
 import { PRECURE_DEFS } from "./cards/precure";
@@ -6666,6 +6667,7 @@ var FINAL_HP_PIN = {
   ffgilgamesh: 500
 };
 function remapHpForBalanceInner(card) {
+  if (card.appearance?.species && TOKYOGHOUL_HP[card.appearance.species]) return { ...card, hp: TOKYOGHOUL_HP[card.appearance.species] }; // nda-tokyoghoul-98-v1 指定HP
   if (card.appearance?.species && BLACKCLOVER_HP[card.appearance.species]) return { ...card, hp: BLACKCLOVER_HP[card.appearance.species] }; // nda-blackclover-100-v1 指定HP
   if (card.appearance?.species && SHINGEKI_HP[card.appearance.species]) return { ...card, hp: SHINGEKI_HP[card.appearance.species] }; // nda-shingeki-100-v1 指定HP
   if (card.appearance?.species && GINTAMA_HP[card.appearance.species]) return { ...card, hp: GINTAMA_HP[card.appearance.species] }; // nda-gintama-100-v1 指定HP

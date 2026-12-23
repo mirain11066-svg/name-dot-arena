@@ -47,7 +47,9 @@ import { haikyuuCard } from "./haikyuu-20261223"; // nda-haikyuu-99-v1
 import { gintamaCard } from "./gintama-20261223"; // nda-gintama-100-v1
 import { shingekiCard } from "./shingeki-20261224"; // nda-shingeki-100-v1
 import { blackcloverCard } from "./blackclover-20261224"; // nda-blackclover-100-v1
+import { tokyoghoulCard } from "./tokyoghoul-20261224"; // nda-tokyoghoul-98-v1
 export function recentFixedCard(name) {
+  const tg = tokyoghoulCard(name); if (tg) return tg; // nda-tokyoghoul-98-v1 東京喰種98枚・同名は候補経由
   const bc = blackcloverCard(name); if (bc) return bc; // nda-blackclover-100-v1 ブラッククローバー100枚・同名は候補経由
   const sh = shingekiCard(name); if (sh) return sh; // nda-shingeki-100-v1 進撃の巨人100枚・同名は候補経由
   const gt = gintamaCard(name); if (gt) return gt; // nda-gintama-100-v1 銀魂100枚・同名は候補経由
