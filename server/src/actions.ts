@@ -1901,6 +1901,11 @@ function fixedForRow(row: CardRow) {
   // 裸名の旧定義でなく作品名付きで解決し、説明・アビリティを混ぜない。
   try {
     const sp = (JSON.parse(row.appearance) as { species?: string }).species ?? "";
+    if (sp === "pkhumustard") return generateFromName("ガラルのマスタード"); // nda-heroaca-99-v1 同名マスタード所持行を守る
+    if (/^heroaca\d{3}$/.test(sp)) {
+      const q = generateFromName(`${row.name}（僕のヒーローアカデミア）`);
+      if (q.appearance.species === sp) return q;
+    }
     if (/^yw3\d{3}$/.test(sp)) {
       const q = generateFromName(`${row.name}（妖怪ウォッチ）`);
       if (q.appearance.species === sp) return q;
@@ -4663,7 +4668,7 @@ export const Actions = {
       // スタープラチナ…) are stored under the canonical name, so
       // an alias summon finds the card already owned instead of
       // adding a second copy under the alias.
-      const name = canonicalNameFor(args.name);
+      const name = ["ガラルのマスタード", "Mustard"].includes(args.name.trim()) ? "ガラルのマスタード" : canonicalNameFor(args.name); // nda-heroaca-99-v1
       // The あいことば limited card is not obtainable by name
       // summoning (player rule 2026-12-15): its name is
       // refused here, owned or not — the password is the
