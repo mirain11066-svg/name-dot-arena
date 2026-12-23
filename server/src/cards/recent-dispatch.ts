@@ -38,7 +38,9 @@ import { fixed20261219fCard } from "./fixed-20261219f"; // nda-six-20261219f
 import { fixed20261219gCard } from "./fixed-20261219g"; // nda-all-20261219g
 import { fixed20261222Card } from "./fixed-20261222"; // nda-christa-20261222
 import { youkaiWatch3Card } from "./youkaiwatch3-20261223"; // nda-yw3-100-v1
+import { bleachCard } from "./bleach-20261223"; // nda-bleach-100-v1
 export function recentFixedCard(name) {
+  const bl = bleachCard(name); if (bl) return bl; // nda-bleach-100-v1 BLEACH指定仕様・旧定義より先
   const yw3 = youkaiWatch3Card(name); if (yw3) return yw3; // nda-yw3-100-v1 妖怪ウォッチ3指定仕様・旧定義より先
   const f22 = fixed20261222Card(name); if (f22) return f22; // nda-christa-20261222 クリスタ/ヒストリア指定仕様・旧定義より先
   const fg = fixed20261219gCard(name); if (fg) return fg; // nda-all-20261219g スグリ等4枚・旧定義より先

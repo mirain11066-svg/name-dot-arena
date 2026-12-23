@@ -34,6 +34,7 @@ import { YAIBA_RARITY } from "./cards/yaiba"; // nda-yaiba30-v1
 import { FFX_RARITY } from "./cards/ffx"; // nda-ffx-c-v1
 import { DQM4_RARITY } from "./cards/dqm4"; // nda-dqm4-580-v1
 import { YW3_RARITY } from "./cards/youkaiwatch3-20261223"; // nda-yw3-100-v1
+import { BLEACH_RARITY } from "./cards/bleach-20261223"; // nda-bleach-100-v1
 import { DQM3_RARITY } from "./cards/dqm3"; // nda-dqm3-120-v1
 import { DQMSL_RARITY } from "./cards/dqmsl"; // nda-dqmsl-910-v1
 import { IRURUKA_RARITY } from "./cards/iruruka"; // nda-iruruka-476-v1
@@ -1669,6 +1670,7 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   // Player-pinned rarity (2026-12-16): デイダラ is SR even
   // though his strength score alone would rank him SSR.
   const species = c.species ?? (c as { appearance?: { species?: string } }).appearance?.species;
+  if (species && BLEACH_RARITY[species]) return BLEACH_RARITY[species] as StrengthRarity; // nda-bleach-100-v1
   if (species && YW3_RARITY[species]) return YW3_RARITY[species] as StrengthRarity; // nda-yw3-100-v1
   if (species && KAMEN_RIDER_RARITY[species]) return KAMEN_RIDER_RARITY[species] as StrengthRarity;
   if (species && SENTAI_RARITY[species]) return SENTAI_RARITY[species] as StrengthRarity;
