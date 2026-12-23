@@ -58,3 +58,4 @@ for (let i = 1; i <= 100; i++) WORK_BY_SPECIES[`kimetsu${String(i).padStart(3,"0
 for (let i = 1; i <= 100; i++) if (i !== 90) WORK_BY_SPECIES[`haikyuu${String(i).padStart(3,"0")}`] = "ハイキュー!!"; // nda-haikyuu-99-v1
 for (let i = 1; i <= 100; i++) WORK_BY_SPECIES[`gintama${String(i).padStart(3,"0")}`] = "銀魂"; // nda-gintama-100-v1
 for (let i = 1; i <= 100; i++) WORK_BY_SPECIES[`shingeki${String(i).padStart(3,"0")}`] = "進撃の巨人"; // nda-shingeki-100-v1
+for (let i = 1; i <= 100; i++) WORK_BY_SPECIES[`shingeki${String(i).padStart(3,"0")}`] = "進撃の巨人"; // nda-blackclover-100-v1

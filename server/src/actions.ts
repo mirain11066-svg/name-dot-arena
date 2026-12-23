@@ -42,6 +42,7 @@ import { KIMETSU_RARITY } from "./cards/kimetsu-20261223"; // nda-kimetsu-100-v1
 import { HAIKYUU_RARITY } from "./cards/haikyuu-20261223"; // nda-haikyuu-99-v1
 import { GINTAMA_RARITY } from "./cards/gintama-20261223"; // nda-gintama-100-v1
 import { SHINGEKI_RARITY } from "./cards/shingeki-20261224"; // nda-shingeki-100-v1
+import { BLACKCLOVER_RARITY } from "./cards/blackclover-20261224"; // nda-blackclover-100-v1
 import { DQM3_RARITY } from "./cards/dqm3"; // nda-dqm3-120-v1
 import { DQMSL_RARITY } from "./cards/dqmsl"; // nda-dqmsl-910-v1
 import { IRURUKA_RARITY } from "./cards/iruruka"; // nda-iruruka-476-v1
@@ -1677,6 +1678,7 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   // Player-pinned rarity (2026-12-16): デイダラ is SR even
   // though his strength score alone would rank him SSR.
   const species = c.species ?? (c as { appearance?: { species?: string } }).appearance?.species;
+  if (species && BLACKCLOVER_RARITY[species]) return BLACKCLOVER_RARITY[species] as StrengthRarity; // nda-blackclover-100-v1
   if (species && SHINGEKI_RARITY[species]) return SHINGEKI_RARITY[species] as StrengthRarity; // nda-shingeki-100-v1
   if (species && GINTAMA_RARITY[species]) return GINTAMA_RARITY[species] as StrengthRarity; // nda-gintama-100-v1
   if (species && HAIKYUU_RARITY[species]) return HAIKYUU_RARITY[species] as StrengthRarity; // nda-haikyuu-99-v1
