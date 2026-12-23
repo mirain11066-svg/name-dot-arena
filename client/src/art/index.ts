@@ -146,6 +146,7 @@ import { ART as ART_fixed20261223 } from "./fixed20261223"; // nda-grms-20261223
 import { ART as ART_youkaiwatch3 } from "./youkaiwatch3"; // nda-yw3-100-v1
 import { ART as ART_bleach } from "./bleach"; // nda-bleach-100-v1
 import { ART as ART_bleach2 } from "./bleach2"; // nda-bleach-200-v1
+import { ART as ART_heroaca } from "./heroaca"; // nda-heroaca-99-v1
 import { ART as ART_jojo } from "./jojo";
 import { ART as ART_hunterhunter } from "./hunterhunter";
 import { ART as ART_hunterhunter_add } from "./hunterhunter-add";
@@ -410,6 +411,7 @@ export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string
   ...ART_youkaiwatch3, // nda-yw3-100-v1
   ...ART_bleach, // nda-bleach-100-v1
   ...ART_bleach2, // nda-bleach-200-v1
+  ...ART_heroaca, // nda-heroaca-99-v1
   ...ART_jojo,
   ...ART_hunterhunter,
   ...ART_hunterhunter_add,
