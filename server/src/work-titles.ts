@@ -51,3 +51,4 @@ for (let i = 433; i <= 537; i++) WORK_BY_SPECIES[`yw3${String(i).padStart(3, "0"
 for (let i = 538; i <= 643; i++) WORK_BY_SPECIES[`yw3${i}`] = "妖怪ウォッチ"; // nda-yw3-600-v1
 for (let i = 644; i <= 698; i++) WORK_BY_SPECIES[`yw3${i}`] = "妖怪ウォッチ"; // nda-yw3-700-v1
 for (let i = 1; i <= 100; i++) WORK_BY_SPECIES[`bleach${String(i).padStart(3,"0")}`] = "BLEACH"; // nda-bleach-100-v1
+for (let i = 101; i <= 200; i++) WORK_BY_SPECIES[`bleach${String(i).padStart(3,"0")}`] = "BLEACH"; // nda-bleach-200-v1
