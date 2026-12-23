@@ -1441,24 +1441,15 @@ const EXTRA: Record<string, string[]> = {
   "Wow! Je hebt een LR-kaart!"
  ],
  "lrLine2": [
-  "ただLRカードは強い分、1枚だけで出陣するから注意が必要だよん",
-  "But LR cards are so strong they fight alone, so be careful!",
-  "不过LR卡很强，只能单独出战，要注意哦。",
-  "不過LR卡很強，只能單獨出戰，要注意哦。",
-  "다만 LR 카드는 강한 만큼 혼자 출전하니 조심해!",
-  "Pero las cartas LR son tan fuertes que luchan solas, ¡ten cuidado!",
-  "Mas cartas LR são tão fortes que lutam sozinhas, cuidado!",
-  "Mais les cartes LR sont si fortes qu'elles combattent seules, attention !",
-  "Aber LR-Karten sind so stark, dass sie allein kämpfen. Vorsicht!",
-  "Ma le carte LR sono così forti che combattono da sole, attenzione!",
-  "Но LR-карты настолько сильны, что сражаются в одиночку. Осторожно!",
-  "لكن بطاقات LR قوية جدًا فتقاتل وحدها، انتبه!",
-  "लेकिन LR कार्ड इतने मजबूत हैं कि अकेले लड़ते हैं, ध्यान रखना!",
-  "Tapi kartu LR sangat kuat sampai bertarung sendiri, hati-hati!",
-  "Nhưng thẻ LR rất mạnh nên chiến đấu một mình, cẩn thận nhé!",
-  "แต่การ์ด LR แข็งแกร่งมากจนสู้คนเดียว ระวังนะ!",
-  "Ama LR kartları o kadar güçlü ki tek başına savaşır, dikkat et!",
-  "Maar LR-kaarten zijn zo sterk dat ze alleen vechten, pas op!"
+  "LRカードは1枚分で、他の2枚と一緒に編成できるよ。LRはデッキに1枚までだよん",
+  "LR cards take one slot and can team up with two others. Only one LR per deck!",
+  "LR卡占1个位置，可以和另外2张一起编队。每个卡组最多1张LR哦。",
+  "LR卡占1個位置，可以和另外2張一起編隊。每個牌組最多1張LR哦。",
+  "LR 카드는 1칸을 차지하고 다른 2장과 함께 편성할 수 있어. 덱에는 LR 1장까지야!",
+  "¡Las cartas LR ocupan un hueco y pueden ir con otras dos. Solo una LR por mazo!",
+  "Cartas LR ocupam um espaço e podem ir com outras duas. Só uma LR por deck!",
+  "Les cartes LR prennent une place et peuvent aller avec deux autres. Une seule LR par deck !",
+  "LR-Karten belegen einen Platz und können mit zwei anderen antreten. Nur eine LR pro Deck!",
  ],
  "tapNext": [
   "タップで進む",
@@ -2134,17 +2125,11 @@ const PHRASES: Record<string, string[]> = {
   "輸入牌組名",
   "덱 이름 입력"
  ],
- "LRカードは1枚だけ出陣できる": [
-  "Only one LR card can fight",
-  "LR卡只能单独出战",
-  "LR卡只能單獨出戰",
-  "LR 카드는 1장만 출전할 수 있어"
- ],
- "このカードは1枚だけで出陣する": [
-  "This card fights alone",
-  "这张卡单独出战",
-  "這張卡單獨出戰",
-  "이 카드는 혼자 출전해"
+ "LRカードはデッキに1枚まで": [
+  "Only one LR card per deck",
+  "每个卡组最多1张LR卡",
+  "每個牌組最多1張LR卡",
+  "덱에는 LR 카드를 1장까지만 넣을 수 있어"
  ],
  "モンスターは最大3枚まで": [
   "Up to 3 monsters",

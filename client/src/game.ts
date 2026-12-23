@@ -11655,12 +11655,10 @@ export const TYPE_CHART_ORDER: string[] = [
   "faker", "earth", "psycho", "leaf", "normal",
 ];
 // おまかせ編成 (2026-12-12): auto-build a legal deck from
-// the collection — three monsters (LR / solo streamers
-// deploy alone; アクジキング counts as one card,
-// nda-guzzlord-one-slot-v1), preferring a
+// the collection — three monsters (LR counts as one
+// card, nda-lr-one-slot-v2, at most one LR), preferring a
 // spread of elements, plus up to three random items.
 export function omakaseDeck(cards: Card[]): { cardIds: number[]; itemIds: number[] } {
-  const speciesOf = (c: Card) => (c.appearance as Fighter["appearance"] | undefined)?.species ?? "";
   const shuffle = <T,>(arr: T[]): T[] => {
     const a = [...arr];
     for (let i = a.length - 1; i > 0; i--) {
@@ -11672,11 +11670,11 @@ export function omakaseDeck(cards: Card[]): { cardIds: number[]; itemIds: number
   const monsters = shuffle(cards.filter((c) => c.classId !== "item"));
   const picked: Card[] = [];
   let weight = 0;
-  let lrUsed = false; // nda-lr-one-slot-hp1300-v1
+  let lrUsed = false; // nda-lr-one-slot-v2
   // First pass: one per element for a colourful spread.
   for (const c of monsters) {
     if (weight >= 3) break;
-    if ((c.rarity === "lr" && lrUsed) || speciesOf(c) === "hanjou" || speciesOf(c) === "takada") continue;
+    if (c.rarity === "lr" && lrUsed) continue;
     const w = 1;
     if (weight + w > 3) continue;
     if (picked.some((x) => x.elementId === c.elementId)) continue;
@@ -11686,12 +11684,12 @@ export function omakaseDeck(cards: Card[]): { cardIds: number[]; itemIds: number
   for (const c of monsters) {
     if (weight >= 3) break;
     if (picked.includes(c)) continue;
-    if ((c.rarity === "lr" && lrUsed) || speciesOf(c) === "hanjou" || speciesOf(c) === "takada") continue;
+    if (c.rarity === "lr" && lrUsed) continue;
     const w = 1;
     if (weight + w > 3) continue;
     picked.push(c); weight += w; if (c.rarity === "lr") lrUsed = true;
   }
-  // Nothing but solo/LR cards owned: deploy one alone.
+  // Nothing picked (e.g. only LR cards): deploy one.
   if (picked.length === 0 && monsters.length > 0) picked.push(monsters[0] as Card);
   const items = shuffle(cards.filter((c) => c.classId === "item")).slice(0, 3);
   return { cardIds: picked.map((c) => c.id), itemIds: items.map((c) => c.id) };

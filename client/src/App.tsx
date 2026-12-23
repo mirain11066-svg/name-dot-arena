@@ -4670,15 +4670,10 @@ function DeckView({
     setEditing({ id: deck.id, name: deck.name, cardIds: [...deck.cardIds], itemIds: [...deck.itemIds] });
   }
 
-  // The same deployment rules the battle picker enforces:
-  // LR and the solo streamers fight alone. アクジキング
-  // counts as one card like everyone else
-  // (nda-guzzlord-one-slot-v1).
+  // Deployment rules: every monster counts as one card,
+  // LR included (nda-lr-one-slot-v2); at most one LR.
   function toggleMonster(id: number) {
     if (!editing) return;
-    const speciesOf = (cid: number) =>
-      (byId.get(cid)?.appearance as Appearance | undefined)?.species;
-    const isSolo = (cid: number) => speciesOf(cid) === "hanjou" || speciesOf(cid) === "takada";
     const isLr = (cid: number) => byId.get(cid)?.rarity === "lr";
     const weightOf = (_cid: number) => 1;
     if (editing.cardIds.includes(id)) {
@@ -4686,18 +4681,12 @@ function DeckView({
       setEditing({ ...editing, cardIds: editing.cardIds.filter((x) => x !== id) });
       return;
     }
-    if (isSolo(id)) {
-      setNotice("このカードは1枚だけで出陣する");
-      setLastSet({ id, n: Date.now() });
-      setEditing({ ...editing, cardIds: [id] });
-      return;
-    }
-    // nda-lr-one-slot-hp1300-v1: LRは1枚分（他2枚と編成可・LRは1枚まで）
+    // nda-lr-one-slot-v2: LRも1枚分（他2枚と編成可・LRは1枚まで）
     if (isLr(id) && editing.cardIds.some((x) => isLr(x))) {
       setNotice("LRカードはデッキに1枚まで");
       return;
     }
-    const base = editing.cardIds.filter((x) => !isSolo(x));
+    const base = editing.cardIds;
     const weight = base.reduce((a, x) => a + weightOf(x), 0);
     if (weight + weightOf(id) > 3) {
       setNotice("モンスターは最大3枚まで");

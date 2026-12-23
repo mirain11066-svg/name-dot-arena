@@ -5543,7 +5543,7 @@ export const Actions = {
         partyPower += power(rows[0]);
       }
       // LR cards deploy only one per party.
-      if (lrCount > 1) throw new Error("LRカードは1枚だけ出陣できます");
+      if (lrCount > 1) throw new Error("LRカードはデッキに1枚まで");
 
       // The CPU team rules, strictly:
       // - CPU対戦 never fields SP / LR cards. No exceptions —

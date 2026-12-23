@@ -615,8 +615,8 @@ export function hanjouCard(name: string): GeneratedCard {
 
 // The Takada Kenshi names (高田健志 and every alias / search
 // name the user listed for him) always summon Takada Kenshi:
-// HP 400, LR (一枚のみ出撃 — he fights alone, handled in
-// battle.tsx like はんじょう), ホーリー element, epithet 神.
+// HP 400, LR (1枚分・デッキに1枚まで, nda-lr-one-slot-v2),
+// ホーリー element, epithet 神.
 // His illustration is the bead-style dot picture the user
 // sent, used as-is in sprite.tsx (species "takada"). 神の裁き (ranged, all-target, ホーリー, power 85)
 // calls a giant sun up behind him and rains pillars of light

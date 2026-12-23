@@ -185,7 +185,6 @@ async function validateDeck(ctx: Ctx, deck: Deck): Promise<void> {
     throw new Error("同じカードは重複して出撃できない");
   }
   let lr = 0;
-  let solo = false;
   for (const id of cardIds) {
     const rows = await db.select().from(schema.cards).where(eq(schema.cards.id, id)).limit(1);
     const card = rows[0];
@@ -208,15 +207,9 @@ async function validateDeck(ctx: Ctx, deck: Deck): Promise<void> {
         .set({ artBlobKey: canonical.artBlobKey })
         .where(eq(schema.cards.id, card.id));
     }
-    try {
-      const species = (JSON.parse(card.appearance) as { species?: string }).species;
-      if (species === "hanjou" || species === "takada") solo = true;
-    } catch {
-      // Appearance is written by the game itself; ignore.
-    }
   }
-  if (lr > 1) throw new Error("LRカードは1枚だけ出撃できる");
-  if (solo && cardIds.length > 1) throw new Error("はんじょう・高田健志は一枚でしか戦えない");
+  // nda-lr-one-slot-v2: LRも1枚分、デッキに1枚まで。
+  if (lr > 1) throw new Error("LRカードはデッキに1枚まで");
   for (const id of itemIds) {
     const rows = await db.select().from(schema.cards).where(eq(schema.cards.id, id)).limit(1);
     const card = rows[0];

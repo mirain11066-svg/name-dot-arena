@@ -954,7 +954,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
       return card;
     });
     if (party.filter((c) => c.rarity === "lr").length > 1) {
-      throw new Error("LRカードは1枚だけ出陣できます");
+      throw new Error("LRカードはデッキに1枚まで");
     }
     const power = (c: { hp: number; atk: number; spd: number }) => c.hp / 4 + c.atk + c.spd;
     const partyPower = party.reduce((a, c) => a + power(c), 0);
