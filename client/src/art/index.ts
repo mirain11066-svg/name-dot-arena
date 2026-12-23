@@ -148,6 +148,7 @@ import { ART as ART_bleach } from "./bleach"; // nda-bleach-100-v1
 import { ART as ART_bleach2 } from "./bleach2"; // nda-bleach-200-v1
 import { ART as ART_heroaca } from "./heroaca"; // nda-heroaca-99-v1
 import { ART as ART_heroaca2 } from "./heroaca2"; // nda-heroaca-200-v1
+import { ART as ART_kimetsu } from "./kimetsu"; // nda-kimetsu-100-v1
 import { ART as ART_jojo } from "./jojo";
 import { ART as ART_hunterhunter } from "./hunterhunter";
 import { ART as ART_hunterhunter_add } from "./hunterhunter-add";
@@ -414,6 +415,7 @@ export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string
   ...ART_bleach2, // nda-bleach-200-v1
   ...ART_heroaca, // nda-heroaca-99-v1
   ...ART_heroaca2, // nda-heroaca-200-v1
+  ...ART_kimetsu, // nda-kimetsu-100-v1
   ...ART_jojo,
   ...ART_hunterhunter,
   ...ART_hunterhunter_add,

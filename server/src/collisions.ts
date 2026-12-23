@@ -1411,4 +1411,6 @@ export const SUMMON_NAME_COLLISIONS: Record<string, { name: string; work: string
   "レヴィアタン": [{ name: "レヴィアタン（僕のヒーローアカデミア）", work: "僕のヒーローアカデミア" }, { name: "レヴィアタン", work: "モンスト" }],
   "れゔぃあたん": [{ name: "レヴィアタン（僕のヒーローアカデミア）", work: "僕のヒーローアカデミア" }, { name: "レヴィアタン", work: "モンスト" }],
   "きめら": [{ name: "キメラ（僕のヒーローアカデミア）", work: "僕のヒーローアカデミア" }, { name: "キメラ（ドラゴンクエスト）", work: "ドラゴンクエスト" }],
+  // nda-kimetsu-100-v1 鬼滅同名候補
+  "すみれ": [{ name: "すみれ（鬼滅の刃）", work: "鬼滅の刃" }, { name: "さくらすみれ", work: "ちびまる子ちゃん" }],
 };
