@@ -6,6 +6,7 @@ export const HEROACA_RARITY = Object.fromEntries(ROWS.map(r=>[r.species,r.rarity
 export const HEROACA_HP = Object.fromEntries(ROWS.map(r=>[r.species,r.hp]));
 export function heroacaCard(name) {
   const r = ROWS.find((x) => x.aliases.includes(name)); if (!r) return null;
-  const c = extraFixedCard(r.name, { epithet: r.epithet, classId: "monster", elementId: r.element, subElementId: r.sub, hp: r.hp, atk: r.atk, spd: r.spd, form: "humanoid", species: r.species, skin: "#ffe0d0", hair: "#3a2a1a", primary: "#1a1a2a", secondary: "#f4f4f4", accent: "#f4c92f", s1: [r.s1.name, r.s1.power, r.s1.element], d1: r.s1.desc, s2: [r.s2.name, r.s2.power, r.s2.element], d2: r.s2.desc, ab: [r.ability, r.abilityDesc] });
+  const displayName = ["マスタード", "ミミック", "ヴォルフラム"].includes(r.name) ? `${r.name}（僕のヒーローアカデミア）` : r.name; // nda-heroaca-99-v1 同名別作品と両方所持
+  const c = extraFixedCard(displayName, { epithet: r.epithet, classId: "monster", elementId: r.element, subElementId: r.sub, hp: r.hp, atk: r.atk, spd: r.spd, form: "humanoid", species: r.species, skin: "#ffe0d0", hair: "#3a2a1a", primary: "#1a1a2a", secondary: "#f4f4f4", accent: "#f4c92f", s1: [r.s1.name, r.s1.power, r.s1.element], d1: r.s1.desc, s2: [r.s2.name, r.s2.power, r.s2.element], d2: r.s2.desc, ab: [r.ability, r.abilityDesc] });
   return { ...c, rarity: r.rarity };
 }
