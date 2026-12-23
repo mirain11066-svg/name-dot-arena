@@ -963,6 +963,7 @@ import { HEROACA_HP } from "./cards/heroaca-20261223"; // nda-heroaca-99-v1
 import { HEROACA2_HP } from "./cards/heroaca2-20261223"; // nda-heroaca-200-v1
 import { KIMETSU_HP } from "./cards/kimetsu-20261223"; // nda-kimetsu-100-v1
 import { HAIKYUU_HP } from "./cards/haikyuu-20261223"; // nda-haikyuu-99-v1
+import { GINTAMA_HP } from "./cards/gintama-20261223"; // nda-gintama-100-v1
 import { KAMEN_RIDER_DEFS } from "./cards/kamen-rider";
 import { SENTAI_DEFS } from "./cards/sentai";
 import { PRECURE_DEFS } from "./cards/precure";
@@ -6663,6 +6664,7 @@ var FINAL_HP_PIN = {
   ffgilgamesh: 500
 };
 function remapHpForBalanceInner(card) {
+  if (card.appearance?.species && GINTAMA_HP[card.appearance.species]) return { ...card, hp: GINTAMA_HP[card.appearance.species] }; // nda-gintama-100-v1 指定HP
   if (card.appearance?.species && HAIKYUU_HP[card.appearance.species]) return { ...card, hp: HAIKYUU_HP[card.appearance.species] }; // nda-haikyuu-99-v1 指定HP
   if (card.appearance?.species && KIMETSU_HP[card.appearance.species]) return { ...card, hp: KIMETSU_HP[card.appearance.species] }; // nda-kimetsu-100-v1 指定HP
   if (card.appearance?.species && HEROACA2_HP[card.appearance.species]) return { ...card, hp: HEROACA2_HP[card.appearance.species] }; // nda-heroaca-200-v1 指定HP

@@ -44,7 +44,9 @@ import { heroacaCard } from "./heroaca-20261223"; // nda-heroaca-99-v1
 import { heroaca2Card } from "./heroaca2-20261223"; // nda-heroaca-200-v1
 import { kimetsuCard } from "./kimetsu-20261223"; // nda-kimetsu-100-v1
 import { haikyuuCard } from "./haikyuu-20261223"; // nda-haikyuu-99-v1
+import { gintamaCard } from "./gintama-20261223"; // nda-gintama-100-v1
 export function recentFixedCard(name) {
+  const gt = gintamaCard(name); if (gt) return gt; // nda-gintama-100-v1 銀魂100枚・同名は候補経由
   const hq = haikyuuCard(name); if (hq) return hq; // nda-haikyuu-99-v1 ハイキュー99枚
   const km = kimetsuCard(name); if (km) return km; // nda-kimetsu-100-v1 鬼滅100枚・同名は候補経由
   const ha2 = heroaca2Card(name); if (ha2) return ha2; // nda-heroaca-200-v1 ヒロアカ次100枚・同名は候補経由
