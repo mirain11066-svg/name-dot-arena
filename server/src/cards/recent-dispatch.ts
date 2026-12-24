@@ -49,7 +49,9 @@ import { shingekiCard } from "./shingeki-20261224"; // nda-shingeki-100-v1
 import { blackcloverCard } from "./blackclover-20261224"; // nda-blackclover-100-v1
 import { tokyoghoulCard } from "./tokyoghoul-20261224"; // nda-tokyoghoul-98-v1
 import { ansatsuCard } from "./ansatsu-20261224"; // nda-ansatsu-99-v1
+import { koruniCard } from "./koruni-20261224"; // nda-koruni-v1
 export function recentFixedCard(name) {
+  const ko = koruniCard(name); if (ko) return ko; // nda-koruni-v1 コルニ指定仕様・旧定義より先
   const ac = ansatsuCard(name); if (ac) return ac; // nda-ansatsu-99-v1 暗殺教室99枚・同名は候補経由
   const tg = tokyoghoulCard(name); if (tg) return tg; // nda-tokyoghoul-98-v1 東京喰種98枚・同名は候補経由
   const bc = blackcloverCard(name); if (bc) return bc; // nda-blackclover-100-v1 ブラッククローバー100枚・同名は候補経由

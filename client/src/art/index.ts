@@ -155,6 +155,7 @@ import { ART as ART_shingeki } from "./shingeki"; // nda-shingeki-100-v1
 import { ART as ART_blackclover } from "./blackclover100"; // nda-blackclover-100-v1
 import { ART as ART_tokyoghoul } from "./tokyoghoul98"; // nda-tokyoghoul-98-v1
 import { ART as ART_ansatsu } from "./ansatsu99"; // nda-ansatsu-99-v1
+import { ART as ART_koruni } from "./koruni"; // nda-koruni-v1
 import { ART as ART_jojo } from "./jojo";
 import { ART as ART_hunterhunter } from "./hunterhunter";
 import { ART as ART_hunterhunter_add } from "./hunterhunter-add";
@@ -428,6 +429,7 @@ export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string
   ...ART_blackclover, // nda-blackclover-100-v1
   ...ART_tokyoghoul, // nda-tokyoghoul-98-v1
   ...ART_ansatsu, // nda-ansatsu-99-v1
+  ...ART_koruni, // nda-koruni-v1 添付画像そのまま・旧絵より後で上書き
   ...ART_jojo,
   ...ART_hunterhunter,
   ...ART_hunterhunter_add,

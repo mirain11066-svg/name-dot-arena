@@ -45,6 +45,7 @@ import { SHINGEKI_RARITY } from "./cards/shingeki-20261224"; // nda-shingeki-100
 import { BLACKCLOVER_RARITY } from "./cards/blackclover-20261224"; // nda-blackclover-100-v1
 import { TOKYOGHOUL_RARITY } from "./cards/tokyoghoul-20261224"; // nda-tokyoghoul-98-v1
 import { ANSATSU_RARITY } from "./cards/ansatsu-20261224"; // nda-ansatsu-99-v1
+import { KORUNI_RARITY } from "./cards/koruni-20261224"; // nda-koruni-v1
 import { DQM3_RARITY } from "./cards/dqm3"; // nda-dqm3-120-v1
 import { DQMSL_RARITY } from "./cards/dqmsl"; // nda-dqmsl-910-v1
 import { IRURUKA_RARITY } from "./cards/iruruka"; // nda-iruruka-476-v1
@@ -1680,6 +1681,7 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   // Player-pinned rarity (2026-12-16): デイダラ is SR even
   // though his strength score alone would rank him SSR.
   const species = c.species ?? (c as { appearance?: { species?: string } }).appearance?.species;
+  if (species && KORUNI_RARITY[species]) return KORUNI_RARITY[species] as StrengthRarity; // nda-koruni-v1 SSR
   if (species && ANSATSU_RARITY[species]) return ANSATSU_RARITY[species] as StrengthRarity; // nda-ansatsu-99-v1
   if (species && TOKYOGHOUL_RARITY[species]) return TOKYOGHOUL_RARITY[species] as StrengthRarity; // nda-tokyoghoul-98-v1
   if (species && BLACKCLOVER_RARITY[species]) return BLACKCLOVER_RARITY[species] as StrengthRarity; // nda-blackclover-100-v1
