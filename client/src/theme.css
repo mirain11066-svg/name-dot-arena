@@ -13989,7 +13989,7 @@ html[data-nda-fps="30"] .battle-arena .fighter-card-box[style*="hit-shake"] {
   white-space: normal; overflow: visible; text-overflow: clip;
   overflow-wrap: anywhere; word-break: break-all;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-}
+ overflow-wrap:anywhere; word-break:break-word; max-width:62vw; }
 
 /* nda-item-bag-art-v1: 袋アイコンは画像生成素材 */
 .nda-item-bag { background-image:url(./embedded-art/ui-item-bag.webp); background-size:cover; background-position:center; }
@@ -15058,8 +15058,8 @@ html.nda-inapp .nda-guide-panel--top {
    上昇=赤▲が跳ね上がる、下降=青▼が上から落ちて弾む演出。 */
 .nda-stat-cell { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.05; vertical-align: top; }
 .nda-stat-triangles { display: block; min-height: 9px; font-size: 8.5px; line-height: 1.05; letter-spacing: 1px; font-weight: 900; text-align: center; }
-.nda-stat-triangles-up { color: #ff2d2d; text-shadow: 0 1px 0 #fff, 0 0 6px rgba(255,45,45,.9); animation: nda-stat-tri-up .7s cubic-bezier(.2,1.6,.4,1) both; }
-.nda-stat-triangles-down { color: #2f7bff; text-shadow: 0 1px 0 #fff, 0 0 6px rgba(47,123,255,.95); animation: nda-stat-tri-down .75s cubic-bezier(.3,1.4,.4,1) both; }
+.nda-stat-triangles-up { color: #ff2d2d; text-shadow: 0 0 6px rgba(255,45,45,.9); animation: nda-stat-tri-up .7s cubic-bezier(.2,1.6,.4,1) both; }
+.nda-stat-triangles-down { color: #2f7bff; text-shadow: 0 0 6px rgba(47,123,255,.95); animation: nda-stat-tri-down .75s cubic-bezier(.3,1.4,.4,1) both; }
 @keyframes nda-stat-tri-up {
   0% { transform: translateY(7px) scale(.4); opacity: 0; }
   45% { transform: translateY(-4px) scale(1.45); opacity: 1; }
