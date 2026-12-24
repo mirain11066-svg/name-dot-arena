@@ -14524,7 +14524,10 @@ export type GenItemTarget =
   | "allyRandom" | "enemyRandom" | "everyone"
   | "allyStatused" | "enemyStatused"
   | "allyBuffed" | "enemyBuffed"
-  | "allyHurt" | "enemyHurt";
+  | "allyHurt" | "enemyHurt"
+  // nda-item611-v1 targets
+  | "allyLowest2" | "enemyLowest2" | "allyDebuffed" | "enemyDebuffed"
+  | "allyFull" | "enemyFull";
 export interface GenItemOp {
   op: "heal" | "healPct" | "revive" | "cleanse" | "stage" | "damage" | "damagePct" | "status"
     // nda-item200-v1 ops (all applied in battle.tsx)
@@ -14534,7 +14537,12 @@ export interface GenItemOp {
     | "reviveAll" | "swapHp" | "equalize" | "sacrificeHeal" | "sacrificeStage"
     | "transferStatus" | "spreadStatus" | "healPerStatus" | "damagePerBuff"
     | "healPerDowned" | "damagePerDowned" | "randomHits" | "chainDamage"
-    | "cleanseBuff" | "drainPct";
+    | "cleanseBuff" | "drainPct"
+    // nda-item611-v1 ops (all applied in battle.tsx)
+    | "damageSplit" | "healPerBuffAlly" | "damagePerStatusEnemy"
+    | "stageByMissing" | "randomStatus" | "swapStatus" | "copyStatusEnemy"
+    | "dispelHeal" | "ctSwap" | "cleanseEnemy" | "cleanseStage"
+    | "drainAllFlat";
   target: GenItemTarget;
   amount?: number;
   stat?: "atk" | "def" | "spd" | "all";
@@ -14573,6 +14581,12 @@ const GEN_TARGET_LABEL: Record<GenItemTarget, string> = {
   enemyBuffed: "能力が上がっている敵全員",
   allyHurt: "HPが半分以下の味方全員",
   enemyHurt: "HPが半分以下の敵全員",
+  allyLowest2: "HP割合が低い味方2体",
+  enemyLowest2: "HPが低い敵2体",
+  allyDebuffed: "能力が下がっている味方全員",
+  enemyDebuffed: "能力が下がっている敵全員",
+  allyFull: "HPが満タンの味方全員",
+  enemyFull: "HPが満タンの敵全員",
 };
 const GEN_FIELD_LABEL: Record<string, string> = {
   tenkai: "天界（回復効果1.5倍）", meikai: "冥界（回復がダメージ）",
@@ -14621,6 +14635,18 @@ function genOpDesc(o: GenItemOp): string {
     case "chainDamage": return `HPが最も低い敵に${o.amount}のダメージを与え、倒したら次の敵にも同じダメージが連鎖する`;
     case "cleanseBuff": return `${t}の状態異常を治し、治した種類の数だけこうげき段階を上げる（最大2）`;
     case "drainPct": return `${t}に最大HPの${o.amount}%のダメージを与え、その半分だけ味方全体のHPを回復する`;
+    case "damageSplit": return `敵全体に合計${o.amount}のダメージを均等に分けて与える`;
+    case "healPerBuffAlly": return `味方の上がっている能力段階の合計×${o.amount}だけ味方全体のHPを回復する`;
+    case "damagePerStatusEnemy": return `状態異常の敵の数×${o.amount}のダメージを敵全体に与える`;
+    case "stageByMissing": return `${t}の${GEN_STAT_LABEL[o.stat ?? "atk"]}段階を1上げ、HPが半分以下ならさらにもう1上げる`;
+    case "randomStatus": return `${t}を${o.chance}%の確率でランダムな状態異常（凍結・恐怖・ひるみ・やけど・麻痺・幻・混乱・興奮・封印・毒のどれか）にする`;
+    case "swapStatus": return `味方全体と敵全体の状態異常を入れ替える`;
+    case "copyStatusEnemy": return `味方全体の状態異常を治さずに、同じ状態異常を敵全体にもうつす`;
+    case "dispelHeal": return `敵全体の上がっている能力段階をすべて0に戻し、消した段階の数×${o.amount}だけ味方全体のHPを回復する`;
+    case "ctSwap": return `HP割合が最も低い味方1体とHPが最も高い敵1体のわざのCTを入れ替える`;
+    case "cleanseEnemy": return `${t}の状態異常をすべて治し、${o.amount}のダメージを与える`;
+    case "cleanseStage": return `${t}の状態異常を治し、治した種類の数だけ${GEN_STAT_LABEL[o.stat ?? "atk"]}段階を上げる（最大2）`;
+    case "drainAllFlat": return `敵全体に${o.amount}のダメージを与え、その半分だけ味方全体のHPを回復する`;
   }
 }
 
@@ -14919,6 +14945,228 @@ for (const n of [15, 25]) {
   genAdd("targeted", `割合吸収${n}%`, `命吸いの杯・${n}`, "命を吸う杯", [{ op: "drainPct", target: "enemyHighest", amount: n }]);
 }
 
+// nda-item611-v1 (2026-12-24): +200 more name-matched
+// variations (411 -> 611). Twenty name families whose
+// meaning fixes the effect (宴=heal+buff, 罠=damage+status,
+// 充電/機械=CT, 写真=copy/illusion, ...), each with ten
+// distinct mechanics incl. new ops/targets above. Labels
+// carry the family prefix so all 611 stay unique.
+const GEN3_STATUS10 = ["poison", "burn", "paralysis", "freeze", "fear", "illusion", "confusion", "excitement", "seal", "sukumi"] as const;
+// 宴・ごちそう 10: 食べて回復＋元気
+genAdd("feast", "宴・全体回復＋こうげき", "大宴会のテーブル", "みんなで囲む食卓", [{ op: "heal", target: "allies", amount: 90 }, { op: "stage", target: "allies", stat: "atk", delta: 1 }]);
+genAdd("feast", "宴・割合回復＋すばやさ", "満漢全席", "豪華絢爛な宴", [{ op: "healPct", target: "allies", amount: 20 }, { op: "stage", target: "allies", stat: "spd", delta: 1 }]);
+genAdd("feast", "宴・低い2体を回復", "食べ放題の皿", "好きなだけどうぞ", [{ op: "heal", target: "allyLowest2", amount: 180 }]);
+genAdd("feast", "宴・傷ほど回復＋こうげき", "回復のバイキング", "傷に効くごちそう", [{ op: "healMissing", target: "allies", amount: 50 }, { op: "stage", target: "allies", stat: "atk", delta: 1 }]);
+genAdd("feast", "宴・強化分だけ回復", "祝勝会の乾杯", "勝ちを祝う杯", [{ op: "healPerBuffAlly", target: "allies", amount: 40 }]);
+genAdd("feast", "宴・瀕死ほどこうげき", "最後の晩餐", "覚悟を決める食卓", [{ op: "stageByMissing", target: "allies", stat: "atk" }, { op: "heal", target: "allies", amount: 50 }]);
+genAdd("feast", "宴・回復＋被ダメ減", "守りの宴席", "安心して食べられる席", [{ op: "heal", target: "allies", amount: 70 }, { op: "guardCut", target: "allies" }]);
+genAdd("feast", "宴・回復＋CTリセット", "休憩のティーパーティー", "一息つく時間", [{ op: "heal", target: "allies", amount: 60 }, { op: "ctReset", target: "allies" }]);
+genAdd("feast", "宴・HP平均化＋こうげき", "分け合う大鍋", "みんなで分け合う鍋", [{ op: "equalize", target: "allies" }, { op: "stage", target: "allies", stat: "atk", delta: 1 }]);
+genAdd("feast", "宴・瀕死回復＋ぼうぎょ", "救急の炊き出し", "温かい一杯", [{ op: "healPct", target: "allyHurt", amount: 40 }, { op: "stage", target: "allyHurt", stat: "def", delta: 1 }]);
+// 演奏会・ライブ 10: 音で整え、速く、魅せる
+genAdd("concert", "演奏・状態回復＋すばやさ", "合唱団の楽譜", "心を整える歌声", [{ op: "cleanse", target: "allies" }, { op: "stage", target: "allies", stat: "spd", delta: 1 }]);
+genAdd("concert", "演奏・興奮＋すばやさ", "熱狂のライブ", "会場を沸かす音", [{ op: "status", target: "enemies", status: "excitement", chance: 60 }, { op: "stage", target: "allies", stat: "spd", delta: 1 }]);
+genAdd("concert", "演奏・状態回復ですばやさ", "浄化の旋律", "清めるほど速くなる音", [{ op: "cleanseStage", target: "allies", stat: "spd" }]);
+genAdd("concert", "演奏・CTリセット＋すばやさ", "アンコールの拍手", "もう一度を呼ぶ拍手", [{ op: "ctReset", target: "allies" }, { op: "stage", target: "allies", stat: "spd", delta: 1 }]);
+genAdd("concert", "演奏・回復＋すばやさ", "癒しのオーケストラ", "心に響く演奏", [{ op: "heal", target: "allies", amount: 70 }, { op: "stage", target: "allies", stat: "spd", delta: 1 }]);
+genAdd("concert", "演奏・打ち消し＋すばやさ", "静寂の指揮棒", "音を止める指揮", [{ op: "dispel", target: "enemies" }, { op: "stage", target: "allies", stat: "spd", delta: 1 }]);
+genAdd("concert", "演奏・守り＋すばやさ", "守護のハーモニー", "包み込む和音", [{ op: "guardCut", target: "allies" }, { op: "stage", target: "allies", stat: "spd", delta: 1 }]);
+genAdd("concert", "演奏・最速をさらに速く", "ソロのスポットライト", "主役を照らす光", [{ op: "stage", target: "allyFastest", stat: "spd", delta: 2 }, { op: "cleanse", target: "allyFastest" }]);
+genAdd("concert", "演奏・能力逆転＋すばやさ", "逆転のシンフォニー", "流れを変える楽章", [{ op: "invertStages", target: "enemies" }, { op: "stage", target: "allies", stat: "spd", delta: 1 }]);
+genAdd("concert", "演奏・幻＋回復", "夢幻のワルツ", "夢へ誘う舞曲", [{ op: "status", target: "enemies", status: "illusion", chance: 50 }, { op: "heal", target: "allies", amount: 60 }]);
+// スポーツ・特訓 10: 鍛えて速く強く
+genAdd("sport", "特訓・瀕死ほどすばやさ", "限界突破のトレーニング", "限界を超える汗", [{ op: "stageByMissing", target: "allies", stat: "spd" }]);
+genAdd("sport", "特訓・最速の敵を狙撃", "ライバルへの挑戦状", "速い者への挑戦", [{ op: "damage", target: "enemyFastest", amount: 170 }, { op: "stage", target: "allies", stat: "spd", delta: 1 }]);
+genAdd("sport", "特訓・最速のCTリセット", "スタートのピストル", "走り出す合図", [{ op: "ctReset", target: "allyFastest" }, { op: "stage", target: "allyFastest", stat: "spd", delta: 1 }]);
+genAdd("sport", "特訓・最速にHP1耐え", "ゴール前の根性", "最後まで諦めない心", [{ op: "guardSash", target: "allyFastest" }, { op: "heal", target: "allyFastest", amount: 80 }]);
+genAdd("sport", "特訓・最遅を速く", "特訓のランニングシューズ", "遅い者を鍛える靴", [{ op: "stage", target: "allySlowest", stat: "spd", delta: 2 }]);
+genAdd("sport", "特訓・合計ダメージ分配", "チームプレーのパス", "全員でつなぐ攻撃", [{ op: "damageSplit", target: "enemies", amount: 300 }]);
+genAdd("sport", "特訓・瀕死回復＋すばやさ", "給水ポイントの水", "走者を支える水", [{ op: "heal", target: "allyHurt", amount: 120 }, { op: "stage", target: "allyHurt", stat: "spd", delta: 1 }]);
+genAdd("sport", "特訓・とどめ＋すばやさ", "決勝点のシュート", "決める一撃", [{ op: "damage", target: "enemyLowest", amount: 150 }, { op: "stage", target: "allies", stat: "spd", delta: 1 }]);
+genAdd("sport", "特訓・全能力＋回復", "優勝トロフィー", "努力の証", [{ op: "stage", target: "allies", stat: "all", delta: 1 }, { op: "heal", target: "allies", amount: 50 }]);
+genAdd("sport", "特訓・敵すばやさダウン＋攻撃", "足止めのタックル", "相手を止める体当たり", [{ op: "stage", target: "enemies", stat: "spd", delta: -1 }, { op: "damage", target: "enemies", amount: 60 }]);
+// 勉強・知識 10: 知って、読んで、CTと弱点を突く
+genAdd("study", "勉強・CTリセット＋全能力", "一夜漬けのノート", "詰め込んだ知識", [{ op: "ctReset", target: "allyLowest" }, { op: "stage", target: "allyLowest", stat: "all", delta: 1 }]);
+genAdd("study", "勉強・打ち消し＋回復", "弱点分析のレポート", "相手を見抜く分析", [{ op: "dispelHeal", target: "enemies", amount: 30 }]);
+genAdd("study", "勉強・能力コピー＋CT", "カンニングペーパー", "写して覚える紙", [{ op: "copyBuff", target: "enemyHighest" }, { op: "ctReset", target: "allyLowest" }]);
+genAdd("study", "勉強・状態回復でぼうぎょ", "集中力の教科書", "落ち着いて守る知識", [{ op: "cleanseStage", target: "allies", stat: "def" }]);
+genAdd("study", "勉強・全能力集中", "受験の合格祈願", "努力が実る祈り", [{ op: "stage", target: "allyLowest", stat: "all", delta: 2 }]);
+genAdd("study", "勉強・強化分ダメージ", "慢心を突く試験問題", "驕りを試す問題", [{ op: "damagePerBuff", target: "enemies", amount: 45 }]);
+genAdd("study", "勉強・最速のCT遅延", "難しい宿題", "足を止める課題", [{ op: "ctDelay", target: "enemyFastest", amount: 1 }, { op: "stage", target: "enemyFastest", stat: "spd", delta: -1 }]);
+genAdd("study", "勉強・回復＋CTリセット", "図書館の休憩", "静かに整える時間", [{ op: "heal", target: "allies", amount: 60 }, { op: "ctReset", target: "allies" }]);
+genAdd("study", "勉強・能力入替＋回復", "答案の入替", "立場を替える答案", [{ op: "swapStages", target: "enemyHighest" }, { op: "heal", target: "allies", amount: 50 }]);
+genAdd("study", "勉強・アイテム封じ＋CT遅延", "試験中の没収", "道具を取り上げる試験官", [{ op: "itemBlock", target: "enemies", amount: 2 }, { op: "ctDelay", target: "enemies", amount: 1 }]);
+// 運・お金 10: ランダムと一発逆転
+genAdd("fortune", "運・ランダム状態異常", "運命の福袋", "何が入ってるか分からない袋", [{ op: "randomStatus", target: "enemies", chance: 70 }]);
+genAdd("fortune", "運・ランダム味方全能力", "大当たりの宝くじ", "誰かが大当たり", [{ op: "stage", target: "allyRandom", stat: "all", delta: 2 }]);
+genAdd("fortune", "運・ランダム味方大回復", "臨時ボーナス", "思わぬ収入", [{ op: "healPct", target: "allyRandom", amount: 60 }]);
+genAdd("fortune", "運・ランダム敵大ダメージ", "天から降る金貨", "当たると痛い金貨", [{ op: "damage", target: "enemyRandom", amount: 220 }]);
+genAdd("fortune", "運・蘇生＋ランダム状態", "起死回生の福引", "逆転のくじ", [{ op: "revive", target: "allyLowest", amount: 40 }, { op: "randomStatus", target: "enemies", chance: 50 }]);
+genAdd("fortune", "運・ランダム味方HP1耐え", "幸運のお守り袋", "誰かを守る運", [{ op: "guardSash", target: "allyRandom" }, { op: "heal", target: "allyRandom", amount: 100 }]);
+genAdd("fortune", "運・ランダム味方CTリセット", "ボーナスステージの扉", "もう一度のチャンス", [{ op: "ctReset", target: "allyRandom" }, { op: "stage", target: "allyRandom", stat: "atk", delta: 1 }]);
+genAdd("fortune", "運・ランダム敵割合吸収", "投資の配当", "増えて返ってくる金", [{ op: "drainPct", target: "enemyRandom", amount: 20 }]);
+genAdd("fortune", "運・ランダム敵処刑", "破産宣告", "一気に終わる宣告", [{ op: "execute", target: "enemyRandom", amount: 35 }]);
+genAdd("fortune", "運・倒れた分回復＋全能力", "遺産相続の書類", "倒れた者から受け継ぐ", [{ op: "healPerDowned", target: "allies", amount: 100 }, { op: "stage", target: "allies", stat: "all", delta: 1 }]);
+// 季節 10: 場と季節の状態
+genAdd("season", "季節・天界＋状態回復でぼうぎょ", "春の陽だまり", "暖かい春の日差し", [{ op: "field", target: "everyone", field: "tenkai", amount: 3 }, { op: "cleanseStage", target: "allies", stat: "def" }]);
+genAdd("season", "季節・ひでり＋やけど", "夏祭りの花火", "夏の夜を焦がす火", [{ op: "field", target: "everyone", field: "hidari", amount: 3 }, { op: "status", target: "enemies", status: "burn", chance: 50 }]);
+genAdd("season", "季節・リバース＋すばやさダウン", "秋の落ち葉", "足元を滑らせる葉", [{ op: "field", target: "everyone", field: "reverse", amount: 3 }, { op: "stage", target: "enemies", stat: "spd", delta: -1 }]);
+genAdd("season", "季節・冥界＋割合ダメージ", "冬将軍の到来", "命を凍らせる寒さ", [{ op: "field", target: "everyone", field: "meikai", amount: 2 }, { op: "damagePct", target: "enemies", amount: 10 }]);
+genAdd("season", "季節・回復＋凍結", "初雪の結晶", "冷たく癒す雪", [{ op: "healPct", target: "allies", amount: 15 }, { op: "status", target: "enemies", status: "freeze", chance: 50 }]);
+genAdd("season", "季節・全体攻撃＋やけど", "真夏の太陽", "照りつける日差し", [{ op: "damage", target: "enemies", amount: 70 }, { op: "status", target: "enemies", status: "burn", chance: 40 }]);
+genAdd("season", "季節・状態回復＋割合回復", "梅雨明けの空", "晴れ渡る空", [{ op: "cleanse", target: "allies" }, { op: "healPct", target: "allies", amount: 15 }]);
+genAdd("season", "季節・ぼうぎょ＋回復", "紅葉狩りの弁当", "秋を味わう弁当", [{ op: "stage", target: "allies", stat: "def", delta: 1 }, { op: "heal", target: "allies", amount: 60 }]);
+genAdd("season", "季節・ランダム状態異常", "変わりやすい天気", "何が起こるか分からない空", [{ op: "randomStatus", target: "enemies", chance: 60 }, { op: "heal", target: "allies", amount: 40 }]);
+genAdd("season", "季節・場消去＋割合回復", "季節外れの晴天", "空を晴らす季節", [{ op: "fieldClear", target: "everyone" }, { op: "healPct", target: "allies", amount: 20 }]);
+// 罠 10: ダメージ＋状態異常10種
+for (const st of GEN3_STATUS10) {
+  genAdd("trap", `罠・${GEN_STATUS_LABEL[st]}`, `${GEN_STATUS_LABEL[st]}の罠`, `踏むと${GEN_STATUS_LABEL[st]}になる罠`, [{ op: "damage", target: "enemyLowest", amount: 90 }, { op: "status", target: "enemyLowest", status: st, chance: 70 }]);
+}
+// 祈り・神殿 10: 浄化と守り
+genAdd("prayer", "祈り・状態回復＋HP1耐え", "神殿の祈り", "命を守る祈り", [{ op: "cleanse", target: "allies" }, { op: "guardSash", target: "allyLowest" }]);
+genAdd("prayer", "祈り・状態回復でぼうぎょ", "守護のミサ", "守りを固める祈り", [{ op: "cleanseStage", target: "allies", stat: "def" }, { op: "heal", target: "allies", amount: 40 }]);
+genAdd("prayer", "祈り・状態入替", "苦しみを替える祈祷", "苦しみを入れ替える祈り", [{ op: "swapStatus", target: "everyone" }]);
+genAdd("prayer", "祈り・状態異常の数だけ回復＋浄化", "苦難を癒す聖歌", "苦しみを癒しに変える歌", [{ op: "healPerStatus", target: "allies", amount: 60 }, { op: "cleanse", target: "allies" }]);
+genAdd("prayer", "祈り・打ち消し回復", "驕りを消す説教", "驕りを癒しに変える言葉", [{ op: "dispelHeal", target: "enemies", amount: 40 }]);
+genAdd("prayer", "祈り・敵浄化＋ダメージ", "悪霊払いの札", "悪霊を払う札", [{ op: "cleanseEnemy", target: "enemies", amount: 70 }]);
+genAdd("prayer", "祈り・被ダメ減＋状態回復", "結界の祈り", "守って清める祈り", [{ op: "guardCut", target: "allies" }, { op: "cleanse", target: "allies" }]);
+genAdd("prayer", "祈り・蘇生＋守り", "復活を願う祈り", "帰りを願う祈り", [{ op: "revive", target: "allyLowest", amount: 50 }, { op: "guardSash", target: "allyLowest" }]);
+genAdd("prayer", "祈り・HP平均化＋状態回復", "分かち合いの祈り", "命を分け合う祈り", [{ op: "equalize", target: "allies" }, { op: "cleanse", target: "allies" }]);
+genAdd("prayer", "祈り・全体蘇生＋守り", "大いなる祈りの鐘", "死者を守る鐘", [{ op: "reviveAll", target: "allies", amount: 30 }, { op: "guardCut", target: "allies" }]);
+// 墓地・死者 10: 蘇生と死者連動
+genAdd("graveyard", "墓地・蘇生＋HP1耐え", "棺桶の蓋", "死から守る蓋", [{ op: "revive", target: "allyLowest", amount: 45 }, { op: "guardSash", target: "allyLowest" }]);
+genAdd("graveyard", "墓地・蘇生＋全能力", "ゾンビの心臓", "死んでも動く心臓", [{ op: "revive", target: "allyLowest", amount: 40 }, { op: "stage", target: "allyLowest", stat: "all", delta: 1 }]);
+genAdd("graveyard", "墓地・蘇生＋CTリセット", "死者の目覚まし", "死者を起こす音", [{ op: "revive", target: "allyLowest", amount: 40 }, { op: "ctReset", target: "allies" }]);
+genAdd("graveyard", "墓地・蘇生＋冥界", "墓地の門", "死の世界へ開く門", [{ op: "revive", target: "allyLowest", amount: 35 }, { op: "field", target: "everyone", field: "meikai", amount: 2 }]);
+genAdd("graveyard", "墓地・倒れた分反撃＋蘇生", "死者の復讐", "死者の恨み", [{ op: "damagePerDowned", target: "enemies", amount: 100 }, { op: "revive", target: "allyLowest", amount: 30 }]);
+genAdd("graveyard", "墓地・倒れた分回復＋守り", "葬式の花束", "弔いの花", [{ op: "healPerDowned", target: "allies", amount: 120 }, { op: "guardCut", target: "allies" }]);
+genAdd("graveyard", "墓地・HP入替＋蘇生", "死者との取引", "命を替える取引", [{ op: "swapHp", target: "enemyHighest" }, { op: "revive", target: "allyLowest", amount: 30 }]);
+genAdd("graveyard", "墓地・全体蘇生＋HP1耐え", "墓地の大鐘", "死者を起こす鐘", [{ op: "reviveAll", target: "allies", amount: 25 }, { op: "guardSash", target: "allies" }]);
+genAdd("graveyard", "墓地・恐怖＋蘇生", "幽霊屋敷の鍵", "恐怖と帰還の鍵", [{ op: "status", target: "enemies", status: "fear", chance: 60 }, { op: "revive", target: "allyLowest", amount: 35 }]);
+genAdd("graveyard", "墓地・処刑＋全体回復", "死神の天秤", "死を生に替える天秤", [{ op: "execute", target: "enemyLowest", amount: 30 }, { op: "heal", target: "allies", amount: 70 }]);
+// 宇宙・星 10: 流星と重力
+genAdd("space", "宇宙・合計ダメージ分配", "流星群", "降り注ぐ星", [{ op: "damageSplit", target: "enemies", amount: 360 }]);
+genAdd("space", "宇宙・割合ダメージ＋リバース", "重力異常の核", "順序を狂わせる重力", [{ op: "damagePct", target: "enemies", amount: 12 }, { op: "field", target: "everyone", field: "reverse", amount: 3 }]);
+genAdd("space", "宇宙・ランダム状態異常", "未知の宇宙線", "何が起こるか分からない線", [{ op: "randomStatus", target: "enemies", chance: 80 }]);
+genAdd("space", "宇宙・連鎖＋凍結", "彗星の尾", "凍る彗星の尾", [{ op: "chainDamage", target: "enemyLowest", amount: 90 }, { op: "status", target: "enemies", status: "freeze", chance: 40 }]);
+genAdd("space", "宇宙・狙撃＋幻", "銀河の幻影", "星空のまぼろし", [{ op: "damage", target: "enemyHighest", amount: 140 }, { op: "status", target: "enemyHighest", status: "illusion", chance: 60 }]);
+genAdd("space", "宇宙・CT遅延＋ダメージ", "ブラックホールの渦", "時を吸う渦", [{ op: "ctDelay", target: "enemies", amount: 1 }, { op: "damage", target: "enemies", amount: 50 }]);
+genAdd("space", "宇宙・すばやさダウン＋ダメージ", "重力の鎖", "体を重くする重力", [{ op: "stage", target: "enemies", stat: "spd", delta: -1 }, { op: "damage", target: "enemies", amount: 70 }]);
+genAdd("space", "宇宙・割合吸収＋リバース", "月の満ち欠け", "満ちて欠ける月", [{ op: "drainPct", target: "enemyHighest", amount: 18 }, { op: "field", target: "everyone", field: "reverse", amount: 2 }]);
+genAdd("space", "宇宙・処刑＋ランダム状態", "超新星爆発", "星の最期の爆発", [{ op: "execute", target: "enemyLowest", amount: 30 }, { op: "randomStatus", target: "enemies", chance: 40 }]);
+genAdd("space", "宇宙・状態異常の敵の数だけダメージ", "星屑の嵐", "状態異常を巻き込む嵐", [{ op: "damagePerStatusEnemy", target: "enemies", amount: 60 }]);
+// 海・航海 10: 癒しと流れ
+genAdd("sea", "海・回復＋状態回復", "深海の真珠", "海の癒しを宿す真珠", [{ op: "heal", target: "allies", amount: 80 }, { op: "cleanse", target: "allies" }]);
+genAdd("sea", "海・すばやさ＋回復", "追い風の帆", "船を進める風", [{ op: "stage", target: "allies", stat: "spd", delta: 1 }, { op: "heal", target: "allies", amount: 50 }]);
+genAdd("sea", "海・状態回復ですばやさ", "潮の流れ", "清めて流れる潮", [{ op: "cleanseStage", target: "allies", stat: "spd" }, { op: "heal", target: "allies", amount: 40 }]);
+genAdd("sea", "海・低い2体を回復＋浄化", "灯台の光", "迷える者を導く光", [{ op: "heal", target: "allyLowest2", amount: 150 }, { op: "cleanse", target: "allyLowest2" }]);
+genAdd("sea", "海・天界＋すばやさ", "穏やかな航海", "天に守られた海", [{ op: "field", target: "everyone", field: "tenkai", amount: 3 }, { op: "stage", target: "allies", stat: "spd", delta: 1 }]);
+genAdd("sea", "海・全体攻撃＋凍結", "氷山の一角", "冷たい海の山", [{ op: "damage", target: "enemies", amount: 70 }, { op: "status", target: "enemies", status: "freeze", chance: 40 }]);
+genAdd("sea", "海・全体吸収", "渦潮の中心", "命を吸う渦", [{ op: "drainAllFlat", target: "enemies", amount: 90 }]);
+genAdd("sea", "海・HP平均化＋すばやさ", "波の分かち合い", "波に乗る仲間", [{ op: "equalize", target: "allies" }, { op: "stage", target: "allies", stat: "spd", delta: 1 }]);
+genAdd("sea", "海・CTリセット＋状態回復", "港の休憩", "船を休める港", [{ op: "ctReset", target: "allies" }, { op: "cleanse", target: "allies" }]);
+genAdd("sea", "海・被ダメ減＋回復", "珊瑚のバリア", "海が守る膜", [{ op: "guardCut", target: "allies" }, { op: "healPct", target: "allies", amount: 12 }]);
+// 山・洞窟 10: 守りと落石
+genAdd("mountain", "山・ぼうぎょ＋回復", "山小屋の暖炉", "山で休む暖かさ", [{ op: "stage", target: "allies", stat: "def", delta: 1 }, { op: "heal", target: "allies", amount: 70 }]);
+genAdd("mountain", "山・狙撃＋ぼうぎょダウン", "落石の罠石", "崖から落ちる岩", [{ op: "damage", target: "enemyHighest", amount: 140 }, { op: "stage", target: "enemyHighest", stat: "def", delta: -1 }]);
+genAdd("mountain", "山・瀕死ほどぼうぎょ", "崖っぷちの根性", "落ちない根性", [{ op: "stageByMissing", target: "allies", stat: "def" }, { op: "heal", target: "allies", amount: 40 }]);
+genAdd("mountain", "山・打ち消し＋ぼうぎょ", "洞窟の静寂", "力を消す静けさ", [{ op: "dispel", target: "enemies" }, { op: "stage", target: "allies", stat: "def", delta: 1 }]);
+genAdd("mountain", "山・合計ダメージ＋ぼうぎょダウン", "雪崩の合図", "山を崩す合図", [{ op: "damageSplit", target: "enemies", amount: 270 }, { op: "stage", target: "enemies", stat: "def", delta: -1 }]);
+genAdd("mountain", "山・最遅に守り＋回復", "登山のロープ", "遅い者を支える縄", [{ op: "guardCut", target: "allySlowest" }, { op: "heal", target: "allySlowest", amount: 120 }]);
+genAdd("mountain", "山・CT遅延＋ぼうぎょダウン", "鉱山の落盤", "動きを止める落盤", [{ op: "ctDelay", target: "enemies", amount: 1 }, { op: "stage", target: "enemies", stat: "def", delta: -1 }]);
+genAdd("mountain", "山・処刑＋ぼうぎょ", "山頂の旗", "頂に立つ旗", [{ op: "execute", target: "enemyLowest", amount: 28 }, { op: "stage", target: "allies", stat: "def", delta: 1 }]);
+genAdd("mountain", "山・全体攻撃＋ひるみ", "地震の太鼓", "地面を揺らす音", [{ op: "damage", target: "enemies", amount: 80 }, { op: "status", target: "enemies", status: "sukumi", chance: 50 }]);
+genAdd("mountain", "山・HP1耐え＋ぼうぎょ集中", "不屈の岩盤", "崩れない岩", [{ op: "guardSash", target: "allyLowest" }, { op: "stage", target: "allyLowest", stat: "def", delta: 2 }]);
+// 機械・充電 10: CTと麻痺と封じ
+genAdd("machine", "機械・CTリセット＋回復", "急速充電器", "一気に充電する機械", [{ op: "ctReset", target: "allies" }, { op: "heal", target: "allies", amount: 50 }]);
+genAdd("machine", "機械・CT遅延＋麻痺", "故障したロボット", "動きを止める故障", [{ op: "ctDelay", target: "enemies", amount: 1 }, { op: "status", target: "enemies", status: "paralysis", chance: 50 }]);
+genAdd("machine", "機械・すばやさ＋CTリセット", "ターボエンジン", "加速する機関", [{ op: "stage", target: "allies", stat: "spd", delta: 1 }, { op: "ctReset", target: "allyFastest" }]);
+genAdd("machine", "機械・打ち消し＋CT遅延", "システム初期化", "振り出しに戻す機械", [{ op: "dispel", target: "enemies" }, { op: "ctDelay", target: "enemies", amount: 1 }]);
+genAdd("machine", "機械・能力コピー＋CTリセット", "コピー機のトナー", "姿を写す機械", [{ op: "copyBuff", target: "enemyHighest" }, { op: "ctReset", target: "allyLowest" }]);
+genAdd("machine", "機械・被ダメ減＋CTリセット", "防衛ドローン", "守って整える機械", [{ op: "guardCut", target: "allies" }, { op: "ctReset", target: "allies" }]);
+genAdd("machine", "機械・強化分ダメージ＋CT遅延", "過負荷の回路", "強化を焼く回路", [{ op: "damagePerBuff", target: "enemies", amount: 35 }, { op: "ctDelay", target: "enemies", amount: 1 }]);
+genAdd("machine", "機械・ランダム連撃＋麻痺", "暴走する掃除機", "跳ね回る機械", [{ op: "randomHits", target: "enemyRandom", amount: 40, delta: 3 }, { op: "status", target: "enemies", status: "paralysis", chance: 40 }]);
+genAdd("machine", "機械・回復＋アイテム封じ", "工場のロック", "道具を止める鍵", [{ op: "heal", target: "allies", amount: 60 }, { op: "itemBlock", target: "enemies", amount: 2 }]);
+genAdd("machine", "機械・CT入替", "配線の入替", "CTを替える配線", [{ op: "ctSwap", target: "everyone" }, { op: "damage", target: "enemyHighest", amount: 60 }]);
+// おもちゃ 10: 混乱・幻・遊び
+genAdd("toy", "おもちゃ・混乱＋すばやさ", "回る独楽", "目を回す独楽", [{ op: "status", target: "enemies", status: "confusion", chance: 60 }, { op: "stage", target: "allies", stat: "spd", delta: 1 }]);
+genAdd("toy", "おもちゃ・幻＋状態回復", "シャボン玉の筒", "夢のような泡", [{ op: "status", target: "enemies", status: "illusion", chance: 50 }, { op: "cleanse", target: "allies" }]);
+genAdd("toy", "おもちゃ・興奮＋回復", "風船の束", "浮かれる風船", [{ op: "status", target: "enemies", status: "excitement", chance: 60 }, { op: "heal", target: "allies", amount: 50 }]);
+genAdd("toy", "おもちゃ・ランダム味方全能力", "びっくり箱", "誰が驚くか分からない箱", [{ op: "stage", target: "allyRandom", stat: "all", delta: 1 }, { op: "heal", target: "allyRandom", amount: 80 }]);
+genAdd("toy", "おもちゃ・能力入替", "入替パズル", "立場を替えるパズル", [{ op: "swapStages", target: "enemyHighest" }, { op: "status", target: "enemyHighest", status: "confusion", chance: 50 }]);
+genAdd("toy", "おもちゃ・能力コピー", "ものまね人形", "姿をまねる人形", [{ op: "copyBuff", target: "enemyFastest" }, { op: "heal", target: "allyLowest", amount: 60 }]);
+genAdd("toy", "おもちゃ・ランダム状態異常", "福笑いの面", "何が起こるか分からない面", [{ op: "randomStatus", target: "enemies", chance: 60 }, { op: "cleanse", target: "allies" }]);
+genAdd("toy", "おもちゃ・HP1耐え＋回復", "ぬいぐるみの盾", "抱きしめる守り", [{ op: "guardSash", target: "allyLowest" }, { op: "heal", target: "allyLowest", amount: 100 }]);
+genAdd("toy", "おもちゃ・CTリセット＋混乱", "巻き戻しのおもちゃ", "時を戻す遊び", [{ op: "ctReset", target: "allies" }, { op: "status", target: "enemies", status: "confusion", chance: 40 }]);
+genAdd("toy", "おもちゃ・ランダム敵ダメージ＋幻", "紙飛行機の編隊", "幻のように飛ぶ紙", [{ op: "damage", target: "enemyRandom", amount: 150 }, { op: "status", target: "enemies", status: "illusion", chance: 40 }]);
+// おしゃれ 10: 魅了と守り
+genAdd("fashion", "おしゃれ・興奮＋すばやさ", "魅惑のドレス", "目を奪う衣装", [{ op: "status", target: "enemies", status: "excitement", chance: 70 }, { op: "stage", target: "allies", stat: "spd", delta: 1 }]);
+genAdd("fashion", "おしゃれ・被ダメ減＋すばやさ", "軽やかなマント", "守って速いマント", [{ op: "guardCut", target: "allies" }, { op: "stage", target: "allies", stat: "spd", delta: 1 }]);
+genAdd("fashion", "おしゃれ・状態回復＋全能力", "身だしなみの鏡台", "整えて強くなる鏡", [{ op: "cleanse", target: "allies" }, { op: "stage", target: "allies", stat: "all", delta: 1 }]);
+genAdd("fashion", "おしゃれ・最強味方全能力", "主役の衣装", "主役を引き立てる衣装", [{ op: "stage", target: "allyHighest", stat: "all", delta: 1 }, { op: "heal", target: "allyHighest", amount: 60 }]);
+genAdd("fashion", "おしゃれ・打ち消し＋興奮", "魅了の香水瓶", "驕りを魅了に変える香り", [{ op: "dispel", target: "enemyBuffed" }, { op: "status", target: "enemies", status: "excitement", chance: 50 }]);
+genAdd("fashion", "おしゃれ・すばやさ奪取＋回復", "疾風のイヤリング", "速さを奪う飾り", [{ op: "stealStage", target: "enemyHighest", stat: "spd" }, { op: "heal", target: "allies", amount: 50 }]);
+genAdd("fashion", "おしゃれ・能力逆転＋すばやさ", "裏返しの帽子", "立場を裏返す帽子", [{ op: "invertStages", target: "enemies" }, { op: "stage", target: "allies", stat: "spd", delta: 1 }]);
+genAdd("fashion", "おしゃれ・HP1耐え＋状態回復", "守りのネックレス", "命を守る飾り", [{ op: "guardSash", target: "allyHighest" }, { op: "cleanse", target: "allies" }]);
+genAdd("fashion", "おしゃれ・回復＋興奮", "華やかな化粧ポーチ", "華やいで癒す道具", [{ op: "heal", target: "allies", amount: 70 }, { op: "status", target: "enemies", status: "excitement", chance: 50 }]);
+genAdd("fashion", "おしゃれ・能力コピー＋すばやさ", "流行を写すスカーフ", "流行をまねる布", [{ op: "copyBuff", target: "enemyHighest" }, { op: "stage", target: "allies", stat: "spd", delta: 1 }]);
+// 道具・観察 10: 弱点を見て突く
+genAdd("tool", "道具・打ち消し回復", "弱点を見抜く虫眼鏡", "弱点を見つける道具", [{ op: "dispelHeal", target: "enemies", amount: 35 }, { op: "damage", target: "enemyBuffed", amount: 60 }]);
+genAdd("tool", "道具・CT入替＋ダメージ", "配線工具セット", "CTを替える工具", [{ op: "ctSwap", target: "everyone" }, { op: "damage", target: "enemyHighest", amount: 80 }]);
+genAdd("tool", "道具・能力入替＋CT遅延", "入替レンチ", "立場を替える工具", [{ op: "swapStages", target: "enemyHighest" }, { op: "ctDelay", target: "enemyHighest", amount: 1 }]);
+genAdd("tool", "道具・こうげき奪取＋ダメージ", "力抜きのドライバー", "力を抜く工具", [{ op: "stealStage", target: "enemyHighest", stat: "atk" }, { op: "damage", target: "enemyHighest", amount: 70 }]);
+genAdd("tool", "道具・強化敵を追撃", "慢心を測る定規", "驕りを測る道具", [{ op: "damage", target: "enemyBuffed", amount: 130 }]);
+genAdd("tool", "道具・状態回復でこうげき", "研ぎ澄ます砥石", "清めるほど冴える刃", [{ op: "cleanseStage", target: "allies", stat: "atk" }, { op: "damage", target: "enemies", amount: 40 }]);
+genAdd("tool", "道具・合計ダメージ分配", "分解ののこぎり", "分けて切る道具", [{ op: "damageSplit", target: "enemies", amount: 330 }]);
+genAdd("tool", "道具・CTリセット＋こうげき", "整備完了の合図", "整えて攻める合図", [{ op: "ctReset", target: "allyLowest" }, { op: "stage", target: "allyLowest", stat: "atk", delta: 1 }]);
+genAdd("tool", "道具・強化敵を処刑", "急所を突く針金", "急所を狙う道具", [{ op: "execute", target: "enemyBuffed", amount: 40 }]);
+genAdd("tool", "道具・望遠で最速狙撃", "望遠鏡の照準", "遠くを見て狙う道具", [{ op: "damage", target: "enemyFastest", amount: 180 }, { op: "stage", target: "enemyFastest", stat: "spd", delta: -1 }]);
+// 手紙・伝言 10: 届けて整える
+genAdd("letter", "手紙・低い2体回復＋浄化", "励ましの手紙", "心を届ける手紙", [{ op: "heal", target: "allyLowest2", amount: 140 }, { op: "cleanse", target: "allyLowest2" }]);
+genAdd("letter", "手紙・最遅すばやさ＋回復", "速達の封筒", "急いで届く手紙", [{ op: "stage", target: "allySlowest", stat: "spd", delta: 2 }, { op: "heal", target: "allySlowest", amount: 80 }]);
+genAdd("letter", "手紙・打ち消し回復", "真実を暴く手紙", "驕りを消す言葉", [{ op: "dispelHeal", target: "enemies", amount: 30 }, { op: "cleanse", target: "allies" }]);
+genAdd("letter", "手紙・状態異常の数だけ回復", "慰めの便り", "苦しみに寄り添う便り", [{ op: "healPerStatus", target: "allies", amount: 70 }]);
+genAdd("letter", "手紙・蘇生＋すばやさ", "帰還を告げる手紙", "帰りを告げる便り", [{ op: "revive", target: "allyLowest", amount: 40 }, { op: "stage", target: "allies", stat: "spd", delta: 1 }]);
+genAdd("letter", "手紙・守り＋回復", "守りの伝言板", "守りを伝える板", [{ op: "guardCut", target: "allies" }, { op: "heal", target: "allies", amount: 60 }]);
+genAdd("letter", "手紙・CT入替", "宛先入替の郵便", "宛先を替える郵便", [{ op: "ctSwap", target: "everyone" }, { op: "heal", target: "allies", amount: 40 }]);
+genAdd("letter", "手紙・HP平均化＋状態回復", "分かち合いの日記", "気持ちを分け合う日記", [{ op: "equalize", target: "allies" }, { op: "cleanse", target: "allies" }]);
+genAdd("letter", "手紙・回復＋打ち消し", "目覚めの手紙", "目を覚まさせる言葉", [{ op: "heal", target: "allies", amount: 60 }, { op: "dispel", target: "enemies" }]);
+genAdd("letter", "手紙・状態入替＋回復", "苦しみを伝える手紙", "苦しみを入れ替える便り", [{ op: "swapStatus", target: "everyone" }, { op: "heal", target: "allies", amount: 50 }]);
+// 写真・記録 10: 写す・止める・幻
+genAdd("photo", "写真・幻＋ダメージ", "幻影の写真", "写るはずのない姿", [{ op: "status", target: "enemies", status: "illusion", chance: 70 }, { op: "damage", target: "enemies", amount: 50 }]);
+genAdd("photo", "写真・能力コピー＋回復", "記念写真のアルバム", "姿を写す記録", [{ op: "copyBuff", target: "enemyHighest" }, { op: "heal", target: "allyLowest", amount: 80 }]);
+genAdd("photo", "写真・能力入替＋幻", "入替フィルム", "立場を替える記録", [{ op: "swapStages", target: "enemyHighest" }, { op: "status", target: "enemies", status: "illusion", chance: 40 }]);
+genAdd("photo", "写真・能力逆転", "ネガフィルム", "白黒を逆転させる記録", [{ op: "invertStages", target: "enemies" }, { op: "damage", target: "enemies", amount: 40 }]);
+genAdd("photo", "写真・CT遅延＋凍結", "瞬間を止めるシャッター", "時を止める記録", [{ op: "ctDelay", target: "enemies", amount: 1 }, { op: "status", target: "enemies", status: "freeze", chance: 40 }]);
+genAdd("photo", "写真・ランダム状態異常", "心霊写真", "何が写るか分からない写真", [{ op: "randomStatus", target: "enemies", chance: 70 }, { op: "status", target: "enemies", status: "fear", chance: 40 }]);
+genAdd("photo", "写真・恐怖＋ダメージ", "恐怖の記録映像", "恐怖を残す記録", [{ op: "status", target: "enemies", status: "fear", chance: 70 }, { op: "damage", target: "enemyHighest", amount: 100 }]);
+genAdd("photo", "写真・打ち消し＋幻", "真実を写すカメラ", "驕りを暴く記録", [{ op: "dispel", target: "enemies" }, { op: "status", target: "enemies", status: "illusion", chance: 50 }]);
+genAdd("photo", "写真・状態コピー", "苦しみを写す写真", "苦しみをうつす記録", [{ op: "copyStatusEnemy", target: "enemies" }]);
+genAdd("photo", "写真・状態入替", "入替アルバム", "苦しみを替える記録", [{ op: "swapStatus", target: "everyone" }, { op: "damage", target: "enemies", amount: 40 }]);
+// 庭・植物 10: 育てて癒す
+genAdd("garden", "庭・回復＋状態回復", "庭園の泉", "庭を癒す泉", [{ op: "healPct", target: "allies", amount: 18 }, { op: "cleanse", target: "allies" }]);
+genAdd("garden", "庭・毒＋回復", "毒草の花壇", "毒と癒しの庭", [{ op: "status", target: "enemies", status: "poison", chance: 70 }, { op: "heal", target: "allies", amount: 50 }]);
+genAdd("garden", "庭・ぼうぎょ＋状態回復", "盆栽の結界", "庭を守る結界", [{ op: "stage", target: "allies", stat: "def", delta: 1 }, { op: "cleanse", target: "allies" }]);
+genAdd("garden", "庭・状態異常の数だけ回復", "苦難に咲く花", "苦しみに咲く花", [{ op: "healPerStatus", target: "allies", amount: 80 }]);
+genAdd("garden", "庭・被ダメ減＋回復", "蔦のバリア", "庭が守る膜", [{ op: "guardCut", target: "allies" }, { op: "heal", target: "allies", amount: 60 }]);
+genAdd("garden", "庭・HP平均化＋ぼうぎょ", "分かち合う花壇", "命を分け合う庭", [{ op: "equalize", target: "allies" }, { op: "stage", target: "allies", stat: "def", delta: 1 }]);
+genAdd("garden", "庭・蘇生＋状態回復", "蘇る若芽", "死から芽吹く命", [{ op: "revive", target: "allyLowest", amount: 45 }, { op: "cleanse", target: "allies" }]);
+genAdd("garden", "庭・傷ほど回復＋浄化", "水やりのジョウロ", "傷に水をやる道具", [{ op: "healMissing", target: "allies", amount: 60 }, { op: "cleanse", target: "allies" }]);
+genAdd("garden", "庭・全体吸収", "根っこの吸収", "命を吸う根", [{ op: "drainAllFlat", target: "enemies", amount: 80 }, { op: "cleanse", target: "allies" }]);
+genAdd("garden", "庭・瀕死ほどぼうぎょ＋回復", "崖に咲く花", "落ちない花", [{ op: "stageByMissing", target: "allies", stat: "def" }, { op: "healPct", target: "allies", amount: 12 }]);
+// 台所・調理 10: 作って食べる・分ける
+genAdd("kitchen", "台所・回復＋こうげき", "特製レシピ", "力をつける料理", [{ op: "heal", target: "allies", amount: 80 }, { op: "stage", target: "allies", stat: "atk", delta: 1 }]);
+genAdd("kitchen", "台所・合計ダメージ分配", "切り分けの包丁", "分けて切る包丁", [{ op: "damageSplit", target: "enemies", amount: 300 }, { op: "heal", target: "allies", amount: 40 }]);
+genAdd("kitchen", "台所・HP平均化＋こうげき", "味見のスプーン", "分け合って強くなる味", [{ op: "equalize", target: "allies" }, { op: "stage", target: "allies", stat: "atk", delta: 1 }]);
+genAdd("kitchen", "台所・低い2体回復＋こうげき", "まかないの皿", "働く者を支える皿", [{ op: "heal", target: "allyLowest2", amount: 160 }, { op: "stage", target: "allyLowest2", stat: "atk", delta: 1 }]);
+genAdd("kitchen", "台所・やけど＋回復", "熱々のフライパン", "熱くて癒す道具", [{ op: "status", target: "enemies", status: "burn", chance: 60 }, { op: "heal", target: "allies", amount: 60 }]);
+genAdd("kitchen", "台所・瀕死ほどこうげき", "最後の味付け", "覚悟の味付け", [{ op: "stageByMissing", target: "allies", stat: "atk" }, { op: "heal", target: "allies", amount: 40 }]);
+genAdd("kitchen", "台所・全体吸収＋回復", "煮込みの大鍋", "命を煮込む鍋", [{ op: "drainAllFlat", target: "enemies", amount: 70 }, { op: "heal", target: "allies", amount: 40 }]);
+genAdd("kitchen", "台所・状態回復でこうげき", "清める調理", "清めるほど冴える味", [{ op: "cleanseStage", target: "allies", stat: "atk" }, { op: "heal", target: "allies", amount: 40 }]);
+genAdd("kitchen", "台所・処刑＋回復", "食材をさばく包丁", "命を替える包丁", [{ op: "execute", target: "enemyLowest", amount: 28 }, { op: "heal", target: "allies", amount: 60 }]);
+genAdd("kitchen", "台所・とどめ＋回復", "仕上げの一皿", "決めて癒す一皿", [{ op: "damage", target: "enemyLowest2", amount: 110 }, { op: "heal", target: "allies", amount: 50 }]);
+
+
 export const GEN_ITEM_EFFECTS: ItemEffectDef[] = GEN_ITEM_ENTRIES.map((e) => ({
   kind: "gen",
   label: e.label,
@@ -14941,6 +15189,14 @@ for (const fx of GEN_ITEM_EFFECTS) {
 // first (解毒 before 毒, 蘇生の羽 before 羽), so the
 // effect always matches what the name says.
 const GEN_NAME_RULES: [RegExp, string][] = [
+  // nda-item611-v1 exact-meaning fixes first
+  [/充電|充電器|バッテリー/, "ctReset"],
+  [/故障|壊れた機械/, "ctDelay"],
+  [/桜吹雪|夏祭り|紅葉狩り|冬将軍|梅雨明け|初雪/, "season"],
+  [/宝くじ|福袋|福引/, "fortune"],
+  [/虫眼鏡|望遠鏡/, "tool"],
+  [/ぬいぐるみ/, "guard"],
+  [/合格祈願/, "prayer"],
   // nda-item200-v1 specific meanings first
   [/アイテム封じ|使用禁止|封鎖|道具封じ/, "itemBlock"],
   [/全体蘇生|みんな復活|大いなる復活|復活の鐘|復活の聖歌/, "revive2"],
@@ -14957,9 +15213,31 @@ const GEN_NAME_RULES: [RegExp, string][] = [
   [/処刑|断罪|連鎖|チェイン|跳弾|サイコロ|ダイス|ルーレット|くじ|ランダム/, "finish"],
   [/逆転の霊薬|傷口|弱点|復讐|弔い|苦難|瀕死|底力/, "scaling"],
   [/最速|疾風殺し|救急|とどめ|諸刃|命吸い/, "targeted"],
-  [/解毒|毒消し|万能薬|状態回復|清め|浄化|聖水| antidote/i, "cleanse"],
-  [/蘇生|復活|還魂|不死鳥|フェニックス|命の羽|生き返/, "revive"],
-  [/回復|ポーション|薬草|傷薬|きずぐすり|エリクサー|秘薬|霊薬|ヒール|ケアル|まんたん|げんき|癒|治癒|手当|生命の|命の泉|泉の水|potion|heal/i, "heal"],
+  [/解毒|毒消し|万能薬|状態回復|清め|浄化|聖水|除菌|消毒| antidote/i, "cleanse"],
+  [/蘇生|復活|還魂|不死鳥|フェニックス|命の羽|生き返|心肺蘇生|除細動|AED/, "revive"],
+  [/回復|ポーション|薬草|傷薬|きずぐすり|エリクサー|秘薬|霊薬|ヒール|ケアル|まんたん|げんき|癒|治癒|手当|生命の|命の泉|泉の水|絆創膏|包帯|湿布|目薬|点滴|輸血|栄養ドリンク|エナジードリンク|potion|heal/i, "heal"],
+  // nda-item611-v1 name families (after heal/cleanse/revive
+  // so 回復ポーション etc. always stay healing)
+  [/宴|ごちそう|満漢全席|バイキング|食べ放題|祝勝会|炊き出し/, "feast"],
+  [/演奏|合唱|オーケストラ|吹奏楽|コンサート|ライブ|シンフォニー|ワルツ|指揮棒/, "concert"],
+  [/スポーツ|運動会|マラソン|競技|レース|オリンピック|トレーニング|特訓|優勝|トロフィー/, "sport"],
+  [/勉強|試験|受験|宿題|教科書|図書館|ノート|合格/, "study"],
+  [/貯金|投資|給料|ボーナス|宝くじ|福袋|福引|配当|遺産|臨時収入/, "fortune"],
+  [/桜吹雪|夏祭り|紅葉狩り|冬将軍|梅雨明け|初雪|真夏|陽だまり|落ち葉/, "season"],
+  [/罠|トラップ|落とし穴/, "trap"],
+  [/祈り|祈祷|神殿|教会|ミサ(?!イル)|聖歌隊|説教/, "prayer"],
+  [/墓地|棺桶|葬式|死者|ゾンビ|幽霊屋敷/, "graveyard"],
+  [/宇宙|星空|彗星|流星|銀河|惑星|ブラックホール|超新星|重力/, "space"],
+  [/深海|珊瑚|真珠|貝殻|灯台|航海|渦潮|氷山/, "sea"],
+  [/山頂|登山|崖|洞窟|鉱山|雪崩|落石|山小屋/, "mountain"],
+  [/ロボット|機械|電池|充電|エンジン|ドローン|工場|システム|配線/, "machine"],
+  [/おもちゃ|人形|ぬいぐるみ|風船|シャボン玉|紙飛行機|独楽|びっくり箱|福笑い/, "toy"],
+  [/帽子|ドレス|ネックレス|イヤリング|衣装|マント|化粧|口紅|スカーフ|鏡台/, "fashion"],
+  [/工具|ドライバー|レンチ|のこぎり|虫眼鏡|望遠鏡|コンパス|砥石|定規/, "tool"],
+  [/手紙|封筒|郵便|伝言|日記|便り/, "letter"],
+  [/写真|カメラ|フィルム|アルバム|シャッター/, "photo"],
+  [/庭園|花壇|植木|盆栽|水やり|ジョウロ|若芽/, "garden"],
+  [/包丁|フライパン|調理|レシピ|味見|まかない|台所|煮込み/, "kitchen"],
   [/毒|ベノム|poison/i, "status:poison"],
   [/石化|化石|石像/, "status:petrify"],
   [/凍|氷|雪|霜|フリーズ/, "status:freeze"],
@@ -14972,12 +15250,12 @@ const GEN_NAME_RULES: [RegExp, string][] = [
   [/激怒|怒り|憤怒/, "status:rage"],
   [/封印|封じ|封魔/, "status:seal"],
   [/すくみ|怯|威圧/, "status:sukumi"],
-  [/爆弾|爆裂|ダイナマイト|火薬|手榴弾|地雷|爆発|ボム/, "bomb"],
-  [/弓|矢|銃|弾丸|狙撃|スナイパー|ライフル|ピストル|大砲|キャノン/, "snipe"],
+  [/爆弾|爆裂|ダイナマイト|火薬|手榴弾|地雷|爆発|ボム|ミサイル|ロケット弾/, "bomb"],
+  [/弓|矢|銃|弾丸|狙撃|スナイパー|ライフル|ピストル|大砲|キャノン|レーザー|ビーム砲/, "snipe"],
   [/吸血|吸収|ドレイン|魂喰/, "drain"],
   [/剣|刀|斧|槍|矛|爪|牙|武器|棍棒|ハンマー|槌|鞭|格闘|拳|力の|怪力|筋肉|プロテイン/, "atkUp"],
-  [/盾|鎧|防具|結界|バリア|守り|護符|お守り|アミュレット|鉄壁|防壁/, "defUp"],
-  [/靴|ブーツ|羽|翼|疾風|風の|スピード|俊足|速さ|ランニング/, "spdUp"],
+  [/盾|鎧|防具|結界|バリア|守り|護符|お守り|アミュレット|鉄壁|防壁|ヘルメット|兜/, "defUp"],
+  [/靴|ブーツ|羽|翼|疾風|風の|スピード|俊足|速さ|ランニング|スケート|自転車/, "spdUp"],
   [/弱体|衰弱|弱ら|デバフ/, "allDown"],
   [/本|書物|巻物|知識|知恵|賢者|紋章|宝玉|クリスタル|宝石|指輪|王冠|勇者|覚醒|秘宝|秘伝/, "allUp"],
   [/料理|食べ物|パン|肉|果物|きのみ|おにぎり|ケーキ|お菓子|飴|チョコ|ジュース|ミルク|飲み物|お茶|スープ|弁当|ごはん|食事/, "heal"],
@@ -15004,6 +15282,12 @@ function genHashName(name: string): number {
 // The generated-item effect for a name: category from the
 // name's meaning, exact variation fixed by name hash.
 export function genItemEffectFor(cardName: string): ItemEffectDef {
+  // nda-item611-v1: 毒の罠 is a poison trap, never a burn trap.
+  if (/罠|トラップ|落とし穴/.test(cardName)) {
+    const pool = GEN_BY_CATEGORY.get("trap") ?? [];
+    const hit = pool.find((e) => Object.values(GEN_STATUS_LABEL).some((label) => cardName.includes(label) && e.label.includes(label)));
+    if (hit) return hit;
+  }
   for (const [re, category] of GEN_NAME_RULES) {
     if (re.test(cardName)) {
       const pool = GEN_BY_CATEGORY.get(category);
