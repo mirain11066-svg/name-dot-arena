@@ -11,12 +11,18 @@
 // knight / witch / slime / mushroom / iceslime / bat /
 // broadleaf / pinetree / rock / signpost / treasurechest /
 // house / mountain / grass / bush / book / villager / wizard
+// nda-story-v4 超絶クオリティ化: Pixel Grove 16bitスプライト
+// 72種×2フレーム（story-decor.webp、約58KB）を追加同梱し、
+// 各エリアに動物・NPC・建物・装飾・調べものを細かく配置。
+// 地面バリエーション／道縁取り／影／水氷きらめき／環境
+// パーティクル／エリア別ライティングも追加。
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import churiaGuide from "./assets/churia-guide-v3.webp";
 import storyTiles from "./assets/story-tiles.webp";
 import storySprites from "./assets/story-sprites.webp";
 import storyObjects from "./assets/story-objects.webp"; // Pixel Grove (CC0)
+import storyDecor from "./assets/story-decor.webp"; // Pixel Grove (CC0) 72種x2フレーム
 import { api } from "./api";
 import type { Card } from "./game";
 import { audioCtx, seBus, unlockAudio } from "./audio";
@@ -64,12 +70,85 @@ function sheetStyle(sheet: string, cols: number, rows: number, idx: number): Rea
   };
 }
 
+
+// ---- nda-story-v4: Pixel Grove 装飾スプライト (72種x2フレーム) ----
+// シート16列x9行。種iのフレーム0は列(i%8)*2、フレーム1は+1、行floor(i/8)。
+const DECOR_NAMES = [
+  "fox","rabbit","squirrel","owl","deer","sheep","horse","cow",
+  "chicken","duck","butterfly","bee","frog","goat","hedgehog","kingfisher",
+  "windmill","fence","stump","log","crate","barrel","bridge","pond",
+  "cave","waterfall","well","fountain","castle","shop","door","lantern",
+  "campfire","torch","crystal","igloo","tent","flag","drawbridge","clocktower",
+  "farmer","merchant","soldier","child","healer","villager","fisher","hunter",
+  "sunflower","tulip","daisy","rose","willow","bamboo","fern","moss",
+  "acorn","herb","diamond","ruby","sapphire","mushroom","pinecone","snowflake",
+  "barn","marketstall","bakery","treehouse","cablebridge","firtree","cherryblossom","maple",
+] as const;
+type DecorName = (typeof DECOR_NAMES)[number];
+const DECOR_IDX = new Map<string, number>(DECOR_NAMES.map((n, i) => [n, i]));
+// 小さく歩いて重なれる装飾（花・草・小物）
+const DECOR_SMALL = new Set(["butterfly","bee","sunflower","tulip","daisy","rose","fern","moss","acorn","herb","pinecone","snowflake","mushroom","lantern","torch","flag","bridge","drawbridge","diamond","ruby","sapphire"]);
+type DecorDef = { x: number; y: number; s: DecorName; msg?: string; block?: boolean; scale?: number };
+const D = (x: number, y: number, s: DecorName, msg?: string, block?: boolean, scale?: number): DecorDef =>
+  ({ x, y, s, msg, block: block ?? !DECOR_SMALL.has(s), scale });
+
+function decorStyle(name: DecorName, seed: number): React.CSSProperties {
+  const i = DECOR_IDX.get(name) ?? 0;
+  const col = (i % 8) * 2, row = Math.floor(i / 8);
+  const px = (c: number) => `${(c / 15) * 100}%`;
+  return {
+    backgroundImage: `url(${storyDecor})`,
+    backgroundSize: "1600% 900%",
+    backgroundPosition: `${px(col)} ${(row / 8) * 100}%`,
+    imageRendering: "pixelated",
+    // @ts-expect-error CSSカスタムプロパティ
+    "--dx0": px(col), "--dx1": px(col + 1), "--dy": `${(row / 8) * 100}%`,
+    animation: `nda-decor-flip ${1.1 + (seed % 5) * 0.17}s steps(1) infinite`,
+    animationDelay: `${(seed % 7) * 0.13}s`,
+  };
+}
+// 固定シード散布: 地面タイルに小さな装飾を決定的に置く
+function scatterDecor(areaId: string, ch: string, x: number, y: number): DecorName | null {
+  const h = (x * 73856093 ^ y * 19349663 ^ areaId.length * 83492791) >>> 0;
+  const r = h % 100;
+  if (ch === "F") return r < 55 ? (["sunflower","tulip","daisy","rose"] as const)[h % 4] : r < 75 ? "butterfly" : null;
+  if (ch === "W") return r < 18 ? "frog" : null;
+  if (ch === "I") return r < 30 ? "snowflake" : null;
+  if (ch === "s") return r < 16 ? "snowflake" : r < 22 ? "pinecone" : null;
+  if (ch === "a") return r < 14 ? "pinecone" : r < 20 ? "moss" : null;
+  if (ch === "P") return r < 8 ? "moss" : null;
+  if (ch !== ".") return null;
+  if (areaId === "forest") return r < 20 ? (["fern","moss","herb","mushroom","acorn"] as const)[h % 5] : r < 27 ? "butterfly" : r < 31 ? "bee" : null;
+  if (areaId === "nidia") return r < 24 ? (["daisy","tulip","herb","sunflower"] as const)[h % 4] : r < 32 ? "butterfly" : r < 36 ? "bee" : null;
+  if (areaId === "world") return r < 16 ? (["fern","herb","daisy"] as const)[h % 3] : r < 21 ? "butterfly" : null;
+  if (areaId === "rugaria") return r < 14 ? (["rose","tulip","snowflake"] as const)[h % 3] : null;
+  return r < 14 ? (["fern","moss","herb"] as const)[h % 3] : null;
+}
+const AREA_LIGHT: Record<string, string> = {
+  forest: "radial-gradient(ellipse at 50% 38%, transparent 46%, rgba(10,40,14,0.42) 100%)",
+  world: "linear-gradient(180deg, rgba(255,214,120,0.10), transparent 42%, rgba(30,50,20,0.20))",
+  nidia: "radial-gradient(ellipse at 50% 30%, rgba(255,240,170,0.16), transparent 55%, rgba(60,80,20,0.18) 100%)",
+  gloria: "linear-gradient(180deg, rgba(255,170,90,0.12), transparent 45%, rgba(60,30,10,0.26))",
+  gari: "radial-gradient(ellipse at 50% 34%, rgba(210,235,255,0.14), transparent 52%, rgba(30,60,110,0.30) 100%)",
+  "rugaria-mt": "linear-gradient(180deg, rgba(190,220,255,0.10), transparent 45%, rgba(20,40,80,0.32))",
+  rugaria: "radial-gradient(ellipse at 50% 36%, rgba(255,230,180,0.12), transparent 52%, rgba(25,35,80,0.30) 100%)",
+};
+const AREA_PARTICLE: Record<string, { color: string; label: string }> = {
+  forest: { color: "#b7e39a", label: "木漏れ日と葉" },
+  world: { color: "#ffffff", label: "雲の影" },
+  nidia: { color: "#ffd9ec", label: "花びら" },
+  gloria: { color: "#ffcf9a", label: "山の砂塵" },
+  gari: { color: "#ffffff", label: "雪" },
+  "rugaria-mt": { color: "#eaf6ff", label: "雪" },
+  rugaria: { color: "#ffe9a8", label: "街のきらめき" },
+};
+
 type EnemyDef = { id: string; x: number; y: number; sprite: number; name: string; hp: number; atk: number };
 type AreaDef = {
   id: string; name: string; rows: string[];
   entry: [number, number]; exitTile: [number, number]; next: string | null;
   backTile?: [number, number]; enemies: EnemyDef[];
-  signs: Record<string, string>;
+  signs: Record<string, string>; decor: DecorDef[];
 };
 const E = (id: string, x: number, y: number, sprite: number, name: string, hp: number, atk: number): EnemyDef =>
   ({ id, x, y, sprite, name, hp, atk });
@@ -103,6 +182,28 @@ const AREAS: AreaDef[] = [
       "9,5": "看板「この先、森の出口。ワールドマップへ。南はアリーナ王国」",
       "7,8": "宝箱だ！　中には回復の木の実。デッキのカードが少し元気になった気がする。",
     },
+    decor: [
+      D(2,1,"fox","キツネだ。こっちを見て、しっぽを振っている。邪霊化はしていないみたい。",false),
+      D(6,1,"cherryblossom","桜の木。花びらがはらはら舞っている。",false),
+      D(16,1,"maple","紅葉の木。森の中でもここだけ秋みたいだ。",false),
+      D(17,1,"rabbit","ウサギがにんじんをかじっている。のんびりした森の住人だ。",false),
+      D(1,4,"willow","しだれ柳。枝が風に揺れて、さわさわ鳴る。",false),
+      D(8,4,"stump","切り株だ。年輪を数えると、100年以上生きていたらしい。",false),
+      D(17,3,"squirrel","リスがくるみを抱えている。宝物みたいに大事そうだ。",false),
+      D(3,6,"owl","フクロウが木の上から見下ろしている。「ホー」と一声。",false),
+      D(11,2,"treehouse","木の上の秘密基地だ。誰のものだろう。はしごは外されている。",false),
+      D(17,8,"deer","シカだ。角が立派。静かにこっちを見ている。",false),
+      D(13,8,"hunter","猟師「森のモンスターが荒れてる。カードから飛び出してきたらしいな。気をつけな」",false),
+      D(2,10,"hedgehog","ハリネズミが丸くなっている。驚かせないようにそっと離れよう。",false),
+      D(12,10,"mushroom","水玉キノコ。食べられそうにない色をしている。",false),
+      D(4,7,"log","倒れた丸太。苔が生えて、森の一部になっている。",false),
+      D(10,10,"campfire","焚き火の跡。まだ少し温かい。誰かが休んでいったみたいだ。",false),
+      D(11,10,"tent","旅人のテント。中からは寝息が聞こえる。起こさないでおこう。",false),
+      D(18,6,"bamboo","竹林だ。風が吹くたび、からからと音がする。",false),
+      D(3,7,"barrel","樽だ。中は空っぽ。雨水が少し溜まっている。",false),
+      D(10,12,"lantern","道しるべのランタン。王国への帰り道を照らしている。",false),
+      D(6,10,"fern","シダの葉が茂っている。森の湿った匂いがする。",false),
+    ],
   },
   {
     id: "world", name: "ワールドマップ", next: "nidia",
@@ -128,6 +229,23 @@ const AREAS: AreaDef[] = [
       "2,6": "看板「西：アリーナ王国の森　東：ニディア草原→グロリア山→ガリ雪原→ルーガリア」",
       "14,6": "看板「ルーガリア王国は、氷山の中。邪霊化したガチャが眠っている」",
     },
+    decor: [
+      D(5,1,"castle","アリーナ王国の城。ここから旅が始まった。"),
+      D(2,8,"hunter","猟師「東へ行くほどモンスターが強い。デッキを整えてから進みな」"),
+      D(3,5,"deer","シカの群れが草原を横切っていく。"),
+      D(7,5,"tent","旅人の野営地。地図が広げられたままになっている。"),
+      D(11,3,"crystal","紫の晶洞。魔力が集まっているのか、ほのかに光る。"),
+      D(12,2,"windmill","丘の風車小屋。風を受けてゆっくり回っている。"),
+      D(9,1,"cave","山肌の洞窟。奥から冷たい風が吹いてくる。今は入らないでおこう。"),
+      D(13,2,"waterfall","岩間の滝。水しぶきが虹色に光っている。"),
+      D(15,4,"fisher","釣り人「ルーガリアの氷山じゃ、ガチャそのものが邪霊化したって噂だよ」"),
+      D(16,9,"pond","小さな池。空を映して青く光っている。"),
+      D(4,10,"sheep","羊がのんびり草を食んでいる。"),
+      D(6,11,"barn","赤い納屋。干し草の甘い匂いがする。"),
+      D(13,10,"horse","馬がたてがみを揺らしている。乗せてはくれなさそうだ。"),
+      D(17,7,"flag","ルーガリア方面を示す旗。風に大きくはためいている。"),
+      D(9,8,"bridge","木の橋。下を小川がさらさら流れている。"),
+    ],
   },
   {
     id: "nidia", name: "ニディア草原", next: "gloria",
@@ -154,6 +272,29 @@ const AREAS: AreaDef[] = [
       E("n3", 16, 4, 7, "邪霊コウモリ", 880, 44),
     ],
     signs: { "8,10": "宝箱だ！　草原の風の羽根が入っていた。すばやさが上がった気がする。" },
+    decor: [
+      D(15,1,"windmill","丘の風車小屋。羽根がくるくる回って、粉を挽いている。"),
+      D(8,1,"treehouse","木の上の秘密基地。草原の子どもたちのものらしい。"),
+      D(17,2,"pond","澄んだ池。アヒルが泳いでいる。"),
+      D(6,4,"kingfisher","カワセミだ。青い羽が水面に映って、宝石みたいに光る。"),
+      D(7,5,"duck","アヒルだ。があがあ鳴きながら水辺を歩いている。"),
+      D(4,6,"frog","カエルが雨宿りしている。草原は晴れているのに。"),
+      D(11,6,"villager","村人「ニディア草原へようこそ。最近モンスターが荒れててねえ」"),
+      D(10,6,"fence","木の柵。牧場の境目だ。"),
+      D(12,6,"fence","木の柵。羊が逃げないようにしてある。"),
+      D(13,5,"well","つるべ井戸。冷たい水が汲める。デッキのカードも喉を潤した。"),
+      D(9,8,"farmer","農家「今年の花畑は見事だろ。モンスターさえ大人しけりゃなあ」"),
+      D(4,8,"sheep","羊がもこもこ歩いている。毛がふわふわだ。"),
+      D(14,8,"horse","馬が草原を駆け回っている。気持ちよさそうだ。"),
+      D(8,9,"child","子ども「ねえねえ、カードのモンスター見た？　すっごく大きかった！」"),
+      D(16,10,"cow","牛がのんびり反芻している。目が優しい。"),
+      D(3,11,"barn","赤い納屋。中から動物たちの声が聞こえる。"),
+      D(6,11,"chicken","ニワトリが地面をつついている。卵は見当たらない。"),
+      D(10,11,"campfire","焚き火。農家の人たちが昼休みに集まる場所らしい。"),
+      D(17,11,"shop","草原の小さな店。旅の道具が並んでいる。今は買うものはない。"),
+      D(5,7,"bridge","小川に架かる木の橋。渡るたび、とんとんと音がする。"),
+      D(2,12,"tent","旅人のテント。草原の風で布がはためいている。"),
+    ],
   },
   {
     id: "gloria", name: "グロリア山", next: "gari",
@@ -183,6 +324,25 @@ const AREAS: AreaDef[] = [
       "10,7": "看板「グロリア山頂上まであと少し。落石に注意」",
       "8,9": "宝箱だ！　山の守り石が入っていた。ぼうぎょが上がった気がする。",
     },
+    decor: [
+      D(6,2,"firtree","山のもみの木。標高が高いのに青々としている。"),
+      D(5,2,"crystal","紫の晶洞。山の魔力が結晶になったものらしい。"),
+      D(13,2,"goat","山羊が崖っぷちに立っている。落ちないのが不思議だ。"),
+      D(15,3,"diamond","ダイヤモンドの原石だ！　岩に埋まっていて取れない。"),
+      D(10,5,"cave","洞窟の入口。奥は真っ暗で、風の音だけが聞こえる。"),
+      D(14,6,"waterfall","岩間の滝。山の雪解け水が流れ落ちている。"),
+      D(9,6,"cablebridge","峡谷のつり橋。揺れるけど、しっかりした作りだ。"),
+      D(4,6,"torch","たいまつ。登山道の目印に灯されている。"),
+      D(17,5,"torch","たいまつ。頂上への道を照らしている。"),
+      D(6,9,"hunter","猟師「グロリア山は落石が多い。頭上に気をつけな」"),
+      D(4,10,"ruby","ルビーの原石。夕日のように赤く光る。"),
+      D(16,10,"sapphire","サファイアの原石。深い青が山の空みたいだ。"),
+      D(8,11,"campfire","焚き火。登山者たちの休憩場所だ。温かい。"),
+      D(9,11,"tent","登山者のテント。山の夜は冷えるらしい。"),
+      D(15,11,"fence","落石よけの柵。ところどころ傷んでいる。"),
+      D(3,7,"barrel","樽だ。登山者用の水が入っている。"),
+      D(11,8,"lantern","道しるべのランタン。霧の日でも道が分かる。"),
+    ],
   },
   {
     id: "gari", name: "ガリ雪原", next: "rugaria-mt",
@@ -212,6 +372,22 @@ const AREAS: AreaDef[] = [
       "6,6": "看板「ガリ雪原。氷の上は滑るから気をつけて」",
       "17,6": "宝箱だ！　氷の結晶が入っていた。冷たくてきれいだ。",
     },
+    decor: [
+      D(3,1,"igloo","雪のかまくら。中は意外と温かいらしい。"),
+      D(11,3,"crystal","氷の晶洞。青白く光って、とてもきれいだ。"),
+      D(8,5,"firtree","雪をかぶったもみの木。枝が重そうだ。"),
+      D(12,6,"hunter","猟師「ガリ雪原は吹雪くと何も見えなくなる。今のうちに進みな」"),
+      D(5,8,"fence","雪よけの柵。半分雪に埋まっている。"),
+      D(9,8,"campfire","焚き火。雪原の中の小さな温もりだ。"),
+      D(10,8,"tent","雪原のテント。風よけに雪の壁が作られている。"),
+      D(15,8,"healer","治癒師「寒さで体が冷えたら休んでいきなさい。無理は禁物よ」"),
+      D(17,9,"deer","シカが雪原を歩いている。足跡が点々と続いている。"),
+      D(12,10,"pond","凍った池。氷の下で魚が泳いでいるのが見える。"),
+      D(16,12,"crate","木箱だ。雪に埋もれて、蓋が開かない。"),
+      D(17,12,"barrel","樽だ。中身は凍ってしまっている。"),
+      D(17,7,"flag","雪原の道しるべの旗。吹雪でも目立つ赤だ。"),
+      D(2,9,"rabbit","雪うさぎだ。真っ白で、雪と見分けがつかない。"),
+    ],
   },
   {
     id: "rugaria-mt", name: "ルーガリア山地", next: "rugaria",
@@ -241,6 +417,24 @@ const AREAS: AreaDef[] = [
       "10,7": "看板「ルーガリア王国はこの先。氷山の中の国」",
       "8,9": "宝箱だ！　ルーガリアの紋章が入っていた。",
     },
+    decor: [
+      D(5,3,"crystal","氷の晶洞。ルーガリアの魔力が濃いのか、強く光る。"),
+      D(13,2,"goat","山羊が氷の崖を平気で歩いている。"),
+      D(14,3,"diamond","ダイヤモンドの原石。氷山の宝だ。"),
+      D(10,5,"cave","氷の洞窟。入口から冷気が流れ出している。"),
+      D(9,6,"cablebridge","峡谷のつり橋。下は深い谷。風が強い。"),
+      D(14,6,"waterfall","凍りかけの滝。氷の柱がきらきら光る。"),
+      D(4,6,"torch","たいまつ。ルーガリアへの道を照らしている。"),
+      D(15,4,"soldier","ルーガリアの兵士「この先は王国だ。邪霊化ガチャの封印を守っている」"),
+      D(6,9,"hunter","猟師「氷山の国はもうすぐだ。モンスターの気配が濃くなってる」"),
+      D(4,10,"sapphire","サファイアの原石。氷のような青だ。"),
+      D(16,10,"ruby","ルビーの原石。雪の中で赤が際立つ。"),
+      D(3,8,"igloo","雪のかまくら。兵士たちの見張り小屋らしい。"),
+      D(8,11,"campfire","焚き火。王国を前に、最後の休憩場所だ。"),
+      D(9,11,"tent","旅人のテント。ルーガリアを目指す者が泊まった跡だ。"),
+      D(17,7,"flag","ルーガリア王国の旗。氷山の紋章が描かれている。"),
+      D(11,8,"lantern","道しるべのランタン。王国まであと少しだ。"),
+    ],
   },
   {
     id: "rugaria", name: "ルーガリア王国", next: null,
@@ -266,6 +460,34 @@ const AREAS: AreaDef[] = [
       "8,7": "看板「ルーガリア王国。邪霊化したガチャは城の奥に封印されている」",
       "9,7": "看板「城門は固く閉ざされている。続きは次の冒険で」",
     },
+    decor: [
+      D(9,4,"castle","ルーガリア城。邪霊化したガチャは城の奥に封印されている。",true,2.3),
+      D(9,5,"drawbridge","城門の跳ね橋。固く閉ざされている。対決は次の冒険で。"),
+      D(7,5,"flag","ルーガリア王国の旗。氷山の風にはためいている。"),
+      D(12,5,"flag","ルーガリア王国の旗。城を守る兵士たちの誇りだ。"),
+      D(3,6,"shop","道具屋。旅の道具がずらりと並んでいる。"),
+      D(16,6,"bakery","パン屋。焼きたてのいい匂いが漂ってくる。"),
+      D(3,7,"door","家の扉。中からは団らんの声が聞こえる。"),
+      D(16,7,"door","家の扉。雪よけの飾りが掛かっている。"),
+      D(7,6,"soldier","兵士「城門は封鎖中だ。邪霊化ガチャが目覚めないよう見張っている」"),
+      D(12,6,"soldier","兵士「きみが噂のカード使いか。王国を頼むぞ」"),
+      D(5,8,"marketstall","朝市の果物屋台。氷山の国でも果物は人気だ。"),
+      D(14,8,"villager","村人「ルーガリアへようこそ。氷山の中の国は珍しいでしょう」"),
+      D(5,9,"merchant","商人「いいカード持ってるねえ。売る気になったら声をかけてくれ」"),
+      D(6,10,"child","子ども「お城のガチャ、ほんとにモンスターが出てくるの？」"),
+      D(13,10,"healer","治癒師「旅の疲れを癒していきなさい。デッキも元気になるわ」"),
+      D(16,9,"clocktower","街角の時計塔。王国の時を刻んでいる。"),
+      D(5,11,"fountain","広場の噴水。氷山の水がきらきら光っている。"),
+      D(14,11,"well","つるべ井戸。王国の水は冷たくて美味しい。"),
+      D(6,8,"lantern","街灯。雪の夜も街を照らしている。"),
+      D(13,8,"lantern","街灯。温かい光が石畳に落ちている。"),
+      D(6,11,"lantern","街灯。夕方になると一斉に灯るらしい。"),
+      D(13,11,"lantern","街灯。氷の国に温もりを添えている。"),
+      D(4,12,"farmer","農家「氷山の中でも作物は育つんだ。温泉の熱のおかげさ」"),
+      D(14,5,"campfire","広場の焚き火。街の人たちが集まって暖を取っている。"),
+      D(3,11,"rose","雪の中で咲くバラ。王国の自慢の花だ。"),
+      D(16,11,"tulip","チューリップの花壇。春の色が雪に映える。"),
+    ],
   },
 ];
 const AREA_BY_ID = new Map(AREAS.map((a) => [a.id, a]));
@@ -442,7 +664,27 @@ export function StoryView({ onClose, cards }: { onClose: () => void; cards: Card
     if (encounter || storyBattleEnemy) return;
     if (msg) { setMsg(null); return; }
     const ch = area.rows[y][x];
-    const enemyBlocked = new Set(enemiesHere.map((e) => `${e.x},${e.y}`));
+    // nda-story-v4: 装飾・NPC・動物の調べもの。通行止め装飾は経路探索でも避ける。
+    const decorBlocked = new Set(area.decor.filter((d) => d.block).map((d) => `${d.x},${d.y}`));
+    const enemyBlocked = new Set([...enemiesHere.map((e) => `${e.x},${e.y}`), ...decorBlocked]);
+    const deco = area.decor.find((d) => d.x === x && d.y === y);
+    if (deco && (deco.msg || deco.block)) {
+      const text = deco.msg ?? "何かある。";
+      if (!deco.block) {
+        if (pos[0] === x && pos[1] === y) { setMsg(text); return; }
+        const path = findPath(area, pos, [x, y], enemyBlocked);
+        if (path) { pathRef.current = path; pendingMsgRef.current = text; return; }
+        setMsg(text); return;
+      }
+      const adj: [number, number][] = [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]];
+      if (adj.some(([ax, ay]) => ax === pos[0] && ay === pos[1])) { setMsg(text); return; }
+      for (const a of adj) {
+        const path = findPath(area, pos, a, enemyBlocked);
+        if (path) { pathRef.current = path; pendingMsgRef.current = text; return; }
+      }
+      setMsg(text);
+      return;
+    }
     const foe = enemiesHere.find((e) => e.x === x && e.y === y);
     if (foe) {
       const path = findPath(area, pos, [x, y], new Set([...enemyBlocked].filter((k) => k !== `${x},${y}`)));
@@ -478,6 +720,12 @@ export function StoryView({ onClose, cards }: { onClose: () => void; cards: Card
         @keyframes nda-enc-zoom { 0% {transform:scale(.2); opacity:0} 45% {transform:scale(1.25); opacity:1} 70% {transform:scale(.95)} 100% {transform:scale(1)} }
         @keyframes nda-enc-text { 0% {transform:translateY(26px); opacity:0} 55% {opacity:1} 100% {transform:translateY(0); opacity:1} }
         @keyframes nda-enc-shake { 0%,100% {transform:translate(0,0)} 20% {transform:translate(-7px,3px)} 40% {transform:translate(6px,-4px)} 60% {transform:translate(-5px,-2px)} 80% {transform:translate(4px,3px)} }
+        @keyframes nda-decor-flip { 0%,49% {background-position: var(--dx0) var(--dy)} 50%,100% {background-position: var(--dx1) var(--dy)} }
+        @keyframes nda-sway { 0%,100% {transform:rotate(-1.6deg)} 50% {transform:rotate(1.6deg)} }
+        @keyframes nda-bob { 0%,100% {transform:translateY(0)} 50% {transform:translateY(-4%)} }
+        @keyframes nda-sparkle { 0%,100% {opacity:.12} 50% {opacity:.85} }
+        @keyframes nda-particle { 0% {transform:translate3d(0,-6vh,0); opacity:0} 12% {opacity:.9} 88% {opacity:.7} 100% {transform:translate3d(4vw,58vh,0); opacity:0} }
+        @keyframes nda-glow { 0%,100% {opacity:.35} 50% {opacity:.75} }
       `}</style>
       <div className="mx-auto flex min-h-0 w-full max-w-[540px] flex-1 flex-col">
         <div className="flex shrink-0 items-center justify-between gap-2 px-3 py-2"
@@ -553,11 +801,22 @@ export function StoryView({ onClose, cards }: { onClose: () => void; cards: Card
               const foe = enemiesHere.find((e) => e.x === x && e.y === y);
               const isPlayer = pos[0] === x && pos[1] === y;
               const isChuria = churiaPos[0] === x && churiaPos[1] === y && !isPlayer;
+              // nda-story-v4: 地面バリエーション（固定シードの濃淡・模様）
+              const hash = ((x * 73856093) ^ (y * 19349663)) >>> 0;
+              const tint = [0, 0.05, 0.1, -0.05][hash % 4];
+              const deco = area.decor.find((d) => d.x === x && d.y === y);
+              const scatter = !deco && !foe ? scatterDecor(areaId, ch, x, y) : null;
+              const isRoad = ch === "D" || ch === "P";
+              const roadEdge = isRoad && [[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy]) => {
+                const n = area.rows[y+dy]?.[x+dx]; return n !== undefined && n !== "D" && n !== "P" && n !== "G";
+              });
               return (
                 <button key={`${x}-${y}`} type="button" aria-label={`${x},${y}`}
                   onClick={() => tapTile(x, y)}
-                  className="relative h-full w-full"
-                  style={{ ...sheetStyle(storyTiles, 4, 4, TILE[ch] ?? 0), backgroundSize: "400% 400%" }}>
+                  className="relative h-full w-full overflow-visible"
+                  style={{ ...sheetStyle(storyTiles, 4, 4, TILE[ch] ?? 0), backgroundSize: "400% 400%",
+                    filter: tint ? `brightness(${1 + tint}) saturate(${1 + tint})` : undefined,
+                    boxShadow: roadEdge ? "inset 0 0 0 2px rgba(90,60,20,0.35), inset 0 -3px 4px rgba(60,40,10,0.25)" : undefined }}>
                   {(() => {
                     // Pixel Grove (CC0) オブジェクトをタイル上に重ねる
                     const obj = ch === "T" ? 0 : ch === "Y" ? 1 : ch === "R" ? 2
@@ -571,13 +830,46 @@ export function StoryView({ onClose, cards }: { onClose: () => void; cards: Card
                         style={{ ...sheetStyle(storyObjects, 4, 3, obj), filter: "drop-shadow(0 2px 2px rgba(0,0,0,0.35))" }} />
                     ) : null;
                   })()}
-                  {foe && <span className="absolute inset-[6%]" style={sheetStyle(storySprites, 4, 2, foe.sprite)} />}
-                  {isChuria && <span className="absolute inset-[10%]" style={sheetStyle(storySprites, 4, 2, facingUp ? 3 : 2)} />}
-                  {isPlayer && <span className="absolute inset-[4%]" style={sheetStyle(storySprites, 4, 2, facingUp ? 1 : 0)} />}
+                  {(ch === "W" || ch === "I") && (hash % 3 === 0) && (
+                    <span aria-hidden="true" className="pointer-events-none absolute left-[18%] top-[22%] h-[14%] w-[42%] rounded-full bg-white"
+                      style={{ animation: `nda-sparkle ${1.6 + (hash % 4) * 0.4}s ease-in-out infinite`, animationDelay: `${(hash % 6) * 0.3}s`, filter: "blur(1px)" }} />
+                  )}
+                  {scatter && (
+                    <span aria-hidden="true" className="pointer-events-none absolute inset-[16%]"
+                      style={{ ...decorStyle(scatter, hash), opacity: 0.96 }} />
+                  )}
+                  {deco && (
+                    <>
+                      <span aria-hidden="true" className="pointer-events-none absolute bottom-[4%] left-[16%] h-[13%] w-[68%] rounded-[50%] bg-black/30" style={{ filter: "blur(2px)" }} />
+                      {(deco.s === "campfire" || deco.s === "lantern" || deco.s === "torch") && (
+                        <span aria-hidden="true" className="pointer-events-none absolute inset-[-18%] rounded-full"
+                          style={{ background: "radial-gradient(circle, rgba(255,190,80,0.55), transparent 68%)", animation: "nda-glow 1.8s ease-in-out infinite" }} />
+                      )}
+                      <span className="pointer-events-none absolute"
+                        style={{ ...decorStyle(deco.s, hash), inset: deco.scale ? `${(1 - deco.scale) * 50}%` : "-6%",
+                          zIndex: 3, filter: "drop-shadow(0 2px 2px rgba(0,0,0,0.35))" }} />
+                    </>
+                  )}
+                  {foe && <span className="absolute inset-[6%]" style={{ ...sheetStyle(storySprites, 4, 2, foe.sprite), zIndex: 4, animation: "nda-bob 1.1s ease-in-out infinite", filter: "drop-shadow(0 3px 3px rgba(40,0,60,0.55))" }} />}
+                  {isChuria && <span className="absolute inset-[10%]" style={{ ...sheetStyle(storySprites, 4, 2, facingUp ? 3 : 2), zIndex: 5, animation: "nda-bob 1.3s ease-in-out infinite" }} />}
+                  {isPlayer && <span className="absolute inset-[4%]" style={{ ...sheetStyle(storySprites, 4, 2, facingUp ? 1 : 0), zIndex: 6, filter: "drop-shadow(0 3px 3px rgba(0,0,0,0.45))" }} />}
                 </button>
               );
             }),
           )}
+        </div>
+        {/* nda-story-v4: エリア別ライティング＋環境パーティクル */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10" style={{ background: AREA_LIGHT[areaId] }} />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
+          {Array.from({ length: 16 }, (_, i) => {
+            const px = (i * 61) % 100, sz = 3 + (i % 4) * 2;
+            return <span key={i} className="absolute rounded-full"
+              style={{ left: `${px}%`, top: "-4%", width: sz, height: sz,
+                background: AREA_PARTICLE[areaId].color, opacity: 0,
+                boxShadow: `0 0 6px ${AREA_PARTICLE[areaId].color}`,
+                animation: `nda-particle ${5 + (i % 5) * 1.4}s linear infinite`,
+                animationDelay: `${(i % 8) * 0.9}s` }} />;
+          })}
         </div>
         {msg && !encounter && !storyBattleEnemy && (
           <button type="button" onClick={() => setMsg(null)} className="absolute inset-x-2 bottom-2 rounded-xl border-2 border-[#a87b14] px-4 py-3 text-left" style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0)" }}>
