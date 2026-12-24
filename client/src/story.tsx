@@ -1060,6 +1060,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
   const [fade, setFade] = useState(0); // nda-story-v8 マップ遷移の暗転
   const [enemyPos, setEnemyPos] = useState<Record<string, [number, number]>>({});
   const [warpOpen, setWarpOpen] = useState(false); // nda-story-v9 ワープUI
+  const [tapMark, setTapMark] = useState<[number, number] | null>(null); // nda-story-v10 タップ先マーカー
   const posRef = useRef(pos); posRef.current = pos;
   const fadeTo = useCallback((fn: () => void) => {
     setFade(1);
@@ -1218,11 +1219,12 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
         if (areaId === "forest") { stopWalk(); fadeTo(onClose); return; }
         if (prevAreaId) { enterArea(prevAreaId); return; }
       }
+      if (!pathRef.current.length) setTapMark(null);
       if (!pathRef.current.length && pendingMsgRef.current) {
         setMsg(pendingMsgRef.current);
         pendingMsgRef.current = null;
       }
-    }, 125);
+    }, 150);
     return () => window.clearInterval(timer);
   }, [area, areaId, encounter, storyBattleEnemy, msg, enemiesHere, deck.cards.length, enterArea, onClose, stopWalk, openWorld, nextAreaId, prevAreaId]);
 
@@ -1332,7 +1334,8 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
     // nda-story-v4: 装飾・NPC・動物の調べもの。通行止め装飾は経路探索でも避ける。
     const decorBlocked = new Set(area.decor.filter((d) => d.block).map((d) => `${d.x},${d.y}`));
     const enemyBlocked = new Set([...enemiesHere.map((e) => `${e.x},${e.y}`), ...decorBlocked]);
-    const deco = area.decor.find((d) => d.x === x && d.y === y);
+    const PEOPLE = new Set(["farmer","merchant","soldier","child","healer","villager","fisher","hunter"]);
+    const deco = area.decor.find((d) => d.x === x && d.y === y && PEOPLE.has(d.s)); // nda-story-v10 木・壁等は調べものにしない
     if (deco && (deco.msg || deco.block)) {
       const text = deco.msg ?? "何かある。";
       if (!deco.block) {
@@ -1353,20 +1356,19 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
     const foe = enemiesHere.find((e) => e.x === x && e.y === y);
     if (foe) {
       const path = findPath(area, pos, [x, y], new Set([...enemyBlocked].filter((k) => k !== `${x},${y}`)));
-      if (path) pathRef.current = path;
+      if (path) { pathRef.current = path; setTapMark([x, y]); }
       return;
     }
     if (BLOCKED.has(ch)) {
-      const text = area.signs[`${x},${y}`] ??
-        (ch === "T" || ch === "Y" ? "大きな木だ。葉っぱがざわざわ揺れている。" :
-         ch === "W" ? "水が流れている。冷たそうだ。" :
-         ch === "R" || ch === "M" ? "大きな岩だ。びくともしない。" :
-         ch === "H" || ch === "O" ? "家だ。中からは人の気配がする。" : "何かある。");
+      // nda-story-v10: 木・壁・岩・水・家に触れても何も起こらない。
+      // 看板・宝箱（signs登録分）だけ反応する。
+      const text = area.signs[`${x},${y}`];
+      if (!text) return;
       const adj: [number, number][] = [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]];
       if (adj.some(([ax, ay]) => ax === pos[0] && ay === pos[1])) { setMsg(text); return; }
       for (const a of adj) {
         const path = findPath(area, pos, a, enemyBlocked);
-        if (path) { pathRef.current = path; pendingMsgRef.current = text; return; }
+        if (path) { pathRef.current = path; pendingMsgRef.current = text; setTapMark(a); return; }
       }
       setMsg(text);
       return;
@@ -1392,6 +1394,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
         @keyframes nda-sparkle { 0%,100% {opacity:.12} 50% {opacity:.85} }
         @keyframes nda-particle { 0% {transform:translate3d(0,-6vh,0); opacity:0} 12% {opacity:.9} 88% {opacity:.7} 100% {transform:translate3d(4vw,58vh,0); opacity:0} }
         @keyframes nda-glow { 0%,100% {opacity:.35} 50% {opacity:.75} }
+        @keyframes nda-tapmark { 0%,100% {opacity:.45; transform:scale(.82)} 50% {opacity:1; transform:scale(1.08)} }
       `}</style>
       <div className="mx-auto flex min-h-0 w-full max-w-[540px] flex-1 flex-col">
         <div className="flex shrink-0 items-center justify-between gap-2 px-3 py-2"
@@ -1566,7 +1569,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
             style={{
               width: `${(W / VW) * 100}%`, height: `${(H / VH) * 100}%`,
               transform: `translate(${(-camX / W) * 100}%, ${(-camY / H) * 100}%)`,
-              transition: "transform 140ms linear",
+              transition: "transform 190ms cubic-bezier(.3,.7,.3,1)", willChange: "transform",
             }}>
             {mapImg
               ? <img src={mapImg} alt="" aria-hidden="true" draggable={false}
@@ -1603,6 +1606,15 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
                   style={{ ...sheetStyle(storySprites, 4, 2, foe.sprite), animation: "nda-bob 1.1s ease-in-out infinite", filter: "drop-shadow(0 3px 3px rgba(40,0,60,0.55))" }} />
               </span>
             ))}
+            {tapMark && (
+              <span aria-hidden="true" className="pointer-events-none absolute"
+                style={{ left: `${(tapMark[0] / W) * 100}%`, top: `${(tapMark[1] / H) * 100}%`,
+                  width: `${(1 / W) * 100}%`, height: `${(1 / H) * 100}%`, zIndex: 3 }}>
+                <span className="absolute inset-[8%] rounded-full"
+                  style={{ background: "radial-gradient(circle, rgba(255,230,0,0.55), rgba(255,230,0,0.12) 70%, transparent)",
+                    border: "2px solid rgba(255,220,0,0.75)", animation: "nda-tapmark 0.9s ease-in-out infinite" }} />
+              </span>
+            )}
             <span aria-hidden="true" className="pointer-events-none absolute"
               style={{
                 left: `${(crystalPos[0] / W) * 100}%`, top: `${(crystalPos[1] / H) * 100}%`,
@@ -1615,17 +1627,17 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
               style={{
                 left: `${(churiaPos[0] / W) * 100}%`, top: `${(churiaPos[1] / H) * 100}%`,
                 width: `${(1 / W) * 100}%`, height: `${(1 / H) * 100}%`, zIndex: 5,
-                transition: "left 125ms linear, top 125ms linear",
+                transition: "left 190ms cubic-bezier(.3,.7,.3,1), top 190ms cubic-bezier(.3,.7,.3,1)", willChange: "left, top",
               }}>
               <img src={churiaGuide} alt="" aria-hidden="true" draggable={false}
                 className="absolute inset-0 h-full w-full object-contain"
-                style={{ imageRendering: "pixelated", animation: "nda-bob 1.3s ease-in-out infinite", transform: facingUp ? undefined : undefined }} />
+                style={{ imageRendering: "pixelated" }} />
             </span>
             <span aria-hidden="true" className="pointer-events-none absolute"
               style={{
                 left: `${(pos[0] / W) * 100}%`, top: `${(pos[1] / H) * 100}%`,
                 width: `${(1 / W) * 100}%`, height: `${(1 / H) * 100}%`, zIndex: 6,
-                transition: "left 125ms linear, top 125ms linear",
+                transition: "left 190ms cubic-bezier(.3,.7,.3,1), top 190ms cubic-bezier(.3,.7,.3,1)", willChange: "left, top",
               }}>
               {playerAvatar
                 ? <img src={playerAvatar.src} alt="" aria-hidden="true" draggable={false}
@@ -1659,27 +1671,10 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
                 animationDelay: `${(i % 8) * 0.9}s` }} />;
           })}
         </div>
-        {/* nda-story-v6: 画面十字キー（長押し連続移動） */}
-        {!encounter && !storyBattleEnemy && !msg && (
-          <div className="absolute bottom-3 left-3 z-[11] grid grid-cols-3 gap-1" style={{ width: 132 }} aria-label="十字キー">
-            {([null, [0, -1], null, [-1, 0], null, [1, 0], null, [0, 1], null] as const).map((d, i) =>
-              d ? (
-                <button key={i} type="button" aria-label={d[1] === -1 ? "上へ" : d[1] === 1 ? "下へ" : d[0] === -1 ? "左へ" : "右へ"}
-                  className="font-dot flex h-11 w-11 items-center justify-center rounded-xl text-[18px] font-black text-white"
-                  style={{ background: "rgba(20,14,4,0.62)", border: "2px solid rgba(255,233,168,0.75)", touchAction: "none" }}
-                  onPointerDown={(e) => {
-                    e.preventDefault();
-                    stepOnce(d[0], d[1]);
-                    const id = window.setInterval(() => stepRef.current(d[0], d[1]), 150);
-                    const stop = () => { window.clearInterval(id); window.removeEventListener("pointerup", stop); window.removeEventListener("pointercancel", stop); };
-                    window.addEventListener("pointerup", stop);
-                    window.addEventListener("pointercancel", stop);
-                  }}>
-                  {d[1] === -1 ? "▲" : d[1] === 1 ? "▼" : d[0] === -1 ? "◀" : "▶"}
-                </button>
-              ) : <span key={i} className="h-11 w-11" />,
-            )}
-          </div>
+        {!encounter && !storyBattleEnemy && (
+          <button type="button" onClick={() => fadeTo(onClose)}
+            className="font-dot absolute bottom-3 right-3 z-[11] min-h-[40px] rounded-full border-2 border-[#ffe9a8] px-4 text-[13px] font-black text-[#4a3200]"
+            style={{ background: "linear-gradient(180deg,#ffe9a8,#e8b84a)", boxShadow: "0 3px 0 #8a6a24" }}>アリーナ王国へ</button>
         )}
         {warpOpen && !encounter && !storyBattleEnemy && (
           <div className="absolute right-2 top-2 z-[12] w-[168px] rounded-xl border-2 border-[#8ad8ff] p-2"
@@ -1729,36 +1724,6 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
             </p>
           </div>
         )}
-      </div>
-      <div className="grid shrink-0 grid-cols-[1.15fr_1fr] gap-2 px-2 py-2" style={{ background: "#241806", borderTop: "3px solid #a87b14" }}>
-        <div className="rounded-lg border-2 border-[#a87b14] p-1.5" style={{ background: "linear-gradient(180deg,#f3ddae,#e3c88f)" }}>
-          <div className="grid w-full" style={{ gridTemplateColumns: `repeat(${W}, 1fr)` }} aria-label="ミニマップ">
-            {area.rows.map((row, y) => [...row].map((ch, x) => (
-              <span key={`${x}-${y}`} className="aspect-square w-full"
-                style={{
-                  background: pos[0] === x && pos[1] === y ? "#ffe600"
-                    : enemiesHere.some((e) => e.x === x && e.y === y) ? "#e84a4a"
-                    : area.exitTile[0] === x && area.exitTile[1] === y ? "#3ecf5a"
-                    : miniColor(ch),
-                  boxShadow: pos[0] === x && pos[1] === y ? "0 0 0 1.5px #4a3200" : undefined,
-                }} />
-            )))}
-          </div>
-          <p className="font-dot mt-1 text-center text-[11px] font-black text-[#5a3d00]">
-            {areaId === "sky" ? "空島スカイア。対決は次の冒険で" : "十字キー／タップで歩く。金の門が出口、結晶でワープ"}
-          </p>
-        </div>
-        <div className="rounded-lg border-2 border-[#8a6a24] px-2.5 py-1.5" style={{ background: "linear-gradient(180deg,#2c2110,#171006)" }}>
-          <p className="font-dot text-[12px] font-black text-[#ffe9a8]">ついてくる仲間・デッキ</p>
-          <p className="font-dot mt-0.5 truncate text-[13px] font-bold text-white">チュリア</p>
-          <p className="font-dot mt-1 text-[10px] font-bold text-[#a88d5a]">素材: Pixel Grove (CC0)</p>
-          <button type="button" onClick={() => fadeTo(onClose)}
-            className="font-dot mt-1.5 min-h-[38px] w-full rounded-full border-2 border-[#ffe9a8] text-[13px] font-black text-[#4a3200]"
-            style={{ background: "linear-gradient(180deg,#ffe9a8,#e8b84a)" }}>アリーナ王国へ</button>
-          {deck.cards.length ? deck.cards.map((c) => (
-            <p key={c.id} className="font-dot truncate text-[13px] font-bold text-[#d9ecff]">{c.name}　HP{c.hp}</p>
-          )) : <p className="font-dot text-[13px] font-bold text-[#ffb4b4]">デッキ未セット</p>}
-        </div>
       </div>
       {storyBattleEnemy && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-[#120c04]">
