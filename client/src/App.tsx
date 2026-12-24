@@ -133,7 +133,7 @@ import iconScroll from "./assets/icon-scroll.webp";
 import iconFriend from "./assets/icon-friend.webp";
 import iconGear from "./assets/icon-gear.webp";
 import iconKourin from "./assets/icon-kourin.webp";
-import iconSolo from "./assets/icon-solo.webp";
+import iconStory from "./assets/icon-story.webp"; // nda-story-v1 黄緑の本
 import iconShop from "./assets/icon-shop.webp";
 import iconShare from "./assets/icon-share.webp";
 import iconSword from "./assets/icon-sword.webp";
@@ -165,6 +165,7 @@ const BattleView = lazy(() => import("./battle").then(m => ({ default: m.BattleV
 // 起動後に裏で先読み（タイトル表示を止めない）
 if (typeof window !== "undefined") window.setTimeout(() => { void import("./battle").catch(() => {}); }, 4000);
 import { MyProfileModal, TitleBadge } from "./player-level";
+import { StoryView } from "./story"; // nda-story-v1
 import { CLASS_NAMES, RARITY_COLOR, RARITY_LABEL, RARITY_STARS, ELEMENT_COLORS, ELEMENT_NAMES, TYPE_BEATS, TYPE_CHART_ORDER, decodeCardCode, encodeCardCode, hasFusionPreview, isHealSkill, isReviveSkill, itemEffectFor, openViaApp, skillPowerLabel, skillRangeMarkFor, skillScopeMarkFor, thirdSkillOfSpecies, skillDescOrFallback, abilityDescOrFallback, defenseOf, typeWeakTo, omakaseDeck, type Card, type Fighter } from "./game";
 
 
@@ -1085,7 +1086,7 @@ function CodeSummonView({ onDeck }: { onDeck: () => void }) {
   );
 }
 
-type Tab = "summon" | "cards" | "collection" | "deck" | "battle" | "shop" | "utility" | "mission" | "friend";
+type Tab = "summon" | "story" | "cards" | "collection" | "deck" | "battle" | "shop" | "utility" | "mission" | "friend"; // nda-story-v1
 
 // Type effectiveness chart (renewed 2026-12-12): one row
 // per element — its glowing chip, the elements it beats
@@ -7359,7 +7360,7 @@ export function App() {
   const tabs: { id: string; label: string; icon: string | null; active: boolean; onClick: () => void; badge?: number }[] = [
     { id: "kourin", label: t(lang, "kourin"), icon: iconKourin, active: tab === "battle" && battleEntry.mode === "score", onClick: () => { setBattleEntry({ mode: "score", nonce: Date.now() }); setTab("battle"); } },
     { id: "summon", label: t(lang, "gacha"), icon: navSummonIcon, active: tab === "summon", onClick: () => setTab("summon") },
-    { id: "solo", label: t(lang, "solo"), icon: iconSolo, active: tab === "battle" && battleEntry.mode === "cpu", onClick: () => { setBattleEntry({ mode: "cpu", nonce: Date.now() }); setTab("battle"); } },
+    { id: "story", label: t(lang, "story"), icon: iconStory, active: tab === "story", onClick: () => setTab("story") }, // nda-story-v1 ソロプレイ廃止→ストーリー
     { id: "battle", label: t(lang, "battle"), icon: navBattleIcon, active: tab === "battle" && battleEntry.mode === null, onClick: () => { setBattleEntry({ mode: null, nonce: Date.now() }); setTab("battle"); } },
     { id: "cards", label: `${t(lang, "cards")}${cards.length ? ` ${cards.length}` : ""}`, icon: navCardIcon, active: tab === "cards" || tab === "collection" || tab === "deck", onClick: () => setTab("cards") },
     { id: "shop", label: t(lang, "shop"), icon: iconShop, active: tab === "shop", onClick: () => setTab("shop") },
@@ -7486,7 +7487,7 @@ export function App() {
         ["--icon-sword" as string]: `url(${iconSword})`,
         ["--icon-key" as string]: `url(${iconKey})`,
         ["--icon-crown" as string]: `url(${iconCrown})`,
-        ["--icon-solo" as string]: `url(${iconSolo})`,
+        ["--icon-story" as string]: `url(${iconStory})`,
         ["--icon-kourin" as string]: `url(${iconKourin})`,
         ["--icon-friend" as string]: `url(${iconFriend})`,
         ["--detail-heading-plate" as string]: `url(${detailHeadingPlate})`,
@@ -7627,10 +7628,11 @@ export function App() {
           {likeTicketMsg}
         </p>
       )}
-      <main className={tab === "summon" ? "relative z-10 mx-auto w-full max-w-3xl min-h-0 flex-1 lg:max-w-[1440px]" : tab === "battle" ? "relative z-10 mx-auto w-full max-w-3xl shell-main-pb lg:max-w-[1600px]" : "relative z-10 mx-auto max-w-3xl shell-main-pb lg:max-w-5xl"}>
+      <main className={tab === "story" ? "relative z-10 mx-auto w-full max-w-3xl lg:max-w-5xl" : tab === "summon" ? "relative z-10 mx-auto w-full max-w-3xl min-h-0 flex-1 lg:max-w-[1440px]" : tab === "battle" ? "relative z-10 mx-auto w-full max-w-3xl shell-main-pb lg:max-w-[1600px]" : "relative z-10 mx-auto max-w-3xl shell-main-pb lg:max-w-5xl"}>
         {tab === "summon" && (
           <SummonView onDeck={() => setTab("deck")} onBattle={() => { setBattleEntry({ mode: "cpu", nonce: Date.now() }); setTab("battle"); }} cards={cards} />
         )}
+        {tab === "story" && <StoryView onClose={() => setTab("summon")} />} {/* nda-story-v1 上部UI以外はストーリーのみ */}
         {tab === "cards" && (
           <CardsHubView
             cards={cards}
@@ -7774,7 +7776,7 @@ export function App() {
         </div>
       )}
 
-      {!(tab === "battle" && battleActive) && (
+      {!(tab === "battle" && battleActive) && tab !== "story" && (
       <nav
         className="rivals-nav fixed inset-x-0 bottom-0 z-30 shell-pb"
         aria-label="画面切り替え"

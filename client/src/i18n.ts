@@ -55,14 +55,14 @@ export function useLanguage(): [LangCode, (c: LangCode) => void] {
 type Dict = Record<string, string>;
 const ja: Dict = {
   settings: "設定", language: "言語", sound: "サウンド", master: "マスター音量", music: "音楽", se: "効果音",
-  homeBg: "ホーム背景", homeBgm: "ホームBGM", kourin: "降臨", gacha: "ガチャ", solo: "ソロプレイ",
+  homeBg: "ホーム背景", homeBgm: "ホームBGM", kourin: "降臨", gacha: "ガチャ", solo: "ソロプレイ", story: "ストーリー",
   battle: "バトル", cards: "カード", shop: "ショップ", share: "共有", mail: "メール", password: "あいことば",
   mission: "ミッション", friend: "フレンド", chooseLanguage: "言語を選んでね", decide: "これで始める",
   laterChange: "あとで設定から変えられるよ。", ticket: "ガチャチケット", cardCount: "カード",
 };
 const en: Dict = {
   settings: "Settings", language: "Language", sound: "Sound", master: "Master volume", music: "Music", se: "Sound effects",
-  homeBg: "Home background", homeBgm: "Home BGM", kourin: "Raid", gacha: "Gacha", solo: "Solo",
+  homeBg: "Home background", homeBgm: "Home BGM", kourin: "Raid", gacha: "Gacha", solo: "Solo", story: "Story",
   battle: "Battle", cards: "Cards", shop: "Shop", share: "Share", mail: "Mail", password: "Password",
   mission: "Missions", friend: "Friends", chooseLanguage: "Choose your language", decide: "Start",
   laterChange: "You can change it later in Settings.", ticket: "Gacha tickets", cardCount: "Cards",
@@ -3583,7 +3583,7 @@ for (const [key, row] of Object.entries(EXTRA)) JA_LABEL_KEY[row[0]] = key;
 // 既存辞書の日本語ラベルもDOM置換対象にする
 const JA_BASE_KEY: Record<string, string> = {
   "設定":"settings","言語":"language","サウンド":"sound","マスター音量":"master","音楽":"music","効果音":"se",
-  "ホーム背景":"homeBg","ホームBGM":"homeBgm","降臨":"kourin","ガチャ":"gacha","ソロプレイ":"solo","バトル":"battle",
+  "ホーム背景":"homeBg","ホームBGM":"homeBgm","降臨":"kourin","ガチャ":"gacha","ソロプレイ":"solo","ストーリー":"story","バトル":"battle",
   "カード":"cards","ショップ":"shop","共有":"share","メール":"mail","あいことば":"password","ミッション":"mission","フレンド":"friend",
 };
 export function t2(lang: LangCode, key: string): string {
