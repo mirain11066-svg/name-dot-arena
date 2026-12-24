@@ -38,6 +38,7 @@ import { avatarById } from "./avatars"; // nda-story-v8 プレイヤーアバタ
 import { api } from "./api";
 import type { Card } from "./game";
 import { getCardLevel, scaledStats } from "./card-level"; // nda-story-party-hp-v1
+import { FULL_CARD_ART } from "./sprite"; // nda-story-party-art-v1 左上小さいカード絵
 import { pickStoryEnemyKind, preloadStorySheets, storySheetUrl } from "./story-enemies"; // nda-story-enemies-v1 208種
 import { audioCtx, seBus, unlockAudio } from "./audio";
 
@@ -1925,9 +1926,15 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
                 : saved.hp <= 0 ? 0 : Math.max(1, Math.min(maxHp, Math.round(maxHp * (saved.hp / saved.maxHp))));
               return (
                 <span key={c.id} className="flex items-center gap-1" style={{ opacity: hp <= 0 ? 0.45 : 1 }}>
-                  {c.artUrl
-                    ? <img src={c.artUrl} alt="" draggable={false} style={{ width: 26, height: 36, objectFit: "cover", borderRadius: 3, filter: hp <= 0 ? "grayscale(1)" : "drop-shadow(0 1px 2px rgba(0,0,0,0.7))" }} />
-                    : <span style={{ width: 26, height: 36 }} />}
+                  {(() => {
+                    // nda-story-party-art-v1: 固定カード絵はFULL_CARD_ART側にあり
+                    // artUrlだけでは出なかった。両方引く。失敗しても名前/HPは残る。
+                    const species = (c.appearance as { species?: string } | undefined)?.species ?? "";
+                    const art = FULL_CARD_ART[species] ?? (c.artUrl ? { src: c.artUrl, objectPosition: "50% 50%" } : undefined);
+                    return art
+                      ? <img src={art.src} alt="" draggable={false} onError={(e) => { (e.currentTarget as HTMLImageElement).style.visibility = "hidden"; }} style={{ width: 26, height: 36, objectFit: "cover", objectPosition: art.objectPosition, borderRadius: 3, border: "1px solid rgba(255,233,168,0.8)", background: "rgba(0,0,0,0.35)", filter: hp <= 0 ? "grayscale(1)" : "drop-shadow(0 1px 2px rgba(0,0,0,0.7))" }} />
+                      : <span style={{ width: 26, height: 36, borderRadius: 3, border: "1px solid rgba(255,233,168,0.5)", background: "rgba(0,0,0,0.35)" }} />;
+                  })()}
                   <span className="font-dot font-black leading-tight" style={{ fontSize: 10.5, color: "#fff", textShadow: "0 1px 0 #000, 0 0 6px rgba(0,0,0,0.9)" }}>
                     {c.name}<span style={{ color: "#ffe95e" }}> Lv{li.lv}</span>
                     <span className="block" style={{ color: hp <= 0 ? "#ff9a8a" : hp <= maxHp * 0.3 ? "#ffb26b" : "#8affc9" }}>HP {hp}/{maxHp}</span>
