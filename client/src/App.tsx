@@ -160,6 +160,7 @@ import uiSortieButton from "./assets/ui-sortie-button.webp";
 import uiDeckprepInterior from "./assets/ui-deckprep-interior.webp";
 import uiSortieButtonOpaque from "./assets/ui-sortie-button-opaque.webp";
 import { CardTile, CardView, RarityBadge, RarityBadgeImg, SkillRubyName, StatusText } from "./card";
+import { expNeedForNext, getCardLevel, scaledStats } from "./card-level"; // nda-card-level-v1
 import { AVATARS, avatarById } from "./avatars";
 const BattleView = lazy(() => import("./battle").then(m => ({ default: m.BattleView }))); // nda-iframe-boot-v1 後読み
 // 起動後に裏で先読み（タイトル表示を止めない）
@@ -759,10 +760,13 @@ function SummonCardDetail({ card, meta }: { card: Card; meta?: string }) {
         {tab === "status" ? (
           <>
             <p className="dqw-band">ステータス</p>
-            <p className="dqw-stat-row"><span>HP</span><strong>{card.hp}</strong></p>
-            <p className="dqw-stat-row"><span>こうげき</span><strong>{card.atk}</strong></p>
-            <p className="dqw-stat-row"><span>ぼうぎょ</span><strong>{defenseOf(card)}</strong></p>
-            <p className="dqw-stat-row"><span>すばやさ</span><strong>{card.spd}</strong></p>
+            {(() => { const li = getCardLevel(card.id); const need = expNeedForNext(li.lv); const st = scaledStats(card, li.lv); return (<>
+            <p className="dqw-stat-row"><span>Lv</span><strong>{li.lv}{need == null ? "（MAX）" : `　EXP ${li.exp}/${need}（次まであと${need - li.exp}）`}</strong></p>
+            <p className="dqw-stat-row"><span>HP</span><strong>{st.hp}</strong></p>
+            <p className="dqw-stat-row"><span>こうげき</span><strong>{st.atk}</strong></p>
+            <p className="dqw-stat-row"><span>ぼうぎょ</span><strong>{defenseOf({ ...card, cardLv: li.lv })}</strong></p>
+            <p className="dqw-stat-row"><span>すばやさ</span><strong>{st.spd}</strong></p>
+            </>); })()}
             <p className="dqw-band">アビリティ</p>
             <p className="dqw-ability-name"><span className="dqw-ability-mark" aria-hidden="true">★</span><SkillRubyName name={abilityName} /></p>
             <StatusText text={abilityDescOrFallback(card.abilityDesc)} className="dqw-desc block" />

@@ -258,6 +258,7 @@ megaDrampaFighter,
 type CardScene,
 type Fighter,
 } from "./game";
+import { expNeedForNext, fighterLv, getCardLevel, scaledStats } from "./card-level"; // nda-card-level-v1
 
 // Cooldown badge: a rounded pill in a vertical yellow-to-orange
 // gradient with the rounded display font, reading CT<n> — placed
@@ -1251,6 +1252,13 @@ function CardTileInner({
           ? { src: fighter.artUrl, objectPosition: "50% 50%" }
           : undefined));
   const premium = usePremiumOn(fighter); // nda-premium-toggle-v1
+  // nda-card-level-v1: コレクション／デッキのタイルにLvとEXPバー、
+  // ステータスはLv適用後の値を出す（アイテムは対象外）。
+  const tileLv = fighter.classId === "item" ? null : fighterLv(fighter as { id?: number; cardLv?: number });
+  const tileInfo = tileLv != null && (fighter as { id?: number }).id ? getCardLevel((fighter as { id?: number }).id!) : null;
+  const tileNeed = tileLv != null ? expNeedForNext(tileLv) : null;
+  const tileStats = tileLv != null && !(fighter as { cardLvApplied?: boolean }).cardLvApplied
+    ? scaledStats(fighter, tileLv) : fighter;
   const rc = premium ? "#f4c92f" : (RARITY_COLOR[fighter.rarity] ?? "#8d99b8");
   const ec = ELEMENT_COLORS[fighter.elementId] ?? "#8d99b8";
   const grand = premium || fighter.rarity === "lr" || fighter.rarity === "legend";
@@ -1356,13 +1364,23 @@ function CardTileInner({
             <span className="text-[#f4c92f]">{itemEffectFor(fighter.name).label}</span>
           ) : (
             <>
-              <span className="text-[#8affc9]">HP{fighter.hp}</span>
-              <span className="text-[#ffb26b]"> 攻{fighter.atk}</span>
-              <span className="text-[#9fd8ff]"> 防{defenseOf(fighter)}</span>
-              <span className="text-[#7ac7ff]"> 速{fighter.spd}</span>
+              <span className="text-[#ffe95e]">Lv{tileLv ?? 1} </span>
+              <span className="text-[#8affc9]">HP{tileStats.hp}</span>
+              <span className="text-[#ffb26b]"> 攻{tileStats.atk}</span>
+              <span className="text-[#9fd8ff]"> 防{defenseOf({ ...fighter, cardLv: tileLv ?? 1 })}</span>
+              <span className="text-[#7ac7ff]"> 速{tileStats.spd}</span>
             </>
           )}
         </span>
+        {tileLv != null && (
+          <span aria-label={tileNeed == null ? `Lv${tileLv} カンスト` : `Lv${tileLv} 次のLvまでEXPあと${tileNeed - (tileInfo?.exp ?? 0)}`}
+            className="mx-auto mt-1 block h-[4px] w-[86%] overflow-hidden rounded-full"
+            style={{ background: "rgba(0,0,0,0.55)", border: "1px solid rgba(255,233,168,0.5)" }}>
+            <span className="block h-full rounded-full"
+              style={{ width: `${tileNeed == null ? 100 : Math.min(100, ((tileInfo?.exp ?? 0) / tileNeed) * 100)}%`,
+                background: "linear-gradient(90deg,#38bdf8,#7df3ff)" }} />
+          </span>
+        )}
       </span>
     </span>
   );
@@ -2163,6 +2181,13 @@ function CardViewInner({
   // flowing gold-rainbow foil whatever the rarity, with a
   // PREMIUM seal badge — the shop's 5000CP prize.
   const premium = usePremiumOn(fighter); // nda-premium-toggle-v1
+  // nda-card-level-v1: 詳細表示はLv適用後のステータス＋EXPバー。
+  // バトル中（bare）は適用済みファイターが来るので二重にしない。
+  const viewLv = fighter.classId === "item" ? null : fighterLv(baseFighter as { id?: number; cardLv?: number });
+  const viewInfo = viewLv != null && (baseFighter as { id?: number }).id ? getCardLevel((baseFighter as { id?: number }).id!) : null;
+  const viewNeed = viewLv != null ? expNeedForNext(viewLv) : null;
+  const viewStats = viewLv != null && !(fighter as { cardLvApplied?: boolean }).cardLvApplied
+    ? scaledStats(fighter, viewLv) : fighter;
   const frameBg = premium
     ? "linear-gradient(115deg,#8a5a00,#f4c92f,#fff3b0,#f06292,#9a5cf0,#38bdf8,#3ecf5a,#f4c92f,#fff3b0,#8a5a00)"
     : fighter.rarity === "lr"
@@ -2596,7 +2621,7 @@ function CardViewInner({
                   marginLeft: 4,
                 }}
               >
-                {fighter.hp}
+                {viewStats.hp}
               </span>
             </div>
             {/* QR exchange code: another player scans this to
@@ -2647,7 +2672,7 @@ function CardViewInner({
             >
               <StatBadge
                 label={compact ? "A" : "こうげき"}
-                value={effAtk ?? fighter.atk}
+                value={effAtk ?? viewStats.atk}
                 baseValue={effAtk != null ? fighter.atk : undefined}
                 color="#e23a3a"
                 stage={atkStage}
@@ -2659,7 +2684,7 @@ function CardViewInner({
               />
               <StatBadge
                 label={compact ? "B" : "ぼうぎょ"}
-                value={effDef ?? defenseOf(fighter)}
+                value={effDef ?? defenseOf({ ...fighter, cardLv: viewLv ?? 1 })}
                 baseValue={effDef != null ? defenseOf(fighter) : undefined}
                 color="#2f7bff"
                 stage={defStage}
@@ -2671,7 +2696,7 @@ function CardViewInner({
               />
               <StatBadge
                 label={compact ? "S" : "すばやさ"}
-                value={effSpd ?? fighter.spd}
+                value={effSpd ?? viewStats.spd}
                 baseValue={effSpd != null ? fighter.spd : undefined}
                 color="#a8d81f"
                 stage={spdStage}
@@ -2721,6 +2746,19 @@ function CardViewInner({
                   boxShadow: "0 2px 6px rgba(0,0,0,0.4)", textShadow: "0 1px 0 #000" }}>
                 {(((fighter as { atkBoost?: number }).atkBoost ?? 0) + ((fighter as { defBoost?: number }).defBoost ?? 0) + ((fighter as { spdBoost?: number }).spdBoost ?? 0))}/10
               </span>
+              {viewLv != null && (
+                <span aria-label={viewNeed == null ? `Lv${viewLv} カンスト` : `Lv${viewLv} EXP ${viewInfo?.exp ?? 0}/${viewNeed} 次のLvまであと${viewNeed - (viewInfo?.exp ?? 0)}`}
+                  className="font-dot inline-flex flex-col items-stretch self-start rounded-[10px] font-black"
+                  style={{ padding: compact ? "2px 6px 3px" : "3px 8px 4px", fontSize: compact ? 10 : 13, lineHeight: 1.15,
+                    color: "#ffe95e", background: "rgba(10,14,34,0.78)", border: "1.5px solid rgba(255,217,74,0.85)",
+                    boxShadow: "0 2px 6px rgba(0,0,0,0.45)", textShadow: "0 1px 0 #000", minWidth: compact ? 52 : 72 }}>
+                  <span>Lv{viewLv}{viewNeed == null ? " MAX" : ""}</span>
+                  <span className="mt-[3px] block h-[5px] overflow-hidden rounded-full" style={{ background: "rgba(0,0,0,0.6)", border: "1px solid rgba(255,233,168,0.45)" }}>
+                    <span className="block h-full rounded-full" style={{ width: `${viewNeed == null ? 100 : Math.min(100, ((viewInfo?.exp ?? 0) / viewNeed) * 100)}%`, background: "linear-gradient(90deg,#38bdf8,#7df3ff)" }} />
+                  </span>
+                  {!compact && <span style={{ fontSize: 9.5, color: "#bfe9ff" }}>{viewNeed == null ? "EXP MAX" : `EXP ${viewInfo?.exp ?? 0}/${viewNeed}`}</span>}
+                </span>
+              )}
             </div>
             <div
               ref={plateRef}

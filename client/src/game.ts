@@ -54,8 +54,11 @@ const YW3_DEF: Record<string, number> = {"アチャー": 22, "枕返し": 34, "�
 export function defenseOf(c: {
   name: string; hp: number; atk: number; spd: number;
   classId?: string; elementId?: string; subElementId?: string | null;
+  cardLv?: number;
 }): number {
-  const yw3Def = YW3_DEF[c.name]; if (yw3Def) return yw3Def; // nda-yw3-100-v1 指定ぼうぎょ
+  // nda-card-level-v1: Lvが上がるとぼうぎょも上がる（+floor((Lv-1)/8)、Lv100で+12）
+  const lvBonus = c.cardLv ? Math.floor((Math.max(1, Math.min(100, c.cardLv)) - 1) / 8) : 0;
+  const yw3Def = YW3_DEF[c.name]; if (yw3Def) return yw3Def + lvBonus; // nda-yw3-100-v1 指定ぼうぎょ
   const classBonus: Record<string, number> = {
     knight: 8, golem: 8, fighter: 5, dragoon: 5, robot: 5,
     swordsman: 3, monster: 3, hero: 2, priest: 1, trainer: 0,
@@ -80,7 +83,7 @@ export function defenseOf(c: {
     clamp(Math.round((35 - c.spd) / 8), -3, 3) +
     clamp(Math.round((35 - c.atk) / 10), -2, 2) +
     vary;
-  return clamp(def, 15, 48);
+  return clamp(def, 15, 48) + lvBonus;
 }
 
 export function normalizeDescText(t: string | null | undefined): string {
