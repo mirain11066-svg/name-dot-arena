@@ -1062,6 +1062,48 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
   const [warpOpen, setWarpOpen] = useState(false); // nda-story-v9 ワープUI
   const [tapMark, setTapMark] = useState<[number, number] | null>(null); // nda-story-v10 タップ先マーカー
   const posRef = useRef(pos); posRef.current = pos;
+  // nda-story-v12: 連続座標で滑らかに動かす（rAF補間、DOM直接更新）
+  const churiaPosRef = useRef(churiaPos); churiaPosRef.current = churiaPos;
+  const areaRef = useRef(area); areaRef.current = area;
+  const mapWrapRef = useRef<HTMLDivElement | null>(null);
+  const playerElRef = useRef<HTMLSpanElement | null>(null);
+  const churiaElRef = useRef<HTMLSpanElement | null>(null);
+  const enemyElRefs = useRef(new Map<string, HTMLSpanElement>());
+  const camRef = useRef({ x: 0, y: 0 });
+  const dispRef = useRef<{ px: number; py: number; cx: number; cy: number; foes: Map<string, [number, number]> } | null>(null);
+  const [areaTitle, setAreaTitle] = useState<{ name: string; key: number } | null>(null);
+  useEffect(() => {
+    let raf = 0; let last = performance.now();
+    const tick = (now: number) => {
+      raf = requestAnimationFrame(tick);
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      const a = areaRef.current; const W = a.rows[0].length, H = a.rows.length;
+      const [tx, ty] = posRef.current; const [tcx, tcy] = churiaPosRef.current;
+      if (!dispRef.current) dispRef.current = { px: tx, py: ty, cx: tcx, cy: tcy, foes: new Map() };
+      const d = dispRef.current;
+      if (Math.abs(d.px - tx) + Math.abs(d.py - ty) > 4) { d.px = tx; d.py = ty; d.cx = tcx; d.cy = tcy; d.foes.clear(); }
+      const lerp = (cur: number, tgt: number, speed: number) => cur + (tgt - cur) * (1 - Math.exp(-dt * speed));
+      d.px = lerp(d.px, tx, 10); d.py = lerp(d.py, ty, 10);
+      d.cx = lerp(d.cx, tcx, 8); d.cy = lerp(d.cy, tcy, 8);
+      const camTX = Math.max(0, Math.min(W - 8, d.px + 0.5 - 4));
+      const camTY = Math.max(0, Math.min(H - 11, d.py + 0.5 - 5.5));
+      if (Math.abs(camRef.current.x - camTX) + Math.abs(camRef.current.y - camTY) > 4) { camRef.current.x = camTX; camRef.current.y = camTY; }
+      camRef.current.x = lerp(camRef.current.x, camTX, 7);
+      camRef.current.y = lerp(camRef.current.y, camTY, 7);
+      if (mapWrapRef.current) mapWrapRef.current.style.transform = `translate(${(-camRef.current.x / W) * 100}%, ${(-camRef.current.y / H) * 100}%)`;
+      if (playerElRef.current) { playerElRef.current.style.left = `${(d.px / W) * 100}%`; playerElRef.current.style.top = `${(d.py / H) * 100}%`; }
+      if (churiaElRef.current) { churiaElRef.current.style.left = `${(d.cx / W) * 100}%`; churiaElRef.current.style.top = `${(d.cy / H) * 100}%`; }
+      for (const e of enemiesRef.current) {
+        const el = enemyElRefs.current.get(e.id); if (!el) continue;
+        const cur = d.foes.get(e.id) ?? [e.x, e.y] as [number, number];
+        const nx = lerp(cur[0], e.x, 5), ny = lerp(cur[1], e.y, 5);
+        d.foes.set(e.id, [nx, ny]);
+        el.style.left = `${(nx / W) * 100}%`; el.style.top = `${(ny / H) * 100}%`;
+      }
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
   const fadeTo = useCallback((fn: () => void) => {
     setFade(1);
     window.setTimeout(() => { fn(); window.setTimeout(() => setFade(0), 60); }, 300);
@@ -1157,7 +1199,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
     setPos(a.entry);
     setChuriaPos([a.entry[0], Math.max(0, a.entry[1] - 1)]);
     setEnemyPos({});
-    setMsg(`${a.name}に着いた。`);
+    setAreaTitle({ name: a.name, key: Date.now() });
     const idx = ORDER.indexOf(id);
     setSave((s) => {
       if (idx <= s.unlocked) return s;
@@ -1168,6 +1210,12 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
   }, [stopWalk]);
   // nda-story-v8: マップ遷移は暗転してから明転
   const enterArea = useCallback((id: string) => { fadeTo(() => enterAreaRaw(id)); }, [fadeTo, enterAreaRaw]);
+  useEffect(() => {
+    if (!areaTitle) return;
+    const t = window.setTimeout(() => setAreaTitle(null), 2700);
+    return () => window.clearTimeout(t);
+  }, [areaTitle]);
+  useEffect(() => { if (save.introDone) setAreaTitle({ name: AREA_BY_ID.get("forest")!.name, key: Date.now() }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // nda-story-v5: 解放＋ワールドマップ選択画面
   const unlockArea = useCallback((id: string) => {
@@ -1394,7 +1442,9 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
         @keyframes nda-sparkle { 0%,100% {opacity:.12} 50% {opacity:.85} }
         @keyframes nda-particle { 0% {transform:translate3d(0,-6vh,0); opacity:0} 12% {opacity:.9} 88% {opacity:.7} 100% {transform:translate3d(4vw,58vh,0); opacity:0} }
         @keyframes nda-glow { 0%,100% {opacity:.35} 50% {opacity:.75} }
-        @keyframes nda-tapmark { 0%,100% {opacity:.45; transform:scale(.82)} 50% {opacity:1; transform:scale(1.08)} }
+        @keyframes nda-tapmark { 0%,100% {opacity:.45; transform:scale(.86)} 50% {opacity:1; transform:scale(1.04)} }
+        @keyframes nda-area-letter { 0% {opacity:0; transform:translateY(16px)} 22% {opacity:1; transform:translateY(0)} 62% {opacity:1; transform:translateX(0) scale(1)} 86% {opacity:.9; transform:translateX(var(--dx)) scale(.94)} 100% {opacity:0; transform:translateX(var(--dx)) scale(.86)} }
+        @keyframes nda-area-line { 0% {opacity:0; transform:scaleX(0)} 28% {opacity:1; transform:scaleX(1)} 68% {opacity:1; transform:scaleX(1)} 100% {opacity:0; transform:scaleX(.12)} }
       `}</style>
       <div className="mx-auto flex min-h-0 w-full max-w-[540px] flex-1 flex-col">
         <div className="flex shrink-0 items-center justify-between gap-2 px-3 py-2"
@@ -1565,11 +1615,11 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
         style={encounter ? { animation: "nda-enc-shake .55s linear 2" } : undefined}>
         {/* nda-story-v5: 1枚絵マップ＋1マスごとの判定 */}
         <div className="absolute inset-0 overflow-hidden" style={{ background: (AREA_THEME[areaId] ?? AREA_THEME.forest).base }}>
-          <div className="absolute left-0 top-0"
+          <div ref={mapWrapRef} className="absolute left-0 top-0"
             style={{
               width: `${(W / VW) * 100}%`, height: `${(H / VH) * 100}%`,
               transform: `translate(${(-camX / W) * 100}%, ${(-camY / H) * 100}%)`,
-              transition: "transform 190ms cubic-bezier(.3,.7,.3,1)", willChange: "transform",
+              willChange: "transform",
             }}>
             {mapImg
               ? <img src={mapImg} alt="" aria-hidden="true" draggable={false}
@@ -1596,11 +1646,11 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
               );
             })}
             {enemiesHere.map((foe) => (
-              <span key={foe.id} aria-hidden="true" className="pointer-events-none absolute"
+              <span key={foe.id} ref={(el) => { if (el) enemyElRefs.current.set(foe.id, el); else enemyElRefs.current.delete(foe.id); }} aria-hidden="true" className="pointer-events-none absolute"
                 style={{
                   left: `${(foe.x / W) * 100}%`, top: `${(foe.y / H) * 100}%`,
                   width: `${(1 / W) * 100}%`, height: `${(1 / H) * 100}%`, zIndex: 4,
-                  transition: "left 480ms linear, top 480ms linear",
+                  willChange: "left, top",
                 }}>
                 <span className="absolute inset-[6%]"
                   style={{ ...sheetStyle(storySprites, 4, 2, foe.sprite), animation: "nda-bob 1.1s ease-in-out infinite", filter: "drop-shadow(0 3px 3px rgba(40,0,60,0.55))" }} />
@@ -1610,9 +1660,9 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
               <span aria-hidden="true" className="pointer-events-none absolute"
                 style={{ left: `${(tapMark[0] / W) * 100}%`, top: `${(tapMark[1] / H) * 100}%`,
                   width: `${(1 / W) * 100}%`, height: `${(1 / H) * 100}%`, zIndex: 3 }}>
-                <span className="absolute inset-[8%] rounded-full"
-                  style={{ background: "radial-gradient(circle, rgba(255,230,0,0.55), rgba(255,230,0,0.12) 70%, transparent)",
-                    border: "2px solid rgba(255,220,0,0.75)", animation: "nda-tapmark 0.9s ease-in-out infinite" }} />
+                <span className="absolute inset-[5%]"
+                  style={{ background: "rgba(255,230,0,0.34)", borderRadius: 3,
+                    border: "2px solid rgba(255,220,0,0.85)", boxShadow: "0 0 10px rgba(255,220,0,0.55)", animation: "nda-tapmark 0.9s ease-in-out infinite" }} />
               </span>
             )}
             <span aria-hidden="true" className="pointer-events-none absolute"
@@ -1623,21 +1673,21 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
               <span className="absolute inset-[-25%] rounded-full" style={{ background: "radial-gradient(circle, rgba(140,220,255,0.65), transparent 68%)", animation: "nda-glow 1.6s ease-in-out infinite" }} />
               <span className="absolute inset-[4%]" style={{ ...decorStyle("crystal", 3), animation: "nda-bob 1.4s ease-in-out infinite" }} />
             </span>
-            <span aria-hidden="true" className="pointer-events-none absolute"
+            <span ref={churiaElRef} aria-hidden="true" className="pointer-events-none absolute"
               style={{
                 left: `${(churiaPos[0] / W) * 100}%`, top: `${(churiaPos[1] / H) * 100}%`,
                 width: `${(1 / W) * 100}%`, height: `${(1 / H) * 100}%`, zIndex: 5,
-                transition: "left 190ms cubic-bezier(.3,.7,.3,1), top 190ms cubic-bezier(.3,.7,.3,1)", willChange: "left, top",
+                willChange: "left, top",
               }}>
               <img src={churiaGuide} alt="" aria-hidden="true" draggable={false}
                 className="absolute inset-0 h-full w-full object-contain"
                 style={{ imageRendering: "pixelated" }} />
             </span>
-            <span aria-hidden="true" className="pointer-events-none absolute"
+            <span ref={playerElRef} aria-hidden="true" className="pointer-events-none absolute"
               style={{
                 left: `${(pos[0] / W) * 100}%`, top: `${(pos[1] / H) * 100}%`,
                 width: `${(1 / W) * 100}%`, height: `${(1 / H) * 100}%`, zIndex: 6,
-                transition: "left 190ms cubic-bezier(.3,.7,.3,1), top 190ms cubic-bezier(.3,.7,.3,1)", willChange: "left, top",
+                willChange: "left, top",
               }}>
               {playerAvatar
                 ? <img src={playerAvatar.src} alt="" aria-hidden="true" draggable={false}
@@ -1647,16 +1697,15 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
                     style={{ ...sheetStyle(storySprites, 4, 2, facingUp ? 1 : 0), filter: "drop-shadow(0 3px 3px rgba(0,0,0,0.45))" }} />}
             </span>
           </div>
-          {/* タップ判定グリッド（見えない・1マスごと） */}
-          <div className="absolute inset-0 z-[8] grid" style={{ gridTemplateColumns: `repeat(${VW}, 1fr)`, gridTemplateRows: `repeat(${VH}, 1fr)` }}>
-            {Array.from({ length: VH }, (_, vy) =>
-              Array.from({ length: VW }, (_, vx) => {
-                const x = camX + vx, y = camY + vy;
-                return <button key={`${x}-${y}`} type="button" aria-label={`${x},${y}`}
-                  onClick={() => tapTile(x, y)} className="h-full w-full" />;
-              }),
-            )}
-          </div>
+          {/* タップ判定（連続カメラ座標から1マスを割り出す） */}
+          <button type="button" aria-label="マップ" className="absolute inset-0 z-[8] h-full w-full"
+            onClick={(e) => {
+              const r = (e.currentTarget as HTMLButtonElement).getBoundingClientRect();
+              const x = Math.max(0, Math.min(W - 1, Math.floor(camRef.current.x + ((e.clientX - r.left) / r.width) * VW)));
+              const y = Math.max(0, Math.min(H - 1, Math.floor(camRef.current.y + ((e.clientY - r.top) / r.height) * VH)));
+              setTapMark([x, y]);
+              tapTile(x, y);
+            }} />
         </div>
         {/* nda-story-v4: エリア別ライティング＋環境パーティクル */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10" style={{ background: AREA_LIGHT[areaId] ?? AREA_LIGHT.forest }} />
@@ -1671,6 +1720,39 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
                 animationDelay: `${(i % 8) * 0.9}s` }} />;
           })}
         </div>
+        {!encounter && !storyBattleEnemy && (
+          <>
+          <div aria-hidden="true" className="pointer-events-none absolute left-2 top-2 z-[11] rounded-md px-3 py-1"
+            style={{ background: "linear-gradient(90deg, rgba(20,12,2,0.88), rgba(20,12,2,0.55) 82%, transparent)", borderBottom: "2px solid rgba(255,217,120,0.9)" }}>
+            <span className="font-dot text-[15px] font-black tracking-wide text-[#ffe9a8]" style={{ textShadow: "0 2px 0 rgba(0,0,0,0.65)" }}>{area.name}</span>
+          </div>
+          <div aria-label="ミニマップ" className="pointer-events-none absolute bottom-3 left-2 z-[11] overflow-hidden rounded-md"
+            style={{ width: 104, aspectRatio: `${W} / ${H}`, background: "rgba(8,12,6,0.78)", border: "2px solid rgba(255,233,168,0.85)", boxShadow: "0 4px 12px rgba(0,0,0,0.5)" }}>
+            {area.rows.map((row, ry) => (
+              <div key={ry} className="flex" style={{ height: `${100 / H}%` }}>
+                {row.split("").map((ch, rx) => <span key={rx} style={{ width: `${100 / W}%`, background: miniColor(ch) }} />)}
+              </div>
+            ))}
+            <span className="absolute rounded-full" style={{ left: `${((area.exitTile[0] + 0.5) / W) * 100}%`, top: `${((area.exitTile[1] + 0.5) / H) * 100}%`, width: 6, height: 6, transform: "translate(-50%,-50%)", background: "#ffd94d", boxShadow: "0 0 5px #ffd94d" }} />
+            <span className="absolute rounded-full" style={{ left: `${((crystalPos[0] + 0.5) / W) * 100}%`, top: `${((crystalPos[1] + 0.5) / H) * 100}%`, width: 5, height: 5, transform: "translate(-50%,-50%)", background: "#7fe7ff", boxShadow: "0 0 5px #7fe7ff" }} />
+            {enemiesHere.map((foe) => (
+              <span key={foe.id} className="absolute rounded-full" style={{ left: `${((foe.x + 0.5) / W) * 100}%`, top: `${((foe.y + 0.5) / H) * 100}%`, width: 4, height: 4, transform: "translate(-50%,-50%)", background: "#ff4d6d" }} />
+            ))}
+            <span className="absolute rounded-full" style={{ left: `${((pos[0] + 0.5) / W) * 100}%`, top: `${((pos[1] + 0.5) / H) * 100}%`, width: 7, height: 7, transform: "translate(-50%,-50%)", background: "#ffe600", border: "1.5px solid #fff", boxShadow: "0 0 6px #ffe600", zIndex: 2 }} />
+          </div>
+          </>
+        )}
+        {areaTitle && !encounter && !storyBattleEnemy && (
+          <div key={areaTitle.key} aria-hidden="true" className="pointer-events-none absolute inset-0 z-[14] flex flex-col items-center justify-center">
+            <div className="flex" style={{ filter: "drop-shadow(0 3px 0 rgba(0,0,0,0.7)) drop-shadow(0 0 18px rgba(255,220,120,0.55))" }}>
+              {areaTitle.name.split("").map((ch, i, arr) => (
+                <span key={i} className="font-dot inline-block text-[34px] font-black text-[#fff3c4]"
+                  style={{ ["--dx" as string]: `${((arr.length - 1) / 2 - i) * 0.82}em`, animation: `nda-area-letter 2.6s ease-in-out ${i * 0.07}s both` }}>{ch}</span>
+              ))}
+            </div>
+            <div style={{ width: "min(62vw, 300px)", height: 3, marginTop: 8, borderRadius: 2, background: "linear-gradient(90deg, transparent, #ffd978 22%, #fff3c4 50%, #ffd978 78%, transparent)", transformOrigin: "center", animation: "nda-area-line 2.6s ease-in-out both" }} />
+          </div>
+        )}
         {!encounter && !storyBattleEnemy && (
           <button type="button" onClick={() => fadeTo(onClose)}
             className="font-dot absolute bottom-3 right-3 z-[11] min-h-[40px] rounded-full border-2 border-[#ffe9a8] px-4 text-[13px] font-black text-[#4a3200]"
@@ -1701,7 +1783,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
           </div>
         )}
         {msg && !encounter && !storyBattleEnemy && (
-          <button type="button" onClick={() => setMsg(null)} className="absolute inset-x-2 bottom-2 rounded-xl border-2 border-[#a87b14] px-4 py-3 text-left" style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0)" }}>
+          <button type="button" onClick={() => setMsg(null)} className="absolute inset-x-2 bottom-2 z-[13] rounded-xl border-2 border-[#a87b14] px-4 py-3 text-left" style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0)" }}>
             <span className="font-dot block text-[15px] font-bold leading-relaxed text-[#4a3200]"><TypeText key={msg} text={msg} /></span>
             <span className="font-dot block text-right text-[12px] font-black text-[#8a6a24]">タップで閉じる ▼</span>
           </button>
