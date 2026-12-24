@@ -429,7 +429,6 @@ export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string
   ...ART_blackclover, // nda-blackclover-100-v1
   ...ART_tokyoghoul, // nda-tokyoghoul-98-v1
   ...ART_ansatsu, // nda-ansatsu-99-v1
-  ...ART_koruni, // nda-koruni-v1 添付画像そのまま・旧絵より後で上書き
   ...ART_jojo,
   ...ART_hunterhunter,
   ...ART_hunterhunter_add,
@@ -549,6 +548,7 @@ export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string
   ...ART_dqmsl_13, // nda-dqmsl-910-v1 スーパーライト・後勝ち
   ...ART_dqmsl_14, // nda-dqmsl-910-v1 スーパーライト・後勝ち
   ...ART_dqmsl_15, // nda-dqmsl-910-v1 スーパーライト・後勝ち
+  ...ART_koruni, // nda-koruni-v2 添付画像そのまま・series-defs-8旧絵より後勝ち（最末尾）
 };
 
 export const ITEM_ART: Record<string, { src: string; objectPosition: string }> = {
