@@ -1268,9 +1268,15 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
     setDeckNote(null);
     setJewel("menu");
   }, [healAtCrystal, stopWalk]);
+  // nda-story-jewel-hitbox-v1: 判定はジュエルのマスだけ。隣を通っても
+  // 開かない（十字5マス判定で入口付近がスタックしていた）。閉じた後は
+  // そのマスを離れるまで再オープンしない。調べるボタンは隣でも可。
+  const jewelArmRef = useRef(true);
   useEffect(() => {
     if (phase !== "map" || encounter || storyBattleEnemy) return;
-    if (Math.abs(pos[0] - crystalPos[0]) + Math.abs(pos[1] - crystalPos[1]) <= 1) openJewel();
+    const onJewel = pos[0] === crystalPos[0] && pos[1] === crystalPos[1];
+    if (!onJewel) { jewelArmRef.current = true; return; }
+    if (jewelArmRef.current) { jewelArmRef.current = false; openJewel(); }
   }, [pos, crystalPos, phase, encounter, storyBattleEnemy, openJewel]);
 
   const enterAreaRaw = useCallback((id: string) => {
@@ -1512,7 +1518,14 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
 
   function tapTile(x: number, y: number) {
     if (encounter || storyBattleEnemy) return;
-    if (x === crystalPos[0] && y === crystalPos[1]) { openJewel(); return; }
+    if (x === crystalPos[0] && y === crystalPos[1]) {
+      // nda-story-jewel-hitbox-v1: 遠くからタップしたら歩いて行く（瞬間反応なし）
+      if (Math.abs(pos[0]-x) + Math.abs(pos[1]-y) <= 1) { openJewel(); return; }
+      const blockedJ = new Set([...enemiesHere.map((e) => `${e.x},${e.y}`), ...area.decor.filter((d) => d.block).map((d) => `${d.x},${d.y}`)]);
+      const pathJ = findPath(area, pos, [x, y], blockedJ);
+      if (pathJ) { pathRef.current = pathJ; setTapMark([x, y]); }
+      return;
+    }
     if (msg) { setMsg(null); return; }
     const ch = area.rows[y][x];
     // nda-story-v4: 装飾・NPC・動物の調べもの。通行止め装飾は経路探索でも避ける。
@@ -1807,7 +1820,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
                 left: `${(crystalPos[0] / W) * 100}%`, top: `${(crystalPos[1] / H) * 100}%`,
                 width: `${(1 / W) * 100}%`, height: `${(1 / H) * 100}%`, zIndex: 4,
               }}>
-              <span className="absolute inset-[-25%] rounded-full" style={{ background: "radial-gradient(circle, rgba(140,220,255,0.65), transparent 68%)", animation: "nda-glow 1.6s ease-in-out infinite" }} />
+              <span className="absolute inset-[0%] rounded-full" style={{ background: "radial-gradient(circle, rgba(140,220,255,0.65), transparent 68%)", animation: "nda-glow 1.6s ease-in-out infinite" }} />
               <span className="absolute inset-[4%]" style={{ ...decorStyle("crystal", 3), animation: "nda-bob 1.4s ease-in-out infinite" }} />
             </span>
             <span ref={churiaElRef} aria-hidden="true" className="pointer-events-none absolute"

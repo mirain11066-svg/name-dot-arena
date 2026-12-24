@@ -7277,7 +7277,7 @@ html, body {
 .score-result-bonus b { color: #7a4a00; font-variant-numeric: tabular-nums; }
 .score-result-rows {
   margin-top: clamp(6px, calc(var(--app-h, 100dvh) * 0.016), 16px); width: 100%;
-  display: flex; flex-direction: column; gap: clamp(4px, .calc(var(--app-h, 100dvh) * 0.09), 8px);
+  display: flex; flex-direction: column; gap: clamp(3px, calc(var(--app-h, 100dvh) * 0.008), 7px);
 }
 .score-result-rows p {
   margin: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -7352,6 +7352,38 @@ html, body {
 @media (prefers-reduced-motion: reduce) {
   .score-result-title, .score-result-new, .score-result-card { animation: none; }
 }
+
+/* ===== 降臨リザルト1画面固定 (2026-12-25): EXP演出込みで縦横
+   スワイプ不可・1画面に収める圧縮。 ===== */
+.score-result {
+  height: var(--app-h, 100dvh); max-height: var(--app-h, 100dvh);
+  touch-action: none; overscroll-behavior: none; overflow: hidden;
+  padding: 8px 12px;
+}
+.score-result-inner {
+  height: 100%; max-height: 100%; overflow: hidden;
+  justify-content: center; touch-action: none; overscroll-behavior: none;
+}
+.score-result-inner > * { flex: 0 1 auto; min-height: 0; }
+.score-result-kicker { font-size: clamp(13px, calc(var(--app-h, 100dvh) * 0.022), 18px); }
+.score-result-title { font-size: clamp(30px, calc(var(--app-h, 100dvh) * 0.062), 54px); }
+.score-result-score { margin-top: clamp(3px, calc(var(--app-h, 100dvh) * 0.01), 10px); padding: clamp(3px, calc(var(--app-h, 100dvh) * 0.008), 8px) 14px; }
+.score-result-score-label { font-size: clamp(16px, calc(var(--app-h, 100dvh) * 0.03), 24px); }
+.score-result-score-num { font-size: clamp(30px, calc(var(--app-h, 100dvh) * 0.058), 52px); }
+.score-result-bonus { font-size: clamp(12px, calc(var(--app-h, 100dvh) * 0.021), 16px); }
+.score-result-bonus p { margin: 1px 0; }
+.score-result-rows { margin-top: clamp(4px, calc(var(--app-h, 100dvh) * 0.011), 12px); }
+.score-result-rows p { padding: clamp(3px, calc(var(--app-h, 100dvh) * 0.008), 7px) 14px; font-size: clamp(13.5px, calc(var(--app-h, 100dvh) * 0.024), 19px); }
+.score-result-exp { width: 100%; }
+.score-result-exp > div { margin-top: 4px !important; }
+.score-result-exp > div > div { padding: 2px 8px !important; margin-bottom: 3px !important; }
+.score-result-exp img { width: 22px !important; height: 31px !important; }
+.score-result-party { margin-top: clamp(4px, calc(var(--app-h, 100dvh) * 0.012), 12px); }
+.score-result-card { width: clamp(44px, calc(var(--app-h, 100dvh) * 0.105), 84px); }
+.score-result-buttons { margin-top: clamp(6px, calc(var(--app-h, 100dvh) * 0.014), 14px); gap: 6px; }
+.score-result-next { min-height: clamp(44px, calc(var(--app-h, 100dvh) * 0.064), 58px); font-size: clamp(18px, calc(var(--app-h, 100dvh) * 0.032), 24px); }
+.score-result-sub { min-height: 38px; font-size: 13.5px; }
+
 
 /* ===== サモン入力まわり羊皮紙化 (2026-12-17) =====
    名前入力欄が黒紺(#0a0f22)の板で、明るい町の電気屋さんの
