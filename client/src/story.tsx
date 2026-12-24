@@ -1243,7 +1243,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
     onBattleActiveChange?.(true); setEncounter(foe);
   }, [enemiesHere, pos, phase, encounter, storyBattleEnemy, msg]); // eslint-disable-line react-hooks/exhaustive-deps
   const stopWalk = useCallback(() => { pathRef.current = []; }, []);
-  // nda-story-v9: ワープジュエルは入口近く。触る／隣に立つとワープUI。
+  // nda-story-v9: ワープジュエルは入口近く。隣で「調べる」を押すとワープUI。
   const crystalPos = useMemo<[number, number]>(() => {
     const [ex, ey] = area.entry;
     for (const [dx, dy] of [[2, 0], [-2, 0], [0, -2], [2, -2], [-2, -2], [3, 0], [0, 2]] as const) {
@@ -1252,7 +1252,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
     }
     return area.entry;
   }, [area]);
-  // nda-story-hp-v1: ワープジュエルに触るとデッキ全回復（倒れたカードも復活）
+  // nda-story-hp-v1: ワープジュエルを調べるとデッキ全回復（倒れたカードも復活）
   const healAtCrystal = useCallback((): boolean => {
     const cur = saveRef.current;
     const damaged = Object.values(cur.hp ?? {}).some((v) => v.hp < v.maxHp);
@@ -1262,7 +1262,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
     persist(ns);
     return true;
   }, [persist]);
-  // nda-story-jewel-v1: 触ると全回復してデッキ／ワープ選択メニュー
+  // nda-story-jewel-v1: 調べると全回復してデッキ／ワープ選択メニュー
   const openJewel = useCallback(() => {
     stopWalk();
     setJewelHealed(healAtCrystal());
@@ -1273,13 +1273,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
   // nda-story-jewel-hitbox-v1: 判定はジュエルのマスだけ。隣を通っても
   // 開かない（十字5マス判定で入口付近がスタックしていた）。閉じた後は
   // そのマスを離れるまで再オープンしない。調べるボタンは隣でも可。
-  const jewelArmRef = useRef(true);
-  useEffect(() => {
-    if (phase !== "map" || encounter || storyBattleEnemy) return;
-    const onJewel = pos[0] === crystalPos[0] && pos[1] === crystalPos[1];
-    if (!onJewel) { jewelArmRef.current = true; return; }
-    if (jewelArmRef.current) { jewelArmRef.current = false; openJewel(); }
-  }, [pos, crystalPos, phase, encounter, storyBattleEnemy, openJewel]);
+  // nda-story-jewel-examine-v1: 触れる／ぶつかるだけでは開かない。「調べる」必須。
 
   const enterAreaRaw = useCallback((id: string) => {
     const a = AREA_BY_ID.get(id)!;
@@ -1392,7 +1386,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
       if (allDown) {
         setEncounter(null);
         onBattleActiveChange?.(false);
-        setMsg("デッキが全滅している……。ワープジュエルに触ると全回復できるよ。");
+        setMsg("デッキが全滅している……。ワープジュエルを調べると全回復できるよ。");
         return;
       }
       setStoryBattleEnemy({ enemy: encounter, nonce: Date.now() });
@@ -1420,7 +1414,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
         setMsg(info?.fled ? `${foe.name}から逃げ切った！` : `${foe.name}を倒した！　カードに戻っていく……。`);
       } else {
         persist({ ...save, hp });
-        setMsg("全滅してしまった……。ワープジュエルに触ると全回復できるよ。");
+        setMsg("全滅してしまった……。ワープジュエルを調べると全回復できるよ。");
       }
     } catch {
       try { setStoryBattleEnemy(null); setEncounter(null); } catch { /* 最終手段: 通常画面へ */ onClose(); }
@@ -1441,9 +1435,8 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
     const foe = enemiesHere.find((e) => e.x === nx && e.y === ny);
     const decoBlock = area.decor.some((d) => d.block && d.x === nx && d.y === ny);
     // nda-story-jewel-solid-v1: ワープジュエルは見た目の1マスだけ衝突。
-    // 通り抜け不可、ぶつかるとメニュー（全回復含む）。周囲は通れる。
+    // 通り抜け不可。ぶつかっても開かない（調べる必須）。周囲は通れる。
     if (nx === crystalPos[0] && ny === crystalPos[1] && !(pos[0] === crystalPos[0] && pos[1] === crystalPos[1])) {
-      openJewel();
       return;
     }
     if (BLOCKED.has(area.rows[ny][nx]) || decoBlock) {
@@ -1474,6 +1467,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
     }
   }, [encounter, storyBattleEnemy, msg, jewel, phase, pos, area, enemiesHere, deck.cards.length, facingUp, areaId, nextAreaId, prevAreaId, openWorld, enterArea, onClose, stopWalk, crystalPos, openJewel]);
   const tapTileRef = useRef<((x: number, y: number) => void) | null>(null);
+  const interactRef = useRef<(() => void) | null>(null); // nda-story-jewel-examine-v1 PCはEnter/Zでも調べる
   const stepRef = useRef(stepOnce);
   stepRef.current = stepOnce;
   // PC矢印キー／WASD（長押し連続移動）
@@ -1484,6 +1478,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
       k === "ArrowLeft" || k === "a" || k === "A" ? [-1, 0] :
       k === "ArrowRight" || k === "d" || k === "D" ? [1, 0] : null;
     const down = (e: KeyboardEvent) => {
+      if (e.key === "Enter" || e.key === "z" || e.key === "Z") { e.preventDefault(); interactRef.current?.(); return; }
       const d = dirOf(e.key);
       if (!d) return;
       e.preventDefault();
@@ -1528,7 +1523,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
     if (encounter || storyBattleEnemy) return;
     if (x === crystalPos[0] && y === crystalPos[1]) {
       // nda-story-jewel-hitbox-v1: 遠くからタップしたら歩いて行く（瞬間反応なし）
-      if (Math.abs(pos[0]-x) + Math.abs(pos[1]-y) <= 1) { openJewel(); return; }
+      if (Math.abs(pos[0]-x) + Math.abs(pos[1]-y) <= 1) { return; } // 調べる必須
       const blockedJ = new Set([...enemiesHere.map((e) => `${e.x},${e.y}`), ...area.decor.filter((d) => d.block).map((d) => `${d.x},${d.y}`), `${x},${y}`]);
       // ジュエル自体は衝突するので隣マスまで歩く。着いたら調べるで反応。
       const adjJ: [number, number][] = [[x+1,y],[x-1,y],[x,y+1],[x,y-1]];
@@ -1910,6 +1905,11 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
             const nearCrystal = Math.abs(pos[0]-crystalPos[0]) + Math.abs(pos[1]-crystalPos[1]) <= 1;
             const label = npc ? "話す" : "調べる";
             const enabled = !!(npc || signAt || nearCrystal);
+            interactRef.current = () => {
+              if (nearCrystal) { openJewel(); return; }
+              if (npc) { tapTile(npc.x, npc.y); return; }
+              if (signAt) tapTile(signAt[0], signAt[1]);
+            };
             return (
               <button type="button" disabled={!enabled} aria-label={enabled ? `${label}（近くに反応できるものがある）` : "調べる（近くに何もない）"}
                 onClick={() => {

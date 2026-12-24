@@ -15580,3 +15580,28 @@ button[aria-label="戻る"]{position:relative;z-index:50}
 @media (prefers-reduced-motion:reduce) {
   .nda-profile-v2__hero.avatar-bob, .nda-profile-v2__dice-face { animation:none; }
 }
+
+/* nda-profile-v2-shelf-fix-v1: 決定バーがアバター棚を覆わない高さ配分 */
+.nda-profile-v2__frame { overflow:hidden; }
+.nda-profile-v2__body, .nda-profile-v2__panel { min-height:0; }
+.nda-profile-v2__shelf { flex:1 1 auto; min-height:168px; overflow-y:auto; }
+.nda-profile-v2__foot { flex:none; position:relative; z-index:2; }
+@media (max-width:899px) {
+  .nda-profile-v2 { padding:calc(var(--shell-top,0px) + 6px) 8px calc(var(--shell-bottom,0px) + 6px); }
+  .nda-profile-v2__frame { gap:6px; padding:10px 12px; }
+  .nda-profile-v2__kicker { font-size:11px; }
+  .nda-profile-v2__title { font-size:clamp(22px,6vw,30px); }
+  .nda-profile-v2__body { gap:6px; }
+  .nda-profile-v2__stage { height:min(23dvh,190px); min-height:148px; }
+  .nda-profile-v2__label { font-size:14px; }
+  .nda-profile-v2__name-field, .nda-profile-v2__dice { min-height:48px; }
+  .nda-profile-v2__shelf-head { margin-top:7px; }
+  .nda-profile-v2__shelf-head .nda-profile-v2__dice { min-height:36px; }
+  .nda-profile-v2__tabs { margin-top:6px; }
+  .nda-profile-v2__tab { min-height:40px; font-size:15px; }
+  .nda-profile-v2__shelf { padding-top:8px; }
+  .nda-profile-v2__card img { height:58px; }
+  .nda-profile-v2__card-label { min-height:20px; font-size:10.5px; }
+  .nda-profile-v2__decide { min-height:54px; }
+  .nda-profile-v2__summary img { height:38px; }
+}
