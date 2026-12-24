@@ -32,6 +32,8 @@ export type CardExpResult = {
   gained: number;
   lvBefore: number;
   lvAfter: number;
+  expBefore: number;
+  needBefore: number | null;
   expAfter: number;
   needNext: number | null;
 };
@@ -121,6 +123,8 @@ export function awardCardExp(
       gained: amount,
       lvBefore: before.lv,
       lvAfter: lv,
+      expBefore: before.exp,
+      needBefore: expNeedForNext(before.lv),
       expAfter: exp,
       needNext: expNeedForNext(lv),
     });
