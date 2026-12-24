@@ -37,6 +37,7 @@ import { playTypeBlip } from "./audio";
 import { avatarById } from "./avatars"; // nda-story-v8 プレイヤーアバターそのまま // nda-story-v6 チュートリアルのピコピコ音流用
 import { api } from "./api";
 import type { Card } from "./game";
+import { getCardLevel, scaledStats } from "./card-level"; // nda-story-party-hp-v1
 import { audioCtx, seBus, unlockAudio } from "./audio";
 
 const BattleView = lazy(() => import("./battle").then((m) => ({ default: m.BattleView }))); // nda-story-v3 既存バトル
@@ -1869,6 +1870,27 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
               </button>
             );
           })()}
+          {/* nda-story-party-hp-v1: 左上に名前・Lv・HPだけ、枠なし超小さいカード */}
+          <div aria-label="デッキのHP" className="pointer-events-none absolute left-2 top-[52px] z-[11] flex flex-col gap-1">
+            {deck.cards.map((c) => {
+              const li = getCardLevel(c.id);
+              const maxHp = scaledStats(c, li.lv).hp;
+              const saved = save.hp?.[String(c.id)];
+              const hp = !saved || saved.maxHp <= 0 ? maxHp
+                : saved.hp <= 0 ? 0 : Math.max(1, Math.min(maxHp, Math.round(maxHp * (saved.hp / saved.maxHp))));
+              return (
+                <span key={c.id} className="flex items-center gap-1" style={{ opacity: hp <= 0 ? 0.45 : 1 }}>
+                  {c.artUrl
+                    ? <img src={c.artUrl} alt="" draggable={false} style={{ width: 26, height: 36, objectFit: "cover", borderRadius: 3, filter: hp <= 0 ? "grayscale(1)" : "drop-shadow(0 1px 2px rgba(0,0,0,0.7))" }} />
+                    : <span style={{ width: 26, height: 36 }} />}
+                  <span className="font-dot font-black leading-tight" style={{ fontSize: 10.5, color: "#fff", textShadow: "0 1px 0 #000, 0 0 6px rgba(0,0,0,0.9)" }}>
+                    {c.name}<span style={{ color: "#ffe95e" }}> Lv{li.lv}</span>
+                    <span className="block" style={{ color: hp <= 0 ? "#ff9a8a" : hp <= maxHp * 0.3 ? "#ffb26b" : "#8affc9" }}>HP {hp}/{maxHp}</span>
+                  </span>
+                </span>
+              );
+            })}
+          </div>
           <div aria-label="ミニマップ" className="pointer-events-none absolute bottom-3 left-2 z-[11] overflow-hidden rounded-md"
             style={{ width: 104, aspectRatio: `${W} / ${H}`, background: "rgba(8,12,6,0.78)", border: "2px solid rgba(255,233,168,0.85)", boxShadow: "0 4px 12px rgba(0,0,0,0.5)" }}>
             {area.rows.map((row, ry) => (
