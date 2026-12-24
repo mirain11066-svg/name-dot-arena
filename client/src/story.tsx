@@ -1,15 +1,42 @@
-// nda-story-v2: ストーリー一新。導入会話（はい/いいえ無限ループ）
-// →森マップ探索（タップ十字移動・調べる・敵バトル）→ワールド
-// マップ→ニディア草原→グロリア山→ガリ雪原→ルーガリア山地→
-// ルーガリア王国。下部ナビ「ストーリー」から開き、上部UI以外を
-// 隠す。入口に戻ると通常画面へ。進行はlocalStorageに保存。
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+// nda-story-v3: 縦画面全画面方式（上部エリア名＋メニュー／
+// 中央マップ／下部ミニマップ＋デッキ枠、ドラクエスーパー
+// ライト風）。敵と当たるとエンカウント演出→既存バトル仕様
+// そのまま（BattleView、セット済みデッキ）で戦い、リザルトを
+// 閉じるとマップへ戻る。導入会話（はい/いいえ無限ループ）→
+// 森→ワールドマップ→ニディア草原→グロリア山→ガリ雪原→
+// ルーガリア山地→ルーガリア王国。進行はlocalStorageに保存。
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import churiaGuide from "./assets/churia-guide-v3.webp";
 import storyTiles from "./assets/story-tiles.webp";
 import storySprites from "./assets/story-sprites.webp";
 import { api } from "./api";
-import { defenseOf, type Card } from "./game";
+import type { Card } from "./game";
+import { audioCtx, seBus, unlockAudio } from "./audio";
+
+const BattleView = lazy(() => import("./battle").then((m) => ({ default: m.BattleView }))); // nda-story-v3 既存バトル
+
+// エンカウント音：矩形波の上昇スイープ（レトロ風）。
+function playEncounterSe() {
+  try {
+    unlockAudio();
+    const ctx = audioCtx();
+    if (!ctx) return;
+    const notes = [392, 523, 659, 784, 1047];
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "square";
+      osc.frequency.value = freq;
+      const t = ctx.currentTime + i * 0.09;
+      gain.gain.setValueAtTime(0.12, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+      osc.connect(gain).connect(seBus(ctx));
+      osc.start(t);
+      osc.stop(t + 0.18);
+    });
+  } catch { /* ignore */ }
+}
 
 // タイルシート4x4: 0草原 1木 2土 3水 4岩 5雪原 6雪の木 7山
 // 8家壁 9屋根 10看板 11宝箱 12花畑 13砂地 14氷 15石畳
@@ -292,16 +319,6 @@ function findPath(area: AreaDef, from: [number, number], to: [number, number], b
   return path;
 }
 
-type FighterState = { name: string; hp: number; maxHp: number; atk: number; def: number; skills: { name: string; power: number }[] };
-function toFighter(c: Card): FighterState {
-  return {
-    name: c.name, hp: c.hp, maxHp: c.hp, atk: c.atk, def: defenseOf(c),
-    skills: [
-      { name: c.skill1Name || "こうげき", power: c.skill1Power || 120 },
-      { name: c.skill2Name || "つよいこうげき", power: c.skill2Power || 180 },
-    ],
-  };
-}
 
 export function StoryView({ onClose, cards }: { onClose: () => void; cards: Card[] }) {
   const [save, setSave] = useState<Save>(loadSave);
@@ -320,18 +337,20 @@ export function StoryView({ onClose, cards }: { onClose: () => void; cards: Card
   const [churiaPos, setChuriaPos] = useState<[number, number]>([9, 11]);
   const [facingUp, setFacingUp] = useState(true);
   const [msg, setMsg] = useState<string | null>(null);
-  const [battle, setBattle] = useState<{ enemy: EnemyDef; enemyHp: number; party: FighterState[]; log: string } | null>(null);
+  const [encounter, setEncounter] = useState<EnemyDef | null>(null); // nda-story-v3 演出中
+  const [storyBattleEnemy, setStoryBattleEnemy] = useState<{ enemy: EnemyDef; nonce: number } | null>(null);
   const pathRef = useRef<[number, number][]>([]);
   const pendingMsgRef = useRef<string | null>(null);
 
   const decksQuery = useQuery({ queryKey: ["decks"], queryFn: () => api.listDecks({}) });
-  const party = useMemo<FighterState[]>(() => {
+  // セット済みデッキ（なければ所持の強い3枚）を既存バトルへ。
+  const deck = useMemo(() => {
     const byId = new Map(cards.map((c) => [c.id, c]));
-    const deck = (decksQuery.data?.decks ?? []).find((d) => d.cardIds.length > 0);
-    const fromDeck = (deck?.cardIds ?? []).map((id) => byId.get(id)).filter((c): c is Card => !!c && c.classId !== "item").slice(0, 3);
+    const saved = (decksQuery.data?.decks ?? []).find((d) => d.cardIds.length > 0);
+    const fromDeck = (saved?.cardIds ?? []).map((id) => byId.get(id)).filter((c): c is Card => !!c && c.classId !== "item").slice(0, 3);
     const chosen = fromDeck.length ? fromDeck : cards.filter((c) => c.classId !== "item").sort((a, b) => b.hp - a.hp).slice(0, 3);
-    if (chosen.length) return chosen.map(toFighter);
-    return [{ name: "チュリア", hp: 900, maxHp: 900, atk: 38, def: 30, skills: [{ name: "ひかりのページ", power: 200 }, { name: "黄緑の魔法", power: 260 }] }];
+    const itemIds = (saved?.itemIds ?? []).filter((id) => byId.get(id)?.classId === "item").slice(0, 3);
+    return { cards: chosen, cardIds: chosen.map((c) => c.id), itemIds };
   }, [cards, decksQuery.data]);
 
   const enemiesHere = useMemo(
@@ -359,14 +378,20 @@ export function StoryView({ onClose, cards }: { onClose: () => void; cards: Card
   useEffect(() => {
     const timer = window.setInterval(() => {
       const path = pathRef.current;
-      if (!path.length || battle || msg) return;
+      if (!path.length || encounter || storyBattleEnemy || msg) return;
       const next = path[0];
       pathRef.current = path.slice(1);
       setPos((p) => { setChuriaPos(p); setFacingUp(next[1] < p[1]); return next; });
       const foe = enemiesHere.find((e) => e.x === next[0] && e.y === next[1]);
       if (foe) {
         stopWalk();
-        setBattle({ enemy: foe, enemyHp: foe.hp, party: party.map((f) => ({ ...f })), log: `${foe.name}が飛び出してきた！` });
+        if (deck.cards.length === 0) {
+          setMsg("デッキにカードがない。ガチャでカードを手に入れて、デッキをセットしてから来よう。");
+          return;
+        }
+        playEncounterSe();
+        try { navigator.vibrate?.([60, 40, 120]); } catch { /* ignore */ }
+        setEncounter(foe);
         return;
       }
       if (next[0] === area.exitTile[0] && next[1] === area.exitTile[1] && area.next) { enterArea(area.next); return; }
@@ -381,10 +406,33 @@ export function StoryView({ onClose, cards }: { onClose: () => void; cards: Card
       }
     }, 170);
     return () => window.clearInterval(timer);
-  }, [area, areaId, battle, msg, enemiesHere, party, enterArea, onClose, stopWalk]);
+  }, [area, areaId, encounter, storyBattleEnemy, msg, enemiesHere, deck.cards.length, enterArea, onClose, stopWalk]);
+
+  // エンカウント演出（約1.6秒）→既存バトルへ。
+  useEffect(() => {
+    if (!encounter) return;
+    const t = window.setTimeout(() => {
+      setStoryBattleEnemy({ enemy: encounter, nonce: Date.now() });
+      setEncounter(null);
+    }, 1600);
+    return () => window.clearTimeout(t);
+  }, [encounter]);
+
+  function onStoryBattleEnd(won: boolean) {
+    const foe = storyBattleEnemy?.enemy;
+    setStoryBattleEnemy(null);
+    if (!foe) return;
+    if (won) {
+      persist({ ...save, defeated: [...save.defeated, foe.id] });
+      setMsg(`${foe.name}を倒した！　カードに戻っていく……。`);
+    } else {
+      enterArea("forest");
+      setMsg("全滅してしまった……。アリーナ王国の森の入口まで戻された。デッキを強くして再挑戦しよう。");
+    }
+  }
 
   function tapTile(x: number, y: number) {
-    if (battle) return;
+    if (encounter || storyBattleEnemy) return;
     if (msg) { setMsg(null); return; }
     const ch = area.rows[y][x];
     const enemyBlocked = new Set(enemiesHere.map((e) => `${e.x},${e.y}`));
@@ -413,31 +461,29 @@ export function StoryView({ onClose, cards }: { onClose: () => void; cards: Card
     if (path) pathRef.current = path;
   }
 
-  function battleAttack(fi: number, si: number) {
-    if (!battle) return;
-    const f = battle.party[fi];
-    if (!f || f.hp <= 0) return;
-    const skill = f.skills[si];
-    const dmg = Math.max(10, Math.round(skill.power * (f.atk / 42) * (0.9 + Math.random() * 0.2)));
-    const enemyHp = battle.enemyHp - dmg;
-    if (enemyHp <= 0) {
-      persist({ ...save, defeated: [...save.defeated, battle.enemy.id] });
-      setBattle(null);
-      setMsg(`${battle.enemy.name}を倒した！　カードに戻っていく……。`);
-      return;
-    }
-    const alive = battle.party.map((p, i) => ({ p, i })).filter(({ p }) => p.hp > 0);
-    const target = alive[Math.floor(Math.random() * alive.length)];
-    const edmg = Math.max(5, Math.round(battle.enemy.atk * 4.2 * (60 / (30 + target.p.def)) * (0.9 + Math.random() * 0.2)));
-    const party2 = battle.party.map((p, i) => i === target.i ? { ...p, hp: Math.max(0, p.hp - edmg) } : p);
-    if (party2.every((p) => p.hp <= 0)) {
-      setBattle(null);
-      enterArea("forest");
-      setMsg("全滅してしまった……。アリーナ王国の森の入口まで戻された。デッキを強くして再挑戦しよう。");
-      return;
-    }
-    setBattle({ ...battle, enemyHp, party: party2, log: `${f.name}の${skill.name}！ ${dmg}ダメージ。${battle.enemy.name}の反撃で${target.p.name}に${edmg}ダメージ。` });
-  }
+  // nda-story-v3: 縦画面全画面シェル（ドラクエスーパーライト風）
+  const shell = (title: string, children: React.ReactNode) => (
+    <section aria-label="ストーリー" className="fixed inset-0 z-40 flex flex-col bg-[#1a1206]"
+      style={{ height: "100dvh", paddingTop: "env(safe-area-inset-top)", paddingBottom: "env(safe-area-inset-bottom)" }}>
+      <style>{`
+        @keyframes nda-enc-flash { 0%,100% {opacity:0} 12% {opacity:.95} 24% {opacity:.1} 36% {opacity:.9} 52% {opacity:.15} 68% {opacity:.75} 84% {opacity:.2} }
+        @keyframes nda-enc-spin { from {transform:rotate(0deg) scale(.4); opacity:0} 25% {opacity:1} to {transform:rotate(540deg) scale(1.6); opacity:0} }
+        @keyframes nda-enc-zoom { 0% {transform:scale(.2); opacity:0} 45% {transform:scale(1.25); opacity:1} 70% {transform:scale(.95)} 100% {transform:scale(1)} }
+        @keyframes nda-enc-text { 0% {transform:translateY(26px); opacity:0} 55% {opacity:1} 100% {transform:translateY(0); opacity:1} }
+        @keyframes nda-enc-shake { 0%,100% {transform:translate(0,0)} 20% {transform:translate(-7px,3px)} 40% {transform:translate(6px,-4px)} 60% {transform:translate(-5px,-2px)} 80% {transform:translate(4px,3px)} }
+      `}</style>
+      <div className="mx-auto flex min-h-0 w-full max-w-[540px] flex-1 flex-col">
+        <div className="flex shrink-0 items-center justify-between gap-2 px-3 py-2"
+          style={{ background: "linear-gradient(180deg,#3a2a10,#241806)", borderBottom: "3px solid #a87b14" }}>
+          <h2 className="font-dot truncate text-[17px] font-black text-[#ffe9a8]">{title}</h2>
+          <button type="button" onClick={() => { stopWalk(); onClose(); }}
+            className="font-dot min-h-[42px] shrink-0 rounded-full border-2 border-[#ffb46e] px-5 text-[15px] font-black text-white"
+            style={{ background: "linear-gradient(180deg,#e84a4a,#a81c1c)", boxShadow: "0 3px 0 #5c0d0d" }}>メニュー</button>
+        </div>
+        {children}
+      </div>
+    </section>
+  );
 
   if (phase === "intro") {
     const line = yesIdx >= 0 ? YES_LINES[Math.min(yesIdx, YES_LINES.length - 1)]
@@ -455,45 +501,44 @@ export function StoryView({ onClose, cards }: { onClose: () => void; cards: Card
         else setIntroIdx(introIdx + 1);
       }
     };
-    return (
-      <section aria-label="ストーリー" className="relative mx-auto flex w-full max-w-3xl flex-col px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 lg:max-w-5xl" style={{ minHeight: "calc(100dvh - 76px)" }}>
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="font-dot text-[20px] font-black text-[#4a3200]">ストーリー</h2>
-          <button type="button" onClick={onClose} className="font-dot min-h-[44px] rounded-full border-2 border-[#a87b14] bg-[#fffaf0] px-5 text-[15px] font-black text-[#5a3d00]">閉じる</button>
+    return shell("第一章　邪霊化したガチャ", (
+      <div className="relative flex min-h-0 flex-1 flex-col items-center justify-end overflow-hidden"
+        style={{ background: "linear-gradient(180deg,#2c4a7c 0%,#7fb069 70%,#4e7a3a 100%)" }}>
+        <img src={churiaGuide} alt="" aria-hidden="true" draggable={false}
+          className="pointer-events-none relative mb-[-8px] w-[min(52vw,240px)]"
+          style={{ filter: "drop-shadow(0 6px 12px rgba(0,0,0,0.5))" }} />
+        <div className="relative w-full shrink-0 px-4 pb-4 pt-3"
+          style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)", borderTop: "3px solid #a87b14" }}>
+          <span className="font-dot block text-[15px] font-black text-[#8a5a00]">{line.speaker}</span>
+          <span className="font-dot mt-1 block min-h-[3.2em] text-[17px] font-bold leading-relaxed text-[#4a3200]">{line.text}</span>
+          {asking && yesIdx < 0 ? (
+            <div className="mt-2 flex gap-3">
+              <button type="button" onClick={() => { setAsking(false); setYesIdx(0); }} className="font-dot min-h-[50px] flex-1 rounded-full border-2 border-[#4e7a3a] bg-[#b7e39a] text-[17px] font-black text-[#23400f]">はい</button>
+              <button type="button" onClick={() => setNoCount(noCount + 1)} className="font-dot min-h-[50px] flex-1 rounded-full border-2 border-[#a87b14] bg-[#fffaf0] text-[17px] font-black text-[#5a3d00]">いいえ</button>
+            </div>
+          ) : (
+            <button type="button" onClick={advance} className="font-dot mt-2 block min-h-[44px] w-full text-right text-[14px] font-black text-[#8a6a24]">タップで進む ▼</button>
+          )}
         </div>
-        <p className="font-dot mt-1 text-[13px] font-bold text-[#7a5a1e]">第一章　邪霊化したガチャ</p>
-        <div className="relative mt-3 flex flex-1 flex-col items-center justify-end overflow-hidden rounded-[26px] border-[3px] border-[#a87b14]" style={{ background: "linear-gradient(180deg,#2c4a7c 0%,#7fb069 70%,#4e7a3a 100%)" }}>
-          <img src={churiaGuide} alt="" aria-hidden="true" draggable={false} className="pointer-events-none relative mb-[-8px] w-[min(42vw,210px)]" style={{ filter: "drop-shadow(0 6px 12px rgba(0,0,0,0.5))" }} />
-          <div className="relative w-full px-4 pb-4 pt-3 sm:px-6" style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)", borderTop: "3px solid #a87b14" }}>
-            <span className="font-dot block text-[15px] font-black text-[#8a5a00]">{line.speaker}</span>
-            <span className="font-dot mt-1 block min-h-[3.2em] text-[17px] font-bold leading-relaxed text-[#4a3200] sm:text-[19px]">{line.text}</span>
-            {asking && yesIdx < 0 ? (
-              <div className="mt-2 flex gap-3">
-                <button type="button" onClick={() => { setAsking(false); setYesIdx(0); }} className="font-dot min-h-[48px] flex-1 rounded-full border-2 border-[#4e7a3a] bg-[#b7e39a] text-[17px] font-black text-[#23400f]">はい</button>
-                <button type="button" onClick={() => setNoCount(noCount + 1)} className="font-dot min-h-[48px] flex-1 rounded-full border-2 border-[#a87b14] bg-[#fffaf0] text-[17px] font-black text-[#5a3d00]">いいえ</button>
-              </div>
-            ) : (
-              <button type="button" onClick={advance} className="font-dot mt-2 block w-full text-right text-[14px] font-black text-[#8a6a24]">タップで進む ▼</button>
-            )}
-          </div>
-        </div>
-      </section>
-    );
+      </div>
+    ));
   }
 
-  const VW = 11, VH = 9;
+  const VW = 11, VH = 13;
   const W = area.rows[0].length, H = area.rows.length;
   const camX = Math.max(0, Math.min(W - VW, pos[0] - Math.floor(VW / 2)));
   const camY = Math.max(0, Math.min(H - VH, pos[1] - Math.floor(VH / 2)));
-  return (
-    <section aria-label="ストーリー" className="relative mx-auto flex w-full max-w-3xl flex-col px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 lg:max-w-5xl" style={{ minHeight: "calc(100dvh - 76px)" }}>
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="font-dot text-[18px] font-black text-[#4a3200]">{area.name}</h2>
-        <button type="button" onClick={() => { stopWalk(); onClose(); }} className="font-dot min-h-[44px] rounded-full border-2 border-[#a87b14] bg-[#fffaf0] px-5 text-[15px] font-black text-[#5a3d00]">閉じる</button>
-      </div>
-      <p className="font-dot mt-1 text-[12px] font-bold text-[#7a5a1e]">タップした場所へ移動／ものをタップで調べる／敵と当たるとバトル（セット済みデッキ）</p>
-      <div className="relative mt-2 overflow-hidden rounded-[18px] border-[3px] border-[#4a3200] bg-black shadow-[0_6px_0_#2a1c00]">
-        <div className="grid" style={{ gridTemplateColumns: `repeat(${VW}, 1fr)` }}>
+  const miniColor = (ch: string) =>
+    ch === "T" || ch === "Y" ? "#2e6b34" : ch === "W" || ch === "I" ? "#3a7bd5" :
+    ch === "M" || ch === "R" ? "#8a7a5c" : ch === "s" ? "#eef4ff" :
+    ch === "H" || ch === "O" ? "#c98a4a" : ch === "P" ? "#b8a888" :
+    ch === "D" ? "#c9a86a" : ch === "F" ? "#e88bb0" : "#7fb069";
+
+  return shell(area.name, (
+    <>
+      <div className="relative min-h-0 flex-1 overflow-hidden bg-black"
+        style={encounter ? { animation: "nda-enc-shake .55s linear 2" } : undefined}>
+        <div className="grid h-full w-full" style={{ gridTemplateColumns: `repeat(${VW}, 1fr)`, gridTemplateRows: `repeat(${VH}, 1fr)` }}>
           {Array.from({ length: VH }, (_, vy) =>
             Array.from({ length: VW }, (_, vx) => {
               const x = camX + vx, y = camY + vy;
@@ -504,8 +549,8 @@ export function StoryView({ onClose, cards }: { onClose: () => void; cards: Card
               return (
                 <button key={`${x}-${y}`} type="button" aria-label={`${x},${y}`}
                   onClick={() => tapTile(x, y)}
-                  className="relative aspect-square w-full"
-                  style={sheetStyle(storyTiles, 4, 4, TILE[ch] ?? 0)}>
+                  className="relative h-full w-full"
+                  style={{ ...sheetStyle(storyTiles, 4, 4, TILE[ch] ?? 0), backgroundSize: "400% 400%" }}>
                   {foe && <span className="absolute inset-[6%]" style={sheetStyle(storySprites, 4, 2, foe.sprite)} />}
                   {isChuria && <span className="absolute inset-[10%]" style={sheetStyle(storySprites, 4, 2, facingUp ? 3 : 2)} />}
                   {isPlayer && <span className="absolute inset-[4%]" style={sheetStyle(storySprites, 4, 2, facingUp ? 1 : 0)} />}
@@ -514,47 +559,81 @@ export function StoryView({ onClose, cards }: { onClose: () => void; cards: Card
             }),
           )}
         </div>
-        {msg && !battle && (
+        {msg && !encounter && !storyBattleEnemy && (
           <button type="button" onClick={() => setMsg(null)} className="absolute inset-x-2 bottom-2 rounded-xl border-2 border-[#a87b14] px-4 py-3 text-left" style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0)" }}>
             <span className="font-dot block text-[15px] font-bold leading-relaxed text-[#4a3200]">{msg}</span>
             <span className="font-dot block text-right text-[12px] font-black text-[#8a6a24]">タップで閉じる ▼</span>
           </button>
         )}
-        {battle && (
-          <div className="absolute inset-0 flex flex-col justify-end p-2" style={{ background: "linear-gradient(180deg,rgba(20,10,40,0.55),rgba(20,10,40,0.88))" }}>
-            <div className="flex items-end justify-center pb-2">
-              <span className="block h-28 w-28 sm:h-36 sm:w-36" style={sheetStyle(storySprites, 4, 2, battle.enemy.sprite)} />
-            </div>
-            <div className="rounded-xl border-2 border-[#a87b14] px-3 py-2" style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0)" }}>
-              <p className="font-dot text-[15px] font-black text-[#4a3200]">{battle.enemy.name}　HP {Math.max(0, battle.enemyHp)} / {battle.enemy.hp}</p>
-              <div className="mt-1 h-3 overflow-hidden rounded-full border border-[#4a3200] bg-[#3a2a10]">
-                <div className="h-full bg-[#e84a4a]" style={{ width: `${Math.max(0, (battle.enemyHp / battle.enemy.hp) * 100)}%` }} />
-              </div>
-              <p className="font-dot mt-1 min-h-[2.6em] text-[13px] font-bold leading-snug text-[#5a3d00]">{battle.log}</p>
-              <div className="mt-1 grid grid-cols-1 gap-1.5">
-                {battle.party.map((f, fi) => (
-                  <div key={fi} className="flex items-center gap-1.5">
-                    <span className="font-dot w-28 shrink-0 truncate text-[12px] font-black text-[#4a3200]">{f.name} {f.hp}/{f.maxHp}</span>
-                    {f.skills.map((s, si) => (
-                      <button key={si} type="button" disabled={f.hp <= 0} onClick={() => battleAttack(fi, si)}
-                        className="font-dot min-h-[40px] flex-1 rounded-full border-2 border-[#a87b14] bg-[#ffe9a8] px-2 text-[13px] font-black text-[#5a3d00] disabled:opacity-40">
-                        {s.name} {s.power}
-                      </button>
-                    ))}
-                  </div>
-                ))}
-              </div>
-              <button type="button" onClick={() => { setBattle(null); setMsg("逃げ出した！"); }}
-                className="font-dot mt-1.5 min-h-[40px] w-full rounded-full border-2 border-[#8a6a24] bg-[#fffaf0] text-[13px] font-black text-[#5a3d00]">逃げる</button>
-            </div>
+        {encounter && (
+          <div aria-live="assertive" className="absolute inset-0 z-20 flex flex-col items-center justify-center overflow-hidden"
+            style={{ background: "radial-gradient(circle at 50% 42%, rgba(90,20,120,0.25), rgba(5,0,20,0.88) 78%)", pointerEvents: "auto" }}>
+            <div aria-hidden="true" className="absolute inset-0 bg-white" style={{ animation: "nda-enc-flash 1.5s linear both" }} />
+            <div aria-hidden="true" className="absolute left-1/2 top-[42%] h-[130vmin] w-[130vmin] -translate-x-1/2 -translate-y-1/2 rounded-full"
+              style={{ background: "repeating-conic-gradient(from 0deg, rgba(190,90,255,0.5) 0 14deg, transparent 14deg 30deg)", animation: "nda-enc-spin 1.5s ease-in both" }} />
+            <span className="relative block h-44 w-44"
+              style={{ ...sheetStyle(storySprites, 4, 2, encounter.sprite), animation: "nda-enc-zoom 1.1s cubic-bezier(.2,1.6,.4,1) both", filter: "drop-shadow(0 0 22px rgba(220,120,255,0.95))" }} />
+            <p className="font-dot relative mt-3 px-4 text-center text-[26px] font-black leading-tight text-white"
+              style={{ textShadow: "0 3px 0 #3a005c, 0 0 22px rgba(220,120,255,0.95)", animation: "nda-enc-text .8s ease-out .35s both" }}>
+              モンスターがあらわれた！
+            </p>
+            <p className="font-dot relative mt-1 text-center text-[19px] font-black text-[#ffd9ff]"
+              style={{ textShadow: "0 2px 0 #3a005c", animation: "nda-enc-text .8s ease-out .55s both" }}>
+              {encounter.name}
+            </p>
           </div>
         )}
       </div>
-      <p className="font-dot mt-2 text-center text-[12px] font-bold text-[#7a5a1e]">
-        {areaId === "forest" ? "南の入口に戻ると王国（通常画面）へ。東の出口からワールドマップへ。" :
-         areaId === "rugaria" ? "ルーガリア王国に着いた。邪霊化ガチャとの対決は次の冒険で。" :
-         "東の出口へ進もう。西に戻ると前のエリアへ。"}
-      </p>
-    </section>
-  );
+      <div className="grid shrink-0 grid-cols-[1.15fr_1fr] gap-2 px-2 py-2" style={{ background: "#241806", borderTop: "3px solid #a87b14" }}>
+        <div className="rounded-lg border-2 border-[#a87b14] p-1.5" style={{ background: "linear-gradient(180deg,#f3ddae,#e3c88f)" }}>
+          <div className="grid w-full" style={{ gridTemplateColumns: `repeat(${W}, 1fr)` }} aria-label="ミニマップ">
+            {area.rows.map((row, y) => [...row].map((ch, x) => (
+              <span key={`${x}-${y}`} className="aspect-square w-full"
+                style={{
+                  background: pos[0] === x && pos[1] === y ? "#ffe600"
+                    : enemiesHere.some((e) => e.x === x && e.y === y) ? "#e84a4a"
+                    : area.exitTile[0] === x && area.exitTile[1] === y ? "#3ecf5a"
+                    : miniColor(ch),
+                  boxShadow: pos[0] === x && pos[1] === y ? "0 0 0 1.5px #4a3200" : undefined,
+                }} />
+            )))}
+          </div>
+          <p className="font-dot mt-1 text-center text-[11px] font-black text-[#5a3d00]">
+            {areaId === "forest" ? "南の入口で王国へ／東の出口から先へ" :
+             areaId === "rugaria" ? "ルーガリア王国。対決は次の冒険で" : "緑のマスが出口"}
+          </p>
+        </div>
+        <div className="rounded-lg border-2 border-[#8a6a24] px-2.5 py-1.5" style={{ background: "linear-gradient(180deg,#2c2110,#171006)" }}>
+          <p className="font-dot text-[12px] font-black text-[#ffe9a8]">ついてくる仲間・デッキ</p>
+          <p className="font-dot mt-0.5 truncate text-[13px] font-bold text-white">チュリア</p>
+          {deck.cards.length ? deck.cards.map((c) => (
+            <p key={c.id} className="font-dot truncate text-[13px] font-bold text-[#d9ecff]">{c.name}　HP{c.hp}</p>
+          )) : <p className="font-dot text-[13px] font-bold text-[#ffb4b4]">デッキ未セット</p>}
+        </div>
+      </div>
+      {storyBattleEnemy && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-[#120c04]">
+          <Suspense fallback={<div className="font-dot p-10 text-center text-[17px] font-black text-[#ffe9a8]">バトル準備中…</div>}>
+            <BattleView
+              key={storyBattleEnemy.nonce}
+              cards={cards}
+              initialCardId={null}
+              initialMode="cpu"
+              initialDeck={{ cardIds: deck.cardIds, itemIds: deck.itemIds, nonce: storyBattleEnemy.nonce }}
+              onGoSummon={() => {}}
+              storyBattle={{
+                nonce: storyBattleEnemy.nonce,
+                enemyName: storyBattleEnemy.enemy.name,
+                enemyHp: storyBattleEnemy.enemy.hp,
+                enemyAtk: storyBattleEnemy.enemy.atk,
+                deckCardIds: deck.cardIds,
+                deckItemIds: deck.itemIds,
+                onEnd: onStoryBattleEnd,
+              }}
+            />
+          </Suspense>
+        </div>
+      )}
+    </>
+  ));
 }
