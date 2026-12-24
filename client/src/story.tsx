@@ -1219,6 +1219,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
             : dist > 8 && (e.x !== home.x || e.y !== home.y) ? [home.x, home.y] : null;
           if (!target) continue;
           const blocked = new Set([
+            `${crystalPos[0]},${crystalPos[1]}`, // nda-story-jewel-solid-v1 敵も通り抜けない
             ...area.decor.filter((d) => d.block).map((d) => `${d.x},${d.y}`),
             ...enemiesRef.current.filter((o) => o.id !== e.id).map((o) => `${o.x},${o.y}`),
           ]);
@@ -1439,6 +1440,12 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
     setFacingUp(dy < 0 ? true : dy > 0 ? false : facingUp);
     const foe = enemiesHere.find((e) => e.x === nx && e.y === ny);
     const decoBlock = area.decor.some((d) => d.block && d.x === nx && d.y === ny);
+    // nda-story-jewel-solid-v1: ワープジュエルは見た目の1マスだけ衝突。
+    // 通り抜け不可、ぶつかるとメニュー（全回復含む）。周囲は通れる。
+    if (nx === crystalPos[0] && ny === crystalPos[1] && !(pos[0] === crystalPos[0] && pos[1] === crystalPos[1])) {
+      openJewel();
+      return;
+    }
     if (BLOCKED.has(area.rows[ny][nx]) || decoBlock) {
       // 壁に当たったら調べものメッセージ
       tapTileRef.current?.(nx, ny);
@@ -1465,7 +1472,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
       if (areaId === "forest") { stopWalk(); fadeTo(onClose); return; }
       if (prevAreaId) { enterArea(prevAreaId); return; }
     }
-  }, [encounter, storyBattleEnemy, msg, phase, pos, area, enemiesHere, deck.cards.length, facingUp, areaId, nextAreaId, prevAreaId, openWorld, enterArea, onClose, stopWalk]);
+  }, [encounter, storyBattleEnemy, msg, jewel, phase, pos, area, enemiesHere, deck.cards.length, facingUp, areaId, nextAreaId, prevAreaId, openWorld, enterArea, onClose, stopWalk, crystalPos, openJewel]);
   const tapTileRef = useRef<((x: number, y: number) => void) | null>(null);
   const stepRef = useRef(stepOnce);
   stepRef.current = stepOnce;
@@ -1522,8 +1529,11 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
     if (x === crystalPos[0] && y === crystalPos[1]) {
       // nda-story-jewel-hitbox-v1: 遠くからタップしたら歩いて行く（瞬間反応なし）
       if (Math.abs(pos[0]-x) + Math.abs(pos[1]-y) <= 1) { openJewel(); return; }
-      const blockedJ = new Set([...enemiesHere.map((e) => `${e.x},${e.y}`), ...area.decor.filter((d) => d.block).map((d) => `${d.x},${d.y}`)]);
-      const pathJ = findPath(area, pos, [x, y], blockedJ);
+      const blockedJ = new Set([...enemiesHere.map((e) => `${e.x},${e.y}`), ...area.decor.filter((d) => d.block).map((d) => `${d.x},${d.y}`), `${x},${y}`]);
+      // ジュエル自体は衝突するので隣マスまで歩く。着いたら調べるで反応。
+      const adjJ: [number, number][] = [[x+1,y],[x-1,y],[x,y+1],[x,y-1]];
+      let pathJ: [number, number][] | null = null;
+      for (const a of adjJ) { const pp = findPath(area, pos, a, blockedJ); if (pp && (!pathJ || pp.length < pathJ.length)) pathJ = pp; }
       if (pathJ) { pathRef.current = pathJ; setTapMark([x, y]); }
       return;
     }
@@ -1531,7 +1541,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
     const ch = area.rows[y][x];
     // nda-story-v4: 装飾・NPC・動物の調べもの。通行止め装飾は経路探索でも避ける。
     const decorBlocked = new Set(area.decor.filter((d) => d.block).map((d) => `${d.x},${d.y}`));
-    const enemyBlocked = new Set([...enemiesHere.map((e) => `${e.x},${e.y}`), ...decorBlocked]);
+    const enemyBlocked = new Set([...enemiesHere.map((e) => `${e.x},${e.y}`), ...decorBlocked, `${crystalPos[0]},${crystalPos[1]}`]); // nda-story-jewel-solid-v1
     const PEOPLE = new Set(["farmer","merchant","soldier","child","healer","villager","fisher","hunter"]);
     const deco = area.decor.find((d) => d.x === x && d.y === y && PEOPLE.has(d.s)); // nda-story-v10 木・壁等は調べものにしない
     if (deco && (deco.msg || deco.block)) {
