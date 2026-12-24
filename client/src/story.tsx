@@ -443,7 +443,7 @@ const AREAS: AreaDef[] = [
     ],
   },
   {
-    id: "rugaria", name: "ルーガリア王国", next: null,
+    id: "rugaria", name: "ルーガリア王国", next: "castle",
     entry: [9, 12], exitTile: [9, 5], backTile: [9, 13],
     rows: [
       "YYYYYYYYYYYYYYYYYYYY",
@@ -493,6 +493,172 @@ const AREAS: AreaDef[] = [
       D(14,5,"campfire","広場の焚き火。街の人たちが集まって暖を取っている。"),
       D(3,11,"rose","雪の中で咲くバラ。王国の自慢の花だ。"),
       D(16,11,"tulip","チューリップの花壇。春の色が雪に映える。"),
+    ],
+  },
+  {
+    id: "castle", name: "ルーガリア城内", next: "gacha-room",
+    entry: [9, 12], exitTile: [9, 1], backTile: [9, 13],
+    rows: [
+      "OOOOOOOOOODOOOOOOOOO",
+      "O....PPPPPDPPPPP...O",
+      "O.HH.PPPPPPPPP.HH..O",
+      "O.OO.PP.PPPP.PP.OO.O",
+      "O....PP.PPPP.PP....O",
+      "O.N..PPPPPPPPPP..N.O",
+      "O....PPPPCCPPPP....O",
+      "O.HH.PPPPPPPPPP.HH.O",
+      "O.OO.PP.PPPP.PP.OO.O",
+      "O....PP.PPPP.PP....O",
+      "O....PPPPPPPPPP....O",
+      "O.HH.PPPPPPPPPP.HH.O",
+      "O....PPPPPDPPPPP...O",
+      "OOOOOOOOOODOOOOOOOOO",
+    ],
+    enemies: [E("c1", 5, 5, 4, "邪霊スライム", 1700, 76), E("c2", 14, 8, 7, "邪霊コウモリ", 1650, 80)],
+    signs: { "4,5": "看板「城内は邪霊の気配で満ちている。奥の間に封印されたガチャがある」", "15,5": "看板「ワープクリスタルは各地の入口近くにある」" },
+    decor: [
+      D(3,2,"soldier","兵士「城内に入れたのか。奥のガチャの間は、モンスターだらけだ」"),
+      D(16,2,"soldier","兵士「頼むぞ、カード使い。ルーガリアを救ってくれ」"),
+      D(5,8,"lantern","城内の燭台。炎が青く揺れている。"),
+      D(14,8,"lantern","城内の燭台。邪霊の気配で炎が揺れる。"),
+      D(9,6,"crystal","封印の結晶。触ると、奥から低い唸りが聞こえた。"),
+    ],
+  },
+  {
+    id: "gacha-room", name: "邪霊化ガチャの間", next: "ice-cave",
+    entry: [9, 12], exitTile: [18, 7], backTile: [9, 13],
+    rows: [
+      "MMMMMMMMMMMMMMMMMMMM",
+      "M....PPPPPPPPPP....M",
+      "M.RR.PP.PPPP.PP.RR.M",
+      "M.RR.PP.PPPP.PP.RR.M",
+      "M....PPPPCCPPPP....M",
+      "M.N..PPPPPPPPPP..N.M",
+      "M....PP.PPPP.PP....M",
+      "M....PP.PPPP.PPPPPDG",
+      "M....PP.PPPP.PP....M",
+      "M.N..PPPPPPPPPP..N.M",
+      "M....PPPPPPPPPP....M",
+      "M.RR.PP.PPPP.PP.RR.M",
+      "M....PPPPPDPPPPP...M",
+      "MMMMMMMMMMDMMMMMMMMM",
+    ],
+    enemies: [E("gr1", 9, 4, 4, "邪霊スライム", 1900, 84), E("gr2", 5, 8, 7, "邪霊コウモリ", 1800, 88), E("gr3", 14, 8, 5, "暴走キノコ", 1850, 86)],
+    signs: { "4,5": "看板「邪霊化ガチャ封印の間。ダイヤルは勝手に回り続けている」", "15,5": "看板「東の扉は氷の洞窟へ続く」" },
+    decor: [
+      D(9,5,"crystal","邪霊化したガチャの核。紫の光が脈打っている。近づくとカードが震えた。"),
+      D(3,8,"torch","たいまつ。紫の炎が燃えている。"),
+      D(16,8,"torch","たいまつ。邪霊の炎は熱くないのに、寒気がする。"),
+    ],
+  },
+  {
+    id: "ice-cave", name: "氷の洞窟", next: "port",
+    entry: [1, 7], exitTile: [18, 7], backTile: [0, 7],
+    rows: [
+      "MMMMMMMMMMMMMMMMMMMM",
+      "MssIIssMMssIIssMMssM",
+      "MsIIIIssMMsIIIIssMsM",
+      "MssIIsssDDsssIIsssMM",
+      "MMsssssDDssYYsssssMM",
+      "MssYYssDDssssDDssYYM",
+      "MssssssDDsNssDDssssM",
+      "DDDDDDDDDDDDDDDDDDDG",
+      "MssssssDDssssDDssssM",
+      "MssYYssDDssYYDDssYYM",
+      "MMsssssDDssssDDsssMM",
+      "MssIIssDDsCssDDsIIsM",
+      "MsIIIIsDDssssDDsIIIM",
+      "MMMMMMMMMMMMMMMMMMMM",
+    ],
+    enemies: [E("ic1", 7, 4, 6, "邪霊氷スライム", 2000, 90), E("ic2", 13, 9, 6, "邪霊氷スライム", 2100, 92)],
+    signs: { "10,6": "看板「氷の洞窟。抜けると港町ミナトが見える」", "10,11": "宝箱だ！　氷結の守りが入っていた。" },
+    decor: [
+      D(5,3,"crystal","氷の晶洞。洞窟全体を青く照らしている。"),
+      D(14,4,"crystal","氷の晶洞。触ると指先が痺れるほど冷たい。"),
+      D(4,9,"campfire","焚き火。旅人が暖を取った跡だ。"),
+    ],
+  },
+  {
+    id: "port", name: "港町ミナト", next: "volcano",
+    entry: [1, 7], exitTile: [18, 7], backTile: [0, 7],
+    rows: [
+      "WWWWWWWWWWWWWWWWWWWW",
+      "WWWW..PPPPPPPP..WWWW",
+      "WWW..HH.PPPP.HH..WWW",
+      "WW...OO.PPPP.OO...WW",
+      "WW......PPPP......WW",
+      "W..HH...PPPP...HH..W",
+      "W..OO.N.PPPP.N.OO..W",
+      "DDDDDDDDDDDDDDDDDDDG",
+      "W......PPPPPP......W",
+      "W..HH..PPPPPP..HH..W",
+      "W..OO..PPPPPP..OO..W",
+      "WW.....PPPPPP.....WW",
+      "WWW....PPPPPP....WWW",
+      "WWWWWWWWWWWWWWWWWWWW",
+    ],
+    enemies: [E("po1", 12, 4, 7, "邪霊コウモリ", 2150, 96), E("po2", 15, 9, 4, "邪霊スライム", 2250, 98)],
+    signs: { "6,6": "看板「港町ミナト。船は邪霊モンスターのせいで出せない」", "13,6": "看板「東は火山地帯。空島への道はその先」" },
+    decor: [
+      D(5,5,"fisher","釣り人「海のモンスターまでカードから出てきてよ。船が出せねえ」"),
+      D(14,5,"merchant","商人「空島のガチャも邪霊化したって噂だ。行くなら火山を越えるんだ」"),
+      D(4,8,"barrel","樽だ。港の荷物が積まれている。"),
+      D(15,8,"crate","木箱だ。魚の匂いがする。"),
+      D(9,10,"fountain","港の噴水。海風で水しぶきが飛ぶ。"),
+    ],
+  },
+  {
+    id: "volcano", name: "火山地帯", next: "sky",
+    entry: [1, 12], exitTile: [18, 1], backTile: [0, 12],
+    rows: [
+      "MMMMMMMMMMMMMMMMMMGM",
+      "MaaaaMMaaaaMMaaaaaDM",
+      "MaRRaaaaRRaaaaRRaDDM",
+      "MaRRaaDDaaaaDDaaRRDM",
+      "MMaaaDDaaMMaaDDaaaDM",
+      "MaaaDDaaaMMaaaDDaaMM",
+      "MaaDDaaRRaaaaRRaDDaM",
+      "MaDDaaaRRaNaaRRaaDaM",
+      "MDDaaMMaaaaMMaaaDDaM",
+      "MDaaaMMaCaaMMaaDDaaM",
+      "MDaaRRaaaaRRaaDDaaaM",
+      "MDDaaaaDDaaaaDDaaaaM",
+      "DDDDDDDDaaaaDDaaaaaM",
+      "MMMMMMMMMMMMMMMMMMMM",
+    ],
+    enemies: [E("vo1", 6, 6, 5, "暴走キノコ", 2400, 104), E("vo2", 13, 4, 7, "邪霊コウモリ", 2350, 108)],
+    signs: { "10,7": "看板「火山地帯。頂上の祭壇から空島へ渡れる」", "8,9": "宝箱だ！　炎の守りが入っていた。" },
+    decor: [
+      D(5,3,"campfire","溶岩の熱で自然に燃えている焚き火。近づくと熱い。"),
+      D(14,6,"crystal","火山の晶洞。赤く光っている。"),
+      D(6,9,"hunter","猟師「空島のガチャが最後の邪霊化だって話だ。気をつけな」"),
+    ],
+  },
+  {
+    id: "sky", name: "空島スカイア", next: null,
+    entry: [9, 12], exitTile: [9, 2], backTile: [9, 13],
+    rows: [
+      "....FF....PP....FF..",
+      "..FF......PP......FF",
+      "......HH.PP.HH......",
+      ".....OO..PP..OO.....",
+      "..FF.....PP.....FF..",
+      ".....N..PPPP..N.....",
+      "....PPPPPPPPPPPP....",
+      "..FFPPPPCCCCPPPPFF..",
+      "....PPPPPPPPPPPP....",
+      ".....N..PPPP..N.....",
+      "..FF.....PP.....FF..",
+      ".....HH..PP..HH.....",
+      "......FF.PP.FF......",
+      ".........PP.........",
+    ],
+    enemies: [E("sk1", 9, 6, 7, "邪霊コウモリ", 2600, 112), E("sk2", 5, 8, 4, "邪霊スライム", 2700, 114)],
+    signs: { "5,5": "看板「空島スカイア。邪霊化ガチャの最後の封印地」", "13,5": "看板「中央の祭壇に、空のガチャが眠る」" },
+    decor: [
+      D(9,7,"crystal","空のガチャの核。雲の上で静かに回っている。対決は次の冒険で。"),
+      D(4,9,"villager","島の村人「空まで来てくれたんだね。カードの混乱、止めてほしいな」"),
+      D(14,9,"healer","治癒師「ここまでよく来たわね。休んでいきなさい」"),
     ],
   },
 ];
@@ -558,7 +724,7 @@ const AREAS_BIG = AREAS.map(expandArea);
 const AREA_BY_ID = new Map(AREAS_BIG.map((a) => [a.id, a]));
 const ORDER = AREAS_BIG.map((a) => a.id);
 // nda-story-v5: 実際に歩くエリア（worldは選択画面で、歩くマップではない）
-const PLAY_ORDER = ["forest", "nidia", "gloria", "gari", "rugaria-mt", "rugaria"];
+const PLAY_ORDER = ["forest", "nidia", "gloria", "gari", "rugaria-mt", "rugaria", "castle", "gacha-room", "ice-cave", "port", "volcano", "sky"]; // nda-story-v9 5箇所追加（城内・ガチャの間・氷洞窟・港町・火山・空島）
 
 type Line = { speaker: string; text: string };
 const INTRO: Line[] = [
@@ -639,6 +805,12 @@ const AREA_THEME: Record<string, { base: string; dark: string; light: string; pa
   gari: { base: "#e8f1fc", dark: "#cfdff2", light: "#ffffff", path: "#c9a86a" },
   "rugaria-mt": { base: "#dfeaf6", dark: "#bccfe4", light: "#f4f9ff", path: "#b8c4d4" },
   rugaria: { base: "#e3edf7", dark: "#c6d6e8", light: "#f7fbff", path: "#b8a888" },
+  castle: { base: "#cfc4ae", dark: "#b3a586", light: "#e8dfc8", path: "#b3a284" },
+  "gacha-room": { base: "#4a3a5c", dark: "#382a48", light: "#5f4c78", path: "#6a5584" },
+  "ice-cave": { base: "#cfe4f4", dark: "#a9c8e2", light: "#eef7ff", path: "#b8d2e8" },
+  port: { base: "#e6d3a3", dark: "#cdb27e", light: "#f7eac4", path: "#c9a86a" },
+  volcano: { base: "#8a5a44", dark: "#6e4230", light: "#a87458", path: "#c98a5a" },
+  sky: { base: "#bfe3f7", dark: "#97c8e8", light: "#eaf7ff", path: "#e8f2fa" },
 };
 function loadImg(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -887,6 +1059,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
   const [msg, setMsg] = useState<string | null>(null);
   const [fade, setFade] = useState(0); // nda-story-v8 マップ遷移の暗転
   const [enemyPos, setEnemyPos] = useState<Record<string, [number, number]>>({});
+  const [warpOpen, setWarpOpen] = useState(false); // nda-story-v9 ワープUI
   const posRef = useRef(pos); posRef.current = pos;
   const fadeTo = useCallback((fn: () => void) => {
     setFade(1);
@@ -961,6 +1134,19 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
     onBattleActiveChange?.(true); setEncounter(foe);
   }, [enemiesHere, pos, phase, encounter, storyBattleEnemy, msg]); // eslint-disable-line react-hooks/exhaustive-deps
   const stopWalk = useCallback(() => { pathRef.current = []; }, []);
+  // nda-story-v9: ワープクリスタルは入口近く。触る／隣に立つとワープUI。
+  const crystalPos = useMemo<[number, number]>(() => {
+    const [ex, ey] = area.entry;
+    for (const [dx, dy] of [[2, 0], [-2, 0], [0, -2], [2, -2], [-2, -2], [3, 0], [0, 2]] as const) {
+      const x = ex + dx, y = ey + dy;
+      if (area.rows[y] && !BLOCKED.has(area.rows[y][x])) return [x, y];
+    }
+    return area.entry;
+  }, [area]);
+  useEffect(() => {
+    if (phase !== "map" || encounter || storyBattleEnemy) return;
+    if (Math.abs(pos[0] - crystalPos[0]) + Math.abs(pos[1] - crystalPos[1]) <= 1) setWarpOpen(true);
+  }, [pos, crystalPos, phase, encounter, storyBattleEnemy]);
 
   const enterAreaRaw = useCallback((id: string) => {
     const a = AREA_BY_ID.get(id)!;
@@ -1024,8 +1210,8 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
       }
       if (next[0] === area.exitTile[0] && next[1] === area.exitTile[1]) {
         // nda-story-v5: 出口はワールドマップ選択へ（次エリア解放）
-        if (nextAreaId) { openWorld(nextAreaId); return; }
-        setMsg("城門は固く閉ざされている。邪霊化ガチャとの対決は次の冒険で。");
+        if (nextAreaId) { unlockArea(nextAreaId); enterArea(nextAreaId); return; }
+        setMsg("封印は固く閉ざされている。対決は次の冒険で。");
         return;
       }
       if (area.backTile && next[0] === area.backTile[0] && next[1] === area.backTile[1]) {
@@ -1104,8 +1290,8 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
       return;
     }
     if (nx === area.exitTile[0] && ny === area.exitTile[1]) {
-      if (nextAreaId) { openWorld(nextAreaId); return; }
-      setMsg("城門は固く閉ざされている。邪霊化ガチャとの対決は次の冒険で。");
+      if (nextAreaId) { unlockArea(nextAreaId); enterArea(nextAreaId); return; }
+      setMsg("封印は固く閉ざされている。対決は次の冒険で。");
       return;
     }
     if (area.backTile && nx === area.backTile[0] && ny === area.backTile[1]) {
@@ -1140,6 +1326,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
 
   function tapTile(x: number, y: number) {
     if (encounter || storyBattleEnemy) return;
+    if (x === crystalPos[0] && y === crystalPos[1]) { setWarpOpen(true); return; }
     if (msg) { setMsg(null); return; }
     const ch = area.rows[y][x];
     // nda-story-v4: 装飾・NPC・動物の調べもの。通行止め装飾は経路探索でも避ける。
@@ -1418,6 +1605,14 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
             ))}
             <span aria-hidden="true" className="pointer-events-none absolute"
               style={{
+                left: `${(crystalPos[0] / W) * 100}%`, top: `${(crystalPos[1] / H) * 100}%`,
+                width: `${(1 / W) * 100}%`, height: `${(1 / H) * 100}%`, zIndex: 4,
+              }}>
+              <span className="absolute inset-[-25%] rounded-full" style={{ background: "radial-gradient(circle, rgba(140,220,255,0.65), transparent 68%)", animation: "nda-glow 1.6s ease-in-out infinite" }} />
+              <span className="absolute inset-[4%]" style={{ ...decorStyle("crystal", 3), animation: "nda-bob 1.4s ease-in-out infinite" }} />
+            </span>
+            <span aria-hidden="true" className="pointer-events-none absolute"
+              style={{
                 left: `${(churiaPos[0] / W) * 100}%`, top: `${(churiaPos[1] / H) * 100}%`,
                 width: `${(1 / W) * 100}%`, height: `${(1 / H) * 100}%`, zIndex: 5,
                 transition: "left 125ms linear, top 125ms linear",
@@ -1452,14 +1647,14 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
           </div>
         </div>
         {/* nda-story-v4: エリア別ライティング＋環境パーティクル */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10" style={{ background: AREA_LIGHT[areaId] }} />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10" style={{ background: AREA_LIGHT[areaId] ?? AREA_LIGHT.forest }} />
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
           {Array.from({ length: 16 }, (_, i) => {
             const px = (i * 61) % 100, sz = 3 + (i % 4) * 2;
             return <span key={i} className="absolute rounded-full"
               style={{ left: `${px}%`, top: "-4%", width: sz, height: sz,
-                background: AREA_PARTICLE[areaId].color, opacity: 0,
-                boxShadow: `0 0 6px ${AREA_PARTICLE[areaId].color}`,
+                background: (AREA_PARTICLE[areaId] ?? AREA_PARTICLE.forest).color, opacity: 0,
+                boxShadow: `0 0 6px ${(AREA_PARTICLE[areaId] ?? AREA_PARTICLE.forest).color}`,
                 animation: `nda-particle ${5 + (i % 5) * 1.4}s linear infinite`,
                 animationDelay: `${(i % 8) * 0.9}s` }} />;
           })}
@@ -1484,6 +1679,30 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
                 </button>
               ) : <span key={i} className="h-11 w-11" />,
             )}
+          </div>
+        )}
+        {warpOpen && !encounter && !storyBattleEnemy && (
+          <div className="absolute right-2 top-2 z-[12] w-[168px] rounded-xl border-2 border-[#8ad8ff] p-2"
+            style={{ background: "rgba(10,24,44,0.92)", boxShadow: "0 6px 18px rgba(0,0,0,0.45)" }} aria-label="ワープ先">
+            <p className="font-dot text-[12px] font-black text-[#bfe9ff]">ワープクリスタル</p>
+            <div className="mt-1 flex max-h-[46vh] flex-col gap-1 overflow-y-auto">
+              {PLAY_ORDER.map((id) => {
+                const a = AREA_BY_ID.get(id)!;
+                const unlocked = ORDER.indexOf(id) <= save.unlocked;
+                return (
+                  <button key={id} type="button" disabled={!unlocked || id === areaId}
+                    onClick={() => { setWarpOpen(false); enterArea(id); }}
+                    className="font-dot min-h-[34px] rounded-lg px-2 text-left text-[12.5px] font-black"
+                    style={{ background: id === areaId ? "#ffe9a8" : unlocked ? "#e8f6ff" : "#3a4656",
+                      color: unlocked || id === areaId ? "#12304a" : "#9fb2c4", opacity: unlocked ? 1 : 0.7 }}>
+                    {unlocked || id === areaId ? a.name : "まだ行けない"}
+                  </button>
+                );
+              })}
+            </div>
+            <button type="button" onClick={() => setWarpOpen(false)}
+              className="font-dot mt-1 min-h-[32px] w-full rounded-lg text-[12px] font-black text-white"
+              style={{ background: "rgba(255,255,255,0.16)" }}>閉じる</button>
           </div>
         )}
         {msg && !encounter && !storyBattleEnemy && (
@@ -1526,16 +1745,16 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
             )))}
           </div>
           <p className="font-dot mt-1 text-center text-[11px] font-black text-[#5a3d00]">
-            {areaId === "rugaria" ? "ルーガリア王国。対決は次の冒険で" : "十字キー／タップで歩く。金の門が出口"}
+            {areaId === "sky" ? "空島スカイア。対決は次の冒険で" : "十字キー／タップで歩く。金の門が出口、結晶でワープ"}
           </p>
         </div>
         <div className="rounded-lg border-2 border-[#8a6a24] px-2.5 py-1.5" style={{ background: "linear-gradient(180deg,#2c2110,#171006)" }}>
           <p className="font-dot text-[12px] font-black text-[#ffe9a8]">ついてくる仲間・デッキ</p>
           <p className="font-dot mt-0.5 truncate text-[13px] font-bold text-white">チュリア</p>
           <p className="font-dot mt-1 text-[10px] font-bold text-[#a88d5a]">素材: Pixel Grove (CC0)</p>
-          <button type="button" onClick={() => openWorld()}
+          <button type="button" onClick={() => fadeTo(onClose)}
             className="font-dot mt-1.5 min-h-[38px] w-full rounded-full border-2 border-[#ffe9a8] text-[13px] font-black text-[#4a3200]"
-            style={{ background: "linear-gradient(180deg,#ffe9a8,#e8b84a)" }}>ワールドマップ</button>
+            style={{ background: "linear-gradient(180deg,#ffe9a8,#e8b84a)" }}>アリーナ王国へ</button>
           {deck.cards.length ? deck.cards.map((c) => (
             <p key={c.id} className="font-dot truncate text-[13px] font-bold text-[#d9ecff]">{c.name}　HP{c.hp}</p>
           )) : <p className="font-dot text-[13px] font-bold text-[#ffb4b4]">デッキ未セット</p>}
