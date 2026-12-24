@@ -5685,6 +5685,7 @@ function ShopView({ cards }: { cards: Card[] }) {
   const spdFruitPrice = profile.data?.spdFruitPrice ?? 1500;
   const [confirmSpdCard, setConfirmSpdCard] = useState<Card | null>(null);
   const [useKind, setUseKind] = useState<"sleeve" | "atk" | "reset" | "def" | "spd" | null>(null);
+  const [fruitCount, setFruitCount] = useState(1); // nda-fruit-count-v1 何個使うか選択
   const [fruitCelebrate, setFruitCelebrate] = useState<{ card: Card | null; title: string; line: string; color: string } | null>(null);
   const price = profile.data?.premiumSealPrice ?? 5000;
   const buy = useMutation({
@@ -5726,12 +5727,17 @@ function ShopView({ cards }: { cards: Card[] }) {
     onError: (e) => { setMsg(null); setError(e instanceof Error ? e.message : "購入に失敗しました"); },
   });
   const applyFruit = useMutation({
-    mutationFn: async (cardId: number) => await api.applyPowerFruit({ cardId }),
-    onSuccess: (data, cardId) => {
-      const targetCard = cards.find((c) => c.id === cardId) ?? confirmFruitCard;
+    mutationFn: async ({ cardId, count }: { cardId: number; count: number }) => {
+      let last = await api.applyPowerFruit({ cardId });
+      for (let i = 1; i < count; i++) last = await api.applyPowerFruit({ cardId });
+      return last;
+    },
+    onSuccess: (data, { cardId, count }) => {
+      const base = cards.find((c) => c.id === cardId) ?? confirmFruitCard;
+      const targetCard = base ? { ...base, atk: base.atk + count, atkBoost: data.atkBoost } : base;
       setError(null); setConfirmFruitCard(null);
       playAcquisitionSe("sr");
-      setMsg(`「${data.cardName}」のこうげき+1！（パワーベリー×${data.atkBoost}・強化合計+${data.totalBoost}/10・残り${data.powerFruits}個）`); setFruitCelebrate({ card: targetCard, title: "こうげき+1！", line: `「${data.cardName}」 パワーベリー×${data.atkBoost}・${data.totalBoost}/10`, color: "#f4532a" });
+      setMsg(`「${data.cardName}」のこうげき+${count}！（パワーベリー×${data.atkBoost}・強化合計+${data.totalBoost}/10・残り${data.powerFruits}個）`); setFruitCelebrate({ card: targetCard, title: `こうげき+${count}！`, line: base ? `「${data.cardName}」 こうげき ${base.atk} → ${base.atk + count}（+${count}）・強化 ${data.totalBoost}/10` : `「${data.cardName}」 パワーベリー×${data.atkBoost}・${data.totalBoost}/10`, color: "#f4532a" });
       void queryClient.invalidateQueries();
     },
     onError: (e) => { setMsg(null); setError(e instanceof Error ? e.message : "パワーベリーの使用に失敗しました"); },
@@ -5743,7 +5749,7 @@ function ShopView({ cards }: { cards: Card[] }) {
   });
   const applyResetFruit = useMutation({
     mutationFn: async (cardId: number) => await api.applyResetFruit({ cardId }),
-    onSuccess: (data, cardId) => { const targetCard = cards.find((c) => c.id === cardId) ?? confirmResetCard; setError(null); setConfirmResetCard(null); setMsg(`「${data.cardName}」の強化が元に戻った！（マッサラサラダ残り${data.resetFruits}個）`); playAcquisitionSe("sr"); setFruitCelebrate({ card: targetCard, title: "リセット！", line: `「${data.cardName}」 強化 0/10`, color: "#0284c7" }); void queryClient.invalidateQueries(); },
+    onSuccess: (data, cardId) => { const base = cards.find((c) => c.id === cardId) ?? confirmResetCard; const targetCard = base ? { ...base, atk: base.atk - (base.atkBoost ?? 0), spd: base.spd - (base.spdBoost ?? 0), atkBoost: 0, defBoost: 0, spdBoost: 0 } : base; setError(null); setConfirmResetCard(null); setMsg(`「${data.cardName}」の強化が元に戻った！（マッサラサラダ残り${data.resetFruits}個）`); playAcquisitionSe("sr"); setFruitCelebrate({ card: targetCard, title: "リセット！", line: `「${data.cardName}」 強化 0/10`, color: "#0284c7" }); void queryClient.invalidateQueries(); },
     onError: (e) => { setMsg(null); setError(e instanceof Error ? e.message : "マッサラサラダの使用に失敗しました"); },
   });
   const buyDefFruit = useMutation({
@@ -5752,8 +5758,12 @@ function ShopView({ cards }: { cards: Card[] }) {
     onError: (e) => { setMsg(null); setError(e instanceof Error ? e.message : "購入に失敗しました"); },
   });
   const applyDefFruit = useMutation({
-    mutationFn: async (cardId: number) => await api.applyDefFruit({ cardId }),
-    onSuccess: (data, cardId) => { const targetCard = cards.find((c) => c.id === cardId) ?? confirmDefCard; setError(null); setConfirmDefCard(null); playAcquisitionSe("sr"); setMsg(`「${data.cardName}」のぼうぎょ+1！（カチコチメロン×${data.defBoost}・強化合計+${data.totalBoost}/10・残り${data.defFruits}個）`); setFruitCelebrate({ card: targetCard, title: "ぼうぎょ+1！", line: `「${data.cardName}」 カチコチメロン×${data.defBoost}・${data.totalBoost}/10`, color: "#16a34a" }); void queryClient.invalidateQueries(); },
+    mutationFn: async ({ cardId, count }: { cardId: number; count: number }) => {
+      let last = await api.applyDefFruit({ cardId });
+      for (let i = 1; i < count; i++) last = await api.applyDefFruit({ cardId });
+      return last;
+    },
+    onSuccess: (data, { cardId, count }) => { const base = cards.find((c) => c.id === cardId) ?? confirmDefCard; const targetCard = base ? { ...base, defBoost: data.defBoost } : base; setError(null); setConfirmDefCard(null); playAcquisitionSe("sr"); setMsg(`「${data.cardName}」のぼうぎょ+${count}！（カチコチメロン×${data.defBoost}・強化合計+${data.totalBoost}/10・残り${data.defFruits}個）`); setFruitCelebrate({ card: targetCard, title: `ぼうぎょ+${count}！`, line: base ? `「${data.cardName}」 ぼうぎょ ${defenseOf(base) + (base.defBoost ?? 0)} → ${defenseOf(base) + data.defBoost}（+${count}）・強化 ${data.totalBoost}/10` : `「${data.cardName}」 カチコチメロン×${data.defBoost}・${data.totalBoost}/10`, color: "#16a34a" }); void queryClient.invalidateQueries(); },
     onError: (e) => { setMsg(null); setError(e instanceof Error ? e.message : "カチコチメロンの使用に失敗しました"); },
   });
   const buySpdFruit = useMutation({
@@ -5762,10 +5772,42 @@ function ShopView({ cards }: { cards: Card[] }) {
     onError: (e) => { setMsg(null); setError(e instanceof Error ? e.message : "購入に失敗しました"); },
   });
   const applySpdFruit = useMutation({
-    mutationFn: async (cardId: number) => await api.applySpdFruit({ cardId }),
-    onSuccess: (data, cardId) => { const targetCard = cards.find((c) => c.id === cardId) ?? confirmSpdCard; setError(null); setConfirmSpdCard(null); playAcquisitionSe("sr"); setMsg(`「${data.cardName}」のすばやさ+1！（スピードグレープ×${data.spdBoost}・強化合計+${data.totalBoost}/10・残り${data.spdFruits}個）`); setFruitCelebrate({ card: targetCard, title: "すばやさ+1！", line: `「${data.cardName}」 スピードグレープ×${data.spdBoost}・${data.totalBoost}/10`, color: "#9333ea" }); void queryClient.invalidateQueries(); },
+    mutationFn: async ({ cardId, count }: { cardId: number; count: number }) => {
+      let last = await api.applySpdFruit({ cardId });
+      for (let i = 1; i < count; i++) last = await api.applySpdFruit({ cardId });
+      return last;
+    },
+    onSuccess: (data, { cardId, count }) => { const base = cards.find((c) => c.id === cardId) ?? confirmSpdCard; const targetCard = base ? { ...base, spd: base.spd + count, spdBoost: data.spdBoost } : base; setError(null); setConfirmSpdCard(null); playAcquisitionSe("sr"); setMsg(`「${data.cardName}」のすばやさ+${count}！（スピードグレープ×${data.spdBoost}・強化合計+${data.totalBoost}/10・残り${data.spdFruits}個）`); setFruitCelebrate({ card: targetCard, title: `すばやさ+${count}！`, line: base ? `「${data.cardName}」 すばやさ ${base.spd} → ${base.spd + count}（+${count}）・強化 ${data.totalBoost}/10` : `「${data.cardName}」 スピードグレープ×${data.spdBoost}・${data.totalBoost}/10`, color: "#9333ea" }); void queryClient.invalidateQueries(); },
     onError: (e) => { setMsg(null); setError(e instanceof Error ? e.message : "スピードグレープの使用に失敗しました"); },
   });
+  // nda-fruit-count-v1: 何個使うか選択（所持数・合計+10上限内）
+  const fruitQty = (card: Card, owned: number, label: string) => {
+    const total = (card.atkBoost ?? 0) + (card.defBoost ?? 0) + (card.spdBoost ?? 0);
+    const max = Math.max(1, Math.min(owned, 10 - total));
+    const count = Math.min(fruitCount, max);
+    const btn = "font-dot flex h-11 w-11 items-center justify-center rounded-full text-[20px] font-black text-[#5a3d05] disabled:opacity-35";
+    const btnStyle = { background: "linear-gradient(180deg,#fffdf2,#ffe9a8)", border: "1.5px solid #b98d2f", boxShadow: "0 3px 0 #6e4f08" } as const;
+    return (
+      <div className="mt-3">
+        <p className="font-dot text-[13px] font-black text-[#5a3d05]">何個使う？（所持{owned}個・最大{max}個）</p>
+        <div className="mt-1.5 flex items-center justify-center gap-3">
+          <button type="button" aria-label="1個減らす" disabled={count <= 1} className={btn} style={btnStyle}
+            onClick={() => setFruitCount(Math.max(1, count - 1))}>−</button>
+          <span className="font-dot min-w-[64px] text-[26px] font-black text-[#5a3d05]">{count}個</span>
+          <button type="button" aria-label="1個増やす" disabled={count >= max} className={btn} style={btnStyle}
+            onClick={() => setFruitCount(Math.min(max, count + 1))}>＋</button>
+          <button type="button" disabled={count >= max}
+            className="font-dot min-h-[40px] rounded-full px-3.5 text-[13px] font-black text-[#5a3d05] disabled:opacity-35" style={btnStyle}
+            onClick={() => setFruitCount(max)}>最大</button>
+        </div>
+        <input type="range" min={1} max={max} step={1} value={count} aria-label="使う個数"
+          className="mt-2 w-full" onChange={(e) => setFruitCount(Number(e.target.value))} />
+        <p className="mt-1 text-[13px] font-black text-[#7a4a00]">{label}+{count}（強化合計+{total}/10 → +{total + count}/10）</p>
+      </div>
+    );
+  };
+  const fruitUseCount = (card: Card, owned: number) =>
+    Math.max(1, Math.min(fruitCount, owned, 10 - ((card.atkBoost ?? 0) + (card.defBoost ?? 0) + (card.spdBoost ?? 0))));
   const targets = cards.filter(
     (c) => !c.premium && (search.trim() === "" || c.name.includes(search.trim())),
   );
@@ -5893,7 +5935,7 @@ function ShopView({ cards }: { cards: Card[] }) {
           const total = (card.atkBoost ?? 0) + (card.defBoost ?? 0) + (card.spdBoost ?? 0);
           return (
             <button key={card.id} type="button" disabled={fruits === 0 || applyFruit.isPending || total >= 10}
-              onClick={() => setConfirmFruitCard(card)}
+              onClick={() => { setFruitCount(1); setConfirmFruitCard(card); }}
               aria-label={`「${card.name}」にパワーベリーを使う（強化合計+${total}/10）`}
               className="block text-left disabled:opacity-60">
               <CardTile fighter={card} />
@@ -5965,7 +6007,7 @@ function ShopView({ cards }: { cards: Card[] }) {
           const total = (card.atkBoost ?? 0) + (card.defBoost ?? 0) + (card.spdBoost ?? 0);
           return (
             <button key={card.id} type="button" disabled={defFruits === 0 || applyDefFruit.isPending || total >= 10}
-              onClick={() => setConfirmDefCard(card)} aria-label={`「${card.name}」にカチコチメロンを使う（強化合計+${total}/10）`}
+              onClick={() => { setFruitCount(1); setConfirmDefCard(card); }} aria-label={`「${card.name}」にカチコチメロンを使う（強化合計+${total}/10）`}
               className="block text-left disabled:opacity-60">
               <CardTile fighter={card} />
               <p className="font-dot mt-0.5 text-center text-[11px] font-black text-[#166534]">強化 +{total}/10</p>
@@ -6001,7 +6043,7 @@ function ShopView({ cards }: { cards: Card[] }) {
           const total = (card.atkBoost ?? 0) + (card.defBoost ?? 0) + (card.spdBoost ?? 0);
           return (
             <button key={card.id} type="button" disabled={spdFruits === 0 || applySpdFruit.isPending || total >= 10}
-              onClick={() => setConfirmSpdCard(card)} aria-label={`「${card.name}」にスピードグレープを使う（強化合計+${total}/10）`}
+              onClick={() => { setFruitCount(1); setConfirmSpdCard(card); }} aria-label={`「${card.name}」にスピードグレープを使う（強化合計+${total}/10）`}
               className="block text-left disabled:opacity-60">
               <CardTile fighter={card} />
               <p className="font-dot mt-0.5 text-center text-[11px] font-black text-[#6b21a8]">強化 +{total}/10</p>
@@ -6082,7 +6124,7 @@ function ShopView({ cards }: { cards: Card[] }) {
             <div className="mt-3 grid grid-cols-3 gap-2.5 pb-8 sm:grid-cols-4 lg:grid-cols-6">
               {cards.filter((c) => c.classId !== "item" && (search.trim() === "" || c.name.includes(search.trim())) && (useKind === "sleeve" ? !c.premium : useKind === "reset" ? ((c.atkBoost ?? 0) + (c.defBoost ?? 0) + (c.spdBoost ?? 0)) > 0 : ((c.atkBoost ?? 0) + (c.defBoost ?? 0) + (c.spdBoost ?? 0)) < 10)).slice(0, 120).map((card) => (
                 <button key={card.id} type="button" className="block text-left" aria-label={`「${card.name}」に使う`}
-                  onClick={() => { setUseKind(null); if (useKind === "sleeve") setConfirmCard(card); else if (useKind === "atk") setConfirmFruitCard(card); else if (useKind === "reset") setConfirmResetCard(card); else if (useKind === "def") setConfirmDefCard(card); else setConfirmSpdCard(card); }}>
+                  onClick={() => { setUseKind(null); if (useKind === "sleeve") setConfirmCard(card); else if (useKind === "atk") { setFruitCount(1); setConfirmFruitCard(card); } else if (useKind === "reset") setConfirmResetCard(card); else if (useKind === "def") { setFruitCount(1); setConfirmDefCard(card); } else { setFruitCount(1); setConfirmSpdCard(card); } }}>
                   <CardTile fighter={card} />
                   <p className="font-dot mt-0.5 text-center text-[11px] font-black text-[#8c3a08]">強化 +{(card.atkBoost ?? 0) + (card.defBoost ?? 0) + (card.spdBoost ?? 0)}/10</p>
                 </button>
@@ -6100,12 +6142,12 @@ function ShopView({ cards }: { cards: Card[] }) {
             onClick={(e) => e.stopPropagation()}>
             <img src={chikaraNoMiArt} alt="" className="mx-auto h-[150px] w-[108px] rounded-[10px] object-cover" draggable={false} />
             <p className="font-dot mt-3 text-[15px] font-black text-[#5a3d05]">「{confirmFruitCard.name}」にパワーベリーを使う？</p>
-            <p className="mt-1 text-[12px] font-bold text-[#6b4d12]">こうげき+1（強化合計+{(confirmFruitCard.atkBoost ?? 0) + (confirmFruitCard.defBoost ?? 0) + (confirmFruitCard.spdBoost ?? 0)}/10 → +{(confirmFruitCard.atkBoost ?? 0) + (confirmFruitCard.defBoost ?? 0) + (confirmFruitCard.spdBoost ?? 0) + 1}/10）</p>
+            {fruitQty(confirmFruitCard, fruits, "こうげき")}
             <div className="mt-4 grid grid-cols-2 gap-2">
               <button type="button" onClick={() => setConfirmFruitCard(null)}
                 className="font-dot rounded-[10px] py-2.5 text-[14px] font-black text-[#5a3d05]"
                 style={{ background: "linear-gradient(180deg,#fffdf2,#ffe9a8)", border: "1.5px solid #b98d2f", boxShadow: "0 3px 0 #6e4f08" }}>やめる</button>
-              <button type="button" disabled={applyFruit.isPending} onClick={() => applyFruit.mutate(confirmFruitCard.id)}
+              <button type="button" disabled={applyFruit.isPending} onClick={() => applyFruit.mutate({ cardId: confirmFruitCard.id, count: fruitUseCount(confirmFruitCard, fruits) })}
                 aria-label={`「${confirmFruitCard.name}」にパワーベリーを使う`}
                 className="font-dot rounded-[10px] py-2.5 text-[14px] font-black text-white disabled:opacity-50"
                 style={{ background: "linear-gradient(180deg,#ffb26b,#f4532a 55%,#c22e0c)", border: "1.5px solid #8a2a08", boxShadow: "0 3px 0 #8a2a08" }}>
@@ -6147,11 +6189,11 @@ function ShopView({ cards }: { cards: Card[] }) {
             onClick={(e) => e.stopPropagation()}>
             <img src={kachikochiMelonArt} alt="" className="mx-auto h-[150px] w-[108px] rounded-[10px] object-cover" draggable={false} />
             <p className="font-dot mt-3 text-[15px] font-black text-[#5a3d05]">「{confirmDefCard.name}」にカチコチメロンを使う？</p>
-            <p className="mt-1 text-[12px] font-bold text-[#6b4d12]">ぼうぎょ+1（強化合計+{(confirmDefCard.atkBoost ?? 0) + (confirmDefCard.defBoost ?? 0) + (confirmDefCard.spdBoost ?? 0)}/10 → +{(confirmDefCard.atkBoost ?? 0) + (confirmDefCard.defBoost ?? 0) + (confirmDefCard.spdBoost ?? 0) + 1}/10）</p>
+            {fruitQty(confirmDefCard, defFruits, "ぼうぎょ")}
             <div className="mt-4 grid grid-cols-2 gap-2">
               <button type="button" onClick={() => setConfirmDefCard(null)} className="font-dot rounded-[10px] py-2.5 text-[14px] font-black text-[#5a3d05]"
                 style={{ background: "linear-gradient(180deg,#fffdf2,#ffe9a8)", border: "1.5px solid #b98d2f", boxShadow: "0 3px 0 #6e4f08" }}>やめる</button>
-              <button type="button" disabled={applyDefFruit.isPending} onClick={() => applyDefFruit.mutate(confirmDefCard.id)}
+              <button type="button" disabled={applyDefFruit.isPending} onClick={() => applyDefFruit.mutate({ cardId: confirmDefCard.id, count: fruitUseCount(confirmDefCard, defFruits) })}
                 aria-label={`「${confirmDefCard.name}」にカチコチメロンを使う`}
                 className="font-dot rounded-[10px] py-2.5 text-[14px] font-black text-white disabled:opacity-50"
                 style={{ background: "linear-gradient(180deg,#4ade80,#16a34a 55%,#166534)", border: "1.5px solid #14532d", boxShadow: "0 3px 0 #14532d" }}>
@@ -6170,11 +6212,11 @@ function ShopView({ cards }: { cards: Card[] }) {
             onClick={(e) => e.stopPropagation()}>
             <img src={speedGrapeArt} alt="" className="mx-auto h-[150px] w-[108px] rounded-[10px] object-cover" draggable={false} />
             <p className="font-dot mt-3 text-[15px] font-black text-[#5a3d05]">「{confirmSpdCard.name}」にスピードグレープを使う？</p>
-            <p className="mt-1 text-[12px] font-bold text-[#6b4d12]">すばやさ+1（強化合計+{(confirmSpdCard.atkBoost ?? 0) + (confirmSpdCard.defBoost ?? 0) + (confirmSpdCard.spdBoost ?? 0)}/10 → +{(confirmSpdCard.atkBoost ?? 0) + (confirmSpdCard.defBoost ?? 0) + (confirmSpdCard.spdBoost ?? 0) + 1}/10）</p>
+            {fruitQty(confirmSpdCard, spdFruits, "すばやさ")}
             <div className="mt-4 grid grid-cols-2 gap-2">
               <button type="button" onClick={() => setConfirmSpdCard(null)} className="font-dot rounded-[10px] py-2.5 text-[14px] font-black text-[#5a3d05]"
                 style={{ background: "linear-gradient(180deg,#fffdf2,#ffe9a8)", border: "1.5px solid #b98d2f", boxShadow: "0 3px 0 #6e4f08" }}>やめる</button>
-              <button type="button" disabled={applySpdFruit.isPending} onClick={() => applySpdFruit.mutate(confirmSpdCard.id)}
+              <button type="button" disabled={applySpdFruit.isPending} onClick={() => applySpdFruit.mutate({ cardId: confirmSpdCard.id, count: fruitUseCount(confirmSpdCard, spdFruits) })}
                 aria-label={`「${confirmSpdCard.name}」にスピードグレープを使う`}
                 className="font-dot rounded-[10px] py-2.5 text-[14px] font-black text-white disabled:opacity-50"
                 style={{ background: "linear-gradient(180deg,#c084fc,#9333ea 55%,#6b21a8)", border: "1.5px solid #581c87", boxShadow: "0 3px 0 #581c87" }}>
