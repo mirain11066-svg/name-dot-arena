@@ -6217,6 +6217,43 @@ export const Actions = {
     },
   }),
 
+  // nda-kiwami-cave-v1: 極みの洞（1日1回×3部屋）の勝利報酬。
+  // 日付は日本時間。同じ部屋はその日2回目以降は報酬なし。
+  claimCaveReward: defineAction({
+    description: "Claims the once-a-day 極みの洞 victory reward (CPの間: 5000CP / 果実の間: パワーベリー・カチコチメロン・スピードグレープ各3個 / レベルアップの間: EXPはクライアント側). One claim per room per JST day.",
+    request: z.object({ room: z.enum(["level", "cp", "fruit"]) }),
+    response: z.object({ ok: z.literal(true), already: z.boolean(), label: z.string() }),
+    async handler(ctx, args) {
+      const prof = await ensureProfile(ctx);
+      const db = ctx.db<typeof schema>();
+      const jst = new Date(Date.now() + 9 * 60 * 60 * 1000);
+      const date = jst.toISOString().slice(0, 10);
+      const key = `cave:${date}:${args.room}`;
+      const existing = await db.select().from(schema.questClaims)
+        .where(eq(schema.questClaims.questKey, key)).limit(1);
+      if (existing[0]) return { ok: true as const, already: true, label: "今日の報酬は受け取り済み" };
+      await db.insert(schema.questClaims).values({ questKey: key }).onConflictDoNothing();
+      let label = "";
+      if (args.room === "cp") {
+        await db.update(schema.profile)
+          .set({ coins: sql`${schema.profile.coins} + 5000` })
+          .where(eq(schema.profile.id, prof.id));
+        label = "CPの間クリア！ 5000CPゲット！";
+      } else if (args.room === "fruit") {
+        await db.update(schema.profile).set({
+          powerFruits: sql`${schema.profile.powerFruits} + 3`,
+          defFruits: sql`${schema.profile.defFruits} + 3`,
+          spdFruits: sql`${schema.profile.spdFruits} + 3`,
+        }).where(eq(schema.profile.id, prof.id));
+        label = "果実の間クリア！ パワーベリー×3・カチコチメロン×3・スピードグレープ×3ゲット！";
+      } else {
+        label = "レベルアップの間クリア！";
+      }
+      ctx.invalidateQueries();
+      return { ok: true as const, already: false, label };
+    },
+  }),
+
   applyPowerFruit: defineAction({
     description: "Uses one パワーベリー on a card: こうげき+1 permanently. Stat boosts cap at +10 total across こうげき/ぼうぎょ/すばやさ.",
     request: z.object({ cardId: z.number().int().positive() }),

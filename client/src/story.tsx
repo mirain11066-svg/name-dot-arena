@@ -1084,6 +1084,14 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
   const [fade, setFade] = useState(0); // nda-story-v8 マップ遷移の暗転
   const [enemyPos, setEnemyPos] = useState<Record<string, [number, number]>>({});
   const [warpOpen, setWarpOpen] = useState(false); // nda-story-v9 ワープUI
+  // nda-story-pad-only-v1: スマホは十字スライドパッドでのみ移動
+  const [isPhone, setIsPhone] = useState(() => typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches);
+  useEffect(() => {
+    const mq = window.matchMedia("(pointer: coarse)");
+    const fn = () => setIsPhone(mq.matches);
+    mq.addEventListener?.("change", fn);
+    return () => mq.removeEventListener?.("change", fn);
+  }, []);
   const [tapMark, setTapMark] = useState<[number, number] | null>(null); // nda-story-v10 タップ先マーカー
   const posRef = useRef(pos); posRef.current = pos;
   // nda-story-v12: 連続座標で滑らかに動かす（rAF補間、DOM直接更新）
@@ -1808,6 +1816,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
           {/* タップ判定（連続カメラ座標から1マスを割り出す） */}
           <button type="button" aria-label="マップ" className="absolute inset-0 z-[8] h-full w-full"
             onClick={(e) => {
+              if (isPhone) return; // nda-story-pad-only-v1 スマホはタップ移動無効
               const r = (e.currentTarget as HTMLButtonElement).getBoundingClientRect();
               const x = Math.max(0, Math.min(W - 1, Math.floor(camRef.current.x + ((e.clientX - r.left) / r.width) * VW)));
               const y = Math.max(0, Math.min(H - 1, Math.floor(camRef.current.y + ((e.clientY - r.top) / r.height) * VH)));
@@ -1834,6 +1843,32 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
             style={{ background: "linear-gradient(90deg, rgba(20,12,2,0.88), rgba(20,12,2,0.55) 82%, transparent)", borderBottom: "2px solid rgba(255,217,120,0.9)" }}>
             <span className="font-dot text-[15px] font-black tracking-wide text-[#ffe9a8]" style={{ textShadow: "0 2px 0 rgba(0,0,0,0.65)" }}>{area.name}</span>
           </div>
+          {(() => {
+            // nda-story-interact-v1: 近くの物・NPC・クリスタルへ
+            // ミニマップ上の「調べる／話す」ボタンで反応する
+            const PEOPLE = new Set(["farmer","merchant","soldier","child","healer","villager","fisher","hunter"]);
+            const adj: [number, number][] = [[pos[0]+1,pos[1]],[pos[0]-1,pos[1]],[pos[0],pos[1]+1],[pos[0],pos[1]-1],[pos[0],pos[1]]];
+            const npc = area.decor.find((d) => PEOPLE.has(d.s) && adj.some(([x,y]) => x===d.x && y===d.y));
+            const signAt = adj.find(([x,y]) => area.signs[`${x},${y}`]);
+            const nearCrystal = Math.abs(pos[0]-crystalPos[0]) + Math.abs(pos[1]-crystalPos[1]) <= 1;
+            const label = npc ? "話す" : "調べる";
+            const enabled = !!(npc || signAt || nearCrystal);
+            return (
+              <button type="button" disabled={!enabled} aria-label={enabled ? `${label}（近くに反応できるものがある）` : "調べる（近くに何もない）"}
+                onClick={() => {
+                  if (nearCrystal) { healAtCrystal(); setWarpOpen(true); return; }
+                  if (npc) { tapTile(npc.x, npc.y); return; }
+                  if (signAt) tapTile(signAt[0], signAt[1]);
+                }}
+                className="font-dot absolute bottom-[92px] left-2 z-[11] min-h-[44px] rounded-full px-5 text-[15px] font-black"
+                style={{ background: enabled ? "linear-gradient(180deg,#ffe9a8,#e8b84a)" : "rgba(0,0,0,0.42)",
+                  color: enabled ? "#4a3200" : "rgba(255,255,255,0.55)",
+                  border: enabled ? "2px solid #a87b14" : "1.5px solid rgba(255,255,255,0.3)",
+                  boxShadow: enabled ? "0 3px 0 #8a6a24, 0 0 14px rgba(255,217,120,0.65)" : "none" }}>
+                {label}
+              </button>
+            );
+          })()}
           <div aria-label="ミニマップ" className="pointer-events-none absolute bottom-3 left-2 z-[11] overflow-hidden rounded-md"
             style={{ width: 104, aspectRatio: `${W} / ${H}`, background: "rgba(8,12,6,0.78)", border: "2px solid rgba(255,233,168,0.85)", boxShadow: "0 4px 12px rgba(0,0,0,0.5)" }}>
             {area.rows.map((row, ry) => (
@@ -1869,20 +1904,20 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
         {!encounter && !storyBattleEnemy && phase === "map" && (
           <div aria-label="十字スライドパッド" role="application"
             className="absolute bottom-16 right-3 z-[11] touch-none select-none"
-            style={{ width: 118, height: 118, WebkitUserSelect: "none" }}
+            style={{ width: 152, height: 152, WebkitUserSelect: "none" }}
             onPointerDown={(e) => { (e.currentTarget as HTMLDivElement).setPointerCapture(e.pointerId); padMove(e); }}
             onPointerMove={(e) => { if (e.buttons) padMove(e); }}
             onPointerUp={padStop} onPointerCancel={padStop} onPointerLeave={padStop}>
             {/* nda-story-slidepad-v1: 黒い半透明の十字。押す／スライドで方向入力 */}
             <span aria-hidden="true" className="absolute left-1/2 top-0 block h-full -translate-x-1/2 rounded-2xl"
-              style={{ width: 40, background: "rgba(0,0,0,0.42)", border: "1.5px solid rgba(255,255,255,0.35)", backdropFilter: "blur(1px)" }} />
+              style={{ width: 52, background: "rgba(0,0,0,0.42)", border: "1.5px solid rgba(255,255,255,0.35)", backdropFilter: "blur(1px)" }} />
             <span aria-hidden="true" className="absolute left-0 top-1/2 block w-full -translate-y-1/2 rounded-2xl"
-              style={{ height: 40, background: "rgba(0,0,0,0.42)", border: "1.5px solid rgba(255,255,255,0.35)", backdropFilter: "blur(1px)" }} />
-            <span aria-hidden="true" className="font-dot absolute left-1/2 top-[7px] -translate-x-1/2 text-[15px] font-black text-white/85">▲</span>
-            <span aria-hidden="true" className="font-dot absolute bottom-[7px] left-1/2 -translate-x-1/2 text-[15px] font-black text-white/85">▼</span>
-            <span aria-hidden="true" className="font-dot absolute left-[9px] top-1/2 -translate-y-1/2 text-[15px] font-black text-white/85">◀</span>
-            <span aria-hidden="true" className="font-dot absolute right-[9px] top-1/2 -translate-y-1/2 text-[15px] font-black text-white/85">▶</span>
-            <span aria-hidden="true" className="absolute left-1/2 top-1/2 block h-9 w-9 -translate-x-1/2 -translate-y-1/2 rounded-full"
+              style={{ height: 52, background: "rgba(0,0,0,0.42)", border: "1.5px solid rgba(255,255,255,0.35)", backdropFilter: "blur(1px)" }} />
+            <span aria-hidden="true" className="font-dot absolute left-1/2 top-[7px] -translate-x-1/2 text-[19px] font-black text-white/85">▲</span>
+            <span aria-hidden="true" className="font-dot absolute bottom-[7px] left-1/2 -translate-x-1/2 text-[19px] font-black text-white/85">▼</span>
+            <span aria-hidden="true" className="font-dot absolute left-[9px] top-1/2 -translate-y-1/2 text-[19px] font-black text-white/85">◀</span>
+            <span aria-hidden="true" className="font-dot absolute right-[9px] top-1/2 -translate-y-1/2 text-[19px] font-black text-white/85">▶</span>
+            <span aria-hidden="true" className="absolute left-1/2 top-1/2 block h-11 w-11 -translate-x-1/2 -translate-y-1/2 rounded-full"
               style={{ background: "rgba(0,0,0,0.55)", border: "1.5px solid rgba(255,255,255,0.45)" }} />
           </div>
         )}
