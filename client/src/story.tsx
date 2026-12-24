@@ -11,6 +11,10 @@
 // knight / witch / slime / mushroom / iceslime / bat /
 // broadleaf / pinetree / rock / signpost / treasurechest /
 // house / mountain / grass / bush / book / villager / wizard
+// nda-story-v5: マップはタイル敷き詰めをやめ、判定グリッドから
+// 1枚絵キャンバスを描いて表示（壁・木・岩・水・建物の判定は
+// 1マスごと）。端の大きな矢印で別マップへ。ワールドマップは
+// 解放済みエリアを選ぶ選択画面（点線＋青い台座ノード）。
 // nda-story-v4 超絶クオリティ化: Pixel Grove 16bitスプライト
 // 72種×2フレーム（story-decor.webp、約58KB）を追加同梱し、
 // 各エリアに動物・NPC・建物・装飾・調べものを細かく配置。
@@ -19,7 +23,6 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import churiaGuide from "./assets/churia-guide-v3.webp";
-import storyTiles from "./assets/story-tiles.webp";
 import storySprites from "./assets/story-sprites.webp";
 import storyObjects from "./assets/story-objects.webp"; // Pixel Grove (CC0)
 import storyDecor from "./assets/story-decor.webp"; // Pixel Grove (CC0) 72種x2フレーム
@@ -51,12 +54,6 @@ function playEncounterSe() {
   } catch { /* ignore */ }
 }
 
-// タイルシート4x4: 0草原 1木 2土 3水 4岩 5雪原 6雪の木 7山
-// 8家壁 9屋根 10看板 11宝箱 12花畑 13砂地 14氷 15石畳
-const TILE: Record<string, number> = {
-  ".": 0, T: 1, D: 2, W: 3, R: 4, s: 5, Y: 6, M: 7, H: 8, O: 9,
-  N: 10, C: 11, F: 12, a: 13, I: 14, P: 15, G: 0,
-};
 const BLOCKED = new Set(["T", "W", "R", "Y", "M", "H", "O", "N", "C"]);
 // スプライト4x2: 0主人公前 1主人公後 2チュリア前 3チュリア後
 // 4邪霊スライム 5キノコ 6雪だるま 7コウモリ
@@ -492,6 +489,8 @@ const AREAS: AreaDef[] = [
 ];
 const AREA_BY_ID = new Map(AREAS.map((a) => [a.id, a]));
 const ORDER = AREAS.map((a) => a.id);
+// nda-story-v5: 実際に歩くエリア（worldは選択画面で、歩くマップではない）
+const PLAY_ORDER = ["forest", "nidia", "gloria", "gari", "rugaria-mt", "rugaria"];
 
 type Line = { speaker: string; text: string };
 const INTRO: Line[] = [
@@ -549,13 +548,179 @@ function findPath(area: AreaDef, from: [number, number], to: [number, number], b
 }
 
 
+
+// ---- nda-story-v5: 1枚絵マップ描画 ----
+// 判定グリッド（rows）から、タイルの継ぎ目が見えない1枚の
+// 背景画像をキャンバスに描く。地面は大きな色面＋まだら模様、
+// 道・水・氷はつながった形、木・岩・山・家は判定マスの上に
+// スプライトを重ねる。見た目と壁判定が必ず一致する。
+function seededRng(seed: number) {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0; a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const AREA_THEME: Record<string, { base: string; dark: string; light: string; path: string }> = {
+  forest: { base: "#5da24a", dark: "#4a8a3c", light: "#74bc5c", path: "#c9a86a" },
+  world: { base: "#69b455", dark: "#579a47", light: "#82c96c", path: "#c9a86a" },
+  nidia: { base: "#74bc55", dark: "#62a548", light: "#8fd16e", path: "#d3b578" },
+  gloria: { base: "#c2a06b", dark: "#a98855", light: "#d6ba86", path: "#e0c491" },
+  gari: { base: "#e8f1fc", dark: "#cfdff2", light: "#ffffff", path: "#c9a86a" },
+  "rugaria-mt": { base: "#dfeaf6", dark: "#bccfe4", light: "#f4f9ff", path: "#b8c4d4" },
+  rugaria: { base: "#e3edf7", dark: "#c6d6e8", light: "#f7fbff", path: "#b8a888" },
+};
+function loadImg(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
+}
+async function paintAreaMap(area: AreaDef): Promise<string> {
+  const CELL = 36;
+  const W = area.rows[0].length, H = area.rows.length;
+  const canvas = document.createElement("canvas");
+  canvas.width = W * CELL; canvas.height = H * CELL;
+  const ctx = canvas.getContext("2d")!;
+  ctx.imageSmoothingEnabled = false;
+  const theme = AREA_THEME[area.id] ?? AREA_THEME.forest;
+  const rng = seededRng(area.id.split("").reduce((a, c) => a * 31 + c.charCodeAt(0), 7));
+  // 地面の大きな色面
+  ctx.fillStyle = theme.base;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  for (let i = 0; i < 90; i++) {
+    ctx.fillStyle = rng() < 0.5 ? theme.dark : theme.light;
+    ctx.globalAlpha = 0.16 + rng() * 0.2;
+    ctx.beginPath();
+    ctx.ellipse(rng() * canvas.width, rng() * canvas.height, 30 + rng() * 90, 18 + rng() * 50, rng() * 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  const cellFill = (x: number, y: number, color: string, grow = 3) => {
+    ctx.fillStyle = color;
+    const r = 12;
+    ctx.beginPath();
+    ctx.roundRect(x * CELL - grow, y * CELL - grow, CELL + grow * 2, CELL + grow * 2, r);
+    ctx.fill();
+  };
+  // 道・水・氷・石畳・砂・花畑・雪（つながった形で）
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const ch = area.rows[y][x];
+    if (ch === "D") cellFill(x, y, theme.path);
+    else if (ch === "P") cellFill(x, y, "#b3a284");
+    else if (ch === "W") cellFill(x, y, "#3a7bd5");
+    else if (ch === "I") cellFill(x, y, "#bfe2f2");
+    else if (ch === "a") cellFill(x, y, "#d8bd8a");
+    else if (ch === "s" && area.id !== "gari" && area.id !== "rugaria-mt" && area.id !== "rugaria") cellFill(x, y, "#eef4ff");
+    else if (ch === "F") cellFill(x, y, theme.light, 1);
+    else if (ch === "G") cellFill(x, y, "#8fe388", 1);
+  }
+  // 石畳の目地・水のきらめき・花・地面のまだら
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const ch = area.rows[y][x];
+    const r2 = seededRng(x * 73856093 ^ y * 19349663 ^ area.id.length * 97);
+    if (ch === "P") {
+      ctx.strokeStyle = "rgba(90,75,50,0.35)"; ctx.lineWidth = 2;
+      ctx.strokeRect(x * CELL + 2, y * CELL + 2, CELL - 4, CELL - 4);
+    }
+    if (ch === "W" || ch === "I") {
+      ctx.fillStyle = "rgba(255,255,255,0.75)";
+      for (let i = 0; i < 3; i++) ctx.fillRect(x * CELL + 4 + r2() * 24, y * CELL + 5 + r2() * 24, 7, 2.5);
+    }
+    if (ch === "F") {
+      const cols = ["#ff8fb5", "#ffd93d", "#ffffff", "#c39bff", "#ff6b6b"];
+      for (let i = 0; i < 9; i++) {
+        ctx.fillStyle = cols[Math.floor(r2() * cols.length)];
+        ctx.beginPath(); ctx.arc(x * CELL + 4 + r2() * 28, y * CELL + 4 + r2() * 28, 2.6, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    if (ch === "." || ch === "s" || ch === "a") {
+      for (let i = 0; i < 12; i++) {
+        ctx.fillStyle = r2() < 0.5 ? theme.dark : theme.light;
+        ctx.globalAlpha = 0.5;
+        ctx.fillRect(x * CELL + r2() * 32, y * CELL + r2() * 32, 3.4, 2.2);
+      }
+      ctx.globalAlpha = 1;
+      // 草の束
+      if (ch === "." && (area.id === "forest" || area.id === "nidia" || area.id === "world")) {
+        ctx.strokeStyle = theme.dark; ctx.lineWidth = 2;
+        for (let i = 0; i < 3; i++) {
+          const gx = x * CELL + 6 + r2() * 24, gy = y * CELL + 12 + r2() * 18;
+          ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx - 2.5, gy - 6);
+          ctx.moveTo(gx + 3, gy); ctx.lineTo(gx + 5, gy - 6); ctx.stroke();
+        }
+      }
+    }
+  }
+  // スプライト（木・岩・山・看板・宝箱・散布装飾）を判定マスに重ねる
+  try {
+    const [objects, decor] = await Promise.all([loadImg(storyObjects), loadImg(storyDecor)]);
+    const drawObj = (idx: number, x: number, y: number, scale: number) => {
+      const sw = objects.width / 4, sh = objects.height / 3;
+      const sx = (idx % 4) * sw, sy = Math.floor(idx / 4) * sh;
+      const dw = CELL * scale, dh = CELL * scale;
+      ctx.drawImage(objects, sx, sy, sw, sh, x * CELL + CELL / 2 - dw / 2, y * CELL + CELL - dh + 4, dw, dh);
+    };
+    const drawDecor = (name: DecorName, x: number, y: number, scale: number) => {
+      const i = DECOR_IDX.get(name) ?? 0;
+      const col = (i % 8) * 2, row = Math.floor(i / 8);
+      const sw = decor.width / 16, sh = decor.height / 9;
+      const dw = CELL * scale, dh = CELL * scale;
+      ctx.drawImage(decor, col * sw, row * sh, sw, sh, x * CELL + CELL / 2 - dw / 2, y * CELL + CELL - dh + 3, dw, dh);
+    };
+    // 散布装飾を先に（地面の上）
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const ch = area.rows[y][x];
+      if (area.decor.some((d) => d.x === x && d.y === y)) continue;
+      const sc = scatterDecor(area.id, ch, x, y);
+      if (sc) drawDecor(sc, x, y, 0.62);
+    }
+    // 壁判定マスの見た目（影つき、少し大きく重ねて森らしく）
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const ch = area.rows[y][x];
+      if (!BLOCKED.has(ch)) continue;
+      ctx.fillStyle = "rgba(0,0,0,0.20)";
+      ctx.beginPath(); ctx.ellipse(x * CELL + CELL / 2, y * CELL + CELL - 4, CELL * 0.42, 6, 0, 0, Math.PI * 2); ctx.fill();
+      if (ch === "T") drawObj(0, x, y, 1.55);
+      else if (ch === "Y") drawObj(1, x, y, 1.55);
+      else if (ch === "R") drawObj(2, x, y, 1.15);
+      else if (ch === "M") drawObj(6, x, y, 1.7);
+      else if (ch === "N") drawObj(3, x, y, 0.95);
+      else if (ch === "C") drawObj(4, x, y, 0.95);
+      else if (ch === "H" || ch === "O") {
+        // 家・城壁：壁と屋根を1枚絵として描く
+        ctx.fillStyle = ch === "O" ? "#8a4a3a" : "#e8dcc4";
+        ctx.fillRect(x * CELL - 2, y * CELL + 8, CELL + 4, CELL - 4);
+        ctx.fillStyle = ch === "O" ? "#b85c48" : "#c9b896";
+        ctx.fillRect(x * CELL - 4, y * CELL + 2, CELL + 8, 10);
+        ctx.fillStyle = "rgba(70,50,30,0.55)";
+        ctx.fillRect(x * CELL + 8, y * CELL + 18, 8, 10);
+        ctx.fillRect(x * CELL + 22, y * CELL + 18, 8, 10);
+      } else if (ch === "W") { /* 水は地面で描画済み */ }
+    }
+  } catch { /* スプライトが読めなくても地面の1枚絵は出す */ }
+  // 出口マスの光
+  const [ex, ey] = area.exitTile;
+  const grad = ctx.createRadialGradient(ex * CELL + CELL / 2, ey * CELL + CELL / 2, 2, ex * CELL + CELL / 2, ey * CELL + CELL / 2, CELL);
+  grad.addColorStop(0, "rgba(255,240,150,0.85)");
+  grad.addColorStop(1, "rgba(255,240,150,0)");
+  ctx.fillStyle = grad;
+  ctx.fillRect(ex * CELL - CELL / 2, ey * CELL - CELL / 2, CELL * 2, CELL * 2);
+  return canvas.toDataURL("image/webp", 0.88);
+}
+
 export function StoryView({ onClose, cards }: { onClose: () => void; cards: Card[] }) {
   const [save, setSave] = useState<Save>(loadSave);
   const persist = useCallback((s: Save) => {
     setSave(s);
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(s)); } catch { /* ignore */ }
   }, []);
-  const [phase, setPhase] = useState<"intro" | "map">(save.introDone ? "map" : "intro");
+  const [phase, setPhase] = useState<"intro" | "map" | "world">(save.introDone ? "map" : "intro");
   const [introIdx, setIntroIdx] = useState(0);
   const [noCount, setNoCount] = useState(0);
   const [asking, setAsking] = useState(false);
@@ -570,6 +735,14 @@ export function StoryView({ onClose, cards }: { onClose: () => void; cards: Card
   const [storyBattleEnemy, setStoryBattleEnemy] = useState<{ enemy: EnemyDef; nonce: number } | null>(null);
   const pathRef = useRef<[number, number][]>([]);
   const pendingMsgRef = useRef<string | null>(null);
+  // nda-story-v5: 1枚絵マップ（判定グリッドから描画）
+  const [mapImg, setMapImg] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    setMapImg(null);
+    paintAreaMap(area).then((url) => { if (alive) setMapImg(url); }).catch(() => {});
+    return () => { alive = false; };
+  }, [area]);
 
   const decksQuery = useQuery({ queryKey: ["decks"], queryFn: () => api.listDecks({}) });
   // セット済みデッキ（なければ所持の強い3枚）を既存バトルへ。
@@ -604,6 +777,25 @@ export function StoryView({ onClose, cards }: { onClose: () => void; cards: Card
     });
   }, [stopWalk]);
 
+  // nda-story-v5: 解放＋ワールドマップ選択画面
+  const unlockArea = useCallback((id: string) => {
+    const idx = ORDER.indexOf(id);
+    setSave((sv) => {
+      if (idx <= sv.unlocked) return sv;
+      const ns = { ...sv, unlocked: idx };
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(ns)); } catch { /* ignore */ }
+      return ns;
+    });
+  }, []);
+  const openWorld = useCallback((unlockId?: string) => {
+    stopWalk();
+    if (unlockId) unlockArea(unlockId);
+    setMsg(null);
+    setPhase("world");
+  }, [stopWalk, unlockArea]);
+  const nextAreaId = PLAY_ORDER[PLAY_ORDER.indexOf(areaId) + 1] ?? null;
+  const prevAreaId = PLAY_ORDER[PLAY_ORDER.indexOf(areaId) - 1] ?? null;
+
   useEffect(() => {
     const timer = window.setInterval(() => {
       const path = pathRef.current;
@@ -623,11 +815,15 @@ export function StoryView({ onClose, cards }: { onClose: () => void; cards: Card
         setEncounter(foe);
         return;
       }
-      if (next[0] === area.exitTile[0] && next[1] === area.exitTile[1] && area.next) { enterArea(area.next); return; }
+      if (next[0] === area.exitTile[0] && next[1] === area.exitTile[1]) {
+        // nda-story-v5: 出口はワールドマップ選択へ（次エリア解放）
+        if (nextAreaId) { openWorld(nextAreaId); return; }
+        setMsg("城門は固く閉ざされている。邪霊化ガチャとの対決は次の冒険で。");
+        return;
+      }
       if (area.backTile && next[0] === area.backTile[0] && next[1] === area.backTile[1]) {
         if (areaId === "forest") { stopWalk(); onClose(); return; }
-        const prevId = ORDER[ORDER.indexOf(areaId) - 1];
-        if (prevId) { enterArea(prevId); return; }
+        if (prevAreaId) { enterArea(prevAreaId); return; }
       }
       if (!pathRef.current.length && pendingMsgRef.current) {
         setMsg(pendingMsgRef.current);
@@ -635,7 +831,7 @@ export function StoryView({ onClose, cards }: { onClose: () => void; cards: Card
       }
     }, 170);
     return () => window.clearInterval(timer);
-  }, [area, areaId, encounter, storyBattleEnemy, msg, enemiesHere, deck.cards.length, enterArea, onClose, stopWalk]);
+  }, [area, areaId, encounter, storyBattleEnemy, msg, enemiesHere, deck.cards.length, enterArea, onClose, stopWalk, openWorld, nextAreaId, prevAreaId]);
 
   // エンカウント演出（約1.6秒）→既存バトルへ。
   useEffect(() => {
@@ -779,6 +975,93 @@ export function StoryView({ onClose, cards }: { onClose: () => void; cards: Card
     ));
   }
 
+  // nda-story-v5: ワールドマップ＝解放済みマップの選択画面
+  if (phase === "world") {
+    const nodes: { id: string; x: number; y: number }[] = [
+      { id: "forest", x: 24, y: 86 },
+      { id: "nidia", x: 52, y: 70 },
+      { id: "gloria", x: 34, y: 54 },
+      { id: "gari", x: 60, y: 40 },
+      { id: "rugaria-mt", x: 42, y: 26 },
+      { id: "rugaria", x: 66, y: 12 },
+    ];
+    const pathD = nodes.map((n, i) => `${i === 0 ? "M" : "L"} ${n.x} ${n.y}`).join(" ");
+    return shell("ワールドマップ", (
+      <div className="relative min-h-0 flex-1 overflow-hidden"
+        style={{ background: "linear-gradient(180deg,#dceefb 0%,#eef4ff 18%,#a8d8a0 42%,#74bc55 68%,#5da24a 100%)" }}>
+        {/* 地形：川・山・森・雪山（Pixel Grove CC0） */}
+        <svg aria-hidden="true" className="absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <path d="M 78 -2 C 70 18, 86 30, 76 46 C 68 58, 80 72, 72 102" fill="none" stroke="#3a7bd5" strokeWidth="7" strokeLinecap="round" opacity="0.85" />
+          <path d="M 78 -2 C 70 18, 86 30, 76 46 C 68 58, 80 72, 72 102" fill="none" stroke="#7db8f0" strokeWidth="2.4" strokeLinecap="round" strokeDasharray="3 4" />
+          <path d={pathD} fill="none" stroke="#ffffff" strokeWidth="1.6" strokeLinecap="round" strokeDasharray="0.1 3.2" />
+        </svg>
+        {([
+          ["mountain", 8, 44, 17], ["mountain", 84, 58, 15], ["castle", 80, 4, 15],
+          ["windmill", 70, 66, 11], ["house", 14, 72, 11], ["house", 58, 84, 10],
+        ] as const).map(([s2, x, y, w], i) => {
+          const idx = s2 === "mountain" ? 6 : s2 === "house" ? 5 : -1;
+          return (
+            <span key={i} aria-hidden="true" className="pointer-events-none absolute"
+              style={{
+                left: `${x}%`, top: `${y}%`, width: `${w}%`, aspectRatio: "1",
+                ...(idx >= 0 ? sheetStyle(storyObjects, 4, 3, idx) : decorStyle(s2 as DecorName, i)),
+                filter: "drop-shadow(0 3px 3px rgba(0,0,0,0.3))",
+              }} />
+          );
+        })}
+        {Array.from({ length: 26 }, (_, i) => {
+          const hx = (i * 37) % 96, hy = 30 + ((i * 53) % 66);
+          return <span key={`t${i}`} aria-hidden="true" className="pointer-events-none absolute"
+            style={{ left: `${hx}%`, top: `${hy}%`, width: "7%", aspectRatio: "1",
+              ...sheetStyle(storyObjects, 4, 3, hy < 46 ? 1 : 0), opacity: 0.92 }} />;
+        })}
+        {nodes.map((n) => {
+          const a = AREA_BY_ID.get(n.id)!;
+          const unlocked = ORDER.indexOf(n.id) <= save.unlocked;
+          const current = n.id === areaId;
+          return (
+            <div key={n.id} className="absolute z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center"
+              style={{ left: `${n.x}%`, top: `${n.y}%` }}>
+              {current && (
+                <span aria-hidden="true" className="pointer-events-none relative z-10 -mb-3 block h-12 w-12"
+                  style={{ ...sheetStyle(storySprites, 4, 2, 1), animation: "nda-bob 1.2s ease-in-out infinite" }} />
+              )}
+              <button type="button" disabled={!unlocked}
+                aria-label={unlocked ? `${a.name}へ行く` : `${a.name}（まだ行けない）`}
+                onClick={() => { setPhase("map"); enterArea(n.id); }}
+                className="block rounded-[50%] border-2"
+                style={{
+                  width: 76, height: 30,
+                  background: unlocked
+                    ? "radial-gradient(ellipse at 50% 32%, #9fdcff, #2e9be6 58%, #1473b8)"
+                    : "radial-gradient(ellipse at 50% 32%, #c9c9c9, #8a8a8a 58%, #5f5f5f)",
+                  borderColor: current ? "#ffe600" : "rgba(255,255,255,0.85)",
+                  boxShadow: "0 5px 0 rgba(10,50,90,0.45), 0 8px 14px rgba(0,0,0,0.3)",
+                  opacity: unlocked ? 1 : 0.75,
+                }} />
+              <span className="font-dot mt-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[12.5px] font-black"
+                style={{
+                  background: unlocked ? "rgba(20,40,16,0.82)" : "rgba(50,50,50,0.82)",
+                  color: unlocked ? "#ffe9a8" : "#d8d8d8",
+                }}>
+                {unlocked ? a.name : "まだ行けない"}
+              </span>
+            </div>
+          );
+        })}
+        <div className="absolute inset-x-3 bottom-3 z-10 flex items-center gap-2">
+          <button type="button" onClick={() => setPhase("map")}
+            className="font-dot min-h-[50px] flex-1 rounded-full border-2 border-[#a87b14] text-[16px] font-black text-[#4a3200]"
+            style={{ background: "linear-gradient(180deg,#fffaf0,#ecd9a8)", boxShadow: "0 3px 0 #8a6a24" }}>
+            もどる（{area.name}）
+          </button>
+        </div>
+        <p className="font-dot absolute left-3 top-2 z-10 rounded-full px-3 py-1 text-[12px] font-black text-[#23400f]"
+          style={{ background: "rgba(255,250,240,0.88)" }}>青い台座を押すと、そのマップへ行ける</p>
+      </div>
+    ));
+  }
+
   const VW = 11, VH = 13;
   const W = area.rows[0].length, H = area.rows.length;
   const camX = Math.max(0, Math.min(W - VW, pos[0] - Math.floor(VW / 2)));
@@ -793,70 +1076,120 @@ export function StoryView({ onClose, cards }: { onClose: () => void; cards: Card
     <>
       <div className="relative min-h-0 flex-1 overflow-hidden bg-black"
         style={encounter ? { animation: "nda-enc-shake .55s linear 2" } : undefined}>
-        <div className="grid h-full w-full" style={{ gridTemplateColumns: `repeat(${VW}, 1fr)`, gridTemplateRows: `repeat(${VH}, 1fr)` }}>
-          {Array.from({ length: VH }, (_, vy) =>
-            Array.from({ length: VW }, (_, vx) => {
-              const x = camX + vx, y = camY + vy;
-              const ch = area.rows[y]?.[x] ?? "T";
-              const foe = enemiesHere.find((e) => e.x === x && e.y === y);
-              const isPlayer = pos[0] === x && pos[1] === y;
-              const isChuria = churiaPos[0] === x && churiaPos[1] === y && !isPlayer;
-              // nda-story-v4: 地面バリエーション（固定シードの濃淡・模様）
-              const hash = ((x * 73856093) ^ (y * 19349663)) >>> 0;
-              const tint = [0, 0.05, 0.1, -0.05][hash % 4];
-              const deco = area.decor.find((d) => d.x === x && d.y === y);
-              const scatter = !deco && !foe ? scatterDecor(areaId, ch, x, y) : null;
-              const isRoad = ch === "D" || ch === "P";
-              const roadEdge = isRoad && [[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy]) => {
-                const n = area.rows[y+dy]?.[x+dx]; return n !== undefined && n !== "D" && n !== "P" && n !== "G";
-              });
+        {/* nda-story-v5: 1枚絵マップ＋1マスごとの判定 */}
+        <div className="absolute inset-0 overflow-hidden" style={{ background: (AREA_THEME[areaId] ?? AREA_THEME.forest).base }}>
+          <div className="absolute left-0 top-0"
+            style={{
+              width: `${(W / VW) * 100}%`, height: `${(H / VH) * 100}%`,
+              transform: `translate(${(-camX / W) * 100}%, ${(-camY / H) * 100}%)`,
+              transition: "transform 170ms linear",
+            }}>
+            {mapImg
+              ? <img src={mapImg} alt="" aria-hidden="true" draggable={false}
+                  className="absolute inset-0 h-full w-full" style={{ imageRendering: "pixelated" }} />
+              : <div className="font-dot absolute inset-0 flex items-center justify-center text-[15px] font-black text-white"
+                  style={{ textShadow: "0 2px 0 rgba(0,0,0,0.5)" }}>マップを描いている…</div>}
+            {area.decor.map((deco) => {
+              const hash = ((deco.x * 73856093) ^ (deco.y * 19349663)) >>> 0;
+              const sc = deco.scale ?? 1.12;
               return (
-                <button key={`${x}-${y}`} type="button" aria-label={`${x},${y}`}
-                  onClick={() => tapTile(x, y)}
-                  className="relative h-full w-full overflow-visible"
-                  style={{ ...sheetStyle(storyTiles, 4, 4, TILE[ch] ?? 0), backgroundSize: "400% 400%",
-                    filter: tint ? `brightness(${1 + tint}) saturate(${1 + tint})` : undefined,
-                    boxShadow: roadEdge ? "inset 0 0 0 2px rgba(90,60,20,0.35), inset 0 -3px 4px rgba(60,40,10,0.25)" : undefined }}>
-                  {(() => {
-                    // Pixel Grove (CC0) オブジェクトをタイル上に重ねる
-                    const obj = ch === "T" ? 0 : ch === "Y" ? 1 : ch === "R" ? 2
-                      : ch === "N" ? 3 : ch === "C" ? 4 : ch === "H" ? 5
-                      : ch === "M" ? 6
-                      : ch === "." && (x * 31 + y * 17) % 7 === 0 ? 7
-                      : ch === "." && (x * 13 + y * 29) % 11 === 0 ? 8
-                      : -1;
-                    return obj >= 0 ? (
-                      <span className="pointer-events-none absolute inset-[2%]"
-                        style={{ ...sheetStyle(storyObjects, 4, 3, obj), filter: "drop-shadow(0 2px 2px rgba(0,0,0,0.35))" }} />
-                    ) : null;
-                  })()}
-                  {(ch === "W" || ch === "I") && (hash % 3 === 0) && (
-                    <span aria-hidden="true" className="pointer-events-none absolute left-[18%] top-[22%] h-[14%] w-[42%] rounded-full bg-white"
-                      style={{ animation: `nda-sparkle ${1.6 + (hash % 4) * 0.4}s ease-in-out infinite`, animationDelay: `${(hash % 6) * 0.3}s`, filter: "blur(1px)" }} />
+                <span key={`${deco.x}-${deco.y}-${deco.s}`} aria-hidden="true" className="pointer-events-none absolute"
+                  style={{
+                    left: `${((deco.x + 0.5) / W) * 100}%`, top: `${((deco.y + 1) / H) * 100}%`,
+                    width: `${(sc / W) * 100}%`, height: `${(sc / H) * 100}%`,
+                    transform: "translate(-50%, -100%)", zIndex: 3,
+                  }}>
+                  {(deco.s === "campfire" || deco.s === "lantern" || deco.s === "torch") && (
+                    <span className="absolute inset-[-30%] rounded-full"
+                      style={{ background: "radial-gradient(circle, rgba(255,190,80,0.55), transparent 68%)", animation: "nda-glow 1.8s ease-in-out infinite" }} />
                   )}
-                  {scatter && (
-                    <span aria-hidden="true" className="pointer-events-none absolute inset-[16%]"
-                      style={{ ...decorStyle(scatter, hash), opacity: 0.96 }} />
-                  )}
-                  {deco && (
-                    <>
-                      <span aria-hidden="true" className="pointer-events-none absolute bottom-[4%] left-[16%] h-[13%] w-[68%] rounded-[50%] bg-black/30" style={{ filter: "blur(2px)" }} />
-                      {(deco.s === "campfire" || deco.s === "lantern" || deco.s === "torch") && (
-                        <span aria-hidden="true" className="pointer-events-none absolute inset-[-18%] rounded-full"
-                          style={{ background: "radial-gradient(circle, rgba(255,190,80,0.55), transparent 68%)", animation: "nda-glow 1.8s ease-in-out infinite" }} />
-                      )}
-                      <span className="pointer-events-none absolute"
-                        style={{ ...decorStyle(deco.s, hash), inset: deco.scale ? `${(1 - deco.scale) * 50}%` : "-6%",
-                          zIndex: 3, filter: "drop-shadow(0 2px 2px rgba(0,0,0,0.35))" }} />
-                    </>
-                  )}
-                  {foe && <span className="absolute inset-[6%]" style={{ ...sheetStyle(storySprites, 4, 2, foe.sprite), zIndex: 4, animation: "nda-bob 1.1s ease-in-out infinite", filter: "drop-shadow(0 3px 3px rgba(40,0,60,0.55))" }} />}
-                  {isChuria && <span className="absolute inset-[10%]" style={{ ...sheetStyle(storySprites, 4, 2, facingUp ? 3 : 2), zIndex: 5, animation: "nda-bob 1.3s ease-in-out infinite" }} />}
-                  {isPlayer && <span className="absolute inset-[4%]" style={{ ...sheetStyle(storySprites, 4, 2, facingUp ? 1 : 0), zIndex: 6, filter: "drop-shadow(0 3px 3px rgba(0,0,0,0.45))" }} />}
+                  <span className="absolute inset-0"
+                    style={{ ...decorStyle(deco.s, hash), filter: "drop-shadow(0 2px 2px rgba(0,0,0,0.35))" }} />
+                </span>
+              );
+            })}
+            {enemiesHere.map((foe) => (
+              <span key={foe.id} aria-hidden="true" className="pointer-events-none absolute"
+                style={{
+                  left: `${(foe.x / W) * 100}%`, top: `${(foe.y / H) * 100}%`,
+                  width: `${(1 / W) * 100}%`, height: `${(1 / H) * 100}%`, zIndex: 4,
+                }}>
+                <span className="absolute inset-[4%]"
+                  style={{ ...sheetStyle(storySprites, 4, 2, foe.sprite), animation: "nda-bob 1.1s ease-in-out infinite", filter: "drop-shadow(0 3px 3px rgba(40,0,60,0.55))" }} />
+              </span>
+            ))}
+            <span aria-hidden="true" className="pointer-events-none absolute"
+              style={{
+                left: `${(churiaPos[0] / W) * 100}%`, top: `${(churiaPos[1] / H) * 100}%`,
+                width: `${(1 / W) * 100}%`, height: `${(1 / H) * 100}%`, zIndex: 5,
+                transition: "left 170ms linear, top 170ms linear",
+              }}>
+              <span className="absolute inset-[10%]"
+                style={{ ...sheetStyle(storySprites, 4, 2, facingUp ? 3 : 2), animation: "nda-bob 1.3s ease-in-out infinite" }} />
+            </span>
+            <span aria-hidden="true" className="pointer-events-none absolute"
+              style={{
+                left: `${(pos[0] / W) * 100}%`, top: `${(pos[1] / H) * 100}%`,
+                width: `${(1 / W) * 100}%`, height: `${(1 / H) * 100}%`, zIndex: 6,
+                transition: "left 170ms linear, top 170ms linear",
+              }}>
+              <span className="absolute inset-[2%]"
+                style={{ ...sheetStyle(storySprites, 4, 2, facingUp ? 1 : 0), filter: "drop-shadow(0 3px 3px rgba(0,0,0,0.45))" }} />
+            </span>
+          </div>
+          {/* タップ判定グリッド（見えない・1マスごと） */}
+          <div className="absolute inset-0 z-[8] grid" style={{ gridTemplateColumns: `repeat(${VW}, 1fr)`, gridTemplateRows: `repeat(${VH}, 1fr)` }}>
+            {Array.from({ length: VH }, (_, vy) =>
+              Array.from({ length: VW }, (_, vx) => {
+                const x = camX + vx, y = camY + vy;
+                return <button key={`${x}-${y}`} type="button" aria-label={`${x},${y}`}
+                  onClick={() => tapTile(x, y)} className="h-full w-full" />;
+              }),
+            )}
+          </div>
+          {/* nda-story-v5: 端の大きな矢印（押すと別マップへ） */}
+          {!encounter && !storyBattleEnemy && (() => {
+            const exitDir = areaId === "gloria" || areaId === "rugaria-mt" || areaId === "rugaria" ? "up" : "right";
+            const backDir = areaId === "forest" || areaId === "gloria" || areaId === "rugaria-mt" || areaId === "rugaria" ? "down" : "left";
+            const arrowBtn = (dir: string, label: string, onTap: () => void) => {
+              const posStyle: React.CSSProperties =
+                dir === "right" ? { right: 2, top: "50%", transform: "translateY(-50%)" } :
+                dir === "left" ? { left: 2, top: "50%", transform: "translateY(-50%)" } :
+                dir === "up" ? { top: 2, left: "50%", transform: "translateX(-50%)" } :
+                { bottom: 2, left: "50%", transform: "translateX(-50%)" };
+              const clip = dir === "right" ? "polygon(0 0, 100% 50%, 0 100%)" :
+                dir === "left" ? "polygon(100% 0, 0 50%, 100% 100%)" :
+                dir === "up" ? "polygon(50% 0, 100% 100%, 0 100%)" :
+                "polygon(50% 100%, 100% 0, 0 0)";
+              return (
+                <button key={label} type="button" aria-label={label} onClick={onTap}
+                  className="absolute z-[9] flex items-center justify-center"
+                  style={{ ...posStyle, width: 58, height: 72 }}>
+                  <span aria-hidden="true" className="block"
+                    style={{
+                      width: dir === "up" || dir === "down" ? 56 : 34,
+                      height: dir === "up" || dir === "down" ? 32 : 58,
+                      background: "linear-gradient(180deg,#f5f5f5,#9a9a9a)",
+                      clipPath: clip,
+                      filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.55))",
+                      animation: "nda-bob 1.2s ease-in-out infinite",
+                    }} />
                 </button>
               );
-            }),
-          )}
+            };
+            return (
+              <>
+                {arrowBtn(exitDir, nextAreaId ? "次のマップへ" : "城門へ", () => {
+                  if (nextAreaId) openWorld(nextAreaId);
+                  else setMsg("城門は固く閉ざされている。邪霊化ガチャとの対決は次の冒険で。");
+                })}
+                {arrowBtn(backDir, areaId === "forest" ? "アリーナ王国へ戻る" : "前のマップへ", () => {
+                  if (areaId === "forest") { stopWalk(); onClose(); }
+                  else if (prevAreaId) enterArea(prevAreaId);
+                })}
+              </>
+            );
+          })()}
         </div>
         {/* nda-story-v4: エリア別ライティング＋環境パーティクル */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10" style={{ background: AREA_LIGHT[areaId] }} />
@@ -911,14 +1244,17 @@ export function StoryView({ onClose, cards }: { onClose: () => void; cards: Card
             )))}
           </div>
           <p className="font-dot mt-1 text-center text-[11px] font-black text-[#5a3d00]">
-            {areaId === "forest" ? "南の入口で王国へ／東の出口から先へ" :
-             areaId === "rugaria" ? "ルーガリア王国。対決は次の冒険で" : "緑のマスが出口"}
+            {areaId === "forest" ? "下の矢印で王国へ／右の矢印で先へ" :
+             areaId === "rugaria" ? "ルーガリア王国。対決は次の冒険で" : "端の矢印で別マップへ"}
           </p>
         </div>
         <div className="rounded-lg border-2 border-[#8a6a24] px-2.5 py-1.5" style={{ background: "linear-gradient(180deg,#2c2110,#171006)" }}>
           <p className="font-dot text-[12px] font-black text-[#ffe9a8]">ついてくる仲間・デッキ</p>
           <p className="font-dot mt-0.5 truncate text-[13px] font-bold text-white">チュリア</p>
           <p className="font-dot mt-1 text-[10px] font-bold text-[#a88d5a]">素材: Pixel Grove (CC0)</p>
+          <button type="button" onClick={() => openWorld()}
+            className="font-dot mt-1.5 min-h-[38px] w-full rounded-full border-2 border-[#ffe9a8] text-[13px] font-black text-[#4a3200]"
+            style={{ background: "linear-gradient(180deg,#ffe9a8,#e8b84a)" }}>ワールドマップ</button>
           {deck.cards.length ? deck.cards.map((c) => (
             <p key={c.id} className="font-dot truncate text-[13px] font-bold text-[#d9ecff]">{c.name}　HP{c.hp}</p>
           )) : <p className="font-dot text-[13px] font-bold text-[#ffb4b4]">デッキ未セット</p>}
