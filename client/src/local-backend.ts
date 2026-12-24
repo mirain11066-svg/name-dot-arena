@@ -1046,7 +1046,11 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
   },
 
   async resetAllData(args) {
-    await requireAdminPasswordLocal(args?.adminPassword);
+    // nda-data-erase-password-v1
+    const erase = String(args?.erasePassword ?? "").replace(/[\s　]/g, "");
+    if (!["データしょうきょ", "でーたしょうきょ", "データ消去"].includes(erase)) {
+      await requireAdminPasswordLocal(args?.adminPassword);
+    }
     // nda-debug-full-reset-v1: ランキングスコア以外は完全消去。
     // 名前・アバター・ID・カード・デッキ・CP・チケット・受取記録・
     // 箱絵割り当てまで初期状態へ戻し、名前入力からやり直す。

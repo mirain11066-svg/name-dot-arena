@@ -15605,3 +15605,21 @@ button[aria-label="戻る"]{position:relative;z-index:50}
   .nda-profile-v2__decide { min-height:54px; }
   .nda-profile-v2__summary img { height:38px; }
 }
+
+
+/* nda-battle-home-no-kourin-v1: ホームのバトルから降臨を消した。
+   左列の最後は極みの洞になるので、旧・降臨用の中央配置と
+   「(スコアアタック)」後付けを無効化し、ランクマッチ(中央アーチ)と
+   左右UIが被らないよう間隔を確保する。 */
+.rivals-home-left .rivals-oval:last-child .rivals-oval-label::after { content: none !important; }
+@media (max-width: 899px) {
+  .rivals-home-left .rivals-oval:last-child {
+    grid-column: auto !important; justify-self: stretch !important; width: 100% !important;
+  }
+  .rivals-home-grid { row-gap: 10px !important; }
+  .rivals-arch { margin-top: 10px !important; margin-bottom: 2px !important; }
+}
+@media (min-width: 900px) {
+  .rivals-home-grid { column-gap: 22px !important; }
+  .rivals-arch { margin-left: 6px !important; margin-right: 6px !important; }
+}

@@ -428,6 +428,7 @@ function PasswordView() {
   const [waitingArt, setWaitingArt] = useState(false);
   const [obtained, setObtained] = useState<Card | null>(null);
   const [pendingCard, setPendingCard] = useState<Card | null>(null);
+  const [confirmErase, setConfirmErase] = useState(false); // nda-data-erase-password-v1
 
   // The limited card is output only after its real
   // illustration is completely generated and loaded — the
@@ -479,6 +480,45 @@ function PasswordView() {
   });
 
   const busy = redeem.isPending || waitingArt;
+  // nda-data-erase-password-v1: あいことば「データしょうきょ」で
+  // 完全消去。確認ダイアログを挟み、サーバー＋端末内を消して
+  // 初回オープニングから再開する。ランキングスコアだけ残る。
+  const eraseAll = useMutation({
+    mutationFn: async () => {
+      let onlineToken: string | undefined;
+      try { onlineToken = window.localStorage.getItem("nda-online-token") ?? undefined; } catch { /* ignore */ }
+      await api.resetAllData({ ...(onlineToken ? { onlineToken } : {}), erasePassword: "データしょうきょ" });
+      const keep = new Map<string, string>();
+      try {
+        for (const key of ["nda-device-id-v1", "nda-score-best-alltime"]) {
+          const v = window.localStorage.getItem(key);
+          if (v != null) keep.set(key, v);
+        }
+        window.localStorage.clear();
+        for (const [k, v] of keep) window.localStorage.setItem(k, v);
+      } catch { /* ignore */ }
+      try { window.sessionStorage.clear(); } catch { /* ignore */ }
+      const url = new URL(window.location.href);
+      url.search = ""; url.hash = "";
+      url.searchParams.set("reset", String(Date.now()));
+      window.location.replace(url.toString());
+      return { ok: true as const };
+    },
+    onError: (e) => {
+      setConfirmErase(false);
+      setError(e instanceof Error ? e.message : "消去に失敗しました");
+    },
+  });
+  const submitWord = () => {
+    const w = word.trim();
+    if (!w || busy || eraseAll.isPending) return;
+    const norm = w.replace(/[\s　]/g, "");
+    if (["データしょうきょ", "でーたしょうきょ", "データ消去"].includes(norm)) {
+      setError(null); setMessage(null); setConfirmErase(true); return;
+    }
+    redeem.mutate(w);
+  };
+
   return (
     <div className="mx-auto w-full max-w-2xl px-4 pb-6 pt-2">
       <h2 className="font-dot other-heading">あいことば</h2>
@@ -501,9 +541,7 @@ function PasswordView() {
           value={word}
           onChange={(e) => setWord(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Enter" && word.trim() && !busy) {
-              redeem.mutate(word.trim());
-            }
+            if (e.key === "Enter") submitWord();
           }}
           placeholder="あいことばを入力"
           className="font-dot min-w-0 flex-1 bg-transparent text-[18px] tracking-[0.08em] text-[#4a3200] outline-none placeholder:text-[#9a7b3a]"
@@ -531,8 +569,8 @@ function PasswordView() {
       )}
       <button
         type="button"
-        disabled={busy || !word.trim()}
-        onClick={() => redeem.mutate(word.trim())}
+        disabled={busy || eraseAll.isPending || !word.trim()}
+        onClick={submitWord}
         className="dot-summon-btn mt-3"
         aria-label={waitingArt ? "イラスト生成中" : "あいことばを送る"}
       >
@@ -552,6 +590,22 @@ function PasswordView() {
       {obtained && (
         <div className="mx-auto mt-4 w-full max-w-[min(88vw,360px)]">
           <CardView tight fighter={obtained} wins={obtained.wins} losses={obtained.losses} />
+        </div>
+      )}
+      {confirmErase && (
+        <div className="fixed inset-0 z-[400] flex items-center justify-center px-5" style={{ background: "rgba(10,8,24,0.62)" }} role="dialog" aria-modal="true" aria-label="データ完全消去の確認">
+          <div className="w-full max-w-[420px] rounded-2xl p-5" style={panelStyle}>
+            <p className="font-dot text-center text-[19px] font-black text-[#b3261e]">データを完全に消す？</p>
+            <p className="mt-2 text-center text-[13.5px] leading-relaxed text-[#6b4d12]">
+              カード・CP・チケット・デッキ・Lv・ストーリー進行・名前・アバターが全部消えて、最初からやり直しになるよ。戻せないよ。
+            </p>
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <button type="button" disabled={eraseAll.isPending} onClick={() => setConfirmErase(false)} className="font-dot min-h-[48px] rounded-xl text-[15px] font-black text-[#5a3d05]" style={{ background: "linear-gradient(180deg,#fffdf2,#ffe9a8)", border: "1.5px solid #b98d2f" }}>やめる</button>
+              <button type="button" disabled={eraseAll.isPending} onClick={() => eraseAll.mutate()} className="font-dot min-h-[48px] rounded-xl text-[15px] font-black text-white disabled:opacity-50" style={{ background: "linear-gradient(180deg,#e05545,#b3261e)", border: "1.5px solid #7c1d10" }}>
+                {eraseAll.isPending ? "消してる…" : "完全に消す"}
+              </button>
+            </div>
+          </div>
         </div>
       )}
 

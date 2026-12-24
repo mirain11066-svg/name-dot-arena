@@ -6378,10 +6378,15 @@ export const Actions = {
   resetAllData: defineAction({
     description:
       "Debug full reset (nda-debug-full-reset-v1): deletes all of this player's data except score-attack ranking scores, including profile name/avatar/ID, cards, decks, claims, CP, tickets, friends, gifts, challenges and online identity, returning to first-launch name entry.",
-    request: z.object({ onlineToken: z.string().min(16).max(128).optional(), adminPassword: z.string().max(128).optional() }),
+    request: z.object({ onlineToken: z.string().min(16).max(128).optional(), adminPassword: z.string().max(128).optional(), erasePassword: z.string().max(64).optional() }),
     response: resetResponse,
     async handler(ctx, args): Promise<z.infer<typeof resetResponse>> {
-      await requireAdminPassword(args.adminPassword);
+      // nda-data-erase-password-v1: あいことば「データしょうきょ」
+      // でも完全消去できる（確認ダイアログはクライアント側）。
+      const erase = (args.erasePassword ?? "").replace(/[\s　]/g, "");
+      if (!["データしょうきょ", "でーたしょうきょ", "データ消去"].includes(erase)) {
+        await requireAdminPassword(args.adminPassword);
+      }
       const db = ctx.db<typeof schema>();
       const prof = await ensureProfile(ctx);
       const oldUserId = prof.userId!;
