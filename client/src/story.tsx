@@ -5,11 +5,18 @@
 // 閉じるとマップへ戻る。導入会話（はい/いいえ無限ループ）→
 // 森→ワールドマップ→ニディア草原→グロリア山→ガリ雪原→
 // ルーガリア山地→ルーガリア王国。進行はlocalStorageに保存。
+// マップのオブジェクト・キャラ・敵スプライトは Pixel Grove
+// (https://github.com/goemon-labs/pixel-grove 、CC0 1.0) の
+// 16bitスプライトを必要な分だけ画像化して同梱。使用分:
+// knight / witch / slime / mushroom / iceslime / bat /
+// broadleaf / pinetree / rock / signpost / treasurechest /
+// house / mountain / grass / bush / book / villager / wizard
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import churiaGuide from "./assets/churia-guide-v3.webp";
 import storyTiles from "./assets/story-tiles.webp";
 import storySprites from "./assets/story-sprites.webp";
+import storyObjects from "./assets/story-objects.webp"; // Pixel Grove (CC0)
 import { api } from "./api";
 import type { Card } from "./game";
 import { audioCtx, seBus, unlockAudio } from "./audio";
@@ -197,8 +204,8 @@ const AREAS: AreaDef[] = [
       "ssssYYssssYYssssYYss",
     ],
     enemies: [
-      E("s1", 7, 4, 6, "邪霊雪だるま", 1250, 56),
-      E("s2", 12, 9, 6, "邪霊雪だるま", 1300, 58),
+      E("s1", 7, 4, 6, "邪霊氷スライム", 1250, 56),
+      E("s2", 12, 9, 6, "邪霊氷スライム", 1300, 58),
       E("s3", 16, 3, 7, "邪霊コウモリ", 1150, 60),
     ],
     signs: {
@@ -226,7 +233,7 @@ const AREAS: AreaDef[] = [
       "MMMMMMMMMMMMMMMMMMMM",
     ],
     enemies: [
-      E("r1", 6, 6, 6, "邪霊雪だるま", 1450, 64),
+      E("r1", 6, 6, 6, "邪霊氷スライム", 1450, 64),
       E("r2", 12, 4, 4, "邪霊スライム", 1500, 66),
       E("r3", 15, 9, 7, "邪霊コウモリ", 1400, 70),
     ],
@@ -551,6 +558,19 @@ export function StoryView({ onClose, cards }: { onClose: () => void; cards: Card
                   onClick={() => tapTile(x, y)}
                   className="relative h-full w-full"
                   style={{ ...sheetStyle(storyTiles, 4, 4, TILE[ch] ?? 0), backgroundSize: "400% 400%" }}>
+                  {(() => {
+                    // Pixel Grove (CC0) オブジェクトをタイル上に重ねる
+                    const obj = ch === "T" ? 0 : ch === "Y" ? 1 : ch === "R" ? 2
+                      : ch === "N" ? 3 : ch === "C" ? 4 : ch === "H" ? 5
+                      : ch === "M" ? 6
+                      : ch === "." && (x * 31 + y * 17) % 7 === 0 ? 7
+                      : ch === "." && (x * 13 + y * 29) % 11 === 0 ? 8
+                      : -1;
+                    return obj >= 0 ? (
+                      <span className="pointer-events-none absolute inset-[2%]"
+                        style={{ ...sheetStyle(storyObjects, 4, 3, obj), filter: "drop-shadow(0 2px 2px rgba(0,0,0,0.35))" }} />
+                    ) : null;
+                  })()}
                   {foe && <span className="absolute inset-[6%]" style={sheetStyle(storySprites, 4, 2, foe.sprite)} />}
                   {isChuria && <span className="absolute inset-[10%]" style={sheetStyle(storySprites, 4, 2, facingUp ? 3 : 2)} />}
                   {isPlayer && <span className="absolute inset-[4%]" style={sheetStyle(storySprites, 4, 2, facingUp ? 1 : 0)} />}
@@ -606,6 +626,7 @@ export function StoryView({ onClose, cards }: { onClose: () => void; cards: Card
         <div className="rounded-lg border-2 border-[#8a6a24] px-2.5 py-1.5" style={{ background: "linear-gradient(180deg,#2c2110,#171006)" }}>
           <p className="font-dot text-[12px] font-black text-[#ffe9a8]">ついてくる仲間・デッキ</p>
           <p className="font-dot mt-0.5 truncate text-[13px] font-bold text-white">チュリア</p>
+          <p className="font-dot mt-1 text-[10px] font-bold text-[#a88d5a]">素材: Pixel Grove (CC0)</p>
           {deck.cards.length ? deck.cards.map((c) => (
             <p key={c.id} className="font-dot truncate text-[13px] font-bold text-[#d9ecff]">{c.name}　HP{c.hp}</p>
           )) : <p className="font-dot text-[13px] font-bold text-[#ffb4b4]">デッキ未セット</p>}
