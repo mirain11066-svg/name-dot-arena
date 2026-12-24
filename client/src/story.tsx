@@ -714,7 +714,7 @@ async function paintAreaMap(area: AreaDef): Promise<string> {
   return canvas.toDataURL("image/webp", 0.88);
 }
 
-export function StoryView({ onClose, cards }: { onClose: () => void; cards: Card[] }) {
+export function StoryView({ onClose, cards, onBattleActiveChange }: { onClose: () => void; cards: Card[]; onBattleActiveChange?: (active: boolean) => void }) {
   const [save, setSave] = useState<Save>(loadSave);
   const persist = useCallback((s: Save) => {
     setSave(s);
@@ -844,15 +844,27 @@ export function StoryView({ onClose, cards }: { onClose: () => void; cards: Card
   }, [encounter]);
 
   function onStoryBattleEnd(won: boolean) {
+    // nda-victory-no-freeze-v1: 例外が起きても必ずマップへ戻る。
+    // 倒した敵の保存は重複なし。失敗時は森入口へフォールバック。
     const foe = storyBattleEnemy?.enemy;
-    setStoryBattleEnemy(null);
-    if (!foe) return;
-    if (won) {
-      persist({ ...save, defeated: [...save.defeated, foe.id] });
-      setMsg(`${foe.name}を倒した！　カードに戻っていく……。`);
-    } else {
-      enterArea("forest");
-      setMsg("全滅してしまった……。アリーナ王国の森の入口まで戻された。デッキを強くして再挑戦しよう。");
+    try {
+      setStoryBattleEnemy(null);
+      setEncounter(null);
+      stopWalk();
+      if (!foe) return;
+      if (won) {
+        if (!save.defeated.includes(foe.id)) {
+          persist({ ...save, defeated: [...save.defeated, foe.id] });
+        }
+        setMsg(`${foe.name}を倒した！　カードに戻っていく……。`);
+      } else {
+        enterArea("forest");
+        setMsg("全滅してしまった……。アリーナ王国の森の入口まで戻された。デッキを強くして再挑戦しよう。");
+      }
+    } catch {
+      try { setStoryBattleEnemy(null); setEncounter(null); enterArea("forest"); } catch { /* 最終手段: 通常画面へ */ onClose(); }
+    } finally {
+      onBattleActiveChange?.(false);
     }
   }
 
@@ -1270,6 +1282,7 @@ export function StoryView({ onClose, cards }: { onClose: () => void; cards: Card
               initialMode="cpu"
               initialDeck={{ cardIds: deck.cardIds, itemIds: deck.itemIds, nonce: storyBattleEnemy.nonce }}
               onGoSummon={() => {}}
+              onBattleActiveChange={onBattleActiveChange}
               storyBattle={{
                 nonce: storyBattleEnemy.nonce,
                 enemyName: storyBattleEnemy.enemy.name,

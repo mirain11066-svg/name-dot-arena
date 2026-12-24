@@ -7497,7 +7497,7 @@ export function App() {
       <div aria-hidden="true" className="castle-town-bg nda-home-bg" style={homeAppearance.bg === "none" ? { backgroundImage: "linear-gradient(180deg,#fff6dd,#f3e2b8 55%,#e6cf9a)" } : { backgroundImage: `url(${homeAppearance.bg === "castle" ? castleTownBg : homeCastleTownBrightBg})` }} />
       <RisingDots />
       <SafeAreaTopScrim backgroundColor="var(--bg)" />
-      {!(tab === "battle" && battleActive) && (
+      {!battleActive && ( /* nda-chrome-until-return-v1 バトル終了後も元の画面に戻るまで上部UIなし（ストーリー含む） */
       <header
         className="topbar relative z-20 overflow-hidden"
         aria-label={`CP ${profile.data?.coins ?? 0}、カード ${cards.length}枚、ガチャチケット ${profile.data?.summonEnergy ?? 100}枚`}
@@ -7632,7 +7632,7 @@ export function App() {
         {tab === "summon" && (
           <SummonView onDeck={() => setTab("deck")} onBattle={() => { setBattleEntry({ mode: "cpu", nonce: Date.now() }); setTab("battle"); }} cards={cards} />
         )}
-        {tab === "story" && <StoryView onClose={() => setTab("summon")} cards={cards} />} {/* nda-story-v1 上部UI以外はストーリーのみ */}
+        {tab === "story" && <StoryView onClose={() => setTab("summon")} cards={cards} onBattleActiveChange={setBattleActive} />} {/* nda-story-v1 上部UI以外はストーリーのみ */}
         {tab === "cards" && (
           <CardsHubView
             cards={cards}
@@ -7776,7 +7776,7 @@ export function App() {
         </div>
       )}
 
-      {!(tab === "battle" && battleActive) && tab !== "story" && (
+      {!battleActive && tab !== "story" && ( /* nda-chrome-until-return-v1 元の画面に戻るまで下部UIなし */
       <nav
         className="rivals-nav fixed inset-x-0 bottom-0 z-30 shell-pb"
         aria-label="画面切り替え"
