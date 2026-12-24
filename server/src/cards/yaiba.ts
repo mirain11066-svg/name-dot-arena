@@ -1,3 +1,4 @@
+import { isAmbiguousSummonName } from "../collisions"; // nda-collision-guard-v1
 // @ts-nocheck
 // YAIBA30枚 (2026-12-19、仮仕様)。同名他作品は作品名付き＋裸名候補選択。
 // 効果は client/src/yaiba-effects.ts。生成ドット絵・仮絵なし。
@@ -9,7 +10,7 @@ const toHira = (t) => t.replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charC
 for (const d of YAIBA_DEFS) {
   const names = [d.name, ...(d.aliases || [])];
   for (const a of [...names]) names.push(toHira(a));
-  for (const a of names) if (a && !BY_NAME.has(a)) BY_NAME.set(a, d);
+  for (const a of names) if (a && !BY_NAME.has(a) && (a === d.name || !isAmbiguousSummonName(a))) BY_NAME.set(a, d); // nda-collision-guard-v1
 }
 export const YAIBA_RARITY = Object.fromEntries(YAIBA_DEFS.map(d=>[d.species, {LR:"lr",UR:"legend",SSR:"ultra",SR:"sr",R:"rare",N:"normal"}[d.rarity]||"sr"]));
 export function yaibaCard(name) {

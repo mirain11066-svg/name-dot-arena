@@ -4,6 +4,7 @@
 // 対戦・召喚では generate.ts が全作品ファイルを読み込むため、
 // この作品のカードも常に対戦に反映される。
 import { ALIAS_CANONICAL } from "./alias-register";
+import { isAmbiguousSummonName } from "../collisions"; // nda-collision-guard-v1
 
 export var separatorFreeIndex = null;
 export function separatorFreeKey(s) {
@@ -133,6 +134,10 @@ export function canonicalNameFor(rawName) {
       name === "アーデンイズニア" || name === "あーでんいずにあ" ||
       name === "アーデン＝イズニア" || name === "アーデン=イズニア")
     return "アーデン・イズニア";
+  // nda-collision-guard-v1: 同名候補の裸名は別名登録で
+  // 別作品の正規名へ寄せない。候補選択で選んだ名前をそのまま使う。
+  if (isAmbiguousSummonName(name))
+    return name;
   const exact = ALIAS_CANONICAL[name];
   if (exact)
     return exact;

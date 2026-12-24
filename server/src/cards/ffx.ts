@@ -1,3 +1,4 @@
+import { isAmbiguousSummonName } from "../collisions"; // nda-collision-guard-v1
 // @ts-nocheck
 // FFX未公開分C (2026-12-19、指定仕様): ルールー/ワッカ（FFX）/ユウナレスカ3形態/メーガス三姉妹/エボン＝ジュ。
 // ワッカ裸名はキングダムハーツ側と候補選択（collisions.ts）。効果は client/src/ffx-effects.ts + battle.tsx。生成ドット絵・仮絵なし。
@@ -9,7 +10,7 @@ const toHira = (t) => t.replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charC
 for (const d of FFX_DEFS) {
   const names = [d.name, ...(d.aliases || [])];
   for (const a of [...names]) names.push(toHira(a));
-  for (const a of names) if (a && !BY_NAME.has(a)) BY_NAME.set(a, d);
+  for (const a of names) if (a && !BY_NAME.has(a) && (a === d.name || !isAmbiguousSummonName(a))) BY_NAME.set(a, d); // nda-collision-guard-v1
 }
 export const FFX_RARITY = Object.fromEntries(FFX_DEFS.map(d=>[d.species, {LR:"lr",UR:"legend",SSR:"ultra",SR:"sr",R:"rare",N:"normal"}[d.rarity]||"sr"]));
 export function ffxCard(name) {

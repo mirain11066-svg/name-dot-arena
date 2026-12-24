@@ -334,8 +334,8 @@ export const SUMMON_NAME_COLLISIONS: Record<string, { name: string; work: string
   "れいちぇる": [{ name: "レイチェル", work: "シャドウバース" }, { name: "レイチェル・ファントムハイヴ", work: "黒執事" }, { name: "レイチェル・ガードナー", work: "殺戮の天使" }],
   "クローディア": [{ name: "クローディア・ウルフ", work: "サイレントヒル" }, { name: "クローディア・ファントムハイヴ", work: "黒執事" }],
   "くろーでぃあ": [{ name: "クローディア・ウルフ", work: "サイレントヒル" }, { name: "クローディア・ファントムハイヴ", work: "黒執事" }],
-  "ジョーカー": [{ name: "ジョーカー", work: "ペルソナ5" }, { name: "ジョーカー（黒執事）", work: "黒執事" }],
-  "じょーかー": [{ name: "ジョーカー", work: "ペルソナ5" }, { name: "ジョーカー（黒執事）", work: "黒執事" }],
+  "ジョーカー": [{ name: "ジョーカー", work: "ペルソナ5" }, { name: "ジョーカー（アンデッド）", work: "仮面ライダー" }, { name: "ジョーカー（黒執事）", work: "黒執事" }],
+  "じょーかー": [{ name: "ジョーカー", work: "ペルソナ5" }, { name: "ジョーカー（アンデッド）", work: "仮面ライダー" }, { name: "ジョーカー（黒執事）", work: "黒執事" }],
   "ビースト": [{ name: "野獣", work: "美女と野獣" }, { name: "ビースト（黒執事）", work: "黒執事" }],
   "びーすと": [{ name: "野獣", work: "美女と野獣" }, { name: "ビースト（黒執事）", work: "黒執事" }],
   "ピーター": [{ name: "ピーター・ラートリー", work: "約束のネバーランド" }, { name: "ピーター（黒執事）", work: "黒執事" }],
@@ -1467,3 +1467,12 @@ export const SUMMON_NAME_COLLISIONS: Record<string, { name: string; work: string
   "マリオ": [{ name: "マリオ（暗殺教室）", work: "暗殺教室" }, { name: "マリオ", work: "マリオ" }],
   "まりお": [{ name: "マリオ（暗殺教室）", work: "暗殺教室" }, { name: "マリオ", work: "マリオ" }],
 };
+
+// nda-collision-guard-v1 (2026-12-25): 同名上書き防止の共通判定。
+// 裸名が候補台帳にある名前は、別名・短縮名・ひらがな化で
+// 後から登録したカードが奪ってはいけない（ジョーカーが
+// 仮面ライダー側の自動短縮名で上書きされた事故の再発防止）。
+// 正規名そのもの（a === def.name）だけは登録してよい。
+export function isAmbiguousSummonName(name: string): boolean {
+  return Object.prototype.hasOwnProperty.call(SUMMON_NAME_COLLISIONS, name);
+}

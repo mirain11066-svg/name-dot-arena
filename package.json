@@ -20,6 +20,7 @@
   "private": true,
   "scripts": {
     "build:pages": "bun scripts/build-pages.mjs",
+    "check-collisions": "bun scripts/check-collisions.mjs",
     "dev:server": "bun --watch server-standalone/main.ts",
     "start": "bun server-standalone/main.ts",
     "deploy:cloudflare": "bunx wrangler deploy --config cloudflare/wrangler.toml",

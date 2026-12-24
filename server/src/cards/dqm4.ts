@@ -1,3 +1,4 @@
+import { isAmbiguousSummonName } from "../collisions"; // nda-collision-guard-v1
 // @ts-nocheck
 // ドラゴンクエストモンスターズ4 全580件 (2026-12-19, nda-dqm4-580-v1): 図鑑No.1-580。
 // 1匹ずつ攻略サイト画像を参考に生成したドット絵。作品名はドラゴンクエストに統一し、重複する旧ドラゴンクエスト側は削除 (2026-12-20)。
@@ -8,7 +9,7 @@ const toHira = (t) => t.replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charC
 for (const d of DQM4_DEFS) {
   const names = [d.name, ...(d.aliases || [])];
   for (const a of [...names]) names.push(toHira(a));
-  for (const a of names) if (a && !BY_NAME.has(a)) BY_NAME.set(a, d);
+  for (const a of names) if (a && !BY_NAME.has(a) && (a === d.name || !isAmbiguousSummonName(a))) BY_NAME.set(a, d); // nda-collision-guard-v1
 }
 export const DQM4_RARITY = Object.fromEntries(DQM4_DEFS.map(d=>[d.species, {LR:"lr",UR:"legend",SSR:"ultra",SR:"sr",R:"rare",N:"normal"}[d.rarity]||"sr"]));
 export function dqm4Card(name) {

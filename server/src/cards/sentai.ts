@@ -1,3 +1,4 @@
+import { isAmbiguousSummonName } from "../collisions"; // nda-collision-guard-v1
 // @ts-nocheck
 // スーパー戦隊100枚 (2026-12-19): ヒーロー・追加戦士・敵・怪人。
 // ネットで見た目/必殺技を参照し生成ドット絵。効果は
@@ -12,7 +13,7 @@ for (const d of SENTAI_DEFS) {
   const short = d.name.replace(/（.*）$/, "").replace(/^仮面ライダー/, "");
   if (short && short !== d.name) names.push(short);
   for (const a of [...names]) names.push(toHira(a));
-  for (const a of names) if (a && !BY_NAME.has(a)) BY_NAME.set(a, d);
+  for (const a of names) if (a && !BY_NAME.has(a) && (a === d.name || !isAmbiguousSummonName(a))) BY_NAME.set(a, d); // nda-collision-guard-v1
 }
 export const SENTAI_RARITY = Object.fromEntries(SENTAI_DEFS.map(d=>[d.species, {LR:"lr",UR:"legend",SSR:"ultra",SR:"sr",R:"rare",N:"normal"}[d.rarity]||"sr"]));
 export function sentaiCard(name) {

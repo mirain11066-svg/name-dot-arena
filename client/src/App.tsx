@@ -7543,7 +7543,7 @@ export function App() {
       <div aria-hidden="true" className="castle-town-bg nda-home-bg" style={homeAppearance.bg === "none" ? { backgroundImage: "linear-gradient(180deg,#fff6dd,#f3e2b8 55%,#e6cf9a)" } : { backgroundImage: `url(${homeAppearance.bg === "castle" ? castleTownBg : homeCastleTownBrightBg})` }} />
       <RisingDots />
       <SafeAreaTopScrim backgroundColor="var(--bg)" />
-      {!battleActive && ( /* nda-chrome-until-return-v1 バトル終了後も元の画面に戻るまで上部UIなし（ストーリー含む） */
+      {!battleActive && tab !== "story" && ( /* nda-story-no-topbar-v1 ストーリー中はいつもの上部UIなし。戻ると復活 */
       <header
         className="topbar relative z-20 overflow-hidden"
         aria-label={`CP ${profile.data?.coins ?? 0}、カード ${cards.length}枚、ガチャチケット ${profile.data?.summonEnergy ?? 100}枚`}

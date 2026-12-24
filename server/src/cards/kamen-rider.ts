@@ -1,3 +1,4 @@
+import { isAmbiguousSummonName } from "../collisions"; // nda-collision-guard-v1
 // @ts-nocheck
 // 仮面ライダー100枚 (2026-12-19): ライダー・怪人・敵。
 // ネットで見た目/必殺技を参照し生成ドット絵。効果は
@@ -12,7 +13,7 @@ for (const d of KAMEN_RIDER_DEFS) {
   const short = d.name.replace(/（.*）$/, "").replace(/^仮面ライダー/, "");
   if (short && short !== d.name) names.push(short);
   for (const a of [...names]) names.push(toHira(a));
-  for (const a of names) if (a && !BY_NAME.has(a)) BY_NAME.set(a, d);
+  for (const a of names) if (a && !BY_NAME.has(a) && (a === d.name || !isAmbiguousSummonName(a))) BY_NAME.set(a, d); // nda-collision-guard-v1
 }
 export const KAMEN_RIDER_RARITY = Object.fromEntries(KAMEN_RIDER_DEFS.map(d=>[d.species, {LR:"lr",UR:"legend",SSR:"ultra",SR:"sr",R:"rare",N:"normal"}[d.rarity]||"sr"]));
 export function kamenRiderCard(name) {
