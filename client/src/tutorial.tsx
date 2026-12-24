@@ -36,8 +36,8 @@ function pcifyTutorialText(text: string, stepId?: string): string {
     .replaceAll("タップしてね", "クリックしてね")
     .replaceAll("タップで", "クリックで")
     .replaceAll("タップ", "クリック")
-    .replace("チケットをクリックするか、上の段へドラッグしてね。", "チケットをクリックすれば上の段へ入るよ。ドラッグでも入れられるよ。")
-    .replace("チケットをクリックするか、下の段へドラッグしてね。", "チケットをクリックすれば下の段へ入るよ。ドラッグでも入れられるよ。")
+    .replace("書けたらチケットを上の段へ入れて。タップでもドラッグでもいいのよ♡", "チケットをクリックすれば上の段へ入るよ。ドラッグでも入れられるよ。")
+    .replace("今度は下の段へ入れるのよ。間違えても取り出せるから安心して♡", "チケットをクリックすれば下の段へ入るよ。ドラッグでも入れられるよ。")
     .replace("ほしい方を選んで。", "ほしい方をクリックするか、数字キーで選んでね。Escでやめられるよ。");
   if (stepId === "monster-name" || stepId === "item-name")
     out += "キーボードで打って、Enterで決定できるよ。";
@@ -227,7 +227,7 @@ const summonSteps: Step[] = [
     id: "monster-name",
     title: "モンスターの名前を入れよう",
     text: () =>
-      "好きなモンスターの名前を入れてみて。同じ名前は、いつも同じカードになるよ。チケットは毎日ログインで100枚もらえるよ。",
+      "これはネームドガチャよ♡　好きなモンスターの名前を書いてちょうだい。同じ名前なら、いつでも同じ子が出てくるの。チケットは毎日100枚もらえるわ。",
     targets: () => findAll(["#summon-name", ".platinum-ticket-confirm"]),
     manual: "入れた！",
     manualReady: () =>
@@ -237,7 +237,7 @@ const summonSteps: Step[] = [
     id: "monster-ticket",
     title: "上の段へ入れよう",
     text: () =>
-      "チケットをクリックするか、上の段へドラッグしてね。",
+      "書けたらチケットを上の段へ入れて。タップでもドラッグでもいいのよ♡",
     targets: () => findAll(["#platinum-ticket"]),
     gateRead: true,
     extraRing: monsterDropzone,
@@ -251,8 +251,8 @@ const summonSteps: Step[] = [
     title: "回せ！",
     text: () =>
       exists(['button[aria-label$="をガチャする"]'])
-        ? "同じ名前が2つあるね。ほしい方を選んで。"
-        : "ダイヤルを時計回りにぐるっと回して。",
+        ? "あら、同名さんが2人いるわね。会いたい方を選んでちょうだい♡"
+        : "ダイヤルを時計回りにぐるっと回して。気持ちを込めるのよ♡",
     targets: () =>
       findAll([".gacha-dial-big", 'button[aria-label$="をガチャする"]', ".gacha-wait"]),
     gateRead: true,
@@ -264,7 +264,7 @@ const summonSteps: Step[] = [
     id: "monster-wait",
     title: "ガチャ中…",
     text: () =>
-      "生まれてるよ。どんな姿になるかな。",
+      "生まれてるわ……どんな子になるかしら、ドキドキするわね♡",
     targets: () => findAll([".gacha-wait"]),
     doneWhen: () => exists([".summon-reveal"]),
   },
@@ -272,7 +272,7 @@ const summonSteps: Step[] = [
     id: "monster-reveal",
     title: "モンスター入手！",
     text: () =>
-      "はじめてのカードゲットだ！ レアリティはN・R・SR・SSR・UR・LRの6段階。LRはめったに出ないよ。",
+      "まあ、はじめてのカードね♡　レアリティはNからLRまで6段階。LRはめったに会えないレアな子よ。",
     targets: () => findAll([".summon-reveal-cardcol"]),
     manual: "次へ",
   },
@@ -280,7 +280,7 @@ const summonSteps: Step[] = [
     id: "card-detail",
     title: "カードの見方",
     text: () =>
-      "モンスターにはアビリティとわざが2つあるよ！ Aはこうげき、Bはぼうぎょ、Sはすばやさ。黄緑の星がアビリティだよ。",
+      "この子にはアビリティと、わざが2つあるの。Aはこうげき、Bはぼうぎょ、Sはすばやさよ。黄緑の星がアビリティの印ね♡",
     targets: () => findAll([".summon-reveal-cardcol"]),
     manual: "わかった！",
   },
@@ -292,7 +292,7 @@ const summonSteps: Step[] = [
     id: "monster-again",
     title: "次はアイテムを引こう",
     text: () =>
-      "アイテムも名前から生まれるよ。「もう一度ガチャ」を押して。",
+      "次はアイテムよ。アイテムも名前から生まれるの。「もう一度ガチャ」を押してちょうだい♡",
     targets: () => findAll(['button[aria-label="もう一度ガチャする"]']),
     gateRead: true,
     doneWhen: () => exists(["#summon-name"]),
@@ -301,7 +301,7 @@ const summonSteps: Step[] = [
     id: "item-name",
     title: "アイテムの名前を入れよう",
     text: () =>
-      "アイテムの効果は名前通り。「回復ポーション」は回復、「毒薬」は毒。好きな名前を入れて。",
+      "アイテムの効果は名前の通りよ。「回復ポーション」は回復、「毒薬」は毒。好きな名前を書いてみて♡",
     // nda-surume-deep-v1: アイテム名段だけ決定ボタンが対象外で
     // 押せず詰まっていた。モンスター名段と同じく対象に入れる。
     targets: () => findAll(["#summon-name", ".platinum-ticket-confirm"]),
@@ -315,7 +315,7 @@ const summonSteps: Step[] = [
     id: "item-ticket",
     title: "下の段へ入れよう",
     text: () =>
-      "チケットをクリックするか、下の段へドラッグしてね。",
+      "今度は下の段へ入れるのよ。間違えても取り出せるから安心して♡",
     targets: () => findAll(["#platinum-ticket"]),
     gateRead: true,
     extraRing: itemDropzone,
@@ -329,10 +329,10 @@ const summonSteps: Step[] = [
     title: "回せ！",
     text: () =>
       insertedMonster()
-        ? "上の段に入っちゃった。「取り出す」を押して。"
+        ? "あら、上の段に入っちゃったわね。「取り出す」を押してちょうだい。"
         : exists(['button[aria-label$="をガチャする"]'])
-          ? "同じ名前が2つあるね。ほしい方を選んで。"
-          : "ダイヤルを時計回りにぐるっと回して。",
+          ? "あら、同名さんが2人いるわね。会いたい方を選んでちょうだい♡"
+          : "ダイヤルを時計回りにぐるっと回して。気持ちを込めるのよ♡",
     targets: () =>
       insertedMonster()
         ? findAll([".gacha-dial-closeup-back"])
@@ -348,7 +348,7 @@ const summonSteps: Step[] = [
     id: "item-wait",
     title: "ガチャ中…",
     text: () =>
-      "生まれてるよ。名前通りの効果になるかな。",
+      "生まれてるわ……名前通りの効果になるかしら♡",
     targets: () => findAll([".gacha-wait"]),
     doneWhen: () => exists([".summon-reveal"]),
   },
@@ -356,7 +356,7 @@ const summonSteps: Step[] = [
     id: "item-reveal",
     title: "アイテム入手！",
     text: () =>
-      "アイテムもゲットだ！ 効果は名前通りになってるかな。",
+      "アイテムもゲットね♡　効果は名前通りになってるかしら。",
     targets: () => findAll([".summon-reveal-cardcol"]),
     manual: "次へ",
   },
@@ -365,7 +365,7 @@ const summonSteps: Step[] = [
     id: "item-transform",
     title: "変身するアイテムもあるよ",
     text: () =>
-      "メガストーンみたいな変身アイテムもあるよ。アイテムは3枚まで持ち込めて、1試合に最大3枚まで使えるよ。",
+      "変身するアイテムもあるのよ。アイテムは3枚まで持ち込めて、1試合に最大3枚まで使えるわ♡",
     targets: () => findAll([".summon-reveal-cardcol"]),
     manual: "バトルへ行こう",
   },
@@ -378,7 +378,7 @@ const battleSteps: Step[] = [
     id: "nav-battle",
     title: "下の「バトル」を押そう",
     text: () =>
-      "引いたカードで戦おう。下の「バトル」を押してね。",
+      "さあ、引いた子たちで戦うわよ。下の「バトル」を押してちょうだい♡",
     targets: () =>
       findAll(['nav[aria-label="画面切り替え"] button[aria-label="バトル"]']),
     gateRead: true,
@@ -389,7 +389,7 @@ const battleSteps: Step[] = [
     id: "cpu",
     title: "CPU対戦を選ぼう",
     text: () =>
-      "まずはCPU対戦だよ。",
+      "まずはCPU対戦からね。無理は禁物よ♡",
     targets: () => findAll(['button[aria-label="CPU対戦を選ぶ"]']),
     gateRead: true,
     doneWhen: () =>
@@ -399,7 +399,7 @@ const battleSteps: Step[] = [
     id: "difficulty",
     title: "難易度を選ぼう",
     text: () =>
-      "最初は「よわい」がおすすめ。慣れたら鬼つよにも挑戦してね。",
+      "最初は「よわい」がおすすめ。慣れたら鬼つよにも挑んでみてね♡",
     targets: () => findAll([".nda-cpu-diff-btn"]),
     gateRead: true,
     doneWhen: () => exists([".deck-select-screen", ".foe-row"]),
@@ -408,7 +408,7 @@ const battleSteps: Step[] = [
     id: "party",
     title: "出撃チーム",
     text: () =>
-      "3対3だよ。モンスター3枚、アイテム3枚まで持ち込めるよ。",
+      "デッキ編成よ。モンスター3枚、アイテム3枚まで持ち込めるの。誰を連れて行くかはマスター次第ね♡",
     // nda-surume-deep-v1: デッキが空だと開始できず、読むだけの
     // 段ではおまかせ編成も押せなくて詰まっていた。おまかせを
     // 対象に入れ、空の間はそこを光らせる。
@@ -432,7 +432,7 @@ const battleSteps: Step[] = [
     id: "start",
     title: "バトル開始！",
     text: () =>
-      "よし、さっそくバトルしてみよう！",
+      "さあマスター、バトル開始よ♡　アタシが見守ってるからね。",
     targets: () => findAll([".deck-start-btn:not(:disabled)"]),
     gateRead: true,
     // nda-surume-deep-v1: 開始ボタンが押せない状態なら前の段へ
@@ -451,7 +451,7 @@ const battleSteps: Step[] = [
     section: "ロックオン",
     title: "ロックオンしよう",
     text: () =>
-      "赤い照準が狙いだよ。倒したい相手をタップしてね。",
+      "赤い照準が狙いの印よ。倒したい相手をタップしてちょうだい。",
     targets: () =>
       findAll([
         'button[aria-label*="にロックオンする"]:not(:disabled)',
@@ -473,7 +473,7 @@ const battleSteps: Step[] = [
     section: "勝利条件",
     title: "バトル画面の見方",
     text: () =>
-      "相手全員を倒せば勝ちだよ。",
+      "相手全員を倒せば勝ちよ。シンプルでしょ♡",
     targets: () => findAll([".foe-row", ".ally-row"]),
     manual: "わかった！",
   },
@@ -484,7 +484,7 @@ const battleSteps: Step[] = [
     section: "HPバー",
     title: "HPバーの見方",
     text: () =>
-      "カードの下の緑がHPだよ。0になると倒れるよ。",
+      "カードの下の緑がHPよ。0になると倒れちゃうから気をつけて。",
     targets: () => findAll([".foe-row", ".ally-row"]),
     manual: "わかった！",
   },
@@ -493,7 +493,7 @@ const battleSteps: Step[] = [
     section: "ステータス",
     title: "ステータスの見方",
     text: () =>
-      "Aこうげき、Bぼうぎょ、Sすばやさ。速い順に動くよ。赤い三角はアップ、青い三角はダウンだよ。",
+      "Aこうげき、Bぼうぎょ、Sすばやさ。速い子から動くの。赤い三角はアップ、青い三角はダウンよ。",
     targets: () => findAll([".ally-row", ".foe-row"]),
     manual: "わかった！",
   },
@@ -502,7 +502,7 @@ const battleSteps: Step[] = [
     section: "アビリティ・属性",
     title: "アビリティと属性",
     text: () =>
-      "黄緑の星がアビリティだよ。わざの印は効き具合、◎ほど大ダメージだよ。",
+      "黄緑の星がアビリティよ。わざの印は効き具合で、◎ほど大ダメージなの♡",
     targets: () => findAll([".ally-row", ".foe-row"]),
     manual: "わかった！",
   },
@@ -511,7 +511,7 @@ const battleSteps: Step[] = [
     section: "わざ・威力・CT",
     title: "わざを選ぼう",
     text: () =>
-      "オレンジ数字が威力だよ。CTが付いたわざは、次に使えるまで待つよ。さあ、実際に攻撃してみよう！",
+      "オレンジ数字が威力よ。CTが付いたわざは、次に使えるまで待つの。さあ、攻撃してみてちょうだい♡",
     targets: () => {
       const grid = findAll([".skill-grid"]);
       // nda-tutorial-lockon-v1: わざ選びの途中でも、相手を
@@ -571,7 +571,7 @@ const battleSteps: Step[] = [
     id: "finish",
     title: "自由に戦ってみよう！",
     text: () =>
-      "ここからは自由だよ。ランクマッチや降臨にも挑戦してみてね。",
+      "ここからは自由よ、マスター♡　ランクマッチや降臨にも挑んでみてね。……アタシはいつも見てるわ。",
     targets: () => findAll([".skill-grid"]),
     manual: "終わる",
   },
@@ -732,9 +732,10 @@ function GuideBubble({
       aria-label={sentence}
       style={{ width: "100%", textAlign: "left" }}
     >
+      <span className="nda-guide-speaker font-dot">チュリア</span>
       <img src={guideSprite} alt="" aria-hidden="true" draggable={false} className="nda-guide-char" />
       <span className="font-dot nda-guide-text">
-        {sentence.slice(0, shown)}
+        {(() => { const t = sentence.slice(0, shown); const i = t.indexOf("ネームドガチャ"); return i < 0 ? t : <>{t.slice(0, i)}<span style={{ color: "#e11d48" }}>ネームドガチャ</span>{t.slice(i + 7)}</>; })()}
         {typing && <span aria-hidden="true" className="nda-guide-caret">▌</span>}
       </span>
       <span className="font-dot nda-guide-tap-next">{isDesktopTutorial() ? "クリックで次へ" : "タップで次へ"}</span>
@@ -763,7 +764,7 @@ export function TutorialWelcome({
     >
       <div className="nda-guide-welcome-card">
         <GuideBubble
-          text={isDesktopTutorial() ? "ぼくはチュリア！名前を入れてカードを作って、そのカードで戦うゲームだよ。上の段はモンスター、下の段はアイテムだよ。パソコンではクリックで進めて、名前はEnterで決定、Escで戻れるよ。" : "ぼくはチュリア！名前を入れてカードを作って、そのカードで戦うゲームだよ。上の段はモンスター、下の段はアイテムだよ。"}
+          text={isDesktopTutorial() ? "アタシはチュリア、カードの妖精よ♡　名前を入れてカードを作って、その子たちと戦うの。上の段はモンスター、下の段はアイテムよ。パソコンではクリックで進めて、名前はEnterで決定、Escで戻れるよ。" : "アタシはチュリア、カードの妖精よ♡　名前を入れてカードを作って、その子たちと戦うの。上の段はモンスター、下の段はアイテムよ。"}
           tapSignal={tapSignal}
           onAllShown={setReadDone}
         />
@@ -1165,7 +1166,7 @@ function TutorialOverlayInner({
       </button>
       <div
         ref={guideRef}
-        className="nda-guide-panel nda-guide-panel--fixed"
+        className={`nda-guide-panel nda-guide-panel--fixed${panelAtTop ? " nda-guide-panel--top" : ""}`}
         style={hideBubble ? { visibility: "hidden" } : undefined}
       >
         <div className="nda-guide-head">

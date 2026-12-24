@@ -15623,3 +15623,29 @@ button[aria-label="戻る"]{position:relative;z-index:50}
   .rivals-home-grid { column-gap: 22px !important; }
   .rivals-arch { margin-left: 6px !important; margin-right: 6px !important; }
 }
+
+/* nda-opening2-v1: チュリアのテキストウィンドウをストーリーモードの
+   羊皮紙ウィンドウに一新。名前札+本文+タップで次へ。 */
+.nda-guide-panel--fixed{
+  width:min(560px,calc(100vw - 16px)) !important;
+  background:linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8) !important;
+  border:none !important;border-top:3px solid #a87b14 !important;border-radius:14px 14px 0 0 !important;
+  box-shadow:0 -6px 24px rgba(40,24,2,.45) !important;
+  padding:8px 14px 10px !important;
+}
+.nda-guide-panel--fixed.nda-guide-panel--top{
+  bottom:auto !important;top:calc(env(safe-area-inset-top,0px) + 56px) !important;
+  border-top:none !important;border-bottom:3px solid #a87b14 !important;border-radius:0 0 14px 14px !important;
+  box-shadow:0 6px 24px rgba(40,24,2,.45) !important;
+}
+.nda-guide-bubble{position:relative;background:transparent !important;border:none !important;box-shadow:none !important;padding:2px 0 0 !important;margin-top:2px !important}
+.nda-guide-speaker{position:absolute;left:0;top:-4px;font-size:15px;font-weight:900;color:#8a5a00;letter-spacing:.04em}
+.nda-guide-char{width:52px !important;height:64px !important;margin-top:14px}
+.nda-guide-bubble .nda-guide-text{color:#4a3200 !important;font-size:17px !important;line-height:1.55 !important;min-height:3.1em;margin-top:14px}
+.nda-guide-head .nda-guide-title{font-size:15px !important;color:#8a6a24 !important}
+/* nda-opening2-v1: チュートリアル中はガチャを一画面に収め、
+   チケットとチュリアのウィンドウが被らない配置に。 */
+body:has(.nda-guide-root) .summon-screen .summon-stage-box{height:clamp(84px,calc(var(--app-h,100dvh)*0.15),140px) !important}
+body:has(.nda-guide-root) .summon-screen .summon-circle-scale{scale:.9}
+body:has(.nda-guide-root) .gacha-2tier{max-height:calc(var(--app-h,100dvh)*0.34) !important}
+body:has(.nda-guide-root) .platinum-ticket{position:relative !important;z-index:5;margin-top:6px !important}

@@ -7350,7 +7350,7 @@ export function App() {
     return () => window.clearInterval(t);
   }, [homeAppearance.bgm]);
   useEffect(() => {
-    const inBattle = battleActive || (tab === "battle" && rankBgmActive); // nda-story-v8 ストーリー含めバトル中はホームBGM停止
+    const inBattle = battleActive || (tab === "battle" && rankBgmActive) || openingEligible; // nda-opening2-v1 アリーナ王国に着くまでBGM無音
     if (!menuBgmRef.current || menuBgmUrlRef.current !== homeBgmUrl) {
       if (menuBgmRef.current) {
         // nda-home-bgm-crossfade-v1: 旧曲は長めにフェードアウト、
@@ -7409,7 +7409,7 @@ export function App() {
       window.removeEventListener("pageshow", start);
       document.removeEventListener("visibilitychange", start);
     };
-  }, [tab, battleActive, rankBgmActive, homeBgmUrl]);
+  }, [tab, battleActive, rankBgmActive, homeBgmUrl, openingEligible]);
 
   return (
     <div
