@@ -6986,7 +6986,11 @@ export function App() {
   const startTutorial = async (kind: TutorialKind) => {
     if (kind === "summon") {
       setTutorialRentals([]);
-      setTab("summon");
+      setTab("summon"); // ホーム画面（ガチャ）
+    } else if (kind === "deck") {
+      // nda-tutorial-conv2-v1: ガチャ会話の次はデッキ編成画面で会話。
+      setTutorialRentals([]);
+      setTab("deck");
     } else {
       // nda-tutorial-v3: 最初に手に入れたモンスター1枚・
       // アイテム1枚が確定枠、残りはレンタルで出撃する。

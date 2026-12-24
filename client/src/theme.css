@@ -15442,3 +15442,17 @@ body.nda-conv-tutorial .deck-select-screen{padding-bottom:calc(96px + var(--shel
     scrollbar-gutter: stable;
   }
 }
+
+/* nda-tutorial-conv2-v1 (2026-12-25): ガチャ／デッキ編成チュートリアル新規。
+   会話窓以外は全面ロック（下部ナビ・上部UI・ガチャ本体・チケット・
+   デッキ一覧は触っても反応しない）。窓は下部ナビの上に固定し、
+   表示中は各画面の下部余白を広げて窓と被らずスマホ一画面に収める。 */
+.nda-conv-root{position:fixed;inset:0;bottom:0;z-index:120;display:flex;align-items:flex-end;justify-content:center;pointer-events:auto;touch-action:none;overscroll-behavior:none;background:rgba(20,12,2,.14)}
+.nda-conv-window{margin-bottom:calc(84px + var(--shell-bottom,0px) + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 84px - var(--shell-bottom,0px) - env(safe-area-inset-bottom,0px) - 12px);overflow:hidden}
+body.nda-conv-tutorial .deck-edit-screen,body.nda-conv-tutorial .deck-editing-screen{padding-bottom:calc(84px + var(--shell-bottom,0px) + 166px)}
+body.nda-conv-tutorial .summon-screen{padding-bottom:calc(84px + var(--shell-bottom,0px) + 158px)}
+@media (max-width:767px){
+  .nda-conv-window{min-height:142px;padding:8px 12px 10px;gap:8px}
+  .nda-conv-char{width:min(22vw,88px);max-height:124px}
+  .nda-conv-text{font-size:16px;min-height:3em}
+}

@@ -1,19 +1,21 @@
-// nda-tutorial-conv-v1 (2026-12-25): ガチャ／デッキ編成チュートリアルは
-// 完全会話方式。ストーリーと同じテキストウィンドウで、1文字ずつ＋
-// ピコピコ音、タップで進む会話だけで進む。旧チュートリアルUI
-// （黒い覆い・黄色枠・吹き出しパネル・ステップ表示）は残さない。
-// 窓は下部ナビの上に置き、表示中はガチャ画面の下部余白を広げて
-// ガチャ本体・チケットと被らないようにする（theme.css参照）。
+// nda-tutorial-conv2-v1 (2026-12-25): ガチャチュートリアルと
+// デッキ編成チュートリアルを新規で分離。完全会話方式で、
+// ストーリーと同じ羊皮紙テキストウィンドウ＋チュリア画像、
+// 1文字ずつ＋ピコピコ音、タップで進む。表示中は全面ロックで、
+// 下部ナビ・上部UI・ガチャ本体などチュートリアル以外のUIは
+// 触っても反応しない（会話窓だけ反応する）。窓は下部ナビの上に
+// 置き、表示中は画面下部余白を広げてガチャ本体・チケット・
+// デッキ一覧と被らずスマホ一画面に収める（theme.css参照）。
 
 import { useEffect, useRef, useState } from "react";
 import guideSprite from "./assets/churia-guide-v3.webp"; // 案内役チュリア（カードの妖精）
 import { playTypeBlip } from "./audio";
 import type { Card } from "./game";
 
-export type TutorialKind = "summon" | "battle";
+export type TutorialKind = "summon" | "deck" | "battle";
 type TutorialMark = "done" | "skipped";
-type TutorialState = { welcomed?: boolean; summon?: TutorialMark; battle?: TutorialMark };
-const STORAGE_KEY = "nda-tutorial-v5";
+type TutorialState = { welcomed?: boolean; summon?: TutorialMark; deck?: TutorialMark; battle?: TutorialMark };
+const STORAGE_KEY = "nda-tutorial-v6"; // nda-tutorial-conv2-v1: 新規チュートリアルを全員に1回出す
 
 export function isDesktopTutorial(): boolean {
   try { return window.matchMedia("(min-width: 768px) and (hover: hover) and (pointer: fine)").matches; }
@@ -33,7 +35,7 @@ function saveTutorialState(patch: Partial<TutorialState>): TutorialState {
   return next;
 }
 export function markTutorialWelcomed() { saveTutorialState({ welcomed: true }); }
-export function skipTutorial() { saveTutorialState({ welcomed: true, summon: "skipped", battle: "skipped" }); }
+export function skipTutorial() { saveTutorialState({ welcomed: true, summon: "skipped", deck: "skipped", battle: "skipped" }); }
 function markTutorial(kind: TutorialKind, mark: TutorialMark) {
   const current = loadTutorialState();
   if (current[kind] === "done" && mark === "skipped") return;
@@ -103,10 +105,19 @@ const SUMMON_LINES = [
   "アイテムは下の段よ。効果は名前の通り。「回復ポーション」は回復、「毒薬」は毒ね",
   "引いたカードにはアビリティと、わざが2つあるの。Aはこうげき、Bはぼうぎょ、Sはすばやさよ",
   "レアリティはNからLRまで6段階。LRはめったに会えないレアな子よ♡",
-  "デッキ編成はモンスター3枚まで、アイテムも3枚まで持ち込めるの。LRは1枚までよ",
-  "編成が決まったらバトルへ。相手全員を倒せば勝ち、シンプルでしょ♡",
   "わざのオレンジ数字が威力よ。CTが付いたわざは、次に使えるまで待つの",
-  "さあ、好きな名前を書いて回してみてちょうだい♡　アタシが見守ってるからね",
+  "ガチャはこれでおしまい。次はデッキ編成を教えてあげるわ♡",
+];
+const DECK_LINES = [
+  "ここがデッキ編成よ、マスター♡　引いた子たちを戦うチームに組む場所ね",
+  "「新規作成」を押すと新しいデッキが作れるの。名前も好きに付けられるわ",
+  "モンスターは3枚まで入れてちょうだい。LRは強すぎるから1枚までよ",
+  "カードの右上の＋を押すとデッキに入るの。もう一度押すと外れるわ",
+  "アイテムはタブを切り替えて、3枚まで持ち込めるのよ♡",
+  "迷ったら「おまかせ編成」。アタシがいい感じに組んであげるわ",
+  "組めたら「デッキを保存」を押してね。保存したデッキはバトルでそのまま使えるの",
+  "編成が決まったらバトルへ。相手全員を倒せば勝ち、シンプルでしょ♡",
+  "さあマスター、まずはガチャを回して、好きな子を集めてちょうだい♡",
 ];
 const BATTLE_LINES = [
   "バトルのおさらいよ、マスター♡　相手全員を倒せば勝ちよ",
@@ -149,15 +160,31 @@ function ConversationWindow({ lines, onFinish, finishLabel }: {
     }, 28);
     return () => window.clearInterval(id);
   }, [text]);
+  const advanceRef = useRef<() => void>(() => {});
+  // nda-tutorial-conv2-v1: チュートリアル以外のUIはキーでも反応させない。
+  // Enter/Spaceだけ会話を進め、それ以外のキーは全面で止める。
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.key === "Enter" || e.key === " ") advanceRef.current();
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, []);
   const advance = () => {
     if (typing) { fullRef.current = true; setShown(text.length); return; }
     if (idx + 1 < lines.length) setIdx(idx + 1);
     else onFinish();
   };
+  advanceRef.current = advance;
   const shownText = text.slice(0, shown);
   const hi = shownText.indexOf("ネームドガチャ");
   return (
-    <div className="nda-conv-root" role="dialog" aria-modal="true" aria-label="チュリアの案内">
+    <div className="nda-conv-root" role="dialog" aria-modal="true" aria-label="チュリアの案内"
+      onPointerDown={(e) => { if (e.target === e.currentTarget) { e.preventDefault(); e.stopPropagation(); } }}
+      onWheel={(e) => { e.preventDefault(); e.stopPropagation(); }}
+      onTouchMove={(e) => { e.preventDefault(); e.stopPropagation(); }}>
       <button type="button" className="nda-conv-window" onClick={advance}
         aria-label={typing ? "全文を表示する" : idx + 1 < lines.length ? "次の会話へ" : (finishLabel ?? "会話を終える")}>
         <img src={guideSprite} alt="" aria-hidden="true" draggable={false} className="nda-conv-char" />
@@ -191,7 +218,7 @@ export function TutorialWelcome({ onStart, onSkip }: {
   );
 }
 
-export function TutorialOverlay({ kind, onClose }: {
+export function TutorialOverlay({ kind, onClose, onStart, onGoSummon }: {
   kind: TutorialKind;
   cards?: unknown; playerName?: string | null; summonEnergy?: number;
   onClose: () => void;
@@ -200,17 +227,25 @@ export function TutorialOverlay({ kind, onClose }: {
 }) {
   useConvReserve();
   const finish = () => {
-    // 会話だけで完結。ガチャ・デッキ編成・バトルの基本まで話したら完了扱い。
+    // nda-tutorial-conv2-v1: ガチャ会話の次はデッキ編成会話へ。
+    // デッキ編成まで終わったら完了扱いでホーム画面（ガチャ）へ戻る。
+    if (kind === "summon") {
+      markTutorial("summon", "done");
+      onStart("deck");
+      return;
+    }
     markTutorial("summon", "done");
+    markTutorial("deck", "done");
     markTutorial("battle", "done");
     markTutorialWelcomed();
-    onClose();
+    if (kind === "deck") onGoSummon();
+    else onClose();
   };
   return (
     <ConversationWindow
       key={kind}
-      lines={kind === "summon" ? SUMMON_LINES : BATTLE_LINES}
-      finishLabel={kind === "summon" ? "ガチャを回してみる ▼" : "わかった ▼"}
+      lines={kind === "summon" ? SUMMON_LINES : kind === "deck" ? DECK_LINES : BATTLE_LINES}
+      finishLabel={kind === "summon" ? "デッキ編成へ ▼" : kind === "deck" ? "ホーム画面へ ▼" : "わかった ▼"}
       onFinish={finish}
     />
   );

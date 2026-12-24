@@ -1701,16 +1701,6 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     { speaker: playerName ?? "あなた", text: `そうだ、自分は${playerName ?? ""}だ。けど、名前以外のことを何も思い出せない` },
     { speaker: playerName ?? "あなた", text: "とにかくこの辺りを探索してみよう" },
   ];
-  // nda-opening2-v1: ガチャ／編成チュートリアルのセリフ一新(オカマ口調・伏線は薄く)
-  const gachaLines = (): OpLine[] => [
-    { speaker: "チュリア", text: "さあマスター、ここが本番よ♡　これはネームドガチャ", red: "ネームドガチャ" },
-    { speaker: "チュリア", text: "名前を書いたチケットを入れれば、その名前にぴったりのカードが飛び出してくるの" },
-    { speaker: "チュリア", text: "同じ名前なら、いつでも同じ子。アタシみたいに一途なのよねぇ♡" },
-    { speaker: "チュリア", text: "引いたカードは3枚までデッキに入れて、アイテムも3枚までよ" },
-    { speaker: "チュリア", text: "編成が決まったら、あとはマスターの命令次第。腕の見せどころね" },
-    { speaker: "チュリア", text: "……このガチャが大人しくしてる理由？　ふふ、今はまだ内緒♡" },
-    { speaker: "チュリア", text: "さあ、好きな名前を書いて回してみてちょうだい♡" },
-  ];
   const movieLines = (): OpLine[] => [
     { speaker: "", text: "カードから飛び出したモンスターが、こちらへ襲いかかってきた！" },
     { speaker: "???", text: "危ない、下がってろ！", img: KYLE_ART },
@@ -1719,10 +1709,9 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     { speaker: "チュリア", text: "あら、カイルにメリアじゃない。……久しぶりねぇ♡" },
     { speaker: "カイル", text: "チュリア……？　お前、また何か企んで……いや、今はいい。王国まで案内する、ついて来い。", img: KYLE_ART },
     { speaker: "", text: "カイルに案内され、アリーナ王国へたどり着いた。" },
-    { speaker: "チュリア", text: "王国に着いたわね。まずはガチャとデッキ編成を教えてあげる♡" },
-    ...gachaLines(),
-    { speaker: "", text: "その時、アリーナ王国にモンスターが多数襲来した！" },
-    { speaker: "チュリア", text: "大変！　引いたカードで戦うのよ、マスター！" },
+    // nda-tutorial-conv2-v1: 「アリーナ王国よ、」のくだりでホーム画面へ。
+    // ガチャ／デッキ編成の説明はホーム画面の会話チュートリアルで行う。
+    { speaker: "チュリア", text: "アリーナ王国よ、ここがホーム画面よ♡　まずはガチャとデッキ編成を教えてあげる" },
   ];
   const statueLines = (): OpLine[] => [
     { speaker: playerName ?? "あなた", text: "よくできた石像だ、誰をかたどったものだろう" },
