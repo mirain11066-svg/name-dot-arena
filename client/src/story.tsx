@@ -38,6 +38,7 @@ import { avatarById } from "./avatars"; // nda-story-v8 プレイヤーアバタ
 import { api } from "./api";
 import type { Card } from "./game";
 import { getCardLevel, scaledStats } from "./card-level"; // nda-story-party-hp-v1
+import { pickStoryEnemyKind, preloadStorySheets, storySheetUrl } from "./story-enemies"; // nda-story-enemies-v1 208種
 import { audioCtx, seBus, unlockAudio } from "./audio";
 
 const BattleView = lazy(() => import("./battle").then((m) => ({ default: m.BattleView }))); // nda-story-v3 既存バトル
@@ -150,7 +151,7 @@ const AREA_PARTICLE: Record<string, { color: string; label: string }> = {
   rugaria: { color: "#ffe9a8", label: "街のきらめき" },
 };
 
-type EnemyDef = { id: string; x: number; y: number; sprite: number; name: string; hp: number; atk: number };
+type EnemyDef = { id: string; x: number; y: number; sprite: number; name: string; hp: number; atk: number; kindId?: string; sheet?: number; hue?: number };
 type AreaDef = {
   id: string; name: string; rows: string[];
   entry: [number, number]; exitTile: [number, number]; next: string | null;
@@ -1171,11 +1172,24 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
     return { cards: chosen, cardIds: chosen.map((c) => c.id), itemIds };
   }, [cards, decksQuery.data]);
 
+  // nda-story-enemies-v1: 訪問ごとに出現プール16種から抽選（208種）
+  const [visitSeed] = useState(() => Math.floor(Math.random() * 100000));
+  const [, setSheetTick] = useState(0);
+  useEffect(() => {
+    const onSheet = () => setSheetTick((t) => t + 1);
+    window.addEventListener("nda-story-sheet", onSheet);
+    const idle = window.setTimeout(() => preloadStorySheets(), 600);
+    return () => { window.removeEventListener("nda-story-sheet", onSheet); window.clearTimeout(idle); };
+  }, []);
   // nda-story-respawn-v1: 同じマップ滞在中だけ消え、遷移して戻ると復活
   const enemiesHere = useMemo(
     () => area.enemies.filter((e) => !(save.visitArea === areaId && (save.visitDefeated ?? []).includes(e.id)))
-      .map((e) => enemyPos[e.id] ? { ...e, x: enemyPos[e.id][0], y: enemyPos[e.id][1] } : e),
-    [area, areaId, save.visitArea, save.visitDefeated, enemyPos],
+      .map((e, i) => {
+        const kind = pickStoryEnemyKind(areaId, visitSeed + i * 131 + areaId.length * 17);
+        const base = enemyPos[e.id] ? { ...e, x: enemyPos[e.id][0], y: enemyPos[e.id][1] } : e;
+        return { ...base, name: kind.name, hp: Math.round(e.hp * kind.hp), atk: Math.round(e.atk * kind.atk), sprite: kind.idx, kindId: kind.id, sheet: kind.sheet, hue: kind.hue };
+      }),
+    [area, areaId, save.visitArea, save.visitDefeated, enemyPos, visitSeed],
   );
   const enemiesRef = useRef(enemiesHere); enemiesRef.current = enemiesHere;
   // nda-story-v8: 敵は近づくと追いかけてくる。感知5マス、主人公より遅い。
@@ -1758,7 +1772,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
                   willChange: "left, top",
                 }}>
                 <span className="absolute inset-[6%]"
-                  style={{ ...sheetStyle(storySprites, 4, 2, foe.sprite), animation: "nda-bob 1.1s ease-in-out infinite", filter: "drop-shadow(0 3px 3px rgba(40,0,60,0.55))" }} />
+                  style={{ ...sheetStyle((foe.sheet ? storySheetUrl(foe.sheet) : null) ?? storySprites, 4, 2, foe.sheet && !storySheetUrl(foe.sheet) ? 4 : foe.sprite), animation: "nda-bob 1.1s ease-in-out infinite", filter: `hue-rotate(${foe.hue ?? 0}deg) drop-shadow(0 3px 3px rgba(40,0,60,0.55))` }} />
               </span>
             ))}
             {tapMark && (
@@ -1980,7 +1994,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
             <div aria-hidden="true" className="absolute left-1/2 top-[42%] h-[130vmin] w-[130vmin] -translate-x-1/2 -translate-y-1/2 rounded-full"
               style={{ background: "repeating-conic-gradient(from 0deg, rgba(190,90,255,0.5) 0 14deg, transparent 14deg 30deg)", animation: "nda-enc-spin 1.5s ease-in both" }} />
             <span className="relative block h-44 w-44"
-              style={{ ...sheetStyle(storySprites, 4, 2, encounter.sprite), animation: "nda-enc-zoom 1.1s cubic-bezier(.2,1.6,.4,1) both", filter: "drop-shadow(0 0 22px rgba(220,120,255,0.95))" }} />
+              style={{ ...sheetStyle((encounter.sheet ? storySheetUrl(encounter.sheet) : null) ?? storySprites, 4, 2, encounter.sheet && !storySheetUrl(encounter.sheet) ? 4 : encounter.sprite), animation: "nda-enc-zoom 1.1s cubic-bezier(.2,1.6,.4,1) both", filter: `hue-rotate(${encounter.hue ?? 0}deg) drop-shadow(0 0 22px rgba(220,120,255,0.95))` }} />
             <p className="font-dot relative mt-3 px-4 text-center text-[26px] font-black leading-tight text-white"
               style={{ textShadow: "0 3px 0 #3a005c, 0 0 22px rgba(220,120,255,0.95)", animation: "nda-enc-text .8s ease-out .35s both" }}>
               モンスターがあらわれた！
@@ -2007,6 +2021,8 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
                 nonce: storyBattleEnemy.nonce,
                 enemyName: storyBattleEnemy.enemy.name,
                 enemySprite: storyBattleEnemy.enemy.sprite,
+                enemyKindId: storyBattleEnemy.enemy.kindId,
+                minionKindIds: [pickStoryEnemyKind(areaId, visitSeed + 901).id, pickStoryEnemyKind(areaId, visitSeed + 1777).id],
                 enemyHp: storyBattleEnemy.enemy.hp,
                 enemyAtk: storyBattleEnemy.enemy.atk,
                 enemyLv: 1 + Math.max(0, PLAY_ORDER.indexOf(areaId)) * 7, // nda-card-level-v1 エリア基準Lv
