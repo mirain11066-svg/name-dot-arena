@@ -10040,41 +10040,6 @@ h1, h2, h3 {
    光る対象以外は全面ブロックして反応させない。 */
 .gacha-generating-blocker{position:fixed;inset:0;z-index:40;background:transparent;touch-action:none}
 .gacha-wait{position:relative;z-index:50}
-.nda-guide-root{position:fixed;inset:0;z-index:95;pointer-events:none}
-.nda-guide-block{position:fixed;z-index:95;background:rgba(20,12,2,.52);pointer-events:auto;touch-action:none}
-.nda-guide-ring{position:fixed;z-index:96;border:4px solid #ffd76a;border-radius:18px;box-shadow:0 0 0 3px rgba(122,82,0,.85),0 0 26px rgba(255,215,106,.95),inset 0 0 18px rgba(255,215,106,.35);pointer-events:none;animation:nda-guide-ring-pulse 1.1s ease-in-out infinite}
-@keyframes nda-guide-ring-pulse{0%,100%{box-shadow:0 0 0 3px rgba(122,82,0,.85),0 0 14px rgba(255,215,106,.65),inset 0 0 10px rgba(255,215,106,.25)}50%{box-shadow:0 0 0 5px rgba(122,82,0,.9),0 0 34px rgba(255,215,106,1),inset 0 0 22px rgba(255,215,106,.45)}}
-/* nda-tutorial-item-guide-v1: 目的地（下の段）を示す緑枠＋ラベル */
-.nda-guide-ring--dest{border-color:#5ee08a;box-shadow:0 0 0 3px rgba(10,80,35,.85),0 0 26px rgba(94,224,138,.95),inset 0 0 18px rgba(94,224,138,.30)}
-.nda-guide-dest-label{position:absolute;left:50%;transform:translateX(-50%);top:-16px;white-space:nowrap;font-size:15px;font-weight:700;color:#063d1a;background:linear-gradient(180deg,#c9ffd9,#5ee08a);border:2.5px solid #0a5023;border-radius:999px;padding:3px 12px;box-shadow:0 3px 0 rgba(10,80,35,.8)}
-.nda-guide-arrow{position:absolute;left:50%;transform:translateX(-50%);top:-34px;font-size:26px;line-height:1;color:#ffd76a;text-shadow:0 2px 0 #6e4f08,0 0 12px rgba(255,215,106,.9);animation:nda-guide-arrow-bob .7s ease-in-out infinite}
-@keyframes nda-guide-arrow-bob{0%,100%{margin-top:0}50%{margin-top:6px}}
-.nda-guide-panel{position:fixed;z-index:97;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 76px);width:min(560px,calc(100vw - 20px));pointer-events:auto;background:radial-gradient(rgba(138,106,36,.10) 1px,transparent 1.4px) 0 0/11px 11px,linear-gradient(180deg,#fffdf2,#f7ead0 58%,#ecd9a8);border:3px solid #b98d2f;border-radius:18px;box-shadow:0 0 0 2px #fffaf0,0 0 0 4px rgba(168,123,20,.55),0 5px 0 rgba(110,79,8,.85),0 16px 34px rgba(40,24,2,.5);padding:10px 14px 12px;color:#3a2c08}
-.nda-guide-panel--top{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 58px)}
-.nda-guide-head{display:flex;align-items:center;gap:10px}
-.nda-guide-step{font-size:12px;font-weight:700;color:#fff;background:linear-gradient(180deg,#c0392b,#8e2418);border:2px solid #6e150c;border-radius:999px;padding:3px 10px;box-shadow:0 2px 0 rgba(0,0,0,.35);white-space:nowrap}
-.nda-guide-title{flex:1;font-size:clamp(19px,4.6vw,25px);font-weight:700;color:#5a3d05;text-shadow:0 1.5px 0 #fff}
-.nda-guide-close{font-size:13px;font-weight:700;color:#6b4d12;background:linear-gradient(180deg,#fffdf2,#f3e5bd);border:2px solid #b98d2f;border-radius:999px;padding:5px 12px;box-shadow:0 3px 0 #8a6a1c}
-.nda-guide-close:active{transform:translateY(2px);box-shadow:0 1px 0 #8a6a1c}
-.nda-guide-bubble{display:flex;align-items:center;gap:12px;margin-top:8px;background:linear-gradient(180deg,#fffdf4,#fdf3d8);border:2.5px solid #b98d2f;border-radius:14px;padding:8px 12px;box-shadow:inset 0 1px 0 #fff}
-.nda-guide-char{width:54px;height:54px;object-fit:contain;image-rendering:pixelated;flex:none;filter:drop-shadow(0 4px 6px rgba(74,48,8,.4));animation:nda-guide-char-bob 1.6s ease-in-out infinite}
-@keyframes nda-guide-char-bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
-.nda-guide-text{font-size:clamp(15px,4vw,18px);font-weight:700;line-height:1.45;color:#3a2c08;min-height:2.9em}
-.nda-guide-caret{color:#b98d2f;animation:nda-guide-caret-blink .5s steps(1) infinite}
-@keyframes nda-guide-caret-blink{50%{opacity:0}}
-.nda-guide-main-btn{display:block;width:100%;margin-top:10px;font-size:19px;font-weight:700;color:#4a3200;background:linear-gradient(180deg,#ffe9a8,#f4b92f 60%,#d98a1c);border:3px solid #a87b14;border-radius:14px;padding:11px 16px;box-shadow:0 5px 0 #8a5a00,inset 0 2px 0 #fff;text-shadow:0 1px 0 rgba(255,255,255,.7)}
-.nda-guide-main-btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 #8a5a00,inset 0 2px 0 #fff}
-.nda-guide-main-btn:disabled{opacity:.45;filter:grayscale(.4)}
-.nda-guide-sub-btn{display:block;width:100%;margin-top:8px;font-size:16px;font-weight:700;color:#5a3d05;background:linear-gradient(180deg,#fffdf2,#f3e5bd);border:2.5px solid #b98d2f;border-radius:14px;padding:10px 16px;box-shadow:0 4px 0 #8a6a1c,inset 0 1px 0 #fff}
-.nda-guide-sub-btn:active{transform:translateY(2px);box-shadow:0 2px 0 #8a6a1c}
-.nda-guide-skip-btn{display:block;width:100%;margin-top:8px;font-size:14px;font-weight:700;color:#6b4d12;background:transparent;border:none;padding:6px;text-decoration:underline;text-underline-offset:3px}
-.nda-guide-welcome{position:fixed;inset:0;z-index:96;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(20,12,2,.55)}
-.nda-guide-welcome-card{width:min(520px,100%);max-height:calc(var(--app-h, 100dvh) - 32px);overflow-y:auto;background:radial-gradient(rgba(138,106,36,.10) 1px,transparent 1.4px) 0 0/11px 11px,linear-gradient(180deg,#fffdf2,#f7ead0 58%,#ecd9a8);border:3.5px solid #b98d2f;border-radius:22px;box-shadow:0 0 0 2px #fffaf0,0 0 0 5px rgba(168,123,20,.55),0 8px 0 rgba(110,79,8,.85),0 24px 48px rgba(40,24,2,.55);padding:18px 18px 14px;color:#3a2c08}
-.nda-guide-kicker{font-size:13px;font-weight:700;color:#a83226;letter-spacing:.2em}
-.nda-guide-welcome-title{font-size:clamp(24px,6vw,32px);font-weight:700;color:#5a3d05;text-shadow:0 2px 0 #fff;margin-top:2px}
-@media (prefers-reduced-motion: reduce){
-  .nda-guide-ring,.nda-guide-arrow,.nda-guide-char,.nda-guide-caret{animation:none!important}
-}
 
 /* nda-bg-blend-v1 (2026-12-18): ガチャ舞台の内側背景画像と
    全画面の城下町背景が二重に重なり、中央の矩形境界が
@@ -10686,21 +10651,6 @@ input[type="checkbox"], input[type="radio"], input[type="range"], progress { acc
 
 /* nda-other-remove-v1: その他メニュー廃止・右上フレンド文字UI廃止 */
 .rivals-friend-btn{display:none!important}
-
-/* nda-polish-scrollbar-gutter-v1 (2026-12-18): PCで縦スクロールバーが
-   出たり消えたりするたびに中身が横へずれるのを止める。降臨・相性表・
-   コレクション詳細など縦スクロール欄だけに溝を常時確保する（スマホは
-   オーバーレイ表示で影響なしのためPC幅＋ホバー可のみ）。 */
-@media (min-width: 1024px) and (hover: hover) {
-  .kourin-scroll,
-  .summon-screen .type-chart-scroll,
-  .collection-detail-scroll .detail-panel--dqw,
-  .rivals-home-grid,
-  .score-result-inner,
-  .nda-guide-welcome-card {
-    scrollbar-gutter: stable;
-  }
-}
 
 /* nda-ui-frames-v1 (2026-12-18): メール等のアイコン枠・
    「ドットアリーナ杯 開催中」リーグ枠（文字なし素材なので
@@ -14121,18 +14071,6 @@ html[data-nda-fps="30"] .battle-arena .fighter-card-box[style*="hit-shake"] {
   .gacha-dial-big { transform: translateY(calc(var(--app-h, 100dvh) * -0.05)); }
 }
 
-/* nda-guide-bubble-pop-v1 (2026-12-20): チュートリアル吹き出しを
-   ポップな生成素材フレームに。黒背景は透過済み。 */
-.nda-guide-bubble {
-  background: url(./embedded-art/guide-bubble-frame.webp) center / 100% 100% no-repeat !important;
-  border: none !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  padding: 20px 26px 30px !important;
-  filter: drop-shadow(0 8px 14px rgba(74,48,8,.35));
-}
-.nda-guide-bubble .nda-guide-text { color: #3a2405 !important; }
-
 /* nda-feed-no-yellow-v1 (2026-12-20): 縦チケット吸い込みで
    黄色い四角背景が写る真因は .nda-feed の background-color。
    チケット絵自体は透過なので背景色を消す。 */
@@ -14141,13 +14079,6 @@ html[data-nda-fps="30"] .battle-arena .fighter-card-box[style*="hit-shake"] {
 /* nda-reveal-no-white-swirl-v1 (2026-12-20): ガチャ演出の
    白いふたつのクルクル（逆回転の光線ホイール）は目障りなので消す。 */
 .reveal-rays, .reveal-rays-rev { display: none !important; }
-
-/* nda-guide-panel-center-v1 (2026-12-20): 威力説明の吹き出しは
-   真ん中へ。威力表示と重ねない。 */
-.nda-guide-panel--center {
-  top: 50% !important; bottom: auto !important;
-  transform: translate(-50%, -50%) !important;
-}
 
 /* nda-shop-products-only-v1 (2026-12-20): ショップは商品だけ。
    見出し・所持一覧・カード一覧は出さない（使うでコレクション）。 */
@@ -14244,13 +14175,6 @@ html[data-nda-fps="30"] .battle-arena .fighter-card-box[style*="hit-shake"] {
 .gacha-stage::before, .gacha-stage::after {
   border:none !important; box-shadow:none !important; background:transparent !important;
 }
-
-/* nda-guide-outer-remove-v1 (2026-12-20): 吹き出し外の古いパネルを消す。 */
-.nda-guide-panel {
-  background:transparent !important; border:none !important;
-  box-shadow:none !important; border-radius:0 !important; padding:0 !important;
-}
-.nda-guide-panel::before, .nda-guide-panel::after { content:none !important; display:none !important; }
 
 /* nda-statdown-effect-v1 + nda-rank-lock-v1 (2026-12-20) */
 .nda-statdown-effect { position:absolute; inset:0; z-index:35; pointer-events:none; overflow:hidden; }
@@ -14852,91 +14776,6 @@ html[data-nda-fps="30"] .battle-arena .nda-victory-chest{animation-duration:.45s
   .nda-chest-card-reveal::before,.nda-chest-card-reveal::after{animation:nda-chest-confetti-fall 3.2s linear infinite !important;animation-duration:3.2s !important}
 }
 
-/* nda-tutorial-renew-v1 (2026-12-20): 吹き出し後ろの背景を完全廃止。
-   パネル・ウェルカムカード・吹き出し枠の背景/枠/影をすべて消し、
-   文字だけを縁取りで読める形にする。 */
-.nda-guide-panel,
-.nda-guide-welcome-card,
-.nda-guide-bubble {
-  background: transparent !important;
-  background-image: none !important;
-  border: none !important;
-  box-shadow: none !important;
-  border-radius: 0 !important;
-}
-.nda-guide-panel::before, .nda-guide-panel::after,
-.nda-guide-welcome-card::before, .nda-guide-welcome-card::after,
-.nda-guide-bubble::before, .nda-guide-bubble::after {
-  content: none !important; display: none !important;
-}
-.nda-guide-welcome { background: transparent !important; }
-.nda-guide-title,
-.nda-guide-welcome-title,
-.nda-guide-kicker {
-  color: #fff !important;
-  text-shadow: 0 2px 0 rgba(58,36,5,.95), 2px 0 0 rgba(58,36,5,.95),
-    -2px 0 0 rgba(58,36,5,.95), 0 -2px 0 rgba(58,36,5,.95),
-    0 0 14px rgba(0,0,0,.55) !important;
-}
-.nda-guide-bubble .nda-guide-text {
-  color: #fff !important;
-  text-shadow: 0 2px 0 rgba(58,36,5,.95), 2px 0 0 rgba(58,36,5,.95),
-    -2px 0 0 rgba(58,36,5,.95), 0 -2px 0 rgba(58,36,5,.95),
-    0 0 14px rgba(0,0,0,.55) !important;
-}
-/* nda-tutorial-skip-v1: いつでも押せる小さいスキップ。右上の
-   邪魔にならない位置に固定する。 */
-.nda-guide-skip-fixed {
-  position: fixed;
-  top: calc(env(safe-area-inset-top, 0px) + 10px);
-  right: 10px;
-  z-index: 400;
-  pointer-events: auto;
-  font-size: 13px;
-  font-weight: 700;
-  color: #fff;
-  background: rgba(40, 26, 4, .55);
-  border: 2px solid rgba(255, 255, 255, .75);
-  border-radius: 999px;
-  padding: 5px 14px;
-  text-shadow: 0 1px 0 rgba(0,0,0,.6);
-}
-.nda-guide-skip-fixed:active { transform: translateY(1px); }
-
-/* nda-tutorial-pop-bg-v1 (2026-12-20): 上の見出しは出さない。
-   説明とアイコンの後ろにポップな半透明背景を付け、
-   「ガチャからはじめる」は上へ寄せて被らないようにする。 */
-.nda-guide-kicker, .nda-guide-welcome-title { display: none !important; }
-.nda-guide-welcome {
-  align-items: flex-start !important;
-  padding-top: calc(env(safe-area-inset-top, 0px) + calc(var(--app-h, 100dvh) * 0.13)) !important;
-}
-.nda-guide-bubble {
-  background: linear-gradient(180deg, rgba(255,250,224,.88), rgba(255,220,138,.82)) !important;
-  background-image: linear-gradient(180deg, rgba(255,250,224,.88), rgba(255,220,138,.82)) !important;
-  border: 3px solid rgba(255,255,255,.92) !important;
-  border-radius: 20px !important;
-  box-shadow: 0 0 0 3px rgba(217,138,28,.75), 0 10px 24px rgba(58,36,5,.38) !important;
-  padding: 10px 14px !important;
-}
-.nda-guide-char {
-  background: radial-gradient(circle at 50% 42%, rgba(255,255,255,.95), rgba(255,214,106,.88) 68%, rgba(244,185,47,.82)) !important;
-  border: 3px solid rgba(255,255,255,.92) !important;
-  border-radius: 18px !important;
-  box-shadow: 0 0 0 3px rgba(217,138,28,.65), 0 6px 14px rgba(58,36,5,.35) !important;
-  padding: 4px !important;
-}
-.nda-guide-bubble .nda-guide-text {
-  color: #3a2405 !important;
-  text-shadow: 0 1px 0 rgba(255,255,255,.85) !important;
-}
-.nda-guide-welcome .nda-guide-main-btn {
-  position: relative;
-  z-index: 2;
-  margin-top: 14px !important;
-}
-.nda-guide-welcome .nda-guide-main-btn:disabled { opacity: .78 !important; }
-
 /* nda-title-hero-frame-spin-v1: タイトル真ん中の所持カード。
    UI（文字・バッジ）はなし、カード枠は出す。10秒ごとに
    クルッと一回転して別のカードへ。初回は何もなし。
@@ -14971,9 +14810,6 @@ html[data-nda-fps="30"] .battle-arena .nda-victory-chest{animation-duration:.45s
   .title-hero-card-bob, .title-hero-card-frame.is-spinning { animation: none !important; }
 }
 
-/* nda-tutorial-churia-v1: 案内役チュリア全身が小さくならないよう少し大きく */
-.nda-guide-char { width: 62px !important; height: 76px !important; object-fit: contain !important; }
-
 /* nda-inapp-viewport-v1 (2026-12-21): X等のアプリ内ブラウザ
    対策。高さは main.tsx が visualViewport 実寸を --app-h に
    流し、dvh/vh 由来の計算は全部 --app-h 基準に置換済み。
@@ -14996,12 +14832,6 @@ html.nda-inapp, html.nda-inapp body {
   /* アプリ内ブラウザの引っ張り更新・横スワイプ戻りで
      ゲーム画面ごと動かないようにする */
   overscroll-behavior: none;
-}
-html.nda-inapp .nda-guide-panel {
-  bottom: calc(env(safe-area-inset-bottom, 0px) + var(--nda-vv-bottom, 0px) + 76px);
-}
-html.nda-inapp .nda-guide-panel--top {
-  top: calc(env(safe-area-inset-top, 0px) + var(--nda-vv-top, 0px) + 58px);
 }
 
 /* nda-browser-recommend-v1: ホーム画面追加案内の前に出す
@@ -15113,17 +14943,6 @@ html.nda-inapp .nda-guide-panel--top {
 .platinum-ticket-name { touch-action: none; }
 .platinum-ticket img, .gacha-dial-big img { pointer-events: none; -webkit-user-drag: none; user-select: none; }
 .gacha-dial-big, .platinum-ticket { touch-action: none !important; }
-
-/* nda-surume-usability-v1: 吹き出しは下部固定・コンパクト。
-   対象が隠れないよう本文側に下余白を確保する。 */
-.nda-guide-panel--fixed{bottom:calc(env(safe-area-inset-bottom,0px) + 84px) !important;top:auto !important;transform:translateX(-50%) !important;padding:6px 12px 8px !important}
-.nda-guide-panel--fixed .nda-guide-title{font-size:clamp(16px,4vw,20px)}
-.nda-guide-panel--fixed .nda-guide-bubble{margin-top:4px;padding:6px 10px !important}
-.nda-guide-panel--fixed .nda-guide-char{width:42px;height:42px}
-.nda-guide-panel--fixed .nda-guide-text{min-height:2.2em;font-size:clamp(14px,3.8vw,17px)}
-.nda-guide-panel--fixed .nda-guide-main-btn{margin-top:6px;padding:8px 14px;font-size:17px}
-body:has(.nda-guide-panel--fixed) .summon-screen{padding-bottom:calc(84px + 168px + var(--shell-bottom,0px)) !important}
-body:has(.nda-guide-panel--fixed) main{padding-bottom:168px}
 .platinum-ticket-confirm{flex:none;align-self:stretch;min-width:64px}
 .platinum-ticket-confirm:disabled{opacity:.45}
 
@@ -15143,9 +14962,6 @@ body:has(.nda-guide-panel--fixed) main{padding-bottom:168px}
 }
 .command-deck{position:relative;z-index:40;pointer-events:auto}
 .command-deck button{pointer-events:auto;min-height:56px;cursor:pointer;touch-action:manipulation}
-.nda-guide-block{pointer-events:none !important}
-.nda-guide-ring{pointer-events:none !important}
-.nda-guide-tap-next{margin-left:auto;flex:none;font-size:13px;font-weight:900;color:#8a5a00;background:#ffe9a8;border:2px solid #a87b14;border-radius:999px;padding:3px 10px;animation:nda-guide-caret-blink 1s steps(1) infinite}
 .summon-screen:has(.summon-reveal){overflow-y:auto}
 
 /* nda-lr-one-slot-hp1300-v1 + テスト問題6件 (2026-12-22) */
@@ -15178,8 +14994,6 @@ body:has(.nda-guide-panel--fixed) main{padding-bottom:168px}
   /* キーボード中は下部ナビがキーボード裏に残ってチケットに
      被らないよう隠す（閉じれば戻る） */
   html.nda-kb-open .rivals-nav{visibility:hidden}
-  /* チュートリアル吹き出しはキーボードのすぐ上へ */
-  html.nda-kb-open .nda-guide-panel--fixed{bottom:calc(env(safe-area-inset-bottom,0px) + 8px + var(--nda-kb-shift,0px)) !important}
 }
 @media (prefers-reduced-motion: reduce){
   .app-root--summon{transition:none}
@@ -15192,11 +15006,9 @@ body:has(.nda-guide-panel--fixed) main{padding-bottom:168px}
 @media (max-width:767px){
   html.nda-kb-open .app-root--summon{transform:none !important;height:var(--app-h,100dvh) !important;overflow:hidden !important}
   html.nda-kb-open .summon-screen{height:100% !important;padding-bottom:8px !important;gap:4px !important;overflow:hidden !important}
-  html.nda-kb-open body:has(.nda-guide-panel--fixed) .summon-screen{padding-bottom:8px !important}
   html.nda-kb-open .summon-screen--gacha-only>.summon-stage{flex:1 1 auto !important;min-height:0 !important}
   html.nda-kb-open .summon-screen--gacha-only .gacha-stage{height:calc(var(--app-h,100dvh) - 240px) !important;min-height:160px !important;max-height:calc(var(--app-h,100dvh) - 240px) !important}
   html.nda-kb-open .platinum-ticket{flex:none !important;margin-bottom:0 !important}
-  html.nda-kb-open .nda-guide-panel--fixed{display:none !important}
 }
 
 /* nda-kb-pin-v3 (2026-12-22): Safari自動パン対策。キーボード中は
@@ -15298,15 +15110,6 @@ body:has(.nda-guide-panel--fixed) main{padding-bottom:168px}
   .gacha-dropzone .gacha-tier-label{left:50% !important;right:auto !important;top:3px !important;transform:translateX(-50%) !important;width:96px !important;max-width:54% !important;font-size:11px !important}
   html.nda-kb-open .gacha-dropzone .gacha-tier-label{left:50% !important;top:3px !important;transform:translateX(-50%) !important;width:96px !important;font-size:11px !important}
 }
-
-/* nda-surume-deep-v1 (2026-12-22): するめさん改善案の深掘り。
-   説明を読んでいる間も次に押す場所を見せる／対象外タップに
-   反応を返す／生成待ちに進捗感／押せないボタンの見た目差。 */
-.nda-guide-ring--reading{border-style:dashed !important;opacity:.75;animation-duration:1.8s !important}
-.nda-guide-ring--reading .nda-guide-arrow{opacity:.6}
-@keyframes nda-guide-nudge{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}55%{transform:translateX(5px)}80%{transform:translateX(-2px)}}
-.nda-guide-panel--nudge{animation:nda-guide-nudge .32s ease-in-out}
-@media (prefers-reduced-motion: reduce){.nda-guide-panel--nudge{animation:none}}
 /* 生成待ち: 進んでいる感のあるバー（残り時間は断定しない） */
 .gacha-wait{overflow:hidden}
 .gacha-wait::after{content:"";display:block;height:8px;margin-top:8px;border-radius:99px;background:linear-gradient(90deg,#f4b92f,#ffe9a8,#f4b92f);background-size:200% 100%;animation:nda-wait-bar 1.2s linear infinite}
@@ -15395,16 +15198,6 @@ button[aria-label*="未受取"] span[aria-hidden="true"]{animation:nda-badge-pul
 a:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid #1a4fd6 !important;outline-offset:2px;box-shadow:0 0 0 5px #fff !important}
 /* 入口画面（ランク/降臨/フレンド）: 戻る/閉じるを前面に */
 button[aria-label="戻る"]{position:relative;z-index:50}
-
-/* nda-surume-deep-v5 (2026-12-22): 深掘り第5弾＋PC版チュートリアル。
-   PC判定は tutorial.tsx の isDesktopTutorial（幅768px以上＋
-   hover可＋pointer:fine）。スマホでは .nda-guide--pc が付かない。 */
-@media (min-width:768px) and (hover:hover) and (pointer:fine){
-  .nda-guide--pc .nda-guide-panel{width:min(640px,calc(100vw - 48px));bottom:96px}
-  .nda-guide--pc .nda-guide-text{font-size:19px}
-  .nda-guide--pc .nda-guide-char{width:72px;height:72px}
-  .nda-guide-welcome-card{width:min(640px,100%)}
-}
 /* チケット表示: 毎日補充が読める大きさに（第5弾） */
 .nda-ticket-label{letter-spacing:.02em}
 
@@ -15624,28 +15417,28 @@ button[aria-label="戻る"]{position:relative;z-index:50}
   .rivals-arch { margin-left: 6px !important; margin-right: 6px !important; }
 }
 
-/* nda-opening2-v1: チュリアのテキストウィンドウをストーリーモードの
-   羊皮紙ウィンドウに一新。名前札+本文+タップで次へ。 */
-.nda-guide-panel--fixed{
-  width:min(560px,calc(100vw - 16px)) !important;
-  background:linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8) !important;
-  border:none !important;border-top:3px solid #a87b14 !important;border-radius:14px 14px 0 0 !important;
-  box-shadow:0 -6px 24px rgba(40,24,2,.45) !important;
-  padding:8px 14px 10px !important;
+/* nda-tutorial-conv-v1: ガチャ／デッキ編成チュートリアル完全会話方式。
+   ストーリーのテキストウィンドウと同じ羊皮紙＋金。窓は下部ナビの上、
+   表示中はガチャ画面の下部余白を広げ、ガチャ本体・チケットと被らない。 */
+.nda-conv-root{position:fixed;left:0;right:0;bottom:calc(84px + var(--shell-bottom,0px) + env(safe-area-inset-bottom,0px));z-index:95;display:flex;justify-content:center;pointer-events:none}
+.nda-conv-window{pointer-events:auto;display:flex;align-items:flex-end;gap:10px;width:min(640px,100vw);min-height:150px;margin:0;padding:10px 16px 12px;text-align:left;cursor:pointer;background:linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8);border:none;border-top:3px solid #a87b14;box-shadow:0 -6px 24px rgba(40,24,2,.35);color:#4a3200}
+.nda-conv-char{width:min(24vw,104px);max-height:138px;object-fit:contain;object-position:bottom;image-rendering:pixelated;flex:none;filter:drop-shadow(0 4px 8px rgba(74,48,8,.4))}
+.nda-conv-main{display:flex;flex:1;flex-direction:column;min-width:0}
+.nda-conv-speaker{display:block;font-size:15px;font-weight:900;color:#8a5a00}
+.nda-conv-text{display:block;margin-top:4px;min-height:3.2em;font-size:17px;font-weight:700;line-height:1.55;color:#4a3200}
+.nda-conv-next{display:block;margin-top:4px;text-align:right;font-size:14px;font-weight:900;color:#8a6a24}
+body.nda-conv-tutorial .summon-screen{padding-bottom:calc(84px + var(--shell-bottom,0px) + 158px)}
+body.nda-conv-tutorial .deck-select-screen{padding-bottom:calc(96px + var(--shell-bottom,0px) + 158px)!important}
+@media (min-width:768px){
+  .nda-conv-window{width:min(720px,calc(100vw - 24px));border:3px solid #a87b14;border-radius:16px 16px 0 0}
 }
-.nda-guide-panel--fixed.nda-guide-panel--top{
-  bottom:auto !important;top:calc(env(safe-area-inset-top,0px) + 56px) !important;
-  border-top:none !important;border-bottom:3px solid #a87b14 !important;border-radius:0 0 14px 14px !important;
-  box-shadow:0 6px 24px rgba(40,24,2,.45) !important;
+/* nda-opening3-v1: 旧ガイドCSS削除時に巻き込まれた通常ルールを復元 */
+@media (min-width: 1024px) and (hover: hover) {
+  .kourin-scroll,
+  .summon-screen .type-chart-scroll,
+  .collection-detail-scroll .detail-panel--dqw,
+  .rivals-home-grid,
+  .score-result-inner {
+    scrollbar-gutter: stable;
+  }
 }
-.nda-guide-bubble{position:relative;background:transparent !important;border:none !important;box-shadow:none !important;padding:2px 0 0 !important;margin-top:2px !important}
-.nda-guide-speaker{position:absolute;left:0;top:-4px;font-size:15px;font-weight:900;color:#8a5a00;letter-spacing:.04em}
-.nda-guide-char{width:52px !important;height:64px !important;margin-top:14px}
-.nda-guide-bubble .nda-guide-text{color:#4a3200 !important;font-size:17px !important;line-height:1.55 !important;min-height:3.1em;margin-top:14px}
-.nda-guide-head .nda-guide-title{font-size:15px !important;color:#8a6a24 !important}
-/* nda-opening2-v1: チュートリアル中はガチャを一画面に収め、
-   チケットとチュリアのウィンドウが被らない配置に。 */
-body:has(.nda-guide-root) .summon-screen .summon-stage-box{height:clamp(84px,calc(var(--app-h,100dvh)*0.15),140px) !important}
-body:has(.nda-guide-root) .summon-screen .summon-circle-scale{scale:.9}
-body:has(.nda-guide-root) .gacha-2tier{max-height:calc(var(--app-h,100dvh)*0.34) !important}
-body:has(.nda-guide-root) .platinum-ticket{position:relative !important;z-index:5;margin-top:6px !important}

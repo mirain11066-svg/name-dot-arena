@@ -1340,7 +1340,7 @@ function SummonView({
     const tryShow = () => {
       if (shown) return;
       const tutorialPending = !loadTutorialState().welcomed;
-      const tutorialOnScreen = !!document.querySelector(".nda-guide-root, .nda-guide-welcome");
+      const tutorialOnScreen = !!document.querySelector(".nda-conv-root");
       if (tutorialPending || tutorialOnScreen) return;
       shown = true;
       setXSharePopup(true);

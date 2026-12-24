@@ -210,7 +210,7 @@ if (ndaBuild && window.self === window.top) { // nda-iframe-boot-v5 iframeでは
   // 押した直後に新版検知のリロードが走ると、読み込み失敗画面に
   // なってチュートリアルが始まらなかった。終わってから更新する。
   const inTutorial = () =>
-    !!document.querySelector(".nda-guide-welcome, .nda-guide-root");
+    !!document.querySelector(".nda-conv-root");
   // nda-no-update-during-gacha-v1: ガチャ生成・開封・候補選択中は
   // 自動更新リロードもバナーも出さない（開封が飛ぶ事故防止）。
   const inGacha = () =>
