@@ -7002,6 +7002,7 @@ export function App() {
     setTutorialKind(kind);
   };
   const [profileEditing, setProfileEditing] = useState(false);
+  const [openingProfile, setOpeningProfile] = useState(false); // nda-opening-v1
   // マイプロフィール (nda-player-level-v1): 左上からレベル・称号。
   const [myProfileOpen, setMyProfileOpen] = useState(false);
   const [levelUpPop, setLevelUpPop] = useState<number | null>(null);
@@ -7260,6 +7261,12 @@ export function App() {
   }, [levelUpPop]);
   const needsProfileSetup =
     !!profile.data && (!playerName || !playerAvatar) && titleState === "gone";
+  // nda-opening-v1: 初回は強制ストーリー開始（既存プレイヤーは通常通り）
+  const openingDoneLocal = (() => { try { const v = JSON.parse(localStorage.getItem("nda-story-v2") || "null"); return !!(v?.openingDone || v?.introDone); } catch { return false; } })();
+  const openingEligible = !!profile.data && !openingDoneLocal && (!playerName || (cardsQuery.isSuccess && cards.length === 0 && !loadTutorialState().welcomed));
+  useEffect(() => {
+    if (titleState === "gone" && openingEligible) setTab("story");
+  }, [titleState, openingEligible]);
   // First launch only: once the title is gone, the profile
   // is set up and the collection is known to be empty, offer
   // the tutorials. A player who already owns cards is an
@@ -7270,7 +7277,7 @@ export function App() {
     if (titleState !== "gone" || !profile.data || !cardsQuery.isSuccess) return;
     if (!playerName || !playerAvatar) return;
     tutorialCheckedRef.current = true;
-    if (loadTutorialState().welcomed) return;
+    if (loadTutorialState().welcomed || openingEligible) return;
     // nda-tutorial-existing-v1: カード所持済みの既存
     // プレイヤーにも新チュートリアル案内を1回出す
     // (旧: 所持で自動スキップして二度と出なかった)。
@@ -7568,7 +7575,10 @@ export function App() {
         {tab === "summon" && (
           <SummonView onDeck={() => setTab("deck")} onBattle={() => { setBattleEntry({ mode: "cpu", nonce: Date.now() }); setTab("battle"); }} cards={cards} />
         )}
-        {tab === "story" && <StoryView onClose={() => setTab("summon")} cards={cards} onBattleActiveChange={setBattleActive} avatarId={profile.data?.avatarId ?? null} />} {/* nda-story-v1 上部UI以外はストーリーのみ */}
+        {tab === "story" && <StoryView onClose={() => setTab("summon")} cards={cards} onBattleActiveChange={setBattleActive} avatarId={profile.data?.avatarId ?? null}
+          playerName={playerName} openingEligible={openingEligible}
+          onRequestProfile={() => setOpeningProfile(true)}
+          onOpeningComplete={() => { setTab("summon"); void startTutorial("summon"); }} />} {/* nda-story-v1 上部UI以外はストーリーのみ */}
         {tab === "cards" && (
           <CardsHubView
             cards={cards}
@@ -7884,13 +7894,13 @@ export function App() {
         </div>
       )}
 
-      {(needsProfileSetup || profileEditing) && (
+      {((needsProfileSetup && !openingEligible) || profileEditing || openingProfile) && (
         <ProfileSetup
           initialName={playerName ?? ""}
           initialAvatarId={profile.data?.avatarId ?? null}
           editing={profileEditing && !!playerName}
-          onDone={() => setProfileEditing(false)}
-          onCancel={() => setProfileEditing(false)}
+          onDone={() => { setProfileEditing(false); setOpeningProfile(false); }}
+          onCancel={() => { setProfileEditing(false); setOpeningProfile(false); }}
         />
       )}
 
