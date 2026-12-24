@@ -33,7 +33,8 @@ import storySprites from "./assets/story-sprites.webp";
 import storyObjects from "./assets/story-objects.webp"; // Pixel Grove (CC0)
 import storyDecor from "./assets/story-decor.webp"; // Pixel Grove (CC0) 72種x2フレーム
 import storyYms from "./assets/story-yms.webp"; // ドット絵世界 https://yms.main.jp
-import { playTypeBlip } from "./audio"; // nda-story-v6 チュートリアルのピコピコ音流用
+import { playTypeBlip } from "./audio";
+import { avatarById } from "./avatars"; // nda-story-v8 プレイヤーアバターそのまま // nda-story-v6 チュートリアルのピコピコ音流用
 import { api } from "./api";
 import type { Card } from "./game";
 import { audioCtx, seBus, unlockAudio } from "./audio";
@@ -513,6 +514,26 @@ function expandArea(a: AreaDef): AreaDef {
   const entry = sc(a.entry), exitTile = sc(a.exitTile);
   const backTile = a.backTile ? sc(a.backTile) : undefined;
   const enemies = a.enemies.map((e) => ({ ...e, x: e.x * 2, y: e.y * 2 }));
+  // nda-story-v8: マップ上の敵を増やす。歩けるマスへ間隔を空けて追加配置。
+  {
+    const kinds: [number, string][] = a.id === "gari" || a.id === "rugaria-mt"
+      ? [[6, "邪霊氷スライム"], [7, "邪霊コウモリ"], [4, "邪霊スライム"]]
+      : [[4, "邪霊スライム"], [5, "暴走キノコ"], [7, "邪霊コウモリ"]];
+    const base = enemies[0];
+    const taken = new Set(enemies.map((e) => `${e.x},${e.y}`));
+    let added = 0;
+    for (let y = 3; y < rows.length - 3 && enemies.length < 11; y += 4) {
+      for (let x = 3; x < rows[0].length - 3 && enemies.length < 11; x += 5) {
+        const xx = x + ((y * 7) % 3), yy = y + ((x * 5) % 3);
+        if (BLOCKED.has(rows[yy][xx]) || taken.has(`${xx},${yy}`)) continue;
+        if (Math.abs(xx - entry[0]) + Math.abs(yy - entry[1]) < 7) continue;
+        if (Math.abs(xx - exitTile[0]) + Math.abs(yy - exitTile[1]) < 4) continue;
+        const [sprite, name] = kinds[added % kinds.length];
+        enemies.push(E(`${a.id}-x${added}`, xx, yy, sprite, name, (base?.hp ?? 700) + added * 40, (base?.atk ?? 30) + added * 2));
+        taken.add(`${xx},${yy}`); added++;
+      }
+    }
+  }
   // nda-story-v7: 見た目と判定を一致させる。壁マス・入口・出口・
   // 戻り・敵・看板と被る装飾は置かない。大きな装飾・NPC・動物は
   // 必ず通行止め（調べものは隣から）、小物だけ重なれる。
@@ -640,8 +661,9 @@ async function paintAreaMap(area: AreaDef): Promise<string> {
   // 地面の大きな色面（ドット絵世界の草テクスチャを敷き、エリア色で染める）
   ctx.fillStyle = theme.base;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  let yms: HTMLImageElement | null = null;
-  try { yms = await loadImg(storyYms); } catch { yms = null; }
+  // nda-story-v8: マップチップの切り抜きがぐちゃぐちゃの原因だったため、
+  // ymsチップは使わず1枚絵として描く（地面・道・水・崖は色面と形でつなぐ）。
+  const yms: HTMLImageElement | null = null;
   const ymsCell = (idx: number) => ({ sx: (idx % 4) * (yms!.width / 4), sy: Math.floor(idx / 4) * (yms!.height / 4), sw: yms!.width / 4, sh: yms!.height / 4 });
   if (yms) {
     // 草テクスチャを反転・回転バリエーションで敷く（継ぎ目を目立たせない）
@@ -756,7 +778,7 @@ async function paintAreaMap(area: AreaDef): Promise<string> {
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const ch = area.rows[y][x];
       if (area.decor.some((d) => d.x === x && d.y === y)) continue;
-      const sc = scatterDecor(area.id, ch, x, y);
+      const sc = null; // nda-story-v8 散布装飾は被りの原因なので置かない
       if (sc) drawDecor(sc, x, y, 0.62);
     }
     // 壁判定マスの見た目（影つき、少し大きく重ねて森らしく）
@@ -774,10 +796,10 @@ async function paintAreaMap(area: AreaDef): Promise<string> {
         ctx.beginPath(); ctx.ellipse(x * CELL + CELL / 2, y * CELL + CELL - 3, CELL * 0.3, 4, 0, 0, Math.PI * 2); ctx.fill();
         ctx.drawImage(yms, c.sx, c.sy, c.sw, c.sh, x * CELL + CELL / 2 - dw / 2, y * CELL + CELL - dh + 6, dw, dh);
       }
-      else if (ch === "T") drawObj(0, x, y, 1.25);
-      else if (ch === "Y") drawObj(1, x, y, 1.25);
+      else if (ch === "T") drawObj(0, x, y, 1.08);
+      else if (ch === "Y") drawObj(1, x, y, 1.08);
       else if (ch === "R") drawObj(2, x, y, 0.95);
-      else if (ch === "M") drawObj(6, x, y, 1.3);
+      else if (ch === "M") drawObj(6, x, y, 1.1);
       else if (ch === "N") drawObj(3, x, y, 0.95);
       else if (ch === "C") drawObj(4, x, y, 0.95);
       else if (ch === "H" || ch === "O") {
@@ -842,7 +864,8 @@ function TypeText({ text, onDone, forceFull }: { text: string; onDone?: (done: b
   );
 }
 
-export function StoryView({ onClose, cards, onBattleActiveChange }: { onClose: () => void; cards: Card[]; onBattleActiveChange?: (active: boolean) => void }) {
+export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { onClose: () => void; cards: Card[]; onBattleActiveChange?: (active: boolean) => void; avatarId?: string | null }) {
+  const playerAvatar = avatarById(avatarId); // nda-story-v8 設定アバターそのまま
   const [save, setSave] = useState<Save>(loadSave);
   const persist = useCallback((s: Save) => {
     setSave(s);
@@ -862,6 +885,13 @@ export function StoryView({ onClose, cards, onBattleActiveChange }: { onClose: (
   const [churiaPos, setChuriaPos] = useState<[number, number]>([9, 11]);
   const [facingUp, setFacingUp] = useState(true);
   const [msg, setMsg] = useState<string | null>(null);
+  const [fade, setFade] = useState(0); // nda-story-v8 マップ遷移の暗転
+  const [enemyPos, setEnemyPos] = useState<Record<string, [number, number]>>({});
+  const posRef = useRef(pos); posRef.current = pos;
+  const fadeTo = useCallback((fn: () => void) => {
+    setFade(1);
+    window.setTimeout(() => { fn(); window.setTimeout(() => setFade(0), 60); }, 300);
+  }, []);
   const [encounter, setEncounter] = useState<EnemyDef | null>(null); // nda-story-v3 演出中
   const [storyBattleEnemy, setStoryBattleEnemy] = useState<{ enemy: EnemyDef; nonce: number } | null>(null);
   const pathRef = useRef<[number, number][]>([]);
@@ -887,17 +917,59 @@ export function StoryView({ onClose, cards, onBattleActiveChange }: { onClose: (
   }, [cards, decksQuery.data]);
 
   const enemiesHere = useMemo(
-    () => area.enemies.filter((e) => !save.defeated.includes(e.id)),
-    [area, save.defeated],
+    () => area.enemies.filter((e) => !save.defeated.includes(e.id))
+      .map((e) => enemyPos[e.id] ? { ...e, x: enemyPos[e.id][0], y: enemyPos[e.id][1] } : e),
+    [area, save.defeated, enemyPos],
   );
+  const enemiesRef = useRef(enemiesHere); enemiesRef.current = enemiesHere;
+  // nda-story-v8: 敵は近づくと追いかけてくる。感知5マス、主人公より遅い。
+  useEffect(() => {
+    if (phase !== "map") return;
+    const id = window.setInterval(() => {
+      if (encounter || storyBattleEnemy || msg) return;
+      const [px, py] = posRef.current;
+      setEnemyPos((prev) => {
+        let changed = false;
+        const next = { ...prev };
+        for (const e of enemiesRef.current) {
+          const home = area.enemies.find((h) => h.id === e.id)!;
+          const dist = Math.abs(e.x - px) + Math.abs(e.y - py);
+          const target: [number, number] | null = dist <= 5 && dist > 0 ? [px, py]
+            : dist > 8 && (e.x !== home.x || e.y !== home.y) ? [home.x, home.y] : null;
+          if (!target) continue;
+          const blocked = new Set([
+            ...area.decor.filter((d) => d.block).map((d) => `${d.x},${d.y}`),
+            ...enemiesRef.current.filter((o) => o.id !== e.id).map((o) => `${o.x},${o.y}`),
+          ]);
+          const path = findPath(area, [e.x, e.y], target, blocked);
+          if (path && path.length) { next[e.id] = path[0]; changed = true; }
+        }
+        return changed ? next : prev;
+      });
+    }, 520);
+    return () => window.clearInterval(id);
+  }, [phase, area, encounter, storyBattleEnemy, msg]);
+  // 追跡で接触したらエンカウント
+  useEffect(() => {
+    if (phase !== "map" || encounter || storyBattleEnemy || msg) return;
+    const foe = enemiesHere.find((e) => e.x === pos[0] && e.y === pos[1]);
+    if (!foe) return;
+    stopWalk();
+    if (deck.cards.length === 0) { setMsg("デッキにカードがない。ガチャでカードを手に入れて、デッキをセットしてから来よう。"); return; }
+    playEncounterSe();
+    try { navigator.vibrate?.([60, 40, 120]); } catch { /* ignore */ }
+    onBattleActiveChange?.(true); setEncounter(foe);
+  }, [enemiesHere, pos, phase, encounter, storyBattleEnemy, msg]); // eslint-disable-line react-hooks/exhaustive-deps
   const stopWalk = useCallback(() => { pathRef.current = []; }, []);
 
-  const enterArea = useCallback((id: string) => {
+  const enterAreaRaw = useCallback((id: string) => {
     const a = AREA_BY_ID.get(id)!;
     stopWalk();
+    setPhase("map");
     setAreaId(id);
     setPos(a.entry);
     setChuriaPos([a.entry[0], Math.max(0, a.entry[1] - 1)]);
+    setEnemyPos({});
     setMsg(`${a.name}に着いた。`);
     const idx = ORDER.indexOf(id);
     setSave((s) => {
@@ -907,6 +979,8 @@ export function StoryView({ onClose, cards, onBattleActiveChange }: { onClose: (
       return ns;
     });
   }, [stopWalk]);
+  // nda-story-v8: マップ遷移は暗転してから明転
+  const enterArea = useCallback((id: string) => { fadeTo(() => enterAreaRaw(id)); }, [fadeTo, enterAreaRaw]);
 
   // nda-story-v5: 解放＋ワールドマップ選択画面
   const unlockArea = useCallback((id: string) => {
@@ -920,10 +994,12 @@ export function StoryView({ onClose, cards, onBattleActiveChange }: { onClose: (
   }, []);
   const openWorld = useCallback((unlockId?: string) => {
     stopWalk();
-    if (unlockId) unlockArea(unlockId);
-    setMsg(null);
-    setPhase("world");
-  }, [stopWalk, unlockArea]);
+    fadeTo(() => {
+      if (unlockId) unlockArea(unlockId);
+      setMsg(null);
+      setPhase("world");
+    });
+  }, [stopWalk, unlockArea, fadeTo]);
   const nextAreaId = PLAY_ORDER[PLAY_ORDER.indexOf(areaId) + 1] ?? null;
   const prevAreaId = PLAY_ORDER[PLAY_ORDER.indexOf(areaId) - 1] ?? null;
 
@@ -943,7 +1019,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange }: { onClose: (
         }
         playEncounterSe();
         try { navigator.vibrate?.([60, 40, 120]); } catch { /* ignore */ }
-        setEncounter(foe);
+        onBattleActiveChange?.(true); setEncounter(foe);
         return;
       }
       if (next[0] === area.exitTile[0] && next[1] === area.exitTile[1]) {
@@ -953,7 +1029,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange }: { onClose: (
         return;
       }
       if (area.backTile && next[0] === area.backTile[0] && next[1] === area.backTile[1]) {
-        if (areaId === "forest") { stopWalk(); onClose(); return; }
+        if (areaId === "forest") { stopWalk(); fadeTo(onClose); return; }
         if (prevAreaId) { enterArea(prevAreaId); return; }
       }
       if (!pathRef.current.length && pendingMsgRef.current) {
@@ -1024,7 +1100,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange }: { onClose: (
       }
       playEncounterSe();
       try { navigator.vibrate?.([60, 40, 120]); } catch { /* ignore */ }
-      setEncounter(foe);
+      onBattleActiveChange?.(true); setEncounter(foe);
       return;
     }
     if (nx === area.exitTile[0] && ny === area.exitTile[1]) {
@@ -1033,7 +1109,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange }: { onClose: (
       return;
     }
     if (area.backTile && nx === area.backTile[0] && ny === area.backTile[1]) {
-      if (areaId === "forest") { stopWalk(); onClose(); return; }
+      if (areaId === "forest") { stopWalk(); fadeTo(onClose); return; }
       if (prevAreaId) { enterArea(prevAreaId); return; }
     }
   }, [encounter, storyBattleEnemy, msg, phase, pos, area, enemiesHere, deck.cards.length, facingUp, areaId, nextAreaId, prevAreaId, openWorld, enterArea, onClose, stopWalk]);
@@ -1140,6 +1216,8 @@ export function StoryView({ onClose, cards, onBattleActiveChange }: { onClose: (
         </div>
         {children}
       </div>
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[60] bg-black"
+        style={{ opacity: fade, transition: "opacity 280ms ease" }} />
     </section>
   );
 
@@ -1234,12 +1312,16 @@ export function StoryView({ onClose, cards, onBattleActiveChange }: { onClose: (
             <div key={n.id} className="absolute z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center"
               style={{ left: `${n.x}%`, top: `${n.y}%` }}>
               {current && (
-                <span aria-hidden="true" className="pointer-events-none relative z-10 -mb-3 block h-12 w-12"
-                  style={{ ...sheetStyle(storySprites, 4, 2, 1), animation: "nda-bob 1.2s ease-in-out infinite" }} />
+                playerAvatar
+                  ? <img src={playerAvatar.src} alt="" aria-hidden="true" draggable={false}
+                      className="pointer-events-none relative z-10 -mb-3 block h-12 w-12 object-contain"
+                      style={{ imageRendering: "pixelated", animation: "nda-bob 1.2s ease-in-out infinite" }} />
+                  : <span aria-hidden="true" className="pointer-events-none relative z-10 -mb-3 block h-12 w-12"
+                      style={{ ...sheetStyle(storySprites, 4, 2, 1), animation: "nda-bob 1.2s ease-in-out infinite" }} />
               )}
               <button type="button" disabled={!unlocked}
                 aria-label={unlocked ? `${a.name}へ行く` : `${a.name}（まだ行けない）`}
-                onClick={() => { setPhase("map"); enterArea(n.id); }}
+                onClick={() => enterArea(n.id)}
                 className="block rounded-[50%] border-2"
                 style={{
                   width: 76, height: 30,
@@ -1261,7 +1343,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange }: { onClose: (
           );
         })}
         <div className="absolute inset-x-3 bottom-3 z-10 flex items-center gap-2">
-          <button type="button" onClick={() => setPhase("map")}
+          <button type="button" onClick={() => fadeTo(() => setPhase("map"))}
             className="font-dot min-h-[50px] flex-1 rounded-full border-2 border-[#a87b14] text-[16px] font-black text-[#4a3200]"
             style={{ background: "linear-gradient(180deg,#fffaf0,#ecd9a8)", boxShadow: "0 3px 0 #8a6a24" }}>
             もどる（{area.name}）
@@ -1297,7 +1379,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange }: { onClose: (
             style={{
               width: `${(W / VW) * 100}%`, height: `${(H / VH) * 100}%`,
               transform: `translate(${(-camX / W) * 100}%, ${(-camY / H) * 100}%)`,
-              transition: "transform 420ms cubic-bezier(.25,.8,.3,1)",
+              transition: "transform 140ms linear",
             }}>
             {mapImg
               ? <img src={mapImg} alt="" aria-hidden="true" draggable={false}
@@ -1328,6 +1410,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange }: { onClose: (
                 style={{
                   left: `${(foe.x / W) * 100}%`, top: `${(foe.y / H) * 100}%`,
                   width: `${(1 / W) * 100}%`, height: `${(1 / H) * 100}%`, zIndex: 4,
+                  transition: "left 480ms linear, top 480ms linear",
                 }}>
                 <span className="absolute inset-[6%]"
                   style={{ ...sheetStyle(storySprites, 4, 2, foe.sprite), animation: "nda-bob 1.1s ease-in-out infinite", filter: "drop-shadow(0 3px 3px rgba(40,0,60,0.55))" }} />
@@ -1339,8 +1422,9 @@ export function StoryView({ onClose, cards, onBattleActiveChange }: { onClose: (
                 width: `${(1 / W) * 100}%`, height: `${(1 / H) * 100}%`, zIndex: 5,
                 transition: "left 125ms linear, top 125ms linear",
               }}>
-              <span className="absolute inset-[6%]"
-                style={{ ...sheetStyle(storySprites, 4, 2, facingUp ? 3 : 2), animation: "nda-bob 1.3s ease-in-out infinite" }} />
+              <img src={churiaGuide} alt="" aria-hidden="true" draggable={false}
+                className="absolute inset-0 h-full w-full object-contain"
+                style={{ imageRendering: "pixelated", animation: "nda-bob 1.3s ease-in-out infinite", transform: facingUp ? undefined : undefined }} />
             </span>
             <span aria-hidden="true" className="pointer-events-none absolute"
               style={{
@@ -1348,8 +1432,12 @@ export function StoryView({ onClose, cards, onBattleActiveChange }: { onClose: (
                 width: `${(1 / W) * 100}%`, height: `${(1 / H) * 100}%`, zIndex: 6,
                 transition: "left 125ms linear, top 125ms linear",
               }}>
-              <span className="absolute inset-[6%]"
-                style={{ ...sheetStyle(storySprites, 4, 2, facingUp ? 1 : 0), filter: "drop-shadow(0 3px 3px rgba(0,0,0,0.45))" }} />
+              {playerAvatar
+                ? <img src={playerAvatar.src} alt="" aria-hidden="true" draggable={false}
+                    className="absolute inset-0 h-full w-full object-contain"
+                    style={{ imageRendering: "pixelated", filter: "drop-shadow(0 3px 3px rgba(0,0,0,0.45))" }} />
+                : <span className="absolute inset-[6%]"
+                    style={{ ...sheetStyle(storySprites, 4, 2, facingUp ? 1 : 0), filter: "drop-shadow(0 3px 3px rgba(0,0,0,0.45))" }} />}
             </span>
           </div>
           {/* タップ判定グリッド（見えない・1マスごと） */}
@@ -1444,7 +1532,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange }: { onClose: (
         <div className="rounded-lg border-2 border-[#8a6a24] px-2.5 py-1.5" style={{ background: "linear-gradient(180deg,#2c2110,#171006)" }}>
           <p className="font-dot text-[12px] font-black text-[#ffe9a8]">ついてくる仲間・デッキ</p>
           <p className="font-dot mt-0.5 truncate text-[13px] font-bold text-white">チュリア</p>
-          <p className="font-dot mt-1 text-[10px] font-bold text-[#a88d5a]">素材: Pixel Grove (CC0)／ドット絵世界 yms.main.jp</p>
+          <p className="font-dot mt-1 text-[10px] font-bold text-[#a88d5a]">素材: Pixel Grove (CC0)</p>
           <button type="button" onClick={() => openWorld()}
             className="font-dot mt-1.5 min-h-[38px] w-full rounded-full border-2 border-[#ffe9a8] text-[13px] font-black text-[#4a3200]"
             style={{ background: "linear-gradient(180deg,#ffe9a8,#e8b84a)" }}>ワールドマップ</button>

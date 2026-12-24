@@ -7407,7 +7407,7 @@ export function App() {
     return () => window.clearInterval(t);
   }, [homeAppearance.bgm]);
   useEffect(() => {
-    const inBattle = tab === "battle" && (battleActive || rankBgmActive);
+    const inBattle = battleActive || (tab === "battle" && rankBgmActive); // nda-story-v8 ストーリー含めバトル中はホームBGM停止
     if (!menuBgmRef.current || menuBgmUrlRef.current !== homeBgmUrl) {
       if (menuBgmRef.current) {
         // nda-home-bgm-crossfade-v1: 旧曲は長めにフェードアウト、
@@ -7632,7 +7632,7 @@ export function App() {
         {tab === "summon" && (
           <SummonView onDeck={() => setTab("deck")} onBattle={() => { setBattleEntry({ mode: "cpu", nonce: Date.now() }); setTab("battle"); }} cards={cards} />
         )}
-        {tab === "story" && <StoryView onClose={() => setTab("summon")} cards={cards} onBattleActiveChange={setBattleActive} />} {/* nda-story-v1 上部UI以外はストーリーのみ */}
+        {tab === "story" && <StoryView onClose={() => setTab("summon")} cards={cards} onBattleActiveChange={setBattleActive} avatarId={profile.data?.avatarId ?? null} />} {/* nda-story-v1 上部UI以外はストーリーのみ */}
         {tab === "cards" && (
           <CardsHubView
             cards={cards}
