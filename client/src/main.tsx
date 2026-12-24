@@ -65,6 +65,10 @@ window.addEventListener("keydown", (e) => {
   // 均一に縮めてキーボードの上に全部収める。閉じたら戻る。
   let fullH = 0;
   let fullW = 0;
+  let appliedH = 0;
+  let appliedBottom = -1;
+  let hTimer = 0;
+  let bTimer = 0;
   let kbScale = 1;
   let kbY = 0;
   const syncViewport = () => {
@@ -97,7 +101,16 @@ window.addEventListener("keydown", (e) => {
     rootStyle.setProperty("--nda-kb-shift", `${Math.round(kbH)}px`);
     rootStyle.setProperty("--nda-kb-scale", kbScale.toFixed(4));
     rootStyle.setProperty("--nda-kb-y", `${Math.round(kbY)}px`);
-    rootStyle.setProperty("--app-h", `${h}px`);
+    // nda-nav-stable-v1: Safariバーの出入りで--app-h/下端が連続変化し
+    // 下部ナビ帯が上下にブレるのを止める。小さい変化は安定してから
+    // 一度だけ反映（入力中・大きな変化は即時）。
+    const applyH = (v: number) => { appliedH = v; rootStyle.setProperty("--app-h", `${v}px`); };
+    if (typingEl || appliedH === 0 || Math.abs(h - appliedH) >= 48) { if (hTimer) { window.clearTimeout(hTimer); hTimer = 0; } applyH(h); }
+    else if (Math.abs(h - appliedH) >= 3) {
+      if (hTimer) window.clearTimeout(hTimer);
+      const target = h;
+      hTimer = window.setTimeout(() => { hTimer = 0; applyH(target); }, 260);
+    }
     rootStyle.setProperty("--nda-kb-vis", `${h}px`);
     // nda-kb-natural-size-v9: キーボード前の通常高さ。機体・チケットを通常サイズのまま置く基準。
     rootStyle.setProperty("--nda-full-h", `${Math.round(fullH || h)}px`);
@@ -110,7 +123,15 @@ window.addEventListener("keydown", (e) => {
     const atTop = window.scrollY < 2;
     rootStyle.setProperty("--nda-vv-top", `${atTop ? Math.min(topGap, 120) : 0}px`);
     const typing = /INPUT|TEXTAREA/.test(document.activeElement?.tagName ?? "");
-    rootStyle.setProperty("--nda-vv-bottom", `${typing ? 0 : Math.min(bottomGap, 120)}px`);
+    const wantBottom = typing ? 0 : Math.min(bottomGap, 120);
+    if (typing || appliedBottom < 0 || Math.abs(wantBottom - appliedBottom) >= 48) {
+      if (bTimer) { window.clearTimeout(bTimer); bTimer = 0; }
+      appliedBottom = wantBottom;
+      rootStyle.setProperty("--nda-vv-bottom", `${wantBottom}px`);
+    } else if (Math.abs(wantBottom - appliedBottom) >= 6) {
+      if (bTimer) window.clearTimeout(bTimer);
+      bTimer = window.setTimeout(() => { bTimer = 0; appliedBottom = wantBottom; rootStyle.setProperty("--nda-vv-bottom", `${wantBottom}px`); }, 300);
+    }
     document.documentElement.classList.toggle(
       "nda-inapp",
       inAppUa || topGap > 2 || bottomGap > 2 || h < window.innerHeight - 2,

@@ -15407,3 +15407,48 @@ button[aria-label="戻る"]{position:relative;z-index:50}
 }
 /* チケット表示: 毎日補充が読める大きさに（第5弾） */
 .nda-ticket-label{letter-spacing:.02em}
+
+
+/* ===== 降臨デッキ選択が見えない修正＋下部ナビ帯固定＋数字見切れ
+   (2026-12-25, nda-kourin-decklist-v1 / nda-nav-stable-v1) ===== */
+.kourin-select-screen .kourin-team { margin-top: 6px !important; }
+.kourin-select-screen .kourin-team .deck-party-row {
+  max-width: min(216px, calc(var(--app-h, 100dvh) * 0.26)) !important;
+}
+.kourin-select-screen .kourin-items-wrap { margin-top: 6px !important; }
+.kourin-select-screen .kourin-scroll {
+  flex: 1 1 auto !important;
+  min-height: 170px !important;
+  overflow-y: auto !important;
+  touch-action: pan-y !important;
+  overscroll-behavior: contain;
+}
+.kourin-select-screen .kourin-start { flex: none !important; }
+@media (min-width: 1024px) {
+  .kourin-select-screen .kourin-team .deck-party-row {
+    max-width: min(360px, calc(var(--app-h, 100dvh) * 0.42)) !important;
+  }
+}
+/* 下部ナビ帯: 遷移・復帰で跳ねない固定。Safariバー分は
+   --nda-vv-bottom（main.tsxで安定化済み）＋safe-area。 */
+.rivals-nav {
+  position: fixed !important;
+  left: 0; right: 0;
+  bottom: var(--nda-vv-bottom, 0px) !important;
+  transform: translateZ(0);
+  will-change: transform;
+  transition: none !important;
+  animation: none !important;
+}
+.rivals-nav button { min-width: 0; overflow: visible; }
+.rivals-nav-label {
+  display: block; width: 100%;
+  white-space: nowrap; text-align: center;
+  font-size: min(11px, 2.85vw); letter-spacing: -0.03em; line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 640px) {
+  .rivals-nav-label { font-size: 12.5px; letter-spacing: 0; }
+}
+.topbar-orb { width: auto !important; }
+.topbar-cp, .topbar-ticket { font-variant-numeric: tabular-nums; }

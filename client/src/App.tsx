@@ -7627,10 +7627,10 @@ export function App() {
           </div>
 
           {/* Card total in a blue hexagon badge (モンストのランク表示風) */}
-          <div onPointerDown={playStockUiSe} className="topbar-orb flex h-[42px] w-[42px] shrink-0 sm:h-[46px] sm:w-[46px] flex-col items-center justify-center self-center px-1" aria-hidden="true">
+          <div onPointerDown={playStockUiSe} className="topbar-orb flex h-[42px] min-w-[42px] shrink-0 sm:h-[46px] sm:min-w-[46px] flex-col items-center justify-center self-center px-1" aria-hidden="true">
             <img src={cardCountBadgeArt} alt="" aria-hidden="true" draggable={false} className="topbar-orb-art" />
             <span className="font-dot text-[9px] leading-none text-[#bfe6ff]">カード</span>
-            <span className="font-dot text-[19px] leading-none text-white" style={{ textShadow: "0 2px 0 rgba(0,0,0,0.6)" }}>
+            <span className="font-dot whitespace-nowrap leading-none text-white" style={{ textShadow: "0 2px 0 rgba(0,0,0,0.6)", fontSize: cards.length >= 10000 ? 11 : cards.length >= 1000 ? 13 : cards.length >= 100 ? 15 : 19, fontVariantNumeric: "tabular-nums" }}>
               {cards.length}
             </span>
           </div>
@@ -7659,7 +7659,7 @@ export function App() {
             <img src={gachaTicketArt} alt="" aria-hidden="true" draggable={false} className="h-[30px] w-[54px] shrink-0 object-contain sm:h-[36px] sm:w-[64px]" style={{ filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.5))" }} />
             <span className="font-dot flex min-w-0 flex-col leading-none">
               <span className="nda-ticket-label whitespace-nowrap text-[11px] font-bold text-[#9adcff] sm:text-[12px]" title="新しいカードのガチャに1枚使うよ。毎日ログインで100枚もらえるよ。持っているカードはチケットなしで引けるよ。">ガチャチケット（毎日+100）</span>
-              <span className="text-[15px] font-bold text-[#ffe9a8] sm:text-[17px]" style={{ textShadow: "0 2px 0 rgba(0,0,0,0.65)" }}>
+              <span className="whitespace-nowrap text-[15px] font-bold text-[#ffe9a8] sm:text-[17px]" style={{ textShadow: "0 2px 0 rgba(0,0,0,0.65)", fontVariantNumeric: "tabular-nums" }}>
                 {profile.data?.summonEnergy ?? 100}<span className="text-[9px] text-[#b8c6e8]">枚</span>
               </span>
             </span>
@@ -7850,7 +7850,7 @@ export function App() {
                 draggable={false}
                 className="rivals-nav-icon"
               />
-              {t.label}
+              <span className="rivals-nav-label">{t.label}</span>
             </button>
             );
           })}
