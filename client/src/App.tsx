@@ -6466,14 +6466,14 @@ function DebugReset() {
   );
 }
 
-// Player identity setup: on first launch the player first
-// decides their own in-game name, then picks an avatar
-// type (100 dot-art standing figures, 50 male /
-// 50 female). The screen uses the full width/height on
-// phone and PC alike: a big name field, then a large
-// avatar grid beside a big standing preview. The same
-// screen reopens from the top bar to change either later;
-// saving persists both server-side.
+// Player identity setup (nda-profile-v2, 2026-12-25 renewal):
+// one-screen atelier — a live stage preview (home plate +
+// story-map miniature), name plate with a name dice, category
+// tabs, an avatar shelf and a sticky decide bar. The same
+// screen serves first launch and later edits; saving persists
+// name + avatar server-side exactly as before.
+const PROFILE_NAME_HEADS = ["ネム", "ホシ", "ツキ", "ソラ", "カゼ", "ユキ", "ハナ", "モリ", "ウミ", "ヒカリ", "ヨル", "アサ", "ルリ", "コハク", "シロ", "クロ"];
+const PROFILE_NAME_TAILS = ["ドン", "マル", "スケ", "タロウ", "ヒメ", "ノスケ", "ポン", "リン", "ガラス", "バード", "ウルフ", "キャット", "ドラゴン", "ナイト", "メイジ", "の助"];
 function ProfileSetup({
   initialName,
   initialAvatarId,
@@ -6488,20 +6488,17 @@ function ProfileSetup({
   onCancel?: () => void;
 }) {
   const queryClient = useQueryClient();
-  const [step, setStep] = useState<1 | 2>(1);
   const [name, setName] = useState(initialName);
   const [nameError, setNameError] = useState<string | null>(null);
   const [gender, setGender] = useState<"male" | "female" | "monster">(
     avatarById(initialAvatarId)?.gender ?? "male",
   );
-  const [avatarId, setAvatarId] = useState<string | null>(initialAvatarId);
+  const [avatarId, setAvatarId] = useState<string>(initialAvatarId ?? "m01");
+  const [diceSpin, setDiceSpin] = useState(0);
   const save = useMutation({
     mutationFn: async () =>
-      await api.setPlayerProfile({ name: name.trim(), avatarId: avatarId ?? "m01" }),
+      await api.setPlayerProfile({ name: name.trim(), avatarId }),
     onSuccess: (res) => {
-      // nda-avatar-decide-v1: 保存できたら再取得を待たず即進む。
-      // 再取得が遅い/失敗すると「この姿で決定」を押しても
-      // セットアップ画面から進まなかった。
       queryClient.setQueryData(["profile"], (old: unknown) =>
         old && typeof old === "object"
           ? { ...(old as Record<string, unknown>), playerName: res.playerName, avatarId: res.avatarId }
@@ -6518,152 +6515,138 @@ function ProfileSetup({
       ),
   });
   const picked = avatarById(avatarId);
+  const shelf = AVATARS.filter((a) => a.gender === gender);
+  const trimmed = name.trim();
+  const canDecide = trimmed.length > 0 && !!picked && !save.isPending;
 
-  function toAvatarStep() {
-    if (!name.trim()) {
+  function decide() {
+    if (!trimmed) {
       setNameError("名前を入力してください");
+      document.getElementById("player-name")?.focus();
       return;
     }
     setNameError(null);
-    setStep(2);
+    save.mutate();
+  }
+  function rollName() {
+    const head = PROFILE_NAME_HEADS[Math.floor(Math.random() * PROFILE_NAME_HEADS.length)];
+    const tail = PROFILE_NAME_TAILS[Math.floor(Math.random() * PROFILE_NAME_TAILS.length)];
+    setName((head + tail).slice(0, 12));
+    setNameError(null);
+    setDiceSpin((n) => n + 1);
+  }
+  function rollAvatar() {
+    const pool = shelf.length ? shelf : AVATARS;
+    let next = pool[Math.floor(Math.random() * pool.length)];
+    if (pool.length > 1 && next.id === avatarId) next = pool[(pool.indexOf(next) + 1) % pool.length];
+    setAvatarId(next.id);
+    setDiceSpin((n) => n + 1);
   }
 
   return (
     <div
-      className="profile-setup fixed inset-0 z-50 flex flex-col items-center overflow-y-auto px-3 sm:px-6 lg:px-10"
+      className="profile-setup nda-profile-v2 fixed inset-0 z-50"
       role="dialog"
       aria-modal="true"
       aria-label={editing ? "名前とアバターを変更" : "名前とアバターを決める"}
-      style={{
-        background:
-          "radial-gradient(ellipse 90% 55% at 50% 0%, rgba(255,230,150,0.65), transparent 65%), radial-gradient(ellipse 70% 45% at 85% 30%, rgba(110,240,220,0.35), transparent 70%), linear-gradient(180deg, #7ec3ee 0%, #a8dcf2 34%, #cdeedd 68%, #f3e5bd 100%)",
-        paddingTop: "calc(var(--shell-top, 0px) + 18px)",
-        paddingBottom: "calc(var(--shell-bottom, 0px) + 22px)",
-        touchAction: "pan-y",
-      }}
     >
-      <div className="flex min-h-full w-full max-w-[1680px] flex-col">
-        <div className="flex items-start justify-between gap-3">
+      <div className="nda-profile-v2__frame">
+        <header className="nda-profile-v2__head">
           <div>
-            <p className="font-dot text-[13px] tracking-[0.3em] text-[#8a5f08] sm:text-[15px]">
-              {step === 1 ? "STEP 1 / 2" : "STEP 2 / 2"}
-            </p>
-            <h2
-              className="font-dot mt-1 text-[32px] leading-tight text-[#4a3200] sm:text-[46px]"
-              style={{ textShadow: "0 2px 0 #fff6dd, 0 4px 0 rgba(185,141,47,0.45), 0 0 18px rgba(255,215,106,0.7)" }}
-            >
-              {step === 1
-                ? editing
-                  ? "名前を変更しよう"
-                  : "きみの名前は？"
-                : "見た目タイプを選ぼう"}
-            </h2>
-            <p className="mt-2 text-[15px] font-bold text-[#5a3d05] sm:text-[17px]">
-              {step === 1
-                ? "ゲームの中で呼ばれる名前を決めよう。あとから変更もできるよ。"
-                : `${name.trim()} の姿を選ぼう。あとから変更もできるよ。`}
-            </p>
+            <p className="nda-profile-v2__kicker">{editing ? "プロフィール変更" : "冒険のはじまり"}</p>
+            <h2 className="nda-profile-v2__title font-dot">{editing ? "名前と姿を変えよう" : "きみの名前と姿は？"}</h2>
           </div>
           {editing && onCancel && (
-            <button
-              type="button"
-              onClick={onCancel}
-              aria-label="変更をやめる"
-              className="font-dot shrink-0 rounded-full px-4 py-2 text-[13px] font-bold text-[#5a3d05]"
-              style={{ background: "linear-gradient(180deg,#fffdf2,#ecd9a8)", border: "2px solid #b98d2f", boxShadow: "0 3px 0 rgba(110,79,8,.8)" }}
-            >
+            <button type="button" onClick={onCancel} aria-label="変更をやめる" className="nda-profile-v2__close font-dot">
               ✕ 閉じる
             </button>
           )}
-        </div>
+        </header>
 
-        {/* Step dots */}
-        <div className="mt-5 flex items-center gap-2" aria-hidden="true">
-          {[1, 2].map((s) => (
-            <span
-              key={s}
-              className="h-[8px] rounded-full transition-all duration-300"
-              style={{
-                width: step === s ? 44 : 18,
-                background: step >= s ? "#e8a91c" : "rgba(185,141,47,0.35)",
-                boxShadow: step >= s ? "0 0 10px rgba(244,201,47,0.9)" : "none",
-              }}
-            />
-          ))}
-        </div>
-
-        {step === 1 ? (
-          <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center py-10">
-            {/* A row of avatar figures fills the wide screen
-                and previews the newest types. */}
-            <div aria-hidden="true" className="mb-8 flex items-end justify-center gap-1 sm:gap-4">
-              {["m31", "f31", "m35", "f44", "m48"].map((id, i) => {
-                const a = avatarById(id);
-                return a ? (
-                  <img
-                    key={id}
-                    src={a.src}
-                    alt=""
-                    className="avatar-bob w-auto max-w-[19%] object-contain"
-                    style={{
-                      height: i === 2 ? "min(calc(var(--app-h, 100dvh) * 0.3), 230px)" : "min(calc(var(--app-h, 100dvh) * 0.24), 185px)",
-                      animationDelay: `${i * 0.18}s`,
-                      filter: "drop-shadow(0 10px 14px rgba(0,0,0,0.55))",
-                    }}
-                  />
-                ) : null;
-              })}
+        <div className="nda-profile-v2__body">
+          {/* Live stage: how the player looks at home and on the story map */}
+          <section className="nda-profile-v2__stage" aria-label="プレビュー">
+            <div className="nda-profile-v2__sky" aria-hidden="true">
+              <span className="nda-profile-v2__cloud nda-profile-v2__cloud--a" />
+              <span className="nda-profile-v2__cloud nda-profile-v2__cloud--b" />
+              <span className="nda-profile-v2__castle" />
+              <span className="nda-profile-v2__ground" />
             </div>
-            <label
-              htmlFor="player-name"
-              className="flex items-center gap-2 font-dot text-[17px] tracking-[0.25em] text-[#7a2d12] sm:text-[20px]"
-            >
-              <span aria-hidden="true" style={{ width: 7, height: 7, background: "#f4c92f", boxShadow: "2px 2px 0 #b8860b" }} />
-              名前
-              <span aria-hidden="true" style={{ width: 7, height: 7, background: "#38bdf8", boxShadow: "2px 2px 0 #1d6fa5" }} />
-            </label>
-            <div className="dot-name-field mt-3" style={{ minHeight: 92, padding: "0 20px", borderRadius: 18 }}>
-              <span aria-hidden="true" className="dot-name-arrow">▶</span>
-              <input
-                id="player-name"
-                {...FIELDS.setPlayerProfile.name}
-                // nda-polish-input-hint-v1: 同上（Enterは「次へ」表示）。
-                autoComplete="off"
-                autoCapitalize="off"
-                autoCorrect="off"
-                spellCheck={false}
-                enterKeyHint="next"
-                value={name}
-                autoFocus
-                onChange={(e) => setName(e.target.value)}
-                onKeyDown={(e) => {
-                  // nda-polish-ime-enter-v1: IME変換確定のEnterで
-                  // 次へ進まない。
-                  if (e.key === "Enter" && !e.nativeEvent.isComposing) toAvatarStep();
-                }}
-                placeholder="例：ネムドンの助"
-                className="font-dot min-w-0 flex-1 bg-transparent text-[30px] tracking-[0.08em] text-[#3a2c08] outline-none placeholder:text-[#9a7b3a] sm:text-[40px]"
-                style={{ caretColor: "#b96f06" }}
+            <div className="nda-profile-v2__plate">
+              {picked && <img src={picked.src} alt="" aria-hidden="true" className="nda-profile-v2__plate-face" draggable={false} />}
+              <span className="nda-profile-v2__plate-name font-dot">{trimmed || "なまえ"}</span>
+              <span className="nda-profile-v2__plate-lv">Lv1</span>
+            </div>
+            {picked && (
+              <img
+                key={picked.id}
+                src={picked.src}
+                alt={`${picked.label}のアバター`}
+                className="nda-profile-v2__hero avatar-bob"
+                draggable={false}
               />
-              <span className="shrink-0 text-[14px] font-bold text-[#8a6d2f]">{name.trim().length}/12</span>
+            )}
+            <div className="nda-profile-v2__hero-shadow" aria-hidden="true" />
+            <p className="nda-profile-v2__picked-label font-dot">{picked ? picked.label : "姿を選んでね"}</p>
+            <div className="nda-profile-v2__story-mini" aria-hidden="true">
+              <span className="nda-profile-v2__story-path" />
+              {picked && <img src={picked.src} alt="" className="nda-profile-v2__story-avatar" draggable={false} />}
+              <span className="nda-profile-v2__story-name">{trimmed || "なまえ"}</span>
             </div>
-            {nameError && <p className="mt-3 text-[15px] font-bold text-[#b3261e]">{nameError}</p>}
-            <button
-              type="button"
-              onClick={toAvatarStep}
-              className="dot-summon-btn mt-7"
-              style={{ minHeight: 76, fontSize: 26 }}
-              aria-label="名前を決めてアバター選択へ進む"
-            >
-              <span aria-hidden="true" className="dot-summon-spark" />
-              <span>この名前で決定</span>
-              <span aria-hidden="true" className="dot-summon-spark dot-summon-spark--gold" />
-            </button>
-          </div>
-        ) : (
-          <div className="mt-6 flex flex-1 flex-col">
-            {/* Male / female sort */}
-            <div className="mx-auto flex w-full max-w-3xl gap-3" role="tablist" aria-label="アバターの分類">
+          </section>
+
+          <section className="nda-profile-v2__panel">
+            <label htmlFor="player-name" className="nda-profile-v2__label font-dot">
+              <span aria-hidden="true" className="nda-profile-v2__dot nda-profile-v2__dot--gold" />
+              名前
+              <span aria-hidden="true" className="nda-profile-v2__dot nda-profile-v2__dot--sky" />
+            </label>
+            <div className="nda-profile-v2__name-row">
+              <div className="dot-name-field nda-profile-v2__name-field">
+                <span aria-hidden="true" className="dot-name-arrow">▶</span>
+                <input
+                  id="player-name"
+                  {...FIELDS.setPlayerProfile.name}
+                  autoComplete="off"
+                  autoCapitalize="off"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  enterKeyHint="done"
+                  value={name}
+                  onChange={(e) => { setName(e.target.value); setNameError(null); }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.nativeEvent.isComposing) decide();
+                  }}
+                  placeholder="例：ネムドンの助"
+                  className="font-dot nda-profile-v2__name-input"
+                  style={{ caretColor: "#b96f06" }}
+                />
+                <span className="nda-profile-v2__count">{trimmed.length}/12</span>
+              </div>
+              <button
+                type="button"
+                onClick={rollName}
+                className="nda-profile-v2__dice font-dot"
+                aria-label="名前をおまかせで決める"
+              >
+                <span key={diceSpin} aria-hidden="true" className="nda-profile-v2__dice-face"><i /><i /><i /><i /><i /></span>
+                おまかせ
+              </button>
+            </div>
+            {nameError && <p className="nda-profile-v2__error" role="alert">{nameError}</p>}
+
+            <div className="nda-profile-v2__shelf-head">
+              <span className="nda-profile-v2__label font-dot">
+                <span aria-hidden="true" className="nda-profile-v2__dot nda-profile-v2__dot--pink" />
+                姿
+                <span className="nda-profile-v2__shelf-count">{shelf.length}種</span>
+              </span>
+              <button type="button" onClick={rollAvatar} className="nda-profile-v2__dice font-dot" aria-label="姿をおまかせで決める">
+                <span aria-hidden="true" className="nda-profile-v2__dice-face"><i /><i /><i /><i /><i /></span>
+                おまかせ
+              </button>
+            </div>
+            <div className="nda-profile-v2__tabs" role="tablist" aria-label="アバターの分類">
               {(
                 [
                   { id: "male", label: "男の子" },
@@ -6677,147 +6660,54 @@ function ProfileSetup({
                   role="tab"
                   aria-selected={gender === t.id}
                   onClick={() => setGender(t.id)}
-                  className="dot-chip-btn min-h-[56px] flex-1 rounded-2xl font-dot text-[19px] sm:text-[22px]"
-                  style={{
-                    background: gender === t.id ? (t.id === "male" ? "linear-gradient(180deg,#5ec8e8,#1f7ac0)" : t.id === "female" ? "linear-gradient(180deg,#ff9ec4,#e5488c)" : "linear-gradient(180deg,#8ee86a,#2f9e44)") : "linear-gradient(180deg,#fffdf2,#ecd9a8)",
-                    color: gender === t.id ? "#ffffff" : "#6b4d12",
-                    border: "2px solid #b98d2f",
-                    textShadow: gender === t.id ? "0 1.5px 0 rgba(0,0,0,0.35)" : "0 1px 0 #fff",
-                  }}
+                  className={`nda-profile-v2__tab font-dot${gender === t.id ? ` is-active is-${t.id}` : ""}`}
                 >
                   {t.label}
                 </button>
               ))}
             </div>
 
-            <div className="mt-5 flex flex-1 flex-col gap-5 lg:flex-row lg:items-start">
-              {/* Picked preview: name top-left, standing figure below */}
-              <div
-                className="relative mx-auto w-full max-w-[420px] shrink-0 overflow-hidden rounded-3xl lg:sticky lg:top-0 lg:mx-0 lg:w-[400px] lg:max-w-none xl:w-[460px]"
-                style={{
-                  background:
-                    "radial-gradient(ellipse 80% 60% at 50% 88%, rgba(255,215,106,0.55), transparent 70%), linear-gradient(180deg, rgba(255,253,242,0.96), rgba(246,231,194,0.96))",
-                  border: "2.5px solid #b98d2f",
-                  boxShadow: "0 14px 36px rgba(80,55,0,0.35), inset 0 0 0 2px rgba(255,246,221,0.8), inset 0 1px 0 #fff",
-                }}
-              >
-                <div className="absolute left-4 top-3 z-10">
-                  <p
-                    className="font-dot max-w-[320px] truncate text-[32px] leading-tight text-[#4a3200] sm:text-[38px]"
-                    style={{ textShadow: "0 2px 0 #fff6dd, 0 3px 0 rgba(185,141,47,0.4)" }}
+            <div className="nda-profile-v2__shelf" role="radiogroup" aria-label="アバター選択">
+              {shelf.map((a) => {
+                const selected = avatarId === a.id;
+                return (
+                  <button
+                    key={a.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    aria-label={`${a.label}のアバターを選ぶ`}
+                    onClick={() => setAvatarId(a.id)}
+                    className={`nda-profile-v2__card${selected ? " is-selected" : ""}`}
                   >
-                    {name.trim()}
-                  </p>
-                  <p className="mt-1 text-[15px] font-bold text-[#a83226]">
-                    {picked ? picked.label : "姿を選んでね"}
-                  </p>
-                </div>
-                <div className="flex h-[250px] items-end justify-center pt-20 sm:h-[380px] lg:h-[540px]">
-                  {picked ? (
-                    <img
-                      key={picked.id}
-                      src={picked.src}
-                      alt={`${picked.label}のアバター`}
-                      className="avatar-bob h-full w-auto object-contain"
-                      style={{ filter: "drop-shadow(0 10px 14px rgba(0,0,0,0.55))" }}
-                    />
-                  ) : (
-                    <p className="font-dot pb-24 text-[22px] text-[#b98d2f]">？？？</p>
-                  )}
-                </div>
-                <div
-                  aria-hidden="true"
-                  className="mx-auto mb-3 h-[14px] w-[55%] rounded-[50%]"
-                  style={{ background: "radial-gradient(ellipse, rgba(185,141,47,0.5), transparent 70%)" }}
-                />
-              </div>
-
-              {/* Avatar grid */}
-              <div className="grid flex-1 grid-cols-4 gap-2.5 sm:grid-cols-6 sm:gap-3 xl:grid-cols-8" role="radiogroup" aria-label="アバター選択">
-                {AVATARS.filter((a) => a.gender === gender).map((a) => {
-                  const selected = avatarId === a.id;
-                  return (
-                    <button
-                      key={a.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={selected}
-                      aria-label={`${a.label}のアバターを選ぶ`}
-                      onClick={() => setAvatarId(a.id)}
-                      className="relative flex flex-col items-center rounded-2xl px-1 pb-2 pt-2.5 transition-transform duration-150"
-                      style={{
-                        background: selected
-                          ? "linear-gradient(180deg, #fff3b0, #ffd76a 60%, #f4b92f)"
-                          : "linear-gradient(180deg, rgba(255,253,242,0.95), rgba(246,231,194,0.95))",
-                        border: selected ? "2.5px solid #b96f06" : "1.5px solid #d8b45a",
-                        boxShadow: selected
-                          ? "0 0 18px rgba(255,215,106,0.85), 0 6px 14px rgba(80,55,0,0.35), inset 0 1px 0 #fff"
-                          : "0 3px 8px rgba(80,55,0,0.18), inset 0 1px 0 #fff",
-                        transform: selected ? "translateY(-3px)" : "none",
-                      }}
-                    >
-                      {selected && (
-                        <span
-                          aria-hidden="true"
-                          className="font-dot absolute -right-1.5 -top-1.5 z-10 flex h-6 w-6 items-center justify-center rounded-full text-[13px] font-bold text-[#2a1c00]"
-                          style={{ background: "#ffd76a", boxShadow: "0 2px 8px rgba(0,0,0,0.5)" }}
-                        >
-                          ✓
-                        </span>
-                      )}
-                      <img
-                        src={a.src}
-                        alt=""
-                        aria-hidden="true"
-                        loading="lazy"
-                        className="h-[104px] w-auto object-contain sm:h-[148px] lg:h-[158px]"
-                        style={{ filter: "drop-shadow(0 4px 6px rgba(0,0,0,0.5))" }}
-                      />
-                      <span
-                        className="mt-1.5 flex min-h-[26px] w-full items-start justify-center text-center text-[11px] font-bold leading-tight sm:text-[12.5px]"
-                        style={{ color: selected ? "#7a2d12" : "#6b4d12" }}
-                      >
-                        {a.label}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
+                    {selected && <span aria-hidden="true" className="nda-profile-v2__check">✓</span>}
+                    <img src={a.src} alt="" aria-hidden="true" loading="lazy" draggable={false} />
+                    <span className="nda-profile-v2__card-label">{a.label}</span>
+                  </button>
+                );
+              })}
             </div>
+          </section>
+        </div>
 
-            {nameError && <p className="mt-3 text-center text-[15px] font-bold text-[#b3261e]">{nameError}</p>}
-            <div
-              className="sticky bottom-0 z-20 mx-auto mt-6 grid w-full max-w-3xl grid-cols-[130px_1fr] gap-3 pb-1 pt-3 sm:grid-cols-[170px_1fr]"
-              style={{ background: "linear-gradient(180deg, transparent, rgba(243,229,189,0.96) 38%)" }}
-            >
-              {nameError && (
-                <p className="col-span-2 text-center text-[15px] font-bold text-[#b3261e]" role="alert">
-                  {nameError}
-                </p>
-              )}
-              <button
-                type="button"
-                onClick={() => setStep(1)}
-                className="min-h-[68px] rounded-2xl font-dot text-[17px] font-bold text-[#5a3d05] sm:text-[19px]"
-                style={{ background: "linear-gradient(180deg,#fffdf2,#ecd9a8)", border: "2px solid #b98d2f", boxShadow: "0 4px 0 rgba(110,79,8,.85), inset 0 2px 0 #fff", textShadow: "0 1px 0 #fff" }}
-              >
-                ← 名前へ
-              </button>
-              <button
-                type="button"
-                disabled={!picked || save.isPending}
-                onClick={() => save.mutate()}
-                className="dot-summon-btn disabled:opacity-45"
-                style={{ minHeight: 68, fontSize: 22, letterSpacing: "0.05em", whiteSpace: "nowrap" }}
-                aria-label={picked ? `${picked.label}の姿で決定する` : "アバターを選んでください"}
-              >
-                <span aria-hidden="true" className="dot-summon-spark" />
-                <span>{save.isPending ? "保存中…" : picked ? "この姿で決定！" : "姿を選んでね"}</span>
-                <span aria-hidden="true" className="dot-summon-spark dot-summon-spark--gold" />
-              </button>
-            </div>
+        <footer className="nda-profile-v2__foot">
+          <div className="nda-profile-v2__summary" aria-hidden="true">
+            {picked && <img src={picked.src} alt="" draggable={false} />}
+            <span className="font-dot">{trimmed || "なまえ"}</span>
+            <span className="nda-profile-v2__summary-label">{picked?.label ?? ""}</span>
           </div>
-        )}
+          <button
+            type="button"
+            disabled={!canDecide}
+            onClick={decide}
+            className="dot-summon-btn nda-profile-v2__decide disabled:opacity-45"
+            aria-label={picked ? `${trimmed}、${picked.label}の姿で決定する` : "姿を選んでください"}
+          >
+            <span aria-hidden="true" className="dot-summon-spark" />
+            <span>{save.isPending ? "保存中…" : editing ? "この名前と姿に変更！" : "この名前と姿で決定！"}</span>
+            <span aria-hidden="true" className="dot-summon-spark dot-summon-spark--gold" />
+          </button>
+        </footer>
       </div>
     </div>
   );
