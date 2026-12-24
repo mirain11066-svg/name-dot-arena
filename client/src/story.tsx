@@ -27,7 +27,7 @@
 // 地面バリエーション／道縁取り／影／水氷きらめき／環境
 // パーティクル／エリア別ライティングも追加。
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import churiaGuide from "./assets/churia-guide-v3.webp";
 import storySprites from "./assets/story-sprites.webp";
 import storyObjects from "./assets/story-objects.webp"; // Pixel Grove (CC0)
@@ -517,7 +517,7 @@ const AREAS: AreaDef[] = [
       "OOOOOOOOOODOOOOOOOOO",
     ],
     enemies: [E("c1", 5, 5, 4, "邪霊スライム", 1700, 76), E("c2", 14, 8, 7, "邪霊コウモリ", 1650, 80)],
-    signs: { "4,5": "看板「城内は邪霊の気配で満ちている。奥の間に封印されたガチャがある」", "15,5": "看板「ワープクリスタルは各地の入口近くにある」" },
+    signs: { "4,5": "看板「城内は邪霊の気配で満ちている。奥の間に封印されたガチャがある」", "15,5": "看板「ワープジュエルは各地の入口近くにある」" },
     decor: [
       D(3,2,"soldier","兵士「城内に入れたのか。奥のガチャの間は、モンスターだらけだ」"),
       D(16,2,"soldier","兵士「頼むぞ、カード使い。ルーガリアを救ってくれ」"),
@@ -758,6 +758,7 @@ type Save = {
   areaId?: string; pos?: [number, number]; churiaPos?: [number, number];
   hp?: Record<string, { hp: number; maxHp: number }>;
   visitArea?: string; visitDefeated?: string[];
+  deckId?: number; // nda-story-jewel-v1 ワープジュエルで選んだバトルデッキ
 };
 const SAVE_KEY = "nda-story-v2";
 function loadSave(): Save {
@@ -767,7 +768,7 @@ function loadSave(): Save {
       introDone: !!v.introDone, unlocked: v.unlocked ?? 0, defeated: v.defeated ?? [],
       areaId: v.areaId, pos: v.pos, churiaPos: v.churiaPos, hp: v.hp ?? {},
       visitArea: v.visitArea ?? v.areaId ?? "forest",
-      visitDefeated: v.visitDefeated ?? v.defeated ?? [],
+      visitDefeated: v.visitDefeated ?? v.defeated ?? [], deckId: v.deckId,
     };
   } catch { /* ignore */ }
   return { introDone: false, unlocked: 0, defeated: [], hp: {}, visitArea: "forest", visitDefeated: [] };
@@ -1085,7 +1086,13 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
   const [msg, setMsg] = useState<string | null>(null);
   const [fade, setFade] = useState(0); // nda-story-v8 マップ遷移の暗転
   const [enemyPos, setEnemyPos] = useState<Record<string, [number, number]>>({});
-  const [warpOpen, setWarpOpen] = useState(false); // nda-story-v9 ワープUI
+  // nda-story-jewel-v1: ワープジュエル→デッキ／ワープ選択
+  const [jewel, setJewel] = useState<null | "menu" | "deck" | "warp">(null);
+  const [jewelHealed, setJewelHealed] = useState(false);
+  const [editIds, setEditIds] = useState<number[] | null>(null);
+  const [deckSearch, setDeckSearch] = useState("");
+  const [deckBusy, setDeckBusy] = useState(false);
+  const [deckNote, setDeckNote] = useState<string | null>(null);
   // nda-story-pad-only-v1: スマホは十字スライドパッドでのみ移動
   const [isPhone, setIsPhone] = useState(() => typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches);
   useEffect(() => {
@@ -1161,16 +1168,19 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
     return () => { alive = false; };
   }, [area]);
 
+  const queryClient = useQueryClient();
   const decksQuery = useQuery({ queryKey: ["decks"], queryFn: () => api.listDecks({}) });
   // セット済みデッキ（なければ所持の強い3枚）を既存バトルへ。
   const deck = useMemo(() => {
     const byId = new Map(cards.map((c) => [c.id, c]));
-    const saved = (decksQuery.data?.decks ?? []).find((d) => d.cardIds.length > 0);
+    const allDecks = decksQuery.data?.decks ?? [];
+    const saved = allDecks.find((d) => d.id === save.deckId && d.cardIds.length > 0)
+      ?? allDecks.find((d) => d.cardIds.length > 0);
     const fromDeck = (saved?.cardIds ?? []).map((id) => byId.get(id)).filter((c): c is Card => !!c && c.classId !== "item").slice(0, 3);
     const chosen = fromDeck.length ? fromDeck : cards.filter((c) => c.classId !== "item").sort((a, b) => b.hp - a.hp).slice(0, 3);
     const itemIds = (saved?.itemIds ?? []).filter((id) => byId.get(id)?.classId === "item").slice(0, 3);
     return { cards: chosen, cardIds: chosen.map((c) => c.id), itemIds };
-  }, [cards, decksQuery.data]);
+  }, [cards, decksQuery.data, save.deckId]);
 
   // nda-story-enemies-v1: 訪問ごとに出現プール16種から抽選（208種）
   const [visitSeed] = useState(() => Math.floor(Math.random() * 100000));
@@ -1196,7 +1206,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
   useEffect(() => {
     if (phase !== "map") return;
     const id = window.setInterval(() => {
-      if (encounter || storyBattleEnemy || msg) return;
+      if (encounter || storyBattleEnemy || msg || jewel) return;
       const [px, py] = posRef.current;
       setEnemyPos((prev) => {
         let changed = false;
@@ -1218,10 +1228,10 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
       });
     }, 520);
     return () => window.clearInterval(id);
-  }, [phase, area, encounter, storyBattleEnemy, msg]);
+  }, [phase, area, encounter, storyBattleEnemy, msg, jewel]);
   // 追跡で接触したらエンカウント
   useEffect(() => {
-    if (phase !== "map" || encounter || storyBattleEnemy || msg) return;
+    if (phase !== "map" || encounter || storyBattleEnemy || msg || jewel) return;
     const foe = enemiesHere.find((e) => e.x === pos[0] && e.y === pos[1]);
     if (!foe) return;
     stopWalk();
@@ -1231,7 +1241,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
     onBattleActiveChange?.(true); setEncounter(foe);
   }, [enemiesHere, pos, phase, encounter, storyBattleEnemy, msg]); // eslint-disable-line react-hooks/exhaustive-deps
   const stopWalk = useCallback(() => { pathRef.current = []; }, []);
-  // nda-story-v9: ワープクリスタルは入口近く。触る／隣に立つとワープUI。
+  // nda-story-v9: ワープジュエルは入口近く。触る／隣に立つとワープUI。
   const crystalPos = useMemo<[number, number]>(() => {
     const [ex, ey] = area.entry;
     for (const [dx, dy] of [[2, 0], [-2, 0], [0, -2], [2, -2], [-2, -2], [3, 0], [0, 2]] as const) {
@@ -1240,20 +1250,28 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
     }
     return area.entry;
   }, [area]);
-  // nda-story-hp-v1: ワープクリスタルに触るとデッキ全回復（倒れたカードも復活）
-  const healAtCrystal = useCallback(() => {
+  // nda-story-hp-v1: ワープジュエルに触るとデッキ全回復（倒れたカードも復活）
+  const healAtCrystal = useCallback((): boolean => {
     const cur = saveRef.current;
     const damaged = Object.values(cur.hp ?? {}).some((v) => v.hp < v.maxHp);
-    if (!damaged) return;
+    if (!damaged) return false;
     const ns = { ...cur, hp: {} };
     saveRef.current = ns;
     persist(ns);
-    setMsg("ワープクリスタルの光で、デッキが全回復した！");
+    return true;
   }, [persist]);
+  // nda-story-jewel-v1: 触ると全回復してデッキ／ワープ選択メニュー
+  const openJewel = useCallback(() => {
+    stopWalk();
+    setJewelHealed(healAtCrystal());
+    setMsg(null);
+    setDeckNote(null);
+    setJewel("menu");
+  }, [healAtCrystal, stopWalk]);
   useEffect(() => {
     if (phase !== "map" || encounter || storyBattleEnemy) return;
-    if (Math.abs(pos[0] - crystalPos[0]) + Math.abs(pos[1] - crystalPos[1]) <= 1) { healAtCrystal(); setWarpOpen(true); }
-  }, [pos, crystalPos, phase, encounter, storyBattleEnemy, healAtCrystal]);
+    if (Math.abs(pos[0] - crystalPos[0]) + Math.abs(pos[1] - crystalPos[1]) <= 1) openJewel();
+  }, [pos, crystalPos, phase, encounter, storyBattleEnemy, openJewel]);
 
   const enterAreaRaw = useCallback((id: string) => {
     const a = AREA_BY_ID.get(id)!;
@@ -1322,7 +1340,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
   useEffect(() => {
     const timer = window.setInterval(() => {
       const path = pathRef.current;
-      if (!path.length || encounter || storyBattleEnemy || msg) return;
+      if (!path.length || encounter || storyBattleEnemy || msg || jewel) return;
       const next = path[0];
       pathRef.current = path.slice(1);
       setPos((p) => { setChuriaPos(p); setFacingUp(next[1] < p[1]); return next; });
@@ -1366,7 +1384,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
       if (allDown) {
         setEncounter(null);
         onBattleActiveChange?.(false);
-        setMsg("デッキが全滅している……。ワープクリスタルに触ると全回復できるよ。");
+        setMsg("デッキが全滅している……。ワープジュエルに触ると全回復できるよ。");
         return;
       }
       setStoryBattleEnemy({ enemy: encounter, nonce: Date.now() });
@@ -1378,7 +1396,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
   function onStoryBattleEnd(won: boolean, info?: { fled?: boolean; partyHp?: { id: number; hp: number; maxHp: number }[] }) {
     // nda-victory-no-freeze-v1: 例外が起きても必ずマップへ戻る。
     // nda-story-hp-v1: HPはバトル終了後もそのまま（倒れたらHP0のまま。
-    // 復活はワープクリスタルの全回復のみ）。全滅でも続きの場所へ戻る。
+    // 復活はワープジュエルの全回復のみ）。全滅でも続きの場所へ戻る。
     // nda-story-flee-v1: 逃げたら当たった敵は消える（滞在中のみ）。
     const foe = storyBattleEnemy?.enemy;
     try {
@@ -1394,7 +1412,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
         setMsg(info?.fled ? `${foe.name}から逃げ切った！` : `${foe.name}を倒した！　カードに戻っていく……。`);
       } else {
         persist({ ...save, hp });
-        setMsg("全滅してしまった……。ワープクリスタルに触ると全回復できるよ。");
+        setMsg("全滅してしまった……。ワープジュエルに触ると全回復できるよ。");
       }
     } catch {
       try { setStoryBattleEnemy(null); setEncounter(null); } catch { /* 最終手段: 通常画面へ */ onClose(); }
@@ -1406,7 +1424,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
   // nda-story-v6: 1マス移動（十字キー・画面十字キー共通）。
   // 壁・装飾・敵・出口・戻りの判定はタップ移動と同じ。
   const stepOnce = useCallback((dx: number, dy: number) => {
-    if (encounter || storyBattleEnemy || msg || phase !== "map") return;
+    if (encounter || storyBattleEnemy || msg || jewel || phase !== "map") return;
     stopWalk();
     const nx = pos[0] + dx, ny = pos[1] + dy;
     const W2 = area.rows[0].length, H2 = area.rows.length;
@@ -1494,7 +1512,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
 
   function tapTile(x: number, y: number) {
     if (encounter || storyBattleEnemy) return;
-    if (x === crystalPos[0] && y === crystalPos[1]) { healAtCrystal(); setWarpOpen(true); return; }
+    if (x === crystalPos[0] && y === crystalPos[1]) { openJewel(); return; }
     if (msg) { setMsg(null); return; }
     const ch = area.rows[y][x];
     // nda-story-v4: 装飾・NPC・動物の調べもの。通行止め装飾は経路探索でも避ける。
@@ -1871,7 +1889,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
             return (
               <button type="button" disabled={!enabled} aria-label={enabled ? `${label}（近くに反応できるものがある）` : "調べる（近くに何もない）"}
                 onClick={() => {
-                  if (nearCrystal) { healAtCrystal(); setWarpOpen(true); return; }
+                  if (nearCrystal) { openJewel(); return; }
                   if (npc) { tapTile(npc.x, npc.y); return; }
                   if (signAt) tapTile(signAt[0], signAt[1]);
                 }}
@@ -1957,28 +1975,165 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
               style={{ background: "rgba(0,0,0,0.55)", border: "1.5px solid rgba(255,255,255,0.45)" }} />
           </div>
         )}
-        {warpOpen && !encounter && !storyBattleEnemy && (
-          <div className="absolute right-2 top-2 z-[12] w-[168px] rounded-xl border-2 border-[#8ad8ff] p-2"
-            style={{ background: "rgba(10,24,44,0.92)", boxShadow: "0 6px 18px rgba(0,0,0,0.45)" }} aria-label="ワープ先">
-            <p className="font-dot text-[12px] font-black text-[#bfe9ff]">ワープクリスタル</p>
-            <div className="mt-1 flex max-h-[46vh] flex-col gap-1 overflow-y-auto">
-              {PLAY_ORDER.map((id) => {
-                const a = AREA_BY_ID.get(id)!;
-                const unlocked = ORDER.indexOf(id) <= save.unlocked;
-                return (
-                  <button key={id} type="button" disabled={!unlocked || id === areaId}
-                    onClick={() => { setWarpOpen(false); enterArea(id); }}
-                    className="font-dot min-h-[34px] rounded-lg px-2 text-left text-[12.5px] font-black"
-                    style={{ background: id === areaId ? "#ffe9a8" : unlocked ? "#e8f6ff" : "#3a4656",
-                      color: unlocked || id === areaId ? "#12304a" : "#9fb2c4", opacity: unlocked ? 1 : 0.7 }}>
-                    {unlocked || id === areaId ? a.name : "まだ行けない"}
-                  </button>
-                );
-              })}
-            </div>
-            <button type="button" onClick={() => setWarpOpen(false)}
-              className="font-dot mt-1 min-h-[32px] w-full rounded-lg text-[12px] font-black text-white"
-              style={{ background: "rgba(255,255,255,0.16)" }}>閉じる</button>
+        {jewel && !encounter && !storyBattleEnemy && (
+          <div className="absolute inset-0 z-[16] flex items-start justify-center px-2 pt-10"
+            style={{ background: jewel === "menu" ? "transparent" : "rgba(6,10,24,0.55)" }}
+            onClick={() => setJewel(null)}>
+            {jewel === "menu" && (
+              <div className="w-[190px] rounded-xl border-2 border-[#8ad8ff] p-2"
+                style={{ background: "rgba(10,24,44,0.94)", boxShadow: "0 6px 18px rgba(0,0,0,0.45)", marginLeft: "auto" }}
+                aria-label="ワープジュエル" onClick={(e) => e.stopPropagation()}>
+                <p className="font-dot text-[13px] font-black text-[#bfe9ff]">ワープジュエル</p>
+                {jewelHealed && <p className="font-dot mt-0.5 text-[11.5px] font-bold text-[#8affc9]">デッキが全回復した！</p>}
+                <div className="mt-2 flex flex-col gap-1.5">
+                  <button type="button" className="font-dot min-h-[42px] rounded-lg text-[15px] font-black text-[#12304a]"
+                    style={{ background: "linear-gradient(180deg,#ffe9a8,#e8b84a)" }}
+                    onClick={() => { setEditIds(deck.cardIds); setDeckNote(null); setJewel("deck"); }}>デッキ</button>
+                  <button type="button" className="font-dot min-h-[42px] rounded-lg text-[15px] font-black text-[#12304a]"
+                    style={{ background: "linear-gradient(180deg,#bfe9ff,#7cc7ff)" }}
+                    onClick={() => setJewel("warp")}>ワープ</button>
+                  <button type="button" className="font-dot min-h-[34px] rounded-lg text-[12.5px] font-black text-white"
+                    style={{ background: "rgba(255,255,255,0.16)" }}
+                    onClick={() => setJewel(null)}>閉じる</button>
+                </div>
+              </div>
+            )}
+            {jewel === "warp" && (
+              <div className="w-full max-w-[420px] rounded-2xl border-2 border-[#8ad8ff] p-3"
+                style={{ background: "linear-gradient(180deg,#7ec3ee,#cfeafb 55%,#e8d29a)", boxShadow: "0 10px 28px rgba(0,0,0,0.5)" }}
+                aria-label="ワールドマップ" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center justify-between">
+                  <p className="font-dot text-[16px] font-black text-[#12304a]">ワールドマップ</p>
+                  <button type="button" className="font-dot min-h-[34px] rounded-full px-4 text-[12.5px] font-black text-white"
+                    style={{ background: "rgba(18,48,74,0.75)" }} onClick={() => setJewel(null)}>閉じる</button>
+                </div>
+                {/* nda-story-jewel-v1: ワープの時だけワールドマップ。点線の道＋台座ノード */}
+                <div className="relative mt-1" style={{ height: "min(58vh, 470px)" }}>
+                  <svg className="absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                    <polyline fill="none" stroke="#fff" strokeWidth="1.6" strokeDasharray="2.5 2.5" strokeLinecap="round"
+                      points={PLAY_ORDER.map((id, i) => `${[50, 78, 50, 22][i % 4]},${5 + i * (90 / (PLAY_ORDER.length - 1))}`).join(" ")} />
+                  </svg>
+                  {PLAY_ORDER.map((id, i) => {
+                    const a = AREA_BY_ID.get(id)!;
+                    const unlocked = ORDER.indexOf(id) <= save.unlocked;
+                    const x = [50, 78, 50, 22][i % 4];
+                    const y = 5 + i * (90 / (PLAY_ORDER.length - 1));
+                    const here = id === areaId;
+                    return (
+                      <button key={id} type="button" disabled={!unlocked || here}
+                        onClick={() => { setJewel(null); enterArea(id); }}
+                        className="font-dot absolute flex -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 whitespace-nowrap"
+                        style={{ left: `${x}%`, top: `${y}%`, opacity: unlocked ? 1 : 0.65 }}
+                        aria-label={unlocked ? `${a.name}へワープ` : "まだ行けない"}>
+                        <span aria-hidden="true" className="block shrink-0 rounded-full"
+                          style={{ width: here ? 30 : 24, height: here ? 30 : 24,
+                            background: here ? "radial-gradient(circle at 50% 35%, #fff3c4, #e8b84a 70%)"
+                              : unlocked ? "radial-gradient(circle at 50% 35%, #bfe9ff, #2f7fd0 72%)" : "#8a97a5",
+                            border: "2.5px solid #fff", boxShadow: "0 3px 8px rgba(0,0,0,0.4)" }} />
+                        <span className="rounded-full px-2 py-0.5 text-[11.5px] font-black"
+                          style={{ background: here ? "#ffe9a8" : unlocked ? "rgba(255,255,255,0.92)" : "rgba(70,84,100,0.85)",
+                            color: unlocked || here ? "#12304a" : "#c8d4e0" }}>
+                          {unlocked || here ? a.name : "まだ行けない"}{here ? "（現在地）" : ""}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+            {jewel === "deck" && (
+              <div className="flex max-h-[86vh] w-full max-w-[440px] flex-col rounded-2xl border-2 border-[#e8b84a] p-3"
+                style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0)", boxShadow: "0 10px 28px rgba(0,0,0,0.5)" }}
+                aria-label="デッキ編成" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center justify-between">
+                  <p className="font-dot text-[16px] font-black text-[#4a3200]">デッキ</p>
+                  <button type="button" className="font-dot min-h-[34px] rounded-full px-4 text-[12.5px] font-black text-white"
+                    style={{ background: "rgba(90,61,5,0.8)" }} onClick={() => setJewel(null)}>閉じる</button>
+                </div>
+                <p className="font-dot mt-1 text-[12px] font-black text-[#8a6a24]">バトルデッキの選択</p>
+                <div className="mt-1 flex max-h-[118px] flex-col gap-1 overflow-y-auto">
+                  {(decksQuery.data?.decks ?? []).filter((d) => d.cardIds.length > 0).map((d) => {
+                    const names = d.cardIds.map((cid) => cards.find((c) => c.id === cid)?.name ?? "?").join("・");
+                    const active = save.deckId === d.id || (!save.deckId && d.cardIds.join() === deck.cardIds.join());
+                    return (
+                      <button key={d.id} type="button"
+                        className="font-dot min-h-[36px] rounded-lg px-2.5 text-left text-[12.5px] font-black"
+                        style={{ background: active ? "#ffe9a8" : "#fff", color: "#4a3200",
+                          border: active ? "2px solid #a87b14" : "1.5px solid #d8c28a" }}
+                        onClick={() => {
+                          persist({ ...saveRef.current, deckId: d.id, hp: {} });
+                          setEditIds(d.cardIds.slice(0, 3));
+                          setDeckNote(`「${d.name}」をバトルデッキにした`);
+                        }}>
+                        {d.name}<span className="block truncate text-[11px] font-bold text-[#8a6a24]">{names}</span>
+                      </button>
+                    );
+                  })}
+                  {(decksQuery.data?.decks ?? []).filter((d) => d.cardIds.length > 0).length === 0 && (
+                    <p className="font-dot text-[12px] font-bold text-[#8a6a24]">保存デッキはまだない。下で編成して保存できる</p>
+                  )}
+                </div>
+                <p className="font-dot mt-2 text-[12px] font-black text-[#8a6a24]">編成（3枚まで・LRは1枚まで）</p>
+                <div className="mt-1 flex gap-1.5">
+                  {[0, 1, 2].map((slot) => {
+                    const c = cards.find((x) => x.id === (editIds ?? deck.cardIds)[slot]);
+                    return (
+                      <span key={slot} className="font-dot flex min-h-[40px] flex-1 items-center justify-center rounded-lg px-1 text-center text-[12px] font-black"
+                        style={{ background: c ? "#ffe9a8" : "rgba(255,255,255,0.6)", color: "#4a3200", border: "1.5px dashed #a87b14" }}>
+                        {c ? `${c.name} Lv${getCardLevel(c.id).lv}` : "空き"}
+                      </span>
+                    );
+                  })}
+                </div>
+                <input value={deckSearch} onChange={(e) => setDeckSearch(e.target.value)}
+                  placeholder="カード名で探す" aria-label="カード名で探す"
+                  className="font-dot mt-2 min-h-[38px] w-full rounded-lg px-3 text-[13px] font-bold"
+                  style={{ background: "#fff", border: "1.5px solid #d8c28a", color: "#4a3200" }} />
+                <div className="mt-1.5 grid flex-1 grid-cols-2 gap-1 overflow-y-auto" style={{ minHeight: 90 }}>
+                  {cards.filter((c) => c.classId !== "item" && (!deckSearch || c.name.includes(deckSearch)))
+                    .slice().sort((a, b) => b.hp - a.hp).slice(0, 120).map((c) => {
+                      const cur = editIds ?? deck.cardIds;
+                      const picked = cur.includes(c.id);
+                      return (
+                        <button key={c.id} type="button"
+                          className="font-dot min-h-[38px] rounded-lg px-2 text-left text-[12px] font-black"
+                          style={{ background: picked ? "#ffe9a8" : "#fff", color: "#4a3200",
+                            border: picked ? "2px solid #a87b14" : "1.5px solid #e2d2a4" }}
+                          onClick={() => {
+                            if (picked) { setEditIds(cur.filter((x) => x !== c.id)); return; }
+                            if (cur.length >= 3) { setDeckNote("デッキは3枚まで"); return; }
+                            const rarity = (c as { rarity?: string }).rarity;
+                            if (rarity === "lr" && cur.some((x) => (cards.find((y) => y.id === x) as { rarity?: string } | undefined)?.rarity === "lr")) {
+                              setDeckNote("LRは1枚まで"); return;
+                            }
+                            setEditIds([...cur, c.id]);
+                          }}>
+                          {c.name}<span className="block text-[10.5px] font-bold text-[#8a6a24]">Lv{getCardLevel(c.id).lv}・HP{scaledStats(c, getCardLevel(c.id).lv).hp}</span>
+                        </button>
+                      );
+                    })}
+                </div>
+                {deckNote && <p className="font-dot mt-1.5 text-[12px] font-black text-[#7a4a00]">{deckNote}</p>}
+                <button type="button" disabled={deckBusy || (editIds ?? deck.cardIds).length === 0}
+                  className="font-dot mt-2 min-h-[44px] w-full rounded-lg text-[15px] font-black text-[#12304a]"
+                  style={{ background: "linear-gradient(180deg,#ffe9a8,#e8b84a)", opacity: deckBusy ? 0.6 : 1 }}
+                  onClick={async () => {
+                    const ids = (editIds ?? deck.cardIds).slice(0, 3);
+                    const curDeck = (decksQuery.data?.decks ?? []).find((d) => d.id === save.deckId);
+                    setDeckBusy(true);
+                    try {
+                      const r = await api.saveDeck({ id: curDeck?.id, name: curDeck?.name ?? "ストーリーデッキ", cardIds: ids, itemIds: deck.itemIds });
+                      persist({ ...saveRef.current, deckId: r.id, hp: {} });
+                      await queryClient.invalidateQueries({ queryKey: ["decks"] });
+                      setDeckNote("編成を保存した");
+                    } catch (e) {
+                      setDeckNote(e instanceof Error ? e.message : "保存に失敗した");
+                    } finally { setDeckBusy(false); }
+                  }}>
+                  {deckBusy ? "保存中…" : "この編成で保存"}
+                </button>
+              </div>
+            )}
           </div>
         )}
         {msg && !encounter && !storyBattleEnemy && (
@@ -2025,7 +2180,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId }: { 
                 minionKindIds: [pickStoryEnemyKind(areaId, visitSeed + 901).id, pickStoryEnemyKind(areaId, visitSeed + 1777).id],
                 enemyHp: storyBattleEnemy.enemy.hp,
                 enemyAtk: storyBattleEnemy.enemy.atk,
-                enemyLv: 1 + Math.max(0, PLAY_ORDER.indexOf(areaId)) * 7, // nda-card-level-v1 エリア基準Lv
+                enemyLv: 1 + Math.max(0, PLAY_ORDER.indexOf(areaId)) * 4, // nda-story-enemy-lv-down-v1 エリア基準Lv（下げた帯）
                 startHp: Object.fromEntries(Object.entries(save.hp ?? {}).map(([k, v]) => [Number(k), v])),
                 areaId,
                 deckCardIds: deck.cardIds,

@@ -6917,7 +6917,7 @@ function TitleScreen({ leaving, onStart, heroCards }: { leaving: boolean; onStar
       >
         {t(getLanguage(), "share")}
       </button>
-      <p className="font-dot" style={{ position: "absolute", left: 16, bottom: 56, zIndex: 6, margin: 0, padding: "8px 14px", borderRadius: 999, background: "rgba(43,26,0,.62)", border: "2px solid rgba(255,214,110,.9)", color: "#ffe9a8", fontSize: 13, fontWeight: 900 }}>カードやCPは自動で保存されるよ</p>
+            {/* nda-title-no-autosave-note-v1: 自動保存の説明は出さない */}
       <p className="title-credit font-dot">POILAB</p>
     </div>
   );
