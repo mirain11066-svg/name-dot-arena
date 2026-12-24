@@ -7632,7 +7632,7 @@ export function App() {
         {tab === "summon" && (
           <SummonView onDeck={() => setTab("deck")} onBattle={() => { setBattleEntry({ mode: "cpu", nonce: Date.now() }); setTab("battle"); }} cards={cards} />
         )}
-        {tab === "story" && <StoryView onClose={() => setTab("summon")} />} {/* nda-story-v1 上部UI以外はストーリーのみ */}
+        {tab === "story" && <StoryView onClose={() => setTab("summon")} cards={cards} />} {/* nda-story-v1 上部UI以外はストーリーのみ */}
         {tab === "cards" && (
           <CardsHubView
             cards={cards}
