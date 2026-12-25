@@ -157,7 +157,7 @@ export async function buildTutorialParty(
 // ストーリー側が到着時にこの印を付け、ガチャ会話の先頭で読む。
 export const HOME_ARRIVAL_KEY = "nda-home-arrival-v1";
 export const HOME_ARRIVAL_LINE =
-  "ここがアリーナ王国よ♡　ここがホーム画面よ。まずはガチャとデッキ編成を教えてあげる";
+  "着いたわね、マスター♡　ここがアリーナ王国の中心、ネームドガチャのある広場よ。約束どおり、まずはガチャとデッキ編成を教えてあげる"; // nda-opening-polish-v1 到着と場所を一続きに
 
 // ---- 会話ウィンドウ（ストーリーのテキストウィンドウと同じ見た目） ----
 function useConvReserve(wait: boolean) {
@@ -298,7 +298,7 @@ type StepDef = {
 };
 const STEPS: Record<string, StepDef> = {
   "summon-talk": { talk: [
-    "さあマスター、ここが本番よ♡　これはネームドガチャ",
+    "さあマスター、約束のガチャよ♡　目の前にあるのがネームドガチャ",
     "チケットに好きな名前を書いて、上の段へ入れて、ダイヤルを回すの。実際にやってみてちょうだい",
   ] },
   "monster-name": {
@@ -370,32 +370,36 @@ const STEPS: Record<string, StepDef> = {
     allow: "[data-nda-tut='deck-new']",
   },
   "deck-monster": {
-    wait: "モンスターの右上の＋を押してデッキに入れてちょうだい。3枚まで、LRは1枚までよ",
-    allow: "[data-nda-tut='deck-add-monster']",
+    wait: "カードをタップすると詳細が見えるわ。右上の＋か、詳細の「デッキに追加」で入れてちょうだい。3枚まで、LRは1枚までよ♡",
+    allow: "[data-nda-tut='deck-add-monster'], [data-nda-tut='deck-card'], [data-nda-tut='deck-detail-close'], .collection-detail-overlay",
+    glow: "[data-nda-tut='deck-add-monster']",
   },
   "deck-item-tab": {
-    wait: "入ったわね♡　次は「アイテム」タブを押してちょうだい",
-    allow: "[data-nda-tut='deck-tab-item']",
+    wait: "入ったわね♡　詳細を開いてたら「閉じる」を押して、次は「アイテム」タブを押してちょうだい",
+    allow: "[data-nda-tut='deck-tab-item'], [data-nda-tut='deck-detail-close'], .collection-detail-overlay",
+    glow: "[data-nda-tut='deck-tab-item']",
   },
   "deck-item": {
-    wait: "アイテムの右上の＋を押して入れてちょうだい。3枚まで持ち込めるのよ♡",
-    allow: "[data-nda-tut='deck-add-item']",
+    wait: "アイテムもカードをタップで詳細が見えるわ。右上の＋か「デッキに追加」で入れてちょうだい。3枚まで持ち込めるのよ♡",
+    allow: "[data-nda-tut='deck-add-item'], [data-nda-tut='deck-card'], [data-nda-tut='deck-detail-close'], .collection-detail-overlay",
+    glow: "[data-nda-tut='deck-add-item']",
   },
   "deck-save": {
-    wait: "組めたら「デッキを保存」を押してちょうだい。迷ったら保存後に「おまかせ編成」も使えるわ",
-    allow: "[data-nda-tut='deck-save']",
+    wait: "組めたら、詳細を開いてたら「閉じる」を押して「デッキを保存」を押してちょうだい。迷ったら保存後に「おまかせ編成」も使えるわ",
+    allow: "[data-nda-tut='deck-save'], [data-nda-tut='deck-detail-close'], .collection-detail-overlay",
+    glow: "[data-nda-tut='deck-save']",
   },
   "deck-done-talk": { talk: [
     "保存できたわね♡　保存したデッキはバトルでそのまま使えるの",
-    "…あら、マスター。外が騒がしいわ。何か起きてるみたい", // nda-tutorial-dedup-v1 予兆だけ
-    "最後にバトルも実際にやってみましょ。レンタルカードを2枚貸してあげるわ♡",
+    "…あら、マスター。広場の方が騒がしいわ。何か起きてるみたい", // nda-opening-polish-v1 予兆だけ、現象説明は繰り返さない
+    "最後にバトルも実際にやってみましょ。引いた子に、レンタルカードを2枚貸してあげるわ♡",
   ] },
   // nda-tutorial-battle-v1: 敵はアリーナ王国（ホーム画面）に
   // 現れ、タップすると既存バトル仕様で実操作バトルに入る。
   "battle-enemy-talk": { talk: [
-    "見て、マスター。王国の広場にスライムが現れたわ", // nda-tutorial-dedup-v1 出現はここだけ
-    "引いた子1枚に、レンタルカードを2枚貸してあげる。合わせて3枚で戦うのよ♡",
-    "相手全員を倒せば勝ち。敵をタップして、バトルをはじめましょ",
+    "見て、マスター。広場にスライムが現れたわ。カードから飛び出した子ね", // nda-opening-polish-v1 出現はここだけ
+    "引いた子1枚とレンタル2枚、合わせて3枚で戦うのよ♡",
+    "相手を倒せば勝ち。スライムをタップして、バトルをはじめましょ",
   ] },
   "battle-enemy": {
     wait: "敵をタップしてバトルをはじめてちょうだい♡",
@@ -409,10 +413,12 @@ const STEPS: Record<string, StepDef> = {
     glow: ".battle-skill-btn, .nda-item-bag--chance, .nda-item-tray-v1 button, .nda-item-preview-v1 button",
   },
   "battle-done-talk": { talk: [
-    "やったわね、マスター♡　王国の敵を倒したわ",
+    "やったわね、マスター♡　広場のスライムを倒したわ",
     "アイテムは「アイテム使用チャンス！」の時に使えるの。1試合に最大3枚までよ",
-    "今のスライムみたいに、カードから飛び出したモンスターが各地で暴れてるの。原因はまだ分かってないわ", // nda-tutorial-dedup-v1 現象の説明
-    "チュートリアルはこれでおしまい。このままストーリーモードへ行って、様子を見に行きましょ♡",
+    // nda-opening-polish-v1: 現象は石像の会話で説明済み。ここでは
+    // 次の目的地という新しい情報だけを渡してストーリーへつなぐ。
+    "王国の人たちの話では、騒ぎが最初に起きたのは氷山の国ルーガリアらしいの。ガチャそのものが邪霊化した、って噂よ",
+    "チュートリアルはこれでおしまい。森を抜けて、ルーガリアを目指しましょ♡",
   ] },
   "battle-retry-talk": { talk: [
     "あらら、負けちゃったわね。でも大丈夫、レンタルカードはまた貸してあげる",
@@ -865,7 +871,7 @@ export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon, onG
       <ConversationWindow
         key={step}
         lines={arrival ? [HOME_ARRIVAL_LINE, ...def.talk] : def.talk}
-        finishLabel={step === "item-done-talk" ? "デッキ編成へ ▼" : step === "deck-done-talk" ? "アリーナ王国へ ▼" : step === "battle-done-talk" ? "ストーリーモードへ ▼" : "タップで進む ▼"}
+        finishLabel={step === "item-done-talk" ? "デッキ編成へ ▼" : step === "deck-done-talk" ? "広場へ ▼" : step === "battle-done-talk" ? "ストーリーモードへ ▼" : "タップで進む ▼"}
         onFinish={finishTalk}
       />
     );

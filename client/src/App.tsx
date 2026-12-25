@@ -4641,9 +4641,27 @@ function DeckView({
   // ability) before deciding, with the add/remove action
   // right there in the dialog.
   const [detailCard, setDetailCard] = useState<Card | null>(null);
+  // nda-deck-detail-collection-v1: デッキ一覧で開いた場合は
+  // そのデッキへの追加／外す、編集中に開いた場合は編集中
+  // デッキへの追加／外す。表示はコレクション詳細と同型。
+  const [detailDeckId, setDetailDeckId] = useState<number | null>(null);
+  const [detailOpen, setDetailOpen] = useState(false);
   const [formCard, setFormCard] = useState<Fighter | null>(null);
-  const [, setDeckShowDetail] = useState(false);
-  const [, setDeckPreview] = useState(false);
+  const openDeckDetail = (card: Card, deckId: number | null) => {
+    setFormCard(null);
+    setDetailOpen(false);
+    setNotice(null);
+    setDetailDeckId(deckId);
+    setDetailCard(card);
+  };
+  const closeDeckDetail = () => { setDetailCard(null); setDetailDeckId(null); setFormCard(null); };
+  // コレクション詳細と同じく、開いている間は背景を止める。
+  useEffect(() => {
+    if (!detailCard) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = prev; };
+  }, [detailCard]);
   const [saveError, setSaveError] = useState<string | null>(null);
   // Card-set演出: the just-added card pops into its slot
   // with a flash ring (keyed remount replays the animation).
@@ -4737,6 +4755,155 @@ function DeckView({
     }
   }
 
+  // nda-deck-detail-collection-v1 (2026-12-25): デッキ編成で
+  // カードをタップした時はコレクションで出るのと同じ詳細
+  // （大きなカード＋右／下の詳細＋スマホの開閉）で出す。
+  // 違いは下のボタンだけ: デッキに追加／デッキから外すと
+  // 閉じるのみ。プレビュー・保存・削除・コピー・お気に入り・
+  // シェア・前後移動などコレクション要素は一切付けない。
+  const renderDeckDetail = () => {
+    if (!detailCard) return null;
+    const detail = detailCard;
+    const listDeck = detailDeckId != null ? decks.find((d) => d.id === detailDeckId) : undefined;
+    const inDeck = listDeck
+      ? (detail.classId === "item" ? listDeck.itemIds : listDeck.cardIds).includes(detail.id)
+      : editing
+        ? (detail.classId === "item" ? editing.itemIds : editing.cardIds).includes(detail.id)
+        : false;
+    const toggleFromDetail = () => {
+      if (listDeck) {
+        // 一覧から開いた分はその場で保存し、ボタンは追加／
+        // 外すに切り替わる（閉じずに取り消せる）。
+        const isItem = detail.classId === "item";
+        const ids = isItem ? listDeck.itemIds : listDeck.cardIds;
+        if (!inDeck) {
+          if (isItem && ids.length >= 3) { setNotice("アイテムは最大3枚まで"); return; }
+          if (!isItem && ids.length >= 3) { setNotice("モンスターは最大3枚まで"); return; }
+          if (!isItem && detail.rarity === "lr" && listDeck.cardIds.some((x) => byId.get(x)?.rarity === "lr")) {
+            setNotice("LRカードはデッキに1枚まで"); return;
+          }
+        }
+        setNotice(null);
+        save.mutate({
+          id: listDeck.id,
+          name: listDeck.name,
+          cardIds: isItem ? listDeck.cardIds : inDeck ? listDeck.cardIds.filter((x) => x !== detail.id) : [...listDeck.cardIds, detail.id],
+          itemIds: isItem ? (inDeck ? listDeck.itemIds.filter((x) => x !== detail.id) : [...listDeck.itemIds, detail.id]) : listDeck.itemIds,
+        });
+        return;
+      }
+      if (detail.classId === "item") toggleItem(detail.id);
+      else toggleMonster(detail.id);
+      // 追加／外すの結果（満員・LR制限の知らせ含む）を
+      // この画面で見せ、閉じるのはプレイヤーに任せる。
+    };
+    return (
+      <div
+        className="collection-detail-overlay fixed inset-0 z-[70] flex items-end justify-center bg-black/70 p-2 shell-pb-4 sm:items-center sm:p-4"
+        role="dialog"
+        aria-label={`${detail.name}の詳細`}
+        onClick={closeDeckDetail}
+      >
+        <div
+          className="collection-detail-scroll h-[calc(calc(var(--app-h,_100dvh)_*_0.94)_-_var(--shell-bottom,0px))] w-full max-w-[1420px] overflow-y-auto px-2 py-2"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeDeckDetail();
+            else e.stopPropagation();
+          }}
+        >
+          <DetailHeading label="カード詳細" />
+          <div className="detail-layout flex flex-col items-stretch gap-3 sm:flex-row sm:items-start">
+            <div className="detail-cardcol mx-auto w-full shrink-0 sm:mx-0">
+              <CardView
+                tight
+                onFormChange={setFormCard}
+                fighter={detail}
+                wins={detail.wins}
+                losses={detail.losses}
+                artPending={!detail.artUrl && !(detail.appearance as Appearance).species}
+              />
+            </div>
+            <div className="min-w-0 flex-1">
+              <button
+                type="button"
+                onClick={() => setDetailOpen((o) => !o)}
+                aria-expanded={detailOpen}
+                aria-label={detailOpen ? `${detail.name}の詳細を閉じる` : `${detail.name}の詳細を開く`}
+                className="font-dot mb-2 flex min-h-[44px] w-full items-center justify-between rounded-xl px-4 text-[14px] text-[#ffe9a8] sm:hidden"
+                style={{ background: "rgba(16,23,54,0.92)", border: "1.5px solid rgba(244,201,47,0.6)" }}
+              >
+                <span>{detail.name}の詳細</span>
+                <span aria-hidden="true">{detailOpen ? "閉じる ▴" : "開く ▾"}</span>
+              </button>
+              <div className={detailOpen ? "block sm:block" : "hidden sm:block"}>
+                {detail.classId === "item" ? (
+                  <div className="excite-panel mt-2 text-left" style={{ animationDelay: "0.02s" }}>
+                    <p
+                      className="font-pop"
+                      style={{
+                        fontSize: 21,
+                        lineHeight: 1.35,
+                        background: "linear-gradient(90deg,#fff6c4 0%,#ffd94d 45%,#f4a92f 75%,#ffe95e 100%)",
+                        WebkitBackgroundClip: "text",
+                        backgroundClip: "text",
+                        color: "transparent",
+                        filter: "drop-shadow(0 2px 0 rgba(60,35,0,0.9))",
+                      }}
+                    >
+                      <SkillRubyName name={detail.name} cardName />
+                    </p>
+                    <div className="mt-3">
+                      <p className="text-[12px] font-bold text-[#8fa876]">効果</p>
+                      <p className="font-dot mt-0.5 text-[15px] font-bold" style={{ color: "#b5e048" }}>
+                        {itemEffectFor(detail.name).label}
+                      </p>
+                      <p className="mt-0.5 text-[13px] leading-relaxed text-[#e8f2d8]">
+                        <StatusText text={itemEffectFor(detail.name).desc} />
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <SummonCardDetail
+                    card={withForm(detail, formCard)}
+                    meta={`No.${detail.serial}${detail.wins > 0 || detail.losses > 0 ? `　${detail.wins}勝${detail.losses}敗` : ""}`}
+                  />
+                )}
+              </div>
+            </div>
+          </div>
+          <div className="mx-auto w-full max-w-md">
+            {notice && (
+              <p role="status" className="col-span-full mt-3 rounded-xl px-3 py-2 text-center text-[13px] font-bold text-[#7a2d08]" style={{ background: "linear-gradient(180deg,#fff3d6,#ffe3a8)", border: "2px solid #d9a91f" }}>{notice}</p>
+            )}
+            <button
+              type="button"
+              aria-pressed={inDeck}
+              disabled={save.isPending}
+              data-nda-tut={detail.classId === "item" ? "deck-add-item" : "deck-add-monster"}
+              onClick={toggleFromDetail}
+              className="col-span-full mt-3 block min-h-[54px] w-full rounded-2xl font-dot text-[16px] font-bold disabled:opacity-50"
+              style={
+                inDeck
+                  ? { background: "linear-gradient(180deg,#a83a4a,#7a1f2e)", color: "#ffe3e3", border: "2px solid #e88a9a", boxShadow: "0 4px 0 #4a0f18, 0 10px 22px rgba(0,0,0,0.45)" }
+                  : { background: "linear-gradient(180deg,#3ecf8a,#1d9e5f)", color: "#06281a", border: "2px solid #8affc9", boxShadow: "0 4px 0 #0d5c36, 0 10px 22px rgba(0,0,0,0.45)" }
+              }
+            >
+              {inDeck ? "デッキから外す" : "デッキに追加"}
+            </button>
+            <button
+              type="button"
+              data-nda-tut="deck-detail-close"
+              onClick={closeDeckDetail}
+              className="collection-detail-close excite-btn excite-btn--close mt-2 w-full"
+            >
+              <span>閉じる</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   if (!editing) {
     return (
       <div className="deck-edit-screen px-4 pb-6 pt-2">
@@ -4823,7 +4990,16 @@ function DeckView({
                         const member = byId.get(side.ids[i] ?? -1);
                         return (
                           <div key={i} className="relative min-w-0">
-                            <DeckThumb card={member} size="full" />
+                            <button
+                              type="button"
+                              disabled={!member}
+                              data-nda-tut="deck-card"
+                              aria-label={member ? `${member.name}の詳細を見る` : `${side.label}枠${i + 1}（空き）`}
+                              onClick={() => { if (member) openDeckDetail(member, deck.id); }}
+                              className="block w-full transition-transform duration-150 active:scale-95 disabled:active:scale-100"
+                            >
+                              <DeckThumb card={member} size="full" />
+                            </button>
                             {member && (
                               <DeckRemoveButton
                                 name={member.name}
@@ -4910,6 +5086,7 @@ function DeckView({
             </div>
           ))}
         </div>
+        {renderDeckDetail()}
       </div>
     );
   }
@@ -4961,8 +5138,9 @@ function DeckView({
                     <button
                       type="button"
                       disabled={!card}
+                      data-nda-tut="deck-card"
                       aria-label={card ? `${card.name}の詳細を見る` : `${side.label}枠${i + 1}（空き）`}
-                      onClick={() => { if (card) { setFormCard(null); setDetailCard(card); } }}
+                      onClick={() => { if (card) openDeckDetail(card, null); }}
                       className="block w-full"
                     >
                       <span
@@ -5033,8 +5211,9 @@ function DeckView({
               <div key={c.id} className="relative">
                 <button
                   type="button"
+                  data-nda-tut="deck-card"
                   aria-label={`${c.name}の詳細を見る`}
-                  onClick={() => { setFormCard(null); setDetailCard(c); setDeckShowDetail(false); setDeckPreview(false); }}
+                  onClick={() => openDeckDetail(c, null)}
                   className="block w-full transition-transform duration-150 active:scale-95"
                 >
                   <CardTile fighter={c} selected={chosen} />
@@ -5096,85 +5275,7 @@ function DeckView({
           やめる
         </button>
       </div>
-      {detailCard && (
-        <div
-          className="fixed inset-0 z-[70] flex items-end justify-center bg-black/75 px-3 pt-3 shell-pb-3 sm:items-center sm:p-4"
-          role="dialog"
-          aria-label={`${detailCard.name}の詳細`}
-          onClick={() => setDetailCard(null)}
-        >
-          {/* Phone layout: only the card + detail scroll; the
-              add/remove and close buttons live in a pinned
-              footer below, so they can never fall off the
-              bottom of the screen (they used to sit after the
-              tall detail text, unreachable without scrolling
-              inside the dialog). */}
-          <div
-            className="detail-pop flex max-h-[calc(calc(var(--app-h,_100dvh)_*_0.94)_-_var(--shell-bottom,0px))] w-full max-w-[1420px] flex-col"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="min-h-0 flex-1 overflow-y-auto px-1">
-            <DetailHeading label="カード詳細" />
-            <div className="detail-layout flex items-start gap-3">
-            <div className="detail-cardcol shrink-0">
-              <CardView
-                tight
-                onFormChange={setFormCard}
-                fighter={detailCard}
-                wins={detailCard.wins}
-                losses={detailCard.losses}
-                artPending={
-                  !detailCard.artUrl && !(detailCard.appearance as Appearance).species
-                }
-              />
-            </div>
-            <aside className="min-w-0 flex-1">
-              <SummonCardDetail card={withForm(detailCard, formCard)} />
-            </aside>
-            </div>
-            </div>
-            <div className="shrink-0 px-1 pt-3">
-            {(() => {
-              const inDeck =
-                detailCard.classId === "item"
-                  ? editing.itemIds.includes(detailCard.id)
-                  : editing.cardIds.includes(detailCard.id);
-              return (
-                <button
-                  type="button"
-                  aria-pressed={inDeck}
-                  onClick={() => {
-                    if (detailCard.classId === "item") toggleItem(detailCard.id);
-                    else toggleMonster(detailCard.id);
-                    setDetailCard(null);
-                  }}
-                  className="mx-auto block min-h-[54px] w-full max-w-md rounded-2xl font-dot text-[16px] font-bold"
-                  style={
-                    inDeck
-                      ? { background: "#5c2636", color: "#ffb0a0", border: "2px solid #c0272d" }
-                      : {
-                          background: "linear-gradient(180deg,#3ecf8a,#1d9e5f)",
-                          color: "#06281a",
-                          border: "2px solid #8affc9",
-                        }
-                  }
-                >
-                  {inDeck ? "デッキから外す" : "このカードをデッキに入れる"}
-                </button>
-              );
-            })()}
-            <button
-              type="button"
-              onClick={() => setDetailCard(null)}
-              className="collection-detail-close mx-auto mt-2 block min-h-[46px] w-full max-w-md rounded-2xl font-dot text-[14px] font-bold text-white"
-              style={{ background: "#1d2c5c", border: "1px solid #26336b" }}
-            >
-              閉じる
-            </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {renderDeckDetail()}
     </div>
   );
 }

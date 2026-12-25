@@ -774,24 +774,25 @@ const ORDER = AREAS_BIG.map((a) => a.id);
 const PLAY_ORDER = ["plaza", "forest", "nidia", "gloria", "gari", "rugaria-mt", "rugaria", "castle", "gacha-room", "ice-cave", "port", "volcano", "sky"]; // nda-story-v9 5箇所追加（城内・ガチャの間・氷洞窟・港町・火山・空島）
 
 type Line = { speaker: string; text: string };
+// nda-opening-polish-v1: 既存プレイヤー向け導入。口調は
+// オープニングと同じアタシで、場面前提（ガチャ中など）は置かない。
 const INTRO: Line[] = [
-  { speaker: "チュリア", text: "たいへん、たいへん！　ガチャ回してるところ、ごめんね！" },
-  { speaker: "チュリア", text: "世界のあちこちで、カードからモンスターが飛び出して暴れ回ってるんだ！" },
-  { speaker: "チュリア", text: "他のガチャは姿を変えて、邪霊化しちゃってるらしいの。" },
-  { speaker: "チュリア", text: "でも、このガチャから出るカードだけは問題がないみたい。" },
-  { speaker: "チュリア", text: "だからお願い。そのカードで、世界の混乱を止めてほしいんだ。" },
+  { speaker: "チュリア", text: "マスター、たいへんなの。世界のあちこちで、カードからモンスターが飛び出して暴れ回ってるわ" },
+  { speaker: "チュリア", text: "噂では、各地のガチャが姿を変えて邪霊化してるらしいの" },
+  { speaker: "チュリア", text: "でも、アリーナ王国のネームドガチャから出るカードだけは問題がないみたい" },
+  { speaker: "チュリア", text: "だからお願い、マスター。そのカードで、世界の混乱を止めるのを手伝って" },
 ];
 const NO_LINES = [
-  "ええっ、そんな……。でも、きみしかいないんだよ？　お願い、助けて？",
+  "ええっ、そんな……。でも、アナタしかいないのよ？　お願い、助けて？",
   "うう……。モンスターが暴れて、みんな困ってるの。ほんとにお願い！",
-  "じゃあ、ぼくがずっとここでお願いし続けるね。助けてくれる？",
-  "何回でも聞くよ。世界の混乱、止めるの手伝ってくれる？",
+  "じゃあ、アタシはずっとここでお願いし続けるわ。助けてくれる？",
+  "何回でも聞くわよ。世界の混乱、止めるの手伝ってくれる？",
 ];
 const YES_LINES: Line[] = [
   { speaker: "チュリア", text: "やった！　ありがとう！" },
-  { speaker: "チュリア", text: "まずはアリーナ王国を出よう。最初に邪霊化したガチャは、氷山の中の国、ルーガリア王国にあるらしいんだ。" },
-  { speaker: "チュリア", text: "森を抜けて、草原と山と雪原を越えて……二人でルーガリアを目指そう！" },
-  { speaker: "チュリア", text: "デッキはあらかじめセットしたものを使うよ。敵と当たったらバトルだ。行こう！" },
+  { speaker: "チュリア", text: "騒ぎが最初に起きたのは、氷山の国ルーガリアらしいの。まずはそこを目指しましょ" },
+  { speaker: "チュリア", text: "森を抜けて、草原と山と雪原を越えていくのよ。二人でルーガリアへ行きましょ♡" },
+  { speaker: "チュリア", text: "戦う時は、組んだデッキのカードを使うわ。敵と当たったらバトルよ。行こう！" },
 ];
 
 // nda-story-resume-v1 / nda-story-hp-v1 / nda-story-respawn-v1:
@@ -1427,8 +1428,8 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
           if (areaId === "plaza" && saveRef.current.opening === "plaza-exit") {
             persist({ ...saveRef.current, opening: "forest", areaId: "forest" });
             enterArea("forest");
-            setMsg("謎の森を少し進んでみよう");
-          } else setMsg(areaId === "plaza" ? "十字パッドで移動して、広場の真ん中にある石像を調べてみよう" : "謎の森を少し進んでみよう");
+            setMsg("王国へ向かって、森の道を進んでみよう");
+          } else setMsg(areaId === "plaza" ? "十字パッドで移動して、広場の真ん中にある石像を調べてみよう" : "王国へ向かって、森の道を進んでみよう");
           return;
         }
         // nda-story-v5: 出口はワールドマップ選択へ（次エリア解放）
@@ -1437,7 +1438,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
         return;
       }
       if (area.backTile && next[0] === area.backTile[0] && next[1] === area.backTile[1]) {
-        if (openingActive) { stopWalk(); setMsg(saveRef.current.opening === "plaza-exit" ? "出口は北だよ。光る矢印の方へ行ってみよう" : areaId === "plaza" ? "十字パッドで移動して、広場の真ん中にある石像を調べてみよう" : "謎の森を少し進んでみよう"); return; }
+        if (openingActive) { stopWalk(); setMsg(saveRef.current.opening === "plaza-exit" ? "出口は北だよ。光る矢印の方へ行ってみよう" : areaId === "plaza" ? "十字パッドで移動して、広場の真ん中にある石像を調べてみよう" : "王国へ向かって、森の道を進んでみよう"); return; }
         if (areaId === "forest") { stopWalk(); fadeTo(onClose); return; }
         if (prevAreaId) { enterArea(prevAreaId); return; }
       }
@@ -1538,8 +1539,8 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
         if (areaId === "plaza" && saveRef.current.opening === "plaza-exit") {
           persist({ ...saveRef.current, opening: "forest", areaId: "forest" });
           enterArea("forest");
-          setMsg("謎の森を少し進んでみよう");
-        } else setMsg(areaId === "plaza" ? "十字パッドで移動して、広場の真ん中にある石像を調べてみよう" : "謎の森を少し進んでみよう");
+          setMsg("王国へ向かって、森の道を進んでみよう");
+        } else setMsg(areaId === "plaza" ? "十字パッドで移動して、広場の真ん中にある石像を調べてみよう" : "王国へ向かって、森の道を進んでみよう");
         return;
       }
       if (nextAreaId) { unlockArea(nextAreaId); enterArea(nextAreaId); return; }
@@ -1547,7 +1548,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
       return;
     }
     if (area.backTile && nx === area.backTile[0] && ny === area.backTile[1]) {
-      if (openingActive) { setMsg(saveRef.current.opening === "plaza-exit" ? "出口は北だよ。光る矢印の方へ行ってみよう" : areaId === "plaza" ? "十字パッドで移動して、広場の真ん中にある石像を調べてみよう" : "謎の森を少し進んでみよう"); return; }
+      if (openingActive) { setMsg(saveRef.current.opening === "plaza-exit" ? "出口は北だよ。光る矢印の方へ行ってみよう" : areaId === "plaza" ? "十字パッドで移動して、広場の真ん中にある石像を調べてみよう" : "王国へ向かって、森の道を進んでみよう"); return; }
       if (areaId === "forest") { stopWalk(); fadeTo(onClose); return; }
       if (prevAreaId) { enterArea(prevAreaId); return; }
     }
@@ -1725,6 +1726,14 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
         @keyframes nda-sparkle-pop { 0% {transform:scale(.3); opacity:0} 40% {opacity:1} 100% {transform:scale(1.5) translateY(-14px); opacity:0} }
         @keyframes nda-exit-guide { 0%,100% {transform:translate(-50%,0)} 50% {transform:translate(-50%,-9px)} }
         @keyframes nda-exit-ring { 0%,100% {opacity:.45; transform:translate(-50%,-50%) scale(.82)} 50% {opacity:1; transform:translate(-50%,-50%) scale(1.12)} }
+        /* nda-opening-polish-v1: 最初のストーリーの演出 */
+        @keyframes nda-op-dark-in { from {opacity:0; transform:translateY(10px)} to {opacity:1; transform:translateY(0)} }
+        @keyframes nda-op-window-in { from {opacity:0; transform:translateY(18px)} to {opacity:1; transform:translateY(0)} }
+        @keyframes nda-op-bar-in { from {transform:scaleY(0)} to {transform:scaleY(1)} }
+        @keyframes nda-op-warm { 0% {opacity:0} 100% {opacity:1} }
+        @media (prefers-reduced-motion: reduce) {
+          .nda-op-anim { animation: none !important; }
+        }
       `}</style>
       <div className="mx-auto flex min-h-0 w-full max-w-[540px] flex-1 flex-col">
         <div className="flex shrink-0 items-center justify-between gap-2 px-3 py-2" aria-hidden={darkNow || undefined}
@@ -1759,8 +1768,8 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
   const afterProfileLines = (): OpLine[] => [
     { speaker: playerName ?? "あなた", text: `そうだ。自分は${playerName ?? ""}。それだけは、はっきり思い出せる` },
     { speaker: playerName ?? "あなた", text: "けど、ここがどこで、どうしてここにいるのか。名前以外、何も思い出せない" },
-    { speaker: playerName ?? "あなた", text: "空は青くて、風は穏やかだ。少なくとも、危ない場所じゃなさそうだ" },
-    { speaker: playerName ?? "あなた", text: "立ち止まっていても始まらない。この辺りを探索してみよう" },
+    { speaker: playerName ?? "あなた", text: "目を開けると、木漏れ日の広場だった。空は青くて、風は穏やかだ" },
+    { speaker: playerName ?? "あなた", text: "少なくとも、危ない場所じゃなさそうだ。広場の真ん中の石像が気になる。近づいて調べてみよう" },
   ]; // nda-opening-dark-v2
   // nda-opening-movie-v1 / nda-kyle-escort-v1: 襲撃は敵がにじり寄る
   // ピンチ演出、カイルはドット絵で駆け込み、メリアはとても小さく
@@ -1769,25 +1778,27 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     { speaker: "", text: "……ガサッ。茂みが大きく揺れた。", scene: "rustle" },
     { speaker: "チュリア", text: "マ、マスター……！　何か来る……！", scene: "rustle" },
     { speaker: "", text: "カードから飛び出したモンスターが、こちらへ襲いかかってきた！", scene: "ambush" },
+    { speaker: "チュリア", text: "マスター、まだカードを持ってないから戦えないわ……！", scene: "pinch" },
     { speaker: playerName ?? "あなた", text: "くっ……！　囲まれた……！", scene: "pinch" },
     { speaker: "???", text: "危ない、下がってろ！", scene: "kyle-in" },
-    { speaker: "カイル", text: "ふう……間に合った。俺はカイル、ネームドソルジャーだ。とある理由でアリーナ王国を目指している。", scene: "talk" },
-    { speaker: "メリア", text: "あたしはメリア、カイルのカードの妖精だよ！", scene: "meria" },
+    { speaker: "", text: "駆け込んだ男の一閃に、モンスターたちは森の奥へ逃げていった。", scene: "talk" },
+    { speaker: "カイル", text: "ふう……間に合った。俺はカイル、ネームドソルジャーだ。王国に用があって向かっているところだ。", scene: "talk" },
+    { speaker: "メリア", text: "あたしはメリア、カイルのカードの妖精だよ！　はじめまして！", scene: "meria" },
     { speaker: "チュリア", text: "あら、カイルにメリアじゃない。……久しぶりねぇ♡", scene: "talk" },
-    { speaker: "カイル", text: "チュリア……？　お前、また何か企んで……いや、今はいい。王国まで案内する、ついて来い。", scene: "escort-start" },
+    { speaker: "カイル", text: "チュリア……？　お前がついてるってことは、こいつが新しいマスターか。……今はいい、王国まで案内する。ついて来い。", scene: "escort-start" },
     { speaker: "カイル", text: "森の道はこっちだ。足元に気をつけろ。", scene: "escort1" },
     { speaker: "メリア", text: "あたしが先を見てくるね！　こっち、こっち！", scene: "escort2" },
     { speaker: "チュリア", text: "マスター、もう少しよ。ついていきましょ♡", scene: "escort3" },
     { speaker: "カイル", text: "見えたぞ。あれがアリーナ王国だ。", scene: "escort4" },
-    { speaker: "", text: "カイルに案内され、アリーナ王国へたどり着いた。", scene: "arrive" },
+    { speaker: "", text: "カイルに案内され、森を抜けてアリーナ王国の門へたどり着いた。", scene: "arrive" },
     // nda-kyle-farewell-v1 (2026-12-25): 王国到着でカイルと別れる会話。
-    { speaker: "カイル", text: "ここまで来れば大丈夫だ。俺は王国に用がある。ここで別れよう", scene: "farewell" },
+    { speaker: "カイル", text: "ここまで来れば大丈夫だ。俺は先に行く。ここで別れよう", scene: "farewell" },
     { speaker: "メリア", text: "えー、もうお別れ？　チュリア、また会おうね！", scene: "farewell" },
     { speaker: "チュリア", text: "ええ、メリア。またどこかでね。カイル、助けてくれてありがとう", scene: "farewell" },
     { speaker: playerName ?? "あなた", text: "カイル、案内してくれてありがとう。助かったよ", scene: "farewell" },
     { speaker: "カイル", text: "礼はいらない。……だが、気をつけろ。カードからモンスターが飛び出す騒ぎは、王国でも起きているらしい", scene: "farewell" },
     { speaker: "カイル", text: "また会うこともあるだろう。その時は、もっと強くなっていろよ", scene: "farewell" },
-    { speaker: "", text: "カイルとメリアは王国の人混みへ消えていった。", scene: "farewell" },
+    { speaker: "", text: "門をくぐると、カイルとメリアは王国の人混みへ消えていった。", scene: "farewell" },
     // nda-home-arrival-v1: 次の「ここがアリーナ王国よ」のセリフの
     // 時点でホーム画面へ移動し、そのセリフはホーム画面の
     // 会話チュートリアル先頭で出す（tutorial.tsx HOME_ARRIVAL_LINE）。
@@ -1808,19 +1819,20 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     { speaker: "チュリア", text: "ご主人となるマスターには特別な匂いがあるらしくてね。その匂いに誘われて来たら、アナタがいたってワ・ケ" },
     { speaker: "チュリア", text: "……ふふ、アタシはずーっと前からアナタのことを知ってた気がするのよねぇ" },
     { speaker: playerName ?? "あなた", text: "待ってくれ。ここはどこなんだ。自分はどうしてここにいる？" },
-    { speaker: "チュリア", text: "ここはアリーナ王国の、こもれびの広場。名前を入れてカードを作って戦う、ネームドガチャのある国よ" },
+    { speaker: "チュリア", text: "ここは王都の外れ、謎の森の入口にある、こもれびの広場よ" },
+    { speaker: "チュリア", text: "森を抜けた先がアリーナ王国。名前を入れてカードを作って戦う、ネームドガチャのある国よ" },
     { speaker: "チュリア", text: "この世界では、名前を書いたチケットをガチャに入れると、その名前のカードが生まれるの" },
     { speaker: "チュリア", text: "生まれたカードはモンスターとして戦ってくれる。同じ名前なら、必ず同じ子が生まれるのよ" },
     { speaker: "チュリア", text: "ところが近頃、各地でカードからモンスターが飛び出して暴れ回る騒ぎが起きてるの" },
     { speaker: "チュリア", text: "原因はまだ分かってない。でも、アナタみたいなマスターの力があれば、きっと止められる" },
     { speaker: "チュリア", text: "だからアタシはアナタに来てほしいの。ガチャを引いて、カードを集めて、一緒にこの世界の混乱を止めて" },
     { speaker: playerName ?? "あなた", text: "いきなり言われても……。でも、放っておくわけにもいかないか" },
-    { speaker: "チュリア", text: "ふふ、いい返事ね、マスター。まずはアリーナ王国へ案内するわ。道中で色々教えてあげる" },
+    { speaker: "チュリア", text: "ふふ、いい返事ね、マスター。まずは王国へ案内するわ。ガチャは王都の広場にあるの" },
     { speaker: "チュリア", text: "まあそういうワケで、これからよろしくね、マスター" },
-    // nda-opening-exit-v1: 「体も慣れてきたし」の前は暗転しない。
-    // 広場が見えたまま会話を終え、自分の操作で北の出口へ向かう。
-    { speaker: playerName ?? "あなた", text: "体も慣れてきたし、外に出てみよう" },
-    { speaker: "チュリア", text: "いいわね、マスター。北の出口から外へ出てみましょ。アタシもついていくわ" },
+    // nda-opening-exit-v1: 会話の後は暗転せず、広場が見えた
+    // まま自分の操作で北の出口へ向かう。
+    { speaker: playerName ?? "あなた", text: "分かった。まずは王国へ行って、そのガチャを見せてくれ" },
+    { speaker: "チュリア", text: "いいわね、マスター。北の出口から森へ出てみましょ。アタシもついていくわ" },
   ];
   const advanceOp = () => {
     if (!opLines) return;
@@ -1926,7 +1938,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     if (pos[0] === area.exitTile[0] && pos[1] === area.exitTile[1]) {
       persist({ ...saveRef.current, opening: "forest", areaId: "forest" });
       enterArea("forest");
-      setMsg("謎の森を少し進んでみよう");
+      setMsg("王国へ向かって、森の道を進んでみよう");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openingActive, save.opening, areaId, phase, opLines, msg, pos]);
@@ -1943,8 +1955,17 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     const movieStage = scene ? (
       <div aria-hidden="true" className="pointer-events-none relative min-h-0 w-full flex-1 overflow-hidden"
         style={{ animation: scene === "pinch" ? "nda-movie-pinch .5s linear infinite" : undefined }}>
-        {scene === "pinch" && (
-          <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(ellipse at 50% 55%, transparent 42%, rgba(160,10,20,0.5) 100%)" }} />
+        {/* nda-opening-polish-v1: ムービー中は上下に黒帯を入れて
+            実マップのまま映画の場面として見せる */}
+        <div className="nda-op-anim pointer-events-none absolute inset-x-0 top-0" style={{ height: 26, background: "#000", transformOrigin: "top", animation: "nda-op-bar-in .45s ease-out both" }} />
+        {(scene === "ambush" || scene === "pinch") && (
+          <div className="pointer-events-none absolute inset-0" style={{ background: `radial-gradient(ellipse at 50% 55%, transparent 42%, rgba(160,10,20,${scene === "pinch" ? 0.5 : 0.32}) 100%)` }} />
+        )}
+        {(scene === "arrive" || scene === "farewell") && (
+          <div className="nda-op-anim pointer-events-none absolute inset-0" style={{ background: "radial-gradient(ellipse at 50% 38%, rgba(255,224,150,0.34), transparent 62%)", animation: "nda-op-warm 1.2s ease-out both" }} />
+        )}
+        {scene === "kyle-in" && (
+          <div className="nda-op-anim pointer-events-none absolute inset-0" style={{ background: "radial-gradient(ellipse at 50% 50%, rgba(255,246,200,0.5), transparent 58%)", animation: "nda-op-warm .5s ease-out both" }} />
         )}
       </div>
     ) : null;
@@ -1954,7 +1975,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
         {movieStage}
         {!line.dark && !scene && line.img && <img src={line.img} alt="" aria-hidden="true" draggable={false} className="pointer-events-none mb-[-6px] max-h-[46%] w-auto object-contain" style={{ filter: "drop-shadow(0 6px 12px rgba(0,0,0,0.5))" }} />}
         {!line.dark && !scene && !line.img && (line.speaker === "チュリア" || line.speaker === "???") /* nda-churia-statue-pop-v1 scene時はマップ上の登場演出 */ && <img src={churiaGuide} alt="" aria-hidden="true" draggable={false} className="pointer-events-none mb-[-6px] w-[min(46vw,210px)]" style={{ filter: "drop-shadow(0 6px 12px rgba(0,0,0,0.5))" }} />}
-                <div className="relative w-full shrink-0 px-4 pb-4 pt-3" style={{ background: line.dark ? "#000" : "linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)", borderTop: line.dark ? "none" : "3px solid #a87b14", pointerEvents: "auto" }}>
+                <div key={`opwin-${opIdx}`} className="nda-op-anim relative w-full shrink-0 px-4 pb-4 pt-3" style={{ background: line.dark ? "#000" : "linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)", borderTop: line.dark ? "none" : "3px solid #a87b14", pointerEvents: "auto", animation: line.dark ? "nda-op-dark-in .7s ease-out both" : "nda-op-window-in .32s ease-out both" }}>
           {line.speaker && <span className="font-dot block text-[15px] font-black text-[#8a5a00]">{line.speaker}</span>}
           <span className="font-dot mt-1 block min-h-[3.2em] text-[17px] font-bold leading-relaxed" style={{ color: line.dark ? "#fff" : "#4a3200" }}>
             <TypeText key={`${opIdx}-${line.text}`} text={line.text} onDone={setLineDone} forceFull={forceFull} highlight={line.red} />
@@ -2157,6 +2178,10 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                 </span>
               );
             })}
+            {areaId === "plaza" && opScene.startsWith("statue-") && (
+              <span aria-hidden="true" className="nda-op-anim pointer-events-none absolute rounded-full"
+                style={{ left: `${(5.5 / W) * 100}%`, top: `${(3.9 / H) * 100}%`, width: `${(2.4 / W) * 100}%`, height: `${(2.4 / H) * 100}%`, transform: "translate(-50%,-50%)", zIndex: 3, background: "radial-gradient(circle, rgba(255,233,168,0.55), transparent 68%)", animation: "nda-glow 1.6s ease-in-out infinite" }} />
+            )}
             {areaId === "plaza" && (
               <img src={STATUE_ART} alt="" aria-hidden="true" draggable={false}
                 className="pointer-events-none absolute"
