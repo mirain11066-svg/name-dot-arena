@@ -101,24 +101,51 @@ export async function buildTutorialParty(
     .slice(0, 3);
   const firstItem =
     deckItems[0] ?? cards.filter((c) => c.classId === "item").sort((a, b) => a.id - b.id)[0];
-  const rentals: Card[] = [];
-  const rentalNames = ["ピカチュウ", "ヒトカゲ", "フシギダネ", "ゼニガメ"]
-    .filter((n) => n !== lead?.name)
-    .slice(0, 2);
-  for (const name of rentalNames) {
-    const gen = generateFromName(name);
-    rentals.push({
+  // nda-tutorial-rentals-v1 (2026-12-25): レンタルはピカチュウ／
+  // ヒトカゲではなくオリジナルのエレキビー（SR・エレキ）と
+  // サラマンド（R・ファイア／ドラゴン）。効果の配線はbattle.tsx
+  // tutorialRentalOnHit／calcDamage（火耐性）、距離・範囲は
+  // game.tsのspecies上書き、絵はart/tutorial-rentals.ts。
+  const rentalDefs = [
+    {
+      name: "エレキビー", epithet: "レンタル・雷針のハチ", rarity: "sr",
+      elementId: "thunder", subElementId: null, hp: 950, atk: 38, def: 28, spd: 46,
+      skill1Name: "サンダーニードル", skill1Power: 220, skill1Element: "thunder",
+      skill1Desc: "電気を帯びた針で敵1体に近距離から突き刺す。",
+      skill2Name: "いかく", skill2Power: 0, skill2Element: "normal",
+      skill2Desc: "羽音と威圧で敵全体のこうげきを1段階下げる。10%の確率ですくみ状態にする。",
+      abilityName: "麻痺針", abilityDesc: "攻撃した敵を25%の確率で麻痺状態にする。",
+      species: "elekibee", skin: "#f6cf2e", primary: "#f6cf2e", secondary: "#20242e", accent: "#ffe95e",
+      bgTop: "#2c5a8a", bgBottom: "#7fb069", effectColor: "#ffe95e",
+    },
+    {
+      name: "サラマンド", epithet: "レンタル・炎のサラマンダー", rarity: "rare",
+      elementId: "flame", subElementId: "dragon", hp: 850, atk: 36, def: 30, spd: 34,
+      skill1Name: "火炎ブレス", skill1Power: 130, skill1Element: "flame",
+      skill1Desc: "炎の息を敵全体に遠距離から吹きつける。25%の確率でやけど状態にする。",
+      skill2Name: "噛みつき", skill2Power: 230, skill2Element: "dark",
+      skill2Desc: "鋭い牙で敵1体に近距離から噛みつく。30%の確率で拘束状態にする。",
+      abilityName: "火耐性", abilityDesc: "ファイア属性のわざで受けるダメージが50%軽減される。",
+      species: "salamand", skin: "#d94f2a", primary: "#d94f2a", secondary: "#f49a3c", accent: "#ffb703",
+      bgTop: "#3a1408", bgBottom: "#7a2408", effectColor: "#fb8500",
+    },
+  ] as const;
+  const rentals: Card[] = rentalDefs.map((d, i) => {
+    const gen = generateFromName(d.name);
+    return {
       ...gen,
-      id: -101 - rentals.length,
-      epithet: `レンタル・${gen.epithet}`,
-      serial: 0,
-      certCode: "",
-      wins: 0,
-      losses: 0,
-      createdAt: "",
-      artUrl: null,
-    } as Card);
-  }
+      id: -101 - i,
+      name: d.name, epithet: d.epithet, classId: "monster",
+      elementId: d.elementId, subElementId: d.subElementId, rarity: d.rarity,
+      hp: d.hp, atk: d.atk, def: d.def, spd: d.spd,
+      skill1Name: d.skill1Name, skill1Power: d.skill1Power, skill1Desc: d.skill1Desc, skill1Element: d.skill1Element,
+      skill2Name: d.skill2Name, skill2Power: d.skill2Power, skill2Desc: d.skill2Desc, skill2Element: d.skill2Element,
+      abilityName: d.abilityName, abilityDesc: d.abilityDesc,
+      appearance: { ...gen.appearance, species: d.species, form: "beast", skin: d.skin, hair: d.primary, primary: d.primary, secondary: d.secondary, accent: d.accent, headgear: "none", weapon: "none", back: "none" },
+      scene: { ...gen.scene, bgTop: d.bgTop, bgBottom: d.bgBottom, effectColor: d.effectColor },
+      serial: 0, certCode: "", wins: 0, losses: 0, createdAt: "", artUrl: null,
+    } as Card;
+  });
   return {
     rentals,
     cardIds: [...(lead ? [lead.id] : []), ...rentals.map((r) => r.id)],
@@ -360,13 +387,13 @@ const STEPS: Record<string, StepDef> = {
   },
   "deck-done-talk": { talk: [
     "保存できたわね♡　保存したデッキはバトルでそのまま使えるの",
-    "…あら、大変。アリーナ王国に敵が現れたみたいよ、マスター",
+    "…あら、マスター。外が騒がしいわ。何か起きてるみたい", // nda-tutorial-dedup-v1 予兆だけ
     "最後にバトルも実際にやってみましょ。レンタルカードを2枚貸してあげるわ♡",
   ] },
   // nda-tutorial-battle-v1: 敵はアリーナ王国（ホーム画面）に
   // 現れ、タップすると既存バトル仕様で実操作バトルに入る。
   "battle-enemy-talk": { talk: [
-    "見て、マスター。アリーナ王国にモンスターが現れたわ",
+    "見て、マスター。王国の広場にスライムが現れたわ", // nda-tutorial-dedup-v1 出現はここだけ
     "引いた子1枚に、レンタルカードを2枚貸してあげる。合わせて3枚で戦うのよ♡",
     "相手全員を倒せば勝ち。敵をタップして、バトルをはじめましょ",
   ] },
@@ -384,7 +411,7 @@ const STEPS: Record<string, StepDef> = {
   "battle-done-talk": { talk: [
     "やったわね、マスター♡　王国の敵を倒したわ",
     "アイテムは「アイテム使用チャンス！」の時に使えるの。1試合に最大3枚までよ",
-    "実はね、マスター。近頃、各地でカードからモンスターが飛び出して暴れ回ってる現象が起きているの",
+    "今のスライムみたいに、カードから飛び出したモンスターが各地で暴れてるの。原因はまだ分かってないわ", // nda-tutorial-dedup-v1 現象の説明
     "チュートリアルはこれでおしまい。このままストーリーモードへ行って、様子を見に行きましょ♡",
   ] },
   "battle-retry-talk": { talk: [

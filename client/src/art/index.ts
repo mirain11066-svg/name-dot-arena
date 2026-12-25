@@ -156,6 +156,7 @@ import { ART as ART_blackclover } from "./blackclover100"; // nda-blackclover-10
 import { ART as ART_tokyoghoul } from "./tokyoghoul98"; // nda-tokyoghoul-98-v1
 import { ART as ART_ansatsu } from "./ansatsu99"; // nda-ansatsu-99-v1
 import { ART as ART_koruni } from "./koruni"; // nda-koruni-v1
+import { ART as ART_tutorial_rentals } from "./tutorial-rentals"; // nda-tutorial-rentals-v1
 import { ART as ART_jojo } from "./jojo";
 import { ART as ART_hunterhunter } from "./hunterhunter";
 import { ART as ART_hunterhunter_add } from "./hunterhunter-add";
@@ -549,6 +550,7 @@ export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string
   ...ART_dqmsl_14, // nda-dqmsl-910-v1 スーパーライト・後勝ち
   ...ART_dqmsl_15, // nda-dqmsl-910-v1 スーパーライト・後勝ち
   ...ART_koruni, // nda-koruni-v2 添付画像そのまま・series-defs-8旧絵より後勝ち（最末尾）
+  ...ART_tutorial_rentals, // nda-tutorial-rentals-v1
 };
 
 export const ITEM_ART: Record<string, { src: string; objectPosition: string }> = {

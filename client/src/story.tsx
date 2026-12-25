@@ -1720,6 +1720,9 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
         @keyframes nda-movie-party { from {transform:translateX(-14vw)} to {transform:translateX(16vw)} }
         @keyframes nda-movie-trees { from {transform:translateX(0)} to {transform:translateX(-34%)} }
         @keyframes nda-movie-castle { from {transform:translateY(26px) scale(.86); opacity:.35} to {transform:translateY(0) scale(1); opacity:1} }
+        @keyframes nda-statue-pop { 0% {transform:translate(38%,26%) scale(.55); opacity:0} 45% {transform:translate(-6%,-14%) scale(1.08); opacity:1} 70% {transform:translate(3%,2%) scale(.97)} 100% {transform:translate(0,0) scale(1); opacity:1} } /* nda-churia-statue-pop-v1 */
+        @keyframes nda-statue-peek { 0%,100% {transform:translate(0,0) rotate(-2deg)} 50% {transform:translate(-7%,-5%) rotate(2deg)} }
+        @keyframes nda-sparkle-pop { 0% {transform:scale(.3); opacity:0} 40% {opacity:1} 100% {transform:scale(1.5) translateY(-14px); opacity:0} }
         @keyframes nda-exit-guide { 0%,100% {transform:translate(-50%,0)} 50% {transform:translate(-50%,-9px)} }
         @keyframes nda-exit-ring { 0%,100% {opacity:.45; transform:translate(-50%,-50%) scale(.82)} 50% {opacity:1; transform:translate(-50%,-50%) scale(1.12)} }
       `}</style>
@@ -1754,9 +1757,11 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     onOpeningComplete?.();
   };
   const afterProfileLines = (): OpLine[] => [
-    { speaker: playerName ?? "あなた", text: `そうだ、自分は${playerName ?? ""}だ。けど、名前以外のことを何も思い出せない` },
-    { speaker: playerName ?? "あなた", text: "とにかくこの辺りを探索してみよう" },
-  ];
+    { speaker: playerName ?? "あなた", text: `そうだ。自分は${playerName ?? ""}。それだけは、はっきり思い出せる` },
+    { speaker: playerName ?? "あなた", text: "けど、ここがどこで、どうしてここにいるのか。名前以外、何も思い出せない" },
+    { speaker: playerName ?? "あなた", text: "空は青くて、風は穏やかだ。少なくとも、危ない場所じゃなさそうだ" },
+    { speaker: playerName ?? "あなた", text: "立ち止まっていても始まらない。この辺りを探索してみよう" },
+  ]; // nda-opening-dark-v2
   // nda-opening-movie-v1 / nda-kyle-escort-v1: 襲撃は敵がにじり寄る
   // ピンチ演出、カイルはドット絵で駆け込み、メリアはとても小さく
   // そばを飛ぶ。案内は一場面ずつ歩いて王国まで連れていく。
@@ -1775,24 +1780,47 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     { speaker: "チュリア", text: "マスター、もう少しよ。ついていきましょ♡", scene: "escort3" },
     { speaker: "カイル", text: "見えたぞ。あれがアリーナ王国だ。", scene: "escort4" },
     { speaker: "", text: "カイルに案内され、アリーナ王国へたどり着いた。", scene: "arrive" },
+    // nda-kyle-farewell-v1 (2026-12-25): 王国到着でカイルと別れる会話。
+    { speaker: "カイル", text: "ここまで来れば大丈夫だ。俺は王国に用がある。ここで別れよう", scene: "farewell" },
+    { speaker: "メリア", text: "えー、もうお別れ？　チュリア、また会おうね！", scene: "farewell" },
+    { speaker: "チュリア", text: "ええ、メリア。またどこかでね。カイル、助けてくれてありがとう", scene: "farewell" },
+    { speaker: playerName ?? "あなた", text: "カイル、案内してくれてありがとう。助かったよ", scene: "farewell" },
+    { speaker: "カイル", text: "礼はいらない。……だが、気をつけろ。カードからモンスターが飛び出す騒ぎは、王国でも起きているらしい", scene: "farewell" },
+    { speaker: "カイル", text: "また会うこともあるだろう。その時は、もっと強くなっていろよ", scene: "farewell" },
+    { speaker: "", text: "カイルとメリアは王国の人混みへ消えていった。", scene: "farewell" },
     // nda-home-arrival-v1: 次の「ここがアリーナ王国よ」のセリフの
     // 時点でホーム画面へ移動し、そのセリフはホーム画面の
     // 会話チュートリアル先頭で出す（tutorial.tsx HOME_ARRIVAL_LINE）。
   ];
+  // nda-churia-statue-pop-v1 / nda-churia-world-v1 (2026-12-25):
+  // チュリアは石像の後ろからヒョコッと顔を出して登場し、
+  // 世界観と主人公に求めていることを最初の会話で説明する。
   const statueLines = (): OpLine[] => [
-    { speaker: playerName ?? "あなた", text: "よくできた石像だ、誰をかたどったものだろう" },
-    { speaker: "???", text: "あんらまあ、あんたイイ匂いするわね" },
-    { speaker: "???", text: "ビックリさせちゃったかしら？アタシの名前はチュリア、カードの妖精よ" },
-    { speaker: playerName ?? "あなた", text: "なに？カードの妖精？" }, // nda-opening2-v1 波縦3本は廃止
-    { speaker: "チュリア", text: "そうよ、ネームドマスターには1人1匹つくのがこの世の常識よ♡" },
-    { speaker: "チュリア", text: "ご主人となるマスターには特別な匂いがあるらしくてね" },
-    { speaker: "チュリア", text: "で、その匂いに誘われてここまで来たらアナタがいたってワ・ケ♡" },
-    { speaker: "チュリア", text: "……ふふ、アタシはずーっと前からアナタのことを知ってた気がするのよねぇ♡" },
-    { speaker: "チュリア", text: "まあそういうワケでこれからよろしくねマスター♡" },
+    { speaker: playerName ?? "あなた", text: "よくできた石像だ。誰をかたどったものだろう", scene: "statue-look" },
+    { speaker: playerName ?? "あなた", text: "……ん？　今、石像の後ろで何か動かなかったか", scene: "statue-look" },
+    { speaker: "???", text: "あんらまあ。あんた、イイ匂いするわね", scene: "statue-hide" },
+    { speaker: playerName ?? "あなた", text: "だ、誰だ！？　石像が喋ったのか！？", scene: "statue-hide" },
+    { speaker: "???", text: "ふふ、ビックリさせちゃったかしら。ほら、こっちよ、マスター", scene: "statue-pop" },
+    { speaker: "チュリア", text: "アタシの名前はチュリア。カードの妖精よ", scene: "statue-pop" },
+    { speaker: playerName ?? "あなた", text: "カードの……妖精？　石像の後ろに隠れてたのか", scene: "statue-pop" },
+    { speaker: "チュリア", text: "隠れてたんじゃないわ。あんたの匂いを辿って、ここで待ってたの" },
+    { speaker: "チュリア", text: "ネームドマスターには1人1匹、カードの妖精がつくのがこの世の常識よ" },
+    { speaker: "チュリア", text: "ご主人となるマスターには特別な匂いがあるらしくてね。その匂いに誘われて来たら、アナタがいたってワ・ケ" },
+    { speaker: "チュリア", text: "……ふふ、アタシはずーっと前からアナタのことを知ってた気がするのよねぇ" },
+    { speaker: playerName ?? "あなた", text: "待ってくれ。ここはどこなんだ。自分はどうしてここにいる？" },
+    { speaker: "チュリア", text: "ここはアリーナ王国の、こもれびの広場。名前を入れてカードを作って戦う、ネームドガチャのある国よ" },
+    { speaker: "チュリア", text: "この世界では、名前を書いたチケットをガチャに入れると、その名前のカードが生まれるの" },
+    { speaker: "チュリア", text: "生まれたカードはモンスターとして戦ってくれる。同じ名前なら、必ず同じ子が生まれるのよ" },
+    { speaker: "チュリア", text: "ところが近頃、各地でカードからモンスターが飛び出して暴れ回る騒ぎが起きてるの" },
+    { speaker: "チュリア", text: "原因はまだ分かってない。でも、アナタみたいなマスターの力があれば、きっと止められる" },
+    { speaker: "チュリア", text: "だからアタシはアナタに来てほしいの。ガチャを引いて、カードを集めて、一緒にこの世界の混乱を止めて" },
+    { speaker: playerName ?? "あなた", text: "いきなり言われても……。でも、放っておくわけにもいかないか" },
+    { speaker: "チュリア", text: "ふふ、いい返事ね、マスター。まずはアリーナ王国へ案内するわ。道中で色々教えてあげる" },
+    { speaker: "チュリア", text: "まあそういうワケで、これからよろしくね、マスター" },
     // nda-opening-exit-v1: 「体も慣れてきたし」の前は暗転しない。
     // 広場が見えたまま会話を終え、自分の操作で北の出口へ向かう。
     { speaker: playerName ?? "あなた", text: "体も慣れてきたし、外に出てみよう" },
-    { speaker: "チュリア", text: "いいわね、マスター♡　北の出口から外へ出てみましょ。アタシもついていくわ" },
+    { speaker: "チュリア", text: "いいわね、マスター。北の出口から外へ出てみましょ。アタシもついていくわ" },
   ];
   const advanceOp = () => {
     if (!opLines) return;
@@ -1824,10 +1852,14 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
       setPhase("opening"); startOp(afterProfileLines(), "plaza");
     } else if (!save.opening || save.opening === "dark") {
       setPhase("opening");
+      // nda-opening-dark-v2: 最初の暗転は主人公の独白を丁寧に。
       startOp([
-        { speaker: "", text: "...", dark: true },
-        { speaker: "", text: "...............", dark: true },
-        { speaker: "", text: "..............ここはいったいどこ？", dark: true },
+        { speaker: "", text: "……。", dark: true },
+        { speaker: "", text: "まぶたの裏が、重い。指先に触れるのは、冷たい石の感触だった。", dark: true },
+        { speaker: "", text: "ここは……どこだ。さっきまで、確かに別の場所にいたはずなのに。", dark: true },
+        { speaker: "", text: "頭の中が真っ白で、思い出そうとするほど、霧みたいに遠ざかっていく。", dark: true },
+        { speaker: "", text: "それでも、不思議と怖くはなかった。風の匂いと、鳥の声がする。", dark: true },
+        { speaker: "", text: "……まずは、起き上がろう。自分の名前くらいは、思い出せるはずだ。", dark: true },
       ], "profile");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1862,7 +1894,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     if (!opLines || areaId !== "forest") return;
     const scene = opLines[Math.min(opIdx, opLines.length - 1)]?.scene ?? "";
     const share: Record<string, number> = {
-      "escort-start": 0.14, escort1: 0.3, escort2: 0.3, escort3: 0.45, escort4: 0.65, arrive: 1,
+      "escort-start": 0.14, escort1: 0.3, escort2: 0.3, escort3: 0.45, escort4: 0.65, arrive: 1, farewell: 1, // nda-kyle-farewell-v1
     };
     if (!(scene in share)) return;
     const blocked = new Set([
@@ -1921,7 +1953,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
         style={{ background: line.dark ? "#000" : scene ? "transparent" : "linear-gradient(180deg,rgba(10,20,40,0.25),rgba(10,20,40,0.55))", pointerEvents: scene ? "none" : undefined }}>
         {movieStage}
         {!line.dark && !scene && line.img && <img src={line.img} alt="" aria-hidden="true" draggable={false} className="pointer-events-none mb-[-6px] max-h-[46%] w-auto object-contain" style={{ filter: "drop-shadow(0 6px 12px rgba(0,0,0,0.5))" }} />}
-        {!line.dark && !scene && !line.img && (line.speaker === "チュリア" || line.speaker === "???") && <img src={churiaGuide} alt="" aria-hidden="true" draggable={false} className="pointer-events-none mb-[-6px] w-[min(46vw,210px)]" style={{ filter: "drop-shadow(0 6px 12px rgba(0,0,0,0.5))" }} />}
+        {!line.dark && !scene && !line.img && (line.speaker === "チュリア" || line.speaker === "???") /* nda-churia-statue-pop-v1 scene時はマップ上の登場演出 */ && <img src={churiaGuide} alt="" aria-hidden="true" draggable={false} className="pointer-events-none mb-[-6px] w-[min(46vw,210px)]" style={{ filter: "drop-shadow(0 6px 12px rgba(0,0,0,0.5))" }} />}
                 <div className="relative w-full shrink-0 px-4 pb-4 pt-3" style={{ background: line.dark ? "#000" : "linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)", borderTop: line.dark ? "none" : "3px solid #a87b14", pointerEvents: "auto" }}>
           {line.speaker && <span className="font-dot block text-[15px] font-black text-[#8a5a00]">{line.speaker}</span>}
           <span className="font-dot mt-1 block min-h-[3.2em] text-[17px] font-bold leading-relaxed" style={{ color: line.dark ? "#fff" : "#4a3200" }}>
@@ -2130,6 +2162,22 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                 className="pointer-events-none absolute"
                 style={{ left: `${(5.5 / W) * 100}%`, top: `${(5 / H) * 100}%`, width: `${(1.7 / W) * 100}%`, height: `${(2.7 / H) * 100}%`, transform: "translate(-50%,-100%)", zIndex: 4, imageRendering: "pixelated", filter: "drop-shadow(0 4px 4px rgba(0,0,0,0.45))" }} />
             )}
+            {/* nda-churia-statue-pop-v1: 石像の後ろからヒョコッと出るチュリア。
+                hideでは影だけ、popで跳ねて顔を出し、きらめきが散る */}
+            {opScene.startsWith("statue-") && areaId === "plaza" && opScene !== "statue-look" && (
+              <span aria-hidden="true" className="pointer-events-none absolute block"
+                style={{ left: `${(5.95 / W) * 100}%`, top: `${(3.55 / H) * 100}%`, width: `${(0.85 / W) * 100}%`, height: `${(1.05 / H) * 100}%`, zIndex: 3 }}>
+                <img src={churiaGuide} alt="" draggable={false} className="h-full w-full object-contain"
+                  style={{ imageRendering: "pixelated", filter: opScene === "statue-hide" ? "brightness(0) opacity(.35)" : "drop-shadow(0 4px 5px rgba(0,0,0,0.45))", animation: opScene === "statue-pop" ? "nda-statue-pop .85s cubic-bezier(.2,1.4,.4,1) both" : "nda-statue-peek 1.6s ease-in-out infinite" }} />
+                {opScene === "statue-pop" && (
+                  <>
+                    <span className="absolute block rounded-full bg-[#ffdf5e]" style={{ left: "-18%", top: "6%", width: 7, height: 7, boxShadow: "0 0 10px #ffdf5e", animation: "nda-sparkle-pop .9s ease-out both" }} />
+                    <span className="absolute block rounded-full bg-[#ff9ecf]" style={{ right: "-14%", top: "-4%", width: 6, height: 6, boxShadow: "0 0 10px #ff9ecf", animation: "nda-sparkle-pop .9s ease-out .18s both" }} />
+                    <span className="absolute block rounded-full bg-[#9adcff]" style={{ left: "38%", top: "-16%", width: 5, height: 5, boxShadow: "0 0 10px #9adcff", animation: "nda-sparkle-pop .9s ease-out .32s both" }} />
+                  </>
+                )}
+              </span>
+            )}
             {/* nda-statue-examine-only-v1: 石像の誘導リング。隣に立つと
                 「調べる」ラベルだけ出し、反応は調べる操作で初めて起きる */}
             {openingActive && save.opening === "plaza" && areaId === "plaza" && (
@@ -2225,7 +2273,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                   <span className="absolute inset-0 block" style={{ ...sheetStyle(storySprites, 4, 2, sprite), animation: anim, filter: "drop-shadow(0 4px 4px rgba(40,0,60,0.6))" }} />
                 </span>
               );
-              const escort = opScene.startsWith("escort") || opScene === "arrive";
+              const escort = opScene.startsWith("escort") || opScene === "arrive" || opScene === "farewell"; // nda-kyle-farewell-v1
               const kylePos: [number, number] = escort && movieLead ? movieLead : [pos[0] + 1.6, pos[1]];
               const showKyle = opScene === "kyle-in" || opScene === "talk" || opScene === "meria" || escort;
               const showMeria = opScene === "meria" || opScene === "talk" || escort;
@@ -2265,7 +2313,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                     </span>
                   )}
                   {showMeria && (
-                    <span aria-hidden="true" className="pointer-events-none absolute block" style={{ ...at(kylePos[0] + 0.85, kylePos[1] - 0.95, 0.42, 0.52), zIndex: 10 }}>
+                    <span aria-hidden="true" className="pointer-events-none absolute block" style={{ ...at(kylePos[0] + 0.85, kylePos[1] - 0.32, 0.42, 0.52) /* nda-meria-lower-v1 高すぎたのでカイルの肩の高さへ */, zIndex: 10 }}>
                       <img src={MERIA_ART} alt="" draggable={false} className="h-full w-full object-contain"
                         style={{ imageRendering: "pixelated", filter: "drop-shadow(0 0 6px rgba(255,190,240,0.95))", animation: opScene === "escort2" ? "nda-movie-meria-scout 3.2s ease-in-out both" : "nda-movie-meria 2.6s ease-in-out infinite" }} />
                     </span>

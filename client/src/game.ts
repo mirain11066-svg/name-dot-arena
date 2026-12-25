@@ -6814,6 +6814,8 @@ export function skillRangeMark(skillName: string): "近" | "遠" {
 // while the base users throw theirs from afar.
 export function skillRangeMarkFor(skillName: string, species?: string): "近" | "遠" {
   const krR = species ? TABLE_EFFECTS[species] : null; if (krR) return skillName === krR.s2 ? krR.s2Range : krR.s1Range;
+  if (species === "elekibee") return skillName === "いかく" ? "遠" : "近"; // nda-tutorial-rentals-v1
+  if (species === "salamand") return skillName === "火炎ブレス" ? "遠" : "近"; // nda-tutorial-rentals-v1
   // nda-cardsA-20261219 距離
   if (["kastrohxh","quaquaval"].includes(species ?? "")) return skillName === "ウェーブタックル" ? "遠" : "近";
   if (["slshun","rimuru","machi"].includes(species ?? "")) return ["起きよ（おきよ）","黒稲妻（くろいなずま）","糸の罠（いとのわな）"].includes(skillName) ? "遠" : "近";
@@ -9796,6 +9798,8 @@ export function skillScopeMark(skillName: string): "単" | "全" {
 // forms (user-confirmed for the ピジョット line).
 export function skillScopeMarkFor(skillName: string, species?: string): "単" | "全" {
   const krS = species ? TABLE_EFFECTS[species] : null; if (krS) return skillName === krS.s2 ? krS.s2Scope : krS.s1Scope;
+  if (species === "elekibee") return skillName === "いかく" ? "全" : "単"; // nda-tutorial-rentals-v1
+  if (species === "salamand") return skillName === "火炎ブレス" ? "全" : "単"; // nda-tutorial-rentals-v1
   // nda-cardsA-20261219 範囲
   if (["起きよ（おきよ）","黒稲妻（くろいなずま）","糸の罠（いとのわな）","ウェーブタックル","超音波エコー（ちょうおんぱエコー）","海震（かいしん）"].includes(skillName) && ["slshun","rimuru","machi","quaquaval","leorio","whitebeard"].includes(species ?? "")) return "全";
   if (["kastrohxh","slshun","rimuru","machi","quaquaval","hsamurott","leorio","whitebeard"].includes(species ?? "")) return "単";
