@@ -15521,10 +15521,10 @@ body[data-nda-tut-step="battle-fight"] .nda-conv-window--wait{width:min(560px,ca
    旧 .title-screen の background-image !important（title-screen-bg）が
    App.tsx のインライン指定（title-smartphone-v4）を上書きして
    前の背景のままになっていた。スマホ時だけ付け替えるクラスで
-   詳細度を上げて上書きし、URLに版数を付けて旧キャッシュも避ける。
+   詳細度を上げて上書きする（CSSのurlに版数を付けるとbuildが落ちるため付けない）。
    PCは従来の背景のまま変えない。 */
 .title-screen.title-screen--phone {
-  background-image: url(./embedded-art/title-smartphone-v4.webp?v=nda-title-v5) !important;
+  background-image: url(./embedded-art/title-smartphone-v4.webp) !important;
   background-size: cover !important;
   background-position: center center !important;
   background-repeat: no-repeat !important;
