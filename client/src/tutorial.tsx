@@ -6,6 +6,9 @@
 // 操作待ちでは窓は上部の小さい帯（pointer-events:none）になり、
 // 操作すべき所だけ光って反応し、それ以外のUIは全面ロックする。
 // 進行はlocalStorageに保存し、再読み込みで続きから再開する。
+// nda-tutorial-story-handoff-v1 (2026-12-25): バトル終了後は、
+// 近頃各地でカードからモンスターが飛び出して暴れ回っている
+// 現象を伝えて、そのままストーリーモードへ入る。
 // nda-tutorial-battle-guide-v1 (2026-12-25): バトル中の案内は
 // わざ選択中だけ出し、全員分選び終わったら消す。2ターン目の
 // アイテム使用チャンスでは袋を光らせて使い方を案内する。案内帯は
@@ -14,7 +17,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import guideSprite from "./assets/churia-guide-v3.webp"; // 案内役チュリア（カードの妖精）
-import storySprites from "./assets/story-sprites.webp"; // nda-tutorial-battle-v1 王国に現れる敵（邪霊スライム）
+import storySprites from "./assets/story-sprites.webp"; // nda-tutorial-battle-v1 王国に現れる敵（スライム）
 import { playTypeBlip } from "./audio";
 import type { Card } from "./game";
 
@@ -363,7 +366,7 @@ const STEPS: Record<string, StepDef> = {
   // nda-tutorial-battle-v1: 敵はアリーナ王国（ホーム画面）に
   // 現れ、タップすると既存バトル仕様で実操作バトルに入る。
   "battle-enemy-talk": { talk: [
-    "見て、マスター。アリーナ王国に邪霊モンスターが現れたわ",
+    "見て、マスター。アリーナ王国にモンスターが現れたわ",
     "引いた子1枚に、レンタルカードを2枚貸してあげる。合わせて3枚で戦うのよ♡",
     "相手全員を倒せば勝ち。敵をタップして、バトルをはじめましょ",
   ] },
@@ -381,7 +384,8 @@ const STEPS: Record<string, StepDef> = {
   "battle-done-talk": { talk: [
     "やったわね、マスター♡　王国の敵を倒したわ",
     "アイテムは「アイテム使用チャンス！」の時に使えるの。1試合に最大3枚までよ",
-    "チュートリアルはこれでおしまい。ガチャを回して、好きな子を集めてちょうだい♡",
+    "実はね、マスター。近頃、各地でカードからモンスターが飛び出して暴れ回ってる現象が起きているの",
+    "チュートリアルはこれでおしまい。このままストーリーモードへ行って、様子を見に行きましょ♡",
   ] },
   "battle-retry-talk": { talk: [
     "あらら、負けちゃったわね。でも大丈夫、レンタルカードはまた貸してあげる",
@@ -431,12 +435,13 @@ function initialStep(kind: TutorialKind): string {
   return "battle-enemy-talk";
 }
 
-export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon, onStartBattle }: {
+export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon, onGoStory, onStartBattle }: {
   kind: TutorialKind;
   cards?: Card[]; playerName?: string | null; summonEnergy?: number;
   onClose: () => void;
   onStart: (kind: TutorialKind) => void;
   onGoSummon: () => void; onGoBattle: () => void;
+  onGoStory?: () => void;
   onStartBattle?: () => void;
 }) {
   const [step, setStepState] = useState<string>(() => initialStep(kind));
@@ -806,7 +811,10 @@ export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon, onS
       markTutorial("deck", "done");
       markTutorial("battle", "done");
       markTutorialWelcomed();
-      onGoSummon();
+      // nda-tutorial-story-handoff-v1: 現象を伝えたらそのまま
+      // ストーリーモードへ入る（ホームへは戻らない）。
+      if (onGoStory) onGoStory();
+      else onGoSummon();
       return;
     }
     if (step === "summon-retry-talk") {
@@ -830,7 +838,7 @@ export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon, onS
       <ConversationWindow
         key={step}
         lines={arrival ? [HOME_ARRIVAL_LINE, ...def.talk] : def.talk}
-        finishLabel={step === "item-done-talk" ? "デッキ編成へ ▼" : step === "deck-done-talk" ? "アリーナ王国へ ▼" : step === "battle-done-talk" ? "ホーム画面へ ▼" : "タップで進む ▼"}
+        finishLabel={step === "item-done-talk" ? "デッキ編成へ ▼" : step === "deck-done-talk" ? "アリーナ王国へ ▼" : step === "battle-done-talk" ? "ストーリーモードへ ▼" : "タップで進む ▼"}
         onFinish={finishTalk}
       />
     );
@@ -845,7 +853,7 @@ export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon, onS
           <button
             type="button"
             data-nda-tut="battle-enemy"
-            aria-label="邪霊スライムとバトルする"
+            aria-label="スライムとバトルする"
             onClick={() => { setStep("battle-fight"); onStartBattle?.(); }}
             className="font-dot"
             style={{
@@ -869,7 +877,7 @@ export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon, onS
               }}
             />
             <span style={{ display: "block", marginTop: 6, fontSize: 22, fontWeight: 900, textShadow: "0 2px 0 #3a005c" }}>
-              邪霊スライム
+              スライム
             </span>
             <span style={{ display: "block", marginTop: 2, fontSize: 14, fontWeight: 900, color: "#ffd9ff" }}>
               タップしてバトル！

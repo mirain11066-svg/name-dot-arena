@@ -7006,7 +7006,7 @@ export function App() {
   const [tutorialKind, setTutorialKind] = useState<TutorialKind | null>(null);
   const [tutorialRentals, setTutorialRentals] = useState<Card[]>([]);
   // nda-tutorial-battle-v1: 王国に現れた敵とのバトル。
-  // partyは保存デッキ先頭＋レンタル2枚、enemyは邪霊スライム。
+  // partyは保存デッキ先頭＋レンタル2枚、enemyはスライム。
   const [tutorialParty, setTutorialParty] = useState<{ cardIds: number[]; itemIds: number[] } | null>(null);
   const [tutorialBattle, setTutorialBattle] = useState<{ nonce: number; cardIds: number[]; itemIds: number[] } | null>(null);
   const [tutorialWelcome, setTutorialWelcome] = useState(false);
@@ -7671,7 +7671,7 @@ export function App() {
             friendChallenge={friendBattle}
             storyBattle={tutorialBattle ? {
               nonce: tutorialBattle.nonce,
-              enemyName: "邪霊スライム",
+              enemyName: "スライム",
               enemySprite: 4,
               enemyHp: 520,
               enemyAtk: 24,
@@ -7925,6 +7925,15 @@ export function App() {
             setTutorialParty(null);
             setTutorialBattle(null);
             setTab("summon");
+          }}
+          onGoStory={() => {
+            // nda-tutorial-story-handoff-v1: バトルチュートリアル
+            // 終了後はそのままストーリーモードへ入る。
+            setTutorialKind(null);
+            setTutorialRentals([]);
+            setTutorialParty(null);
+            setTutorialBattle(null);
+            setTab("story");
           }}
           onStartBattle={() => {
             // パーティ準備が間に合っていなくても詰まらないよう、
