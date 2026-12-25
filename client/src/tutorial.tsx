@@ -345,6 +345,9 @@ const TALK_NEXT: Record<string, string> = {
   "summon-talk": "monster-name",
   "monster-done-talk": "monster-close",
   "item-talk": "item-name",
+  // nda-tutorial-deck-stuck-v1: deck-talk の次が未定義で、
+  // 会話をタップしても deck-new へ進めなかった。
+  "deck-talk": "deck-new",
   "summon-retry-talk": "", // 失敗した段の名前入力へ戻る（動的に決める）
 };
 const BATTLE_LINES = [
@@ -392,6 +395,17 @@ export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon }: {
   onGoSummon: () => void; onGoBattle: () => void;
 }) {
   const [step, setStepState] = useState<string>(() => initialStep(kind));
+  // nda-tutorial-deck-stuck-v1: 同じ実体のまま kind だけ
+  // summon→deck に変わっても step を新しい kind の初期段へ
+  // 同期する（App 側 key={kind} と二重の保険）。これがないと
+  // item-done-talk が残り、タップのたびに同じ終了処理を
+  // 繰り返してデッキ編成へ進めなかった。
+  const kindRef = useRef(kind);
+  if (kindRef.current !== kind) {
+    kindRef.current = kind;
+    const next = initialStep(kind);
+    if (next !== step) setStepState(next);
+  }
   const stepRef = useRef(step);
   stepRef.current = step;
   const def = STEPS[step];
@@ -424,8 +438,17 @@ export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon }: {
   };
 
   // 初期ステップを保存（再読み込み再開用）。battleは保存しない。
+  // nda-tutorial-deck-stuck-v1: kind 変更直後に古い kind の
+  // step（例: deck へ移ったのに item-done-talk）を保存し直して
+  // deck-talk を上書きしないよう、step が今の kind に属する
+  // ときだけ保存する。
   useEffect(() => {
-    if (kind !== "battle") saveTutorialState({ step: stepRef.current });
+    if (kind === "battle") return;
+    const cur = stepRef.current;
+    const belongs = kind === "deck"
+      ? cur.startsWith("deck-")
+      : cur.startsWith("monster-") || cur.startsWith("item-") || cur.startsWith("summon-");
+    if (belongs) saveTutorialState({ step: cur });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kind]);
 
@@ -600,7 +623,9 @@ export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon }: {
   const finishTalk = () => {
     if (step === "item-done-talk") {
       markTutorial("summon", "done");
-      saveTutorialState({ step: "deck-talk" });
+      // 保存だけでなく自分の step も deck-talk へ進める。
+      // 同じ実体が残っても会話が item-done-talk に戻らない。
+      setStep("deck-talk");
       onStart("deck");
       return;
     }

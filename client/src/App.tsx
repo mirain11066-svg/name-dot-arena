@@ -7881,6 +7881,11 @@ export function App() {
 
       {tutorialKind && (
         <TutorialOverlay
+          // nda-tutorial-deck-stuck-v1: kind が summon→deck に
+          // 変わっても同じ実体が残ると step が item-done-talk の
+          // まま残り「デッキ編成へ」で進まなかった。kind ごとに
+          // 作り直して initialStep(kind) から始める。
+          key={tutorialKind}
           kind={tutorialKind}
           cards={cards}
           playerName={playerName}
