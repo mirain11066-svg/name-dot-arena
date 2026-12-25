@@ -15953,7 +15953,7 @@ export const MEGA_STONE_DG: ItemEffectDef = {
 export const MEGA_STONE_ZG: ItemEffectDef = {
   kind: "megaZG",
   label: "メガシンカ",
-  desc: "パーフェクトフォルムのジガルデに使うと、メガジガルデにメガシンカする。",
+  desc: "ジガルデに使うと、メガジガルデにメガシンカする。",
   cpuName: "ジガルデナイト",
   cpuEpithet: "黒の球に緑と赤と青の波模様のメガストーン",
 };
@@ -16092,7 +16092,7 @@ export const MEGA_STONE_NK: ItemEffectDef = {
 export const MEGA_STONE_FT: ItemEffectDef = {
   kind: "megaFT",
   label: "メガシンカ",
-  desc: "AZのフラエッテに使うと、メガフラエッテにメガシンカする。",
+  desc: "フラエッテに使うと、メガフラエッテにメガシンカする。",
   cpuName: "フラエッテナイト",
   cpuEpithet: "黒い球にピンクと青と白の波模様のメガストーン",
 };
@@ -16209,117 +16209,189 @@ export function isEvioliteTarget(species: string | undefined): boolean {
 
 // The effect an item card carries, fixed by its name.
 export function itemEffectFor(cardName: string): ItemEffectDef {
-  if (cardName.includes("フェニックスの尾")) return PHOENIX_DOWN;
-  if (cardName.includes("リザードナイトX") || cardName.includes("リザードナイトＸ")) return MEGA_STONE_X;
-  if (cardName.includes("リザードナイトY") || cardName.includes("リザードナイトＹ")) return MEGA_STONE_Y;
-  if (cardName.includes("カメックスナイト")) return MEGA_STONE_B;
-  if (cardName.includes("フシギバナイト")) return MEGA_STONE_V;
-  if (cardName.includes("タブンネナイト")) return MEGA_STONE_A;
-  if (cardName.includes("スピアナイト")) return MEGA_STONE_S;
-  if (cardName.includes("ピジョットナイト")) return MEGA_STONE_P;
-  if (cardName.includes("ライチュウナイトX") || cardName.includes("ライチュウナイトＸ")) return MEGA_STONE_RX;
-  if (cardName.includes("ライチュウナイトY") || cardName.includes("ライチュウナイトＹ")) return MEGA_STONE_RY;
-  if (cardName.includes("ピクシナイト")) return MEGA_STONE_C;
-  if (cardName.includes("ウツボットナイト")) return MEGA_STONE_VB;
-  if (cardName.includes("フーディナイト")) return MEGA_STONE_AK;
-  if (cardName.includes("ゲンガナイト")) return MEGA_STONE_G;
-  if (cardName.includes("スターミナイト")) return MEGA_STONE_ST;
-  if (cardName.includes("ギャラドスナイト")) return MEGA_STONE_GY;
-  if (cardName.includes("プテラナイト")) return MEGA_STONE_AE;
-  if (cardName.includes("ミュウツナイトX") || cardName.includes("ミュウツナイトＸ")) return MEGA_STONE_MX;
-  if (cardName.includes("ミュウツナイトY") || cardName.includes("ミュウツナイトＹ")) return MEGA_STONE_MY;
-  if (cardName.includes("カイロスナイト")) return MEGA_STONE_PN;
-  if (cardName.includes("メガニウムナイト")) return MEGA_STONE_MG;
-  if (cardName.includes("オーダイルナイト")) return MEGA_STONE_FR;
-  if (cardName.includes("デンリュウナイト")) return MEGA_STONE_AM;
-  if (cardName.includes("ハガネールナイト")) return MEGA_STONE_SX;
-  if (cardName.includes("ハッサムナイト")) return MEGA_STONE_SZ;
-  if (cardName.includes("ヘラクロスナイト")) return MEGA_STONE_HR;
-  if (cardName.includes("エアームドナイト")) return MEGA_STONE_SK;
-  if (cardName.includes("ヘルガナイト")) return MEGA_STONE_HG;
-  if (cardName.includes("バンギラスナイト")) return MEGA_STONE_TT;
-  if (cardName.includes("ジュカインナイト")) return MEGA_STONE_SP;
-  if (cardName.includes("バシャーモナイト")) return MEGA_STONE_BZ;
-  if (cardName.includes("ラグラージナイト")) return MEGA_STONE_SW;
-  if (cardName.includes("サーナイトナイト")) return MEGA_STONE_GN;
-  if (cardName.includes("ヤミラミナイト")) return MEGA_STONE_SB;
-  if (cardName.includes("クチートナイト")) return MEGA_STONE_MW;
-  if (cardName.includes("ボスゴドラナイト")) return MEGA_STONE_AG;
-  if (cardName.includes("チャーレムナイト")) return MEGA_STONE_MD;
-  if (cardName.includes("ライボルトナイト")) return MEGA_STONE_MN;
-  if (cardName.includes("サメハダナイト")) return MEGA_STONE_SH;
-  if (cardName.includes("バクーダナイト")) return MEGA_STONE_CM;
-  if (cardName.includes("チルタリスナイト")) return MEGA_STONE_AL;
-  if (cardName.includes("ジュペッタナイト")) return MEGA_STONE_BN;
-  if (cardName.includes("チリーンナイト")) return MEGA_STONE_CH;
-  if (cardName.includes("アブソルナイトZ")) return MEGA_STONE_ABZ;
-  if (cardName.includes("アブソルナイト")) return MEGA_STONE_AB;
-  if (cardName.includes("ボーマンダナイト")) return MEGA_STONE_SM;
-  if (cardName.includes("メタグロスナイト")) return MEGA_STONE_MT;
-  if (cardName.includes("ラティアスナイト")) return MEGA_STONE_LA;
-  if (cardName.includes("ラティオスナイト")) return MEGA_STONE_LO;
-  if (cardName.includes("いんせき")) return METEORITE;
-  if (cardName.includes("ムクホークナイト")) return MEGA_STONE_SR;
-  if (cardName.includes("ミミロップナイト")) return MEGA_STONE_LP;
-  if (cardName.includes("カイリュナイト")) return MEGA_STONE_DN;
-  if (cardName.includes("ヒードラナイト")) return MEGA_STONE_HT;
-  if (cardName.includes("べにいろのたま")) return BENIIRO_NO_TAMA;
-  if (cardName.includes("あいいろのたま")) return AIIIRO_NO_TAMA;
-  if (cardName.includes("みどりのめん")) return MIDORI_NO_MEN; // nda-ogerpon-masks-v1
-  if (cardName.includes("いどのめん")) return IDO_NO_MEN;
-  if (cardName.includes("かまどのめん")) return KAMADO_NO_MEN;
-  if (cardName.includes("いしずえのめん")) return ISHIZUE_NO_MEN;
-  if (cardName.includes("エンペラーチップ")) return EMPEROR_CHIP; // nda-all-20261219c
-  if (cardName.includes("ガブリアスナイトZ")) return MEGA_STONE_GCZ;
-  if (cardName.includes("ガブリアスナイト")) return MEGA_STONE_GC;
-  if (cardName.includes("ルカリオナイトZ")) return MEGA_STONE_LCZ;
-  if (cardName.includes("ルカリオナイト")) return MEGA_STONE_LC;
-  if (cardName.includes("ユキノオナイト")) return MEGA_STONE_YN;
-  if (cardName.includes("エルレイドナイト")) return MEGA_STONE_GL;
-  if (cardName.includes("ユキメノコナイト")) return MEGA_STONE_YK;
-  if (cardName.includes("エンブオナイト")) return MEGA_STONE_EB;
-  if (cardName.includes("ダークライナイト")) return MEGA_STONE_DK;
-  if (cardName.includes("ドリュウズナイト")) return MEGA_STONE_EX;
-  if (cardName.includes("ペンドラナイト")) return MEGA_STONE_SC;
-  if (cardName.includes("ズルズキンナイト")) return MEGA_STONE_ZK;
-  if (cardName.includes("シビルドナイト")) return MEGA_STONE_EL;
-  if (cardName.includes("シャンデラナイト")) return MEGA_STONE_CN;
-  if (cardName.includes("ゴルーグナイト")) return MEGA_STONE_GG;
-  if (cardName.includes("ブリガロナイト")) return MEGA_STONE_BR;
-  if (cardName.includes("マフォクシナイト")) return MEGA_STONE_DP;
-  if (cardName.includes("ゲッコウガナイト")) return MEGA_STONE_GR;
-  if (cardName.includes("カエンジシナイト")) return MEGA_STONE_PY;
-  if (cardName.includes("ドラミドナイト")) return MEGA_STONE_DG;
-  if (cardName.includes("ジガルデナイト")) return MEGA_STONE_ZG;
-  if (cardName.includes("ディアンシナイト")) return MEGA_STONE_DC;
-  if (cardName.includes("ケケンカニナイト")) return MEGA_STONE_KB;
-  if (cardName.includes("グソクムシャナイト")) return MEGA_STONE_GS;
-  if (cardName.includes("ジジーロナイト")) return MEGA_STONE_DR;
-  if (cardName.includes("マギアナイト")) return MEGA_STONE_MA;
-  if (cardName.includes("ゼラオラナイト")) return MEGA_STONE_ZR;
-  if (cardName.includes("タイレーツナイト")) return MEGA_STONE_FL;
-  if (cardName.includes("スコヴィラナイト")) return MEGA_STONE_SV;
-  if (cardName.includes("キラフロルナイト")) return MEGA_STONE_GM;
-  if (cardName.includes("シャリタツナイト")) return MEGA_STONE_TG;
-  if (cardName.includes("セグレイブナイト")) return MEGA_STONE_BX;
-  if (cardName.includes("オニゴーリナイト")) return MEGA_STONE_GA;
-  if (cardName.includes("ルチャブルナイト")) return MEGA_STONE_HW;
-  if (cardName.includes("ガメノデスナイト")) return MEGA_STONE_BC;
-  if (cardName.includes("ニャオニクスナイト")) return MEGA_STONE_NK;
-  if (cardName.includes("フラエッテナイト")) return MEGA_STONE_FT;
-  if (cardName.includes("カラマネナイト")) return MEGA_STONE_ML;
-  if (cardName.includes("ガルーラナイト")) return MEGA_STONE_KH;
-  if (cardName.includes("ヤドランナイト")) return MEGA_STONE_YD;
-  if (cardName.includes("ダイキノコ")) return DAI_KINOKO;
-  if (cardName.includes("レジェンドプレート")) return LEGEND_PLATE;
-  if (cardName.includes("いでんしのくさび")) return DNA_SPLICERS;
-  if (cardName.includes("進化の秘宝") || cardName.includes("進化の秘法")) return SHINKA_NO_HIHOU;
-  if (cardName.includes("レインボージュエル")) return PRECURE_RAINBOW;
-  if (cardName.includes("ハートキャッチパフューム")) return PRECURE_PERFUME;
-  if (cardName.includes("マジカルラブリーパッド")) return PRECURE_PAD;
-  if (cardName.includes("プリンセスパフューム")) return PRECURE_PRINCESS;
-  if (cardName.includes("しんかのきせき")) return EVIOLITE;
-  if (cardName.includes("きあいのタスキ")) return FOCUS_SASH;
+  // nda-mega-stone-alias-v1: a mega stone summoned under an
+  // intuitive spelling must still mega evolve. The official
+  // stone name often drops a kana from the Pokemon's name
+  // (フーディン -> フーディナイト, カイリュー -> カイリュナイト),
+  // so "<full name>ナイト" spellings, hiragana spellings and
+  // fullwidth/lowercase X/Y/Z all resolve to the same fixed
+  // stone here, before the exact-name checks below. Without
+  // this those item cards fell through to a generated effect
+  // and using them never mega evolved anything.
+  const normalized = cardName
+    .replace(/[ぁ-ん]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60))
+    .replace(/[Ｘｘx]/g, "X").replace(/[Ｙｙy]/g, "Y").replace(/[Ｚｚz]/g, "Z")
+    .replace(/[\s・-]/g, "");
+  const stoneAliases: Array<[string, ItemEffectDef]> = [
+    ["リザードンナイトX", MEGA_STONE_X],
+    ["リザードンナイトY", MEGA_STONE_Y],
+    ["リザードナイトX", MEGA_STONE_X],
+    ["リザードナイトY", MEGA_STONE_Y],
+    ["ミュウツーナイトX", MEGA_STONE_MX],
+    ["ミュウツーナイトY", MEGA_STONE_MY],
+    ["ミュウツナイトX", MEGA_STONE_MX],
+    ["ミュウツナイトY", MEGA_STONE_MY],
+    ["ライチュウナイトX", MEGA_STONE_RX],
+    ["ライチュウナイトY", MEGA_STONE_RY],
+    ["ガブリアスナイトZ", MEGA_STONE_GCZ],
+    ["ルカリオナイトZ", MEGA_STONE_LCZ],
+    ["アブソルナイトZ", MEGA_STONE_ABZ],
+    ["フシギバナナイト", MEGA_STONE_V],
+    ["スピアーナイト", MEGA_STONE_S],
+    ["ピクシーナイト", MEGA_STONE_C],
+    ["フーディンナイト", MEGA_STONE_AK],
+    ["ゲンガーナイト", MEGA_STONE_G],
+    ["スターミーナイト", MEGA_STONE_ST],
+    ["ヘルガーナイト", MEGA_STONE_HG],
+    ["サメハダーナイト", MEGA_STONE_SH],
+    ["ブリガロンナイト", MEGA_STONE_BR],
+    ["マフォクシーナイト", MEGA_STONE_DP],
+    ["ドラミドロナイト", MEGA_STONE_DG],
+    ["ディアンシーナイト", MEGA_STONE_DC],
+    ["ジジーロンナイト", MEGA_STONE_DR],
+    ["マギアナナイト", MEGA_STONE_MA],
+    ["スコヴィランナイト", MEGA_STONE_SV],
+    ["カラマネロナイト", MEGA_STONE_ML],
+    ["カイリューナイト", MEGA_STONE_DN],
+    ["ヒードランナイト", MEGA_STONE_HT],
+    ["ユキノオーナイト", MEGA_STONE_YN],
+    ["エンブオーナイト", MEGA_STONE_EB],
+    ["ペンドラーナイト", MEGA_STONE_SC],
+    ["シビルドンナイト", MEGA_STONE_EL],
+    ["リザードンナイト", MEGA_STONE_X],
+    ["リザードナイト", MEGA_STONE_X],
+    ["ミュウツーナイト", MEGA_STONE_MX],
+    ["ミュウツナイト", MEGA_STONE_MX],
+    ["ライチュウナイト", MEGA_STONE_RX],
+    ["レックウザナイト", METEORITE],
+    ["インセキ", METEORITE],
+    ["グラードンナイト", BENIIRO_NO_TAMA],
+    ["ベニイロノタマ", BENIIRO_NO_TAMA],
+    ["カイオーガナイト", AIIIRO_NO_TAMA],
+    ["アイイロノタマ", AIIIRO_NO_TAMA],
+    ["フェニックスノ尾", PHOENIX_DOWN], ["進化ノ秘宝", SHINKA_NO_HIHOU], ["進化ノ秘法", SHINKA_NO_HIHOU],
+    ["シンカノキセキ", EVIOLITE],
+    ["キアイノタスキ", FOCUS_SASH],
+    ["イデンシノクサビ", DNA_SPLICERS],
+    ["ミドリノメン", MIDORI_NO_MEN],
+    ["イドノメン", IDO_NO_MEN],
+    ["カマドノメン", KAMADO_NO_MEN],
+    ["イシズエノメン", ISHIZUE_NO_MEN],
+  ];
+  for (const [alias, def] of stoneAliases) {
+    if (normalized.includes(alias)) return def;
+  }
+  if (normalized.includes("フェニックスの尾")) return PHOENIX_DOWN;
+  if (normalized.includes("リザードナイトX") || normalized.includes("リザードナイトＸ")) return MEGA_STONE_X;
+  if (normalized.includes("リザードナイトY") || normalized.includes("リザードナイトＹ")) return MEGA_STONE_Y;
+  if (normalized.includes("カメックスナイト")) return MEGA_STONE_B;
+  if (normalized.includes("フシギバナイト")) return MEGA_STONE_V;
+  if (normalized.includes("タブンネナイト")) return MEGA_STONE_A;
+  if (normalized.includes("スピアナイト")) return MEGA_STONE_S;
+  if (normalized.includes("ピジョットナイト")) return MEGA_STONE_P;
+  if (normalized.includes("ライチュウナイトX") || normalized.includes("ライチュウナイトＸ")) return MEGA_STONE_RX;
+  if (normalized.includes("ライチュウナイトY") || normalized.includes("ライチュウナイトＹ")) return MEGA_STONE_RY;
+  if (normalized.includes("ピクシナイト")) return MEGA_STONE_C;
+  if (normalized.includes("ウツボットナイト")) return MEGA_STONE_VB;
+  if (normalized.includes("フーディナイト")) return MEGA_STONE_AK;
+  if (normalized.includes("ゲンガナイト")) return MEGA_STONE_G;
+  if (normalized.includes("スターミナイト")) return MEGA_STONE_ST;
+  if (normalized.includes("ギャラドスナイト")) return MEGA_STONE_GY;
+  if (normalized.includes("プテラナイト")) return MEGA_STONE_AE;
+  if (normalized.includes("ミュウツナイトX") || normalized.includes("ミュウツナイトＸ")) return MEGA_STONE_MX;
+  if (normalized.includes("ミュウツナイトY") || normalized.includes("ミュウツナイトＹ")) return MEGA_STONE_MY;
+  if (normalized.includes("カイロスナイト")) return MEGA_STONE_PN;
+  if (normalized.includes("メガニウムナイト")) return MEGA_STONE_MG;
+  if (normalized.includes("オーダイルナイト")) return MEGA_STONE_FR;
+  if (normalized.includes("デンリュウナイト")) return MEGA_STONE_AM;
+  if (normalized.includes("ハガネールナイト")) return MEGA_STONE_SX;
+  if (normalized.includes("ハッサムナイト")) return MEGA_STONE_SZ;
+  if (normalized.includes("ヘラクロスナイト")) return MEGA_STONE_HR;
+  if (normalized.includes("エアームドナイト")) return MEGA_STONE_SK;
+  if (normalized.includes("ヘルガナイト")) return MEGA_STONE_HG;
+  if (normalized.includes("バンギラスナイト")) return MEGA_STONE_TT;
+  if (normalized.includes("ジュカインナイト")) return MEGA_STONE_SP;
+  if (normalized.includes("バシャーモナイト")) return MEGA_STONE_BZ;
+  if (normalized.includes("ラグラージナイト")) return MEGA_STONE_SW;
+  if (normalized.includes("サーナイトナイト")) return MEGA_STONE_GN;
+  if (normalized.includes("ヤミラミナイト")) return MEGA_STONE_SB;
+  if (normalized.includes("クチートナイト")) return MEGA_STONE_MW;
+  if (normalized.includes("ボスゴドラナイト")) return MEGA_STONE_AG;
+  if (normalized.includes("チャーレムナイト")) return MEGA_STONE_MD;
+  if (normalized.includes("ライボルトナイト")) return MEGA_STONE_MN;
+  if (normalized.includes("サメハダナイト")) return MEGA_STONE_SH;
+  if (normalized.includes("バクーダナイト")) return MEGA_STONE_CM;
+  if (normalized.includes("チルタリスナイト")) return MEGA_STONE_AL;
+  if (normalized.includes("ジュペッタナイト")) return MEGA_STONE_BN;
+  if (normalized.includes("チリーンナイト")) return MEGA_STONE_CH;
+  if (normalized.includes("アブソルナイトZ")) return MEGA_STONE_ABZ;
+  if (normalized.includes("アブソルナイト")) return MEGA_STONE_AB;
+  if (normalized.includes("ボーマンダナイト")) return MEGA_STONE_SM;
+  if (normalized.includes("メタグロスナイト")) return MEGA_STONE_MT;
+  if (normalized.includes("ラティアスナイト")) return MEGA_STONE_LA;
+  if (normalized.includes("ラティオスナイト")) return MEGA_STONE_LO;
+  if (normalized.includes("いんせき")) return METEORITE;
+  if (normalized.includes("ムクホークナイト")) return MEGA_STONE_SR;
+  if (normalized.includes("ミミロップナイト")) return MEGA_STONE_LP;
+  if (normalized.includes("カイリュナイト")) return MEGA_STONE_DN;
+  if (normalized.includes("ヒードラナイト")) return MEGA_STONE_HT;
+  if (normalized.includes("べにいろのたま")) return BENIIRO_NO_TAMA;
+  if (normalized.includes("あいいろのたま")) return AIIIRO_NO_TAMA;
+  if (normalized.includes("みどりのめん")) return MIDORI_NO_MEN; // nda-ogerpon-masks-v1
+  if (normalized.includes("いどのめん")) return IDO_NO_MEN;
+  if (normalized.includes("かまどのめん")) return KAMADO_NO_MEN;
+  if (normalized.includes("いしずえのめん")) return ISHIZUE_NO_MEN;
+  if (normalized.includes("エンペラーチップ")) return EMPEROR_CHIP; // nda-all-20261219c
+  if (normalized.includes("ガブリアスナイトZ")) return MEGA_STONE_GCZ;
+  if (normalized.includes("ガブリアスナイト")) return MEGA_STONE_GC;
+  if (normalized.includes("ルカリオナイトZ")) return MEGA_STONE_LCZ;
+  if (normalized.includes("ルカリオナイト")) return MEGA_STONE_LC;
+  if (normalized.includes("ユキノオナイト")) return MEGA_STONE_YN;
+  if (normalized.includes("エルレイドナイト")) return MEGA_STONE_GL;
+  if (normalized.includes("ユキメノコナイト")) return MEGA_STONE_YK;
+  if (normalized.includes("エンブオナイト")) return MEGA_STONE_EB;
+  if (normalized.includes("ダークライナイト")) return MEGA_STONE_DK;
+  if (normalized.includes("ドリュウズナイト")) return MEGA_STONE_EX;
+  if (normalized.includes("ペンドラナイト")) return MEGA_STONE_SC;
+  if (normalized.includes("ズルズキンナイト")) return MEGA_STONE_ZK;
+  if (normalized.includes("シビルドナイト")) return MEGA_STONE_EL;
+  if (normalized.includes("シャンデラナイト")) return MEGA_STONE_CN;
+  if (normalized.includes("ゴルーグナイト")) return MEGA_STONE_GG;
+  if (normalized.includes("ブリガロナイト")) return MEGA_STONE_BR;
+  if (normalized.includes("マフォクシナイト")) return MEGA_STONE_DP;
+  if (normalized.includes("ゲッコウガナイト")) return MEGA_STONE_GR;
+  if (normalized.includes("カエンジシナイト")) return MEGA_STONE_PY;
+  if (normalized.includes("ドラミドナイト")) return MEGA_STONE_DG;
+  if (normalized.includes("ジガルデナイト")) return MEGA_STONE_ZG;
+  if (normalized.includes("ディアンシナイト")) return MEGA_STONE_DC;
+  if (normalized.includes("ケケンカニナイト")) return MEGA_STONE_KB;
+  if (normalized.includes("グソクムシャナイト")) return MEGA_STONE_GS;
+  if (normalized.includes("ジジーロナイト")) return MEGA_STONE_DR;
+  if (normalized.includes("マギアナイト")) return MEGA_STONE_MA;
+  if (normalized.includes("ゼラオラナイト")) return MEGA_STONE_ZR;
+  if (normalized.includes("タイレーツナイト")) return MEGA_STONE_FL;
+  if (normalized.includes("スコヴィラナイト")) return MEGA_STONE_SV;
+  if (normalized.includes("キラフロルナイト")) return MEGA_STONE_GM;
+  if (normalized.includes("シャリタツナイト")) return MEGA_STONE_TG;
+  if (normalized.includes("セグレイブナイト")) return MEGA_STONE_BX;
+  if (normalized.includes("オニゴーリナイト")) return MEGA_STONE_GA;
+  if (normalized.includes("ルチャブルナイト")) return MEGA_STONE_HW;
+  if (normalized.includes("ガメノデスナイト")) return MEGA_STONE_BC;
+  if (normalized.includes("ニャオニクスナイト")) return MEGA_STONE_NK;
+  if (normalized.includes("フラエッテナイト")) return MEGA_STONE_FT;
+  if (normalized.includes("カラマネナイト")) return MEGA_STONE_ML;
+  if (normalized.includes("ガルーラナイト")) return MEGA_STONE_KH;
+  if (normalized.includes("ヤドランナイト")) return MEGA_STONE_YD;
+  if (normalized.includes("ダイキノコ")) return DAI_KINOKO;
+  if (normalized.includes("レジェンドプレート")) return LEGEND_PLATE;
+  if (normalized.includes("いでんしのくさび")) return DNA_SPLICERS;
+  if (normalized.includes("進化の秘宝") || normalized.includes("進化の秘法")) return SHINKA_NO_HIHOU;
+  if (normalized.includes("レインボージュエル")) return PRECURE_RAINBOW;
+  if (normalized.includes("ハートキャッチパフューム")) return PRECURE_PERFUME;
+  if (normalized.includes("マジカルラブリーパッド")) return PRECURE_PAD;
+  if (normalized.includes("プリンセスパフューム")) return PRECURE_PRINCESS;
+  if (normalized.includes("しんかのきせき")) return EVIOLITE;
+  if (normalized.includes("きあいのタスキ")) return FOCUS_SASH;
   // nda-item-name-effects-v1: generated items get the
   // effect their name means, never a random catalog pick.
   return genItemEffectFor(cardName);
@@ -16352,6 +16424,136 @@ export const MEGA_FORM_SPECIES: ReadonlySet<string> = new Set([
   "megavenusaur", "megavictreebel", "megazeraora", "megazygarde", "megakangaskhan",
   "megaslowbro",
 ]);
+
+// nda-mega-stone-alias-v1: every mega-evolvable base Pokemon's
+// name -> its species id. Battle and the card preview used to
+// match a mega stone's target by species id only, so a card
+// whose stored species drifted (obtained before the species
+// was fixed, summoned under a form name like
+// ニャオニクス（メス）, or with no species at all) could never
+// mega evolve even with the right stone. The name is the
+// identity in this game (same name = same character), so a
+// card carrying one of these names counts as that Pokemon
+// for mega evolution regardless of its stored species.
+export const MEGA_BASE_SPECIES_BY_NAME: Record<string, string> = {
+  "リザードン": "charizard",
+  "カメックス": "blastoise",
+  "フシギバナ": "venusaur",
+  "タブンネ": "audino",
+  "スピアー": "beedrill",
+  "ピジョット": "pidgeot",
+  "ライチュウ": "raichu",
+  "ピクシー": "clefable",
+  "ウツボット": "victreebel",
+  "フーディン": "alakazam",
+  "ゲンガー": "gengar",
+  "スターミー": "starmie",
+  "ギャラドス": "gyarados",
+  "プテラ": "aerodactyl",
+  "ミュウツー": "mewtwo",
+  "カイロス": "pinsir",
+  "メガニウム": "meganium",
+  "オーダイル": "feraligatr",
+  "デンリュウ": "ampharos",
+  "ハガネール": "steelix",
+  "ハッサム": "scizor",
+  "ヘラクロス": "heracross",
+  "エアームド": "skarmory",
+  "ヘルガー": "houndoom",
+  "バンギラス": "tyranitar",
+  "ジュカイン": "sceptile",
+  "バシャーモ": "blaziken",
+  "ラグラージ": "swampert",
+  "サーナイト": "gardevoir",
+  "ヤミラミ": "sableye",
+  "クチート": "mawile",
+  "ボスゴドラ": "aggron",
+  "チャーレム": "medicham",
+  "ライボルト": "manectric",
+  "サメハダー": "sharpedo",
+  "バクーダ": "camerupt",
+  "チルタリス": "altaria",
+  "ジュペッタ": "banette",
+  "チリーン": "chimecho",
+  "アブソル": "absol",
+  "ボーマンダ": "salamence",
+  "メタグロス": "metagross",
+  "ラティアス": "latias",
+  "ラティオス": "latios",
+  "レックウザ": "rayquaza",
+  "ムクホーク": "staraptor",
+  "ミミロップ": "lopunny",
+  "カイリュー": "dragonite",
+  "ヒードラン": "heatran",
+  "グラードン": "groudon",
+  "カイオーガ": "kyogre",
+  "ガブリアス": "garchomp",
+  "ルカリオ": "lucario",
+  "ユキノオー": "abomasnow",
+  "エルレイド": "gallade",
+  "ユキメノコ": "froslass",
+  "エンブオー": "emboar",
+  "ダークライ": "darkrai",
+  "ドリュウズ": "excadrill",
+  "ペンドラー": "scolipede",
+  "ズルズキン": "scrafty",
+  "シビルドン": "eelektross",
+  "シャンデラ": "chandelure",
+  "ゴルーグ": "golurk2026",
+  "ブリガロン": "chesnaught",
+  "マフォクシー": "delphox",
+  "ゲッコウガ": "greninja",
+  "カエンジシ": "pyroar",
+  "ドラミドロ": "dragalge",
+  "ジガルデ": "zygarde",
+  "ジガルデ（パーフェクトフォルム）": "zygardeperfect",
+  "パーフェクトフォルムのジガルデ": "zygardeperfect",
+  "ジガルデ・パーフェクトフォルム": "zygardeperfect",
+  "ディアンシー": "diancie",
+  "ケケンカニ": "crabominable",
+  "グソクムシャ": "golisopod",
+  "ジジーロン": "drampa",
+  "マギアナ": "magearna",
+  "ゼラオラ": "zeraora",
+  "タイレーツ": "falinks",
+  "スコヴィラン": "scovillain",
+  "キラフロル": "glimmora",
+  "シャリタツ": "tatsugiri",
+  "セグレイブ": "baxcalibur",
+  "オニゴーリ": "glalie",
+  "ルチャブル": "hawlucha",
+  "ガメノデス": "barbaracle",
+  "ニャオニクス": "meowstic",
+  "AZのフラエッテ": "azfloette",
+  "えいえんのはなのフラエッテ": "azfloette",
+  "フラエッテ": "floette",
+  "カラマネロ": "malamar",
+  "ガルーラ": "kangaskhan",
+  "ヤドラン": "slowbro",
+  "ニャオニクス（オス）": "meowstic",
+  "ニャオニクス（メス）": "meowstic",
+  "カエンジシ（オス）": "pyroar",
+  "カエンジシ（メス）": "pyroar",
+  "シャリタツ（そったすがた）": "tatsugiri",
+  "シャリタツ（たれたすがた）": "tatsugiri",
+  "シャリタツ（のびたすがた）": "tatsugiri",
+  "マギアナ（500ねんまえのいろ）": "magearna",
+};
+
+export function megaBaseSpecies(
+  name: string | undefined,
+  species: string | undefined,
+): string | undefined {
+  if (name) {
+    const key = name
+      .replace(/（[^）]*）/g, (m) => (MEGA_BASE_SPECIES_BY_NAME[name] ? m : ""))
+      .replace(/[ぁ-ん]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60))
+      .replace(/\s/g, "");
+    const byName = MEGA_BASE_SPECIES_BY_NAME[name] ?? MEGA_BASE_SPECIES_BY_NAME[key];
+    if (byName) return byName;
+  }
+  return species;
+}
 
 // ニャース（キョダイマックス） (fixed form, player
 // spec 2026-12-17): 【SR】 item ダイキノコ transforms

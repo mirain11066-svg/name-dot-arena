@@ -147,6 +147,7 @@ openViaApp,
 isHealSkill,
 isReviveSkill,
 itemEffectFor,
+megaBaseSpecies,
 skillMarkTextFor, skillPowerLabel, skillRubyOf, nameRubyOf, normalizeDescText, thirdSkillOfSpecies, skillDescOrFallback, abilityDescOrFallback, defenseOf,
 skillRangeMarkFor,
 skillCooldownTurnsFor,
@@ -1511,7 +1512,7 @@ function CardViewInner({
   // and the rainbow aura — and tapping it again releases
   // back to the base card.
   const [awakenPreview, setAwakenPreview] = useState(false);
-  const isHancock = (baseFighter.appearance as Appearance).species === "hancock";
+  const isHancock = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "hancock";
   // アイギス Orgia transformation preview (player fix
   // 2026-12-09): オルギアモード is a 変身, not a 合体 —
   // like the mega / 覚醒 previews, the preview's
@@ -1520,134 +1521,134 @@ function CardViewInner({
   // her own dedicated art) and tapping it again
   // releases back to the base card.
   const [orgiaPreview, setOrgiaPreview] = useState(false);
-  const isAigis = (baseFighter.appearance as Appearance).species === "aigis" && baseFighter.abilityName === "兵装";
+  const isAigis = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "aigis" && baseFighter.abilityName === "兵装";
   // ヤクモ 大荒神武装 preview (player spec 2026-12-13):
   // like the オルギア preview, the 大荒神 button swaps the
   // shown fighter to ヤクモ（大荒神武装） and back.
   const [precurePreview, setPrecurePreview] = useState(false);
-  const isPrecureTransform = ["pcblack","pcwhite","pcblossom","pcheart","pcflora"].includes((baseFighter.appearance as Appearance).species);
+  const isPrecureTransform = ["pcblack","pcwhite","pcblossom","pcheart","pcflora"].includes(megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) ?? "");
   const [bsdPreview, setBsdPreview] = useState(false); // nda-bsd50-v1
   const bsdSpecies = (baseFighter.appearance as Appearance).species;
   const isBsdTransform = ["bsdatsushi","bsdkyouka","bsdakutagawa","bsdchuuya","bsdlovecraft","ffxyunalesca","ffxyunalesca2"].includes(bsdSpecies); // nda-ffx-c-v1 ユウナレスカ変身プレビュー
   const bsdTransformLabel = bsdSpecies === "bsdatsushi" ? "虎化" : bsdSpecies === "bsdkyouka" ? "夜叉白雪" : bsdSpecies === "bsdakutagawa" ? "天魔纏鎧" : bsdSpecies === "bsdchuuya" ? "汚濁" : bsdSpecies === "ffxyunalesca" ? "第二形態" : bsdSpecies === "ffxyunalesca2" ? "最終形態" : "旧支配者化";
   const [yakumoPreview, setYakumoPreview] = useState(false);
-  const isYakumo = (baseFighter.appearance as Appearance).species === "mstyakumoreiso" && baseFighter.abilityName === "大荒神武装";
+  const isYakumo = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "mstyakumoreiso" && baseFighter.abilityName === "大荒神武装";
   const [jiraiyaPreview, setJiraiyaPreview] = useState(false);
-  const isJiraiya = (baseFighter.appearance as Appearance).species === "jiraiya" && baseFighter.abilityName === "蝦蟇仙人";
+  const isJiraiya = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "jiraiya" && baseFighter.abilityName === "蝦蟇仙人";
   const [narutoPreview, setNarutoPreview] = useState(false);
-  const isNaruto = (baseFighter.appearance as Appearance).species === "naruto" && baseFighter.abilityName === "九尾のチャクラ";
+  const isNaruto = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "naruto" && baseFighter.abilityName === "九尾のチャクラ";
   const [killuaPreview, setKilluaPreview] = useState(false);
-  const isKillua = (baseFighter.appearance as Appearance).species === "killua2026" && baseFighter.abilityName === "神速（カンムル）";
+  const isKillua = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "killua2026" && baseFighter.abilityName === "神速（カンムル）";
   const [biscuitPreview, setBiscuitPreview] = useState(false);
-  const isBiscuit = (baseFighter.appearance as Appearance).species === "biscuit2026" && baseFighter.abilityName === "真の姿（しんのすがた）";
+  const isBiscuit = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "biscuit2026" && baseFighter.abilityName === "真の姿（しんのすがた）";
   const [rezePreview, setRezePreview] = useState(false);
   const [maelPreview, setMaelPreview] = useState(false);
-  const isMael = (baseFighter.appearance as Appearance).species === "mael2026" && baseFighter.abilityName === "太陽";
-  const isReze = (baseFighter.appearance as Appearance).species === "reze2026" && baseFighter.abilityName === "安全ピン（あんぜんピン）";
+  const isMael = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "mael2026" && baseFighter.abilityName === "太陽";
+  const isReze = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "reze2026" && baseFighter.abilityName === "安全ピン（あんぜんピン）";
   const [hendricksonPreview, setHendricksonPreview] = useState(false);
-  const isHendrickson = (baseFighter.appearance as Appearance).species === "hendrickson2026" && baseFighter.abilityName === "魔神の血";
+  const isHendrickson = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "hendrickson2026" && baseFighter.abilityName === "魔神の血";
   const [chiikabuPreview, setChiikabuPreview] = useState(false);
-  const isChiikabu = (baseFighter.appearance as Appearance).species === "chiikabu2026" && baseFighter.abilityName === "擬態型（ぎたいがた）";
+  const isChiikabu = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "chiikabu2026" && baseFighter.abilityName === "擬態型（ぎたいがた）";
   const [feitanPreview, setFeitanPreview] = useState(false);
-  const isFeitan = (baseFighter.appearance as Appearance).species === "feitan" && baseFighter.abilityName === "許されざる者（ライジングサン）";
+  const isFeitan = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "feitan" && baseFighter.abilityName === "許されざる者（ライジングサン）";
   const [lucciPreview, setLucciPreview] = useState(false);
-  const isLucci = (baseFighter.appearance as Appearance).species === "lucci" && baseFighter.abilityName === "ネコネコの実・モデル豹（レオパルド）";
+  const isLucci = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "lucci" && baseFighter.abilityName === "ネコネコの実・モデル豹（レオパルド）";
   const [dhoulmagusPreview, setDhoulmagusPreview] = useState(false);
-  const isDhoulmagus = (baseFighter.appearance as Appearance).species === "dhoulmagus" && baseFighter.abilityName === "暗黒神ラプソーンの杖（あんこくしんラプソーンのつえ）";
+  const isDhoulmagus = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "dhoulmagus" && baseFighter.abilityName === "暗黒神ラプソーンの杖（あんこくしんラプソーンのつえ）";
   const [pisaroPreview, setPisaroPreview] = useState(false);
-  const isPisaro = (baseFighter.appearance as Appearance).species === "pisaro2026";
+  const isPisaro = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "pisaro2026";
   const [evilPriestPreview, setEvilPriestPreview] = useState(false);
-  const isEvilPriest = (baseFighter.appearance as Appearance).species === "evilpriest2026";
+  const isEvilPriest = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "evilpriest2026";
   const [chochoPreview, setChochoPreview] = useState(false);
-  const isChocho = (baseFighter.appearance as Appearance).species === "chocho" && baseFighter.abilityName === "超チョウチョウ蝶モード";
+  const isChocho = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "chocho" && baseFighter.abilityName === "超チョウチョウ蝶モード";
   const [mitsukiPreview, setMitsukiPreview] = useState(false);
-  const isMitsuki = (baseFighter.appearance as Appearance).species === "nrtmitsuki" && baseFighter.abilityName === "仙人モード";
+  const isMitsuki = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "nrtmitsuki" && baseFighter.abilityName === "仙人モード";
   const [chojiPreview, setChojiPreview] = useState(false);
-  const isChoji = (baseFighter.appearance as Appearance).species === "choji" && baseFighter.abilityName === "蝶モード";
+  const isChoji = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "choji" && baseFighter.abilityName === "蝶モード";
  const [yamatoPreview, setYamatoPreview] = useState(false);
-  const isYamato = (baseFighter.appearance as Appearance).species === "yamato" && baseFighter.abilityName === "幻獣種・大口真神";
+  const isYamato = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "yamato" && baseFighter.abilityName === "幻獣種・大口真神";
   const [kaidoPreview, setKaidoPreview] = useState(false);
-  const isKaido = (baseFighter.appearance as Appearance).species === "kaido" && baseFighter.abilityName === "世界最強の生物";
+  const isKaido = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "kaido" && baseFighter.abilityName === "世界最強の生物";
   const [lawPreview, setLawPreview] = useState(false);
-  const isLaw = (baseFighter.appearance as Appearance).species === "law" && baseFighter.abilityName === "オペオペの実・覚醒";
+  const isLaw = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "law" && baseFighter.abilityName === "オペオペの実・覚醒";
   const [eterPreview, setEterPreview] = useState(false);
-  const isEter = (baseFighter.appearance as Appearance).species === "eternatus" && baseFighter.abilityName === "ムゲンダイマックス";
+  const isEter = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "eternatus" && baseFighter.abilityName === "ムゲンダイマックス";
   const [machampPreview, setMachampPreview] = useState(false);
-  const isMachamp = (baseFighter.appearance as Appearance).species === "machamp";
+  const isMachamp = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "machamp";
   const [butterfreePreview, setButterfreePreview] = useState(false);
-  const isButterfree = (baseFighter.appearance as Appearance).species === "butterfree";
+  const isButterfree = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "butterfree";
   const [kinglerPreview, setKinglerPreview] = useState(false);
-  const isKingler = (baseFighter.appearance as Appearance).species === "kingler";
+  const isKingler = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "kingler";
   const [pikachuPreview, setPikachuPreview] = useState(false);
-  const isPikachu = (baseFighter.appearance as Appearance).species === "pikachu";
+  const isPikachu = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "pikachu";
   const [meowthPreview, setMeowthPreview] = useState(false);
-  const isMeowth = (baseFighter.appearance as Appearance).species === "meowth";
+  const isMeowth = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "meowth";
   const [gengarPreview, setGengarPreview] = useState(false);
   const [laprasPreview, setLaprasPreview] = useState(false);
-  const isLapras = (baseFighter.appearance as Appearance).species === "lapras";
+  const isLapras = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "lapras";
   const [eeveePreview, setEeveePreview] = useState(false);
-  const isEevee = (baseFighter.appearance as Appearance).species === "eevee";
+  const isEevee = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "eevee";
   const [snorlaxPreview, setSnorlaxPreview] = useState(false);
-  const isSnorlax = (baseFighter.appearance as Appearance).species === "snorlax";
+  const isSnorlax = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "snorlax";
   const [garbodorPreview, setGarbodorPreview] = useState(false);
-  const isGarbodor = (baseFighter.appearance as Appearance).species === "garbodor";
+  const isGarbodor = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "garbodor";
   const [melmetalPreview, setMelmetalPreview] = useState(false);
-  const isMelmetal = (baseFighter.appearance as Appearance).species === "melmetal";
+  const isMelmetal = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "melmetal";
   const [rillaboomPreview, setRillaboomPreview] = useState(false);
-  const isRillaboom = (baseFighter.appearance as Appearance).species === "rillaboom";
+  const isRillaboom = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "rillaboom";
   const [cinderacePreview, setCinderacePreview] = useState(false);
-  const isCinderace = (baseFighter.appearance as Appearance).species === "cinderace";
+  const isCinderace = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "cinderace";
   const [inteleonPreview, setInteleonPreview] = useState(false);
-  const isInteleon = (baseFighter.appearance as Appearance).species === "inteleon";
+  const isInteleon = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "inteleon";
   const [corviknightPreview, setCorviknightPreview] = useState(false);
-  const isCorviknight = (baseFighter.appearance as Appearance).species === "corviknight";
+  const isCorviknight = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "corviknight";
   const [orbeetlePreview, setOrbeetlePreview] = useState(false);
-  const isOrbeetle = (baseFighter.appearance as Appearance).species === "orbeetle";
+  const isOrbeetle = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "orbeetle";
   const [drednawPreview, setDrednawPreview] = useState(false);
-  const isDrednaw = (baseFighter.appearance as Appearance).species === "drednaw";
+  const isDrednaw = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "drednaw";
   const [coalossalPreview, setCoalossalPreview] = useState(false);
-  const isCoalossal = (baseFighter.appearance as Appearance).species === "coalossal";
+  const isCoalossal = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "coalossal";
   const [flapplePreview, setFlapplePreview] = useState(false);
-  const isFlapple = (baseFighter.appearance as Appearance).species === "flapple";
+  const isFlapple = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "flapple";
   const [appletunPreview, setAppletunPreview] = useState(false);
-  const isAppletun = (baseFighter.appearance as Appearance).species === "appletun";
+  const isAppletun = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "appletun";
   const [sandacondaPreview, setSandacondaPreview] = useState(false);
-  const isSandaconda = (baseFighter.appearance as Appearance).species === "sandaconda";
+  const isSandaconda = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "sandaconda";
   const [toxtricityPreview, setToxtricityPreview] = useState(false);
-  const isToxtricity = (baseFighter.appearance as Appearance).species === "toxtricity";
+  const isToxtricity = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "toxtricity";
   const [centiskorchPreview, setCentiskorchPreview] = useState(false);
-  const isCentiskorch = (baseFighter.appearance as Appearance).species === "centiskorch";
+  const isCentiskorch = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "centiskorch";
   const [hatterenePreview, setHatterenePreview] = useState(false);
-  const isHatterene = (baseFighter.appearance as Appearance).species === "hatterene";
+  const isHatterene = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "hatterene";
   const [grimmsnarlPreview, setGrimmsnarlPreview] = useState(false);
-  const isGrimmsnarl = (baseFighter.appearance as Appearance).species === "grimmsnarl";
+  const isGrimmsnarl = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "grimmsnarl";
   const [alcremiePreview, setAlcremiePreview] = useState(false);
-  const isAlcremie = (baseFighter.appearance as Appearance).species === "alcremie";
+  const isAlcremie = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "alcremie";
   const [copperajahPreview, setCopperajahPreview] = useState(false);
-  const isCopperajah = (baseFighter.appearance as Appearance).species === "copperajah";
+  const isCopperajah = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "copperajah";
   const [urshifuRapidPreview, setUrshifuRapidPreview] = useState(false);
-  const isUrshifuRapid = (baseFighter.appearance as Appearance).species === "urshifu-rapid" || (baseFighter.name.includes("ウーラオス") && baseFighter.name.includes("れんげき") && !baseFighter.name.includes("キョダイマックス"));
+  const isUrshifuRapid = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "urshifu-rapid" || (baseFighter.name.includes("ウーラオス") && baseFighter.name.includes("れんげき") && !baseFighter.name.includes("キョダイマックス"));
   const [urshifuSinglePreview, setUrshifuSinglePreview] = useState(false);
-  const isUrshifuSingle = (baseFighter.appearance as Appearance).species === "urshifu" || (baseFighter.appearance as Appearance).species === "urshifu-single" || (baseFighter.name.includes("ウーラオス") && baseFighter.name.includes("いちげき") && !baseFighter.name.includes("キョダイマックス"));
+  const isUrshifuSingle = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "urshifu" || megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "urshifu-single" || (baseFighter.name.includes("ウーラオス") && baseFighter.name.includes("いちげき") && !baseFighter.name.includes("キョダイマックス"));
   const [leePreview, setLeePreview] = useState(false);
-  const isLee = (baseFighter.appearance as Appearance).species === "lee" && baseFighter.abilityName === "八門遁甲";
+  const isLee = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "lee" && baseFighter.abilityName === "八門遁甲";
   const [gaiPreview, setGaiPreview] = useState(false);
-  const isGai = (baseFighter.appearance as Appearance).species === "gai" && baseFighter.abilityName === "八門遁甲";
+  const isGai = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "gai" && baseFighter.abilityName === "八門遁甲";
   const [obitoPreview, setObitoPreview] = useState(false);
-  const isObito = (baseFighter.appearance as Appearance).species === "obito" && baseFighter.abilityName === "十尾の人柱力";
+  const isObito = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "obito" && baseFighter.abilityName === "十尾の人柱力";
   const [sasukePreview, setSasukePreview] = useState(false);
-  const isSasuke = (baseFighter.appearance as Appearance).species === "sasuke" && baseFighter.abilityName === "天の呪印";
+  const isSasuke = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "sasuke" && baseFighter.abilityName === "天の呪印";
   // ゴジータ 超サイヤ人ブルー preview (player spec
   // 2026-12-13): like the 大荒神 preview, the ブルー
   // button swaps the shown fighter to
   // ゴジータ（超サイヤ人ブルー） and back.
   const [gogetaPreview, setGogetaPreview] = useState(false);
-  const isGogeta = (baseFighter.appearance as Appearance).species === "gogeta" && baseFighter.abilityName === "超サイヤ人ブルーへの覚醒";
+  const isGogeta = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "gogeta" && baseFighter.abilityName === "超サイヤ人ブルーへの覚醒";
   // 風巻祭里 ♀ preview (player spec 2026-12-13): like the
   // ブルー preview, the ♀ button swaps the shown fighter
   // to 風巻祭里（♀） and back.
   const [matsuriPreview, setMatsuriPreview] = useState(false);
-  const isMatsuri = (baseFighter.appearance as Appearance).species === "atmatsuri" && baseFighter.abilityName === "性転換の術";
+  const isMatsuri = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "atmatsuri" && baseFighter.abilityName === "性転換の術";
   // 孫悟空 / ベジータ 超サイヤ人 preview (player fix
   // 2026-12-11): a 変身, not a 合体 — the gold 変身 button
   // swaps the shown fighter to 超サイヤ人孫悟空 /
@@ -1657,109 +1658,109 @@ function CardViewInner({
   const isSsj =
     ssjSpecies === "vegeta" ||
     (ssjSpecies === "goku" && baseFighter.abilityName === "瞬間移動");
-  const isCharizard = (baseFighter.appearance as Appearance).species === "charizard";
+  const isCharizard = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "charizard";
   const [charizardPreview, setCharizardPreview] = useState(false);
-  const isBlastoise = (baseFighter.appearance as Appearance).species === "blastoise";
+  const isBlastoise = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "blastoise";
   const [blastoisePreview, setBlastoisePreview] = useState(false);
-  const isVenusaur = (baseFighter.appearance as Appearance).species === "venusaur";
+  const isVenusaur = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "venusaur";
   const [venusaurPreview, setVenusaurPreview] = useState(false);
-  const isAudino = (baseFighter.appearance as Appearance).species === "audino";
-  const isBeedrill = (baseFighter.appearance as Appearance).species === "beedrill";
-  const isPidgeot = (baseFighter.appearance as Appearance).species === "pidgeot";
-  const isRaichu = (baseFighter.appearance as Appearance).species === "raichu";
-  const isClefable = (baseFighter.appearance as Appearance).species === "clefable";
-  const isVictreebel = (baseFighter.appearance as Appearance).species === "victreebel";
-  const isAlakazam = (baseFighter.appearance as Appearance).species === "alakazam";
-  const isGengar = (baseFighter.appearance as Appearance).species === "gengar";
-  const isStarmie = (baseFighter.appearance as Appearance).species === "starmie";
-  const isGyarados = (baseFighter.appearance as Appearance).species === "gyarados";
-  const isAerodactyl = (baseFighter.appearance as Appearance).species === "aerodactyl";
-  const isMewtwo = (baseFighter.appearance as Appearance).species === "mewtwo";
-  const isPinsir = (baseFighter.appearance as Appearance).species === "pinsir";
-  const isMeganium = (baseFighter.appearance as Appearance).species === "meganium";
-  const isFeraligatr = (baseFighter.appearance as Appearance).species === "feraligatr";
-  const isAmpharos = (baseFighter.appearance as Appearance).species === "ampharos";
-  const isSteelix = (baseFighter.appearance as Appearance).species === "steelix";
-  const isScizor = (baseFighter.appearance as Appearance).species === "scizor";
-  const isHeracross = (baseFighter.appearance as Appearance).species === "heracross";
-  const isSkarmory = (baseFighter.appearance as Appearance).species === "skarmory";
-  const isHoundoom = (baseFighter.appearance as Appearance).species === "houndoom";
-  const isTyranitar = (baseFighter.appearance as Appearance).species === "tyranitar";
-  const isSceptile = (baseFighter.appearance as Appearance).species === "sceptile";
-  const isBlaziken = (baseFighter.appearance as Appearance).species === "blaziken";
-  const isSwampert = (baseFighter.appearance as Appearance).species === "swampert";
-  const isGardevoir = (baseFighter.appearance as Appearance).species === "gardevoir";
-  const isSableye = (baseFighter.appearance as Appearance).species === "sableye";
-  const isMawile = (baseFighter.appearance as Appearance).species === "mawile";
-  const isAggron = (baseFighter.appearance as Appearance).species === "aggron";
-  const isMedicham = (baseFighter.appearance as Appearance).species === "medicham";
-  const isManectric = (baseFighter.appearance as Appearance).species === "manectric";
-  const isSharpedo = (baseFighter.appearance as Appearance).species === "sharpedo";
-  const isCamerupt = (baseFighter.appearance as Appearance).species === "camerupt";
-  const isAltaria = (baseFighter.appearance as Appearance).species === "altaria";
-  const isBanette = (baseFighter.appearance as Appearance).species === "banette";
-  const isChimecho = (baseFighter.appearance as Appearance).species === "chimecho";
-  const isAbsol = (baseFighter.appearance as Appearance).species === "absol";
-  const isSalamence = (baseFighter.appearance as Appearance).species === "salamence";
-  const isMetagross = (baseFighter.appearance as Appearance).species === "metagross";
-  const isLatias = (baseFighter.appearance as Appearance).species === "latias";
-  const isLatios = (baseFighter.appearance as Appearance).species === "latios";
-  const isRayquaza = (baseFighter.appearance as Appearance).species === "rayquaza";
-  const isStaraptor = (baseFighter.appearance as Appearance).species === "staraptor";
-  const isLopunny = (baseFighter.appearance as Appearance).species === "lopunny";
-  const isDragonite = (baseFighter.appearance as Appearance).species === "dragonite";
-  const isHeatran = (baseFighter.appearance as Appearance).species === "heatran";
-  const isGroudon = (baseFighter.appearance as Appearance).species === "groudon";
-  const isKyogre = (baseFighter.appearance as Appearance).species === "kyogre";
-  const isOgerpon = ["ogerpon", "ogerponwellspring", "ogerponhearthflame", "ogerponcornerstone"].includes((baseFighter.appearance as Appearance).species); // nda-ogerpon-masks-v1
-  const isUsapyon = ["usapyon2026", "usapyon-vader", "usapyon-emperor"].includes((baseFighter.appearance as Appearance).species); // nda-all-20261219c
-  const isKurapika = ["kurapika2026", "kurapika-emperor"].includes((baseFighter.appearance as Appearance).species);
-  const isChrista = ["christa2026", "historia2026"].includes((baseFighter.appearance as Appearance).species); // nda-christa-20261222
-  const isHoshino = ["hoshino2026", "hoshinorinsen2026"].includes((baseFighter.appearance as Appearance).species); // nda-kjhgrk-20261223
-  const isGon = ["gon", "gon-san", "gonsan2026"].includes((baseFighter.appearance as Appearance).species); // nda-all-20261219e
-  const isMimikyu = ["mimikyu", "mimikyu-busted"].includes((baseFighter.appearance as Appearance).species);
-  const isVincent = ["vincent2026", "chaos2026"].includes((baseFighter.appearance as Appearance).species); // nda-ff20261219-v1
-  const isYunalesca = ["ffxyunalesca", "ffxyunalesca2", "ffxyunalescafinal"].includes((baseFighter.appearance as Appearance).species); // nda-ff20261219-v1
-  const isVincentFF = ["ffvincent", "chaos-vincent"].includes((baseFighter.appearance as Appearance).species); // nda-ff-20261219
-  const isGarchomp = (baseFighter.appearance as Appearance).species === "garchomp";
-  const isLucario = (baseFighter.appearance as Appearance).species === "lucario";
-  const isAbomasnow = (baseFighter.appearance as Appearance).species === "abomasnow";
-  const isGallade = (baseFighter.appearance as Appearance).species === "gallade";
-  const isFroslass = (baseFighter.appearance as Appearance).species === "froslass";
-  const isEmboar = (baseFighter.appearance as Appearance).species === "emboar";
-  const isDarkrai = (baseFighter.appearance as Appearance).species === "darkrai";
-  const isExcadrill = (baseFighter.appearance as Appearance).species === "excadrill";
-  const isScolipede = (baseFighter.appearance as Appearance).species === "scolipede";
-  const isScrafty = (baseFighter.appearance as Appearance).species === "scrafty";
-  const isEelektross = (baseFighter.appearance as Appearance).species === "eelektross";
-  const isChandelure = (baseFighter.appearance as Appearance).species === "chandelure";
-  const isGolurk = ["golurk", "golurk2026"].includes((baseFighter.appearance as Appearance).species);
-  const isChesnaught = (baseFighter.appearance as Appearance).species === "chesnaught";
-  const isDelphox = (baseFighter.appearance as Appearance).species === "delphox";
-  const isGreninja = (baseFighter.appearance as Appearance).species === "greninja";
-  const isPyroar = (baseFighter.appearance as Appearance).species === "pyroar";
-  const isDragalge = (baseFighter.appearance as Appearance).species === "dragalge";
-  const isDiancie = (baseFighter.appearance as Appearance).species === "diancie";
-  const isCrabrawler = (baseFighter.appearance as Appearance).species === "crabominable";
-  const isGolisopod = (baseFighter.appearance as Appearance).species === "golisopod";
-  const isDrampa = (baseFighter.appearance as Appearance).species === "drampa";
-  const isMagearna = (baseFighter.appearance as Appearance).species === "magearna";
-  const isZeraora = (baseFighter.appearance as Appearance).species === "zeraora";
-  const isFalinks = (baseFighter.appearance as Appearance).species === "falinks";
-  const isScovillain = (baseFighter.appearance as Appearance).species === "scovillain";
-  const isGlimmora = (baseFighter.appearance as Appearance).species === "glimmora";
-  const isTatsugiri = (baseFighter.appearance as Appearance).species === "tatsugiri";
-  const isBaxcalibur = (baseFighter.appearance as Appearance).species === "baxcalibur";
-  const isGlalie = (baseFighter.appearance as Appearance).species === "glalie";
-  const isHawlucha = (baseFighter.appearance as Appearance).species === "hawlucha";
-  const isBarbaracle = (baseFighter.appearance as Appearance).species === "barbaracle";
-  const isMeowstic = (baseFighter.appearance as Appearance).species === "meowstic";
-  const isAzFloette = (baseFighter.appearance as Appearance).species === "azfloette";
-  const isMalamar = (baseFighter.appearance as Appearance).species === "malamar";
-  const isKangaskhan = (baseFighter.appearance as Appearance).species === "kangaskhan";
-  const isSlowbro = (baseFighter.appearance as Appearance).species === "slowbro";
-  const isZygarde = (baseFighter.appearance as Appearance).species === "zygarde";
-  const isYoshitsune = (baseFighter.appearance as Appearance).species === "yoshitsune";
+  const isAudino = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "audino";
+  const isBeedrill = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "beedrill";
+  const isPidgeot = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "pidgeot";
+  const isRaichu = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "raichu";
+  const isClefable = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "clefable";
+  const isVictreebel = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "victreebel";
+  const isAlakazam = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "alakazam";
+  const isGengar = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "gengar";
+  const isStarmie = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "starmie";
+  const isGyarados = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "gyarados";
+  const isAerodactyl = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "aerodactyl";
+  const isMewtwo = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "mewtwo";
+  const isPinsir = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "pinsir";
+  const isMeganium = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "meganium";
+  const isFeraligatr = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "feraligatr";
+  const isAmpharos = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "ampharos";
+  const isSteelix = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "steelix";
+  const isScizor = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "scizor";
+  const isHeracross = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "heracross";
+  const isSkarmory = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "skarmory";
+  const isHoundoom = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "houndoom";
+  const isTyranitar = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "tyranitar";
+  const isSceptile = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "sceptile";
+  const isBlaziken = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "blaziken";
+  const isSwampert = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "swampert";
+  const isGardevoir = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "gardevoir";
+  const isSableye = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "sableye";
+  const isMawile = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "mawile";
+  const isAggron = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "aggron";
+  const isMedicham = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "medicham";
+  const isManectric = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "manectric";
+  const isSharpedo = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "sharpedo";
+  const isCamerupt = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "camerupt";
+  const isAltaria = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "altaria";
+  const isBanette = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "banette";
+  const isChimecho = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "chimecho";
+  const isAbsol = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "absol";
+  const isSalamence = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "salamence";
+  const isMetagross = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "metagross";
+  const isLatias = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "latias";
+  const isLatios = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "latios";
+  const isRayquaza = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "rayquaza";
+  const isStaraptor = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "staraptor";
+  const isLopunny = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "lopunny";
+  const isDragonite = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "dragonite";
+  const isHeatran = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "heatran";
+  const isGroudon = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "groudon";
+  const isKyogre = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "kyogre";
+  const isOgerpon = ["ogerpon", "ogerponwellspring", "ogerponhearthflame", "ogerponcornerstone"].includes(megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) ?? ""); // nda-ogerpon-masks-v1
+  const isUsapyon = ["usapyon2026", "usapyon-vader", "usapyon-emperor"].includes(megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) ?? ""); // nda-all-20261219c
+  const isKurapika = ["kurapika2026", "kurapika-emperor"].includes(megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) ?? "");
+  const isChrista = ["christa2026", "historia2026"].includes(megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) ?? ""); // nda-christa-20261222
+  const isHoshino = ["hoshino2026", "hoshinorinsen2026"].includes(megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) ?? ""); // nda-kjhgrk-20261223
+  const isGon = ["gon", "gon-san", "gonsan2026"].includes(megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) ?? ""); // nda-all-20261219e
+  const isMimikyu = ["mimikyu", "mimikyu-busted"].includes(megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) ?? "");
+  const isVincent = ["vincent2026", "chaos2026"].includes(megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) ?? ""); // nda-ff20261219-v1
+  const isYunalesca = ["ffxyunalesca", "ffxyunalesca2", "ffxyunalescafinal"].includes(megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) ?? ""); // nda-ff20261219-v1
+  const isVincentFF = ["ffvincent", "chaos-vincent"].includes(megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) ?? ""); // nda-ff-20261219
+  const isGarchomp = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "garchomp";
+  const isLucario = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "lucario";
+  const isAbomasnow = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "abomasnow";
+  const isGallade = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "gallade";
+  const isFroslass = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "froslass";
+  const isEmboar = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "emboar";
+  const isDarkrai = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "darkrai";
+  const isExcadrill = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "excadrill";
+  const isScolipede = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "scolipede";
+  const isScrafty = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "scrafty";
+  const isEelektross = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "eelektross";
+  const isChandelure = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "chandelure";
+  const isGolurk = ["golurk", "golurk2026"].includes(megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) ?? "");
+  const isChesnaught = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "chesnaught";
+  const isDelphox = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "delphox";
+  const isGreninja = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "greninja";
+  const isPyroar = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "pyroar";
+  const isDragalge = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "dragalge";
+  const isDiancie = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "diancie";
+  const isCrabrawler = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "crabominable";
+  const isGolisopod = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "golisopod";
+  const isDrampa = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "drampa";
+  const isMagearna = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "magearna";
+  const isZeraora = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "zeraora";
+  const isFalinks = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "falinks";
+  const isScovillain = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "scovillain";
+  const isGlimmora = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "glimmora";
+  const isTatsugiri = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "tatsugiri";
+  const isBaxcalibur = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "baxcalibur";
+  const isGlalie = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "glalie";
+  const isHawlucha = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "hawlucha";
+  const isBarbaracle = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "barbaracle";
+  const isMeowstic = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "meowstic";
+  const isAzFloette = ["floette", "azfloette"].includes(megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) ?? "");
+  const isMalamar = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "malamar";
+  const isKangaskhan = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "kangaskhan";
+  const isSlowbro = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "slowbro";
+  const isZygarde = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "zygarde";
+  const isYoshitsune = megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) === "yoshitsune";
   const megaFighter =
     megaPreview === "b" && isBlastoise
       ? megaBlastoiseFighter(baseFighter)
@@ -8273,78 +8274,112 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
         ? { src: fighter.artUrl, objectPosition: "50% 50%" }
         : undefined);
     const fs = compact ? 0.62 : 1;
+    // nda-mega-stone-alias-v1: every mega stone shows its
+    // target on the item card face (the hand-written chain
+    // silently missed most stones added after ヒードラン).
     const megaTarget =
-      fx.kind === "megaX"
-        ? "リザードン → メガリザードンX"
-        : fx.kind === "megaY"
-          ? "リザードン → メガリザードンY"
-          : fx.kind === "megaB"
-            ? "カメックス → メガカメックス"
-            : fx.kind === "megaV"
-              ? "フシギバナ → メガフシギバナ"
-              : fx.kind === "megaA"
-                ? "タブンネ → メガタブンネ"
-                : fx.kind === "megaS"
-                  ? "スピアー → メガスピアー"
-                  : fx.kind === "megaP"
-                    ? "ピジョット → メガピジョット"
-                    : fx.kind === "megaRX"
-                      ? "ライチュウ → メガライチュウX"
-                      : fx.kind === "megaRY"
-                        ? "ライチュウ → メガライチュウY"
-                        : fx.kind === "megaC"
-                          ? "ピクシー → メガピクシー"
-                          : fx.kind === "megaVB"
-                            ? "ウツボット → メガウツボット"
-                            : fx.kind === "megaAK"
-                              ? "フーディン → メガフーディン"
-                              : fx.kind === "megaG"
-                                ? "ゲンガー → メガゲンガー"
-                                : fx.kind === "megaST"
-                                  ? "スターミー → メガスターミー"
-                                  : fx.kind === "megaGY"
-                                    ? "ギャラドス → メガギャラドス"
-                                    : fx.kind === "megaAE"
-                                      ? "プテラ → メガプテラ"
-                                      : fx.kind === "megaMX"
-                                        ? "ミュウツー → メガミュウツーX"
-                                        : fx.kind === "megaMY"
-                                          ? "ミュウツー → メガミュウツーY"
-                                          : fx.kind === "megaPN"
-                                            ? "カイロス → メガカイロス"
-                                            : fx.kind === "megaMG"
-                                              ? "メガニウム → メガメガニウム"
-                                              : fx.kind === "megaFR"
-                                                ? "オーダイル → メガオーダイル"
-                                                : fx.kind === "megaAM"
-                                                  ? "デンリュウ → メガデンリュウ"
-                                                  : fx.kind === "megaSX"
-                                                    ? "ハガネール → メガハガネール"
-                                                    : fx.kind === "megaSZ"
-                                                      ? "ハッサム → メガハッサム"
-                                                      : fx.kind === "megaHR"
-                                                        ? "ヘラクロス → メガヘラクロス"
-                                                        : fx.kind === "megaSK"
-                                                          ? "エアームド → メガエアームド"
-                                                          : fx.kind === "megaDN"
-                                                            ? "カイリュー → メガカイリュー"
-                                                          : fx.kind === "megaHT"
-                                                            ? "ヒードラン → メガヒードラン"
-                                                          : fx.kind === "genshiOmega"
-                                                            ? "グラードン → ゲンシグラードン"
-                                                          : fx.kind === "genshiAlpha"
-                                                            ? "カイオーガ → ゲンシカイオーガ"
-                                                          : fx.kind === "ogerponMidori"
-                                                            ? "オーガポン → みどりのめん"
-                                                          : fx.kind === "ogerponIdo"
-                                                            ? "オーガポン → いどのめん"
-                                                          : fx.kind === "ogerponKamado"
-                                                            ? "オーガポン → かまどのめん"
-                                                          : fx.kind === "ogerponIshizue"
-                                                            ? "オーガポン → いしずえのめん" // nda-ogerpon-masks-v1
-                                                          : fx.kind === "emperorChip"
-                                                            ? "USAピョン → エンペラーモード" // nda-all-20261219c
-                                                          : null;
+      ({
+      megaX: "リザードン → メガリザードンX",
+      megaY: "リザードン → メガリザードンY",
+      megaB: "カメックス → メガカメックス",
+      megaV: "フシギバナ → メガフシギバナ",
+      megaA: "タブンネ → メガタブンネ",
+      megaS: "スピアー → メガスピアー",
+      megaP: "ピジョット → メガピジョット",
+      megaRX: "ライチュウ → メガライチュウX",
+      megaRY: "ライチュウ → メガライチュウY",
+      megaC: "ピクシー → メガピクシー",
+      megaVB: "ウツボット → メガウツボット",
+      megaAK: "フーディン → メガフーディン",
+      megaG: "ゲンガー → メガゲンガー",
+      megaST: "スターミー → メガスターミー",
+      megaGY: "ギャラドス → メガギャラドス",
+      megaAE: "プテラ → メガプテラ",
+      megaMX: "ミュウツー → メガミュウツーX",
+      megaMY: "ミュウツー → メガミュウツーY",
+      megaPN: "カイロス → メガカイロス",
+      megaMG: "メガニウム → メガメガニウム",
+      megaFR: "オーダイル → メガオーダイル",
+      megaAM: "デンリュウ → メガデンリュウ",
+      megaSX: "ハガネール → メガハガネール",
+      megaSZ: "ハッサム → メガハッサム",
+      megaHR: "ヘラクロス → メガヘラクロス",
+      megaSK: "エアームド → メガエアームド",
+      megaHG: "ヘルガー → メガヘルガー",
+      megaTT: "バンギラス → メガバンギラス",
+      megaSP: "ジュカイン → メガジュカイン",
+      megaBZ: "バシャーモ → メガバシャーモ",
+      megaSW: "ラグラージ → メガラグラージ",
+      megaGN: "サーナイト → メガサーナイト",
+      megaSB: "ヤミラミ → メガヤミラミ",
+      megaMW: "クチート → メガクチート",
+      megaAG: "ボスゴドラ → メガボスゴドラ",
+      megaMD: "チャーレム → メガチャーレム",
+      megaMN: "ライボルト → メガライボルト",
+      megaSH: "サメハダー → メガサメハダー",
+      megaCM: "バクーダ → メガバクーダ",
+      megaAL: "チルタリス → メガチルタリス",
+      megaBN: "ジュペッタ → メガジュペッタ",
+      megaCH: "チリーン → メガチリーン",
+      megaAB: "アブソル → メガアブソル",
+      megaABZ: "アブソル → メガアブソルZ",
+      megaSM: "ボーマンダ → メガボーマンダ",
+      megaMT: "メタグロス → メガメタグロス",
+      megaLA: "ラティアス → メガラティアス",
+      megaLO: "ラティオス → メガラティオス",
+      megaRQ: "レックウザ → メガレックウザ",
+      megaSR: "ムクホーク → メガムクホーク",
+      megaLP: "ミミロップ → メガミミロップ",
+      megaDN: "カイリュー → メガカイリュー",
+      megaHT: "ヒードラン → メガヒードラン",
+      genshiOmega: "グラードン → ゲンシグラードン",
+      genshiAlpha: "カイオーガ → ゲンシカイオーガ",
+      megaGC: "ガブリアス → メガガブリアス",
+      megaGCZ: "ガブリアス → メガガブリアスZ",
+      megaLC: "ルカリオ → メガルカリオ",
+      megaLCZ: "ルカリオ → メガルカリオZ",
+      megaYN: "ユキノオー → メガユキノオー",
+      megaGL: "エルレイド → メガエルレイド",
+      megaYK: "ユキメノコ → メガユキメノコ",
+      megaEB: "エンブオー → メガエンブオー",
+      megaDK: "ダークライ → メガダークライ",
+      megaEX: "ドリュウズ → メガドリュウズ",
+      megaSC: "ペンドラー → メガペンドラー",
+      megaZK: "ズルズキン → メガズルズキン",
+      megaEL: "シビルドン → メガシビルドン",
+      megaCN: "シャンデラ → メガシャンデラ",
+      megaGG: "ゴルーグ → メガゴルーグ",
+      megaBR: "ブリガロン → メガブリガロン",
+      megaDP: "マフォクシー → メガマフォクシー",
+      megaGR: "ゲッコウガ → メガゲッコウガ",
+      megaPY: "カエンジシ → メガカエンジシ",
+      megaDG: "ドラミドロ → メガドラミドロ",
+      megaZG: "パーフェクトフォルムのジガルデ → メガジガルデ",
+      megaDC: "ディアンシー → メガディアンシー",
+      megaKB: "ケケンカニ → メガケケンカニ",
+      megaGS: "グソクムシャ → メガグソクムシャ",
+      megaDR: "ジジーロン → メガジジーロン",
+      megaMA: "マギアナ → メガマギアナ",
+      megaZR: "ゼラオラ → メガゼラオラ",
+      megaFL: "タイレーツ → メガタイレーツ",
+      megaSV: "スコヴィラン → メガスコヴィラン",
+      megaGM: "キラフロル → メガキラフロル",
+      megaTG: "シャリタツ → メガシャリタツ",
+      megaBX: "セグレイブ → メガセグレイブ",
+      megaGA: "オニゴーリ → メガオニゴーリ",
+      megaHW: "ルチャブル → メガルチャブル",
+      megaBC: "ガメノデス → メガガメノデス",
+      megaNK: "ニャオニクス → メガニャオニクス",
+      megaFT: "AZのフラエッテ → メガフラエッテ",
+      megaML: "カラマネロ → メガカラマネロ",
+      megaKH: "ガルーラ → メガガルーラ",
+      megaYD: "ヤドラン → メガヤドラン",
+      ogerponMidori: "オーガポン → みどりのめん",
+      ogerponIdo: "オーガポン → いどのめん",
+      ogerponKamado: "オーガポン → かまどのめん",
+      ogerponIshizue: "オーガポン → いしずえのめん",
+      emperorChip: "USAピョン → エンペラーモード",
+      } as Record<string, string>)[fx.kind] ?? null;
     const nameFs =
       (fighter.name.length > 10 ? 15 : fighter.name.length > 7 ? 19 : 24) * fs + (compact ? 2 : 0);
     return (
