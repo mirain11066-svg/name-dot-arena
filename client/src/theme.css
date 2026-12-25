@@ -15498,3 +15498,11 @@ body.nda-conv-wait .shell-sticky-bottom{bottom:calc(var(--shell-bottom,0px) + 10
 body[data-nda-tut-step="monster-close"] .summon-reveal-actions{grid-template-columns:1fr;width:min(420px,94vw)}
 body[data-nda-tut-step="monster-close"] .summon-reveal-actions button:not([data-nda-tut="gacha-again"]){display:none}
 body[data-nda-tut-step="monster-close"] .summon-reveal-actions [data-nda-tut="gacha-again"]{min-height:58px!important;font-size:18px;font-weight:900}
+/* nda-tutorial-battle-v1: バトル中の案内帯は敵カードを隠さない
+   よう画面中央寄り（バトル中段）に置く。タップは透過のまま。 */
+body[data-nda-tut-step="battle-fight"] .nda-conv-root--wait{top:36dvh}
+body[data-nda-tut-step="battle-fight"] .nda-conv-window--wait{width:min(560px,calc(100vw - 20px))}
+@media (max-height:700px){
+  body[data-nda-tut-step="battle-fight"] .nda-conv-root--wait{top:30dvh}
+  body[data-nda-tut-step="battle-fight"] .nda-conv-window--wait .nda-conv-text{font-size:13.5px}
+}

@@ -9,6 +9,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import guideSprite from "./assets/churia-guide-v3.webp"; // 案内役チュリア（カードの妖精）
+import storySprites from "./assets/story-sprites.webp"; // nda-tutorial-battle-v1 王国に現れる敵（邪霊スライム）
 import { playTypeBlip } from "./audio";
 import type { Card } from "./game";
 
@@ -49,6 +50,7 @@ function markTutorial(kind: TutorialKind, mark: TutorialMark) {
 export function tutorialResumeKind(): TutorialKind | null {
   const s = loadTutorialState();
   if (s.welcomed || !s.step) return null;
+  if (s.step.startsWith("battle-")) return "battle";
   if (s.step.startsWith("deck-")) return "deck";
   if (s.step.startsWith("monster-") || s.step.startsWith("item-") || s.step.startsWith("summon-")) return "summon";
   return null;
@@ -68,25 +70,38 @@ export function isTutorialSummonStep(): boolean {
   return !s.welcomed && !!s.step && (s.step.startsWith("monster-") || s.step.startsWith("item-"));
 }
 
-export async function buildTutorialParty(cards: Card[]): Promise<{
+// nda-tutorial-battle-v1: バトルチュートリアル用パーティ。
+// 保存デッキの先頭モンスター（なければ最初に引いた子）1枚に
+// レンタルカード2枚を貸して3枚で戦う。アイテムは保存デッキ
+// （なければ最初に引いたアイテム）をそのまま持ち込む。
+export async function buildTutorialParty(
+  cards: Card[],
+  deck?: { cardIds: number[]; itemIds: number[] } | null,
+): Promise<{
   rentals: Card[];
   cardIds: number[];
   itemIds: number[];
 }> {
   const { generateFromName } = await import("../../server/src/generate");
-  const firstMonster = cards
-    .filter((c) => c.classId !== "item")
-    .sort((a, b) => a.id - b.id)[0];
-  const firstItem = cards
-    .filter((c) => c.classId === "item")
-    .sort((a, b) => a.id - b.id)[0];
+  const byId = new Map(cards.map((c) => [c.id, c]));
+  const lead =
+    (deck?.cardIds ?? []).map((id) => byId.get(id)).find((c) => c && c.classId !== "item") ??
+    cards.filter((c) => c.classId !== "item").sort((a, b) => a.id - b.id)[0];
+  const deckItems = (deck?.itemIds ?? [])
+    .map((id) => byId.get(id))
+    .filter((c): c is Card => !!c && c.classId === "item")
+    .slice(0, 3);
+  const firstItem =
+    deckItems[0] ?? cards.filter((c) => c.classId === "item").sort((a, b) => a.id - b.id)[0];
   const rentals: Card[] = [];
-  const rental = (name: string, id: number, item: boolean): Card => {
+  const rentalNames = ["ピカチュウ", "ヒトカゲ", "フシギダネ", "ゼニガメ"]
+    .filter((n) => n !== lead?.name)
+    .slice(0, 2);
+  for (const name of rentalNames) {
     const gen = generateFromName(name);
-    const card = {
+    rentals.push({
       ...gen,
-      id,
-      classId: item ? "item" : gen.classId,
+      id: -101 - rentals.length,
       epithet: `レンタル・${gen.epithet}`,
       serial: 0,
       certCode: "",
@@ -94,25 +109,13 @@ export async function buildTutorialParty(cards: Card[]): Promise<{
       losses: 0,
       createdAt: "",
       artUrl: null,
-    } as Card;
-    rentals.push(card);
-    return card;
+    } as Card);
+  }
+  return {
+    rentals,
+    cardIds: [...(lead ? [lead.id] : []), ...rentals.map((r) => r.id)],
+    itemIds: deckItems.length ? deckItems.map((c) => c.id) : firstItem ? [firstItem.id] : [],
   };
-  const monsterNames = ["フシギダネ", "ヒトカゲ", "ゼニガメ", "ピカチュウ"].filter(
-    (n) => n !== firstMonster?.name,
-  );
-  const itemNames = ["回復ポーション", "きずぐすり", "モンスターボール"].filter(
-    (n) => n !== firstItem?.name,
-  );
-  const cardIds: number[] = firstMonster ? [firstMonster.id] : [];
-  while (cardIds.length < 3) {
-    cardIds.push(rental(monsterNames[cardIds.length - (firstMonster ? 1 : 0)]!, -101 - rentals.length, false).id);
-  }
-  const itemIds: number[] = firstItem ? [firstItem.id] : [];
-  while (itemIds.length < 3) {
-    itemIds.push(rental(itemNames[itemIds.length - (firstItem ? 1 : 0)]!, -201 - rentals.length, true).id);
-  }
-  return { rentals, cardIds, itemIds };
 }
 
 // nda-home-arrival-v1: 王国到着のセリフはホーム画面で出す。
@@ -337,8 +340,33 @@ const STEPS: Record<string, StepDef> = {
   },
   "deck-done-talk": { talk: [
     "保存できたわね♡　保存したデッキはバトルでそのまま使えるの",
-    "編成が決まったらバトルへ。相手全員を倒せば勝ち、シンプルでしょ♡",
-    "さあマスター、まずはガチャを回して、好きな子を集めてちょうだい♡",
+    "…あら、大変。アリーナ王国に敵が現れたみたいよ、マスター",
+    "最後にバトルも実際にやってみましょ。レンタルカードを2枚貸してあげるわ♡",
+  ] },
+  // nda-tutorial-battle-v1: 敵はアリーナ王国（ホーム画面）に
+  // 現れ、タップすると既存バトル仕様で実操作バトルに入る。
+  "battle-enemy-talk": { talk: [
+    "見て、マスター。アリーナ王国に邪霊モンスターが現れたわ",
+    "引いた子1枚に、レンタルカードを2枚貸してあげる。合わせて3枚で戦うのよ♡",
+    "相手全員を倒せば勝ち。敵をタップして、バトルをはじめましょ",
+  ] },
+  "battle-enemy": {
+    wait: "敵をタップしてバトルをはじめてちょうだい♡",
+    allow: "[data-nda-tut='battle-enemy']",
+  },
+  "battle-fight": {
+    wait: "わざを選んでちょうだい。全員分選ぶと自動で戦うわ。敵をタップで狙いも変えられるのよ♡",
+    allow: ".command-deck, .foe-row, .ally-row, .nda-item-bag-wrap, .nda-item-tray-v1, .nda-item-preview-v1, .nda-victory-chest, button[aria-label^='リザルト'], button[aria-label='マップに戻る'], button[aria-label='閉じる'], [aria-label='技の詳細'], [aria-label$='の詳細']",
+    glow: ".battle-skill-btn",
+  },
+  "battle-done-talk": { talk: [
+    "やったわね、マスター♡　王国の敵を倒したわ",
+    "アイテムは「アイテム使用チャンス！」の時に使えるの。1試合に最大3枚までよ",
+    "チュートリアルはこれでおしまい。ガチャを回して、好きな子を集めてちょうだい♡",
+  ] },
+  "battle-retry-talk": { talk: [
+    "あらら、負けちゃったわね。でも大丈夫、レンタルカードはまた貸してあげる",
+    "もう一度、敵をタップして挑んでちょうだい♡",
   ] },
 };
 const TALK_NEXT: Record<string, string> = {
@@ -348,18 +376,11 @@ const TALK_NEXT: Record<string, string> = {
   // nda-tutorial-deck-stuck-v1: deck-talk の次が未定義で、
   // 会話をタップしても deck-new へ進めなかった。
   "deck-talk": "deck-new",
+  "battle-enemy-talk": "battle-enemy",
+  "battle-retry-talk": "battle-enemy",
   "summon-retry-talk": "", // 失敗した段の名前入力へ戻る（動的に決める）
 };
-const BATTLE_LINES = [
-  "バトルのおさらいよ、マスター♡　相手全員を倒せば勝ちよ",
-  "デッキ編成はモンスター3枚、アイテム3枚まで。誰を連れて行くかはマスター次第ね♡",
-  "赤い照準が狙いの印よ。倒したい相手をタップしてロックオンしてちょうだい",
-  "カードの下の緑がHPよ。0になると倒れちゃうから気をつけて",
-  "Aこうげき、Bぼうぎょ、Sすばやさ。速い子から動くの",
-  "黄緑の星がアビリティよ。わざのオレンジ数字が威力、CT中は待つの",
-  "アイテムは「アイテム使用チャンス！」の時に使えるわ。1試合に最大3枚までよ♡",
-  "さあマスター、腕の見せどころね。アタシが見守ってるからね♡",
-];
+
 
 function initialStep(kind: TutorialKind): string {
   const s = loadTutorialState();
@@ -384,15 +405,20 @@ function initialStep(kind: TutorialKind): string {
     }
     return "deck-talk";
   }
-  return "battle-talk";
+  // バトル途中の再読み込みは敵が現れる所からやり直す
+  // （バトル状態自体は再読み込みで消えているため）。
+  if (step === "battle-done-talk") return "battle-done-talk";
+  if (step === "battle-enemy" || step === "battle-retry-talk") return step;
+  return "battle-enemy-talk";
 }
 
-export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon }: {
+export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon, onStartBattle }: {
   kind: TutorialKind;
   cards?: Card[]; playerName?: string | null; summonEnergy?: number;
   onClose: () => void;
   onStart: (kind: TutorialKind) => void;
   onGoSummon: () => void; onGoBattle: () => void;
+  onStartBattle?: () => void;
 }) {
   const [step, setStepState] = useState<string>(() => initialStep(kind));
   // nda-tutorial-deck-stuck-v1: 同じ実体のまま kind だけ
@@ -437,24 +463,24 @@ export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon }: {
     setStepState(next);
   };
 
-  // 初期ステップを保存（再読み込み再開用）。battleは保存しない。
+  // 初期ステップを保存（再読み込み再開用）。
   // nda-tutorial-deck-stuck-v1: kind 変更直後に古い kind の
   // step（例: deck へ移ったのに item-done-talk）を保存し直して
   // deck-talk を上書きしないよう、step が今の kind に属する
   // ときだけ保存する。
   useEffect(() => {
-    if (kind === "battle") return;
     const cur = stepRef.current;
-    const belongs = kind === "deck"
-      ? cur.startsWith("deck-")
-      : cur.startsWith("monster-") || cur.startsWith("item-") || cur.startsWith("summon-");
+    const belongs = kind === "battle"
+      ? cur.startsWith("battle-")
+      : kind === "deck"
+        ? cur.startsWith("deck-")
+        : cur.startsWith("monster-") || cur.startsWith("item-") || cur.startsWith("summon-");
     if (belongs) saveTutorialState({ step: cur });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kind]);
 
   // 実操作イベントで進める
   useEffect(() => {
-    if (kind === "battle") return;
     const onTut = (e: Event) => {
       const d = (e as CustomEvent<{ type?: string; kind?: string; name?: string }>).detail ?? {};
       const cur = stepRef.current;
@@ -511,6 +537,11 @@ export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon }: {
           break;
         case "deck-saved":
           if (cur === "deck-save") setStep("deck-done-talk", { deckSaved: true });
+          break;
+        case "battle-end":
+          if (cur === "battle-fight") {
+            setStep((d as { won?: boolean }).won ? "battle-done-talk" : "battle-retry-talk");
+          }
           break;
       }
     };
@@ -610,16 +641,7 @@ export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon }: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kind]);
 
-  if (kind === "battle") {
-    return (
-      <ConversationWindow
-        lines={BATTLE_LINES}
-        finishLabel="わかった ▼"
-        onFinish={() => { markTutorial("battle", "done"); onClose(); }}
-      />
-    );
-  }
-
+  void onClose;
   const finishTalk = () => {
     if (step === "item-done-talk") {
       markTutorial("summon", "done");
@@ -630,6 +652,13 @@ export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon }: {
       return;
     }
     if (step === "deck-done-talk") {
+      markTutorial("summon", "done");
+      markTutorial("deck", "done");
+      setStep("battle-enemy-talk");
+      onStart("battle");
+      return;
+    }
+    if (step === "battle-done-talk") {
       markTutorial("summon", "done");
       markTutorial("deck", "done");
       markTutorial("battle", "done");
@@ -658,9 +687,53 @@ export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon }: {
       <ConversationWindow
         key={step}
         lines={arrival ? [HOME_ARRIVAL_LINE, ...def.talk] : def.talk}
-        finishLabel={step === "item-done-talk" ? "デッキ編成へ ▼" : step === "deck-done-talk" ? "ホーム画面へ ▼" : "タップで進む ▼"}
+        finishLabel={step === "item-done-talk" ? "デッキ編成へ ▼" : step === "deck-done-talk" ? "アリーナ王国へ ▼" : step === "battle-done-talk" ? "ホーム画面へ ▼" : "タップで進む ▼"}
         onFinish={finishTalk}
       />
+    );
+  }
+  if (step === "battle-enemy") {
+    // 敵はホーム画面（アリーナ王国）の真ん中に現れる。
+    // 操作できるのは敵だけ（他UIはロック効果が止める）。
+    return (
+      <>
+        <WaitWindow key={step} text={def?.wait ?? ""} />
+        <div style={{ position: "fixed", inset: 0, zIndex: 94, display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>
+          <button
+            type="button"
+            data-nda-tut="battle-enemy"
+            aria-label="邪霊スライムとバトルする"
+            onClick={() => { setStep("battle-fight"); onStartBattle?.(); }}
+            className="font-dot"
+            style={{
+              pointerEvents: "auto", cursor: "pointer", border: "3px solid #a855f7",
+              borderRadius: 24, padding: "18px 34px 14px", color: "#fff",
+              background: "radial-gradient(circle at 50% 38%, rgba(147,51,234,0.55), rgba(30,5,55,0.92) 78%)",
+              boxShadow: "0 0 34px rgba(168,85,247,0.8), 0 10px 28px rgba(0,0,0,0.5)",
+              animation: "nda-tut-enemy-bob 1.1s ease-in-out infinite",
+            }}
+          >
+            <style>{`@keyframes nda-tut-enemy-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}`}</style>
+            <span
+              aria-hidden="true"
+              style={{
+                display: "block", width: 150, height: 150, margin: "0 auto",
+                backgroundImage: `url(${storySprites})`,
+                backgroundSize: "400% 200%",
+                backgroundPosition: "0% 100%",
+                imageRendering: "pixelated",
+                filter: "drop-shadow(0 0 16px rgba(220,120,255,0.95))",
+              }}
+            />
+            <span style={{ display: "block", marginTop: 6, fontSize: 22, fontWeight: 900, textShadow: "0 2px 0 #3a005c" }}>
+              邪霊スライム
+            </span>
+            <span style={{ display: "block", marginTop: 2, fontSize: 14, fontWeight: 900, color: "#ffd9ff" }}>
+              タップしてバトル！
+            </span>
+          </button>
+        </div>
+      </>
     );
   }
   return <WaitWindow key={step} text={def?.wait ?? ""} />;

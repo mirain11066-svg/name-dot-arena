@@ -7005,6 +7005,10 @@ export function App() {
   // ガイドを重ね、対象だけ操作できる。記録はこの端末のみ。
   const [tutorialKind, setTutorialKind] = useState<TutorialKind | null>(null);
   const [tutorialRentals, setTutorialRentals] = useState<Card[]>([]);
+  // nda-tutorial-battle-v1: 王国に現れた敵とのバトル。
+  // partyは保存デッキ先頭＋レンタル2枚、enemyは邪霊スライム。
+  const [tutorialParty, setTutorialParty] = useState<{ cardIds: number[]; itemIds: number[] } | null>(null);
+  const [tutorialBattle, setTutorialBattle] = useState<{ nonce: number; cardIds: number[]; itemIds: number[] } | null>(null);
   const [tutorialWelcome, setTutorialWelcome] = useState(false);
   // 初回スマホ: チュートリアル前にパフォーマンス案内
   const [perfGuide, setPerfGuide] = useState(false);
@@ -7019,16 +7023,21 @@ export function App() {
       setTutorialRentals([]);
       setTab("deck");
     } else {
-      // nda-tutorial-v3: 最初に手に入れたモンスター1枚・
-      // アイテム1枚が確定枠、残りはレンタルで出撃する。
-      const party = await buildTutorialParty(cards);
+      // nda-tutorial-battle-v1: デッキ編成の次はバトル。
+      // 敵はアリーナ王国（ホーム画面）に現れ、タップで
+      // バトルに入る。保存デッキ先頭＋レンタル2枚で戦う。
+      let deck: { cardIds: number[]; itemIds: number[] } | null = null;
+      try {
+        const decks = (await api.listDecks({})).decks;
+        const latest = decks[decks.length - 1];
+        if (latest) deck = { cardIds: latest.cardIds, itemIds: latest.itemIds };
+      } catch { /* デッキが読めなくても最初に引いた子で進める */ }
+      const party = await buildTutorialParty(cards, deck);
       setTutorialRentals(party.rentals);
-      setBattleEntry({ mode: null, nonce: Date.now() });
-      setBattleDeck({ cardIds: party.cardIds, itemIds: party.itemIds, nonce: Date.now() });
+      setTutorialParty({ cardIds: party.cardIds, itemIds: party.itemIds });
+      setTutorialBattle(null);
       setBattleCardId(null);
-      // nda-tutorial-nav-battle-v1: バトル画面へ勝手に
-      // 飛ばさない。下部UI「バトル」→CPU対戦の実際の
-      // 手順をチュートリアルで押させる。
+      setTab("summon"); // ホーム画面＝アリーナ王国に敵が現れる
     }
     setTutorialKind(kind);
   };
@@ -7660,6 +7669,24 @@ export function App() {
             onBattleActiveChange={setBattleActive}
             onRankBgmActiveChange={setRankBgmActive}
             friendChallenge={friendBattle}
+            storyBattle={tutorialBattle ? {
+              nonce: tutorialBattle.nonce,
+              enemyName: "邪霊スライム",
+              enemySprite: 4,
+              enemyHp: 520,
+              enemyAtk: 24,
+              enemyLv: 1,
+              areaId: "rugaria",
+              deckCardIds: tutorialBattle.cardIds,
+              deckItemIds: tutorialBattle.itemIds,
+              onEnd: (won: boolean) => {
+                setTutorialBattle(null);
+                setTab("summon");
+                try {
+                  window.dispatchEvent(new CustomEvent("nda-tut", { detail: { type: "battle-end", won } }));
+                } catch { /* ignore */ }
+              },
+            } : null}
           /></Suspense>
         )}
         {tab === "shop" && <ShopView cards={cards} />}
@@ -7894,7 +7921,28 @@ export function App() {
           onStart={startTutorial}
           onGoSummon={() => {
             setTutorialKind(null);
+            setTutorialRentals([]);
+            setTutorialParty(null);
+            setTutorialBattle(null);
             setTab("summon");
+          }}
+          onStartBattle={() => {
+            // パーティ準備が間に合っていなくても詰まらないよう、
+            // その場で組み直してからバトルへ入る。
+            void (async () => {
+              let party = tutorialParty;
+              if (!party) {
+                const built = await buildTutorialParty(cards, null);
+                setTutorialRentals(built.rentals);
+                party = { cardIds: built.cardIds, itemIds: built.itemIds };
+                setTutorialParty(party);
+              }
+              const nonce = Date.now();
+              setTutorialBattle({ nonce, cardIds: party.cardIds, itemIds: party.itemIds });
+              setBattleEntry({ mode: "cpu", nonce });
+              setBattleDeck({ cardIds: party.cardIds, itemIds: party.itemIds, nonce });
+              setTab("battle");
+            })();
           }}
           onGoBattle={() => {
             setBattleEntry({ mode: null, nonce: Date.now() });
