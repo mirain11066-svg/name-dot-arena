@@ -653,7 +653,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
           rewardLabel: q.rewardLabel,
         };
       }),
-      itemSummonUnlocked: claimed.has("collect10"),
+      itemSummonUnlocked: true,
     };
   },
 
@@ -670,7 +670,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     save();
     return {
       ok: true as const, coins: s.coins,
-      itemSummonUnlocked: s.claimedQuests.includes("collect10"),
+      itemSummonUnlocked: true,
     };
   },
 
@@ -685,9 +685,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
   async generateCard(args) {
     const s = db();
     const mode = args.mode ?? "monster";
-    if (mode === "item" && !s.claimedQuests.includes("collect10")) {
-      throw new Error("アイテムサモンはまだ解放されていない");
-    }
+    // アイテムガチャは常時解放 (nda-tutorial-act-v1: 旧collect10条件を撤廃)
     const name = canonicalNameFor(String(args.name).trim());
     if (isLimitedCardName(name) || isLimitedCardName(String(args.name))) {
       throw new Error("そのカードはあいことば限定だよ。その他→あいことばから入力してね");
@@ -702,6 +700,11 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
         save();
       }
       return { card: withBoxArt(ensureBoxArt(existing)), alreadyOwned: true, cpGained: 0, summonEnergy: settleTickets(s), levelUp: null };
+    }
+    // nda-tutorial-act-v1: チュートリアル不足時は1回だけ2枚付与
+    if (settleTickets(s) < 1 && args.tutorialGrant && !s.claimedQuests.includes("tutorial-grant-v1")) {
+      s.claimedQuests.push("tutorial-grant-v1");
+      s.tickets = (s.tickets ?? 0) + 2;
     }
     if (settleTickets(s) < 1) throw new Error("ガチャチケットが足りないよ。毎日ログインで100枚もらえるよ");
     s.tickets = (s.tickets ?? 0) - 1;

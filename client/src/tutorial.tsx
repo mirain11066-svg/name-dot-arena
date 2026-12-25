@@ -1,11 +1,11 @@
-// nda-tutorial-conv2-v1 (2026-12-25): ガチャチュートリアルと
-// デッキ編成チュートリアルを新規で分離。完全会話方式で、
-// ストーリーと同じ羊皮紙テキストウィンドウ＋チュリア画像、
-// 1文字ずつ＋ピコピコ音、タップで進む。表示中は全面ロックで、
-// 下部ナビ・上部UI・ガチャ本体などチュートリアル以外のUIは
-// 触っても反応しない（会話窓だけ反応する）。窓は下部ナビの上に
-// 置き、表示中は画面下部余白を広げてガチャ本体・チケット・
-// デッキ一覧と被らずスマホ一画面に収める（theme.css参照）。
+// nda-tutorial-act-v1 (2026-12-25): 説明だけでなく実際に引かせる。
+// ガチャ（モンスター→アイテム）を名前入力→チケット投入→ダイヤル→
+// カード入手まで実操作し、デッキ編成も新規作成→モンスター追加→
+// アイテムタブ→アイテム追加→保存まで実操作する。会話は羊皮紙窓＋
+// チュリア画像＋1文字ずつ＋ピコピコ音（ネームドガチャは赤文字）。
+// 操作待ちでは窓は上部の小さい帯（pointer-events:none）になり、
+// 操作すべき所だけ光って反応し、それ以外のUIは全面ロックする。
+// 進行はlocalStorageに保存し、再読み込みで続きから再開する。
 
 import { useEffect, useRef, useState } from "react";
 import guideSprite from "./assets/churia-guide-v3.webp"; // 案内役チュリア（カードの妖精）
@@ -14,8 +14,12 @@ import type { Card } from "./game";
 
 export type TutorialKind = "summon" | "deck" | "battle";
 type TutorialMark = "done" | "skipped";
-type TutorialState = { welcomed?: boolean; summon?: TutorialMark; deck?: TutorialMark; battle?: TutorialMark };
-const STORAGE_KEY = "nda-tutorial-v6"; // nda-tutorial-conv2-v1: 新規チュートリアルを全員に1回出す
+type TutorialState = {
+  welcomed?: boolean; summon?: TutorialMark; deck?: TutorialMark; battle?: TutorialMark;
+  step?: string; monsterName?: string; itemName?: string;
+  monsterDone?: boolean; itemDone?: boolean; deckSaved?: boolean;
+};
+const STORAGE_KEY = "nda-tutorial-v6";
 
 export function isDesktopTutorial(): boolean {
   try { return window.matchMedia("(min-width: 768px) and (hover: hover) and (pointer: fine)").matches; }
@@ -34,26 +38,41 @@ function saveTutorialState(patch: Partial<TutorialState>): TutorialState {
   try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { /* ignore */ }
   return next;
 }
-export function markTutorialWelcomed() { saveTutorialState({ welcomed: true }); }
-export function skipTutorial() { saveTutorialState({ welcomed: true, summon: "skipped", deck: "skipped", battle: "skipped" }); }
+export function markTutorialWelcomed() { saveTutorialState({ welcomed: true, step: undefined }); }
+export function skipTutorial() { saveTutorialState({ welcomed: true, summon: "skipped", deck: "skipped", battle: "skipped", step: undefined }); }
 function markTutorial(kind: TutorialKind, mark: TutorialMark) {
   const current = loadTutorialState();
   if (current[kind] === "done" && mark === "skipped") return;
   saveTutorialState({ [kind]: mark });
 }
-// 旧API互換: 会話方式では段固定・段IDはない（App側の判定は通常ガチャに戻る）
+// 再読み込みで続きから: 保存済みステップが属するチュートリアル種別
+export function tutorialResumeKind(): TutorialKind | null {
+  const s = loadTutorialState();
+  if (s.welcomed || !s.step) return null;
+  if (s.step.startsWith("deck-")) return "deck";
+  if (s.step.startsWith("monster-") || s.step.startsWith("item-") || s.step.startsWith("summon-")) return "summon";
+  return null;
+}
+// ガチャ段固定: モンスター手順では上の段だけ、アイテム手順では下の段だけ
 export type TutorialSlotLock = "monster" | "item" | null;
-export function tutorialSlotLock(): TutorialSlotLock { return null; }
-export function tutorialStepId(): string | null { return null; }
+export function tutorialSlotLock(): TutorialSlotLock {
+  const step = loadTutorialState().step ?? "";
+  if (step.startsWith("monster-")) return "monster";
+  if (step.startsWith("item-")) return "item";
+  return null;
+}
+export function tutorialStepId(): string | null { return loadTutorialState().step ?? null; }
+// チュートリアルガチャ中か（チケット不足でも進めるための付与判定）
+export function isTutorialSummonStep(): boolean {
+  const s = loadTutorialState();
+  return !s.welcomed && !!s.step && (s.step.startsWith("monster-") || s.step.startsWith("item-"));
+}
 
 export async function buildTutorialParty(cards: Card[]): Promise<{
   rentals: Card[];
   cardIds: number[];
   itemIds: number[];
 }> {
-  // nda-iframe-boot-v2: generateは全カード定義約17MB。起動時に
-  // 読むとiframe/iPhoneで黒画面のまま止まるため、チュートリアル
-  // バトル開始時だけ後読みする。
   const { generateFromName } = await import("../../server/src/generate");
   const firstMonster = cards
     .filter((c) => c.classId !== "item")
@@ -97,54 +116,20 @@ export async function buildTutorialParty(cards: Card[]): Promise<{
 }
 
 // ---- 会話ウィンドウ（ストーリーのテキストウィンドウと同じ見た目） ----
-const SUMMON_LINES = [
-  "さあマスター、ここが本番よ♡　これはネームドガチャ",
-  "チケットに好きな名前を書いて、上の段へ入れてちょうだい。モンスターは上の段よ",
-  "入れたらダイヤルを時計回りにぐるっと回すの。気持ちを込めるのよ♡",
-  "同じ名前なら、いつでも同じ子。チケットは毎日100枚もらえるわ",
-  "アイテムは下の段よ。効果は名前の通り。「回復ポーション」は回復、「毒薬」は毒ね",
-  "引いたカードにはアビリティと、わざが2つあるの。Aはこうげき、Bはぼうぎょ、Sはすばやさよ",
-  "レアリティはNからLRまで6段階。LRはめったに会えないレアな子よ♡",
-  "わざのオレンジ数字が威力よ。CTが付いたわざは、次に使えるまで待つの",
-  "ガチャはこれでおしまい。次はデッキ編成を教えてあげるわ♡",
-];
-const DECK_LINES = [
-  "ここがデッキ編成よ、マスター♡　引いた子たちを戦うチームに組む場所ね",
-  "「新規作成」を押すと新しいデッキが作れるの。名前も好きに付けられるわ",
-  "モンスターは3枚まで入れてちょうだい。LRは強すぎるから1枚までよ",
-  "カードの右上の＋を押すとデッキに入るの。もう一度押すと外れるわ",
-  "アイテムはタブを切り替えて、3枚まで持ち込めるのよ♡",
-  "迷ったら「おまかせ編成」。アタシがいい感じに組んであげるわ",
-  "組めたら「デッキを保存」を押してね。保存したデッキはバトルでそのまま使えるの",
-  "編成が決まったらバトルへ。相手全員を倒せば勝ち、シンプルでしょ♡",
-  "さあマスター、まずはガチャを回して、好きな子を集めてちょうだい♡",
-];
-const BATTLE_LINES = [
-  "バトルのおさらいよ、マスター♡　相手全員を倒せば勝ちよ",
-  "デッキ編成はモンスター3枚、アイテム3枚まで。誰を連れて行くかはマスター次第ね♡",
-  "赤い照準が狙いの印よ。倒したい相手をタップしてロックオンしてちょうだい",
-  "カードの下の緑がHPよ。0になると倒れちゃうから気をつけて",
-  "Aこうげき、Bぼうぎょ、Sすばやさ。速い子から動くの",
-  "黄緑の星がアビリティよ。わざのオレンジ数字が威力、CT中は待つの",
-  "アイテムは「アイテム使用チャンス！」の時に使えるわ。1試合に最大3枚までよ♡",
-  "さあマスター、腕の見せどころね。アタシが見守ってるからね♡",
-];
-
-function useConvReserve() {
-  // 窓とガチャ本体・チケットが被らないよう、表示中だけ画面下部を空ける
+function useConvReserve(wait: boolean) {
   useEffect(() => {
     document.body.classList.add("nda-conv-tutorial");
-    return () => document.body.classList.remove("nda-conv-tutorial");
-  }, []);
+    document.body.classList.toggle("nda-conv-wait", wait);
+    return () => {
+      document.body.classList.remove("nda-conv-tutorial");
+      document.body.classList.remove("nda-conv-wait");
+    };
+  }, [wait]);
 }
 
-function ConversationWindow({ lines, onFinish, finishLabel }: {
-  lines: string[]; onFinish: () => void; finishLabel?: string;
-}) {
-  const [idx, setIdx] = useState(0);
+function useTypeText(text: string) {
   const [shown, setShown] = useState(0);
   const fullRef = useRef(false);
-  const text = lines[Math.min(idx, lines.length - 1)] ?? "";
   const typing = shown < text.length;
   useEffect(() => {
     setShown(0); fullRef.current = false;
@@ -160,9 +145,27 @@ function ConversationWindow({ lines, onFinish, finishLabel }: {
     }, 28);
     return () => window.clearInterval(id);
   }, [text]);
+  const shownText = text.slice(0, shown);
+  const hi = shownText.indexOf("ネームドガチャ");
+  return {
+    typing,
+    complete: () => { fullRef.current = true; setShown(text.length); },
+    node: (
+      <span className="font-dot nda-conv-text" aria-live="polite">
+        {hi < 0 ? shownText : <>{shownText.slice(0, hi)}<span style={{ color: "#e11d48" }}>ネームドガチャ</span>{shownText.slice(hi + 7)}</>}
+        {typing && <span aria-hidden="true">▌</span>}
+      </span>
+    ),
+  };
+}
+
+function ConversationWindow({ lines, onFinish, finishLabel }: {
+  lines: string[]; onFinish: () => void; finishLabel?: string;
+}) {
+  const [idx, setIdx] = useState(0);
+  const text = lines[Math.min(idx, lines.length - 1)] ?? "";
+  const { typing, complete, node } = useTypeText(text);
   const advanceRef = useRef<() => void>(() => {});
-  // nda-tutorial-conv2-v1: チュートリアル以外のUIはキーでも反応させない。
-  // Enter/Spaceだけ会話を進め、それ以外のキーは全面で止める。
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       e.preventDefault();
@@ -173,13 +176,11 @@ function ConversationWindow({ lines, onFinish, finishLabel }: {
     return () => window.removeEventListener("keydown", onKey, true);
   }, []);
   const advance = () => {
-    if (typing) { fullRef.current = true; setShown(text.length); return; }
+    if (typing) { complete(); return; }
     if (idx + 1 < lines.length) setIdx(idx + 1);
     else onFinish();
   };
   advanceRef.current = advance;
-  const shownText = text.slice(0, shown);
-  const hi = shownText.indexOf("ネームドガチャ");
   return (
     <div className="nda-conv-root" role="dialog" aria-modal="true" aria-label="チュリアの案内"
       onPointerDown={(e) => { if (e.target === e.currentTarget) { e.preventDefault(); e.stopPropagation(); } }}
@@ -190,10 +191,7 @@ function ConversationWindow({ lines, onFinish, finishLabel }: {
         <img src={guideSprite} alt="" aria-hidden="true" draggable={false} className="nda-conv-char" />
         <span className="nda-conv-main">
           <span className="font-dot nda-conv-speaker">チュリア</span>
-          <span className="font-dot nda-conv-text" aria-live="polite">
-            {hi < 0 ? shownText : <>{shownText.slice(0, hi)}<span style={{ color: "#e11d48" }}>ネームドガチャ</span>{shownText.slice(hi + 7)}</>}
-            {typing && <span aria-hidden="true">▌</span>}
-          </span>
+          {node}
           <span className="font-dot nda-conv-next">
             {typing ? (isDesktopTutorial() ? "クリックで全文" : "タップで全文")
               : idx + 1 < lines.length ? (isDesktopTutorial() ? "クリックで進む ▼" : "タップで進む ▼")
@@ -205,48 +203,407 @@ function ConversationWindow({ lines, onFinish, finishLabel }: {
   );
 }
 
+// 操作待ちの小さい帯: 上部に置き、タップは一切邪魔しない
+function WaitWindow({ text }: { text: string }) {
+  const { node } = useTypeText(text);
+  return (
+    <div className="nda-conv-root nda-conv-root--wait" role="status" aria-label="チュリアの案内">
+      <div className="nda-conv-window nda-conv-window--wait">
+        <img src={guideSprite} alt="" aria-hidden="true" draggable={false} className="nda-conv-char" />
+        <span className="nda-conv-main">
+          <span className="font-dot nda-conv-speaker">チュリア</span>
+          {node}
+        </span>
+      </div>
+    </div>
+  );
+}
+
 export function TutorialWelcome({ onStart, onSkip }: {
   onStart: (kind: TutorialKind) => void; onSkip?: () => void;
 }) {
-  useConvReserve();
+  useConvReserve(false);
+  void onSkip;
   return (
     <ConversationWindow
-      lines={["アタシはチュリア、カードの妖精よ♡　名前を入れてカードを作って、その子たちと戦うの。ガチャとデッキ編成を教えてあげるわ"]}
+      lines={["アタシはチュリア、カードの妖精よ♡　説明だけじゃつまらないから、実際にガチャを引いて、デッキまで組んでもらうわ"]}
       finishLabel="ガチャからはじめる ▼"
       onFinish={() => onStart("summon")}
     />
   );
 }
 
-export function TutorialOverlay({ kind, onClose, onStart, onGoSummon }: {
+// ---- 実操作ステップ定義 ----
+type StepDef = {
+  talk?: string[];
+  wait?: string;
+  allow?: string; // 操作を許可する要素のセレクタ
+  glow?: string; // 光らせる要素（省略時はallowと同じ）
+};
+const STEPS: Record<string, StepDef> = {
+  "summon-talk": { talk: [
+    "さあマスター、ここが本番よ♡　これはネームドガチャ",
+    "チケットに好きな名前を書いて、上の段へ入れて、ダイヤルを回すの。実際にやってみてちょうだい",
+  ] },
+  "monster-name": {
+    wait: "チケットに好きな名前を書いて「決定」を押してちょうだい。モンスターの名前よ♡",
+    allow: "#platinum-ticket",
+    glow: "#summon-name, .platinum-ticket-confirm",
+  },
+  "monster-ticket": {
+    wait: "チケットを上の段（モンスター）へ入れてちょうだい。「上の段へ」ボタンでもいいわ",
+    allow: "#platinum-ticket, .gacha-dropzone--monster",
+    glow: "#platinum-ticket, .gacha-dropzone--monster",
+  },
+  "monster-dial": {
+    wait: "ダイヤルを円を描いて時計回りにぐるっと回してちょうだい♡",
+    allow: ".gacha-dial-closeup",
+    glow: ".gacha-dial-big",
+  },
+  "monster-wait": {
+    wait: "出てくるわよ…同じ名前なら、いつでも同じ子なの♡",
+    allow: ".nda-candidate-frame, [data-nda-tut='candidate-cancel'], .gacha-wait button",
+    glow: ".nda-candidate-frame, .gacha-wait button",
+  },
+  "monster-done-talk": { talk: [
+    "引けたわね♡　アビリティと、わざが2つあるの。Aはこうげき、Bはぼうぎょ、Sはすばやさよ",
+    "レアリティはNからLRまで6段階。わざのオレンジ数字が威力で、CT中は待つの",
+    "次はアイテムよ。「もう一度ガチャ」を押してちょうだい",
+  ] },
+  "monster-close": {
+    wait: "「もう一度ガチャ」を押して、アイテムを引きにいきましょ♡",
+    allow: "[data-nda-tut='gacha-again']",
+  },
+  "item-talk": { talk: [
+    "アイテムは下の段よ。効果は名前の通り。「回復ポーション」は回復、「毒薬」は毒ね",
+    "アイテムの名前を書いて、下の段へ入れて、ダイヤルを回してちょうだい",
+  ] },
+  "item-name": {
+    wait: "チケットにアイテムの名前を書いて「決定」を押してちょうだい。例は「回復ポーション」よ",
+    allow: "#platinum-ticket",
+    glow: "#summon-name, .platinum-ticket-confirm",
+  },
+  "item-ticket": {
+    wait: "チケットを下の段（アイテム）へ入れてちょうだい。「下の段へ」ボタンでもいいわ",
+    allow: "#platinum-ticket, .gacha-dropzone--item",
+    glow: "#platinum-ticket, .gacha-dropzone--item",
+  },
+  "item-dial": {
+    wait: "ダイヤルを円を描いて時計回りにぐるっと回してちょうだい♡",
+    allow: ".gacha-dial-closeup",
+    glow: ".gacha-dial-big",
+  },
+  "item-wait": {
+    wait: "出てくるわよ…アイテムはバトル中のチャンスで使えるの♡",
+    allow: ".nda-candidate-frame, [data-nda-tut='candidate-cancel'], .gacha-wait button",
+    glow: ".nda-candidate-frame, .gacha-wait button",
+  },
+  "item-done-talk": { talk: [
+    "アイテムも引けたわね♡　チケットは毎日100枚もらえるから、好きなだけ引いてちょうだい",
+    "ガチャはこれでおしまい。次はデッキ編成よ。実際に組んで保存までしてもらうわ",
+  ] },
+  "summon-retry-talk": { talk: [
+    "あら、その名前は引けなかったみたい。別の名前で試してちょうだい",
+  ] },
+  "deck-talk": { talk: [
+    "ここがデッキ編成よ、マスター♡　引いた子たちを戦うチームに組む場所ね",
+    "「新規作成」を押して、実際にデッキを作ってちょうだい",
+  ] },
+  "deck-new": {
+    wait: "「新規作成」を押してちょうだい♡",
+    allow: "[data-nda-tut='deck-new']",
+  },
+  "deck-monster": {
+    wait: "モンスターの右上の＋を押してデッキに入れてちょうだい。3枚まで、LRは1枚までよ",
+    allow: "[data-nda-tut='deck-add-monster']",
+  },
+  "deck-item-tab": {
+    wait: "入ったわね♡　次は「アイテム」タブを押してちょうだい",
+    allow: "[data-nda-tut='deck-tab-item']",
+  },
+  "deck-item": {
+    wait: "アイテムの右上の＋を押して入れてちょうだい。3枚まで持ち込めるのよ♡",
+    allow: "[data-nda-tut='deck-add-item']",
+  },
+  "deck-save": {
+    wait: "組めたら「デッキを保存」を押してちょうだい。迷ったら保存後に「おまかせ編成」も使えるわ",
+    allow: "[data-nda-tut='deck-save']",
+  },
+  "deck-done-talk": { talk: [
+    "保存できたわね♡　保存したデッキはバトルでそのまま使えるの",
+    "編成が決まったらバトルへ。相手全員を倒せば勝ち、シンプルでしょ♡",
+    "さあマスター、まずはガチャを回して、好きな子を集めてちょうだい♡",
+  ] },
+};
+const TALK_NEXT: Record<string, string> = {
+  "summon-talk": "monster-name",
+  "monster-done-talk": "monster-close",
+  "item-talk": "item-name",
+  "summon-retry-talk": "", // 失敗した段の名前入力へ戻る（動的に決める）
+};
+const BATTLE_LINES = [
+  "バトルのおさらいよ、マスター♡　相手全員を倒せば勝ちよ",
+  "デッキ編成はモンスター3枚、アイテム3枚まで。誰を連れて行くかはマスター次第ね♡",
+  "赤い照準が狙いの印よ。倒したい相手をタップしてロックオンしてちょうだい",
+  "カードの下の緑がHPよ。0になると倒れちゃうから気をつけて",
+  "Aこうげき、Bぼうぎょ、Sすばやさ。速い子から動くの",
+  "黄緑の星がアビリティよ。わざのオレンジ数字が威力、CT中は待つの",
+  "アイテムは「アイテム使用チャンス！」の時に使えるわ。1試合に最大3枚までよ♡",
+  "さあマスター、腕の見せどころね。アタシが見守ってるからね♡",
+];
+
+function initialStep(kind: TutorialKind): string {
+  const s = loadTutorialState();
+  const step = s.step ?? "";
+  if (kind === "summon") {
+    if (s.itemDone && (step.startsWith("item-") || step === "summon-retry-talk")) return "item-done-talk";
+    if (s.monsterDone && step.startsWith("monster-")) return "item-talk";
+    if (step.startsWith("monster-") || step.startsWith("item-") || step === "summon-talk" || step === "summon-retry-talk") {
+      // 再読み込み時は演出の途中状態が消えているので名前入力から
+      if (step.endsWith("-dial") || step.endsWith("-wait") || step.endsWith("-close") || step.endsWith("-ticket")) {
+        return step.startsWith("item-") ? "item-name" : "monster-name";
+      }
+      return step;
+    }
+    return "summon-talk";
+  }
+  if (kind === "deck") {
+    if (s.deckSaved) return "deck-done-talk";
+    if (step.startsWith("deck-")) {
+      // 編集途中の内容は再読み込みで消えるので新規作成から
+      return step === "deck-talk" ? "deck-talk" : "deck-new";
+    }
+    return "deck-talk";
+  }
+  return "battle-talk";
+}
+
+export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon }: {
   kind: TutorialKind;
-  cards?: unknown; playerName?: string | null; summonEnergy?: number;
+  cards?: Card[]; playerName?: string | null; summonEnergy?: number;
   onClose: () => void;
   onStart: (kind: TutorialKind) => void;
   onGoSummon: () => void; onGoBattle: () => void;
 }) {
-  useConvReserve();
-  const finish = () => {
-    // nda-tutorial-conv2-v1: ガチャ会話の次はデッキ編成会話へ。
-    // デッキ編成まで終わったら完了扱いでホーム画面（ガチャ）へ戻る。
-    if (kind === "summon") {
+  const [step, setStepState] = useState<string>(() => initialStep(kind));
+  const stepRef = useRef(step);
+  stepRef.current = step;
+  const def = STEPS[step];
+  const isWait = !!def?.wait;
+  useConvReserve(isWait);
+  const retryKindRef = useRef<"monster" | "item">("monster");
+
+  const setStep = (next: string, patch: Partial<TutorialState> = {}) => {
+    saveTutorialState({ step: next, ...patch });
+    setStepState(next);
+  };
+
+  // 初期ステップを保存（再読み込み再開用）。battleは保存しない。
+  useEffect(() => {
+    if (kind !== "battle") saveTutorialState({ step: stepRef.current });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [kind]);
+
+  // 実操作イベントで進める
+  useEffect(() => {
+    if (kind === "battle") return;
+    const onTut = (e: Event) => {
+      const d = (e as CustomEvent<{ type?: string; kind?: string; name?: string }>).detail ?? {};
+      const cur = stepRef.current;
+      const side = cur.startsWith("item-") ? "item" : "monster";
+      switch (d.type) {
+        case "name-confirmed":
+          if (cur === `${side}-name`) {
+            setStep(`${side}-ticket`, side === "monster" ? { monsterName: d.name } : { itemName: d.name });
+          }
+          break;
+        case "ticket-inserted":
+          if (cur === `${side}-ticket` && d.kind === side) setStep(`${side}-dial`);
+          break;
+        case "dial-done":
+        case "candidates":
+          if (cur === `${side}-dial`) setStep(`${side}-wait`);
+          break;
+        case "revealed":
+          if (cur === `${side}-wait` || cur === `${side}-dial`) {
+            setStep(`${side}-done-talk`, side === "monster" ? { monsterDone: true } : { itemDone: true });
+          }
+          break;
+        case "summon-error":
+          if (cur === `${side}-wait` || cur === `${side}-dial`) {
+            retryKindRef.current = side;
+            setStep("summon-retry-talk");
+          }
+          break;
+        case "candidate-cancel":
+          if (cur === `${side}-wait`) setStep(`${side}-ticket`);
+          break;
+        case "eject":
+          if (cur === `${side}-dial`) setStep(`${side}-ticket`);
+          break;
+        case "cancel":
+        case "reset":
+          if (cur === "monster-close") setStep("item-talk");
+          else if (cur === `${side}-wait`) setStep(`${side}-name`);
+          break;
+        case "deck-new":
+          if (cur === "deck-new") setStep("deck-monster");
+          break;
+        case "deck-monster-added":
+          if (cur === "deck-monster") setStep("deck-item-tab");
+          break;
+        case "deck-tab":
+          if (cur === "deck-item-tab" && d.kind === "item") {
+            const hasItem = (cards ?? []).some((c) => c.classId === "item");
+            setStep(hasItem ? "deck-item" : "deck-save");
+          }
+          break;
+        case "deck-item-added":
+          if (cur === "deck-item") setStep("deck-save");
+          break;
+        case "deck-saved":
+          if (cur === "deck-save") setStep("deck-done-talk", { deckSaved: true });
+          break;
+      }
+    };
+    window.addEventListener("nda-tut", onTut);
+    window.addEventListener("nda-name-confirmed", onTut);
+    return () => {
+      window.removeEventListener("nda-tut", onTut);
+      window.removeEventListener("nda-name-confirmed", onTut);
+    };
+  }, [kind, cards]);
+
+  // 操作待ち: 許可した所だけ反応・光る。それ以外は全面ロック。
+  useEffect(() => {
+    if (!isWait || !def?.allow) return;
+    const allowSel = def.allow;
+    const glowSel = def.glow ?? def.allow;
+    const allowed = (t: EventTarget | null) =>
+      t instanceof Element && !!t.closest(allowSel);
+    const blockPointer = (e: Event) => {
+      if (allowed(e.target)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+    };
+    const blockKey = (e: KeyboardEvent) => {
+      const t = e.target;
+      if (t instanceof HTMLInputElement && allowed(t)) return; // 名前入力
+      if (e.key === "Tab") return; // フォーカス移動だけ許可（反応は下で止める）
+      if (allowed(t) && (e.key === "Enter" || e.key === " " || e.key.startsWith("Arrow"))) return;
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+    };
+    const blockScroll = (e: Event) => {
+      // スクロール自体は許可（デッキ一覧）。上部・下部UI上だけ止める
+      if (e.target instanceof Element && e.target.closest(".rivals-nav, .topbar")) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+    window.addEventListener("pointerdown", blockPointer, true);
+    window.addEventListener("click", blockPointer, true);
+    window.addEventListener("keydown", blockKey, true);
+    window.addEventListener("wheel", blockScroll, { capture: true, passive: false });
+    window.addEventListener("touchmove", blockScroll, { capture: true, passive: false });
+
+    // 光る表示（対象が後から現れても付くよう監視）
+    const applyGlow = () => {
+      document.querySelectorAll(".nda-tut-glow").forEach((el) => {
+        if (!el.matches(glowSel)) el.classList.remove("nda-tut-glow");
+      });
+      document.querySelectorAll(glowSel).forEach((el, i) => {
+        if (i < 12) el.classList.add("nda-tut-glow");
+      });
+    };
+    applyGlow();
+    const mo = new MutationObserver(applyGlow);
+    mo.observe(document.body, { childList: true, subtree: true });
+    const timer = window.setInterval(applyGlow, 600);
+
+    // 名前入力ステップでは入力欄へフォーカス
+    if (step.endsWith("-name")) {
+      const t = window.setTimeout(() => {
+        document.getElementById("summon-name")?.focus({ preventScroll: true });
+      }, 350);
+      return () => {
+        window.clearTimeout(t);
+        cleanup();
+      };
+    }
+    function cleanup() {
+      window.removeEventListener("pointerdown", blockPointer, true);
+      window.removeEventListener("click", blockPointer, true);
+      window.removeEventListener("keydown", blockKey, true);
+      window.removeEventListener("wheel", blockScroll, true);
+      window.removeEventListener("touchmove", blockScroll, true);
+      mo.disconnect();
+      window.clearInterval(timer);
+      document.querySelectorAll(".nda-tut-glow").forEach((el) => el.classList.remove("nda-tut-glow"));
+    }
+    return cleanup;
+  }, [isWait, def, step]);
+
+  // デッキ画面の実状態とステップを合わせる（再読み込み・保存失敗対策）
+  useEffect(() => {
+    if (kind !== "deck") return;
+    const id = window.setInterval(() => {
+      const cur = stepRef.current;
+      const editing = !!document.querySelector(".deck-editing-screen");
+      const listing = !!document.querySelector(".deck-edit-screen");
+      if (cur === "deck-new" && editing) setStep("deck-monster");
+      else if ((cur === "deck-monster" || cur === "deck-item-tab" || cur === "deck-item" || cur === "deck-save") && listing && !editing) {
+        setStep("deck-new");
+      }
+    }, 500);
+    return () => window.clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [kind]);
+
+  if (kind === "battle") {
+    return (
+      <ConversationWindow
+        lines={BATTLE_LINES}
+        finishLabel="わかった ▼"
+        onFinish={() => { markTutorial("battle", "done"); onClose(); }}
+      />
+    );
+  }
+
+  const finishTalk = () => {
+    if (step === "item-done-talk") {
       markTutorial("summon", "done");
+      saveTutorialState({ step: "deck-talk" });
       onStart("deck");
       return;
     }
-    markTutorial("summon", "done");
-    markTutorial("deck", "done");
-    markTutorial("battle", "done");
-    markTutorialWelcomed();
-    if (kind === "deck") onGoSummon();
-    else onClose();
+    if (step === "deck-done-talk") {
+      markTutorial("summon", "done");
+      markTutorial("deck", "done");
+      markTutorial("battle", "done");
+      markTutorialWelcomed();
+      onGoSummon();
+      return;
+    }
+    if (step === "summon-retry-talk") {
+      setStep(`${retryKindRef.current}-name`);
+      return;
+    }
+    const next = TALK_NEXT[step];
+    if (next) setStep(next);
   };
-  return (
-    <ConversationWindow
-      key={kind}
-      lines={kind === "summon" ? SUMMON_LINES : kind === "deck" ? DECK_LINES : BATTLE_LINES}
-      finishLabel={kind === "summon" ? "デッキ編成へ ▼" : kind === "deck" ? "ホーム画面へ ▼" : "わかった ▼"}
-      onFinish={finish}
-    />
-  );
+
+  if (def?.talk) {
+    return (
+      <ConversationWindow
+        key={step}
+        lines={def.talk}
+        finishLabel={step === "item-done-talk" ? "デッキ編成へ ▼" : step === "deck-done-talk" ? "ホーム画面へ ▼" : "タップで進む ▼"}
+        onFinish={finishTalk}
+      />
+    );
+  }
+  return <WaitWindow key={step} text={def?.wait ?? ""} />;
 }

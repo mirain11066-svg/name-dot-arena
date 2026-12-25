@@ -3401,6 +3401,23 @@ async function readEnergy(ctx: Ctx): Promise<{ energy: number; nextAt: number | 
   return { energy: s.energy, nextAt: s.nextAt };
 }
 
+// nda-tutorial-act-v1: チュートリアルでチケット不足でも詰まらないよう、
+// 1端末1回だけ2枚付与する（モンスター＋アイテム分。繰り返し悪用不可）。
+async function grantTutorialTickets(ctx: Ctx): Promise<void> {
+  const { energy } = await readEnergy(ctx);
+  if (energy >= SUMMON_ENERGY_COST) return;
+  const db = ctx.db<typeof schema>();
+  const rows = await db.select().from(schema.questClaims)
+    .where(eq(schema.questClaims.questKey, "tutorial-grant-v1")).limit(1);
+  if (rows[0]) return;
+  await db.insert(schema.questClaims).values({ questKey: "tutorial-grant-v1" }).onConflictDoNothing();
+  const prof = await ensureProfile(ctx);
+  const st = settleEnergy(prof);
+  await db.update(schema.profile)
+    .set({ summonEnergy: st.energy + 2, summonEnergyAt: st.anchor })
+    .where(eq(schema.profile.id, prof.id));
+}
+
 async function requireEnergy(ctx: Ctx): Promise<void> {
   const { energy } = await readEnergy(ctx);
   if (energy >= SUMMON_ENERGY_COST) return;
@@ -4657,7 +4674,7 @@ export const Actions = {
   generateCard: defineAction({
     description:
       "Summons the character determined by the given name and adds it to the collection (returns the existing card if that name was already summoned). Exact aliases resolve directly; any other input is read by the game's AI, which judges whether the player means a specific character from a work (summoning that fixed SP card, even from a typo, alternate writing, nickname or description) or wants an original character created from the name. With mode \"item\" (unlocked by claiming the collect-10 quest) the summoned card is stored as an item card instead of a monster card.",
-    request: z.object({ name: z.string().trim().min(1).max(96), mode: z.enum(["monster", "item"]).optional() }),
+    request: z.object({ name: z.string().trim().min(1).max(96), mode: z.enum(["monster", "item"]).optional(), tutorialGrant: z.boolean().optional() }),
     response: z.object({
       card: cardSchema,
       alreadyOwned: z.boolean(),
@@ -4669,6 +4686,7 @@ export const Actions = {
     async handler(ctx, args) {
       const db = ctx.db<typeof schema>();
       const mode = args.mode ?? "monster";
+      if (args.tutorialGrant) await grantTutorialTickets(ctx);
       await requireEnergy(ctx);
       // Every summon answer passes through here so a
       // Pokémon-human card always leaves with its dedicated

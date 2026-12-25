@@ -15456,3 +15456,18 @@ body.nda-conv-tutorial .summon-screen{padding-bottom:calc(84px + var(--shell-bot
   .nda-conv-char{width:min(22vw,88px);max-height:124px}
   .nda-conv-text{font-size:16px;min-height:3em}
 }
+
+/* nda-tutorial-act-v1 (2026-12-25): 実操作チュートリアル。
+   操作待ちでは窓は上部の小さい帯でタップを邪魔せず、操作すべき
+   所だけ破線枠で光る。会話時は従来の羊皮紙窓＋全面ロック。 */
+.nda-conv-root--wait{inset:auto;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 62px);bottom:auto;background:none;pointer-events:none;touch-action:auto;z-index:96}
+.nda-conv-window--wait{pointer-events:none;width:min(640px,calc(100vw - 16px));min-height:0;margin:0 auto;padding:6px 12px 8px;border:3px solid #a87b14;border-radius:14px;box-shadow:0 6px 20px rgba(40,24,2,.35);cursor:default}
+.nda-conv-window--wait .nda-conv-char{width:52px;max-height:64px}
+.nda-conv-window--wait .nda-conv-text{min-height:0;font-size:15px;line-height:1.45}
+.nda-conv-window--wait .nda-conv-speaker{font-size:12px}
+html:not(.nda-kb-open) body.nda-conv-wait .summon-screen{padding-top:92px}
+body.nda-conv-wait .deck-edit-screen,body.nda-conv-wait .deck-editing-screen{padding-top:100px}
+body.nda-conv-wait .summon-screen,body.nda-conv-wait .deck-edit-screen,body.nda-conv-wait .deck-editing-screen{padding-bottom:calc(84px + var(--shell-bottom,0px) + 12px)}
+.nda-tut-glow{outline:3px dashed #e11d48!important;outline-offset:3px;animation:nda-tut-pulse 1s ease-in-out infinite}
+@keyframes nda-tut-pulse{0%,100%{outline-color:#e11d48;box-shadow:0 0 0 0 rgba(225,29,72,.45)}50%{outline-color:#ff7a3c;box-shadow:0 0 0 7px rgba(225,29,72,0)}}
+@media (prefers-reduced-motion:reduce){.nda-tut-glow{animation:none}}

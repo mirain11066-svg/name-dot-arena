@@ -28,6 +28,8 @@ buildTutorialParty,
 loadTutorialState,
 tutorialSlotLock,
   tutorialStepId,
+  tutorialResumeKind,
+  isTutorialSummonStep,
 type TutorialKind,
 } from "./tutorial";
 import takadaThemeUrl from "./assets/takada-theme.mp3";
@@ -702,6 +704,10 @@ function DetailHeading({ label }: { label: string }) {
   );
 }
 
+// nda-tutorial-act-v1: 実操作をチュートリアルへ知らせる
+function emitTut(type: string, extra: Record<string, unknown> = {}) {
+  try { window.dispatchEvent(new CustomEvent("nda-tut", { detail: { type, ...extra } })); } catch { /* ignore */ }
+}
 function SummonCardDetail({ card, meta }: { card: Card; meta?: string }) {
   // nda-reflect-fix4-v1: 技の効き具合がすぐ見えるよう詳細はわざタブから開く
   const [tab, setTab] = useState<"status" | "skill">("skill");
@@ -1281,7 +1287,7 @@ function SummonView({
     setNameError(null);
     setNameConfirmed(true);
     (document.activeElement as HTMLElement | null)?.blur?.();
-    window.dispatchEvent(new CustomEvent("nda-name-confirmed"));
+    window.dispatchEvent(new CustomEvent("nda-name-confirmed", { detail: { type: "name-confirmed", name: name.trim() } }));
   }
   const [ticketDrag, setTicketDrag] = useState<{ active: boolean; target: "monster" | "item" | null }>({ active: false, target: null });
   const ticketDragRef = useRef<{ startX: number; startY: number; pointerId: number; posX: number; posY: number; minX: number; maxX: number; minY: number; maxY: number } | null>(null);
@@ -1495,6 +1501,7 @@ function SummonView({
     playCoinFanfare();
     try { navigator.vibrate?.([30, 40, 60]); } catch { /* no haptics */ }
     setInsertedKind(null);
+    emitTut("dial-done", { kind });
     void submit(kind);
     window.setTimeout(() => { dialProgressRef.current = 0; setDialProgress(0); }, 700);
   }
@@ -1557,6 +1564,7 @@ function SummonView({
   // フォーカスを戻し、↑/↓でそのまま入れ直せるようにする
   // （ダイヤルが消えるとフォーカスが虚空に落ちていた）。
   function ejectTicket() {
+    emitTut("eject");
     dialReverseAccumRef.current = 0;
     setDialReverse(false);
     dialProgressRef.current = 0;
@@ -1754,6 +1762,8 @@ function SummonView({
     // 入れられない。ドラッグ・キーどちらもここで止める。
     const slotLock = tutorialSlotLock();
     if (slotLock && slotLock !== target) return;
+    // nda-tutorial-act-v1: 名前入力ステップでは投入させない（決定が先）
+    if (tutorialStepId()?.endsWith("-name")) return;
     if (!name.trim()) {
       // nda-polish-ticket-empty-shake-v1: an empty ticket
       // dropped on a tier shakes and puts the cursor back
@@ -1807,6 +1817,7 @@ function SummonView({
     if (!ticketEl || !tierEl) {
       setTicketPos({ x: 0, y: 0 });
       setInsertedKind(target);
+      emitTut("ticket-inserted", { kind: target });
       return;
     }
     // キーボードが開いたままだと画面高さが縮んで機体まで
@@ -1842,6 +1853,7 @@ function SummonView({
       slotTop,
       slotW,
     });
+    emitTut("ticket-inserted", { kind: target });
     playCoinTick(0.85);
     window.setTimeout(() => playFileSe(dialRatchetSe, 0.55), 700);
     window.setTimeout(() => playFileSe(gachaHeavyTapSe, 0.8), 1420);
@@ -2037,6 +2049,7 @@ function SummonView({
   }, [artWaitSec]);
 
   async function cancelSummonWait() {
+    emitTut("cancel");
     submitLockRef.current = false;
     setGachaBusy(false);
     const cardId = summoned?.card.id;
@@ -2084,7 +2097,7 @@ function SummonView({
   }
 
   const summon = useMutation({
-    mutationFn: async (v: { n: string; kind: "monster" | "item" }) => await api.generateCard({ name: v.n, mode: v.kind }),
+    mutationFn: async (v: { n: string; kind: "monster" | "item" }) => await api.generateCard({ name: v.n, mode: v.kind, tutorialGrant: isTutorialSummonStep() }),
     onSuccess: (data) => {
       submitLockRef.current = false;
       // 高田健志's theme is not started here anymore: it
@@ -2101,6 +2114,7 @@ function SummonView({
       }, 4200);
     },
     onError: (e) => {
+      emitTut("summon-error");
       submitLockRef.current = false;
       setGachaBusy(false);
       setNameError(
@@ -2146,6 +2160,7 @@ function SummonView({
   useEffect(() => {
     if (phase === "revealed" && summoned && sePlayedForRef.current !== summoned.card.id) {
       sePlayedForRef.current = summoned.card.id;
+      emitTut("revealed", { kind: kindRef.current });
       // Land on the very top of the card first (player report
       // 2026-12-12: it opened slightly scrolled, half-hearted).
       document.querySelector(".summon-screen")?.scrollTo({ top: 0 });
@@ -2182,7 +2197,7 @@ function SummonView({
       setNameError("名前を入力してください");
       return;
     }
-    if (energyEmpty) {
+    if (energyEmpty && !isTutorialSummonStep()) {
       setNameError("ガチャチケットが足りないよ。毎日ログインで100枚もらえるよ");
       return;
     }
@@ -2212,6 +2227,7 @@ function SummonView({
           submitLockRef.current = false;
           setGachaBusy(false);
           setSummonChoices({ name: n, candidates: res.candidates });
+          emitTut("candidates", { kind });
           setPhase("idle");
           return;
         }
@@ -2234,6 +2250,8 @@ function SummonView({
   }
 
   function reset() {
+    emitTut("reset");
+    setNameConfirmed(false);
     submitLockRef.current = false;
     setGachaBusy(false);
     setPhase("idle");
@@ -2302,7 +2320,7 @@ function SummonView({
                   onKeyDown={(e) => {
                     if (e.key === "Enter") e.preventDefault();
                     // nda-surume-deep-v4: 数字キーで候補、Escでやめる
-                    else if (e.key === "Escape") { e.preventDefault(); setSummonChoices(null); }
+                    else if (e.key === "Escape") { e.preventDefault(); setSummonChoices(null); emitTut("candidate-cancel"); }
                     else if (/^[1-9]$/.test(e.key)) { const c2 = summonChoices.candidates[Number(e.key) - 1]; if (c2) { e.preventDefault(); pickCandidate(c2.name); } }
                   }}
                   onClick={() => pickCandidate(c.name)}
@@ -2331,7 +2349,8 @@ function SummonView({
             </div>
             <button
               type="button"
-              onClick={() => setSummonChoices(null)}
+              data-nda-tut="candidate-cancel"
+              onClick={() => { setSummonChoices(null); emitTut("candidate-cancel"); }}
               className="font-dot mt-1 rounded-full px-4 py-1 text-[12px] text-[#5a3d05]"
               style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0)", border: "2px solid #a87b14", boxShadow: "0 2.5px 0 #6e4f08" }}
             >
@@ -2562,7 +2581,7 @@ function SummonView({
             <button type="button" onClick={() => setPreview(true)} aria-label={`${summoned.card.name}のプレビューを見る`} className="min-h-[50px] rounded-xl text-[16px] font-bold text-white" style={{ background: "linear-gradient(180deg,#7b2fbf,#4a1d7a)" }}>
               プレビュー
             </button>
-            <button type="button" onClick={reset} aria-label="もう一度ガチャする" className="min-h-[50px] rounded-xl text-[16px] font-bold" style={{ background: "linear-gradient(180deg,#fffaf0,#f3e5bd)", color: "#5a3d05", border: "2px solid #b98d2f", boxShadow: "0 3px 0 rgba(110,79,8,.8), inset 0 1px 0 #fff" }}>
+            <button type="button" data-nda-tut="gacha-again" onClick={reset} aria-label="もう一度ガチャする" className="min-h-[50px] rounded-xl text-[16px] font-bold" style={{ background: "linear-gradient(180deg,#fffaf0,#f3e5bd)", color: "#5a3d05", border: "2px solid #b98d2f", boxShadow: "0 3px 0 rgba(110,79,8,.8), inset 0 1px 0 #fff" }}>
               もう一度ガチャ
             </button>
           </div>
@@ -4634,6 +4653,7 @@ function DeckView({
     mutationFn: async (d: { id?: number; name: string; cardIds: number[]; itemIds: number[] }) =>
       await api.saveDeck(d),
     onSuccess: () => {
+      emitTut("deck-saved");
       setEditing(null);
       setSaveError(null);
       void queryClient.invalidateQueries({ queryKey: ["decks"] });
@@ -4663,6 +4683,7 @@ function DeckView({
     });
   }
   function startNew() {
+    emitTut("deck-new");
     setNotice(null);
     setSaveError(null);
     setPickTab("monster");
@@ -4699,6 +4720,7 @@ function DeckView({
     }
     setNotice(null);
     setLastSet({ id, n: Date.now() });
+    emitTut("deck-monster-added");
     setEditing({ ...editing, cardIds: [...base, id] });
   }
   function toggleItem(id: number) {
@@ -4710,6 +4732,7 @@ function DeckView({
     } else {
       setNotice(null);
       setLastSet({ id, n: Date.now() });
+      emitTut("deck-item-added");
       setEditing({ ...editing, itemIds: [...editing.itemIds, id] });
     }
   }
@@ -4727,6 +4750,7 @@ function DeckView({
         <button
           type="button"
           onClick={startNew}
+          data-nda-tut="deck-new"
           aria-label="新しいデッキを作成する"
           className="mt-3 flex min-h-[64px] w-full items-center justify-center gap-2 rounded-2xl font-dot text-[17px] font-bold"
           style={{
@@ -4974,7 +4998,8 @@ function DeckView({
             type="button"
             role="tab"
             aria-selected={pickTab === t.id}
-            onClick={() => setPickTab(t.id)}
+            data-nda-tut={t.id === "item" ? "deck-tab-item" : "deck-tab-monster"}
+            onClick={() => { setPickTab(t.id); emitTut("deck-tab", { kind: t.id }); }}
             className="min-h-[40px] flex-1 rounded-xl font-dot text-[14px] font-bold"
             style={{
               background: pickTab === t.id ? "linear-gradient(180deg,#ffd76a,#e8a91c)" : "#fff6dd",
@@ -5017,6 +5042,7 @@ function DeckView({
                 <button
                   type="button"
                   aria-pressed={chosen}
+                  data-nda-tut={pickTab === "item" ? "deck-add-item" : "deck-add-monster"}
                   aria-label={`${c.name}を${chosen ? "デッキから外す" : "デッキに入れる"}`}
                   onClick={() => (pickTab === "item" ? toggleItem(c.id) : toggleMonster(c.id))}
                   className="absolute right-1 top-1 z-10 flex h-10 w-10 items-center justify-center rounded-full font-dot text-[17px] font-bold"
@@ -5041,6 +5067,7 @@ function DeckView({
       <div className="sticky shell-sticky-bottom mt-4 flex gap-2">
         <button
           type="button"
+          data-nda-tut="deck-save"
           disabled={!canSave}
           onClick={() =>
             save.mutate({
@@ -7282,6 +7309,9 @@ export function App() {
     if (!playerName || !playerAvatar) return;
     tutorialCheckedRef.current = true;
     if (loadTutorialState().welcomed || openingEligible) return;
+    // nda-tutorial-act-v1: 再読み込みで続きから
+    const resumeKind = tutorialResumeKind();
+    if (resumeKind) { void startTutorial(resumeKind); return; }
     // nda-tutorial-existing-v1: カード所持済みの既存
     // プレイヤーにも新チュートリアル案内を1回出す
     // (旧: 所持で自動スキップして二度と出なかった)。
