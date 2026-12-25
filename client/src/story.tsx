@@ -1694,6 +1694,8 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     // nda-opening3-v1: 王国到着。続きは森の現在位置のまま保存し、
     // 広場へは戻らない。再入場もこの位置から。
     opPersist("done", { openingDone: true, introDone: true, areaId: "forest", pos, churiaPos, unlocked: Math.max(saveRef.current.unlocked ?? 0, ORDER.indexOf("forest")) });
+    // nda-home-arrival-v1: ホーム画面で到着セリフを出す印
+    try { window.localStorage.setItem("nda-home-arrival-v1", "1"); } catch { /* ignore */ }
     setOpLines(null);
     onOpeningComplete?.();
   };
@@ -1709,9 +1711,9 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     { speaker: "チュリア", text: "あら、カイルにメリアじゃない。……久しぶりねぇ♡" },
     { speaker: "カイル", text: "チュリア……？　お前、また何か企んで……いや、今はいい。王国まで案内する、ついて来い。", img: KYLE_ART },
     { speaker: "", text: "カイルに案内され、アリーナ王国へたどり着いた。" },
-    // nda-tutorial-conv2-v1: 「アリーナ王国よ、」のくだりでホーム画面へ。
-    // ガチャ／デッキ編成の説明はホーム画面の会話チュートリアルで行う。
-    { speaker: "チュリア", text: "アリーナ王国よ、ここがホーム画面よ♡　まずはガチャとデッキ編成を教えてあげる" },
+    // nda-home-arrival-v1: 次の「ここがアリーナ王国よ」のセリフの
+    // 時点でホーム画面へ移動し、そのセリフはホーム画面の
+    // 会話チュートリアル先頭で出す（tutorial.tsx HOME_ARRIVAL_LINE）。
   ];
   const statueLines = (): OpLine[] => [
     { speaker: playerName ?? "あなた", text: "よくできた石像だ、誰をかたどったものだろう" },

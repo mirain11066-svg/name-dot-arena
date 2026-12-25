@@ -115,6 +115,12 @@ export async function buildTutorialParty(cards: Card[]): Promise<{
   return { rentals, cardIds, itemIds };
 }
 
+// nda-home-arrival-v1: 王国到着のセリフはホーム画面で出す。
+// ストーリー側が到着時にこの印を付け、ガチャ会話の先頭で読む。
+export const HOME_ARRIVAL_KEY = "nda-home-arrival-v1";
+export const HOME_ARRIVAL_LINE =
+  "ここがアリーナ王国よ♡　ここがホーム画面よ。まずはガチャとデッキ編成を教えてあげる";
+
 // ---- 会話ウィンドウ（ストーリーのテキストウィンドウと同じ見た目） ----
 function useConvReserve(wait: boolean) {
   useEffect(() => {
@@ -391,6 +397,25 @@ export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon }: {
   const def = STEPS[step];
   const isWait = !!def?.wait;
   useConvReserve(isWait);
+  // nda-tutorial-chrome-hide-v1: 段ごとの配置調整用に現在段をbodyへ
+  useEffect(() => {
+    document.body.dataset.ndaTutStep = step;
+    return () => { delete document.body.dataset.ndaTutStep; };
+  }, [step]);
+  // 操作待ちの対象が画面外なら見える所まで寄せる（デッキ保存等）
+  useEffect(() => {
+    if (!isWait || !def?.allow) return;
+    const sel = def.glow ?? def.allow;
+    const t = window.setTimeout(() => {
+      const el = document.querySelector(sel);
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      if (r.top < 110 || r.bottom > window.innerHeight - 8) {
+        el.scrollIntoView({ block: "center", behavior: "smooth" });
+      }
+    }, 450);
+    return () => window.clearTimeout(t);
+  }, [isWait, def, step]);
   const retryKindRef = useRef<"monster" | "item">("monster");
 
   const setStep = (next: string, patch: Partial<TutorialState> = {}) => {
@@ -591,15 +616,23 @@ export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon }: {
       setStep(`${retryKindRef.current}-name`);
       return;
     }
+    if (step === "summon-talk") {
+      try { window.localStorage.removeItem(HOME_ARRIVAL_KEY); } catch { /* ignore */ }
+    }
     const next = TALK_NEXT[step];
     if (next) setStep(next);
   };
 
   if (def?.talk) {
+    // 王国到着直後だけ、到着セリフをホーム画面の会話先頭に出す
+    let arrival = false;
+    if (step === "summon-talk") {
+      try { arrival = window.localStorage.getItem(HOME_ARRIVAL_KEY) === "1"; } catch { arrival = false; }
+    }
     return (
       <ConversationWindow
         key={step}
-        lines={def.talk}
+        lines={arrival ? [HOME_ARRIVAL_LINE, ...def.talk] : def.talk}
         finishLabel={step === "item-done-talk" ? "デッキ編成へ ▼" : step === "deck-done-talk" ? "ホーム画面へ ▼" : "タップで進む ▼"}
         onFinish={finishTalk}
       />

@@ -15471,3 +15471,30 @@ body.nda-conv-wait .summon-screen,body.nda-conv-wait .deck-edit-screen,body.nda-
 .nda-tut-glow{outline:3px dashed #e11d48!important;outline-offset:3px;animation:nda-tut-pulse 1s ease-in-out infinite}
 @keyframes nda-tut-pulse{0%,100%{outline-color:#e11d48;box-shadow:0 0 0 0 rgba(225,29,72,.45)}50%{outline-color:#ff7a3c;box-shadow:0 0 0 7px rgba(225,29,72,0)}}
 @media (prefers-reduced-motion:reduce){.nda-tut-glow{animation:none}}
+
+/* nda-tutorial-chrome-hide-v1 (2026-12-25): 会話ウィンドウ（会話／
+   操作待ち帯）表示中は上部UI・下部UIを隠し、終わったら戻る。
+   隠した分だけ窓と画面の余白を詰め、カード大表示でも
+   「もう一度ガチャ」が画面内に収まって押せるようにする。 */
+body.nda-conv-tutorial .topbar,body.nda-conv-tutorial .rivals-nav{display:none!important}
+.nda-conv-window{margin-bottom:calc(var(--shell-bottom,0px) + 10px);max-height:calc(100dvh - var(--shell-bottom,0px) - 22px)}
+body.nda-conv-tutorial .summon-screen{padding-bottom:calc(var(--shell-bottom,0px) + 168px)}
+body.nda-conv-tutorial .deck-edit-screen,body.nda-conv-tutorial .deck-editing-screen{padding-bottom:calc(var(--shell-bottom,0px) + 176px)}
+body.nda-conv-tutorial .shell-main-pb{padding-bottom:calc(var(--shell-bottom,0px) + 8px)}
+.nda-conv-root--wait{top:calc(env(safe-area-inset-top,0px) + 8px)}
+html:not(.nda-kb-open) body.nda-conv-wait .summon-screen{padding-top:calc(env(safe-area-inset-top,0px) + 96px)}
+body.nda-conv-wait .deck-edit-screen,body.nda-conv-wait .deck-editing-screen{padding-top:calc(env(safe-area-inset-top,0px) + 104px)}
+body.nda-conv-wait .summon-screen,body.nda-conv-wait .deck-edit-screen,body.nda-conv-wait .deck-editing-screen{padding-bottom:calc(var(--shell-bottom,0px) + 10px)}
+body.nda-conv-wait .shell-sticky-bottom{bottom:calc(var(--shell-bottom,0px) + 10px);z-index:40}
+@media (max-width:767px){
+  /* 操作待ちではカードを帯＋ボタン分だけ縮め、ボタン行を必ず画面内へ */
+  body.nda-conv-wait .summon-reveal{min-height:0}
+  body.nda-conv-wait .summon-reveal-row{flex:1 1 auto;min-height:0}
+  body.nda-conv-wait .summon-reveal-cardcol>div{height:min(100%,calc(var(--app-h,100dvh) - 300px))}
+  body.nda-conv-wait .summon-reveal-actions{position:relative;z-index:5;flex-shrink:0}
+}
+ /* モンスター入手直後は押せるのが「もう一度ガチャ」だけなので、
+    ロック中の他ボタンを消して1行を大きく見せる */
+body[data-nda-tut-step="monster-close"] .summon-reveal-actions{grid-template-columns:1fr;width:min(420px,94vw)}
+body[data-nda-tut-step="monster-close"] .summon-reveal-actions button:not([data-nda-tut="gacha-again"]){display:none}
+body[data-nda-tut-step="monster-close"] .summon-reveal-actions [data-nda-tut="gacha-again"]{min-height:58px!important;font-size:18px;font-weight:900}
