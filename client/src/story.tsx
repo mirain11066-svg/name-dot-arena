@@ -918,6 +918,18 @@ function loadImg(src: string): Promise<HTMLImageElement> {
     img.src = src;
   });
 }
+// nda-map-gold-arrow-v1: 入口（戻り）・出口マスはドット絵の門でなく
+// 金色の矢印で示す。向きはマップのいちばん近い端の方向（外向き）。
+function gateArrowDir(tile: [number, number], w: number, h: number): { dx: number; dy: number; rot: number } {
+  const dists = [
+    { d: tile[1], dx: 0, dy: -1, rot: -90 },
+    { d: h - 1 - tile[1], dx: 0, dy: 1, rot: 90 },
+    { d: tile[0], dx: -1, dy: 0, rot: 180 },
+    { d: w - 1 - tile[0], dx: 1, dy: 0, rot: 0 },
+  ];
+  const best = dists.reduce((a, b) => (b.d < a.d ? b : a));
+  return { dx: best.dx, dy: best.dy, rot: best.rot };
+}
 async function paintAreaMap(area: AreaDef): Promise<string> {
   const CELL = 40;
   const W = area.rows[0].length, H = area.rows.length;
@@ -988,7 +1000,7 @@ async function paintAreaMap(area: AreaDef): Promise<string> {
     else if (ch === "a") cellFill(x, y, "#d8bd8a");
     else if (ch === "s" && area.id !== "gari" && area.id !== "rugaria-mt" && area.id !== "rugaria") cellFill(x, y, "#eef4ff");
     else if (ch === "F") cellFill(x, y, theme.light, 1);
-    else if (ch === "G") cellFill(x, y, "#8fe388", 1);
+    // nda-map-gold-arrow-v1: 入口・出口マス(G)にドット絵の目印は描かない。金色矢印で示す。
   }
   // 石畳の目地・水のきらめき・花・地面のまだら
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -1085,22 +1097,7 @@ async function paintAreaMap(area: AreaDef): Promise<string> {
       } else if (ch === "W") { /* 水は地面で描画済み */ }
     }
   } catch { /* スプライトが読めなくても地面の1枚絵は出す */ }
-  // 出口・戻りマスの門（矢印UIの代わりにマップ上の門で示す）
-  const gate = (gx: number, gy: number, color: string) => {
-    ctx.fillStyle = color;
-    ctx.fillRect(gx * CELL + 3, gy * CELL + 6, 6, CELL - 6);
-    ctx.fillRect(gx * CELL + CELL - 9, gy * CELL + 6, 6, CELL - 6);
-    ctx.fillRect(gx * CELL + 3, gy * CELL + 2, CELL - 6, 7);
-  };
-  if (area.backTile) gate(area.backTile[0], area.backTile[1], "#7a5a2e");
-  gate(area.exitTile[0], area.exitTile[1], "#c9920e");
-  // 出口マスの光
-  const [ex, ey] = area.exitTile;
-  const grad = ctx.createRadialGradient(ex * CELL + CELL / 2, ey * CELL + CELL / 2, 2, ex * CELL + CELL / 2, ey * CELL + CELL / 2, CELL);
-  grad.addColorStop(0, "rgba(255,240,150,0.85)");
-  grad.addColorStop(1, "rgba(255,240,150,0)");
-  ctx.fillStyle = grad;
-  ctx.fillRect(ex * CELL - CELL / 2, ey * CELL - CELL / 2, CELL * 2, CELL * 2);
+  // nda-map-gold-arrow-v1: 入口・出口の門グラフィックと出口の光は描かない（金色矢印はDOM側）。判定・遷移は従来どおり。
   return canvas.toDataURL("image/webp", 0.88);
 }
 
@@ -1299,6 +1296,41 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     [area, areaId, save.visitArea, save.visitDefeated, enemyPos, visitSeed],
   );
   const enemiesRef = useRef(enemiesHere); enemiesRef.current = enemiesHere;
+  // nda-enemy-alert-v1: 敵がプレイヤーを見つけたら頭上に！が浮かんで
+  // 消え、見失ったら？が出る。感知5マスで発見、7マス以上離れたら
+  // 見失い（境界で！と？が交互に出ないよう少し幅を持たせる）。
+  const [alertMarks, setAlertMarks] = useState<Record<string, { kind: "!" | "?"; key: number }>>({});
+  const alertChasingRef = useRef<Set<string>>(new Set());
+  const alertAreaRef = useRef<string>("");
+  const alertKeyRef = useRef(0);
+  const alertTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+  useEffect(() => () => { for (const t of alertTimersRef.current) clearTimeout(t); }, []);
+  useEffect(() => {
+    if (phase !== "map") return;
+    if (alertAreaRef.current !== areaId) {
+      alertAreaRef.current = areaId;
+      alertChasingRef.current.clear();
+      setAlertMarks((prev) => (Object.keys(prev).length ? {} : prev));
+    }
+    const show = (id: string, kind: "!" | "?") => {
+      const key = ++alertKeyRef.current;
+      setAlertMarks((prev) => ({ ...prev, [id]: { kind, key } }));
+      const t = setTimeout(() => {
+        setAlertMarks((prev) => (prev[id]?.key === key ? Object.fromEntries(Object.entries(prev).filter(([k]) => k !== id)) : prev));
+      }, kind === "!" ? 950 : 1150);
+      alertTimersRef.current.push(t);
+    };
+    for (const e of enemiesHere) {
+      const dist = Math.abs(e.x - pos[0]) + Math.abs(e.y - pos[1]);
+      if (dist <= 5 && dist > 0 && !alertChasingRef.current.has(e.id)) {
+        alertChasingRef.current.add(e.id);
+        show(e.id, "!");
+      } else if (dist >= 7 && alertChasingRef.current.has(e.id)) {
+        alertChasingRef.current.delete(e.id);
+        show(e.id, "?");
+      }
+    }
+  }, [enemiesHere, pos, phase, areaId]);
   // nda-story-v8: 敵は近づくと追いかけてくる。感知5マス、主人公より遅い。
   useEffect(() => {
     if (phase !== "map") return;
@@ -1782,6 +1814,11 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
         @keyframes nda-sparkle-pop { 0% {transform:scale(.3); opacity:0} 40% {opacity:1} 100% {transform:scale(1.5) translateY(-14px); opacity:0} }
         @keyframes nda-exit-guide { 0%,100% {transform:translate(-50%,0)} 50% {transform:translate(-50%,-9px)} }
         @keyframes nda-exit-ring { 0%,100% {opacity:.45; transform:translate(-50%,-50%) scale(.82)} 50% {opacity:1; transform:translate(-50%,-50%) scale(1.12)} }
+        /* nda-map-gold-arrow-v1: 金色矢印が進む向きへ小さく往復する */
+        @keyframes nda-gold-arrow { 0%,100% {transform:translate(0,0) rotate(var(--rot)) scale(1)} 50% {transform:translate(var(--ax),var(--ay)) rotate(var(--rot)) scale(1.08)} }
+        /* nda-enemy-alert-v1: 発見で！が浮かんで消え、見失うと？が出る */
+        @keyframes nda-alert-found { 0% {opacity:0; transform:translate(-50%,35%) scale(.4)} 22% {opacity:1; transform:translate(-50%,-12%) scale(1.25)} 42% {transform:translate(-50%,-28%) scale(1)} 72% {opacity:1} 100% {opacity:0; transform:translate(-50%,-95%) scale(1)} }
+        @keyframes nda-alert-lost { 0% {opacity:0; transform:translate(-50%,30%) scale(.5) rotate(-10deg)} 25% {opacity:1; transform:translate(-50%,-10%) scale(1.12) rotate(7deg)} 48% {transform:translate(-50%,-24%) scale(1) rotate(-5deg)} 72% {opacity:1} 100% {opacity:0; transform:translate(-50%,-85%) scale(1) rotate(4deg)} }
         /* nda-opening-polish-v1: 最初のストーリーの演出 */
         @keyframes nda-op-dark-in { from {opacity:0; transform:translateY(10px)} to {opacity:1; transform:translateY(0)} }
         @keyframes nda-op-window-in { from {opacity:0; transform:translateY(18px)} to {opacity:1; transform:translateY(0)} }
@@ -2279,6 +2316,16 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                 }}>
                 <span className="absolute inset-[6%]"
                   style={{ ...sheetStyle((foe.sheet ? storySheetUrl(foe.sheet) : null) ?? storySprites, 4, 2, foe.sheet && !storySheetUrl(foe.sheet) ? 4 : foe.sprite), animation: "nda-bob 1.1s ease-in-out infinite", filter: `hue-rotate(${foe.hue ?? 0}deg) drop-shadow(0 3px 3px rgba(40,0,60,0.55))` }} />
+                {/* nda-enemy-alert-v1: 発見！／見失い？が頭上に浮かんで消える */}
+                {alertMarks[foe.id] && (
+                  <span key={alertMarks[foe.id].key} className="font-dot absolute left-1/2 block font-black"
+                    style={{
+                      bottom: "88%", fontSize: "clamp(19px,6vw,30px)", lineHeight: 1,
+                      color: alertMarks[foe.id].kind === "!" ? "#ffdf3d" : "#bfe3ff",
+                      textShadow: "0 2px 0 #4a3200, -2px 0 0 #4a3200, 2px 0 0 #4a3200, 0 -2px 0 #4a3200, 0 0 10px rgba(255,217,77,0.8)",
+                      animation: `${alertMarks[foe.id].kind === "!" ? "nda-alert-found .95s" : "nda-alert-lost 1.15s"} ease-out both`,
+                    }}>{alertMarks[foe.id].kind}</span>
+                )}
               </span>
             ))}
             {tapMark && (
@@ -2290,12 +2337,35 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                     border: "2px solid rgba(255,220,0,0.85)", boxShadow: "0 0 10px rgba(255,220,0,0.55)", animation: "nda-tapmark 0.9s ease-in-out infinite" }} />
               </span>
             )}
-            {/* nda-opening-exit-v1: 北の出口を光る矢印で誘導 */}
+            {/* nda-map-gold-arrow-v1: 入口（戻り）・出口は金色の矢印で表示。
+                矢印は遷移マスの手前に置き、外へ進む向きを指す。判定は不変。 */}
+            {[area.exitTile, ...(area.backTile ? [area.backTile] : [])].map((tile, ti) => {
+              const dir = gateArrowDir(tile, W, H);
+              return (
+                <span key={`gate-arrow-${ti}`} aria-hidden="true" className="pointer-events-none absolute"
+                  style={{
+                    left: `${((tile[0] + 0.5 - dir.dx * 0.45) / W) * 100}%`,
+                    top: `${((tile[1] + 0.5 - dir.dy * 0.45) / H) * 100}%`,
+                    width: `${(1.35 / W) * 100}%`, height: `${(1.35 / H) * 100}%`,
+                    transform: "translate(-50%,-50%)", zIndex: 7,
+                  }}>
+                  <span className="absolute inset-0 block"
+                    style={{
+                      background: "linear-gradient(180deg,#fff3b0 0%,#ffd94d 42%,#e8a812 78%,#b97e06 100%)",
+                      clipPath: "polygon(6% 34%, 52% 34%, 52% 10%, 96% 50%, 52% 90%, 52% 66%, 6% 66%)",
+                      filter: "drop-shadow(0 2px 0 rgba(90,58,0,0.85)) drop-shadow(0 0 7px rgba(255,217,77,0.75))",
+                      ["--rot" as string]: `${dir.rot}deg`,
+                      ["--ax" as string]: `${dir.dx * 16}%`,
+                      ["--ay" as string]: `${dir.dy * 16}%`,
+                      animation: "nda-gold-arrow 1.1s ease-in-out infinite",
+                    }} />
+                </span>
+              );
+            })}
+            {/* nda-opening-exit-v1: 北の出口は金色矢印＋行き先ラベルで誘導 */}
             {openingActive && save.opening === "plaza-exit" && areaId === "plaza" && (
               <span aria-hidden="true" className="pointer-events-none absolute" style={{ left: `${(area.exitTile[0] / W) * 100}%`, top: `${(area.exitTile[1] / H) * 100}%`, width: `${(1 / W) * 100}%`, height: `${(1 / H) * 100}%`, zIndex: 7 }}>
-                <span className="absolute left-1/2 top-1/2 block rounded-full" style={{ width: "150%", height: "150%", border: "3px solid rgba(255,217,77,0.95)", boxShadow: "0 0 18px rgba(255,217,77,0.9)", animation: "nda-exit-ring 1.2s ease-in-out infinite" }} />
-                <span className="font-dot absolute left-1/2 block whitespace-nowrap text-[26px] font-black text-[#ffd94d]" style={{ top: "-72%", textShadow: "0 2px 0 #7a5200,0 0 12px rgba(255,217,77,0.95)", animation: "nda-exit-guide 1s ease-in-out infinite" }}>▲</span>
-                <span className="font-dot absolute left-1/2 top-full -translate-x-1/2 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-black text-[#4a3200]" style={{ background: "linear-gradient(180deg,#ffe9a8,#e8b84a)", border: "2px solid #a87b14" }}>謎の森へ</span>
+                <span className="font-dot absolute left-1/2 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-black text-[#4a3200]" style={{ top: "118%", transform: "translateX(-50%)", background: "linear-gradient(180deg,#ffe9a8,#e8b84a)", border: "2px solid #a87b14" }}>謎の森へ</span>
               </span>
             )}
             {!openingActive && (<span aria-hidden="true" className="pointer-events-none absolute"
