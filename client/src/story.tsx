@@ -1139,6 +1139,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
   type OpLine = { speaker: string; text: string; img?: string; dark?: boolean; blue?: boolean; red?: string; scene?: string };
   const [opLines, setOpLines] = useState<OpLine[] | null>(null);
   const [opIdx, setOpIdx] = useState(0);
+  const [movieLead, setMovieLead] = useState<[number, number] | null>(null); // nda-movie-realmap-v1 カイルのマップ座標
   const opAfterRef = useRef<string>("");
   const opSkipRef = useRef(false);
   const forestStepsRef = useRef(0);
@@ -1512,6 +1513,9 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
       return;
     }
     if (BLOCKED.has(area.rows[ny][nx]) || decoBlock) {
+      // nda-statue-examine-only-v1: 石像は触れる・ぶつかるだけでは
+      // 反応しない。「調べる」操作で初めてイベントが進む。
+      if (areaId === "plaza" && nx === 5 && ny === 4) return;
       // 壁に当たったら調べものメッセージ
       tapTileRef.current?.(nx, ny);
       return;
@@ -1603,6 +1607,20 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
 
   function tapTile(x: number, y: number) {
     if (encounter || storyBattleEnemy || opLines) return;
+    // nda-statue-examine-only-v1: 石像タップでは反応しない。
+    // 遠ければ隣マスまで歩くだけで、到着しても文・イベントは出さず、
+    // 「調べる」ボタン／Enter／Zで初めて反応する（詰み防止の移動のみ）。
+    if (areaId === "plaza" && x === 5 && y === 4) {
+      if (Math.abs(pos[0] - x) + Math.abs(pos[1] - y) <= 1) return;
+      const blockedS = new Set([...enemiesHere.map((e) => `${e.x},${e.y}`), ...area.decor.filter((d) => d.block).map((d) => `${d.x},${d.y}`), `${x},${y}`]);
+      let pathS: [number, number][] | null = null;
+      for (const a of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]] as [number, number][]) {
+        const pp = findPath(area, pos, a, blockedS);
+        if (pp && (!pathS || pp.length < pathS.length)) pathS = pp;
+      }
+      if (pathS) { pathRef.current = pathS; setTapMark([x, y]); }
+      return;
+    }
     if (!openingActive && x === crystalPos[0] && y === crystalPos[1]) {
       // nda-story-jewel-hitbox-v1: 遠くからタップしたら歩いて行く（瞬間反応なし）
       if (Math.abs(pos[0]-x) + Math.abs(pos[1]-y) <= 1) { return; } // 調べる必須
@@ -1687,17 +1705,17 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
         @keyframes nda-area-line { 0% {opacity:0; transform:scaleX(0)} 28% {opacity:1; transform:scaleX(1)} 68% {opacity:1; transform:scaleX(1)} 100% {opacity:0; transform:scaleX(.12)} }
         /* nda-opening-movie-v1 / nda-kyle-escort-v1 */
         @keyframes nda-movie-rustle { 0%,100% {transform:rotate(0deg)} 20% {transform:rotate(-3deg) translateX(-2px)} 45% {transform:rotate(3deg) translateX(2px)} 70% {transform:rotate(-2deg)} }
-        @keyframes nda-movie-creep-l { from {transform:translateX(-46vw) scale(.82)} to {transform:translateX(0) scale(1)} }
-        @keyframes nda-movie-creep-r { from {transform:translateX(46vw) scale(.82)} to {transform:translateX(0) scale(1)} }
-        @keyframes nda-movie-creep-t { from {transform:translateY(-30vh) scale(.7)} to {transform:translateY(0) scale(1)} }
+        @keyframes nda-movie-creep-l { from {transform:translateX(-330%) scale(.82)} to {transform:translateX(0) scale(1)} } /* nda-movie-realmap-v1 マス単位 */
+        @keyframes nda-movie-creep-r { from {transform:translateX(330%) scale(.82)} to {transform:translateX(0) scale(1)} }
+        @keyframes nda-movie-creep-t { from {transform:translateY(-330%) scale(.7)} to {transform:translateY(0) scale(1)} }
         @keyframes nda-movie-pinch { 0%,100% {transform:translate(0,0)} 25% {transform:translate(-4px,2px)} 55% {transform:translate(4px,-2px)} 80% {transform:translate(-3px,-1px)} }
         @keyframes nda-movie-foe-bob { 0%,100% {margin-bottom:0} 50% {margin-bottom:7px} }
-        @keyframes nda-movie-kyle-in { 0% {transform:translateX(58vw) translateY(-8px)} 62% {transform:translateX(-6px) translateY(0)} 78% {transform:translateX(4px)} 100% {transform:translateX(0)} }
+        @keyframes nda-movie-kyle-in { 0% {transform:translateX(520%) translateY(-12%)} 62% {transform:translateX(-8%) translateY(0)} 78% {transform:translateX(5%)} 100% {transform:translateX(0)} }
         @keyframes nda-movie-slash { 0% {opacity:0; transform:rotate(-38deg) scaleX(.2)} 35% {opacity:1} 100% {opacity:0; transform:rotate(-38deg) scaleX(1.25)} }
-        @keyframes nda-movie-recoil-l { from {transform:translateX(0) rotate(0deg); opacity:1} to {transform:translateX(-16vw) rotate(-14deg); opacity:.25} }
-        @keyframes nda-movie-recoil-r { from {transform:translateX(0) rotate(0deg); opacity:1} to {transform:translateX(16vw) rotate(14deg); opacity:.25} }
+        @keyframes nda-movie-recoil-l { from {transform:translateX(0) rotate(0deg); opacity:1} to {transform:translateX(-240%) rotate(-14deg); opacity:.25} }
+        @keyframes nda-movie-recoil-r { from {transform:translateX(0) rotate(0deg); opacity:1} to {transform:translateX(240%) rotate(14deg); opacity:.25} }
         @keyframes nda-movie-meria { 0%,100% {transform:translate(0,0) rotate(-4deg)} 25% {transform:translate(14px,-16px) rotate(5deg)} 50% {transform:translate(28px,-4px) rotate(-3deg)} 75% {transform:translate(12px,8px) rotate(4deg)} }
-        @keyframes nda-movie-meria-scout { 0% {transform:translate(0,0)} 45% {transform:translate(34vw,-52px)} 70% {transform:translate(38vw,-38px)} 100% {transform:translate(6px,-10px)} }
+        @keyframes nda-movie-meria-scout { 0% {transform:translate(0,0)} 45% {transform:translate(340%,-110%)} 70% {transform:translate(380%,-80%)} 100% {transform:translate(15%,-25%)} }
         @keyframes nda-movie-walk { 0%,100% {transform:translateY(0)} 50% {transform:translateY(-6px)} }
         @keyframes nda-movie-party { from {transform:translateX(-14vw)} to {transform:translateX(16vw)} }
         @keyframes nda-movie-trees { from {transform:translateX(0)} to {transform:translateX(-34%)} }
@@ -1836,6 +1854,40 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     startOp(movieLines(), "complete");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openingActive, save.opening, phase, opLines]);
+  // nda-movie-realmap-v1: 襲撃・救出から王国までのムービーは実マップで。
+  // 案内場面では主人公・チュリアが謎の森の実マップを南の王国門
+  // (18,25)まで実際に歩き、カイルが少し先を先導する。カメラは
+  // 通常移動と同じ追従で、木・道・門が実マップどおり流れる。
+  useEffect(() => {
+    if (!opLines || areaId !== "forest") return;
+    const scene = opLines[Math.min(opIdx, opLines.length - 1)]?.scene ?? "";
+    const share: Record<string, number> = {
+      "escort-start": 0.14, escort1: 0.3, escort2: 0.3, escort3: 0.45, escort4: 0.65, arrive: 1,
+    };
+    if (!(scene in share)) return;
+    const blocked = new Set([
+      ...area.decor.filter((d) => d.block).map((d) => `${d.x},${d.y}`),
+      `${crystalPos[0]},${crystalPos[1]}`,
+    ]);
+    const path = findPath(area, posRef.current, [18, 25], blocked)
+      ?? findPath(area, posRef.current, [18, 24], blocked)
+      ?? findPath(area, posRef.current, [19, 25], blocked);
+    if (!path || !path.length) return;
+    const steps = Math.max(1, Math.ceil(path.length * share[scene]!));
+    let i = 0;
+    const id = window.setInterval(() => {
+      if (i >= Math.min(steps, path.length)) { window.clearInterval(id); return; }
+      const next = path[i]!;
+      setChuriaPos(posRef.current);
+      setPos(next);
+      setFacingUp(false);
+      setMovieLead(path[Math.min(i + 2, path.length - 1)] ?? next);
+      i += 1;
+    }, 175);
+    return () => window.clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [opIdx, opLines, areaId]);
+
   // nda-opening-exit-v1: 出口マスの上で再読み込みしても詰まらない
   useEffect(() => {
     if (!openingActive || save.opening !== "plaza-exit" || areaId !== "plaza" || phase !== "map" || opLines || msg) return;
@@ -1853,123 +1905,24 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     // 敵がにじり寄るピンチ→カイル（ドット絵）駆け込み→メリア
     // （とても小さく飛ぶ）と一緒に一場面ずつ歩いて王国へ案内。
     const scene = line.scene ?? "";
-    const escort = scene.startsWith("escort") || scene === "arrive";
-    const foe = (sprite: number, style: React.CSSProperties) => (
-      <span aria-hidden="true" className="pointer-events-none absolute block" style={{ width: 76, height: 76, zIndex: 6, ...style }}>
-        <span className="absolute inset-0 block" style={{ ...sheetStyle(storySprites, 4, 2, sprite), animation: "nda-movie-foe-bob .62s ease-in-out infinite", filter: "drop-shadow(0 5px 5px rgba(0,0,0,0.55))" }} />
-      </span>
-    );
-    const kyleDot = (size: number, style: React.CSSProperties) => (
-      <span aria-hidden="true" className="pointer-events-none absolute block" style={{ width: size, height: size, zIndex: 8, ...style }}>
-        <span className="absolute inset-0 block" style={{ ...decorStyle("soldier", 1), filter: "drop-shadow(0 5px 5px rgba(0,0,0,0.55))" }} />
-        <span className="font-dot absolute left-1/2 top-full -translate-x-1/2 whitespace-nowrap text-[11px] font-black text-white" style={{ textShadow: "0 1px 0 #000,0 0 6px rgba(0,0,0,0.9)" }}>カイル</span>
-      </span>
-    );
-    const meriaDot = (style: React.CSSProperties) => (
-      <span aria-hidden="true" className="pointer-events-none absolute block" style={{ width: 34, height: 42, zIndex: 9, ...style }}>
-        <img src={MERIA_ART} alt="" draggable={false} className="h-full w-full object-contain"
-          style={{ imageRendering: "pixelated", filter: "drop-shadow(0 0 7px rgba(255,190,240,0.95))" }} />
-        <span className="absolute -left-1 top-1 block h-1.5 w-1.5 rounded-full bg-[#ffd9f4]" style={{ animation: "nda-sparkle .8s ease-in-out infinite" }} />
-        <span className="absolute -right-1 top-4 block h-1.5 w-1.5 rounded-full bg-[#fff3a8]" style={{ animation: "nda-sparkle .8s ease-in-out .35s infinite" }} />
-      </span>
-    );
-    const playerDot = (size: number, style: React.CSSProperties) => (
-      <span aria-hidden="true" className="pointer-events-none absolute block" style={{ width: size, height: size, zIndex: 7, ...style }}>
-        {playerAvatar
-          ? <img src={playerAvatar.src} alt="" draggable={false} className="h-full w-full object-contain" style={{ imageRendering: "pixelated", filter: "drop-shadow(0 5px 5px rgba(0,0,0,0.55))" }} />
-          : <span className="absolute inset-0 block" style={{ ...sheetStyle(storySprites, 4, 2, 0), filter: "drop-shadow(0 5px 5px rgba(0,0,0,0.55))" }} />}
-      </span>
-    );
-    const churiaDot = (size: number, style: React.CSSProperties) => (
-      <span aria-hidden="true" className="pointer-events-none absolute block" style={{ width: size, height: size, zIndex: 7, ...style }}>
-        <img src={churiaGuide} alt="" draggable={false} className="h-full w-full object-contain"
-          style={{ imageRendering: "pixelated", filter: "drop-shadow(0 4px 4px rgba(0,0,0,0.5))" }} />
-      </span>
-    );
+    // nda-movie-realmap-v1: 別画面の舞台は使わない。襲撃・救出・
+    // 案内は下の実マップ（謎の森）上でキャラが動く。ここは会話
+    // ウィンドウまでの透明な余白と、ピンチ時の赤い縁だけ。
     const movieStage = scene ? (
-      <div aria-hidden="true" className="relative min-h-0 w-full flex-1 overflow-hidden"
-        style={{
-          background: scene === "arrive" || scene === "escort4"
-            ? "linear-gradient(180deg,#8fd0f2 0%,#cdeec9 46%,#6fae52 47%,#4e7a3a 100%)"
-            : "linear-gradient(180deg,#274a63 0%,#3d6b4a 44%,#2e5426 45%,#1e3d1a 100%)",
-          animation: scene === "pinch" ? "nda-movie-pinch .5s linear infinite" : undefined,
-        }}>
-        {/* 木々（案内中は流れて歩いている感じを出す） */}
-        <div className="absolute inset-x-0 top-0 flex" style={{ width: "150%", animation: escort ? "nda-movie-trees 3.4s linear both" : undefined }}>
-          {(["firtree", "willow", "bamboo", "firtree", "cherryblossom", "willow", "firtree", "bamboo"] as const).map((t, i) => (
-            <span key={i} className="relative block shrink-0" style={{ width: "12.5%", height: 118, animation: scene === "rustle" && i % 2 === 0 ? "nda-movie-rustle .55s ease-in-out infinite" : undefined }}>
-              <span className="absolute inset-0 block" style={{ ...decorStyle(t, i + 2) }} />
-            </span>
-          ))}
-        </div>
-        {/* 道 */}
-        <div className="absolute inset-x-[-10%] bottom-[9%] h-[17%]" style={{ background: "linear-gradient(180deg,#e0c491,#c9a86a)", borderRadius: "50%", opacity: 0.92 }} />
-        {(scene === "escort4" || scene === "arrive") && (
-          <span className="absolute block" style={{ right: "4%", top: "9%", width: 150, height: 150, zIndex: 3, animation: "nda-movie-castle 1.6s ease-out both" }}>
-            <span className="absolute inset-0 block" style={{ ...decorStyle("castle", 4), filter: "drop-shadow(0 6px 8px rgba(0,0,0,0.4))" }} />
-            <span className="font-dot absolute left-1/2 top-full -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-0.5 text-[12px] font-black text-[#4a3200]" style={{ background: "linear-gradient(180deg,#ffe9a8,#e8b84a)", border: "2px solid #a87b14" }}>アリーナ王国</span>
-          </span>
-        )}
-        {scene === "rustle" && (
-          <>
-            <span className="absolute block h-2.5 w-2.5 rounded-full bg-[#ffdf5e]" style={{ left: "13%", bottom: "34%", boxShadow: "14px 0 0 #ffdf5e, 0 0 12px #ffdf5e", animation: "nda-sparkle .7s ease-in-out infinite", zIndex: 6 }} />
-            <span className="absolute block h-2.5 w-2.5 rounded-full bg-[#ff5e7a]" style={{ right: "16%", bottom: "38%", boxShadow: "14px 0 0 #ff5e7a, 0 0 12px #ff5e7a", animation: "nda-sparkle .7s ease-in-out .3s infinite", zIndex: 6 }} />
-          </>
-        )}
-        {(scene === "ambush" || scene === "pinch") && (
-          <>
-            {foe(4, { left: scene === "pinch" ? "7%" : "2%", bottom: "20%", animation: "nda-movie-creep-l 2.6s ease-out both" })}
-            {foe(5, { right: scene === "pinch" ? "7%" : "2%", bottom: "20%", animation: "nda-movie-creep-r 2.6s ease-out .25s both" })}
-            {foe(7, { left: "42%", top: scene === "pinch" ? "24%" : "17%", width: 66, height: 66, animation: "nda-movie-creep-t 2.4s ease-out .15s both" })}
-          </>
-        )}
-        {scene === "kyle-in" && (
-          <>
-            {foe(4, { left: "7%", bottom: "20%", animation: "nda-movie-recoil-l 1.5s ease-out .45s both" })}
-            {foe(5, { right: "7%", bottom: "20%", animation: "nda-movie-recoil-r 1.5s ease-out .45s both" })}
-            {foe(7, { left: "42%", top: "24%", width: 66, height: 66, animation: "nda-movie-recoil-r 1.5s ease-out .5s both" })}
-            <span className="absolute block" style={{ left: "34%", bottom: "38%", width: "34%", height: 7, zIndex: 10, borderRadius: 999, background: "linear-gradient(90deg,transparent,#fff 35%,#ffe95e 60%,transparent)", boxShadow: "0 0 18px rgba(255,233,94,0.95)", animation: "nda-movie-slash .8s ease-out .35s both" }} />
-          </>
-        )}
+      <div aria-hidden="true" className="pointer-events-none relative min-h-0 w-full flex-1 overflow-hidden"
+        style={{ animation: scene === "pinch" ? "nda-movie-pinch .5s linear infinite" : undefined }}>
         {scene === "pinch" && (
-          <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(ellipse at 50% 55%, transparent 42%, rgba(160,10,20,0.5) 100%)", zIndex: 5 }} />
-        )}
-        {!escort && (
-          <>
-            {playerDot(72, { left: "33%", bottom: "17%", animation: scene === "pinch" ? "nda-movie-pinch .45s linear infinite" : undefined })}
-            {churiaDot(46, { left: "47%", bottom: "25%", animation: "nda-bob 1.5s ease-in-out infinite" })}
-            {(scene === "kyle-in" || scene === "talk" || scene === "meria") &&
-              kyleDot(78, { right: "24%", bottom: "16%", animation: scene === "kyle-in" ? "nda-movie-kyle-in 1s cubic-bezier(.2,.9,.3,1) both" : undefined })}
-            {(scene === "meria" || scene === "talk") &&
-              meriaDot({ right: "19%", bottom: "42%", animation: "nda-movie-meria 2.6s ease-in-out infinite" })}
-          </>
-        )}
-        {escort && (
-          <div className="absolute bottom-[15%] left-[8%] flex items-end gap-1" style={{ zIndex: 8, animation: "nda-movie-party 3.4s ease-in-out both" }}>
-            <span className="relative block" style={{ width: 44, height: 62 }}>
-              {churiaDot(44, { left: 0, bottom: 12, animation: "nda-movie-walk .5s ease-in-out .12s infinite" })}
-            </span>
-            <span className="relative block" style={{ width: 68, height: 78 }}>
-              {playerDot(68, { left: 0, bottom: 4, animation: "nda-movie-walk .5s ease-in-out infinite" })}
-            </span>
-            <span className="relative block" style={{ width: 78, height: 92 }}>
-              {kyleDot(78, { left: 0, bottom: 8, animation: "nda-movie-walk .5s ease-in-out .06s infinite" })}
-              {meriaDot({
-                left: 52, bottom: 74,
-                animation: scene === "escort2" ? "nda-movie-meria-scout 3.2s ease-in-out both" : "nda-movie-meria 2.6s ease-in-out infinite",
-              })}
-            </span>
-          </div>
+          <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(ellipse at 50% 55%, transparent 42%, rgba(160,10,20,0.5) 100%)" }} />
         )}
       </div>
     ) : null;
     return (
       <div className="absolute inset-0 z-[70] flex flex-col items-center justify-end"
-        style={{ background: line.dark ? "#000" : scene ? "#1e3d1a" : "linear-gradient(180deg,rgba(10,20,40,0.25),rgba(10,20,40,0.55))" }}>
+        style={{ background: line.dark ? "#000" : scene ? "transparent" : "linear-gradient(180deg,rgba(10,20,40,0.25),rgba(10,20,40,0.55))", pointerEvents: scene ? "none" : undefined }}>
         {movieStage}
         {!line.dark && !scene && line.img && <img src={line.img} alt="" aria-hidden="true" draggable={false} className="pointer-events-none mb-[-6px] max-h-[46%] w-auto object-contain" style={{ filter: "drop-shadow(0 6px 12px rgba(0,0,0,0.5))" }} />}
         {!line.dark && !scene && !line.img && (line.speaker === "チュリア" || line.speaker === "???") && <img src={churiaGuide} alt="" aria-hidden="true" draggable={false} className="pointer-events-none mb-[-6px] w-[min(46vw,210px)]" style={{ filter: "drop-shadow(0 6px 12px rgba(0,0,0,0.5))" }} />}
-                <div className="relative w-full shrink-0 px-4 pb-4 pt-3" style={{ background: line.dark ? "#000" : "linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)", borderTop: line.dark ? "none" : "3px solid #a87b14" }}>
+                <div className="relative w-full shrink-0 px-4 pb-4 pt-3" style={{ background: line.dark ? "#000" : "linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)", borderTop: line.dark ? "none" : "3px solid #a87b14", pointerEvents: "auto" }}>
           {line.speaker && <span className="font-dot block text-[15px] font-black text-[#8a5a00]">{line.speaker}</span>}
           <span className="font-dot mt-1 block min-h-[3.2em] text-[17px] font-bold leading-relaxed" style={{ color: line.dark ? "#fff" : "#4a3200" }}>
             <TypeText key={`${opIdx}-${line.text}`} text={line.text} onDone={setLineDone} forceFull={forceFull} highlight={line.red} />
@@ -2135,6 +2088,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     ch === "H" || ch === "O" ? "#c98a4a" : ch === "P" ? "#b8a888" :
     ch === "D" ? "#c9a86a" : ch === "F" ? "#e88bb0" : "#7fb069";
 
+  const opScene = opLines ? (opLines[Math.min(opIdx, opLines.length - 1)]?.scene ?? "") : ""; // nda-movie-realmap-v1
   return shell(area.name, (
     <>
       <div className="relative min-h-0 flex-1 overflow-hidden bg-black"
@@ -2175,6 +2129,17 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               <img src={STATUE_ART} alt="" aria-hidden="true" draggable={false}
                 className="pointer-events-none absolute"
                 style={{ left: `${(5.5 / W) * 100}%`, top: `${(5 / H) * 100}%`, width: `${(1.7 / W) * 100}%`, height: `${(2.7 / H) * 100}%`, transform: "translate(-50%,-100%)", zIndex: 4, imageRendering: "pixelated", filter: "drop-shadow(0 4px 4px rgba(0,0,0,0.45))" }} />
+            )}
+            {/* nda-statue-examine-only-v1: 石像の誘導リング。隣に立つと
+                「調べる」ラベルだけ出し、反応は調べる操作で初めて起きる */}
+            {openingActive && save.opening === "plaza" && areaId === "plaza" && (
+              <span aria-hidden="true" className="pointer-events-none absolute" style={{ left: `${(5 / W) * 100}%`, top: `${(4 / H) * 100}%`, width: `${(1 / W) * 100}%`, height: `${(1 / H) * 100}%`, zIndex: 7 }}>
+                <span className="absolute left-1/2 top-1/2 block rounded-full" style={{ width: "170%", height: "170%", border: "3px solid rgba(255,217,77,0.9)", boxShadow: "0 0 16px rgba(255,217,77,0.8)", animation: "nda-exit-ring 1.4s ease-in-out infinite" }} />
+                {Math.abs(pos[0] - 5) + Math.abs(pos[1] - 4) <= 1 && (
+                  <span className="font-dot absolute left-1/2 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[12px] font-black text-[#4a3200]"
+                    style={{ top: "-150%", transform: "translateX(-50%)", background: "linear-gradient(180deg,#ffe9a8,#e8b84a)", border: "2px solid #a87b14", boxShadow: "0 3px 0 #8a6a24", animation: "nda-exit-guide 1s ease-in-out infinite" }}>調べる</span>
+                )}
+              </span>
             )}
             {enemiesHere.map((foe) => (
               <span key={foe.id} ref={(el) => { if (el) enemyElRefs.current.set(foe.id, el); else enemyElRefs.current.delete(foe.id); }} aria-hidden="true" className="pointer-events-none absolute"
@@ -2247,6 +2212,67 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                 : <span className="absolute inset-[6%]"
                     style={{ ...sheetStyle(storySprites, 4, 2, facingUp ? 1 : 0), filter: "drop-shadow(0 3px 3px rgba(0,0,0,0.45))" }} />}
             </span>
+            {/* nda-movie-realmap-v1: 襲撃・救出・案内の役者は実マップ座標に置く。
+                主人公・チュリアは通常表示のまま、カイルはドット絵で1マス強、
+                メリアはとても小さい（0.42マス）ままカイルのそばを飛ぶ */}
+            {opScene && areaId === "forest" && (() => {
+              const at = (tx: number, ty: number, tw: number, th: number): React.CSSProperties => ({
+                left: `${(tx / W) * 100}%`, top: `${(ty / H) * 100}%`,
+                width: `${(tw / W) * 100}%`, height: `${(th / H) * 100}%`,
+              });
+              const foeAt = (sprite: number, tx: number, ty: number, anim: string) => (
+                <span key={`mf${sprite}`} aria-hidden="true" className="pointer-events-none absolute" style={{ ...at(tx, ty, 1.15, 1.15), zIndex: 8 }}>
+                  <span className="absolute inset-0 block" style={{ ...sheetStyle(storySprites, 4, 2, sprite), animation: anim, filter: "drop-shadow(0 4px 4px rgba(40,0,60,0.6))" }} />
+                </span>
+              );
+              const escort = opScene.startsWith("escort") || opScene === "arrive";
+              const kylePos: [number, number] = escort && movieLead ? movieLead : [pos[0] + 1.6, pos[1]];
+              const showKyle = opScene === "kyle-in" || opScene === "talk" || opScene === "meria" || escort;
+              const showMeria = opScene === "meria" || opScene === "talk" || escort;
+              return (
+                <>
+                  {opScene === "rustle" && (
+                    <>
+                      <span aria-hidden="true" className="pointer-events-none absolute block rounded-full bg-[#ffdf5e]" style={{ ...at(pos[0] - 2.4, pos[1] - 1.6, 0.22, 0.22), zIndex: 8, boxShadow: "12px 0 0 #ffdf5e, 0 0 12px #ffdf5e", animation: "nda-sparkle .7s ease-in-out infinite" }} />
+                      <span aria-hidden="true" className="pointer-events-none absolute block rounded-full bg-[#ff5e7a]" style={{ ...at(pos[0] + 2.2, pos[1] - 2.1, 0.22, 0.22), zIndex: 8, boxShadow: "12px 0 0 #ff5e7a, 0 0 12px #ff5e7a", animation: "nda-sparkle .7s ease-in-out .3s infinite" }} />
+                    </>
+                  )}
+                  {(opScene === "ambush" || opScene === "pinch") && (
+                    <>
+                      {foeAt(4, pos[0] - (opScene === "pinch" ? 1.5 : 2.1), pos[1] + 0.2, `nda-movie-creep-l ${opScene === "pinch" ? "1.4s" : "2.6s"} ease-out both, nda-movie-foe-bob .62s ease-in-out infinite`)}
+                      {foeAt(5, pos[0] + (opScene === "pinch" ? 1.5 : 2.1), pos[1] + 0.2, `nda-movie-creep-r ${opScene === "pinch" ? "1.4s" : "2.6s"} ease-out .2s both, nda-movie-foe-bob .62s ease-in-out infinite`)}
+                      {foeAt(7, pos[0] - 0.55, pos[1] - (opScene === "pinch" ? 1.7 : 2.3), `nda-movie-creep-t ${opScene === "pinch" ? "1.3s" : "2.4s"} ease-out .12s both, nda-movie-foe-bob .62s ease-in-out infinite`)}
+                    </>
+                  )}
+                  {opScene === "kyle-in" && (
+                    <>
+                      {foeAt(4, pos[0] - 1.5, pos[1] + 0.2, "nda-movie-recoil-l 1.5s ease-out .45s both")}
+                      {foeAt(5, pos[0] + 1.5, pos[1] + 0.2, "nda-movie-recoil-r 1.5s ease-out .45s both")}
+                      {foeAt(7, pos[0] - 0.55, pos[1] - 1.7, "nda-movie-recoil-r 1.5s ease-out .5s both")}
+                      <span aria-hidden="true" className="pointer-events-none absolute block" style={{ ...at(pos[0] - 0.6, pos[1] - 0.7, 2.6, 0.16), zIndex: 10, borderRadius: 999, background: "linear-gradient(90deg,transparent,#fff 35%,#ffe95e 60%,transparent)", boxShadow: "0 0 18px rgba(255,233,94,0.95)", animation: "nda-movie-slash .8s ease-out .35s both" }} />
+                    </>
+                  )}
+                  {(opScene === "escort4" || opScene === "arrive") && (
+                    <span aria-hidden="true" className="pointer-events-none absolute block" style={{ ...at(16.4, 22.6, 3.2, 3.2), zIndex: 4, animation: "nda-movie-castle 1.6s ease-out both" }}>
+                      <span className="absolute inset-0 block" style={{ ...decorStyle("castle", 4), filter: "drop-shadow(0 5px 6px rgba(0,0,0,0.4))" }} />
+                      <span className="font-dot absolute left-1/2 top-full -translate-x-1/2 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-black text-[#4a3200]" style={{ background: "linear-gradient(180deg,#ffe9a8,#e8b84a)", border: "2px solid #a87b14" }}>アリーナ王国</span>
+                    </span>
+                  )}
+                  {showKyle && (
+                    <span aria-hidden="true" className="pointer-events-none absolute block" style={{ ...at(kylePos[0], kylePos[1] - 0.15, 1.15, 1.15), zIndex: 9 }}>
+                      <span className="absolute inset-0 block" style={{ ...decorStyle("soldier", 1), animation: opScene === "kyle-in" ? "nda-movie-kyle-in 1s cubic-bezier(.2,.9,.3,1) both" : escort ? "nda-movie-walk .5s ease-in-out infinite" : undefined, filter: "drop-shadow(0 4px 4px rgba(0,0,0,0.55))" }} />
+                      <span className="font-dot absolute left-1/2 top-full -translate-x-1/2 whitespace-nowrap text-[10px] font-black text-white" style={{ textShadow: "0 1px 0 #000,0 0 6px rgba(0,0,0,0.9)" }}>カイル</span>
+                    </span>
+                  )}
+                  {showMeria && (
+                    <span aria-hidden="true" className="pointer-events-none absolute block" style={{ ...at(kylePos[0] + 0.85, kylePos[1] - 0.95, 0.42, 0.52), zIndex: 10 }}>
+                      <img src={MERIA_ART} alt="" draggable={false} className="h-full w-full object-contain"
+                        style={{ imageRendering: "pixelated", filter: "drop-shadow(0 0 6px rgba(255,190,240,0.95))", animation: opScene === "escort2" ? "nda-movie-meria-scout 3.2s ease-in-out both" : "nda-movie-meria 2.6s ease-in-out infinite" }} />
+                    </span>
+                  )}
+                </>
+              );
+            })()}
           </div>
           {/* タップ判定（連続カメラ座標から1マスを割り出す） */}
           <button type="button" aria-label="マップ" className="absolute inset-0 z-[8] h-full w-full"
@@ -2272,7 +2298,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                 animationDelay: `${(i % 8) * 0.9}s` }} />;
           })}
         </div>
-        {!encounter && !storyBattleEnemy && !darkNow && (
+        {!encounter && !storyBattleEnemy && !darkNow && !opLines && (
           <>
           <div aria-hidden="true" className="pointer-events-none absolute left-2 top-2 z-[11] rounded-md px-3 py-1"
             style={{ background: "linear-gradient(90deg, rgba(20,12,2,0.88), rgba(20,12,2,0.55) 82%, transparent)", borderBottom: "2px solid rgba(255,217,120,0.9)" }}>
@@ -2296,6 +2322,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
             const enabled = !!(npc || signAt || nearCrystal);
             interactRef.current = () => {
               if (openingActive && save.opening === "plaza" && signAt) { setMsg(null); startOp(statueLines(), "plaza-exit"); return; }
+              if (areaId === "plaza" && signAt && signAt[0] === 5 && signAt[1] === 4) { setMsg(area.signs["5,4"]); return; } // nda-statue-examine-only-v1
               if (nearCrystal) { openJewel(); return; }
               if (npc) { tapTile(npc.x, npc.y); return; }
               if (signAt) tapTile(signAt[0], signAt[1]);
@@ -2304,6 +2331,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               <button type="button" disabled={!enabled} aria-label={enabled ? `${label}（近くに反応できるものがある）` : "調べる（近くに何もない）"}
                 onClick={() => {
                   if (openingActive && save.opening === "plaza" && signAt) { setMsg(null); startOp(statueLines(), "plaza-exit"); return; }
+                  if (areaId === "plaza" && signAt && signAt[0] === 5 && signAt[1] === 4) { setMsg(area.signs["5,4"]); return; } // nda-statue-examine-only-v1
                   if (nearCrystal) { openJewel(); return; }
                   if (npc) { tapTile(npc.x, npc.y); return; }
                   if (signAt) tapTile(signAt[0], signAt[1]);
@@ -2376,7 +2404,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
             className="font-dot absolute bottom-3 right-3 z-[11] min-h-[40px] rounded-full border-2 border-[#ffe9a8] px-4 text-[13px] font-black text-[#4a3200]"
             style={{ background: "linear-gradient(180deg,#ffe9a8,#e8b84a)", boxShadow: "0 3px 0 #8a6a24" }}>アリーナ王国へ</button>
         )}
-        {!encounter && !storyBattleEnemy && phase === "map" && !darkNow && (
+        {!encounter && !storyBattleEnemy && phase === "map" && !darkNow && !opLines && (
           <div aria-label="十字スライドパッド" role="application"
             className="absolute bottom-16 right-3 z-[11] touch-none select-none"
             style={{ width: 152, height: 152, WebkitUserSelect: "none" }}
