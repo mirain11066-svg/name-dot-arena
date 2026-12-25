@@ -711,18 +711,51 @@ function expandArea(a: AreaDef): AreaDef {
       });
     return { ...a, decor };
   }
-  const rows: string[] = [];
+  const grid: string[][] = [];
   for (const row of a.rows) {
-    const wide = [...row].map((ch) => ch + ch).join("");
-    rows.push(wide, wide);
+    const wide = [...row].flatMap((ch) => [ch, ch]);
+    grid.push([...wide], [...wide]);
   }
+  // nda-sign-chest-one-tile-v1: 看板(N)・宝箱(C)は見た目も判定も
+  // 1マス分だけにする。2倍化した2x2のうち左上1マスだけを残し、
+  // 残り3マスは周りの地面に戻して歩けるようにする。
+  for (let y = 0; y < a.rows.length; y++) for (let x = 0; x < a.rows[y].length; x++) {
+    const ch = a.rows[y][x];
+    if (ch !== "N" && ch !== "C") continue;
+    const ground = [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]
+      .map(([nx, ny]) => a.rows[ny]?.[nx])
+      .find((c) => c && !BLOCKED.has(c)) ?? ".";
+    grid[y * 2][x * 2 + 1] = ground;
+    grid[y * 2 + 1][x * 2] = ground;
+    grid[y * 2 + 1][x * 2 + 1] = ground;
+  }
+  const rows = grid.map((r) => r.join(""));
   const sc = ([x, y]: [number, number]): [number, number] => [x * 2, y * 2];
   const signs: Record<string, string> = {};
-  for (const [k, v] of Object.entries(a.signs)) {
-    const [x, y] = k.split(",").map(Number);
-    // nda-opening3-v1: 判定は2x2なので調べものも4マス全部に登録し、
-    // どの側から隣に立っても反応する（表示と判定の一致）。
-    for (const [ox, oy] of [[0,0],[1,0],[0,1],[1,1]] as const) signs[`${x * 2 + ox},${y * 2 + oy}`] = v;
+  {
+    // nda-sign-chest-one-tile-v1: 調べもの登録も1マスだけ。登録座標が
+    // 実際の看板・宝箱マスからずれていた分は、近くの未使用の
+    // 看板・宝箱マスへ寄せて、見た目・判定・調べるを一致させる。
+    const objects: [number, number][] = [];
+    for (let y = 0; y < a.rows.length; y++) for (let x = 0; x < a.rows[y].length; x++) {
+      if (a.rows[y][x] === "N" || a.rows[y][x] === "C") objects.push([x, y]);
+    }
+    const claimed = new Set<string>();
+    const entries = Object.entries(a.signs).map(([k, v]) => {
+      const [x, y] = k.split(",").map(Number);
+      return { x, y, v, exact: a.rows[y]?.[x] === "N" || a.rows[y]?.[x] === "C" };
+    });
+    for (const e of [...entries.filter((e) => e.exact), ...entries.filter((e) => !e.exact)]) {
+      let tx = e.x, ty = e.y;
+      if (!e.exact) {
+        const near = objects
+          .filter(([ox, oy]) => !claimed.has(`${ox},${oy}`))
+          .sort((p, q) => Math.abs(p[0] - e.x) + Math.abs(p[1] - e.y) - (Math.abs(q[0] - e.x) + Math.abs(q[1] - e.y)))[0];
+        if (near && Math.abs(near[0] - e.x) + Math.abs(near[1] - e.y) <= 3) { tx = near[0]; ty = near[1]; }
+      }
+      claimed.add(`${tx},${ty}`);
+      signs[`${tx * 2},${ty * 2}`] = e.v;
+    }
   }
   const entry = sc(a.entry), exitTile = sc(a.exitTile);
   const backTile = a.backTile ? sc(a.backTile) : undefined;
@@ -1036,10 +1069,10 @@ async function paintAreaMap(area: AreaDef): Promise<string> {
       else if (ch === "Y") drawObj(1, x, y, 1.08);
       else if (ch === "R") drawObj(2, x, y, 0.95);
       else if (ch === "M") drawObj(6, x, y, 1.1);
-      // nda-sign-chest-single-v1: 2倍化で看板(N)・宝箱(C)が2x2=4つ描かれていた。
-      // 左上マスでだけ、2x2の中央に1つ大きく描く（判定は4マス全部のまま）。
-      else if (ch === "N") { if (area.id !== "plaza" && x % 2 === 0 && y % 2 === 0) drawObj(3, x + 0.5, y + 0.5, 1.55); }
-      else if (ch === "C") { if (x % 2 === 0 && y % 2 === 0) drawObj(4, x + 0.5, y + 0.5, 1.55); }
+      // nda-sign-chest-one-tile-v1: 看板(N)・宝箱(C)は1マスに
+      // 収まる大きさで、そのマスに1つだけ描く（判定もその1マス）。
+      else if (ch === "N") { if (area.id !== "plaza") drawObj(3, x, y, 0.98); }
+      else if (ch === "C") drawObj(4, x, y, 0.98);
       else if (ch === "H" || ch === "O") {
         // 家・城壁：壁と屋根を1枚絵として描く
         ctx.fillStyle = ch === "O" ? "#8a4a3a" : "#e8dcc4";

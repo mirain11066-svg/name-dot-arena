@@ -6895,8 +6895,8 @@ function TitleScreen({ leaving, onStart, heroCards }: { leaving: boolean; onStar
       role="button"
       tabIndex={0}
       aria-label="タップしてゲームをはじめる"
-      className={leaving ? "title-screen title-screen--leaving" : "title-screen"}
-      style={{ backgroundImage: `url(${isPhoneTitle ? titleSmartphoneV4 : titleKeyvisual})` }} // nda-title-smartphone-v4
+      className={`${leaving ? "title-screen title-screen--leaving" : "title-screen"}${isPhoneTitle ? " title-screen--phone" : ""}`} // nda-title-smartphone-v5
+      style={{ backgroundImage: `url(${isPhoneTitle ? `${titleSmartphoneV4}?v=nda-title-v5` : titleKeyvisual})` }} // nda-title-smartphone-v5 キャッシュ回避つき
       onClick={onStart}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {

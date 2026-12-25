@@ -15516,3 +15516,16 @@ body[data-nda-tut-step="battle-fight"] .nda-conv-window--wait{width:min(560px,ca
 .nda-chest-card-reveal::before,.nda-chest-card-reveal::after,
 .nda-chest-reward-reveal::before,.nda-chest-reward-reveal::after{animation-iteration-count:2 !important}
 .nda-chest-reward-head,.nda-chest-card-reveal-text{animation-iteration-count:4 !important}
+
+/* nda-title-smartphone-v5: スマホ用縦背景を実際に表示する。
+   旧 .title-screen の background-image !important（title-screen-bg）が
+   App.tsx のインライン指定（title-smartphone-v4）を上書きして
+   前の背景のままになっていた。スマホ時だけ付け替えるクラスで
+   詳細度を上げて上書きし、URLに版数を付けて旧キャッシュも避ける。
+   PCは従来の背景のまま変えない。 */
+.title-screen.title-screen--phone {
+  background-image: url(./embedded-art/title-smartphone-v4.webp?v=nda-title-v5) !important;
+  background-size: cover !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+}
