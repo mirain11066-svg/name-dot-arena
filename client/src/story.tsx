@@ -1108,7 +1108,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
   }, []);
   const openingActive = !!openingEligible && !save.openingDone && !save.introDone;
   const [phase, setPhase] = useState<"intro" | "map" | "world" | "opening">(
-    openingActive ? (save.opening === "plaza" || save.opening === "forest" ? "map" : "opening")
+    openingActive ? (save.opening === "plaza" || save.opening === "plaza-exit" || save.opening === "forest" || save.opening === "movie" ? "map" : "opening")
     : save.introDone ? "map" : "intro");
   const [introIdx, setIntroIdx] = useState(0);
   const [noCount, setNoCount] = useState(0);
@@ -1120,7 +1120,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
   // nda-story-resume-v1: 森の入口でなく前回の続きの場所から再開
   // nda-opening3-v1: 王国到着後(openingDone/introDone)は広場へ戻らない。
   // 旧セーブでareaIdがplazaでも森の続きから。再入場は保存位置のまま。
-  const resumeArea = openingActive && save.opening === "plaza" ? "plaza" : openingActive && save.opening === "forest" ? "forest" : save.introDone && save.areaId && save.areaId !== "plaza" && AREA_BY_ID.has(save.areaId) ? save.areaId : openingActive ? "plaza" : "forest";
+  const resumeArea = openingActive && (save.opening === "plaza" || save.opening === "plaza-exit") ? "plaza" : openingActive && (save.opening === "forest" || save.opening === "movie") ? "forest" : save.introDone && save.areaId && save.areaId !== "plaza" && AREA_BY_ID.has(save.areaId) ? save.areaId : openingActive ? "plaza" : "forest";
   const resumePos = ((): [number, number] => {
     const a = AREA_BY_ID.get(resumeArea)!;
     const p = save.pos;
@@ -1136,7 +1136,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
   const [facingUp, setFacingUp] = useState(true);
   const [msg, setMsg] = useState<string | null>(null);
   // nda-opening-v1: 初回オープニング進行
-  type OpLine = { speaker: string; text: string; img?: string; dark?: boolean; blue?: boolean; red?: string };
+  type OpLine = { speaker: string; text: string; img?: string; dark?: boolean; blue?: boolean; red?: string; scene?: string };
   const [opLines, setOpLines] = useState<OpLine[] | null>(null);
   const [opIdx, setOpIdx] = useState(0);
   const opAfterRef = useRef<string>("");
@@ -1252,7 +1252,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
   }, []);
   // nda-story-respawn-v1: 同じマップ滞在中だけ消え、遷移して戻ると復活
   const enemiesHere = useMemo(
-    () => (openingActive && (save.opening === "plaza" || save.opening === "forest") ? [] : area.enemies).filter((e) => !(save.visitArea === areaId && (save.visitDefeated ?? []).includes(e.id)))
+    () => (openingActive && (save.opening === "plaza" || save.opening === "plaza-exit" || save.opening === "forest" || save.opening === "movie") ? [] : area.enemies).filter((e) => !(save.visitArea === areaId && (save.visitDefeated ?? []).includes(e.id)))
       .map((e, i) => {
         const kind = pickStoryEnemyKind(areaId, visitSeed + i * 131 + areaId.length * 17);
         const base = enemyPos[e.id] ? { ...e, x: enemyPos[e.id][0], y: enemyPos[e.id][1] } : e;
@@ -1419,15 +1419,24 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
         return;
       }
       if (next[0] === area.exitTile[0] && next[1] === area.exitTile[1]) {
-        // nda-opening3-v1: オープニング中は石像／ムービーを飛ばして出られない
-        if (openingActive) { stopWalk(); setMsg(areaId === "plaza" ? "十字パッドで移動して、広場の真ん中にある石像を調べてみよう" : "謎の森を少し進んでみよう"); return; }
+        // nda-opening-exit-v1: 石像の後は自動遷移せず、自分の操作で
+        // 北の出口まで歩いて謎の森へ出る。石像前／森では出られない。
+        if (openingActive) {
+          stopWalk();
+          if (areaId === "plaza" && saveRef.current.opening === "plaza-exit") {
+            persist({ ...saveRef.current, opening: "forest", areaId: "forest" });
+            enterArea("forest");
+            setMsg("謎の森を少し進んでみよう");
+          } else setMsg(areaId === "plaza" ? "十字パッドで移動して、広場の真ん中にある石像を調べてみよう" : "謎の森を少し進んでみよう");
+          return;
+        }
         // nda-story-v5: 出口はワールドマップ選択へ（次エリア解放）
         if (nextAreaId) { unlockArea(nextAreaId); enterArea(nextAreaId); return; }
         setMsg("封印は固く閉ざされている。対決は次の冒険で。");
         return;
       }
       if (area.backTile && next[0] === area.backTile[0] && next[1] === area.backTile[1]) {
-        if (openingActive) { stopWalk(); setMsg(areaId === "plaza" ? "十字パッドで移動して、広場の真ん中にある石像を調べてみよう" : "謎の森を少し進んでみよう"); return; }
+        if (openingActive) { stopWalk(); setMsg(saveRef.current.opening === "plaza-exit" ? "出口は北だよ。光る矢印の方へ行ってみよう" : areaId === "plaza" ? "十字パッドで移動して、広場の真ん中にある石像を調べてみよう" : "謎の森を少し進んでみよう"); return; }
         if (areaId === "forest") { stopWalk(); fadeTo(onClose); return; }
         if (prevAreaId) { enterArea(prevAreaId); return; }
       }
@@ -1489,7 +1498,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
   // nda-story-v6: 1マス移動（十字キー・画面十字キー共通）。
   // 壁・装飾・敵・出口・戻りの判定はタップ移動と同じ。
   const stepOnce = useCallback((dx: number, dy: number) => {
-    if (encounter || storyBattleEnemy || msg || jewel || phase !== "map") return;
+    if (encounter || storyBattleEnemy || msg || jewel || phase !== "map" || opLines) return; // nda-opening-movie-v1 会話／ムービー中は歩けない
     stopWalk();
     const nx = pos[0] + dx, ny = pos[1] + dy;
     const W2 = area.rows[0].length, H2 = area.rows.length;
@@ -1520,17 +1529,25 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
       return;
     }
     if (nx === area.exitTile[0] && ny === area.exitTile[1]) {
-      if (openingActive) { setMsg(areaId === "plaza" ? "十字パッドで移動して、広場の真ん中にある石像を調べてみよう" : "謎の森を少し進んでみよう"); return; }
+      if (openingActive) {
+        // nda-opening-exit-v1: 自分の足で北の出口を踏んだ時だけ森へ
+        if (areaId === "plaza" && saveRef.current.opening === "plaza-exit") {
+          persist({ ...saveRef.current, opening: "forest", areaId: "forest" });
+          enterArea("forest");
+          setMsg("謎の森を少し進んでみよう");
+        } else setMsg(areaId === "plaza" ? "十字パッドで移動して、広場の真ん中にある石像を調べてみよう" : "謎の森を少し進んでみよう");
+        return;
+      }
       if (nextAreaId) { unlockArea(nextAreaId); enterArea(nextAreaId); return; }
       setMsg("封印は固く閉ざされている。対決は次の冒険で。");
       return;
     }
     if (area.backTile && nx === area.backTile[0] && ny === area.backTile[1]) {
-      if (openingActive) { setMsg(areaId === "plaza" ? "十字パッドで移動して、広場の真ん中にある石像を調べてみよう" : "謎の森を少し進んでみよう"); return; }
+      if (openingActive) { setMsg(saveRef.current.opening === "plaza-exit" ? "出口は北だよ。光る矢印の方へ行ってみよう" : areaId === "plaza" ? "十字パッドで移動して、広場の真ん中にある石像を調べてみよう" : "謎の森を少し進んでみよう"); return; }
       if (areaId === "forest") { stopWalk(); fadeTo(onClose); return; }
       if (prevAreaId) { enterArea(prevAreaId); return; }
     }
-  }, [encounter, storyBattleEnemy, msg, jewel, phase, pos, area, enemiesHere, deck.cards.length, facingUp, areaId, nextAreaId, prevAreaId, openWorld, enterArea, onClose, stopWalk, crystalPos, openJewel]);
+  }, [encounter, storyBattleEnemy, msg, jewel, phase, pos, area, enemiesHere, deck.cards.length, facingUp, areaId, nextAreaId, prevAreaId, openWorld, enterArea, onClose, stopWalk, crystalPos, openJewel, opLines, openingActive, persist]);
   const tapTileRef = useRef<((x: number, y: number) => void) | null>(null);
   const interactRef = useRef<(() => void) | null>(null); // nda-story-jewel-examine-v1 PCはEnter/Zでも調べる
   const stepRef = useRef(stepOnce);
@@ -1585,7 +1602,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
   useEffect(() => () => padStop(), [padStop]);
 
   function tapTile(x: number, y: number) {
-    if (encounter || storyBattleEnemy) return;
+    if (encounter || storyBattleEnemy || opLines) return;
     if (!openingActive && x === crystalPos[0] && y === crystalPos[1]) {
       // nda-story-jewel-hitbox-v1: 遠くからタップしたら歩いて行く（瞬間反応なし）
       if (Math.abs(pos[0]-x) + Math.abs(pos[1]-y) <= 1) { return; } // 調べる必須
@@ -1668,6 +1685,25 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
         @keyframes nda-tapmark { 0%,100% {opacity:.45; transform:scale(.86)} 50% {opacity:1; transform:scale(1.04)} }
         @keyframes nda-area-letter { 0% {opacity:0; transform:translateY(16px)} 22% {opacity:1; transform:translateY(0)} 62% {opacity:1; transform:translateX(0) scale(1)} 86% {opacity:.9; transform:translateX(var(--dx)) scale(.94)} 100% {opacity:0; transform:translateX(var(--dx)) scale(.86)} }
         @keyframes nda-area-line { 0% {opacity:0; transform:scaleX(0)} 28% {opacity:1; transform:scaleX(1)} 68% {opacity:1; transform:scaleX(1)} 100% {opacity:0; transform:scaleX(.12)} }
+        /* nda-opening-movie-v1 / nda-kyle-escort-v1 */
+        @keyframes nda-movie-rustle { 0%,100% {transform:rotate(0deg)} 20% {transform:rotate(-3deg) translateX(-2px)} 45% {transform:rotate(3deg) translateX(2px)} 70% {transform:rotate(-2deg)} }
+        @keyframes nda-movie-creep-l { from {transform:translateX(-46vw) scale(.82)} to {transform:translateX(0) scale(1)} }
+        @keyframes nda-movie-creep-r { from {transform:translateX(46vw) scale(.82)} to {transform:translateX(0) scale(1)} }
+        @keyframes nda-movie-creep-t { from {transform:translateY(-30vh) scale(.7)} to {transform:translateY(0) scale(1)} }
+        @keyframes nda-movie-pinch { 0%,100% {transform:translate(0,0)} 25% {transform:translate(-4px,2px)} 55% {transform:translate(4px,-2px)} 80% {transform:translate(-3px,-1px)} }
+        @keyframes nda-movie-foe-bob { 0%,100% {margin-bottom:0} 50% {margin-bottom:7px} }
+        @keyframes nda-movie-kyle-in { 0% {transform:translateX(58vw) translateY(-8px)} 62% {transform:translateX(-6px) translateY(0)} 78% {transform:translateX(4px)} 100% {transform:translateX(0)} }
+        @keyframes nda-movie-slash { 0% {opacity:0; transform:rotate(-38deg) scaleX(.2)} 35% {opacity:1} 100% {opacity:0; transform:rotate(-38deg) scaleX(1.25)} }
+        @keyframes nda-movie-recoil-l { from {transform:translateX(0) rotate(0deg); opacity:1} to {transform:translateX(-16vw) rotate(-14deg); opacity:.25} }
+        @keyframes nda-movie-recoil-r { from {transform:translateX(0) rotate(0deg); opacity:1} to {transform:translateX(16vw) rotate(14deg); opacity:.25} }
+        @keyframes nda-movie-meria { 0%,100% {transform:translate(0,0) rotate(-4deg)} 25% {transform:translate(14px,-16px) rotate(5deg)} 50% {transform:translate(28px,-4px) rotate(-3deg)} 75% {transform:translate(12px,8px) rotate(4deg)} }
+        @keyframes nda-movie-meria-scout { 0% {transform:translate(0,0)} 45% {transform:translate(34vw,-52px)} 70% {transform:translate(38vw,-38px)} 100% {transform:translate(6px,-10px)} }
+        @keyframes nda-movie-walk { 0%,100% {transform:translateY(0)} 50% {transform:translateY(-6px)} }
+        @keyframes nda-movie-party { from {transform:translateX(-14vw)} to {transform:translateX(16vw)} }
+        @keyframes nda-movie-trees { from {transform:translateX(0)} to {transform:translateX(-34%)} }
+        @keyframes nda-movie-castle { from {transform:translateY(26px) scale(.86); opacity:.35} to {transform:translateY(0) scale(1); opacity:1} }
+        @keyframes nda-exit-guide { 0%,100% {transform:translate(-50%,0)} 50% {transform:translate(-50%,-9px)} }
+        @keyframes nda-exit-ring { 0%,100% {opacity:.45; transform:translate(-50%,-50%) scale(.82)} 50% {opacity:1; transform:translate(-50%,-50%) scale(1.12)} }
       `}</style>
       <div className="mx-auto flex min-h-0 w-full max-w-[540px] flex-1 flex-col">
         <div className="flex shrink-0 items-center justify-between gap-2 px-3 py-2" aria-hidden={darkNow || undefined}
@@ -1703,14 +1739,24 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     { speaker: playerName ?? "あなた", text: `そうだ、自分は${playerName ?? ""}だ。けど、名前以外のことを何も思い出せない` },
     { speaker: playerName ?? "あなた", text: "とにかくこの辺りを探索してみよう" },
   ];
+  // nda-opening-movie-v1 / nda-kyle-escort-v1: 襲撃は敵がにじり寄る
+  // ピンチ演出、カイルはドット絵で駆け込み、メリアはとても小さく
+  // そばを飛ぶ。案内は一場面ずつ歩いて王国まで連れていく。
   const movieLines = (): OpLine[] => [
-    { speaker: "", text: "カードから飛び出したモンスターが、こちらへ襲いかかってきた！" },
-    { speaker: "???", text: "危ない、下がってろ！", img: KYLE_ART },
-    { speaker: "カイル", text: "ふう……間に合った。俺はカイル、ネームドソルジャーだ。とある理由でアリーナ王国を目指している。", img: KYLE_ART },
-    { speaker: "メリア", text: "あたしはメリア、カイルのカードの妖精だよ！", img: MERIA_ART },
-    { speaker: "チュリア", text: "あら、カイルにメリアじゃない。……久しぶりねぇ♡" },
-    { speaker: "カイル", text: "チュリア……？　お前、また何か企んで……いや、今はいい。王国まで案内する、ついて来い。", img: KYLE_ART },
-    { speaker: "", text: "カイルに案内され、アリーナ王国へたどり着いた。" },
+    { speaker: "", text: "……ガサッ。茂みが大きく揺れた。", scene: "rustle" },
+    { speaker: "チュリア", text: "マ、マスター……！　何か来る……！", scene: "rustle" },
+    { speaker: "", text: "カードから飛び出したモンスターが、こちらへ襲いかかってきた！", scene: "ambush" },
+    { speaker: playerName ?? "あなた", text: "くっ……！　囲まれた……！", scene: "pinch" },
+    { speaker: "???", text: "危ない、下がってろ！", scene: "kyle-in" },
+    { speaker: "カイル", text: "ふう……間に合った。俺はカイル、ネームドソルジャーだ。とある理由でアリーナ王国を目指している。", scene: "talk" },
+    { speaker: "メリア", text: "あたしはメリア、カイルのカードの妖精だよ！", scene: "meria" },
+    { speaker: "チュリア", text: "あら、カイルにメリアじゃない。……久しぶりねぇ♡", scene: "talk" },
+    { speaker: "カイル", text: "チュリア……？　お前、また何か企んで……いや、今はいい。王国まで案内する、ついて来い。", scene: "escort-start" },
+    { speaker: "カイル", text: "森の道はこっちだ。足元に気をつけろ。", scene: "escort1" },
+    { speaker: "メリア", text: "あたしが先を見てくるね！　こっち、こっち！", scene: "escort2" },
+    { speaker: "チュリア", text: "マスター、もう少しよ。ついていきましょ♡", scene: "escort3" },
+    { speaker: "カイル", text: "見えたぞ。あれがアリーナ王国だ。", scene: "escort4" },
+    { speaker: "", text: "カイルに案内され、アリーナ王国へたどり着いた。", scene: "arrive" },
     // nda-home-arrival-v1: 次の「ここがアリーナ王国よ」のセリフの
     // 時点でホーム画面へ移動し、そのセリフはホーム画面の
     // 会話チュートリアル先頭で出す（tutorial.tsx HOME_ARRIVAL_LINE）。
@@ -1725,8 +1771,10 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     { speaker: "チュリア", text: "で、その匂いに誘われてここまで来たらアナタがいたってワ・ケ♡" },
     { speaker: "チュリア", text: "……ふふ、アタシはずーっと前からアナタのことを知ってた気がするのよねぇ♡" },
     { speaker: "チュリア", text: "まあそういうワケでこれからよろしくねマスター♡" },
-    { speaker: "", text: "", dark: true },
+    // nda-opening-exit-v1: 「体も慣れてきたし」の前は暗転しない。
+    // 広場が見えたまま会話を終え、自分の操作で北の出口へ向かう。
     { speaker: playerName ?? "あなた", text: "体も慣れてきたし、外に出てみよう" },
+    { speaker: "チュリア", text: "いいわね、マスター♡　北の出口から外へ出てみましょ。アタシもついていくわ" },
   ];
   const advanceOp = () => {
     if (!opLines) return;
@@ -1741,9 +1789,11 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     } else if (after === "plaza") {
       opPersist("plaza", { areaId: "plaza" }); setPhase("map"); enterArea("plaza");
       setMsg("十字パッドで移動して、広場の真ん中にある石像を調べてみよう");
-    } else if (after === "forest") {
-      opPersist("forest", { areaId: "forest" }); setPhase("map"); enterArea("forest");
-      setMsg("謎の森を少し進んでみよう");
+    } else if (after === "plaza-exit") {
+      // nda-opening-exit-v1: 自動で森へ飛ばさない。広場の操作に戻し、
+      // 光る北の出口へ自分の足で行かせる（再読み込みでもここから）。
+      opPersist("plaza-exit", { areaId: "plaza", pos, churiaPos }); setPhase("map");
+      setMsg("北の出口から、自分の足で外へ出てみよう。光る矢印が目印だよ");
     } else if (after === "complete") {
       finishOpening();
     }
@@ -1770,17 +1820,155 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     const k = `${pos[0]},${pos[1]}`;
     if (lastPosRef.current && lastPosRef.current !== k) forestStepsRef.current += 1;
     lastPosRef.current = k;
-    if (forestStepsRef.current >= 6) { forestStepsRef.current = 0; startOp(movieLines(), "complete"); }
+    if (forestStepsRef.current >= 6) {
+      forestStepsRef.current = 0;
+      // nda-opening-movie-v1: ムービー中に再読み込みしても最初から再開
+      opPersist("movie", { areaId: "forest", pos, churiaPos });
+      startOp(movieLines(), "complete");
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pos, phase, opLines]);
+  // nda-opening-movie-v1: ムービー途中で再読み込みしたら再開する
+  const movieResumeRef = useRef(false);
+  useEffect(() => {
+    if (!openingActive || save.opening !== "movie" || phase !== "map" || opLines || movieResumeRef.current) return;
+    movieResumeRef.current = true;
+    startOp(movieLines(), "complete");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openingActive, save.opening, phase, opLines]);
+  // nda-opening-exit-v1: 出口マスの上で再読み込みしても詰まらない
+  useEffect(() => {
+    if (!openingActive || save.opening !== "plaza-exit" || areaId !== "plaza" || phase !== "map" || opLines || msg) return;
+    if (pos[0] === area.exitTile[0] && pos[1] === area.exitTile[1]) {
+      persist({ ...saveRef.current, opening: "forest", areaId: "forest" });
+      enterArea("forest");
+      setMsg("謎の森を少し進んでみよう");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openingActive, save.opening, areaId, phase, opLines, msg, pos]);
   const renderOp = () => {
     if (!opLines) return null;
     const line = opLines[Math.min(opIdx, opLines.length - 1)];
+    // nda-opening-movie-v1 / nda-kyle-escort-v1: ムービー舞台。
+    // 敵がにじり寄るピンチ→カイル（ドット絵）駆け込み→メリア
+    // （とても小さく飛ぶ）と一緒に一場面ずつ歩いて王国へ案内。
+    const scene = line.scene ?? "";
+    const escort = scene.startsWith("escort") || scene === "arrive";
+    const foe = (sprite: number, style: React.CSSProperties) => (
+      <span aria-hidden="true" className="pointer-events-none absolute block" style={{ width: 76, height: 76, zIndex: 6, ...style }}>
+        <span className="absolute inset-0 block" style={{ ...sheetStyle(storySprites, 4, 2, sprite), animation: "nda-movie-foe-bob .62s ease-in-out infinite", filter: "drop-shadow(0 5px 5px rgba(0,0,0,0.55))" }} />
+      </span>
+    );
+    const kyleDot = (size: number, style: React.CSSProperties) => (
+      <span aria-hidden="true" className="pointer-events-none absolute block" style={{ width: size, height: size, zIndex: 8, ...style }}>
+        <span className="absolute inset-0 block" style={{ ...decorStyle("soldier", 1), filter: "drop-shadow(0 5px 5px rgba(0,0,0,0.55))" }} />
+        <span className="font-dot absolute left-1/2 top-full -translate-x-1/2 whitespace-nowrap text-[11px] font-black text-white" style={{ textShadow: "0 1px 0 #000,0 0 6px rgba(0,0,0,0.9)" }}>カイル</span>
+      </span>
+    );
+    const meriaDot = (style: React.CSSProperties) => (
+      <span aria-hidden="true" className="pointer-events-none absolute block" style={{ width: 34, height: 42, zIndex: 9, ...style }}>
+        <img src={MERIA_ART} alt="" draggable={false} className="h-full w-full object-contain"
+          style={{ imageRendering: "pixelated", filter: "drop-shadow(0 0 7px rgba(255,190,240,0.95))" }} />
+        <span className="absolute -left-1 top-1 block h-1.5 w-1.5 rounded-full bg-[#ffd9f4]" style={{ animation: "nda-sparkle .8s ease-in-out infinite" }} />
+        <span className="absolute -right-1 top-4 block h-1.5 w-1.5 rounded-full bg-[#fff3a8]" style={{ animation: "nda-sparkle .8s ease-in-out .35s infinite" }} />
+      </span>
+    );
+    const playerDot = (size: number, style: React.CSSProperties) => (
+      <span aria-hidden="true" className="pointer-events-none absolute block" style={{ width: size, height: size, zIndex: 7, ...style }}>
+        {playerAvatar
+          ? <img src={playerAvatar.src} alt="" draggable={false} className="h-full w-full object-contain" style={{ imageRendering: "pixelated", filter: "drop-shadow(0 5px 5px rgba(0,0,0,0.55))" }} />
+          : <span className="absolute inset-0 block" style={{ ...sheetStyle(storySprites, 4, 2, 0), filter: "drop-shadow(0 5px 5px rgba(0,0,0,0.55))" }} />}
+      </span>
+    );
+    const churiaDot = (size: number, style: React.CSSProperties) => (
+      <span aria-hidden="true" className="pointer-events-none absolute block" style={{ width: size, height: size, zIndex: 7, ...style }}>
+        <img src={churiaGuide} alt="" draggable={false} className="h-full w-full object-contain"
+          style={{ imageRendering: "pixelated", filter: "drop-shadow(0 4px 4px rgba(0,0,0,0.5))" }} />
+      </span>
+    );
+    const movieStage = scene ? (
+      <div aria-hidden="true" className="relative min-h-0 w-full flex-1 overflow-hidden"
+        style={{
+          background: scene === "arrive" || scene === "escort4"
+            ? "linear-gradient(180deg,#8fd0f2 0%,#cdeec9 46%,#6fae52 47%,#4e7a3a 100%)"
+            : "linear-gradient(180deg,#274a63 0%,#3d6b4a 44%,#2e5426 45%,#1e3d1a 100%)",
+          animation: scene === "pinch" ? "nda-movie-pinch .5s linear infinite" : undefined,
+        }}>
+        {/* 木々（案内中は流れて歩いている感じを出す） */}
+        <div className="absolute inset-x-0 top-0 flex" style={{ width: "150%", animation: escort ? "nda-movie-trees 3.4s linear both" : undefined }}>
+          {(["firtree", "willow", "bamboo", "firtree", "cherryblossom", "willow", "firtree", "bamboo"] as const).map((t, i) => (
+            <span key={i} className="relative block shrink-0" style={{ width: "12.5%", height: 118, animation: scene === "rustle" && i % 2 === 0 ? "nda-movie-rustle .55s ease-in-out infinite" : undefined }}>
+              <span className="absolute inset-0 block" style={{ ...decorStyle(t, i + 2) }} />
+            </span>
+          ))}
+        </div>
+        {/* 道 */}
+        <div className="absolute inset-x-[-10%] bottom-[9%] h-[17%]" style={{ background: "linear-gradient(180deg,#e0c491,#c9a86a)", borderRadius: "50%", opacity: 0.92 }} />
+        {(scene === "escort4" || scene === "arrive") && (
+          <span className="absolute block" style={{ right: "4%", top: "9%", width: 150, height: 150, zIndex: 3, animation: "nda-movie-castle 1.6s ease-out both" }}>
+            <span className="absolute inset-0 block" style={{ ...decorStyle("castle", 4), filter: "drop-shadow(0 6px 8px rgba(0,0,0,0.4))" }} />
+            <span className="font-dot absolute left-1/2 top-full -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-0.5 text-[12px] font-black text-[#4a3200]" style={{ background: "linear-gradient(180deg,#ffe9a8,#e8b84a)", border: "2px solid #a87b14" }}>アリーナ王国</span>
+          </span>
+        )}
+        {scene === "rustle" && (
+          <>
+            <span className="absolute block h-2.5 w-2.5 rounded-full bg-[#ffdf5e]" style={{ left: "13%", bottom: "34%", boxShadow: "14px 0 0 #ffdf5e, 0 0 12px #ffdf5e", animation: "nda-sparkle .7s ease-in-out infinite", zIndex: 6 }} />
+            <span className="absolute block h-2.5 w-2.5 rounded-full bg-[#ff5e7a]" style={{ right: "16%", bottom: "38%", boxShadow: "14px 0 0 #ff5e7a, 0 0 12px #ff5e7a", animation: "nda-sparkle .7s ease-in-out .3s infinite", zIndex: 6 }} />
+          </>
+        )}
+        {(scene === "ambush" || scene === "pinch") && (
+          <>
+            {foe(4, { left: scene === "pinch" ? "7%" : "2%", bottom: "20%", animation: "nda-movie-creep-l 2.6s ease-out both" })}
+            {foe(5, { right: scene === "pinch" ? "7%" : "2%", bottom: "20%", animation: "nda-movie-creep-r 2.6s ease-out .25s both" })}
+            {foe(7, { left: "42%", top: scene === "pinch" ? "24%" : "17%", width: 66, height: 66, animation: "nda-movie-creep-t 2.4s ease-out .15s both" })}
+          </>
+        )}
+        {scene === "kyle-in" && (
+          <>
+            {foe(4, { left: "7%", bottom: "20%", animation: "nda-movie-recoil-l 1.5s ease-out .45s both" })}
+            {foe(5, { right: "7%", bottom: "20%", animation: "nda-movie-recoil-r 1.5s ease-out .45s both" })}
+            {foe(7, { left: "42%", top: "24%", width: 66, height: 66, animation: "nda-movie-recoil-r 1.5s ease-out .5s both" })}
+            <span className="absolute block" style={{ left: "34%", bottom: "38%", width: "34%", height: 7, zIndex: 10, borderRadius: 999, background: "linear-gradient(90deg,transparent,#fff 35%,#ffe95e 60%,transparent)", boxShadow: "0 0 18px rgba(255,233,94,0.95)", animation: "nda-movie-slash .8s ease-out .35s both" }} />
+          </>
+        )}
+        {scene === "pinch" && (
+          <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(ellipse at 50% 55%, transparent 42%, rgba(160,10,20,0.5) 100%)", zIndex: 5 }} />
+        )}
+        {!escort && (
+          <>
+            {playerDot(72, { left: "33%", bottom: "17%", animation: scene === "pinch" ? "nda-movie-pinch .45s linear infinite" : undefined })}
+            {churiaDot(46, { left: "47%", bottom: "25%", animation: "nda-bob 1.5s ease-in-out infinite" })}
+            {(scene === "kyle-in" || scene === "talk" || scene === "meria") &&
+              kyleDot(78, { right: "24%", bottom: "16%", animation: scene === "kyle-in" ? "nda-movie-kyle-in 1s cubic-bezier(.2,.9,.3,1) both" : undefined })}
+            {(scene === "meria" || scene === "talk") &&
+              meriaDot({ right: "19%", bottom: "42%", animation: "nda-movie-meria 2.6s ease-in-out infinite" })}
+          </>
+        )}
+        {escort && (
+          <div className="absolute bottom-[15%] left-[8%] flex items-end gap-1" style={{ zIndex: 8, animation: "nda-movie-party 3.4s ease-in-out both" }}>
+            <span className="relative block" style={{ width: 44, height: 62 }}>
+              {churiaDot(44, { left: 0, bottom: 12, animation: "nda-movie-walk .5s ease-in-out .12s infinite" })}
+            </span>
+            <span className="relative block" style={{ width: 68, height: 78 }}>
+              {playerDot(68, { left: 0, bottom: 4, animation: "nda-movie-walk .5s ease-in-out infinite" })}
+            </span>
+            <span className="relative block" style={{ width: 78, height: 92 }}>
+              {kyleDot(78, { left: 0, bottom: 8, animation: "nda-movie-walk .5s ease-in-out .06s infinite" })}
+              {meriaDot({
+                left: 52, bottom: 74,
+                animation: scene === "escort2" ? "nda-movie-meria-scout 3.2s ease-in-out both" : "nda-movie-meria 2.6s ease-in-out infinite",
+              })}
+            </span>
+          </div>
+        )}
+      </div>
+    ) : null;
     return (
       <div className="absolute inset-0 z-[70] flex flex-col items-center justify-end"
-        style={{ background: line.dark ? "#000" : "linear-gradient(180deg,rgba(10,20,40,0.25),rgba(10,20,40,0.55))" }}>
-        {!line.dark && line.img && <img src={line.img} alt="" aria-hidden="true" draggable={false} className="pointer-events-none mb-[-6px] max-h-[46%] w-auto object-contain" style={{ filter: "drop-shadow(0 6px 12px rgba(0,0,0,0.5))" }} />}
-        {!line.dark && !line.img && (line.speaker === "チュリア" || line.speaker === "???") && <img src={churiaGuide} alt="" aria-hidden="true" draggable={false} className="pointer-events-none mb-[-6px] w-[min(46vw,210px)]" style={{ filter: "drop-shadow(0 6px 12px rgba(0,0,0,0.5))" }} />}
+        style={{ background: line.dark ? "#000" : scene ? "#1e3d1a" : "linear-gradient(180deg,rgba(10,20,40,0.25),rgba(10,20,40,0.55))" }}>
+        {movieStage}
+        {!line.dark && !scene && line.img && <img src={line.img} alt="" aria-hidden="true" draggable={false} className="pointer-events-none mb-[-6px] max-h-[46%] w-auto object-contain" style={{ filter: "drop-shadow(0 6px 12px rgba(0,0,0,0.5))" }} />}
+        {!line.dark && !scene && !line.img && (line.speaker === "チュリア" || line.speaker === "???") && <img src={churiaGuide} alt="" aria-hidden="true" draggable={false} className="pointer-events-none mb-[-6px] w-[min(46vw,210px)]" style={{ filter: "drop-shadow(0 6px 12px rgba(0,0,0,0.5))" }} />}
                 <div className="relative w-full shrink-0 px-4 pb-4 pt-3" style={{ background: line.dark ? "#000" : "linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)", borderTop: line.dark ? "none" : "3px solid #a87b14" }}>
           {line.speaker && <span className="font-dot block text-[15px] font-black text-[#8a5a00]">{line.speaker}</span>}
           <span className="font-dot mt-1 block min-h-[3.2em] text-[17px] font-bold leading-relaxed" style={{ color: line.dark ? "#fff" : "#4a3200" }}>
@@ -2008,6 +2196,14 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                     border: "2px solid rgba(255,220,0,0.85)", boxShadow: "0 0 10px rgba(255,220,0,0.55)", animation: "nda-tapmark 0.9s ease-in-out infinite" }} />
               </span>
             )}
+            {/* nda-opening-exit-v1: 北の出口を光る矢印で誘導 */}
+            {openingActive && save.opening === "plaza-exit" && areaId === "plaza" && (
+              <span aria-hidden="true" className="pointer-events-none absolute" style={{ left: `${(area.exitTile[0] / W) * 100}%`, top: `${(area.exitTile[1] / H) * 100}%`, width: `${(1 / W) * 100}%`, height: `${(1 / H) * 100}%`, zIndex: 7 }}>
+                <span className="absolute left-1/2 top-1/2 block rounded-full" style={{ width: "150%", height: "150%", border: "3px solid rgba(255,217,77,0.95)", boxShadow: "0 0 18px rgba(255,217,77,0.9)", animation: "nda-exit-ring 1.2s ease-in-out infinite" }} />
+                <span className="font-dot absolute left-1/2 block whitespace-nowrap text-[26px] font-black text-[#ffd94d]" style={{ top: "-72%", textShadow: "0 2px 0 #7a5200,0 0 12px rgba(255,217,77,0.95)", animation: "nda-exit-guide 1s ease-in-out infinite" }}>▲</span>
+                <span className="font-dot absolute left-1/2 top-full -translate-x-1/2 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-black text-[#4a3200]" style={{ background: "linear-gradient(180deg,#ffe9a8,#e8b84a)", border: "2px solid #a87b14" }}>謎の森へ</span>
+              </span>
+            )}
             {!openingActive && (<span aria-hidden="true" className="pointer-events-none absolute"
               style={{
                 left: `${(crystalPos[0] / W) * 100}%`, top: `${(crystalPos[1] / H) * 100}%`,
@@ -2020,7 +2216,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               style={{
                 left: `${(churiaPos[0] / W) * 100}%`, top: `${(churiaPos[1] / H) * 100}%`,
                 width: `${(1 / W) * 100}%`, height: `${(1 / H) * 100}%`, zIndex: 5,
-                willChange: "left, top", display: openingActive && save.opening !== "forest" ? "none" : undefined,
+                willChange: "left, top", display: openingActive && save.opening === "plaza" ? "none" : undefined, // nda-opening-exit-v1 石像の後は小さくついてくる
               }}>
               {/* nda-story-churia-small-v1: プレイヤーより小さい付き添いサイズ */}
               <img src={churiaGuide} alt="" aria-hidden="true" draggable={false}
@@ -2082,6 +2278,12 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
             style={{ background: "linear-gradient(90deg, rgba(20,12,2,0.88), rgba(20,12,2,0.55) 82%, transparent)", borderBottom: "2px solid rgba(255,217,120,0.9)" }}>
             <span className="font-dot text-[15px] font-black tracking-wide text-[#ffe9a8]" style={{ textShadow: "0 2px 0 rgba(0,0,0,0.65)" }}>{area.name}</span>
           </div>
+          {openingActive && save.opening === "plaza-exit" && areaId === "plaza" && !msg && !opLines && (
+            <div aria-hidden="true" className="font-dot pointer-events-none absolute left-1/2 top-12 z-[11] -translate-x-1/2 whitespace-nowrap rounded-full px-4 py-1.5 text-[13px] font-black text-[#4a3200]"
+              style={{ background: "linear-gradient(180deg,#ffe9a8,#e8b84a)", border: "2px solid #a87b14", boxShadow: "0 3px 0 #8a6a24,0 0 14px rgba(255,217,120,0.7)" }}>
+              ▲ 北の出口へ行こう
+            </div>
+          )}
           {(() => {
             // nda-story-interact-v1: 近くの物・NPC・クリスタルへ
             // ミニマップ上の「調べる／話す」ボタンで反応する
@@ -2093,7 +2295,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
             const label = npc ? "話す" : "調べる";
             const enabled = !!(npc || signAt || nearCrystal);
             interactRef.current = () => {
-              if (openingActive && save.opening === "plaza" && signAt) { setMsg(null); startOp(statueLines(), "forest"); return; }
+              if (openingActive && save.opening === "plaza" && signAt) { setMsg(null); startOp(statueLines(), "plaza-exit"); return; }
               if (nearCrystal) { openJewel(); return; }
               if (npc) { tapTile(npc.x, npc.y); return; }
               if (signAt) tapTile(signAt[0], signAt[1]);
@@ -2101,7 +2303,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
             return (
               <button type="button" disabled={!enabled} aria-label={enabled ? `${label}（近くに反応できるものがある）` : "調べる（近くに何もない）"}
                 onClick={() => {
-                  if (openingActive && save.opening === "plaza" && signAt) { setMsg(null); startOp(statueLines(), "forest"); return; }
+                  if (openingActive && save.opening === "plaza" && signAt) { setMsg(null); startOp(statueLines(), "plaza-exit"); return; }
                   if (nearCrystal) { openJewel(); return; }
                   if (npc) { tapTile(npc.x, npc.y); return; }
                   if (signAt) tapTile(signAt[0], signAt[1]);
