@@ -6,6 +6,11 @@
 // 操作待ちでは窓は上部の小さい帯（pointer-events:none）になり、
 // 操作すべき所だけ光って反応し、それ以外のUIは全面ロックする。
 // 進行はlocalStorageに保存し、再読み込みで続きから再開する。
+// nda-tutorial-battle-guide-v1 (2026-12-25): バトル中の案内は
+// わざ選択中だけ出し、全員分選び終わったら消す。2ターン目の
+// アイテム使用チャンスでは袋を光らせて使い方を案内する。案内帯は
+// カード・わざ・アイテムUIに被らない空き（主に敵と味方の間）へ
+// 動的に置き、タップは透過のまま。
 
 import { useEffect, useRef, useState } from "react";
 import guideSprite from "./assets/churia-guide-v3.webp"; // 案内役チュリア（カードの妖精）
@@ -213,10 +218,22 @@ function ConversationWindow({ lines, onFinish, finishLabel }: {
 }
 
 // 操作待ちの小さい帯: 上部に置き、タップは一切邪魔しない
-function WaitWindow({ text }: { text: string }) {
+// nda-tutorial-battle-guide-v1: バトル中は top を空き位置へ動かし、
+// 帯自体も小さくしてカード・操作対象に被らないようにする。
+function WaitWindow({ text, top, battle }: { text: string; top?: number; battle?: boolean }) {
   const { node } = useTypeText(text);
   return (
-    <div className="nda-conv-root nda-conv-root--wait" role="status" aria-label="チュリアの案内">
+    <div className="nda-conv-root nda-conv-root--wait" role="status" aria-label="チュリアの案内"
+      style={battle && top != null ? { top } : undefined}>
+      {battle && (
+        <style>{`
+          body[data-nda-tut-step="battle-fight"] .nda-conv-root--wait{transition:top .25s ease}
+          body[data-nda-tut-step="battle-fight"] .nda-conv-window--wait{width:min(540px,calc(100vw - 16px));padding:5px 10px 6px}
+          body[data-nda-tut-step="battle-fight"] .nda-conv-window--wait .nda-conv-char{width:40px;max-height:48px}
+          body[data-nda-tut-step="battle-fight"] .nda-conv-window--wait .nda-conv-speaker{font-size:11px}
+          body[data-nda-tut-step="battle-fight"] .nda-conv-window--wait .nda-conv-text{font-size:13.5px;line-height:1.35}
+        `}</style>
+      )}
       <div className="nda-conv-window nda-conv-window--wait">
         <img src={guideSprite} alt="" aria-hidden="true" draggable={false} className="nda-conv-char" />
         <span className="nda-conv-main">
@@ -357,7 +374,9 @@ const STEPS: Record<string, StepDef> = {
   "battle-fight": {
     wait: "わざを選んでちょうだい。全員分選ぶと自動で戦うわ。敵をタップで狙いも変えられるのよ♡",
     allow: ".command-deck, .foe-row, .ally-row, .nda-item-bag-wrap, .nda-item-tray-v1, .nda-item-preview-v1, .nda-victory-chest, button[aria-label^='リザルト'], button[aria-label='マップに戻る'], button[aria-label='閉じる'], [aria-label='技の詳細'], [aria-label$='の詳細']",
-    glow: ".battle-skill-btn",
+    // nda-tutorial-battle-guide-v1: アイテムチャンス中は袋と
+    // アイテム一覧も光らせ、どこを押すか分かるようにする。
+    glow: ".battle-skill-btn, .nda-item-bag--chance, .nda-item-tray-v1 button, .nda-item-preview-v1 button",
   },
   "battle-done-talk": { talk: [
     "やったわね、マスター♡　王国の敵を倒したわ",
@@ -441,6 +460,130 @@ export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon, onS
   useEffect(() => {
     document.body.dataset.ndaTutStep = step;
     return () => { delete document.body.dataset.ndaTutStep; };
+  }, [step]);
+  // nda-tutorial-battle-guide-v1: バトル中の案内帯の出し分け。
+  // 「わざを選んでちょうだい」は選択前・選択中だけ見せ、全員分
+  // 選び終わって戦闘が始まったら消す（以降のターンでは出さない）。
+  // アイテム使用チャンス（通常・チュートリアルとも2ターン目に
+  // プレイヤー側へ確定で来る）では、チャンスの間だけ使い方を案内し、
+  // 終わったら消す。帯の位置はカード・わざ・アイテムUI等の矩形を
+  // 避けた空き（主に敵カードと味方カードの間）へ毎回計算する。
+  const [battleGuide, setBattleGuide] = useState<{ mode: "skill" | "item"; text: string; top: number } | null>(null);
+  useEffect(() => {
+    if (step !== "battle-fight") { setBattleGuide(null); return; }
+    let skillDone = false;
+    let itemDone = false;
+    let wasSelecting = false;
+    let noSelectSince: number | null = null;
+    let itemSeen = false;
+    let itemGoneSince: number | null = null;
+    const visibleEl = (el: Element | null): el is HTMLElement => {
+      if (!(el instanceof HTMLElement)) return false;
+      const r = el.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) return false;
+      const cs = window.getComputedStyle(el);
+      return cs.display !== "none" && cs.visibility !== "hidden" && cs.opacity !== "0";
+    };
+    const anyVisible = (sel: string) =>
+      Array.from(document.querySelectorAll(sel)).some(visibleEl);
+    const guideTop = (): number => {
+      const vh = window.innerHeight;
+      const H = 78; // 小さくした案内帯のおおよその高さ
+      const obstacles: Array<[number, number]> = [];
+      const sels = [
+        ".foe-row", ".ally-row", ".command-deck",
+        ".nda-item-bag-wrap", ".nda-item-tray-v1", ".nda-item-preview-v1",
+        ".nda-item-chance-band", ".battle-turn-pill", ".battle-speed-btn",
+        ".surrender-btn", ".nda-victory-chest",
+      ];
+      for (const sel of sels) {
+        document.querySelectorAll(sel).forEach((el) => {
+          if (!visibleEl(el)) return;
+          const r = el.getBoundingClientRect();
+          obstacles.push([Math.max(0, r.top), Math.min(vh, r.bottom)]);
+        });
+      }
+      obstacles.sort((a, b) => a[0] - b[0]);
+      const gaps: Array<[number, number]> = [];
+      let cursor = 6;
+      for (const [top, bottom] of obstacles) {
+        if (top > cursor) gaps.push([cursor, top]);
+        cursor = Math.max(cursor, bottom);
+      }
+      if (cursor < vh - 6) gaps.push([cursor, vh - 6]);
+      const fitting = gaps.filter(([a, b]) => b - a >= H + 8);
+      const pool = fitting.length ? fitting : gaps;
+      if (!pool.length) return 6;
+      // 敵と味方の間（画面の少し上寄り）に近い空きを優先する
+      const target = vh * 0.42;
+      const best = pool.reduce((acc, g) =>
+        Math.abs((g[0] + g[1]) / 2 - target) < Math.abs((acc[0] + acc[1]) / 2 - target) ? g : acc,
+      );
+      const centered = (best[0] + best[1]) / 2 - H / 2;
+      return Math.round(Math.max(6, Math.min(vh - H - 6, centered)));
+    };
+    const tick = () => {
+      const now = Date.now();
+      const skillBtns = Array.from(
+        document.querySelectorAll(".command-deck .battle-skill-btn, .skill-grid .battle-skill-btn"),
+      ).filter((el) => visibleEl(el) && !(el as HTMLButtonElement).disabled);
+      const selecting = skillBtns.length > 0;
+      if (selecting) {
+        wasSelecting = true;
+        noSelectSince = null;
+      } else if (wasSelecting && !skillDone) {
+        // 回復先・狙い等の対象選択中はコマンド欄に押せるボタンが
+        // 残るので、まだ全員分選び終わったとはみなさない。
+        const cmdEnabled = Array.from(document.querySelectorAll(".command-deck button"))
+          .filter((el) => visibleEl(el) && !(el as HTMLButtonElement).disabled
+            && !el.closest(".nda-item-bag-wrap, .nda-item-tray-v1, .nda-item-preview-v1"));
+        if (cmdEnabled.length === 0) {
+          if (noSelectSince == null) noSelectSince = now;
+          else if (now - noSelectSince >= 700) skillDone = true;
+        } else {
+          noSelectSince = null;
+        }
+      }
+      const trayOpen = anyVisible(".nda-item-tray-v1, .nda-item-preview-v1");
+      const chanceNow = anyVisible(".nda-item-bag--chance")
+        || anyVisible(".nda-item-chance-band:not(.nda-item-chance-band--foe)");
+      // チャンス前に袋を覗いて一覧を開いただけでは説明を消費しない。
+      // 一覧はチャンスが来た後（itemSeen）だけ案内対象にする。
+      if (chanceNow) itemSeen = true;
+      const itemActive = chanceNow || (trayOpen && itemSeen);
+      if (itemActive) {
+        itemGoneSince = null;
+      } else if (itemSeen && !itemDone) {
+        // カットイン終了と袋の点滅開始の隙間で消えないよう少し待つ
+        if (itemGoneSince == null) itemGoneSince = now;
+        else if (now - itemGoneSince >= 900) itemDone = true;
+      }
+      let next: { mode: "skill" | "item"; text: string; top: number } | null = null;
+      if (itemActive && !itemDone) {
+        next = {
+          mode: "item",
+          text: trayOpen
+            ? "使いたいアイテムをタップしてちょうだい。使わなくても、そのまま戦えるわ♡"
+            : "アイテム使用チャンス！よ♡　光ってる袋をタップして、使いたいアイテムを選んでちょうだい",
+          top: guideTop(),
+        };
+      } else if (!skillDone) {
+        next = { mode: "skill", text: STEPS["battle-fight"].wait ?? "", top: guideTop() };
+      }
+      setBattleGuide((prev) => {
+        if (!prev && !next) return prev;
+        if (prev && next && prev.mode === next.mode && prev.text === next.text
+          && Math.abs(prev.top - next.top) <= 4) return prev;
+        return next;
+      });
+    };
+    tick();
+    const id = window.setInterval(tick, 180);
+    window.addEventListener("resize", tick);
+    return () => {
+      window.clearInterval(id);
+      window.removeEventListener("resize", tick);
+    };
   }, [step]);
   // 操作待ちの対象が画面外なら見える所まで寄せる（デッキ保存等）
   useEffect(() => {
@@ -734,6 +877,19 @@ export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon, onS
           </button>
         </div>
       </>
+    );
+  }
+  if (step === "battle-fight") {
+    // nda-tutorial-battle-guide-v1: 全員分選び終わった後と
+    // アイテムチャンス終了後は案内帯を出さない。
+    if (!battleGuide) return null;
+    return (
+      <WaitWindow
+        key={`${battleGuide.mode}:${battleGuide.text}`}
+        text={battleGuide.text}
+        top={battleGuide.top}
+        battle
+      />
     );
   }
   return <WaitWindow key={step} text={def?.wait ?? ""} />;
