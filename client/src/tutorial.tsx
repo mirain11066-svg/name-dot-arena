@@ -407,7 +407,10 @@ const STEPS: Record<string, StepDef> = {
   },
   "battle-fight": {
     wait: "わざを選んでちょうだい。全員分選ぶと自動で戦うわ。敵をタップで狙いも変えられるのよ♡",
-    allow: ".command-deck, .foe-row, .ally-row, .nda-item-bag-wrap, .nda-item-tray-v1, .nda-item-preview-v1, .nda-victory-chest, button[aria-label^='リザルト'], button[aria-label='マップに戻る'], button[aria-label='閉じる'], [aria-label='技の詳細'], [aria-label$='の詳細']",
+    // nda-pc-battle-command-tap-v1: 登場演出の全面スキップボタンも許可する。
+    // 許可外だとチュートリアルのロックがクリックを止め、演出中は画面の
+    // どこを押しても進まず「わざを選べない」ように見える。
+    allow: ".command-deck, .foe-row, .ally-row, .nda-item-bag-wrap, .nda-item-tray-v1, .nda-item-preview-v1, .nda-victory-chest, button[aria-label='登場演出をスキップ'], button[aria-label^='リザルト'], button[aria-label='マップに戻る'], button[aria-label='閉じる'], [aria-label='技の詳細'], [aria-label$='の詳細']",
     // nda-tutorial-battle-guide-v1: アイテムチャンス中は袋と
     // アイテム一覧も光らせ、どこを押すか分かるようにする。
     glow: ".battle-skill-btn, .nda-item-bag--chance, .nda-item-tray-v1 button, .nda-item-preview-v1 button",

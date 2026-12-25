@@ -15529,3 +15529,29 @@ body[data-nda-tut-step="battle-fight"] .nda-conv-window--wait{width:min(560px,ca
   background-position: center center !important;
   background-repeat: no-repeat !important;
 }
+
+/* nda-pc-battle-command-tap-v1 (2026-12-26): PCバトル（チュートリアル含む）で
+   わざが選べなかった修正。PCではコマンド欄が左下に絶対配置（z-index:30）で、
+   全幅の味方列（.ally-row、z-index:40）がその上に重なる。味方カードは中央寄せ
+   なので左側は透明な空きだが、列の箱自体がクリックを吸ってわざボタンに届か
+   なかった。コマンド欄を味方列・敵列より上へ上げ、味方列の空きはクリックを
+   透過させ、カード・袋・降参など押せる要素だけ反応させる。スマホはコマンド欄が
+   流れの中にあり重ならないので対象外（1024px以上だけ）。 */
+@media (min-width: 1024px) {
+  .battle-arena .command-deck {
+    z-index: 45 !important;
+    pointer-events: auto !important;
+  }
+  .battle-arena .ally-row {
+    pointer-events: none;
+  }
+  .battle-arena .ally-row button,
+  .battle-arena .ally-row .nda-item-bag-wrap {
+    pointer-events: auto;
+  }
+}
+/* 案内帯は子要素も含めて一切クリックを吸わない（保険） */
+body[data-nda-tut-step="battle-fight"] .nda-conv-root--wait,
+body[data-nda-tut-step="battle-fight"] .nda-conv-root--wait * {
+  pointer-events: none !important;
+}
