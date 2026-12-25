@@ -575,6 +575,26 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     s.coins -= 1500; s.powerFruits = (s.powerFruits ?? 0) + 1; save();
     return { ok: true as const, coins: s.coins, powerFruits: s.powerFruits };
   },
+  // nda-story-chest-once-v1: 宝箱は1回だけ（森はパワーベリー2つ）
+  async claimStoryChest(args) {
+    const s = db();
+    const key = `story-chest:${args.areaId}`;
+    if (s.claimedQuests.includes(key)) return { ok: true as const, already: true, label: "宝箱はもう開いている。中は空っぽだ。" };
+    s.claimedQuests.push(key);
+    const rewards: Record<string, { label: string; field: "powerFruits" | "defFruits" | "spdFruits" }> = {
+      forest: { label: "宝箱を開けた！ パワーベリーを2個手に入れた！", field: "powerFruits" },
+      nidia: { label: "宝箱を開けた！ スピードグレープを2個手に入れた！", field: "spdFruits" },
+      gloria: { label: "宝箱を開けた！ カチコチメロンを2個手に入れた！", field: "defFruits" },
+      gari: { label: "宝箱を開けた！ カチコチメロンを2個手に入れた！", field: "defFruits" },
+      "rugaria-mt": { label: "宝箱を開けた！ パワーベリーを2個手に入れた！", field: "powerFruits" },
+      "ice-cave": { label: "宝箱を開けた！ カチコチメロンを2個手に入れた！", field: "defFruits" },
+      volcano: { label: "宝箱を開けた！ パワーベリーを2個手に入れた！", field: "powerFruits" },
+    };
+    const reward = rewards[args.areaId] ?? rewards.forest;
+    s[reward.field] = (s[reward.field] ?? 0) + 2;
+    save();
+    return { ok: true as const, already: false, label: reward.label };
+  },
   async applyPowerFruit(args) {
     const s = db();
     if ((s.powerFruits ?? 0) < 1) throw new Error("パワーベリーを持っていないよ。ショップで買ってね");

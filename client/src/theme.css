@@ -15506,3 +15506,13 @@ body[data-nda-tut-step="battle-fight"] .nda-conv-window--wait{width:min(560px,ca
   body[data-nda-tut-step="battle-fight"] .nda-conv-root--wait{top:30dvh}
   body[data-nda-tut-step="battle-fight"] .nda-conv-window--wait .nda-conv-text{font-size:13.5px}
 }
+
+/* nda-chest-crash-v1: 宝箱まわりの無限アニメを有限回で止め、
+   開封後に描画負荷が残り続けないようにする（見せ場は残す） */
+.nda-chest-dopa-bg::before,.nda-chest-dopa-bg::after,
+.nda-victory-chest-wrap::before,.nda-victory-chest-wrap::after{animation-iteration-count:3 !important}
+.nda-victory-chest--kakuen{animation-iteration-count:6 !important}
+.nda-chest-label.nda-chest-akero{animation-iteration-count:8 !important}
+.nda-chest-card-reveal::before,.nda-chest-card-reveal::after,
+.nda-chest-reward-reveal::before,.nda-chest-reward-reveal::after{animation-iteration-count:2 !important}
+.nda-chest-reward-head,.nda-chest-card-reveal-text{animation-iteration-count:4 !important}

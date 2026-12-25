@@ -6272,6 +6272,36 @@ export const Actions = {
     },
   }),
 
+  // nda-story-chest-once-v1: ストーリーの宝箱は1回だけ入手。
+  // 森はパワーベリー2つ、他エリアは地形に合う果実2つ。
+  claimStoryChest: defineAction({
+    description: "Claims a story-map treasure chest once per save. Forest chest gives パワーベリー x2; other chests give two stat fruits matching the area.",
+    request: z.object({ areaId: z.enum(["forest", "nidia", "gloria", "gari", "rugaria-mt", "ice-cave", "volcano"]) }),
+    response: z.object({ ok: z.literal(true), already: z.boolean(), label: z.string() }),
+    async handler(ctx, args) {
+      const prof = await ensureProfile(ctx);
+      const db = ctx.db<typeof schema>();
+      const key = `story-chest:${args.areaId}`;
+      const existing = await db.select().from(schema.questClaims)
+        .where(eq(schema.questClaims.questKey, key)).limit(1);
+      if (existing[0]) return { ok: true as const, already: true, label: "宝箱はもう開いている。中は空っぽだ。" };
+      await db.insert(schema.questClaims).values({ questKey: key }).onConflictDoNothing();
+      const rewards = {
+        forest: { label: "宝箱を開けた！ パワーベリーを2個手に入れた！", set: { powerFruits: sql`${schema.profile.powerFruits} + 2` } },
+        nidia: { label: "宝箱を開けた！ スピードグレープを2個手に入れた！", set: { spdFruits: sql`${schema.profile.spdFruits} + 2` } },
+        gloria: { label: "宝箱を開けた！ カチコチメロンを2個手に入れた！", set: { defFruits: sql`${schema.profile.defFruits} + 2` } },
+        gari: { label: "宝箱を開けた！ カチコチメロンを2個手に入れた！", set: { defFruits: sql`${schema.profile.defFruits} + 2` } },
+        "rugaria-mt": { label: "宝箱を開けた！ パワーベリーを2個手に入れた！", set: { powerFruits: sql`${schema.profile.powerFruits} + 2` } },
+        "ice-cave": { label: "宝箱を開けた！ カチコチメロンを2個手に入れた！", set: { defFruits: sql`${schema.profile.defFruits} + 2` } },
+        volcano: { label: "宝箱を開けた！ パワーベリーを2個手に入れた！", set: { powerFruits: sql`${schema.profile.powerFruits} + 2` } },
+      } as const;
+      const reward = rewards[args.areaId];
+      await db.update(schema.profile).set(reward.set).where(eq(schema.profile.id, prof.id));
+      ctx.invalidateQueries();
+      return { ok: true as const, already: false, label: reward.label };
+    },
+  }),
+
   applyPowerFruit: defineAction({
     description: "Uses one パワーベリー on a card: こうげき+1 permanently. Stat boosts cap at +10 total across こうげき/ぼうぎょ/すばやさ.",
     request: z.object({ cardId: z.number().int().positive() }),

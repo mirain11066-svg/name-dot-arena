@@ -1036,8 +1036,10 @@ async function paintAreaMap(area: AreaDef): Promise<string> {
       else if (ch === "Y") drawObj(1, x, y, 1.08);
       else if (ch === "R") drawObj(2, x, y, 0.95);
       else if (ch === "M") drawObj(6, x, y, 1.1);
-      else if (ch === "N") { if (area.id !== "plaza") drawObj(3, x, y, 0.95); } // nda-opening3-v1 広場は石像アセットを重ねる
-      else if (ch === "C") drawObj(4, x, y, 0.95);
+      // nda-sign-chest-single-v1: 2倍化で看板(N)・宝箱(C)が2x2=4つ描かれていた。
+      // 左上マスでだけ、2x2の中央に1つ大きく描く（判定は4マス全部のまま）。
+      else if (ch === "N") { if (area.id !== "plaza" && x % 2 === 0 && y % 2 === 0) drawObj(3, x + 0.5, y + 0.5, 1.55); }
+      else if (ch === "C") { if (x % 2 === 0 && y % 2 === 0) drawObj(4, x + 0.5, y + 0.5, 1.55); }
       else if (ch === "H" || ch === "O") {
         // 家・城壁：壁と屋根を1枚絵として描く
         ctx.fillStyle = ch === "O" ? "#8a4a3a" : "#e8dcc4";
@@ -1220,6 +1222,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
   const [storyBattleEnemy, setStoryBattleEnemy] = useState<{ enemy: EnemyDef; nonce: number } | null>(null);
   const pathRef = useRef<[number, number][]>([]);
   const pendingMsgRef = useRef<string | null>(null);
+  const pendingChestRef = useRef<boolean>(false); // nda-story-chest-once-v1
   // nda-story-v5: 1枚絵マップ（判定グリッドから描画）
   const [mapImg, setMapImg] = useState<string | null>(null);
   useEffect(() => {
@@ -1444,7 +1447,9 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
       }
       if (!pathRef.current.length) setTapMark(null);
       if (!pathRef.current.length && pendingMsgRef.current) {
-        setMsg(pendingMsgRef.current);
+        const wasChest = pendingChestRef.current;
+        pendingChestRef.current = false;
+        if (wasChest) claimChest(); else setMsg(pendingMsgRef.current);
         pendingMsgRef.current = null;
       }
     }, 150);
@@ -1606,6 +1611,23 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
   }, [padStop, stopWalk]);
   useEffect(() => () => padStop(), [padStop]);
 
+  // nda-story-chest-once-v1: 宝箱は1回だけ入手（サーバー/ローカルで記録）。
+  // 森はパワーベリー2つ、他エリアも果実2つ。開封後の再取得は
+  // profileだけ遅延して限定し、全件再取得で固まらせない。
+  const chestClaimingRef = useRef(false);
+  function claimChest() {
+    if (chestClaimingRef.current) return;
+    chestClaimingRef.current = true;
+    void (async () => {
+      try {
+        const r = await api.claimStoryChest({ areaId: areaId as "forest" | "nidia" | "gloria" | "gari" | "rugaria-mt" | "ice-cave" | "volcano" });
+        setMsg(r.label);
+        window.setTimeout(() => { void queryClient.invalidateQueries({ queryKey: ["profile"] }); }, 900);
+      } catch {
+        setMsg("宝箱だ！　でも今は開けられなかった。もう一度調べてみて。");
+      } finally { chestClaimingRef.current = false; }
+    })();
+  }
   function tapTile(x: number, y: number) {
     if (encounter || storyBattleEnemy || opLines) return;
     // nda-statue-examine-only-v1: 石像タップでは反応しない。
@@ -1668,13 +1690,14 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
       // 看板・宝箱（signs登録分）だけ反応する。
       const text = area.signs[`${x},${y}`];
       if (!text) return;
+      const isChest = ch === "C"; // nda-story-chest-once-v1
       const adj: [number, number][] = [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]];
-      if (adj.some(([ax, ay]) => ax === pos[0] && ay === pos[1])) { setMsg(text); return; }
+      if (adj.some(([ax, ay]) => ax === pos[0] && ay === pos[1])) { if (isChest) claimChest(); else setMsg(text); return; }
       for (const a of adj) {
         const path = findPath(area, pos, a, enemyBlocked);
-        if (path) { pathRef.current = path; pendingMsgRef.current = text; setTapMark(a); return; }
+        if (path) { pathRef.current = path; pendingMsgRef.current = text; pendingChestRef.current = isChest; setTapMark(a); return; }
       }
-      setMsg(text);
+      if (isChest) claimChest(); else setMsg(text);
       return;
     }
     const path = findPath(area, pos, [x, y], enemyBlocked);
