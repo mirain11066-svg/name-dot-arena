@@ -159,7 +159,7 @@ type EnemyDef = { id: string; x: number; y: number; sprite: number; name: string
 type AreaDef = {
   id: string; name: string; rows: string[];
   entry: [number, number]; exitTile: [number, number]; next: string | null;
-  backTile?: [number, number]; enemies: EnemyDef[];
+  backTile?: [number, number]; homeTile?: [number, number]; enemies: EnemyDef[];
   signs: Record<string, string>; decor: DecorDef[];
 };
 const E = (id: string, x: number, y: number, sprite: number, name: string, hp: number, atk: number): EnemyDef =>
@@ -168,19 +168,22 @@ const E = (id: string, x: number, y: number, sprite: number, name: string, hp: n
 const AREAS: AreaDef[] = [
   {
     // nda-opening2-v1: こもれびの広場を狭く(20x14→12x10)。石像は真ん中(5,4)。
+    // nda-plaza-forest-road-v1: 謎の森へ続く道は広場から見て右側。
+    // 石像の右から東の端まで道(D)を敷き、出口は右端手前(10,4)。
+    // 森側では左端の道としてつながる。
     id: "plaza", name: "こもれびの広場", next: "forest",
-    entry: [5, 8], exitTile: [5, 1], backTile: [5, 9],
+    entry: [5, 8], exitTile: [10, 4],
     rows: [
-      "TTTTTDTTTTTT",
-      "T..FFDFF...T",
+      "TTTTTTTTTTTT",
+      "T..FF.FF...T",
+      "T..........T",
+      "T.F......F.T",
+      "T....NDDDDDD",
       "T....D.....T",
       "T.F..D..F..T",
-      "T....N.....T",
-      "T....D.....T",
-      "T.F..D..F..T",
       "T....D.....T",
       "T..FFDFF...T",
-      "TTTTTDTTTTTT",
+      "TTTTTTTTTTTT",
     ],
     enemies: [],
     signs: { "5,4": "よくできた石像だ、誰をかたどったものだろう" },
@@ -191,8 +194,11 @@ const AREAS: AreaDef[] = [
     ],
   },
   {
+    // nda-plaza-forest-road-v1: こもれびの広場へ続く道は森の左側
+    // (広場から見ると右側)。入口・戻りは左端(0,7)で金色矢印は西向き。
+    // 南の王国門は戻りと分けて homeTile とし、到着後の帰還先を保つ。
     id: "forest", name: "謎の森", next: "world",
-    entry: [9, 12], exitTile: [18, 2], backTile: [9, 13],
+    entry: [1, 7], exitTile: [18, 2], backTile: [0, 7], homeTile: [9, 13],
     rows: [
       "TTTTTTTTTTTTTTTTTTTT",
       "T....T....TT....T..T",
@@ -201,12 +207,12 @@ const AREAS: AreaDef[] = [
       "T....TT...TT.TTT...T",
       "TT.T....N....T.T.TTT",
       "T..T.TTT.TT....T...T",
-      "T....T...T.TTT.TT.TT",
+      "DDDDDDD..T.TTT.TT.TT",
       "T.TT.T.C.T...T.....T",
       "T.TT...T.TT.TT.TTT.T",
-      "T....T.....T...T...T",
-      "TT.TTT.TTT.T.TT..T.T",
-      "T......D...T....T..T",
+      "T....T...D.T...T...T",
+      "TT.TTT.TTD.T.TT..T.T",
+      "T......D.D.T....T..T",
       "TTTTTTTTTDTTTTTTTTTT",
     ],
     enemies: [
@@ -215,7 +221,7 @@ const AREAS: AreaDef[] = [
       E("f3", 16, 4, 7, "邪霊コウモリ", 720, 34),
     ],
     signs: {
-      "9,5": "看板「この先、森の出口。ワールドマップへ。南はアリーナ王国」",
+      "9,5": "看板「西はこもれびの広場、南はアリーナ王国、東の出口はニディア草原へ」",
       "7,8": "宝箱だ！　中には回復の木の実。デッキのカードが少し元気になった気がする。",
     },
     decor: [
@@ -238,6 +244,7 @@ const AREAS: AreaDef[] = [
       D(18,6,"bamboo","竹林だ。風が吹くたび、からからと音がする。",false),
       D(3,7,"barrel","樽だ。中は空っぽ。雨水が少し溜まっている。",false),
       D(10,12,"lantern","道しるべのランタン。王国への帰り道を照らしている。",false),
+      D(2,6,"lantern","道しるべのランタン。西へ行くと、こもれびの広場へ続く道だ。",false),
       D(6,10,"fern","シダの葉が茂っている。森の湿った匂いがする。",false),
     ],
   },
@@ -700,7 +707,8 @@ function expandArea(a: AreaDef): AreaDef {
   // 狭い広場で、石像(5,4)1マスと表示・判定・調べるを一致させる。
   if (a.id === "plaza") {
     const reserved = new Set([`${a.entry[0]},${a.entry[1]}`, `${a.exitTile[0]},${a.exitTile[1]}`,
-      ...(a.backTile ? [`${a.backTile[0]},${a.backTile[1]}`] : []), ...Object.keys(a.signs)]);
+      ...(a.backTile ? [`${a.backTile[0]},${a.backTile[1]}`] : []),
+      ...(a.homeTile ? [`${a.homeTile[0]},${a.homeTile[1]}`] : []), ...Object.keys(a.signs)]);
     const seen = new Set<string>();
     const decor = a.decor
       .map((d) => ({ ...d, block: !DECOR_SMALL.has(d.s), scale: Math.min(d.scale ?? 1, 1) }))
@@ -759,6 +767,7 @@ function expandArea(a: AreaDef): AreaDef {
   }
   const entry = sc(a.entry), exitTile = sc(a.exitTile);
   const backTile = a.backTile ? sc(a.backTile) : undefined;
+  const homeTile = a.homeTile ? sc(a.homeTile) : undefined;
   const enemies = a.enemies.map((e) => ({ ...e, x: e.x * 2, y: e.y * 2 }));
   // nda-story-v8: マップ上の敵を増やす。歩けるマスへ間隔を空けて追加配置。
   {
@@ -786,6 +795,7 @@ function expandArea(a: AreaDef): AreaDef {
   const reserved = new Set<string>([
     `${entry[0]},${entry[1]}`, `${exitTile[0]},${exitTile[1]}`,
     ...(backTile ? [`${backTile[0]},${backTile[1]}`] : []),
+    ...(homeTile ? [`${homeTile[0]},${homeTile[1]}`] : []),
     ...enemies.map((e) => `${e.x},${e.y}`), ...Object.keys(signs),
   ]);
   const seen = new Set<string>();
@@ -798,7 +808,7 @@ function expandArea(a: AreaDef): AreaDef {
       seen.add(k);
       return true;
     });
-  return { ...a, rows, signs, entry, exitTile, backTile, enemies, decor };
+  return { ...a, rows, signs, entry, exitTile, backTile, homeTile, enemies, decor };
 }
 const AREAS_BIG = AREAS.map(expandArea);
 const AREA_BY_ID = new Map(AREAS_BIG.map((a) => [a.id, a]));
@@ -1403,23 +1413,24 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
   // そのマスを離れるまで再オープンしない。調べるボタンは隣でも可。
   // nda-story-jewel-examine-v1: 触れる／ぶつかるだけでは開かない。「調べる」必須。
 
-  const enterAreaRaw = useCallback((id: string) => {
+  const enterAreaRaw = useCallback((id: string, spawn?: [number, number]) => {
     // nda-opening3-v1: 王国到着後は広場へ戻らない（ワープ・戻り含む）
-    if (id === "plaza" && (saveRef.current.openingDone || saveRef.current.introDone)) id = "forest";
+    if (id === "plaza" && (saveRef.current.openingDone || saveRef.current.introDone)) { id = "forest"; spawn = undefined; }
     const a = AREA_BY_ID.get(id)!;
+    const startPos = spawn ?? a.entry;
     stopWalk();
     // nda-story-respawn-v1: 別マップへ遷移したら倒した記録をリセット
     // （戻ってくると敵が復活し、EXP稼ぎができる）
     setSave((s) => {
       if (s.visitArea === id) return s;
-      const ns = { ...s, visitArea: id, visitDefeated: [], areaId: id, pos: a.entry };
+      const ns = { ...s, visitArea: id, visitDefeated: [], areaId: id, pos: startPos };
       try { localStorage.setItem(SAVE_KEY, JSON.stringify(ns)); } catch { /* ignore */ }
       return ns;
     });
     setPhase("map");
     setAreaId(id);
-    setPos(a.entry);
-    setChuriaPos([a.entry[0], Math.max(0, a.entry[1] - 1)]);
+    setPos(startPos);
+    setChuriaPos([startPos[0], Math.max(0, startPos[1] - 1)]);
     setEnemyPos({});
     setAreaTitle({ name: a.name, key: Date.now() });
     const idx = ORDER.indexOf(id);
@@ -1431,7 +1442,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     });
   }, [stopWalk]);
   // nda-story-v8: マップ遷移は暗転してから明転
-  const enterArea = useCallback((id: string) => { fadeTo(() => enterAreaRaw(id)); }, [fadeTo, enterAreaRaw]);
+  const enterArea = useCallback((id: string, spawn?: [number, number]) => { fadeTo(() => enterAreaRaw(id, spawn)); }, [fadeTo, enterAreaRaw]);
   useEffect(() => {
     if (!areaTitle) return;
     const t = window.setTimeout(() => setAreaTitle(null), 2700);
@@ -1490,7 +1501,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
       }
       if (next[0] === area.exitTile[0] && next[1] === area.exitTile[1]) {
         // nda-opening-exit-v1: 石像の後は自動遷移せず、自分の操作で
-        // 北の出口まで歩いて謎の森へ出る。石像前／森では出られない。
+        // 右の出口まで歩いて謎の森へ出る。石像前／森では出られない。
         if (openingActive) {
           stopWalk();
           if (areaId === "plaza" && saveRef.current.opening === "plaza-exit") {
@@ -1506,9 +1517,27 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
         return;
       }
       if (area.backTile && next[0] === area.backTile[0] && next[1] === area.backTile[1]) {
-        if (openingActive) { stopWalk(); setMsg(saveRef.current.opening === "plaza-exit" ? "出口は北だよ。光る矢印の方へ行ってみよう" : areaId === "plaza" ? "十字パッドで移動して、広場の真ん中にある石像を調べてみよう" : "王国へ向かって、森の道を進んでみよう"); return; }
-        if (areaId === "forest") { stopWalk(); fadeTo(onClose); return; }
+        // nda-plaza-forest-road-v1: 森の左の道はこもれびの広場へ続く。
+        // 王国到着前だけ広場の右出口付近へ戻れ、到着後は戻れない。
+        if (areaId === "forest") {
+          stopWalk();
+          if (openingActive && saveRef.current.opening === "forest") {
+            forestStepsRef.current = 0;
+            persist({ ...saveRef.current, opening: "plaza-exit", areaId: "plaza" });
+            enterArea("plaza", [9, 4]);
+            setMsg("こもれびの広場に戻った。森へは右の出口から行けるよ");
+          } else if (openingActive) setMsg("王国へ向かって、森の道を進んでみよう");
+          else setMsg("こもれびの広場へ続く道だ。でも今は広場へ戻らず、アリーナ王国へ戻ろう");
+          return;
+        }
+        if (openingActive) { stopWalk(); setMsg(saveRef.current.opening === "plaza-exit" ? "出口は右だよ。光る矢印の方へ行ってみよう" : "十字パッドで移動して、広場の真ん中にある石像を調べてみよう"); return; }
         if (prevAreaId) { enterArea(prevAreaId); return; }
+      }
+      if (area.homeTile && next[0] === area.homeTile[0] && next[1] === area.homeTile[1]) {
+        // nda-plaza-forest-road-v1: 森の南はアリーナ王国の門。
+        stopWalk();
+        if (openingActive) { setMsg("王国へ向かって、森の道を進んでみよう"); return; }
+        fadeTo(onClose); return;
       }
       if (!pathRef.current.length) setTapMark(null);
       if (!pathRef.current.length && pendingMsgRef.current) {
@@ -1519,7 +1548,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
       }
     }, 150);
     return () => window.clearInterval(timer);
-  }, [area, areaId, encounter, storyBattleEnemy, msg, enemiesHere, deck.cards.length, enterArea, onClose, stopWalk, openWorld, nextAreaId, prevAreaId]);
+  }, [area, areaId, encounter, storyBattleEnemy, msg, enemiesHere, deck.cards.length, enterArea, onClose, stopWalk, openWorld, nextAreaId, prevAreaId, persist, openingActive]);
 
   // エンカウント演出（約1.6秒）→既存バトルへ。
   useEffect(() => {
@@ -1605,7 +1634,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     }
     if (nx === area.exitTile[0] && ny === area.exitTile[1]) {
       if (openingActive) {
-        // nda-opening-exit-v1: 自分の足で北の出口を踏んだ時だけ森へ
+        // nda-opening-exit-v1: 自分の足で右の出口を踏んだ時だけ森へ
         if (areaId === "plaza" && saveRef.current.opening === "plaza-exit") {
           persist({ ...saveRef.current, opening: "forest", areaId: "forest" });
           enterArea("forest");
@@ -1618,9 +1647,25 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
       return;
     }
     if (area.backTile && nx === area.backTile[0] && ny === area.backTile[1]) {
-      if (openingActive) { setMsg(saveRef.current.opening === "plaza-exit" ? "出口は北だよ。光る矢印の方へ行ってみよう" : areaId === "plaza" ? "十字パッドで移動して、広場の真ん中にある石像を調べてみよう" : "王国へ向かって、森の道を進んでみよう"); return; }
-      if (areaId === "forest") { stopWalk(); fadeTo(onClose); return; }
+      // nda-plaza-forest-road-v1: 森の左の道はこもれびの広場へ続く。
+      // 王国到着前だけ広場の右出口付近へ戻れ、到着後は戻れない。
+      if (areaId === "forest") {
+        if (openingActive && saveRef.current.opening === "forest") {
+          forestStepsRef.current = 0;
+          persist({ ...saveRef.current, opening: "plaza-exit", areaId: "plaza" });
+          enterArea("plaza", [9, 4]);
+          setMsg("こもれびの広場に戻った。森へは右の出口から行けるよ");
+        } else if (openingActive) setMsg("王国へ向かって、森の道を進んでみよう");
+        else setMsg("こもれびの広場へ続く道だ。でも今は広場へ戻らず、アリーナ王国へ戻ろう");
+        return;
+      }
+      if (openingActive) { setMsg(saveRef.current.opening === "plaza-exit" ? "出口は右だよ。光る矢印の方へ行ってみよう" : "十字パッドで移動して、広場の真ん中にある石像を調べてみよう"); return; }
       if (prevAreaId) { enterArea(prevAreaId); return; }
+    }
+    if (area.homeTile && nx === area.homeTile[0] && ny === area.homeTile[1]) {
+      // nda-plaza-forest-road-v1: 森の南はアリーナ王国の門。
+      if (openingActive) { setMsg("王国へ向かって、森の道を進んでみよう"); return; }
+      stopWalk(); fadeTo(onClose); return;
     }
   }, [encounter, storyBattleEnemy, msg, jewel, phase, pos, area, enemiesHere, deck.cards.length, facingUp, areaId, nextAreaId, prevAreaId, openWorld, enterArea, onClose, stopWalk, crystalPos, openJewel, opLines, openingActive, persist]);
   const tapTileRef = useRef<((x: number, y: number) => void) | null>(null);
@@ -1879,9 +1924,19 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     { speaker: "メリア", text: "あたしはメリア、カイルのカードの妖精だよ！　はじめまして！", scene: "meria" },
     { speaker: "チュリア", text: "あら、カイルにメリアじゃない。……久しぶりねぇ♡", scene: "talk" },
     { speaker: "カイル", text: "チュリア……？　お前がついてるってことは、こいつが新しいマスターか。……今はいい、王国まで案内する。ついて来い。", scene: "escort-start" },
+    // nda-kyle-kingdom-talk-v1: 道中でアリーナ王国の説明とカイルの目的を伝える。
+    { speaker: playerName ?? "あなた", text: "カイルは、どうしてアリーナ王国へ向かっているんだ？", scene: "escort-start" },
+    { speaker: "カイル", text: "俺はネームドソルジャーとして、各地でカードからモンスターが飛び出す騒ぎを調べている。王都へ戻って、集めた情報を報告するのが目的だ。", scene: "escort-start" },
+    { speaker: "メリア", text: "カイルのお仕事は、暴れたモンスターを元のカードに戻すことだよ。あたしも一緒に各地を回ってるの！", scene: "escort1" },
     { speaker: "カイル", text: "森の道はこっちだ。足元に気をつけろ。", scene: "escort1" },
+    { speaker: "カイル", text: "この謎の森を抜けた先がアリーナ王国だ。王都の広場にはネームドガチャがあって、名前を入れてカードを作って戦える。", scene: "escort1" },
+    { speaker: "チュリア", text: "マスターの最初のカードも、そのガチャから生まれるのよ。楽しみにしててね♡", scene: "escort2" },
+    { speaker: "カイル", text: "アリーナ王国は、マスターとカードの妖精が集まる国だ。ガチャで集めたカードでデッキを組み、アリーナで戦うのが王都の日常だ。", scene: "escort2" },
     { speaker: "メリア", text: "あたしが先を見てくるね！　こっち、こっち！", scene: "escort2" },
+    { speaker: playerName ?? "あなた", text: "王国でも、カードからモンスターが飛び出す騒ぎは起きているのか？", scene: "escort3" },
+    { speaker: "カイル", text: "ああ。だから急いでいる。王都のネームドガチャだけは正常だと聞くが、無事かどうか自分の目で確かめたい。", scene: "escort3" },
     { speaker: "チュリア", text: "マスター、もう少しよ。ついていきましょ♡", scene: "escort3" },
+    { speaker: "カイル", text: "門をくぐれば城下町だ。店も、カードで戦うアリーナもある。まずはチュリアについて、王都のガチャへ行け。", scene: "escort4" },
     { speaker: "カイル", text: "見えたぞ。あれがアリーナ王国だ。", scene: "escort4" },
     { speaker: "", text: "カイルに案内され、森を抜けてアリーナ王国の門へたどり着いた。", scene: "arrive" },
     // nda-kyle-farewell-v1 (2026-12-25): 王国到着でカイルと別れる会話。
@@ -1912,7 +1967,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     { speaker: "チュリア", text: "ご主人となるマスターには特別な匂いがあるらしくてね。その匂いに誘われて来たら、アナタがいたってワ・ケ" },
     { speaker: "チュリア", text: "……ふふ、アタシはずーっと前からアナタのことを知ってた気がするのよねぇ" },
     { speaker: playerName ?? "あなた", text: "待ってくれ。ここはどこなんだ。自分はどうしてここにいる？" },
-    { speaker: "チュリア", text: "ここは王都の外れ、謎の森の入口にある、こもれびの広場よ" },
+    { speaker: "チュリア", text: "ここは王都の外れ、こもれびの広場よ。広場の右の道が、謎の森へ続いてるの" },
     { speaker: "チュリア", text: "森を抜けた先がアリーナ王国。名前を入れてカードを作って戦う、ネームドガチャのある国よ" },
     { speaker: "チュリア", text: "この世界では、名前を書いたチケットをガチャに入れると、その名前のカードが生まれるの" },
     { speaker: "チュリア", text: "生まれたカードはモンスターとして戦ってくれる。同じ名前なら、必ず同じ子が生まれるのよ" },
@@ -1923,9 +1978,9 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     { speaker: "チュリア", text: "ふふ、いい返事ね、マスター。まずは王国へ案内するわ。ガチャは王都の広場にあるの" },
     { speaker: "チュリア", text: "まあそういうワケで、これからよろしくね、マスター" },
     // nda-opening-exit-v1: 会話の後は暗転せず、広場が見えた
-    // まま自分の操作で北の出口へ向かう。
+    // まま自分の操作で右の出口へ向かう。
     { speaker: playerName ?? "あなた", text: "分かった。まずは王国へ行って、そのガチャを見せてくれ" },
-    { speaker: "チュリア", text: "いいわね、マスター。北の出口から森へ出てみましょ。アタシもついていくわ" },
+    { speaker: "チュリア", text: "いいわね、マスター。右の出口から森へ出てみましょ。アタシもついていくわ" },
   ];
   const advanceOp = () => {
     if (!opLines) return;
@@ -1942,9 +1997,9 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
       setMsg("十字パッドで移動して、広場の真ん中にある石像を調べてみよう");
     } else if (after === "plaza-exit") {
       // nda-opening-exit-v1: 自動で森へ飛ばさない。広場の操作に戻し、
-      // 光る北の出口へ自分の足で行かせる（再読み込みでもここから）。
+      // 光る右の出口へ自分の足で行かせる（再読み込みでもここから）。
       opPersist("plaza-exit", { areaId: "plaza", pos, churiaPos }); setPhase("map");
-      setMsg("北の出口から、自分の足で外へ出てみよう。光る矢印が目印だよ");
+      setMsg("右の出口から、自分の足で外へ出てみよう。光る矢印が目印だよ");
     } else if (after === "complete") {
       finishOpening();
     }
@@ -2339,7 +2394,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
             )}
             {/* nda-map-gold-arrow-v1: 入口（戻り）・出口は金色の矢印で表示。
                 矢印は遷移マスの手前に置き、外へ進む向きを指す。判定は不変。 */}
-            {[area.exitTile, ...(area.backTile ? [area.backTile] : [])].map((tile, ti) => {
+            {[area.exitTile, ...(area.backTile ? [area.backTile] : []), ...(area.homeTile ? [area.homeTile] : [])].map((tile, ti) => {
               const dir = gateArrowDir(tile, W, H);
               return (
                 <span key={`gate-arrow-${ti}`} aria-hidden="true" className="pointer-events-none absolute"
@@ -2362,10 +2417,10 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                 </span>
               );
             })}
-            {/* nda-opening-exit-v1: 北の出口は金色矢印＋行き先ラベルで誘導 */}
+            {/* nda-opening-exit-v1: 右の出口は金色矢印＋行き先ラベルで誘導 */}
             {openingActive && save.opening === "plaza-exit" && areaId === "plaza" && (
               <span aria-hidden="true" className="pointer-events-none absolute" style={{ left: `${(area.exitTile[0] / W) * 100}%`, top: `${(area.exitTile[1] / H) * 100}%`, width: `${(1 / W) * 100}%`, height: `${(1 / H) * 100}%`, zIndex: 7 }}>
-                <span className="font-dot absolute left-1/2 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-black text-[#4a3200]" style={{ top: "118%", transform: "translateX(-50%)", background: "linear-gradient(180deg,#ffe9a8,#e8b84a)", border: "2px solid #a87b14" }}>謎の森へ</span>
+                <span className="font-dot absolute left-1/2 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-black text-[#4a3200]" style={{ top: "118%", transform: "translateX(-88%)", background: "linear-gradient(180deg,#ffe9a8,#e8b84a)", border: "2px solid #a87b14" }}>謎の森へ</span>
               </span>
             )}
             {!openingActive && (<span aria-hidden="true" className="pointer-events-none absolute"
@@ -2506,7 +2561,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
           {openingActive && save.opening === "plaza-exit" && areaId === "plaza" && !msg && !opLines && (
             <div aria-hidden="true" className="font-dot pointer-events-none absolute left-1/2 top-12 z-[11] -translate-x-1/2 whitespace-nowrap rounded-full px-4 py-1.5 text-[13px] font-black text-[#4a3200]"
               style={{ background: "linear-gradient(180deg,#ffe9a8,#e8b84a)", border: "2px solid #a87b14", boxShadow: "0 3px 0 #8a6a24,0 0 14px rgba(255,217,120,0.7)" }}>
-              ▲ 北の出口へ行こう
+              ▶ 右の出口へ行こう
             </div>
           )}
           {(() => {
@@ -2579,6 +2634,8 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               </div>
             ))}
             <span className="absolute rounded-full" style={{ left: `${((area.exitTile[0] + 0.5) / W) * 100}%`, top: `${((area.exitTile[1] + 0.5) / H) * 100}%`, width: 6, height: 6, transform: "translate(-50%,-50%)", background: "#ffd94d", boxShadow: "0 0 5px #ffd94d" }} />
+            {area.backTile && <span className="absolute rounded-full" style={{ left: `${((area.backTile[0] + 0.5) / W) * 100}%`, top: `${((area.backTile[1] + 0.5) / H) * 100}%`, width: 6, height: 6, transform: "translate(-50%,-50%)", background: "#ffd94d", boxShadow: "0 0 5px #ffd94d" }} />}
+            {area.homeTile && <span className="absolute rounded-full" style={{ left: `${((area.homeTile[0] + 0.5) / W) * 100}%`, top: `${((area.homeTile[1] + 0.5) / H) * 100}%`, width: 6, height: 6, transform: "translate(-50%,-50%)", background: "#ffd94d", boxShadow: "0 0 5px #ffd94d" }} />}
             <span className="absolute rounded-full" style={{ left: `${((crystalPos[0] + 0.5) / W) * 100}%`, top: `${((crystalPos[1] + 0.5) / H) * 100}%`, width: 5, height: 5, transform: "translate(-50%,-50%)", background: "#7fe7ff", boxShadow: "0 0 5px #7fe7ff" }} />
             {enemiesHere.map((foe) => (
               <span key={foe.id} className="absolute rounded-full" style={{ left: `${((foe.x + 0.5) / W) * 100}%`, top: `${((foe.y + 0.5) / H) * 100}%`, width: 4, height: 4, transform: "translate(-50%,-50%)", background: "#ff4d6d" }} />
