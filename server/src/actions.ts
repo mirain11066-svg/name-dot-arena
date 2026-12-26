@@ -56,6 +56,7 @@ import { MIKU_RARITY } from "./cards/miku-20261227"; // nda-miku-v1
 import { CONNIE_RARITY } from "./cards/connie-20261227"; // nda-connie-v1
 import { HIKARI_RARITY } from "./cards/hikari-20261227"; // nda-hikari-v1
 import { MIKEY_RARITY } from "./cards/mikey-20261227"; // nda-mikey-v1
+import { KIZUNA_RARITY } from "./cards/kizuna-20261227"; // nda-kizuna-v1
 import { DQM3_RARITY } from "./cards/dqm3"; // nda-dqm3-120-v1
 import { DQMSL_RARITY } from "./cards/dqmsl"; // nda-dqmsl-910-v1
 import { IRURUKA_RARITY } from "./cards/iruruka"; // nda-iruruka-476-v1
@@ -1694,6 +1695,7 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   // Player-pinned rarity (2026-12-16): デイダラ is SR even
   // though his strength score alone would rank him SSR.
   const species = c.species ?? (c as { appearance?: { species?: string } }).appearance?.species;
+  if (species && KIZUNA_RARITY[species]) return KIZUNA_RARITY[species] as StrengthRarity; // nda-kizuna-v1 UR
   if (species && MIKEY_RARITY[species]) return MIKEY_RARITY[species] as StrengthRarity; // nda-mikey-v1 UR
   if (species && HIKARI_RARITY[species]) return HIKARI_RARITY[species] as StrengthRarity; // nda-hikari-v1 SSR
   if (species && CONNIE_RARITY[species]) return CONNIE_RARITY[species] as StrengthRarity; // nda-connie-v1 SR
@@ -5452,6 +5454,7 @@ export const Actions = {
       // preview (呪印状態2 / 秋道チョウチョウ（超蝶）) never appeared. Upgrade
       // those rows in place on listing, not only on re-summon.
       const FIXED_UPGRADE_NAMES = new Set([
+        "キズナアイ", "きずなあい", // nda-kizuna-v1 所持済み旧キズナアイを乃木憂助仕様・新絵へ寄せる
         "佐野万次郎（マイキー）", "佐野万次郎", "さのまんじろう", "マイキー", "まいきー", // nda-mikey-v1 所持済み旧マイキーを乃木憂助仕様・新絵へ寄せる
         "ヒカリ（ポケットモンスター）", "ポケットモンスターのヒカリ", "ポケモンのヒカリ", "シンオウのヒカリ", // nda-hikari-v1 所持済みを乃木憂助仕様・新絵へ寄せる（裸名ヒカリはゼノブレイド2側のため入れない）
         "コニー・スプリンガー", "こにー・すぷりんがー", // nda-connie-v1 所持済み旧コニーを乃木憂助仕様・新絵へ寄せる

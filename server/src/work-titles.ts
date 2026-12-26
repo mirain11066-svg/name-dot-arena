@@ -65,3 +65,4 @@ for (let i = 1; i <= 100; i++) if (i !== 3) WORK_BY_SPECIES[`ansatsu${String(i).
 WORK_BY_SPECIES["teto"] = "UTAU"; // nda-teto-v1
 WORK_BY_SPECIES["hatsunemiku"] = "VOCALOID"; // nda-miku-v1 旧ゼルダの伝説登録を上書き
 WORK_BY_SPECIES["pkhikari"] = "ポケットモンスター"; // nda-hikari-v1
+WORK_BY_SPECIES["kizunaai"] = "VTuber"; // nda-kizuna-v1

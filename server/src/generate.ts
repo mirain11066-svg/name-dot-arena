@@ -979,6 +979,7 @@ import { MIKU_HP } from "./cards/miku-20261227"; // nda-miku-v1
 import { CONNIE_HP } from "./cards/connie-20261227"; // nda-connie-v1
 import { HIKARI_HP } from "./cards/hikari-20261227"; // nda-hikari-v1
 import { MIKEY_HP } from "./cards/mikey-20261227"; // nda-mikey-v1
+import { KIZUNA_HP } from "./cards/kizuna-20261227"; // nda-kizuna-v1
 import { KAMEN_RIDER_DEFS } from "./cards/kamen-rider";
 import { SENTAI_DEFS } from "./cards/sentai";
 import { PRECURE_DEFS } from "./cards/precure";
@@ -6679,6 +6680,7 @@ var FINAL_HP_PIN = {
   ffgilgamesh: 500
 };
 function remapHpForBalanceInner(card) {
+  if (card.appearance?.species && KIZUNA_HP[card.appearance.species]) return { ...card, hp: KIZUNA_HP[card.appearance.species] }; // nda-kizuna-v1 指定HP1065
   if (card.appearance?.species && MIKEY_HP[card.appearance.species]) return { ...card, hp: MIKEY_HP[card.appearance.species] }; // nda-mikey-v1 指定HP1060
   if (card.appearance?.species && HIKARI_HP[card.appearance.species]) return { ...card, hp: HIKARI_HP[card.appearance.species] }; // nda-hikari-v1 指定HP1015
   if (card.appearance?.species && CONNIE_HP[card.appearance.species]) return { ...card, hp: CONNIE_HP[card.appearance.species] }; // nda-connie-v1 指定HP925
