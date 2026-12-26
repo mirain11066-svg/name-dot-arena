@@ -16088,3 +16088,125 @@ body .battle-stage .battle-arena .command-deck[data-cmd-phase="target"] {
   .nda-victory-chest-wrap.nda-chest-movie-wrap::before{animation:nda-chest-behind-rays 16s linear infinite !important;animation-duration:16s !important}
   .nda-victory-chest-wrap.nda-chest-movie-wrap::after{animation:nda-chest-behind-glow 1.1s ease-in-out infinite alternate !important;animation-duration:1.1s !important}
 }
+
+/* nda-card-detail-ceiling-floor-v3 (2026-12-27, 未來「上部UIと
+   重なっている、その下が天井に」「底も作って、両方上限ついたら
+   そこで止まるように。今は頑張ってスワイプしたらスワイプ中だけ
+   先に行けてしまう」): v2で天井をセーフエリア直下まで上げたら
+   上部UI（プレイヤー/CP/カード数/チケット帯）と重なった。
+   天井＝上部UIの下端（shell-top＋vv-top＋帯の高さ: スマホ72px/
+   640px〜76px/768px〜80px、上部UI実寸約58〜76px＋小さい隙間）、
+   底＝下部ナビの上端（従来の max(88px, shell-bottom+56px)）で
+   固定し、スクロール枠とカード幅の高さ予算も天井・底の間だけに
+   収める。オーバースクロールは overscroll-behavior:none＋
+   main.tsx の端ガードで止め、スワイプ中だけ先へ行くバウンスを
+   なくす。チュートリアル操作待ち帯表示中は帯の下（+28px）から。 */
+.collection-detail-overlay {
+  --nda-detail-ceiling: calc(var(--shell-top, 0px) + var(--nda-vv-top, 0px) + 72px + var(--nda-detail-top-extra, 0px));
+  --nda-detail-floor: max(88px, calc(var(--shell-bottom, 0px) + 56px));
+  padding-top: var(--nda-detail-ceiling) !important;
+  padding-bottom: var(--nda-detail-floor) !important;
+  overscroll-behavior: none !important;
+  touch-action: none;
+}
+@media (min-width: 640px) {
+  .collection-detail-overlay {
+    --nda-detail-ceiling: calc(var(--shell-top, 0px) + var(--nda-vv-top, 0px) + 76px + var(--nda-detail-top-extra, 0px));
+  }
+}
+@media (min-width: 768px) {
+  .collection-detail-overlay {
+    --nda-detail-ceiling: calc(var(--shell-top, 0px) + var(--nda-vv-top, 0px) + 80px + var(--nda-detail-top-extra, 0px));
+  }
+}
+body.nda-conv-wait .collection-detail-overlay { --nda-detail-top-extra: 28px; }
+body:has(.collection-detail-overlay) { overscroll-behavior: none; }
+.collection-detail-scroll {
+  height: calc(var(--app-h, 100dvh) - var(--nda-detail-ceiling) - var(--nda-detail-floor)) !important;
+  max-height: calc(var(--app-h, 100dvh) - var(--nda-detail-ceiling) - var(--nda-detail-floor)) !important;
+  overscroll-behavior: none !important;
+  overscroll-behavior-y: none !important;
+  touch-action: pan-y;
+  scroll-padding-top: 4px;
+  scroll-padding-bottom: 18px;
+}
+.collection-detail-scroll .detail-panel--dqw {
+  overscroll-behavior: none !important;
+}
+@media (max-width: 639px) {
+  .collection-detail-scroll .detail-cardcol {
+    width: min(420px, 88vw, calc((var(--app-h, 100dvh) - var(--nda-detail-ceiling) - var(--nda-detail-floor) - 188px) * 422 / 620)) !important;
+    max-width: min(420px, 88vw, calc((var(--app-h, 100dvh) - var(--nda-detail-ceiling) - var(--nda-detail-floor) - 188px) * 422 / 620)) !important;
+  }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .collection-detail-scroll .detail-cardcol {
+    width: min(400px, 46vw, calc((var(--app-h, 100dvh) - var(--nda-detail-ceiling) - var(--nda-detail-floor) - 190px) * 422 / 620)) !important;
+  }
+  .collection-detail-scroll .detail-panel--dqw {
+    max-height: calc(var(--app-h, 100dvh) - var(--nda-detail-ceiling) - var(--nda-detail-floor) - 190px) !important;
+  }
+}
+@media (min-width: 1024px) {
+  .collection-detail-scroll .detail-cardcol {
+    width: min(640px, 46vw, calc((var(--app-h, 100dvh) - var(--nda-detail-ceiling) - var(--nda-detail-floor) - 218px) * 422 / 620)) !important;
+  }
+  .collection-detail-scroll .detail-panel--dqw {
+    max-height: calc(var(--app-h, 100dvh) - var(--nda-detail-ceiling) - var(--nda-detail-floor) - 218px) !important;
+  }
+}
+
+/* nda-collection-pager-mochi-v2 (2026-12-27, 未來「コレクションの
+   ページ移動矢印もポップでもちっとした感じに変更」): 丸いだけの
+   ピル型から、底が少し平らで上がぷっくり膨らむ餅型へ。白い
+   ツヤの楕円ハイライト、太い白縁、底の影、押すと底を支点に
+   横へぺちゃんこに潰れて離すと弾んで戻る
+   (cubic-bezierの行き過ぎ)。矢印自体も太く丸く。 */
+.nda-collection-pager > button {
+  position: relative !important;
+  width: 58px !important; height: 52px !important;
+  border-radius: 58% 58% 46% 46% / 72% 72% 34% 34% !important;
+  background:
+    radial-gradient(ellipse 70% 42% at 50% 12%, rgba(255,255,255,.95) 0%, rgba(255,255,255,.35) 45%, rgba(255,255,255,0) 72%),
+    linear-gradient(180deg,#ffe27a 0%,#ffb03d 42%,#ff7a2f 72%,#f4532a 100%) !important;
+  border: 3.5px solid #fff !important;
+  box-shadow: 0 6px 0 #9c2b0e, 0 12px 22px rgba(244,83,42,.45),
+    inset 0 4px 0 rgba(255,255,255,.9), inset 0 -9px 0 rgba(0,0,0,.15),
+    inset 6px 0 10px rgba(255,255,255,.35), inset -6px 0 10px rgba(156,43,14,.22) !important;
+  transform-origin: 50% 100% !important;
+  transition: transform .28s cubic-bezier(.34,2.6,.4,1), box-shadow .18s ease, filter .18s ease !important;
+  -webkit-tap-highlight-color: transparent;
+}
+.nda-collection-pager > button::before {
+  content: "" !important; position: absolute !important;
+  left: 16% !important; top: 7% !important; width: 42% !important; height: 30% !important;
+  border-radius: 999px !important; pointer-events: none !important;
+  background: radial-gradient(ellipse at 50% 50%, rgba(255,255,255,.95), rgba(255,255,255,0) 70%) !important;
+  transform: rotate(-14deg) !important;
+}
+.nda-collection-pager > button svg {
+  width: 30px !important; height: 30px !important; stroke-width: 5.2 !important;
+  stroke-linecap: round !important; stroke-linejoin: round !important;
+  position: relative !important; z-index: 1 !important;
+  filter: drop-shadow(0 2.5px 0 rgba(124,45,18,.9)) drop-shadow(0 0 7px rgba(255,255,255,.7)) !important;
+  transition: transform .28s cubic-bezier(.34,2.6,.4,1) !important;
+}
+.nda-collection-pager > button:hover:not(:disabled) {
+  transform: translateY(-3px) scale(1.08,1.1) !important; filter: brightness(1.09) saturate(1.08) !important;
+}
+.nda-collection-pager > button:active:not(:disabled) {
+  transform: translateY(5px) scale(1.24,.62) !important;
+  transition-duration: .07s !important;
+  box-shadow: 0 1px 0 #9c2b0e, 0 4px 10px rgba(244,83,42,.4),
+    inset 0 3px 0 rgba(255,255,255,.9), inset 0 -5px 0 rgba(0,0,0,.15) !important;
+}
+.nda-collection-pager > button:active:not(:disabled) svg { transform: scale(.92,1.25) !important; transition-duration: .07s !important; }
+.nda-collection-pager > button:disabled {
+  opacity: .35 !important; filter: grayscale(.45) !important; transform: none !important;
+}
+@media (max-width: 767px) {
+  .nda-collection-pager > button { width: 54px !important; height: 50px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nda-collection-pager > button, .nda-collection-pager > button svg { transition: none !important; }
+}

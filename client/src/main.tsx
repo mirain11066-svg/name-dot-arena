@@ -69,6 +69,45 @@ window.addEventListener("keydown", (e) => {
   if (last) { e.preventDefault(); last.click(); }
 });
 
+// nda-card-detail-ceiling-floor-v3 (2026-12-27): カード詳細は
+// 天井（上部UIの下）・底（下部ナビの上）で止める。iOS Safariは
+// overscroll-behavior だけだと端でスワイプ中だけ先へ行く
+// バウンスが残ることがあるので、詳細内の縦スワイプが
+// スクロール上限・下限を越えようとしたらその場で止める。
+// 内側パネルがまだスクロールできる間はそちらを優先する。
+{
+  let lastY: number | null = null;
+  document.addEventListener("touchstart", (e) => {
+    lastY = e.touches.length === 1 ? e.touches[0]!.clientY : null;
+  }, { passive: true });
+  document.addEventListener("touchmove", (e) => {
+    if (lastY === null || e.touches.length !== 1) return;
+    const y = e.touches[0]!.clientY;
+    const dy = y - lastY;
+    lastY = y;
+    if (!dy) return;
+    const target = e.target instanceof Element ? e.target : null;
+    const overlay = target?.closest(".collection-detail-overlay");
+    if (!overlay) return;
+    // 詳細の外枠（天井・底の余白）での縦スワイプは画面ごと動かさない
+    const scroller = target?.closest(".collection-detail-scroll");
+    if (!scroller) { e.preventDefault(); return; }
+    // 一番内側の、実際にスクロールできる要素で端判定する
+    let el: Element | null = target;
+    let box: HTMLElement | null = null;
+    while (el && el !== overlay) {
+      if (el instanceof HTMLElement && el.scrollHeight > el.clientHeight + 1) { box = el; break; }
+      el = el.parentElement;
+    }
+    if (!box) { e.preventDefault(); return; }
+    const atTop = box.scrollTop <= 0;
+    const atBottom = box.scrollTop + box.clientHeight >= box.scrollHeight - 1;
+    if ((dy > 0 && atTop) || (dy < 0 && atBottom)) e.preventDefault();
+  }, { passive: false });
+  document.addEventListener("touchend", () => { lastY = null; }, { passive: true });
+  document.addEventListener("touchcancel", () => { lastY = null; }, { passive: true });
+}
+
 // nda-inapp-viewport-v1 (2026-12-21): X等のアプリ内ブラウザは
 // 上下に自前UIバーが被り、100dvh が「見えている高さ」と
 // 一致しないことがある（下部ナビがバーの下に隠れる・画面が
