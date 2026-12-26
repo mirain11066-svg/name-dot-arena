@@ -24,7 +24,8 @@ import { KORUNI_EFFECTS } from "./koruni-effects"; // nda-koruni-v1
 import { ROHAN_EFFECTS } from "./rohan-effects"; // nda-rohan-v1
 import { JOSUKE_EFFECTS } from "./josuke-effects"; // nda-josuke-v1
 import { JOTARO_EFFECTS } from "./jotaro-effects"; // nda-jotaro-v1
-const TABLE_EFFECTS = { ...KAMEN_RIDER_EFFECTS, ...SENTAI_EFFECTS, ...PRECURE_EFFECTS, ...BSD_EFFECTS, ...YAIBA_EFFECTS, ...FFX_EFFECTS, ...FF20261219_EFFECTS, ...DQM4_EFFECTS, ...DQM3_EFFECTS, ...IRURUKA_EFFECTS, ...DQMSL_EFFECTS, ...YW3_EFFECTS, ...BLEACH_EFFECTS, ...BLEACH2_EFFECTS, ...HEROACA_EFFECTS, ...HEROACA2_EFFECTS, ...KIMETSU_EFFECTS, ...HAIKYUU_EFFECTS, ...GINTAMA_EFFECTS, ...SHINGEKI_EFFECTS, ...BLACKCLOVER_EFFECTS, ...TOKYOGHOUL_EFFECTS, ...KORUNI_EFFECTS, ...ROHAN_EFFECTS, ...JOSUKE_EFFECTS, ...JOTARO_EFFECTS }; // nda-koruni-v1 // nda-yw3-100-v1
+import { TETO_EFFECTS } from "./teto-effects"; // nda-teto-v1
+const TABLE_EFFECTS = { ...KAMEN_RIDER_EFFECTS, ...SENTAI_EFFECTS, ...PRECURE_EFFECTS, ...BSD_EFFECTS, ...YAIBA_EFFECTS, ...FFX_EFFECTS, ...FF20261219_EFFECTS, ...DQM4_EFFECTS, ...DQM3_EFFECTS, ...IRURUKA_EFFECTS, ...DQMSL_EFFECTS, ...YW3_EFFECTS, ...BLEACH_EFFECTS, ...BLEACH2_EFFECTS, ...HEROACA_EFFECTS, ...HEROACA2_EFFECTS, ...KIMETSU_EFFECTS, ...HAIKYUU_EFFECTS, ...GINTAMA_EFFECTS, ...SHINGEKI_EFFECTS, ...BLACKCLOVER_EFFECTS, ...TOKYOGHOUL_EFFECTS, ...KORUNI_EFFECTS, ...ROHAN_EFFECTS, ...JOSUKE_EFFECTS, ...JOTARO_EFFECTS, ...TETO_EFFECTS }; // nda-teto-v1 // nda-koruni-v1 // nda-yw3-100-v1
 
 // 表記統一 (2026-12-14): stored cards may still carry the
 // old wording; normalize at display / detection time.
@@ -10161,6 +10162,7 @@ export function skillHitCount(skillName: string, species?: string | null): numbe
   if (species === "dragapult" && skillName === "ドラゴンアロー") return 2; // nda-dragapult-fixed-v1 120x2
   if (species === "josuke" && skillName === "ドララララッシュ") return 3; // nda-josuke-v1 90x3
   if ((species === "jotaro" || species === "jotaro-world") && skillName === "オラオララッシュ") return 3; // nda-jotaro-v1 90/95x3
+  if (species === "teto" && skillName === "ドリルツインテール") return 3; // nda-teto-v1 85x3
   if (species === "mikasa2026" && skillName.startsWith("超硬質ブレード")) return 3; // nda-mikasa-20261222 90x3
   if (species === "konan2026" && skillName.startsWith("紙手裏剣")) return 3; // nda-kjhgrk-20261223 90x3
   if (species === "kenny2026" && skillName.startsWith("散弾銃射撃")) return 3; // nda-kjhgrk-20261223 90x3

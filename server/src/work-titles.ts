@@ -62,3 +62,4 @@ for (let i = 1; i <= 100; i++) WORK_BY_SPECIES[`shingeki${String(i).padStart(3,"
 for (let i = 1; i <= 100; i++) WORK_BY_SPECIES[`blackclover${String(i).padStart(3,"0")}`] = "ブラッククローバー"; // nda-blackclover-100-v1 workfix
 for (let i = 1; i <= 100; i++) if (i !== 22 && i !== 49) WORK_BY_SPECIES[`tokyoghoul${String(i).padStart(3,"0")}`] = "東京喰種"; // nda-tokyoghoul-98-v1
 for (let i = 1; i <= 100; i++) if (i !== 3) WORK_BY_SPECIES[`ansatsu${String(i).padStart(3,"0")}`] = "暗殺教室"; // nda-ansatsu-99-v1
+WORK_BY_SPECIES["teto"] = "UTAU"; // nda-teto-v1
