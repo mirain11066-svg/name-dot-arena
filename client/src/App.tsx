@@ -53,6 +53,9 @@ import homeBgm5Url from "./assets/home-bgm-midnight.mp3";
 import homeBgm6Url from "./assets/home-bgm-firefly-stream.mp3";
 // nda-home-bgm-random-v6: ランダムなホームBGM7つ目 ChillLofi（未來添付2026-12-20）
 import homeBgm7Url from "./assets/home-bgm-chill-lofi.mp3";
+// nda-hiun-city-bgm-v1: アイテム「ヒウンシティ」入手で解放される
+// ホームBGM「ヒウンシティ」（未來添付・音圧上げ＋音量控えめ版）
+import hiunCityBgmUrl from "./assets/home-bgm-hiun-city.mp3";
 import { LoopPlayer, audioCtx, clearMusicDuck, duckMusicExcept, evictAudioBuffer, installAudioUnlock, loadAudioBuffer, playCoinFanfare, playCoinTick, playFileSe, seBus } from "./audio";
 import navSummonIcon from "./assets/nav-summon-icon.webp";
 import castleTownBg from "./assets/castle-town-bg.webp";
@@ -2308,6 +2311,11 @@ function SummonView({
       }
       // nda-futonchan-theme-v1: 布団ちゃんが出たらBGM再生。
       if (isFutonCard(summoned.card) && !isFutonThemePlaying()) playFutonTheme();
+      // nda-hiun-city-bgm-v1: アイテム「ヒウンシティ」をゲットしたら
+      // ホームBGM「ヒウンシティ」を解放（既存所持者の再入手でも解放）。
+      if (summoned.card.name.replace(/[\u3041-\u3096]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60)).includes("ヒウンシティ")) {
+        try { localStorage.setItem("nda-hiun-city-bgm-unlocked", "1"); } catch { /* ignore */ }
+      }
     }
     if (phase === "idle") sePlayedForRef.current = null;
   }, [phase, summoned]);
@@ -7788,10 +7796,17 @@ export function App() {
   }, []);
   const [homeBgmUrl, setHomeBgmUrl] = useState<string>(menuBgmUrl);
   useEffect(() => {
-    const candidates = [menuBgmUrl, homeBgm2Url, homeBgm3Url, homeBgm4Url, homeBgm5Url, homeBgm6Url, homeBgm7Url, takadaThemeUrl, inmuKingUrl]; // 7=てーん（高田健志で解放） 8=INMU KING（野獣先輩で解放、どちらもランダムには入らない）
+    const candidates = [menuBgmUrl, homeBgm2Url, homeBgm3Url, homeBgm4Url, homeBgm5Url, homeBgm6Url, homeBgm7Url, takadaThemeUrl, inmuKingUrl, hiunCityBgmUrl]; // 7=てーん（高田健志で解放） 8=INMU KING（野獣先輩で解放） 9=ヒウンシティ（アイテム入手で解放、いずれもランダムには入らない）
     if (homeAppearance.bgm !== "random") {
       const idx = Number(homeAppearance.bgm);
-      if (candidates[idx]) setHomeBgmUrl(candidates[idx]);
+      // nda-hiun-city-bgm-v1: 未解放の解放制BGMは設定されていても
+      // 流さない（未所持では設定不可。データ消去後の残り設定対策）。
+      const unlockKeys: Record<number, string> = { 7: "nda-takada-bgm-unlocked", 8: "nda-yaju-bgm-unlocked", 9: "nda-hiun-city-bgm-unlocked" };
+      const key = unlockKeys[idx];
+      let unlocked = true;
+      if (key) { try { unlocked = localStorage.getItem(key) === "1"; } catch { unlocked = false; } }
+      if (candidates[idx] && unlocked) setHomeBgmUrl(candidates[idx]);
+      else setHomeBgmUrl(menuBgmUrl);
       return;
     }
     const t = window.setInterval(() => {
