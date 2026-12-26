@@ -14653,7 +14653,9 @@ export interface GenItemOp {
     | "damageSplit" | "healPerBuffAlly" | "damagePerStatusEnemy"
     | "stageByMissing" | "randomStatus" | "swapStatus" | "copyStatusEnemy"
     | "dispelHeal" | "ctSwap" | "cleanseEnemy" | "cleanseStage"
-    | "drainAllFlat";
+    | "drainAllFlat"
+    // nda-route10-v1: このターン状態異常にかからない
+    | "statusGuard";
   target: GenItemTarget;
   amount?: number;
   stat?: "atk" | "def" | "spd" | "all";
@@ -14759,6 +14761,7 @@ function genOpDesc(o: GenItemOp): string {
     case "cleanseEnemy": return `${t}の状態異常をすべて治し、${o.amount}のダメージを与える`;
     case "cleanseStage": return `${t}の状態異常を治し、治した種類の数だけ${GEN_STAT_LABEL[o.stat ?? "atk"]}段階を上げる（最大2）`;
     case "drainAllFlat": return `敵全体に${o.amount}のダメージを与え、その半分だけ味方全体のHPを回復する`;
+    case "statusGuard": return `${t}はこのターン状態異常にかからなくなる`; // nda-route10-v1
   }
 }
 
@@ -16273,6 +16276,23 @@ export const HIUN_CITY: ItemEffectDef = {
   category: "field",
 };
 
+// 10番道路 (player spec 2026-12-27, nda-route10-v1):
+// fixed item. 気が引き締まって味方全体のこうげきが1段階
+// 上昇し、このターン状態異常にかからない (battle.tsx
+// route10Guard / statusImmune、次ラウンド開始で解除)。
+export const ROUTE_10: ItemEffectDef = {
+  kind: "gen",
+  label: "こうげき＋状態異常無効",
+  desc: "気が引き締まって味方全体のこうげきが1段階上昇し、このターン状態異常にかからない。",
+  cpuName: "10番道路",
+  cpuEpithet: "川と橋の道",
+  gen: [
+    { op: "stage", target: "allies", stat: "atk", delta: 1 },
+    { op: "statusGuard", target: "allies" },
+  ],
+  category: "atkUp",
+};
+
 // いでんしのくさび (DNA Splicers): the key item of
 // キュレム's fusion — a fixed item like the mega stones,
 // never a hashed catalog effect. Used on キュレム in
@@ -16503,6 +16523,7 @@ export function itemEffectFor(cardName: string): ItemEffectDef {
   if (normalized.includes("ガルーラナイト")) return MEGA_STONE_KH;
   if (normalized.includes("ヤドランナイト")) return MEGA_STONE_YD;
   if (normalized.includes("ヒウンシティ")) return HIUN_CITY; // nda-hiun-city-v1 ひらがな表記も normalized で一致
+  if (normalized.includes("10番道路") || normalized.includes("十番道路") || normalized.includes("10バンドウロ") || normalized.includes("ジュウバンドウロ")) return ROUTE_10; // nda-route10-v1 ひらがな・漢数字表記も一致
   if (normalized.includes("ダイキノコ")) return DAI_KINOKO;
   if (normalized.includes("レジェンドプレート")) return LEGEND_PLATE;
   if (normalized.includes("いでんしのくさび")) return DNA_SPLICERS;
