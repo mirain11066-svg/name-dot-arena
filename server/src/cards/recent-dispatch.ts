@@ -66,7 +66,9 @@ import { akaza20261227Card } from "./akaza-20261227"; // nda-akaza-v1
 import { mitsuri20261227Card } from "./mitsuri-20261227"; // nda-mitsuri-v1
 import { zenitsu20261227Card } from "./zenitsu-20261227"; // nda-zenitsu-v1
 import { senya20261227Card } from "./senya-20261227"; // nda-senya-v1
+import { veronica20261227Card } from "./veronica-20261227"; // nda-veronica-v1
 export function recentFixedCard(name) {
+  const vr = veronica20261227Card(name); if (vr) return vr; // nda-veronica-v1 ベロニカ乃木憂助仕様・旧定義より先
   const akz = akaza20261227Card(name); if (akz) return akz; // nda-akaza-v1 猗窩座乃木憂助仕様・旧定義より先
   const sn = senya20261227Card(name); if (sn) return sn; // nda-senya-v1 セーニャ最終版・旧定義より先
   const zn = zenitsu20261227Card(name); if (zn) return zn; // nda-zenitsu-v1 我妻善逸乃木憂助仕様・旧定義より先

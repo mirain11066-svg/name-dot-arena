@@ -985,6 +985,7 @@ import { AKAZA_HP } from "./cards/akaza-20261227"; // nda-akaza-v1
 import { MITSURI_HP } from "./cards/mitsuri-20261227"; // nda-mitsuri-v1
 import { ZENITSU_HP } from "./cards/zenitsu-20261227"; // nda-zenitsu-v1
 import { SENYA_HP } from "./cards/senya-20261227"; // nda-senya-v1
+import { VERONICA_HP } from "./cards/veronica-20261227"; // nda-veronica-v1
 import { KAMEN_RIDER_DEFS } from "./cards/kamen-rider";
 import { SENTAI_DEFS } from "./cards/sentai";
 import { PRECURE_DEFS } from "./cards/precure";
@@ -6686,6 +6687,7 @@ var FINAL_HP_PIN = {
 };
 function remapHpForBalanceInner(card) {
   if (card.appearance?.species && AKAZA_HP[card.appearance.species]) return { ...card, hp: AKAZA_HP[card.appearance.species] }; // nda-akaza-v1 指定HP1090
+  if (card.appearance?.species && VERONICA_HP[card.appearance.species]) return { ...card, hp: VERONICA_HP[card.appearance.species] }; // nda-veronica-v1 指定HP940
   if (card.appearance?.species && SENYA_HP[card.appearance.species]) return { ...card, hp: SENYA_HP[card.appearance.species] }; // nda-senya-v1 指定HP925/1050
   if (card.appearance?.species && ZENITSU_HP[card.appearance.species]) return { ...card, hp: ZENITSU_HP[card.appearance.species] }; // nda-zenitsu-v1 指定HP965/1040
   if (card.appearance?.species && MITSURI_HP[card.appearance.species]) return { ...card, hp: MITSURI_HP[card.appearance.species] }; // nda-mitsuri-v1 指定HP1045

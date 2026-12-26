@@ -37,7 +37,8 @@ import { AKAZA_EFFECTS } from "./akaza-effects"; // nda-akaza-v1
 import { MITSURI_EFFECTS } from "./mitsuri-effects"; // nda-mitsuri-v1
 import { ZENITSU_EFFECTS } from "./zenitsu-effects"; // nda-zenitsu-v1
 import { SENYA_EFFECTS } from "./senya-effects"; // nda-senya-v1
-const TABLE_EFFECTS = { ...KAMEN_RIDER_EFFECTS, ...SENTAI_EFFECTS, ...PRECURE_EFFECTS, ...BSD_EFFECTS, ...YAIBA_EFFECTS, ...FFX_EFFECTS, ...FF20261219_EFFECTS, ...DQM4_EFFECTS, ...DQM3_EFFECTS, ...IRURUKA_EFFECTS, ...DQMSL_EFFECTS, ...YW3_EFFECTS, ...BLEACH_EFFECTS, ...BLEACH2_EFFECTS, ...HEROACA_EFFECTS, ...HEROACA2_EFFECTS, ...KIMETSU_EFFECTS, ...HAIKYUU_EFFECTS, ...GINTAMA_EFFECTS, ...SHINGEKI_EFFECTS, ...BLACKCLOVER_EFFECTS, ...TOKYOGHOUL_EFFECTS, ...KORUNI_EFFECTS, ...ROHAN_EFFECTS, ...JOSUKE_EFFECTS, ...JOTARO_EFFECTS, ...TETO_EFFECTS, ...LILLIE_EFFECTS, ...AKAI_EFFECTS, ...MIKU_EFFECTS, ...CONNIE_EFFECTS, ...HIKARI_EFFECTS, ...MIKEY_EFFECTS, ...KIZUNA_EFFECTS, ...GINTOKI_EFFECTS, ...AKAZA_EFFECTS, ...MITSURI_EFFECTS, ...ZENITSU_EFFECTS, ...SENYA_EFFECTS } // nda-senya-v1; // nda-zenitsu-v1; // nda-gintoki-v1 // nda-kizuna-v1 // nda-miku-v1 // nda-teto-v1 // nda-koruni-v1 // nda-yw3-100-v1
+import { VERONICA_EFFECTS } from "./veronica-effects"; // nda-veronica-v1
+const TABLE_EFFECTS = { ...KAMEN_RIDER_EFFECTS, ...SENTAI_EFFECTS, ...PRECURE_EFFECTS, ...BSD_EFFECTS, ...YAIBA_EFFECTS, ...FFX_EFFECTS, ...FF20261219_EFFECTS, ...DQM4_EFFECTS, ...DQM3_EFFECTS, ...IRURUKA_EFFECTS, ...DQMSL_EFFECTS, ...YW3_EFFECTS, ...BLEACH_EFFECTS, ...BLEACH2_EFFECTS, ...HEROACA_EFFECTS, ...HEROACA2_EFFECTS, ...KIMETSU_EFFECTS, ...HAIKYUU_EFFECTS, ...GINTAMA_EFFECTS, ...SHINGEKI_EFFECTS, ...BLACKCLOVER_EFFECTS, ...TOKYOGHOUL_EFFECTS, ...KORUNI_EFFECTS, ...ROHAN_EFFECTS, ...JOSUKE_EFFECTS, ...JOTARO_EFFECTS, ...TETO_EFFECTS, ...LILLIE_EFFECTS, ...AKAI_EFFECTS, ...MIKU_EFFECTS, ...CONNIE_EFFECTS, ...HIKARI_EFFECTS, ...MIKEY_EFFECTS, ...KIZUNA_EFFECTS, ...GINTOKI_EFFECTS, ...AKAZA_EFFECTS, ...MITSURI_EFFECTS, ...ZENITSU_EFFECTS, ...SENYA_EFFECTS, ...VERONICA_EFFECTS } // nda-veronica-v1; // nda-senya-v1; // nda-zenitsu-v1; // nda-gintoki-v1 // nda-kizuna-v1 // nda-miku-v1 // nda-teto-v1 // nda-koruni-v1 // nda-yw3-100-v1
 
 // 表記統一 (2026-12-14): stored cards may still carry the
 // old wording; normalize at display / detection time.
@@ -79,6 +80,7 @@ export function defenseOf(c: {
   if (c.name === "佐野万次郎（マイキー）" || c.name === "佐野万次郎" || c.name === "マイキー") return 38 + lvBonus; // nda-mikey-v1 指定ぼうぎょ38
   if (c.name === "甘露寺蜜璃") return 36 + lvBonus; // nda-mitsuri-v1 指定ぼうぎょ36（旧表34より先）
   if (c.name === "セーニャ（覚醒）" || (c.name === "セーニャ" && c.subElementId === "wind")) return 41 + lvBonus; // nda-senya-v1 覚醒ぼうぎょ41
+  if (c.name === "ベロニカ") return 30 + lvBonus; // nda-veronica-v1 指定ぼうぎょ30
   if (c.name === "セーニャ") return 35 + lvBonus; // nda-senya-v1 通常ぼうぎょ35
   if (c.name === "我妻善逸") return 31 + lvBonus; // nda-zenitsu-v1 指定ぼうぎょ31
   if (c.name === "我妻善逸（覚醒）") return 34 + lvBonus; // nda-zenitsu-v1 指定ぼうぎょ34
