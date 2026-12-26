@@ -17,6 +17,29 @@ import "./kourin-ui-art";
 installArtFallback();
 applyFpsMode(); // nda-fps-setting-v1: 保存済みFPS設定を起動時に反映
 installI18nDom(); // nda-i18n-major-v2: 主要画面の直書きUI文言を辞書で置換
+
+// nda-dotfont-all-v1 (2026-12-27): 全文字ドット化。CSSが届かない
+// canvas描画(マップ名・数字等)の ctx.font も DotGothic16 に寄せ、
+// 起動直後に読み込みを始めて字面の切り替わりを最小にする。
+try {
+  document.fonts?.load('16px "DotGothic16"').catch(() => { /* ignore */ });
+  const proto = CanvasRenderingContext2D.prototype;
+  const desc = Object.getOwnPropertyDescriptor(proto, "font");
+  if (desc?.get && desc?.set && !(proto as unknown as { __ndaDotFont?: boolean }).__ndaDotFont) {
+    (proto as unknown as { __ndaDotFont?: boolean }).__ndaDotFont = true;
+    Object.defineProperty(proto, "font", {
+      configurable: true,
+      enumerable: desc.enumerable,
+      get() { return desc.get!.call(this); },
+      set(v: string) {
+        try {
+          const m = String(v).match(/^(.*?)([\d.]+(?:px|pt|em|rem|%)(?:\/\S+)?)\s+(.+)$/);
+          desc.set!.call(this, m ? `${m[1]}${m[2]} "DotGothic16", "Hiragino Kaku Gothic ProN", sans-serif` : v);
+        } catch { desc.set!.call(this, v); }
+      },
+    });
+  }
+} catch { /* ignore */ }
 // nda-surume-deep-v3: 通信が切れたら画面上部に理由と復帰方法を出す。
 // 無反応＝壊れた、に見えるのを防ぐ。戻ったら自動で消える。
 {
@@ -376,7 +399,7 @@ class NdaErrorBoundary extends Component<{ children: ReactNode }, { failed: bool
   render() {
     if (!this.state.failed) return this.props.children;
     return (
-      <div style={{ position: "fixed", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14, background: "linear-gradient(180deg,#4f9fe0,#cfeafb 58%,#e8d29a)", color: "#4a3200", fontFamily: "sans-serif", textAlign: "center", padding: 24 }}>
+      <div style={{ position: "fixed", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14, background: "linear-gradient(180deg,#4f9fe0,#cfeafb 58%,#e8d29a)", color: "#4a3200", fontFamily: "\"DotGothic16\", sans-serif", textAlign: "center", padding: 24 }}>
         <div style={{ fontSize: "clamp(28px,7vw,56px)", fontWeight: 800 }}>ネームドットアリーナ</div>
         <button type="button" onClick={() => { try { sessionStorage.removeItem("nda-error-recover-v4"); } catch { /* ignore */ } location.reload(); }} style={{ fontSize: 18, fontWeight: 700, padding: "12px 22px", borderRadius: 999, border: "3px solid #b8860b", background: "#fff8e1", color: "#4a3200", cursor: "pointer" }}>
           読み込みに失敗したよ。タップして読み直す
@@ -451,7 +474,7 @@ import("./App").then(({ App }) => {
       "top:calc(env(safe-area-inset-top, 0px) + 8px);z-index:2147483646;" +
       "pointer-events:none;padding:5px 16px;border-radius:999px;" +
       "border:2px solid #b8860b;background:linear-gradient(180deg,#fffaf0,#f3e2b3);" +
-      "color:#6b4d12;font:800 13px sans-serif;letter-spacing:.12em;" +
+      "color:#6b4d12;font:800 13px \"DotGothic16\",sans-serif;letter-spacing:.12em;" +
       "box-shadow:0 2px 8px rgba(74,48,0,.35)";
     document.body.appendChild(badge);
   };

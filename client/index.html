@@ -54,9 +54,12 @@
          先に接続しておき、最初の絵表示・通信の待ちを減らす -->
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <link rel="preconnect" href="https://name-dot-arena.name-dot-arena.workers.dev" crossorigin />
+    <!-- nda-dotfont-all-v1 (2026-12-27): 数字・名前・全ての文字をゲーム風ドットに。
+         DotGothic16 (Fontworks, SIL OFL 1.1・商用/再配布可) 1書体だけを通常読み込みし、
+         丸ゴシック/ポップ体は外して軽量化と字面の統一を両立する -->
     <link
-      href="https://fonts.googleapis.com/css2?family=DotGothic16&family=M+PLUS+Rounded+1c:wght@700;800&family=Mochiy+Pop+One&family=Yusei+Magic&display=swap"
-      rel="stylesheet" media="print" onload="this.media='all'"
+      href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap"
+      rel="stylesheet"
     />
     <link rel="icon" type="image/png" href="./embedded-art/app-icon-192.png" />
     <title>ネームドットアリーナ | 名前でカードが生まれる無料ドット絵カードバトル</title>
@@ -78,7 +81,8 @@
     <!-- nda-polish-boot-live-v1: 読み込み中→失敗の文言変化を読み上げにも伝える（aria-live） -->
     <style>
       /* nda-poipro-boot-v1 (2026-12-20): 真っ暗画面に丸アイコンが薄ら浮かび、下に白ドットPOILAB。明転でタイトルへ */
-      #nda-boot-splash{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;transition:opacity .9s ease}
+      body{font-family:"DotGothic16","Hiragino Kaku Gothic ProN",sans-serif}
+      #nda-boot-splash{font-family:"DotGothic16","Hiragino Kaku Gothic ProN",sans-serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;transition:opacity .9s ease}
       #nda-boot-splash.nda-boot-fadeout{opacity:0}
       /* nda-boot-small-v1: ロード画面のアイコンとPOILABを小さく */
       .nda-poipro-icon{width:min(56px,15vw);height:min(56px,15vw);border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,.85);box-shadow:0 0 42px rgba(140,220,255,.45);opacity:0;animation:nda-poipro-in 1.6s ease .15s forwards}

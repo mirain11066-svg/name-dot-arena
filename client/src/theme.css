@@ -15637,3 +15637,29 @@ body[data-nda-tut-step="battle-fight"] .nda-conv-root--wait * {
 @media (prefers-reduced-motion: reduce) {
   .nda-item-bag--chance { animation: none !important; filter: drop-shadow(0 0 8px rgba(56,189,248,.9)); }
 }
+
+/* nda-dotfont-all-v1 (2026-12-27, 未來指示「数字、名前、全ての文字を
+   ゲーム風ドットに」): 画面内の全文字(名前・数字・英字・説明・ボタン・
+   入力欄・プレースホルダ・ルビ)を DotGothic16 (Fontworks, SIL OFL 1.1)
+   に統一する。インラインstyleや個別クラスの書体指定にも勝つよう
+   !important で末尾固定。DotGothic16に無い記号だけ後段へフォールバック。
+   読みやすさ: カーニング/合字を止めてドットの字面を崩さず、
+   小さいルビは潰れない下限を付ける。寸法指定は変えないので
+   見切れ・はみ出しのレイアウト前提は従来通り。 */
+html, body, button, input, select, textarea, optgroup {
+  font-family: "DotGothic16", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+}
+*, *::before, *::after, *::placeholder, *::marker {
+  font-family: "DotGothic16", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif !important;
+}
+body {
+  font-kerning: none;
+  font-variant-ligatures: none;
+  text-rendering: optimizeSpeed;
+}
+rt {
+  font-size: max(9px, 0.55em);
+}
+.font-dot, .font-pop, .font-round {
+  font-family: "DotGothic16", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif !important;
+}
