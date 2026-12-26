@@ -341,13 +341,14 @@ export const FIELD_INFO: Record<string, string> = {
   "天界": "場効果。3ターンのあいだ、回復効果が1.5倍になる。新しい場が出ると上書きされる。",
   "ひでり": "場効果。3ターンのあいだ、ファイアのわざの威力が1.5倍になり、ウォータのわざの威力が0.5倍になる。新しい場が出ると上書きされる。",
   "あめ": "場効果。3ターンのあいだ、ウォータのわざの威力が1.5倍になり、ファイアのわざの威力が0.5倍になる。新しい場が出ると上書きされる。",
+  "都": "場効果。3ターンのあいだ、敵味方全員のすばやさが2倍になる。ダークネスのわざを使用したカードは拘束状態になる。新しい場が出ると上書きされる。", // nda-hiun-city-v1
 };
 
 // Field names are matched only in their field forms so place
 // names and move names （冥界の門・天界の祈り・リバース・〇〇等）
 // are left alone. ひでり is distinctive enough to match bare.
 export const FIELD_NAME_PATTERN =
-  /(冥界(?=[』」]?にする|状態|では|のとき|中|（)|リバース(?=[』」]?にする|状態|では|中|（|、|。)|天界(?=[』」]?にする|状態|では|のとき|中|（)|ひでり|あめ(?=状態|ふらし|のとき|中))/g;
+  /(冥界(?=[』」]?にする|状態|では|のとき|中|（)|リバース(?=[』」]?にする|状態|では|中|（|、|。)|天界(?=[』」]?にする|状態|では|のとき|中|（)|ひでり|あめ(?=状態|ふらし|のとき|中)|都(?=[』」]にする|状態|では|のとき|（))/g; // nda-hiun-city-v1 都は場の形だけ黄色
 
 export function isHealSkill(skillName: string): boolean {
   return (
@@ -14701,6 +14702,7 @@ const GEN_TARGET_LABEL: Record<GenItemTarget, string> = {
 const GEN_FIELD_LABEL: Record<string, string> = {
   tenkai: "天界（回復効果1.5倍）", meikai: "冥界（回復がダメージ）",
   reverse: "リバース（すばやさ低い順）", hidari: "ひでり（ファイア威力1.5倍）",
+  miyako: "都（全員すばやさ2倍・ダークネスで拘束）", // nda-hiun-city-v1
 };
 
 function genOpDesc(o: GenItemOp): string {
@@ -16255,6 +16257,22 @@ export const FOCUS_SASH: ItemEffectDef = {
   cpuEpithet: "気合の赤帯",
 };
 
+// ヒウンシティ (player spec 2026-12-27, nda-hiun-city-v1):
+// fixed item. 3ターンの間、場を『都』にする。都では敵味方
+// 関係なく全員のすばやさが2倍になり、ダークネスのわざを
+// 使用したカードは拘束状態になる (battle.tsx miyakoActive /
+// effSpd / executeRound). 場は1つだけで、別場で上書きされ、
+// 重ね掛けはしない (setGenericField が単一状態を置き換える)。
+export const HIUN_CITY: ItemEffectDef = {
+  kind: "gen",
+  label: "場・都",
+  desc: "場を3ターンの間『都』にする。敵味方全員のすばやさが2倍になり、ダークネスのわざを使用したカードは拘束状態になる。",
+  cpuName: "ヒウンシティ",
+  cpuEpithet: "海に開く大都市",
+  gen: [{ op: "field", target: "everyone", field: "miyako", amount: 3 }],
+  category: "field",
+};
+
 // いでんしのくさび (DNA Splicers): the key item of
 // キュレム's fusion — a fixed item like the mega stones,
 // never a hashed catalog effect. Used on キュレム in
@@ -16484,6 +16502,7 @@ export function itemEffectFor(cardName: string): ItemEffectDef {
   if (normalized.includes("カラマネナイト")) return MEGA_STONE_ML;
   if (normalized.includes("ガルーラナイト")) return MEGA_STONE_KH;
   if (normalized.includes("ヤドランナイト")) return MEGA_STONE_YD;
+  if (normalized.includes("ヒウンシティ")) return HIUN_CITY; // nda-hiun-city-v1 ひらがな表記も normalized で一致
   if (normalized.includes("ダイキノコ")) return DAI_KINOKO;
   if (normalized.includes("レジェンドプレート")) return LEGEND_PLATE;
   if (normalized.includes("いでんしのくさび")) return DNA_SPLICERS;

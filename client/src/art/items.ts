@@ -113,6 +113,7 @@ import itemlovelypadArt from "../assets/itemlovelypad-art.webp";
 import itemprincessperfumeArt from "../assets/itemprincessperfume-art.webp";
 import kaifukuPotionArt from "../assets/kaifuku-potion-art-v1.webp"; // nda-rental-item-art-20261220 回復ポーション
 import kizugusuriArt from "../assets/kizugusuri-art-v1.webp"; // nda-rental-item-art-20261220 きずぐすり
+import hiunCityArt from "../assets/hiun-city-art-v1.webp"; // nda-hiun-city-v1 ヒウンシティ（添付参考で生成・文字なし・横構図）
 
 export const ART: Record<string, { src: string; objectPosition: string }> = {
   "いでんしのくさび": { src: dnasplicersArt, objectPosition: "50% 50%" },
@@ -229,4 +230,5 @@ export const ART: Record<string, { src: string; objectPosition: string }> = {
   "回復ポーション": { src: kaifukuPotionArt, objectPosition: "50% 50%" }, // nda-rental-item-art-20261220
   "きずぐすり": { src: kizugusuriArt, objectPosition: "50% 50%" }, // nda-rental-item-art-20261220
   "傷薬": { src: kizugusuriArt, objectPosition: "50% 50%" }, // nda-rental-item-art-20261220
+  "ヒウンシティ": { src: hiunCityArt, objectPosition: "50% 50%" }, // nda-hiun-city-v1
 };
