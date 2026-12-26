@@ -16628,3 +16628,75 @@ body .battle-stage .battle-arena:has(.nda-ally-popped) .foe-row {
   .nda-chest-card-reveal::before,.nda-chest-card-reveal::after{animation-iteration-count:2 !important}
   .nda-chest-reward-head,.nda-chest-card-reveal-text{animation-iteration-count:4 !important}
 }
+
+/* nda-item-chance-cutin-fix-v1 (未來指定2026-12-27「アイテム
+   チャンスが来た時のカットイン直して」): 旧帯は幅104vw＋
+   回転で横にはみ出し、タイトル最大52px nowrapがスマホ幅に
+   収まらず、ラウンドポップ・カード列に被っていた。復活に
+   あたり、わざカットイン (attack-zoom-band) と同じ斜め帯・
+   transform/opacityのみの動きに統一しつつ、帯は画面内に
+   収まる幅・小さめの高さにし、画面中央の空きへタップ透過
+   で出す（表示タイミングは battle.tsx 側でラウンドポップ
+   終了後）。敵の紫帯も旧より大きくしない。影は1枚だけ、
+   blur/backdropなしで重くしない。 */
+.nda-item-chance-cutin-wrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 132px;
+  margin-top: -66px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 60;
+}
+.nda-item-chance-band {
+  display: flex !important;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: min(560px, 92vw);
+  max-width: 92vw;
+  box-sizing: border-box;
+  padding: 12px 14px 14px;
+  transform: rotate(-3deg);
+  box-shadow: 0 10px 24px rgba(122,60,0,.45);
+  animation: nda-item-chance-cutin-fix-in 1.35s cubic-bezier(.16,.84,.3,1) both;
+  will-change: transform, opacity;
+}
+.nda-item-chance-band--foe {
+  box-shadow: 0 10px 24px rgba(88,28,135,.45);
+}
+.nda-item-chance-band-icon {
+  flex: 0 0 auto;
+  width: clamp(32px, 10vw, 48px);
+  height: clamp(32px, 10vw, 48px);
+  background-image: url(./embedded-art/ui-item-chance.webp);
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.nda-item-chance-title {
+  min-width: 0;
+  font-size: clamp(19px, 6vw, 36px);
+  letter-spacing: .02em;
+  white-space: nowrap;
+}
+@keyframes nda-item-chance-cutin-fix-in {
+  0% { transform: translateX(-115%) rotate(-3deg); opacity: 0; }
+  16% { transform: translateX(2%) rotate(-3deg); opacity: 1; }
+  24% { transform: translateX(0) rotate(-3deg); opacity: 1; }
+  80% { transform: translateX(0) rotate(-3deg); opacity: 1; }
+  100% { transform: translateX(115%) rotate(-3deg); opacity: 0; }
+}
+html[data-nda-fps="30"] .battle-arena .nda-item-chance-band {
+  animation-duration: 1.35s !important;
+  animation-iteration-count: 1 !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nda-item-chance-band { animation: none !important; }
+}
