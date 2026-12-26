@@ -584,4 +584,8 @@ for (const alias of ["河内亞也子", "河内亜也子", "こうちあやこ",
 for (const alias of ["コニー・スプリンガー", "こにー・すぷりんがー", "コニースプリンガー", "こにーすぷりんがー", "Connie Springer", "Springer Connie", "コニー・スプリンガー（進撃の巨人）", "進撃の巨人のコニー・スプリンガー", "進撃の巨人のコニー"]) {
   ALIAS_CANONICAL[alias] = "コニー・スプリンガー";
 }
+// nda-hikari-v1 ヒカリ（ポケットモンスター）別名（裸名ヒカリ/ひかりはゼノブレイド2等と衝突するため登録しない）
+for (const alias of ["ヒカリ（ポケットモンスター）", "ひかり（ぽけっとものすたー）", "ポケットモンスターのヒカリ", "ポケモンのヒカリ", "シンオウのヒカリ", "しんおうのひかり", "ヒカリ（シンオウ）", "Dawn", "Hikari (Pokemon)", "Hikari (Pokémon)"]) {
+  ALIAS_CANONICAL[alias] = "ヒカリ（ポケットモンスター）";
+}
 export var ROWLET_NAMES = ["モクロー", "Rowlet"];

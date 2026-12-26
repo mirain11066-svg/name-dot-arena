@@ -164,6 +164,7 @@ import { ART as ART_akai } from "./akai"; // nda-akai-v1
 import { ART as ART_lillie } from "./lillie"; // nda-lillie-v2
 import { ART as ART_miku } from "./miku"; // nda-miku-v1
 import { ART as ART_connie } from "./connie"; // nda-connie-v1
+import { ART as ART_hikari } from "./hikari"; // nda-hikari-v1
 import { ART as ART_tutorial_rentals } from "./tutorial-rentals"; // nda-tutorial-rentals-v1
 import { ART as ART_jojo } from "./jojo";
 import { ART as ART_hunterhunter } from "./hunterhunter";
@@ -566,7 +567,8 @@ export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string
   ...ART_akai, // nda-akai-v1 新規生成絵・旧絵より後勝ち
   ...ART_lillie, // nda-lillie-v2 差し替え絵・旧絵より後勝ち
   ...ART_miku, // nda-miku-v1 差し替え絵・旧絵より後勝ち
-  ...ART_connie, // nda-connie-v1 差し替え絵・旧絵より後勝ち（最末尾）
+  ...ART_connie, // nda-connie-v1 差し替え絵・旧絵より後勝ち
+  ...ART_hikari, // nda-hikari-v1 新規生成絵（最末尾）
 };
 
 export const ITEM_ART: Record<string, { src: string; objectPosition: string }> = {
