@@ -70,3 +70,6 @@ WORK_BY_SPECIES["gtgintoki"] = "銀魂"; // nda-gintoki-v1
 WORK_BY_SPECIES["kimetsu029"] = "鬼滅の刃"; // nda-akaza-v1
 WORK_BY_SPECIES["kimetsu002"] = "鬼滅の刃"; // nda-zenitsu-v1
 WORK_BY_SPECIES["zenitsu-awakened"] = "鬼滅の刃"; // nda-zenitsu-v1
+WORK_BY_SPECIES["serena"] = "ドラゴンクエストXI"; // nda-senya-v1
+WORK_BY_SPECIES["serena-awakened"] = "ドラゴンクエストXI"; // nda-senya-v1
+WORK_BY_SPECIES["veronica"] = "ドラゴンクエストXI"; // nda-senya-v1

@@ -61,6 +61,7 @@ import { GINTOKI_RARITY } from "./cards/gintoki-20261227"; // nda-gintoki-v1
 import { AKAZA_RARITY } from "./cards/akaza-20261227"; // nda-akaza-v1
 import { MITSURI_RARITY } from "./cards/mitsuri-20261227"; // nda-mitsuri-v1
 import { ZENITSU_RARITY } from "./cards/zenitsu-20261227"; // nda-zenitsu-v1
+import { SENYA_RARITY } from "./cards/senya-20261227"; // nda-senya-v1
 import { DQM3_RARITY } from "./cards/dqm3"; // nda-dqm3-120-v1
 import { DQMSL_RARITY } from "./cards/dqmsl"; // nda-dqmsl-910-v1
 import { IRURUKA_RARITY } from "./cards/iruruka"; // nda-iruruka-476-v1
@@ -1700,6 +1701,7 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   // though his strength score alone would rank him SSR.
   const species = c.species ?? (c as { appearance?: { species?: string } }).appearance?.species;
   if (species && AKAZA_RARITY[species]) return AKAZA_RARITY[species] as StrengthRarity; // nda-akaza-v1 UR
+  if (species && SENYA_RARITY[species]) return SENYA_RARITY[species] as StrengthRarity; // nda-senya-v1 SR/UR
   if (species && ZENITSU_RARITY[species]) return ZENITSU_RARITY[species] as StrengthRarity; // nda-zenitsu-v1 SSR/UR
   if (species && MITSURI_RARITY[species]) return MITSURI_RARITY[species] as StrengthRarity; // nda-mitsuri-v1 UR
   if (species && GINTOKI_RARITY[species]) return GINTOKI_RARITY[species] as StrengthRarity; // nda-gintoki-v1 UR
@@ -5463,6 +5465,7 @@ export const Actions = {
       // those rows in place on listing, not only on re-summon.
       const FIXED_UPGRADE_NAMES = new Set([
         "猗窩座", "あかざ", // nda-akaza-v1 所持済み旧猗窩座を乃木憂助仕様・新絵へ寄せる
+        "セーニャ", "せーにゃ", "セーニャ（覚醒）", // nda-senya-v1 所持済み旧セーニャを最終版・新絵へ寄せる
         "我妻善逸", "あがつまぜんいつ", "我妻善逸（覚醒）", // nda-zenitsu-v1 所持済み旧我妻善逸を乃木憂助仕様・新絵へ寄せる
         "甘露寺蜜璃", "かんろじみつり", // nda-mitsuri-v1 所持済み旧甘露寺蜜璃を乃木憂助仕様・新絵へ寄せる
         "坂田銀時", "さかたぎんとき", "銀時", "ぎんとき", "銀さん", // nda-gintoki-v1 所持済み旧坂田銀時を乃木憂助仕様・新絵へ寄せる

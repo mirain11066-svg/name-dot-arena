@@ -36,7 +36,8 @@ import { GINTOKI_EFFECTS } from "./gintoki-effects"; // nda-gintoki-v1
 import { AKAZA_EFFECTS } from "./akaza-effects"; // nda-akaza-v1
 import { MITSURI_EFFECTS } from "./mitsuri-effects"; // nda-mitsuri-v1
 import { ZENITSU_EFFECTS } from "./zenitsu-effects"; // nda-zenitsu-v1
-const TABLE_EFFECTS = { ...KAMEN_RIDER_EFFECTS, ...SENTAI_EFFECTS, ...PRECURE_EFFECTS, ...BSD_EFFECTS, ...YAIBA_EFFECTS, ...FFX_EFFECTS, ...FF20261219_EFFECTS, ...DQM4_EFFECTS, ...DQM3_EFFECTS, ...IRURUKA_EFFECTS, ...DQMSL_EFFECTS, ...YW3_EFFECTS, ...BLEACH_EFFECTS, ...BLEACH2_EFFECTS, ...HEROACA_EFFECTS, ...HEROACA2_EFFECTS, ...KIMETSU_EFFECTS, ...HAIKYUU_EFFECTS, ...GINTAMA_EFFECTS, ...SHINGEKI_EFFECTS, ...BLACKCLOVER_EFFECTS, ...TOKYOGHOUL_EFFECTS, ...KORUNI_EFFECTS, ...ROHAN_EFFECTS, ...JOSUKE_EFFECTS, ...JOTARO_EFFECTS, ...TETO_EFFECTS, ...LILLIE_EFFECTS, ...AKAI_EFFECTS, ...MIKU_EFFECTS, ...CONNIE_EFFECTS, ...HIKARI_EFFECTS, ...MIKEY_EFFECTS, ...KIZUNA_EFFECTS, ...GINTOKI_EFFECTS, ...AKAZA_EFFECTS, ...MITSURI_EFFECTS, ...ZENITSU_EFFECTS } // nda-zenitsu-v1; // nda-gintoki-v1 // nda-kizuna-v1 // nda-miku-v1 // nda-teto-v1 // nda-koruni-v1 // nda-yw3-100-v1
+import { SENYA_EFFECTS } from "./senya-effects"; // nda-senya-v1
+const TABLE_EFFECTS = { ...KAMEN_RIDER_EFFECTS, ...SENTAI_EFFECTS, ...PRECURE_EFFECTS, ...BSD_EFFECTS, ...YAIBA_EFFECTS, ...FFX_EFFECTS, ...FF20261219_EFFECTS, ...DQM4_EFFECTS, ...DQM3_EFFECTS, ...IRURUKA_EFFECTS, ...DQMSL_EFFECTS, ...YW3_EFFECTS, ...BLEACH_EFFECTS, ...BLEACH2_EFFECTS, ...HEROACA_EFFECTS, ...HEROACA2_EFFECTS, ...KIMETSU_EFFECTS, ...HAIKYUU_EFFECTS, ...GINTAMA_EFFECTS, ...SHINGEKI_EFFECTS, ...BLACKCLOVER_EFFECTS, ...TOKYOGHOUL_EFFECTS, ...KORUNI_EFFECTS, ...ROHAN_EFFECTS, ...JOSUKE_EFFECTS, ...JOTARO_EFFECTS, ...TETO_EFFECTS, ...LILLIE_EFFECTS, ...AKAI_EFFECTS, ...MIKU_EFFECTS, ...CONNIE_EFFECTS, ...HIKARI_EFFECTS, ...MIKEY_EFFECTS, ...KIZUNA_EFFECTS, ...GINTOKI_EFFECTS, ...AKAZA_EFFECTS, ...MITSURI_EFFECTS, ...ZENITSU_EFFECTS, ...SENYA_EFFECTS } // nda-senya-v1; // nda-zenitsu-v1; // nda-gintoki-v1 // nda-kizuna-v1 // nda-miku-v1 // nda-teto-v1 // nda-koruni-v1 // nda-yw3-100-v1
 
 // 表記統一 (2026-12-14): stored cards may still carry the
 // old wording; normalize at display / detection time.
@@ -77,6 +78,8 @@ export function defenseOf(c: {
   if (c.name === "コニー・スプリンガー") return 33 + lvBonus; // nda-connie-v1 指定ぼうぎょ33（旧表31より先）
   if (c.name === "佐野万次郎（マイキー）" || c.name === "佐野万次郎" || c.name === "マイキー") return 38 + lvBonus; // nda-mikey-v1 指定ぼうぎょ38
   if (c.name === "甘露寺蜜璃") return 36 + lvBonus; // nda-mitsuri-v1 指定ぼうぎょ36（旧表34より先）
+  if (c.name === "セーニャ" && c.subElementId === "wind") return 41 + lvBonus; // nda-senya-v1 覚醒ぼうぎょ41
+  if (c.name === "セーニャ") return 35 + lvBonus; // nda-senya-v1 通常ぼうぎょ35
   if (c.name === "我妻善逸") return 31 + lvBonus; // nda-zenitsu-v1 指定ぼうぎょ31
   if (c.name === "我妻善逸（覚醒）") return 34 + lvBonus; // nda-zenitsu-v1 指定ぼうぎょ34
   const yw3Def = YW3_DEF[c.name]; if (yw3Def) return yw3Def + lvBonus; // nda-yw3-100-v1 指定ぼうぎょ
@@ -13046,6 +13049,20 @@ export function zenitsuAwakenedForm(f: Fighter): Fighter {
     skill2Desc: "神速の踏み込みで斬り抜け、30%で麻痺。使った後はすばやさが1段階下がる。使った後は4ターン使えない。わざ3「雷の呼吸 漆ノ型・火雷神」威力300・近単・30%麻痺・必中・CT5も使える。",
     abilityName: "覚醒の集中", abilityDesc: "クリティカル率が上がる（常時）。攻撃を受けた時、30%の確率で回避する（1ターンに1回まで）。",
     appearance: { ...f.appearance, species: "zenitsu-awakened", primary: "#f59e0b", secondary: "#1f2937", accent: "#22d3ee" } };
+}
+
+// セーニャ覚醒 (2026-12-27, nda-senya-v1): 双子の絆・覚醒で味方
+// ベロニカが倒れた時1回、名前はセーニャのまま「目覚めし」へ。
+// UR・ホーリー・ウィンド、HP1050基準・こうげき47・ぼうぎょ41・すばやさ42、HP残り引き継ぎ。
+export function senyaAwakenedForm(f: Fighter): Fighter {
+  return { ...f, name: "セーニャ", epithet: "目覚めし", rarity: "legend",
+    hp: 1050, atk: 47, def: 41, spd: 42, elementId: "light", subElementId: "wind",
+    skill1Name: "メラガイアー", skill1Power: 292, skill1Element: "flame",
+    skill1Desc: "極大の火球を敵1体に遠距離から放つ。30%の確率で相手をやけど状態にする。",
+    skill2Name: "バギムーチョ", skill2Power: 130, skill2Element: "wind",
+    skill2Desc: "巨大な真空の渦で敵全体を遠距離から切り裂く。各10%の確率で相手を出血状態にする。使った後は5ターン使えない。",
+    abilityName: "ラムダの祈り", abilityDesc: "自分がわざを使ったとき、追加のベホマラーで味方全体のHPを200回復する。",
+    appearance: { ...f.appearance, species: "serena-awakened", primary: "#1a9e4b", secondary: "#ffffff", accent: "#d92b3a" } };
 }
 
 // オリジナル変身 (nda-generic-transform-v1, 2026-12-27): アビリティ

@@ -65,8 +65,10 @@ import { gintoki20261227Card } from "./gintoki-20261227"; // nda-gintoki-v1
 import { akaza20261227Card } from "./akaza-20261227"; // nda-akaza-v1
 import { mitsuri20261227Card } from "./mitsuri-20261227"; // nda-mitsuri-v1
 import { zenitsu20261227Card } from "./zenitsu-20261227"; // nda-zenitsu-v1
+import { senya20261227Card } from "./senya-20261227"; // nda-senya-v1
 export function recentFixedCard(name) {
   const akz = akaza20261227Card(name); if (akz) return akz; // nda-akaza-v1 猗窩座乃木憂助仕様・旧定義より先
+  const sn = senya20261227Card(name); if (sn) return sn; // nda-senya-v1 セーニャ最終版・旧定義より先
   const zn = zenitsu20261227Card(name); if (zn) return zn; // nda-zenitsu-v1 我妻善逸乃木憂助仕様・旧定義より先
   const mt = mitsuri20261227Card(name); if (mt) return mt; // nda-mitsuri-v1 甘露寺蜜璃乃木憂助仕様・旧定義より先
   const gtok = gintoki20261227Card(name); if (gtok) return gtok; // nda-gintoki-v1 坂田銀時乃木憂助仕様・旧定義より先

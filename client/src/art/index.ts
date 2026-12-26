@@ -171,6 +171,7 @@ import { ART as ART_gintoki } from "./gintoki"; // nda-gintoki-v1
 import { ART as ART_akaza } from "./akaza"; // nda-akaza-v1
 import { ART as ART_mitsuri } from "./mitsuri"; // nda-mitsuri-v1
 import { ART as ART_zenitsu } from "./zenitsu"; // nda-zenitsu-v1
+import { ART as ART_senya } from "./senya"; // nda-senya-v1
 import { ART as ART_tutorial_rentals } from "./tutorial-rentals"; // nda-tutorial-rentals-v1
 import { ART as ART_jojo } from "./jojo";
 import { ART as ART_hunterhunter } from "./hunterhunter";
@@ -580,7 +581,8 @@ export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string
   ...ART_gintoki, // nda-gintoki-v1 差し替え絵・旧絵より後勝ち
   ...ART_akaza, // nda-akaza-v1 差し替え絵・旧絵より後勝ち
   ...ART_mitsuri, // nda-mitsuri-v1 差し替え絵・旧絵より後勝ち
-  ...ART_zenitsu, // nda-zenitsu-v1 差し替え絵・旧絵より後勝ち（最末尾）
+  ...ART_zenitsu, // nda-zenitsu-v1 差し替え絵・旧絵より後勝ち
+  ...ART_senya, // nda-senya-v1 差し替え絵・旧絵より後勝ち（最末尾）
 };
 
 export const ITEM_ART: Record<string, { src: string; objectPosition: string }> = {
