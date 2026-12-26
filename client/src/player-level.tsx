@@ -54,6 +54,7 @@ export const PLAYER_TITLE_VIEWS: PlayerTitleView[] = [
   { id: "lucky", level: 1, name: "ラッキーマン", frame: titleLv25 },
   { id: "sandbag", level: 1, name: "サンドバック", frame: titleLv10 },
   { id: "takada-god", level: 1, name: "神を召喚せし者", frame: titleLv100 },
+  { id: "yaju-inmu", level: 1, name: "淫夢厨", frame: titleLv100 }, // nda-yaju-inmu-v1
 ];
 
 export function titleViewById(id: string | null | undefined): PlayerTitleView {

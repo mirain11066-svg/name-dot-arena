@@ -548,6 +548,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     const title = PLAYER_TITLES.find((t) => t.id === String(args.titleId));
     if (title?.id === "lucky" && !db().claimedQuests.includes("chest-title-lucky")) throw new Error("その称号はまだ解放されていないよ");
     if (title?.id === "takada-god" && !db().cards.some((c) => c.appearance?.species === "takada")) throw new Error("その称号はまだ解放されていないよ");
+    if (title?.id === "yaju-inmu" && !db().cards.some((c) => c.appearance?.species === "yaju")) throw new Error("その称号はまだ解放されていないよ"); // nda-yaju-inmu-v1
     if (title?.id === "sandbag" && !db().claimedQuests.includes("title-sandbag")) throw new Error("その称号はまだ解放されていないよ");
     if (!title) throw new Error("その称号はないよ");
     if (levelFromExp(s.playerExp ?? 0) < title.level) {

@@ -35,6 +35,7 @@ export const PLAYER_TITLES: PlayerTitle[] = [
   { id: "lucky", level: 1, name: "ラッキーマン" }, // nda-victory-chest-v1 宝箱限定
   { id: "sandbag", level: 1, name: "サンドバック" }, // nda-sandbag-title-v1 10回敗北
   { id: "takada-god", level: 1, name: "神を召喚せし者" }, // nda-takada-title-v1 高田健志初入手
+  { id: "yaju-inmu", level: 1, name: "淫夢厨" }, // nda-yaju-inmu-v1 野獣先輩初入手
 ];
 
 export function titleById(id: string | null | undefined): PlayerTitle {

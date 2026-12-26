@@ -33,6 +33,7 @@ tutorialSlotLock,
 type TutorialKind,
 } from "./tutorial";
 import takadaThemeUrl from "./assets/takada-theme.mp3";
+import inmuKingUrl from "./assets/inmu-king.mp3"; // nda-yaju-inmu-v1
 import churiaSprite from "./assets/slime-sprite.webp"; // nda-lr-first-churia-v1
 // The player's own MP3 for everywhere OUTSIDE a battle.
 import menuBgmUrl from "./assets/menu-bgm.mp3";
@@ -336,6 +337,8 @@ function isTakadaThemePlaying(): boolean {
 let takadaPlayer: LoopPlayer | null = null;
 function playTakadaTheme() {
   try {
+    if (yajuPlayer) yajuPlayer.pause();
+    yajuThemePlaying = false;
     if (!takadaPlayer) {
       takadaPlayer = new LoopPlayer(takadaThemeUrl, 1, false);
       takadaPlayer.onEnded = () => {
@@ -355,6 +358,47 @@ function playTakadaTheme() {
 }
 function isTakadaCard(card: { appearance: unknown }): boolean {
   return (card.appearance as Appearance | undefined)?.species === "takada";
+}
+
+// nda-yaju-inmu-v1: 野獣先輩をガチャで出したら「INMU KING」を
+// 流し、称号「淫夢厨」とホームBGM「INMU KING」を入手する。
+// 高田健志テーマと同じく、ガチャの押下（名前一致）と出現時の
+// 2経路だけが音に触る。
+const YAJU_NAMES = [
+  "野獣先輩",
+  "田所浩二",
+  "インムキング",
+  "やじゅうせんぱい",
+  "たどころこうじ",
+  "Yaju Senpai",
+  "Tadokoro Koji",
+];
+let yajuThemePlaying = false;
+function isYajuThemePlaying(): boolean {
+  return yajuThemePlaying;
+}
+let yajuPlayer: LoopPlayer | null = null;
+function playYajuTheme() {
+  try {
+    if (takadaPlayer) takadaPlayer.pause();
+    takadaThemePlaying = false;
+    if (!yajuPlayer) {
+      yajuPlayer = new LoopPlayer(inmuKingUrl, 1, false);
+      yajuPlayer.onEnded = () => {
+        yajuThemePlaying = false;
+        evictAudioBuffer(inmuKingUrl);
+        window.dispatchEvent(new Event("nda-yaju-ended"));
+      };
+    }
+    yajuThemePlaying = true;
+    window.dispatchEvent(new Event("nda-yaju-theme"));
+    yajuPlayer.playFromStart();
+  } catch {
+    yajuThemePlaying = false;
+  }
+}
+function isYajuCard(card: { appearance: unknown }): boolean {
+  return (card.appearance as Appearance | undefined)?.species === "yaju";
 }
 
 
@@ -2196,6 +2240,14 @@ function SummonView({
         try { localStorage.setItem("nda-takada-bgm-unlocked", "1"); } catch { /* ignore */ }
         void api.setPlayerTitle({ titleId: "takada-god" }).catch(() => undefined);
       }
+      // nda-yaju-inmu-v1: 野獣先輩が出たらINMU KING再生。
+      // 既存所持者の再ガチャでもホームBGMを解放し、初入手で
+      // 称号「淫夢厨」を付ける。
+      if (isYajuCard(summoned.card) && !isYajuThemePlaying()) playYajuTheme();
+      if (isYajuCard(summoned.card)) {
+        try { localStorage.setItem("nda-yaju-bgm-unlocked", "1"); } catch { /* ignore */ }
+        if (!summoned.alreadyOwned) void api.setPlayerTitle({ titleId: "yaju-inmu" }).catch(() => undefined);
+      }
     }
     if (phase === "idle") sePlayedForRef.current = null;
   }, [phase, summoned]);
@@ -2219,6 +2271,7 @@ function SummonView({
     // when one of his names is being summoned. Any other name
     // never touches the theme audio at all.
     if (TAKADA_NAMES.some((t) => t.replace(/\s/g, "") === n.replace(/\s/g, ""))) playTakadaTheme();
+    if (YAJU_NAMES.some((t) => t.replace(/\s/g, "") === n.replace(/\s/g, ""))) playYajuTheme(); // nda-yaju-inmu-v1
     playSummonChargeSe();
     setNameError(null);
     setPreview(false);
@@ -7580,7 +7633,7 @@ export function App() {
   }, []);
   const [homeBgmUrl, setHomeBgmUrl] = useState<string>(menuBgmUrl);
   useEffect(() => {
-    const candidates = [menuBgmUrl, homeBgm2Url, homeBgm3Url, homeBgm4Url, homeBgm5Url, homeBgm6Url, homeBgm7Url, takadaThemeUrl]; // 7=てーん（高田健志初入手で解放、ランダムには入らない）
+    const candidates = [menuBgmUrl, homeBgm2Url, homeBgm3Url, homeBgm4Url, homeBgm5Url, homeBgm6Url, homeBgm7Url, takadaThemeUrl, inmuKingUrl]; // 7=てーん（高田健志で解放） 8=INMU KING（野獣先輩で解放、どちらもランダムには入らない）
     if (homeAppearance.bgm !== "random") {
       const idx = Number(homeAppearance.bgm);
       if (candidates[idx]) setHomeBgmUrl(candidates[idx]);
@@ -7620,7 +7673,7 @@ export function App() {
     const start = () => {
       if (inBattle) return;
       // 高田健志's theme owns the speaker while it plays.
-      if (isTakadaThemePlaying()) {
+      if (isTakadaThemePlaying() || isYajuThemePlaying()) {
         player.pause();
         return;
       }
@@ -7644,6 +7697,8 @@ export function App() {
     const yieldToTakada = () => player.pause();
     window.addEventListener("nda-takada-theme", yieldToTakada);
     window.addEventListener("nda-takada-ended", start);
+    window.addEventListener("nda-yaju-theme", yieldToTakada);
+    window.addEventListener("nda-yaju-ended", start);
     window.addEventListener("focus", start);
     window.addEventListener("pageshow", start);
     document.addEventListener("visibilitychange", start);
@@ -7651,6 +7706,8 @@ export function App() {
       for (const ev of events) window.removeEventListener(ev, start);
       window.removeEventListener("nda-takada-theme", yieldToTakada);
       window.removeEventListener("nda-takada-ended", start);
+      window.removeEventListener("nda-yaju-theme", yieldToTakada);
+      window.removeEventListener("nda-yaju-ended", start);
       window.removeEventListener("focus", start);
       window.removeEventListener("pageshow", start);
       document.removeEventListener("visibilitychange", start);
