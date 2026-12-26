@@ -51,7 +51,9 @@ import { tokyoghoulCard } from "./tokyoghoul-20261224"; // nda-tokyoghoul-98-v1
 import { ansatsuCard } from "./ansatsu-20261224"; // nda-ansatsu-99-v1
 import { koruniCard } from "./koruni-20261224"; // nda-koruni-v1
 import { rohan20261226Card } from "./rohan-20261226"; // nda-rohan-v1
+import { josuke20261226Card } from "./josuke-20261226"; // nda-josuke-v1
 export function recentFixedCard(name) {
+  const js = josuke20261226Card(name); if (js) return js; // nda-josuke-v1 東方仗助指定仕様・旧定義より先
   const rh = rohan20261226Card(name); if (rh) return rh; // nda-rohan-v1 岸辺露伴指定仕様・旧定義より先
   const ko = koruniCard(name); if (ko) return ko; // nda-koruni-v1 コルニ指定仕様・旧定義より先
   const ac = ansatsuCard(name); if (ac) return ac; // nda-ansatsu-99-v1 暗殺教室99枚・同名は候補経由
