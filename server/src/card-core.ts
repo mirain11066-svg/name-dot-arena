@@ -876,6 +876,7 @@ export function defenseForCard(c: {
   if (c.name === "初音ミク") return 36; // nda-miku-v1 指定ぼうぎょ36
   if (c.name === "ヒカリ（ポケットモンスター）" || (c.name === "ヒカリ" && c.elementId === "water")) return 37; // nda-hikari-v3 指定ぼうぎょ37（旧裸名所持行含む）
   if (c.name === "コニー・スプリンガー") return 33; // nda-connie-v1 指定ぼうぎょ33
+  if (c.name === "佐野万次郎（マイキー）" || c.name === "佐野万次郎" || c.name === "マイキー") return 38; // nda-mikey-v1 指定ぼうぎょ38
   const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
   const vary = (hashName(c.name) % 7) - 3;
   const def =
