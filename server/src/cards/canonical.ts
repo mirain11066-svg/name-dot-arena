@@ -42,6 +42,10 @@ export function canonicalNameFor(rawName) {
   // nda-fixed-names-0354-v1: 直近固定は旧別名・AI判定より
   // 先に正規名へ。メタグラードンがメタグロスに寄った、
   // ジラーチ仕様が変わらない、の再発防止。
+  if (["セーニャ（覚醒）","セーニャ(覚醒)","覚醒セーニャ","せーにゃ（かくせい）","目覚めしセーニャ","Serena (Awakened)"].includes(name))
+    return "セーニャ（覚醒）"; // nda-senya-v1 覚醒は内部identityを分ける
+  if (["セーニャ","せーにゃ","Serena","セーニャ（ドラクエ11）","ドラクエ11のセーニャ"].includes(name))
+    return "セーニャ"; // nda-senya-v1
   if (name === "メタグラードン" || name === "メタ・グラードン" ||
       name === "めたぐらーどん" || name === "めた・ぐらーどん" ||
       name === "Meta Groudon")

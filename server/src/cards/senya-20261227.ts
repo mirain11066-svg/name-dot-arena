@@ -14,7 +14,7 @@ const ALIASES = ["セーニャ", "せーにゃ", "Serena", "セーニャ（ド�
 const AWAKENED_ALIASES = ["セーニャ（覚醒）", "セーニャ(覚醒)", "覚醒セーニャ", "せーにゃ（かくせい）", "目覚めしセーニャ", "Serena (Awakened)"];
 export function senya20261227Card(name) {
   if (AWAKENED_ALIASES.includes(name)) {
-    const c = extraFixedCard("セーニャ", {
+    const c = extraFixedCard("セーニャ（覚醒）", { // 内部identity用・表示名はセーニャ（toCard/card.tsxで寄せる）
       epithet: "目覚めし", classId: "mage", elementId: "light", subElementId: "wind",
       hp: 1050, atk: 47, spd: 42, form: "humanoid", species: "serena-awakened",
       skin: "#ffe0d0", hair: "#f2c53d", primary: "#1a9e4b", secondary: "#ffffff", accent: "#d92b3a",

@@ -78,7 +78,7 @@ export function defenseOf(c: {
   if (c.name === "コニー・スプリンガー") return 33 + lvBonus; // nda-connie-v1 指定ぼうぎょ33（旧表31より先）
   if (c.name === "佐野万次郎（マイキー）" || c.name === "佐野万次郎" || c.name === "マイキー") return 38 + lvBonus; // nda-mikey-v1 指定ぼうぎょ38
   if (c.name === "甘露寺蜜璃") return 36 + lvBonus; // nda-mitsuri-v1 指定ぼうぎょ36（旧表34より先）
-  if (c.name === "セーニャ" && c.subElementId === "wind") return 41 + lvBonus; // nda-senya-v1 覚醒ぼうぎょ41
+  if (c.name === "セーニャ（覚醒）" || (c.name === "セーニャ" && c.subElementId === "wind")) return 41 + lvBonus; // nda-senya-v1 覚醒ぼうぎょ41
   if (c.name === "セーニャ") return 35 + lvBonus; // nda-senya-v1 通常ぼうぎょ35
   if (c.name === "我妻善逸") return 31 + lvBonus; // nda-zenitsu-v1 指定ぼうぎょ31
   if (c.name === "我妻善逸（覚醒）") return 34 + lvBonus; // nda-zenitsu-v1 指定ぼうぎょ34

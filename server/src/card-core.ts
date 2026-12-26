@@ -872,7 +872,7 @@ export function defenseForCard(c: {
   if (c.name === "サイタマ") return 99;
   if (c.name === "甘露寺蜜璃") return 36; // nda-mitsuri-v1 指定ぼうぎょ36
   if (c.name === "猗窩座") return 39; // nda-akaza-v1 指定ぼうぎょ39
-  if (c.name === "セーニャ" && c.subElementId === "wind") return 41; // nda-senya-v1 覚醒ぼうぎょ41
+  if (c.name === "セーニャ（覚醒）" || (c.name === "セーニャ" && c.subElementId === "wind")) return 41; // nda-senya-v1 覚醒ぼうぎょ41
   if (c.name === "セーニャ") return 35; // nda-senya-v1 通常ぼうぎょ35
   if (c.name === "我妻善逸") return 31; // nda-zenitsu-v1 指定ぼうぎょ31
   if (c.name === "我妻善逸（覚醒）") return 34; // nda-zenitsu-v1 指定ぼうぎょ34

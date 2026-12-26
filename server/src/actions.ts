@@ -1954,6 +1954,8 @@ function fixedForRow(row: CardRow) {
   // 裸名の旧定義でなく作品名付きで解決し、説明・アビリティを混ぜない。
   try {
     const sp = (JSON.parse(row.appearance) as { species?: string }).species ?? "";
+    if (sp === "serena-awakened") return generateFromName("セーニャ（覚醒）"); // nda-senya-v1 同名覚醒を通常と混ぜない
+    if (sp === "serena") return generateFromName("セーニャ"); // nda-senya-v1
     if (sp === "pkhikari") return generateFromName("ヒカリ（ポケットモンスター）"); // nda-hikari-v2 裸名ヒカリ所持行を金剛ヒカリ等と混ぜない
     if (sp === "hmrhikari") return generateFromName("金剛ヒカリ"); // nda-hikari-v2 裸名ヒカリ所持の金剛ヒカリを守る
     if (sp === "pkhumustard") return generateFromName("ガラルのマスタード"); // nda-heroaca-99-v1 同名マスタード所持行を守る
@@ -2022,7 +2024,7 @@ async function toCard(ctx: Ctx, row: CardRow) {
     psychoSpecies && el === "light" ? "psycho" : unifyElementId(el);
   return {
     id: row.id,
-    name: row.name,
+    name: fixed.appearance.species === "serena-awakened" ? "セーニャ" : row.name, // nda-senya-v1 覚醒も名前はセーニャのまま
     epithet: sushi && !isFixed ? sushi.epithet : row.epithet,
     classId: row.classId,
     elementId: elOf(row.elementId),

@@ -750,7 +750,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     if (existing) {
       // nda-fixed-names-0354-v1: 所持済み固定カードは召喚時も
       // 現在の固定仕様へ更新 (ジラーチ仕様が変わらない対策)。
-      const gen0 = existing.appearance?.species === "pkhikari" ? generateFromName("ヒカリ（ポケットモンスター）") : generateFromName(existing.name); // nda-hikari-v2
+      const gen0 = existing.appearance?.species === "serena-awakened" ? generateFromName("セーニャ（覚醒）") : existing.appearance?.species === "pkhikari" ? generateFromName("ヒカリ（ポケットモンスター）") : generateFromName(existing.name); // nda-senya-v1 // nda-hikari-v2
       if (gen0.appearance.species && (existing.hp !== gen0.hp || existing.skill1Name !== gen0.skill1Name || existing.skill2Name !== gen0.skill2Name || existing.abilityName !== gen0.abilityName || existing.epithet !== gen0.epithet || existing.atk !== gen0.atk || existing.spd !== gen0.spd)) {
         Object.assign(existing, gen0, { id: existing.id, serial: existing.serial, certCode: existing.certCode, wins: existing.wins, losses: existing.losses, createdAt: existing.createdAt, artUrl: null, boxArtId: existing.boxArtId });
         save();
@@ -795,7 +795,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
         }
     }
     for (const card of s.cards) {
-      const gen = card.appearance?.species === "pkhikari" ? generateFromName("ヒカリ（ポケットモンスター）") : generateFromName(card.name); // nda-hikari-v2
+      const gen = card.appearance?.species === "serena-awakened" ? generateFromName("セーニャ（覚醒）") : card.appearance?.species === "pkhikari" ? generateFromName("ヒカリ（ポケットモンスター）") : generateFromName(card.name); // nda-senya-v1 // nda-hikari-v2
       if (!gen.appearance.species) {
         // nda-original-hp-band-v1: 所持オリジナルもHPだけ新帯へ
         if (card.classId !== "item") {
