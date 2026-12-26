@@ -169,7 +169,7 @@ const BattleView = lazy(() => import("./battle").then(m => ({ default: m.BattleV
 if (typeof window !== "undefined") window.setTimeout(() => { void import("./battle").catch(() => {}); }, 4000);
 import { MyProfileModal, TitleBadge } from "./player-level";
 import { StoryView } from "./story"; // nda-story-v1
-import { CLASS_NAMES, RARITY_COLOR, RARITY_LABEL, RARITY_STARS, ELEMENT_COLORS, ELEMENT_NAMES, TYPE_BEATS, TYPE_CHART_ORDER, decodeCardCode, encodeCardCode, hasFusionPreview, isHealSkill, isReviveSkill, itemEffectFor, openViaApp, skillPowerLabel, skillRangeMarkFor, skillScopeMarkFor, thirdSkillOfSpecies, skillDescOrFallback, abilityDescOrFallback, defenseOf, typeWeakTo, omakaseDeck, type Card, type Fighter } from "./game";
+import { CLASS_NAMES, RARITY_COLOR, RARITY_LABEL, RARITY_STARS, ELEMENT_COLORS, ELEMENT_NAMES, TYPE_BEATS, TYPE_CHART_ORDER, decodeCardCode, encodeCardCode, hasFusionPreview, isHealSkill, isReviveSkill, itemEffectFor, openViaApp, skillPowerLabel, skillRangeMarkFor, skillScopeMarkFor, thirdSkillOfSpecies, skillDescOrFallback, abilityDescOrFallback, defenseOf, typeWeakTo, typeNoEffect, omakaseDeck, type Card, type Fighter } from "./game";
 
 
 // CP gain演出 (player request 2026-12-16): whenever the CP
@@ -1100,8 +1100,10 @@ type Tab = "summon" | "story" | "cards" | "collection" | "deck" | "battle" | "sh
 
 // Type effectiveness chart (renewed 2026-12-12): one row
 // per element — its glowing chip, the elements it beats
-// (▲ ×1.25) and the ones it is weak to (▼ ×0.8) — derived
-// from TYPE_BEATS / typeWeakTo in game.ts, the same tables
+// (▲ ×1.25), the ones it is weak to (▼ ×0.8) and the ones
+// it cannot hurt at all (✕ 効かない ×0, nda-faker-type-v1)
+// — derived from TYPE_BEATS / typeWeakTo / typeNoEffect in
+// game.ts, the same tables
 // battles fight by. Tapping a row spotlights that element
 // (others dim) so a single matchup reads at a glance.
 function TypeChart({ onClose }: { onClose: () => void }) {
@@ -1141,16 +1143,19 @@ function TypeChart({ onClose }: { onClose: () => void }) {
       }}
       aria-label="タイプ相性表"
     >
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-dot text-[15px] text-[#5a3d05]" style={{ textShadow: "0 1.5px 0 #fff" }}>
           属性相性表
         </p>
-        <div className="flex gap-1.5 text-[10px] font-bold">
+        <div className="flex flex-wrap justify-end gap-1.5 text-[10px] font-bold">
           <span className="rounded-full px-2 py-0.5" style={{ background: "linear-gradient(180deg,#eaffea,#c9f2c9)", color: "#1e6b2a", border: "1.5px solid #3f9e4d", boxShadow: "inset 0 1px 0 #fff" }}>
             ▲ 有利 ×1.25
           </span>
           <span className="rounded-full px-2 py-0.5" style={{ background: "linear-gradient(180deg,#fff0e8,#ffd9c9)", color: "#a8321a", border: "1.5px solid #d63c2a", boxShadow: "inset 0 1px 0 #fff" }}>
             ▼ 不利 ×0.8
+          </span>
+          <span className="rounded-full px-2 py-0.5" style={{ background: "linear-gradient(180deg,#f0eaff,#d9ccf5)", color: "#4c2a85", border: "1.5px solid #7c5cbf", boxShadow: "inset 0 1px 0 #fff" }}>
+            ✕ 効かない ×0
           </span>
           <button
             type="button"
@@ -1167,6 +1172,7 @@ function TypeChart({ onClose }: { onClose: () => void }) {
         {TYPE_CHART_ORDER.map((id) => {
           const strong = TYPE_BEATS[id] ?? [];
           const weak = typeWeakTo(id);
+          const noEffect = typeNoEffect(id);
           const dim = spot != null && spot !== id;
           const color = ELEMENT_COLORS[id] ?? "#8d99b8";
           return (
@@ -1176,7 +1182,7 @@ function TypeChart({ onClose }: { onClose: () => void }) {
               aria-label={`${label(id)}の相性`}
               aria-pressed={spot === id}
               onClick={() => setSpot(spot === id ? null : id)}
-              className="flex w-full flex-nowrap items-center gap-x-1 overflow-hidden rounded-lg px-1.5 py-0.5 text-left transition-all duration-200"
+              className="flex w-full flex-wrap items-center gap-x-1 gap-y-0.5 rounded-lg px-1.5 py-0.5 text-left transition-all duration-200"
               style={{
                 background: `linear-gradient(90deg, ${color}${spot === id ? "59" : "33"} 0%, rgba(255,250,240,0.72) 70%)`,
                 border: `1.5px solid ${spot === id ? color : "rgba(168,123,20,0.5)"}`,
@@ -1194,6 +1200,12 @@ function TypeChart({ onClose }: { onClose: () => void }) {
               {weak.length ? weak.map((s) => chip(s)) : (
                 <span className="text-[10px] font-bold text-[#9a7b3a]">―</span>
               )}
+              {noEffect.length ? (
+                <>
+                  <span className="text-[11px] font-black" style={{ color: "#6d4bb0", textShadow: "0 1px 0 #fff" }}>✕</span>
+                  {noEffect.map((s) => chip(s))}
+                </>
+              ) : null}
             </button>
           );
         })}

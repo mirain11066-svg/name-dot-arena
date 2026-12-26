@@ -12608,7 +12608,10 @@ const BEATS: Record<string, string[]> = {
   metal: ["ice", "faker"],
   dragon: ["dragon", "brave"],
   lovely: ["dark", "horror"],
-  faker: ["psycho", "lovely"],
+  // nda-faker-type-v1 (2026-12-26): フェイカーはホーリーと
+  // ダークネスに強い。ノーンはフェイカーの弱点。
+  faker: ["psycho", "lovely", "holy", "dark"],
+  normal: ["faker"],
   earth: ["thunder", "metal"],
   psycho: ["brave", "faker"],
   leaf: ["water", "earth"],
@@ -12627,10 +12630,20 @@ const WEAK_TO: Record<string, string[]> = {
   metal: ["fire", "thunder"],
   dragon: ["ice", "holy"],
   lovely: ["creepy", "faker"],
-  faker: ["metal", "holy"],
+  // nda-faker-type-v1: 旧「フェイカー→ホーリー不利」は廃止
+  // (今はフェイカーがホーリーに強く、ホーリーは効かない)。
+  faker: ["metal"],
   earth: ["water", "leaf"],
   psycho: ["dark", "horror"],
   leaf: ["fire", "ice"],
+};
+// nda-faker-type-v1 (2026-12-26): 効かない (×0) 相性。
+// フェイカーはノーンに効かず、ダークネスとホーリーは
+// フェイカーに効かない。有利/不利より先に判定する。
+const NO_EFFECT: Record<string, string[]> = {
+  faker: ["normal"],
+  dark: ["faker"],
+  holy: ["faker"],
 };
 
 // The type chart's single source of truth: TYPE_BEATS is
@@ -12641,6 +12654,7 @@ const WEAK_TO: Record<string, string[]> = {
 // noted under the chart instead of taking rows of their
 // own).
 export const TYPE_BEATS = BEATS;
+export const TYPE_NO_EFFECT = NO_EFFECT;
 export const TYPE_CHART_ORDER: string[] = [
   "fire", "water", "thunder", "wind", "dark", "holy",
   "brave", "horror", "creepy", "ice", "metal", "dragon", "lovely",
@@ -12691,6 +12705,10 @@ export function typeWeakTo(id: string): string[] {
   return WEAK_TO[normElement(id)] ?? [];
 }
 
+export function typeNoEffect(id: string): string[] {
+  return NO_EFFECT[normElement(id)] ?? [];
+}
+
 function normElement(id: string): string {
   // ファイア fights exactly like ヒート; 森 is the plant
   // element and fights as リーフ.
@@ -12713,6 +12731,7 @@ function normElement(id: string): string {
 export function elementMultiplier(atk: string, def: string): number {
   const a = normElement(atk);
   const d = normElement(def);
+  if (NO_EFFECT[a]?.includes(d)) return 0;
   if (BEATS[a]?.includes(d)) return 1.25;
   if (WEAK_TO[a]?.includes(d)) return 0.8;
   return 1;
