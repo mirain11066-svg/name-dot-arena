@@ -66,3 +66,4 @@ WORK_BY_SPECIES["teto"] = "UTAU"; // nda-teto-v1
 WORK_BY_SPECIES["hatsunemiku"] = "VOCALOID"; // nda-miku-v1 旧ゼルダの伝説登録を上書き
 WORK_BY_SPECIES["pkhikari"] = "ポケットモンスター"; // nda-hikari-v1
 WORK_BY_SPECIES["kizunaai"] = "VTuber"; // nda-kizuna-v1
+WORK_BY_SPECIES["gtgintoki"] = "銀魂"; // nda-gintoki-v1

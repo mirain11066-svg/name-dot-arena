@@ -61,7 +61,9 @@ import { connie20261227Card } from "./connie-20261227"; // nda-connie-v1
 import { hikari20261227Card } from "./hikari-20261227"; // nda-hikari-v1
 import { mikey20261227Card } from "./mikey-20261227"; // nda-mikey-v1
 import { kizuna20261227Card } from "./kizuna-20261227"; // nda-kizuna-v1
+import { gintoki20261227Card } from "./gintoki-20261227"; // nda-gintoki-v1
 export function recentFixedCard(name) {
+  const gtok = gintoki20261227Card(name); if (gtok) return gtok; // nda-gintoki-v1 坂田銀時乃木憂助仕様・旧定義より先
   const kz = kizuna20261227Card(name); if (kz) return kz; // nda-kizuna-v1 キズナアイ乃木憂助仕様・旧定義より先
   const my = mikey20261227Card(name); if (my) return my; // nda-mikey-v1 佐野万次郎（マイキー）乃木憂助仕様・旧定義より先
   const hk = hikari20261227Card(name); if (hk) return hk; // nda-hikari-v1 ヒカリ（ポケットモンスター）乃木憂助仕様
