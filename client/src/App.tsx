@@ -170,7 +170,8 @@ import uiModePill from "./assets/ui-mode-pill.webp";
 import uiSortieButton from "./assets/ui-sortie-button.webp";
 import uiDeckprepInterior from "./assets/ui-deckprep-interior.webp";
 import uiSortieButtonOpaque from "./assets/ui-sortie-button-opaque.webp";
-import { CardTile, CardView, EffectSleeveIcon, EffectSleeveOverlay, RarityBadge, RarityBadgeImg, SkillRubyName, StatusText, type EffectSleeveKind } from "./card"; // nda-effect-sleeve-v1
+import { CardTile, CardView, EffectSleeveIcon, EffectSleeveOverlay, RarityBadge, RarityBadgeImg, SkillRubyName, StatusText, cardArtSrc, type EffectSleeveKind } from "./card"; // nda-effect-sleeve-v1
+import { preloadCardArts } from "./art-preload"; // nda-card-art-preload-v1
 import { expNeedForNext, getCardLevel, scaledStats } from "./card-level"; // nda-card-level-v1
 import { AVATARS, avatarById } from "./avatars";
 const BattleView = lazy(() => import("./battle").then(m => ({ default: m.BattleView }))); // nda-iframe-boot-v1 後読み
@@ -3498,6 +3499,39 @@ function CollectionView({
     if (openCard) setDetailId(openCard.id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openCard?.nonce]);
+  // nda-card-art-preload-v1: コレクションは表示ページを最優先、
+  // 前後ページを次、その先のページを後回しで先読み・デコードする。
+  // 詳細を開いている間は前後のカードも温めて、めくった瞬間に出す。
+  useEffect(() => {
+    if (albumTab === "mycolle" || albumTab === "paint" || cards.length === 0) return;
+    const tabFiltered =
+      albumTab === "urlr"
+        ? cards.filter((c) => c.rarity === "legend" || c.rarity === "lr")
+        : albumTab === "item"
+          ? cards.filter((c) => c.classId === "item")
+          : cards.filter((c) => c.rarity !== "legend" && c.rarity !== "lr" && c.classId !== "item");
+    const list = applyCardFilter(filterActiveCount(filter) > 0 ? cards : tabFiltered, filter, favorites);
+    const pages = Math.max(1, Math.ceil(list.length / pageSize));
+    const cur = Math.min(page, pages - 1);
+    const pageSrcs = (pi: number) =>
+      list.slice(pi * pageSize, (pi + 1) * pageSize).map((c) => cardArtSrc(c));
+    preloadCardArts(pageSrcs(cur), 0);
+    preloadCardArts(pageSrcs(cur + 1), 1);
+    preloadCardArts(pageSrcs(cur - 1), 1);
+    preloadCardArts(pageSrcs(cur + 2), 2);
+    if (detailId != null) {
+      const di = list.findIndex((c) => c.id === detailId);
+      if (di >= 0) {
+        preloadCardArts([cardArtSrc(list[di]!)], 0);
+        preloadCardArts(
+          [list[(di + 1) % list.length], list[(di - 1 + list.length) % list.length]].map(
+            (c) => (c ? cardArtSrc(c) : null),
+          ),
+          1,
+        );
+      }
+    }
+  }, [cards, albumTab, filter, favorites, page, pageSize, detailId]);
 
   // PNG save: the chosen card face is rendered once off-screen
   // in CardView's `still` mode (full face for UIあり, the bare
@@ -4315,7 +4349,7 @@ function CollectionView({
                   }}
                   className="relative block w-full transition-transform duration-150 active:scale-95"
                 >
-                  <CardTile fighter={c} />
+                  <CardTile fighter={c} artPriority={pi === safePage ? "high" : "low"} />
                   {newestIds.has(c.id) && (
                     <span
                       aria-hidden="true"
@@ -4862,6 +4896,15 @@ function DeckView({
   // デッキへの追加／外す。表示はコレクション詳細と同型。
   const [detailDeckId, setDetailDeckId] = useState<number | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
+  // nda-card-art-preload-v1: 保存デッキのメンバー絵は表示分に次ぐ
+  // 優先度で先読みする（デッキ一覧・バトル出撃で待たせない）。
+  useEffect(() => {
+    const ids = new Set(decks.flatMap((d) => [...d.cardIds, ...d.itemIds]));
+    preloadCardArts(
+      cards.filter((c) => ids.has(c.id)).map((c) => cardArtSrc(c)),
+      1,
+    );
+  }, [decks, cards]);
   const [formCard, setFormCard] = useState<Fighter | null>(null);
   const openDeckDetail = (card: Card, deckId: number | null) => {
     setFormCard(null);
@@ -7594,6 +7637,29 @@ export function App() {
       }),
     [cards],
   );
+  // nda-card-art-preload-v1: 所持カードの絵を、起動直後の表示を
+  // 邪魔しないよう少し遅らせて裏で先読みする。順番はコレクション
+  // 初期表示（モンスター新着順の先頭ページ）→UR・LR→アイテム→
+  // 残りの新着順。上限を付けて通信・メモリを圧迫しない。
+  const artWarmKeyRef = useRef("");
+  useEffect(() => {
+    if (cards.length === 0) return;
+    const key = `${cards.length}:${cards[cards.length - 1]?.id ?? 0}:${storedArt.size}`;
+    if (artWarmKeyRef.current === key) return;
+    artWarmKeyRef.current = key;
+    const timer = window.setTimeout(() => {
+      const byNew = [...cards].sort((a, b) => b.id - a.id);
+      const ordered = [
+        ...byNew.filter((c) => c.classId !== "item" && c.rarity !== "legend" && c.rarity !== "lr"),
+        ...byNew.filter((c) => c.rarity === "legend" || c.rarity === "lr"),
+        ...byNew.filter((c) => c.classId === "item"),
+      ];
+      const srcs = ordered.map((c) => cardArtSrc(c)).filter(Boolean) as string[];
+      preloadCardArts(srcs.slice(0, 27), 2);
+      preloadCardArts(srcs.slice(27, 90), 3);
+    }, 900);
+    return () => window.clearTimeout(timer);
+  }, [cards, storedArt]);
   // A card whose illustration never finished (summon left
   // mid-generation, an older non-dot picture) must not sit
   // in the collection at 「イラスト生成中…」 forever: queue

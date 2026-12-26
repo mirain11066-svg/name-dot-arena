@@ -8,7 +8,8 @@ import { statAtkIcon, statDefIcon, statSpdIcon } from "./stat-icons-v3"; // nda-
 import { memo, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import QRCode from "react-qr-code";
 import { FULL_CARD_ART, ITEM_ART, type Appearance } from "./sprite";
-import { usePaintArt } from "./paint-store"; // nda-paint-v1
+import { getPaintArt, originalArtOf, usePaintArt } from "./paint-store"; // nda-paint-v1
+import { isCardArtReady, markCardArtReady, onCardArtReady, preloadCardArt, resolvedCardArtSrc } from "./art-preload"; // nda-card-art-preload-v1
 import megaMark from "./assets/mega-mark.webp";
 import dynamaxIcon from "./assets/dynamax-mark2026.webp";
 import beniiroTamaMark from "./assets/beniiro-tama-mark.webp";
@@ -1297,39 +1298,102 @@ export function kiraClass(rarity: string, animated: boolean): string {
   return `nda-kira nda-kira--${tier}${animated ? " nda-kira--anim" : ""}`;
 }
 
+// nda-card-art-preload-v1: カード絵URLの解決（ペイント最優先、
+// 次にアイテム固定絵／固定絵、最後に生成絵）。先読み側と表示側で
+// 同じ絵を指すための共通関数。
+export function cardArtSrc(fighter: Fighter): string | null {
+  const paint = getPaintArt(fighter);
+  if (paint) return paint;
+  return originalArtOf(fighter)?.src ?? null;
+}
+
 // A card illustration thumbnail that outputs nothing until the
 // picture has fully loaded: no placeholder, no dashed ring, no
-// half-painted image — the picture fades in only once its load
-// completes (player rule: placeholder art is abolished
-// outright, in every display location). Callers reserve the
-// layout box themselves and render an empty box while a card
-// has no illustration at all.
+// half-painted image (player rule: placeholder art is abolished
+// outright, in every display location). nda-card-art-preload-v1:
+// 絵は見える前に優先度付きキューで先読み・デコードしておき、
+// 準備済みならフェードなしで即表示する。画面から遠いタイルは
+// src自体をまだ出さず、近づいたら最優先に繰り上げるので、
+// 一覧の全タイルが同時に通信を奪い合わない。
 export function GatedArtImg({
   src,
   objectPosition,
   className,
   style,
+  priority = "auto",
 }: {
   src: string;
   objectPosition?: string;
   className?: string;
   style?: CSSProperties;
+  // high=いま見えている / low=次ページ等の先読み / auto=近づいたら
+  priority?: "high" | "low" | "auto";
 }) {
-  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(() =>
+    isCardArtReady(src) ? src : null,
+  );
+  const [near, setNear] = useState(priority === "high");
+  const imgRef = useRef<HTMLImageElement | null>(null);
+  const ready = loadedSrc === src || isCardArtReady(src);
+  useEffect(() => {
+    if (isCardArtReady(src)) {
+      setLoadedSrc(src);
+      return;
+    }
+    // autoは近づくまで積まない（一覧全件が同時に先読みを
+    // 始めて表示分と競合しないため）。近づいたら下の監視で
+    // 最優先に繰り上げる。
+    if (priority !== "auto") preloadCardArt(src, priority === "high" ? 0 : 1);
+    return onCardArtReady(src, () => setLoadedSrc(src));
+  }, [src, priority]);
+  useEffect(() => {
+    if (priority === "high") {
+      setNear(true);
+      return;
+    }
+    const el = imgRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setNear(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setNear(true);
+          preloadCardArt(src, 0);
+          io.disconnect();
+        }
+      },
+      // autoは画面の少し手前で繰り上げ、low（次ページ）は
+      // 実際に見え始めてから。横スクロールの次ページも拾う。
+      { rootMargin: priority === "low" ? "0px" : "700px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [src, priority]);
+  const showSrc = ready || near ? resolvedCardArtSrc(src) : undefined;
   return (
     <img
-      src={src}
-      alt=""
-      loading="lazy"
-      decoding="async"
-      aria-hidden="true"
       ref={(el) => {
+        imgRef.current = el;
         // A cached picture can finish before the load event
         // is observed; treat an already-complete image as
         // loaded so it is never held back forever.
-        if (el && el.complete && el.naturalWidth > 0) setLoadedSrc(src);
+        if (el && el.complete && el.naturalWidth > 0) {
+          markCardArtReady(src, el.currentSrc || src);
+          if (loadedSrc !== src) setLoadedSrc(src);
+        }
       }}
-      onLoad={() => setLoadedSrc(src)}
+      src={showSrc}
+      alt=""
+      loading={priority === "high" || near ? "eager" : "lazy"}
+      fetchPriority={priority === "high" || near ? "high" : "low"}
+      decoding="async"
+      aria-hidden="true"
+      onLoad={(e) => {
+        markCardArtReady(src, e.currentTarget.currentSrc || src);
+        setLoadedSrc(src);
+      }}
       className={className}
       style={{
         ...style,
@@ -1340,8 +1404,9 @@ export function GatedArtImg({
         // nda-paint-v1: ドットペイント (100x140 PNG) を拡大しても
         // にじませない。ノーマルペイント (500x700) でも実害なし。
         imageRendering: src.startsWith("data:image/png") ? "pixelated" : undefined,
-        opacity: loadedSrc === src ? 1 : 0,
-        transition: "opacity 0.3s ease",
+        opacity: ready ? 1 : 0,
+        // 先読み済みは即表示。未準備のときだけ短くフェードする。
+        transition: ready ? "none" : "opacity 0.15s ease",
       }}
     />
   );
@@ -1359,10 +1424,13 @@ function CardTileInner({
   selected = false,
   dimmed = false,
   fillHeight = false,
+  artPriority = "auto",
 }: {
   fighter: Fighter;
   selected?: boolean;
   dimmed?: boolean;
+  // nda-card-art-preload-v1: 表示中=high / 次ページ=low / 既定=auto
+  artPriority?: "high" | "low" | "auto";
   // In fixed-height grid cells the card is sized by height
   // (width follows from the 5:7 aspect) instead of by width.
   fillHeight?: boolean;
@@ -1424,6 +1492,7 @@ function CardTileInner({
         <GatedArtImg
           src={art.src}
           objectPosition={art.objectPosition}
+          priority={artPriority}
           className="absolute inset-0 h-full w-full object-cover"
         />
       ) : (
@@ -2334,6 +2403,12 @@ function CardViewInner({
   // completed: until then the face shows just its scene, with
   // no placeholder of any kind painted over it.
   const [artLoadedSrc, setArtLoadedSrc] = useState<string | null>(null);
+  // nda-card-art-preload-v1: 詳細・バトルの絵は最優先で先読みし、
+  // 準備済みならフェードなしで即出す。
+  const fullArtSrc = fullArt?.src;
+  useEffect(() => {
+    if (fullArtSrc) preloadCardArt(fullArtSrc, 0);
+  }, [fullArtSrc]);
   useEffect(() => {
     if (artPending) {
       wasArtPendingRef.current = true;
@@ -2649,15 +2724,22 @@ function CardViewInner({
         {fullArt ? (
           <>
             <img
-              src={fullArt.src}
+              src={resolvedCardArtSrc(fullArt.src)}
               alt=""
               aria-hidden="true"
-              loading={still ? "eager" : "lazy"}
+              loading="eager"
+              fetchPriority="high"
               decoding="async"
               ref={(el) => {
-                if (el && el.complete && el.naturalWidth > 0) setArtLoadedSrc(fullArt.src);
+                if (el && el.complete && el.naturalWidth > 0) {
+                  markCardArtReady(fullArt.src, el.currentSrc || fullArt.src);
+                  setArtLoadedSrc(fullArt.src);
+                }
               }}
-              onLoad={() => setArtLoadedSrc(fullArt.src)}
+              onLoad={(e) => {
+                markCardArtReady(fullArt.src, e.currentTarget.currentSrc || fullArt.src);
+                setArtLoadedSrc(fullArt.src);
+              }}
               className="absolute inset-0 h-full w-full"
               style={{
                 objectFit: "cover",
@@ -2670,8 +2752,8 @@ function CardViewInner({
                 // still (PNG capture): always fully opaque with
                 // no fade — the rasteriser must never catch the
                 // art mid-fade and save a blank illustration.
-                opacity: still || artLoadedSrc === fullArt.src ? 1 : 0,
-                transition: still ? "none" : "opacity 0.3s ease",
+                opacity: still || artLoadedSrc === fullArt.src || isCardArtReady(fullArt.src) ? 1 : 0,
+                transition: still || isCardArtReady(fullArt.src) ? "none" : "opacity 0.15s ease",
               }}
             />
             {/* gentle top/bottom shading so the HP, stats and skill
