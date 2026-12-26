@@ -16418,3 +16418,83 @@ body .battle-stage .battle-arena:has(.nda-ally-popped) .foe-row {
 @media (prefers-reduced-motion: reduce) {
   body .battle-stage .fighter-slot.nda-ally-popped { transition: none !important; }
 }
+
+/* nda-detail-transform-rail-v1 + nda-detail-bar-topui-v1
+   (2026-12-27 未來「次は変身UIが見切れてしまった、カード詳細と
+   カードの間に横向きで。あとカード詳細のバーをちょい上、上部UI
+   ぐらいの位置へ」):
+   カード最大化 (nda-card-detail-max-v4) で左の余白が消え、カード
+   左外側の縦向き変身/メガ/合体/覚醒プレビューが画面端で見切れた。
+   カード詳細 (コレクション詳細・デッキ編成詳細・プレビュー) では
+   全154種のプレビュー列 (.nda-form-preview-rail) を、カード詳細
+   バーとカードの間に横向きピル列として中央配置する。文字も横書き。
+   あわせてカード詳細バーの天井を上部UI下端 (72/76/80px) から
+   上部UIぐらいの位置 (34/38/42px) へちょい上げ、その分で変身列の
+   場所 (48px) をまかなうのでカードは小さくならない。底=下部ナビ
+   上端と overscroll 停止は従来通り。詳細以外の画面 (ガチャ結果等)
+   は従来の左外側・縦向きのまま。 */
+.collection-detail-overlay {
+  --nda-detail-ceiling: calc(var(--shell-top, 0px) + var(--nda-vv-top, 0px) + 34px + var(--nda-detail-top-extra, 0px));
+}
+@media (min-width: 640px) {
+  .collection-detail-overlay {
+    --nda-detail-ceiling: calc(var(--shell-top, 0px) + var(--nda-vv-top, 0px) + 38px + var(--nda-detail-top-extra, 0px));
+  }
+}
+@media (min-width: 768px) {
+  .collection-detail-overlay {
+    --nda-detail-ceiling: calc(var(--shell-top, 0px) + var(--nda-vv-top, 0px) + 42px + var(--nda-detail-top-extra, 0px));
+  }
+}
+/* 変身列があるカードだけ、バーとカードの間に横向き列の場所を空ける。
+   高さ予算からも同じ48pxを引くので、カード下端は底の内側に収まる。 */
+.collection-detail-scroll:has(.nda-form-preview-rail) {
+  --nda-detail-avail: calc(var(--app-h, 100dvh) - var(--nda-detail-ceiling) - var(--nda-detail-floor) - 48px);
+}
+.collection-detail-scroll .detail-layout:has(.nda-form-preview-rail) {
+  padding-top: 48px !important;
+}
+.collection-detail-scroll .detail-cardcol .nda-form-preview-rail {
+  position: absolute !important;
+  left: 50% !important;
+  right: auto !important;
+  top: auto !important;
+  bottom: calc(100% + 8px) !important;
+  transform: translateX(-50%) !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  width: max-content !important;
+  max-width: calc(100vw - 28px) !important;
+  padding: 2px !important;
+  overflow-x: auto !important;
+  overflow-y: visible !important;
+  scrollbar-width: none;
+  z-index: 30 !important;
+}
+.collection-detail-scroll .detail-cardcol .nda-form-preview-rail::-webkit-scrollbar {
+  display: none;
+}
+.collection-detail-scroll .detail-cardcol .nda-form-preview-rail > button {
+  writing-mode: horizontal-tb !important;
+  text-orientation: mixed !important;
+  letter-spacing: 0.06em !important;
+  white-space: nowrap !important;
+  flex: none !important;
+  min-height: 34px !important;
+  padding: 6px 14px !important;
+  font-size: 13px !important;
+  line-height: 1.25 !important;
+}
+/* 3つ・4つ並ぶ姿 (メガX/Y+キョダイ、オーガポンのめん等) は
+   一列に収まるよう少しだけ詰める。名前は省略しない。 */
+.collection-detail-scroll .detail-cardcol .nda-form-preview-rail:has(> button:nth-child(3)) > button {
+  padding: 6px 10px !important;
+  font-size: 12.5px !important;
+}
+.collection-detail-scroll .detail-cardcol .nda-form-preview-rail:has(> button:nth-child(4)) > button {
+  padding: 6px 8px !important;
+  font-size: 11.5px !important;
+}

@@ -3474,7 +3474,11 @@ function CardViewInner({
             frame (translateX(-100%)), never on the card
             itself. ゲッコウガ's 合体 button rides in the
             same left column, directly under its メガ
-            button, so the two stack and never overlap. */}
+            button, so the two stack and never overlap.
+            nda-detail-transform-rail-v1: カード詳細では
+            左外側だと最大化したカードで見切れるため、
+            theme.css が .nda-form-preview-rail を詳細バーと
+            カードの間の横向きピル列へ移す。 */}
         {isGigantamaxFormSpecies((fighter.appearance as Appearance).species) && (
           <img
             src={dynamaxIcon}
@@ -3692,7 +3696,7 @@ function CardViewInner({
       </div>
       {!compact && !still && isCharizard && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           {(["x", "y"] as const).map((form) => {
@@ -3749,7 +3753,7 @@ function CardViewInner({
       )}
       {!compact && !still && isHancock && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -3787,7 +3791,7 @@ function CardViewInner({
       )}
       {!compact && !still && isAigis && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -3824,7 +3828,7 @@ function CardViewInner({
         </div>
       )}
       {!compact && !still && isJiraiya && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={jiraiyaPreview ? "仙人モードを解除する" : "自来也（仙人モード）のプレビューを見る"} aria-pressed={jiraiyaPreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setJiraiyaPreview(!jiraiyaPreview); }}
             className="font-dot"
@@ -3834,7 +3838,7 @@ function CardViewInner({
         </div>
       )}
       {!compact && !still && isNaruto && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={narutoPreview ? "暴走モードを解除する" : "うずまきナルト（暴走モード）のプレビューを見る"} aria-pressed={narutoPreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setNarutoPreview(!narutoPreview); }}
             className="font-dot"
@@ -3844,7 +3848,7 @@ function CardViewInner({
         </div>
       )}
       {!compact && !still && isKillua && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={killuaPreview ? "神速形態を解除する" : "キルア（神速形態）のプレビューを見る"} aria-pressed={killuaPreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setKilluaPreview(!killuaPreview); }}
             className="font-dot"
@@ -3854,7 +3858,7 @@ function CardViewInner({
         </div>
       )}
       {!compact && !still && isBiscuit && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={biscuitPreview ? "真の姿を解除する" : "ビスケット＝クルーガー（真の姿）のプレビューを見る"} aria-pressed={biscuitPreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setBiscuitPreview(!biscuitPreview); }}
             className="font-dot"
@@ -3864,7 +3868,7 @@ function CardViewInner({
         </div>
       )}
       {!compact && !still && isHendrickson && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={hendricksonPreview ? "灰魔神化を解除する" : "ヘンドリクセン（灰魔神化）のプレビューを見る"} aria-pressed={hendricksonPreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setHendricksonPreview(!hendricksonPreview); }}
             className="font-dot"
@@ -3874,12 +3878,12 @@ function CardViewInner({
         </div>
       )}
       {!compact && !still && isMael && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={maelPreview ? "戒禁暴走を解除する" : "マエル（戒禁暴走）のプレビューを見る"} aria-pressed={maelPreview} onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setMaelPreview(!maelPreview); }} className="font-dot" style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px", borderRadius: 999, fontSize: 13, lineHeight: 1, color: "#fff", textShadow: "0 1px 0 #000", background: "linear-gradient(180deg, rgba(255,180,60,0.95), rgba(120,40,160,0.95) 55%, rgba(30,10,50,0.95))", border: maelPreview ? "2px solid #fff" : "1.5px solid rgba(255,255,255,0.75)", cursor: "pointer", minHeight: 0 }}>戒禁暴走</button>
         </div>
       )}
       {!compact && !still && isReze && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={rezePreview ? "爆弾の悪魔を解除する" : "レゼ（爆弾の悪魔）のプレビューを見る"} aria-pressed={rezePreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setRezePreview(!rezePreview); }}
             className="font-dot"
@@ -3889,7 +3893,7 @@ function CardViewInner({
         </div>
       )}
       {!compact && !still && isChiikabu && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={chiikabuPreview ? "正体を解除する" : "ちいかぶ（正体）のプレビューを見る"} aria-pressed={chiikabuPreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setChiikabuPreview(!chiikabuPreview); }}
             className="font-dot"
@@ -3899,7 +3903,7 @@ function CardViewInner({
         </div>
       )}
       {!compact && !still && isFeitan && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={feitanPreview ? "ライジングサンを解除する" : "フェイタン＝ポートオ（ライジングサン）のプレビューを見る"} aria-pressed={feitanPreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setFeitanPreview(!feitanPreview); }}
             className="font-dot"
@@ -3909,7 +3913,7 @@ function CardViewInner({
         </div>
       )}
       {!compact && !still && isLucci && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={lucciPreview ? "覚醒を解除する" : "ロブ・ルッチ（覚醒）のプレビューを見る"} aria-pressed={lucciPreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setLucciPreview(!lucciPreview); }}
             className="font-dot"
@@ -3919,7 +3923,7 @@ function CardViewInner({
         </div>
       )}
       {!compact && !still && isDhoulmagus && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={dhoulmagusPreview ? "魔鳥形態を解除する" : "ドルマゲス（魔鳥形態）のプレビューを見る"} aria-pressed={dhoulmagusPreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setDhoulmagusPreview(!dhoulmagusPreview); }}
             className="font-dot"
@@ -3929,7 +3933,7 @@ function CardViewInner({
         </div>
       )}
       {!compact && !still && isPisaro && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={pisaroPreview ? "進化を解除する" : "デスピサロのプレビューを見る"} aria-pressed={pisaroPreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setPisaroPreview(!pisaroPreview); }}
             className="font-dot"
@@ -3939,7 +3943,7 @@ function CardViewInner({
         </div>
       )}
       {!compact && !still && isEvilPriest && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={evilPriestPreview ? "進化を解除する" : "究極エビルプリーストのプレビューを見る"} aria-pressed={evilPriestPreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setEvilPriestPreview(!evilPriestPreview); }}
             className="font-dot"
@@ -3949,7 +3953,7 @@ function CardViewInner({
         </div>
       )}
       {!compact && !still && isChocho && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={chochoPreview ? "超蝶を解除する" : "秋道チョウチョウ（超蝶）のプレビューを見る"} aria-pressed={chochoPreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setChochoPreview(!chochoPreview); }}
             className="font-dot"
@@ -3959,7 +3963,7 @@ function CardViewInner({
         </div>
       )}
       {!compact && !still && isMitsuki && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={mitsukiPreview ? "仙人モードを解除する" : "ミツキ（仙人モード）のプレビューを見る"} aria-pressed={mitsukiPreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setMitsukiPreview(!mitsukiPreview); }}
             className="font-dot"
@@ -3969,7 +3973,7 @@ function CardViewInner({
         </div>
       )}
       {!compact && !still && isChoji && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={chojiPreview ? "蝶モードを解除する" : "秋道チョウジ（蝶モード）のプレビューを見る"} aria-pressed={chojiPreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setChojiPreview(!chojiPreview); }}
             className="font-dot"
@@ -3979,7 +3983,7 @@ function CardViewInner({
         </div>
       )}
       {!compact && !still && isYamato && (
-<div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))"}}>
+<div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))"}}>
 <button type="button" aria-label={yamatoPreview? "人獣型を解除する": "ヤマト（人獣型）のプレビューを見る"} aria-pressed={yamatoPreview}
 onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setYamatoPreview(!yamatoPreview);}}
 className="font-dot"
@@ -3989,7 +3993,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
 </div>
 )}
       {!compact && !still && isKaido && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={kaidoPreview ? "青龍形態を解除する" : "カイドウ（青龍形態）のプレビューを見る"} aria-pressed={kaidoPreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setKaidoPreview(!kaidoPreview); }}
             className="font-dot"
@@ -3999,7 +4003,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
         </div>
       )}
       {!compact && !still && isLaw && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={lawPreview ? "覚醒を解除する" : "トラファルガー・ロー（覚醒形態）のプレビューを見る"} aria-pressed={lawPreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setLawPreview(!lawPreview); }}
             className="font-dot"
@@ -4009,7 +4013,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
         </div>
       )}
       {!compact && !still && isEter && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={eterPreview ? "ムゲンダイマックスを解除する" : "ムゲンダイナ（ムゲンダイマックス）のプレビューを見る"} aria-pressed={eterPreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setEterPreview(!eterPreview); }}
             className="font-dot"
@@ -4019,7 +4023,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
         </div>
       )}
 {!compact && !still && isMachamp && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={machampPreview ? "キョダイを解除する" : "カイリキー（キョダイマックス）のプレビューを見る"} aria-pressed={machampPreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setMachampPreview(!machampPreview); }}
             className="font-dot"
@@ -4029,7 +4033,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
         </div>
       )}
       {!compact && !still && isButterfree && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={butterfreePreview ? "キョダイを解除する" : "バタフリー（キョダイマックス）のプレビューを見る"} aria-pressed={butterfreePreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setButterfreePreview(!butterfreePreview); }}
             className="font-dot"
@@ -4039,7 +4043,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
         </div>
       )}
       {!compact && !still && isKingler && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={kinglerPreview ? "キョダイを解除する" : "キングラー（キョダイマックス）のプレビューを見る"} aria-pressed={kinglerPreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setKinglerPreview(!kinglerPreview); }}
             className="font-dot"
@@ -4049,7 +4053,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
         </div>
       )}
       {!compact && !still && isPikachu && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={pikachuPreview ? "キョダイを解除する" : "ピカチュウ（キョダイマックス）のプレビューを見る"} aria-pressed={pikachuPreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setPikachuPreview(!pikachuPreview); }}
             className="font-dot"
@@ -4059,7 +4063,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
         </div>
       )}
       {!compact && !still && isMeowth && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={meowthPreview ? "キョダイを解除する" : "ニャース（キョダイマックス）のプレビューを見る"} aria-pressed={meowthPreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setMeowthPreview(!meowthPreview); }}
             className="font-dot"
@@ -4069,7 +4073,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
         </div>
       )}
       {!compact && !still && isLapras && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={laprasPreview ? "キョダイを解除する" : "ラプラス（キョダイマックス）のプレビューを見る"} aria-pressed={laprasPreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setLaprasPreview(!laprasPreview); }}
             className="font-dot"
@@ -4079,7 +4083,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
         </div>
       )}
       {!compact && !still && isEevee && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={eeveePreview ? "キョダイを解除する" : "イーブイ（キョダイマックス）のプレビューを見る"} aria-pressed={eeveePreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setEeveePreview(!eeveePreview); }}
             className="font-dot"
@@ -4089,7 +4093,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
         </div>
       )}
       {!compact && !still && isSnorlax && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={snorlaxPreview ? "キョダイを解除する" : "カビゴン（キョダイマックス）のプレビューを見る"} aria-pressed={snorlaxPreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setSnorlaxPreview(!snorlaxPreview); }}
             className="font-dot"
@@ -4099,7 +4103,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
         </div>
       )}
       {!compact && !still && isGarbodor && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={garbodorPreview ? "キョダイを解除する" : "ダストダス（キョダイマックス）のプレビューを見る"} aria-pressed={garbodorPreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setGarbodorPreview(!garbodorPreview); }}
             className="font-dot"
@@ -4109,7 +4113,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
         </div>
       )}
       {!compact && !still && isMelmetal && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={melmetalPreview ? "キョダイを解除する" : "メルメタル（キョダイマックス）のプレビューを見る"} aria-pressed={melmetalPreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setMelmetalPreview(!melmetalPreview); }}
             className="font-dot"
@@ -4119,7 +4123,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
         </div>
       )}
       {!compact && !still && isRillaboom && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={rillaboomPreview ? "キョダイを解除する" : "ゴリランダー（キョダイマックス）のプレビューを見る"} aria-pressed={rillaboomPreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setRillaboomPreview(!rillaboomPreview); }}
             className="font-dot"
@@ -4129,7 +4133,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
         </div>
       )}
       {!compact && !still && isCinderace && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={cinderacePreview ? "キョダイを解除する" : "エースバーン（キョダイマックス）のプレビューを見る"} aria-pressed={cinderacePreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setCinderacePreview(!cinderacePreview); }}
             className="font-dot"
@@ -4139,7 +4143,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
         </div>
       )}
       {!compact && !still && isInteleon && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={inteleonPreview ? "キョダイを解除する" : "インテレオン（キョダイマックス）のプレビューを見る"} aria-pressed={inteleonPreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setInteleonPreview(!inteleonPreview); }}
             className="font-dot"
@@ -4149,7 +4153,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
         </div>
       )}
             {!compact && !still && isCorviknight && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={corviknightPreview ? "キョダイを解除する" : "アーマーガア（キョダイマックス）のプレビューを見る"} aria-pressed={corviknightPreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setCorviknightPreview(!corviknightPreview); }}
             className="font-dot"
@@ -4159,7 +4163,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
         </div>
       )}
             {!compact && !still && isOrbeetle && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={orbeetlePreview ? "キョダイを解除する" : "イオルブ（キョダイマックス）のプレビューを見る"} aria-pressed={orbeetlePreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setOrbeetlePreview(!orbeetlePreview); }}
             className="font-dot"
@@ -4169,7 +4173,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
         </div>
       )}
             {!compact && !still && isDrednaw && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={drednawPreview ? "キョダイを解除する" : "カジリガメ（キョダイマックス）のプレビューを見る"} aria-pressed={drednawPreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setDrednawPreview(!drednawPreview); }}
             className="font-dot"
@@ -4179,7 +4183,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
         </div>
       )}
             {!compact && !still && isCoalossal && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={coalossalPreview ? "キョダイを解除する" : "セキタンザン（キョダイマックス）のプレビューを見る"} aria-pressed={coalossalPreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setCoalossalPreview(!coalossalPreview); }}
             className="font-dot"
@@ -4189,7 +4193,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
         </div>
       )}
             {!compact && !still && isFlapple && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={flapplePreview ? "キョダイを解除する" : "アップリュー（キョダイマックス）のプレビューを見る"} aria-pressed={flapplePreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setFlapplePreview(!flapplePreview); }}
             className="font-dot"
@@ -4199,7 +4203,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
         </div>
       )}
             {!compact && !still && isAppletun && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={appletunPreview ? "キョダイを解除する" : "タルップル（キョダイマックス）のプレビューを見る"} aria-pressed={appletunPreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setAppletunPreview(!appletunPreview); }}
             className="font-dot"
@@ -4209,7 +4213,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
         </div>
       )}
             {!compact && !still && isSandaconda && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={sandacondaPreview ? "キョダイを解除する" : "サダイジャ（キョダイマックス）のプレビューを見る"} aria-pressed={sandacondaPreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setSandacondaPreview(!sandacondaPreview); }}
             className="font-dot"
@@ -4219,7 +4223,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
         </div>
       )}
             {!compact && !still && isToxtricity && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={toxtricityPreview ? "キョダイを解除する" : "ストリンダー（キョダイマックス）のプレビューを見る"} aria-pressed={toxtricityPreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setToxtricityPreview(!toxtricityPreview); }}
             className="font-dot"
@@ -4229,7 +4233,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
         </div>
       )}
             {!compact && !still && isCentiskorch && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={centiskorchPreview ? "キョダイを解除する" : "マルヤクデ（キョダイマックス）のプレビューを見る"} aria-pressed={centiskorchPreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setCentiskorchPreview(!centiskorchPreview); }}
             className="font-dot"
@@ -4239,7 +4243,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
         </div>
       )}
             {!compact && !still && isHatterene && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={hatterenePreview ? "キョダイを解除する" : "ブリムオン（キョダイマックス）のプレビューを見る"} aria-pressed={hatterenePreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setHatterenePreview(!hatterenePreview); }}
             className="font-dot"
@@ -4249,7 +4253,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
         </div>
       )}
             {!compact && !still && isGrimmsnarl && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={grimmsnarlPreview ? "キョダイを解除する" : "オーロンゲ（キョダイマックス）のプレビューを見る"} aria-pressed={grimmsnarlPreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setGrimmsnarlPreview(!grimmsnarlPreview); }}
             className="font-dot"
@@ -4259,7 +4263,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
         </div>
       )}
             {!compact && !still && isAlcremie && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={alcremiePreview ? "キョダイを解除する" : "マホイップ（キョダイマックス）のプレビューを見る"} aria-pressed={alcremiePreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setAlcremiePreview(!alcremiePreview); }}
             className="font-dot"
@@ -4269,7 +4273,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
         </div>
       )}
             {!compact && !still && isCopperajah && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={copperajahPreview ? "キョダイを解除する" : "ダイオウドウ（キョダイマックス）のプレビューを見る"} aria-pressed={copperajahPreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setCopperajahPreview(!copperajahPreview); }}
             className="font-dot"
@@ -4279,7 +4283,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
         </div>
       )}
             {!compact && !still && isUrshifuRapid && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={urshifuRapidPreview ? "キョダイを解除する" : "ウーラオス（れんげきのかた・キョダイマックス）のプレビューを見る"} aria-pressed={urshifuRapidPreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setUrshifuRapidPreview(!urshifuRapidPreview); }}
             className="font-dot"
@@ -4289,7 +4293,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
         </div>
       )}
             {!compact && !still && isUrshifuSingle && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={urshifuSinglePreview ? "キョダイを解除する" : "ウーラオス（いちげきのかた・キョダイマックス）のプレビューを見る"} aria-pressed={urshifuSinglePreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setUrshifuSinglePreview(!urshifuSinglePreview); }}
             className="font-dot"
@@ -4299,7 +4303,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
         </div>
       )}
       {!compact && !still && isLee && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={leePreview ? "八門遁甲・驚門を解除する" : "ロック・リー（八門遁甲・驚門）のプレビューを見る"} aria-pressed={leePreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setLeePreview(!leePreview); }}
             className="font-dot"
@@ -4309,7 +4313,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
         </div>
       )}
       {!compact && !still && isGai && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={gaiPreview ? "八門遁甲・死門を解除する" : "マイト・ガイ（八門遁甲・死門）のプレビューを見る"} aria-pressed={gaiPreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setGaiPreview(!gaiPreview); }}
             className="font-dot"
@@ -4319,7 +4323,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
         </div>
       )}
       {!compact && !still && isObito && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={obitoPreview ? "十尾の人柱力を解除する" : "うちはオビト（十尾の人柱力）のプレビューを見る"} aria-pressed={obitoPreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setObitoPreview(!obitoPreview); }}
             className="font-dot"
@@ -4329,7 +4333,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
         </div>
       )}
       {!compact && !still && isSasuke && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={sasukePreview ? "呪印状態2を解除する" : "うちはサスケ（呪印状態2）のプレビューを見る"} aria-pressed={sasukePreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setSasukePreview(!sasukePreview); }}
             className="font-dot"
@@ -4339,7 +4343,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
         </div>
       )}
       {!compact && !still && isPrecureTransform && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={precurePreview ? "変身を解除する" : "変身後のプレビューを見る"} aria-pressed={precurePreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setPrecurePreview(!precurePreview); }}
             className="font-dot nda-precure-transform-btn"
@@ -4349,7 +4353,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
         </div>
       )}
       {!compact && !still && isBsdTransform && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={bsdPreview ? `${bsdTransformLabel}を解除する` : `${bsdTransformLabel}のプレビューを見る`} aria-pressed={bsdPreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setBsdPreview(!bsdPreview); }}
             className="font-dot"
@@ -4359,7 +4363,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
         </div>
       )}
       {!compact && !still && isGenericTransform && (
-        <div className="absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
+        <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
           <button type="button" aria-label={genericPreview ? "覚醒変身を解除する" : "覚醒後のプレビューを見る"} aria-pressed={genericPreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setGenericPreview(!genericPreview); }}
             className="font-dot"
@@ -4370,7 +4374,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isYakumo && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -4408,7 +4412,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isGogeta && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -4446,7 +4450,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isMatsuri && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -4484,7 +4488,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isSsj && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -4522,7 +4526,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isBlastoise && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -4566,7 +4570,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isVenusaur && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -4610,7 +4614,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isAudino && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -4648,7 +4652,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isBeedrill && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -4686,7 +4690,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isPidgeot && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -4724,7 +4728,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isRaichu && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           {([
@@ -4771,7 +4775,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isClefable && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -4809,7 +4813,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isStarmie && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -4847,7 +4851,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isGyarados && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -4885,7 +4889,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isAerodactyl && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -4923,7 +4927,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isMewtwo && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -4992,7 +4996,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isPinsir && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -5030,7 +5034,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isAmpharos && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -5068,7 +5072,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isSteelix && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -5106,7 +5110,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isScizor && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -5144,7 +5148,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isHeracross && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -5182,7 +5186,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isSkarmory && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -5220,7 +5224,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isHoundoom && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -5258,7 +5262,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isTyranitar && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -5296,7 +5300,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isSceptile && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -5334,7 +5338,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isSharpedo && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -5372,7 +5376,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isManectric && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -5410,7 +5414,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isMedicham && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -5448,7 +5452,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isAggron && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -5486,7 +5490,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isGardevoir && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -5524,7 +5528,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isSableye && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -5562,7 +5566,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isMawile && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -5600,7 +5604,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isBlaziken && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -5638,7 +5642,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isSwampert && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -5676,7 +5680,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isCamerupt && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -5714,7 +5718,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isAltaria && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -5752,7 +5756,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isBanette && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -5790,7 +5794,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isChimecho && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -5828,7 +5832,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isAbsol && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -5897,7 +5901,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isSalamence && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -5935,7 +5939,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isMetagross && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -5973,7 +5977,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isLatias && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -6011,7 +6015,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isLatios && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -6049,7 +6053,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isRayquaza && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -6087,7 +6091,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isStaraptor && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -6125,7 +6129,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isLopunny && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -6163,7 +6167,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isDragonite && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -6201,7 +6205,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isHeatran && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -6239,7 +6243,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isGroudon && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -6277,7 +6281,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isKyogre && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -6315,7 +6319,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isOgerpon && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           {([
@@ -6361,7 +6365,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && (isUsapyon || isKurapika || isChrista || isHoshino || isGon || isMimikyu || isVincent || isVincentFF || isYunalesca) && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           {(isUsapyon ? ([
@@ -6425,7 +6429,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isAbomasnow && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -6463,7 +6467,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isGallade && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -6501,7 +6505,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isFroslass && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -6539,7 +6543,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isEmboar && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -6577,7 +6581,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isDarkrai && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -6615,7 +6619,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isExcadrill && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -6653,7 +6657,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isScolipede && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -6691,7 +6695,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isScrafty && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -6729,7 +6733,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isEelektross && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -6767,7 +6771,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isChandelure && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -6805,7 +6809,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isGolurk && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -6843,7 +6847,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isChesnaught && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -6881,7 +6885,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isDelphox && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -6919,7 +6923,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isGreninja && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -7039,7 +7043,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
           player fix 2026-12-09.) */}
       {!compact && !still && !isGreninja && fusionForms.length > 0 && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           {fusionForms.map((fm) => {
@@ -7104,7 +7108,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isPyroar && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -7142,7 +7146,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isDragalge && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -7180,7 +7184,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isDiancie && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -7218,7 +7222,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isCrabrawler && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -7256,7 +7260,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isGolisopod && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -7294,7 +7298,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isDrampa && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -7332,7 +7336,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isMagearna && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -7370,7 +7374,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isZeraora && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -7408,7 +7412,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isFalinks && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -7446,7 +7450,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isScovillain && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -7484,7 +7488,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isGlimmora && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -7522,7 +7526,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isTatsugiri && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -7560,7 +7564,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isBaxcalibur && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -7598,7 +7602,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isGlalie && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -7636,7 +7640,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isHawlucha && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -7674,7 +7678,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isBarbaracle && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -7712,7 +7716,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isMeowstic && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -7750,7 +7754,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isAzFloette && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -7788,7 +7792,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isMalamar && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -7826,7 +7830,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isKangaskhan && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -7864,7 +7868,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isSlowbro && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -7902,7 +7906,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isZygarde && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -7971,7 +7975,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isYoshitsune && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -8009,7 +8013,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isGarchomp && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -8078,7 +8082,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isLucario && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -8147,7 +8151,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isMeganium && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -8185,7 +8189,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isFeraligatr && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -8223,7 +8227,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isVictreebel && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -8261,7 +8265,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isAlakazam && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
@@ -8299,7 +8303,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isGengar && (
         <div
-          className="absolute flex flex-col gap-2"
+          className="nda-form-preview-rail absolute flex flex-col gap-2"
           style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}
         >
           <button
