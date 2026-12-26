@@ -59,26 +59,65 @@ export function EffectSleeveIcon({ kind, size = 18 }: { kind: EffectSleeveKind; 
     </svg>
   );
 }
-const SLEEVE_PARTICLES: { left: string; top: string; size: number; delay: string; dur: string }[] = [
-  { left: "4%", top: "12%", size: 15, delay: "0s", dur: "2.6s" },
-  { left: "84%", top: "8%", size: 12, delay: "0.5s", dur: "3.1s" },
-  { left: "90%", top: "42%", size: 16, delay: "1.1s", dur: "2.8s" },
-  { left: "2%", top: "55%", size: 11, delay: "0.8s", dur: "3.4s" },
-  { left: "12%", top: "82%", size: 13, delay: "1.6s", dur: "2.9s" },
-  { left: "78%", top: "84%", size: 11, delay: "0.3s", dur: "3.2s" },
-  { left: "46%", top: "4%", size: 10, delay: "1.9s", dur: "2.7s" },
-  { left: "58%", top: "90%", size: 14, delay: "1.3s", dur: "3s" },
+// nda-effect-sleeve-outline-v2: 参考演出に寄せ、カード全面に大きな輪郭
+// ハート/星が半透明で浮遊・発光する（端ではカード枠で切れる）。
+// 塗りは薄く文字は隠さない。絵文字は使わずSVG輪郭のみ。
+const SLEEVE_OUTLINES: { left: string; top: string; width: string; delay: string; dur: string; opacity: number; rot: string }[] = [
+  { left: "-14%", top: "52%", width: "46%", delay: "0s", dur: "4.6s", opacity: 0.9, rot: "-8deg" },
+  { left: "46%", top: "56%", width: "52%", delay: "0.7s", dur: "5.2s", opacity: 1, rot: "4deg" },
+  { left: "80%", top: "74%", width: "40%", delay: "1.4s", dur: "4.2s", opacity: 0.95, rot: "10deg" },
+  { left: "84%", top: "16%", width: "30%", delay: "0.3s", dur: "4.9s", opacity: 0.8, rot: "12deg" },
+  { left: "2%", top: "30%", width: "26%", delay: "1.9s", dur: "4.4s", opacity: 0.75, rot: "-12deg" },
+  { left: "30%", top: "6%", width: "20%", delay: "2.4s", dur: "5.6s", opacity: 0.65, rot: "6deg" },
+  { left: "8%", top: "86%", width: "24%", delay: "1.1s", dur: "4.8s", opacity: 0.7, rot: "-5deg" },
 ];
+const SLEEVE_GLOW_DOTS: { left: string; top: string; size: string; delay: string }[] = [
+  { left: "42%", top: "10%", size: "16%", delay: "0s" },
+  { left: "16%", top: "64%", size: "13%", delay: "1.2s" },
+  { left: "70%", top: "38%", size: "12%", delay: "0.6s" },
+  { left: "88%", top: "90%", size: "15%", delay: "1.8s" },
+  { left: "4%", top: "92%", size: "11%", delay: "2.2s" },
+];
+function EffectSleeveOutline({ kind }: { kind: EffectSleeveKind }) {
+  const stroke = kind === "heart" ? "#ffffff" : "#fffbe8";
+  const fill = kind === "heart" ? "rgba(255,150,190,0.10)" : "rgba(255,220,90,0.10)";
+  const glow = kind === "heart" ? "rgba(255,77,126,0.95)" : "rgba(255,190,20,0.95)";
+  const soft = kind === "heart" ? "rgba(255,120,170,0.55)" : "rgba(255,210,60,0.55)";
+  const style = { display: "block", width: "100%", height: "auto", filter: `drop-shadow(0 0 5px ${glow}) drop-shadow(0 0 14px ${soft})` } as const;
+  if (kind === "heart") {
+    return (
+      <svg viewBox="0 0 100 92" aria-hidden="true" style={style}>
+        <path d="M50 86 C20 62 5 44 5 27 C5 13 15 4 28 4 C39 4 47 10 50 19 C53 10 61 4 72 4 C85 4 95 13 95 27 C95 44 80 62 50 86 Z"
+          fill={fill} stroke={stroke} strokeWidth={3.2} strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 100 96" aria-hidden="true" style={style}>
+      <polygon points="50,4 61,36 95,36 68,57 78,91 50,71 22,91 32,57 5,36 39,36"
+        fill={fill} stroke={stroke} strokeWidth={3.2} strokeLinejoin="round" />
+    </svg>
+  );
+}
 export function EffectSleeveOverlay({ kind, small = false }: { kind: EffectSleeveKind; small?: boolean }) {
   const glow = kind === "heart" ? "rgba(255,77,126,0.85)" : "rgba(255,210,31,0.9)";
+  const dot = kind === "heart" ? "rgba(255,120,170,0.55)" : "rgba(255,215,80,0.6)";
+  const outlines = small ? SLEEVE_OUTLINES.slice(0, 5) : SLEEVE_OUTLINES;
   return (
     <span aria-label={kind === "heart" ? "ハートエフェクトスリーブ装着中" : "スターエフェクトスリーブ装着中"}
-      className={`nda-effect-sleeve nda-effect-sleeve--${kind} pointer-events-none absolute inset-0`}
+      className={`nda-effect-sleeve nda-effect-sleeve--${kind} pointer-events-none absolute inset-0 overflow-hidden`}
       style={{ zIndex: 20, borderRadius: "inherit", boxShadow: `inset 0 0 0 2px ${glow}, inset 0 0 18px ${glow}` }}>
-      {SLEEVE_PARTICLES.map((p, i) => (
-        <span key={i} className="nda-effect-sleeve-particle absolute"
-          style={{ left: p.left, top: p.top, animationDelay: p.delay, animationDuration: p.dur }}>
-          <EffectSleeveIcon kind={kind} size={Math.round(p.size * (small ? 0.72 : 1.15))} />
+      {SLEEVE_GLOW_DOTS.map((d, i) => (
+        <span key={`dot-${i}`} className="nda-effect-sleeve-glowdot absolute rounded-full"
+          style={{ left: d.left, top: d.top, width: d.size, aspectRatio: "1", animationDelay: d.delay,
+            background: `radial-gradient(circle, ${dot} 0%, transparent 70%)` }} />
+      ))}
+      {outlines.map((o, i) => (
+        <span key={i} className="absolute" style={{ left: o.left, top: o.top, width: o.width, opacity: o.opacity }}>
+          <span className="nda-effect-sleeve-outline block"
+            style={{ animationDelay: o.delay, animationDuration: o.dur, ["--nda-sleeve-rot" as string]: o.rot }}>
+            <EffectSleeveOutline kind={kind} />
+          </span>
         </span>
       ))}
     </span>

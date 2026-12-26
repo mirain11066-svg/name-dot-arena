@@ -6070,8 +6070,8 @@ function ShopView({ cards }: { cards: Card[] }) {
 
       {/* nda-effect-sleeve-v1: エフェクトスリーブ ハート/スター各3000CP */}
       {([
-        { kind: "heart" as const, name: "ハートエフェクトスリーブ", owned: heartSleeves, bg: "linear-gradient(135deg,#fffdf2,#ffe1ee 55%,#ffc2d6)", glow: "rgba(255,77,126,0.65)", btn: "linear-gradient(180deg,#ff8fb3,#ff4d7e 55%,#c2184f)", btnBorder: "#7a0f35", desc: "カードに装着すると、ピンクのドットハートがカードの周りを浮かんで光る。コレクションでもバトルでも見えるよ。" },
-        { kind: "star" as const, name: "スターエフェクトスリーブ", owned: starSleeves, bg: "linear-gradient(135deg,#fffdf2,#fff3b0 55%,#ffe27a)", glow: "rgba(255,210,31,0.7)", btn: "linear-gradient(180deg,#ffe27a,#f4c92f 55%,#c98f00)", btnBorder: "#8a5a00", desc: "カードに装着すると、金色のドットスターがカードの周りできらめく。コレクションでもバトルでも見えるよ。" },
+        { kind: "heart" as const, name: "ハートエフェクトスリーブ", owned: heartSleeves, bg: "linear-gradient(135deg,#fffdf2,#ffe1ee 55%,#ffc2d6)", glow: "rgba(255,77,126,0.65)", btn: "linear-gradient(180deg,#ff8fb3,#ff4d7e 55%,#c2184f)", btnBorder: "#7a0f35", desc: "カードに装着すると、大きなピンクのハートの輪郭がカード全面に浮かんで光る。コレクションでもバトルでも見えるよ。" },
+        { kind: "star" as const, name: "スターエフェクトスリーブ", owned: starSleeves, bg: "linear-gradient(135deg,#fffdf2,#fff3b0 55%,#ffe27a)", glow: "rgba(255,210,31,0.7)", btn: "linear-gradient(180deg,#ffe27a,#f4c92f 55%,#c98f00)", btnBorder: "#8a5a00", desc: "カードに装着すると、大きな金色の星の輪郭がカード全面に浮かんで光る。コレクションでもバトルでも見えるよ。" },
       ]).map((item) => (
         <div key={item.kind} className="mt-4 flex items-center gap-3 rounded-[14px] p-3 sm:gap-4 sm:p-4"
           style={{ background: `radial-gradient(rgba(185,141,47,0.14) 1.5px, transparent 1.7px) 0 0 / 12px 12px, ${item.bg}`, border: "2px solid #b98d2f", boxShadow: "0 4px 0 #6e4f08, 0 10px 24px rgba(110,79,8,0.28), inset 0 1.5px 0 #fff" }}>
