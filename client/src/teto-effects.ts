@@ -1,4 +1,4 @@
-// nda-teto-v1 重音テト効果表（興奮は1発ごと15%をbattle側で3回判定、回復はbattle側）
+// nda-teto-v2 重音テト効果表（乃木憂助仕様、回復・能力上昇・critはbattle側）
 export const TETO_EFFECTS: Record<string, any> = {
-  teto: { kind: "tetoChimeraDiva", abilityName: "フランスパン大好き", s1: "ドリルツインテール", s1Status: null, s1Chance: 0, s1Range: "近", s1Scope: "単", s1Ct: 0, s2: "おちゃめ機能", s2Status: "混乱", s2Chance: 30, s2Range: "遠", s2Scope: "全", s2Ct: 2 },
+  teto: { kind: "tetoLieToTruth", abilityName: "嘘から本当へ", s1: "おちゃめ機能", s1Status: "興奮", s1Chance: 30, s1Range: "遠", s1Scope: "単", s1Ct: 0, s2: "嘘の歌姫", s2Status: "混乱", s2Chance: 10, s2Range: "遠", s2Scope: "全", s2Ct: 5 },
 };

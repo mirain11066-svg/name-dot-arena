@@ -63,6 +63,7 @@ export function defenseOf(c: {
   // nda-card-level-v1: Lvが上がるとぼうぎょも上がる（+floor((Lv-1)/8)、Lv100で+12）
   const lvBonus = c.cardLv ? Math.floor((Math.max(1, Math.min(100, c.cardLv)) - 1) / 8) : 0;
   const yw3Def = YW3_DEF[c.name]; if (yw3Def) return yw3Def + lvBonus; // nda-yw3-100-v1 指定ぼうぎょ
+  if (c.name === "重音テト") return 37 + lvBonus; // nda-teto-v2 指定ぼうぎょ37
   const classBonus: Record<string, number> = {
     knight: 8, golem: 8, fighter: 5, dragoon: 5, robot: 5,
     swordsman: 3, monster: 3, hero: 2, priest: 1, trainer: 0,
@@ -10162,7 +10163,6 @@ export function skillHitCount(skillName: string, species?: string | null): numbe
   if (species === "dragapult" && skillName === "ドラゴンアロー") return 2; // nda-dragapult-fixed-v1 120x2
   if (species === "josuke" && skillName === "ドララララッシュ") return 3; // nda-josuke-v1 90x3
   if ((species === "jotaro" || species === "jotaro-world") && skillName === "オラオララッシュ") return 3; // nda-jotaro-v1 90/95x3
-  if (species === "teto" && skillName === "ドリルツインテール") return 3; // nda-teto-v1 85x3
   if (species === "mikasa2026" && skillName.startsWith("超硬質ブレード")) return 3; // nda-mikasa-20261222 90x3
   if (species === "konan2026" && skillName.startsWith("紙手裏剣")) return 3; // nda-kjhgrk-20261223 90x3
   if (species === "kenny2026" && skillName.startsWith("散弾銃射撃")) return 3; // nda-kjhgrk-20261223 90x3

@@ -6673,7 +6673,7 @@ var FINAL_HP_PIN = {
   ffgilgamesh: 500
 };
 function remapHpForBalanceInner(card) {
-  if (card.appearance?.species && TETO_HP[card.appearance.species]) return { ...card, hp: TETO_HP[card.appearance.species] }; // nda-teto-v1 指定HP1020
+  if (card.appearance?.species && TETO_HP[card.appearance.species]) return { ...card, hp: TETO_HP[card.appearance.species] }; // nda-teto-v2 指定HP1055
   if (card.appearance?.species && JOTARO_HP[card.appearance.species]) return { ...card, hp: JOTARO_HP[card.appearance.species] }; // nda-jotaro-v1 指定HP1000
   if (card.appearance?.species && JOSUKE_HP[card.appearance.species]) return { ...card, hp: JOSUKE_HP[card.appearance.species] }; // nda-josuke-v1 指定HP980
   if (card.appearance?.species && ROHAN_HP[card.appearance.species]) return { ...card, hp: ROHAN_HP[card.appearance.species] }; // nda-rohan-v1 指定HP940
