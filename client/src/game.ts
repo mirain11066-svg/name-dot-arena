@@ -6430,7 +6430,7 @@ export function skillCooldownTurns(skillName: string): number {
 // keyed by his species, not by the skill name alone.)
 export function skillCooldownTurnsFor(skillName: string, species?: string): number {
   if (species === "generic-awakened") skillName = skillName.replace(/^(真・|覚醒・)/, ""); // nda-generic-transform-v1 元わざの距離・範囲・CTを引き継ぐ
-  if (species === "zenitsu-awakened" && skillName === "雷の呼吸 漆ノ型・火雷神") return 5; // nda-zenitsu-v1 わざ3火雷神CT5
+  if (species === "zenitsu-awakened" && skillName === "雷の呼吸 漆ノ型・火雷神") return 5; // nda-zenitsu-v1 覚醒わざ2火雷神CT5（わざ3はない）
   const krCt = species ? TABLE_EFFECTS[species] : null; if (krCt) return skillName === krCt.s1 ? krCt.s1Ct : skillName === krCt.s2 ? krCt.s2Ct : 0;
   // nda-cardsA-20261219 CT
   if (species === "hsamurott" && skillName === "アンコール") return 4;
@@ -13039,14 +13039,15 @@ export function jotaroWorldForm(f: Fighter): Fighter {
 // 我妻善逸覚醒 (2026-12-27, nda-zenitsu-v1): 眠りの集中・覚醒で
 // HP半分以下に1試合1回、我妻善逸（覚醒）へ。HP残り引き継ぎ、
 // UR・エレキ・ブレイブ、HP1040基準・こうげき48・ぼうぎょ34・すばやさ50。
-// わざ3火雷神300近単・30%麻痺・必中・CT5はbattle thirdSkillOf。
+// わざ1霹靂一閃272近単・必中・クリティカル上昇、
+// わざ2は神速ではなく火雷神300近単・30%麻痺・必中・CT5に変わる（わざ3はない）。
 export function zenitsuAwakenedForm(f: Fighter): Fighter {
   return { ...f, name: "我妻善逸（覚醒）", epithet: "覚醒した雷の剣士", rarity: "legend",
     hp: 1040, atk: 48, def: 34, spd: 50, elementId: "thunder", subElementId: "brave",
     skill1Name: "雷の呼吸 壱ノ型・霹靂一閃", skill1Power: 272, skill1Element: "thunder",
     skill1Desc: "居合の踏み込みで一閃し、必中してクリティカル率が上がる。",
-    skill2Name: "霹靂一閃・神速", skill2Power: 290, skill2Element: "thunder",
-    skill2Desc: "神速の踏み込みで斬り抜け、30%で麻痺。使った後はすばやさが1段階下がる。使った後は4ターン使えない。わざ3「雷の呼吸 漆ノ型・火雷神」威力300・近単・30%麻痺・必中・CT5も使える。",
+    skill2Name: "雷の呼吸 漆ノ型・火雷神", skill2Power: 300, skill2Element: "thunder",
+    skill2Desc: "火雷神の姿で斬り抜け、必中して30%で麻痺。使った後は5ターン使えない。",
     abilityName: "覚醒の集中", abilityDesc: "クリティカル率が上がる（常時）。攻撃を受けた時、30%の確率で回避する（1ターンに1回まで）。",
     appearance: { ...f.appearance, species: "zenitsu-awakened", primary: "#f59e0b", secondary: "#1f2937", accent: "#22d3ee" } };
 }
