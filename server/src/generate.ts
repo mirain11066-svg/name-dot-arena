@@ -975,6 +975,7 @@ import { JOTARO_HP } from "./cards/jotaro-20261226"; // nda-jotaro-v1
 import { TETO_HP } from "./cards/teto-20261227"; // nda-teto-v1
 import { LILLIE_HP } from "./cards/lillie-20261227"; // nda-lillie-v1
 import { AKAI_HP } from "./cards/akai-20261227"; // nda-akai-v1
+import { MIKU_HP } from "./cards/miku-20261227"; // nda-miku-v1
 import { KAMEN_RIDER_DEFS } from "./cards/kamen-rider";
 import { SENTAI_DEFS } from "./cards/sentai";
 import { PRECURE_DEFS } from "./cards/precure";
@@ -6675,6 +6676,7 @@ var FINAL_HP_PIN = {
   ffgilgamesh: 500
 };
 function remapHpForBalanceInner(card) {
+  if (card.appearance?.species && MIKU_HP[card.appearance.species]) return { ...card, hp: MIKU_HP[card.appearance.species] }; // nda-miku-v1 指定HP1070
   if (card.appearance?.species && AKAI_HP[card.appearance.species]) return { ...card, hp: AKAI_HP[card.appearance.species] }; // nda-akai-v1 指定HP1065
   if (card.appearance?.species && LILLIE_HP[card.appearance.species]) return { ...card, hp: LILLIE_HP[card.appearance.species] }; // nda-lillie-v1 指定HP1020
   if (card.appearance?.species && TETO_HP[card.appearance.species]) return { ...card, hp: TETO_HP[card.appearance.species] }; // nda-teto-v2 指定HP1055

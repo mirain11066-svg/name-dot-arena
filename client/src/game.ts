@@ -27,7 +27,8 @@ import { JOTARO_EFFECTS } from "./jotaro-effects"; // nda-jotaro-v1
 import { TETO_EFFECTS } from "./teto-effects"; // nda-teto-v1
 import { LILLIE_EFFECTS } from "./lillie-effects"; // nda-lillie-v1
 import { AKAI_EFFECTS } from "./akai-effects"; // nda-akai-v1
-const TABLE_EFFECTS = { ...KAMEN_RIDER_EFFECTS, ...SENTAI_EFFECTS, ...PRECURE_EFFECTS, ...BSD_EFFECTS, ...YAIBA_EFFECTS, ...FFX_EFFECTS, ...FF20261219_EFFECTS, ...DQM4_EFFECTS, ...DQM3_EFFECTS, ...IRURUKA_EFFECTS, ...DQMSL_EFFECTS, ...YW3_EFFECTS, ...BLEACH_EFFECTS, ...BLEACH2_EFFECTS, ...HEROACA_EFFECTS, ...HEROACA2_EFFECTS, ...KIMETSU_EFFECTS, ...HAIKYUU_EFFECTS, ...GINTAMA_EFFECTS, ...SHINGEKI_EFFECTS, ...BLACKCLOVER_EFFECTS, ...TOKYOGHOUL_EFFECTS, ...KORUNI_EFFECTS, ...ROHAN_EFFECTS, ...JOSUKE_EFFECTS, ...JOTARO_EFFECTS, ...TETO_EFFECTS, ...LILLIE_EFFECTS, ...AKAI_EFFECTS }; // nda-teto-v1 // nda-koruni-v1 // nda-yw3-100-v1
+import { MIKU_EFFECTS } from "./miku-effects"; // nda-miku-v1
+const TABLE_EFFECTS = { ...KAMEN_RIDER_EFFECTS, ...SENTAI_EFFECTS, ...PRECURE_EFFECTS, ...BSD_EFFECTS, ...YAIBA_EFFECTS, ...FFX_EFFECTS, ...FF20261219_EFFECTS, ...DQM4_EFFECTS, ...DQM3_EFFECTS, ...IRURUKA_EFFECTS, ...DQMSL_EFFECTS, ...YW3_EFFECTS, ...BLEACH_EFFECTS, ...BLEACH2_EFFECTS, ...HEROACA_EFFECTS, ...HEROACA2_EFFECTS, ...KIMETSU_EFFECTS, ...HAIKYUU_EFFECTS, ...GINTAMA_EFFECTS, ...SHINGEKI_EFFECTS, ...BLACKCLOVER_EFFECTS, ...TOKYOGHOUL_EFFECTS, ...KORUNI_EFFECTS, ...ROHAN_EFFECTS, ...JOSUKE_EFFECTS, ...JOTARO_EFFECTS, ...TETO_EFFECTS, ...LILLIE_EFFECTS, ...AKAI_EFFECTS, ...MIKU_EFFECTS }; // nda-miku-v1 // nda-teto-v1 // nda-koruni-v1 // nda-yw3-100-v1
 
 // 表記統一 (2026-12-14): stored cards may still carry the
 // old wording; normalize at display / detection time.
@@ -68,6 +69,7 @@ export function defenseOf(c: {
   if (c.name === "重音テト") return 37 + lvBonus; // nda-teto-v2 指定ぼうぎょ37
   if (c.name === "リーリエ") return 39 + lvBonus; // nda-lillie-v1 指定ぼうぎょ39
   if (c.name === "赤井秀一") return 40 + lvBonus; // nda-akai-v1 指定ぼうぎょ40
+  if (c.name === "初音ミク") return 36 + lvBonus; // nda-miku-v1 指定ぼうぎょ36
   const classBonus: Record<string, number> = {
     knight: 8, golem: 8, fighter: 5, dragoon: 5, robot: 5,
     swordsman: 3, monster: 3, hero: 2, priest: 1, trainer: 0,

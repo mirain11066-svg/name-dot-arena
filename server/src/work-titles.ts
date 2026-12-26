@@ -63,3 +63,4 @@ for (let i = 1; i <= 100; i++) WORK_BY_SPECIES[`blackclover${String(i).padStart(
 for (let i = 1; i <= 100; i++) if (i !== 22 && i !== 49) WORK_BY_SPECIES[`tokyoghoul${String(i).padStart(3,"0")}`] = "東京喰種"; // nda-tokyoghoul-98-v1
 for (let i = 1; i <= 100; i++) if (i !== 3) WORK_BY_SPECIES[`ansatsu${String(i).padStart(3,"0")}`] = "暗殺教室"; // nda-ansatsu-99-v1
 WORK_BY_SPECIES["teto"] = "UTAU"; // nda-teto-v1
+WORK_BY_SPECIES["hatsunemiku"] = "VOCALOID"; // nda-miku-v1 旧ゼルダの伝説登録を上書き
