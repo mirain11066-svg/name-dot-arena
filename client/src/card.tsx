@@ -8,6 +8,7 @@ import { statAtkIcon, statDefIcon, statSpdIcon } from "./stat-icons-v3"; // nda-
 import { memo, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import QRCode from "react-qr-code";
 import { FULL_CARD_ART, ITEM_ART, type Appearance } from "./sprite";
+import { usePaintArt } from "./paint-store"; // nda-paint-v1
 import megaMark from "./assets/mega-mark.webp";
 import dynamaxIcon from "./assets/dynamax-mark2026.webp";
 import beniiroTamaMark from "./assets/beniiro-tama-mark.webp";
@@ -1336,6 +1337,9 @@ export function GatedArtImg({
         transform: src.includes("/generated-art/")
           ? "scale(1.09) translateY(-2%)"
           : undefined,
+        // nda-paint-v1: ドットペイント (100x140 PNG) を拡大しても
+        // にじませない。ノーマルペイント (500x700) でも実害なし。
+        imageRendering: src.startsWith("data:image/png") ? "pixelated" : undefined,
         opacity: loadedSrc === src ? 1 : 0,
         transition: "opacity 0.3s ease",
       }}
@@ -1369,8 +1373,12 @@ function CardTileInner({
   // this card. No procedural scene, no stand-in — a card
   // whose picture is not made yet shows the empty frame
   // with an イラスト生成中 label until the real one exists.
-  const art =
-    fighter.classId === "item"
+  // nda-paint-v1: ペイント適用絵が最優先 (コレクション/デッキ/
+  // マイコレ/出撃タイル共通)。
+  const paintArt = usePaintArt(fighter);
+  const art = paintArt
+    ? { src: paintArt, objectPosition: "50% 50%" }
+    : fighter.classId === "item"
       ? (ITEM_ART[fighter.name] ??
         (fighter.artUrl
           ? { src: fighter.artUrl, objectPosition: "50% 50%" }
@@ -2289,6 +2297,10 @@ function CardViewInner({
           : bloomed && species === "hanakappa"
             ? FULL_CARD_ART["hanakappa-bloom"]
             : undefined;
+  // nda-paint-v1: ペイント適用絵は元の絵より優先。ただし
+  // 変身姿の専用絵 (variantArt/ばれたすがた/覚醒) はその姿の
+  // 絵を出すためペイントより優先する。
+  const paintArt = usePaintArt(fighter);
   const fullArt =
     disguiseBroken && species === "mimikyu"
       ? FULL_CARD_ART["mimikyu-busted"] // nda-all-20261219e ばれたすがた絵
@@ -2304,7 +2316,9 @@ function CardViewInner({
         // the base card's artUrl.
         (species === "generic-awakened" && transformArtUrl
           ? { src: transformArtUrl, objectPosition: "50% 50%" }
-          : FULL_CARD_ART[species] ??
+          : paintArt
+            ? { src: paintArt, objectPosition: "50% 50%" }
+            : FULL_CARD_ART[species] ??
           (fighter.artUrl
             ? { src: fighter.artUrl, objectPosition: "50% 50%" }
             : // No real illustration yet: the face waits in
@@ -2651,6 +2665,7 @@ function CardViewInner({
                 transform: fullArt.src.includes("/generated-art/")
                   ? "scale(1.09) translateY(-2%)"
                   : undefined,
+                imageRendering: fullArt.src.startsWith("data:image/png") ? "pixelated" : undefined, // nda-paint-v1
                 zIndex: 1,
                 // still (PNG capture): always fully opaque with
                 // no fade — the rasteriser must never catch the
@@ -8431,11 +8446,12 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
   // summon gate stored in artUrl — never a stand-in scene.
   if (fighter.classId === "item") {
     const fx = itemEffectFor(fighter.name);
-    const itemArt =
-      ITEM_ART[fighter.name] ??
-      (fighter.artUrl
-        ? { src: fighter.artUrl, objectPosition: "50% 50%" }
-        : undefined);
+    const itemArt = paintArt
+      ? { src: paintArt, objectPosition: "50% 50%" }
+      : (ITEM_ART[fighter.name] ??
+        (fighter.artUrl
+          ? { src: fighter.artUrl, objectPosition: "50% 50%" }
+          : undefined));
     const fs = compact ? 0.62 : 1;
     // nda-mega-stone-alias-v1: every mega stone shows its
     // target on the item card face (the hand-written chain
@@ -8610,7 +8626,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
                   src={itemArt.src}
                   alt=""
                   className="absolute inset-0 h-full w-full object-cover"
-                  style={{ objectPosition: itemArt.objectPosition }}
+                  style={{ objectPosition: itemArt.objectPosition, imageRendering: itemArt.src.startsWith("data:image/png") ? "pixelated" : undefined }}
                 />
               ) : (
                 <>

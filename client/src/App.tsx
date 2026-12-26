@@ -17,6 +17,8 @@ const OtherView = lazy(() => import("./other").then((m) => ({ default: m.OtherVi
 const MissionsView = lazy(() => import("./missions").then((m) => ({ default: m.MissionsView })));
 const FriendsView = lazy(() => import("./friends").then((m) => ({ default: m.FriendsView })));
 const MyColleView = lazy(() => import("./mycolle").then(m => ({ default: m.MyColleView }))); // nda-iframe-boot-v1 後読み
+const PaintView = lazy(() => import("./paint").then(m => ({ default: m.PaintView }))); // nda-paint-v1 後読み
+import { getPaintArt, loadPaintCache } from "./paint-store"; // nda-paint-v1
 import mycolleEntryArt from "./assets/mycolle-bg-castle.webp"; // nda-mycolle-entry-topright-v1
 import { InstallGuide, shouldShowInstallGuide } from "./install-guide";
 import { getFpsMode, setFpsMode, shouldShowPerfGuide, markPerfGuideSeen, type FpsMode } from "./fps"; // nda-perf-guide-v1
@@ -3115,7 +3117,7 @@ function CardFilterBar({
   );
 }
 
-type AlbumTab = "monster" | "item" | "urlr" | "mycolle"; // nda-mycolle-v1
+type AlbumTab = "monster" | "item" | "urlr" | "mycolle" | "paint"; // nda-mycolle-v1 nda-paint-v1
 
 // ---- Collection joy helpers ----------------------------------
 // Favourites live on this device only (localStorage): a ★ the
@@ -3249,14 +3251,60 @@ function MyColleEntryButton({
   );
 }
 
+// nda-paint-v1: ペイントの入口はマイコレの横。パレット風の
+// ドット絵アイコン (絵文字なし) ＋金羊皮紙ボタン。
+function PaintEntryButton({
+  onClick,
+  active = false,
+}: {
+  onClick: () => void;
+  active?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      aria-label={active ? "ペイントを閉じてカード一覧に戻る" : "ペイントを開く"}
+      className="nda-paint-entry-v1 font-dot flex min-h-[46px] shrink-0 items-center gap-2 rounded-2xl py-1 pl-2 pr-3 active:translate-y-[1px]"
+      style={{
+        background: active
+          ? "linear-gradient(180deg,#ffe27a,#e8b81e)"
+          : "linear-gradient(180deg,#fffaf0,#f3e5bd)",
+        color: "#2a1c00",
+        border: "2.5px solid #a87b14",
+        boxShadow: "0 3px 0 #6e4f08, 0 10px 20px rgba(74,48,8,0.35), inset 0 1px 0 #fff",
+      }}
+    >
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" className="shrink-0">
+        <circle cx="15" cy="17" r="12" fill="#f7ead0" stroke="#a87b14" strokeWidth="2" />
+        <circle cx="10" cy="11" r="3.2" fill="#e60033" />
+        <circle cx="18" cy="9" r="3.2" fill="#ffd21f" />
+        <circle cx="23" cy="15" r="3.2" fill="#38bdf8" />
+        <circle cx="9" cy="19" r="3.2" fill="#3ecf5a" />
+        <circle cx="16" cy="23" r="3" fill="#9a5cf0" />
+        <rect x="21" y="20" width="3" height="11" rx="1.5" transform="rotate(-38 22.5 25.5)" fill="#8a5a2b" stroke="#5a3d05" strokeWidth="0.8" />
+        <path d="M27.5 30.5 L31 33 L27 33.4 Z" fill="#e60033" stroke="#8a0020" strokeWidth="0.7" />
+      </svg>
+      <span className="whitespace-nowrap text-[16px] font-black leading-none">ペイント</span>
+      <span aria-hidden="true" className="text-[13px] font-black leading-none text-[#8a5a00]">
+        {active ? "▴" : "▶"}
+      </span>
+    </button>
+  );
+}
+
 function CollectionView({
   cards,
   onSummon,
   openCard,
   openMyColle,
+  openPaint,
 }: {
   cards: Card[];
   onSummon?: () => void;
+  // nda-paint-v1: カード画面のマイコレ横「ペイント」から来た合図。
+  openPaint?: { nonce: number } | null;
   // nda-mycolle-entry-topright-v1: カード画面右上の「マイコレ」
   // から来た合図。nonceで同じ入口を何度でも開き直せる。
   openMyColle?: { nonce: number } | null;
@@ -3367,6 +3415,14 @@ function CollectionView({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openMyColle?.nonce]);
+
+  useEffect(() => {
+    if (openPaint) {
+      setAlbumTab("paint");
+      setPage(0);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openPaint?.nonce]);
 
   useEffect(() => {
     if (openCard) setDetailId(openCard.id);
@@ -3655,21 +3711,33 @@ function CollectionView({
   });
 
   if (cards.length === 0) {
-    if (albumTab === "mycolle") {
+    if (albumTab === "mycolle" || albumTab === "paint") {
       return (
         <div className="mx-auto w-full max-w-4xl px-4 pt-3">
-          <div className="mb-2.5 flex justify-end">
-            <MyColleEntryButton active onClick={() => setAlbumTab("monster")} />
+          <div className="mb-2.5 flex flex-wrap justify-end gap-2">
+            <PaintEntryButton
+              active={albumTab === "paint"}
+              onClick={() => setAlbumTab(albumTab === "paint" ? "monster" : "paint")}
+            />
+            <MyColleEntryButton
+              active={albumTab === "mycolle"}
+              onClick={() => setAlbumTab(albumTab === "mycolle" ? "monster" : "mycolle")}
+            />
           </div>
           <div className="-mx-4">
-            <Suspense fallback={null}><MyColleView cards={cards} /></Suspense>
+            {albumTab === "paint" ? (
+              <Suspense fallback={null}><PaintView cards={cards} /></Suspense>
+            ) : (
+              <Suspense fallback={null}><MyColleView cards={cards} /></Suspense>
+            )}
           </div>
         </div>
       );
     }
     return (
       <div className="mx-auto w-full max-w-4xl px-4 pb-8 pt-3 text-center">
-        <div className="mb-2.5 flex justify-end">
+        <div className="mb-2.5 flex flex-wrap justify-end gap-2">
+          <PaintEntryButton onClick={() => setAlbumTab("paint")} />
           <MyColleEntryButton onClick={() => setAlbumTab("mycolle")} />
         </div>
         <p className="font-dot text-[20px] text-[#5a3d05]" style={{ textShadow: "0 1.5px 0 #fff" }}>コレクションはまだ空っぽ</p>
@@ -3704,6 +3772,7 @@ function CollectionView({
         : cards.filter((c) => c.rarity !== "legend" && c.rarity !== "lr" && c.classId !== "item");
   const tabCounts: Record<AlbumTab, number> = {
     mycolle: 0,
+    paint: 0, // nda-paint-v1
     monster: cards.filter((c) => c.rarity !== "legend" && c.rarity !== "lr" && c.classId !== "item").length,
     item: cards.filter((c) => c.classId === "item").length,
     urlr: cards.filter((c) => c.rarity === "legend" || c.rarity === "lr").length,
@@ -3758,7 +3827,15 @@ function CollectionView({
     <div className="nda-collection-pop mx-auto w-full max-w-4xl px-4 pb-6 pt-3">
       {/* nda-mycolle-entry-topright-v1: 右上入口。マイコレ中は
           押すとカード一覧へ戻る。 */}
-      <div className="mb-2.5 flex justify-end">
+      <div className="mb-2.5 flex flex-wrap justify-end gap-2">
+        <PaintEntryButton
+          active={albumTab === "paint"}
+          onClick={() => {
+            setAlbumTab(albumTab === "paint" ? "monster" : "paint");
+            setPage(0);
+            albumScrollRef.current?.scrollTo({ left: 0 });
+          }}
+        />
         <MyColleEntryButton
           active={albumTab === "mycolle"}
           onClick={() => {
@@ -3768,7 +3845,7 @@ function CollectionView({
           }}
         />
       </div>
-      {albumTab !== "mycolle" && (<>
+      {albumTab !== "mycolle" && albumTab !== "paint" && (<>
       {/* Collection header: the haul at a glance, the next
           milestone to chase, rarity chips that double as
           filters, and the 属性コレクション coverage. */}
@@ -3993,7 +4070,7 @@ function CollectionView({
       {/* album category tabs
           nda-mycolle-clean-top-v1: マイコレ中はモンスター/
           アイテム/UR・LRタブを残さない（透明UIの残り対策）。 */}
-      {albumTab !== "mycolle" && (
+      {albumTab !== "mycolle" && albumTab !== "paint" && (
       <div className="flex items-end gap-1 px-1" role="tablist" aria-label="アルバムの分類">
         {albumTabs.map((t) => (
           <button
@@ -4036,6 +4113,10 @@ function CollectionView({
       {albumTab === "mycolle" ? (
         <div className="-mx-4 mt-2">
           <Suspense fallback={null}><MyColleView cards={cards} onOpenCard={(id) => setDetailId(id)} /></Suspense>
+        </div>
+      ) : albumTab === "paint" ? (
+        <div className="-mx-4 mt-2">
+          <Suspense fallback={null}><PaintView cards={cards} /></Suspense>
         </div>
       ) : (<>
       {/* open book */}
@@ -5354,6 +5435,7 @@ function CardsHubView({
   onDeck,
   onCollection,
   onMyColle,
+  onPaint,
   onOpenCard,
 }: {
   cards: Card[];
@@ -5361,6 +5443,8 @@ function CardsHubView({
   onCollection: () => void;
   // nda-mycolle-entry-topright-v1
   onMyColle: () => void;
+  // nda-paint-v1: マイコレの横のペイント入口
+  onPaint: () => void;
   onOpenCard: (id: number) => void;
 }) {
   const monsters = cards.filter((c) => c.classId !== "item").length;
@@ -5385,7 +5469,8 @@ function CardsHubView({
     <div className="px-4 pt-3">
       {/* nda-mycolle-entry-topright-v1: カード画面を開いて
           すぐ右上にマイコレ入口。他UIと重ねず1行で置く。 */}
-      <div className="mx-auto mb-2.5 flex w-full max-w-sm justify-end lg:max-w-4xl">
+      <div className="mx-auto mb-2.5 flex w-full max-w-sm flex-wrap justify-end gap-2 lg:max-w-4xl">
+        <PaintEntryButton onClick={onPaint} />
         <MyColleEntryButton onClick={onMyColle} />
       </div>
       <div className="mx-auto grid w-full max-w-sm gap-3 [&>*]:min-w-0 lg:max-w-4xl lg:grid-cols-2 lg:gap-4">
@@ -6654,6 +6739,7 @@ function DebugReset() {
       try {
         await Promise.race([
           new Promise<void>((resolve) => {
+            window.indexedDB.deleteDatabase("nda-paint-v1"); // nda-paint-v1
             const req = window.indexedDB.deleteDatabase("nda-real-art-v2");
             req.onsuccess = () => resolve();
             req.onerror = () => resolve();
@@ -7338,6 +7424,7 @@ export function App() {
   const [collectionOpen, setCollectionOpen] = useState<{ id: number; nonce: number } | null>(null);
   // nda-mycolle-entry-topright-v1
   const [collectionMyColle, setCollectionMyColle] = useState<{ nonce: number } | null>(null);
+  const [collectionPaint, setCollectionPaint] = useState<{ nonce: number } | null>(null); // nda-paint-v1
   const [battleEntry, setBattleEntry] = useState<{ mode: "cpu" | "score" | null; nonce: number }>({ mode: null, nonce: 0 });
   const [battleDeck, setBattleDeck] = useState<{
     cardIds: number[];
@@ -7383,6 +7470,7 @@ export function App() {
   // nda-art-ready event and fill in everywhere at once.
   const [storedArt, setStoredArt] = useState<Map<string, string>>(new Map());
   useEffect(() => {
+    void loadPaintCache(); // nda-paint-v1: 起動時にペイント絵を読み込む
     if (!isHostedBuild()) return;
     let live = true;
     void loadAllStoredArt().then((map) => {
@@ -7427,7 +7515,11 @@ export function App() {
       cards.flatMap((c) => {
         if (c.classId === "item") return [];
         const species = (c.appearance as Appearance).species ?? "";
-        const art = FULL_CARD_ART[species] ?? (c.artUrl ? { src: c.artUrl, objectPosition: "50% 50%" } : undefined);
+        // nda-paint-v1: タイトル絵もペイント適用絵を優先。
+        const paint = getPaintArt(c);
+        const art = paint
+          ? { src: paint, objectPosition: "50% 50%" }
+          : FULL_CARD_ART[species] ?? (c.artUrl ? { src: c.artUrl, objectPosition: "50% 50%" } : undefined);
         return art ? [{ src: art.src, objectPosition: art.objectPosition, rarity: c.rarity }] : [];
       }),
     [cards],
@@ -7892,21 +7984,29 @@ export function App() {
             onDeck={goDeck}
             onCollection={() => {
               setCollectionMyColle(null);
+              setCollectionPaint(null);
               setTab("collection");
             }}
             onMyColle={() => {
+              setCollectionPaint(null);
               setCollectionMyColle({ nonce: Date.now() });
+              setTab("collection");
+            }}
+            onPaint={() => {
+              setCollectionMyColle(null);
+              setCollectionPaint({ nonce: Date.now() });
               setTab("collection");
             }}
             onOpenCard={(id) => {
               setCollectionMyColle(null);
+              setCollectionPaint(null);
               setCollectionOpen({ id, nonce: Date.now() });
               setTab("collection");
             }}
           />
         )}
         {tab === "collection" && (
-          <CollectionView cards={cards} onSummon={() => setTab("summon")} openCard={collectionOpen} openMyColle={collectionMyColle} />
+          <CollectionView cards={cards} onSummon={() => setTab("summon")} openCard={collectionOpen} openMyColle={collectionMyColle} openPaint={collectionPaint} />
         )}
         {tab === "deck" && <DeckView cards={cards} onBattleDeck={goBattleDeck} />}
         {tab === "battle" && (

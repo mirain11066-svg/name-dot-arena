@@ -499,6 +499,7 @@ function PasswordView() {
         for (const [k, v] of keep) window.localStorage.setItem(k, v);
       } catch { /* ignore */ }
       try { window.sessionStorage.clear(); } catch { /* ignore */ }
+      try { window.indexedDB.deleteDatabase("nda-paint-v1"); } catch { /* ignore */ } // nda-paint-v1
       const url = new URL(window.location.href);
       url.search = ""; url.hash = "";
       url.searchParams.set("reset", String(Date.now()));

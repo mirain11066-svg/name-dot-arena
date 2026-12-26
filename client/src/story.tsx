@@ -39,6 +39,7 @@ import { api } from "./api";
 import type { Card } from "./game";
 import { getCardLevel, scaledStats } from "./card-level"; // nda-story-party-hp-v1
 import { FULL_CARD_ART } from "./sprite"; // nda-story-party-art-v1 左上小さいカード絵
+import { getPaintArt } from "./paint-store"; // nda-paint-v1
 import { pickStoryEnemyKind, preloadStorySheets, storySheetUrl } from "./story-enemies"; // nda-story-enemies-v1 208種
 import { audioCtx, seBus, unlockAudio } from "./audio";
 
@@ -2613,7 +2614,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                     // nda-story-party-art-v1: 固定カード絵はFULL_CARD_ART側にあり
                     // artUrlだけでは出なかった。両方引く。失敗しても名前/HPは残る。
                     const species = (c.appearance as { species?: string } | undefined)?.species ?? "";
-                    const art = FULL_CARD_ART[species] ?? (c.artUrl ? { src: c.artUrl, objectPosition: "50% 50%" } : undefined);
+                    const paint = getPaintArt(c); const art = paint ? { src: paint, objectPosition: "50% 50%" } : FULL_CARD_ART[species] ?? (c.artUrl ? { src: c.artUrl, objectPosition: "50% 50%" } : undefined); // nda-paint-v1
                     return art
                       ? <img src={art.src} alt="" draggable={false} onError={(e) => { (e.currentTarget as HTMLImageElement).style.visibility = "hidden"; }} style={{ width: 26, height: 36, objectFit: "cover", objectPosition: art.objectPosition, borderRadius: 3, border: "1px solid rgba(255,233,168,0.8)", background: "rgba(0,0,0,0.35)", filter: hp <= 0 ? "grayscale(1)" : "drop-shadow(0 1px 2px rgba(0,0,0,0.7))" }} />
                       : <span style={{ width: 26, height: 36, borderRadius: 3, border: "1px solid rgba(255,233,168,0.5)", background: "rgba(0,0,0,0.35)" }} />;

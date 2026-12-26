@@ -1,0 +1,894 @@
+// ペイント (nda-paint-v1, 2026-12-27)
+// マイコレの横に置く入口から開く、所持カードのイラストを
+// 自分で描いて適用する画面。
+// - ドットペイント: 100×140 のドット格子。ドット単位のペン、
+//   塗りつぶし、スポイト、消しゴム、色パレット、グリッド
+//   表示切替、表示倍率。描いたドットがにじまずそのまま絵になる。
+// - ノーマルペイント: 500×700 の自由描画。ブラシ太さ、色、
+//   消しゴム、塗りつぶし、スポイト。
+// どちらもカード枠と同じ 5:7。既存イラストを下地に読み込んで
+// 上から描け、白紙からも描ける。適用した絵は paint-store.ts
+// 経由でコレクション／デッキ／詳細／バトル共通に反映され、
+// 端末内 (IndexedDB) に残る。「元の絵に戻す」で適用を外せる。
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
+import { CardTile } from "./card";
+import type { Card } from "./game";
+import {
+  applyPaint,
+  clearPaint,
+  getPaintEntry,
+  loadPaintCache,
+  originalArtOf,
+  usePaintTick,
+  type PaintMode,
+} from "./paint-store";
+
+const DOT_W = 100;
+const DOT_H = 140;
+const NORMAL_W = 500;
+const NORMAL_H = 700;
+
+type Tool = "pen" | "fill" | "picker" | "eraser";
+
+const PALETTE = [
+  "#000000", "#3a3a3a", "#7a7a7a", "#c8c8c8", "#ffffff", "#f7e8c8",
+  "#8a5a2b", "#c98a4b", "#f2c894", "#ffd9b0", "#ffe9d6", "#fff6e8",
+  "#e60033", "#ff5c5c", "#ff9a3d", "#ffd21f", "#fff36b", "#b8e62e",
+  "#3ecf5a", "#1d9e5f", "#2ec4b6", "#38bdf8", "#2a7ab0", "#2743c7",
+  "#5b21b6", "#9a5cf0", "#e879f9", "#ff6bb5", "#ffb3d9", "#7c2d12",
+];
+
+const panelStyle = {
+  background:
+    "radial-gradient(rgba(138,106,36,0.10) 1px, transparent 1.4px) 0 0 / 9px 9px, linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)",
+  border: "2.5px solid #a87b14",
+  boxShadow: "0 4px 0 #6e4f08, 0 16px 30px rgba(74,48,8,0.35), inset 0 2px 0 #fff",
+} as const;
+
+function chipStyle(on: boolean) {
+  return {
+    background: on
+      ? "linear-gradient(180deg,#ffe27a,#e8b81e)"
+      : "linear-gradient(180deg,#fffdf4,#f3e5bd)",
+    color: on ? "#2a1c00" : "#5a3d05",
+    border: `1.5px solid ${on ? "#a87b14" : "#b98d2f"}`,
+    boxShadow: on
+      ? "0 2px 0 rgba(110,79,8,0.8), inset 0 1px 0 #fff"
+      : "0 1.5px 0 rgba(110,79,8,0.55), inset 0 1px 0 #fff",
+    fontWeight: on ? 800 : 700,
+  } as const;
+}
+
+function hexToRgba(hex: string): [number, number, number, number] {
+  const n = parseInt(hex.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255, 255];
+}
+
+function rgbaToHex(r: number, g: number, b: number): string {
+  return `#${[r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+}
+
+// 画像をカード枠 (5:7) に object-cover と同じ切り取りで描く。
+// objectPosition の % を尊重する。
+function drawCover(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  w: number,
+  h: number,
+  objectPosition: string,
+) {
+  const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+  const dw = img.naturalWidth * scale;
+  const dh = img.naturalHeight * scale;
+  const m = objectPosition.match(/([\d.]+)%\s+([\d.]+)%/);
+  const px = m ? parseFloat(m[1]) / 100 : 0.5;
+  const py = m ? parseFloat(m[2]) / 100 : 0.5;
+  ctx.drawImage(img, (w - dw) * px, (h - dh) * py, dw, dh);
+}
+
+function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    // 下地を描いた後も書き出せるよう CORS で読む (jsDelivr /
+    // 同一オリジン / data URL は通る)。通らない絵は下地なしで
+    // 白紙から描く形に落とす。
+    if (!src.startsWith("data:") && !src.startsWith("blob:")) {
+      img.crossOrigin = "anonymous";
+    }
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error("load failed"));
+    img.src = src;
+  });
+}
+
+export function PaintView({ cards }: { cards: Card[] }) {
+  usePaintTick();
+  const [query, setQuery] = useState("");
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [mode, setMode] = useState<PaintMode>("dot");
+  const [tool, setTool] = useState<Tool>("pen");
+  const [color, setColor] = useState("#e60033");
+  const [dotSize, setDotSize] = useState(1);
+  const [brushSize, setBrushSize] = useState(14);
+  const [grid, setGrid] = useState(true);
+  const [zoom, setZoom] = useState(1);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const [canUndo, setCanUndo] = useState(false);
+  const [canRedo, setCanRedo] = useState(false);
+
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const drawingRef = useRef(false);
+  const lastRef = useRef<{ x: number; y: number } | null>(null);
+  const undoRef = useRef<string[]>([]);
+  const redoRef = useRef<string[]>([]);
+  const loadSeqRef = useRef(0);
+
+  const selected = useMemo(
+    () => cards.find((c) => c.id === selectedId) ?? cards[0] ?? null,
+    [cards, selectedId],
+  );
+  const painted = selected ? getPaintEntry(selected) : null;
+
+  const filtered = useMemo(() => {
+    const q = query.trim();
+    const list = q ? cards.filter((c) => c.name.includes(q)) : cards;
+    return list.slice(0, 90);
+  }, [cards, query]);
+
+  const size = mode === "dot" ? { w: DOT_W, h: DOT_H } : { w: NORMAL_W, h: NORMAL_H };
+
+  const snapshot = useCallback((): string | null => {
+    try {
+      return canvasRef.current?.toDataURL("image/png") ?? null;
+    } catch {
+      return null;
+    }
+  }, []);
+
+  const pushUndo = useCallback(() => {
+    const snap = snapshot();
+    if (!snap) return;
+    undoRef.current = [...undoRef.current.slice(-29), snap];
+    redoRef.current = [];
+    setCanUndo(true);
+    setCanRedo(false);
+  }, [snapshot]);
+
+  const restore = useCallback(
+    async (src: string) => {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      const img = await loadImage(src).catch(() => null);
+      if (!img) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.imageSmoothingEnabled = mode === "normal";
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    },
+    [mode],
+  );
+
+  // カードを選んだら、適用済みペイントがあればそれを、なければ
+  // 元の絵を下地に読み込む。元の絵もなければ白紙。
+  const loadCard = useCallback(
+    async (card: Card, nextMode?: PaintMode) => {
+      const seq = ++loadSeqRef.current;
+      await loadPaintCache();
+      if (seq !== loadSeqRef.current) return;
+      const entry = getPaintEntry(card);
+      const useMode = nextMode ?? entry?.mode ?? "dot";
+      setMode(useMode);
+      const w = useMode === "dot" ? DOT_W : NORMAL_W;
+      const h = useMode === "dot" ? DOT_H : NORMAL_H;
+      // canvas の内部解像度が切り替わるのを待ってから描く。
+      await new Promise((r) => requestAnimationFrame(() => r(null)));
+      if (seq !== loadSeqRef.current) return;
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.clearRect(0, 0, w, h);
+      undoRef.current = [];
+      redoRef.current = [];
+      setCanUndo(false);
+      setCanRedo(false);
+      setDirty(false);
+      const src = entry?.src ?? originalArtOf(card)?.src;
+      if (!src) {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, w, h);
+        setNotice("元の絵がないので白紙から描ける");
+        return;
+      }
+      const img = await loadImage(src).catch(() => null);
+      if (seq !== loadSeqRef.current) return;
+      if (!img) {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, w, h);
+        setNotice("元の絵を下地に読めなかったので白紙から描ける");
+        return;
+      }
+      ctx.imageSmoothingEnabled = useMode === "normal";
+      if (entry) {
+        ctx.drawImage(img, 0, 0, w, h);
+        setNotice("適用済みのペイントを読み込んだ");
+      } else {
+        drawCover(ctx, img, w, h, originalArtOf(card)?.objectPosition ?? "50% 50%");
+        setNotice("元の絵を下地に読み込んだ");
+      }
+    },
+    [],
+  );
+
+  useEffect(() => {
+    if (selected) void loadCard(selected);
+    // カード切り替え時だけ読み直す (適用後の再読み込みで
+    // 描きかけを消さない)。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected?.id]);
+
+  const switchMode = async (next: PaintMode) => {
+    if (next === mode || !selected) return;
+    const current = snapshot();
+    setMode(next);
+    await new Promise((r) => requestAnimationFrame(() => r(null)));
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    canvas.width = next === "dot" ? DOT_W : NORMAL_W;
+    canvas.height = next === "dot" ? DOT_H : NORMAL_H;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (current) {
+      const img = await loadImage(current).catch(() => null);
+      if (img) {
+        ctx.imageSmoothingEnabled = next === "normal";
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      }
+    }
+    undoRef.current = [];
+    redoRef.current = [];
+    setCanUndo(false);
+    setCanRedo(false);
+    setNotice(next === "dot" ? "ドットペイントに切り替えた" : "ノーマルペイントに切り替えた");
+  };
+
+  const canvasPoint = (e: ReactPointerEvent) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return null;
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return null;
+    return {
+      x: ((e.clientX - rect.left) / rect.width) * canvas.width,
+      y: ((e.clientY - rect.top) / rect.height) * canvas.height,
+    };
+  };
+
+  const paintDotAt = (x: number, y: number) => {
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
+    const cx = Math.floor(x);
+    const cy = Math.floor(y);
+    const half = Math.floor(dotSize / 2);
+    if (tool === "eraser") {
+      ctx.clearRect(cx - half, cy - half, dotSize, dotSize);
+    } else {
+      ctx.fillStyle = color;
+      ctx.fillRect(cx - half, cy - half, dotSize, dotSize);
+    }
+  };
+
+  const strokeTo = (x: number, y: number) => {
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
+    const last = lastRef.current ?? { x, y };
+    if (mode === "dot") {
+      const steps = Math.max(1, Math.ceil(Math.hypot(x - last.x, y - last.y)));
+      for (let i = 0; i <= steps; i++) {
+        paintDotAt(last.x + ((x - last.x) * i) / steps, last.y + ((y - last.y) * i) / steps);
+      }
+    } else {
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = brushSize;
+      if (tool === "eraser") {
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.strokeStyle = "rgba(0,0,0,1)";
+      } else {
+        ctx.globalCompositeOperation = "source-over";
+        ctx.strokeStyle = color;
+      }
+      ctx.beginPath();
+      ctx.moveTo(last.x, last.y);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+      ctx.globalCompositeOperation = "source-over";
+    }
+    lastRef.current = { x, y };
+  };
+
+  const floodFill = (startX: number, startY: number) => {
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
+    const w = canvas.width;
+    const h = canvas.height;
+    const sx = Math.floor(startX);
+    const sy = Math.floor(startY);
+    if (sx < 0 || sy < 0 || sx >= w || sy >= h) return;
+    const image = ctx.getImageData(0, 0, w, h);
+    const data = image.data;
+    const at = (x: number, y: number) => (y * w + x) * 4;
+    const target = [
+      data[at(sx, sy)], data[at(sx, sy) + 1], data[at(sx, sy) + 2], data[at(sx, sy) + 3],
+    ];
+    const fill: [number, number, number, number] =
+      tool === "eraser" ? [0, 0, 0, 0] : hexToRgba(color);
+    if (target.every((v, i) => v === fill[i])) return;
+    const tol = mode === "dot" ? 24 : 40;
+    const match = (x: number, y: number) => {
+      const i = at(x, y);
+      return (
+        Math.abs(data[i] - target[0]) <= tol &&
+        Math.abs(data[i + 1] - target[1]) <= tol &&
+        Math.abs(data[i + 2] - target[2]) <= tol &&
+        Math.abs(data[i + 3] - target[3]) <= tol
+      );
+    };
+    const seen = new Uint8Array(w * h);
+    const stack: [number, number][] = [[sx, sy]];
+    while (stack.length) {
+      const [x, y] = stack.pop()!;
+      if (x < 0 || y < 0 || x >= w || y >= h) continue;
+      const idx = y * w + x;
+      if (seen[idx]) continue;
+      seen[idx] = 1;
+      if (!match(x, y)) continue;
+      const i = at(x, y);
+      data[i] = fill[0];
+      data[i + 1] = fill[1];
+      data[i + 2] = fill[2];
+      data[i + 3] = fill[3];
+      stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+    }
+    ctx.putImageData(image, 0, 0);
+  };
+
+  const pickColor = (x: number, y: number) => {
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
+    const px = Math.min(canvas.width - 1, Math.max(0, Math.floor(x)));
+    const py = Math.min(canvas.height - 1, Math.max(0, Math.floor(y)));
+    const [r, g, b, a] = ctx.getImageData(px, py, 1, 1).data;
+    if (a === 0) {
+      setNotice("透明な場所からは色を取れない");
+      return;
+    }
+    setColor(rgbaToHex(r, g, b));
+    setTool("pen");
+    setNotice("色を取った");
+  };
+
+  const onPointerDown = (e: ReactPointerEvent) => {
+    e.preventDefault();
+    const p = canvasPoint(e);
+    if (!p) return;
+    (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
+    if (tool === "picker") {
+      pickColor(p.x, p.y);
+      return;
+    }
+    pushUndo();
+    setDirty(true);
+    if (tool === "fill") {
+      floodFill(p.x, p.y);
+      return;
+    }
+    drawingRef.current = true;
+    lastRef.current = p;
+    strokeTo(p.x, p.y);
+  };
+
+  const onPointerMove = (e: ReactPointerEvent) => {
+    if (!drawingRef.current) return;
+    e.preventDefault();
+    const p = canvasPoint(e);
+    if (p) strokeTo(p.x, p.y);
+  };
+
+  const endStroke = () => {
+    drawingRef.current = false;
+    lastRef.current = null;
+  };
+
+  const undo = async () => {
+    const prev = undoRef.current.pop();
+    if (!prev) return;
+    const current = snapshot();
+    if (current) redoRef.current.push(current);
+    setCanUndo(undoRef.current.length > 0);
+    setCanRedo(true);
+    await restore(prev);
+    setDirty(true);
+  };
+
+  const redo = async () => {
+    const next = redoRef.current.pop();
+    if (!next) return;
+    const current = snapshot();
+    if (current) undoRef.current.push(current);
+    setCanRedo(redoRef.current.length > 0);
+    setCanUndo(true);
+    await restore(next);
+    setDirty(true);
+  };
+
+  const blank = () => {
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
+    pushUndo();
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    setDirty(true);
+    setNotice("白紙にした");
+  };
+
+  const reloadUnderlay = async () => {
+    if (!selected) return;
+    pushUndo();
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
+    const art = originalArtOf(selected);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (!art) {
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      setNotice("元の絵がないので白紙にした");
+      return;
+    }
+    const img = await loadImage(art.src).catch(() => null);
+    if (!img) {
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      setNotice("元の絵を下地に読めなかったので白紙にした");
+      return;
+    }
+    ctx.imageSmoothingEnabled = mode === "normal";
+    drawCover(ctx, img, canvas.width, canvas.height, art.objectPosition);
+    setDirty(true);
+    setNotice("元の絵を下地に読み直した");
+  };
+
+  const apply = async () => {
+    if (!selected || busy) return;
+    const src = snapshot();
+    if (!src) {
+      setNotice("この絵は保存できなかった。白紙から描き直してね");
+      return;
+    }
+    setBusy(true);
+    try {
+      await applyPaint(selected, src, mode);
+      setDirty(false);
+      setNotice(`「${selected.name}」にペイントを適用した`);
+    } catch {
+      setNotice("保存できなかった。端末の空き容量を確認してね");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const revert = async () => {
+    if (!selected || busy) return;
+    setBusy(true);
+    try {
+      await clearPaint(selected);
+      setNotice(`「${selected.name}」を元の絵に戻した`);
+      await loadCard(selected, mode);
+    } catch {
+      setNotice("戻せなかった。もう一度試してね");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (cards.length === 0) {
+    return (
+      <section aria-label="ペイント" className="mx-auto w-full max-w-4xl px-4 pb-8 pt-2">
+        <div className="rounded-2xl px-4 py-6 text-center" style={panelStyle}>
+          <p className="font-dot text-[18px] font-black text-[#5a3d05]">ペイント</p>
+          <p className="mt-2 text-[13.5px] font-bold text-[#6b4d12]">
+            カードを手に入れると、その絵を自分で描いて変えられる
+          </p>
+        </div>
+      </section>
+    );
+  }
+
+  const toolBtn = (id: Tool, label: string) => (
+    <button
+      key={id}
+      type="button"
+      aria-pressed={tool === id}
+      aria-label={`${label}を使う`}
+      onClick={() => setTool(id)}
+      className="font-dot min-h-[40px] flex-1 rounded-xl px-2 text-[13px]"
+      style={chipStyle(tool === id)}
+    >
+      {label}
+    </button>
+  );
+
+  return (
+    <section aria-label="ペイント" className="mx-auto w-full max-w-4xl px-3 pb-8 pt-1 sm:px-4">
+      <div className="rounded-2xl p-3" style={panelStyle}>
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 className="font-dot text-[18px] font-black text-[#4a3200]">ペイント</h2>
+          <span className="font-dot text-[12px] font-bold text-[#7a5a1e]">
+            描いた絵がカードのイラストになる
+          </span>
+          <span className="ml-auto flex gap-1.5" role="group" aria-label="ペイントの種類">
+            <button
+              type="button"
+              aria-pressed={mode === "dot"}
+              onClick={() => void switchMode("dot")}
+              className="font-dot min-h-[40px] rounded-xl px-3 text-[13px]"
+              style={chipStyle(mode === "dot")}
+            >
+              ドットペイント
+            </button>
+            <button
+              type="button"
+              aria-pressed={mode === "normal"}
+              onClick={() => void switchMode("normal")}
+              className="font-dot min-h-[40px] rounded-xl px-3 text-[13px]"
+              style={chipStyle(mode === "normal")}
+            >
+              ノーマルペイント
+            </button>
+          </span>
+        </div>
+
+        <label className="mt-3 block">
+          <span className="font-dot text-[12px] font-black text-[#7a5a1e]">カードを選ぶ</span>
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="名前で探す"
+            aria-label="ペイントするカードを名前で探す"
+            className="font-dot mt-1 min-h-[42px] w-full rounded-xl px-3 text-[14px] text-[#4a3200] outline-none"
+            style={{ background: "#fffdf4", border: "1.5px solid #b98d2f" }}
+          />
+        </label>
+        <div
+          className="mt-2 flex gap-2 overflow-x-auto pb-1 pt-1"
+          style={{ scrollbarWidth: "none" }}
+          aria-label="所持カード一覧"
+        >
+          {filtered.map((c) => {
+            const on = selected?.id === c.id;
+            const has = !!getPaintEntry(c);
+            return (
+              <button
+                key={c.id}
+                type="button"
+                aria-pressed={on}
+                aria-label={`${c.name}をペイントする${has ? "（ペイント済み）" : ""}`}
+                onClick={() => setSelectedId(c.id)}
+                className="relative block shrink-0"
+                style={{
+                  width: 72,
+                  outline: on ? "3px solid #e8b81e" : "none",
+                  outlineOffset: 2,
+                  borderRadius: 10,
+                }}
+              >
+                <CardTile fighter={c} selected={on} />
+                {has && (
+                  <span
+                    className="font-dot absolute left-0.5 top-0.5 z-20 rounded-md px-1 py-px text-[9px] font-black"
+                    style={{ background: "#e8b81e", color: "#2a1c00", border: "1px solid #8a5a00" }}
+                  >
+                    ペイント済
+                  </span>
+                )}
+              </button>
+            );
+          })}
+          {!query.trim() && cards.length > filtered.length && (
+            <p className="font-dot shrink-0 self-center text-[12px] font-bold text-[#7a5a1e]">
+              名前で探すと全部出る（全{cards.length}枚）
+            </p>
+          )}
+          {filtered.length === 0 && (
+            <p className="font-dot py-4 text-[13px] font-bold text-[#7a5a1e]">
+              その名前のカードがない
+            </p>
+          )}
+        </div>
+
+        {selected && (
+          <p className="font-dot mt-1 text-[14px] font-black text-[#4a3200]" aria-live="polite">
+            {selected.name}
+            <span className="ml-2 text-[12px] font-bold text-[#7a5a1e]">
+              {painted ? "ペイント適用中" : "元の絵"}
+              {dirty ? " ・ 未適用の変更あり" : ""}
+            </span>
+          </p>
+        )}
+
+        <div className="mt-2 grid gap-3 md:grid-cols-[minmax(0,1fr)_240px]">
+          <div>
+            <div
+              className="overflow-auto rounded-2xl p-2"
+              style={{
+                background:
+                  "repeating-conic-gradient(#e8e0cc 0% 25%, #f7f1de 0% 50%) 0 0 / 18px 18px",
+                border: "2px solid #a87b14",
+                maxHeight: "72dvh",
+              }}
+            >
+              <div
+                className="relative mx-auto"
+                style={{ width: `${Math.round(400 * zoom)}px`, maxWidth: zoom <= 1 ? "100%" : "none" }}
+              >
+                <canvas
+                  ref={canvasRef}
+                  width={size.w}
+                  height={size.h}
+                  aria-label={`${selected?.name ?? "カード"}のペイントキャンバス`}
+                  className="block h-auto w-full rounded-lg"
+                  style={{
+                    aspectRatio: "5 / 7",
+                    touchAction: "none",
+                    imageRendering: mode === "dot" ? "pixelated" : "auto",
+                    background: "#ffffff",
+                    boxShadow: "0 6px 18px rgba(74,48,8,0.35)",
+                    cursor: tool === "picker" ? "copy" : "crosshair",
+                  }}
+                  onPointerDown={onPointerDown}
+                  onPointerMove={onPointerMove}
+                  onPointerUp={endStroke}
+                  onPointerCancel={endStroke}
+                  onPointerLeave={endStroke}
+                />
+                {mode === "dot" && grid && (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 rounded-lg"
+                    style={{
+                      backgroundImage:
+                        "linear-gradient(to right, rgba(60,40,0,0.28) 1px, transparent 1px), linear-gradient(to bottom, rgba(60,40,0,0.28) 1px, transparent 1px)",
+                      backgroundSize: `calc(100% / ${DOT_W}) calc(100% / ${DOT_H})`,
+                    }}
+                  />
+                )}
+              </div>
+            </div>
+            <div className="mt-2 flex flex-wrap items-center gap-1.5">
+              <span className="font-dot text-[12px] font-black text-[#7a5a1e]">表示倍率</span>
+              <button
+                type="button"
+                aria-label="表示を小さくする"
+                onClick={() => setZoom((z) => Math.max(0.5, Math.round((z - 0.25) * 100) / 100))}
+                className="font-dot min-h-[38px] rounded-xl px-3 text-[14px]"
+                style={chipStyle(false)}
+              >
+                −
+              </button>
+              <span className="font-dot min-w-[52px] text-center text-[13px] font-black text-[#4a3200]">
+                {Math.round(zoom * 100)}%
+              </span>
+              <button
+                type="button"
+                aria-label="表示を大きくする"
+                onClick={() => setZoom((z) => Math.min(3, Math.round((z + 0.25) * 100) / 100))}
+                className="font-dot min-h-[38px] rounded-xl px-3 text-[14px]"
+                style={chipStyle(false)}
+              >
+                ＋
+              </button>
+              {mode === "dot" && (
+                <button
+                  type="button"
+                  aria-pressed={grid}
+                  aria-label="ドットのグリッド表示を切り替える"
+                  onClick={() => setGrid((g) => !g)}
+                  className="font-dot min-h-[38px] rounded-xl px-3 text-[12.5px]"
+                  style={chipStyle(grid)}
+                >
+                  グリッド {grid ? "あり" : "なし"}
+                </button>
+              )}
+              <span className="ml-auto flex gap-1.5">
+                <button
+                  type="button"
+                  disabled={!canUndo}
+                  onClick={() => void undo()}
+                  className="font-dot min-h-[38px] rounded-xl px-3 text-[12.5px] disabled:opacity-40"
+                  style={chipStyle(false)}
+                >
+                  ひとつ戻す
+                </button>
+                <button
+                  type="button"
+                  disabled={!canRedo}
+                  onClick={() => void redo()}
+                  className="font-dot min-h-[38px] rounded-xl px-3 text-[12.5px] disabled:opacity-40"
+                  style={chipStyle(false)}
+                >
+                  やり直す
+                </button>
+              </span>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-2.5">
+            <div className="flex gap-1.5" role="group" aria-label="道具">
+              {toolBtn("pen", mode === "dot" ? "ドットペン" : "ブラシ")}
+              {toolBtn("fill", "塗りつぶし")}
+              {toolBtn("picker", "スポイト")}
+              {toolBtn("eraser", "消しゴム")}
+            </div>
+
+            {mode === "dot" ? (
+              <div>
+                <p className="font-dot text-[12px] font-black text-[#7a5a1e]">ペンの太さ（ドット）</p>
+                <div className="mt-1 flex gap-1.5" role="group" aria-label="ドットペンの太さ">
+                  {[1, 2, 3, 5].map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      aria-pressed={dotSize === n}
+                      aria-label={`${n}ドットの太さ`}
+                      onClick={() => setDotSize(n)}
+                      className="font-dot min-h-[38px] flex-1 rounded-xl text-[13px]"
+                      style={chipStyle(dotSize === n)}
+                    >
+                      {n}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <label className="block">
+                <span className="font-dot text-[12px] font-black text-[#7a5a1e]">
+                  ブラシの太さ {brushSize}
+                </span>
+                <input
+                  type="range"
+                  min={2}
+                  max={80}
+                  step={1}
+                  value={brushSize}
+                  aria-label="ブラシの太さ"
+                  onChange={(e) => setBrushSize(Number(e.target.value))}
+                  className="mt-1 w-full"
+                />
+              </label>
+            )}
+
+            <div>
+              <p className="font-dot text-[12px] font-black text-[#7a5a1e]">色</p>
+              <div className="mt-1 grid grid-cols-6 gap-1.5" role="group" aria-label="色パレット">
+                {PALETTE.map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    aria-pressed={color === c}
+                    aria-label={`色 ${c}`}
+                    onClick={() => {
+                      setColor(c);
+                      if (tool === "eraser" || tool === "picker") setTool("pen");
+                    }}
+                    className="h-[34px] rounded-lg"
+                    style={{
+                      background: c,
+                      border: color === c ? "3px solid #2a1c00" : "1.5px solid rgba(90,58,0,0.45)",
+                      boxShadow: "inset 0 1px 0 rgba(255,255,255,0.5)",
+                    }}
+                  />
+                ))}
+              </div>
+              <label className="mt-2 flex items-center gap-2">
+                <span className="font-dot text-[12px] font-black text-[#7a5a1e]">好きな色</span>
+                <input
+                  type="color"
+                  value={color}
+                  aria-label="好きな色を選ぶ"
+                  onChange={(e) => {
+                    setColor(e.target.value);
+                    if (tool === "eraser" || tool === "picker") setTool("pen");
+                  }}
+                  className="h-[38px] w-[64px] cursor-pointer rounded-lg"
+                  style={{ border: "1.5px solid #b98d2f", background: "#fffdf4" }}
+                />
+                <span
+                  aria-hidden="true"
+                  className="h-[26px] w-[26px] rounded-full"
+                  style={{ background: color, border: "2px solid #8a5a00" }}
+                />
+              </label>
+            </div>
+
+            <div className="flex gap-1.5">
+              <button
+                type="button"
+                onClick={() => void reloadUnderlay()}
+                className="font-dot min-h-[40px] flex-1 rounded-xl px-2 text-[12.5px]"
+                style={chipStyle(false)}
+              >
+                元の絵を下地に
+              </button>
+              <button
+                type="button"
+                onClick={blank}
+                className="font-dot min-h-[40px] flex-1 rounded-xl px-2 text-[12.5px]"
+                style={chipStyle(false)}
+              >
+                白紙にする
+              </button>
+            </div>
+
+            <button
+              type="button"
+              disabled={busy || !selected}
+              onClick={() => void apply()}
+              className="font-dot min-h-[52px] rounded-2xl text-[16px] font-black disabled:opacity-50"
+              style={{
+                background: "linear-gradient(180deg,#3ecf8a,#1d9e5f)",
+                color: "#06281a",
+                border: "2px solid #1d7a4a",
+                boxShadow: "0 3px 0 #14532d, inset 0 1px 0 #d8ffe9",
+              }}
+            >
+              {busy ? "保存中…" : "この絵を適用する"}
+            </button>
+            {painted && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void revert()}
+                className="font-dot min-h-[44px] rounded-2xl text-[13.5px] font-black disabled:opacity-50"
+                style={{
+                  background: "linear-gradient(180deg,#fffdf4,#f3e5bd)",
+                  color: "#8a2b12",
+                  border: "2px solid #c98a4b",
+                  boxShadow: "0 2.5px 0 rgba(110,79,8,0.7), inset 0 1px 0 #fff",
+                }}
+              >
+                元の絵に戻す
+              </button>
+            )}
+            {notice && (
+              <p role="status" className="font-dot text-[12.5px] font-bold leading-relaxed text-[#5a3d05]">
+                {notice}
+              </p>
+            )}
+            <p className="text-[11.5px] font-bold leading-relaxed text-[#8a6d2f]">
+              適用した絵はこの端末に保存され、コレクション・デッキ・詳細・バトルで表示される
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
