@@ -36,6 +36,8 @@ type TutorialKind,
 } from "./tutorial";
 import takadaThemeUrl from "./assets/takada-theme.mp3";
 import inmuKingUrl from "./assets/inmu-king.mp3"; // nda-yaju-inmu-v1
+// nda-futonchan-theme-v1: 布団ちゃんが出たら流れるBGM（未來添付2026-12-27）
+import futonThemeUrl from "./assets/futonchan-theme-20261227.mp3";
 import churiaSprite from "./assets/slime-sprite.webp"; // nda-lr-first-churia-v1
 // The player's own MP3 for everywhere OUTSIDE a battle.
 import menuBgmUrl from "./assets/menu-bgm.mp3";
@@ -51,7 +53,7 @@ import homeBgm5Url from "./assets/home-bgm-midnight.mp3";
 import homeBgm6Url from "./assets/home-bgm-firefly-stream.mp3";
 // nda-home-bgm-random-v6: ランダムなホームBGM7つ目 ChillLofi（未來添付2026-12-20）
 import homeBgm7Url from "./assets/home-bgm-chill-lofi.mp3";
-import { LoopPlayer, audioCtx, evictAudioBuffer, installAudioUnlock, loadAudioBuffer, playCoinFanfare, playCoinTick, playFileSe, seBus } from "./audio";
+import { LoopPlayer, audioCtx, clearMusicDuck, duckMusicExcept, evictAudioBuffer, installAudioUnlock, loadAudioBuffer, playCoinFanfare, playCoinTick, playFileSe, seBus } from "./audio";
 import navSummonIcon from "./assets/nav-summon-icon.webp";
 import castleTownBg from "./assets/castle-town-bg.webp";
 import homeCastleTownBrightBg from "./assets/home-castle-town-bright-bg.webp"; // nda-home-bg-castle-town-bright-v1
@@ -341,6 +343,9 @@ function playTakadaTheme() {
   try {
     if (yajuPlayer) yajuPlayer.pause();
     yajuThemePlaying = false;
+    if (futonPlayer) futonPlayer.pause(); // nda-futonchan-theme-v1
+    futonThemePlaying = false;
+    clearMusicDuck();
     if (!takadaPlayer) {
       takadaPlayer = new LoopPlayer(takadaThemeUrl, 1, false);
       takadaPlayer.onEnded = () => {
@@ -384,6 +389,9 @@ function playYajuTheme() {
   try {
     if (takadaPlayer) takadaPlayer.pause();
     takadaThemePlaying = false;
+    if (futonPlayer) futonPlayer.pause(); // nda-futonchan-theme-v1
+    futonThemePlaying = false;
+    clearMusicDuck();
     if (!yajuPlayer) {
       yajuPlayer = new LoopPlayer(inmuKingUrl, 1, false);
       yajuPlayer.onEnded = () => {
@@ -401,6 +409,53 @@ function playYajuTheme() {
 }
 function isYajuCard(card: { appearance: unknown }): boolean {
   return (card.appearance as Appearance | undefined)?.species === "yaju";
+}
+
+// nda-futonchan-theme-v1: 布団ちゃんが出たら添付BGMを流す。
+// 高田健志／野獣先輩テーマと同じく、ガチャの押下（名前一致）と
+// 出現時の2経路だけが音に触る。流れている間はホームBGMを
+// 止め（下のメニューBGM側）、バトル等の他BGMはダッキングで
+// 大きく下げて、このBGMがしっかり聞こえるようにする。
+const FUTON_NAMES = [
+  "布団ちゃん",
+  "ふとんちゃん",
+  "フトンチャン",
+  "Futonchan",
+  "Futon-chan",
+];
+let futonThemePlaying = false;
+function isFutonThemePlaying(): boolean {
+  return futonThemePlaying;
+}
+let futonPlayer: LoopPlayer | null = null;
+function playFutonTheme() {
+  try {
+    if (takadaPlayer) takadaPlayer.pause();
+    takadaThemePlaying = false;
+    if (yajuPlayer) yajuPlayer.pause();
+    yajuThemePlaying = false;
+    if (!futonPlayer) {
+      futonPlayer = new LoopPlayer(futonThemeUrl, 1, false);
+      futonPlayer.onEnded = () => {
+        futonThemePlaying = false;
+        clearMusicDuck();
+        evictAudioBuffer(futonThemeUrl);
+        window.dispatchEvent(new Event("nda-futon-ended"));
+      };
+    }
+    futonThemePlaying = true;
+    // 他のBGMを下げて、このBGMをしっかり聞こえるようにする。
+    duckMusicExcept(futonPlayer, 0.1);
+    window.dispatchEvent(new Event("nda-futon-theme"));
+    futonPlayer.playFromStart();
+  } catch {
+    futonThemePlaying = false;
+    clearMusicDuck();
+  }
+}
+function isFutonCard(card: { appearance: unknown }): boolean {
+  const species = (card.appearance as Appearance | undefined)?.species;
+  return species === "futon2026" || species === "futon";
 }
 
 
@@ -881,6 +936,7 @@ function CodeSummonView({ onDeck }: { onDeck: () => void }) {
     try {
       const card = await ensureIllustration(data.card);
       if (!data.alreadyOwned && isTakadaCard(card)) playTakadaTheme();
+      if (!data.alreadyOwned && isFutonCard(card) && !isFutonThemePlaying()) playFutonTheme(); // nda-futonchan-theme-v1
       playAcquisitionSe(card.rarity, data.alreadyOwned);
       vibrateCardGet(card.rarity, data.alreadyOwned);
       setPreview(false);
@@ -2250,6 +2306,8 @@ function SummonView({
         try { localStorage.setItem("nda-yaju-bgm-unlocked", "1"); } catch { /* ignore */ }
         if (!summoned.alreadyOwned) void api.setPlayerTitle({ titleId: "yaju-inmu" }).catch(() => undefined);
       }
+      // nda-futonchan-theme-v1: 布団ちゃんが出たらBGM再生。
+      if (isFutonCard(summoned.card) && !isFutonThemePlaying()) playFutonTheme();
     }
     if (phase === "idle") sePlayedForRef.current = null;
   }, [phase, summoned]);
@@ -2274,6 +2332,7 @@ function SummonView({
     // never touches the theme audio at all.
     if (TAKADA_NAMES.some((t) => t.replace(/\s/g, "") === n.replace(/\s/g, ""))) playTakadaTheme();
     if (YAJU_NAMES.some((t) => t.replace(/\s/g, "") === n.replace(/\s/g, ""))) playYajuTheme(); // nda-yaju-inmu-v1
+    if (FUTON_NAMES.some((t) => t.replace(/\s/g, "") === n.replace(/\s/g, ""))) playFutonTheme(); // nda-futonchan-theme-v1
     playSummonChargeSe();
     setNameError(null);
     setPreview(false);
@@ -7769,7 +7828,7 @@ export function App() {
     const start = () => {
       if (inBattle) return;
       // 高田健志's theme owns the speaker while it plays.
-      if (isTakadaThemePlaying() || isYajuThemePlaying()) {
+      if (isTakadaThemePlaying() || isYajuThemePlaying() || isFutonThemePlaying()) { // nda-futonchan-theme-v1
         player.pause();
         return;
       }
@@ -7795,6 +7854,8 @@ export function App() {
     window.addEventListener("nda-takada-ended", start);
     window.addEventListener("nda-yaju-theme", yieldToTakada);
     window.addEventListener("nda-yaju-ended", start);
+    window.addEventListener("nda-futon-theme", yieldToTakada); // nda-futonchan-theme-v1
+    window.addEventListener("nda-futon-ended", start);
     window.addEventListener("focus", start);
     window.addEventListener("pageshow", start);
     document.addEventListener("visibilitychange", start);
@@ -7804,6 +7865,8 @@ export function App() {
       window.removeEventListener("nda-takada-ended", start);
       window.removeEventListener("nda-yaju-theme", yieldToTakada);
       window.removeEventListener("nda-yaju-ended", start);
+      window.removeEventListener("nda-futon-theme", yieldToTakada); // nda-futonchan-theme-v1
+      window.removeEventListener("nda-futon-ended", start);
       window.removeEventListener("focus", start);
       window.removeEventListener("pageshow", start);
       document.removeEventListener("visibilitychange", start);

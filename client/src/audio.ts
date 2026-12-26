@@ -108,6 +108,23 @@ export function seElementVolume(volume: number): number {
 
 const livePlayers = new Set<LoopPlayer>();
 
+// nda-futonchan-theme-v1: テーマ曲が鳴っている間、他のBGM
+// （ホーム／バトル／ランク等）を止めずに大きく下げて、
+// テーマ曲がしっかり聞こえるようにするダッキング。
+// except のプレイヤーだけ通常音量、他は factor 倍。
+// 新しく作られた／再生を始めたプレイヤーにも効くよう、
+// 音量計算のたびにこの状態を見る。
+let musicDuck: { except: LoopPlayer; factor: number } | null = null;
+export function duckMusicExcept(except: LoopPlayer, factor = 0.1): void {
+  musicDuck = { except, factor: Math.min(1, Math.max(0, factor)) };
+  for (const player of livePlayers) player.applyDuck();
+}
+export function clearMusicDuck(): void {
+  if (!musicDuck) return;
+  musicDuck = null;
+  for (const player of livePlayers) player.applyDuck();
+}
+
 export function setSoundSettings(next: SoundSettings): void {
   const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
   soundSettings = {
@@ -368,9 +385,32 @@ export class LoopPlayer {
     if (this.element) {
       this.element.volume = Math.min(
         1,
-        Math.max(0, this.volume * soundSettings.master * soundSettings.music),
+        Math.max(0, this.effectiveVolume() * soundSettings.master * soundSettings.music),
       );
     }
+  }
+
+  // nda-futonchan-theme-v1: ダッキング込みの実効音量。
+  effectiveVolume(): number {
+    if (musicDuck && musicDuck.except !== this) {
+      return this.volume * musicDuck.factor;
+    }
+    return this.volume;
+  }
+
+  // ダッキング開始／解除を鳴っている最中の音へ即反映する。
+  applyDuck(): void {
+    if (this.gainNode && sharedCtx) {
+      const t = sharedCtx.currentTime;
+      try {
+        this.gainNode.gain.cancelScheduledValues(t);
+        this.gainNode.gain.setValueAtTime(this.gainNode.gain.value, t);
+        this.gainNode.gain.linearRampToValueAtTime(this.effectiveVolume(), t + 0.25);
+      } catch {
+        // Gain node already gone; next start uses effectiveVolume.
+      }
+    }
+    if (this.element && this.elementFade === null) this.applyElementVolume();
   }
 
   play(fadeInSeconds = 0): void {
@@ -389,7 +429,7 @@ export class LoopPlayer {
       try {
         gain.gain.cancelScheduledValues(t);
         gain.gain.setValueAtTime(gain.gain.value, t);
-        gain.gain.linearRampToValueAtTime(this.volume, t + 0.12);
+        gain.gain.linearRampToValueAtTime(this.effectiveVolume(), t + 0.12);
         source.onended = () => {
           if (this.source !== source) return;
           this.source = null;
@@ -543,9 +583,9 @@ export class LoopPlayer {
     // nda-home-bgm-crossfade-v1: 曲切替時は長めにフェードイン。
     const fadeIn = this.pendingFadeIn;
     this.pendingFadeIn = 0;
-    const from = fadeIn > 0 ? 0 : this.offset > 0 ? this.volume * 0.85 : this.volume * 0.4;
+    const from = fadeIn > 0 ? 0 : this.offset > 0 ? this.effectiveVolume() * 0.85 : this.effectiveVolume() * 0.4;
     gain.gain.setValueAtTime(from, fadeStart);
-    gain.gain.linearRampToValueAtTime(this.volume, fadeStart + (fadeIn > 0 ? fadeIn : 0.18));
+    gain.gain.linearRampToValueAtTime(this.effectiveVolume(), fadeStart + (fadeIn > 0 ? fadeIn : 0.18));
     this.gainNode = gain;
     source.connect(gain);
     // Through the music bus: 設定のマスター／音楽音量が効く。
@@ -610,7 +650,7 @@ export class LoopPlayer {
           if (!element) return;
           const target = Math.min(
             1,
-            Math.max(0, this.volume * soundSettings.master * soundSettings.music),
+            Math.max(0, this.effectiveVolume() * soundSettings.master * soundSettings.music),
           );
           let step = 0;
           if (this.elementFade !== null) window.clearInterval(this.elementFade);
