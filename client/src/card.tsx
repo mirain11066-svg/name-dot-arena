@@ -1242,7 +1242,7 @@ export function RarityBadgeImg({
 // cards are listed as thumbnails (collection album, battle party
 // selection) so the rarity reads at the top-left of each cell.
 export function RarityBadge({ rarity, small = false }: { rarity: string; small?: boolean }) {
-  return <RarityBadgeImg rarity={rarity} size={small ? 24 : 32} />;
+  return <RarityBadgeImg rarity={rarity} size={small ? 36 : 46} />; // nda-rarity-big-v1
 }
 
 // Holo kirakira tier (nda-holo-kira-v1): LR strongest, UR next,
@@ -3028,11 +3028,11 @@ function CardViewInner({
               className="flex flex-col items-end"
               style={{ position: "absolute", right: 0, bottom: -1, zIndex: 3, pointerEvents: "none" }}
             >
-              <RarityBadgeImg rarity={fighter.rarity} size={44} />
+              <RarityBadgeImg rarity={fighter.rarity} size={68} />{/* nda-rarity-big-v1 */}
               <span
                 aria-hidden="true"
                 style={{
-                  fontSize: 8,
+                  fontSize: 11,
                   lineHeight: 1,
                   letterSpacing: "0.18em",
                   marginTop: 1,
@@ -3136,11 +3136,11 @@ function CardViewInner({
                 className="flex flex-col items-end"
                 style={{ position: "absolute", right: 0, bottom: "calc(100% + 1px)", zIndex: 3, pointerEvents: "none" }}
               >
-                <RarityBadgeImg rarity={fighter.rarity} size={36} />
+                <RarityBadgeImg rarity={fighter.rarity} size={54} />{/* nda-rarity-big-v1 */}
                 <span
                   aria-hidden="true"
                   style={{
-                    fontSize: 6.5,
+                    fontSize: 9.5,
                     lineHeight: 1,
                     letterSpacing: "0.18em",
                     color: "#f4c92f",
