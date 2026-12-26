@@ -3478,7 +3478,10 @@ function CardViewInner({
             nda-detail-transform-rail-v1: カード詳細では
             左外側だと最大化したカードで見切れるため、
             theme.css が .nda-form-preview-rail を詳細バーと
-            カードの間の横向きピル列へ移す。 */}
+            カードの間の横向きピル列へ移す。
+            nda-gacha-transform-oncard-v1: ガチャ結果等の
+            詳細以外の画面でも左外側・縦向きをやめ、theme.css
+            がカード上部の横向きピル列へ移す。 */}
         {isGigantamaxFormSpecies((fighter.appearance as Appearance).species) && (
           <img
             src={dynamaxIcon}

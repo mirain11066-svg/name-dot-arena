@@ -16506,3 +16506,66 @@ body .battle-stage .battle-arena:has(.nda-ally-popped) .foe-row {
    止める。非チャンス灰色透明／チャンス通常色は
    nda-item-chance-icon-only-v1 のまま維持。 */
 .nda-item-bag-badge { display: none !important; }
+
+/* nda-gacha-transform-oncard-v1 (2026-12-27 未來
+   「ガチャで出てきたときも変身UIをカード上で横向きに」):
+   カード詳細では nda-detail-transform-rail-v1 で詳細バーと
+   カードの間の横向きピル列になったが、ガチャ結果・QR結果・
+   プレビュー等の詳細以外の画面では全154種の変身・メガ・合体・
+   覚醒プレビュー列 (.nda-form-preview-rail) がカード左外側の
+   縦向きのままで、画面端で見切れる・押しにくい状態だった。
+   詳細以外ではカード上部 (HP・QRの帯のすぐ下) に中央寄せの
+   横向きピル列として重ねる。文字も横書き、名前は省略しない
+   (nowrap)。列はカード幅の内側に収め、万一あふれる場合は
+   横スクロールで全ボタンへ届く (見切れで押せなくならない)。
+   ボタンは高さ38px以上・間隔8pxで誤タップを防ぎ、クリックは
+   従来どおり全ボタン stopPropagation 済みなので、プレビュー
+   画面の「タップで戻る」やカードの長押し裏返しとは競合しない。
+   カード詳細側の配置は詳細度が高い既存ルールがそのまま勝つ。 */
+.nda-form-preview-rail {
+  position: absolute !important;
+  left: 50% !important;
+  right: auto !important;
+  top: 60px !important;
+  bottom: auto !important;
+  transform: translateX(-50%) !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: safe center !important;
+  gap: 8px !important;
+  width: max-content !important;
+  max-width: calc(100% - 20px) !important;
+  padding: 4px !important;
+  overflow-x: auto !important;
+  overflow-y: visible !important;
+  scrollbar-width: none;
+  z-index: 30 !important;
+  pointer-events: auto !important;
+}
+.nda-form-preview-rail::-webkit-scrollbar {
+  display: none;
+}
+.nda-form-preview-rail > button {
+  writing-mode: horizontal-tb !important;
+  text-orientation: mixed !important;
+  letter-spacing: 0.06em !important;
+  white-space: nowrap !important;
+  flex: none !important;
+  min-height: 38px !important;
+  padding: 8px 14px !important;
+  font-size: 12.5px !important;
+  line-height: 1.25 !important;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+/* 3つ・4つ並ぶ姿 (メガX/Y+キョダイ、オーガポンのめん等) は
+   カード幅に一列で収まるよう少しだけ詰める。名前は省略しない。 */
+.nda-form-preview-rail:has(> button:nth-child(3)) > button {
+  padding: 8px 10px !important;
+  font-size: 11.5px !important;
+}
+.nda-form-preview-rail:has(> button:nth-child(4)) > button {
+  padding: 8px 8px !important;
+  font-size: 11px !important;
+}
