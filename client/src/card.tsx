@@ -34,6 +34,57 @@ function usePremiumOn(fighter: Fighter): boolean {
   }, []);
   return !!(fighter as { premium?: boolean }).premium && !premiumOffNames().includes(fighter.name);
 }
+
+// nda-effect-sleeve-v1: エフェクトスリーブ（ハート/スター、各3000CP）。
+// 絵文字は使わず、ドット絵SVGアイコンがカードの周りを浮遊・きらめく。
+// CardTile（コレクション/デッキ/ショップ）と CardView（詳細/バトル）の
+// 両方に重ねるので、装着カードはどこでも演出が見える。
+export type EffectSleeveKind = "heart" | "star";
+export function effectSleeveOf(fighter: Fighter): EffectSleeveKind | null {
+  const v = (fighter as { effectSleeve?: string | null }).effectSleeve;
+  return v === "heart" || v === "star" ? v : null;
+}
+const HEART_PIXELS = ["01100110","11111111","11111111","11111111","01111110","00111100","00011000"];
+const STAR_PIXELS = ["00011000","00011000","00111100","11111111","01111110","00111100","01100110","11000011"];
+export function EffectSleeveIcon({ kind, size = 18 }: { kind: EffectSleeveKind; size?: number }) {
+  const rows = kind === "heart" ? HEART_PIXELS : STAR_PIXELS;
+  const fill = kind === "heart" ? "#ff4d7e" : "#ffd21f";
+  const edge = kind === "heart" ? "#a1123f" : "#9a6a00";
+  const h = rows.length;
+  return (
+    <svg width={size} height={size * h / 8} viewBox={`0 0 8 ${h}`} shapeRendering="crispEdges" aria-hidden="true" style={{ filter: `drop-shadow(0 0 3px ${fill})`, display: "block" }}>
+      {rows.flatMap((row, y) => [...row].map((c, x) => c === "1" ? (
+        <rect key={`${x}-${y}`} x={x} y={y} width={1.02} height={1.02} fill={(x === 1 && y === 1) || (x === 2 && y === 1) ? "#ffffff" : fill} stroke={edge} strokeWidth={0.08} />
+      ) : null))}
+    </svg>
+  );
+}
+const SLEEVE_PARTICLES: { left: string; top: string; size: number; delay: string; dur: string }[] = [
+  { left: "4%", top: "12%", size: 15, delay: "0s", dur: "2.6s" },
+  { left: "84%", top: "8%", size: 12, delay: "0.5s", dur: "3.1s" },
+  { left: "90%", top: "42%", size: 16, delay: "1.1s", dur: "2.8s" },
+  { left: "2%", top: "55%", size: 11, delay: "0.8s", dur: "3.4s" },
+  { left: "12%", top: "82%", size: 13, delay: "1.6s", dur: "2.9s" },
+  { left: "78%", top: "84%", size: 11, delay: "0.3s", dur: "3.2s" },
+  { left: "46%", top: "4%", size: 10, delay: "1.9s", dur: "2.7s" },
+  { left: "58%", top: "90%", size: 14, delay: "1.3s", dur: "3s" },
+];
+export function EffectSleeveOverlay({ kind, small = false }: { kind: EffectSleeveKind; small?: boolean }) {
+  const glow = kind === "heart" ? "rgba(255,77,126,0.85)" : "rgba(255,210,31,0.9)";
+  return (
+    <span aria-label={kind === "heart" ? "ハートエフェクトスリーブ装着中" : "スターエフェクトスリーブ装着中"}
+      className={`nda-effect-sleeve nda-effect-sleeve--${kind} pointer-events-none absolute inset-0`}
+      style={{ zIndex: 20, borderRadius: "inherit", boxShadow: `inset 0 0 0 2px ${glow}, inset 0 0 18px ${glow}` }}>
+      {SLEEVE_PARTICLES.map((p, i) => (
+        <span key={i} className="nda-effect-sleeve-particle absolute"
+          style={{ left: p.left, top: p.top, animationDelay: p.delay, animationDuration: p.dur }}>
+          <EffectSleeveIcon kind={kind} size={Math.round(p.size * (small ? 0.72 : 1.15))} />
+        </span>
+      ))}
+    </span>
+  );
+}
+
 import chikaraNoMiArt from "./assets/chikara-no-mi-art.webp"; // nda-power-fruit-v1
 import kachikochiMelonArt from "./assets/kachikochi-melon-art.webp"; // nda-def-fruit-v1
 import speedGrapeArt from "./assets/speed-grape-art.webp"; // nda-spd-fruit-v1
@@ -1253,6 +1304,7 @@ function CardTileInner({
           ? { src: fighter.artUrl, objectPosition: "50% 50%" }
           : undefined));
   const premium = usePremiumOn(fighter); // nda-premium-toggle-v1
+  const effectSleeve = effectSleeveOf(fighter); // nda-effect-sleeve-v1
   // nda-card-level-v1: コレクション／デッキのタイルにLvとEXPバー、
   // ステータスはLv適用後の値を出す（アイテムは対象外）。
   const tileLv = fighter.classId === "item" ? null : fighterLv(fighter as { id?: number; cardLv?: number });
@@ -1346,6 +1398,7 @@ function CardTileInner({
           {ELEMENT_NAMES[fighter.elementId] ?? fighter.elementId}
         </span>
       )}
+      {effectSleeve && <EffectSleeveOverlay kind={effectSleeve} small />}
       {/* Name + stats plate over the art's foot. */}
       <span
         className="absolute inset-x-0 bottom-0 z-10 block px-1 pb-1.5 pt-5"
@@ -2182,6 +2235,7 @@ function CardViewInner({
   // flowing gold-rainbow foil whatever the rarity, with a
   // PREMIUM seal badge — the shop's 5000CP prize.
   const premium = usePremiumOn(fighter); // nda-premium-toggle-v1
+  const effectSleeve = effectSleeveOf(fighter); // nda-effect-sleeve-v1
   // nda-card-level-v1: 詳細表示はLv適用後のステータス＋EXPバー。
   // バトル中（bare）は適用済みファイターが来るので二重にしない。
   const viewLv = fighter.classId === "item" ? null : fighterLv(baseFighter as { id?: number; cardLv?: number });
@@ -2339,6 +2393,7 @@ function CardViewInner({
         className={`card-frame-marquee pointer-events-none absolute inset-0 rounded-[18px]${compact ? " card-frame-marquee--compact" : ""}`}
         style={{ zIndex: 4 }}
       />
+      {effectSleeve && <EffectSleeveOverlay kind={effectSleeve} small={compact} />}
       {premium && (
         <span
           aria-label="プレミアムカード"

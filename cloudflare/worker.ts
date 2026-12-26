@@ -139,6 +139,7 @@ function personalDdl(p: string): string[] {
       appearance TEXT NOT NULL, scene TEXT, art_blob_key TEXT,
       serial_no INTEGER, cert_code TEXT,
       premium INTEGER NOT NULL DEFAULT 0,
+      effect_sleeve TEXT,
       atk_boost INTEGER NOT NULL DEFAULT 0,
       def_boost INTEGER NOT NULL DEFAULT 0,
       spd_boost INTEGER NOT NULL DEFAULT 0,
@@ -161,6 +162,8 @@ function personalDdl(p: string): string[] {
       reset_fruits INTEGER NOT NULL DEFAULT 0,
       def_fruits INTEGER NOT NULL DEFAULT 0,
       spd_fruits INTEGER NOT NULL DEFAULT 0,
+      heart_sleeves INTEGER NOT NULL DEFAULT 0,
+      star_sleeves INTEGER NOT NULL DEFAULT 0,
       player_exp INTEGER NOT NULL DEFAULT 0, title_id TEXT)`,
     `CREATE UNIQUE INDEX IF NOT EXISTS "${p}profile_user_id_unique" ON "${p}profile" (user_id)`,
     `CREATE TABLE IF NOT EXISTS "${p}blank_cards" (
@@ -318,6 +321,10 @@ async function ensureSchema(env: Env, prefix: string): Promise<void> {
           `ALTER TABLE "${prefix}cards" ADD COLUMN atk_boost INTEGER NOT NULL DEFAULT 0`,
           `ALTER TABLE "${prefix}cards" ADD COLUMN def_boost INTEGER NOT NULL DEFAULT 0`,
           `ALTER TABLE "${prefix}cards" ADD COLUMN spd_boost INTEGER NOT NULL DEFAULT 0`,
+          // エフェクトスリーブ (nda-effect-sleeve-v1)
+          `ALTER TABLE "${prefix}cards" ADD COLUMN effect_sleeve TEXT`,
+          `ALTER TABLE "${prefix}profile" ADD COLUMN heart_sleeves INTEGER NOT NULL DEFAULT 0`,
+          `ALTER TABLE "${prefix}profile" ADD COLUMN star_sleeves INTEGER NOT NULL DEFAULT 0`,
         ]) await env.DB.prepare(sql).run().catch(() => undefined);
       })(),
     );

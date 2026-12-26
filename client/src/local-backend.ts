@@ -68,6 +68,7 @@ interface StoredCard extends GeneratedCard {
   // Store.boxClaims に名前キーで残り、同じ名前は同じ絵に固定される。
   boxArtId?: string | null;
   premium?: boolean;
+  effectSleeve?: "heart" | "star" | null; // nda-effect-sleeve-v1
   atkBoost?: number;
   defBoost?: number;
   spdBoost?: number;
@@ -106,6 +107,8 @@ interface Store {
   resetFruits?: number;
   defFruits?: number;
   spdFruits?: number;
+  heartSleeves?: number; // nda-effect-sleeve-v1
+  starSleeves?: number;
   // プレイヤーレベル・称号 (nda-player-level-v1)
   playerExp?: number;
   titleId?: string | null;
@@ -515,6 +518,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
       resetFruits: s.resetFruits ?? 0, resetFruitPrice: 100,
       defFruits: s.defFruits ?? 0, defFruitPrice: 1500,
       spdFruits: s.spdFruits ?? 0, spdFruitPrice: 1500,
+      heartSleeves: s.heartSleeves ?? 0, starSleeves: s.starSleeves ?? 0, effectSleevePrice: 3000,
       playerLevel: prog.level, playerExp: prog.exp,
       expInLevel: prog.expInLevel, expToNext: prog.expToNext,
       titleId: titleById(s.titleId).id, titleName: titleById(s.titleId).name,
@@ -568,6 +572,34 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     if (card.premium) throw new Error(`「${card.name}」はもうプレミアム化済みだよ`);
     card.premium = true; s.premiumSeals = (s.premiumSeals ?? 0) - 1; save();
     return { ok: true as const, premiumSeals: s.premiumSeals, cardName: card.name };
+  },
+  // nda-effect-sleeve-v1: ハート/スター各3000CP
+  async buyEffectSleeve(args) {
+    const s = db();
+    const kind = args.kind === "star" ? "star" : "heart";
+    const label = kind === "heart" ? "ハートエフェクトスリーブ" : "スターエフェクトスリーブ";
+    if (s.coins < 3000) throw new Error(`CPが足りないよ。${label}は3,000CP（今 ${s.coins.toLocaleString()}CP）`);
+    s.coins -= 3000;
+    if (kind === "heart") s.heartSleeves = (s.heartSleeves ?? 0) + 1;
+    else s.starSleeves = (s.starSleeves ?? 0) + 1;
+    save();
+    return { ok: true as const, coins: s.coins, heartSleeves: s.heartSleeves ?? 0, starSleeves: s.starSleeves ?? 0 };
+  },
+  async applyEffectSleeve(args) {
+    const s = db();
+    const kind = args.kind === "star" ? "star" : "heart";
+    const label = kind === "heart" ? "ハートエフェクトスリーブ" : "スターエフェクトスリーブ";
+    const owned = kind === "heart" ? (s.heartSleeves ?? 0) : (s.starSleeves ?? 0);
+    if (owned < 1) throw new Error(`${label}を持っていないよ。ショップで買ってね`);
+    const card = s.cards.find((c) => c.id === args.cardId);
+    if (!card) throw new Error("カードが見つかりません");
+    if (card.classId === "item") throw new Error("アイテムカードには装着できないよ");
+    if (card.effectSleeve === kind) throw new Error(`「${card.name}」はもう${label}を装着してるよ`);
+    card.effectSleeve = kind;
+    if (kind === "heart") s.heartSleeves = (s.heartSleeves ?? 0) - 1;
+    else s.starSleeves = (s.starSleeves ?? 0) - 1;
+    save();
+    return { ok: true as const, heartSleeves: s.heartSleeves ?? 0, starSleeves: s.starSleeves ?? 0, cardName: card.name, effectSleeve: kind };
   },
   async buyPowerFruit() {
     const s = db();
@@ -906,7 +938,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
       const gen = generateFromName(c.name);
       if (!gen.appearance.species) continue;
       if (c.name !== gen.name || c.elementId !== gen.elementId || (c.subElementId ?? null) !== (gen.subElementId ?? null) || c.rarity !== gen.rarity || c.classId !== gen.classId || c.skill1Element !== gen.skill1Element || c.skill2Element !== gen.skill2Element || c.skill1Desc !== gen.skill1Desc || c.skill2Desc !== gen.skill2Desc || c.abilityDesc !== gen.abilityDesc || c.def !== gen.def || c.intel !== gen.intel || c.appearance.species !== gen.appearance.species || c.skill1Name !== gen.skill1Name || c.skill2Name !== gen.skill2Name || c.skill1Power !== gen.skill1Power || c.skill2Power !== gen.skill2Power || c.abilityName !== gen.abilityName || c.epithet !== gen.epithet || c.atk !== gen.atk || c.spd !== gen.spd || c.hp !== gen.hp) { // nda-daikenki-normal-v2 名前・属性だけ違う訂正 (ヒスイ→通常) も更新対象
-        Object.assign(c, gen, { id: c.id, serial: c.serial, certCode: c.certCode, wins: c.wins, losses: c.losses, createdAt: c.createdAt, artUrl: null, boxArtId: c.boxArtId });
+        Object.assign(c, gen, { id: c.id, serial: c.serial, certCode: c.certCode, wins: c.wins, losses: c.losses, createdAt: c.createdAt, artUrl: null, boxArtId: c.boxArtId, premium: c.premium, effectSleeve: c.effectSleeve ?? null, atkBoost: c.atkBoost, defBoost: c.defBoost, spdBoost: c.spdBoost });
         dirty = true;
       } else if (c.artUrl) { c.artUrl = null; dirty = true; }
     }
@@ -914,7 +946,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     return {
       cards: [...db().cards].sort((a, b) => b.id - a.id).map((c) => {
         const w = withBoxArt(c);
-        return { ...w, premium: !!c.premium, atk: c.atk + (c.atkBoost ?? 0), def: (c.def ?? 0) + (c.defBoost ?? 0), spd: c.spd + (c.spdBoost ?? 0), atkBoost: c.atkBoost ?? 0, defBoost: c.defBoost ?? 0, spdBoost: c.spdBoost ?? 0 };
+        return { ...w, premium: !!c.premium, effectSleeve: c.effectSleeve ?? null, atk: c.atk + (c.atkBoost ?? 0), def: (c.def ?? 0) + (c.defBoost ?? 0), spd: c.spd + (c.spdBoost ?? 0), atkBoost: c.atkBoost ?? 0, defBoost: c.defBoost ?? 0, spdBoost: c.spdBoost ?? 0 };
       }),
     };
   },
