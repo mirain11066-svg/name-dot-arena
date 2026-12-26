@@ -16210,3 +16210,69 @@ body:has(.collection-detail-overlay) { overscroll-behavior: none; }
 @media (prefers-reduced-motion: reduce) {
   .nda-collection-pager > button, .nda-collection-pager > button svg { transition: none !important; }
 }
+
+/* nda-card-detail-max-v4 (2026-12-27, 未來「カード詳細で見れる
+   カードサイズが小さい」): v3までは見出し＋カード＋詳細トグル＋
+   前へ/次へまで初期表示に収めるため高さ予算から188〜218pxを
+   差し引いており、カードが天井（上部UI下端）と底（下部ナビ
+   上端）の間に対して一回り小さかった。v4は天井・底の定義
+   （v3の --nda-detail-ceiling / --nda-detail-floor）はそのままに、
+   カード自体がその範囲いっぱいに収まる最大幅まで広げる。
+   差し引くのはスクロール上余白2px＋見出し40px＋見出し下4px＋
+   カード舞台の上下余白14px＋影/傾きの安全4px＝64pxだけ。
+   カード実寸は舞台の左右余白8pxを除いた幅×7/5（5/7アスペクト）
+   なので、列幅＝8px＋(利用可能高さ−64px)×5/7 が見切れなしの
+   上限。詳細トグル・前へ/次へ・操作ボタンはカードの下へ
+   スクロールで届く（初期表示に無理に収めない）。横幅上限は
+   スマホ=スクロール内幅いっぱい、タブレット=52vw（右の詳細
+   パネル分を残す）、PC=50vwかつ720pxまで。詳細パネルの高さも
+   カードと同じ天井〜底の範囲に揃える。コレクション詳細と
+   デッキ編成詳細（同じ .collection-detail-*）の両方に効く。
+   スマホで幅が上限になる端末向けに左右余白も詰める。 */
+.collection-detail-overlay {
+  --nda-detail-avail: calc(var(--app-h, 100dvh) - var(--nda-detail-ceiling) - var(--nda-detail-floor));
+  padding-left: 6px !important;
+  padding-right: 6px !important;
+}
+.collection-detail-scroll {
+  padding-left: 6px !important;
+  padding-right: 6px !important;
+}
+.collection-detail-scroll .detail-heading {
+  height: 40px !important;
+  margin-bottom: 4px !important;
+}
+.collection-detail-scroll .detail-cardcol .card-stage {
+  padding: 6px 4px 8px !important;
+}
+@media (max-width: 639px) {
+  .collection-detail-scroll .detail-cardcol {
+    width: min(100%, max(160px, calc(8px + (var(--nda-detail-avail) - 64px) * 5 / 7))) !important;
+    max-width: min(100%, max(160px, calc(8px + (var(--nda-detail-avail) - 64px) * 5 / 7))) !important;
+    margin-inline: auto !important;
+  }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .collection-detail-scroll .detail-cardcol {
+    flex: none !important;
+    width: min(52vw, max(200px, calc(8px + (var(--nda-detail-avail) - 64px) * 5 / 7))) !important;
+    min-width: 0 !important;
+    max-width: none !important;
+  }
+  .collection-detail-scroll .detail-panel--dqw {
+    max-height: calc(var(--nda-detail-avail) - 48px) !important;
+    overflow-y: auto !important;
+  }
+}
+@media (min-width: 1024px) {
+  .collection-detail-scroll .detail-cardcol {
+    flex: none !important;
+    width: min(720px, 50vw, max(240px, calc(8px + (var(--nda-detail-avail) - 64px) * 5 / 7))) !important;
+    min-width: 0 !important;
+    max-width: none !important;
+  }
+  .collection-detail-scroll .detail-panel--dqw {
+    max-height: calc(var(--nda-detail-avail) - 48px) !important;
+    overflow-y: auto !important;
+  }
+}
