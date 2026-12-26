@@ -16042,3 +16042,49 @@ body .battle-stage .battle-arena .command-deck[data-cmd-phase="target"] {
 .nda-item-chance-band {
   display: none !important;
 }
+
+/* nda-chest-movie-fullfx-v1 (未來指定2026-12-27「宝箱演出の
+   見える範囲が狭い、厳密には裏のエフェクト。広さを画面
+   いっぱいに」): ムービーは正方形(94vw四方)なので縦長画面
+   では上下に裏エフェクトが届かなかった。宝箱ムービーの
+   後ろに画面いっぱいの放射光+グロー固定レイヤー2枚を
+   足し、報酬表示の放射光も同じく画面いっぱいへ広げる。
+   どちらもtransform/opacityだけの有限アニメ(既存の
+   nda-chest-crash-v1で回数制限済み)で、粒子DOMや影の
+   重い描画は増やさない。タップは透過のまま(スキップ・
+   リザルト閉じは従来どおり)。 */
+.nda-victory-chest-wrap.nda-chest-movie-wrap::before{
+  content:"" !important;position:fixed;left:50%;top:52%;
+  width:210vmax;height:210vmax;border-radius:50%;
+  transform:translate(-50%,-50%);pointer-events:none;z-index:-1;
+  will-change:transform;
+  background:repeating-conic-gradient(from 0deg,rgba(255,232,140,.55) 0deg 6deg,rgba(255,200,60,0) 6deg 15deg);
+  -webkit-mask-image:radial-gradient(circle,#000 0%,rgba(0,0,0,.8) 42%,rgba(0,0,0,.35) 62%,transparent 78%);
+  mask-image:radial-gradient(circle,#000 0%,rgba(0,0,0,.8) 42%,rgba(0,0,0,.35) 62%,transparent 78%);
+  animation:nda-chest-behind-rays 16s linear infinite !important;animation-duration:16s !important;
+}
+.nda-victory-chest-wrap.nda-chest-movie-wrap::after{
+  content:"" !important;position:fixed;left:50%;top:52%;
+  width:170vmin;height:170vmin;border-radius:50%;
+  transform:translate(-50%,-50%);pointer-events:none;z-index:-1;
+  will-change:transform,opacity;
+  background:radial-gradient(circle,rgba(255,246,200,.75) 0%,rgba(255,217,74,.5) 34%,rgba(244,169,47,.22) 58%,rgba(244,169,47,0) 76%);
+  animation:nda-chest-behind-glow 1.1s ease-in-out infinite alternate !important;animation-duration:1.1s !important;
+}
+/* ムービー自体の放射光・粒子も縁まで見せる(マスクを広げる) */
+.nda-chest-movie{
+  -webkit-mask-image:radial-gradient(circle at 50% 50%,#000 70%,transparent 92%);
+  mask-image:radial-gradient(circle at 50% 50%,#000 70%,transparent 92%);
+}
+/* 報酬表示(カード/CP/称号等)の裏の放射光も画面いっぱいに */
+.nda-chest-card-reveal-rays{
+  position:fixed !important;left:50% !important;top:50% !important;
+  width:210vmax !important;height:210vmax !important;aspect-ratio:auto;
+  -webkit-mask-image:radial-gradient(circle,#000 0%,rgba(0,0,0,.8) 42%,rgba(0,0,0,.35) 62%,transparent 78%) !important;
+  mask-image:radial-gradient(circle,#000 0%,rgba(0,0,0,.8) 42%,rgba(0,0,0,.35) 62%,transparent 78%) !important;
+  will-change:transform;
+}
+@media (prefers-reduced-motion:reduce){
+  .nda-victory-chest-wrap.nda-chest-movie-wrap::before{animation:nda-chest-behind-rays 16s linear infinite !important;animation-duration:16s !important}
+  .nda-victory-chest-wrap.nda-chest-movie-wrap::after{animation:nda-chest-behind-glow 1.1s ease-in-out infinite alternate !important;animation-duration:1.1s !important}
+}
