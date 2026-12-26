@@ -60,6 +60,7 @@ import { LoopPlayer, audioCtx, clearMusicDuck, duckMusicExcept, evictAudioBuffer
 import navSummonIcon from "./assets/nav-summon-icon.webp";
 import castleTownBg from "./assets/castle-town-bg.webp";
 import homeCastleTownBrightBg from "./assets/home-castle-town-bright-bg.webp"; // nda-home-bg-castle-town-bright-v1
+import hiunCityBgArt from "./assets/hiun-city-art-v1.webp"; // nda-hiun-city-bg-v1 アイテム「ヒウンシティ」入手で解放されるホーム背景（アイテム絵の横構図を流用・文字なし）
 import magicGacha2Tier from "./assets/magic-gacha-2tier.webp";
 // nda-gacha-tap-instant-v1: 候補1「重いガチャ機」の0.1〜0.5秒切り抜きMP3
 import gachaHeavyTapSe from "./assets/gacha-heavy-tap.mp3";
@@ -2311,10 +2312,12 @@ function SummonView({
       }
       // nda-futonchan-theme-v1: 布団ちゃんが出たらBGM再生。
       if (isFutonCard(summoned.card) && !isFutonThemePlaying()) playFutonTheme();
-      // nda-hiun-city-bgm-v1: アイテム「ヒウンシティ」をゲットしたら
-      // ホームBGM「ヒウンシティ」を解放（既存所持者の再入手でも解放）。
+      // nda-hiun-city-bgm-v1 / nda-hiun-city-bg-v1: アイテム
+      // 「ヒウンシティ」をゲットしたらホームBGMとホーム背景
+      // 「ヒウンシティ」を解放（既存所持者の再入手でも解放）。
       if (summoned.card.name.replace(/[\u3041-\u3096]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60)).includes("ヒウンシティ")) {
         try { localStorage.setItem("nda-hiun-city-bgm-unlocked", "1"); } catch { /* ignore */ }
+        try { localStorage.setItem("nda-hiun-city-bg-unlocked", "1"); } catch { /* ignore */ }
       }
     }
     if (phase === "idle") sePlayedForRef.current = null;
@@ -7914,7 +7917,10 @@ export function App() {
         ["--detail-panel-frame" as string]: `url(${detailPanelFrame})`,
       }}
     >
-      <div aria-hidden="true" className="castle-town-bg nda-home-bg" style={homeAppearance.bg === "none" ? { backgroundImage: "linear-gradient(180deg,#fff6dd,#f3e2b8 55%,#e6cf9a)" } : { backgroundImage: `url(${homeAppearance.bg === "castle" ? castleTownBg : homeCastleTownBrightBg})` }} />
+      {/* nda-hiun-city-bg-v1: 背景「ヒウンシティ」は解放後だけ。
+          未解放で設定が残っていても明るい城下町へ戻す。BGM解放済みの
+          既存所持者もそのまま解放扱い（再入手でも解放）。 */}
+      <div aria-hidden="true" className="castle-town-bg nda-home-bg" style={homeAppearance.bg === "none" ? { backgroundImage: "linear-gradient(180deg,#fff6dd,#f3e2b8 55%,#e6cf9a)" } : { backgroundImage: `url(${homeAppearance.bg === "castle" ? castleTownBg : homeAppearance.bg === "hiun" && (() => { try { return localStorage.getItem("nda-hiun-city-bg-unlocked") === "1" || localStorage.getItem("nda-hiun-city-bgm-unlocked") === "1"; } catch { return false; } })() ? hiunCityBgArt : homeCastleTownBrightBg})` }} />
       <RisingDots />
       <SafeAreaTopScrim backgroundColor="var(--bg)" />
       {!battleActive && tab !== "story" && ( /* nda-story-no-topbar-v1 ストーリー中はいつもの上部UIなし。戻ると復活 */
