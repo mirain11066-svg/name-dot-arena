@@ -164,6 +164,7 @@ function personalDdl(p: string): string[] {
       spd_fruits INTEGER NOT NULL DEFAULT 0,
       heart_sleeves INTEGER NOT NULL DEFAULT 0,
       star_sleeves INTEGER NOT NULL DEFAULT 0,
+      sound_sleeves INTEGER NOT NULL DEFAULT 0,
       player_exp INTEGER NOT NULL DEFAULT 0, title_id TEXT)`,
     `CREATE UNIQUE INDEX IF NOT EXISTS "${p}profile_user_id_unique" ON "${p}profile" (user_id)`,
     `CREATE TABLE IF NOT EXISTS "${p}blank_cards" (
@@ -325,6 +326,8 @@ async function ensureSchema(env: Env, prefix: string): Promise<void> {
           `ALTER TABLE "${prefix}cards" ADD COLUMN effect_sleeve TEXT`,
           `ALTER TABLE "${prefix}profile" ADD COLUMN heart_sleeves INTEGER NOT NULL DEFAULT 0`,
           `ALTER TABLE "${prefix}profile" ADD COLUMN star_sleeves INTEGER NOT NULL DEFAULT 0`,
+          // nda-sound-sleeve-v1: サウンドエフェクトスリーブ所持数
+          `ALTER TABLE "${prefix}profile" ADD COLUMN sound_sleeves INTEGER NOT NULL DEFAULT 0`,
         ]) await env.DB.prepare(sql).run().catch(() => undefined);
       })(),
     );

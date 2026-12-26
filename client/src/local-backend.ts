@@ -68,7 +68,7 @@ interface StoredCard extends GeneratedCard {
   // Store.boxClaims に名前キーで残り、同じ名前は同じ絵に固定される。
   boxArtId?: string | null;
   premium?: boolean;
-  effectSleeve?: "heart" | "star" | null; // nda-effect-sleeve-v1
+  effectSleeve?: "heart" | "star" | "sound" | null; // nda-effect-sleeve-v1 / nda-sound-sleeve-v1
   atkBoost?: number;
   defBoost?: number;
   spdBoost?: number;
@@ -109,6 +109,7 @@ interface Store {
   spdFruits?: number;
   heartSleeves?: number; // nda-effect-sleeve-v1
   starSleeves?: number;
+  soundSleeves?: number; // nda-sound-sleeve-v1
   // プレイヤーレベル・称号 (nda-player-level-v1)
   playerExp?: number;
   titleId?: string | null;
@@ -518,7 +519,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
       resetFruits: s.resetFruits ?? 0, resetFruitPrice: 100,
       defFruits: s.defFruits ?? 0, defFruitPrice: 1500,
       spdFruits: s.spdFruits ?? 0, spdFruitPrice: 1500,
-      heartSleeves: s.heartSleeves ?? 0, starSleeves: s.starSleeves ?? 0, effectSleevePrice: 3000,
+      heartSleeves: s.heartSleeves ?? 0, starSleeves: s.starSleeves ?? 0, soundSleeves: s.soundSleeves ?? 0, effectSleevePrice: 3000,
       playerLevel: prog.level, playerExp: prog.exp,
       expInLevel: prog.expInLevel, expToNext: prog.expToNext,
       titleId: titleById(s.titleId).id, titleName: titleById(s.titleId).name,
@@ -574,23 +575,24 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     card.premium = true; s.premiumSeals = (s.premiumSeals ?? 0) - 1; save();
     return { ok: true as const, premiumSeals: s.premiumSeals, cardName: card.name };
   },
-  // nda-effect-sleeve-v1: ハート/スター各3000CP
+  // nda-effect-sleeve-v1 / nda-sound-sleeve-v1: ハート/スター/サウンド各3000CP
   async buyEffectSleeve(args) {
     const s = db();
-    const kind = args.kind === "star" ? "star" : "heart";
-    const label = kind === "heart" ? "ハートエフェクトスリーブ" : "スターエフェクトスリーブ";
+    const kind = args.kind === "star" ? "star" : args.kind === "sound" ? "sound" : "heart";
+    const label = kind === "heart" ? "ハートエフェクトスリーブ" : kind === "star" ? "スターエフェクトスリーブ" : "サウンドエフェクトスリーブ";
     if (s.coins < 3000) throw new Error(`CPが足りないよ。${label}は3,000CP（今 ${s.coins.toLocaleString()}CP）`);
     s.coins -= 3000;
     if (kind === "heart") s.heartSleeves = (s.heartSleeves ?? 0) + 1;
-    else s.starSleeves = (s.starSleeves ?? 0) + 1;
+    else if (kind === "star") s.starSleeves = (s.starSleeves ?? 0) + 1;
+    else s.soundSleeves = (s.soundSleeves ?? 0) + 1;
     save();
-    return { ok: true as const, coins: s.coins, heartSleeves: s.heartSleeves ?? 0, starSleeves: s.starSleeves ?? 0 };
+    return { ok: true as const, coins: s.coins, heartSleeves: s.heartSleeves ?? 0, starSleeves: s.starSleeves ?? 0, soundSleeves: s.soundSleeves ?? 0 };
   },
   async applyEffectSleeve(args) {
     const s = db();
-    const kind = args.kind === "star" ? "star" : "heart";
-    const label = kind === "heart" ? "ハートエフェクトスリーブ" : "スターエフェクトスリーブ";
-    const owned = kind === "heart" ? (s.heartSleeves ?? 0) : (s.starSleeves ?? 0);
+    const kind = args.kind === "star" ? "star" : args.kind === "sound" ? "sound" : "heart";
+    const label = kind === "heart" ? "ハートエフェクトスリーブ" : kind === "star" ? "スターエフェクトスリーブ" : "サウンドエフェクトスリーブ";
+    const owned = kind === "heart" ? (s.heartSleeves ?? 0) : kind === "star" ? (s.starSleeves ?? 0) : (s.soundSleeves ?? 0);
     if (owned < 1) throw new Error(`${label}を持っていないよ。ショップで買ってね`);
     const card = s.cards.find((c) => c.id === args.cardId);
     if (!card) throw new Error("カードが見つかりません");
@@ -598,9 +600,10 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     if (card.effectSleeve === kind) throw new Error(`「${card.name}」はもう${label}を装着してるよ`);
     card.effectSleeve = kind;
     if (kind === "heart") s.heartSleeves = (s.heartSleeves ?? 0) - 1;
-    else s.starSleeves = (s.starSleeves ?? 0) - 1;
+    else if (kind === "star") s.starSleeves = (s.starSleeves ?? 0) - 1;
+    else s.soundSleeves = (s.soundSleeves ?? 0) - 1;
     save();
-    return { ok: true as const, heartSleeves: s.heartSleeves ?? 0, starSleeves: s.starSleeves ?? 0, cardName: card.name, effectSleeve: kind };
+    return { ok: true as const, heartSleeves: s.heartSleeves ?? 0, starSleeves: s.starSleeves ?? 0, soundSleeves: s.soundSleeves ?? 0, cardName: card.name, effectSleeve: kind };
   },
   async buyPowerFruit() {
     const s = db();

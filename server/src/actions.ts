@@ -159,7 +159,7 @@ const fighterSchema = z.object({
   // プレミアム化済み (プレミアムスリーブ): gold rainbow frame.
   premium: z.boolean().optional(),
   // エフェクトスリーブ装着 (nda-effect-sleeve-v1)
-  effectSleeve: z.enum(["heart", "star"]).nullable().optional(),
+  effectSleeve: z.enum(["heart", "star", "sound"]).nullable().optional(), // nda-sound-sleeve-v1
   atkBoost: z.number().optional(),
   defBoost: z.number().optional(),
   spdBoost: z.number().optional(),
@@ -172,7 +172,7 @@ const fighterSchema = z.object({
 
 const cardSchema = fighterSchema.extend({
   premium: z.boolean(),
-  effectSleeve: z.enum(["heart", "star"]).nullable(),
+  effectSleeve: z.enum(["heart", "star", "sound"]).nullable(),
   atkBoost: z.number(),
   defBoost: z.number(),
   spdBoost: z.number(),
@@ -2016,7 +2016,7 @@ async function toCard(ctx: Ctx, row: CardRow) {
     elementId: elOf(row.elementId),
     rarity: rowStrengthRarity(row),
     premium: row.premium === 1,
-    effectSleeve: row.effectSleeve === "heart" || row.effectSleeve === "star" ? row.effectSleeve : null, // nda-effect-sleeve-v1
+    effectSleeve: row.effectSleeve === "heart" || row.effectSleeve === "star" || row.effectSleeve === "sound" ? row.effectSleeve : null, // nda-effect-sleeve-v1 / nda-sound-sleeve-v1
     // HP bands (2026-12-10): LR 2500-3000, others
     // 800-1100. Stored rows from before the renewal still
     // carry old-scale HP, so fixed cards show their current
@@ -3396,7 +3396,7 @@ export const GACHA_TICKET_DAILY = 100;
 // 旧あいことば互換のため残す（チケット100枚付与に使う）。
 export const SUMMON_ENERGY_MAX = GACHA_TICKET_DAILY;
 const PREMIUM_SEAL_PRICE = 5000;
-const EFFECT_SLEEVE_PRICE = 3000; // nda-effect-sleeve-v1 ハート/スター各3000CP
+const EFFECT_SLEEVE_PRICE = 3000; // nda-effect-sleeve-v1 / nda-sound-sleeve-v1 ハート/スター/サウンド各3000CP
 const POWER_FRUIT_PRICE = 1500;
 const RESET_FRUIT_PRICE = 100;
 const DEF_FRUIT_PRICE = 1500;
@@ -3507,6 +3507,7 @@ function profileView(row: ProfileRow, cardCount: number, likeTicketInbox = 0) {
     spdFruitPrice: SPD_FRUIT_PRICE,
     heartSleeves: row.heartSleeves ?? 0,
     starSleeves: row.starSleeves ?? 0,
+    soundSleeves: row.soundSleeves ?? 0,
     effectSleevePrice: EFFECT_SLEEVE_PRICE,
     playerLevel: levelProgress(row.playerExp ?? 0).level,
     playerExp: levelProgress(row.playerExp ?? 0).exp,
@@ -3549,6 +3550,7 @@ const profileResponse = z.object({
   spdFruitPrice: z.number(),
   heartSleeves: z.number(),
   starSleeves: z.number(),
+  soundSleeves: z.number(),
   effectSleevePrice: z.number(),
   playerLevel: z.number(),
   playerExp: z.number(),
@@ -6264,18 +6266,19 @@ export const Actions = {
     },
   }),
 
-  // nda-effect-sleeve-v1: エフェクトスリーブ（ハート/スター各3000CP）。
-  // 買うと所持数+1、カードに装着すると1枚消費して effectSleeve が付き、
-  // カード表示・バトルでハート/スターのドット演出が常時出る。
-  // 別の種類を装着すると付け替え（前の分は戻らない）。
+  // nda-effect-sleeve-v1 / nda-sound-sleeve-v1: エフェクトスリーブ
+  // （ハート/スター/サウンド各3000CP）。買うと所持数+1、カードに
+  // 装着すると1枚消費して effectSleeve が付き、カード表示・バトルで
+  // ハート/スター/紫の音符の演出が常時出る。別の種類を装着すると
+  // 付け替え（前の分は戻らない）。アイテムカードには装着不可。
   buyEffectSleeve: defineAction({
     description:
-      "Buys one エフェクトスリーブ (heart or star) in the ショップ for 3000 CP; it goes into inventory until equipped on a card.",
-    request: z.object({ kind: z.enum(["heart", "star"]) }),
-    response: z.object({ ok: z.literal(true), coins: z.number(), heartSleeves: z.number(), starSleeves: z.number() }),
-    async handler(ctx, args): Promise<{ ok: true; coins: number; heartSleeves: number; starSleeves: number }> {
+      "Buys one エフェクトスリーブ (heart, star or sound) in the ショップ for 3000 CP; it goes into inventory until equipped on a card.",
+    request: z.object({ kind: z.enum(["heart", "star", "sound"]) }),
+    response: z.object({ ok: z.literal(true), coins: z.number(), heartSleeves: z.number(), starSleeves: z.number(), soundSleeves: z.number() }),
+    async handler(ctx, args): Promise<{ ok: true; coins: number; heartSleeves: number; starSleeves: number; soundSleeves: number }> {
       const prof = await ensureProfile(ctx);
-      const label = args.kind === "heart" ? "ハートエフェクトスリーブ" : "スターエフェクトスリーブ";
+      const label = args.kind === "heart" ? "ハートエフェクトスリーブ" : args.kind === "star" ? "スターエフェクトスリーブ" : "サウンドエフェクトスリーブ";
       if (prof.coins < EFFECT_SLEEVE_PRICE) {
         throw new Error(`CPが足りないよ。${label}は${EFFECT_SLEEVE_PRICE.toLocaleString()}CP（今 ${prof.coins.toLocaleString()}CP）`);
       }
@@ -6284,26 +6287,29 @@ export const Actions = {
         coins: sql`${schema.profile.coins} - ${EFFECT_SLEEVE_PRICE}`,
         ...(args.kind === "heart"
           ? { heartSleeves: sql`${schema.profile.heartSleeves} + 1` }
-          : { starSleeves: sql`${schema.profile.starSleeves} + 1` }),
+          : args.kind === "star"
+            ? { starSleeves: sql`${schema.profile.starSleeves} + 1` }
+            : { soundSleeves: sql`${schema.profile.soundSleeves} + 1` }),
       }).where(eq(schema.profile.id, prof.id));
       ctx.invalidateQueries();
       return {
         ok: true, coins: prof.coins - EFFECT_SLEEVE_PRICE,
         heartSleeves: (prof.heartSleeves ?? 0) + (args.kind === "heart" ? 1 : 0),
         starSleeves: (prof.starSleeves ?? 0) + (args.kind === "star" ? 1 : 0),
+        soundSleeves: (prof.soundSleeves ?? 0) + (args.kind === "sound" ? 1 : 0),
       };
     },
   }),
 
   applyEffectSleeve: defineAction({
     description:
-      "Equips one owned エフェクトスリーブ (heart or star) onto a collected card; the card shows the heart/star dot effect in collection and battle. Equipping the other kind replaces it.",
-    request: z.object({ cardId: z.number().int().positive(), kind: z.enum(["heart", "star"]) }),
-    response: z.object({ ok: z.literal(true), heartSleeves: z.number(), starSleeves: z.number(), cardName: z.string(), effectSleeve: z.enum(["heart", "star"]) }),
-    async handler(ctx, args): Promise<{ ok: true; heartSleeves: number; starSleeves: number; cardName: string; effectSleeve: "heart" | "star" }> {
+      "Equips one owned エフェクトスリーブ (heart, star or sound) onto a collected card; the card shows the heart/star/purple musical-note effect in collection and battle. Equipping another kind replaces it.",
+    request: z.object({ cardId: z.number().int().positive(), kind: z.enum(["heart", "star", "sound"]) }),
+    response: z.object({ ok: z.literal(true), heartSleeves: z.number(), starSleeves: z.number(), soundSleeves: z.number(), cardName: z.string(), effectSleeve: z.enum(["heart", "star", "sound"]) }),
+    async handler(ctx, args): Promise<{ ok: true; heartSleeves: number; starSleeves: number; soundSleeves: number; cardName: string; effectSleeve: "heart" | "star" | "sound" }> {
       const prof = await ensureProfile(ctx);
-      const label = args.kind === "heart" ? "ハートエフェクトスリーブ" : "スターエフェクトスリーブ";
-      const owned = args.kind === "heart" ? (prof.heartSleeves ?? 0) : (prof.starSleeves ?? 0);
+      const label = args.kind === "heart" ? "ハートエフェクトスリーブ" : args.kind === "star" ? "スターエフェクトスリーブ" : "サウンドエフェクトスリーブ";
+      const owned = args.kind === "heart" ? (prof.heartSleeves ?? 0) : args.kind === "star" ? (prof.starSleeves ?? 0) : (prof.soundSleeves ?? 0);
       if (owned < 1) throw new Error(`${label}を持っていないよ。ショップで買ってね`);
       const db = ctx.db<typeof schema>();
       const rows = await db.select().from(schema.cards).where(eq(schema.cards.id, args.cardId)).limit(1);
@@ -6315,13 +6321,16 @@ export const Actions = {
       await db.update(schema.profile).set(
         args.kind === "heart"
           ? { heartSleeves: sql`${schema.profile.heartSleeves} - 1` }
-          : { starSleeves: sql`${schema.profile.starSleeves} - 1` },
+          : args.kind === "star"
+            ? { starSleeves: sql`${schema.profile.starSleeves} - 1` }
+            : { soundSleeves: sql`${schema.profile.soundSleeves} - 1` },
       ).where(eq(schema.profile.id, prof.id));
       ctx.invalidateQueries();
       return {
         ok: true, cardName: row.name, effectSleeve: args.kind,
         heartSleeves: (prof.heartSleeves ?? 0) - (args.kind === "heart" ? 1 : 0),
         starSleeves: (prof.starSleeves ?? 0) - (args.kind === "star" ? 1 : 0),
+        soundSleeves: (prof.soundSleeves ?? 0) - (args.kind === "sound" ? 1 : 0),
       };
     },
   }),
@@ -6638,6 +6647,7 @@ export const Actions = {
             spdFruits: 0,
             heartSleeves: 0,
             starSleeves: 0,
+            soundSleeves: 0,
           });
           break;
         } catch {

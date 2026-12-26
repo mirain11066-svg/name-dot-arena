@@ -779,7 +779,7 @@ function SummonCardDetail({ card, meta }: { card: Card; meta?: string }) {
       <div className="dqw-nameplate">
         <p className="dqw-name"><SkillRubyName name={card.name} cardName /></p>
         <span className="dqw-rarity" aria-hidden="true">
-          <RarityBadgeImg rarity={card.rarity} size={78} />{/* nda-rarity-big-v1 */}
+          <RarityBadgeImg rarity={card.rarity} size={54} />
           <span className="detail-stars">{RARITY_STARS[card.rarity] ?? ""}</span>
         </span>
       </div>
@@ -2512,7 +2512,7 @@ function SummonView({
               ))}
               {summoned && (
                 <span className="nda-eject-rarity" aria-hidden="true">
-                  <RarityBadgeImg rarity={summoned.card.rarity} size={110} style={{ display: "block", margin: "-32px auto" }} />{/* nda-rarity-big-v1 */}
+                  <RarityBadgeImg rarity={summoned.card.rarity} size={84} style={{ display: "block", margin: "-24px auto" }} />
                 </span>
               )}
             </div>
@@ -3819,7 +3819,7 @@ function CollectionView({
                 }}
               >
                 <span className="inline-flex items-center gap-1">
-                  <RarityBadgeImg rarity={r.key} size={30} />{/* nda-rarity-big-v1 */}
+                  <RarityBadgeImg rarity={r.key} size={20} />
                   {r.n}
                 </span>
               </button>
@@ -5878,17 +5878,18 @@ function ShopView({ cards }: { cards: Card[] }) {
   const spdFruitPrice = profile.data?.spdFruitPrice ?? 1500;
   const [confirmSpdCard, setConfirmSpdCard] = useState<Card | null>(null);
   const [useKind, setUseKind] = useState<"sleeve" | "atk" | "reset" | "def" | "spd" | EffectSleeveKind | null>(null);
-  // nda-effect-sleeve-v1: ハート/スター各3000CP
+  // nda-effect-sleeve-v1 / nda-sound-sleeve-v1: ハート/スター/サウンド各3000CP
   const heartSleeves = profile.data?.heartSleeves ?? 0;
   const starSleeves = profile.data?.starSleeves ?? 0;
+  const soundSleeves = profile.data?.soundSleeves ?? 0;
   const effectSleevePrice = profile.data?.effectSleevePrice ?? 3000;
   const [confirmEffect, setConfirmEffect] = useState<{ card: Card; kind: EffectSleeveKind } | null>(null);
   const buyEffectSleeve = useMutation({
     mutationFn: async (kind: EffectSleeveKind) => await api.buyEffectSleeve({ kind }),
     onSuccess: (data, kind) => {
       setError(null);
-      const label = kind === "heart" ? "ハートエフェクトスリーブ" : "スターエフェクトスリーブ";
-      const owned = kind === "heart" ? data.heartSleeves : data.starSleeves;
+      const label = kind === "heart" ? "ハートエフェクトスリーブ" : kind === "star" ? "スターエフェクトスリーブ" : "サウンドエフェクトスリーブ";
+      const owned = kind === "heart" ? data.heartSleeves : kind === "star" ? data.starSleeves : data.soundSleeves;
       setMsg(`${label}を買った！（所持 ${owned}枚）「装着」からカードを選んでね`);
       void queryClient.invalidateQueries();
     },
@@ -5900,8 +5901,8 @@ function ShopView({ cards }: { cards: Card[] }) {
       setError(null);
       const base = cards.find((c) => c.id === cardId) ?? confirmEffect?.card;
       setConfirmEffect(null);
-      const label = kind === "heart" ? "ハートエフェクトスリーブ" : "スターエフェクトスリーブ";
-      if (base) setFruitCelebrate({ card: { ...base, effectSleeve: kind }, title: "装着！", line: `「${data.cardName}」に${label}`, color: kind === "heart" ? "#ff4d7e" : "#d99a00" });
+      const label = kind === "heart" ? "ハートエフェクトスリーブ" : kind === "star" ? "スターエフェクトスリーブ" : "サウンドエフェクトスリーブ";
+      if (base) setFruitCelebrate({ card: { ...base, effectSleeve: kind }, title: "装着！", line: `「${data.cardName}」に${label}`, color: kind === "heart" ? "#ff4d7e" : kind === "star" ? "#d99a00" : "#9333ea" });
       playAcquisitionSe("lr");
       try { navigator.vibrate?.([60, 40, 120]); } catch { /* ignore */ }
       setMsg(`「${data.cardName}」に${label}を装着した！カード表示とバトルで演出が出るよ`);
@@ -6069,6 +6070,8 @@ function ShopView({ cards }: { cards: Card[] }) {
         ハートスリーブ <span className="text-[16px] font-black text-[#7a5200]">{heartSleeves}枚</span>
         <span className="mx-2 text-[#b98d2f]">|</span>
         スタースリーブ <span className="text-[16px] font-black text-[#7a5200]">{starSleeves}枚</span>
+        <span className="mx-2 text-[#b98d2f]">|</span>
+        サウンドスリーブ <span className="text-[16px] font-black text-[#7a5200]">{soundSleeves}枚</span>
       </p>
       {msg && (
         <p className="font-dot mt-3 rounded-[10px] px-3 py-2 text-[13.5px] font-bold text-[#1e7d32]" role="status"
@@ -6121,15 +6124,16 @@ function ShopView({ cards }: { cards: Card[] }) {
       </div>
 
 
-      {/* nda-effect-sleeve-v1: エフェクトスリーブ ハート/スター各3000CP */}
+      {/* nda-effect-sleeve-v1 / nda-sound-sleeve-v1: エフェクトスリーブ ハート/スター/サウンド各3000CP */}
       {([
         { kind: "heart" as const, name: "ハートエフェクトスリーブ", owned: heartSleeves, bg: "linear-gradient(135deg,#fffdf2,#ffe1ee 55%,#ffc2d6)", glow: "rgba(255,77,126,0.65)", btn: "linear-gradient(180deg,#ff8fb3,#ff4d7e 55%,#c2184f)", btnBorder: "#7a0f35", desc: "カードに装着すると、大きなピンクのハートの輪郭がカード全面に浮かんで光る。コレクションでもバトルでも見えるよ。" },
         { kind: "star" as const, name: "スターエフェクトスリーブ", owned: starSleeves, bg: "linear-gradient(135deg,#fffdf2,#fff3b0 55%,#ffe27a)", glow: "rgba(255,210,31,0.7)", btn: "linear-gradient(180deg,#ffe27a,#f4c92f 55%,#c98f00)", btnBorder: "#8a5a00", desc: "カードに装着すると、大きな金色の星の輪郭がカード全面に浮かんで光る。コレクションでもバトルでも見えるよ。" },
+        { kind: "sound" as const, name: "サウンドエフェクトスリーブ", owned: soundSleeves, bg: "linear-gradient(135deg,#fffdf2,#f3e8ff 55%,#e9d5ff)", glow: "rgba(168,85,247,0.72)", btn: "linear-gradient(180deg,#c084fc,#9333ea 55%,#6b21a8)", btnBorder: "#4c1d95", desc: "カードに装着すると、さまざまな形の大きな紫の音符の輪郭がカード全面に浮かんで光る。コレクションでもバトルでも見えるよ。" },
       ]).map((item) => (
         <div key={item.kind} className="mt-4 flex items-center gap-3 rounded-[14px] p-3 sm:gap-4 sm:p-4"
           style={{ background: `radial-gradient(rgba(185,141,47,0.14) 1.5px, transparent 1.7px) 0 0 / 12px 12px, ${item.bg}`, border: "2px solid #b98d2f", boxShadow: "0 4px 0 #6e4f08, 0 10px 24px rgba(110,79,8,0.28), inset 0 1.5px 0 #fff" }}>
           <span aria-hidden="true" className="relative block h-[92px] w-[66px] shrink-0 overflow-hidden rounded-[8px] sm:h-[104px] sm:w-[74px]"
-            style={{ border: "2px solid rgba(90,58,0,0.9)", boxShadow: `0 0 22px ${item.glow}, 0 6px 14px rgba(0,0,0,0.35)`, transform: item.kind === "heart" ? "rotate(-5deg)" : "rotate(5deg)", background: item.kind === "heart" ? "linear-gradient(160deg,#3a0a22,#7a103f 55%,#2a0618)" : "linear-gradient(160deg,#2a2103,#7a5a00 55%,#1c1502)" }}>
+            style={{ border: "2px solid rgba(90,58,0,0.9)", boxShadow: `0 0 22px ${item.glow}, 0 6px 14px rgba(0,0,0,0.35)`, transform: item.kind === "heart" ? "rotate(-5deg)" : item.kind === "star" ? "rotate(5deg)" : "rotate(-3deg)", background: item.kind === "heart" ? "linear-gradient(160deg,#3a0a22,#7a103f 55%,#2a0618)" : item.kind === "star" ? "linear-gradient(160deg,#2a2103,#7a5a00 55%,#1c1502)" : "linear-gradient(160deg,#1e1033,#581c87 55%,#150826)" }}>
             <span className="absolute inset-0 flex items-center justify-center"><EffectSleeveIcon kind={item.kind} size={40} /></span>
             <EffectSleeveOverlay kind={item.kind} small />
           </span>
@@ -6381,11 +6385,11 @@ function ShopView({ cards }: { cards: Card[] }) {
             </div>
             <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="カード名で検索" aria-label="カード名で検索" autoComplete="off" className="font-dot mt-3 w-full rounded-[10px] px-3 py-2 text-[14px] font-bold text-[#3a2c08]" style={{ background: "#fffdf2", border: "2px solid #b98d2f" }} />
             <div className="mt-3 grid grid-cols-3 gap-2.5 pb-8 sm:grid-cols-4 lg:grid-cols-6">
-              {cards.filter((c) => c.classId !== "item" && (search.trim() === "" || c.name.includes(search.trim())) && (useKind === "sleeve" ? !c.premium : useKind === "heart" || useKind === "star" ? c.effectSleeve !== useKind : useKind === "reset" ? ((c.atkBoost ?? 0) + (c.defBoost ?? 0) + (c.spdBoost ?? 0)) > 0 : ((c.atkBoost ?? 0) + (c.defBoost ?? 0) + (c.spdBoost ?? 0)) < 10)).slice(0, 120).map((card) => (
+              {cards.filter((c) => c.classId !== "item" && (search.trim() === "" || c.name.includes(search.trim())) && (useKind === "sleeve" ? !c.premium : useKind === "heart" || useKind === "star" || useKind === "sound" ? c.effectSleeve !== useKind : useKind === "reset" ? ((c.atkBoost ?? 0) + (c.defBoost ?? 0) + (c.spdBoost ?? 0)) > 0 : ((c.atkBoost ?? 0) + (c.defBoost ?? 0) + (c.spdBoost ?? 0)) < 10)).slice(0, 120).map((card) => (
                 <button key={card.id} type="button" className="block text-left" aria-label={`「${card.name}」に使う`}
-                  onClick={() => { setUseKind(null); if (useKind === "sleeve") setConfirmCard(card); else if (useKind === "heart" || useKind === "star") setConfirmEffect({ card, kind: useKind }); else if (useKind === "atk") { setFruitCount(1); setConfirmFruitCard(card); } else if (useKind === "reset") setConfirmResetCard(card); else if (useKind === "def") { setFruitCount(1); setConfirmDefCard(card); } else { setFruitCount(1); setConfirmSpdCard(card); } }}>
+                  onClick={() => { setUseKind(null); if (useKind === "sleeve") setConfirmCard(card); else if (useKind === "heart" || useKind === "star" || useKind === "sound") setConfirmEffect({ card, kind: useKind }); else if (useKind === "atk") { setFruitCount(1); setConfirmFruitCard(card); } else if (useKind === "reset") setConfirmResetCard(card); else if (useKind === "def") { setFruitCount(1); setConfirmDefCard(card); } else { setFruitCount(1); setConfirmSpdCard(card); } }}>
                   <CardTile fighter={card} />
-                  <p className="font-dot mt-0.5 text-center text-[11px] font-black text-[#8c3a08]">{useKind === "heart" || useKind === "star" ? (card.effectSleeve ? `${card.effectSleeve === "heart" ? "ハート" : "スター"}装着中（付け替え）` : "未装着") : `強化 +${(card.atkBoost ?? 0) + (card.defBoost ?? 0) + (card.spdBoost ?? 0)}/10`}</p>
+                  <p className="font-dot mt-0.5 text-center text-[11px] font-black text-[#8c3a08]">{useKind === "heart" || useKind === "star" || useKind === "sound" ? (card.effectSleeve ? `${card.effectSleeve === "heart" ? "ハート" : card.effectSleeve === "star" ? "スター" : "サウンド"}装着中（付け替え）` : "未装着") : `強化 +${(card.atkBoost ?? 0) + (card.defBoost ?? 0) + (card.spdBoost ?? 0)}/10`}</p>
                 </button>
               ))}
             </div>
@@ -6397,10 +6401,10 @@ function ShopView({ cards }: { cards: Card[] }) {
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4" style={{ background: "rgba(58,38,4,0.62)" }}
           role="dialog" aria-modal="true" aria-label="エフェクトスリーブ装着の確認" onClick={() => setConfirmEffect(null)}>
           <div className="w-full max-w-[320px] rounded-[16px] p-4 text-center"
-            style={{ background: confirmEffect.kind === "heart" ? "linear-gradient(180deg,#fffdf2,#ffe1ee)" : "linear-gradient(180deg,#fffdf2,#fff3b0)", border: "2px solid #b98d2f", boxShadow: "0 5px 0 #6e4f08" }}
+            style={{ background: confirmEffect.kind === "heart" ? "linear-gradient(180deg,#fffdf2,#ffe1ee)" : confirmEffect.kind === "star" ? "linear-gradient(180deg,#fffdf2,#fff3b0)" : "linear-gradient(180deg,#fffdf2,#f3e8ff)", border: "2px solid #b98d2f", boxShadow: "0 5px 0 #6e4f08" }}
             onClick={(e) => e.stopPropagation()}>
             <div className="mx-auto w-[150px]"><CardTile fighter={{ ...confirmEffect.card, effectSleeve: confirmEffect.kind }} /></div>
-            <p className="font-dot mt-3 text-[15px] font-black text-[#5a3d05]">「{confirmEffect.card.name}」に{confirmEffect.kind === "heart" ? "ハート" : "スター"}エフェクトスリーブを装着する？</p>
+            <p className="font-dot mt-3 text-[15px] font-black text-[#5a3d05]">「{confirmEffect.card.name}」に{confirmEffect.kind === "heart" ? "ハート" : confirmEffect.kind === "star" ? "スター" : "サウンド"}エフェクトスリーブを装着する？</p>
             <p className="mt-1 text-[12px] font-bold text-[#6b4d12]">スリーブ1枚を使う。{confirmEffect.card.effectSleeve ? "今のスリーブと付け替えになるよ。" : "カード表示とバトルで演出が出るよ。"}</p>
             <div className="mt-4 grid grid-cols-2 gap-2">
               <button type="button" onClick={() => setConfirmEffect(null)} className="font-dot rounded-[10px] py-2.5 text-[14px] font-black text-[#5a3d05]"
@@ -6409,7 +6413,7 @@ function ShopView({ cards }: { cards: Card[] }) {
                 onClick={() => applyEffectSleeve.mutate({ cardId: confirmEffect.card.id, kind: confirmEffect.kind })}
                 aria-label={`「${confirmEffect.card.name}」にエフェクトスリーブを装着する`}
                 className="font-dot rounded-[10px] py-2.5 text-[14px] font-black text-white disabled:opacity-50"
-                style={{ background: confirmEffect.kind === "heart" ? "linear-gradient(180deg,#ff8fb3,#ff4d7e 55%,#c2184f)" : "linear-gradient(180deg,#ffe27a,#f4c92f 55%,#c98f00)", border: "1.5px solid #8a5a00", boxShadow: "0 3px 0 #8a5a00", textShadow: "0 1px 0 rgba(0,0,0,0.4)" }}>
+                style={{ background: confirmEffect.kind === "heart" ? "linear-gradient(180deg,#ff8fb3,#ff4d7e 55%,#c2184f)" : confirmEffect.kind === "star" ? "linear-gradient(180deg,#ffe27a,#f4c92f 55%,#c98f00)" : "linear-gradient(180deg,#c084fc,#9333ea 55%,#6b21a8)", border: "1.5px solid #8a5a00", boxShadow: "0 3px 0 #8a5a00", textShadow: "0 1px 0 rgba(0,0,0,0.4)" }}>
                 {applyEffectSleeve.isPending ? "装着中…" : "装着！"}
               </button>
             </div>

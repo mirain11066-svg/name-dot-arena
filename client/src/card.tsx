@@ -35,26 +35,29 @@ function usePremiumOn(fighter: Fighter): boolean {
   return !!(fighter as { premium?: boolean }).premium && !premiumOffNames().includes(fighter.name);
 }
 
-// nda-effect-sleeve-v1: エフェクトスリーブ（ハート/スター、各3000CP）。
+// nda-effect-sleeve-v1 / nda-sound-sleeve-v1: エフェクトスリーブ
+// （ハート/スター/サウンド、各3000CP）。サウンドは紫の音符。
 // 絵文字は使わず、ドット絵SVGアイコンがカードの周りを浮遊・きらめく。
 // CardTile（コレクション/デッキ/ショップ）と CardView（詳細/バトル）の
 // 両方に重ねるので、装着カードはどこでも演出が見える。
-export type EffectSleeveKind = "heart" | "star";
+export type EffectSleeveKind = "heart" | "star" | "sound"; // nda-sound-sleeve-v1
 export function effectSleeveOf(fighter: Fighter): EffectSleeveKind | null {
   const v = (fighter as { effectSleeve?: string | null }).effectSleeve;
-  return v === "heart" || v === "star" ? v : null;
+  return v === "heart" || v === "star" || v === "sound" ? v : null;
 }
 const HEART_PIXELS = ["01100110","11111111","11111111","11111111","01111110","00111100","00011000"];
 const STAR_PIXELS = ["00011000","00011000","00111100","11111111","01111110","00111100","01100110","11000011"];
+// nda-sound-sleeve-v1: 紫の八分音符ドット絵アイコン（絵文字なし）
+const SOUND_PIXELS = ["00001111","00001001","00001000","00001000","00001000","01101000","11111000","01110000"];
 export function EffectSleeveIcon({ kind, size = 18 }: { kind: EffectSleeveKind; size?: number }) {
-  const rows = kind === "heart" ? HEART_PIXELS : STAR_PIXELS;
-  const fill = kind === "heart" ? "#ff4d7e" : "#ffd21f";
-  const edge = kind === "heart" ? "#a1123f" : "#9a6a00";
+  const rows = kind === "heart" ? HEART_PIXELS : kind === "star" ? STAR_PIXELS : SOUND_PIXELS;
+  const fill = kind === "heart" ? "#ff4d7e" : kind === "star" ? "#ffd21f" : "#a855f7";
+  const edge = kind === "heart" ? "#a1123f" : kind === "star" ? "#9a6a00" : "#581c87";
   const h = rows.length;
   return (
     <svg width={size} height={size * h / 8} viewBox={`0 0 8 ${h}`} shapeRendering="crispEdges" aria-hidden="true" style={{ filter: `drop-shadow(0 0 3px ${fill})`, display: "block" }}>
       {rows.flatMap((row, y) => [...row].map((c, x) => c === "1" ? (
-        <rect key={`${x}-${y}`} x={x} y={y} width={1.02} height={1.02} fill={(x === 1 && y === 1) || (x === 2 && y === 1) ? "#ffffff" : fill} stroke={edge} strokeWidth={0.08} />
+        <rect key={`${x}-${y}`} x={x} y={y} width={1.02} height={1.02} fill={((x === 1 && y === 1) || (x === 2 && y === 1) || (kind === "sound" && x === 2 && y === 6)) ? "#ffffff" : fill} stroke={edge} strokeWidth={0.08} />
       ) : null))}
     </svg>
   );
@@ -78,17 +81,50 @@ const SLEEVE_GLOW_DOTS: { left: string; top: string; size: string; delay: string
   { left: "88%", top: "90%", size: "15%", delay: "1.8s" },
   { left: "4%", top: "92%", size: "11%", delay: "2.2s" },
 ];
-function EffectSleeveOutline({ kind }: { kind: EffectSleeveKind }) {
-  const stroke = kind === "heart" ? "#ffffff" : "#fffbe8";
-  const fill = kind === "heart" ? "rgba(255,150,190,0.10)" : "rgba(255,220,90,0.10)";
-  const glow = kind === "heart" ? "rgba(255,77,126,0.95)" : "rgba(255,190,20,0.95)";
-  const soft = kind === "heart" ? "rgba(255,120,170,0.55)" : "rgba(255,210,60,0.55)";
+function EffectSleeveOutline({ kind, variant = 0 }: { kind: EffectSleeveKind; variant?: number }) {
+  const stroke = kind === "heart" ? "#ffffff" : kind === "star" ? "#fffbe8" : "#f5e8ff";
+  const fill = kind === "heart" ? "rgba(255,150,190,0.10)" : kind === "star" ? "rgba(255,220,90,0.10)" : "rgba(192,132,252,0.12)";
+  const glow = kind === "heart" ? "rgba(255,77,126,0.95)" : kind === "star" ? "rgba(255,190,20,0.95)" : "rgba(168,85,247,0.98)";
+  const soft = kind === "heart" ? "rgba(255,120,170,0.55)" : kind === "star" ? "rgba(255,210,60,0.55)" : "rgba(192,132,252,0.60)";
   const style = { display: "block", width: "100%", height: "auto", filter: `drop-shadow(0 0 5px ${glow}) drop-shadow(0 0 14px ${soft})` } as const;
   if (kind === "heart") {
     return (
       <svg viewBox="0 0 100 92" aria-hidden="true" style={style}>
         <path d="M50 86 C20 62 5 44 5 27 C5 13 15 4 28 4 C39 4 47 10 50 19 C53 10 61 4 72 4 C85 4 95 13 95 27 C95 44 80 62 50 86 Z"
           fill={fill} stroke={stroke} strokeWidth={3.2} strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  if (kind === "sound") {
+    // nda-sound-sleeve-v1: さまざまな音符の形を輪郭で浮遊させる。
+    // 四分音符 / 八分音符 / 連桁八分音符 / ト音記号風 / 二分音符 /
+    // 十六分音符風 / 付点音符。塗りは薄く文字を隠さない。
+    const head = (cx: number, cy: number, hollow = false) => (
+      <ellipse cx={cx} cy={cy} rx={17} ry={12} transform={`rotate(-18 ${cx} ${cy})`}
+        fill={hollow ? "rgba(192,132,252,0.04)" : fill} stroke={stroke} strokeWidth={3.4} />
+    );
+    const stem = (x: number, y1: number, y2: number) => (
+      <path d={`M${x} ${y1} L${x} ${y2}`} fill="none" stroke={stroke} strokeWidth={3.6} strokeLinecap="round" />
+    );
+    const shapes = [
+      // 四分音符
+      <>{head(34, 80)}{stem(49, 78, 16)}</>,
+      // 八分音符（旗つき）
+      <>{head(34, 80)}{stem(49, 78, 14)}<path d="M49 14 C68 20 76 36 63 54 C71 38 63 28 49 27 Z" fill={fill} stroke={stroke} strokeWidth={3.2} strokeLinejoin="round" /></>,
+      // 連桁の八分音符ペア
+      <>{head(26, 82)}{head(70, 76)}{stem(41, 80, 28)}{stem(85, 74, 22)}<path d="M41 28 L85 22 L85 37 L41 43 Z" fill={fill} stroke={stroke} strokeWidth={3.2} strokeLinejoin="round" /></>,
+      // ト音記号風
+      <><path d="M58 6 C72 26 44 42 50 60 C55 76 78 78 77 62 C76 47 50 45 40 58 C28 73 40 93 59 91 C74 89 78 74 66 67" fill="none" stroke={stroke} strokeWidth={3.4} strokeLinecap="round" /><path d="M56 6 L50 94" fill="none" stroke={stroke} strokeWidth={2.8} strokeLinecap="round" /></>,
+      // 二分音符（白い音符頭）
+      <>{head(34, 80, true)}{stem(49, 78, 16)}</>,
+      // 十六分音符風（旗2枚）
+      <>{head(32, 82)}{stem(47, 80, 12)}<path d="M47 12 C64 17 71 30 60 45 C67 31 60 23 47 22 Z" fill={fill} stroke={stroke} strokeWidth={3} strokeLinejoin="round" /><path d="M47 30 C62 35 68 47 58 60 C64 48 58 40 47 39 Z" fill={fill} stroke={stroke} strokeWidth={3} strokeLinejoin="round" /></>,
+      // 付点音符
+      <>{head(32, 80)}{stem(47, 78, 18)}<circle cx={72} cy={74} r={6} fill={fill} stroke={stroke} strokeWidth={3} /></>,
+    ];
+    return (
+      <svg viewBox="0 0 100 100" aria-hidden="true" style={style} data-sound-note-variant={variant % shapes.length}>
+        {shapes[variant % shapes.length]}
       </svg>
     );
   }
@@ -100,11 +136,11 @@ function EffectSleeveOutline({ kind }: { kind: EffectSleeveKind }) {
   );
 }
 export function EffectSleeveOverlay({ kind, small = false }: { kind: EffectSleeveKind; small?: boolean }) {
-  const glow = kind === "heart" ? "rgba(255,77,126,0.85)" : "rgba(255,210,31,0.9)";
-  const dot = kind === "heart" ? "rgba(255,120,170,0.55)" : "rgba(255,215,80,0.6)";
+  const glow = kind === "heart" ? "rgba(255,77,126,0.85)" : kind === "star" ? "rgba(255,210,31,0.9)" : "rgba(168,85,247,0.92)";
+  const dot = kind === "heart" ? "rgba(255,120,170,0.55)" : kind === "star" ? "rgba(255,215,80,0.6)" : "rgba(192,132,252,0.62)";
   const outlines = small ? SLEEVE_OUTLINES.slice(0, 5) : SLEEVE_OUTLINES;
   return (
-    <span aria-label={kind === "heart" ? "ハートエフェクトスリーブ装着中" : "スターエフェクトスリーブ装着中"}
+    <span aria-label={kind === "heart" ? "ハートエフェクトスリーブ装着中" : kind === "star" ? "スターエフェクトスリーブ装着中" : "サウンドエフェクトスリーブ装着中"}
       className={`nda-effect-sleeve nda-effect-sleeve--${kind} pointer-events-none absolute inset-0 overflow-hidden`}
       style={{ zIndex: 20, borderRadius: "inherit", boxShadow: `inset 0 0 0 2px ${glow}, inset 0 0 18px ${glow}` }}>
       {SLEEVE_GLOW_DOTS.map((d, i) => (
@@ -116,7 +152,7 @@ export function EffectSleeveOverlay({ kind, small = false }: { kind: EffectSleev
         <span key={i} className="absolute" style={{ left: o.left, top: o.top, width: o.width, opacity: o.opacity }}>
           <span className="nda-effect-sleeve-outline block"
             style={{ animationDelay: o.delay, animationDuration: o.dur, ["--nda-sleeve-rot" as string]: o.rot }}>
-            <EffectSleeveOutline kind={kind} />
+            <EffectSleeveOutline kind={kind} variant={i} />
           </span>
         </span>
       ))}
@@ -1242,7 +1278,7 @@ export function RarityBadgeImg({
 // cards are listed as thumbnails (collection album, battle party
 // selection) so the rarity reads at the top-left of each cell.
 export function RarityBadge({ rarity, small = false }: { rarity: string; small?: boolean }) {
-  return <RarityBadgeImg rarity={rarity} size={small ? 36 : 46} />; // nda-rarity-big-v1
+  return <RarityBadgeImg rarity={rarity} size={small ? 24 : 32} />;
 }
 
 // Holo kirakira tier (nda-holo-kira-v1): LR strongest, UR next,
@@ -3028,11 +3064,11 @@ function CardViewInner({
               className="flex flex-col items-end"
               style={{ position: "absolute", right: 0, bottom: -1, zIndex: 3, pointerEvents: "none" }}
             >
-              <RarityBadgeImg rarity={fighter.rarity} size={68} />{/* nda-rarity-big-v1 */}
+              <RarityBadgeImg rarity={fighter.rarity} size={44} />
               <span
                 aria-hidden="true"
                 style={{
-                  fontSize: 11,
+                  fontSize: 8,
                   lineHeight: 1,
                   letterSpacing: "0.18em",
                   marginTop: 1,
@@ -3136,11 +3172,11 @@ function CardViewInner({
                 className="flex flex-col items-end"
                 style={{ position: "absolute", right: 0, bottom: "calc(100% + 1px)", zIndex: 3, pointerEvents: "none" }}
               >
-                <RarityBadgeImg rarity={fighter.rarity} size={54} />{/* nda-rarity-big-v1 */}
+                <RarityBadgeImg rarity={fighter.rarity} size={36} />
                 <span
                   aria-hidden="true"
                   style={{
-                    fontSize: 9.5,
+                    fontSize: 6.5,
                     lineHeight: 1,
                     letterSpacing: "0.18em",
                     color: "#f4c92f",

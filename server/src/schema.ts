@@ -38,7 +38,8 @@ export const cards = sqliteTable("cards", {
   // the seal has been stuck on — the card wears the gold
   // rainbow premium frame everywhere it appears.
   premium: integer("premium").notNull().default(0),
-  // エフェクトスリーブ (nda-effect-sleeve-v1): "heart" | "star" | null。
+  // エフェクトスリーブ (nda-effect-sleeve-v1 / nda-sound-sleeve-v1):
+  // "heart" | "star" | "sound" | null。
   // ショップで各3000CP、カードに装着すると表示・バトルで演出が出る。
   effectSleeve: text("effect_sleeve"),
   // ステータス強化 (パワーベリー等): こうげき/ぼうぎょ/すばやさ
@@ -100,6 +101,7 @@ export const profile = sqliteTable("profile", {
   // エフェクトスリーブ所持数 (nda-effect-sleeve-v1、各3000CP)。
   heartSleeves: integer("heart_sleeves").notNull().default(0),
   starSleeves: integer("star_sleeves").notNull().default(0),
+  soundSleeves: integer("sound_sleeves").notNull().default(0), // nda-sound-sleeve-v1
   // プレイヤーレベル (nda-player-level-v1): 累計経験値と
   // 選択中の称号ID。レベルは経験値から算出 (1〜100)。
   playerExp: integer("player_exp").notNull().default(0),
