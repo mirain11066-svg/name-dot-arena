@@ -53,6 +53,7 @@ import { TETO_RARITY } from "./cards/teto-20261227"; // nda-teto-v1
 import { LILLIE_RARITY } from "./cards/lillie-20261227"; // nda-lillie-v1
 import { AKAI_RARITY } from "./cards/akai-20261227"; // nda-akai-v1
 import { MIKU_RARITY } from "./cards/miku-20261227"; // nda-miku-v1
+import { CONNIE_RARITY } from "./cards/connie-20261227"; // nda-connie-v1
 import { DQM3_RARITY } from "./cards/dqm3"; // nda-dqm3-120-v1
 import { DQMSL_RARITY } from "./cards/dqmsl"; // nda-dqmsl-910-v1
 import { IRURUKA_RARITY } from "./cards/iruruka"; // nda-iruruka-476-v1
@@ -1691,6 +1692,7 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   // Player-pinned rarity (2026-12-16): デイダラ is SR even
   // though his strength score alone would rank him SSR.
   const species = c.species ?? (c as { appearance?: { species?: string } }).appearance?.species;
+  if (species && CONNIE_RARITY[species]) return CONNIE_RARITY[species] as StrengthRarity; // nda-connie-v1 SR
   if (species && MIKU_RARITY[species]) return MIKU_RARITY[species] as StrengthRarity; // nda-miku-v1 UR
   if (species && AKAI_RARITY[species]) return AKAI_RARITY[species] as StrengthRarity; // nda-akai-v1 UR
   if (species && LILLIE_RARITY[species]) return LILLIE_RARITY[species] as StrengthRarity; // nda-lillie-v1 SSR
@@ -5435,6 +5437,7 @@ export const Actions = {
       // preview (呪印状態2 / 秋道チョウチョウ（超蝶）) never appeared. Upgrade
       // those rows in place on listing, not only on re-summon.
       const FIXED_UPGRADE_NAMES = new Set([
+        "コニー・スプリンガー", "こにー・すぷりんがー", // nda-connie-v1 所持済み旧コニーを乃木憂助仕様・新絵へ寄せる
         "初音ミク", "はつねみく", // nda-miku-v1 所持済み旧初音ミクを乃木憂助仕様・新絵へ寄せる
         "赤井秀一", "あかいしゅういち", "諸星大", // nda-akai-v1 所持済み旧赤井秀一を乃木憂助仕様へ寄せる
         "リーリエ", "りーりえ", "アローラのリーリエ", // nda-lillie-v1/v2 所持済み旧リーリエを乃木憂助仕様・新絵へ寄せる

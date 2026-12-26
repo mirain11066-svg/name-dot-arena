@@ -580,4 +580,8 @@ for (const list of B170_CARDS.map(([names]) => names)) {
 for (const alias of ["河内亞也子", "河内亜也子", "こうちあやこ", "コウチアヤコ", "かわうちあやこ", "カワウチアヤコ", "Ayako Kouchi"]) {
   ALIAS_CANONICAL[alias] = "河内亞也子";
 }
+// nda-connie-v1 コニー・スプリンガー別名（裸名コニー/こにーは約ネバと衝突するため登録しない）
+for (const alias of ["コニー・スプリンガー", "こにー・すぷりんがー", "コニースプリンガー", "こにーすぷりんがー", "Connie Springer", "Springer Connie", "コニー・スプリンガー（進撃の巨人）", "進撃の巨人のコニー・スプリンガー", "進撃の巨人のコニー"]) {
+  ALIAS_CANONICAL[alias] = "コニー・スプリンガー";
+}
 export var ROWLET_NAMES = ["モクロー", "Rowlet"];

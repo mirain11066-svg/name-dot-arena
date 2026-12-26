@@ -57,7 +57,9 @@ import { teto20261227Card } from "./teto-20261227"; // nda-teto-v1
 import { lillie20261227Card } from "./lillie-20261227"; // nda-lillie-v1
 import { akai20261227Card } from "./akai-20261227"; // nda-akai-v1
 import { miku20261227Card } from "./miku-20261227"; // nda-miku-v1
+import { connie20261227Card } from "./connie-20261227"; // nda-connie-v1
 export function recentFixedCard(name) {
+  const cn = connie20261227Card(name); if (cn) return cn; // nda-connie-v1 コニー・スプリンガー乃木憂助仕様・旧定義より先
   const mk = miku20261227Card(name); if (mk) return mk; // nda-miku-v1 初音ミク乃木憂助仕様・旧定義より先
   const ak = akai20261227Card(name); if (ak) return ak; // nda-akai-v1 赤井秀一乃木憂助仕様・旧定義より先
   const ll = lillie20261227Card(name); if (ll) return ll; // nda-lillie-v1 リーリエ乃木憂助仕様・旧定義より先

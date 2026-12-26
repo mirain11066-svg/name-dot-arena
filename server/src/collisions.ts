@@ -1466,6 +1466,9 @@ export const SUMMON_NAME_COLLISIONS: Record<string, { name: string; work: string
   "ぷらむ": [{ name: "プラム（暗殺教室）", work: "暗殺教室" }, { name: "プラム・ストーカー", work: "東方Project" }],
   "マリオ": [{ name: "マリオ（暗殺教室）", work: "暗殺教室" }, { name: "マリオ", work: "マリオ" }],
   "まりお": [{ name: "マリオ（暗殺教室）", work: "暗殺教室" }, { name: "マリオ", work: "マリオ" }],
+  // nda-connie-v1 コニー: 進撃の巨人と約束のネバーランドから選べる
+  "コニー": [{ name: "コニー・スプリンガー", work: "進撃の巨人" }, { name: "コニー", work: "約束のネバーランド" }],
+  "こにー": [{ name: "コニー・スプリンガー", work: "進撃の巨人" }, { name: "コニー", work: "約束のネバーランド" }],
 };
 
 // nda-collision-guard-v1 (2026-12-25): 同名上書き防止の共通判定。
