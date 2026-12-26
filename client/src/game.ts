@@ -23,7 +23,8 @@ import { TOKYOGHOUL_EFFECTS } from "./tokyoghoul-effects"; // nda-tokyoghoul-98-
 import { KORUNI_EFFECTS } from "./koruni-effects"; // nda-koruni-v1
 import { ROHAN_EFFECTS } from "./rohan-effects"; // nda-rohan-v1
 import { JOSUKE_EFFECTS } from "./josuke-effects"; // nda-josuke-v1
-const TABLE_EFFECTS = { ...KAMEN_RIDER_EFFECTS, ...SENTAI_EFFECTS, ...PRECURE_EFFECTS, ...BSD_EFFECTS, ...YAIBA_EFFECTS, ...FFX_EFFECTS, ...FF20261219_EFFECTS, ...DQM4_EFFECTS, ...DQM3_EFFECTS, ...IRURUKA_EFFECTS, ...DQMSL_EFFECTS, ...YW3_EFFECTS, ...BLEACH_EFFECTS, ...BLEACH2_EFFECTS, ...HEROACA_EFFECTS, ...HEROACA2_EFFECTS, ...KIMETSU_EFFECTS, ...HAIKYUU_EFFECTS, ...GINTAMA_EFFECTS, ...SHINGEKI_EFFECTS, ...BLACKCLOVER_EFFECTS, ...TOKYOGHOUL_EFFECTS, ...KORUNI_EFFECTS, ...ROHAN_EFFECTS, ...JOSUKE_EFFECTS }; // nda-koruni-v1 // nda-yw3-100-v1
+import { JOTARO_EFFECTS } from "./jotaro-effects"; // nda-jotaro-v1
+const TABLE_EFFECTS = { ...KAMEN_RIDER_EFFECTS, ...SENTAI_EFFECTS, ...PRECURE_EFFECTS, ...BSD_EFFECTS, ...YAIBA_EFFECTS, ...FFX_EFFECTS, ...FF20261219_EFFECTS, ...DQM4_EFFECTS, ...DQM3_EFFECTS, ...IRURUKA_EFFECTS, ...DQMSL_EFFECTS, ...YW3_EFFECTS, ...BLEACH_EFFECTS, ...BLEACH2_EFFECTS, ...HEROACA_EFFECTS, ...HEROACA2_EFFECTS, ...KIMETSU_EFFECTS, ...HAIKYUU_EFFECTS, ...GINTAMA_EFFECTS, ...SHINGEKI_EFFECTS, ...BLACKCLOVER_EFFECTS, ...TOKYOGHOUL_EFFECTS, ...KORUNI_EFFECTS, ...ROHAN_EFFECTS, ...JOSUKE_EFFECTS, ...JOTARO_EFFECTS }; // nda-koruni-v1 // nda-yw3-100-v1
 
 // 表記統一 (2026-12-14): stored cards may still carry the
 // old wording; normalize at display / detection time.
@@ -10159,6 +10160,7 @@ export function skillHitCount(skillName: string, species?: string | null): numbe
   if (species === "urshifu-rapid" && skillName === "すいりゅうれんだ") return 3;
   if (species === "dragapult" && skillName === "ドラゴンアロー") return 2; // nda-dragapult-fixed-v1 120x2
   if (species === "josuke" && skillName === "ドララララッシュ") return 3; // nda-josuke-v1 90x3
+  if ((species === "jotaro" || species === "jotaro-world") && skillName === "オラオララッシュ") return 3; // nda-jotaro-v1 90/95x3
   if (species === "mikasa2026" && skillName.startsWith("超硬質ブレード")) return 3; // nda-mikasa-20261222 90x3
   if (species === "konan2026" && skillName.startsWith("紙手裏剣")) return 3; // nda-kjhgrk-20261223 90x3
   if (species === "kenny2026" && skillName.startsWith("散弾銃射撃")) return 3; // nda-kjhgrk-20261223 90x3
@@ -12979,6 +12981,21 @@ export function ffxTransformForm(f: Fighter): Fighter | null {
     skill2Name: form.s2[0], skill2Power: form.s2[1], skill2Element: form.s2[2], skill2Desc: form.s2[3],
     abilityName: form.abilityName, abilityDesc: form.abilityDesc,
     appearance: { ...f.appearance, species: form.species } };
+}
+
+// 空条承太郎変身 (2026-12-26, nda-jotaro-v1): スタープラチナで
+// HP50%以下に1試合1回、空条承太郎（スタープラチナ・ザ・ワールド）へ。
+// HP残り引き継ぎ（最大HPも変身前と同じ1000基準）、UR・ブレイブ・サイコ、
+// こうげき48・すばやさ47。変身時の相手全体ひるみはbattle側（時を止める）。
+export function jotaroWorldForm(f: Fighter): Fighter {
+  return { ...f, name: "空条承太郎（スタープラチナ・ザ・ワールド）", epithet: "時を止める者", rarity: "legend",
+    hp: 1000, atk: 48, spd: 47, elementId: "brave", subElementId: "psycho",
+    skill1Name: "オラオララッシュ", skill1Power: 95, skill1Element: "brave",
+    skill1Desc: "時を止めた世界で、スタープラチナの拳を高速で連打する。1発ごとにヒットした相手を10%でひるみにする。",
+    skill2Name: "スターフィンガー", skill2Power: 280, skill2Element: "brave",
+    skill2Desc: "スタープラチナの指を伸ばして相手を貫く。30%でクリティカルになる。使った後は1ターン使えない。",
+    abilityName: "時を止める", abilityDesc: "変身した時、相手全体をひるみにする。",
+    appearance: { ...f.appearance, species: "jotaro-world", primary: "#ffffff", secondary: "#8a6fd6" } };
 }
 
 // ---- Ability fusion forms (preview) ---------------------------------------
