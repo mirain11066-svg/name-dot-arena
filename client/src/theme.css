@@ -15602,3 +15602,38 @@ body[data-nda-tut-step="battle-fight"] .nda-conv-root--wait * {
 }
 .nda-chest-movie-label{animation:none !important;position:relative;z-index:2;margin-top:-64px}
 @media (max-height:700px){.nda-chest-movie{width:min(88vw,420px)}.nda-chest-movie-label{margin-top:-48px}}
+
+/* nda-item-chance-icon-v1 (未來指定2026-12-27): アイテムの袋アイコンを
+   青い丸い装飾枠のドット絵「アイテム／チャンス」に変更。
+   チャンス時は青く光って脈動し、チャンスでない時は灰色で
+   控えめに表示する。使用済みはさらに暗い灰色。 */
+.nda-item-bag {
+  width: 78px !important;
+  height: 78px !important;
+  margin: -13px 0 0 -5px;
+  background-image: url(./embedded-art/ui-item-chance.webp) !important;
+  background-size: contain !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  filter: grayscale(1) brightness(.86) contrast(.94);
+  opacity: .82;
+  transition: filter .25s ease, opacity .25s ease;
+}
+.nda-item-bag--chance {
+  filter: none;
+  opacity: 1;
+  animation: nda-item-chance-pulse .8s ease-in-out infinite !important;
+}
+@keyframes nda-item-chance-pulse {
+  0%, 100% { filter: drop-shadow(0 0 3px rgba(56,189,248,.75)); transform: scale(1); }
+  50% { filter: drop-shadow(0 0 13px rgba(56,189,248,1)); transform: scale(1.09); }
+}
+.nda-item-bag--used {
+  filter: grayscale(1) brightness(.68) contrast(.92) !important;
+  opacity: .55 !important;
+  animation: none !important;
+}
+.nda-item-bag .nda-item-bag-badge { top: -2px; right: -20px; }
+@media (prefers-reduced-motion: reduce) {
+  .nda-item-bag--chance { animation: none !important; filter: drop-shadow(0 0 8px rgba(56,189,248,.9)); }
+}
