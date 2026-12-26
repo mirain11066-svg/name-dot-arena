@@ -588,4 +588,8 @@ for (const alias of ["コニー・スプリンガー", "こにー・すぷりん
 for (const alias of ["ヒカリ（ポケットモンスター）", "ひかり（ぽけっとものすたー）", "ポケットモンスターのヒカリ", "ポケモンのヒカリ", "シンオウのヒカリ", "しんおうのひかり", "ヒカリ（シンオウ）", "Dawn", "Hikari (Pokemon)", "Hikari (Pokémon)"]) {
   ALIAS_CANONICAL[alias] = "ヒカリ（ポケットモンスター）";
 }
+// nda-marie-v1 マリィ別名
+for (const alias of ["マリィ", "まりぃ", "Marnie", "ガラルのマリィ", "マリィ（ポケットモンスター）", "ポケットモンスターのマリィ", "ポケモンのマリィ", "スパイクタウンのマリィ"]) {
+  ALIAS_CANONICAL[alias] = "マリィ";
+}
 export var ROWLET_NAMES = ["モクロー", "Rowlet"];
