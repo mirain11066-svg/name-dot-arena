@@ -48,6 +48,7 @@ import { ANSATSU_RARITY } from "./cards/ansatsu-20261224"; // nda-ansatsu-99-v1
 import { KORUNI_RARITY } from "./cards/koruni-20261224"; // nda-koruni-v1
 import { ROHAN_RARITY } from "./cards/rohan-20261226"; // nda-rohan-v1
 import { JOSUKE_RARITY } from "./cards/josuke-20261226"; // nda-josuke-v1
+import { JOTARO_RARITY } from "./cards/jotaro-20261226"; // nda-jotaro-v1
 import { DQM3_RARITY } from "./cards/dqm3"; // nda-dqm3-120-v1
 import { DQMSL_RARITY } from "./cards/dqmsl"; // nda-dqmsl-910-v1
 import { IRURUKA_RARITY } from "./cards/iruruka"; // nda-iruruka-476-v1
@@ -1683,6 +1684,7 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   // Player-pinned rarity (2026-12-16): デイダラ is SR even
   // though his strength score alone would rank him SSR.
   const species = c.species ?? (c as { appearance?: { species?: string } }).appearance?.species;
+  if (species && JOTARO_RARITY[species]) return JOTARO_RARITY[species] as StrengthRarity; // nda-jotaro-v1 SSR/UR
   if (species && JOSUKE_RARITY[species]) return JOSUKE_RARITY[species] as StrengthRarity; // nda-josuke-v1 SSR
   if (species && ROHAN_RARITY[species]) return ROHAN_RARITY[species] as StrengthRarity; // nda-rohan-v1 SSR
   if (species && KORUNI_RARITY[species]) return KORUNI_RARITY[species] as StrengthRarity; // nda-koruni-v1 SSR
@@ -5414,6 +5416,7 @@ export const Actions = {
       // preview (呪印状態2 / 秋道チョウチョウ（超蝶）) never appeared. Upgrade
       // those rows in place on listing, not only on re-summon.
       const FIXED_UPGRADE_NAMES = new Set([
+        "空条承太郎", "くうじょうじょうたろう", "承太郎", "じょうたろう", "空条承太郎（スタープラチナ・ザ・ワールド）", // nda-jotaro-v1 所持済み旧承太郎を指定仕様へ寄せる
         "うちはサスケ", "うちはさすけ", "サスケ",
         "秋道チョウチョウ", "あきみちちょうちょう", "チョウチョウ",
         // 2026-12-18 player specs: owned rows from the old

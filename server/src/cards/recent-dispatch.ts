@@ -52,7 +52,9 @@ import { ansatsuCard } from "./ansatsu-20261224"; // nda-ansatsu-99-v1
 import { koruniCard } from "./koruni-20261224"; // nda-koruni-v1
 import { rohan20261226Card } from "./rohan-20261226"; // nda-rohan-v1
 import { josuke20261226Card } from "./josuke-20261226"; // nda-josuke-v1
+import { jotaro20261226Card } from "./jotaro-20261226"; // nda-jotaro-v1
 export function recentFixedCard(name) {
+  const jt = jotaro20261226Card(name); if (jt) return jt; // nda-jotaro-v1 空条承太郎指定仕様・旧定義より先
   const js = josuke20261226Card(name); if (js) return js; // nda-josuke-v1 東方仗助指定仕様・旧定義より先
   const rh = rohan20261226Card(name); if (rh) return rh; // nda-rohan-v1 岸辺露伴指定仕様・旧定義より先
   const ko = koruniCard(name); if (ko) return ko; // nda-koruni-v1 コルニ指定仕様・旧定義より先
