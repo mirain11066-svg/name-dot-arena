@@ -35,7 +35,8 @@ import { KIZUNA_EFFECTS } from "./kizuna-effects"; // nda-kizuna-v1
 import { GINTOKI_EFFECTS } from "./gintoki-effects"; // nda-gintoki-v1
 import { AKAZA_EFFECTS } from "./akaza-effects"; // nda-akaza-v1
 import { MITSURI_EFFECTS } from "./mitsuri-effects"; // nda-mitsuri-v1
-const TABLE_EFFECTS = { ...KAMEN_RIDER_EFFECTS, ...SENTAI_EFFECTS, ...PRECURE_EFFECTS, ...BSD_EFFECTS, ...YAIBA_EFFECTS, ...FFX_EFFECTS, ...FF20261219_EFFECTS, ...DQM4_EFFECTS, ...DQM3_EFFECTS, ...IRURUKA_EFFECTS, ...DQMSL_EFFECTS, ...YW3_EFFECTS, ...BLEACH_EFFECTS, ...BLEACH2_EFFECTS, ...HEROACA_EFFECTS, ...HEROACA2_EFFECTS, ...KIMETSU_EFFECTS, ...HAIKYUU_EFFECTS, ...GINTAMA_EFFECTS, ...SHINGEKI_EFFECTS, ...BLACKCLOVER_EFFECTS, ...TOKYOGHOUL_EFFECTS, ...KORUNI_EFFECTS, ...ROHAN_EFFECTS, ...JOSUKE_EFFECTS, ...JOTARO_EFFECTS, ...TETO_EFFECTS, ...LILLIE_EFFECTS, ...AKAI_EFFECTS, ...MIKU_EFFECTS, ...CONNIE_EFFECTS, ...HIKARI_EFFECTS, ...MIKEY_EFFECTS, ...KIZUNA_EFFECTS, ...GINTOKI_EFFECTS, ...AKAZA_EFFECTS, ...MITSURI_EFFECTS }; // nda-gintoki-v1 // nda-kizuna-v1 // nda-miku-v1 // nda-teto-v1 // nda-koruni-v1 // nda-yw3-100-v1
+import { ZENITSU_EFFECTS } from "./zenitsu-effects"; // nda-zenitsu-v1
+const TABLE_EFFECTS = { ...KAMEN_RIDER_EFFECTS, ...SENTAI_EFFECTS, ...PRECURE_EFFECTS, ...BSD_EFFECTS, ...YAIBA_EFFECTS, ...FFX_EFFECTS, ...FF20261219_EFFECTS, ...DQM4_EFFECTS, ...DQM3_EFFECTS, ...IRURUKA_EFFECTS, ...DQMSL_EFFECTS, ...YW3_EFFECTS, ...BLEACH_EFFECTS, ...BLEACH2_EFFECTS, ...HEROACA_EFFECTS, ...HEROACA2_EFFECTS, ...KIMETSU_EFFECTS, ...HAIKYUU_EFFECTS, ...GINTAMA_EFFECTS, ...SHINGEKI_EFFECTS, ...BLACKCLOVER_EFFECTS, ...TOKYOGHOUL_EFFECTS, ...KORUNI_EFFECTS, ...ROHAN_EFFECTS, ...JOSUKE_EFFECTS, ...JOTARO_EFFECTS, ...TETO_EFFECTS, ...LILLIE_EFFECTS, ...AKAI_EFFECTS, ...MIKU_EFFECTS, ...CONNIE_EFFECTS, ...HIKARI_EFFECTS, ...MIKEY_EFFECTS, ...KIZUNA_EFFECTS, ...GINTOKI_EFFECTS, ...AKAZA_EFFECTS, ...MITSURI_EFFECTS, ...ZENITSU_EFFECTS } // nda-zenitsu-v1; // nda-gintoki-v1 // nda-kizuna-v1 // nda-miku-v1 // nda-teto-v1 // nda-koruni-v1 // nda-yw3-100-v1
 
 // 表記統一 (2026-12-14): stored cards may still carry the
 // old wording; normalize at display / detection time.
@@ -76,6 +77,8 @@ export function defenseOf(c: {
   if (c.name === "コニー・スプリンガー") return 33 + lvBonus; // nda-connie-v1 指定ぼうぎょ33（旧表31より先）
   if (c.name === "佐野万次郎（マイキー）" || c.name === "佐野万次郎" || c.name === "マイキー") return 38 + lvBonus; // nda-mikey-v1 指定ぼうぎょ38
   if (c.name === "甘露寺蜜璃") return 36 + lvBonus; // nda-mitsuri-v1 指定ぼうぎょ36（旧表34より先）
+  if (c.name === "我妻善逸") return 31 + lvBonus; // nda-zenitsu-v1 指定ぼうぎょ31
+  if (c.name === "我妻善逸（覚醒）") return 34 + lvBonus; // nda-zenitsu-v1 指定ぼうぎょ34
   const yw3Def = YW3_DEF[c.name]; if (yw3Def) return yw3Def + lvBonus; // nda-yw3-100-v1 指定ぼうぎょ
   if (c.name === "重音テト") return 37 + lvBonus; // nda-teto-v2 指定ぼうぎょ37
   if (c.name === "リーリエ") return 39 + lvBonus; // nda-lillie-v1 指定ぼうぎょ39
@@ -6424,6 +6427,7 @@ export function skillCooldownTurns(skillName: string): number {
 // keyed by his species, not by the skill name alone.)
 export function skillCooldownTurnsFor(skillName: string, species?: string): number {
   if (species === "generic-awakened") skillName = skillName.replace(/^(真・|覚醒・)/, ""); // nda-generic-transform-v1 元わざの距離・範囲・CTを引き継ぐ
+  if (species === "zenitsu-awakened" && skillName === "雷の呼吸 漆ノ型・火雷神") return 5; // nda-zenitsu-v1 わざ3火雷神CT5
   const krCt = species ? TABLE_EFFECTS[species] : null; if (krCt) return skillName === krCt.s1 ? krCt.s1Ct : skillName === krCt.s2 ? krCt.s2Ct : 0;
   // nda-cardsA-20261219 CT
   if (species === "hsamurott" && skillName === "アンコール") return 4;
@@ -13027,6 +13031,21 @@ export function jotaroWorldForm(f: Fighter): Fighter {
     skill2Desc: "スタープラチナの指を伸ばして相手を貫く。30%でクリティカルになる。使った後は1ターン使えない。",
     abilityName: "時を止める", abilityDesc: "変身した時、相手全体をひるみにする。",
     appearance: { ...f.appearance, species: "jotaro-world", primary: "#ffffff", secondary: "#8a6fd6" } };
+}
+
+// 我妻善逸覚醒 (2026-12-27, nda-zenitsu-v1): 眠りの集中・覚醒で
+// HP半分以下に1試合1回、我妻善逸（覚醒）へ。HP残り引き継ぎ、
+// UR・エレキ・ブレイブ、HP1040基準・こうげき48・ぼうぎょ34・すばやさ50。
+// わざ3火雷神300近単・30%麻痺・必中・CT5はbattle thirdSkillOf。
+export function zenitsuAwakenedForm(f: Fighter): Fighter {
+  return { ...f, name: "我妻善逸（覚醒）", epithet: "覚醒した雷の剣士", rarity: "legend",
+    hp: 1040, atk: 48, def: 34, spd: 50, elementId: "thunder", subElementId: "brave",
+    skill1Name: "雷の呼吸 壱ノ型・霹靂一閃", skill1Power: 272, skill1Element: "thunder",
+    skill1Desc: "居合の踏み込みで一閃し、必中してクリティカル率が上がる。",
+    skill2Name: "霹靂一閃・神速", skill2Power: 290, skill2Element: "thunder",
+    skill2Desc: "神速の踏み込みで斬り抜け、30%で麻痺。使った後はすばやさが1段階下がる。使った後は4ターン使えない。わざ3「雷の呼吸 漆ノ型・火雷神」威力300・近単・30%麻痺・必中・CT5も使える。",
+    abilityName: "覚醒の集中", abilityDesc: "クリティカル率が上がる（常時）。攻撃を受けた時、30%の確率で回避する（1ターンに1回まで）。",
+    appearance: { ...f.appearance, species: "zenitsu-awakened", primary: "#f59e0b", secondary: "#1f2937", accent: "#22d3ee" } };
 }
 
 // オリジナル変身 (nda-generic-transform-v1, 2026-12-27): アビリティ

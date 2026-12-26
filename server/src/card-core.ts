@@ -872,6 +872,8 @@ export function defenseForCard(c: {
   if (c.name === "サイタマ") return 99;
   if (c.name === "甘露寺蜜璃") return 36; // nda-mitsuri-v1 指定ぼうぎょ36
   if (c.name === "猗窩座") return 39; // nda-akaza-v1 指定ぼうぎょ39
+  if (c.name === "我妻善逸") return 31; // nda-zenitsu-v1 指定ぼうぎょ31
+  if (c.name === "我妻善逸（覚醒）") return 34; // nda-zenitsu-v1 指定ぼうぎょ34
   if (c.name === "重音テト") return 37; // nda-teto-v2 指定ぼうぎょ37
   if (c.name === "リーリエ") return 39; // nda-lillie-v1 指定ぼうぎょ39
   if (c.name === "赤井秀一") return 40; // nda-akai-v1 指定ぼうぎょ40
