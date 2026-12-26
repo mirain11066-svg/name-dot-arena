@@ -160,6 +160,7 @@ import { ART as ART_rohan } from "./rohan"; // nda-rohan-v1
 import { ART as ART_josuke } from "./josuke"; // nda-josuke-v1
 import { ART as ART_jotaro } from "./jotaro"; // nda-jotaro-v1
 import { ART as ART_teto } from "./teto"; // nda-teto-v1
+import { ART as ART_lillie } from "./lillie"; // nda-lillie-v1
 import { ART as ART_tutorial_rentals } from "./tutorial-rentals"; // nda-tutorial-rentals-v1
 import { ART as ART_jojo } from "./jojo";
 import { ART as ART_hunterhunter } from "./hunterhunter";
@@ -558,7 +559,8 @@ export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string
   ...ART_rohan, // nda-rohan-v1 新規生成絵・jojo旧絵より後勝ち
   ...ART_josuke, // nda-josuke-v1 新規生成絵・jojo旧絵より後勝ち
   ...ART_jotaro, // nda-jotaro-v1 新規生成絵・旧jotaro絵より後勝ち
-  ...ART_teto, // nda-teto-v1 新規生成絵（最末尾）
+  ...ART_teto, // nda-teto-v1 新規生成絵
+  ...ART_lillie, // nda-lillie-v1 新規生成絵・series-defs-8旧絵より後勝ち（最末尾）
 };
 
 export const ITEM_ART: Record<string, { src: string; objectPosition: string }> = {

@@ -50,6 +50,7 @@ import { ROHAN_RARITY } from "./cards/rohan-20261226"; // nda-rohan-v1
 import { JOSUKE_RARITY } from "./cards/josuke-20261226"; // nda-josuke-v1
 import { JOTARO_RARITY } from "./cards/jotaro-20261226"; // nda-jotaro-v1
 import { TETO_RARITY } from "./cards/teto-20261227"; // nda-teto-v1
+import { LILLIE_RARITY } from "./cards/lillie-20261227"; // nda-lillie-v1
 import { DQM3_RARITY } from "./cards/dqm3"; // nda-dqm3-120-v1
 import { DQMSL_RARITY } from "./cards/dqmsl"; // nda-dqmsl-910-v1
 import { IRURUKA_RARITY } from "./cards/iruruka"; // nda-iruruka-476-v1
@@ -1685,6 +1686,7 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   // Player-pinned rarity (2026-12-16): デイダラ is SR even
   // though his strength score alone would rank him SSR.
   const species = c.species ?? (c as { appearance?: { species?: string } }).appearance?.species;
+  if (species && LILLIE_RARITY[species]) return LILLIE_RARITY[species] as StrengthRarity; // nda-lillie-v1 SSR
   if (species && TETO_RARITY[species]) return TETO_RARITY[species] as StrengthRarity; // nda-teto-v1 UR
   if (species && JOTARO_RARITY[species]) return JOTARO_RARITY[species] as StrengthRarity; // nda-jotaro-v1 SSR/UR
   if (species && JOSUKE_RARITY[species]) return JOSUKE_RARITY[species] as StrengthRarity; // nda-josuke-v1 SSR
@@ -5418,6 +5420,7 @@ export const Actions = {
       // preview (呪印状態2 / 秋道チョウチョウ（超蝶）) never appeared. Upgrade
       // those rows in place on listing, not only on re-summon.
       const FIXED_UPGRADE_NAMES = new Set([
+        "リーリエ", "りーりえ", "アローラのリーリエ", // nda-lillie-v1 所持済み旧リーリエを乃木憂助仕様へ寄せる
         "重音テト", "かさねてと", "テト", // nda-teto-v1 所持済み旧テトを指定仕様へ寄せる
         "空条承太郎", "くうじょうじょうたろう", "承太郎", "じょうたろう", "空条承太郎（スタープラチナ・ザ・ワールド）", // nda-jotaro-v1 所持済み旧承太郎を指定仕様へ寄せる
         "うちはサスケ", "うちはさすけ", "サスケ",

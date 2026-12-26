@@ -871,6 +871,7 @@ export function defenseForCard(c: {
   // nda-saitama-ur99-v1: サイタマのぼうぎょは99
   if (c.name === "サイタマ") return 99;
   if (c.name === "重音テト") return 37; // nda-teto-v2 指定ぼうぎょ37
+  if (c.name === "リーリエ") return 39; // nda-lillie-v1 指定ぼうぎょ39
   const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
   const vary = (hashName(c.name) % 7) - 3;
   const def =

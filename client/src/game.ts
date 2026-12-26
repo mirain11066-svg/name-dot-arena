@@ -25,7 +25,8 @@ import { ROHAN_EFFECTS } from "./rohan-effects"; // nda-rohan-v1
 import { JOSUKE_EFFECTS } from "./josuke-effects"; // nda-josuke-v1
 import { JOTARO_EFFECTS } from "./jotaro-effects"; // nda-jotaro-v1
 import { TETO_EFFECTS } from "./teto-effects"; // nda-teto-v1
-const TABLE_EFFECTS = { ...KAMEN_RIDER_EFFECTS, ...SENTAI_EFFECTS, ...PRECURE_EFFECTS, ...BSD_EFFECTS, ...YAIBA_EFFECTS, ...FFX_EFFECTS, ...FF20261219_EFFECTS, ...DQM4_EFFECTS, ...DQM3_EFFECTS, ...IRURUKA_EFFECTS, ...DQMSL_EFFECTS, ...YW3_EFFECTS, ...BLEACH_EFFECTS, ...BLEACH2_EFFECTS, ...HEROACA_EFFECTS, ...HEROACA2_EFFECTS, ...KIMETSU_EFFECTS, ...HAIKYUU_EFFECTS, ...GINTAMA_EFFECTS, ...SHINGEKI_EFFECTS, ...BLACKCLOVER_EFFECTS, ...TOKYOGHOUL_EFFECTS, ...KORUNI_EFFECTS, ...ROHAN_EFFECTS, ...JOSUKE_EFFECTS, ...JOTARO_EFFECTS, ...TETO_EFFECTS }; // nda-teto-v1 // nda-koruni-v1 // nda-yw3-100-v1
+import { LILLIE_EFFECTS } from "./lillie-effects"; // nda-lillie-v1
+const TABLE_EFFECTS = { ...KAMEN_RIDER_EFFECTS, ...SENTAI_EFFECTS, ...PRECURE_EFFECTS, ...BSD_EFFECTS, ...YAIBA_EFFECTS, ...FFX_EFFECTS, ...FF20261219_EFFECTS, ...DQM4_EFFECTS, ...DQM3_EFFECTS, ...IRURUKA_EFFECTS, ...DQMSL_EFFECTS, ...YW3_EFFECTS, ...BLEACH_EFFECTS, ...BLEACH2_EFFECTS, ...HEROACA_EFFECTS, ...HEROACA2_EFFECTS, ...KIMETSU_EFFECTS, ...HAIKYUU_EFFECTS, ...GINTAMA_EFFECTS, ...SHINGEKI_EFFECTS, ...BLACKCLOVER_EFFECTS, ...TOKYOGHOUL_EFFECTS, ...KORUNI_EFFECTS, ...ROHAN_EFFECTS, ...JOSUKE_EFFECTS, ...JOTARO_EFFECTS, ...TETO_EFFECTS, ...LILLIE_EFFECTS }; // nda-teto-v1 // nda-koruni-v1 // nda-yw3-100-v1
 
 // 表記統一 (2026-12-14): stored cards may still carry the
 // old wording; normalize at display / detection time.
@@ -64,6 +65,7 @@ export function defenseOf(c: {
   const lvBonus = c.cardLv ? Math.floor((Math.max(1, Math.min(100, c.cardLv)) - 1) / 8) : 0;
   const yw3Def = YW3_DEF[c.name]; if (yw3Def) return yw3Def + lvBonus; // nda-yw3-100-v1 指定ぼうぎょ
   if (c.name === "重音テト") return 37 + lvBonus; // nda-teto-v2 指定ぼうぎょ37
+  if (c.name === "リーリエ") return 39 + lvBonus; // nda-lillie-v1 指定ぼうぎょ39
   const classBonus: Record<string, number> = {
     knight: 8, golem: 8, fighter: 5, dragoon: 5, robot: 5,
     swordsman: 3, monster: 3, hero: 2, priest: 1, trainer: 0,
@@ -338,6 +340,7 @@ export const FIELD_NAME_PATTERN =
 
 export function isHealSkill(skillName: string): boolean {
   return (
+    skillName === "ほしぐもちゃんのテレポート" || // nda-lillie-v1 リーリエ 全体回復15%＋状態異常1つ解除＋すばやさ上昇CT4
     skillName === "修復" || // nda-josuke-v1 東方仗助 単体回復220＋状態異常解除
     skillName === "兵糧配給（ひょうろうはいきゅう）" || // nda-christa-20261222 単体回復
     skillName === "掌仙術（しょうせんじゅつ）" || // nda-kjhgrk-20261223 単体回復220
