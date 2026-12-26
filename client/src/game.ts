@@ -12646,8 +12646,10 @@ const WEAK_TO: Record<string, string[]> = {
   water: ["leaf", "dragon"],
   thunder: ["earth", "leaf"],
   wind: ["thunder", "metal"],
-  dark: ["brave", "lovely"],
-  holy: ["metal", "psycho"],
+  // nda-faker-resist-v1 (2026-12-27): ホーリー/ダークネス→
+  // フェイカーは×0ではなく単純に倍率が下がる不利×0.8。
+  dark: ["brave", "lovely", "faker"],
+  holy: ["metal", "psycho", "faker"],
   brave: ["wind", "psycho", "horror", "dragon"],
   horror: ["holy", "lovely"],
   creepy: ["brave", "metal"],
@@ -12656,19 +12658,19 @@ const WEAK_TO: Record<string, string[]> = {
   dragon: ["ice", "holy"],
   lovely: ["creepy", "faker"],
   // nda-faker-type-v1: 旧「フェイカー→ホーリー不利」は廃止
-  // (今はフェイカーがホーリーに強く、ホーリーは効かない)。
+  // (フェイカーがホーリーに強く、ホーリー→フェイカーは
+  // nda-faker-resist-v1で不利×0.8)。
   faker: ["metal"],
   earth: ["water", "leaf"],
   psycho: ["dark", "horror"],
   leaf: ["fire", "ice"],
 };
 // nda-faker-type-v1 (2026-12-26): 効かない (×0) 相性。
-// フェイカーはノーンに効かず、ダークネスとホーリーは
-// フェイカーに効かない。有利/不利より先に判定する。
+// フェイカーはノーンに効かない。有利/不利より先に判定する。
+// nda-faker-resist-v1 (2026-12-27): ダークネス/ホーリー→
+// フェイカーはここから外し、不利×0.8 (WEAK_TO) へ移した。
 const NO_EFFECT: Record<string, string[]> = {
   faker: ["normal"],
-  dark: ["faker"],
-  holy: ["faker"],
 };
 
 // The type chart's single source of truth: TYPE_BEATS is
