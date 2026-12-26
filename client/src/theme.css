@@ -15588,3 +15588,17 @@ body[data-nda-tut-step="battle-fight"] .nda-conv-root--wait * {
 @media (prefers-reduced-motion: reduce) {
   .nda-effect-sleeve, .nda-effect-sleeve-outline, .nda-effect-sleeve-glowdot { animation: none; }
 }
+
+/* nda-chest-movie-v1: 宝箱は事前生成ムービー1本を再生するだけ。
+   DOM粒子・WAAPI揺れ・落下rAFは廃止し、開封で落ちない軽さに。
+   ムービー自体が落下→ブルブル→フラッシュ開封→粒子爆発を含む。
+   縁は放射マスクで背景へ溶かす。タップは下のリザルト面へ透過し
+   スキップとして受ける。 */
+.nda-chest-movie-wrap{pointer-events:none !important;animation:none !important}
+.nda-chest-movie{
+  width:min(94vw,520px);aspect-ratio:1;display:block;
+  -webkit-mask-image:radial-gradient(circle at 50% 50%,#000 58%,transparent 74%);
+  mask-image:radial-gradient(circle at 50% 50%,#000 58%,transparent 74%);
+}
+.nda-chest-movie-label{animation:none !important;position:relative;z-index:2;margin-top:-64px}
+@media (max-height:700px){.nda-chest-movie{width:min(88vw,420px)}.nda-chest-movie-label{margin-top:-48px}}
