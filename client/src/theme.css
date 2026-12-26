@@ -16276,3 +16276,145 @@ body:has(.collection-detail-overlay) { overscroll-behavior: none; }
     overflow-y: auto !important;
   }
 }
+
+/* nda-battle-ui-v3 (2026-12-27 未來「まだバトル画面が微妙。
+   特に上部と下部。カード押した時はポケポケ参照」):
+   上部=台形の黒パネルをやめ細い1行バー（ラウンド左・相手名
+   中央・速度右が重ならない）。敵カード上端のレアリティが
+   バーに食い込まない余白を確保。
+   下部=コマンド欄を低く、変身は小さなピル、説明文なし、
+   進捗チップは小型の角丸で名前を省略せず折り返す。
+   アイテムチャンスは味方左カードのレアリティに被らない
+   左端・小型・バッジ内寄せ（非チャンス灰色透明は従来通り）。
+   カード押下=選んだ味方カード自体が大きくせり上がり
+   （nda-ally-popped）、その下のシートでわざ選択。
+   わざ決定後のターゲット決定では元の大きさに戻る。 */
+body .battle-stage .battle-topband {
+  height: calc(var(--shell-top, 0px) + 34px) !important;
+  background: linear-gradient(180deg, rgba(24,18,10,.96), rgba(10,8,6,.94)) !important;
+  border-bottom: 2px solid #b98d2f !important;
+  filter: none !important;
+}
+body .battle-stage .battle-turn-pill {
+  top: calc(var(--shell-top, 0px) + 7px) !important;
+  left: 10px !important;
+  font-size: 12.5px !important;
+  padding: 1px 6px !important;
+  white-space: nowrap !important;
+}
+body .battle-stage .battle-opponent-name {
+  top: calc(var(--shell-top, 0px) + 8px) !important;
+  left: 50% !important;
+  max-width: calc(100vw - 232px) !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  font-size: 12.5px !important;
+  line-height: 1.25 !important;
+}
+body .battle-stage .battle-speed-btn {
+  top: calc(var(--shell-top, 0px) + 5px) !important;
+  right: 8px !important;
+  min-height: 24px !important;
+  padding: 2px 9px 2px 7px !important;
+  font-size: 10.5px !important;
+  white-space: nowrap !important;
+}
+body .battle-stage .battle-arena {
+  padding-top: calc(var(--shell-top, 0px) + 52px) !important;
+}
+body .battle-stage .battle-arena .foe-row { margin-top: 0 !important; }
+body .battle-stage .battle-arena .battle-field-badges {
+  top: calc(var(--shell-top, 0px) + 38px) !important;
+}
+/* 下部コマンド欄 */
+body .battle-stage .battle-arena .command-deck {
+  margin-top: 4px !important;
+  padding: 5px 8px 6px !important;
+  min-height: 0 !important;
+  border-radius: 14px !important;
+}
+body .battle-stage .battle-arena .command-deck .nda-transform-btn {
+  min-height: 28px !important;
+  padding: 2px 14px !important;
+  font-size: 11.5px !important;
+  line-height: 1.3 !important;
+  max-width: 94% !important;
+  white-space: normal !important;
+}
+body .battle-stage .battle-arena .command-deck > div:has(> .nda-transform-btn) {
+  margin-bottom: 4px !important;
+}
+body .battle-stage .nda-cmd-guide { padding: 0 !important; }
+body .battle-stage .nda-cmd-chips {
+  display: flex !important;
+  gap: 6px !important;
+  margin-top: 0 !important;
+  flex-wrap: nowrap !important;
+}
+body .battle-stage .nda-cmd-chip {
+  flex: 1 1 0 !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  min-height: 28px !important;
+  padding: 3px 7px !important;
+  border-radius: 10px !important;
+  font-size: 11px !important;
+  line-height: 1.2 !important;
+  justify-content: space-between !important;
+}
+body .battle-stage .nda-cmd-chip-name {
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: normal !important;
+  word-break: break-all !important;
+  text-align: left !important;
+}
+body .battle-stage .nda-cmd-chip-state { font-size: 10px !important; }
+body .battle-stage .nda-cmd-sheet-head { min-height: 22px !important; }
+body .battle-stage .nda-cmd-sheet-head > p { font-size: 13px !important; }
+/* アイテムチャンス: レアリティ（味方左カード中央上）に被らせない */
+body .battle-stage .battle-arena .nda-item-bag-wrap {
+  top: -60px !important;
+  left: -6px !important;
+}
+body .battle-stage .battle-arena .nda-item-bag {
+  width: 54px !important;
+  height: 54px !important;
+  margin: 0 !important;
+}
+body .battle-stage .battle-arena .nda-item-bag .nda-item-bag-badge {
+  top: -7px !important;
+  right: -6px !important;
+  font-size: 10px !important;
+  padding: 1px 6px !important;
+  white-space: nowrap !important;
+}
+body .battle-stage .battle-arena .surrender-btn.nda-surrender-inrow {
+  top: -42px !important;
+  right: 0 !important;
+  font-size: 11.5px !important;
+  min-height: 0 !important;
+  padding: 4px 11px !important;
+}
+/* カード押下: 選んだ味方が大きくせり上がる */
+body .battle-stage .battle-arena .ally-row { overflow: visible !important; }
+body .battle-stage .fighter-slot.nda-ally-popped {
+  transform: translateY(-46%) scale(1.44) !important;
+  transform-origin: 50% 100% !important;
+  z-index: 60 !important;
+  transition: transform .26s cubic-bezier(.2,1.25,.35,1) !important;
+}
+body .battle-stage .battle-arena:has(.nda-ally-popped) .foe-row {
+  opacity: .78 !important;
+}
+@media (min-width: 1024px) {
+  body .battle-stage .fighter-slot.nda-ally-popped {
+    transform: translateY(-38%) scale(1.32) !important;
+  }
+  body .battle-stage .battle-arena {
+    padding-top: calc(var(--shell-top, 0px) + 56px) !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body .battle-stage .fighter-slot.nda-ally-popped { transition: none !important; }
+}
