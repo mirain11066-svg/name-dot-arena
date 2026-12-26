@@ -15669,3 +15669,59 @@ rt {
 .font-dot, .font-pop, .font-round {
   font-family: "DotGothic16", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif !important;
 }
+/* nda-card-detail-ceiling-v2 (2026-12-27, 未來「カード詳細の天井が
+   低い。見切れ位置も」): 旧 nda-0746-fix-v1 の上余白118pxで
+   見出し帯が画面の2割下から始まり、カード下端が下部ナビ際まで
+   押し下げられて詳細トグル・前へ/次へ・操作ボタンが初期表示から
+   見切れていた。天井をセーフエリア直下まで上げ、スクロール枠は
+   下部ナビの上端で止め、カード幅も「見出し＋カード＋トグル＋
+   前へ/次へ」が初期表示に収まる高さ予算（実アスペクト422/620）
+   で頭打ちにする。PCも旧5/7換算が実寸より縦に長く下ボタンが
+   overflow:hidden で切れていたので同じ予算に直す。 */
+.collection-detail-overlay {
+  padding-top: calc(var(--shell-top, 0px) + 8px + var(--nda-detail-top-extra, 0px)) !important;
+  padding-bottom: max(88px, calc(var(--shell-bottom, 0px) + 56px)) !important;
+  align-items: flex-start !important;
+}
+.collection-detail-scroll {
+  height: calc(var(--app-h, 100dvh) - var(--shell-top, 0px) - var(--nda-detail-top-extra, 0px) - max(88px, calc(var(--shell-bottom, 0px) + 56px)) - 8px) !important;
+  max-height: calc(var(--app-h, 100dvh) - var(--shell-top, 0px) - var(--nda-detail-top-extra, 0px) - max(88px, calc(var(--shell-bottom, 0px) + 56px)) - 8px) !important;
+  padding-top: 2px !important;
+  padding-bottom: 18px !important;
+  scroll-padding-top: 4px;
+}
+.collection-detail-scroll .detail-heading {
+  margin-bottom: 6px !important;
+}
+@media (max-width: 639px) {
+  .collection-detail-scroll .detail-heading { height: 48px !important; }
+  .collection-detail-scroll .detail-cardcol {
+    width: min(420px, 88vw, calc((var(--app-h, 100dvh) - var(--shell-top, 0px) - var(--nda-detail-top-extra, 0px) - max(88px, calc(var(--shell-bottom, 0px) + 56px)) - 188px) * 422 / 620)) !important;
+    max-width: min(420px, 88vw, calc((var(--app-h, 100dvh) - var(--shell-top, 0px) - var(--nda-detail-top-extra, 0px) - max(88px, calc(var(--shell-bottom, 0px) + 56px)) - 188px) * 422 / 620)) !important;
+    margin-inline: auto !important;
+  }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .collection-detail-scroll .detail-cardcol {
+    flex: none !important;
+    width: min(400px, 46vw, calc((var(--app-h, 100dvh) - var(--shell-top, 0px) - var(--nda-detail-top-extra, 0px) - max(88px, calc(var(--shell-bottom, 0px) + 56px)) - 190px) * 422 / 620)) !important;
+    min-width: 0 !important;
+    max-width: none !important;
+  }
+  .collection-detail-scroll .detail-panel--dqw {
+    max-height: calc(var(--app-h, 100dvh) - var(--shell-top, 0px) - var(--nda-detail-top-extra, 0px) - max(88px, calc(var(--shell-bottom, 0px) + 56px)) - 190px) !important;
+    overflow-y: auto !important;
+  }
+}
+@media (min-width: 1024px) {
+  .collection-detail-scroll .detail-cardcol {
+    width: min(640px, 46vw, calc((var(--app-h, 100dvh) - var(--shell-top, 0px) - var(--nda-detail-top-extra, 0px) - max(88px, calc(var(--shell-bottom, 0px) + 56px)) - 218px) * 422 / 620)) !important;
+    min-width: 0 !important;
+  }
+  .collection-detail-scroll .detail-panel--dqw {
+    max-height: calc(var(--app-h, 100dvh) - var(--shell-top, 0px) - var(--nda-detail-top-extra, 0px) - max(88px, calc(var(--shell-bottom, 0px) + 56px)) - 218px) !important;
+  }
+}
+
+/* チュートリアル操作待ち帯（上部）表示中だけ天井を帯の下へ戻す */
+body.nda-conv-wait .collection-detail-overlay { --nda-detail-top-extra: 96px; }
