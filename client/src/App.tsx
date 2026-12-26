@@ -63,8 +63,8 @@ import cardGetSe from "./assets/card-get-coin.mp3";
 import dialCardDoorSe from "./assets/dial-card-door-se.mp3"; // nda-dial-card-door-v1 重い扉＋ワクワク（未來選択2026-12-20）
 // nda-dial-ratchet-jijiji-v1: ダイヤルを動かした時の音、候補1「ラチェット ジジジジ」
 import dialRatchetSe from "./assets/dial-ratchet-jijiji.mp3";
-// nda-ui-tap-se-v1: 通常UIタップ音、候補4「やわらかいコツン」
-import uiTapSe from "./assets/ui-tap-soft-thock.mp3";
+// nda-ui-tap-basic-20261227-v1: 基本タップ音、未來添付2026-12-27（2.mp3そのまま）
+import uiTapSe from "./assets/ui-tap-basic-20261227.mp3";
 import gachaDialArt from "./assets/gacha-dial.webp";
 import navCardIcon from "./assets/nav-card-icon.webp";
 import navBattleIcon from "./assets/nav-battle-icon.webp";
@@ -182,8 +182,8 @@ import { CLASS_NAMES, RARITY_COLOR, RARITY_LABEL, RARITY_STARS, ELEMENT_COLORS, 
 function playStockUiSe() { playFileSe(stockUiSe, 0.95); }
 // nda-bottom-nav-tap-se-v1: 下部UIも押した瞬間に同じ候補5を即再生。
 function playBottomNavTapSe() { playFileSe(stockUiSe, 0.95); }
-// nda-ui-tap-se-v1: 通常UI（ボタン全般）のタップ音は候補4
-// 「やわらかいコツン」mp3だけ。旧版のブラウザ生成（WebAudio
+// nda-ui-tap-basic-20261227-v1: 基本タップ音（ボタン全般）は
+// 未來添付2026-12-27のmp3だけ。旧版のブラウザ生成（WebAudio
 // 合成）の決定音 playConfirmSe は削除済み
 // （nda-old-ui-tap-synth-removed-v1）で、二重に鳴らない。
 // 押した瞬間に即再生し、連打でも
@@ -193,7 +193,7 @@ function playBottomNavTapSe() { playFileSe(stockUiSe, 0.95); }
 // 決定（detail=0のclick）でも鳴らす。
 function playUiTapSe() { playFileSe(uiTapSe, 0.9); }
 function installUiTapSe(): () => void {
-  document.documentElement.dataset.uiTapSe = "nda-old-ui-tap-synth-removed-v1";
+  document.documentElement.dataset.uiTapSe = "nda-ui-tap-basic-20261227-v1";
   void loadAudioBuffer(uiTapSe);
   const excluded = ".rivals-nav, .topbar, .gacha-dial-hotspot, .gacha-qr-switch, [data-no-ui-se]";
   const targetButton = (e: Event): HTMLElement | null => {
