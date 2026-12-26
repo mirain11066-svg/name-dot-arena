@@ -16569,3 +16569,62 @@ body .battle-stage .battle-arena:has(.nda-ally-popped) .foe-row {
   padding: 8px 8px !important;
   font-size: 11px !important;
 }
+
+/* nda-chest-crash-v2 (未來「宝箱演出後に高確率でゲームが落ちる。
+   特にスマホ版」): 裏エフェクト210vmax四方(スマホ約1772CSSpx・
+   Retina約5300px)が回り続け、開封後は報酬放射光も同サイズで
+   重なっていた。画面いっぱいの見た目は保ちつつ寸法に上限を
+   付け(900px四方でもスマホ画面は覆える)、will-changeを外し、
+   アニメは有限回で止める。開封後はムービー側の放射光・
+   グローを消し、報酬側だけ残す。動画要素は開封後に
+   アンマウントされ、.nda-chest-movie-done が配置だけ保つ。 */
+.nda-victory-chest-wrap.nda-chest-movie-wrap::before{
+  width:min(150vmax,900px) !important;height:min(150vmax,900px) !important;
+  will-change:auto !important;
+  animation:nda-chest-behind-rays 16s linear 1 both !important;animation-duration:16s !important;animation-iteration-count:1 !important;
+}
+.nda-victory-chest-wrap.nda-chest-movie-wrap::after{
+  width:min(140vmin,720px) !important;height:min(140vmin,720px) !important;
+  will-change:auto !important;
+  animation:nda-chest-behind-glow 1.1s ease-in-out 4 alternate both !important;animation-duration:1.1s !important;animation-iteration-count:4 !important;
+}
+.nda-victory-chest-wrap.nda-chest-movie-wrap--open::before,
+.nda-victory-chest-wrap.nda-chest-movie-wrap--open::after{
+  content:none !important;animation:none !important;
+}
+.nda-chest-movie-done{
+  width:min(94vw,520px);aspect-ratio:1;display:block;pointer-events:none;
+}
+@media (max-height:700px){.nda-chest-movie-done{width:min(88vw,420px)}}
+.nda-chest-card-reveal-rays{
+  width:min(150vmax,900px) !important;height:min(150vmax,900px) !important;
+  will-change:auto !important;
+  animation:nda-chest-rays-spin 9s linear 2 both !important;animation-duration:9s !important;animation-iteration-count:2 !important;
+}
+.nda-chest-dopa-bg::before{
+  width:min(150vmax,900px) !important;height:min(150vmax,900px) !important;
+  will-change:auto !important;
+  animation:nda-chest-behind-rays 9s linear 1 both !important;animation-duration:9s !important;animation-iteration-count:1 !important;
+}
+.nda-chest-dopa-bg::after{
+  width:min(140vmin,720px) !important;height:min(140vmin,720px) !important;
+  will-change:auto !important;
+  animation:nda-chest-behind-glow 1.1s ease-in-out 4 alternate both !important;animation-duration:1.1s !important;animation-iteration-count:4 !important;
+}
+.nda-chest-reward-reveal::before,.nda-chest-reward-reveal::after,
+.nda-chest-card-reveal::before,.nda-chest-card-reveal::after{
+  width:min(110vw,900px) !important;height:min(calc(var(--app-h, 100dvh) * 1.5),1200px) !important;
+  will-change:auto !important;animation-iteration-count:2 !important;
+}
+.nda-chest-spark,.nda-chest-open-flash,.nda-chest-open-rays{will-change:auto !important}
+.nda-chest-reward-head,.nda-chest-card-reveal-text{animation-iteration-count:4 !important}
+@media (prefers-reduced-motion:reduce){
+  .nda-victory-chest-wrap.nda-chest-movie-wrap::before{animation:nda-chest-behind-rays 16s linear 1 both !important;animation-iteration-count:1 !important}
+  .nda-victory-chest-wrap.nda-chest-movie-wrap::after{animation:nda-chest-behind-glow 1.1s ease-in-out 4 alternate both !important;animation-iteration-count:4 !important}
+  .nda-chest-card-reveal-rays{animation:nda-chest-rays-spin 9s linear 2 both !important;animation-iteration-count:2 !important}
+  .nda-chest-dopa-bg::before{animation:nda-chest-behind-rays 9s linear 1 both !important;animation-iteration-count:1 !important}
+  .nda-chest-dopa-bg::after{animation:nda-chest-behind-glow 1.1s ease-in-out 4 alternate both !important;animation-iteration-count:4 !important}
+  .nda-chest-reward-reveal::before,.nda-chest-reward-reveal::after,
+  .nda-chest-card-reveal::before,.nda-chest-card-reveal::after{animation-iteration-count:2 !important}
+  .nda-chest-reward-head,.nda-chest-card-reveal-text{animation-iteration-count:4 !important}
+}
