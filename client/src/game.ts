@@ -33,7 +33,8 @@ import { HIKARI_EFFECTS } from "./hikari-effects"; // nda-hikari-v1
 import { MIKEY_EFFECTS } from "./mikey-effects"; // nda-mikey-v1
 import { KIZUNA_EFFECTS } from "./kizuna-effects"; // nda-kizuna-v1
 import { GINTOKI_EFFECTS } from "./gintoki-effects"; // nda-gintoki-v1
-const TABLE_EFFECTS = { ...KAMEN_RIDER_EFFECTS, ...SENTAI_EFFECTS, ...PRECURE_EFFECTS, ...BSD_EFFECTS, ...YAIBA_EFFECTS, ...FFX_EFFECTS, ...FF20261219_EFFECTS, ...DQM4_EFFECTS, ...DQM3_EFFECTS, ...IRURUKA_EFFECTS, ...DQMSL_EFFECTS, ...YW3_EFFECTS, ...BLEACH_EFFECTS, ...BLEACH2_EFFECTS, ...HEROACA_EFFECTS, ...HEROACA2_EFFECTS, ...KIMETSU_EFFECTS, ...HAIKYUU_EFFECTS, ...GINTAMA_EFFECTS, ...SHINGEKI_EFFECTS, ...BLACKCLOVER_EFFECTS, ...TOKYOGHOUL_EFFECTS, ...KORUNI_EFFECTS, ...ROHAN_EFFECTS, ...JOSUKE_EFFECTS, ...JOTARO_EFFECTS, ...TETO_EFFECTS, ...LILLIE_EFFECTS, ...AKAI_EFFECTS, ...MIKU_EFFECTS, ...CONNIE_EFFECTS, ...HIKARI_EFFECTS, ...MIKEY_EFFECTS, ...KIZUNA_EFFECTS, ...GINTOKI_EFFECTS }; // nda-gintoki-v1 // nda-kizuna-v1 // nda-miku-v1 // nda-teto-v1 // nda-koruni-v1 // nda-yw3-100-v1
+import { AKAZA_EFFECTS } from "./akaza-effects"; // nda-akaza-v1
+const TABLE_EFFECTS = { ...KAMEN_RIDER_EFFECTS, ...SENTAI_EFFECTS, ...PRECURE_EFFECTS, ...BSD_EFFECTS, ...YAIBA_EFFECTS, ...FFX_EFFECTS, ...FF20261219_EFFECTS, ...DQM4_EFFECTS, ...DQM3_EFFECTS, ...IRURUKA_EFFECTS, ...DQMSL_EFFECTS, ...YW3_EFFECTS, ...BLEACH_EFFECTS, ...BLEACH2_EFFECTS, ...HEROACA_EFFECTS, ...HEROACA2_EFFECTS, ...KIMETSU_EFFECTS, ...HAIKYUU_EFFECTS, ...GINTAMA_EFFECTS, ...SHINGEKI_EFFECTS, ...BLACKCLOVER_EFFECTS, ...TOKYOGHOUL_EFFECTS, ...KORUNI_EFFECTS, ...ROHAN_EFFECTS, ...JOSUKE_EFFECTS, ...JOTARO_EFFECTS, ...TETO_EFFECTS, ...LILLIE_EFFECTS, ...AKAI_EFFECTS, ...MIKU_EFFECTS, ...CONNIE_EFFECTS, ...HIKARI_EFFECTS, ...MIKEY_EFFECTS, ...KIZUNA_EFFECTS, ...GINTOKI_EFFECTS, ...AKAZA_EFFECTS }; // nda-akaza-v1 // nda-gintoki-v1 // nda-kizuna-v1 // nda-miku-v1 // nda-teto-v1 // nda-koruni-v1 // nda-yw3-100-v1
 
 // 表記統一 (2026-12-14): stored cards may still carry the
 // old wording; normalize at display / detection time.
@@ -80,6 +81,7 @@ export function defenseOf(c: {
   if (c.name === "初音ミク") return 36 + lvBonus; // nda-miku-v1 指定ぼうぎょ36
   if (c.name === "キズナアイ") return 37 + lvBonus; // nda-kizuna-v1 指定ぼうぎょ37
   if (c.name === "坂田銀時") return 40 + lvBonus; // nda-gintoki-v1 指定ぼうぎょ40
+  if (c.name === "猗窩座") return 39 + lvBonus; // nda-akaza-v1 指定ぼうぎょ39
   const classBonus: Record<string, number> = {
     knight: 8, golem: 8, fighter: 5, dragoon: 5, robot: 5,
     swordsman: 3, monster: 3, hero: 2, priest: 1, trainer: 0,

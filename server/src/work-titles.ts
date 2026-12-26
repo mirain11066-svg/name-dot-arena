@@ -67,3 +67,4 @@ WORK_BY_SPECIES["hatsunemiku"] = "VOCALOID"; // nda-miku-v1 旧ゼルダの伝�
 WORK_BY_SPECIES["pkhikari"] = "ポケットモンスター"; // nda-hikari-v1
 WORK_BY_SPECIES["kizunaai"] = "VTuber"; // nda-kizuna-v1
 WORK_BY_SPECIES["gtgintoki"] = "銀魂"; // nda-gintoki-v1
+WORK_BY_SPECIES["kimetsu029"] = "鬼滅の刃"; // nda-akaza-v1
