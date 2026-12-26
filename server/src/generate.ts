@@ -7308,7 +7308,7 @@ function applyGenericMechanics(gen) {
   };
   let out = gen;
   if (!out.abilityDesc && roll(6) < 0.06) {
-    out = { ...out, abilityName: "覚醒変身", abilityDesc: "HPが半分以下になると変身し、こうげき・すばやさが2段階上がり、与えるダメージが1.2倍になる（1回のみ）。" };
+    out = { ...out, abilityName: "覚醒変身", abilityDesc: `HPが半分以下になると変身し、「${out.name}（覚醒）」の別カードになる（1回のみ）。イラスト・ステータス・アビリティ・わざが変わる。` }; // nda-generic-transform-v1
   } else if (!out.abilityDesc && roll(7) < 0.04) {
     out = { ...out, abilityName: "共鳴合体", abilityDesc: "味方が場にいると合体し、こうげき・すばやさが1段階上がり、与えるダメージが1.15倍になる（1回のみ）。" };
   }

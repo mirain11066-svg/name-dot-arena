@@ -573,6 +573,28 @@ async function storeArt(name: string, dataUrl: string): Promise<void> {
   );
 }
 
+// 変身先イラスト (nda-generic-transform-v1): オリジナル変身の
+// 覚醒カードは変身前と別の絵を持つ。絵は変身先の名前
+// 「〇〇（覚醒）」で生成し端末に保存する（同じ名前は同じ絵）。
+// 変身前のカード行（id）には保存しないので元の絵は上書き
+// されない。生成が終わるまで仮絵は出さず、カード表示は
+// イラスト生成中のまま待つ。
+const transformArtInFlight = new Map<string, Promise<string>>();
+export function ensureTransformArt(form: Card): Promise<string> {
+  const existing = transformArtInFlight.get(form.name);
+  if (existing) return existing;
+  const job = (async () => {
+    const stored = await loadStoredArt(form.name);
+    if (stored && (await preloadArt(stored))) return stored;
+    const dataUrl = await generateRealArt(form);
+    await storeArt(form.name, dataUrl);
+    return dataUrl;
+  })();
+  transformArtInFlight.set(form.name, job);
+  job.catch(() => transformArtInFlight.delete(form.name));
+  return job;
+}
+
 // ---- The gate every reveal passes through ----
 
 // Resolves with a card whose real illustration is complete

@@ -104,6 +104,7 @@ export function defenseOf(c: {
 export function normalizeDescText(t: string | null | undefined): string {
   if (!t) return "";
   return t
+    .replaceAll("HPが半分以下になると変身し、こうげき・すばやさが2段階上がり、与えるダメージが1.2倍になる（1回のみ）。", "HPが半分以下になると変身し、覚醒した姿の別カードになる（1回のみ）。イラスト・ステータス・アビリティ・わざが変わる。") // nda-generic-transform-v1 旧所持も新仕様表示
     .replaceAll("％", "%")
     .replaceAll("ダメージアップ", "与ダメ")
     .replaceAll("与えるダメージ", "与ダメ")
@@ -6410,6 +6411,7 @@ export function skillCooldownTurns(skillName: string): number {
 // ゴッドハンド is a plain strike with no cooldown, so these are
 // keyed by his species, not by the skill name alone.)
 export function skillCooldownTurnsFor(skillName: string, species?: string): number {
+  if (species === "generic-awakened") skillName = skillName.replace(/^(真・|覚醒・)/, ""); // nda-generic-transform-v1 元わざの距離・範囲・CTを引き継ぐ
   const krCt = species ? TABLE_EFFECTS[species] : null; if (krCt) return skillName === krCt.s1 ? krCt.s1Ct : skillName === krCt.s2 ? krCt.s2Ct : 0;
   // nda-cardsA-20261219 CT
   if (species === "hsamurott" && skillName === "アンコール") return 4;
@@ -6830,6 +6832,7 @@ export function skillRangeMark(skillName: string): "近" | "遠" {
 // メガプテラ's ストーンエッジ is a close-range slash,
 // while the base users throw theirs from afar.
 export function skillRangeMarkFor(skillName: string, species?: string): "近" | "遠" {
+  if (species === "generic-awakened") skillName = skillName.replace(/^(真・|覚醒・)/, ""); // nda-generic-transform-v1 元わざの距離・範囲・CTを引き継ぐ
   const krR = species ? TABLE_EFFECTS[species] : null; if (krR) return skillName === krR.s2 ? krR.s2Range : krR.s1Range;
   if (species === "elekibee") return skillName === "いかく" ? "遠" : "近"; // nda-tutorial-rentals-v1
   if (species === "salamand") return skillName === "火炎ブレス" ? "遠" : "近"; // nda-tutorial-rentals-v1
@@ -9814,6 +9817,7 @@ export function skillScopeMark(skillName: string): "単" | "全" {
 // ほうでん roll over the whole enemy side only on those
 // forms (user-confirmed for the ピジョット line).
 export function skillScopeMarkFor(skillName: string, species?: string): "単" | "全" {
+  if (species === "generic-awakened") skillName = skillName.replace(/^(真・|覚醒・)/, ""); // nda-generic-transform-v1 元わざの距離・範囲・CTを引き継ぐ
   const krS = species ? TABLE_EFFECTS[species] : null; if (krS) return skillName === krS.s2 ? krS.s2Scope : krS.s1Scope;
   if (species === "elekibee") return skillName === "いかく" ? "全" : "単"; // nda-tutorial-rentals-v1
   if (species === "salamand") return skillName === "火炎ブレス" ? "全" : "単"; // nda-tutorial-rentals-v1
@@ -13009,6 +13013,47 @@ export function jotaroWorldForm(f: Fighter): Fighter {
     skill2Desc: "スタープラチナの指を伸ばして相手を貫く。30%でクリティカルになる。使った後は1ターン使えない。",
     abilityName: "時を止める", abilityDesc: "変身した時、相手全体をひるみにする。",
     appearance: { ...f.appearance, species: "jotaro-world", primary: "#ffffff", secondary: "#8a6fd6" } };
+}
+
+// オリジナル変身 (nda-generic-transform-v1, 2026-12-27): アビリティ
+// 「覚醒変身」の変身は段階上昇だけの簡易処理ではなく、別の
+// イラスト・ステータス・アビリティ・わざを持つ覚醒カードへ
+// 差し替える。変身先イラストは名前「〇〇（覚醒）」で生成・保存
+// され（real-art.ts ensureTransformArt）、カード表示側が引く。
+// 旧所持カード（旧説明文のまま）もアビリティ名で判定するので
+// そのまま新仕様になる。
+export function hasGenericTransformAbility(f: Fighter): boolean {
+  if (f.classId === "item") return false;
+  if (f.abilityName === "覚醒変身") return true;
+  const sp = (f.appearance as any)?.species;
+  if (sp) return false;
+  const d = f.abilityDesc ?? "";
+  return /HPが半分以下になると変身し/.test(d) || /HPが50%以下[^。]*変身する/.test(d);
+}
+export function genericTransformForm(f: Fighter): Fighter {
+  const baseName = f.name.replace(/（覚醒）$/, "");
+  const rarityUp: Record<string, string> = { normal: "rare", rare: "sr", sr: "ultra", ultra: "legend", legend: "lr", lr: "lr" };
+  const bumpPower = (power: number, add: number) => power > 0 ? Math.min(300, power + add) : power;
+  const a: any = f.appearance ?? {};
+  return { ...f,
+    name: `${baseName}（覚醒）`,
+    epithet: `覚醒・${f.epithet}`,
+    rarity: (rarityUp[f.rarity] ?? f.rarity) as Fighter["rarity"],
+    hp: Math.min(1300, Math.max(f.hp, Math.round(f.hp * 1.15))),
+    atk: Math.min(60, f.atk + 6),
+    def: Math.min(60, (f.def ?? 30) + 6),
+    spd: Math.min(70, f.spd + 5),
+    skill1Name: `真・${f.skill1Name}`,
+    skill1Power: bumpPower(f.skill1Power, 40),
+    skill1Desc: f.skill1Desc ? `覚醒した力で放つ。${f.skill1Desc}` : "覚醒した力で放つ一撃。",
+    skill2Name: `覚醒・${f.skill2Name}`,
+    skill2Power: bumpPower(f.skill2Power, 30),
+    skill2Desc: f.skill2Desc ? `覚醒した力で放つ。${f.skill2Desc}` : "覚醒した力で放つ一撃。",
+    abilityName: "覚醒の力",
+    abilityDesc: "変身中、与えるダメージが1.2倍になる。",
+    artUrl: null,
+    appearance: { ...a, species: "generic-awakened", primary: a.accent ?? a.primary, secondary: a.primary, accent: a.secondary ?? a.accent, back: a.back === "wings" ? "cape" : "wings" },
+  } as Fighter;
 }
 
 // ---- Ability fusion forms (preview) ---------------------------------------
