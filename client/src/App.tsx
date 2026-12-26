@@ -779,7 +779,7 @@ function SummonCardDetail({ card, meta }: { card: Card; meta?: string }) {
       <div className="dqw-nameplate">
         <p className="dqw-name"><SkillRubyName name={card.name} cardName /></p>
         <span className="dqw-rarity" aria-hidden="true">
-          <RarityBadgeImg rarity={card.rarity} size={54} />
+          <RarityBadgeImg rarity={card.rarity} size={78} />{/* nda-rarity-big-v1 */}
           <span className="detail-stars">{RARITY_STARS[card.rarity] ?? ""}</span>
         </span>
       </div>
@@ -2512,7 +2512,7 @@ function SummonView({
               ))}
               {summoned && (
                 <span className="nda-eject-rarity" aria-hidden="true">
-                  <RarityBadgeImg rarity={summoned.card.rarity} size={84} style={{ display: "block", margin: "-24px auto" }} />
+                  <RarityBadgeImg rarity={summoned.card.rarity} size={110} style={{ display: "block", margin: "-32px auto" }} />{/* nda-rarity-big-v1 */}
                 </span>
               )}
             </div>
@@ -3819,7 +3819,7 @@ function CollectionView({
                 }}
               >
                 <span className="inline-flex items-center gap-1">
-                  <RarityBadgeImg rarity={r.key} size={20} />
+                  <RarityBadgeImg rarity={r.key} size={30} />{/* nda-rarity-big-v1 */}
                   {r.n}
                 </span>
               </button>
