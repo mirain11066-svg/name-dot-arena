@@ -16498,3 +16498,11 @@ body .battle-stage .battle-arena:has(.nda-ally-popped) .foe-row {
   padding: 6px 8px !important;
   font-size: 11.5px !important;
 }
+
+/* nda-item-chance-no-tsukaeru-badge-v1 (未來指定2026-12-27
+   「アイテムチャンスの挿絵UI直して。消してほしいのは
+   使える！のやつ」): 挿絵アイコンに被る「使える！」
+   バッジは描画削除済み（battle.tsx）。念のため表示も
+   止める。非チャンス灰色透明／チャンス通常色は
+   nda-item-chance-icon-only-v1 のまま維持。 */
+.nda-item-bag-badge { display: none !important; }
