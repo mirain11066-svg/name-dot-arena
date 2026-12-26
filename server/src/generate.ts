@@ -981,8 +981,8 @@ import { HIKARI_HP } from "./cards/hikari-20261227"; // nda-hikari-v1
 import { MIKEY_HP } from "./cards/mikey-20261227"; // nda-mikey-v1
 import { KIZUNA_HP } from "./cards/kizuna-20261227"; // nda-kizuna-v1
 import { GINTOKI_HP } from "./cards/gintoki-20261227"; // nda-gintoki-v1
-import { MITSURI_HP } from "./cards/mitsuri-20261227"; // nda-mitsuri-v1
 import { AKAZA_HP } from "./cards/akaza-20261227"; // nda-akaza-v1
+import { MITSURI_HP } from "./cards/mitsuri-20261227"; // nda-mitsuri-v1
 import { KAMEN_RIDER_DEFS } from "./cards/kamen-rider";
 import { SENTAI_DEFS } from "./cards/sentai";
 import { PRECURE_DEFS } from "./cards/precure";

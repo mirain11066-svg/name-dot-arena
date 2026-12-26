@@ -168,8 +168,8 @@ import { ART as ART_hikari } from "./hikari"; // nda-hikari-v1
 import { ART as ART_mikey } from "./mikey"; // nda-mikey-v1
 import { ART as ART_kizuna } from "./kizuna"; // nda-kizuna-v1
 import { ART as ART_gintoki } from "./gintoki"; // nda-gintoki-v1
-import { ART as ART_mitsuri } from "./mitsuri"; // nda-mitsuri-v1
 import { ART as ART_akaza } from "./akaza"; // nda-akaza-v1
+import { ART as ART_mitsuri } from "./mitsuri"; // nda-mitsuri-v1
 import { ART as ART_tutorial_rentals } from "./tutorial-rentals"; // nda-tutorial-rentals-v1
 import { ART as ART_jojo } from "./jojo";
 import { ART as ART_hunterhunter } from "./hunterhunter";
@@ -577,8 +577,8 @@ export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string
   ...ART_mikey, // nda-mikey-v1 新規生成絵・旧mikey絵より後勝ち
   ...ART_kizuna, // nda-kizuna-v1 差し替え絵・旧絵より後勝ち
   ...ART_gintoki, // nda-gintoki-v1 差し替え絵・旧絵より後勝ち
-  ...ART_mitsuri, // nda-mitsuri-v1 差し替え絵・旧絵より後勝ち
-  ...ART_akaza, // nda-akaza-v1 差し替え絵・旧絵より後勝ち（最末尾）
+  ...ART_akaza, // nda-akaza-v1 差し替え絵・旧絵より後勝ち
+  ...ART_mitsuri, // nda-mitsuri-v1 差し替え絵・旧絵より後勝ち（最末尾）
 };
 
 export const ITEM_ART: Record<string, { src: string; objectPosition: string }> = {
