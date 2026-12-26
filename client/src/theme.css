@@ -16016,3 +16016,29 @@ body .battle-stage .battle-arena .command-deck[data-cmd-phase="target"] {
 @media (prefers-reduced-motion: reduce) {
   .nda-cmd-sheet, .nda-cmd-ready, .nda-cmd-targetable { animation: none; }
 }
+
+/* nda-item-chance-icon-only-v1 (未來指定2026-12-27「アイテム
+   チャンスだが、来ていないときも灰色透明。きたらいつもの色に。
+   チャンス！みたいなUIに被るやつは邪魔だから消して」):
+   アイコンは非チャンス時グレースケール＋透明度.38で控えめに
+   （タップでの内容確認は従来通り可能）、チャンス時は通常色・
+   不透明に戻って脈動する。使用済みはさらに薄い灰色透明。
+   被る帯カットイン（自分の金帯・敵の紫帯）は描画自体を
+   battle.tsxから削除済みで、念のため表示も止める。 */
+.nda-item-bag {
+  filter: grayscale(1) brightness(.92) contrast(.9);
+  opacity: .38;
+}
+.nda-item-bag--chance {
+  filter: none;
+  opacity: 1;
+}
+.nda-item-bag--used {
+  filter: grayscale(1) brightness(.85) contrast(.9) !important;
+  opacity: .3 !important;
+  animation: none !important;
+}
+.nda-item-chance-cutin,
+.nda-item-chance-band {
+  display: none !important;
+}
