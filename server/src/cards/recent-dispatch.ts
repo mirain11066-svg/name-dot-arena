@@ -55,7 +55,9 @@ import { josuke20261226Card } from "./josuke-20261226"; // nda-josuke-v1
 import { jotaro20261226Card } from "./jotaro-20261226"; // nda-jotaro-v1
 import { teto20261227Card } from "./teto-20261227"; // nda-teto-v1
 import { lillie20261227Card } from "./lillie-20261227"; // nda-lillie-v1
+import { akai20261227Card } from "./akai-20261227"; // nda-akai-v1
 export function recentFixedCard(name) {
+  const ak = akai20261227Card(name); if (ak) return ak; // nda-akai-v1 赤井秀一乃木憂助仕様・旧定義より先
   const ll = lillie20261227Card(name); if (ll) return ll; // nda-lillie-v1 リーリエ乃木憂助仕様・旧定義より先
   const tt = teto20261227Card(name); if (tt) return tt; // nda-teto-v1 重音テト指定仕様・旧定義より先
   const jt = jotaro20261226Card(name); if (jt) return jt; // nda-jotaro-v1 空条承太郎指定仕様・旧定義より先
