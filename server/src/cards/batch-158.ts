@@ -11,7 +11,7 @@ export const B158_0_NAMES = ["橘・アレックス", "たちばなあれっく�
 export function b158_0Card(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "オタクな後輩", classId: "mage", elementId: "wind", subElementId: "lovely", hp: 260, atk: 44, spd: 46, form: "humanoid", species: "hmralex", skin: "#ffe3d0", hair: "#f2d06b", primary: "#3a4a6b", secondary: "#ffffff", accent: "#7cc7ff", s1: ["シャフ度の構え", 288, "wind"], d1: "シャフ度の構えで敵1体を近距離から打つ。20%の確率で相手を幻状態にする。与ダメがアップしているカードに攻撃すると、必ず状態異常がかかる。", s2: ["フィギュア愛嵐", 166, "lovely"], d2: "フィギュア愛の嵐で敵全体を遠距離から打つ。20%の確率で相手を興奮状態にする。", ab: ["特別採用枠", "すべてのカードの攻撃は必ず命中する。干物妹の日常：自分以外の干物妹！うまるちゃんの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }
-export const B158_1_NAMES = ["金剛ヒカリ", "こんごうひかり", "コウゴウヒカリ", "ヒカリ（干物妹！うまるちゃん）", "ヒカリ", "Hikari Kongou"];
+export const B158_1_NAMES = ["金剛ヒカリ", "こんごうひかり", "コウゴウヒカリ", "ヒカリ（干物妹！うまるちゃん）", "Hikari Kongou"]; // nda-hikari-v2 裸名ヒカリはゼノブレイド2/ポケットモンスターと候補選択のため外す
 export function b158_1Card(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "特進クラスの才媛", classId: "mage", elementId: "psycho", subElementId: "metal", hp: 254, atk: 45, spd: 47, form: "humanoid", species: "hmrhikari", skin: "#ffe3d0", hair: "#1a1a22", primary: "#2a2a3e", secondary: "#ffffff", accent: "#b07cff", s1: ["ヒカリのプライド", 290, "psycho"], d1: "プライドの圧で敵1体を遠距離から打つ。20%の確率で相手を封印状態にする。クールタイム1。", s2: ["特進クラスの圧", 164, "metal"], d2: "特進クラスの圧で敵全体を近距離から打つ。20%の確率で相手を恐怖状態にする。", ab: ["姉への対抗心", "敵カードが全て健在の間、与ダメが30%アップする。干物妹の日常：自分以外の干物妹！うまるちゃんの味方が場にいるほど、与ダメが1体につき7%アップする。"] });
 }

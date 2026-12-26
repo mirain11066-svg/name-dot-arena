@@ -13,7 +13,9 @@ export const HIKARI_HP = { pkhikari: 1015 };
 const ALIASES = ["ヒカリ（ポケットモンスター）", "ひかり（ぽけっとものすたー）", "ポケットモンスターのヒカリ", "ポケモンのヒカリ", "シンオウのヒカリ", "しんおうのひかり", "ヒカリ（シンオウ）", "Dawn", "Hikari (Pokemon)", "Hikari (Pokémon)"];
 export function hikari20261227Card(name) {
   if (!ALIASES.includes(name)) return null;
-  const c = extraFixedCard("ヒカリ", {
+  // カード名は作品名付き: 裸名「ヒカリ」は金剛ヒカリ/ゼノブレイド2のヒカリと
+  // 名前キー解決で説明・アビリティが混ざるため（nda-hikari-v2）。
+  const c = extraFixedCard("ヒカリ（ポケットモンスター）", {
     epithet: "トップコーディネーターを目指す少女", classId: "trainer", elementId: "water", subElementId: "lovely",
     hp: 1015, atk: 43, spd: 40, form: "humanoid", species: "pkhikari",
     skin: "#ffe0d0", hair: "#2b3a67", primary: "#23232e", secondary: "#f4a9c0", accent: "#d92b3a",

@@ -67,7 +67,7 @@ export function defenseOf(c: {
 }): number {
   // nda-card-level-v1: Lvが上がるとぼうぎょも上がる（+floor((Lv-1)/8)、Lv100で+12）
   const lvBonus = c.cardLv ? Math.floor((Math.max(1, Math.min(100, c.cardLv)) - 1) / 8) : 0;
-  if (c.name === "ヒカリ" && c.elementId === "water") return 37 + lvBonus; // nda-hikari-v1 指定ぼうぎょ37（ゼノブレイド2のヒカリと区別）
+  if (c.name === "ヒカリ（ポケットモンスター）") return 37 + lvBonus; // nda-hikari-v2 指定ぼうぎょ37
   if (c.name === "コニー・スプリンガー") return 33 + lvBonus; // nda-connie-v1 指定ぼうぎょ33（旧表31より先）
   const yw3Def = YW3_DEF[c.name]; if (yw3Def) return yw3Def + lvBonus; // nda-yw3-100-v1 指定ぼうぎょ
   if (c.name === "重音テト") return 37 + lvBonus; // nda-teto-v2 指定ぼうぎょ37

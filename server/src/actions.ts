@@ -1940,6 +1940,8 @@ function fixedForRow(row: CardRow) {
   // 裸名の旧定義でなく作品名付きで解決し、説明・アビリティを混ぜない。
   try {
     const sp = (JSON.parse(row.appearance) as { species?: string }).species ?? "";
+    if (sp === "pkhikari") return generateFromName("ヒカリ（ポケットモンスター）"); // nda-hikari-v2 裸名ヒカリ所持行を金剛ヒカリ等と混ぜない
+    if (sp === "hmrhikari") return generateFromName("金剛ヒカリ"); // nda-hikari-v2 裸名ヒカリ所持の金剛ヒカリを守る
     if (sp === "pkhumustard") return generateFromName("ガラルのマスタード"); // nda-heroaca-99-v1 同名マスタード所持行を守る
     if (/^heroaca\d{3}$/.test(sp)) {
       const q = generateFromName(`${row.name}（僕のヒーローアカデミア）`);
