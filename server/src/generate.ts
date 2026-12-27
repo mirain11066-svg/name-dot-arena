@@ -7190,7 +7190,7 @@ function remapHpForBalance(card) {
   if (c.rarity === "lr" || c.hp >= 2500) {
     // nda-grms-20261223: マダラ/六道は指定威力(150/280・300/150)のまま底上げしない
     const sp = c.appearance?.species;
-    if (sp === "madara2026" || sp === "madararikudo2026" || sp === "juubi2026") return { ...c, hp: Math.min(1300, c.hp) }; // juubi威力底上げ除外 nda-kjhgrk-20261223
+    if (sp === "madara2026" || sp === "madararikudo2026" || sp === "juubi2026" || sp === "subete-ubaune") return { ...c, hp: Math.min(1300, c.hp) }; // juubi威力底上げ除外 nda-kjhgrk-20261223 // nda-subete-ubaune-v1 指定威力298/140のまま底上げしない
     const boost = (p) => p > 0 ? Math.min(300, Math.round(p * 1.12) + 8) : p;
     return { ...c, hp: Math.min(1300, c.hp), skill1Power: boost(c.skill1Power), skill2Power: boost(c.skill2Power) };
   }
