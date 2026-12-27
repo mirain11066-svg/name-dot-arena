@@ -20971,7 +20971,7 @@ export function primalGroudonFighter(base: Fighter): Fighter {
 // 2026-12-19): UR かいていポケモン ウォータ
 // HP1080・こうげき50・すばやさ36。はじまりのうみ /
 // こんげんのはどう280遠単30%すくみCT1 /
-// しおふき150遠全30%すばやさ-1CT3。
+// しおふき150遠全30%すばやさ-1CT1。
 export function primalKyogreFighter(base: Fighter): Fighter {
   return {
     ...base,

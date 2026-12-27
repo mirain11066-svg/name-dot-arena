@@ -2233,7 +2233,7 @@ scene: { bgTop: "#123a2a", bgBottom: "#081a12", pattern: "grid", effect: "embers
 // HP3000・こうげき50・すばやさ44 (player spec)。
 // 羅刹王の覇道: 与ダメ20%アップ・被ダメ20%軽減。
 // 羅刹弾300遠単ダークネス30%恐怖CT1、八門崩絶150
-// 遠全ダークネス30%攻速-1CT3。読みはルビ。
+// 遠全ダークネス30%攻速-1CT1。読みはルビ。
 export const BARASHUNA2026_NAMES = ["羅刹王バラシュナ", "バラシュナ", "らせつおうバラシュナ", "Barashuna", "羅刹王バラシュナ（ドラゴンクエストX）", "ドラゴンクエストXのバラシュナ"];
 export function barashuna2026Card(name: string): GeneratedCard {
 return fixed20261218("羅刹王バラシュナ", {
