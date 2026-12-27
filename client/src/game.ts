@@ -192,7 +192,12 @@ export function normalizeDescText(t: string | null | undefined): string {
     .replace(/固定(\d+)ダメージ/g, "$1ダメージ")
     .replaceAll("固定ダメージ", "ダメージ")
     .replaceAll("上昇", "アップ")
-    .replaceAll("減少", "ダウン");
+    .replaceAll("減少", "ダウン")
+    // nda-ct-normalize-v1 旧所持カードの説明文CT表記も変換後の値へ
+    .replace(/(?<![A-Za-z0-9+/])CT([3-9]\d*)(?![0-9A-Za-z])/g, (_m, n) => "CT" + (Number(n) >= 5 ? 2 : 1))
+    .replace(/クールタイム([3-9]\d*)/g, (_m, n) => "クールタイム" + (Number(n) >= 5 ? 2 : 1))
+    .replace(/([3-9]\d*)ターン使えない/g, (_m, n) => (Number(n) >= 5 ? 2 : 1) + "ターン使えない")
+    .replace(/([3-9]\d*)ターン休む/g, (_m, n) => (Number(n) >= 5 ? 2 : 1) + "ターン休む");
 }
 // Shared display constants and card types for the client.
 
@@ -399,8 +404,8 @@ export const FIELD_NAME_PATTERN =
 
 export function isHealSkill(skillName: string): boolean {
   return (
-    skillName === "糖分補給" || // nda-gintoki-v1 坂田銀時 全体回復12%＋状態異常1つ解除＋こうげき上昇CT4
-    skillName === "ほしぐもちゃんのテレポート" || // nda-lillie-v1 リーリエ 全体回復15%＋状態異常1つ解除＋すばやさ上昇CT4
+    skillName === "糖分補給" || // nda-gintoki-v1 坂田銀時 全体回復12%＋状態異常1つ解除＋こうげき上昇CT1
+    skillName === "ほしぐもちゃんのテレポート" || // nda-lillie-v1 リーリエ 全体回復15%＋状態異常1つ解除＋すばやさ上昇CT1
     skillName === "修復" || // nda-josuke-v1 東方仗助 単体回復220＋状態異常解除
     skillName === "兵糧配給（ひょうろうはいきゅう）" || // nda-christa-20261222 単体回復
     skillName === "掌仙術（しょうせんじゅつ）" || // nda-kjhgrk-20261223 単体回復220
@@ -6946,7 +6951,7 @@ export const SKILL_COOLDOWN_TURNS: Record<string, number> = {
   // バッチ97 cooldown skills.
   "ハンドソニック": 1, "入江の癒し": 2, "野田のハルバード": 1, "魔王の魔力弾": 1, "進化聖剣・片翼": 1,
   // バッチ95 cooldown skills.
-  "ギガブラスター": 1, "ハンマースパーク": 1, "ホーリーエクスカリバー": 1, "ヘブンズゲート": 3, "ホーリーアロー": 1, "グレイソード": 1, "ポジトロンレーザー": 1, "ロイヤルセイバー": 1, "シャイニングVフォース": 1, "グロリアスバースト": 1, "ビクトライズバンキング": 1,
+  "ギガブラスター": 1, "ハンマースパーク": 1, "ホーリーエクスカリバー": 1, "ヘブンズゲート": 1, "ホーリーアロー": 1, "グレイソード": 1, "ポジトロンレーザー": 1, "ロイヤルセイバー": 1, "シャイニングVフォース": 1, "グロリアスバースト": 1, "ビクトライズバンキング": 1,
   // バッチ94 cooldown skills.
   "メガフレイム": 1, "ギガデストロイヤー": 1, "ガイアフォース": 1, "コキュートスブレス": 1,
   // バッチ93 cooldown skills.
@@ -7210,7 +7215,7 @@ export const SKILL_COOLDOWN_TURNS: Record<string, number> = {
   "武器の雨": 1,
   "人形の群れ": 1,
   // 溝口勇児's finisher (fixed LR, player spec 2026-12-09).
-  "お前腹くくれよ": 4,
+  "お前腹くくれよ": 1,
   // コロマル's ランダマイザ (fixed SP, player spec 2026-12-09).
   "ランダマイザ": 1,
   // サカズキ's 大噴火 (player spec 2026-12-10).
@@ -7222,190 +7227,190 @@ export const SKILL_COOLDOWN_TURNS: Record<string, number> = {
   // 聖闘士星矢 batch 3 power-0 support skills.
   "師の教え": 2,
   // ピクミン batch single revive.
-  "ヒカリツユの蘇生": 3,
+  "ヒカリツユの蘇生": 1,
   // ソウルシリーズ batch single revive.
-  "死衾の蘇生": 3,
+  "死衾の蘇生": 1,
   // クロノトリガー batch single revive and charged finishers.
-  "時の賢者の蘇生": 3,
+  "時の賢者の蘇生": 1,
   "ルミネール": 2,
   "ダークマター": 2,
   // 魔法少女ノ魔女裁判 batch single revive.
-  "死に戻りの加護": 3,
+  "死に戻りの加護": 1,
   // APEX batch single revive.
-  "英雄の蘇生": 3,
+  "英雄の蘇生": 1,
   // スマブラオリジナル batch single revive.
-  "R.O.B.の蘇生": 3,
+  "R.O.B.の蘇生": 1,
   // フォートナイト batch single revives.
-  "ループの再起": 3,
-  "衛生兵の蘇生": 3,
-  "祖母の蘇生": 3,
-  "祖父の蘇生": 3,
-  "家族の蘇生": 3,
+  "ループの再起": 1,
+  "衛生兵の蘇生": 1,
+  "祖母の蘇生": 1,
+  "祖父の蘇生": 1,
+  "家族の蘇生": 1,
   // サイレントヒル batch single revive.
-  "母の蘇生": 3,
-  "蘇生の奇跡": 3,
+  "母の蘇生": 1,
+  "蘇生の奇跡": 1,
   "てんこがすめつぼうのひかり": 1,
   "ゴッドノウズ": 1,
   "知恵のトライフォース": 1,
   "きょじゅうざん": 2,
   "きょじゅうだん": 2,
   // Single-ally revive always cools down for at least 3 turns.
-  "アレイズ": 3,
-  "蘇生処置": 3,
-  "蘇生魔法": 3,
-  "川の神の蘇生": 3,
-  "円環の蘇生": 3,
-  // 巴マミ's ティロ・フィナーレ carries CT3.
-  "ティロ・フィナーレ": 3,
-  "友人帳の蘇生": 3,
-  "闇医者の蘇生": 3,
-  "結界の蘇生": 3,
-  "リザレクト": 3,
+  "アレイズ": 1,
+  "蘇生処置": 1,
+  "蘇生魔法": 1,
+  "川の神の蘇生": 1,
+  "円環の蘇生": 1,
+  // 巴マミ's ティロ・フィナーレ carries CT1.
+  "ティロ・フィナーレ": 1,
+  "友人帳の蘇生": 1,
+  "闇医者の蘇生": 1,
+  "結界の蘇生": 1,
+  "リザレクト": 1,
   // VALORANT batch single revive.
-  "レザレクション": 3,
+  "レザレクション": 1,
   // 王様ランキング batch single revive.
-  "魂の蘇生": 3,
+  "魂の蘇生": 1,
   // ヒカルの碁 batch single revive.
-  "千年の蘇生": 3,
+  "千年の蘇生": 1,
   // サマータイムレンダ batch single revive.
-  "ループの蘇生": 3,
+  "ループの蘇生": 1,
   // オッドタクシー batch single revive.
-  "命の蘇生": 3,
+  "命の蘇生": 1,
   // BEASTARS batch single revive.
-  "世代の蘇生": 3,
+  "世代の蘇生": 1,
   // 日常 batch single revive.
-  "修理の蘇生": 3,
+  "修理の蘇生": 1,
   // 氷菓 batch single revive.
-  "運命の蘇生": 3,
+  "運命の蘇生": 1,
   // キノの旅 batch single revive.
-  "王子の蘇生": 3,
+  "王子の蘇生": 1,
   // 魔女の旅々 batch single revive.
-  "星屑の蘇生": 3,
+  "星屑の蘇生": 1,
   // 新海誠作品 batch single revive.
-  "組紐の蘇生": 3,
+  "組紐の蘇生": 1,
   // 地獄楽 batch single revive.
-  "仏の蘇生": 3,
+  "仏の蘇生": 1,
   // ひぐらしのなく頃に batch single revive.
-  "輪廻の蘇生": 3,
+  "輪廻の蘇生": 1,
   // モブサイコ100 batch single revive.
-  "蘇生の口車": 3,
+  "蘇生の口車": 1,
   // ワールドトリガー batch single revive.
-  "トリオンの再構成": 3,
+  "トリオンの再構成": 1,
   // ソードアート・オンライン batch single revive.
-  "大図書室の蘇生": 3,
+  "大図書室の蘇生": 1,
   // ダンまち batch single revive and charged finisher.
-  "妖狐の蘇生": 3,
+  "妖狐の蘇生": 1,
   "英雄撃": 2,
   // とんでもスキルで異世界放浪飯 batch single revive and charged finisher.
-  "創造神の蘇生": 3,
+  "創造神の蘇生": 1,
   "フェンリルの神牙": 2,
   // ゆるキャン△ batch single revive and charged finisher.
-  "顧問の救助": 3,
+  "顧問の救助": 1,
   "極みの焚き火炎": 2,
   // このすば batch charged finisher: めぐみん's 爆裂魔法
   // leaves her drained, so it cools down for 2 turns.
   "エクスプロージョン": 2,
   // SSSS.GRIDMAN batch single revive and charged finishers.
-  "フィクサービーム": 3,
+  "フィクサービーム": 1,
   "グリッドビーム": 2,
   "ダイナバスター": 2,
   // 都市伝説解体センター batch single revive and charged finisher.
-  "伝説の蘇生": 3,
+  "伝説の蘇生": 1,
   "ぽぽぽの笑い声": 2,
   // 8番出口 batch single revive and charged finisher.
-  "出口の蘇生": 3,
+  "出口の蘇生": 1,
   "天井からの凝視": 2,
   // 未来日記 batch single revive and charged finisher.
-  "未来改変の蘇生": 3,
+  "未来改変の蘇生": 1,
   "時空の裁き": 2,
   // 転スラ batch single revive and charged finisher.
-  "死者の蘇生": 3,
+  "死者の蘇生": 1,
   "原初の劫火": 2,
   // カイジ batch single revive and charged finisher.
-  "救出のゲーム": 3,
+  "救出のゲーム": 1,
   "帝愛の裁き": 2,
   // 銀魂 batch single revive and charged finisher.
-  "弟子の蘇生": 3,
+  "弟子の蘇生": 1,
   "不死の裁き": 2,
   // どうぶつの森 batch single revive and charged finisher.
-  "夫婦の蘇生": 3,
+  "夫婦の蘇生": 1,
   "ベルの大請求": 2,
   // セーラームーン batch single revive and charged finishers.
-  "月の蘇生": 3,
+  "月の蘇生": 1,
   "鬼の手・解放": 2,
-  "恩師の蘇生": 3,
+  "恩師の蘇生": 1,
   "ムーン・プリズム・パワー": 2,
   "デス・ファントムの裁き": 2,
   "ギャラクティカ・インフレーション": 2,
   // ダイの大冒険 batch single revive and charged finisher.
-  "ザオリク": 3,
+  "ザオリク": 1,
   "ギガストラッシュ": 2,
   // Among Us batch: charged finisher and single revive.
   "ベントキラー": 2,
-  "エアシップの蘇生": 3,
+  "エアシップの蘇生": 1,
   // グランブルーファンタジー batch
-  "十天の祈り": 3,
+  "十天の祈り": 1,
   // シャドウバース batch
-  "聖なる蘇生": 3,
+  "聖なる蘇生": 1,
   // SCP batch single revive.
-  "死者蘇生の手術": 3,
+  "死者蘇生の手術": 1,
   // 北斗の拳＋キン肉マン batch single revive.
-  "犠牲の蘇生": 3,
+  "犠牲の蘇生": 1,
   // マクドナルド batch single revive.
-  "マジックバッグの蘇生": 3,
+  "マジックバッグの蘇生": 1,
   // NARUTO batch single revive.
-  "巫女の蘇生": 3,
+  "巫女の蘇生": 1,
   // モンスト batch single revive.
-  "方舟の蘇生": 3,
+  "方舟の蘇生": 1,
   // パズドラ batch single revive.
-  "ノアの方舟の蘇生": 3,
+  "ノアの方舟の蘇生": 1,
   // GTA バッチ#2 第2弾 single revive.
-  "ブードゥーの蘇生": 3,
+  "ブードゥーの蘇生": 1,
   // 呪術廻戦 batch 2 single revive.
-  "反転術式の蘇生": 3,
-  // 呪術廻戦 batch 3 cooldowns （退魔の剣 CT2, 誅伏賜罰 CT4,
-  // 天逆鉾 CT3, 沖縄、行きたい！ CT2, 同化の儀 CT4,
-  // 薨星宮の結界 CT3).
+  "反転術式の蘇生": 1,
+  // 呪術廻戦 batch 3 cooldowns （退魔の剣 CT2, 誅伏賜罰 CT1,
+  // 天逆鉾 CT1, 沖縄、行きたい！ CT2, 同化の儀 CT1,
+  // 薨星宮の結界 CT1).
   "退魔の剣": 2,
-  "誅伏賜罰": 4,
-  "天逆鉾": 3,
+  "誅伏賜罰": 1,
+  "天逆鉾": 1,
   "沖縄、行きたい！": 2,
-  "同化の儀": 4,
-  "薨星宮の結界": 3,
+  "同化の儀": 1,
+  "薨星宮の結界": 1,
   // 呪術廻戦 batch 3 respecs: 三輪霞 （シン・陰流 簡易領域
-  // CT2 / 居合・抜刀 CT3) and 加茂憲紀 （穿血（せんけつ） CT3).
+  // CT2 / 居合・抜刀 CT1) and 加茂憲紀 （穿血（せんけつ） CT1).
   "シン・陰流 簡易領域": 2,
-  "居合・抜刀": 3,
-  "穿血（せんけつ）": 3,
+  "居合・抜刀": 1,
+  "穿血（せんけつ）": 1,
   "余計なお世Wi-Fi": 2,
-  "想像の具現化（超人）": 3,
-  "漫才（ツッコミ待ち）": 5,
+  "想像の具現化（超人）": 1,
+  "漫才（ツッコミ待ち）": 2,
   // ドラゴンクエスト batch cooldown: 邪神ニズゼルファ's
-  // LR-only third skill carries CT3.
-  "天に向かって魔力を放出": 3,
-  "冥府の縛鎖": 3,
-  "いてつくはどう": 3,
-  "右腕を勢いよく振り下ろす": 3,
-  "超回復": 4,
+  // LR-only third skill carries CT1.
+  "天に向かって魔力を放出": 1,
+  "冥府の縛鎖": 1,
+  "いてつくはどう": 1,
+  "右腕を勢いよく振り下ろす": 1,
+  "超回復": 1,
   "目にも留まらぬ早業": 2,
   "剣を勢いよく振りかざす": 2,
   "念じボール": 2,
-  "マダンテ": 4,
+  "マダンテ": 1,
   // 20世紀少年 batch cooldown: ともだち's LR-only
   // third skill ウイルス散布 rests 4 turns.
-  "ウイルス散布": 4,
+  "ウイルス散布": 1,
   "れんぞく火球": 2,
   // ドラゴンクエスト batch 2 cooldown: ばくだんいわ's
   // self-detonating spell rests 3 turns.
-  "メガンテ": 3,
+  "メガンテ": 1,
   "あべこべ": 2,
-  "領域展開・蓋棺鉄囲山": 4,
-  "領域展開・蕩蘊平線": 4,
-  "領域展開・朶頤光海": 4,
+  "領域展開・蓋棺鉄囲山": 1,
+  "領域展開・蕩蘊平線": 1,
+  "領域展開・朶頤光海": 1,
   "旋律の増幅": 2,
   "ぬいぐるみ軍団": 2,
-  "帳": 5,
-  "領域展開・坐殺博徒": 4,
+  "帳": 2,
+  "領域展開・坐殺博徒": 1,
   // 呪術廻戦 batch 4 cooldowns: the eight power-0 support
   // skills all carry CT2 (see jjkBatch4OnCooldown).
   "化身の微笑み": 2,
@@ -7473,20 +7478,34 @@ export const SKILL_COOLDOWN_TURNS: Record<string, number> = {
   "草を踏む音": 1,
 };
 
+// nda-ct-normalize-v1 全カードわざCT一律変換（未來指示2026-12-27）:
+// わざCTの3・4は1へ、5以上は2へ。1・2・なしはそのまま。
+// データ側も変換済みだが、表示・battle実効の入口でも正規化して
+// 旧所持や今後の追加分に3以上のCTが残らないようにする。
+export function normalizeSkillCt(ct: number): number {
+  if (ct === 3 || ct === 4) return 1;
+  if (ct >= 5) return 2;
+  return ct;
+}
+
 export function skillCooldownTurns(skillName: string): number {
-  return SKILL_COOLDOWN_TURNS[skillName] ?? 0;
+  return normalizeSkillCt(SKILL_COOLDOWN_TURNS[skillName] ?? 0);
 }
 
 // 円堂守's keeper skills carry their cooldowns only on his own
 // card: ゴッドハンド CT1 and マジンザハンド CT2. (円堂カノン's
 // ゴッドハンド is a plain strike with no cooldown, so these are
 // keyed by his species, not by the skill name alone.)
-export function skillCooldownTurnsFor(skillName: string, species?: string, slot?: number): number { // nda-scope-align-v1 slot
+export function skillCooldownTurnsFor(skillName: string, species?: string, slot?: number): number { // nda-scope-align-v1 slot // nda-ct-normalize-v1
+  return normalizeSkillCt(skillCooldownTurnsForRaw(skillName, species, slot));
+}
+
+function skillCooldownTurnsForRaw(skillName: string, species?: string, slot?: number): number {
   if (species === "generic-awakened") skillName = skillName.replace(/^(真・|覚醒・)/, ""); // nda-generic-transform-v1 元わざの距離・範囲・CTを引き継ぐ
-  if (species === "zenitsu-awakened" && skillName === "雷の呼吸 漆ノ型・火雷神") return 5; // nda-zenitsu-v1 覚醒わざ2火雷神CT5（わざ3はない）
+  if (species === "zenitsu-awakened" && skillName === "雷の呼吸 漆ノ型・火雷神") return 2; // nda-zenitsu-v1 覚醒わざ2火雷神CT2（わざ3はない）
   const krCt = species ? TABLE_EFFECTS[species] : null; if (krCt) return slot === 1 ? krCt.s1Ct : slot === 2 ? krCt.s2Ct : skillName === krCt.s1 ? krCt.s1Ct : skillName === krCt.s2 ? krCt.s2Ct : 0;
   // nda-cardsA-20261219 CT
-  if (species === "hsamurott" && skillName === "アンコール") return 4;
+  if (species === "hsamurott" && skillName === "アンコール") return 1;
   if (species === "whitebeard" && skillName.startsWith("むら雲切")) return 1;
   if (["kastrohxh","slshun","rimuru","machi","quaquaval","hsamurott","leorio","whitebeard"].includes(species ?? "")) {
     return ["起きよ（おきよ）","黒稲妻（くろいなずま）","糸の罠（いとのわな）","ウェーブタックル","超音波エコー（ちょうおんぱエコー）","海震（かいしん）"].includes(skillName) ? 2 : 0;
@@ -7539,7 +7558,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string, slot?
   if (species === "madararikudo2026") return 1;
   if (species === "shino2026" && skillName.startsWith("蟲の壁")) return 2; // nda-grms-20261223
   if (species === "shino2026") return 0;
-  if (species === "konan2026" && skillName.startsWith("神の紙者")) return 3; // nda-kjhgrk-20261223
+  if (species === "konan2026" && skillName.startsWith("神の紙者")) return 1; // nda-kjhgrk-20261223
   if (species === "konan2026") return 0;
   if (species === "juubi2026" && skillName.startsWith("天変地異")) return 2;
   if (species === "juubi2026") return 1;
@@ -7562,7 +7581,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string, slot?
   // nda-all-20261219e CT
   // nda-ff-20261219 CT
   if (species === "auron") return skillName.startsWith("牙龍") ? 2 : 1;
-  if (species === "sephiroth") return skillName === "スーパーノヴァ" ? 3 : 1;
+  if (species === "sephiroth") return skillName === "スーパーノヴァ" ? 1 : 1;
   if (species === "safer-sephiroth") return skillName === "スーパーノヴァ" ? 2 : 1;
   if (species === "ffseymour") return skillName === "ペイン" ? 1 : 0;
   if (species === "seymour-final") return skillName === "アルテマ" ? 2 : 1;
@@ -7595,17 +7614,17 @@ export function skillCooldownTurnsFor(skillName: string, species?: string, slot?
   // alone; other casters share the name without one.
   if (species === "rhapthorne" && skillName === "メラゾーマ") return 2;
   // 暗黒神ラプソーン's third skill 痛恨の一撃 carries
-  // CT3 on his card alone, and 勇者姫アンルシア's
-  // ギガデイン carries CT3 on hers.
-  if (species === "rhapthorne" && skillName === "痛恨の一撃") return 3;
-  if (species === "anlucia" && skillName === "ギガデイン") return 3;
-  // メガリザードンX's ブラストバーン carries CT3 on the
+  // CT1 on his card alone, and 勇者姫アンルシア's
+  // ギガデイン carries CT1 on hers.
+  if (species === "rhapthorne" && skillName === "痛恨の一撃") return 1;
+  if (species === "anlucia" && skillName === "ギガデイン") return 1;
+  // メガリザードンX's ブラストバーン carries CT1 on the
   // mega form alone; a plain リザードン fires it freely.
-  if (species === "megacharizardx" && skillName === "ブラストバーン") return 3;
-  // メガピジョット's ぼうふう carries CT3 on the mega
+  if (species === "megacharizardx" && skillName === "ブラストバーン") return 1;
+  // メガピジョット's ぼうふう carries CT1 on the mega
   // form alone; other birds share the name freely.
-  if (species === "megapidgeot" && skillName === "ぼうふう") return 3;
-  if (species === "megablastoise" && skillName === "ハイドロカノン") return 3;
+  if (species === "megapidgeot" && skillName === "ぼうふう") return 1;
+  if (species === "megablastoise" && skillName === "ハイドロカノン") return 1;
   // メガセグレイブ's きょけんとつげき carries CT1 on
   // the mega form alone; a plain セグレイブ charges
   // freely.
@@ -7620,17 +7639,17 @@ export function skillCooldownTurnsFor(skillName: string, species?: string, slot?
   // 源義経（究極体）'s 伝説の弓射 carries CT2 on his
   // form alone.
   if (species === "yoshitsune-ultimate" && skillName === "伝説の弓射") return 2;
-  if (species === "tobirama" && skillName === "互乗起爆札") return 3;
-  if (species === "tsunade" && skillName === "蛞蝓大活劇") return 3;
-  if (species === "itachi" && skillName === "須佐能乎・十拳剣") return 3;
-  if (species === "kisame" && skillName === "水遁・大鮫弾の術") return 3;
-  if (species === "deidara" && skillName === "C2・ドラゴン") return 3;
-  if (species === "minato" && skillName === "飛雷神・二の段") return 3;
-  if (species === "jiraiya" && skillName === "火遁・蝦蟇油炎弾") return 3;
-  if (species === "jiraiya-sage" && skillName === "仙法・超大玉螺旋丸") return 3;
+  if (species === "tobirama" && skillName === "互乗起爆札") return 1;
+  if (species === "tsunade" && skillName === "蛞蝓大活劇") return 1;
+  if (species === "itachi" && skillName === "須佐能乎・十拳剣") return 1;
+  if (species === "kisame" && skillName === "水遁・大鮫弾の術") return 1;
+  if (species === "deidara" && skillName === "C2・ドラゴン") return 1;
+  if (species === "minato" && skillName === "飛雷神・二の段") return 1;
+  if (species === "jiraiya" && skillName === "火遁・蝦蟇油炎弾") return 1;
+  if (species === "jiraiya-sage" && skillName === "仙法・超大玉螺旋丸") return 1;
   if (species === "naruto-berserk" && (skillName === "九尾螺旋丸" || skillName === "九尾の咆哮")) return 1;
   if (species === "shikamaru" && skillName === "影首縛りの術") return 1;
-  if (species === "pain" && skillName === "地爆天星") return 3;
+  if (species === "pain" && skillName === "地爆天星") return 1;
   if (species === "zabuza" && skillName === "霧隠れの術") return 2;
   if (species === "sasori" && skillName === "赤秘技・百機の操演") return 2;
   if (species === "kakuzu" && skillName === "雷遁・偽暗") return 2;
@@ -7640,7 +7659,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string, slot?
   if (species === "ino" && skillName === "忍法・心乱身の術") return 2;
   if (species === "neji" && skillName === "八卦掌回天") return 1;
   if (species === "hinata" && skillName === "守護八卦六十四掌") return 1;
-  if (species === "kaguya" && skillName === "膨脹求道玉") return 3;
+  if (species === "kaguya" && skillName === "膨脹求道玉") return 1;
   if (species === "nrtkinshiki" && skillName === "猛進") return 1;
   if (species === "nrtisshiki" && skillName === "大黒天") return 2;
   if (species === "nrtmitsuki" && skillName === "風遁・突破") return 1;
@@ -7650,34 +7669,34 @@ export function skillCooldownTurnsFor(skillName: string, species?: string, slot?
   if (species === "sai" && skillName === "超獣偽画・鷹") return 1;
   if (species === "yamatonar" && skillName === "木遁・樹縛永葬") return 1;
   if (species === "orochimaru" && skillName === "潜影多蛇手") return 2;
-  if (species === "hiruzen" && skillName === "屍鬼封尽") return 3;
-  if (species === "danzo" && skillName === "裏四象封印") return 3;
+  if (species === "hiruzen" && skillName === "屍鬼封尽") return 1;
+  if (species === "danzo" && skillName === "裏四象封印") return 1;
   if (species === "kiba" && skillName === "牙狼牙") return 1;
   if (species === "lee" && skillName === "裏蓮華") return 1;
   if (species === "lee-kyomon" && skillName === "裏蓮華・極") return 1;
   if (species === "lee-kyomon" && skillName === "木ノ葉大旋風") return 2;
   if (species === "tenten" && skillName === "操具・爆龍撃") return 1;
   if (species === "gai" && skillName === "朝孔雀") return 2;
-  if (species === "gai-shimon" && (skillName === "夜ガイ" || skillName === "昼虎")) return 3;
+  if (species === "gai-shimon" && (skillName === "夜ガイ" || skillName === "昼虎")) return 1;
   if (species === "obito" && skillName === "神威") return 2;
   if (species === "obito-juubi" && skillName === "求道玉") return 2;
-  if (species === "obito-juubi" && skillName === "尾獣玉") return 3;
+  if (species === "obito-juubi" && skillName === "尾獣玉") return 1;
  if (species === "yamato" && skillName === "無侍氷牙") return 1;
  if (species === "yamato-humanbeast" && skillName === "神足・白蛇駆") return 1;
      if (species === "yamato-humanbeast" && skillName === "鏡山") return 2;
   if (species === "kaido" && skillName === "雷鳴八卦") return 1;
-  if (species === "kaido" && skillName === "熱息") return 3;
+  if (species === "kaido" && skillName === "熱息") return 1;
   if (species === "kaido-seiryu" && skillName === "火龍大炬") return 2;
-  if (species === "kaido-seiryu" && skillName === "壊風") return 3;
-  if (species === "pica" && skillName === "地形操作") return 3;
+  if (species === "kaido-seiryu" && skillName === "壊風") return 1;
+  if (species === "pica" && skillName === "地形操作") return 1;
   if (species === "law" && skillName === "シャンブルズ") return 2;
   if (species === "law-awakened" && skillName === "K・ROOM") return 1;
-  if (species === "law-awakened" && skillName === "R・ROOM") return 3;
+  if (species === "law-awakened" && skillName === "R・ROOM") return 1;
   if (species === "lugia" && skillName === "エアロブラスト") return 1;
   if (species === "metagroudon" && skillName === "触手（しょくしゅ）") return 1; // player spec 2026-12-19
   if (species === "metagroudon" && skillName === "大地のエネルギー吸収（だいちのエネルギーきゅうしゅう）") return 2;
   if (species === "hagoromo" && skillName === "求道玉") return 1; // nda-hagoromo-photo-v1
-  if (species === "hagoromo" && skillName === "地爆天星") return 3;
+  if (species === "hagoromo" && skillName === "地爆天星") return 1;
   if (species === "floette" && skillName === "ようせいのかぜ") return 2; // nda-floette-photo-v1
   if (species === "hatterene" && skillName === "マジカルシャイン") return 2; // nda-hatterene-photo-v1
   if (species === "jirachi" && skillName === "はめつのねがい") return 2; // nda-jirachi-fixed-v1
@@ -7685,14 +7704,14 @@ export function skillCooldownTurnsFor(skillName: string, species?: string, slot?
   if ((species === "asuka-soryu" && skillName === "弐号機・獣化") || (species === "asuka-shikinami" && skillName === "パレットライフル")) return 2; // nda-asuka-two-v1
   if (species === "regidrago" && skillName === "ドラゴンエナジー") return 2; // nda-regidrago-fixed-v1
   if (species === "primalgroudon" && skillName === "ほのおのパンチ") return 1;
-  if (species === "primalgroudon" && skillName === "だんがいのつるぎ") return 3;
+  if (species === "primalgroudon" && skillName === "だんがいのつるぎ") return 1;
   if (species === "groudon" && skillName === "かえんほうしゃ") return 2; // nda-groudon-omega-v1
   if (species === "primalkyogre" && skillName === "こんげんのはどう") return 1;
-  if (species === "primalkyogre" && skillName === "しおふき") return 3;
+  if (species === "primalkyogre" && skillName === "しおふき") return 1;
   if (species === "kyogre" && skillName === "れいとうビーム") return 2; // nda-kyogre-alpha-v1
   if (species === "metagross" && skillName === "ラスターカノン") return 2; // nda-metagross-photo-v1
   if (species === "darkdialga" && skillName === "ときのほうこう") return 2; // 闇のディアルガ CT2
-  if (species === "megarayquaza" && skillName === "ガリョウテンセイ") return 3;
+  if (species === "megarayquaza" && skillName === "ガリョウテンセイ") return 1;
   // 固定カード追加 (player specs 2026-12-18): CT。
   if (species === "hydreigon" && skillName === "あくのはどう") return 1;
   if (species === "izuna" && skillName === "須佐能乎") return 2;
@@ -7704,7 +7723,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string, slot?
   if (species === "futon2026" && skillName === "わ、ざと") return 1;
   if (species === "phinks" && skillName === "旅団の拳") return 2;
   if (species === "prompto" && skillName === "スターシェル") return 1;
-  if (species === "genthru" && skillName === "カウントダウン") return 3;
+  if (species === "genthru" && skillName === "カウントダウン") return 1;
   if (species === "chrollo" && skillName === "栞のテーマ") return 2;
   if (species === "citron" && skillName === "じしん") return 1;
   if (species === "zoroark2026" && skillName === "シャドークロー") return 1;
@@ -7713,7 +7732,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string, slot?
   if (species === "hisuizoroark" && skillName === "シャドークロー") return 1;
   if (species === "kingambit" && skillName === "アイアンヘッド") return 1;
   if (species === "ardyn" && skillName === "闇の力（やみのちから）") return 1;
-  if (species === "ardyn" && skillName === "星の病（ほしのやまい）") return 3;
+  if (species === "ardyn" && skillName === "星の病（ほしのやまい）") return 1;
   if (species === "killua2026" && skillName === "落雷（ナルカミ）") return 1;
   if (species === "killua-kannmuru" && skillName === "神速・雷掌（カンムル・イズツシ）") return 2;
   if (species === "barbaracle" && skillName === "ストーンエッジ") return 1;
@@ -7726,14 +7745,14 @@ export function skillCooldownTurnsFor(skillName: string, species?: string, slot?
   if (species === "marshadow2026" && skillName === "インファイト") return 1;
   if (species === "pheromosa2026" && skillName === "トリプルアクセル") return 1;
   if (species === "meruem" && skillName === "尻尾の一撃（しっぽのいちげき）") return 1;
-  if (species === "meruem" && skillName === "王のオーラ（おうのオーラ）") return 3;
+  if (species === "meruem" && skillName === "王のオーラ（おうのオーラ）") return 1;
   if (species === "morau" && skillName === "スモーキージャイル") return 2;
   if (species === "zenohxh" && skillName === "龍星群（ドラゴンダイブ）") return 2;
   if (species === "silva" && skillName === "オーラ爆発（オーラばくはつ）") return 2;
   if (species === "pitou" && skillName === "円（えん）") return 1;
   if (species === "feitan" && skillName === "拷問（ごうもん）") return 1;
   if (species === "feitan-rising" && skillName === "許されざる者（ライジングサン）") return 1;
-  if (species === "feitan-rising" && skillName === "太陽に灼かれて（たいようにやかれて）") return 3;
+  if (species === "feitan-rising" && skillName === "太陽に灼かれて（たいようにやかれて）") return 1;
   if (species === "knov" && skillName === "四次元マンションへの誘い（ハイドアンドシークへのいざない）") return 2;
   if (species === "jahagaros" && skillName === "はげしいいなずま") return 2;
   if (species === "jahagaros" && skillName === "闇の斬撃（やみのざんげき）") return 1;
@@ -7748,16 +7767,16 @@ export function skillCooldownTurnsFor(skillName: string, species?: string, slot?
   if (species === "terry2026" && skillName === "らいめいのけん") return 2;
   if (species === "yoshinama2026" && skillName === "運命の歯車（うんめいのはしゃ）") return 1;
   if (species === "barbara2026" && skillName === "ベギラマ") return 1;
-  if (species === "barbara2026" && skillName === "マダンテ") return 3;
+  if (species === "barbara2026" && skillName === "マダンテ") return 1;
   if (species === "maomao2026" && skillName === "薬の調合（くすりのちょうごう）") return 1;
   if (species === "jinshi2026" && skillName === "月の君（つきのきみ）") return 2;
   if (species === "pisaro2026") return 2;
   if (species === "despisaro2026" && skillName === "魔族の爪（まぞくのつめ）") return 1;
-  if (species === "despisaro2026" && skillName === "かがやくいき") return 3;
+  if (species === "despisaro2026" && skillName === "かがやくいき") return 1;
   if (species === "evilpriest2026" && skillName === "ドルマドン") return 1;
   if (species === "evilpriest2026" && skillName === "イオグランデ") return 2;
   if (species === "ultimateevilpriest2026" && skillName === "連続ドルマドン（れんぞくドルマドン）") return 1;
-  if (species === "ultimateevilpriest2026" && skillName === "マダンテ") return 3;
+  if (species === "ultimateevilpriest2026" && skillName === "マダンテ") return 1;
   if (species === "famsul" && skillName === "ピューキーキス") return 2;
   if (species === "katojun2026" && skillName === "とてつもない大声（とてつもないおおごえ）") return 2;
   if (species === "garumazzo2026" && skillName === "イオナズン") return 2;
@@ -7769,11 +7788,11 @@ export function skillCooldownTurnsFor(skillName: string, species?: string, slot?
   if (species === "siren2026" && skillName === "人魚のコーラス（にんぎょのコーラス）") return 2;
   if (species === "gloriosa2026" && skillName === "老いてなおの護身術（おいてなおのごしんじゅつ）") return 1;
   if (species === "valkhazak2026" && skillName === "瘴気ブレス（しょうきブレス）") return 1;
-  if (species === "valkhazak2026" && skillName === "瘴気拡散（しょうきかくさん）") return 3;
+  if (species === "valkhazak2026" && skillName === "瘴気拡散（しょうきかくさん）") return 1;
   if (species === "bakugo2026") return 1;
   if (species === "rakko2026" && skillName === "師匠の教え（ししょうのおしえ）") return 2;
   if (species === "nyxavatar2026" && skillName === "夜の女王（よるのじょおう）") return 1;
-  if (species === "nyxavatar2026" && skillName === "アポカリプス") return 3;
+  if (species === "nyxavatar2026" && skillName === "アポカリプス") return 1;
   if (species === "hendrickson2026" && skillName === "万物の腐壊") return 2;
   if (species === "hendrickson-grey" && skillName === "黒雪") return 1;
   if (species === "hendrickson-grey" && skillName === "暗黒の環") return 2;
@@ -7783,7 +7802,7 @@ export function skillCooldownTurnsFor(skillName: string, species?: string, slot?
   if (species === "deku2026" && skillName === "デトロイトスマッシュ") return 1;
   if (species === "deku2026" && skillName === "デラウェアスマッシュ") return 2;
   if (species === "barboros2026" && skillName === "闇竜のアギト（あんりゅうのアギト）") return 1;
-  if (species === "barboros2026" && skillName === "破滅の魔球（はめつのまきゅう）") return 3;
+  if (species === "barboros2026" && skillName === "破滅の魔球（はめつのまきゅう）") return 1;
   if (species === "greynal2026" && skillName === "業炎球（ごうえんきゅう）") return 1;
   if (species === "greynal2026" && skillName === "ライトニングブレス") return 2;
   if (species === "jorogumo2026" && skillName === "くもの糸にからめる") return 1;
@@ -7805,19 +7824,19 @@ export function skillCooldownTurnsFor(skillName: string, species?: string, slot?
   if (species === "yumeko2026" && skillName === "ふぶき") return 2;
   if (species === "momonga2026" && skillName === "おねだり") return 1;
   if (species === "delmeze2026" && skillName === "ファイナルレイ") return 1;
-  if (species === "delmeze2026" && skillName === "魔蝕") return 3;
+  if (species === "delmeze2026" && skillName === "魔蝕") return 1;
 if (species === "aizawa2026" && skillName === "抹消の視線") return 2;
 if (species === "demonking2026") return 1;
 if (species === "mael2026" && skillName === "救済の矢") return 1;
 if (species === "mael2026" && skillName === "真実の鐘") return 2;
 if (species === "mael-commandment" && skillName === "沈黙の大鎌") return 1;
-if (species === "mael-commandment" && skillName === "純潔の香＆慈愛の光玉") return 3;
+if (species === "mael-commandment" && skillName === "純潔の香＆慈愛の光玉") return 1;
 if (species === "supreme2026" && skillName === "閃光") return 2;
-if (species === "supreme2026" && skillName === "竜巻") return 3;
+if (species === "supreme2026" && skillName === "竜巻") return 1;
 if (species === "jelzark2026" && skillName === "翠光魔弾") return 1;
-if (species === "jelzark2026" && skillName === "リミットボルケーノ") return 3;
+if (species === "jelzark2026" && skillName === "リミットボルケーノ") return 1;
 if (species === "barashuna2026" && skillName === "羅刹弾") return 1;
-if (species === "barashuna2026" && skillName === "八門崩絶") return 3;
+if (species === "barashuna2026" && skillName === "八門崩絶") return 1;
 if (species === "kazuma2026" && skillName === "窃盗") return 1;
 if (species === "regilrazzo2026" && skillName === "狂い裂き") return 1;
 if (species === "regilrazzo2026" && skillName === "シールドブーメラン") return 2;
@@ -7826,7 +7845,7 @@ if (species === "android182026" && skillName === "パワーブリッツ") return
 if (species === "android162026" && skillName === "ヘルズフラッシュ") return 2;
 if (species === "satoshi" && skillName === "ゲットだぜ！") return 2;
 if (species === "cellmax2026" && skillName === "マキシマムスマッシュ") return 1;
-if (species === "cellmax2026" && skillName === "怪光線") return 3;
+if (species === "cellmax2026" && skillName === "怪光線") return 1;
 if (species === "torneko2026" && skillName === "けんじゃの石") return 2;
 if (species === "ryanhoimin2026" && skillName === "絆のいやし") return 1;
 if (species === "heatran" && skillName === "マグマストーム") return 1;
@@ -7841,8 +7860,8 @@ if (species === "ryza2026" && skillName === "フォトンクエーサー") retur
   if (species === "biscuit-true" && skillName === "大地砕き（だいちくだき）") return 2;
   if (species === "morau" && skillName === "スモーキージャイル") return 2;
   if (species === "netero" && skillName === "百式観音・壱乃掌（ひゃくしきかんのん・いちのて）") return 1;
-  if (species === "netero" && skillName === "百式観音・零の掌（ひゃくしきかんのん・ゼロのて）") return 3;
-  if (species === "lugia" && skillName === "ぼうふう") return 3;
+  if (species === "netero" && skillName === "百式観音・零の掌（ひゃくしきかんのん・ゼロのて）") return 1;
+  if (species === "lugia" && skillName === "ぼうふう") return 1;
   if (species === "megadragonite" && skillName === "りゅうせいぐん") return 1;
   if (species === "megadragonite" && skillName === "ぼうふう") return 2;
   if (species === "kanari" && skillName === "ほうでん") return 1;
@@ -7851,7 +7870,7 @@ if (species === "ryza2026" && skillName === "フォトンクエーサー") retur
   if (species === "fuura" && skillName === "ピオリム") return 2;
   if (species === "smtjoker" && skillName === "総攻撃") return 2;
   if (species === "eternatus" && skillName === "ダイマックスほう") return 1;
-  if (species === "eternatus" && skillName === "ムゲンビーム") return 3;
+  if (species === "eternatus" && skillName === "ムゲンビーム") return 1;
   if (species === "machamp-gigantamax" && skillName === "キョダイシンゲキ") return 1;
   if (species === "machamp-gigantamax" && skillName === "ダイナックル") return 2;
   if (species === "butterfree-gigantamax" && skillName === "ダイワーム") return 1;
@@ -7887,11 +7906,11 @@ if (species === "ryza2026" && skillName === "フォトンクエーサー") retur
   if (species === "urshifu-single-gigantamax" && skillName === "キョダイイチゲキ") return 1;
   if (species === "urshifu-single-gigantamax" && skillName === "ダイアーク") return 2;
   if (species === "eternatus-gigantamax" && skillName === "ムゲンダイビーム") return 2;
-  if (species === "eternatus-gigantamax" && skillName === "ダイマックスほう・拡散") return 3;
+  if (species === "eternatus-gigantamax" && skillName === "ダイマックスほう・拡散") return 1;
   if (species === "kaido" && skillName === "雷鳴八卦") return 1;
-  if (species === "kaido" && skillName === "熱息") return 3;
+  if (species === "kaido" && skillName === "熱息") return 1;
   if (species === "kaido-seiryu" && skillName === "火龍大炬") return 2;
-  if (species === "kaido-seiryu" && skillName === "壊風") return 3;
+  if (species === "kaido-seiryu" && skillName === "壊風") return 1;
   return skillCooldownTurns(skillName);
 }
 
@@ -14096,14 +14115,14 @@ export function jotaroWorldForm(f: Fighter): Fighter {
 // HP半分以下に1試合1回、我妻善逸（覚醒）へ。HP残り引き継ぎ、
 // UR・エレキ・ブレイブ、HP1040基準・こうげき48・ぼうぎょ34・すばやさ50。
 // わざ1霹靂一閃272近単・必中・クリティカル上昇、
-// わざ2は神速ではなく火雷神300近単・30%麻痺・必中・CT5に変わる（わざ3はない）。
+// わざ2は神速ではなく火雷神300近単・30%麻痺・必中・CT2に変わる（わざ3はない）。
 export function zenitsuAwakenedForm(f: Fighter): Fighter {
   return { ...f, name: "我妻善逸（覚醒）", epithet: "覚醒した雷の剣士", rarity: "legend",
     hp: 1040, atk: 48, def: 34, spd: 50, elementId: "thunder", subElementId: "brave",
     skill1Name: "雷の呼吸 壱ノ型・霹靂一閃", skill1Power: 272, skill1Element: "thunder",
     skill1Desc: "居合の踏み込みで一閃し、必中してクリティカル率が上がる。",
     skill2Name: "雷の呼吸 漆ノ型・火雷神", skill2Power: 300, skill2Element: "thunder",
-    skill2Desc: "火雷神の姿で斬り抜け、必中して30%で麻痺。使った後は5ターン使えない。",
+    skill2Desc: "火雷神の姿で斬り抜け、必中して30%で麻痺。使った後は2ターン使えない。",
     abilityName: "覚醒の集中", abilityDesc: "クリティカル率が上がる（常時）。攻撃を受けた時、30%の確率で回避する（1ターンに1回まで）。",
     appearance: { ...f.appearance, species: "zenitsu-awakened", primary: "#f59e0b", secondary: "#1f2937", accent: "#22d3ee" } };
 }
@@ -14117,7 +14136,7 @@ export function senyaAwakenedForm(f: Fighter): Fighter {
     skill1Name: "メラガイアー", skill1Power: 292, skill1Element: "flame",
     skill1Desc: "極大の火球を敵1体に遠距離から放つ。30%の確率で相手をやけど状態にする。",
     skill2Name: "バギムーチョ", skill2Power: 130, skill2Element: "wind",
-    skill2Desc: "巨大な真空の渦で敵全体を遠距離から切り裂く。各10%の確率で相手を出血状態にする。使った後は5ターン使えない。",
+    skill2Desc: "巨大な真空の渦で敵全体を遠距離から切り裂く。各10%の確率で相手を出血状態にする。使った後は2ターン使えない。",
     abilityName: "ラムダの祈り", abilityDesc: "自分がわざを使ったとき、追加のベホマラーで味方全体のHPを200回復する。",
     appearance: { ...f.appearance, species: "serena-awakened", primary: "#1a9e4b", secondary: "#ffffff", accent: "#d92b3a" } };
 }
@@ -14401,7 +14420,7 @@ export function hancockAwakenedForm(f: Fighter): Fighter {
 // status ailment success on him cut by 30%
 // (applyStatusKind). 仙法・五右衛門 （遠・単・ファイア,
 // 280); 仙法・超大玉螺旋丸 （近・全体・ホーリー, 150,
-// CT3). Art embedded-art/jiraiya-sage-art.webp.
+// CT1). Art embedded-art/jiraiya-sage-art.webp.
 export function jiraiyaSageForm(f: Fighter): Fighter {
   return {
     ...f,
@@ -14419,7 +14438,7 @@ export function jiraiyaSageForm(f: Fighter): Fighter {
     skill1Element: "flame",
     skill2Name: "仙法・超大玉螺旋丸",
     skill2Power: 150,
-    skill2Desc: "仙術チャクラを込めた巨大な螺旋丸で、近距離から敵全体を攻撃する。使った後は3ターン使えない。",
+    skill2Desc: "仙術チャクラを込めた巨大な螺旋丸で、近距離から敵全体を攻撃する。使った後は1ターン使えない。",
     skill2Element: "light",
     abilityName: "仙人の力",
     abilityDesc: "自分の与えるダメージが30%上昇する。状態異常を受ける確率を30%低下させる。",
@@ -14574,7 +14593,7 @@ export function biscuitTrueForm(f: Fighter): Fighter {
 // すばやさ48。太陽の鎧: ファイア無効・被弾時30%相手
 // やけど (feitanSunArmorNullify / zetsuOnHit)。
 // 許されざる者280遠単ファイア30%やけどCT1、
-// 太陽に灼かれて150遠全ファイア30%やけどCT3。
+// 太陽に灼かれて150遠全ファイア30%やけどCT1。
 export function feitanRisingForm(f: Fighter): Fighter {
   return {
     ...f,
@@ -14592,7 +14611,7 @@ export function feitanRisingForm(f: Fighter): Fighter {
     skill1Element: "fire",
     skill2Name: "太陽に灼かれて（たいようにやかれて）",
     skill2Power: 150,
-    skill2Desc: "太陽の熱で遠距離から相手全員を灼き尽くす。命中した相手に30%の確率でやけどを付与する。使った後は3ターン使えない。",
+    skill2Desc: "太陽の熱で遠距離から相手全員を灼き尽くす。命中した相手に30%の確率でやけどを付与する。使った後は1ターン使えない。",
     skill2Element: "fire",
     abilityName: "太陽の鎧（たいようのよろい）",
     abilityDesc: "ファイアの攻撃を受けない。攻撃を受けた時、30%の確率で相手にやけどを付与する。",
@@ -14671,7 +14690,7 @@ export function dhoulmagusBirdForm(f: Fighter): Fighter {
 // こうげき48・すばやさ38。進化の秘宝: ターン終了時
 // 最大HP5%回復・HP50%以下与ダメ20%アップ
 // (battle.tsx)。魔族の爪280近単・能力上昇解除CT1、
-// かがやくいき150遠全アイス30%凍結CT3。
+// かがやくいき150遠全アイス30%凍結CT1。
 export function despisaroForm(f: Fighter): Fighter {
   return {
     ...f,
@@ -14689,7 +14708,7 @@ export function despisaroForm(f: Fighter): Fighter {
     skill1Element: "dark",
     skill2Name: "かがやくいき",
     skill2Power: 150,
-    skill2Desc: "輝く息で遠距離から相手全員を攻撃する。命中した相手に30%の確率で凍結を付与する。使った後は3ターン使えない。",
+    skill2Desc: "輝く息で遠距離から相手全員を攻撃する。命中した相手に30%の確率で凍結を付与する。使った後は1ターン使えない。",
     skill2Element: "ice",
     abilityName: "進化の秘宝（しんかのひほう）",
     abilityDesc: "ターン終了時、最大HPの5%回復する。HPが50%以下の間、与えるダメージが20%アップする。",
@@ -14704,7 +14723,7 @@ export function despisaroForm(f: Fighter): Fighter {
 // 進化の秘宝: ターン終了時最大HP5%回復・HP50%以下
 // 与ダメ20%アップ (battle.tsx)。連続ドルマドン
 // 280遠単ダークネス30%呪いCT1、マダンテ150遠全
-// ホーリー30%恐怖CT3。
+// ホーリー30%恐怖CT1。
 export function ultimateEvilPriestForm(f: Fighter): Fighter {
   return {
     ...f,
@@ -14724,7 +14743,7 @@ export function ultimateEvilPriestForm(f: Fighter): Fighter {
     skill1Element: "dark",
     skill2Name: "マダンテ",
     skill2Power: 150,
-    skill2Desc: "魔力の全てを爆発させ、遠距離から相手全体を攻撃する。命中した相手に30%の確率で恐怖を付与する。使った後は3ターン使えない。",
+    skill2Desc: "魔力の全てを爆発させ、遠距離から相手全体を攻撃する。命中した相手に30%の確率で恐怖を付与する。使った後は1ターン使えない。",
     skill2Element: "light",
     abilityName: "進化の秘宝（しんかのひほう）",
     abilityDesc: "ターン終了時、最大HPの5%回復する。HPが50%以下の間、与えるダメージが20%アップする。",
@@ -14848,7 +14867,7 @@ appearance: {...f.appearance, species: "yamato-humanbeast"},
 // すばやさ42. Ability 龍の鱗: damage taken -25%,
 // heals 3% of max HP at round end. 火龍大炬
 // （近・単・ファイア, 300, CT2, dispels raised
-// stages); 壊風 （遠・全体・ウィンド, 150, CT3,
+// stages); 壊風 （遠・全体・ウィンド, 150, CT1,
 // 30%すばやさ-1). Art: instruction pending — species
 // kaido-seiryu currently maps to the base art.
 export function kaidoSeiryuForm(f: Fighter): Fighter {
@@ -14868,7 +14887,7 @@ export function kaidoSeiryuForm(f: Fighter): Fighter {
     skill1Element: "flame",
     skill2Name: "壊風",
     skill2Power: 150,
-    skill2Desc: "鋭い風の刃を遠距離から敵全体へ放つ。30%の確率で相手のすばやさを1段階低下させる。使った後は3ターン使えない。",
+    skill2Desc: "鋭い風の刃を遠距離から敵全体へ放つ。30%の確率で相手のすばやさを1段階低下させる。使った後は1ターン使えない。",
     skill2Element: "wind",
     abilityName: "龍の鱗",
     abilityDesc: "変身中、受けるダメージが25%軽減される。ターン終了時、最大HPの3%を回復する。",
@@ -14884,7 +14903,7 @@ export function kaidoSeiryuForm(f: Fighter): Fighter {
 // こうげき47, すばやさ46. Ability 覚醒したROOM:
 // damage dealt +20% (calcDamage), hits dispel raised
 // stages at 30%. K・ROOM （近・単・サイコ, 280, CT1,
-// 30%麻痺); R・ROOM （遠・全体・サイコ, 140, CT3,
+// 30%麻痺); R・ROOM （遠・全体・サイコ, 140, CT1,
 // 30%封印). Art: instruction pending — species
 // law-awakened currently maps to the base art.
 export function lawAwakenedForm(f: Fighter): Fighter {
@@ -14904,7 +14923,7 @@ export function lawAwakenedForm(f: Fighter): Fighter {
     skill1Element: "psycho",
     skill2Name: "R・ROOM",
     skill2Power: 140,
-    skill2Desc: "巨大なROOMを遠距離から敵全体へ展開する。30%の確率で相手を封印状態にする。使った後は3ターン使えない。",
+    skill2Desc: "巨大なROOMを遠距離から敵全体へ展開する。30%の確率で相手を封印状態にする。使った後は1ターン使えない。",
     skill2Element: "psycho",
     abilityName: "覚醒したROOM",
     abilityDesc: "変身中、自分の与えるダメージが20%上昇する。攻撃が命中した時、30%の確率で相手の能力上昇を解除する。",
@@ -14921,7 +14940,7 @@ export function lawAwakenedForm(f: Fighter): Fighter {
 // Ability 無限の体: damage taken -25%, heals 3% of
 // max HP at round end. ムゲンダイビーム （遠・単・
 // ドラゴン, 300, CT2, 30%拘束); ダイマックスほう・
-// 拡散 （遠・全体・ドラゴン, 150, CT3, 30%こうげき-1).
+// 拡散 （遠・全体・ドラゴン, 150, CT1, 30%こうげき-1).
 // Art: instruction pending — species
 // eternatus-gigantamax currently maps to the base art.
 export function eternatusGigantamaxForm(f: Fighter): Fighter {
@@ -14941,7 +14960,7 @@ export function eternatusGigantamaxForm(f: Fighter): Fighter {
     skill1Element: "dragon",
     skill2Name: "ダイマックスほう・拡散",
     skill2Power: 150,
-    skill2Desc: "拡散するダイマックスのエネルギーを遠距離から敵全体へ放つ。30%の確率で相手のこうげきを1段階低下させる。使った後は3ターン使えない。",
+    skill2Desc: "拡散するダイマックスのエネルギーを遠距離から敵全体へ放つ。30%の確率で相手のこうげきを1段階低下させる。使った後は1ターン使えない。",
     skill2Element: "dragon",
     abilityName: "無限の体",
     abilityDesc: "変身中、受けるダメージが25%軽減される。ターン終了時、最大HPの3%を回復する。",
@@ -15243,9 +15262,9 @@ export function leeKyomonForm(f: Fighter): Fighter {
 // cannot revert. 赤き蒸気, バトル・ファイア,
 // こうげき50, すばやさ50. Ability 死門: damage
 // dealt +30% (calcDamage), loses 8% of max HP at
-// round end. 夜ガイ （近・単・バトル, 300, CT3,
+// round end. 夜ガイ （近・単・バトル, 300, CT1,
 // dispels raised stages); 昼虎 （遠・全体・ウィンド,
-// 150, CT3, 30%こうげき-1). Art
+// 150, CT1, 30%こうげき-1). Art
 // embedded-art/gai-shimon-art.webp.
 export function gaiShimonForm(f: Fighter): Fighter {
   return {
@@ -15260,11 +15279,11 @@ export function gaiShimonForm(f: Fighter): Fighter {
     spd: 50,
     skill1Name: "夜ガイ",
     skill1Power: 300,
-    skill1Desc: "死門の赤き蒸気を纏い、近距離から相手1体へ渾身の蹴りを放つ。命中した相手の能力上昇を解除する。使った後は3ターン使えない。",
+    skill1Desc: "死門の赤き蒸気を纏い、近距離から相手1体へ渾身の蹴りを放つ。命中した相手の能力上昇を解除する。使った後は1ターン使えない。",
     skill1Element: "brave",
     skill2Name: "昼虎",
     skill2Power: 150,
-    skill2Desc: "虎の形の衝撃波を遠距離から相手全体へ放つ。30%の確率で相手のこうげきを1段階下げる。使った後は3ターン使えない。",
+    skill2Desc: "虎の形の衝撃波を遠距離から相手全体へ放つ。30%の確率で相手のこうげきを1段階下げる。使った後は1ターン使えない。",
     skill2Element: "wind",
     abilityName: "死門",
     abilityDesc: "変身中、自分の与えるダメージが30%上昇する。ターン終了時、最大HPの8%を失う。",
@@ -15282,7 +15301,7 @@ export function gaiShimonForm(f: Fighter): Fighter {
 // damage taken -15%, 30% of status ailments negated
 // (applyStatusKind). 求道玉 （近・単・ダークネス,
 // 290, CT2, dispels raised stages); 尾獣玉 （遠・
-// 全体・ダークネス, 150, CT3, 30%恐怖). Form art
+// 全体・ダークネス, 150, CT1, 30%恐怖). Form art
 // Art embedded-art/obito-juubi-art.webp.
 export function obitoJuubiForm(f: Fighter): Fighter {
   return {
@@ -15301,7 +15320,7 @@ export function obitoJuubiForm(f: Fighter): Fighter {
     skill1Element: "dark",
     skill2Name: "尾獣玉",
     skill2Power: 150,
-    skill2Desc: "巨大な尾獣玉を遠距離から相手全体に放つ。30%の確率で相手を恐怖状態にする。使った後は3ターン使えない。",
+    skill2Desc: "巨大な尾獣玉を遠距離から相手全体に放つ。30%の確率で相手を恐怖状態にする。使った後は1ターン使えない。",
     skill2Element: "dark",
     abilityName: "六道の力",
     abilityDesc: "変身中、自分の与えるダメージが20%上昇し、受けるダメージが15%軽減される。状態異常を30%の確率で無効化する。",
@@ -18834,7 +18853,7 @@ export function megaPidgeotFighter(base: Fighter): Fighter {
     spd: 45,
     skill1Name: "ぼうふう",
     skill1Power: 125,
-    skill1Desc: "猛烈な暴風で敵全体を巻き上げる遠距離攻撃。25%の確率で相手を混乱状態にする。クールタイム3。",
+    skill1Desc: "猛烈な暴風で敵全体を巻き上げる遠距離攻撃。25%の確率で相手を混乱状態にする。クールタイム1。",
     skill1Element: "wind",
     skill2Name: "ブレイブバード",
     skill2Power: 250,
@@ -20788,7 +20807,7 @@ export function megaRayquazaFighter(base: Fighter): Fighter {
     spd: 40,
     skill1Name: "ガリョウテンセイ",
     skill1Power: 300,
-    skill1Desc: "天空の画竜点睛で敵1体を撃つ近距離攻撃。使用後、自分のこうげきが1段階低下する。クールタイム3。",
+    skill1Desc: "天空の画竜点睛で敵1体を撃つ近距離攻撃。使用後、自分のこうげきが1段階低下する。クールタイム1。",
     skill1Element: "wind",
     skill2Name: "ドラゴンクロー",
     skill2Power: 200,
@@ -20923,7 +20942,7 @@ export function megaHeatranFighter(base: Fighter): Fighter {
 // 2026-12-19): UR たいりくポケモン グラウンド・
 // ファイア HP1080・こうげき50・すばやさ34。
 // おわりのだいち / ほのおのパンチ280近単30%やけど
-// CT1 / だんがいのつるぎ150近全30%すくみCT3。
+// CT1 / だんがいのつるぎ150近全30%すくみCT1。
 export function primalGroudonFighter(base: Fighter): Fighter {
   return {
     ...base,
@@ -20940,7 +20959,7 @@ export function primalGroudonFighter(base: Fighter): Fighter {
     skill1Element: "flame",
     skill2Name: "だんがいのつるぎ",
     skill2Power: 150,
-    skill2Desc: "大地から岩の剣を突き上げ、敵全体を近距離から貫く。30%の確率で相手をすくみ状態にする。使用後は3ターン休む。",
+    skill2Desc: "大地から岩の剣を突き上げ、敵全体を近距離から貫く。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。",
     skill2Element: "earth",
     abilityName: "おわりのだいち",
     abilityDesc: "ウォータの攻撃を受けてもダメージを受けず、自身のファイアの与ダメが20%アップする。",
@@ -20969,7 +20988,7 @@ export function primalKyogreFighter(base: Fighter): Fighter {
     skill1Element: "water",
     skill2Name: "しおふき",
     skill2Power: 150,
-    skill2Desc: "海水を噴き上げ、敵全体を遠距離から飲み込む。30%の確率で相手のすばやさを1段階低下させる。使用後は3ターン休む。",
+    skill2Desc: "海水を噴き上げ、敵全体を遠距離から飲み込む。30%の確率で相手のすばやさを1段階低下させる。使用後は1ターン休む。",
     skill2Element: "water",
     abilityName: "はじまりのうみ",
     abilityDesc: "ファイアの攻撃を受けてもダメージを受けず、自身のウォータの与ダメが20%アップする。",
@@ -21602,7 +21621,7 @@ export function thirdSkillOfSpecies(
     case "ncbtomodachi":
       return { name: "ウイルス散布", power: 150, element: "dark", desc: "ウイルスを散布し、敵全体を打つ。" };
     case "rhapthorne":
-      return { name: "痛恨の一撃", power: 280, element: "brave", desc: "渾身の一撃で敵1体を打つ。クールタイム3。" };
+      return { name: "痛恨の一撃", power: 280, element: "brave", desc: "渾身の一撃で敵1体を打つ。クールタイム1。" };
     case "dqnergel":
       return { name: "いてつくはどう", power: 90, element: "dark", desc: "いてつく波動で敵全体の能力アップを消す。冥獣王に変身すると超回復になる。" };
     case "zygarde":
@@ -21732,7 +21751,7 @@ skill1Desc: "闇の大鎌で近距離から相手1体を斬り裂く。命中し
 skill1Element: "dark",
 skill2Name: "純潔の香＆慈愛の光玉",
 skill2Power: 150,
-skill2Desc: "光玉で遠距離の相手全員を焼く。命中した相手のこうげきとすばやさが30%の確率で1段階低下する。使った後は3ターン使えない。",
+skill2Desc: "光玉で遠距離の相手全員を焼く。命中した相手のこうげきとすばやさが30%の確率で1段階低下する。使った後は1ターン使えない。",
 skill2Element: "holy",
 abilityName: "堕落天使",
 abilityDesc: "変身した時、こうげきが1段階上昇し、状態異常を解除する。",
