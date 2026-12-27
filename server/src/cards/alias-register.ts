@@ -703,3 +703,8 @@ for (const alias of ["もつあきのガキ", "もつあきのがき", "もつ�
 for (const alias of ["イベルタル", "いべるたる", "ポケモンのイベルタル", "イベルタル（ポケモン）", "ぽけもんのいべるたる"]) {
   ALIAS_CANONICAL[alias] = "イベルタル";
 }
+
+// nda-ironvaliant-v2 テツノブジン別名（既存上書き、ひらがなでもヒット）
+for (const alias of ["テツノブジン", "てつのぶじん", "Iron Valiant", "iron valiant", "ironvaliant", "ポケモンのテツノブジン", "テツノブジン（ポケモン）", "ポケットモンスターのテツノブジン", "テツノブジン（ポケットモンスター）", "ぽけもんのてつのぶじん"]) {
+  ALIAS_CANONICAL[alias] = "テツノブジン";
+}
