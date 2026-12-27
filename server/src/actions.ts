@@ -84,6 +84,7 @@ import { FLUTTERMANE_RARITY } from "./cards/fluttermane-20261227"; // nda-flutte
 import { BELLATRIX_RARITY } from "./cards/bellatrix-20261228"; // nda-bellatrix-v1
 import { DRUM_RARITY } from "./cards/drum-20261228"; // nda-drum-vivant-v2
 import { JANE_DOE_RARITY } from "./cards/jane-doe-20261228"; // nda-jane-doe-v2
+import { LINDVERNE_RARITY } from "./cards/lindverne-20261228"; // nda-lindverne-v1
 import { LINNAY_RARITY } from "./cards/linnay-20261227"; // nda-linnay-v1
 import { VERONICA_RARITY } from "./cards/veronica-20261227"; // nda-veronica-v1
 import { DQM3_RARITY } from "./cards/dqm3"; // nda-dqm3-120-v1
@@ -1740,6 +1741,7 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   if (species && BELLATRIX_RARITY[species]) return BELLATRIX_RARITY[species] as StrengthRarity; // nda-bellatrix-v1 SSR
   if (species && DRUM_RARITY[species]) return DRUM_RARITY[species] as StrengthRarity; // nda-drum-vivant-v2 SR
   if (species && JANE_DOE_RARITY[species]) return JANE_DOE_RARITY[species] as StrengthRarity; // nda-jane-doe-v2 SSR
+  if (species && LINDVERNE_RARITY[species]) return LINDVERNE_RARITY[species] as StrengthRarity; // nda-lindverne-v1 UR
   if (species && SHISA_RARITY[species]) return SHISA_RARITY[species] as StrengthRarity; // nda-shisa-v2 SR
   if (species && SUBETE_UBAUNE_RARITY[species]) return SUBETE_UBAUNE_RARITY[species] as StrengthRarity; // nda-subete-ubaune-v1 LR
   if (species && IRIS_BW2_RARITY[species]) return IRIS_BW2_RARITY[species] as StrengthRarity; // nda-iris-bw2-v1 UR

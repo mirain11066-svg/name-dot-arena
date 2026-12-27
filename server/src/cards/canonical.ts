@@ -27,6 +27,55 @@ export function buildSeparatorFreeIndex() {
     delete index[key];
   return index;
 }
+export var dotPrefixCache = null;
+export function dotPrefixIndex() {
+  if (dotPrefixCache)
+    return dotPrefixCache;
+  const index = {};
+  const ambiguous = new Set;
+  for (const [alias, canonical] of Object.entries(ALIAS_CANONICAL)) {
+    // 正規名自体が「・」付きのカードだけ対象にする。自称・執事
+    // のような説明別名や、逆順別名の後半（ストッキング等）を
+    // 裸名として奪わないため。
+    if (!canonical.includes("・"))
+      continue;
+    const canonicalParts = canonical.split("・");
+    for (let source of [alias, canonical]) {
+      // 「ハリー・ポッターのベラトリックス・レストレンジ」の
+      // ように作品名側に・がある別名は、の より後ろだけを見る
+      // （ハリー単体をベラトリックスに寄せない）。
+      const firstDot = source.indexOf("・");
+      const noAfterDot = firstDot >= 0 ? source.lastIndexOf("の") : -1;
+      if (noAfterDot > firstDot)
+        source = source.slice(noAfterDot + 1);
+      const at = source.indexOf("・");
+      if (at <= 0)
+        continue;
+      const prefix = source.slice(0, at);
+      if (canonicalParts.slice(1).includes(prefix))
+        continue;
+      if (!prefix || prefix.includes("（") || prefix.includes("("))
+        continue;
+      if (isAmbiguousSummonName(prefix))
+        continue;
+      const prev = index[prefix];
+      if (prev !== undefined && prev !== canonical)
+        ambiguous.add(prefix);
+      else
+        index[prefix] = canonical;
+    }
+  }
+  for (const key of ambiguous)
+    delete index[key];
+  // 既に別名として登録済みの裸名は、その登録先を優先する
+  // （完全一致で先に解決されるため索引からは外す）。
+  for (const key of Object.keys(index)) {
+    if (ALIAS_CANONICAL[key] && ALIAS_CANONICAL[key] !== index[key])
+      delete index[key];
+  }
+  dotPrefixCache = index;
+  return index;
+}
 export function canonicalNameFor(rawName) {
   const name = rawName.trim();
   if (!name)
@@ -145,6 +194,17 @@ export function canonicalNameFor(rawName) {
   const exact = ALIAS_CANONICAL[name];
   if (exact)
     return exact;
+  // nda-dot-prefix-v1 (2026-12-28 未來指示): 「・」付き名前は
+  // ・より前の名前だけでもヒットさせる。全カード共通で、
+  // 別名台帳の「A・B」形式から A -> 正規名 の索引を作る。
+  // A が同名候補台帳にある場合（候補表示が正）と、A に対応する
+  // 正規名が複数ある場合は寄せず、既存の候補表示・解決を壊さない。
+  // 完全一致の別名が既にある名前も上で先に解決済みのため奪わない。
+  if (!name.includes("・")) {
+    const viaPrefix = dotPrefixIndex()[name];
+    if (viaPrefix)
+      return viaPrefix;
+  }
   if (!separatorFreeIndex)
     separatorFreeIndex = buildSeparatorFreeIndex();
   const viaStripped = separatorFreeIndex[separatorFreeKey(name)];
