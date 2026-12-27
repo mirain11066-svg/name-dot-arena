@@ -653,3 +653,8 @@ export var ROWLET_NAMES = ["モクロー", "Rowlet"];
 for (const alias of ["シーサー", "しーさー", "Shisa", "shisa", "ちいかわのシーサー", "シーサー（ちいかわ）", "ちいかわのしーさー"]) {
   ALIAS_CANONICAL[alias] = "シーサー";
 }
+
+// nda-koraidon-v2 コライドン（ポケモン）別名
+for (const alias of ["コライドン", "こらいどん", "Koraidon", "koraidon", "ポケモンのコライドン", "コライドン（ポケモン）", "ポケットモンスターのコライドン", "コライドン（ポケットモンスター）", "ぽけもんのこらいどん"]) {
+  ALIAS_CANONICAL[alias] = "コライドン";
+}
