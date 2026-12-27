@@ -76,9 +76,11 @@ import { steelix20261227Card } from "./steelix-20261227"; // nda-steelix-v2
 import { runerigus20261227Card } from "./runerigus-20261227"; // nda-runerigus-v2
 import { remielleDan20261227Card } from "./remielle-dan-20261227"; // nda-remielle-dan-v1
 import { serperior20261227Card } from "./serperior-20261227"; // nda-serperior-v2
+import { cofagrigus20261227Card } from "./cofagrigus-20261227"; // nda-cofagrigus-v2
 import { linnay20261227Card } from "./linnay-20261227"; // nda-linnay-v1
 import { veronica20261227Card } from "./veronica-20261227"; // nda-veronica-v1
 export function recentFixedCard(name) {
+  const cfg = cofagrigus20261227Card(name); if (cfg) return cfg; // nda-cofagrigus-v2 デスカーン乃木憂助仕様で既存上書き・species cofagrigus維持
   const srp = serperior20261227Card(name); if (srp) return srp; // nda-serperior-v2 ジャローダ乃木憂助仕様で既存上書き・species serperior維持
   const rmd = remielleDan20261227Card(name); if (rmd) return rmd; // nda-remielle-dan-v1 レミエール・ダン乃木憂助仕様
   const rng = runerigus20261227Card(name); if (rng) return rng; // nda-runerigus-v2 デスバーン乃木憂助仕様で既存上書き・species runerigus維持

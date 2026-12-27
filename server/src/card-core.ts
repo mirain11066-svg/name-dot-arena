@@ -884,6 +884,7 @@ export function defenseForCard(c: {
   if (c.name === "デスバーン") return 42; // nda-runerigus-v2 指定ぼうぎょ42
   if (c.name === "レミエール・ダン") return 35; // nda-remielle-dan-v1 指定ぼうぎょ35
   if (c.name === "ジャローダ") return 36; // nda-serperior-v2 指定ぼうぎょ36
+  if (c.name === "デスカーン") return 45; // nda-cofagrigus-v2 指定ぼうぎょ45
   if (c.name === "アイリス（ポケモンBW2）") return 38; // nda-iris-bw2-v1 指定ぼうぎょ38
   if (c.name === "アナーキー・ストッキング") return 37; // nda-anarchy-stocking-v1 指定ぼうぎょ37
   if (c.name === "コルニ（ポケモンZA）") return 37; // nda-koruni-za-v1 指定ぼうぎょ37

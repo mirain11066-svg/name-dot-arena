@@ -185,6 +185,7 @@ import { ART as ART_steelix_v2 } from "./steelix-v2"; // nda-steelix-v2
 import { ART as ART_runerigus_v2 } from "./runerigus-v2"; // nda-runerigus-v2
 import { ART as ART_remielle_dan } from "./remielle-dan"; // nda-remielle-dan-v1
 import { ART as ART_serperior_v2 } from "./serperior-v2"; // nda-serperior-v2
+import { ART as ART_cofagrigus_v2 } from "./cofagrigus-v2"; // nda-cofagrigus-v2
 import { ART as ART_tutorial_rentals } from "./tutorial-rentals"; // nda-tutorial-rentals-v1
 import { ART as ART_jojo } from "./jojo";
 import { ART as ART_hunterhunter } from "./hunterhunter";
@@ -608,7 +609,8 @@ export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string
   ...ART_steelix_v2, // nda-steelix-v2 新規絵・旧絵より後勝ち
   ...ART_runerigus_v2, // nda-runerigus-v2 新規絵・旧絵より後勝ち
   ...ART_remielle_dan, // nda-remielle-dan-v1 新規絵・旧絵より後勝ち
-  ...ART_serperior_v2, // nda-serperior-v2 新規絵・旧絵より後勝ち（最末尾）
+  ...ART_serperior_v2, // nda-serperior-v2 新規絵・旧絵より後勝ち
+  ...ART_cofagrigus_v2, // nda-cofagrigus-v2 新規絵・旧絵より後勝ち（最末尾）
 };
 
 export const ITEM_ART: Record<string, { src: string; objectPosition: string }> = {

@@ -632,4 +632,8 @@ for (const alias of ["レミエール・ダン", "れみえーる・だん", "�
 for (const alias of ["ジャローダ", "じゃろーだ", "Serperior", "serperior", "ポケモンのジャローダ", "ジャローダ（ポケモン）", "ポケットモンスターのジャローダ", "ジャローダ（ポケットモンスター）", "ぽけもんのじゃろーだ"]) {
   ALIAS_CANONICAL[alias] = "ジャローダ";
 }
+// nda-cofagrigus-v2 デスカーン（ポケモン）別名
+for (const alias of ["デスカーン", "ですかーん", "Cofagrigus", "cofagrigus", "ポケモンのデスカーン", "デスカーン（ポケモン）", "ポケットモンスターのデスカーン", "デスカーン（ポケットモンスター）", "ぽけもんのですかーん"]) {
+  ALIAS_CANONICAL[alias] = "デスカーン";
+}
 export var ROWLET_NAMES = ["モクロー", "Rowlet"];

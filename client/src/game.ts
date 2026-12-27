@@ -42,6 +42,7 @@ import { STEELIX_EFFECTS } from "./steelix-effects"; // nda-steelix-v2
 import { RUNERIGUS_EFFECTS } from "./runerigus-effects"; // nda-runerigus-v2
 import { REMIELLE_DAN_EFFECTS } from "./remielle-dan-effects"; // nda-remielle-dan-v1
 import { SERPERIOR_EFFECTS } from "./serperior-effects"; // nda-serperior-v2
+import { COFAGRIGUS_EFFECTS } from "./cofagrigus-effects"; // nda-cofagrigus-v2
 import { MIKEY_EFFECTS } from "./mikey-effects"; // nda-mikey-v1
 import { KIZUNA_EFFECTS } from "./kizuna-effects"; // nda-kizuna-v1
 import { GINTOKI_EFFECTS } from "./gintoki-effects"; // nda-gintoki-v1
@@ -50,7 +51,7 @@ import { MITSURI_EFFECTS } from "./mitsuri-effects"; // nda-mitsuri-v1
 import { ZENITSU_EFFECTS } from "./zenitsu-effects"; // nda-zenitsu-v1
 import { SENYA_EFFECTS } from "./senya-effects"; // nda-senya-v1
 import { VERONICA_EFFECTS } from "./veronica-effects"; // nda-veronica-v1
-const TABLE_EFFECTS = { ...KAMEN_RIDER_EFFECTS, ...SENTAI_EFFECTS, ...PRECURE_EFFECTS, ...BSD_EFFECTS, ...YAIBA_EFFECTS, ...FFX_EFFECTS, ...FF20261219_EFFECTS, ...DQM4_EFFECTS, ...DQM3_EFFECTS, ...IRURUKA_EFFECTS, ...DQMSL_EFFECTS, ...YW3_EFFECTS, ...BLEACH_EFFECTS, ...BLEACH2_EFFECTS, ...HEROACA_EFFECTS, ...HEROACA2_EFFECTS, ...KIMETSU_EFFECTS, ...HAIKYUU_EFFECTS, ...GINTAMA_EFFECTS, ...SHINGEKI_EFFECTS, ...BLACKCLOVER_EFFECTS, ...TOKYOGHOUL_EFFECTS, ...KORUNI_EFFECTS, ...ROHAN_EFFECTS, ...JOSUKE_EFFECTS, ...JOTARO_EFFECTS, ...TETO_EFFECTS, ...LILLIE_EFFECTS, ...AKAI_EFFECTS, ...MIKU_EFFECTS, ...CONNIE_EFFECTS, ...HIKARI_EFFECTS, ...MIKEY_EFFECTS, ...KIZUNA_EFFECTS, ...GINTOKI_EFFECTS, ...AKAZA_EFFECTS, ...MITSURI_EFFECTS, ...ZENITSU_EFFECTS, ...SENYA_EFFECTS, ...VERONICA_EFFECTS, ...MARIE_EFFECTS, ...MOTOKO_EFFECTS, ...KORUNI_ZA_EFFECTS, ...LINNAY_EFFECTS, ...ANARCHY_STOCKING_EFFECTS, ...IRIS_BW2_EFFECTS, ...YE_SHUNGUANG_EFFECTS, ...STEELIX_EFFECTS, ...ANSATSU_EFFECTS, ...RUNERIGUS_EFFECTS, ...REMIELLE_DAN_EFFECTS, ...SERPERIOR_EFFECTS } // nda-remielle-dan-v1 // nda-runerigus-v2 // nda-scope-align-v1 // nda-ye-shunguang-v1 // nda-iris-bw2-v1 // nda-linnay-v1 // nda-koruni-za-v1 // nda-motoko-v1 // nda-veronica-v1; // nda-senya-v1; // nda-zenitsu-v1; // nda-gintoki-v1 // nda-kizuna-v1 // nda-miku-v1 // nda-teto-v1 // nda-koruni-v1 // nda-yw3-100-v1
+const TABLE_EFFECTS = { ...KAMEN_RIDER_EFFECTS, ...SENTAI_EFFECTS, ...PRECURE_EFFECTS, ...BSD_EFFECTS, ...YAIBA_EFFECTS, ...FFX_EFFECTS, ...FF20261219_EFFECTS, ...DQM4_EFFECTS, ...DQM3_EFFECTS, ...IRURUKA_EFFECTS, ...DQMSL_EFFECTS, ...YW3_EFFECTS, ...BLEACH_EFFECTS, ...BLEACH2_EFFECTS, ...HEROACA_EFFECTS, ...HEROACA2_EFFECTS, ...KIMETSU_EFFECTS, ...HAIKYUU_EFFECTS, ...GINTAMA_EFFECTS, ...SHINGEKI_EFFECTS, ...BLACKCLOVER_EFFECTS, ...TOKYOGHOUL_EFFECTS, ...KORUNI_EFFECTS, ...ROHAN_EFFECTS, ...JOSUKE_EFFECTS, ...JOTARO_EFFECTS, ...TETO_EFFECTS, ...LILLIE_EFFECTS, ...AKAI_EFFECTS, ...MIKU_EFFECTS, ...CONNIE_EFFECTS, ...HIKARI_EFFECTS, ...MIKEY_EFFECTS, ...KIZUNA_EFFECTS, ...GINTOKI_EFFECTS, ...AKAZA_EFFECTS, ...MITSURI_EFFECTS, ...ZENITSU_EFFECTS, ...SENYA_EFFECTS, ...VERONICA_EFFECTS, ...MARIE_EFFECTS, ...MOTOKO_EFFECTS, ...KORUNI_ZA_EFFECTS, ...LINNAY_EFFECTS, ...ANARCHY_STOCKING_EFFECTS, ...IRIS_BW2_EFFECTS, ...YE_SHUNGUANG_EFFECTS, ...STEELIX_EFFECTS, ...ANSATSU_EFFECTS, ...RUNERIGUS_EFFECTS, ...REMIELLE_DAN_EFFECTS, ...SERPERIOR_EFFECTS, ...COFAGRIGUS_EFFECTS } // nda-remielle-dan-v1 // nda-runerigus-v2 // nda-scope-align-v1 // nda-ye-shunguang-v1 // nda-iris-bw2-v1 // nda-linnay-v1 // nda-koruni-za-v1 // nda-motoko-v1 // nda-veronica-v1; // nda-senya-v1; // nda-zenitsu-v1; // nda-gintoki-v1 // nda-kizuna-v1 // nda-miku-v1 // nda-teto-v1 // nda-koruni-v1 // nda-yw3-100-v1
 
 // 表記統一 (2026-12-14): stored cards may still carry the
 // old wording; normalize at display / detection time.
@@ -93,6 +94,7 @@ export function defenseOf(c: {
   if (c.name === "デスバーン") return 42 + lvBonus; // nda-runerigus-v2 指定ぼうぎょ42
   if (c.name === "レミエール・ダン") return 35 + lvBonus; // nda-remielle-dan-v1 指定ぼうぎょ35
   if (c.name === "ジャローダ") return 36 + lvBonus; // nda-serperior-v2 指定ぼうぎょ36
+  if (c.name === "デスカーン") return 45 + lvBonus; // nda-cofagrigus-v2 指定ぼうぎょ45
   if (c.name === "アイリス（ポケモンBW2）") return 38 + lvBonus; // nda-iris-bw2-v1 指定ぼうぎょ38
   if (c.name === "アナーキー・ストッキング") return 37 + lvBonus; // nda-anarchy-stocking-v1 指定ぼうぎょ37
   if (c.name === "コルニ（ポケモンZA）") return 37 + lvBonus; // nda-koruni-za-v1 指定ぼうぎょ37
