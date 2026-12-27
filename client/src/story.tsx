@@ -15,9 +15,10 @@
 // 込み、プリロードは次話周辺のみ（重さ対策）。
 // nda-story-single-v4 (2026-12-28): 第11〜14話（氷の洞窟・
 // 港町ミナト・火山地帯・空島スカイア）を専用生成背景つきで
-// 追加し、全話ウェーブ制を廃止して各話1回の決戦で終わる形へ
-// 統一（HP引き継ぎ・ウェーブ表示・中会話・ウェーブ間遷移を
-// 削除、報酬・解放・クリア演出は維持）。チュリアの黒幕伏線は
+// 追加し、ウェーブは通常話2ウェーブ・ボス話（第10話・
+// 第14話）3ウェーブへ統一（未來指示で1戦制から上書き。
+// HPはウェーブ間引き継ぎ、報酬・解放・クリア演出は維持）。
+// チュリアの黒幕伏線は
 // 匂い・含み笑い程度に留め、目的は明かさない。会話窓は
 // シンプルな羊皮紙＋金縁のまま（生成画像装飾は復活させない）。
 // nda-story-direction-v3 (2026-12-28): 演出をさらに綿密化。
@@ -618,6 +619,32 @@ const EPISODES: Episode[] = [
   },
 ];
 
+// ボス話は3ウェーブ、それ以外は2ウェーブ（未來指示）
+const isBossEp = (ep: Episode) => ep.n === 10 || ep.n === EPISODES.length;
+const wavesOf = (ep: Episode) => (isBossEp(ep) ? 3 : 2);
+// ウェーブ間の中会話（通常話1回・ボス話2回）
+const MID_LINES: Record<number, ((p: string) => Line[])[]> = {
+  2: [(p) => [L("チュリア", "やったわね。でも、奥からまだ気配がするわ"), L(p, "森の奥に行くほど、霧が濃くなってる気がする"), L("チュリア", "気を引き締めていきましょ。次の子が来るわ！")]],
+  3: [(p) => [L("チュリア", "霧が濃くなってきたわね。マスター、カードの子たちの様子は？"), L(p, "大丈夫、まだ戦える"), L("", "祠の奥から、地響きのような唸り声が聞こえた。")]],
+  4: [(p) => [L("", "商人たちは荷馬車の陰で震えている。まだ影が近づいてくる。"), L("チュリア", "マスター、右からも来てるわ！"), L(p, "任せろ。ここは通さない！")]],
+  5: [(p) => [L(p, "岩場は足場が悪いな……"), L("チュリア", "ぼうぎょの高い子を前に出すと安定するわよ"), L("", "山の上から、さらに影が駆け下りてきた。")]],
+  6: [(p) => [L(p, "吹雪で視界が悪い……！"), L("チュリア", "カードの子たちは匂いで敵を感じてるわ。信じてあげて"), L("", "雪煙を割って、新たな影が躍り出た。")]],
+  7: [(p) => [L(p, "氷の上は滑るな……。カードのみんなも気をつけて"), L("チュリア", "アイス属性の子が活躍しそうね"), L("", "氷の割れる音とともに、新たな影が現れた。")]],
+  8: [(p) => [L(p, "街のモンスターも、カードに戻してあげないと"), L("チュリア", "ええ。でも、城に近づくほど数が増えてるわ"), L("", "広場の噴水の向こうから、新たな群れが現れた。")]],
+  9: [(p) => [L(p, "霧が濃い……。ガチャの間に近づいてる証拠だな"), L("チュリア", "……ねえマスター。もし、ガチャを止められなかったら、どうする？"), L(p, "止めるまでやる。それだけだ"), L("チュリア", "……ふふ。そうね。マスターらしいわ")]],
+  10: [
+    (p) => [L(p, "倒しても、また生まれてくる……！"), L("チュリア", "大丈夫、ガチャのオーラが少し弱まってるわ。このまま押し切って！"), L("", "ガチャマシンが唸り、新たな群れを吐き出した。")],
+    (p) => [L("", "ガチャマシンのオーラが、ひび割れるように揺らいだ。"), L("チュリア", "今よ、マスター！　最後の力を振り絞って！"), L(p, "ああ！　これで終わりだ！")],
+  ],
+  11: [(p) => [L("", "氷の結晶が共鳴するように震え、洞窟の奥で紫色の光が強くなった。"), L("チュリア", "欠片が近づいてるわ。マスター、足元に気をつけて"), L(p, "ああ。あと一息だ、行くぞ！")]],
+  12: [(p) => [L("カイル", "港の避難は終わった。海の方は任せたぞ！"), L("メリア", "船はあたしたちが守るから、思いっきり戦って！"), L(p, "ありがとう二人とも。ここで終わらせる！")]],
+  13: [(p) => [L("", "溶岩の川がうねり、火の粉が渦を巻いて舞い上がった。"), L("チュリア", "熱いわね……。でも欠片の匂いは、もうすぐそこよ"), L(p, "みんな、最後まで頼んだぞ！")]],
+  14: [
+    (p) => [L("カイル", "援護する。足場は俺に任せろ！"), L("メリア", "雲の上でもあたしは平気だよ！　頑張って！"), L(p, "ああ。欠片の力も、弱まってきたはずだ")],
+    (p) => [L("", "神殿の塔が震え、紫色の渦が最後の力を振り絞るように膨らんだ。"), L("チュリア", "マスター、今よ！　あの子をカードに戻してあげて！"), L(p, "これで、本当に最後だ！")],
+  ],
+};
+
 // ---- セーブ（旧マップ進行から移行） ----
 type Save = {
   introDone?: boolean; openingDone?: boolean; opening?: string;
@@ -950,10 +977,12 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playerName, opStage, openingActive]);
 
-  // ---- 話プレイ（各話1回の決戦。ウェーブ制は廃止） ----
-  type Play = { ep: Episode };
+  // ---- 話プレイ（通常話2ウェーブ・ボス話3ウェーブ） ----
+  type Play = { ep: Episode; wave: number };
   const [play, setPlay] = useState<Play | null>(null);
-  const [screen, setScreen] = useState<"select" | "title" | "encounter" | "battle" | "defeat" | "clear">("select");
+  const [screen, setScreen] = useState<"select" | "title" | "encounter" | "waveclear" | "battle" | "defeat" | "clear">("select");
+  const afterWaveClearRef = useRef<(() => void) | null>(null);
+  const waveStartHpRef = useRef<Record<string, { hp: number; maxHp: number }>>({});
   const [clearFirst, setClearFirst] = useState(false);
   const [battleNonce, setBattleNonce] = useState(0);
   const [attemptSeed] = useState(() => Math.floor(Math.random() * 100000));
@@ -965,59 +994,67 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
   const [clearReady, setClearReady] = useState(false);
   const [selEpN, setSelEpN] = useState<number | null>(null); // マップで選択中の話
 
-  // 1話1戦の決戦敵。旧ウェーブ最終相当＋αの強さに寄せる
-  const enemyFor = useCallback((ep: Episode) => {
-    const kind = pickStoryEnemyKind(ep.area, attemptSeed + ep.n * 1009 + 131);
-    const lv = ep.lv + (ep.n >= 10 ? 6 : 4);
-    const minionKinds = [pickStoryEnemyKind(ep.area, attemptSeed + ep.n * 733 + 238),
-                pickStoryEnemyKind(ep.area, attemptSeed + ep.n * 389 + 354)];
+  // ウェーブ敵：進むほど強く、最終ウェーブが決戦級
+  const enemyFor = useCallback((ep: Episode, wave: number) => {
+    const kind = pickStoryEnemyKind(ep.area, attemptSeed + ep.n * 1009 + wave * 131);
+    const lv = ep.lv + (wave - 1) * 2 + (isBossEp(ep) && wave >= wavesOf(ep) ? 2 : 0);
+    const minionKinds = [pickStoryEnemyKind(ep.area, attemptSeed + ep.n * 733 + wave * 197 + 41),
+                pickStoryEnemyKind(ep.area, attemptSeed + ep.n * 389 + wave * 271 + 83)];
     return {
       kind, lv,
-      hp: Math.round((750 + lv * 52) * kind.hp),
-      atk: Math.round((26 + lv * 2.2) * kind.atk),
+      hp: Math.round((620 + lv * 47) * kind.hp * (wave >= wavesOf(ep) ? 1.18 : 1)),
+      atk: Math.round((24 + lv * 2.1) * kind.atk),
       minions: minionKinds.map((k) => k.id),
       minionKinds,
     };
   }, [attemptSeed]);
 
-  const startEncounter = useCallback((ep: Episode) => {
-    persist({ resume: { ep: ep.n } });
-    setPlay({ ep });
+  const startEncounter = useCallback((ep: Episode, wave = 1) => {
+    waveStartHpRef.current = { ...(saveRef.current.hp ?? {}) };
+    persist({ resume: { ep: ep.n, wave } });
+    setPlay({ ep, wave });
     setEncPhase(0);
     setScreen("encounter");
-    try { navigator.vibrate?.([90, 50, 90, 50, 180]); } catch { /* ignore */ }
+    try { navigator.vibrate?.(wave >= wavesOf(ep) ? [90, 50, 90, 50, 180] : [50, 40, 100]); } catch { /* ignore */ }
   }, [persist]);
 
-  const startEpisode = useCallback((ep: Episode, resumeBattle = false) => {
+  const startEpisode = useCallback((ep: Episode, resumeWave = 0) => {
     if (deck.cards.length === 0) return;
     setRewardMsg(null); setFled(false);
-    if (resumeBattle) { startEncounter(ep); return; }
-    persist({ hp: {}, resume: { ep: ep.n } });
-    setPlay({ ep });
+    if (resumeWave > 0) { startEncounter(ep, Math.min(resumeWave, wavesOf(ep))); return; }
+    persist({ hp: {}, resume: { ep: ep.n, wave: 1 } });
+    setPlay({ ep, wave: 1 });
     setScreen("title");
   }, [deck.cards.length, persist, startEncounter]);
 
   const afterTitle = useCallback(() => {
     if (!play) return;
     playWhooshSe();
-    const { ep } = play;
-    const lines = ep.pre(pName);
-    setScreen("select");
-    startAdv(lines, ep.bg, castFor(lines), () => startEncounter(ep), { skippable: true });
-  }, [play, pName, castFor, startAdv, startEncounter]);
-
-  const onBattleEnd = useCallback((won: boolean, info?: { fled?: boolean; partyHp?: { id: number; hp: number; maxHp: number }[] }) => {
-    onBattleActiveChange?.(false);
-    if (!play) { setScreen("select"); return; }
-    const { ep } = play;
+    const { ep, wave } = play;
     if (!won) {
-      // 敗北・逃走: 全回復でそのまま再挑戦できる（詰まらない救済）
-      persist({ hp: {}, resume: { ep: ep.n } });
+      // 敗北・逃走: ウェーブ開始時のHPに戻して再挑戦できる
+      persist({ hp: waveStartHpRef.current, resume: { ep: ep.n, wave } });
       setFled(!!info?.fled);
       setScreen("defeat");
       return;
     }
-    // 決戦突破 → 後会話 → クリア
+    const hp: Record<string, { hp: number; maxHp: number }> = { ...(saveRef.current.hp ?? {}) };
+    for (const q of info?.partyHp ?? []) hp[String(q.id)] = { hp: q.hp, maxHp: q.maxHp };
+    persist({ hp });
+    if (wave < wavesOf(ep)) {
+      const lines = (MID_LINES[ep.n]?.[wave - 1] ?? (() => []))(pName);
+      afterWaveClearRef.current = () => {
+        setScreen("select");
+        if (lines.length) startAdv(lines, ep.bg, castFor(lines), () => startEncounter(ep, wave + 1), { skippable: true });
+        else startEncounter(ep, wave + 1);
+      };
+      setPlay({ ep, wave });
+      setScreen("waveclear");
+      playCoinFanfare();
+      try { navigator.vibrate?.([40, 30, 80]); } catch { /* ignore */ }
+      return;
+    }
+    // 最終ウェーブ突破 → 後会話 → クリア
     const lines = ep.post(pName);
     setScreen("select");
     const finish = async () => {
@@ -1025,7 +1062,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
       persist({ cleared: Math.max(clearedOf(saveRef.current), ep.n), resume: null, hp: {} });
       setClearFirst(firstClear);
       setClearReady(false);
-      setPlay({ ep });
+      setPlay({ ep, wave });
       setScreen("clear");
       playClearSe();
       if (firstClear && ep.n >= 2) {
@@ -1049,22 +1086,30 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     };
     if (lines.length) startAdv(lines, ep.bg, castFor(lines), () => { void finish(); }, { skippable: true });
     else void finish();
-  }, [play, pName, castFor, startAdv, persist, onBattleActiveChange, queryClient]);
+  }, [play, pName, castFor, startAdv, startEncounter, persist, onBattleActiveChange, queryClient]);
 
-  // 決戦導入は段階カットイン→自動でバトルへ（タップでも進む）。
-  // 警告帯→幕＋シルエット→斬撃で姿公開→名前／決戦。
-  // 第10話・第14話は間を長く取る。
+  // ウェーブ導入は段階カットイン→自動でバトルへ（タップでも進む）。
+  // 最終ウェーブは警告帯を先に流し、間を長く取る。ボス話最終は最長。
   useEffect(() => {
     if (screen !== "encounter" || !play) return;
-    const isGrand = play.ep.n === 10 || play.ep.n === EPISODES.length;
+    const isFinal = play.wave >= wavesOf(play.ep);
+    const isGrand = isFinal && isBossEp(play.ep);
     setEncPhase(0);
     const timers: number[] = [];
-    playWarningSe(); timers.push(window.setTimeout(playBossSe, 520));
-    timers.push(window.setTimeout(() => { setEncPhase(1); playSlamSe(); playEncounterSe(); }, isGrand ? 950 : 780));
-    timers.push(window.setTimeout(() => { setEncPhase(2); toneSeq([[523, 0, "square", 0.14], [784, 0.1, "square", 0.2]], 0.09); }, isGrand ? 1650 : 1400));
-    timers.push(window.setTimeout(() => { setBattleNonce(Date.now()); setScreen("battle"); onBattleActiveChange?.(true); }, isGrand ? 3400 : 3000));
+    if (isFinal) { playWarningSe(); timers.push(window.setTimeout(playBossSe, 520)); }
+    else playWhooshSe();
+    timers.push(window.setTimeout(() => { setEncPhase(1); playSlamSe(); if (!isFinal) playEncounterSe(); }, isGrand ? 950 : isFinal ? 780 : 460));
+    timers.push(window.setTimeout(() => { setEncPhase(2); toneSeq([[523, 0, "square", 0.14], [784, 0.1, "square", 0.2]], 0.09); }, isGrand ? 1650 : isFinal ? 1400 : 980));
+    timers.push(window.setTimeout(() => { setBattleNonce(Date.now()); setScreen("battle"); onBattleActiveChange?.(true); }, isGrand ? 3400 : isFinal ? 3000 : 2150));
     return () => { for (const t of timers) window.clearTimeout(t); };
-  }, [screen, play?.ep.n]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [screen, play?.wave, play?.ep.n]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (screen !== "waveclear") return;
+    const go = () => { const f = afterWaveClearRef.current; afterWaveClearRef.current = null; f?.(); };
+    const t2 = window.setTimeout(playSparkleSe, 520);
+    const t = window.setTimeout(go, 1750);
+    return () => { window.clearTimeout(t); window.clearTimeout(t2); };
+  }, [screen, play?.wave, play?.ep.n]); // eslint-disable-line react-hooks/exhaustive-deps
   // クリア段階表示：宝箱→報酬カウント→次話解放→ボタン。
   // 演出中の誤タップで次話へ飛ばないよう、終わるまで
   // ボタンを伏せる（画面タップで早送りできる）。
@@ -1082,7 +1127,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
   }, [screen, play?.ep.n, clearFirst]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const inOpening = openingActive && opStage !== null;
-  const currentEnemy = play ? enemyFor(play.ep) : null;
+  const currentEnemy = play ? enemyFor(play.ep, play.wave) : null;
 
   const renderAdv = () => {
     if (!adv) return null;
@@ -1308,7 +1353,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               enemyHp: currentEnemy.hp,
               enemyAtk: currentEnemy.atk,
               enemyLv: currentEnemy.lv,
-              startHp: {}, // HP引き継ぎ廃止：毎話全回復で決戦
+              startHp: Object.fromEntries(Object.entries(save.hp ?? {}).map(([k, v]) => [Number(k), v])), // HPはウェーブ間引き継ぎ
               areaId: play.ep.area,
               deckCardIds: deck.cardIds,
               deckItemIds: deck.itemIds,
@@ -1320,8 +1365,8 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     );
   }
 
-  // ---- 話タイトル／決戦導入／敗北／クリア ----
-  if (play && (screen === "title" || screen === "encounter" || screen === "defeat" || screen === "clear")) {
+  // ---- 話タイトル／ウェーブ導入／ウェーブクリア／敗北／クリア ----
+  if (play && (screen === "title" || screen === "encounter" || screen === "waveclear" || screen === "defeat" || screen === "clear")) {
     const ep = play.ep;
     return (
       <div className="font-dot fixed inset-0 z-40 overflow-hidden" style={{ background: "#1a1206" }}>
@@ -1329,7 +1374,8 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
         <div aria-hidden="true" className="absolute inset-0"
           style={{
             backgroundImage: `url(${ep.bg})`, backgroundSize: "cover", backgroundPosition: "50% 30%",
-            animation: screen === "encounter" ? "ndaAdvZoomIn 3.4s ease-out both"
+            animation: screen === "encounter"
+              ? (play.wave >= wavesOf(ep) ? "ndaAdvZoomIn 3.4s ease-out both" : "ndaAdvKenBurnsFast 2.6s ease-out both")
               : screen === "title" ? "ndaAdvKenBurns 30s ease-in-out infinite alternate"
               : screen === "clear" ? "ndaAdvKenBurns 36s ease-in-out infinite alternate"
               : "ndaAdvFade .6s ease both",
@@ -1340,6 +1386,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
         <div className={`relative mx-auto flex h-full w-full max-w-[680px] flex-col items-center px-5 text-center ${screen === "clear" ? "justify-start overflow-y-auto py-6" : "justify-center"}`}
           style={{ height: "100dvh", paddingBottom: "max(1.2rem, env(safe-area-inset-bottom))" }}
           onClick={screen === "encounter" ? () => { setBattleNonce(Date.now()); setScreen("battle"); onBattleActiveChange?.(true); }
+            : screen === "waveclear" ? () => { const f = afterWaveClearRef.current; afterWaveClearRef.current = null; f?.(); }
             : screen === "clear" && !clearReady ? () => setClearReady(true) : undefined}>
           {screen === "title" && (
             <div style={{ animation: "ndaAdvIn .55s ease both" }}>
@@ -1360,14 +1407,14 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                   </span>
                 </span>
               </div>
-              <div className="mx-auto mt-7 w-[min(340px,86vw)]" style={{ animation: "ndaAdvRise .5s ease .45s both" }}>{bigButton("はじめる", afterTitle, `1回の決戦・敵Lv${ep.lv + (ep.n >= 10 ? 6 : 4)}`)}</div>
+              <div className="mx-auto mt-7 w-[min(340px,86vw)]" style={{ animation: "ndaAdvRise .5s ease .45s both" }}>{bigButton("はじめる", afterTitle, `${isBossEp(ep) ? "ボス戦・全3ウェーブ" : "全2ウェーブ"}・敵Lv${ep.lv}〜`)}</div>
               <button type="button" className="nda-adv-btn mt-4 rounded-full px-5 py-2 text-[15px] font-black"
                 style={{ background: "rgba(43,28,8,.72)", color: "#ffe9a8", border: "2px solid rgba(255,217,120,.75)" }}
                 onClick={() => { setPlay(null); setScreen("select"); }}>話選択へ戻る</button>
             </div>
           )}
           {screen === "encounter" && currentEnemy && (() => {
-            const isFinal = true; // 各話1回の決戦（旧・最終ウェーブ演出）
+            const isFinal = play.wave >= wavesOf(ep);
             const revealed = encPhase >= 1;
             const named = encPhase >= 2;
             return (
@@ -1409,7 +1456,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               {isFinal && named && (
                 <p className="relative mt-2 rounded-full px-5 py-1 text-[16px] font-black tracking-[.25em]"
                   style={{ background: "linear-gradient(180deg,#7c1d9e,#4a0e63)", color: "#ffd9ff", border: "2.5px solid #e879f9", boxShadow: "0 0 26px rgba(217,70,239,.8)", animation: "ndaAdvSlam .55s cubic-bezier(.2,1.6,.4,1) both" }}>
-                  {ep.n === 10 ? "邪霊化ガチャとの決戦" : ep.n === EPISODES.length ? "最後の欠片との決戦" : "決戦"}
+                  {ep.n === 10 ? "邪霊化ガチャ・最終ウェーブ" : ep.n === EPISODES.length ? "最後の欠片・最終ウェーブ" : "最終ウェーブ"}
                 </p>
               )}
               {/* 敵カットイン：シルエット→斬撃閃光→姿公開。随伴敵は左右から */}
@@ -1460,12 +1507,49 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               {named && (
                 <p key={`battle-${ep.n}`} className="relative mt-3 font-black"
                   style={{ fontSize: "clamp(34px,10vw,48px)", color: "#fff", textShadow: "0 4px 0 #6b21a8, 0 0 38px rgba(217,70,239,.95)", animation: "ndaAdvSlam .6s cubic-bezier(.2,1.6,.4,1) both" }}>
-                  いざ、決戦！
+                  WAVE {play.wave}/{wavesOf(ep)}{isFinal ? "・決戦！" : ""}
                 </p>
               )}
+              <span aria-hidden="true" className="relative mt-3 flex items-center gap-2">
+                {Array.from({ length: wavesOf(ep) }, (_, i) => (
+                  <span key={i} className="block rounded-full"
+                    style={{
+                      width: i + 1 === play.wave ? 18 : 12, height: i + 1 === play.wave ? 18 : 12,
+                      background: i + 1 < play.wave ? "#3f9e4d" : i + 1 === play.wave ? "#f4b92f" : "rgba(255,248,226,.45)",
+                      border: "2px solid rgba(58,38,0,.8)",
+                      boxShadow: i + 1 === play.wave ? "0 0 16px rgba(244,185,47,.95)" : undefined,
+                      animation: i + 1 === play.wave ? "ndaAdvPipPulse .9s ease-in-out infinite" : undefined,
+                    }} />
+                ))}
+              </span>
             </>
             );
           })()}
+          {screen === "waveclear" && (
+            <div className="relative" style={{ animation: "ndaAdvIn .3s ease both" }}>
+              <img src={dopaConfetti} alt="" draggable={false} aria-hidden="true" decoding="async"
+                className="pointer-events-none absolute select-none"
+                style={{ width: "min(520px,100vw)", aspectRatio: "1", left: "50%", top: "50%", marginLeft: "min(-260px,-50vw)", marginTop: "min(-260px,-50vw)", animation: "ndaAdvConfetti .7s cubic-bezier(.2,1.6,.4,1) both" }} />
+              <img src={dopaLaurel} alt="" draggable={false} aria-hidden="true" decoding="async"
+                className="relative mx-auto block select-none"
+                style={{ width: "min(190px,44vw)", aspectRatio: "1", objectFit: "contain", animation: "ndaAdvCoinPop .55s cubic-bezier(.2,1.6,.4,1) both" }} />
+              <h2 className="relative mt-1 font-black"
+                style={{ fontSize: "clamp(32px,9vw,44px)", color: "#fff", textShadow: "0 4px 0 #8a5a00, 0 0 36px rgba(255,190,60,.95)", animation: "ndaAdvSlam .55s cubic-bezier(.2,1.6,.4,1) .08s both" }}>
+                WAVE {play.wave} クリア！
+              </h2>
+              <p className="relative mt-2 text-[16px] font-black" style={{ color: "#ffe9a8", textShadow: "0 2px 0 rgba(58,38,0,.95)" }}>
+                次は WAVE {play.wave + 1}/{wavesOf(ep)}{play.wave + 1 >= wavesOf(ep) ? "・最終ウェーブ" : ""}
+              </p>
+              <span aria-hidden="true" className="relative mx-auto mt-3 block"
+                style={{
+                  width: "min(120px,30vw)", aspectRatio: "1",
+                  ...enemySpriteStyle(enemyFor(ep, play.wave + 1).kind),
+                  filter: "brightness(0) drop-shadow(0 0 18px rgba(190,80,255,.85))",
+                  opacity: 0.85, animation: "ndaAdvBob 1.5s ease-in-out infinite",
+                }} />
+              <p className="relative text-[13px] font-black tracking-[.35em]" style={{ color: "#ffd9ff", textShadow: "0 2px 0 rgba(58,0,60,.9)" }}>NEXT</p>
+            </div>
+          )}
           {screen === "defeat" && (
             <div className="relative" style={{ animation: "ndaAdvIn .5s ease both" }}>
               <img src={faceChuriaWorry} alt="" draggable={false} aria-hidden="true" decoding="async"
@@ -1473,10 +1557,10 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                 style={{ width: "min(150px,36vw)", aspectRatio: "1", objectFit: "contain", filter: "drop-shadow(0 10px 18px rgba(0,0,0,.55))", animation: "ndaAdvBob 1.8s ease-in-out infinite" }} />
               <h2 className="text-[36px] font-black" style={{ color: "#fff8e2", textShadow: "0 3px 0 rgba(58,38,0,.95)" }}>{fled ? "逃げ切った……" : "負けてしまった……"}</h2>
               <p className="mt-3 text-[16px] font-bold" style={{ color: "#ffedb5", textShadow: "0 2px 0 rgba(58,38,0,.95)" }}>
-                全回復で再挑戦できるよ
+                WAVE {play.wave}/{wavesOf(ep)}・HPはウェーブ開始時に戻るよ
               </p>
               <div className="mx-auto mt-7 grid w-[min(340px,86vw)] gap-3">
-                {bigButton("もう一度挑む", () => startEncounter(ep))}
+                {bigButton("もう一度挑む", () => startEncounter(ep, play.wave))}
                 <button type="button" className="nda-adv-btn rounded-3xl px-6 py-3.5 text-[17px] font-black"
                   style={{ background: "rgba(255,248,226,.94)", color: "#5a3a00", border: "3px solid #c9962e" }}
                   onClick={() => { setPlay(null); setScreen("select"); }}>話選択へ戻る（続きは保存済み）</button>
@@ -1702,6 +1786,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                 {!selUnlocked && chip(`第${selEp.n - 1}話クリアで解放`, "#6b5a3a", "#fff3cf")}
                 {selEp.n === 1 && tutorialPending && chip("進行中", "#e11d48")}
                 {selEp.n === EPISODES.length && chip("最終話", "#7c1d9e", "#ffd9ff")}
+                {isBossEp(selEp) && chip("ボス戦・3ウェーブ", "#7c1d9e", "#ffd9ff")}
                 <span className="text-[12px] font-black" style={{ color: "#8a6a24" }}>{selEp.n <= 10 ? "第1章 ルーガリア編" : "第2章 邪霊の欠片編"}</span>
               </span>
               <span className="nda-clamp1 mt-1 block font-black leading-tight" style={{ fontSize: "clamp(20px,6vw,25px)", color: "#4a3200" }}>{selEp.title}</span>
@@ -1711,7 +1796,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                 <span className="mt-1.5 block text-[12.5px] font-black" style={{ color: "#8a5f10" }}>オープニング＋チュートリアル</span>
               ) : (
                 <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] font-black" style={{ color: "#8a5f10" }}>
-                  <span>決戦 敵Lv{selEp.lv + (selEp.n >= 10 ? 6 : 4)}</span>
+                  <span>{isBossEp(selEp) ? "ボス戦・全3ウェーブ" : "全2ウェーブ"} 敵Lv{selEp.lv}〜</span>
                   <span className="flex items-center gap-1">
                     <img src={cpCoin} alt="" draggable={false} aria-hidden="true" loading="lazy" decoding="async" className="select-none" style={{ width: 20, height: 19, objectFit: "contain" }} />
                     {selEp.cp.toLocaleString()}CP
@@ -1735,15 +1820,15 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
             ) : (
               bigButton(
                 resume && resume.ep === selEp.n ? `続きから：第${selEp.n}話「${selEp.title}」` : `第${selEp.n}話「${selEp.title}」へ出発！`,
-                () => startEpisode(selEp, !!(resume && resume.ep === selEp.n)),
-                `会話→1回の決戦→会話・敵Lv${selEp.lv + (selEp.n >= 10 ? 6 : 4)}`,
+                () => startEpisode(selEp, resume && resume.ep === selEp.n ? (resume.wave ?? 1) : 0),
+                `会話→${isBossEp(selEp) ? "ボス戦3ウェーブ" : "2ウェーブ"}→会話・敵Lv${selEp.lv}〜`,
               )
             )}
           </div>
         </div>
         {/* デッキ（コンパクト） */}
         <div className="mt-3 rounded-3xl p-3.5" style={{ background: "rgba(255,248,226,.94)", border: "2.5px solid #c9962e" }}>
-          <p className="text-[12px] font-black tracking-widest" style={{ color: "#8a5f10" }}>バトルデッキ（全回復で決戦）</p>
+          <p className="text-[12px] font-black tracking-widest" style={{ color: "#8a5f10" }}>バトルデッキ（HPはウェーブ間引き継ぎ）</p>
           {deck.cards.length ? (
             <>
               <p className="nda-clamp1 mt-1 text-[16px] font-black" style={{ color: "#4a3200" }}>{deck.cards.map((c) => c.name).join(" / ")}</p>
@@ -1783,7 +1868,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
           <p className="mt-3 rounded-full px-4 py-2 text-center text-[14px] font-black" style={{ background: "#8a5a1e", color: "#fff3cf" }}>{rewardMsg}</p>
         )}
         <p className="mt-5 text-center text-[12.5px] font-bold" style={{ color: "#8a6a24" }}>
-          各話は会話→1回の決戦→会話で終わるよ。負けても全回復で再挑戦できるよ
+          通常話は2ウェーブ、ボス話（第10話・第14話）は3ウェーブだよ。HPはウェーブ間で引き継がれるよ
         </p>
       </div>
     </div>
