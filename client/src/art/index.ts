@@ -191,6 +191,7 @@ import { ART as ART_meowscarada_v2 } from "./meowscarada-v2"; // nda-meowscarada
 import { ART as ART_subete_ubaune } from "./subete-ubaune"; // nda-subete-ubaune-v1
 import { ART as ART_shisa_v2 } from "./shisa-v2"; // nda-shisa-v2
 import { ART as ART_koraidon_v2 } from "./koraidon-v2"; // nda-koraidon-v2
+import { ART as ART_miraidon_v2 } from "./miraidon-v2"; // nda-miraidon-v2
 import { ART as ART_tutorial_rentals } from "./tutorial-rentals"; // nda-tutorial-rentals-v1
 import { ART as ART_jojo } from "./jojo";
 import { ART as ART_hunterhunter } from "./hunterhunter";
@@ -620,7 +621,8 @@ export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string
   ...ART_meowscarada_v2, // nda-meowscarada-v2 新規絵・旧絵より後勝ち
   ...ART_subete_ubaune, // nda-subete-ubaune-v1 新規絵
   ...ART_shisa_v2, // nda-shisa-v2 新規絵・旧絵より後勝ち
-  ...ART_koraidon_v2, // nda-koraidon-v2 新規絵・旧絵より後勝ち（最末尾）
+  ...ART_koraidon_v2, // nda-koraidon-v2 新規絵・旧絵より後勝ち
+  ...ART_miraidon_v2, // nda-miraidon-v2 新規絵・旧絵より後勝ち（最末尾）
 };
 
 export const ITEM_ART: Record<string, { src: string; objectPosition: string }> = {

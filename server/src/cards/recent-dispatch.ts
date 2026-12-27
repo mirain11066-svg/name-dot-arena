@@ -82,9 +82,11 @@ import { meowscarada20261227Card } from "./meowscarada-20261227"; // nda-meowsca
 import { subeteUbaune20261227Card } from "./subete-ubaune-20261227"; // nda-subete-ubaune-v1
 import { shisa20261227Card } from "./shisa-20261227"; // nda-shisa-v2
 import { koraidon20261227Card } from "./koraidon-20261227"; // nda-koraidon-v2
+import { miraidon20261227Card } from "./miraidon-20261227"; // nda-miraidon-v2
 import { linnay20261227Card } from "./linnay-20261227"; // nda-linnay-v1
 import { veronica20261227Card } from "./veronica-20261227"; // nda-veronica-v1
 export function recentFixedCard(name) {
+  const mrd = miraidon20261227Card(name); if (mrd) return mrd; // nda-miraidon-v2 ミライドン乃木憂助仕様で既存上書き・species miraidon維持
   const krd = koraidon20261227Card(name); if (krd) return krd; // nda-koraidon-v2 コライドン乃木憂助仕様で既存上書き・species koraidon維持
   const shs = shisa20261227Card(name); if (shs) return shs; // nda-shisa-v2 シーサー乃木憂助仕様で既存上書き・species shisa維持
   const sub = subeteUbaune20261227Card(name); if (sub) return sub; // nda-subete-ubaune-v1 スベテ・ウバウネ乃木憂助仕様・LR

@@ -658,3 +658,8 @@ for (const alias of ["シーサー", "しーさー", "Shisa", "shisa", "ちい�
 for (const alias of ["コライドン", "こらいどん", "Koraidon", "koraidon", "ポケモンのコライドン", "コライドン（ポケモン）", "ポケットモンスターのコライドン", "コライドン（ポケットモンスター）", "ぽけもんのこらいどん"]) {
   ALIAS_CANONICAL[alias] = "コライドン";
 }
+
+// nda-miraidon-v2 ミライドン（ポケモン）別名
+for (const alias of ["ミライドン", "みらいどん", "Miraidon", "miraidon", "ポケモンのミライドン", "ミライドン（ポケモン）", "ポケットモンスターのミライドン", "ミライドン（ポケットモンスター）", "ぽけもんのみらいどん"]) {
+  ALIAS_CANONICAL[alias] = "ミライドン";
+}
