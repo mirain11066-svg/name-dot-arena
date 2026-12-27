@@ -198,6 +198,7 @@ import { ART as ART_bellatrix_v1 } from "./bellatrix-v1"; // nda-bellatrix-v1
 import { ART as ART_drum_vivant_v2 } from "./drum-vivant-v2"; // nda-drum-vivant-v2
 import { ART as ART_jane_doe_v2 } from "./jane-doe-v2"; // nda-jane-doe-v2
 import { ART as ART_lindverne_v1 } from "./lindverne-v1"; // nda-lindverne-v1
+import { ART as ART_motsuaki_gaki_v1 } from "./motsuaki-gaki-v1"; // nda-motsuaki-gaki-v1
 import { ART as ART_tutorial_rentals } from "./tutorial-rentals"; // nda-tutorial-rentals-v1
 import { ART as ART_jojo } from "./jojo";
 import { ART as ART_hunterhunter } from "./hunterhunter";
@@ -634,7 +635,8 @@ export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string
   ...ART_bellatrix_v1, // nda-bellatrix-v1 新規絵
   ...ART_drum_vivant_v2, // nda-drum-vivant-v2 新規絵・旧絵より後勝ち
   ...ART_jane_doe_v2, // nda-jane-doe-v2 新規絵・旧絵より後勝ち
-  ...ART_lindverne_v1, // nda-lindverne-v1 新規絵（最末尾）
+  ...ART_lindverne_v1, // nda-lindverne-v1 新規絵
+  ...ART_motsuaki_gaki_v1, // nda-motsuaki-gaki-v1 新規絵（最末尾）
 };
 
 export const ITEM_ART: Record<string, { src: string; objectPosition: string }> = {
