@@ -201,8 +201,8 @@ export function jiraiyaCard(name: string): GeneratedCard {
   // Ability 蝦蟇仙人: first time at/below half HP he enters
   // 仙人モード once — こうげき/すばやさ +1 stage and mend
   // 10% of max HP, with the ability cut-in (battle.tsx).
-  // 火遁・蝦蟇油炎弾 sweeps all foes, 30% burn, CT3.
-  return extraFixedCard("自来也", { epithet: "白夜叉", classId: "hero", elementId: "flame", subElementId: null, hp: 1050, atk: 44, spd: 38, form: "humanoid", species: "jiraiya", skin: "#ffe0d0", hair: "#e8ecf2", primary: "#8a2a2a", secondary: "#ffffff", accent: "#8a2a2a", s1: ["螺旋丸", 250, "brave"], d1: "チャクラを球状に圧縮し、近距離から相手1体に強烈な一撃を叩き込む。", s2: ["火遁・蝦蟇油炎弾", 135, "flame"], d2: "蝦蟇の油に火を放ち、遠距離から敵全体を焼く。命中した相手を30%でやけど状態にする。使った後は3ターン使えない。", ab: ["蝦蟇仙人", "自分のHPが50%以下になった時、仙人モードに変身する。1試合に1回のみで、戻ることはできない。"] });
+  // 火遁・蝦蟇油炎弾 sweeps all foes, 30% burn, CT1.
+  return extraFixedCard("自来也", { epithet: "白夜叉", classId: "hero", elementId: "flame", subElementId: null, hp: 1050, atk: 44, spd: 38, form: "humanoid", species: "jiraiya", skin: "#ffe0d0", hair: "#e8ecf2", primary: "#8a2a2a", secondary: "#ffffff", accent: "#8a2a2a", s1: ["螺旋丸", 250, "brave"], d1: "チャクラを球状に圧縮し、近距離から相手1体に強烈な一撃を叩き込む。", s2: ["火遁・蝦蟇油炎弾", 135, "flame"], d2: "蝦蟇の油に火を放ち、遠距離から敵全体を焼く。命中した相手を30%でやけど状態にする。使った後は1ターン使えない。", ab: ["蝦蟇仙人", "自分のHPが50%以下になった時、仙人モードに変身する。1試合に1回のみで、戻ることはできない。"] });
 }
 export const TSUNADE_NAMES = ["綱手", "つなで", "五代目火影", "Tsunade"];
 export function tsunadeCard(name: string): GeneratedCard {
@@ -211,8 +211,8 @@ export function tsunadeCard(name: string): GeneratedCard {
   // in remapHpForBalance), こうげき 46, すばやさ 32.
   // Ability 百豪の術: first time at/below half HP, heal
   // 20% once (battle.tsx). 蛞蝓大活劇 is an all-ally
-  // heal of 120 with CT3 (battle.tsx / game.ts).
-  return extraFixedCard("綱手", { epithet: "伝説の三忍・五代目火影", classId: "hero", elementId: "light", subElementId: null, hp: 1050, atk: 46, spd: 32, form: "humanoid", species: "tsunade", skin: "#ffe0d0", hair: "#f6e3c0", primary: "#2e7d5b", secondary: "#ffffff", accent: "#2e7d5b", s1: ["怪力", 280, "brave"], d1: "チャクラを拳に集中させ、近距離から強烈な一撃を叩き込む。", s2: ["蛞蝓大活劇", 120, "light"], d2: "カツユを召喚して味方全体を120回復する。使った後は3ターン使えない。", ab: ["百豪の術", "自分のHPが初めて最大HPの50%以下になった時、最大HPの20%を回復する。1試合に1回のみ。"] });
+  // heal of 120 with CT1 (battle.tsx / game.ts).
+  return extraFixedCard("綱手", { epithet: "伝説の三忍・五代目火影", classId: "hero", elementId: "light", subElementId: null, hp: 1050, atk: 46, spd: 32, form: "humanoid", species: "tsunade", skin: "#ffe0d0", hair: "#f6e3c0", primary: "#2e7d5b", secondary: "#ffffff", accent: "#2e7d5b", s1: ["怪力", 280, "brave"], d1: "チャクラを拳に集中させ、近距離から強烈な一撃を叩き込む。", s2: ["蛞蝓大活劇", 120, "light"], d2: "カツユを召喚して味方全体を120回復する。使った後は1ターン使えない。", ab: ["百豪の術", "自分のHPが初めて最大HPの50%以下になった時、最大HPの20%を回復する。1試合に1回のみ。"] });
 }
 export const OROCHIMARU_NAMES = ["大蛇丸", "おろちまる", "Orochimaru"];
 export function orochimaruCard(name: string): GeneratedCard {
@@ -247,8 +247,8 @@ export function itachiCard(name: string): GeneratedCard {
   // 暁の天才・万華鏡写輪眼の使い手, ダークネス, HP 920
   // (pinned in remapHpForBalance), こうげき 46, すばやさ 47.
   // Ability 天照: landed attacks burn (battle.tsx riders);
-  // 月読 drops こうげき, 十拳剣 seals 1 turn, CT3 (game.ts).
-  return extraFixedCard("うちはイタチ", { epithet: "暁の天才・万華鏡写輪眼の使い手", classId: "hero", elementId: "dark", subElementId: null, hp: 920, atk: 46, spd: 47, form: "humanoid", species: "itachi", skin: "#ffe0d0", hair: "#1a1a22", primary: "#23232e", secondary: "#ffffff", accent: "#c03a2a", s1: ["月読", 220, "dark"], d1: "相手1体を遠距離から幻術にかける。相手のこうげきを1段階低下させる。", s2: ["須佐能乎・十拳剣", 280, "light"], d2: "須佐能乎が近距離から十拳剣で相手を斬りつける。命中した相手を1ターン封印状態にする。使った後は3ターン使えない。", ab: ["天照", "自分の攻撃が命中した相手をやけど状態にする。"] });
+  // 月読 drops こうげき, 十拳剣 seals 1 turn, CT1 (game.ts).
+  return extraFixedCard("うちはイタチ", { epithet: "暁の天才・万華鏡写輪眼の使い手", classId: "hero", elementId: "dark", subElementId: null, hp: 920, atk: 46, spd: 47, form: "humanoid", species: "itachi", skin: "#ffe0d0", hair: "#1a1a22", primary: "#23232e", secondary: "#ffffff", accent: "#c03a2a", s1: ["月読", 220, "dark"], d1: "相手1体を遠距離から幻術にかける。相手のこうげきを1段階低下させる。", s2: ["須佐能乎・十拳剣", 280, "light"], d2: "須佐能乎が近距離から十拳剣で相手を斬りつける。命中した相手を1ターン封印状態にする。使った後は1ターン使えない。", ab: ["天照", "自分の攻撃が命中した相手をやけど状態にする。"] });
 }
 export const KISAME_NAMES = ["干柿鬼鮫", "鬼鮫", "Kisame Hoshigaki", "Kisame"];
 export function kisameCard(name: string): GeneratedCard {
@@ -256,8 +256,8 @@ export function kisameCard(name: string): GeneratedCard {
   // 霧隠れの怪人, ウォータ, HP 1050 (pinned), こうげき 43,
   // すばやさ 34. Ability 鮫肌: close-range hits mend 20%
   // of damage dealt; 大鮫弾 strips 1 こうげき buff stage,
-  // CT3 (battle.tsx / game.ts).
-  return extraFixedCard("干柿鬼鮫", { epithet: "霧隠れの怪人", classId: "monster", elementId: "water", subElementId: null, hp: 1050, atk: 43, spd: 34, form: "humanoid", species: "kisame", skin: "#7fb2d9", hair: "#3a4a8a", primary: "#23232e", secondary: "#ffffff", accent: "#c03a2a", s1: ["水遁・水鮫弾の術", 220, "water"], d1: "水の鮫を遠距離から相手1体に襲いかからせる。", s2: ["水遁・大鮫弾の術", 120, "water"], d2: "巨大な水の鮫で遠距離から敵全体を攻撃する。相手のこうげき上昇を1段階解除する。使った後は3ターン使えない。", ab: ["鮫肌", "相手に近距離攻撃を命中させた時、自分のHPを与えたダメージの20%回復する。"] });
+  // CT1 (battle.tsx / game.ts).
+  return extraFixedCard("干柿鬼鮫", { epithet: "霧隠れの怪人", classId: "monster", elementId: "water", subElementId: null, hp: 1050, atk: 43, spd: 34, form: "humanoid", species: "kisame", skin: "#7fb2d9", hair: "#3a4a8a", primary: "#23232e", secondary: "#ffffff", accent: "#c03a2a", s1: ["水遁・水鮫弾の術", 220, "water"], d1: "水の鮫を遠距離から相手1体に襲いかからせる。", s2: ["水遁・大鮫弾の術", 120, "water"], d2: "巨大な水の鮫で遠距離から敵全体を攻撃する。相手のこうげき上昇を1段階解除する。使った後は1ターン使えない。", ab: ["鮫肌", "相手に近距離攻撃を命中させた時、自分のHPを与えたダメージの20%回復する。"] });
 }
 export const DEIDARA_NAMES = ["デイダラ", "でいだら", "Deidara"];
 export function deidaraCard(name: string): GeneratedCard {
@@ -265,8 +265,8 @@ export function deidaraCard(name: string): GeneratedCard {
   // 爆遁の芸術家, ファイア, HP 850 (pinned), こうげき 38,
   // すばやさ 41. Ability 起爆粘土: ranged hits leave the
   // foe すくみ (ひるみ) at 20% (battle.tsx rider);
-  // C2・ドラゴン is all-target CT3 (game.ts).
-  return extraFixedCard("デイダラ", { epithet: "爆遁の芸術家", classId: "hero", elementId: "flame", subElementId: null, hp: 850, atk: 38, spd: 41, form: "humanoid", species: "deidara", skin: "#ffe0d0", hair: "#f6e3c0", primary: "#23232e", secondary: "#ffffff", accent: "#c03a2a", s1: ["C3", 280, "flame"], d1: "起爆粘土の爆発で相手1体を遠距離から攻撃する。", s2: ["C2・ドラゴン", 120, "flame"], d2: "粘土のドラゴンの爆発で敵全体を遠距離から攻撃する。使った後は3ターン使えない。", ab: ["起爆粘土", "自分の遠距離攻撃で相手にダメージを与えた時、20%で相手をひるみ状態にする。"] });
+  // C2・ドラゴン is all-target CT1 (game.ts).
+  return extraFixedCard("デイダラ", { epithet: "爆遁の芸術家", classId: "hero", elementId: "flame", subElementId: null, hp: 850, atk: 38, spd: 41, form: "humanoid", species: "deidara", skin: "#ffe0d0", hair: "#f6e3c0", primary: "#23232e", secondary: "#ffffff", accent: "#c03a2a", s1: ["C3", 280, "flame"], d1: "起爆粘土の爆発で相手1体を遠距離から攻撃する。", s2: ["C2・ドラゴン", 120, "flame"], d2: "粘土のドラゴンの爆発で敵全体を遠距離から攻撃する。使った後は1ターン使えない。", ab: ["起爆粘土", "自分の遠距離攻撃で相手にダメージを与えた時、20%で相手をひるみ状態にする。"] });
 }
 export const SASORI_NAMES = ["サソリ", "さそり", "赤砂のサソリ", "Sasori"];
 export function sasoriCard(name: string): GeneratedCard {
@@ -310,9 +310,9 @@ export function painCard(name: string): GeneratedCard {
   // 30% chance to drop the attacker's こうげき 1 stage.
   // 神羅天征 （遠・全体・ダークネス, 240) drops each hit
   // foe's すばやさ 1 stage at 30%; 地爆天星 （遠・単・
-  // グラウンド, 280, CT3) leaves the foe すくみ
+  // グラウンド, 280, CT1) leaves the foe すくみ
   // (battle.tsx painOnHit).
-  return extraFixedCard("ペイン", { epithet: "暁のリーダー", classId: "hero", elementId: "dark", subElementId: "psycho", hp: 1000, atk: 44, spd: 42, form: "humanoid", species: "pain", skin: "#ffe0d0", hair: "#e8862a", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["神羅天征", 240, "dark"], d1: "万象を弾き飛ばす斥力で、遠距離から敵全体を攻撃する。30%の確率で相手のすばやさを1段階低下させる。", s2: ["地爆天星", 280, "earth"], d2: "黒い球体を中心に周囲の地形を引き寄せ、遠距離から相手1体を封じ込める。命中した相手をすくみ状態にする。使った後は3ターン使えない。", ab: ["輪廻眼", "攻撃を受けた時、30%の確率で相手のこうげきを1段階低下させる。"] });
+  return extraFixedCard("ペイン", { epithet: "暁のリーダー", classId: "hero", elementId: "dark", subElementId: "psycho", hp: 1000, atk: 44, spd: 42, form: "humanoid", species: "pain", skin: "#ffe0d0", hair: "#e8862a", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["神羅天征", 240, "dark"], d1: "万象を弾き飛ばす斥力で、遠距離から敵全体を攻撃する。30%の確率で相手のすばやさを1段階低下させる。", s2: ["地爆天星", 280, "earth"], d2: "黒い球体を中心に周囲の地形を引き寄せ、遠距離から相手1体を封じ込める。命中した相手をすくみ状態にする。使った後は1ターン使えない。", ab: ["輪廻眼", "攻撃を受けた時、30%の確率で相手のこうげきを1段階低下させる。"] });
 }
 export const NAGATO_NAMES = ["長門", "Nagato"];
 export function nagatoCard(name: string): GeneratedCard {
@@ -382,8 +382,8 @@ export function tobiramaCard(name: string): GeneratedCard {
   // 卑劣様, ウォータ, HP 950 (pinned in
   // remapHpForBalance), こうげき 44, すばやさ 48.
   // Ability 卑劣な戦術: KO heal 10% (battle.tsx).
-  // 互乗起爆札 is 70x4 CT3 (game.ts).
-  return extraFixedCard("千手扉間", { epithet: "卑劣様", classId: "hero", elementId: "water", subElementId: null, hp: 950, atk: 44, spd: 48, form: "humanoid", species: "tobirama", skin: "#ffe0d0", hair: "#e8ecf2", primary: "#2a4d9b", secondary: "#ffffff", accent: "#2a4d9b", s1: ["水遁・水龍弾の術", 250, "water"], d1: "水で巨大な龍を作り出し、相手1体に遠距離から襲いかからせる。", s2: ["互乗起爆札", 70, "flame"], d2: "起爆札を連続して召喚し、爆発を連鎖させて相手1体を遠距離から4回攻撃する。使った後は3ターン使えない。", ab: ["卑劣な戦術", "自分の攻撃で相手を倒した時、自分のHPを最大HPの10%回復する。"] });
+  // 互乗起爆札 is 70x4 CT1 (game.ts).
+  return extraFixedCard("千手扉間", { epithet: "卑劣様", classId: "hero", elementId: "water", subElementId: null, hp: 950, atk: 44, spd: 48, form: "humanoid", species: "tobirama", skin: "#ffe0d0", hair: "#e8ecf2", primary: "#2a4d9b", secondary: "#ffffff", accent: "#2a4d9b", s1: ["水遁・水龍弾の術", 250, "water"], d1: "水で巨大な龍を作り出し、相手1体に遠距離から襲いかからせる。", s2: ["互乗起爆札", 70, "flame"], d2: "起爆札を連続して召喚し、爆発を連鎖させて相手1体を遠距離から4回攻撃する。使った後は1ターン使えない。", ab: ["卑劣な戦術", "自分の攻撃で相手を倒した時、自分のHPを最大HPの10%回復する。"] });
 }
 export const HIRUZEN_NAMES = ["猿飛ヒルゼン", "さるとびひるぜん", "三代目火影", "ヒルゼン", "Hiruzen Sarutobi", "Hiruzen"];
 export function hiruzenCard(name: string): GeneratedCard {
@@ -391,10 +391,10 @@ export function hiruzenCard(name: string): GeneratedCard {
   // 三代目火影, ファイア・グラウンド, HP 960 (pinned),
   // こうげき 41, すばやさ 36. 忍の神 raises こうげき
   // 1 stage on every hit (max +3); 火遁・火龍炎弾
-  // burns at 30%; 屍鬼封尽 is powerless 近・単 CT3,
+  // burns at 30%; 屍鬼封尽 is powerless 近・単 CT1,
   // seals the foe and costs 30% of current HP
   // (battle.tsx hiruzenOnHit / useHiruzenSupport).
-  return extraFixedCard("猿飛ヒルゼン", { epithet: "三代目火影", classId: "hero", elementId: "flame", subElementId: "earth", hp: 960, atk: 41, spd: 36, form: "humanoid", species: "hiruzen", skin: "#ffe0d0", hair: "#e8e2d0", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["火遁・火龍炎弾", 250, "flame"], d1: "三方向から炎の龍を遠距離で放ち、相手1体を焼き尽くす。30%の確率で相手をやけど状態にする。", s2: ["屍鬼封尽", 0, "light"], d2: "死神を呼び、近距離で相手1体の魂を封じて封印状態にする。自身のHPが現在の30%減少する。使った後は3ターン使えない。", ab: ["忍の神", "攻撃が命中した時、こうげきを1段階上昇させる。上昇は最大3段階まで重なる。"] });
+  return extraFixedCard("猿飛ヒルゼン", { epithet: "三代目火影", classId: "hero", elementId: "flame", subElementId: "earth", hp: 960, atk: 41, spd: 36, form: "humanoid", species: "hiruzen", skin: "#ffe0d0", hair: "#e8e2d0", primary: "#23232e", secondary: "#ffffff", accent: "#23232e", s1: ["火遁・火龍炎弾", 250, "flame"], d1: "三方向から炎の龍を遠距離で放ち、相手1体を焼き尽くす。30%の確率で相手をやけど状態にする。", s2: ["屍鬼封尽", 0, "light"], d2: "死神を呼び、近距離で相手1体の魂を封じて封印状態にする。自身のHPが現在の30%減少する。使った後は1ターン使えない。", ab: ["忍の神", "攻撃が命中した時、こうげきを1段階上昇させる。上昇は最大3段階まで重なる。"] });
 }
 export const MINATO_NAMES = ["波風ミナト", "ミナト", "みなと", "なみかぜミナト", "四代目火影", "Minato Namikaze", "Minato"];
 export function minatoCard(name: string): GeneratedCard {
@@ -402,8 +402,8 @@ export function minatoCard(name: string): GeneratedCard {
   // 木ノ葉の黄色い閃光, ウィンド, HP 950 (pinned in
   // remapHpForBalance), こうげき 44, すばやさ 50.
   // Ability 飛雷神の術: first attack taken deals 30% less
-  // and raises すばやさ 1 stage (battle.tsx). 二の段 CT3.
-  return extraFixedCard("波風ミナト", { epithet: "木ノ葉の黄色い閃光", classId: "hero", elementId: "wind", subElementId: null, hp: 950, atk: 44, spd: 50, form: "humanoid", species: "minato", skin: "#ffe0d0", hair: "#f4c92f", primary: "#ffffff", secondary: "#ffffff", accent: "#c03a2a", s1: ["光輪冷菓発起旋毛自来也双式ノ丸", 230, "brave"], d1: "螺旋丸を近距離から相手1体に叩き込む。", s2: ["飛雷神・二の段", 140, "wind"], d2: "飛雷神で瞬時に間合いを詰め、近距離から敵全体を攻撃する。使った後は3ターン使えない。", ab: ["飛雷神の術", "相手から攻撃を受ける時、1試合に1回だけ、その攻撃のダメージを30%軽減する。さらに、自分のすばやさを1段階上昇させる。"] });
+  // and raises すばやさ 1 stage (battle.tsx). 二の段 CT1.
+  return extraFixedCard("波風ミナト", { epithet: "木ノ葉の黄色い閃光", classId: "hero", elementId: "wind", subElementId: null, hp: 950, atk: 44, spd: 50, form: "humanoid", species: "minato", skin: "#ffe0d0", hair: "#f4c92f", primary: "#ffffff", secondary: "#ffffff", accent: "#c03a2a", s1: ["光輪冷菓発起旋毛自来也双式ノ丸", 230, "brave"], d1: "螺旋丸を近距離から相手1体に叩き込む。", s2: ["飛雷神・二の段", 140, "wind"], d2: "飛雷神で瞬時に間合いを詰め、近距離から敵全体を攻撃する。使った後は1ターン使えない。", ab: ["飛雷神の術", "相手から攻撃を受ける時、1試合に1回だけ、その攻撃のダメージを30%軽減する。さらに、自分のすばやさを1段階上昇させる。"] });
 }
 export const KUSHINA_NAMES = ["うずまきクシナ", "クシナ", "Kushina Uzumaki", "Kushina"];
 export function kushinaCard(name: string): GeneratedCard {
@@ -436,9 +436,9 @@ export function danzoCard(name: string): GeneratedCard {
   // こうげき 40, すばやさ 40. イザナギ survives a
   // lethal blow once at 1 HP and raises こうげき 1
   // stage; 風遁・真空連波 drops foe こうげき at 30%;
-  // 裏四象封印 is 遠・全体 CT3 and costs 30% of
+  // 裏四象封印 is 遠・全体 CT1 and costs 30% of
   // current HP (battle.tsx danzoOnHit / revival).
-  return extraFixedCard("志村ダンゾウ", { epithet: "根の首領", classId: "hero", elementId: "wind", subElementId: "dark", hp: 950, atk: 40, spd: 40, form: "humanoid", species: "danzo", skin: "#ffe0d0", hair: "#2a2018", primary: "#3a3f4a", secondary: "#ffffff", accent: "#3a3f4a", s1: ["風遁・真空連波", 250, "wind"], d1: "真空の刃を遠距離から連続で放ち、相手1体を切り裂く。30%の確率で相手のこうげきを1段階低下させる。", s2: ["裏四象封印", 170, "dark"], d2: "体内の封印を解放し、遠距離から敵全体を吸い込む。自身のHPが現在の30%減少する。使った後は3ターン使えない。", ab: ["イザナギ", "倒される攻撃を受けた時、1試合に1回だけHP1で耐え、こうげきを1段階上昇させる。"] });
+  return extraFixedCard("志村ダンゾウ", { epithet: "根の首領", classId: "hero", elementId: "wind", subElementId: "dark", hp: 950, atk: 40, spd: 40, form: "humanoid", species: "danzo", skin: "#ffe0d0", hair: "#2a2018", primary: "#3a3f4a", secondary: "#ffffff", accent: "#3a3f4a", s1: ["風遁・真空連波", 250, "wind"], d1: "真空の刃を遠距離から連続で放ち、相手1体を切り裂く。30%の確率で相手のこうげきを1段階低下させる。", s2: ["裏四象封印", 170, "dark"], d2: "体内の封印を解放し、遠距離から敵全体を吸い込む。自身のHPが現在の30%減少する。使った後は1ターン使えない。", ab: ["イザナギ", "倒される攻撃を受けた時、1試合に1回だけHP1で耐え、こうげきを1段階上昇させる。"] });
 }
 export const IRUKA_NAMES = ["うみのイルカ", "イルカ", "Iruka Umino", "Iruka"];
 export function irukaCard(name: string): GeneratedCard {
@@ -513,7 +513,7 @@ export function kaguyaCard(name: string): GeneratedCard {
   // remapHpForBalance), こうげき 48, すばやさ 42.
   // Ability 不死身の神樹: 20% less damage taken and
   // 5% max-HP regen at round end (battle.tsx).
-  return extraFixedCard("大筒木カグヤ", { epithet: "卯の女神", classId: "mage", elementId: "light", subElementId: "psycho", hp: 2900, atk: 48, spd: 42, form: "humanoid", species: "kaguya", skin: "#e8ecf2", hair: "#bcd2e8", primary: "#ffffff", secondary: "#ffffff", accent: "#c03a2a", s1: ["共殺の灰骨", 280, "dark"], d1: "灰色の骨を遠距離から相手1体に放つ。40%の確率で相手を石化状態にする。", s2: ["膨脹求道玉", 150, "psycho"], d2: "巨大な求道玉を遠距離から敵全体にぶつける。相手全員の能力上昇を解除する。使った後は3ターン使えない。", ab: ["不死身の神樹", "受けるダメージを20%軽減する。ターン終了時、最大HPの5%を回復する。"] });
+  return extraFixedCard("大筒木カグヤ", { epithet: "卯の女神", classId: "mage", elementId: "light", subElementId: "psycho", hp: 2900, atk: 48, spd: 42, form: "humanoid", species: "kaguya", skin: "#e8ecf2", hair: "#bcd2e8", primary: "#ffffff", secondary: "#ffffff", accent: "#c03a2a", s1: ["共殺の灰骨", 280, "dark"], d1: "灰色の骨を遠距離から相手1体に放つ。40%の確率で相手を石化状態にする。", s2: ["膨脹求道玉", 150, "psycho"], d2: "巨大な求道玉を遠距離から敵全体にぶつける。相手全員の能力上昇を解除する。使った後は1ターン使えない。", ab: ["不死身の神樹", "受けるダメージを20%軽減する。ターン終了時、最大HPの5%を回復する。"] });
 }
 export const HAGOROMO_NAMES = ["大筒木ハゴロモ", "ハゴロモ", "おおつつきはごろも", "はごろも", "六道仙人", "Hagoromo Otsutsuki", "Hagoromo"];
 export function hagoromoCard(name: string): GeneratedCard {
@@ -521,8 +521,8 @@ export function hagoromoCard(name: string): GeneratedCard {
   // 六道仙人, ホーリー/サイコ, HP1080 pinned, こうげき48,
   // すばやさ38. 陰陽遁: ターン終了時味方全体5%回復+
   // 状態異常1つ解除 (battle.tsx). 求道玉280遠単30%封印CT1,
-  // 地爆天星150遠全30%すくみCT3. nda-hagoromo-photo-v1
-  return extraFixedCard("大筒木ハゴロモ", { epithet: "六道仙人", classId: "mage", elementId: "light", subElementId: "psycho", hp: 1080, atk: 48, spd: 38, form: "humanoid", species: "hagoromo", skin: "#e8ddc8", hair: "#d8d2c2", primary: "#ffffff", secondary: "#ffffff", accent: "#c03a2a", s1: ["求道玉", 280, "psycho"], d1: "黒い求道玉を遠距離から敵1体に放つ。30%の確率で相手を封印状態にする。使用後は1ターン休む。", s2: ["地爆天星", 150, "light"], d2: "大地を巻き上げて敵全体を遠距離から封じ込める。30%の確率で相手をすくみ状態にする。使用後は3ターン休む。", ab: ["陰陽遁", "ターン終了時、味方全体のHPを最大HPの5%回復し、状態異常を1つ解除する。"] });
+  // 地爆天星150遠全30%すくみCT1. nda-hagoromo-photo-v1
+  return extraFixedCard("大筒木ハゴロモ", { epithet: "六道仙人", classId: "mage", elementId: "light", subElementId: "psycho", hp: 1080, atk: 48, spd: 38, form: "humanoid", species: "hagoromo", skin: "#e8ddc8", hair: "#d8d2c2", primary: "#ffffff", secondary: "#ffffff", accent: "#c03a2a", s1: ["求道玉", 280, "psycho"], d1: "黒い求道玉を遠距離から敵1体に放つ。30%の確率で相手を封印状態にする。使用後は1ターン休む。", s2: ["地爆天星", 150, "light"], d2: "大地を巻き上げて敵全体を遠距離から封じ込める。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。", ab: ["陰陽遁", "ターン終了時、味方全体のHPを最大HPの5%回復し、状態異常を1つ解除する。"] });
 }
 export const SHISUI_NAMES = ["うちはシスイ", "シスイ", "Shisui Uchiha", "Shisui"];
 export function shisuiCard(name: string): GeneratedCard {

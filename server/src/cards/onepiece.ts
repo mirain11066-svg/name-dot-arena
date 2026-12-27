@@ -647,7 +647,7 @@ export function kaidoCard(name: string): GeneratedCard {
   // transforms into 青龍形態 once at/below half HP
   // (battle.tsx; form in game.ts kaidoSeiryuForm).
   // Art embedded-art/kaido-art.webp (dot4).
-  return extraFixedCard("カイドウ", { epithet: "百獣のカイドウ", classId: "monster", elementId: "dragon", subElementId: "brave", hp: 2800, atk: 50, spd: 38, form: "dragon", species: "kaido", skin: "#c98a5e", hair: "#2a1a3a", primary: "#5e2a8a", secondary: "#ffffff", accent: "#7cc7ff", s1: ["雷鳴八卦", 290, "thunder"], d1: "金棒に覇気と雷を纏わせ、近距離から相手1体を打ち据える。30%の確率で相手を麻痺状態にする。使った後は1ターン使えない。", s2: ["熱息", 150, "flame"], d2: "灼熱の息を遠距離から敵全体へ吐き出す。30%の確率で相手をやけど状態にする。使った後は3ターン使えない。", ab: ["世界最強の生物", "HPが50%以下になった時、1試合に1回だけ青龍形態に変身する。残りHPを引き継ぎ、戻ることはできない。"] });
+  return extraFixedCard("カイドウ", { epithet: "百獣のカイドウ", classId: "monster", elementId: "dragon", subElementId: "brave", hp: 2800, atk: 50, spd: 38, form: "dragon", species: "kaido", skin: "#c98a5e", hair: "#2a1a3a", primary: "#5e2a8a", secondary: "#ffffff", accent: "#7cc7ff", s1: ["雷鳴八卦", 290, "thunder"], d1: "金棒に覇気と雷を纏わせ、近距離から相手1体を打ち据える。30%の確率で相手を麻痺状態にする。使った後は1ターン使えない。", s2: ["熱息", 150, "flame"], d2: "灼熱の息を遠距離から敵全体へ吐き出す。30%の確率で相手をやけど状態にする。使った後は1ターン使えない。", ab: ["世界最強の生物", "HPが50%以下になった時、1試合に1回だけ青龍形態に変身する。残りHPを引き継ぎ、戻ることはできない。"] });
 }
 export const BIGMOM_NAMES = ["シャーロット・リンリン", "ビッグ・マム", "Big Mom", "Charlotte Linlin"];
 export function bigmomCard(name: string): GeneratedCard {
@@ -940,5 +940,5 @@ export function picaCard(name: string): GeneratedCard {
   // (pinned), こうげき45, すばやさ20. Ability 石の体:
   // damage taken -20%, 30% status nullify (battle.tsx).
   // Art embedded-art/pica-art.webp (dot2).
-  return extraFixedCard("ピーカ（巨大石像）", { epithet: "石の巨人", classId: "monster", elementId: "earth", subElementId: "metal", hp: 1050, atk: 45, spd: 20, form: "humanoid", species: "pica", skin: "#c8b8a8", hair: "#5a4a3a", primary: "#8a8a92", secondary: "#ffffff", accent: "#5a4a3a", s1: ["巨人の拳", 270, "earth"], d1: "巨大石像の拳で近距離から相手1体を叩き潰す。30%の確率で相手をすくみ状態にする。", s2: ["地形操作", 140, "earth"], d2: "地形を操って近距離の敵全体を押し潰す。30%の確率で相手を拘束状態にする。使った後は3ターン使えない。", ab: ["石の体", "石の体で受けるダメージが20%軽減され、状態異常を30%の確率で無効化する。"] });
+  return extraFixedCard("ピーカ（巨大石像）", { epithet: "石の巨人", classId: "monster", elementId: "earth", subElementId: "metal", hp: 1050, atk: 45, spd: 20, form: "humanoid", species: "pica", skin: "#c8b8a8", hair: "#5a4a3a", primary: "#8a8a92", secondary: "#ffffff", accent: "#5a4a3a", s1: ["巨人の拳", 270, "earth"], d1: "巨大石像の拳で近距離から相手1体を叩き潰す。30%の確率で相手をすくみ状態にする。", s2: ["地形操作", 140, "earth"], d2: "地形を操って近距離の敵全体を押し潰す。30%の確率で相手を拘束状態にする。使った後は1ターン使えない。", ab: ["石の体", "石の体で受けるダメージが20%軽減され、状態異常を30%の確率で無効化する。"] });
 }
