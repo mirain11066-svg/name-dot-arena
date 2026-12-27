@@ -37,6 +37,7 @@ import { LINNAY_EFFECTS } from "./linnay-effects"; // nda-linnay-v1
 import { ANARCHY_STOCKING_EFFECTS } from "./anarchy-stocking-effects"; // nda-anarchy-stocking-v1
 import { IRIS_BW2_EFFECTS } from "./iris-bw2-effects"; // nda-iris-bw2-v1
 import { YE_SHUNGUANG_EFFECTS } from "./ye-shunguang-effects"; // nda-ye-shunguang-v1
+import { STEELIX_EFFECTS } from "./steelix-effects"; // nda-steelix-v2
 import { MIKEY_EFFECTS } from "./mikey-effects"; // nda-mikey-v1
 import { KIZUNA_EFFECTS } from "./kizuna-effects"; // nda-kizuna-v1
 import { GINTOKI_EFFECTS } from "./gintoki-effects"; // nda-gintoki-v1
@@ -45,7 +46,7 @@ import { MITSURI_EFFECTS } from "./mitsuri-effects"; // nda-mitsuri-v1
 import { ZENITSU_EFFECTS } from "./zenitsu-effects"; // nda-zenitsu-v1
 import { SENYA_EFFECTS } from "./senya-effects"; // nda-senya-v1
 import { VERONICA_EFFECTS } from "./veronica-effects"; // nda-veronica-v1
-const TABLE_EFFECTS = { ...KAMEN_RIDER_EFFECTS, ...SENTAI_EFFECTS, ...PRECURE_EFFECTS, ...BSD_EFFECTS, ...YAIBA_EFFECTS, ...FFX_EFFECTS, ...FF20261219_EFFECTS, ...DQM4_EFFECTS, ...DQM3_EFFECTS, ...IRURUKA_EFFECTS, ...DQMSL_EFFECTS, ...YW3_EFFECTS, ...BLEACH_EFFECTS, ...BLEACH2_EFFECTS, ...HEROACA_EFFECTS, ...HEROACA2_EFFECTS, ...KIMETSU_EFFECTS, ...HAIKYUU_EFFECTS, ...GINTAMA_EFFECTS, ...SHINGEKI_EFFECTS, ...BLACKCLOVER_EFFECTS, ...TOKYOGHOUL_EFFECTS, ...KORUNI_EFFECTS, ...ROHAN_EFFECTS, ...JOSUKE_EFFECTS, ...JOTARO_EFFECTS, ...TETO_EFFECTS, ...LILLIE_EFFECTS, ...AKAI_EFFECTS, ...MIKU_EFFECTS, ...CONNIE_EFFECTS, ...HIKARI_EFFECTS, ...MIKEY_EFFECTS, ...KIZUNA_EFFECTS, ...GINTOKI_EFFECTS, ...AKAZA_EFFECTS, ...MITSURI_EFFECTS, ...ZENITSU_EFFECTS, ...SENYA_EFFECTS, ...VERONICA_EFFECTS, ...MARIE_EFFECTS, ...MOTOKO_EFFECTS, ...KORUNI_ZA_EFFECTS, ...LINNAY_EFFECTS, ...ANARCHY_STOCKING_EFFECTS, ...IRIS_BW2_EFFECTS, ...YE_SHUNGUANG_EFFECTS } // nda-ye-shunguang-v1 // nda-iris-bw2-v1 // nda-linnay-v1 // nda-koruni-za-v1 // nda-motoko-v1 // nda-veronica-v1; // nda-senya-v1; // nda-zenitsu-v1; // nda-gintoki-v1 // nda-kizuna-v1 // nda-miku-v1 // nda-teto-v1 // nda-koruni-v1 // nda-yw3-100-v1
+const TABLE_EFFECTS = { ...KAMEN_RIDER_EFFECTS, ...SENTAI_EFFECTS, ...PRECURE_EFFECTS, ...BSD_EFFECTS, ...YAIBA_EFFECTS, ...FFX_EFFECTS, ...FF20261219_EFFECTS, ...DQM4_EFFECTS, ...DQM3_EFFECTS, ...IRURUKA_EFFECTS, ...DQMSL_EFFECTS, ...YW3_EFFECTS, ...BLEACH_EFFECTS, ...BLEACH2_EFFECTS, ...HEROACA_EFFECTS, ...HEROACA2_EFFECTS, ...KIMETSU_EFFECTS, ...HAIKYUU_EFFECTS, ...GINTAMA_EFFECTS, ...SHINGEKI_EFFECTS, ...BLACKCLOVER_EFFECTS, ...TOKYOGHOUL_EFFECTS, ...KORUNI_EFFECTS, ...ROHAN_EFFECTS, ...JOSUKE_EFFECTS, ...JOTARO_EFFECTS, ...TETO_EFFECTS, ...LILLIE_EFFECTS, ...AKAI_EFFECTS, ...MIKU_EFFECTS, ...CONNIE_EFFECTS, ...HIKARI_EFFECTS, ...MIKEY_EFFECTS, ...KIZUNA_EFFECTS, ...GINTOKI_EFFECTS, ...AKAZA_EFFECTS, ...MITSURI_EFFECTS, ...ZENITSU_EFFECTS, ...SENYA_EFFECTS, ...VERONICA_EFFECTS, ...MARIE_EFFECTS, ...MOTOKO_EFFECTS, ...KORUNI_ZA_EFFECTS, ...LINNAY_EFFECTS, ...ANARCHY_STOCKING_EFFECTS, ...IRIS_BW2_EFFECTS, ...YE_SHUNGUANG_EFFECTS, ...STEELIX_EFFECTS } // nda-ye-shunguang-v1 // nda-iris-bw2-v1 // nda-linnay-v1 // nda-koruni-za-v1 // nda-motoko-v1 // nda-veronica-v1; // nda-senya-v1; // nda-zenitsu-v1; // nda-gintoki-v1 // nda-kizuna-v1 // nda-miku-v1 // nda-teto-v1 // nda-koruni-v1 // nda-yw3-100-v1
 
 // 表記統一 (2026-12-14): stored cards may still carry the
 // old wording; normalize at display / detection time.
@@ -84,6 +85,7 @@ export function defenseOf(c: {
   const lvBonus = c.cardLv ? Math.floor((Math.max(1, Math.min(100, c.cardLv)) - 1) / 8) : 0;
   if (c.name === "リンネー") return 36 + lvBonus; // nda-linnay-v1 指定ぼうぎょ36
   if (c.name === "葉瞬光") return 36 + lvBonus; // nda-ye-shunguang-v1 指定ぼうぎょ36
+  if (c.name === "ハガネール" || c.name === "メガハガネール") return 45 + lvBonus; // nda-steelix-v2 指定ぼうぎょ45（メガも同値）
   if (c.name === "アイリス（ポケモンBW2）") return 38 + lvBonus; // nda-iris-bw2-v1 指定ぼうぎょ38
   if (c.name === "アナーキー・ストッキング") return 37 + lvBonus; // nda-anarchy-stocking-v1 指定ぼうぎょ37
   if (c.name === "コルニ（ポケモンZA）") return 37 + lvBonus; // nda-koruni-za-v1 指定ぼうぎょ37

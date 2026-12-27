@@ -616,4 +616,8 @@ for (const alias of ["アイリス（ポケモンBW2）", "ポケモンBW2のア
 for (const alias of ["葉瞬光", "イェ・シュングァン", "いぇ・しゅんぐぁん", "イェシュングァン", "いぇしゅんぐぁん", "ようしゅんこう", "ヨウシュンコウ", "Ye Shunguang", "ye shunguang", "ゼンゼロの葉瞬光", "葉瞬光（ゼンゼロ）", "ゼンレスゾーンゼロの葉瞬光", "葉瞬光（ゼンレスゾーンゼロ）", "ぜんぜろのようしゅんこう"]) {
   ALIAS_CANONICAL[alias] = "葉瞬光";
 }
+// nda-steelix-v2 ハガネール別名
+for (const alias of ["ハガネール", "はがねーる", "Steelix", "steelix", "ポケモンのハガネール", "ハガネール（ポケモン）", "ポケットモンスターのハガネール", "ハガネール（ポケットモンスター）", "ぽけもんのはがねーる"]) {
+  ALIAS_CANONICAL[alias] = "ハガネール";
+}
 export var ROWLET_NAMES = ["モクロー", "Rowlet"];

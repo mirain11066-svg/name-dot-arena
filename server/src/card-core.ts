@@ -880,6 +880,7 @@ export function defenseForCard(c: {
   if (c.name === "重音テト") return 37; // nda-teto-v2 指定ぼうぎょ37
   if (c.name === "リンネー") return 36; // nda-linnay-v1 指定ぼうぎょ36
   if (c.name === "葉瞬光") return 36; // nda-ye-shunguang-v1 指定ぼうぎょ36
+  if (c.name === "ハガネール" || c.name === "メガハガネール") return 45; // nda-steelix-v2 指定ぼうぎょ45（メガも同値で劣化させない）
   if (c.name === "アイリス（ポケモンBW2）") return 38; // nda-iris-bw2-v1 指定ぼうぎょ38
   if (c.name === "アナーキー・ストッキング") return 37; // nda-anarchy-stocking-v1 指定ぼうぎょ37
   if (c.name === "コルニ（ポケモンZA）") return 37; // nda-koruni-za-v1 指定ぼうぎょ37
