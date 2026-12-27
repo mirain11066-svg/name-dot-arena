@@ -592,4 +592,8 @@ for (const alias of ["ヒカリ（ポケットモンスター）", "ひかり（
 for (const alias of ["マリィ", "まりぃ", "Marnie", "ガラルのマリィ", "マリィ（ポケットモンスター）", "ポケットモンスターのマリィ", "ポケモンのマリィ", "スパイクタウンのマリィ"]) {
   ALIAS_CANONICAL[alias] = "マリィ";
 }
+// nda-motoko-v1 草薙素子別名（草薙・少佐の単独表記は他キャラと衝突しうるため入れない）
+for (const alias of ["草薙素子", "くさなぎもとこ", "草薙素子（攻殻機動隊）", "攻殻機動隊の草薙素子", "Motoko Kusanagi", "Kusanagi Motoko"]) {
+  ALIAS_CANONICAL[alias] = "草薙素子";
+}
 export var ROWLET_NAMES = ["モクロー", "Rowlet"];

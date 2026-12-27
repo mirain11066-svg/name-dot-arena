@@ -63,6 +63,7 @@ import { MITSURI_RARITY } from "./cards/mitsuri-20261227"; // nda-mitsuri-v1
 import { ZENITSU_RARITY } from "./cards/zenitsu-20261227"; // nda-zenitsu-v1
 import { SENYA_RARITY } from "./cards/senya-20261227"; // nda-senya-v1
 import { MARIE_RARITY } from "./cards/marie-20261227"; // nda-marie-v1
+import { MOTOKO_RARITY } from "./cards/motoko-20261227"; // nda-motoko-v1
 import { VERONICA_RARITY } from "./cards/veronica-20261227"; // nda-veronica-v1
 import { DQM3_RARITY } from "./cards/dqm3"; // nda-dqm3-120-v1
 import { DQMSL_RARITY } from "./cards/dqmsl"; // nda-dqmsl-910-v1
@@ -1702,6 +1703,7 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   // Player-pinned rarity (2026-12-16): デイダラ is SR even
   // though his strength score alone would rank him SSR.
   const species = c.species ?? (c as { appearance?: { species?: string } }).appearance?.species;
+  if (species && MOTOKO_RARITY[species]) return MOTOKO_RARITY[species] as StrengthRarity; // nda-motoko-v1 UR
   if (species && MARIE_RARITY[species]) return MARIE_RARITY[species] as StrengthRarity; // nda-marie-v1 SSR
   if (species && AKAZA_RARITY[species]) return AKAZA_RARITY[species] as StrengthRarity; // nda-akaza-v1 UR
   if (species && VERONICA_RARITY[species]) return VERONICA_RARITY[species] as StrengthRarity; // nda-veronica-v1 SSR
