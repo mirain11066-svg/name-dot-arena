@@ -640,4 +640,8 @@ for (const alias of ["デスカーン", "ですかーん", "Cofagrigus", "cofagr
 for (const alias of ["バクオング", "ばくおんぐ", "Exploud", "exploud", "ポケモンのバクオング", "バクオング（ポケモン）", "ポケットモンスターのバクオング", "バクオング（ポケットモンスター）", "ぽけもんのばくおんぐ"]) {
   ALIAS_CANONICAL[alias] = "バクオング";
 }
+// nda-meowscarada-v2 マスカーニャ（ポケモン）別名
+for (const alias of ["マスカーニャ", "ますかーにゃ", "Meowscarada", "meowscarada", "ポケモンのマスカーニャ", "マスカーニャ（ポケモン）", "ポケットモンスターのマスカーニャ", "マスカーニャ（ポケットモンスター）", "ぽけもんのますかーにゃ"]) {
+  ALIAS_CANONICAL[alias] = "マスカーニャ";
+}
 export var ROWLET_NAMES = ["モクロー", "Rowlet"];
