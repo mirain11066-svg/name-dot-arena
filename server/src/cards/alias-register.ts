@@ -600,4 +600,8 @@ for (const alias of ["草薙素子", "くさなぎもとこ", "草薙素子（�
 for (const alias of ["コルニ（ポケモンZA）", "ポケモンZAのコルニ", "こるに（ぽけもんZA）", "ぽけもんZAのこるに", "コルニ（ポケットモンスターZA）", "ポケットモンスターZAのコルニ", "コルニZA", "ZAのコルニ", "Korrina (Pokemon ZA)", "Korrina (Pokémon ZA)"]) {
   ALIAS_CANONICAL[alias] = "コルニ（ポケモンZA）";
 }
+// nda-linnay-v1 リンネー（鳴潮）別名
+for (const alias of ["リンネー", "りんねー", "Linnay", "リンネー（鳴潮）", "鳴潮のリンネー", "リンネー（めいちょう）", "めいちょうのりんねー", "鳴潮リンネー"]) {
+  ALIAS_CANONICAL[alias] = "リンネー";
+}
 export var ROWLET_NAMES = ["モクロー", "Rowlet"];
