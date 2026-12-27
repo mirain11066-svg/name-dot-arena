@@ -47,6 +47,8 @@ if (existsSync(EMBEDDED_DIR)) {
       continue;
     }
     if (!entry.endsWith(".b64")) continue;
+    // nda-hero-ab-v1: 旧130種アバター素材は同梱しない（参照も削除済み）。
+    if (/^avatar-(m|f|mon)\d+\.webp\.b64$/.test(entry)) continue;
     const file = entry.slice(0, -".b64".length);
     EMBEDDED_ART.set(file.replace(/\.[^.]+$/, ""), file);
   }

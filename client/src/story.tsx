@@ -20,7 +20,7 @@
 // HPはウェーブ間引き継ぎ、報酬・解放・クリア演出は維持）。
 // チュリアの黒幕伏線は
 // 匂い・含み笑い程度に留め、目的は明かさない。会話窓は
-// シンプルな羊皮紙＋金縁のまま（生成画像装飾は復活させない）。
+// シンプルな白＋金縁のまま（生成画像装飾は復活させない）。
 // nda-story-deep-v7 (2026-12-28): ストーリー深堀り。全14話の
 // 前/中/後会話を増量し、邪霊化の進行・カイルの調査・チュリアの
 // 言動の違和感（匂い・懐かしさ・石像と祠の符号）を薄く積み重ねて
@@ -89,7 +89,7 @@ import gachaTicket from "./assets/ui-gacha-ticket.webp";
 import chestOpenSe from "./assets/chest-open-se.mp3";
 import cardGetCoinSe from "./assets/card-get-coin.mp3";
 import { audioCtx, playCoinFanfare, playFileSe, playTypeBlip, seBus, unlockAudio } from "./audio";
-import { avatarById } from "./avatars";
+import { avatarById, avatarExpressionSrc, heroExpressionForText } from "./avatars";
 import { api } from "./api";
 import type { Card } from "./game";
 import { pickStoryEnemyKind, preloadStorySheets, storySheetUrl, type StoryEnemyKind } from "./story-enemies";
@@ -1459,7 +1459,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               const speaking = line.who === c.who
                 || (c.who === "チュリア" && line.who === "???" && scene !== "kyle-in")
                 || (c.who === "カイル" && line.who === "???" && scene === "kyle-in");
-              const face = speaking ? (faceFor(line.who, line.text, scene) ?? c.img) : c.img;
+              const face = speaking && c.who === pName ? (avatarExpressionSrc(avatarId, heroExpressionForText(line.text)) ?? c.img) : speaking ? (faceFor(line.who, line.text, scene) ?? c.img) : c.img;
               const appeared = c.who !== "カイル" || !["rustle", "ambush", "pinch"].includes(scene);
               const meriaAppeared = c.who !== "メリア" || !["rustle", "ambush", "pinch", "kyle-in", "talk"].includes(scene) || line.who === "メリア";
               // 退場も一瞬で消さず、横へ下がりながらフェードアウト
@@ -1503,7 +1503,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               </button>
             )}
           </div>
-          {/* 会話窓（羊皮紙＋金・名前帯） */}
+          {/* 会話窓（白＋金・名前帯。羊皮紙なし） */}
           <div className="relative z-10 px-3 pb-4" style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}>
             {line.who && (
               <div key={line.who} className="relative z-10 ml-4 inline-block rounded-t-2xl px-5 py-1.5 text-[17px] font-black"
@@ -1513,12 +1513,12 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
             )}
             <div data-nda-conv="plain-v1" className="relative rounded-3xl px-7 pb-7 pt-5"
               style={{
-                background: isDark ? "rgba(10,8,4,.88)" : "linear-gradient(180deg,#fff8e2,#f7e7bd)",
+                background: isDark ? "rgba(10,8,4,.88)" : "linear-gradient(180deg,#ffffff,#eef6ff)",
                 border: "3px solid #c9962e",
                 boxShadow: "0 12px 32px rgba(0,0,0,.5), inset 0 0 0 2px rgba(255,255,255,.55)",
                 minHeight: 118,
               }}>
-              {/* nda-story-conv-plain-v1: 会話窓の生成画像風金枠装飾は消し、シンプルな羊皮紙＋金縁のみ */}
+              {/* nda-story-conv-plain-v1: 会話窓の生成画像風金枠装飾は消し、シンプルな白＋金縁のみ */}
               <p key={`line-${adv.idx}`} className="relative text-[19px] font-bold leading-[1.65]"
                 style={{ color: isDark ? "#f3e5c0" : "#4a3200", animation: "ndaAdvRise .28s ease both" }}>
                 <TypeText key={`${adv.idx}-${line.text}`} text={line.text} forceFull={forceFull} onDone={setLineDone} />

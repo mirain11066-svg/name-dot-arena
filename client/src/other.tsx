@@ -105,7 +105,7 @@ function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void
               <button key={l.code} type="button" role="radio" aria-checked={selected} aria-label={l.label}
                 onClick={() => setLang(l.code)}
                 className="font-dot min-h-[48px] rounded-xl px-1 py-1.5 text-[13px] font-black active:translate-y-[1px]"
-                style={{ background: selected ? "linear-gradient(180deg,#ffe27a,#e8b81e)" : "linear-gradient(180deg,#fffdf4,#f3e5bd)", border: `2.5px solid ${selected ? "#a87b14" : "#c9b078"}`, color: selected ? "#4a3200" : "#7a6a45" }}>
+                style={{ background: selected ? "linear-gradient(180deg,#ffe27a,#e8b81e)" : "linear-gradient(180deg,#fffdf4,#e3efff)", border: `2.5px solid ${selected ? "#a87b14" : "#c9b078"}`, color: selected ? "#4a3200" : "#7a6a45" }}>
                 {selected ? "● " : ""}{l.label}
               </button>
             );
@@ -138,7 +138,7 @@ function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void
         </p>
         {/* nda-surume-deep-v3: 一発で消音/復帰。元の音量は覚えておく */}
         <button type="button" className="font-dot mt-2 min-h-[48px] w-full rounded-xl text-[15px] font-black"
-          style={{ background: "linear-gradient(180deg,#fffdf4,#f3e5bd)", border: "2.5px solid #a87b14", color: "#4a3200" }}
+          style={{ background: "linear-gradient(180deg,#fffdf4,#e3efff)", border: "2.5px solid #a87b14", color: "#4a3200" }}
           onClick={() => {
             if (settings.master > 0) {
               try { localStorage.setItem("nda-master-before-mute", String(settings.master)); } catch { /* ignore */ }
@@ -175,7 +175,7 @@ function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void
                 onClick={() => setFps(setFpsMode(o.v))}
                 className="font-dot min-h-[56px] rounded-xl px-2 py-1.5 active:translate-y-[1px]"
                 style={{
-                  background: selected ? o.on : "linear-gradient(180deg,#fffdf4,#f3e5bd)",
+                  background: selected ? o.on : "linear-gradient(180deg,#fffdf4,#e3efff)",
                   border: `2.5px solid ${selected ? o.edge : "#c9b078"}`,
                   boxShadow: selected
                     ? `0 3px 0 ${o.edge}, 0 0 14px ${o.edge}66, inset 0 1px 0 #fff`
@@ -205,7 +205,7 @@ function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void
           {[
             { v: "bright", label: "明るい城下町" },
             { v: "castle", label: "城下町" },
-            { v: "none", label: "羊皮紙" },
+            { v: "none", label: "白" },
             // nda-hiun-city-bg-v1: アイテム「ヒウンシティ」入手で解放。
             // 解放前は選択肢に出さない（BGM解放済みの既存所持者も解放扱い）。
             ...((() => { try { return localStorage.getItem("nda-hiun-city-bg-unlocked") === "1" || localStorage.getItem("nda-hiun-city-bgm-unlocked") === "1"; } catch { return false; } })() ? [{ v: "hiun", label: "ヒウンシティ" }] : []),
@@ -217,7 +217,7 @@ function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void
                 onClick={() => chooseHome("nda-home-bg-choice", o.v, setHomeBg)}
                 className="font-dot min-h-[48px] rounded-xl px-2 py-1.5 text-[13px] font-bold active:translate-y-[1px]"
                 style={{
-                  background: selected ? "linear-gradient(180deg,#ffe27a,#e8b81e)" : "linear-gradient(180deg,#fffdf4,#f3e5bd)",
+                  background: selected ? "linear-gradient(180deg,#ffe27a,#e8b81e)" : "linear-gradient(180deg,#fffdf4,#e3efff)",
                   border: `2.5px solid ${selected ? "#a87b14" : "#c9b078"}`,
                   color: selected ? "#4a3200" : "#7a6a45",
                 }}>
@@ -248,7 +248,7 @@ function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void
                 onClick={() => chooseHome("nda-home-bgm-choice", o.v, setHomeBgm)}
                 className="font-dot min-h-[44px] rounded-xl px-2 py-1.5 text-[13px] font-bold active:translate-y-[1px]"
                 style={{
-                  background: selected ? "linear-gradient(180deg,#ffe27a,#e8b81e)" : "linear-gradient(180deg,#fffdf4,#f3e5bd)",
+                  background: selected ? "linear-gradient(180deg,#ffe27a,#e8b81e)" : "linear-gradient(180deg,#fffdf4,#e3efff)",
                   border: `2.5px solid ${selected ? "#a87b14" : "#c9b078"}`,
                   color: selected ? "#4a3200" : "#7a6a45",
                 }}>

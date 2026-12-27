@@ -445,7 +445,7 @@ function rollVictoryChestLocal() {
     return { ...base, rewardKind, rewardLabel: "称号「ラッキーマン」", rewardValue: "lucky" };
   }
   if (rewardKind === "homeBg") {
-    const opts = [{ v: "bright", n: "明るい城下町" }, { v: "castle", n: "城下町" }, { v: "none", n: "羊皮紙" }];
+    const opts = [{ v: "bright", n: "明るい城下町" }, { v: "castle", n: "城下町" }, { v: "none", n: "白" }];
     const o = opts[Math.floor(Math.random() * opts.length)]!;
     return { ...base, rewardKind, rewardLabel: `ホーム背景「${o.n}」`, rewardValue: o.v };
   }
