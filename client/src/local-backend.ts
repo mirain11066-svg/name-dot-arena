@@ -39,6 +39,8 @@ import {
   missionClaimKey,
   missionCountPrefix,
   missionDayKey,
+  STORY_REWARDS,
+  storyRewardKey,
   findPassword,
   isLimitedCardName,
   mailPresentKey,
@@ -1252,6 +1254,22 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     }
     save();
     return { rewardLabel: def.rewardLabel, ticketsGained: def.tickets, cpGained, card, alreadyOwned };
+  },
+
+  // nda-story-adv-v1: ストーリー初回クリア報酬（サーバーと同仕様）
+  async claimStoryReward(args) {
+    const s = db();
+    const def = STORY_REWARDS[args.episode];
+    if (!def) throw new Error("その話はない");
+    if (s.claimedQuests.includes(storyRewardKey(args.episode))) throw new Error("もう受け取っている");
+    s.claimedQuests.push(storyRewardKey(args.episode));
+    settleTickets(s); s.tickets = (s.tickets ?? 0) + def.tickets;
+    s.coins += def.cp;
+    save();
+    return {
+      rewardLabel: `初回クリア報酬 ${def.cp.toLocaleString()}CP・チケット${def.tickets}枚`,
+      ticketsGained: def.tickets, cpGained: def.cp,
+    };
   },
 
 

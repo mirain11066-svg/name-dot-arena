@@ -133,6 +133,8 @@ MISSION_DEFS,
 missionClaimKey,
 missionCountPrefix,
 missionDayKey,
+STORY_REWARDS,
+storyRewardKey,
 findPassword,
 isLimitedCardName,
 mailPresentKey,
@@ -6313,6 +6315,33 @@ export const Actions = {
       }
       ctx.invalidateQueries();
       return { rewardLabel: def.rewardLabel, ticketsGained: def.tickets, cpGained, card, alreadyOwned };
+    },
+  }),
+
+  claimStoryReward: defineAction({
+    description: "Claims the one-time first-clear reward (CP + gacha tickets) for a story episode 2-10 (nda-story-adv-v1).",
+    request: z.object({ episode: z.number().int().min(2).max(10) }),
+    response: z.object({
+      rewardLabel: z.string(), ticketsGained: z.number(), cpGained: z.number(),
+    }),
+    async handler(ctx, args) {
+      const def = STORY_REWARDS[args.episode];
+      if (!def) throw new Error("その話はない");
+      const claimed = await claimedQuestKeys(ctx);
+      if (claimed.has(storyRewardKey(args.episode))) throw new Error("もう受け取っている");
+      const db = ctx.db<typeof schema>();
+      await db.insert(schema.questClaims).values({ questKey: storyRewardKey(args.episode) }).onConflictDoNothing();
+      const prof = await ensureProfile(ctx);
+      const st = settleEnergy(prof);
+      await db.update(schema.profile)
+        .set({ summonEnergy: st.energy + def.tickets, summonEnergyAt: st.anchor })
+        .where(eq(schema.profile.id, prof.id));
+      const cpGained = await awardCpAmount(ctx, def.cp);
+      ctx.invalidateQueries();
+      return {
+        rewardLabel: `初回クリア報酬 ${def.cp.toLocaleString()}CP・チケット${def.tickets}枚`,
+        ticketsGained: def.tickets, cpGained,
+      };
     },
   }),
 

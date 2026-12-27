@@ -230,6 +230,18 @@ export const mailReadKey = (mailId: string) => `mail-read:${mailId}`;
 export const mailPresentKey = (mailId: string) => `mail-present:${mailId}`;
 export const passwordKey = (passwordId: string) => `password:${passwordId}`;
 
+// ---- ストーリー初回クリア報酬 (nda-story-adv-v1, 2026-12-28) ----
+// 第2〜10話の初回クリアで1回だけ受け取れる。話クリア自体は
+// クライアント進行（localStorage）で、ここは二重受け取り防止。
+export const STORY_REWARDS: Record<number, { cp: number; tickets: number }> = {
+  2: { cp: 700, tickets: 10 }, 3: { cp: 900, tickets: 12 },
+  4: { cp: 1100, tickets: 14 }, 5: { cp: 1400, tickets: 16 },
+  6: { cp: 1700, tickets: 18 }, 7: { cp: 2000, tickets: 20 },
+  8: { cp: 2400, tickets: 22 }, 9: { cp: 2800, tickets: 25 },
+  10: { cp: 4000, tickets: 30 },
+};
+export const storyRewardKey = (episode: number) => `story-ep${episode}-v1`;
+
 // ---- ミッション (player request 2026-12-17) ----
 // 上部巻物アイコンは「その他」ではなくミッション。
 // デイリー（JST日替わり）とメイン（恒常）に分け、
