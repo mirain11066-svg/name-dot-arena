@@ -429,7 +429,7 @@ export function b95_9Card(name: string): GeneratedCard {
 }
 export const B95_10_NAMES = ["ホーリーエンジェモン", "ほーりーえんじぇもん", "ホーリーエンジェモン（デジタルモンスター）", "HolyAngemon"];
 export function b95_10Card(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "天国の門の守護者", classId: "knight", elementId: "holy", subElementId: "metal", hp: 274, atk: 40, spd: 42, form: "humanoid", species: "dgholyangemon", skin: "#ffe0d0", hair: "#f5d84a", primary: "#c8d4e4", secondary: "#e8b83a", accent: "#9a5cf0", s1: ["ホーリーエクスカリバー", 264, "holy"], d1: "紫の光剣で敵1体を近距離から斬る。20%の確率で相手を封印状態にする。クールタイム1。", s2: ["ヘブンズゲート", 0, "holy"], d2: "天国の門を開き、倒れた味方1人をHP半分で蘇生する。クールタイム3ターン。", ab: ["ホーリーエンジェモンの悪戯", "攻撃が命中したとき、25%の確率で相手を封印状態にする。デジタルモンスターの共鳴：自分以外のデジタルモンスターの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
+  return extraFixedCard(name, { epithet: "天国の門の守護者", classId: "knight", elementId: "holy", subElementId: "metal", hp: 274, atk: 40, spd: 42, form: "humanoid", species: "dgholyangemon", skin: "#ffe0d0", hair: "#f5d84a", primary: "#c8d4e4", secondary: "#e8b83a", accent: "#9a5cf0", s1: ["ホーリーエクスカリバー", 264, "holy"], d1: "紫の光剣で敵1体を近距離から斬る。20%の確率で相手を封印状態にする。クールタイム1。", s2: ["ヘブンズゲート", 0, "holy"], d2: "天国の門を開き、倒れた味方1人をHP半分で蘇生する。クールタイム1ターン。", ab: ["ホーリーエンジェモンの悪戯", "攻撃が命中したとき、25%の確率で相手を封印状態にする。デジタルモンスターの共鳴：自分以外のデジタルモンスターの味方が場にいるほど、与えるダメージが1体につき6%上がる。"] });
 }
 export const B95_11_NAMES = ["テイルモン", "ているもん", "テイルモン（デジタルモンスター）", "Tailmon"];
 export function b95_11Card(name: string): GeneratedCard {
