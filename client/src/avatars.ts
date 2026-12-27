@@ -1,6 +1,7 @@
-// 主人公アバターは2モデルのみ（nda-hero-ab-v1, 2026-12-28）。
+// 主人公アバターは2モデルのみ（nda-hero-ab-v2, 2026-12-28）。
 // 旧130種棚は全削除。タイプA=男 / タイプB=女、地味だけど主人公。
-// 各タイプ表情・ポーズ差分16種。絵は生成シートを切り抜き透過webp化し
+// 各タイプ表情・ポーズ差分16種。v2: 高精細ドット絵へ作り直し、マゼンタ背景を
+// 色差キー＋アンミックスで抜いて白フチ・にじみなしの透過webp化し
 // embedded-art/hero-{a,b}-*.webp.b64 として同梱（遅延はブラウザ任せ、軽量）。
 import heroA_normal from "./assets/hero-a-normal.webp";
 import heroA_smile from "./assets/hero-a-smile.webp";
