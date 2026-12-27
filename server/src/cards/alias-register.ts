@@ -628,4 +628,8 @@ for (const alias of ["デスバーン", "ですばーん", "Runerigus", "runerig
 for (const alias of ["レミエール・ダン", "れみえーる・だん", "レミエールダン", "れみえーるだん", "レミエール", "れみえーる", "Remielle Dan", "remielle dan", "ゼンゼロのレミエール・ダン", "レミエール・ダン（ゼンゼロ）", "ゼンレスゾーンゼロのレミエール・ダン", "レミエール・ダン（ゼンレスゾーンゼロ）", "ぜんぜろのれみえーる・だん", "ゼンゼロのレミエール", "レミエール（ゼンゼロ）"]) {
   ALIAS_CANONICAL[alias] = "レミエール・ダン";
 }
+// nda-serperior-v2 ジャローダ（ポケモン）別名
+for (const alias of ["ジャローダ", "じゃろーだ", "Serperior", "serperior", "ポケモンのジャローダ", "ジャローダ（ポケモン）", "ポケットモンスターのジャローダ", "ジャローダ（ポケットモンスター）", "ぽけもんのじゃろーだ"]) {
+  ALIAS_CANONICAL[alias] = "ジャローダ";
+}
 export var ROWLET_NAMES = ["モクロー", "Rowlet"];

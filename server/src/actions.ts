@@ -71,6 +71,7 @@ import { YE_SHUNGUANG_RARITY } from "./cards/ye-shunguang-20261227"; // nda-ye-s
 import { STEELIX_RARITY } from "./cards/steelix-20261227"; // nda-steelix-v2
 import { RUNERIGUS_RARITY } from "./cards/runerigus-20261227"; // nda-runerigus-v2
 import { REMIELLE_DAN_RARITY } from "./cards/remielle-dan-20261227"; // nda-remielle-dan-v1
+import { SERPERIOR_RARITY } from "./cards/serperior-20261227"; // nda-serperior-v2
 import { LINNAY_RARITY } from "./cards/linnay-20261227"; // nda-linnay-v1
 import { VERONICA_RARITY } from "./cards/veronica-20261227"; // nda-veronica-v1
 import { DQM3_RARITY } from "./cards/dqm3"; // nda-dqm3-120-v1
@@ -1716,6 +1717,7 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   if (species && STEELIX_RARITY[species]) return STEELIX_RARITY[species] as StrengthRarity; // nda-steelix-v2 SSR
   if (species && RUNERIGUS_RARITY[species]) return RUNERIGUS_RARITY[species] as StrengthRarity; // nda-runerigus-v2 SR
   if (species && REMIELLE_DAN_RARITY[species]) return REMIELLE_DAN_RARITY[species] as StrengthRarity; // nda-remielle-dan-v1 SSR
+  if (species && SERPERIOR_RARITY[species]) return SERPERIOR_RARITY[species] as StrengthRarity; // nda-serperior-v2 SR
   if (species && IRIS_BW2_RARITY[species]) return IRIS_BW2_RARITY[species] as StrengthRarity; // nda-iris-bw2-v1 UR
   if (species && ANARCHY_STOCKING_RARITY[species]) return ANARCHY_STOCKING_RARITY[species] as StrengthRarity; // nda-anarchy-stocking-v1 UR
   if (species && KORUNI_ZA_RARITY[species]) return KORUNI_ZA_RARITY[species] as StrengthRarity; // nda-koruni-za-v1 UR
@@ -5488,6 +5490,7 @@ export const Actions = {
       // preview (呪印状態2 / 秋道チョウチョウ（超蝶）) never appeared. Upgrade
       // those rows in place on listing, not only on re-summon.
       const FIXED_UPGRADE_NAMES = new Set([
+        "ジャローダ", "じゃろーだ", "Serperior", // nda-serperior-v2 所持済み旧ジャローダを乃木憂助仕様・新絵へ寄せる（species serperior維持）
         "レミエール・ダン", "れみえーる・だん", "レミエール", "れみえーる", "Remielle Dan", // nda-remielle-dan-v1 所持済み旧レミエール・ダンを乃木憂助仕様・新絵へ寄せる
         "葉瞬光", "イェ・シュングァン", "ようしゅんこう", // nda-ye-shunguang-v1 所持済み旧葉瞬光を乃木憂助仕様・新絵へ寄せる
         "ハガネール", "はがねーる", "Steelix", // nda-steelix-v2 所持済み旧ハガネールを乃木憂助仕様・新絵へ寄せる（species steelix維持）

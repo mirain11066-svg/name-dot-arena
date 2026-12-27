@@ -994,6 +994,7 @@ import { YE_SHUNGUANG_HP } from "./cards/ye-shunguang-20261227"; // nda-ye-shung
 import { STEELIX_HP } from "./cards/steelix-20261227"; // nda-steelix-v2
 import { RUNERIGUS_HP } from "./cards/runerigus-20261227"; // nda-runerigus-v2
 import { REMIELLE_DAN_HP } from "./cards/remielle-dan-20261227"; // nda-remielle-dan-v1
+import { SERPERIOR_HP } from "./cards/serperior-20261227"; // nda-serperior-v2
 import { LINNAY_HP } from "./cards/linnay-20261227"; // nda-linnay-v1
 import { VERONICA_HP } from "./cards/veronica-20261227"; // nda-veronica-v1
 import { KAMEN_RIDER_DEFS } from "./cards/kamen-rider";
@@ -6701,6 +6702,7 @@ function remapHpForBalanceInner(card) {
   if (card.appearance?.species && STEELIX_HP[card.appearance.species]) return { ...card, hp: STEELIX_HP[card.appearance.species] }; // nda-steelix-v2 指定HP1015
   if (card.appearance?.species && RUNERIGUS_HP[card.appearance.species]) return { ...card, hp: RUNERIGUS_HP[card.appearance.species] }; // nda-runerigus-v2 指定HP915
   if (card.appearance?.species && REMIELLE_DAN_HP[card.appearance.species]) return { ...card, hp: REMIELLE_DAN_HP[card.appearance.species] }; // nda-remielle-dan-v1 指定HP990
+  if (card.appearance?.species && SERPERIOR_HP[card.appearance.species]) return { ...card, hp: SERPERIOR_HP[card.appearance.species] }; // nda-serperior-v2 指定HP925
   if (card.appearance?.species && IRIS_BW2_HP[card.appearance.species]) return { ...card, hp: IRIS_BW2_HP[card.appearance.species] }; // nda-iris-bw2-v1 指定HP1065
   if (card.appearance?.species && ANARCHY_STOCKING_HP[card.appearance.species]) return { ...card, hp: ANARCHY_STOCKING_HP[card.appearance.species] }; // nda-anarchy-stocking-v1 指定HP1055
   if (card.appearance?.species && KORUNI_ZA_HP[card.appearance.species]) return { ...card, hp: KORUNI_ZA_HP[card.appearance.species] }; // nda-koruni-za-v1 指定HP1045
