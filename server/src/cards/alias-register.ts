@@ -668,3 +668,8 @@ for (const alias of ["ミライドン", "みらいどん", "Miraidon", "miraidon
 for (const alias of ["シャガルマガラ", "しゃがるまがら", "Shagaru Magala", "shagaru magala", "モンスターハンターのシャガルマガラ", "シャガルマガラ（モンスターハンター）", "モンハンのシャガルマガラ", "シャガルマガラ（モンハン）", "もんすたーはんたーのしゃがるまがら"]) {
   ALIAS_CANONICAL[alias] = "シャガルマガラ";
 }
+
+// nda-fluttermane-v2 ハバタクカミ（ポケモン）別名
+for (const alias of ["ハバタクカミ", "はばたくかみ", "Flutter Mane", "fluttermane", "ポケモンのハバタクカミ", "ハバタクカミ（ポケモン）", "ポケットモンスターのハバタクカミ", "ハバタクカミ（ポケットモンスター）", "ぽけもんのはばたくかみ"]) {
+  ALIAS_CANONICAL[alias] = "ハバタクカミ";
+}
