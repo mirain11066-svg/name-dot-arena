@@ -604,4 +604,8 @@ for (const alias of ["コルニ（ポケモンZA）", "ポケモンZAのコル�
 for (const alias of ["リンネー", "りんねー", "Linnay", "リンネー（鳴潮）", "鳴潮のリンネー", "リンネー（めいちょう）", "めいちょうのりんねー", "鳴潮リンネー"]) {
   ALIAS_CANONICAL[alias] = "リンネー";
 }
+// nda-anarchy-stocking-v1 アナーキー・ストッキング別名（英語Anarchy Stockingは未來指定で召喚ヒット）
+for (const alias of ["アナーキー・ストッキング", "あなーきー・すとっきんぐ", "アナーキーストッキング", "あなーきーすとっきんぐ", "Anarchy Stocking", "anarchy stocking", "Stocking Anarchy", "ストッキング・アナーキー", "パンティ＆ストッキングのアナーキー・ストッキング", "アナーキー・ストッキング（パンティ＆ストッキング）"]) {
+  ALIAS_CANONICAL[alias] = "アナーキー・ストッキング";
+}
 export var ROWLET_NAMES = ["モクロー", "Rowlet"];

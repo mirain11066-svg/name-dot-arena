@@ -65,6 +65,7 @@ import { SENYA_RARITY } from "./cards/senya-20261227"; // nda-senya-v1
 import { MARIE_RARITY } from "./cards/marie-20261227"; // nda-marie-v1
 import { MOTOKO_RARITY } from "./cards/motoko-20261227"; // nda-motoko-v1
 import { KORUNI_ZA_RARITY } from "./cards/koruni-za-20261227"; // nda-koruni-za-v1
+import { ANARCHY_STOCKING_RARITY } from "./cards/anarchy-stocking-20261227"; // nda-anarchy-stocking-v1
 import { LINNAY_RARITY } from "./cards/linnay-20261227"; // nda-linnay-v1
 import { VERONICA_RARITY } from "./cards/veronica-20261227"; // nda-veronica-v1
 import { DQM3_RARITY } from "./cards/dqm3"; // nda-dqm3-120-v1
@@ -1706,6 +1707,7 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   // though his strength score alone would rank him SSR.
   const species = c.species ?? (c as { appearance?: { species?: string } }).appearance?.species;
   if (species && LINNAY_RARITY[species]) return LINNAY_RARITY[species] as StrengthRarity; // nda-linnay-v1 UR
+  if (species && ANARCHY_STOCKING_RARITY[species]) return ANARCHY_STOCKING_RARITY[species] as StrengthRarity; // nda-anarchy-stocking-v1 UR
   if (species && KORUNI_ZA_RARITY[species]) return KORUNI_ZA_RARITY[species] as StrengthRarity; // nda-koruni-za-v1 UR
   if (species && MOTOKO_RARITY[species]) return MOTOKO_RARITY[species] as StrengthRarity; // nda-motoko-v1 UR
   if (species && MARIE_RARITY[species]) return MARIE_RARITY[species] as StrengthRarity; // nda-marie-v1 SSR
