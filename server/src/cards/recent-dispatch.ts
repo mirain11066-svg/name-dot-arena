@@ -79,9 +79,11 @@ import { serperior20261227Card } from "./serperior-20261227"; // nda-serperior-v
 import { cofagrigus20261227Card } from "./cofagrigus-20261227"; // nda-cofagrigus-v2
 import { exploud20261227Card } from "./exploud-20261227"; // nda-exploud-v2
 import { meowscarada20261227Card } from "./meowscarada-20261227"; // nda-meowscarada-v2
+import { subeteUbaune20261227Card } from "./subete-ubaune-20261227"; // nda-subete-ubaune-v1
 import { linnay20261227Card } from "./linnay-20261227"; // nda-linnay-v1
 import { veronica20261227Card } from "./veronica-20261227"; // nda-veronica-v1
 export function recentFixedCard(name) {
+  const sub = subeteUbaune20261227Card(name); if (sub) return sub; // nda-subete-ubaune-v1 スベテ・ウバウネ乃木憂助仕様・LR
   const meo = meowscarada20261227Card(name); if (meo) return meo; // nda-meowscarada-v2 マスカーニャ乃木憂助仕様で既存上書き・species meowscarada維持
   const exp = exploud20261227Card(name); if (exp) return exp; // nda-exploud-v2 バクオング乃木憂助仕様で既存上書き・species exploud維持
   const cfg = cofagrigus20261227Card(name); if (cfg) return cfg; // nda-cofagrigus-v2 デスカーン乃木憂助仕様で既存上書き・species cofagrigus維持

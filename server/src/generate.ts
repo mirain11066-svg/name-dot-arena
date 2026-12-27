@@ -998,6 +998,7 @@ import { SERPERIOR_HP } from "./cards/serperior-20261227"; // nda-serperior-v2
 import { COFAGRIGUS_HP } from "./cards/cofagrigus-20261227"; // nda-cofagrigus-v2
 import { EXPLOUD_HP } from "./cards/exploud-20261227"; // nda-exploud-v2
 import { MEOWSCARADA_HP } from "./cards/meowscarada-20261227"; // nda-meowscarada-v2
+import { SUBETE_UBAUNE_HP } from "./cards/subete-ubaune-20261227"; // nda-subete-ubaune-v1
 import { LINNAY_HP } from "./cards/linnay-20261227"; // nda-linnay-v1
 import { VERONICA_HP } from "./cards/veronica-20261227"; // nda-veronica-v1
 import { KAMEN_RIDER_DEFS } from "./cards/kamen-rider";
@@ -6709,6 +6710,7 @@ function remapHpForBalanceInner(card) {
   if (card.appearance?.species && COFAGRIGUS_HP[card.appearance.species]) return { ...card, hp: COFAGRIGUS_HP[card.appearance.species] }; // nda-cofagrigus-v2 指定HP860
   if (card.appearance?.species && EXPLOUD_HP[card.appearance.species]) return { ...card, hp: EXPLOUD_HP[card.appearance.species] }; // nda-exploud-v2 指定HP935
   if (card.appearance?.species && MEOWSCARADA_HP[card.appearance.species]) return { ...card, hp: MEOWSCARADA_HP[card.appearance.species] }; // nda-meowscarada-v2 指定HP920
+  if (card.appearance?.species && SUBETE_UBAUNE_HP[card.appearance.species]) return { ...card, hp: SUBETE_UBAUNE_HP[card.appearance.species] }; // nda-subete-ubaune-v1 指定HP1250
   if (card.appearance?.species && IRIS_BW2_HP[card.appearance.species]) return { ...card, hp: IRIS_BW2_HP[card.appearance.species] }; // nda-iris-bw2-v1 指定HP1065
   if (card.appearance?.species && ANARCHY_STOCKING_HP[card.appearance.species]) return { ...card, hp: ANARCHY_STOCKING_HP[card.appearance.species] }; // nda-anarchy-stocking-v1 指定HP1055
   if (card.appearance?.species && KORUNI_ZA_HP[card.appearance.species]) return { ...card, hp: KORUNI_ZA_HP[card.appearance.species] }; // nda-koruni-za-v1 指定HP1045

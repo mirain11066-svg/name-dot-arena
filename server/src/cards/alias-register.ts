@@ -644,4 +644,8 @@ for (const alias of ["バクオング", "ばくおんぐ", "Exploud", "exploud",
 for (const alias of ["マスカーニャ", "ますかーにゃ", "Meowscarada", "meowscarada", "ポケモンのマスカーニャ", "マスカーニャ（ポケモン）", "ポケットモンスターのマスカーニャ", "マスカーニャ（ポケットモンスター）", "ぽけもんのますかーにゃ"]) {
   ALIAS_CANONICAL[alias] = "マスカーニャ";
 }
+// nda-subete-ubaune-v1 スベテ・ウバウネ（妖怪ウォッチ）別名
+for (const alias of ["スベテ・ウバウネ", "すべて・うばうね", "スベテウバウネ", "すべてうばうね", "妖怪ウォッチのスベテ・ウバウネ", "スベテ・ウバウネ（妖怪ウォッチ）", "妖怪ウォッチバスターズのスベテ・ウバウネ", "スベテ・ウバウネ（妖怪ウォッチバスターズ）", "ようかいウォッチのすべて・うばうね"]) {
+  ALIAS_CANONICAL[alias] = "スベテ・ウバウネ";
+}
 export var ROWLET_NAMES = ["モクロー", "Rowlet"];
