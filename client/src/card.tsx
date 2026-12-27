@@ -277,9 +277,10 @@ isReviveSkill,
 itemEffectFor,
 megaBaseSpecies,
 skillMarkTextFor, skillPowerLabel, skillRubyOf, nameRubyOf, normalizeDescText, thirdSkillOfSpecies, skillDescOrFallback, abilityDescOrFallback, defenseOf,
-skillRangeMarkFor,
+skillRangeMarkForDesc,
+skillScopeMarkForDesc,
+skillMarkTextForDesc,
 skillCooldownTurnsFor,
-skillScopeMark,
 megaCharizardFighter,
 megaBlastoiseFighter,
 megaVenusaurFighter,
@@ -586,8 +587,8 @@ export function SkillRubyName({ name, cardName = false }: { name: string; cardNa
   );
 }
 
-export function CooldownBadge({ skillName, species }: { skillName: string; species?: string }) {
-  const ct = skillCooldownTurnsFor(skillName, species);
+export function CooldownBadge({ skillName, species, slot }: { skillName: string; species?: string; slot?: number }) { // nda-scope-align-v1
+  const ct = skillCooldownTurnsFor(skillName, species, slot);
   if (!ct) return null;
   return (
     <span
@@ -1067,6 +1068,7 @@ function SkillBanner({
   icon,
   onPress,
   species,
+  slot,
 }: {
   name: string;
   power: number;
@@ -1078,6 +1080,7 @@ function SkillBanner({
   // The card owner's species: a few cooldowns (円堂守's keeper
   // skills) belong to one character, not to the skill name.
   species?: string;
+  slot?: number; // nda-scope-align-v1 わざ枠（同名わざ1/2で範囲が違うカード用）
   // Full cards only: tapping the banner opens the skill detail
   // panel, where the full skill name is readable even when the
   // banner itself has to truncate it.
@@ -1191,15 +1194,19 @@ function SkillBanner({
             }}
             aria-label={
               isHealSkill(name) || isReviveSkill(name)
-                ? skillScopeMark(name) === "全"
+                ? skillScopeMarkForDesc(name, species, slot, desc, power) === "全"
                   ? "全体"
-                  : "単体"
-                : `${skillRangeMarkFor(name, species) === "近" ? "近距離" : "遠距離"}・${skillScopeMark(name) === "全" ? "全体攻撃" : "単体攻撃"}`
+                  : skillScopeMarkForDesc(name, species, slot, desc, power) === "ランダム"
+                    ? "ランダム"
+                    : skillScopeMarkForDesc(name, species, slot, desc, power) === "自身"
+                      ? "自身"
+                      : "単体"
+                : `${skillRangeMarkForDesc(name, species, slot, desc) === "近" ? "近距離" : "遠距離"}・${skillScopeMarkForDesc(name, species, slot, desc, power) === "全" ? "全体攻撃" : skillScopeMarkForDesc(name, species, slot, desc, power) === "ランダム" ? "ランダム攻撃" : skillScopeMarkForDesc(name, species, slot, desc, power) === "自身" ? "自身" : "単体攻撃"}`
             }
           >
-            {skillMarkTextFor(name, species)}
+            {skillMarkTextForDesc(name, species, slot, desc, power)}
           </span>
-          <CooldownBadge skillName={name} species={species} />
+          <CooldownBadge skillName={name} species={species} slot={slot} />
         </span>
       </span>
       {/* The element chip sits at the banner's right edge and
@@ -3286,6 +3293,7 @@ function CardViewInner({
               </div>
             )}
             <SkillBanner
+              slot={1}
               name={fighter.skill1Name}
               power={fighter.skill1Power}
               desc={normalizeDescText(skillDescOrFallback(fighter.skill1Desc, fighter.skill1Name))}
@@ -3309,6 +3317,7 @@ function CardViewInner({
             />
             {fighter.skill2Name && (
             <SkillBanner
+              slot={2}
               name={fighter.skill2Name}
               power={fighter.skill2Power}
               desc={normalizeDescText(skillDescOrFallback(fighter.skill2Desc, fighter.skill2Name))}
@@ -3335,6 +3344,7 @@ function CardViewInner({
               const third = thirdSkillOfSpecies(species, fighter.name);
               return third ? (
                 <SkillBanner
+                  slot={3}
                   name={third.name}
                   power={third.power}
                   desc={normalizeDescText(skillDescOrFallback(third.desc, third.name))}
@@ -3526,12 +3536,16 @@ function CardViewInner({
                         style={{ background: "rgba(10,15,34,0.85)", border: "1px solid #3d5a99", color: "#cfe0ff" }}
                       >
                         {isHealSkill(nm) || isReviveSkill(nm)
-                          ? skillScopeMark(nm) === "全"
+                          ? skillScopeMarkForDesc(nm, species, skillDetail === 1 || skillDetail === 2 ? skillDetail : undefined, ds, pw) === "全"
                             ? "全体"
-                            : "単体"
-                          : `${skillRangeMarkFor(nm, species) === "近" ? "近距離" : "遠距離"}・${skillScopeMark(nm) === "全" ? "全体攻撃" : "単体攻撃"}`}
+                            : skillScopeMarkForDesc(nm, species, skillDetail === 1 || skillDetail === 2 ? skillDetail : undefined, ds, pw) === "ランダム"
+                              ? "ランダム"
+                              : skillScopeMarkForDesc(nm, species, skillDetail === 1 || skillDetail === 2 ? skillDetail : undefined, ds, pw) === "自身"
+                                ? "自身"
+                                : "単体"
+                          : `${skillRangeMarkForDesc(nm, species, skillDetail === 1 || skillDetail === 2 ? skillDetail : undefined, ds) === "近" ? "近距離" : "遠距離"}・${skillScopeMarkForDesc(nm, species, skillDetail === 1 || skillDetail === 2 ? skillDetail : undefined, ds, pw) === "全" ? "全体攻撃" : skillScopeMarkForDesc(nm, species, skillDetail === 1 || skillDetail === 2 ? skillDetail : undefined, ds, pw) === "ランダム" ? "ランダム攻撃" : skillScopeMarkForDesc(nm, species, skillDetail === 1 || skillDetail === 2 ? skillDetail : undefined, ds, pw) === "自身" ? "自身" : "単体攻撃"}`}
                       </span>
-                      <CooldownBadge skillName={nm} species={species} />
+                      <CooldownBadge skillName={nm} species={species} slot={skillDetail === 1 || skillDetail === 2 ? skillDetail : undefined} />
                     </p>
                     <p
                       className="mt-2 rounded-lg px-2.5 py-2 text-[12px] leading-relaxed text-[#eef3ff]"

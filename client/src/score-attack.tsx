@@ -23,7 +23,7 @@ import {
   ELEMENT_NAMES,
   RARITY_LABEL,
   isHealSkill,
-  skillMarkTextFor,
+  skillMarkTextForDesc,
   skillPowerLabel,
   type Card,
 } from "./game";
@@ -700,9 +700,9 @@ export function ScoreAttackView({
                         <span className="font-dot inline-block rounded-full px-1.5 py-px text-[10.5px] font-bold text-[#3a2c08]" style={{ background: `${color}40`, border: `1px solid ${color}` }}>{ELEMENT_NAMES[card.elementId] ?? card.elementId}</span>{" "}
                         HP{card.hp}・攻{card.atk}・速{card.spd}
                         <br />
-                        <span style={{ color: isHealSkill(card.skill1Name) ? "#4d7c0f" : "#c2410c" }}><SkillRubyName name={card.skill1Name} /> {skillPowerLabel(card.skill1Name, card.skill1Power, species)} {skillMarkTextFor(card.skill1Name, species)}</span>
+                        <span style={{ color: isHealSkill(card.skill1Name) ? "#4d7c0f" : "#c2410c" }}><SkillRubyName name={card.skill1Name} /> {skillPowerLabel(card.skill1Name, card.skill1Power, species)} {skillMarkTextForDesc(card.skill1Name, species, 1, card.skill1Desc, card.skill1Power)}</span>
                         <br />
-                        <span style={{ color: isHealSkill(card.skill2Name) ? "#4d7c0f" : "#c2410c" }}><SkillRubyName name={card.skill2Name} /> {skillPowerLabel(card.skill2Name, card.skill2Power, species)} {skillMarkTextFor(card.skill2Name, species)}</span>
+                        <span style={{ color: isHealSkill(card.skill2Name) ? "#4d7c0f" : "#c2410c" }}><SkillRubyName name={card.skill2Name} /> {skillPowerLabel(card.skill2Name, card.skill2Power, species)} {skillMarkTextForDesc(card.skill2Name, species, 2, card.skill2Desc, card.skill2Power)}</span>
                       </span>
                     </button>
                   );

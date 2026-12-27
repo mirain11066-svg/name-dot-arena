@@ -179,7 +179,7 @@ const BattleView = lazy(() => import("./battle").then(m => ({ default: m.BattleV
 if (typeof window !== "undefined") window.setTimeout(() => { void import("./battle").catch(() => {}); }, 4000);
 import { MyProfileModal, TitleBadge } from "./player-level";
 import { StoryView } from "./story"; // nda-story-v1
-import { CLASS_NAMES, RARITY_COLOR, RARITY_LABEL, RARITY_STARS, ELEMENT_COLORS, ELEMENT_NAMES, TYPE_BEATS, TYPE_CHART_ORDER, decodeCardCode, encodeCardCode, hasFusionPreview, isHealSkill, isReviveSkill, itemEffectFor, openViaApp, skillPowerLabel, skillRangeMarkFor, skillScopeMarkFor, thirdSkillOfSpecies, skillDescOrFallback, abilityDescOrFallback, defenseOf, typeWeakTo, typeNoEffect, omakaseDeck, type Card, type Fighter } from "./game";
+import { CLASS_NAMES, RARITY_COLOR, RARITY_LABEL, RARITY_STARS, ELEMENT_COLORS, ELEMENT_NAMES, TYPE_BEATS, TYPE_CHART_ORDER, decodeCardCode, encodeCardCode, hasFusionPreview, isHealSkill, isReviveSkill, itemEffectFor, openViaApp, skillPowerLabel, skillRangeMarkForDesc, skillScopeMarkForDesc, thirdSkillOfSpecies, skillDescOrFallback, abilityDescOrFallback, defenseOf, typeWeakTo, typeNoEffect, omakaseDeck, type Card, type Fighter } from "./game";
 
 
 // CP gain演出 (player request 2026-12-16): whenever the CP
@@ -897,7 +897,7 @@ function SummonCardDetail({ card, meta }: { card: Card; meta?: string }) {
                     </span>
                     <span className="dqw-skill-meta">
                       {ELEMENT_NAMES[sk.element ?? card.elementId] ?? sk.element ?? card.elementId}／
-                      {isHealSkill(sk.name) ? "回復" : `${skillRangeMarkFor(sk.name, species)}・${skillScopeMarkFor(sk.name, species)}`}
+                      {isHealSkill(sk.name) ? "回復" : `${skillRangeMarkForDesc(sk.name, species, i + 1, sk.desc)}・${skillScopeMarkForDesc(sk.name, species, i + 1, sk.desc, sk.power)}`} // nda-scope-align-v1
                     </span>
                   </p>
                   <StatusText text={skillDescOrFallback(sk.desc, sk.name)} className="dqw-desc block" />
@@ -2956,8 +2956,8 @@ function applyCardFilter(cards: Card[], f: CardFilterState, favorites?: Readonly
     if (f.allTargetOnly) {
       const species = (c.appearance as Appearance).species;
       if (
-        skillScopeMarkFor(c.skill1Name, species) !== "全" &&
-        skillScopeMarkFor(c.skill2Name, species) !== "全"
+        skillScopeMarkForDesc(c.skill1Name, species, 1, c.skill1Desc, c.skill1Power) !== "全" &&
+        skillScopeMarkForDesc(c.skill2Name, species, 2, c.skill2Desc, c.skill2Power) !== "全"
       )
         return false;
     }
