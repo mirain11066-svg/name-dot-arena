@@ -13,6 +13,21 @@
 // ウェーブ開始・最終ウェーブ・ウェーブクリア・宝箱報酬カウント
 // アップ・次話解放のドパ演出。素材は圧縮WebPで話選択は遅延読み
 // 込み、プリロードは次話周辺のみ（重さ対策）。
+// nda-story-direction-v3 (2026-12-28): 演出をさらに綿密化。
+// 会話は行ごとに画面を作り直さず、登場は左右から・退場は
+// フェードアウト、話者は一歩前へ。背景は遠景ぼかし＋近景の
+// 二層パララックスで場面ごとにスクロール速度を変え、エリア
+// 別の粒子（木漏れ日／雪／霧／火の粉等、最大12個のCSS粒子で
+// 重くしない）を漂わせる。ウェーブ導入は幕→敵シルエット→
+// 斬撃閃光→姿公開→名前／WAVEの段階カットイン（随伴敵・
+// HP／こうげき表示つき）、最終ウェーブは警告帯＋紫の明滅、
+// 第10話最終はさらに長く。ウェーブクリアは次ウェーブの
+// シルエット予告つき。クリアは宝箱→報酬カウント→次話解放
+// →ボタンの順に段階表示し、演出中は誤タップで飛ばさない
+// （画面タップで早送り可）。場面転換・登場・斬撃・解放に
+// SEを連動（BGMは既存のホーム／バトルBGM切替を維持し、
+// オープニング到着前の無音仕様も不変）。新規画像なし・
+// 既存生成素材とCSSのみ、仮絵・絵文字なし。
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import storySprites from "./assets/story-sprites.webp";
@@ -119,6 +134,93 @@ function playBossSe() {
       osc.stop(t + 0.36);
     });
   } catch { /* ignore */ }
+}
+
+// 場面連動SE（矩形波・三角波・ノイズの素朴な合成音。
+// BGM自体はApp側のホーム／バトル切替に任せ、ここでは
+// 幕・斬撃・解放などの見せ場にだけ短く重ねる）
+function toneSeq(notes: [number, number, OscillatorType, number][], vol = 0.1) {
+  try {
+    unlockAudio();
+    const ctx = audioCtx();
+    if (!ctx) return;
+    for (const [freq, at, type, dur] of notes) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type; osc.frequency.value = freq;
+      const t = ctx.currentTime + at;
+      gain.gain.setValueAtTime(vol, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      osc.connect(gain).connect(seBus(ctx));
+      osc.start(t); osc.stop(t + dur + 0.02);
+    }
+  } catch { /* ignore */ }
+}
+function playWhooshSe() {
+  try {
+    unlockAudio();
+    const ctx = audioCtx();
+    if (!ctx) return;
+    const len = Math.floor(ctx.sampleRate * 0.32);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const filter = ctx.createBiquadFilter(); filter.type = "bandpass"; filter.Q.value = 1.1;
+    filter.frequency.setValueAtTime(420, ctx.currentTime);
+    filter.frequency.exponentialRampToValueAtTime(2100, ctx.currentTime + 0.24);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.001, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.14, ctx.currentTime + 0.1);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.32);
+    src.connect(filter).connect(gain).connect(seBus(ctx));
+    src.start();
+  } catch { /* ignore */ }
+}
+const playSlamSe = () => toneSeq([[72, 0, "sine", 0.42], [144, 0, "triangle", 0.3], [880, 0.02, "square", 0.09]], 0.16);
+const playSparkleSe = () => toneSeq([[1319, 0, "triangle", 0.22], [1760, 0.09, "triangle", 0.26], [2349, 0.18, "triangle", 0.34]], 0.09);
+const playUnlockSe = () => toneSeq([[784, 0, "triangle", 0.2], [1047, 0.12, "triangle", 0.24], [1568, 0.24, "triangle", 0.42]], 0.12);
+const playWarningSe = () => toneSeq([[196, 0, "sawtooth", 0.3], [196, 0.36, "sawtooth", 0.3], [147, 0.72, "sawtooth", 0.5]], 0.11);
+
+// エリア別の漂う粒子（CSSのみ・最大12個。雪／木漏れ日／
+// 霧の粒／火の粉を色と速度で描き分ける。重さ対策で
+// ぼかし・影は使わず、transformとopacityだけ動かす）
+type ParticleKind = "light" | "leaf" | "snow" | "mist" | "ember" | "spark";
+const PARTICLE_STYLE: Record<ParticleKind, { bg: string; size: [number, number]; dur: [number, number] }> = {
+  light: { bg: "radial-gradient(circle,#fff6c9 0%,rgba(255,220,120,.0) 70%)", size: [14, 30], dur: [7, 12] },
+  leaf: { bg: "radial-gradient(circle,#b7e28a 0%,rgba(90,160,60,.0) 70%)", size: [8, 16], dur: [6, 10] },
+  snow: { bg: "radial-gradient(circle,#ffffff 0%,rgba(210,235,255,.0) 70%)", size: [6, 14], dur: [5, 9] },
+  mist: { bg: "radial-gradient(circle,rgba(216,180,255,.85) 0%,rgba(150,90,220,.0) 70%)", size: [18, 38], dur: [8, 14] },
+  ember: { bg: "radial-gradient(circle,#ffd27a 0%,rgba(255,120,40,.0) 70%)", size: [6, 12], dur: [4, 7] },
+  spark: { bg: "radial-gradient(circle,#ffe9a8 0%,rgba(244,185,47,.0) 70%)", size: [8, 18], dur: [5, 9] },
+};
+function particleKindForBg(bg: string): ParticleKind {
+  if (bg === bgGari || bg === bgRugariaMt || bg === bgIceCapital || bg === bgCastle) return "snow";
+  if (bg === bgForest || bg === bgForestDeep) return "leaf";
+  if (bg === bgGachaRoom) return "mist";
+  if (bg === bgGloria) return "ember";
+  if (bg === bgGrassland) return "light";
+  return "spark";
+}
+function StoryParticles({ kind, count = 12 }: { kind: ParticleKind; count?: number }) {
+  const st = PARTICLE_STYLE[kind];
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+      {Array.from({ length: count }, (_, i) => {
+        const size = st.size[0] + ((i * 37) % 10) / 10 * (st.size[1] - st.size[0]);
+        const dur = st.dur[0] + ((i * 53) % 10) / 10 * (st.dur[1] - st.dur[0]);
+        return (
+          <span key={i} className="absolute block rounded-full"
+            style={{
+              width: size, height: size, left: `${(i * 83 + 7) % 96}%`, top: "-6%",
+              background: st.bg, opacity: 0,
+              animation: `ndaAdvParticle ${dur}s linear ${-(i * 1.37 % dur)}s infinite`,
+              ["--nda-drift" as string]: `${((i * 29) % 61) - 30}px`,
+            }} />
+        );
+      })}
+    </div>
+  );
 }
 
 // 表情差分：台詞の山場で切り替える（チュリアの黒幕伏線は
@@ -650,6 +752,23 @@ const ADV_CSS = `
 @keyframes ndaAdvGlowPulse { 0%,100% { box-shadow:0 10px 26px rgba(244,185,47,.45);} 50% { box-shadow:0 10px 40px rgba(244,185,47,.95);} }
 @keyframes ndaAdvStamp { 0% { opacity:0; transform:scale(2) rotate(14deg);} 60% { opacity:1; transform:scale(.92) rotate(-8deg);} 100% { opacity:1; transform:scale(1) rotate(-10deg);} }
 @keyframes ndaAdvNamePop { 0% { transform:translateY(8px) scale(.85);} 60% { transform:translateY(-2px) scale(1.06);} 100% { transform:none;} }
+@keyframes ndaAdvEnterLeft { 0% { opacity:0; transform:translateX(-16%) translateY(3%) scale(.96);} 100% { opacity:1; transform:none;} }
+@keyframes ndaAdvEnterRight { 0% { opacity:0; transform:translateX(16%) translateY(3%) scale(.96);} 100% { opacity:1; transform:none;} }
+@keyframes ndaAdvKenBurns { from { transform:scale(1.09) translateX(1.2%);} to { transform:scale(1.16) translateX(-1.2%);} }
+@keyframes ndaAdvKenBurnsFast { from { transform:scale(1.12) translateX(2.6%);} to { transform:scale(1.12) translateX(-2.6%);} }
+@keyframes ndaAdvZoomIn { from { transform:scale(1.02);} to { transform:scale(1.22);} }
+@keyframes ndaAdvParticle { 0% { opacity:0; transform:translate(0,-4vh);} 12% { opacity:.85;} 88% { opacity:.7;} 100% { opacity:0; transform:translate(var(--nda-drift,20px),108vh);} }
+@keyframes ndaAdvSlash { 0% { opacity:0; transform:translateX(-46%) rotate(-24deg) scaleX(.2);} 35% { opacity:1;} 100% { opacity:0; transform:translateX(46%) rotate(-24deg) scaleX(1.15);} }
+@keyframes ndaAdvWarning { 0% { transform:translateX(-104%);} 55% { transform:translateX(0);} 100% { transform:translateX(0);} }
+@keyframes ndaAdvCurtainTop { from { transform:translateY(0);} to { transform:translateY(-101%);} }
+@keyframes ndaAdvCurtainBottom { from { transform:translateY(0);} to { transform:translateY(101%);} }
+@keyframes ndaAdvVignettePulse { 0%,100% { opacity:.45;} 50% { opacity:.95;} }
+@keyframes ndaAdvFlash { 0% { opacity:.85;} 100% { opacity:0;} }
+@keyframes ndaAdvRise { from { opacity:0; transform:translateY(10px);} to { opacity:1; transform:none;} }
+@keyframes ndaAdvCardIn { from { opacity:0; transform:translateY(16px) scale(.98);} to { opacity:1; transform:none;} }
+@keyframes ndaAdvSweep { 0% { transform:translateX(-130%) skewX(-18deg);} 100% { transform:translateX(230%) skewX(-18deg);} }
+@keyframes ndaAdvPipPulse { 0%,100% { transform:scale(1);} 50% { transform:scale(1.35);} }
+@keyframes ndaAdvStampIn { 0% { opacity:0; transform:scale(2.2) rotate(16deg);} 60% { opacity:1; transform:scale(.94) rotate(-9deg);} 100% { opacity:1; transform:scale(1) rotate(-11deg);} }
 @media (prefers-reduced-motion: reduce) { * { animation-duration:.01s !important; animation-iteration-count:1 !important; } }
 .nda-adv-btn { font-family:inherit; cursor:pointer; }
 .nda-adv-btn:active { transform:translateY(2px); }
@@ -730,6 +849,30 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     setAdv(null); done?.();
   }, []);
 
+  // 場面転換SE：茂みの揺れ・襲撃・カイル登場・チュリア出現・
+  // 王国到着・別れの山場だけに短く重ねる（通常行では鳴らさない）
+  const advSceneKeyRef = useRef("");
+  useEffect(() => {
+    if (!adv) { advSceneKeyRef.current = ""; return; }
+    const line = adv.lines[Math.min(adv.idx, adv.lines.length - 1)]!;
+    const key = `${adv.idx}:${line.scene ?? ""}:${line.who}`;
+    if (advSceneKeyRef.current === key) return;
+    const first = advSceneKeyRef.current === "";
+    advSceneKeyRef.current = key;
+    if (first && adv.idx === 0 && !line.scene) return;
+    switch (line.scene) {
+      case "rustle": playWhooshSe(); break;
+      case "ambush": playSlamSe(); playBossSe(); break;
+      case "pinch": if (line.who === "チュリア") playWarningSe(); break;
+      case "kyle-in": playWhooshSe(); window.setTimeout(playSlamSe, 180); break;
+      case "pop": if (line.who === "チュリア") playSparkleSe(); break;
+      case "meria": playSparkleSe(); break;
+      case "arrive": if (!line.who) playSparkleSe(); break;
+      case "farewell": if (!line.who) toneSeq([[659, 0, "triangle", 0.4], [523, 0.22, "triangle", 0.55]], 0.08); break;
+      default: break;
+    }
+  }, [adv]);
+
   const castFor = useCallback((lines: Line[]): Cast[] => {
     const speakers = new Set(lines.map((l) => l.who));
     const cast: Cast[] = [];
@@ -800,16 +943,22 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
   const waveStartHpRef = useRef<Record<string, { hp: number; maxHp: number }>>({});
   const [rewardMsg, setRewardMsg] = useState<string | null>(null);
   const [fled, setFled] = useState(false);
+  // ウェーブ導入の段階（0幕／シルエット→1斬撃・姿公開→2名前／WAVE）
+  const [wavePhase, setWavePhase] = useState(0);
+  // クリア演出の段階表示が終わるまで次話ボタンを出さない
+  const [clearReady, setClearReady] = useState(false);
 
   const enemyFor = useCallback((ep: Episode, wave: number) => {
     const kind = pickStoryEnemyKind(ep.area, attemptSeed + ep.n * 1009 + wave * 131);
     const lv = ep.lv + (wave - 1) * 2;
+    const minionKinds = [pickStoryEnemyKind(ep.area, attemptSeed + ep.n * 733 + wave * 197 + 41),
+                pickStoryEnemyKind(ep.area, attemptSeed + ep.n * 389 + wave * 271 + 83)];
     return {
       kind, lv,
       hp: Math.round((600 + lv * 45) * kind.hp),
       atk: Math.round((24 + lv * 2.1) * kind.atk),
-      minions: [pickStoryEnemyKind(ep.area, attemptSeed + ep.n * 733 + wave * 197 + 41).id,
-                pickStoryEnemyKind(ep.area, attemptSeed + ep.n * 389 + wave * 271 + 83).id],
+      minions: minionKinds.map((k) => k.id),
+      minionKinds,
     };
   }, [attemptSeed]);
 
@@ -817,8 +966,9 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     waveStartHpRef.current = { ...(saveRef.current.hp ?? {}) };
     persist({ resume: { ep: ep.n, wave } });
     setPlay({ ep, wave });
+    setWavePhase(0);
     setScreen("wave");
-    if (wave >= ep.waves) { playBossSe(); playEncounterSe(); } else playEncounterSe();
+    // SEは幕→斬撃→名前の段階に合わせて下のeffectで鳴らす
     try { navigator.vibrate?.(wave >= ep.waves ? [90, 50, 90, 50, 180] : [50, 40, 100]); } catch { /* ignore */ }
   }, [persist]);
 
@@ -833,6 +983,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
 
   const afterTitle = useCallback(() => {
     if (!play) return;
+    playWhooshSe();
     const { ep } = play;
     const lines = ep.pre(pName);
     setScreen("select");
@@ -874,6 +1025,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
       const firstClear = clearedOf(saveRef.current) < ep.n;
       persist({ cleared: Math.max(clearedOf(saveRef.current), ep.n), resume: null, hp: {} });
       setClearFirst(firstClear);
+      setClearReady(false);
       setPlay({ ep, wave });
       setScreen("clear");
       playClearSe();
@@ -900,18 +1052,43 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     else void finish();
   }, [play, pName, castFor, startAdv, startWave, persist, onBattleActiveChange, queryClient]);
 
-  // ウェーブ導入は自動でバトルへ（タップでも進む）
+  // ウェーブ導入は段階カットイン→自動でバトルへ（タップでも進む）。
+  // 通常：幕＋シルエット→斬撃で姿公開→名前／WAVE。
+  // 最終：警告帯を先に流し、間を長く取る。第10話最終は最長。
   useEffect(() => {
-    if (screen !== "wave") return;
-    const isFinal = !!play && play.wave >= play.ep.waves;
-    const t = window.setTimeout(() => { setBattleNonce(Date.now()); setScreen("battle"); onBattleActiveChange?.(true); }, isFinal ? 2700 : 2000);
-    return () => window.clearTimeout(t);
+    if (screen !== "wave" || !play) return;
+    const isFinal = play.wave >= play.ep.waves;
+    const isLastBoss = isFinal && play.ep.n === 10;
+    setWavePhase(0);
+    const timers: number[] = [];
+    if (isFinal) { playWarningSe(); timers.push(window.setTimeout(playBossSe, 520)); }
+    else playWhooshSe();
+    timers.push(window.setTimeout(() => { setWavePhase(1); playSlamSe(); if (!isFinal) playEncounterSe(); }, isLastBoss ? 950 : isFinal ? 780 : 460));
+    timers.push(window.setTimeout(() => { setWavePhase(2); toneSeq([[523, 0, "square", 0.14], [784, 0.1, "square", 0.2]], 0.09); }, isLastBoss ? 1650 : isFinal ? 1400 : 980));
+    timers.push(window.setTimeout(() => { setBattleNonce(Date.now()); setScreen("battle"); onBattleActiveChange?.(true); }, isLastBoss ? 3400 : isFinal ? 3000 : 2150));
+    return () => { for (const t of timers) window.clearTimeout(t); };
   }, [screen, play?.wave, play?.ep.n]); // eslint-disable-line react-hooks/exhaustive-deps
+  // クリア段階表示：宝箱→報酬カウント→次話解放→ボタン。
+  // 演出中の誤タップで次話へ飛ばないよう、終わるまで
+  // ボタンを伏せる（画面タップで早送りできる）。
+  useEffect(() => {
+    if (screen !== "clear" || !play) return;
+    const first = clearFirst && play.ep.n >= 2;
+    const timers: number[] = [];
+    if (first) {
+      timers.push(window.setTimeout(playSparkleSe, 980));
+      if (play.ep.n < 10) timers.push(window.setTimeout(playUnlockSe, 1420));
+      else timers.push(window.setTimeout(playClearSe, 1420));
+    }
+    timers.push(window.setTimeout(() => setClearReady(true), first ? 2050 : 650));
+    return () => { for (const t of timers) window.clearTimeout(t); };
+  }, [screen, play?.ep.n, clearFirst]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (screen !== "waveclear") return;
     const go = () => { const f = afterWaveClearRef.current; afterWaveClearRef.current = null; f?.(); };
-    const t = window.setTimeout(go, 1500);
-    return () => window.clearTimeout(t);
+    const t2 = window.setTimeout(playSparkleSe, 520);
+    const t = window.setTimeout(go, 1750);
+    return () => { window.clearTimeout(t); window.clearTimeout(t2); };
   }, [screen, play?.wave, play?.ep.n]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const inOpening = openingActive && opStage !== null;
@@ -925,13 +1102,40 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     const bg = scene === "arrive" || scene === "farewell" ? bgKingdom : adv.bg;
     const showCast = !isDark && scene !== "statue" && scene !== "hide";
     const ambush = scene === "ambush" || scene === "pinch" || scene === "rustle";
+    // 背景スクロール速度は場面で変える：案内中は歩く速さ、
+    // 襲撃は寄り、別れ・通常会話はゆっくり漂う
+    const bgAnim = scene === "escort" ? "ndaAdvKenBurnsFast 9s ease-in-out infinite alternate"
+      : scene === "ambush" || scene === "pinch" ? "ndaAdvZoomIn 2.6s ease-out both"
+      : scene === "farewell" || scene === "arrive" ? "ndaAdvKenBurns 34s ease-in-out infinite alternate"
+      : "ndaAdvKenBurns 26s ease-in-out infinite alternate";
+    const panX = ((adv.idx % 5) - 2) * 0.55; // 行が進むごとにカメラが少しずつ寄る
     return (
-      <div key={`adv-${adv.idx}-${scene}`} className="font-dot fixed inset-0 z-40 overflow-hidden"
-        style={{ background: "#1a1206", animation: scene === "ambush" || scene === "kyle-in" ? "ndaAdvShake .45s ease both" : undefined }}
+      <div className="font-dot fixed inset-0 z-40 overflow-hidden"
+        style={{ background: "#1a1206" }}
         onClick={advanceAdv} role="button" aria-label="会話を進める">
+        {(scene === "ambush" || scene === "kyle-in") && (
+          <div key={`shake-${adv.idx}`} aria-hidden="true" className="pointer-events-none absolute inset-0 z-[5]"
+            style={{ animation: "ndaAdvShake .45s ease both", boxShadow: "inset 0 0 120px rgba(0,0,0,.55)" }} />
+        )}
         {!isDark && bg && (
-          <div key={bg} aria-hidden="true" className="absolute inset-0"
-            style={{ backgroundImage: `url(${bg})`, backgroundSize: "cover", backgroundPosition: "50% 30%", animation: "ndaAdvFade .6s ease both" }} />
+          <>
+            {/* 遠景：ぼかして大きく、近景より遅く動く二層パララックス */}
+            <div key={`far-${bg}`} aria-hidden="true" className="absolute -inset-[4%]"
+              style={{
+                backgroundImage: `url(${bg})`, backgroundSize: "cover", backgroundPosition: "50% 30%",
+                filter: "blur(7px) brightness(.82) saturate(1.1)", opacity: 0.75,
+                transform: `translateX(${-panX * 0.4}%)`, transition: "transform 1.4s ease",
+                animation: "ndaAdvFade .7s ease both",
+              }} />
+            <div key={`near-${bg}`} aria-hidden="true" className="absolute inset-0 overflow-hidden"
+              style={{ transform: `translateX(${panX}%)`, transition: "transform 1.4s ease", animation: "ndaAdvFade .7s ease both" }}>
+              <div aria-hidden="true" className="absolute -inset-[3%]"
+                style={{ backgroundImage: `url(${bg})`, backgroundSize: "cover", backgroundPosition: "50% 30%", animation: bgAnim }} />
+            </div>
+            <StoryParticles kind={scene === "ambush" || scene === "pinch" ? "mist" : particleKindForBg(bg)} count={scene === "escort" ? 9 : 12} />
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0"
+              style={{ background: "linear-gradient(180deg, rgba(26,16,2,.18), transparent 30%, transparent 62%, rgba(26,16,2,.42))" }} />
+          </>
         )}
         {isDark && <div aria-hidden="true" className="absolute inset-0" style={{ background: "radial-gradient(ellipse at 50% 45%, #241a0c 0%, #000 72%)" }} />}
         {scene === "pinch" && <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ animation: "ndaAdvPinch .55s linear infinite" }} />}
@@ -956,14 +1160,15 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                   }} />
               );
             })}
-            {showCast && adv.cast.map((c, i) => {
+            {adv.cast.map((c, i) => {
               const speaking = line.who === c.who
                 || (c.who === "チュリア" && line.who === "???" && scene !== "kyle-in")
                 || (c.who === "カイル" && line.who === "???" && scene === "kyle-in");
               const face = speaking ? (faceFor(line.who, line.text, scene) ?? c.img) : c.img;
               const appeared = c.who !== "カイル" || !["rustle", "ambush", "pinch"].includes(scene);
               const meriaAppeared = c.who !== "メリア" || !["rustle", "ambush", "pinch", "kyle-in", "talk"].includes(scene) || line.who === "メリア";
-              if (!appeared || !meriaAppeared) return null;
+              // 退場も一瞬で消さず、横へ下がりながらフェードアウト
+              const onStage = appeared && meriaAppeared && showCast;
               const sameSide = adv.cast.filter((x) => x.side === c.side);
               const sideIdx = sameSide.indexOf(c);
               return (
@@ -972,12 +1177,24 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                   style={{
                     bottom: c.small ? "30%" : "-2%",
                     [c.side]: c.small ? "6%" : sideIdx === 0 ? "-4%" : "16%",
-                    height: c.small ? "26%" : speaking ? "86%" : "80%",
+                    height: c.small ? "26%" : "84%",
                     maxWidth: c.small ? "30%" : "58%",
                     objectFit: "contain", objectPosition: "bottom",
-                    filter: speaking ? "drop-shadow(0 8px 18px rgba(0,0,0,.5))" : "brightness(.62) saturate(.8) drop-shadow(0 8px 18px rgba(0,0,0,.5))",
-                    transition: "filter .25s ease, height .25s ease",
-                    animation: c.small ? "ndaAdvFloat 2.2s ease-in-out infinite" : scene === "pop" && c.who === "チュリア" ? "ndaAdvPop .55s cubic-bezier(.2,1.6,.4,1) both" : "ndaAdvIn .4s ease both",
+                    opacity: onStage ? 1 : 0,
+                    visibility: onStage ? "visible" : "hidden",
+                    // 話者は一歩前へ（中央寄り・少し大きく）、聞き手は下がる。
+                    // 退場時は来た側へ下がりながら消える
+                    transform: !onStage
+                      ? `translateX(${c.side === "left" ? "-34%" : "34%"}) translateY(4%) scale(.94)`
+                      : speaking
+                        ? `translateX(${c.side === "left" ? "3.5%" : "-3.5%"}) scale(1.045)`
+                        : "translateX(0) scale(.97)",
+                    filter: speaking && onStage ? "drop-shadow(0 8px 18px rgba(0,0,0,.5))" : "brightness(.62) saturate(.8) drop-shadow(0 8px 18px rgba(0,0,0,.5))",
+                    transition: "filter .3s ease, transform .45s cubic-bezier(.2,1.2,.3,1), opacity .45s ease, visibility .45s",
+                    animation: !onStage ? undefined
+                      : c.small ? "ndaAdvFloat 2.2s ease-in-out infinite"
+                      : scene === "pop" && c.who === "チュリア" && line.who === "チュリア" ? "ndaAdvPop .55s cubic-bezier(.2,1.6,.4,1)"
+                      : c.side === "left" ? "ndaAdvEnterLeft .5s ease" : "ndaAdvEnterRight .5s ease",
                     zIndex: speaking ? 3 : 2,
                   }} />
               );
@@ -1011,8 +1228,8 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                   className="pointer-events-none absolute inset-0 h-full w-full select-none"
                   style={{ objectFit: "fill", opacity: 0.95 }} />
               )}
-              <p className="relative text-[19px] font-bold leading-[1.65]"
-                style={{ color: isDark ? "#f3e5c0" : "#4a3200" }}>
+              <p key={`line-${adv.idx}`} className="relative text-[19px] font-bold leading-[1.65]"
+                style={{ color: isDark ? "#f3e5c0" : "#4a3200", animation: "ndaAdvRise .28s ease both" }}>
                 <TypeText key={`${adv.idx}-${line.text}`} text={line.text} forceFull={forceFull} onDone={setLineDone} />
               </p>
               {lineDone && (
@@ -1046,6 +1263,11 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
             backgroundImage: `url(${statue ? bgPlaza : bgForest})`, backgroundSize: "cover",
             backgroundPosition: "50% 30%", animation: statue ? "ndaAdvFade .6s ease both" : "ndaAdvScroll 7s ease-in-out infinite alternate",
           }} />
+        <StoryParticles kind={statue ? "spark" : "leaf"} count={10} />
+        {statue && (
+          <span aria-hidden="true" className="pointer-events-none absolute block rounded-full"
+            style={{ width: "min(300px,72vw)", aspectRatio: "1", left: "50%", top: "16%", marginLeft: "min(-150px,-36vw)", background: "radial-gradient(circle,rgba(255,233,168,.5) 0%,rgba(255,233,168,0) 68%)", animation: "ndaAdvVignettePulse 2.2s ease-in-out infinite" }} />
+        )}
         {!statue && (
           <img src={faceChuriaHappy} alt="" draggable={false} aria-hidden="true" decoding="async"
             className="absolute select-none"
@@ -1057,7 +1279,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
             style={{ color: "#fff8e2", textShadow: "0 2px 0 rgba(58,38,0,.9), 0 0 18px rgba(0,0,0,.6)" }}>
             {statue ? "広場の真ん中に、石像がある" : "チュリアと一緒に、森の道を進もう"}
           </p>
-          {bigButton(statue ? "石像を調べる" : "森へ進む", () => { if (statue) runStatue(); else runMovie(); })}
+          {bigButton(statue ? "石像を調べる" : "森へ進む", () => { playWhooshSe(); if (statue) runStatue(); else runMovie(); })}
         </div>
       </div>
     );
@@ -1121,18 +1343,24 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
         <div aria-hidden="true" className="absolute inset-0"
           style={{
             backgroundImage: `url(${ep.bg})`, backgroundSize: "cover", backgroundPosition: "50% 30%",
-            animation: screen === "wave" ? "ndaAdvScroll 3.2s ease-out both" : "ndaAdvFade .6s ease both",
+            animation: screen === "wave"
+              ? (play.wave >= ep.waves ? "ndaAdvZoomIn 3.4s ease-out both" : "ndaAdvKenBurnsFast 2.6s ease-out both")
+              : screen === "title" ? "ndaAdvKenBurns 30s ease-in-out infinite alternate"
+              : screen === "clear" ? "ndaAdvKenBurns 36s ease-in-out infinite alternate"
+              : "ndaAdvFade .6s ease both",
             filter: screen === "defeat" ? "grayscale(.55) brightness(.75)" : undefined,
           }} />
         <div aria-hidden="true" className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(26,16,2,.34), transparent 34%, transparent 58%, rgba(26,16,2,.55))" }} />
+        {(screen === "title" || screen === "clear") && <StoryParticles kind={particleKindForBg(ep.bg)} count={10} />}
         <div className={`relative mx-auto flex h-full w-full max-w-[680px] flex-col items-center px-5 text-center ${screen === "clear" ? "justify-start overflow-y-auto py-6" : "justify-center"}`}
           style={{ height: "100dvh", paddingBottom: "max(1.2rem, env(safe-area-inset-bottom))" }}
           onClick={screen === "wave" ? () => { setBattleNonce(Date.now()); setScreen("battle"); onBattleActiveChange?.(true); }
-            : screen === "waveclear" ? () => { const f = afterWaveClearRef.current; afterWaveClearRef.current = null; f?.(); } : undefined}>
+            : screen === "waveclear" ? () => { const f = afterWaveClearRef.current; afterWaveClearRef.current = null; f?.(); }
+            : screen === "clear" && !clearReady ? () => setClearReady(true) : undefined}>
           {screen === "title" && (
             <div style={{ animation: "ndaAdvIn .55s ease both" }}>
               <p className="text-[19px] font-black tracking-[.35em]" style={{ color: "#ffe9a8", textShadow: "0 2px 0 rgba(58,38,0,.95)" }}>第{ep.n}話</p>
-              <h2 className="mt-2 text-[40px] font-black leading-tight" style={{ color: "#fff8e2", textShadow: "0 3px 0 rgba(58,38,0,.95), 0 0 30px rgba(255,190,60,.55)" }}>{ep.title}</h2>
+              <h2 className="mt-2 text-[40px] font-black leading-tight" style={{ color: "#fff8e2", textShadow: "0 3px 0 rgba(58,38,0,.95), 0 0 30px rgba(255,190,60,.55)", animation: "ndaAdvSlam .6s cubic-bezier(.2,1.6,.4,1) .12s both" }}>{ep.title}</h2>
               <p className="mt-2 text-[16px] font-bold" style={{ color: "#ffedb5", textShadow: "0 2px 0 rgba(58,38,0,.95)" }}>{ep.place}</p>
               <div className="relative mx-auto mt-5 w-fit px-8 py-3" style={{ animation: "ndaAdvCoinPop .55s cubic-bezier(.2,1.6,.4,1) .15s both" }}>
                 <img src={dopaFrame} alt="" draggable={false} aria-hidden="true" decoding="async"
@@ -1148,7 +1376,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                   </span>
                 </span>
               </div>
-              <div className="mx-auto mt-7 w-[min(340px,86vw)]">{bigButton("はじめる", afterTitle, `全${ep.waves}ウェーブ・敵Lv${ep.lv}〜`)}</div>
+              <div className="mx-auto mt-7 w-[min(340px,86vw)]" style={{ animation: "ndaAdvRise .5s ease .45s both" }}>{bigButton("はじめる", afterTitle, `全${ep.waves}ウェーブ・敵Lv${ep.lv}〜`)}</div>
               <button type="button" className="nda-adv-btn mt-4 rounded-full px-5 py-2 text-[15px] font-black"
                 style={{ background: "rgba(43,28,8,.72)", color: "#ffe9a8", border: "2px solid rgba(255,217,120,.75)" }}
                 onClick={() => { setPlay(null); setScreen("select"); }}>話選択へ戻る</button>
@@ -1156,33 +1384,101 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
           )}
           {screen === "wave" && currentEnemy && (() => {
             const isFinal = play.wave >= ep.waves;
+            const revealed = wavePhase >= 1;
+            const named = wavePhase >= 2;
             return (
             <>
+              {/* 幕：上下の黒帯が開いて敵カットインが始まる */}
+              <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-20 block"
+                style={{ height: "13%", background: "#12081f", animation: `ndaAdvCurtainTop .55s ease ${isFinal ? ".45s" : ".08s"} both` }} />
+              <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-20 block"
+                style={{ height: "13%", background: "#12081f", animation: `ndaAdvCurtainBottom .55s ease ${isFinal ? ".45s" : ".08s"} both` }} />
+              {isFinal && (
+                <span aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] block"
+                  style={{ boxShadow: "inset 0 0 130px 44px rgba(124,29,158,.75)", animation: "ndaAdvVignettePulse 1.1s ease-in-out infinite" }} />
+              )}
+              <StoryParticles kind={isFinal ? "mist" : particleKindForBg(ep.bg)} count={isFinal ? 12 : 8} />
               {isFinal && (
                 <img src={dopaBossAura} alt="" draggable={false} aria-hidden="true" decoding="async"
                   className="pointer-events-none absolute select-none"
-                  style={{ width: "min(600px,110vw)", aspectRatio: "1", left: "50%", marginLeft: "min(-300px,-55vw)", top: "6%", opacity: 0.9, animation: "ndaAdvSpin 14s linear infinite" }} />
+                  style={{ width: "min(600px,110vw)", aspectRatio: "1", left: "50%", marginLeft: "min(-300px,-55vw)", top: "6%", opacity: revealed ? 0.9 : 0.35, transition: "opacity .5s ease", animation: "ndaAdvSpin 14s linear infinite" }} />
               )}
               {!isFinal && (
                 <img src={dopaBurst} alt="" draggable={false} aria-hidden="true" decoding="async"
                   className="pointer-events-none absolute select-none"
-                  style={{ width: "min(540px,104vw)", aspectRatio: "1", left: "50%", marginLeft: "min(-270px,-52vw)", top: "8%", opacity: 0.75, animation: "ndaAdvSpin 22s linear infinite" }} />
+                  style={{ width: "min(540px,104vw)", aspectRatio: "1", left: "50%", marginLeft: "min(-270px,-52vw)", top: "8%", opacity: revealed ? 0.75 : 0.3, transition: "opacity .5s ease", animation: "ndaAdvSpin 22s linear infinite" }} />
               )}
-              <p className="relative text-[15px] font-black tracking-[.3em]" style={{ color: "#ffe9a8", textShadow: "0 2px 0 rgba(58,38,0,.95)" }}>第{ep.n}話「{ep.title}」</p>
+              {/* 警告帯：最終ウェーブだけ、敵より先に流れる */}
               {isFinal && (
+                <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[15%] z-10 block overflow-hidden py-1.5"
+                  style={{
+                    background: "repeating-linear-gradient(45deg,#4a0e63 0 22px,#7c1d9e 22px 44px)",
+                    borderTop: "2.5px solid #e879f9", borderBottom: "2.5px solid #e879f9",
+                    animation: "ndaAdvWarning .6s cubic-bezier(.2,1.2,.3,1) both",
+                  }}>
+                  <span className="block text-center text-[15px] font-black tracking-[.45em]" style={{ color: "#ffd9ff", textShadow: "0 2px 0 rgba(40,0,60,.9)" }}>
+                    {ep.n === 10 ? "邪霊化ガチャ" : "WARNING"}
+                  </span>
+                </span>
+              )}
+              <p className="relative text-[15px] font-black tracking-[.3em]" style={{ color: "#ffe9a8", textShadow: "0 2px 0 rgba(58,38,0,.95)", animation: "ndaAdvRise .4s ease both" }}>第{ep.n}話「{ep.title}」</p>
+              {isFinal && named && (
                 <p className="relative mt-2 rounded-full px-5 py-1 text-[16px] font-black tracking-[.25em]"
                   style={{ background: "linear-gradient(180deg,#7c1d9e,#4a0e63)", color: "#ffd9ff", border: "2.5px solid #e879f9", boxShadow: "0 0 26px rgba(217,70,239,.8)", animation: "ndaAdvSlam .55s cubic-bezier(.2,1.6,.4,1) both" }}>
                   {ep.n === 10 ? "邪霊化ガチャ・最終ウェーブ" : "最終ウェーブ"}
                 </p>
               )}
-              <span aria-hidden="true" className="relative mt-2 block"
-                style={{ width: isFinal ? "min(340px,70vw)" : "min(300px,62vw)", aspectRatio: "1", ...enemySpriteStyle(currentEnemy.kind), filter: `${currentEnemy.kind.hue ? `hue-rotate(${currentEnemy.kind.hue}deg) ` : ""}drop-shadow(0 14px 22px rgba(0,0,0,.6))`, animation: "ndaAdvPop .6s cubic-bezier(.2,1.6,.4,1) both" }} />
-              <p className="relative mt-1 text-[26px] font-black" style={{ color: "#fff8e2", textShadow: "0 3px 0 rgba(58,0,60,.9), 0 0 24px rgba(220,120,255,.8)" }}>{currentEnemy.kind.name}</p>
-              <p className="relative text-[15px] font-bold" style={{ color: "#ffd9ff", textShadow: "0 2px 0 rgba(58,0,60,.9)" }}>Lv{currentEnemy.lv}</p>
-              <p key={`${ep.n}-${play.wave}`} className="relative mt-3 text-[46px] font-black"
-                style={{ color: "#fff", textShadow: isFinal ? "0 4px 0 #6b21a8, 0 0 38px rgba(217,70,239,.95)" : "0 4px 0 #8a5a00, 0 0 34px rgba(255,190,60,.9)", animation: "ndaAdvSlam .6s cubic-bezier(.2,1.6,.4,1) .1s both" }}>
-                WAVE {play.wave}/{ep.waves}
+              {/* 敵カットイン：シルエット→斬撃閃光→姿公開。随伴敵は左右から */}
+              <span className="relative mt-2 block" style={{ width: isFinal ? "min(340px,70vw)" : "min(300px,62vw)", aspectRatio: "1" }}>
+                {currentEnemy.minionKinds.map((mk, i) => (
+                  <span key={mk.id + i} aria-hidden="true" className="absolute block"
+                    style={{
+                      width: "46%", aspectRatio: "1", bottom: "2%",
+                      [i === 0 ? "left" : "right"]: "-30%",
+                      ...enemySpriteStyle(mk),
+                      opacity: revealed ? 0.92 : 0,
+                      transform: revealed ? "translateX(0) scale(1)" : `translateX(${i === 0 ? "-36%" : "36%"}) scale(.9)`,
+                      filter: `${mk.hue ? `hue-rotate(${mk.hue}deg) ` : ""}brightness(.88) drop-shadow(0 10px 16px rgba(0,0,0,.55))`,
+                      transition: "opacity .45s ease .12s, transform .5s cubic-bezier(.2,1.4,.3,1) .12s",
+                    }} />
+                ))}
+                <span aria-hidden="true" className="absolute inset-0 block"
+                  style={{
+                    ...enemySpriteStyle(currentEnemy.kind),
+                    filter: revealed
+                      ? `${currentEnemy.kind.hue ? `hue-rotate(${currentEnemy.kind.hue}deg) ` : ""}drop-shadow(0 14px 22px rgba(0,0,0,.6))`
+                      : "brightness(0) drop-shadow(0 0 26px rgba(190,80,255,.9))",
+                    transform: revealed ? "scale(1)" : "scale(1.07)",
+                    transition: "filter .45s ease, transform .5s cubic-bezier(.2,1.4,.3,1)",
+                  }} />
+                {revealed && (
+                  <span key={`slash-${ep.n}-${play.wave}`} aria-hidden="true" className="pointer-events-none absolute block"
+                    style={{
+                      left: "-12%", top: "46%", width: "124%", height: 7, borderRadius: 999,
+                      background: "linear-gradient(90deg,transparent,#fff 30%,#ffd9ff 55%,transparent)",
+                      boxShadow: "0 0 22px rgba(255,180,255,.95)",
+                      animation: "ndaAdvSlash .42s ease-out both",
+                    }} />
+                )}
+              </span>
+              <p className="relative mt-1 text-[26px] font-black"
+                style={{
+                  color: "#fff8e2", textShadow: "0 3px 0 rgba(58,0,60,.9), 0 0 24px rgba(220,120,255,.8)",
+                  opacity: named ? 1 : 0, transform: named ? "none" : "translateY(10px)",
+                  transition: "opacity .35s ease, transform .4s cubic-bezier(.2,1.6,.4,1)",
+                }}>{currentEnemy.kind.name}</p>
+              <p className="relative flex items-center gap-2 text-[14px] font-black"
+                style={{ opacity: named ? 1 : 0, transform: named ? "none" : "translateY(8px)", transition: "opacity .35s ease .08s, transform .4s ease .08s" }}>
+                <span className="rounded-full px-3 py-0.5" style={{ background: "rgba(43,28,8,.82)", color: "#ffd9ff", border: "2px solid rgba(232,121,249,.8)" }}>Lv{currentEnemy.lv}</span>
+                <span className="rounded-full px-3 py-0.5" style={{ background: "rgba(43,28,8,.82)", color: "#ffe9a8", border: "2px solid rgba(255,217,120,.8)" }}>HP {currentEnemy.hp.toLocaleString()}</span>
+                <span className="rounded-full px-3 py-0.5" style={{ background: "rgba(43,28,8,.82)", color: "#ffe9a8", border: "2px solid rgba(255,217,120,.8)" }}>こうげき {currentEnemy.atk}</span>
               </p>
+              {named && (
+                <p key={`${ep.n}-${play.wave}`} className="relative mt-3 text-[46px] font-black"
+                  style={{ color: "#fff", textShadow: isFinal ? "0 4px 0 #6b21a8, 0 0 38px rgba(217,70,239,.95)" : "0 4px 0 #8a5a00, 0 0 34px rgba(255,190,60,.9)", animation: "ndaAdvSlam .6s cubic-bezier(.2,1.6,.4,1) both" }}>
+                  WAVE {play.wave}/{ep.waves}
+                </p>
+              )}
               <span aria-hidden="true" className="relative mt-3 flex items-center gap-2">
                 {Array.from({ length: ep.waves }, (_, i) => (
                   <span key={i} className="block rounded-full"
@@ -1191,6 +1487,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                       background: i + 1 < play.wave ? "#3f9e4d" : i + 1 === play.wave ? "#f4b92f" : "rgba(255,248,226,.45)",
                       border: "2px solid rgba(58,38,0,.8)",
                       boxShadow: i + 1 === play.wave ? "0 0 16px rgba(244,185,47,.95)" : undefined,
+                      animation: i + 1 === play.wave ? "ndaAdvPipPulse .9s ease-in-out infinite" : undefined,
                     }} />
                 ))}
               </span>
@@ -1211,7 +1508,16 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               </h2>
               <p className="relative mt-2 text-[16px] font-black" style={{ color: "#ffe9a8", textShadow: "0 2px 0 rgba(58,38,0,.95)" }}>
                 次は WAVE {play.wave + 1}/{ep.waves}
+                {play.wave + 1 >= ep.waves ? "・最終ウェーブ" : ""}
               </p>
+              <span aria-hidden="true" className="relative mx-auto mt-3 block"
+                style={{
+                  width: "min(120px,30vw)", aspectRatio: "1",
+                  ...enemySpriteStyle(enemyFor(ep, play.wave + 1).kind),
+                  filter: "brightness(0) drop-shadow(0 0 18px rgba(190,80,255,.85))",
+                  opacity: 0.85, animation: "ndaAdvBob 1.5s ease-in-out infinite",
+                }} />
+              <p className="relative text-[13px] font-black tracking-[.35em]" style={{ color: "#ffd9ff", textShadow: "0 2px 0 rgba(58,0,60,.9)" }}>NEXT</p>
             </div>
           )}
           {screen === "defeat" && (
@@ -1247,6 +1553,12 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                 style={{ color: "#b97e14", background: "linear-gradient(180deg,#fff8e2,#f7e7bd)", border: "4px solid #c9962e", boxShadow: "0 14px 34px rgba(0,0,0,.5)", animation: "ndaAdvClear .7s cubic-bezier(.2,1.6,.4,1) .1s both" }}>
                 クリア！
               </h2>
+              {ep.n === 10 && (
+                <p className="relative mx-auto mt-3 w-fit rounded-2xl px-6 py-2 text-[22px] font-black"
+                  style={{ color: "#fff", background: "linear-gradient(180deg,#e11d48,#9f1239)", border: "3px solid #fecdd3", boxShadow: "0 10px 28px rgba(225,29,72,.55)", animation: "ndaAdvStampIn .65s cubic-bezier(.2,1.6,.4,1) 1.15s both" }}>
+                  全10話クリア
+                </p>
+              )}
               {clearFirst && ep.n >= 2 ? (
                 <div className="relative mx-auto mt-4 w-[min(380px,90vw)]">
                   <img src={chestGold} alt="" draggable={false} aria-hidden="true" decoding="async"
@@ -1291,7 +1603,13 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                   </span>
                 </div>
               )}
-              <div className="relative mx-auto mt-6 grid w-[min(340px,86vw)] gap-3">
+              <div className="relative mx-auto mt-6 grid w-[min(340px,86vw)] gap-3"
+                style={{
+                  opacity: clearReady ? 1 : 0,
+                  transform: clearReady ? "none" : "translateY(14px)",
+                  pointerEvents: clearReady ? "auto" : "none",
+                  transition: "opacity .45s ease, transform .5s cubic-bezier(.2,1.4,.3,1)",
+                }}>
                 {ep.n < 10 && cleared >= ep.n && bigButton(`第${ep.n + 1}話へ`, () => startEpisode(EPISODES[ep.n]!))}
                 <button type="button" className="nda-adv-btn rounded-3xl px-6 py-3.5 text-[17px] font-black"
                   style={{ background: "rgba(255,248,226,.94)", color: "#5a3a00", border: "3px solid #c9962e" }}
@@ -1378,7 +1696,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
           <p className="mt-3 rounded-full px-4 py-2 text-center text-[14px] font-black" style={{ background: "#8a5a1e", color: "#fff3cf" }}>{rewardMsg}</p>
         )}
         <div className="mt-4 grid gap-3">
-          {EPISODES.map((ep) => {
+          {EPISODES.map((ep, epIdx) => {
             const isClear = cleared >= ep.n;
             const unlocked = ep.n === 1 || cleared >= ep.n - 1;
             const isNext = !isClear && unlocked;
@@ -1389,12 +1707,16 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                 style={{
                   border: isNext ? "3.5px solid #f4b92f" : "2.5px solid #c9962e",
                   boxShadow: isNext ? "0 10px 26px rgba(244,185,47,.5)" : "0 6px 18px rgba(122,82,0,.25)",
-                  animation: isNext && ep.n > 1 ? "ndaAdvGlowPulse 1.6s ease-in-out infinite" : undefined,
+                  animation: `ndaAdvCardIn .5s ease ${epIdx * 0.06}s both${isNext && ep.n > 1 ? ", ndaAdvGlowPulse 1.6s ease-in-out .6s infinite" : ""}`,
                   opacity: unlocked ? 1 : 0.62, cursor: unlocked && ep.n > 1 ? "pointer" : "default",
                 }}>
                 <img src={ep.bg} alt="" draggable={false} aria-hidden="true" loading="lazy" decoding="async"
                   className="absolute inset-0 h-full w-full select-none"
                   style={{ objectFit: "cover", objectPosition: "50% 32%", filter: unlocked ? undefined : "grayscale(.8) brightness(.8)" }} />
+                {isNext && ep.n > 1 && (
+                  <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 block"
+                    style={{ width: "34%", background: "linear-gradient(90deg,transparent,rgba(255,240,180,.55),transparent)", animation: "ndaAdvSweep 2.6s ease-in-out infinite" }} />
+                )}
                 {isNext && ep.n > 1 && (
                   <img src={dopaFrame} alt="" draggable={false} aria-hidden="true" loading="lazy" decoding="async"
                     className="pointer-events-none absolute inset-0 h-full w-full select-none" style={{ objectFit: "fill", opacity: 0.9 }} />
