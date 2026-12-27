@@ -624,4 +624,8 @@ for (const alias of ["ハガネール", "はがねーる", "Steelix", "steelix",
 for (const alias of ["デスバーン", "ですばーん", "Runerigus", "runerigus", "ポケモンのデスバーン", "デスバーン（ポケモン）", "ポケットモンスターのデスバーン", "デスバーン（ポケットモンスター）", "ぽけもんのですばーん"]) {
   ALIAS_CANONICAL[alias] = "デスバーン";
 }
+// nda-remielle-dan-v1 レミエール・ダン（ゼンゼロ）別名
+for (const alias of ["レミエール・ダン", "れみえーる・だん", "レミエールダン", "れみえーるだん", "レミエール", "れみえーる", "Remielle Dan", "remielle dan", "ゼンゼロのレミエール・ダン", "レミエール・ダン（ゼンゼロ）", "ゼンレスゾーンゼロのレミエール・ダン", "レミエール・ダン（ゼンレスゾーンゼロ）", "ぜんぜろのれみえーる・だん", "ゼンゼロのレミエール", "レミエール（ゼンゼロ）"]) {
+  ALIAS_CANONICAL[alias] = "レミエール・ダン";
+}
 export var ROWLET_NAMES = ["モクロー", "Rowlet"];
