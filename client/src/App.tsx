@@ -32,6 +32,7 @@ tutorialSlotLock,
   tutorialStepId,
   tutorialResumeKind,
   isTutorialSummonStep,
+  HOME_ARRIVAL_KEY,
 type TutorialKind,
 } from "./tutorial";
 import takadaThemeUrl from "./assets/takada-theme.mp3";
@@ -7476,15 +7477,21 @@ export function App() {
   const startTutorial = async (kind: TutorialKind) => {
     if (kind === "summon") {
       setTutorialRentals([]);
-      setTab("summon"); // ホーム画面（ガチャ）
+      // nda-first-flow-no-home-v1: 王都の広場のネームドガチャ
+      // そのものへ入る。上部・下部UI（ホームの枠）は初回中は
+      // 出さないので、ホーム画面を挟んだ見た目にはならない。
+      setTab("summon");
     } else if (kind === "deck") {
       // nda-tutorial-conv2-v1: ガチャ会話の次はデッキ編成画面で会話。
       setTutorialRentals([]);
       setTab("deck");
     } else {
-      // nda-tutorial-battle-v1: デッキ編成の次はバトル。
-      // 敵はアリーナ王国（ホーム画面）に現れ、タップで
-      // バトルに入る。保存デッキ先頭＋レンタル2枚で戦う。
+      // nda-first-flow-no-home-v1: デッキ編成の次はバトル。
+      // 敵はホーム画面ではなく王国の広場の場面（tutorial.tsxの
+      // 背景）に現れ、タップでバトルに入る。ホーム（ガチャ画面）
+      // へは移らない。kindを先に立てて、パーティ準備の間も
+      // 広場の場面と会話が途切れず出るようにする。
+      setTutorialKind(kind);
       let deck: { cardIds: number[]; itemIds: number[] } | null = null;
       try {
         const decks = (await api.listDecks({})).decks;
@@ -7496,7 +7503,8 @@ export function App() {
       setTutorialParty({ cardIds: party.cardIds, itemIds: party.itemIds });
       setTutorialBattle(null);
       setBattleCardId(null);
-      setTab("summon"); // ホーム画面＝アリーナ王国に敵が現れる
+      // nda-first-flow-no-home-v1: タブは移さない。広場の場面が
+      // 全面を覆い、敵タップでそのままバトル画面へ入る。
     }
     setTutorialKind(kind);
   };
@@ -7792,6 +7800,18 @@ export function App() {
   // nda-opening-v1: 初回は強制ストーリー開始（既存プレイヤーは通常通り）
   const openingDoneLocal = (() => { try { const v = JSON.parse(localStorage.getItem("nda-story-v2") || "null"); return !!(v?.openingDone || v?.introDone); } catch { return false; } })();
   const openingEligible = !!profile.data && !openingDoneLocal && (!playerName || (cardsQuery.isSuccess && cards.length === 0 && !loadTutorialState().welcomed));
+  // nda-first-flow-no-home-v1: 初回はホーム画面を挟まない。
+  // オープニング→ストーリー→チュートリアルが終わる
+  // (welcomedが付く)までは、上部UI・下部ナビ・ホーム背景を
+  // 同期的に出さない（CSSの後付けで一瞬見えるのを防ぐ）。
+  // ガチャ・デッキの実操作画面自体は王国の場面として出す。
+  // 既存プレイヤー（welcomed済み）は通常どおりホーム表示。
+  const firstFlow = !loadTutorialState().welcomed;
+  // 初回でプロフィール読み込み待ちの間、ホームが一瞬見えない
+  // よう暗転でつなぐ（タイトル明転後〜ストーリー／会話開始）。
+  const firstFlowBlackout = firstFlow && titleState === "gone" && !openingEligible
+    && !tutorialKind && !tutorialWelcome && !perfGuide && !installGuide && !langGuide
+    && !profileEditing && !openingProfile && !needsProfileSetup && tab !== "story";
   useEffect(() => {
     if (titleState === "gone" && openingEligible) setTab("story");
   }, [titleState, openingEligible]);
@@ -7809,6 +7829,15 @@ export function App() {
     // nda-tutorial-act-v1: 再読み込みで続きから
     const resumeKind = tutorialResumeKind();
     if (resumeKind) { void startTutorial(resumeKind); return; }
+    // nda-first-flow-no-home-v1: 王国到着直後（ガチャ会話の
+    // 開始前に再読み込み）も、案内やホームを挟まず到着セリフ
+    // からそのままガチャチュートリアルへつなげる。
+    try {
+      if (window.localStorage.getItem(HOME_ARRIVAL_KEY) === "1") {
+        void startTutorial("summon");
+        return;
+      }
+    } catch { /* ignore */ }
     // nda-tutorial-existing-v1: カード所持済みの既存
     // プレイヤーにも新チュートリアル案内を1回出す
     // (旧: 所持で自動スキップして二度と出なかった)。
@@ -7986,10 +8015,10 @@ export function App() {
       {/* nda-hiun-city-bg-v1: 背景「ヒウンシティ」は解放後だけ。
           未解放で設定が残っていても明るい城下町へ戻す。BGM解放済みの
           既存所持者もそのまま解放扱い（再入手でも解放）。 */}
-      <div aria-hidden="true" className="castle-town-bg nda-home-bg" style={homeAppearance.bg === "none" ? { backgroundImage: "linear-gradient(180deg,#fff6dd,#f3e2b8 55%,#e6cf9a)" } : { backgroundImage: `url(${homeAppearance.bg === "castle" ? castleTownBg : homeAppearance.bg === "hiun" && (() => { try { return localStorage.getItem("nda-hiun-city-bg-unlocked") === "1" || localStorage.getItem("nda-hiun-city-bgm-unlocked") === "1"; } catch { return false; } })() ? hiunCityBgArt : homeCastleTownBrightBg})` }} />
-      <RisingDots />
+      {!firstFlow && <div aria-hidden="true" className="castle-town-bg nda-home-bg" style={homeAppearance.bg === "none" ? { backgroundImage: "linear-gradient(180deg,#fff6dd,#f3e2b8 55%,#e6cf9a)" } : { backgroundImage: `url(${homeAppearance.bg === "castle" ? castleTownBg : homeAppearance.bg === "hiun" && (() => { try { return localStorage.getItem("nda-hiun-city-bg-unlocked") === "1" || localStorage.getItem("nda-hiun-city-bgm-unlocked") === "1"; } catch { return false; } })() ? hiunCityBgArt : homeCastleTownBrightBg})` }} />}
+      {!firstFlow && <RisingDots />}
       <SafeAreaTopScrim backgroundColor="var(--bg)" />
-      {!battleActive && tab !== "story" && ( /* nda-story-no-topbar-v1 ストーリー中はいつもの上部UIなし。戻ると復活 */
+      {!battleActive && tab !== "story" && !firstFlow && ( /* nda-story-no-topbar-v1 ストーリー中はいつもの上部UIなし。戻ると復活。nda-first-flow-no-home-v1 初回チュートリアル中もホームの枠を出さない */
       <header
         className="topbar relative z-20 overflow-hidden"
         aria-label={`CP ${profile.data?.coins ?? 0}、カード ${cards.length}枚、ガチャチケット ${profile.data?.summonEnergy ?? 100}枚`}
@@ -8127,7 +8156,7 @@ export function App() {
         {tab === "story" && <StoryView onClose={() => setTab("summon")} cards={cards} onBattleActiveChange={setBattleActive} avatarId={profile.data?.avatarId ?? null}
           playerName={playerName} openingEligible={openingEligible}
           onRequestProfile={() => setOpeningProfile(true)}
-          onOpeningComplete={() => { setTab("summon"); void startTutorial("summon"); }} />} {/* nda-story-v1 上部UI以外はストーリーのみ */}
+          onOpeningComplete={() => { void startTutorial("summon"); }} />} {/* nda-first-flow-no-home-v1 王国到着後はホームを挟まず、そのまま広場のガチャ会話へ一貫してつなげる */}
         {tab === "cards" && (
           <CardsHubView
             cards={cards}
@@ -8194,8 +8223,10 @@ export function App() {
               deckCardIds: tutorialBattle.cardIds,
               deckItemIds: tutorialBattle.itemIds,
               onEnd: (won: boolean) => {
+                // nda-first-flow-no-home-v1: バトル後はホームへ
+                // 戻らず、王国の広場の場面でチュリアの会話
+                // （勝利＝ストーリーへの橋渡し／敗北＝再挑戦）へ。
                 setTutorialBattle(null);
-                setTab("summon");
                 try {
                   window.dispatchEvent(new CustomEvent("nda-tut", { detail: { type: "battle-end", won } }));
                 } catch { /* ignore */ }
@@ -8297,7 +8328,7 @@ export function App() {
         </div>
       )}
 
-      {!battleActive && tab !== "story" && ( /* nda-chrome-until-return-v1 元の画面に戻るまで下部UIなし */
+      {!battleActive && tab !== "story" && !firstFlow && ( /* nda-chrome-until-return-v1 元の画面に戻るまで下部UIなし。nda-first-flow-no-home-v1 初回は下部ナビも出さない */
       <nav
         className="rivals-nav fixed inset-x-0 bottom-0 z-30 shell-pb"
         aria-label="画面切り替え"
@@ -8532,6 +8563,7 @@ export function App() {
           }}
         />
       )}
+      {firstFlowBlackout && <div aria-hidden="true" style={{ position: "fixed", inset: 0, zIndex: 90, background: "#000" }} />}
       {titleBlackout && <div className="title-blackout" aria-hidden="true" />}
     </div>
   );

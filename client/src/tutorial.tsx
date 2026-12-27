@@ -18,6 +18,7 @@
 import { useEffect, useRef, useState } from "react";
 import guideSprite from "./assets/churia-guide-v3.webp"; // 案内役チュリア（カードの妖精）
 import storySprites from "./assets/story-sprites.webp"; // nda-tutorial-battle-v1 王国に現れる敵（スライム）
+import kingdomPlazaBg from "./assets/home-castle-town-bright-bg.webp"; // nda-first-flow-no-home-v1 王国の広場の場面（ホーム画面の代わり）
 import { playTypeBlip } from "./audio";
 import type { Card } from "./game";
 
@@ -153,8 +154,10 @@ export async function buildTutorialParty(
   };
 }
 
-// nda-home-arrival-v1: 王国到着のセリフはホーム画面で出す。
-// ストーリー側が到着時にこの印を付け、ガチャ会話の先頭で読む。
+// nda-first-flow-no-home-v1: 王国到着のセリフはホーム画面では
+// なく、到着直後の広場のガチャ会話の先頭で出す。ストーリー側が
+// 到着時にこの印を付け、ガチャ会話の先頭で読む（キーは再読み込み
+// 互換のため従来のまま）。
 export const HOME_ARRIVAL_KEY = "nda-home-arrival-v1";
 export const HOME_ARRIVAL_LINE =
   "着いたわね、マスター♡　ここがアリーナ王国の中心、ネームドガチャのある広場よ。約束どおり、まずはガチャとデッキ編成を教えてあげる"; // nda-opening-polish-v1 到着と場所を一続きに
@@ -275,17 +278,38 @@ function WaitWindow({ text, top, battle }: { text: string; top?: number; battle?
   );
 }
 
+// nda-first-flow-no-home-v1: バトルチュートリアルの敵出現・
+// 再挑戦・終了会話は、ホーム画面の上ではなく王国の広場の
+// 場面の中で出す。全面を覆う不透明な背景で、下の画面
+// （デッキ／バトル結果等）が見えないようにする。
+function KingdomPlazaScene() {
+  return (
+    <div aria-hidden="true" style={{
+      position: "fixed", inset: 0, zIndex: 90, pointerEvents: "none",
+      backgroundColor: "#f7ead0",
+      backgroundImage: `linear-gradient(180deg, rgba(255,246,221,0.08), rgba(90,55,10,0.22)), url(${kingdomPlazaBg})`,
+      backgroundSize: "cover", backgroundPosition: "center",
+    }} />
+  );
+}
+const PLAZA_SCENE_STEPS = new Set([
+  "battle-enemy-talk", "battle-enemy", "battle-retry-talk", "battle-done-talk",
+]);
+
 export function TutorialWelcome({ onStart, onSkip }: {
   onStart: (kind: TutorialKind) => void; onSkip?: () => void;
 }) {
   useConvReserve(false);
   void onSkip;
   return (
-    <ConversationWindow
+    <>
+      <KingdomPlazaScene />
+      <ConversationWindow
       lines={["アタシはチュリア、カードの妖精よ♡　説明だけじゃつまらないから、実際にガチャを引いて、デッキまで組んでもらうわ"]}
-      finishLabel="ガチャからはじめる ▼"
-      onFinish={() => onStart("summon")}
-    />
+        finishLabel="ガチャからはじめる ▼"
+        onFinish={() => onStart("summon")}
+      />
+    </>
   );
 }
 
@@ -394,7 +418,7 @@ const STEPS: Record<string, StepDef> = {
     "…あら、マスター。広場の方が騒がしいわ。何か起きてるみたい", // nda-opening-polish-v1 予兆だけ、現象説明は繰り返さない
     "最後にバトルも実際にやってみましょ。引いた子に、レンタルカードを2枚貸してあげるわ♡",
   ] },
-  // nda-tutorial-battle-v1: 敵はアリーナ王国（ホーム画面）に
+  // nda-first-flow-no-home-v1: 敵はアリーナ王国の広場の場面に
   // 現れ、タップすると既存バトル仕様で実操作バトルに入る。
   "battle-enemy-talk": { talk: [
     "見て、マスター。広場にスライムが現れたわ。カードから飛び出した子ね", // nda-opening-polish-v1 出現はここだけ
@@ -873,25 +897,29 @@ export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon, onG
   };
 
   if (def?.talk) {
-    // 王国到着直後だけ、到着セリフをホーム画面の会話先頭に出す
+    // 王国到着直後だけ、到着セリフを広場のガチャ会話先頭に出す
     let arrival = false;
     if (step === "summon-talk") {
       try { arrival = window.localStorage.getItem(HOME_ARRIVAL_KEY) === "1"; } catch { arrival = false; }
     }
     return (
-      <ConversationWindow
-        key={step}
-        lines={arrival ? [HOME_ARRIVAL_LINE, ...def.talk] : def.talk}
-        finishLabel={step === "item-done-talk" ? "デッキ編成へ ▼" : step === "deck-done-talk" ? "広場へ ▼" : step === "battle-done-talk" ? "ストーリーモードへ ▼" : "タップで進む ▼"}
-        onFinish={finishTalk}
-      />
+      <>
+        {PLAZA_SCENE_STEPS.has(step) && <KingdomPlazaScene />}
+        <ConversationWindow
+          key={step}
+          lines={arrival ? [HOME_ARRIVAL_LINE, ...def.talk] : def.talk}
+          finishLabel={step === "item-done-talk" ? "デッキ編成へ ▼" : step === "deck-done-talk" ? "広場へ ▼" : step === "battle-done-talk" ? "ストーリーモードへ ▼" : "タップで進む ▼"}
+          onFinish={finishTalk}
+        />
+      </>
     );
   }
   if (step === "battle-enemy") {
-    // 敵はホーム画面（アリーナ王国）の真ん中に現れる。
+    // 敵は王国の広場の場面の真ん中に現れる（ホーム画面ではない）。
     // 操作できるのは敵だけ（他UIはロック効果が止める）。
     return (
       <>
+        <KingdomPlazaScene />
         <WaitWindow key={step} text={def?.wait ?? ""} />
         <div style={{ position: "fixed", inset: 0, zIndex: 94, display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>
           <button

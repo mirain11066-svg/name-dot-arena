@@ -1899,7 +1899,8 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     // nda-opening3-v1: 王国到着。続きは森の現在位置のまま保存し、
     // 広場へは戻らない。再入場もこの位置から。
     opPersist("done", { openingDone: true, introDone: true, areaId: "forest", pos, churiaPos, unlocked: Math.max(saveRef.current.unlocked ?? 0, ORDER.indexOf("forest")) });
-    // nda-home-arrival-v1: ホーム画面で到着セリフを出す印
+    // nda-first-flow-no-home-v1: 到着セリフを広場のガチャ会話
+    // 先頭で出す印（ホーム画面は挟まない）
     try { window.localStorage.setItem("nda-home-arrival-v1", "1"); } catch { /* ignore */ }
     setOpLines(null);
     onOpeningComplete?.();
@@ -1948,9 +1949,9 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     { speaker: "カイル", text: "礼はいらない。……だが、気をつけろ。カードからモンスターが飛び出す騒ぎは、王国でも起きているらしい", scene: "farewell" },
     { speaker: "カイル", text: "また会うこともあるだろう。その時は、もっと強くなっていろよ", scene: "farewell" },
     { speaker: "", text: "門をくぐると、カイルとメリアは王国の人混みへ消えていった。", scene: "farewell" },
-    // nda-home-arrival-v1: 次の「ここがアリーナ王国よ」のセリフの
-    // 時点でホーム画面へ移動し、そのセリフはホーム画面の
-    // 会話チュートリアル先頭で出す（tutorial.tsx HOME_ARRIVAL_LINE）。
+    // nda-first-flow-no-home-v1: 次の「ここがアリーナ王国よ」の
+    // セリフはホーム画面へ移らず、そのまま広場のガチャ会話
+    // チュートリアル先頭で出す（tutorial.tsx HOME_ARRIVAL_LINE）。
   ];
   // nda-churia-statue-pop-v1 / nda-churia-world-v1 (2026-12-25):
   // チュリアは石像の後ろからヒョコッと顔を出して登場し、
