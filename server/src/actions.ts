@@ -76,6 +76,7 @@ import { COFAGRIGUS_RARITY } from "./cards/cofagrigus-20261227"; // nda-cofagrig
 import { EXPLOUD_RARITY } from "./cards/exploud-20261227"; // nda-exploud-v2
 import { MEOWSCARADA_RARITY } from "./cards/meowscarada-20261227"; // nda-meowscarada-v2
 import { SUBETE_UBAUNE_RARITY } from "./cards/subete-ubaune-20261227"; // nda-subete-ubaune-v1
+import { SHISA_RARITY } from "./cards/shisa-20261227"; // nda-shisa-v2
 import { LINNAY_RARITY } from "./cards/linnay-20261227"; // nda-linnay-v1
 import { VERONICA_RARITY } from "./cards/veronica-20261227"; // nda-veronica-v1
 import { DQM3_RARITY } from "./cards/dqm3"; // nda-dqm3-120-v1
@@ -1725,6 +1726,7 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   if (species && COFAGRIGUS_RARITY[species]) return COFAGRIGUS_RARITY[species] as StrengthRarity; // nda-cofagrigus-v2 SR
   if (species && EXPLOUD_RARITY[species]) return EXPLOUD_RARITY[species] as StrengthRarity; // nda-exploud-v2 SR
   if (species && MEOWSCARADA_RARITY[species]) return MEOWSCARADA_RARITY[species] as StrengthRarity; // nda-meowscarada-v2 SR
+  if (species && SHISA_RARITY[species]) return SHISA_RARITY[species] as StrengthRarity; // nda-shisa-v2 SR
   if (species && SUBETE_UBAUNE_RARITY[species]) return SUBETE_UBAUNE_RARITY[species] as StrengthRarity; // nda-subete-ubaune-v1 LR
   if (species && IRIS_BW2_RARITY[species]) return IRIS_BW2_RARITY[species] as StrengthRarity; // nda-iris-bw2-v1 UR
   if (species && ANARCHY_STOCKING_RARITY[species]) return ANARCHY_STOCKING_RARITY[species] as StrengthRarity; // nda-anarchy-stocking-v1 UR

@@ -649,3 +649,7 @@ for (const alias of ["スベテ・ウバウネ", "すべて・うばうね", "�
   ALIAS_CANONICAL[alias] = "スベテ・ウバウネ";
 }
 export var ROWLET_NAMES = ["モクロー", "Rowlet"];
+// nda-shisa-v2 シーサー（ちいかわ）別名
+for (const alias of ["シーサー", "しーさー", "Shisa", "shisa", "ちいかわのシーサー", "シーサー（ちいかわ）", "ちいかわのしーさー"]) {
+  ALIAS_CANONICAL[alias] = "シーサー";
+}

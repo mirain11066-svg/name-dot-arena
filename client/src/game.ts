@@ -46,6 +46,7 @@ import { COFAGRIGUS_EFFECTS } from "./cofagrigus-effects"; // nda-cofagrigus-v2
 import { EXPLOUD_EFFECTS } from "./exploud-effects"; // nda-exploud-v2
 import { MEOWSCARADA_EFFECTS } from "./meowscarada-effects"; // nda-meowscarada-v2
 import { SUBETE_UBAUNE_EFFECTS } from "./subete-ubaune-effects"; // nda-subete-ubaune-v1
+import { SHISA_EFFECTS } from "./shisa-effects"; // nda-shisa-v2
 import { MIKEY_EFFECTS } from "./mikey-effects"; // nda-mikey-v1
 import { KIZUNA_EFFECTS } from "./kizuna-effects"; // nda-kizuna-v1
 import { GINTOKI_EFFECTS } from "./gintoki-effects"; // nda-gintoki-v1
@@ -54,7 +55,7 @@ import { MITSURI_EFFECTS } from "./mitsuri-effects"; // nda-mitsuri-v1
 import { ZENITSU_EFFECTS } from "./zenitsu-effects"; // nda-zenitsu-v1
 import { SENYA_EFFECTS } from "./senya-effects"; // nda-senya-v1
 import { VERONICA_EFFECTS } from "./veronica-effects"; // nda-veronica-v1
-const TABLE_EFFECTS = { ...KAMEN_RIDER_EFFECTS, ...SENTAI_EFFECTS, ...PRECURE_EFFECTS, ...BSD_EFFECTS, ...YAIBA_EFFECTS, ...FFX_EFFECTS, ...FF20261219_EFFECTS, ...DQM4_EFFECTS, ...DQM3_EFFECTS, ...IRURUKA_EFFECTS, ...DQMSL_EFFECTS, ...YW3_EFFECTS, ...BLEACH_EFFECTS, ...BLEACH2_EFFECTS, ...HEROACA_EFFECTS, ...HEROACA2_EFFECTS, ...KIMETSU_EFFECTS, ...HAIKYUU_EFFECTS, ...GINTAMA_EFFECTS, ...SHINGEKI_EFFECTS, ...BLACKCLOVER_EFFECTS, ...TOKYOGHOUL_EFFECTS, ...KORUNI_EFFECTS, ...ROHAN_EFFECTS, ...JOSUKE_EFFECTS, ...JOTARO_EFFECTS, ...TETO_EFFECTS, ...LILLIE_EFFECTS, ...AKAI_EFFECTS, ...MIKU_EFFECTS, ...CONNIE_EFFECTS, ...HIKARI_EFFECTS, ...MIKEY_EFFECTS, ...KIZUNA_EFFECTS, ...GINTOKI_EFFECTS, ...AKAZA_EFFECTS, ...MITSURI_EFFECTS, ...ZENITSU_EFFECTS, ...SENYA_EFFECTS, ...VERONICA_EFFECTS, ...MARIE_EFFECTS, ...MOTOKO_EFFECTS, ...KORUNI_ZA_EFFECTS, ...LINNAY_EFFECTS, ...ANARCHY_STOCKING_EFFECTS, ...IRIS_BW2_EFFECTS, ...YE_SHUNGUANG_EFFECTS, ...STEELIX_EFFECTS, ...ANSATSU_EFFECTS, ...RUNERIGUS_EFFECTS, ...REMIELLE_DAN_EFFECTS, ...SERPERIOR_EFFECTS, ...COFAGRIGUS_EFFECTS, ...EXPLOUD_EFFECTS, ...MEOWSCARADA_EFFECTS, ...SUBETE_UBAUNE_EFFECTS } // nda-subete-ubaune-v1 // nda-meowscarada-v2 // nda-remielle-dan-v1 // nda-runerigus-v2 // nda-scope-align-v1 // nda-ye-shunguang-v1 // nda-iris-bw2-v1 // nda-linnay-v1 // nda-koruni-za-v1 // nda-motoko-v1 // nda-veronica-v1; // nda-senya-v1; // nda-zenitsu-v1; // nda-gintoki-v1 // nda-kizuna-v1 // nda-miku-v1 // nda-teto-v1 // nda-koruni-v1 // nda-yw3-100-v1
+const TABLE_EFFECTS = { ...KAMEN_RIDER_EFFECTS, ...SENTAI_EFFECTS, ...PRECURE_EFFECTS, ...BSD_EFFECTS, ...YAIBA_EFFECTS, ...FFX_EFFECTS, ...FF20261219_EFFECTS, ...DQM4_EFFECTS, ...DQM3_EFFECTS, ...IRURUKA_EFFECTS, ...DQMSL_EFFECTS, ...YW3_EFFECTS, ...BLEACH_EFFECTS, ...BLEACH2_EFFECTS, ...HEROACA_EFFECTS, ...HEROACA2_EFFECTS, ...KIMETSU_EFFECTS, ...HAIKYUU_EFFECTS, ...GINTAMA_EFFECTS, ...SHINGEKI_EFFECTS, ...BLACKCLOVER_EFFECTS, ...TOKYOGHOUL_EFFECTS, ...KORUNI_EFFECTS, ...ROHAN_EFFECTS, ...JOSUKE_EFFECTS, ...JOTARO_EFFECTS, ...TETO_EFFECTS, ...LILLIE_EFFECTS, ...AKAI_EFFECTS, ...MIKU_EFFECTS, ...CONNIE_EFFECTS, ...HIKARI_EFFECTS, ...MIKEY_EFFECTS, ...KIZUNA_EFFECTS, ...GINTOKI_EFFECTS, ...AKAZA_EFFECTS, ...MITSURI_EFFECTS, ...ZENITSU_EFFECTS, ...SENYA_EFFECTS, ...VERONICA_EFFECTS, ...MARIE_EFFECTS, ...MOTOKO_EFFECTS, ...KORUNI_ZA_EFFECTS, ...LINNAY_EFFECTS, ...ANARCHY_STOCKING_EFFECTS, ...IRIS_BW2_EFFECTS, ...YE_SHUNGUANG_EFFECTS, ...STEELIX_EFFECTS, ...ANSATSU_EFFECTS, ...RUNERIGUS_EFFECTS, ...REMIELLE_DAN_EFFECTS, ...SERPERIOR_EFFECTS, ...COFAGRIGUS_EFFECTS, ...EXPLOUD_EFFECTS, ...MEOWSCARADA_EFFECTS, ...SUBETE_UBAUNE_EFFECTS, ...SHISA_EFFECTS } // nda-subete-ubaune-v1 // nda-meowscarada-v2 // nda-remielle-dan-v1 // nda-runerigus-v2 // nda-scope-align-v1 // nda-ye-shunguang-v1 // nda-iris-bw2-v1 // nda-linnay-v1 // nda-koruni-za-v1 // nda-motoko-v1 // nda-veronica-v1; // nda-senya-v1; // nda-zenitsu-v1; // nda-gintoki-v1 // nda-kizuna-v1 // nda-miku-v1 // nda-teto-v1 // nda-koruni-v1 // nda-yw3-100-v1
 
 // 表記統一 (2026-12-14): stored cards may still carry the
 // old wording; normalize at display / detection time.
@@ -100,6 +101,7 @@ export function defenseOf(c: {
   if (c.name === "デスカーン") return 45 + lvBonus; // nda-cofagrigus-v2 指定ぼうぎょ45
   if (c.name === "バクオング") return 34 + lvBonus; // nda-exploud-v2 指定ぼうぎょ34
   if (c.name === "マスカーニャ") return 33 + lvBonus; // nda-meowscarada-v2 指定ぼうぎょ33
+  if (c.name === "シーサー") return 34 + lvBonus; // nda-shisa-v2 指定ぼうぎょ34
   if (c.name === "スベテ・ウバウネ") return 42 + lvBonus; // nda-subete-ubaune-v1 指定ぼうぎょ42
   if (c.name === "アイリス（ポケモンBW2）") return 38 + lvBonus; // nda-iris-bw2-v1 指定ぼうぎょ38
   if (c.name === "アナーキー・ストッキング") return 37 + lvBonus; // nda-anarchy-stocking-v1 指定ぼうぎょ37
@@ -406,6 +408,7 @@ export function isHealSkill(skillName: string): boolean {
   return (
     skillName === "糖分補給" || // nda-gintoki-v1 坂田銀時 全体回復12%＋状態異常1つ解除＋こうげき上昇CT1
     skillName === "ほしぐもちゃんのテレポート" || // nda-lillie-v1 リーリエ 全体回復15%＋状態異常1つ解除＋すばやさ上昇CT1
+    skillName === "郎のラーメン" || // nda-shisa-v2 シーサー 全体回復15%＋状態異常1つ解除＋こうげき上昇CT2
     skillName === "修復" || // nda-josuke-v1 東方仗助 単体回復220＋状態異常解除
     skillName === "兵糧配給（ひょうろうはいきゅう）" || // nda-christa-20261222 単体回復
     skillName === "掌仙術（しょうせんじゅつ）" || // nda-kjhgrk-20261223 単体回復220
