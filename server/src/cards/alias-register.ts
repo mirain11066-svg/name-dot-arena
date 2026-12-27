@@ -636,4 +636,8 @@ for (const alias of ["ジャローダ", "じゃろーだ", "Serperior", "serperi
 for (const alias of ["デスカーン", "ですかーん", "Cofagrigus", "cofagrigus", "ポケモンのデスカーン", "デスカーン（ポケモン）", "ポケットモンスターのデスカーン", "デスカーン（ポケットモンスター）", "ぽけもんのですかーん"]) {
   ALIAS_CANONICAL[alias] = "デスカーン";
 }
+// nda-exploud-v2 バクオング（ポケモン）別名
+for (const alias of ["バクオング", "ばくおんぐ", "Exploud", "exploud", "ポケモンのバクオング", "バクオング（ポケモン）", "ポケットモンスターのバクオング", "バクオング（ポケットモンスター）", "ぽけもんのばくおんぐ"]) {
+  ALIAS_CANONICAL[alias] = "バクオング";
+}
 export var ROWLET_NAMES = ["モクロー", "Rowlet"];

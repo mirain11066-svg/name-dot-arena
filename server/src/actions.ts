@@ -73,6 +73,7 @@ import { RUNERIGUS_RARITY } from "./cards/runerigus-20261227"; // nda-runerigus-
 import { REMIELLE_DAN_RARITY } from "./cards/remielle-dan-20261227"; // nda-remielle-dan-v1
 import { SERPERIOR_RARITY } from "./cards/serperior-20261227"; // nda-serperior-v2
 import { COFAGRIGUS_RARITY } from "./cards/cofagrigus-20261227"; // nda-cofagrigus-v2
+import { EXPLOUD_RARITY } from "./cards/exploud-20261227"; // nda-exploud-v2
 import { LINNAY_RARITY } from "./cards/linnay-20261227"; // nda-linnay-v1
 import { VERONICA_RARITY } from "./cards/veronica-20261227"; // nda-veronica-v1
 import { DQM3_RARITY } from "./cards/dqm3"; // nda-dqm3-120-v1
@@ -1720,6 +1721,7 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   if (species && REMIELLE_DAN_RARITY[species]) return REMIELLE_DAN_RARITY[species] as StrengthRarity; // nda-remielle-dan-v1 SSR
   if (species && SERPERIOR_RARITY[species]) return SERPERIOR_RARITY[species] as StrengthRarity; // nda-serperior-v2 SR
   if (species && COFAGRIGUS_RARITY[species]) return COFAGRIGUS_RARITY[species] as StrengthRarity; // nda-cofagrigus-v2 SR
+  if (species && EXPLOUD_RARITY[species]) return EXPLOUD_RARITY[species] as StrengthRarity; // nda-exploud-v2 SR
   if (species && IRIS_BW2_RARITY[species]) return IRIS_BW2_RARITY[species] as StrengthRarity; // nda-iris-bw2-v1 UR
   if (species && ANARCHY_STOCKING_RARITY[species]) return ANARCHY_STOCKING_RARITY[species] as StrengthRarity; // nda-anarchy-stocking-v1 UR
   if (species && KORUNI_ZA_RARITY[species]) return KORUNI_ZA_RARITY[species] as StrengthRarity; // nda-koruni-za-v1 UR
@@ -5493,6 +5495,7 @@ export const Actions = {
       // those rows in place on listing, not only on re-summon.
       const FIXED_UPGRADE_NAMES = new Set([
         "デスカーン", "ですかーん", "Cofagrigus", // nda-cofagrigus-v2 所持済み旧デスカーンを乃木憂助仕様・新絵へ寄せる（species cofagrigus維持）
+        "バクオング", "ばくおんぐ", "Exploud", // nda-exploud-v2 所持済み旧バクオングを乃木憂助仕様・新絵へ寄せる（species exploud維持）
         "ジャローダ", "じゃろーだ", "Serperior", // nda-serperior-v2 所持済み旧ジャローダを乃木憂助仕様・新絵へ寄せる（species serperior維持）
         "レミエール・ダン", "れみえーる・だん", "レミエール", "れみえーる", "Remielle Dan", // nda-remielle-dan-v1 所持済み旧レミエール・ダンを乃木憂助仕様・新絵へ寄せる
         "葉瞬光", "イェ・シュングァン", "ようしゅんこう", // nda-ye-shunguang-v1 所持済み旧葉瞬光を乃木憂助仕様・新絵へ寄せる
