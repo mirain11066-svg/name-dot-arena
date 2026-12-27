@@ -650,7 +650,7 @@ export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string
   ...ART_owari_v1, // nda-owari-v1 新規絵
   ...ART_yvonne_v1, // nda-yvonne-v1 新規絵（最末尾）
   ...ART_umbreon_v2, // nda-umbreon-v2 新規絵・旧絵より後勝ち
-  ...ART_seika_za_v1, // nda-seika-za-v1 新規絵（最末尾）
+  ...ART_seika_za_v1, // nda-seika-za-v1 新規絵
   ...ART_scorpiad_v1, // nda-scorpiad-v1 新規絵（最末尾）
   ...ART_videl_v1, // nda-videl-v1 新規絵・旧絵より後勝ち（最末尾）
 };
