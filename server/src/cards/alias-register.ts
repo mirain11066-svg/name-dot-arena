@@ -713,3 +713,8 @@ for (const alias of ["テツノブジン", "てつのぶじん", "Iron Valiant",
 for (const alias of ["尾張", "おわり", "アズールレーンの尾張", "尾張（アズールレーン）", "あずーるれーんのおわり", "アズレンの尾張", "あずれんのおわり", "Owari", "owari"]) {
   ALIAS_CANONICAL[alias] = "尾張";
 }
+
+// nda-umbreon-v2 ブラッキー（ポケモン）別名（ひらがなでもヒット）
+for (const alias of ["ブラッキー", "ぶらっきー", "Umbreon", "umbreon", "ポケモンのブラッキー", "ブラッキー（ポケモン）", "ポケットモンスターのブラッキー", "ブラッキー（ポケットモンスター）", "ぽけもんのぶらっきー"]) {
+  ALIAS_CANONICAL[alias] = "ブラッキー";
+}

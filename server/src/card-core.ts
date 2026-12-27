@@ -898,6 +898,7 @@ export function defenseForCard(c: {
   if (c.name === "もつあきのガキ") return 30; // nda-motsuaki-gaki-v1 指定ぼうぎょ30
   if (c.name === "テツノブジン") return 35; // nda-ironvaliant-v2 指定ぼうぎょ35
   if (c.name === "尾張") return 42; // nda-owari-v1 指定ぼうぎょ42
+  if (c.name === "ブラッキー") return 47; // nda-umbreon-v2 指定ぼうぎょ47
   if (c.name === "イベルタル") return 38; // nda-yveltal-v2 指定ぼうぎょ38
   if (c.name === "シーサー") return 34; // nda-shisa-v2 指定ぼうぎょ34
   if (c.name === "スベテ・ウバウネ") return 42; // nda-subete-ubaune-v1 指定ぼうぎょ42

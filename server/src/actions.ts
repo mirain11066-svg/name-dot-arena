@@ -88,6 +88,7 @@ import { LINDVERNE_RARITY } from "./cards/lindverne-20261228"; // nda-lindverne-
 import { MOTSUAKI_GAKI_RARITY } from "./cards/motsuaki-gaki-20261228"; // nda-motsuaki-gaki-v1
 import { IRONVALIANT_RARITY } from "./cards/ironvaliant-20261228"; // nda-ironvaliant-v2
 import { OWARI_RARITY } from "./cards/owari-20261228"; // nda-owari-v1
+import { UMBREON_RARITY } from "./cards/umbreon-20261228"; // nda-umbreon-v2
 import { YVELTAL_RARITY } from "./cards/yveltal-20261228"; // nda-yveltal-v2
 import { LINNAY_RARITY } from "./cards/linnay-20261227"; // nda-linnay-v1
 import { VERONICA_RARITY } from "./cards/veronica-20261227"; // nda-veronica-v1
@@ -1749,6 +1750,7 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   if (species && MOTSUAKI_GAKI_RARITY[species]) return MOTSUAKI_GAKI_RARITY[species] as StrengthRarity; // nda-motsuaki-gaki-v1 SR
   if (species && IRONVALIANT_RARITY[species]) return IRONVALIANT_RARITY[species] as StrengthRarity; // nda-ironvaliant-v2 SSR
   if (species && OWARI_RARITY[species]) return OWARI_RARITY[species] as StrengthRarity; // nda-owari-v1 SSR
+  if (species && UMBREON_RARITY[species]) return UMBREON_RARITY[species] as StrengthRarity; // nda-umbreon-v2 SR
   if (species && YVELTAL_RARITY[species]) return YVELTAL_RARITY[species] as StrengthRarity; // nda-yveltal-v2 UR
   if (species && SHISA_RARITY[species]) return SHISA_RARITY[species] as StrengthRarity; // nda-shisa-v2 SR
   if (species && SUBETE_UBAUNE_RARITY[species]) return SUBETE_UBAUNE_RARITY[species] as StrengthRarity; // nda-subete-ubaune-v1 LR
