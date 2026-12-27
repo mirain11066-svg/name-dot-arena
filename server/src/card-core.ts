@@ -893,6 +893,7 @@ export function defenseForCard(c: {
   if (c.name === "ハバタクカミ") return 35; // nda-fluttermane-v2 指定ぼうぎょ35
   if (c.name === "ベラトリックス・レストレンジ") return 34; // nda-bellatrix-v1 指定ぼうぎょ34
   if (c.name === "ドラム") return 36; // nda-drum-vivant-v2 指定ぼうぎょ36
+  if (c.name === "ジェーン・ドゥ") return 35; // nda-jane-doe-v2 指定ぼうぎょ35
   if (c.name === "シーサー") return 34; // nda-shisa-v2 指定ぼうぎょ34
   if (c.name === "スベテ・ウバウネ") return 42; // nda-subete-ubaune-v1 指定ぼうぎょ42
   if (c.name === "アイリス（ポケモンBW2）") return 38; // nda-iris-bw2-v1 指定ぼうぎょ38

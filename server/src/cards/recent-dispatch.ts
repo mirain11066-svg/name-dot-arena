@@ -87,9 +87,11 @@ import { shagaru20261227Card } from "./shagaru-20261227"; // nda-shagaru-v2
 import { fluttermane20261227Card } from "./fluttermane-20261227"; // nda-fluttermane-v2
 import { bellatrix20261228Card } from "./bellatrix-20261228"; // nda-bellatrix-v1
 import { drum20261228Card } from "./drum-20261228"; // nda-drum-vivant-v2
+import { janeDoe20261228Card } from "./jane-doe-20261228"; // nda-jane-doe-v2
 import { linnay20261227Card } from "./linnay-20261227"; // nda-linnay-v1
 import { veronica20261227Card } from "./veronica-20261227"; // nda-veronica-v1
 export function recentFixedCard(name) {
+  const jnd = janeDoe20261228Card(name); if (jnd) return jnd; // nda-jane-doe-v2 ジェーン・ドゥ乃木憂助仕様で既存上書き・species zzjane維持
   const drm = drum20261228Card(name); if (drm) return drm; // nda-drum-vivant-v2 ドラム乃木憂助仕様で既存上書き・species drum維持
   const blx = bellatrix20261228Card(name); if (blx) return blx; // nda-bellatrix-v1 ベラトリックス・レストレンジ未來・乃木憂助仕様で新規追加・species bellatrix
   const flt = fluttermane20261227Card(name); if (flt) return flt; // nda-fluttermane-v2 ハバタクカミ未來・乃木憂助仕様で既存上書き・species fluttermane維持

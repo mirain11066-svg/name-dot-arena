@@ -683,3 +683,8 @@ for (const alias of ["ベラトリックス・レストレンジ", "べらとり
 for (const alias of ["ドラム", "どらむ", "Drum", "drum", "VIVANTのドラム", "ドラム（VIVANT）", "vivantのどらむ", "VIVANTのどらむ"]) {
   ALIAS_CANONICAL[alias] = "ドラム";
 }
+
+// nda-jane-doe-v2 ジェーン・ドゥ（ゼンゼロ）別名
+for (const alias of ["ジェーン・ドゥ", "じぇーん・どぅ", "ジェーンドゥ", "じぇーんどぅ", "Jane Doe", "jane doe", "ゼンゼロのジェーン・ドゥ", "ジェーン・ドゥ（ゼンゼロ）", "ぜんぜろのじぇーん・どぅ"]) {
+  ALIAS_CANONICAL[alias] = "ジェーン・ドゥ";
+}
