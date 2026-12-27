@@ -228,3 +228,26 @@ export function withChunkRecovery<T>(label: string, load: Promise<T>): Promise<T
     },
   );
 }
+
+// nda-306-videl-v1 (2026-12-28): chunk は取れたのに export が
+// undefined だと React #306 (element type invalid) になり、
+// 読み込み失敗として回復も走らなかった。lazy の default を
+// 渡す前に実在を検証し、無ければ chunk 読み込み失敗として
+// 自動回復 (最新 build へ読み直し) に回す。
+export function viewModule(
+  label: string,
+  load: Promise<Record<string, unknown>>,
+  name: string,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+): Promise<{ default: any }> {
+  return withChunkRecovery(
+    label,
+    load.then((m) => {
+      const v = m?.[name];
+      if (v == null || (typeof v !== "function" && typeof v !== "object")) {
+        throw new Error(`chunk ${label} does not provide an export named ${name}`);
+      }
+      return { default: v };
+    }),
+  );
+}

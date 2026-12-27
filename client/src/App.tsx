@@ -13,12 +13,12 @@ ensureIllustration,
 isHostedBuild,
 loadAllStoredArt,
 } from "./real-art";
-import { clearChunkResume, peekChunkResume, reloadToLatest, setChunkIntent, withChunkRecovery } from "./lazy-recover"; // nda-chunk-recover-v2 公開切替で消えた旧chunkの読み込み失敗を自動回復
-const OtherView = lazy(() => withChunkRecovery("other", import("./other").then((m) => ({ default: m.OtherView })))); // nda-iframe-boot-v3
-const MissionsView = lazy(() => withChunkRecovery("missions", import("./missions").then((m) => ({ default: m.MissionsView }))));
-const FriendsView = lazy(() => withChunkRecovery("friends", import("./friends").then((m) => ({ default: m.FriendsView }))));
-const MyColleView = lazy(() => withChunkRecovery("mycolle", import("./mycolle").then(m => ({ default: m.MyColleView })))); // nda-iframe-boot-v1 後読み
-const PaintView = lazy(() => withChunkRecovery("paint", import("./paint").then(m => ({ default: m.PaintView })))); // nda-paint-v1 後読み
+import { clearChunkResume, peekChunkResume, reloadToLatest, setChunkIntent, viewModule, withChunkRecovery } from "./lazy-recover"; // nda-chunk-recover-v2 公開切替で消えた旧chunkの読み込み失敗を自動回復
+const OtherView = lazy(() => viewModule("other", import("./other"), "OtherView")); // nda-iframe-boot-v3
+const MissionsView = lazy(() => viewModule("missions", import("./missions"), "MissionsView"));
+const FriendsView = lazy(() => viewModule("friends", import("./friends"), "FriendsView"));
+const MyColleView = lazy(() => viewModule("mycolle", import("./mycolle"), "MyColleView")); // nda-iframe-boot-v1 後読み
+const PaintView = lazy(() => viewModule("paint", import("./paint"), "PaintView")); // nda-paint-v1 後読み
 import { getPaintArt, loadPaintCache } from "./paint-store"; // nda-paint-v1
 import mycolleEntryArt from "./assets/mycolle-bg-castle.webp"; // nda-mycolle-entry-topright-v1
 import { InstallGuide, shouldShowInstallGuide } from "./install-guide";
@@ -176,7 +176,7 @@ import { CardTile, CardView, EffectSleeveIcon, EffectSleeveOverlay, RarityBadge,
 import { preloadCardArts } from "./art-preload"; // nda-card-art-preload-v1
 import { expNeedForNext, getCardLevel, scaledStats } from "./card-level"; // nda-card-level-v1
 import { AVATARS, avatarById } from "./avatars";
-const BattleView = lazy(() => withChunkRecovery("battle", import("./battle").then(m => ({ default: m.BattleView })))); // nda-iframe-boot-v1 後読み nda-chunk-recover-v2 バトル/降臨/極みの洞/チュートリアル戦共通
+const BattleView = lazy(() => viewModule("battle", import("./battle"), "BattleView")); // nda-iframe-boot-v1 後読み nda-chunk-recover-v2 バトル/降臨/極みの洞/チュートリアル戦共通
 // nda-chunk-recover-v2: 先読みも回復経由にする。旧形は失敗を
 // 握りつぶし、失敗した import が module map に残って同じタブでは
 // 再試行できず、押した時に失敗画面になるだけだった。失敗した

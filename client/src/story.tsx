@@ -74,8 +74,8 @@ import type { Card } from "./game";
 import { pickStoryEnemyKind, preloadStorySheets, storySheetUrl, type StoryEnemyKind } from "./story-enemies";
 import { loadTutorialState } from "./tutorial";
 
-import { withChunkRecovery } from "./lazy-recover"; // nda-chunk-recover-v1
-const BattleView = lazy(() => withChunkRecovery("battle", import("./battle").then((m) => ({ default: m.BattleView })))); // nda-chunk-recover-v1 ストーリーウェーブ戦も自動回復
+import { viewModule } from "./lazy-recover"; // nda-chunk-recover-v1
+const BattleView = lazy(() => viewModule("battle", import("./battle"), "BattleView")); // nda-chunk-recover-v1 ストーリーウェーブ戦も自動回復
 
 
 function playEncounterSe() {
