@@ -708,3 +708,8 @@ for (const alias of ["イベルタル", "いべるたる", "ポケモンのイ�
 for (const alias of ["テツノブジン", "てつのぶじん", "Iron Valiant", "iron valiant", "ironvaliant", "ポケモンのテツノブジン", "テツノブジン（ポケモン）", "ポケットモンスターのテツノブジン", "テツノブジン（ポケットモンスター）", "ぽけもんのてつのぶじん"]) {
   ALIAS_CANONICAL[alias] = "テツノブジン";
 }
+
+// nda-owari-v1 尾張（アズールレーン）別名（ひらがなでもヒット）
+for (const alias of ["尾張", "おわり", "アズールレーンの尾張", "尾張（アズールレーン）", "あずーるれーんのおわり", "アズレンの尾張", "あずれんのおわり", "Owari", "owari"]) {
+  ALIAS_CANONICAL[alias] = "尾張";
+}

@@ -200,6 +200,7 @@ import { ART as ART_jane_doe_v2 } from "./jane-doe-v2"; // nda-jane-doe-v2
 import { ART as ART_lindverne_v1 } from "./lindverne-v1"; // nda-lindverne-v1
 import { ART as ART_motsuaki_gaki_v1 } from "./motsuaki-gaki-v1"; // nda-motsuaki-gaki-v1
 import { ART as ART_ironvaliant_v2 } from "./ironvaliant-v2"; // nda-ironvaliant-v2
+import { ART as ART_owari_v1 } from "./owari-v1"; // nda-owari-v1
 import { ART as ART_yveltal_v2 } from "./yveltal-v2"; // nda-yveltal-v2
 import { ART as ART_tutorial_rentals } from "./tutorial-rentals"; // nda-tutorial-rentals-v1
 import { ART as ART_jojo } from "./jojo";
@@ -640,7 +641,8 @@ export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string
   ...ART_lindverne_v1, // nda-lindverne-v1 新規絵
   ...ART_motsuaki_gaki_v1, // nda-motsuaki-gaki-v1 新規絵
   ...ART_yveltal_v2, // nda-yveltal-v2 新規絵・旧絵より後勝ち
-  ...ART_ironvaliant_v2, // nda-ironvaliant-v2 新規絵・旧絵より後勝ち（最末尾）
+  ...ART_ironvaliant_v2, // nda-ironvaliant-v2 新規絵・旧絵より後勝ち
+  ...ART_owari_v1, // nda-owari-v1 新規絵（最末尾）
 };
 
 export const ITEM_ART: Record<string, { src: string; objectPosition: string }> = {

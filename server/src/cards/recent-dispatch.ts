@@ -91,10 +91,12 @@ import { janeDoe20261228Card } from "./jane-doe-20261228"; // nda-jane-doe-v2
 import { lindverne20261228Card } from "./lindverne-20261228"; // nda-lindverne-v1
 import { motsuakiGaki20261228Card } from "./motsuaki-gaki-20261228"; // nda-motsuaki-gaki-v1
 import { ironvaliant20261228Card } from "./ironvaliant-20261228"; // nda-ironvaliant-v2
+import { owari20261228Card } from "./owari-20261228"; // nda-owari-v1
 import { yveltal20261228Card } from "./yveltal-20261228"; // nda-yveltal-v2
 import { linnay20261227Card } from "./linnay-20261227"; // nda-linnay-v1
 import { veronica20261227Card } from "./veronica-20261227"; // nda-veronica-v1
 export function recentFixedCard(name) {
+  const owr = owari20261228Card(name); if (owr) return owr; // nda-owari-v1 尾張（アズールレーン）乃木憂助仕様で新規追加・species azowari
   const ivl = ironvaliant20261228Card(name); if (ivl) return ivl; // nda-ironvaliant-v2 テツノブジン未來・乃木憂助仕様で既存上書き・species ironvaliant維持
   const yvt = yveltal20261228Card(name); if (yvt) return yvt; // nda-yveltal-v2 イベルタル乃木憂助仕様で既存上書き・species yveltal維持
   const mtg = motsuakiGaki20261228Card(name); if (mtg) return mtg; // nda-motsuaki-gaki-v1 もつあきのガキ未來仕様で新規追加・species motsugaki
