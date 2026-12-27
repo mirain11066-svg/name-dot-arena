@@ -21,6 +21,14 @@
 // チュリアの黒幕伏線は
 // 匂い・含み笑い程度に留め、目的は明かさない。会話窓は
 // シンプルな羊皮紙＋金縁のまま（生成画像装飾は復活させない）。
+// nda-story-deep-v7 (2026-12-28): ストーリー深堀り。全14話の
+// 前/中/後会話を増量し、邪霊化の進行・カイルの調査・チュリアの
+// 言動の違和感（匂い・懐かしさ・石像と祠の符号）を薄く積み重ねて
+// 部分回収。選択マップに進捗バー・旅の記録・ウェーブ表示、
+// 敗北ヒント、最終ウェーブの二つ名、クリア後の次話あらすじを追加。
+// 報酬額・敵Lv基準・セーブ形式は不変。会話窓装飾・マップ歩行・
+// 「マップに戻る」は復活させない。並行pushで融合していた
+// afterTitle/onBattleEndも分離して復旧。
 // nda-story-direction-v3 (2026-12-28): 演出をさらに綿密化。
 // 会話は行ごとに画面を作り直さず、登場は左右から・退場は
 // フェードアウト、話者は一歩前へ。背景は遠景ぼかし＋近景の
@@ -242,7 +250,7 @@ function StoryParticles({ kind, count = 12 }: { kind: ParticleKind; count?: numb
 function faceFor(who: string, text: string, scene: string): string | null {
   if (who === "チュリア" || (who === "???" && scene !== "kyle-in")) {
     if (/何か来る|囲まれた|マ、マスター|来るわ|来たわ|正念場|一歩も引けない|最後の力|崩れる|噴き上が|落ちる|揺れて/.test(text)) return faceChuriaShock;
-    if (/匂い|ふふ|さあね|ずーっと前|知ってた|瞳|笑って|久しぶりねぇ|懐かしい|呼ばれてる|約束/.test(text)) return faceChuriaSly;
+    if (/匂い|ふふ|さあね|ずーっと前|知ってた|瞳|笑って|久しぶりねぇ|懐かしい|呼ばれてる|約束|いつかね|消えて、よかった|神様/.test(text)) return faceChuriaSly;
     if (/気をつけ|大丈夫|平気|霧|限界|弱ま|心配|覚悟|止められなかったら|濃くな|無理しない|熱い|寒い/.test(text)) return faceChuriaWorry;
     return faceChuriaHappy;
   }
@@ -645,6 +653,242 @@ const MID_LINES: Record<number, ((p: string) => Line[])[]> = {
   ],
 };
 
+// ---- 深堀り会話（nda-story-deep-v7） ----
+// 前会話は最後の2行の手前、後会話は最後の1行の手前に差し込む。
+// 邪霊化の進行とカイルの調査を各地で積み重ね、チュリアの
+// 違和感は「匂い」「懐かしい」「知ってるはずのないことを知ってる」
+// 程度に留める（黒幕・目的は明かさない）。
+const DEEP_PRE: Record<number, (p: string) => Line[]> = {
+  2: (p) => [
+    L(p, "王国を出る時、門番の人が言ってた。森のモンスターは、ここ数日で急に増えたって"),
+    L("チュリア", "ええ。騒ぎは波みたいに広がってるの。中心に近づくほど、波は高くなるわ"),
+    L(p, "中心はルーガリア……。カイルの報告も、きっとその裏付けになるはずだ"),
+    L("チュリア", "マスターは真面目ねぇ。……ほら、足跡。カードの子がここを通った跡よ"),
+  ],
+  3: (p) => [
+    L(p, "破れたカードの欠片、まだ新しい。最近ここで何かあったんだ"),
+    L("チュリア", "カードが壊れるなんて、普通はありえないのよ。誰かが、無理に引き剥がしたみたい"),
+    L(p, "引き剥がす……？　モンスターをカードから無理やり出すってことか"),
+    L("チュリア", "……さあね。アタシの勘よ。マスター、欠片は踏まないであげてね"),
+  ],
+  4: (p) => [
+    L(p, "商人たちの荷物、カードの箱が山積みだ。あれも狙われてるのか"),
+    L("チュリア", "カードの匂いに惹かれてるのね。暴れてる子たちは、帰る場所を探してるだけなのに"),
+    L(p, "帰る場所……。じゃあ、カードに戻してあげるのが一番の助けになる"),
+    L("チュリア", "その通りよ、マスター。分かってきたじゃない♡"),
+  ],
+  5: (p) => [
+    L(p, "山小屋の貼り紙、見たか？　『モンスターを見たら近づくな』だって"),
+    L("チュリア", "山の人たちも困ってるのね。昔はカードの子と一緒に荷物を運んでたのに"),
+    L(p, "昔は、モンスターと人が一緒に暮らしてたのか"),
+    L("チュリア", "ええ、ずーっと前はね。……ふふ、アタシが知ってるのは、その頃の話よ"),
+  ],
+  6: (p) => [
+    L(p, "雪の上に、誰かの足跡が続いてる。カイルたちじゃないか？"),
+    L("チュリア", "ううん、カイルの匂いじゃないわ。もっと古い、知らない匂い"),
+    L(p, "古い足跡が、ルーガリアの方へ真っ直ぐ続いてる……"),
+    L("チュリア", "……気にしすぎよ、マスター。ほら、吹雪が強くなってきたわ"),
+  ],
+  7: (p) => [
+    L(p, "凍った湖の下に、カードが何枚も沈んでる……"),
+    L("チュリア", "逃げてきた人たちが、落としていったのかしらね"),
+    L(p, "中の子たちは、ずっと冷たい水の中で眠ってるのか。……終わらせよう、この騒ぎを"),
+    L("チュリア", "ええ、マスター。その気持ちが、アタシは好きよ"),
+  ],
+  8: (p) => [
+    L(p, "街の掲示板に、カイルの名前がある。『ネームドソルジャー・カイル、調査中』だって"),
+    L("チュリア", "あら、人気者ねぇ。あの子、昔から真面目一筋なのよ"),
+    L(p, "チュリアはカイルと昔から知り合いなのか？"),
+    L("チュリア", "ふふ、どうだったかしら。……ほらマスター、城の方が騒がしいわ"),
+  ],
+  9: (p) => [
+    L(p, "壁の肖像画、歴代の王様か。……一番奥の絵だけ、布が掛けられてる"),
+    L("チュリア", "触っちゃダメよ、マスター。城の人にも、触れたくない思い出があるの"),
+    L(p, "チュリアは、この城に来たことがあるみたいだな"),
+    L("チュリア", "……さあね。アタシはカードの妖精よ。カードのある所なら、どこへでも行くの"),
+  ],
+  10: (p) => [
+    L(p, "ガチャマシン、こんなに大きかったのか。王都のガチャとは全然違う"),
+    L("チュリア", "ルーガリアのガチャは、氷山の力を借りて動いてるの。だから、邪気に染まると手がつけられないのよ"),
+    L(p, "止める方法は、モンスターをカードに戻し続けて力を弱めること。それでいいんだな"),
+    L("チュリア", "ええ。マスターのカードの子たちなら、きっとできるわ。アタシが保証する♡"),
+  ],
+  11: (p) => [
+    L(p, "カイルの手紙、もう一度読むよ。『欠片は四つ。氷・海・火・空に散った』か"),
+    L("チュリア", "四つの欠片が揃うと、またガチャが目覚めるかもしれないの。だから全部、鎮めなきゃ"),
+    L(p, "氷の洞窟が最初の一つ目だな。……チュリア、欠片の数は、どうして分かったんだ？"),
+    L("チュリア", "匂いよ、匂い。アタシの鼻は正確なの♡　ほら、奥が光ってるわ"),
+  ],
+  12: (p) => [
+    L(p, "港の人たちが言ってた。海の影は、夜になると船の明かりに集まってくるって"),
+    L("チュリア", "欠片の力に惹かれて、帰る場所を探してるのね。明かりを、カードの光と間違えてるの"),
+    L("カイル", "……なるほどな。お前の妖精は、よく見ている"),
+    L("チュリア", "あら、カイルに褒められるなんて。明日は雪かしらねぇ"),
+  ],
+  13: (p) => [
+    L(p, "火山の麓の村、みんな避難してた。温泉も真っ黒に濁ってるって"),
+    L("チュリア", "欠片の邪気が、地下の水脈まで染めてるのね。早く鎮めないと、村に戻れないわ"),
+    L(p, "ああ。でもチュリア、さっきから少し元気がないな。大丈夫か"),
+    L("チュリア", "……平気よ。熱いのが苦手なだけ。マスターこそ、無理しないでね"),
+  ],
+  14: (p) => [
+    L(p, "神殿の柱に、広場の石像と同じ模様が刻まれてる。……やっぱり繋がってるのか"),
+    L("チュリア", "……マスターは、よく覚えてるわねぇ。最初の広場のこと"),
+    L(p, "名前以外を忘れた自分が、最初に見た景色だからな。忘れるわけない"),
+    L("チュリア", "ふふ。……ねえマスター、この旅が終わったら、アタシに何を聞きたい？"),
+    L(p, "そうだな。チュリアが何者なのか、かな"),
+    L("チュリア", "……いつかね。ほら、霧が濃くなってきたわ。集中して、マスター"),
+  ],
+};
+const DEEP_POST: Record<number, (p: string) => Line[]> = {
+  2: (p) => [
+    L(p, "森の奥の霧、少し薄くなった気がする"),
+    L("チュリア", "マスターがカードに戻してくれた分だけ、森は落ち着くのよ"),
+    L(p, "この先、もっと強い子が出てくるんだろうな"),
+    L("チュリア", "大丈夫。マスターのデッキも、一緒に強くなってるわ♡"),
+  ],
+  3: (p) => [
+    L(p, "祠の石像、やっぱり広場の石像と似てる。同じ人が作ったのかな"),
+    L("チュリア", "昔の人は、カードの神様を祀ってたのよ。……なんてね、言い伝えよ"),
+    L(p, "カードの神様か。……なんだか、胸がざわつくな"),
+    L("チュリア", "気のせいよ、マスター。ほら、草原の風が呼んでるわ"),
+  ],
+  4: (p) => [
+    L(p, "商人さんたちが、干し肉をくれた。ありがたいな"),
+    L("チュリア", "マスターは人に好かれるのねぇ。カードの子たちにも、その匂いが伝わってるのよ"),
+    L(p, "匂いの話、チュリアはよくするな"),
+    L("チュリア", "妖精は匂いで世界を見るの。マスターの匂いは、特別なのよ♡"),
+  ],
+  5: (p) => [
+    L(p, "山小屋の人が、温かいスープをくれた。生き返る……"),
+    L("チュリア", "よかったわね。人の温かさは、カードの子たちにも伝わるのよ"),
+    L(p, "次は雪原か。寒さ対策、しっかりしないとな"),
+    L("チュリア", "アタシがくっついて温めてあげる♡　……冗談よ、マスター"),
+  ],
+  6: (p) => [
+    L(p, "さっきの古い足跡、吹雪で消えちゃったな"),
+    L("チュリア", "……ええ。消えて、よかったのかもしれないわね"),
+    L(p, "ん？　何か言ったか、チュリア"),
+    L("チュリア", "何も。ほらマスター、ルーガリアの山が見えてきたわよ"),
+  ],
+  7: (p) => [
+    L(p, "王国の街明かりが見える。でも、半分くらい消えてる"),
+    L("チュリア", "みんな息を潜めて暮らしてるのね。早く終わらせてあげましょ"),
+    L(p, "ああ。カイルも、きっとこの国のどこかにいるはずだ"),
+    L("チュリア", "ええ。あの子の匂いも、近づいてるわ"),
+  ],
+  8: (p) => [
+    L("カイル", "城の中は霧が濃い。無理だと思ったら、すぐ引け。命あってのマスターだ"),
+    L(p, "ありがとう、カイル。でも、引くつもりはないよ"),
+    L("メリア", "カイルは心配性なんだよ。でも、あたしは信じてるからね！"),
+    L("チュリア", "ふふ、いい子たちね。マスター、行きましょ"),
+  ],
+  9: (p) => [
+    L(p, "大広間の扉の向こう、すごい圧だ……"),
+    L("チュリア", "マスターの手、震えてるわ。……ほら、アタシの手を握って"),
+    L(p, "……ありがとう。少し落ち着いた"),
+    L("チュリア", "いつでも頼ってね、マスター♡"),
+  ],
+  10: (p) => [
+    L(p, "街の人たちが、城の前に集まってる。みんな笑ってるよ"),
+    L("チュリア", "マスターのおかげよ。……ねえ、少しだけ休みましょ。アタシも疲れちゃった"),
+    L(p, "チュリアが疲れるなんて、珍しいな"),
+    L("チュリア", "ふふ、妖精だって疲れるのよ。……マスターのそばが、一番落ち着くわ"),
+  ],
+  11: (p) => [
+    L(p, "欠片、四つのうち一つ目を鎮めた。残りは海・火・空か"),
+    L("チュリア", "ええ。カイルの調査通りね。あの子、よく調べたわ"),
+    L(p, "チュリアの匂いと、カイルの調査。両方あれば、きっと全部見つかる"),
+    L("チュリア", "ふふ、頼もしいマスターね。さあ、港へ急ぎましょ"),
+  ],
+  12: (p) => [
+    L("カイル", "火山の欠片は、熱で近づくのも大変だと聞く。水のカードを用意しておけ"),
+    L(p, "分かった。ありがとう、カイル"),
+    L("メリア", "あたしたちは空島の方を調べてくるね！　最後の欠片の手がかり、見つけてくる！"),
+    L("チュリア", "気をつけてね、メリア。……ふふ、いいチームになってきたわね、マスター"),
+  ],
+  13: (p) => [
+    L(p, "村の温泉、少し澄んできたって。よかった"),
+    L("チュリア", "マスターが鎮めてくれたおかげよ。……ねえ、空島は寒いわよ。覚悟してね"),
+    L(p, "火山の次は空の上か。チュリアと一緒なら、どこへでも行ける気がする"),
+    L("チュリア", "……ふふ。そういうところよ、マスターの特別な匂いは"),
+  ],
+  14: (p) => [
+    L("カイル", "欠片は全部鎮まった。各地の報告も、これで終わりにできる"),
+    L(p, "カイル、メリア、本当にありがとう"),
+    L("メリア", "また一緒に冒険しようね！　約束だよ！"),
+    L("チュリア", "ええ、約束よ。……マスター、帰りましょ。アリーナ王国へ"),
+  ],
+};
+const MID_EXTRA: Record<number, string> = {
+  2: "鳥の声が、少しだけ戻ってきた気がする",
+  3: "破れたカードの欠片が、霧の中でかすかに光った",
+  4: "商人たちの声援が、風に乗って届いた",
+  5: "山小屋の明かりが、遠くで小さく揺れている",
+  6: "吹雪の向こうに、ルーガリアの山影が見えた",
+  7: "凍った湖のカードたちが、静かに眠っている",
+  8: "家の窓から、子供たちが手を振っている",
+  9: "布の掛かった肖像画が、霧の中で揺れた気がした",
+  10: "ガチャマシンの唸りが、少しだけ弱くなった",
+  11: "氷の結晶に、自分の姿が映って揺れた",
+  12: "灯台の明かりが、港をぐるりと照らした",
+  13: "火の粉の中に、紫色の光が混じっている",
+  14: "雲海の向こうに、アリーナ王国の方角が見えた",
+};
+// 旅の記録（選択マップ詳細・タイトル画面の伏線メモ）
+const EP_NOTES: Record<number, string> = {
+  1: "石像の台座の古い文字。どこかで見た気がする。",
+  2: "騒ぎは波のように広がっている。中心はルーガリア。",
+  3: "破れたカードと、広場の石像に似た祠。カードの神様の言い伝え。",
+  4: "暴れる子たちは、帰る場所を探している。",
+  5: "昔は人とカードの子が一緒に暮らしていたという。",
+  6: "雪原に残る、古くて知らない匂いの足跡。",
+  7: "凍った湖に沈むカードたち。騒ぎを終わらせる決意。",
+  8: "カイルの調査と、チュリアの昔話。城へ急ぐ。",
+  9: "布の掛かった肖像画。チュリアは城を知っている？",
+  10: "邪霊化ガチャとの決戦。騒ぎの元を止める。",
+  11: "欠片は四つ。氷・海・火・空に散った。",
+  12: "海の影は、船の明かりをカードの光と間違えている。",
+  13: "チュリアは熱いのが苦手。空島の懐かしい匂い。",
+  14: "神殿の模様と広場の石像。チュリアへの質問は、いつか。",
+};
+const EP_HINTS: Record<number, string> = {
+  2: "ヒント：HPはウェーブ間で引き継がれるよ。回復わざを温存してね",
+  3: "ヒント：ぼうぎょの高いカードを前に出すと安定するよ",
+  4: "ヒント：全体わざで群れをまとめて削ると楽だよ",
+  5: "ヒント：すばやさの高いカードで先手を取ろう",
+  6: "ヒント：アイスに強い属性のわざを用意しよう",
+  7: "ヒント：最終ウェーブに強いわざを残しておこう",
+  8: "ヒント：アイテムは2ターン目のチャンスで使えるよ",
+  9: "ヒント：状態異常で敵の動きを止めると安全だよ",
+  10: "ヒント：ボス戦は3ウェーブ。回復とアイテムの使い所が鍵だよ",
+  11: "ヒント：カードLvを上げてから挑むのも手だよ",
+  12: "ヒント：ウォータに強いリーフ属性がおすすめだよ",
+  13: "ヒント：ファイアに強いウォータ属性がおすすめだよ",
+  14: "ヒント：最後の決戦。デッキを整えて、回復を温存しよう",
+};
+const EP_EPITHETS: Record<number, string> = {
+  2: "森を荒らす紫霧の影", 3: "祠に巣食う邪気", 4: "街道を塞ぐ群れ",
+  5: "山道の主", 6: "吹雪に潜む瞳", 7: "凍湖の番人",
+  8: "王都をうろつく影", 9: "城内の霧の守り手",
+  10: "邪霊化ガチャの眷属", 11: "氷の欠片の守り手",
+  12: "港を襲う海の影", 13: "燃える欠片の炎",
+  14: "最後の欠片を宿す者",
+};
+function deepPre(ep: Episode, p: string): Line[] {
+  const base = ep.pre(p); const extra = DEEP_PRE[ep.n]?.(p) ?? [];
+  return [...base.slice(0, Math.max(0, base.length - 2)), ...extra, ...base.slice(Math.max(0, base.length - 2))];
+}
+function deepPost(ep: Episode, p: string): Line[] {
+  const base = ep.post(p); const extra = DEEP_POST[ep.n]?.(p) ?? [];
+  return [...base.slice(0, Math.max(0, base.length - 1)), ...extra, ...base.slice(Math.max(0, base.length - 1))];
+}
+function deepMid(ep: Episode, wave: number, p: string): Line[] {
+  const base = (MID_LINES[ep.n]?.[wave - 1] ?? (() => []))(p);
+  const note = MID_EXTRA[ep.n];
+  return note && base.length ? [...base.slice(0, -1), L("", note), base[base.length - 1]!] : base;
+}
+
 // ---- セーブ（旧マップ進行から移行） ----
 type Save = {
   introDone?: boolean; openingDone?: boolean; opening?: string;
@@ -703,6 +947,9 @@ const statueLines = (p: string): Line[] => [
   L("チュリア", "ご主人となるマスターには特別な匂いがあるらしくてね。その匂いに誘われて来たら、アナタがいたってワ・ケ"),
   L("チュリア", "……ふふ、アタシはずーっと前からアナタのことを知ってた気がするのよねぇ"),
   L(p, "待ってくれ。ここはどこなんだ。自分はどうしてここにいる？"),
+  L("チュリア", "うーん、それはアタシにも分からないの。目が覚めたらここにいた、って顔してるわね"),
+  L(p, "石像の台座に、古い文字が刻まれてる。……読めないけど、どこかで見た気がする"),
+  L("チュリア", "……あら、気づいたの。ふふ、その感覚、大事にしてね、マスター"),
   L("チュリア", "ここは王都の外れ、こもれびの広場よ。広場の先の道が、謎の森へ続いてるの"),
   L("チュリア", "森を抜けた先がアリーナ王国。名前を入れてカードを作って戦う、ネームドガチャのある国よ"),
   L("チュリア", "この世界では、名前を書いたチケットをガチャに入れると、その名前のカードが生まれるの"),
@@ -732,6 +979,10 @@ const movieLines = (p: string): Line[] => [
   L("カイル", "俺はネームドソルジャーとして、各地でカードからモンスターが飛び出す騒ぎを調べている。王都へ戻って、集めた情報を報告するのが目的だ。", "escort"),
   L("メリア", "カイルのお仕事は、暴れたモンスターを元のカードに戻すことだよ。あたしも一緒に各地を回ってるの！", "escort"),
   L("カイル", "森の道はこっちだ。足元に気をつけろ。", "escort"),
+  L(p, "さっきのモンスター、目が紫色に光ってた。あれが騒ぎの正体か？", "escort"),
+  L("カイル", "ああ。カードから飛び出した上に、邪気に当てられて暴れてる。元のカードに戻せば、大人しく眠るんだがな", "escort"),
+  L("メリア", "でもね、最近は戻してもすぐ飛び出しちゃう子もいるの。カイル、それを調べてるんだよ", "escort"),
+  L("チュリア", "……へえ。そうなのねぇ", "escort"),
   L("カイル", "この謎の森を抜けた先がアリーナ王国だ。王都の広場にはネームドガチャがあって、名前を入れてカードを作って戦える。", "escort"),
   L("チュリア", "マスターの最初のカードも、そのガチャから生まれるのよ。楽しみにしててね♡", "escort"),
   L("カイル", "アリーナ王国は、マスターとカードの妖精が集まる国だ。ガチャで集めたカードでデッキを組み、アリーナで戦うのが王都の日常だ。", "escort"),
@@ -1002,7 +1253,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                 pickStoryEnemyKind(ep.area, attemptSeed + ep.n * 389 + wave * 271 + 83)];
     return {
       kind, lv,
-      hp: Math.round((620 + lv * 47) * kind.hp * (wave >= wavesOf(ep) ? 1.18 : 1)),
+      hp: Math.round((620 + lv * 47) * kind.hp * (wave >= wavesOf(ep) ? 1.18 : wave === 1 ? 0.92 : 1)),
       atk: Math.round((24 + lv * 2.1) * kind.atk),
       minions: minionKinds.map((k) => k.id),
       minionKinds,
@@ -1030,6 +1281,15 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
   const afterTitle = useCallback(() => {
     if (!play) return;
     playWhooshSe();
+    const { ep } = play;
+    const lines = deepPre(ep, pName);
+    setScreen("select");
+    startAdv(lines, ep.bg, castFor(lines), () => startEncounter(ep), { skippable: true });
+  }, [play, pName, castFor, startAdv, startEncounter]);
+
+  const onBattleEnd = useCallback((won: boolean, info?: { fled?: boolean; partyHp?: { id: number; hp: number; maxHp: number }[] }) => {
+    onBattleActiveChange?.(false);
+    if (!play) { setScreen("select"); return; }
     const { ep, wave } = play;
     if (!won) {
       // 敗北・逃走: ウェーブ開始時のHPに戻して再挑戦できる
@@ -1042,7 +1302,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     for (const q of info?.partyHp ?? []) hp[String(q.id)] = { hp: q.hp, maxHp: q.maxHp };
     persist({ hp });
     if (wave < wavesOf(ep)) {
-      const lines = (MID_LINES[ep.n]?.[wave - 1] ?? (() => []))(pName);
+      const lines = deepMid(ep, wave, pName);
       afterWaveClearRef.current = () => {
         setScreen("select");
         if (lines.length) startAdv(lines, ep.bg, castFor(lines), () => startEncounter(ep, wave + 1), { skippable: true });
@@ -1055,7 +1315,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
       return;
     }
     // 最終ウェーブ突破 → 後会話 → クリア
-    const lines = ep.post(pName);
+    const lines = deepPost(ep, pName);
     setScreen("select");
     const finish = async () => {
       const firstClear = clearedOf(saveRef.current) < ep.n;
@@ -1393,6 +1653,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               <p className="text-[19px] font-black tracking-[.35em]" style={{ color: "#ffe9a8", textShadow: "0 2px 0 rgba(58,38,0,.95)" }}>第{ep.n}話</p>
               <h2 className="mt-2 font-black leading-tight" style={{ fontSize: "clamp(30px,9vw,42px)", overflowWrap: "anywhere", color: "#fff8e2", textShadow: "0 3px 0 rgba(58,38,0,.95), 0 0 30px rgba(255,190,60,.55)", animation: "ndaAdvSlam .6s cubic-bezier(.2,1.6,.4,1) .12s both" }}>{ep.title}</h2>
               <p className="mt-2 text-[16px] font-bold" style={{ color: "#ffedb5", textShadow: "0 2px 0 rgba(58,38,0,.95)" }}>{ep.place}</p>
+              {EP_NOTES[ep.n] && <p className="mx-auto mt-2 w-[min(420px,88vw)] rounded-full px-4 py-1.5 text-[13px] font-black" style={{ background: "rgba(43,28,8,.72)", color: "#ffe9a8", border: "2px solid rgba(255,217,120,.7)", animation: "ndaAdvRise .5s ease .3s both" }}>旅の記録：{EP_NOTES[ep.n]}</p>}
               <div className="relative mx-auto mt-5 w-fit px-8 py-3" style={{ animation: "ndaAdvCoinPop .55s cubic-bezier(.2,1.6,.4,1) .15s both" }}>
                 <img src={dopaFrame} alt="" draggable={false} aria-hidden="true" decoding="async"
                   className="pointer-events-none absolute inset-0 h-full w-full select-none" style={{ objectFit: "fill" }} />
@@ -1457,6 +1718,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                 <p className="relative mt-2 rounded-full px-5 py-1 text-[16px] font-black tracking-[.25em]"
                   style={{ background: "linear-gradient(180deg,#7c1d9e,#4a0e63)", color: "#ffd9ff", border: "2.5px solid #e879f9", boxShadow: "0 0 26px rgba(217,70,239,.8)", animation: "ndaAdvSlam .55s cubic-bezier(.2,1.6,.4,1) both" }}>
                   {ep.n === 10 ? "邪霊化ガチャ・最終ウェーブ" : ep.n === EPISODES.length ? "最後の欠片・最終ウェーブ" : "最終ウェーブ"}
+                  {EP_EPITHETS[ep.n] ? `・${EP_EPITHETS[ep.n]}` : ""}
                 </p>
               )}
               {/* 敵カットイン：シルエット→斬撃閃光→姿公開。随伴敵は左右から */}
@@ -1559,6 +1821,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               <p className="mt-3 text-[16px] font-bold" style={{ color: "#ffedb5", textShadow: "0 2px 0 rgba(58,38,0,.95)" }}>
                 WAVE {play.wave}/{wavesOf(ep)}・HPはウェーブ開始時に戻るよ
               </p>
+              {EP_HINTS[ep.n] && <p className="mx-auto mt-2 w-[min(400px,88vw)] rounded-2xl px-4 py-2 text-[14px] font-black" style={{ background: "rgba(43,28,8,.78)", color: "#ffe9a8", border: "2px solid rgba(255,217,120,.75)" }}>{EP_HINTS[ep.n]}</p>}
               <div className="mx-auto mt-7 grid w-[min(340px,86vw)] gap-3">
                 {bigButton("もう一度挑む", () => startEncounter(ep, play.wave))}
                 <button type="button" className="nda-adv-btn rounded-3xl px-6 py-3.5 text-[17px] font-black"
@@ -1629,6 +1892,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                         第{ep.n + 1}話「{EPISODES[ep.n]!.title}」
                       </span>
                       <span className="block text-[13px] font-bold" style={{ color: "#ffedb5" }}>{EPISODES[ep.n]!.place}</span>
+                      <span className="nda-clamp2 block text-[12.5px] font-bold" style={{ color: "#fff3cf" }}>{EPISODES[ep.n]!.summary}</span>
                     </span>
                   </span>
                 </div>
@@ -1678,7 +1942,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     <span className="rounded-full px-2.5 py-0.5 text-[12px] font-black" style={{ background: bg, color }}>{label}</span>
   );
   return (
-    <div className="font-dot fixed inset-0 z-40 overflow-y-auto" style={{ background: "linear-gradient(180deg,#fdf3d3,#f3dfae)" }}>
+    <div data-nda-story="deep-v7" className="font-dot fixed inset-0 z-40 overflow-y-auto" style={{ background: "linear-gradient(180deg,#fdf3d3,#f3dfae)" }}>
       <style>{ADV_CSS}</style>
       <div className="mx-auto w-full max-w-[680px] px-3 pb-8 sm:px-4" style={{ paddingTop: "max(.7rem, env(safe-area-inset-top))", paddingBottom: "max(2rem, env(safe-area-inset-bottom))" }}>
         <div className="flex items-center gap-3">
@@ -1687,6 +1951,9 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
             style={{ background: "#fff8e2", color: "#5a3a00", border: "2.5px solid #c9962e" }}>← 戻る</button>
           <h2 className="font-black" style={{ fontSize: "clamp(24px,7vw,30px)", color: "#5a3a00" }}>ストーリー</h2>
           <span className="ml-auto rounded-full px-3 py-1 text-[13px] font-black" style={{ background: "#8a5a1e", color: "#fff3cf" }}>{cleared}/{EPISODES.length}話クリア</span>
+        </div>
+        <div aria-hidden="true" className="mt-2 h-3 overflow-hidden rounded-full" style={{ background: "rgba(138,90,30,.25)", border: "1.5px solid rgba(138,90,30,.5)" }}>
+          <div className="h-full rounded-full" style={{ width: `${Math.round((cleared / EPISODES.length) * 100)}%`, background: "linear-gradient(90deg,#f4b92f,#ffb703)", boxShadow: "0 0 12px rgba(255,183,3,.9)", transition: "width .6s ease" }} />
         </div>
         <p className="mt-1 px-1 text-[13px] font-bold" style={{ color: "#8a6a24" }}>
           {nextEp ? `冒険の道は第${nextEp.n}話「${nextEp.title}」へ続いてるよ。スポットをタッチしてね` : "全話クリア！　好きな話をタッチして再挑戦できるよ"}
@@ -1792,11 +2059,18 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               <span className="nda-clamp1 mt-1 block font-black leading-tight" style={{ fontSize: "clamp(20px,6vw,25px)", color: "#4a3200" }}>{selEp.title}</span>
               <span className="nda-clamp1 block text-[13px] font-bold" style={{ color: "#7a5510" }}>{selEp.place}</span>
               <span className="nda-clamp2 mt-0.5 block text-[13.5px] font-bold leading-snug" style={{ color: "#5a440f" }}>{selEp.summary}</span>
+              {EP_NOTES[selEp.n] && selUnlocked && (
+                <span className="mt-1.5 block rounded-xl px-2.5 py-1.5 text-[12.5px] font-black" style={{ background: "rgba(138,90,30,.13)", color: "#7a5510" }}>旅の記録：{EP_NOTES[selEp.n]}</span>
+              )}
               {selEp.n === 1 ? (
                 <span className="mt-1.5 block text-[12.5px] font-black" style={{ color: "#8a5f10" }}>オープニング＋チュートリアル</span>
               ) : (
                 <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] font-black" style={{ color: "#8a5f10" }}>
-                  <span>{isBossEp(selEp) ? "ボス戦・全3ウェーブ" : "全2ウェーブ"} 敵Lv{selEp.lv}〜</span>
+                  <span className="flex items-center gap-1">{isBossEp(selEp) ? "ボス戦・全3ウェーブ" : "全2ウェーブ"}
+                    <span aria-hidden="true" className="flex items-center gap-1">{Array.from({ length: wavesOf(selEp) }, (_, i) => (
+                      <span key={i} className="block rounded-full" style={{ width: 10, height: 10, background: selClear ? "#3f9e4d" : "#f4b92f", border: "1.5px solid rgba(58,38,0,.7)" }} />
+                    ))}</span>
+                    敵Lv{selEp.lv}〜</span>
                   <span className="flex items-center gap-1">
                     <img src={cpCoin} alt="" draggable={false} aria-hidden="true" loading="lazy" decoding="async" className="select-none" style={{ width: 20, height: 19, objectFit: "contain" }} />
                     {selEp.cp.toLocaleString()}CP
