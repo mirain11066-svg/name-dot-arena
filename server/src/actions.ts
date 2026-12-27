@@ -67,6 +67,7 @@ import { MOTOKO_RARITY } from "./cards/motoko-20261227"; // nda-motoko-v1
 import { KORUNI_ZA_RARITY } from "./cards/koruni-za-20261227"; // nda-koruni-za-v1
 import { ANARCHY_STOCKING_RARITY } from "./cards/anarchy-stocking-20261227"; // nda-anarchy-stocking-v1
 import { IRIS_BW2_RARITY } from "./cards/iris-bw2-20261227"; // nda-iris-bw2-v1
+import { YE_SHUNGUANG_RARITY } from "./cards/ye-shunguang-20261227"; // nda-ye-shunguang-v1
 import { LINNAY_RARITY } from "./cards/linnay-20261227"; // nda-linnay-v1
 import { VERONICA_RARITY } from "./cards/veronica-20261227"; // nda-veronica-v1
 import { DQM3_RARITY } from "./cards/dqm3"; // nda-dqm3-120-v1
@@ -1708,6 +1709,7 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   // though his strength score alone would rank him SSR.
   const species = c.species ?? (c as { appearance?: { species?: string } }).appearance?.species;
   if (species && LINNAY_RARITY[species]) return LINNAY_RARITY[species] as StrengthRarity; // nda-linnay-v1 UR
+  if (species && YE_SHUNGUANG_RARITY[species]) return YE_SHUNGUANG_RARITY[species] as StrengthRarity; // nda-ye-shunguang-v1 SSR
   if (species && IRIS_BW2_RARITY[species]) return IRIS_BW2_RARITY[species] as StrengthRarity; // nda-iris-bw2-v1 UR
   if (species && ANARCHY_STOCKING_RARITY[species]) return ANARCHY_STOCKING_RARITY[species] as StrengthRarity; // nda-anarchy-stocking-v1 UR
   if (species && KORUNI_ZA_RARITY[species]) return KORUNI_ZA_RARITY[species] as StrengthRarity; // nda-koruni-za-v1 UR
@@ -5480,6 +5482,7 @@ export const Actions = {
       // preview (呪印状態2 / 秋道チョウチョウ（超蝶）) never appeared. Upgrade
       // those rows in place on listing, not only on re-summon.
       const FIXED_UPGRADE_NAMES = new Set([
+        "葉瞬光", "イェ・シュングァン", "ようしゅんこう", // nda-ye-shunguang-v1 所持済み旧葉瞬光を乃木憂助仕様・新絵へ寄せる
         "猗窩座", "あかざ", // nda-akaza-v1 所持済み旧猗窩座を乃木憂助仕様・新絵へ寄せる
         "ベロニカ", "べろにか", // nda-veronica-v1 所持済み旧ベロニカを乃木憂助仕様・新絵へ寄せる
         "セーニャ", "せーにゃ", "セーニャ（覚醒）", // nda-senya-v1 所持済み旧セーニャを最終版・新絵へ寄せる

@@ -879,6 +879,7 @@ export function defenseForCard(c: {
   if (c.name === "我妻善逸（覚醒）") return 34; // nda-zenitsu-v1 指定ぼうぎょ34
   if (c.name === "重音テト") return 37; // nda-teto-v2 指定ぼうぎょ37
   if (c.name === "リンネー") return 36; // nda-linnay-v1 指定ぼうぎょ36
+  if (c.name === "葉瞬光") return 36; // nda-ye-shunguang-v1 指定ぼうぎょ36
   if (c.name === "アイリス（ポケモンBW2）") return 38; // nda-iris-bw2-v1 指定ぼうぎょ38
   if (c.name === "アナーキー・ストッキング") return 37; // nda-anarchy-stocking-v1 指定ぼうぎょ37
   if (c.name === "コルニ（ポケモンZA）") return 37; // nda-koruni-za-v1 指定ぼうぎょ37

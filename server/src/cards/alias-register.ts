@@ -612,4 +612,8 @@ for (const alias of ["アナーキー・ストッキング", "あなーきー・
 for (const alias of ["アイリス（ポケモンBW2）", "ポケモンBW2のアイリス", "あいりす（ぽけもんBW2）", "ぽけもんBW2のあいりす", "アイリス（ポケットモンスター ブラック2・ホワイト2）", "アイリス（ポケモンブラック2・ホワイト2）", "ポケットモンスターBW2のアイリス", "アイリスBW2", "BW2のアイリス", "イッシュチャンピオンのアイリス", "Iris (Pokemon BW2)", "Iris (Pokémon Black 2 and White 2)"]) {
   ALIAS_CANONICAL[alias] = "アイリス（ポケモンBW2）";
 }
+// nda-ye-shunguang-v1 葉瞬光（ゼンゼロ）別名
+for (const alias of ["葉瞬光", "イェ・シュングァン", "いぇ・しゅんぐぁん", "イェシュングァン", "いぇしゅんぐぁん", "ようしゅんこう", "ヨウシュンコウ", "Ye Shunguang", "ye shunguang", "ゼンゼロの葉瞬光", "葉瞬光（ゼンゼロ）", "ゼンレスゾーンゼロの葉瞬光", "葉瞬光（ゼンレスゾーンゼロ）", "ぜんぜろのようしゅんこう"]) {
+  ALIAS_CANONICAL[alias] = "葉瞬光";
+}
 export var ROWLET_NAMES = ["モクロー", "Rowlet"];
