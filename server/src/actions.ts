@@ -79,6 +79,8 @@ import { SUBETE_UBAUNE_RARITY } from "./cards/subete-ubaune-20261227"; // nda-su
 import { SHISA_RARITY } from "./cards/shisa-20261227"; // nda-shisa-v2
 import { KORAIDON_RARITY } from "./cards/koraidon-20261227"; // nda-koraidon-v2
 import { MIRAIDON_RARITY } from "./cards/miraidon-20261227"; // nda-miraidon-v2
+import { SHAGARU_RARITY } from "./cards/shagaru-20261227"; // nda-shagaru-v2
+import { FLUTTERMANE_RARITY } from "./cards/fluttermane-20261227"; // nda-fluttermane-v2
 import { LINNAY_RARITY } from "./cards/linnay-20261227"; // nda-linnay-v1
 import { VERONICA_RARITY } from "./cards/veronica-20261227"; // nda-veronica-v1
 import { DQM3_RARITY } from "./cards/dqm3"; // nda-dqm3-120-v1
@@ -1730,6 +1732,8 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   if (species && MEOWSCARADA_RARITY[species]) return MEOWSCARADA_RARITY[species] as StrengthRarity; // nda-meowscarada-v2 SR
   if (species && KORAIDON_RARITY[species]) return KORAIDON_RARITY[species] as StrengthRarity; // nda-koraidon-v2 UR
   if (species && MIRAIDON_RARITY[species]) return MIRAIDON_RARITY[species] as StrengthRarity; // nda-miraidon-v2 UR
+  if (species && SHAGARU_RARITY[species]) return SHAGARU_RARITY[species] as StrengthRarity; // nda-shagaru-v2 UR
+  if (species && FLUTTERMANE_RARITY[species]) return FLUTTERMANE_RARITY[species] as StrengthRarity; // nda-fluttermane-v2 SSR
   if (species && SHISA_RARITY[species]) return SHISA_RARITY[species] as StrengthRarity; // nda-shisa-v2 SR
   if (species && SUBETE_UBAUNE_RARITY[species]) return SUBETE_UBAUNE_RARITY[species] as StrengthRarity; // nda-subete-ubaune-v1 LR
   if (species && IRIS_BW2_RARITY[species]) return IRIS_BW2_RARITY[species] as StrengthRarity; // nda-iris-bw2-v1 UR
