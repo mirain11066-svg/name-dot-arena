@@ -7,7 +7,7 @@
 import { extraFixedCard } from "../card-core";
 export const YVONNE_RARITY = { "efyvonne": "legend" };
 export const YVONNE_HP = { "efyvonne": 1055 };
-const ALIASES = ["イヴォンヌ", "いゔぉんぬ", "Yvonne", "yvonne", "アークナイツ:エンドフィールドのイヴォンヌ", "イヴォンヌ（アークナイツ:エンドフィールド）", "エンドフィールドのイヴォンヌ", "イヴォンヌ（エンドフィールド）", "あーくないつえんどふぃーるどのいゔぉんぬ", "えんどふぃーるどのいゔぉんぬ"];
+const ALIASES = ["イヴォンヌ", "いゔぉんぬ", "いヴォンヌ", "いぶぉんぬ", "いゔおんぬ", "Yvonne", "yvonne", "アークナイツ:エンドフィールドのイヴォンヌ", "イヴォンヌ（アークナイツ:エンドフィールド）", "エンドフィールドのイヴォンヌ", "イヴォンヌ（エンドフィールド）", "あーくないつえんどふぃーるどのいゔぉんぬ", "えんどふぃーるどのいゔぉんぬ"];
 export function yvonne20261228Card(name) {
   if (!ALIASES.includes(name)) return null;
   const c = extraFixedCard("イヴォンヌ", {
