@@ -598,7 +598,7 @@ export function tyranitarCard(name: string): GeneratedCard {
 // こうげき47, すばやさ48. Ability マルチスケイル: at
 // full HP, damage taken -30% (battle.tsx rikyuDamageMult).
 // エアロブラスト (遠・単・ウィンド, 260) 恐怖30% CT1;
-// ぼうふう (遠・全体・ウィンド, 150) すばやさ-1 30% CT3
+// ぼうふう (遠・全体・ウィンド, 150) すばやさ-1 30% CT1
 // (game.ts species-keyed CT/scope, battle.tsx riders).
 // Art embedded-art/lugia-art.webp.
 export function lugiaCard(name: string): GeneratedCard {
@@ -619,7 +619,7 @@ export function lugiaCard(name: string): GeneratedCard {
     skill1Element: "wind",
     skill2Name: "ぼうふう",
     skill2Power: 150,
-    skill2Desc: "羽ばたきで嵐を巻き起こし、遠距離から敵全体を攻撃する。命中した相手のすばやさを30%の確率で1段階低下させる。使った後は3ターン使えない。",
+    skill2Desc: "羽ばたきで嵐を巻き起こし、遠距離から敵全体を攻撃する。命中した相手のすばやさを30%の確率で1段階低下させる。使った後は1ターン使えない。",
     skill2Element: "wind",
     abilityName: "マルチスケイル",
     abilityDesc: "HPが満タンの時に攻撃を受けた場合、ぼうぎょが上がって受けるダメージを30%減らす。",

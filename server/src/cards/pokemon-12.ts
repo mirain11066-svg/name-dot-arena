@@ -975,7 +975,7 @@ export function chinglingCard(name: string): GeneratedCard {
 // by the start of round 4, his こうげき and すばやさ
 // rise 3 stages at that round's start (battle.tsx
 // beginRound). お前腹くくれよ (バトル, 300) carries
-// CT4 via SKILL_COOLDOWN_TURNS.
+// CT1 via SKILL_COOLDOWN_TURNS.
 export const MIZOGUCHI_NAMES = ["溝口勇児", "みぞぐちゆうじ", "Yuji Mizoguchi", "Mizoguchi Yuji"];
 export function mizoguchiCard(name: string): GeneratedCard {
   return {

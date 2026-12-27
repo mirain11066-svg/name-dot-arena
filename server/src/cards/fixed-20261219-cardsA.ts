@@ -87,7 +87,7 @@ export function hsamurott2026Card(): GeneratedCard {
     skill1Name: "シェルブレード", skill1Power: 250, skill1Element: "water",
     skill1Desc: "貝殻の刃で敵1体を近距離から斬る。30%の確率で相手のこうげきが1段階低下する。",
     skill2Name: "アンコール", skill2Power: 0, skill2Element: "normal",
-    skill2Desc: "遠距離の相手1体にアンコールを送り、封印状態にする。使用後は4ターン休む。",
+    skill2Desc: "遠距離の相手1体にアンコールを送り、封印状態にする。使用後は1ターン休む。",
     abilityName: "げきりゅう", abilityDesc: "自分のHPが30%以下の間、ウォータの与ダメが30%アップする。",
     appearance: { species: "hsamurott", form: "beast", primary: "#2e3440", secondary: "#8a2a2a", hair: "#8a2a2a", accent: "#e8e0cc" },
     scene: { bgTop: "#0a2e4d", bgBottom: "#040f1c", pattern: "waves", effect: "bubbles", effectColor: "#6ab8ff" } });

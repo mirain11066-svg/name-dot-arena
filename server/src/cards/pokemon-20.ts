@@ -239,7 +239,7 @@ export function blackKyuremCard(name: string): GeneratedCard {
 // おわりのだいち (ウォータ無効 + ファイア与ダメ+20%,
 // riders in battle.tsx). ほのおのパンチ (近・単・ファイア,
 // 280) 30% burn CT1, だんがいのつるぎ (近・全・グラウンド,
-// 150) 30% すくみ CT3.
+// 150) 30% すくみ CT1.
 export const PRIMAL_GROUDON_NAMES = ["ゲンシグラードン", "げんしぐらーどん", "Primal Groudon"];
 export function primalGroudonCard(name: string): GeneratedCard {
   return {
@@ -259,7 +259,7 @@ export function primalGroudonCard(name: string): GeneratedCard {
     skill1Element: "flame",
     skill2Name: "だんがいのつるぎ",
     skill2Power: 150,
-    skill2Desc: "大地から岩の剣を突き上げ、敵全体を近距離から貫く。30%の確率で相手をすくみ状態にする。使用後は3ターン休む。",
+    skill2Desc: "大地から岩の剣を突き上げ、敵全体を近距離から貫く。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。",
     skill2Element: "earth",
     abilityName: "おわりのだいち",
     abilityDesc: "ウォータの攻撃を受けてもダメージを受けず、自身のファイアの与ダメが20%アップする。",
@@ -335,7 +335,7 @@ export function metaGroudonCard(name: string): GeneratedCard {
 // はじまりのうみ (ファイア無効 + ウォータ与ダメ+20%,
 // riders in battle.tsx). こんげんのはどう (遠・単・
 // ウォータ, 280) 30% すくみ CT1, しおふき (遠・全・
-// ウォータ, 150) 30% すばやさ-1 CT3.
+// ウォータ, 150) 30% すばやさ-1 CT1.
 export const PRIMAL_KYOGRE_NAMES = ["ゲンシカイオーガ", "げんしかいおーが", "Primal Kyogre"];
 export function primalKyogreCard(name: string): GeneratedCard {
   return {
@@ -355,7 +355,7 @@ export function primalKyogreCard(name: string): GeneratedCard {
     skill1Element: "water",
     skill2Name: "しおふき",
     skill2Power: 150,
-    skill2Desc: "海水を噴き上げ、敵全体を遠距離から飲み込む。30%の確率で相手のすばやさを1段階低下させる。使用後は3ターン休む。",
+    skill2Desc: "海水を噴き上げ、敵全体を遠距離から飲み込む。30%の確率で相手のすばやさを1段階低下させる。使用後は1ターン休む。",
     skill2Element: "water",
     abilityName: "はじまりのうみ",
     abilityDesc: "ファイアの攻撃を受けてもダメージを受けず、自身のウォータの与ダメが20%アップする。",
@@ -384,7 +384,7 @@ export function primalKyogreCard(name: string): GeneratedCard {
 // ドラゴン/ウィンド, HP 1055 pinned, こうげき 50,
 // すばやさ 40, ability デルタストリーム.
 // ガリョウテンセイ (近・単・ウィンド, 300) 使用後
-// こうげき-1 CT3, ドラゴンクロー (近・単・ドラゴン, 200).
+// こうげき-1 CT1, ドラゴンクロー (近・単・ドラゴン, 200).
 export const MEGA_RAYQUAZA_NAMES = ["メガレックウザ", "めがれっくうざ", "Mega Rayquaza"];
 export function megaRayquazaCard(name: string): GeneratedCard {
   return {
@@ -400,7 +400,7 @@ export function megaRayquazaCard(name: string): GeneratedCard {
     spd: 40,
     skill1Name: "ガリョウテンセイ",
     skill1Power: 300,
-    skill1Desc: "天空の画竜点睛で敵1体を近距離から撃つ。使用後、自身のこうげきが1段階低下する。使用後は3ターン休む。",
+    skill1Desc: "天空の画竜点睛で敵1体を近距離から撃つ。使用後、自身のこうげきが1段階低下する。使用後は1ターン休む。",
     skill1Element: "wind",
     skill2Name: "ドラゴンクロー",
     skill2Power: 200,

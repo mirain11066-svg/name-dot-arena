@@ -202,7 +202,7 @@ export function konan2026Card(): GeneratedCard {
     skill1Name: "紙手裏剣（かみしゅりけん）", skill1Power: 90, skill1Element: "wind",
     skill1Desc: "紙の手裏剣を3回放ち、遠距離から敵1体を攻撃する。ヒットした相手に10%の確率ですくみを与える。",
     skill2Name: "神の紙者の術（かみのししゃのじゅつ）", skill2Power: 150, skill2Element: "flame",
-    skill2Desc: "起爆札の海で遠距離から相手全体を攻撃する。ヒットした相手に30%の確率でやけどを与える。使用後は3ターン休む。",
+    skill2Desc: "起爆札の海で遠距離から相手全体を攻撃する。ヒットした相手に30%の確率でやけどを与える。使用後は1ターン休む。",
     abilityName: "式紙の舞（しきがみのまい）",
     abilityDesc: "被ダメが20%ダウンする。攻撃を受けた時、30%の確率で威力80の反撃をする。",
     appearance: { species: "konan2026", hair: "#7a86c8", primary: "#23232e", secondary: "#ffffff", accent: "#c83a2e", eye: "#e8a33d" } });

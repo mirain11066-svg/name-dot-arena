@@ -585,7 +585,7 @@ export function eternatusCard(name) {
     skill1Element: "dragon",
     skill2Name: "ムゲンビーム",
     skill2Power: 150,
-    skill2Desc: "無限のエネルギーのビームを遠距離から敵全体へ放つ。30%の確率で相手を恐怖状態にする。使った後は3ターン使えない。",
+    skill2Desc: "無限のエネルギーのビームを遠距離から敵全体へ放つ。30%の確率で相手を恐怖状態にする。使った後は1ターン使えない。",
     skill2Element: "dark",
     abilityName: "ムゲンダイマックス",
     abilityDesc: "アイテム「ダイキノコ」を使用した時、1試合に1回だけムゲンダイマックス形態に変身する。残りHPを引き継ぎ、戻ることはできない。",

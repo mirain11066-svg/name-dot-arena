@@ -429,7 +429,7 @@ export function giroroCard(name: string): GeneratedCard {
 }
 export const ANLUCIA_NAMES = ["アンルシア", "勇者姫アンルシア", "Anlucia"];
 export function anluciaCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "グランゼドーラの勇者姫", classId: "hero", elementId: "brave", subElementId: "thunder", hp: 340, atk: 40, spd: 30, form: "humanoid", species: "anlucia", skin: "#ffe0d0", hair: "#f4c92f", primary: "#f4c92f", secondary: "#ffffff", accent: "#f4c92f", s1: ["ギガデイン", 270, "thunder"], s2: ["ベホイミ", 150, "light"], d1: "巨大な雷で敵1体を遠距離から撃つ。クールタイム3。", d2: "回復の光で味方1体のHPを150回復する。", ab: ["勇者の覚醒", "戦闘開始時、自分のこうげき段階が1上がる。HPが最大HPの1/2以下になると覚醒し、エレキタイプのわざの威力が1.2倍になる。"] });
+  return extraFixedCard(name, { epithet: "グランゼドーラの勇者姫", classId: "hero", elementId: "brave", subElementId: "thunder", hp: 340, atk: 40, spd: 30, form: "humanoid", species: "anlucia", skin: "#ffe0d0", hair: "#f4c92f", primary: "#f4c92f", secondary: "#ffffff", accent: "#f4c92f", s1: ["ギガデイン", 270, "thunder"], s2: ["ベホイミ", 150, "light"], d1: "巨大な雷で敵1体を遠距離から撃つ。クールタイム1。", d2: "回復の光で味方1体のHPを150回復する。", ab: ["勇者の覚醒", "戦闘開始時、自分のこうげき段階が1上がる。HPが最大HPの1/2以下になると覚醒し、エレキタイプのわざの威力が1.2倍になる。"] });
 }
 export const HYUZA_NAMES = ["ヒューザ", "Hyuza"];
 export function hyuzaCard(name: string): GeneratedCard {
