@@ -16617,3 +16617,18 @@ html[data-nda-fps="30"] .battle-arena .nda-item-chance-band {
 @media (max-height:640px){.nda-hero-setup__stage{height:24dvh;min-height:140px}
   .nda-hero-setup__title{font-size:22px}.nda-hero-setup__decide{min-height:52px}}
 
+
+/* nda-auto-battle-v1 (2026-12-28): おまかせボタンは逃げる／
+   降参の左。ラッパーで横並びにして、降参の絶対配置を解除。 */
+.nda-auto-surrender-wrap{position:absolute;top:-42px;right:0;z-index:45;display:flex;align-items:center;gap:6px}
+.nda-auto-surrender-wrap .surrender-btn.nda-surrender-inrow{position:static !important;top:auto !important;right:auto !important;bottom:auto !important}
+.nda-auto-battle-btn{display:flex;align-items:center;gap:6px;min-height:34px;padding:4px 13px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:.08em;color:#dbe7ff;background:linear-gradient(180deg,#3a4a7a 0%,#26355e 55%,#16224a 100%);border:1.5px solid rgba(170,200,255,.55);box-shadow:0 3px 0 rgba(2,8,24,.6),0 8px 18px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.35),inset 0 -6px 10px rgba(0,0,0,.4);text-shadow:0 1px 0 rgba(0,0,0,.6);transition:transform .16s ease,filter .12s ease;touch-action:manipulation;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+.nda-auto-battle-btn:active{transform:translateY(3px) scale(.98);filter:brightness(.75)}
+.nda-auto-battle-btn:focus-visible{outline:3px solid #ffe98a;outline-offset:2px}
+.nda-auto-battle-btn--on{color:#4a3200;background:linear-gradient(180deg,#ffe9a8 0%,#f4c92f 55%,#d99a12 100%);border-color:rgba(255,240,190,.95);animation:nda-auto-battle-pulse .9s ease-in-out infinite}
+@keyframes nda-auto-battle-pulse{0%,100%{box-shadow:0 3px 0 rgba(2,8,24,.6),0 0 10px rgba(244,201,47,.55),inset 0 2px 0 rgba(255,255,255,.5)}50%{box-shadow:0 3px 0 rgba(2,8,24,.6),0 0 24px rgba(244,201,47,.95),inset 0 2px 0 rgba(255,255,255,.5)}}
+@media (min-width:1024px){
+  .nda-auto-surrender-wrap{top:-64px;right:calc(4% - 4px);gap:10px}
+  .nda-auto-battle-btn{min-height:64px;padding:10px 30px;border-radius:18px;font-size:21px;letter-spacing:.18em;border-width:2px}
+}
+@media (prefers-reduced-motion:reduce){.nda-auto-battle-btn{transition:none}.nda-auto-battle-btn--on{animation:none}}
