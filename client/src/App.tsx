@@ -7007,12 +7007,16 @@ function ProfileSetup({
       void queryClient.invalidateQueries({ queryKey: ["profile"] });
       onDone();
     },
-    onError: (e) =>
-      setNameError(
-        e instanceof Error && e.message
-          ? `保存に失敗しました。${e.message}`
-          : "保存に失敗しました。もう一度試してください。",
-      ),
+    onError: (e) => {
+      // nda-hero-ab-v3: サーバーの技術的なエラー文（JSON・正規表現等）を
+      // そのまま出さない。平たい日本語の文だけ添える。
+      const msg = e instanceof Error ? e.message : "";
+      const plain =
+        msg && msg.length <= 80 && /[ぁ-んァ-ヶ一-龠]/.test(msg) && !/[{}[\]<>]/.test(msg)
+          ? msg
+          : "通信環境を確認して、もう一度試してください。";
+      setNameError(`保存に失敗しました。${plain}`);
+    },
   });
   const picked = avatarById(avatarId) ?? AVATARS[0]!;
   const trimmed = name.trim();

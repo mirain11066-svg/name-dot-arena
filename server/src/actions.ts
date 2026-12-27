@@ -4622,13 +4622,14 @@ export const Actions = {
 
   setPlayerProfile: defineAction({
     description:
-      "Saves the player's own in-game name and chosen avatar type (m01-m50 / f01-f50 / mon01-mon30), decided name-first then avatar on first launch and changeable any time afterwards; persisted on the profile row.",
+      "Saves the player's own in-game name and chosen avatar type (type-a / type-b; legacy m01-m50 / f01-f50 / mon01-mon30 still accepted), decided name-first then avatar on first launch and changeable any time afterwards; persisted on the profile row.",
     request: z.object({
       name: z.string().trim().min(1).max(12),
-      // nda-avatar-decide-v1: モンスターアバター mon01-mon30 も許可。
-      // 旧regexは m/f だけだったので、モンスターを選ぶと保存が
-      // 弾かれて「この姿で決定」から進まなかった。
-      avatarId: z.string().regex(/^([mf](0[1-9]|[1-4][0-9]|50)|mon(0[1-9]|[12][0-9]|30))$/),
+      // nda-hero-ab-v3: 主人公はタイプA/B（type-a/type-b）のみ。
+      // 旧130種（m01-m50/f01-f50/mon01-mon30）は既存プレイヤーの
+      // 保存済みID・旧クライアント互換のため読み書きとも許可し、
+      // 表示側 normalizeAvatarId でタイプA/Bへ寄せる。
+      avatarId: z.string().regex(/^(type-[ab]|[mf](0[1-9]|[1-4][0-9]|50)|mon(0[1-9]|[12][0-9]|30))$/),
     }),
     response: z.object({
       playerName: z.string(),

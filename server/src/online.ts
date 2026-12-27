@@ -33,7 +33,7 @@ const deckSchema = z.object({
   // cannot resolve the guest's deck from its own collection.
   // Sending the cards themselves makes online versus work
   // between any two devices (including the same WiFi).
-  avatarId: z.string().regex(/^[mf](0[1-9]|[1-4][0-9]|50)$/).optional(),
+  avatarId: z.string().regex(/^(type-[ab]|[mf](0[1-9]|[1-4][0-9]|50)|mon(0[1-9]|[12][0-9]|30))$/).optional(), // nda-hero-ab-v3: タイプA/B＋旧ID互換
   // フレンドID (nda-friend-after-battle-v1): 対戦後に相手へ
   // フレンド申請できるよう、自分のIDをデッキに添える。
   userId: z.string().regex(/^NDA-[A-Z0-9]{4}-[A-Z0-9]{4}$/).optional(),
