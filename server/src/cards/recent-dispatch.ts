@@ -73,9 +73,11 @@ import { anarchyStocking20261227Card } from "./anarchy-stocking-20261227"; // nd
 import { irisBw220261227Card } from "./iris-bw2-20261227"; // nda-iris-bw2-v1
 import { yeShunguang20261227Card } from "./ye-shunguang-20261227"; // nda-ye-shunguang-v1
 import { steelix20261227Card } from "./steelix-20261227"; // nda-steelix-v2
+import { runerigus20261227Card } from "./runerigus-20261227"; // nda-runerigus-v2
 import { linnay20261227Card } from "./linnay-20261227"; // nda-linnay-v1
 import { veronica20261227Card } from "./veronica-20261227"; // nda-veronica-v1
 export function recentFixedCard(name) {
+  const rng = runerigus20261227Card(name); if (rng) return rng; // nda-runerigus-v2 デスバーン乃木憂助仕様で既存上書き・species runerigus維持
   const stx = steelix20261227Card(name); if (stx) return stx; // nda-steelix-v2 ハガネール乃木憂助仕様で既存上書き・species steelix維持でメガルート不変
   const ysg = yeShunguang20261227Card(name); if (ysg) return ysg; // nda-ye-shunguang-v1 葉瞬光乃木憂助仕様
   const ibw2 = irisBw220261227Card(name); if (ibw2) return ibw2; // nda-iris-bw2-v1 アイリス（ポケモンBW2）未來指定＋乃木憂助補完仕様・裸名は候補選択

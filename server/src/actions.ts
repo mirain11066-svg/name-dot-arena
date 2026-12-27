@@ -69,6 +69,7 @@ import { ANARCHY_STOCKING_RARITY } from "./cards/anarchy-stocking-20261227"; // 
 import { IRIS_BW2_RARITY } from "./cards/iris-bw2-20261227"; // nda-iris-bw2-v1
 import { YE_SHUNGUANG_RARITY } from "./cards/ye-shunguang-20261227"; // nda-ye-shunguang-v1
 import { STEELIX_RARITY } from "./cards/steelix-20261227"; // nda-steelix-v2
+import { RUNERIGUS_RARITY } from "./cards/runerigus-20261227"; // nda-runerigus-v2
 import { LINNAY_RARITY } from "./cards/linnay-20261227"; // nda-linnay-v1
 import { VERONICA_RARITY } from "./cards/veronica-20261227"; // nda-veronica-v1
 import { DQM3_RARITY } from "./cards/dqm3"; // nda-dqm3-120-v1
@@ -1712,6 +1713,7 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   if (species && LINNAY_RARITY[species]) return LINNAY_RARITY[species] as StrengthRarity; // nda-linnay-v1 UR
   if (species && YE_SHUNGUANG_RARITY[species]) return YE_SHUNGUANG_RARITY[species] as StrengthRarity; // nda-ye-shunguang-v1 SSR
   if (species && STEELIX_RARITY[species]) return STEELIX_RARITY[species] as StrengthRarity; // nda-steelix-v2 SSR
+  if (species && RUNERIGUS_RARITY[species]) return RUNERIGUS_RARITY[species] as StrengthRarity; // nda-runerigus-v2 SR
   if (species && IRIS_BW2_RARITY[species]) return IRIS_BW2_RARITY[species] as StrengthRarity; // nda-iris-bw2-v1 UR
   if (species && ANARCHY_STOCKING_RARITY[species]) return ANARCHY_STOCKING_RARITY[species] as StrengthRarity; // nda-anarchy-stocking-v1 UR
   if (species && KORUNI_ZA_RARITY[species]) return KORUNI_ZA_RARITY[species] as StrengthRarity; // nda-koruni-za-v1 UR
@@ -5486,6 +5488,7 @@ export const Actions = {
       const FIXED_UPGRADE_NAMES = new Set([
         "葉瞬光", "イェ・シュングァン", "ようしゅんこう", // nda-ye-shunguang-v1 所持済み旧葉瞬光を乃木憂助仕様・新絵へ寄せる
         "ハガネール", "はがねーる", "Steelix", // nda-steelix-v2 所持済み旧ハガネールを乃木憂助仕様・新絵へ寄せる（species steelix維持）
+        "デスバーン", "ですばーん", "Runerigus", // nda-runerigus-v2 所持済み旧デスバーンを乃木憂助仕様・新絵へ寄せる（species runerigus維持）
         "猗窩座", "あかざ", // nda-akaza-v1 所持済み旧猗窩座を乃木憂助仕様・新絵へ寄せる
         "ベロニカ", "べろにか", // nda-veronica-v1 所持済み旧ベロニカを乃木憂助仕様・新絵へ寄せる
         "セーニャ", "せーにゃ", "セーニャ（覚醒）", // nda-senya-v1 所持済み旧セーニャを最終版・新絵へ寄せる

@@ -620,4 +620,8 @@ for (const alias of ["葉瞬光", "イェ・シュングァン", "いぇ・し�
 for (const alias of ["ハガネール", "はがねーる", "Steelix", "steelix", "ポケモンのハガネール", "ハガネール（ポケモン）", "ポケットモンスターのハガネール", "ハガネール（ポケットモンスター）", "ぽけもんのはがねーる"]) {
   ALIAS_CANONICAL[alias] = "ハガネール";
 }
+// nda-runerigus-v2 デスバーン別名
+for (const alias of ["デスバーン", "ですばーん", "Runerigus", "runerigus", "ポケモンのデスバーン", "デスバーン（ポケモン）", "ポケットモンスターのデスバーン", "デスバーン（ポケットモンスター）", "ぽけもんのですばーん"]) {
+  ALIAS_CANONICAL[alias] = "デスバーン";
+}
 export var ROWLET_NAMES = ["モクロー", "Rowlet"];
