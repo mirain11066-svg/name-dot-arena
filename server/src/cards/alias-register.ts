@@ -678,3 +678,8 @@ for (const alias of ["ハバタクカミ", "はばたくかみ", "Flutter Mane",
 for (const alias of ["ベラトリックス・レストレンジ", "べらとりっくす・れすとれんじ", "ベラトリックス", "べらとりっくす", "Bellatrix Lestrange", "bellatrix lestrange", "Bellatrix", "ハリー・ポッターのベラトリックス・レストレンジ", "ベラトリックス・レストレンジ（ハリー・ポッター）", "はりー・ぽったーのべらとりっくす・れすとれんじ"]) {
   ALIAS_CANONICAL[alias] = "ベラトリックス・レストレンジ";
 }
+
+// nda-drum-vivant-v2 ドラム（VIVANT）別名
+for (const alias of ["ドラム", "どらむ", "Drum", "drum", "VIVANTのドラム", "ドラム（VIVANT）", "vivantのどらむ", "VIVANTのどらむ"]) {
+  ALIAS_CANONICAL[alias] = "ドラム";
+}

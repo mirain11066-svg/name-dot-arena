@@ -1005,6 +1005,7 @@ import { MIRAIDON_HP } from "./cards/miraidon-20261227"; // nda-miraidon-v2
 import { SHAGARU_HP } from "./cards/shagaru-20261227"; // nda-shagaru-v2
 import { FLUTTERMANE_HP } from "./cards/fluttermane-20261227"; // nda-fluttermane-v2
 import { BELLATRIX_HP } from "./cards/bellatrix-20261228"; // nda-bellatrix-v1
+import { DRUM_HP } from "./cards/drum-20261228"; // nda-drum-vivant-v2
 import { LINNAY_HP } from "./cards/linnay-20261227"; // nda-linnay-v1
 import { VERONICA_HP } from "./cards/veronica-20261227"; // nda-veronica-v1
 import { KAMEN_RIDER_DEFS } from "./cards/kamen-rider";
@@ -6721,6 +6722,7 @@ function remapHpForBalanceInner(card) {
   if (card.appearance?.species && SHAGARU_HP[card.appearance.species]) return { ...card, hp: SHAGARU_HP[card.appearance.species] }; // nda-shagaru-v2 指定HP1090
   if (card.appearance?.species && FLUTTERMANE_HP[card.appearance.species]) return { ...card, hp: FLUTTERMANE_HP[card.appearance.species] }; // nda-fluttermane-v2 指定HP1030
   if (card.appearance?.species && BELLATRIX_HP[card.appearance.species]) return { ...card, hp: BELLATRIX_HP[card.appearance.species] }; // nda-bellatrix-v1 指定HP1005
+  if (card.appearance?.species && DRUM_HP[card.appearance.species]) return { ...card, hp: DRUM_HP[card.appearance.species] }; // nda-drum-vivant-v2 指定HP925
   if (card.appearance?.species && SHISA_HP[card.appearance.species]) return { ...card, hp: SHISA_HP[card.appearance.species] }; // nda-shisa-v2 指定HP905
   if (card.appearance?.species && SUBETE_UBAUNE_HP[card.appearance.species]) return { ...card, hp: SUBETE_UBAUNE_HP[card.appearance.species] }; // nda-subete-ubaune-v1 指定HP1250
   if (card.appearance?.species && IRIS_BW2_HP[card.appearance.species]) return { ...card, hp: IRIS_BW2_HP[card.appearance.species] }; // nda-iris-bw2-v1 指定HP1065
