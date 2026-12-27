@@ -1012,6 +1012,8 @@ import { MOTSUAKI_GAKI_HP } from "./cards/motsuaki-gaki-20261228"; // nda-motsua
 import { IRONVALIANT_HP } from "./cards/ironvaliant-20261228"; // nda-ironvaliant-v2
 import { OWARI_HP } from "./cards/owari-20261228"; // nda-owari-v1
 import { YVONNE_HP } from "./cards/yvonne-20261228"; // nda-yvonne-v1
+import { UMBREON_HP } from "./cards/umbreon-20261228"; // nda-umbreon-v2
+import { SEIKA_ZA_HP } from "./cards/seika-za-20261228"; // nda-seika-za-v1
 import { YVELTAL_HP } from "./cards/yveltal-20261228"; // nda-yveltal-v2
 import { LINNAY_HP } from "./cards/linnay-20261227"; // nda-linnay-v1
 import { VERONICA_HP } from "./cards/veronica-20261227"; // nda-veronica-v1
@@ -6736,6 +6738,8 @@ function remapHpForBalanceInner(card) {
   if (card.appearance?.species && IRONVALIANT_HP[card.appearance.species]) return { ...card, hp: IRONVALIANT_HP[card.appearance.species] }; // nda-ironvaliant-v2 指定HP1005
   if (card.appearance?.species && OWARI_HP[card.appearance.species]) return { ...card, hp: OWARI_HP[card.appearance.species] }; // nda-owari-v1 指定HP1040
   if (card.appearance?.species && YVONNE_HP[card.appearance.species]) return { ...card, hp: YVONNE_HP[card.appearance.species] }; // nda-yvonne-v1 指定HP1055
+  if (card.appearance?.species && UMBREON_HP[card.appearance.species]) return { ...card, hp: UMBREON_HP[card.appearance.species] }; // nda-umbreon-v2 指定HP990
+  if (card.appearance?.species && SEIKA_ZA_HP[card.appearance.species]) return { ...card, hp: SEIKA_ZA_HP[card.appearance.species] }; // nda-seika-za-v1 指定HP1060
   if (card.appearance?.species && YVELTAL_HP[card.appearance.species]) return { ...card, hp: YVELTAL_HP[card.appearance.species] }; // nda-yveltal-v2 指定HP1085
   if (card.appearance?.species && SHISA_HP[card.appearance.species]) return { ...card, hp: SHISA_HP[card.appearance.species] }; // nda-shisa-v2 指定HP905
   if (card.appearance?.species && SUBETE_UBAUNE_HP[card.appearance.species]) return { ...card, hp: SUBETE_UBAUNE_HP[card.appearance.species] }; // nda-subete-ubaune-v1 指定HP1250
