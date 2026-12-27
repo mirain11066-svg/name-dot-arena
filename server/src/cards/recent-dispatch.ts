@@ -95,10 +95,12 @@ import { owari20261228Card } from "./owari-20261228"; // nda-owari-v1
 import { umbreon20261228Card } from "./umbreon-20261228"; // nda-umbreon-v2
 import { yvonne20261228Card } from "./yvonne-20261228"; // nda-yvonne-v1
 import { seikaZa20261228Card } from "./seika-za-20261228"; // nda-seika-za-v1
+import { videl20261228Card } from "./videl-20261228"; // nda-videl-v1
 import { yveltal20261228Card } from "./yveltal-20261228"; // nda-yveltal-v2
 import { linnay20261227Card } from "./linnay-20261227"; // nda-linnay-v1
 import { veronica20261227Card } from "./veronica-20261227"; // nda-veronica-v1
 export function recentFixedCard(name) {
+  const vdl = videl20261228Card(name); if (vdl) return vdl; // nda-videl-v1 ビーデル（ドラゴンボール）未來・乃木憂助仕様で既存上書き・species videl維持
   const skz = seikaZa20261228Card(name); if (skz) return skz; // nda-seika-za-v1 セイカ（ポケモンZA）乃木憂助仕様で新規追加・species seika-za
   const yvn = yvonne20261228Card(name); if (yvn) return yvn; // nda-yvonne-v1 イヴォンヌ（アークナイツ:エンドフィールド）乃木憂助仕様で新規追加・species efyvonne
   const umb = umbreon20261228Card(name); if (umb) return umb; // nda-umbreon-v2 ブラッキー未來・乃木憂助仕様で既存上書き・species umbreon維持
