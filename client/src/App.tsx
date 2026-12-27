@@ -7976,6 +7976,21 @@ export function App() {
     }, 10 * 60 * 1000);
     return () => window.clearInterval(t);
   }, [homeAppearance.bgm]);
+  // nda-tutorial-gacha-bg-bgm-v1: 王国到着前は無音のまま、到着後に
+  // すぐ鳴るようホームBGMを先読み（取得＋デコード）だけしておく。
+  // 到着時に初めてfetch/decodeすると数秒遅れて聞こえていた。
+  // バトル中はバトルBGMと二重に保持しない。
+  useEffect(() => {
+    if (battleActive) return;
+    try { document.documentElement.dataset.ndaHomeBgmPreload = "v1"; } catch { /* ignore */ }
+    void loadAudioBuffer(homeBgmUrl);
+    // ガチャ／王国背景も到着前に読み込んでおき、背景なしの
+    // 一瞬を作らない（表示は到着後だけ）。
+    for (const src of [homeCastleTownBrightBg, castleTownBg]) {
+      const img = new Image();
+      img.src = src;
+    }
+  }, [homeBgmUrl, battleActive]);
   useEffect(() => {
     const inBattle = battleActive || (tab === "battle" && rankBgmActive) || openingEligible; // nda-opening2-v1 アリーナ王国に着くまでBGM無音
     if (!menuBgmRef.current || menuBgmUrlRef.current !== homeBgmUrl) {
@@ -8016,7 +8031,10 @@ export function App() {
       player.pause();
       // Free the decoded menu buffer while the battle BGM
       // holds its own; it re-decodes on the way back.
-      evictAudioBuffer(menuBgmUrlRef.current);
+      // nda-tutorial-gacha-bg-bgm-v1: ただし王国到着前の無音
+      // （openingEligible）では先読み済みバッファを捨てない。
+      // 捨てると到着時に再取得・再デコードで鳴り出しが遅れる。
+      if (!openingEligible) evictAudioBuffer(menuBgmUrlRef.current);
       return;
     }
     start();
@@ -8075,7 +8093,13 @@ export function App() {
       {/* nda-hiun-city-bg-v1: 背景「ヒウンシティ」は解放後だけ。
           未解放で設定が残っていても明るい城下町へ戻す。BGM解放済みの
           既存所持者もそのまま解放扱い（再入手でも解放）。 */}
-      {!firstFlow && <div aria-hidden="true" className="castle-town-bg nda-home-bg" style={homeAppearance.bg === "none" ? { backgroundImage: "linear-gradient(180deg,#fff6dd,#f3e2b8 55%,#e6cf9a)" } : { backgroundImage: `url(${homeAppearance.bg === "castle" ? castleTownBg : homeAppearance.bg === "hiun" && (() => { try { return localStorage.getItem("nda-hiun-city-bg-unlocked") === "1" || localStorage.getItem("nda-hiun-city-bgm-unlocked") === "1"; } catch { return false; } })() ? hiunCityBgArt : homeCastleTownBrightBg})` }} />}
+      {/* nda-tutorial-gacha-bg-bgm-v1: 初回（firstFlow）はホーム枠を
+          出さないため全体背景も消していたが、ガチャ舞台内の背景は
+          CSS（nda-bg-blend-v1）で消して全体背景1枚に統一済みなので、
+          チュートリアルガチャ／デッキだけ背景が何もなくなっていた。
+          王国到着後のガチャ・デッキ実操作中は城下町背景を出す。
+          到着前（ストーリー／オープニング）とバトル中は出さない。 */}
+      {(!firstFlow || ((tutorialKind === "summon" || tutorialKind === "deck") && !battleActive && tab !== "story")) && <div aria-hidden="true" data-nda-tutorial-gacha-bg={firstFlow ? "v1" : undefined} className="castle-town-bg nda-home-bg" style={firstFlow ? { backgroundImage: `url(${homeCastleTownBrightBg})` } : homeAppearance.bg === "none" ? { backgroundImage: "linear-gradient(180deg,#fff6dd,#f3e2b8 55%,#e6cf9a)" } : { backgroundImage: `url(${homeAppearance.bg === "castle" ? castleTownBg : homeAppearance.bg === "hiun" && (() => { try { return localStorage.getItem("nda-hiun-city-bg-unlocked") === "1" || localStorage.getItem("nda-hiun-city-bgm-unlocked") === "1"; } catch { return false; } })() ? hiunCityBgArt : homeCastleTownBrightBg})` }} />}
       {!firstFlow && <RisingDots />}
       <SafeAreaTopScrim backgroundColor="var(--bg)" />
       {!battleActive && tab !== "story" && !firstFlow && ( /* nda-story-no-topbar-v1 ストーリー中はいつもの上部UIなし。戻ると復活。nda-first-flow-no-home-v1 初回チュートリアル中もホームの枠を出さない */

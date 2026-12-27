@@ -462,6 +462,10 @@ export class LoopPlayer {
       }
     }
     const gen = ++this.generation;
+    // nda-tutorial-gacha-bg-bgm-v1: 先読み済みならPromise待ちせず
+    // その場で同期開始する（王国到着直後にすぐ鳴らす）。
+    const ready = peekAudioBuffer(this.url);
+    if (ready) { this.startBuffer(ready); return; }
     void loadAudioBuffer(this.url).then((buffer) => {
       if (gen !== this.generation || !this.wanted || this.playing) return;
       if (buffer) this.startBuffer(buffer);
