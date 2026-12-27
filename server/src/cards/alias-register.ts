@@ -596,4 +596,8 @@ for (const alias of ["マリィ", "まりぃ", "Marnie", "ガラルのマリィ"
 for (const alias of ["草薙素子", "くさなぎもとこ", "草薙素子（攻殻機動隊）", "攻殻機動隊の草薙素子", "Motoko Kusanagi", "Kusanagi Motoko"]) {
   ALIAS_CANONICAL[alias] = "草薙素子";
 }
+// nda-koruni-za-v1 コルニ（ポケモンZA）別名（裸名コルニ/こるには前コルニと衝突するため登録せず候補選択へ）
+for (const alias of ["コルニ（ポケモンZA）", "ポケモンZAのコルニ", "こるに（ぽけもんZA）", "ぽけもんZAのこるに", "コルニ（ポケットモンスターZA）", "ポケットモンスターZAのコルニ", "コルニZA", "ZAのコルニ", "Korrina (Pokemon ZA)", "Korrina (Pokémon ZA)"]) {
+  ALIAS_CANONICAL[alias] = "コルニ（ポケモンZA）";
+}
 export var ROWLET_NAMES = ["モクロー", "Rowlet"];

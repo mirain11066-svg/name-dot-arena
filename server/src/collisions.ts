@@ -1469,6 +1469,9 @@ export const SUMMON_NAME_COLLISIONS: Record<string, { name: string; work: string
   // nda-connie-v1 コニー: 進撃の巨人と約束のネバーランドから選べる
   "コニー": [{ name: "コニー・スプリンガー", work: "進撃の巨人" }, { name: "コニー", work: "約束のネバーランド" }],
   "こにー": [{ name: "コニー・スプリンガー", work: "進撃の巨人" }, { name: "コニー", work: "約束のネバーランド" }],
+  // nda-koruni-za-v1 コルニ: 前コルニ（ポケットモンスター）とポケモンZAのコルニから選べる
+  "コルニ": [{ name: "コルニ", work: "ポケットモンスター" }, { name: "コルニ（ポケモンZA）", work: "ポケモンZA" }],
+  "こるに": [{ name: "コルニ", work: "ポケットモンスター" }, { name: "コルニ（ポケモンZA）", work: "ポケモンZA" }],
 };
 
 // nda-collision-guard-v1 (2026-12-25): 同名上書き防止の共通判定。

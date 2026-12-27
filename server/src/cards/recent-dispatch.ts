@@ -68,8 +68,10 @@ import { zenitsu20261227Card } from "./zenitsu-20261227"; // nda-zenitsu-v1
 import { senya20261227Card } from "./senya-20261227"; // nda-senya-v1
 import { marie20261227Card } from "./marie-20261227"; // nda-marie-v1
 import { motoko20261227Card } from "./motoko-20261227"; // nda-motoko-v1
+import { koruniZa20261227Card } from "./koruni-za-20261227"; // nda-koruni-za-v1
 import { veronica20261227Card } from "./veronica-20261227"; // nda-veronica-v1
 export function recentFixedCard(name) {
+  const kza = koruniZa20261227Card(name); if (kza) return kza; // nda-koruni-za-v1 コルニ（ポケモンZA）乃木憂助仕様・裸名は候補選択
   const mtk = motoko20261227Card(name); if (mtk) return mtk; // nda-motoko-v1 草薙素子乃木憂助仕様
   const mr = marie20261227Card(name); if (mr) return mr; // nda-marie-v1 マリィ乃木憂助仕様・旧定義より先
   const vr = veronica20261227Card(name); if (vr) return vr; // nda-veronica-v1 ベロニカ乃木憂助仕様・旧定義より先
