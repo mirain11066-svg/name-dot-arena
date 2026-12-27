@@ -70,9 +70,11 @@ import { marie20261227Card } from "./marie-20261227"; // nda-marie-v1
 import { motoko20261227Card } from "./motoko-20261227"; // nda-motoko-v1
 import { koruniZa20261227Card } from "./koruni-za-20261227"; // nda-koruni-za-v1
 import { anarchyStocking20261227Card } from "./anarchy-stocking-20261227"; // nda-anarchy-stocking-v1
+import { irisBw220261227Card } from "./iris-bw2-20261227"; // nda-iris-bw2-v1
 import { linnay20261227Card } from "./linnay-20261227"; // nda-linnay-v1
 import { veronica20261227Card } from "./veronica-20261227"; // nda-veronica-v1
 export function recentFixedCard(name) {
+  const ibw2 = irisBw220261227Card(name); if (ibw2) return ibw2; // nda-iris-bw2-v1 アイリス（ポケモンBW2）未來指定＋乃木憂助補完仕様・裸名は候補選択
   const ast = anarchyStocking20261227Card(name); if (ast) return ast; // nda-anarchy-stocking-v1 アナーキー・ストッキング乃木憂助仕様・英語Anarchy Stockingでもヒット
   const ln = linnay20261227Card(name); if (ln) return ln; // nda-linnay-v1 リンネー乃木憂助仕様
   const kza = koruniZa20261227Card(name); if (kza) return kza; // nda-koruni-za-v1 コルニ（ポケモンZA）乃木憂助仕様・裸名は候補選択

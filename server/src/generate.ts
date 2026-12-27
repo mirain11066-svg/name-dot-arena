@@ -989,6 +989,7 @@ import { MARIE_HP } from "./cards/marie-20261227"; // nda-marie-v1
 import { MOTOKO_HP } from "./cards/motoko-20261227"; // nda-motoko-v1
 import { KORUNI_ZA_HP } from "./cards/koruni-za-20261227"; // nda-koruni-za-v1
 import { ANARCHY_STOCKING_HP } from "./cards/anarchy-stocking-20261227"; // nda-anarchy-stocking-v1
+import { IRIS_BW2_HP } from "./cards/iris-bw2-20261227"; // nda-iris-bw2-v1
 import { LINNAY_HP } from "./cards/linnay-20261227"; // nda-linnay-v1
 import { VERONICA_HP } from "./cards/veronica-20261227"; // nda-veronica-v1
 import { KAMEN_RIDER_DEFS } from "./cards/kamen-rider";
@@ -6692,6 +6693,7 @@ var FINAL_HP_PIN = {
 };
 function remapHpForBalanceInner(card) {
   if (card.appearance?.species && LINNAY_HP[card.appearance.species]) return { ...card, hp: LINNAY_HP[card.appearance.species] }; // nda-linnay-v1 指定HP1045
+  if (card.appearance?.species && IRIS_BW2_HP[card.appearance.species]) return { ...card, hp: IRIS_BW2_HP[card.appearance.species] }; // nda-iris-bw2-v1 指定HP1065
   if (card.appearance?.species && ANARCHY_STOCKING_HP[card.appearance.species]) return { ...card, hp: ANARCHY_STOCKING_HP[card.appearance.species] }; // nda-anarchy-stocking-v1 指定HP1055
   if (card.appearance?.species && KORUNI_ZA_HP[card.appearance.species]) return { ...card, hp: KORUNI_ZA_HP[card.appearance.species] }; // nda-koruni-za-v1 指定HP1045
   if (card.appearance?.species && MOTOKO_HP[card.appearance.species]) return { ...card, hp: MOTOKO_HP[card.appearance.species] }; // nda-motoko-v1 指定HP1060

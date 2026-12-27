@@ -608,4 +608,8 @@ for (const alias of ["リンネー", "りんねー", "Linnay", "リンネー（�
 for (const alias of ["アナーキー・ストッキング", "あなーきー・すとっきんぐ", "アナーキーストッキング", "あなーきーすとっきんぐ", "Anarchy Stocking", "anarchy stocking", "Stocking Anarchy", "ストッキング・アナーキー", "パンティ＆ストッキングのアナーキー・ストッキング", "アナーキー・ストッキング（パンティ＆ストッキング）"]) {
   ALIAS_CANONICAL[alias] = "アナーキー・ストッキング";
 }
+// nda-iris-bw2-v1 アイリス（ポケモンBW2）別名（裸名アイリス/あいりすは候補選択のため登録しない）
+for (const alias of ["アイリス（ポケモンBW2）", "ポケモンBW2のアイリス", "あいりす（ぽけもんBW2）", "ぽけもんBW2のあいりす", "アイリス（ポケットモンスター ブラック2・ホワイト2）", "アイリス（ポケモンブラック2・ホワイト2）", "ポケットモンスターBW2のアイリス", "アイリスBW2", "BW2のアイリス", "イッシュチャンピオンのアイリス", "Iris (Pokemon BW2)", "Iris (Pokémon Black 2 and White 2)"]) {
+  ALIAS_CANONICAL[alias] = "アイリス（ポケモンBW2）";
+}
 export var ROWLET_NAMES = ["モクロー", "Rowlet"];
