@@ -3,7 +3,7 @@
 // 第1話は起きるところ→こもれびの広場→謎の森→アリーナ王国→
 // ガチャ・デッキ・バトルチュートリアル実操作（tutorial.tsx）まで
 // 一貫し、第2話から第10話（邪霊化ガチャの間）まで話選択・
-// ADV・ウェーブ戦（既存BattleViewそのまま）・クリア報酬・再開。
+// ADV・決戦（既存BattleViewそのまま）・クリア報酬・再開。
 // 旧マップ進行（nda-story-v2）は話クリア数へ移行する。
 // nda-story-dopa-v2 (2026-12-28): 画像生成を駆使して綿密化＋ドパ演出。
 // 各話専用背景（広場・森・森の奥の祠・草原・グロリア山・吹雪の
@@ -13,6 +13,13 @@
 // ウェーブ開始・最終ウェーブ・ウェーブクリア・宝箱報酬カウント
 // アップ・次話解放のドパ演出。素材は圧縮WebPで話選択は遅延読み
 // 込み、プリロードは次話周辺のみ（重さ対策）。
+// nda-story-single-v4 (2026-12-28): 第11〜14話（氷の洞窟・
+// 港町ミナト・火山地帯・空島スカイア）を専用生成背景つきで
+// 追加し、全話ウェーブ制を廃止して各話1回の決戦で終わる形へ
+// 統一（HP引き継ぎ・ウェーブ表示・中会話・ウェーブ間遷移を
+// 削除、報酬・解放・クリア演出は維持）。チュリアの黒幕伏線は
+// 匂い・含み笑い程度に留め、目的は明かさない。会話窓は
+// シンプルな羊皮紙＋金縁のまま（生成画像装飾は復活させない）。
 // nda-story-direction-v3 (2026-12-28): 演出をさらに綿密化。
 // 会話は行ごとに画面を作り直さず、登場は左右から・退場は
 // フェードアウト、話者は一歩前へ。背景は遠景ぼかし＋近景の
@@ -42,6 +49,11 @@ import bgGari from "./assets/story-bg-gari-v2.webp"; // ガリ雪原・吹雪
 import bgRugariaMt from "./assets/story-bg-rugaria-mt-v2.webp"; // ルーガリア山地・凍湖
 import bgIceCapital from "./assets/story-bg-ice-capital-v2.webp"; // 氷の王都・凍噴水
 import bgCastle from "./assets/story-bg-castle-v2.webp"; // ルーガリア城内・氷柱回廊
+import bgIceCave from "./assets/story-bg-ice-cave-v3.webp"; // nda-story-single-v4 氷の洞窟・紫霧
+import bgPort from "./assets/story-bg-port-v3.webp"; // 港町ミナト・夕景と灯台
+import bgVolcano from "./assets/story-bg-volcano-v3.webp"; // 火山地帯・溶岩の川
+import bgSky from "./assets/story-bg-sky-v3.webp"; // 空島スカイア・虹の橋と神殿
+import worldMap from "./assets/story-worldmap-v4.webp"; // 星ドラ風ワールドマップ（選択画面）
 // 表情差分（生成・透過済み）
 import faceChuriaHappy from "./assets/story-face-churia-happy.webp";
 import faceChuriaWorry from "./assets/story-face-churia-worry.webp";
@@ -196,11 +208,11 @@ const PARTICLE_STYLE: Record<ParticleKind, { bg: string; size: [number, number];
   spark: { bg: "radial-gradient(circle,#ffe9a8 0%,rgba(244,185,47,.0) 70%)", size: [8, 18], dur: [5, 9] },
 };
 function particleKindForBg(bg: string): ParticleKind {
-  if (bg === bgGari || bg === bgRugariaMt || bg === bgIceCapital || bg === bgCastle) return "snow";
+  if (bg === bgGari || bg === bgRugariaMt || bg === bgIceCapital || bg === bgCastle || bg === bgIceCave) return "snow";
   if (bg === bgForest || bg === bgForestDeep) return "leaf";
   if (bg === bgGachaRoom) return "mist";
-  if (bg === bgGloria) return "ember";
-  if (bg === bgGrassland) return "light";
+  if (bg === bgGloria || bg === bgVolcano) return "ember";
+  if (bg === bgGrassland || bg === bgPort) return "light";
   return "spark";
 }
 function StoryParticles({ kind, count = 12 }: { kind: ParticleKind; count?: number }) {
@@ -228,21 +240,21 @@ function StoryParticles({ kind, count = 12 }: { kind: ParticleKind; count?: numb
 // 「匂い」「ふふ」等の含みのある行だけ、さりげなく細い目に）
 function faceFor(who: string, text: string, scene: string): string | null {
   if (who === "チュリア" || (who === "???" && scene !== "kyle-in")) {
-    if (/何か来る|囲まれた|マ、マスター|来るわ|来たわ|正念場|一歩も引けない|最後の力/.test(text)) return faceChuriaShock;
-    if (/匂い|ふふ|さあね|ずーっと前|知ってた|瞳|笑って|久しぶりねぇ/.test(text)) return faceChuriaSly;
-    if (/気をつけ|大丈夫|平気|霧|限界|弱ま|心配|覚悟|止められなかったら|濃くな/.test(text)) return faceChuriaWorry;
+    if (/何か来る|囲まれた|マ、マスター|来るわ|来たわ|正念場|一歩も引けない|最後の力|崩れる|噴き上が|落ちる|揺れて/.test(text)) return faceChuriaShock;
+    if (/匂い|ふふ|さあね|ずーっと前|知ってた|瞳|笑って|久しぶりねぇ|懐かしい|呼ばれてる|約束/.test(text)) return faceChuriaSly;
+    if (/気をつけ|大丈夫|平気|霧|限界|弱ま|心配|覚悟|止められなかったら|濃くな|無理しない|熱い|寒い/.test(text)) return faceChuriaWorry;
     return faceChuriaHappy;
   }
   if (who === "カイル" || (who === "???" && scene === "kyle-in")) {
-    if (scene === "kyle-in" || /危ない|下がって|任せろ|城門はもうすぐ/.test(text)) return faceKyleShout;
+    if (scene === "kyle-in" || /危ない|下がって|任せろ|城門はもうすぐ|船を出せ|掴まれ/.test(text)) return faceKyleShout;
     if (/チュリア……？|お前がついてる/.test(text)) return faceKyleShock;
-    if (/ありがとう|礼はいらない|また会う|強くなっていろ|間に合った|ふう/.test(text)) return faceKyleSmile;
+    if (/ありがとう|礼はいらない|また会う|強くなっていろ|間に合った|ふう|見事だ|よくやった/.test(text)) return faceKyleSmile;
     return faceKyleSerious;
   }
   if (who === "メリア") {
-    if (/大変/.test(text)) return faceMeriaShock;
+    if (/大変|落ちちゃう|噴火/.test(text)) return faceMeriaShock;
     if (/気をつけて|無事だよ|でも/.test(text)) return faceMeriaWorry;
-    if (/えー|もうお別れ|また会おう|はじめまして/.test(text)) return faceMeriaJoy;
+    if (/えー|もうお別れ|また会おう|はじめまして|すごーい|わあ/.test(text)) return faceMeriaJoy;
     return faceMeriaHappy;
   }
   return null;
@@ -288,20 +300,20 @@ type Line = { who: string; text: string; scene?: string };
 const L = (who: string, text: string, scene?: string): Line => ({ who, text, scene });
 type Episode = {
   n: number; title: string; place: string; area: string; bg: string;
-  lv: number; waves: number; cp: number; tickets: number;
+  lv: number; cp: number; tickets: number;
   summary: string;
-  pre: (p: string) => Line[]; mid: ((p: string) => Line[])[]; post: (p: string) => Line[];
+  pre: (p: string) => Line[]; post: (p: string) => Line[];
 };
 const EPISODES: Episode[] = [
   {
     n: 1, title: "目覚めの広場", place: "こもれびの広場〜アリーナ王国", area: "forest", bg: bgPlaza,
-    lv: 1, waves: 1, cp: 0, tickets: 0,
+    lv: 1, cp: 0, tickets: 0,
     summary: "名前以外を忘れた主人公と、カードの妖精チュリアの出会い。",
-    pre: () => [], mid: [], post: () => [],
+    pre: () => [], post: () => [],
   },
   {
     n: 2, title: "森を進む", place: "謎の森", area: "forest", bg: bgForest,
-    lv: 1, waves: 3, cp: 700, tickets: 10,
+    lv: 1, cp: 700, tickets: 10,
     summary: "ルーガリアへ向けて、まずは謎の森を抜ける。",
     pre: (p) => [
       L("", "アリーナ王国を出て、謎の森へ。木々の間を、朝の光が細く差し込んでいる。"),
@@ -310,18 +322,6 @@ const EPISODES: Episode[] = [
       L("チュリア", "あら、気づいた？　鳥の声がしないの。カードから飛び出した子たちが、森を荒らしてるせいね"),
       L("", "ガサッ。茂みが揺れ、紫色の霧をまとった影が道をふさいだ。"),
       L("チュリア", "来たわね。マスター、デッキの子たちを信じて。あの子たちをカードに戻してあげて！"),
-    ],
-    mid: [
-      (p) => [
-        L("チュリア", "やったわね。でも、奥からまだ気配がするわ"),
-        L(p, "森の奥に行くほど、霧が濃くなってる気がする"),
-        L("チュリア", "邪霊化の影響が強い場所ほど、暴れる子も増えるの。気を引き締めていきましょ"),
-      ],
-      (p) => [
-        L(p, "はあ、はあ……。数が多いな"),
-        L("チュリア", "大丈夫、マスターのカードはまだ元気よ。あと少しで森の出口が見えてくるはず"),
-        L("", "木々の向こうに、明るい空がのぞいた。だが、出口の手前で大きな影が立ちはだかる。"),
-      ],
     ],
     post: (p) => [
       L("", "最後のモンスターが光の粒になって、カードへ戻っていった。森に鳥の声が戻る。"),
@@ -333,7 +333,7 @@ const EPISODES: Episode[] = [
   },
   {
     n: 3, title: "森の奥の邪気", place: "謎の森・奥地", area: "forest", bg: bgForestDeep,
-    lv: 3, waves: 3, cp: 900, tickets: 12,
+    lv: 3, cp: 900, tickets: 12,
     summary: "森の奥で見つけた、邪霊化の痕跡。",
     pre: (p) => [
       L("", "森の奥地。倒木と苔に覆われた古い祠の前に、紫色の霧が渦巻いている。"),
@@ -343,18 +343,6 @@ const EPISODES: Episode[] = [
       L("チュリア", "カードが壊れると、中の子は帰る場所を失うの。だから暴れてしまうのね"),
       L(p, "ひどいな……。誰がこんなことを"),
       L("チュリア", "分からない。でも、ルーガリアに近づくほど痕跡は増えるはずよ。……来るわ、マスター！"),
-    ],
-    mid: [
-      (p) => [
-        L("チュリア", "霧が濃くなってきたわね。マスター、カードの子たちの様子は？"),
-        L(p, "大丈夫、まだ戦える。……チュリアは平気なのか？"),
-        L("チュリア", "アタシは妖精だからね。……でも、この匂い、どこかで嗅いだ気がするのよねぇ"),
-      ],
-      (p) => [
-        L("", "祠の奥から、地響きのような唸り声が聞こえた。"),
-        L(p, "デカいのが来る……！"),
-        L("チュリア", "森の主クラスね。マスター、ここが正念場よ！"),
-      ],
     ],
     post: (p) => [
       L("", "霧が晴れ、祠に夕日の光が差し込んだ。"),
@@ -366,7 +354,7 @@ const EPISODES: Episode[] = [
   },
   {
     n: 4, title: "ニディア草原", place: "ニディア草原", area: "nidia", bg: bgGrassland,
-    lv: 5, waves: 3, cp: 1100, tickets: 14,
+    lv: 5, cp: 1100, tickets: 14,
     summary: "風の草原で、旅の商人たちを襲う影と戦う。",
     pre: (p) => [
       L("", "森を抜けると、見渡す限りの草原が広がっていた。風が草の海を波立たせる。"),
@@ -375,18 +363,6 @@ const EPISODES: Episode[] = [
       L("", "街道の先で、荷馬車が止まっていた。周囲を、カードから飛び出したモンスターが取り囲んでいる。"),
       L(p, "人が襲われてる！　行くぞ、チュリア！"),
       L("チュリア", "ええ、マスター！　あの子たちをカードに戻してあげて！"),
-    ],
-    mid: [
-      (p) => [
-        L("", "商人たちは荷馬車の陰で震えている。まだ影が近づいてくる。"),
-        L("チュリア", "マスター、右からも来てるわ！"),
-        L(p, "任せろ。ここは通さない！"),
-      ],
-      (p) => [
-        L(p, "あと少しだ。みんな、もう少しだけ隠れてて！"),
-        L("チュリア", "草原の風が強いわね。遠距離のわざが有利かも"),
-        L("", "最後の群れが、街道をふさぐように立ちはだかった。"),
-      ],
     ],
     post: (p) => [
       L("", "モンスターたちはカードに戻り、商人たちは深々と頭を下げた。"),
@@ -398,7 +374,7 @@ const EPISODES: Episode[] = [
   },
   {
     n: 5, title: "グロリア山", place: "グロリア山", area: "gloria", bg: bgGloria,
-    lv: 9, waves: 3, cp: 1400, tickets: 16,
+    lv: 9, cp: 1400, tickets: 16,
     summary: "岩山の山道で、落石とモンスターの群れを突破する。",
     pre: (p) => [
       L("", "グロリア山。切り立った岩肌の山道を、冷たい風が吹き抜ける。"),
@@ -407,18 +383,6 @@ const EPISODES: Episode[] = [
       L("", "山道が大きな岩でふさがれている。岩の陰から、唸り声が聞こえた。"),
       L("チュリア", "モンスターが巣を作ってるみたいね。マスター、突破しましょ！"),
       L(p, "ああ。カードのみんな、頼んだぞ！"),
-    ],
-    mid: [
-      (p) => [
-        L(p, "岩場は足場が悪いな……"),
-        L("チュリア", "ぼうぎょの高い子を前に出すと安定するわよ"),
-        L("", "山の上から、さらに影が駆け下りてきた。"),
-      ],
-      (p) => [
-        L("チュリア", "頂上が見えてきたわ。あと一息よ、マスター"),
-        L(p, "よし、このまま押し切る！"),
-        L("", "頂上の岩陰で、巨大な影がゆっくりと起き上がった。"),
-      ],
     ],
     post: (p) => [
       L("", "頂上から、白い雪原と、その向こうの氷の山々が見渡せた。"),
@@ -430,7 +394,7 @@ const EPISODES: Episode[] = [
   },
   {
     n: 6, title: "ガリ雪原", place: "ガリ雪原", area: "gari", bg: bgGari,
-    lv: 13, waves: 3, cp: 1700, tickets: 18,
+    lv: 13, cp: 1700, tickets: 18,
     summary: "吹雪の雪原を越えて、ルーガリアへ近づく。",
     pre: (p) => [
       L("", "ガリ雪原。一面の銀世界を、吹雪が白く塗りつぶしていく。"),
@@ -439,18 +403,6 @@ const EPISODES: Episode[] = [
       L(p, "い、いや、それは……。……ん？　吹雪の中に何かいる"),
       L("", "白い闇の中に、紫色の瞳が次々と光った。"),
       L("チュリア", "雪原の子たちまで邪霊化してるわね。マスター、気をつけて！"),
-    ],
-    mid: [
-      (p) => [
-        L(p, "吹雪で視界が悪い……！"),
-        L("チュリア", "カードの子たちは匂いで敵を感じてるわ。信じてあげて"),
-        L("", "雪煙を割って、新たな影が躍り出た。"),
-      ],
-      (p) => [
-        L("チュリア", "吹雪が弱まってきたわ。ルーガリアの山が見える"),
-        L(p, "あと少しだ。ここを突破しよう！"),
-        L("", "雪原の主が、吹雪をまとって立ちはだかった。"),
-      ],
     ],
     post: (p) => [
       L("", "吹雪が止み、澄んだ空にルーガリアの氷山が輝いた。"),
@@ -462,7 +414,7 @@ const EPISODES: Episode[] = [
   },
   {
     n: 7, title: "ルーガリア山地", place: "ルーガリア山地", area: "rugaria-mt", bg: bgRugariaMt,
-    lv: 17, waves: 3, cp: 2000, tickets: 20,
+    lv: 17, cp: 2000, tickets: 20,
     summary: "氷の山地を越え、ルーガリア王国へ。",
     pre: (p) => [
       L("", "ルーガリア山地。氷の崖と凍った滝が、夕日にきらめいている。"),
@@ -471,18 +423,6 @@ const EPISODES: Episode[] = [
       L("", "凍った湖の向こうで、モンスターの群れがこちらを見ていた。"),
       L("チュリア", "マスター、あの子たち、もうカードに戻りたがってる顔をしてるわ"),
       L(p, "ああ。終わらせてあげよう"),
-    ],
-    mid: [
-      (p) => [
-        L(p, "氷の上は滑るな……。カードのみんなも気をつけて"),
-        L("チュリア", "アイス属性の子が活躍しそうね"),
-        L("", "氷の割れる音とともに、新たな影が現れた。"),
-      ],
-      (p) => [
-        L("チュリア", "山を越えれば、ルーガリア王国よ"),
-        L(p, "カイルも言ってたな。ガチャそのものが邪霊化したって"),
-        L("", "峠の頂で、巨大な影が道をふさいだ。"),
-      ],
     ],
     post: (p) => [
       L("", "峠を越えると、氷山のふもとに白い街並みが広がっていた。"),
@@ -494,7 +434,7 @@ const EPISODES: Episode[] = [
   },
   {
     n: 8, title: "氷の王都", place: "ルーガリア王国", area: "rugaria", bg: bgIceCapital,
-    lv: 21, waves: 3, cp: 2400, tickets: 22,
+    lv: 21, cp: 2400, tickets: 22,
     summary: "静まり返った王都で、カイルと再会する。",
     pre: (p) => [
       L("", "ルーガリア王国。美しい氷の街並みは、しかし静まり返っていた。"),
@@ -507,18 +447,6 @@ const EPISODES: Episode[] = [
       L("カイル", "邪霊化したガチャは城の中だ。俺は街のモンスターを引き受ける。お前たちは城へ行け"),
       L("チュリア", "任せて、カイル。マスター、行きましょ！"),
     ],
-    mid: [
-      (p) => [
-        L(p, "街のモンスターも、カードに戻してあげないと"),
-        L("チュリア", "ええ。でも、城に近づくほど数が増えてるわ"),
-        L("", "広場の噴水の向こうから、新たな群れが現れた。"),
-      ],
-      (p) => [
-        L("カイル", "こっちは任せろ。城門はもうすぐだ！"),
-        L(p, "ありがとう、カイル！"),
-        L("", "城門の前に、衛兵のカードから飛び出したモンスターが立ちはだかった。"),
-      ],
-    ],
     post: (p) => [
       L("", "城門が開いた。冷たい風と一緒に、紫色の霧が流れ出してくる。"),
       L(p, "この霧……。ガチャの間から漏れてるのか"),
@@ -529,7 +457,7 @@ const EPISODES: Episode[] = [
   },
   {
     n: 9, title: "ルーガリア城内", place: "ルーガリア城内", area: "castle", bg: bgCastle,
-    lv: 25, waves: 3, cp: 2800, tickets: 25,
+    lv: 25, cp: 2800, tickets: 25,
     summary: "霧に包まれた城内を進み、ガチャの間を目指す。",
     pre: (p) => [
       L("", "ルーガリア城内。氷の柱が並ぶ回廊を、紫色の霧が漂っている。"),
@@ -538,19 +466,6 @@ const EPISODES: Episode[] = [
       L("", "回廊の奥で、鎧の擦れる音がした。"),
       L("チュリア", "来るわよ、マスター。ここからは一歩も引けないわ"),
       L(p, "ああ。デッキのみんな、頼んだぞ！"),
-    ],
-    mid: [
-      (p) => [
-        L(p, "霧が濃い……。ガチャの間に近づいてる証拠だな"),
-        L("チュリア", "……ねえマスター。もし、ガチャを止められなかったら、どうする？"),
-        L(p, "止めるまでやる。それだけだ"),
-        L("チュリア", "……ふふ。そうね。マスターらしいわ"),
-      ],
-      (p) => [
-        L("", "大広間の扉の前で、霧が渦を巻いた。"),
-        L("チュリア", "この奥が、邪霊化したガチャの間よ"),
-        L(p, "最後の門番か。突破しよう！"),
-      ],
     ],
     post: (p) => [
       L("", "大広間の扉が、重い音を立てて開いた。"),
@@ -562,7 +477,7 @@ const EPISODES: Episode[] = [
   },
   {
     n: 10, title: "邪霊化ガチャ", place: "邪霊化ガチャの間", area: "gacha-room", bg: bgGachaRoom,
-    lv: 29, waves: 4, cp: 4000, tickets: 30,
+    lv: 29, cp: 4000, tickets: 30,
     summary: "邪霊化したガチャとの対決。騒ぎの元を止める。",
     pre: (p) => [
       L("", "邪霊化ガチャの間。巨大なガチャマシンが紫のオーラをまとい、カードが渦を巻いて浮かんでいる。"),
@@ -571,23 +486,6 @@ const EPISODES: Episode[] = [
       L("", "ガチャマシンが震え、紫の霧の中からモンスターが次々と生まれ落ちた。"),
       L("チュリア", "マスター、あの子たちをカードに戻して。ガチャの力を弱めるのよ！"),
       L(p, "分かった。みんな、行くぞ！"),
-    ],
-    mid: [
-      (p) => [
-        L(p, "倒しても、また生まれてくる……！"),
-        L("チュリア", "大丈夫、ガチャのオーラが少し弱まってるわ。このまま押し切って！"),
-        L("", "ガチャマシンが唸り、新たな群れを吐き出した。"),
-      ],
-      (p) => [
-        L("チュリア", "あと少しよ、マスター！"),
-        L(p, "カードのみんなも限界が近い……。でも、ここで止める！"),
-        L("", "紫の渦が大きくなり、巨大な影が形を成した。"),
-      ],
-      (p) => [
-        L("", "ガチャマシンのオーラが、ひび割れるように揺らいだ。"),
-        L("チュリア", "今よ、マスター！　最後の力を振り絞って！"),
-        L(p, "ああ！　これで終わりだ！"),
-      ],
     ],
     post: (p) => [
       L("", "最後のモンスターがカードに戻ると、ガチャマシンの紫のオーラが静かに消えていった。"),
@@ -601,12 +499,129 @@ const EPISODES: Episode[] = [
       L("", "ルーガリアの騒ぎは収まった。しかし、チュリアの瞳の奥で、何かが静かに笑っていた――。"),
     ],
   },
+  {
+    n: 11, title: "氷の洞窟", place: "氷の洞窟", area: "ice-cave", bg: bgIceCave,
+    lv: 33, cp: 3200, tickets: 32,
+    summary: "騒ぎの残り香を追い、氷の洞窟の奥で光る欠片と対峙する。",
+    pre: (p) => [
+      L("", "ルーガリアの騒ぎが収まって数日。王都の人々の声が戻り、氷の街に朝日が差していた。"),
+      L(p, "ガチャは止まったのに、チュリアはずっと落ち着かないな"),
+      L("チュリア", "……匂いが、まだ残ってるの。邪霊化の残り香が、洞窟の方から流れてくるわ"),
+      L(p, "残り香？　またモンスターが暴れてるのか"),
+      L("チュリア", "氷の洞窟よ。王都の北、凍った滝の奥。カイルからも『様子を見てほしい』って手紙が来てたでしょ"),
+      L("", "洞窟の入口は、巨大な氷柱に囲まれていた。奥では氷の結晶が淡く光り、紫色の霧が薄く漂っている。"),
+      L(p, "霧だ……。ガチャの間ほど濃くないけど、確かに同じ匂いがする"),
+      L("チュリア", "気をつけて、マスター。足元は凍って滑るし、頭上からは氷柱が落ちてくるかもしれないわ"),
+      L("", "カキン。氷の割れる音が響き、結晶の陰から紫色の瞳が光った。"),
+      L("チュリア", "来るわ、マスター！　あの子をカードに戻してあげて！"),
+      L(p, "ああ。みんな、行くぞ！"),
+    ],
+    post: (p) => [
+      L("", "モンスターがカードに戻ると、洞窟の奥で小さな紫色の欠片が、静かに光を失った。"),
+      L(p, "これは……？　ガチャの欠片みたいだ"),
+      L("チュリア", "邪霊化したガチャの、欠片ね。飛び散った力が、ここに集まってたみたい"),
+      L(p, "じゃあ、他の場所にも欠片があって、モンスターを暴れさせてるのか"),
+      L("チュリア", "たぶんね。……ふふ、マスターのカード、またいい匂いがするようになったわ"),
+      L(p, "次はどこだ？　放っておけない"),
+      L("チュリア", "港町ミナトから、船が襲われてるって噂が届いてるわ。海風に乗って、同じ匂いがするの"),
+      L(p, "よし、ミナトへ行こう"),
+      L("チュリア", "ええ。でもマスター、無理しないでね。アタシがそばにいるから♡"),
+    ],
+  },
+  {
+    n: 12, title: "港町ミナト", place: "港町ミナト", area: "port", bg: bgPort,
+    lv: 37, cp: 3600, tickets: 35,
+    summary: "夕景の港でカイルと合流し、船を襲う影を退ける。",
+    pre: (p) => [
+      L("", "港町ミナト。夕日に染まる海に帆船が浮かび、灯台の明かりが点り始めていた。"),
+      L(p, "いい港だな。でも、船が一隻も出てない"),
+      L("チュリア", "海のモンスターが暴れて、出航できないみたいね。ほら、あの灯台の近く"),
+      L("???", "おい、そこの二人。……やっぱり来たか"),
+      L(p, "カイル！　メリアも一緒か"),
+      L("メリア", "わあ、久しぶり！　あたしたちも欠片の噂を追ってきたんだよ！"),
+      L("カイル", "氷の洞窟の報告、読んだ。欠片は各地に散っているらしい。ここミナトの海にも、一つ沈んでいる"),
+      L("チュリア", "あら、カイル。相変わらず情報が早いのねぇ"),
+      L("カイル", "俺は港の人たちを避難させる。海の相手は任せたぞ"),
+      L("", "その時、港の水面が大きく盛り上がり、紫色の霧をまとった影が船を揺らした。"),
+      L("メリア", "大変！　船が沈んじゃう！"),
+      L(p, "行くぞ、チュリア。港のみんなを守る！"),
+      L("チュリア", "ええ、マスター！　あの子をカードに戻してあげて！"),
+    ],
+    post: (p) => [
+      L("", "影がカードに戻ると、海は静かになり、夕日の光が水面に金色の道を作った。"),
+      L("カイル", "見事だ。港の人たちも無事だし、船も守れた"),
+      L("メリア", "すごーい！　ねえねえ、欠片は見つかった？"),
+      L(p, "海の底で光ってた欠片は、光を失って沈んでいった。これでミナトは大丈夫なはずだ"),
+      L("チュリア", "でも、欠片の匂いはまだ続いてるわ。海の向こう、火山の島からね"),
+      L("カイル", "火山地帯か。あそこは足場も熱も厳しい。無理はするなよ"),
+      L(p, "ありがとう、カイル。次は火山地帯だな"),
+      L("チュリア", "船の手配は任せて、マスター。夕日の海を渡りましょ♡"),
+      L("メリア", "気をつけてね、二人とも！　また会おうね！"),
+    ],
+  },
+  {
+    n: 13, title: "火山地帯", place: "火山地帯", area: "volcano", bg: bgVolcano,
+    lv: 41, cp: 4200, tickets: 38,
+    summary: "溶岩の川を渡り、噴煙の奥で燃える欠片を鎮める。",
+    pre: (p) => [
+      L("", "火山地帯。溶岩の川が岩山の間を流れ、火の粉が風に舞っていた。"),
+      L(p, "熱い……！　チュリア、本当にこの先に欠片があるのか"),
+      L("チュリア", "匂いは間違いないわ。……ほら、噴煙に紫色が混じってるでしょ"),
+      L(p, "本当だ。火山の煙まで邪気に染まってる"),
+      L("チュリア", "気をつけて、マスター。溶岩に落ちたらカードの子たちでも助けられないわ"),
+      L("", "ゴゴゴ……。岩山が揺れ、溶岩の川から炎をまとった影が躍り出た。"),
+      L(p, "来たか！　みんな、足場に気をつけて戦うぞ！"),
+      L("チュリア", "マスター、あの子は欠片の力で熱くなってるだけ。カードに戻してあげて！"),
+    ],
+    post: (p) => [
+      L("", "炎の影がカードに戻ると、噴煙から紫色が消え、火山は静かな眠りに戻った。"),
+      L(p, "はあ……。終わった。欠片も、溶岩の中で光を失ったみたいだ"),
+      L("チュリア", "よく頑張ったわね、マスター。ほら、汗を拭いてあげる♡"),
+      L(p, "ありがとう。……ところでチュリア、欠片はあと幾つあるんだろう"),
+      L("チュリア", "……さあね。でも、匂いの先はもう一つだけ。空の上よ"),
+      L(p, "空の上？　空島スカイアのことか"),
+      L("チュリア", "ええ。雲の上の島に、最後の欠片が眠ってる。……懐かしい匂いがするのよねぇ"),
+      L(p, "懐かしい？　チュリアはスカイアに行ったことがあるのか"),
+      L("チュリア", "ふふ、どうだったかしら。さあマスター、空へ行きましょ"),
+    ],
+  },
+  {
+    n: 14, title: "空島スカイア", place: "空島スカイア", area: "sky", bg: bgSky,
+    lv: 45, cp: 6000, tickets: 50,
+    summary: "雲海の上の神殿で、最後の欠片との決戦に挑む。",
+    pre: (p) => [
+      L("", "空島スカイア。雲海の上に浮かぶ島々を、虹色の光の橋がつないでいた。"),
+      L(p, "すごい……。本当に空に島が浮いてる"),
+      L("チュリア", "神殿の塔が見えるでしょ。最後の欠片は、あそこに眠ってるわ"),
+      L("???", "おい。空の上まで来るとはな"),
+      L(p, "カイル！　メリアも！　どうやってここまで"),
+      L("メリア", "わあ、雲の上だよ！　カイルが船を借りてきてくれたの！"),
+      L("カイル", "最後の欠片は、他の欠片より力が強いと聞く。援護はする。だが、決着をつけるのはお前だ"),
+      L("", "神殿のテラスに降り立つと、紫色の霧が渦を巻き、巨大な影が形を成した。"),
+      L("チュリア", "マ、マスター……！　あの子、欠片の力を全部集めてる……！"),
+      L(p, "大丈夫だ、チュリア。ここまで来たんだ。みんなのカードを信じる"),
+      L("チュリア", "……ええ。アタシも、最後までそばにいるわ。行って、マスター！"),
+      L(p, "ああ！　これが最後の決戦だ！"),
+    ],
+    post: (p) => [
+      L("", "巨大な影が光の粒になってカードへ戻り、神殿のテラスに夕日の光が満ちた。"),
+      L(p, "……終わった。欠片の光も、消えた"),
+      L("カイル", "よくやった。これで各地の騒ぎも収まるだろう"),
+      L("メリア", "やったー！　ねえねえ、虹がもっと綺麗になったよ！"),
+      L("チュリア", "ええ、本当に綺麗ね。……マスター、ありがとう"),
+      L(p, "チュリアのおかげだよ。ところで、結局欠片は誰が各地に散らしたんだろう"),
+      L("チュリア", "……さあね。でも、世界のどこかで、また何かが起きるかもしれないわ"),
+      L("チュリア", "その時は、また一緒に行きましょ、マスター。アタシはずっと、あなたのそばにいるから♡"),
+      L(p, "ああ。よろしくな、チュリア"),
+      L("", "雲海の夕日に、チュリアの瞳が一瞬だけ、遠くを見るように細められた――。"),
+    ],
+  },
 ];
 
 // ---- セーブ（旧マップ進行から移行） ----
 type Save = {
   introDone?: boolean; openingDone?: boolean; opening?: string;
-  cleared?: number; resume?: { ep: number; wave: number } | null;
+  cleared?: number; resume?: { ep: number; wave?: number } | null; // waveは旧ウェーブ制セーブ互換（無視）
   hp?: Record<string, { hp: number; maxHp: number }>; deckId?: number;
   areaId?: string; unlocked?: number; rewardClaimed?: number[];
   [k: string]: unknown;
@@ -616,7 +631,7 @@ const SAVE_KEY = "nda-story-v2";
 const AREA_CLEARED: Record<string, number> = {
   plaza: 0, forest: 1, world: 1, nidia: 3, gloria: 4, gari: 5,
   "rugaria-mt": 6, rugaria: 7, castle: 8, "gacha-room": 9,
-  "ice-cave": 10, port: 10, volcano: 10, sky: 10,
+  "ice-cave": 10, port: 11, volcano: 12, sky: 13,
 };
 function loadSave(): Save {
   try {
@@ -630,7 +645,7 @@ function clearedOf(s: Save): number {
   if (s.openingDone || s.introDone) c = Math.max(c, 1);
   if (s.areaId && AREA_CLEARED[s.areaId] != null) c = Math.max(c, AREA_CLEARED[s.areaId]!);
   try { if (loadTutorialState().welcomed) c = Math.max(c, 1); } catch { /* ignore */ }
-  return Math.min(10, c);
+  return Math.min(EPISODES.length, c);
 }
 
 // ---- 第1話オープニング原稿 ----
@@ -772,6 +787,8 @@ const ADV_CSS = `
 @keyframes ndaAdvStampIn { 0% { opacity:0; transform:scale(2.2) rotate(16deg);} 60% { opacity:1; transform:scale(.94) rotate(-9deg);} 100% { opacity:1; transform:scale(1) rotate(-11deg);} }
 @media (prefers-reduced-motion: reduce) { * { animation-duration:.01s !important; animation-iteration-count:1 !important; } }
 .nda-adv-btn { font-family:inherit; cursor:pointer; }
+.nda-clamp2 { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.nda-clamp1 { display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden; }
 .nda-adv-btn:active { transform:translateY(2px); }
 `;
 
@@ -933,54 +950,52 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playerName, opStage, openingActive]);
 
-  // ---- 話プレイ ----
-  type Play = { ep: Episode; wave: number };
+  // ---- 話プレイ（各話1回の決戦。ウェーブ制は廃止） ----
+  type Play = { ep: Episode };
   const [play, setPlay] = useState<Play | null>(null);
-  const [screen, setScreen] = useState<"select" | "title" | "wave" | "waveclear" | "battle" | "defeat" | "clear">("select");
+  const [screen, setScreen] = useState<"select" | "title" | "encounter" | "battle" | "defeat" | "clear">("select");
   const [clearFirst, setClearFirst] = useState(false);
-  const afterWaveClearRef = useRef<(() => void) | null>(null);
   const [battleNonce, setBattleNonce] = useState(0);
   const [attemptSeed] = useState(() => Math.floor(Math.random() * 100000));
-  const waveStartHpRef = useRef<Record<string, { hp: number; maxHp: number }>>({});
   const [rewardMsg, setRewardMsg] = useState<string | null>(null);
   const [fled, setFled] = useState(false);
-  // ウェーブ導入の段階（0幕／シルエット→1斬撃・姿公開→2名前／WAVE）
-  const [wavePhase, setWavePhase] = useState(0);
+  // 決戦導入の段階（0幕／シルエット→1斬撃・姿公開→2名前／決戦）
+  const [encPhase, setEncPhase] = useState(0);
   // クリア演出の段階表示が終わるまで次話ボタンを出さない
   const [clearReady, setClearReady] = useState(false);
+  const [selEpN, setSelEpN] = useState<number | null>(null); // マップで選択中の話
 
-  const enemyFor = useCallback((ep: Episode, wave: number) => {
-    const kind = pickStoryEnemyKind(ep.area, attemptSeed + ep.n * 1009 + wave * 131);
-    const lv = ep.lv + (wave - 1) * 2;
-    const minionKinds = [pickStoryEnemyKind(ep.area, attemptSeed + ep.n * 733 + wave * 197 + 41),
-                pickStoryEnemyKind(ep.area, attemptSeed + ep.n * 389 + wave * 271 + 83)];
+  // 1話1戦の決戦敵。旧ウェーブ最終相当＋αの強さに寄せる
+  const enemyFor = useCallback((ep: Episode) => {
+    const kind = pickStoryEnemyKind(ep.area, attemptSeed + ep.n * 1009 + 131);
+    const lv = ep.lv + (ep.n >= 10 ? 6 : 4);
+    const minionKinds = [pickStoryEnemyKind(ep.area, attemptSeed + ep.n * 733 + 238),
+                pickStoryEnemyKind(ep.area, attemptSeed + ep.n * 389 + 354)];
     return {
       kind, lv,
-      hp: Math.round((600 + lv * 45) * kind.hp),
-      atk: Math.round((24 + lv * 2.1) * kind.atk),
+      hp: Math.round((750 + lv * 52) * kind.hp),
+      atk: Math.round((26 + lv * 2.2) * kind.atk),
       minions: minionKinds.map((k) => k.id),
       minionKinds,
     };
   }, [attemptSeed]);
 
-  const startWave = useCallback((ep: Episode, wave: number) => {
-    waveStartHpRef.current = { ...(saveRef.current.hp ?? {}) };
-    persist({ resume: { ep: ep.n, wave } });
-    setPlay({ ep, wave });
-    setWavePhase(0);
-    setScreen("wave");
-    // SEは幕→斬撃→名前の段階に合わせて下のeffectで鳴らす
-    try { navigator.vibrate?.(wave >= ep.waves ? [90, 50, 90, 50, 180] : [50, 40, 100]); } catch { /* ignore */ }
+  const startEncounter = useCallback((ep: Episode) => {
+    persist({ resume: { ep: ep.n } });
+    setPlay({ ep });
+    setEncPhase(0);
+    setScreen("encounter");
+    try { navigator.vibrate?.([90, 50, 90, 50, 180]); } catch { /* ignore */ }
   }, [persist]);
 
-  const startEpisode = useCallback((ep: Episode, fromWave = 1) => {
+  const startEpisode = useCallback((ep: Episode, resumeBattle = false) => {
     if (deck.cards.length === 0) return;
     setRewardMsg(null); setFled(false);
-    if (fromWave > 1) { startWave(ep, fromWave); return; }
-    persist({ hp: {}, resume: { ep: ep.n, wave: 1 } });
-    setPlay({ ep, wave: 1 });
+    if (resumeBattle) { startEncounter(ep); return; }
+    persist({ hp: {}, resume: { ep: ep.n } });
+    setPlay({ ep });
     setScreen("title");
-  }, [deck.cards.length, persist, startWave]);
+  }, [deck.cards.length, persist, startEncounter]);
 
   const afterTitle = useCallback(() => {
     if (!play) return;
@@ -988,38 +1003,21 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     const { ep } = play;
     const lines = ep.pre(pName);
     setScreen("select");
-    startAdv(lines, ep.bg, castFor(lines), () => startWave(ep, 1), { skippable: true });
-  }, [play, pName, castFor, startAdv, startWave]);
+    startAdv(lines, ep.bg, castFor(lines), () => startEncounter(ep), { skippable: true });
+  }, [play, pName, castFor, startAdv, startEncounter]);
 
   const onBattleEnd = useCallback((won: boolean, info?: { fled?: boolean; partyHp?: { id: number; hp: number; maxHp: number }[] }) => {
     onBattleActiveChange?.(false);
     if (!play) { setScreen("select"); return; }
-    const { ep, wave } = play;
-    const hp: Record<string, { hp: number; maxHp: number }> = { ...(saveRef.current.hp ?? {}) };
-    for (const q of info?.partyHp ?? []) hp[String(q.id)] = { hp: q.hp, maxHp: q.maxHp };
+    const { ep } = play;
     if (!won) {
-      // 敗北・逃走: ウェーブ開始時のHPに戻して再挑戦できる（詰まらない救済）
-      persist({ hp: waveStartHpRef.current, resume: { ep: ep.n, wave } });
+      // 敗北・逃走: 全回復でそのまま再挑戦できる（詰まらない救済）
+      persist({ hp: {}, resume: { ep: ep.n } });
       setFled(!!info?.fled);
       setScreen("defeat");
       return;
     }
-    persist({ hp });
-    if (wave < ep.waves) {
-      const lines = (ep.mid[wave - 1] ?? (() => []))(pName);
-      // ウェーブクリアのドパ閃光を挟んでから中会話／次ウェーブへ
-      afterWaveClearRef.current = () => {
-        setScreen("select");
-        if (lines.length) startAdv(lines, ep.bg, castFor(lines), () => startWave(ep, wave + 1), { skippable: true });
-        else startWave(ep, wave + 1);
-      };
-      setPlay({ ep, wave });
-      setScreen("waveclear");
-      playCoinFanfare();
-      try { navigator.vibrate?.([40, 30, 80]); } catch { /* ignore */ }
-      return;
-    }
-    // 最終ウェーブ突破 → 後会話 → クリア
+    // 決戦突破 → 後会話 → クリア
     const lines = ep.post(pName);
     setScreen("select");
     const finish = async () => {
@@ -1027,7 +1025,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
       persist({ cleared: Math.max(clearedOf(saveRef.current), ep.n), resume: null, hp: {} });
       setClearFirst(firstClear);
       setClearReady(false);
-      setPlay({ ep, wave });
+      setPlay({ ep });
       setScreen("clear");
       playClearSe();
       if (firstClear && ep.n >= 2) {
@@ -1051,24 +1049,22 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     };
     if (lines.length) startAdv(lines, ep.bg, castFor(lines), () => { void finish(); }, { skippable: true });
     else void finish();
-  }, [play, pName, castFor, startAdv, startWave, persist, onBattleActiveChange, queryClient]);
+  }, [play, pName, castFor, startAdv, persist, onBattleActiveChange, queryClient]);
 
-  // ウェーブ導入は段階カットイン→自動でバトルへ（タップでも進む）。
-  // 通常：幕＋シルエット→斬撃で姿公開→名前／WAVE。
-  // 最終：警告帯を先に流し、間を長く取る。第10話最終は最長。
+  // 決戦導入は段階カットイン→自動でバトルへ（タップでも進む）。
+  // 警告帯→幕＋シルエット→斬撃で姿公開→名前／決戦。
+  // 第10話・第14話は間を長く取る。
   useEffect(() => {
-    if (screen !== "wave" || !play) return;
-    const isFinal = play.wave >= play.ep.waves;
-    const isLastBoss = isFinal && play.ep.n === 10;
-    setWavePhase(0);
+    if (screen !== "encounter" || !play) return;
+    const isGrand = play.ep.n === 10 || play.ep.n === EPISODES.length;
+    setEncPhase(0);
     const timers: number[] = [];
-    if (isFinal) { playWarningSe(); timers.push(window.setTimeout(playBossSe, 520)); }
-    else playWhooshSe();
-    timers.push(window.setTimeout(() => { setWavePhase(1); playSlamSe(); if (!isFinal) playEncounterSe(); }, isLastBoss ? 950 : isFinal ? 780 : 460));
-    timers.push(window.setTimeout(() => { setWavePhase(2); toneSeq([[523, 0, "square", 0.14], [784, 0.1, "square", 0.2]], 0.09); }, isLastBoss ? 1650 : isFinal ? 1400 : 980));
-    timers.push(window.setTimeout(() => { setBattleNonce(Date.now()); setScreen("battle"); onBattleActiveChange?.(true); }, isLastBoss ? 3400 : isFinal ? 3000 : 2150));
+    playWarningSe(); timers.push(window.setTimeout(playBossSe, 520));
+    timers.push(window.setTimeout(() => { setEncPhase(1); playSlamSe(); playEncounterSe(); }, isGrand ? 950 : 780));
+    timers.push(window.setTimeout(() => { setEncPhase(2); toneSeq([[523, 0, "square", 0.14], [784, 0.1, "square", 0.2]], 0.09); }, isGrand ? 1650 : 1400));
+    timers.push(window.setTimeout(() => { setBattleNonce(Date.now()); setScreen("battle"); onBattleActiveChange?.(true); }, isGrand ? 3400 : 3000));
     return () => { for (const t of timers) window.clearTimeout(t); };
-  }, [screen, play?.wave, play?.ep.n]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [screen, play?.ep.n]); // eslint-disable-line react-hooks/exhaustive-deps
   // クリア段階表示：宝箱→報酬カウント→次話解放→ボタン。
   // 演出中の誤タップで次話へ飛ばないよう、終わるまで
   // ボタンを伏せる（画面タップで早送りできる）。
@@ -1078,22 +1074,15 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     const timers: number[] = [];
     if (first) {
       timers.push(window.setTimeout(playSparkleSe, 980));
-      if (play.ep.n < 10) timers.push(window.setTimeout(playUnlockSe, 1420));
+      if (play.ep.n < EPISODES.length) timers.push(window.setTimeout(playUnlockSe, 1420));
       else timers.push(window.setTimeout(playClearSe, 1420));
     }
     timers.push(window.setTimeout(() => setClearReady(true), first ? 2050 : 650));
     return () => { for (const t of timers) window.clearTimeout(t); };
   }, [screen, play?.ep.n, clearFirst]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    if (screen !== "waveclear") return;
-    const go = () => { const f = afterWaveClearRef.current; afterWaveClearRef.current = null; f?.(); };
-    const t2 = window.setTimeout(playSparkleSe, 520);
-    const t = window.setTimeout(go, 1750);
-    return () => { window.clearTimeout(t); window.clearTimeout(t2); };
-  }, [screen, play?.wave, play?.ep.n]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const inOpening = openingActive && opStage !== null;
-  const currentEnemy = play ? enemyFor(play.ep, play.wave) : null;
+  const currentEnemy = play ? enemyFor(play.ep) : null;
 
   const renderAdv = () => {
     if (!adv) return null;
@@ -1319,7 +1308,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               enemyHp: currentEnemy.hp,
               enemyAtk: currentEnemy.atk,
               enemyLv: currentEnemy.lv,
-              startHp: Object.fromEntries(Object.entries(save.hp ?? {}).map(([k, v]) => [Number(k), v])),
+              startHp: {}, // HP引き継ぎ廃止：毎話全回復で決戦
               areaId: play.ep.area,
               deckCardIds: deck.cardIds,
               deckItemIds: deck.itemIds,
@@ -1331,8 +1320,8 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     );
   }
 
-  // ---- 話タイトル／ウェーブ導入／敗北／クリア ----
-  if (play && (screen === "title" || screen === "wave" || screen === "waveclear" || screen === "defeat" || screen === "clear")) {
+  // ---- 話タイトル／決戦導入／敗北／クリア ----
+  if (play && (screen === "title" || screen === "encounter" || screen === "defeat" || screen === "clear")) {
     const ep = play.ep;
     return (
       <div className="font-dot fixed inset-0 z-40 overflow-hidden" style={{ background: "#1a1206" }}>
@@ -1340,8 +1329,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
         <div aria-hidden="true" className="absolute inset-0"
           style={{
             backgroundImage: `url(${ep.bg})`, backgroundSize: "cover", backgroundPosition: "50% 30%",
-            animation: screen === "wave"
-              ? (play.wave >= ep.waves ? "ndaAdvZoomIn 3.4s ease-out both" : "ndaAdvKenBurnsFast 2.6s ease-out both")
+            animation: screen === "encounter" ? "ndaAdvZoomIn 3.4s ease-out both"
               : screen === "title" ? "ndaAdvKenBurns 30s ease-in-out infinite alternate"
               : screen === "clear" ? "ndaAdvKenBurns 36s ease-in-out infinite alternate"
               : "ndaAdvFade .6s ease both",
@@ -1351,13 +1339,12 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
         {(screen === "title" || screen === "clear") && <StoryParticles kind={particleKindForBg(ep.bg)} count={10} />}
         <div className={`relative mx-auto flex h-full w-full max-w-[680px] flex-col items-center px-5 text-center ${screen === "clear" ? "justify-start overflow-y-auto py-6" : "justify-center"}`}
           style={{ height: "100dvh", paddingBottom: "max(1.2rem, env(safe-area-inset-bottom))" }}
-          onClick={screen === "wave" ? () => { setBattleNonce(Date.now()); setScreen("battle"); onBattleActiveChange?.(true); }
-            : screen === "waveclear" ? () => { const f = afterWaveClearRef.current; afterWaveClearRef.current = null; f?.(); }
+          onClick={screen === "encounter" ? () => { setBattleNonce(Date.now()); setScreen("battle"); onBattleActiveChange?.(true); }
             : screen === "clear" && !clearReady ? () => setClearReady(true) : undefined}>
           {screen === "title" && (
             <div style={{ animation: "ndaAdvIn .55s ease both" }}>
               <p className="text-[19px] font-black tracking-[.35em]" style={{ color: "#ffe9a8", textShadow: "0 2px 0 rgba(58,38,0,.95)" }}>第{ep.n}話</p>
-              <h2 className="mt-2 text-[40px] font-black leading-tight" style={{ color: "#fff8e2", textShadow: "0 3px 0 rgba(58,38,0,.95), 0 0 30px rgba(255,190,60,.55)", animation: "ndaAdvSlam .6s cubic-bezier(.2,1.6,.4,1) .12s both" }}>{ep.title}</h2>
+              <h2 className="mt-2 font-black leading-tight" style={{ fontSize: "clamp(30px,9vw,42px)", overflowWrap: "anywhere", color: "#fff8e2", textShadow: "0 3px 0 rgba(58,38,0,.95), 0 0 30px rgba(255,190,60,.55)", animation: "ndaAdvSlam .6s cubic-bezier(.2,1.6,.4,1) .12s both" }}>{ep.title}</h2>
               <p className="mt-2 text-[16px] font-bold" style={{ color: "#ffedb5", textShadow: "0 2px 0 rgba(58,38,0,.95)" }}>{ep.place}</p>
               <div className="relative mx-auto mt-5 w-fit px-8 py-3" style={{ animation: "ndaAdvCoinPop .55s cubic-bezier(.2,1.6,.4,1) .15s both" }}>
                 <img src={dopaFrame} alt="" draggable={false} aria-hidden="true" decoding="async"
@@ -1373,16 +1360,16 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                   </span>
                 </span>
               </div>
-              <div className="mx-auto mt-7 w-[min(340px,86vw)]" style={{ animation: "ndaAdvRise .5s ease .45s both" }}>{bigButton("はじめる", afterTitle, `全${ep.waves}ウェーブ・敵Lv${ep.lv}〜`)}</div>
+              <div className="mx-auto mt-7 w-[min(340px,86vw)]" style={{ animation: "ndaAdvRise .5s ease .45s both" }}>{bigButton("はじめる", afterTitle, `1回の決戦・敵Lv${ep.lv + (ep.n >= 10 ? 6 : 4)}`)}</div>
               <button type="button" className="nda-adv-btn mt-4 rounded-full px-5 py-2 text-[15px] font-black"
                 style={{ background: "rgba(43,28,8,.72)", color: "#ffe9a8", border: "2px solid rgba(255,217,120,.75)" }}
                 onClick={() => { setPlay(null); setScreen("select"); }}>話選択へ戻る</button>
             </div>
           )}
-          {screen === "wave" && currentEnemy && (() => {
-            const isFinal = play.wave >= ep.waves;
-            const revealed = wavePhase >= 1;
-            const named = wavePhase >= 2;
+          {screen === "encounter" && currentEnemy && (() => {
+            const isFinal = true; // 各話1回の決戦（旧・最終ウェーブ演出）
+            const revealed = encPhase >= 1;
+            const named = encPhase >= 2;
             return (
             <>
               {/* 幕：上下の黒帯が開いて敵カットインが始まる */}
@@ -1414,7 +1401,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                     animation: "ndaAdvWarning .6s cubic-bezier(.2,1.2,.3,1) both",
                   }}>
                   <span className="block text-center text-[15px] font-black tracking-[.45em]" style={{ color: "#ffd9ff", textShadow: "0 2px 0 rgba(40,0,60,.9)" }}>
-                    {ep.n === 10 ? "邪霊化ガチャ" : "WARNING"}
+                    {ep.n === 10 ? "邪霊化ガチャ" : ep.n === EPISODES.length ? "空島の邪霊" : "WARNING"}
                   </span>
                 </span>
               )}
@@ -1422,7 +1409,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               {isFinal && named && (
                 <p className="relative mt-2 rounded-full px-5 py-1 text-[16px] font-black tracking-[.25em]"
                   style={{ background: "linear-gradient(180deg,#7c1d9e,#4a0e63)", color: "#ffd9ff", border: "2.5px solid #e879f9", boxShadow: "0 0 26px rgba(217,70,239,.8)", animation: "ndaAdvSlam .55s cubic-bezier(.2,1.6,.4,1) both" }}>
-                  {ep.n === 10 ? "邪霊化ガチャ・最終ウェーブ" : "最終ウェーブ"}
+                  {ep.n === 10 ? "邪霊化ガチャとの決戦" : ep.n === EPISODES.length ? "最後の欠片との決戦" : "決戦"}
                 </p>
               )}
               {/* 敵カットイン：シルエット→斬撃閃光→姿公開。随伴敵は左右から */}
@@ -1449,7 +1436,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                     transition: "filter .45s ease, transform .5s cubic-bezier(.2,1.4,.3,1)",
                   }} />
                 {revealed && (
-                  <span key={`slash-${ep.n}-${play.wave}`} aria-hidden="true" className="pointer-events-none absolute block"
+                  <span key={`slash-${ep.n}`} aria-hidden="true" className="pointer-events-none absolute block"
                     style={{
                       left: "-12%", top: "46%", width: "124%", height: 7, borderRadius: 999,
                       background: "linear-gradient(90deg,transparent,#fff 30%,#ffd9ff 55%,transparent)",
@@ -1471,52 +1458,14 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                 <span className="rounded-full px-3 py-0.5" style={{ background: "rgba(43,28,8,.82)", color: "#ffe9a8", border: "2px solid rgba(255,217,120,.8)" }}>こうげき {currentEnemy.atk}</span>
               </p>
               {named && (
-                <p key={`${ep.n}-${play.wave}`} className="relative mt-3 text-[46px] font-black"
-                  style={{ color: "#fff", textShadow: isFinal ? "0 4px 0 #6b21a8, 0 0 38px rgba(217,70,239,.95)" : "0 4px 0 #8a5a00, 0 0 34px rgba(255,190,60,.9)", animation: "ndaAdvSlam .6s cubic-bezier(.2,1.6,.4,1) both" }}>
-                  WAVE {play.wave}/{ep.waves}
+                <p key={`battle-${ep.n}`} className="relative mt-3 font-black"
+                  style={{ fontSize: "clamp(34px,10vw,48px)", color: "#fff", textShadow: "0 4px 0 #6b21a8, 0 0 38px rgba(217,70,239,.95)", animation: "ndaAdvSlam .6s cubic-bezier(.2,1.6,.4,1) both" }}>
+                  いざ、決戦！
                 </p>
               )}
-              <span aria-hidden="true" className="relative mt-3 flex items-center gap-2">
-                {Array.from({ length: ep.waves }, (_, i) => (
-                  <span key={i} className="block rounded-full"
-                    style={{
-                      width: i + 1 === play.wave ? 18 : 12, height: i + 1 === play.wave ? 18 : 12,
-                      background: i + 1 < play.wave ? "#3f9e4d" : i + 1 === play.wave ? "#f4b92f" : "rgba(255,248,226,.45)",
-                      border: "2px solid rgba(58,38,0,.8)",
-                      boxShadow: i + 1 === play.wave ? "0 0 16px rgba(244,185,47,.95)" : undefined,
-                      animation: i + 1 === play.wave ? "ndaAdvPipPulse .9s ease-in-out infinite" : undefined,
-                    }} />
-                ))}
-              </span>
             </>
             );
           })()}
-          {screen === "waveclear" && (
-            <div className="relative" style={{ animation: "ndaAdvIn .3s ease both" }}>
-              <img src={dopaConfetti} alt="" draggable={false} aria-hidden="true" decoding="async"
-                className="pointer-events-none absolute select-none"
-                style={{ width: "min(520px,100vw)", aspectRatio: "1", left: "50%", top: "50%", marginLeft: "min(-260px,-50vw)", marginTop: "min(-260px,-50vw)", animation: "ndaAdvConfetti .7s cubic-bezier(.2,1.6,.4,1) both" }} />
-              <img src={dopaLaurel} alt="" draggable={false} aria-hidden="true" decoding="async"
-                className="relative mx-auto block select-none"
-                style={{ width: "min(190px,44vw)", aspectRatio: "1", objectFit: "contain", animation: "ndaAdvCoinPop .55s cubic-bezier(.2,1.6,.4,1) both" }} />
-              <h2 className="relative mt-1 text-[42px] font-black"
-                style={{ color: "#fff", textShadow: "0 4px 0 #8a5a00, 0 0 36px rgba(255,190,60,.95)", animation: "ndaAdvSlam .55s cubic-bezier(.2,1.6,.4,1) .08s both" }}>
-                WAVE {play.wave} クリア！
-              </h2>
-              <p className="relative mt-2 text-[16px] font-black" style={{ color: "#ffe9a8", textShadow: "0 2px 0 rgba(58,38,0,.95)" }}>
-                次は WAVE {play.wave + 1}/{ep.waves}
-                {play.wave + 1 >= ep.waves ? "・最終ウェーブ" : ""}
-              </p>
-              <span aria-hidden="true" className="relative mx-auto mt-3 block"
-                style={{
-                  width: "min(120px,30vw)", aspectRatio: "1",
-                  ...enemySpriteStyle(enemyFor(ep, play.wave + 1).kind),
-                  filter: "brightness(0) drop-shadow(0 0 18px rgba(190,80,255,.85))",
-                  opacity: 0.85, animation: "ndaAdvBob 1.5s ease-in-out infinite",
-                }} />
-              <p className="relative text-[13px] font-black tracking-[.35em]" style={{ color: "#ffd9ff", textShadow: "0 2px 0 rgba(58,0,60,.9)" }}>NEXT</p>
-            </div>
-          )}
           {screen === "defeat" && (
             <div className="relative" style={{ animation: "ndaAdvIn .5s ease both" }}>
               <img src={faceChuriaWorry} alt="" draggable={false} aria-hidden="true" decoding="async"
@@ -1524,10 +1473,10 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                 style={{ width: "min(150px,36vw)", aspectRatio: "1", objectFit: "contain", filter: "drop-shadow(0 10px 18px rgba(0,0,0,.55))", animation: "ndaAdvBob 1.8s ease-in-out infinite" }} />
               <h2 className="text-[36px] font-black" style={{ color: "#fff8e2", textShadow: "0 3px 0 rgba(58,38,0,.95)" }}>{fled ? "逃げ切った……" : "負けてしまった……"}</h2>
               <p className="mt-3 text-[16px] font-bold" style={{ color: "#ffedb5", textShadow: "0 2px 0 rgba(58,38,0,.95)" }}>
-                WAVE {play.wave}/{ep.waves}・HPはウェーブ開始時に戻るよ
+                全回復で再挑戦できるよ
               </p>
               <div className="mx-auto mt-7 grid w-[min(340px,86vw)] gap-3">
-                {bigButton("もう一度挑む", () => startWave(ep, play.wave))}
+                {bigButton("もう一度挑む", () => startEncounter(ep))}
                 <button type="button" className="nda-adv-btn rounded-3xl px-6 py-3.5 text-[17px] font-black"
                   style={{ background: "rgba(255,248,226,.94)", color: "#5a3a00", border: "3px solid #c9962e" }}
                   onClick={() => { setPlay(null); setScreen("select"); }}>話選択へ戻る（続きは保存済み）</button>
@@ -1550,10 +1499,10 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                 style={{ color: "#b97e14", background: "linear-gradient(180deg,#fff8e2,#f7e7bd)", border: "4px solid #c9962e", boxShadow: "0 14px 34px rgba(0,0,0,.5)", animation: "ndaAdvClear .7s cubic-bezier(.2,1.6,.4,1) .1s both" }}>
                 クリア！
               </h2>
-              {ep.n === 10 && (
+              {ep.n === EPISODES.length && (
                 <p className="relative mx-auto mt-3 w-fit rounded-2xl px-6 py-2 text-[22px] font-black"
                   style={{ color: "#fff", background: "linear-gradient(180deg,#e11d48,#9f1239)", border: "3px solid #fecdd3", boxShadow: "0 10px 28px rgba(225,29,72,.55)", animation: "ndaAdvStampIn .65s cubic-bezier(.2,1.6,.4,1) 1.15s both" }}>
-                  全10話クリア
+                  全{EPISODES.length}話クリア
                 </p>
               )}
               {clearFirst && ep.n >= 2 ? (
@@ -1582,7 +1531,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                 <p className="relative mx-auto mt-6 w-fit rounded-full px-5 py-2 text-[16px] font-black"
                   style={{ background: "rgba(43,28,8,.8)", color: "#ffe9a8", border: "2px solid rgba(255,217,120,.8)" }}>{rewardMsg}</p>
               ) : null}
-              {clearFirst && ep.n < 10 && (
+              {clearFirst && ep.n < EPISODES.length && (
                 <div className="relative mx-auto mt-5 w-[min(380px,90vw)] overflow-hidden rounded-3xl text-left"
                   style={{ border: "3px solid #f4b92f", boxShadow: "0 12px 32px rgba(244,185,47,.6)", animation: "ndaAdvUnlock .65s cubic-bezier(.2,1.6,.4,1) 1.35s both" }}>
                   <img src={EPISODES[ep.n]!.bg} alt="" draggable={false} aria-hidden="true" decoding="async"
@@ -1607,7 +1556,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                   pointerEvents: clearReady ? "auto" : "none",
                   transition: "opacity .45s ease, transform .5s cubic-bezier(.2,1.4,.3,1)",
                 }}>
-                {ep.n < 10 && cleared >= ep.n && bigButton(`第${ep.n + 1}話へ`, () => startEpisode(EPISODES[ep.n]!))}
+                {ep.n < EPISODES.length && cleared >= ep.n && bigButton(`第${ep.n + 1}話へ`, () => startEpisode(EPISODES[ep.n]!))}
                 <button type="button" className="nda-adv-btn rounded-3xl px-6 py-3.5 text-[17px] font-black"
                   style={{ background: "rgba(255,248,226,.94)", color: "#5a3a00", border: "3px solid #c9962e" }}
                   onClick={() => { setPlay(null); setScreen("select"); }}>話選択へ戻る</button>
@@ -1619,43 +1568,190 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     );
   }
 
-  // ---- 話選択 ----
-  const resume = save.resume && save.resume.ep >= 2 && save.resume.ep <= 10 ? save.resume : null;
+  // ---- 話選択：星ドラ風ワールドマップ（nda-story-single-v4） ----
+  // 参考画像の要領：俯瞰マップに砂の道がうねり、スポットに
+  // ピンと「ここをタッチ」。歩行ではなくタップ選択方式。
+  // 道はクリア済みが金色に光り、次話スポットは脈動＋光の輪＋
+  // 吹き出しでワクワク感を出す（粒子は少数・CSSのみ）。
+  const resume = save.resume && save.resume.ep >= 2 && save.resume.ep <= EPISODES.length ? save.resume : null;
   const tutorialPending = save.openingDone && cleared < 1;
+  const nextEp = EPISODES.find((e) => e.n > 1 && cleared < e.n) ?? null;
+  const selEp = EPISODES.find((e) => e.n === selEpN) ?? nextEp ?? EPISODES[EPISODES.length - 1]!;
+  const selClear = cleared >= selEp.n;
+  const selUnlocked = selEp.n === 1 || cleared >= selEp.n - 1;
+  const selRewardDone = (save.rewardClaimed ?? []).includes(selEp.n);
+  // スポット座標（%・下から上へうねる冒険の道）
+  const SPOTS: Record<number, [number, number]> = {
+    1: [20, 93], 2: [40, 88], 3: [18, 82], 4: [46, 76], 5: [24, 69],
+    6: [52, 62], 7: [30, 55], 8: [58, 48], 9: [36, 42], 10: [64, 36],
+    11: [42, 29], 12: [72, 23], 13: [52, 16], 14: [34, 8],
+  };
+  const routePts = EPISODES.map((e) => SPOTS[e.n]!);
+  const routePath = routePts.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x},${y}`).join(" ");
+  const clearedPts = routePts.slice(0, Math.max(1, Math.min(cleared + 1, EPISODES.length)));
+  const clearedPath = clearedPts.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x},${y}`).join(" ");
+  const chip = (label: string, bg: string, color = "#fff") => (
+    <span className="rounded-full px-2.5 py-0.5 text-[12px] font-black" style={{ background: bg, color }}>{label}</span>
+  );
   return (
     <div className="font-dot fixed inset-0 z-40 overflow-y-auto" style={{ background: "linear-gradient(180deg,#fdf3d3,#f3dfae)" }}>
       <style>{ADV_CSS}</style>
-      <div className="mx-auto w-full max-w-[680px] px-4 pb-10" style={{ paddingTop: "max(1rem, env(safe-area-inset-top))", paddingBottom: "max(2.5rem, env(safe-area-inset-bottom))" }}>
+      <div className="mx-auto w-full max-w-[680px] px-3 pb-8 sm:px-4" style={{ paddingTop: "max(.7rem, env(safe-area-inset-top))", paddingBottom: "max(2rem, env(safe-area-inset-bottom))" }}>
         <div className="flex items-center gap-3">
           <button type="button" aria-label="ホームへ戻る" onClick={onClose}
-            className="nda-adv-btn rounded-full px-4 py-2 text-[15px] font-black"
+            className="nda-adv-btn min-h-[44px] rounded-full px-4 py-2 text-[15px] font-black"
             style={{ background: "#fff8e2", color: "#5a3a00", border: "2.5px solid #c9962e" }}>← 戻る</button>
-          <h2 className="text-[28px] font-black" style={{ color: "#5a3a00" }}>ストーリー</h2>
-          <span className="ml-auto rounded-full px-3 py-1 text-[13px] font-black" style={{ background: "#8a5a1e", color: "#fff3cf" }}>{cleared}/10話クリア</span>
+          <h2 className="font-black" style={{ fontSize: "clamp(24px,7vw,30px)", color: "#5a3a00" }}>ストーリー</h2>
+          <span className="ml-auto rounded-full px-3 py-1 text-[13px] font-black" style={{ background: "#8a5a1e", color: "#fff3cf" }}>{cleared}/{EPISODES.length}話クリア</span>
         </div>
-        <div aria-hidden="true" className="mt-3 flex items-center gap-1.5">
-          {EPISODES.map((ep) => (
-            <span key={ep.n} className="block h-3 flex-1 rounded-full"
-              style={{
-                background: cleared >= ep.n ? "linear-gradient(180deg,#ffe27a,#f4b92f)" : cleared + 1 === ep.n ? "#e11d48" : "rgba(138,90,30,.28)",
-                border: "1.5px solid rgba(138,90,30,.65)",
-                boxShadow: cleared + 1 === ep.n ? "0 0 12px rgba(225,29,72,.8)" : undefined,
-              }} />
-          ))}
+        <p className="mt-1 px-1 text-[13px] font-bold" style={{ color: "#8a6a24" }}>
+          {nextEp ? `冒険の道は第${nextEp.n}話「${nextEp.title}」へ続いてるよ。スポットをタッチしてね` : "全話クリア！　好きな話をタッチして再挑戦できるよ"}
+        </p>
+        {/* ワールドマップ */}
+        <div className="relative mt-2 overflow-hidden rounded-3xl"
+          style={{ border: "3.5px solid #c9962e", boxShadow: "0 16px 38px rgba(122,82,0,.45)", height: "min(58dvh, 560px)", minHeight: 380, animation: "ndaAdvCardIn .5s ease both" }}>
+          <img src={worldMap} alt="" draggable={false} aria-hidden="true" decoding="async"
+            className="absolute inset-0 h-full w-full select-none"
+            style={{ objectFit: "cover", objectPosition: "50% 50%", animation: "ndaAdvKenBurns 44s ease-in-out infinite alternate" }} />
+          <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(255,248,226,.10), transparent 30%, transparent 78%, rgba(26,16,2,.28))" }} />
+          <StoryParticles kind="spark" count={8} />
+          {/* 冒険の道：砂色の点線＋クリア済みは金の光 */}
+          <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <path d={routePath} fill="none" stroke="rgba(90,58,0,.55)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" style={{ strokeWidth: 7 }} />
+            <path d={routePath} fill="none" stroke="#f7e3ac" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="0.1 3.2" vectorEffect="non-scaling-stroke" style={{ strokeWidth: 5, strokeDasharray: "1 9" }} />
+            {cleared >= 1 && (
+              <path d={clearedPath} fill="none" stroke="#ffb703" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"
+                style={{ strokeWidth: 5, strokeDasharray: "1 9", filter: "drop-shadow(0 0 5px rgba(255,183,3,.95))" }} />
+            )}
+          </svg>
+          {/* スポット */}
+          {EPISODES.map((ep) => {
+            const [x, y] = SPOTS[ep.n]!;
+            const isClear = cleared >= ep.n;
+            const unlocked = ep.n === 1 || cleared >= ep.n - 1;
+            const isNext = nextEp?.n === ep.n;
+            const isSel = selEp.n === ep.n;
+            const size = isNext ? 58 : isSel ? 52 : 44;
+            return (
+              <button key={ep.n} type="button" aria-label={`第${ep.n}話「${ep.title}」${unlocked ? "" : "（未解放）"}`}
+                onClick={() => { setSelEpN(ep.n); try { playSparkleSe(); } catch { /* ignore */ } }}
+                className="nda-adv-btn absolute z-10"
+                style={{
+                  left: `${x}%`, top: `${y}%`, width: size, height: size,
+                  marginLeft: -size / 2, marginTop: -size / 2,
+                  animation: isNext ? "ndaAdvBob 1.15s ease-in-out infinite" : undefined,
+                }}>
+                {isNext && (
+                  <>
+                    <span aria-hidden="true" className="pointer-events-none absolute rounded-full"
+                      style={{ inset: -13, border: "3px solid rgba(255,217,120,.95)", boxShadow: "0 0 22px rgba(244,185,47,.95)", animation: "ndaAdvPipPulse 1.15s ease-in-out infinite" }} />
+                    <span aria-hidden="true" className="pointer-events-none absolute left-1/2 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[12px] font-black"
+                      style={{ top: -34, transform: "translateX(-50%)", background: "#e11d48", color: "#fff", border: "2px solid #fff", boxShadow: "0 5px 14px rgba(0,0,0,.4)", animation: "ndaAdvBob 1.15s ease-in-out infinite" }}>
+                      ここをタッチ
+                    </span>
+                  </>
+                )}
+                <span className="relative block h-full w-full overflow-hidden rounded-full"
+                  style={{
+                    border: isSel ? "3.5px solid #fff" : isNext ? "3.5px solid #f4b92f" : "3px solid rgba(255,248,226,.95)",
+                    boxShadow: isNext ? "0 8px 22px rgba(244,185,47,.85)" : "0 6px 16px rgba(26,16,2,.5)",
+                    outline: isSel ? "2.5px solid #e11d48" : undefined,
+                  }}>
+                  <img src={ep.bg} alt="" draggable={false} aria-hidden="true" loading="lazy" decoding="async"
+                    className="h-full w-full select-none"
+                    style={{ objectFit: "cover", objectPosition: "50% 32%", filter: unlocked ? undefined : "grayscale(.9) brightness(.7)" }} />
+                </span>
+                <span aria-hidden="true" className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-1.5 py-px text-[11px] font-black"
+                  style={{ background: isNext ? "#e11d48" : isClear ? "#3f9e4d" : "rgba(43,28,8,.88)", color: "#fff", border: "1.5px solid #fff" }}>
+                  {ep.n}話
+                </span>
+                {isClear && (
+                  <img src={dopaLaurel} alt="" draggable={false} aria-hidden="true" loading="lazy" decoding="async"
+                    className="pointer-events-none absolute select-none"
+                    style={{ width: 30, height: 30, objectFit: "contain", right: -10, top: -10, filter: "drop-shadow(0 3px 6px rgba(0,0,0,.5))" }} />
+                )}
+                {!unlocked && (
+                  <img src={dopaUnlock} alt="" draggable={false} aria-hidden="true" loading="lazy" decoding="async"
+                    className="pointer-events-none absolute select-none"
+                    style={{ width: 26, height: 26, objectFit: "contain", right: -8, top: -8, filter: "grayscale(.75) brightness(.9) drop-shadow(0 3px 6px rgba(0,0,0,.5))" }} />
+                )}
+              </button>
+            );
+          })}
+          {/* 章ラベル */}
+          <span aria-hidden="true" className="pointer-events-none absolute left-2 top-2 rounded-full px-2.5 py-1 text-[12px] font-black"
+            style={{ background: "rgba(43,28,8,.78)", color: "#ffe9a8", border: "2px solid rgba(255,217,120,.8)" }}>第2章　邪霊の欠片編</span>
+          <span aria-hidden="true" className="pointer-events-none absolute bottom-2 right-2 rounded-full px-2.5 py-1 text-[12px] font-black"
+            style={{ background: "rgba(43,28,8,.78)", color: "#ffe9a8", border: "2px solid rgba(255,217,120,.8)" }}>第1章　ルーガリア編</span>
         </div>
-        {/* デッキ */}
-        <div className="mt-4 rounded-3xl p-4" style={{ background: "rgba(255,248,226,.92)", border: "2.5px solid #c9962e" }}>
-          <p className="text-[13px] font-black tracking-widest" style={{ color: "#8a5f10" }}>バトルデッキ</p>
+        {/* 選択中スポットの詳細 */}
+        <div key={selEp.n} className="relative mt-3 overflow-hidden rounded-3xl"
+          style={{ background: "rgba(255,248,226,.97)", border: "3px solid #c9962e", boxShadow: "0 10px 26px rgba(122,82,0,.3)", animation: "ndaAdvCardIn .35s ease both" }}>
+          <div className="flex items-stretch">
+            <span className="relative block shrink-0 overflow-hidden" style={{ width: "clamp(92px,28vw,140px)", minHeight: 128 }}>
+              <img src={selEp.bg} alt="" draggable={false} aria-hidden="true" decoding="async"
+                className="absolute inset-0 h-full w-full select-none"
+                style={{ objectFit: "cover", objectPosition: "50% 32%", filter: selUnlocked ? undefined : "grayscale(.85) brightness(.75)" }} />
+              <span aria-hidden="true" className="absolute inset-0" style={{ background: "linear-gradient(180deg,transparent 55%,rgba(26,16,2,.5))" }} />
+              <span className="absolute bottom-1.5 left-1.5 rounded-full px-2 py-0.5 text-[12px] font-black" style={{ background: "rgba(43,28,8,.85)", color: "#ffe9a8" }}>第{selEp.n}話</span>
+            </span>
+            <span className="block min-w-0 flex-1 px-3.5 py-3">
+              <span className="flex flex-wrap items-center gap-1.5">
+                {selClear && chip("クリア済み", "#3f9e4d")}
+                {nextEp?.n === selEp.n && chip("NEW・つぎの話", "#e11d48")}
+                {!selUnlocked && chip(`第${selEp.n - 1}話クリアで解放`, "#6b5a3a", "#fff3cf")}
+                {selEp.n === 1 && tutorialPending && chip("進行中", "#e11d48")}
+                {selEp.n === EPISODES.length && chip("最終話", "#7c1d9e", "#ffd9ff")}
+                <span className="text-[12px] font-black" style={{ color: "#8a6a24" }}>{selEp.n <= 10 ? "第1章 ルーガリア編" : "第2章 邪霊の欠片編"}</span>
+              </span>
+              <span className="nda-clamp1 mt-1 block font-black leading-tight" style={{ fontSize: "clamp(20px,6vw,25px)", color: "#4a3200" }}>{selEp.title}</span>
+              <span className="nda-clamp1 block text-[13px] font-bold" style={{ color: "#7a5510" }}>{selEp.place}</span>
+              <span className="nda-clamp2 mt-0.5 block text-[13.5px] font-bold leading-snug" style={{ color: "#5a440f" }}>{selEp.summary}</span>
+              {selEp.n === 1 ? (
+                <span className="mt-1.5 block text-[12.5px] font-black" style={{ color: "#8a5f10" }}>オープニング＋チュートリアル</span>
+              ) : (
+                <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] font-black" style={{ color: "#8a5f10" }}>
+                  <span>決戦 敵Lv{selEp.lv + (selEp.n >= 10 ? 6 : 4)}</span>
+                  <span className="flex items-center gap-1">
+                    <img src={cpCoin} alt="" draggable={false} aria-hidden="true" loading="lazy" decoding="async" className="select-none" style={{ width: 20, height: 19, objectFit: "contain" }} />
+                    {selEp.cp.toLocaleString()}CP
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <img src={gachaTicket} alt="" draggable={false} aria-hidden="true" loading="lazy" decoding="async" className="select-none" style={{ width: 30, height: 17, objectFit: "contain" }} />
+                    チケット{selEp.tickets}枚
+                  </span>
+                  <span style={{ color: selRewardDone ? "#3f9e4d" : "#b3541e" }}>{selRewardDone ? "報酬受取済み" : "初回報酬あり"}</span>
+                </span>
+              )}
+            </span>
+          </div>
+          <div className="px-3.5 pb-3.5">
+            {selEp.n === 1 ? (
+              <p className="rounded-2xl px-4 py-3 text-center text-[14px] font-black" style={{ background: "rgba(138,90,30,.14)", color: "#7a5510" }}>第1話はオープニングとチュートリアルだよ</p>
+            ) : !selUnlocked ? (
+              <p className="rounded-2xl px-4 py-3 text-center text-[14px] font-black" style={{ background: "rgba(107,90,58,.16)", color: "#6b5a3a" }}>第{selEp.n - 1}話をクリアすると解放されるよ</p>
+            ) : deck.cards.length === 0 ? (
+              <p className="rounded-2xl px-4 py-3 text-center text-[14px] font-black" style={{ background: "rgba(179,84,30,.14)", color: "#8a3b12" }}>デッキにカードがないよ。ガチャでカードを手に入れてね</p>
+            ) : (
+              bigButton(
+                resume && resume.ep === selEp.n ? `続きから：第${selEp.n}話「${selEp.title}」` : `第${selEp.n}話「${selEp.title}」へ出発！`,
+                () => startEpisode(selEp, !!(resume && resume.ep === selEp.n)),
+                `会話→1回の決戦→会話・敵Lv${selEp.lv + (selEp.n >= 10 ? 6 : 4)}`,
+              )
+            )}
+          </div>
+        </div>
+        {/* デッキ（コンパクト） */}
+        <div className="mt-3 rounded-3xl p-3.5" style={{ background: "rgba(255,248,226,.94)", border: "2.5px solid #c9962e" }}>
+          <p className="text-[12px] font-black tracking-widest" style={{ color: "#8a5f10" }}>バトルデッキ（全回復で決戦）</p>
           {deck.cards.length ? (
             <>
-              <p className="mt-1 truncate text-[16px] font-black" style={{ color: "#4a3200" }}>
-                {deck.cards.map((c) => c.name).join(" / ")}
-              </p>
+              <p className="nda-clamp1 mt-1 text-[16px] font-black" style={{ color: "#4a3200" }}>{deck.cards.map((c) => c.name).join(" / ")}</p>
               {(decksQuery.data?.decks ?? []).filter((d) => d.cardIds.length > 0).length > 1 && (
                 <div className="mt-2 flex flex-wrap gap-2">
                   {(decksQuery.data?.decks ?? []).filter((d) => d.cardIds.length > 0).map((d) => (
                     <button key={d.id} type="button" onClick={() => persist({ deckId: d.id })}
-                      className="nda-adv-btn rounded-full px-3 py-1.5 text-[13px] font-black"
+                      className="nda-adv-btn min-h-[40px] rounded-full px-3 py-1.5 text-[13px] font-black"
                       style={save.deckId === d.id
                         ? { background: "#f4b92f", color: "#5a3a00", border: "2px solid #a87b14" }
                         : { background: "#fff", color: "#8a5f10", border: "2px solid #d9b96a" }}>
@@ -1669,11 +1765,6 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
             <p className="mt-1 text-[15px] font-bold" style={{ color: "#8a3b12" }}>デッキにカードがないよ。ガチャでカードを手に入れてね</p>
           )}
         </div>
-        {resume && deck.cards.length > 0 && (
-          <div className="mt-4">
-            {bigButton(`続きから：第${resume.ep}話 WAVE ${resume.wave}`, () => startEpisode(EPISODES[resume.ep - 1]!, resume.wave), EPISODES[resume.ep - 1]!.title)}
-          </div>
-        )}
         {EPISODES.filter((ep) => ep.n >= 2 && cleared >= ep.n && !(save.rewardClaimed ?? []).includes(ep.n)).map((ep) => (
           <div key={`reward-${ep.n}`} className="mt-3">
             {bigButton(`第${ep.n}話の初回クリア報酬を受け取る`, async () => {
@@ -1683,7 +1774,6 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                 setRewardMsg(res.rewardLabel);
                 void queryClient.invalidateQueries();
               } catch {
-                // 既に受け取り済みなら二度と出さない。未反映なら次回また試せる
                 setRewardMsg("まだ受け取れなかった。少し待って、もう一度押してね");
               }
             }, `${ep.cp.toLocaleString()}CP・チケット${ep.tickets}枚`)}
@@ -1692,64 +1782,8 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
         {rewardMsg && screen === "select" && (
           <p className="mt-3 rounded-full px-4 py-2 text-center text-[14px] font-black" style={{ background: "#8a5a1e", color: "#fff3cf" }}>{rewardMsg}</p>
         )}
-        <div className="mt-4 grid gap-3">
-          {EPISODES.map((ep, epIdx) => {
-            const isClear = cleared >= ep.n;
-            const unlocked = ep.n === 1 || cleared >= ep.n - 1;
-            const isNext = !isClear && unlocked;
-            return (
-              <button key={ep.n} type="button" disabled={!unlocked || ep.n === 1 || deck.cards.length === 0}
-                onClick={() => startEpisode(ep)}
-                className="nda-adv-btn relative overflow-hidden rounded-3xl text-left"
-                style={{
-                  border: isNext ? "3.5px solid #f4b92f" : "2.5px solid #c9962e",
-                  boxShadow: isNext ? "0 10px 26px rgba(244,185,47,.5)" : "0 6px 18px rgba(122,82,0,.25)",
-                  animation: `ndaAdvCardIn .5s ease ${epIdx * 0.06}s both${isNext && ep.n > 1 ? ", ndaAdvGlowPulse 1.6s ease-in-out .6s infinite" : ""}`,
-                  opacity: unlocked ? 1 : 0.62, cursor: unlocked && ep.n > 1 ? "pointer" : "default",
-                }}>
-                <img src={ep.bg} alt="" draggable={false} aria-hidden="true" loading="lazy" decoding="async"
-                  className="absolute inset-0 h-full w-full select-none"
-                  style={{ objectFit: "cover", objectPosition: "50% 32%", filter: unlocked ? undefined : "grayscale(.8) brightness(.8)" }} />
-                {isNext && ep.n > 1 && (
-                  <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 block"
-                    style={{ width: "34%", background: "linear-gradient(90deg,transparent,rgba(255,240,180,.55),transparent)", animation: "ndaAdvSweep 2.6s ease-in-out infinite" }} />
-                )}
-                {isNext && ep.n > 1 && (
-                  <img src={dopaFrame} alt="" draggable={false} aria-hidden="true" loading="lazy" decoding="async"
-                    className="pointer-events-none absolute inset-0 h-full w-full select-none" style={{ objectFit: "fill", opacity: 0.9 }} />
-                )}
-                {isClear && (
-                  <img src={dopaLaurel} alt="" draggable={false} aria-hidden="true" loading="lazy" decoding="async"
-                    className="pointer-events-none absolute select-none"
-                    style={{ width: 74, height: 74, objectFit: "contain", right: 10, top: "50%", marginTop: -37, opacity: 0.95, animation: "ndaAdvStamp .5s cubic-bezier(.2,1.6,.4,1) both" }} />
-                )}
-                {isNext && ep.n > 1 && (
-                  <img src={dopaUnlock} alt="" draggable={false} aria-hidden="true" loading="lazy" decoding="async"
-                    className="pointer-events-none absolute select-none"
-                    style={{ width: 66, height: 66, objectFit: "contain", right: 12, top: "50%", marginTop: -33, animation: "ndaAdvBob 1.4s ease-in-out infinite" }} />
-                )}
-                <span aria-hidden="true" className="absolute inset-0" style={{ background: "linear-gradient(90deg, rgba(255,248,226,.96) 0%, rgba(255,248,226,.88) 58%, rgba(255,248,226,.25) 100%)" }} />
-                <span className="relative block px-5 py-4">
-                  <span className="flex items-center gap-2">
-                    <span className="rounded-full px-2.5 py-0.5 text-[12px] font-black" style={{ background: "#8a5a1e", color: "#fff3cf" }}>第{ep.n}話</span>
-                    {isClear && <span className="rounded-full px-2.5 py-0.5 text-[12px] font-black" style={{ background: "#3f9e4d", color: "#fff" }}>クリア済み</span>}
-                    {isNext && ep.n > 1 && <span className="rounded-full px-2.5 py-0.5 text-[12px] font-black" style={{ background: "#e11d48", color: "#fff" }}>NEW</span>}
-                    {!unlocked && <span className="rounded-full px-2.5 py-0.5 text-[12px] font-black" style={{ background: "#6b5a3a", color: "#fff3cf" }}>未解放</span>}
-                    {ep.n === 1 && tutorialPending && <span className="rounded-full px-2.5 py-0.5 text-[12px] font-black" style={{ background: "#e11d48", color: "#fff" }}>進行中</span>}
-                  </span>
-                  <span className="mt-1.5 block text-[23px] font-black leading-tight" style={{ color: "#4a3200" }}>{ep.title}</span>
-                  <span className="block text-[13.5px] font-bold" style={{ color: "#7a5510" }}>{ep.place}</span>
-                  <span className="mt-1 block text-[13.5px] font-bold leading-snug" style={{ color: "#5a440f" }}>{ep.summary}</span>
-                  <span className="mt-1.5 block text-[12.5px] font-black" style={{ color: "#8a5f10" }}>
-                    {ep.n === 1 ? "オープニング＋チュートリアル" : `全${ep.waves}ウェーブ・敵Lv${ep.lv}〜・初回報酬 ${ep.cp.toLocaleString()}CP＋チケット${ep.tickets}枚`}
-                  </span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
         <p className="mt-5 text-center text-[12.5px] font-bold" style={{ color: "#8a6a24" }}>
-          ウェーブ間はHPが引き継がれるよ。話をクリアすると全回復するよ
+          各話は会話→1回の決戦→会話で終わるよ。負けても全回復で再挑戦できるよ
         </p>
       </div>
     </div>

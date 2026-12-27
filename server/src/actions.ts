@@ -6319,8 +6319,8 @@ export const Actions = {
   }),
 
   claimStoryReward: defineAction({
-    description: "Claims the one-time first-clear reward (CP + gacha tickets) for a story episode 2-10 (nda-story-adv-v1).",
-    request: z.object({ episode: z.number().int().min(2).max(10) }),
+    description: "Claims the one-time first-clear reward (CP + gacha tickets) for a story episode 2-14 (nda-story-adv-v1 / nda-story-single-v4).",
+    request: z.object({ episode: z.number().int().min(2).max(14) }),
     response: z.object({
       rewardLabel: z.string(), ticketsGained: z.number(), cpGained: z.number(),
     }),

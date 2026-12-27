@@ -231,14 +231,17 @@ export const mailPresentKey = (mailId: string) => `mail-present:${mailId}`;
 export const passwordKey = (passwordId: string) => `password:${passwordId}`;
 
 // ---- ストーリー初回クリア報酬 (nda-story-adv-v1, 2026-12-28) ----
-// 第2〜10話の初回クリアで1回だけ受け取れる。話クリア自体は
+// 第2〜14話の初回クリアで1回だけ受け取れる（第11〜14話は
+// nda-story-single-v4 で追加）。話クリア自体は
 // クライアント進行（localStorage）で、ここは二重受け取り防止。
 export const STORY_REWARDS: Record<number, { cp: number; tickets: number }> = {
   2: { cp: 700, tickets: 10 }, 3: { cp: 900, tickets: 12 },
   4: { cp: 1100, tickets: 14 }, 5: { cp: 1400, tickets: 16 },
   6: { cp: 1700, tickets: 18 }, 7: { cp: 2000, tickets: 20 },
   8: { cp: 2400, tickets: 22 }, 9: { cp: 2800, tickets: 25 },
-  10: { cp: 4000, tickets: 30 },
+  10: { cp: 4000, tickets: 30 }, 11: { cp: 3200, tickets: 32 },
+  12: { cp: 3600, tickets: 35 }, 13: { cp: 4200, tickets: 38 },
+  14: { cp: 6000, tickets: 50 },
 };
 export const storyRewardKey = (episode: number) => `story-ep${episode}-v1`;
 
