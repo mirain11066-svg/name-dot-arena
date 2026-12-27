@@ -85,9 +85,11 @@ import { koraidon20261227Card } from "./koraidon-20261227"; // nda-koraidon-v2
 import { miraidon20261227Card } from "./miraidon-20261227"; // nda-miraidon-v2
 import { shagaru20261227Card } from "./shagaru-20261227"; // nda-shagaru-v2
 import { fluttermane20261227Card } from "./fluttermane-20261227"; // nda-fluttermane-v2
+import { bellatrix20261228Card } from "./bellatrix-20261228"; // nda-bellatrix-v1
 import { linnay20261227Card } from "./linnay-20261227"; // nda-linnay-v1
 import { veronica20261227Card } from "./veronica-20261227"; // nda-veronica-v1
 export function recentFixedCard(name) {
+  const blx = bellatrix20261228Card(name); if (blx) return blx; // nda-bellatrix-v1 ベラトリックス・レストレンジ未來・乃木憂助仕様で新規追加・species bellatrix
   const flt = fluttermane20261227Card(name); if (flt) return flt; // nda-fluttermane-v2 ハバタクカミ未來・乃木憂助仕様で既存上書き・species fluttermane維持
   const shg = shagaru20261227Card(name); if (shg) return shg; // nda-shagaru-v2 シャガルマガラ乃木憂助仕様で既存上書き・species mh2shagaru維持
   const mrd = miraidon20261227Card(name); if (mrd) return mrd; // nda-miraidon-v2 ミライドン乃木憂助仕様で既存上書き・species miraidon維持

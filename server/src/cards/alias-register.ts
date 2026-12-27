@@ -673,3 +673,8 @@ for (const alias of ["シャガルマガラ", "しゃがるまがら", "Shagaru 
 for (const alias of ["ハバタクカミ", "はばたくかみ", "Flutter Mane", "fluttermane", "ポケモンのハバタクカミ", "ハバタクカミ（ポケモン）", "ポケットモンスターのハバタクカミ", "ハバタクカミ（ポケットモンスター）", "ぽけもんのはばたくかみ"]) {
   ALIAS_CANONICAL[alias] = "ハバタクカミ";
 }
+
+// nda-bellatrix-v1 ベラトリックス・レストレンジ（ハリー・ポッター）別名
+for (const alias of ["ベラトリックス・レストレンジ", "べらとりっくす・れすとれんじ", "ベラトリックス", "べらとりっくす", "Bellatrix Lestrange", "bellatrix lestrange", "Bellatrix", "ハリー・ポッターのベラトリックス・レストレンジ", "ベラトリックス・レストレンジ（ハリー・ポッター）", "はりー・ぽったーのべらとりっくす・れすとれんじ"]) {
+  ALIAS_CANONICAL[alias] = "ベラトリックス・レストレンジ";
+}
