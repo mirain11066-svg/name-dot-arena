@@ -13,7 +13,7 @@ ensureIllustration,
 isHostedBuild,
 loadAllStoredArt,
 } from "./real-art";
-import { clearChunkResume, peekChunkResume, setChunkIntent, withChunkRecovery } from "./lazy-recover"; // nda-chunk-recover-v1 公開切替で消えた旧chunkの読み込み失敗を自動回復
+import { clearChunkResume, peekChunkResume, reloadToLatest, setChunkIntent, withChunkRecovery } from "./lazy-recover"; // nda-chunk-recover-v2 公開切替で消えた旧chunkの読み込み失敗を自動回復
 const OtherView = lazy(() => withChunkRecovery("other", import("./other").then((m) => ({ default: m.OtherView })))); // nda-iframe-boot-v3
 const MissionsView = lazy(() => withChunkRecovery("missions", import("./missions").then((m) => ({ default: m.MissionsView }))));
 const FriendsView = lazy(() => withChunkRecovery("friends", import("./friends").then((m) => ({ default: m.FriendsView }))));
@@ -176,9 +176,23 @@ import { CardTile, CardView, EffectSleeveIcon, EffectSleeveOverlay, RarityBadge,
 import { preloadCardArts } from "./art-preload"; // nda-card-art-preload-v1
 import { expNeedForNext, getCardLevel, scaledStats } from "./card-level"; // nda-card-level-v1
 import { AVATARS, avatarById } from "./avatars";
-const BattleView = lazy(() => withChunkRecovery("battle", import("./battle").then(m => ({ default: m.BattleView })))); // nda-iframe-boot-v1 後読み nda-chunk-recover-v1 バトル/降臨/極みの洞/チュートリアル戦共通
-// 起動後に裏で先読み（タイトル表示を止めない）
-if (typeof window !== "undefined") window.setTimeout(() => { void import("./battle").catch(() => {}); }, 4000);
+const BattleView = lazy(() => withChunkRecovery("battle", import("./battle").then(m => ({ default: m.BattleView })))); // nda-iframe-boot-v1 後読み nda-chunk-recover-v2 バトル/降臨/極みの洞/チュートリアル戦共通
+// nda-chunk-recover-v2: 先読みも回復経由にする。旧形は失敗を
+// 握りつぶし、失敗した import が module map に残って同じタブでは
+// 再試行できず、押した時に失敗画面になるだけだった。失敗した
+// 時点で最新 build へ読み直せば、押す前に直る。省データ・
+// 低速回線では先読みしない (押した時の読み込みに任せる)。
+let battlePreloadStarted = false;
+function preloadBattleChunk() {
+  if (battlePreloadStarted || typeof window === "undefined") return;
+  battlePreloadStarted = true;
+  const conn = (navigator as unknown as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  if (conn?.saveData || conn?.effectiveType === "2g" || conn?.effectiveType === "slow-2g") return;
+  const run = () => { void withChunkRecovery("battle", import("./battle")).catch(() => {}); };
+  const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => void }).requestIdleCallback;
+  if (ric) ric(run, { timeout: 4000 });
+  else window.setTimeout(run, 1500);
+}
 import { MyProfileModal, TitleBadge } from "./player-level";
 import { StoryView } from "./story"; // nda-story-v1
 import { CLASS_NAMES, RARITY_COLOR, RARITY_LABEL, RARITY_STARS, ELEMENT_COLORS, ELEMENT_NAMES, TYPE_BEATS, TYPE_CHART_ORDER, decodeCardCode, encodeCardCode, hasFusionPreview, isHealSkill, isReviveSkill, itemEffectFor, openViaApp, skillPowerLabel, skillRangeMarkForDesc, skillScopeMarkForDesc, thirdSkillOfSpecies, skillDescOrFallback, abilityDescOrFallback, defenseOf, typeWeakTo, typeNoEffect, omakaseDeck, type Card, type Fighter } from "./game";
@@ -7399,6 +7413,27 @@ function RisingDots() {
   );
 }
 
+// nda-chunk-recover-v2: バトル chunk 読み込み中。長く止まったら
+// タップで最新 build へ読み直せる形にする (失敗画面扱いにして
+// 自動更新ガードも止まらないようにする)。
+function ChunkLoadingFallback() {
+  const [stuck, setStuck] = useState(false);
+  useEffect(() => {
+    const t = window.setTimeout(() => setStuck(true), 20000);
+    return () => window.clearTimeout(t);
+  }, []);
+  if (!stuck) {
+    return <div className="nda-loading-note nda-chunk-loading" style={{ padding: 40, textAlign: "center", fontWeight: 800 }}>読み込み中…少し待ってね</div>;
+  }
+  return (
+    <div className="nda-loading-note nda-load-error" style={{ padding: 40, textAlign: "center", fontWeight: 800 }}>
+      <button type="button" onClick={() => { void reloadToLatest(); }} style={{ fontSize: 17, fontWeight: 800, padding: "12px 22px", borderRadius: 999, border: "3px solid #b8860b", background: "#fff8e1", color: "#4a3200", cursor: "pointer" }}>
+        読み込みに時間がかかっているよ。タップして読み直す
+      </button>
+    </div>
+  );
+}
+
 export function App() {
   const [lang, setLang] = useLanguage(); // nda-i18n-18-v1
   const [langGuide, setLangGuide] = useState(() => !hasChosenLanguage());
@@ -7411,7 +7446,11 @@ export function App() {
   // 押していた入口 (バトル/降臨/ストーリー) へそのまま戻す。
   const [tab, setTab] = useState<Tab>(() => {
     const resume = peekChunkResume();
-    return resume === "battle" || resume === "score" ? "battle" : resume === "story" ? "story" : "summon";
+    // nda-chunk-recover-v2: バトル/降臨/ストーリー以外でも、
+    // 読み直し前のタブへ戻す。
+    const tabs: Tab[] = ["summon", "story", "cards", "collection", "deck", "battle", "shop", "utility", "mission", "friend"];
+    if (resume === "score") return "battle";
+    return tabs.includes(resume as Tab) ? (resume as Tab) : "summon";
   });
   useEffect(() => { clearChunkResume(); }, []);
   // nda-present-password-v1: プレゼント→あいことば、メール→メール。
@@ -7554,10 +7593,20 @@ export function App() {
   const [collectionMyColle, setCollectionMyColle] = useState<{ nonce: number } | null>(null);
   const [collectionPaint, setCollectionPaint] = useState<{ nonce: number } | null>(null); // nda-paint-v1
   const [battleEntry, setBattleEntry] = useState<{ mode: "cpu" | "score" | null; nonce: number }>(() => ({ mode: peekChunkResume() === "score" ? "score" : null, nonce: 0 })); // nda-chunk-recover-v1 降臨へ戻す
-  // nda-chunk-recover-v1: 読み込み失敗時に戻す入口を常に伝えておく
+  // nda-chunk-recover-v2: 読み込み失敗時に戻す入口を常に伝えておく
+  // (全タブ。先読み失敗の読み直しでも元の画面へ戻る)。
   useEffect(() => {
-    setChunkIntent(tab === "battle" ? (battleEntry.mode === "score" ? "score" : "battle") : tab === "story" ? "story" : null);
+    setChunkIntent(tab === "battle" && battleEntry.mode === "score" ? "score" : tab);
   }, [tab, battleEntry]);
+  // nda-chunk-recover-v2: 実バトル中だけ自動更新を止めるための印。
+  // ナビ不在で判定していた旧ガードが失敗画面でも止まっていた。
+  useEffect(() => {
+    try { document.body.dataset.ndaBattleActive = battleActive ? "1" : "0"; } catch { /* ignore */ }
+  }, [battleActive]);
+  // タイトルを抜けたらバトル chunk を裏で先読みする。
+  useEffect(() => {
+    if (titleState === "gone") preloadBattleChunk();
+  }, [titleState]);
   const [battleDeck, setBattleDeck] = useState<{
     cardIds: number[];
     itemIds: number[];
@@ -8200,7 +8249,7 @@ export function App() {
         )}
         {tab === "deck" && <DeckView cards={cards} onBattleDeck={goBattleDeck} />}
         {tab === "battle" && (
-          <Suspense fallback={<div className="nda-loading-note" style={{padding:40,textAlign:"center",fontWeight:800}}>読み込み中…少し待ってね</div>}><BattleView
+          <Suspense fallback={<ChunkLoadingFallback />}><BattleView
             key={battleEntry.nonce}
             initialMode={battleEntry.mode === "score" ? null : battleEntry.mode}
             initialScoreAttack={battleEntry.mode === "score"}

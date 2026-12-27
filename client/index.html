@@ -162,7 +162,12 @@
         }, 400);
       })();
     </script>
-    <!-- nda-cache-guard-v6 (2026-12-18): 「全部反映されてない」
+    <!-- nda-cache-guard-v7 (2026-12-28): v6 の「下部ナビもタイトルも
+         無い＝バトル中」判定が、読み込み失敗画面・バトル読み込み中・
+         ストーリー・初回フローでも自動更新を永久に止め、公開前に
+         開いていた旧タブがバトル／降臨で詰んだまま新版へ移れなかった。
+         実バトルは App の dataset で判定し、失敗画面では即読み直す。
+         nda-cache-guard-v6 (2026-12-18): 「全部反映されてない」
          再発防止。自動更新が本体JS(main.tsx)任せだと、古い
          index.html(max-age=600)に掴まった端末や本体が古い
          タブは新版に気づけない。index単体でversion.jsonを
@@ -179,8 +184,10 @@
         var pendingBuild = "";
         var pendingSince = 0;
         function inBattle() {
-          return !document.querySelector(".rivals-nav") &&
-            !document.querySelector(".title-screen");
+          return document.body && document.body.dataset.ndaBattleActive === "1";
+        }
+        function inLoadError() {
+          return !!document.querySelector(".nda-load-error");
         }
         // nda-tutorial-start-noload-v1: チュートリアル案内・進行中は
         // 自動リロードしない（「ガチャからはじめる」で読み込み失敗）。
@@ -208,6 +215,7 @@
               if (!v || !v.build || v.build === myBuild) {
                 pendingBuild = ""; pendingSince = 0; return;
               }
+              if (inLoadError()) { reloadTo(v.build); return; }
               if (inTutorial()) return;
               if (inBattle() && Date.now() - started > 10000) return;
               if (Date.now() - started < 10000) { reloadTo(v.build); return; }

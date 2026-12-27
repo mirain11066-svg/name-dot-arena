@@ -173,6 +173,59 @@ html = html
 writeFileSync(join(DIST, "index.html"), html);
 console.log(`build id ${buildId} (version.json + ?v= asset URLs)`);
 
+// nda-chunk-archive-v1 (2026-12-28): 公開前に開いていた旧タブの
+// バトル／降臨が「読み込みに失敗」になる根本対策。chunk 名は
+// 内容ハッシュで公開のたびに変わり、旧 chunk は Pages から
+// 消えるため、旧タブが押した瞬間に import 先が 404 になる。
+// 自動回復コードは旧タブには入っていないので、回復任せでは
+// 直らない。そこで公開時に「今 live の世代」の chunk 一式を
+// dist へ残し、前世代のタブでも import がそのまま成功する
+// ようにする (次回公開ではその世代が前世代として残り、
+// 常に現行＋前世代の2世代が配信される)。live が取れない
+// 時は警告だけ出して公開自体は止めない。
+if (!process.env.NDA_SKIP_CHUNK_ARCHIVE) {
+  try {
+    const LIVE = "https://mirain11066-svg.github.io/name-dot-arena/";
+    const getText = async (url) => {
+      const r = await fetch(url, { signal: AbortSignal.timeout(20000) });
+      if (!r.ok) throw new Error(`${url} -> ${r.status}`);
+      return await r.text();
+    };
+    const liveVersion = JSON.parse(await getText(`${LIVE}version.json?t=${Date.now()}`));
+    if (liveVersion?.build && liveVersion.build !== buildId) {
+      const seen = new Set();
+      const queue = [];
+      const scan = (text) => {
+        for (const m of text.matchAll(/chunk-[a-z0-9]+\.js/g)) {
+          if (!seen.has(m[0])) { seen.add(m[0]); queue.push(m[0]); }
+        }
+      };
+      scan(await getText(`${LIVE}main.js?v=${liveVersion.build}`));
+      let archived = 0;
+      let archivedBytes = 0;
+      const CAP = 48 * 1024 * 1024;
+      while (queue.length) {
+        const name = queue.shift();
+        const dest = join(DIST, name);
+        if (existsSync(dest)) continue; // 現行世代と同一内容
+        const r = await fetch(`${LIVE}${name}`, { signal: AbortSignal.timeout(30000) });
+        if (!r.ok) { console.warn(`chunk archive: skip ${name} (${r.status})`); continue; }
+        const buf = Buffer.from(await r.arrayBuffer());
+        if (archivedBytes + buf.length > CAP) { console.warn("chunk archive: cap reached"); break; }
+        writeFileSync(dest, buf);
+        archived++;
+        archivedBytes += buf.length;
+        scan(buf.toString("utf8"));
+      }
+      console.log(`chunk archive: kept ${archived} previous-generation chunks (${(archivedBytes / 1024 / 1024).toFixed(1)}MB) from build ${liveVersion.build}`);
+    } else {
+      console.log("chunk archive: live is already this build, nothing to keep");
+    }
+  } catch (e) {
+    console.warn(`chunk archive: skipped (${e?.message ?? e})`);
+  }
+}
+
 // Decode the embedded UI art into dist/embedded-art/ (see
 // EMBEDDED_ART above). Everything else stays on artBase.
 if (EMBEDDED_ART.size) {

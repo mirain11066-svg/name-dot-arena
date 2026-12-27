@@ -1,28 +1,38 @@
-// nda-chunk-recover-v1 (2026-12-28): バトル／降臨を押すと
-// 「読み込みに失敗する」対策。
+// nda-chunk-recover-v2 (2026-12-28): バトル／降臨を押すと
+// 「読み込みに失敗する」が前回修正 (v1) でも直らなかった対策。
 //
-// BattleView 等は lazy chunk (chunk-<hash>.js) の後読み。
-// 公開 (GitHub Pages) のたびに chunk 名が変わり旧 chunk は
-// 消えるため、公開前に開いていたタブ／古い index を
-// キャッシュしたタブがバトル・降臨 (どちらも BattleView) を
-// 押すと、消えた旧 chunk を取りに行って import が失敗し、
-// 全画面の読み込み失敗になっていた (live でも新 main が
-// 参照する chunk が一部 404 の切替直後を実測)。
-//
-// 対策: lazy 読み込みが失敗したら失敗画面にせず、
-// version.json で最新 build を確かめて cache-busting 付きで
-// 1回読み直し、押していた入口 (バトル／降臨／ストーリー) へ
-// 戻す。読み直しは同じ入口で最大3回／10分までで、
-// 成功したら回数を消すのでループしない。オフライン等で
-// version.json が取れない時は読み直さず、従来の失敗表示に
-// 任せる (無駄なリロードで状態を飛ばさない)。
+// v1 が効かなかった経路:
+// 1. 公開前に開いていた旧タブには v1 自体が入っていない。
+//    そのタブの自動更新ガードは、読み込み失敗画面・バトル
+//    読み込み中 (下部ナビもタイトルも無い) を「バトル中」と
+//    誤判定して新版への読み直しを永久に止めていた。
+//    → index / main 側ガードを直し (v7 / dataset 判定)、
+//      さらに公開時に前世代 chunk を dist へ残して、旧タブの
+//      import 先そのものが 404 にならないようにした
+//      (scripts/build-pages.mjs の chunk archive)。
+// 2. 先読み import("./battle") の失敗を握りつぶしていた。
+//    失敗した dynamic import は module map に残り、同じタブでは
+//    再試行してもネットワークへ行かず即失敗する。押した時に
+//    初めて回復が走るため、失敗画面を見せる形になっていた。
+//    → 先読みも withChunkRecovery 経由にし、失敗した時点で
+//      (ナビのある画面のうちに) 最新 build へ読み直す。
+// 3. version.json の取得が1回失敗すると回復を諦めていた。
+//    → 数回リトライし、それでも取れずオンラインなら、
+//      chunk 404 自体が「古い」証拠なので cache-busting で
+//      読み直す。オフラインの時だけ読み直さない。
+// 4. 回復回数の上限が build をまたいで残り、新しい公開でも
+//    「もう3回やった」と諦めることがあった。
+//    → 回数は build ごとに数え直す。
+// 5. sessionStorage が使えない環境 (アプリ内ブラウザ等) では
+//    戻り先も回数も消え、タイトルへ戻る／ループし得た。
+//    → 戻り先と回数を URL パラメータにも載せる。
 
-const ATTEMPT_KEY = "nda-chunk-recover-v1";
+const ATTEMPT_KEY = "nda-chunk-recover-v2";
 const RESUME_KEY = "nda-chunk-resume-v1";
 const MAX_ATTEMPTS = 3;
 const WINDOW_MS = 10 * 60 * 1000;
 
-type Attempt = { count: number; at: number; label: string };
+type Attempt = { count: number; at: number; label: string; build: string };
 
 function readAttempt(): Attempt | null {
   try {
@@ -42,7 +52,11 @@ export function setChunkIntent(intent: string | null) {
 
 export function peekChunkResume(): string | null {
   try {
-    return sessionStorage.getItem(RESUME_KEY);
+    const v = sessionStorage.getItem(RESUME_KEY);
+    if (v) return v;
+  } catch { /* fall through to URL */ }
+  try {
+    return new URLSearchParams(location.search).get("nda-resume");
   } catch {
     return null;
   }
@@ -52,53 +66,146 @@ export function clearChunkResume() {
   try {
     sessionStorage.removeItem(RESUME_KEY);
   } catch { /* ignore */ }
+  try {
+    const u = new URL(location.href);
+    if (u.searchParams.has("nda-resume") || u.searchParams.has("nda-try")) {
+      u.searchParams.delete("nda-resume");
+      u.searchParams.delete("nda-try");
+      history.replaceState(null, "", u.toString());
+    }
+  } catch { /* ignore */ }
+}
+
+export function currentBuild(): string | null {
+  const w = (window as unknown as { __NDA_BUILD__?: string }).__NDA_BUILD__;
+  if (w) return w;
+  try {
+    return document.querySelector('meta[name="nda-build"]')?.getAttribute("content") ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export function isChunkLoadError(e: unknown): boolean {
   const msg = String((e as { message?: unknown } | null)?.message ?? e ?? "");
-  return /dynamically imported module|importing a module script failed|failed to load module script|loading chunk|chunk-[a-z0-9]+\.js/i.test(msg);
+  return /dynamically imported module|importing a module script failed|failed to load module script|error loading dynamically imported|loading chunk|chunk-[a-z0-9]+\.js|does not provide an export|mime type.*text\/html|failed to fetch.*\.js/i.test(msg);
 }
 
 let recovering = false;
+
+async function fetchLatestBuild(): Promise<string | null> {
+  for (let i = 0; i < 3; i++) {
+    try {
+      const ctrl = new AbortController();
+      const timer = window.setTimeout(() => ctrl.abort(), 3000);
+      const r = await fetch(`./version.json?t=${Date.now()}`, { cache: "no-store", signal: ctrl.signal });
+      window.clearTimeout(timer);
+      if (r.ok) {
+        const v = (await r.json()) as { build?: string };
+        if (v?.build) return v.build;
+      }
+    } catch { /* retry below */ }
+    if (i < 2) await new Promise((res) => window.setTimeout(res, i === 0 ? 600 : 1500));
+  }
+  return null;
+}
+
+// 古い SW / Cache Storage が古い index や chunk を返し続ける
+// 経路を断ってから読み直す (上限付きで待つ)。
+async function clearStaleCaches(): Promise<void> {
+  const jobs: Promise<unknown>[] = [];
+  try {
+    if ("serviceWorker" in navigator) {
+      jobs.push(
+        navigator.serviceWorker.getRegistrations()
+          .then((rs) => Promise.all(rs.map((r) => r.unregister().catch(() => false))))
+          .catch(() => {}),
+      );
+    }
+  } catch { /* ignore */ }
+  try {
+    if (window.caches) {
+      jobs.push(
+        caches.keys()
+          .then((ks) => Promise.all(ks.map((k) => caches.delete(k).catch(() => false))))
+          .catch(() => {}),
+      );
+    }
+  } catch { /* ignore */ }
+  if (jobs.length) {
+    await Promise.race([
+      Promise.all(jobs),
+      new Promise((res) => window.setTimeout(res, 1500)),
+    ]);
+  }
+}
 
 // 最新 build へ読み直せたら true (呼び出し側は遷移待ちで
 // 永久 pending にして Suspense の「読み込み中…」を保つ)。
 export async function recoverFromChunkFailure(label: string): Promise<boolean> {
   if (recovering || typeof window === "undefined") return false;
-  const build = (window as unknown as { __NDA_BUILD__?: string }).__NDA_BUILD__;
+  const build = currentBuild();
   if (!build) return false; // Pages 以外 (Muse 内等) は従来表示
+  recovering = true;
+  const latest = (await fetchLatestBuild()) ?? build;
+  // version.json が取れなくても、オンラインで chunk が読めない
+  // のは古いタブ／切替直後が濃厚。読み直しが唯一の回復手段。
+  // オフラインだけは読み直しても直らないので止める。
+  if (latest === build && typeof navigator !== "undefined" && navigator.onLine === false) {
+    recovering = false;
+    return false;
+  }
   const now = Date.now();
   const prev = readAttempt();
-  const fresh = prev && prev.label === label && now - prev.at < WINDOW_MS ? prev : null;
-  const count = (fresh?.count ?? 0) + 1;
-  if (count > MAX_ATTEMPTS) return false;
-  recovering = true;
-  let latest = build;
+  // 回数は build ごとに数える。新しい公開は新しい試行。
+  const fresh = prev && prev.label === label && prev.build === latest && now - prev.at < WINDOW_MS ? prev : null;
+  let count = (fresh?.count ?? 0) + 1;
+  // sessionStorage が使えない環境向けに URL の回数も見る。
   try {
-    const ctrl = new AbortController();
-    const timer = window.setTimeout(() => ctrl.abort(), 3000);
-    const r = await fetch(`./version.json?t=${now}`, { cache: "no-store", signal: ctrl.signal });
-    window.clearTimeout(timer);
-    if (!r.ok) { recovering = false; return false; }
-    const v = (await r.json()) as { build?: string };
-    if (v?.build) latest = v.build;
-  } catch {
-    recovering = false;
-    return false; // オフライン等: 読み直しても直らない
-  }
+    const urlTry = Number(new URLSearchParams(location.search).get("nda-try") ?? 0);
+    if (Number.isFinite(urlTry) && urlTry >= count) count = urlTry + 1;
+  } catch { /* ignore */ }
+  if (count > MAX_ATTEMPTS) { recovering = false; return false; }
   try {
-    sessionStorage.setItem(ATTEMPT_KEY, JSON.stringify({ count, at: now, label } satisfies Attempt));
+    sessionStorage.setItem(ATTEMPT_KEY, JSON.stringify({ count, at: now, label, build: latest } satisfies Attempt));
     if (currentIntent) sessionStorage.setItem(RESUME_KEY, currentIntent);
     else sessionStorage.removeItem(RESUME_KEY);
-  } catch { /* ignore */ }
+  } catch { /* URL fallback below */ }
+  await clearStaleCaches();
   // 公開切替直後は CDN 側で chunk がまだ行き渡っていない
   // ことがあるため、少し置いてから読み直す。
   await new Promise((res) => window.setTimeout(res, 600));
   const u = new URL(location.href);
   u.searchParams.set("v", latest);
   u.searchParams.set("t", String(Date.now()));
+  u.searchParams.set("nda-try", String(count));
+  if (currentIntent) u.searchParams.set("nda-resume", currentIntent);
+  else u.searchParams.delete("nda-resume");
   location.replace(u.toString());
   return true;
+}
+
+// 失敗画面のタップ用: 回数上限を消して、最新 build へ
+// cache-busting で読み直す (素の location.reload() は
+// max-age=600 の古い index を掴み直して同じ失敗を繰り返す)。
+export async function reloadToLatest(intent?: string | null): Promise<void> {
+  if (intent !== undefined) currentIntent = intent;
+  try {
+    sessionStorage.removeItem(ATTEMPT_KEY);
+    sessionStorage.removeItem("nda-cache-guard-v6");
+    sessionStorage.removeItem("nda-build-reload");
+    sessionStorage.removeItem("nda-error-recover-v4");
+    if (currentIntent) sessionStorage.setItem(RESUME_KEY, currentIntent);
+  } catch { /* ignore */ }
+  const build = currentBuild();
+  const latest = (await fetchLatestBuild()) ?? build ?? "";
+  await clearStaleCaches();
+  const u = new URL(location.href);
+  if (latest) u.searchParams.set("v", latest);
+  u.searchParams.set("t", String(Date.now()));
+  u.searchParams.delete("nda-try");
+  if (currentIntent) u.searchParams.set("nda-resume", currentIntent);
+  location.replace(u.toString());
 }
 
 // lazy loader を包む。失敗したら自動回復を試み、回復する

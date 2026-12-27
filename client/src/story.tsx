@@ -1305,7 +1305,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
   if (screen === "battle" && play && currentEnemy) {
     return (
       <div className="fixed inset-0 z-50 overflow-y-auto" style={{ background: "#120c04" }}>
-        <Suspense fallback={<div className="font-dot p-10 text-center text-[17px] font-black" style={{ color: "#ffe9a8" }}>バトル準備中…</div>}>
+        <Suspense fallback={<div className="font-dot nda-chunk-loading p-10 text-center text-[17px] font-black" style={{ color: "#ffe9a8" }}>バトル準備中…</div>}>
           <BattleView
             key={battleNonce}
             cards={cards}

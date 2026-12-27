@@ -10,7 +10,7 @@ import { installI18nDom } from "./i18n"; // nda-i18n-major-v2
 import "./theme.css";
 import "./kourin-dopa.css";
 import "./kourin-ui-art";
-import { isChunkLoadError, recoverFromChunkFailure, withChunkRecovery } from "./lazy-recover"; // nda-chunk-recover-v1
+import { currentBuild, isChunkLoadError, recoverFromChunkFailure, reloadToLatest, withChunkRecovery } from "./lazy-recover"; // nda-chunk-recover-v2
 
 // Hosted-build art files that fail on the CDN (jsDelivr 403)
 // retry once from the GitHub-raw mirror; inert inside Muse.
@@ -262,12 +262,12 @@ if (ndaBuild && window.self === window.top) { // nda-iframe-boot-v5 iframeでは
     u.searchParams.set("t", String(Date.now()));
     location.replace(u.toString());
   };
-  // nda-auto-update-v6 (2026-12-18): タイトル画面はバトルでは
-  // ない。ナビ不在だけで判定するとタイトルで自動更新が永久に
-  // 止まるため、タイトル表示中は更新を許可する。
-  const inBattle = () =>
-    !document.querySelector(".rivals-nav") &&
-    !document.querySelector(".title-screen");
+  // nda-chunk-recover-v2: 「バトル中」は App が dataset で明示する。
+  // 旧判定 (下部ナビもタイトルも無い) は、読み込み失敗画面・
+  // バトル読み込み中・ストーリー・初回フローまでバトル扱いして
+  // 自動更新を永久に止め、旧タブが新版へ移れなかった。
+  const inBattle = () => document.body?.dataset.ndaBattleActive === "1";
+  const inLoadError = () => !!document.querySelector(".nda-load-error");
   // nda-tutorial-start-noload-v1: チュートリアル案内・進行中は
   // 自動更新リロードを割り込ませない。「ガチャからはじめる」を
   // 押した直後に新版検知のリロードが走ると、読み込み失敗画面に
@@ -290,7 +290,9 @@ if (ndaBuild && window.self === window.top) { // nda-iframe-boot-v5 iframeでは
       // the update forever: "毎回入ってない"). The banner has
       // warned for 90s by then; tap updates immediately.
       const forced = pendingSince > 0 && Date.now() - pendingSince > 90000;
-      if (inTutorial() || inGacha() || inBattle() || (!forced && Date.now() < postponeUntil) || document.visibilityState !== "visible") {
+      // 読み込み失敗画面では待たずに新版へ。実バトル中・
+      // チュートリアル・ガチャ開封中だけは割り込まない。
+      if (!inLoadError() && (inTutorial() || inGacha() || inBattle() || (!forced && Date.now() < postponeUntil) || document.visibilityState !== "visible")) {
         scheduleReload();
         return;
       }
@@ -330,8 +332,9 @@ if (ndaBuild && window.self === window.top) { // nda-iframe-boot-v5 iframeでは
     if (!booted && Date.now() - startedAt < 45000) return;
     // nda-sp-battle-perf-v4: バトル中は更新チェック通信を止める
     // （タップのたびに5秒間隔でfetchしていた）。バトルを出たら
-    // focus/intervalで拾う。
-    if (inBattle() || inTutorial() || inGacha()) return;
+    // focus/intervalで拾う。ただし読み込み失敗画面では止めない
+    // (nda-chunk-recover-v2: そこで止めると旧タブが詰む)。
+    if (!inLoadError() && (inBattle() || inTutorial() || inGacha())) return;
     const now = Date.now();
     if (now - lastCheck < 15000) return;
     lastCheck = now;
@@ -410,11 +413,13 @@ if (!rootEl) {
 // ように。壊れたUI系保存キー（チュートリアル等）を退避してから
 // 1回だけ自動回復し、それでも駄目ならタップ読み直しを出す。
 // プレイヤーデータ系キーは消さない。
-class NdaErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() { return { failed: true }; }
+class NdaErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean; detail: string }> {
+  state = { failed: false, detail: "" };
+  static getDerivedStateFromError(error: unknown) {
+    return { failed: true, detail: String((error as { message?: unknown } | null)?.message ?? error ?? "").slice(0, 160) };
+  }
   componentDidCatch(error: unknown) {
-    // nda-chunk-recover-v1: 公開切替で消えた旧chunkが原因なら
+    // nda-chunk-recover-v2: 公開切替で消えた旧chunkが原因なら
     // 失敗画面で止めず、最新buildへ読み直して入口へ戻す。
     if (isChunkLoadError(error)) { void recoverFromChunkFailure("battle"); return; }
     try {
@@ -442,11 +447,17 @@ class NdaErrorBoundary extends Component<{ children: ReactNode }, { failed: bool
   render() {
     if (!this.state.failed) return this.props.children;
     return (
-      <div style={{ position: "fixed", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14, background: "linear-gradient(180deg,#4f9fe0,#cfeafb 58%,#e8d29a)", color: "#4a3200", fontFamily: "\"DotGothic16\", sans-serif", textAlign: "center", padding: 24 }}>
+      <div className="nda-load-error" style={{ position: "fixed", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14, background: "linear-gradient(180deg,#4f9fe0,#cfeafb 58%,#e8d29a)", color: "#4a3200", fontFamily: "\"DotGothic16\", sans-serif", textAlign: "center", padding: 24 }}>
         <div style={{ fontSize: "clamp(28px,7vw,56px)", fontWeight: 800 }}>ネームドットアリーナ</div>
-        <button type="button" onClick={() => { try { sessionStorage.removeItem("nda-error-recover-v4"); } catch { /* ignore */ } location.reload(); }} style={{ fontSize: 18, fontWeight: 700, padding: "12px 22px", borderRadius: 999, border: "3px solid #b8860b", background: "#fff8e1", color: "#4a3200", cursor: "pointer" }}>
+        {/* nda-chunk-recover-v2: 素の reload は古い index を掴み直す。
+            最新 build へ cache-busting で読み直す。原因も小さく出す
+            (スクショで build とエラーが分かるように)。 */}
+        <button type="button" onClick={() => { void reloadToLatest(); }} style={{ fontSize: 18, fontWeight: 700, padding: "12px 22px", borderRadius: 999, border: "3px solid #b8860b", background: "#fff8e1", color: "#4a3200", cursor: "pointer" }}>
           読み込みに失敗したよ。タップして読み直す
         </button>
+        <div style={{ fontSize: 12, opacity: 0.75, maxWidth: "92vw", overflowWrap: "anywhere" }}>
+          {currentBuild() ? `build ${currentBuild()}` : ""}{this.state.detail ? ` / ${this.state.detail}` : ""}
+        </div>
       </div>
     );
   }
@@ -465,7 +476,15 @@ withChunkRecovery("app", import("./App")).then(({ App }) => { // nda-chunk-recov
   );
 }).catch((e) => {
   const m = document.getElementById("nda-boot-msg");
-  if (m) m.textContent = "読み込み失敗: " + String(e && e.message ? e.message : e);
+  if (m) m.textContent = "読み込み失敗。タップして読み直す: " + String(e && e.message ? e.message : e).slice(0, 160);
+  // nda-chunk-recover-v2: 45秒待たせず、その場でタップ回復できる形に。
+  const sp = document.getElementById("nda-boot-splash");
+  if (sp) {
+    sp.classList.add("nda-load-error");
+    sp.style.pointerEvents = "auto";
+    sp.style.cursor = "pointer";
+    sp.addEventListener("click", () => { void reloadToLatest(); }, { once: true });
+  }
 });
 
 // nda-boot-splash-v3: 以前は2フレーム後に無条件で起動画面を
