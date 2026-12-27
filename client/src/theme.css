@@ -15268,7 +15268,7 @@ button[aria-label="戻る"]{position:relative;z-index:50}
    表示中はガチャ画面の下部余白を広げ、ガチャ本体・チケットと被らない。 */
 .nda-conv-root{position:fixed;left:0;right:0;bottom:calc(84px + var(--shell-bottom,0px) + env(safe-area-inset-bottom,0px));z-index:95;display:flex;justify-content:center;pointer-events:none}
 .nda-conv-window{pointer-events:auto;display:flex;align-items:flex-end;gap:10px;width:min(640px,100vw);min-height:150px;margin:0;padding:10px 16px 12px;text-align:left;cursor:pointer;background:linear-gradient(180deg,#ffffff,#eef6ff 58%,#d9e9fb);border:none;border-top:3px solid #a87b14;box-shadow:0 -6px 24px rgba(40,24,2,.35);color:#4a3200}
-.nda-conv-char{width:min(24vw,104px);max-height:138px;object-fit:contain;object-position:bottom;image-rendering:pixelated;flex:none;filter:drop-shadow(0 4px 8px rgba(74,48,8,.4))}
+.nda-conv-char{width:min(17vw,72px);max-height:96px;/* nda-hero-rei-v3 チュリアを小さく */object-fit:contain;object-position:bottom;image-rendering:pixelated;flex:none;filter:drop-shadow(0 4px 8px rgba(74,48,8,.4))}
 .nda-conv-main{display:flex;flex:1;flex-direction:column;min-width:0}
 .nda-conv-speaker{display:block;font-size:15px;font-weight:900;color:#8a5a00}
 .nda-conv-text{display:block;margin-top:4px;min-height:3.2em;font-size:17px;font-weight:700;line-height:1.55;color:#4a3200}

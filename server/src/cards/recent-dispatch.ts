@@ -100,7 +100,9 @@ import { videl20261228Card } from "./videl-20261228"; // nda-videl-v1
 import { yveltal20261228Card } from "./yveltal-20261228"; // nda-yveltal-v2
 import { linnay20261227Card } from "./linnay-20261227"; // nda-linnay-v1
 import { veronica20261227Card } from "./veronica-20261227"; // nda-veronica-v1
+import { reiCards20261228Card } from "./rei-cards-20261228"; // nda-rei-cards-v1
 export function recentFixedCard(name) {
+  const rei = reiCards20261228Card(name); if (rei) return rei; // nda-rei-cards-v1 レイの3枚＋エレキビー／サラマンド召喚固定
   const vdl = videl20261228Card(name); if (vdl) return vdl; // nda-videl-v1 ビーデル（ドラゴンボール）未來・乃木憂助仕様で既存上書き・species videl維持
   const scp = scorpiad20261228Card(name); if (scp) return scp; // nda-scorpiad-v1 紅殻魔スコルパイド未來・乃木憂助仕様で新規追加・species dqscorpiad
   const skz = seikaZa20261228Card(name); if (skz) return skz; // nda-seika-za-v1 セイカ（ポケモンZA）乃木憂助仕様で新規追加・species seika-za

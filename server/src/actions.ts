@@ -5539,6 +5539,7 @@ export const Actions = {
         "デスカーン", "ですかーん", "Cofagrigus", // nda-cofagrigus-v2 所持済み旧デスカーンを乃木憂助仕様・新絵へ寄せる（species cofagrigus維持）
         "バクオング", "ばくおんぐ", "Exploud", // nda-exploud-v2 所持済み旧バクオングを乃木憂助仕様・新絵へ寄せる（species exploud維持）
         "マスカーニャ", "ますかーにゃ", "Meowscarada", // nda-meowscarada-v2 所持済み旧マスカーニャを乃木憂助仕様・新絵へ寄せる（species meowscarada維持）
+        "もぐらねこ", "つよつよドラゴン", "さいきょーペンギン", "エレキビー", "えれきびー", "サラマンド", "さらまんど", // nda-rei-cards-v1 所持済みを固定仕様・絵へ寄せる
         "スベテ・ウバウネ", "すべて・うばうね", // nda-subete-ubaune-v1 所持済みを乃木憂助仕様・新絵へ寄せる
         "ジャローダ", "じゃろーだ", "Serperior", // nda-serperior-v2 所持済み旧ジャローダを乃木憂助仕様・新絵へ寄せる（species serperior維持）
         "レミエール・ダン", "れみえーる・だん", "レミエール", "れみえーる", "Remielle Dan", // nda-remielle-dan-v1 所持済み旧レミエール・ダンを乃木憂助仕様・新絵へ寄せる
