@@ -698,3 +698,8 @@ for (const alias of ["リンドヴェルヌ・サンブリンガー", "りんど
 for (const alias of ["もつあきのガキ", "もつあきのがき", "もつガキ", "もつがき"]) {
   ALIAS_CANONICAL[alias] = "もつあきのガキ";
 }
+
+// nda-yveltal-v2 イベルタル別名（既存上書き、ひらがなでもヒット）
+for (const alias of ["イベルタル", "いべるたる", "ポケモンのイベルタル", "イベルタル（ポケモン）", "ぽけもんのいべるたる"]) {
+  ALIAS_CANONICAL[alias] = "イベルタル";
+}
