@@ -10,6 +10,7 @@ import { installI18nDom } from "./i18n"; // nda-i18n-major-v2
 import "./theme.css";
 import "./kourin-dopa.css";
 import "./kourin-ui-art";
+import { isChunkLoadError, recoverFromChunkFailure, withChunkRecovery } from "./lazy-recover"; // nda-chunk-recover-v1
 
 // Hosted-build art files that fail on the CDN (jsDelivr 403)
 // retry once from the GitHub-raw mirror; inert inside Muse.
@@ -412,7 +413,10 @@ if (!rootEl) {
 class NdaErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
-  componentDidCatch() {
+  componentDidCatch(error: unknown) {
+    // nda-chunk-recover-v1: 公開切替で消えた旧chunkが原因なら
+    // 失敗画面で止めず、最新buildへ読み直して入口へ戻す。
+    if (isChunkLoadError(error)) { void recoverFromChunkFailure("battle"); return; }
     try {
       const KEY = "nda-error-recover-v4";
       if (sessionStorage.getItem(KEY)) return;
@@ -449,7 +453,7 @@ class NdaErrorBoundary extends Component<{ children: ReactNode }, { failed: bool
 }
 
 const reactRoot = createRoot(rootEl);
-import("./App").then(({ App }) => {
+withChunkRecovery("app", import("./App")).then(({ App }) => { // nda-chunk-recover-v1
   reactRoot.render(
     <StrictMode>
       <QueryClientProvider client={spaceQueryClient}>

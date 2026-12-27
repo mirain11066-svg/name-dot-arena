@@ -13,11 +13,12 @@ ensureIllustration,
 isHostedBuild,
 loadAllStoredArt,
 } from "./real-art";
-const OtherView = lazy(() => import("./other").then((m) => ({ default: m.OtherView }))); // nda-iframe-boot-v3
-const MissionsView = lazy(() => import("./missions").then((m) => ({ default: m.MissionsView })));
-const FriendsView = lazy(() => import("./friends").then((m) => ({ default: m.FriendsView })));
-const MyColleView = lazy(() => import("./mycolle").then(m => ({ default: m.MyColleView }))); // nda-iframe-boot-v1 後読み
-const PaintView = lazy(() => import("./paint").then(m => ({ default: m.PaintView }))); // nda-paint-v1 後読み
+import { clearChunkResume, peekChunkResume, setChunkIntent, withChunkRecovery } from "./lazy-recover"; // nda-chunk-recover-v1 公開切替で消えた旧chunkの読み込み失敗を自動回復
+const OtherView = lazy(() => withChunkRecovery("other", import("./other").then((m) => ({ default: m.OtherView })))); // nda-iframe-boot-v3
+const MissionsView = lazy(() => withChunkRecovery("missions", import("./missions").then((m) => ({ default: m.MissionsView }))));
+const FriendsView = lazy(() => withChunkRecovery("friends", import("./friends").then((m) => ({ default: m.FriendsView }))));
+const MyColleView = lazy(() => withChunkRecovery("mycolle", import("./mycolle").then(m => ({ default: m.MyColleView })))); // nda-iframe-boot-v1 後読み
+const PaintView = lazy(() => withChunkRecovery("paint", import("./paint").then(m => ({ default: m.PaintView })))); // nda-paint-v1 後読み
 import { getPaintArt, loadPaintCache } from "./paint-store"; // nda-paint-v1
 import mycolleEntryArt from "./assets/mycolle-bg-castle.webp"; // nda-mycolle-entry-topright-v1
 import { InstallGuide, shouldShowInstallGuide } from "./install-guide";
@@ -175,7 +176,7 @@ import { CardTile, CardView, EffectSleeveIcon, EffectSleeveOverlay, RarityBadge,
 import { preloadCardArts } from "./art-preload"; // nda-card-art-preload-v1
 import { expNeedForNext, getCardLevel, scaledStats } from "./card-level"; // nda-card-level-v1
 import { AVATARS, avatarById } from "./avatars";
-const BattleView = lazy(() => import("./battle").then(m => ({ default: m.BattleView }))); // nda-iframe-boot-v1 後読み
+const BattleView = lazy(() => withChunkRecovery("battle", import("./battle").then(m => ({ default: m.BattleView })))); // nda-iframe-boot-v1 後読み nda-chunk-recover-v1 バトル/降臨/極みの洞/チュートリアル戦共通
 // 起動後に裏で先読み（タイトル表示を止めない）
 if (typeof window !== "undefined") window.setTimeout(() => { void import("./battle").catch(() => {}); }, 4000);
 import { MyProfileModal, TitleBadge } from "./player-level";
@@ -7406,7 +7407,13 @@ export function App() {
     installAudioUnlock();
     return installUiTapSe(); // nda-ui-tap-se-v1
   }, []);
-  const [tab, setTab] = useState<Tab>("summon");
+  // nda-chunk-recover-v1: chunk読み込み失敗からの自動読み直し後は
+  // 押していた入口 (バトル/降臨/ストーリー) へそのまま戻す。
+  const [tab, setTab] = useState<Tab>(() => {
+    const resume = peekChunkResume();
+    return resume === "battle" || resume === "score" ? "battle" : resume === "story" ? "story" : "summon";
+  });
+  useEffect(() => { clearChunkResume(); }, []);
   // nda-present-password-v1: プレゼント→あいことば、メール→メール。
   const [otherEntry, setOtherEntry] = useState<{ section: "mail" | "password" | "settings"; nonce: number }>({ section: "settings", nonce: 0 });
   const goOther = (section: "mail" | "password" | "settings") => {
@@ -7529,7 +7536,7 @@ export function App() {
     },
   });
   const seenLevelRef = useRef<number | null>(null);
-  const [titleState, setTitleState] = useState<"show" | "leaving" | "gone">("show");
+  const [titleState, setTitleState] = useState<"show" | "leaving" | "gone">(() => (peekChunkResume() ? "gone" : "show")); // nda-chunk-recover-v1 読み直し後はタイトルを挟まない
   const [titleBlackout, setTitleBlackout] = useState(false);
   // nda-install-guide-v1: 初回スマホだけ、タイトル後に
   // iPhone/Androidを聞いてアプリ化を案内する。
@@ -7546,7 +7553,11 @@ export function App() {
   // nda-mycolle-entry-topright-v1
   const [collectionMyColle, setCollectionMyColle] = useState<{ nonce: number } | null>(null);
   const [collectionPaint, setCollectionPaint] = useState<{ nonce: number } | null>(null); // nda-paint-v1
-  const [battleEntry, setBattleEntry] = useState<{ mode: "cpu" | "score" | null; nonce: number }>({ mode: null, nonce: 0 });
+  const [battleEntry, setBattleEntry] = useState<{ mode: "cpu" | "score" | null; nonce: number }>(() => ({ mode: peekChunkResume() === "score" ? "score" : null, nonce: 0 })); // nda-chunk-recover-v1 降臨へ戻す
+  // nda-chunk-recover-v1: 読み込み失敗時に戻す入口を常に伝えておく
+  useEffect(() => {
+    setChunkIntent(tab === "battle" ? (battleEntry.mode === "score" ? "score" : "battle") : tab === "story" ? "story" : null);
+  }, [tab, battleEntry]);
   const [battleDeck, setBattleDeck] = useState<{
     cardIds: number[];
     itemIds: number[];
