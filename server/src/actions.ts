@@ -92,6 +92,7 @@ import { UMBREON_RARITY } from "./cards/umbreon-20261228"; // nda-umbreon-v2
 import { YVONNE_RARITY } from "./cards/yvonne-20261228"; // nda-yvonne-v1
 import { SEIKA_ZA_RARITY } from "./cards/seika-za-20261228"; // nda-seika-za-v1
 import { SCORPIAD_RARITY } from "./cards/scorpiad-20261228"; // nda-scorpiad-v1
+import { VIDEL_RARITY } from "./cards/videl-20261228"; // nda-videl-v1
 import { YVELTAL_RARITY } from "./cards/yveltal-20261228"; // nda-yveltal-v2
 import { LINNAY_RARITY } from "./cards/linnay-20261227"; // nda-linnay-v1
 import { VERONICA_RARITY } from "./cards/veronica-20261227"; // nda-veronica-v1
@@ -1757,6 +1758,7 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   if (species && YVONNE_RARITY[species]) return YVONNE_RARITY[species] as StrengthRarity; // nda-yvonne-v1 UR
   if (species && SEIKA_ZA_RARITY[species]) return SEIKA_ZA_RARITY[species] as StrengthRarity; // nda-seika-za-v1 UR
   if (species && SCORPIAD_RARITY[species]) return SCORPIAD_RARITY[species] as StrengthRarity; // nda-scorpiad-v1 UR
+  if (species && VIDEL_RARITY[species]) return VIDEL_RARITY[species] as StrengthRarity; // nda-videl-v1 SR
   if (species && YVELTAL_RARITY[species]) return YVELTAL_RARITY[species] as StrengthRarity; // nda-yveltal-v2 UR
   if (species && SHISA_RARITY[species]) return SHISA_RARITY[species] as StrengthRarity; // nda-shisa-v2 SR
   if (species && SUBETE_UBAUNE_RARITY[species]) return SUBETE_UBAUNE_RARITY[species] as StrengthRarity; // nda-subete-ubaune-v1 LR
