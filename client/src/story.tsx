@@ -1217,18 +1217,14 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                 {line.who}
               </div>
             )}
-            <div className="relative rounded-3xl px-7 pb-7 pt-5"
+            <div data-nda-conv="plain-v1" className="relative rounded-3xl px-7 pb-7 pt-5"
               style={{
                 background: isDark ? "rgba(10,8,4,.88)" : "linear-gradient(180deg,#fff8e2,#f7e7bd)",
                 border: "3px solid #c9962e",
                 boxShadow: "0 12px 32px rgba(0,0,0,.5), inset 0 0 0 2px rgba(255,255,255,.55)",
                 minHeight: 118,
               }}>
-              {!isDark && (
-                <img src={dopaFrame} alt="" draggable={false} aria-hidden="true" decoding="async"
-                  className="pointer-events-none absolute inset-0 h-full w-full select-none"
-                  style={{ objectFit: "fill", opacity: 0.95 }} />
-              )}
+              {/* nda-story-conv-plain-v1: 会話窓の生成画像風金枠装飾は消し、シンプルな羊皮紙＋金縁のみ */}
               <p key={`line-${adv.idx}`} className="relative text-[19px] font-bold leading-[1.65]"
                 style={{ color: isDark ? "#f3e5c0" : "#4a3200", animation: "ndaAdvRise .28s ease both" }}>
                 <TypeText key={`${adv.idx}-${line.text}`} text={line.text} forceFull={forceFull} onDone={setLineDone} />
