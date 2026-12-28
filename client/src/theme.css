@@ -17351,3 +17351,9 @@ body * { -webkit-text-stroke-width: 0.3px; }
   .nda-chest-hold-wrap[data-hold-stage="1"] .nda-chest-hold-chest,
   .nda-chest-hold-wrap[data-hold-stage="2"] .nda-chest-hold-chest { animation: none !important; }
 }
+
+/* nda-tile-stylish-v1: 小さいタイル(たくさん30枚等)では
+   星を畳んでレアリティ文字+Lvだけにし、下部の被り/溢れを防ぐ */
+@container (max-width: 92px) {
+  .nda-tile-stars { display: none; }
+}

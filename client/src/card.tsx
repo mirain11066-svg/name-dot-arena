@@ -1419,6 +1419,67 @@ export function GatedArtImg({
   );
 }
 
+
+// nda-tile-stylish-v1: 属性アイコン(ドット風SVG・絵文字なし)。
+// 編成/コレクションのタイル左上に最大2つ丸バッジで出す。
+const ELEMENT_GLYPH: Record<string, string> = {
+  normal: "normal", none: "normal", flame: "flame", fire: "flame",
+  water: "water", wind: "wind", leaf: "leaf", forest: "leaf",
+  thunder: "thunder", electric: "thunder", light: "light", holy: "light",
+  psycho: "psycho", dark: "dark", metal: "metal", lovely: "lovely",
+  horror: "horror", brave: "brave", battle: "brave", faker: "faker",
+  creepy: "creepy", poison: "creepy", dragon: "dragon",
+  earth: "earth", ground: "earth", ice: "ice",
+};
+function ElementGlyph({ kind }: { kind: string }) {
+  const fill = "#ffffff";
+  const stroke = { fill: "none", stroke: fill, strokeWidth: 2.4, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  switch (kind) {
+    case "flame": return <path fill={fill} d="M12 1.8c.8 3.8-3.2 5-3.2 8.2a3.2 3.2 0 0 0 6.4 0c0-1.1-.5-2.1-1.1-3 2.9 1.9 4.9 4.6 4.9 8a7 7 0 1 1-14 0c0-5.2 4.2-7.4 7-13.2z" />;
+    case "water": return <path fill={fill} d="M12 2s7 7.8 7 12.8a7 7 0 1 1-14 0C5 9.8 12 2 12 2z" />;
+    case "wind": return <g {...stroke}><path d="M3 8h9.5a2.8 2.8 0 1 0-2.8-2.8" /><path d="M2 12.5h13.5a2.8 2.8 0 1 1-2.8 2.8" /><path d="M3 17h6.5" /></g>;
+    case "leaf": return <g {...stroke}><path d="M5 19C5 10.5 11 4.5 20 4.5c0 9-5.5 14.5-13.5 14.5" /><path d="M5 19c2.8-5.8 6.8-9.8 11-11.8" /></g>;
+    case "thunder": return <path fill={fill} d="M13.2 1.8 4 14h5.8l-1 8.2L18 10h-5.8z" />;
+    case "light": return <g {...stroke}><circle cx="12" cy="12" r="4" fill={fill} stroke="none" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9 19 19M19 5l-2.1 2.1M7.1 16.9 5 19" /></g>;
+    case "psycho": return <g><path fill={fill} d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z" /><circle cx="12" cy="12" r="3.2" fill="#3a2a5a" /></g>;
+    case "dark": return <path fill={fill} d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z" />;
+    case "metal": return <path fill={fill} fillRule="evenodd" d="M12 2l8.7 5v10L12 22l-8.7-5V7zM12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6z" />;
+    case "lovely": return <path fill={fill} d="M12 21S3.5 15.4 3.5 9.6A4.6 4.6 0 0 1 12 6.4a4.6 4.6 0 0 1 8.5 3.2C20.5 15.4 12 21 12 21z" />;
+    case "horror": return <g><path fill={fill} d="M12 2.5a7.5 7.5 0 0 1 7.5 7.5c0 3-1.6 4.6-3 5.8V20h-9v-4.2C6.1 14.6 4.5 13 4.5 10A7.5 7.5 0 0 1 12 2.5z" /><circle cx="8.8" cy="11" r="1.9" fill="#2a1c3a" /><circle cx="15.2" cy="11" r="1.9" fill="#2a1c3a" /><path d="M10 20v-2.6M14 20v-2.6" stroke="#2a1c3a" strokeWidth="1.6" /></g>;
+    case "brave": return <g><path fill={fill} d="M17.5 2.5l4 4-9.8 9.8-4-4zM6.2 13.8l4 4-1.8 1.8-4-4z" /><path d="M4 16l4 4M3 21l1.2-3.2L7.4 19z" fill={fill} /></g>;
+    case "faker": return <g><path fill={fill} d="M3.5 4.5h17v5.5a8.5 8.5 0 0 1-17 0z" /><circle cx="8.2" cy="9.5" r="1.6" fill="#2a2a4a" /><circle cx="15.8" cy="9.5" r="1.6" fill="#2a2a4a" /><path d="M12 4.5v13.8" stroke="#2a2a4a" strokeWidth="1.6" /></g>;
+    case "creepy": return <g><path fill={fill} d="M6 21.5v-10a6 6 0 0 1 12 0v10l-3-2.6-3 2.6-3-2.6z" /><circle cx="9.4" cy="11" r="1.5" fill="#2a1c4a" /><circle cx="14.6" cy="11" r="1.5" fill="#2a1c4a" /></g>;
+    case "dragon": return <g><path fill={fill} d="M12 1.8 20 9l-8 13.2L4 9z" /><path d="M4 9h16M12 1.8 8.5 9 12 22.2 15.5 9z" fill="none" stroke="#2a1c5a" strokeWidth="1.4" /></g>;
+    case "earth": return <path fill={fill} d="M2.5 20 9 6.5l4 5.8 2.8-3.8L21.5 20z" />;
+    case "ice": return <g {...stroke}><path d="M12 2.5v19M3.8 7.2l16.4 9.6M20.2 7.2 3.8 16.8M12 2.5 9.5 5M12 2.5 14.5 5M12 21.5l-2.5-2.5M12 21.5l2.5-2.5" /></g>;
+    default: return <g><circle cx="12" cy="12" r="8" fill="none" stroke={fill} strokeWidth="2.6" /><circle cx="12" cy="12" r="3" fill={fill} /></g>;
+  }
+}
+export function ElementIconBadge({ elementId, overlap = false }: { elementId: string; overlap?: boolean }) {
+  const color = ELEMENT_COLORS[elementId] ?? "#8d99b8";
+  return (
+    <span
+      role="img"
+      aria-label={ELEMENT_NAMES[elementId] ?? elementId}
+      title={ELEMENT_NAMES[elementId] ?? elementId}
+      className="flex shrink-0 items-center justify-center rounded-full"
+      style={{
+        width: "clamp(18px, 46%, 30px)",
+        aspectRatio: "1 / 1",
+        marginLeft: overlap ? "-7%" : 0,
+        background: `radial-gradient(circle at 35% 28%, rgba(255,255,255,0.75) 0%, ${color} 42%, ${color} 100%)`,
+        border: "1.5px solid rgba(20,14,4,0.85)",
+        boxShadow: "0 2px 5px rgba(0,0,0,0.5), inset 0 -3px 5px rgba(0,0,0,0.28)",
+        filter: "drop-shadow(0 1px 1px rgba(0,0,0,0.4))",
+      }}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true" style={{ width: "72%", height: "72%", filter: "drop-shadow(0 1px 0 rgba(0,0,0,0.45))" }}>
+        <ElementGlyph kind={ELEMENT_GLYPH[elementId] ?? "normal"} />
+      </svg>
+    </span>
+  );
+}
+
 // A proper little trading card for every list in the game
 // (collection album, battle deployment picker, deck building):
 // 5:7 card proportions, full-bleed illustration inside a
@@ -1467,10 +1528,11 @@ function CardTileInner({
   // nda-card-level-v1: コレクション／デッキのタイルにLvとEXPバー、
   // ステータスはLv適用後の値を出す（アイテムは対象外）。
   const tileLv = fighter.classId === "item" ? null : fighterLv(fighter as { id?: number; cardLv?: number });
-  const tileInfo = tileLv != null && (fighter as { id?: number }).id ? getCardLevel((fighter as { id?: number }).id!) : null;
-  const tileNeed = tileLv != null ? expNeedForNext(tileLv) : null;
-  const tileStats = tileLv != null && !(fighter as { cardLvApplied?: boolean }).cardLvApplied
-    ? scaledStats(fighter, tileLv) : fighter;
+  // nda-tile-stylish-v1: 左上の属性アイコンは最大2つ
+  // (主属性+副属性。同じ属性名になる別名idは1つに畳む)。
+  const tileElements = fighter.classId === "item"
+    ? []
+    : [fighter.elementId, ...(fighter.subElementId && ELEMENT_NAMES[fighter.subElementId] !== ELEMENT_NAMES[fighter.elementId] ? [fighter.subElementId] : [])].slice(0, 2);
   const rc = premium ? "#f4c92f" : (RARITY_COLOR[fighter.rarity] ?? "#8d99b8");
   const ec = ELEMENT_COLORS[fighter.elementId] ?? "#8d99b8";
   const grand = premium || fighter.rarity === "lr" || fighter.rarity === "legend";
@@ -1478,12 +1540,13 @@ function CardTileInner({
   // (4-across) tile instead of truncating (2026-12-12).
   const nameLen = [...fighter.name].length;
   const nameSize =
-    nameLen <= 4 ? 12.5 : nameLen <= 6 ? 10.5 : nameLen <= 8 ? 9.5 : nameLen <= 11 ? 8.5 : 7.5;
+    nameLen <= 4 ? 13.5 : nameLen <= 6 ? 11.5 : nameLen <= 8 ? 10 : nameLen <= 11 ? 9 : 8;
   return (
     <span
-      className={`relative block overflow-hidden text-left ${fillHeight ? "h-full" : "w-full"}${premium ? " card-frame--premium" : ""}`}
+      className={`nda-card-tile relative block overflow-hidden text-left ${fillHeight ? "h-full" : "w-full"}${premium ? " card-frame--premium" : ""}`}
       style={{
         aspectRatio: "5 / 7",
+        containerType: "inline-size",
         ...(fillHeight ? { width: "auto", maxWidth: "100%" } : null),
         borderRadius: 10,
         border: `${selected ? 3 : 2}px solid ${selected ? "#38bdf8" : rc}`,
@@ -1531,70 +1594,62 @@ function CardTileInner({
         className="absolute inset-x-0 top-0 h-[4px]"
         style={{ background: `linear-gradient(90deg, transparent, ${ec}, #ffffff, ${ec}, transparent)` }}
       />
-      <span className="absolute left-1 top-1.5 z-10 flex items-center gap-1">
-        <RarityBadge rarity={fighter.rarity} small />
-        {premium && (
-          <span
-            aria-label="プレミアムカード"
-            className="font-dot flex h-[15px] w-[15px] items-center justify-center rounded-full text-[9px] font-black"
-            style={{
-              color: "#5a3a00",
-              background: "radial-gradient(circle at 35% 30%, #fffbe0 0%, #ffe9a8 38%, #f4c92f 68%, #b8860b 100%)",
-              border: "1px solid rgba(90,58,0,0.85)",
-              boxShadow: "0 0 7px rgba(244,201,47,0.9)",
-              transform: "rotate(-12deg)",
-            }}
-          >
-            P
-          </span>
-        )}
-      </span>
-      {fighter.classId !== "item" && (
-        <span
-          aria-hidden="true"
-          className="font-dot absolute right-1 top-1.5 z-10 whitespace-nowrap rounded-full px-1 py-px text-[8px] font-bold"
-          style={{ color: "#0a0f24", background: ec, boxShadow: `0 0 8px ${ec}99, inset 0 1px 0 rgba(255,255,255,0.6)` }}
-        >
-          {ELEMENT_NAMES[fighter.elementId] ?? fighter.elementId}
+      {/* nda-tile-stylish-v1: 左上は属性アイコン最大2つだけ。
+          レアリティ/属性名/ステータスの札は絵に被せない。 */}
+      {tileElements.length > 0 && (
+        <span className="absolute left-1 top-1 z-10 flex w-[46%] max-w-[64px] items-center">
+          {tileElements.map((el, i) => (
+            <ElementIconBadge key={el} elementId={el} overlap={i > 0} />
+          ))}
         </span>
       )}
       {effectSleeve && <EffectSleeveOverlay kind={effectSleeve} small />}
-      {/* Name + stats plate over the art's foot. */}
+      {/* nda-tile-stylish-v1: 下部は名前+レアリティ+Lvだけの
+          細いプレート。HP/攻/防/速/EXPバーは詳細で見る。 */}
       <span
-        className="absolute inset-x-0 bottom-0 z-10 block px-1 pb-1.5 pt-5"
+        className="absolute inset-x-0 bottom-0 z-10 block px-1.5 pb-1 pt-4"
         style={{
           background:
-            "linear-gradient(180deg, transparent 0%, rgba(38,24,6,0.42) 34%, rgba(58,38,10,0.88) 68%, rgba(74,48,12,0.96) 100%)",
+            "linear-gradient(180deg, transparent 0%, rgba(24,16,4,0.38) 36%, rgba(30,20,6,0.86) 72%, rgba(36,24,7,0.95) 100%)",
         }}
       >
         <span
           className="font-pop block whitespace-nowrap text-center leading-tight"
-          style={{ fontSize: nameSize, color: "#fffbe8", fontWeight: 900, textShadow: "0 1.5px 0 #3a2403, 0 0 9px rgba(255,215,106,0.55)" }}
+          style={{ fontSize: `clamp(8px, ${nameSize}cqw, 17px)`, color: "#fffbe8", fontWeight: 900, textShadow: "0 1.5px 0 #3a2403, 0 0 9px rgba(255,215,106,0.55)" }}
         >
           <SkillRubyName name={fighter.name} cardName />
         </span>
-        <span className="font-dot mt-0.5 block whitespace-nowrap text-center text-[8.5px] leading-none" style={{ letterSpacing: "-0.04em" }}>
+        <span className="font-dot mt-0.5 flex items-center justify-between gap-1 whitespace-nowrap leading-none">
+          <span className="flex items-center gap-1" aria-label={`レアリティ${RARITY_LABEL[fighter.rarity] ?? fighter.rarity}`}>
+            {premium && (
+              <span
+                aria-label="プレミアムカード"
+                className="flex h-[13px] w-[13px] items-center justify-center rounded-full text-[8px] font-black"
+                style={{
+                  color: "#5a3a00",
+                  background: "radial-gradient(circle at 35% 30%, #fffbe0 0%, #ffe9a8 38%, #f4c92f 68%, #b8860b 100%)",
+                  border: "1px solid rgba(90,58,0,0.85)",
+                  boxShadow: "0 0 6px rgba(244,201,47,0.9)",
+                }}
+              >
+                P
+              </span>
+            )}
+            <span aria-hidden="true" className="nda-tile-stars tracking-[-0.18em]" style={{ fontSize: "clamp(6px, 6cqw, 10px)", color: "#ffd94d", textShadow: "0 1px 0 #6e4f08, 0 0 6px rgba(244,201,47,0.65)" }}>
+              {RARITY_STARS[fighter.rarity] ?? ""}
+            </span>
+            <span aria-hidden="true" className="font-black" style={{ fontSize: "clamp(7px, 7cqw, 11px)", color: rc, textShadow: "0 1px 0 rgba(0,0,0,0.8)" }}>
+              {RARITY_LABEL[fighter.rarity] ?? fighter.rarity}
+            </span>
+          </span>
           {fighter.classId === "item" ? (
-            <span className="text-[#f4c92f]">{itemEffectFor(fighter.name).label}</span>
+            <span className="truncate font-bold text-[#f4c92f]" style={{ fontSize: "clamp(7px, 7cqw, 10px)" }}>{itemEffectFor(fighter.name).label}</span>
           ) : (
-            <>
-              <span className="text-[#ffe95e]">Lv{tileLv ?? 1} </span>
-              <span className="text-[#8affc9]">HP{tileStats.hp}</span>
-              <span className="text-[#ffb26b]"> 攻{tileStats.atk}</span>
-              <span className="text-[#9fd8ff]"> 防{defenseOf({ ...fighter, cardLv: tileLv ?? 1 })}</span>
-              <span className="text-[#7ac7ff]"> 速{tileStats.spd}</span>
-            </>
+            <span className="font-black text-white" style={{ fontSize: "clamp(8px, 8.5cqw, 13px)", textShadow: "0 1.5px 0 rgba(0,0,0,0.85), 0 0 7px rgba(125,211,252,0.55)" }}>
+              Lv.{tileLv ?? 1}
+            </span>
           )}
         </span>
-        {tileLv != null && (
-          <span aria-label={tileNeed == null ? `Lv${tileLv} カンスト` : `Lv${tileLv} 次のLvまでEXPあと${tileNeed - (tileInfo?.exp ?? 0)}`}
-            className="mx-auto mt-1 block h-[4px] w-[86%] overflow-hidden rounded-full"
-            style={{ background: "rgba(0,0,0,0.55)", border: "1px solid rgba(255,233,168,0.5)" }}>
-            <span className="block h-full rounded-full"
-              style={{ width: `${tileNeed == null ? 100 : Math.min(100, ((tileInfo?.exp ?? 0) / tileNeed) * 100)}%`,
-                background: "linear-gradient(90deg,#38bdf8,#7df3ff)" }} />
-          </span>
-        )}
       </span>
     </span>
   );

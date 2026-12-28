@@ -4167,7 +4167,7 @@ function CollectionView({
                   {newestIds.has(c.id) && (
                     <span
                       aria-hidden="true"
-                      className="font-dot absolute left-1 top-7 z-20 -rotate-6 rounded-md px-1 py-px text-[9px] font-bold"
+                      className="font-dot absolute left-1/2 top-1 z-20 -translate-x-1/2 rounded-b-md px-1.5 py-px text-[9px] font-bold"
                       style={{
                         background: "linear-gradient(100deg,#f4532a,#f4c92f)",
                         color: "#1a0f2e",
@@ -4181,7 +4181,7 @@ function CollectionView({
                   {favorites.has(c.id) && (
                     <span
                       aria-hidden="true"
-                      className="absolute right-1 top-7 z-20 flex h-5 w-5 items-center justify-center rounded-full text-[11px]"
+                      className="absolute right-1 top-1 z-20 flex h-5 w-5 items-center justify-center rounded-full text-[11px]"
                       style={{
                         background: "linear-gradient(180deg,#ffe98a,#f4c92f)",
                         color: "#7a5200",
@@ -4647,7 +4647,10 @@ function DeckThumb({ card, size = 52 }: { card: Card | undefined; size?: number 
           border: "2px dashed #3d4c78",
         }}
       >
-        <span aria-hidden="true" className="font-dot text-[28px] text-[#5f7099]">＋</span>
+        <span aria-hidden="true" className="font-dot flex flex-col items-center gap-1 text-[#5f7099]">
+          <span className="text-[28px] leading-none">＋</span>
+          <span className="text-[11px] font-bold">空き</span>
+        </span>
       </span>
     );
   }
@@ -5090,14 +5093,7 @@ function DeckView({
                                 }
                               />
                             )}
-                            <p className="mt-1 truncate text-center text-[13px] font-bold leading-snug text-white">
-                              {member ? member.name : "空き"}
-                            </p>
-                            {member && !side.isItem && (
-                              <p className="font-dot text-center text-[11px] leading-snug text-[#9fb2d8]">
-                                HP{member.hp} 攻{member.atk} 速{member.spd}
-                              </p>
-                            )}
+
                           </div>
                         );
                       })}
@@ -5226,9 +5222,7 @@ function DeckView({
                     {card && (
                       <DeckRemoveButton name={card.name} onRemove={() => side.remove(card.id)} />
                     )}
-                    <p className="mt-1 truncate pt-1 text-center text-[13px] font-bold leading-normal text-[#4a3200]">
-                      {card ? <SkillRubyName name={card.name} cardName /> : "空き"}
-                    </p>
+
                   </div>
                 );
               })}
