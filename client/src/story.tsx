@@ -1,3 +1,7 @@
+// nda-story-auto-pos-v2 (2026-12-28): 未來指示「AUTOの位置、
+// もうちょい下に」。会話AUTOボタンを左上 top 12px から
+// max(40px, safe-area-inset-top + 12px) へ下げた（見切れ・
+// 他UI被りなし、スキップ・自動送り挙動は不変）。
 // nda-story-kyle-dot-v3 (2026-12-28): カイル・メリアは実際に
 // 登場する行（第1話はkyle-in／メリアの自己紹介）より前は立ち絵を
 // 一切出さない（暗転・広場・石像・チュリア会話・宝箱・襲撃中も）。
@@ -1751,12 +1755,12 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                   }} />
               );
             })}
-            <button type="button" data-nda-story-auto="v1" aria-pressed={autoAdv}
+            <button type="button" data-nda-story-auto="v2" aria-pressed={autoAdv}
               aria-label={autoAdv ? "AUTOを解除" : "AUTOで会話を自動送り"}
-              className="nda-adv-btn absolute left-3 top-3 z-20 rounded-full px-4 py-2 text-[14px] font-black"
-              style={autoAdv
+              className="nda-adv-btn absolute left-3 z-20 rounded-full px-4 py-2 text-[14px] font-black"
+              style={{ top: "max(2.5rem, calc(env(safe-area-inset-top, 0px) + 0.75rem))", ...(autoAdv
                 ? { background: "linear-gradient(180deg,#ffe27a,#f4b92f)", color: "#5a3a00", border: "2px solid #a87b14", boxShadow: "0 4px 16px rgba(244,185,47,.65)" }
-                : { background: "rgba(43,28,8,.72)", color: "#ffe9a8", border: "2px solid rgba(255,217,120,.75)" }}
+                : { background: "rgba(43,28,8,.72)", color: "#ffe9a8", border: "2px solid rgba(255,217,120,.75)" }) }}
               onClick={(e) => { e.stopPropagation(); toggleAutoAdv(); }}>
               {autoAdv ? "AUTO中" : "AUTO"}
             </button>
