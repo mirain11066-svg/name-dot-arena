@@ -98,7 +98,7 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import storySprites from "./assets/story-sprites.webp";
-import bgPlaza from "./assets/story-bg-plaza.webp"; // nda-story-adv-v1 新規生成
+import bgPlaza from "./assets/story-bg-plaza-v2.webp"; // nda-story-plaza-sun-v1 温かい日がさす木漏れ日の広場（町・城・店なし、石像・円形石畳・ベンチ・森への小道）
 import bgForest from "./assets/story-bg-forest.webp"; // nda-story-adv-v1 新規生成
 import bgGachaRoom from "./assets/story-bg-gacha-room.webp"; // nda-story-adv-v1 新規生成
 import bgKingdom from "./assets/story-bg-kingdom-gate-v2.webp"; // nda-story-dopa-v2 王国門・城下町
@@ -168,7 +168,7 @@ import faceLumiShock from "./assets/story-face-lumi-shock.webp";
 import faceLumiWorry from "./assets/story-face-lumi-worry.webp";
 import faceLumiJoy from "./assets/story-face-lumi-joy.webp";
 // nda-story-battle-bg-v1 シーンごとに生成したバトル背景（全14話分）
-import battleBgPlaza from "./assets/story-battle-bg-plaza.webp";
+import battleBgPlaza from "./assets/story-bg-plaza-v2.webp"; // nda-story-plaza-sun-v1 第1話バトル背景も同じ広場
 import battleBgForest from "./assets/story-battle-bg-forest.webp";
 import battleBgForestDeep from "./assets/story-battle-bg-forest-deep.webp";
 import battleBgGrassland from "./assets/story-battle-bg-grassland.webp";
