@@ -1,3 +1,7 @@
+// nda-story-auto-churia-v1 (2026-12-28): 第1話でチュリアは石像を
+// 調べた後のpop場面で初めて登場（暗転独白・アバター作成・広場では
+// 立ち絵を出さない）。会話AUTOボタン追加（約5秒で自動送り、
+// 選択肢では止まり、解除可能）。
 // nda-hero-rei-v3 (2026-12-28): 主人公タイプA/Bを男女ゲーム主人公の
 // 雰囲気で作り直し（各16差分）。ストーリーは一人称で主人公の姿・
 // 台詞を出さず、主人公の操作は会話の選択肢（各話1回、たまに2回）
@@ -1194,6 +1198,19 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
   const advDoneRef = useRef<(() => void) | null>(null);
   const [lineDone, setLineDone] = useState(false);
   const [forceFull, setForceFull] = useState(false);
+  // 会話AUTO：オン中は1行約5秒で自動送り（選択肢では止まる）
+  const [autoAdv, setAutoAdv] = useState(() => {
+    try { return localStorage.getItem("nda-story-auto-v1") === "1"; } catch { return false; }
+  });
+  const advLineStartRef = useRef(0);
+  const toggleAutoAdv = useCallback(() => {
+    setAutoAdv((v) => {
+      const nv = !v;
+      try { localStorage.setItem("nda-story-auto-v1", nv ? "1" : "0"); } catch { /* ignore */ }
+      if (nv) advLineStartRef.current = Date.now();
+      return nv;
+    });
+  }, []);
   const startAdv = useCallback((lines: Line[], bg: string, cast: Cast[], onDone: () => void, opts?: { dark?: boolean; skippable?: boolean }) => {
     advDoneRef.current = onDone;
     setForceFull(false); setLineDone(false);
@@ -1231,6 +1248,18 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     const done = advDoneRef.current; advDoneRef.current = null;
     setAdv(null); done?.();
   }, []);
+  // AUTO自動送り：行の表示開始から約5秒（文字送り込み）で次へ。
+  // 選択肢が出ている間は止まり、選んだ後の行から再開する。
+  useEffect(() => { advLineStartRef.current = Date.now(); }, [adv?.idx, adv?.lines]);
+  useEffect(() => {
+    if (!autoAdv || !adv || !lineDone) return;
+    const cur = adv.lines[adv.idx];
+    if (!cur || (cur.choice && adv.picked?.[adv.idx] == null)) return;
+    const elapsed = Date.now() - advLineStartRef.current;
+    const delay = Math.min(5000, Math.max(1500, 5000 - elapsed));
+    const id = window.setTimeout(() => advanceAdv(), delay);
+    return () => window.clearTimeout(id);
+  }, [autoAdv, adv, lineDone, advanceAdv]);
 
   // 場面転換SE：茂みの揺れ・襲撃・カイル登場・チュリア出現・
   // 王国到着・別れの山場だけに短く重ねる（通常行では鳴らさない）
@@ -1262,8 +1291,9 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     // 主人公は一人称のため立ち絵を出さない。レイは第2話から同行。
     if (speakers.has("レイ")) cast.push({ who: "レイ", img: reiNormal, side: "left", height: "66%", bottom: "-2%" });
     if (speakers.has("カイル")) cast.push({ who: "カイル", img: faceKyleSerious, side: "left" });
-    // チュリアは妖精らしく小さく、浮いて表示
-    cast.push({ who: "チュリア", img: faceChuriaHappy, side: "right", small: true, height: "40%", bottom: "26%" });
+    // チュリアは妖精らしく小さく、浮いて表示。第1話の広場など
+    // まだ登場していない場面（台詞なし）では立ち絵を出さない。
+    if (speakers.has("チュリア")) cast.push({ who: "チュリア", img: faceChuriaHappy, side: "right", small: true, height: "40%", bottom: "26%" });
     if (speakers.has("メリア")) cast.push({ who: "メリア", img: faceMeriaHappy, side: "right", small: true });
     return cast;
   }, []);
@@ -1564,8 +1594,12 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               const face = speaking ? (faceFor(line.who, line.text, scene) ?? c.img) : c.img;
               const appeared = c.who !== "カイル" || !["rustle", "ambush", "pinch"].includes(scene);
               const meriaAppeared = c.who !== "メリア" || !["rustle", "ambush", "pinch", "kyle-in", "talk"].includes(scene) || line.who === "メリア";
+              // チュリアは石像を調べた後のpop場面で初めて現れる。
+              // それより前の行では立ち絵を一切出さない。
+              const churiaPopIdx = adv.lines.findIndex((l) => l.scene === "pop");
+              const churiaNotYet = c.who === "チュリア" && churiaPopIdx >= 0 && adv.idx < churiaPopIdx;
               // 退場も一瞬で消さず、横へ下がりながらフェードアウト
-              const onStage = appeared && meriaAppeared && showCast;
+              const onStage = appeared && meriaAppeared && showCast && !churiaNotYet;
               const sameSide = adv.cast.filter((x) => x.side === c.side);
               const sideIdx = sameSide.indexOf(c);
               return (
@@ -1596,6 +1630,15 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                   }} />
               );
             })}
+            <button type="button" data-nda-story-auto="v1" aria-pressed={autoAdv}
+              aria-label={autoAdv ? "AUTOを解除" : "AUTOで会話を自動送り"}
+              className="nda-adv-btn absolute left-3 top-3 z-20 rounded-full px-4 py-2 text-[14px] font-black"
+              style={autoAdv
+                ? { background: "linear-gradient(180deg,#ffe27a,#f4b92f)", color: "#5a3a00", border: "2px solid #a87b14", boxShadow: "0 4px 16px rgba(244,185,47,.65)" }
+                : { background: "rgba(43,28,8,.72)", color: "#ffe9a8", border: "2px solid rgba(255,217,120,.75)" }}
+              onClick={(e) => { e.stopPropagation(); toggleAutoAdv(); }}>
+              {autoAdv ? "AUTO中" : "AUTO"}
+            </button>
             {adv.skippable && (
               <button type="button" aria-label="会話をスキップ"
                 className="nda-adv-btn absolute right-3 top-3 z-10 rounded-full px-4 py-2 text-[14px] font-black"
