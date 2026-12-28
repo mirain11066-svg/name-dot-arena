@@ -17107,3 +17107,247 @@ body * { -webkit-text-stroke-width: 0.3px; }
   .dmg-burst--crit { padding: 30px 46px 28px !important; }
   .dmg-burst-weak { font-size: 20px; }
 }
+
+/* nda-dmg-crit-v4 (2026-12-29 未來指示「クリティカルのときの
+   ダメージウィンドウぐちゃぐちゃだ」「通常ダメの時は白数字、
+   weekで紫、クリティカルはオレンジに」「凝ってね」):
+   原因はクリティカル札+WEAKが数字の下に積み重なり、星型
+   プレートの切り欠きと橙地に黄色文字が埋もれ、狭い画面では
+   札が折り返していたこと。整理: クリティカル札は上、数字は
+   中央、WEAKは下。札はどちらも濃い階段プレート(黒枠つき)に
+   載せて地色から分離し、折り返し禁止・間隔固定・プレート
+   内側に収まる余白にした。色分けは数字(battle.tsx
+   PixelDigits: 通常=白/WEAK=紫/クリティカル=橙、同時は橙
+   優先+WEAK札)とプレート色味を連動。階段バースト+ディザ+
+   黒枠+黄橙WEAK文字は維持。隅のドットきらめきは札・数字に
+   被らない位置だけ。 */
+.dmg-burst { gap: 5px; }
+.dmg-burst-crit, .dmg-burst-weak { white-space: nowrap; }
+.dmg-burst .pixel-digits--dmg { filter: drop-shadow(0 3px 0 rgba(122,53,0,.55)); }
+.dmg-burst .pixel-digits--weak { filter: drop-shadow(0 3px 0 rgba(59,7,100,.6)); }
+.dmg-burst .pixel-digits--crit { filter: drop-shadow(0 3px 0 rgba(127,29,29,.65)) drop-shadow(0 0 7px rgba(255,122,0,.8)); }
+/* WEAK単独: プレートも紫に寄せ、紫数字と一目で分かる形に */
+.dmg-burst--weak:not(.dmg-burst--crit) {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.8) 0 12%, rgba(255,255,255,0) 30%),
+    repeating-conic-gradient(rgba(255,255,255,.16) 0% 25%, rgba(59,7,100,.14) 0% 50%) 0 0 / 8px 8px,
+    radial-gradient(circle at 50% 42%, #f5e8ff 0%, #d8b4fe 40%, #a855f7 76%, #7e22ce 100%) !important;
+  padding: 22px 32px 20px !important;
+  filter:
+    drop-shadow(2.5px 0 0 #2a0a45) drop-shadow(-2.5px 0 0 #2a0a45)
+    drop-shadow(0 2.5px 0 #2a0a45) drop-shadow(0 -2.5px 0 #2a0a45)
+    drop-shadow(0 0 15px rgba(168,85,247,.9)) drop-shadow(0 7px 8px rgba(42,10,69,.55)) !important;
+}
+/* WEAK札: 黄橙グラデ文字のまま、濃い階段プレートを背後に敷く */
+.dmg-burst-weak { margin-top: 2px; }
+.dmg-burst-weak::after {
+  content: ""; position: absolute; inset: -4px -15px; z-index: -2;
+  background: linear-gradient(180deg, #3b0764, #1e0338);
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 0 calc(100% - 4px), 0 4px, 8px 4px);
+  filter: drop-shadow(1.5px 0 0 #12021f) drop-shadow(-1.5px 0 0 #12021f) drop-shadow(0 1.5px 0 #12021f) drop-shadow(0 -1.5px 0 #12021f);
+}
+/* クリティカル: 札(上)→橙数字(中央)→WEAK(下)の三段固定 */
+.dmg-burst--crit {
+  gap: 7px;
+  padding: 27px 34px 25px !important;
+  max-width: min(58vw, 320px);
+}
+.dmg-burst--crit .pixel-digits { order: 2; min-width: 0; max-width: 100%; height: auto; }
+.dmg-burst-crit {
+  order: 1; display: block; margin: 0;
+  padding: 4px 13px 5px;
+  font-size: 13px; line-height: 1; letter-spacing: .14em; text-indent: .14em;
+  color: #ffe95c !important;
+  background: linear-gradient(180deg, #7f1d1d, #450a0a);
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 0 calc(100% - 4px), 0 4px, 8px 4px);
+  filter: drop-shadow(1.5px 0 0 #1a0505) drop-shadow(-1.5px 0 0 #1a0505) drop-shadow(0 1.5px 0 #1a0505) drop-shadow(0 -1.5px 0 #1a0505);
+  text-shadow: 1.5px 1.5px 0 #000 !important;
+}
+.dmg-burst--crit .dmg-burst-weak { order: 3; margin-top: 1px; }
+/* 隅のドットきらめき(札・数字・WEAKに被らない余白だけ) */
+.dmg-burst--crit::before, .dmg-burst--crit::after,
+.dmg-burst--weak:not(.dmg-burst--crit)::before, .dmg-burst--weak:not(.dmg-burst--crit)::after {
+  content: ""; position: absolute; top: 13px; width: 13px; height: 13px;
+  background: #fffbe8;
+  clip-path: polygon(42% 0, 58% 0, 58% 42%, 100% 42%, 100% 58%, 58% 58%, 58% 100%, 42% 100%, 42% 58%, 0 58%, 0 42%, 42% 42%);
+  filter: drop-shadow(1px 1px 0 rgba(20,10,2,.8));
+  animation: nda-dmg-sparkle .5s steps(2, end) infinite alternate;
+  pointer-events: none;
+}
+.dmg-burst--crit::before, .dmg-burst--weak:not(.dmg-burst--crit)::before { left: 15px; }
+.dmg-burst--crit::after, .dmg-burst--weak:not(.dmg-burst--crit)::after { right: 15px; animation-delay: .25s; }
+@keyframes nda-dmg-sparkle { from { opacity: .35; transform: scale(.7); } to { opacity: 1; transform: scale(1.1); } }
+@media (max-width: 380px) {
+  .dmg-burst--crit { padding: 24px 28px 22px !important; }
+  .dmg-burst-crit { font-size: 12px; letter-spacing: .1em; text-indent: .1em; }
+}
+@media (min-width: 1024px) {
+  .dmg-burst--crit { padding: 31px 44px 29px !important; }
+  .dmg-burst-crit { font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dmg-burst--crit::before, .dmg-burst--crit::after,
+  .dmg-burst--weak::before, .dmg-burst--weak::after { animation: none !important; }
+}
+
+/* nda-result-v2 / nda-chest-hold-v1 (2026-12-29 未來指示
+   「勝利画面一新、整えて」「宝箱は画像生成使わないで、工夫
+   して」「長押しで開封、ワクワク感満載で」): 勝利画面は
+   題字(上)→報酬・EXP札→カードEXP(上寄せ)→宝箱(中央)→
+   次へ導線(下)の段組みに整え、地はドット紙吹雪+金色の
+   放射で凝る。宝箱は既存静止画の蓋/本体分離+CSS描画のみ
+   (画像生成・ムービー・粒子DOMなし)。長押しで --nda-charge
+   が増し、震え・蓋の浮き・光漏れ・放射光・きらめき・溜め
+   ゲージが強まる。離すと減って落ち着く。 */
+.nda-result-v2 {
+  background:
+    radial-gradient(circle, rgba(255,233,168,.5) 1.6px, transparent 2.2px) 0 0 / 34px 34px,
+    radial-gradient(circle, rgba(125,211,252,.4) 1.4px, transparent 2px) 17px 21px / 42px 42px,
+    radial-gradient(ellipse at 50% 36%, rgba(255,217,74,.22), transparent 58%),
+    linear-gradient(180deg, rgba(10,16,40,.58), rgba(10,16,40,.2) 42%, rgba(10,16,40,.66)) !important;
+}
+.nda-result-v2--lose {
+  background:
+    radial-gradient(ellipse at 50% 36%, rgba(125,160,255,.14), transparent 58%),
+    linear-gradient(180deg, rgba(6,10,28,.66), rgba(6,10,28,.34) 42%, rgba(6,10,28,.72)) !important;
+}
+.nda-result-rewards {
+  background: linear-gradient(180deg, rgba(20,28,58,.88), rgba(10,16,40,.88));
+  border: 2.5px solid rgba(255,217,120,.9);
+  clip-path: polygon(12px 0, calc(100% - 12px) 0, calc(100% - 12px) 6px, 100% 6px, 100% calc(100% - 6px), calc(100% - 12px) calc(100% - 6px), calc(100% - 12px) 100%, 12px 100%, 12px calc(100% - 6px), 0 calc(100% - 6px), 0 6px, 12px 6px);
+  padding: 8px 26px 10px;
+  filter: drop-shadow(0 5px 0 rgba(0,0,0,.45)) drop-shadow(0 0 16px rgba(244,201,47,.35));
+}
+.nda-result-coin-chip {
+  margin-top: 3px; padding: 2px 14px;
+  font-size: 16px; font-weight: 900; line-height: 1.25; color: #4a3200;
+  background: linear-gradient(180deg, #ffe9a8, #f4b92f);
+  border: 2px solid #8a5a00; border-radius: 999px;
+  box-shadow: 0 3px 0 #8a5a00, inset 0 1.5px 0 rgba(255,255,255,.8);
+  white-space: nowrap;
+}
+.nda-card-exp-panel { max-width: min(430px, 94vw) !important; }
+.nda-card-exp-row {
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 0 calc(100% - 4px), 0 4px, 8px 4px);
+  box-shadow: 0 4px 0 rgba(0,0,0,.4);
+}
+.nda-result-actions button {
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, calc(100% - 10px) 5px, 100% 5px, 100% calc(100% - 5px), calc(100% - 10px) calc(100% - 5px), calc(100% - 10px) 100%, 10px 100%, 10px calc(100% - 5px), 0 calc(100% - 5px), 0 5px, 10px 5px);
+  border-radius: 0 !important;
+}
+.nda-result-actions button:active { transform: translateY(2px); filter: brightness(1.12); }
+
+/* 宝箱長押し: 中央固定・タップ領域は宝箱まわりだけ */
+.nda-chest-hold-wrap {
+  pointer-events: auto !important;
+  touch-action: none; user-select: none; -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent; cursor: pointer; outline: none;
+  --nda-charge: 0;
+}
+.nda-chest-hold-wrap:focus-visible { filter: drop-shadow(0 0 10px rgba(255,233,168,.95)); }
+.nda-chest-hold-stage {
+  position: relative; display: block;
+  width: min(72vw, 340px); aspect-ratio: 1;
+  animation: nda-chest-hold-drop .55s cubic-bezier(.25,1.35,.4,1) both;
+}
+@keyframes nda-chest-hold-drop {
+  0% { transform: translateY(-46dvh) scale(.92); }
+  62% { transform: translateY(2%) scale(1.04,.94); }
+  80% { transform: translateY(-2%) scale(.98,1.03); }
+  100% { transform: translateY(0) scale(1); }
+}
+.nda-chest-hold-rays {
+  position: absolute; inset: -32%; border-radius: 50%; pointer-events: none;
+  background: repeating-conic-gradient(from 0deg, rgba(255,230,140,.55) 0deg 6deg, rgba(255,230,140,0) 6deg 17deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 66%);
+  mask-image: radial-gradient(circle, #000 0%, transparent 66%);
+  opacity: calc(.22 + var(--nda-charge) * .78);
+  transform: scale(calc(.82 + var(--nda-charge) * .3));
+  animation: nda-chest-hold-spin 14s linear infinite;
+}
+@keyframes nda-chest-hold-spin { to { transform: rotate(360deg) scale(calc(.82 + var(--nda-charge) * .3)); } }
+.nda-chest-hold-glow {
+  position: absolute; inset: 4%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(255,240,190,.95) 0%, rgba(255,200,60,.55) 42%, rgba(255,170,0,0) 72%);
+  opacity: calc(.3 + var(--nda-charge) * .7);
+  transform: scale(calc(.8 + var(--nda-charge) * .38));
+}
+.nda-chest-hold-chest {
+  position: absolute !important; left: 50%; top: 50%;
+  width: min(58vw, 272px) !important; aspect-ratio: 1;
+  margin: calc(min(58vw, 272px) / -2) 0 0 calc(min(58vw, 272px) / -2);
+  perspective: 720px;
+  transform: scale(calc(1 + var(--nda-charge) * .07));
+  filter: brightness(calc(1 + var(--nda-charge) * .28)) drop-shadow(0 14px 20px rgba(0,0,0,.6)) drop-shadow(0 0 calc(var(--nda-charge) * 26px) rgba(255,200,60,.95));
+}
+.nda-chest-hold-wrap[data-hold-stage="1"] .nda-chest-hold-chest,
+.nda-chest-hold-wrap[data-hold-stage="2"] .nda-chest-hold-chest {
+  animation: nda-chest-hold-shake .16s steps(2, end) infinite;
+}
+.nda-chest-hold-wrap[data-hold-stage="2"] .nda-chest-hold-chest { animation-duration: .09s; }
+@keyframes nda-chest-hold-shake {
+  0% { transform: translate(calc(var(--nda-charge) * -4px), calc(var(--nda-charge) * 2px)) rotate(calc(var(--nda-charge) * -1.6deg)) scale(calc(1 + var(--nda-charge) * .07)); }
+  50% { transform: translate(calc(var(--nda-charge) * 4px), calc(var(--nda-charge) * -3px)) rotate(calc(var(--nda-charge) * 1.6deg)) scale(calc(1 + var(--nda-charge) * .08)); }
+  100% { transform: translate(calc(var(--nda-charge) * -3px), calc(var(--nda-charge) * -2px)) rotate(calc(var(--nda-charge) * -1deg)) scale(calc(1 + var(--nda-charge) * .07)); }
+}
+/* 溜めるほど蓋が浮いて中から光が漏れる */
+.nda-chest-hold-chest .nda-chest-lid {
+  transform-origin: 50% 97%;
+  transform: rotateX(calc(var(--nda-charge) * 22deg)) translateY(calc(var(--nda-charge) * -3%));
+}
+.nda-chest-hold-chest .nda-chest-inner-glow { opacity: calc(var(--nda-charge) * .95); transform: scale(calc(.5 + var(--nda-charge) * .8)); }
+.nda-chest-hold-leak {
+  position: absolute; left: 6%; right: 6%; top: 42%; height: calc(2px + var(--nda-charge) * 12px);
+  z-index: 4; pointer-events: none; border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #fffbe8 22%, #ffe95c 50%, #fffbe8 78%, transparent);
+  box-shadow: 0 0 calc(4px + var(--nda-charge) * 22px) rgba(255,217,74,.98);
+  opacity: calc(var(--nda-charge) * 1);
+}
+.nda-chest-hold-sparks { position: absolute; inset: 0; pointer-events: none; }
+.nda-chest-hold-sparks i {
+  position: absolute; width: 15px; height: 15px; background: #fff3a6;
+  clip-path: polygon(42% 0, 58% 0, 58% 42%, 100% 42%, 100% 58%, 58% 58%, 58% 100%, 42% 100%, 42% 58%, 0 58%, 0 42%, 42% 42%);
+  filter: drop-shadow(1px 1px 0 rgba(90,58,0,.85));
+  opacity: calc(var(--nda-charge) * 1);
+  animation: nda-dmg-sparkle .42s steps(2, end) infinite alternate;
+}
+.nda-chest-hold-sparks i:nth-child(1) { left: 4%; top: 16%; }
+.nda-chest-hold-sparks i:nth-child(2) { right: 5%; top: 12%; animation-delay: .12s; }
+.nda-chest-hold-sparks i:nth-child(3) { left: 0; top: 46%; animation-delay: .2s; }
+.nda-chest-hold-sparks i:nth-child(4) { right: 0; top: 50%; animation-delay: .06s; }
+.nda-chest-hold-sparks i:nth-child(5) { left: 12%; top: 2%; animation-delay: .16s; }
+.nda-chest-hold-sparks i:nth-child(6) { right: 14%; top: 3%; animation-delay: .28s; }
+.nda-chest-hold-sparks i:nth-child(7) { left: 8%; bottom: 8%; animation-delay: .1s; }
+.nda-chest-hold-sparks i:nth-child(8) { right: 9%; bottom: 6%; animation-delay: .22s; }
+/* 溜めゲージ: 階段セグメントのドットバー */
+.nda-chest-hold-gauge {
+  display: block; width: min(64vw, 300px); height: 18px; margin-top: -6px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 18px, rgba(0,0,0,.55) 18px 21px),
+    linear-gradient(180deg, rgba(20,16,40,.9), rgba(10,8,24,.9));
+  border: 2.5px solid rgba(255,233,168,.95);
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 0 calc(100% - 4px), 0 4px, 8px 4px);
+  box-shadow: 0 4px 0 rgba(0,0,0,.45);
+  overflow: hidden;
+}
+.nda-chest-hold-gauge-fill {
+  display: block; height: 100%;
+  width: calc(var(--nda-charge) * 100%);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 18px, rgba(90,58,0,.5) 18px 21px),
+    linear-gradient(180deg, #fffbe8 0%, #ffe95c 34%, #ffb300 68%, #f45300 100%);
+  box-shadow: 0 0 14px rgba(255,200,60,.95);
+}
+.nda-chest-hold-label { position: relative; z-index: 2; margin-top: 8px !important; }
+.nda-chest-hold-wrap--open { pointer-events: none !important; cursor: default; }
+.nda-chest-hold-wrap--open .nda-chest-hold-rays,
+.nda-chest-hold-wrap--open .nda-chest-hold-glow { opacity: .9; }
+@media (max-height: 700px) {
+  .nda-chest-hold-stage { width: min(62vw, 290px); }
+  .nda-chest-hold-chest { width: min(50vw, 232px) !important; margin: calc(min(50vw, 232px) / -2) 0 0 calc(min(50vw, 232px) / -2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nda-chest-hold-stage, .nda-chest-hold-rays, .nda-chest-hold-sparks i,
+  .nda-chest-hold-wrap[data-hold-stage="1"] .nda-chest-hold-chest,
+  .nda-chest-hold-wrap[data-hold-stage="2"] .nda-chest-hold-chest { animation: none !important; }
+}

@@ -1,3 +1,7 @@
+// nda-story-cast-behind-v3 (2026-12-29 未來指示「キャラは会話
+// ウィンドウ裏に」): 舞台全体を会話窓より後ろのレイヤーにし、
+// 人間キャラは下へ伸ばして下部が窓に隠れる形にした。話者前面・
+// 明るく／非話者後ろ・暗くは舞台内では従来どおり維持。
 // nda-story-cast-layout-v2 (2026-12-29): ADVキャラ配置整理。話者は前面・明るく・
 // 少し大きく、非話者は後ろで暗く、直前話者は一番後ろで最も暗く。
 // レイ左／カイル右、ルミはレイの肩、メリアはカイルの肩、チュリアは
@@ -179,7 +183,7 @@ const BATTLE_BG_BY_EP: Record<number, string> = {
 };
 import { api } from "./api";
 import type { Card } from "./game";
-import { pickStoryEnemyKind, preloadStorySheets, storySheetUrl, type StoryEnemyKind } from "./story-enemies";
+import { pickStoryEnemyKind, pickStoryEnemyKinds, preloadStorySheets, storySheetUrl, type StoryEnemyKind } from "./story-enemies";
 import { loadTutorialState } from "./tutorial";
 
 import { viewModule } from "./lazy-recover"; // nda-chunk-recover-v1
@@ -1565,10 +1569,10 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
         foeScale: wave === 1 ? 0.55 : 0.8,
       };
     }
-    const kind = pickStoryEnemyKind(ep.area, attemptSeed + ep.n * 1009 + wave * 131);
+    const trio = pickStoryEnemyKinds(ep.area, attemptSeed + ep.n * 1009 + wave * 131, 3);
+    const kind = trio[0]!;
     const lv = ep.lv + (wave - 1) * 2 + (isBossEp(ep) && wave >= wavesOf(ep) ? 2 : 0);
-    const minionKinds = [pickStoryEnemyKind(ep.area, attemptSeed + ep.n * 733 + wave * 197 + 41),
-                pickStoryEnemyKind(ep.area, attemptSeed + ep.n * 389 + wave * 271 + 83)];
+    const minionKinds = trio.slice(1);
     return {
       kind, lv,
       // nda-enemy-hp-gentle-v1: LvでHPが上がりすぎないよう緩やかに
@@ -1757,15 +1761,16 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
         {isDark && <div aria-hidden="true" className="absolute inset-0" style={{ background: "radial-gradient(ellipse at 50% 45%, #241a0c 0%, #000 72%)" }} />}
         {scene === "pinch" && <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ animation: "ndaAdvPinch .55s linear infinite" }} />}
         <div className="relative mx-auto flex h-full w-full max-w-[680px] flex-col" style={{ height: "100dvh" }}>
-          {/* 立ち絵・敵の舞台 */}
-          <div className="relative min-h-0 flex-1">
+          {/* 立ち絵・敵の舞台: nda-story-cast-behind-v3 会話窓(z-20)
+              より必ず後ろ。舞台に z-0 の重なり文脈を作り、話者の
+              zIndex 30/31 が窓の上へ出ないようにする */}
+          <div className="relative z-0 min-h-0 flex-1" data-nda-story-stage="behind-window">
             {ambush && (
               <img src={dopaBossAura} alt="" draggable={false} aria-hidden="true"
                 className="pointer-events-none absolute select-none"
                 style={{ width: "min(560px,96vw)", aspectRatio: "1", left: "50%", bottom: "4%", marginLeft: "min(-280px,-48vw)", opacity: 0.8, animation: "ndaAdvSpin 16s linear infinite" }} />
             )}
-            {ambush && [0, 1, 2].map((i) => {
-              const kind = pickStoryEnemyKind("forest", 5000 + i * 331);
+            {ambush && pickStoryEnemyKinds("forest", 5000, 3).map((kind, i) => {
               return (
                 <span key={i} aria-hidden="true" className="absolute block"
                   style={{
@@ -1832,9 +1837,9 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               const hasRei = adv.cast.some((x) => x.who === "レイ");
               const hasKyle = adv.cast.some((x) => x.who === "カイル");
               const slot = c.who === "レイ"
-                ? { left: hasKyle ? "0.5%" : "4%", bottom: "-3%", width: hasKyle ? "42%" : "46%" }
+                ? { left: hasKyle ? "0.5%" : "4%", bottom: "-11%", width: hasKyle ? "44%" : "48%" }
                 : c.who === "カイル"
-                  ? { left: hasRei ? "45.5%" : "40%", bottom: "-3%", width: hasRei ? "54%" : "56%" }
+                  ? { left: hasRei ? "45.5%" : "40%", bottom: "-11%", width: hasRei ? "56%" : "58%" }
                   : c.who === "ルミ"
                     ? { left: "31%", bottom: "38%", width: "23%" }
                     : c.who === "メリア"
@@ -1938,7 +1943,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
             </div>
           )}
           {/* 会話窓（白＋金・名前帯。羊皮紙なし） */}
-          <div className="relative z-10 px-3 pb-4" style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}>
+          <div className="relative z-20 px-3 pb-4" data-nda-conv-window="front" style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}>
             {line.who && (
               <div key={line.who} className="relative z-10 ml-4 inline-block rounded-t-2xl px-5 py-1.5 text-[17px] font-black"
                 style={{ animation: "ndaAdvNamePop .35s cubic-bezier(.2,1.6,.4,1) both", background: "linear-gradient(180deg,#8a5a1e,#6b4210)", color: "#fff3cf", border: "2.5px solid #d9a83c", borderBottom: "none", textShadow: "0 2px 0 rgba(0,0,0,.4)" }}>
