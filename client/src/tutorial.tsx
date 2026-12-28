@@ -418,13 +418,13 @@ const STEPS: Record<string, StepDef> = {
   },
   "deck-done-talk": { talk: [
     "保存できたわね♡　保存したデッキはバトルでそのまま使えるの",
-    "…あら、マスター。広場の方が騒がしいわ。何か起きてるみたい", // nda-opening-polish-v1 予兆だけ、現象説明は繰り返さない
+    "…あら、マスター。広場の方で、カードから飛び出したモンスターが暴れてるわね", // nda-opening-polish-v1 予兆だけ、現象説明は繰り返さない
     "最後にバトルも実際にやってみましょ。引いた子に、レンタルカードを2枚貸してあげるわ♡",
   ] },
   // nda-first-flow-no-home-v1: 敵はアリーナ王国の広場の場面に
   // 現れ、タップすると既存バトル仕様で実操作バトルに入る。
   "battle-enemy-talk": { talk: [
-    "見て、マスター。広場のガチャのそばに、スライムとモンスタービートルとバーバリアンが現れたわ。カードから飛び出した子たちね", // nda-tutorial-foes-v1 出現はここだけ
+    "見て、マスター。カードから飛び出した子たちが暴れてるわね", // nda-tutorial-foes-v1 出現はここだけ
     "引いた子1枚とレンタル2枚、合わせて3枚で戦うのよ♡",
     "相手を倒せば勝ち。敵をタップして、バトルをはじめましょ",
   ] },
@@ -944,7 +944,7 @@ export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon, onG
           >
             <style>{`@keyframes nda-tut-enemy-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}`}</style>
             <span aria-hidden="true" style={{ display: "flex", alignItems: "flex-end", justifyContent: "center", gap: 4 }}>
-              <img src={monsterBeetleArt} alt="" draggable={false} style={{ width: 86, height: 120, objectFit: "cover", borderRadius: 12 }} />
+              <img src={monsterBeetleArt} alt="" draggable={false} style={{ width: 96, height: 120, objectFit: "contain", filter: "drop-shadow(0 0 14px rgba(220,120,255,0.85))" }} />
             <span
               aria-hidden="true"
               style={{
@@ -956,10 +956,10 @@ export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon, onG
                 filter: "drop-shadow(0 0 16px rgba(220,120,255,0.95))",
               }}
             />
-              <img src={barbarianArt} alt="" draggable={false} style={{ width: 86, height: 120, objectFit: "cover", borderRadius: 12 }} />
+              <img src={barbarianArt} alt="" draggable={false} style={{ width: 96, height: 120, objectFit: "contain", filter: "drop-shadow(0 0 14px rgba(220,120,255,0.85))" }} />
             </span>
             <span style={{ display: "block", marginTop: 6, fontSize: 20, fontWeight: 900, textShadow: "0 2px 0 #3a005c" }}>
-              スライム・モンスタービートル・バーバリアン
+              スライムたち
             </span>
             <span style={{ display: "block", marginTop: 2, fontSize: 14, fontWeight: 900, color: "#ffd9ff" }}>
               タップしてバトル！
