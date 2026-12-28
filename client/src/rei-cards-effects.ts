@@ -9,4 +9,6 @@ export const REI_CARDS_EFFECTS: Record<string, any> = {
   "turtle-king": { kind: "turtleKingWisdom", abilityName: "年の功", s1: "キングスピン", s1Status: null, s1Chance: 0, s1Range: "近", s1Scope: "単", s1Ct: 0, s2: "ウォーターブレス", s2Status: null, s2Chance: 0, s2Range: "遠", s2Scope: "全", s2Ct: 0 },
   "omatsuri-man": { kind: "omatsuriFestival", abilityName: "祭り囃子", s1: "神輿アタック", s1Status: null, s1Chance: 0, s1Range: "近", s1Scope: "単", s1Ct: 0, s2: "提灯投げ", s2Status: null, s2Chance: 0, s2Range: "遠", s2Scope: "全", s2Ct: 1 },
   "ultra-bird": { kind: "ultraBirdRainbow", abilityName: "虹の羽衣", s1: "ウルトラダイブ", s1Status: null, s1Chance: 0, s1Range: "近", s1Scope: "単", s1Ct: 0, s2: "虹色の羽根", s2Status: null, s2Chance: 0, s2Range: "遠", s2Scope: "全", s2Ct: 1 },
-}; // nda-ep2-wave2-v1
+  "monster-beetle": { kind: "monsterBeetleShell", abilityName: "硬い甲殻", s1: "角突進", s1Status: null, s1Chance: 0, s1Range: "近", s1Scope: "単", s1Ct: 0, s2: "甲殻震動", s2Status: null, s2Chance: 0, s2Range: "遠", s2Scope: "全", s2Ct: 1 }, // nda-tutorial-foes-v1
+  "barbarian": { kind: "barbarianBlood", abilityName: "荒野の血", s1: "大斧振り下ろし", s1Status: null, s1Chance: 0, s1Range: "近", s1Scope: "単", s1Ct: 0, s2: "雄叫び", s2Status: null, s2Chance: 0, s2Range: "遠", s2Scope: "全", s2Ct: 1 }, // nda-tutorial-foes-v1
+}; // nda-ep2-wave2-v1 nda-tutorial-foes-v1

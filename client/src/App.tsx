@@ -65,6 +65,7 @@ import { LoopPlayer, audioCtx, clearMusicDuck, duckMusicExcept, evictAudioBuffer
 import navSummonIcon from "./assets/nav-carddas-gacha.webp"; // nda-bottom-nav-v2 ガチャはカードダス機（召喚陣ではない）
 import castleTownBg from "./assets/castle-town-bg.webp";
 import homeCastleTownBrightBg from "./assets/home-castle-town-bright-bg.webp"; // nda-home-bg-castle-town-bright-v1
+import kingdomPlazaGachaBg from "./assets/kingdom-plaza-gacha-bg.webp"; // nda-ep1-ep2-rewrite-v1 王国広場＋ネームドガチャ機（チュートリアル敵出現・バトル背景）
 import hiunCityBgArt from "./assets/hiun-city-art-v1.webp"; // nda-hiun-city-bg-v1 SPカード「ヒウンシティ」入手で解放されるホーム背景（SPカード絵の横構図を流用・文字なし）
 import magicGacha2Tier from "./assets/magic-gacha-2tier.webp";
 // nda-gacha-tap-instant-v1: 候補1「重いガチャ機」の0.1〜0.5秒切り抜きMP3
@@ -7982,7 +7983,7 @@ export function App() {
   useEffect(() => {
     // nda-title-bgm-first-tap-v1: 王国到着前の無音はタイトルを
     // 抜けてから。タイトル滞在中は初回でもタイトルBGMを鳴らす。
-    const inBattle = battleActive || (tab === "battle" && rankBgmActive) || (openingEligible && titleState === "gone"); // nda-opening2-v1 アリーナ王国に着くまでBGM無音
+    const inBattle = battleActive || (tab === "battle" && rankBgmActive); // nda-ep1-bgm-v1 王国到着まで無音を廃止（広場・森・王国BGMはstoryBgmUrlで場面連動）
     if (!menuBgmRef.current || menuBgmUrlRef.current !== effectiveBgmUrl) {
       if (menuBgmRef.current) {
         // nda-home-bgm-crossfade-v1: 旧曲は長めにフェードアウト、
@@ -8310,6 +8311,8 @@ export function App() {
               enemyAtk: 24,
               enemyLv: 1,
               areaId: "rugaria",
+              tutorial: true, // nda-tutorial-foes-v1 敵3体固定・1ターン目SPチャンスなし・レアリティなし
+              battleBg: kingdomPlazaGachaBg, // nda-ep1-ep2-rewrite-v1 広場＋ガチャ機背景
               deckCardIds: tutorialBattle.cardIds,
               deckItemIds: tutorialBattle.itemIds,
               onEnd: (won: boolean) => {
@@ -8646,7 +8649,11 @@ export function App() {
             if (titleState !== "show") return;
             // nda-title-bgm-first-tap-v1: 最初の操作はBGM開始
             // だけ（タイトル滞在）。解錠済みなら即開始。
-            if (!titleAudioArmedRef.current && audioCtx()?.state !== "running") {
+            // nda-title-bgm-first-tap-v2: pointerdownの解錠でclick時点に
+            // ctxがrunning化する競合があり、ctx状態で判定すると最初の
+            // タップで開始してしまいタイトルBGMが聞こえなかった。
+            // 判定はarmedフラグだけにし、1回目は必ず滞在して鳴らす。
+            if (!titleAudioArmedRef.current) {
               armTitleAudio();
               menuBgmRef.current?.play();
               return;

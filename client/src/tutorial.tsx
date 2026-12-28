@@ -18,7 +18,9 @@
 import { useEffect, useRef, useState } from "react";
 import guideSprite from "./assets/churia-guide-v3.webp"; // 案内役チュリア（カードの妖精）
 import storySprites from "./assets/story-sprites.webp"; // nda-tutorial-battle-v1 王国に現れる敵（スライム）
-import kingdomPlazaBg from "./assets/home-castle-town-bright-bg.webp"; // nda-first-flow-no-home-v1 王国の広場の場面（ホーム画面の代わり）
+import kingdomPlazaBg from "./assets/kingdom-plaza-gacha-bg.webp"; // nda-ep1-ep2-rewrite-v1 王国の広場＋ネームドガチャ機（敵出現時に背景にガチャがある）
+import monsterBeetleArt from "./assets/monster-beetle-art.webp"; // nda-tutorial-foes-v1
+import barbarianArt from "./assets/barbarian-art.webp"; // nda-tutorial-foes-v1
 import { playTypeBlip } from "./audio";
 import type { Card } from "./game";
 
@@ -421,9 +423,9 @@ const STEPS: Record<string, StepDef> = {
   // nda-first-flow-no-home-v1: 敵はアリーナ王国の広場の場面に
   // 現れ、タップすると既存バトル仕様で実操作バトルに入る。
   "battle-enemy-talk": { talk: [
-    "見て、マスター。広場にスライムが現れたわ。カードから飛び出した子ね", // nda-opening-polish-v1 出現はここだけ
+    "見て、マスター。広場のガチャのそばに、スライムとモンスタービートルとバーバリアンが現れたわ。カードから飛び出した子たちね", // nda-tutorial-foes-v1 出現はここだけ
     "引いた子1枚とレンタル2枚、合わせて3枚で戦うのよ♡",
-    "相手を倒せば勝ち。スライムをタップして、バトルをはじめましょ",
+    "相手を倒せば勝ち。敵をタップして、バトルをはじめましょ",
   ] },
   "battle-enemy": {
     wait: "敵をタップしてバトルをはじめてちょうだい♡",
@@ -443,9 +445,9 @@ const STEPS: Record<string, StepDef> = {
   // そのまま森へ放り出さず、チュリアが現象・目的・調査の道筋を
   // 会話でつないでからストーリーモードへ持っていく。
   "battle-done-talk": { talk: [
-    "やったわね、マスター♡　広場のスライムを倒したわ",
+    "やったわね、マスター♡　広場の3体を倒したわ",
     "SPカードは「SPチャンス！」の時に使えるの。1試合に最大3枚までよ",
-    "……ねえ、マスター。今のスライム、見た？　あれが石像の前で話した騒ぎそのものよ",
+    "……ねえ、マスター。今の3体、見た？　あれが石像の前で話した騒ぎそのものよ",
     "カードからモンスターが飛び出して、人を襲う。アリーナ王国の中まで来るなんて、騒ぎは広がってるわ",
     "放っておいたら、王国のガチャから生まれた子たちまで巻き込まれちゃう。だから、原因を止めに行くの",
     "王国の人たちの話では、騒ぎが最初に起きたのは氷山の国ルーガリアらしいの。ガチャそのものが邪霊化した、って噂よ",
@@ -925,7 +927,7 @@ export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon, onG
           <button
             type="button"
             data-nda-tut="battle-enemy"
-            aria-label="スライムとバトルする"
+            aria-label="スライムたちとバトルする"
             onClick={() => { setStep("battle-fight"); onStartBattle?.(); }}
             className="font-dot"
             style={{
@@ -937,10 +939,12 @@ export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon, onG
             }}
           >
             <style>{`@keyframes nda-tut-enemy-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}`}</style>
+            <span aria-hidden="true" style={{ display: "flex", alignItems: "flex-end", justifyContent: "center", gap: 4 }}>
+              <img src={monsterBeetleArt} alt="" draggable={false} style={{ width: 86, height: 120, objectFit: "cover", borderRadius: 12 }} />
             <span
               aria-hidden="true"
               style={{
-                display: "block", width: 150, height: 150, margin: "0 auto",
+                display: "block", width: 130, height: 130, margin: "0 auto",
                 backgroundImage: `url(${storySprites})`,
                 backgroundSize: "400% 200%",
                 backgroundPosition: "0% 100%",
@@ -948,8 +952,10 @@ export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon, onG
                 filter: "drop-shadow(0 0 16px rgba(220,120,255,0.95))",
               }}
             />
-            <span style={{ display: "block", marginTop: 6, fontSize: 22, fontWeight: 900, textShadow: "0 2px 0 #3a005c" }}>
-              スライム
+              <img src={barbarianArt} alt="" draggable={false} style={{ width: 86, height: 120, objectFit: "cover", borderRadius: 12 }} />
+            </span>
+            <span style={{ display: "block", marginTop: 6, fontSize: 20, fontWeight: 900, textShadow: "0 2px 0 #3a005c" }}>
+              スライム・モンスタービートル・バーバリアン
             </span>
             <span style={{ display: "block", marginTop: 2, fontSize: 14, fontWeight: 900, color: "#ffd9ff" }}>
               タップしてバトル！

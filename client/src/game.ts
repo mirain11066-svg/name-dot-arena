@@ -140,6 +140,7 @@ export function defenseOf(c: {
   if (c.name === "セイカ") return 38 + lvBonus; // nda-seika-za-v1 指定ぼうぎょ38
   if (c.name === "紅殻魔スコルパイド") return 42 + lvBonus; // nda-scorpiad-v1 指定ぼうぎょ42
   if (c.name === "もぐらねこ") return 30 + lvBonus; if (c.name === "つよつよドラゴン") return 34 + lvBonus; if (c.name === "さいきょーペンギン") return 40 + lvBonus; if (c.name === "エレキビー") return 28 + lvBonus; if (c.name === "サラマンド") return 30 + lvBonus; if (c.name === "タートルキング") return 42 + lvBonus; if (c.name === "お祭り男") return 28 + lvBonus; if (c.name === "ウルトラバード") return 30 + lvBonus; // nda-rei-cards-v1 nda-ep2-wave2-v1 指定ぼうぎょ
+  if (c.name === "モンスタービートル") return 38 + lvBonus; if (c.name === "バーバリアン") return 30 + lvBonus; // nda-tutorial-foes-v1 指定ぼうぎょ
   if (c.name === "ソーサラー") return 38 + lvBonus; // nda-sorcerer-mission-v1 指定ぼうぎょ38
   if (c.name === "ビーデル") return 33 + lvBonus; // nda-videl-v1 指定ぼうぎょ33
   if (c.name === "イベルタル") return 38 + lvBonus; // nda-yveltal-v2 指定ぼうぎょ38
@@ -13973,7 +13974,7 @@ export function skillEfficacyVs(
 // on the server. super/sp are legacy ids that are never
 // nda-sp-abolish-v1: legacy QR codes normalize sp->SSR,
 // splr->LR, super->SR on decode; never assigned or shown.
-export const RARITY_LABEL: Record<string, string> = {
+export const RARITY_LABEL: Record<string, string> = { none: "", // nda-story-rarity-none-v1 カードモンスター以外のストーリー敵はレアリティなし表示
   normal: "N",
   rare: "R",
   sr: "SR", super: "SR", // nda-yw3-rarity-fix-v1
@@ -13982,7 +13983,7 @@ export const RARITY_LABEL: Record<string, string> = {
   lr: "LR",
 };
 
-export const RARITY_STARS: Record<string, string> = {
+export const RARITY_STARS: Record<string, string> = { none: "",
   normal: "★",
   rare: "★★",
   sr: "★★★", super: "★★★",

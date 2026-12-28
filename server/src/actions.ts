@@ -90,6 +90,7 @@ import { LINDVERNE_RARITY } from "./cards/lindverne-20261228"; // nda-lindverne-
 import { MOTSUAKI_GAKI_RARITY } from "./cards/motsuaki-gaki-20261228"; // nda-motsuaki-gaki-v1
 import { IRONVALIANT_RARITY } from "./cards/ironvaliant-20261228"; // nda-ironvaliant-v2
 import { REI_CARDS_RARITY } from "./cards/rei-cards-20261228"; // nda-rei-cards-v1 固定5枚
+import { TUTORIAL_FOES_RARITY } from "./cards/tutorial-foes-20261229"; // nda-tutorial-foes-v1
 import { SORCERER_RARITY, sorcerer20261228Card } from "./cards/sorcerer-20261228"; // nda-sorcerer-mission-v1
 import { OWARI_RARITY } from "./cards/owari-20261228"; // nda-owari-v1
 import { UMBREON_RARITY } from "./cards/umbreon-20261228"; // nda-umbreon-v2
@@ -1769,6 +1770,7 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   if (species && IRONVALIANT_RARITY[species]) return IRONVALIANT_RARITY[species] as StrengthRarity; // nda-ironvaliant-v2 SSR
   if (species && SORCERER_RARITY[species]) return SORCERER_RARITY[species] as StrengthRarity; // nda-sorcerer-mission-v1 SSR
   if (species && REI_CARDS_RARITY[species]) return REI_CARDS_RARITY[species] as StrengthRarity; // nda-rei-cards-v1 もぐらねこN・つよつよドラゴンSR・さいきょーペンギンR・エレキビーSR・サラマンドR
+  if (species && TUTORIAL_FOES_RARITY[species]) return TUTORIAL_FOES_RARITY[species] as StrengthRarity; // nda-tutorial-foes-v1 R固定
   if (species && OWARI_RARITY[species]) return OWARI_RARITY[species] as StrengthRarity; // nda-owari-v1 SSR
   if (species && UMBREON_RARITY[species]) return UMBREON_RARITY[species] as StrengthRarity; // nda-umbreon-v2 SR
   if (species && YVONNE_RARITY[species]) return YVONNE_RARITY[species] as StrengthRarity; // nda-yvonne-v1 UR
@@ -5573,7 +5575,7 @@ export const Actions = {
         "バクオング", "ばくおんぐ", "Exploud", // nda-exploud-v2 所持済み旧バクオングを乃木憂助仕様・新絵へ寄せる（species exploud維持）
         "マスカーニャ", "ますかーにゃ", "Meowscarada", // nda-meowscarada-v2 所持済み旧マスカーニャを乃木憂助仕様・新絵へ寄せる（species meowscarada維持）
         "ソーサラー", "そーさらー", // nda-sorcerer-mission-v1 所持済みを固定仕様・絵へ寄せる
-        "もぐらねこ", "つよつよドラゴン", "さいきょーペンギン", "エレキビー", "えれきびー", "サラマンド", "さらまんど", "タートルキング", "たーとるきんぐ", "お祭り男", "おまつりおとこ", "ウルトラバード", "うるとらばーど", // nda-rei-cards-v1 nda-ep2-wave2-v1 所持済みを固定仕様・絵へ寄せる
+        "もぐらねこ", "つよつよドラゴン", "さいきょーペンギン", "エレキビー", "えれきびー", "サラマンド", "さらまんど", "タートルキング", "たーとるきんぐ", "お祭り男", "おまつりおとこ", "ウルトラバード", "うるとらばーど", "モンスタービートル", "もんすたーびーとる", "バーバリアン", "ばーばりあん", // nda-tutorial-foes-v1 所持済みを固定仕様・絵へ寄せる // nda-rei-cards-v1 nda-ep2-wave2-v1 所持済みを固定仕様・絵へ寄せる
         "スベテ・ウバウネ", "すべて・うばうね", // nda-subete-ubaune-v1 所持済みを乃木憂助仕様・新絵へ寄せる
         "ジャローダ", "じゃろーだ", "Serperior", // nda-serperior-v2 所持済み旧ジャローダを乃木憂助仕様・新絵へ寄せる（species serperior維持）
         "レミエール・ダン", "れみえーる・だん", "レミエール", "れみえーる", "Remielle Dan", // nda-remielle-dan-v1 所持済み旧レミエール・ダンを乃木憂助仕様・新絵へ寄せる
