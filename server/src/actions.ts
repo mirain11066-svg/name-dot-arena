@@ -45,6 +45,7 @@ import { SHINGEKI_RARITY } from "./cards/shingeki-20261224"; // nda-shingeki-100
 import { BLACKCLOVER_RARITY } from "./cards/blackclover-20261224"; // nda-blackclover-100-v1
 import { TOKYOGHOUL_RARITY } from "./cards/tokyoghoul-20261224"; // nda-tokyoghoul-98-v1
 import { ANSATSU_RARITY } from "./cards/ansatsu-20261224"; // nda-ansatsu-99-v1
+import { DRSTONE_RARITY } from "./cards/ds-20261224"; // nda-drstone-100-v1
 import { KORUNI_RARITY } from "./cards/koruni-20261224"; // nda-koruni-v1
 import { ROHAN_RARITY } from "./cards/rohan-20261226"; // nda-rohan-v1
 import { JOSUKE_RARITY } from "./cards/josuke-20261226"; // nda-josuke-v1
@@ -1788,6 +1789,7 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   if (species && ROHAN_RARITY[species]) return ROHAN_RARITY[species] as StrengthRarity; // nda-rohan-v1 SSR
   if (species && KORUNI_RARITY[species]) return KORUNI_RARITY[species] as StrengthRarity; // nda-koruni-v1 SSR
   if (species && ANSATSU_RARITY[species]) return ANSATSU_RARITY[species] as StrengthRarity; // nda-ansatsu-99-v1
+  if (species && DRSTONE_RARITY[species]) return DRSTONE_RARITY[species] as StrengthRarity; // nda-drstone-100-v1
   if (species && TOKYOGHOUL_RARITY[species]) return TOKYOGHOUL_RARITY[species] as StrengthRarity; // nda-tokyoghoul-98-v1
   if (species && BLACKCLOVER_RARITY[species]) return BLACKCLOVER_RARITY[species] as StrengthRarity; // nda-blackclover-100-v1
   if (species && SHINGEKI_RARITY[species]) return SHINGEKI_RARITY[species] as StrengthRarity; // nda-shingeki-100-v1
@@ -6321,8 +6323,8 @@ export const Actions = {
   }),
 
   claimStoryReward: defineAction({
-    description: "Claims the one-time story reward: episode 1 forest chest 300CP, episodes 2-14 first-clear CP + gacha tickets (nda-story-adv-v1 / nda-story-single-v4 / nda-story-churia-faces-chest-v1).",
-    request: z.object({ episode: z.number().int().min(1).max(14) }),
+    description: "Claims the one-time first-clear reward (CP + gacha tickets) for a story episode 2-14 (nda-story-adv-v1 / nda-story-single-v4).",
+    request: z.object({ episode: z.number().int().min(2).max(14) }),
     response: z.object({
       rewardLabel: z.string(), ticketsGained: z.number(), cpGained: z.number(),
     }),
@@ -6341,9 +6343,7 @@ export const Actions = {
       const cpGained = await awardCpAmount(ctx, def.cp);
       ctx.invalidateQueries();
       return {
-        rewardLabel: def.tickets > 0
-          ? `初回クリア報酬 ${def.cp.toLocaleString()}CP・チケット${def.tickets}枚`
-          : `宝箱から${def.cp.toLocaleString()}CP`,
+        rewardLabel: `初回クリア報酬 ${def.cp.toLocaleString()}CP・チケット${def.tickets}枚`,
         ticketsGained: def.tickets, cpGained,
       };
     },

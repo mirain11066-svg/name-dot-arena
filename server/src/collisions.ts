@@ -275,8 +275,8 @@ export const SUMMON_NAME_COLLISIONS: Record<string, { name: string; work: string
   "ぱっく": [{ name: "パック", work: "Re:ゼロから始める異世界生活" }, { name: "パック（ベルセルク）", work: "ベルセルク" }],
   "マルコ": [{ name: "マルコ", work: "ONE PIECE" }, { name: "戦場マルコ", work: "未来日記" }, { name: "マルコ・エスポジト", work: "彼方のアストラ" }],
   "まるこ": [{ name: "マルコ", work: "ONE PIECE" }, { name: "戦場マルコ", work: "未来日記" }, { name: "マルコ・エスポジト", work: "彼方のアストラ" }],
-  "レイ": [{ name: "綾波レイ", work: "新世紀エヴァンゲリオン" }, { name: "レイ（ご注文はうさぎですか？）", work: "ご注文はうさぎですか？" }, { name: "レイ・ホシジマ", work: "彼方のアストラ" }],
-  "れい": [{ name: "綾波レイ", work: "新世紀エヴァンゲリオン" }, { name: "レイ（ご注文はうさぎですか？）", work: "ご注文はうさぎですか？" }, { name: "レイ・ホシジマ", work: "彼方のアストラ" }],
+  "レイ": [{ name: "綾波レイ", work: "新世紀エヴァンゲリオン" }, { name: "レイ（ご注文はうさぎですか？）", work: "ご注文はうさぎですか？" }, { name: "レイ・ホシジマ", work: "彼方のアストラ" }, { name: "レイ（Dr.STONE）", work: "Dr.STONE" }],
+  "れい": [{ name: "綾波レイ", work: "新世紀エヴァンゲリオン" }, { name: "レイ（ご注文はうさぎですか？）", work: "ご注文はうさぎですか？" }, { name: "レイ・ホシジマ", work: "彼方のアストラ" }, { name: "レイ（Dr.STONE）", work: "Dr.STONE" }],
   "セイラ": [{ name: "伊久美セイラ", work: "シャドウバース" }, { name: "セイラ・ヴィクシア", work: "彼方のアストラ" }],
   "せいら": [{ name: "伊久美セイラ", work: "シャドウバース" }, { name: "セイラ・ヴィクシア", work: "彼方のアストラ" }],
   // バッチ137: 裸名が他作品と衝突する。
@@ -497,10 +497,10 @@ export const SUMMON_NAME_COLLISIONS: Record<string, { name: string; work: string
   // バッチ117: 裸名が他作品と衝突する。
   "ギド": [{ name: "ギド", work: "転生したらスライムだった件" }, { name: "ギド・ルシオン・デビルーク", work: "ToLOVEる" }],
   "ぎど": [{ name: "ギド", work: "転生したらスライムだった件" }, { name: "ギド・ルシオン・デビルーク", work: "ToLOVEる" }],
-  "レン": [{ name: "レン", work: "ソードアート・オンライン" }, { name: "レン・エルシ・ジュエリア", work: "ToLOVEる" }],
-  "れん": [{ name: "レン", work: "ソードアート・オンライン" }, { name: "レン・エルシ・ジュエリア", work: "ToLOVEる" }],
-  "すず": [{ name: "鹿本すず", work: "メダリスト" }, { name: "花奏すず", work: "あやかしトライアングル" }],
-  "スズ": [{ name: "鹿本すず", work: "メダリスト" }, { name: "花奏すず", work: "あやかしトライアングル" }],
+  "レン": [{ name: "レン", work: "ソードアート・オンライン" }, { name: "レン・エルシ・ジュエリア", work: "ToLOVEる" }, { name: "レン（Dr.STONE）", work: "Dr.STONE" }],
+  "れん": [{ name: "レン", work: "ソードアート・オンライン" }, { name: "レン・エルシ・ジュエリア", work: "ToLOVEる" }, { name: "レン（Dr.STONE）", work: "Dr.STONE" }],
+  "すず": [{ name: "鹿本すず", work: "メダリスト" }, { name: "花奏すず", work: "あやかしトライアングル" }, { name: "すず（Dr.STONE）", work: "Dr.STONE" }],
+  "スズ": [{ name: "鹿本すず", work: "メダリスト" }, { name: "花奏すず", work: "あやかしトライアングル" }, { name: "すず（Dr.STONE）", work: "Dr.STONE" }],
   // バッチ116: 裸名が他作品と衝突する。
   "ララ": [{ name: "ララ・グレイラット", work: "無職転生" }, { name: "ララ（サンリオ）", work: "サンリオ" }, { name: "ララ・サタリン・デビルーク", work: "ToLOVEる" }],
   "らら": [{ name: "ララ・グレイラット", work: "無職転生" }, { name: "ララ（サンリオ）", work: "サンリオ" }, { name: "ララ・サタリン・デビルーク", work: "ToLOVEる" }],
