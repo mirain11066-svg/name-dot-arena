@@ -18603,7 +18603,7 @@ button[aria-label^="ソロプレイ（モードセレクト"]:focus-visible {
 .nda-avatar-v2__plate-name{font-size:clamp(18px,5vw,24px);color:#274b63;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nda-avatar-v2__hero-btn{position:absolute;z-index:4;left:50%;bottom:11%;height:76%;transform:translateX(-50%);
   background:none;border:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.nda-avatar-v2__hero{height:100%;width:auto;max-width:78vw;object-fit:contain;image-rendering:pixelated;
+.nda-avatar-v2__hero{height:100%;width:auto;max-width:78vw;object-fit:contain;image-rendering:auto;
   filter:drop-shadow(0 14px 14px rgba(20,60,30,.35));animation:nda-avatar-v2-pop .28s ease-out,nda-avatar-v2-bob 2.6s ease-in-out .28s infinite}
 @keyframes nda-avatar-v2-pop{from{scale:.9;opacity:.4}to{scale:1;opacity:1}}
 @keyframes nda-avatar-v2-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
@@ -18631,7 +18631,7 @@ button[aria-label^="ソロプレイ（モードセレクト"]:focus-visible {
 .nda-avatar-v2__type{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:88px;
   padding:6px 8px;border-radius:18px;background:#eef7fd;border:2.5px solid #c9dcea;opacity:.72;filter:saturate(.7);
   transition:transform .14s,opacity .14s,filter .14s,box-shadow .14s}
-.nda-avatar-v2__type img{height:74px;width:auto;object-fit:contain;image-rendering:pixelated}
+.nda-avatar-v2__type img{height:74px;width:auto;object-fit:contain;image-rendering:auto}
 .nda-avatar-v2__type-name{font-size:21px;font-weight:900;color:#274b63;white-space:nowrap}
 .nda-avatar-v2__type-sub{font-size:13px;font-weight:900;color:#5b7a8f;background:#fff;border:2px solid #c9dcea;
   border-radius:999px;padding:1px 8px}
@@ -18688,3 +18688,41 @@ button[aria-label^="ソロプレイ（モードセレクト"]:focus-visible {
   .nda-avatar-v2__rays,.nda-avatar-v2__spark,.nda-avatar-v2__hero{animation:none}
   .nda-avatar-v2__type,.nda-avatar-v2__decide{transition:none}
 }
+
+/* nda-lang-v2 (2026-12-29): 言語選択をソシャゲUI定石で作り直し。
+   看板→18言語グリッド→金の決定へ視線一本道、選択中だけ金＋✓で他は減光、
+   48px級タッチ・長ラベル2行余地・押下/選択状態、スマホ/PC一画面。18言語維持。 */
+.nda-lang-v2{display:flex;align-items:center;justify-content:center;padding:calc(var(--shell-top,0px) + 12px) 12px calc(var(--shell-bottom,0px) + 12px);
+  background:linear-gradient(180deg,rgba(64,150,220,.55),rgba(20,60,110,.72));backdrop-filter:blur(3px)}
+.nda-lang-v2__sheet{width:100%;max-width:620px;max-height:100%;overflow-y:auto;overscroll-behavior:contain;
+  display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 16px 16px;text-align:center;
+  background:linear-gradient(180deg,#ffffff,#eef7fd);border:3px solid #d9a83c;border-radius:28px;
+  box-shadow:0 8px 0 rgba(140,100,10,.85),0 28px 56px rgba(10,40,80,.5),inset 0 0 0 2px #fff}
+.nda-lang-v2__title{padding:7px 40px 9px;font-size:clamp(22px,6vw,30px);line-height:1.15;color:#fff;letter-spacing:.08em;
+  text-shadow:0 2px 0 #8a5a00;background:linear-gradient(180deg,#f4c92f,#d99a12);border:3px solid #fff;border-radius:999px;
+  box-shadow:0 5px 0 rgba(140,100,10,.9)}
+.nda-lang-v2__sub{font-size:13px;font-weight:800;color:#5b7a8f}
+.nda-lang-v2__grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;width:100%}
+.nda-lang-v2__grid--settings{margin-top:8px}
+.nda-lang-v2__btn{position:relative;min-height:56px;padding:7px 4px 6px;border-radius:16px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  background:linear-gradient(180deg,#ffffff,#e3f2fd);border:2.5px solid #bcd9ee;color:#5b7a8f;opacity:.78;
+  transition:transform .12s,opacity .12s,box-shadow .12s;-webkit-tap-highlight-color:transparent}
+.nda-lang-v2__btn:active{transform:translateY(2px)}
+.nda-lang-v2__btn.is-selected{opacity:1;transform:translateY(-2px);color:#5a3a00;
+  background:linear-gradient(180deg,#ffe98a,#f4c92f);border:3px solid #a87b14;
+  box-shadow:0 0 18px rgba(255,215,106,.85),0 6px 12px rgba(80,55,0,.28)}
+.nda-lang-v2__label{font-size:14px;font-weight:900;line-height:1.15;overflow-wrap:anywhere}
+.nda-lang-v2__code{font-size:9.5px;font-weight:900;letter-spacing:.14em;opacity:.65}
+.nda-lang-v2__check{position:absolute;right:-6px;top:-6px;width:24px;height:24px;border-radius:50%;display:flex;
+  align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#2a1c00;background:#ffd76a;
+  border:2.5px solid #a87b14;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.nda-lang-v2__decide{position:sticky;bottom:0;width:100%;min-height:64px;border-radius:18px;cursor:pointer;
+  font-size:clamp(19px,5.4vw,24px);font-weight:900;letter-spacing:.06em;color:#5a3a00;
+  background:linear-gradient(180deg,#ffe98a,#f4c92f 55%,#e8a812);border:3px solid #a87b14;
+  box-shadow:0 6px 0 rgba(140,100,10,.95),0 14px 26px rgba(140,100,10,.35),inset 0 2px 0 rgba(255,255,255,.8)}
+.nda-lang-v2__decide:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(140,100,10,.95)}
+.nda-lang-v2__btn:focus-visible,.nda-lang-v2__decide:focus-visible{outline:3px solid #1f7ac0;outline-offset:2px}
+@media (max-width:380px){.nda-lang-v2__grid{gap:7px}.nda-lang-v2__label{font-size:12.5px}.nda-lang-v2__btn{min-height:52px}}
+@media (max-height:640px){.nda-lang-v2__sheet{gap:7px;padding:12px}.nda-lang-v2__btn{min-height:48px}.nda-lang-v2__decide{min-height:56px}}
+@media (prefers-reduced-motion:reduce){.nda-lang-v2__btn{transition:none}}

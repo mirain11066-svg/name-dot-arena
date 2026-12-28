@@ -98,15 +98,16 @@ function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void
       <h2 className="font-dot other-heading">{t(lang, "settings")}</h2>
       <section aria-label={t(lang, "language")} className="mt-3 rounded-2xl px-4 py-3" style={panelStyle}>
         <h3 className="font-dot text-[16px] text-[#7a5200]">{t(lang, "language")}</h3>
-        <div className="mt-2 grid grid-cols-3 gap-2" role="radiogroup" aria-label={t(lang, "language")}>
+        <div className="nda-lang-v2__grid nda-lang-v2__grid--settings" role="radiogroup" aria-label={t(lang, "language")}>
           {LANGUAGES.map((l) => {
             const selected = lang === l.code;
             return (
               <button key={l.code} type="button" role="radio" aria-checked={selected} aria-label={l.label}
                 onClick={() => setLang(l.code)}
-                className="font-dot min-h-[48px] rounded-xl px-1 py-1.5 text-[13px] font-black active:translate-y-[1px]"
-                style={{ background: selected ? "linear-gradient(180deg,#ffe27a,#e8b81e)" : "linear-gradient(180deg,#fffdf4,#e3efff)", border: `2.5px solid ${selected ? "#a87b14" : "#c9b078"}`, color: selected ? "#4a3200" : "#7a6a45" }}>
-                {selected ? "● " : ""}{l.label}
+                className={`nda-lang-v2__btn font-dot${selected ? " is-selected" : ""}`}>
+                {selected && <span className="nda-lang-v2__check" aria-hidden="true">✓</span>}
+                <span className="nda-lang-v2__label">{l.label}</span>
+                <span className="nda-lang-v2__code" aria-hidden="true">{l.code.toUpperCase()}</span>
               </button>
             );
           })}

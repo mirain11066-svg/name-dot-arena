@@ -58,6 +58,9 @@ import homeBgm7Url from "./assets/home-bgm-chill-lofi.mp3";
 // nda-hiun-city-bgm-v1: SPカード「ヒウンシティ」入手で解放される
 // ホームBGM「ヒウンシティ」（未來添付・音圧上げ＋音量控えめ版）
 import hiunCityBgmUrl from "./assets/home-bgm-hiun-city.mp3";
+// nda-title-bgm-otomusu-v1 (2026-12-29 未來指定): タイトルBGM「冒険の書をひらく朝」
+// （音楽：Otomusu https://otomusu.com/ 、規約原文で商用・ゲーム・加工OK、クレジット任意）
+import titleBgmUrl from "./assets/title-bgm.mp3";
 import { LoopPlayer, audioCtx, clearMusicDuck, duckMusicExcept, evictAudioBuffer, installAudioUnlock, loadAudioBuffer, playCoinFanfare, playCoinTick, playFileSe, seBus } from "./audio";
 import navSummonIcon from "./assets/nav-carddas-gacha.webp"; // nda-bottom-nav-v2 ガチャはカードダス機（召喚陣ではない）
 import castleTownBg from "./assets/castle-town-bg.webp";
@@ -7898,7 +7901,7 @@ export function App() {
   const [homeBgmUrl, setHomeBgmUrl] = useState<string>(menuBgmUrl);
   // nda-story-bgm-otomusu-v1: ストーリーの森／草原シーンだけ専用BGMに差し替える
   const [storyBgmUrl, setStoryBgmUrl] = useState<string | null>(null);
-  const effectiveBgmUrl = tab === "story" && storyBgmUrl ? storyBgmUrl : homeBgmUrl;
+  const effectiveBgmUrl = titleState !== "gone" ? titleBgmUrl : tab === "story" && storyBgmUrl ? storyBgmUrl : homeBgmUrl;
   useEffect(() => {
     const candidates = [menuBgmUrl, homeBgm2Url, homeBgm3Url, homeBgm4Url, homeBgm5Url, homeBgm6Url, homeBgm7Url, takadaThemeUrl, inmuKingUrl, hiunCityBgmUrl]; // 7=てーん（高田健志で解放） 8=INMU KING（野獣先輩で解放） 9=ヒウンシティ（SPカード入手で解放、いずれもランダムには入らない）
     if (homeAppearance.bgm !== "random") {
@@ -8408,25 +8411,25 @@ export function App() {
       )}
 
       {langGuide && (
-        <div className="nda-language-guide-v1 fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true" aria-label={t(langPick, "chooseLanguage")}>
-          <div className="font-dot w-full max-w-md rounded-[26px] border-[3px] border-[#a87b14] px-5 py-5 text-center shadow-[0_6px_0_#6e4f08,0_24px_50px_rgba(74,48,8,0.5)]" style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)", maxHeight: "calc(var(--app-h, 100dvh) - 32px)", overflowY: "auto" }}>
-            <h2 className="text-[23px] font-black text-[#4a3200]">{t(langPick, "chooseLanguage")}</h2>
-            <p className="mt-1.5 text-[13.5px] font-bold text-[#7a5a1e]">{t(langPick, "laterChange")}</p>
-            <div className="mt-4 grid grid-cols-3 gap-2" role="radiogroup" aria-label={t(langPick, "language")}>
+        <div className="nda-lang-v2 fixed inset-0 z-[100]" role="dialog" aria-modal="true" aria-label={t(langPick, "chooseLanguage")}>
+          <div className="nda-lang-v2__sheet font-dot">
+            <h2 className="nda-lang-v2__title">{t(langPick, "chooseLanguage")}</h2>
+            <p className="nda-lang-v2__sub">{t(langPick, "laterChange")}</p>
+            <div className="nda-lang-v2__grid" role="radiogroup" aria-label={t(langPick, "language")}>
               {LANGUAGES.map((l) => {
                 const selected = langPick === l.code;
                 return (
                   <button key={l.code} type="button" role="radio" aria-checked={selected} aria-label={l.label}
                     onClick={() => { setLangPick(l.code); setLang(l.code); }}
-                    className="font-dot min-h-[48px] rounded-xl px-1 py-1.5 text-[13px] font-black active:translate-y-[1px]"
-                    style={{ background: selected ? "linear-gradient(180deg,#ffe27a,#e8b81e)" : "linear-gradient(180deg,#fffdf4,#f3e5bd)", border: `2.5px solid ${selected ? "#a87b14" : "#c9b078"}`, color: selected ? "#4a3200" : "#7a6a45" }}>
-                    {selected ? "● " : ""}{l.label}
+                    className={`nda-lang-v2__btn${selected ? " is-selected" : ""}`}>
+                    {selected && <span className="nda-lang-v2__check" aria-hidden="true">✓</span>}
+                    <span className="nda-lang-v2__label">{l.label}</span>
+                    <span className="nda-lang-v2__code" aria-hidden="true">{l.code.toUpperCase()}</span>
                   </button>
                 );
               })}
             </div>
-            <button type="button" className="font-dot mt-4 min-h-[56px] w-full rounded-full border-[3px] border-[#a87b14] text-[18px] font-black text-[#2a1c00] shadow-[0_4px_0_#6e4f08] active:translate-y-[1px]"
-              style={{ background: "linear-gradient(180deg,#ffe27a,#e8b81e)" }}
+            <button type="button" className="nda-lang-v2__decide"
               onClick={() => { setLang(langPick); setLangGuide(false); }}>
               {t(langPick, "decide")}
             </button>
