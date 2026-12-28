@@ -1872,6 +1872,9 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               const meriaIdx = appearIdx("メリア", "meria");
               const lumiIdx = adv.lines.findIndex((l) => l.who === "ルミ");
               const lumiNotYet = c.who === "ルミ" && lumiIdx >= 0 && adv.idx < lumiIdx;
+              // nda-story-cast-big-v1: レイは自己紹介の行から（第2話「待って！」の声だけでは出さず、チュリアも大きく見せない）
+              const reiIdx = adv.lines.findIndex((l) => l.who === "レイ");
+              const reiNotYet = c.who === "レイ" && reiIdx >= 0 && adv.idx < reiIdx;
               const kyleNotYet = c.who === "カイル" && kyleIdx >= 0 && adv.idx < kyleIdx;
               const meriaNotYet = c.who === "メリア" && meriaIdx >= 0 && adv.idx < meriaIdx;
               // 第1話の別れ：人混みへ消えていく地の文では2人とも退場
@@ -1882,28 +1885,29 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               const churiaPopIdx = adv.lines.findIndex((l) => l.scene === "pop");
               const churiaNotYet = c.who === "チュリア" && churiaPopIdx >= 0 && adv.idx < churiaPopIdx;
               // 退場も一瞬で消さず、横へ下がりながらフェードアウト
-              const onStage = showCast && visibleWho.has(c.who) && !churiaNotYet && !kyleNotYet && !meriaNotYet && !lumiNotYet && !vanished;
+              const onStage = showCast && visibleWho.has(c.who) && !churiaNotYet && !kyleNotYet && !meriaNotYet && !lumiNotYet && !reiNotYet && !vanished;
               // nda-story-cast-layout-v2: 固定スロットで被りを解消する。
               // レイ左／カイル右、ルミはレイの内側の肩、メリアはカイルの
               // 外側の肩、チュリアは中央上（人間が片方だけなら空き側上、
               // 主人公側の妖精として会話窓にも顔にも被らない位置）。
               const hasRei = adv.cast.some((x) => x.who === "レイ");
               const hasKyle = adv.cast.some((x) => x.who === "カイル");
+              // nda-story-cast-big-v1: 人間は大きく、妖精は小さく低く（会話窓裏・最大2体維持）
               const slot = c.who === "レイ"
-                ? { left: hasKyle ? "0.5%" : "4%", bottom: "-11%", width: hasKyle ? "44%" : "48%" }
+                ? { left: hasKyle ? "-3%" : "1%", bottom: "-14%", width: hasKyle ? "52%" : "56%" }
                 : c.who === "カイル"
-                  ? { left: hasRei ? "45.5%" : "40%", bottom: "-11%", width: hasRei ? "56%" : "58%" }
+                  ? { left: hasRei ? "42%" : "36%", bottom: "-14%", width: hasRei ? "62%" : "64%" }
                   : c.who === "ルミ"
-                    ? { left: "31%", bottom: "38%", width: "23%" }
+                    ? { left: "34%", bottom: "24%", width: "18%" }
                     : c.who === "メリア"
-                      ? { left: "74%", bottom: "34%", width: "23%" }
+                      ? { left: "78%", bottom: "22%", width: "18%" }
                       : hasRei && hasKyle
-                        ? { left: "39%", bottom: "58%", width: "22%" }
+                        ? { left: "41.5%", bottom: "30%", width: "17%" }
                         : hasRei
-                          ? { left: "66%", bottom: "40%", width: "24%" }
+                          ? { left: "72%", bottom: "22%", width: "18%" }
                           : hasKyle
-                            ? { left: "8%", bottom: "40%", width: "24%" }
-                            : { left: "37%", bottom: "32%", width: "26%" };
+                            ? { left: "10%", bottom: "22%", width: "18%" }
+                            : { left: "40%", bottom: "16%", width: "20%" };
               // 直前話者（2体目の聞き手）は後ろで暗く下げる
               const wasPrev = !speaking && prevSpeaker === c.who;
               const narration = !line.who;
