@@ -6321,8 +6321,8 @@ export const Actions = {
   }),
 
   claimStoryReward: defineAction({
-    description: "Claims the one-time first-clear reward (CP + gacha tickets) for a story episode 2-14 (nda-story-adv-v1 / nda-story-single-v4).",
-    request: z.object({ episode: z.number().int().min(2).max(14) }),
+    description: "Claims the one-time story reward: episode 1 forest chest 300CP, episodes 2-14 first-clear CP + gacha tickets (nda-story-adv-v1 / nda-story-single-v4 / nda-story-churia-faces-chest-v1).",
+    request: z.object({ episode: z.number().int().min(1).max(14) }),
     response: z.object({
       rewardLabel: z.string(), ticketsGained: z.number(), cpGained: z.number(),
     }),
@@ -6341,7 +6341,9 @@ export const Actions = {
       const cpGained = await awardCpAmount(ctx, def.cp);
       ctx.invalidateQueries();
       return {
-        rewardLabel: `初回クリア報酬 ${def.cp.toLocaleString()}CP・チケット${def.tickets}枚`,
+        rewardLabel: def.tickets > 0
+          ? `初回クリア報酬 ${def.cp.toLocaleString()}CP・チケット${def.tickets}枚`
+          : `宝箱から${def.cp.toLocaleString()}CP`,
         ticketsGained: def.tickets, cpGained,
       };
     },

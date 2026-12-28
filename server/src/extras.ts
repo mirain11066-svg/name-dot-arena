@@ -230,11 +230,14 @@ export const mailReadKey = (mailId: string) => `mail-read:${mailId}`;
 export const mailPresentKey = (mailId: string) => `mail-present:${mailId}`;
 export const passwordKey = (passwordId: string) => `password:${passwordId}`;
 
-// ---- ストーリー初回クリア報酬 (nda-story-adv-v1, 2026-12-28) ----
-// 第2〜14話の初回クリアで1回だけ受け取れる（第11〜14話は
-// nda-story-single-v4 で追加）。話クリア自体は
-// クライアント進行（localStorage）で、ここは二重受け取り防止。
+// ---- ストーリー報酬 (nda-story-adv-v1, 2026-12-28) ----
+// 第1話はデミラの森の宝箱300CP（nda-story-churia-faces-chest-v1、
+// 襲われる前・1回だけ）。第2〜14話は初回クリアで1回だけ
+// 受け取れる（第11〜14話は nda-story-single-v4 で追加）。
+// 話クリア自体はクライアント進行（localStorage）で、
+// ここは二重受け取り防止。
 export const STORY_REWARDS: Record<number, { cp: number; tickets: number }> = {
+  1: { cp: 300, tickets: 0 },
   2: { cp: 700, tickets: 10 }, 3: { cp: 900, tickets: 12 },
   4: { cp: 1100, tickets: 14 }, 5: { cp: 1400, tickets: 16 },
   6: { cp: 1700, tickets: 18 }, 7: { cp: 2000, tickets: 20 },

@@ -1,3 +1,7 @@
+// nda-story-churia-faces-chest-v1 (2026-12-28): チュリア表情差分
+// 考え中・おとぼけ・悲しみ・爆笑・真顔を追加し、シーン・台詞と
+// 他者の台詞への反応で自動切替。第1話デミラの森で襲われる前に
+// 宝箱から300CP（1回だけ、CPは通貨でショップで使える説明つき）。
 // nda-story-auto-churia-v1 (2026-12-28): 第1話でチュリアは石像を
 // 調べた後のpop場面で初めて登場（暗転独白・アバター作成・広場では
 // 立ち絵を出さない）。会話AUTOボタン追加（約5秒で自動送り、
@@ -79,6 +83,11 @@ import faceChuriaHappy from "./assets/story-face-churia-happy.webp";
 import faceChuriaWorry from "./assets/story-face-churia-worry.webp";
 import faceChuriaShock from "./assets/story-face-churia-shock.webp";
 import faceChuriaSly from "./assets/story-face-churia-sly.webp";
+import faceChuriaThink from "./assets/story-face-churia-think.webp";
+import faceChuriaSilly from "./assets/story-face-churia-silly.webp";
+import faceChuriaSad from "./assets/story-face-churia-sad.webp";
+import faceChuriaLaugh from "./assets/story-face-churia-laugh.webp";
+import faceChuriaSerious from "./assets/story-face-churia-serious.webp";
 import faceKyleSerious from "./assets/story-face-kyle-serious.webp";
 import faceKyleShock from "./assets/story-face-kyle-shock.webp";
 import faceKyleSmile from "./assets/story-face-kyle-smile.webp";
@@ -263,15 +272,41 @@ function StoryParticles({ kind, count = 12 }: { kind: ParticleKind; count?: numb
   );
 }
 
-// 表情差分：台詞の山場で切り替える（チュリアの黒幕伏線は
-// 「匂い」「ふふ」等の含みのある行だけ、さりげなく細い目に）
+// チュリア表情差分：自分の台詞だけでなく、他者・地の文への
+// 反応もシーンごとに切り替える（考え中・おとぼけ・悲しみ・
+// 爆笑・真顔を含む全9種）。黒幕伏線は「匂い」「ふふ」等の
+// 含みのある行だけ、さりげなく細い目（sly）に留める。
+function churiaFaceFor(who: string, text: string, scene: string): string {
+  // シーン優先：襲撃・宝箱・到着・登場の山場
+  if (scene === "rustle" || scene === "ambush" || scene === "pinch" || scene === "kyle-in") return faceChuriaShock;
+  if (scene === "chest-open") return faceChuriaLaugh;
+  if (scene === "chest") return who === "チュリア" ? faceChuriaSilly : faceChuriaThink;
+  if (scene === "pop") return who === "???" ? faceChuriaLaugh : faceChuriaHappy;
+  if (scene === "hide") return faceChuriaSilly;
+  if (scene === "arrive") return faceChuriaLaugh;
+  if (scene === "meria") return faceChuriaSilly;
+  if (scene === "farewell" && !/ありがとう/.test(text)) return faceChuriaSad;
+  // 驚き・危機
+  if (/何か来る|囲まれた|マ、マスター|来たわ|崩れる|噴き上が|落ちる|揺れて|襲いかか|危ない|下がって|地響き|唸り声|駆け下りて|躍り出た|群れが現れた|吐き出した/.test(text)) return faceChuriaShock;
+  // 悲しみ：別れ・喪失・衰弱した人々
+  if (/お別れ|またどこかでね|消えて、よかった|帰る場所を失う|帰る場所を探してる|戻りたがってる|閉じこもってる|息を潜めて|人影が、ほとんどない|避難した|眠りについた|壊れると|壊れるなんて|引き剥がした|疲れちゃった|手、震えてる|破れたカード|震えている|落としていった|触れたくない思い出|人混みへ消えて/.test(text)) return faceChuriaSad;
+  // 真顔：決意・警告・戦いの号令
+  if (/覚悟はいい|一歩も引けない|集中して|ここからは|本番よ|鎮めなきゃ|終わらせてあげましょ|早く鎮めないと|触っちゃダメ|踏まないであげて|保証する|混乱を止めて|最後の力|今よ、マスター|来るわ|正念場|カードに戻して|突破しましょ|押し切って|間違いないわ。邪霊化|何があっても、アタシはそばに|最後までそばにいる|覚悟してね|覚悟はできてる|止めるまでやる/.test(text)) return faceChuriaSerious;
+  // 考え中：謎・推測・説明の吟味
+  if (/うーん|分からない|何を祀ってた|何が起きた|誰がこんな|どうする？|かしらね|かしら。|思い出|痕跡ね|欠片ね|影響が、ここまで|匂いが、まだ|知らない匂い|調査通り|四つの欠片|原因は|言い伝え|神様を祀ってた|何を聞きたい|いつかね|何を祀|結局|だろう|なぜ|調査|騒ぎを調べ|邪気|痕跡|欠片|祠|石像|台座|古い文字/.test(text)) return faceChuriaThink;
+  // おとぼけ：からかい・とぼけ・茶目っ気
+  if (/あら[、あら]|へえ。そうなの|気のせいよ|どうだったかしら|冗談よ|明日は雪|ビックリさせちゃった|つれない|押しが強い|ファンがついた|人気者|あんらまあ|坊や|諦めましょ|くっついてあげる|温めてあげる/.test(text)) return faceChuriaSilly;
+  // 含み笑い（伏線）
+  if (/匂い|ふふ|さあね|ずーっと前|知ってた|瞳|笑って|久しぶりねぇ|懐かしい|呼ばれてる|約束|神様/.test(text)) return faceChuriaSly;
+  // 心配
+  if (/気をつけ|大丈夫|平気|霧|限界|弱ま|心配|止められなかったら|濃くな|無理しない|熱い|寒い|滑らない|足元/.test(text)) return faceChuriaWorry;
+  // 爆笑・喜び
+  if (/あはは|ははは|笑|楽しみにしてて|楽しかった|綺麗ね|よかったわね|よく頑張った|いい返事|いい子たち|素直|頼もしい|賢い判断|分かってきた|その通り|好きよ|やった|すご|かっこよかった|見事|勝っ|ありがとう|嬉し|うれし/.test(text)) return faceChuriaLaugh;
+  if (scene === "escort" || scene === "talk") return faceChuriaThink;
+  return faceChuriaHappy;
+}
 function faceFor(who: string, text: string, scene: string): string | null {
-  if (who === "チュリア" || (who === "???" && scene !== "kyle-in")) {
-    if (/何か来る|囲まれた|マ、マスター|来るわ|来たわ|正念場|一歩も引けない|最後の力|崩れる|噴き上が|落ちる|揺れて/.test(text)) return faceChuriaShock;
-    if (/匂い|ふふ|さあね|ずーっと前|知ってた|瞳|笑って|久しぶりねぇ|懐かしい|呼ばれてる|約束|いつかね|消えて、よかった|神様/.test(text)) return faceChuriaSly;
-    if (/気をつけ|大丈夫|平気|霧|限界|弱ま|心配|覚悟|止められなかったら|濃くな|無理しない|熱い|寒い/.test(text)) return faceChuriaWorry;
-    return faceChuriaHappy;
-  }
+  if (who === "チュリア" || (who === "???" && scene !== "kyle-in")) return churiaFaceFor(who, text, scene);
   if (who === "カイル" || (who === "???" && scene === "kyle-in")) {
     if (scene === "kyle-in" || /危ない|下がって|任せろ|城門はもうすぐ|船を出せ|掴まれ/.test(text)) return faceKyleShout;
     if (/チュリア……？|お前がついてる/.test(text)) return faceKyleShock;
@@ -965,6 +1000,7 @@ type Save = {
   cleared?: number; resume?: { ep: number; wave?: number } | null; // waveは旧ウェーブ制セーブ互換（無視）
   hp?: Record<string, { hp: number; maxHp: number }>; deckId?: number;
   areaId?: string; unlocked?: number; rewardClaimed?: number[];
+  ep1ChestCp?: boolean; // 第1話宝箱300CP取得済み（サーバー側でも二重防止）
   [k: string]: unknown;
 };
 const SAVE_KEY = "nda-story-v2";
@@ -1036,6 +1072,11 @@ const statueLines = (p: string): Line[] => [
   L("チュリア", "いいわね、マスター。森の道を進んでみましょ。アタシもついていくわ"),
 ];
 const movieLines = (p: string): Line[] => [
+  L("", "デミラの森の道を進むと、木の根元に古い宝箱が置かれていた。", "chest"),
+  L("チュリア", "あら、マスター。宝箱よ。開けてみましょ♡", "chest"),
+  L("", "宝箱を開けると、中から金色のコインが光った。300CPを手に入れた！", "chest-open"),
+  L("チュリア", "CPはこの世界の通貨よ。王国に戻ったら、ショップでアイテムやスリーブを買うときに使えるの", "chest-open"),
+  L("チュリア", "大事に使ってね、マスター♡", "chest-open"),
   L("", "……ガサッ。茂みが大きく揺れた。", "rustle"),
   L("チュリア", "マ、マスター……！　何か来る……！", "rustle"),
   L("", "カードから飛び出したモンスターが、こちらへ襲いかかってきた！", "ambush"),
@@ -1172,7 +1213,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
       const im = new Image(); im.decoding = "async"; im.src = ep.bg;
     }
     const idle2 = window.setTimeout(() => {
-      for (const src of [dopaBurst, dopaConfetti, dopaBossAura, dopaLaurel, dopaFrame, dopaUnlock, chestGold, cpCoin, gachaTicket, faceChuriaHappy, faceChuriaWorry, faceChuriaShock, faceChuriaSly, faceKyleSerious, faceKyleShout, faceMeriaHappy]) {
+      for (const src of [dopaBurst, dopaConfetti, dopaBossAura, dopaLaurel, dopaFrame, dopaUnlock, chestGold, cpCoin, gachaTicket, faceChuriaHappy, faceChuriaWorry, faceChuriaShock, faceChuriaSly, faceChuriaThink, faceChuriaSilly, faceChuriaSad, faceChuriaLaugh, faceChuriaSerious, faceKyleSerious, faceKyleShout, faceMeriaHappy]) {
         const im = new Image(); im.decoding = "async"; im.src = src;
       }
     }, 1200);
@@ -1278,12 +1319,35 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
       case "pinch": if (line.who === "チュリア") playWarningSe(); break;
       case "kyle-in": playWhooshSe(); window.setTimeout(playSlamSe, 180); break;
       case "pop": if (line.who === "チュリア") playSparkleSe(); break;
+      case "chest": if (!line.who) playSparkleSe(); break;
+      case "chest-open": if (!line.who) { try { playFileSe(chestOpenSe, 0.95); } catch { /* ignore */ } window.setTimeout(() => { try { playFileSe(cardGetCoinSe, 0.9); } catch { /* ignore */ } playCoinFanfare(); }, 420); try { navigator.vibrate?.([50, 40, 90]); } catch { /* ignore */ } } break;
       case "meria": playSparkleSe(); break;
       case "arrive": if (!line.who) playSparkleSe(); break;
       case "farewell": if (!line.who) toneSeq([[659, 0, "triangle", 0.4], [523, 0.22, "triangle", 0.55]], 0.08); break;
       default: break;
     }
   }, [adv]);
+
+  // 第1話宝箱300CP：開けた場面で1回だけ付与する。
+  // サーバー（questClaims）／ローカル両方で二重取得を防ぐ。
+  const ep1ChestClaimingRef = useRef(false);
+  useEffect(() => {
+    if (!adv || saveRef.current.ep1ChestCp || ep1ChestClaimingRef.current) return;
+    const line = adv.lines[Math.min(adv.idx, adv.lines.length - 1)];
+    if (line?.scene !== "chest-open") return;
+    ep1ChestClaimingRef.current = true;
+    void (async () => {
+      try {
+        await (api as unknown as { claimStoryReward: (a: { episode: number }) => Promise<{ rewardLabel: string }> }).claimStoryReward({ episode: 1 });
+        persist({ ep1ChestCp: true, rewardClaimed: Array.from(new Set([...(saveRef.current.rewardClaimed ?? []), 1])) });
+        void queryClient.invalidateQueries();
+      } catch (e) {
+        // 取得済みなら二度と呼ばない。通信失敗等は次の行で再試行する。
+        if (String(e).includes("もう受け取っている")) persist({ ep1ChestCp: true });
+        else ep1ChestClaimingRef.current = false;
+      }
+    })();
+  }, [adv, persist, queryClient]);
 
   const castFor = useCallback((lines: Line[]): Cast[] => {
     const speakers = new Set(lines.map((l) => l.who));
@@ -1587,11 +1651,28 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                   }} />
               );
             })}
+            {(scene === "chest" || scene === "chest-open") && (
+              <div aria-hidden="true" className="pointer-events-none absolute z-[4] flex flex-col items-center"
+                style={{ left: "50%", bottom: "6%", transform: "translateX(-50%)" }}>
+                {scene === "chest-open" && (
+                  <div className="mb-1 flex items-center gap-2 rounded-full px-5 py-1.5"
+                    style={{ background: "rgba(90,58,0,.88)", border: "2.5px solid #ffd978", animation: "ndaAdvCoinPop .6s cubic-bezier(.2,1.6,.4,1) both" }}>
+                    <img src={cpCoin} alt="" draggable={false} className="select-none" style={{ width: 30, height: 28, objectFit: "contain" }} />
+                    <span className="text-[24px] font-black leading-none" style={{ color: "#ffe27a" }}>+300 CP</span>
+                  </div>
+                )}
+                <img src={chestGold} alt="" draggable={false} className="select-none"
+                  style={{ width: "min(240px,52vw)", objectFit: "contain", filter: "drop-shadow(0 14px 22px rgba(0,0,0,.55))", animation: scene === "chest-open" ? "ndaAdvChest .8s cubic-bezier(.2,1.4,.4,1) both" : "ndaAdvBob 1.8s ease-in-out infinite" }} />
+              </div>
+            )}
             {adv.cast.map((c, i) => {
               const speaking = line.who === c.who
                 || (c.who === "チュリア" && line.who === "???" && scene !== "kyle-in")
                 || (c.who === "カイル" && line.who === "???" && scene === "kyle-in");
-              const face = speaking ? (faceFor(line.who, line.text, scene) ?? c.img) : c.img;
+              // チュリアは他者・地の文の間もシーンに反応して表情を変える
+              const face = c.who === "チュリア"
+                ? churiaFaceFor(line.who, line.text, scene)
+                : speaking ? (faceFor(line.who, line.text, scene) ?? c.img) : c.img;
               const appeared = c.who !== "カイル" || !["rustle", "ambush", "pinch"].includes(scene);
               const meriaAppeared = c.who !== "メリア" || !["rustle", "ambush", "pinch", "kyle-in", "talk"].includes(scene) || line.who === "メリア";
               // チュリアは石像を調べた後のpop場面で初めて現れる。

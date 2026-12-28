@@ -1267,7 +1267,9 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     s.coins += def.cp;
     save();
     return {
-      rewardLabel: `初回クリア報酬 ${def.cp.toLocaleString()}CP・チケット${def.tickets}枚`,
+      rewardLabel: def.tickets > 0
+        ? `初回クリア報酬 ${def.cp.toLocaleString()}CP・チケット${def.tickets}枚`
+        : `宝箱から${def.cp.toLocaleString()}CP`,
       ticketsGained: def.tickets, cpGained: def.cp,
     };
   },
