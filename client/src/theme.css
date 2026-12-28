@@ -16719,3 +16719,19 @@ html[data-nda-fps="30"] .battle-arena .nda-item-chance-band {
 
 /* nda-shop-shelf-v2: 旧購入画面・リストは出さない（棚画面のみ） */
 .nda-shop-shop [data-nda-shoponly="1"] { display: none !important; }
+
+/* nda-ui-polish-20261229-v1 (2026-12-29 未來指示):
+   1) バトル画面ソロプレイ大ボタンが低すぎて下部ナビに張り
+      付いていたので下余白を足して少し上へ（パネルも連動）。
+   2) メール等の件数バッジがアイコン上へはみ出して画面上部で
+      見切れていたので、アイコン列に上余白を足しバッジのはみ
+      出しも小さくして枠内に収める（PC上部アイコンも同じ）。
+   3) ドット文字が細い: DotGothic16は1ウェイトのみで太字合成も
+      効きにくいので、同色の細い縁取りで字面を太くする。寸法は
+      変えないのでレイアウト・見切れ前提は従来通り。個別に
+      text-stroke指定のある見出し等はそちらが優先される。 */
+button[aria-label^="ソロプレイ（CPU対戦"] { margin-bottom: 16px; }
+.nda-sp-battle-icons { padding-top: 8px; }
+.rivals-top-icon > span[aria-hidden="true"] { top: -3px !important; right: -3px !important; }
+body { font-synthesis-weight: auto; }
+body * { -webkit-text-stroke-width: 0.3px; }

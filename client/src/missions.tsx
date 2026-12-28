@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./api";
 import { CardView } from "./card";
+import { AcquisitionCelebration } from "./acquisition"; // nda-mission-card-get-v1
 import type { Card } from "./game";
 import { FULL_CARD_ART } from "./art/index"; // nda-mission-reward-icon-v1
 import gachaTicketArt from "./assets/ui-gacha-ticket.webp"; // nda-mission-reward-icon-v1
@@ -51,7 +52,12 @@ function MissionRewardIcon({ m }: { m: { rewardKind?: string; rewardAmount?: num
 export function MissionsView() {
   const [kind, setKind] = useState<"daily" | "main">("daily");
   const [notice, setNotice] = useState<string | null>(null);
-  const [gotCard, setGotCard] = useState<Card | null>(null);
+  // nda-mission-card-get-v1 (2026-12-29 未來指示): ミッションで
+  // カードGETした時もガチャ入手ルート（お祝い演出＋大カード）
+  // を通す。「もう一度ガチャ」は出さず「閉じる」だけ。まとめて
+  // 受け取りで複数枚なら閉じるたびに次のカードを順に出す。
+  const [gotQueue, setGotQueue] = useState<Card[]>([]);
+  const gotCard = gotQueue[0] ?? null;
   const [bulkBusy, setBulkBusy] = useState(false);
   const queryClient = useQueryClient();
   const query = useQuery({
@@ -66,7 +72,7 @@ export function MissionsView() {
           ? `${res.rewardLabel}は所持済み。代わりに${res.cpGained}ジュエル！`
           : `${res.rewardLabel}をゲット！`,
       );
-      if (res.card && !res.alreadyOwned) setGotCard(res.card as Card);
+      if (res.card && !res.alreadyOwned) setGotQueue((q) => [...q, res.card as Card]);
       void queryClient.invalidateQueries({ queryKey: ["missions"] });
       void queryClient.invalidateQueries({ queryKey: ["profile"] });
       void queryClient.invalidateQueries({ queryKey: ["cards"] });
@@ -97,13 +103,15 @@ export function MissionsView() {
     setBulkBusy(true);
     let done = 0;
     let cp = 0;
+    const gotCards: Card[] = [];
     try {
       for (const m of bulkList) {
         const res = await api.claimMission({ missionId: m.id });
         done += 1;
         cp += res.cpGained ?? 0;
-        if (res.card && !res.alreadyOwned) setGotCard(res.card as Card);
+        if (res.card && !res.alreadyOwned) gotCards.push(res.card as Card);
       }
+      if (gotCards.length) setGotQueue((q) => [...q, ...gotCards]);
       setNotice(
         cp > 0
           ? `${done}件まとめてゲット！${cp}ジュエルもゲット！`
@@ -140,7 +148,7 @@ export function MissionsView() {
             type="button"
             role="tab"
             aria-selected={kind === t.id}
-            onClick={() => { setKind(t.id); setNotice(null); setGotCard(null); }}
+            onClick={() => { setKind(t.id); setNotice(null); }}
             className="font-dot relative min-h-[48px] rounded-2xl text-[17px] transition-transform duration-100 active:translate-y-[2px]"
             style={
               kind === t.id
@@ -168,8 +176,33 @@ export function MissionsView() {
         </p>
       )}
       {gotCard && (
-        <div className="mx-auto mt-3 w-[220px]">
-          <CardView tight fighter={gotCard} wins={gotCard.wins} losses={gotCard.losses} />
+        <div
+          className="nda-mission-card-get-v1 fixed inset-0 z-[130] overflow-y-auto px-3 pb-8 pt-[max(1rem,env(safe-area-inset-top))]"
+          style={{ background: "rgba(10,8,24,0.62)" }}
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${gotCard.name}を入手した`}
+        >
+          <div className="summon-reveal summon-reveal--detail relative mx-auto w-full">
+            <AcquisitionCelebration key={gotCard.id ?? gotCard.name} card={gotCard} alreadyOwned={false} />
+            <div className="reveal-card-in relative" key={`card-${gotCard.id ?? gotCard.name}`}>
+              <CardView tight fighter={gotCard} wins={gotCard.wins} losses={gotCard.losses} />
+            </div>
+            <p className="font-dot mt-3 text-center text-[16px] font-bold text-white" style={{ textShadow: "0 2px 0 rgba(0,0,0,0.65)" }}>
+              カードを入手した！
+            </p>
+            <div className="mx-auto mt-3 w-full max-w-md">
+              <button
+                type="button"
+                autoFocus
+                onClick={() => setGotQueue((q) => q.slice(1))}
+                className="font-dot min-h-[54px] w-full rounded-xl text-[17px] font-bold"
+                style={{ background: "linear-gradient(180deg,#fffaf0,#f3e5bd)", color: "#5a3d05", border: "2px solid #b98d2f", boxShadow: "0 3px 0 rgba(110,79,8,.8), inset 0 1px 0 #fff" }}
+              >
+                閉じる{gotQueue.length > 1 ? `（あと${gotQueue.length - 1}枚）` : ""}
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
