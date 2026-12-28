@@ -17375,3 +17375,36 @@ body * { -webkit-text-stroke-width: 0.3px; }
 .nda-conv-window{background:radial-gradient(rgba(109,40,217,.16) 1.2px,transparent 1.6px) 0 0/7px 7px,linear-gradient(180deg,#f0f7ff,#d6e4ff 45%,#e3d4ff);border-top:3px solid #6d28d9;box-shadow:0 -6px 24px rgba(40,20,120,.35),inset 0 0 0 2px rgba(255,255,255,.6),inset 0 -10px 18px rgba(37,99,235,.20)}
 .nda-conv-speaker{color:#5b21b6}
 .nda-conv-next{color:#6d28d9}
+
+/* nda-sp-chance-bright-v1 (未來指示2026-12-29「SPチャンスが来た時の
+   カットインの文字が暗すぎるくろすぎる」): 暗い縁取り(2px濃茶/濃紫)と
+   暗い影で字面が黒く潰れていたため、白文字＋細い明るい縁取り＋
+   白〜黄の発光に変更。敵側(紫帯)も同様に明るくする。帯の中央も
+   明るくして文字との明暗差で読みやすくする。 */
+.nda-item-chance-band {
+  background:
+    repeating-linear-gradient(45deg, rgba(255,255,255,.22) 0 14px, transparent 14px 28px),
+    linear-gradient(90deg, rgba(245,158,11,0) 0%, #fbbf24 12%, #fff3b0 50%, #fbbf24 88%, rgba(245,158,11,0) 100%);
+}
+.nda-item-chance-band--foe {
+  background:
+    repeating-linear-gradient(45deg, rgba(255,255,255,.2) 0 14px, transparent 14px 28px),
+    linear-gradient(90deg, rgba(147,51,234,0) 0%, #a855f7 12%, #e9d5ff 50%, #a855f7 88%, rgba(147,51,234,0) 100%);
+}
+.nda-item-chance-title {
+  color: #ffffff;
+  -webkit-text-stroke: 1px #d97706;
+  paint-order: stroke fill;
+  text-shadow:
+    0 0 6px rgba(255,255,255,.95),
+    0 0 16px rgba(255,214,64,.95),
+    0 2px 0 rgba(217,119,6,.55);
+}
+.nda-item-chance-band--foe .nda-item-chance-title {
+  color: #ffffff;
+  -webkit-text-stroke: 1px #9333ea;
+  text-shadow:
+    0 0 6px rgba(255,255,255,.95),
+    0 0 16px rgba(216,180,254,.95),
+    0 2px 0 rgba(147,51,234,.55);
+}
