@@ -90,6 +90,7 @@ import { LINDVERNE_RARITY } from "./cards/lindverne-20261228"; // nda-lindverne-
 import { MOTSUAKI_GAKI_RARITY } from "./cards/motsuaki-gaki-20261228"; // nda-motsuaki-gaki-v1
 import { IRONVALIANT_RARITY } from "./cards/ironvaliant-20261228"; // nda-ironvaliant-v2
 import { REI_CARDS_RARITY } from "./cards/rei-cards-20261228"; // nda-rei-cards-v1 固定5枚
+import { SORCERER_RARITY, sorcerer20261228Card } from "./cards/sorcerer-20261228"; // nda-sorcerer-mission-v1
 import { OWARI_RARITY } from "./cards/owari-20261228"; // nda-owari-v1
 import { UMBREON_RARITY } from "./cards/umbreon-20261228"; // nda-umbreon-v2
 import { YVONNE_RARITY } from "./cards/yvonne-20261228"; // nda-yvonne-v1
@@ -1657,11 +1658,11 @@ const QUEST_DEFS: {
   rewardCoins: number;
   rewardLabel: string;
 }[] = [
-  { key: "collect10", title: "カードを10枚集める", kind: "cards", target: 10, rewardCoins: 100, rewardLabel: "CP +100" },
-  { key: "wins5", title: "バトルで5勝する", kind: "wins", target: 5, rewardCoins: 500, rewardLabel: "CP500" },
-  { key: "collect30", title: "カードを30枚集める", kind: "cards", target: 30, rewardCoins: 1000, rewardLabel: "CP1000" },
-  { key: "wins20", title: "バトルで20勝する", kind: "wins", target: 20, rewardCoins: 2000, rewardLabel: "CP2000" },
-  { key: "collect60", title: "カードを60枚集める", kind: "cards", target: 60, rewardCoins: 3000, rewardLabel: "CP3000" },
+  { key: "collect10", title: "カードを10枚集める", kind: "cards", target: 10, rewardCoins: 100, rewardLabel: "+100ジュエル" },
+  { key: "wins5", title: "バトルで5勝する", kind: "wins", target: 5, rewardCoins: 500, rewardLabel: "500ジュエル" },
+  { key: "collect30", title: "カードを30枚集める", kind: "cards", target: 30, rewardCoins: 1000, rewardLabel: "1000ジュエル" },
+  { key: "wins20", title: "バトルで20勝する", kind: "wins", target: 20, rewardCoins: 2000, rewardLabel: "2000ジュエル" },
+  { key: "collect60", title: "カードを60枚集める", kind: "cards", target: 60, rewardCoins: 3000, rewardLabel: "3000ジュエル" },
 ];
 
 async function questProgress(ctx: Ctx): Promise<{ cards: number; wins: number }> {
@@ -1758,6 +1759,7 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   if (species && LINDVERNE_RARITY[species]) return LINDVERNE_RARITY[species] as StrengthRarity; // nda-lindverne-v1 UR
   if (species && MOTSUAKI_GAKI_RARITY[species]) return MOTSUAKI_GAKI_RARITY[species] as StrengthRarity; // nda-motsuaki-gaki-v1 SR
   if (species && IRONVALIANT_RARITY[species]) return IRONVALIANT_RARITY[species] as StrengthRarity; // nda-ironvaliant-v2 SSR
+  if (species && SORCERER_RARITY[species]) return SORCERER_RARITY[species] as StrengthRarity; // nda-sorcerer-mission-v1 SSR
   if (species && REI_CARDS_RARITY[species]) return REI_CARDS_RARITY[species] as StrengthRarity; // nda-rei-cards-v1 もぐらねこN・つよつよドラゴンSR・さいきょーペンギンR・エレキビーSR・サラマンドR
   if (species && OWARI_RARITY[species]) return OWARI_RARITY[species] as StrengthRarity; // nda-owari-v1 SSR
   if (species && UMBREON_RARITY[species]) return UMBREON_RARITY[species] as StrengthRarity; // nda-umbreon-v2 SR
@@ -3346,7 +3348,7 @@ const dataStatsResponse = z.object({
   }),
 });
 
-// カードポイント (CP): summoning a new card pays CP by rarity.
+// カードポイント (ジュエル): summoning a new card pays ジュエル by rarity.
 // Stored in the profile wallet column (formerly coins).
 const CP_BY_RARITY: Record<string, number> = {
   normal: 10, rare: 20, sr: 40, ultra: 80, legend: 150, lr: 500,
@@ -3375,7 +3377,7 @@ async function awardCp(ctx: Ctx, rarity: string): Promise<number> {
 }
 
 // プレイヤー経験値 (nda-player-level-v1): レベルアップで
-// CP・ガチャチケットをその場で付与し、称号はレベルで解放。
+// ジュエル・ガチャチケットをその場で付与し、称号はレベルで解放。
 async function awardPlayerExp(ctx: Ctx, gained: number): Promise<ExpAward> {
   const prof = await ensureProfile(ctx);
   const award = expAward(prof.playerExp ?? 0, gained);
@@ -3486,7 +3488,7 @@ export const GACHA_TICKET_DAILY = 100;
 // 旧あいことば互換のため残す（チケット100枚付与に使う）。
 export const SUMMON_ENERGY_MAX = GACHA_TICKET_DAILY;
 const PREMIUM_SEAL_PRICE = 5000;
-const EFFECT_SLEEVE_PRICE = 3000; // nda-effect-sleeve-v1 / nda-sound-sleeve-v1 ハート/スター/サウンド各3000CP
+const EFFECT_SLEEVE_PRICE = 3000; // nda-effect-sleeve-v1 / nda-sound-sleeve-v1 ハート/スター/サウンド各3000ジュエル
 const POWER_FRUIT_PRICE = 1500;
 const RESET_FRUIT_PRICE = 100;
 const DEF_FRUIT_PRICE = 1500;
@@ -3695,6 +3697,9 @@ async function missionProgress(ctx: Ctx): Promise<Record<string, number>> {
     decks: deckRows.length,
     premium: cardRows.filter((c) => c.premium).length,
     scorePlays: countPrefix("mission-count:scorePlays:all:"),
+    // nda-sorcerer-mission-v1: わざ使用回数は1バトル分を
+    // mission-count:movesUsed:all:<stamp>:<n> の末尾nで合算。
+    movesUsed: [...claimed].filter((k) => k.startsWith("mission-count:movesUsed:all:")).reduce((a, k) => a + (Number(k.split(":").pop()) || 0), 0),
   };
 }
 function missionView(def: (typeof MISSION_DEFS)[number], progress: Record<string, number>, claimed: Set<string>) {
@@ -3704,18 +3709,26 @@ function missionView(def: (typeof MISSION_DEFS)[number], progress: Record<string
   return {
     id: def.id, kind: def.kind, title: def.title,
     value, target: def.target, rewardLabel: def.rewardLabel,
+    // nda-mission-reward-icon-v1: 報酬を名前だけでなく小さな
+    // アイコンでも確認できるよう種類・量・カード絵speciesを返す。
+    rewardKind: def.rewardCardName || def.limitedCard ? "card" : def.tickets > 0 ? "tickets" : "cp",
+    rewardAmount: def.tickets > 0 ? def.tickets : def.cp,
+    rewardCardName: def.rewardCardName ?? (def.limitedCard ? LIMITED_CARD.name : null),
+    rewardCardSpecies: def.rewardCardSpecies ?? null,
     done, claimed: isClaimed, claimable: done && !isClaimed,
   };
 }
 const missionItemSchema = z.object({
   id: z.string(), kind: z.enum(["daily", "main"]), title: z.string(),
   value: z.number(), target: z.number(), rewardLabel: z.string(),
+  rewardKind: z.string(), rewardAmount: z.number(),
+  rewardCardName: z.string().nullable(), rewardCardSpecies: z.string().nullable(),
   done: z.boolean(), claimed: z.boolean(), claimable: z.boolean(),
-});
+}); // nda-mission-reward-icon-v1
 
 // ---- フレンド (nda-friend-v1, 2026-12-18) ----
 // バトル画面上部のフレンドアイコンから、フレンド確認・
-// ID/QR検索で申請・毎日1回ギフト（ガチャチケ1枚+100CP）。
+// ID/QR検索で申請・毎日1回ギフト（ガチャチケ1枚+100ジュエル）。
 const friendViewSchema = z.object({
   userId: z.string(),
   name: z.string(),
@@ -3984,7 +3997,7 @@ async function rollMyColleChest(ctx: Ctx, force = false): Promise<{ bgId: string
 }
 
 
-// nda-victory-chest-v1: 勝利で50%宝箱。中身はCP/アイテム/
+// nda-victory-chest-v1: 勝利で50%宝箱。中身はジュエル/アイテム/
  // モンスター/チケット/称号ラッキーマン/ホーム背景/ホームBGM/
  // マイコレ背景。付与はここで確定し、クライアントは5タップ演出。
 export type VictoryChest = { kind: string; label: string; kakuenKind?: string; kakuenLabel?: string; rewardKind: string; rewardLabel: string; rewardValue: string }; // nda-chest-kakuen-v1
@@ -4068,14 +4081,14 @@ async function rollVictoryChest(ctx: Ctx): Promise<VictoryChest | null> {
   }
   const cpAmt = tier.cpMin + Math.floor(Math.random() * (tier.cpMax - tier.cpMin + 1));
   await awardCpAmount(ctx, cpAmt);
-  return { ...base, rewardKind: "cp", rewardLabel: `${cpAmt} CP`, rewardValue: String(cpAmt) };
+  return { ...base, rewardKind: "cp", rewardLabel: `${cpAmt}ジュエル`, rewardValue: String(cpAmt) };
 }
 
 export const Actions = {
   ...onlineActions,
   getProfile: defineAction({
     description:
-      "Returns the player's CP balance, collection size, permanent unique user ID and ランクマッチ standing (tier, sub-rank, ladder position, rating and record), assigning the user ID on first use.",
+      "Returns the player's ジュエル balance, collection size, permanent unique user ID and ランクマッチ standing (tier, sub-rank, ladder position, rating and record), assigning the user ID on first use.",
     request: z.object({}),
     response: profileResponse,
     async handler(ctx) {
@@ -4484,7 +4497,7 @@ export const Actions = {
   }),
 
   sendFriendGift: defineAction({
-    description: "フレンドへ毎日1回ギフト（ガチャチケ1枚+100CP）を送る（nda-friend-v1）。",
+    description: "フレンドへ毎日1回ギフト（ガチャチケ1枚+100ジュエル）を送る（nda-friend-v1）。",
     request: z.object({ userId: z.string() }),
     response: friendStateSchema,
     async handler(ctx, args) {
@@ -4507,7 +4520,7 @@ export const Actions = {
   }),
 
   claimFriendGifts: defineAction({
-    description: "届いたフレンドギフトを全部受け取る（1件=ガチャチケ1枚+100CP、nda-friend-v1）。",
+    description: "届いたフレンドギフトを全部受け取る（1件=ガチャチケ1枚+100ジュエル、nda-friend-v1）。",
     request: z.object({}),
     response: z.object({ claimed: z.number(), ticketsGained: z.number(), cpGained: z.number() }),
     async handler(ctx) {
@@ -5546,6 +5559,7 @@ export const Actions = {
         "デスカーン", "ですかーん", "Cofagrigus", // nda-cofagrigus-v2 所持済み旧デスカーンを乃木憂助仕様・新絵へ寄せる（species cofagrigus維持）
         "バクオング", "ばくおんぐ", "Exploud", // nda-exploud-v2 所持済み旧バクオングを乃木憂助仕様・新絵へ寄せる（species exploud維持）
         "マスカーニャ", "ますかーにゃ", "Meowscarada", // nda-meowscarada-v2 所持済み旧マスカーニャを乃木憂助仕様・新絵へ寄せる（species meowscarada維持）
+        "ソーサラー", "そーさらー", // nda-sorcerer-mission-v1 所持済みを固定仕様・絵へ寄せる
         "もぐらねこ", "つよつよドラゴン", "さいきょーペンギン", "エレキビー", "えれきびー", "サラマンド", "さらまんど", // nda-rei-cards-v1 所持済みを固定仕様・絵へ寄せる
         "スベテ・ウバウネ", "すべて・うばうね", // nda-subete-ubaune-v1 所持済みを乃木憂助仕様・新絵へ寄せる
         "ジャローダ", "じゃろーだ", "Serperior", // nda-serperior-v2 所持済み旧ジャローダを乃木憂助仕様・新絵へ寄せる（species serperior維持）
@@ -5956,6 +5970,7 @@ export const Actions = {
       won: z.boolean(),
       enemyNames: z.array(z.string().trim().min(1).max(20)).min(1).max(3),
       mode: z.enum(["cpu", "practice", "league", "random", "custom"]).optional(),
+      movesUsed: z.number().int().min(0).max(999).optional(), // nda-sorcerer-mission-v1 わざ使用回数
     }),
     response: z.object({
       cards: z.array(cardSchema),
@@ -6057,6 +6072,10 @@ export const Actions = {
       // ミッション当日カウンタ（nda-mission-v1）
       const stamp = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
       await db.insert(schema.questClaims).values({ questKey: `${missionCountPrefix("battlesToday")}${stamp}` }).onConflictDoNothing();
+      // nda-sorcerer-mission-v1: わざ30回ミッション用カウンタ。
+      if ((args.movesUsed ?? 0) > 0) {
+        await db.insert(schema.questClaims).values({ questKey: `mission-count:movesUsed:all:${stamp}:${Math.min(999, args.movesUsed!)}` }).onConflictDoNothing();
+      }
       if (args.won) {
         await db.insert(schema.questClaims).values({ questKey: `${missionCountPrefix("winsToday")}${stamp}` }).onConflictDoNothing();
       } else {
@@ -6093,7 +6112,7 @@ export const Actions = {
   // password:*), so no extra table is needed.
   listMail: defineAction({
     description:
-      "Lists the operator mail （その他→メール: notices and CP presents, with read/claimed state) and the running campaigns （その他→キャンペーン, with whether their password reward was already redeemed).",
+      "Lists the operator mail （その他→メール: notices and ジュエル presents, with read/claimed state) and the running campaigns （その他→キャンペーン, with whether their password reward was already redeemed).",
     request: z.object({}),
     response: z.object({
       mails: z.array(
@@ -6164,7 +6183,7 @@ export const Actions = {
 
   claimMailPresent: defineAction({
     description:
-      "Claims the CP present attached to one operator mail (once per mail) and pays it into the wallet.",
+      "Claims the ジュエル present attached to one operator mail (once per mail) and pays it into the wallet.",
     request: z.object({ mailId: z.string().min(1).max(64) }),
     response: z.object({ ok: z.literal(true), cpGained: z.number() }),
     async handler(ctx, args): Promise<{ ok: true; cpGained: number }> {
@@ -6191,7 +6210,7 @@ export const Actions = {
 
   redeemPassword: defineAction({
     description:
-      "Redeems an あいことば password: pays its CP present, or adds the password-only limited card (which name summoning and code summoning can never produce) to the collection. Each password pays out once; redeeming the limited-card password again returns the owned card.",
+      "Redeems an あいことば password: pays its ジュエル present, or adds the password-only limited card (which name summoning and code summoning can never produce) to the collection. Each password pays out once; redeeming the limited-card password again returns the owned card.",
     request: z.object({ password: z.string().trim().min(1).max(48) }),
     response: z.object({
       rewardLabel: z.string(),
@@ -6284,7 +6303,7 @@ export const Actions = {
   }),
 
   claimMission: defineAction({
-    description: "Claims a completed mission reward: gacha tickets, CP, or the special limited card.",
+    description: "Claims a completed mission reward: gacha tickets, ジュエル, or the special limited card.",
     request: z.object({ missionId: z.string().min(1).max(64) }),
     response: z.object({
       rewardLabel: z.string(), ticketsGained: z.number(), cpGained: z.number(),
@@ -6310,15 +6329,17 @@ export const Actions = {
           .where(eq(schema.profile.id, prof.id));
       }
       if (def.cp > 0) cpGained = await awardCpAmount(ctx, def.cp);
-      if (def.limitedCard) {
+      if (def.limitedCard || def.rewardCardName) {
+        // nda-sorcerer-mission-v1: ソーサラーは召喚固定と同仕様。
+        const rewardCard = def.rewardCardName ? sorcerer20261228Card(def.rewardCardName) : LIMITED_CARD;
         const existing = await db.select().from(schema.cards)
-          .where(eq(schema.cards.name, LIMITED_CARD.name)).limit(1);
+          .where(eq(schema.cards.name, rewardCard.name)).limit(1);
         if (existing[0]) {
           alreadyOwned = true;
           card = await toCard(ctx, existing[0]);
           cpGained = await awardCpAmount(ctx, 1000);
         } else {
-          card = await toCard(ctx, await insertGenerated(ctx, LIMITED_CARD));
+          card = await toCard(ctx, await insertGenerated(ctx, rewardCard));
         }
       }
       ctx.invalidateQueries();
@@ -6327,7 +6348,7 @@ export const Actions = {
   }),
 
   claimStoryReward: defineAction({
-    description: "Claims the one-time story reward: episode 1 forest chest 300CP, episodes 2-14 first-clear CP + gacha tickets (nda-story-adv-v1 / nda-story-single-v4 / nda-story-churia-faces-chest-v1).",
+    description: "Claims the one-time story reward: episode 1 forest chest 300ジュエル, episodes 2-14 first-clear ジュエル + gacha tickets (nda-story-adv-v1 / nda-story-single-v4 / nda-story-churia-faces-chest-v1).",
     request: z.object({ episode: z.number().int().min(1).max(14) }),
     response: z.object({
       rewardLabel: z.string(), ticketsGained: z.number(), cpGained: z.number(),
@@ -6348,8 +6369,8 @@ export const Actions = {
       ctx.invalidateQueries();
       return {
         rewardLabel: def.tickets > 0
-          ? `初回クリア報酬 ${def.cp.toLocaleString()}CP・チケット${def.tickets}枚`
-          : `宝箱から${def.cp.toLocaleString()}CP`,
+          ? `初回クリア報酬 ${def.cp.toLocaleString()}ジュエル・チケット${def.tickets}枚`
+          : `宝箱から${def.cp.toLocaleString()}ジュエル`,
         ticketsGained: def.tickets, cpGained,
       };
     },
@@ -6357,13 +6378,13 @@ export const Actions = {
 
   buyPremiumSeal: defineAction({
     description:
-      "Buys one プレミアムスリーブ in the ショップ for 5000 CP; the seal goes into the player's inventory until applied to a card.",
+      "Buys one プレミアムスリーブ in the ショップ for 5000ジュエル; the seal goes into the player's inventory until applied to a card.",
     request: z.object({}),
     response: z.object({ ok: z.literal(true), coins: z.number(), premiumSeals: z.number() }),
     async handler(ctx): Promise<{ ok: true; coins: number; premiumSeals: number }> {
       const prof = await ensureProfile(ctx);
       if (prof.coins < PREMIUM_SEAL_PRICE) {
-        throw new Error(`CPが足りないよ。プレミアムスリーブは${PREMIUM_SEAL_PRICE.toLocaleString()}CP（今 ${prof.coins.toLocaleString()}CP）`);
+        throw new Error(`ジュエルが足りないよ。プレミアムスリーブは${PREMIUM_SEAL_PRICE.toLocaleString()}ジュエル（今 ${prof.coins.toLocaleString()}ジュエル）`);
       }
       const db = ctx.db<typeof schema>();
       await db
@@ -6404,20 +6425,20 @@ export const Actions = {
   }),
 
   // nda-effect-sleeve-v1 / nda-sound-sleeve-v1: エフェクトスリーブ
-  // （ハート/スター/サウンド各3000CP）。買うと所持数+1、カードに
+  // （ハート/スター/サウンド各3000ジュエル）。買うと所持数+1、カードに
   // 装着すると1枚消費して effectSleeve が付き、カード表示・バトルで
   // ハート/スター/紫の音符の演出が常時出る。別の種類を装着すると
   // 付け替え（前の分は戻らない）。アイテムカードには装着不可。
   buyEffectSleeve: defineAction({
     description:
-      "Buys one エフェクトスリーブ (heart, star or sound) in the ショップ for 3000 CP; it goes into inventory until equipped on a card.",
+      "Buys one エフェクトスリーブ (heart, star or sound) in the ショップ for 3000ジュエル; it goes into inventory until equipped on a card.",
     request: z.object({ kind: z.enum(["heart", "star", "sound"]) }),
     response: z.object({ ok: z.literal(true), coins: z.number(), heartSleeves: z.number(), starSleeves: z.number(), soundSleeves: z.number() }),
     async handler(ctx, args): Promise<{ ok: true; coins: number; heartSleeves: number; starSleeves: number; soundSleeves: number }> {
       const prof = await ensureProfile(ctx);
       const label = args.kind === "heart" ? "ハートエフェクトスリーブ" : args.kind === "star" ? "スターエフェクトスリーブ" : "サウンドエフェクトスリーブ";
       if (prof.coins < EFFECT_SLEEVE_PRICE) {
-        throw new Error(`CPが足りないよ。${label}は${EFFECT_SLEEVE_PRICE.toLocaleString()}CP（今 ${prof.coins.toLocaleString()}CP）`);
+        throw new Error(`ジュエルが足りないよ。${label}は${EFFECT_SLEEVE_PRICE.toLocaleString()}ジュエル（今 ${prof.coins.toLocaleString()}ジュエル）`);
       }
       const db = ctx.db<typeof schema>();
       await db.update(schema.profile).set({
@@ -6473,13 +6494,13 @@ export const Actions = {
   }),
 
   buyPowerFruit: defineAction({
-    description: "Buys one パワーベリー in the ショップ for 1500 CP.",
+    description: "Buys one パワーベリー in the ショップ for 1500ジュエル.",
     request: z.object({}),
     response: z.object({ ok: z.literal(true), coins: z.number(), powerFruits: z.number() }),
     async handler(ctx): Promise<{ ok: true; coins: number; powerFruits: number }> {
       const prof = await ensureProfile(ctx);
       if (prof.coins < POWER_FRUIT_PRICE) {
-        throw new Error(`CPが足りないよ。パワーベリーは${POWER_FRUIT_PRICE.toLocaleString()}CP（今 ${prof.coins.toLocaleString()}CP）`);
+        throw new Error(`ジュエルが足りないよ。パワーベリーは${POWER_FRUIT_PRICE.toLocaleString()}ジュエル（今 ${prof.coins.toLocaleString()}ジュエル）`);
       }
       const db = ctx.db<typeof schema>();
       await db.update(schema.profile).set({
@@ -6494,7 +6515,7 @@ export const Actions = {
   // nda-kiwami-cave-v1: 極みの洞（1日1回×3部屋）の勝利報酬。
   // 日付は日本時間。同じ部屋はその日2回目以降は報酬なし。
   claimCaveReward: defineAction({
-    description: "Claims the once-a-day 極みの洞 victory reward (CPの間: 5000CP / 果実の間: パワーベリー・カチコチメロン・スピードグレープ各3個 / レベルアップの間: EXPはクライアント側). One claim per room per JST day.",
+    description: "Claims the once-a-day 極みの洞 victory reward (ジュエルの間: 5000ジュエル / 果実の間: パワーベリー・カチコチメロン・スピードグレープ各3個 / レベルアップの間: EXPはクライアント側). One claim per room per JST day.",
     request: z.object({ room: z.enum(["level", "cp", "fruit"]) }),
     response: z.object({ ok: z.literal(true), already: z.boolean(), label: z.string() }),
     async handler(ctx, args) {
@@ -6512,7 +6533,7 @@ export const Actions = {
         await db.update(schema.profile)
           .set({ coins: sql`${schema.profile.coins} + 5000` })
           .where(eq(schema.profile.id, prof.id));
-        label = "CPの間クリア！ 5000CPゲット！";
+        label = "ジュエルの間クリア！ 5000ジュエルゲット！";
       } else if (args.room === "fruit") {
         await db.update(schema.profile).set({
           powerFruits: sql`${schema.profile.powerFruits} + 3`,
@@ -6579,12 +6600,12 @@ export const Actions = {
   }),
 
   buyResetFruit: defineAction({
-    description: "Buys one マッサラサラダ in the ショップ for 100 CP.",
+    description: "Buys one マッサラサラダ in the ショップ for 100ジュエル.",
     request: z.object({}),
     response: z.object({ ok: z.literal(true), coins: z.number(), resetFruits: z.number() }),
     async handler(ctx): Promise<{ ok: true; coins: number; resetFruits: number }> {
       const prof = await ensureProfile(ctx);
-      if (prof.coins < RESET_FRUIT_PRICE) throw new Error(`CPが足りないよ。マッサラサラダは${RESET_FRUIT_PRICE}CP（今 ${prof.coins.toLocaleString()}CP）`);
+      if (prof.coins < RESET_FRUIT_PRICE) throw new Error(`ジュエルが足りないよ。マッサラサラダは${RESET_FRUIT_PRICE}ジュエル（今 ${prof.coins.toLocaleString()}ジュエル）`);
       const db = ctx.db<typeof schema>();
       await db.update(schema.profile).set({
         coins: sql`${schema.profile.coins} - ${RESET_FRUIT_PRICE}`,
@@ -6616,12 +6637,12 @@ export const Actions = {
   }),
 
   buyDefFruit: defineAction({
-    description: "Buys one カチコチメロン in the ショップ for 1500 CP.",
+    description: "Buys one カチコチメロン in the ショップ for 1500ジュエル.",
     request: z.object({}),
     response: z.object({ ok: z.literal(true), coins: z.number(), defFruits: z.number() }),
     async handler(ctx): Promise<{ ok: true; coins: number; defFruits: number }> {
       const prof = await ensureProfile(ctx);
-      if (prof.coins < DEF_FRUIT_PRICE) throw new Error(`CPが足りないよ。カチコチメロンは${DEF_FRUIT_PRICE.toLocaleString()}CP（今 ${prof.coins.toLocaleString()}CP）`);
+      if (prof.coins < DEF_FRUIT_PRICE) throw new Error(`ジュエルが足りないよ。カチコチメロンは${DEF_FRUIT_PRICE.toLocaleString()}ジュエル（今 ${prof.coins.toLocaleString()}ジュエル）`);
       const db = ctx.db<typeof schema>();
       await db.update(schema.profile).set({ coins: sql`${schema.profile.coins} - ${DEF_FRUIT_PRICE}`, defFruits: sql`${schema.profile.defFruits} + 1` }).where(eq(schema.profile.id, prof.id));
       ctx.invalidateQueries();
@@ -6648,12 +6669,12 @@ export const Actions = {
   }),
 
   buySpdFruit: defineAction({
-    description: "Buys one スピードグレープ in the ショップ for 1500 CP.",
+    description: "Buys one スピードグレープ in the ショップ for 1500ジュエル.",
     request: z.object({}),
     response: z.object({ ok: z.literal(true), coins: z.number(), spdFruits: z.number() }),
     async handler(ctx): Promise<{ ok: true; coins: number; spdFruits: number }> {
       const prof = await ensureProfile(ctx);
-      if (prof.coins < SPD_FRUIT_PRICE) throw new Error(`CPが足りないよ。スピードグレープは${SPD_FRUIT_PRICE.toLocaleString()}CP（今 ${prof.coins.toLocaleString()}CP）`);
+      if (prof.coins < SPD_FRUIT_PRICE) throw new Error(`ジュエルが足りないよ。スピードグレープは${SPD_FRUIT_PRICE.toLocaleString()}ジュエル（今 ${prof.coins.toLocaleString()}ジュエル）`);
       const db = ctx.db<typeof schema>();
       await db.update(schema.profile).set({ coins: sql`${schema.profile.coins} - ${SPD_FRUIT_PRICE}`, spdFruits: sql`${schema.profile.spdFruits} + 1` }).where(eq(schema.profile.id, prof.id));
       ctx.invalidateQueries();
@@ -6681,7 +6702,7 @@ export const Actions = {
 
   resetAllData: defineAction({
     description:
-      "Debug full reset (nda-debug-full-reset-v1): deletes all of this player's data except score-attack ranking scores, including profile name/avatar/ID, cards, decks, claims, CP, tickets, friends, gifts, challenges and online identity, returning to first-launch name entry.",
+      "Debug full reset (nda-debug-full-reset-v1): deletes all of this player's data except score-attack ranking scores, including profile name/avatar/ID, cards, decks, claims, ジュエル, tickets, friends, gifts, challenges and online identity, returning to first-launch name entry.",
     request: z.object({ onlineToken: z.string().min(16).max(128).optional(), adminPassword: z.string().max(128).optional(), erasePassword: z.string().max(64).optional() }),
     response: resetResponse,
     async handler(ctx, args): Promise<z.infer<typeof resetResponse>> {
@@ -6832,6 +6853,7 @@ export const Actions = {
       playerName: z.string().trim().min(1).max(16),
       score: z.number().int().min(0).max(100_000_000),
       deck: z.array(z.string().max(40)).max(3).optional(),
+      movesUsed: z.number().int().min(0).max(999).optional(), // nda-sorcerer-mission-v1
     }),
     response: z.object({
       weekKey: z.string(),
@@ -6851,10 +6873,11 @@ export const Actions = {
         .where(eq(schema.scoreAttack.weekKey, weekKey));
       const mine = rows.find((r) => r.playerKey === args.playerKey);
       const prevBest = mine ? mine.score : null;
-      // 降臨リザルト報酬CP: スコア100につき1CP、上限300CP。
+      // 降臨リザルト報酬ジュエル: スコア100につき1ジュエル、上限300ジュエル。
       const cpGained = Math.min(300, Math.floor(args.score / 100));
       if (cpGained > 0) await awardCpAmount(ctx, cpGained);
       await db.insert(schema.questClaims).values({ questKey: `mission-count:scorePlays:all:${Date.now()}-${Math.random().toString(36).slice(2, 8)}` }).onConflictDoNothing();
+      if ((args.movesUsed ?? 0) > 0) await db.insert(schema.questClaims).values({ questKey: `mission-count:movesUsed:all:${Date.now()}-${Math.random().toString(36).slice(2, 8)}:${Math.min(999, args.movesUsed!)}` }).onConflictDoNothing(); // nda-sorcerer-mission-v1
       if (args.deck?.length) {
         await db.insert(schema.questClaims).values({ questKey: `score-deck:${weekKey}:${args.playerKey}:${args.score}:${args.deck.join("・")}` }).onConflictDoNothing();
       }

@@ -198,7 +198,7 @@ import { StoryView } from "./story"; // nda-story-v1
 import { CLASS_NAMES, RARITY_COLOR, RARITY_LABEL, RARITY_STARS, ELEMENT_COLORS, ELEMENT_NAMES, TYPE_BEATS, TYPE_CHART_ORDER, decodeCardCode, encodeCardCode, hasFusionPreview, isHealSkill, isReviveSkill, itemEffectFor, openViaApp, skillPowerLabel, skillRangeMarkForDesc, skillScopeMarkForDesc, thirdSkillOfSpecies, skillDescOrFallback, abilityDescOrFallback, defenseOf, typeWeakTo, typeNoEffect, omakaseDeck, type Card, type Fighter } from "./game";
 
 
-// CP gain演出 (player request 2026-12-16): whenever the CP
+// ジュエル gain演出 (player request 2026-12-16): whenever the ジュエル
 // total rises — summon, battle, mail, passcode, campaign —
 // the top-bar number gyu-gyu counts up with rising coin
 // ticks, the coin spins and glows, and a +N floater pops.
@@ -293,9 +293,9 @@ function CpCounter({ value, ready = true }: { value: number; ready?: boolean }) 
   return (
     <span className="relative flex min-w-0 items-center gap-1 sm:gap-1.5">
       <img src={cpCoinArt} alt="" aria-hidden="true" draggable={false} className={`topbar-coin-art ${gain > 0 ? "cp-coin-spin" : ""}`} />
-      <span className={`nda-cp-num font-dot whitespace-nowrap text-[15px] leading-none text-[#ffd76a] sm:text-[17px] ${gain > 0 ? "cp-number-pop" : ""}`} style={{ textShadow: "0 2px 0 rgba(0,0,0,0.65)" }}>
-        {shown.toLocaleString()}
-      </span>
+      <span className={`nda-cp-num font-dot whitespace-nowrap text-[15px] leading-none text-[#aee9ff] sm:text-[17px] ${gain > 0 ? "cp-number-pop" : ""}`} style={{ textShadow: "0 2px 0 rgba(0,0,0,0.65)" }}>
+        {shown.toLocaleString()}<span className="text-[9px] text-[#b8c6e8]">ジュエル</span>
+      </span> {/* nda-jewel-v1 */}
       {gain > 0 && (
         <span key={gain + "-" + value} aria-hidden="true" className="cp-gain-floater font-dot">+{gain.toLocaleString()}</span>
       )}
@@ -1102,7 +1102,7 @@ function CodeSummonView({ onDeck }: { onDeck: () => void }) {
         {!preview && (
         <>
         <p className="mt-2 text-center text-[14px] font-bold" style={{ color: result.alreadyOwned ? "#b3261e" : "#1e7d32" }}>
-          {result.alreadyOwned ? "そのカードはもう持っているので入手できない" : `カードを入手した！ CP +${result.cpGained}`}
+          {result.alreadyOwned ? "そのカードはもう持っているので入手できない" : `カードを入手した！ +${result.cpGained}ジュエル`}
         </p>
         <div className="summon-reveal-actions mx-auto mt-3 grid w-full max-w-md grid-cols-2 gap-2">
           <button type="button" onClick={onDeck} className="min-h-[50px] rounded-xl bg-[#f4532a] text-[16px] font-bold text-white">
@@ -2719,7 +2719,7 @@ function SummonView({
             </p>
           ) : (
             <p className="mt-2 text-center text-[14px] font-bold text-[#1e7d32]">
-              カードを入手した！ CP +{summoned.cpGained}
+              カードを入手した！ +{summoned.cpGained}ジュエル
             </p>
           )}
           <div className="summon-reveal-actions mx-auto mt-3 grid w-full max-w-md grid-cols-2 gap-2">
@@ -6066,8 +6066,8 @@ function DataCheckSection({
 // everything except score-attack ranking scores and restarts
 // from title / name entry / tutorial / install guide.
 
-// ショップ (player request 2026-12-16): CP is spent here.
-// The プレミアムスリーブ (5000CP) premium-izes one card —
+// ショップ (player request 2026-12-16): ジュエル is spent here.
+// The プレミアムスリーブ (5000ジュエル) premium-izes one card —
 // generated hologram-dot sleeve over the whole card.
 function ShopView({ cards }: { cards: Card[] }) {
   const queryClient = useQueryClient();
@@ -6092,7 +6092,7 @@ function ShopView({ cards }: { cards: Card[] }) {
   const spdFruitPrice = profile.data?.spdFruitPrice ?? 1500;
   const [confirmSpdCard, setConfirmSpdCard] = useState<Card | null>(null);
   const [useKind, setUseKind] = useState<"sleeve" | "atk" | "reset" | "def" | "spd" | EffectSleeveKind | null>(null);
-  // nda-effect-sleeve-v1 / nda-sound-sleeve-v1: ハート/スター/サウンド各3000CP
+  // nda-effect-sleeve-v1 / nda-sound-sleeve-v1: ハート/スター/サウンド各3000ジュエル
   const heartSleeves = profile.data?.heartSleeves ?? 0;
   const starSleeves = profile.data?.starSleeves ?? 0;
   const soundSleeves = profile.data?.soundSleeves ?? 0;
@@ -6266,10 +6266,10 @@ function ShopView({ cards }: { cards: Card[] }) {
       <h2 className="font-dot text-[22px] font-black text-[#5a3d05]" style={{ textShadow: "0 1.5px 0 #fff, 0 0 14px rgba(255,233,168,0.9)" }}>
         ショップ
       </h2>
-      {/* nda-surume-deep-v3: CPが何か分からないまま登場させない */}
-      <p className="font-dot mt-1 text-[13px] font-bold text-[#6b4d12]">CPはバトルやガチャで集まるゲーム内のお金だよ。ここでアイテムと交換できるよ。</p>
+      {/* nda-surume-deep-v3: ジュエルが何か分からないまま登場させない */}
+      <p className="font-dot mt-1 text-[13px] font-bold text-[#6b4d12]">ジュエルはバトルやガチャで集まるゲーム内のお金だよ。ここでアイテムと交換できるよ。</p>
       <p className="font-dot mt-1 text-[13px] font-bold text-[#6b4d12]" style={{ textShadow: "0 1px 0 rgba(255,255,255,0.85)" }}>
-        所持CP <span className="text-[16px] font-black text-[#7a5200]">{coins.toLocaleString()} CP</span>
+        所持ジュエル <span className="text-[16px] font-black text-[#7a5200]">{coins.toLocaleString()} ジュエル</span>
         <span className="mx-2 text-[#b98d2f]">|</span>
         プレミアムスリーブ <span className="text-[16px] font-black text-[#7a5200]">{seals}枚</span>
         <span className="mx-2 text-[#b98d2f]">|</span>
@@ -6317,13 +6317,13 @@ function ShopView({ cards }: { cards: Card[] }) {
           <p className="mt-1 text-[12.5px] font-bold leading-relaxed text-[#6b4d12]">
             カードを入れるとプレミアム化！ホログラムドット柄のスリーブで、どこでもキラキラ光る。
           </p>
-          <p className="font-dot mt-1 text-[15px] font-black text-[#7a5200]">{price.toLocaleString()} CP</p>
+          <p className="font-dot mt-1 text-[15px] font-black text-[#7a5200]">{price.toLocaleString()} ジュエル</p>
         </div>
         <button
           type="button"
           disabled={buy.isPending || coins < price}
           onClick={() => buy.mutate()}
-          aria-label={`プレミアムスリーブを${price.toLocaleString()}CPで買う`}
+          aria-label={`プレミアムスリーブを${price.toLocaleString()}ジュエルで買う`}
           className="font-dot shrink-0 rounded-[10px] px-3 py-2.5 text-[15px] font-black disabled:opacity-45 sm:px-5"
           style={{
             background: "linear-gradient(180deg,#ffe9a8,#f4c92f 55%,#c98f00)",
@@ -6332,13 +6332,13 @@ function ShopView({ cards }: { cards: Card[] }) {
             boxShadow: "0 3px 0 #8a5a00, 0 0 14px rgba(244,201,47,0.55)",
           }}
         >
-          {buy.isPending ? "購入中…" : coins < price ? "CP不足" : "買う"}
+          {buy.isPending ? "購入中…" : coins < price ? "ジュエル不足" : "買う"}
         </button>
         <button type="button" disabled={seals === 0} onClick={() => setUseKind("sleeve")} aria-label="使うカードを選ぶ" className="font-dot shrink-0 rounded-[10px] px-3 py-2.5 text-[15px] font-black text-white disabled:opacity-40 sm:px-5" style={{ background: "linear-gradient(180deg,#7ac7ff,#2f7bff 55%,#1d4ed8)", border: "1.5px solid #1e3a8a", boxShadow: "0 3px 0 #1e3a8a", textShadow: "0 1.5px 0 rgba(10,20,80,0.7)" }}>使う</button>
       </div>
 
 
-      {/* nda-effect-sleeve-v1 / nda-sound-sleeve-v1: エフェクトスリーブ ハート/スター/サウンド各3000CP */}
+      {/* nda-effect-sleeve-v1 / nda-sound-sleeve-v1: エフェクトスリーブ ハート/スター/サウンド各3000ジュエル */}
       {([
         { kind: "heart" as const, name: "ハートエフェクトスリーブ", owned: heartSleeves, bg: "linear-gradient(135deg,#fffdf2,#ffe1ee 55%,#ffc2d6)", glow: "rgba(255,77,126,0.65)", btn: "linear-gradient(180deg,#ff8fb3,#ff4d7e 55%,#c2184f)", btnBorder: "#7a0f35", desc: "カードに装着すると、大きなピンクのハートの輪郭がカード全面に浮かんで光る。コレクションでもバトルでも見えるよ。" },
         { kind: "star" as const, name: "スターエフェクトスリーブ", owned: starSleeves, bg: "linear-gradient(135deg,#fffdf2,#fff3b0 55%,#ffe27a)", glow: "rgba(255,210,31,0.7)", btn: "linear-gradient(180deg,#ffe27a,#f4c92f 55%,#c98f00)", btnBorder: "#8a5a00", desc: "カードに装着すると、大きな金色の星の輪郭がカード全面に浮かんで光る。コレクションでもバトルでも見えるよ。" },
@@ -6354,14 +6354,14 @@ function ShopView({ cards }: { cards: Card[] }) {
           <div className="min-w-0 flex-1">
             <p className="font-dot text-[17px] font-black leading-tight text-[#5a3d05]" style={{ textShadow: "0 1px 0 #fff" }}>{item.name}</p>
             <p className="mt-1 text-[12.5px] font-bold leading-relaxed text-[#6b4d12]">{item.desc}</p>
-            <p className="font-dot mt-1 text-[15px] font-black text-[#7a5200]">{effectSleevePrice.toLocaleString()} CP<span className="ml-2 text-[12px]">所持 {item.owned}枚</span></p>
+            <p className="font-dot mt-1 text-[15px] font-black text-[#7a5200]">{effectSleevePrice.toLocaleString()} ジュエル<span className="ml-2 text-[12px]">所持 {item.owned}枚</span></p>
           </div>
           <button type="button" disabled={buyEffectSleeve.isPending || coins < effectSleevePrice}
             onClick={() => buyEffectSleeve.mutate(item.kind)}
-            aria-label={`${item.name}を${effectSleevePrice.toLocaleString()}CPで買う`}
+            aria-label={`${item.name}を${effectSleevePrice.toLocaleString()}ジュエルで買う`}
             className="font-dot shrink-0 rounded-[10px] px-3 py-2.5 text-[15px] font-black text-white disabled:opacity-45 sm:px-5"
             style={{ background: item.btn, border: `1.5px solid ${item.btnBorder}`, boxShadow: `0 3px 0 ${item.btnBorder}, 0 0 14px ${item.glow}`, textShadow: "0 1.5px 0 rgba(0,0,0,0.45)" }}>
-            {buyEffectSleeve.isPending ? "購入中…" : coins < effectSleevePrice ? "CP不足" : "買う"}
+            {buyEffectSleeve.isPending ? "購入中…" : coins < effectSleevePrice ? "ジュエル不足" : "買う"}
           </button>
           <button type="button" disabled={item.owned === 0} onClick={() => setUseKind(item.kind)}
             aria-label={`${item.name}を装着するカードを選ぶ`}
@@ -6378,26 +6378,25 @@ function ShopView({ cards }: { cards: Card[] }) {
           boxShadow: "0 4px 0 #6e4f08, 0 10px 24px rgba(110,79,8,0.28), inset 0 1.5px 0 #fff",
         }}
       >
-        <span aria-hidden="true" className="relative block h-[92px] w-[66px] shrink-0 overflow-hidden rounded-[8px] sm:h-[104px] sm:w-[74px]"
-          style={{ border: "2px solid rgba(90,58,0,0.9)", boxShadow: "0 0 22px rgba(244,83,42,0.55), 0 6px 14px rgba(0,0,0,0.35)", transform: "rotate(5deg)" }}>
-          <img src={chikaraNoMiArt} alt="" className="absolute inset-0 h-full w-full object-cover" draggable={false} />
+        <span aria-hidden="true" className="relative block h-[84px] w-[84px] shrink-0 sm:h-[96px] sm:w-[96px]"> {/* nda-shop-fruit-icon-v1 立体ドット絵・カード枠なし */}
+          <img src={chikaraNoMiArt} alt="" className="absolute inset-0 h-full w-full object-contain" style={{ filter: "drop-shadow(0 6px 8px rgba(0,0,0,0.35))" }} draggable={false} />
         </span>
         <div className="min-w-0 flex-1">
           <p className="font-dot text-[17px] font-black leading-tight text-[#5a3d05]" style={{ textShadow: "0 1px 0 #fff" }}>パワーベリー</p>
           <p className="mt-1 text-[12.5px] font-bold leading-relaxed text-[#6b4d12]">
             カードに使うとこうげき+1。ステータス強化はこうげき・ぼうぎょ・すばやさ合わせて+10まで。
           </p>
-          <p className="font-dot mt-1 text-[15px] font-black text-[#7a5200]">{fruitPrice.toLocaleString()} CP</p>
+          <p className="font-dot mt-1 text-[15px] font-black text-[#7a5200]">{fruitPrice.toLocaleString()} ジュエル</p>
         </div>
         <button
           type="button"
           disabled={buyFruit.isPending || coins < fruitPrice}
           onClick={() => buyFruit.mutate()}
-          aria-label={`パワーベリーを${fruitPrice.toLocaleString()}CPで買う`}
+          aria-label={`パワーベリーを${fruitPrice.toLocaleString()}ジュエルで買う`}
           className="font-dot shrink-0 rounded-[10px] px-3 py-2.5 text-[15px] font-black disabled:opacity-45 sm:px-5"
           style={{ background: "linear-gradient(180deg,#ffb26b,#f4532a 55%,#c22e0c)", color: "#fff", border: "1.5px solid #8a2a08", boxShadow: "0 3px 0 #8a2a08, 0 0 14px rgba(244,83,42,0.55)", textShadow: "0 1.5px 0 rgba(90,26,0,0.7)" }}
         >
-          {buyFruit.isPending ? "購入中…" : coins < fruitPrice ? "CP不足" : "買う"}
+          {buyFruit.isPending ? "購入中…" : coins < fruitPrice ? "ジュエル不足" : "買う"}
         </button>
         <button type="button" disabled={fruits === 0} onClick={() => setUseKind("atk")} aria-label="使うカードを選ぶ" className="font-dot shrink-0 rounded-[10px] px-3 py-2.5 text-[15px] font-black text-white disabled:opacity-40 sm:px-5" style={{ background: "linear-gradient(180deg,#7ac7ff,#2f7bff 55%,#1d4ed8)", border: "1.5px solid #1e3a8a", boxShadow: "0 3px 0 #1e3a8a", textShadow: "0 1.5px 0 rgba(10,20,80,0.7)" }}>使う</button>
       </div>
@@ -6425,20 +6424,19 @@ function ShopView({ cards }: { cards: Card[] }) {
 
       <div className="nda-shop-reset mt-4 flex items-center gap-3 rounded-[14px] p-3 sm:gap-4 sm:p-4"
         style={{ background: "linear-gradient(135deg,#fffdf2,#dff3ff 55%,#e6e0ff)", border: "2px solid #b98d2f", boxShadow: "0 4px 0 #6e4f08, inset 0 1.5px 0 #fff" }}>
-        <span aria-hidden="true" className="relative block h-[92px] w-[66px] shrink-0 overflow-hidden rounded-[8px] sm:h-[104px] sm:w-[74px]"
-          style={{ border: "2px solid rgba(90,58,0,0.9)", boxShadow: "0 0 22px rgba(56,189,248,0.55)", transform: "rotate(-5deg)" }}>
-          <img src={resetNoMiArt} alt="" className="absolute inset-0 h-full w-full object-cover" draggable={false} />
+        <span aria-hidden="true" className="relative block h-[84px] w-[84px] shrink-0 sm:h-[96px] sm:w-[96px]"> {/* nda-shop-fruit-icon-v1 立体ドット絵・カード枠なし */}
+          <img src={resetNoMiArt} alt="" className="absolute inset-0 h-full w-full object-contain" style={{ filter: "drop-shadow(0 6px 8px rgba(0,0,0,0.35))" }} draggable={false} />
         </span>
         <div className="min-w-0 flex-1">
           <p className="font-dot text-[17px] font-black leading-tight text-[#5a3d05]">マッサラサラダ</p>
           <p className="mt-1 text-[12.5px] font-bold leading-relaxed text-[#6b4d12]">カードに使うとステータス強化分が全部元に戻る。アイコンと数の表示もなくなる。</p>
-          <p className="font-dot mt-1 text-[15px] font-black text-[#7a5200]">{resetFruitPrice.toLocaleString()} CP</p>
+          <p className="font-dot mt-1 text-[15px] font-black text-[#7a5200]">{resetFruitPrice.toLocaleString()} ジュエル</p>
         </div>
         <button type="button" disabled={buyResetFruit.isPending || coins < resetFruitPrice} onClick={() => buyResetFruit.mutate()}
-          aria-label={`マッサラサラダを${resetFruitPrice.toLocaleString()}CPで買う`}
+          aria-label={`マッサラサラダを${resetFruitPrice.toLocaleString()}ジュエルで買う`}
           className="font-dot shrink-0 rounded-[10px] px-3 py-2.5 text-[15px] font-black text-white disabled:opacity-45 sm:px-5"
           style={{ background: "linear-gradient(180deg,#7dd3fc,#0284c7 55%,#075985)", border: "1.5px solid #0c4a6e", boxShadow: "0 3px 0 #0c4a6e" }}>
-          {buyResetFruit.isPending ? "購入中…" : coins < resetFruitPrice ? "CP不足" : "買う"}
+          {buyResetFruit.isPending ? "購入中…" : coins < resetFruitPrice ? "ジュエル不足" : "買う"}
         </button>
         <button type="button" disabled={resetFruits === 0} onClick={() => setUseKind("reset")} aria-label="使うカードを選ぶ" className="font-dot shrink-0 rounded-[10px] px-3 py-2.5 text-[15px] font-black text-white disabled:opacity-40 sm:px-5" style={{ background: "linear-gradient(180deg,#7ac7ff,#2f7bff 55%,#1d4ed8)", border: "1.5px solid #1e3a8a", boxShadow: "0 3px 0 #1e3a8a", textShadow: "0 1.5px 0 rgba(10,20,80,0.7)" }}>使う</button>
       </div>
@@ -6460,20 +6458,19 @@ function ShopView({ cards }: { cards: Card[] }) {
 
       <div className="mt-4 flex items-center gap-3 rounded-[14px] p-3 sm:gap-4 sm:p-4"
         style={{ background: "linear-gradient(135deg,#fffdf2,#dcfce7 55%,#bbf7d0)", border: "2px solid #b98d2f", boxShadow: "0 4px 0 #6e4f08, inset 0 1.5px 0 #fff" }}>
-        <span aria-hidden="true" className="relative block h-[92px] w-[66px] shrink-0 overflow-hidden rounded-[8px] sm:h-[104px] sm:w-[74px]"
-          style={{ border: "2px solid rgba(90,58,0,0.9)", boxShadow: "0 0 22px rgba(34,197,94,0.55)", transform: "rotate(5deg)" }}>
-          <img src={kachikochiMelonArt} alt="" className="absolute inset-0 h-full w-full object-cover" draggable={false} />
+        <span aria-hidden="true" className="relative block h-[84px] w-[84px] shrink-0 sm:h-[96px] sm:w-[96px]"> {/* nda-shop-fruit-icon-v1 立体ドット絵・カード枠なし */}
+          <img src={kachikochiMelonArt} alt="" className="absolute inset-0 h-full w-full object-contain" style={{ filter: "drop-shadow(0 6px 8px rgba(0,0,0,0.35))" }} draggable={false} />
         </span>
         <div className="min-w-0 flex-1">
           <p className="font-dot text-[17px] font-black leading-tight text-[#5a3d05]">カチコチメロン</p>
           <p className="mt-1 text-[12.5px] font-bold leading-relaxed text-[#6b4d12]">カードに使うとぼうぎょ+1。ステータス強化はこうげき・ぼうぎょ・すばやさ合わせて+10まで。</p>
-          <p className="font-dot mt-1 text-[15px] font-black text-[#7a5200]">{defFruitPrice.toLocaleString()} CP</p>
+          <p className="font-dot mt-1 text-[15px] font-black text-[#7a5200]">{defFruitPrice.toLocaleString()} ジュエル</p>
         </div>
         <button type="button" disabled={buyDefFruit.isPending || coins < defFruitPrice} onClick={() => buyDefFruit.mutate()}
-          aria-label={`カチコチメロンを${defFruitPrice.toLocaleString()}CPで買う`}
+          aria-label={`カチコチメロンを${defFruitPrice.toLocaleString()}ジュエルで買う`}
           className="font-dot shrink-0 rounded-[10px] px-3 py-2.5 text-[15px] font-black text-white disabled:opacity-45 sm:px-5"
           style={{ background: "linear-gradient(180deg,#4ade80,#16a34a 55%,#166534)", border: "1.5px solid #14532d", boxShadow: "0 3px 0 #14532d" }}>
-          {buyDefFruit.isPending ? "購入中…" : coins < defFruitPrice ? "CP不足" : "買う"}
+          {buyDefFruit.isPending ? "購入中…" : coins < defFruitPrice ? "ジュエル不足" : "買う"}
         </button>
         <button type="button" disabled={defFruits === 0} onClick={() => setUseKind("def")} aria-label="使うカードを選ぶ" className="font-dot shrink-0 rounded-[10px] px-3 py-2.5 text-[15px] font-black text-white disabled:opacity-40 sm:px-5" style={{ background: "linear-gradient(180deg,#7ac7ff,#2f7bff 55%,#1d4ed8)", border: "1.5px solid #1e3a8a", boxShadow: "0 3px 0 #1e3a8a", textShadow: "0 1.5px 0 rgba(10,20,80,0.7)" }}>使う</button>
       </div>
@@ -6496,20 +6493,19 @@ function ShopView({ cards }: { cards: Card[] }) {
 
       <div className="mt-4 flex items-center gap-3 rounded-[14px] p-3 sm:gap-4 sm:p-4"
         style={{ background: "linear-gradient(135deg,#fffdf2,#f3e8ff 55%,#e9d5ff)", border: "2px solid #b98d2f", boxShadow: "0 4px 0 #6e4f08, inset 0 1.5px 0 #fff" }}>
-        <span aria-hidden="true" className="relative block h-[92px] w-[66px] shrink-0 overflow-hidden rounded-[8px] sm:h-[104px] sm:w-[74px]"
-          style={{ border: "2px solid rgba(90,58,0,0.9)", boxShadow: "0 0 22px rgba(168,85,247,0.55)", transform: "rotate(-5deg)" }}>
-          <img src={speedGrapeArt} alt="" className="absolute inset-0 h-full w-full object-cover" draggable={false} />
+        <span aria-hidden="true" className="relative block h-[84px] w-[84px] shrink-0 sm:h-[96px] sm:w-[96px]"> {/* nda-shop-fruit-icon-v1 立体ドット絵・カード枠なし */}
+          <img src={speedGrapeArt} alt="" className="absolute inset-0 h-full w-full object-contain" style={{ filter: "drop-shadow(0 6px 8px rgba(0,0,0,0.35))" }} draggable={false} />
         </span>
         <div className="min-w-0 flex-1">
           <p className="font-dot text-[17px] font-black leading-tight text-[#5a3d05]">スピードグレープ</p>
           <p className="mt-1 text-[12.5px] font-bold leading-relaxed text-[#6b4d12]">カードに使うとすばやさ+1。ステータス強化はこうげき・ぼうぎょ・すばやさ合わせて+10まで。</p>
-          <p className="font-dot mt-1 text-[15px] font-black text-[#7a5200]">{spdFruitPrice.toLocaleString()} CP</p>
+          <p className="font-dot mt-1 text-[15px] font-black text-[#7a5200]">{spdFruitPrice.toLocaleString()} ジュエル</p>
         </div>
         <button type="button" disabled={buySpdFruit.isPending || coins < spdFruitPrice} onClick={() => buySpdFruit.mutate()}
-          aria-label={`スピードグレープを${spdFruitPrice.toLocaleString()}CPで買う`}
+          aria-label={`スピードグレープを${spdFruitPrice.toLocaleString()}ジュエルで買う`}
           className="font-dot shrink-0 rounded-[10px] px-3 py-2.5 text-[15px] font-black text-white disabled:opacity-45 sm:px-5"
           style={{ background: "linear-gradient(180deg,#c084fc,#9333ea 55%,#6b21a8)", border: "1.5px solid #581c87", boxShadow: "0 3px 0 #581c87" }}>
-          {buySpdFruit.isPending ? "購入中…" : coins < spdFruitPrice ? "CP不足" : "買う"}
+          {buySpdFruit.isPending ? "購入中…" : coins < spdFruitPrice ? "ジュエル不足" : "買う"}
         </button>
         <button type="button" disabled={spdFruits === 0} onClick={() => setUseKind("spd")} aria-label="使うカードを選ぶ" className="font-dot shrink-0 rounded-[10px] px-3 py-2.5 text-[15px] font-black text-white disabled:opacity-40 sm:px-5" style={{ background: "linear-gradient(180deg,#7ac7ff,#2f7bff 55%,#1d4ed8)", border: "1.5px solid #1e3a8a", boxShadow: "0 3px 0 #1e3a8a", textShadow: "0 1.5px 0 rgba(10,20,80,0.7)" }}>使う</button>
       </div>
@@ -6641,7 +6637,7 @@ function ShopView({ cards }: { cards: Card[] }) {
           <div className="w-full max-w-[320px] rounded-[16px] p-4 text-center"
             style={{ background: "linear-gradient(180deg,#fffdf2,#ffe3d6)", border: "2px solid #b98d2f", boxShadow: "0 5px 0 #6e4f08" }}
             onClick={(e) => e.stopPropagation()}>
-            <img src={chikaraNoMiArt} alt="" className="mx-auto h-[150px] w-[108px] rounded-[10px] object-cover" draggable={false} />
+            <img src={chikaraNoMiArt} alt="" className="mx-auto h-[140px] w-[140px] object-contain" draggable={false} />
             <p className="font-dot mt-3 text-[15px] font-black text-[#5a3d05]">「{confirmFruitCard.name}」にパワーベリーを使う？</p>
             {fruitQty(confirmFruitCard, fruits, "こうげき")}
             <div className="mt-4 grid grid-cols-2 gap-2">
@@ -6665,7 +6661,7 @@ function ShopView({ cards }: { cards: Card[] }) {
           <div className="w-full max-w-[320px] rounded-[16px] p-4 text-center"
             style={{ background: "linear-gradient(180deg,#fffdf2,#dff3ff)", border: "2px solid #b98d2f", boxShadow: "0 5px 0 #6e4f08" }}
             onClick={(e) => e.stopPropagation()}>
-            <img src={resetNoMiArt} alt="" className="mx-auto h-[150px] w-[108px] rounded-[10px] object-cover" draggable={false} />
+            <img src={resetNoMiArt} alt="" className="mx-auto h-[140px] w-[140px] object-contain" draggable={false} />
             <p className="font-dot mt-3 text-[15px] font-black text-[#5a3d05]">「{confirmResetCard.name}」にマッサラサラダを使う？</p>
             <p className="mt-1 text-[12px] font-bold text-[#6b4d12]">強化分が全部元に戻り、アイコンと数の表示もなくなる。</p>
             <div className="mt-4 grid grid-cols-2 gap-2">
@@ -6688,7 +6684,7 @@ function ShopView({ cards }: { cards: Card[] }) {
           <div className="w-full max-w-[320px] rounded-[16px] p-4 text-center"
             style={{ background: "linear-gradient(180deg,#fffdf2,#dcfce7)", border: "2px solid #b98d2f", boxShadow: "0 5px 0 #6e4f08" }}
             onClick={(e) => e.stopPropagation()}>
-            <img src={kachikochiMelonArt} alt="" className="mx-auto h-[150px] w-[108px] rounded-[10px] object-cover" draggable={false} />
+            <img src={kachikochiMelonArt} alt="" className="mx-auto h-[140px] w-[140px] object-contain" draggable={false} />
             <p className="font-dot mt-3 text-[15px] font-black text-[#5a3d05]">「{confirmDefCard.name}」にカチコチメロンを使う？</p>
             {fruitQty(confirmDefCard, defFruits, "ぼうぎょ")}
             <div className="mt-4 grid grid-cols-2 gap-2">
@@ -6711,7 +6707,7 @@ function ShopView({ cards }: { cards: Card[] }) {
           <div className="w-full max-w-[320px] rounded-[16px] p-4 text-center"
             style={{ background: "linear-gradient(180deg,#fffdf2,#f3e8ff)", border: "2px solid #b98d2f", boxShadow: "0 5px 0 #6e4f08" }}
             onClick={(e) => e.stopPropagation()}>
-            <img src={speedGrapeArt} alt="" className="mx-auto h-[150px] w-[108px] rounded-[10px] object-cover" draggable={false} />
+            <img src={speedGrapeArt} alt="" className="mx-auto h-[140px] w-[140px] object-contain" draggable={false} />
             <p className="font-dot mt-3 text-[15px] font-black text-[#5a3d05]">「{confirmSpdCard.name}」にスピードグレープを使う？</p>
             {fruitQty(confirmSpdCard, spdFruits, "すばやさ")}
             <div className="mt-4 grid grid-cols-2 gap-2">
@@ -8055,7 +8051,7 @@ export function App() {
       {!battleActive && tab !== "story" && !firstFlow && ( /* nda-story-no-topbar-v1 ストーリー中はいつもの上部UIなし。戻ると復活。nda-first-flow-no-home-v1 初回チュートリアル中もホームの枠を出さない */
       <header
         className="topbar relative z-20 overflow-hidden"
-        aria-label={`CP ${profile.data?.coins ?? 0}、カード ${cards.length}枚、ガチャチケット ${profile.data?.summonEnergy ?? 100}枚`}
+        aria-label={`ジュエル ${profile.data?.coins ?? 0}、カード ${cards.length}枚、ガチャチケット ${profile.data?.summonEnergy ?? 100}枚`}
       >
         <div className="relative mx-auto flex max-w-3xl items-stretch gap-1.5 px-2 py-1.5 lg:max-w-5xl">
           {/* Player identity: avatar + name, tucked at the
@@ -8130,7 +8126,7 @@ export function App() {
             ))}
           </div>
 
-          {/* CP: gold-coin pill on a navy plate (モンストのゴールド表示風) */}
+          {/* ジュエル: gold-coin pill on a navy plate (モンストのゴールド表示風) */}
           <div onPointerDown={playStockUiSe} className="topbar-plate topbar-cp flex min-w-0 flex-[1.1] items-center gap-1 px-2 py-1 sm:gap-1.5 sm:px-2.5">
             <CpCounter value={profile.data?.coins ?? 0} ready={!!profile.data} />
           </div>
@@ -8560,7 +8556,7 @@ export function App() {
             style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)", transform: levelUpLeaving ? "translateY(calc(-100% - 2rem))" : "translateY(0)", opacity: levelUpLeaving ? 0.15 : 1, transition: "transform 0.48s cubic-bezier(0.5,0,0.8,0.4), opacity 0.48s ease-in" }}
           >
             <p className="text-[22px] font-bold text-[#4a3200]">レベルアップ！ Lv{levelUpPop}</p>
-            <p className="mt-1 text-[13.5px] font-bold text-[#8a6a24]">CPとガチャチケットをもらった！</p>
+            <p className="mt-1 text-[13.5px] font-bold text-[#8a6a24]">ジュエルとガチャチケットをもらった！</p>
             <img src={gachaTicketArt} alt="" aria-hidden="true" draggable={false} style={{ display: "block", width: 190, maxWidth: "72%", margin: "8px auto 2px", objectFit: "contain", filter: "drop-shadow(0 4px 6px rgba(0,0,0,0.35))" }} />
             <div className="mt-2 flex justify-center">
               <TitleBadge titleId={profile.data.titleId} level={levelUpPop} width={196} />
