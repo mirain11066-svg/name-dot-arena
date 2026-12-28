@@ -239,6 +239,10 @@ export function normalizeDescText(t: string | null | undefined): string {
     .replaceAll("固定ダメージ", "ダメージ")
     .replaceAll("上昇", "アップ")
     .replaceAll("減少", "ダウン")
+    // nda-heat-unify-v1: 属性「ファイア」は「ヒート」に統合。
+    // 所持済み旧カードの説明文も表示時に変換する（固有名詞の
+    // ファイアブレス等は後続文字で除外）。
+    .replace(/ファイア(?=属性|タイプ|の|・|わざ|威力|ダメージ|から|を|に|が|は|と|、|。|以外|無効|被ダメ|与ダメ|30%|1\.15|×)/g, "ヒート")
     // nda-ct-normalize-v1 旧所持カードの説明文CT表記も変換後の値へ
     .replace(/(?<![A-Za-z0-9+/])CT([3-9]\d*)(?![0-9A-Za-z])/g, (_m, n) => "CT" + (Number(n) >= 5 ? 2 : 1))
     .replace(/クールタイム([3-9]\d*)/g, (_m, n) => "クールタイム" + (Number(n) >= 5 ? 2 : 1))
@@ -272,7 +276,7 @@ export const CLASS_NAMES: Record<string, string> = {
 
 export const ELEMENT_NAMES: Record<string, string> = {
   normal: "ノーン",
-  flame: "ファイア",
+  flame: "ヒート",
   fire: "ヒート",
   water: "ウォータ",
   wind: "ウィンド",
@@ -437,8 +441,8 @@ export const FIELD_INFO: Record<string, string> = {
   "冥界": "場効果。3ターンのあいだ、回復がダメージになる。新しい場が出ると上書きされる。",
   "リバース": "場効果。3ターンのあいだ、すばやさの低い順に行動する。新しい場が出ると上書きされる。",
   "天界": "場効果。3ターンのあいだ、回復効果が1.5倍になる。新しい場が出ると上書きされる。",
-  "ひでり": "場効果。3ターンのあいだ、ファイアのわざの威力が1.5倍になり、ウォータのわざの威力が0.5倍になる。新しい場が出ると上書きされる。",
-  "あめ": "場効果。3ターンのあいだ、ウォータのわざの威力が1.5倍になり、ファイアのわざの威力が0.5倍になる。新しい場が出ると上書きされる。",
+  "ひでり": "場効果。3ターンのあいだ、ヒートのわざの威力が1.5倍になり、ウォータのわざの威力が0.5倍になる。新しい場が出ると上書きされる。",
+  "あめ": "場効果。3ターンのあいだ、ウォータのわざの威力が1.5倍になり、ヒートのわざの威力が0.5倍になる。新しい場が出ると上書きされる。",
   "都": "場効果。3ターンのあいだ、敵味方全員のすばやさが2倍になる。ダークネスのわざを使用したカードは拘束状態になる。新しい場が出ると上書きされる。", // nda-hiun-city-v1
 };
 
@@ -13754,8 +13758,8 @@ export function skillMarkTextFor(skillName: string, species?: string, slot?: num
 // Renewed chart (player request 2026-12-12): each row is
 // "element — strong against — weak against" exactly as the
 // player specified. Strong and weak are separate tables
-// (they are not perfect mirrors: e.g. ファイア is weak to
-// ドラゴン even though ドラゴン does not list ファイア), so
+// (they are not perfect mirrors: e.g. ヒート is weak to
+// ドラゴン even though ドラゴン does not list ヒート), so
 // both are stored and elementMultiplier reads both.
 const BEATS: Record<string, string[]> = {
   fire: ["leaf", "ice", "metal"],
@@ -13876,7 +13880,7 @@ export function typeNoEffect(id: string): string[] {
 }
 
 function normElement(id: string): string {
-  // ファイア fights exactly like ヒート; 森 is the plant
+  // ヒート fights exactly like ヒート; 森 is the plant
   // element and fights as リーフ.
   if (id === "flame") return "fire";
   // ホーリー is back: both of its ids ("light", and the
@@ -13904,7 +13908,7 @@ export function elementMultiplier(atk: string, def: string): number {
 }
 
 // Type match (STAB): a skill whose element matches its user's element
-// deals 1.2x damage. ファイア and ヒート count as the same element.
+// deals 1.2x damage. ヒート and ヒート count as the same element.
 export function isTypeMatch(skillElement: string, userElement: string): boolean {
   return normElement(skillElement) === normElement(userElement);
 }
@@ -14276,7 +14280,7 @@ export function blackKyuremForm(f: Fighter): Fighter {
 // into this form. HP 2000 (player spec 2026-12-11), こうげき 50, すばやさ 30.
 // Ability ターボブレイズ: his skills ignore the foe's
 // ability effects. コールドフレア （遠・単・アイス, 220)
-// can burn at 30%, and クロスフレイム （遠・単・ファイア,
+// can burn at 30%, and クロスフレイム （遠・単・ヒート,
 // 220) can drop the foe's こうげき a stage at 30%.
 export function whiteKyuremForm(f: Fighter): Fighter {
   return {
@@ -14465,7 +14469,7 @@ export function hancockAwakenedForm(f: Fighter): Fighter {
 // 白夜叉・仙人モード, ホーリー, こうげき50, すばやさ43.
 // Ability 仙人の力: damage dealt +30% (calcDamage),
 // status ailment success on him cut by 30%
-// (applyStatusKind). 仙法・五右衛門 （遠・単・ファイア,
+// (applyStatusKind). 仙法・五右衛門 （遠・単・ヒート,
 // 280); 仙法・超大玉螺旋丸 （近・全体・ホーリー, 150,
 // CT1). Art embedded-art/jiraiya-sage-art.webp.
 export function jiraiyaSageForm(f: Fighter): Fighter {
@@ -14536,7 +14540,7 @@ export function narutoBerserkForm(f: Fighter): Fighter {
 // ダークネス・ウィンド, こうげき42, すばやさ42.
 // Ability 呪印状態2: damage dealt +30% (calcDamage).
 // 忌まわしき千鳥 （近・単・エレキ, 260); 鳳仙火爪紅
-// （遠・単・ファイア, 70x3 — skillHitCount, hitSplit
+// （遠・単・ヒート, 70x3 — skillHitCount, hitSplit
 // shows each hit's damage separately). Art
 // embedded-art/sasuke-curse2-art.webp.
 // 秋道チョウチョウ（超蝶） (fixed form, player spec 2026-12-16):
@@ -14636,11 +14640,11 @@ export function biscuitTrueForm(f: Fighter): Fighter {
 
 // フェイタン＝ポートオ（ライジングサン） (player spec
 // 2026-12-18): HP50%以下で許されざる者により変身、
-// HP引き継ぎ、ファイア・ダークネス、こうげき47・
-// すばやさ48。太陽の鎧: ファイア無効・被弾時30%相手
+// HP引き継ぎ、ヒート・ダークネス、こうげき47・
+// すばやさ48。太陽の鎧: ヒート無効・被弾時30%相手
 // やけど (feitanSunArmorNullify / zetsuOnHit)。
-// 許されざる者280遠単ファイア30%やけどCT1、
-// 太陽に灼かれて150遠全ファイア30%やけどCT1。
+// 許されざる者280遠単ヒート30%やけどCT1、
+// 太陽に灼かれて150遠全ヒート30%やけどCT1。
 export function feitanRisingForm(f: Fighter): Fighter {
   return {
     ...f,
@@ -14661,7 +14665,7 @@ export function feitanRisingForm(f: Fighter): Fighter {
     skill2Desc: "太陽の熱で遠距離から相手全員を灼き尽くす。命中した相手に30%の確率でやけどを付与する。使った後は1ターン使えない。",
     skill2Element: "fire",
     abilityName: "太陽の鎧（たいようのよろい）",
-    abilityDesc: "ファイアの攻撃を受けない。攻撃を受けた時、30%の確率で相手にやけどを付与する。",
+    abilityDesc: "ヒートの攻撃を受けない。攻撃を受けた時、30%の確率で相手にやけどを付与する。",
     appearance: { ...f.appearance, species: "feitan-rising" },
   };
 }
@@ -14913,7 +14917,7 @@ appearance: {...f.appearance, species: "yamato-humanbeast"},
 // cannot revert. 四皇, ドラゴン・ウィンド, こうげき50,
 // すばやさ42. Ability 龍の鱗: damage taken -25%,
 // heals 3% of max HP at round end. 火龍大炬
-// （近・単・ファイア, 300, CT2, dispels raised
+// （近・単・ヒート, 300, CT2, dispels raised
 // stages); 壊風 （遠・全体・ウィンド, 150, CT1,
 // 30%すばやさ-1). Art: instruction pending — species
 // kaido-seiryu currently maps to the base art.
@@ -15092,11 +15096,11 @@ export function butterfreeGigantamaxForm(f: Fighter): Fighter {
 // spec 2026-12-17): 【SSR】 item ダイキノコ transforms
 // リザードン once per battle (battle.tsx
 // applyItemEffect); remaining HP carries over, cannot
-// revert. かえんポケモン, ファイア・ドラゴン,
+// revert. かえんポケモン, ヒート・ドラゴン,
 // こうげき44, すばやさ40. Ability もうか: damage
 // dealt +20% at/below half HP. キョダイゴクエン
-// （遠・単・ファイア, 270, やけど30%); ダイバーン
-// （遠・全体・ファイア, 140, CT2, こうげき-1 30%).
+// （遠・単・ヒート, 270, やけど30%); ダイバーン
+// （遠・全体・ヒート, 140, CT2, こうげき-1 30%).
 // Art embedded-art/charizard-gigantamax-art.webp.
 export function charizardGigantamaxForm(f: Fighter): Fighter {
   return {
@@ -15306,7 +15310,7 @@ export function leeKyomonForm(f: Fighter): Fighter {
 // spec 2026-12-17): 【SSR・変身後・対戦中のみ】 —
 // 八門遁甲 transforms マイト・ガイ once per battle
 // at/below half HP (battle.tsx); HP carries over,
-// cannot revert. 赤き蒸気, バトル・ファイア,
+// cannot revert. 赤き蒸気, バトル・ヒート,
 // こうげき50, すばやさ50. Ability 死門: damage
 // dealt +30% (calcDamage), loses 8% of max HP at
 // round end. 夜ガイ （近・単・バトル, 300, CT1,
@@ -15871,7 +15875,7 @@ const GEN_TARGET_LABEL: Record<GenItemTarget, string> = {
 };
 const GEN_FIELD_LABEL: Record<string, string> = {
   tenkai: "天界（回復効果1.5倍）", meikai: "冥界（回復がダメージ）",
-  reverse: "リバース（すばやさ低い順）", hidari: "ひでり（ファイア威力1.5倍）",
+  reverse: "リバース（すばやさ低い順）", hidari: "ひでり（ヒート威力1.5倍）",
   miyako: "都（全員すばやさ2倍・ダークネスで拘束）", // nda-hiun-city-v1
 };
 
@@ -16525,7 +16529,7 @@ const GEN_NAME_RULES: [RegExp, string][] = [
   [/石化|化石|石像/, "status:petrify"],
   [/凍|氷|雪|霜|フリーズ/, "status:freeze"],
   [/麻痺|痺|しびれ|雷|電気|電撃|サンダー/, "status:paralysis"],
-  [/やけど|火傷|燃|炎|火炎|フレア|ファイア/, "status:burn"],
+  [/やけど|火傷|燃|炎|火炎|フレア|ファイア|ヒート/, "status:burn"],
   [/呪い|呪符|呪文|カース/, "status:curse"],
   [/恐怖|ホラー|幽霊|悪夢|ナイトメア/, "status:fear"],
   [/混乱|幻惑|幻影|催眠|眠り|夢幻/, "status:confusion"],
@@ -18012,7 +18016,7 @@ export function eeveeGigantamaxForm(f: Fighter): Fighter {
 // applyItemEffect); remaining HP carries over, cannot
 // revert. いねむりポケモン, ノーン・リーフ,
 // こうげき42, すばやさ18. Ability あついしぼう:
-// ファイア・アイスぼうぎょが上がって受けるダメージ30%減.
+// ヒート・アイスぼうぎょが上がって受けるダメージ30%減.
 // キョダイサイセイ（近・単・リーフ, 260, 命中時
 // 最大HP10%回復）; ダイアタック（近・全体・ノーン,
 // 140, CT2, ねむけ30%).
@@ -18037,7 +18041,7 @@ export function snorlaxGigantamaxForm(f: Fighter): Fighter {
     skill2Desc: "巨大な体で近距離の敵全体へ体当たりする。命中した相手に30%の確率でねむけ状態にする。使った後は2ターン使えない。",
     skill2Element: "normal",
     abilityName: "あついしぼう",
-    abilityDesc: "ファイア・アイスの攻撃のぼうぎょが上がって受けるダメージが30%減る。",
+    abilityDesc: "ヒート・アイスの攻撃のぼうぎょが上がって受けるダメージが30%減る。",
     appearance: { ...f.appearance, species: "snorlax-gigantamax" },
   };
 }
@@ -18152,11 +18156,11 @@ export function rillaboomGigantamaxForm(f: Fighter): Fighter {
 // spec 2026-12-17): 【SSR】 item ダイキノコ transforms
 // エースバーン once per battle (battle.tsx
 // applyItemEffect); remaining HP carries over, cannot
-// revert. ストライカーポケモン, ファイア・バトル,
+// revert. ストライカーポケモン, ヒート・バトル,
 // こうげき44, すばやさ48. Ability リベロ: on attack
 // own element becomes the skill's, same-type +15%.
-// キョダイカキュウ（遠・単・ファイア, 270,
-// やけど30%); ダイバーン（遠・全体・ファイア, 140,
+// キョダイカキュウ（遠・単・ヒート, 270,
+// やけど30%); ダイバーン（遠・全体・ヒート, 140,
 // CT2, こうげき-1 30%).
 // Art embedded-art/cinderace-gigantamax-art.webp.
 export function cinderaceGigantamaxForm(f: Fighter): Fighter {
@@ -18345,7 +18349,7 @@ export function coalossalGigantamaxForm(f: Fighter): Fighter {
     skill2Desc: "巨大な炎の渦を遠距離から敵全体へ巻き起こす。命中した相手のこうげきを30%の確率で1段階低下させる。使った後は2ターン使えない。",
     skill2Element: "flame",
     abilityName: "じょうききかん",
-    abilityDesc: "ウォータ・ファイアの攻撃を受けた時、すばやさが1段階上昇する。",
+    abilityDesc: "ウォータ・ヒートの攻撃を受けた時、すばやさが1段階上昇する。",
     appearance: { ...f.appearance, species: "coalossal-gigantamax" },
   };
 }
@@ -18473,7 +18477,7 @@ export function toxtricityGigantamaxForm(f: Fighter): Fighter {
 // マルヤクデ（キョダイマックス） (fixed form, player spec
 // 2026-12-17): SR, item ダイキノコ transforms マルヤクデ
 // once per battle; remaining HP carries over.
-// はつねつポケモン, ファイア・リーフ, こうげき40, すばやさ36.
+// はつねつポケモン, ヒート・リーフ, こうげき40, すばやさ36.
 // Art embedded-art/centiskorch-gigantamax-art.webp.
 export function centiskorchGigantamaxForm(f: Fighter): Fighter {
   return {
@@ -18495,7 +18499,7 @@ export function centiskorchGigantamaxForm(f: Fighter): Fighter {
     skill2Desc: "巨大な炎の渦を遠距離から敵全体へ巻き起こす。命中した相手のこうげきを30%の確率で1段階低下させる。使った後は2ターン使えない。",
     skill2Element: "flame",
     abilityName: "もらいび",
-    abilityDesc: "ファイアの攻撃を受けると無効化し、こうげきが1段階上昇する。",
+    abilityDesc: "ヒートの攻撃を受けると無効化し、こうげきが1段階上昇する。",
     appearance: { ...f.appearance, species: "centiskorch-gigantamax" },
   };
 }
@@ -18829,7 +18833,7 @@ export function megaVenusaurFighter(base: Fighter): Fighter {
     skill2Desc: "ヘドロの爆弾を撃ち込む遠距離攻撃。30%の確率で相手を毒状態にする。",
     skill2Element: "creepy",
     abilityName: "あついしぼう",
-    abilityDesc: "ファイアとアイスの技からぼうぎょが上がって受けるダメージが20%少なくなる。",
+    abilityDesc: "ヒートとアイスの技からぼうぎょが上がって受けるダメージが20%少なくなる。",
     appearance: { ...base.appearance, species: "megavenusaur", form: "beast" },
   };
 }
@@ -19358,7 +19362,7 @@ export function megaPyroarFighter(base: Fighter): Fighter {
     skill2Desc: "大声で敵全体を攻撃する遠距離攻撃。相手の「結界」を無視して当たる。",
     skill2Element: "brave",
     abilityName: "ほのおのたてがみ",
-    abilityDesc: "ファイアタイプのわざの威力が×1.5になる。",
+    abilityDesc: "ヒートタイプのわざの威力が×1.5になる。",
     appearance: { ...base.appearance, species: "megapyroar", form: "beast" },
   };
 }
@@ -19665,7 +19669,7 @@ export function megaBaxcaliburFighter(base: Fighter): Fighter {
     skill2Desc: "巨剣で敵1体に突撃する近距離攻撃（CT1）。使用後、自分の次の行動まで相手の攻撃が必ず命中し、ダメージが1.5倍になる。",
     skill2Element: "dragon",
     abilityName: "ねつこうかん",
-    abilityDesc: "ファイアのわざを受けると、自分のこうげきが1段階上がる。火傷にならない。",
+    abilityDesc: "ヒートのわざを受けると、自分のこうげきが1段階上がる。火傷にならない。",
     appearance: { ...base.appearance, species: "megabaxcalibur", form: "beast" },
   };
 }
@@ -20956,7 +20960,7 @@ export function megaDragoniteFighter(base: Fighter): Fighter {
 }
 
 // メガヒードラン (battle-only mega, ヒードラナイト
-// 追加 2026-12-18): 【UR暫定】ファイア・メタル、
+// 追加 2026-12-18): 【UR暫定】ヒート・メタル、
 // HP1070・こうげき48・すばやさ30。みずがためは
 // battle.tsx (ウォータ被弾でぼうぎょ+1)。
 // マグマストーム280遠単30%やけどCT1、ねっぷう
@@ -20987,7 +20991,7 @@ export function megaHeatranFighter(base: Fighter): Fighter {
 
 // ゲンシグラードン (battle form, べにいろのたま
 // 2026-12-19): UR たいりくポケモン グラウンド・
-// ファイア HP1080・こうげき50・すばやさ34。
+// ヒート HP1080・こうげき50・すばやさ34。
 // おわりのだいち / ほのおのパンチ280近単30%やけど
 // CT1 / だんがいのつるぎ150近全30%すくみCT1。
 export function primalGroudonFighter(base: Fighter): Fighter {
@@ -21009,7 +21013,7 @@ export function primalGroudonFighter(base: Fighter): Fighter {
     skill2Desc: "大地から岩の剣を突き上げ、敵全体を近距離から貫く。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。",
     skill2Element: "earth",
     abilityName: "おわりのだいち",
-    abilityDesc: "ウォータの攻撃を受けてもダメージを受けず、自身のファイアの与ダメが20%アップする。",
+    abilityDesc: "ウォータの攻撃を受けてもダメージを受けず、自身のヒートの与ダメが20%アップする。",
     appearance: { ...base.appearance, species: "primalgroudon", form: "dragon" },
   };
 }
@@ -21038,7 +21042,7 @@ export function primalKyogreFighter(base: Fighter): Fighter {
     skill2Desc: "海水を噴き上げ、敵全体を遠距離から飲み込む。30%の確率で相手のすばやさを1段階低下させる。使用後は1ターン休む。",
     skill2Element: "water",
     abilityName: "はじまりのうみ",
-    abilityDesc: "ファイアの攻撃を受けてもダメージを受けず、自身のウォータの与ダメが20%アップする。",
+    abilityDesc: "ヒートの攻撃を受けてもダメージを受けず、自身のウォータの与ダメが20%アップする。",
     appearance: { ...base.appearance, species: "primalkyogre", form: "fish" },
   };
 }
@@ -21449,7 +21453,7 @@ export function megaFroslassFighter(base: Fighter): Fighter {
   };
 }
 
-// メガエンブオー (battle-only mega): ファイア / バトル.
+// メガエンブオー (battle-only mega): ヒート / バトル.
 // すてみ runs his recoil skills (フレアドライブ /
 // もろはのずつき) at 1.2x power (battle.tsx); both
 // recoil for 1/8 of his max HP there, and フレア
@@ -21593,7 +21597,7 @@ export function megaChandelureFighter(base: Fighter): Fighter {
     skill2Desc: "敵1体に影の塊を投げつける遠距離攻撃。30%で相手のこうげきが1段階低下する。",
     skill2Element: "horror",
     abilityName: "もらいび",
-    abilityDesc: "ファイアタイプのわざを受けたとき、そのダメージを無効にして、自分のファイアタイプのわざの威力が×1.5になる。",
+    abilityDesc: "ヒートタイプのわざを受けたとき、そのダメージを無効にして、自分のヒートタイプのわざの威力が×1.5になる。",
     appearance: { ...base.appearance, species: "megachandelure", form: "beast" },
   };
 }
@@ -21690,10 +21694,10 @@ export function thirdSkillOfSpecies(
 
 // レゼ（爆弾の悪魔） (player spec 2026-12-18):
 // HP50%以下で安全ピンにより変身、HP引き継ぎ、
-// ファイア・ホラー、こうげき44・すばやさ46。
+// ヒート・ホラー、こうげき44・すばやさ46。
 // 爆発: 攻撃命中時30%で威力100追撃 (battle.tsx)。
-// 部分爆破270遠単ファイア30%やけどCT1、
-// 全身爆破140近全ファイア30%すくみCT2。
+// 部分爆破270遠単ヒート30%やけどCT1、
+// 全身爆破140近全ヒート30%すくみCT2。
 export function rezeBombForm(f: Fighter): Fighter {
   return {
     ...f,
