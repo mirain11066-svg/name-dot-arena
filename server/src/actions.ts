@@ -3532,7 +3532,7 @@ async function readEnergy(ctx: Ctx): Promise<{ energy: number; nextAt: number | 
 }
 
 // nda-tutorial-act-v1: チュートリアルでチケット不足でも詰まらないよう、
-// 1端末1回だけ2枚付与する（モンスター＋アイテム分。繰り返し悪用不可）。
+// 1端末1回だけ2枚付与する（モンスター＋SPカード分。繰り返し悪用不可）。
 async function grantTutorialTickets(ctx: Ctx): Promise<void> {
   const { energy } = await readEnergy(ctx);
   if (energy >= SUMMON_ENERGY_COST) return;
@@ -4010,7 +4010,7 @@ async function rollMyColleChest(ctx: Ctx, force = false): Promise<{ bgId: string
 }
 
 
-// nda-victory-chest-v1: 勝利で50%宝箱。中身はジュエル/アイテム/
+// nda-victory-chest-v1: 勝利で50%宝箱。中身はジュエル/SP/
  // モンスター/チケット/称号ラッキーマン/ホーム背景/ホームBGM/
  // マイコレ背景。付与はここで確定し、クライアントは5タップ演出。
 export type VictoryChest = { kind: string; label: string; kakuenKind?: string; kakuenLabel?: string; rewardKind: string; rewardLabel: string; rewardValue: string }; // nda-chest-kakuen-v1
@@ -4088,7 +4088,7 @@ async function rollVictoryChest(ctx: Ctx): Promise<VictoryChest | null> {
         : gen0;
       try {
         await insertGenerated(ctx, gen as GeneratedCard);
-        return { ...base, rewardKind, rewardLabel: `${rewardKind === "item" ? "アイテム" : "モンスター"}「${gen.name}」`, rewardValue: gen.name };
+        return { ...base, rewardKind, rewardLabel: `${rewardKind === "item" ? "SP" : "モンスター"}「${gen.name}」`, rewardValue: gen.name };
       } catch { break; }
     }
   }
@@ -4766,7 +4766,7 @@ export const Actions = {
             rewardLabel: q.rewardLabel,
           };
         }),
-        // アイテム召喚は常時解放 (player request 2026-12-15).
+        // SP召喚は常時解放 (player request 2026-12-15).
         itemSummonUnlocked: true,
       };
     },
@@ -4858,7 +4858,7 @@ export const Actions = {
         const levelUp = alreadyOwned ? null : await awardPlayerExp(ctx, 15);
         return { card, alreadyOwned, cpGained, summonEnergy, levelUp };
       };
-      // アイテム召喚は常時解放 (player request 2026-12-15): no quest gate.
+      // SP召喚は常時解放 (player request 2026-12-15): no quest gate.
       // Fixed characters summoned by an alias （ハンターハンター,
       // スタープラチナ…) are stored under the canonical name, so
       // an alias summon finds the card already owned instead of
@@ -5102,7 +5102,7 @@ export const Actions = {
       const db = ctx.db<typeof schema>();
       const owned = await db.select().from(schema.cards);
       const registered: string[] = [];
-      // 進化の秘宝 (2026-12-18): 所持済みの旧アイテム
+      // 進化の秘宝 (2026-12-18): 所持済みの旧SPカード
       // 「進化の秘法」を新名へ移す (新名所持時は旧名の
       // ままでも効果は当たる)。
       if (
@@ -6441,7 +6441,7 @@ export const Actions = {
   // （ハート/スター/サウンド各3000ジュエル）。買うと所持数+1、カードに
   // 装着すると1枚消費して effectSleeve が付き、カード表示・バトルで
   // ハート/スター/紫の音符の演出が常時出る。別の種類を装着すると
-  // 付け替え（前の分は戻らない）。アイテムカードには装着不可。
+  // 付け替え（前の分は戻らない）。SPカードには装着不可。
   buyEffectSleeve: defineAction({
     description:
       "Buys one エフェクトスリーブ (heart, star or sound) in the ショップ for 3000ジュエル; it goes into inventory until equipped on a card.",
@@ -6486,7 +6486,7 @@ export const Actions = {
       const rows = await db.select().from(schema.cards).where(eq(schema.cards.id, args.cardId)).limit(1);
       const row = rows[0];
       if (!row) throw new Error("カードが見つかりません");
-      if (row.classId === "item") throw new Error("アイテムカードには装着できないよ");
+      if (row.classId === "item") throw new Error("SPカードには装着できないよ");
       if (row.effectSleeve === args.kind) throw new Error(`「${row.name}」はもう${label}を装着してるよ`);
       await db.update(schema.cards).set({ effectSleeve: args.kind }).where(eq(schema.cards.id, row.id));
       await db.update(schema.profile).set(
@@ -6704,7 +6704,7 @@ export const Actions = {
       const db = ctx.db<typeof schema>();
       const rows = await db.select().from(schema.cards).where(eq(schema.cards.id, args.cardId)).limit(1);
       const row = rows[0]; if (!row) throw new Error("カードが見つかりません");
-      if (row.classId === "item") throw new Error("アイテムカードには使えないよ");
+      if (row.classId === "item") throw new Error("SPカードには使えないよ");
       await db.update(schema.profile).set({ eireiDrops: sql`${schema.profile.eireiDrops} - 1` }).where(eq(schema.profile.id, prof.id));
       ctx.invalidateQueries();
       return { ok: true as const, eireiDrops: (prof.eireiDrops ?? 0) - 1, cardName: row.name };

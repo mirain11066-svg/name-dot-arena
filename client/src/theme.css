@@ -1282,12 +1282,16 @@
   88% { opacity: 1; transform: translate(0, 0) scale(1.015) rotate(0deg); }
   100% { opacity: 0; transform: translate(6vw, calc(var(--app-h, 100dvh) * -0.09)) scale(1.22) rotate(2.5deg); }
 }
+/* nda-foe-cutin-center-v1 (2026-12-29 未來指示「敵のカットイン
+   位置が左すぎ」): 敵は右上から入って画面中央寄り(右へ10vw)で
+   止まり、退場も左へ流れず右上へ抜ける。味方は従来どおり
+   左下→中央→右上寄りで、幅88vw上限のまま見切れなし。 */
 @keyframes attack-zoom-in-foe {
   0% { opacity: 0; transform: translate(34vw, calc(var(--app-h, 100dvh) * -0.26)) scale(0.32) rotate(9deg); }
-  20% { opacity: 1; transform: translate(0, calc(var(--app-h, 100dvh) * 0.015)) scale(1.07) rotate(-1.6deg); }
-  27% { transform: translate(0, 0) scale(1) rotate(0deg); }
-  88% { opacity: 1; transform: translate(0, 0) scale(1.015) rotate(0deg); }
-  100% { opacity: 0; transform: translate(-6vw, calc(var(--app-h, 100dvh) * 0.09)) scale(1.22) rotate(-2.5deg); }
+  20% { opacity: 1; transform: translate(10vw, calc(var(--app-h, 100dvh) * 0.015)) scale(1.07) rotate(-1.6deg); }
+  27% { transform: translate(10vw, 0) scale(1) rotate(0deg); }
+  88% { opacity: 1; transform: translate(10vw, 0) scale(1.015) rotate(0deg); }
+  100% { opacity: 0; transform: translate(16vw, calc(var(--app-h, 100dvh) * -0.09)) scale(1.22) rotate(-2.5deg); }
 }
 .attack-zoom-card {
   animation: attack-zoom-in 2s cubic-bezier(0.16, 1, 0.3, 1) both;

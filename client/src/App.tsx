@@ -55,20 +55,20 @@ import homeBgm5Url from "./assets/home-bgm-midnight.mp3";
 import homeBgm6Url from "./assets/home-bgm-firefly-stream.mp3";
 // nda-home-bgm-random-v6: ランダムなホームBGM7つ目 ChillLofi（未來添付2026-12-20）
 import homeBgm7Url from "./assets/home-bgm-chill-lofi.mp3";
-// nda-hiun-city-bgm-v1: アイテム「ヒウンシティ」入手で解放される
+// nda-hiun-city-bgm-v1: SPカード「ヒウンシティ」入手で解放される
 // ホームBGM「ヒウンシティ」（未來添付・音圧上げ＋音量控えめ版）
 import hiunCityBgmUrl from "./assets/home-bgm-hiun-city.mp3";
 import { LoopPlayer, audioCtx, clearMusicDuck, duckMusicExcept, evictAudioBuffer, installAudioUnlock, loadAudioBuffer, playCoinFanfare, playCoinTick, playFileSe, seBus } from "./audio";
 import navSummonIcon from "./assets/nav-carddas-gacha.webp"; // nda-bottom-nav-v2 ガチャはカードダス機（召喚陣ではない）
 import castleTownBg from "./assets/castle-town-bg.webp";
 import homeCastleTownBrightBg from "./assets/home-castle-town-bright-bg.webp"; // nda-home-bg-castle-town-bright-v1
-import hiunCityBgArt from "./assets/hiun-city-art-v1.webp"; // nda-hiun-city-bg-v1 アイテム「ヒウンシティ」入手で解放されるホーム背景（アイテム絵の横構図を流用・文字なし）
+import hiunCityBgArt from "./assets/hiun-city-art-v1.webp"; // nda-hiun-city-bg-v1 SPカード「ヒウンシティ」入手で解放されるホーム背景（SPカード絵の横構図を流用・文字なし）
 import magicGacha2Tier from "./assets/magic-gacha-2tier.webp";
 // nda-gacha-tap-instant-v1: 候補1「重いガチャ機」の0.1〜0.5秒切り抜きMP3
 import gachaHeavyTapSe from "./assets/gacha-heavy-tap.mp3";
 // nda-stock-ui-se-v1: 株UI（上部リソースバー）押下音、候補5「ポップ＋キラッ」
 import stockUiSe from "./assets/stock-ui-pop.mp3";
-// nda-card-get-chirp-v1: カード入手音、候補5アイテム入手チャープ（未來選択2026-12-20、DSコインから置き換え）
+// nda-card-get-chirp-v1: カード入手音、候補5・カード入手チャープ（未來選択2026-12-20、DSコインから置き換え）
 import cardGetSe from "./assets/card-get-coin.mp3";
 import dialCardDoorSe from "./assets/dial-card-door-se.mp3"; // nda-dial-card-door-v1 重い扉＋ワクワク（未來選択2026-12-20）
 // nda-dial-ratchet-jijiji-v1: ダイヤルを動かした時の音、候補1「ラチェット ジジジジ」
@@ -1302,7 +1302,7 @@ function SummonView({
   const [insertedKind, setInsertedKind] = useState<"monster" | "item" | null>(null);
   // nda-ticket-feed-v1 (2026-12-19): ダイヤル前のチケット投入
   // 演出は旧方式(切断・渦・回転縮小)を全削除し一から作り直し。
-  // チケットが縦になって口(モンスター上段/アイテム下段)の真下へ
+  // チケットが縦になって口(モンスター上段/SPカード下段)の真下へ
   // 移動し、上端から口へ吸い込まれて消える。吸い込みは
   // clip-pathで口より上を切り落とすので、口から下へ伸びない。
   const [ticketFeed, setTicketFeed] = useState<{ kind: "monster" | "item"; label: string; left: number; top: number; width: number; height: number; slotLeft: number; slotTop: number; slotW: number } | null>(null);
@@ -1376,7 +1376,7 @@ function SummonView({
   function tapGachaMachine(e: React.PointerEvent<HTMLElement>) {
     if (phase !== "idle") return;
     // nda-gacha-shake-whole-v1: PCクリックでも揺れるよう、機体
-    // 全体（モンスター/アイテム/QRリーダー/ダイヤル含む）を
+    // 全体（モンスター/SP/QRリーダー/ダイヤル含む）を
     // 一体で揺らす。チケット投入後のダイヤル操作とQRボタン・
     // 入力欄だけは除く（投入前ダイヤル上クリックでも揺れる）。
     const target = e.target as HTMLElement;
@@ -1390,7 +1390,7 @@ function SummonView({
     // キーフレームは一部ブラウザで無言で無視され、transformは
     // 中央寄せ!importantに負ける。CSSクラス+@keyframes
     // (translate/rotate個別プロパティ) で確実に機体全体
-    // （モンスター/アイテム/QRリーダー/ダイヤル含む）を揺らす。
+    // （モンスター/SP/QRリーダー/ダイヤル含む）を揺らす。
     el.classList.remove("gacha-2tier--tap-shake");
     void el.offsetWidth;
     el.classList.add("gacha-2tier--tap-shake");
@@ -1750,7 +1750,7 @@ function SummonView({
   }
   function insertTicket(target: "monster" | "item") {
     // nda-tutorial-slot-lock-v1: チュートリアルのモンスター
-    // 段では下の段（アイテム）に、アイテム段では上の段に
+    // 段では下の段（SPカード）に、SPカード段では上の段に
     // 入れられない。ドラッグ・キーどちらもここで止める。
     const slotLock = tutorialSlotLock();
     if (slotLock && slotLock !== target) return;
@@ -1821,12 +1821,12 @@ function SummonView({
     const stageEl = tierEl.closest(".gacha-stage") as HTMLElement | null;
     if (stageEl) setStageFreezeH(stageEl.getBoundingClientRect().height);
     // nda-ticket-slot-per-tier-v1: 投入口はダイヤル中心ではなく、
-    // 各段のダイヤル下のスリット。モンスター上段/アイテム下段で分ける。
+    // 各段のダイヤル下のスリット。モンスター上段/SPカード下段で分ける。
     const machineEl = tierEl.parentElement as HTMLElement | null;
     const mr = machineEl?.getBoundingClientRect() ?? sr;
     const slotLeft = mr.left + mr.width / 2;
     // 口は写真IMG_9108の「ココ」2箇所。機体絵実測:
-    // モンスター口37.6%・アイテム口77.2%(各ダイヤルのすぐ上)。
+    // モンスター口37.6%・SPカード口77.2%(各ダイヤルのすぐ上)。
     const slotTop = mr.top + mr.height * (target === "monster" ? 0.376 : 0.772);
     const slotW = Math.max(54, Math.min(112, mr.width * 0.3));
     lastTicketFeedRef.current = {
@@ -1994,7 +1994,7 @@ function SummonView({
   }
   const { energy: summonEnergy, loaded: energyLoaded } = useSummonEnergy();
   const energyEmpty = energyLoaded && summonEnergy <= 0;
-  // アイテムガチャは常時解放 (player request 2026-12-15).
+  // SPガチャは常時解放 (player request 2026-12-15).
 
 
   // Illustration-first reveal (player, 2026-12-15): the card
@@ -2186,7 +2186,7 @@ function SummonView({
       }
       // nda-futonchan-theme-v1: 布団ちゃんが出たらBGM再生。
       if (isFutonCard(summoned.card) && !isFutonThemePlaying()) playFutonTheme();
-      // nda-hiun-city-bgm-v1 / nda-hiun-city-bg-v1: アイテム
+      // nda-hiun-city-bgm-v1 / nda-hiun-city-bg-v1: SPカード
       // 「ヒウンシティ」をゲットしたらホームBGMとホーム背景
       // 「ヒウンシティ」を解放（既存所持者の再入手でも解放）。
       if (summoned.card.name.replace(/[\u3041-\u3096]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60)).includes("ヒウンシティ")) {
@@ -2406,10 +2406,10 @@ function SummonView({
             <div
               ref={tierItemRef}
               className={`gacha-dropzone gacha-dropzone--item${ticketDrag.target === "item" ? " gacha-dropzone--drop" : ""}`}
-              aria-label="アイテムガチャ（下の段）"
+              aria-label="SPガチャ（下の段）"
               onClick={() => { if (!insertedKind && name.trim()) insertTicket("item"); }}
             >
-              <span className="gacha-tier-label gacha-tier-label--item font-dot">アイテム</span>
+              <span className="gacha-tier-label gacha-tier-label--item font-dot">SP</span>
             </div>
             <span
               className={`gacha-tier-dial gacha-dial-hotspot gacha-dial-hotspot--monster${insertedKind === "monster" ? " gacha-tier-dial--ready" : ""}`}
@@ -2424,7 +2424,7 @@ function SummonView({
             <span
               className={`gacha-tier-dial gacha-dial-hotspot gacha-dial-hotspot--item${insertedKind === "item" ? " gacha-tier-dial--ready" : ""}`}
               role="button"
-              aria-label="アイテムガチャのダイヤルを円を描いて時計回りに回す"
+              aria-label="SPガチャのダイヤルを円を描いて時計回りに回す"
               style={{ transform: `translate(-50%, -50%) rotate(${insertedKind === "item" ? dialProgress * 320 : 0}deg)` }}
               onPointerDown={dialStart("item")}
               onPointerMove={dialMove}
@@ -3779,7 +3779,7 @@ function CollectionView({
 
   const albumTabs: { id: AlbumTab; label: string }[] = [
     { id: "monster", label: "モンスター" },
-    { id: "item", label: "アイテム" },
+    { id: "item", label: "SP" },
     { id: "urlr", label: "UR・LR" },
     // マイコレはタブではなく右上入口が正
     // (nda-mycolle-entry-topright-v1)。
@@ -3987,7 +3987,7 @@ function CollectionView({
       </>)}
       {/* album category tabs
           nda-mycolle-clean-top-v1: マイコレ中はモンスター/
-          アイテム/UR・LRタブを残さない（透明UIの残り対策）。 */}
+          SP/UR・LRタブを残さない（透明UIの残り対策）。 */}
       {albumTab !== "mycolle" && albumTab !== "paint" && (
       <div className="flex items-end gap-1 px-1" role="tablist" aria-label="アルバムの分類">
         {albumTabs.map((t) => (
@@ -4362,7 +4362,7 @@ function CollectionView({
             <div className={detailOpen ? "block sm:block" : "hidden sm:block"}>
             {detail.classId === "item" && (
               <div className="excite-panel mt-2 text-left" style={{ animationDelay: "0.02s" }}>
-                {/* アイテムカードの詳細は名前と効果だけ
+                {/* SPカードの詳細は名前と効果だけ
                     (player fix 2026-12-09): an item is not a
                     fighter, so no epithet, no 属性, no
                     HP/こうげき/すばやさ, no わざ and no
@@ -4822,7 +4822,7 @@ function DeckView({
     if (editing.itemIds.includes(id)) {
       setEditing({ ...editing, itemIds: editing.itemIds.filter((x) => x !== id) });
     } else if (editing.itemIds.length >= 3) {
-      setNotice("アイテムは最大3枚まで");
+      setNotice("SPカードは最大3枚まで");
     } else {
       setNotice(null);
       setLastSet({ id, n: Date.now() });
@@ -4853,7 +4853,7 @@ function DeckView({
         const isItem = detail.classId === "item";
         const ids = isItem ? listDeck.itemIds : listDeck.cardIds;
         if (!inDeck) {
-          if (isItem && ids.length >= 3) { setNotice("アイテムは最大3枚まで"); return; }
+          if (isItem && ids.length >= 3) { setNotice("SPカードは最大3枚まで"); return; }
           if (!isItem && ids.length >= 3) { setNotice("モンスターは最大3枚まで"); return; }
           if (!isItem && detail.rarity === "lr" && listDeck.cardIds.some((x) => byId.get(x)?.rarity === "lr")) {
             setNotice("LRカードはデッキに1枚まで"); return;
@@ -5056,7 +5056,7 @@ function DeckView({
                 {(
                   [
                     { label: "モンスター", ids: deck.cardIds, isItem: false },
-                    { label: "アイテム", ids: deck.itemIds, isItem: true },
+                    { label: "SP", ids: deck.itemIds, isItem: true },
                   ] as const
                 ).map((side) => (
                   <section key={side.label} aria-label={side.label} className="min-w-0">
@@ -5193,7 +5193,7 @@ function DeckView({
         {(
           [
             { label: "モンスター", ids: editing.cardIds, remove: toggleMonster },
-            { label: "アイテム", ids: editing.itemIds, remove: toggleItem },
+            { label: "SP", ids: editing.itemIds, remove: toggleItem },
           ] as const
         ).map((side) => (
           <section key={side.label} aria-label={side.label} className="min-w-0">
@@ -5235,7 +5235,7 @@ function DeckView({
         {(
           [
             { id: "monster", label: `モンスター（${editing.cardIds.length}/3）` },
-            { id: "item", label: `アイテム（${editing.itemIds.length}/3）` },
+            { id: "item", label: `SP（${editing.itemIds.length}/3）` },
           ] as const
         ).map((t) => (
           <button
@@ -5263,7 +5263,7 @@ function DeckView({
         <p className="py-10 text-center text-[13px] text-[#7a5c1e]">
           {pool.length === 0
             ? pickTab === "item"
-              ? "アイテムはアイテムガチャで手に入るよ。3枚まで持ち込めて、バトル中のアイテムチャンスで使えるよ。"
+              ? "SPカードはSPガチャで手に入るよ。3枚まで持ち込めて、バトル中のSPチャンスで使えるよ。"
               : "まだカードがない。ガチャで集めよう。"
             : "条件に合うカードがない"}
         </p>
@@ -5436,7 +5436,7 @@ function CardsHubView({
               { label: `モンスター ${monsters}`, kind: "monster", bg: "linear-gradient(180deg,#7dd3fc,#2a7ab0)", fg: "#06283f" },
               ...(lr > 0 ? [{ label: `LR ${lr}`, bg: RARITY_COLOR.lr ?? "#c9a6ff", fg: "#0a0f24" }] : []),
               ...(sp > 0 ? [{ label: `UR ${sp}`, bg: RARITY_COLOR.legend ?? "#e60033", fg: "#ffffff" }] : []),
-              { label: `アイテム ${items}`, kind: "item", bg: "linear-gradient(180deg,#ffe98a,#d9a91f)", fg: "#2a1c00" },
+              { label: `SP ${items}`, kind: "item", bg: "linear-gradient(180deg,#ffe98a,#d9a91f)", fg: "#2a1c00" },
             ].map((chip) => (
               <span
                 key={chip.label}
@@ -5521,7 +5521,7 @@ function CardsHubView({
             <span aria-hidden="true" className="font-dot text-[18px] text-[#e6d5ff]">▶</span>
           </span>
           <span className="mt-1 block text-[12px] leading-relaxed text-[#d9ccff]">
-            集めたカード {cards.length}枚（カード {monsters}枚 / アイテム {items}枚）を見る
+            集めたカード {cards.length}枚（カード {monsters}枚 / SP {items}枚）を見る
           </span>
         </button>
         <button
@@ -5542,7 +5542,7 @@ function CardsHubView({
             <span aria-hidden="true" className="font-dot text-[18px] text-[#bfe9ff]">▶</span>
           </span>
           <span className="mt-1 block text-[12px] leading-relaxed text-[#c9e9ff]">
-            バトルに出すカードとアイテムを選んで、デッキを組む
+            バトルに出すカードとSPカードを選んで、デッキを組む
           </span>
         </button>
       </div>
@@ -5638,8 +5638,8 @@ function DataStatsPanel() {
           {row("　名前配列から", `${num(s.aliases.fromNamesArrays)}件`)}
           {row("　定義表から", `${num(s.aliases.fromDefsTables)}件`)}
           {row("　登録名の総数（本体＋別名）", `${num(s.aliases.totalRegisteredNames)}件`)}
-          {row("アイテムカード定義", `${num(s.items.total)}件`)}
-          {row("　効果カタログ / メガストーン / 固定アイテム", `${num(s.items.catalog)} / ${num(s.items.megaStones)} / ${num(s.items.otherFixed)}`)}
+          {row("SPカード定義", `${num(s.items.total)}件`)}
+          {row("　効果カタログ / メガストーン / 固定SPカード", `${num(s.items.catalog)} / ${num(s.items.megaStones)} / ${num(s.items.otherFixed)}`)}
           {row("形態定義（メガシンカ・合体など）", `${num(s.forms.total)}件`)}
           {row("　メガシンカ / 合体 / オルゴデミーラ形態", `${num(s.forms.mega)} / ${num(s.forms.fusion)} / ${num(s.forms.orgo)}`)}
           {row("　ゴンさん / スーパーサイヤ人 / メガジガルデ / パーフェクト", `${num(s.forms.gonSan)} / ${num(s.forms.superSaiyan)} / ${num(s.forms.megaZygarde)} / ${num(s.forms.zygardePerfect)}`)}
@@ -6096,7 +6096,7 @@ function ShopView({ cards, mode = "shop" }: { cards: Card[]; mode?: "shop" | "ba
         {mode === "bag" ? "カバン" : "ショップ"}
       </h2>
       {/* nda-surume-deep-v3: ジュエルが何か分からないまま登場させない */}
-      <p className="font-dot mt-1 text-[13px] font-bold text-[#6b4d12]">ジュエルはバトルやガチャで集まるゲーム内のお金だよ。ここでアイテムと交換できるよ。</p>
+      <p className="font-dot mt-1 text-[13px] font-bold text-[#6b4d12]">ジュエルはバトルやガチャで集まるゲーム内のお金だよ。ここでお買い物できるよ。</p>
       <p data-nda-shoponly="1" className="font-dot mt-1 text-[13px] font-bold text-[#6b4d12]" style={{ textShadow: "0 1px 0 rgba(255,255,255,0.85)" }}>
         所持 <img src={cpCoinArt} alt="" aria-hidden="true" draggable={false} className="mr-1 inline-block h-[18px] w-[18px] align-[-3px] object-contain" /><span className="text-[16px] font-black text-[#7a5200]">{coins.toLocaleString()}</span>
         <span className="mx-2 text-[#b98d2f]">|</span>
@@ -6132,7 +6132,7 @@ function ShopView({ cards, mode = "shop" }: { cards: Card[]; mode?: "shop" | "ba
       )}
       {mode === "bag" && (
         <div className="mt-3 rounded-[16px] p-3" style={{ background: "linear-gradient(180deg,#fffdf2,#ffedb8)", border: "2.5px solid #b98d2f", boxShadow: "0 5px 0 #6e4f08" }}>
-          <p className="font-dot text-[13px] font-bold text-[#6b4d12]">買ったアイテムはここから使えるよ。アイテムを選んで、使うカードを決めてね。</p>
+          <p className="font-dot text-[13px] font-bold text-[#6b4d12]">買ったものはここから使えるよ。選んで、使うカードを決めてね。</p>
           <div className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-5">
             {shopItems.map((item) => (
               <button key={item.id} type="button" disabled={item.owned === 0}
@@ -7630,7 +7630,7 @@ export function App() {
   );
   // nda-card-art-preload-v1: 所持カードの絵を、起動直後の表示を
   // 邪魔しないよう少し遅らせて裏で先読みする。順番はコレクション
-  // 初期表示（モンスター新着順の先頭ページ）→UR・LR→アイテム→
+  // 初期表示（モンスター新着順の先頭ページ）→UR・LR→SPカード→
   // 残りの新着順。上限を付けて通信・メモリを圧迫しない。
   const artWarmKeyRef = useRef("");
   useEffect(() => {
@@ -7877,7 +7877,7 @@ export function App() {
   }, []);
   const [homeBgmUrl, setHomeBgmUrl] = useState<string>(menuBgmUrl);
   useEffect(() => {
-    const candidates = [menuBgmUrl, homeBgm2Url, homeBgm3Url, homeBgm4Url, homeBgm5Url, homeBgm6Url, homeBgm7Url, takadaThemeUrl, inmuKingUrl, hiunCityBgmUrl]; // 7=てーん（高田健志で解放） 8=INMU KING（野獣先輩で解放） 9=ヒウンシティ（アイテム入手で解放、いずれもランダムには入らない）
+    const candidates = [menuBgmUrl, homeBgm2Url, homeBgm3Url, homeBgm4Url, homeBgm5Url, homeBgm6Url, homeBgm7Url, takadaThemeUrl, inmuKingUrl, hiunCityBgmUrl]; // 7=てーん（高田健志で解放） 8=INMU KING（野獣先輩で解放） 9=ヒウンシティ（SPカード入手で解放、いずれもランダムには入らない）
     if (homeAppearance.bgm !== "random") {
       const idx = Number(homeAppearance.bgm);
       // nda-hiun-city-bgm-v1: 未解放の解放制BGMは設定されていても

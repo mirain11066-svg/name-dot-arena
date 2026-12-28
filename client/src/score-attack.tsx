@@ -222,7 +222,7 @@ export function ScoreAttackView({
       .filter((c): c is Card => c != null && c.classId === "item")
       .slice(0, 3);
     if (items.length < deck.itemIds.length)
-      notes.push("持ち込めないアイテムは外したよ");
+      notes.push("持ち込めないSPカードは外したよ");
     setPickedIds(chosen.map((c) => c.id));
     setPickedItemIds(items.map((c) => c.id));
     setPickedDeckId(deck.id);
@@ -272,9 +272,9 @@ export function ScoreAttackView({
   const itemBonus = (
     <div className="kourin-items rounded-2xl px-3.5 py-2"
       role="note"
-      aria-label={`降臨ボーナス：アイテムすべて使用可能${broughtItems.length ? `。持ち込みアイテムは${broughtItems.map((c) => c.name).join("、")}` : ""}`}>
+      aria-label={`降臨ボーナス：SPカードすべて使用可能${broughtItems.length ? `。持ち込みSPカードは${broughtItems.map((c) => c.name).join("、")}` : ""}`}>
       <p className="font-dot text-[15px] font-black leading-tight text-[#7a2d00]">
-        ★ 降臨ボーナス：アイテムすべて使用可能
+        ★ 降臨ボーナス：SPカードすべて使用可能
       </p>
       {broughtItems.length > 0 ? (
         <div className="kourin-item-row mt-1.5 flex gap-1.5 overflow-x-auto pb-0.5" aria-hidden="true">
@@ -301,7 +301,7 @@ export function ScoreAttackView({
           style={{ background: "linear-gradient(180deg,#ffe98a,#f4b92f)", color: "#231a02", border: "2px solid #a87b14", boxShadow: "0 0 16px rgba(244,201,47,0.55)" }}>{screen === "deck" ? "デッキ選択" : screen === "pick" ? "カード選択" : screen === "ranking" ? "ランキング" : "降臨"}</span>}
       </div>
       {screen === "lobby" && <h2 className="kourin-title font-dot mt-1 shrink-0 text-center">今週のスコアアタック</h2>}
-      {screen === "lobby" && <p className="mx-auto mt-1 w-full max-w-[720px] shrink-0 text-center text-[13px] font-bold leading-snug text-[#fff3c8]" role="note">3分間でボスに与えたダメージがスコアだよ。3ラウンドごとのミッションを達成すると残り時間が1分延びるよ。アイテムは全部使えるよ。</p>}
+      {screen === "lobby" && <p className="mx-auto mt-1 w-full max-w-[720px] shrink-0 text-center text-[13px] font-bold leading-snug text-[#fff3c8]" role="note">3分間でボスに与えたダメージがスコアだよ。3ラウンドごとのミッションを達成すると残り時間が1分延びるよ。SPカードは全部使えるよ。</p>}
 
       {/* Boss panel: name + card details only (2026-12-17).
           Rule chips and rank live elsewhere; the boss art is
@@ -402,19 +402,19 @@ export function ScoreAttackView({
               );
             })}
           </div>
-          <div className="kourin-item-slots" aria-label="持ち込みアイテム枠">
+          <div className="kourin-item-slots" aria-label="持ち込みSPカード枠">
             {[0, 1, 2].map((slot) => {
               const it = broughtItems[slot];
               return (
                 <span key={slot} className={it ? "kourin-item-slot kourin-item-slot--filled" : "kourin-item-slot"}>
-                  <b>{slot + 1}</b>{it ? it.name : "アイテム空き枠"}
+                  <b>{slot + 1}</b>{it ? it.name : "SP空き枠"}
                 </span>
               );
             })}
           </div>
           <p className="mt-1.5 truncate text-center font-dot text-[12.5px] text-[#5a3d05]" role="status">
             {pickedCards.length > 0
-              ? `${pickedDeck ? `「${pickedDeck.name}」` : "選んだカード"}で出撃準備OK！${pickedItemIds.length > 0 ? ` アイテム${pickedItemIds.length}枚持ち込み` : ""}`
+              ? `${pickedDeck ? `「${pickedDeck.name}」` : "選んだカード"}で出撃準備OK！${pickedItemIds.length > 0 ? ` SPカード${pickedItemIds.length}枚持ち込み` : ""}`
               : screen === "lobby" ? "デッキを選んで出撃しよう" : "下から選ぼう"}
           </p>
         </div>
@@ -626,7 +626,7 @@ export function ScoreAttackView({
                     data-chosen={chosen || undefined}>
                     <span className="flex min-w-0 items-baseline justify-between gap-2">
                       <span className="font-dot min-w-0 truncate text-[16px] font-bold text-[#4a3200]">{chosen ? "★ " : ""}{deck.name}</span>
-                      <span className="font-dot shrink-0 text-[11px] text-[#8a6d2f]">{members.length}枚・合計HP{totalHp}{items.length > 0 ? `・アイテム${Math.min(items.length, 3)}` : ""}</span>
+                      <span className="font-dot shrink-0 text-[11px] text-[#8a6d2f]">{members.length}枚・合計HP{totalHp}{items.length > 0 ? `・SPカード${Math.min(items.length, 3)}` : ""}</span>
                     </span>
                     <span className="mt-2 flex min-w-0 items-start gap-2">
                       {[0, 1, 2].map((i) => {
@@ -646,7 +646,7 @@ export function ScoreAttackView({
                         ))}
                         {members.length === 0 && <span className="text-[11.5px] font-bold text-[#8a6d2f]">カードが入っていないよ</span>}
                         {lrCount > 1 && <span className="mt-1 block text-[10.5px] font-bold text-[#b45309]">LR2枚以上：選ぶと1枚に調整</span>}
-                        {items.length > 0 && <span className="mt-1 block truncate text-[10.5px] font-bold text-[#8a5f08]">アイテム: {items.slice(0, 3).map((c, i) => <span key={c.id}>{i > 0 ? " / " : ""}<SkillRubyName name={c.name} cardName /></span>)}</span>}
+                        {items.length > 0 && <span className="mt-1 block truncate text-[10.5px] font-bold text-[#8a5f08]">SP: {items.slice(0, 3).map((c, i) => <span key={c.id}>{i > 0 ? " / " : ""}<SkillRubyName name={c.name} cardName /></span>)}</span>}
                       </span>
                     </span>
                   </button>
@@ -734,7 +734,7 @@ export function ScoreAttackView({
           border: "2px solid rgba(255,233,168,0.85)",
           textShadow: "0 2px 0 rgba(0,0,0,0.45)",
         }}>
-        {pickedCards.length === 0 ? "デッキを選んで降臨開始" : `降臨開始！（${pickedCards.length}枚・アイテム${pickedItemIds.length}つ）`}
+        {pickedCards.length === 0 ? "デッキを選んで降臨開始" : `降臨開始！（${pickedCards.length}枚・SPカード${pickedItemIds.length}つ）`}
       </button>
       )}
     </div>

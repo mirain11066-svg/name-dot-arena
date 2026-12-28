@@ -1306,7 +1306,7 @@ export function kiraClass(rarity: string, animated: boolean): string {
 }
 
 // nda-card-art-preload-v1: カード絵URLの解決（ペイント最優先、
-// 次にアイテム固定絵／固定絵、最後に生成絵）。先読み側と表示側で
+// 次にSPカード固定絵／固定絵、最後に生成絵）。先読み側と表示側で
 // 同じ絵を指すための共通関数。
 export function cardArtSrc(fighter: Fighter): string | null {
   const paint = getPaintArt(fighter);
@@ -1526,7 +1526,7 @@ function CardTileInner({
   const premium = usePremiumOn(fighter); // nda-premium-toggle-v1
   const effectSleeve = effectSleeveOf(fighter); // nda-effect-sleeve-v1
   // nda-card-level-v1: コレクション／デッキのタイルにLvとEXPバー、
-  // ステータスはLv適用後の値を出す（アイテムは対象外）。
+  // ステータスはLv適用後の値を出す（SPカードは対象外）。
   const tileLv = fighter.classId === "item" ? null : fighterLv(fighter as { id?: number; cardLv?: number });
   // nda-tile-stylish-v1: 左上の属性アイコンは最大2つ
   // (主属性+副属性。同じ属性名になる別名idは1つに畳む)。
@@ -3364,11 +3364,7 @@ function CardViewInner({
                       setSkillDetail((s) => (s === 1 ? null : 1));
                     }
               }
-              icon={
-                <svg viewBox="0 0 24 24" width={compact ? 10 : 13} height={compact ? 10 : 13} {...iconProps}>
-                  <path d="M5 19 L15.5 8.5 M15 4 L20 9 L17 12 L12 7 Z" />
-                </svg>
-              }
+              icon={<span className="font-dot" style={{ fontSize: compact ? 12 : 14, lineHeight: 1, textShadow: "0 1px 0 #000" }} aria-label="わざ1">1</span>} // nda-skill-icon-12-v1
             />
             {fighter.skill2Name && (
             <SkillBanner
@@ -3388,11 +3384,7 @@ function CardViewInner({
                       setSkillDetail((s) => (s === 2 ? null : 2));
                     }
               }
-              icon={
-                <svg viewBox="0 0 24 24" width={compact ? 10 : 13} height={compact ? 10 : 13} {...iconProps}>
-                  <path d="M12 3 L13.8 9.2 L20 10 L13.8 11.8 L12 18 L10.2 11.8 L4 10 L10.2 9.2 Z" />
-                </svg>
-              }
+              icon={<span className="font-dot" style={{ fontSize: compact ? 12 : 14, lineHeight: 1, textShadow: "0 1px 0 #000" }} aria-label="わざ2">2</span>} // nda-skill-icon-12-v1
             />
             )}
             {(() => {
@@ -3415,11 +3407,7 @@ function CardViewInner({
                           setSkillDetail((s) => (s === 3 ? null : 3));
                         }
                   }
-                  icon={
-                    <svg viewBox="0 0 24 24" width={compact ? 10 : 13} height={compact ? 10 : 13} {...iconProps}>
-                      <path d="M12 2 L14.5 9.5 L22 12 L14.5 14.5 L12 22 L9.5 14.5 L2 12 L9.5 9.5 Z" />
-                    </svg>
-                  }
+                  icon={<span className="font-dot" style={{ fontSize: compact ? 12 : 14, lineHeight: 1, textShadow: "0 1px 0 #000" }} aria-label="わざ3">3</span>} // nda-skill-icon-12-v1
                 />
               ) : null;
             })()}
@@ -8592,7 +8580,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
     </div>
   );
 
-  // アイテムカード: like a monster card, the dot
+  // SPカード: like a monster card, the dot
   // illustration fills the whole face. The name runs
   // vertically down the right side over a dark plate, a
   // slim effect strip hugs the bottom edge, and the QR
@@ -8860,7 +8848,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
                       "0 2px 8px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -1px 0 rgba(120,80,0,0.55), 0 0 10px rgba(244,201,47,0.45)",
                   }}
                 >
-                  アイテム
+                  SPカード
                 </span>
                 {compact ? (
                   <div

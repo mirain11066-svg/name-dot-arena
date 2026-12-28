@@ -213,7 +213,7 @@ async function validateDeck(ctx: Ctx, deck: Deck): Promise<void> {
   for (const id of itemIds) {
     const rows = await db.select().from(schema.cards).where(eq(schema.cards.id, id)).limit(1);
     const card = rows[0];
-    if (!card || card.classId !== "item") throw new Error("持ち込みアイテムが見つからない");
+    if (!card || card.classId !== "item") throw new Error("持ち込みSPカードが見つからない");
   }
 }
 

@@ -140,7 +140,7 @@ const CP_BY_RARITY: Record<string, number> = {
 };
 
 const QUEST_DEFS = [
-  { key: "collect10", title: "カードを10枚集める", kind: "cards", target: 10, rewardCoins: 0, rewardLabel: "アイテムサモンの解放" },
+  { key: "collect10", title: "カードを10枚集める", kind: "cards", target: 10, rewardCoins: 0, rewardLabel: "SPサモンの解放" },
   { key: "wins5", title: "バトルで5勝する", kind: "wins", target: 5, rewardCoins: 500, rewardLabel: "500ジュエル" },
   { key: "collect30", title: "カードを30枚集める", kind: "cards", target: 30, rewardCoins: 1000, rewardLabel: "1000ジュエル" },
   { key: "wins20", title: "バトルで20勝する", kind: "wins", target: 20, rewardCoins: 2000, rewardLabel: "2000ジュエル" },
@@ -477,7 +477,7 @@ function rollVictoryChestLocal() {
       const gen = rewardKind === "item" ? { ...gen0, classId: "item", rarity: "rare", appearance: { ...gen0.appearance, species: "" } } : gen0;
       s.cards.push({ ...gen, id: s.nextId, serial: s.nextId, certCode: "", wins: 0, losses: 0, createdAt: new Date().toISOString() } as StoredCard);
       s.nextId++;
-      return { ...base, rewardKind, rewardLabel: `${rewardKind === "item" ? "アイテム" : "モンスター"}「${gen.name}」`, rewardValue: gen.name };
+      return { ...base, rewardKind, rewardLabel: `${rewardKind === "item" ? "SP" : "モンスター"}「${gen.name}」`, rewardValue: gen.name };
     }
   }
   const cpAmt = tier.cpMin + Math.floor(Math.random() * (tier.cpMax - tier.cpMin + 1));
@@ -607,7 +607,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     if (owned < 1) throw new Error(`${label}を持っていないよ。ショップで買ってね`);
     const card = s.cards.find((c) => c.id === args.cardId);
     if (!card) throw new Error("カードが見つかりません");
-    if (card.classId === "item") throw new Error("アイテムカードには装着できないよ");
+    if (card.classId === "item") throw new Error("SPカードには装着できないよ");
     if (card.effectSleeve === kind) throw new Error(`「${card.name}」はもう${label}を装着してるよ`);
     card.effectSleeve = kind;
     if (kind === "heart") s.heartSleeves = (s.heartSleeves ?? 0) - 1;
@@ -700,7 +700,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     if ((s.eireiDrops ?? 0) < 1) throw new Error("英霊のしずくを持っていないよ。ショップで買ってね");
     const card = s.cards.find((c) => c.id === args.cardId);
     if (!card) throw new Error("カードが見つかりません");
-    if (card.classId === "item") throw new Error("アイテムカードには使えないよ");
+    if (card.classId === "item") throw new Error("SPカードには使えないよ");
     s.eireiDrops = (s.eireiDrops ?? 0) - 1; save();
     return { ok: true as const, eireiDrops: s.eireiDrops, cardName: card.name };
   },
@@ -767,7 +767,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
   async generateCard(args) {
     const s = db();
     const mode = args.mode ?? "monster";
-    // アイテムガチャは常時解放 (nda-tutorial-act-v1: 旧collect10条件を撤廃)
+    // SPガチャは常時解放 (nda-tutorial-act-v1: 旧collect10条件を撤廃)
     const name = canonicalNameFor(String(args.name).trim());
     if (isLimitedCardName(name) || isLimitedCardName(String(args.name))) {
       throw new Error("そのカードはあいことば限定だよ。その他→あいことばから入力してね");
@@ -809,7 +809,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
   async ensureFixedCards() {
     const s = db();
     const registered: string[] = [];
-    // 進化の秘宝 (2026-12-18): 旧アイテム名を新名へ。
+    // 進化の秘宝 (2026-12-18): 旧SPカード名を新名へ。
     if (
       s.cards.some((c) => c.name === "進化の秘法") &&
       !s.cards.some((c) => c.name === "進化の秘宝")

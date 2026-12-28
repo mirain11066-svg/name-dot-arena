@@ -89,10 +89,10 @@ export function fallbackSkillDescText(skillName: string): string {
   return /全体|嵐/.test(skillName) ? `${skillName}で敵全体を打つ。` : `${skillName}で敵1体を打つ。`;
 }
 export function skillDescOrFallback(desc: string | null | undefined, skillName: string): string {
-  return desc && desc.trim() ? desc : fallbackSkillDescText(skillName);
+  return normalizeDescText(desc && desc.trim() ? desc : fallbackSkillDescText(skillName));
 }
 export function abilityDescOrFallback(desc: string | null | undefined): string {
-  return desc && desc.trim() ? desc : "攻撃後に追加で1ダメージを与える。";
+  return normalizeDescText(desc && desc.trim() ? desc : "攻撃後に追加で1ダメージを与える。");
 }
 // ぼうぎょ (2026-12-17): every card carries a ぼうぎょ stat.
 // It is derived deterministically from the card's own stats /
@@ -243,6 +243,17 @@ export function normalizeDescText(t: string | null | undefined): string {
     // 所持済み旧カードの説明文も表示時に変換する（固有名詞の
     // ファイアブレス等は後続文字で除外）。
     .replace(/ファイア(?=属性|タイプ|の|・|わざ|威力|ダメージ|から|を|に|が|は|と|、|。|以外|無効|被ダメ|与ダメ|30%|1\.15|×)/g, "ヒート")
+    // nda-sp-card-v1 (2026-12-29 未來指示「アイテムではなく
+    // SP(スペシャルカード)に」「SPチャンスでいいや」): 旧所持
+    // カードの説明文も表示時にSP表記へ。固有名詞のわざ名
+    // (ごほうびアイテム等)は後続文字で除外し、内部キー
+    // classId:"item" は互換のため不変。旧SPレアリティとは別物。
+    .replaceAll("アイテム使用チャンス", "SPチャンス")
+    .replaceAll("アイテムチャンス", "SPチャンス")
+    .replaceAll("アイテムガチャ", "SPガチャ")
+    .replaceAll("アイテムカード", "SPカード")
+    .replaceAll("SP封じ", "SP封じ")
+    .replace(/アイテム(?=[「ををはがにでとの・、。）」：:／/]|を使|を使用|未使用|影響|対象)/g, "SPカード")
     // nda-ct-normalize-v1 旧所持カードの説明文CT表記も変換後の値へ
     .replace(/(?<![A-Za-z0-9+/])CT([3-9]\d*)(?![0-9A-Za-z])/g, (_m, n) => "CT" + (Number(n) >= 5 ? 2 : 1))
     .replace(/クールタイム([3-9]\d*)/g, (_m, n) => "クールタイム" + (Number(n) >= 5 ? 2 : 1))
@@ -259,7 +270,7 @@ export type Fighter = ApiResponse<typeof api, "createEnemy">["enemies"][number];
 export type CardScene = Fighter["scene"];
 
 export const CLASS_NAMES: Record<string, string> = {
-  item: "アイテム",
+  item: "SPカード",
   monster: "モンスター",
   trainer: "トレーナー",
   hero: "ヒーロー",
@@ -15900,7 +15911,7 @@ function genOpDesc(o: GenItemOp): string {
     case "ctDelay": return `${t}のCTのあるわざを${o.amount ?? 1}ターン分遅らせる`;
     case "field": return `場を${o.amount ?? 3}ターンの間『${GEN_FIELD_LABEL[o.field ?? "tenkai"]}』にする`;
     case "fieldClear": return `場の効果を消し去る`;
-    case "itemBlock": return `相手は${o.amount ?? 2}ターンの間アイテムを使えなくなる`;
+    case "itemBlock": return `相手は${o.amount ?? 2}ターンの間SPカードを使えなくなる`;
     case "guardSash": return `${t}は1度だけHP1で耐えるようになる`;
     case "guardCut": return `${t}は受けるダメージが30%減るようになる`;
     case "healMissing": return `${t}の減っているHPの${o.amount}%を回復する`;
@@ -16208,15 +16219,15 @@ genAdd("revive2", "HP平均化＋回復", "分かち合いの聖杯", "命を分
 genAdd("revive2", "HP平均化＋ぼうぎょアップ", "絆の盾", "仲間と守る盾", [{ op: "equalize", target: "allies" }, { op: "stage", target: "allies", stat: "def", delta: 1 }]);
 genAdd("revive2", "全体蘇生＋場・天界", "天国の門", "天へ開く門", [{ op: "reviveAll", target: "allies", amount: 30 }, { op: "field", target: "everyone", field: "tenkai", amount: 3 }]);
 genAdd("revive2", "HP入替＋能力入替", "運命の入替札", "運命を替える札", [{ op: "swapHp", target: "enemyHighest" }, { op: "swapStages", target: "enemyHighest" }]);
-// アイテム封じ 8
+// SP封じ 8
 for (const n of [1, 2, 3]) {
-  genAdd("itemBlock", `アイテム封じ${n}ターン`, `封鎖の鍵・${n}`, "道具を封じる鍵", [{ op: "itemBlock", target: "enemies", amount: n }]);
+  genAdd("itemBlock", `SP封じ${n}ターン`, `封鎖の鍵・${n}`, "道具を封じる鍵", [{ op: "itemBlock", target: "enemies", amount: n }]);
 }
-genAdd("itemBlock", "アイテム封じ＋封印", "二重封印の札", "道具とわざを封じる札", [{ op: "itemBlock", target: "enemies", amount: 2 }, { op: "status", target: "enemies", status: "seal", chance: 60 }]);
-genAdd("itemBlock", "アイテム封じ＋CT遅延", "停滞の封鎖石", "時と道具を止める石", [{ op: "itemBlock", target: "enemies", amount: 2 }, { op: "ctDelay", target: "enemies", amount: 1 }]);
-genAdd("itemBlock", "アイテム封じ＋全体攻撃", "封鎖の爆弾", "封じて爆ぜる爆弾", [{ op: "itemBlock", target: "enemies", amount: 1 }, { op: "damage", target: "enemies", amount: 70 }]);
-genAdd("itemBlock", "アイテム封じ＋能力ダウン", "弱体封鎖の霧", "力を封じる霧", [{ op: "itemBlock", target: "enemies", amount: 2 }, { op: "stage", target: "enemies", stat: "all", delta: -1 }]);
-genAdd("itemBlock", "アイテム封じ＋回復", "守りの封鎖石", "封じて守る石", [{ op: "itemBlock", target: "enemies", amount: 2 }, { op: "heal", target: "allies", amount: 70 }]);
+genAdd("itemBlock", "SP封じ＋封印", "二重封印の札", "道具とわざを封じる札", [{ op: "itemBlock", target: "enemies", amount: 2 }, { op: "status", target: "enemies", status: "seal", chance: 60 }]);
+genAdd("itemBlock", "SP封じ＋CT遅延", "停滞の封鎖石", "時と道具を止める石", [{ op: "itemBlock", target: "enemies", amount: 2 }, { op: "ctDelay", target: "enemies", amount: 1 }]);
+genAdd("itemBlock", "SP封じ＋全体攻撃", "封鎖の爆弾", "封じて爆ぜる爆弾", [{ op: "itemBlock", target: "enemies", amount: 1 }, { op: "damage", target: "enemies", amount: 70 }]);
+genAdd("itemBlock", "SP封じ＋能力ダウン", "弱体封鎖の霧", "力を封じる霧", [{ op: "itemBlock", target: "enemies", amount: 2 }, { op: "stage", target: "enemies", stat: "all", delta: -1 }]);
+genAdd("itemBlock", "SP封じ＋回復", "守りの封鎖石", "封じて守る石", [{ op: "itemBlock", target: "enemies", amount: 2 }, { op: "heal", target: "allies", amount: 70 }]);
 // 対象特化・吸収割合 12
 genAdd("targeted", "最速の敵を狙撃", "疾風殺しの矢", "速い者を射る矢", [{ op: "damage", target: "enemyFastest", amount: 160 }]);
 genAdd("targeted", "最遅の敵に全体級ダメージ", "鈍足狩りの罠", "遅い者を捕える罠", [{ op: "damage", target: "enemySlowest", amount: 180 }]);
@@ -16282,7 +16293,7 @@ genAdd("study", "勉強・強化分ダメージ", "慢心を突く試験問題",
 genAdd("study", "勉強・最速のCT遅延", "難しい宿題", "足を止める課題", [{ op: "ctDelay", target: "enemyFastest", amount: 1 }, { op: "stage", target: "enemyFastest", stat: "spd", delta: -1 }]);
 genAdd("study", "勉強・回復＋CTリセット", "図書館の休憩", "静かに整える時間", [{ op: "heal", target: "allies", amount: 60 }, { op: "ctReset", target: "allies" }]);
 genAdd("study", "勉強・能力入替＋回復", "答案の入替", "立場を替える答案", [{ op: "swapStages", target: "enemyHighest" }, { op: "heal", target: "allies", amount: 50 }]);
-genAdd("study", "勉強・アイテム封じ＋CT遅延", "試験中の没収", "道具を取り上げる試験官", [{ op: "itemBlock", target: "enemies", amount: 2 }, { op: "ctDelay", target: "enemies", amount: 1 }]);
+genAdd("study", "勉強・SP封じ＋CT遅延", "試験中の没収", "道具を取り上げる試験官", [{ op: "itemBlock", target: "enemies", amount: 2 }, { op: "ctDelay", target: "enemies", amount: 1 }]);
 // 運・お金 10: ランダムと一発逆転
 genAdd("fortune", "運・ランダム状態異常", "運命の福袋", "何が入ってるか分からない袋", [{ op: "randomStatus", target: "enemies", chance: 70 }]);
 genAdd("fortune", "運・ランダム味方全能力", "大当たりの宝くじ", "誰かが大当たり", [{ op: "stage", target: "allyRandom", stat: "all", delta: 2 }]);
@@ -16373,7 +16384,7 @@ genAdd("machine", "機械・能力コピー＋CTリセット", "コピー機の�
 genAdd("machine", "機械・被ダメ減＋CTリセット", "防衛ドローン", "守って整える機械", [{ op: "guardCut", target: "allies" }, { op: "ctReset", target: "allies" }]);
 genAdd("machine", "機械・強化分ダメージ＋CT遅延", "過負荷の回路", "強化を焼く回路", [{ op: "damagePerBuff", target: "enemies", amount: 35 }, { op: "ctDelay", target: "enemies", amount: 1 }]);
 genAdd("machine", "機械・ランダム連撃＋麻痺", "暴走する掃除機", "跳ね回る機械", [{ op: "randomHits", target: "enemyRandom", amount: 40, delta: 3 }, { op: "status", target: "enemies", status: "paralysis", chance: 40 }]);
-genAdd("machine", "機械・回復＋アイテム封じ", "工場のロック", "道具を止める鍵", [{ op: "heal", target: "allies", amount: 60 }, { op: "itemBlock", target: "enemies", amount: 2 }]);
+genAdd("machine", "機械・回復＋SP封じ", "工場のロック", "道具を止める鍵", [{ op: "heal", target: "allies", amount: 60 }, { op: "itemBlock", target: "enemies", amount: 2 }]);
 genAdd("machine", "機械・CT入替", "配線の入替", "CTを替える配線", [{ op: "ctSwap", target: "everyone" }, { op: "damage", target: "enemyHighest", amount: 60 }]);
 // おもちゃ 10: 混乱・幻・遊び
 genAdd("toy", "おもちゃ・混乱＋すばやさ", "回る独楽", "目を回す独楽", [{ op: "status", target: "enemies", status: "confusion", chance: 60 }, { op: "stage", target: "allies", stat: "spd", delta: 1 }]);
@@ -16485,7 +16496,7 @@ const GEN_NAME_RULES: [RegExp, string][] = [
   [/ぬいぐるみ/, "guard"],
   [/合格祈願/, "prayer"],
   // nda-item200-v1 specific meanings first
-  [/アイテム封じ|使用禁止|封鎖|道具封じ/, "itemBlock"],
+  [/SP封じ|アイテム封じ|使用禁止|封鎖|道具封じ/, "itemBlock"],
   [/全体蘇生|みんな復活|大いなる復活|復活の鐘|復活の聖歌/, "revive2"],
   [/HP入替|命の入替|運命の入替|分かち合い|平均化/, "revive2"],
   [/CT遅延|遅延|停滞|鈍足|時を止め|時間停止/, "ctDelay"],
@@ -21108,7 +21119,7 @@ export function usapyonVaderFighter(base: Fighter): Fighter {
     skill1Desc: "赤いビームを敵1体へ遠距離から乱射する。30%の確率で恐怖を付与する。",
     skill2Name: "極太USAビーム（ごくぶとUSAビーム）", skill2Power: 140, skill2Element: "brave",
     skill2Desc: "極太ビームで遠距離の相手全員をなぎ払う。30%の確率でやけどを付与する。使用後は2ターン休む。",
-    abilityName: "怒り", abilityDesc: "自身の与ダメが20%アップする。アイテム「エンペラーチップ」を使うとエンペラーモードに変身する。",
+    abilityName: "怒り", abilityDesc: "自身の与ダメが20%アップする。SPカード「エンペラーチップ」を使うとエンペラーモードに変身する。",
     appearance: { ...base.appearance, species: "usapyon-vader", form: "humanoid" } };
 }
 export function usapyonEmperorFighter(base: Fighter): Fighter {

@@ -206,7 +206,7 @@ function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void
             { v: "bright", label: "明るい城下町" },
             { v: "castle", label: "城下町" },
             { v: "none", label: "白" },
-            // nda-hiun-city-bg-v1: アイテム「ヒウンシティ」入手で解放。
+            // nda-hiun-city-bg-v1: SPカード「ヒウンシティ」入手で解放。
             // 解放前は選択肢に出さない（BGM解放済みの既存所持者も解放扱い）。
             ...((() => { try { return localStorage.getItem("nda-hiun-city-bg-unlocked") === "1" || localStorage.getItem("nda-hiun-city-bgm-unlocked") === "1"; } catch { return false; } })() ? [{ v: "hiun", label: "ヒウンシティ" }] : []),
           ].map((o) => {

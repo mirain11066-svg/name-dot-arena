@@ -1,7 +1,7 @@
 // nda-tutorial-act-v1 (2026-12-25): 説明だけでなく実際に引かせる。
-// ガチャ（モンスター→アイテム）を名前入力→チケット投入→ダイヤル→
+// ガチャ（モンスター→SPカード）を名前入力→チケット投入→ダイヤル→
 // カード入手まで実操作し、デッキ編成も新規作成→モンスター追加→
-// アイテムタブ→アイテム追加→保存まで実操作する。会話は羊皮紙窓＋
+// SPカードタブ→SPカード追加→保存まで実操作する。会話は羊皮紙窓＋
 // チュリア画像＋1文字ずつ＋ピコピコ音（ネームドガチャは赤文字）。
 // 操作待ちでは窓は上部の小さい帯（pointer-events:none）になり、
 // 操作すべき所だけ光って反応し、それ以外のUIは全面ロックする。
@@ -11,8 +11,8 @@
 // 現象を伝えて、そのままストーリーモードへ入る。
 // nda-tutorial-battle-guide-v1 (2026-12-25): バトル中の案内は
 // わざ選択中だけ出し、全員分選び終わったら消す。2ターン目の
-// アイテム使用チャンスでは袋を光らせて使い方を案内する。案内帯は
-// カード・わざ・アイテムUIに被らない空き（主に敵と味方の間）へ
+// SPチャンスでは袋を光らせて使い方を案内する。案内帯は
+// カード・わざ・SPカードUIに被らない空き（主に敵と味方の間）へ
 // 動的に置き、タップは透過のまま。
 
 import { useEffect, useRef, useState } from "react";
@@ -64,7 +64,7 @@ export function tutorialResumeKind(): TutorialKind | null {
   if (s.step.startsWith("monster-") || s.step.startsWith("item-") || s.step.startsWith("summon-")) return "summon";
   return null;
 }
-// ガチャ段固定: モンスター手順では上の段だけ、アイテム手順では下の段だけ
+// ガチャ段固定: モンスター手順では上の段だけ、SPカード手順では下の段だけ
 export type TutorialSlotLock = "monster" | "item" | null;
 export function tutorialSlotLock(): TutorialSlotLock {
   const step = loadTutorialState().step ?? "";
@@ -81,8 +81,8 @@ export function isTutorialSummonStep(): boolean {
 
 // nda-tutorial-battle-v1: バトルチュートリアル用パーティ。
 // 保存デッキの先頭モンスター（なければ最初に引いた子）1枚に
-// レンタルカード2枚を貸して3枚で戦う。アイテムは保存デッキ
-// （なければ最初に引いたアイテム）をそのまま持ち込む。
+// レンタルカード2枚を貸して3枚で戦う。SPカードは保存デッキ
+// （なければ最初に引いたSPカード）をそのまま持ち込む。
 export async function buildTutorialParty(
   cards: Card[],
   deck?: { cardIds: number[]; itemIds: number[] } | null,
@@ -348,23 +348,23 @@ const STEPS: Record<string, StepDef> = {
   "monster-done-talk": { talk: [
     "引けたわね♡　アビリティと、わざが2つあるの。Aはこうげき、Bはぼうぎょ、Sはすばやさよ",
     "レアリティはNからLRまで6段階。わざのオレンジ数字が威力で、CT中は待つの",
-    "次はアイテムよ。「もう一度ガチャ」を押してちょうだい",
+    "次はSPカードよ。「もう一度ガチャ」を押してちょうだい",
   ] },
   "monster-close": {
-    wait: "「もう一度ガチャ」を押して、アイテムを引きにいきましょ♡",
+    wait: "「もう一度ガチャ」を押して、SPカードを引きにいきましょ♡",
     allow: "[data-nda-tut='gacha-again']",
   },
   "item-talk": { talk: [
-    "アイテムは下の段よ。効果は名前の通り。「回復ポーション」は回復、「毒薬」は毒ね",
-    "アイテムの名前を書いて、下の段へ入れて、ダイヤルを回してちょうだい",
+    "SPカードは下の段よ。効果は名前の通り。「回復ポーション」は回復、「毒薬」は毒ね",
+    "SPカードの名前を書いて、下の段へ入れて、ダイヤルを回してちょうだい",
   ] },
   "item-name": {
-    wait: "チケットにアイテムの名前を書いて「決定」を押してちょうだい。例は「回復ポーション」よ",
+    wait: "チケットにSPカードの名前を書いて「決定」を押してちょうだい。例は「回復ポーション」よ",
     allow: "#platinum-ticket",
     glow: "#summon-name, .platinum-ticket-confirm",
   },
   "item-ticket": {
-    wait: "チケットを下の段（アイテム）へ入れてちょうだい。「下の段へ」ボタンでもいいわ",
+    wait: "チケットを下の段（SPカード）へ入れてちょうだい。「下の段へ」ボタンでもいいわ",
     allow: "#platinum-ticket, .gacha-dropzone--item",
     glow: "#platinum-ticket, .gacha-dropzone--item",
   },
@@ -374,12 +374,12 @@ const STEPS: Record<string, StepDef> = {
     glow: ".gacha-dial-big",
   },
   "item-wait": {
-    wait: "出てくるわよ…アイテムはバトル中のチャンスで使えるの♡",
+    wait: "出てくるわよ…SPカードはバトル中のチャンスで使えるの♡",
     allow: ".nda-candidate-frame, [data-nda-tut='candidate-cancel'], .gacha-wait button",
     glow: ".nda-candidate-frame, .gacha-wait button",
   },
   "item-done-talk": { talk: [
-    "アイテムも引けたわね♡　チケットは毎日100枚もらえるから、好きなだけ引いてちょうだい",
+    "SPカードも引けたわね♡　チケットは毎日100枚もらえるから、好きなだけ引いてちょうだい",
     "ガチャはこれでおしまい。次はデッキ編成よ。実際に組んで保存までしてもらうわ",
   ] },
   "summon-retry-talk": { talk: [
@@ -399,12 +399,12 @@ const STEPS: Record<string, StepDef> = {
     glow: "[data-nda-tut='deck-add-monster']",
   },
   "deck-item-tab": {
-    wait: "入ったわね♡　詳細を開いてたら「閉じる」を押して、次は「アイテム」タブを押してちょうだい",
+    wait: "入ったわね♡　詳細を開いてたら「閉じる」を押して、次は「SP」タブを押してちょうだい",
     allow: "[data-nda-tut='deck-tab-item'], [data-nda-tut='deck-detail-close'], .collection-detail-overlay",
     glow: "[data-nda-tut='deck-tab-item']",
   },
   "deck-item": {
-    wait: "アイテムもカードをタップで詳細が見えるわ。右上の＋か「デッキに追加」で入れてちょうだい。3枚まで持ち込めるのよ♡",
+    wait: "SPカードもカードをタップで詳細が見えるわ。右上の＋か「デッキに追加」で入れてちょうだい。3枚まで持ち込めるのよ♡",
     allow: "[data-nda-tut='deck-add-item'], [data-nda-tut='deck-card'], [data-nda-tut='deck-detail-close'], .collection-detail-overlay",
     glow: "[data-nda-tut='deck-add-item']",
   },
@@ -435,8 +435,8 @@ const STEPS: Record<string, StepDef> = {
     // 許可外だとチュートリアルのロックがクリックを止め、演出中は画面の
     // どこを押しても進まず「わざを選べない」ように見える。
     allow: ".command-deck, .foe-row, .ally-row, .nda-item-bag-wrap, .nda-item-tray-v1, .nda-item-preview-v1, .nda-victory-chest, button[aria-label='登場演出をスキップ'], button[aria-label^='リザルト'], button[aria-label='つぎへ'], button[aria-label='閉じる'], [aria-label='技の詳細'], [aria-label$='の詳細']",
-    // nda-tutorial-battle-guide-v1: アイテムチャンス中は袋と
-    // アイテム一覧も光らせ、どこを押すか分かるようにする。
+    // nda-tutorial-battle-guide-v1: SPチャンス中は袋と
+    // SPカード一覧も光らせ、どこを押すか分かるようにする。
     glow: ".nda-cmd-ready, .battle-skill-btn, .nda-cmd-targetable, .nda-item-bag--chance, .nda-item-tray-v1 button, .nda-item-preview-v1 button", // nda-pokepoke-cmd-v1
   },
   // nda-tutorial-story-bridge-v1: バトルチュートリアル終了後は、
@@ -444,7 +444,7 @@ const STEPS: Record<string, StepDef> = {
   // 会話でつないでからストーリーモードへ持っていく。
   "battle-done-talk": { talk: [
     "やったわね、マスター♡　広場のスライムを倒したわ",
-    "アイテムは「アイテム使用チャンス！」の時に使えるの。1試合に最大3枚までよ",
+    "SPカードは「SPチャンス！」の時に使えるの。1試合に最大3枚までよ",
     "……ねえ、マスター。今のスライム、見た？　あれが石像の前で話した騒ぎそのものよ",
     "カードからモンスターが飛び出して、人を襲う。アリーナ王国の中まで来るなんて、騒ぎは広がってるわ",
     "放っておいたら、王国のガチャから生まれた子たちまで巻き込まれちゃう。だから、原因を止めに行くの",
@@ -537,9 +537,9 @@ export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon, onG
   // nda-tutorial-battle-guide-v1: バトル中の案内帯の出し分け。
   // 「わざを選んでちょうだい」は選択前・選択中だけ見せ、全員分
   // 選び終わって戦闘が始まったら消す（以降のターンでは出さない）。
-  // アイテム使用チャンス（通常・チュートリアルとも2ターン目に
+  // SPチャンス（通常・チュートリアルとも2ターン目に
   // プレイヤー側へ確定で来る）では、チャンスの間だけ使い方を案内し、
-  // 終わったら消す。帯の位置はカード・わざ・アイテムUI等の矩形を
+  // 終わったら消す。帯の位置はカード・わざ・SPカードUI等の矩形を
   // 避けた空き（主に敵カードと味方カードの間）へ毎回計算する。
   const [battleGuide, setBattleGuide] = useState<{ mode: "skill" | "item"; text: string; top: number } | null>(null);
   useEffect(() => {
@@ -636,8 +636,8 @@ export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon, onG
         next = {
           mode: "item",
           text: trayOpen
-            ? "使いたいアイテムをタップしてちょうだい。使わなくても、そのまま戦えるわ♡"
-            : "アイテム使用チャンス！よ♡　光ってる袋をタップして、使いたいアイテムを選んでちょうだい",
+            ? "使いたいSPカードをタップしてちょうだい。使わなくても、そのまま戦えるわ♡"
+            : "SPチャンス！よ♡　光ってる袋をタップして、使いたいSPカードを選んでちょうだい",
           top: guideTop(),
         };
       } else if (!skillDone) {
@@ -961,7 +961,7 @@ export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon, onG
   }
   if (step === "battle-fight") {
     // nda-tutorial-battle-guide-v1: 全員分選び終わった後と
-    // アイテムチャンス終了後は案内帯を出さない。
+    // SPチャンス終了後は案内帯を出さない。
     if (!battleGuide) return null;
     return (
       <WaitWindow
