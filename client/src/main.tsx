@@ -279,6 +279,12 @@ if (ndaBuild && window.self === window.top) { // nda-iframe-boot-v5 iframeでは
   // 自動更新リロードもバナーも出さない（開封が飛ぶ事故防止）。
   const inGacha = () =>
     !!document.querySelector(".gacha-generating-blocker, .summon-reveal, .nda-candidate-frame, .gacha-dial-closeup, .nda-eject-cinema");
+  // nda-paint-mobile-v1 (2026-12-29 未來指示「スマホ版のペイント
+  // 画面を整理」): ペイント中は更新ポップアップを出さず、自動更新
+  // リロードも割り込ませない。カード選択を塞ぐ被りと、描きかけの
+  // 絵が更新で飛ぶ事故の両方を防ぐ。ペイントを閉じたら通常どおり
+  // 次のチェックでポップアップが出る。
+  const inPaint = () => !!document.querySelector(".nda-paint");
   const scheduleReload = () => {
     window.clearTimeout(reloadTimer);
     reloadTimer = window.setTimeout(() => {
@@ -293,7 +299,7 @@ if (ndaBuild && window.self === window.top) { // nda-iframe-boot-v5 iframeでは
       const forced = pendingSince > 0 && Date.now() - pendingSince > 90000;
       // 読み込み失敗画面では待たずに新版へ。実バトル中・
       // チュートリアル・ガチャ開封中だけは割り込まない。
-      if (!inLoadError() && (inTutorial() || inGacha() || inBattle() || (!forced && Date.now() < postponeUntil) || document.visibilityState !== "visible")) {
+      if (!inLoadError() && (inTutorial() || inGacha() || inPaint() || inBattle() || (!forced && Date.now() < postponeUntil) || document.visibilityState !== "visible")) {
         scheduleReload();
         return;
       }
@@ -317,17 +323,17 @@ if (ndaBuild && window.self === window.top) { // nda-iframe-boot-v5 iframeでは
     img.alt = "";
     img.setAttribute("aria-hidden", "true");
     img.draggable = false;
-    img.setAttribute("style", "width:52px;height:52px;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45))");
+    img.setAttribute("style", "width:40px;height:40px;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45))");
     const txt = document.createElement("span");
     txt.textContent = "新しいバージョンになったみたいよ♡タップして更新してミナイ？";
     bar.append(img, txt);
     bar.setAttribute(
       "style",
-      "position:fixed;left:10px;top:calc(env(safe-area-inset-top,0px) + 84px);" +
-        "z-index:2147483647;width:min(330px,86vw);display:flex;align-items:center;gap:10px;" +
-        "padding:10px 12px;border-radius:10px;cursor:pointer;text-align:left;" +
+      "position:fixed;left:10px;top:calc(env(safe-area-inset-top,0px) + 62px);" +
+        "z-index:2147483647;width:min(320px,calc(100vw - 20px));display:flex;align-items:center;gap:8px;" +
+        "padding:8px 10px;border-radius:10px;cursor:pointer;text-align:left;" +
         "background:rgba(13,20,30,.88);border:1px solid rgba(255,233,168,.35);border-left:4px solid #f4c92f;" +
-        "color:#fff;font-weight:800;font-size:15px;line-height:1.4;" +
+        "color:#fff;font-weight:800;font-size:13.5px;line-height:1.35;" +
         "box-shadow:0 10px 26px rgba(0,0,0,.45);font-family:inherit;" +
         "animation:nda-popup-in-left .45s cubic-bezier(.2,.9,.25,1) both",
     );
@@ -348,7 +354,7 @@ if (ndaBuild && window.self === window.top) { // nda-iframe-boot-v5 iframeでは
     // （タップのたびに5秒間隔でfetchしていた）。バトルを出たら
     // focus/intervalで拾う。ただし読み込み失敗画面では止めない
     // (nda-chunk-recover-v2: そこで止めると旧タブが詰む)。
-    if (!inLoadError() && (inBattle() || inTutorial() || inGacha())) return;
+    if (!inLoadError() && (inBattle() || inTutorial() || inGacha() || inPaint())) return;
     const now = Date.now();
     if (now - lastCheck < 15000) return;
     lastCheck = now;
@@ -384,6 +390,12 @@ if (ndaBuild && window.self === window.top) { // nda-iframe-boot-v5 iframeでは
   document.addEventListener("keydown", postpone);
   checkForUpdate();
   setInterval(checkForUpdate, 20000);
+  // nda-paint-mobile-v1: 先に出ていた更新ポップアップも、ペイントを
+  // 開いたら引っ込める (pendingBuild は保持し、閉じた後の通常
+  // チェックで再表示される)。
+  setInterval(() => {
+    if (bannerEl && inPaint()) { bannerEl.remove(); bannerEl = null; }
+  }, 800);
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") { lastCheck = 0; checkForUpdate(); }
   });

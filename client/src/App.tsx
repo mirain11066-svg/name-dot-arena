@@ -3703,7 +3703,7 @@ function CollectionView({
     if (albumTab === "mycolle" || albumTab === "paint") {
       return (
         <div className="mx-auto w-full max-w-4xl px-4 pt-3">
-          <div className="mb-2.5 flex flex-wrap justify-end gap-2">
+          <div className="nda-album-entry-row mb-2.5 flex flex-wrap justify-end gap-2">
             <PaintEntryButton
               active={albumTab === "paint"}
               onClick={() => setAlbumTab(albumTab === "paint" ? "monster" : "paint")}
@@ -3713,7 +3713,7 @@ function CollectionView({
               onClick={() => setAlbumTab(albumTab === "mycolle" ? "monster" : "mycolle")}
             />
           </div>
-          <div className="-mx-4">
+          <div className="nda-paint-host -mx-4">
             {albumTab === "paint" ? (
               <Suspense fallback={null}><PaintView cards={cards} /></Suspense>
             ) : (
@@ -3725,7 +3725,7 @@ function CollectionView({
     }
     return (
       <div className="mx-auto w-full max-w-4xl px-4 pb-8 pt-3 text-center">
-        <div className="mb-2.5 flex flex-wrap justify-end gap-2">
+        <div className="nda-album-entry-row mb-2.5 flex flex-wrap justify-end gap-2">
           <PaintEntryButton onClick={() => setAlbumTab("paint")} />
           <MyColleEntryButton onClick={() => setAlbumTab("mycolle")} />
         </div>
@@ -3814,7 +3814,7 @@ function CollectionView({
     <div className="nda-collection-pop mx-auto w-full max-w-4xl px-4 pb-6 pt-3">
       {/* nda-mycolle-entry-topright-v1: 右上入口。マイコレ中は
           押すとカード一覧へ戻る。 */}
-      <div className="mb-2.5 flex flex-wrap justify-end gap-2">
+      <div className="nda-album-entry-row mb-2.5 flex flex-wrap justify-end gap-2">
         <PaintEntryButton
           active={albumTab === "paint"}
           onClick={() => {
@@ -4046,7 +4046,7 @@ function CollectionView({
           <Suspense fallback={null}><MyColleView cards={cards} onOpenCard={(id) => setDetailId(id)} /></Suspense>
         </div>
       ) : albumTab === "paint" ? (
-        <div className="-mx-4 mt-2">
+        <div className="nda-paint-host -mx-4 mt-2">
           <Suspense fallback={null}><PaintView cards={cards} /></Suspense>
         </div>
       ) : (<>

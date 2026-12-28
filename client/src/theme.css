@@ -18792,3 +18792,127 @@ button[aria-label^="ソロプレイ（モードセレクト"]:focus-visible {
 @media (prefers-reduced-motion:reduce){
   .gacha-wait.gacha-wait--lux,.gacha-wait-diamond,.gacha-wait-dots i,.gacha-wait-bar i{animation:none!important}
 }
+
+/* nda-paint-mobile-v1 (2026-12-29 未來指示「スマホ版のペイント画面を
+   整理」/ IMG_9274): スマホ縦画面で見出し・モード切替・カード選択・
+   キャンバス・ツール・適用ボタンが一画面に収まる形へ整理。
+   旧形はキャンバス幅400px固定で格子が下部ナビの下まで潜り、
+   ツールと色パレット(6列×5段)が画面外へ押し出されていた。
+   新形: キャンバス左+ツール右レール、色は横スクロール1列、
+   キャンバス幅は画面高さ連動 (--app-h から上部バー/入口行/見出し/
+   検索/カード帯/色帯/下部ナビ+safe-area 分を引いた残り×5/7)。
+   表示倍率を上げた分はキャンバス枠内スクロールで吸収し、ページ
+   自体は伸ばさない。PC (768px以上) は従来レイアウトのまま。 */
+@media (max-width: 767px) {
+  /* 入口行 (ペイント/マイコレ) と外枠を詰めて高さを稼ぐ */
+  main:has(.nda-paint) .nda-collection-pop { padding-top: 6px !important; padding-bottom: 4px !important; }
+  main:has(.nda-paint) .nda-album-entry-row { margin-bottom: 4px !important; }
+  main:has(.nda-paint) .nda-album-entry-row > button { min-height: 38px !important; }
+  main:has(.nda-paint) .nda-album-entry-row > button img,
+  main:has(.nda-paint) .nda-album-entry-row > button svg { width: 26px !important; height: 26px !important; }
+  main:has(.nda-paint) .nda-album-entry-row > button span { font-size: 14px !important; }
+  .nda-paint-host { margin-top: 4px !important; }
+
+  .nda-paint { padding: 0 6px 2px !important; }
+  .nda-paint-panel { padding: 8px !important; border-radius: 14px !important; }
+
+  /* 見出し+モード切替を1行に。説明文は出さない */
+  .nda-paint-head { flex-wrap: nowrap !important; gap: 6px !important; }
+  .nda-paint-title { font-size: 17px !important; white-space: nowrap; }
+  .nda-paint-desc { display: none !important; }
+  .nda-paint-modes { flex: 1; justify-content: flex-end; gap: 5px !important; }
+  .nda-paint-mode-btn { min-height: 36px !important; padding: 0 8px !important; font-size: 12px !important; white-space: nowrap; }
+
+  /* カード選択: 検索1行+小さいカード帯1行 */
+  .nda-paint-search { margin-top: 6px !important; }
+  .nda-paint-search-label { display: none !important; }
+  .nda-paint-search-input { margin-top: 0 !important; min-height: 36px !important; font-size: 13.5px !important; background: #fff !important; }
+  .nda-paint-strip { margin-top: 4px !important; padding: 2px 2px 3px !important; gap: 6px !important; scrollbar-width: none; }
+  .nda-paint-strip::-webkit-scrollbar { display: none; }
+  .nda-paint-card { width: 42px !important; }
+  .nda-paint-selname {
+    margin-top: 2px !important; font-size: 13px !important; line-height: 1.25;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* 本体: キャンバス左 / ツール右レール / 色帯は全幅で下段 */
+  .nda-paint-main {
+    margin-top: 5px !important;
+    grid-template-columns: minmax(0, 1fr) 124px !important;
+    column-gap: 8px !important; row-gap: 6px !important;
+    align-items: start;
+  }
+  .nda-paint-stage { grid-column: 1; grid-row: 1 / span 7; min-width: 0; }
+  .nda-paint-tools { display: contents !important; }
+  .nda-paint-toolrow { grid-column: 2; grid-row: 1; flex-wrap: wrap; gap: 5px !important; }
+  .nda-paint-tool-btn { flex: 1 1 44% !important; min-height: 34px !important; padding: 0 2px !important; font-size: 11.5px !important; white-space: nowrap; }
+  .nda-paint-size { grid-column: 2; grid-row: 2; }
+  .nda-paint-size-label { display: none !important; }
+  .nda-paint-size button { min-height: 32px !important; font-size: 12.5px !important; }
+  .nda-paint-size input[type="range"] { margin: 6px 0 !important; }
+  .nda-paint-colorrow { grid-column: 2; grid-row: 3; }
+  .nda-paint-color-label { display: none !important; }
+  .nda-paint-colorrow input[type="color"] { height: 32px !important; width: 56px !important; }
+  .nda-paint-underlayrow { grid-column: 2; grid-row: 4; flex-direction: column; gap: 5px !important; }
+  .nda-paint-underlay-btn { min-height: 32px !important; font-size: 11.5px !important; white-space: nowrap; }
+  .nda-paint-apply { grid-column: 2; grid-row: 5; min-height: 46px !important; font-size: 13px !important; line-height: 1.2; padding: 2px 4px; }
+  .nda-paint-revert { grid-column: 2; grid-row: 6; min-height: 36px !important; font-size: 12px !important; line-height: 1.2; }
+  .nda-paint-palette {
+    grid-column: 1 / -1; grid-row: 8;
+    display: flex; align-items: center; gap: 6px; min-width: 0;
+  }
+  .nda-paint-palette-label { flex: none; }
+  .nda-paint-palette-grid {
+    margin-top: 0 !important; display: flex !important; gap: 5px !important;
+    overflow-x: auto; padding: 2px; scrollbar-width: none; min-width: 0;
+  }
+  .nda-paint-palette-grid::-webkit-scrollbar { display: none; }
+  .nda-paint-swatch { flex: none; width: 30px; height: 30px !important; }
+  .nda-paint-notice {
+    grid-column: 1 / -1; grid-row: 9;
+    font-size: 11.5px !important; line-height: 1.3 !important; min-height: 15px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .nda-paint-foot { display: none !important; }
+
+  /* キャンバス: 画面高さに連動して縮み、下部ナビへ潜らない。
+     倍率アップ時は枠内スクロール (スクロールバーは出さない)。 */
+  .nda-paint-canvaswrap {
+    padding: 4px !important; border-radius: 12px !important;
+    max-height: calc(min(322px, var(--app-h, 100dvh) - 492px)) !important;
+    scrollbar-width: none; overscroll-behavior: contain;
+  }
+  .nda-paint-canvaswrap::-webkit-scrollbar { display: none; }
+  .nda-paint-canvas-inner {
+    width: calc(min(100%, calc((var(--app-h, 100dvh) - 500px) * 0.7143)) * var(--pz, 1)) !important;
+    max-width: none !important;
+  }
+  .nda-paint-zoomrow { margin-top: 5px !important; gap: 5px !important; }
+  .nda-paint-zoom-label { display: none !important; }
+  .nda-paint-zoomrow button { min-height: 32px !important; padding: 0 8px !important; font-size: 12px !important; white-space: nowrap; }
+  .nda-paint-undorow { margin-left: 0 !important; gap: 5px !important; }
+}
+
+/* 背の低いスマホでは帯とボタンをさらに詰める */
+@media (max-width: 767px) and (max-height: 760px) {
+  .nda-paint-card { width: 36px !important; }
+  .nda-paint-search-input { min-height: 32px !important; }
+  .nda-paint-mode-btn { min-height: 32px !important; }
+  .nda-paint-tool-btn { min-height: 30px !important; }
+  .nda-paint-apply { min-height: 40px !important; }
+  .nda-paint-swatch { width: 26px; height: 26px !important; }
+}
+@media (max-width: 767px) and (max-height: 760px) {
+  .nda-paint-tool-btn { min-height: 28px !important; }
+  .nda-paint-underlay-btn { min-height: 28px !important; }
+  .nda-paint-revert { min-height: 32px !important; }
+  .nda-paint-size button { min-height: 28px !important; }
+  .nda-paint-colorrow input[type="color"] { height: 28px !important; }
+}
+@media (max-width: 767px) and (max-height: 720px) {
+  .nda-paint-panel { padding: 6px !important; }
+  .nda-paint-mode-btn { min-height: 30px !important; }
+  .nda-paint-search-input { min-height: 30px !important; }
+  .nda-paint-card { width: 32px !important; }
+  .nda-paint-notice { display: none !important; }
+}

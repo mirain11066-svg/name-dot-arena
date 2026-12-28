@@ -1,4 +1,4 @@
-// ペイント (nda-paint-v1, 2026-12-27)
+// ペイント (nda-paint-v1, 2026-12-27 / nda-paint-mobile-v1 2026-12-29 スマホ一画面整理)
 // マイコレの横に置く入口から開く、所持カードのイラストを
 // 自分で描いて適用する画面。
 // - ドットペイント: 100×140 のドット格子。ドット単位のペン、
@@ -47,7 +47,7 @@ const PALETTE = [
 
 const panelStyle = {
   background:
-    "radial-gradient(rgba(138,106,36,0.10) 1px, transparent 1.4px) 0 0 / 9px 9px, linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)",
+    "radial-gradient(rgba(56,189,248,0.14) 1px, transparent 1.4px) 0 0 / 9px 9px, linear-gradient(180deg,#ffffff,#eef7ff 58%,#d9ecff)",
   border: "2.5px solid #a87b14",
   boxShadow: "0 4px 0 #6e4f08, 0 16px 30px rgba(74,48,8,0.35), inset 0 2px 0 #fff",
 } as const;
@@ -56,7 +56,7 @@ function chipStyle(on: boolean) {
   return {
     background: on
       ? "linear-gradient(180deg,#ffe27a,#e8b81e)"
-      : "linear-gradient(180deg,#fffdf4,#f3e5bd)",
+      : "linear-gradient(180deg,#ffffff,#e3f1ff)",
     color: on ? "#2a1c00" : "#5a3d05",
     border: `1.5px solid ${on ? "#a87b14" : "#b98d2f"}`,
     boxShadow: on
@@ -512,7 +512,7 @@ export function PaintView({ cards }: { cards: Card[] }) {
 
   if (cards.length === 0) {
     return (
-      <section aria-label="ペイント" className="mx-auto w-full max-w-4xl px-4 pb-8 pt-2">
+      <section aria-label="ペイント" className="nda-paint mx-auto w-full max-w-4xl px-4 pb-8 pt-2">
         <div className="rounded-2xl px-4 py-6 text-center" style={panelStyle}>
           <p className="font-dot text-[18px] font-black text-[#5a3d05]">ペイント</p>
           <p className="mt-2 text-[13.5px] font-bold text-[#6b4d12]">
@@ -530,7 +530,7 @@ export function PaintView({ cards }: { cards: Card[] }) {
       aria-pressed={tool === id}
       aria-label={`${label}を使う`}
       onClick={() => setTool(id)}
-      className="font-dot min-h-[40px] flex-1 rounded-xl px-2 text-[13px]"
+      className="nda-paint-tool-btn font-dot min-h-[40px] flex-1 rounded-xl px-2 text-[13px]"
       style={chipStyle(tool === id)}
     >
       {label}
@@ -538,19 +538,19 @@ export function PaintView({ cards }: { cards: Card[] }) {
   );
 
   return (
-    <section aria-label="ペイント" className="mx-auto w-full max-w-4xl px-3 pb-8 pt-1 sm:px-4">
-      <div className="rounded-2xl p-3" style={panelStyle}>
-        <div className="flex flex-wrap items-center gap-2">
-          <h2 className="font-dot text-[18px] font-black text-[#4a3200]">ペイント</h2>
-          <span className="font-dot text-[12px] font-bold text-[#7a5a1e]">
+    <section aria-label="ペイント" className="nda-paint mx-auto w-full max-w-4xl px-3 pb-8 pt-1 sm:px-4">
+      <div className="nda-paint-panel rounded-2xl p-3" style={panelStyle}>
+        <div className="nda-paint-head flex flex-wrap items-center gap-2">
+          <h2 className="nda-paint-title font-dot text-[18px] font-black text-[#4a3200]">ペイント</h2>
+          <span className="nda-paint-desc font-dot text-[12px] font-bold text-[#7a5a1e]">
             描いた絵がカードのイラストになる
           </span>
-          <span className="ml-auto flex gap-1.5" role="group" aria-label="ペイントの種類">
+          <span className="nda-paint-modes ml-auto flex gap-1.5" role="group" aria-label="ペイントの種類">
             <button
               type="button"
               aria-pressed={mode === "dot"}
               onClick={() => void switchMode("dot")}
-              className="font-dot min-h-[40px] rounded-xl px-3 text-[13px]"
+              className="nda-paint-mode-btn font-dot min-h-[40px] rounded-xl px-3 text-[13px]"
               style={chipStyle(mode === "dot")}
             >
               ドットペイント
@@ -559,7 +559,7 @@ export function PaintView({ cards }: { cards: Card[] }) {
               type="button"
               aria-pressed={mode === "normal"}
               onClick={() => void switchMode("normal")}
-              className="font-dot min-h-[40px] rounded-xl px-3 text-[13px]"
+              className="nda-paint-mode-btn font-dot min-h-[40px] rounded-xl px-3 text-[13px]"
               style={chipStyle(mode === "normal")}
             >
               ノーマルペイント
@@ -567,19 +567,19 @@ export function PaintView({ cards }: { cards: Card[] }) {
           </span>
         </div>
 
-        <label className="mt-3 block">
-          <span className="font-dot text-[12px] font-black text-[#7a5a1e]">カードを選ぶ</span>
+        <label className="nda-paint-search mt-3 block">
+          <span className="nda-paint-search-label font-dot text-[12px] font-black text-[#7a5a1e]">カードを選ぶ</span>
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="名前で探す"
             aria-label="ペイントするカードを名前で探す"
-            className="font-dot mt-1 min-h-[42px] w-full rounded-xl px-3 text-[14px] text-[#4a3200] outline-none"
+            className="nda-paint-search-input font-dot mt-1 min-h-[42px] w-full rounded-xl px-3 text-[14px] text-[#4a3200] outline-none"
             style={{ background: "#fffdf4", border: "1.5px solid #b98d2f" }}
           />
         </label>
         <div
-          className="mt-2 flex gap-2 overflow-x-auto pb-1 pt-1"
+          className="nda-paint-strip mt-2 flex gap-2 overflow-x-auto pb-1 pt-1"
           style={{ scrollbarWidth: "none" }}
           aria-label="所持カード一覧"
         >
@@ -593,7 +593,7 @@ export function PaintView({ cards }: { cards: Card[] }) {
                 aria-pressed={on}
                 aria-label={`${c.name}をペイントする${has ? "（ペイント済み）" : ""}`}
                 onClick={() => setSelectedId(c.id)}
-                className="relative block shrink-0"
+                className="nda-paint-card relative block shrink-0"
                 style={{
                   width: 72,
                   outline: on ? "3px solid #e8b81e" : "none",
@@ -626,7 +626,7 @@ export function PaintView({ cards }: { cards: Card[] }) {
         </div>
 
         {selected && (
-          <p className="font-dot mt-1 text-[14px] font-black text-[#4a3200]" aria-live="polite">
+          <p className="nda-paint-selname font-dot mt-1 text-[14px] font-black text-[#4a3200]" aria-live="polite">
             {selected.name}
             <span className="ml-2 text-[12px] font-bold text-[#7a5a1e]">
               {painted ? "ペイント適用中" : "元の絵"}
@@ -635,20 +635,20 @@ export function PaintView({ cards }: { cards: Card[] }) {
           </p>
         )}
 
-        <div className="mt-2 grid gap-3 md:grid-cols-[minmax(0,1fr)_240px]">
-          <div>
+        <div className="nda-paint-main mt-2 grid gap-3 md:grid-cols-[minmax(0,1fr)_240px]">
+          <div className="nda-paint-stage">
             <div
-              className="overflow-auto rounded-2xl p-2"
+              className="nda-paint-canvaswrap overflow-auto rounded-2xl p-2"
               style={{
                 background:
-                  "repeating-conic-gradient(#e8e0cc 0% 25%, #f7f1de 0% 50%) 0 0 / 18px 18px",
+                  "repeating-conic-gradient(#d7e9f7 0% 25%, #f2f9ff 0% 50%) 0 0 / 18px 18px",
                 border: "2px solid #a87b14",
                 maxHeight: "72dvh",
               }}
             >
               <div
-                className="relative mx-auto"
-                style={{ width: `${Math.round(400 * zoom)}px`, maxWidth: zoom <= 1 ? "100%" : "none" }}
+                className="nda-paint-canvas-inner relative mx-auto"
+                style={{ width: `${Math.round(400 * zoom)}px`, maxWidth: zoom <= 1 ? "100%" : "none", ["--pz" as string]: zoom }}
               >
                 <canvas
                   ref={canvasRef}
@@ -683,8 +683,8 @@ export function PaintView({ cards }: { cards: Card[] }) {
                 )}
               </div>
             </div>
-            <div className="mt-2 flex flex-wrap items-center gap-1.5">
-              <span className="font-dot text-[12px] font-black text-[#7a5a1e]">表示倍率</span>
+            <div className="nda-paint-zoomrow mt-2 flex flex-wrap items-center gap-1.5">
+              <span className="nda-paint-zoom-label font-dot text-[12px] font-black text-[#7a5a1e]">表示倍率</span>
               <button
                 type="button"
                 aria-label="表示を小さくする"
@@ -718,7 +718,7 @@ export function PaintView({ cards }: { cards: Card[] }) {
                   グリッド {grid ? "あり" : "なし"}
                 </button>
               )}
-              <span className="ml-auto flex gap-1.5">
+              <span className="nda-paint-undorow ml-auto flex gap-1.5">
                 <button
                   type="button"
                   disabled={!canUndo}
@@ -741,8 +741,8 @@ export function PaintView({ cards }: { cards: Card[] }) {
             </div>
           </div>
 
-          <div className="flex flex-col gap-2.5">
-            <div className="flex gap-1.5" role="group" aria-label="道具">
+          <div className="nda-paint-tools flex flex-col gap-2.5">
+            <div className="nda-paint-toolrow flex gap-1.5" role="group" aria-label="道具">
               {toolBtn("pen", mode === "dot" ? "ドットペン" : "ブラシ")}
               {toolBtn("fill", "塗りつぶし")}
               {toolBtn("picker", "スポイト")}
@@ -750,8 +750,8 @@ export function PaintView({ cards }: { cards: Card[] }) {
             </div>
 
             {mode === "dot" ? (
-              <div>
-                <p className="font-dot text-[12px] font-black text-[#7a5a1e]">ペンの太さ（ドット）</p>
+              <div className="nda-paint-size">
+                <p className="nda-paint-size-label font-dot text-[12px] font-black text-[#7a5a1e]">ペンの太さ（ドット）</p>
                 <div className="mt-1 flex gap-1.5" role="group" aria-label="ドットペンの太さ">
                   {[1, 2, 3, 5].map((n) => (
                     <button
@@ -769,8 +769,8 @@ export function PaintView({ cards }: { cards: Card[] }) {
                 </div>
               </div>
             ) : (
-              <label className="block">
-                <span className="font-dot text-[12px] font-black text-[#7a5a1e]">
+              <label className="nda-paint-size block">
+                <span className="nda-paint-size-label font-dot text-[12px] font-black text-[#7a5a1e]">
                   ブラシの太さ {brushSize}
                 </span>
                 <input
@@ -786,9 +786,9 @@ export function PaintView({ cards }: { cards: Card[] }) {
               </label>
             )}
 
-            <div>
-              <p className="font-dot text-[12px] font-black text-[#7a5a1e]">色</p>
-              <div className="mt-1 grid grid-cols-6 gap-1.5" role="group" aria-label="色パレット">
+            <div className="nda-paint-palette">
+              <p className="nda-paint-palette-label font-dot text-[12px] font-black text-[#7a5a1e]">色</p>
+              <div className="nda-paint-palette-grid mt-1 grid grid-cols-6 gap-1.5" role="group" aria-label="色パレット">
                 {PALETTE.map((c) => (
                   <button
                     key={c}
@@ -799,7 +799,7 @@ export function PaintView({ cards }: { cards: Card[] }) {
                       setColor(c);
                       if (tool === "eraser" || tool === "picker") setTool("pen");
                     }}
-                    className="h-[34px] rounded-lg"
+                    className="nda-paint-swatch h-[34px] rounded-lg"
                     style={{
                       background: c,
                       border: color === c ? "3px solid #2a1c00" : "1.5px solid rgba(90,58,0,0.45)",
@@ -808,8 +808,10 @@ export function PaintView({ cards }: { cards: Card[] }) {
                   />
                 ))}
               </div>
-              <label className="mt-2 flex items-center gap-2">
-                <span className="font-dot text-[12px] font-black text-[#7a5a1e]">好きな色</span>
+            </div>
+            <div className="nda-paint-colorrow">
+              <label className="flex items-center gap-2">
+                <span className="nda-paint-color-label font-dot text-[12px] font-black text-[#7a5a1e]">好きな色</span>
                 <input
                   type="color"
                   value={color}
@@ -829,11 +831,11 @@ export function PaintView({ cards }: { cards: Card[] }) {
               </label>
             </div>
 
-            <div className="flex gap-1.5">
+            <div className="nda-paint-underlayrow flex gap-1.5">
               <button
                 type="button"
                 onClick={() => void reloadUnderlay()}
-                className="font-dot min-h-[40px] flex-1 rounded-xl px-2 text-[12.5px]"
+                className="nda-paint-underlay-btn font-dot min-h-[40px] flex-1 rounded-xl px-2 text-[12.5px]"
                 style={chipStyle(false)}
               >
                 元の絵を下地に
@@ -841,7 +843,7 @@ export function PaintView({ cards }: { cards: Card[] }) {
               <button
                 type="button"
                 onClick={blank}
-                className="font-dot min-h-[40px] flex-1 rounded-xl px-2 text-[12.5px]"
+                className="nda-paint-underlay-btn font-dot min-h-[40px] flex-1 rounded-xl px-2 text-[12.5px]"
                 style={chipStyle(false)}
               >
                 白紙にする
@@ -852,7 +854,7 @@ export function PaintView({ cards }: { cards: Card[] }) {
               type="button"
               disabled={busy || !selected}
               onClick={() => void apply()}
-              className="font-dot min-h-[52px] rounded-2xl text-[16px] font-black disabled:opacity-50"
+              className="nda-paint-apply font-dot min-h-[52px] rounded-2xl text-[16px] font-black disabled:opacity-50"
               style={{
                 background: "linear-gradient(180deg,#3ecf8a,#1d9e5f)",
                 color: "#06281a",
@@ -867,7 +869,7 @@ export function PaintView({ cards }: { cards: Card[] }) {
                 type="button"
                 disabled={busy}
                 onClick={() => void revert()}
-                className="font-dot min-h-[44px] rounded-2xl text-[13.5px] font-black disabled:opacity-50"
+                className="nda-paint-revert font-dot min-h-[44px] rounded-2xl text-[13.5px] font-black disabled:opacity-50"
                 style={{
                   background: "linear-gradient(180deg,#fffdf4,#f3e5bd)",
                   color: "#8a2b12",
@@ -879,11 +881,11 @@ export function PaintView({ cards }: { cards: Card[] }) {
               </button>
             )}
             {notice && (
-              <p role="status" className="font-dot text-[12.5px] font-bold leading-relaxed text-[#5a3d05]">
+              <p role="status" className="nda-paint-notice font-dot text-[12.5px] font-bold leading-relaxed text-[#5a3d05]">
                 {notice}
               </p>
             )}
-            <p className="text-[11.5px] font-bold leading-relaxed text-[#8a6d2f]">
+            <p className="nda-paint-foot text-[11.5px] font-bold leading-relaxed text-[#8a6d2f]">
               適用した絵はこの端末に保存され、コレクション・デッキ・詳細・バトルで表示される
             </p>
           </div>
