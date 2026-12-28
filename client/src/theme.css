@@ -16710,3 +16710,9 @@ html[data-nda-fps="30"] .battle-arena .nda-item-chance-band {
 /* nda-bag-v1: ショップは購入のみ、カバンは使用のみ */
 .nda-shop-shop [data-nda-use="1"] { display: none !important; }
 .nda-shop-bag [data-nda-shoponly="1"] { display: none !important; }
+
+/* nda-solo-play-v1: ソロプレイパネル */
+@keyframes nda-solo-panel-in {
+  0% { opacity: 0; transform: translateY(36px) scale(0.97); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}

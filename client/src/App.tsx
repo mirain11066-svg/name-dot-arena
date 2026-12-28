@@ -165,6 +165,7 @@ import shopClerkHappy from "./assets/shop-clerk-happy.webp";
 import shopClerkSorry from "./assets/shop-clerk-sorry.webp";
 import shopClerkPresent from "./assets/shop-clerk-present.webp";
 import bagIconArt from "./assets/bag-icon-art.webp"; // nda-bag-v1 カバン
+import { caveIconArt } from "./cave-icon"; // nda-solo-play-v1 極みの洞アイコン
 import cardCountBadgeArt from "./assets/ui-card-count-badge.webp";
 import cpCoinArt from "./assets/ui-cp-coin.webp";
 import uiIconFrame from "./assets/ui-icon-frame.webp";
@@ -7732,7 +7733,7 @@ export function App() {
   // nda-mycolle-entry-topright-v1
   const [collectionMyColle, setCollectionMyColle] = useState<{ nonce: number } | null>(null);
   const [collectionPaint, setCollectionPaint] = useState<{ nonce: number } | null>(null); // nda-paint-v1
-  const [battleEntry, setBattleEntry] = useState<{ mode: "cpu" | "score" | null; nonce: number }>(() => ({ mode: peekChunkResume() === "score" ? "score" : null, nonce: 0 })); // nda-chunk-recover-v1 降臨へ戻す
+  const [battleEntry, setBattleEntry] = useState<{ mode: "cpu" | "score" | "cave" | null; nonce: number }>(() => ({ mode: peekChunkResume() === "score" ? "score" : null, nonce: 0 })); // nda-chunk-recover-v1 降臨へ戻す
   // nda-chunk-recover-v2: 読み込み失敗時に戻す入口を常に伝えておく
   // (全タブ。先読み失敗の読み直しでも元の画面へ戻る)。
   useEffect(() => {
@@ -8061,7 +8062,6 @@ export function App() {
     } catch { /* user cancelled */ }
   };
   const tabs: { id: string; label: string; icon: string | null; active: boolean; onClick: () => void; badge?: number }[] = [
-    { id: "kourin", label: t(lang, "kourin"), icon: iconKourin, active: tab === "battle" && battleEntry.mode === "score", onClick: () => { setBattleEntry({ mode: "score", nonce: Date.now() }); setTab("battle"); } },
     { id: "summon", label: t(lang, "gacha"), icon: navSummonIcon, active: tab === "summon", onClick: () => setTab("summon") },
     { id: "story", label: t(lang, "story"), icon: iconStory, active: tab === "story", onClick: () => setTab("story") }, // nda-story-v1 ソロプレイ廃止→ストーリー
     { id: "battle", label: t(lang, "battle"), icon: navBattleIcon, active: tab === "battle" && battleEntry.mode === null, onClick: () => { setBattleEntry({ mode: null, nonce: Date.now() }); setTab("battle"); } },
@@ -8429,13 +8429,15 @@ export function App() {
         {tab === "battle" && (
           <Suspense fallback={<ChunkLoadingFallback />}><BattleView
             key={battleEntry.nonce}
-            initialMode={battleEntry.mode === "score" ? null : battleEntry.mode}
+            initialMode={battleEntry.mode === "score" || battleEntry.mode === "cave" ? null : battleEntry.mode}
+            initialCave={battleEntry.mode === "cave"}
             initialScoreAttack={battleEntry.mode === "score"}
             onGoFriend={() => setTab("friend")}
             friendBadge={friendRequestBadge}
             topIcons={[
               { label: t(lang, "mail"), badge: mailBadge, art: iconMail, go: () => goOther("mail") },
               { label: t(lang, "password"), badge: 0, art: iconGift, go: () => goOther("password") },
+              { label: "カバン", badge: 0, art: bagIconArt, go: () => setBagOpen(true) },
               // nda-mission-sp-icon-v1: スマホ版にもミッションの
               // アイコンと枠（rivals-top-iconの生成枠）を出す。
               // PC上部と同じ5つ並びにそろえる。
@@ -8571,7 +8573,7 @@ export function App() {
         className="rivals-nav fixed inset-x-0 bottom-0 z-30 shell-pb"
         aria-label="画面切り替え"
       >
-        <div className="mx-auto grid max-w-3xl grid-cols-7 lg:max-w-5xl">
+        <div className="mx-auto flex max-w-3xl lg:max-w-5xl">
           {tabs.map((t) => {
             // コレクション / デッキ編成 are sub-screens of the
             // カード hub, so the カード tab stays lit there too.
@@ -8583,8 +8585,8 @@ export function App() {
               onPointerDown={playBottomNavTapSe}
               onClick={t.onClick}
               aria-current={active ? "page" : undefined}
-              aria-label={t.id === "kourin" ? "降臨（スコアアタック）" : t.label}
-              className="relative flex min-h-[64px] flex-col items-center justify-center gap-0.5 px-0.5 py-1 font-dot text-[11px] sm:text-[13px]"
+              aria-label={t.label}
+              className="relative flex min-h-[64px] flex-1 flex-col items-center justify-center gap-0.5 px-0.5 py-1 font-dot text-[11px] sm:text-[13px]"
               style={{ color: active ? "#8a5a00" : "#4a3a14" }}
             >
               <img
@@ -8594,7 +8596,7 @@ export function App() {
                 draggable={false}
                 className="rivals-nav-icon"
               />
-              <span className="rivals-nav-label">{t.label}</span>
+              <span className="rivals-nav-label whitespace-nowrap">{t.label}</span>
             </button>
             );
           })}
