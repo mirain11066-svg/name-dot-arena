@@ -16954,3 +16954,42 @@ body * { -webkit-text-stroke-width: 0.3px; }
 @media (prefers-reduced-motion: reduce) {
   .nda-mode-select-banner { animation: none !important; }
 }
+
+/* nda-mode-select-v2 / nda-bottom-nav-v3 (2026-12-29 未來指示・
+   スクショ指摘): モードセレクトがぐちゃぐちゃ／下部UIの押して
+   いる所が少し上に見切れる、の修正。
+   1) 見出し被り: 「← 戻る」の絶対配置をやめ見出しと同列に
+      並べ（battle.tsx側）、見出しは戻るボタンと右の空きの
+      間に入る大きさへ。320px幅でも 76+76+見出し147px が
+      収まる clamp にした。
+   2) 上の空きすぎ: スマホ（pointer:coarse・900px以下）は
+      .battle-stage の contain:layout で fixed の基準が上部UI
+      の下端になり、そこへ safe-area を二重に足していたのが
+      原因（見出しまで約90pxの白い空き）。この条件では上余白
+      は10pxだけにする。PC等で全面 fixed になる場合は上部UI
+      の高さ分（safe-area+68px）を空けて見出しをその下に出す。
+      下余白も同じ考えで、下部ナビにバナーが潜らない分だけ。
+   3) バナーは背の高い画面で伸びすぎないよう上限168px、
+      余りは上下に分ける（justify-center はbattle.tsx側）。
+   4) 下部UI見切れ: 選択中タイルの translateY(-5px) が
+      .rivals-nav の contain:paint で上端を切られていた。
+      ナビに上余白16pxを足して切れる境界を上へ逃がす。
+      ナビは下端固定なのでタイル位置は変わらず、背景も
+      ないので見た目は選択タイルの上端と金の光が全部
+      見えるようになるだけ。 */
+.nda-mode-select-v1 {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 68px);
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 84px);
+}
+@media (pointer: coarse) and (max-width: 900px) {
+  .nda-mode-select-v1 {
+    padding-top: 10px;
+    padding-bottom: calc(var(--shell-bottom, 0px) + 22px);
+  }
+}
+.nda-mode-select-title {
+  font-size: clamp(21px, 6.4vw, 38px);
+  letter-spacing: 0.02em;
+}
+.nda-mode-select-banner { max-height: 168px; }
+.rivals-nav { padding-top: 16px !important; }
