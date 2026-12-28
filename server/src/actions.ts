@@ -3501,6 +3501,7 @@ const POWER_FRUIT_PRICE = 1500;
 const RESET_FRUIT_PRICE = 100;
 const DEF_FRUIT_PRICE = 1500;
 const SPD_FRUIT_PRICE = 1500;
+const EIREI_DROP_PRICE = 10000; // nda-eirei-shizuku-v1 英霊のしずく
 const STAT_BOOST_CAP = 10; // こうげき+ぼうぎょ+すばやさ合計
 export const SUMMON_ENERGY_COST = 1;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -3605,6 +3606,8 @@ function profileView(row: ProfileRow, cardCount: number, likeTicketInbox = 0) {
     defFruitPrice: DEF_FRUIT_PRICE,
     spdFruits: row.spdFruits ?? 0,
     spdFruitPrice: SPD_FRUIT_PRICE,
+    eireiDrops: row.eireiDrops ?? 0,
+    eireiDropPrice: EIREI_DROP_PRICE,
     heartSleeves: row.heartSleeves ?? 0,
     starSleeves: row.starSleeves ?? 0,
     soundSleeves: row.soundSleeves ?? 0,
@@ -3648,6 +3651,8 @@ const profileResponse = z.object({
   defFruitPrice: z.number(),
   spdFruits: z.number(),
   spdFruitPrice: z.number(),
+  eireiDrops: z.number(),
+  eireiDropPrice: z.number(),
   heartSleeves: z.number(),
   starSleeves: z.number(),
   soundSleeves: z.number(),
@@ -6673,6 +6678,36 @@ export const Actions = {
       await db.update(schema.profile).set({ defFruits: sql`${schema.profile.defFruits} - 1` }).where(eq(schema.profile.id, prof.id));
       ctx.invalidateQueries();
       return { ok: true as const, defFruits: (prof.defFruits ?? 0) - 1, cardName: row.name, defBoost: (row.defBoost ?? 0) + 1, totalBoost: total + 1 };
+    },
+  }),
+
+  buyEireiDrop: defineAction({
+    description: "Buys one 英霊のしずく in the ショップ for 10000ジュエル (nda-eirei-shizuku-v1).",
+    request: z.object({}),
+    response: z.object({ ok: z.literal(true), coins: z.number(), eireiDrops: z.number() }),
+    async handler(ctx): Promise<{ ok: true; coins: number; eireiDrops: number }> {
+      const prof = await ensureProfile(ctx);
+      if (prof.coins < EIREI_DROP_PRICE) throw new Error(`ジュエルが足りないよ。英霊のしずくは${EIREI_DROP_PRICE.toLocaleString()}ジュエル（今 ${prof.coins.toLocaleString()}ジュエル）`);
+      const db = ctx.db<typeof schema>();
+      await db.update(schema.profile).set({ coins: sql`${schema.profile.coins} - ${EIREI_DROP_PRICE}`, eireiDrops: sql`${schema.profile.eireiDrops} + 1` }).where(eq(schema.profile.id, prof.id));
+      ctx.invalidateQueries();
+      return { ok: true, coins: prof.coins - EIREI_DROP_PRICE, eireiDrops: (prof.eireiDrops ?? 0) + 1 };
+    },
+  }),
+  applyEireiDrop: defineAction({
+    description: "Uses one 英霊のしずく: consumes it; EXP is granted client-side (card Lv is local).",
+    request: z.object({ cardId: z.number().int().positive() }),
+    response: z.object({ ok: z.literal(true), eireiDrops: z.number(), cardName: z.string() }),
+    async handler(ctx, args) {
+      const prof = await ensureProfile(ctx);
+      if ((prof.eireiDrops ?? 0) < 1) throw new Error("英霊のしずくを持っていないよ。ショップで買ってね");
+      const db = ctx.db<typeof schema>();
+      const rows = await db.select().from(schema.cards).where(eq(schema.cards.id, args.cardId)).limit(1);
+      const row = rows[0]; if (!row) throw new Error("カードが見つかりません");
+      if (row.classId === "item") throw new Error("アイテムカードには使えないよ");
+      await db.update(schema.profile).set({ eireiDrops: sql`${schema.profile.eireiDrops} - 1` }).where(eq(schema.profile.id, prof.id));
+      ctx.invalidateQueries();
+      return { ok: true as const, eireiDrops: (prof.eireiDrops ?? 0) - 1, cardName: row.name };
     },
   }),
 

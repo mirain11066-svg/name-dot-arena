@@ -158,6 +158,13 @@ import chikaraNoMiArt from "./assets/chikara-no-mi-art.webp"; // nda-power-fruit
 import resetNoMiArt from "./assets/reset-no-mi-art.webp"; // nda-reset-fruit-v1
 import kachikochiMelonArt from "./assets/kachikochi-melon-art.webp"; // nda-def-fruit-v1
 import speedGrapeArt from "./assets/speed-grape-art.webp"; // nda-spd-fruit-v1
+import eireiShizukuArt from "./assets/eirei-shizuku-art.webp"; // nda-eirei-shizuku-v1 英霊のしずく
+import shopInteriorArt from "./assets/shop-interior-art.webp"; // nda-shop-shelf-v1 店内・棚
+import shopClerkWelcome from "./assets/shop-clerk-welcome.webp"; // nda-shop-shelf-v1 店員
+import shopClerkHappy from "./assets/shop-clerk-happy.webp";
+import shopClerkSorry from "./assets/shop-clerk-sorry.webp";
+import shopClerkPresent from "./assets/shop-clerk-present.webp";
+import bagIconArt from "./assets/bag-icon-art.webp"; // nda-bag-v1 カバン
 import cardCountBadgeArt from "./assets/ui-card-count-badge.webp";
 import cpCoinArt from "./assets/ui-cp-coin.webp";
 import uiIconFrame from "./assets/ui-icon-frame.webp";
@@ -174,7 +181,7 @@ import uiDeckprepInterior from "./assets/ui-deckprep-interior.webp";
 import uiSortieButtonOpaque from "./assets/ui-sortie-button-opaque.webp";
 import { CardTile, CardView, EffectSleeveIcon, EffectSleeveOverlay, RarityBadge, RarityBadgeImg, SkillRubyName, StatusText, cardArtSrc, type EffectSleeveKind } from "./card"; // nda-effect-sleeve-v1
 import { preloadCardArts } from "./art-preload"; // nda-card-art-preload-v1
-import { expNeedForNext, getCardLevel, scaledStats } from "./card-level"; // nda-card-level-v1
+import { awardCardExp, expNeedForNext, getCardLevel, scaledStats } from "./card-level"; // nda-card-level-v1
 import { AVATARS, avatarById, HERO_EXPRESSIONS, normalizeAvatarId, type HeroExpression } from "./avatars";
 const BattleView = lazy(() => viewModule("battle", import("./battle"), "BattleView")); // nda-iframe-boot-v1 後読み nda-chunk-recover-v2 バトル/降臨/極みの洞/チュートリアル戦共通
 // nda-chunk-recover-v2: 先読みも回復経由にする。旧形は失敗を
@@ -6069,7 +6076,7 @@ function DataCheckSection({
 // ショップ (player request 2026-12-16): ジュエル is spent here.
 // The プレミアムスリーブ (5000ジュエル) premium-izes one card —
 // generated hologram-dot sleeve over the whole card.
-function ShopView({ cards }: { cards: Card[] }) {
+function ShopView({ cards, mode = "shop" }: { cards: Card[]; mode?: "shop" | "bag" }) { // nda-bag-v1 shop=購入のみ bag=使用のみ
   const queryClient = useQueryClient();
   const profile = useQuery({ queryKey: ["profile"], queryFn: () => api.getProfile({}) });
   const [msg, setMsg] = useState<string | null>(null);
@@ -6091,7 +6098,10 @@ function ShopView({ cards }: { cards: Card[] }) {
   const spdFruits = profile.data?.spdFruits ?? 0;
   const spdFruitPrice = profile.data?.spdFruitPrice ?? 1500;
   const [confirmSpdCard, setConfirmSpdCard] = useState<Card | null>(null);
-  const [useKind, setUseKind] = useState<"sleeve" | "atk" | "reset" | "def" | "spd" | EffectSleeveKind | null>(null);
+  const eireiDrops = profile.data?.eireiDrops ?? 0; // nda-eirei-shizuku-v1
+  const eireiDropPrice = profile.data?.eireiDropPrice ?? 10000;
+  const [confirmEireiCard, setConfirmEireiCard] = useState<Card | null>(null);
+  const [useKind, setUseKind] = useState<"sleeve" | "atk" | "reset" | "def" | "spd" | "eirei" | EffectSleeveKind | null>(null);
   // nda-effect-sleeve-v1 / nda-sound-sleeve-v1: ハート/スター/サウンド各3000ジュエル
   const heartSleeves = profile.data?.heartSleeves ?? 0;
   const starSleeves = profile.data?.starSleeves ?? 0;
@@ -6125,7 +6135,8 @@ function ShopView({ cards }: { cards: Card[] }) {
     onError: (e) => { setMsg(null); setError(e instanceof Error ? e.message : "装着に失敗しました"); },
   });
   const [fruitCount, setFruitCount] = useState(1); // nda-fruit-count-v1 何個使うか選択
-  const [fruitCelebrate, setFruitCelebrate] = useState<{ card: Card | null; title: string; line: string; color: string } | null>(null);
+  const [selectedShop, setSelectedShop] = useState<string | null>(null); // nda-shop-shelf-v1 棚で選んだ商品
+  const [fruitCelebrate, setFruitCelebrate] = useState<{ card: Card | null; title: string; line: string; color: string; icon?: string; mogumogu?: boolean } | null>(null); // nda-fruit-mogumogu-v1
   const price = profile.data?.premiumSealPrice ?? 5000;
   const buy = useMutation({
     mutationFn: async () => await api.buyPremiumSeal({}),
@@ -6176,7 +6187,7 @@ function ShopView({ cards }: { cards: Card[] }) {
       const targetCard = base ? { ...base, atk: base.atk + count, atkBoost: data.atkBoost } : base;
       setError(null); setConfirmFruitCard(null);
       playAcquisitionSe("sr");
-      setMsg(`「${data.cardName}」のこうげき+${count}！（パワーベリー×${data.atkBoost}・強化合計+${data.totalBoost}/10・残り${data.powerFruits}個）`); setFruitCelebrate({ card: targetCard, title: `こうげき+${count}！`, line: base ? `「${data.cardName}」 こうげき ${base.atk} → ${base.atk + count}（+${count}）・強化 ${data.totalBoost}/10` : `「${data.cardName}」 パワーベリー×${data.atkBoost}・${data.totalBoost}/10`, color: "#f4532a" });
+      setMsg(`「${data.cardName}」のこうげき+${count}！（パワーベリー×${data.atkBoost}・強化合計+${data.totalBoost}/10・残り${data.powerFruits}個）`); setFruitCelebrate({ card: targetCard, title: `こうげき+${count}！`, line: base ? `「${data.cardName}」 こうげき ${base.atk} → ${base.atk + count}（+${count}）・強化 ${data.totalBoost}/10` : `「${data.cardName}」 パワーベリー×${data.atkBoost}・${data.totalBoost}/10`, color: "#f4532a", icon: chikaraNoMiArt, mogumogu: true });
       void queryClient.invalidateQueries();
     },
     onError: (e) => { setMsg(null); setError(e instanceof Error ? e.message : "パワーベリーの使用に失敗しました"); },
@@ -6188,7 +6199,7 @@ function ShopView({ cards }: { cards: Card[] }) {
   });
   const applyResetFruit = useMutation({
     mutationFn: async (cardId: number) => await api.applyResetFruit({ cardId }),
-    onSuccess: (data, cardId) => { const base = cards.find((c) => c.id === cardId) ?? confirmResetCard; const targetCard = base ? { ...base, atk: base.atk - (base.atkBoost ?? 0), spd: base.spd - (base.spdBoost ?? 0), atkBoost: 0, defBoost: 0, spdBoost: 0 } : base; setError(null); setConfirmResetCard(null); setMsg(`「${data.cardName}」の強化が元に戻った！（マッサラサラダ残り${data.resetFruits}個）`); playAcquisitionSe("sr"); setFruitCelebrate({ card: targetCard, title: "リセット！", line: `「${data.cardName}」 強化 0/10`, color: "#0284c7" }); void queryClient.invalidateQueries(); },
+    onSuccess: (data, cardId) => { const base = cards.find((c) => c.id === cardId) ?? confirmResetCard; const targetCard = base ? { ...base, atk: base.atk - (base.atkBoost ?? 0), spd: base.spd - (base.spdBoost ?? 0), atkBoost: 0, defBoost: 0, spdBoost: 0 } : base; setError(null); setConfirmResetCard(null); setMsg(`「${data.cardName}」の強化が元に戻った！（マッサラサラダ残り${data.resetFruits}個）`); playAcquisitionSe("sr"); setFruitCelebrate({ card: targetCard, title: "リセット！", line: `「${data.cardName}」 強化 0/10`, color: "#0284c7", icon: resetNoMiArt, mogumogu: true }); void queryClient.invalidateQueries(); },
     onError: (e) => { setMsg(null); setError(e instanceof Error ? e.message : "マッサラサラダの使用に失敗しました"); },
   });
   const buyDefFruit = useMutation({
@@ -6202,8 +6213,27 @@ function ShopView({ cards }: { cards: Card[] }) {
       for (let i = 1; i < count; i++) last = await api.applyDefFruit({ cardId });
       return last;
     },
-    onSuccess: (data, { cardId, count }) => { const base = cards.find((c) => c.id === cardId) ?? confirmDefCard; const targetCard = base ? { ...base, defBoost: data.defBoost } : base; setError(null); setConfirmDefCard(null); playAcquisitionSe("sr"); setMsg(`「${data.cardName}」のぼうぎょ+${count}！（カチコチメロン×${data.defBoost}・強化合計+${data.totalBoost}/10・残り${data.defFruits}個）`); setFruitCelebrate({ card: targetCard, title: `ぼうぎょ+${count}！`, line: base ? `「${data.cardName}」 ぼうぎょ ${defenseOf(base) + (base.defBoost ?? 0)} → ${defenseOf(base) + data.defBoost}（+${count}）・強化 ${data.totalBoost}/10` : `「${data.cardName}」 カチコチメロン×${data.defBoost}・${data.totalBoost}/10`, color: "#16a34a" }); void queryClient.invalidateQueries(); },
+    onSuccess: (data, { cardId, count }) => { const base = cards.find((c) => c.id === cardId) ?? confirmDefCard; const targetCard = base ? { ...base, defBoost: data.defBoost } : base; setError(null); setConfirmDefCard(null); playAcquisitionSe("sr"); setMsg(`「${data.cardName}」のぼうぎょ+${count}！（カチコチメロン×${data.defBoost}・強化合計+${data.totalBoost}/10・残り${data.defFruits}個）`); setFruitCelebrate({ card: targetCard, title: `ぼうぎょ+${count}！`, line: base ? `「${data.cardName}」 ぼうぎょ ${defenseOf(base) + (base.defBoost ?? 0)} → ${defenseOf(base) + data.defBoost}（+${count}）・強化 ${data.totalBoost}/10` : `「${data.cardName}」 カチコチメロン×${data.defBoost}・${data.totalBoost}/10`, color: "#16a34a", icon: kachikochiMelonArt, mogumogu: true }); void queryClient.invalidateQueries(); },
     onError: (e) => { setMsg(null); setError(e instanceof Error ? e.message : "カチコチメロンの使用に失敗しました"); },
+  });
+  // nda-eirei-shizuku-v1: 英霊のしずく 10000ジュエル、EXP4500（Lv1→約25）
+  const buyEireiDrop = useMutation({
+    mutationFn: async () => await api.buyEireiDrop({}),
+    onSuccess: (data) => { setError(null); setMsg(`英霊のしずくを買った！（所持 ${data.eireiDrops}個）下のカードを選んで使ってね`); void queryClient.invalidateQueries(); },
+    onError: (e) => { setMsg(null); setError(e instanceof Error ? e.message : "購入に失敗しました"); },
+  });
+  const applyEireiDrop = useMutation({
+    mutationFn: async (cardId: number) => await api.applyEireiDrop({ cardId }),
+    onSuccess: (data, cardId) => {
+      const base = cards.find((c) => c.id === cardId) ?? confirmEireiCard;
+      const res = base ? awardCardExp([{ id: base.id, name: base.name }], 4500)[0] : null;
+      setError(null); setConfirmEireiCard(null); playAcquisitionSe("lr");
+      try { navigator.vibrate?.([60, 40, 120]); } catch { /* ignore */ }
+      setMsg(res ? `「${data.cardName}」にEXP+4,500！ Lv${res.lvBefore} → Lv${res.lvAfter}（英霊のしずく残り${data.eireiDrops}個）` : `「${data.cardName}」に英霊のしずくを使った！`);
+      setFruitCelebrate({ card: base ?? null, title: res ? `Lv${res.lvAfter}！` : "レベルアップ！", line: res ? `「${data.cardName}」 EXP+4,500・Lv${res.lvBefore} → Lv${res.lvAfter}` : `「${data.cardName}」`, color: "#d99a00", icon: eireiShizukuArt, mogumogu: true });
+      void queryClient.invalidateQueries();
+    },
+    onError: (e) => { setMsg(null); setError(e instanceof Error ? e.message : "英霊のしずくの使用に失敗しました"); },
   });
   const buySpdFruit = useMutation({
     mutationFn: async () => await api.buySpdFruit({}),
@@ -6216,7 +6246,7 @@ function ShopView({ cards }: { cards: Card[] }) {
       for (let i = 1; i < count; i++) last = await api.applySpdFruit({ cardId });
       return last;
     },
-    onSuccess: (data, { cardId, count }) => { const base = cards.find((c) => c.id === cardId) ?? confirmSpdCard; const targetCard = base ? { ...base, spd: base.spd + count, spdBoost: data.spdBoost } : base; setError(null); setConfirmSpdCard(null); playAcquisitionSe("sr"); setMsg(`「${data.cardName}」のすばやさ+${count}！（スピードグレープ×${data.spdBoost}・強化合計+${data.totalBoost}/10・残り${data.spdFruits}個）`); setFruitCelebrate({ card: targetCard, title: `すばやさ+${count}！`, line: base ? `「${data.cardName}」 すばやさ ${base.spd} → ${base.spd + count}（+${count}）・強化 ${data.totalBoost}/10` : `「${data.cardName}」 スピードグレープ×${data.spdBoost}・${data.totalBoost}/10`, color: "#9333ea" }); void queryClient.invalidateQueries(); },
+    onSuccess: (data, { cardId, count }) => { const base = cards.find((c) => c.id === cardId) ?? confirmSpdCard; const targetCard = base ? { ...base, spd: base.spd + count, spdBoost: data.spdBoost } : base; setError(null); setConfirmSpdCard(null); playAcquisitionSe("sr"); setMsg(`「${data.cardName}」のすばやさ+${count}！（スピードグレープ×${data.spdBoost}・強化合計+${data.totalBoost}/10・残り${data.spdFruits}個）`); setFruitCelebrate({ card: targetCard, title: `すばやさ+${count}！`, line: base ? `「${data.cardName}」 すばやさ ${base.spd} → ${base.spd + count}（+${count}）・強化 ${data.totalBoost}/10` : `「${data.cardName}」 スピードグレープ×${data.spdBoost}・${data.totalBoost}/10`, color: "#9333ea", icon: speedGrapeArt, mogumogu: true }); void queryClient.invalidateQueries(); },
     onError: (e) => { setMsg(null); setError(e instanceof Error ? e.message : "スピードグレープの使用に失敗しました"); },
   });
   // nda-fruit-count-v1: 何個使うか選択（所持数・合計+10上限内）
@@ -6247,6 +6277,21 @@ function ShopView({ cards }: { cards: Card[] }) {
   };
   const fruitUseCount = (card: Card, owned: number) =>
     Math.max(1, Math.min(fruitCount, owned, 10 - ((card.atkBoost ?? 0) + (card.defBoost ?? 0) + (card.spdBoost ?? 0))));
+  // nda-shop-shelf-v1: 棚＋店員会話方式の商品一覧
+  const shopItems = [
+    { id: "premium", name: "プレミアムスリーブ", price, owned: seals, unit: "枚", icon: premiumSleeveArt, line: "カードがキラッキラになるスリーブだよ！ホログラムドット柄で、どこでも光るの。", buy: () => buy.mutate(), buying: buy.isPending, use: () => setUseKind("sleeve"), useLabel: "使う" },
+    { id: "heart", name: "ハートエフェクトスリーブ", price: effectSleevePrice, owned: heartSleeves, unit: "枚", icon: null, line: "大きなピンクのハートがカード全面に浮かんで光るよ。かわいいでしょ？", buy: () => buyEffectSleeve.mutate("heart"), buying: buyEffectSleeve.isPending, use: () => setUseKind("heart"), useLabel: "装着" },
+    { id: "star", name: "スターエフェクトスリーブ", price: effectSleevePrice, owned: starSleeves, unit: "枚", icon: null, line: "金色の星がカード全面に浮かんで光るよ。主役級の輝きだね！", buy: () => buyEffectSleeve.mutate("star"), buying: buyEffectSleeve.isPending, use: () => setUseKind("star"), useLabel: "装着" },
+    { id: "sound", name: "サウンドエフェクトスリーブ", price: effectSleevePrice, owned: soundSleeves, unit: "枚", icon: null, line: "紫の音符がカード全面に浮かんで光るよ。音楽好きにおすすめ！", buy: () => buyEffectSleeve.mutate("sound"), buying: buyEffectSleeve.isPending, use: () => setUseKind("sound"), useLabel: "装着" },
+    { id: "atk", name: "パワーベリー", price: fruitPrice, owned: fruits, unit: "個", icon: chikaraNoMiArt, line: "食べるとこうげき+1！もぐもぐ食べて強くなれるよ。強化は合計+10までね。", buy: () => buyFruit.mutate(), buying: buyFruit.isPending, use: () => setUseKind("atk"), useLabel: "使う" },
+    { id: "def", name: "カチコチメロン", price: defFruitPrice, owned: defFruits, unit: "個", icon: kachikochiMelonArt, line: "食べるとぼうぎょ+1！カチコチに固くなれるよ。", buy: () => buyDefFruit.mutate(), buying: buyDefFruit.isPending, use: () => setUseKind("def"), useLabel: "使う" },
+    { id: "spd", name: "スピードグレープ", price: spdFruitPrice, owned: spdFruits, unit: "個", icon: speedGrapeArt, line: "食べるとすばやさ+1！風みたいに速くなれるよ。", buy: () => buySpdFruit.mutate(), buying: buySpdFruit.isPending, use: () => setUseKind("spd"), useLabel: "使う" },
+    { id: "reset", name: "マッサラサラダ", price: resetFruitPrice, owned: resetFruits, unit: "個", icon: resetNoMiArt, line: "強化分を全部まっさらに戻すサラダだよ。振り直したいときにどうぞ。", buy: () => buyResetFruit.mutate(), buying: buyResetFruit.isPending, use: () => setUseKind("reset"), useLabel: "使う" },
+    { id: "eirei", name: "英霊のしずく", price: eireiDropPrice, owned: eireiDrops, unit: "個", icon: eireiShizukuArt, line: "英霊の力がつまった金色のしずく！Lv1のカードなら1つでLv25ぐらいまで一気に育つよ。", buy: () => buyEireiDrop.mutate(), buying: buyEireiDrop.isPending, use: () => setUseKind("eirei"), useLabel: "使う" },
+  ];
+  const selectedItem = shopItems.find((i) => i.id === selectedShop) ?? null;
+  const clerkArt = error ? shopClerkSorry : msg ? shopClerkHappy : selectedItem ? shopClerkPresent : shopClerkWelcome;
+  const clerkLine = error ?? msg ?? selectedItem?.line ?? "いらっしゃいませ！棚の商品をタップしてね。ジュエルはバトルやガチャで集まるお金だよ。";
   const targets = cards.filter(
     (c) => !c.premium && (search.trim() === "" || c.name.includes(search.trim())),
   );
@@ -6262,9 +6307,9 @@ function ShopView({ cards }: { cards: Card[] }) {
     });
   };
   return (
-    <section aria-label="ショップ" className="shop-screen px-3 pb-6 pt-3 sm:px-4">
+    <section aria-label={mode === "bag" ? "カバン" : "ショップ"} className={`shop-screen nda-shop-${mode} px-3 pb-6 pt-3 sm:px-4`}>
       <h2 className="font-dot text-[22px] font-black text-[#5a3d05]" style={{ textShadow: "0 1.5px 0 #fff, 0 0 14px rgba(255,233,168,0.9)" }}>
-        ショップ
+        {mode === "bag" ? "カバン" : "ショップ"}
       </h2>
       {/* nda-surume-deep-v3: ジュエルが何か分からないまま登場させない */}
       <p className="font-dot mt-1 text-[13px] font-bold text-[#6b4d12]">ジュエルはバトルやガチャで集まるゲーム内のお金だよ。ここでアイテムと交換できるよ。</p>
@@ -6286,6 +6331,8 @@ function ShopView({ cards }: { cards: Card[] }) {
         スタースリーブ <span className="text-[16px] font-black text-[#7a5200]">{starSleeves}枚</span>
         <span className="mx-2 text-[#b98d2f]">|</span>
         サウンドスリーブ <span className="text-[16px] font-black text-[#7a5200]">{soundSleeves}枚</span>
+        <span className="mx-2 text-[#b98d2f]">|</span>
+        英霊のしずく <span className="text-[16px] font-black text-[#7a5200]">{eireiDrops}個</span>
       </p>
       {msg && (
         <p className="font-dot mt-3 rounded-[10px] px-3 py-2 text-[13.5px] font-bold text-[#1e7d32]" role="status"
@@ -6299,8 +6346,99 @@ function ShopView({ cards }: { cards: Card[] }) {
           {error}
         </p>
       )}
+      {mode === "bag" && (
+        <div className="mt-3 rounded-[16px] p-3" style={{ background: "linear-gradient(180deg,#fffdf2,#ffedb8)", border: "2.5px solid #b98d2f", boxShadow: "0 5px 0 #6e4f08" }}>
+          <p className="font-dot text-[13px] font-bold text-[#6b4d12]">買ったアイテムはここから使えるよ。アイテムを選んで、使うカードを決めてね。</p>
+          <div className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-5">
+            {shopItems.map((item) => (
+              <button key={item.id} type="button" disabled={item.owned === 0}
+                onClick={() => setUseKind(item.id as typeof useKind)}
+                aria-label={`${item.name}を使う（所持${item.owned}${item.unit}）`}
+                className="flex flex-col items-center rounded-[12px] px-1 py-2 disabled:opacity-40"
+                style={{ background: "linear-gradient(180deg,#fff,#fff3d6)", border: "2px solid #d9b45c", boxShadow: "0 3px 0 rgba(110,79,8,0.55)" }}>
+                {item.icon ? <img src={item.icon} alt="" draggable={false} className="h-[54px] w-[54px] object-contain" style={{ filter: "drop-shadow(0 3px 3px rgba(0,0,0,0.35))" }} />
+                  : <span className="flex h-[54px] items-center"><EffectSleeveIcon kind={item.id as EffectSleeveKind} size={38} /></span>}
+                <span className="font-dot mt-1 text-center text-[11px] font-black leading-tight text-[#5a3d05]">{item.name}</span>
+                <span className="font-dot text-[11px] font-black text-[#7a5200]">×{item.owned}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* nda-shop-shelf-v1: 店内・棚・店員と会話方式 */}
+      <div data-nda-shoponly="1" className="relative mt-3 overflow-hidden rounded-[16px]" style={{ border: "3px solid #6e4f08", boxShadow: "0 6px 0 #4a3405, 0 14px 28px rgba(74,52,5,0.35)" }}>
+        <img src={shopInteriorArt} alt="" aria-hidden="true" draggable={false} className="block h-[300px] w-full object-cover sm:h-[340px]" style={{ imageRendering: "pixelated" }} />
+        {/* 棚の商品（上段・下段） */}
+        {shopItems.map((item, idx) => {
+          const row = idx < 5 ? 0 : 1;
+          const col = idx < 5 ? idx : idx - 5;
+          const cols = row === 0 ? 5 : 4;
+          return (
+            <button key={item.id} type="button" aria-label={`${item.name} ${item.price.toLocaleString()}ジュエル`}
+              onClick={() => { setMsg(null); setError(null); setSelectedShop(item.id); }}
+              className="absolute flex -translate-x-1/2 flex-col items-center"
+              style={{ left: `${12 + col * (76 / Math.max(1, cols - 1))}%`, top: row === 0 ? "30%" : "52%", width: 64 }}>
+              <span className="flex h-[52px] w-[52px] items-center justify-center rounded-[10px]"
+                style={{ background: selectedShop === item.id ? "rgba(255,233,168,0.92)" : "rgba(20,12,4,0.35)", border: selectedShop === item.id ? "2.5px solid #f4c92f" : "2px solid rgba(255,233,168,0.35)", boxShadow: selectedShop === item.id ? "0 0 18px rgba(244,201,47,0.9)" : "0 4px 8px rgba(0,0,0,0.45)", transform: selectedShop === item.id ? "translateY(-5px) scale(1.12)" : undefined, transition: "transform 0.18s ease" }}>
+                {item.icon ? <img src={item.icon} alt="" draggable={false} className="h-[46px] w-[46px] object-contain" style={{ filter: "drop-shadow(0 3px 3px rgba(0,0,0,0.5))" }} />
+                  : <EffectSleeveIcon kind={item.id as EffectSleeveKind} size={34} />}
+              </span>
+              <span className="font-dot mt-0.5 rounded-full px-1.5 text-[10px] font-black text-[#ffe9a8]" style={{ background: "rgba(20,12,4,0.72)", textShadow: "0 1px 0 #000" }}>{item.price.toLocaleString()}</span>
+            </button>
+          );
+        })}
+        {/* 店員（カウンター越し） */}
+        <img src={clerkArt} alt="店員" draggable={false} className="pointer-events-none absolute bottom-0 left-[2%] h-[46%] object-contain"
+          style={{ filter: "drop-shadow(0 6px 8px rgba(0,0,0,0.55))", animation: "nda-shop-clerk-bob 2.6s ease-in-out infinite" }} />
+        {/* 会話吹き出し */}
+        <div className="absolute bottom-[4%] left-[27%] right-[3%] rounded-[14px] px-3.5 py-2.5"
+          style={{ background: "linear-gradient(180deg,#fffdf2,#ffedb8)", border: "2.5px solid #6e4f08", boxShadow: "0 4px 0 rgba(74,52,5,0.8)" }} role="status" aria-live="polite">
+          <p className="font-dot text-[11px] font-black text-[#b98d2f]">店員ミリア</p>
+          <p key={clerkLine} className="font-dot text-[13.5px] font-bold leading-snug text-[#5a3d05]" style={{ animation: "nda-shop-line-in 0.35s ease-out both" }}>{clerkLine}</p>
+          <p className="font-dot mt-1 text-[12px] font-black text-[#7a5200]">
+            <img src={cpCoinArt} alt="" aria-hidden="true" draggable={false} className="mr-1 inline-block h-[16px] w-[16px] align-[-3px] object-contain" />
+            {coins.toLocaleString()} ジュエル
+          </p>
+        </div>
+      </div>
+      {/* 下部商品リスト（会話方式） */}
+      <div data-nda-shoponly="1" className="mt-3 rounded-[14px] p-3" style={{ background: "linear-gradient(180deg,#241708,#170e04)", border: "3px solid #f5f0e0", boxShadow: "0 5px 0 rgba(0,0,0,0.55)" }}>
+        <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+          {shopItems.map((item) => (
+            <button key={item.id} type="button" onClick={() => { setMsg(null); setError(null); setSelectedShop(item.id); }}
+              aria-label={`${item.name}を選ぶ`}
+              className="font-dot flex items-center gap-2 rounded-[8px] px-2 py-[7px] text-left text-[14px] font-bold"
+              style={{ color: selectedShop === item.id ? "#ffe27a" : "#f5f0e0", background: selectedShop === item.id ? "rgba(244,201,47,0.16)" : "transparent" }}>
+              <span aria-hidden="true" className="w-[18px] shrink-0 text-center" style={{ color: "#ff4d6d" }}>{selectedShop === item.id ? "♥" : ""}</span>
+              <span className="min-w-[86px] text-right">{item.price.toLocaleString()} ジュエル</span>
+              <span aria-hidden="true">-</span>
+              <span className="min-w-0 flex-1 truncate">{item.name}</span>
+              <span className="shrink-0 text-[12px] opacity-80">所持{item.owned}{item.unit}</span>
+            </button>
+          ))}
+        </div>
+        {selectedItem && (
+          <div className="mt-2.5 flex flex-wrap items-center gap-2 border-t border-[#f5f0e0]/30 pt-2.5">
+            <p className="font-dot min-w-0 flex-1 text-[13px] font-bold text-[#ffe9a8]">{selectedItem.name}　{selectedItem.price.toLocaleString()}ジュエル（所持{selectedItem.owned}{selectedItem.unit}）</p>
+            <button type="button" disabled={selectedItem.buying || coins < selectedItem.price} onClick={selectedItem.buy}
+              aria-label={`${selectedItem.name}を買う`}
+              className="font-dot rounded-[10px] px-4 py-2 text-[14px] font-black disabled:opacity-45"
+              style={{ background: "linear-gradient(180deg,#ffe27a,#f4c92f 55%,#c98f00)", color: "#5a3a00", border: "1.5px solid #8a5a00", boxShadow: "0 3px 0 #8a5a00" }}>
+              {selectedItem.buying ? "購入中…" : coins < selectedItem.price ? "ジュエル不足" : "買う"}
+            </button>
+            <button data-nda-use="1" type="button" disabled={selectedItem.owned === 0} onClick={selectedItem.use}
+              aria-label={`${selectedItem.name}を${selectedItem.useLabel}カードを選ぶ`}
+              className="font-dot rounded-[10px] px-4 py-2 text-[14px] font-black text-white disabled:opacity-40"
+              style={{ background: "linear-gradient(180deg,#7ac7ff,#2f7bff 55%,#1d4ed8)", border: "1.5px solid #1e3a8a", boxShadow: "0 3px 0 #1e3a8a" }}>
+              {selectedItem.useLabel}
+            </button>
+          </div>
+        )}
+      </div>
+
       <div
-        className="mt-4 flex items-center gap-3 rounded-[14px] p-3 sm:gap-4 sm:p-4"
+        data-nda-shoponly="1" className="mt-4 flex items-center gap-3 rounded-[14px] p-3 sm:gap-4 sm:p-4"
         style={{
           background: "radial-gradient(rgba(185,141,47,0.14) 1.5px, transparent 1.7px) 0 0 / 12px 12px, linear-gradient(135deg,#fffdf2,#ffedb8 55%,#ffe1f0)",
           border: "2px solid #b98d2f",
@@ -6334,7 +6472,7 @@ function ShopView({ cards }: { cards: Card[] }) {
         >
           {buy.isPending ? "購入中…" : coins < price ? "ジュエル不足" : "買う"}
         </button>
-        <button type="button" disabled={seals === 0} onClick={() => setUseKind("sleeve")} aria-label="使うカードを選ぶ" className="font-dot shrink-0 rounded-[10px] px-3 py-2.5 text-[15px] font-black text-white disabled:opacity-40 sm:px-5" style={{ background: "linear-gradient(180deg,#7ac7ff,#2f7bff 55%,#1d4ed8)", border: "1.5px solid #1e3a8a", boxShadow: "0 3px 0 #1e3a8a", textShadow: "0 1.5px 0 rgba(10,20,80,0.7)" }}>使う</button>
+        <button type="button" disabled={seals === 0} onClick={() => setUseKind("sleeve")} data-nda-use="1" aria-label="使うカードを選ぶ" className="font-dot shrink-0 rounded-[10px] px-3 py-2.5 text-[15px] font-black text-white disabled:opacity-40 sm:px-5" style={{ background: "linear-gradient(180deg,#7ac7ff,#2f7bff 55%,#1d4ed8)", border: "1.5px solid #1e3a8a", boxShadow: "0 3px 0 #1e3a8a", textShadow: "0 1.5px 0 rgba(10,20,80,0.7)" }}>使う</button>
       </div>
 
 
@@ -6344,7 +6482,7 @@ function ShopView({ cards }: { cards: Card[] }) {
         { kind: "star" as const, name: "スターエフェクトスリーブ", owned: starSleeves, bg: "linear-gradient(135deg,#fffdf2,#fff3b0 55%,#ffe27a)", glow: "rgba(255,210,31,0.7)", btn: "linear-gradient(180deg,#ffe27a,#f4c92f 55%,#c98f00)", btnBorder: "#8a5a00", desc: "カードに装着すると、大きな金色の星の輪郭がカード全面に浮かんで光る。コレクションでもバトルでも見えるよ。" },
         { kind: "sound" as const, name: "サウンドエフェクトスリーブ", owned: soundSleeves, bg: "linear-gradient(135deg,#fffdf2,#f3e8ff 55%,#e9d5ff)", glow: "rgba(168,85,247,0.72)", btn: "linear-gradient(180deg,#c084fc,#9333ea 55%,#6b21a8)", btnBorder: "#4c1d95", desc: "カードに装着すると、さまざまな形の大きな紫の音符の輪郭がカード全面に浮かんで光る。コレクションでもバトルでも見えるよ。" },
       ]).map((item) => (
-        <div key={item.kind} className="mt-4 flex items-center gap-3 rounded-[14px] p-3 sm:gap-4 sm:p-4"
+        <div key={item.kind} data-nda-shoponly="1" className="mt-4 flex items-center gap-3 rounded-[14px] p-3 sm:gap-4 sm:p-4"
           style={{ background: `radial-gradient(rgba(185,141,47,0.14) 1.5px, transparent 1.7px) 0 0 / 12px 12px, ${item.bg}`, border: "2px solid #b98d2f", boxShadow: "0 4px 0 #6e4f08, 0 10px 24px rgba(110,79,8,0.28), inset 0 1.5px 0 #fff" }}>
           <span aria-hidden="true" className="relative block h-[92px] w-[66px] shrink-0 overflow-hidden rounded-[8px] sm:h-[104px] sm:w-[74px]"
             style={{ border: "2px solid rgba(90,58,0,0.9)", boxShadow: `0 0 22px ${item.glow}, 0 6px 14px rgba(0,0,0,0.35)`, transform: item.kind === "heart" ? "rotate(-5deg)" : item.kind === "star" ? "rotate(5deg)" : "rotate(-3deg)", background: item.kind === "heart" ? "linear-gradient(160deg,#3a0a22,#7a103f 55%,#2a0618)" : item.kind === "star" ? "linear-gradient(160deg,#2a2103,#7a5a00 55%,#1c1502)" : "linear-gradient(160deg,#1e1033,#581c87 55%,#150826)" }}>
@@ -6363,7 +6501,7 @@ function ShopView({ cards }: { cards: Card[] }) {
             style={{ background: item.btn, border: `1.5px solid ${item.btnBorder}`, boxShadow: `0 3px 0 ${item.btnBorder}, 0 0 14px ${item.glow}`, textShadow: "0 1.5px 0 rgba(0,0,0,0.45)" }}>
             {buyEffectSleeve.isPending ? "購入中…" : coins < effectSleevePrice ? "ジュエル不足" : "買う"}
           </button>
-          <button type="button" disabled={item.owned === 0} onClick={() => setUseKind(item.kind)}
+          <button type="button" disabled={item.owned === 0} onClick={() => setUseKind(item.kind)} data-nda-use="1"
             aria-label={`${item.name}を装着するカードを選ぶ`}
             className="font-dot shrink-0 rounded-[10px] px-3 py-2.5 text-[15px] font-black text-white disabled:opacity-40 sm:px-5"
             style={{ background: "linear-gradient(180deg,#7ac7ff,#2f7bff 55%,#1d4ed8)", border: "1.5px solid #1e3a8a", boxShadow: "0 3px 0 #1e3a8a", textShadow: "0 1.5px 0 rgba(10,20,80,0.7)" }}>装着</button>
@@ -6371,7 +6509,7 @@ function ShopView({ cards }: { cards: Card[] }) {
       ))}
 
       <div
-        className="mt-4 flex items-center gap-3 rounded-[14px] p-3 sm:gap-4 sm:p-4"
+        data-nda-shoponly="1" className="mt-4 flex items-center gap-3 rounded-[14px] p-3 sm:gap-4 sm:p-4"
         style={{
           background: "radial-gradient(rgba(185,141,47,0.14) 1.5px, transparent 1.7px) 0 0 / 12px 12px, linear-gradient(135deg,#fffdf2,#ffe3d6 55%,#ffd6d6)",
           border: "2px solid #b98d2f",
@@ -6398,15 +6536,15 @@ function ShopView({ cards }: { cards: Card[] }) {
         >
           {buyFruit.isPending ? "購入中…" : coins < fruitPrice ? "ジュエル不足" : "買う"}
         </button>
-        <button type="button" disabled={fruits === 0} onClick={() => setUseKind("atk")} aria-label="使うカードを選ぶ" className="font-dot shrink-0 rounded-[10px] px-3 py-2.5 text-[15px] font-black text-white disabled:opacity-40 sm:px-5" style={{ background: "linear-gradient(180deg,#7ac7ff,#2f7bff 55%,#1d4ed8)", border: "1.5px solid #1e3a8a", boxShadow: "0 3px 0 #1e3a8a", textShadow: "0 1.5px 0 rgba(10,20,80,0.7)" }}>使う</button>
+        <button type="button" disabled={fruits === 0} onClick={() => setUseKind("atk")} data-nda-use="1" aria-label="使うカードを選ぶ" className="font-dot shrink-0 rounded-[10px] px-3 py-2.5 text-[15px] font-black text-white disabled:opacity-40 sm:px-5" style={{ background: "linear-gradient(180deg,#7ac7ff,#2f7bff 55%,#1d4ed8)", border: "1.5px solid #1e3a8a", boxShadow: "0 3px 0 #1e3a8a", textShadow: "0 1.5px 0 rgba(10,20,80,0.7)" }}>使う</button>
       </div>
-      <h3 className="font-dot mt-6 text-[16px] font-black text-[#5a3d05]" style={{ textShadow: "0 1.5px 0 #fff, 0 0 12px rgba(255,233,168,0.9)" }}>
+      <h3 data-nda-use="1" className="font-dot mt-6 text-[16px] font-black text-[#5a3d05]" style={{ textShadow: "0 1.5px 0 #fff, 0 0 12px rgba(255,233,168,0.9)" }}>
         パワーベリーを使うカード{fruits > 0 ? `（あと${fruits}個使える）` : ""}
       </h3>
       {fruits === 0 && (
         <p className="mt-1 text-[12.5px] font-bold text-[#6b4d12]">まずパワーベリーを買ってね。買ったらここでカードを選んで使えるよ。</p>
       )}
-      <div className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
+      <div data-nda-use="1" className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
         {cards.filter((c) => c.classId !== "item" && (search.trim() === "" || c.name.includes(search.trim()))).slice(0, 60).map((card) => {
           const total = (card.atkBoost ?? 0) + (card.defBoost ?? 0) + (card.spdBoost ?? 0);
           return (
@@ -6422,7 +6560,7 @@ function ShopView({ cards }: { cards: Card[] }) {
       </div>
 
 
-      <div className="nda-shop-reset mt-4 flex items-center gap-3 rounded-[14px] p-3 sm:gap-4 sm:p-4"
+      <div data-nda-shoponly="1" className="nda-shop-reset mt-4 flex items-center gap-3 rounded-[14px] p-3 sm:gap-4 sm:p-4"
         style={{ background: "linear-gradient(135deg,#fffdf2,#dff3ff 55%,#e6e0ff)", border: "2px solid #b98d2f", boxShadow: "0 4px 0 #6e4f08, inset 0 1.5px 0 #fff" }}>
         <span aria-hidden="true" className="relative block h-[84px] w-[84px] shrink-0 sm:h-[96px] sm:w-[96px]"> {/* nda-shop-fruit-icon-v1 立体ドット絵・カード枠なし */}
           <img src={resetNoMiArt} alt="" className="absolute inset-0 h-full w-full object-contain" style={{ filter: "drop-shadow(0 6px 8px rgba(0,0,0,0.35))" }} draggable={false} />
@@ -6438,10 +6576,10 @@ function ShopView({ cards }: { cards: Card[] }) {
           style={{ background: "linear-gradient(180deg,#7dd3fc,#0284c7 55%,#075985)", border: "1.5px solid #0c4a6e", boxShadow: "0 3px 0 #0c4a6e" }}>
           {buyResetFruit.isPending ? "購入中…" : coins < resetFruitPrice ? "ジュエル不足" : "買う"}
         </button>
-        <button type="button" disabled={resetFruits === 0} onClick={() => setUseKind("reset")} aria-label="使うカードを選ぶ" className="font-dot shrink-0 rounded-[10px] px-3 py-2.5 text-[15px] font-black text-white disabled:opacity-40 sm:px-5" style={{ background: "linear-gradient(180deg,#7ac7ff,#2f7bff 55%,#1d4ed8)", border: "1.5px solid #1e3a8a", boxShadow: "0 3px 0 #1e3a8a", textShadow: "0 1.5px 0 rgba(10,20,80,0.7)" }}>使う</button>
+        <button type="button" disabled={resetFruits === 0} onClick={() => setUseKind("reset")} data-nda-use="1" aria-label="使うカードを選ぶ" className="font-dot shrink-0 rounded-[10px] px-3 py-2.5 text-[15px] font-black text-white disabled:opacity-40 sm:px-5" style={{ background: "linear-gradient(180deg,#7ac7ff,#2f7bff 55%,#1d4ed8)", border: "1.5px solid #1e3a8a", boxShadow: "0 3px 0 #1e3a8a", textShadow: "0 1.5px 0 rgba(10,20,80,0.7)" }}>使う</button>
       </div>
-      <h3 className="font-dot mt-6 text-[16px] font-black text-[#5a3d05]">マッサラサラダを使うカード{resetFruits > 0 ? `（あと${resetFruits}個使える）` : ""}</h3>
-      <div className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
+      <h3 data-nda-use="1" className="font-dot mt-6 text-[16px] font-black text-[#5a3d05]">マッサラサラダを使うカード{resetFruits > 0 ? `（あと${resetFruits}個使える）` : ""}</h3>
+      <div data-nda-use="1" className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
         {cards.filter((c) => ((c.atkBoost ?? 0) + (c.defBoost ?? 0) + (c.spdBoost ?? 0)) > 0 && (search.trim() === "" || c.name.includes(search.trim()))).map((card) => (
           <button key={card.id} type="button" disabled={resetFruits === 0 || applyResetFruit.isPending}
             onClick={() => setConfirmResetCard(card)} aria-label={`「${card.name}」にマッサラサラダを使う`}
@@ -6456,7 +6594,7 @@ function ShopView({ cards }: { cards: Card[] }) {
       )}
 
 
-      <div className="mt-4 flex items-center gap-3 rounded-[14px] p-3 sm:gap-4 sm:p-4"
+      <div data-nda-shoponly="1" className="mt-4 flex items-center gap-3 rounded-[14px] p-3 sm:gap-4 sm:p-4"
         style={{ background: "linear-gradient(135deg,#fffdf2,#dcfce7 55%,#bbf7d0)", border: "2px solid #b98d2f", boxShadow: "0 4px 0 #6e4f08, inset 0 1.5px 0 #fff" }}>
         <span aria-hidden="true" className="relative block h-[84px] w-[84px] shrink-0 sm:h-[96px] sm:w-[96px]"> {/* nda-shop-fruit-icon-v1 立体ドット絵・カード枠なし */}
           <img src={kachikochiMelonArt} alt="" className="absolute inset-0 h-full w-full object-contain" style={{ filter: "drop-shadow(0 6px 8px rgba(0,0,0,0.35))" }} draggable={false} />
@@ -6472,11 +6610,11 @@ function ShopView({ cards }: { cards: Card[] }) {
           style={{ background: "linear-gradient(180deg,#4ade80,#16a34a 55%,#166534)", border: "1.5px solid #14532d", boxShadow: "0 3px 0 #14532d" }}>
           {buyDefFruit.isPending ? "購入中…" : coins < defFruitPrice ? "ジュエル不足" : "買う"}
         </button>
-        <button type="button" disabled={defFruits === 0} onClick={() => setUseKind("def")} aria-label="使うカードを選ぶ" className="font-dot shrink-0 rounded-[10px] px-3 py-2.5 text-[15px] font-black text-white disabled:opacity-40 sm:px-5" style={{ background: "linear-gradient(180deg,#7ac7ff,#2f7bff 55%,#1d4ed8)", border: "1.5px solid #1e3a8a", boxShadow: "0 3px 0 #1e3a8a", textShadow: "0 1.5px 0 rgba(10,20,80,0.7)" }}>使う</button>
+        <button type="button" disabled={defFruits === 0} onClick={() => setUseKind("def")} data-nda-use="1" aria-label="使うカードを選ぶ" className="font-dot shrink-0 rounded-[10px] px-3 py-2.5 text-[15px] font-black text-white disabled:opacity-40 sm:px-5" style={{ background: "linear-gradient(180deg,#7ac7ff,#2f7bff 55%,#1d4ed8)", border: "1.5px solid #1e3a8a", boxShadow: "0 3px 0 #1e3a8a", textShadow: "0 1.5px 0 rgba(10,20,80,0.7)" }}>使う</button>
       </div>
-      <h3 className="font-dot mt-6 text-[16px] font-black text-[#5a3d05]">カチコチメロンを使うカード{defFruits > 0 ? `（あと${defFruits}個使える）` : ""}</h3>
+      <h3 data-nda-use="1" className="font-dot mt-6 text-[16px] font-black text-[#5a3d05]">カチコチメロンを使うカード{defFruits > 0 ? `（あと${defFruits}個使える）` : ""}</h3>
       {defFruits === 0 && <p className="mt-1 text-[12.5px] font-bold text-[#6b4d12]">まずカチコチメロンを買ってね。</p>}
-      <div className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
+      <div data-nda-use="1" className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
         {cards.filter((c) => c.classId !== "item" && (search.trim() === "" || c.name.includes(search.trim()))).slice(0, 60).map((card) => {
           const total = (card.atkBoost ?? 0) + (card.defBoost ?? 0) + (card.spdBoost ?? 0);
           return (
@@ -6491,7 +6629,7 @@ function ShopView({ cards }: { cards: Card[] }) {
       </div>
 
 
-      <div className="mt-4 flex items-center gap-3 rounded-[14px] p-3 sm:gap-4 sm:p-4"
+      <div data-nda-shoponly="1" className="mt-4 flex items-center gap-3 rounded-[14px] p-3 sm:gap-4 sm:p-4"
         style={{ background: "linear-gradient(135deg,#fffdf2,#f3e8ff 55%,#e9d5ff)", border: "2px solid #b98d2f", boxShadow: "0 4px 0 #6e4f08, inset 0 1.5px 0 #fff" }}>
         <span aria-hidden="true" className="relative block h-[84px] w-[84px] shrink-0 sm:h-[96px] sm:w-[96px]"> {/* nda-shop-fruit-icon-v1 立体ドット絵・カード枠なし */}
           <img src={speedGrapeArt} alt="" className="absolute inset-0 h-full w-full object-contain" style={{ filter: "drop-shadow(0 6px 8px rgba(0,0,0,0.35))" }} draggable={false} />
@@ -6507,11 +6645,31 @@ function ShopView({ cards }: { cards: Card[] }) {
           style={{ background: "linear-gradient(180deg,#c084fc,#9333ea 55%,#6b21a8)", border: "1.5px solid #581c87", boxShadow: "0 3px 0 #581c87" }}>
           {buySpdFruit.isPending ? "購入中…" : coins < spdFruitPrice ? "ジュエル不足" : "買う"}
         </button>
-        <button type="button" disabled={spdFruits === 0} onClick={() => setUseKind("spd")} aria-label="使うカードを選ぶ" className="font-dot shrink-0 rounded-[10px] px-3 py-2.5 text-[15px] font-black text-white disabled:opacity-40 sm:px-5" style={{ background: "linear-gradient(180deg,#7ac7ff,#2f7bff 55%,#1d4ed8)", border: "1.5px solid #1e3a8a", boxShadow: "0 3px 0 #1e3a8a", textShadow: "0 1.5px 0 rgba(10,20,80,0.7)" }}>使う</button>
+        <button type="button" disabled={spdFruits === 0} onClick={() => setUseKind("spd")} data-nda-use="1" aria-label="使うカードを選ぶ" className="font-dot shrink-0 rounded-[10px] px-3 py-2.5 text-[15px] font-black text-white disabled:opacity-40 sm:px-5" style={{ background: "linear-gradient(180deg,#7ac7ff,#2f7bff 55%,#1d4ed8)", border: "1.5px solid #1e3a8a", boxShadow: "0 3px 0 #1e3a8a", textShadow: "0 1.5px 0 rgba(10,20,80,0.7)" }}>使う</button>
       </div>
-      <h3 className="font-dot mt-6 text-[16px] font-black text-[#5a3d05]">スピードグレープを使うカード{spdFruits > 0 ? `（あと${spdFruits}個使える）` : ""}</h3>
+      {/* nda-eirei-shizuku-v1: 英霊のしずく */}
+      <div data-nda-shoponly="1" className="mt-4 flex items-center gap-3 rounded-[14px] p-3 sm:gap-4 sm:p-4"
+        style={{ background: "radial-gradient(rgba(185,141,47,0.14) 1.5px, transparent 1.7px) 0 0 / 12px 12px, linear-gradient(135deg,#fffdf2,#ffedb8 55%,#ffe9a8)", border: "2px solid #b98d2f", boxShadow: "0 4px 0 #6e4f08, 0 10px 24px rgba(110,79,8,0.28), inset 0 1.5px 0 #fff" }}>
+        <span aria-hidden="true" className="relative block h-[84px] w-[84px] shrink-0 sm:h-[96px] sm:w-[96px]">
+          <img src={eireiShizukuArt} alt="" className="absolute inset-0 h-full w-full object-contain" style={{ filter: "drop-shadow(0 6px 10px rgba(217,154,0,0.55))" }} draggable={false} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="font-dot text-[17px] font-black leading-tight text-[#5a3d05]" style={{ textShadow: "0 1px 0 #fff" }}>英霊のしずく</p>
+          <p className="mt-1 text-[12.5px] font-bold leading-relaxed text-[#6b4d12]">モンスターに使うと大量の経験値が入る。Lv1のカードなら1つでLv25ぐらいまで一気に育つよ。</p>
+          <p className="font-dot mt-1 text-[15px] font-black text-[#7a5200]">{eireiDropPrice.toLocaleString()} ジュエル<span className="ml-2 text-[12px]">所持 {eireiDrops}個</span></p>
+        </div>
+        <button type="button" disabled={buyEireiDrop.isPending || coins < eireiDropPrice} onClick={() => buyEireiDrop.mutate()}
+          aria-label={`英霊のしずくを${eireiDropPrice.toLocaleString()}ジュエルで買う`}
+          className="font-dot shrink-0 rounded-[10px] px-3 py-2.5 text-[15px] font-black disabled:opacity-45 sm:px-5"
+          style={{ background: "linear-gradient(180deg,#ffe27a,#f4c92f 55%,#c98f00)", color: "#5a3a00", border: "1.5px solid #8a5a00", boxShadow: "0 3px 0 #8a5a00, 0 0 14px rgba(244,201,47,0.65)" }}>
+          {buyEireiDrop.isPending ? "購入中…" : coins < eireiDropPrice ? "ジュエル不足" : "買う"}
+        </button>
+        <button type="button" disabled={eireiDrops === 0} onClick={() => setUseKind("eirei")} data-nda-use="1" aria-label="使うカードを選ぶ" className="font-dot shrink-0 rounded-[10px] px-3 py-2.5 text-[15px] font-black text-white disabled:opacity-40 sm:px-5" style={{ background: "linear-gradient(180deg,#7ac7ff,#2f7bff 55%,#1d4ed8)", border: "1.5px solid #1e3a8a", boxShadow: "0 3px 0 #1e3a8a", textShadow: "0 1.5px 0 rgba(10,20,80,0.7)" }}>使う</button>
+      </div>
+
+      <h3 data-nda-use="1" className="font-dot mt-6 text-[16px] font-black text-[#5a3d05]">スピードグレープを使うカード{spdFruits > 0 ? `（あと${spdFruits}個使える）` : ""}</h3>
       {spdFruits === 0 && <p className="mt-1 text-[12.5px] font-bold text-[#6b4d12]">まずスピードグレープを買ってね。</p>}
-      <div className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
+      <div data-nda-use="1" className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
         {cards.filter((c) => c.classId !== "item" && (search.trim() === "" || c.name.includes(search.trim()))).slice(0, 60).map((card) => {
           const total = (card.atkBoost ?? 0) + (card.defBoost ?? 0) + (card.spdBoost ?? 0);
           return (
@@ -6525,13 +6683,13 @@ function ShopView({ cards }: { cards: Card[] }) {
         })}
       </div>
 
-      <h3 className="font-dot mt-6 text-[16px] font-black text-[#5a3d05]" style={{ textShadow: "0 1.5px 0 #fff, 0 0 12px rgba(255,233,168,0.9)" }}>
+      <h3 data-nda-use="1" className="font-dot mt-6 text-[16px] font-black text-[#5a3d05]" style={{ textShadow: "0 1.5px 0 #fff, 0 0 12px rgba(255,233,168,0.9)" }}>
         スリーブに入れるカード{seals > 0 ? `（あと${seals}枚入れられる）` : ""}
       </h3>
       {seals === 0 && (
         <p className="mt-1 text-[12.5px] font-bold text-[#6b4d12]" style={{ textShadow: "0 1px 0 rgba(255,255,255,0.85)" }}>まずプレミアムスリーブを買ってね。買ったらここでカードを選んで入れられるよ。</p>
       )}
-      <label className="mt-3 block">
+      <label data-nda-use="1" className="mt-3 block">
         <span className="sr-only">カード名で検索</span>
         <input
           value={search}
@@ -6552,7 +6710,7 @@ function ShopView({ cards }: { cards: Card[] }) {
           {cards.length === 0 ? "カードがまだないよ。ガチャしてね" : "入れられるカードがないよ（全部プレミアム化済みか、検索に合わない）"}
         </p>
       ) : (
-        <div className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
+        <div data-nda-use="1" className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
           {targets.slice(0, 60).map((card) => (
             <button
               key={card.id}
@@ -6572,8 +6730,8 @@ function ShopView({ cards }: { cards: Card[] }) {
       )}
       {premiumCards.length > 0 && (
         <>
-          <h3 className="font-dot mt-6 text-[16px] font-black text-[#5a3d05]" style={{ textShadow: "0 1.5px 0 #fff, 0 0 12px rgba(255,233,168,0.9)" }}>プレミアムカード（{premiumCards.length}枚）</h3>
-          <div className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
+          <h3 data-nda-use="1" className="font-dot mt-6 text-[16px] font-black text-[#5a3d05]" style={{ textShadow: "0 1.5px 0 #fff, 0 0 12px rgba(255,233,168,0.9)" }}>プレミアムカード（{premiumCards.length}枚）</h3>
+          <div data-nda-use="1" className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
             {premiumCards.map((card) => (
               <div key={card.id}>
                 <CardTile fighter={card} />
@@ -6595,11 +6753,11 @@ function ShopView({ cards }: { cards: Card[] }) {
             </div>
             <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="カード名で検索" aria-label="カード名で検索" autoComplete="off" className="font-dot mt-3 w-full rounded-[10px] px-3 py-2 text-[14px] font-bold text-[#3a2c08]" style={{ background: "#fffdf2", border: "2px solid #b98d2f" }} />
             <div className="mt-3 grid grid-cols-3 gap-2.5 pb-8 sm:grid-cols-4 lg:grid-cols-6">
-              {cards.filter((c) => c.classId !== "item" && (search.trim() === "" || c.name.includes(search.trim())) && (useKind === "sleeve" ? !c.premium : useKind === "heart" || useKind === "star" || useKind === "sound" ? c.effectSleeve !== useKind : useKind === "reset" ? ((c.atkBoost ?? 0) + (c.defBoost ?? 0) + (c.spdBoost ?? 0)) > 0 : ((c.atkBoost ?? 0) + (c.defBoost ?? 0) + (c.spdBoost ?? 0)) < 10)).slice(0, 120).map((card) => (
+              {cards.filter((c) => c.classId !== "item" && (search.trim() === "" || c.name.includes(search.trim())) && (useKind === "sleeve" ? !c.premium : useKind === "heart" || useKind === "star" || useKind === "sound" ? c.effectSleeve !== useKind : useKind === "reset" ? ((c.atkBoost ?? 0) + (c.defBoost ?? 0) + (c.spdBoost ?? 0)) > 0 : useKind === "eirei" ? getCardLevel(c.id).lv < 100 : ((c.atkBoost ?? 0) + (c.defBoost ?? 0) + (c.spdBoost ?? 0)) < 10)).slice(0, 120).map((card) => (
                 <button key={card.id} type="button" className="block text-left" aria-label={`「${card.name}」に使う`}
-                  onClick={() => { setUseKind(null); if (useKind === "sleeve") setConfirmCard(card); else if (useKind === "heart" || useKind === "star" || useKind === "sound") setConfirmEffect({ card, kind: useKind }); else if (useKind === "atk") { setFruitCount(1); setConfirmFruitCard(card); } else if (useKind === "reset") setConfirmResetCard(card); else if (useKind === "def") { setFruitCount(1); setConfirmDefCard(card); } else { setFruitCount(1); setConfirmSpdCard(card); } }}>
+                  onClick={() => { setUseKind(null); if (useKind === "sleeve") setConfirmCard(card); else if (useKind === "heart" || useKind === "star" || useKind === "sound") setConfirmEffect({ card, kind: useKind }); else if (useKind === "atk") { setFruitCount(1); setConfirmFruitCard(card); } else if (useKind === "reset") setConfirmResetCard(card); else if (useKind === "def") { setFruitCount(1); setConfirmDefCard(card); } else if (useKind === "eirei") setConfirmEireiCard(card); else { setFruitCount(1); setConfirmSpdCard(card); } }}>
                   <CardTile fighter={card} />
-                  <p className="font-dot mt-0.5 text-center text-[11px] font-black text-[#8c3a08]">{useKind === "heart" || useKind === "star" || useKind === "sound" ? (card.effectSleeve ? `${card.effectSleeve === "heart" ? "ハート" : card.effectSleeve === "star" ? "スター" : "サウンド"}装着中（付け替え）` : "未装着") : `強化 +${(card.atkBoost ?? 0) + (card.defBoost ?? 0) + (card.spdBoost ?? 0)}/10`}</p>
+                  <p className="font-dot mt-0.5 text-center text-[11px] font-black text-[#8c3a08]">{useKind === "heart" || useKind === "star" || useKind === "sound" ? (card.effectSleeve ? `${card.effectSleeve === "heart" ? "ハート" : card.effectSleeve === "star" ? "スター" : "サウンド"}装着中（付け替え）` : "未装着") : useKind === "eirei" ? `Lv${getCardLevel(card.id).lv}` : `強化 +${(card.atkBoost ?? 0) + (card.defBoost ?? 0) + (card.spdBoost ?? 0)}/10`}</p>
                 </button>
               ))}
             </div>
@@ -6724,6 +6882,29 @@ function ShopView({ cards }: { cards: Card[] }) {
         </div>
       )}
 
+      {confirmEireiCard && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center px-4" style={{ background: "rgba(58,38,4,0.62)" }}
+          role="dialog" aria-modal="true" aria-label="英霊のしずくの確認" onClick={() => setConfirmEireiCard(null)}>
+          <div className="w-full max-w-[320px] rounded-[16px] p-4 text-center"
+            style={{ background: "linear-gradient(180deg,#fffdf2,#ffedb8)", border: "2px solid #b98d2f", boxShadow: "0 5px 0 #6e4f08" }}
+            onClick={(e) => e.stopPropagation()}>
+            <img src={eireiShizukuArt} alt="" className="mx-auto h-[140px] w-[140px] object-contain" draggable={false} />
+            <p className="font-dot mt-3 text-[15px] font-black text-[#5a3d05]">「{confirmEireiCard.name}」に英霊のしずくを使う？</p>
+            <p className="mt-1 text-[12px] font-bold text-[#6b4d12]">EXP+4,500。今Lv{getCardLevel(confirmEireiCard.id).lv}、Lv1ならLv25ぐらいまで育つよ。</p>
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <button type="button" onClick={() => setConfirmEireiCard(null)} className="font-dot rounded-[10px] py-2.5 text-[14px] font-black text-[#5a3d05]"
+                style={{ background: "linear-gradient(180deg,#fffdf2,#ffe9a8)", border: "1.5px solid #b98d2f", boxShadow: "0 3px 0 #6e4f08" }}>やめる</button>
+              <button type="button" disabled={applyEireiDrop.isPending} onClick={() => applyEireiDrop.mutate(confirmEireiCard.id)}
+                aria-label={`「${confirmEireiCard.name}」に英霊のしずくを使う`}
+                className="font-dot rounded-[10px] py-2.5 text-[14px] font-black disabled:opacity-50"
+                style={{ background: "linear-gradient(180deg,#ffe27a,#f4c92f 55%,#c98f00)", color: "#5a3a00", border: "1.5px solid #8a5a00", boxShadow: "0 3px 0 #8a5a00" }}>
+                {applyEireiDrop.isPending ? "使ってる…" : "使う！"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {fruitCelebrate && (
         <div className="fixed inset-0 z-[70] flex flex-col items-center justify-center overflow-hidden px-4"
           role="dialog" aria-modal="true" aria-label={fruitCelebrate.title} onClick={() => setFruitCelebrate(null)}
@@ -6738,12 +6919,24 @@ function ShopView({ cards }: { cards: Card[] }) {
                 animation: `reveal-confetti-fall ${1.6 + (i % 5) * 0.3}s ease-in ${(i % 9) * 0.12}s infinite` }} />
           ))}
           {fruitCelebrate.card && (
-            <div style={{ width: "min(92vw,520px,calc(var(--app-h, 100dvh) * 0.54))", animation: "win-panel-in 0.55s cubic-bezier(0.2,1.6,0.4,1) both", filter: `drop-shadow(0 0 34px ${fruitCelebrate.color})` }}>
+            <div className="relative" style={{ width: "min(92vw,520px,calc(var(--app-h, 100dvh) * 0.54))", animation: fruitCelebrate.mogumogu ? "nda-mogu-card 2.6s ease-in-out both" : "win-panel-in 0.55s cubic-bezier(0.2,1.6,0.4,1) both", filter: `drop-shadow(0 0 34px ${fruitCelebrate.color})` }}>
               <CardView fighter={fruitCelebrate.card} />
+              {fruitCelebrate.mogumogu && fruitCelebrate.icon && (
+                <img src={fruitCelebrate.icon} alt="" aria-hidden="true" draggable={false} className="pointer-events-none absolute z-20"
+                  style={{ width: "38%", right: "-6%", top: "6%", filter: "drop-shadow(0 8px 10px rgba(0,0,0,0.45))", animation: "nda-mogu-icon 2.6s ease-in-out both" }} />
+              )}
+              {fruitCelebrate.mogumogu && ["もぐ", "もぐ", "もぐもぐ！"].map((w, i) => (
+                <span key={i} aria-hidden="true" className="font-dot pointer-events-none absolute z-30 font-black text-white"
+                  style={{ right: `${2 + i * 4}%`, top: `${2 + i * 9}%`, fontSize: i === 2 ? 30 : 22, textShadow: `0 3px 0 ${fruitCelebrate.color}, 0 0 16px ${fruitCelebrate.color}`, opacity: 0, animation: `nda-mogu-word 0.7s ease-out ${0.45 + i * 0.55}s both` }}>{w}</span>
+              ))}
+              {fruitCelebrate.mogumogu && Array.from({ length: 10 }).map((_, i) => (
+                <span key={`h${i}`} aria-hidden="true" className="pointer-events-none absolute z-20"
+                  style={{ left: `${8 + (i * 37) % 84}%`, bottom: "12%", width: 10, height: 10, background: i % 2 ? "#f06292" : "#f4c92f", clipPath: "polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%)", opacity: 0, animation: `nda-mogu-spark 1.5s ease-out ${1.5 + (i % 5) * 0.14}s both` }} />
+              ))}
             </div>
           )}
           <p className="font-dot relative z-10 mt-4 text-center font-black text-white"
-            style={{ fontSize: "clamp(40px,11vw,68px)", lineHeight: 1.05, textShadow: `0 4px 0 ${fruitCelebrate.color}, 0 0 28px ${fruitCelebrate.color}`, animation: "win-title-pop 0.6s cubic-bezier(0.2,1.6,0.4,1) both" }}>
+            style={{ fontSize: "clamp(40px,11vw,68px)", lineHeight: 1.05, textShadow: `0 4px 0 ${fruitCelebrate.color}, 0 0 28px ${fruitCelebrate.color}`, animation: fruitCelebrate.mogumogu ? "win-title-pop 0.6s cubic-bezier(0.2,1.6,0.4,1) 1.9s both" : "win-title-pop 0.6s cubic-bezier(0.2,1.6,0.4,1) both" }}>
             {fruitCelebrate.title}
           </p>
           <p className="font-dot relative z-10 mt-2 rounded-full px-5 py-1.5 text-[16px] font-black text-[#2a1c00]"
@@ -7504,6 +7697,7 @@ export function App() {
   const [openingProfile, setOpeningProfile] = useState(false); // nda-opening-v1
   // マイプロフィール (nda-player-level-v1): 左上からレベル・称号。
   const [myProfileOpen, setMyProfileOpen] = useState(false);
+  const [bagOpen, setBagOpen] = useState(false); // nda-bag-v1
   const [levelUpPop, setLevelUpPop] = useState<number | null>(null);
   const [levelUpLeaving, setLevelUpLeaving] = useState(false); // nda-levelup-autohide-v1
   // いいねチケット通知 (nda-mycolle-like-ticket-v1): 画面上の
@@ -8054,6 +8248,12 @@ export function App() {
         aria-label={`ジュエル ${profile.data?.coins ?? 0}、カード ${cards.length}枚、ガチャチケット ${profile.data?.summonEnergy ?? 100}枚`}
       >
         <div className="relative mx-auto flex max-w-3xl items-stretch gap-1.5 px-2 py-1.5 lg:max-w-5xl">
+          {/* nda-bag-v1: 上部UI左端のカバン。買ったアイテムはここから使う */}
+          <button type="button" onClick={() => setBagOpen(true)} aria-label="カバン（買ったアイテムを使う）"
+            className="topbar-plate flex shrink-0 flex-col items-center justify-center px-1.5 py-0.5">
+            <img src={bagIconArt} alt="" aria-hidden="true" draggable={false} className="h-[30px] w-[30px] object-contain sm:h-[34px] sm:w-[34px]" style={{ filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.55))" }} />
+            <span className="font-dot text-[9px] font-black leading-none text-[#ffe9a8]" style={{ textShadow: "0 1px 0 rgba(0,0,0,0.7)" }}>カバン</span>
+          </button>
           {/* Player identity: avatar + name, tucked at the
               top-left of the bar; tapping reopens the
               name/avatar setup to change either. */}
@@ -8173,6 +8373,19 @@ export function App() {
       </header>
       )}
 
+      {bagOpen && (
+        <div className="fixed inset-0 z-[65] overflow-y-auto" style={{ background: "linear-gradient(180deg,#fff8e6,#ffe9c9)", paddingTop: "calc(env(safe-area-inset-top,0px) + 8px)", overscrollBehavior: "none" }} role="dialog" aria-modal="true" aria-label="カバン">
+          <div className="mx-auto max-w-3xl px-2 pb-10 lg:max-w-5xl">
+            <div className="flex items-center justify-between px-2 pt-2">
+              <span className="font-dot flex items-center gap-2 text-[18px] font-black text-[#5a3d05]">
+                <img src={bagIconArt} alt="" aria-hidden="true" draggable={false} className="h-[36px] w-[36px] object-contain" />カバン
+              </span>
+              <button type="button" onClick={() => setBagOpen(false)} aria-label="カバンを閉じる" className="font-dot rounded-full px-4 py-2 text-[14px] font-black text-white" style={{ background: "linear-gradient(180deg,#ff8a7a,#d92b2b)", border: "1.5px solid #8a1408", boxShadow: "0 3px 0 #8a1408" }}>閉じる</button>
+            </div>
+            <ShopView cards={cards} mode="bag" />
+          </div>
+        </div>
+      )}
       {likeTicketMsg && (
         <p role="status" className="font-dot fixed left-1/2 top-[calc(env(safe-area-inset-top,0px)+64px)] z-[90] -translate-x-1/2 whitespace-nowrap rounded-full px-4 py-2 text-[14px] font-black text-[#2a1c00]"
           style={{ background: "linear-gradient(180deg,#ffe27a,#f4b92f)", border: "2.5px solid #a87b14", boxShadow: "0 8px 22px rgba(122,82,0,0.45)" }}>

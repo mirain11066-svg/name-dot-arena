@@ -16662,3 +16662,51 @@ html[data-nda-fps="30"] .battle-arena .nda-item-chance-band {
   .battle-arena img { content-visibility: auto; }
   .battle-stage { contain: layout style; }
 }
+
+/* nda-fruit-mogumogu-v1: 果物をもぐもぐ食べて強くなる演出 */
+@keyframes nda-mogu-card {
+  0% { transform: scale(0.7) translateY(30px); opacity: 0; }
+  14% { transform: scale(1.03) translateY(0); opacity: 1; }
+  24% { transform: scale(1.05, 0.94) translateY(6px) rotate(-1.2deg); }
+  34% { transform: scale(0.97, 1.04) translateY(-8px) rotate(1.2deg); }
+  46% { transform: scale(1.05, 0.94) translateY(6px) rotate(-1.2deg); }
+  56% { transform: scale(0.97, 1.04) translateY(-8px) rotate(1.2deg); }
+  68% { transform: scale(1.06, 0.93) translateY(7px); }
+  80% { transform: scale(1.04) translateY(-14px); }
+  90% { transform: scale(1.01) translateY(2px); }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+@keyframes nda-mogu-icon {
+  0% { transform: translate(46%, -30%) scale(1.25) rotate(14deg); opacity: 0; }
+  14% { transform: translate(10%, -6%) scale(1) rotate(6deg); opacity: 1; }
+  26% { transform: translate(-16%, 16%) scale(0.82) rotate(-8deg); opacity: 1; }
+  38% { transform: translate(-30%, 30%) scale(0.62) rotate(10deg); opacity: 1; }
+  50% { transform: translate(-42%, 44%) scale(0.44) rotate(-12deg); opacity: 1; }
+  62% { transform: translate(-54%, 58%) scale(0.26) rotate(16deg); opacity: 0.95; }
+  72% { transform: translate(-62%, 70%) scale(0.1) rotate(24deg); opacity: 0; }
+  100% { transform: translate(-62%, 70%) scale(0.1); opacity: 0; }
+}
+@keyframes nda-mogu-word {
+  0% { transform: scale(0.4) rotate(-8deg) translateY(10px); opacity: 0; }
+  45% { transform: scale(1.25) rotate(3deg) translateY(-4px); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg) translateY(-14px); opacity: 1; }
+}
+@keyframes nda-mogu-spark {
+  0% { transform: translateY(0) scale(0.4) rotate(0deg); opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: translateY(-190px) scale(1.5) rotate(160deg); opacity: 0; }
+}
+
+/* nda-shop-shelf-v1: 店員のゆれ・セリフ */
+@keyframes nda-shop-clerk-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes nda-shop-line-in {
+  0% { opacity: 0; transform: translateY(4px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* nda-bag-v1: ショップは購入のみ、カバンは使用のみ */
+.nda-shop-shop [data-nda-use="1"] { display: none !important; }
+.nda-shop-bag [data-nda-shoponly="1"] { display: none !important; }

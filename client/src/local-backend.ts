@@ -110,6 +110,7 @@ interface Store {
   resetFruits?: number;
   defFruits?: number;
   spdFruits?: number;
+  eireiDrops?: number; // nda-eirei-shizuku-v1
   heartSleeves?: number; // nda-effect-sleeve-v1
   starSleeves?: number;
   soundSleeves?: number; // nda-sound-sleeve-v1
@@ -528,6 +529,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
       resetFruits: s.resetFruits ?? 0, resetFruitPrice: 100,
       defFruits: s.defFruits ?? 0, defFruitPrice: 1500,
       spdFruits: s.spdFruits ?? 0, spdFruitPrice: 1500,
+      eireiDrops: s.eireiDrops ?? 0, eireiDropPrice: 10000,
       heartSleeves: s.heartSleeves ?? 0, starSleeves: s.starSleeves ?? 0, soundSleeves: s.soundSleeves ?? 0, effectSleevePrice: 3000,
       playerLevel: prog.level, playerExp: prog.exp,
       expInLevel: prog.expInLevel, expToNext: prog.expToNext,
@@ -687,6 +689,21 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     return { ok: true as const, defFruits: s.defFruits, cardName: card.name, defBoost: card.defBoost, totalBoost: total + 1 };
   },
 
+  async buyEireiDrop() {
+    const s = db();
+    if (s.coins < 10000) throw new Error(`ジュエルが足りないよ。英霊のしずくは10,000ジュエル（今 ${s.coins.toLocaleString()}ジュエル）`);
+    s.coins -= 10000; s.eireiDrops = (s.eireiDrops ?? 0) + 1; save();
+    return { ok: true as const, coins: s.coins, eireiDrops: s.eireiDrops };
+  },
+  async applyEireiDrop(args) {
+    const s = db();
+    if ((s.eireiDrops ?? 0) < 1) throw new Error("英霊のしずくを持っていないよ。ショップで買ってね");
+    const card = s.cards.find((c) => c.id === args.cardId);
+    if (!card) throw new Error("カードが見つかりません");
+    if (card.classId === "item") throw new Error("アイテムカードには使えないよ");
+    s.eireiDrops = (s.eireiDrops ?? 0) - 1; save();
+    return { ok: true as const, eireiDrops: s.eireiDrops, cardName: card.name };
+  },
   async buySpdFruit() {
     const s = db();
     if (s.coins < 1500) throw new Error(`ジュエルが足りないよ。スピードグレープは1,500ジュエル（今 ${s.coins.toLocaleString()}ジュエル）`);
