@@ -66,6 +66,7 @@ import { VIDEL_EFFECTS } from "./videl-effects"; // nda-videl-v1
 import { REI_CARDS_EFFECTS } from "./rei-cards-effects"; // nda-rei-cards-v1
 import { DRSTONE_EFFECTS } from "./ds-effects"; // nda-drstone-100-v1
 import { ENEN_EFFECTS } from "./enen-effects"; // nda-enen-100-v1
+import { SORCERER_EFFECTS } from "./sorcerer-effects"; // nda-sorcerer-mission-v1
 import { YVELTAL_EFFECTS } from "./yveltal-effects"; // nda-yveltal-v2
 import { MIKEY_EFFECTS } from "./mikey-effects"; // nda-mikey-v1
 import { KIZUNA_EFFECTS } from "./kizuna-effects"; // nda-kizuna-v1
@@ -75,7 +76,7 @@ import { MITSURI_EFFECTS } from "./mitsuri-effects"; // nda-mitsuri-v1
 import { ZENITSU_EFFECTS } from "./zenitsu-effects"; // nda-zenitsu-v1
 import { SENYA_EFFECTS } from "./senya-effects"; // nda-senya-v1
 import { VERONICA_EFFECTS } from "./veronica-effects"; // nda-veronica-v1
-const TABLE_EFFECTS = { ...KAMEN_RIDER_EFFECTS, ...SENTAI_EFFECTS, ...PRECURE_EFFECTS, ...BSD_EFFECTS, ...YAIBA_EFFECTS, ...FFX_EFFECTS, ...FF20261219_EFFECTS, ...DQM4_EFFECTS, ...DQM3_EFFECTS, ...IRURUKA_EFFECTS, ...DQMSL_EFFECTS, ...YW3_EFFECTS, ...BLEACH_EFFECTS, ...BLEACH2_EFFECTS, ...HEROACA_EFFECTS, ...HEROACA2_EFFECTS, ...KIMETSU_EFFECTS, ...HAIKYUU_EFFECTS, ...GINTAMA_EFFECTS, ...SHINGEKI_EFFECTS, ...BLACKCLOVER_EFFECTS, ...TOKYOGHOUL_EFFECTS, ...KORUNI_EFFECTS, ...ROHAN_EFFECTS, ...JOSUKE_EFFECTS, ...JOTARO_EFFECTS, ...TETO_EFFECTS, ...LILLIE_EFFECTS, ...AKAI_EFFECTS, ...MIKU_EFFECTS, ...CONNIE_EFFECTS, ...HIKARI_EFFECTS, ...MIKEY_EFFECTS, ...KIZUNA_EFFECTS, ...GINTOKI_EFFECTS, ...AKAZA_EFFECTS, ...MITSURI_EFFECTS, ...ZENITSU_EFFECTS, ...SENYA_EFFECTS, ...VERONICA_EFFECTS, ...MARIE_EFFECTS, ...MOTOKO_EFFECTS, ...KORUNI_ZA_EFFECTS, ...LINNAY_EFFECTS, ...ANARCHY_STOCKING_EFFECTS, ...IRIS_BW2_EFFECTS, ...YE_SHUNGUANG_EFFECTS, ...STEELIX_EFFECTS, ...ANSATSU_EFFECTS, ...RUNERIGUS_EFFECTS, ...REMIELLE_DAN_EFFECTS, ...SERPERIOR_EFFECTS, ...COFAGRIGUS_EFFECTS, ...EXPLOUD_EFFECTS, ...MEOWSCARADA_EFFECTS, ...SUBETE_UBAUNE_EFFECTS, ...SHISA_EFFECTS, ...KORAIDON_EFFECTS, ...MIRAIDON_EFFECTS, ...SHAGARU_EFFECTS, ...FLUTTERMANE_EFFECTS, ...BELLATRIX_EFFECTS, ...DRUM_EFFECTS, ...JANE_DOE_EFFECTS, ...LINDVERNE_EFFECTS, ...MOTSUAKI_GAKI_EFFECTS, ...YVELTAL_EFFECTS, ...IRONVALIANT_EFFECTS, ...OWARI_EFFECTS, ...YVONNE_EFFECTS, ...UMBREON_EFFECTS, ...SEIKA_ZA_EFFECTS, ...SCORPIAD_EFFECTS, ...VIDEL_EFFECTS, ...REI_CARDS_EFFECTS, ...DRSTONE_EFFECTS, ...ENEN_EFFECTS } // nda-drstone-100-v1 // nda-videl-v1 // nda-bellatrix-v1 // nda-fluttermane-v2 // nda-shagaru-v2 // nda-miraidon-v2 // nda-koraidon-v2 // nda-subete-ubaune-v1 // nda-meowscarada-v2 // nda-remielle-dan-v1 // nda-runerigus-v2 // nda-scope-align-v1 // nda-ye-shunguang-v1 // nda-iris-bw2-v1 // nda-linnay-v1 // nda-koruni-za-v1 // nda-motoko-v1 // nda-veronica-v1; // nda-senya-v1; // nda-zenitsu-v1; // nda-gintoki-v1 // nda-kizuna-v1 // nda-miku-v1 // nda-teto-v1 // nda-koruni-v1 // nda-yw3-100-v1
+const TABLE_EFFECTS = { ...KAMEN_RIDER_EFFECTS, ...SENTAI_EFFECTS, ...PRECURE_EFFECTS, ...BSD_EFFECTS, ...YAIBA_EFFECTS, ...FFX_EFFECTS, ...FF20261219_EFFECTS, ...DQM4_EFFECTS, ...DQM3_EFFECTS, ...IRURUKA_EFFECTS, ...DQMSL_EFFECTS, ...YW3_EFFECTS, ...BLEACH_EFFECTS, ...BLEACH2_EFFECTS, ...HEROACA_EFFECTS, ...HEROACA2_EFFECTS, ...KIMETSU_EFFECTS, ...HAIKYUU_EFFECTS, ...GINTAMA_EFFECTS, ...SHINGEKI_EFFECTS, ...BLACKCLOVER_EFFECTS, ...TOKYOGHOUL_EFFECTS, ...KORUNI_EFFECTS, ...ROHAN_EFFECTS, ...JOSUKE_EFFECTS, ...JOTARO_EFFECTS, ...TETO_EFFECTS, ...LILLIE_EFFECTS, ...AKAI_EFFECTS, ...MIKU_EFFECTS, ...CONNIE_EFFECTS, ...HIKARI_EFFECTS, ...MIKEY_EFFECTS, ...KIZUNA_EFFECTS, ...GINTOKI_EFFECTS, ...AKAZA_EFFECTS, ...MITSURI_EFFECTS, ...ZENITSU_EFFECTS, ...SENYA_EFFECTS, ...VERONICA_EFFECTS, ...MARIE_EFFECTS, ...MOTOKO_EFFECTS, ...KORUNI_ZA_EFFECTS, ...LINNAY_EFFECTS, ...ANARCHY_STOCKING_EFFECTS, ...IRIS_BW2_EFFECTS, ...YE_SHUNGUANG_EFFECTS, ...STEELIX_EFFECTS, ...ANSATSU_EFFECTS, ...RUNERIGUS_EFFECTS, ...REMIELLE_DAN_EFFECTS, ...SERPERIOR_EFFECTS, ...COFAGRIGUS_EFFECTS, ...EXPLOUD_EFFECTS, ...MEOWSCARADA_EFFECTS, ...SUBETE_UBAUNE_EFFECTS, ...SHISA_EFFECTS, ...KORAIDON_EFFECTS, ...MIRAIDON_EFFECTS, ...SHAGARU_EFFECTS, ...FLUTTERMANE_EFFECTS, ...BELLATRIX_EFFECTS, ...DRUM_EFFECTS, ...JANE_DOE_EFFECTS, ...LINDVERNE_EFFECTS, ...MOTSUAKI_GAKI_EFFECTS, ...YVELTAL_EFFECTS, ...IRONVALIANT_EFFECTS, ...OWARI_EFFECTS, ...YVONNE_EFFECTS, ...UMBREON_EFFECTS, ...SEIKA_ZA_EFFECTS, ...SCORPIAD_EFFECTS, ...VIDEL_EFFECTS, ...REI_CARDS_EFFECTS, ...DRSTONE_EFFECTS, ...ENEN_EFFECTS, ...SORCERER_EFFECTS } // nda-sorcerer-mission-v1 // nda-drstone-100-v1 // nda-videl-v1 // nda-bellatrix-v1 // nda-fluttermane-v2 // nda-shagaru-v2 // nda-miraidon-v2 // nda-koraidon-v2 // nda-subete-ubaune-v1 // nda-meowscarada-v2 // nda-remielle-dan-v1 // nda-runerigus-v2 // nda-scope-align-v1 // nda-ye-shunguang-v1 // nda-iris-bw2-v1 // nda-linnay-v1 // nda-koruni-za-v1 // nda-motoko-v1 // nda-veronica-v1; // nda-senya-v1; // nda-zenitsu-v1; // nda-gintoki-v1 // nda-kizuna-v1 // nda-miku-v1 // nda-teto-v1 // nda-koruni-v1 // nda-yw3-100-v1
 
 // 表記統一 (2026-12-14): stored cards may still carry the
 // old wording; normalize at display / detection time.
@@ -139,6 +140,7 @@ export function defenseOf(c: {
   if (c.name === "セイカ") return 38 + lvBonus; // nda-seika-za-v1 指定ぼうぎょ38
   if (c.name === "紅殻魔スコルパイド") return 42 + lvBonus; // nda-scorpiad-v1 指定ぼうぎょ42
   if (c.name === "もぐらねこ") return 30 + lvBonus; if (c.name === "つよつよドラゴン") return 34 + lvBonus; if (c.name === "さいきょーペンギン") return 40 + lvBonus; if (c.name === "エレキビー") return 28 + lvBonus; if (c.name === "サラマンド") return 30 + lvBonus; // nda-rei-cards-v1 指定ぼうぎょ
+  if (c.name === "ソーサラー") return 38 + lvBonus; // nda-sorcerer-mission-v1 指定ぼうぎょ38
   if (c.name === "ビーデル") return 33 + lvBonus; // nda-videl-v1 指定ぼうぎょ33
   if (c.name === "イベルタル") return 38 + lvBonus; // nda-yveltal-v2 指定ぼうぎょ38
   if (c.name === "シーサー") return 34 + lvBonus; // nda-shisa-v2 指定ぼうぎょ34
@@ -14677,7 +14679,7 @@ export function lucciAwakenedForm(f: Fighter): Fighter {
     ...f,
     artUrl: null,
     name: "ロブ・ルッチ（覚醒）",
-    epithet: "CP0",
+    epithet: "0ジュエル",
     elementId: "brave",
     subElementId: "dark",
     hp: f.hp,
