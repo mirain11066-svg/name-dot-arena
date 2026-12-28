@@ -16632,3 +16632,33 @@ html[data-nda-fps="30"] .battle-arena .nda-item-chance-band {
   .nda-auto-battle-btn{min-height:64px;padding:10px 30px;border-radius:18px;font-size:21px;letter-spacing:.18em;border-width:2px}
 }
 @media (prefers-reduced-motion:reduce){.nda-auto-battle-btn{transition:none}.nda-auto-battle-btn--on{animation:none}}
+
+/* nda-sp-battle-perf-v5 (2026-12-29): スマホ版バトル軽量化。
+   perfLiteクラスに実CSSが無かったのを修正。常時アニメ・ぼかし・
+   重い影を止め、見せ場（カットイン等 transform/opacity）は残す。
+   タブ非表示中は全アニメ停止。 */
+.nda-perf-lite .battle-arena *,
+.nda-perf-lite .command-deck * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.nda-perf-lite .battle-bg-dots,
+.nda-perf-lite .battle-spectrum,
+.nda-perf-lite .aim-rays,
+.nda-perf-lite .card-frame-live,
+.nda-perf-lite .fighter-card-box {
+  animation: none !important;
+}
+.nda-perf-lite .fighter-card-box {
+  box-shadow: 0 4px 10px rgba(0,0,0,.45) !important;
+  will-change: transform;
+}
+.nda-tab-hidden *,
+.nda-tab-hidden *::before,
+.nda-tab-hidden *::after {
+  animation-play-state: paused !important;
+}
+@media (pointer: coarse) and (max-width: 900px) {
+  .battle-arena img { content-visibility: auto; }
+  .battle-stage { contain: layout style; }
+}

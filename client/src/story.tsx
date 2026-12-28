@@ -1,3 +1,10 @@
+// nda-story-scene-v2 (2026-12-29): シーン別バトル背景14種を新規生成して
+// 話ごとに適用、敵20種を新規生成・マゼンタ透過で追加、レイ同行の
+// 矛盾セリフ修正（チュリアのマスター呼びは主人公だけ・レイは名前呼び）、
+// 妖精ルミの立ち絵4差分と第8話以降の同行セリフ、主人公の記憶喪失の
+// 伏線を各話に追加（原因・過去・チュリアの正体は明かさない）、
+// 敵名の場所サフィックス除去、敵LvのHP上昇を緩やかに、
+// はい=赤／いいえ=青、カイル9差分を等身固定で作り直し（剣なし）。
 // nda-story-kyle-prop-v4 (2026-12-28): カイル9差分の等身を
 // 主人公タイプA/Bに合わせて統一（剣なし・腰のカードケース・
 // カード3枚・召喚差分維持）。真剣・驚き・笑顔は新規ドット絵、
@@ -140,6 +147,31 @@ import reiResolve from "./assets/rei2-resolve.webp";
 import reiShy from "./assets/rei2-shy.webp";
 import reiThink from "./assets/rei2-think.webp";
 import reiJump from "./assets/rei2-jump.webp";
+import faceLumiHappy from "./assets/story-face-lumi-happy.webp"; // nda-lumi-v1 レイの妖精ルミ
+import faceLumiShock from "./assets/story-face-lumi-shock.webp";
+import faceLumiWorry from "./assets/story-face-lumi-worry.webp";
+import faceLumiJoy from "./assets/story-face-lumi-joy.webp";
+// nda-story-battle-bg-v1 シーンごとに生成したバトル背景（全14話分）
+import battleBgPlaza from "./assets/story-battle-bg-plaza.webp";
+import battleBgForest from "./assets/story-battle-bg-forest.webp";
+import battleBgForestDeep from "./assets/story-battle-bg-forest-deep.webp";
+import battleBgGrassland from "./assets/story-battle-bg-grassland.webp";
+import battleBgGloria from "./assets/story-battle-bg-gloria.webp";
+import battleBgGari from "./assets/story-battle-bg-gari.webp";
+import battleBgRugariaMt from "./assets/story-battle-bg-rugaria-mt.webp";
+import battleBgIceCapital from "./assets/story-battle-bg-ice-capital.webp";
+import battleBgCastle from "./assets/story-battle-bg-castle.webp";
+import battleBgGachaRoom from "./assets/story-battle-bg-gacha-room.webp";
+import battleBgIceCave from "./assets/story-battle-bg-ice-cave.webp";
+import battleBgPort from "./assets/story-battle-bg-port.webp";
+import battleBgVolcano from "./assets/story-battle-bg-volcano.webp";
+import battleBgSky from "./assets/story-battle-bg-sky.webp";
+const BATTLE_BG_BY_EP: Record<number, string> = {
+  1: battleBgPlaza, 2: battleBgForest, 3: battleBgForestDeep, 4: battleBgGrassland,
+  5: battleBgGloria, 6: battleBgGari, 7: battleBgRugariaMt, 8: battleBgIceCapital,
+  9: battleBgCastle, 10: battleBgGachaRoom, 11: battleBgIceCave, 12: battleBgPort,
+  13: battleBgVolcano, 14: battleBgSky,
+};
 import { api } from "./api";
 import type { Card } from "./game";
 import { pickStoryEnemyKind, preloadStorySheets, storySheetUrl, type StoryEnemyKind } from "./story-enemies";
@@ -356,6 +388,12 @@ function faceFor(who: string, text: string, scene: string): string | null {
     if (/はは|笑|よかった/.test(text)) return reiJump;
     return reiNormal;
   }
+  if (who === "ルミ") {
+    if (/えっ|なに|何|まさか|来た|危な|大変/.test(text)) return faceLumiShock;
+    if (/気をつけ|大丈夫|心配|平気|霧|寒|熱/.test(text)) return faceLumiWorry;
+    if (/やった|すご|行こう|頑張|任せ|終わらせ/.test(text)) return faceLumiJoy;
+    return faceLumiHappy;
+  }
   if (who === "メリア") {
     if (/大変|落ちちゃう|噴火/.test(text)) return faceMeriaShock;
     if (/気をつけて|無事だよ|でも/.test(text)) return faceMeriaWorry;
@@ -395,6 +433,7 @@ function sheetStyle(sheet: string, idx: number): React.CSSProperties {
   };
 }
 function enemySpriteStyle(kind: StoryEnemyKind): React.CSSProperties {
+  if (kind.art) return { backgroundImage: `url(${kind.art})`, backgroundSize: "contain", backgroundPosition: "50% 50%", backgroundRepeat: "no-repeat", imageRendering: "pixelated" };
   const url = kind.sheet ? storySheetUrl(kind.sheet) : null;
   const base = sheetStyle(url ?? storySprites, url ? kind.idx : 4);
   return kind.hue ? { ...base, filter: `hue-rotate(${kind.hue}deg)` } : base;
@@ -488,8 +527,8 @@ const EPISODES: Episode[] = [
       L("レイ", "うわ、広い……！　気持ちいいな"),
       L("チュリア", "ニディア草原よ。ルーガリアへの街道が通ってるの。……あら、あそこ"),
       L("", "街道の先で、荷馬車が止まっていた。周囲を、カードから飛び出したモンスターが取り囲んでいる。"),
-      L("レイ", "人が襲われてる！　行こう、チュリアさん！"),
-      L("チュリア", "ええ、マスター！　あの子たちをカードに戻してあげて！"),
+      L("レイ", "人が襲われてる！　行こう、二人とも！"),
+      L("チュリア", "ええ、レイ！　マスター、あの子たちをカードに戻してあげて！"),
     ],
     post: (p) => [
       L("", "モンスターたちはカードに戻り、商人たちは深々と頭を下げた。"),
@@ -515,7 +554,7 @@ const EPISODES: Episode[] = [
       L("", "頂上から、白い雪原と、その向こうの氷の山々が見渡せた。"),
       L("レイ", "あれがルーガリアか……。遠いな"),
       L("チュリア", "でも、確実に近づいてるわ。マスターのカードも、見違えるほど強くなったしね"),
-      L("レイ", "チュリアさんのおかげだよ。……さあ、下りよう。雪原が待ってる"),
+      L("レイ", "あの人とチュリアさんのおかげだよ。……さあ、下りよう。雪原が待ってる"),
       L("チュリア", "ふふ、素直ね。滑らないように気をつけて♡"),
     ],
   },
@@ -527,7 +566,7 @@ const EPISODES: Episode[] = [
       L("", "ガリ雪原。一面の銀世界を、吹雪が白く塗りつぶしていく。"),
       L("レイ", "さ、寒い……！　チュリアさんは平気なの？"),
       L("チュリア", "アタシは妖精だからねぇ。マスターは大丈夫？　ほら、くっついてあげる♡"),
-      L("レイ", "え、えっと、それは……。……ん？　吹雪の中に何かいる"),
+      L("レイ", "ぼ、ぼくは見てないよ！？　……ん？　吹雪の中に何かいる"),
       L("", "白い闇の中に、紫色の瞳が次々と光った。"),
       L("チュリア", "雪原の子たちまで邪霊化してるわね。マスター、気をつけて！"),
     ],
@@ -535,8 +574,8 @@ const EPISODES: Episode[] = [
       L("", "吹雪が止み、澄んだ空にルーガリアの氷山が輝いた。"),
       L("レイ", "やっと見えた。あそこが目的地か"),
       L("チュリア", "ええ。でもマスター、ここからが本番よ。邪気の匂いが、ずっと濃くなってる"),
-      L("レイ", "覚悟はできてるよ。行こう、チュリアさん"),
-      L("チュリア", "……ふふ。頼もしくなったわね、マスター♡"),
+      L("レイ", "覚悟はできてるよ。行こう、二人とも"),
+      L("チュリア", "……ふふ。頼もしくなったわね、レイ。マスターもね♡"),
     ],
   },
   {
@@ -564,26 +603,30 @@ const EPISODES: Episode[] = [
     lv: 21, cp: 2400, tickets: 22,
     summary: "静まり返った王都で、カイルと再会する。",
     pre: (p) => [
+      L("", "ルーガリア王国。美しい氷の街並みは、しかし静まり返っていた。"),
+      L("レイ", "誰もいない……？　店も全部閉まってる"),
       L("", "その時、レイの肩の上で小さな光が弾けた。手のひらサイズの妖精が、くるりと回って笑う。"),
       L("ルミ", "やっと見つけた！　あたしはルミ。レイ、あんたの匂い、一人前になったよ。今日からあたしが相棒！"),
       L("レイ", "え、ええ！？　ぼくに……妖精がついてくれるの！？　やった、やったよ！"),
       L("チュリア", "ふふ、おめでとうレイ。認められた証拠ね。これからもよろしく、ルミ"), // nda-rei-fairy-v1 中盤で妖精ルミがつく
-      L("", "ルーガリア王国。美しい氷の街並みは、しかし静まり返っていた。"),
-      L("レイ", "誰もいない……？　店も全部閉まってる"),
+      L("ルミ", "チュリアに、マスターさんもよろしくね！　あたし、匂いで全部分かるんだから！"),
+      L("レイ", "ルミ……。ぼく、やっと一人前になれたんだね"),
       L("チュリア", "みんな家に閉じこもってるのね。モンスターが街をうろついてるから"),
-      L("???", "おい、そこの二人。……お前たちか、ちょうどよかった"),
+      L("???", "おい、そこのお前たち。……お前たちか、ちょうどよかった"),
       L("レイ", "カイルさん！　メリアも！"),
       L("カイル", "王都の報告を終えて、こっちへ来た。……見ての通り、騒ぎの中心はこの国だ"),
       L("メリア", "街の人たちは無事だよ。でも、お城の方が大変なの！"),
       L("カイル", "邪霊化したガチャは城の中だ。俺は街のモンスターを引き受ける。お前たちは城へ行け"),
-      L("チュリア", "任せて、カイル。マスター、行きましょ！"),
+      L("チュリア", "任せて、カイル。マスター、レイ、ルミ、行きましょ！"),
+      L("ルミ", "任せて！　あたしがレイの肩で見張ってるから！"),
     ],
     post: (p) => [
       L("", "城門が開いた。冷たい風と一緒に、紫色の霧が流れ出してくる。"),
       L("レイ", "この霧……。ガチャの間から漏れてるのか"),
       L("チュリア", "ええ。間違いないわ。邪霊化したガチャは、この奥よ"),
-      L("メリア", "気をつけてね、二人とも！"),
-      L("レイ", "行こう、チュリアさん。終わらせよう"),
+      L("メリア", "気をつけてね、みんな！　ルミも！"),
+      L("レイ", "行こう、みんな。終わらせよう"),
+      L("ルミ", "うん！　レイ、無理しないでね"),
     ],
   },
   {
@@ -593,6 +636,7 @@ const EPISODES: Episode[] = [
     pre: (p) => [
       L("", "ルーガリア城内。氷の柱が並ぶ回廊を、紫色の霧が漂っている。"),
       L("レイ", "城の中まで霧が……。誰もいないのか"),
+      L("ルミ", "霧の匂い、濃いよ……。レイ、はぐれないでね"),
       L("チュリア", "城の人たちは避難したみたいね。残ってるのは、カードから飛び出した子たちだけ"),
       L("", "回廊の奥で、鎧の擦れる音がした。"),
       L("チュリア", "来るわよ、マスター。ここからは一歩も引けないわ"),
@@ -613,6 +657,7 @@ const EPISODES: Episode[] = [
     pre: (p) => [
       L("", "邪霊化ガチャの間。巨大なガチャマシンが紫のオーラをまとい、カードが渦を巻いて浮かんでいる。"),
       L("レイ", "これが……騒ぎの元凶か"),
+      L("ルミ", "うわ、でっかいガチャ……。レイ、あれ近づいて大丈夫？"),
       L("チュリア", "ガチャそのものが邪霊化して、カードからモンスターを吐き出し続けてるの"),
       L("", "ガチャマシンが震え、紫の霧の中からモンスターが次々と生まれ落ちた。"),
       L("チュリア", "マスター、あの子たちをカードに戻して。ガチャの力を弱めるのよ！"),
@@ -623,10 +668,11 @@ const EPISODES: Episode[] = [
       L("レイ", "……止まった。騒ぎは、終わったのか"),
       L("チュリア", "ええ。ガチャは元の姿に戻ったわ。カードの子たちも、眠りについたみたい"),
       L("", "窓から朝の光が差し込み、氷の城がきらめいた。街に、人々の声が戻ってくる。"),
-      L("レイ", "チュリアさん、ありがとう。……ところで、結局なんでガチャが邪霊化したんだろう"),
+      L("レイ", "チュリアさん、ルミ、ありがとう。……ところで、結局なんでガチャが邪霊化したんだろう"),
       L("チュリア", "……さあね。でも、世界のどこかで、また同じことが起きるかもしれないわ"),
       L("チュリア", "その時は、また一緒に行きましょ、マスター。アタシはずっと、あなたのそばにいるから♡"),
-      L("レイ", "うん。よろしくな、チュリア"),
+      L("レイ", "ぼくも一緒だよ。よろしくな、チュリア、ルミ"),
+      L("ルミ", "もちろん！　レイの相棒だもん"),
       L("", "ルーガリアの騒ぎは収まった。しかし、チュリアの瞳の奥で、何かが静かに笑っていた――。"),
     ],
   },
@@ -642,6 +688,7 @@ const EPISODES: Episode[] = [
       L("チュリア", "氷の洞窟よ。王都の北、凍った滝の奥。カイルからも『様子を見てほしい』って手紙が来てたでしょ"),
       L("", "洞窟の入口は、巨大な氷柱に囲まれていた。奥では氷の結晶が淡く光り、紫色の霧が薄く漂っている。"),
       L("レイ", "霧だ……。ガチャの間ほど濃くないけど、確かに同じ匂いがする"),
+      L("ルミ", "あたしも分かる。欠片の匂いだよ、レイ"),
       L("チュリア", "気をつけて、マスター。足元は凍って滑るし、頭上からは氷柱が落ちてくるかもしれないわ"),
       L("", "カキン。氷の割れる音が響き、結晶の陰から紫色の瞳が光った。"),
       L("チュリア", "来るわ、マスター！　あの子をカードに戻してあげて！"),
@@ -666,8 +713,9 @@ const EPISODES: Episode[] = [
     pre: (p) => [
       L("", "港町ミナト。夕日に染まる海に帆船が浮かび、灯台の明かりが点り始めていた。"),
       L("レイ", "いい港だね。でも、船が一隻も出てない"),
+      L("ルミ", "海の匂い、しょっぱい！　でも奥の方、変な匂いもするよ"),
       L("チュリア", "海のモンスターが暴れて、出航できないみたいね。ほら、あの灯台の近く"),
-      L("???", "おい、そこの二人。……やっぱり来たか"),
+      L("???", "おい、そこのお前たち。……やっぱり来たか"),
       L("レイ", "カイルさん！　メリアも一緒か"),
       L("メリア", "わあ、久しぶり！　あたしたちも欠片の噂を追ってきたんだよ！"),
       L("カイル", "氷の洞窟の報告、読んだ。欠片は各地に散っているらしい。ここミナトの海にも、一つ沈んでいる"),
@@ -675,7 +723,8 @@ const EPISODES: Episode[] = [
       L("カイル", "俺は港の人たちを避難させる。海の相手は任せたぞ"),
       L("", "その時、港の水面が大きく盛り上がり、紫色の霧をまとった影が船を揺らした。"),
       L("メリア", "大変！　船が沈んじゃう！"),
-      L("レイ", "行こう、チュリアさん。港のみんなを守る！"),
+      L("レイ", "行こう、みんな。港の人たちを守る！"),
+      L("ルミ", "海の匂い、変だよ。気をつけて、レイ！"),
       L("チュリア", "ええ、マスター！　あの子をカードに戻してあげて！"),
     ],
     post: (p) => [
@@ -687,7 +736,7 @@ const EPISODES: Episode[] = [
       L("カイル", "火山地帯か。あそこは足場も熱も厳しい。無理はするなよ"),
       L("レイ", "ありがとう、カイルさん。次は火山地帯だね"),
       L("チュリア", "船の手配は任せて、マスター。夕日の海を渡りましょ♡"),
-      L("メリア", "気をつけてね、二人とも！　また会おうね！"),
+      L("メリア", "気をつけてね、みんな！　また会おうね！"),
     ],
   },
   {
@@ -696,7 +745,8 @@ const EPISODES: Episode[] = [
     summary: "溶岩の川を渡り、噴煙の奥で燃える欠片を鎮める。",
     pre: (p) => [
       L("", "火山地帯。溶岩の川が岩山の間を流れ、火の粉が風に舞っていた。"),
-      L("レイ", "熱い……！　チュリアさん、本当にこの先に欠片があるのか"),
+      L("レイ", "熱い……！　チュリアさん、ルミ、本当にこの先に欠片があるのか"),
+      L("ルミ", "あるよ！　熱くて変な匂い、間違いない！"),
       L("チュリア", "匂いは間違いないわ。……ほら、噴煙に紫色が混じってるでしょ"),
       L("レイ", "本当だよ。火山の煙まで邪気に染まってる"),
       L("チュリア", "気をつけて、マスター。溶岩に落ちたらカードの子たちでも助けられないわ"),
@@ -707,6 +757,7 @@ const EPISODES: Episode[] = [
     post: (p) => [
       L("", "炎の影がカードに戻ると、噴煙から紫色が消え、火山は静かな眠りに戻った。"),
       L("レイ", "はあ……。終わった。欠片も、溶岩の中で光を失ったみたいだ"),
+      L("ルミ", "レイ、汗すごいよ。水分とって！"),
       L("チュリア", "よく頑張ったわね、マスター。ほら、汗を拭いてあげる♡"),
       L("レイ", "ありがとう。……ところでチュリアさん、欠片はあと幾つあるんだろう"),
       L("チュリア", "……さあね。でも、匂いの先はもう一つだけ。空の上よ"),
@@ -723,6 +774,7 @@ const EPISODES: Episode[] = [
     pre: (p) => [
       L("", "空島スカイア。雲海の上に浮かぶ島々を、虹色の光の橋がつないでいた。"),
       L("レイ", "すごい……。本当に空に島が浮いてる"),
+      L("ルミ", "わあ！　雲より上だよ、レイ！　落ちないでね！"),
       L("チュリア", "神殿の塔が見えるでしょ。最後の欠片は、あそこに眠ってるわ"),
       L("???", "おい。空の上まで来るとはな"),
       L("レイ", "カイルさん！　メリアも！　どうやってここまで来たの"),
@@ -737,13 +789,15 @@ const EPISODES: Episode[] = [
     post: (p) => [
       L("", "巨大な影が光の粒になってカードへ戻り、神殿のテラスに夕日の光が満ちた。"),
       L("レイ", "……終わった。欠片の光も、消えた"),
+      L("ルミ", "やったね、レイ！　みんな無事だよ！"),
       L("カイル", "よくやった。これで各地の騒ぎも収まるだろう"),
       L("メリア", "やったー！　ねえねえ、虹がもっと綺麗になったよ！"),
       L("チュリア", "ええ、本当に綺麗ね。……マスター、ありがとう"),
       L("レイ", "チュリアさんのおかげだよ。ところで、結局欠片は誰が各地に散らしたんだろう"),
       L("チュリア", "……さあね。でも、世界のどこかで、また何かが起きるかもしれないわ"),
       L("チュリア", "その時は、また一緒に行きましょ、マスター。アタシはずっと、あなたのそばにいるから♡"),
-      L("レイ", "うん。よろしくな、チュリア"),
+      L("レイ", "ぼくも、ルミも一緒だよ。よろしくな、チュリア"),
+      L("ルミ", "旅はまだ続くんだね、レイ！"),
       L("", "雲海の夕日に、チュリアの瞳が一瞬だけ、遠くを見るように細められた――。"),
     ],
   },
@@ -761,7 +815,7 @@ const MID_LINES: Record<number, ((p: string) => Line[])[]> = {
   6: [(p) => [L("レイ", "吹雪で視界が悪い……！"), L("チュリア", "カードの子たちは匂いで敵を感じてるわ。信じてあげて"), L("", "雪煙を割って、新たな影が躍り出た。")]],
   7: [(p) => [L("レイ", "氷の上は滑るね……。カードのみんなも気をつけて"), L("チュリア", "アイス属性の子が活躍しそうね"), L("", "氷の割れる音とともに、新たな影が現れた。")]],
   8: [(p) => [L("レイ", "街のモンスターも、カードに戻してあげないと"), L("チュリア", "ええ。でも、城に近づくほど数が増えてるわ"), L("", "広場の噴水の向こうから、新たな群れが現れた。")]],
-  9: [(p) => [L("レイ", "霧が濃い……。ガチャの間に近づいてる証拠だね"), L("チュリア", "……ねえマスター。もし、ガチャを止められなかったら、どうする？"), L("レイ", "止めるまでやる。それだけだ"), L("チュリア", "……ふふ。そうね。マスターらしいわ")]],
+  9: [(p) => [L("レイ", "霧が濃い……。ガチャの間に近づいてる証拠だね"), L("ルミ", "レイ、怖くない？　あたしはちょっと怖いよ"), L("チュリア", "……ねえマスター。もし、ガチャを止められなかったら、どうする？"), L("レイ", "あの人は止めるまでやるって顔してる。ぼくも同じだよ、ルミ"), L("チュリア", "……ふふ。そうね。二人らしいわ")]],
   10: [
     (p) => [L("レイ", "倒しても、また生まれてくる……！"), L("チュリア", "大丈夫、ガチャのオーラが少し弱まってるわ。このまま押し切って！"), L("", "ガチャマシンが唸り、新たな群れを吐き出した。")],
     (p) => [L("", "ガチャマシンのオーラが、ひび割れるように揺らいだ。"), L("チュリア", "今よ、マスター！　最後の力を振り絞って！"), L("レイ", "うん！　これで終わりだ！")],
@@ -785,7 +839,7 @@ const DEEP_PRE: Record<number, (p: string) => Line[]> = {
     L("レイ", "王国を出る時、門番の人が言ってたよ。デミラの森のモンスターは、ここ数日で急に増えたって"),
     L("チュリア", "ええ。騒ぎは波みたいに広がってるの。中心に近づくほど、波は高くなるわ"),
     L("レイ", "中心はルーガリア……。カイルの報告も、きっとその裏付けになるはずだ"),
-    L("チュリア", "マスターは真面目ねぇ。……ほら、足跡。カードの子がここを通った跡よ"),
+    L("チュリア", "レイは真面目ねぇ。……ほら、足跡。マスター、カードの子がここを通った跡よ"),
   ],
   3: (p) => [
     L("レイ", "破れたカードの欠片、まだ新しい。最近ここで何かあったんだ"),
@@ -797,7 +851,7 @@ const DEEP_PRE: Record<number, (p: string) => Line[]> = {
     L("レイ", "商人たちの荷物、カードの箱が山積みだよ。あれも狙われてるのか"),
     L("チュリア", "カードの匂いに惹かれてるのね。暴れてる子たちは、帰る場所を探してるだけなのに"),
     L("レイ", "帰る場所……。じゃあ、カードに戻してあげるのが一番の助けになる"),
-    L("チュリア", "その通りよ、マスター。分かってきたじゃない♡"),
+    L("チュリア", "その通りよ、レイ。マスターも分かってきたじゃない♡"),
   ],
   5: (p) => [
     L("レイ", "山小屋の貼り紙、見たか？　『モンスターを見たら近づくな』だって"),
@@ -809,23 +863,23 @@ const DEEP_PRE: Record<number, (p: string) => Line[]> = {
     L("レイ", "雪の上に、誰かの足跡が続いてる。カイルたちじゃないか？"),
     L("チュリア", "ううん、カイルの匂いじゃないわ。もっと古い、知らない匂い"),
     L("レイ", "古い足跡が、ルーガリアの方へ真っ直ぐ続いてる……"),
-    L("チュリア", "……気にしすぎよ、マスター。ほら、吹雪が強くなってきたわ"),
+    L("チュリア", "……気にしすぎよ、レイ。ほら、吹雪が強くなってきたわ"),
   ],
   7: (p) => [
     L("レイ", "凍った湖の下に、カードが何枚も沈んでる……"),
     L("チュリア", "逃げてきた人たちが、落としていったのかしらね"),
     L("レイ", "中の子たちは、ずっと冷たい水の中で眠ってるのか。……終わらせよう、この騒ぎを"),
-    L("チュリア", "ええ、マスター。その気持ちが、アタシは好きよ"),
+    L("チュリア", "ええ、レイ。その気持ち、マスターも同じ顔してるわ。アタシは好きよ"),
   ],
   8: (p) => [
     L("レイ", "街の掲示板に、カイルの名前がある。『ネームドマスター・カイル、調査中』だって"),
     L("チュリア", "あら、人気者ねぇ。あの子、昔から真面目一筋なのよ"),
     L("レイ", "チュリアさんはカイルと昔から知り合いなのか？"),
-    L("チュリア", "ふふ、どうだったかしら。……ほらマスター、城の方が騒がしいわ"),
+    L("チュリア", "ふふ、どうだったかしら。……ほらレイ、マスター、城の方が騒がしいわ"),
   ],
   9: (p) => [
     L("レイ", "壁の肖像画、歴代の王様か。……一番奥の絵だけ、布が掛けられてる"),
-    L("チュリア", "触っちゃダメよ、マスター。城の人にも、触れたくない思い出があるの"),
+    L("チュリア", "触っちゃダメよ、レイ。城の人にも、触れたくない思い出があるの"),
     L("レイ", "チュリアさんは、この城に来たことがあるみたいだね"),
     L("チュリア", "……さあね。アタシはカードの妖精よ。カードのある所なら、どこへでも行くの"),
   ],
@@ -833,7 +887,7 @@ const DEEP_PRE: Record<number, (p: string) => Line[]> = {
     L("レイ", "ガチャマシン、こんなに大きかったのか。王都のガチャとは全然違う"),
     L("チュリア", "ルーガリアのガチャは、氷山の力を借りて動いてるの。だから、邪気に染まると手がつけられないのよ"),
     L("レイ", "止める方法は、モンスターをカードに戻し続けて力を弱めること。それでいいんだね"),
-    L("チュリア", "ええ。マスターのカードの子たちなら、きっとできるわ。アタシが保証する♡"),
+    L("チュリア", "ええ。マスターとレイのカードの子たちなら、きっとできるわ。アタシが保証する♡"),
   ],
   11: (p) => [
     L("レイ", "カイルの手紙、もう一度読むよ。『欠片は四つ。氷・海・火・空に散った』か"),
@@ -844,7 +898,7 @@ const DEEP_PRE: Record<number, (p: string) => Line[]> = {
   12: (p) => [
     L("レイ", "港の人たちが言ってた。海の影は、夜になると船の明かりに集まってくるって"),
     L("チュリア", "欠片の力に惹かれて、帰る場所を探してるのね。明かりを、カードの光と間違えてるの"),
-    L("カイル", "……なるほどな。お前の妖精は、よく見ている"),
+    L("カイル", "……なるほどな。チュリアはよく見ている。ルミも、レイをよく見てるな"),
     L("チュリア", "あら、カイルに褒められるなんて。明日は雪かしらねぇ"),
   ],
   13: (p) => [
@@ -855,17 +909,17 @@ const DEEP_PRE: Record<number, (p: string) => Line[]> = {
   ],
   14: (p) => [
     L("レイ", "神殿の柱に、広場の石像と同じ模様が刻まれてる。……やっぱり繋がってるのか"),
-    L("チュリア", "……マスターは、よく覚えてるわねぇ。最初の広場のこと"),
+    L("チュリア", "……レイはよく見てるわねぇ。マスター、最初の広場のこと、覚えてる？"),
     L("レイ", "あの人が最初に見た景色だもんね。忘れるわけないよ"),
     L("チュリア", "ふふ。……ねえマスター、この旅が終わったら、アタシに何を聞きたい？"),
-    L("レイ", "そうだね。チュリアさんが何者なのか、かな"),
+    L("レイ", "ぼくなら、チュリアさんが何者なのか、かな。あの人も、きっと同じだよ"),
     L("チュリア", "……いつかね。ほら、霧が濃くなってきたわ。集中して、マスター"),
   ],
 };
 const DEEP_POST: Record<number, (p: string) => Line[]> = {
   2: (p) => [
     L("レイ", "勝負のあと、森の奥の霧が少し薄くなった気がする"),
-    L("チュリア", "マスターがカードに戻してくれた分だけ、森は落ち着くのよ"),
+    L("チュリア", "マスターとレイがカードに戻してくれた分だけ、森は落ち着くのよ"),
     L("レイ", "この先、もっと強い子が出てくるんだろうな"),
     L("チュリア", "大丈夫。マスターのデッキも、一緒に強くなってるわ♡"),
   ],
@@ -873,11 +927,11 @@ const DEEP_POST: Record<number, (p: string) => Line[]> = {
     L("レイ", "祠の石像、やっぱり広場の石像と似てる。同じ人が作ったのかな"),
     L("チュリア", "昔の人は、カードの神様を祀ってたのよ。……なんてね、言い伝えよ"),
     L("レイ", "カードの神様か。……なんだか、胸がざわつくな"),
-    L("チュリア", "気のせいよ、マスター。ほら、草原の風が呼んでるわ"),
+    L("チュリア", "気のせいよ、レイ。……マスターは、どう思う？　ほら、草原の風が呼んでるわ"),
   ],
   4: (p) => [
     L("レイ", "商人さんたちが、干し肉をくれた。ありがたいな"),
-    L("チュリア", "マスターは人に好かれるのねぇ。カードの子たちにも、その匂いが伝わってるのよ"),
+    L("チュリア", "レイは人に好かれるのねぇ。マスターの匂いも、カードの子たちに伝わってるのよ"),
     L("レイ", "匂いの話、チュリアさんはよくするな"),
     L("チュリア", "妖精は匂いで世界を見るの。マスターの匂いは、特別なのよ♡"),
   ],
@@ -885,13 +939,13 @@ const DEEP_POST: Record<number, (p: string) => Line[]> = {
     L("レイ", "山小屋の人が、温かいスープをくれた。生き返る……"),
     L("チュリア", "よかったわね。人の温かさは、カードの子たちにも伝わるのよ"),
     L("レイ", "次は雪原か。寒さ対策、しっかりしないとな"),
-    L("チュリア", "アタシがくっついて温めてあげる♡　……冗談よ、マスター"),
+    L("チュリア", "アタシがくっついて温めてあげる♡　……冗談よ、レイ。マスターは特別よ"),
   ],
   6: (p) => [
     L("レイ", "さっきの古い足跡、吹雪で消えちゃったな"),
     L("チュリア", "……ええ。消えて、よかったのかもしれないわね"),
     L("レイ", "ん？　何か言ったか、チュリア"),
-    L("チュリア", "何も。ほらマスター、ルーガリアの山が見えてきたわよ"),
+    L("チュリア", "何も。ほらレイ、マスター、ルーガリアの山が見えてきたわよ"),
   ],
   7: (p) => [
     L("レイ", "王国の街明かりが見える。でも、半分くらい消えてる"),
@@ -907,13 +961,13 @@ const DEEP_POST: Record<number, (p: string) => Line[]> = {
   ],
   9: (p) => [
     L("レイ", "大広間の扉の向こう、すごい圧だ……"),
-    L("チュリア", "マスターの手、震えてるわ。……ほら、アタシの手を握って"),
+    L("チュリア", "レイの手、震えてるわ。……ほら、ルミもいるし、アタシの手も握って"),
     L("レイ", "……ありがとう。少し落ち着いた"),
-    L("チュリア", "いつでも頼ってね、マスター♡"),
+    L("チュリア", "いつでも頼ってね、レイ。マスターもね♡"),
   ],
   10: (p) => [
     L("レイ", "街の人たちが、城の前に集まってる。みんな笑ってるよ"),
-    L("チュリア", "マスターのおかげよ。……ねえ、少しだけ休みましょ。アタシも疲れちゃった"),
+    L("チュリア", "マスターとレイ、ルミのおかげよ。……ねえ、少しだけ休みましょ。アタシも疲れちゃった"),
     L("レイ", "チュリアさんが疲れるなんて、珍しいな"),
     L("チュリア", "ふふ、妖精だって疲れるのよ。……マスターのそばが、一番落ち着くわ"),
   ],
@@ -932,8 +986,8 @@ const DEEP_POST: Record<number, (p: string) => Line[]> = {
   13: (p) => [
     L("レイ", "村の温泉、少し澄んできたって。よかった"),
     L("チュリア", "マスターが鎮めてくれたおかげよ。……ねえ、空島は寒いわよ。覚悟してね"),
-    L("レイ", "火山の次は空の上か。チュリアさんと一緒なら、どこへでも行ける気がする"),
-    L("チュリア", "……ふふ。そういうところよ、マスターの特別な匂いは"),
+    L("レイ", "火山の次は空の上か。あの人とチュリアさん、ルミと一緒なら、どこへでも行ける気がする"),
+    L("チュリア", "……ふふ。そういうところよ、レイ。マスターの特別な匂いもね"),
   ],
   14: (p) => [
     L("カイル", "欠片は全部鎮まった。各地の報告も、これで終わりにできる"),
@@ -1018,8 +1072,26 @@ const EP_CHOICES_POST: Record<number, Line> = {
   10: C("レイ", "ねえ、これで終わり……だよね？", ["終わりだよ", "まだ分からない"], [[L("レイ", "うん、街の人たちも笑ってるもんね")], [L("チュリア", "……ふふ。マスターは勘がいいわね")]]),
   14: C("レイ", "旅、楽しかった？", ["楽しかった", "大変だった"], [[L("レイ", "ぼくも！　また一緒に旅しようね！")], [L("レイ", "大変だったけど、ぼくは楽しかったよ！")]]),
 };
+// nda-memory-foreshadow-v1: 主人公の記憶喪失の伏線。
+// 場所・物・言葉に触れるたび断片がよぎるが、原因と過去はまだ明かさない。
+// チュリアは知っている素振りを時々見せるが、正体・目的は明かさない。
+const MEMORY_PRE: Record<number, Line[]> = {
+  2: [L("レイ", "ねえ、あの人は名前以外思い出せないんだよね。怖くないのかな"), L("チュリア", "……マスターは強い子よ、レイ。思い出す日が来たら、その時一緒に考えましょ")],
+  3: [L("", "祠の台座の文字を見た瞬間、頭の奥がチクリと痛んだ。広場の石像と同じ、見覚えのある並びだった。"), L("チュリア", "……マスター、大丈夫？　無理に思い出そうとしなくていいのよ")],
+  4: [L("", "草原の風の匂いに、懐かしい気持ちがした。こんな場所に、前に来たことがある気がする。"), L("レイ", "あの人、遠くを見てる。何か思い出しそうなのかな")],
+  5: [L("", "山道の石積みを見て、手が勝手に形をなぞっていた。誰かに教わった動きの気がする。"), L("チュリア", "体は覚えてるものね、マスター。……ふふ、いい兆しよ")],
+  6: [L("", "雪原の古い足跡。なぜか、自分の足跡と重なって見えた。"), L("レイ", "あの人の足跡と、同じ大きさだ……。気のせい、だよね")],
+  7: [L("", "凍った湖に映る自分の顔が、一瞬だけ知らない顔に見えた。"), L("チュリア", "……マスター。今の顔、忘れないでね")],
+  8: [L("ルミ", "マスターさんの匂い、なんか懐かしい。ずっと前に嗅いだことがあるみたい"), L("チュリア", "……ルミは鼻がいいのねぇ。ふふ")],
+  9: [L("", "布の掛かった肖像画の前で、足が止まった。布の向こうを、知っている気がした。"), L("レイ", "あの人、肖像画から目が離せないみたいだ"), L("ルミ", "レイ、そっとしとこ")],
+  10: [L("", "ガチャマシンの回る音に、胸がざわついた。この音を、前に聞いたことがある。"), L("チュリア", "マスター、集中して。答えは、まだ先よ")],
+  11: [L("", "氷の結晶に映る姿の向こうに、誰かの影が重なって見えた気がした。"), L("ルミ", "マスターさん、今なにか見えた？　匂いが揺れたよ")],
+  12: [L("", "港の鐘の音で、頭の奥が鳴った。出航の合図を、知っている気がする。"), L("レイ", "あの人、海を見ると落ち着くんだね")],
+  13: [L("", "溶岩の熱に、古い火傷の跡みたいな痛みがよぎった。腕には、何もないのに。"), L("チュリア", "……マスター、無理しないで。思い出は逃げないわ")],
+  14: [L("", "神殿の模様を見た瞬間、広場の石像・祠・肖像画が一本の線で繋がった気がした。"), L("レイ", "あの人の記憶、ここに何かあるのかな"), L("ルミ", "匂いが一番強いよ、ここ。マスターさんの匂いと、似てる")],
+};
 function deepPre(ep: Episode, p: string): Line[] {
-  const base = ep.pre(p); const extra = DEEP_PRE[ep.n]?.(p) ?? [];
+  const base = ep.pre(p); const extra = [...(DEEP_PRE[ep.n]?.(p) ?? []), ...(MEMORY_PRE[ep.n] ?? [])];
   const choice = EP_CHOICES[ep.n] ? [EP_CHOICES[ep.n]!] : [];
   return [...base.slice(0, Math.max(0, base.length - 2)), ...extra, ...choice, ...base.slice(Math.max(0, base.length - 2))];
 }
@@ -1041,6 +1113,7 @@ type Save = {
   hp?: Record<string, { hp: number; maxHp: number }>; deckId?: number;
   areaId?: string; unlocked?: number; rewardClaimed?: number[];
   ep1ChestCp?: boolean; // 第1話宝箱300ジュエル取得済み（サーバー側でも二重防止）
+  storyUnlockAll?: boolean; // nda-story-unlock-password-v1 あいことば「ストーリーかいほう」で全14話解放（クリア扱いにはしない）
   [k: string]: unknown;
 };
 const SAVE_KEY = "nda-story-v2";
@@ -1095,6 +1168,7 @@ const statueLines = (p: string): Line[] => [
   L("", "待ってくれ。ここはどこなんだ。自分はどうしてここにいる？"),
   L("チュリア", "うーん、それはアタシにも分からないの。目が覚めたらここにいた、って顔してるわね"),
   L("", "石像の台座に、古い文字が刻まれてる。……読めないけど、どこかで見た気がする"),
+  L("", "指でなぞると、頭の奥がチクリと痛んだ。名前以外、何も思い出せないはずなのに。"),
   L("チュリア", "……あら、気づいたの。ふふ、その感覚、大事にしてね、マスター"),
   L("チュリア", "ここは王都の外れの広場よ。名前なんてない、ただの広場。先の道が、デミラの森へ続いてるの"),
   L("チュリア", "森を抜けた先がアリーナ王国。名前を入れてカードを作って戦う、ネームドガチャのある国よ"),
@@ -1394,11 +1468,13 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     const cast: Cast[] = [];
     // 主人公は一人称のため立ち絵を出さない。レイは第2話から同行。
     if (speakers.has("レイ")) cast.push({ who: "レイ", img: reiNormal, side: "left", height: "66%", bottom: "-2%" });
-    if (speakers.has("カイル")) cast.push({ who: "カイル", img: faceKyleSerious, side: "left" });
+    if (speakers.has("カイル")) cast.push({ who: "カイル", img: faceKyleSerious, side: "left", height: "64%", bottom: "-2%" }); // nda-kyle-prop-v5 等身固定の9差分（剣なし）
     // チュリアは妖精らしく小さく、浮いて表示。第1話の広場など
     // まだ登場していない場面（台詞なし）では立ち絵を出さない。
     if (speakers.has("チュリア")) cast.push({ who: "チュリア", img: faceChuriaHappy, side: "right", small: true, height: "40%", bottom: "26%" });
     if (speakers.has("メリア")) cast.push({ who: "メリア", img: faceMeriaHappy, side: "right", small: true });
+    // nda-lumi-v1: ルミは第8話でレイについて以降ずっと同行（レイの肩の上）
+    if (speakers.has("ルミ")) cast.push({ who: "ルミ", img: faceLumiHappy, side: "left", small: true, height: "24%", bottom: "46%" });
     return cast;
   }, []);
 
@@ -1488,8 +1564,10 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                 pickStoryEnemyKind(ep.area, attemptSeed + ep.n * 389 + wave * 271 + 83)];
     return {
       kind, lv,
-      hp: Math.round((620 + lv * 47) * kind.hp * (wave >= wavesOf(ep) ? 1.18 : wave === 1 ? 0.92 : 1)),
-      atk: Math.round((24 + lv * 2.1) * kind.atk),
+      // nda-enemy-hp-gentle-v1: LvでHPが上がりすぎないよう緩やかに
+      // （旧 620+Lv×47 → 600+Lv×8。Lv45でも基礎960、味方の成長と釣り合う）
+      hp: Math.round((600 + lv * 8) * kind.hp * (wave >= wavesOf(ep) ? 1.15 : wave === 1 ? 0.92 : 1)),
+      atk: Math.round((24 + lv * 0.7) * kind.atk),
       minions: minionKinds.map((k) => k.id),
       minionKinds,
       foeCardNames: undefined as string[] | undefined,
@@ -1727,6 +1805,8 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                 || (l.who === "レイ" && l.text.includes(who)));
               const kyleIdx = appearIdx("カイル", "kyle-in");
               const meriaIdx = appearIdx("メリア", "meria");
+              const lumiIdx = adv.lines.findIndex((l) => l.who === "ルミ");
+              const lumiNotYet = c.who === "ルミ" && lumiIdx >= 0 && adv.idx < lumiIdx;
               const kyleNotYet = c.who === "カイル" && kyleIdx >= 0 && adv.idx < kyleIdx;
               const meriaNotYet = c.who === "メリア" && meriaIdx >= 0 && adv.idx < meriaIdx;
               // 第1話の別れ：人混みへ消えていく地の文では2人とも退場
@@ -1737,7 +1817,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               const churiaPopIdx = adv.lines.findIndex((l) => l.scene === "pop");
               const churiaNotYet = c.who === "チュリア" && churiaPopIdx >= 0 && adv.idx < churiaPopIdx;
               // 退場も一瞬で消さず、横へ下がりながらフェードアウト
-              const onStage = showCast && !churiaNotYet && !kyleNotYet && !meriaNotYet && !vanished;
+              const onStage = showCast && !churiaNotYet && !kyleNotYet && !meriaNotYet && !lumiNotYet && !vanished;
               const sameSide = adv.cast.filter((x) => x.side === c.side);
               const sideIdx = sameSide.indexOf(c);
               return (
@@ -1791,7 +1871,11 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               {line.choice.options.map((opt, i) => (
                 <button key={opt} type="button" aria-label={`選択肢：${opt}`}
                   className="nda-adv-btn w-[min(360px,86vw)] rounded-full px-6 py-3.5 text-[19px] font-black"
-                  style={{ background: "linear-gradient(180deg,#ffffff,#dff1ff)", color: "#4a3200", border: "3px solid #c9962e", boxShadow: "0 8px 22px rgba(0,0,0,.45)" }}
+                  style={opt === "はい"
+                    ? { background: "linear-gradient(180deg,#ff8a7a,#e8321e)", color: "#ffffff", border: "3px solid #8f1408", boxShadow: "0 8px 22px rgba(0,0,0,.45)", textShadow: "0 2px 0 rgba(90,10,0,.8)" }
+                    : opt === "いいえ"
+                      ? { background: "linear-gradient(180deg,#7cc7ff,#1e6fe8)", color: "#ffffff", border: "3px solid #0b3f8f", boxShadow: "0 8px 22px rgba(0,0,0,.45)", textShadow: "0 2px 0 rgba(0,30,90,.8)" }
+                      : { background: "linear-gradient(180deg,#ffffff,#dff1ff)", color: "#4a3200", border: "3px solid #c9962e", boxShadow: "0 8px 22px rgba(0,0,0,.45)" }}
                   onClick={(e) => { e.stopPropagation(); pickChoice(i); }}>
                   {opt}
                 </button>
@@ -1913,6 +1997,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               foeName: play.ep.n === 2 ? "レイ" : undefined,
               startHp: Object.fromEntries(Object.entries(save.hp ?? {}).map(([k, v]) => [Number(k), v])), // HPはウェーブ間引き継ぎ
               areaId: play.ep.area,
+              battleBg: BATTLE_BG_BY_EP[play.ep.n], // nda-story-battle-bg-v1 シーン別背景
               deckCardIds: deck.cardIds,
               deckItemIds: deck.itemIds,
               onEnd: onBattleEnd,
@@ -2237,7 +2322,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
   const nextEp = EPISODES.find((e) => e.n > 1 && cleared < e.n) ?? null;
   const selEp = EPISODES.find((e) => e.n === selEpN) ?? nextEp ?? EPISODES[EPISODES.length - 1]!;
   const selClear = cleared >= selEp.n;
-  const selUnlocked = selEp.n === 1 || cleared >= selEp.n - 1;
+  const selUnlocked = selEp.n === 1 || cleared >= selEp.n - 1 || !!save.storyUnlockAll;
   const selRewardDone = (save.rewardClaimed ?? []).includes(selEp.n);
   // スポット座標（%・下から上へうねる冒険の道）
   const SPOTS: Record<number, [number, number]> = {
@@ -2293,7 +2378,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
           {EPISODES.map((ep) => {
             const [x, y] = SPOTS[ep.n]!;
             const isClear = cleared >= ep.n;
-            const unlocked = ep.n === 1 || cleared >= ep.n - 1;
+            const unlocked = ep.n === 1 || cleared >= ep.n - 1 || !!save.storyUnlockAll;
             const isNext = nextEp?.n === ep.n;
             const isSel = selEp.n === ep.n;
             const size = isNext ? 58 : isSel ? 52 : 44;

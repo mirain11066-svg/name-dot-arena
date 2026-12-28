@@ -519,6 +519,20 @@ function PasswordView() {
     const w = word.trim();
     if (!w || busy || eraseAll.isPending) return;
     const norm = w.replace(/[\s　]/g, "");
+    // nda-story-unlock-password-v1: あいことば「ストーリーかいほう」で
+    // ストーリー全14話を解放する（クリア扱い・報酬には触れない）。
+    if (["ストーリーかいほう", "すとーりーかいほう", "ストーリー解放"].includes(norm)) {
+      try {
+        const raw = JSON.parse(window.localStorage.getItem("nda-story-v2") || "null");
+        const save = raw && typeof raw === "object" ? raw : {};
+        save.storyUnlockAll = true;
+        window.localStorage.setItem("nda-story-v2", JSON.stringify(save));
+      } catch { /* ignore */ }
+      setError(null);
+      setMessage("ストーリーが全部解放された！　第1話から第14話まで遊べるよ。");
+      setWord("");
+      return;
+    }
     if (["データしょうきょ", "でーたしょうきょ", "データ消去"].includes(norm)) {
       setError(null); setMessage(null); setConfirmErase(true); return;
     }
