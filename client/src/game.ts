@@ -139,7 +139,7 @@ export function defenseOf(c: {
   if (c.name === "ブラッキー") return 47 + lvBonus; // nda-umbreon-v2 指定ぼうぎょ47
   if (c.name === "セイカ") return 38 + lvBonus; // nda-seika-za-v1 指定ぼうぎょ38
   if (c.name === "紅殻魔スコルパイド") return 42 + lvBonus; // nda-scorpiad-v1 指定ぼうぎょ42
-  if (c.name === "もぐらねこ") return 30 + lvBonus; if (c.name === "つよつよドラゴン") return 34 + lvBonus; if (c.name === "さいきょーペンギン") return 40 + lvBonus; if (c.name === "エレキビー") return 28 + lvBonus; if (c.name === "サラマンド") return 30 + lvBonus; // nda-rei-cards-v1 指定ぼうぎょ
+  if (c.name === "もぐらねこ") return 30 + lvBonus; if (c.name === "つよつよドラゴン") return 34 + lvBonus; if (c.name === "さいきょーペンギン") return 40 + lvBonus; if (c.name === "エレキビー") return 28 + lvBonus; if (c.name === "サラマンド") return 30 + lvBonus; if (c.name === "タートルキング") return 42 + lvBonus; if (c.name === "お祭り男") return 28 + lvBonus; if (c.name === "ウルトラバード") return 30 + lvBonus; // nda-rei-cards-v1 nda-ep2-wave2-v1 指定ぼうぎょ
   if (c.name === "ソーサラー") return 38 + lvBonus; // nda-sorcerer-mission-v1 指定ぼうぎょ38
   if (c.name === "ビーデル") return 33 + lvBonus; // nda-videl-v1 指定ぼうぎょ33
   if (c.name === "イベルタル") return 38 + lvBonus; // nda-yveltal-v2 指定ぼうぎょ38

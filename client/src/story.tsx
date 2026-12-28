@@ -132,14 +132,14 @@ import gachaTicket from "./assets/ui-gacha-ticket.webp";
 import chestOpenSe from "./assets/chest-open-se.mp3";
 import cardGetCoinSe from "./assets/card-get-coin.mp3";
 import { audioCtx, playCoinFanfare, playFileSe, playTypeBlip, seBus, unlockAudio } from "./audio";
-import reiNormal from "./assets/rei-normal.webp";
-import reiAdmire from "./assets/rei-admire.webp";
-import reiSurprise from "./assets/rei-surprise.webp";
-import reiTroubled from "./assets/rei-troubled.webp";
-import reiResolve from "./assets/rei-resolve.webp";
-import reiShy from "./assets/rei-shy.webp";
-import reiThink from "./assets/rei-think.webp";
-import reiJump from "./assets/rei-jump.webp";
+import reiNormal from "./assets/rei2-normal.webp";
+import reiAdmire from "./assets/rei2-admire.webp";
+import reiSurprise from "./assets/rei2-surprise.webp";
+import reiTroubled from "./assets/rei2-troubled.webp";
+import reiResolve from "./assets/rei2-resolve.webp";
+import reiShy from "./assets/rei2-shy.webp";
+import reiThink from "./assets/rei2-think.webp";
+import reiJump from "./assets/rei2-jump.webp";
 import { api } from "./api";
 import type { Card } from "./game";
 import { pickStoryEnemyKind, preloadStorySheets, storySheetUrl, type StoryEnemyKind } from "./story-enemies";
@@ -433,6 +433,8 @@ const EPISODES: Episode[] = [
       L("レイ", "すっごくかっこよかった！　だから……ぼくと勝負して！　ぼくのデッキ、見てほしいんだ"),
       L("チュリア", "あらあら、ファンがついたわね、マスター。……坊や、名前はレイって言ったかしら"),
       L("レイ", "坊やじゃない、レイ！　チュリアさんだっけ。マスターの妖精なんでしょ、うらやましいなあ"),
+      L("レイ", "ぼくにはまだ妖精がいないんだ。マスターとして未熟で、まだ認められてないってことだよね……"),
+      L("チュリア", "ふふ、焦らなくていいのよ。妖精は、マスターの匂いが一人前になった時に来るものだから"), // nda-rei-fairy-v1
       L("チュリア", "ふふ、素直な子ね。マスター、どうする？　勝負、受けてあげる？"),
       C("レイ", "ねえ、勝負してくれる？", ["はい", "いいえ"],
         [[L("レイ", "やった！　じゃあ全力でいくよ。もぐらねこ、つよつよドラゴン、さいきょーペンギン！")],
@@ -453,6 +455,7 @@ const EPISODES: Episode[] = [
           L("チュリア", "ふふ、決まりね。マスター、諦めましょ♡")]]),
       L("チュリア", "……ふふ。マスターのカード、いい匂いがするわ。強くなってる証拠ね"),
       L("レイ", "匂いで分かるの？　チュリアさんって不思議だね。よし、デミラの森を抜けよう！"),
+      L("レイ", "この旅で強くなって、いつかぼくにも妖精がついてくれるように頑張るよ！"), // nda-rei-fairy-v1
     ],
   },
   {
@@ -561,6 +564,10 @@ const EPISODES: Episode[] = [
     lv: 21, cp: 2400, tickets: 22,
     summary: "静まり返った王都で、カイルと再会する。",
     pre: (p) => [
+      L("", "その時、レイの肩の上で小さな光が弾けた。手のひらサイズの妖精が、くるりと回って笑う。"),
+      L("ルミ", "やっと見つけた！　あたしはルミ。レイ、あんたの匂い、一人前になったよ。今日からあたしが相棒！"),
+      L("レイ", "え、ええ！？　ぼくに……妖精がついてくれるの！？　やった、やったよ！"),
+      L("チュリア", "ふふ、おめでとうレイ。認められた証拠ね。これからもよろしく、ルミ"), // nda-rei-fairy-v1 中盤で妖精ルミがつく
       L("", "ルーガリア王国。美しい氷の街並みは、しかし静まり返っていた。"),
       L("レイ", "誰もいない……？　店も全部閉まってる"),
       L("チュリア", "みんな家に閉じこもってるのね。モンスターが街をうろついてるから"),
@@ -747,7 +754,7 @@ const isBossEp = (ep: Episode) => ep.n === 10 || ep.n === EPISODES.length;
 const wavesOf = (ep: Episode) => (isBossEp(ep) ? 3 : 2);
 // ウェーブ間の中会話（通常話1回・ボス話2回）
 const MID_LINES: Record<number, ((p: string) => Line[])[]> = {
-  2: [(p) => [L("レイ", "まだまだ！　ぼくのデッキはここからが本番だよ！"), L("チュリア", "あら、元気ねぇ。マスター、油断しないで"), L("レイ", "つよつよドラゴン、さいきょーペンギン、もう一回いくよ！")]],
+  2: [(p) => [L("レイ", "まだまだ！　ぼくのデッキはここからが本番だよ！"), L("チュリア", "あら、元気ねぇ。マスター、油断しないで"), L("レイ", "いくよ、タートルキング、お祭り男、ウルトラバード！　ぼくの本気の3枚だ！")]], // nda-ep2-wave2-v1
   3: [(p) => [L("チュリア", "霧が濃くなってきたわね。マスター、カードの子たちの様子は？"), L("レイ", "大丈夫、まだ戦える"), L("", "祠の奥から、地響きのような唸り声が聞こえた。")]],
   4: [(p) => [L("", "商人たちは荷馬車の陰で震えている。まだ影が近づいてくる。"), L("チュリア", "マスター、右からも来てるわ！"), L("レイ", "任せて。ここは通さない！")]],
   5: [(p) => [L("レイ", "岩場は足場が悪いね……"), L("チュリア", "ぼうぎょの高い子を前に出すと安定するわよ"), L("", "山の上から、さらに影が駆け下りてきた。")]],
@@ -1464,13 +1471,14 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
   // ウェーブ敵：進むほど強く、最終ウェーブが決戦級
   const enemyFor = useCallback((ep: Episode, wave: number) => {
     if (ep.n === 2) {
-      // 第2話はレイ戦：もぐらねこ／つよつよドラゴン／さいきょーペンギン
+      // 第2話はレイ戦：WAVE1 もぐらねこ／つよつよドラゴン／さいきょーペンギン
+      // WAVE2 タートルキング／お祭り男／ウルトラバード (nda-ep2-wave2-v1)
       const kind = pickStoryEnemyKind(ep.area, attemptSeed + ep.n * 1009 + wave * 131);
       return {
         kind: { ...kind, name: "レイのデッキ" }, lv: wave === 1 ? 2 : 4,
         hp: wave === 1 ? 520 : 760, atk: wave === 1 ? 26 : 32,
         minions: [] as string[], minionKinds: [] as typeof kind[],
-        foeCardNames: ["もぐらねこ", "つよつよドラゴン", "さいきょーペンギン"],
+        foeCardNames: wave === 1 ? ["もぐらねこ", "つよつよドラゴン", "さいきょーペンギン"] : ["タートルキング", "お祭り男", "ウルトラバード"],
         foeScale: wave === 1 ? 0.55 : 0.8,
       };
     }
@@ -2025,6 +2033,11 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                       transition: "opacity .45s ease .12s, transform .5s cubic-bezier(.2,1.4,.3,1) .12s",
                     }} />
                 ))}
+                {ep.n === 2 ? (
+                  <img src={reiNormal} alt="" draggable={false} aria-hidden="true" data-nda-ep2-rei-icon="v1"
+                    className="absolute inset-0 block h-full w-full select-none"
+                    style={{ objectFit: "contain", filter: revealed ? "drop-shadow(0 14px 22px rgba(0,0,0,.6))" : "brightness(0) drop-shadow(0 0 26px rgba(190,80,255,.9))", transform: revealed ? "scale(1)" : "scale(1.07)", transition: "filter .45s ease, transform .5s cubic-bezier(.2,1.4,.3,1)" }} />
+                ) : (
                 <span aria-hidden="true" className="absolute inset-0 block"
                   style={{
                     ...enemySpriteStyle(currentEnemy.kind),
@@ -2034,6 +2047,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                     transform: revealed ? "scale(1)" : "scale(1.07)",
                     transition: "filter .45s ease, transform .5s cubic-bezier(.2,1.4,.3,1)",
                   }} />
+                )}
                 {revealed && (
                   <span key={`slash-${ep.n}`} aria-hidden="true" className="pointer-events-none absolute block"
                     style={{
@@ -2092,6 +2106,11 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               <p className="relative mt-2 text-[16px] font-black" style={{ color: "#ffe9a8", textShadow: "0 2px 0 rgba(58,38,0,.95)" }}>
                 次は WAVE {play.wave + 1}/{wavesOf(ep)}{play.wave + 1 >= wavesOf(ep) ? "・最終ウェーブ" : ""}
               </p>
+              {ep.n === 2 ? (
+                <img src={reiNormal} alt="" draggable={false} aria-hidden="true" data-nda-ep2-rei-icon="v1"
+                  className="relative mx-auto mt-3 block select-none"
+                  style={{ width: "min(120px,30vw)", aspectRatio: "1", objectFit: "contain", filter: "brightness(0) drop-shadow(0 0 18px rgba(190,80,255,.85))", opacity: 0.85, animation: "ndaAdvBob 1.5s ease-in-out infinite" }} />
+              ) : (
               <span aria-hidden="true" className="relative mx-auto mt-3 block"
                 style={{
                   width: "min(120px,30vw)", aspectRatio: "1",
@@ -2099,6 +2118,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                   filter: "brightness(0) drop-shadow(0 0 18px rgba(190,80,255,.85))",
                   opacity: 0.85, animation: "ndaAdvBob 1.5s ease-in-out infinite",
                 }} />
+              )}
               <p className="relative text-[13px] font-black tracking-[.35em]" style={{ color: "#ffd9ff", textShadow: "0 2px 0 rgba(58,0,60,.9)" }}>NEXT</p>
             </div>
           )}

@@ -2,8 +2,14 @@
 import moguranekoArt from "../assets/moguraneko-art.webp";
 import tsuyotsuyoDragonArt from "../assets/tsuyotsuyo-dragon-art.webp";
 import saikyoPenguinArt from "../assets/saikyo-penguin-art.webp";
+import turtleKingArt from "../assets/turtle-king-art.webp"; // nda-ep2-wave2-v1
+import omatsuriManArt from "../assets/omatsuri-man-art.webp";
+import ultraBirdArt from "../assets/ultra-bird-art.webp";
 export const ART: Record<string, { src: string; objectPosition: string }> = {
   "moguraneko": { src: moguranekoArt, objectPosition: "50% 42%" },
   "tsuyotsuyo-dragon": { src: tsuyotsuyoDragonArt, objectPosition: "50% 42%" },
   "saikyo-penguin": { src: saikyoPenguinArt, objectPosition: "50% 42%" },
+  "turtle-king": { src: turtleKingArt, objectPosition: "50% 42%" }, // nda-ep2-wave2-v1
+  "omatsuri-man": { src: omatsuriManArt, objectPosition: "50% 42%" },
+  "ultra-bird": { src: ultraBirdArt, objectPosition: "50% 42%" },
 };
