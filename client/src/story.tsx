@@ -1503,8 +1503,9 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     const speakers = new Set(lines.map((l) => l.who));
     const cast: Cast[] = [];
     // 主人公は一人称のため立ち絵を出さない。レイは第2話から同行。
-    // nda-story-cast-layout-v2: 立ち位置・大きさは描画側のスロットで
-    // 一元管理する（レイ左／カイル右／妖精は主人の肩／チュリア中央上）。
+    // nda-story-cast-sides-v1: 立ち位置・大きさは描画側の左右スロットで
+    // 一元管理する（全キャラ左右両対応・妖精も中央上固定なし。
+    // sideは絵の本来の向きで、反対側では反転する）。
     if (speakers.has("レイ")) cast.push({ who: "レイ", img: reiNormal, side: "left" });
     if (speakers.has("カイル")) cast.push({ who: "カイル", img: faceKyleSerious, side: "right" });
     // チュリアは妖精らしく小さく、浮いて表示。第1話の広場など
@@ -1785,6 +1786,28 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     }
     const visibleWho = new Set(line.who ? recentSpeakers : recentSpeakers.slice(0, 1));
     const prevSpeaker = line.who ? (recentSpeakers[1] ?? "") : "";
+    // nda-story-cast-sides-v1: 全キャラ（チュリア等の妖精含む）を
+    // 左右どちらにも置けるよう、登場順に左→右と割り当てる。
+    // 新しい話者は直前話者の反対側へ入り、その側の旧保持者と
+    // 入れ替わる。中央上固定のスロットは使わない。
+    const castWho = new Set(adv.cast.map((c) => c.who));
+    const sideOf = new Map<string, "left" | "right">();
+    let lastSpeaker = "";
+    for (let j = 0; j <= Math.min(adv.idx, adv.lines.length - 1); j++) {
+      const l = adv.lines[j]!;
+      const w = resolveWho(l);
+      if (!l.who || !w || !castWho.has(w)) continue;
+      if (!sideOf.has(w)) {
+        const side: "left" | "right" = !lastSpeaker || !sideOf.has(lastSpeaker)
+          ? "left"
+          : sideOf.get(lastSpeaker) === "left" ? "right" : "left";
+        for (const [k, v] of Array.from(sideOf)) {
+          if (v === side && k !== lastSpeaker) sideOf.delete(k);
+        }
+        sideOf.set(w, side);
+      }
+      lastSpeaker = w;
+    }
     return (
       <div className="font-dot fixed inset-0 z-40 overflow-hidden"
         style={{ background: "#1a1206" }}
@@ -1886,35 +1909,28 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               const churiaNotYet = c.who === "チュリア" && churiaPopIdx >= 0 && adv.idx < churiaPopIdx;
               // 退場も一瞬で消さず、横へ下がりながらフェードアウト
               const onStage = showCast && visibleWho.has(c.who) && !churiaNotYet && !kyleNotYet && !meriaNotYet && !lumiNotYet && !reiNotYet && !vanished;
-              // nda-story-cast-layout-v2: 固定スロットで被りを解消する。
-              // レイ左／カイル右、ルミはレイの内側の肩、メリアはカイルの
-              // 外側の肩、チュリアは中央上（人間が片方だけなら空き側上、
-              // 主人公側の妖精として会話窓にも顔にも被らない位置）。
-              const hasRei = adv.cast.some((x) => x.who === "レイ");
-              const hasKyle = adv.cast.some((x) => x.who === "カイル");
-              // nda-story-cast-big-v1: 人間は大きく、妖精は小さく低く（会話窓裏・最大2体維持）
-              const slot = c.who === "レイ"
-                ? { left: hasKyle ? "-3%" : "1%", bottom: "-14%", width: hasKyle ? "52%" : "56%" }
-                : c.who === "カイル"
-                  ? { left: hasRei ? "42%" : "36%", bottom: "-14%", width: hasRei ? "62%" : "64%" }
-                  : c.who === "ルミ"
-                    ? { left: "34%", bottom: "24%", width: "18%" }
-                    : c.who === "メリア"
-                      ? { left: "78%", bottom: "22%", width: "18%" }
-                      : hasRei && hasKyle
-                        ? { left: "41.5%", bottom: "30%", width: "17%" }
-                        : hasRei
-                          ? { left: "72%", bottom: "22%", width: "18%" }
-                          : hasKyle
-                            ? { left: "10%", bottom: "22%", width: "18%" }
-                            : { left: "40%", bottom: "16%", width: "20%" };
+              // nda-story-cast-sides-v1: 左右どちらのスロットにも置ける。
+              // 人間は大きく、妖精（チュリア・ルミ・メリア）は小さく低く。
+              // 1体だけの時は少し中央寄りの左右どちらか（中央固定なし）。
+              // 本来の向き（c.side）と反対側では反転して内側を向かせる。
+              const side = sideOf.get(c.who) ?? c.side;
+              const flip = side !== c.side;
+              const alone = visibleWho.size <= 1;
+              const humanWidth = c.who === "カイル" ? 62 : 56;
+              const slot = c.small
+                ? side === "left"
+                  ? { left: alone ? "16%" : "5%", bottom: "22%", width: "18%" }
+                  : { left: alone ? "66%" : "77%", bottom: "22%", width: "18%" }
+                : side === "left"
+                  ? { left: alone ? "6%" : "-2%", bottom: "-14%", width: `${humanWidth}%` }
+                  : { left: `${(alone ? 94 : 102) - humanWidth}%`, bottom: "-14%", width: `${humanWidth}%` };
               // 直前話者（2体目の聞き手）は後ろで暗く下げる
               const wasPrev = !speaking && prevSpeaker === c.who;
               const narration = !line.who;
               const towardCenter = parseFloat(slot.left) + parseFloat(slot.width) / 2 < 50 ? 1 : -1;
               return (
                 <div key={`${c.who}-${i}`} aria-hidden="true"
-                  data-nda-story-cast="v3-two" data-who={c.who}
+                  data-nda-story-cast="v3-two" data-who={c.who} data-side={side}
                   data-speaking={speaking && onStage ? "1" : wasPrev && onStage ? "prev" : "0"}
                   className="pointer-events-none absolute select-none"
                   style={{
@@ -1923,7 +1939,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                     visibility: onStage ? "visible" : "hidden",
                     // 話者は前へ・少し大きく、聞き手は後ろへ、直前話者は
                     // さらに後ろへ。退場時は来た側へ下がりながら消える
-                    transform: !onStage
+                    transform: (!onStage
                       ? `translateX(${towardCenter > 0 ? "-34%" : "34%"}) translateY(4%) scale(.94)`
                       : speaking
                         ? `translateX(${towardCenter * (c.small ? 2 : 3)}%) translateY(${c.small ? "-3%" : "-1.2%"}) scale(${c.small ? 1.12 : 1.06})`
@@ -1931,7 +1947,8 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                           ? "translateX(0) translateY(2.5%) scale(.93)"
                           : narration
                             ? "translateX(0) translateY(1%) scale(.98)"
-                            : "translateX(0) translateY(1.5%) scale(.96)",
+                            : "translateX(0) translateY(1.5%) scale(.96)")
+                      + (flip ? " scaleX(-1)" : ""),
                     transformOrigin: "50% 100%",
                     filter: !onStage || speaking
                       ? "brightness(1.06) saturate(1.06) drop-shadow(0 10px 18px rgba(0,0,0,.55))"
@@ -1953,7 +1970,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                       animation: !onStage ? undefined
                         : scene === "pop" && c.who === "チュリア" && line.who === "チュリア" ? "ndaAdvPop .55s cubic-bezier(.2,1.6,.4,1)"
                         : c.small ? `ndaAdvFloat 2.2s ease-in-out ${i * 0.35}s infinite`
-                        : c.side === "left" ? "ndaAdvEnterLeft .5s ease" : "ndaAdvEnterRight .5s ease",
+                        : side === "left" ? "ndaAdvEnterLeft .5s ease" : "ndaAdvEnterRight .5s ease",
                     }} />
                 </div>
               );
@@ -1975,23 +1992,27 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                 スキップ
               </button>
             )}
+            {/* nda-story-choice-overlay-v1: 選択肢は舞台内の絶対配置
+                オーバーレイ。通常フローに入れると舞台が縮んで立ち絵・
+                妖精が上へずれるため、配置計算に一切影響させない。
+                会話窓の上（舞台下端）に重ね、顔・妖精には被らない。 */}
+            {line.choice && adv.picked?.[adv.idx] == null && lineDone && (
+              <div data-nda-story-choice="overlay-v1" className="absolute inset-x-0 bottom-3 z-30 flex flex-col items-center gap-3 px-6" style={{ animation: "ndaAdvRise .3s ease both" }}>
+                {line.choice.options.map((opt, i) => (
+                  <button key={opt} type="button" aria-label={`選択肢：${opt}`}
+                    className="nda-adv-btn w-[min(360px,86vw)] rounded-full px-6 py-3.5 text-[19px] font-black"
+                    style={opt === "はい"
+                      ? { background: "linear-gradient(180deg,#ff8a7a,#e8321e)", color: "#ffffff", border: "3px solid #8f1408", boxShadow: "0 8px 22px rgba(0,0,0,.45)", textShadow: "0 2px 0 rgba(90,10,0,.8)" }
+                      : opt === "いいえ"
+                        ? { background: "linear-gradient(180deg,#7cc7ff,#1e6fe8)", color: "#ffffff", border: "3px solid #0b3f8f", boxShadow: "0 8px 22px rgba(0,0,0,.45)", textShadow: "0 2px 0 rgba(0,30,90,.8)" }
+                        : { background: "linear-gradient(180deg,#ffffff,#dff1ff)", color: "#4a3200", border: "3px solid #c9962e", boxShadow: "0 8px 22px rgba(0,0,0,.45)" }}
+                    onClick={(e) => { e.stopPropagation(); pickChoice(i); }}>
+                    {opt}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
-          {line.choice && adv.picked?.[adv.idx] == null && lineDone && (
-            <div className="relative z-20 flex flex-col items-center gap-3 px-6 pb-3" style={{ animation: "ndaAdvRise .3s ease both" }}>
-              {line.choice.options.map((opt, i) => (
-                <button key={opt} type="button" aria-label={`選択肢：${opt}`}
-                  className="nda-adv-btn w-[min(360px,86vw)] rounded-full px-6 py-3.5 text-[19px] font-black"
-                  style={opt === "はい"
-                    ? { background: "linear-gradient(180deg,#ff8a7a,#e8321e)", color: "#ffffff", border: "3px solid #8f1408", boxShadow: "0 8px 22px rgba(0,0,0,.45)", textShadow: "0 2px 0 rgba(90,10,0,.8)" }
-                    : opt === "いいえ"
-                      ? { background: "linear-gradient(180deg,#7cc7ff,#1e6fe8)", color: "#ffffff", border: "3px solid #0b3f8f", boxShadow: "0 8px 22px rgba(0,0,0,.45)", textShadow: "0 2px 0 rgba(0,30,90,.8)" }
-                      : { background: "linear-gradient(180deg,#ffffff,#dff1ff)", color: "#4a3200", border: "3px solid #c9962e", boxShadow: "0 8px 22px rgba(0,0,0,.45)" }}
-                  onClick={(e) => { e.stopPropagation(); pickChoice(i); }}>
-                  {opt}
-                </button>
-              ))}
-            </div>
-          )}
           {/* 会話窓（nda-conv-dot-grad-v1: 高ドット質感＋キャラごと基調グラデ。
               生成画像風装飾なし・文字は濃色で読みやすさ維持） */}
           <div className="relative z-20 px-3 pb-4" data-nda-conv-window="dot-grad-v1" style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}>
