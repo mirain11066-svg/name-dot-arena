@@ -1,3 +1,8 @@
+// nda-story-kyle-dot-v3 (2026-12-28): カイル・メリアは実際に
+// 登場する行（第1話はkyle-in／メリアの自己紹介）より前は立ち絵を
+// 一切出さない（暗転・広場・石像・チュリア会話・宝箱・襲撃中も）。
+// カイル全9差分をゲーム風ドット絵に作り直し（剣なし・腰のカード
+// ケース・カード3枚・召喚差分・表情9種を維持）。
 // nda-story-kyle-v2 (2026-12-28): カイルを参考風（赤スカーフ・
 // 鎧・腰のカードケース、剣なし）に作り直し、真剣・笑顔・驚き・
 // 叫ぶ・考え中・悲しみ・爆笑・カード3枚・召喚ポーズをシーン・
@@ -1694,14 +1699,28 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                 : c.who === "カイル"
                   ? kyleFaceFor(line.who, line.text, scene)
                   : speaking ? (faceFor(line.who, line.text, scene) ?? c.img) : c.img;
-              const appeared = c.who !== "カイル" || !["rustle", "ambush", "pinch"].includes(scene);
-              const meriaAppeared = c.who !== "メリア" || !["rustle", "ambush", "pinch", "kyle-in", "talk"].includes(scene) || line.who === "メリア";
+              // カイル・メリアは実際に登場する行より前は一切出さない。
+              // 登場行＝本人の初台詞／カイルはkyle-in／メリアはmeria
+              // 場面／レイが名前を呼んで気づく行、のうち最も早いもの。
+              // 第1話では暗転・広場・石像・チュリア会話・宝箱・襲撃の
+              // 間は2人とも非表示で、カイルは助けに入る行、メリアは
+              // 自己紹介の行から現れる。再会話でも同じ扱い。
+              const appearIdx = (who: string, sceneName: string) => adv.lines.findIndex((l) =>
+                l.who === who || l.scene === sceneName
+                || (l.who === "レイ" && l.text.includes(who)));
+              const kyleIdx = appearIdx("カイル", "kyle-in");
+              const meriaIdx = appearIdx("メリア", "meria");
+              const kyleNotYet = c.who === "カイル" && kyleIdx >= 0 && adv.idx < kyleIdx;
+              const meriaNotYet = c.who === "メリア" && meriaIdx >= 0 && adv.idx < meriaIdx;
+              // 第1話の別れ：人混みへ消えていく地の文では2人とも退場
+              const vanished = (c.who === "カイル" || c.who === "メリア")
+                && scene === "farewell" && !line.who && line.text.includes("消えていった");
               // チュリアは石像を調べた後のpop場面で初めて現れる。
               // それより前の行では立ち絵を一切出さない。
               const churiaPopIdx = adv.lines.findIndex((l) => l.scene === "pop");
               const churiaNotYet = c.who === "チュリア" && churiaPopIdx >= 0 && adv.idx < churiaPopIdx;
               // 退場も一瞬で消さず、横へ下がりながらフェードアウト
-              const onStage = appeared && meriaAppeared && showCast && !churiaNotYet;
+              const onStage = showCast && !churiaNotYet && !kyleNotYet && !meriaNotYet && !vanished;
               const sameSide = adv.cast.filter((x) => x.side === c.side);
               const sideIdx = sameSide.indexOf(c);
               return (
