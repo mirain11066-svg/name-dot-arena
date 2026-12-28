@@ -18,7 +18,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import guideSprite from "./assets/churia-guide-v3.webp"; // 案内役チュリア（カードの妖精）
-import storySprites from "./assets/story-sprites.webp"; // nda-tutorial-battle-v1 王国に現れる敵（スライム）
+import tutorialSlimeArt from "./assets/tutorial-slime-original.webp"; // nda-tutorial-slime-original-v1 オリジナルスライム（透過・カード枠なし）
 import kingdomPlazaBg from "./assets/kingdom-plaza-gacha-bg.webp"; // nda-ep1-ep2-rewrite-v1 王国の広場＋ネームドガチャ機（敵出現時に背景にガチャがある）
 import monsterBeetleArt from "./assets/monster-beetle-art.webp"; // nda-tutorial-foes-v1
 import barbarianArt from "./assets/barbarian-art.webp"; // nda-tutorial-foes-v1
@@ -286,13 +286,28 @@ function WaitWindow({ text, top, battle }: { text: string; top?: number; battle?
 // 場面の中で出す。全面を覆う不透明な背景で、下の画面
 // （デッキ／バトル結果等）が見えないようにする。
 function KingdomPlazaScene() {
+  // nda-plaza-gacha-fit-v1 (2026-12-29 未來スクショ指摘): 背景絵は
+  // 640x1138でスマホ縦画面より横長なためcoverだと左右が切れて
+  // 右下の広場ガチャが巨大化し右端・下が見切れた。本体はcontainで
+  // 全体（ガチャ含む）を収め、余白は同じ絵のぼかしcoverで埋める。
   return (
     <div aria-hidden="true" style={{
       position: "fixed", inset: 0, zIndex: 90, pointerEvents: "none",
-      backgroundColor: "#f7ead0",
-      backgroundImage: `linear-gradient(180deg, rgba(255,246,221,0.08), rgba(90,55,10,0.22)), url(${kingdomPlazaBg})`,
-      backgroundSize: "cover", backgroundPosition: "center",
-    }} />
+      overflow: "hidden", backgroundColor: "#f7ead0",
+    }}>
+      <div style={{
+        position: "absolute", inset: -24,
+        backgroundImage: `url(${kingdomPlazaBg})`,
+        backgroundSize: "cover", backgroundPosition: "center",
+        filter: "blur(18px) brightness(1.05) saturate(1.05)",
+      }} />
+      <div style={{
+        position: "absolute", inset: 0,
+        backgroundImage: `linear-gradient(180deg, rgba(255,246,221,0.08), rgba(90,55,10,0.22)), url(${kingdomPlazaBg})`,
+        backgroundSize: "contain", backgroundPosition: "center",
+        backgroundRepeat: "no-repeat",
+      }} />
+    </div>
   );
 }
 const PLAZA_SCENE_STEPS = new Set([
@@ -935,27 +950,18 @@ export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon, onG
             onClick={() => { setStep("battle-fight"); onStartBattle?.(); }}
             className="font-dot"
             style={{
-              pointerEvents: "auto", cursor: "pointer", border: "3px solid #a855f7",
+              // nda-tutorial-foes-transparent-v2: カード／パネル表示に
+              // せず、カードから飛び出した透過モンスターそのまま。
+              pointerEvents: "auto", cursor: "pointer", border: "none",
               borderRadius: 24, padding: "18px 34px 14px", color: "#fff",
-              background: "radial-gradient(circle at 50% 38%, rgba(147,51,234,0.55), rgba(30,5,55,0.92) 78%)",
-              boxShadow: "0 0 34px rgba(168,85,247,0.8), 0 10px 28px rgba(0,0,0,0.5)",
+              background: "radial-gradient(circle at 50% 42%, rgba(147,51,234,0.42), rgba(30,5,55,0) 72%)",
               animation: "nda-tut-enemy-bob 1.1s ease-in-out infinite",
             }}
           >
             <style>{`@keyframes nda-tut-enemy-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}`}</style>
             <span aria-hidden="true" style={{ display: "flex", alignItems: "flex-end", justifyContent: "center", gap: 4 }}>
               <img src={monsterBeetleArt} alt="" draggable={false} style={{ width: 96, height: 120, objectFit: "contain", filter: "drop-shadow(0 0 14px rgba(220,120,255,0.85))" }} />
-            <span
-              aria-hidden="true"
-              style={{
-                display: "block", width: 130, height: 130, margin: "0 auto",
-                backgroundImage: `url(${storySprites})`,
-                backgroundSize: "400% 200%",
-                backgroundPosition: "0% 100%",
-                imageRendering: "pixelated",
-                filter: "drop-shadow(0 0 16px rgba(220,120,255,0.95))",
-              }}
-            />
+              <img src={tutorialSlimeArt} alt="" draggable={false} style={{ width: 130, height: 130, objectFit: "contain", filter: "drop-shadow(0 0 16px rgba(220,120,255,0.95))" }} />
               <img src={barbarianArt} alt="" draggable={false} style={{ width: 96, height: 120, objectFit: "contain", filter: "drop-shadow(0 0 14px rgba(220,120,255,0.85))" }} />
             </span>
             <span style={{ display: "block", marginTop: 6, fontSize: 20, fontWeight: 900, textShadow: "0 2px 0 #3a005c" }}>
