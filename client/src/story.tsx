@@ -1,3 +1,7 @@
+// nda-story-kyle-v2 (2026-12-28): カイルを参考風（赤スカーフ・
+// 鎧・腰のカードケース、剣なし）に作り直し、真剣・笑顔・驚き・
+// 叫ぶ・考え中・悲しみ・爆笑・カード3枚・召喚ポーズをシーン・
+// 台詞ごとに適用。カイルはネームドマスター。
 // nda-story-churia-faces-chest-v1 (2026-12-28): チュリア表情差分
 // 考え中・おとぼけ・悲しみ・爆笑・真顔を追加し、シーン・台詞と
 // 他者の台詞への反応で自動切替。第1話デミラの森で襲われる前に
@@ -92,6 +96,11 @@ import faceKyleSerious from "./assets/story-face-kyle-serious.webp";
 import faceKyleShock from "./assets/story-face-kyle-shock.webp";
 import faceKyleSmile from "./assets/story-face-kyle-smile.webp";
 import faceKyleShout from "./assets/story-face-kyle-shout.webp";
+import faceKyleThink from "./assets/story-face-kyle-think.webp";
+import faceKyleSad from "./assets/story-face-kyle-sad.webp";
+import faceKyleLaugh from "./assets/story-face-kyle-laugh.webp";
+import faceKyleCards from "./assets/story-face-kyle-cards.webp";
+import faceKyleSummon from "./assets/story-face-kyle-summon.webp";
 import faceMeriaHappy from "./assets/story-face-meria-happy.webp";
 import faceMeriaWorry from "./assets/story-face-meria-worry.webp";
 import faceMeriaShock from "./assets/story-face-meria-shock.webp";
@@ -305,14 +314,24 @@ function churiaFaceFor(who: string, text: string, scene: string): string {
   if (scene === "escort" || scene === "talk") return faceChuriaThink;
   return faceChuriaHappy;
 }
+// カイル差分：助ける時はカード召喚ポーズ、カードの話では
+// 手に3枚、他は表情をシーン・台詞と他者への反応で切り替える。
+function kyleFaceFor(who: string, text: string, scene: string): string {
+  if (scene === "kyle-in" || /召喚/.test(text)) return faceKyleSummon;
+  if (/危ない|下がって|任せろ|城門はもうすぐ|船を出せ|掴まれ|引き受ける|避難させる|援護する|思いっきり戦って|城へ行け|街は俺が守る|足場は俺に/.test(text)) return faceKyleShout;
+  if (/チュリア……？|お前がついてる|まさか|どうやってここまで/.test(text)) return faceKyleShock;
+  if (scene === "farewell" && !/ありがとう|礼はいらない/.test(text)) return faceKyleSad;
+  if (/騒ぎの中心|命あっての|無理だと思ったら|強くなっていろ|また会うこともあるだろう|人影が|避難した/.test(text)) return faceKyleSad;
+  if (/あはは|ははは|笑|嬉しい|褒められる|見事だ|よくやった|守れた|無事だし/.test(text)) return faceKyleLaugh;
+  if (/調べ|調査|報告|なるほど|見ての通り|欠片|邪霊化|原因|手紙|読んだ|聞く|らしい|かもしれない|中心は|足場も熱も|用意しておけ|霧が濃い/.test(text)) return faceKyleThink;
+  if (/俺のカード|カードを戻す|元のカード|カードケース|デッキ|一緒に戦|戦いたい|カードで戦う|カードの子と一緒に/.test(text)) return faceKyleCards;
+  if (/ありがとう|礼はいらない|間に合った|ふう|また会おう|頼む|お願い|任せた|大丈夫|平気|気持ちは嬉しい/.test(text)) return faceKyleSmile;
+  if (scene === "escort" && /カード/.test(text)) return faceKyleCards;
+  return faceKyleSerious;
+}
 function faceFor(who: string, text: string, scene: string): string | null {
   if (who === "チュリア" || (who === "???" && scene !== "kyle-in")) return churiaFaceFor(who, text, scene);
-  if (who === "カイル" || (who === "???" && scene === "kyle-in")) {
-    if (scene === "kyle-in" || /危ない|下がって|任せろ|城門はもうすぐ|船を出せ|掴まれ/.test(text)) return faceKyleShout;
-    if (/チュリア……？|お前がついてる/.test(text)) return faceKyleShock;
-    if (/ありがとう|礼はいらない|また会う|強くなっていろ|間に合った|ふう|見事だ|よくやった/.test(text)) return faceKyleSmile;
-    return faceKyleSerious;
-  }
+  if (who === "カイル" || (who === "???" && scene === "kyle-in")) return kyleFaceFor(who, text, scene);
   if (who === "レイ") {
     if (/すご|憧|かっこ|やった|勝|見事/.test(text)) return reiAdmire;
     if (/えっ|なに|何|まさか|来た|危な/.test(text)) return reiSurprise;
@@ -778,7 +797,7 @@ const DEEP_PRE: Record<number, (p: string) => Line[]> = {
     L("チュリア", "ええ、マスター。その気持ちが、アタシは好きよ"),
   ],
   8: (p) => [
-    L("レイ", "街の掲示板に、カイルの名前がある。『ネームドソルジャー・カイル、調査中』だって"),
+    L("レイ", "街の掲示板に、カイルの名前がある。『ネームドマスター・カイル、調査中』だって"),
     L("チュリア", "あら、人気者ねぇ。あの子、昔から真面目一筋なのよ"),
     L("レイ", "チュリアさんはカイルと昔から知り合いなのか？"),
     L("チュリア", "ふふ、どうだったかしら。……ほらマスター、城の方が騒がしいわ"),
@@ -1083,13 +1102,13 @@ const movieLines = (p: string): Line[] => [
   L("チュリア", "マスター、まだカードを持ってないから戦えないわ……！", "pinch"),
   L("", "くっ……！　囲まれた……！", "pinch"),
   L("???", "危ない、下がってろ！", "kyle-in"),
-  L("", "駆け込んだ男の一閃に、モンスターたちは森の奥へ逃げていった。", "talk"),
-  L("カイル", "ふう……間に合った。俺はカイル、ネームドソルジャーだ。王国に用があって向かっているところだ。", "talk"),
+  L("", "駆け込んだ男がカードを掲げると光が溢れ、召喚されたモンスターの影に、襲ってきたモンスターたちは森の奥へ逃げていった。", "talk"),
+  L("カイル", "ふう……間に合った。俺はカイル、ネームドマスターだ。王国に用があって向かっているところだ。", "talk"),
   L("メリア", "あたしはメリア、カイルのカードの妖精だよ！　はじめまして！", "meria"),
   L("チュリア", "あら、カイルにメリアじゃない。……久しぶりねぇ♡", "talk"),
   L("カイル", "チュリア……？　お前がついてるってことは、こいつが新しいマスターか。……今はいい、王国まで案内する。ついて来い。", "escort"),
   L("", "カイルは、どうしてアリーナ王国へ向かっているんだ？", "escort"),
-  L("カイル", "俺はネームドソルジャーとして、各地でカードからモンスターが飛び出す騒ぎを調べている。王都へ戻って、集めた情報を報告するのが目的だ。", "escort"),
+  L("カイル", "俺はネームドマスターとして、各地でカードからモンスターが飛び出す騒ぎを調べている。王都へ戻って、集めた情報を報告するのが目的だ。", "escort"),
   L("メリア", "カイルのお仕事は、暴れたモンスターを元のカードに戻すことだよ。あたしも一緒に各地を回ってるの！", "escort"),
   L("カイル", "森の道はこっちだ。足元に気をつけろ。", "escort"),
   L("", "さっきのモンスター、目が紫色に光ってた。あれが騒ぎの正体か？", "escort"),
@@ -1213,7 +1232,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
       const im = new Image(); im.decoding = "async"; im.src = ep.bg;
     }
     const idle2 = window.setTimeout(() => {
-      for (const src of [dopaBurst, dopaConfetti, dopaBossAura, dopaLaurel, dopaFrame, dopaUnlock, chestGold, cpCoin, gachaTicket, faceChuriaHappy, faceChuriaWorry, faceChuriaShock, faceChuriaSly, faceChuriaThink, faceChuriaSilly, faceChuriaSad, faceChuriaLaugh, faceChuriaSerious, faceKyleSerious, faceKyleShout, faceMeriaHappy]) {
+      for (const src of [dopaBurst, dopaConfetti, dopaBossAura, dopaLaurel, dopaFrame, dopaUnlock, chestGold, cpCoin, gachaTicket, faceChuriaHappy, faceChuriaWorry, faceChuriaShock, faceChuriaSly, faceChuriaThink, faceChuriaSilly, faceChuriaSad, faceChuriaLaugh, faceChuriaSerious, faceKyleSerious, faceKyleShout, faceKyleSmile, faceKyleShock, faceKyleThink, faceKyleSad, faceKyleLaugh, faceKyleCards, faceKyleSummon, faceMeriaHappy]) {
         const im = new Image(); im.decoding = "async"; im.src = src;
       }
     }, 1200);
@@ -1669,10 +1688,12 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               const speaking = line.who === c.who
                 || (c.who === "チュリア" && line.who === "???" && scene !== "kyle-in")
                 || (c.who === "カイル" && line.who === "???" && scene === "kyle-in");
-              // チュリアは他者・地の文の間もシーンに反応して表情を変える
+              // チュリア・カイルは他者・地の文の間もシーンに反応して表情を変える
               const face = c.who === "チュリア"
                 ? churiaFaceFor(line.who, line.text, scene)
-                : speaking ? (faceFor(line.who, line.text, scene) ?? c.img) : c.img;
+                : c.who === "カイル"
+                  ? kyleFaceFor(line.who, line.text, scene)
+                  : speaking ? (faceFor(line.who, line.text, scene) ?? c.img) : c.img;
               const appeared = c.who !== "カイル" || !["rustle", "ambush", "pinch"].includes(scene);
               const meriaAppeared = c.who !== "メリア" || !["rustle", "ambush", "pinch", "kyle-in", "talk"].includes(scene) || line.who === "メリア";
               // チュリアは石像を調べた後のpop場面で初めて現れる。
