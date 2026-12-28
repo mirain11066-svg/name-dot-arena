@@ -1,3 +1,4 @@
+// nda-story-name-color-v1 (2026-12-29 未來指示): チュートリアル会話も地名・固有の場所は赤文字、人名は緑文字（conv-highlight.tsx、ネームドガチャ赤は維持し全出現に適用）。
 // nda-tutorial-act-v1 (2026-12-25): 説明だけでなく実際に引かせる。
 // ガチャ（モンスター→SPカード）を名前入力→チケット投入→ダイヤル→
 // カード入手まで実操作し、デッキ編成も新規作成→モンスター追加→
@@ -23,6 +24,7 @@ import monsterBeetleArt from "./assets/monster-beetle-art.webp"; // nda-tutorial
 import barbarianArt from "./assets/barbarian-art.webp"; // nda-tutorial-foes-v1
 import { playTypeBlip } from "./audio";
 import type { Card } from "./game";
+import { renderConvText } from "./conv-highlight"; // nda-story-name-color-v1
 
 export type TutorialKind = "summon" | "deck" | "battle";
 type TutorialMark = "done" | "skipped";
@@ -195,13 +197,12 @@ function useTypeText(text: string) {
     return () => window.clearInterval(id);
   }, [text]);
   const shownText = text.slice(0, shown);
-  const hi = shownText.indexOf("ネームドガチャ");
   return {
     typing,
     complete: () => { fullRef.current = true; setShown(text.length); },
     node: (
       <span className="font-dot nda-conv-text" aria-live="polite">
-        {hi < 0 ? shownText : <>{shownText.slice(0, hi)}<span style={{ color: "#e11d48" }}>ネームドガチャ</span>{shownText.slice(hi + 7)}</>}
+        {renderConvText(shownText)}
         {typing && <span aria-hidden="true">▌</span>}
       </span>
     ),

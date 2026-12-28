@@ -1,3 +1,4 @@
+// nda-story-name-color-v1 (2026-12-29 未來指示): 会話ウィンドウ内の地名・固有の場所は赤文字、人名は緑文字（conv-highlight.tsx、全話・サブ・選択肢）。
 // nda-ep1-ep2-rewrite-v1 (2026-12-29 未來指示): 第1話広場モンスター出現までの会話・流れを最新情報で0から一新（名前表示なし・石像の後ろからチュリア・広場背景にネームドガチャ機・広場/森/王国BGM）。第2話「森を進む」作り直し（レイ憧れ・妖精不在・選択肢2回・Wave1/2固定デッキ・深堀り/記憶統合）。レイ応援（第3話以降1ターン目）・カイル援護（第8/12/14話2ターン目）カットイン連携。
 // nda-story-map-fullscreen-v1 (2026-12-29 未來指示「ストーリーマップ、全画面で広大に」「話って書かないで。UIも全て整えて」): マップは画面いっぱい（上部UI・下部ナビはストーリー中非表示、safe-area内側にUIを重ねる）。初期はマップを広く見せ、下部シートは場所名・メイン／サブ・出発だけのコンパクト表示、「詳しく」で詳細・デッキ・報酬をシート内スクロールで開く。地点はタップ選択のまま（歩行復活なし）。色優先は目的地赤＞サブ残り水色＞全クリア金ピカピカ＞未解放灰を維持。画面表記から「第n話」等を外し、地点名・タイトルで示す（内部の話番号・解放・報酬・あいことばは不変）。
 // nda-story-cast-two-v4 (2026-12-29): ADV表示は現在話者＋直前話者の最大2体、地の文は直近話者1体。深堀り・記憶・選択肢は話ごとの山場前アンカーへ移し、締め台詞を最後に固定。ルミ／カイル在否と呼称を整理し、レイ8差分をカイル作画寄りの等身へ差し替え。
@@ -194,6 +195,7 @@ import { api } from "./api";
 import type { Card } from "./game";
 import { pickStoryEnemyKind, pickStoryEnemyKinds, preloadStorySheets, storySheetUrl, type StoryEnemyKind } from "./story-enemies";
 import { loadTutorialState } from "./tutorial";
+import { renderConvText } from "./conv-highlight"; // nda-story-name-color-v1
 
 import { viewModule } from "./lazy-recover"; // nda-chunk-recover-v1
 const BattleView = lazy(() => viewModule("battle", import("./battle"), "BattleView")); // nda-chunk-recover-v1 ストーリーウェーブ戦も自動回復
@@ -1365,7 +1367,7 @@ const movieLines = (p: string): Line[] => [
 ];
 
 // ---- ADV部品 ----
-function TypeText({ text, forceFull, onDone }: { text: string; forceFull: boolean; onDone: (d: boolean) => void }) {
+function TypeText({ text, forceFull, onDone, dark }: { text: string; forceFull: boolean; onDone: (d: boolean) => void; dark?: boolean }) {
   const [shown, setShown] = useState(0);
   const done = shown >= text.length;
   useEffect(() => { onDone(done); }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -1383,7 +1385,7 @@ function TypeText({ text, forceFull, onDone }: { text: string; forceFull: boolea
     }, 26);
     return () => window.clearInterval(id);
   }, [text]);
-  return <>{text.slice(0, shown)}{!done && <span aria-hidden="true">▌</span>}</>;
+  return <>{renderConvText(text.slice(0, shown), dark)}{!done && <span aria-hidden="true">▌</span>}</>; // nda-story-name-color-v1 地名赤・人名緑
 }
 
 const ADV_CSS = `
@@ -2138,7 +2140,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                         ? { background: "linear-gradient(180deg,#7cc7ff,#1e6fe8)", color: "#ffffff", border: "3px solid #0b3f8f", boxShadow: "0 8px 22px rgba(0,0,0,.45)", textShadow: "0 2px 0 rgba(0,30,90,.8)" }
                         : { background: "linear-gradient(180deg,#ffffff,#dff1ff)", color: "#4a3200", border: "3px solid #c9962e", boxShadow: "0 8px 22px rgba(0,0,0,.45)" }}
                     onClick={(e) => { e.stopPropagation(); pickChoice(i); }}>
-                    {opt}
+                    {renderConvText(opt)}
                   </button>
                 ))}
               </div>
@@ -2169,7 +2171,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                 style={{ background: `repeating-linear-gradient(90deg, ${convPalette(line.who).edge} 0 7px, rgba(255,255,255,.85) 7px 14px)`, opacity: isDark ? 0.5 : 0.9 }} />
               <p key={`line-${adv.idx}`} className="relative text-[19px] font-bold leading-[1.65]"
                 style={{ color: isDark ? "#f3e5c0" : "#4a3200", animation: "ndaAdvRise .28s ease both" }}>
-                <TypeText key={`${adv.idx}-${line.text}`} text={line.text} forceFull={forceFull} onDone={setLineDone} />
+                <TypeText key={`${adv.idx}-${line.text}`} text={line.text} forceFull={forceFull} onDone={setLineDone} dark={isDark} />
               </p>
               {lineDone && !(line.choice && adv.picked?.[adv.idx] == null) && (
                 <span aria-hidden="true" className="absolute bottom-2 right-5 text-[18px] font-black"
