@@ -17664,3 +17664,266 @@ body * { -webkit-text-stroke-width: 0.3px; }
   }
   .title-v4 .title-sparkle { opacity: .5; }
 }
+
+/* ===== nda-pc-layout-v1 (2026-12-29 未來指示「PC版すべて整える」):
+   1920x959監査の指摘をPC幅1024px以上だけで直す。スマホ
+   (1023px以下)は一切変えない。
+   - ガチャ: 旧PC 3列グリッド(チケット左下・機体細い・毎日
+     ポップアップが列幅100%で画面幅に巨大化)を無効化し、
+     機体中央大きく＋チケット真下中央680px＋ポップアップ
+     左下300px。
+   - 上部UI 1240px(バッジ見切れ・チケット札はみ出し解消)、
+     下部UI 1100px、本体1240px。
+   - バトル入口ソロバー1100px、モードセレクト920px。
+   - カード/コレクション切れ・下部ナビ潜り、デッキ/出撃整理、
+     バトル味方下端切れ・AUTO浮き、ショップ看板重なり、
+     設定860px、カバン等最大幅。タイトル・マップ・話は不変。 */
+@media (min-width: 1024px) {
+  /* ---- 本体・上部・下部 ---- */
+  main { max-width: 1240px !important; }
+  main:has(.battle-stage) { max-width: 1440px !important; }
+  .topbar { overflow: visible !important; z-index: 40; }
+  .topbar > div {
+    max-width: 1240px !important;
+    padding-inline: 12px !important;
+    gap: 10px !important;
+  }
+  .topbar-player { flex: 0 1 310px !important; min-width: 0 !important; }
+  .topbar-player-name { overflow: hidden; text-overflow: ellipsis; }
+  .topbar-cp { flex: 1 1 0 !important; min-width: 0 !important; }
+  .topbar-ticket {
+    flex: 0 0 338px !important;
+    overflow: visible !important;
+    padding-inline: 14px !important;
+  }
+  .topbar-ticket .nda-ticket-label { font-size: 12.5px !important; }
+  .rivals-top-icon { width: 48px !important; height: 48px !important; }
+  .rivals-nav > div { max-width: 1100px !important; gap: 8px !important; }
+  .rivals-nav button { min-height: 72px !important; }
+  .rivals-nav .rivals-nav-icon { width: 42px !important; height: 42px !important; }
+  .rivals-nav .rivals-nav-label { font-size: 14px !important; }
+
+  /* ---- ガチャ: 旧PCグリッド無効化・機体中央・チケット真下 ---- */
+  .summon-screen--gacha-only {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    grid-template-columns: none !important;
+    grid-template-rows: none !important;
+    padding-inline: 16px !important;
+    height: calc(var(--app-h, 100dvh) - 152px - var(--shell-bottom, 0px)) !important;
+    max-height: calc(var(--app-h, 100dvh) - 152px - var(--shell-bottom, 0px)) !important;
+  }
+  .summon-screen--gacha-only > * { width: auto !important; }
+  .summon-screen--gacha-only > .summon-stage {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    transform: none !important;
+    pointer-events: auto !important;
+    grid-column: auto !important;
+    grid-row: auto !important;
+  }
+  .summon-screen--gacha-only .gacha-stage {
+    flex: 1 1 auto;
+    min-height: 340px;
+    width: min(1180px, 100%);
+    height: auto;
+    max-height: none;
+    margin-inline: auto;
+  }
+  .summon-screen--gacha-only .gacha-2tier--art {
+    position: absolute;
+    left: 50%;
+    bottom: 8px;
+    transform: translateX(-50%);
+    height: calc(100% - 16px);
+    width: auto;
+    aspect-ratio: 508 / 1280;
+    max-width: 46vw;
+    z-index: 3;
+  }
+  .summon-screen--gacha-only .platinum-ticket {
+    width: min(680px, 92vw) !important;
+    max-width: min(680px, 92vw) !important;
+    margin: 10px auto 0 !important;
+    align-self: center !important;
+    flex: none !important;
+    position: relative !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    z-index: 5;
+  }
+  .summon-screen--gacha-only .gacha-dial-closeup,
+  .summon-screen--gacha-only .nda-ticket-spacer {
+    align-self: center !important;
+    flex: none !important;
+  }
+  .summon-screen--gacha-only:has(.summon-reveal) { overflow-y: auto !important; }
+  .summon-screen--gacha-only .summon-reveal { width: 100% !important; }
+  /* 毎日ポップアップ: 左下300px(旧グリッドの列幅100%巨大化を断つ) */
+  .summon-screen--gacha-only > .gacha-xshare-popup {
+    width: 300px !important;
+    max-width: calc(100vw - 32px) !important;
+    left: 16px !important;
+    right: auto !important;
+    bottom: calc(104px + var(--shell-bottom, 0px)) !important;
+  }
+  .nda-popup-left { width: min(360px, 86vw) !important; }
+
+  /* ---- バトル入口・モードセレクト ---- */
+  .rivals-home { max-width: 1240px !important; }
+  .rivals-home-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(360px, 430px) minmax(0, 1fr) !important;
+    column-gap: 28px !important;
+    align-items: center !important;
+  }
+  .rivals-arch { width: min(400px, 100%) !important; justify-self: center !important; }
+  button[aria-label^="ソロプレイ（モードセレクト"] {
+    max-width: 1100px !important;
+    margin-inline: auto !important;
+    margin-bottom: 18px !important;
+  }
+  .nda-mode-select-v1 > div { max-width: 920px !important; }
+  .nda-mode-select-banner { max-height: 190px !important; }
+  .nda-mode-select-name { font-size: 44px !important; }
+  .nda-mode-select-title { font-size: 40px !important; }
+  .nda-cpu-diff-btn { width: min(560px, 88vw) !important; }
+
+  /* ---- カードハブ・コレクション ---- */
+  main > div:has(.collection-hero-panel) > div {
+    max-width: 980px !important;
+  }
+  .nda-collection-pop {
+    max-width: 1180px !important;
+    padding-bottom: 132px !important;
+  }
+  /* ペイント/マイコレ入口: 背景なしで浮かないよう札に載せる */
+  .nda-collection-pop > div:first-child {
+    width: fit-content;
+    margin-left: auto;
+    padding: 6px;
+    border-radius: 999px;
+    background: rgba(255, 250, 240, 0.92);
+    border: 2px solid #b98d2f;
+    box-shadow: 0 3px 0 rgba(110, 79, 8, 0.65), 0 10px 22px rgba(74, 48, 8, 0.3);
+  }
+  .nda-collection-pop section[aria-label="コレクションの進み具合"] {
+    padding-inline: 18px !important;
+  }
+  .nda-collection-pop .nda-collection-quick {
+    grid-template-columns: repeat(8, minmax(0, 1fr)) !important;
+  }
+  .nda-collection-pop .nda-collection-quick > button,
+  .nda-collection-pop .nda-collection-quick > span > button {
+    font-size: 13.5px !important;
+    padding-inline: 4px !important;
+    overflow: visible !important;
+  }
+
+  /* ---- デッキ編成・出撃選択 ---- */
+  .deck-edit-screen {
+    max-width: 1100px;
+    margin-inline: auto;
+    padding-bottom: 132px !important;
+  }
+  .deck-edit-screen > div:first-child h2 {
+    font-size: 26px !important;
+    padding: 4px 18px;
+    border-radius: 999px;
+    background: rgba(255, 250, 240, 0.92);
+    border: 2px solid #b98d2f;
+    box-shadow: 0 3px 0 rgba(110, 79, 8, 0.65);
+  }
+  .deck-edit-screen > p {
+    width: fit-content;
+    margin-top: 8px !important;
+    padding: 3px 14px;
+    border-radius: 999px;
+    background: rgba(255, 250, 240, 0.88);
+  }
+  .deck-edit-screen > button {
+    max-width: 720px;
+    margin-inline: auto;
+    min-height: 56px !important;
+  }
+  .deck-edit-list { max-width: 1100px; margin-inline: auto; }
+  .deck-select-screen { max-width: 1100px !important; }
+  .deck-select-screen .deck-sortie-panel { max-width: 980px !important; }
+  .deck-select-screen .omakase-btn,
+  .deck-select-screen .deck-start-btn {
+    max-width: 720px !important;
+    margin-inline: auto !important;
+  }
+  .deck-select-screen .deck-list-grid {
+    grid-template-columns: repeat(auto-fit, minmax(420px, 540px)) !important;
+    justify-content: center !important;
+  }
+  .deck-select-screen .deck-scroll-list { padding-bottom: 24px !important; }
+
+  /* ---- バトル: 味方下端切れ・AUTO浮き ---- */
+  .battle-arena {
+    max-width: 1400px !important;
+    --battle-card-w: clamp(
+      150px,
+      min(
+        calc((var(--app-h, 100dvh) - 310px) * 0.335),
+        calc((100vw - 220px) / 3)
+      ),
+      300px
+    ) !important;
+    --battle-card-w-solo: min(
+      calc(var(--battle-card-w) * 1.38),
+      calc((var(--app-h, 100dvh) - 310px) * 0.46),
+      440px
+    ) !important;
+  }
+  .battle-arena .foe-row,
+  .battle-arena .ally-row {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    justify-content: center !important;
+  }
+  .battle-arena .foe-row { margin-top: 46px !important; }
+  .battle-arena .ally-row { margin-bottom: 14px !important; }
+  .nda-auto-surrender-wrap {
+    top: -60px !important;
+    right: 10px !important;
+    gap: 8px !important;
+  }
+  .nda-auto-battle-btn {
+    min-height: 48px !important;
+    padding: 6px 22px !important;
+    font-size: 16px !important;
+    border-radius: 14px !important;
+  }
+  .command-deck { max-width: 980px !important; margin-inline: auto !important; }
+
+  /* ---- ショップ・カバン ---- */
+  .shop-screen {
+    max-width: 1180px;
+    margin-inline: auto;
+    padding-bottom: 132px !important;
+  }
+  .nda-shop-shelf-v3 { min-height: calc(var(--app-h, 100dvh) - 230px) !important; }
+  .nda-shop-shelf-inner { padding-top: 96px !important; }
+  .nda-shop-awning { height: 36px !important; }
+  .nda-shop-sign { top: 44px !important; font-size: 22px !important; padding: 5px 26px !important; }
+  .nda-shop-lantern { top: 46px !important; }
+  .nda-shop-shelf-v3 .nda-shelf-item-icon { width: 96px !important; height: 96px !important; }
+  .nda-shop-shelf-v3 .nda-shelf-item-img { width: 84px !important; height: 84px !important; }
+  [role="dialog"][aria-label="カバン"] > div { max-width: 1100px !important; }
+
+  /* ---- 設定・その他 ---- */
+  main > div:has(> .other-heading) { max-width: 860px !important; }
+  .other-heading {
+    display: block !important;
+    width: fit-content;
+    margin-inline: auto;
+    text-align: center;
+  }
+}
