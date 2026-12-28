@@ -16869,3 +16869,35 @@ body * { -webkit-text-stroke-width: 0.3px; }
   letter-spacing: 0.14em; color: #ffe600;
   text-shadow: 0 2px 0 #7a2a00, 0 0 10px rgba(255,230,0,0.85);
 }
+
+/* nda-bottom-nav-v2 (2026-12-29 未來指示): 下部UI一新。背景バーは
+   なくし、参考画像のように濃紺の個別タイルを隙間あけて並べる。
+   アイコン大きめ＋下に色付きラベル、選択中は金に光って少し浮く。 */
+.rivals-nav {
+  background: none !important; border-top: none !important; box-shadow: none !important;
+  padding: 0 6px calc(var(--shell-bottom, 0px) + 6px) !important;
+  pointer-events: none;
+}
+.rivals-nav > div { gap: 5px; pointer-events: none; }
+.rivals-nav button {
+  pointer-events: auto;
+  min-height: 66px !important;
+  background: linear-gradient(180deg, #232c4e, #141a33 70%) !important;
+  border: 2px solid rgba(140,170,255,0.35) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 4px 0 rgba(6,8,20,0.85), 0 8px 16px rgba(0,0,0,0.4), inset 0 1.5px 0 rgba(255,255,255,0.22) !important;
+  color: #bfe3ff !important;
+  text-shadow: 0 1.5px 0 #000 !important;
+  padding: 5px 1px 4px !important;
+}
+.rivals-nav .rivals-nav-icon { width: 38px !important; height: 38px !important; object-fit: contain; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.55)); }
+.rivals-nav .rivals-nav-label { font-weight: 900; color: #7dd3fc; text-shadow: 0 1.5px 0 #000; }
+.rivals-nav button[aria-current="page"] {
+  background: linear-gradient(180deg, #3a2c5e, #241a44 70%) !important;
+  border-color: #f4c92f !important;
+  box-shadow: 0 4px 0 rgba(6,8,20,0.85), 0 0 18px rgba(244,201,47,0.75), inset 0 1.5px 0 rgba(255,255,255,0.3) !important;
+  transform: translateY(-5px);
+  color: #fff !important;
+}
+.rivals-nav button[aria-current="page"] .rivals-nav-label { color: #ffe27a; }
+.rivals-nav button:active { transform: translateY(1px); }

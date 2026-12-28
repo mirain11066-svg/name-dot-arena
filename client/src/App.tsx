@@ -59,7 +59,7 @@ import homeBgm7Url from "./assets/home-bgm-chill-lofi.mp3";
 // ホームBGM「ヒウンシティ」（未來添付・音圧上げ＋音量控えめ版）
 import hiunCityBgmUrl from "./assets/home-bgm-hiun-city.mp3";
 import { LoopPlayer, audioCtx, clearMusicDuck, duckMusicExcept, evictAudioBuffer, installAudioUnlock, loadAudioBuffer, playCoinFanfare, playCoinTick, playFileSe, seBus } from "./audio";
-import navSummonIcon from "./assets/nav-summon-icon.webp";
+import navSummonIcon from "./assets/nav-carddas-gacha.webp"; // nda-bottom-nav-v2 ガチャはカードダス機（召喚陣ではない）
 import castleTownBg from "./assets/castle-town-bg.webp";
 import homeCastleTownBrightBg from "./assets/home-castle-town-bright-bg.webp"; // nda-home-bg-castle-town-bright-v1
 import hiunCityBgArt from "./assets/hiun-city-art-v1.webp"; // nda-hiun-city-bg-v1 アイテム「ヒウンシティ」入手で解放されるホーム背景（アイテム絵の横構図を流用・文字なし）
