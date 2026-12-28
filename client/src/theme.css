@@ -17448,3 +17448,219 @@ body * { -webkit-text-stroke-width: 0.3px; }
 @media (min-width: 900px) {
   .title-logo-art { width: min(900px, 78vw, calc(var(--app-h, 100dvh) * 1.15)); }
 }
+
+/* nda-title-v4 (2026-12-29 未來指示「ドットゲーム タイトル画面
+   作り方 プロで調べたりして、タイトル画面を完全に0から一新。
+   長時間かけて」): レイアウト・背景・演出・ボタンを0から作り直し。
+   吸収した技術: 背景を空/雲・遠景・中景・前景の層に分け遠景ほど
+   明るく青寄りにして奥行き(2D Game Art Guru)、層ごとの段階登場・
+   ロゴの呼吸と光の走り・粒子・待機時の小さな驚き・演出中も入力を
+   止めない(Phaser)、ドット境界で色を切り替える段階グラデーション・
+   太い縁・ずらした硬い影(S.Design.Labo)、ロゴ周囲の余白と画面端を
+   少し暗くして視線を中央へ。背景は新規生成ドット絵2枚
+   (縦 title-bg-v4-portrait / 横 title-bg-v4-landscape、文字なし)、
+   ロゴはv3を活かす。開始導線(タップ/Enter/Space・共有だけ止める)・
+   18言語の目的表示・POILABは維持。説明文は付けず短ラベルだけ。 */
+.title-screen.title-v4 {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  justify-items: center;
+  align-items: center;
+  gap: clamp(4px, 1.2dvh, 14px);
+  padding: calc(var(--shell-top, 0px) + clamp(10px, 3dvh, 34px)) 14px
+    calc(var(--shell-bottom, 0px) + 58px);
+  background-image: url(./embedded-art/title-bg-v4-landscape.webp) !important;
+  background-size: cover !important;
+  background-position: center 42% !important;
+  background-repeat: no-repeat !important;
+  animation: tv4-bg-in 1s ease-out both;
+}
+.title-screen.title-v4.title-screen--phone {
+  background-image: url(./embedded-art/title-bg-v4-portrait.webp) !important;
+  background-position: center 38% !important;
+}
+@keyframes tv4-bg-in {
+  from { opacity: 0; filter: brightness(1.7) saturate(.7); }
+  to { opacity: 1; filter: brightness(1) saturate(1); }
+}
+.title-screen.title-v4.title-screen--leaving {
+  animation: title-fade-out .45s ease-in both;
+  pointer-events: none;
+}
+.title-screen.title-v4:focus-visible { outline: 4px solid #ffd76a; outline-offset: -4px; }
+.tv4-glow {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(ellipse 72% 46% at 50% 30%, rgba(255,248,214,.5), rgba(255,248,214,0) 70%);
+}
+.tv4-vignette {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(8,24,64,.14), rgba(8,24,64,0) 22%, rgba(8,24,64,0) 72%, rgba(8,24,64,.34)),
+    radial-gradient(ellipse 88% 78% at 50% 44%, rgba(8,24,64,0) 58%, rgba(8,24,64,.30) 100%);
+}
+.title-v4 .title-sparkles { z-index: 2; }
+/* 舞うミニカード(前景の小さな驚き・待機モーション) */
+.tv4-flycards { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.tv4-fly {
+  position: absolute; width: 26px; height: 37px; border-radius: 4px;
+  border: 2.5px solid #fff;
+  box-shadow: 3px 3px 0 rgba(8,24,64,.45), inset 0 0 0 2px rgba(8,24,64,.28);
+  animation: tv4-fly-bob 2.6s steps(5) infinite alternate;
+}
+.tv4-fly::after {
+  content: ""; position: absolute; left: 50%; top: 50%;
+  width: 9px; height: 9px; transform: translate(-50%,-50%) rotate(45deg);
+  background: #fff; box-shadow: 0 0 8px rgba(255,255,255,.9);
+}
+.tv4-fly--1 { left: 5%; top: 34%; rotate: -14deg; background: linear-gradient(160deg,#7dd3fc,#2563eb); }
+.tv4-fly--2 { left: 9%; top: 52%; rotate: 10deg; background: linear-gradient(160deg,#fda4af,#e11d48); animation-delay: .5s; }
+.tv4-fly--3 { left: 4%; top: 68%; rotate: -8deg; background: linear-gradient(160deg,#fde68a,#d97706); animation-delay: 1s; }
+.tv4-fly--4 { right: 5%; top: 34%; rotate: 14deg; background: linear-gradient(160deg,#c4b5fd,#7c3aed); animation-delay: .3s; }
+.tv4-fly--5 { right: 9%; top: 52%; rotate: -10deg; background: linear-gradient(160deg,#86efac,#16a34a); animation-delay: .8s; }
+.tv4-fly--6 { right: 4%; top: 68%; rotate: 8deg; background: linear-gradient(160deg,#fbcfe8,#db2777); animation-delay: 1.3s; }
+@keyframes tv4-fly-bob { from { translate: 0 0; } to { translate: 0 -12px; } }
+@media (max-width: 899px) {
+  .tv4-fly { width: 20px; height: 28px; }
+  .tv4-fly--2, .tv4-fly--5 { display: none; }
+}
+/* ロゴ: 余白を確保し段階登場→ゆっくり呼吸、光が走る */
+.tv4-logo { z-index: 4; animation: tv4-logo-in .8s cubic-bezier(.34,1.4,.64,1) .15s both; }
+@keyframes tv4-logo-in {
+  from { opacity: 0; transform: translateY(-34px) scale(.9); }
+  60% { opacity: 1; transform: translateY(4px) scale(1.02); }
+  to { opacity: 1; transform: none; }
+}
+.title-v4 .title-logo-art {
+  width: min(840px, 66vw, calc(var(--app-h, 100dvh) * 1.05));
+  max-width: 94vw; height: auto; object-fit: contain;
+  filter: drop-shadow(0 6px 0 rgba(58,36,0,.35)) drop-shadow(0 14px 22px rgba(8,24,64,.45));
+  animation: tv4-logo-breathe 3.4s ease-in-out 1.1s infinite;
+}
+@keyframes tv4-logo-breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.018); } }
+.title-v4.title-screen--phone .title-logo-art {
+  width: min(94vw, 620px, calc(var(--app-h, 100dvh) * 0.92));
+}
+/* 目的の一言(18言語): 白＋金のプレート、硬い影 */
+.tv4-purpose {
+  position: relative; z-index: 4; margin: 0; width: fit-content; max-width: 92vw;
+  padding: 6px 18px; border-radius: 999px; text-align: center;
+  background: linear-gradient(180deg, #fffdf4, #fdeec3);
+  border: 2.5px solid #b98d2f; color: #5a3d05;
+  font-size: clamp(14px, 3.6vw, 20px); font-weight: 900; line-height: 1.35;
+  box-shadow: 0 3px 0 rgba(110,79,8,.85), 0 10px 20px rgba(8,24,64,.30);
+  animation: tv4-rise .55s ease-out .45s both;
+}
+@keyframes tv4-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+/* 中央ステージ: 放射光＋金円の台座の上に所持カードを主役に */
+.tv4-stage { z-index: 3; animation: tv4-rise .65s ease-out .6s both; }
+.tv4-rays {
+  position: absolute; left: 50%; top: 50%;
+  width: min(78vw, 540px, calc(var(--app-h, 100dvh) * .62)); aspect-ratio: 1;
+  translate: -50% -52%; border-radius: 50%; pointer-events: none;
+  background: repeating-conic-gradient(from 0deg, rgba(255,231,150,.5) 0deg 7deg, rgba(255,231,150,0) 7deg 19deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 64%);
+  mask-image: radial-gradient(circle, #000 0%, transparent 64%);
+  animation: tv4-rays-spin 46s linear infinite;
+}
+@keyframes tv4-rays-spin { to { rotate: 360deg; } }
+.tv4-pedestal {
+  position: absolute; left: 50%; bottom: 4%;
+  width: min(64vw, 380px); height: 54px; translate: -50% 0;
+  border-radius: 50%; pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(255,222,120,.75) 0%, rgba(217,164,32,.45) 46%, rgba(120,80,0,0) 72%);
+  filter: blur(2px);
+}
+.title-v4 .title-hero-card-art {
+  height: min(calc(var(--app-h, 100dvh) * .36), 400px);
+  max-width: 66vw;
+}
+.title-v4.title-screen--phone .title-hero-card-art {
+  height: min(calc(var(--app-h, 100dvh) * .335), 380px);
+  max-width: 62vw;
+}
+.title-v4 .title-hero-card-frame {
+  box-shadow: 5px 6px 0 rgba(8,24,64,.45), 0 20px 42px rgba(8,24,64,.5),
+    0 0 0 1px rgba(255,255,255,.35), inset 0 1px 0 rgba(255,255,255,.65);
+}
+/* 所持なし初回: ミニカードの扇 */
+.tv4-fan { position: relative; width: 210px; height: min(calc(var(--app-h, 100dvh) * .3), 300px); }
+.tv4-fan-card {
+  position: absolute; left: 50%; bottom: 6%;
+  width: 96px; height: 136px; margin-left: -48px; border-radius: 10px;
+  border: 4px solid #fff;
+  box-shadow: 4px 5px 0 rgba(8,24,64,.45), inset 0 0 0 3px rgba(8,24,64,.25);
+  animation: tv4-fly-bob 2.4s steps(5) infinite alternate;
+}
+.tv4-fan-card::after {
+  content: ""; position: absolute; left: 50%; top: 50%;
+  width: 30px; height: 30px; transform: translate(-50%,-50%) rotate(45deg);
+  background: #fff; box-shadow: 0 0 16px rgba(255,255,255,.95);
+}
+.tv4-fan-card--l { rotate: -16deg; translate: -62px 14px; background: linear-gradient(165deg,#7dd3fc,#2563eb 60%,#1e3a8a); }
+.tv4-fan-card--c { z-index: 1; background: linear-gradient(165deg,#fde68a,#f59e0b 55%,#b45309); animation-delay: .4s; }
+.tv4-fan-card--r { rotate: 16deg; translate: 62px 14px; background: linear-gradient(165deg,#fbcfe8,#db2777 60%,#831843); animation-delay: .8s; }
+/* START: 段階グラデーション＋太い縁＋硬い影のドット文字 */
+.tv4-start-wrap { position: relative; z-index: 4; animation: tv4-rise .55s ease-out .85s both; }
+.tv4-start {
+  display: inline-flex; align-items: center; gap: .32em;
+  font-size: clamp(42px, 10vw, 72px); font-weight: 900; line-height: 1;
+  letter-spacing: .16em; text-indent: .16em; user-select: none;
+  background: linear-gradient(180deg,
+    #fffbe8 0%, #fffbe8 26%, #ffe95c 26%, #ffe95c 52%,
+    #ffb300 52%, #ffb300 78%, #f45300 78%, #f45300 100%);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent; -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 2.5px #4a2c00;
+  filter: drop-shadow(4px 4px 0 rgba(58,36,0,.9)) drop-shadow(0 12px 18px rgba(8,24,64,.45));
+  animation: tv4-start-pulse 1.7s ease-in-out 1.5s infinite;
+}
+.tv4-start::before, .tv4-start::after {
+  font-size: .42em; letter-spacing: 0; text-indent: 0;
+  background: none; color: #ffe95c; -webkit-text-fill-color: #ffe95c;
+  -webkit-text-stroke: 1.5px #4a2c00;
+  animation: tv4-cursor 1.1s steps(1) infinite;
+}
+.tv4-start::before { content: "▶"; }
+.tv4-start::after { content: "◀"; }
+@keyframes tv4-cursor { 0%,55% { opacity: 1; } 56%,100% { opacity: .15; } }
+@keyframes tv4-start-pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.055); } }
+@media (hover: hover) and (pointer: fine) {
+  .title-v4:hover .tv4-start { animation-duration: .9s; }
+}
+/* 共有(短ラベル)＋POILAB */
+.tv4-share {
+  position: absolute; right: 14px;
+  bottom: calc(var(--shell-bottom, 0px) + 12px); z-index: 6;
+  min-height: 44px; padding: 10px 20px; border-radius: 999px;
+  border: 2.5px solid #b98d2f;
+  background: linear-gradient(180deg, #fffaf0, #f3e5bd);
+  color: #5a3d05; font-size: 15px; font-weight: 900; cursor: pointer;
+  box-shadow: 0 3px 0 rgba(110,79,8,.85), 0 10px 20px rgba(8,24,64,.35);
+  animation: tv4-rise .55s ease-out 1s both;
+}
+.tv4-share:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(110,79,8,.85); }
+.title-v4 .tv4-credit {
+  left: 16px; right: auto; text-align: left; z-index: 5;
+  bottom: calc(var(--shell-bottom, 0px) + 22px);
+  color: rgba(255,255,255,.92);
+  text-shadow: 2px 2px 0 rgba(8,24,64,.75);
+  animation: tv4-rise .55s ease-out 1s both;
+}
+/* 縦の短い画面でも一画面に収める */
+@media (max-height: 700px) {
+  .title-v4 .title-logo-art { width: min(760px, 62vw, calc(var(--app-h, 100dvh) * .88)); }
+  .title-v4.title-screen--phone .title-logo-art { width: min(88vw, calc(var(--app-h, 100dvh) * .8)); }
+  .title-v4 .title-hero-card-art { height: min(calc(var(--app-h, 100dvh) * .3), 320px); }
+  .tv4-start { font-size: clamp(36px, 8.5vw, 56px); }
+  .tv4-purpose { font-size: clamp(13px, 3.4vw, 17px); padding: 5px 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .title-screen.title-v4, .tv4-logo, .tv4-purpose, .tv4-stage,
+  .tv4-start-wrap, .tv4-share, .title-v4 .tv4-credit,
+  .title-v4 .title-logo-art, .tv4-start, .tv4-start::before,
+  .tv4-start::after, .tv4-fly, .tv4-fan-card, .tv4-rays,
+  .title-v4 .title-sparkle, .title-v4 .title-logo-shine {
+    animation: none !important;
+  }
+  .title-v4 .title-sparkle { opacity: .5; }
+}

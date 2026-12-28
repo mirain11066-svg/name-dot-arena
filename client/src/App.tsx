@@ -94,9 +94,9 @@ import uiPrebattleTab from "./assets/ui-prebattle-tab.webp";
 import detailHeadingPlate from "./assets/detail-heading-plate.webp";
 import detailPanelFrame from "./assets/detail-panel-frame.webp";
 import titleKeyvisual from "./assets/title-keyvisual.webp";
-import titleSmartphoneV4 from "./assets/title-smartphone-v4.webp"; // nda-title-smartphone-v4 810x1800 明るい城下町・虹・アリーナ城・噴水広場・舞うカード・下部石畳・文字なし。スマホだけ新絵、PCは従来維持
 import titleLogoV3 from "./assets/title-logo-v3.webp"; // nda-title-logo-v3 新規ロゴ(縁取り二重/グラデ/ベベル/ドット質感/影/発光、スマホ・PC共通)
-import titleStartArt from "./assets/title-start.webp";
+import titleBgV4Portrait from "./assets/title-bg-v4-portrait.webp"; // nda-title-v4 縦:空/雲/虹・遠景城下町(青寄り)・中景アリーナ城・前景石畳と金円ステージ・舞うカード
+import titleBgV4Landscape from "./assets/title-bg-v4-landscape.webp"; // nda-title-v4 横:同構成のPC版
 // nda-candidate-frame-v1: 召喚複数候補の生成枠（羊皮紙＋金）
 import candidateFrameArt from "./assets/candidate-frame.webp";
 
@@ -130,6 +130,8 @@ if (typeof document !== "undefined") {
   rootStyle.setProperty("--detail-heading-plate", `url(${detailHeadingPlate})`);
   rootStyle.setProperty("--detail-panel-frame", `url(${detailPanelFrame})`);
   rootStyle.setProperty("--title-keyvisual", `url(${titleKeyvisual})`);
+  rootStyle.setProperty("--title-bg-v4-portrait", `url(${titleBgV4Portrait})`);
+  rootStyle.setProperty("--title-bg-v4-landscape", `url(${titleBgV4Landscape})`);
 }
 // Rivals-style UI kit (2026-12-17): generated dot-art assets,
 // no SVG drawing. Blank plates/ribbon/arch + icon set; text
@@ -7193,8 +7195,7 @@ function TitleScreen({ leaving, onStart, heroCards }: { leaving: boolean; onStar
       role="button"
       tabIndex={0}
       aria-label="タップしてゲームをはじめる"
-      className={`${leaving ? "title-screen title-screen--leaving" : "title-screen"}${isPhoneTitle ? " title-screen--phone" : ""}`} // nda-title-smartphone-v5
-      style={{ backgroundImage: `url(${isPhoneTitle ? `${titleSmartphoneV4}?v=nda-title-v5` : titleKeyvisual})` }} // nda-title-smartphone-v5 キャッシュ回避つき
+      className={`${leaving ? "title-screen title-v4 title-screen--leaving" : "title-screen title-v4"}${isPhoneTitle ? " title-screen--phone" : ""}`} // nda-title-v4 完全一新
       onClick={onStart}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
@@ -7203,36 +7204,47 @@ function TitleScreen({ leaving, onStart, heroCards }: { leaving: boolean; onStar
         }
       }}
     >
-      <div className="title-screen-shade" />
-      {/* nda-title-renew-v2: ソシャゲ風タイトル。光の粒・ロゴの
-          きらめき・STARTの脈動リング・下部クレジット */}
+      {/* nda-title-v4: 多層ドット背景(生成絵:空/雲/虹→遠景城下町
+          →中景アリーナ城→前景石畳・金円ステージ)の上に、中央
+          グロー・画面端ビネット・舞うミニカード・光の粒を重ね、
+          ロゴ→目的→所持カードのステージ→STARTの順に段階登場。
+          演出中もタップ/Enter/Spaceで即開始できる(入力は止めない)。 */}
+      <div className="tv4-glow" aria-hidden="true" />
+      <div className="tv4-vignette" aria-hidden="true" />
+      <div className="tv4-flycards" aria-hidden="true">
+        <span className="tv4-fly tv4-fly--1" /><span className="tv4-fly tv4-fly--2" />
+        <span className="tv4-fly tv4-fly--3" /><span className="tv4-fly tv4-fly--4" />
+        <span className="tv4-fly tv4-fly--5" /><span className="tv4-fly tv4-fly--6" />
+      </div>
       <div className="title-sparkles" aria-hidden="true">
-        {Array.from({ length: 26 }, (_, i) => (
+        {Array.from({ length: 18 }, (_, i) => (
           <span
             key={i}
             className="title-sparkle"
             style={{
-              left: `${(i * 37 + 11) % 100}%`,
-              top: `${(i * 53 + 7) % 92}%`,
-              width: 3 + (i % 4) * 2,
-              height: 3 + (i % 4) * 2,
-              animationDelay: `${(i % 9) * 0.37}s`,
-              animationDuration: `${2.4 + (i % 5) * 0.6}s`,
+              left: `${(i * 41 + 7) % 100}%`,
+              top: `${(i * 59 + 5) % 88}%`,
+              width: 3 + (i % 3) * 2,
+              height: 3 + (i % 3) * 2,
+              animationDelay: `${(i % 8) * 0.43}s`,
+              animationDuration: `${2.6 + (i % 5) * 0.6}s`,
             }}
           />
         ))}
       </div>
-      <div className="title-logo-wrap">
+      <div className="title-logo-wrap tv4-logo">
         <img className="title-logo-art" src={titleLogoV3} alt="ネームドットアリーナ" draggable={false} />
         <span className="title-logo-shine" aria-hidden="true" />
       </div>
-      {/* nda-purpose-v1: 目的が一目で分かる一言（i18n） */}
-      <p className="font-dot" style={{ position: "relative", zIndex: 5, margin: "2px auto 0", width: "fit-content", maxWidth: "92vw", padding: "6px 16px", borderRadius: 999, background: "rgba(43,26,0,.62)", border: "2px solid rgba(255,214,110,.9)", color: "#ffe9a8", fontSize: "clamp(14px,4vw,20px)", fontWeight: 900, textAlign: "center", textShadow: "0 2px 0 rgba(0,0,0,.6)" }}>{t(getLanguage(), "titlePurpose")}</p>
-      {/* nda-title-hero-frame-spin-v1: 真ん中に所持コレクションから
-          ランダムなカードをUIなし・カード枠付きで表示。
-          10秒ごとに一回転して別のカードへ。初回は何もなし。 */}
-      <div className="title-hero-card" aria-hidden="true">
-        {heroArt && (
+      {/* nda-purpose-v1: 目的が一目で分かる一言（18言語i18n） */}
+      <p className="tv4-purpose font-dot">{t(getLanguage(), "titlePurpose")}</p>
+      {/* nda-title-hero-frame-spin-v1: 中央ステージに所持カード。
+          UIなし・枠付き、10秒ごとに一回転して別のカードへ。
+          初回(所持なし)はミニカードの扇だけを置く。 */}
+      <div className="title-hero-card tv4-stage" aria-hidden="true">
+        <span className="tv4-rays" />
+        <span className="tv4-pedestal" />
+        {heroArt ? (
           <div className="title-hero-card-bob">
             <div
               className={`title-hero-card-frame${heroSpinning ? " is-spinning" : ""}`}
@@ -7248,13 +7260,18 @@ function TitleScreen({ leaving, onStart, heroCards }: { leaving: boolean; onStar
               />
             </div>
           </div>
+        ) : (
+          <div className="tv4-fan">
+            <span className="tv4-fan-card tv4-fan-card--l" />
+            <span className="tv4-fan-card tv4-fan-card--c" />
+            <span className="tv4-fan-card tv4-fan-card--r" />
+          </div>
         )}
       </div>
-      <div className="title-start-wrap">
-        <img className="title-start-art" src={titleStartArt} alt="START" draggable={false} />
+      <div className="tv4-start-wrap">
+        <span className="tv4-start font-dot">START</span>
       </div>
-      {/* nda-title-share-v1: タイトル共有（短ラベルのみ・説明文なし）。
-          押してもSTARTにはならないよう伝播を止める。 */}
+      {/* nda-title-share-v1: 短ラベルだけ。押してもSTARTにならない */}
       <button
         type="button"
         aria-label={t(getLanguage(), "share")}
@@ -7270,13 +7287,11 @@ function TitleScreen({ leaving, onStart, heroCards }: { leaving: boolean; onStar
           })();
         }}
         onKeyDown={(e) => e.stopPropagation()}
-        className="font-dot"
-        style={{ position: "absolute", right: 16, bottom: 56, zIndex: 6, minHeight: 44, padding: "10px 18px", borderRadius: 999, border: "2px solid #b98d2f", background: "linear-gradient(180deg,#fffaf0,#f3e5bd)", color: "#5a3d05", fontSize: 15, fontWeight: 900, boxShadow: "0 3px 0 rgba(110,79,8,.8)" }}
+        className="tv4-share font-dot"
       >
         {t(getLanguage(), "share")}
       </button>
-            {/* nda-title-no-autosave-note-v1: 自動保存の説明は出さない */}
-      <p className="title-credit font-dot">POILAB</p>
+      <p className="title-credit tv4-credit font-dot">POILAB</p>
     </div>
   );
 }
