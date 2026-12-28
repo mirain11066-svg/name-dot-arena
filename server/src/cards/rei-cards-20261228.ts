@@ -3,8 +3,8 @@
 // もぐらねこN・つよつよドラゴンSR・さいきょーペンギンRは新規生成ドット絵（文字なし）。
 // エレキビーSR／サラマンドRはチュートリアルレンタルと同仕様・同絵で召喚でもヒット。
 import { extraFixedCard } from "../card-core";
-export const REI_CARDS_RARITY = { "moguraneko": "normal", "tsuyotsuyo-dragon": "sr", "saikyo-penguin": "rare", "elekibee": "sr", "salamand": "rare" }; // nda-rei-cards-v1 指定レアリティ（強さ再判定で上書きされないよう actions へピン）
-export const REI_CARDS_HP = { "moguraneko": 820, "tsuyotsuyo-dragon": 980, "saikyo-penguin": 900, "elekibee": 950, "salamand": 850 };
+export const REI_CARDS_RARITY = { "moguraneko": "normal", "tsuyotsuyo-dragon": "sr", "saikyo-penguin": "rare", "elekibee": "sr", "salamand": "rare", "turtle-king": "sr", "omatsuri-man": "rare", "ultra-bird": "sr" }; // nda-ep2-wave2-v1 // nda-rei-cards-v1 指定レアリティ（強さ再判定で上書きされないよう actions へピン）
+export const REI_CARDS_HP = { "moguraneko": 820, "tsuyotsuyo-dragon": 980, "saikyo-penguin": 900, "elekibee": 950, "salamand": 850, "turtle-king": 700, "omatsuri-man": 640, "ultra-bird": 780 }; // nda-ep2-wave2-v1
 const DEFS = [
   { name: "もぐらねこ", aliases: ["もぐらねこ", "モグラネコ", "もぐら猫"], rarity: "normal", def: 30,
     cfg: { epithet: "土の中のねこ", classId: "monster", elementId: "earth", subElementId: "leaf", hp: 820, atk: 30, spd: 26, form: "beast", species: "moguraneko",
@@ -36,6 +36,24 @@ const DEFS = [
       s1: ["火炎ブレス", 130, "flame"], d1: "炎の息を敵全体に遠距離から吹きつける。25%の確率でやけど状態にする。",
       s2: ["噛みつき", 230, "dark"], d2: "鋭い牙で敵1体に近距離から噛みつく。30%の確率で拘束状態にする。",
       ab: ["火耐性", "ヒート属性のわざで受けるダメージが50%軽減される。"] } },
+  { name: "タートルキング", aliases: ["タートルキング", "たーとるきんぐ"], rarity: "sr", def: 42,
+    cfg: { epithet: "川辺の長老", classId: "monster", elementId: "water", subElementId: "earth", hp: 700, atk: 35, spd: 28, form: "beast", species: "turtle-king",
+      skin: "#7a9a5b", hair: "#f4b92f", primary: "#1f7a8c", secondary: "#f7e7bd", accent: "#ffd166",
+      s1: ["キングスピン", 250, "normal"], d1: "甲羅で回転して相手1体に近距離からぶつかる。自分のすばやさが1段階上昇する。",
+      s2: ["ウォーターブレス", 130, "water"], d2: "水の息を相手全体に遠距離から吹きつける。30%の確率ですばやさが1段階下がる。",
+      ab: ["年の功", "2ターン目のターン開始時にぼうぎょが1段階上昇する。"] } },
+  { name: "お祭り男", aliases: ["お祭り男", "おまつりおとこ", "おまつり男"], rarity: "rare", def: 28,
+    cfg: { epithet: "祭りの担ぎ手", classId: "human", elementId: "brave", subElementId: "fire", hp: 640, atk: 34, spd: 36, form: "human", species: "omatsuri-man",
+      skin: "#f2c49b", hair: "#20242e", primary: "#274690", secondary: "#ffffff", accent: "#e2483a",
+      s1: ["神輿アタック", 220, "brave"], d1: "神輿を担いで相手1体に近距離から突っ込む。20%の確率でひるみ状態にする。",
+      s2: ["提灯投げ", 140, "fire"], d2: "燃える提灯を相手全体に遠距離から投げる。20%の確率でやけど状態にする。使った後は1ターン使えない。",
+      ab: ["祭り囃子", "攻撃した敵を20%の確率で興奮状態にする。"] } },
+  { name: "ウルトラバード", aliases: ["ウルトラバード", "うるとらばーど"], rarity: "sr", def: 30,
+    cfg: { epithet: "虹翼の大鳥", classId: "monster", elementId: "wind", subElementId: "light", hp: 780, atk: 40, spd: 48, form: "beast", species: "ultra-bird",
+      skin: "#f7e7bd", hair: "#e2483a", primary: "#7c4dff", secondary: "#ffd166", accent: "#35c4b5",
+      s1: ["ウルトラダイブ", 250, "wind"], d1: "急降下して相手1体に近距離から突っ込む。自分のすばやさが1段階上昇する。",
+      s2: ["虹色の羽根", 140, "light"], d2: "虹色の羽根を相手全体に遠距離から降らせる。20%の確率で幻状態にする。使った後は1ターン使えない。",
+      ab: ["虹の羽衣", "攻撃した敵を20%の確率で幻状態にする。"] } },
 ];
 export function reiCards20261228Card(name) {
   const d = DEFS.find((x) => x.aliases.includes(name));
