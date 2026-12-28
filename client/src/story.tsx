@@ -1742,6 +1742,18 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
   const inOpening = openingActive && opStage !== null;
   const currentEnemy = play ? enemyFor(play.ep, play.wave) : null;
 
+  // nda-conv-dot-grad-v1: 会話窓のキャラごと基調色
+  const convPalette = (who: string) => {
+    switch (who) {
+      case "チュリア": return { body: "linear-gradient(180deg,#f0f7ff,#d6e4ff 45%,#e3d4ff 100%)", plate: "linear-gradient(90deg,#2563eb,#7c3aed)", edge: "#6d28d9", dot: "rgba(109,40,217,.16)", shade: "rgba(37,99,235,.20)" }; // 青と紫
+      case "レイ": return { body: "linear-gradient(180deg,#ffffff,#eafff2 50%,#c8f7d4)", plate: "linear-gradient(180deg,#22c55e,#15803d)", edge: "#16a34a", dot: "rgba(22,163,74,.16)", shade: "rgba(22,163,74,.18)" }; // 緑と白
+      case "カイル": return { body: "linear-gradient(180deg,#fff8f2,#ffe3d3 50%,#f3d9c2)", plate: "linear-gradient(90deg,#dc2626,#92400e)", edge: "#b45309", dot: "rgba(180,83,9,.16)", shade: "rgba(220,38,38,.16)" }; // 赤と茶
+      case "メリア": return { body: "linear-gradient(180deg,#fdfff0,#f0f9b8 55%,#dff28a)", plate: "linear-gradient(180deg,#a3c614,#65a30d)", edge: "#84cc16", dot: "rgba(101,163,13,.16)", shade: "rgba(101,163,13,.18)" };
+      case "ルミ": return { body: "linear-gradient(180deg,#f4fbff,#d3efff 55%,#a8dcff)", plate: "linear-gradient(180deg,#38bdf8,#0369a1)", edge: "#0284c7", dot: "rgba(2,132,199,.16)", shade: "rgba(2,132,199,.18)" };
+      case "???": return { body: "linear-gradient(180deg,#faf5ff,#e9d5ff 55%,#d8b4fe)", plate: "linear-gradient(180deg,#a855f7,#6d28d9)", edge: "#7c3aed", dot: "rgba(124,58,237,.16)", shade: "rgba(124,58,237,.18)" };
+      default: return { body: "linear-gradient(180deg,#ffffff,#e8f4ff 55%,#cfe8ff)", plate: "linear-gradient(180deg,#d9a83c,#a87b14)", edge: "#c9962e", dot: "rgba(201,150,46,.15)", shade: "rgba(56,150,220,.16)" };
+    }
+  };
   const renderAdv = () => {
     if (!adv) return null;
     const line = adv.lines[Math.min(adv.idx, adv.lines.length - 1)]!;
@@ -1976,22 +1988,29 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               ))}
             </div>
           )}
-          {/* 会話窓（白＋金・名前帯。羊皮紙なし） */}
-          <div className="relative z-20 px-3 pb-4" data-nda-conv-window="front" style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}>
+          {/* 会話窓（nda-conv-dot-grad-v1: 高ドット質感＋キャラごと基調グラデ。
+              生成画像風装飾なし・文字は濃色で読みやすさ維持） */}
+          <div className="relative z-20 px-3 pb-4" data-nda-conv-window="dot-grad-v1" style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}>
             {line.who && (
               <div key={line.who} className="relative z-10 ml-4 inline-block rounded-t-2xl px-5 py-1.5 text-[17px] font-black"
-                style={{ animation: "ndaAdvNamePop .35s cubic-bezier(.2,1.6,.4,1) both", background: "linear-gradient(180deg,#8a5a1e,#6b4210)", color: "#fff3cf", border: "2.5px solid #d9a83c", borderBottom: "none", textShadow: "0 2px 0 rgba(0,0,0,.4)" }}>
+                style={{ animation: "ndaAdvNamePop .35s cubic-bezier(.2,1.6,.4,1) both", background: convPalette(line.who).plate, color: "#ffffff", border: `2.5px solid ${convPalette(line.who).edge}`, borderBottom: "none", textShadow: "0 2px 0 rgba(0,0,0,.45)", boxShadow: "inset 0 2px 0 rgba(255,255,255,.45), 3px 0 0 rgba(0,0,0,.18)" }}>
                 {line.who}
               </div>
             )}
-            <div data-nda-conv="plain-v1" className="relative rounded-3xl px-7 pb-7 pt-5"
+            <div data-nda-conv="dot-grad-v1" className="relative overflow-hidden rounded-3xl px-7 pb-7 pt-5"
               style={{
-                background: isDark ? "rgba(10,8,4,.88)" : "linear-gradient(180deg,#ffffff,#eef6ff)",
-                border: "3px solid #c9962e",
-                boxShadow: "0 12px 32px rgba(0,0,0,.5), inset 0 0 0 2px rgba(255,255,255,.55)",
+                // 高ドット: 細かいドット格子＋キャラ基調グラデ（地の文は白＋空色）
+                background: isDark
+                  ? `radial-gradient(rgba(255,255,255,.14) 1.1px, transparent 1.5px) 0 0 / 7px 7px, linear-gradient(180deg, rgba(24,16,40,.92), rgba(8,6,18,.94))`
+                  : `radial-gradient(${convPalette(line.who).dot} 1.2px, transparent 1.6px) 0 0 / 7px 7px, ${convPalette(line.who).body}`,
+                border: `3px solid ${convPalette(line.who).edge}`,
+                boxShadow: `0 12px 32px rgba(0,0,0,.5), inset 0 0 0 2px rgba(255,255,255,.6), inset 0 -10px 18px ${convPalette(line.who).shade}, 4px 4px 0 rgba(0,0,0,.22)`,
                 minHeight: 118,
+                transition: "background .35s ease, border-color .35s ease",
               }}>
-              {/* nda-story-conv-plain-v1: 会話窓の生成画像風金枠装飾は消し、シンプルな白＋金縁のみ */}
+              {/* 上端のドット帯（キャラ基調色・生成装飾なし） */}
+              <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 block h-[7px]"
+                style={{ background: `repeating-linear-gradient(90deg, ${convPalette(line.who).edge} 0 7px, rgba(255,255,255,.85) 7px 14px)`, opacity: isDark ? 0.5 : 0.9 }} />
               <p key={`line-${adv.idx}`} className="relative text-[19px] font-bold leading-[1.65]"
                 style={{ color: isDark ? "#f3e5c0" : "#4a3200", animation: "ndaAdvRise .28s ease both" }}>
                 <TypeText key={`${adv.idx}-${line.text}`} text={line.text} forceFull={forceFull} onDone={setLineDone} />

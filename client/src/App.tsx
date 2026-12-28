@@ -6700,6 +6700,9 @@ function ShopView({ cards, mode = "shop" }: { cards: Card[]; mode?: "shop" | "ba
           {fruitCelebrate.card && (
             <div className="relative" style={{ width: "min(92vw,520px,calc(var(--app-h, 100dvh) * 0.54))", animation: fruitCelebrate.mogumogu ? "nda-mogu-card 2.6s ease-in-out both" : "win-panel-in 0.55s cubic-bezier(0.2,1.6,0.4,1) both", filter: `drop-shadow(0 0 34px ${fruitCelebrate.color})` }}>
               <CardView fighter={fruitCelebrate.card} />
+              {(fruitCelebrate.title.includes("Lv") || fruitCelebrate.title.includes("レベルアップ")) && (
+                <span aria-label="レベルアップ" className="font-dot pointer-events-none absolute left-1/2 z-30 whitespace-nowrap" style={{ top: -18, transform: "translateX(-50%)", fontSize: "clamp(22px,6vw,34px)", letterSpacing: "0.16em", lineHeight: 1, padding: "8px 16px", borderRadius: 8, color: "#3a2400", background: "linear-gradient(180deg,#fff3a6,#ffd94d 55%,#f59e0b)", border: "3px solid #0b0f22", boxShadow: "4px 4px 0 rgba(0,0,0,.55), inset 0 3px 0 rgba(255,255,255,.8)", textShadow: "2px 2px 0 rgba(255,255,255,.65)", animation: "nda-levelup-bunibuni .72s ease-in-out 3" }}>LEVEL UP!</span>
+              )}
               {fruitCelebrate.mogumogu && fruitCelebrate.icon && (
                 <>
                   {/* nda-fruit-eat-v1: 「もぐもぐ」文字は出さず、果物が
