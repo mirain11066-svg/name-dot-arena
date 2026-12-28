@@ -7851,7 +7851,8 @@ export function App() {
   };
   const tabs: { id: string; label: string; icon: string | null; active: boolean; onClick: () => void; badge?: number }[] = [
     { id: "summon", label: t(lang, "gacha"), icon: navSummonIcon, active: tab === "summon", onClick: () => setTab("summon") },
-    { id: "story", label: t(lang, "story"), icon: iconStory, active: tab === "story", onClick: () => setTab("story") }, // nda-story-v1 ソロプレイ廃止→ストーリー
+    // nda-mode-select-v1: ストーリーは下部ナビに出さない。入口は
+    // バトル画面ソロプレイ→モードセレクト最上部のストーリーモードのみ。
     { id: "battle", label: t(lang, "battle"), icon: navBattleIcon, active: tab === "battle" && battleEntry.mode === null, onClick: () => { setBattleEntry({ mode: null, nonce: Date.now() }); setTab("battle"); } },
     { id: "cards", label: `${t(lang, "cards")}${cards.length ? ` ${cards.length}` : ""}`, icon: navCardIcon, active: tab === "cards" || tab === "collection" || tab === "deck", onClick: () => setTab("cards") },
     { id: "shop", label: t(lang, "shop"), icon: iconShop, active: tab === "shop", onClick: () => setTab("shop") },
@@ -8178,7 +8179,7 @@ export function App() {
         {tab === "summon" && (
           <SummonView onDeck={() => setTab("deck")} onBattle={() => { setBattleEntry({ mode: "cpu", nonce: Date.now() }); setTab("battle"); }} cards={cards} />
         )}
-        {tab === "story" && <StoryView onClose={() => setTab("summon")} cards={cards} onBattleActiveChange={setBattleActive} avatarId={profile.data?.avatarId ?? null}
+        {tab === "story" && <StoryView onClose={() => { setBattleEntry({ mode: null, nonce: Date.now() }); setTab("battle"); }} cards={cards} onBattleActiveChange={setBattleActive} avatarId={profile.data?.avatarId ?? null}
           playerName={playerName} openingEligible={openingEligible}
           onRequestProfile={() => setOpeningProfile(true)}
           onOpeningComplete={() => { void startTutorial("summon"); }} />} {/* nda-first-flow-no-home-v1 王国到着後はホームを挟まず、そのまま広場のガチャ会話へ一貫してつなげる */}
@@ -8220,6 +8221,7 @@ export function App() {
             initialCave={battleEntry.mode === "cave"}
             initialScoreAttack={battleEntry.mode === "score"}
             onGoFriend={() => setTab("friend")}
+            onGoStory={() => setTab("story")} /* nda-mode-select-v1 */
             friendBadge={friendRequestBadge}
             topIcons={[
               { label: t(lang, "mail"), badge: mailBadge, art: iconMail, go: () => goOther("mail") },
