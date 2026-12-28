@@ -86,11 +86,11 @@ export function camusCard(name: string): GeneratedCard {
 }
 // ベロニカ (fixed SP, player spec 2026-12-10 —
 // supersedes the older 賢者の末裔 def): epithet
-// 導かれし魔法使い, サイコ/ファイア, HP 320, こうげき
+// 導かれし魔法使い, サイコ/ヒート, HP 320, こうげき
 // 30, すばやさ 30. Ability やまびこの心得: her ranged
 // skills echo — 15% of the time the same skill fires
 // again (battle.tsx's veronicaEchoLift). メラガイアー
-// (ファイア, ranged, single, 220) burns at 10% for
+// (ヒート, ranged, single, 220) burns at 10% for
 // her alone (the shared spell carries no burn for its
 // other casters; see the override in battle.tsx).
 // イオグランデ (ウィンド, ranged, all foes, 120) has
@@ -134,7 +134,7 @@ export function jasperCard(name: string): GeneratedCard {
 export const BIANCA_NAMES = ["ビアンカ", "Bianca"];
 export function biancaCard(name: string): GeneratedCard {
   // ビアンカ (fixed SP, player spec 2026-12-10):
-  // 二つ名 幼なじみの花嫁, ファイア/ホーリー,
+  // 二つ名 幼なじみの花嫁, ヒート/ホーリー,
   // HP 330 (pinned in remapHpForBalance), こうげき
   // 35, すばやさ 42. 幼なじみの絆 lifts her
   // すばやさ a stage while Flora stands beside her

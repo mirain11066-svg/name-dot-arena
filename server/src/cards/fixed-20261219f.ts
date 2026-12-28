@@ -27,7 +27,7 @@ export function stakatakaCard(): GeneratedCard {
     appearance: { species: "stakataka", primary: "#8a8f98", secondary: "#5a5f68", accent: "#57d8e8" },
     scene: { bgTop: "#2a2f3a", bgBottom: "#0d1016", pattern: "grid", effect: "motes", effectColor: "#57d8e8" } });
 }
-// ズガドーン はなびポケモン ファイア・ホラー (仮仕様)
+// ズガドーン はなびポケモン ヒート・ホラー (仮仕様)
 export const BLACEPHALON_NAMES = ["ズガドーン", "ずがどーん", "Blacephalon", "ズガドーン（ポケモン）"];
 export function blacephalonCard(): GeneratedCard {
   return base({ name: "ズガドーン", epithet: "はなびポケモン", elementId: "fire", subElementId: "horror",

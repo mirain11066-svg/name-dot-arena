@@ -24,8 +24,8 @@ export function reiCard(name: string): GeneratedCard {
 // アスカ2枚 (player request 2026-12-19, nda-asuka-two-v1):
 // 「アスカ」で惣流/式波の候補選択 (collisions.ts)、各フルネーム
 // でも当たる。仕様は未來指定がなかったのでこちらで決めた仮:
-// 両方SSR・ファイア/ブレイブ・HP940前後、アビリティ
-// 「弐号機のパイロット」(ファイア与ダメ20%アップ、battle配線済み)。
+// 両方SSR・ヒート/ブレイブ・HP940前後、アビリティ
+// 「弐号機のパイロット」(ヒート与ダメ20%アップ、battle配線済み)。
 export const ASUKA_SORYU_NAMES = ["惣流・アスカ・ラングレー", "そうりゅうあすからんぐれー", "惣流アスカ", "そうりゅうあすか", "Asuka Langley Soryu", "Soryu Asuka Langley"];
 export function asukaSoryuCard(_name: string): GeneratedCard {
   return {
@@ -45,7 +45,7 @@ export function asukaSoryuCard(_name: string): GeneratedCard {
     skill2Desc: "獣化した弐号機が敵全体を遠距離から襲う。30%の確率で相手をやけど状態にする。使用後は2ターン休む。",
     skill2Element: "fire",
     abilityName: "弐号機のパイロット",
-    abilityDesc: "自身のファイアの与ダメが20%アップする。",
+    abilityDesc: "自身のヒートの与ダメが20%アップする。",
     appearance: { species: "asuka-soryu", form: "humanoid", skin: "#ffe0d0", hairStyle: 3, hair: "#c97a3a", primary: "#d92b3a", secondary: "#2a2f3a", accent: "#3ecf5a", headgear: "none", weapon: "dagger", back: "none", eye: "#2a6ac4" },
     scene: { bgTop: "#4a1408", bgBottom: "#150705", pattern: "flames", effect: "embers", effectColor: "#f47a2a" },
   };
@@ -69,7 +69,7 @@ export function asukaShikinamiCard(_name: string): GeneratedCard {
     skill2Desc: "ライフルで敵全体を遠距離から撃つ。30%の確率で相手のすばやさを1段階下げる。使用後は2ターン休む。",
     skill2Element: "brave",
     abilityName: "弐号機のパイロット",
-    abilityDesc: "自身のファイアの与ダメが20%アップする。",
+    abilityDesc: "自身のヒートの与ダメが20%アップする。",
     appearance: { species: "asuka-shikinami", form: "humanoid", skin: "#ffe0d0", hairStyle: 3, hair: "#c97a3a", primary: "#d92b3a", secondary: "#2a2f3a", accent: "#3ecf5a", headgear: "none", weapon: "dagger", back: "none", eye: "#2a6ac4" },
     scene: { bgTop: "#3a1a2e", bgBottom: "#12060f", pattern: "flames", effect: "embers", effectColor: "#f47a2a" },
   };

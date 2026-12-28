@@ -75,7 +75,7 @@ export function hydreigonCard(name: string): GeneratedCard {
   });
 }
 
-// うちはイズナ【SSR】マダラの弟、ダークネス・ファイア、
+// うちはイズナ【SSR】マダラの弟、ダークネス・ヒート、
 // HP960・こうげき42・すばやさ46。万華鏡写輪眼:
 // 30%回避 (rkEvadeChance)、回避時に相手こうげき-1
 // (evade branches)。火遁・豪火球の術250遠単30%やけど、
@@ -170,10 +170,10 @@ export function spidopsCard(name: string): GeneratedCard {
   });
 }
 
-// ソウブレイズ【SSR】ひのけんポケモン、ファイア・
+// ソウブレイズ【SSR】ひのけんポケモン、ヒート・
 // ホラー、HP950・こうげき41・すばやさ40。旧定義
 // (species ceruledge) を仕様・絵とも上書き。
-// もらいび: ファイア無効+こうげき+1
+// もらいび: ヒート無効+こうげき+1
 // (ceruledgeFlashFire)。むねんのつるぎ240近単
 // 与ダメ20%回復、かげうち220近単ホラー先制CT1。
 export const CERULEDGE2026_NAMES = ["ソウブレイズ", "そうぶれいず", "Ceruledge"];
@@ -189,7 +189,7 @@ export function ceruledge2026Card(name: string): GeneratedCard {
     d1: "怨念の炎を纏った剣で近距離から相手1体を斬る。命中した時、与えたダメージの20%分HPを回復する。",
     s2: ["かげうち", 220, "horror"],
     d2: "影に潜んで相手の背後から近距離で斬る。必ず相手より先に行動できる。使った後は1ターン使えない。",
-    ab: ["もらいび", "ファイアの攻撃を受けた時、ダメージを受けずにこうげきを1段階上昇する。"],
+    ab: ["もらいび", "ヒートの攻撃を受けた時、ダメージを受けずにこうげきを1段階上昇する。"],
     scene: { bgTop: "#571f06", bgBottom: "#1c0802", pattern: "vortex", effect: "embers", effectColor: "#ffb74d" },
   });
 }
@@ -289,13 +289,13 @@ export function promptoCard(name: string): GeneratedCard {
   });
 }
 
-// ゲンスルー【SSR】爆弾魔、ファイア・フェイカー、
+// ゲンスルー【SSR】爆弾魔、ヒート・フェイカー、
 // HP960・こうげき42・すばやさ40。旧カード
 // (species genthru) を仕様・絵とも上書き。
 // 命の音（リト・ル・フラワー）: 攻撃命中時30%爆弾
 // (3ターン後威力150、battle.tsx genthruBomb)。
-// リト・ル・フラワー260近単ファイア30%やけど、
-// カウントダウン-遠単ファイア拘束+3ターン後威力250
+// リト・ル・フラワー260近単ヒート30%やけど、
+// カウントダウン-遠単ヒート拘束+3ターン後威力250
 // CT1 (useCountdown)。爆弾UI・リミットゲージ表示。
 export const GENTHRU2026_NAMES = ["ゲンスルー", "げんするー", "Genthru"];
 export function genthru2026Card(name: string): GeneratedCard {
@@ -393,7 +393,7 @@ export function zoroark2026Card(name: string): GeneratedCard {
 }
 
 // ---- 未反映21枚の反映 (2026-12-18 15:54) ----
-// ムク【SR】シャンデラ使い、ホラー・ファイア、HP880。
+// ムク【SR】シャンデラ使い、ホラー・ヒート、HP880。
 export const MUKU2026_NAMES = ["ムク", "むく", "Muku"];
 export function muku2026Card(name: string): GeneratedCard {
   return fixed20261218("ムク", {
@@ -544,7 +544,7 @@ export function barbaracle2026Card(name: string): GeneratedCard {
     scene: { bgTop: "#3d2c08", bgBottom: "#171004", pattern: "grid", effect: "motes", effectColor: "#d8b25c" },
   });
 }
-// シャンデラ【SR】魂を吊るす燭台、ホラー・ファイア、
+// シャンデラ【SR】魂を吊るす燭台、ホラー・ヒート、
 // HP900、背景タワーオブヘブン内部。仕様は既存+生成絵。
 export const CHANDELURE2026_NAMES = ["シャンデラ", "しゃんでら", "Chandelure"];
 export function chandelure2026Card(name: string): GeneratedCard {
@@ -559,7 +559,7 @@ export function chandelure2026Card(name: string): GeneratedCard {
     d1: "燃え盛る炎を放って遠距離から相手1体を攻撃する。命中した相手に30%の確率でやけどを付与する。",
     s2: ["シャドーボール", 230, "horror"],
     d2: "影の球を放って遠距離から相手1体を攻撃する。命中した相手のこうげきを30%の確率で1段階低下させる。使った後は1ターン使えない。",
-    ab: ["もらいび", "ファイアの攻撃を受けた時、ダメージを受けずにこうげきを1段階上昇する。"],
+    ab: ["もらいび", "ヒートの攻撃を受けた時、ダメージを受けずにこうげきを1段階上昇する。"],
     scene: { bgTop: "#1e1038", bgBottom: "#07040f", pattern: "stars", effect: "motes", effectColor: "#8a6ac8" },
   });
 }
@@ -618,7 +618,7 @@ export function chili2026Card(name: string): GeneratedCard {
     scene: { bgTop: "#3d2c08", bgBottom: "#171004", pattern: "grid", effect: "motes", effectColor: "#d8b25c" },
   });
 }
-// フラダリ【SSR】フレア団ボス、ファイア・ダークネス、HP980。
+// フラダリ【SSR】フレア団ボス、ヒート・ダークネス、HP980。
 export const FURADARI_NAMES = ["フラダリ", "ふらだり", "Lysandre"];
 export function furadariCard(name: string): GeneratedCard {
   return fixed20261218("フラダリ", {
@@ -1147,11 +1147,11 @@ export function terry2026Card(name: string): GeneratedCard {
   });
 }
 
-// バーバラカルベローナの魔法使い、ファイア・
+// バーバラカルベローナの魔法使い、ヒート・
 // サイコ、HP860・こうげき36・すばやさ40 (player spec
 // 2026-12-18, ドラゴンクエストVI)。高い魔力: わざの
 // 与ダメ10%アップ (rikyuDamageMult)。ベギラマ120遠全
-// ファイア30%やけどCT1、マダンテ150遠全ファイア・
+// ヒート30%やけどCT1、マダンテ150遠全ヒート・
 // 使用後自身こうげき1段階低下CT1。シャドーハウス／
 // 約束のネバーランドのバーバラとは召喚候補で区別。
 export const BARBARA2026_NAMES = ["バーバラ", "ばーばら", "バーバラ（ドラゴンクエストVI）", "Barbara (Dragon Quest VI)"];
@@ -1468,7 +1468,7 @@ export function hachiware2026Card(name: string): GeneratedCard {
 // 状態異常の相手への与ダメ20%アップ
 // (rikyuDamageMult)。霊槍シャスティフォル260遠単
 // リーフ30%石化、光華（サンフラワー）140遠全
-// ファイア30%やけどCT2。裸名キングは候補選択
+// ヒート30%やけどCT2。裸名キングは候補選択
 // (ワンパンマン／七つの大罪)。
 export const KING2026_NAMES = ["キング（七つの大罪）", "七つの大罪のキング", "ハーレクイン", "はーれくいん", "きんぐ（ななつのたいざい）", "King (Seven Deadly Sins)", "Harlequin"];
 export function king2026Card(name: string): GeneratedCard {
@@ -1517,7 +1517,7 @@ scene: { bgTop: "#4a5a6a", bgBottom: "#222a33", pattern: "waves", effect: "motes
 // ブレイブ、HP890・こうげき37・すばやさ46
 // (player spec 2026-12-18、ちいかわ)。
 // 草むしり検定3級: 攻撃命中時30%自身すばやさ+1。
-// 黄色い棒240近単ファイア30%やけど、ウラララ
+// 黄色い棒240近単ヒート30%やけど、ウラララ
 // 110遠全ノーン30%幻CT1。
 export const USAGI2026_NAMES = ["うさぎ", "うさぎ（ちいかわ）", "Usagi"];
 export function usagi2026Card(name: string): GeneratedCard {
@@ -1638,10 +1638,10 @@ scene: { bgTop: "#26324f", bgBottom: "#17251f", pattern: "vortex", effect: "embe
 }
 
 // 爆豪勝己【SSR】大・爆・殺・神ダイナマイト、
-// ファイア・ブレイブ、HP980・こうげき45・すばやさ46
+// ヒート・ブレイブ、HP980・こうげき45・すばやさ46
 // (player spec 2026-12-18, 僕のヒーローアカデミア)。
 // 爆破: 命中毎与ダメ5%アップ最大20% (battle.tsx)。
-// 榴弾砲着弾270近単ファイア30%やけどCT1、閃光弾
+// 榴弾砲着弾270近単ヒート30%やけどCT1、閃光弾
 // -遠全ホーリー全体30%幻CT1 (useBakugoFlash)。
 export const BAKUGO2026_NAMES = ["爆豪勝己", "ばくごうかつき", "爆豪", "かっちゃん", "Katsuki Bakugo", "大・爆・殺・神ダイナマイト"];
 export function bakugo2026Card(name: string): GeneratedCard {
@@ -2140,7 +2140,7 @@ scene: { bgTop: "#2a2a3a", bgBottom: "#101018", pattern: "grid", effect: "embers
 // HP2900・こうげき50・すばやさ40 (player spec)。
 // 支配者: 被弾ダメージ20%回復、能力低下は代わりに
 // 同じ能力+1。薙ぎ払い150近全メタル30%すくみCT1、
-// 嘆息の賢人150遠全ファイア30%やけどCT1。ルビ。
+// 嘆息の賢人150遠全ヒート30%やけどCT1。ルビ。
 export const DEMONKING2026_NAMES = ["魔神王", "まじんおう", "Demon King", "魔神王（七つの大罪）", "七つの大罪の魔神王"];
 export function demonking2026Card(name: string): GeneratedCard {
 return fixed20261218("魔神王", {
@@ -2159,7 +2159,7 @@ scene: { bgTop: "#1a1026", bgBottom: "#05050f", pattern: "motes", effect: "ember
 });
 }
 
-// マエル四大天使、ホーリー・ファイア、
+// マエル四大天使、ホーリー・ヒート、
 // HP1070・こうげき49・すばやさ44 (player spec)。
 // 太陽: HP50%以下で戒禁暴走へ変身1回・HP引き継ぎ、
 // ターンごとに与ダメ10%アップ最大30% (battle.tsx)。
@@ -2206,11 +2206,11 @@ scene: { bgTop: "#fff3b0", bgBottom: "#7ab8e8", pattern: "rays", effect: "sparkl
 });
 }
 
-// 翠将鬼ジェルザーク翠将鬼、リーフ・ファイア、
+// 翠将鬼ジェルザーク翠将鬼、リーフ・ヒート、
 // HP1070・こうげき48・すばやさ38 (player spec)。
 // 徴兵の号令: 開始時味方全体こうげき+1。翠光魔弾280
 // 遠単リーフ30%幻CT1、リミットボルケーノ150遠全
-// ファイア30%やけどCT1。読みはルビ。
+// ヒート30%やけどCT1。読みはルビ。
 export const JELZARK2026_NAMES = ["翠将鬼ジェルザーク", "ジェルザーク", "すいしょうきジェルザーク", "Jelzark", "翠将鬼ジェルザーク（ドラゴンクエストX）", "ドラゴンクエストXのジェルザーク"];
 export function jelzark2026Card(name: string): GeneratedCard {
 return fixed20261218("翠将鬼ジェルザーク", {
@@ -2470,11 +2470,11 @@ scene: { bgTop: "#7ec8f4", bgBottom: "#4a8a3a", pattern: "rays", effect: "sparkl
 });
 }
 
-// ヒードラン【SSR】かこうポケモン、ファイア・
+// ヒードラン【SSR】かこうポケモン、ヒート・
 // メタル、HP1040・こうげき44・すばやさ36
-// (player spec 2026-12-18)。もらいび: ファイア
+// (player spec 2026-12-18)。もらいび: ヒート
 // 無効+こうげき+1 (ceruledgeFlashFire)。
-// マグマストーム270遠単ファイア30%拘束CT1、
+// マグマストーム270遠単ヒート30%拘束CT1、
 // ラスターカノン130遠単メタル30%こうげき-1。
 // ヒードラナイトでメガヒードランへ。
 export const HEATRAN2026_NAMES = ["ヒードラン", "ひーどらん", "Heatran"];
@@ -2490,18 +2490,18 @@ s1: ["マグマストーム", 270, "flame"],
 d1: "熔岩の渦で遠距離から相手1体を攻撃する。命中した相手に30%の確率で拘束状態を付与する。使った後は1ターン使えない。",
 s2: ["ラスターカノン", 130, "metal"],
 d2: "鋼の光を遠距離から放って相手1体を攻撃する。命中した相手に30%の確率でこうげきを1段階低下させる。",
-ab: ["もらいび", "ファイアの攻撃を受けた時、ダメージを受けずにこうげきが1段階上昇する。"],
+ab: ["もらいび", "ヒートの攻撃を受けた時、ダメージを受けずにこうげきが1段階上昇する。"],
 scene: { bgTop: "#2a0d2e", bgBottom: "#12030f", pattern: "vortex", effect: "embers", effectColor: "#f68a2e"},
 });
 }
 
 // メガヒードラン【UR・暫定】熔岩ポケモン、
-// ファイア・メタル、HP1070・こうげき48・
+// ヒート・メタル、HP1070・こうげき48・
 // すばやさ30 (ヒードラナイト追加 2026-12-18)。
 // みずがため: ウォータ被弾でぼうぎょ+1
 // (battle.tsx)。マグマストーム280遠単
-// ファイア30%やけどCT1、ねっぷう140遠全
-// ファイア30%やけどCT2。
+// ヒート30%やけどCT1、ねっぷう140遠全
+// ヒート30%やけどCT2。
 export const MEGAHEATRAN_NAMES = ["メガヒードラン", "めがひーどらん", "Mega Heatran"];
 export function megaheatranCard(name: string): GeneratedCard {
 return fixed20261218("メガヒードラン", {
@@ -2524,7 +2524,7 @@ scene: { bgTop: "#2a0d2e", bgBottom: "#12030f", pattern: "vortex", effect: "embe
 // ラブリー・リーフ、HP890・こうげき36・
 // すばやさ42 (player spec 2026-12-18)。
 // 錬金術の真髄: 命中30%自身こうげき+1。
-// 錬金爆弾240遠単ファイア30%やけど、
+// 錬金爆弾240遠単ヒート30%やけど、
 // フォトンクエーサー130遠全ホーリー30%幻CT2。
 // 裸名「ライザ」はメイドインアビスのライザと
 // 候補選択 (collisions)。読みはルビ。

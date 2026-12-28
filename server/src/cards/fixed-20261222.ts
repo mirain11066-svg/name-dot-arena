@@ -252,7 +252,7 @@ export function gentiana2026Card(): GeneratedCard {
     skill2Name: "氷晶繚乱（ひょうしょうりょうらん）", skill2Power: 150, skill2Element: "ice",
     skill2Desc: "氷晶を舞わせ、遠距離から相手全体を攻撃する。ヒットした相手に30%の確率ですばやさを1段階低下させる。使用後は2ターン休む。",
     abilityName: "氷神シヴァ（ひょうじんしゔぁ）",
-    abilityDesc: "アイスの与ダメが20%アップし、ファイアを無効化する。",
+    abilityDesc: "アイスの与ダメが20%アップし、ヒートを無効化する。",
     appearance: { species: "gentiana2026", hair: "#1a1a22", primary: "#23232e", secondary: "#dfe6f5", accent: "#7fd4e8", eye: "#3a6ad9" } });
 }
 export const KENNY2026_NAMES = ["ケニー・アッカーマン", "ケニー", "ケニー・アッカーマン（進撃の巨人）", "進撃の巨人のケニー", "けにー", "Kenny Ackerman", "Kenny"];
