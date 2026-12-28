@@ -7945,8 +7945,13 @@ export function App() {
   }, []);
   const [homeBgmUrl, setHomeBgmUrl] = useState<string>(menuBgmUrl);
   // nda-story-bgm-otomusu-v1: ストーリーの森／草原シーンだけ専用BGMに差し替える
+  // nda-name-to-fadein-silence-v1: storyBgmUrlの "" は明示的な
+  // 無音（名前決定後〜明転前）。null（ホームBGMへ戻す）と区別し、
+  // 無音中はホームBGMへ落とさず何も鳴らさない。タイトル滞在中
+  // （titleState!=="gone"）は従来どおりタイトルBGMが最優先。
   const [storyBgmUrl, setStoryBgmUrl] = useState<string | null>(null);
-  const effectiveBgmUrl = titleState !== "gone" ? titleBgmUrl : tab === "story" && storyBgmUrl ? storyBgmUrl : homeBgmUrl;
+  const storyBgmSilence = titleState === "gone" && tab === "story" && storyBgmUrl === "";
+  const effectiveBgmUrl: string | null = titleState !== "gone" ? titleBgmUrl : storyBgmSilence ? null : tab === "story" && storyBgmUrl ? storyBgmUrl : homeBgmUrl;
   useEffect(() => {
     const candidates = [menuBgmUrl, homeBgm2Url, homeBgm3Url, homeBgm4Url, homeBgm5Url, homeBgm6Url, homeBgm7Url, takadaThemeUrl, inmuKingUrl, hiunCityBgmUrl]; // 7=てーん（高田健志で解放） 8=INMU KING（野獣先輩で解放） 9=ヒウンシティ（SPカード入手で解放、いずれもランダムには入らない）
     if (homeAppearance.bgm !== "random") {
@@ -7989,15 +7994,28 @@ export function App() {
     }
   }, [homeBgmUrl, battleActive, titleState]);
   useEffect(() => {
-    // nda-title-bgm-first-tap-v1: 王国到着前の無音はタイトルを
-    // 抜けてから。タイトル滞在中は初回でもタイトルBGMを鳴らす。
-    const inBattle = battleActive || (tab === "battle" && rankBgmActive); // nda-ep1-bgm-v1 王国到着まで無音を廃止（広場・森・王国BGMはstoryBgmUrlで場面連動）
+    // nda-title-bgm-first-tap-v1: タイトル滞在中は初回でも
+    // タイトルBGMを鳴らす（最初のタップで解錠して滞在、次で開始）。
+    // nda-name-to-fadein-silence-v1: 名前決定後〜明転前は無音。
+    // 鳴っているタイトルBGMを短くフェードアウトして止め、タップ・
+    // フォーカス等の再開イベントでも鳴らさない（リスナーを張らない）。
+    // 明転して平原BGMへ切り替わった時点で通常再生に戻る。
+    try { document.documentElement.dataset.ndaNameFadeinSilence = storyBgmSilence ? "v1" : ""; } catch { /* ignore */ }
+    if (effectiveBgmUrl === null) {
+      menuBgmRef.current?.pause(0.25);
+      homeBgmFadeRef.current = false; // 明転後の平原BGMは長いクロスフェードで遅らせない
+      return;
+    }
+    const inBattle = battleActive || (tab === "battle" && rankBgmActive); // nda-ep1-bgm-v1 広場・森・王国BGMはstoryBgmUrlで場面連動
     if (!menuBgmRef.current || menuBgmUrlRef.current !== effectiveBgmUrl) {
       if (menuBgmRef.current) {
         // nda-home-bgm-crossfade-v1: 旧曲は長めにフェードアウト、
-        // 新曲は下の start でフェードインして重なる。
-        menuBgmRef.current.pause(2.5);
-        homeBgmFadeRef.current = true;
+        // 新曲は下の start でフェードインして重なる。ただし無音
+        // 明け（storyBgmSilenceを抜けた直後で旧曲は停止済み）は
+        // 短く止めて、新曲を明転と同時に通常音量で始める。
+        const fromSilence = !menuBgmRef.current.wanted && !menuBgmRef.current.playing;
+        menuBgmRef.current.pause(fromSilence ? 0.05 : 2.5);
+        homeBgmFadeRef.current = !fromSilence;
         const oldUrl = menuBgmUrlRef.current;
         window.setTimeout(() => evictAudioBuffer(oldUrl), 3000);
       }
@@ -8061,7 +8079,7 @@ export function App() {
       window.removeEventListener("pageshow", start);
       document.removeEventListener("visibilitychange", start);
     };
-  }, [tab, battleActive, rankBgmActive, effectiveBgmUrl, openingEligible, titleState]);
+  }, [tab, battleActive, rankBgmActive, effectiveBgmUrl, openingEligible, titleState, storyBgmSilence]); // nda-name-to-fadein-silence-v1
 
   return (
     <div

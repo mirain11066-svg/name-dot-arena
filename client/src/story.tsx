@@ -111,7 +111,7 @@ import bgGrassland from "./assets/story-bg-grassland-v2.webp"; // ニディア�
 // 利用規約原文で商用・ゲーム利用・加工OK、クレジット任意を確認）。
 import storyBgmForestUrl from "./assets/story-bgm-forest.mp3";
 import storyBgmPlainsUrl from "./assets/story-bgm-plains.mp3";
-import titleBgmUrl from "./assets/title-bgm.mp3"; // nda-ep1-bgm-v1 暗転〜プロフィール待ちはタイトルBGM「冒険の書をひらく朝」継続
+import titleBgmUrl from "./assets/title-bgm.mp3"; // nda-ep1-bgm-v1 タイトル／暗転〜名前決定前はタイトルBGM「冒険の書をひらく朝」継続（nda-name-to-fadein-silence-v1で名前決定後〜明転は無音）
 import bgGloria from "./assets/story-bg-gloria-v2.webp"; // グロリア山・岩山
 import bgGari from "./assets/story-bg-gari-v2.webp"; // ガリ雪原・吹雪
 import bgRugariaMt from "./assets/story-bg-rugaria-mt-v2.webp"; // ルーガリア山地・凍湖
@@ -157,7 +157,7 @@ import cpCoin from "./assets/ui-cp-coin.webp";
 import gachaTicket from "./assets/ui-gacha-ticket.webp";
 import chestOpenSe from "./assets/chest-open-se.mp3";
 import cardGetCoinSe from "./assets/card-get-coin.mp3";
-import { audioCtx, playCoinFanfare, playFileSe, playTypeBlip, seBus, unlockAudio } from "./audio";
+import { audioCtx, loadAudioBuffer, playCoinFanfare, playFileSe, playTypeBlip, seBus, unlockAudio } from "./audio"; // nda-name-to-fadein-silence-v1 無音中に平原BGMを先読みだけする
 import reiNormal from "./assets/rei2-normal.webp";
 import reiAdmire from "./assets/rei2-admire.webp";
 import reiSurprise from "./assets/rei2-surprise.webp";
@@ -1286,8 +1286,12 @@ const darkLines = (): Line[] => [
   L("", "……まずは起き上がろう。自分の名前だけは、思い出せるはずだ。", "dark"),
 ];
 const afterProfileLines = (p: string): Line[] => [
-  L("", "名前だけは思い出せる。それだけは、はっきりしている。"),
-  L("", "けれど、ここがどこで、どうしてここにいるのか。名前以外、何も思い出せない。"),
+  // nda-name-to-fadein-silence-v1 (2026-12-29 未來指示): 名前を
+  // 決めてから明転するまでは暗転＋BGMなし。目を開ける前の
+  // 2行は暗転のままにし、「目を開けると」行で明転して
+  // 広場（平原）BGMが鳴り始める。
+  L("", "名前だけは思い出せる。それだけは、はっきりしている。", "dark"),
+  L("", "けれど、ここがどこで、どうしてここにいるのか。名前以外、何も思い出せない。", "dark"),
   L("", "目を開けると、温かい日がさす木漏れ日の広場だった。円形の石畳、ベンチ、花壇。右手には見慣れない機械が立っている。"),
   L("", "危ない場所じゃなさそうだ。広場の真ん中の石像が気になり、近づいて調べることにした。"),
 ];
@@ -1413,6 +1417,9 @@ const ADV_CSS = `
 @keyframes ndaAdvEnterLeft { 0% { opacity:0; transform:translateX(-16%) translateY(3%) scale(.96);} 100% { opacity:1; transform:none;} }
 @keyframes ndaAdvEnterRight { 0% { opacity:0; transform:translateX(16%) translateY(3%) scale(.96);} 100% { opacity:1; transform:none;} }
 @keyframes ndaAdvKenBurns { from { transform:scale(1.09) translateX(1.2%);} to { transform:scale(1.16) translateX(-1.2%);} }
+/* nda-plaza-bg-fit-v1: 広場は右手のガチャ機械と石像・円形石畳が
+   全部入る構図を守るため、拡大で左右を切らない緩い動きだけにする */
+@keyframes ndaAdvKenBurnsPlaza { from { transform:scale(1) translateX(.35%);} to { transform:scale(1.025) translateX(-.35%);} }
 @keyframes ndaAdvKenBurnsFast { from { transform:scale(1.12) translateX(2.6%);} to { transform:scale(1.12) translateX(-2.6%);} }
 @keyframes ndaAdvZoomIn { from { transform:scale(1.02);} to { transform:scale(1.22);} }
 @keyframes ndaAdvParticle { 0% { opacity:0; transform:translate(0,-4vh);} 12% { opacity:.85;} 88% { opacity:.7;} 100% { opacity:0; transform:translate(var(--nda-drift,20px),108vh);} }
@@ -1437,6 +1444,8 @@ const ADV_CSS = `
 type Cast = { who: string; img: string; side: "left" | "right"; small?: boolean };
 export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, playerName, openingEligible, onRequestProfile, onOpeningComplete, onStoryBgmChange }: {
   onClose: () => void; cards: Card[]; onBattleActiveChange?: (active: boolean) => void;
+  // nda-name-to-fadein-silence-v1: "" は明示的な無音（App側で
+  // ホームBGMへ落とさない）、null はホーム（王国）BGMへ戻す合図。
   onStoryBgmChange?: (url: string | null) => void;
   avatarId?: string | null; playerName?: string | null; openingEligible?: boolean;
   onRequestProfile?: () => void; onOpeningComplete?: () => void;
@@ -1849,21 +1858,44 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
 
   const inOpening = openingActive && opStage !== null;
   // nda-ep1-bgm-v1 (2026-12-29 未來指示「第1話でも広場、森ではBGM流すように、アリーナ王国のBgmも流すように」):
-  // 暗転〜プロフィール待ちはタイトルBGM継続、広場は平原BGM「草原を渡る旅人」、
-  // 森は「翠の迷い森」、王国到着・別れ場面はnullでホーム（王国／城下町）BGMへ戻す。
-  // 従来の王国到着まで無音は廃止。バトル中はバトルBGM（null）。
+  // 広場は平原BGM「草原を渡る旅人」、森は「翠の迷い森」、
+  // 王国到着・別れ場面はnullでホーム（王国／城下町）BGMへ戻す。
+  // バトル中はバトルBGM（null）。
+  // nda-name-to-fadein-silence-v1 (2026-12-29 未來指示「ゲーム
+  // スタートで、名前決めてから明転するまではBGMなしに。タイトル
+  // 画面はもちろん鳴る」): タイトル画面と、暗転独白〜アバター／
+  // 名前作成（名前決定前）はタイトルBGM「冒険の書をひらく朝」を
+  // 継続する。名前が決まった瞬間（プロフィール保存完了で
+  // playerNameが入った時点）から、広場で「目を開けると」行に
+  // 明転するまでは ""（明示的な無音）。明転した行から平原BGM。
+  // 名前が既にある既存プレイヤーのオープニングも、暗転〜明転は
+  // 同じく無音にする（決定済みの名前で明転を待つ間）。
   useEffect(() => {
     let url: string | null = null;
     if (screen !== "battle") {
       if (openingActive) {
         const line = adv?.lines[Math.min(adv.idx, adv.lines.length - 1)];
         const scene = line?.scene ?? "";
-        if (scene === "arrive" || scene === "farewell") url = null; // 王国BGM（ホームBGM）
+        // 名前決定後〜明転前: プロフィール完了直後の遷移中
+        // （opStage="profile"でplayerName入り）と、広場会話の
+        // 目を開ける前の暗転2行（opStage="plaza"・scene="dark"）。
+        const beforeFadeIn = !!playerName && (
+          opStage === "profile"
+          || opStage === "dark"
+          || (opStage === "plaza" && scene === "dark")
+        );
+        if (beforeFadeIn) {
+          url = ""; // 無音（ホームBGMへ落とさない）
+          // 明転した瞬間に平原BGMが遅れず鳴るよう、無音の間に
+          // 取得＋デコードだけ済ませておく（再生はしない）。
+          void loadAudioBuffer(storyBgmPlainsUrl);
+        }
+        else if (scene === "arrive" || scene === "farewell") url = null; // 王国BGM（ホームBGM）
         else if (adv && (adv.bg === bgForest || adv.bg === bgForestDeep)) url = storyBgmForestUrl;
         else if (adv && adv.bg === bgPlaza) url = storyBgmPlainsUrl;
         else if (opStage === "forest-btn") url = storyBgmForestUrl;
         else if (opStage === "statue-btn" || opStage === "plaza" || opStage === "statue") url = storyBgmPlainsUrl;
-        else url = titleBgmUrl; // 暗転・プロフィール待ち
+        else url = titleBgmUrl; // 暗転独白・名前決定前のプロフィール待ち
       } else if (adv && (adv.bg === bgForest || adv.bg === bgForestDeep)) url = storyBgmForestUrl;
       else if (adv && adv.bg === bgGrassland) url = storyBgmPlainsUrl;
       else if (play && screen !== "select") {
@@ -1872,7 +1904,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
       }
     }
     onStoryBgmChange?.(url);
-  }, [adv, play, screen, openingActive, opStage, onStoryBgmChange]);
+  }, [adv, play, screen, openingActive, opStage, playerName, onStoryBgmChange]); // nda-name-to-fadein-silence-v1 名前決定の瞬間に無音へ切り替える
   useEffect(() => () => onStoryBgmChange?.(null), [onStoryBgmChange]);
   const currentEnemy = play ? enemyFor(play.ep, play.wave) : null;
 
@@ -1898,7 +1930,16 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     const ambush = scene === "ambush" || scene === "pinch" || scene === "rustle";
     // 背景スクロール速度は場面で変える：案内中は歩く速さ、
     // 襲撃は寄り、別れ・通常会話はゆっくり漂う
-    const bgAnim = scene === "escort" ? "ndaAdvKenBurnsFast 9s ease-in-out infinite alternate"
+    // nda-plaza-bg-fit-v1 (2026-12-29 未來スクショ指摘): 広場会話で
+    // 「右手の機械」と言うのに、スマホ縦のcoverで絵の右端の
+    // ネームドガチャ機が切れて見えず、森の道だけが残って広場に
+    // 見えなかった。広場絵（900x1200、右に機械・中央に石像・
+    // 手前に円形石畳・左にベンチ）は全体が入るサイズで出し、
+    // 余白は同じ絵のぼかし＋温かい日差しのグラデで埋める。
+    // 森背景は森シーン（bgForest/bgForestDeep）だけのまま。
+    const isPlazaBg = bg === bgPlaza;
+    const bgAnim = isPlazaBg ? "ndaAdvKenBurnsPlaza 26s ease-in-out infinite alternate"
+      : scene === "escort" ? "ndaAdvKenBurnsFast 9s ease-in-out infinite alternate"
       : scene === "ambush" || scene === "pinch" ? "ndaAdvZoomIn 2.6s ease-out both"
       : scene === "farewell" || scene === "arrive" ? "ndaAdvKenBurns 34s ease-in-out infinite alternate"
       : "ndaAdvKenBurns 26s ease-in-out infinite alternate";
@@ -1943,7 +1984,8 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     }
     return (
       <div className="font-dot fixed inset-0 z-40 overflow-hidden"
-        style={{ background: "#1a1206" }}
+        data-nda-plaza-bg={isPlazaBg && !isDark ? "fit-v1" : undefined}
+        style={{ background: isPlazaBg && !isDark ? "linear-gradient(180deg,#a8d8f8 0%,#dff0d2 42%,#e9dcba 78%,#d8c69c 100%)" : "#1a1206" }}
         onClick={advanceAdv} role="button" aria-label="会話を進める">
         {(scene === "ambush" || scene === "kyle-in") && (
           <div key={`shake-${adv.idx}`} aria-hidden="true" className="pointer-events-none absolute inset-0 z-[5]"
@@ -1954,15 +1996,27 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
             {/* 遠景：ぼかして大きく、近景より遅く動く二層パララックス */}
             <div key={`far-${bg}`} aria-hidden="true" className="absolute -inset-[4%]"
               style={{
-                backgroundImage: `url(${bg})`, backgroundSize: "cover", backgroundPosition: "50% 30%",
-                filter: "blur(7px) brightness(.82) saturate(1.1)", opacity: 0.75,
+                backgroundImage: `url(${bg})`,
+                // 広場の余白は森のぼかしでなく、同じ広場絵を大きく
+                // ぼかした温かい色で埋める（広場なのに森に見せない）。
+                backgroundSize: isPlazaBg ? "min(124%, 92dvh) auto" : "cover",
+                backgroundPosition: isPlazaBg ? "50% 14%" : "50% 30%", backgroundRepeat: "no-repeat",
+                filter: isPlazaBg ? "blur(18px) brightness(1.02) saturate(1.05)" : "blur(7px) brightness(.82) saturate(1.1)",
+                opacity: isPlazaBg ? 0.85 : 0.75,
                 transform: `translateX(${-panX * 0.4}%)`, transition: "transform 1.4s ease",
                 animation: "ndaAdvFade .7s ease both",
               }} />
             <div key={`near-${bg}`} aria-hidden="true" className="absolute inset-0 overflow-hidden"
-              style={{ transform: `translateX(${panX}%)`, transition: "transform 1.4s ease", animation: "ndaAdvFade .7s ease both" }}>
+              style={{ transform: `translateX(${isPlazaBg ? panX * 0.3 : panX}%)`, transition: "transform 1.4s ease", animation: "ndaAdvFade .7s ease both" }}>
               <div aria-hidden="true" className="absolute -inset-[3%]"
-                style={{ backgroundImage: `url(${bg})`, backgroundSize: "cover", backgroundPosition: "50% 30%", animation: bgAnim }} />
+                style={{
+                  backgroundImage: `url(${bg})`,
+                  // 広場だけ全体入り: 右手の機械・石像・円形石畳・
+                  // ベンチがスマホ縦でもPC横でも切れない。
+                  backgroundSize: isPlazaBg ? "min(94%, 70dvh) auto" : "cover",
+                  backgroundPosition: isPlazaBg ? "50% 14%" : "50% 30%", backgroundRepeat: "no-repeat",
+                  animation: bgAnim,
+                }} />
             </div>
             <StoryParticles kind={scene === "ambush" || scene === "pinch" ? "mist" : particleKindForBg(bg)} count={scene === "escort" ? 9 : 12} />
             <div aria-hidden="true" className="pointer-events-none absolute inset-0"
@@ -2197,12 +2251,22 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
   if (inOpening && !adv && (opStage === "statue-btn" || opStage === "forest-btn")) {
     const statue = opStage === "statue-btn";
     return (
-      <div className="font-dot fixed inset-0 z-40 overflow-hidden" style={{ background: "#1a1206" }}>
+      <div className="font-dot fixed inset-0 z-40 overflow-hidden"
+        data-nda-plaza-bg={statue ? "fit-v1" : undefined}
+        style={{ background: statue ? "linear-gradient(180deg,#a8d8f8 0%,#dff0d2 42%,#e9dcba 78%,#d8c69c 100%)" : "#1a1206" }}>
         <style>{ADV_CSS}</style>
+        {statue && (
+          <div aria-hidden="true" className="absolute -inset-[4%]"
+            style={{ backgroundImage: `url(${bgPlaza})`, backgroundSize: "min(124%, 92dvh) auto", backgroundPosition: "50% 14%", backgroundRepeat: "no-repeat", filter: "blur(18px) brightness(1.02) saturate(1.05)", opacity: 0.85 }} />
+        )}
         <div aria-hidden="true" className="absolute inset-0"
           style={{
-            backgroundImage: `url(${statue ? bgPlaza : bgForest})`, backgroundSize: "cover",
-            backgroundPosition: "50% 30%", animation: statue ? "ndaAdvFade .6s ease both" : "ndaAdvScroll 7s ease-in-out infinite alternate",
+            backgroundImage: `url(${statue ? bgPlaza : bgForest})`,
+            // nda-plaza-bg-fit-v1: 石像画面も右手の機械まで全体入り。
+            // 森へ進む画面だけ森背景coverのまま。
+            backgroundSize: statue ? "min(100%, 75dvh) auto" : "cover",
+            backgroundPosition: statue ? "50% 14%" : "50% 30%", backgroundRepeat: "no-repeat",
+            animation: statue ? "ndaAdvFade .6s ease both" : "ndaAdvScroll 7s ease-in-out infinite alternate",
           }} />
         <StoryParticles kind={statue ? "spark" : "leaf"} count={10} />
         {statue && (
@@ -2229,10 +2293,13 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
   if (inOpening) {
     // プロフィール作成待ち（キャンセルされても詰まらないよう再表示ボタン）
     return (
-      <div className="font-dot fixed inset-0 z-40 overflow-hidden" style={{ background: "#1a1206" }}>
+      <div className="font-dot fixed inset-0 z-40 overflow-hidden" data-nda-plaza-bg="fit-v1"
+        style={{ background: "linear-gradient(180deg,#a8d8f8 0%,#dff0d2 42%,#e9dcba 78%,#d8c69c 100%)" }}>
         <style>{ADV_CSS}</style>
+        <div aria-hidden="true" className="absolute -inset-[4%]"
+          style={{ backgroundImage: `url(${bgPlaza})`, backgroundSize: "min(124%, 92dvh) auto", backgroundPosition: "50% 14%", backgroundRepeat: "no-repeat", filter: "blur(18px) brightness(1.02) saturate(1.05)", opacity: 0.85 }} />
         <div aria-hidden="true" className="absolute inset-0"
-          style={{ backgroundImage: `url(${bgPlaza})`, backgroundSize: "cover", backgroundPosition: "50% 30%" }} />
+          style={{ backgroundImage: `url(${bgPlaza})`, backgroundSize: "min(100%, 75dvh) auto", backgroundPosition: "50% 14%", backgroundRepeat: "no-repeat" }} />
         <div className="relative mx-auto flex h-full w-full max-w-[680px] flex-col justify-end px-4"
           style={{ height: "100dvh", paddingBottom: "max(1.4rem, env(safe-area-inset-bottom))" }}>
           {bigButton("アバターと名前を作る", () => onRequestProfile?.())}
@@ -2285,12 +2352,22 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
   if (play && (screen === "title" || screen === "encounter" || screen === "waveclear" || screen === "defeat" || screen === "clear")) {
     const ep = play.ep;
     return (
-      <div className="font-dot fixed inset-0 z-40 overflow-hidden" style={{ background: "#1a1206" }}>
+      <div className="font-dot fixed inset-0 z-40 overflow-hidden"
+        data-nda-plaza-bg={ep.bg === bgPlaza ? "fit-v1" : undefined}
+        style={{ background: ep.bg === bgPlaza ? "linear-gradient(180deg,#a8d8f8 0%,#dff0d2 42%,#e9dcba 78%,#d8c69c 100%)" : "#1a1206" }}>
         <style>{ADV_CSS}</style>
+        {ep.bg === bgPlaza && (
+          <div aria-hidden="true" className="absolute -inset-[4%]"
+            style={{ backgroundImage: `url(${bgPlaza})`, backgroundSize: "min(124%, 92dvh) auto", backgroundPosition: "50% 14%", backgroundRepeat: "no-repeat", filter: "blur(18px) brightness(1.02) saturate(1.05)", opacity: 0.85 }} />
+        )}
         <div aria-hidden="true" className="absolute inset-0"
           style={{
-            backgroundImage: `url(${ep.bg})`, backgroundSize: "cover", backgroundPosition: "50% 30%",
-            animation: screen === "encounter"
+            backgroundImage: `url(${ep.bg})`,
+            // nda-plaza-bg-fit-v1: 第1話タイトル等でも右手の機械まで全体入り
+            backgroundSize: ep.bg === bgPlaza ? "min(100%, 75dvh) auto" : "cover",
+            backgroundPosition: ep.bg === bgPlaza ? "50% 14%" : "50% 30%", backgroundRepeat: "no-repeat",
+            animation: ep.bg === bgPlaza ? "ndaAdvKenBurnsPlaza 30s ease-in-out infinite alternate"
+              : screen === "encounter"
               ? (play.wave >= wavesOf(ep) ? "ndaAdvZoomIn 3.4s ease-out both" : "ndaAdvKenBurnsFast 2.6s ease-out both")
               : screen === "title" ? "ndaAdvKenBurns 30s ease-in-out infinite alternate"
               : screen === "clear" ? "ndaAdvKenBurns 36s ease-in-out infinite alternate"
