@@ -8248,12 +8248,6 @@ export function App() {
         aria-label={`ジュエル ${profile.data?.coins ?? 0}、カード ${cards.length}枚、ガチャチケット ${profile.data?.summonEnergy ?? 100}枚`}
       >
         <div className="relative mx-auto flex max-w-3xl items-stretch gap-1.5 px-2 py-1.5 lg:max-w-5xl">
-          {/* nda-bag-v1: 上部UI左端のカバン。買ったアイテムはここから使う */}
-          <button type="button" onClick={() => setBagOpen(true)} aria-label="カバン（買ったアイテムを使う）"
-            className="topbar-plate flex shrink-0 flex-col items-center justify-center px-1.5 py-0.5">
-            <img src={bagIconArt} alt="" aria-hidden="true" draggable={false} className="h-[30px] w-[30px] object-contain sm:h-[34px] sm:w-[34px]" style={{ filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.55))" }} />
-            <span className="font-dot text-[9px] font-black leading-none text-[#ffe9a8]" style={{ textShadow: "0 1px 0 rgba(0,0,0,0.7)" }}>カバン</span>
-          </button>
           {/* Player identity: avatar + name, tucked at the
               top-left of the bar; tapping reopens the
               name/avatar setup to change either. */}
@@ -8303,10 +8297,11 @@ export function App() {
 
           {/* Rivals-style centre icon buttons: mail / gift /
               scroll / friend / settings, all into その他. */}
-          <div className="hidden shrink-0 items-center gap-1.5 self-center md:flex" aria-label="お知らせ・プレゼント・フレンド・設定">
+          <div className="flex shrink-0 items-center gap-1.5 self-center" aria-label="お知らせ・プレゼント・カバン・フレンド・設定">
             {[
               { label: t(lang, "mail"), badge: mailBadge, art: iconMail, go: () => goOther("mail") },
               { label: t(lang, "password"), badge: 0, art: iconGift, go: () => goOther("password") },
+              { label: "カバン", badge: 0, art: bagIconArt, go: () => setBagOpen(true) },
               { label: t(lang, "mission"), badge: missionBadge, art: iconScroll, go: () => setTab("mission") },
               { label: t(lang, "friend"), badge: friendRequestBadge, art: iconFriend, go: () => setTab("friend") },
               { label: t(lang, "settings"), badge: 0, art: iconGear, go: () => goOther("settings") },
@@ -8316,7 +8311,7 @@ export function App() {
                 type="button"
                 aria-label={b.badge ? `${b.label}（未読・未受取 ${b.badge}件）` : b.label}
                 onClick={b.go}
-                className="rivals-top-icon relative"
+                className={`rivals-top-icon relative ${b.label === "カバン" ? "" : "hidden md:block"}`}
               >
                 <img src={b.art} alt="" aria-hidden="true" draggable={false} />
                 {!!b.badge && (
