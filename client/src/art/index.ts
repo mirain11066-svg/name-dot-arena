@@ -210,6 +210,7 @@ import { ART as ART_yveltal_v2 } from "./yveltal-v2"; // nda-yveltal-v2
 import { ART as ART_tutorial_rentals } from "./tutorial-rentals"; // nda-tutorial-rentals-v1
 import { ART as ART_rei_cards } from "./rei-cards"; // nda-rei-cards-v1
 import { ART as ART_ds100 } from "./ds100"; // nda-drstone-100-v1
+import { ART as ART_enen100 } from "./enen100"; // nda-enen-100-v1
 import { ART as ART_jojo } from "./jojo";
 import { ART as ART_hunterhunter } from "./hunterhunter";
 import { ART as ART_hunterhunter_add } from "./hunterhunter-add";
@@ -656,7 +657,8 @@ export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string
   ...ART_scorpiad_v1, // nda-scorpiad-v1 新規絵（最末尾）
   ...ART_videl_v1, // nda-videl-v1 新規絵・旧絵より後勝ち（最末尾）
   ...ART_rei_cards, // nda-rei-cards-v1 レイの3枚
-  ...ART_ds100, // nda-drstone-100-v1 新規絵（最末尾）
+  ...ART_ds100, // nda-drstone-100-v1 新規絵
+  ...ART_enen100, // nda-enen-100-v1 新規絵（最末尾）
 };
 
 export const ITEM_ART: Record<string, { src: string; objectPosition: string }> = {

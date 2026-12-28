@@ -102,7 +102,9 @@ import { linnay20261227Card } from "./linnay-20261227"; // nda-linnay-v1
 import { veronica20261227Card } from "./veronica-20261227"; // nda-veronica-v1
 import { reiCards20261228Card } from "./rei-cards-20261228"; // nda-rei-cards-v1
 import { dsCard } from "./ds-20261224"; // nda-drstone-100-v1
+import { enenCard } from "./enen-20261224"; // nda-enen-100-v1
 export function recentFixedCard(name) {
+  const enc = enenCard(name); if (enc) return enc; // nda-enen-100-v1 炎炎ノ消防隊100枚・同名は候補経由
   const dsc = dsCard(name); if (dsc) return dsc; // nda-drstone-100-v1 Dr.STONE100枚・同名は候補経由
   const rei = reiCards20261228Card(name); if (rei) return rei; // nda-rei-cards-v1 レイの3枚＋エレキビー／サラマンド召喚固定
   const vdl = videl20261228Card(name); if (vdl) return vdl; // nda-videl-v1 ビーデル（ドラゴンボール）未來・乃木憂助仕様で既存上書き・species videl維持

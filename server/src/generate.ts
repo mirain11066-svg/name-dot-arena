@@ -969,6 +969,7 @@ import { BLACKCLOVER_HP } from "./cards/blackclover-20261224"; // nda-blackclove
 import { TOKYOGHOUL_HP } from "./cards/tokyoghoul-20261224"; // nda-tokyoghoul-98-v1
 import { ANSATSU_HP } from "./cards/ansatsu-20261224"; // nda-ansatsu-99-v1
 import { DRSTONE_HP } from "./cards/ds-20261224"; // nda-drstone-100-v1
+import { ENEN_HP } from "./cards/enen-20261224"; // nda-enen-100-v1
 import { KORUNI_HP } from "./cards/koruni-20261224"; // nda-koruni-v1
 import { ROHAN_HP } from "./cards/rohan-20261226"; // nda-rohan-v1
 import { JOSUKE_HP } from "./cards/josuke-20261226"; // nda-josuke-v1
@@ -6774,6 +6775,7 @@ function remapHpForBalanceInner(card) {
   if (card.appearance?.species && ROHAN_HP[card.appearance.species]) return { ...card, hp: ROHAN_HP[card.appearance.species] }; // nda-rohan-v1 指定HP940
   if (card.appearance?.species && KORUNI_HP[card.appearance.species]) return { ...card, hp: KORUNI_HP[card.appearance.species] }; // nda-koruni-v1 指定HP970
   if (card.appearance?.species && ANSATSU_HP[card.appearance.species]) return { ...card, hp: ANSATSU_HP[card.appearance.species] }; // nda-ansatsu-99-v1 指定HP
+  if (card.appearance?.species && ENEN_HP[card.appearance.species]) return { ...card, hp: ENEN_HP[card.appearance.species] }; // nda-enen-100-v1 指定HP
   if (card.appearance?.species && DRSTONE_HP[card.appearance.species]) return { ...card, hp: DRSTONE_HP[card.appearance.species] }; // nda-drstone-100-v1 指定HP
   if (card.appearance?.species && TOKYOGHOUL_HP[card.appearance.species]) return { ...card, hp: TOKYOGHOUL_HP[card.appearance.species] }; // nda-tokyoghoul-98-v1 指定HP
   if (card.appearance?.species && BLACKCLOVER_HP[card.appearance.species]) return { ...card, hp: BLACKCLOVER_HP[card.appearance.species] }; // nda-blackclover-100-v1 指定HP
