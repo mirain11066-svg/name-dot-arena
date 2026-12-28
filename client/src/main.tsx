@@ -6,7 +6,7 @@ import "./iframe-boot"; // nda-iframe-boot-v3: Appより先にStorageを安全�
 // nda-iframe-boot-v5: App(重いchunk)は後読み。先にタイトル起動画面を出す
 import { installArtFallback } from "./nda-config";
 import { applyFpsMode } from "./fps"; // nda-fps-setting-v1
-import { installI18nDom } from "./i18n"; // nda-i18n-major-v2
+import { hasChosenLanguage, installI18nDom } from "./i18n"; // nda-i18n-major-v2 nda-lang-first-v1
 import "./theme.css";
 import "./kourin-dopa.css";
 import "./kourin-ui-art";
@@ -342,6 +342,8 @@ if (ndaBuild && window.self === window.top) { // nda-iframe-boot-v5 iframeでは
     // まで更新チェックを遅らせる。
     const booted = (window as unknown as { __NDA_BOOTED__?: boolean }).__NDA_BOOTED__;
     if (!booted && Date.now() - startedAt < 45000) return;
+    // nda-lang-first-v1: 言語選択中は自動更新で割り込まない
+    if (document.documentElement.dataset.ndaLangGate) return;
     // nda-sp-battle-perf-v4: バトル中は更新チェック通信を止める
     // （タップのたびに5秒間隔でfetchしていた）。バトルを出たら
     // focus/intervalで拾う。ただし読み込み失敗画面では止めない
@@ -476,6 +478,12 @@ class NdaErrorBoundary extends Component<{ children: ReactNode }, { failed: bool
 }
 
 const reactRoot = createRoot(rootEl);
+// nda-lang-first-v1 (2026-12-29 未來指示): 言語選択は暗転
+// （起動画面）より前に先出しし、選択してから処理開始する。
+// index.htmlの言語ゲートが未選択の間はApp本体を読み込まず、
+// 決定（nda-language-chosen）で初めて読み込み・描画を始める。
+// 保存できない環境では決定フラグで進める（固まらせない）。
+const startApp = () => {
 withChunkRecovery("app", import("./App")).then(({ App }) => { // nda-chunk-recover-v1
   reactRoot.render(
     <StrictMode>
@@ -498,14 +506,22 @@ withChunkRecovery("app", import("./App")).then(({ App }) => { // nda-chunk-recov
     sp.addEventListener("click", () => { void reloadToLatest(); }, { once: true });
   }
 });
+};
+if (hasChosenLanguage() || (window as unknown as { __NDA_LANG_CHOSEN__?: string }).__NDA_LANG_CHOSEN__) {
+  startApp();
+} else {
+  window.addEventListener("nda-language-chosen", () => startApp(), { once: true });
+}
 
 // nda-boot-splash-v3: 以前は2フレーム後に無条件で起動画面を
 // 消していたため、Appが空白描画だと背景だけ残り、ガードの
 // タップ回復先まで消えて固まった。タイトル/ナビが実際に
 // 見えるまで起動画面を残す。
 {
-  const splashStarted = Date.now();
+  let splashStarted = Date.now();
   const splashTimer = window.setInterval(() => {
+    // nda-lang-first-v1: 言語選択中は起動画面の時計を進めない
+    if (document.documentElement.dataset.ndaLangGate) { splashStarted = Date.now(); return; }
     // nda-boot-guard-v5: 描画済みなのに起動画面が残って
     // 固まって見える事故を防ぐ。ルートに内容があれば消す。
     const rootReady = rootEl.childNodes.length > 0 && Date.now() - splashStarted > 1200;
@@ -523,7 +539,10 @@ withChunkRecovery("app", import("./App")).then(({ App }) => { // nda-chunk-recov
       try { sessionStorage.removeItem("nda-boot-guard-v3"); } catch { /* ignore */ }
     }
   }, 300);
-  window.setTimeout(() => window.clearInterval(splashTimer), 30000);
+  window.setTimeout(() => {
+    if (!document.documentElement.dataset.ndaLangGate) window.clearInterval(splashTimer);
+    else window.setTimeout(() => window.clearInterval(splashTimer), 60000); // nda-lang-first-v1
+  }, 30000);
 }
 
 // nda-polish-offline-badge-v1 (2026-12-18): 通信が切れている間

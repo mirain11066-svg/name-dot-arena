@@ -7153,7 +7153,7 @@ function ProfileSetup({
 // (the user's idea), bobbing in choppy dot steps. A tap
 // anywhere starts the game; the splash fades out as it goes.
 type TitleHeroCard = { src: string; objectPosition: string; rarity: string };
-function TitleScreen({ leaving, onStart, heroCards }: { leaving: boolean; onStart: () => void; heroCards?: TitleHeroCard[] }) {
+function TitleScreen({ leaving, onStart, heroCards, audioArmed }: { leaving: boolean; onStart: () => void; heroCards?: TitleHeroCard[]; audioArmed?: boolean }) {
   // nda-title-hero-frame-spin-v1: 枠付き・10秒ごとにクルッと
   // 一回転して別の所持カードへ。UI（文字・バッジ）はなし。
   const [heroIdx, setHeroIdx] = useState(() =>
@@ -7200,7 +7200,7 @@ function TitleScreen({ leaving, onStart, heroCards }: { leaving: boolean; onStar
     <div
       role="button"
       tabIndex={0}
-      aria-label="タップしてゲームをはじめる"
+      aria-label={audioArmed ? "タップしてゲームをはじめる" : "タップしてタイトルBGMを鳴らす"}
       className={`${leaving ? "title-screen title-v4 title-screen--leaving" : "title-screen title-v4"}${isPhoneTitle ? " title-screen--phone" : ""}`} // nda-title-v4 完全一新
       onClick={onStart}
       onKeyDown={(e) => {
@@ -7275,7 +7275,8 @@ function TitleScreen({ leaving, onStart, heroCards }: { leaving: boolean; onStar
         )}
       </div>
       <div className="tv4-start-wrap">
-        <span className="tv4-start font-dot">START</span>
+        {/* nda-title-bgm-first-tap-v1: 音がまだ解錠前はTAP、鳴ったらSTART */}
+        <span className="tv4-start font-dot">{audioArmed ? "START" : "TAP"}</span>
       </div>
       {/* nda-title-share-v1: 短ラベルだけ。押してもSTARTにならない */}
       <button
@@ -7523,6 +7524,41 @@ export function App() {
   const seenLevelRef = useRef<number | null>(null);
   const [titleState, setTitleState] = useState<"show" | "leaving" | "gone">(() => (peekChunkResume() ? "gone" : "show")); // nda-chunk-recover-v1 読み直し後はタイトルを挟まない
   const [titleBlackout, setTitleBlackout] = useState(false);
+  // nda-title-bgm-first-tap-v1 (2026-12-29 未來指示): ブラウザの
+  // 自動再生制限でタイトルBGMはタップ前は鳴らせない。従来は
+  // その最初のタップで即ゲーム開始・暗転してしまい、タイトルで
+  // 曲が聞こえる間がなかった。最初のタップ／Enter／Spaceは
+  // BGM開始だけに使いタイトルに滞在し、次の操作で開始する。
+  // 既に音が解錠済み（自動再生できた／言語選択等で操作済み）
+  // なら従来どおり1タップで開始する。
+  const [titleAudioArmed, setTitleAudioArmed] = useState(false);
+  const titleAudioArmedRef = useRef(false);
+  const armTitleAudio = () => {
+    if (titleAudioArmedRef.current) return;
+    titleAudioArmedRef.current = true;
+    setTitleAudioArmed(true);
+  };
+  useEffect(() => {
+    if (titleState !== "show") return;
+    // タイトル以外の操作（言語選択・共有ボタン等）や開始キー
+    // 以外のキーでも音は解錠されBGMが鳴り出すので、その後の
+    // タイトルタップは開始として扱う。タイトル自体の
+    // pointerdownではまだ立てない（同じタップのclickで
+    // 開始してしまうため。立てるのはclick側）。
+    const onPointer = (e: PointerEvent) => {
+      const el = e.target instanceof Element ? e.target : null;
+      if (!el?.closest(".title-screen") || el.closest(".tv4-share")) armTitleAudio();
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Enter" && e.key !== " ") armTitleAudio();
+    };
+    window.addEventListener("pointerdown", onPointer, { passive: true, capture: true });
+    window.addEventListener("keydown", onKey, { capture: true });
+    return () => {
+      window.removeEventListener("pointerdown", onPointer, { capture: true });
+      window.removeEventListener("keydown", onKey, { capture: true });
+    };
+  }, [titleState]);
   // nda-install-guide-v1: 初回スマホだけ、タイトル後に
   // iPhone/Androidを聞いてアプリ化を案内する。
   const [installGuide, setInstallGuide] = useState(false);
@@ -7933,15 +7969,20 @@ export function App() {
     if (battleActive) return;
     try { document.documentElement.dataset.ndaHomeBgmPreload = "v1"; } catch { /* ignore */ }
     void loadAudioBuffer(homeBgmUrl);
+    // nda-title-bgm-first-tap-v1: タイトル滞在中はタイトルBGMを
+    // 先に取得・デコードしておき、最初のタップで即鳴らす。
+    if (titleState !== "gone") void loadAudioBuffer(titleBgmUrl);
     // ガチャ／王国背景も到着前に読み込んでおき、背景なしの
     // 一瞬を作らない（表示は到着後だけ）。
     for (const src of [homeCastleTownBrightBg, castleTownBg]) {
       const img = new Image();
       img.src = src;
     }
-  }, [homeBgmUrl, battleActive]);
+  }, [homeBgmUrl, battleActive, titleState]);
   useEffect(() => {
-    const inBattle = battleActive || (tab === "battle" && rankBgmActive) || openingEligible; // nda-opening2-v1 アリーナ王国に着くまでBGM無音
+    // nda-title-bgm-first-tap-v1: 王国到着前の無音はタイトルを
+    // 抜けてから。タイトル滞在中は初回でもタイトルBGMを鳴らす。
+    const inBattle = battleActive || (tab === "battle" && rankBgmActive) || (openingEligible && titleState === "gone"); // nda-opening2-v1 アリーナ王国に着くまでBGM無音
     if (!menuBgmRef.current || menuBgmUrlRef.current !== effectiveBgmUrl) {
       if (menuBgmRef.current) {
         // nda-home-bgm-crossfade-v1: 旧曲は長めにフェードアウト、
@@ -8011,7 +8052,7 @@ export function App() {
       window.removeEventListener("pageshow", start);
       document.removeEventListener("visibilitychange", start);
     };
-  }, [tab, battleActive, rankBgmActive, effectiveBgmUrl, openingEligible]);
+  }, [tab, battleActive, rankBgmActive, effectiveBgmUrl, openingEligible, titleState]);
 
   return (
     <div
@@ -8600,8 +8641,16 @@ export function App() {
         <TitleScreen
           heroCards={titleHeroCards}
           leaving={titleState === "leaving"}
+          audioArmed={titleAudioArmed}
           onStart={() => {
             if (titleState !== "show") return;
+            // nda-title-bgm-first-tap-v1: 最初の操作はBGM開始
+            // だけ（タイトル滞在）。解錠済みなら即開始。
+            if (!titleAudioArmedRef.current && audioCtx()?.state !== "running") {
+              armTitleAudio();
+              menuBgmRef.current?.play();
+              return;
+            }
             // nda-title-blackout-v1: 暗転→黒保持→明転 (PC・スマホ共通)
             setTitleState("leaving");
             setTitleBlackout(true);
