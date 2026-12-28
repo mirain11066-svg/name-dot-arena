@@ -346,7 +346,7 @@ const STEPS: Record<string, StepDef> = {
   "monster-wait": {
     wait: "出てくるわよ…同じ名前なら、いつでも同じ子なの♡",
     allow: ".nda-candidate-frame, [data-nda-tut='candidate-cancel'], .gacha-wait button",
-    glow: ".nda-candidate-frame, .gacha-wait button",
+    glow: ".nda-candidate-frame", // nda-gacha-wait-lux-v1 キャンセルに点線UIを出さない（初見が押してしまうため）
   },
   "monster-done-talk": { talk: [
     "引けたわね♡　アビリティと、わざが2つあるの。Aはこうげき、Bはぼうぎょ、Sはすばやさよ",
@@ -379,7 +379,7 @@ const STEPS: Record<string, StepDef> = {
   "item-wait": {
     wait: "出てくるわよ…SPカードはバトル中のチャンスで使えるの♡",
     allow: ".nda-candidate-frame, [data-nda-tut='candidate-cancel'], .gacha-wait button",
-    glow: ".nda-candidate-frame, .gacha-wait button",
+    glow: ".nda-candidate-frame", // nda-gacha-wait-lux-v1 キャンセルに点線UIを出さない（初見が押してしまうため）
   },
   "item-done-talk": { talk: [
     "SPカードも引けたわね♡　チケットは毎日100枚もらえるから、好きなだけ引いてちょうだい",
@@ -809,11 +809,14 @@ export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon, onG
 
     // 光る表示（対象が後から現れても付くよう監視）
     const applyGlow = () => {
+      // nda-gacha-wait-lux-v1: 生成中キャンセルには点線UIを
+      // 絶対に付けない（セレクタに混ざっても除外する）。
+      const noGlow = (el: Element) => !!el.closest(".gacha-wait-cancel");
       document.querySelectorAll(".nda-tut-glow").forEach((el) => {
-        if (!el.matches(glowSel)) el.classList.remove("nda-tut-glow");
+        if (!el.matches(glowSel) || noGlow(el)) el.classList.remove("nda-tut-glow");
       });
       document.querySelectorAll(glowSel).forEach((el, i) => {
-        if (i < 12) el.classList.add("nda-tut-glow");
+        if (i < 12 && !noGlow(el)) el.classList.add("nda-tut-glow");
       });
     };
     applyGlow();

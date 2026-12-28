@@ -2469,29 +2469,37 @@ function SummonView({
             </div>
           )}
           {(phase === "charge" || phase === "materialize") && summoned && !artReady && !artFailed && (
-            <div className="gacha-wait" role="status" aria-live="polite">
-              <span className="font-dot text-[17px] font-bold text-[#5a3d05]">
-                カード生成中…もうすぐ出るよ
+            // nda-gacha-wait-lux-v1 (2026-12-29 未來指示): 生成中UIを
+            // 高級感＋スタイリッシュに作り直し。大きな「キャンセル」
+            // ボタンは置かず、右上に小さい×だけ。チュートリアル
+            // 点線（nda-tut-glow）も付けない。
+            <div className="gacha-wait gacha-wait--lux" role="status" aria-live="polite">
+              <button
+                type="button"
+                className="gacha-wait-cancel"
+                disabled={!cancelArmed}
+                aria-label={cancelArmed ? "キャンセルしてチケットを返却する" : "キャンセルは少し待ってから押せる"}
+                title={cancelArmed ? "キャンセル（チケット返却）" : "キャンセル（少し待ってね）"}
+                onClick={() => void cancelSummonWait()}
+              >
+                ×
+              </button>
+              <span className="gacha-wait-diamond" aria-hidden="true" />
+              <span className="gacha-wait-title font-dot">
+                カード生成中<span className="gacha-wait-dots" aria-hidden="true"><i /><i /><i /></span>
               </span>
+              <span className="gacha-wait-sub font-dot">もうすぐ出るよ</span>
               {artWaitSec > 0 && (
-                <p className="text-[13px] font-bold text-[#7a4a00]" role="status">
+                <p className="gacha-wait-note" role="status">
                   生成制限のため約{artWaitSec}秒待機中…回復したら自動で続けるよ
                 </p>
               )}
-              <button
-                type="button"
-                className="dot-chip-btn min-h-[36px] rounded-xl px-3 text-[12px] font-bold text-[#5a3d05] disabled:opacity-45"
-                disabled={!cancelArmed}
-                aria-label={cancelArmed ? "キャンセルしてチケットを返却する" : "キャンセルは少し待ってから押せる"}
-                onClick={() => void cancelSummonWait()}
-              >
-                {cancelArmed ? "キャンセル（チケット返却）" : "キャンセル（少し待ってね）"}
-              </button>
+              <span className="gacha-wait-bar" aria-hidden="true"><i /></span>
             </div>
           )}
           {phase === "materialize" && summoned && artFailed && (
-            <div className="gacha-wait">
-              <span className="font-dot text-[15px] text-[#a81f1f]" role="alert">
+            <div className="gacha-wait gacha-wait--lux">
+              <span className="gacha-wait-alert font-dot text-[15px]" role="alert">
                 イラスト生成が完了しなかった
               </span>
               <span className="flex gap-1.5">
