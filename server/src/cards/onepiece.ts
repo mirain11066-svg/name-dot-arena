@@ -109,15 +109,15 @@ export const ACE_NAMES = ["ポートガス・D・エース", "エース", "Ace",
 export function aceCard(name: string): GeneratedCard {
   // ポートガス・D・エース (fixed SP, player spec
   // 2026-12-10): 二つ名 火拳のエース,
-  // ファイア/バトル, HP 340 (pinned in
+  // ヒート/バトル, HP 340 (pinned in
   // remapHpForBalance), こうげき 38, すばやさ 36.
-  // メラメラの実 nullifies ファイア damage against
+  // メラメラの実 nullifies ヒート damage against
   // him, and close-range hits on him can burn the
   // attacker at 20% (battle.tsx enelImmuneHit —
   // shared with ゴロゴロの実 — and
   // megaDefenderStatusReactions). 大炎戒・炎帝
   // sweeps the whole foe side from afar.
-  return extraFixedCard(name, { epithet: "火拳のエース", classId: "hero", elementId: "flame", subElementId: "brave", hp: 340, atk: 38, spd: 36, form: "humanoid", species: "ace", skin: "#ffe0d0", hair: "#2a2018", primary: "#e8542a", secondary: "#ffffff", accent: "#e8542a", s1: ["火拳", 210, "flame"], d1: "巨大な炎の拳を飛ばし、敵1体を遠距離から攻撃する。", s2: ["大炎戒・炎帝", 140, "flame"], d2: "巨大な火球を作り出し、敵全体を遠距離から焼き尽くす。", ab: ["メラメラの実", "自身が受けるファイアタイプのわざのダメージを無効化する。また、近距離攻撃を受けたとき、20%の確率で相手を火傷にする。"] });
+  return extraFixedCard(name, { epithet: "火拳のエース", classId: "hero", elementId: "flame", subElementId: "brave", hp: 340, atk: 38, spd: 36, form: "humanoid", species: "ace", skin: "#ffe0d0", hair: "#2a2018", primary: "#e8542a", secondary: "#ffffff", accent: "#e8542a", s1: ["火拳", 210, "flame"], d1: "巨大な炎の拳を飛ばし、敵1体を遠距離から攻撃する。", s2: ["大炎戒・炎帝", 140, "flame"], d2: "巨大な火球を作り出し、敵全体を遠距離から焼き尽くす。", ab: ["メラメラの実", "自身が受けるヒートタイプのわざのダメージを無効化する。また、近距離攻撃を受けたとき、20%の確率で相手を火傷にする。"] });
 }
 export const SABO_NAMES = ["サボ", "Sabo"];
 export function saboCard(name: string): GeneratedCard {
@@ -175,7 +175,7 @@ export function yukariTakebaCard(name: string): GeneratedCard {
 export const JUNPEI_IORI_NAMES = ["伊織順平", "いおり じゅんぺい", "いおりじゅんぺい", "Junpei Iori", "ペルソナ3の伊織順平"];
 export function junpeiIoriCard(name: string): GeneratedCard {
   // 伊織順平 (fixed SP, player spec 2026-12-09):
-  // 二つ名 ヘルメスの使い手, バトル/ファイア, HP 340
+  // 二つ名 ヘルメスの使い手, バトル/ヒート, HP 340
   // (pinned in remapHpForBalance), こうげき 40,
   // すばやさ 30. This fixed card supersedes the older
   // SMT-batch 伊織順平 (species smtjunpei) for his
@@ -318,14 +318,14 @@ export function kenAmadaCard(name: string): GeneratedCard {
 export const KOROMARU_NAMES = ["コロマル", "ころまる", "Koromaru", "ペルソナ3のコロマル"];
 export function koromaruCard(name: string): GeneratedCard {
   // コロマル (fixed SP, player spec 2026-12-09):
-  // 二つ名 長鳴神社の忠犬, ダークネス/ファイア,
+  // 二つ名 長鳴神社の忠犬, ダークネス/ヒート,
   // HP 330 (pinned in remapHpForBalance), こうげき
   // 34, すばやさ 40. This fixed card supersedes the
   // SMT-batch コロマル (species smtkoromaru) for his
   // names; the illustration is the refreshed dot art
   // under the new species koromaru (Cerberus looming
   // behind him, from the player's reference). 火と
-  // 闇の耐性 cuts the damage he takes from ファイア
+  // 闇の耐性 cuts the damage he takes from ヒート
   // and ダークネス skills by 20% (battle.tsx
   // koromaruDefenseMult). 月影 is a plain close-range
   // dark strike, and ランダマイザ is a power-0
@@ -333,7 +333,7 @@ export function koromaruCard(name: string): GeneratedCard {
   // foe's こうげき and すばやさ a stage (battle.tsx
   // KOROMARU_SUPPORT_SKILLS + useKoromaruSupport;
   // game.ts SKILL_COOLDOWN_TURNS).
-  return extraFixedCard(name, { epithet: "長鳴神社の忠犬", classId: "hero", elementId: "dark", subElementId: "flame", hp: 330, atk: 34, spd: 40, form: "beast", species: "koromaru", skin: "#ffffff", hair: "#ffffff", primary: "#23232e", secondary: "#ffffff", accent: "#d92b3a", s1: ["月影", 230, "dark"], d1: "月明かりに紛れて敵1体を近距離から斬る。", s2: ["ランダマイザ", 0, "dark"], d2: "相手全体のこうげきとすばやさを1段階ずつ下げる。", ab: ["火と闇の耐性", "ファイアとダークネスのわざでぼうぎょが上がって受けるダメージを20%減らす。"] });
+  return extraFixedCard(name, { epithet: "長鳴神社の忠犬", classId: "hero", elementId: "dark", subElementId: "flame", hp: 330, atk: 34, spd: 40, form: "beast", species: "koromaru", skin: "#ffffff", hair: "#ffffff", primary: "#23232e", secondary: "#ffffff", accent: "#d92b3a", s1: ["月影", 230, "dark"], d1: "月明かりに紛れて敵1体を近距離から斬る。", s2: ["ランダマイザ", 0, "dark"], d2: "相手全体のこうげきとすばやさを1段階ずつ下げる。", ab: ["火と闇の耐性", "ヒートとダークネスのわざでぼうぎょが上がって受けるダメージを20%減らす。"] });
 }
 export const VIVI_NAMES = ["ネフェルタリ・ビビ", "ビビ", "Vivi", "Nefertari Vivi"];
 export function viviCard(name: string): GeneratedCard {
@@ -680,9 +680,9 @@ export function perosperoCard(name: string): GeneratedCard {
 export const SAKAZUKI_NAMES = ["サカズキ", "赤犬", "アカイヌ", "サカズキ（赤犬）", "Sakazuki", "Akainu"];
 export function sakazukiCard(name: string): GeneratedCard {
   // サカズキ (fixed SP, player spec 2026-12-10):
-  // 二つ名 赤犬, ファイア/グラウンド, HP 390
+  // 二つ名 赤犬, ヒート/グラウンド, HP 390
   // (pinned in remapHpForBalance), こうげき 41,
-  // すばやさ 35. マグマグの実 lifts his ファイア
+  // すばやさ 35. マグマグの実 lifts his ヒート
   // skills x1.2 and close-range hits on him can burn
   // the attacker at 20% (battle.tsx power lifts and
   // megaDefenderStatusReactions). 大噴火 carries CT2
@@ -690,7 +690,7 @@ export function sakazukiCard(name: string): GeneratedCard {
   // the whole foe side from afar and can burn at 20%
   // (STATUS_ON_HIT). Summoning by 赤犬 resolves to
   // him via SAKAZUKI_NAMES / ALIAS_CANONICAL.
-  return extraFixedCard(name, { epithet: "赤犬", classId: "mage", elementId: "flame", subElementId: "earth", hp: 390, atk: 41, spd: 35, form: "humanoid", species: "sakazuki", skin: "#ffe0d0", hair: "#2a2018", primary: "#d92b3a", secondary: "#ffffff", accent: "#d92b3a", s1: ["大噴火", 220, "flame"], d1: "巨大なマグマの拳を飛ばし、敵1体を遠距離から攻撃する。クールタイム2ターン。", s2: ["流星火山", 140, "earth"], d2: "無数のマグマの拳を上空に放ち、隕石のように敵全体へ遠距離から降り注がせる。20%の確率で相手をやけど状態にする。", ab: ["マグマグの実", "ファイアタイプのわざの威力が×1.2になる。また、相手の近距離攻撃を受けたとき、20%の確率で相手を火傷にする。"] });
+  return extraFixedCard(name, { epithet: "赤犬", classId: "mage", elementId: "flame", subElementId: "earth", hp: 390, atk: 41, spd: 35, form: "humanoid", species: "sakazuki", skin: "#ffe0d0", hair: "#2a2018", primary: "#d92b3a", secondary: "#ffffff", accent: "#d92b3a", s1: ["大噴火", 220, "flame"], d1: "巨大なマグマの拳を飛ばし、敵1体を遠距離から攻撃する。クールタイム2ターン。", s2: ["流星火山", 140, "earth"], d2: "無数のマグマの拳を上空に放ち、隕石のように敵全体へ遠距離から降り注がせる。20%の確率で相手をやけど状態にする。", ab: ["マグマグの実", "ヒートタイプのわざの威力が×1.2になる。また、相手の近距離攻撃を受けたとき、20%の確率で相手を火傷にする。"] });
 }
 export const KUZAN_NAMES = ["クザン", "くざん", "青雉", "青キジ", "Kuzan", "Aokiji"];
 export function kuzanCard(name: string): GeneratedCard {
@@ -848,7 +848,7 @@ export function elesaCard(name: string): GeneratedCard {
 export const VOLCANION_SP_NAMES = ["ボルケニオン", "ぼるけにおん", "Volcanion"];
 export function volcanionSpCard(name: string): GeneratedCard {
   // ボルケニオン (fixed SP, player spec 2026-12-10):
-  // 二つ名 スチームポケモン, ファイア/ウォータ,
+  // 二つ名 スチームポケモン, ヒート/ウォータ,
   // HP 450 (pinned in FINAL_HP_PIN), こうげき 40,
   // すばやさ 30. This fixed definition is dispatched
   // before the Pokémon catalog entry of the same
@@ -867,7 +867,7 @@ export const RIKYU_NAMES = ["ダイナマイト利休", "だいなまいとり�
 export function rikyuCard(name: string): GeneratedCard {
   // ダイナマイト利休 (fixed SP, player spec
   // 2026-12-10): 二つ名 ダイナマイトにして
-  // キューティ, ホラー/ファイア, HP 420 (pinned in
+  // キューティ, ホラー/ヒート, HP 420 (pinned in
   // FINAL_HP_PIN), こうげき 45, すばやさ 30.
   // 悠遠なる黒 brands a foe she hits with 呪い at 35%,
   // and her damage against cursed foes grows x1.1
@@ -928,9 +928,9 @@ export function enCard(name: string): GeneratedCard {
   // max HP once when his HP falls to half or below
   // (battle.tsx enDialogueOnHit). クロスサンダー /
   // クロスフレイム hit x1.2 when the target's previous
-  // hit was not エレキ / ファイア (battle.tsx
+  // hit was not エレキ / ヒート (battle.tsx
   // pk2PowerLifts + lastHitElement stamp).
-  return extraFixedCard(name, { epithet: "プラズマ団の王", classId: "trainer", elementId: "psycho", subElementId: "brave", hp: 500, atk: 38, spd: 45, form: "humanoid", species: "pkhuen", skin: "#ffe0d0", hair: "#5aa832", primary: "#ffffff", secondary: "#1a1a22", accent: "#5aa832", s1: ["クロスサンダー", 250, "thunder"], d1: "ゼクロムを呼び出して敵1体に遠距離から雷撃を放つ。相手が直前にエレキ以外の攻撃を受けていた場合、威力が×1.2になる。", s2: ["クロスフレイム", 130, "flame"], d2: "レシラムを呼び出して敵全体に遠距離から炎を放つ。相手が直前にファイア以外の攻撃を受けていた場合、威力が×1.2になる。", ab: ["ポケモンとの対話", "自分のHPが半分以下になったとき、味方ポケモン全員のHPを最大HPの1/6回復する。バトル中1回のみ。"] });
+  return extraFixedCard(name, { epithet: "プラズマ団の王", classId: "trainer", elementId: "psycho", subElementId: "brave", hp: 500, atk: 38, spd: 45, form: "humanoid", species: "pkhuen", skin: "#ffe0d0", hair: "#5aa832", primary: "#ffffff", secondary: "#1a1a22", accent: "#5aa832", s1: ["クロスサンダー", 250, "thunder"], d1: "ゼクロムを呼び出して敵1体に遠距離から雷撃を放つ。相手が直前にエレキ以外の攻撃を受けていた場合、威力が×1.2になる。", s2: ["クロスフレイム", 130, "flame"], d2: "レシラムを呼び出して敵全体に遠距離から炎を放つ。相手が直前にヒート以外の攻撃を受けていた場合、威力が×1.2になる。", ab: ["ポケモンとの対話", "自分のHPが半分以下になったとき、味方ポケモン全員のHPを最大HPの1/6回復する。バトル中1回のみ。"] });
 }
 
 export const PICA_NAMES = ["ピーカ", "ピーカ（巨大石像）", "ぴーか", "Pica"];

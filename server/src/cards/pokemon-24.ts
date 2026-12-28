@@ -221,7 +221,7 @@ export function clefableCard(name: string): GeneratedCard {
   };
 }
 
-// ロコン: the little fox with six curled tails. ファイア,
+// ロコン: the little fox with six curled tails. ヒート,
 // ひのこ and かえんほうしゃ.
 export function vulpixCard(name: string): GeneratedCard {
   return {
@@ -265,7 +265,7 @@ export function vulpixCard(name: string): GeneratedCard {
 }
 
 // キュウコン: the nine-tailed sacred fox, wreathed in a
-// mystical aura. ファイア, かえんほうしゃ and だいもんじ.
+// mystical aura. ヒート, かえんほうしゃ and だいもんじ.
 export function ninetalesCard(name: string): GeneratedCard {
   return {
     name,

@@ -1082,7 +1082,7 @@ export function kyogreCard(name: string): GeneratedCard {
     skill2Desc: "冷気を遠距離から吹きつけ、敵全体を凍らせる。30%の確率で相手を凍結状態にする。使用後は2ターン休む。",
     skill2Element: "ice",
     abilityName: "あめふらし",
-    abilityDesc: "場に出ている間、3ターンの間あめ状態になる。ウォータの技の威力が1.5倍になり、ファイアの技の威力が0.5倍になる。",
+    abilityDesc: "場に出ている間、3ターンの間あめ状態になる。ウォータの技の威力が1.5倍になり、ヒートの技の威力が0.5倍になる。",
     subElementId: null,
     appearance: {
       species: "kyogre",
@@ -1336,7 +1336,7 @@ export function regidragoCard(name: string): GeneratedCard {
 // オーガポン4種 (Ogerpon masks, fixed, player photos
 // 2026-12-19): 全種SSR・かめんポケモン・HP960・
 // こうげき45・すばやさ44 (暫定仕様). みどり=リーフ、
-// いど=リーフ/ウォータ、かまど=リーフ/ファイア、
+// いど=リーフ/ウォータ、かまど=リーフ/ヒート、
 // いしずえ=リーフ/グラウンド。まけんきは battle.tsx。
 // ツタこんぼう270近単30%状態、わざ2は全体140-150
 // 30%状態CT2。めんアイテムで相互変身 (game.ts /

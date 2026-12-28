@@ -47,9 +47,9 @@ export function landorusCard(name: string): GeneratedCard {
   };
 }
 // レシラム (Reshiram, fixed SP, player spec 2026-12-09):
-// ドラゴン/ファイア, HP 360, こうげき 37, すばやさ 30.
+// ドラゴン/ヒート, HP 360, こうげき 37, すばやさ 30.
 // Ability ターボブレイズ: his skills ignore the foe's
-// ability effects. クロスフレイム （遠・単・ファイア,
+// ability effects. クロスフレイム （遠・単・ヒート,
 // 190) can drop the foe's こうげき a stage at 30%.
 export function reshiramCard(name: string): GeneratedCard {
   return {
@@ -234,10 +234,10 @@ export function blackKyuremCard(name: string): GeneratedCard {
 }
 
 // ゲンシグラードン (Primal Groudon, fixed, player spec
-// 2026-12-19): UR, たいりくポケモン, グラウンド/ファイア,
+// 2026-12-19): UR, たいりくポケモン, グラウンド/ヒート,
 // HP 1080 pinned, こうげき 50, すばやさ 34, ability
-// おわりのだいち (ウォータ無効 + ファイア与ダメ+20%,
-// riders in battle.tsx). ほのおのパンチ (近・単・ファイア,
+// おわりのだいち (ウォータ無効 + ヒート与ダメ+20%,
+// riders in battle.tsx). ほのおのパンチ (近・単・ヒート,
 // 280) 30% burn CT1, だんがいのつるぎ (近・全・グラウンド,
 // 150) 30% すくみ CT1.
 export const PRIMAL_GROUDON_NAMES = ["ゲンシグラードン", "げんしぐらーどん", "Primal Groudon"];
@@ -262,7 +262,7 @@ export function primalGroudonCard(name: string): GeneratedCard {
     skill2Desc: "大地から岩の剣を突き上げ、敵全体を近距離から貫く。30%の確率で相手をすくみ状態にする。使用後は1ターン休む。",
     skill2Element: "earth",
     abilityName: "おわりのだいち",
-    abilityDesc: "ウォータの攻撃を受けてもダメージを受けず、自身のファイアの与ダメが20%アップする。",
+    abilityDesc: "ウォータの攻撃を受けてもダメージを受けず、自身のヒートの与ダメが20%アップする。",
     subElementId: "flame",
     appearance: {
       species: "primalgroudon",
@@ -332,7 +332,7 @@ export function metaGroudonCard(name: string): GeneratedCard {
 // ゲンシカイオーガ (Primal Kyogre, fixed, player spec
 // 2026-12-19): UR, かいていポケモン, ウォータ,
 // HP 1080 pinned, こうげき 50, すばやさ 36, ability
-// はじまりのうみ (ファイア無効 + ウォータ与ダメ+20%,
+// はじまりのうみ (ヒート無効 + ウォータ与ダメ+20%,
 // riders in battle.tsx). こんげんのはどう (遠・単・
 // ウォータ, 280) 30% すくみ CT1, しおふき (遠・全・
 // ウォータ, 150) 30% すばやさ-1 CT1.
@@ -358,7 +358,7 @@ export function primalKyogreCard(name: string): GeneratedCard {
     skill2Desc: "海水を噴き上げ、敵全体を遠距離から飲み込む。30%の確率で相手のすばやさを1段階低下させる。使用後は1ターン休む。",
     skill2Element: "water",
     abilityName: "はじまりのうみ",
-    abilityDesc: "ファイアの攻撃を受けてもダメージを受けず、自身のウォータの与ダメが20%アップする。",
+    abilityDesc: "ヒートの攻撃を受けてもダメージを受けず、自身のウォータの与ダメが20%アップする。",
     subElementId: null,
     appearance: {
       species: "primalkyogre",

@@ -303,7 +303,7 @@ export function armoredmewtwoCard(name: string): GeneratedCard {
   };
 }
 
-// The name サイタマ always summons a pixel-art Saitama: ファイア
+// The name サイタマ always summons a pixel-art Saitama: ヒート
 // element, one overwhelming move (ふつうのパンチ, power 1000) and no
 // second move. After he uses ふつうのパンチ he remembers the
 // supermarket sale and goes home, leaving the battle. A strong card
@@ -1164,7 +1164,7 @@ export function nanaCard(name: string): GeneratedCard {
 // seal on his cheek, kitchen knife in hand). 鬼火 (ranged, ホラー,
 // power 230) sends the pale-blue wisps he commands flying at the
 // target, with a low chance to leave it やけど状態 for 2 turns —
-// the ファイア side of the move. 祓いの包丁 (melee, ホラー,
+// the ヒート side of the move. 祓いの包丁 (melee, ホラー,
 // power 190) closes the distance in an instant and slashes down
 // with an eerily glowing knife.
 export function hanakoCard(name: string): GeneratedCard {

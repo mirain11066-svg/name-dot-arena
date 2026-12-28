@@ -95,7 +95,7 @@ export function hinataCard(name: string): GeneratedCard {
 export const KOTATSU_NAMES = ["環古達", "たまきこたつ", "たまき こたつ", "タマキ・コタツ", "Tamaki Kotatsu", "Kotatsu Tamaki"];
 export function kotatsuCard(name: string): GeneratedCard {
   // 環古達 (fixed SP, player spec 2026-12-10): 二つ名
-  // 第8の猫娘, ファイア/ホーリー, HP 400 (pinned in
+  // 第8の猫娘, ヒート/ホーリー, HP 400 (pinned in
   // remapHpForBalance), こうげき 35, すばやさ 35.
   // Ability ラッキースケベられ: when her move fails to
   // finish the foe, at the end of that turn her
@@ -177,11 +177,11 @@ export function gaiCard(name: string): GeneratedCard {
 export const ASUMA_NAMES = ["猿飛アスマ", "さるとびあすま", "アスマ", "Asuma Sarutobi", "Asuma"];
 export function asumaCard(name: string): GeneratedCard {
   // 猿飛アスマ (fixed SR, player spec 2026-12-16): 二つ名
-  // 木ノ葉の守護忍十二士, ファイア, HP 920 (pinned),
+  // 木ノ葉の守護忍十二士, ヒート, HP 920 (pinned),
   // こうげき 37, すばやさ 36. Ability チャクラ刀: 30%
   // chance to chase with 20% of the damage dealt
   // (battle.tsx asumaChaseHit). 風遁・風塵の術 （遠・単・
-  // ウィンド, 225); 灰積焼 （遠・全体・ファイア, 130).
+  // ウィンド, 225); 灰積焼 （遠・全体・ヒート, 130).
   return extraFixedCard("猿飛アスマ", { epithet: "木ノ葉の守護忍十二士", classId: "hero", elementId: "flame", subElementId: null, hp: 920, atk: 37, spd: 36, form: "humanoid", species: "asuma", skin: "#ffe0d0", hair: "#1a1a22", primary: "#3a4a2a", secondary: "#ffffff", accent: "#3a4a2a", s1: ["風遁・風塵の術", 225, "wind"], d1: "風遁チャクラを込めた塵の嵐を遠距離から放ち、相手1体を攻撃する。", s2: ["灰積焼", 130, "flame"], d2: "火薬の灰を広げて引火させ、遠距離から敵全体を焼き払う。", ab: ["チャクラ刀", "30%の確率で、与えたダメージの20%のダメージで追撃する。"] });
 }
 export const KURENAI_NAMES = ["夕日紅", "ゆうひくれない", "紅", "Kurenai Yuhi", "Kurenai"];
@@ -197,7 +197,7 @@ export function kurenaiCard(name: string): GeneratedCard {
 export const JIRAIYA_NAMES = ["自来也", "じらいや", "Jiraiya"];
 export function jiraiyaCard(name: string): GeneratedCard {
   // 自来也 (fixed UR, player spec 2026-12-16): 二つ名 白夜叉,
-  // ファイア, HP 1050 (pinned), こうげき 44, すばやさ 38.
+  // ヒート, HP 1050 (pinned), こうげき 44, すばやさ 38.
   // Ability 蝦蟇仙人: first time at/below half HP he enters
   // 仙人モード once — こうげき/すばやさ +1 stage and mend
   // 10% of max HP, with the ability cut-in (battle.tsx).
@@ -262,7 +262,7 @@ export function kisameCard(name: string): GeneratedCard {
 export const DEIDARA_NAMES = ["デイダラ", "でいだら", "Deidara"];
 export function deidaraCard(name: string): GeneratedCard {
   // デイダラ (fixed SR, player spec 2026-12-16): 二つ名
-  // 爆遁の芸術家, ファイア, HP 850 (pinned), こうげき 38,
+  // 爆遁の芸術家, ヒート, HP 850 (pinned), こうげき 38,
   // すばやさ 41. Ability 起爆粘土: ranged hits leave the
   // foe すくみ (ひるみ) at 20% (battle.tsx rider);
   // C2・ドラゴン is all-target CT1 (game.ts).
@@ -321,11 +321,11 @@ export function nagatoCard(name: string): GeneratedCard {
 export const OBITO_NAMES = ["うちはオビト", "オビト", "Obito Uchiha", "Obito", "うちはおびと"];
 export function obitoCard(name: string): GeneratedCard {
   // うちはオビト (fixed UR, player spec 2026-12-17):
-  // 絶望した男, ダークネス・ファイア, HP 1050
+  // 絶望した男, ダークネス・ヒート, HP 1050
   // (pinned), こうげき 47, すばやさ 46. Ability
   // 十尾の人柱力 transforms once at/below half HP
   // into 十尾の人柱力 (game.ts obitoJuubiForm).
-  // 火遁・爆風乱舞 （遠・単・ファイア, 270) burns at
+  // 火遁・爆風乱舞 （遠・単・ヒート, 270) burns at
   // 30% (battle.tsx obitoOnHit; トビ's is 210/20%);
   // 神威 (power -, 近・単・サイコ, CT2) binds the foe
   // and drops its すばやさ 1 stage (useObitoSupport;
@@ -342,7 +342,7 @@ export function tobiCard(name: string): GeneratedCard {
   // 不死身の仮面: first time at/below half HP, mend
   // 10% of max HP, once per battle (battle.tsx
   // tobiOnHit + round-end sweep). 火遁・爆風乱舞
-  // （遠・単・ファイア, 210) burns at 20%; 神威
+  // （遠・単・ヒート, 210) burns at 20%; 神威
   // (power -, self, CT2) slips into another dimension
   // and nullifies attacks on him through the end of
   // the next round (useTobiSupport; species-gated so
@@ -388,7 +388,7 @@ export function tobiramaCard(name: string): GeneratedCard {
 export const HIRUZEN_NAMES = ["猿飛ヒルゼン", "さるとびひるぜん", "三代目火影", "ヒルゼン", "Hiruzen Sarutobi", "Hiruzen"];
 export function hiruzenCard(name: string): GeneratedCard {
   // 猿飛ヒルゼン (fixed SSR, player spec 2026-12-17):
-  // 三代目火影, ファイア・グラウンド, HP 960 (pinned),
+  // 三代目火影, ヒート・グラウンド, HP 960 (pinned),
   // こうげき 41, すばやさ 36. 忍の神 raises こうげき
   // 1 stage on every hit (max +3); 火遁・火龍炎弾
   // burns at 30%; 屍鬼封尽 is powerless 近・単 CT1,
@@ -535,11 +535,11 @@ export function izunaCard(name: string): GeneratedCard {
 export const KONOHAMARU_NAMES = ["猿飛木ノ葉丸", "さるとびこのはまる", "木ノ葉丸", "Konohamaru Sarutobi", "Konohamaru"];
 export function konohamaruCard(name: string): GeneratedCard {
   // 猿飛木ノ葉丸 (fixed SR, player spec 2026-12-16): 二つ名
-  // 三代目火影の孫, ファイア, HP 900 (pinned), こうげき 35,
+  // 三代目火影の孫, ヒート, HP 900 (pinned), こうげき 35,
   // すばやさ 36. Ability 火影への憧れ: +20% damage vs a
   // higher-rarity foe (battle.tsx calcDamage). 螺旋丸
   // （近・単・バトル, 230); 火遁・豪炎の術 （遠・全体・
-  // ファイア, 120).
+  // ヒート, 120).
   return extraFixedCard("猿飛木ノ葉丸", { epithet: "三代目火影の孫", classId: "hero", elementId: "flame", subElementId: null, hp: 900, atk: 35, spd: 36, form: "humanoid", species: "konohamaru", skin: "#ffe0d0", hair: "#5a4632", primary: "#7a8a5a", secondary: "#ffffff", accent: "#2a6a8a", s1: ["螺旋丸", 230, "brave"], d1: "チャクラを圧縮して作り出した螺旋丸を、近距離から相手1体に叩き込む。", s2: ["火遁・豪炎の術", 120, "flame"], d2: "口から炎を吐き出し、遠距離から敵全体を焼き払う。", ab: ["火影への憧れ", "自分よりレアリティが高い相手を攻撃する時、与えるダメージが20%上昇する。"] });
 }
 export const MOEGI_NAMES = ["風祭モエギ", "モエギ", "Moegi Kazamatsuri", "Moegi"];
@@ -609,7 +609,7 @@ export function kuramaNarutoCard(_name: string): GeneratedCard {
     hp: 1050, atk: 44, intel: 40, def: 36, spd: 40,
     skill1Name: "尾獣玉", skill1Power: 280, skill1Desc: "チャクラを凝縮した尾獣玉を敵1体へ遠距離から放つ。使用後は1ターン休む。30%の確率で相手をやけど状態にする。", skill1Element: "flame",
     skill2Name: "九尾の咆哮", skill2Power: 140, skill2Desc: "九本の尾を振るい、咆哮で敵全体を遠距離から打つ。30%の確率で相手を恐怖状態にする。", skill2Element: "dark",
-    abilityName: "九尾のチャクラ", abilityDesc: "自身のファイアの与ダメが20%アップする。",
+    abilityName: "九尾のチャクラ", abilityDesc: "自身のヒートの与ダメが20%アップする。",
     appearance: { species: "kuramanar", form: "beast", skin: "#e8862a", hairStyle: 0, hair: "#e8862a", primary: "#e8862a", secondary: "#ffffff", accent: "#d92b3a", headgear: "none", weapon: "none", back: "none", eye: "#d92b3a" },
     scene: { bgTop: "#4a1408", bgBottom: "#150705", pattern: "flames", effect: "embers", effectColor: "#f47a2a" },
   };

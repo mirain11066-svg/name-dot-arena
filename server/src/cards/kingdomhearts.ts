@@ -212,7 +212,7 @@ export function leonkhCard(name: string): GeneratedCard {
 // 2026-12-10, superseding the older 忍者 spec):
 // ウータイのシノビ, バトル/ウィンド, HP320. Her
 // ability 忍術変化 lets her 忍術 take one of
-// ファイア・アイス・エレキ・ウィンド each time it
+// ヒート・アイス・エレキ・ウィンド each time it
 // is used (rolled per use in battle.tsx, announced
 // in the log). 忍術 is 遠・全体 only for her — the
 // name is shared with ハンゾー's close single-target
@@ -222,7 +222,7 @@ export function leonkhCard(name: string): GeneratedCard {
 // Its 30% すばやさ-drop rides yuffieOnHit.
 export const YUFFIE_NAMES = ["ユフィ・キサラギ", "ユフィ", "ゆふぃ・きさらぎ", "Yuffie"];
 export function yuffieCard(name: string): GeneratedCard {
-  return extraFixedCard(name, { epithet: "ウータイのシノビ", classId: "hero", elementId: "brave", subElementId: "wind", hp: 320, atk: 35, spd: 45, form: "humanoid", species: "yuffie", skin: "#ffe0d0", hair: "#1a1a22", primary: "#2e7d5b", secondary: "#ffffff", accent: "#2e7d5b", s1: ["手裏剣", 150, "brave"], d1: "巨大手裏剣で敵1体を斬りつける。", s2: ["忍術", 110, "wind"], d2: "敵全体を襲う忍術。忍術変化でファイア・アイス・エレキ・ウィンドのどれかのタイプになる。30%の確率で相手のすばやさが1段階下がる。", ab: ["忍術変化", "自分の忍術は、ファイア・アイス・エレキ・ウィンドのどれかのタイプで使える（毎回選択）。"] });
+  return extraFixedCard(name, { epithet: "ウータイのシノビ", classId: "hero", elementId: "brave", subElementId: "wind", hp: 320, atk: 35, spd: 45, form: "humanoid", species: "yuffie", skin: "#ffe0d0", hair: "#1a1a22", primary: "#2e7d5b", secondary: "#ffffff", accent: "#2e7d5b", s1: ["手裏剣", 150, "brave"], d1: "巨大手裏剣で敵1体を斬りつける。", s2: ["忍術", 110, "wind"], d2: "敵全体を襲う忍術。忍術変化でヒート・アイス・エレキ・ウィンドのどれかのタイプになる。30%の確率で相手のすばやさが1段階下がる。", ab: ["忍術変化", "自分の忍術は、ヒート・アイス・エレキ・ウィンドのどれかのタイプで使える（毎回選択）。"] });
 }
 // エアリス・ゲインズブール (fixed SP, player spec
 // 2026-12-10 — supersedes the older 花売り def):

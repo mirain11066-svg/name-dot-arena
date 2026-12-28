@@ -1089,7 +1089,7 @@ export function snorlaxCard(name: string): GeneratedCard {
 // カビゴン（キョダイマックス） (fixed SSR, player spec
 // 2026-12-17): いねむりポケモン, ノーン・リーフ,
 // HP1400 (pinned), こうげき42, すばやさ18. Ability
-// あついしぼう: ファイア・アイス damage taken -30%
+// あついしぼう: ヒート・アイス damage taken -30%
 // (battle.tsx koromaruDefenseMult). キョダイサイセイ
 // 260 近単 リーフ, heals 10% max HP on hit;
 // ダイアタック 140 近全 ノーン CT2, ねむけ30%.
@@ -1117,7 +1117,7 @@ export function snorlaxGigantamaxCard(name: string): GeneratedCard {
     skill2Desc: "巨大な体で近距離の敵全体へ体当たりする。命中した相手に30%の確率でねむけ状態にする。使った後は2ターン使えない。",
     skill2Element: "normal",
     abilityName: "あついしぼう",
-    abilityDesc: "ファイア・アイスの攻撃のぼうぎょが上がって受けるダメージが30%減る。",
+    abilityDesc: "ヒート・アイスの攻撃のぼうぎょが上がって受けるダメージが30%減る。",
     appearance: { ...base.appearance, species: "snorlax-gigantamax" },
   };
 }
