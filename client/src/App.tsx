@@ -95,8 +95,7 @@ import detailHeadingPlate from "./assets/detail-heading-plate.webp";
 import detailPanelFrame from "./assets/detail-panel-frame.webp";
 import titleKeyvisual from "./assets/title-keyvisual.webp";
 import titleSmartphoneV4 from "./assets/title-smartphone-v4.webp"; // nda-title-smartphone-v4 810x1800 明るい城下町・虹・アリーナ城・噴水広場・舞うカード・下部石畳・文字なし。スマホだけ新絵、PCは従来維持
-import titleLogoArt from "./assets/title-logo.webp";
-import titleLogoV2 from "./assets/title-logo-v2.webp"; // nda-title-logo-v2 透過済み
+import titleLogoV3 from "./assets/title-logo-v3.webp"; // nda-title-logo-v3 新規ロゴ(縁取り二重/グラデ/ベベル/ドット質感/影/発光、スマホ・PC共通)
 import titleStartArt from "./assets/title-start.webp";
 // nda-candidate-frame-v1: 召喚複数候補の生成枠（羊皮紙＋金）
 import candidateFrameArt from "./assets/candidate-frame.webp";
@@ -7224,7 +7223,7 @@ function TitleScreen({ leaving, onStart, heroCards }: { leaving: boolean; onStar
         ))}
       </div>
       <div className="title-logo-wrap">
-        <img className="title-logo-art" src={isPhoneTitle ? titleLogoV2 : titleLogoArt} alt="ネームドットアリーナ" draggable={false} />
+        <img className="title-logo-art" src={titleLogoV3} alt="ネームドットアリーナ" draggable={false} />
         <span className="title-logo-shine" aria-hidden="true" />
       </div>
       {/* nda-purpose-v1: 目的が一目で分かる一言（i18n） */}

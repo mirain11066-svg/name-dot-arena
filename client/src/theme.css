@@ -17408,3 +17408,19 @@ body * { -webkit-text-stroke-width: 0.3px; }
     0 0 16px rgba(216,180,254,.95),
     0 2px 0 rgba(147,51,234,.55);
 }
+
+/* nda-title-logo-v3 (2026-12-29 未來指示「文字装飾の技術を吸収して
+   ロゴを作って」): 新規ロゴ(1760x496透過webp)をスマホ・PC共通で
+   タイトルに適用。二重縁取り(濃茶+白)・3色グラデ・ベベル
+   ハイライト・ドット質感・硬い影+発光で背景から浮かせ、
+   縮小しても読めるシルエットにする。見切れ防止に幅と高さの
+   両方で上限を付け、縦の短い画面でも一画面に収める。 */
+.title-logo-art {
+  width: min(94vw, 700px, calc(var(--app-h, 100dvh) * 0.95));
+  max-width: 94vw;
+  height: auto;
+  object-fit: contain;
+}
+@media (min-width: 900px) {
+  .title-logo-art { width: min(900px, 78vw, calc(var(--app-h, 100dvh) * 1.15)); }
+}
