@@ -11,6 +11,7 @@ import "./theme.css";
 import "./kourin-dopa.css";
 import "./kourin-ui-art";
 import { currentBuild, isChunkLoadError, recoverFromChunkFailure, reloadToLatest, withChunkRecovery } from "./lazy-recover"; // nda-chunk-recover-v2
+import faceChuriaHappy from "./assets/story-face-churia-happy.webp"; // nda-update-churia-v1
 
 // Hosted-build art files that fail on the CDN (jsDelivr 403)
 // retry once from the GitHub-raw mirror; inert inside Muse.
@@ -306,18 +307,29 @@ if (ndaBuild && window.self === window.top) { // nda-iframe-boot-v5 iframeでは
     bannerEl?.remove();
     const bar = document.createElement("button");
     bar.type = "button";
-    bar.textContent = "新しいバージョン！ まもなく自動で更新するよ（タップで今すぐ）";
+    bar.className = "nda-update-churia-v1";
     bar.setAttribute("role", "status");
+    bar.setAttribute("aria-label", "新しいバージョンになったみたいよ。タップして更新してミナイ？");
+    // nda-update-churia-v1 (2026-12-29 未來指示): バージョン更新UIは
+    // チュリアが出て左からスタイリッシュに。タップで更新。
+    const img = document.createElement("img");
+    img.src = faceChuriaHappy;
+    img.alt = "";
+    img.setAttribute("aria-hidden", "true");
+    img.draggable = false;
+    img.setAttribute("style", "width:52px;height:52px;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45))");
+    const txt = document.createElement("span");
+    txt.textContent = "新しいバージョンになったみたいよ♡タップして更新してミナイ？";
+    bar.append(img, txt);
     bar.setAttribute(
       "style",
-      "position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);" +
-        "transform:translateX(-50%);z-index:2147483647;max-width:94vw;" +
-        "padding:12px 20px;border-radius:999px;cursor:pointer;" +
-        "background:linear-gradient(180deg,#ff5f6d,#c9184a);" +
-        "border:3px solid #fff;color:#fff;font-weight:800;" +
-        "font-size:16px;line-height:1.35;text-align:center;" +
-        "box-shadow:0 6px 22px rgba(0,0,0,.45);" +
-        "font-family:inherit;white-space:normal",
+      "position:fixed;left:10px;top:calc(env(safe-area-inset-top,0px) + 84px);" +
+        "z-index:2147483647;width:min(330px,86vw);display:flex;align-items:center;gap:10px;" +
+        "padding:10px 12px;border-radius:10px;cursor:pointer;text-align:left;" +
+        "background:rgba(13,20,30,.88);border:1px solid rgba(255,233,168,.35);border-left:4px solid #f4c92f;" +
+        "color:#fff;font-weight:800;font-size:15px;line-height:1.4;" +
+        "box-shadow:0 10px 26px rgba(0,0,0,.45);font-family:inherit;" +
+        "animation:nda-popup-in-left .45s cubic-bezier(.2,.9,.25,1) both",
     );
     bar.addEventListener("click", () => reloadTo(build));
     document.body.appendChild(bar);
