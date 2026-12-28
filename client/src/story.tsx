@@ -104,6 +104,11 @@ import bgGachaRoom from "./assets/story-bg-gacha-room.webp"; // nda-story-adv-v1
 import bgKingdom from "./assets/story-bg-kingdom-gate-v2.webp"; // nda-story-dopa-v2 王国門・城下町
 import bgForestDeep from "./assets/story-bg-forest-deep-v2.webp"; // 森の奥・祠・紫霧
 import bgGrassland from "./assets/story-bg-grassland-v2.webp"; // ニディア草原・荷馬車
+// nda-story-bgm-otomusu-v1 (2026-12-29 未來指定): 森BGM「翠の迷い森」・
+// 平原BGM「草原を渡る旅人」（音楽：Otomusu https://otomusu.com/ 、
+// 利用規約原文で商用・ゲーム利用・加工OK、クレジット任意を確認）。
+import storyBgmForestUrl from "./assets/story-bgm-forest.mp3";
+import storyBgmPlainsUrl from "./assets/story-bgm-plains.mp3";
 import bgGloria from "./assets/story-bg-gloria-v2.webp"; // グロリア山・岩山
 import bgGari from "./assets/story-bg-gari-v2.webp"; // ガリ雪原・吹雪
 import bgRugariaMt from "./assets/story-bg-rugaria-mt-v2.webp"; // ルーガリア山地・凍湖
@@ -1428,8 +1433,9 @@ const ADV_CSS = `
 `;
 
 type Cast = { who: string; img: string; side: "left" | "right"; small?: boolean };
-export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, playerName, openingEligible, onRequestProfile, onOpeningComplete }: {
+export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, playerName, openingEligible, onRequestProfile, onOpeningComplete, onStoryBgmChange }: {
   onClose: () => void; cards: Card[]; onBattleActiveChange?: (active: boolean) => void;
+  onStoryBgmChange?: (url: string | null) => void;
   avatarId?: string | null; playerName?: string | null; openingEligible?: boolean;
   onRequestProfile?: () => void; onOpeningComplete?: () => void;
 }) {
@@ -1840,6 +1846,22 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
   }, [screen, play?.ep.n, clearFirst]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const inOpening = openingActive && opStage !== null;
+  // nda-story-bgm-otomusu-v1: 森（2・3話／森サブ）は「翠の迷い森」、
+  // 草原（4話／草原サブ）は「草原を渡る旅人」。バトル中はバトルBGM、
+  // オープニング（王国到着前）は無音仕様を維持し、他はホームBGMへ戻す。
+  useEffect(() => {
+    let url: string | null = null;
+    if (!openingActive && screen !== "battle") {
+      if (adv && (adv.bg === bgForest || adv.bg === bgForestDeep)) url = storyBgmForestUrl;
+      else if (adv && adv.bg === bgGrassland) url = storyBgmPlainsUrl;
+      else if (play && screen !== "select") {
+        if (play.ep.n === 2 || play.ep.n === 3) url = storyBgmForestUrl;
+        else if (play.ep.n === 4) url = storyBgmPlainsUrl;
+      }
+    }
+    onStoryBgmChange?.(url);
+  }, [adv, play, screen, openingActive, onStoryBgmChange]);
+  useEffect(() => () => onStoryBgmChange?.(null), [onStoryBgmChange]);
   const currentEnemy = play ? enemyFor(play.ep, play.wave) : null;
 
   // nda-conv-dot-grad-v1: 会話窓のキャラごと基調色

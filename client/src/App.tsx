@@ -7896,6 +7896,9 @@ export function App() {
     return () => window.removeEventListener("nda-home-appearance", onChange);
   }, []);
   const [homeBgmUrl, setHomeBgmUrl] = useState<string>(menuBgmUrl);
+  // nda-story-bgm-otomusu-v1: ストーリーの森／草原シーンだけ専用BGMに差し替える
+  const [storyBgmUrl, setStoryBgmUrl] = useState<string | null>(null);
+  const effectiveBgmUrl = tab === "story" && storyBgmUrl ? storyBgmUrl : homeBgmUrl;
   useEffect(() => {
     const candidates = [menuBgmUrl, homeBgm2Url, homeBgm3Url, homeBgm4Url, homeBgm5Url, homeBgm6Url, homeBgm7Url, takadaThemeUrl, inmuKingUrl, hiunCityBgmUrl]; // 7=てーん（高田健志で解放） 8=INMU KING（野獣先輩で解放） 9=ヒウンシティ（SPカード入手で解放、いずれもランダムには入らない）
     if (homeAppearance.bgm !== "random") {
@@ -7936,7 +7939,7 @@ export function App() {
   }, [homeBgmUrl, battleActive]);
   useEffect(() => {
     const inBattle = battleActive || (tab === "battle" && rankBgmActive) || openingEligible; // nda-opening2-v1 アリーナ王国に着くまでBGM無音
-    if (!menuBgmRef.current || menuBgmUrlRef.current !== homeBgmUrl) {
+    if (!menuBgmRef.current || menuBgmUrlRef.current !== effectiveBgmUrl) {
       if (menuBgmRef.current) {
         // nda-home-bgm-crossfade-v1: 旧曲は長めにフェードアウト、
         // 新曲は下の start でフェードインして重なる。
@@ -7945,8 +7948,8 @@ export function App() {
         const oldUrl = menuBgmUrlRef.current;
         window.setTimeout(() => evictAudioBuffer(oldUrl), 3000);
       }
-      menuBgmUrlRef.current = homeBgmUrl;
-      menuBgmRef.current = new LoopPlayer(homeBgmUrl, 0.32, true);
+      menuBgmUrlRef.current = effectiveBgmUrl;
+      menuBgmRef.current = new LoopPlayer(effectiveBgmUrl, 0.32, true);
     }
     const player = menuBgmRef.current;
     // WebAudio buffer playback (audio.ts): starts as soon as
@@ -8005,7 +8008,7 @@ export function App() {
       window.removeEventListener("pageshow", start);
       document.removeEventListener("visibilitychange", start);
     };
-  }, [tab, battleActive, rankBgmActive, homeBgmUrl, openingEligible]);
+  }, [tab, battleActive, rankBgmActive, effectiveBgmUrl, openingEligible]);
 
   return (
     <div
@@ -8193,7 +8196,7 @@ export function App() {
         {tab === "summon" && (
           <SummonView onDeck={() => setTab("deck")} onBattle={() => { setBattleEntry({ mode: "cpu", nonce: Date.now() }); setTab("battle"); }} cards={cards} />
         )}
-        {tab === "story" && <StoryView onClose={() => { setBattleEntry({ mode: null, nonce: Date.now() }); setTab("battle"); }} cards={cards} onBattleActiveChange={setBattleActive} avatarId={profile.data?.avatarId ?? null}
+        {tab === "story" && <StoryView onClose={() => { setBattleEntry({ mode: null, nonce: Date.now() }); setTab("battle"); }} cards={cards} onBattleActiveChange={setBattleActive} onStoryBgmChange={setStoryBgmUrl} avatarId={profile.data?.avatarId ?? null}
           playerName={playerName} openingEligible={openingEligible}
           onRequestProfile={() => setOpeningProfile(true)}
           onOpeningComplete={() => { void startTutorial("summon"); }} />} {/* nda-first-flow-no-home-v1 王国到着後はホームを挟まず、そのまま広場のガチャ会話へ一貫してつなげる */}
