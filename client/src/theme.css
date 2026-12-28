@@ -17007,3 +17007,103 @@ body * { -webkit-text-stroke-width: 0.3px; }
 }
 .nda-mode-select-banner { max-height: 168px; }
 .rivals-nav { padding-top: 16px !important; }
+
+/* nda-dmg-dot-v3 (2026-12-29 未來指示「ダメージウィンドウも
+   超高ゲーム風のドットに」「背景のところもね」): 数字・WEAK
+   だけでなく背景プレート/バーストもドット統一。階段状
+   (ステップ)クリップの星型プレート＋4pxディザ(市松)＋
+   黒枠(drop-shadow 4方向)＋上部ハイライト帯。数字は
+   battle.tsx PixelDigits のSVGドット(黒枠/グラデ/ハイライト)。
+   WEAKは黄→橙グラデ＋ハイライト＋黒枠を維持して少し大きく。 */
+.dmg-burst {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.75) 0 12%, rgba(255,255,255,0) 30%),
+    repeating-conic-gradient(rgba(255,255,255,.16) 0% 25%, rgba(120,40,0,.10) 0% 50%) 0 0 / 8px 8px,
+    radial-gradient(circle at 50% 42%, #fff3a6 0%, #ffd21f 42%, #f5a400 74%, #e07b00 100%) !important;
+  clip-path: polygon(
+    50% 0%, 56% 8%, 64% 8%, 66% 16%, 76% 10%, 78% 20%, 88% 16%, 88% 27%,
+    98% 28%, 94% 38%, 100% 46%, 92% 52%, 98% 62%, 88% 66%, 90% 78%, 79% 76%,
+    80% 88%, 69% 83%, 66% 95%, 57% 88%, 50% 100%, 43% 88%, 34% 95%, 31% 83%,
+    20% 88%, 21% 76%, 10% 78%, 12% 66%, 2% 62%, 8% 52%, 0% 46%, 6% 38%,
+    2% 28%, 12% 27%, 12% 16%, 22% 20%, 24% 10%, 34% 16%, 36% 8%, 44% 8%) !important;
+  border-radius: 0 !important;
+  padding: 20px 30px 18px !important;
+  image-rendering: pixelated;
+  filter:
+    drop-shadow(2.5px 0 0 #140a02) drop-shadow(-2.5px 0 0 #140a02)
+    drop-shadow(0 2.5px 0 #140a02) drop-shadow(0 -2.5px 0 #140a02)
+    drop-shadow(0 7px 8px rgba(74,48,8,.55)) !important;
+}
+.dmg-burst--crit {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.85) 0 12%, rgba(255,255,255,0) 30%),
+    repeating-conic-gradient(rgba(255,255,255,.18) 0% 25%, rgba(120,20,0,.12) 0% 50%) 0 0 / 8px 8px,
+    radial-gradient(circle at 50% 42%, #ffe9a8 0%, #ffb020 38%, #f4532a 76%, #c22e0c 100%) !important;
+  padding: 24px 36px 22px !important;
+  filter:
+    drop-shadow(2.5px 0 0 #140a02) drop-shadow(-2.5px 0 0 #140a02)
+    drop-shadow(0 2.5px 0 #140a02) drop-shadow(0 -2.5px 0 #140a02)
+    drop-shadow(0 0 16px rgba(244,83,42,.9)) drop-shadow(0 7px 9px rgba(74,48,8,.6)) !important;
+}
+.dmg-burst--heal {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.8) 0 14%, rgba(255,255,255,0) 34%),
+    repeating-conic-gradient(rgba(255,255,255,.16) 0% 25%, rgba(6,80,36,.10) 0% 50%) 0 0 / 8px 8px,
+    radial-gradient(circle at 50% 40%, #eaffea 0%, #8ff0a4 42%, #2fbf71 78%, #159947 100%) !important;
+  /* 丸い雲も階段状のドット輪郭に */
+  clip-path: polygon(
+    22% 6%, 34% 6%, 38% 0%, 62% 0%, 66% 6%, 80% 6%, 84% 14%, 94% 18%,
+    94% 34%, 100% 42%, 100% 62%, 94% 70%, 94% 84%, 82% 90%, 78% 98%,
+    60% 98%, 56% 100%, 42% 100%, 38% 96%, 22% 96%, 18% 88%, 6% 84%,
+    6% 68%, 0% 60%, 0% 40%, 6% 32%, 6% 18%, 16% 12%) !important;
+  border-radius: 0 !important;
+  filter:
+    drop-shadow(2.5px 0 0 #062b14) drop-shadow(-2.5px 0 0 #062b14)
+    drop-shadow(0 2.5px 0 #062b14) drop-shadow(0 -2.5px 0 #062b14)
+    drop-shadow(0 6px 8px rgba(6,60,26,.5)) !important;
+}
+.dmg-burst--word {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.85) 0 14%, rgba(255,255,255,0) 34%),
+    repeating-conic-gradient(rgba(255,255,255,.16) 0% 25%, rgba(10,40,110,.12) 0% 50%) 0 0 / 8px 8px,
+    radial-gradient(circle at 50% 42%, #eaf6ff 0%, #7ac7ff 48%, #2a6ad4 100%) !important;
+  clip-path: polygon(
+    14% 8%, 86% 8%, 86% 0%, 94% 0%, 94% 14%, 100% 14%, 100% 86%,
+    94% 86%, 94% 100%, 86% 100%, 86% 92%, 14% 92%, 14% 100%, 6% 100%,
+    6% 86%, 0% 86%, 0% 14%, 6% 14%, 6% 0%, 14% 0%) !important;
+  border-radius: 0 !important;
+  filter:
+    drop-shadow(2.5px 0 0 #0a1e46) drop-shadow(-2.5px 0 0 #0a1e46)
+    drop-shadow(0 2.5px 0 #0a1e46) drop-shadow(0 -2.5px 0 #0a1e46)
+    drop-shadow(0 6px 8px rgba(30,50,90,.5)) !important;
+}
+.dmg-burst--word .dmg-burst-num {
+  font-family: "DotGothic16", monospace !important;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: #ffffff !important;
+  -webkit-text-stroke: 1.5px #0a1e46;
+  paint-order: stroke fill;
+  text-shadow: 2px 2px 0 #0a1e46, -1px -1px 0 #0a1e46, 0 3px 0 rgba(10,30,70,.55) !important;
+}
+.dmg-burst .pixel-digits { image-rendering: pixelated; }
+.dmg-burst-crit, .dmg-burst--heal .dmg-burst-label {
+  font-family: "DotGothic16", monospace;
+  font-weight: 900;
+  text-shadow: 1.5px 1.5px 0 #140a02, -1px -1px 0 #140a02, 1px -1px 0 #140a02, -1px 1px 0 #140a02 !important;
+}
+.dmg-burst-crit { color: #fff3a6 !important; font-size: 14px; }
+.dmg-burst--heal .dmg-burst-label { color: #eaffea !important; }
+/* WEAK: 黄→橙グラデ＋ハイライト＋黒枠を維持し、ドット感を強める */
+.dmg-burst-weak {
+  font-size: 17px;
+  letter-spacing: 0.18em;
+  margin-top: 3px;
+  filter: drop-shadow(0 2px 0 rgba(20,10,2,.85));
+}
+.dmg-burst-weak::before { -webkit-text-stroke: 4.5px #140a02; }
+@media (min-width: 1024px) {
+  .dmg-burst { padding: 26px 40px 24px !important; }
+  .dmg-burst--crit { padding: 30px 46px 28px !important; }
+  .dmg-burst-weak { font-size: 20px; }
+}

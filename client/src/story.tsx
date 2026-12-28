@@ -1,3 +1,8 @@
+// nda-story-cast-layout-v2 (2026-12-29): ADVキャラ配置整理。話者は前面・明るく・
+// 少し大きく、非話者は後ろで暗く、直前話者は一番後ろで最も暗く。
+// レイ左／カイル右、ルミはレイの肩、メリアはカイルの肩、チュリアは
+// 中央上（人間が片方だけなら空き側上）。妖精の浮遊アニメは内側imgに
+// 分離し、外側wrapperの話者transform/filter/z-indexを上書きさせない。
 // nda-story-scene-v2 (2026-12-29): シーン別バトル背景14種を新規生成して
 // 話ごとに適用、敵20種を新規生成・マゼンタ透過で追加、レイ同行の
 // 矛盾セリフ修正（チュリアのマスター呼びは主人公だけ・レイは名前呼び）、
@@ -1297,7 +1302,7 @@ const ADV_CSS = `
 .nda-adv-btn:active { transform:translateY(2px); }
 `;
 
-type Cast = { who: string; img: string; side: "left" | "right"; small?: boolean; pop?: boolean; height?: string; bottom?: string };
+type Cast = { who: string; img: string; side: "left" | "right"; small?: boolean };
 export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, playerName, openingEligible, onRequestProfile, onOpeningComplete }: {
   onClose: () => void; cards: Card[]; onBattleActiveChange?: (active: boolean) => void;
   avatarId?: string | null; playerName?: string | null; openingEligible?: boolean;
@@ -1381,8 +1386,8 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     const cast = [...adv.cast];
     for (const r of replies) {
       if (r.who && !cast.some((c) => c.who === r.who)) {
-        if (r.who === "レイ") cast.unshift({ who: "レイ", img: reiNormal, side: "left", height: "66%", bottom: "-2%" });
-        if (r.who === "カイル") cast.push({ who: "カイル", img: faceKyleSerious, side: "left" });
+        if (r.who === "レイ") cast.unshift({ who: "レイ", img: reiNormal, side: "left" });
+        if (r.who === "カイル") cast.push({ who: "カイル", img: faceKyleSerious, side: "right" });
       }
     }
     setForceFull(false); setLineDone(false);
@@ -1467,14 +1472,16 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     const speakers = new Set(lines.map((l) => l.who));
     const cast: Cast[] = [];
     // 主人公は一人称のため立ち絵を出さない。レイは第2話から同行。
-    if (speakers.has("レイ")) cast.push({ who: "レイ", img: reiNormal, side: "left", height: "66%", bottom: "-2%" });
-    if (speakers.has("カイル")) cast.push({ who: "カイル", img: faceKyleSerious, side: "left", height: "64%", bottom: "-2%" }); // nda-kyle-prop-v5 等身固定の9差分（剣なし）
+    // nda-story-cast-layout-v2: 立ち位置・大きさは描画側のスロットで
+    // 一元管理する（レイ左／カイル右／妖精は主人の肩／チュリア中央上）。
+    if (speakers.has("レイ")) cast.push({ who: "レイ", img: reiNormal, side: "left" });
+    if (speakers.has("カイル")) cast.push({ who: "カイル", img: faceKyleSerious, side: "right" });
     // チュリアは妖精らしく小さく、浮いて表示。第1話の広場など
     // まだ登場していない場面（台詞なし）では立ち絵を出さない。
-    if (speakers.has("チュリア")) cast.push({ who: "チュリア", img: faceChuriaHappy, side: "right", small: true, height: "40%", bottom: "26%" });
+    if (speakers.has("チュリア")) cast.push({ who: "チュリア", img: faceChuriaHappy, side: "right", small: true });
     if (speakers.has("メリア")) cast.push({ who: "メリア", img: faceMeriaHappy, side: "right", small: true });
     // nda-lumi-v1: ルミは第8話でレイについて以降ずっと同行（レイの肩の上）
-    if (speakers.has("ルミ")) cast.push({ who: "ルミ", img: faceLumiHappy, side: "left", small: true, height: "24%", bottom: "46%" });
+    if (speakers.has("ルミ")) cast.push({ who: "ルミ", img: faceLumiHappy, side: "left", small: true });
     return cast;
   }, []);
 
@@ -1818,34 +1825,82 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               const churiaNotYet = c.who === "チュリア" && churiaPopIdx >= 0 && adv.idx < churiaPopIdx;
               // 退場も一瞬で消さず、横へ下がりながらフェードアウト
               const onStage = showCast && !churiaNotYet && !kyleNotYet && !meriaNotYet && !lumiNotYet && !vanished;
-              const sameSide = adv.cast.filter((x) => x.side === c.side);
-              const sideIdx = sameSide.indexOf(c);
+              // nda-story-cast-layout-v2: 固定スロットで被りを解消する。
+              // レイ左／カイル右、ルミはレイの内側の肩、メリアはカイルの
+              // 外側の肩、チュリアは中央上（人間が片方だけなら空き側上、
+              // 主人公側の妖精として会話窓にも顔にも被らない位置）。
+              const hasRei = adv.cast.some((x) => x.who === "レイ");
+              const hasKyle = adv.cast.some((x) => x.who === "カイル");
+              const slot = c.who === "レイ"
+                ? { left: hasKyle ? "0.5%" : "4%", bottom: "-3%", width: hasKyle ? "42%" : "46%" }
+                : c.who === "カイル"
+                  ? { left: hasRei ? "45.5%" : "40%", bottom: "-3%", width: hasRei ? "54%" : "56%" }
+                  : c.who === "ルミ"
+                    ? { left: "31%", bottom: "38%", width: "23%" }
+                    : c.who === "メリア"
+                      ? { left: "74%", bottom: "34%", width: "23%" }
+                      : hasRei && hasKyle
+                        ? { left: "39%", bottom: "58%", width: "22%" }
+                        : hasRei
+                          ? { left: "66%", bottom: "40%", width: "24%" }
+                          : hasKyle
+                            ? { left: "8%", bottom: "40%", width: "24%" }
+                            : { left: "37%", bottom: "32%", width: "26%" };
+              // 直前に喋っていたキャラは一番後ろで最も暗く下げる
+              const prevWho = (() => {
+                for (let j = adv.idx - 1; j >= 0; j--) {
+                  const w = adv.lines[j]?.who;
+                  if (w && w !== line.who) return w === "???" ? (scene === "kyle-in" ? "カイル" : "チュリア") : w;
+                }
+                return "";
+              })();
+              const wasPrev = !speaking && prevWho === c.who;
+              const narration = !line.who;
+              const towardCenter = parseFloat(slot.left) + parseFloat(slot.width) / 2 < 50 ? 1 : -1;
               return (
-                <img key={`${c.who}-${i}`} src={face} alt="" draggable={false} aria-hidden="true" decoding="async"
-                  className="absolute select-none"
+                <div key={`${c.who}-${i}`} aria-hidden="true"
+                  data-nda-story-cast="v2" data-who={c.who}
+                  data-speaking={speaking && onStage ? "1" : wasPrev && onStage ? "prev" : "0"}
+                  className="pointer-events-none absolute select-none"
                   style={{
-                    bottom: c.bottom ?? (c.small ? "30%" : "-2%"),
-                    [c.side]: c.small ? (c.who === "チュリア" ? "2%" : "6%") : sideIdx === 0 ? "-4%" : "16%",
-                    height: c.height ?? (c.small ? "26%" : "84%"),
-                    maxWidth: c.small ? "34%" : "58%",
-                    objectFit: "contain", objectPosition: "bottom",
+                    left: slot.left, bottom: slot.bottom, width: slot.width,
                     opacity: onStage ? 1 : 0,
                     visibility: onStage ? "visible" : "hidden",
-                    // 話者は一歩前へ（中央寄り・少し大きく）、聞き手は下がる。
-                    // 退場時は来た側へ下がりながら消える
+                    // 話者は前へ・少し大きく、聞き手は後ろへ、直前話者は
+                    // さらに後ろへ。退場時は来た側へ下がりながら消える
                     transform: !onStage
-                      ? `translateX(${c.side === "left" ? "-34%" : "34%"}) translateY(4%) scale(.94)`
+                      ? `translateX(${towardCenter > 0 ? "-34%" : "34%"}) translateY(4%) scale(.94)`
                       : speaking
-                        ? `translateX(${c.side === "left" ? "3.5%" : "-3.5%"}) scale(1.045)`
-                        : "translateX(0) scale(.97)",
-                    filter: speaking && onStage ? "drop-shadow(0 8px 18px rgba(0,0,0,.5))" : "brightness(.62) saturate(.8) drop-shadow(0 8px 18px rgba(0,0,0,.5))",
-                    transition: "filter .3s ease, transform .45s cubic-bezier(.2,1.2,.3,1), opacity .45s ease, visibility .45s",
-                    animation: !onStage ? undefined
-                      : c.small ? "ndaAdvFloat 2.2s ease-in-out infinite"
-                      : scene === "pop" && c.who === "チュリア" && line.who === "チュリア" ? "ndaAdvPop .55s cubic-bezier(.2,1.6,.4,1)"
-                      : c.side === "left" ? "ndaAdvEnterLeft .5s ease" : "ndaAdvEnterRight .5s ease",
-                    zIndex: speaking ? 3 : 2,
-                  }} />
+                        ? `translateX(${towardCenter * (c.small ? 2 : 3)}%) translateY(${c.small ? "-3%" : "-1.2%"}) scale(${c.small ? 1.12 : 1.06})`
+                        : wasPrev
+                          ? "translateX(0) translateY(2.5%) scale(.93)"
+                          : narration
+                            ? "translateX(0) translateY(1%) scale(.98)"
+                            : "translateX(0) translateY(1.5%) scale(.96)",
+                    transformOrigin: "50% 100%",
+                    filter: !onStage || speaking
+                      ? "brightness(1.06) saturate(1.06) drop-shadow(0 10px 18px rgba(0,0,0,.55))"
+                      : wasPrev
+                        ? "brightness(.45) saturate(.62) drop-shadow(0 6px 12px rgba(0,0,0,.5))"
+                        : narration
+                          ? "brightness(.8) saturate(.85) drop-shadow(0 8px 16px rgba(0,0,0,.5))"
+                          : "brightness(.58) saturate(.72) drop-shadow(0 8px 16px rgba(0,0,0,.5))",
+                    transition: "filter .3s ease, transform .45s cubic-bezier(.2,1.2,.3,1), opacity .45s ease, visibility .45s, left .45s ease, bottom .45s ease, width .45s ease",
+                    // 話者が最前面。妖精は自分の主人より前だが、話者には
+                    // 必ず後ろ。直前話者は全員の一番後ろ
+                    zIndex: speaking ? (c.small ? 31 : 30) : wasPrev ? 8 : c.small ? 12 : 10,
+                  }}>
+                  <img src={face} alt="" draggable={false} decoding="async"
+                    className="block h-auto w-full select-none"
+                    style={{
+                      // 浮遊・登場アニメは内側imgだけに付け、外側の話者
+                      // transform/filterを上書きさせない
+                      animation: !onStage ? undefined
+                        : scene === "pop" && c.who === "チュリア" && line.who === "チュリア" ? "ndaAdvPop .55s cubic-bezier(.2,1.6,.4,1)"
+                        : c.small ? `ndaAdvFloat 2.2s ease-in-out ${i * 0.35}s infinite`
+                        : c.side === "left" ? "ndaAdvEnterLeft .5s ease" : "ndaAdvEnterRight .5s ease",
+                    }} />
+                </div>
               );
             })}
             <button type="button" data-nda-story-auto="v2" aria-pressed={autoAdv}
@@ -1941,7 +1996,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
         {!statue && (
           <img src={faceChuriaHappy} alt="" draggable={false} aria-hidden="true" decoding="async"
             className="absolute select-none"
-            style={{ right: "-2%", bottom: "16%", height: "52%", maxWidth: "52%", objectFit: "contain", objectPosition: "bottom", filter: "drop-shadow(0 8px 18px rgba(0,0,0,.5))", animation: "ndaAdvBob 1.8s ease-in-out infinite" }} />
+            style={{ right: "5%", bottom: "20%", height: "34%", maxWidth: "34%", objectFit: "contain", objectPosition: "bottom", filter: "drop-shadow(0 8px 18px rgba(0,0,0,.5))", animation: "ndaAdvBob 1.8s ease-in-out infinite" }} />
         )}
         <div className="relative mx-auto flex h-full w-full max-w-[680px] flex-col justify-end px-4"
           style={{ height: "100dvh", paddingBottom: "max(1.4rem, env(safe-area-inset-bottom))" }}>
