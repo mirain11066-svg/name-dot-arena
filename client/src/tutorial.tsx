@@ -104,7 +104,7 @@ export async function buildTutorialParty(
     deckItems[0] ?? cards.filter((c) => c.classId === "item").sort((a, b) => a.id - b.id)[0];
   // nda-tutorial-rentals-v1 (2026-12-25): レンタルはピカチュウ／
   // ヒトカゲではなくオリジナルのエレキビー（SR・エレキ）と
-  // サラマンド（R・ファイア／ドラゴン）。効果の配線はbattle.tsx
+  // サラマンド（R・ヒート／ドラゴン）。効果の配線はbattle.tsx
   // tutorialRentalOnHit／calcDamage（火耐性）、距離・範囲は
   // game.tsのspecies上書き、絵はart/tutorial-rentals.ts。
   const rentalDefs = [
@@ -126,7 +126,7 @@ export async function buildTutorialParty(
       skill1Desc: "炎の息を敵全体に遠距離から吹きつける。25%の確率でやけど状態にする。",
       skill2Name: "噛みつき", skill2Power: 230, skill2Element: "dark",
       skill2Desc: "鋭い牙で敵1体に近距離から噛みつく。30%の確率で拘束状態にする。",
-      abilityName: "火耐性", abilityDesc: "ファイア属性のわざで受けるダメージが50%軽減される。",
+      abilityName: "火耐性", abilityDesc: "ヒート属性のわざで受けるダメージが50%軽減される。",
       species: "salamand", skin: "#d94f2a", primary: "#d94f2a", secondary: "#f49a3c", accent: "#ffb703",
       bgTop: "#3a1408", bgBottom: "#7a2408", effectColor: "#fb8500",
     },

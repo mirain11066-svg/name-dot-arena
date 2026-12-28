@@ -2,6 +2,7 @@
 // 主人公タイプA/Bに合わせて統一（剣なし・腰のカードケース・
 // カード3枚・召喚差分維持）。真剣・驚き・笑顔は新規ドット絵、
 // 他6差分は等身調整して再正規化。
+// nda-story-skip-pos-v2 (2026-12-28): スキップのY座標もAUTOと同じ高さに。
 // nda-story-auto-pos-v2 (2026-12-28): 未來指示「AUTOの位置、
 // もうちょい下に」。会話AUTOボタンを左上 top 12px から
 // max(40px, safe-area-inset-top + 12px) へ下げた（見切れ・
@@ -978,7 +979,7 @@ const EP_HINTS: Record<number, string> = {
   10: "ヒント：ボス戦は3ウェーブ。回復とアイテムの使い所が鍵だよ",
   11: "ヒント：カードLvを上げてから挑むのも手だよ",
   12: "ヒント：ウォータに強いリーフ属性がおすすめだよ",
-  13: "ヒント：ファイアに強いウォータ属性がおすすめだよ",
+  13: "ヒント：ヒートに強いウォータ属性がおすすめだよ",
   14: "ヒント：最後の決戦。デッキを整えて、回復を温存しよう",
 };
 const EP_EPITHETS: Record<number, string> = {
@@ -1263,7 +1264,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     const fromDeck = (saved?.cardIds ?? []).map((id) => byId.get(id)).filter((c): c is Card => !!c && c.classId !== "item").slice(0, 3);
     const chosen = fromDeck.length ? fromDeck : cards.filter((c) => c.classId !== "item").sort((a, b) => b.hp - a.hp).slice(0, 3);
     const itemIds = (saved?.itemIds ?? []).filter((id) => byId.get(id)?.classId === "item").slice(0, 3);
-    return { cards: chosen, cardIds: chosen.map((c) => c.id), itemIds, deckName: saved?.name ?? null };
+    return { cards: chosen, cardIds: chosen.map((c) => c.id), itemIds, deckName: saved?.name ?? null, deckId: saved?.id ?? null };
   }, [cards, decksQuery.data, save.deckId]);
 
   // ---- ADVランナー ----
@@ -1769,9 +1770,9 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               {autoAdv ? "AUTO中" : "AUTO"}
             </button>
             {adv.skippable && (
-              <button type="button" aria-label="会話をスキップ"
-                className="nda-adv-btn absolute right-3 top-3 z-10 rounded-full px-4 py-2 text-[14px] font-black"
-                style={{ background: "rgba(43,28,8,.72)", color: "#ffe9a8", border: "2px solid rgba(255,217,120,.75)" }}
+              <button type="button" aria-label="会話をスキップ" data-nda-story-skip="v2"
+                className="nda-adv-btn absolute right-3 z-10 rounded-full px-4 py-2 text-[14px] font-black"
+                style={{ top: "max(2.5rem, calc(env(safe-area-inset-top, 0px) + 0.75rem))", background: "rgba(43,28,8,.72)", color: "#ffe9a8", border: "2px solid rgba(255,217,120,.75)" }}
                 onClick={(e) => { e.stopPropagation(); skipAdv(); }}>
                 スキップ
               </button>
@@ -2151,6 +2152,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                       <img src={cpCoin} alt="" draggable={false} aria-hidden="true" decoding="async" className="mx-auto block select-none" style={{ width: 54, height: 50, objectFit: "contain" }} />
                       <p className="mt-1 text-[24px] font-black leading-none" style={{ color: "#ffe27a" }}>+<CountUp to={ep.cp} delayMs={1000} /></p>
                       <p className="mt-1 text-[13px] font-black tracking-widest" style={{ color: "#ffe9a8" }}>ジュエル</p>
+                      
                     </div>
                     <div className="rounded-3xl px-3 py-3" style={{ background: "rgba(43,28,8,.82)", border: "2.5px solid #f4b92f", boxShadow: "0 0 24px rgba(244,185,47,.55)", animation: "ndaAdvCoinPop .55s cubic-bezier(.2,1.6,.4,1) 1.1s both" }}>
                       <img src={gachaTicket} alt="" draggable={false} aria-hidden="true" decoding="async" className="mx-auto block select-none" style={{ width: 92, height: 50, objectFit: "contain" }} />
@@ -2227,6 +2229,9 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
   const routePath = routePts.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x},${y}`).join(" ");
   const clearedPts = routePts.slice(0, Math.max(1, Math.min(cleared + 1, EPISODES.length)));
   const clearedPath = clearedPts.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x},${y}`).join(" ");
+  // nda-story-deck-select-v1: 話選択の詳細（出発前）で保存デッキを選べる
+  const savedDecks = decksQuery.data?.decks ?? [];
+  const cardById = new Map(cards.map((c) => [c.id, c]));
   const chip = (label: string, bg: string, color = "#fff") => (
     <span className="rounded-full px-2.5 py-0.5 text-[12px] font-black" style={{ background: bg, color }}>{label}</span>
   );
@@ -2374,6 +2379,38 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
             </span>
           </div>
           <div className="px-3.5 pb-3.5">
+            {selEp.n >= 2 && selUnlocked && (
+              <div data-nda-story-deck-select="v1" className="mb-3 rounded-2xl p-3" style={{ background: "rgba(138,90,30,.10)", border: "2px solid rgba(201,150,46,.65)" }}>
+                <p className="text-[12px] font-black tracking-widest" style={{ color: "#8a5f10" }}>使用デッキを選ぶ（HPはウェーブ間引き継ぎ）</p>
+                {savedDecks.length ? (
+                  <div className="mt-2 grid gap-2">
+                    {savedDecks.map((d) => {
+                      const names = d.cardIds.map((id) => cardById.get(id)).filter((c): c is Card => !!c && c.classId !== "item").slice(0, 3).map((c) => c.name);
+                      const selected = deck.deckId === d.id;
+                      return (
+                        <button key={d.id} type="button" disabled={names.length === 0} aria-pressed={selected}
+                          aria-label={`デッキ「${d.name}」${names.length ? `（${names.join("、")}）` : "（空）"}を選ぶ`}
+                          onClick={() => persist({ deckId: d.id })}
+                          className="nda-adv-btn min-h-[48px] rounded-2xl px-3 py-2 text-left disabled:opacity-45"
+                          style={selected
+                            ? { background: "#f4b92f", color: "#5a3a00", border: "2.5px solid #a87b14", boxShadow: "0 4px 14px rgba(244,185,47,.55)" }
+                            : { background: "#fff", color: "#8a5f10", border: "2px solid #d9b96a" }}>
+                          <span className="block text-[15px] font-black">{selected ? "選択中：" : ""}{d.name}</span>
+                          <span className="nda-clamp1 block text-[13px] font-bold">{names.length ? names.join(" / ") : "空のデッキ（カード画面でカードを入れてね）"}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="mt-1.5 text-[14px] font-bold" style={{ color: "#8a3b12" }}>
+                    保存デッキがないよ。カード画面でデッキを作ってね{deck.cards.length ? `。今は強い3枚（${deck.cards.map((c) => c.name).join(" / ")}）で出撃するよ` : ""}
+                  </p>
+                )}
+                {savedDecks.length > 0 && deck.deckId == null && deck.cards.length > 0 && (
+                  <p className="mt-1.5 text-[13px] font-bold" style={{ color: "#8a3b12" }}>使える保存デッキがないので、強い3枚（{deck.cards.map((c) => c.name).join(" / ")}）で出撃するよ</p>
+                )}
+              </div>
+            )}
             {selEp.n === 1 ? (
               <p className="rounded-2xl px-4 py-3 text-center text-[14px] font-black" style={{ background: "rgba(138,90,30,.14)", color: "#7a5510" }}>第1話はオープニングとチュートリアルだよ</p>
             ) : !selUnlocked ? (
@@ -2388,30 +2425,6 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               )
             )}
           </div>
-        </div>
-        {/* デッキ（コンパクト） */}
-        <div className="mt-3 rounded-3xl p-3.5" style={{ background: "rgba(255,248,226,.94)", border: "2.5px solid #c9962e" }}>
-          <p className="text-[12px] font-black tracking-widest" style={{ color: "#8a5f10" }}>バトルデッキ（HPはウェーブ間引き継ぎ）</p>
-          {deck.cards.length ? (
-            <>
-              <p className="nda-clamp1 mt-1 text-[16px] font-black" style={{ color: "#4a3200" }}>{deck.cards.map((c) => c.name).join(" / ")}</p>
-              {(decksQuery.data?.decks ?? []).filter((d) => d.cardIds.length > 0).length > 1 && (
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {(decksQuery.data?.decks ?? []).filter((d) => d.cardIds.length > 0).map((d) => (
-                    <button key={d.id} type="button" onClick={() => persist({ deckId: d.id })}
-                      className="nda-adv-btn min-h-[40px] rounded-full px-3 py-1.5 text-[13px] font-black"
-                      style={save.deckId === d.id
-                        ? { background: "#f4b92f", color: "#5a3a00", border: "2px solid #a87b14" }
-                        : { background: "#fff", color: "#8a5f10", border: "2px solid #d9b96a" }}>
-                      {d.name}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </>
-          ) : (
-            <p className="mt-1 text-[15px] font-bold" style={{ color: "#8a3b12" }}>デッキにカードがないよ。ガチャでカードを手に入れてね</p>
-          )}
         </div>
         {EPISODES.filter((ep) => ep.n >= 2 && cleared >= ep.n && !(save.rewardClaimed ?? []).includes(ep.n)).map((ep) => (
           <div key={`reward-${ep.n}`} className="mt-3">

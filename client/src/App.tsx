@@ -294,7 +294,7 @@ function CpCounter({ value, ready = true }: { value: number; ready?: boolean }) 
     <span className="relative flex min-w-0 items-center gap-1 sm:gap-1.5">
       <img src={cpCoinArt} alt="" aria-hidden="true" draggable={false} className={`topbar-coin-art ${gain > 0 ? "cp-coin-spin" : ""}`} />
       <span className={`nda-cp-num font-dot whitespace-nowrap text-[15px] leading-none text-[#aee9ff] sm:text-[17px] ${gain > 0 ? "cp-number-pop" : ""}`} style={{ textShadow: "0 2px 0 rgba(0,0,0,0.65)" }}>
-        {shown.toLocaleString()}<span className="text-[9px] text-[#b8c6e8]">ジュエル</span>
+        {shown.toLocaleString()}
       </span> {/* nda-jewel-v1 */}
       {gain > 0 && (
         <span key={gain + "-" + value} aria-hidden="true" className="cp-gain-floater font-dot">+{gain.toLocaleString()}</span>
@@ -1232,7 +1232,7 @@ type Tab = "summon" | "story" | "cards" | "collection" | "deck" | "battle" | "sh
 function TypeChart({ onClose }: { onClose: () => void }) {
   const [spot, setSpot] = useState<string | null>(null);
   const label = (id: string) =>
-    id === "fire" ? "ファイア" : (ELEMENT_NAMES[id] ?? id);
+    ELEMENT_NAMES[id] ?? id;
   const chip = (id: string, big = false) => (
     <span
       key={id}
@@ -3242,12 +3242,12 @@ function milestoneFor(count: number): { prev: number; next: number | null; pct: 
 // ids (fire / forest / holy) fold into their modern twins so
 // the coverage count never double-counts one element.
 const CANONICAL_ELEMENTS = [
-  "normal", "flame", "water", "wind", "leaf", "thunder", "light",
+  "normal", "fire", "water", "wind", "leaf", "thunder", "light",
   "psycho", "dark", "metal", "lovely", "horror", "brave",
   "faker", "creepy", "dragon", "earth", "ice",
 ];
 function canonicalElement(id: string): string {
-  if (id === "fire") return "flame";
+  if (id === "flame") return "fire"; // nda-heat-unify-v1 旧flameもヒート
   if (id === "forest") return "leaf";
   if (id === "holy") return "light";
   if (id === "battle") return "brave"; // バトル→ブレイブ統一
@@ -6269,7 +6269,7 @@ function ShopView({ cards }: { cards: Card[] }) {
       {/* nda-surume-deep-v3: ジュエルが何か分からないまま登場させない */}
       <p className="font-dot mt-1 text-[13px] font-bold text-[#6b4d12]">ジュエルはバトルやガチャで集まるゲーム内のお金だよ。ここでアイテムと交換できるよ。</p>
       <p className="font-dot mt-1 text-[13px] font-bold text-[#6b4d12]" style={{ textShadow: "0 1px 0 rgba(255,255,255,0.85)" }}>
-        所持ジュエル <span className="text-[16px] font-black text-[#7a5200]">{coins.toLocaleString()} ジュエル</span>
+        所持 <img src={cpCoinArt} alt="" aria-hidden="true" draggable={false} className="mr-1 inline-block h-[18px] w-[18px] align-[-3px] object-contain" /><span className="text-[16px] font-black text-[#7a5200]">{coins.toLocaleString()}</span>
         <span className="mx-2 text-[#b98d2f]">|</span>
         プレミアムスリーブ <span className="text-[16px] font-black text-[#7a5200]">{seals}枚</span>
         <span className="mx-2 text-[#b98d2f]">|</span>

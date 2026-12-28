@@ -1683,7 +1683,15 @@ async function claimedQuestKeys(ctx: Ctx): Promise<Set<string>> {
 // carrying its current id ("light") keep it, and rows
 // with the even older "holy" id are unified to "light"
 // so the element surfaces as ホーリー everywhere again.
-const unifyElementId = (el: string): string => (el === "holy" ? "light" : el);
+// nda-heat-unify-v1: 属性「ファイア」(旧id flame)は「ヒート」
+// (id fire)に統合。所持済み旧カード・固定定義の flame も
+// 応答時に fire へ変換し、表示・相性・音をヒートに揃える。
+const unifyElementId = (el: string): string =>
+  el === "holy" ? "light" : el === "flame" ? "fire" : el;
+// nda-heat-unify-v1: 所持済み旧カードの説明文中の属性用法
+// 「ファイア」も応答時に「ヒート」へ（固有名詞は除外）。
+const heatDesc = (s: string | null | undefined): string | null =>
+  s == null ? null : s.replace(/ファイア(?=属性|タイプ|の|・|わざ|威力|ダメージ|から|を|に|が|は|と|、|。|以外|無効|被ダメ|与ダメ|30%|×)/g, "ヒート");
 
 // ---- レアリティ再編 (player request 2026-12-15) ----
 // Rarity is now exactly six tiers — N / R / SR / SSR / UR /
@@ -2131,25 +2139,25 @@ async function toCard(ctx: Ctx, row: CardRow) {
     // Every card shows ability/skill descriptions in its
     // detail (2026-12-16): empty stored text is filled too,
     // not only null.
-    skill1Desc:
+    skill1Desc: heatDesc(
       (isFixed ? fixed.skill1Desc : row.skill1Desc)?.trim() ||
-      fallbackSkillDesc(row.skill1Name),
+      fallbackSkillDesc(row.skill1Name)),
     // Cards stored before skill elements existed count as type-matched.
     skill1Element: skillElOf(row.skill1Element ?? row.elementId),
     skill2Name: row.skill2Name,
     skill2Power: row.skill2Power,
     skill2Desc: row.skill2Name
-      ? (isFixed ? fixed.skill2Desc : row.skill2Desc)?.trim() ||
-        fallbackSkillDesc(row.skill2Name)
+      ? heatDesc((isFixed ? fixed.skill2Desc : row.skill2Desc)?.trim() ||
+        fallbackSkillDesc(row.skill2Name))
       : null,
     skill2Element: skillElOf(row.skill2Element ?? row.elementId),
     abilityName: isFixed ? fixed.abilityName : (row.abilityName ?? (row.classId === "item" ? null : `${row.name.replace(/（[^）]*）/g, "")}の意地`)),
     abilityDesc:
       row.classId === "item"
         ? null
-        : (isFixed ? fixed.abilityDesc : row.abilityDesc)?.trim() ||
-          "攻撃後に追加で1ダメージを与える。",
-    subElementId: isFixed ? fixed.subElementId : row.subElementId ? unifyElementId(row.subElementId) : null,
+        : heatDesc((isFixed ? fixed.abilityDesc : row.abilityDesc)?.trim() ||
+          "攻撃後に追加で1ダメージを与える。"),
+    subElementId: isFixed ? (fixed.subElementId ? unifyElementId(fixed.subElementId) : null) : row.subElementId ? unifyElementId(row.subElementId) : null,
     appearance: (() => {
       const app = JSON.parse(row.appearance) as GeneratedCard["appearance"];
       // Sushi names always show their sushi design, even for cards
@@ -2354,7 +2362,7 @@ function aiDesignPrompt(name: string): string {
     `名前「${name}」の意味・響き・語感をよく推測して、その名前にふさわしい世界に一体だけのオリジナルキャラクターをデザインしてください。適当に決めず、名前から連想できるモチーフ（生き物、物、自然、食べ物、職業、色、季節、場所など）を必ず反映してください。`,
     `二つ名（epithet）は日本語で2〜10文字、名前のモチーフが一目で伝わる格好いい称号にしてください（例：星空を思わせる名前なら「星屑の守り手」、パンケーキなら「ふわりと焼けた甘党騎士」のように、その名前専用の二つ名にすること。「微笑の」「剛毅の」のような汎用的な言葉だけは禁止）。`,
     `職業（classId）は次のいずれか：swordsman（剣士）、mage（魔法使い）、knight（騎士）、ranger（弓使い）、priest（僧侶）、assassin（暗殺者）、dragoon（竜騎士）、alchemist（錬金術師）、monster（モンスター）、trainer（トレーナー）、hero（ヒーロー）、robot（ロボット）。`,
-    `属性（elementId）は次のいずれかから名前のイメージに最も合うものを1つ：fire（ファイア・炎）、water（ウォータ・水）、wind（ウィンド・風）、thunder（エレキ・雷）、light（ホーリー・光）、dark（ダークネス・闇）、normal（ノーン・無）、metal（メタル・鋼）、lovely（ラブリー・可愛い）、horror（ホラー・怪奇）、battle（バトル・格闘）、faker（フェイカー・騙し）、creepy（クリーピー・不気味）、dragon（ドラゴン・竜）、earth（グラウンド・大地）、ice（アイス・氷）。`,
+    `属性（elementId）は次のいずれかから名前のイメージに最も合うものを1つ：fire（ヒート・炎）、water（ウォータ・水）、wind（ウィンド・風）、thunder（エレキ・雷）、light（ホーリー・光）、dark（ダークネス・闇）、normal（ノーン・無）、metal（メタル・鋼）、lovely（ラブリー・可愛い）、horror（ホラー・怪奇）、battle（バトル・格闘）、faker（フェイカー・騙し）、creepy（クリーピー・不気味）、dragon（ドラゴン・竜）、earth（グラウンド・大地）、ice（アイス・氷）。`,
     `レアリティ（rarity）は normal、rare、sr、ultra、legend のいずれか。名前の格に合わせて決め、legend は本当に特別な名前だけにしてください。`,
     `ステータス：hp は80〜200、atk（こうげき）は18〜40、spd（すばやさ）は10〜50。モチーフに合わせて個性を付けてください（重いゴーレムはhp高め・spd低め、鳥やねこはspd高め、など）。`,
     `体の形（form）は次のいずれか：humanoid（人型）、slime（スライム）、dragon（ドラゴン）、beast（四足の動物・けもの）、bird（鳥）、serpent（ヘビ）、golem（ゴーレム）、ghost（おばけ）、fish（魚）、octopus（タコ）、plant（植物）、robot（ロボット）、cat（ねこ）、sushi_nigiri（にぎり寿司）、sushi_maki（巻き寿司）、shrimp（エビ）。人型ばかりにせず、生き物やモンスターを思わせる名前にはそれに合った人型以外の形を選んでください。`,
@@ -5931,7 +5939,7 @@ export const Actions = {
           name: gen.name,
           epithet: gen.epithet,
           classId: gen.classId,
-          elementId: gen.elementId,
+          elementId: unifyElementId(gen.elementId),
           rarity: enemyRarity,
           hp: enemyHp,
           // Enemy こうげき is capped at 40 too, however strong
@@ -5941,15 +5949,15 @@ export const Actions = {
           spd: gen.spd,
           skill1Name: gen.skill1Name,
           skill1Power: gen.skill1Power,
-          skill1Desc: gen.skill1Desc,
-          skill1Element: gen.skill1Element,
+          skill1Desc: heatDesc(gen.skill1Desc),
+          skill1Element: unifyElementId(gen.skill1Element ?? gen.elementId),
           skill2Name: gen.skill2Name,
           skill2Power: gen.skill2Power,
-          skill2Desc: gen.skill2Desc,
-          skill2Element: gen.skill2Element,
+          skill2Desc: heatDesc(gen.skill2Desc),
+          skill2Element: gen.skill2Element ? unifyElementId(gen.skill2Element) : gen.skill2Element,
           abilityName: gen.abilityName,
-          abilityDesc: gen.abilityDesc,
-          subElementId: gen.subElementId,
+          abilityDesc: heatDesc(gen.abilityDesc),
+          subElementId: gen.subElementId ? unifyElementId(gen.subElementId) : null,
           appearance: gen.appearance,
           scene: gen.scene,
           artUrl: null,
