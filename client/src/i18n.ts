@@ -2695,11 +2695,11 @@ const PHRASES: Record<string, string[]> = {
   "購買中…",
   "구매 중…"
  ],
- "CP不足": [
-  "Not enough CP",
-  "CP不足",
-  "CP不足",
-  "CP 부족"
+ "ジュエル不足": [
+  "Not enough jewels",
+  "宝石不足",
+  "寶石不足",
+  "보석 부족"
  ],
  "使う！": [
   "Use it!",
@@ -2899,11 +2899,11 @@ const PHRASES: Record<string, string[]> = {
   "已拒絕",
   "거절했어"
  ],
- "ギフトを送った！チケット1枚＋100CP": [
-  "Gift sent! 1 ticket + 100 CP",
-  "已送礼物！券1张＋100CP",
-  "已送禮物！券1張＋100CP",
-  "선물을 보냈어! 티켓 1장＋100CP"
+ "ギフトを送った！チケット1枚＋100ジュエル": [
+  "Gift sent! 1 ticket + 100 jewels",
+  "已送礼物！券1张＋100宝石",
+  "已送禮物！券1張＋100寶石",
+  "선물을 보냈어! 티켓 1장＋100보석"
  ],
  "ギフトはないよ": [
   "No gifts",
@@ -3169,11 +3169,11 @@ const PHRASES: Record<string, string[]> = {
   "升級！",
   "레벨 업!"
  ],
- "CPとガチャチケットをもらった！": [
-  "Got CP and gacha tickets!",
-  "获得CP和扭蛋券！",
-  "獲得CP和扭蛋券！",
-  "CP와 가챠 티켓을 받았어!"
+ "ジュエルとガチャチケットをもらった！": [
+  "Got jewels and gacha tickets!",
+  "获得宝石和扭蛋券！",
+  "獲得寶石和扭蛋券！",
+  "보석과 가챠 티켓을 받았어!"
  ],
  "マイコレ": [
   "My Collection",
@@ -3612,7 +3612,7 @@ const PATTERNS: { re: RegExp; f: (lang: LangCode, m: RegExpMatchArray) => string
   { re: /^(.+)の詳細を見る$/, f: (l, m) => l.startsWith("zh") ? `查看 ${m[1]} 的详情` : l === "ko" ? `${m[1]} 상세 보기` : `View ${m[1]} details` },
   { re: /^(.+)をシェアする$/, f: (l, m) => l.startsWith("zh") ? `分享 ${m[1]}` : l === "ko" ? `${m[1]} 공유` : `Share ${m[1]}` },
   { re: /^(.+)のプレビューを見る$/, f: (l, m) => l.startsWith("zh") ? `预览 ${m[1]}` : l === "ko" ? `${m[1]} 미리보기` : `Preview ${m[1]}` },
-  { re: /^カードを入手した！ CP \+(\d+)$/, f: (l, m) => l === "zh-TW" ? `獲得卡牌！CP +${m[1]}` : l === "zh-CN" ? `获得卡牌！CP +${m[1]}` : l === "ko" ? `카드 획득! CP +${m[1]}` : `Card obtained! CP +${m[1]}` },
+  { re: /^カードを入手した！ \+(\d+)ジュエル$/, f: (l, m) => l === "zh-TW" ? `獲得卡牌！+${m[1]}寶石` : l === "zh-CN" ? `获得卡牌！+${m[1]}宝石` : l === "ko" ? `카드 획득! +${m[1]}보석` : `Card obtained! +${m[1]} jewels` },
   { re: /^(\d+)枚$/, f: (l, m) => l === "zh-TW" ? `${m[1]}張` : l === "zh-CN" ? `${m[1]}张` : l === "ko" ? `${m[1]}장` : `${m[1]} cards` },
   { re: /^(\d+)人$/, f: (l, m) => l.startsWith("zh") ? `${m[1]}人` : l === "ko" ? `${m[1]}명` : `${m[1]} people` },
   { re: /^(\d+)件$/, f: (l, m) => l.startsWith("zh") ? `${m[1]}件` : l === "ko" ? `${m[1]}건` : `${m[1]} items` },
@@ -3623,8 +3623,8 @@ const PATTERNS: { re: RegExp; f: (lang: LangCode, m: RegExpMatchArray) => string
   { re: /^タップで進む (\d+)\/(\d+)$/, f: (l, m) => `${t2(l, "tapNext")} ${m[1]}/${m[2]}` },
   { re: /^モンスター（(\d+)\/(\d+)）$/, f: (l, m) => `${t2(l, "monster")} (${m[1]}/${m[2]})` },
   { re: /^アイテム（(\d+)\/(\d+)）$/, f: (l, m) => `${t2(l, "item")} (${m[1]}/${m[2]})` },
-  { re: /^プレゼントを受け取る（CP(\d+)）$/, f: (l, m) => l === "zh-TW" ? `領取禮物（CP${m[1]}）` : l === "zh-CN" ? `领取礼物（CP${m[1]}）` : l === "ko" ? `선물 받기 (CP${m[1]})` : `Claim present (CP${m[1]})` },
-  { re: /^・ プレゼント CP(\d+)$/, f: (l, m) => l === "zh-TW" ? `・ 禮物 CP${m[1]}` : l === "zh-CN" ? `・ 礼物 CP${m[1]}` : l === "ko" ? `・ 선물 CP${m[1]}` : `・ Present CP${m[1]}` },
+  { re: /^プレゼントを受け取る（(\d+)ジュエル）$/, f: (l, m) => l === "zh-TW" ? `領取禮物（${m[1]}寶石）` : l === "zh-CN" ? `领取礼物（${m[1]}宝石）` : l === "ko" ? `선물 받기 (${m[1]}보석)` : `Claim present (${m[1]} jewels)` },
+  { re: /^・ プレゼント (\d+)ジュエル$/, f: (l, m) => l === "zh-TW" ? `・ 禮物 ${m[1]}寶石` : l === "zh-CN" ? `・ 礼物 ${m[1]}宝石` : l === "ko" ? `・ 선물 ${m[1]}보석` : `・ Present ${m[1]} jewels` },
 ];
 const YW3_EN: Record<string,string> = {"アチャー": "Sigh-Durr", "枕返し": "Flippit", "ぶようじん坊": "Pandle", "がらあきん坊": "Undy", "さきがけの助": "Tanbo", "ダラケ刀": "Cutta-nah", "ザンバラ刀": "Cutta-nah-nah", "ダララだんびら": "Slacka-slash", "かたづ家来": "Brushido", "アライ魔将": "Washogun", "獅子まる": "Lie-in", "万尾獅子": "Lie-in Heart", "おこ武者": "Hissfit", "くしゃ武者": "Zerberker", "なまなまはげ": "Brutle", "ちからモチ": "Mochismo", "やきモチ": "Minochi", "一瞬ボーイ": "Minimoto", "寝ブタ": "Slumberhog", "ねぶた": "Snortlehog", "ひつま武士": "Samureel", "ひまつ武士": "Time Keeler", "ダメジャー": "Goofball", "ダメジャナイン": "Slugger", "カブトさん": "Helmsman", "ゲンマ将軍": "Reuknight", "黄泉ゲンスイ": "Corptain", "おにぎり侍": "Slicenrice", "焼きおに斬り": "Flamurice", "あかなめ": "Tublappa", "総ナメ": "Lappinitup", "ガチン小僧": "El Gutso", "天下無僧": "Gutso Grande", "ニクヤ鬼": "BBQvil", "シラ切りスズメ": "Liarbird", "ベンケイ": "Benkei", "からくりベンケイ": "B3-NK1", "グラグライオン": "Quaken", "とどろき獅子": "Siro", "しょうブシ": "Chansin", "まさむね": "Sheen", "むらまさ": "Snee", "くさなぎ": "Gleam", "フユニャン": "Hovernyan", "妖怪ガッツK": "Moximous N", "妖怪ガッツF": "Moximous K", "いばる〜ん": "Hot Air", "やまと": "Sushiyama", "カブキ猿": "Kapunki", "クワノ武士": "Beetler", "クワガ大将": "Beetall", "オオクワノ神": "Cruncha", "マスクドニャーン": "Machonyan", "モモタロニャン": "Momonyan", "ニャン騎士": "Sir Nyansalot", "ブリー隊長": "Sgt. Burly", "ブリー元帥": "Bison Burly", "鬼食い": "Demuncher", "いのちとり": "Devourer", "ヒカリオロチ": "Illuminoct", "鬼蜘蛛": "Arachnevil", "ハンゾウ": "Shurikenny", "コタロウ": "Nunchucky", "椿姫": "Camellia", "さかさっ傘": "Brokenbrella", "化け草履": "Pittapatt", "パッカー": "Zip Unlock", "口すべらし": "Slippup", "ズルズルづる": "Snotsolong", "かぜカモ": "Duchoo", "つづかな僧": "D'wanna", "やめたい師": "N'more", "もうせん和尚": "Q'wit", "わすれん帽": "Wazzat", "メゾン・ドワスレ": "Houzzat", "ばか頭巾": "Dummkap", "そらミミズク": "Who-Me", "じごくミミズク": "Too-Much-To-Take", "ナンデナン": "Why Naant", "そーナンだー": "Naandhi", "のっぺら坊": "Faysoff", "ハナホ人": "Snottle", "ひじょうぐち": "Legsit", "まるナゲット": "Chicken Chukket", "ピントコーン": "Cornfused", "カラヤブリ": "Unshelltered", "わらえ姉": "Lafalotta", "青くちびる": "Blips", "ババァーン": "Tattlecast", "ドクロ婆": "Skranny", "モテモ天": "Cupistol", "モテマクール": "Casanuva", "モテヌス": "Casanono", "一旦ゴメン": "So-Sorree", "あやまり倒し": "Bowminos", "こえんら": "Smogling", "えんらえんら": "Smogmella", "でんぱく小僧": "Signibble", "でんじん": "Signiton", "おでんじん": "Master Oden", "ガシャどくろ": "Gutsy Bones", "虫歯伯爵": "Count Cavity", "決めて魔王": "Decidevible", "女郎蜘蛛": "Arachnia", "オリジン": "Oridjinn", "アーダコンダ": "Snidewinder", "ツチノコパンダ": "Pandanoko", "りゅーくん": "Draggie","ジバニャンK": "King Jibanyan","弁財天": "Benzaiten","大黒天": "Daikokuten","毘沙門天": "Bishamonten","コロンブス": "Columbakat","エジソン": "T. Energison","ブルジョワG": "Flash T. Cash","しゅらコマ": "Komashura","花さか爺": "Elder Bloom","あしゅら": "Asura","ヒーローニャン": "Supernyan","デバミ": "Molar Petite","一旦ソーリー": "My-Baaad","ヨドム": "Sunk'nsoul","ゴージャス大使": "Gorgeous Amb.","パンドラ": "Pandora","ニャステト": "Bastnetnyan","先代閻魔大王": "Ancient Enma","覚醒エンマ": "Enma Awk.","KJ": "KJ","太陽神エンマ": "Solar Enma","時空神エンマ": "Infinite Enma","暗黒神エンマ": "Umbral Enma","エルドラゴーン": "El Dorago","日ノ鳥": "The Hinix"}; // nda-yw3-700-v1 英語名は別言語表示のみ
 const YW3_EN2: Record<string,string> = {"はつでんしん": "Statiking", "U.S.O.": "Failian", "アペリカン": "Apelican", "フウ2": "Fuu 2", "スットン卿": "Lord Shrillington", "家ーイ": "House Partay", "レインボーン": "Skulleidoscope", "ペラペライオン": "Lionguist", "まぼ老師": "Illoo", "かげ老師": "Elloo", "ほう老師": "Alloo", "さとりちゃん": "Espy", "よつめ": "Infor", "うんがい鏡": "Mirapo", "うんがい三面鏡": "Miradox", "ヤミ鏡": "Mircle", "セバスチャン": "Verygoodsir", "せいでん鬼": "Statikid", "なぞトキ": "Professor Plumage", "紙かくし": "Throne Wiper", "ヒマ神": "Imagenius", "ミス・テリー": "Miss Teri", "ニャン魔女": "Maginyan", "オトナカイ": "Squandeer", "天狗": "Tengu", "ほむら天狗": "Flengu", "犬神": "Frostail", "ぬえ": "Chymera", "風魔猿": "Kingmera", "鬼ガマ": "Toadal Demon", "バニー・ミント": "Agent Spect-hare", "スノーラビィ": "Snow Spect-hare", "マイッカー": "Oh Wheel", "だるだるま": "Dulluma", "だるまっちょ": "Darumacho", "ゴリだるま": "Goruma", "うらや飯": "Wotchagot", "プライ丼": "Pride Shrimp", "迷い車": "No-Go Kart", "だっせんしゃ": "Mistank", "ドキ土器": "Terrorpotta", "怒気ドキ土器": "Blownhistoppa", "ムリカベ": "Noway", "むりだ城": "Impass", "シロカベ": "Walldin", "ゴクドー": "Badude", "アニ鬼": "Bruff", "ブルックりん": "Roughgraff", "あまん汁": "Chilled Cowcao", "ギュウ汁": "Stircrazy Stu", "ポン骨": "Nummskull", "リボーン": "Skillskull", "ヨロイさん": "Armsman", "モノマネキン": "Mimikin", "オーバーガー": "Oh Bah Gah!", "魔ウンテン": "Speedemountain", "トオセンボン": "Blowkade", "くろがねセンボン": "Ledballoon", "すもうどん": "Sumodon", "横綱うどん": "Yokozudon", "あっそう山": "Whateverest", "あそっ火山": "Whatuption", "モレゾウ": "Fidgephant", "プルファント": "Touphant", "ガマンモス": "Enduriphant", "雷蔵": "Zappary", "ヒライ神": "Frazzel", "あっけら艦": "Shipshape Sailor", "シレイ艦": "Admirable Admiral", "あせっか鬼": "Swelton", "シングコング": "Sing Kong", "カメッパ": "Slippy", "おくらいり": "Repossessor", "カクさん": "Mr. Blockhead", "ふじのやま": "Mad Mountain", "さくらのじま": "Lava Lord", "ドウカク": "Castelius III", "ギンカク": "Castelius II", "キンカク": "Castelius I", "プラチナカク": "Castelius Max", "イヌニャン": "Inunyan", "武者かぶと": "Mushakabuto", "かぶと無双": "Kabuto Musou", "オオツノノ神": "Ootsuno no Kami", "キンタロニャン": "Kintaronyan", "ステーキング": "Steaking", "ロボニャンF型": "Robonyan F", "ロボニャンUSA": "Showbonyan", "だいだらぼっち": "Daidarabocchi", "うみぼうず": "Swosh", "大ガマ": "Toadal Dude", "大やもり": "Uber Geeko", "赤鬼": "Gargaros", "青鬼": "Ogralus", "黒鬼": "Orcanos", "ザ・シャーク": "Jawsome Kid", "エル・シャクレロ": "El Sharkador", "スカイシャリマン": "Silver Lining", "びきゃく": "Leggly", "ピヨピヨコ": "Twirly Pie"}; // nda-yw3-200-v1

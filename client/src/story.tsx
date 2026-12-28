@@ -18,7 +18,7 @@
 // nda-story-churia-faces-chest-v1 (2026-12-28): チュリア表情差分
 // 考え中・おとぼけ・悲しみ・爆笑・真顔を追加し、シーン・台詞と
 // 他者の台詞への反応で自動切替。第1話デミラの森で襲われる前に
-// 宝箱から300CP（1回だけ、CPは通貨でショップで使える説明つき）。
+// 宝箱から300ジュエル（1回だけ、ジュエルは通貨でショップで使える説明つき）。
 // nda-story-auto-churia-v1 (2026-12-28): 第1話でチュリアは石像を
 // 調べた後のpop場面で初めて登場（暗転独白・アバター作成・広場では
 // 立ち絵を出さない）。会話AUTOボタン追加（約5秒で自動送り、
@@ -1032,7 +1032,7 @@ type Save = {
   cleared?: number; resume?: { ep: number; wave?: number } | null; // waveは旧ウェーブ制セーブ互換（無視）
   hp?: Record<string, { hp: number; maxHp: number }>; deckId?: number;
   areaId?: string; unlocked?: number; rewardClaimed?: number[];
-  ep1ChestCp?: boolean; // 第1話宝箱300CP取得済み（サーバー側でも二重防止）
+  ep1ChestCp?: boolean; // 第1話宝箱300ジュエル取得済み（サーバー側でも二重防止）
   [k: string]: unknown;
 };
 const SAVE_KEY = "nda-story-v2";
@@ -1106,8 +1106,8 @@ const statueLines = (p: string): Line[] => [
 const movieLines = (p: string): Line[] => [
   L("", "デミラの森の道を進むと、木の根元に古い宝箱が置かれていた。", "chest"),
   L("チュリア", "あら、マスター。宝箱よ。開けてみましょ♡", "chest"),
-  L("", "宝箱を開けると、中から金色のコインが光った。300CPを手に入れた！", "chest-open"),
-  L("チュリア", "CPはこの世界の通貨よ。王国に戻ったら、ショップでアイテムやスリーブを買うときに使えるの", "chest-open"),
+  L("", "宝箱を開けると、中から青い宝石が光った。300ジュエルを手に入れた！", "chest-open"),
+  L("チュリア", "ジュエルはこの世界の通貨よ。王国に戻ったら、ショップでアイテムやスリーブを買うときに使えるの", "chest-open"),
   L("チュリア", "大事に使ってね、マスター♡", "chest-open"),
   L("", "……ガサッ。茂みが大きく揺れた。", "rustle"),
   L("チュリア", "マ、マスター……！　何か来る……！", "rustle"),
@@ -1360,7 +1360,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     }
   }, [adv]);
 
-  // 第1話宝箱300CP：開けた場面で1回だけ付与する。
+  // 第1話宝箱300ジュエル：開けた場面で1回だけ付与する。
   // サーバー（questClaims）／ローカル両方で二重取得を防ぐ。
   const ep1ChestClaimingRef = useRef(false);
   useEffect(() => {
@@ -1566,7 +1566,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
           void queryClient.invalidateQueries();
         } catch {
           // サーバー未反映等で失敗しても、話選択から後で受け取れる
-          setRewardMsg(`初回クリア報酬 ${ep.cp.toLocaleString()}CP・チケット${ep.tickets}枚は話選択から受け取れるよ`);
+          setRewardMsg(`初回クリア報酬 ${ep.cp.toLocaleString()}ジュエル・チケット${ep.tickets}枚は話選択から受け取れるよ`);
         }
       } else if (ep.n >= 2) {
         setRewardMsg("クリア済みの話です（報酬は初回のみ）");
@@ -1690,7 +1690,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                   <div className="mb-1 flex items-center gap-2 rounded-full px-5 py-1.5"
                     style={{ background: "rgba(90,58,0,.88)", border: "2.5px solid #ffd978", animation: "ndaAdvCoinPop .6s cubic-bezier(.2,1.6,.4,1) both" }}>
                     <img src={cpCoin} alt="" draggable={false} className="select-none" style={{ width: 30, height: 28, objectFit: "contain" }} />
-                    <span className="text-[24px] font-black leading-none" style={{ color: "#ffe27a" }}>+300 CP</span>
+                    <span className="text-[24px] font-black leading-none" style={{ color: "#ffe27a" }}>+300ジュエル</span>
                   </div>
                 )}
                 <img src={chestGold} alt="" draggable={false} className="select-none"
@@ -1949,7 +1949,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                 <span className="relative flex items-center gap-4 text-[15px] font-black" style={{ color: "#fff3cf", textShadow: "0 2px 0 rgba(58,38,0,.95)" }}>
                   <span className="flex items-center gap-1.5">
                     <img src={cpCoin} alt="" draggable={false} aria-hidden="true" decoding="async" className="select-none" style={{ width: 30, height: 28, objectFit: "contain" }} />
-                    初回 {ep.cp.toLocaleString()}CP
+                    初回 {ep.cp.toLocaleString()}ジュエル
                   </span>
                   <span className="flex items-center gap-1.5">
                     <img src={gachaTicket} alt="" draggable={false} aria-hidden="true" decoding="async" className="select-none" style={{ width: 44, height: 24, objectFit: "contain" }} />
@@ -2150,7 +2150,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                     <div className="rounded-3xl px-3 py-3" style={{ background: "rgba(43,28,8,.82)", border: "2.5px solid #f4b92f", boxShadow: "0 0 24px rgba(244,185,47,.55)", animation: "ndaAdvCoinPop .55s cubic-bezier(.2,1.6,.4,1) .95s both" }}>
                       <img src={cpCoin} alt="" draggable={false} aria-hidden="true" decoding="async" className="mx-auto block select-none" style={{ width: 54, height: 50, objectFit: "contain" }} />
                       <p className="mt-1 text-[24px] font-black leading-none" style={{ color: "#ffe27a" }}>+<CountUp to={ep.cp} delayMs={1000} /></p>
-                      <p className="mt-1 text-[13px] font-black tracking-widest" style={{ color: "#ffe9a8" }}>CP</p>
+                      <p className="mt-1 text-[13px] font-black tracking-widest" style={{ color: "#ffe9a8" }}>ジュエル</p>
                     </div>
                     <div className="rounded-3xl px-3 py-3" style={{ background: "rgba(43,28,8,.82)", border: "2.5px solid #f4b92f", boxShadow: "0 0 24px rgba(244,185,47,.55)", animation: "ndaAdvCoinPop .55s cubic-bezier(.2,1.6,.4,1) 1.1s both" }}>
                       <img src={gachaTicket} alt="" draggable={false} aria-hidden="true" decoding="async" className="mx-auto block select-none" style={{ width: 92, height: 50, objectFit: "contain" }} />
@@ -2362,7 +2362,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                     敵Lv{selEp.lv}〜</span>
                   <span className="flex items-center gap-1">
                     <img src={cpCoin} alt="" draggable={false} aria-hidden="true" loading="lazy" decoding="async" className="select-none" style={{ width: 20, height: 19, objectFit: "contain" }} />
-                    {selEp.cp.toLocaleString()}CP
+                    {selEp.cp.toLocaleString()}ジュエル
                   </span>
                   <span className="flex items-center gap-1">
                     <img src={gachaTicket} alt="" draggable={false} aria-hidden="true" loading="lazy" decoding="async" className="select-none" style={{ width: 30, height: 17, objectFit: "contain" }} />
@@ -2424,7 +2424,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               } catch {
                 setRewardMsg("まだ受け取れなかった。少し待って、もう一度押してね");
               }
-            }, `${ep.cp.toLocaleString()}CP・チケット${ep.tickets}枚`)}
+            }, `${ep.cp.toLocaleString()}ジュエル・チケット${ep.tickets}枚`)}
           </div>
         ))}
         {rewardMsg && screen === "select" && (

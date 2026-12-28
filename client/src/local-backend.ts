@@ -47,6 +47,7 @@ import {
   mailReadKey,
   passwordKey,
 } from "../../server/src/extras";
+import { sorcerer20261228Card } from "../../server/src/cards/sorcerer-20261228"; // nda-sorcerer-mission-v1
 import {
   ART_BOX,
   artBoxRemaining,
@@ -139,10 +140,10 @@ const CP_BY_RARITY: Record<string, number> = {
 
 const QUEST_DEFS = [
   { key: "collect10", title: "カードを10枚集める", kind: "cards", target: 10, rewardCoins: 0, rewardLabel: "アイテムサモンの解放" },
-  { key: "wins5", title: "バトルで5勝する", kind: "wins", target: 5, rewardCoins: 500, rewardLabel: "CP500" },
-  { key: "collect30", title: "カードを30枚集める", kind: "cards", target: 30, rewardCoins: 1000, rewardLabel: "CP1000" },
-  { key: "wins20", title: "バトルで20勝する", kind: "wins", target: 20, rewardCoins: 2000, rewardLabel: "CP2000" },
-  { key: "collect60", title: "カードを60枚集める", kind: "cards", target: 60, rewardCoins: 3000, rewardLabel: "CP3000" },
+  { key: "wins5", title: "バトルで5勝する", kind: "wins", target: 5, rewardCoins: 500, rewardLabel: "500ジュエル" },
+  { key: "collect30", title: "カードを30枚集める", kind: "cards", target: 30, rewardCoins: 1000, rewardLabel: "1000ジュエル" },
+  { key: "wins20", title: "バトルで20勝する", kind: "wins", target: 20, rewardCoins: 2000, rewardLabel: "2000ジュエル" },
+  { key: "collect60", title: "カードを60枚集める", kind: "cards", target: 60, rewardCoins: 3000, rewardLabel: "3000ジュエル" },
 ] as const;
 
 function newUserId(): string {
@@ -325,6 +326,7 @@ function missionProgressLocal(s: Store): Record<string, number> {
     decks: s.decks.length,
     premium: s.cards.filter((c: any) => c.premium).length,
     scorePlays: countPrefix("mission-count:scorePlays:all:"),
+    movesUsed: s.claimedQuests.filter((k) => k.startsWith("mission-count:movesUsed:all:")).reduce((a, k) => a + (Number(k.split(":").pop()) || 0), 0), // nda-sorcerer-mission-v1
   };
 }
 function missionViewLocal(def: (typeof MISSION_DEFS)[number], s: Store) {
@@ -335,6 +337,11 @@ function missionViewLocal(def: (typeof MISSION_DEFS)[number], s: Store) {
     id: def.id, kind: def.kind, title: def.title,
     value: Math.min(raw, def.target), target: def.target,
     rewardLabel: def.rewardLabel, done: raw >= def.target,
+    // nda-mission-reward-icon-v1
+    rewardKind: def.rewardCardName || def.limitedCard ? "card" : def.tickets > 0 ? "tickets" : "cp",
+    rewardAmount: def.tickets > 0 ? def.tickets : def.cp,
+    rewardCardName: def.rewardCardName ?? (def.limitedCard ? LIMITED_CARD.name : null),
+    rewardCardSpecies: def.rewardCardSpecies ?? null,
     claimed, claimable: raw >= def.target && !claimed,
   };
 }
@@ -474,7 +481,7 @@ function rollVictoryChestLocal() {
   }
   const cpAmt = tier.cpMin + Math.floor(Math.random() * (tier.cpMax - tier.cpMin + 1));
   s.coins += cpAmt;
-  return { ...base, rewardKind: "cp", rewardLabel: `${cpAmt} CP`, rewardValue: String(cpAmt) };
+  return { ...base, rewardKind: "cp", rewardLabel: `${cpAmt}ジュエル`, rewardValue: String(cpAmt) };
 }
 function awardExpLocal(gained: number) {
   const s = db();
@@ -564,7 +571,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
 
   async buyPremiumSeal() {
     const s = db();
-    if (s.coins < 5000) throw new Error(`CPが足りないよ。プレミアムスリーブは5,000CP（今 ${s.coins.toLocaleString()}CP）`);
+    if (s.coins < 5000) throw new Error(`ジュエルが足りないよ。プレミアムスリーブは5,000ジュエル（今 ${s.coins.toLocaleString()}ジュエル）`);
     s.coins -= 5000; s.premiumSeals = (s.premiumSeals ?? 0) + 1; save();
     return { ok: true as const, coins: s.coins, premiumSeals: s.premiumSeals };
   },
@@ -577,12 +584,12 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     card.premium = true; s.premiumSeals = (s.premiumSeals ?? 0) - 1; save();
     return { ok: true as const, premiumSeals: s.premiumSeals, cardName: card.name };
   },
-  // nda-effect-sleeve-v1 / nda-sound-sleeve-v1: ハート/スター/サウンド各3000CP
+  // nda-effect-sleeve-v1 / nda-sound-sleeve-v1: ハート/スター/サウンド各3000ジュエル
   async buyEffectSleeve(args) {
     const s = db();
     const kind = args.kind === "star" ? "star" : args.kind === "sound" ? "sound" : "heart";
     const label = kind === "heart" ? "ハートエフェクトスリーブ" : kind === "star" ? "スターエフェクトスリーブ" : "サウンドエフェクトスリーブ";
-    if (s.coins < 3000) throw new Error(`CPが足りないよ。${label}は3,000CP（今 ${s.coins.toLocaleString()}CP）`);
+    if (s.coins < 3000) throw new Error(`ジュエルが足りないよ。${label}は3,000ジュエル（今 ${s.coins.toLocaleString()}ジュエル）`);
     s.coins -= 3000;
     if (kind === "heart") s.heartSleeves = (s.heartSleeves ?? 0) + 1;
     else if (kind === "star") s.starSleeves = (s.starSleeves ?? 0) + 1;
@@ -609,7 +616,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
   },
   async buyPowerFruit() {
     const s = db();
-    if (s.coins < 1500) throw new Error(`CPが足りないよ。パワーベリーは1,500CP（今 ${s.coins.toLocaleString()}CP）`);
+    if (s.coins < 1500) throw new Error(`ジュエルが足りないよ。パワーベリーは1,500ジュエル（今 ${s.coins.toLocaleString()}ジュエル）`);
     s.coins -= 1500; s.powerFruits = (s.powerFruits ?? 0) + 1; save();
     return { ok: true as const, coins: s.coins, powerFruits: s.powerFruits };
   },
@@ -647,7 +654,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
 
   async buyResetFruit() {
     const s = db();
-    if (s.coins < 100) throw new Error(`CPが足りないよ。マッサラサラダは100CP（今 ${s.coins.toLocaleString()}CP）`);
+    if (s.coins < 100) throw new Error(`ジュエルが足りないよ。マッサラサラダは100ジュエル（今 ${s.coins.toLocaleString()}ジュエル）`);
     s.coins -= 100; s.resetFruits = (s.resetFruits ?? 0) + 1; save();
     return { ok: true as const, coins: s.coins, resetFruits: s.resetFruits };
   },
@@ -665,7 +672,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
 
   async buyDefFruit() {
     const s = db();
-    if (s.coins < 1500) throw new Error(`CPが足りないよ。カチコチメロンは1,500CP（今 ${s.coins.toLocaleString()}CP）`);
+    if (s.coins < 1500) throw new Error(`ジュエルが足りないよ。カチコチメロンは1,500ジュエル（今 ${s.coins.toLocaleString()}ジュエル）`);
     s.coins -= 1500; s.defFruits = (s.defFruits ?? 0) + 1; save();
     return { ok: true as const, coins: s.coins, defFruits: s.defFruits };
   },
@@ -682,7 +689,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
 
   async buySpdFruit() {
     const s = db();
-    if (s.coins < 1500) throw new Error(`CPが足りないよ。スピードグレープは1,500CP（今 ${s.coins.toLocaleString()}CP）`);
+    if (s.coins < 1500) throw new Error(`ジュエルが足りないよ。スピードグレープは1,500ジュエル（今 ${s.coins.toLocaleString()}ジュエル）`);
     s.coins -= 1500; s.spdFruits = (s.spdFruits ?? 0) + 1; save();
     return { ok: true as const, coins: s.coins, spdFruits: s.spdFruits };
   },
@@ -841,10 +848,11 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     if (!prev || args.score > prev.score) {
       s.scoreAttack[weekKey] = { name: args.playerName, score: args.score, deck: args.deck ?? [] };
     }
-    // 降臨リザルト報酬CP: スコア100につき1CP、上限300CP。
+    // 降臨リザルト報酬ジュエル: スコア100につき1ジュエル、上限300ジュエル。
     const cpGained = Math.min(300, Math.floor(args.score / 100));
     s.coins += cpGained;
     s.claimedQuests.push(`mission-count:scorePlays:all:${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
+    if ((args.movesUsed ?? 0) > 0) s.claimedQuests.push(`mission-count:movesUsed:all:${Date.now()}-${Math.random().toString(36).slice(2, 8)}:${Math.min(999, args.movesUsed)}`); // nda-sorcerer-mission-v1
     save();
     const best = s.scoreAttack[weekKey].score;
     return { weekKey, best, prevBest, cpGained, rank: 1, total: 1, top: [{ rank: 1, name: args.playerName, score: best, deck: s.scoreAttack[weekKey].deck ?? [] }] };
@@ -1073,6 +1081,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     s.coins += coinsGained;
     const stamp = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     s.claimedQuests.push(`${missionCountPrefix("battlesToday")}${stamp}`);
+    if ((args.movesUsed ?? 0) > 0) s.claimedQuests.push(`mission-count:movesUsed:all:${stamp}:${Math.min(999, args.movesUsed)}`); // nda-sorcerer-mission-v1
     if (args.won) s.claimedQuests.push(`${missionCountPrefix("winsToday")}${stamp}`);
     else {
       // nda-sandbag-title-v1: 10回敗北で称号「サンドバック」
@@ -1113,7 +1122,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
       await requireAdminPasswordLocal(args?.adminPassword);
     }
     // nda-debug-full-reset-v1: ランキングスコア以外は完全消去。
-    // 名前・アバター・ID・カード・デッキ・CP・チケット・受取記録・
+    // 名前・アバター・ID・カード・デッキ・ジュエル・チケット・受取記録・
     // 箱絵割り当てまで初期状態へ戻し、名前入力からやり直す。
     const scoreAttack = db().scoreAttack ?? {};
     store = { ...fresh(), scoreAttack };
@@ -1247,10 +1256,11 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     let alreadyOwned = false;
     if (def.tickets > 0) { settleTickets(s); s.tickets = (s.tickets ?? 0) + def.tickets; }
     if (def.cp > 0) { s.coins += def.cp; cpGained = def.cp; }
-    if (def.limitedCard) {
-      const existing = s.cards.find((c) => c.name === LIMITED_CARD.name);
+    if (def.limitedCard || def.rewardCardName) {
+      const rewardCard = def.rewardCardName ? sorcerer20261228Card(def.rewardCardName) : LIMITED_CARD; // nda-sorcerer-mission-v1
+      const existing = s.cards.find((c) => c.name === rewardCard.name);
       if (existing) { alreadyOwned = true; card = existing; s.coins += 1000; cpGained = 1000; }
-      else card = insertCard(LIMITED_CARD);
+      else card = insertCard(rewardCard);
     }
     save();
     return { rewardLabel: def.rewardLabel, ticketsGained: def.tickets, cpGained, card, alreadyOwned };
@@ -1268,8 +1278,8 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     save();
     return {
       rewardLabel: def.tickets > 0
-        ? `初回クリア報酬 ${def.cp.toLocaleString()}CP・チケット${def.tickets}枚`
-        : `宝箱から${def.cp.toLocaleString()}CP`,
+        ? `初回クリア報酬 ${def.cp.toLocaleString()}ジュエル・チケット${def.tickets}枚`
+        : `宝箱から${def.cp.toLocaleString()}ジュエル`,
       ticketsGained: def.tickets, cpGained: def.cp,
     };
   },
