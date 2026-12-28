@@ -88,6 +88,7 @@ import { JANE_DOE_RARITY } from "./cards/jane-doe-20261228"; // nda-jane-doe-v2
 import { LINDVERNE_RARITY } from "./cards/lindverne-20261228"; // nda-lindverne-v1
 import { MOTSUAKI_GAKI_RARITY } from "./cards/motsuaki-gaki-20261228"; // nda-motsuaki-gaki-v1
 import { IRONVALIANT_RARITY } from "./cards/ironvaliant-20261228"; // nda-ironvaliant-v2
+import { REI_CARDS_RARITY } from "./cards/rei-cards-20261228"; // nda-rei-cards-v1 固定5枚
 import { OWARI_RARITY } from "./cards/owari-20261228"; // nda-owari-v1
 import { UMBREON_RARITY } from "./cards/umbreon-20261228"; // nda-umbreon-v2
 import { YVONNE_RARITY } from "./cards/yvonne-20261228"; // nda-yvonne-v1
@@ -1756,6 +1757,7 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   if (species && LINDVERNE_RARITY[species]) return LINDVERNE_RARITY[species] as StrengthRarity; // nda-lindverne-v1 UR
   if (species && MOTSUAKI_GAKI_RARITY[species]) return MOTSUAKI_GAKI_RARITY[species] as StrengthRarity; // nda-motsuaki-gaki-v1 SR
   if (species && IRONVALIANT_RARITY[species]) return IRONVALIANT_RARITY[species] as StrengthRarity; // nda-ironvaliant-v2 SSR
+  if (species && REI_CARDS_RARITY[species]) return REI_CARDS_RARITY[species] as StrengthRarity; // nda-rei-cards-v1 もぐらねこN・つよつよドラゴンSR・さいきょーペンギンR・エレキビーSR・サラマンドR
   if (species && OWARI_RARITY[species]) return OWARI_RARITY[species] as StrengthRarity; // nda-owari-v1 SSR
   if (species && UMBREON_RARITY[species]) return UMBREON_RARITY[species] as StrengthRarity; // nda-umbreon-v2 SR
   if (species && YVONNE_RARITY[species]) return YVONNE_RARITY[species] as StrengthRarity; // nda-yvonne-v1 UR

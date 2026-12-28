@@ -3,6 +3,7 @@
 // もぐらねこN・つよつよドラゴンSR・さいきょーペンギンRは新規生成ドット絵（文字なし）。
 // エレキビーSR／サラマンドRはチュートリアルレンタルと同仕様・同絵で召喚でもヒット。
 import { extraFixedCard } from "../card-core";
+export const REI_CARDS_RARITY = { "moguraneko": "normal", "tsuyotsuyo-dragon": "sr", "saikyo-penguin": "rare", "elekibee": "sr", "salamand": "rare" }; // nda-rei-cards-v1 指定レアリティ（強さ再判定で上書きされないよう actions へピン）
 export const REI_CARDS_HP = { "moguraneko": 820, "tsuyotsuyo-dragon": 980, "saikyo-penguin": 900, "elekibee": 950, "salamand": 850 };
 const DEFS = [
   { name: "もぐらねこ", aliases: ["もぐらねこ", "モグラネコ", "もぐら猫"], rarity: "normal", def: 30,

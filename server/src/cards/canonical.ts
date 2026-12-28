@@ -4,6 +4,7 @@
 // 対戦・召喚では generate.ts が全作品ファイルを読み込むため、
 // この作品のカードも常に対戦に反映される。
 import { ALIAS_CANONICAL } from "./alias-register";
+import { DOT_PREFIX_EXTRA_NAMES } from "./dot-prefix-extra"; // nda-dot-prefix-v2 台帳外旧定義
 import { isAmbiguousSummonName } from "../collisions"; // nda-collision-guard-v1
 
 export var separatorFreeIndex = null;
@@ -64,6 +65,34 @@ export function dotPrefixIndex() {
       else
         index[prefix] = canonical;
     }
+  }
+  // nda-dot-prefix-v2: 台帳外旧定義の「・」付き名前も同じ規則で索引化。
+  // 台帳分が既に寄せている裸名は台帳を優先し、台帳外同士で競合する
+  // 裸名だけを寄せない（台帳分のカバーを消さない）。
+  const extraIndex = {};
+  const extraAmbiguous = new Set;
+  for (const canonical of DOT_PREFIX_EXTRA_NAMES) {
+    const at = canonical.indexOf("・");
+    if (at <= 0)
+      continue;
+    const prefix = canonical.slice(0, at);
+    if (canonical.split("・").slice(1).includes(prefix))
+      continue;
+    if (!prefix || prefix.includes("（") || prefix.includes("("))
+      continue;
+    if (isAmbiguousSummonName(prefix))
+      continue;
+    if (index[prefix] !== undefined || ambiguous.has(prefix))
+      continue;
+    const prev = extraIndex[prefix];
+    if (prev !== undefined && prev !== canonical)
+      extraAmbiguous.add(prefix);
+    else
+      extraIndex[prefix] = canonical;
+  }
+  for (const [prefix, canonical] of Object.entries(extraIndex)) {
+    if (!extraAmbiguous.has(prefix))
+      index[prefix] = canonical;
   }
   for (const key of ambiguous)
     delete index[key];
