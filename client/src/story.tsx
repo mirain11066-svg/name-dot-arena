@@ -1292,7 +1292,7 @@ const afterProfileLines = (p: string): Line[] => [
   // 広場（平原）BGMが鳴り始める。
   L("", "名前だけは思い出せる。それだけは、はっきりしている。", "dark"),
   L("", "けれど、ここがどこで、どうしてここにいるのか。名前以外、何も思い出せない。", "dark"),
-  L("", "目を開けると、温かい日がさす木漏れ日の広場だった。円形の石畳、ベンチ、花壇。右手には見慣れない機械が立っている。"),
+  L("", "目を開けると、温かい日がさす木漏れ日の広場だった。円形の石畳と花壇。右手には見慣れない機械が立っている。"), // nda-plaza-single-bg-v1 単一coverで見える物だけ言う（ベンチは画角外）
   L("", "危ない場所じゃなさそうだ。広場の真ん中の石像が気になり、近づいて調べることにした。"),
 ];
 const statueLines = (p: string): Line[] => [
@@ -1417,8 +1417,8 @@ const ADV_CSS = `
 @keyframes ndaAdvEnterLeft { 0% { opacity:0; transform:translateX(-16%) translateY(3%) scale(.96);} 100% { opacity:1; transform:none;} }
 @keyframes ndaAdvEnterRight { 0% { opacity:0; transform:translateX(16%) translateY(3%) scale(.96);} 100% { opacity:1; transform:none;} }
 @keyframes ndaAdvKenBurns { from { transform:scale(1.09) translateX(1.2%);} to { transform:scale(1.16) translateX(-1.2%);} }
-/* nda-plaza-bg-fit-v1: 広場は右手のガチャ機械と石像・円形石畳が
-   全部入る構図を守るため、拡大で左右を切らない緩い動きだけにする */
+/* nda-plaza-single-bg-v1: 広場は右手のガチャ機械と石像・円形石畳が
+   入る画角を守るため、拡大で左右を切らない緩い動きだけにする */
 @keyframes ndaAdvKenBurnsPlaza { from { transform:scale(1) translateX(.35%);} to { transform:scale(1.025) translateX(-.35%);} }
 @keyframes ndaAdvKenBurnsFast { from { transform:scale(1.12) translateX(2.6%);} to { transform:scale(1.12) translateX(-2.6%);} }
 @keyframes ndaAdvZoomIn { from { transform:scale(1.02);} to { transform:scale(1.22);} }
@@ -1930,12 +1930,13 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     const ambush = scene === "ambush" || scene === "pinch" || scene === "rustle";
     // 背景スクロール速度は場面で変える：案内中は歩く速さ、
     // 襲撃は寄り、別れ・通常会話はゆっくり漂う
-    // nda-plaza-bg-fit-v1 (2026-12-29 未來スクショ指摘): 広場会話で
-    // 「右手の機械」と言うのに、スマホ縦のcoverで絵の右端の
-    // ネームドガチャ機が切れて見えず、森の道だけが残って広場に
-    // 見えなかった。広場絵（900x1200、右に機械・中央に石像・
-    // 手前に円形石畳・左にベンチ）は全体が入るサイズで出し、
-    // 余白は同じ絵のぼかし＋温かい日差しのグラデで埋める。
+    // nda-plaza-single-bg-v1 (2026-12-29 未來スクショ指摘2件):
+    // 広場会話で「右手の機械」と言うのに中央coverでは右端の
+    // ネームドガチャ機が切れて森の道だけが残っていた。かといって
+    // contain＋ぼかし余白は「画像を上に載せている」二重載せに
+    // 見えるため、いつものストーリー背景表示（単一coverで画面
+    // 全体）に戻し、横位置だけ96%へ寄せて石像・円形石畳・
+    // 右手の機械がスマホ縦でも入る画角にする。
     // 森背景は森シーン（bgForest/bgForestDeep）だけのまま。
     const isPlazaBg = bg === bgPlaza;
     const bgAnim = isPlazaBg ? "ndaAdvKenBurnsPlaza 26s ease-in-out infinite alternate"
@@ -1984,8 +1985,8 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     }
     return (
       <div className="font-dot fixed inset-0 z-40 overflow-hidden"
-        data-nda-plaza-bg={isPlazaBg && !isDark ? "fit-v1" : undefined}
-        style={{ background: isPlazaBg && !isDark ? "linear-gradient(180deg,#a8d8f8 0%,#dff0d2 42%,#e9dcba 78%,#d8c69c 100%)" : "#1a1206" }}
+        data-nda-plaza-bg={isPlazaBg && !isDark ? "single-v1" : undefined}
+        style={{ background: "#1a1206" }}
         onClick={advanceAdv} role="button" aria-label="会話を進める">
         {(scene === "ambush" || scene === "kyle-in") && (
           <div key={`shake-${adv.idx}`} aria-hidden="true" className="pointer-events-none absolute inset-0 z-[5]"
@@ -1997,12 +1998,10 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
             <div key={`far-${bg}`} aria-hidden="true" className="absolute -inset-[4%]"
               style={{
                 backgroundImage: `url(${bg})`,
-                // 広場の余白は森のぼかしでなく、同じ広場絵を大きく
-                // ぼかした温かい色で埋める（広場なのに森に見せない）。
-                backgroundSize: isPlazaBg ? "min(124%, 92dvh) auto" : "cover",
-                backgroundPosition: isPlazaBg ? "50% 14%" : "50% 30%", backgroundRepeat: "no-repeat",
-                filter: isPlazaBg ? "blur(18px) brightness(1.02) saturate(1.05)" : "blur(7px) brightness(.82) saturate(1.1)",
-                opacity: isPlazaBg ? 0.85 : 0.75,
+                backgroundSize: "cover",
+                backgroundPosition: isPlazaBg ? "96% 30%" : "50% 30%", backgroundRepeat: "no-repeat",
+                filter: "blur(7px) brightness(.82) saturate(1.1)",
+                opacity: 0.75,
                 transform: `translateX(${-panX * 0.4}%)`, transition: "transform 1.4s ease",
                 animation: "ndaAdvFade .7s ease both",
               }} />
@@ -2011,10 +2010,9 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               <div aria-hidden="true" className="absolute -inset-[3%]"
                 style={{
                   backgroundImage: `url(${bg})`,
-                  // 広場だけ全体入り: 右手の機械・石像・円形石畳・
-                  // ベンチがスマホ縦でもPC横でも切れない。
-                  backgroundSize: isPlazaBg ? "min(94%, 70dvh) auto" : "cover",
-                  backgroundPosition: isPlazaBg ? "50% 14%" : "50% 30%", backgroundRepeat: "no-repeat",
+                  // 広場は単一coverのまま横位置96%で右手の機械まで入れる
+                  backgroundSize: "cover",
+                  backgroundPosition: isPlazaBg ? "96% 30%" : "50% 30%", backgroundRepeat: "no-repeat",
                   animation: bgAnim,
                 }} />
             </div>
@@ -2252,20 +2250,16 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     const statue = opStage === "statue-btn";
     return (
       <div className="font-dot fixed inset-0 z-40 overflow-hidden"
-        data-nda-plaza-bg={statue ? "fit-v1" : undefined}
-        style={{ background: statue ? "linear-gradient(180deg,#a8d8f8 0%,#dff0d2 42%,#e9dcba 78%,#d8c69c 100%)" : "#1a1206" }}>
+        data-nda-plaza-bg={statue ? "single-v1" : undefined}
+        style={{ background: "#1a1206" }}>
         <style>{ADV_CSS}</style>
-        {statue && (
-          <div aria-hidden="true" className="absolute -inset-[4%]"
-            style={{ backgroundImage: `url(${bgPlaza})`, backgroundSize: "min(124%, 92dvh) auto", backgroundPosition: "50% 14%", backgroundRepeat: "no-repeat", filter: "blur(18px) brightness(1.02) saturate(1.05)", opacity: 0.85 }} />
-        )}
         <div aria-hidden="true" className="absolute inset-0"
           style={{
             backgroundImage: `url(${statue ? bgPlaza : bgForest})`,
-            // nda-plaza-bg-fit-v1: 石像画面も右手の機械まで全体入り。
-            // 森へ進む画面だけ森背景coverのまま。
-            backgroundSize: statue ? "min(100%, 75dvh) auto" : "cover",
-            backgroundPosition: statue ? "50% 14%" : "50% 30%", backgroundRepeat: "no-repeat",
+            // nda-plaza-single-bg-v1: 石像画面も単一cover・横位置96%で
+            // 右手の機械まで入れる。森へ進む画面は森背景のまま。
+            backgroundSize: "cover",
+            backgroundPosition: statue ? "96% 30%" : "50% 30%", backgroundRepeat: "no-repeat",
             animation: statue ? "ndaAdvFade .6s ease both" : "ndaAdvScroll 7s ease-in-out infinite alternate",
           }} />
         <StoryParticles kind={statue ? "spark" : "leaf"} count={10} />
@@ -2293,13 +2287,11 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
   if (inOpening) {
     // プロフィール作成待ち（キャンセルされても詰まらないよう再表示ボタン）
     return (
-      <div className="font-dot fixed inset-0 z-40 overflow-hidden" data-nda-plaza-bg="fit-v1"
-        style={{ background: "linear-gradient(180deg,#a8d8f8 0%,#dff0d2 42%,#e9dcba 78%,#d8c69c 100%)" }}>
+      <div className="font-dot fixed inset-0 z-40 overflow-hidden" data-nda-plaza-bg="single-v1"
+        style={{ background: "#1a1206" }}>
         <style>{ADV_CSS}</style>
-        <div aria-hidden="true" className="absolute -inset-[4%]"
-          style={{ backgroundImage: `url(${bgPlaza})`, backgroundSize: "min(124%, 92dvh) auto", backgroundPosition: "50% 14%", backgroundRepeat: "no-repeat", filter: "blur(18px) brightness(1.02) saturate(1.05)", opacity: 0.85 }} />
         <div aria-hidden="true" className="absolute inset-0"
-          style={{ backgroundImage: `url(${bgPlaza})`, backgroundSize: "min(100%, 75dvh) auto", backgroundPosition: "50% 14%", backgroundRepeat: "no-repeat" }} />
+          style={{ backgroundImage: `url(${bgPlaza})`, backgroundSize: "cover", backgroundPosition: "96% 30%", backgroundRepeat: "no-repeat" }} />
         <div className="relative mx-auto flex h-full w-full max-w-[680px] flex-col justify-end px-4"
           style={{ height: "100dvh", paddingBottom: "max(1.4rem, env(safe-area-inset-bottom))" }}>
           {bigButton("アバターと名前を作る", () => onRequestProfile?.())}
@@ -2353,19 +2345,15 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     const ep = play.ep;
     return (
       <div className="font-dot fixed inset-0 z-40 overflow-hidden"
-        data-nda-plaza-bg={ep.bg === bgPlaza ? "fit-v1" : undefined}
-        style={{ background: ep.bg === bgPlaza ? "linear-gradient(180deg,#a8d8f8 0%,#dff0d2 42%,#e9dcba 78%,#d8c69c 100%)" : "#1a1206" }}>
+        data-nda-plaza-bg={ep.bg === bgPlaza ? "single-v1" : undefined}
+        style={{ background: "#1a1206" }}>
         <style>{ADV_CSS}</style>
-        {ep.bg === bgPlaza && (
-          <div aria-hidden="true" className="absolute -inset-[4%]"
-            style={{ backgroundImage: `url(${bgPlaza})`, backgroundSize: "min(124%, 92dvh) auto", backgroundPosition: "50% 14%", backgroundRepeat: "no-repeat", filter: "blur(18px) brightness(1.02) saturate(1.05)", opacity: 0.85 }} />
-        )}
         <div aria-hidden="true" className="absolute inset-0"
           style={{
             backgroundImage: `url(${ep.bg})`,
-            // nda-plaza-bg-fit-v1: 第1話タイトル等でも右手の機械まで全体入り
-            backgroundSize: ep.bg === bgPlaza ? "min(100%, 75dvh) auto" : "cover",
-            backgroundPosition: ep.bg === bgPlaza ? "50% 14%" : "50% 30%", backgroundRepeat: "no-repeat",
+            // nda-plaza-single-bg-v1: 第1話タイトル等も単一cover・横位置96%
+            backgroundSize: "cover",
+            backgroundPosition: ep.bg === bgPlaza ? "96% 30%" : "50% 30%", backgroundRepeat: "no-repeat",
             animation: ep.bg === bgPlaza ? "ndaAdvKenBurnsPlaza 30s ease-in-out infinite alternate"
               : screen === "encounter"
               ? (play.wave >= wavesOf(ep) ? "ndaAdvZoomIn 3.4s ease-out both" : "ndaAdvKenBurnsFast 2.6s ease-out both")

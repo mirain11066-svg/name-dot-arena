@@ -286,28 +286,19 @@ function WaitWindow({ text, top, battle }: { text: string; top?: number; battle?
 // 場面の中で出す。全面を覆う不透明な背景で、下の画面
 // （デッキ／バトル結果等）が見えないようにする。
 function KingdomPlazaScene() {
-  // nda-plaza-gacha-fit-v1 (2026-12-29 未來スクショ指摘): 背景絵は
-  // 640x1138でスマホ縦画面より横長なためcoverだと左右が切れて
-  // 右下の広場ガチャが巨大化し右端・下が見切れた。本体はcontainで
-  // 全体（ガチャ含む）を収め、余白は同じ絵のぼかしcoverで埋める。
+  // nda-plaza-single-bg-v1 (2026-12-29 未來スクショ指摘「画像を
+  // 上に載せてんだな。いつもの画面でいいぞ」): contain＋ぼかし
+  // 余白の二重載せをやめ、いつもの単一背景coverで画面全体に
+  // 自然に収める。右下のネームドガチャ機が切れないよう
+  // 横位置だけ右寄せ（72%）にする。
   return (
-    <div aria-hidden="true" style={{
+    <div aria-hidden="true" data-nda-plaza-bg="single-v1" style={{
       position: "fixed", inset: 0, zIndex: 90, pointerEvents: "none",
-      overflow: "hidden", backgroundColor: "#f7ead0",
-    }}>
-      <div style={{
-        position: "absolute", inset: -24,
-        backgroundImage: `url(${kingdomPlazaBg})`,
-        backgroundSize: "cover", backgroundPosition: "center",
-        filter: "blur(18px) brightness(1.05) saturate(1.05)",
-      }} />
-      <div style={{
-        position: "absolute", inset: 0,
-        backgroundImage: `linear-gradient(180deg, rgba(255,246,221,0.08), rgba(90,55,10,0.22)), url(${kingdomPlazaBg})`,
-        backgroundSize: "contain", backgroundPosition: "center",
-        backgroundRepeat: "no-repeat",
-      }} />
-    </div>
+      overflow: "hidden",
+      backgroundImage: `linear-gradient(180deg, rgba(255,246,221,0.08), rgba(90,55,10,0.22)), url(${kingdomPlazaBg})`,
+      backgroundSize: "cover", backgroundPosition: "72% 50%",
+      backgroundRepeat: "no-repeat",
+    }} />
   );
 }
 const PLAZA_SCENE_STEPS = new Set([
