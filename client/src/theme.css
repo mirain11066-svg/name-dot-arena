@@ -17927,3 +17927,706 @@ body * { -webkit-text-stroke-width: 0.3px; }
     text-align: center;
   }
 }
+
+/* ===== nda-pc-layout-v2 + nda-solo-ui-v2 (2026-12-29 未來指示
+   「PC版、ランクマッチのサイズ、ガチャのサイズと位置、
+   チケットの位置、ダイヤルの位置もおかしいの調整」
+   「ソロプレイUIもプロのソシャゲブログ参考にして作って適用」)
+   スクショ実測: PC窓はCSS換算 約1273x605 の低い高さ。
+   v1はランク盾の幅上限400pxで高さ上限を消してしまい、
+   盾(422:620)が上部UIとソロバーへ被っていた。盾は
+   「使える高さ」から幅を逆算して必ず収める。
+   ガチャは機体を中央・チケット真下中央のまま、低い窓では
+   チケットを締めて機体の高さを稼ぎ、チケット上端を機体の
+   足元へ少し重ねてカウンターに置いた形にする。ダイヤルは
+   上部UIの下〜「回せ！」の上の帯の中央へ置く。
+   ソロプレイUIはソシャゲUIブログの定石(訴求ボタンは
+   色・グラフィック・サイズで差別化/一番押してほしい
+   ボタンを一番大きく明るく/視線は上から下・左から右/
+   モードはアイコン左・名前・右に進む印で一目で分かる形)
+   を適用: ソロは金色メインCTA(丸アイコン+名前+内訳+
+   丸い進む印+光の走り)、モード選択は左アイコンメダル+
+   大きな名前+説明チップ+右▶ピル、色帯と段差登場。
+   BGMは鳴っている確認済みのため音声コードは不変。
+   PC調整は1024px以上のみ、スマホの配置は不変
+   (ソロUIの見た目だけ全幅共通)。 */
+@media (min-width: 1024px) {
+  /* ---- ランクマッチ盾: 高さから幅を逆算して収める ---- */
+  .rivals-home-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 430px) minmax(0, 1fr) !important;
+    column-gap: 24px !important;
+    align-items: center !important;
+    min-height: 0 !important;
+  }
+  .rivals-arch {
+    width: min(400px, 100%, calc((var(--app-h, 100dvh) - 252px) * 0.68)) !important;
+    max-height: 100% !important;
+    margin-inline: auto !important;
+  }
+  .rivals-home-left, .rivals-home-right { min-width: 0 !important; }
+
+  /* ---- ガチャ: 機体中央・チケット真下中央・低い窓でも収める ---- */
+  .summon-screen--gacha-only {
+    height: calc(var(--app-h, 100dvh) - 146px - var(--shell-bottom, 0px)) !important;
+    max-height: calc(var(--app-h, 100dvh) - 146px - var(--shell-bottom, 0px)) !important;
+    padding-bottom: 8px !important;
+    overflow: hidden !important;
+  }
+  .summon-screen--gacha-only:has(.summon-reveal) { overflow-y: auto !important; }
+  .summon-screen--gacha-only > .summon-stage {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+  }
+  .summon-screen--gacha-only .gacha-stage {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    width: min(1180px, 100%) !important;
+    height: auto !important;
+    max-height: none !important;
+    margin-inline: auto !important;
+  }
+  .summon-screen--gacha-only .gacha-2tier--art {
+    left: 50% !important;
+    bottom: 0 !important;
+    transform: translateX(-50%) !important;
+    height: calc(100% - 4px) !important;
+    max-width: 46vw !important;
+  }
+  .summon-screen--gacha-only .platinum-ticket {
+    width: min(640px, 92vw, calc(var(--app-h, 100dvh) * 0.94)) !important;
+    max-width: min(640px, 92vw, calc(var(--app-h, 100dvh) * 0.94)) !important;
+    margin: -22px auto 0 !important;
+    padding: 12px 30px 14px !important;
+    align-self: center !important;
+  }
+  .summon-screen--gacha-only .platinum-ticket-title { font-size: 16px !important; }
+  .summon-screen--gacha-only .platinum-ticket-row { margin-top: 6px !important; }
+  .summon-screen--gacha-only .platinum-ticket-name {
+    min-height: 46px !important;
+    font-size: 24px !important;
+  }
+  .summon-screen--gacha-only .platinum-ticket-confirm { min-height: 46px !important; }
+
+  /* ---- ダイヤル: 上部UIの下〜「回せ！」の上の中央 ---- */
+  .gacha-dial-closeup {
+    justify-content: center !important;
+    align-items: center !important;
+    padding: 72px 16px calc(196px + var(--shell-bottom, 0px)) !important;
+    overflow: visible !important;
+  }
+  .gacha-dial-big {
+    width: min(460px, 42vw, calc(var(--app-h, 100dvh) - 330px)) !important;
+    min-width: 240px !important;
+    margin-top: 0 !important;
+  }
+  .gacha-dial-mawase {
+    bottom: calc(92px + var(--shell-bottom, 0px)) !important;
+    font-size: clamp(56px, 7vw, 84px) !important;
+  }
+  .nda-dial-cancel { top: 76px !important; right: 24px !important; }
+}
+
+/* ---- ソロプレイ: 金色メインCTA(全幅共通) ---- */
+button[aria-label^="ソロプレイ（モードセレクト"] {
+  position: relative !important;
+  overflow: hidden !important;
+  display: grid !important;
+  grid-template-columns: 62px minmax(0, 1fr) 50px !important;
+  grid-template-rows: auto auto !important;
+  column-gap: 14px !important;
+  align-items: center !important;
+  width: min(880px, 100%) !important;
+  max-width: min(880px, 100%) !important;
+  min-height: clamp(68px, 11dvh, 84px) !important;
+  margin-inline: auto !important;
+  padding: 10px 16px 10px 12px !important;
+  text-align: left !important;
+  border-radius: 20px !important;
+  border: 3px solid #8a5a00 !important;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,0) 42%),
+    linear-gradient(180deg, #ffe98a 0%, #ffd21f 52%, #f5a400 100%) !important;
+  box-shadow:
+    0 6px 0 #8a5a00,
+    0 16px 30px rgba(138, 90, 0, .42),
+    0 0 26px rgba(244, 201, 47, .55),
+    inset 0 2px 0 #fff,
+    inset 0 -4px 0 rgba(138, 90, 0, .35) !important;
+  cursor: pointer;
+  transition: transform .14s ease, filter .14s ease, box-shadow .14s ease;
+}
+button[aria-label^="ソロプレイ（モードセレクト"]::before {
+  content: "";
+  position: absolute;
+  top: -30%;
+  bottom: -30%;
+  left: -18%;
+  width: 16%;
+  transform: skewX(-18deg);
+  background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.75), rgba(255,255,255,0));
+  pointer-events: none;
+  animation: nda-solo-shine 3.4s ease-in-out infinite;
+}
+@keyframes nda-solo-shine {
+  0%, 55% { left: -18%; }
+  85%, 100% { left: 108%; }
+}
+button[aria-label^="ソロプレイ（モードセレクト"] > img {
+  grid-column: 1 !important;
+  grid-row: 1 / 3 !important;
+  width: 58px !important;
+  height: 58px !important;
+  padding: 6px !important;
+  box-sizing: border-box !important;
+  border-radius: 50% !important;
+  border: 2.5px solid rgba(138, 90, 0, .65) !important;
+  background: radial-gradient(circle at 35% 28%, #ffffff, #ffedb0 68%, #ffd76a) !important;
+  box-shadow: inset 0 2px 0 #fff, 0 4px 10px rgba(110, 79, 8, .4) !important;
+  object-fit: contain !important;
+}
+button[aria-label^="ソロプレイ（モードセレクト"] > span:nth-of-type(1) {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  align-self: end !important;
+  font-size: clamp(25px, 4.6vw, 33px) !important;
+  font-weight: 900 !important;
+  line-height: 1.08 !important;
+  letter-spacing: .07em !important;
+  color: #5a3a00 !important;
+  text-shadow: 0 2px 0 rgba(255,255,255,.75) !important;
+  white-space: nowrap !important;
+}
+button[aria-label^="ソロプレイ（モードセレクト"]::after {
+  content: "ストーリー ・ CPU対戦 ・ 降臨 ・ 極みの洞";
+  grid-column: 2 !important;
+  grid-row: 2 !important;
+  align-self: start !important;
+  font-size: clamp(11.5px, 2.6vw, 14px);
+  font-weight: 800;
+  letter-spacing: .04em;
+  color: #7a4a00;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+button[aria-label^="ソロプレイ（モードセレクト"] > span:nth-of-type(2) {
+  grid-column: 3 !important;
+  grid-row: 1 / 3 !important;
+  display: grid !important;
+  place-items: center !important;
+  width: 46px !important;
+  height: 46px !important;
+  border-radius: 50% !important;
+  border: 2.5px solid #8a5a00 !important;
+  background: linear-gradient(180deg, #ffffff, #ffe9a8) !important;
+  box-shadow: 0 3px 0 rgba(110, 79, 8, .8), inset 0 2px 0 #fff !important;
+  font-size: 19px !important;
+  color: #8a5a00 !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  button[aria-label^="ソロプレイ（モードセレクト"]:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.05);
+  }
+}
+button[aria-label^="ソロプレイ（モードセレクト"]:active {
+  transform: translateY(3px) !important;
+  box-shadow:
+    0 2px 0 #8a5a00,
+    0 8px 18px rgba(138, 90, 0, .4),
+    inset 0 2px 0 #fff !important;
+}
+button[aria-label^="ソロプレイ（モードセレクト"]:focus-visible {
+  outline: 4px solid #0284c7 !important;
+  outline-offset: 3px !important;
+}
+
+/* ---- モードセレクト: アイコン左・名前・右▶のバナー ---- */
+.nda-mode-select-v1 {
+  background:
+    radial-gradient(rgba(3, 105, 161, .10) 1.2px, transparent 1.8px) 0 0 / 22px 22px,
+    linear-gradient(180deg, #ffffff, #e8f6ff 36%, #cfeaff 74%, #fff3cf) !important;
+}
+.nda-mode-select-banner {
+  position: relative !important;
+  border-radius: 20px !important;
+  border-width: 3px !important;
+  box-shadow:
+    0 6px 0 rgba(110, 79, 8, .75),
+    0 16px 30px rgba(8, 58, 92, .32),
+    inset 0 2px 0 rgba(255,255,255,.8) !important;
+  transition: transform .15s ease, filter .15s ease, box-shadow .15s ease;
+}
+.nda-mode-select-banner::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 10px;
+  z-index: 3;
+  background: linear-gradient(180deg, #ffe98a, #f4c92f 55%, #c98f00);
+  pointer-events: none;
+}
+.nda-mode-select-banner::after {
+  content: "▶";
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(110, 79, 8, .85);
+  background: linear-gradient(180deg, #ffffff, #ffe9a8);
+  box-shadow: 0 3px 0 rgba(110, 79, 8, .8), inset 0 2px 0 #fff;
+  font-size: 19px;
+  color: #8a5a00;
+  pointer-events: none;
+}
+.nda-mode-select-banner > img:last-child {
+  order: 1 !important;
+  width: clamp(62px, 13vw, 92px) !important;
+  height: clamp(62px, 13vw, 92px) !important;
+  margin: 0 4px 0 20px !important;
+  padding: 7px !important;
+  box-sizing: border-box !important;
+  border-radius: 50% !important;
+  border: 2.5px solid rgba(255,255,255,.9) !important;
+  background: radial-gradient(circle at 35% 28%, rgba(255,255,255,.96), rgba(255,243,207,.88) 70%, rgba(255,215,106,.85)) !important;
+  box-shadow: 0 6px 16px rgba(0,0,0,.38), inset 0 2px 0 #fff !important;
+  object-fit: contain !important;
+}
+.nda-mode-select-banner > div {
+  order: 2 !important;
+  padding-left: 16px !important;
+  padding-right: 82px !important;
+}
+.nda-mode-select-name {
+  font-size: clamp(25px, 6.8vw, 42px) !important;
+}
+.nda-mode-select-banner > div > span {
+  font-size: clamp(12px, 3vw, 14.5px) !important;
+  padding: 3px 12px !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  .nda-mode-select-banner:hover {
+    transform: translateY(-3px);
+    filter: brightness(1.06);
+  }
+}
+.nda-mode-select-banner:active {
+  transform: translateY(3px) scale(.99) !important;
+  box-shadow:
+    0 2px 0 rgba(110, 79, 8, .75),
+    0 8px 18px rgba(8, 58, 92, .3),
+    inset 0 2px 0 rgba(255,255,255,.8) !important;
+}
+.nda-mode-select-banner:focus-visible {
+  outline: 4px solid #0284c7 !important;
+  outline-offset: 3px !important;
+}
+@media (min-width: 1024px) {
+  .nda-mode-select-banner { max-height: 176px !important; }
+  .nda-mode-select-name { font-size: 42px !important; }
+  .nda-mode-select-title { font-size: 40px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  button[aria-label^="ソロプレイ（モードセレクト"]::before { animation: none !important; }
+  button[aria-label^="ソロプレイ（モードセレクト"],
+  .nda-mode-select-banner { transition: none !important; }
+}
+
+/* ===== nda-sub-ui-v2 (2026-12-29 未來指示「ミッション内、
+   フレンド内、設定内、あいことば内、カバン内も同じ要領で」)
+   ソロプレイUIと同じソシャゲUIブログの定石を全画面へ統一:
+   ①一番押してほしいボタン(受け取る/ギフト/送る/使う)だけ
+   金色で大きく明るく、脇役は白＋空色に落とす
+   ②色の役割を固定(金=決定・報酬、空色=汎用、赤=注意・
+   バッジだけ、緑=完了) ③行は左の色帯＋アイコン＋名前＋
+   右の操作で視線が左→右に一本道 ④選択中は金塗り＋太枠で
+   一目、未選択は沈める ⑤見出しは看板プレートで中央、
+   小見出しは左の金バーでグループ分け。機能・文言は不変。 */
+
+/* ---- 共通見出し: 看板プレート中央 ---- */
+.other-heading {
+  display: table !important;
+  margin: 2px auto 6px !important;
+  padding: 8px 44px 10px !important;
+  font-size: clamp(26px, 6vw, 34px) !important;
+  font-weight: 900 !important;
+  letter-spacing: .1em !important;
+  color: #5a3a00 !important;
+  text-align: center !important;
+  background:
+    radial-gradient(circle 4px at 16px 50%, #fff8d6 2.6px, #b98d2f 3.6px, transparent 4.4px),
+    radial-gradient(circle 4px at calc(100% - 16px) 50%, #fff8d6 2.6px, #b98d2f 3.6px, transparent 4.4px),
+    linear-gradient(180deg, rgba(255,255,255,.9), rgba(255,255,255,0) 46%),
+    linear-gradient(180deg, #ffe98a, #ffd21f 58%, #f5a400) !important;
+  border: 3px solid #8a5a00 !important;
+  border-radius: 999px !important;
+  box-shadow:
+    0 5px 0 #8a5a00,
+    0 14px 28px rgba(138, 90, 0, .38),
+    inset 0 2px 0 #fff !important;
+  text-shadow: 0 2px 0 rgba(255,255,255,.7) !important;
+}
+
+/* ---- 共通パネル・小見出し ---- */
+.nda-mission-v1,
+.nda-friend-v1,
+.nda-other-remove-v1 > div {
+  padding-bottom: calc(110px + var(--shell-bottom, 0px)) !important;
+}
+.nda-friend-v1 section,
+.nda-other-remove-v1 section {
+  position: relative !important;
+  border-radius: 20px !important;
+  border: 2.5px solid #b98d2f !important;
+  background:
+    radial-gradient(rgba(3,105,161,.07) 1.2px, transparent 1.8px) 0 0 / 20px 20px,
+    linear-gradient(180deg, #ffffff, #eef6ff 58%, #fff3cf) !important;
+  box-shadow:
+    0 5px 0 rgba(110,79,8,.75),
+    0 16px 30px rgba(8,58,92,.22),
+    inset 0 2px 0 #fff !important;
+  padding: 16px 18px 18px !important;
+  margin-top: 16px !important;
+}
+.nda-friend-v1 h3,
+.nda-other-remove-v1 h3 {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  font-size: 19px !important;
+  font-weight: 900 !important;
+  color: #5a3a00 !important;
+  letter-spacing: .05em !important;
+}
+.nda-friend-v1 h3::before,
+.nda-other-remove-v1 h3::before {
+  content: "";
+  flex: none;
+  width: 10px;
+  height: 24px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #ffe98a, #f4c92f 58%, #c98f00);
+  border: 1.5px solid #8a5a00;
+  box-shadow: 0 2px 0 rgba(110,79,8,.7);
+}
+
+/* ---- 共通ボタン: 金=決定、空色=汎用 ---- */
+.nda-friend-v1 button,
+.nda-other-remove-v1 button[role="radio"],
+.nda-mission-v1 button[role="tab"] {
+  min-height: 48px !important;
+  border-radius: 999px !important;
+  font-weight: 900 !important;
+  transition: transform .14s ease, filter .14s ease, box-shadow .14s ease !important;
+}
+.nda-friend-v1 button:not(:disabled),
+.nda-mission-v1 button[role="tab"][aria-selected="true"],
+.nda-other-remove-v1 button[role="radio"][aria-checked="true"] {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.8), rgba(255,255,255,0) 45%),
+    linear-gradient(180deg, #ffe98a, #ffd21f 58%, #f5a400) !important;
+  border: 2.5px solid #8a5a00 !important;
+  color: #5a3a00 !important;
+  box-shadow: 0 4px 0 #8a5a00, 0 10px 20px rgba(138,90,0,.32), inset 0 2px 0 #fff !important;
+}
+.nda-mission-v1 button[role="tab"][aria-selected="false"],
+.nda-other-remove-v1 button[role="radio"][aria-checked="false"] {
+  background: linear-gradient(180deg, #ffffff, #d9e9fb) !important;
+  border: 2.5px solid #9db8d2 !important;
+  color: #5b6b7d !important;
+  box-shadow: 0 3px 0 rgba(71,95,120,.55), inset 0 2px 0 #fff !important;
+  opacity: 1 !important;
+}
+.nda-friend-v1 button:disabled {
+  background: linear-gradient(180deg, #f1ead8, #ddd2b4) !important;
+  border: 2.5px solid #b8a678 !important;
+  color: #8a7a52 !important;
+  box-shadow: none !important;
+  opacity: .75 !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  .nda-friend-v1 button:not(:disabled):hover,
+  .nda-other-remove-v1 button[role="radio"]:hover,
+  .nda-mission-v1 button[role="tab"]:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.05);
+  }
+}
+.nda-friend-v1 button:not(:disabled):active,
+.nda-other-remove-v1 button[role="radio"]:active,
+.nda-mission-v1 button[role="tab"]:active {
+  transform: translateY(2px) !important;
+}
+.nda-friend-v1 button:focus-visible,
+.nda-other-remove-v1 button:focus-visible,
+.nda-mission-v1 button:focus-visible,
+.nda-shop-bag button:focus-visible,
+[role="dialog"][aria-label="カバン"] button:focus-visible {
+  outline: 4px solid #0284c7 !important;
+  outline-offset: 3px !important;
+}
+
+/* ---- ミッション: 受け取れる行が主役 ---- */
+.nda-mission-v1 button[role="tab"] { font-size: 19px !important; }
+.nda-mission-v1 > div:last-child { gap: 12px !important; }
+.nda-mission-v1 > div:last-child > div {
+  position: relative !important;
+  border-radius: 18px !important;
+  border: 2.5px solid #b98d2f !important;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,0) 44%),
+    linear-gradient(180deg, #ffffff, #eef6ff 60%, #fff3cf) !important;
+  box-shadow: 0 4px 0 rgba(110,79,8,.7), 0 12px 24px rgba(8,58,92,.2), inset 0 2px 0 #fff !important;
+  padding: 14px 16px 14px 22px !important;
+  overflow: hidden !important;
+}
+.nda-mission-v1 > div:last-child > div::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 9px;
+  background: linear-gradient(180deg, #7dd3fc, #0284c7);
+}
+.nda-mission-v1 > div:last-child > div:has(button:not(:disabled))::before {
+  background: linear-gradient(180deg, #ffe98a, #f4c92f 58%, #c98f00);
+}
+.nda-mission-v1 [role="progressbar"] {
+  height: 14px !important;
+  border: 2px solid #8a5a00 !important;
+  background: #e8ddba !important;
+  box-shadow: inset 0 2px 4px rgba(110,79,8,.35) !important;
+}
+.nda-mission-v1 [role="progressbar"] > div {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,0) 48%),
+    linear-gradient(180deg, #ffe98a, #f5a400) !important;
+}
+.nda-mission-v1 > div:last-child button:not(:disabled) {
+  min-width: 104px !important;
+  min-height: 52px !important;
+  border-radius: 999px !important;
+  font-size: 16px !important;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.8), rgba(255,255,255,0) 45%),
+    linear-gradient(180deg, #ffe98a, #ffd21f 58%, #f5a400) !important;
+  border: 2.5px solid #8a5a00 !important;
+  color: #5a3a00 !important;
+  box-shadow: 0 4px 0 #8a5a00, 0 0 18px rgba(244,201,47,.75), inset 0 2px 0 #fff !important;
+}
+.nda-mission-v1 > div:last-child button:disabled {
+  min-width: 88px !important;
+  min-height: 48px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(180deg, #ffffff, #d9e9fb) !important;
+  border: 2.5px solid #9db8d2 !important;
+  color: #5b6b7d !important;
+  box-shadow: 0 3px 0 rgba(71,95,120,.5) !important;
+  opacity: 1 !important;
+}
+
+/* ---- フレンド: 自分のIDを主役、行はアバター左・操作右 ---- */
+.nda-friend-v1 section[aria-label="自分のID"] p:nth-of-type(2) {
+  font-size: clamp(26px, 7vw, 34px) !important;
+  letter-spacing: .12em !important;
+  color: #5a3a00 !important;
+}
+.nda-friend-v1 section[aria-label="フレンド一覧"] > div > div,
+.nda-friend-v1 section[aria-label="届いた申請"] > div > div,
+.nda-friend-v1 section[aria-label="申請中"] > div > div,
+.nda-friend-v1 section[aria-label="フレンドを探す"] > div:last-child > div {
+  position: relative !important;
+  border-radius: 18px !important;
+  border: 2.5px solid #b98d2f !important;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,0) 44%),
+    linear-gradient(180deg, #ffffff, #eef6ff 60%, #fff3cf) !important;
+  box-shadow: 0 4px 0 rgba(110,79,8,.7), 0 12px 24px rgba(8,58,92,.2), inset 0 2px 0 #fff !important;
+  padding: 10px 14px 10px 20px !important;
+  overflow: hidden !important;
+}
+.nda-friend-v1 section[aria-label="フレンド一覧"] > div > div::before,
+.nda-friend-v1 section[aria-label="届いた申請"] > div > div::before,
+.nda-friend-v1 section[aria-label="申請中"] > div > div::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 9px;
+  background: linear-gradient(180deg, #7dd3fc, #0284c7);
+}
+.nda-friend-v1 section[aria-label="届いた申請"] > div > div::before {
+  background: linear-gradient(180deg, #ffe98a, #f4c92f 58%, #c98f00);
+}
+.nda-friend-v1 input[aria-label="相手のID"] {
+  min-height: 52px !important;
+  border: 2.5px solid #8a5a00 !important;
+  background: #ffffff !important;
+  box-shadow: inset 0 3px 8px rgba(110,79,8,.22), 0 3px 0 rgba(110,79,8,.55) !important;
+  font-size: 17px !important;
+}
+.nda-friend-v1 input[aria-label="相手のID"]:focus {
+  outline: 4px solid rgba(2,132,199,.55) !important;
+  outline-offset: 2px !important;
+}
+
+/* ---- 設定: 選択中が一目、スライダーは太く ---- */
+.nda-other-remove-v1 input[type="range"] {
+  height: 14px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(180deg, #d9e9fb, #bcd7f2) !important;
+  border: 2px solid #8a5a00 !important;
+  box-shadow: inset 0 2px 5px rgba(8,58,92,.3) !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+}
+.nda-other-remove-v1 input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none !important;
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 50% !important;
+  border: 3px solid #8a5a00 !important;
+  background: radial-gradient(circle at 35% 28%, #ffffff, #ffe98a 55%, #f5a400) !important;
+  box-shadow: 0 3px 0 #8a5a00, 0 8px 16px rgba(138,90,0,.4) !important;
+  cursor: pointer;
+}
+.nda-other-remove-v1 input[type="range"]::-moz-range-thumb {
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 50% !important;
+  border: 3px solid #8a5a00 !important;
+  background: radial-gradient(circle at 35% 28%, #ffffff, #ffe98a 55%, #f5a400) !important;
+  box-shadow: 0 3px 0 #8a5a00 !important;
+  cursor: pointer;
+}
+.nda-other-remove-v1 section[aria-label="サウンド設定"] > button {
+  min-height: 52px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(180deg, #ffffff, #d9e9fb) !important;
+  border: 2.5px solid #0369a1 !important;
+  color: #075985 !important;
+  box-shadow: 0 4px 0 #0369a1, inset 0 2px 0 #fff !important;
+  font-size: 16px !important;
+}
+
+/* ---- あいことば: 入力欄と送るボタンが主役 ---- */
+.nda-other-remove-v1 label[for="password-word"] {
+  font-size: 16px !important;
+  font-weight: 900 !important;
+  color: #5a3a00 !important;
+}
+.nda-other-remove-v1 .dot-name-field {
+  min-height: 64px !important;
+  border-radius: 18px !important;
+  border: 3px solid #8a5a00 !important;
+  background: #ffffff !important;
+  box-shadow: inset 0 3px 10px rgba(110,79,8,.25), 0 4px 0 rgba(110,79,8,.65) !important;
+  padding-inline: 16px !important;
+}
+.nda-other-remove-v1 .dot-name-field:focus-within {
+  outline: 4px solid rgba(2,132,199,.55) !important;
+  outline-offset: 2px !important;
+}
+.nda-other-remove-v1 .dot-name-field input {
+  font-size: 21px !important;
+  font-weight: 900 !important;
+}
+.nda-other-remove-v1 button[aria-label="あいことばを送る"],
+.nda-other-remove-v1 button[aria-label="イラスト生成中"] {
+  width: 100% !important;
+  min-height: 64px !important;
+  border-radius: 999px !important;
+  font-size: 20px !important;
+  font-weight: 900 !important;
+  letter-spacing: .06em !important;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,0) 44%),
+    linear-gradient(180deg, #ffe98a, #ffd21f 58%, #f5a400) !important;
+  border: 3px solid #8a5a00 !important;
+  color: #5a3a00 !important;
+  box-shadow: 0 6px 0 #8a5a00, 0 16px 30px rgba(138,90,0,.42), 0 0 24px rgba(244,201,47,.55), inset 0 2px 0 #fff !important;
+}
+.nda-other-remove-v1 button[aria-label="あいことばを送る"]:disabled {
+  background: linear-gradient(180deg, #f1ead8, #ddd2b4) !important;
+  border-color: #b8a678 !important;
+  color: #8a7a52 !important;
+  box-shadow: none !important;
+  opacity: .8 !important;
+}
+
+/* ---- カバン: アイテム棚が主役、所持数が一目 ---- */
+[role="dialog"][aria-label="カバン"] {
+  background:
+    radial-gradient(rgba(3,105,161,.10) 1.2px, transparent 1.8px) 0 0 / 22px 22px,
+    linear-gradient(180deg, #ffffff, #e8f6ff 38%, #fff3cf) !important;
+}
+[role="dialog"][aria-label="カバン"] button[aria-label="カバンを閉じる"] {
+  min-height: 48px !important;
+  padding-inline: 22px !important;
+  border: 2.5px solid #7c1d10 !important;
+  box-shadow: 0 4px 0 #7c1d10, inset 0 2px 0 rgba(255,255,255,.65) !important;
+  font-size: 16px !important;
+}
+.nda-shop-bag > div:has(> div > button[aria-label*="を使う"]) {
+  border-radius: 22px !important;
+  border: 3px solid #8a5a00 !important;
+  background:
+    radial-gradient(rgba(3,105,161,.07) 1.2px, transparent 1.8px) 0 0 / 20px 20px,
+    linear-gradient(180deg, #ffffff, #eef6ff 58%, #fff3cf) !important;
+  box-shadow: 0 6px 0 rgba(110,79,8,.75), 0 18px 34px rgba(8,58,92,.24), inset 0 2px 0 #fff !important;
+  padding: 16px !important;
+}
+.nda-shop-bag button[aria-label*="を使う"] {
+  position: relative !important;
+  min-height: 118px !important;
+  border-radius: 18px !important;
+  border: 2.5px solid #b98d2f !important;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.9), rgba(255,255,255,0) 44%),
+    linear-gradient(180deg, #ffffff, #fff3d6) !important;
+  box-shadow: 0 4px 0 rgba(110,79,8,.7), 0 12px 22px rgba(8,58,92,.18), inset 0 2px 0 #fff !important;
+  padding: 12px 6px 10px !important;
+  transition: transform .14s ease, filter .14s ease !important;
+}
+.nda-shop-bag button[aria-label*="を使う"]:not(:disabled)::after {
+  content: "使う";
+  margin-top: 6px;
+  padding: 2px 14px;
+  border-radius: 999px;
+  border: 2px solid #8a5a00;
+  background: linear-gradient(180deg, #ffe98a, #f5a400);
+  box-shadow: 0 2.5px 0 #8a5a00;
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #5a3a00;
+}
+.nda-shop-bag button[aria-label*="を使う"]:disabled {
+  background: linear-gradient(180deg, #f4efe0, #e2d8bc) !important;
+  border-color: #b8a678 !important;
+  box-shadow: none !important;
+  opacity: .55 !important;
+  filter: grayscale(.45) !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  .nda-shop-bag button[aria-label*="を使う"]:not(:disabled):hover {
+    transform: translateY(-3px);
+    filter: brightness(1.05);
+  }
+}
+.nda-shop-bag button[aria-label*="を使う"]:not(:disabled):active {
+  transform: translateY(2px) !important;
+}
+@media (min-width: 1024px) {
+  .nda-mission-v1, .nda-friend-v1 { max-width: 860px !important; }
+  .nda-shop-bag button[aria-label*="を使う"] { min-height: 132px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nda-friend-v1 button, .nda-other-remove-v1 button,
+  .nda-mission-v1 button, .nda-shop-bag button { transition: none !important; }
+}
