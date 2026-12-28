@@ -16822,3 +16822,40 @@ body * { -webkit-text-stroke-width: 0.3px; }
   .nda-fruit-eat-icon, .nda-fruit-crumb, .nda-shop-lantern { animation: none !important; }
   .nda-fruit-crumb { display: none; }
 }
+
+/* nda-popup-left-v1 (2026-12-29 未來指示): ポップアップは上から
+   ではなく左からスタイリッシュに（ブレワイ風）。簡潔な文＋
+   小さなアイコン、半透明の濃い地に金の左ライン。消える時は
+   フェードアウト（レベルアップは自動、他は操作で閉じる）。 */
+.nda-popup-left {
+  left: 10px; right: auto; top: calc(var(--shell-top, 0px) + 84px);
+  width: min(330px, 86vw);
+  animation: nda-popup-in-left 0.45s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+@keyframes nda-popup-in-left {
+  0% { transform: translateX(-112%); opacity: 0; }
+  60% { opacity: 1; }
+  100% { transform: translateX(0); opacity: 1; }
+}
+.nda-popup-left > div {
+  background: rgba(13, 20, 30, 0.86) !important;
+  border: 1px solid rgba(255, 233, 168, 0.35) !important;
+  border-left: 4px solid #f4c92f !important;
+  border-radius: 10px !important;
+  box-shadow: 0 10px 26px rgba(0,0,0,0.45) !important;
+  padding: 10px 12px !important;
+  text-align: left !important;
+  backdrop-filter: blur(3px);
+}
+.nda-popup-left p { color: #fff !important; }
+.nda-popup-left .flex.items-center.justify-center { justify-content: flex-start !important; }
+.nda-popup-left .h-14.w-14 { width: 40px !important; height: 40px !important; }
+.nda-popup-left .h-12.w-10 { width: 30px !important; height: 34px !important; }
+/* ガチャのX共有ポップアップも左から */
+.gacha-xshare-popup {
+  left: 10px !important; right: auto !important;
+  animation: nda-popup-in-left 0.45s cubic-bezier(0.2, 0.9, 0.25, 1) both !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nda-popup-left, .gacha-xshare-popup { animation: none !important; }
+}

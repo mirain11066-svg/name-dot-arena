@@ -8278,9 +8278,7 @@ export function App() {
         {tab === "cards" && <DebugReset />} {/* nda-debug-cards-only-v1 カード下部だけ */}
       </main>
       {friendReqPopup && !challengePopup && (
-        <div className="nda-friend-request-popup-v1 fixed inset-x-0 top-0 z-[91] flex justify-center px-3 pt-[max(0.75rem,env(safe-area-inset-top))]"
-          style={{ animation: "nda-challenge-drop 0.45s cubic-bezier(0.2,1.4,0.4,1) both" }}>
-          <style>{`@keyframes nda-challenge-drop{from{transform:translateY(-130%)}to{transform:translateY(0)}}`}</style>
+        <div className="nda-friend-request-popup-v1 nda-popup-left fixed z-[91]">
           <div role="alertdialog" aria-label={`${friendReqPopup.name}からフレンド申請が来た`}
             className="font-dot w-full max-w-md rounded-3xl border-2 border-[#0369a1] px-4 py-3 text-center shadow-[0_4px_0_#024a73,0_16px_36px_rgba(3,105,161,0.45)]"
             style={{ background: "linear-gradient(180deg,#f0f9ff,#d6ecfd 58%,#bfe3fb)" }}>
@@ -8319,14 +8317,13 @@ export function App() {
         </div>
       )}
       {challengePopup && (
-        <div className="nda-friend-challenge-v1 fixed inset-x-0 top-0 z-[90] flex justify-center px-3 pt-[max(0.75rem,env(safe-area-inset-top))]"
-          style={{ animation: "nda-challenge-drop 0.45s cubic-bezier(0.2,1.4,0.4,1) both" }}>
-          <style>{`@keyframes nda-challenge-drop{from{transform:translateY(-130%)}to{transform:translateY(0)}}`}</style>
+        <div className="nda-friend-challenge-v1 nda-popup-left fixed z-[90]">
           <div role="alertdialog" aria-label={`${challengePopup.fromName}に対戦を申し込まれた`}
             className="font-dot w-full max-w-md rounded-3xl border-2 border-[#a87b14] px-4 py-3 text-center shadow-[0_4px_0_#6e4f08,0_16px_36px_rgba(74,48,8,0.45)]"
-            style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)", transform: levelUpLeaving ? "translateY(calc(-100% - 2rem))" : "translateY(0)", opacity: levelUpLeaving ? 0.15 : 1, transition: "transform 0.48s cubic-bezier(0.5,0,0.8,0.4), opacity 0.48s ease-in" }}>
-            <p className="text-[18px] font-bold text-[#4a3200]">
-              {challengePopup.fromName}に対戦を申し込まれた！
+            style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)" }}>
+            <p className="flex items-center gap-2.5 text-left text-[16px] font-bold text-[#4a3200]">
+              <img src={navBattleIcon} alt="" aria-hidden="true" draggable={false} className="h-9 w-9 shrink-0 object-contain" />
+              {challengePopup.fromName}から対戦の申し込み！
             </p>
             <div className="mt-2 flex justify-center gap-2">
               <button type="button"
@@ -8544,19 +8541,20 @@ export function App() {
       )}
       {levelUpPop != null && profile.data && (
         <div
-          className="pointer-events-none fixed inset-x-0 top-0 z-[90] flex justify-center px-3 pt-[max(0.75rem,env(safe-area-inset-top))]"
+          className="nda-levelup-popup pointer-events-none nda-popup-left fixed z-[90]"
           role="alertdialog"
           aria-label={`レベルアップ Lv${levelUpPop}`}
         >
           <div
             className="font-dot w-full max-w-md rounded-3xl border-2 border-[#a87b14] px-4 py-3 text-center shadow-[0_4px_0_#6e4f08,0_16px_36px_rgba(74,48,8,0.45)]"
-            style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)", transform: levelUpLeaving ? "translateY(calc(-100% - 2rem))" : "translateY(0)", opacity: levelUpLeaving ? 0.15 : 1, transition: "transform 0.48s cubic-bezier(0.5,0,0.8,0.4), opacity 0.48s ease-in" }}
+            style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)", opacity: levelUpLeaving ? 0 : 1, transform: levelUpLeaving ? "translateX(-18px)" : "translateX(0)", transition: "opacity 0.5s ease, transform 0.5s ease" }}
           >
-            <p className="text-[22px] font-bold text-[#4a3200]">レベルアップ！ Lv{levelUpPop}</p>
-            <p className="mt-1 text-[13.5px] font-bold text-[#8a6a24]">ジュエルとガチャチケットをもらった！</p>
-            <img src={gachaTicketArt} alt="" aria-hidden="true" draggable={false} style={{ display: "block", width: 190, maxWidth: "72%", margin: "8px auto 2px", objectFit: "contain", filter: "drop-shadow(0 4px 6px rgba(0,0,0,0.35))" }} />
-            <div className="mt-2 flex justify-center">
-              <TitleBadge titleId={profile.data.titleId} level={levelUpPop} width={196} />
+            <p className="flex items-center gap-2.5 text-left text-[17px] font-bold text-[#4a3200]">
+              <img src={gachaTicketArt} alt="" aria-hidden="true" draggable={false} className="h-9 w-9 shrink-0 object-contain" />
+              レベルアップ！ Lv{levelUpPop}
+            </p>
+            <div className="mt-1.5 flex justify-start pl-11">
+              <TitleBadge titleId={profile.data.titleId} level={levelUpPop} width={150} />
             </div>
           </div>
         </div>
