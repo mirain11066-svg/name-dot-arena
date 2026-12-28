@@ -7951,7 +7951,16 @@ export function App() {
   // （titleState!=="gone"）は従来どおりタイトルBGMが最優先。
   const [storyBgmUrl, setStoryBgmUrl] = useState<string | null>(null);
   const storyBgmSilence = titleState === "gone" && tab === "story" && storyBgmUrl === "";
-  const effectiveBgmUrl: string | null = titleState !== "gone" ? titleBgmUrl : storyBgmSilence ? null : tab === "story" && storyBgmUrl ? storyBgmUrl : homeBgmUrl;
+  // nda-firstflow-bgm-v1 (2026-12-29 未來指示「初回、タイトル画面
+  // タップでBGM消えるように。アバター作成完了で森のBGM流れる
+  // ように」): 初回は開始タップ(titleState="leaving")でタイトル
+  // BGMを止め、暗転・アバター作成中は無音。アバター作成完了
+  // (playerName/playerAvatar入り)でストーリー側が森BGM
+  // 「翠の迷い森」を流す。名前決定後〜明転の無音
+  // (nda-name-to-fadein-silence-v1)はこれで上書き。
+  // 既存プレイヤー(firstFlowでない)は従来どおり。
+  const firstFlowSilence = firstFlow && (titleState === "leaving" || (titleState === "gone" && (!playerName || !playerAvatar)));
+  const effectiveBgmUrl: string | null = firstFlowSilence ? null : titleState !== "gone" ? titleBgmUrl : storyBgmSilence ? null : tab === "story" && storyBgmUrl ? storyBgmUrl : homeBgmUrl;
   useEffect(() => {
     const candidates = [menuBgmUrl, homeBgm2Url, homeBgm3Url, homeBgm4Url, homeBgm5Url, homeBgm6Url, homeBgm7Url, takadaThemeUrl, inmuKingUrl, hiunCityBgmUrl]; // 7=てーん（高田健志で解放） 8=INMU KING（野獣先輩で解放） 9=ヒウンシティ（SPカード入手で解放、いずれもランダムには入らない）
     if (homeAppearance.bgm !== "random") {
@@ -8000,7 +8009,7 @@ export function App() {
     // 鳴っているタイトルBGMを短くフェードアウトして止め、タップ・
     // フォーカス等の再開イベントでも鳴らさない（リスナーを張らない）。
     // 明転して平原BGMへ切り替わった時点で通常再生に戻る。
-    try { document.documentElement.dataset.ndaNameFadeinSilence = storyBgmSilence ? "v1" : ""; } catch { /* ignore */ }
+    try { document.documentElement.dataset.ndaNameFadeinSilence = storyBgmSilence ? "v1" : ""; document.documentElement.dataset.ndaFirstflowBgm = firstFlowSilence ? "silence" : effectiveBgmUrl ? "playing" : ""; } catch { /* ignore */ }
     if (effectiveBgmUrl === null) {
       menuBgmRef.current?.pause(0.25);
       homeBgmFadeRef.current = false; // 明転後の平原BGMは長いクロスフェードで遅らせない
@@ -8079,7 +8088,7 @@ export function App() {
       window.removeEventListener("pageshow", start);
       document.removeEventListener("visibilitychange", start);
     };
-  }, [tab, battleActive, rankBgmActive, effectiveBgmUrl, openingEligible, titleState, storyBgmSilence]); // nda-name-to-fadein-silence-v1
+  }, [tab, battleActive, rankBgmActive, effectiveBgmUrl, openingEligible, titleState, storyBgmSilence, firstFlowSilence]); // nda-firstflow-bgm-v1
 
   return (
     <div

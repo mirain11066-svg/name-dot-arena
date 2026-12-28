@@ -111,7 +111,6 @@ import bgGrassland from "./assets/story-bg-grassland-v2.webp"; // ニディア�
 // 利用規約原文で商用・ゲーム利用・加工OK、クレジット任意を確認）。
 import storyBgmForestUrl from "./assets/story-bgm-forest.mp3";
 import storyBgmPlainsUrl from "./assets/story-bgm-plains.mp3";
-import titleBgmUrl from "./assets/title-bgm.mp3"; // nda-ep1-bgm-v1 タイトル／暗転〜名前決定前はタイトルBGM「冒険の書をひらく朝」継続（nda-name-to-fadein-silence-v1で名前決定後〜明転は無音）
 import bgGloria from "./assets/story-bg-gloria-v2.webp"; // グロリア山・岩山
 import bgGari from "./assets/story-bg-gari-v2.webp"; // ガリ雪原・吹雪
 import bgRugariaMt from "./assets/story-bg-rugaria-mt-v2.webp"; // ルーガリア山地・凍湖
@@ -1858,45 +1857,29 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
   }, [screen, play?.ep.n, clearFirst]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const inOpening = openingActive && opStage !== null;
-  // nda-ep1-bgm-v1 (2026-12-29 未來指示「第1話でも広場、森ではBGM流すように、アリーナ王国のBgmも流すように」):
-  // 広場は平原BGM「草原を渡る旅人」、森は「翠の迷い森」、
-  // 王国到着・別れ場面はnullでホーム（王国／城下町）BGMへ戻す。
-  // バトル中はバトルBGM（null）。
-  // nda-name-to-fadein-silence-v1 (2026-12-29 未來指示「ゲーム
-  // スタートで、名前決めてから明転するまではBGMなしに。タイトル
-  // 画面はもちろん鳴る」): タイトル画面と、暗転独白〜アバター／
-  // 名前作成（名前決定前）はタイトルBGM「冒険の書をひらく朝」を
-  // 継続する。名前が決まった瞬間（プロフィール保存完了で
-  // playerNameが入った時点）から、広場で「目を開けると」行に
-  // 明転するまでは ""（明示的な無音）。明転した行から平原BGM。
-  // 名前が既にある既存プレイヤーのオープニングも、暗転〜明転は
-  // 同じく無音にする（決定済みの名前で明転を待つ間）。
+  // nda-firstflow-bgm-v1 (2026-12-29 未來指示「初回、タイトル画面
+  // タップでBGM消えるように。アバター作成完了で森のBGM流れる
+  // ように」): 初回オープニングは開始タップでタイトルBGMが止まり
+  // (App側)、暗転独白〜アバター作成中は無音("")。アバター作成
+  // 完了(playerName入り)した瞬間から森BGM「翠の迷い森」を流し、
+  // 広場・石像・森を通して継続する。王国到着・別れ場面はnullで
+  // ホーム（王国／城下町）BGMへ戻す。バトル中はバトルBGM(null)。
+  // 名前決定後〜明転の無音(nda-name-to-fadein-silence-v1)と
+  // 広場の平原BGMはオープニングではこれで上書き。
+  // オープニング以外の話プレイは従来どおり場面連動。
   useEffect(() => {
     let url: string | null = null;
     if (screen !== "battle") {
       if (openingActive) {
         const line = adv?.lines[Math.min(adv.idx, adv.lines.length - 1)];
         const scene = line?.scene ?? "";
-        // 名前決定後〜明転前: プロフィール完了直後の遷移中
-        // （opStage="profile"でplayerName入り）と、広場会話の
-        // 目を開ける前の暗転2行（opStage="plaza"・scene="dark"）。
-        const beforeFadeIn = !!playerName && (
-          opStage === "profile"
-          || opStage === "dark"
-          || (opStage === "plaza" && scene === "dark")
-        );
-        if (beforeFadeIn) {
-          url = ""; // 無音（ホームBGMへ落とさない）
-          // 明転した瞬間に平原BGMが遅れず鳴るよう、無音の間に
-          // 取得＋デコードだけ済ませておく（再生はしない）。
-          void loadAudioBuffer(storyBgmPlainsUrl);
+        if (scene === "arrive" || scene === "farewell") url = null; // 王国BGM（ホームBGM）
+        else if (playerName) url = storyBgmForestUrl; // アバター作成完了〜森BGM
+        else {
+          url = ""; // タイトルタップ後〜アバター作成完了まで無音
+          // 完了した瞬間に遅れず鳴るよう取得＋デコードだけ済ませる
+          void loadAudioBuffer(storyBgmForestUrl);
         }
-        else if (scene === "arrive" || scene === "farewell") url = null; // 王国BGM（ホームBGM）
-        else if (adv && (adv.bg === bgForest || adv.bg === bgForestDeep)) url = storyBgmForestUrl;
-        else if (adv && adv.bg === bgPlaza) url = storyBgmPlainsUrl;
-        else if (opStage === "forest-btn") url = storyBgmForestUrl;
-        else if (opStage === "statue-btn" || opStage === "plaza" || opStage === "statue") url = storyBgmPlainsUrl;
-        else url = titleBgmUrl; // 暗転独白・名前決定前のプロフィール待ち
       } else if (adv && (adv.bg === bgForest || adv.bg === bgForestDeep)) url = storyBgmForestUrl;
       else if (adv && adv.bg === bgGrassland) url = storyBgmPlainsUrl;
       else if (play && screen !== "select") {
@@ -1905,7 +1888,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
       }
     }
     onStoryBgmChange?.(url);
-  }, [adv, play, screen, openingActive, opStage, playerName, onStoryBgmChange]); // nda-name-to-fadein-silence-v1 名前決定の瞬間に無音へ切り替える
+  }, [adv, play, screen, openingActive, opStage, playerName, onStoryBgmChange]); // nda-firstflow-bgm-v1 アバター作成完了の瞬間に森BGMへ
   useEffect(() => () => onStoryBgmChange?.(null), [onStoryBgmChange]);
   const currentEnemy = play ? enemyFor(play.ep, play.wave) : null;
 
