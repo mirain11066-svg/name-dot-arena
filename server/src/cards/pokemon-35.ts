@@ -495,7 +495,7 @@ export function centiskorchCard(name) {
   };
 }
 // マルヤクデ（キョダイマックス） (fixed SR, player spec 2026-12-17):
-// はつねつポケモン, ファイア・リーフ, HP1310 (pinned),
+// はつねつポケモン, ヒート・リーフ, HP1310 (pinned),
 // こうげき40, すばやさ36. もらいび (battle.tsx).
 // Also ダイキノコ on マルヤクデ (game.ts centiskorchGigantamaxForm).
 // Art embedded-art/centiskorch-gigantamax-art.webp.
@@ -519,7 +519,7 @@ export function centiskorchGigantamaxCard(name) {
     skill2Desc: "巨大な炎の渦を遠距離から敵全体へ巻き起こす。命中した相手のこうげきを30%の確率で1段階低下させる。使った後は2ターン使えない。",
     skill2Element: "flame",
     abilityName: "もらいび",
-    abilityDesc: "ファイアの攻撃を受けると無効化し、こうげきが1段階上昇する。",
+    abilityDesc: "ヒートの攻撃を受けると無効化し、こうげきが1段階上昇する。",
     appearance: { ...base.appearance, species: "centiskorch-gigantamax" },
   };
 }

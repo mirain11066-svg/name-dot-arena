@@ -128,7 +128,7 @@ export function duoCard(name: string): GeneratedCard {
 // ラブリー element, with a dedicated cute pixel sprite drawn
 // from the official art the user supplied. ひゃくれつ肉球
 // (melee, power 240) is a flurry of red-glowing paw punches;
-// 火炎の術 (ファイア, ranged, power 195) breathes a huge
+// 火炎の術 (ヒート, ranged, power 195) breathes a huge
 // flame and always leaves the target やけど状態 for 2 turns.
 // When ウィスパー is in the same party, the two fuse into
 // ブチニャン at battle start (handled in the battle view).
@@ -387,11 +387,11 @@ export function keitaCard(name: string): GeneratedCard {
 
 // The Futon-chan names (布団ちゃん and every alias / search
 // name the user listed for him) always summon Futon-chan:
-// HP 170, ノーン element carrying ファイア as a sub element,
+// HP 170, ノーン element carrying ヒート as a sub element,
 // epithet 支配の魔神. His illustration is the bead-style dot
 // picture the user sent, used as-is in sprite.tsx (species
 // "futon"). 魔神流フルパワークッキング (melee,
-// ファイア, power 245) slams a flaming pan-ful of food into
+// ヒート, power 245) slams a flaming pan-ful of food into
 // the target; 怒涛の講釈 (ranged, all-target, ノーン, power
 // 75) floods every opponent with an endless lecture and has
 // a medium chance to leave each in 幻状態 for 2 turns. His
@@ -467,7 +467,7 @@ export function futonCard(name: string): GeneratedCard {
 }
 
 // The Mokou names (もこう and his aliases) always summon
-// Mokou: ファイア element carrying ノーン as a sub element,
+// Mokou: ヒート element carrying ノーン as a sub element,
 // with a dedicated pixel sprite drawn from the photo the user
 // sent (messy black hair, black sunglasses, a white shirt
 // with dark piping, arms crossed). マンダは初手竜舞や！

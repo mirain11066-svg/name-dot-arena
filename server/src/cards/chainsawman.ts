@@ -279,7 +279,7 @@ export function sdsMerlinCard(name: string): GeneratedCard {
   return extraFixedCard(name, { epithet: "暴食の罪", classId: "mage", elementId: "psycho", subElementId: "dark", hp: 555, atk: 39, spd: 33, form: "humanoid", species: "sdsmerlin", skin: "#ffe0d0", hair: "#1a1a22", primary: "#5e2a8a", secondary: "#ffffff", accent: "#f4c92f", s1: ["絶対強制解除（アブソリュートキャンセル）", 215, "psycho"], d1: "絶対強制解除で敵1体の魔法を遠距離から解き放つ。30%の確率で相手を封印状態にする。", s2: ["パーフェクトキューブ", 155, "dark"], d2: "パーフェクトキューブの結界で敵全体を遠距離から閉じ込める。20%の確率で相手を混乱状態にする。", ab: ["無限（インフィニティ）", "攻撃が命中したとき、20%の確率で自分のこうげきが1段階アップする。"] });
 }
 // エスカノール固定カード (nda-escanor-spec-v2, 2026-12-18):
-// プレイヤー指定仕様 UR・傲慢の罪・ファイア/ブレイブ・
+// プレイヤー指定仕様 UR・傲慢の罪・ヒート/ブレイブ・
 // HP1080・こうげき42・すばやさ36。絵は添付準拠の生成
 // ドット絵 embedded-art/sdsecanor-art.webp。
 export const SDSESCANOR_NAMES = ["エスカノール", "えすかのーる", "エスカノール（七つの大罪）", "七つの大罪のエスカノール", "傲慢の罪エスカノール", "ライオン・シン", "Escanor"];

@@ -308,7 +308,7 @@ export function venusaurGigantamaxCard(name: string): GeneratedCard {
   };
 }
 
-// ヒトカゲ: the flame on its tail must never go out. ファイア,
+// ヒトカゲ: the flame on its tail must never go out. ヒート,
 // with ひのこ and かえんほうしゃ.
 export function charmanderCard(name: string): GeneratedCard {
   return {
@@ -352,7 +352,7 @@ export function charmanderCard(name: string): GeneratedCard {
 }
 
 // リザード: Charmander's evolution — sharper, prouder, its tail
-// flame burning hotter. ファイア, ほのおのパンチ and
+// flame burning hotter. ヒート, ほのおのパンチ and
 // かえんほうしゃ.
 export function charmeleonCard(name: string): GeneratedCard {
   return {
@@ -396,7 +396,7 @@ export function charmeleonCard(name: string): GeneratedCard {
 }
 
 // リザードン: the family's final form — wings wide, its tail
-// flame roaring. ファイア with a ドラゴン claw and the family's
+// flame roaring. ヒート with a ドラゴン claw and the family's
 // ultimate ブラストバーン.
 export function charizardCard(name: string): GeneratedCard {
   return {
@@ -440,11 +440,11 @@ export function charizardCard(name: string): GeneratedCard {
 }
 
 // リザードン（キョダイマックス） (fixed SSR, player
-// spec 2026-12-17): かえんポケモン, ファイア・ドラゴン,
+// spec 2026-12-17): かえんポケモン, ヒート・ドラゴン,
 // HP1350 (pinned), こうげき44, すばやさ40. Ability
 // もうか: damage dealt +20% at/below half HP
-// (battle.tsx). キョダイゴクエン 270 遠単 ファイア,
-// やけど30%; ダイバーン 140 遠全 ファイア CT2,
+// (battle.tsx). キョダイゴクエン 270 遠単 ヒート,
+// やけど30%; ダイバーン 140 遠全 ヒート CT2,
 // こうげき1段階低下30%. Also reached by item
 // ダイキノコ on リザードン (form in game.ts
 // charizardGigantamaxForm, remaining HP carries

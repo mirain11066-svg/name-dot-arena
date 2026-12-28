@@ -202,12 +202,12 @@ export function cinderaceCard(name) {
 }
 // エースバーン（キョダイマックス） (fixed SSR, player
 // spec 2026-12-17): ストライカーポケモン,
-// ファイア・バトル, HP1310 (pinned in
+// ヒート・バトル, HP1310 (pinned in
 // remapHpForBalance), こうげき44, すばやさ48. Ability
 // リベロ: on attack own element becomes the skill's
 // element, same-type skills +15% (battle.tsx
-// yorPowerLifts). キョダイカキュウ 270 遠単 ファイア,
-// やけど30%; ダイバーン 140 遠全 ファイア CT2,
+// yorPowerLifts). キョダイカキュウ 270 遠単 ヒート,
+// やけど30%; ダイバーン 140 遠全 ヒート CT2,
 // こうげき-1 30%. Also reached by item ダイキノコ on
 // エースバーン (form in game.ts
 // cinderaceGigantamaxForm, remaining HP carries
@@ -1329,7 +1329,7 @@ export function coalossalCard(name) {
     scene: { bgTop: "#4a3410", bgBottom: "#170f04", pattern: "rings", effect: "motes", effectColor: "#e8c85a" }
   };
 }
-// セキタンザン（キョダイマックス） (fixed SR, player spec 2026-12-17): せきたんポケモン, グラウンド・ファイア, HP1370 (pinned), こうげき39, すばやさ24. じょうききかん (battle.tsx). Also ダイキノコ on セキタンザン (game.ts coalossalGigantamaxForm). Art embedded-art/coalossal-gigantamax-art.webp.
+// セキタンザン（キョダイマックス） (fixed SR, player spec 2026-12-17): せきたんポケモン, グラウンド・ヒート, HP1370 (pinned), こうげき39, すばやさ24. じょうききかん (battle.tsx). Also ダイキノコ on セキタンザン (game.ts coalossalGigantamaxForm). Art embedded-art/coalossal-gigantamax-art.webp.
 export function coalossalGigantamaxCard(name) {
   const base = coalossalCard(name);
   return {
@@ -1350,7 +1350,7 @@ export function coalossalGigantamaxCard(name) {
     skill2Desc: "巨大な炎の渦を遠距離から敵全体へ巻き起こす。命中した相手のこうげきを30%の確率で1段階低下させる。使った後は2ターン使えない。",
     skill2Element: "flame",
     abilityName: "じょうききかん",
-    abilityDesc: "ウォータ・ファイアの攻撃を受けた時、すばやさが1段階上昇する。",
+    abilityDesc: "ウォータ・ヒートの攻撃を受けた時、すばやさが1段階上昇する。",
     appearance: { ...base.appearance, species: "coalossal-gigantamax" },
   };
 }

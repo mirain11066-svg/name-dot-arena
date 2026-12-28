@@ -35,7 +35,7 @@ const DEFS = [
       skin: "#d94f2a", hair: "#d94f2a", primary: "#d94f2a", secondary: "#f49a3c", accent: "#ffb703",
       s1: ["火炎ブレス", 130, "flame"], d1: "炎の息を敵全体に遠距離から吹きつける。25%の確率でやけど状態にする。",
       s2: ["噛みつき", 230, "dark"], d2: "鋭い牙で敵1体に近距離から噛みつく。30%の確率で拘束状態にする。",
-      ab: ["火耐性", "ファイア属性のわざで受けるダメージが50%軽減される。"] } },
+      ab: ["火耐性", "ヒート属性のわざで受けるダメージが50%軽減される。"] } },
 ];
 export function reiCards20261228Card(name) {
   const d = DEFS.find((x) => x.aliases.includes(name));
