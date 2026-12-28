@@ -151,7 +151,7 @@ import dopaBossAura from "./assets/story-dopa-boss-aura.webp";
 import dopaLaurel from "./assets/story-dopa-laurel.webp";
 import dopaFrame from "./assets/story-dopa-frame.webp";
 import dopaUnlock from "./assets/story-dopa-unlock.webp";
-import chestGold from "./assets/chest-gold.webp";
+import chestGold from "./assets/chest-gradient.webp"; // nda-ep1-chest-new-v1 第1話宝箱は古くない真新しい虹色宝箱（既存素材、画像生成なし）
 import cpCoin from "./assets/ui-cp-coin.webp";
 import gachaTicket from "./assets/ui-gacha-ticket.webp";
 import chestOpenSe from "./assets/chest-open-se.mp3";
@@ -1321,8 +1321,8 @@ const statueLines = (p: string): Line[] => [
   L("チュリア", "いいわね、マスター。森の道を進んでみましょ。アタシもついていくわ"),
 ];
 const movieLines = (p: string): Line[] => [
-  L("", "デミラの森の道を進むと、木漏れ日の中に古い宝箱が置かれていた。", "chest"),
-  L("チュリア", "あら、マスター。宝箱よ。開けてみましょ♡", "chest"),
+  L("", "デミラの森の道を進むと、木漏れ日の中に真新しい宝箱が置かれていた。虹色に光って、まるで置かれたばかりみたいだ。", "chest"),
+  L("チュリア", "あら、マスター。真新しい宝箱よ。開けてみましょ♡", "chest"),
   L("", "宝箱を開けると、中から青い宝石が光った。300ジュエルを手に入れた！", "chest-open"),
   L("チュリア", "ジュエルはこの世界の通貨よ。王国に戻ったら、ショップでスリーブなどを買うときに使えるの", "chest-open"),
   L("チュリア", "大事に使ってね、マスター♡", "chest-open"),
@@ -2002,7 +2002,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                   </div>
                 )}
                 <img src={chestGold} alt="" draggable={false} className="select-none"
-                  style={{ width: "min(240px,52vw)", objectFit: "contain", filter: "drop-shadow(0 14px 22px rgba(0,0,0,.55))", animation: scene === "chest-open" ? "ndaAdvChest .8s cubic-bezier(.2,1.4,.4,1) both" : "ndaAdvBob 1.8s ease-in-out infinite" }} />
+                  style={{ width: "min(240px,52vw)", objectFit: "contain", filter: "drop-shadow(0 14px 22px rgba(0,0,0,.55)) drop-shadow(0 0 26px rgba(167,139,250,.85))", animation: scene === "chest-open" ? "ndaAdvChest .8s cubic-bezier(.2,1.4,.4,1) both" : "ndaAdvBob 1.8s ease-in-out infinite" }} />
               </div>
             )}
             {adv.cast.map((c, i) => {
