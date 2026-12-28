@@ -65,7 +65,7 @@ import { LoopPlayer, audioCtx, clearMusicDuck, duckMusicExcept, evictAudioBuffer
 import navSummonIcon from "./assets/nav-carddas-gacha.webp"; // nda-bottom-nav-v2 ガチャはカードダス機（召喚陣ではない）
 import castleTownBg from "./assets/castle-town-bg.webp";
 import homeCastleTownBrightBg from "./assets/home-castle-town-bright-bg.webp"; // nda-home-bg-castle-town-bright-v1
-import kingdomPlazaGachaBg from "./assets/kingdom-plaza-gacha-bg.webp"; // nda-ep1-ep2-rewrite-v1 王国広場＋ネームドガチャ機（チュートリアル敵出現・バトル背景）
+import kingdomPlazaGachaBg from "./assets/kingdom-plaza-gacha-bg-v2.webp"; // nda-plaza-gacha-natural-v2 王国広場＋ネームドガチャ機（機械は噴水そばに自然な大きさ・画面内、チュートリアル敵出現・バトル背景）
 import hiunCityBgArt from "./assets/hiun-city-art-v1.webp"; // nda-hiun-city-bg-v1 SPカード「ヒウンシティ」入手で解放されるホーム背景（SPカード絵の横構図を流用・文字なし）
 import magicGacha2Tier from "./assets/magic-gacha-2tier.webp";
 // nda-gacha-tap-instant-v1: 候補1「重いガチャ機」の0.1〜0.5秒切り抜きMP3
