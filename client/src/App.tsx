@@ -6314,7 +6314,7 @@ function ShopView({ cards, mode = "shop" }: { cards: Card[]; mode?: "shop" | "ba
       </h2>
       {/* nda-surume-deep-v3: ジュエルが何か分からないまま登場させない */}
       <p className="font-dot mt-1 text-[13px] font-bold text-[#6b4d12]">ジュエルはバトルやガチャで集まるゲーム内のお金だよ。ここでアイテムと交換できるよ。</p>
-      <p className="font-dot mt-1 text-[13px] font-bold text-[#6b4d12]" style={{ textShadow: "0 1px 0 rgba(255,255,255,0.85)" }}>
+      <p data-nda-shoponly="1" className="font-dot mt-1 text-[13px] font-bold text-[#6b4d12]" style={{ textShadow: "0 1px 0 rgba(255,255,255,0.85)" }}>
         所持 <img src={cpCoinArt} alt="" aria-hidden="true" draggable={false} className="mr-1 inline-block h-[18px] w-[18px] align-[-3px] object-contain" /><span className="text-[16px] font-black text-[#7a5200]">{coins.toLocaleString()}</span>
         <span className="mx-2 text-[#b98d2f]">|</span>
         プレミアムスリーブ <span className="text-[16px] font-black text-[#7a5200]">{seals}枚</span>
@@ -6367,75 +6367,57 @@ function ShopView({ cards, mode = "shop" }: { cards: Card[]; mode?: "shop" | "ba
         </div>
       )}
 
-      {/* nda-shop-shelf-v1: 店内・棚・店員と会話方式 */}
-      <div data-nda-shoponly="1" className="relative mt-3 overflow-hidden rounded-[16px]" style={{ border: "3px solid #6e4f08", boxShadow: "0 6px 0 #4a3405, 0 14px 28px rgba(74,52,5,0.35)" }}>
-        <img src={shopInteriorArt} alt="" aria-hidden="true" draggable={false} className="block h-[300px] w-full object-cover sm:h-[340px]" style={{ imageRendering: "pixelated" }} />
-        {/* 棚の商品（上段・下段） */}
-        {shopItems.map((item, idx) => {
-          const row = idx < 5 ? 0 : 1;
-          const col = idx < 5 ? idx : idx - 5;
-          const cols = row === 0 ? 5 : 4;
-          return (
-            <button key={item.id} type="button" aria-label={`${item.name} ${item.price.toLocaleString()}ジュエル`}
-              onClick={() => { setMsg(null); setError(null); setSelectedShop(item.id); }}
-              className="absolute flex -translate-x-1/2 flex-col items-center"
-              style={{ left: `${12 + col * (76 / Math.max(1, cols - 1))}%`, top: row === 0 ? "30%" : "52%", width: 64 }}>
-              <span className="flex h-[52px] w-[52px] items-center justify-center rounded-[10px]"
-                style={{ background: selectedShop === item.id ? "rgba(255,233,168,0.92)" : "rgba(20,12,4,0.35)", border: selectedShop === item.id ? "2.5px solid #f4c92f" : "2px solid rgba(255,233,168,0.35)", boxShadow: selectedShop === item.id ? "0 0 18px rgba(244,201,47,0.9)" : "0 4px 8px rgba(0,0,0,0.45)", transform: selectedShop === item.id ? "translateY(-5px) scale(1.12)" : undefined, transition: "transform 0.18s ease" }}>
-                {item.icon ? <img src={item.icon} alt="" draggable={false} className="h-[46px] w-[46px] object-contain" style={{ filter: "drop-shadow(0 3px 3px rgba(0,0,0,0.5))" }} />
-                  : <EffectSleeveIcon kind={item.id as EffectSleeveKind} size={34} />}
-              </span>
-              <span className="font-dot mt-0.5 rounded-full px-1.5 text-[10px] font-black text-[#ffe9a8]" style={{ background: "rgba(20,12,4,0.72)", textShadow: "0 1px 0 #000" }}>{item.price.toLocaleString()}</span>
-            </button>
-          );
-        })}
-        {/* 店員（カウンター越し） */}
-        <img src={clerkArt} alt="店員" draggable={false} className="pointer-events-none absolute bottom-0 left-[2%] h-[46%] object-contain"
-          style={{ filter: "drop-shadow(0 6px 8px rgba(0,0,0,0.55))", animation: "nda-shop-clerk-bob 2.6s ease-in-out infinite" }} />
-        {/* 会話吹き出し */}
-        <div className="absolute bottom-[4%] left-[27%] right-[3%] rounded-[14px] px-3.5 py-2.5"
-          style={{ background: "linear-gradient(180deg,#fffdf2,#ffedb8)", border: "2.5px solid #6e4f08", boxShadow: "0 4px 0 rgba(74,52,5,0.8)" }} role="status" aria-live="polite">
-          <p className="font-dot text-[11px] font-black text-[#b98d2f]">店員ミリア</p>
-          <p key={clerkLine} className="font-dot text-[13.5px] font-bold leading-snug text-[#5a3d05]" style={{ animation: "nda-shop-line-in 0.35s ease-out both" }}>{clerkLine}</p>
-          <p className="font-dot mt-1 text-[12px] font-black text-[#7a5200]">
-            <img src={cpCoinArt} alt="" aria-hidden="true" draggable={false} className="mr-1 inline-block h-[16px] w-[16px] align-[-3px] object-contain" />
-            {coins.toLocaleString()} ジュエル
-          </p>
-        </div>
-      </div>
-      {/* 下部商品リスト（会話方式） */}
-      <div data-nda-shoponly="1" className="mt-3 rounded-[14px] p-3" style={{ background: "linear-gradient(180deg,#241708,#170e04)", border: "3px solid #f5f0e0", boxShadow: "0 5px 0 rgba(0,0,0,0.55)" }}>
-        <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
-          {shopItems.map((item) => (
-            <button key={item.id} type="button" onClick={() => { setMsg(null); setError(null); setSelectedShop(item.id); }}
-              aria-label={`${item.name}を選ぶ`}
-              className="font-dot flex items-center gap-2 rounded-[8px] px-2 py-[7px] text-left text-[14px] font-bold"
-              style={{ color: selectedShop === item.id ? "#ffe27a" : "#f5f0e0", background: selectedShop === item.id ? "rgba(244,201,47,0.16)" : "transparent" }}>
-              <span aria-hidden="true" className="w-[18px] shrink-0 text-center" style={{ color: "#ff4d6d" }}>{selectedShop === item.id ? "♥" : ""}</span>
-              <span className="min-w-[86px] text-right">{item.price.toLocaleString()} ジュエル</span>
-              <span aria-hidden="true">-</span>
-              <span className="min-w-0 flex-1 truncate">{item.name}</span>
-              <span className="shrink-0 text-[12px] opacity-80">所持{item.owned}{item.unit}</span>
-            </button>
+      {/* nda-shop-shelf-v2: 棚画面のみ。棚・店員・会話が被らない配置 */}
+      <div data-nda-shelf="1" className="relative mt-3 overflow-hidden rounded-[16px]" style={{ border: "3px solid #6e4f08", boxShadow: "0 6px 0 #4a3405, 0 14px 28px rgba(74,52,5,0.35)" }}>
+        <img src={shopInteriorArt} alt="" aria-hidden="true" draggable={false} className="absolute inset-0 h-full w-full object-cover" style={{ imageRendering: "pixelated" }} />
+        <div className="relative px-2.5 pb-3 pt-3 sm:px-4">
+          {/* 棚：上段5・下段4、商品名と価格つき */}
+          {[shopItems.slice(0, 5), shopItems.slice(5)].map((row, ri) => (
+            <div key={ri} className={ri === 0 ? "" : "mt-1"}>
+              <div className="grid" style={{ gridTemplateColumns: `repeat(${row.length}, minmax(0,1fr))` }}>
+                {row.map((item) => (
+                  <button key={item.id} type="button" aria-label={`${item.name} ${item.price.toLocaleString()}ジュエル 所持${item.owned}${item.unit}`}
+                    onClick={() => { setMsg(null); setError(null); setSelectedShop(item.id); }}
+                    className="flex min-w-0 flex-col items-center px-0.5">
+                    <span className="flex h-[54px] w-[54px] items-center justify-center rounded-[10px] sm:h-[64px] sm:w-[64px]"
+                      style={{ background: selectedShop === item.id ? "rgba(255,233,168,0.95)" : "rgba(255,248,230,0.88)", border: selectedShop === item.id ? "3px solid #f4c92f" : "2px solid rgba(110,79,8,0.65)", boxShadow: selectedShop === item.id ? "0 0 18px rgba(244,201,47,0.95)" : "0 4px 8px rgba(0,0,0,0.45)", transform: selectedShop === item.id ? "translateY(-4px) scale(1.1)" : undefined, transition: "transform 0.18s ease" }}>
+                      {item.icon ? <img src={item.icon} alt="" draggable={false} className="h-[48px] w-[48px] object-contain sm:h-[56px] sm:w-[56px]" style={{ filter: "drop-shadow(0 3px 3px rgba(0,0,0,0.4))" }} />
+                        : <EffectSleeveIcon kind={item.id as EffectSleeveKind} size={36} />}
+                    </span>
+                    <span className="font-dot mt-1 w-full truncate text-center text-[10px] font-black leading-tight text-[#ffe9a8]" style={{ textShadow: "0 1.5px 0 #000, 0 0 6px rgba(0,0,0,0.8)" }}>{item.name}</span>
+                    <span className="font-dot rounded-full px-1.5 text-[10.5px] font-black text-[#ffe9a8]" style={{ background: "rgba(20,12,4,0.78)" }}>{item.price.toLocaleString()}・所持{item.owned}</span>
+                  </button>
+                ))}
+              </div>
+              <div aria-hidden="true" className="mx-1 mt-1 h-[10px] rounded-[3px]" style={{ background: "linear-gradient(180deg,#a9743a,#6e451c)", boxShadow: "0 4px 6px rgba(0,0,0,0.55), inset 0 2px 0 rgba(255,220,160,0.6)" }} />
+            </div>
           ))}
-        </div>
-        {selectedItem && (
-          <div className="mt-2.5 flex flex-wrap items-center gap-2 border-t border-[#f5f0e0]/30 pt-2.5">
-            <p className="font-dot min-w-0 flex-1 text-[13px] font-bold text-[#ffe9a8]">{selectedItem.name}　{selectedItem.price.toLocaleString()}ジュエル（所持{selectedItem.owned}{selectedItem.unit}）</p>
-            <button type="button" disabled={selectedItem.buying || coins < selectedItem.price} onClick={selectedItem.buy}
-              aria-label={`${selectedItem.name}を買う`}
-              className="font-dot rounded-[10px] px-4 py-2 text-[14px] font-black disabled:opacity-45"
-              style={{ background: "linear-gradient(180deg,#ffe27a,#f4c92f 55%,#c98f00)", color: "#5a3a00", border: "1.5px solid #8a5a00", boxShadow: "0 3px 0 #8a5a00" }}>
-              {selectedItem.buying ? "購入中…" : coins < selectedItem.price ? "ジュエル不足" : "買う"}
-            </button>
-            <button data-nda-use="1" type="button" disabled={selectedItem.owned === 0} onClick={selectedItem.use}
-              aria-label={`${selectedItem.name}を${selectedItem.useLabel}カードを選ぶ`}
-              className="font-dot rounded-[10px] px-4 py-2 text-[14px] font-black text-white disabled:opacity-40"
-              style={{ background: "linear-gradient(180deg,#7ac7ff,#2f7bff 55%,#1d4ed8)", border: "1.5px solid #1e3a8a", boxShadow: "0 3px 0 #1e3a8a" }}>
-              {selectedItem.useLabel}
-            </button>
+          {/* 店員＋会話（棚と被らない下段） */}
+          <div className="mt-3 flex items-end gap-2">
+            <img src={clerkArt} alt="店員" draggable={false} className="h-[148px] shrink-0 object-contain sm:h-[168px]"
+              style={{ filter: "drop-shadow(0 6px 8px rgba(0,0,0,0.55))", animation: "nda-shop-clerk-bob 2.6s ease-in-out infinite" }} />
+            <div className="min-w-0 flex-1 rounded-[14px] px-3.5 py-2.5"
+              style={{ background: "linear-gradient(180deg,#fffdf2,#ffedb8)", border: "2.5px solid #6e4f08", boxShadow: "0 4px 0 rgba(74,52,5,0.8)" }} role="status" aria-live="polite">
+              <p className="font-dot text-[11px] font-black text-[#b98d2f]">店員ミリア</p>
+              <p key={clerkLine} className="font-dot text-[13.5px] font-bold leading-snug text-[#5a3d05]" style={{ animation: "nda-shop-line-in 0.35s ease-out both" }}>{clerkLine}</p>
+              <p className="font-dot mt-1 text-[12px] font-black text-[#7a5200]">
+                <img src={cpCoinArt} alt="" aria-hidden="true" draggable={false} className="mr-1 inline-block h-[16px] w-[16px] align-[-3px] object-contain" />
+                {coins.toLocaleString()} ジュエル
+              </p>
+              {selectedItem && (
+                <div className="mt-2 flex flex-wrap items-center gap-2 border-t border-[#b98d2f]/40 pt-2">
+                  <p className="font-dot min-w-0 flex-1 text-[13px] font-black text-[#5a3d05]">{selectedItem.name}　{selectedItem.price.toLocaleString()}ジュエル（所持{selectedItem.owned}{selectedItem.unit}）</p>
+                  <button type="button" disabled={selectedItem.buying || coins < selectedItem.price} onClick={selectedItem.buy}
+                    aria-label={`${selectedItem.name}を買う`}
+                    className="font-dot shrink-0 rounded-[10px] px-5 py-2 text-[15px] font-black disabled:opacity-45"
+                    style={{ background: "linear-gradient(180deg,#ffe27a,#f4c92f 55%,#c98f00)", color: "#5a3a00", border: "1.5px solid #8a5a00", boxShadow: "0 3px 0 #8a5a00" }}>
+                    {selectedItem.buying ? "購入中…" : coins < selectedItem.price ? "ジュエル不足" : "買う"}
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
-        )}
+        </div>
       </div>
 
       <div
@@ -8297,11 +8279,10 @@ export function App() {
 
           {/* Rivals-style centre icon buttons: mail / gift /
               scroll / friend / settings, all into その他. */}
-          <div className="flex shrink-0 items-center gap-1.5 self-center" aria-label="お知らせ・プレゼント・カバン・フレンド・設定">
+          <div className="hidden shrink-0 items-center gap-1.5 self-center md:flex" aria-label="お知らせ・プレゼント・フレンド・設定">
             {[
               { label: t(lang, "mail"), badge: mailBadge, art: iconMail, go: () => goOther("mail") },
               { label: t(lang, "password"), badge: 0, art: iconGift, go: () => goOther("password") },
-              { label: "カバン", badge: 0, art: bagIconArt, go: () => setBagOpen(true) },
               { label: t(lang, "mission"), badge: missionBadge, art: iconScroll, go: () => setTab("mission") },
               { label: t(lang, "friend"), badge: friendRequestBadge, art: iconFriend, go: () => setTab("friend") },
               { label: t(lang, "settings"), badge: 0, art: iconGear, go: () => goOther("settings") },
@@ -8311,7 +8292,7 @@ export function App() {
                 type="button"
                 aria-label={b.badge ? `${b.label}（未読・未受取 ${b.badge}件）` : b.label}
                 onClick={b.go}
-                className={`rivals-top-icon relative ${b.label === "カバン" ? "" : "hidden md:block"}`}
+                className="rivals-top-icon relative"
               >
                 <img src={b.art} alt="" aria-hidden="true" draggable={false} />
                 {!!b.badge && (
