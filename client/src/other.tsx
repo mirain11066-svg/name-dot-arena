@@ -529,7 +529,7 @@ function PasswordView() {
         window.localStorage.setItem("nda-story-v2", JSON.stringify(save));
       } catch { /* ignore */ }
       setError(null);
-      setMessage("ストーリーが全部解放された！　第1話から第14話まで遊べるよ。");
+      setMessage("ストーリーが全部解放された！　マップの全ての場所へ行けるよ。");
       setWord("");
       return;
     }
