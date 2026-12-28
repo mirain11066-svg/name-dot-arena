@@ -112,7 +112,7 @@ import bgIceCave from "./assets/story-bg-ice-cave-v3.webp"; // nda-story-single-
 import bgPort from "./assets/story-bg-port-v3.webp"; // 港町ミナト・夕景と灯台
 import bgVolcano from "./assets/story-bg-volcano-v3.webp"; // 火山地帯・溶岩の川
 import bgSky from "./assets/story-bg-sky-v3.webp"; // 空島スカイア・虹の橋と神殿
-import worldMap from "./assets/story-worldmap-v4.webp"; // 星ドラ風ワールドマップ（選択画面）
+import worldMap from "./assets/story-worldmap-v5.webp"; // nda-story-map-places-v1 場所スポット式ワールドマップ（選択画面）
 // 表情差分（生成・透過済み）
 import faceChuriaHappy from "./assets/story-face-churia-happy.webp";
 import faceChuriaWorry from "./assets/story-face-churia-worry.webp";
@@ -816,6 +816,98 @@ const EPISODES: Episode[] = [
   },
 ];
 
+// nda-story-map-places-v1 (2026-12-29 未來指示): ストーリー選択マップ一新。
+// ひとつの場所にメイン1話、場所によって2話（デミラの森=2・3話、
+// ルーガリア城=9・10話）。場所タップでエリア詳細を開き、メイン／
+// サブのタブで話を選ぶ。次の目的地は赤、サブストーリーは水色、
+// クリア済みは金色、未解放は灰色。既存14話・解放・報酬・
+// あいことば「ストーリーかいほう」は不変。サブは会話のみの短編で
+// 本編進行・報酬に影響せず、読了はセーブのsubClearedに残る。
+type SubStory = {
+  id: string; title: string; req: number; bg: string; summary: string;
+  lines: (p: string) => Line[];
+};
+type StoryPlace = {
+  id: string; name: string; x: number; y: number; eps: number[];
+  subs: SubStory[];
+};
+const STORY_PLACES: StoryPlace[] = [
+  { id: "plaza", name: "広場・アリーナ王国", x: 20, y: 92, eps: [1], subs: [] },
+  { id: "forest", name: "デミラの森", x: 20, y: 75, eps: [2, 3], subs: [
+    { id: "forest-onsen", title: "森の温泉", req: 3, bg: bgForestDeep,
+      summary: "邪気が晴れた森の奥で、小さな温泉を見つけた。",
+      lines: () => [
+        L("", "森の奥、祠の裏手に湯気が立っていた。小さな温泉だ。"),
+        L("レイ", "わあ、温泉だ！　第3話のあと、村の温泉が澄んできたって聞いたけど、ここもだね"),
+        L("チュリア", "カードの子たちも湯気でくつろいでるわ。マスター、少し休んでいきましょ"),
+        C("チュリア", "マスター、足だけでも浸かる？", ["浸かる", "見てるだけ"],
+          [[L("レイ", "あったかい！　疲れが溶けてくみたいだね")],
+           [L("チュリア", "ふふ、見てるだけでも癒やされるわよねぇ")]]),
+        L("レイ", "また来ようね。騒ぎが全部終わったら、みんなでゆっくりさ"),
+      ] },
+  ] },
+  { id: "nidia", name: "ニディア草原", x: 64, y: 87, eps: [4], subs: [
+    { id: "nidia-market", title: "草原の商人市", req: 4, bg: bgGrassland,
+      summary: "助けた商人たちが、草原で小さな市を開いた。",
+      lines: () => [
+        L("", "ニディア草原の街道沿いに、商人たちの屋台が並んでいた。"),
+        L("レイ", "すごい、助けた商人さんたちが市を開いてる！　あの人、ほら、向こうで手を振ってるよ"),
+        L("チュリア", "マスターのおかげで街道が安全になったのよ。お礼に何かくれるみたいね"),
+        C("レイ", "何をもらう？　甘いものと、カードの子のおやつ、どっちがいい？", ["甘いもの", "カードのおやつ"],
+          [[L("レイ", "やった！　ぼくも一口もらっていい？")],
+           [L("チュリア", "ふふ、マスターは本当にカードの子が好きねぇ")]]),
+        L("", "草原の風に、商人たちの笑い声が混じっていた。"),
+      ] },
+  ] },
+  { id: "gloria", name: "グロリア山", x: 60, y: 68, eps: [5], subs: [] },
+  { id: "gari", name: "ガリ雪原", x: 11, y: 33, eps: [6], subs: [] },
+  { id: "rugaria-mt", name: "ルーガリア山地", x: 76, y: 25, eps: [7], subs: [] },
+  { id: "rugaria", name: "ルーガリア王国", x: 24, y: 27, eps: [8], subs: [
+    { id: "rugaria-market", title: "王都の市場", req: 8, bg: bgIceCapital,
+      summary: "騒ぎの合間の、氷の王都の市場めぐり。",
+      lines: () => [
+        L("", "ルーガリア王国の市場は、氷細工と温かい飲み物の屋台で賑わっていた。"),
+        L("ルミ", "レイ、あれ見て！　氷でできたカードの子だよ！　キラキラしてる！"),
+        L("レイ", "本当だ。……街の人たち、笑ってる。守れてよかったなあ"),
+        L("チュリア", "マスター、あの屋台の温かいミルク、レイに買ってあげたら？"),
+        C("レイ", "え、いいの？　じゃあ、みんなの分も……", ["みんなの分買う", "レイの分だけ"],
+          [[L("ルミ", "やったー！　あの人、太っ腹だね！")],
+           [L("レイ", "ありがとう。……半分こしようね、ルミ")]]),
+        L("", "氷の王都に、ほんの少しだけ穏やかな時間が流れた。"),
+      ] },
+  ] },
+  { id: "castle", name: "ルーガリア城", x: 76, y: 46, eps: [9, 10], subs: [] },
+  { id: "ice-cave", name: "氷の洞窟", x: 49, y: 44, eps: [11], subs: [] },
+  { id: "port", name: "港町ミナト", x: 82, y: 67, eps: [12], subs: [
+    { id: "port-lighthouse", title: "港の灯台", req: 12, bg: bgPort,
+      summary: "夕景の港で、灯台守の話を聞いた。",
+      lines: () => [
+        L("", "港町ミナトの灯台は、夕日に染まる海を静かに見守っていた。"),
+        L("レイ", "灯台守のおじいさんが言ってたよ。海の影がいた夜も、灯りだけは消さなかったって"),
+        L("ルミ", "船の明かりをカードの光と間違えてたんだよね、海の子。もう大丈夫かな"),
+        L("チュリア", "ええ。マスターが鎮めてくれたもの。……ねえ、夕日が綺麗よ"),
+        C("レイ", "ねえ、灯台のてっぺんまで登ってみる？", ["登る", "ここで見る"],
+          [[L("ルミ", "わあ、海が全部見える！　すごいすごい！")],
+           [L("レイ", "うん、ここからでも十分綺麗だね")]]),
+        L("", "灯台の明かりが、帰る船をそっと迎えていた。"),
+      ] },
+  ] },
+  { id: "volcano", name: "火山地帯", x: 33, y: 61, eps: [13], subs: [
+    { id: "volcano-onsen", title: "火山の足湯", req: 13, bg: bgVolcano,
+      summary: "火山の麓の村で、足湯に浸かって一休み。",
+      lines: () => [
+        L("", "火山地帯の麓の村に、湯気の立つ足湯があった。"),
+        L("レイ", "村の温泉、少し澄んできたって。よかった……あ、足湯だ！"),
+        L("チュリア", "アタシは熱いのが苦手なのよ。マスターとレイで入ってらっしゃい"),
+        C("レイ", "ねえ、入るよね？", ["入る", "チュリアと見てる"],
+          [[L("レイ", "あったか〜い。空島は寒いってチュリアさんが言ってたし、今のうちに温まっとこう")],
+           [L("チュリア", "ふふ、優しいのねマスター。……でも、足くらい浸けてもいいのよ？")]]),
+        L("レイ", "よし、温まった！　空島、行こう！"),
+      ] },
+  ] },
+  { id: "sky", name: "空島スカイア", x: 78, y: 8, eps: [14], subs: [] },
+];
+
 // ボス話は3ウェーブ、それ以外は2ウェーブ（未來指示）
 const isBossEp = (ep: Episode) => ep.n === 10 || ep.n === EPISODES.length;
 const wavesOf = (ep: Episode) => (isBossEp(ep) ? 3 : 2);
@@ -1150,6 +1242,7 @@ type Save = {
   areaId?: string; unlocked?: number; rewardClaimed?: number[];
   ep1ChestCp?: boolean; // 第1話宝箱300ジュエル取得済み（サーバー側でも二重防止）
   storyUnlockAll?: boolean; // nda-story-unlock-password-v1 あいことば「ストーリーかいほう」で全14話解放（クリア扱いにはしない）
+  subCleared?: string[]; // nda-story-map-places-v1 サブストーリー読了ID（本編進行・報酬には影響しない）
   [k: string]: unknown;
 };
 const SAVE_KEY = "nda-story-v2";
@@ -1582,6 +1675,10 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
   // クリア演出の段階表示が終わるまで次話ボタンを出さない
   const [clearReady, setClearReady] = useState(false);
   const [selEpN, setSelEpN] = useState<number | null>(null); // マップで選択中の話
+  // nda-story-map-places-v1: 選択中のエリアとメイン／サブタブ
+  const [selPlaceId, setSelPlaceId] = useState<string | null>(null);
+  const [selTab, setSelTab] = useState<"main" | "sub">("main");
+  const [selSubId, setSelSubId] = useState<string | null>(null);
 
   // ウェーブ敵：進むほど強く、最終ウェーブが決戦級
   const enemyFor = useCallback((ep: Episode, wave: number) => {
@@ -2450,11 +2547,11 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     );
   }
 
-  // ---- 話選択：星ドラ風ワールドマップ（nda-story-single-v4） ----
-  // 参考画像の要領：俯瞰マップに砂の道がうねり、スポットに
-  // ピンと「ここをタッチ」。歩行ではなくタップ選択方式。
-  // 道はクリア済みが金色に光り、次話スポットは脈動＋光の輪＋
-  // 吹き出しでワクワク感を出す（粒子は少数・CSSのみ）。
+  // ---- 話選択：場所スポット式ワールドマップ（nda-story-map-places-v1） ----
+  // ひとつの場所にメイン1話、場所によって2話。場所タップでエリア
+  // 詳細を開き、メイン／サブのタブで話を選ぶ。色の優先順位は
+  // 次の目的地=赤 ＞ サブストーリー残り=水色 ＞ 全てクリア=金ピカピカ
+  // ＞ 未解放=灰色。歩行ではなくタップ選択方式（マップ歩行は復活させない）。
   const resume = save.resume && save.resume.ep >= 2 && save.resume.ep <= EPISODES.length ? save.resume : null;
   const tutorialPending = save.openingDone && cleared < 1;
   const nextEp = EPISODES.find((e) => e.n > 1 && cleared < e.n) ?? null;
@@ -2462,15 +2559,46 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
   const selClear = cleared >= selEp.n;
   const selUnlocked = selEp.n === 1 || cleared >= selEp.n - 1 || !!save.storyUnlockAll;
   const selRewardDone = (save.rewardClaimed ?? []).includes(selEp.n);
-  // スポット座標（%・下から上へうねる冒険の道）
-  const SPOTS: Record<number, [number, number]> = {
-    1: [20, 93], 2: [40, 88], 3: [18, 82], 4: [46, 76], 5: [24, 69],
-    6: [52, 62], 7: [30, 55], 8: [58, 48], 9: [36, 42], 10: [64, 36],
-    11: [42, 29], 12: [72, 23], 13: [52, 16], 14: [34, 8],
+  const epUnlocked = (n: number) => n === 1 || cleared >= n - 1 || !!save.storyUnlockAll;
+  const subDone = (sub: SubStory) => (save.subCleared ?? []).includes(sub.id);
+  const subUnlocked = (sub: SubStory) => cleared >= sub.req || !!save.storyUnlockAll;
+  // 場所の色（優先順位：目的地赤＞サブ残り水色＞全クリア金＞未解放灰）
+  const placeState = (place: StoryPlace): "next" | "sub" | "gold" | "open" | "locked" => {
+    if (nextEp && place.eps.includes(nextEp.n)) return "next";
+    if (place.subs.some((sub) => !subDone(sub) && subUnlocked(sub))) return "sub";
+    if (place.eps.every((n) => cleared >= n)) return "gold";
+    if (place.eps.some((n) => epUnlocked(n))) return "open";
+    return "locked";
   };
-  const routePts = EPISODES.map((e) => SPOTS[e.n]!);
+  const placeColors = {
+    next: { pin: "#e8321e", ring: "#ff6b57", plate: "#e8321e", label: "つぎはここ" },
+    sub: { pin: "#38bdf8", ring: "#7dd3fc", plate: "#0284c7", label: "サブあり" },
+    gold: { pin: "#f4b92f", ring: "#ffd968", plate: "#b8860b", label: "全クリア" },
+    open: { pin: "#fff8e2", ring: "#c9962e", plate: "rgba(43,28,8,.88)", label: "" },
+    locked: { pin: "#9a958c", ring: "#c9c4ba", plate: "rgba(70,64,54,.9)", label: "" },
+  } as const;
+  const selPlace = STORY_PLACES.find((pl) => pl.id === selPlaceId)
+    ?? STORY_PLACES.find((pl) => pl.eps.includes(selEp.n)) ?? STORY_PLACES[0]!;
+  const selSub = selPlace.subs.find((sub) => sub.id === selSubId) ?? selPlace.subs[0] ?? null;
+  const pickPlace = (place: StoryPlace) => {
+    setSelPlaceId(place.id);
+    const target = place.eps.find((n) => nextEp?.n === n)
+      ?? place.eps.find((n) => cleared < n && epUnlocked(n)) ?? place.eps[0]!;
+    setSelEpN(target);
+    if (place.subs[0]) setSelSubId(place.subs[0].id);
+    try { playSparkleSe(); } catch { /* ignore */ }
+  };
+  const startSub = (sub: SubStory) => {
+    const lines = sub.lines(pName);
+    startAdv(lines, sub.bg, castFor(lines), () => {
+      persist({ subCleared: Array.from(new Set([...(saveRef.current.subCleared ?? []), sub.id])) });
+    }, { skippable: true });
+  };
+  // 冒険の道は場所スポットを話順につなぐ
+  const routePts = STORY_PLACES.map((pl) => [pl.x, pl.y] as [number, number]);
   const routePath = routePts.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x},${y}`).join(" ");
-  const clearedPts = routePts.slice(0, Math.max(1, Math.min(cleared + 1, EPISODES.length)));
+  const clearedPlaceCount = STORY_PLACES.filter((pl) => pl.eps.every((n) => cleared >= n)).length;
+  const clearedPts = routePts.slice(0, Math.max(1, Math.min(clearedPlaceCount + 1, STORY_PLACES.length)));
   const clearedPath = clearedPts.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x},${y}`).join(" ");
   // nda-story-deck-select-v1: 話選択の詳細（出発前）で保存デッキを選べる
   const savedDecks = decksQuery.data?.decks ?? [];
@@ -2479,7 +2607,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     <span className="rounded-full px-2.5 py-0.5 text-[12px] font-black" style={{ background: bg, color }}>{label}</span>
   );
   return (
-    <div data-nda-story="deep-v7" className="font-dot fixed inset-0 z-40 overflow-y-auto" style={{ background: "linear-gradient(180deg,#fdf3d3,#f3dfae)" }}>
+    <div data-nda-story="map-places-v1" className="font-dot fixed inset-0 z-40 overflow-y-auto" style={{ background: "linear-gradient(180deg,#fdf3d3,#f3dfae)" }}>
       <style>{ADV_CSS}</style>
       <div className="mx-auto w-full max-w-[680px] px-3 pb-8 sm:px-4" style={{ paddingTop: "max(.7rem, env(safe-area-inset-top))", paddingBottom: "max(2rem, env(safe-area-inset-bottom))" }}>
         <div className="flex items-center gap-3">
@@ -2493,72 +2621,85 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
           <div className="h-full rounded-full" style={{ width: `${Math.round((cleared / EPISODES.length) * 100)}%`, background: "linear-gradient(90deg,#f4b92f,#ffb703)", boxShadow: "0 0 12px rgba(255,183,3,.9)", transition: "width .6s ease" }} />
         </div>
         <p className="mt-1 px-1 text-[13px] font-bold" style={{ color: "#8a6a24" }}>
-          {nextEp ? `冒険の道は第${nextEp.n}話「${nextEp.title}」へ続いてるよ。スポットをタッチしてね` : "全話クリア！　好きな話をタッチして再挑戦できるよ"}
+          {nextEp ? `次の目的地は第${nextEp.n}話「${nextEp.title}」。場所をタッチしてね` : "全話クリア！　好きな場所をタッチして再挑戦できるよ"}
         </p>
-        {/* ワールドマップ */}
-        <div className="relative mt-2 overflow-hidden rounded-3xl"
-          style={{ border: "3.5px solid #c9962e", boxShadow: "0 16px 38px rgba(122,82,0,.45)", height: "min(58dvh, 560px)", minHeight: 380, animation: "ndaAdvCardIn .5s ease both" }}>
+        {/* 色の凡例：赤=次の目的地／水色=サブ残り／金=全クリア／灰=未解放 */}
+        <div className="mt-1.5 flex flex-wrap gap-1.5 px-1" data-nda-story-map-legend="v1">
+          {chip("赤：次の目的地", "#e8321e")}
+          {chip("水色：サブストーリーあり", "#0284c7")}
+          {chip("金：その場所ぜんぶクリア", "#b8860b")}
+          {chip("灰：未解放", "#6b655a")}
+        </div>
+        {/* ワールドマップ（場所スポット） */}
+        <div className="relative mt-2 overflow-hidden rounded-3xl" data-nda-story-map="places-v1"
+          style={{ border: "3.5px solid #c9962e", boxShadow: "0 16px 38px rgba(122,82,0,.45)", height: "min(62dvh, 600px)", minHeight: 420, animation: "ndaAdvCardIn .5s ease both" }}>
           <img src={worldMap} alt="" draggable={false} aria-hidden="true" decoding="async"
             className="absolute inset-0 h-full w-full select-none"
-            style={{ objectFit: "cover", objectPosition: "50% 50%", animation: "ndaAdvKenBurns 44s ease-in-out infinite alternate" }} />
-          <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(255,248,226,.10), transparent 30%, transparent 78%, rgba(26,16,2,.28))" }} />
+            style={{ objectFit: "cover", objectPosition: "50% 50%" }} />
+          <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(255,248,226,.08), transparent 30%, transparent 80%, rgba(26,16,2,.22))" }} />
           <StoryParticles kind="spark" count={8} />
-          {/* 冒険の道：砂色の点線＋クリア済みは金の光 */}
+          {/* 冒険の道：砂色の点線＋クリア済み区間は金の光 */}
           <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none">
-            <path d={routePath} fill="none" stroke="rgba(90,58,0,.55)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" style={{ strokeWidth: 7 }} />
-            <path d={routePath} fill="none" stroke="#f7e3ac" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="0.1 3.2" vectorEffect="non-scaling-stroke" style={{ strokeWidth: 5, strokeDasharray: "1 9" }} />
+            <path d={routePath} fill="none" stroke="rgba(90,58,0,.5)" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" style={{ strokeWidth: 7 }} />
+            <path d={routePath} fill="none" stroke="#f7e3ac" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" style={{ strokeWidth: 5, strokeDasharray: "1 9" }} />
             {cleared >= 1 && (
               <path d={clearedPath} fill="none" stroke="#ffb703" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"
                 style={{ strokeWidth: 5, strokeDasharray: "1 9", filter: "drop-shadow(0 0 5px rgba(255,183,3,.95))" }} />
             )}
           </svg>
-          {/* スポット */}
-          {EPISODES.map((ep) => {
-            const [x, y] = SPOTS[ep.n]!;
-            const isClear = cleared >= ep.n;
-            const unlocked = ep.n === 1 || cleared >= ep.n - 1 || !!save.storyUnlockAll;
-            const isNext = nextEp?.n === ep.n;
-            const isSel = selEp.n === ep.n;
-            const size = isNext ? 58 : isSel ? 52 : 44;
+          {/* 場所スポット */}
+          {STORY_PLACES.map((place) => {
+            const state = placeState(place);
+            const col = placeColors[state];
+            const isSel = selPlace.id === place.id;
+            const size = state === "next" ? 54 : isSel ? 48 : 42;
+            const firstEp = EPISODES.find((e) => e.n === place.eps[0])!;
             return (
-              <button key={ep.n} type="button" aria-label={`第${ep.n}話「${ep.title}」${unlocked ? "" : "（未解放）"}`}
-                onClick={() => { setSelEpN(ep.n); try { playSparkleSe(); } catch { /* ignore */ } }}
+              <button key={place.id} type="button"
+                aria-label={`${place.name}（${place.eps.map((n) => `第${n}話`).join("・")}${place.subs.length ? "・サブストーリーあり" : ""}）${state === "next" ? "次の目的地" : state === "sub" ? "サブストーリーが残っている" : state === "gold" ? "全てクリア済み" : state === "locked" ? "未解放" : ""}`}
+                data-nda-story-place={place.id} data-state={state}
+                onClick={() => pickPlace(place)}
                 className="nda-adv-btn absolute z-10"
                 style={{
-                  left: `${x}%`, top: `${y}%`, width: size, height: size,
+                  left: `${place.x}%`, top: `${place.y}%`, width: size, height: size,
                   marginLeft: -size / 2, marginTop: -size / 2,
-                  animation: isNext ? "ndaAdvBob 1.15s ease-in-out infinite" : undefined,
+                  animation: state === "next" ? "ndaAdvBob 1.15s ease-in-out infinite" : undefined,
                 }}>
-                {isNext && (
-                  <>
-                    <span aria-hidden="true" className="pointer-events-none absolute rounded-full"
-                      style={{ inset: -13, border: "3px solid rgba(255,217,120,.95)", boxShadow: "0 0 22px rgba(244,185,47,.95)", animation: "ndaAdvPipPulse 1.15s ease-in-out infinite" }} />
-                    <span aria-hidden="true" className="pointer-events-none absolute left-1/2 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[12px] font-black"
-                      style={{ top: -34, transform: "translateX(-50%)", background: "#e11d48", color: "#fff", border: "2px solid #fff", boxShadow: "0 5px 14px rgba(0,0,0,.4)", animation: "ndaAdvBob 1.15s ease-in-out infinite" }}>
-                      ここをタッチ
-                    </span>
-                  </>
+                {(state === "next" || state === "gold") && (
+                  <span aria-hidden="true" className="pointer-events-none absolute rounded-full"
+                    style={{ inset: -12, border: `3px solid ${col.ring}`, boxShadow: `0 0 22px ${col.ring}`, animation: "ndaAdvPipPulse 1.15s ease-in-out infinite" }} />
+                )}
+                {state === "next" && (
+                  <span aria-hidden="true" className="pointer-events-none absolute left-1/2 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[12px] font-black"
+                    style={{ top: -34, transform: "translateX(-50%)", background: "#e8321e", color: "#fff", border: "2px solid #fff", boxShadow: "0 5px 14px rgba(0,0,0,.4)", animation: "ndaAdvBob 1.15s ease-in-out infinite" }}>
+                    つぎはここ
+                  </span>
                 )}
                 <span className="relative block h-full w-full overflow-hidden rounded-full"
                   style={{
-                    border: isSel ? "3.5px solid #fff" : isNext ? "3.5px solid #f4b92f" : "3px solid rgba(255,248,226,.95)",
-                    boxShadow: isNext ? "0 8px 22px rgba(244,185,47,.85)" : "0 6px 16px rgba(26,16,2,.5)",
-                    outline: isSel ? "2.5px solid #e11d48" : undefined,
+                    border: `3.5px solid ${col.pin}`,
+                    boxShadow: state === "gold"
+                      ? "0 0 18px rgba(255,183,3,.95), 0 6px 16px rgba(26,16,2,.5)"
+                      : state === "next" ? "0 8px 22px rgba(232,50,30,.8)"
+                      : state === "sub" ? "0 8px 20px rgba(56,189,248,.8)" : "0 6px 16px rgba(26,16,2,.5)",
+                    outline: isSel ? "2.5px solid #fff" : undefined,
+                    animation: state === "gold" ? "ndaAdvPipPulse 1.6s ease-in-out infinite" : undefined,
                   }}>
-                  <img src={ep.bg} alt="" draggable={false} aria-hidden="true" loading="lazy" decoding="async"
+                  <img src={firstEp.bg} alt="" draggable={false} aria-hidden="true" loading="lazy" decoding="async"
                     className="h-full w-full select-none"
-                    style={{ objectFit: "cover", objectPosition: "50% 32%", filter: unlocked ? undefined : "grayscale(.9) brightness(.7)" }} />
+                    style={{ objectFit: "cover", objectPosition: "50% 32%", filter: state === "locked" ? "grayscale(.9) brightness(.7)" : undefined }} />
                 </span>
-                <span aria-hidden="true" className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-1.5 py-px text-[11px] font-black"
-                  style={{ background: isNext ? "#e11d48" : isClear ? "#3f9e4d" : "rgba(43,28,8,.88)", color: "#fff", border: "1.5px solid #fff" }}>
-                  {ep.n}話
+                {/* 場所名プレート＋話数（2話ある場所は「2・3話」） */}
+                <span aria-hidden="true" className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-2 py-px text-[11px] font-black"
+                  style={{ top: size + 2, background: col.plate, color: "#fff", border: "1.5px solid #fff", boxShadow: "0 3px 8px rgba(0,0,0,.35)" }}>
+                  {place.name}・{place.eps.join("・")}話
                 </span>
-                {isClear && (
+                {state === "gold" && (
                   <img src={dopaLaurel} alt="" draggable={false} aria-hidden="true" loading="lazy" decoding="async"
                     className="pointer-events-none absolute select-none"
-                    style={{ width: 30, height: 30, objectFit: "contain", right: -10, top: -10, filter: "drop-shadow(0 3px 6px rgba(0,0,0,.5))" }} />
+                    style={{ width: 30, height: 30, objectFit: "contain", right: -10, top: -10, filter: "drop-shadow(0 0 6px rgba(255,183,3,.95))" }} />
                 )}
-                {!unlocked && (
+                {state === "locked" && (
                   <img src={dopaUnlock} alt="" draggable={false} aria-hidden="true" loading="lazy" decoding="async"
                     className="pointer-events-none absolute select-none"
                     style={{ width: 26, height: 26, objectFit: "contain", right: -8, top: -8, filter: "grayscale(.75) brightness(.9) drop-shadow(0 3px 6px rgba(0,0,0,.5))" }} />
@@ -2566,13 +2707,118 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               </button>
             );
           })}
-          {/* 章ラベル */}
-          <span aria-hidden="true" className="pointer-events-none absolute left-2 top-2 rounded-full px-2.5 py-1 text-[12px] font-black"
-            style={{ background: "rgba(43,28,8,.78)", color: "#ffe9a8", border: "2px solid rgba(255,217,120,.8)" }}>第2章　邪霊の欠片編</span>
-          <span aria-hidden="true" className="pointer-events-none absolute bottom-2 right-2 rounded-full px-2.5 py-1 text-[12px] font-black"
-            style={{ background: "rgba(43,28,8,.78)", color: "#ffe9a8", border: "2px solid rgba(255,217,120,.8)" }}>第1章　ルーガリア編</span>
         </div>
-        {/* 選択中スポットの詳細 */}
+        {/* エリア詳細：メイン／サブのタブ分け（nda-story-map-places-v1） */}
+        <div key={selPlace.id} className="relative mt-3 overflow-hidden rounded-3xl" data-nda-story-area={selPlace.id}
+          style={{ background: "rgba(255,248,226,.97)", border: "3px solid #c9962e", boxShadow: "0 10px 26px rgba(122,82,0,.3)", animation: "ndaAdvCardIn .35s ease both" }}>
+          <div className="flex flex-wrap items-center gap-2 px-3.5 pt-3">
+            <span className="font-black" style={{ fontSize: "clamp(19px,5.5vw,23px)", color: "#4a3200" }}>{selPlace.name}</span>
+            {placeState(selPlace) === "next" && chip("次の目的地", "#e8321e")}
+            {placeState(selPlace) === "sub" && chip("サブストーリーが残ってる", "#0284c7")}
+            {placeState(selPlace) === "gold" && chip("この場所ぜんぶクリア", "#b8860b")}
+            {placeState(selPlace) === "locked" && chip("未解放", "#6b655a")}
+          </div>
+          <div className="flex gap-2 px-3.5 pt-2.5" role="tablist" aria-label="メインとサブの切り替え">
+            <button type="button" role="tab" aria-selected={selTab === "main"} onClick={() => setSelTab("main")}
+              className="nda-adv-btn min-h-[44px] flex-1 rounded-2xl px-3 py-2 text-[16px] font-black"
+              style={selTab === "main"
+                ? { background: "linear-gradient(180deg,#ffe27a,#f4b92f)", color: "#5a3a00", border: "2.5px solid #a87b14" }
+                : { background: "#fff", color: "#8a5f10", border: "2px solid #d9b96a" }}>
+              メイン（{selPlace.eps.length}話）
+            </button>
+            <button type="button" role="tab" aria-selected={selTab === "sub"} onClick={() => setSelTab("sub")}
+              className="nda-adv-btn min-h-[44px] flex-1 rounded-2xl px-3 py-2 text-[16px] font-black"
+              style={selTab === "sub"
+                ? { background: "linear-gradient(180deg,#7dd3fc,#0284c7)", color: "#fff", border: "2.5px solid #075985" }
+                : { background: "#e0f2fe", color: "#075985", border: "2px solid #7dd3fc" }}>
+              サブ{selPlace.subs.length ? `（${selPlace.subs.length}話）` : ""}
+            </button>
+          </div>
+          <div className="grid gap-2 px-3.5 py-3">
+            {selTab === "main" ? selPlace.eps.map((n) => {
+              const ep = EPISODES.find((e) => e.n === n)!;
+              const isNext = nextEp?.n === n;
+              const isClear = cleared >= n;
+              const unlocked = epUnlocked(n);
+              const selected = selEp.n === n;
+              return (
+                <button key={n} type="button" aria-pressed={selected}
+                  aria-label={`第${n}話「${ep.title}」${isNext ? "（次の目的地）" : isClear ? "（クリア済み）" : unlocked ? "" : "（未解放）"}`}
+                  onClick={() => setSelEpN(n)}
+                  className="nda-adv-btn min-h-[52px] rounded-2xl px-3.5 py-2 text-left"
+                  style={{
+                    background: isNext ? "linear-gradient(180deg,#ff8a7a,#e8321e)" : isClear ? "linear-gradient(180deg,#ffe27a,#f4b92f)" : unlocked ? "#fff" : "#e8e2d4",
+                    color: isNext ? "#fff" : isClear ? "#5a3a00" : unlocked ? "#5a3a00" : "#8a8172",
+                    border: selected ? "3px solid #5a3a00" : `2.5px solid ${isNext ? "#8f1408" : isClear ? "#a87b14" : "#d9b96a"}`,
+                    boxShadow: isClear ? "0 0 14px rgba(255,183,3,.7)" : undefined,
+                  }}>
+                  <span className="block text-[16px] font-black">第{n}話「{ep.title}」{isNext ? "・次の目的地" : isClear ? "・クリア済み" : unlocked ? "" : `・第${n - 1}話クリアで解放`}</span>
+                  <span className="nda-clamp1 block text-[13px] font-bold" style={{ opacity: .85 }}>{ep.summary}</span>
+                </button>
+              );
+            }) : selPlace.subs.length ? selPlace.subs.map((sub) => {
+              const done = subDone(sub);
+              const unlocked = subUnlocked(sub);
+              const selected = selSub?.id === sub.id;
+              return (
+                <button key={sub.id} type="button" aria-pressed={selected}
+                  aria-label={`サブストーリー「${sub.title}」${done ? "（読了）" : unlocked ? "" : `（第${sub.req}話クリアで解放）`}`}
+                  onClick={() => setSelSubId(sub.id)}
+                  className="nda-adv-btn min-h-[52px] rounded-2xl px-3.5 py-2 text-left"
+                  style={{
+                    background: done ? "linear-gradient(180deg,#ffe27a,#f4b92f)" : unlocked ? "linear-gradient(180deg,#bae6fd,#38bdf8)" : "#e8e2d4",
+                    color: done ? "#5a3a00" : unlocked ? "#083344" : "#8a8172",
+                    border: selected ? "3px solid #075985" : `2.5px solid ${done ? "#a87b14" : "#0284c7"}`,
+                    boxShadow: done ? "0 0 14px rgba(255,183,3,.7)" : undefined,
+                  }}>
+                  <span className="block text-[16px] font-black">サブ「{sub.title}」{done ? "・読了" : unlocked ? "" : `・第${sub.req}話クリアで解放`}</span>
+                  <span className="nda-clamp1 block text-[13px] font-bold" style={{ opacity: .85 }}>{sub.summary}</span>
+                </button>
+              );
+            }) : (
+              <p className="rounded-2xl px-4 py-3 text-center text-[14px] font-black" style={{ background: "rgba(56,189,248,.14)", color: "#075985" }}>
+                この場所のサブストーリーはまだないよ
+              </p>
+            )}
+          </div>
+        </div>
+        {/* サブストーリー詳細（サブのタブ） */}
+        {selTab === "sub" && selSub && (
+          <div key={selSub.id} className="relative mt-3 overflow-hidden rounded-3xl" data-nda-story-sub={selSub.id}
+            style={{ background: "rgba(240,249,255,.97)", border: "3px solid #38bdf8", boxShadow: "0 10px 26px rgba(2,132,199,.3)", animation: "ndaAdvCardIn .35s ease both" }}>
+            <div className="flex items-stretch">
+              <span className="relative block shrink-0 overflow-hidden" style={{ width: "clamp(92px,28vw,140px)", minHeight: 110 }}>
+                <img src={selSub.bg} alt="" draggable={false} aria-hidden="true" decoding="async"
+                  className="absolute inset-0 h-full w-full select-none"
+                  style={{ objectFit: "cover", objectPosition: "50% 32%", filter: subUnlocked(selSub) ? undefined : "grayscale(.85) brightness(.75)" }} />
+                <span className="absolute bottom-1.5 left-1.5 rounded-full px-2 py-0.5 text-[12px] font-black" style={{ background: "#0284c7", color: "#fff" }}>サブ</span>
+              </span>
+              <span className="block min-w-0 flex-1 px-3.5 py-3">
+                <span className="flex flex-wrap items-center gap-1.5">
+                  {subDone(selSub) ? chip("読了・金", "#b8860b") : chip("サブストーリー", "#0284c7")}
+                  {!subUnlocked(selSub) && chip(`第${selSub.req}話クリアで解放`, "#6b655a", "#fff3cf")}
+                </span>
+                <span className="mt-1 block font-black leading-tight" style={{ fontSize: "clamp(20px,6vw,25px)", color: "#083344" }}>{selSub.title}</span>
+                <span className="block text-[13px] font-bold" style={{ color: "#0369a1" }}>{selPlace.name}</span>
+                <span className="mt-0.5 block text-[13.5px] font-bold leading-snug" style={{ color: "#155e75" }}>{selSub.summary}</span>
+                <span className="mt-1 block text-[12.5px] font-black" style={{ color: "#0369a1" }}>会話のみの短編だよ。本編の進行には影響しないよ</span>
+              </span>
+            </div>
+            <div className="px-3.5 pb-3.5">
+              {subUnlocked(selSub) ? (
+                <button type="button" onClick={() => startSub(selSub)}
+                  className="nda-adv-btn font-dot w-full rounded-3xl px-6 py-4 text-[20px] font-black"
+                  style={{ background: "linear-gradient(180deg,#7dd3fc,#0284c7)", color: "#fff", border: "3px solid #075985", boxShadow: "0 8px 22px rgba(2,132,199,.45)" }}>
+                  サブ「{selSub.title}」を読む
+                </button>
+              ) : (
+                <p className="rounded-2xl px-4 py-3 text-center text-[14px] font-black" style={{ background: "rgba(107,90,58,.16)", color: "#6b5a3a" }}>第{selSub.req}話をクリアすると解放されるよ</p>
+              )}
+            </div>
+          </div>
+        )}
+        {/* 選択中メイン話の詳細（メインのタブ） */}
+        {selTab === "main" && (
         <div key={selEp.n} className="relative mt-3 overflow-hidden rounded-3xl"
           style={{ background: "rgba(255,248,226,.97)", border: "3px solid #c9962e", boxShadow: "0 10px 26px rgba(122,82,0,.3)", animation: "ndaAdvCardIn .35s ease both" }}>
           <div className="flex items-stretch">
@@ -2669,6 +2915,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
             )}
           </div>
         </div>
+        )}
         {EPISODES.filter((ep) => ep.n >= 2 && cleared >= ep.n && !(save.rewardClaimed ?? []).includes(ep.n)).map((ep) => (
           <div key={`reward-${ep.n}`} className="mt-3">
             {bigButton(`第${ep.n}話の初回クリア報酬を受け取る`, async () => {
