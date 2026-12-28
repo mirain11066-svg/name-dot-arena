@@ -25,7 +25,7 @@ export interface MailDef {
   id: string;
   title: string;
   body: string;
-  /** CP present attached to the mail (0 = notice only). */
+  /** ジュエル present attached to the mail (0 = notice only). */
   presentCp: number;
   dateLabel: string;
 }
@@ -68,8 +68,8 @@ export const CAMPAIGN_DEFS: CampaignDef[] = [
   },
   {
     id: "cp-password",
-    title: "CPプレゼントあいことば",
-    body: "あいことばを入力するとCP500がもらえるよ。あいことばはメールでお知らせしているよ。",
+    title: "ジュエルプレゼントあいことば",
+    body: "あいことばを入力すると500ジュエルがもらえるよ。あいことばはメールでお知らせしているよ。",
     periodLabel: "開催中",
     passwordId: "cp500",
   },
@@ -82,15 +82,15 @@ export const CAMPAIGN_DEFS: CampaignDef[] = [
   },
   {
     id: "cp-max-password",
-    title: "CPマックスあいことば",
-    body: "あいことばを入力すると、CPが99999になるよ。",
+    title: "ジュエルマックスあいことば",
+    body: "あいことばを入力すると、ジュエルが99999になるよ。",
     periodLabel: "開催中",
     passwordId: "cp-max",
   },
   {
     id: "welcome-present",
     title: "ウェルカムプレゼント",
-    body: "メールにCPのプレゼントが届いているよ。その他→メールから受け取ってね。",
+    body: "メールにジュエルのプレゼントが届いているよ。その他→メールから受け取ってね。",
     periodLabel: "開催中",
     passwordId: null,
   },
@@ -142,13 +142,13 @@ export interface PasswordDef {
   /** Accepted spellings, already normalized (see normalizePassword). */
   words: string[];
   rewardLabel: string;
-  /** CP paid out (0 when the reward is the limited card). */
+  /** ジュエル paid out (0 when the reward is the limited card). */
   cp: number;
   /** True when the reward is LIMITED_CARD. */
   limitedCard: boolean;
   /** True when the reward refills summon energy to max. */
   energyMax?: boolean;
-  /** True when the reward sets CP to 99999. */
+  /** True when the reward sets ジュエル to 99999. */
   cpMax?: boolean;
 }
 
@@ -163,7 +163,7 @@ export const PASSWORD_DEFS: PasswordDef[] = [
   {
     id: "cp500",
     words: ["ありがとうcp"],
-    rewardLabel: "CP500",
+    rewardLabel: "500ジュエル",
     cp: 500,
     limitedCard: false,
   },
@@ -177,18 +177,18 @@ export const PASSWORD_DEFS: PasswordDef[] = [
   },
   {
     id: "cp-max",
-    words: ["cpまっくす", "cpmax"],
-    rewardLabel: "CP99999",
+    words: ["cpまっくす", "cpmax", "じゅえるまっくす", "jewelmax"], // nda-jewel-v1 旧あいことばも有効
+    rewardLabel: "99999ジュエル",
     cp: 0,
     limitedCard: false,
     cpMax: true,
   },
   {
     // Release celebration passcode (player request 2026-12-18):
-    // 「リリースサンクス」でCP5000 (nda-release-thanks-v1).
+    // 「リリースサンクス」で5000ジュエル (nda-release-thanks-v1).
     id: "release-thanks",
     words: ["りりーすさんくす"],
-    rewardLabel: "CP5000",
+    rewardLabel: "5000ジュエル",
     cp: 5000,
     limitedCard: false,
   },
@@ -231,7 +231,7 @@ export const mailPresentKey = (mailId: string) => `mail-present:${mailId}`;
 export const passwordKey = (passwordId: string) => `password:${passwordId}`;
 
 // ---- ストーリー報酬 (nda-story-adv-v1, 2026-12-28) ----
-// 第1話はデミラの森の宝箱300CP（nda-story-churia-faces-chest-v1、
+// 第1話はデミラの森の宝箱300ジュエル（nda-story-churia-faces-chest-v1、
 // 襲われる前・1回だけ）。第2〜14話は初回クリアで1回だけ
 // 受け取れる（第11〜14話は nda-story-single-v4 で追加）。
 // 話クリア自体はクライアント進行（localStorage）で、
@@ -251,11 +251,11 @@ export const storyRewardKey = (episode: number) => `story-ep${episode}-v1`;
 // ---- ミッション (player request 2026-12-17) ----
 // 上部巻物アイコンは「その他」ではなくミッション。
 // デイリー（JST日替わり）とメイン（恒常）に分け、
-// 達成でガチャチケット・CP・特別なカードがもらえる。
+// 達成でガチャチケット・ジュエル・特別なカードがもらえる。
 // nda-mission-v1
 export type MissionMetric =
   | "login" | "cardsToday" | "battlesToday" | "winsToday"
-  | "cards" | "cardWins" | "rankWins" | "decks" | "premium" | "scorePlays";
+  | "cards" | "cardWins" | "rankWins" | "decks" | "premium" | "scorePlays" | "movesUsed"; // nda-sorcerer-mission-v1 わざ使用回数
 export interface MissionDef {
   id: string;
   kind: "daily" | "main";
@@ -265,27 +265,31 @@ export interface MissionDef {
   tickets: number;
   cp: number;
   limitedCard?: boolean;
+  /** nda-sorcerer-mission-v1: 報酬カード名（固定カード）と絵のspecies */
+  rewardCardName?: string;
+  rewardCardSpecies?: string;
   rewardLabel: string;
 }
 export const MISSION_DEFS: MissionDef[] = [
   { id: "d-login", kind: "daily", title: "ログインする", metric: "login", target: 1, tickets: 10, cp: 0, rewardLabel: "ガチャチケット10枚" },
-  { id: "d-cards3", kind: "daily", title: "今日カードを3枚入手する", metric: "cardsToday", target: 3, tickets: 0, cp: 300, rewardLabel: "CP300" },
+  { id: "d-cards3", kind: "daily", title: "今日カードを3枚入手する", metric: "cardsToday", target: 3, tickets: 0, cp: 300, rewardLabel: "300ジュエル" },
   { id: "d-cards10", kind: "daily", title: "今日カードを10枚入手する", metric: "cardsToday", target: 10, tickets: 20, cp: 0, rewardLabel: "ガチャチケット20枚" },
-  { id: "d-battle1", kind: "daily", title: "今日バトルを1回する", metric: "battlesToday", target: 1, tickets: 0, cp: 200, rewardLabel: "CP200" },
+  { id: "d-battle1", kind: "daily", title: "今日バトルを1回する", metric: "battlesToday", target: 1, tickets: 0, cp: 200, rewardLabel: "200ジュエル" },
   { id: "d-battle3", kind: "daily", title: "今日バトルを3回する", metric: "battlesToday", target: 3, tickets: 10, cp: 0, rewardLabel: "ガチャチケット10枚" },
-  { id: "d-win1", kind: "daily", title: "今日バトルで1勝する", metric: "winsToday", target: 1, tickets: 0, cp: 500, rewardLabel: "CP500" },
-  { id: "m-cards10", kind: "main", title: "カードを10枚集める", metric: "cards", target: 10, tickets: 0, cp: 500, rewardLabel: "CP500" },
+  { id: "d-win1", kind: "daily", title: "今日バトルで1勝する", metric: "winsToday", target: 1, tickets: 0, cp: 500, rewardLabel: "500ジュエル" },
+  { id: "m-cards10", kind: "main", title: "カードを10枚集める", metric: "cards", target: 10, tickets: 0, cp: 500, rewardLabel: "500ジュエル" },
   { id: "m-cards30", kind: "main", title: "カードを30枚集める", metric: "cards", target: 30, tickets: 30, cp: 0, rewardLabel: "ガチャチケット30枚" },
   { id: "m-cards50-card", kind: "main", title: "カードを50枚集める", metric: "cards", target: 50, tickets: 0, cp: 0, limitedCard: true, rewardLabel: "特別なカード「アリーナの守護者ドッ太」" },
-  { id: "m-cards100", kind: "main", title: "カードを100枚集める", metric: "cards", target: 100, tickets: 0, cp: 2000, rewardLabel: "CP2000" },
+  { id: "m-cards100", kind: "main", title: "カードを100枚集める", metric: "cards", target: 100, tickets: 0, cp: 2000, rewardLabel: "2000ジュエル" },
   { id: "m-cards300", kind: "main", title: "カードを300枚集める", metric: "cards", target: 300, tickets: 100, cp: 0, rewardLabel: "ガチャチケット100枚" },
-  { id: "m-wins5", kind: "main", title: "バトルで通算5勝する", metric: "cardWins", target: 5, tickets: 0, cp: 500, rewardLabel: "CP500" },
+  { id: "m-wins5", kind: "main", title: "バトルで通算5勝する", metric: "cardWins", target: 5, tickets: 0, cp: 500, rewardLabel: "500ジュエル" },
   { id: "m-wins20", kind: "main", title: "バトルで通算20勝する", metric: "cardWins", target: 20, tickets: 30, cp: 0, rewardLabel: "ガチャチケット30枚" },
-  { id: "m-rank1", kind: "main", title: "ランクマッチで1勝する", metric: "rankWins", target: 1, tickets: 0, cp: 1000, rewardLabel: "CP1000" },
+  { id: "m-rank1", kind: "main", title: "ランクマッチで1勝する", metric: "rankWins", target: 1, tickets: 0, cp: 1000, rewardLabel: "1000ジュエル" },
   { id: "m-rank10", kind: "main", title: "ランクマッチで10勝する", metric: "rankWins", target: 10, tickets: 50, cp: 0, rewardLabel: "ガチャチケット50枚" },
-  { id: "m-deck1", kind: "main", title: "デッキを作る", metric: "decks", target: 1, tickets: 0, cp: 300, rewardLabel: "CP300" },
-  { id: "m-score1", kind: "main", title: "降臨に挑戦する", metric: "scorePlays", target: 1, tickets: 0, cp: 500, rewardLabel: "CP500" },
+  { id: "m-deck1", kind: "main", title: "デッキを作る", metric: "decks", target: 1, tickets: 0, cp: 300, rewardLabel: "300ジュエル" },
+  { id: "m-score1", kind: "main", title: "降臨に挑戦する", metric: "scorePlays", target: 1, tickets: 0, cp: 500, rewardLabel: "500ジュエル" },
   { id: "m-premium1", kind: "main", title: "カードをプレミアム化する", metric: "premium", target: 1, tickets: 30, cp: 0, rewardLabel: "ガチャチケット30枚" },
+  { id: "m-moves30-sorcerer", kind: "main", title: "わざを30回使ってみよう！", metric: "movesUsed", target: 30, tickets: 0, cp: 0, rewardCardName: "ソーサラー", rewardCardSpecies: "sorcerer-mission", rewardLabel: "SSRカード「ソーサラー」" }, // nda-sorcerer-mission-v1
 ];
 // JSTの日付キー（デイリー受取・当日カウンタ用）。
 export function missionDayKey(now = Date.now()): string {

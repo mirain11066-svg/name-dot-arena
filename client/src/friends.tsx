@@ -1,6 +1,6 @@
 // フレンド (nda-friend-v1, 2026-12-18): バトル画面上部の
 // フレンドアイコンから。フレンド確認、ID/QR検索で申請、
-// 毎日1回ギフト（ガチャチケ1枚+100CP）。
+// 毎日1回ギフト（ガチャチケ1枚+100ジュエル）。
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import jsQR from "jsqr";
@@ -99,13 +99,13 @@ export function FriendsView({ onChallenge }: {
   });
   const gift = useMutation({
     mutationFn: (userId: string) => api.sendFriendGift({ userId }),
-    onSuccess: () => { setNotice("ギフトを送った！チケット1枚＋100CP"); refresh(); },
+    onSuccess: () => { setNotice("ギフトを送った！チケット1枚＋100ジュエル"); refresh(); },
     onError: fail,
   });
   const claim = useMutation({
     mutationFn: () => api.claimFriendGifts({}),
     onSuccess: (res) => {
-      setNotice(res.claimed ? `ギフト${res.claimed}件！チケット${res.ticketsGained}枚＋${res.cpGained}CP` : "ギフトはないよ");
+      setNotice(res.claimed ? `ギフト${res.claimed}件！チケット${res.ticketsGained}枚＋${res.cpGained}ジュエル` : "ギフトはないよ");
       refresh();
     },
     onError: fail,

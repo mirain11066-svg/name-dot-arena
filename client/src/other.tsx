@@ -276,7 +276,7 @@ function MailView({ hub }: { hub: MailHub | undefined }) {
     mutationFn: async (mailId: string) =>
       await api.claimMailPresent({ mailId }),
     onSuccess: (data) => {
-      setMessage(`プレゼントを受け取った！ CP +${data.cpGained}`);
+      setMessage(`プレゼントを受け取った！ +${data.cpGained}ジュエル`);
       refresh();
     },
     onError: () => setMessage("受け取れなかった。もう一度試してね。"),
@@ -310,8 +310,8 @@ function MailView({ hub }: { hub: MailHub | undefined }) {
     onSuccess: ({ total, done, count }) => {
       setMessage(
         done < count
-          ? `${done}件受け取った！ CP +${total}（残りはもう一度試してね）`
-          : `まとめて受け取った！ ${done}件 CP +${total}`,
+          ? `${done}件受け取った！ +${total}ジュエル（残りはもう一度試してね）`
+          : `まとめて受け取った！ ${done}件 +${total}ジュエル`,
       );
       refresh();
     },
@@ -331,7 +331,7 @@ function MailView({ hub }: { hub: MailHub | undefined }) {
           type="button"
           disabled={bulkClaim.isPending || claim.isPending}
           onClick={() => bulkClaim.mutate(unclaimed.map((mail) => mail.id))}
-          aria-label={`未受取プレゼント${unclaimed.length}件、合計CP${unclaimedCp}をまとめて受け取る`}
+          aria-label={`未受取プレゼント${unclaimed.length}件、合計${unclaimedCp}ジュエルをまとめて受け取る`}
           className="font-dot mt-3 min-h-[52px] w-full rounded-2xl text-[16px] font-bold text-[#4a3200] transition-transform duration-100 active:translate-y-[3px] disabled:opacity-60 motion-safe:animate-pulse"
           style={{
             background:
@@ -343,7 +343,7 @@ function MailView({ hub }: { hub: MailHub | undefined }) {
         >
           {bulkClaim.isPending
             ? "受け取り中…"
-            : `まとめて受け取る（${unclaimed.length}件・CP${unclaimedCp}）`}
+            : `まとめて受け取る（${unclaimed.length}件・${unclaimedCp}ジュエル）`}
         </button>
       )}
       <div className="mt-3 flex flex-col gap-2">
@@ -379,7 +379,7 @@ function MailView({ hub }: { hub: MailHub | undefined }) {
                     {mail.presentCp > 0 &&
                       (mail.presentClaimed
                         ? " ・ プレゼント受取済み"
-                        : ` ・ プレゼント CP${mail.presentCp}`)}
+                        : ` ・ プレゼント ${mail.presentCp}ジュエル`)}
                   </span>
                 </span>
                 <span aria-hidden="true" className="shrink-0 text-[#b96f06]">
@@ -402,7 +402,7 @@ function MailView({ hub }: { hub: MailHub | undefined }) {
                       <span>
                         {claim.isPending
                           ? "受け取り中…"
-                          : `プレゼントを受け取る（CP${mail.presentCp}）`}
+                          : `プレゼントを受け取る（${mail.presentCp}ジュエル）`}
                       </span>
                       <span
                         aria-hidden="true"
@@ -603,7 +603,7 @@ function PasswordView() {
           <div className="w-full max-w-[420px] rounded-2xl p-5" style={panelStyle}>
             <p className="font-dot text-center text-[19px] font-black text-[#b3261e]">データを完全に消す？</p>
             <p className="mt-2 text-center text-[13.5px] leading-relaxed text-[#6b4d12]">
-              カード・CP・チケット・デッキ・Lv・ストーリー進行・名前・アバターが全部消えて、最初からやり直しになるよ。戻せないよ。
+              カード・ジュエル・チケット・デッキ・Lv・ストーリー進行・名前・アバターが全部消えて、最初からやり直しになるよ。戻せないよ。
             </p>
             <div className="mt-4 grid grid-cols-2 gap-2">
               <button type="button" disabled={eraseAll.isPending} onClick={() => setConfirmErase(false)} className="font-dot min-h-[48px] rounded-xl text-[15px] font-black text-[#5a3d05]" style={{ background: "linear-gradient(180deg,#fffdf2,#ffe9a8)", border: "1.5px solid #b98d2f" }}>やめる</button>

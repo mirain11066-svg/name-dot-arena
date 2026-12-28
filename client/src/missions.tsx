@@ -1,12 +1,15 @@
 // ミッション (player request 2026-12-17): 上部巻物
 // アイコンは「その他」ではなくミッション。デイリー／
-// メインに分け、達成でガチャチケット・CP・特別な
+// メインに分け、達成でガチャチケット・ジュエル・特別な
 // カードがもらえる。nda-mission-v1
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./api";
 import { CardView } from "./card";
 import type { Card } from "./game";
+import { FULL_CARD_ART } from "./art/index"; // nda-mission-reward-icon-v1
+import gachaTicketArt from "./assets/ui-gacha-ticket.webp"; // nda-mission-reward-icon-v1
+import cpCoinArt from "./assets/ui-cp-coin.webp"; // nda-mission-reward-icon-v1
 
 const panelStyle = {
   background:
@@ -15,6 +18,35 @@ const panelStyle = {
   boxShadow:
     "0 3px 0 #6e4f08, 0 12px 28px rgba(74,48,8,0.35), inset 0 1.5px 0 #fff",
 } as const;
+
+// nda-mission-reward-icon-v1 (2026-12-28): 報酬は名前だけでなく
+// 小さなアイコンでも確認できるようにする。カード報酬はその
+// カード絵（あれば）、チケット／ジュエルは専用アイコン＋量バッジ。
+function MissionRewardIcon({ m }: { m: { rewardKind?: string; rewardAmount?: number; rewardCardName?: string | null; rewardCardSpecies?: string | null; rewardLabel: string } }) {
+  const cardArt = m.rewardCardSpecies ? FULL_CARD_ART[m.rewardCardSpecies] : undefined;
+  const src = m.rewardKind === "card" ? cardArt?.src : m.rewardKind === "tickets" ? gachaTicketArt : cpCoinArt;
+  const badge = m.rewardKind === "card" ? null : m.rewardKind === "tickets" ? `×${m.rewardAmount ?? 0}` : `${m.rewardAmount ?? 0}`;
+  return (
+    <span
+      className="relative inline-flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl align-middle"
+      style={{ border: "2px solid #a87b14", background: "linear-gradient(180deg,#fffaf0,#f7ead0)", boxShadow: "0 2px 0 #6e4f08" }}
+      role="img"
+      aria-label={`報酬 ${m.rewardLabel}`}
+      title={`報酬：${m.rewardLabel}`}
+    >
+      {src ? (
+        <img src={src} alt="" className="h-full w-full object-cover" style={cardArt ? { objectPosition: cardArt.objectPosition } : undefined} draggable={false} />
+      ) : (
+        <span className="font-dot text-[11px] leading-tight text-[#7a4a00]">カード</span>
+      )}
+      {badge && (
+        <span className="font-dot absolute bottom-0 right-0 rounded-tl-md px-1 text-[10px] leading-tight text-white" style={{ background: "rgba(90,58,0,0.85)" }}>
+          {badge}
+        </span>
+      )}
+    </span>
+  );
+}
 
 export function MissionsView() {
   const [kind, setKind] = useState<"daily" | "main">("daily");
@@ -31,7 +63,7 @@ export function MissionsView() {
     onSuccess: (res) => {
       setNotice(
         res.alreadyOwned && res.cpGained > 0
-          ? `${res.rewardLabel}は所持済み。代わりにCP${res.cpGained}！`
+          ? `${res.rewardLabel}は所持済み。代わりに${res.cpGained}ジュエル！`
           : `${res.rewardLabel}をゲット！`,
       );
       if (res.card && !res.alreadyOwned) setGotCard(res.card as Card);
@@ -74,7 +106,7 @@ export function MissionsView() {
       }
       setNotice(
         cp > 0
-          ? `${done}件まとめてゲット！CP${cp}もゲット！`
+          ? `${done}件まとめてゲット！${cp}ジュエルもゲット！`
           : `${done}件まとめてゲット！`,
       );
     } catch (e) {
@@ -219,8 +251,9 @@ export function MissionsView() {
                   }}
                 />
               </div>
-              <p className="font-dot mt-1 text-[12.5px] text-[#6b4d12]">
-                {m.value}/{m.target}　報酬：{m.rewardLabel}
+              <p className="font-dot mt-1 flex items-center gap-2 text-[12.5px] text-[#6b4d12]">
+                <MissionRewardIcon m={m} />
+                <span>{m.value}/{m.target}　報酬：{m.rewardLabel}</span>
               </p>
             </div>
             {m.claimed ? (

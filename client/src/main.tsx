@@ -51,7 +51,7 @@ try {
     banner = document.createElement("div");
     banner.className = "nda-offline-banner";
     banner.setAttribute("role", "alert");
-    banner.textContent = "通信が切れているよ。つながったら自動で戻るよ。カードやCPは消えていないよ。";
+    banner.textContent = "通信が切れているよ。つながったら自動で戻るよ。カードやジュエルは消えていないよ。";
     document.body.appendChild(banner);
   };
   window.addEventListener("offline", syncOnline);
