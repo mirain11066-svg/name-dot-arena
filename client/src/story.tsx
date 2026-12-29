@@ -2711,7 +2711,12 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
   };
   // 冒険の道は場所スポットを話順につなぐ
   const routePts = STORY_PLACES.map((pl) => [pl.x, pl.y] as [number, number]);
-  const routePath = routePts.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x},${y}`).join(" ");
+  // nda-story-map-locked-hide-v1 (2026-12-29 未來指示「解放されて
+  // ないところのルートやアイコン等々見られないように」): 道は
+  // 次の目的地までだけ描き、未解放先のルートは見せない。
+  const nextPlaceIdx = nextEp ? STORY_PLACES.findIndex((pl) => pl.eps.includes(nextEp.n)) : STORY_PLACES.length - 1;
+  const visibleRoutePts = routePts.slice(0, Math.max(1, nextPlaceIdx + 1));
+  const routePath = visibleRoutePts.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x},${y}`).join(" ");
   const clearedPlaceCount = STORY_PLACES.filter((pl) => pl.eps.every((n) => cleared >= n)).length;
   const clearedPts = routePts.slice(0, Math.max(1, Math.min(clearedPlaceCount + 1, STORY_PLACES.length)));
   const clearedPath = clearedPts.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x},${y}`).join(" ");
@@ -2756,7 +2761,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
         onPointerUp={() => { if (mapDragRef.current?.moved) mapDraggedAtRef.current = Date.now(); mapDragRef.current = null; }}
         onPointerCancel={() => { mapDragRef.current = null; }}
         onClickCapture={(e) => { if (Date.now() - mapDraggedAtRef.current < 250) { e.preventDefault(); e.stopPropagation(); } }}>
-        <div className="relative" style={{ width: "max(190%, 980px)", height: "max(175%, 1250px)" }}>
+        <div className="relative" style={{ width: "clamp(720px, 185%, 1500px)", height: "clamp(1020px, 170%, 1600px)" }}>
         <img src={worldMap} alt="" draggable={false} aria-hidden="true" decoding="async"
           className="absolute inset-0 h-full w-full select-none"
           style={{ objectFit: "cover", objectPosition: "50% 50%" }} />
@@ -2782,7 +2787,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
             const firstEp = EPISODES.find((e) => e.n === place.eps[0])!;
             return (
               <button key={place.id} type="button"
-                aria-label={`${place.name}（${place.eps.map((n) => `「${epTitle(n)}」`).join("")}${place.subs.length ? "・サブストーリーあり" : ""}）${state === "next" ? "次の目的地" : state === "sub" ? "サブストーリーが残っている" : state === "gold" ? "全てクリア済み" : state === "locked" ? "未解放" : ""}`}
+                aria-label={state === "locked" ? "未解放の場所" : `${place.name}（${place.eps.map((n) => `「${epTitle(n)}」`).join("")}${place.subs.length ? "・サブストーリーあり" : ""}）${state === "next" ? "次の目的地" : state === "sub" ? "サブストーリーが残っている" : state === "gold" ? "全てクリア済み" : ""}`}
                 data-nda-story-place={place.id} data-state={state}
                 onClick={() => pickPlace(place)}
                 className="nda-adv-btn absolute z-10"
@@ -2803,6 +2808,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                 )}
                 <span className="relative block h-full w-full overflow-hidden rounded-full"
                   style={{
+                    background: state === "locked" ? "linear-gradient(180deg,#4a4a52,#2c2c34)" : undefined,
                     border: `3.5px solid ${col.pin}`,
                     boxShadow: state === "gold"
                       ? "0 0 18px rgba(255,183,3,.95), 0 6px 16px rgba(26,16,2,.5)"
@@ -2811,14 +2817,18 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                     outline: isSel ? "2.5px solid #fff" : undefined,
                     animation: state === "gold" ? "ndaAdvPipPulse 1.6s ease-in-out infinite" : undefined,
                   }}>
+                  {state === "locked" ? (
+                    <span aria-hidden="true" className="flex h-full w-full items-center justify-center font-black text-[#c9c4ba]" style={{ fontSize: 22, textShadow: "2px 2px 0 #000" }}>？</span>
+                  ) : (
                   <img src={firstEp.bg} alt="" draggable={false} aria-hidden="true" loading="lazy" decoding="async"
                     className="h-full w-full select-none"
-                    style={{ objectFit: "cover", objectPosition: "50% 32%", filter: state === "locked" ? "grayscale(.9) brightness(.7)" : undefined }} />
+                    style={{ objectFit: "cover", objectPosition: "50% 32%" }} />
+                  )}
                 </span>
                 {/* 場所名プレート（端の地点は横へ寄せて見切れさせない） */}
                 <span aria-hidden="true" className="absolute left-1/2 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11.5px] font-black"
                   style={{ top: size + 3, transform: `translateX(${place.x <= 20 ? -18 : place.x >= 76 ? -82 : -50}%)`, background: col.plate, color: "#fff", border: "1.5px solid #fff", boxShadow: "0 3px 8px rgba(0,0,0,.35)" }}>
-                  {place.name}
+                  {state === "locked" ? "？？？" : place.name}
                 </span>
                 {state === "gold" && (
                   <img src={dopaLaurel} alt="" draggable={false} aria-hidden="true" loading="lazy" decoding="async"

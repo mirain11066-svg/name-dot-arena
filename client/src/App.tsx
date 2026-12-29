@@ -224,6 +224,44 @@ function playStockUiSe() { playFileSe(stockUiSe, 0.95); }
 // 押した瞬間に即再生。全体タップ音側では.rivals-navを除外済み
 // なので二重には鳴らない。
 function playBottomNavTapSe() { playFileSe(uiTapSe, 0.9); }
+
+// nda-ponun-fly-v1 (2026-12-29 未來指示「カードを手に入れて、
+// もう一度引くとか別のタブ開いて閉じたら、そのカードとても
+// 小さくなってカードタブにそのまま入ってぽにゅん」「チケット
+// 手に入れたときは右上のところにぽにゅんと入る」)
+function flyPonun(source: HTMLElement | null, target: HTMLElement | null) {
+  if (!source || !target || typeof document === "undefined") return;
+  const sr = source.getBoundingClientRect();
+  const tr = target.getBoundingClientRect();
+  if (!sr.width || !tr.width) return;
+  const clone = source.cloneNode(true) as HTMLElement;
+  clone.setAttribute("aria-hidden", "true");
+  Object.assign(clone.style, {
+    position: "fixed", left: `${sr.left}px`, top: `${sr.top}px`,
+    width: `${sr.width}px`, height: `${sr.height}px`,
+    margin: "0", zIndex: "400", pointerEvents: "none",
+    transformOrigin: "center center",
+  });
+  document.body.appendChild(clone);
+  const dx = tr.left + tr.width / 2 - (sr.left + sr.width / 2);
+  const dy = tr.top + tr.height / 2 - (sr.top + sr.height / 2);
+  const anim = clone.animate([
+    { transform: "translate(0,0) scale(1)", opacity: 1 },
+    { transform: `translate(${dx * 0.55}px, ${dy * 0.45 - 46}px) scale(0.42) rotate(-5deg)`, opacity: 1, offset: 0.55 },
+    { transform: `translate(${dx}px, ${dy}px) scale(0.07) rotate(3deg)`, opacity: 0.95 },
+  ], { duration: 640, easing: "cubic-bezier(.3,.7,.3,1)" });
+  anim.onfinish = () => {
+    clone.remove();
+    target.classList.remove("nda-ponun");
+    void target.offsetWidth;
+    target.classList.add("nda-ponun");
+    window.setTimeout(() => target.classList.remove("nda-ponun"), 560);
+  };
+}
+function cardTabEl(): HTMLElement | null {
+  return document.querySelector<HTMLElement>('.rivals-nav button[aria-label^="カード"]')
+    ?? document.querySelector<HTMLElement>(".rivals-nav");
+}
 // nda-ui-tap-basic-20261227-v1: 基本タップ音（ボタン全般）は
 // 未來添付2026-12-27のmp3だけ。旧版のブラウザ生成（WebAudio
 // 合成）の決定音 playConfirmSe は削除済み
@@ -2272,6 +2310,9 @@ function SummonView({
   }
 
   function reset() {
+    if (summoned && !summoned.alreadyOwned) {
+      flyPonun(document.querySelector<HTMLElement>(".summon-reveal-cardcol"), cardTabEl());
+    }
     emitTut("reset");
     setNameConfirmed(false);
     submitLockRef.current = false;
@@ -2290,6 +2331,15 @@ function SummonView({
     setTicketPos({ x: 0, y: 0 });
     setDialProgress(0);
   }
+
+  const summonedRef = useRef<SummonResult | null>(null);
+  summonedRef.current = summoned;
+  useEffect(() => () => {
+    const cur = summonedRef.current;
+    if (cur && !cur.alreadyOwned) {
+      flyPonun(document.querySelector<HTMLElement>(".summon-reveal-cardcol"), cardTabEl());
+    }
+  }, []);
 
   const accent = summoned
     ? summoned.card.rarity === "normal" || summoned.card.rarity === "rare"
@@ -7589,6 +7639,10 @@ export function App() {
     mutationFn: () => api.claimMyColleLikeTickets({}),
     onSuccess: (r) => {
       if (r.ticketsGained > 0) {
+        flyPonun(
+          document.querySelector<HTMLElement>(".topbar-ticket img"),
+          document.querySelector<HTMLElement>(".topbar-ticket"),
+        );
         setLikeTicketMsg(`いいねチケット +${r.ticketsGained}枚！`);
         window.setTimeout(() => setLikeTicketMsg(null), 3200);
       }

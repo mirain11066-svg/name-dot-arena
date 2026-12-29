@@ -19055,3 +19055,13 @@ button[aria-label^="ソロプレイ（モードセレクト"]:focus-visible {
     linear-gradient(180deg,#ffe97a 0 48%,#e8b81e 49% 100%) !important;
 }
 .nda-dot-entry-btn:active { box-shadow: 0 2px 0 #5a3a00, 2px 2px 0 rgba(43,28,8,.3), inset 0 0 0 2px #fffaf0 !important; }
+
+/* nda-ponun-fly-v1: 飛び込んだ先がぽにゅんと弾む */
+@keyframes ndaPonun {
+  0% { transform: scale(1, 1); }
+  30% { transform: scale(1.14, 0.82); }
+  55% { transform: scale(0.94, 1.1); }
+  75% { transform: scale(1.05, 0.96); }
+  100% { transform: scale(1, 1); }
+}
+.nda-ponun { animation: ndaPonun .55s ease both; transform-origin: center bottom; }
