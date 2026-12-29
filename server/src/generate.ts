@@ -982,6 +982,7 @@ import { OVL_HP } from "./cards/overlord-20261229"; // nda-ovl-98-v1
 import { TAI_HP } from "./cards/toaru-index-20261229"; // nda-tai-86-v1
 import { CN_HP } from "./cards/conan-20261229"; // nda-conan-82-v1
 import { MHK_HP } from "./cards/mahouka-20261229"; // nda-mahouka-78-v1
+import { TATE_HP } from "./cards/tate-20261230"; // nda-tate-96-v1
 import { KORUNI_HP } from "./cards/koruni-20261224"; // nda-koruni-v1
 import { ROHAN_HP } from "./cards/rohan-20261226"; // nda-rohan-v1
 import { JOSUKE_HP } from "./cards/josuke-20261226"; // nda-josuke-v1
@@ -6808,6 +6809,7 @@ function remapHpForBalanceInner(card) {
   if (card.appearance?.species && TAI_HP[card.appearance.species]) return { ...card, hp: TAI_HP[card.appearance.species] }; // nda-tai-86-v1 指定HP
   if (card.appearance?.species && CN_HP[card.appearance.species]) return { ...card, hp: CN_HP[card.appearance.species] }; // nda-conan-82-v1 指定HP
   if (card.appearance?.species && MHK_HP[card.appearance.species]) return { ...card, hp: MHK_HP[card.appearance.species] }; // nda-mahouka-78-v1 指定HP
+  if (card.appearance?.species && TATE_HP[card.appearance.species]) return { ...card, hp: TATE_HP[card.appearance.species] }; // nda-tate-96-v1 指定HP
   if (card.appearance?.species && OPM_HP[card.appearance.species]) return { ...card, hp: OPM_HP[card.appearance.species] }; // nda-opm-99-v1 指定HP
   if (card.appearance?.species && BLUELOCK_HP[card.appearance.species]) return { ...card, hp: BLUELOCK_HP[card.appearance.species] }; // nda-bluelock-98-v1 指定HP
   if (card.appearance?.species && ENEN_HP[card.appearance.species]) return { ...card, hp: ENEN_HP[card.appearance.species] }; // nda-enen-100-v1 指定HP
