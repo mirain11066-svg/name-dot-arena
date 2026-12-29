@@ -216,6 +216,8 @@ import { ART as ART_sorcerer_v1 } from "./sorcerer-v1"; // nda-sorcerer-mission-
 import { ART as ART_bluelock98 } from "./bluelock98"; // nda-bluelock-98-v1
 import { ART as ART_opm99 } from "./opm99"; // nda-opm-99-v1
 import { ART as ART_inuyasha99 } from "./inuyasha99"; // nda-inuyasha-99-v1
+import { ART as ART_tyrant_worm_v2 } from "./tyrant-worm-v2"; // nda-tyrant-worm-v2
+import { ART as ART_captain_crow_v2 } from "./captain-crow-v2"; // nda-captain-crow-v2
 import { ART as ART_jojo } from "./jojo";
 import { ART as ART_hunterhunter } from "./hunterhunter";
 import { ART as ART_hunterhunter_add } from "./hunterhunter-add";
@@ -668,7 +670,9 @@ export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string
   ...ART_sorcerer_v1, // nda-sorcerer-mission-v1 新規絵
   ...ART_bluelock98, // nda-bluelock-98-v1 新規絵
   ...ART_opm99, // nda-opm-99-v1 新規絵
-  ...ART_inuyasha99, // nda-inuyasha-99-v1 新規絵（最末尾）
+  ...ART_inuyasha99, // nda-inuyasha-99-v1 新規絵
+  ...ART_tyrant_worm_v2, // nda-tyrant-worm-v2 差し替え絵・旧絵より後勝ち（最末尾）
+  ...ART_captain_crow_v2, // nda-captain-crow-v2 差し替え絵・旧絵より後勝ち（最末尾）
 };
 
 export const ITEM_ART: Record<string, { src: string; objectPosition: string }> = {

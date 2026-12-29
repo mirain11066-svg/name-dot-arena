@@ -19224,3 +19224,100 @@ button[aria-label^="ソロプレイ（モードセレクト"]:focus-visible {
   clip-path:polygon(0 8px,4px 8px,4px 4px,8px 4px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px));
 }
 .nda-room-choice-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #5a3a00 !important}
+
+/* nda-topui-dot-v1 (2026-12-29 未來指示「あいことばなどの上部
+   UIアイコン枠、さらに上の上部UIも全て同じ要領で」): メール・
+   あいことば・カバン・ミッション・フレンド・設定のアイコン枠
+   (rivals-top-icon: ガチャ上部/バトル入口/PC上部中央で共通)と、
+   その上段のプレイヤー名・Lv・称号/ジュエル/カード枚数/
+   チケット枚数の枠(topbar-plate/topbar-orb)を、フリー・ルーム
+   と同じゲーム風シンプルドット(白＋空色＋金・太い輪郭・硬い
+   段差影・二段塗り)に統一。生成枠絵(--ui-icon-frame/
+   --ui-btn-plate/カード枚数メダル/称号枠絵)と羊皮紙感・過剰な
+   金装飾は外す。配置・寸法・flex配分・バッジ件数・タップ導線は
+   不変。バッジ/いいねチケット+Nがはみ出す枠(アイコン/チケット)
+   にはclip-pathを付けず件数を見切れさせない。 */
+.topbar-plate{
+  background:
+    radial-gradient(rgba(124,199,255,.35) 1.4px,transparent 1.5px) 0 0/9px 9px,
+    linear-gradient(180deg,#ffffff 0 48%,#dff2ff 49% 100%) !important;
+  border:3px solid #5a3a00 !important;
+  border-radius:0 !important;
+  box-shadow:0 4px 0 #5a3a00,4px 4px 0 rgba(43,28,8,.28),inset 0 0 0 2px #fffaf0 !important;
+  color:#2a1c00 !important;
+  padding-left:10px !important;
+  padding-right:10px !important;
+}
+.topbar-player,.topbar-cp{
+  clip-path:polygon(0 6px,3px 6px,3px 3px,6px 3px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 3px,calc(100% - 3px) 3px,calc(100% - 3px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 3px) calc(100% - 6px),calc(100% - 3px) calc(100% - 3px),calc(100% - 6px) calc(100% - 3px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 3px),3px calc(100% - 3px),3px calc(100% - 6px),0 calc(100% - 6px));
+}
+.topbar-ticket{clip-path:none !important}
+.topbar-player:active{transform:translateY(2px);box-shadow:0 2px 0 #5a3a00,2px 2px 0 rgba(43,28,8,.28),inset 0 0 0 2px #fffaf0 !important}
+.topbar-plate span{color:#5a3a00 !important;text-shadow:none !important}
+.topbar-player-name{color:#20303c !important;text-shadow:2px 2px 0 #ffe9a8 !important}
+.topbar-plate .nda-topbar-lv{
+  background:linear-gradient(180deg,#7cc7ff 0 48%,#2f9be8 49% 100%) !important;
+  border:2px solid #14506e !important;
+  border-radius:0 !important;
+  box-shadow:2px 2px 0 rgba(20,80,110,.45) !important;
+  color:#ffffff !important;
+  text-shadow:1px 1px 0 #14506e !important;
+}
+.topbar-player .nda-title-badge{
+  background:linear-gradient(180deg,#ffe97a 0 48%,#f4c92f 49% 100%) !important;
+  border:2px solid #5a3a00 !important;
+  box-shadow:2px 2px 0 rgba(90,58,0,.55) !important;
+}
+.topbar-player .nda-title-badge>img{display:none !important}
+.topbar-player .nda-title-badge>span{color:#5a3a00 !important;text-shadow:none !important}
+.topbar-cp .nda-cp-num{color:#5a3a00 !important;text-shadow:2px 2px 0 #ffe9a8 !important}
+.topbar-coin-art{filter:drop-shadow(2px 2px 0 rgba(90,58,0,.45)) !important;animation:none !important}
+.topbar-ticket .nda-ticket-label{color:#14506e !important}
+.topbar-ticket>span>span:last-child{color:#5a3a00 !important;text-shadow:2px 2px 0 #ffe9a8 !important}
+.topbar-ticket>span>span:last-child>span{color:#14506e !important;text-shadow:none !important}
+.topbar-ticket>button{
+  border-radius:0 !important;
+  border:2px solid #ffffff !important;
+  box-shadow:2px 2px 0 rgba(90,20,40,.55) !important;
+}
+.topbar-orb{
+  background:linear-gradient(180deg,#ffffff 0 48%,#dff2ff 49% 100%) !important;
+  border:3px solid #14506e !important;
+  border-radius:0 !important;
+  box-shadow:0 4px 0 #14506e,4px 4px 0 rgba(10,50,80,.28),inset 0 0 0 2px #ffffff !important;
+  clip-path:none !important;
+}
+.topbar-orb-art{display:none !important}
+.topbar-orb span{color:#14506e !important;text-shadow:none !important}
+.topbar-orb span:first-of-type{margin-top:0 !important;color:#2f7fb8 !important}
+.topbar-orb span:last-child{color:#5a3a00 !important;text-shadow:1px 1px 0 #ffe9a8 !important}
+.rivals-top-icon{
+  background:
+    radial-gradient(rgba(124,199,255,.35) 1.4px,transparent 1.5px) 0 0/9px 9px,
+    linear-gradient(180deg,#ffffff 0 48%,#dff2ff 49% 100%) !important;
+  border:3px solid #5a3a00 !important;
+  border-radius:0 !important;
+  box-shadow:0 4px 0 #5a3a00,4px 4px 0 rgba(43,28,8,.28),inset 0 0 0 2px #fffaf0 !important;
+  padding:7px !important;
+  filter:none !important;
+  clip-path:none !important;
+}
+.rivals-top-icon:active{transform:translateY(3px);box-shadow:0 1px 0 #5a3a00,1px 1px 0 rgba(43,28,8,.28),inset 0 0 0 2px #fffaf0 !important}
+.rivals-top-icon>span[aria-hidden="true"]{
+  border-radius:0 !important;
+  border:2px solid #ffffff !important;
+  box-shadow:2px 2px 0 rgba(90,20,40,.55) !important;
+  z-index:2;
+}
+@media (max-width:767px){
+  .topbar-plate{padding-left:5px !important;padding-right:5px !important}
+  .nda-sp-battle-icons .rivals-top-icon{
+    background:
+      radial-gradient(rgba(124,199,255,.35) 1.4px,transparent 1.5px) 0 0/9px 9px,
+      linear-gradient(180deg,#ffffff 0 48%,#dff2ff 49% 100%) !important;
+    padding:6px !important;
+  }
+}
+@media (min-width:1024px){
+  .topbar-ticket{padding-left:12px !important;padding-right:12px !important}
+}
