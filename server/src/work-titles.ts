@@ -81,3 +81,4 @@ for (let i = 1; i <= 100; i++) WORK_BY_SPECIES[`ft${String(i).padStart(3,"0")}`]
 for (let i = 1; i <= 100; i++) WORK_BY_SPECIES[`ts${String(i).padStart(3,"0")}`] = "転生したらスライムだった件"; // nda-tensura-100-v1
 for (let i = 1; i <= 100; i++) WORK_BY_SPECIES[`rz${String(i).padStart(3,"0")}`] = "Re:ゼロから始める異世界生活"; // nda-rezero-94-v1
 for (let i = 1; i <= 100; i++) WORK_BY_SPECIES[`sao${String(i).padStart(3,"0")}`] = "ソードアート・オンライン"; // nda-sao-92-v1
+for (let i = 1; i <= 100; i++) WORK_BY_SPECIES[`ovl${String(i).padStart(3,"0")}`] = "オーバーロード"; // nda-ovl-98-v1

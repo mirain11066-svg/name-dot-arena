@@ -55,6 +55,7 @@ import { FT_RARITY } from "./cards/fairytail-20261229"; // nda-fairytail-100-v1
 import { TS_RARITY } from "./cards/tensura-20261229"; // nda-tensura-100-v1
 import { RZ_RARITY } from "./cards/rezero-20261229"; // nda-rezero-94-v1
 import { SAO100_RARITY } from "./cards/sao-20261229"; // nda-sao-92-v1
+import { OVL_RARITY } from "./cards/overlord-20261229"; // nda-ovl-98-v1
 import { KORUNI_RARITY } from "./cards/koruni-20261224"; // nda-koruni-v1
 import { ROHAN_RARITY } from "./cards/rohan-20261226"; // nda-rohan-v1
 import { JOSUKE_RARITY } from "./cards/josuke-20261226"; // nda-josuke-v1
@@ -1821,6 +1822,7 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   if (species && TS_RARITY[species]) return TS_RARITY[species] as StrengthRarity; // nda-tensura-100-v1
   if (species && RZ_RARITY[species]) return RZ_RARITY[species] as StrengthRarity; // nda-rezero-94-v1
   if (species && SAO100_RARITY[species]) return SAO100_RARITY[species] as StrengthRarity; // nda-sao-92-v1
+  if (species && OVL_RARITY[species]) return OVL_RARITY[species] as StrengthRarity; // nda-ovl-98-v1
   if (species && OPM_RARITY[species]) return OPM_RARITY[species] as StrengthRarity; // nda-opm-99-v1
   if (species && BLUELOCK_RARITY[species]) return BLUELOCK_RARITY[species] as StrengthRarity; // nda-bluelock-98-v1
   if (species && ENEN_RARITY[species]) return ENEN_RARITY[species] as StrengthRarity; // nda-enen-100-v1

@@ -221,6 +221,7 @@ import { ART as ART_fairytail100 } from "./fairytail100"; // nda-fairytail-100-v
 import { ART as ART_tensura100 } from "./tensura100"; // nda-tensura-100-v1
 import { ART as ART_rezero100 } from "./rezero100"; // nda-rezero-94-v1
 import { ART as ART_sao100 } from "./sao100"; // nda-sao-92-v1
+import { ART as ART_ovl100 } from "./ovl100"; // nda-ovl-98-v1
 import { ART as ART_genos_saitama_v2 } from "./genos-saitama-v2"; // nda-genos-v2 nda-saitama-art-v2
 import { ART as ART_tyrant_worm_v2 } from "./tyrant-worm-v2"; // nda-tyrant-worm-v2
 import { ART as ART_captain_crow_v2 } from "./captain-crow-v2"; // nda-captain-crow-v2
@@ -684,6 +685,7 @@ export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string
   ...ART_tensura100, // nda-tensura-100-v1 新規絵（最末尾）
   ...ART_rezero100, // nda-rezero-94-v1 新規絵（最末尾）
   ...ART_sao100, // nda-sao-92-v1 新規絵（最末尾）
+  ...ART_ovl100, // nda-ovl-98-v1 新規絵（最末尾）
   ...ART_genos_saitama_v2, // nda-genos-v2 nda-saitama-art-v2 差し替え絵・旧絵より後勝ち（最末尾）
 };
 

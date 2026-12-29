@@ -113,9 +113,11 @@ import { fairytailCard } from "./fairytail-20261229"; // nda-fairytail-100-v1
 import { tensuraCard } from "./tensura-20261229"; // nda-tensura-100-v1
 import { rezeroCard } from "./rezero-20261229"; // nda-rezero-94-v1
 import { sao100Card } from "./sao-20261229"; // nda-sao-92-v1
+import { ovlCard } from "./overlord-20261229"; // nda-ovl-98-v1
 import { genos20261229Card } from "./genos-20261229"; // nda-genos-v2
 export function recentFixedCard(name) {
   const gns = genos20261229Card(name); if (gns) return gns; // nda-genos-v2 ジェノス乃木憂助仕様で既存上書き・species genos維持
+  const ovlc = ovlCard(name); if (ovlc) return ovlc; // nda-ovl-98-v1 オーバーロード98枚・同名は候補経由
   const saoc = sao100Card(name); if (saoc) return saoc; // nda-sao-92-v1 ソードアート・オンライン92枚・同名は候補経由
   const rzc = rezeroCard(name); if (rzc) return rzc; // nda-rezero-94-v1 Re:ゼロ94枚・同名は候補経由
   const tsc = tensuraCard(name); if (tsc) return tsc; // nda-tensura-100-v1 転生したらスライムだった件98枚・同名は候補経由
