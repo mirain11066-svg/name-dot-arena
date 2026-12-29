@@ -67,6 +67,11 @@ import art57 from "./assets/story-enemy-v2-57.webp"; // nda-story-hadi-v1
 import art58 from "./assets/story-enemy-v2-58.webp"; // nda-story-hadi-v1
 import art59 from "./assets/story-enemy-v2-59.webp"; // nda-story-hadi-v1
 import art60 from "./assets/story-enemy-v2-60.webp"; // nda-story-hadi-v1
+import art61 from "./assets/story-enemy-v2-61.webp"; // nda-story-hadi-oasis-v1 隊商宿の荷物モンスター
+import art62 from "./assets/story-enemy-v2-62.webp"; // nda-story-hadi-oasis-v1
+import art63 from "./assets/story-enemy-v2-63.webp"; // nda-story-hadi-oasis-v1
+import art64 from "./assets/story-enemy-v2-64.webp"; // nda-story-hadi-oasis-v1
+import artQueenBoss from "./assets/hadiopatra-boss.webp"; // nda-story-hadi-oasis-v1 女王ハディオパトラ（ボス敵・透過・レアリティなし）
 
 export type StoryEnemyKind = {
   id: string; area: string; name: string; epithet: string;
@@ -79,7 +84,7 @@ export type StoryEnemyKind = {
   ab: [string, string];
 };
 type Row = [string,string,string,string,string,number,number,number,string,[string,number,string,string],[string,number,string,string],[string,string]];
-const ART = [art01,art02,art03,art04,art05,art06,art07,art08,art09,art10,art11,art12,art13,art14,art15,art16,art17,art18,art19,art20,art21,art22,art23,art24,art25,art26,art27,art28,art29,art30,art31,art32,art33,art34,art35,art36,art37,art38,art39,art40,art41,art42,art43,art44,art45,art46,art47,art48,art49,art50,art51,art52,art53,art54,art55,art56,art57,art58,art59,art60];
+const ART = [art01,art02,art03,art04,art05,art06,art07,art08,art09,art10,art11,art12,art13,art14,art15,art16,art17,art18,art19,art20,art21,art22,art23,art24,art25,art26,art27,art28,art29,art30,art31,art32,art33,art34,art35,art36,art37,art38,art39,art40,art41,art42,art43,art44,art45,art46,art47,art48,art49,art50,art51,art52,art53,art54,art55,art56,art57,art58,art59,art60,art61,art62,art63,art64,artQueenBoss];
 const ROWS: Row[] = [
 ["forest", "きのこのこ", "森の小さな案内人", "leaf", "lovely", 0.92, 0.9, 34, "sr", ["かさパンチ", 150, "leaf", "敵1体に近距離から攻撃する。"], ["ほうしシャワー", 90, "leaf", "敵全体に遠距離から攻撃する。30%の確率で毒状態にする。"], ["かさの守り", "大きなかさで雨も攻撃も受け止める。"]],
 ["forest", "はっぱうさぎ", "葉っぱ耳の跳ねっ子", "leaf", "wind", 0.88, 1.02, 52, "sr", ["はっぱキック", 160, "brave", "敵1体に近距離から攻撃する。"], ["このはの舞", 100, "wind", "敵全体に遠距離から攻撃する。相手のすばやさを1段階下げる。"], ["耳は葉っぱ", "日光を浴びると元気になる。"]],
@@ -141,6 +146,14 @@ const ROWS: Row[] = [
 ["pyramid", "ファラオのこ", "金と空色の仮面の子", "light", "dark", 1.05, 1.16, 44, "ur", ["かりめんビーム", 200, "light", "敵1体に遠距離から攻撃する。30%の確率で封印状態にする。"], ["ほうたいの舞", 130, "dark", "敵全体に遠距離から攻撃する。"], ["輝く仮面", "仮面はいつも磨かれている。"]],
 ["pyramid", "スカラベ", "金色の甲虫の守り手", "metal", "light", 1.0, 1.1, 50, "ssr", ["きんの角", 190, "metal", "敵1体に近距離から攻撃する。"], ["たいようの光", 0, "light", "味方全体のこうげきを1段階上げる。"], ["太陽の甲虫", "朝日を浴びると元気になる。"]],
 ["pyramid", "せきぞうゴーレム", "古代の石像の番人", "earth", "metal", 1.4, 1.12, 20, "ur", ["せきぞうパンチ", 220, "earth", "敵1体に近距離から攻撃する。30%の確率でひるみ状態にする。"], ["じめんゆらし", 140, "earth", "敵全体に近距離から攻撃する。"], ["模様の体", "体に古い模様が刻まれている。"]],
+// nda-story-hadi-oasis-v1 隊商宿のオアシス専用敵4種（荷物モンスター・透過・レアリティなし表示はバトル側共通）
+["caravan-oasis", "ランタンのこ", "隊商宿の明かり番", "flame", "metal", 1.05, 1.14, 42, "ur", ["ほのおの眼光", 210, "flame", "敵1体に遠距離から攻撃する。30%の確率でやけど状態にする。"], ["ランタンの熱波", 130, "flame", "敵全体に遠距離から攻撃する。"], ["消えない明かり", "砂嵐の中でも明かりが消えない。"]],
+["caravan-oasis", "じゅうたんのこ", "空色絨毯の巻きつき名人", "wind", "lovely", 1.12, 1.1, 40, "ur", ["じゅうたんしめ", 200, "wind", "敵1体に近距離から攻撃する。30%の確率で拘束状態にする。"], ["すなの舞", 120, "earth", "敵全体に遠距離から攻撃する。相手のすばやさを1段階下げる。"], ["ふさふさの房", "房を揺らして砂を払う。"]],
+["caravan-oasis", "すいとうのこ", "泉の水を守る水筒", "water", "earth", 1.18, 1.08, 34, "ssr", ["みずしぶきプレス", 200, "water", "敵1体に近距離から攻撃する。"], ["オアシスのしぶき", 120, "water", "敵全体に遠距離から攻撃する。相手のこうげきを1段階下げる。"], ["たっぷりの水", "体の中に泉の水をためている。"]],
+["caravan-oasis", "ふくろのこ", "香辛料袋のいたずらっ子", "leaf", "creepy", 1.0, 1.12, 46, "ssr", ["こうしんりょうパンチ", 200, "leaf", "敵1体に近距離から攻撃する。30%の確率で混乱状態にする。"], ["色とりどりの粉", 120, "psycho", "敵全体に遠距離から攻撃する。30%の確率で幻状態にする。"], ["香りの袋", "近づくとスパイスの香りがする。"]],
+// nda-story-hadi-oasis-v1 ピラミッド最奥ボス。女王ハディオパトラ
+// 本人が呪いのカードに魅入られた姿（通常の敵プールには混ぜない）。
+["pyramid-boss", "ハディオパトラ", "呪いのカードに魅入られた女王", "dark", "psycho", 1.35, 1.18, 44, "ur", ["蛇の女王の眼光", 230, "dark", "敵1体に遠距離から攻撃する。30%の確率で恐怖状態にする。"], ["呪いのカードの波動", 140, "psycho", "敵全体に遠距離から攻撃する。30%の確率で封印状態にする。"], ["娘への愛情", "大事な娘を守りたい気持ちが、呪いの力に変えられている。"]],
 ];
 export const STORY_ENEMY_KINDS: StoryEnemyKind[] = ROWS.map((r, i) => ({
   id: `se-v2-${i + 1}`, area: r[0], name: r[1], epithet: r[2],

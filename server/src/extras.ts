@@ -247,9 +247,19 @@ export const STORY_REWARDS: Record<number, { cp: number; tickets: number }> = {
   14: { cp: 6000, tickets: 50 },
   // nda-story-hadi-v1 第15話は戦闘なし話（会話のみで初回報酬）
   15: { cp: 3000, tickets: 30 }, 16: { cp: 4800, tickets: 42 },
-  17: { cp: 5400, tickets: 45 }, 18: { cp: 8000, tickets: 60 },
+  // nda-story-hadi-oasis-v1 第18話「隊商宿のオアシス」挿入、
+  // ピラミッドは第19話へ繰り下げ(報酬額は旧第18話のまま)。
+  17: { cp: 5400, tickets: 45 }, 18: { cp: 6400, tickets: 52 },
+  19: { cp: 8000, tickets: 60 },
 };
-export const storyRewardKey = (episode: number) => `story-ep${episode}-v1`;
+// nda-story-hadi-oasis-v1: 第19話ピラミッドは旧第18話の報酬キー
+// story-ep18-v1を継承する(受取済みが二重受取にならない)。
+// 新第18話隊商宿のオアシスは新キーで、旧ピラミッド受取済みでも
+// 受け取れる。
+export const storyRewardKey = (episode: number) =>
+  episode === 19 ? "story-ep18-v1"
+  : episode === 18 ? "story-ep18-oasis-v1"
+  : `story-ep${episode}-v1`;
 
 // ---- ミッション (player request 2026-12-17) ----
 // 上部巻物アイコンは「その他」ではなくミッション。

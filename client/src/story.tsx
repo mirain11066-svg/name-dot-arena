@@ -1,3 +1,22 @@
+// nda-story-hadi-oasis-v1 (2026-12-29 未來指示「さらにピラミッド
+// 行く前に隊商宿のオアシスのストーリー追加」「女王がボス。王女の
+// ことが大事たまらなく好きすぎるあまり呪いのカードに魅入られた。
+// 本筋に一貫性ある濃いストーリーにして」「クレオパトラみたいな
+// ボスになってピラミッド最奥で戦う。名前はハディオパトラ」):
+// 第18話「隊商宿のオアシス」(Lv55・2ウェーブ・6400ジュエル+
+// チケット52枚)を流砂の洞窟の後・ピラミッドの前に挿入し、
+// ピラミッドは第19話へ繰り下げ。女王ハディオパトラ(通常/魅入ら
+// れたボス/正気に戻る3差分)はピラミッド最奥の最終ウェーブの
+// ボス敵(レアリティなし・透過)で、戦後は呪いが解けて母娘が
+// 和解する。呪いのカードは邪霊化現象で封印の邪気を吸った
+// カードで、強い愛情につけ込む(欠片そのものではない)。
+// セーブ移行(hadiOasisV1): 旧第18話ピラミッドクリア済み
+// (cleared>=18)は19へ、報酬受取済み18は19へ、再開18は19へ
+// 移し、未クリア化・報酬二重受取を防ぐ。サーバー報酬キーも
+// 第19話が旧story-ep18-v1を継承し、第18話は新キー
+// (server/src/extras.ts storyRewardKey)。既存14話・サブ3件・
+// チュートリアル・public/config.jsは不変。あいことば
+// 「ストーリーかいほう」は全19話解放。
 // nda-story-hadi-v1 (2026-12-29 未來指示「ストーリー、エリアを
 // さらに増やして」「新キャラも、ハディ王国の王女」「砂漠は火山の
 // 左側」「ハディ砂漠、ピラミッド、流砂の洞窟、ハディ王国戦闘なし
@@ -180,6 +199,7 @@ import bgHadiKingdom from "./assets/story-bg-hadi-kingdom-v1.webp"; // nda-story
 import bgHadiDesert from "./assets/story-bg-hadi-desert-v1.webp"; // nda-story-hadi-v1 ハディ砂漠・砂丘とオアシス
 import bgQuicksandCave from "./assets/story-bg-quicksand-cave-v1.webp"; // nda-story-hadi-v1 流砂の洞窟・流砂の滝と石扉
 import bgPyramid from "./assets/story-bg-pyramid-v1.webp"; // nda-story-hadi-v1 ピラミッド・石像と入口
+import bgCaravanOasis from "./assets/story-bg-caravan-oasis-v1.webp"; // nda-story-hadi-oasis-v1 隊商宿のオアシス・宿とテントと泉、遠くにピラミッド
 import worldMap from "./assets/story-worldmap-v6.webp"; // nda-story-hadi-v1 砂漠（火山の左）・ハディ王国・ピラミッド・流砂の洞窟入りのワールドマップ
 // 表情差分（生成・透過済み）
 import faceChuriaHappy from "./assets/story-face-churia-happy.webp";
@@ -233,6 +253,9 @@ import aminaNormal from "./assets/amina-normal.webp"; // nda-story-hadi-v1 ハ�
 import aminaSerious from "./assets/amina-serious.webp"; // アミーナ（真剣）
 import aminaSurprise from "./assets/amina-surprise.webp"; // アミーナ（驚き）
 import aminaSad from "./assets/amina-sad.webp"; // アミーナ（悲しみ）
+import hadiopatraNormal from "./assets/hadiopatra-normal.webp"; // nda-story-hadi-oasis-v1 女王ハディオパトラ（通常）
+import hadiopatraBoss from "./assets/hadiopatra-boss.webp"; // ハディオパトラ（呪いのカードに魅入られたボス姿・蛇の冠）
+import hadiopatraFreed from "./assets/hadiopatra-freed.webp"; // ハディオパトラ（正気に戻る・涙ぐむ母）
 // nda-story-battle-bg-v1 シーンごとに生成したバトル背景（全14話分）
 import battleBgPlaza from "./assets/story-bg-plaza-v5.webp"; // nda-ancient-plaza-gacha-v1 第1話バトル背景もボロボロの古いガチャつき広場（同絵）
 import battleBgForest from "./assets/story-battle-bg-forest.webp";
@@ -253,7 +276,7 @@ const BATTLE_BG_BY_EP: Record<number, string> = {
   5: battleBgGloria, 6: battleBgGari, 7: battleBgRugariaMt, 8: battleBgIceCapital,
   9: battleBgCastle, 10: battleBgGachaRoom, 11: battleBgIceCave, 12: battleBgPort,
   13: battleBgVolcano, 14: battleBgSky,
-  16: bgHadiDesert, 17: bgQuicksandCave, 18: bgPyramid, // nda-story-hadi-v1 新エリアのバトル背景（専用背景と同絵）
+  16: bgHadiDesert, 17: bgQuicksandCave, 18: bgCaravanOasis, 19: bgPyramid, // nda-story-hadi-v1 / nda-story-hadi-oasis-v1 新エリアのバトル背景（専用背景と同絵）
 };
 import { api } from "./api";
 import type { Card } from "./game";
@@ -387,7 +410,7 @@ function particleKindForBg(bg: string): ParticleKind {
   if (bg === bgForest || bg === bgForestDeep || bg === bgDemiraForest || bg === bgForestShrine || bg === bgEp2Forest) return "leaf";
   if (bg === bgGachaRoom) return "mist";
   if (bg === bgGloria || bg === bgVolcano) return "ember";
-  if (bg === bgGrassland || bg === bgPort || bg === bgNidiaPlains || bg === bgHadiKingdom || bg === bgHadiDesert || bg === bgPyramid) return "light";
+  if (bg === bgGrassland || bg === bgPort || bg === bgNidiaPlains || bg === bgHadiKingdom || bg === bgHadiDesert || bg === bgCaravanOasis || bg === bgPyramid) return "light";
   return "spark";
 }
 function StoryParticles({ kind, count = 12 }: { kind: ParticleKind; count?: number }) {
@@ -483,6 +506,12 @@ function faceFor(who: string, text: string, scene: string): string | null {
     if (/枯れ|減って|守れ|悲し|ごめん|申し訳|失/.test(text)) return aminaSad;
     if (/封印|戦|行きます|お願い|力を貸|決着|鎮め|守り/.test(text)) return aminaSerious;
     return aminaNormal;
+  }
+  if (who === "ハディオパトラ") {
+    // nda-story-hadi-oasis-v1 魅入られた間はボス姿、正気に戻る場面は涙ぐむ母
+    if (scene === "queen-boss" || /呪い|封印の中|誰にも渡さない|永遠に守/.test(text)) return hadiopatraBoss;
+    if (scene === "queen-free" || /ごめん|ありがとう|アミーナ……|自由に/.test(text)) return hadiopatraFreed;
+    return hadiopatraNormal;
   }
   if (who === "メリア") {
     if (/大変|落ちちゃう|噴火/.test(text)) return faceMeriaShock;
@@ -920,6 +949,9 @@ const EPISODES: Episode[] = [
       L("アミーナ", "わたしはアミーナ。ハディ王国の王女で、ネームドマスターです。遠いところ、来てくださってありがとうございます"),
       L("レイ", "王女様でマスター……。ぼくはレイ、こっちはルミ。よろしくね、アミーナ"),
       L("アミーナ", "お願いがあります。ピラミッドの封印が弱まり、砂漠の子たちがカードから飛び出して凶暴になっているのです"),
+      L("レイ", "女王様はどうしてるの？　国の大事な話なら、一緒に聞いた方がいいんじゃないか"),
+      L("アミーナ", "母は……体調を崩して、宮殿で休んでいます。だから、わたしが代わりに来ました"),
+      L("チュリア", "……ふうん。宮殿の方から、甘くて重たい匂いがするわね。気のせいかしら"),
       L("チュリア", "あら、王女様もカードの子を大事にしてるのね。いい匂いがするわ"),
       L("アミーナ", "ピラミッドの石像には、古い模様が刻まれています。アリーナ王国の広場の石像と、同じ模様だと聞きました"),
       L("レイ", "広場の石像と、祠と、空島の神殿と……。やっぱり全部、どこかで繋がってるんだ"),
@@ -927,14 +959,15 @@ const EPISODES: Episode[] = [
       L("チュリア", "……破れたカード。森の祠でも見たわね。マスター、触らないであげて"),
       L("ルミ", "変な匂いがするよ、レイ。欠片の匂いとは、少し違うけど"),
       L("レイ", "アミーナ、ぼくたちはどうすればいい？　砂漠の子たちをカードに戻して、封印を確かめに行けばいいのか"),
-      L("チュリア", "まずは砂漠のオアシス、次に流砂の洞窟を通って、ピラミッドへ。……マスター、どうする？"),
+      L("チュリア", "まずは砂漠のオアシス、次に流砂の洞窟、隊商宿のオアシスで休んで、ピラミッドへ。……マスター、どうする？"),
     ],
     post: (p) => [
       L("", "夕方、オアシスのほとりで出発の支度が整った。水筒と砂漠の地図を、アミーナが手渡してくれた。"),
       L("アミーナ", "砂漠はわたしが案内します。水はこまめに飲んでくださいね。オアシスの水が、これ以上減らないように"),
       L("レイ", "任せて、アミーナ。砂漠の子たちも、きっと帰る場所を探してるだけだよ"),
       L("ルミ", "あたしも一緒に行くよ！　砂漠の匂い、覚えたもん"),
-      L("アミーナ", "流砂の洞窟は、ピラミッドの地下へ続く古い通路です。封印の石扉は、その奥にあります"),
+      L("アミーナ", "流砂の洞窟を抜けると、隊商宿のオアシスがあります。そこで休んでから、ピラミッドへ向かいます"),
+      L("アミーナ", "母は、わたしが砂漠へ出ることをいつも心配していました。……だから、内緒で来たんです"),
       L("チュリア", "ふふ、頼もしい案内人ね。さあマスター、砂漠へ行きましょ"),
     ],
   },
@@ -975,6 +1008,8 @@ const EPISODES: Episode[] = [
       L("ルミ", "レイ、壁の模様見て。広場の石像の模様と、似てるよ"),
       L("", "砂岩の柱と壁には、幾何学模様が刻まれていた。森の祠や空島の神殿で見た模様と、同じ並びだった。"),
       L("チュリア", "……昔の人は、ここでもカードの神様を祀ってたのかしらね。なんてね、言い伝えよ"),
+      L("", "壁画の端に、黒いカードを掲げる女王の姿と、蛇の模様が描かれていた。アミーナが、一瞬だけ息を止めた。"),
+      L("アミーナ", "……この壁画は、見なかったことにしてください。今は、先へ進みましょう"),
       L("", "ゴゴゴ……。流砂の滝が揺れ、石扉の陰から凶暴になったモンスターが飛び出してきた。"),
       L("アミーナ", "石扉を守る子たちまで、凶暴になっています。お願いします、鎮めてください"),
       L("レイ", "うん。みんな、足場に気をつけて戦おう！"),
@@ -982,35 +1017,89 @@ const EPISODES: Episode[] = [
     ],
     post: (p) => [
       L("", "モンスターがカードに戻ると、石扉が重い音を立てて開き、奥から明るい光が差し込んだ。"),
-      L("アミーナ", "石扉が開きました。この先を抜けると、ピラミッドの入口です"),
+      L("アミーナ", "石扉が開きました。この先を抜けると、隊商宿のオアシスです。ピラミッドは、その向こうにあります"),
       L("レイ", "封印の中心は、ピラミッドの中だよね。あと一息だ"),
       L("チュリア", "匂いが一番強いのは、この先ね。……マスター、覚悟はいい？"),
       L("アミーナ", "わたしの国と、砂漠の子たちのために。どうか、力を貸してください"),
     ],
   },
   {
-    n: 18, title: "ピラミッド", place: "ピラミッド", area: "pyramid", bg: bgPyramid,
+    // nda-story-hadi-oasis-v1 ピラミッド前の隊商宿。女王と呪いの
+    // カードの真相を、商人たちの話とアミーナの告白で明かす前段。
+    n: 18, title: "隊商宿のオアシス", place: "隊商宿のオアシス", area: "caravan-oasis", bg: bgCaravanOasis,
+    lv: 55, cp: 6400, tickets: 52,
+    summary: "隊商宿で、女王ハディオパトラと呪いのカードの話を聞く。",
+    pre: (p) => [
+      L("", "流砂の洞窟を抜けると、谷あいに澄んだ泉が広がっていた。椰子の木陰に白い宿と隊商のテントが並び、遠くにピラミッドの金色の頂点が見える。"),
+      L("レイ", "隊商宿のオアシスだ。商人さんたちがたくさんいる。……でも、みんな不安そうだね"),
+      L("アミーナ", "ここは砂漠を渡る隊商の休み場です。ピラミッドへ行く前に、水と食料を整えましょう"),
+      L("ルミ", "レイ、あの人たち、アミーナを見てざわざわしてるよ"),
+      L("", "商人たちが王女の姿に気づき、駆け寄ってきた。女王様は見つかったのか、宮殿はどうなっているのかと、口々に聞いてくる。"),
+      L("レイ", "女王様が、見つからない……？　アミーナ、体調を崩して休んでるって言ってたよね"),
+      L("アミーナ", "……ごめんなさい。嘘をついていました。母は、数日前から行方不明なんです"),
+      L("チュリア", "やっぱりね。宮殿の甘くて重たい匂い、あれは心配の匂いだったのね"),
+      L("アミーナ", "母の名はハディオパトラ。わたしのことが大事で、大事でたまらなくて……いつも、わたしを宮殿から出したがらなかったんです"),
+      L("", "宿のおばあさんが、温かいお茶を出してくれた。女王は若い頃、干上がったオアシスの底で、幼いアミーナを抱いて一晩中子守歌を歌っていたという。"),
+      L("アミーナ", "小さい頃、わたしは体が弱くて、砂漠の熱で何度も倒れました。母はそのたびに、わたしを抱いてオアシスまで走ったそうです"),
+      L("レイ", "だから女王様は、アミーナを外に出すのが怖いんだね"),
+      L("アミーナ", "はい。でも、わたしは砂漠の子たちと旅がしたかった。母と喧嘩をして、内緒で手紙を出したんです"),
+      L("", "商人の一人が、震える声で話し始めた。数日前、黒いカードを持った女王が一人で隊商宿を通り、ピラミッドの方へ歩いていったという。"),
+      L("ルミ", "黒いカード……。変な匂い、破れたカードの欠片と似てるけど、もっと重たいよ"),
+      L("チュリア", "呪いのカードね。邪霊化の騒ぎで封印が弱まって、邪気を吸ったカードが、人の強い気持ちにつけ込むのよ"),
+      L("アミーナ", "あのカードは、旅の商人が母に渡したんです。『娘を永遠に守る力が手に入る』と言って……"),
+      L("レイ", "永遠に守る、か。女王様は、アミーナを守りたくてカードに魅入られたんだ"),
+      L("アミーナ", "カードは母に囁いたそうです。ピラミッドの封印の中なら、わたしは永遠に安全だって。誰にも奪われないって"),
+      L("チュリア", "大事な人を守りたい気持ちは、本物よ。だからこそ、邪気はそこを掴んで離さないの"),
+      L("", "その時、宿の荷物がざわめいた。女王が通った時に残した呪いの匂いに惹かれ、隊商の荷物のモンスターが凶暴になって飛び出してきた。"),
+      L("レイ", "来たか！　商人さんたちと泉を守るよ、みんな！"),
+      L("アミーナ", "わたしも戦います。母の残した騒ぎは、わたしが鎮めます"),
+      L("チュリア", "ええ、マスター。あの子たちをカードに戻してあげて。女王様の話は、その後よ"),
+    ],
+    post: (p) => [
+      L("", "モンスターがカードに戻ると、商人たちがほっと息をついた。宿のおばあさんが、小さな包みをアミーナに渡した。"),
+      L("", "包みの中は、女王が落としていった髪飾りと、書きかけの手紙だった。『アミーナ、ごめんね。お母さんは、あなたを失うのが怖くて』と書かれている。"),
+      L("アミーナ", "母は、わたしを封印に閉じ込めようとしてるんじゃない。……怖くて、怖くて、カードの声にすがっただけなんだ"),
+      L("レイ", "うん。女王様の気持ちは本物だよ。だから、カードの呪いだけを解いてあげよう"),
+      L("ルミ", "アミーナ、泣いてるけど、目が強いよ。レイ、あたしたちも行こう"),
+      L("チュリア", "ピラミッドの最奥に、女王様と呪いのカードがいるわ。マスター、覚悟はいい？"),
+      L("アミーナ", "母を助けて、封印を取り戻します。わたしは、閉じ込められるためじゃなく、帰ってくるために旅をします"),
+      L("", "泉の水面に、ピラミッドの金色の頂点が映っていた。隊商宿の商人たちが、水筒と干し果物をそっと手渡してくれた。"),
+    ],
+  },
+  {
+    // nda-story-hadi-oasis-v1 旧第18話から繰り下げ。最終ウェーブは
+    // 呪いのカードに魅入られた女王ハディオパトラとの決戦。
+    n: 19, title: "ピラミッド", place: "ピラミッド", area: "pyramid", bg: bgPyramid,
     lv: 57, cp: 8000, tickets: 60,
-    summary: "石像に見守られるピラミッドで、封印を蝕む影との決戦に挑む。",
+    summary: "ピラミッド最奥で、呪いのカードに魅入られた女王ハディオパトラと戦う。",
     pre: (p) => [
       L("", "ピラミッド。白い斜面の頂点が金色に輝き、入口の両脇では石像が静かに立っていた。"),
       L("レイ", "石像の模様、広場の石像と本当に同じだ。……ここも、繋がってるんだね"),
       L("アミーナ", "封印の石扉から、邪気が漏れています。このままでは、オアシスの水も砂漠の子たちも……"),
-      L("ルミ", "レイ、匂いがすごく強いよ。気をつけて"),
-      L("チュリア", "集中して、マスター。あの子たちは封印の力で凶暴になってるだけ。カードに戻してあげて"),
-      L("", "石扉が震え、紫色の霧をまとった影が形を成した。石像の目が、一瞬だけ光った気がした。"),
-      L("アミーナ", "わたしも一緒に戦います。ハディ王国の王女として、逃げません"),
-      L("レイ", "うん。アミーナも、ルミも、チュリアさんも一緒だ。行こう、みんな！"),
+      L("ルミ", "レイ、匂いがすごく強いよ。甘くて重たい匂いも、奥からする"),
+      L("チュリア", "女王様の匂いと、呪いのカードの匂いが混ざってるわ。マスター、集中して"),
+      L("", "石扉の奥から、女の人の歌声がかすかに聞こえた。アミーナが、はっと顔を上げた。"),
+      L("アミーナ", "この歌……母の子守歌です。母が、最奥でわたしを呼んでいます"),
+      L("レイ", "行こう、アミーナ。女王様を助けて、封印を取り戻すんだ"),
+      L("", "石扉が震え、封印を守るモンスターが紫色の霧をまとって現れた。石像の目が、一瞬だけ光った気がした。"),
+      L("アミーナ", "わたしも一緒に戦います。ハディ王国の王女として、母の娘として、逃げません"),
       L("チュリア", "ええ。アタシも最後までそばにいるわ。行って、マスター！"),
     ],
     post: (p) => [
-      L("", "影が光の粒になってカードへ戻り、石扉の模様が静かに光を取り戻した。遠くでオアシスの水音が聞こえた。"),
-      L("アミーナ", "封印が、戻りました。オアシスの水も、きっと戻ってきます。本当に、ありがとうございました"),
-      L("レイ", "よかったね、アミーナ。砂漠の子たちも、もう大丈夫だよ"),
-      L("ルミ", "変な匂い、消えたよ！　やったね、レイ"),
-      L("アミーナ", "今度はわたしが、アリーナ王国へ遊びに行きます。その時は、案内してくださいね"),
+      L("", "黒いカードにひびが入り、紫色の霧がほどけるように消えた。蛇の冠が光の粒になって散り、女王が膝をついた。", "queen-free"),
+      L("ハディオパトラ", "……アミーナ。わたしは、何をしていたの。あなたを守るために、あなたを閉じ込めようとして……", "queen-free"),
+      L("アミーナ", "お母さん！　よかった、本当によかった。わたしはここにいるよ、無事だよ"),
+      L("ハディオパトラ", "ごめんね、アミーナ。大事で、大事でたまらなくて、失うのが怖くて、カードの声にすがってしまったの", "queen-free"),
+      L("アミーナ", "わたしもごめんなさい。内緒で旅に出て、心配をかけました。でも、わたしは砂漠の子たちと、世界を見たいんです"),
+      L("ハディオパトラ", "……そうね。あなたはもう、わたしの腕の中だけの子じゃない。自由に旅をして、帰ってきてちょうだい"),
+      L("レイ", "女王様、アミーナは強かったよ。隊商宿でも、ピラミッドでも、ずっとみんなを守ってた"),
+      L("ルミ", "甘くて重たい匂い、優しい匂いに戻ったよ。よかったね、レイ"),
+      L("チュリア", "封印も戻ったわ。呪いのカードは、ただの破れたカードに戻ったみたいね。……ふふ、愛情って、強いものね"),
+      L("", "石扉の模様が静かに光を取り戻し、遠くでオアシスの水音が聞こえた。女王はアミーナを抱きしめ、小さく子守歌を歌った。"),
+      L("アミーナ", "今度はわたしが、アリーナ王国へ遊びに行きます。母も一緒に、案内してくださいね"),
+      L("ハディオパトラ", "ええ。ハディ王国の女王として、そしてアミーナの母として、お礼を言わせてちょうだい。ありがとう"),
       L("チュリア", "ふふ、楽しみにしててね、アミーナ。……マスター、帰りましょ"),
-      L("", "アミーナは宮殿の前で、姿が見えなくなるまで手を振って見送ってくれた。旅は、まだ続く――。", "amina-out"),
+      L("", "アミーナと女王は宮殿の前で、姿が見えなくなるまで手を振って見送ってくれた。旅は、まだ続く――。", "amina-out"),
     ],
   },
 ];
@@ -1137,12 +1226,14 @@ const STORY_PLACES: StoryPlace[] = [
       ] },
   ] },
   { id: "quicksand-cave", name: "流砂の洞窟", x: 8, y: 55, eps: [17], subs: [] },
-  { id: "pyramid", name: "ピラミッド", x: 8, y: 21, eps: [18], subs: [
-    { id: "pyramid-morning", title: "ピラミッドの朝", req: 18, bg: bgPyramid,
+  // nda-story-hadi-oasis-v1 隊商宿は洞窟とピラミッドの間、砂漠の西側
+  { id: "caravan-oasis", name: "隊商宿のオアシス", x: 6, y: 40, eps: [18], subs: [] },
+  { id: "pyramid", name: "ピラミッド", x: 8, y: 21, eps: [19], subs: [
+    { id: "pyramid-morning", title: "ピラミッドの朝", req: 19, bg: bgPyramid,
       summary: "朝日に輝くピラミッドと石像を眺めた。",
       lines: () => [
         L("", "朝のピラミッド。頂点が金色に輝き、石像が静かに砂漠を見守っていた。"),
-        L("アミーナ", "封印が戻ってから、石像の模様が朝日に光るようになりました"),
+        L("アミーナ", "封印が戻ってから、石像の模様が朝日に光るようになりました。母も、朝の散歩に付き合ってくれるんです"),
         L("レイ", "広場の石像も、こんなふうに光るのかな"),
         L("チュリア", "……さあね。でも、綺麗なものは綺麗でいいじゃない"),
         C("レイ", "ねえ、石像の前で記念にカードを並べてみる？", ["並べる", "眺めてる"],
@@ -1154,8 +1245,9 @@ const STORY_PLACES: StoryPlace[] = [
 ];
 
 // ボス話は3ウェーブ、それ以外は2ウェーブ（未來指示）
-// ボス話は第10・14・18話（第14話は増設後も3ウェーブ維持）
-const isBossEp = (ep: Episode) => ep.n === 10 || ep.n === 14 || ep.n === 18;
+// ボス話は第10・14・19話（第14話は増設後も3ウェーブ維持）
+// nda-story-hadi-oasis-v1 ピラミッドは第19話へ繰り下げ、最終ウェーブは女王ハディオパトラ戦
+const isBossEp = (ep: Episode) => ep.n === 10 || ep.n === 14 || ep.n === 19;
 const wavesOf = (ep: Episode) => (ep.noBattle ? 0 : isBossEp(ep) ? 3 : 2);
 // ウェーブ間の中会話（通常話1回・ボス話2回）
 const MID_LINES: Record<number, ((p: string) => Line[])[]> = {
@@ -1180,9 +1272,10 @@ const MID_LINES: Record<number, ((p: string) => Line[])[]> = {
   ],
   16: [(p) => [L("アミーナ", "砂丘の向こうからも来ています。オアシスを守ってください"), L("レイ", "任せて、アミーナ。ここは通さないよ！"), L("", "砂煙を割って、新たな影が躍り出た。")]],
   17: [(p) => [L("", "流砂の滝がうねり、石扉の模様がかすかに光った。"), L("チュリア", "封印が近づいてるわ。マスター、足元に気をつけて"), L("アミーナ", "あと少しです。お願いします")]],
-  18: [
-    (p) => [L("アミーナ", "封印の影が、まだ力を集めています。油断しないでください"), L("レイ", "うん。みんなで押し切ろう！"), L("", "石扉が震え、新たな群れが霧の中から現れた。")],
-    (p) => [L("", "石像の模様が光り、紫色の霧が最後の力を振り絞るように膨らんだ。"), L("チュリア", "マスター、今よ！　あの子をカードに戻してあげて！"), L("アミーナ", "これで、封印を取り戻します！")],
+  18: [(p) => [L("アミーナ", "荷物の子たちが、まだ暴れています。商人さんたちを守ってください"), L("レイ", "任せて、アミーナ。泉も宿も通さないよ！"), L("", "テントの陰から、新たな影が躍り出た。")]],
+  19: [
+    (p) => [L("", "回廊の奥で、子守歌が少しずつ大きくなった。壁画の女王の目が、紫色に光った気がした。"), L("アミーナ", "お母さん、聞こえますか。わたしです、アミーナです"), L("レイ", "返事がない……。呪いのカードが、女王様の声を塞いでるんだ"), L("チュリア", "最奥はもうすぐよ。マスター、カードの子たちを信じて")],
+    (p) => [L("", "最奥の間。封印の石扉の前に、蛇の冠をかぶった女王が立っていた。手には黒いカード、瞳は紫色に光っている。", "queen-boss"), L("ハディオパトラ", "アミーナ……。ここにいれば永遠に安全よ。誰にも渡さない、砂漠にも、旅にも", "queen-boss"), L("アミーナ", "お母さん、違うよ。わたしは閉じ込められたくない。帰ってくる場所があるから、旅ができるんだよ"), L("チュリア", "マスター、狙うのは女王様じゃないわ。呪いのカードの力を、カードの子たちで押し切って！"), L("レイ", "うん。女王様を助けるために、戦うよ！")],
   ],
 };
 
@@ -1272,6 +1365,11 @@ const DEEP_PRE: Record<number, (p: string) => Line[]> = {
     L("チュリア", "……レイはよく見てるわねぇ。マスターも、見覚えがある顔してるわ"),
   ],
   18: (p) => [
+    L("レイ", "商人さんたちが言ってたよ。女王様は、隊商宿の子たちにもいつも優しかったって"),
+    L("アミーナ", "母は、国のみんなの母みたいな人なんです。だからこそ、わたしを失うのが怖かったんだと思います"),
+    L("チュリア", "強い愛情ほど、邪気には甘い匂いなのよ。……マスターも、気をつけてね"),
+  ],
+  19: (p) => [
     L("アミーナ", "ピラミッドは、昔カードの神様を祀っていた場所だと言われています"),
     L("レイ", "カードの神様……。森の祠の言い伝えと同じだ"),
     L("チュリア", "言い伝えは、どこでも似た形で残るものよ。……ふふ"),
@@ -1360,13 +1458,18 @@ const DEEP_POST: Record<number, (p: string) => Line[]> = {
   16: (p) => [
     L("アミーナ", "商人さんたちが、干し果物をくれました。砂漠の恵みです"),
     L("レイ", "甘い！　ありがとう。洞窟の前に、力をつけよう"),
+    L("", "商人の一人が、女王様が夜に砂漠を歩いていたと囁いた。アミーナは、聞こえないふりをした。"),
   ],
   17: (p) => [
-    L("レイ", "石扉の向こう、ピラミッドの入口が見える"),
-    L("アミーナ", "封印の中心は、もうすぐそこです"),
+    L("レイ", "石扉の向こう、隊商宿の明かりが見える"),
+    L("アミーナ", "あそこで休んでから、ピラミッドへ向かいます。……商人さんたちに、聞きたいこともあります"),
   ],
   18: (p) => [
-    L("アミーナ", "カイルさんにも、封印が戻ったと手紙を書きます"),
+    L("アミーナ", "宿のおばあさんが、母の子守歌を教えてくれました。わたしも、歌えるようになりたいです"),
+    L("レイ", "女王様を助けたら、一緒に歌おうね、アミーナ"),
+  ],
+  19: (p) => [
+    L("アミーナ", "カイルさんにも、封印が戻ったと手紙を書きます。母のことも、ちゃんと書きます"),
     L("レイ", "うん。各地の騒ぎも、これでまた一つ収まったね"),
   ],
   14: (p) => [
@@ -1392,7 +1495,8 @@ const MID_EXTRA: Record<number, string> = {
   14: "雲海の向こうに、アリーナ王国の方角が見えた",
   16: "オアシスの水面が、砂煙の中で揺れている",
   17: "流砂の滝の音が、洞窟に響いている",
-  18: "石像の模様が、朝日のように光った",
+  18: "泉の水面に、ピラミッドの頂点が映っている",
+  19: "子守歌が、石扉の奥から聞こえる",
 };
 // 旅の記録（選択マップ詳細・タイトル画面の伏線メモ）
 const EP_NOTES: Record<number, string> = {
@@ -1413,7 +1517,8 @@ const EP_NOTES: Record<number, string> = {
   15: "ハディ王国の王女アミーナと出会い、ピラミッドの封印の依頼を受ける。",
   16: "オアシスの水が減り、砂漠の子たちが凶暴になっている。",
   17: "流砂の洞窟の模様は、祠や神殿と同じ並び。",
-  18: "ピラミッドの封印を取り戻し、アミーナと別れる。",
+  18: "女王ハディオパトラは呪いのカードに魅入られ、ピラミッドへ向かった。",
+  19: "呪いが解け、女王とアミーナは和解した。封印も戻った。",
 };
 const EP_HINTS: Record<number, string> = {
   2: "ヒント：HPはウェーブ間で引き継がれるよ。回復わざを温存してね",
@@ -1431,7 +1536,8 @@ const EP_HINTS: Record<number, string> = {
   14: "ヒント：最後の決戦。デッキを整えて、回復を温存しよう",
   16: "ヒント：砂漠の敵はグラウンド属性が多いよ。リーフやウォータがおすすめ",
   17: "ヒント：HPはウェーブ間で引き継がれるよ。回復わざを温存してね",
-  18: "ヒント：ボス戦は3ウェーブ。回復とアイテムの使い所が鍵だよ",
+  18: "ヒント：HPはウェーブ間で引き継がれるよ。回復わざを温存してね",
+  19: "ヒント：ボス戦は3ウェーブ。回復とアイテムの使い所が鍵だよ",
 };
 const EP_EPITHETS: Record<number, string> = {
   2: "レイの自慢のデッキ", 3: "祠に巣食う邪気", 4: "街道を塞ぐ群れ",
@@ -1441,7 +1547,8 @@ const EP_EPITHETS: Record<number, string> = {
   12: "港を襲う海の影", 13: "燃える欠片の炎",
   14: "最後の欠片を宿す者",
   16: "オアシスを襲う砂の群れ", 17: "石扉を守る者たち",
-  18: "封印を蝕む影",
+  18: "隊商宿を襲う荷物の群れ",
+  19: "呪いのカードに魅入られた女王",
 };
 
 // 主人公の選択肢（各話1回、ボス話は後会話にもう1回）。
@@ -1462,12 +1569,13 @@ const EP_CHOICES: Record<number, Line> = {
   15: C("アミーナ", "どうか、ハディ王国に力を貸していただけますか？", ["力を貸す", "話を聞く"], [[L("アミーナ", "ありがとうございます！　砂漠はわたしが案内します")], [L("アミーナ", "はい。砂漠のオアシスから、流砂の洞窟を通ってピラミッドへ向かいます"), L("レイ", "よし、行こう。ぼくたちに任せて、アミーナ")]]),
   16: C("アミーナ", "砂漠の暑さは大丈夫ですか？　水を飲んでいきますか？", ["水を飲む", "大丈夫"], [[L("レイ", "ぼくも飲む！　冷たくておいしいね")], [L("アミーナ", "無理はしないでくださいね。オアシスはもうすぐです")]]),
   17: C("レイ", "流砂の滝、近づいてみる？", ["近づく", "やめておく"], [[L("アミーナ", "足元に気をつけてください。砂に足を取られますよ")], [L("レイ", "そうだね、安全第一。石扉へ行こう")]]),
-  18: C("アミーナ", "封印を取り戻せると、信じていますか？", ["信じてる", "やってみる"], [[L("アミーナ", "ありがとうございます。わたしも信じています")], [L("レイ", "そうだね。やってみなきゃ分からない。行こう！")]]),
+  18: C("アミーナ", "母を、助けられますか？　わたしは、母を失いたくないんです", ["助ける", "一緒に助ける"], [[L("アミーナ", "ありがとうございます。わたしも、母を信じています")], [L("レイ", "そうだね。一緒なら、きっと大丈夫だよ")]]),
+  19: C("アミーナ", "封印を取り戻せると、信じていますか？", ["信じてる", "やってみる"], [[L("アミーナ", "ありがとうございます。わたしも信じています")], [L("レイ", "そうだね。やってみなきゃ分からない。行こう！")]]),
 };
 const EP_CHOICES_POST: Record<number, Line> = {
   10: C("レイ", "ねえ、これで終わり……だよね？", ["終わりだよ", "まだ分からない"], [[L("レイ", "うん、街の人たちも笑ってるもんね")], [L("チュリア", "……ふふ。マスターは勘がいいわね")]]),
   14: C("レイ", "旅、楽しかった？", ["楽しかった", "大変だった"], [[L("レイ", "ぼくも！　また一緒に旅しようね！")], [L("レイ", "大変だったけど、ぼくは楽しかったよ！")]]),
-  18: C("アミーナ", "砂漠の旅は、どうでしたか？", ["楽しかった", "暑かった"], [[L("アミーナ", "ふふ、よかったです。今度は星空も見に来てくださいね")], [L("レイ", "ぼくも汗だくだったよ。でも、楽しかった！")]]),
+  19: C("ハディオパトラ", "アミーナを、よろしくお願いできますか？", ["任せて", "一緒に守る"], [[L("アミーナ", "ふふ、母も安心したみたいです。今度は星空も見に来てくださいね")], [L("レイ", "ぼくたちも一緒だよ、女王様。アミーナは、もう一人じゃない")]]),
 };
 // nda-memory-foreshadow-v1: 主人公の記憶喪失の伏線。
 // 場所・物・言葉に触れるたび断片がよぎるが、原因と過去はまだ明かさない。
@@ -1489,16 +1597,17 @@ const MEMORY_PRE: Record<number, Line[]> = {
   15: [L("", "宮殿のタイル模様を見た瞬間、頭の奥がチクリと痛んだ。広場の石像の台座と、同じ並びだった。"), L("チュリア", "……マスター、大丈夫？　無理に思い出そうとしなくていいのよ")],
   16: [L("", "砂丘の風紋を見て、前にこの道を歩いた気がした。足跡は、すぐに風で消えていった。"), L("アミーナ", "砂漠の道は、毎日形が変わります。でも、星の位置は変わりませんよ")],
   17: [L("", "石扉の模様に触れると、指先が温かくなった。開け方を、体が覚えている気がした。"), L("レイ", "あの人、石扉の前で立ち止まってる。何か思い出しそうなのかな")],
-  18: [L("", "石像の顔を見上げると、遠い昔にここへ来た気がした。答えは、まだ砂の中に埋もれている。"), L("チュリア", "……いつかね、マスター。ほら、封印が待ってるわ")],
+  18: [L("", "隊商宿の子守歌を聞くと、誰かに抱かれて眠った記憶がよぎった。名前以外を忘れたはずなのに、温かさだけ覚えている。"), L("チュリア", "……マスター、大事な人を思う気持ちは、忘れても残るものよ")],
+  19: [L("", "石像の顔を見上げると、遠い昔にここへ来た気がした。答えは、まだ砂の中に埋もれている。"), L("チュリア", "……いつかね、マスター。ほら、封印が待ってるわ")],
 };
 // nda-story-cast-two-v4: 差し込み位置は話ごとの明示アンカー。
 // 深堀り・記憶は場面説明の後〜山場（敵出現・決戦宣言）の前、
 // 選択肢は返信が次行へ自然につながる位置に置く。後会話も
 // 前半〜中盤に入れ、締めの台詞は必ず最後に残す。
-const PRE_EXTRA_AT: Record<number, number> = { 2: 6, 3: 5, 4: 4, 5: 3, 6: 3, 7: 3, 8: 8, 9: 4, 10: 4, 11: 5, 12: 10, 13: 6, 14: 8, 15: 4, 16: 5, 17: 5, 18: 4 };
-const PRE_CHOICE_AT: Record<number, number> = { 3: 5, 4: 4, 5: 3, 6: 3, 7: 3, 8: 14, 9: 4, 10: 4, 11: 5, 12: 4, 13: 6, 14: 8, 15: 16, 16: 5, 17: 4, 18: 5 };
-const POST_EXTRA_AT: Record<number, number> = { 2: 6, 3: 4, 4: 4, 5: 2, 6: 3, 7: 3, 8: 3, 9: 2, 10: 4, 11: 5, 12: 6, 13: 4, 14: 6, 15: 3, 16: 3, 17: 3, 18: 4 };
-const POST_CHOICE_AT: Record<number, number> = { 10: 7, 14: 10, 18: 4 };
+const PRE_EXTRA_AT: Record<number, number> = { 2: 6, 3: 5, 4: 4, 5: 3, 6: 3, 7: 3, 8: 8, 9: 4, 10: 4, 11: 5, 12: 10, 13: 6, 14: 8, 15: 4, 16: 5, 17: 5, 18: 6, 19: 4 };
+const PRE_CHOICE_AT: Record<number, number> = { 3: 5, 4: 4, 5: 3, 6: 3, 7: 3, 8: 14, 9: 4, 10: 4, 11: 5, 12: 4, 13: 6, 14: 8, 15: 16, 16: 5, 17: 4, 18: 18, 19: 5 };
+const POST_EXTRA_AT: Record<number, number> = { 2: 6, 3: 4, 4: 4, 5: 2, 6: 3, 7: 3, 8: 3, 9: 2, 10: 4, 11: 5, 12: 6, 13: 4, 14: 6, 15: 3, 16: 3, 17: 3, 18: 4, 19: 8 };
+const POST_CHOICE_AT: Record<number, number> = { 10: 7, 14: 10, 19: 10 };
 function insertAt(base: Line[], blocks: { at: number; lines: Line[] }[]): Line[] {
   const out: Line[] = [];
   for (let i = 0; i <= base.length; i++) {
@@ -1537,7 +1646,8 @@ type Save = {
   hp?: Record<string, { hp: number; maxHp: number }>; deckId?: number;
   areaId?: string; unlocked?: number; rewardClaimed?: number[];
   ep1ChestCp?: boolean; // 第1話宝箱300ジュエル取得済み（サーバー側でも二重防止）
-  storyUnlockAll?: boolean; // nda-story-unlock-password-v1 あいことば「ストーリーかいほう」で全話解放（nda-story-hadi-v1 新話含め全18話。クリア扱いにはしない）
+  storyUnlockAll?: boolean; // nda-story-unlock-password-v1 あいことば「ストーリーかいほう」で全話解放（nda-story-hadi-oasis-v1 新話含め全19話。クリア扱いにはしない）
+  hadiOasisV1?: boolean; // nda-story-hadi-oasis-v1 第18話挿入のセーブ移行済み印
   subCleared?: string[]; // nda-story-map-places-v1 サブストーリー読了ID（本編進行・報酬には影響しない）
   [k: string]: unknown;
 };
@@ -1547,14 +1657,31 @@ const AREA_CLEARED: Record<string, number> = {
   plaza: 0, forest: 1, world: 1, nidia: 3, gloria: 4, gari: 5,
   "rugaria-mt": 6, rugaria: 7, castle: 8, "gacha-room": 9,
   "ice-cave": 10, port: 11, volcano: 12, sky: 13,
-  "hadi-kingdom": 14, "hadi-desert": 15, "quicksand-cave": 16, pyramid: 17,
+  "hadi-kingdom": 14, "hadi-desert": 15, "quicksand-cave": 16, "caravan-oasis": 17, pyramid: 17,
 };
 function loadSave(): Save {
   try {
     const v = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
-    if (v && typeof v === "object") return v as Save;
+    if (v && typeof v === "object") return migrateHadiOasis(v as Save);
   } catch { /* ignore */ }
-  return {};
+  return { hadiOasisV1: true };
+}
+// nda-story-hadi-oasis-v1: 第18話「隊商宿のオアシス」挿入で
+// ピラミッドが旧18話→19話へ繰り下がったため、旧セーブを一度だけ
+// 移行する。ピラミッドクリア済み(cleared>=18)は19へ進め、報酬
+// 受取済み(18)と再開位置(18)も19へ移す。隊商宿(新18話)は
+// 未クリア・報酬未受取のまま遊べる。移行後は印を付けて再実行
+// しない(新18話クリア後に19へ誤って進めない)。
+function migrateHadiOasis(s: Save): Save {
+  if (s.hadiOasisV1) return s;
+  const ns: Save = { ...s, hadiOasisV1: true };
+  if (typeof ns.cleared === "number" && ns.cleared >= 18) ns.cleared = 19;
+  if (Array.isArray(ns.rewardClaimed)) {
+    ns.rewardClaimed = Array.from(new Set(ns.rewardClaimed.map((n) => (n === 18 ? 19 : n))));
+  }
+  if (ns.resume && ns.resume.ep === 18) ns.resume = { ...ns.resume, ep: 19 };
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(ns)); } catch { /* ignore */ }
+  return ns;
 }
 function clearedOf(s: Save): number {
   let c = typeof s.cleared === "number" ? s.cleared : 0;
@@ -1860,6 +1987,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
         if (r.who === "レイ") cast.unshift({ who: "レイ", img: reiNormal, side: "left" });
         if (r.who === "カイル") cast.push({ who: "カイル", img: faceKyleSerious, side: "right" });
         if (r.who === "アミーナ") cast.push({ who: "アミーナ", img: aminaNormal, side: "right" });
+        if (r.who === "ハディオパトラ") cast.push({ who: "ハディオパトラ", img: hadiopatraFreed, side: "right" });
       }
     }
     setForceFull(false); setLineDone(false);
@@ -1957,6 +2085,13 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     if (speakers.has("ルミ")) cast.push({ who: "ルミ", img: faceLumiHappy, side: "left", small: true });
     // nda-story-hadi-v1 王女アミーナ（人間・レイと同等身）
     if (speakers.has("アミーナ")) cast.push({ who: "アミーナ", img: aminaNormal, side: "right" });
+    // nda-story-hadi-oasis-v1 女王ハディオパトラ。魅入られた場面
+    // (queen-boss)を含む会話ではボス姿、それ以外は通常姿を土台にし、
+    // 話者の間は faceFor が場面ごとに差分を切り替える。
+    if (speakers.has("ハディオパトラ")) {
+      const bossScene = lines.some((l) => l.scene === "queen-boss");
+      cast.push({ who: "ハディオパトラ", img: bossScene ? hadiopatraBoss : hadiopatraNormal, side: "right" });
+    }
     return cast;
   }, []);
 
@@ -2123,6 +2258,22 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
         minions: [] as string[], minionKinds: [] as typeof kind[],
         foeCardNames: wave === 1 ? ["もぐらねこ", "つよつよドラゴン", "さいきょーペンギン"] : ["タートルキング", "お祭り男", "ウルトラバード"],
         foeScale: wave === 1 ? 0.55 : 0.8,
+      };
+    }
+    // nda-story-hadi-oasis-v1 ピラミッド最終ウェーブは女王
+    // ハディオパトラが主敵（取り巻きはピラミッドの守り手2種）。
+    if (ep.n === 19 && wave >= wavesOf(ep)) {
+      const trio = pickStoryEnemyKinds(ep.area, attemptSeed + ep.n * 1009 + wave * 131, 3);
+      const boss = pickStoryEnemyKind("pyramid-boss", 1);
+      const lv = ep.lv + (wave - 1) * 2 + 2;
+      return {
+        kind: boss, lv,
+        hp: Math.round((600 + lv * 8) * boss.hp * 1.15),
+        atk: Math.round((24 + lv * 0.7) * boss.atk),
+        minions: trio.slice(0, 2).map((k) => k.id),
+        minionKinds: trio.slice(0, 2),
+        foeCardNames: undefined as string[] | undefined,
+        foeScale: undefined as number | undefined,
       };
     }
     const trio = pickStoryEnemyKinds(ep.area, attemptSeed + ep.n * 1009 + wave * 131, 3);
@@ -2328,6 +2479,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
       case "カイル": return { body: "linear-gradient(180deg,#fff8f2,#ffe3d3 50%,#f3d9c2)", plate: "linear-gradient(90deg,#dc2626,#92400e)", edge: "#b45309", dot: "rgba(180,83,9,.16)", shade: "rgba(220,38,38,.16)" }; // 赤と茶
       case "メリア": return { body: "linear-gradient(180deg,#fdfff0,#f0f9b8 55%,#dff28a)", plate: "linear-gradient(180deg,#a3c614,#65a30d)", edge: "#84cc16", dot: "rgba(101,163,13,.16)", shade: "rgba(101,163,13,.18)" };
       case "アミーナ": return { body: "linear-gradient(180deg,#ffffff,#e0f2fe 50%,#bae6fd)", plate: "linear-gradient(90deg,#0284c7,#d9a83c)", edge: "#0284c7", dot: "rgba(2,132,199,.16)", shade: "rgba(217,168,60,.20)" }; // 空色と金
+      case "ハディオパトラ": return { body: "linear-gradient(180deg,#fffbeb,#fef3c7 50%,#fde68a)", plate: "linear-gradient(90deg,#b45309,#0284c7)", edge: "#b45309", dot: "rgba(180,83,9,.16)", shade: "rgba(2,132,199,.18)" }; // 金と空色（女王）
       case "ルミ": return { body: "linear-gradient(180deg,#f4fbff,#d3efff 55%,#a8dcff)", plate: "linear-gradient(180deg,#38bdf8,#0369a1)", edge: "#0284c7", dot: "rgba(2,132,199,.16)", shade: "rgba(2,132,199,.18)" };
       case "???": return { body: "linear-gradient(180deg,#faf5ff,#e9d5ff 55%,#d8b4fe)", plate: "linear-gradient(180deg,#a855f7,#6d28d9)", edge: "#7c3aed", dot: "rgba(124,58,237,.16)", shade: "rgba(124,58,237,.18)" };
       default: return { body: "linear-gradient(180deg,#ffffff,#e8f4ff 55%,#cfe8ff)", plate: "linear-gradient(180deg,#d9a83c,#a87b14)", edge: "#c9962e", dot: "rgba(201,150,46,.15)", shade: "rgba(56,150,220,.16)" };
@@ -2515,17 +2667,20 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               // アミーナは登場する行（amina-in／本人の初台詞）より前は出さない
               const aminaIdx = adv.lines.findIndex((l) => l.who === "アミーナ" || l.scene === "amina-in");
               const aminaNotYet = c.who === "アミーナ" && aminaIdx >= 0 && adv.idx < aminaIdx;
+              // 女王ハディオパトラは登場する行（本人の初台詞／queen-boss・queen-free場面）より前は出さない
+              const queenIdx = adv.lines.findIndex((l) => l.who === "ハディオパトラ" || l.scene === "queen-boss" || l.scene === "queen-free");
+              const queenNotYet = c.who === "ハディオパトラ" && queenIdx >= 0 && adv.idx < queenIdx;
               const meriaNotYet = c.who === "メリア" && meriaIdx >= 0 && adv.idx < meriaIdx;
               // 第1話の別れ：人混みへ消えていく地の文では2人とも退場
               const vanished = ((c.who === "カイル" || c.who === "メリア")
                 && scene === "farewell" && !line.who && line.text.includes("消えていった"))
-                || (c.who === "アミーナ" && scene === "amina-out" && !line.who);
+                || ((c.who === "アミーナ" || c.who === "ハディオパトラ") && scene === "amina-out" && !line.who);
               // チュリアは石像を調べた後のpop場面で初めて現れる。
               // それより前の行では立ち絵を一切出さない。
               const churiaPopIdx = adv.lines.findIndex((l) => l.scene === "pop");
               const churiaNotYet = c.who === "チュリア" && churiaPopIdx >= 0 && adv.idx < churiaPopIdx;
               // 退場も一瞬で消さず、横へ下がりながらフェードアウト
-              const onStage = showCast && visibleWho.has(c.who) && !churiaNotYet && !kyleNotYet && !meriaNotYet && !lumiNotYet && !reiNotYet && !aminaNotYet && !vanished;
+              const onStage = showCast && visibleWho.has(c.who) && !churiaNotYet && !kyleNotYet && !meriaNotYet && !lumiNotYet && !reiNotYet && !aminaNotYet && !queenNotYet && !vanished;
               // nda-story-cast-sides-v1: 左右どちらのスロットにも置ける。
               // 人間は大きく、妖精（チュリア・ルミ・メリア）は小さく低く。
               // 1体だけの時は少し中央寄りの左右どちらか（中央固定なし）。
