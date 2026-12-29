@@ -735,8 +735,8 @@ export const SUMMON_NAME_COLLISIONS: Record<string, { name: string; work: string
   "ゔぁいす": [{ name: "ヴァイス", work: "VALORANT" }, { name: "マテウス・ヨハン・ヴァイス", work: "幼女戦記" }],
   "リク": [{ name: "リク", work: "キングダムハーツ" }, { name: "リク・アガネイア", work: "オーバーロード" }],
   "りく": [{ name: "リク", work: "キングダムハーツ" }, { name: "リク・アガネイア", work: "オーバーロード" }],
-  "メアリー": [{ name: "メアリー・マクベス", work: "血界戦線" }, { name: "メアリー・スー", work: "幼女戦記" }],
-  "めありー": [{ name: "メアリー・マクベス", work: "血界戦線" }, { name: "メアリー・スー", work: "幼女戦記" }],
+  "メアリー": [{ name: "メアリー・マクベス", work: "血界戦線" }, { name: "メアリー・スー", work: "幼女戦記" }, { name: "メアリー世良", work: "名探偵コナン" }], // nda-conan-82-v1
+  "めありー": [{ name: "メアリー・マクベス", work: "血界戦線" }, { name: "メアリー・スー", work: "幼女戦記" }, { name: "メアリー世良", work: "名探偵コナン" }], // nda-conan-82-v1
   // バッチ99: 裸名が他作品と衝突する。
   "アルベド": [{ name: "アルベド", work: "原神" }, { name: "アルベド（オーバーロード）", work: "オーバーロード" }],
   "あるべど": [{ name: "アルベド", work: "原神" }, { name: "アルベド（オーバーロード）", work: "オーバーロード" }],
@@ -865,8 +865,8 @@ export const SUMMON_NAME_COLLISIONS: Record<string, { name: string; work: string
   "まーかす": [{ name: "マーカス・ハモンド", work: "GTA" }, { name: "マーカス（Detroit: Become Human）", work: "Detroit: Become Human" }, { name: "ジェームス・マーカス", work: "バイオハザード" }],
   "サイモン": [{ name: "サイモン・ブレジネフ", work: "デュラララ!!" }, { name: "サイモン・ライヒ", work: "ぼくのなつやすみ" }, { name: "サイモン（Detroit: Become Human）", work: "Detroit: Become Human" }, { name: "サイモン・カラム", work: "魔法使いの嫁" }],
   "さいもん": [{ name: "サイモン・ブレジネフ", work: "デュラララ!!" }, { name: "サイモン・ライヒ", work: "ぼくのなつやすみ" }, { name: "サイモン（Detroit: Become Human）", work: "Detroit: Become Human" }, { name: "サイモン・カラム", work: "魔法使いの嫁" }],
-  "アマンダ": [{ name: "アマンダ・デ・サンタ", work: "GTA" }, { name: "アマンダ（Detroit: Become Human）", work: "Detroit: Become Human" }],
-  "あまんだ": [{ name: "アマンダ・デ・サンタ", work: "GTA" }, { name: "アマンダ（Detroit: Become Human）", work: "Detroit: Become Human" }],
+  "アマンダ": [{ name: "アマンダ・デ・サンタ", work: "GTA" }, { name: "アマンダ（Detroit: Become Human）", work: "Detroit: Become Human" }, { name: "アマンダ・ヒューズ", work: "名探偵コナン" }], // nda-conan-82-v1
+  "あまんだ": [{ name: "アマンダ・デ・サンタ", work: "GTA" }, { name: "アマンダ（Detroit: Become Human）", work: "Detroit: Become Human" }, { name: "アマンダ・ヒューズ", work: "名探偵コナン" }], // nda-conan-82-v1
   "パーキンス": [{ name: "ミリー・パーキンス", work: "GTA" }, { name: "パーキンス（Detroit: Become Human）", work: "Detroit: Become Human" }],
   "ぱーきんす": [{ name: "ミリー・パーキンス", work: "GTA" }, { name: "パーキンス（Detroit: Become Human）", work: "Detroit: Become Human" }],
   "ラルフ": [{ name: "ラルフ", work: "シュガー・ラッシュ" }, { name: "ラルフ（ゼルダの伝説）", work: "ゼルダの伝説" }, { name: "ラルフ（Detroit: Become Human）", work: "Detroit: Become Human" }, { name: "ラルフ（進撃の巨人）", work: "進撃の巨人" }],
@@ -1173,8 +1173,8 @@ export const SUMMON_NAME_COLLISIONS: Record<string, { name: string; work: string
   "レッド": [{ name: "レッド（Among Us）", work: "Among Us" }, { name: "レッド（冥府騎士団）", work: "冥府騎士団" }],
   "牛魔王": [{ name: "牛魔王", work: "ドラゴンボール" }, { name: "牛魔王（黒神話：悟空）", work: "黒神話：悟空" }],
   "ぎゅうまおう": [{ name: "牛魔王", work: "ドラゴンボール" }, { name: "牛魔王（黒神話：悟空）", work: "黒神話：悟空" }],
-  "沖田総司": [{ name: "沖田総司", work: "モンスト" }, { name: "沖田総司（FGO）", work: "Fate/Grand Order" }, { name: "沖田総司（終末のワルキューレ）", work: "終末のワルキューレ" }],
-  "おきたそうじ": [{ name: "沖田総司", work: "モンスト" }, { name: "沖田総司（FGO）", work: "Fate/Grand Order" }, { name: "沖田総司（終末のワルキューレ）", work: "終末のワルキューレ" }],
+  "沖田総司": [{ name: "沖田総司", work: "モンスト" }, { name: "沖田総司（FGO）", work: "Fate/Grand Order" }, { name: "沖田総司（終末のワルキューレ）", work: "終末のワルキューレ" }, { name: "沖田総司（名探偵コナン）", work: "名探偵コナン" }], // nda-conan-82-v1
+  "おきたそうじ": [{ name: "沖田総司", work: "モンスト" }, { name: "沖田総司（FGO）", work: "Fate/Grand Order" }, { name: "沖田総司（終末のワルキューレ）", work: "終末のワルキューレ" }, { name: "沖田総司（名探偵コナン）", work: "名探偵コナン" }], // nda-conan-82-v1
   "宮本武蔵": [{ name: "宮本武蔵（鬼武者）", work: "鬼武者" }, { name: "宮本武蔵（FGO）", work: "Fate/Grand Order" }, { name: "宮本武蔵（モンスト）", work: "モンスト" }, { name: "宮本武蔵（YAIBA）", work: "YAIBA" }],
   "みやもとむさし": [{ name: "宮本武蔵（鬼武者）", work: "鬼武者" }, { name: "宮本武蔵（FGO）", work: "Fate/Grand Order" }, { name: "宮本武蔵（モンスト）", work: "モンスト" }, { name: "宮本武蔵（YAIBA）", work: "YAIBA" }],
   "ロキ": [{ name: "ロキ", work: "ダンジョンに出会いを求めるのは間違っているだろうか" }, { name: "ロキ（MARVEL）", work: "MARVEL" }, { name: "ロキ（パズドラ）", work: "パズドラ" }, { name: "ロキ（モンスト）", work: "モンスト" }, { name: "ロキ（終末のワルキューレ）", work: "終末のワルキューレ" }],
@@ -1710,6 +1710,14 @@ export const SUMMON_NAME_COLLISIONS: Record<string, { name: string; work: string
   "ふぇんりる": [{ name: "イプシロン星アリオトのフェンリル", work: "イプシロン星アリオト" }, { name: "フェンリル（パズドラ）", work: "パズドラ" }, { name: "フェンリル（とある魔術の禁書目録）", work: "とある魔術の禁書目録" }],
   "ヘル": [{ name: "ヘル", work: "パズドラ" }, { name: "ヘル（とある魔術の禁書目録）", work: "とある魔術の禁書目録" }],
   "へる": [{ name: "ヘル", work: "パズドラ" }, { name: "ヘル（とある魔術の禁書目録）", work: "とある魔術の禁書目録" }],
+
+  // nda-conan-82-v1 名探偵コナン同名候補
+  "ラム": [{ name: "ラム", work: "Re:ゼロから始める異世界生活" }, { name: "ラム（名探偵コナン）", work: "名探偵コナン" }],
+  "らむ": [{ name: "ラム", work: "Re:ゼロから始める異世界生活" }, { name: "ラム（名探偵コナン）", work: "名探偵コナン" }],
+  "テキーラ": [{ name: "テキーラ", work: "モンスト" }, { name: "テキーラ（名探偵コナン）", work: "名探偵コナン" }],
+  "てきーら": [{ name: "テキーラ", work: "モンスト" }, { name: "テキーラ（名探偵コナン）", work: "名探偵コナン" }],
+  "鬼丸猛": [{ name: "鬼丸猛", work: "YAIBA" }, { name: "鬼丸猛（名探偵コナン）", work: "名探偵コナン" }],
+  "おにまるたけし": [{ name: "鬼丸猛", work: "YAIBA" }, { name: "鬼丸猛（名探偵コナン）", work: "名探偵コナン" }],
 
 };
 
