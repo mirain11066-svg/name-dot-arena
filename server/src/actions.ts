@@ -47,6 +47,7 @@ import { TOKYOGHOUL_RARITY } from "./cards/tokyoghoul-20261224"; // nda-tokyogho
 import { ANSATSU_RARITY } from "./cards/ansatsu-20261224"; // nda-ansatsu-99-v1
 import { DRSTONE_RARITY } from "./cards/ds-20261224"; // nda-drstone-100-v1
 import { ENEN_RARITY } from "./cards/enen-20261224"; // nda-enen-100-v1
+import { BLUELOCK_RARITY } from "./cards/bluelock-20261229"; // nda-bluelock-98-v1
 import { KORUNI_RARITY } from "./cards/koruni-20261224"; // nda-koruni-v1
 import { ROHAN_RARITY } from "./cards/rohan-20261226"; // nda-rohan-v1
 import { JOSUKE_RARITY } from "./cards/josuke-20261226"; // nda-josuke-v1
@@ -1804,6 +1805,7 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   if (species && ROHAN_RARITY[species]) return ROHAN_RARITY[species] as StrengthRarity; // nda-rohan-v1 SSR
   if (species && KORUNI_RARITY[species]) return KORUNI_RARITY[species] as StrengthRarity; // nda-koruni-v1 SSR
   if (species && ANSATSU_RARITY[species]) return ANSATSU_RARITY[species] as StrengthRarity; // nda-ansatsu-99-v1
+  if (species && BLUELOCK_RARITY[species]) return BLUELOCK_RARITY[species] as StrengthRarity; // nda-bluelock-98-v1
   if (species && ENEN_RARITY[species]) return ENEN_RARITY[species] as StrengthRarity; // nda-enen-100-v1
   if (species && DRSTONE_RARITY[species]) return DRSTONE_RARITY[species] as StrengthRarity; // nda-drstone-100-v1
   if (species && TOKYOGHOUL_RARITY[species]) return TOKYOGHOUL_RARITY[species] as StrengthRarity; // nda-tokyoghoul-98-v1
