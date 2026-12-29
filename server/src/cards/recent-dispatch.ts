@@ -107,7 +107,9 @@ import { enenCard } from "./enen-20261224"; // nda-enen-100-v1
 import { sorcerer20261228Card } from "./sorcerer-20261228"; // nda-sorcerer-mission-v1
 import { bluelockCard } from "./bluelock-20261229"; // nda-bluelock-98-v1
 import { opmCard } from "./opm-20261229"; // nda-opm-99-v1
+import { inuyashaCard } from "./inuyasha-20261229"; // nda-inuyasha-99-v1
 export function recentFixedCard(name) {
+  const iyc = inuyashaCard(name); if (iyc) return iyc; // nda-inuyasha-99-v1 犬夜叉99枚・同名は候補経由
   const opmc = opmCard(name); if (opmc) return opmc; // nda-opm-99-v1 ワンパンマン99枚・同名は候補経由
   const blc = bluelockCard(name); if (blc) return blc; // nda-bluelock-98-v1 ブルーロック98枚・同名は候補経由
   const src = sorcerer20261228Card(name); if (src) return src; // nda-sorcerer-mission-v1 ソーサラー召喚固定（ミッション報酬と同仕様）

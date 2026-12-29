@@ -7,6 +7,28 @@
 // definition tables (qualified names and work-qualified
 // aliases) plus hand-verified entries for リコ / キメラ / カスミ.
 export const SUMMON_NAME_COLLISIONS: Record<string, { name: string; work: string }[]> = {
+  // nda-inuyasha-99-v1 犬夜叉同名候補
+  "とわ": [{ name: "常闇トワ", work: "ホロライブ" }, { name: "トワ（白猫プロジェクト）", work: "白猫プロジェクト" }, { name: "日暮とわ", work: "半妖の夜叉姫" }],
+  "せつな": [{ name: "セツナ（白猫プロジェクト）", work: "白猫プロジェクト" }, { name: "冥王せつな", work: "セーラームーン" }, { name: "せつな（半妖の夜叉姫）", work: "半妖の夜叉姫" }],
+  "りおん": [{ name: "リオン・マグナス", work: "テイルズオブデスティニー" }, { name: "リオン（ニーアリィンカーネーション）", work: "ニーアリィンカーネーション" }, { name: "りおん（半妖の夜叉姫）", work: "半妖の夜叉姫" }],
+  "椿": [{ name: "椿俊郎", work: "僕のヒーローアカデミア" }, { name: "春日野椿", work: "未来日記" }, { name: "椿（犬夜叉）", work: "犬夜叉" }],
+  "つばき": [{ name: "椿俊郎", work: "僕のヒーローアカデミア" }, { name: "春日野椿", work: "未来日記" }, { name: "椿（犬夜叉）", work: "犬夜叉" }],
+  "紅葉": [{ name: "鎬紅葉", work: "BLEACH" }, { name: "紅葉（犬夜叉）", work: "犬夜叉" }],
+  "もみじ": [{ name: "鎬紅葉", work: "BLEACH" }, { name: "紅葉（犬夜叉）", work: "犬夜叉" }],
+  "牡丹": [{ name: "牡丹（天仙）", work: "地獄楽" }, { name: "牡丹（犬夜叉）", work: "犬夜叉" }],
+  "ぼたん": [{ name: "牡丹（天仙）", work: "地獄楽" }, { name: "牡丹（犬夜叉）", work: "犬夜叉" }],
+  "牛頭": [{ name: "牛頭", work: "NARUTO" }, { name: "牛頭（犬夜叉）", work: "犬夜叉" }],
+  "ごず": [{ name: "牛頭", work: "NARUTO" }, { name: "牛頭（犬夜叉）", work: "犬夜叉" }],
+  "馬頭": [{ name: "馬頭", work: "妖怪ウォッチ" }, { name: "馬頭（犬夜叉）", work: "犬夜叉" }],
+  "めず": [{ name: "馬頭", work: "妖怪ウォッチ" }, { name: "馬頭（犬夜叉）", work: "犬夜叉" }],
+  "鬼蜘蛛": [{ name: "鬼蜘蛛", work: "妖怪ウォッチ" }, { name: "鬼蜘蛛（犬夜叉）", work: "犬夜叉" }],
+  "おにぐも": [{ name: "鬼蜘蛛", work: "妖怪ウォッチ" }, { name: "鬼蜘蛛（犬夜叉）", work: "犬夜叉" }],
+  "朱雀": [{ name: "朱雀（幽遊白書）", work: "幽遊白書" }, { name: "朱雀（犬夜叉）", work: "犬夜叉" }],
+  "すざく": [{ name: "朱雀（幽遊白書）", work: "幽遊白書" }, { name: "朱雀（犬夜叉）", work: "犬夜叉" }],
+  "玄武": [{ name: "玄武（幽遊白書）", work: "幽遊白書" }, { name: "玄武（犬夜叉）", work: "犬夜叉" }],
+  "げんぶ": [{ name: "玄武（幽遊白書）", work: "幽遊白書" }, { name: "玄武（犬夜叉）", work: "犬夜叉" }],
+  "白虎": [{ name: "白虎（幽遊白書）", work: "幽遊白書" }, { name: "白虎（犬夜叉）", work: "犬夜叉" }],
+  "びゃっこ": [{ name: "白虎（幽遊白書）", work: "幽遊白書" }, { name: "白虎（犬夜叉）", work: "犬夜叉" }],
   // nda-opm-99-v1 ワンパンマン同名候補
   "グリーン": [{ name: "グリーン（Among Us）", work: "Among Us" }, { name: "グリーン（ワンパンマン）", work: "ワンパンマン" }],
   "ぐりーん": [{ name: "グリーン（Among Us）", work: "Among Us" }, { name: "グリーン（ワンパンマン）", work: "ワンパンマン" }],
@@ -908,7 +930,6 @@ export const SUMMON_NAME_COLLISIONS: Record<string, { name: string; work: string
   "アイシャ": [{ name: "アイシャ・グレイラット", work: "無職転生" }, { name: "アイシャ・ベルカ", work: "ダンジョンに出会いを求めるのは間違っているだろうか" }, { name: "アイシャ（白猫プロジェクト）", work: "白猫プロジェクト" }],
   "あいしゃ": [{ name: "アイシャ・グレイラット", work: "無職転生" }, { name: "アイシャ・ベルカ", work: "ダンジョンに出会いを求めるのは間違っているだろうか" }, { name: "アイシャ（白猫プロジェクト）", work: "白猫プロジェクト" }],
   "トワ": [{ name: "常闇トワ", work: "ホロライブ" }, { name: "トワ（白猫プロジェクト）", work: "白猫プロジェクト" }],
-  "とわ": [{ name: "常闇トワ", work: "ホロライブ" }, { name: "トワ（白猫プロジェクト）", work: "白猫プロジェクト" }],
   "ルカ": [{ name: "ルカ（あの夏のルカ）", work: "あの夏のルカ" }, { name: "ルカ・ミルダ", work: "テイルズ オブ イノセンス" }, { name: "ルカ（白猫プロジェクト）", work: "白猫プロジェクト" }, { name: "漆原るか", work: "STEINS;GATE" }, { name: "ルカ・エスポジト", work: "彼方のアストラ" }, { name: "ルカ（ベルセルク）", work: "ベルセルク" }],
   "るか": [{ name: "ルカ（あの夏のルカ）", work: "あの夏のルカ" }, { name: "ルカ・ミルダ", work: "テイルズ オブ イノセンス" }, { name: "ルカ（白猫プロジェクト）", work: "白猫プロジェクト" }, { name: "漆原るか", work: "STEINS;GATE" }, { name: "ルカ・エスポジト", work: "彼方のアストラ" }, { name: "ルカ（ベルセルク）", work: "ベルセルク" }],
   "レイン": [{ name: "レイン", work: "この素晴らしい世界に祝福を！" }, { name: "レイン（白猫プロジェクト）", work: "白猫プロジェクト" }],
@@ -1218,7 +1239,6 @@ export const SUMMON_NAME_COLLISIONS: Record<string, { name: string; work: string
   "フィオ": [{ name: "フィオ・ピッコロ", work: "紅の豚" }, { name: "フィオ（ニーアリィンカーネーション）", work: "ニーアリィンカーネーション" }],
   "ふぃお": [{ name: "フィオ・ピッコロ", work: "紅の豚" }, { name: "フィオ（ニーアリィンカーネーション）", work: "ニーアリィンカーネーション" }],
   "リオン": [{ name: "リオン・マグナス", work: "テイルズオブデスティニー" }, { name: "リオン（ニーアリィンカーネーション）", work: "ニーアリィンカーネーション" }],
-  "りおん": [{ name: "リオン・マグナス", work: "テイルズオブデスティニー" }, { name: "リオン（ニーアリィンカーネーション）", work: "ニーアリィンカーネーション" }],
   "ガーディアン": [{ name: "ガーディアン", work: "ゼルダの伝説" }, { name: "ガーディアン（Slay the Spire）", work: "Slay the Spire" }],
   "がーでぃあん": [{ name: "ガーディアン", work: "ゼルダの伝説" }, { name: "ガーディアン（Slay the Spire）", work: "Slay the Spire" }],
   "ホークアイ": [{ name: "リザ・ホークアイ", work: "鋼の錬金術師" }, { name: "ホークアイ（MARVEL）", work: "MARVEL" }],
@@ -1404,7 +1424,7 @@ export const SUMMON_NAME_COLLISIONS: Record<string, { name: string; work: string
   // nda-yw3-700-v1 妖怪ウォッチ3同名候補
   "ぱんどら": [{ name: "パンドラ（妖怪ウォッチ）", work: "妖怪ウォッチ" }, { name: "パンドラ（パズドラ）", work: "パズドラ" }, { name: "パンドラ（モンスト）", work: "モンスト" }, { name: "パンドラ（聖闘士星矢）", work: "聖闘士星矢" }],
   // nda-yw3-600-v1 妖怪ウォッチ3同名候補
-  "青龍": [{ name: "青龍（妖怪ウォッチ）", work: "妖怪ウォッチ" }, { name: "青龍（幽遊白書）", work: "幽遊白書" }, { name: "四宮青龍", work: "かぐや様は告らせたい" }],
+  "青龍": [{ name: "青龍（妖怪ウォッチ）", work: "妖怪ウォッチ" }, { name: "青龍（幽遊白書）", work: "幽遊白書" }, { name: "四宮青龍", work: "かぐや様は告らせたい" }, { name: "青龍（犬夜叉）", work: "犬夜叉" }], // nda-inuyasha-99-v1
   "せいりゅう": [{ name: "青龍（妖怪ウォッチ）", work: "妖怪ウォッチ" }, { name: "青龍（幽遊白書）", work: "幽遊白書" }, { name: "四宮青龍", work: "かぐや様は告らせたい" }],
   "弁財天": [{ name: "弁財天（妖怪ウォッチ）", work: "妖怪ウォッチ" }, { name: "弁財天", work: "モンスト" }],
   "べんざいてん": [{ name: "弁財天（妖怪ウォッチ）", work: "妖怪ウォッチ" }, { name: "弁財天", work: "モンスト" }],
