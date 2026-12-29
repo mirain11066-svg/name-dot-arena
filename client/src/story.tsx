@@ -1,3 +1,7 @@
+// nda-ep2-forest-bg-v1 (2026-12-29 未來追加「第2話森背景も適用」):
+// 第2話「森を進む」だけ専用背景（朝の光の森の道）へ差し替え。
+// 第1話デミラの森・祠・会話・レイ登場/退場・導線・BGM（森BGM）・
+// バトル背景・他背景は不変。
 // nda-nidia-plains-bg-v1 (2026-12-29 未來追加「平原背景も適用」):
 // 第4話ニディア草原だけ専用背景（花畑の平原・風車小屋・山並み）
 // へ差し替え。スマホ縦で風車が切れないよう少し右寄せ＋緩い寄り。
@@ -132,7 +136,8 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } fro
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import storySprites from "./assets/story-sprites.webp";
 import bgPlaza from "./assets/story-bg-plaza-v5.webp"; // nda-ancient-plaza-gacha-v1 森の広場のガチャはとても古くボロボロで動かない（錆・ひび・蔦・苔。石像・円形石畳・ベンチ・森への小道、文字なし）
-import bgForest from "./assets/story-bg-forest.webp"; // nda-story-adv-v1 新規生成（第2話「森を進む」用。第1話は下の専用絵）
+import bgForest from "./assets/story-bg-forest.webp"; // nda-story-adv-v1 旧森背景（判定用に残す）
+import bgEp2Forest from "./assets/story-bg-ep2-forest-v1.webp"; // nda-ep2-forest-bg-v1 第2話「森を進む」だけ（朝の森の道）
 import bgDemiraForest from "./assets/story-bg-demira-forest-ep1-v1.webp"; // nda-demira-forest-bg-v1 第1話デミラの森だけ（木漏れ日の道・奥に王国）
 import bgGachaRoom from "./assets/story-bg-gacha-room.webp"; // nda-story-adv-v1 新規生成
 import bgKingdom from "./assets/story-bg-kingdom-gate-v2.webp"; // nda-story-dopa-v2 王国門・城下町
@@ -359,7 +364,7 @@ const PARTICLE_STYLE: Record<ParticleKind, { bg: string; size: [number, number];
 };
 function particleKindForBg(bg: string): ParticleKind {
   if (bg === bgGari || bg === bgRugariaMt || bg === bgIceCapital || bg === bgCastle || bg === bgIceCave) return "snow";
-  if (bg === bgForest || bg === bgForestDeep || bg === bgDemiraForest || bg === bgForestShrine) return "leaf";
+  if (bg === bgForest || bg === bgForestDeep || bg === bgDemiraForest || bg === bgForestShrine || bg === bgEp2Forest) return "leaf";
   if (bg === bgGachaRoom) return "mist";
   if (bg === bgGloria || bg === bgVolcano) return "ember";
   if (bg === bgGrassland || bg === bgPort || bg === bgNidiaPlains) return "light";
@@ -519,7 +524,7 @@ const EPISODES: Episode[] = [
     pre: () => [], post: () => [],
   },
   {
-    n: 2, title: "森を進む", place: "デミラの森", area: "forest", bg: bgForest,
+    n: 2, title: "森を進む", place: "デミラの森", area: "forest", bg: bgEp2Forest, // nda-ep2-forest-bg-v1 第2話専用森背景
     lv: 1, cp: 700, tickets: 10,
     summary: "森を進む途中、広場での戦いを見ていた少年レイが勝負を挑んでくる。",
     pre: (p) => [
@@ -1554,7 +1559,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
       const im = new Image(); im.decoding = "async"; im.src = ep.bg;
     }
     const idle2 = window.setTimeout(() => {
-      for (const src of [dopaBurst, dopaConfetti, dopaBossAura, dopaLaurel, dopaFrame, dopaUnlock, chestGold, cpCoin, gachaTicket, faceChuriaHappy, faceChuriaWorry, faceChuriaShock, faceChuriaSly, faceChuriaThink, faceChuriaSilly, faceChuriaSad, faceChuriaLaugh, faceChuriaSerious, faceKyleSerious, faceKyleShout, faceKyleSmile, faceKyleShock, faceKyleThink, faceKyleSad, faceKyleLaugh, faceKyleCards, faceKyleSummon, faceMeriaHappy, bgKyleFarewell, bgDemiraForest, bgForestShrine, bgNidiaPlains]) {
+      for (const src of [dopaBurst, dopaConfetti, dopaBossAura, dopaLaurel, dopaFrame, dopaUnlock, chestGold, cpCoin, gachaTicket, faceChuriaHappy, faceChuriaWorry, faceChuriaShock, faceChuriaSly, faceChuriaThink, faceChuriaSilly, faceChuriaSad, faceChuriaLaugh, faceChuriaSerious, faceKyleSerious, faceKyleShout, faceKyleSmile, faceKyleShock, faceKyleThink, faceKyleSad, faceKyleLaugh, faceKyleCards, faceKyleSummon, faceMeriaHappy, bgKyleFarewell, bgDemiraForest, bgForestShrine, bgNidiaPlains, bgEp2Forest]) {
         const im = new Image(); im.decoding = "async"; im.src = src;
       }
     }, 1200);
@@ -2041,7 +2046,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
           void loadAudioBuffer(storyBgmForestUrl);
         }
       } else if (screen === "select") url = storyBgmMapUrl; // nda-story-map-bgm-v1 マップ画面
-      else if (adv && (adv.bg === bgForest || adv.bg === bgForestDeep || adv.bg === bgDemiraForest || adv.bg === bgForestShrine)) url = storyBgmForestUrl;
+      else if (adv && (adv.bg === bgForest || adv.bg === bgForestDeep || adv.bg === bgDemiraForest || adv.bg === bgForestShrine || adv.bg === bgEp2Forest)) url = storyBgmForestUrl;
       else if (adv && (adv.bg === bgGrassland || adv.bg === bgNidiaPlains)) url = storyBgmPlainsUrl;
       else if (play && screen !== "select") {
         if (play.ep.n === 2 || play.ep.n === 3) url = storyBgmForestUrl;
@@ -2089,6 +2094,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     const isDemiraBg = bg === bgDemiraForest;
     const isShrineBg = bg === bgForestShrine;
     const isPlainsBg = bg === bgNidiaPlains;
+    const isEp2ForestBg = bg === bgEp2Forest;
     const bgAnim = isPlazaBg ? "ndaAdvKenBurnsPlaza 26s ease-in-out infinite alternate"
       // 別れ背景は縦長で城・城門・アリーナ・分かれ道を全部見せたいので緩い寄りだけ
       : isFarewellBg || isPlainsBg ? "ndaAdvKenBurnsPlaza 34s ease-in-out infinite alternate"
@@ -2142,6 +2148,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
         data-nda-demira-forest-bg={isDemiraBg && !isDark ? "v1" : undefined}
         data-nda-forest-shrine-bg={isShrineBg && !isDark ? "v1" : undefined}
         data-nda-nidia-plains-bg={isPlainsBg && !isDark ? "v1" : undefined}
+        data-nda-ep2-forest-bg={isEp2ForestBg && !isDark ? "v1" : undefined}
         style={{ background: "#1a1206" }}
         onClick={advanceAdv} role="button" aria-label="会話を進める">
         {(scene === "ambush" || scene === "kyle-in") && (
@@ -2505,6 +2512,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
       <div className="font-dot fixed inset-0 z-40 overflow-hidden"
         data-nda-plaza-bg={ep.bg === bgPlaza ? "ancient-v5" : undefined}
         data-nda-nidia-plains-bg={ep.bg === bgNidiaPlains ? "v1" : undefined}
+        data-nda-ep2-forest-bg={ep.bg === bgEp2Forest ? "v1" : undefined}
         style={{ background: "#1a1206" }}>
         <style>{ADV_CSS}</style>
         <div aria-hidden="true" className="absolute inset-0"
