@@ -19189,3 +19189,38 @@ button[aria-label^="ソロプレイ（モードセレクト"]:focus-visible {
   .nda-chest-hold-wrap--open{bottom:calc(var(--shell-bottom,0px) + 118px) !important}
   .nda-chest-card-reveal-card{width:min(44vw,180px) !important}
 }
+
+/* nda-mode-select-nobg-v1 (2026-12-29 未來指示「ソロプレイのモード
+   セレクトの背景無くして」): 画面の背景パネルだけ外して下のバトル
+   画面が見える形に。項目バナー・戻る・見出し・選択導線は維持。
+   見出しは下地が無くても読めるよう太い縁取り影を強める。 */
+.nda-mode-select-v1{background:transparent !important}
+.nda-mode-select-title{
+  text-shadow:0 3px 0 #0369a1,3px 0 0 #0369a1,-3px 0 0 #0369a1,0 -3px 0 #0369a1,0 6px 14px rgba(0,0,0,.45) !important;
+}
+
+/* nda-free-room-dot-v1 (2026-12-29 未來指示「フリーマッチ、ルーム
+   マッチのところも同じ要領で。ゲーム風ドットに」): ソロプレイと
+   同じシンプルドット（白＋空色＋金・階段角・硬い段差影）に統一。
+   高さ・配置は変えず、ランクマッチ等の重なりを再発させない。 */
+.rivals-home-right .rivals-oval{
+  border:3px solid #5a3a00 !important;
+  border-radius:0 !important;
+  background:
+    radial-gradient(rgba(255,255,255,.55) 1.4px,transparent 1.5px) 0 0/9px 9px,
+    linear-gradient(180deg,#ffffff 0 48%,#dff2ff 49% 100%) !important;
+  box-shadow:0 5px 0 #5a3a00,5px 5px 0 rgba(43,28,8,.3),inset 0 0 0 2px #fffaf0 !important;
+  clip-path:polygon(0 8px,4px 8px,4px 4px,8px 4px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px));
+}
+.rivals-home-right .rivals-oval:active{transform:translateY(3px);box-shadow:0 2px 0 #5a3a00,2px 2px 0 rgba(43,28,8,.3),inset 0 0 0 2px #fffaf0 !important}
+.rivals-home-right .rivals-oval-label{color:#5a3a00 !important;text-shadow:2px 2px 0 #ffe9a8 !important}
+.rivals-home-right .rivals-oval-sub{color:#14506e !important}
+.nda-room-choice-btn{
+  border:3px solid #5a3a00 !important;
+  border-radius:0 !important;
+  background:linear-gradient(180deg,#ffe97a 0 48%,#f4c92f 49% 100%) !important;
+  color:#5a3a00 !important;
+  box-shadow:0 5px 0 #5a3a00,5px 5px 0 rgba(43,28,8,.3),inset 0 0 0 2px #fff3cf !important;
+  clip-path:polygon(0 8px,4px 8px,4px 4px,8px 4px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px));
+}
+.nda-room-choice-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #5a3a00 !important}
