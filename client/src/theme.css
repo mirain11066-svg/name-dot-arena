@@ -19395,3 +19395,199 @@ button[aria-label^="ソロプレイ（モードセレクト"]:focus-visible {
   .collection-hero-panel { padding-inline: 10px !important; }
   .hub-entry { padding-inline: 12px !important; }
 }
+
+/* nda-ticket-bottom-dot-v1 (2026-12-29 未來指示「チケットの決定、
+   上段へ、下段へのところも」「下部UIも同じ要領」): チケットの
+   決定／上の段へ／下の段へボタンと下部UI（ショップ・バトル・
+   ガチャ・カード・共有）をゲーム風シンプルドットに統一。
+   白＋空色＋金、太い輪郭・硬い影・四角。順番・機能・導線・
+   タップ音・件数表示・高さ/固定位置は不変。 */
+/* チケット: 決定=金、段移動も同ボタンなので同じ金で統一 */
+.platinum-ticket-btn.platinum-ticket-confirm {
+  background:
+    radial-gradient(rgba(255,255,255,.55) 1.2px, transparent 1.5px) 0 0 / 8px 8px,
+    linear-gradient(180deg,#fff7d6 0 48%,#ffe27a 49% 100%) !important;
+  border: 3px solid #5a3a00 !important; border-radius: 0 !important;
+  box-shadow: 0 4px 0 #5a3a00, inset 0 2px 0 #fff !important;
+  color: #5a3a00 !important; text-shadow: 1.5px 1.5px 0 #ffffff !important;
+  white-space: nowrap;
+}
+.platinum-ticket-btn.platinum-ticket-confirm:active {
+  transform: translateY(3px); box-shadow: 0 1px 0 #5a3a00, inset 0 2px 0 #fff !important;
+}
+.platinum-ticket-btn.platinum-ticket-confirm:disabled {
+  background: linear-gradient(180deg,#ffffff 0 48%,#d9f1ff 49% 100%) !important;
+  color: #7a8a94 !important;
+}
+/* 隣の名前入力欄も四角にそろえる（機能・文言不変） */
+.platinum-ticket-name {
+  border: 3px solid #5a3a00 !important; border-radius: 0 !important;
+  background: #ffffff !important; color: #20303c !important;
+  box-shadow: inset 0 2px 0 #d9f1ff !important;
+}
+.platinum-ticket-name:focus { box-shadow: 0 0 0 3px #ffe27a, inset 0 2px 0 #d9f1ff !important; }
+/* 下部UI: 木目帯→白＋空色の帯、選択中=金 */
+.rivals-nav {
+  background:
+    radial-gradient(rgba(56,189,248,.18) 1.2px, transparent 1.5px) 0 0 / 9px 9px,
+    linear-gradient(180deg,#ffffff 0 48%,#d9f1ff 49% 100%) !important;
+  border-top: 3px solid #5a3a00 !important;
+  box-shadow: 0 -3px 0 rgba(90,58,0,.25), inset 0 2px 0 #fff !important;
+}
+.rivals-nav button {
+  color: #5a3a00 !important; border-radius: 0 !important;
+  text-shadow: 1.5px 1.5px 0 #ffffff !important;
+}
+.rivals-nav button + button { border-left: 2px solid rgba(90,58,0,.35); }
+.rivals-nav button[aria-current="page"] {
+  color: #5a3a00 !important; text-decoration: none !important;
+  background:
+    radial-gradient(rgba(255,255,255,.5) 1.2px, transparent 1.5px) 0 0 / 8px 8px,
+    linear-gradient(180deg,#fff7d6 0 48%,#ffe27a 49% 100%) !important;
+  border-radius: 0 !important;
+  box-shadow: inset 0 3px 0 #5a3a00, inset 0 -3px 0 #5a3a00 !important;
+}
+.rivals-nav-icon { image-rendering: pixelated; }
+@media (hover: hover) and (pointer: fine) {
+  .rivals-nav button:hover { filter: brightness(1.04); }
+}
+
+/* nda-miria-shop-dot-v1 (2026-12-29 未來指示「マリアのお店を
+   整えて完全に一新。アイテムも背景枠なしに」「ミリア会話
+   ウィンドウも」): ミリアのお店を白＋空色＋金のゲーム風
+   シンプルドットに一新。棚商品は背景枠なしでドット絵その
+   もの。会話窓はストーリー会話の高ドット＋キャラ色グラデ
+   要領でミリア色（エプロンの青緑＋金の帯）。棚のみ＋店員
+   会話・数量選択・カバン使用・ジュエル・価格/商品/機能不変。 */
+.nda-shop-shelf-v3 {
+  background:
+    radial-gradient(rgba(56,189,248,.16) 1.2px, transparent 1.5px) 0 0 / 9px 9px,
+    linear-gradient(180deg,#ffffff 0 46%,#e3f4ff 47% 100%) !important;
+  border: 3px solid #5a3a00 !important; border-radius: 0 !important;
+  box-shadow: 0 5px 0 #5a3a00, inset 0 2px 0 #fff !important;
+}
+.nda-shop-shelf-v3 > img { display: none !important; }
+.nda-shop-awning {
+  background: repeating-linear-gradient(90deg,#38bdf8 0 34px,#ffffff 34px 68px) !important;
+  border-bottom: 3px solid #5a3a00 !important;
+  box-shadow: none !important; clip-path: none !important;
+}
+.nda-shop-sign {
+  transform: translateX(-50%) !important;
+  background: linear-gradient(180deg,#fff7d6 0 48%,#ffe27a 49% 100%) !important;
+  border: 3px solid #5a3a00 !important; border-radius: 0 !important;
+  box-shadow: 0 4px 0 #5a3a00, inset 0 2px 0 #fff !important;
+  color: #5a3a00 !important; text-shadow: 1.5px 1.5px 0 #ffffff !important;
+}
+.nda-shop-lantern { display: none !important; }
+/* 商品: 背景枠なし。選択中は拡大＋金ドロップ影だけ */
+.nda-shop-shelf-v3 .nda-shelf-item-icon {
+  background: transparent !important; border: none !important;
+  border-radius: 0 !important; box-shadow: none !important;
+}
+.nda-shop-shelf-v3 .nda-shelf-item-img { image-rendering: pixelated; }
+.nda-shelf-item-name {
+  color: #5a3a00 !important; text-shadow: 1.5px 1.5px 0 #ffffff !important;
+}
+.nda-shelf-item-price {
+  background: #ffffff !important; color: #5a3a00 !important;
+  border: 2px solid #5a3a00; border-radius: 0 !important;
+  box-shadow: 0 2px 0 #5a3a00; white-space: nowrap;
+}
+.nda-shop-shelf-v3 .nda-shelf-plank {
+  height: 10px !important; border-radius: 0 !important;
+  background: linear-gradient(180deg,#ffe27a 0 45%,#e8b81e 46% 100%) !important;
+  border: 2.5px solid #5a3a00 !important;
+  box-shadow: 0 3px 0 #5a3a00 !important;
+}
+/* ミリア会話ウィンドウ: 高ドット＋青緑グラデ＋上端ドット帯 */
+.nda-shop-clerk-window {
+  position: relative;
+  background:
+    repeating-linear-gradient(90deg,#0f766e 0 7px,rgba(255,255,255,.9) 7px 14px) 0 0 / 100% 7px no-repeat,
+    radial-gradient(rgba(15,118,110,.20) 1.2px, transparent 1.6px) 0 0 / 7px 7px,
+    linear-gradient(180deg,#ffffff 0%,#e6fff8 45%,#c9f2e4 100%) !important;
+  border: 3px solid #0f5a52 !important; border-radius: 0 !important;
+  box-shadow: 0 4px 0 #0f5a52, inset 0 0 0 2px rgba(255,255,255,.65), inset 0 -10px 18px rgba(15,118,110,.16) !important;
+  padding-top: 14px !important;
+}
+.nda-shop-clerk-window > p:first-child {
+  display: inline-block; color: #ffffff !important;
+  background: linear-gradient(180deg,#14b8a6,#0f766e) !important;
+  border: 2px solid #0f5a52; padding: 1px 10px;
+  text-shadow: 1.5px 1.5px 0 rgba(0,60,50,.55);
+}
+.nda-shop-clerk-window button {
+  border-radius: 0 !important; border: 2.5px solid #5a3a00 !important;
+  box-shadow: 0 3px 0 #5a3a00, inset 0 2px 0 rgba(255,255,255,.7) !important;
+}
+.nda-shop-clerk-img { filter: drop-shadow(3px 3px 0 rgba(15,90,82,.35)) !important; }
+@media (max-width: 640px) {
+  .nda-shop-clerk-img { height: 132px !important; }
+  .nda-shelf-item-price { font-size: 9.5px !important; padding-inline: 3px !important; }
+}
+
+/* nda-mail-dot-v1 (2026-12-29 未來指示「メール内も同じ要領」):
+   メール画面（リスト・詳細・ボタン）を白＋空色＋金のゲーム風
+   シンプルドットに統一。機能・文言・導線不変。 */
+.nda-mail-screen article {
+  background:
+    radial-gradient(rgba(56,189,248,.16) 1.2px, transparent 1.5px) 0 0 / 9px 9px,
+    linear-gradient(180deg,#ffffff 0 48%,#e3f4ff 49% 100%) !important;
+  border: 3px solid #5a3a00 !important; border-radius: 0 !important;
+  box-shadow: 0 4px 0 #5a3a00, inset 0 2px 0 #fff !important;
+}
+.nda-mail-screen article:has(button[aria-expanded="true"]) {
+  background:
+    radial-gradient(rgba(255,255,255,.5) 1.2px, transparent 1.5px) 0 0 / 8px 8px,
+    linear-gradient(180deg,#fff7d6 0 48%,#ffedb8 49% 100%) !important;
+}
+.nda-mail-screen > button {
+  background: linear-gradient(180deg,#fff7d6 0 48%,#ffe27a 49% 100%) !important;
+  border: 3px solid #5a3a00 !important; border-radius: 0 !important;
+  box-shadow: 0 4px 0 #5a3a00, inset 0 2px 0 #fff !important;
+  color: #5a3a00 !important; text-shadow: 1.5px 1.5px 0 #ffffff !important;
+  animation: none !important;
+}
+.nda-mail-screen .dot-summon-btn {
+  border-radius: 0 !important; border: 3px solid #5a3a00 !important;
+  box-shadow: 0 4px 0 #5a3a00, inset 0 2px 0 rgba(255,255,255,.7) !important;
+}
+.nda-mail-screen article span.rounded { border-radius: 0 !important; border: 2px solid #5a3a00; }
+
+/* nda-hub-entry-unify-v1 (2026-12-29 未來指示「マイコレも
+   トレード、ペイント形合わせ」): マイコレ・トレード・ペイント
+   3入口を同サイズ・同枠・同見た目に。順番（トレード真ん中）・
+   機能不変。 */
+.nda-album-entry-row { gap: 6px !important; }
+.nda-album-entry-row .nda-dot-entry-btn {
+  flex: 1 1 0 !important; min-width: 0 !important; min-height: 48px !important;
+  justify-content: center !important; gap: 5px !important;
+  padding: 5px 4px !important;
+  background:
+    radial-gradient(rgba(56,189,248,.20) 1.2px, transparent 1.5px) 0 0 / 8px 8px,
+    linear-gradient(180deg,#ffffff 0 48%,#d9f1ff 49% 100%) !important;
+  border: 3px solid #5a3a00 !important; border-radius: 0 !important;
+  box-shadow: 0 4px 0 #5a3a00, inset 0 2px 0 #fff !important;
+  color: #5a3a00 !important; text-shadow: 1.5px 1.5px 0 #ffffff !important;
+}
+.nda-album-entry-row .nda-dot-entry-btn[aria-pressed="true"] {
+  background:
+    radial-gradient(rgba(255,255,255,.5) 1.2px, transparent 1.5px) 0 0 / 8px 8px,
+    linear-gradient(180deg,#fff7d6 0 48%,#ffe27a 49% 100%) !important;
+}
+.nda-album-entry-row .nda-dot-entry-btn img,
+.nda-album-entry-row .nda-dot-entry-btn svg {
+  width: 32px !important; height: 32px !important; flex: none !important;
+  object-fit: cover; border: 2px solid #5a3a00; background: #ffffff;
+}
+.nda-album-entry-row .nda-dot-entry-btn svg { border: none; background: transparent; }
+.nda-album-entry-row .nda-dot-entry-btn span { font-size: 14.5px !important; }
+.nda-album-entry-row .nda-dot-entry-btn span:last-child { font-size: 11px !important; color: #8a5a00 !important; }
+
+/* nda-trade-room-code-set-v1 / nda-trade-code-copy-v1
+   (2026-12-29 未來指示): ルームコード設定入力とコピーボタン。 */
+.nda-trade-code-copy{width:100%;cursor:pointer;font:inherit}
+.nda-trade-copy-label{display:block;margin-top:4px;font-size:12px;font-weight:900;color:#0f766e}
+.nda-trade-panel .nda-trade-big{margin-top:8px}
+.nda-trade-big:disabled{opacity:.5}

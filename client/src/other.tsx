@@ -321,7 +321,7 @@ function MailView({ hub }: { hub: MailHub | undefined }) {
   });
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 pb-6 pt-2">
+    <div className="nda-mail-screen mx-auto w-full max-w-2xl px-4 pb-6 pt-2">
       <h2 className="font-dot other-heading">メール</h2>
       {message && (
         <p className="mt-2 text-[14px] font-bold text-[#1e7d32]" role="status">

@@ -6342,19 +6342,19 @@ function ShopView({ cards, mode = "shop" }: { cards: Card[]; mode?: "shop" | "ba
     Math.max(1, Math.min(fruitCount, owned, 10 - ((card.atkBoost ?? 0) + (card.defBoost ?? 0) + (card.spdBoost ?? 0))));
   // nda-shop-shelf-v1: 棚＋店員会話方式の商品一覧
   const shopItems = [
-    { id: "premium", name: "プレミアムスリーブ", price, owned: seals, unit: "枚", icon: premiumSleeveArt, line: "カードがキラッキラになるスリーブだよ！ホログラムドット柄で、どこでも光るの。", buy: () => buy.mutate(buyQty), buying: buy.isPending, use: () => setUseKind("sleeve"), useLabel: "使う" },
-    { id: "heart", name: "ハートエフェクトスリーブ", price: effectSleevePrice, owned: heartSleeves, unit: "枚", icon: null, line: "大きなピンクのハートがカード全面に浮かんで光るよ。かわいいでしょ？", buy: () => buyEffectSleeve.mutate({ kind: "heart", count: buyQty }), buying: buyEffectSleeve.isPending, use: () => setUseKind("heart"), useLabel: "装着" },
-    { id: "star", name: "スターエフェクトスリーブ", price: effectSleevePrice, owned: starSleeves, unit: "枚", icon: null, line: "金色の星がカード全面に浮かんで光るよ。主役級の輝きだね！", buy: () => buyEffectSleeve.mutate({ kind: "star", count: buyQty }), buying: buyEffectSleeve.isPending, use: () => setUseKind("star"), useLabel: "装着" },
-    { id: "sound", name: "サウンドエフェクトスリーブ", price: effectSleevePrice, owned: soundSleeves, unit: "枚", icon: null, line: "紫の音符がカード全面に浮かんで光るよ。音楽好きにおすすめ！", buy: () => buyEffectSleeve.mutate({ kind: "sound", count: buyQty }), buying: buyEffectSleeve.isPending, use: () => setUseKind("sound"), useLabel: "装着" },
-    { id: "atk", name: "パワーベリー", price: fruitPrice, owned: fruits, unit: "個", icon: chikaraNoMiArt, line: "食べるとこうげき+1！かじって食べて強くなれるよ。強化は合計+10までね。", buy: () => buyFruit.mutate(buyQty), buying: buyFruit.isPending, use: () => setUseKind("atk"), useLabel: "使う" },
-    { id: "def", name: "カチコチメロン", price: defFruitPrice, owned: defFruits, unit: "個", icon: kachikochiMelonArt, line: "食べるとぼうぎょ+1！カチコチに固くなれるよ。", buy: () => buyDefFruit.mutate(buyQty), buying: buyDefFruit.isPending, use: () => setUseKind("def"), useLabel: "使う" },
-    { id: "spd", name: "スピードグレープ", price: spdFruitPrice, owned: spdFruits, unit: "個", icon: speedGrapeArt, line: "食べるとすばやさ+1！風みたいに速くなれるよ。", buy: () => buySpdFruit.mutate(buyQty), buying: buySpdFruit.isPending, use: () => setUseKind("spd"), useLabel: "使う" },
-    { id: "reset", name: "マッサラサラダ", price: resetFruitPrice, owned: resetFruits, unit: "個", icon: resetNoMiArt, line: "強化分を全部まっさらに戻すサラダだよ。振り直したいときにどうぞ。", buy: () => buyResetFruit.mutate(buyQty), buying: buyResetFruit.isPending, use: () => setUseKind("reset"), useLabel: "使う" },
-    { id: "eirei", name: "英霊のしずく", price: eireiDropPrice, owned: eireiDrops, unit: "個", icon: eireiShizukuArt, line: "英霊の力がつまった金色のしずく！Lv1のカードなら1つでLv25ぐらいまで一気に育つよ。", buy: () => buyEireiDrop.mutate(buyQty), buying: buyEireiDrop.isPending, use: () => setUseKind("eirei"), useLabel: "使う" },
+    { id: "premium", name: "プレミアムスリーブ", price, owned: seals, unit: "枚", icon: premiumSleeveArt, line: "カードがキラッキラになるスリーブですよ。ホログラムドット柄で、どこでも光るんです。", buy: () => buy.mutate(buyQty), buying: buy.isPending, use: () => setUseKind("sleeve"), useLabel: "使う" },
+    { id: "heart", name: "ハートエフェクトスリーブ", price: effectSleevePrice, owned: heartSleeves, unit: "枚", icon: null, line: "大きなピンクのハートがカード全面に浮かんで光りますよ。かわいいでしょう？", buy: () => buyEffectSleeve.mutate({ kind: "heart", count: buyQty }), buying: buyEffectSleeve.isPending, use: () => setUseKind("heart"), useLabel: "装着" },
+    { id: "star", name: "スターエフェクトスリーブ", price: effectSleevePrice, owned: starSleeves, unit: "枚", icon: null, line: "金色の星がカード全面に浮かんで光りますよ。主役級の輝きですね。", buy: () => buyEffectSleeve.mutate({ kind: "star", count: buyQty }), buying: buyEffectSleeve.isPending, use: () => setUseKind("star"), useLabel: "装着" },
+    { id: "sound", name: "サウンドエフェクトスリーブ", price: effectSleevePrice, owned: soundSleeves, unit: "枚", icon: null, line: "紫の音符がカード全面に浮かんで光りますよ。音楽好きの方におすすめです。", buy: () => buyEffectSleeve.mutate({ kind: "sound", count: buyQty }), buying: buyEffectSleeve.isPending, use: () => setUseKind("sound"), useLabel: "装着" },
+    { id: "atk", name: "パワーベリー", price: fruitPrice, owned: fruits, unit: "個", icon: chikaraNoMiArt, line: "食べるとこうげき+1ですよ。かじって食べて強くなれます。強化は合計+10までですからね。", buy: () => buyFruit.mutate(buyQty), buying: buyFruit.isPending, use: () => setUseKind("atk"), useLabel: "使う" },
+    { id: "def", name: "カチコチメロン", price: defFruitPrice, owned: defFruits, unit: "個", icon: kachikochiMelonArt, line: "食べるとぼうぎょ+1ですよ。カチコチに固くなれますからね。", buy: () => buyDefFruit.mutate(buyQty), buying: buyDefFruit.isPending, use: () => setUseKind("def"), useLabel: "使う" },
+    { id: "spd", name: "スピードグレープ", price: spdFruitPrice, owned: spdFruits, unit: "個", icon: speedGrapeArt, line: "食べるとすばやさ+1ですよ。風みたいに速くなれますからね。", buy: () => buySpdFruit.mutate(buyQty), buying: buySpdFruit.isPending, use: () => setUseKind("spd"), useLabel: "使う" },
+    { id: "reset", name: "マッサラサラダ", price: resetFruitPrice, owned: resetFruits, unit: "個", icon: resetNoMiArt, line: "強化分を全部まっさらに戻すサラダですよ。振り直したいときにどうぞ。", buy: () => buyResetFruit.mutate(buyQty), buying: buyResetFruit.isPending, use: () => setUseKind("reset"), useLabel: "使う" },
+    { id: "eirei", name: "英霊のしずく", price: eireiDropPrice, owned: eireiDrops, unit: "個", icon: eireiShizukuArt, line: "英霊の力がつまった金色のしずくですよ。Lv1のカードなら1つでLv25ぐらいまで一気に育ちますからね。", buy: () => buyEireiDrop.mutate(buyQty), buying: buyEireiDrop.isPending, use: () => setUseKind("eirei"), useLabel: "使う" },
   ];
   const selectedItem = shopItems.find((i) => i.id === selectedShop) ?? null;
   const clerkArt = error ? shopClerkSorry : msg ? shopClerkHappy : selectedItem ? shopClerkPresent : shopClerkWelcome;
-  const clerkLine = error ?? msg ?? selectedItem?.line ?? "いらっしゃいませ！棚の商品をタップすると、個数を選んで買えるよ。買ったものはカバンから使ってね。";
+  const clerkLine = error ?? msg ?? selectedItem?.line ?? "いらっしゃいませ。棚の商品をタップすると、個数を選んで買えますよ。買ったものはカバンから使ってくださいね。";
   const targets = cards.filter(
     (c) => !c.premium && (search.trim() === "" || c.name.includes(search.trim())),
   );
@@ -6451,8 +6451,8 @@ function ShopView({ cards, mode = "shop" }: { cards: Card[]; mode?: "shop" | "ba
                       {item.icon ? <img src={item.icon} alt="" draggable={false} className="nda-shelf-item-img h-[48px] w-[48px] object-contain sm:h-[56px] sm:w-[56px]" style={{ filter: "drop-shadow(0 3px 3px rgba(0,0,0,0.4))" }} />
                         : <EffectSleeveIcon kind={item.id as EffectSleeveKind} size={36} />}
                     </span>
-                    <span className="font-dot mt-1 w-full truncate text-center text-[10px] font-black leading-tight text-[#ffe9a8]" style={{ textShadow: "0 1.5px 0 #000, 0 0 6px rgba(0,0,0,0.8)" }}>{item.name}</span>
-                    <span className="font-dot rounded-full px-1.5 text-[10.5px] font-black text-[#ffe9a8]" style={{ background: "rgba(20,12,4,0.78)" }}>{item.price.toLocaleString()}・所持{item.owned}</span>
+                    <span className="nda-shelf-item-name font-dot mt-1 w-full truncate text-center text-[10px] font-black leading-tight text-[#ffe9a8]" style={{ textShadow: "0 1.5px 0 #000, 0 0 6px rgba(0,0,0,0.8)" }}>{item.name}</span>
+                    <span className="nda-shelf-item-price font-dot rounded-full px-1.5 text-[10.5px] font-black text-[#ffe9a8]" style={{ background: "rgba(20,12,4,0.78)" }}>{item.price.toLocaleString()}・所持{item.owned}</span>
                   </button>
                 ))}
               </div>
@@ -6463,7 +6463,7 @@ function ShopView({ cards, mode = "shop" }: { cards: Card[]; mode?: "shop" | "ba
           <div className="nda-shop-clerk-row mt-3 flex items-end gap-2">
             <img src={clerkArt} alt="店員" draggable={false} className="nda-shop-clerk-img h-[148px] shrink-0 object-contain sm:h-[168px]"
               style={{ filter: "drop-shadow(0 6px 8px rgba(0,0,0,0.55))", animation: "nda-shop-clerk-bob 2.6s ease-in-out infinite" }} />
-            <div className="min-w-0 flex-1 rounded-[14px] px-3.5 py-2.5"
+            <div className="nda-shop-clerk-window min-w-0 flex-1 rounded-[14px] px-3.5 py-2.5"
               style={{ background: "linear-gradient(180deg,#fffdf2,#ffedb8)", border: "2.5px solid #6e4f08", boxShadow: "0 4px 0 rgba(74,52,5,0.8)" }} role="status" aria-live="polite">
               <p className="font-dot text-[11px] font-black text-[#b98d2f]">店員ミリア</p>
               <p key={clerkLine} className="font-dot text-[13.5px] font-bold leading-snug text-[#5a3d05]" style={{ animation: "nda-shop-line-in 0.35s ease-out both" }}>{clerkLine}</p>

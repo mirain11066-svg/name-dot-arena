@@ -350,29 +350,45 @@ export const tradeActions = {
     },
   }),
 
-  // ② ルームを作る (card is offered after the guest arrives).
+  // ② ルームを作る (nda-trade-room-code-set-v1, 2026-12-29
+  // 未來指示「ルーム作る時はルームコード設定する前提で」):
+  // コードは作成者が設定する。相手はそのコードで入る。
   tradeRoomCreate: defineAction({
-    description: "トレードルームを作ってコードを出す。",
-    request: z.object({ token: tokenSchema, name: nameSchema }),
+    description: "設定したコードでトレードルームを作る。",
+    request: z.object({
+      token: tokenSchema, name: nameSchema,
+      code: z.string().trim().min(4).max(12).regex(/^[A-Za-z0-9-]+$/),
+    }),
     response: sessionViewSchema,
     async handler(ctx, args): Promise<SessionView> {
       const key = await hashToken(args.token);
+      const code = args.code.toUpperCase();
       await expireStale(ctx);
       const existing = await myLiveSession(ctx, key);
       if (existing && (existing.status === "waiting" || existing.status === "active")) {
-        return sessionView(ctx, existing, key);
+        if (existing.code === code) return sessionView(ctx, existing, key);
+        throw new Error("今のトレードを先に終わらせてね");
       }
       const db = ctx.db<typeof schema>();
-      for (let i = 0; i < 5; i++) {
-        try {
-          const inserted = await db.insert(schema.tradeSessions).values({
-            code: newRoomCode(), mode: "room", status: "waiting",
-            hostKey: key, hostName: args.name, hostSeenAt: Date.now(),
-          }).returning();
-          return sessionView(ctx, inserted[0]!, key);
-        } catch { /* code collision: retry */ }
+      const clash = await db.select().from(schema.tradeSessions)
+        .where(eq(schema.tradeSessions.code, code)).limit(1);
+      if (clash[0]) {
+        const r = clash[0];
+        const settled = r.status !== "waiting" && r.status !== "active" &&
+          (!r.hostCardJson || r.hostClaimed === 1) &&
+          (!r.guestCardJson || r.guestClaimed === 1);
+        if (!settled) throw new Error("そのコードは使われている。別のコードにしてね");
+        await db.delete(schema.tradeSessions).where(eq(schema.tradeSessions.id, r.id));
       }
-      throw new Error("ルームを作れなかった。もう一度試してね");
+      try {
+        const inserted = await db.insert(schema.tradeSessions).values({
+          code, mode: "room", status: "waiting",
+          hostKey: key, hostName: args.name, hostSeenAt: Date.now(),
+        }).returning();
+        return sessionView(ctx, inserted[0]!, key);
+      } catch {
+        throw new Error("そのコードは使われている。別のコードにしてね");
+      }
     },
   }),
 

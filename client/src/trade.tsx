@@ -78,6 +78,8 @@ export function TradeView({ cards }: { cards: Card[] }) {
   const [pick, setPick] = useState<PickPurpose | null>(null);
   const [pickQuery, setPickQuery] = useState("");
   const [roomCode, setRoomCode] = useState("");
+  const [newRoomCode, setNewRoomCode] = useState(""); // nda-trade-room-code-set-v1
+  const [copied, setCopied] = useState(false); // nda-trade-code-copy-v1
   const [browseQuery, setBrowseQuery] = useState("");
   const [browseRarity, setBrowseRarity] = useState<Rarity | "">("");
   const [wantName, setWantName] = useState("");
@@ -149,7 +151,7 @@ export function TradeView({ cards }: { cards: Card[] }) {
     onError: fail,
   });
   const roomCreateMut = useMutation({
-    mutationFn: () => api.tradeRoomCreate({ token, name: myName }),
+    mutationFn: () => api.tradeRoomCreate({ token, name: myName, code: newRoomCode.trim().toUpperCase() }),
     onSuccess: () => { setScreen("session"); refresh(); },
     onError: fail,
   });
@@ -273,7 +275,22 @@ export function TradeView({ cards }: { cards: Card[] }) {
           <h2>トレード</h2><span className="w-[76px]" />
         </div>
         {session.code && session.status === "waiting" && (
-          <p className="nda-trade-code">ルームコード<span>{session.code}</span></p>
+          <button type="button" className="nda-trade-code nda-trade-code-copy"
+            aria-label={`ルームコード${session.code}をコピーする`}
+            onClick={() => {
+              const code = session.code!;
+              const done = () => { setCopied(true); window.setTimeout(() => setCopied(false), 2000); };
+              if (navigator.clipboard?.writeText) void navigator.clipboard.writeText(code).then(done).catch(() => setMsg("コピーできなかった"));
+              else {
+                const ta = document.createElement("textarea");
+                ta.value = code; document.body.appendChild(ta); ta.select();
+                try { document.execCommand("copy"); done(); } catch { setMsg("コピーできなかった"); }
+                ta.remove();
+              }
+            }}>
+            ルームコード<span>{session.code}</span>
+            <span className="nda-trade-copy-label">{copied ? "コピーした！" : "タップでコピー"}</span>
+          </button>
         )}
         <p className="nda-trade-note" role="status">
           {session.status === "waiting" ? "相手を待ってる…"
@@ -332,10 +349,17 @@ export function TradeView({ cards }: { cards: Card[] }) {
           <h2>ルーム</h2><span className="w-[76px]" />
         </div>
         {msg && <p className="nda-trade-msg" role="alert">{msg}</p>}
-        <button type="button" className="nda-trade-big nda-trade-btn--gold" disabled={busy}
-          onClick={() => { setMsg(null); roomCreateMut.mutate(); }}>
-          ルームを作る
-        </button>
+        <div className="nda-trade-panel">
+          <label className="nda-trade-label" htmlFor="nda-trade-new-room-code">ルームコードを設定</label>
+          <input id="nda-trade-new-room-code" className="nda-trade-input" value={newRoomCode}
+            onChange={(e) => setNewRoomCode(e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, ""))}
+            placeholder="ABC123" maxLength={12} autoCapitalize="characters" />
+          <button type="button" className="nda-trade-big nda-trade-btn--gold"
+            disabled={busy || newRoomCode.trim().length < 4}
+            onClick={() => { setMsg(null); roomCreateMut.mutate(); }}>
+            このコードでルームを作る
+          </button>
+        </div>
         <div className="nda-trade-panel">
           <label className="nda-trade-label" htmlFor="nda-trade-room-code">コードで入る</label>
           <input id="nda-trade-room-code" className="nda-trade-input" value={roomCode}
