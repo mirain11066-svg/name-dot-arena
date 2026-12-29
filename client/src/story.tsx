@@ -1,3 +1,10 @@
+// nda-kyle-farewell-bg-v1 (2026-12-29 未來承認「おけ」): 第1話
+// カイルと別れる場面（farewell）だけ専用背景（王国の城門前、
+// 城下町へ入る石畳と森へ戻る分かれ道、奥に城とアリーナ、
+// 白＋空色＋金、人物・文字なし）へ差し替え。到着（arrive）の
+// 王国門背景・会話・登場/退場・チュートリアル導線・BGMは不変。
+// 縦長絵なのでスマホ縦coverでも城門と分かれ道が中央に残るよう
+// 寄りは緩くし、背景端が見えない既存の二層パララックスは維持。
 // nda-story-map-clamp-dot-v1 (2026-12-29 未來指示「ストーリーマップ、
 // 背景見えないように。スワイプで見えるのを端を画像の端に。
 // ストーリーマップ上部UIもいつものと同じ要領でゲーム風ドットに」):
@@ -112,6 +119,7 @@ import bgPlaza from "./assets/story-bg-plaza-v5.webp"; // nda-ancient-plaza-gach
 import bgForest from "./assets/story-bg-forest.webp"; // nda-story-adv-v1 新規生成
 import bgGachaRoom from "./assets/story-bg-gacha-room.webp"; // nda-story-adv-v1 新規生成
 import bgKingdom from "./assets/story-bg-kingdom-gate-v2.webp"; // nda-story-dopa-v2 王国門・城下町
+import bgKyleFarewell from "./assets/story-bg-kyle-farewell-v1.webp"; // nda-kyle-farewell-bg-v1 第1話カイルと別れる場面だけ（城門前・分かれ道・城とアリーナ）
 import bgForestDeep from "./assets/story-bg-forest-deep-v2.webp"; // 森の奥・祠・紫霧
 import bgGrassland from "./assets/story-bg-grassland-v2.webp"; // ニディア草原・荷馬車
 // nda-story-bgm-otomusu-v1 (2026-12-29 未來指定): 森BGM「翠の迷い森」・
@@ -1527,7 +1535,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
       const im = new Image(); im.decoding = "async"; im.src = ep.bg;
     }
     const idle2 = window.setTimeout(() => {
-      for (const src of [dopaBurst, dopaConfetti, dopaBossAura, dopaLaurel, dopaFrame, dopaUnlock, chestGold, cpCoin, gachaTicket, faceChuriaHappy, faceChuriaWorry, faceChuriaShock, faceChuriaSly, faceChuriaThink, faceChuriaSilly, faceChuriaSad, faceChuriaLaugh, faceChuriaSerious, faceKyleSerious, faceKyleShout, faceKyleSmile, faceKyleShock, faceKyleThink, faceKyleSad, faceKyleLaugh, faceKyleCards, faceKyleSummon, faceMeriaHappy]) {
+      for (const src of [dopaBurst, dopaConfetti, dopaBossAura, dopaLaurel, dopaFrame, dopaUnlock, chestGold, cpCoin, gachaTicket, faceChuriaHappy, faceChuriaWorry, faceChuriaShock, faceChuriaSly, faceChuriaThink, faceChuriaSilly, faceChuriaSad, faceChuriaLaugh, faceChuriaSerious, faceKyleSerious, faceKyleShout, faceKyleSmile, faceKyleShock, faceKyleThink, faceKyleSad, faceKyleLaugh, faceKyleCards, faceKyleSummon, faceMeriaHappy, bgKyleFarewell]) {
         const im = new Image(); im.decoding = "async"; im.src = src;
       }
     }, 1200);
@@ -2043,7 +2051,8 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     const line = adv.lines[Math.min(adv.idx, adv.lines.length - 1)]!;
     const scene = line.scene ?? "";
     const isDark = adv.dark || scene === "dark";
-    const bg = scene === "arrive" || scene === "farewell" ? bgKingdom : adv.bg;
+    // nda-kyle-farewell-bg-v1: 別れ場面だけ専用背景。到着は従来の王国門
+    const bg = scene === "farewell" ? bgKyleFarewell : scene === "arrive" ? bgKingdom : adv.bg;
     const showCast = !isDark && scene !== "statue" && scene !== "hide";
     const ambush = scene === "ambush" || scene === "pinch" || scene === "rustle";
     // 背景スクロール速度は場面で変える：案内中は歩く速さ、
@@ -2057,10 +2066,13 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     // 96%寄せやcontain等の小手先はしない。
     // 森背景は森シーン（bgForest/bgForestDeep）だけのまま。
     const isPlazaBg = bg === bgPlaza;
+    const isFarewellBg = bg === bgKyleFarewell;
     const bgAnim = isPlazaBg ? "ndaAdvKenBurnsPlaza 26s ease-in-out infinite alternate"
+      // 別れ背景は縦長で城・城門・アリーナ・分かれ道を全部見せたいので緩い寄りだけ
+      : isFarewellBg ? "ndaAdvKenBurnsPlaza 34s ease-in-out infinite alternate"
       : scene === "escort" ? "ndaAdvKenBurnsFast 9s ease-in-out infinite alternate"
       : scene === "ambush" || scene === "pinch" ? "ndaAdvZoomIn 2.6s ease-out both"
-      : scene === "farewell" || scene === "arrive" ? "ndaAdvKenBurns 34s ease-in-out infinite alternate"
+      : scene === "arrive" ? "ndaAdvKenBurns 34s ease-in-out infinite alternate"
       : "ndaAdvKenBurns 26s ease-in-out infinite alternate";
     const panX = ((adv.idx % 5) - 2) * 0.55; // 行が進むごとにカメラが少しずつ寄る
     // nda-story-cast-two-v4: 表示は現在話者＋直前の別話者の最大2体。
@@ -2104,6 +2116,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     return (
       <div className="font-dot fixed inset-0 z-40 overflow-hidden"
         data-nda-plaza-bg={isPlazaBg && !isDark ? "ancient-v5" : undefined}
+        data-nda-kyle-farewell-bg={isFarewellBg && !isDark ? "v1" : undefined}
         style={{ background: "#1a1206" }}
         onClick={advanceAdv} role="button" aria-label="会話を進める">
         {(scene === "ambush" || scene === "kyle-in") && (
@@ -2117,7 +2130,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               style={{
                 backgroundImage: `url(${bg})`,
                 backgroundSize: "cover",
-                backgroundPosition: isPlazaBg ? "50% 50%" : "50% 30%", backgroundRepeat: "no-repeat",
+                backgroundPosition: isPlazaBg ? "50% 50%" : isFarewellBg ? "50% 22%" : "50% 30%", backgroundRepeat: "no-repeat",
                 filter: "blur(7px) brightness(.82) saturate(1.1)",
                 opacity: 0.75,
                 transform: `translateX(${-panX * 0.4}%)`, transition: "transform 1.4s ease",
@@ -2131,7 +2144,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                   // 広場新絵は機械まで画面内なので通常の中央cover
                   // (PC横でも石像・機械が切れないよう縦は中央)
                   backgroundSize: "cover",
-                  backgroundPosition: isPlazaBg ? "50% 50%" : "50% 30%", backgroundRepeat: "no-repeat",
+                  backgroundPosition: isPlazaBg ? "50% 50%" : isFarewellBg ? "50% 22%" : "50% 30%", backgroundRepeat: "no-repeat",
                   animation: bgAnim,
                 }} />
             </div>
