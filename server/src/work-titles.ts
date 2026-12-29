@@ -78,3 +78,4 @@ WORK_BY_SPECIES["serena"] = "ドラゴンクエストXI"; // nda-senya-v1
 WORK_BY_SPECIES["serena-awakened"] = "ドラゴンクエストXI"; // nda-senya-v1
 WORK_BY_SPECIES["veronica"] = "ドラゴンクエストXI"; // nda-senya-v1
 for (let i = 1; i <= 100; i++) WORK_BY_SPECIES[`ft${String(i).padStart(3,"0")}`] = "フェアリーテイル"; // nda-fairytail-100-v1
+for (let i = 1; i <= 100; i++) WORK_BY_SPECIES[`ts${String(i).padStart(3,"0")}`] = "転生したらスライムだった件"; // nda-tensura-100-v1

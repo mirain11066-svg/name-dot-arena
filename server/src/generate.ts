@@ -975,6 +975,7 @@ import { OPM_HP } from "./cards/opm-20261229"; // nda-opm-99-v1
 import { IY_HP } from "./cards/inuyasha-20261229"; // nda-inuyasha-99-v1
 import { RB_HP } from "./cards/reborn-20261229"; // nda-reborn-97-v1
 import { FT_HP } from "./cards/fairytail-20261229"; // nda-fairytail-100-v1
+import { TS_HP } from "./cards/tensura-20261229"; // nda-tensura-100-v1
 import { KORUNI_HP } from "./cards/koruni-20261224"; // nda-koruni-v1
 import { ROHAN_HP } from "./cards/rohan-20261226"; // nda-rohan-v1
 import { JOSUKE_HP } from "./cards/josuke-20261226"; // nda-josuke-v1
@@ -6787,6 +6788,7 @@ function remapHpForBalanceInner(card) {
   if (card.appearance?.species && IY_HP[card.appearance.species]) return { ...card, hp: IY_HP[card.appearance.species] }; // nda-inuyasha-99-v1 指定HP
   if (card.appearance?.species && RB_HP[card.appearance.species]) return { ...card, hp: RB_HP[card.appearance.species] }; // nda-reborn-97-v1 指定HP
   if (card.appearance?.species && FT_HP[card.appearance.species]) return { ...card, hp: FT_HP[card.appearance.species] }; // nda-fairytail-100-v1 指定HP
+  if (card.appearance?.species && TS_HP[card.appearance.species]) return { ...card, hp: TS_HP[card.appearance.species] }; // nda-tensura-100-v1 指定HP
   if (card.appearance?.species && OPM_HP[card.appearance.species]) return { ...card, hp: OPM_HP[card.appearance.species] }; // nda-opm-99-v1 指定HP
   if (card.appearance?.species && BLUELOCK_HP[card.appearance.species]) return { ...card, hp: BLUELOCK_HP[card.appearance.species] }; // nda-bluelock-98-v1 指定HP
   if (card.appearance?.species && ENEN_HP[card.appearance.species]) return { ...card, hp: ENEN_HP[card.appearance.species] }; // nda-enen-100-v1 指定HP
