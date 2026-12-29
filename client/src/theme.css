@@ -19772,3 +19772,94 @@ button[aria-label^="ソロプレイ（モードセレクト"]:focus-visible {
   .nda-chest-reward-reveal, .nda-chest-card-reveal { top: 30% !important; }
   .nda-chest-card-reveal-card { width: min(40vw, 168px) !important; }
 }
+
+/* nda-futon-cutin-v1 (2026-12-29): 布団ちゃん専用ガチャ演出。
+   暗転 + 金文字セリフカットイン。スマホ縦・PC両対応、見切れ
+   なし (clamp + 92vw上限 + 折り返し可)。 */
+.nda-futon-cutin {
+  position: fixed; inset: 0; z-index: 2147483000;
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; height: 100dvh; margin: 0; padding: 24px 4vw;
+  border: 0; cursor: pointer; overflow: hidden;
+  background:
+    radial-gradient(ellipse 90% 55% at 50% 46%, rgba(120, 84, 8, .38), rgba(0,0,0,0) 62%),
+    linear-gradient(180deg, rgba(2,2,6,.97), rgba(8,6,2,.985) 46%, rgba(2,2,6,.97));
+  animation: nda-futon-cutin-darken .55s ease-out both;
+  -webkit-tap-highlight-color: transparent;
+}
+@keyframes nda-futon-cutin-darken {
+  from { opacity: 0; filter: brightness(2.2); }
+  to { opacity: 1; filter: brightness(1); }
+}
+.nda-futon-cutin-rays {
+  position: absolute; left: 50%; top: 46%; width: 160vmax; height: 160vmax;
+  transform: translate(-50%, -50%);
+  background: repeating-conic-gradient(from 0deg, rgba(255, 196, 48, .13) 0deg 5deg, transparent 5deg 14deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0 34%, transparent 68%);
+  mask-image: radial-gradient(circle, #000 0 34%, transparent 68%);
+  animation: nda-futon-cutin-spin 26s linear infinite;
+  pointer-events: none;
+}
+@keyframes nda-futon-cutin-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+.nda-futon-cutin-band {
+  position: absolute; left: -6%; right: -6%; top: 50%; height: min(58dvh, 460px);
+  transform: translateY(-50%) skewY(-3.5deg);
+  background: linear-gradient(180deg, transparent, rgba(0,0,0,.88) 16%, rgba(0,0,0,.94) 50%, rgba(0,0,0,.88) 84%, transparent);
+  border-top: 3px solid rgba(255, 205, 64, .85);
+  border-bottom: 3px solid rgba(255, 205, 64, .85);
+  box-shadow: 0 0 44px rgba(255, 180, 20, .35), inset 0 0 60px rgba(255, 170, 0, .12);
+  animation: nda-futon-cutin-band-in .5s cubic-bezier(.16,1.3,.3,1) both;
+  pointer-events: none;
+}
+@keyframes nda-futon-cutin-band-in {
+  from { transform: translateY(-50%) skewY(-3.5deg) scaleX(.2); opacity: 0; }
+  to { transform: translateY(-50%) skewY(-3.5deg) scaleX(1); opacity: 1; }
+}
+.nda-futon-cutin-lines {
+  position: relative; z-index: 2;
+  display: flex; flex-direction: column; align-items: center; gap: .55em;
+  width: min(92vw, 880px); text-align: center;
+  font-size: clamp(21px, 5.6vw, 44px); line-height: 1.45; letter-spacing: .04em;
+}
+.nda-futon-cutin-line {
+  display: block; min-height: 1.45em; max-width: 100%;
+  overflow-wrap: anywhere; word-break: keep-all;
+  font-weight: 900;
+  background: linear-gradient(180deg, #fffbe8 0%, #ffe98a 30%, #ffc81e 52%, #b97e04 74%, #ffdf6b 100%);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(58, 36, 0, .95)) drop-shadow(0 0 14px rgba(255, 190, 30, .55));
+}
+.nda-futon-cutin-line--last { font-size: 1.14em; }
+.nda-futon-cutin-caret {
+  display: inline-block; width: .5em; height: .12em; margin-left: .08em;
+  vertical-align: baseline; background: #ffd94d;
+  box-shadow: 0 0 10px rgba(255, 205, 64, .9);
+  animation: nda-futon-cutin-blink .5s steps(2) infinite;
+}
+@keyframes nda-futon-cutin-blink { 50% { opacity: 0; } }
+.nda-futon-cutin-sparks { position: absolute; inset: 0; pointer-events: none; }
+.nda-futon-cutin-sparks i {
+  position: absolute; left: calc(4% + var(--i) * 5.2%); bottom: 12%;
+  width: 5px; height: 5px; background: #ffe27a;
+  box-shadow: 0 0 9px 2px rgba(255, 205, 64, .8);
+  opacity: 0;
+  animation: nda-futon-cutin-rise 3.4s ease-in infinite;
+  animation-delay: calc(var(--i) * .31s);
+}
+@keyframes nda-futon-cutin-rise {
+  0% { transform: translateY(0) rotate(45deg); opacity: 0; }
+  18% { opacity: 1; }
+  100% { transform: translateY(-62dvh) rotate(225deg); opacity: 0; }
+}
+.nda-futon-cutin-skip {
+  position: absolute; right: max(16px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom)); z-index: 2;
+  font-size: 13px; letter-spacing: .18em; color: rgba(255, 226, 140, .82);
+  text-shadow: 0 1px 4px #000;
+  animation: nda-futon-cutin-blink 1.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nda-futon-cutin-rays, .nda-futon-cutin-sparks i { animation: none; }
+  .nda-futon-cutin, .nda-futon-cutin-band { animation-duration: .01s; }
+}

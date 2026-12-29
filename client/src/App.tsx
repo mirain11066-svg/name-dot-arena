@@ -541,6 +541,88 @@ function isFutonCard(card: { appearance: unknown }): boolean {
   return species === "futon2026" || species === "futon";
 }
 
+// nda-futon-cutin-v1 (2026-12-29 未來指示「布団ちゃん専用
+// ガチャ演出。カードが出る前に画面が暗くなって、金文字で
+// ソシャゲの激レアのセリフカットインのように。セリフと
+// 同時に文字が流れるように。全て流れ終わったらカードが
+// 出る感じに」+「セリフmp3参照」):
+// 専用BGM (audio__vocals.mp3、45.5秒、加工なしでそのまま
+// 継続再生) をカットイン開始と同時に頭から鳴らし、声の
+// フレーズ区間 (実測: 0-2.0秒 / 2.25-4.25秒 / 5.0-6.6秒、
+// 4.75秒と6.75秒付近に息継ぎ) に合わせて金文字を1文字ずつ
+// 流す。文面はカード仕様由来 (別名「布団ちゃんと申します」
+// / 旧アビリティ「生まれもエリート、育ちもエリート」/
+// アビリティ「てめぇじゃできない大ノンデリ」) で、mp3の
+// 歌詞の文字起こしではない (歌唱で聞き取り未確認)。
+// 全行流れ終わったら (約6.9秒) カード表示へ進む。
+// 0.9秒以降のタップでスキップ可 (誤タップ即消え防止)。
+const FUTON_CUTIN_LINES: { text: string; startMs: number; endMs: number }[] = [
+  { text: "布団ちゃんと申します……！", startMs: 0, endMs: 1900 },
+  { text: "生まれもエリート、育ちもエリート。", startMs: 2250, endMs: 4250 },
+  { text: "てめぇじゃできない、大ノンデリを見せてやる！", startMs: 5000, endMs: 6600 },
+];
+const FUTON_CUTIN_TOTAL_MS = 6900;
+function FutonCutin({ onDone }: { onDone: () => void }) {
+  const [elapsed, setElapsed] = useState(0);
+  const doneRef = useRef(false);
+  const onDoneRef = useRef(onDone);
+  onDoneRef.current = onDone;
+  useEffect(() => {
+    const started = performance.now();
+    const timer = window.setInterval(() => {
+      const ms = performance.now() - started;
+      setElapsed(ms);
+      if (ms >= FUTON_CUTIN_TOTAL_MS && !doneRef.current) {
+        doneRef.current = true;
+        window.clearInterval(timer);
+        onDoneRef.current();
+      }
+    }, 40);
+    return () => window.clearInterval(timer);
+  }, []);
+  const skip = () => {
+    if (elapsed < 900 || doneRef.current) return;
+    doneRef.current = true;
+    onDoneRef.current();
+  };
+  return createPortal(
+    <button
+      type="button"
+      className="nda-futon-cutin font-dot"
+      aria-label="布団ちゃん専用演出。タップでスキップ"
+      onClick={skip}
+    >
+      <span className="nda-futon-cutin-rays" aria-hidden="true" />
+      <span className="nda-futon-cutin-band" aria-hidden="true" />
+      <span className="nda-futon-cutin-sparks" aria-hidden="true">
+        {Array.from({ length: 18 }, (_, i) => (
+          <i key={i} style={{ ["--i" as string]: i } as CSSProperties} />
+        ))}
+      </span>
+      <span className="nda-futon-cutin-lines" role="status" aria-live="polite">
+        {FUTON_CUTIN_LINES.map((line, li) => {
+          const chars = Array.from(line.text);
+          const shown = elapsed <= line.startMs
+            ? 0
+            : Math.min(chars.length, Math.floor(((elapsed - line.startMs) / (line.endMs - line.startMs)) * chars.length) + 1);
+          return (
+            <span
+              key={li}
+              className={`nda-futon-cutin-line${li === 2 ? " nda-futon-cutin-line--last" : ""}`}
+              aria-hidden={shown === 0}
+            >
+              {chars.slice(0, shown).join("")}
+              {shown > 0 && shown < chars.length && <i className="nda-futon-cutin-caret" aria-hidden="true" />}
+            </span>
+          );
+        })}
+      </span>
+      {elapsed >= 900 && <span className="nda-futon-cutin-skip" aria-hidden="true">タップでスキップ</span>}
+    </button>,
+    document.body,
+  );
+}
+
 
 // ---- Summon / acquisition SE (synthesised, rarity-scaled) ----
 // No audio files: a shared WebAudio graph layers a rising
@@ -1287,7 +1369,7 @@ function SummonView({
   const [mode, setMode] = useState<"name" | "code">("name");
   const [name, setName] = useState("");
   const [nameError, setNameError] = useState<string | null>(null);
-  const [phase, setPhase] = useState<"idle" | "charge" | "materialize" | "revealed">("idle");
+  const [phase, setPhase] = useState<"idle" | "charge" | "materialize" | "cutin" | "revealed">("idle"); // nda-futon-cutin-v1
   // nda-gacha-ticket-hide-during-cinema-v1 (2026-12-18):
   // ガチャ演出中は下部のチケットを完全に消す。ダイヤルを
   // 回し切ってから候補確認・生成・排出が終わるまで、名前
@@ -2185,9 +2267,21 @@ function SummonView({
     if (phase === "idle") doorSePlayedForRef.current = null;
   }, [phase, summoned]);
 
+  // nda-futon-cutin-v1: 布団ちゃんだけ、カード表示の前に
+  // 暗転+金文字セリフカットインを挟む。専用BGMはカットイン
+  // 開始と同時に頭から鳴らして文字送りと同期させ、カード
+  // 表示後もそのまま流れ続ける (既存の1/10ダッキング維持)。
+  // 発動条件は既存BGMと同じく所持済み再入手でも出す。
+  const futonCutinForRef = useRef(-1);
   useEffect(() => {
     if (phase === "materialize" && summoned && artReady) {
-      setPhase("revealed");
+      if (isFutonCard(summoned.card) && futonCutinForRef.current !== summonTokenRef.current) {
+        futonCutinForRef.current = summonTokenRef.current;
+        playFutonTheme();
+        setPhase("cutin");
+      } else {
+        setPhase("revealed");
+      }
     }
   }, [phase, summoned, artReady]);
 
@@ -2197,7 +2291,7 @@ function SummonView({
   // top bar / bottom nav go inert so keyboard focus cannot
   // reach them either.
   useEffect(() => {
-    if (phase !== "charge" && phase !== "materialize") return;
+    if (phase !== "charge" && phase !== "materialize" && phase !== "cutin") return; // nda-futon-cutin-v1
     const locked = document.querySelectorAll<HTMLElement>(".rivals-nav, .topbar");
     locked.forEach((el) => { el.inert = true; });
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
@@ -2273,7 +2367,9 @@ function SummonView({
     // never touches the theme audio at all.
     if (TAKADA_NAMES.some((t) => t.replace(/\s/g, "") === n.replace(/\s/g, ""))) playTakadaTheme();
     if (YAJU_NAMES.some((t) => t.replace(/\s/g, "") === n.replace(/\s/g, ""))) playYajuTheme(); // nda-yaju-inmu-v1
-    if (FUTON_NAMES.some((t) => t.replace(/\s/g, "") === n.replace(/\s/g, ""))) playFutonTheme(); // nda-futonchan-theme-v1
+    // nda-futon-cutin-v1: 布団ちゃんの専用BGMは押下時でなく
+    // カード表示直前のカットイン開始時に頭から鳴らす
+    // (セリフと金文字の同期のため)。候補選択経由でも同じ。
     playSummonChargeSe();
     setNameError(null);
     setPreview(false);
@@ -2360,6 +2456,11 @@ function SummonView({
           触っても反応しない透明の全画面ブロッカー。 */}
       {(phase === "charge" || phase === "materialize") && (
         <div className="gacha-generating-blocker" aria-hidden="true" />
+      )}
+      {/* nda-futon-cutin-v1: 布団ちゃん専用カットイン。全行
+          流れ終わる (or スキップ) と通常のカード入手表示へ。 */}
+      {phase === "cutin" && summoned && (
+        <FutonCutin onDone={() => setPhase("revealed")} />
       )}
       {/* nda-gacha-xshare-popup-v1: 右下ポップアップ。ドパ感で
           「共有してみようか」となる見た目にする。 */}
@@ -2695,7 +2796,7 @@ function SummonView({
         </div>
       ) : mode === "code" ? (
         <CodeSummonView onDeck={onDeck} />
-      ) : gachaBusy || phase === "charge" || phase === "materialize" || summonChoices ? (
+      ) : gachaBusy || phase === "charge" || phase === "materialize" || phase === "cutin" || summonChoices ? (
         // nda-gacha-ticket-hide-during-cinema-v1: 演出中（候補
         // 選択中も含む）は下部チケットを完全に消す。透明化や
         // 画面外移動ではなく、要素自体を描画しない。
