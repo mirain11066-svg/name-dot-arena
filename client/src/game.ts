@@ -919,6 +919,10 @@ export function isHealSkill(skillName: string): boolean {
     skillName.includes("ヒール") ||
     skillName.includes("癒し") ||
     skillName.includes("ケア") ||
+    skillName.includes("手当") || // nda-original-skill-fix-v1
+    skillName.includes("治療") ||
+    skillName.includes("看病") ||
+    skillName.includes("ケアル") ||
     skillName === "糸の縫合" ||
     skillName === "救済の光" ||
     // 呪術廻戦 batch heals whose names carry no heal keyword.
@@ -6956,15 +6960,29 @@ const DESC_SCOPE_RANGE_OVERRIDES: Record<string,string> = {"ahchiharu|千春の�
 // nda-scope-align-v1: 説明文つき判定。効果表・species上書き・名前証拠で
 // 決まらない分（オリジナルカード・3つ目わざ等）は説明文の対象表記に合わせ、
 // プレビュー表示とbattle実効（敵全体なら全体攻撃）を一致させる。
+
+// nda-original-skill-fix-v1: 説明文が純粋な回復・蘇生なら、名前リストに
+// 無いオリジナルの新しい名前でも距離（近/遠）を付けない。敵ダメージを
+// 含む吸収系は攻撃のまま。
+export function healOrReviveKindForDesc(skillName: string, desc?: string | null): "heal" | "revive" | null {
+  if (isReviveSkill(skillName)) return "revive";
+  if (isHealSkill(skillName)) return "heal";
+  const d = desc ?? "";
+  const descDamage = /(敵|相手)[^。]{0,28}(ダメージ|攻撃する|攻撃し|を打つ|を斬|を撃|与える)/.test(d);
+  if (descDamage) return null;
+  if (/(倒れた味方|味方[^。]{0,20}(蘇生|復活)|蘇生する|復活させる)/.test(d)) return "revive";
+  if (/(味方|自分|パーティ|仲間)[^。]{0,28}(回復|治癒|癒)/.test(d) || /HPを回復|HPが回復|回復する|回復させる/.test(d)) return "heal";
+  return null;
+}
 export function skillScopeMarkForDesc(skillName: string, species?: string, slot?: number, desc?: string | null, power?: number): "単" | "全" | "ランダム" | "自身" {
   const base = skillScopeMarkFor(skillName, species, slot);
   if (base === "ランダム" || base === "自身") return base;
   const d = desc ?? "";
   if (/敵全体|相手全体|敵全員|相手全員|全体攻撃|全員に.*ダメージ|全員を攻撃/.test(d)) return "全";
   if (/敵1体|相手1体/.test(d)) return "単";
-  if ((power ?? 1) <= 0 || isHealSkill(skillName) || isReviveSkill(skillName)) {
-    if (/味方全体|味方全員|パーティ全体|全体回復|全体蘇生/.test(d)) return "全";
-    if (/味方1人|味方1体|味方単体|単体回復|単体蘇生/.test(d)) return "単";
+  if ((power ?? 1) <= 0 || healOrReviveKindForDesc(skillName, d)) { // nda-original-skill-fix-v1
+    if (/味方全体|味方全員|パーティ全体|全体回復|全体蘇生|倒れた味方全員/.test(d) || /全体|全員|みんな/.test(skillName)) return "全";
+    if (/味方1人|味方1体|味方単体|単体回復|単体蘇生|倒れた味方1人/.test(d)) return "単";
   }
   return base;
 }
@@ -6976,7 +6994,7 @@ export function skillRangeMarkForDesc(skillName: string, species?: string, slot?
 }
 export function skillMarkTextForDesc(skillName: string, species?: string, slot?: number, desc?: string | null, power?: number): string {
   if (species === "ajurozak") return skillScopeMarkForDesc(skillName, species, slot, desc, power);
-  if (isHealSkill(skillName) || isReviveSkill(skillName)) return skillScopeMarkForDesc(skillName, species, slot, desc, power);
+  if (healOrReviveKindForDesc(skillName, desc)) return skillScopeMarkForDesc(skillName, species, slot, desc, power); // nda-original-skill-fix-v1 回復・蘇生に近/遠を付けない
   return skillRangeMarkForDesc(skillName, species, slot, desc) + skillScopeMarkForDesc(skillName, species, slot, desc, power);
 }
 export function isRangedSkillName(skillName: string): boolean {

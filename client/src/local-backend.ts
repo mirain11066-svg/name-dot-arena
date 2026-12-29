@@ -23,6 +23,7 @@ import {
   canonicalNameFor,
   generateFromName,
   normalizeRarity,
+  normalizeOriginalSkills, // nda-original-skill-fix-v1
   remapOriginalStoredHp,
   randomEnemyName,
   SPECIAL_ENEMY_NAMES,
@@ -842,6 +843,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
         Object.assign(existing, gen0, { id: existing.id, serial: existing.serial, certCode: existing.certCode, wins: existing.wins, losses: existing.losses, createdAt: existing.createdAt, artUrl: null, boxArtId: existing.boxArtId });
         save();
       }
+      if (!gen0.appearance.species && existing.classId !== "item") Object.assign(existing, normalizeOriginalSkills(existing)); // nda-original-skill-fix-v1 所持旧オリジナルも直す
       return { card: withBoxArt(ensureBoxArt(existing)), alreadyOwned: true, cpGained: 0, summonEnergy: settleTickets(s), levelUp: null };
     }
     // nda-tutorial-act-v1: チュートリアル不足時は1回だけ2枚付与
@@ -888,6 +890,11 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
         if (card.classId !== "item") {
           const hp = remapOriginalStoredHp(card.hp, card.rarity);
           if (hp !== card.hp) { card.hp = hp; registered.push(card.name); }
+          const fixedSkills = normalizeOriginalSkills(card); // nda-original-skill-fix-v1
+          if (fixedSkills.skill1Name !== card.skill1Name || fixedSkills.skill1Power !== card.skill1Power || fixedSkills.skill1Desc !== card.skill1Desc || fixedSkills.skill2Name !== card.skill2Name || fixedSkills.skill2Power !== card.skill2Power || fixedSkills.skill2Desc !== card.skill2Desc) {
+            Object.assign(card, fixedSkills);
+            if (!registered.includes(card.name)) registered.push(card.name);
+          }
         }
         continue;
       }
@@ -992,7 +999,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     const clamp = (v: unknown, lo: number, hi: number) =>
       Math.max(lo, Math.min(hi, Math.round(Number(v) || lo)));
     const gen = generateFromName(name);
-    const card = insertCard({
+    const card = insertCard(normalizeOriginalSkills({ // nda-original-skill-fix-v1
       ...gen,
       epithet: String(f.epithet ?? gen.epithet).slice(0, 24),
       classId: String(f.classId ?? gen.classId),
@@ -1012,7 +1019,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
       subElementId: f.subElementId ?? gen.subElementId,
       appearance: f.appearance ?? gen.appearance,
       scene: f.scene ?? gen.scene,
-    });
+    }));
     const cpGained = CP_BY_RARITY[card.rarity] ?? 10;
     s.coins += cpGained;
     save();
@@ -1037,7 +1044,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     if (dirty) save();
     return {
       cards: [...db().cards].sort((a, b) => b.id - a.id).map((c) => {
-        const w = withBoxArt(c);
+        const w = withBoxArt(c.classId !== "item" && !c.appearance?.species ? normalizeOriginalSkills(c) : c); // nda-original-skill-fix-v1
         return { ...w, premium: !!c.premium, effectSleeve: c.effectSleeve ?? null, atk: c.atk + (c.atkBoost ?? 0), def: (c.def ?? 0) + (c.defBoost ?? 0), spd: c.spd + (c.spdBoost ?? 0), atkBoost: c.atkBoost ?? 0, defBoost: c.defBoost ?? 0, spdBoost: c.spdBoost ?? 0 };
       }),
     };

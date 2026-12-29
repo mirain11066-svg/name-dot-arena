@@ -216,7 +216,7 @@ function preloadBattleChunk() {
 }
 import { MyProfileModal, TitleBadge } from "./player-level";
 import { StoryView } from "./story"; // nda-story-v1
-import { CLASS_NAMES, RARITY_COLOR, RARITY_LABEL, RARITY_STARS, ELEMENT_COLORS, ELEMENT_NAMES, TYPE_BEATS, TYPE_CHART_ORDER, decodeCardCode, encodeCardCode, hasFusionPreview, isHealSkill, isReviveSkill, itemEffectFor, openViaApp, skillPowerLabel, skillRangeMarkForDesc, skillScopeMarkForDesc, thirdSkillOfSpecies, skillDescOrFallback, abilityDescOrFallback, defenseOf, typeWeakTo, typeNoEffect, omakaseDeck, type Card, type Fighter } from "./game";
+import { CLASS_NAMES, RARITY_COLOR, RARITY_LABEL, RARITY_STARS, ELEMENT_COLORS, ELEMENT_NAMES, TYPE_BEATS, TYPE_CHART_ORDER, decodeCardCode, encodeCardCode, hasFusionPreview, isHealSkill, isReviveSkill, healOrReviveKindForDesc, itemEffectFor, openViaApp, skillPowerLabel, skillRangeMarkForDesc, skillScopeMarkForDesc, thirdSkillOfSpecies, skillDescOrFallback, abilityDescOrFallback, defenseOf, typeWeakTo, typeNoEffect, omakaseDeck, type Card, type Fighter } from "./game";
 
 
 // ジュエル gain演出 (player request 2026-12-16): whenever the ジュエル
@@ -987,7 +987,7 @@ function SummonCardDetail({ card, meta }: { card: Card; meta?: string }) {
                     </span>
                     <span className="dqw-skill-meta">
                       {ELEMENT_NAMES[sk.element ?? card.elementId] ?? sk.element ?? card.elementId}／
-                      {isHealSkill(sk.name) ? "回復" : `${skillRangeMarkForDesc(sk.name, species, i + 1, sk.desc)}・${skillScopeMarkForDesc(sk.name, species, i + 1, sk.desc, sk.power)}`} // nda-scope-align-v1
+                      {healOrReviveKindForDesc(sk.name, skillDescOrFallback(sk.desc, sk.name)) === "heal" ? `回復・${skillScopeMarkForDesc(sk.name, species, i + 1, skillDescOrFallback(sk.desc, sk.name), sk.power)}` : healOrReviveKindForDesc(sk.name, skillDescOrFallback(sk.desc, sk.name)) === "revive" ? `蘇生・${skillScopeMarkForDesc(sk.name, species, i + 1, skillDescOrFallback(sk.desc, sk.name), sk.power)}` : `${skillRangeMarkForDesc(sk.name, species, i + 1, sk.desc)}・${skillScopeMarkForDesc(sk.name, species, i + 1, sk.desc, sk.power)}`} // nda-scope-align-v1 // nda-original-skill-fix-v1
                     </span>
                   </p>
                   <StatusText text={skillDescOrFallback(sk.desc, sk.name)} className="dqw-desc block" />

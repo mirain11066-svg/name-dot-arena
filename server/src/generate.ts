@@ -5274,6 +5274,7 @@ function applySushiDesign(gen) {
     ...gen,
     epithet: sushi.epithet,
     skill1Name: sushi.skill,
+    skill1Desc: fallbackSkillDesc(sushi.skill), // nda-original-skill-fix-v1 名前と説明を一致させる
     appearance: {
       ...gen.appearance,
       form: sushi.form,
@@ -7438,7 +7439,7 @@ function applyGenericMechanics(gen) {
     if (picked)
       out = { ...out, abilityName: picked[0], abilityDesc: picked[1] };
   }
-  if (!out.skill2Desc && !out.skill2Name.includes("回復") && roll(3) < 0.45) {
+  if (!out.skill2Desc && !originalHealOrReviveName(out.skill2Name) && roll(3) < 0.45) { // nda-original-skill-fix-v1 回復・蘇生わざに攻撃系の説明を被せない
     const variant = Math.floor(roll(4) * 18) % 18;
     const statusKinds = ["毒", "凍結", "やけど", "麻痺", "幻"];
     if (variant <= 4) {
@@ -7455,7 +7456,7 @@ function applyGenericMechanics(gen) {
     } else if (variant === 10) {
       out = { ...out, skill2Name: "道連れの構え", skill2Power: 0, skill2Desc: "このターンに敵カードが自分を倒すと、そのカードを道連れにする。LRには効かない。" };
     } else if (variant === 11) {
-      out = { ...out, skill2Power: 260 + Math.floor(roll(8) * 31), skill2Desc: "状態異常にかかっているときのみ使用できる。状態異常の効果を無視する。" };
+      out = { ...out, skill2Power: 260 + Math.floor(roll(8) * 31), skill2Desc: "状態異常の効果を無視して攻撃する。" };
     } else if (variant === 12) {
       const hi = 240 + Math.floor(roll(8) * 41);
       const lo = 150 + Math.floor(roll(9) * 41);
@@ -7479,7 +7480,7 @@ function applyGenericMechanics(gen) {
 }
 function fallbackSkillDesc(skillName) {
   if (/蘇生|復活/.test(skillName))
-    return "倒れた味方を蘇生する。";
+    return /全体|全員|みんな/.test(skillName) ? "倒れた味方全員をHP半分で蘇生する。代償に自分のHPが1になる。" : "倒れた味方1人をHP半分で蘇生する。クールタイム1ターン。"; // nda-original-skill-fix-v1
   if (/回復|癒|手当|治癒|ヒール/.test(skillName)) {
     return /全体|嵐/.test(skillName) ? "味方全体のHPを回復する。" : "味方1人のHPを回復する。";
   }
@@ -7510,8 +7511,78 @@ function ensureCardDescriptions(card) {
   }
   return out;
 }
+
+// nda-original-skill-fix-v1 (未來2026-12-29): オリジナル生成カードの
+// わざ不整合を生成・保存・読み込みで一貫して直す。
+// - 回復・蘇生は名前リストに無い新しい名前（手当て・癒し・復活の光等）
+//   でも単体/全体の味方対象にし、近/遠つきの敵攻撃に落とさない。
+// - 条件を満たさないと永遠に使えない説明（状態異常中のみ等）や、
+//   威力なしで実効経路の無い説明だけのわざは、選んだら必ず実効する
+//   形へ寄せる。固定カード（speciesあり）とSPカードは対象外。
+function originalHealOrReviveName(skillName) {
+  return /回復|ヒール|癒|手当|治癒|治療|看病|ケア|ベホマ|ケアル|包帯|蘇生|復活/.test(skillName ?? "");
+}
+var ORIGINAL_GATED_SKILL_NAMES = new Set(["二天一流", "花京院の魂を賭けるぜ", "エンペラータイム"]);
+function normalizeOriginalSkill(skillName, skillPower, skillDesc) {
+  let name = String(skillName ?? "").trim();
+  if (!name) return { name, power: skillPower, desc: skillDesc };
+  if (ORIGINAL_GATED_SKILL_NAMES.has(name)) name = `${name}・改`; // 固定キャラ専用ゲートに引っかけて使えなくしない
+  const desc = String(skillDesc ?? "").trim();
+  const power = Number.isFinite(skillPower) ? Math.round(skillPower) : 0;
+  const descDamage = /(敵|相手)[^。]{0,28}(ダメージ|攻撃する|攻撃し|を打つ|を斬|を撃|与える)/.test(desc);
+  const nameRevive = /蘇生|復活|よみがえ|生き返/.test(name);
+  const descRevive = !descDamage && /(倒れた味方|味方[^。]{0,20}(蘇生|復活)|蘇生する|復活させる)/.test(desc);
+  const allScope = /全体|全員|みんな/.test(name) || /味方全体|味方全員|パーティ全体|全体回復|全体蘇生|倒れた味方全員/.test(desc);
+  if ((nameRevive && !descDamage) || descRevive) { // nda-original-skill-fix-v1 敵ダメージ明記の吸収系は攻撃のまま
+    return {
+      name,
+      power: 0,
+      desc: allScope
+        ? "倒れた味方全員をHP半分で蘇生する。代償に自分のHPが1になる。"
+        : "倒れた味方1人をHP半分で蘇生する。クールタイム1ターン。",
+    };
+  }
+  const nameHeal = /回復|ヒール|癒|手当|治癒|治療|看病|ケア|ベホマ|ケアル|包帯/.test(name);
+  const descHeal = !descDamage && (/(味方|自分|パーティ|仲間)[^。]{0,28}(回復|治癒|癒)/.test(desc) || /HPを回復|HPが回復|回復する|回復させる/.test(desc));
+  if ((nameHeal && !descDamage) || descHeal) {
+    const healAll = allScope || /嵐/.test(name);
+    return {
+      name,
+      power: power > 0 ? Math.max(60, Math.min(300, power)) : healAll ? 150 : 180,
+      desc: healAll ? "味方全体のHPを回復する。" : "味方1人のHPを回復する。",
+    };
+  }
+  // ここから攻撃・補助わざ。発動条件で止まる説明は外し、常に実効させる。
+  let nextDesc = desc
+    .replace(/状態異常にかかっているときのみ使用できる。状態異常の効果を無視する。/g, "状態異常の効果を無視して攻撃する。")
+    .replace(/[^。]*(ときのみ使用できる|場合のみ使用できる|でなければ使えない|でなければ使用できない)[^。]*。/g, "")
+    .trim();
+  const recognizedPowerless =
+    name === "リフレク" || name === "道連れの構え" || name === "冥界の霧" || name === "ぎゃくてんせかい" || name === "天界の祈り" ||
+    /場を3ターンの間|受けたダメージの1\.5倍を反射|道連れにする/.test(nextDesc);
+  if (power <= 0 && !recognizedPowerless) {
+    // 威力なしで実効経路の無い説明だけのわざは、攻撃として必ず当てる。
+    return { name, power: 170, desc: `${name}で敵1体を攻撃する。` };
+  }
+  if (power > 0 && nextDesc && !descDamage && /(味方|自分)[^。]{0,28}(上がる|上昇|解除|守る)/.test(nextDesc) && !/状態の相手|相手への威力|確率で相手|敵カードを倒すと/.test(nextDesc)) {
+    // 味方補助の説明だけなのに敵攻撃として処理される不整合を直す。
+    nextDesc = `${name}で敵1体を攻撃する。`;
+  }
+  if (!nextDesc) nextDesc = fallbackSkillDesc(name);
+  return { name, power: Math.min(300, power), desc: nextDesc };
+}
+function normalizeOriginalSkills(gen) {
+  if (!gen || gen.appearance?.species || gen.classId === "item") return gen;
+  const s1 = normalizeOriginalSkill(gen.skill1Name, gen.skill1Power, gen.skill1Desc);
+  const s2 = gen.skill2Name ? normalizeOriginalSkill(gen.skill2Name, gen.skill2Power, gen.skill2Desc) : null;
+  return {
+    ...gen,
+    skill1Name: s1.name, skill1Power: s1.power, skill1Desc: s1.desc,
+    ...(s2 ? { skill2Name: s2.name, skill2Power: s2.power, skill2Desc: s2.desc } : {}),
+  };
+}
 function generateFromName(rawName) {
-  const card = ensureCardDescriptions(applyGenericMechanics(remapHpForBalance(withPsychicElement(generateFromNameInner(rawName)))));
+  const card = normalizeOriginalSkills(ensureCardDescriptions(applyGenericMechanics(remapHpForBalance(withPsychicElement(generateFromNameInner(rawName)))))); // nda-original-skill-fix-v1
   // nda-sp-abolish-v1: only N/R/SR/SSR/UR/LR ever leave here.
   return { ...card, rarity: normalizeRarity(card.rarity) };
 }
@@ -7521,4 +7592,4 @@ function generateFromName(rawName) {
 // (before HP remapping and description fallback filling) so it
 // can report missing ability/skill descriptions in the source
 // tables. Game code must keep using generateFromName.
-export { canonicalNameFor, applySushiDesign, applyGenericMechanics, generateFromName, generateFromNameInner, fallbackSkillDesc, isPsychicSpecies, randomEnemyName, SPECIAL_ENEMY_NAMES, ensureCardDescriptions };
+export { canonicalNameFor, applySushiDesign, applyGenericMechanics, generateFromName, generateFromNameInner, fallbackSkillDesc, isPsychicSpecies, randomEnemyName, SPECIAL_ENEMY_NAMES, ensureCardDescriptions, normalizeOriginalSkills, normalizeOriginalSkill };
