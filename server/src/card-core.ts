@@ -712,6 +712,17 @@ export const EYES = ["#20242e", "#7a1f1f", "#1f4d7a", "#2a6a2a", "#6a2a8a", "#b8
 // scale: remapHpForBalance moves every finished card into the
 // current HP bands (LR 2500-3000, others 800-1100).
 export const MAX_HP = 200;
+// nda-abs-stat-max-255-v1 (2026-12-30 未來指示「システムとして、
+// ABSステータスの最大上限を255に」): ABS=こうげき・ぼうぎょ・
+// すばやさの絶対値ステータス。HPは対象外（既存上限のまま）。
+// どの経路（定義・Lv・ドーピング・EX・変身・段階上昇・場効果）
+// でも実効値が255を超えないようシステム側でクランプする。
+export const ABS_STAT_MAX = 255;
+export function clampAbsStat(v: number): number {
+  if (!Number.isFinite(v)) return 1;
+  return Math.max(1, Math.min(ABS_STAT_MAX, Math.round(v)));
+}
+
 export function clampHp(hp: number, rarity?: string, species?: string): number {
   if (rarity === "lr" || species === "buchinyan") return hp;
   return Math.min(hp, MAX_HP);
@@ -890,7 +901,7 @@ export type ExtraCfg = {
 // stored, fixed, transform and online cards all agree.
 // Reference ぼうぎょ 30; damage taken scales by
 // 60 / (30 + effective ぼうぎょ) in battle.
-export function defenseForCard(c: {
+function defenseForCardRaw(c: {
   name: string; hp: number; atk: number; spd: number;
   classId?: string; elementId?: string; subElementId?: string | null;
   species?: string; epithet?: string; abilityName?: string | null; skill1Name?: string;
@@ -972,6 +983,9 @@ export function defenseForCard(c: {
     clamp(Math.round((35 - c.atk) / 10), -2, 2) +
     vary;
   return clamp(def, 15, 48);
+}
+export function defenseForCard(c: Parameters<typeof defenseForCardRaw>[0]): number {
+  return clampAbsStat(defenseForCardRaw(c)); // nda-abs-stat-max-255-v1
 }
 
 export function extraFixedCard(name: string, c: ExtraCfg): GeneratedCard {

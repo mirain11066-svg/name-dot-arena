@@ -7,6 +7,7 @@ import { and, desc, eq, isNull, or, sql } from "drizzle-orm";
 import * as schema from "./schema";
 import {
 canonicalNameFor,
+clampAbsStat,
 defenseForCard,
 applySushiDesign,
 applyGenericMechanics,
@@ -2111,19 +2112,19 @@ function rowStrengthRarity(row: CardRow): StrengthRarity {
   return strengthRarity({
     species: fixed.appearance.species,
     hp: isFixed ? fixed.hp : remapOriginalStoredHp(row.hp, row.rarity),
-    atk: (fixed.appearance.species === "saitama" ? 99 : row.atk) + (row.atkBoost ?? 0),
+    atk: clampAbsStat((fixed.appearance.species === "saitama" ? 99 : row.atk) + (row.atkBoost ?? 0)), // nda-abs-stat-max-255-v1
     atkBoost: row.atkBoost ?? 0,
     defBoost: row.defBoost ?? 0,
     spdBoost: row.spdBoost ?? 0,
-    def: defenseForCard({
+    def: clampAbsStat(defenseForCard({
       name: row.name,
       hp: isFixed ? fixed.hp : remapOriginalStoredHp(row.hp, row.rarity),
       atk: row.atk, spd: row.spd, classId: row.classId,
       elementId,
       subElementId: isFixed ? fixed.subElementId : row.subElementId,
       species: fixed.appearance.species, epithet: fixed.epithet, abilityName: fixed.abilityName, skill1Name: fixed.skill1Name, // nda-ex-jane-formal-v1
-    }) + (row.defBoost ?? 0),
-    spd: (fixed.appearance.species === "saitama" ? 99 : row.spd) + (row.spdBoost ?? 0),
+    }) + (row.defBoost ?? 0)), // nda-abs-stat-max-255-v1
+    spd: clampAbsStat((fixed.appearance.species === "saitama" ? 99 : row.spd) + (row.spdBoost ?? 0)), // nda-abs-stat-max-255-v1
     skill1Power: row.skill1Power,
     skill2Power: row.skill2Power,
     abilityName: isFixed ? fixed.abilityName : row.abilityName,
@@ -2180,19 +2181,19 @@ async function toCard(ctx: Ctx, row: CardRow) {
     // carry old-scale HP, so fixed cards show their current
     // definition HP and the rest are remapped into band.
     hp: isFixed ? fixed.hp : remapOriginalStoredHp(row.hp, row.rarity),
-    atk: (fixed.appearance.species === "saitama" ? 99 : isJaneEx ? fixed.atk : row.atk) + (row.atkBoost ?? 0), // nda-saitama-ur99-v1 所持済みも99 / nda-ex-jane-formal-v1
+    atk: clampAbsStat((fixed.appearance.species === "saitama" ? 99 : isJaneEx ? fixed.atk : row.atk) + (row.atkBoost ?? 0)), // nda-saitama-ur99-v1 所持済みも99 / nda-ex-jane-formal-v1 / nda-abs-stat-max-255-v1
     atkBoost: row.atkBoost ?? 0,
     defBoost: row.defBoost ?? 0,
     spdBoost: row.spdBoost ?? 0,
-    def: defenseForCard({
+    def: clampAbsStat(defenseForCard({
       name: row.name,
       hp: isFixed ? fixed.hp : remapOriginalStoredHp(row.hp, row.rarity),
       atk: row.atk, spd: row.spd, classId: row.classId,
       elementId: elOf(row.elementId),
       subElementId: isFixed ? fixed.subElementId : row.subElementId,
       species: fixed.appearance.species, epithet: fixed.epithet, abilityName: fixed.abilityName, skill1Name: fixed.skill1Name, // nda-ex-jane-formal-v1
-    }) + (row.defBoost ?? 0),
-    spd: (fixed.appearance.species === "saitama" ? 99 : isJaneEx ? fixed.spd : row.spd) + (row.spdBoost ?? 0), // nda-saitama-ur99-v1 / nda-ex-jane-formal-v1
+    }) + (row.defBoost ?? 0)), // nda-abs-stat-max-255-v1
+    spd: clampAbsStat((fixed.appearance.species === "saitama" ? 99 : isJaneEx ? fixed.spd : row.spd) + (row.spdBoost ?? 0)), // nda-saitama-ur99-v1 / nda-ex-jane-formal-v1 / nda-abs-stat-max-255-v1
     skill1Name: stripInternalMarkers(isJaneEx ? fixed.skill1Name : origSkills ? origSkills.skill1Name : row.skill1Name), // nda-ex-jane-formal-v1 // nda-original-skill-fix-v1
     skill1Power: isJaneEx ? fixed.skill1Power : origSkills ? origSkills.skill1Power : row.skill1Power, // nda-original-skill-fix-v1
     // Every card shows ability/skill descriptions in its
@@ -6020,7 +6021,7 @@ export const Actions = {
           // Enemy こうげき is capped at 40 too, however strong
           // the party scaling makes the foe.
           atk: enemyAtk,
-          def: defenseForCard({ name: gen.name, hp: enemyHp, atk: enemyAtk, spd: gen.spd, classId: gen.classId, elementId: gen.elementId, subElementId: gen.subElementId }),
+          def: clampAbsStat(defenseForCard({ name: gen.name, hp: enemyHp, atk: enemyAtk, spd: gen.spd, classId: gen.classId, elementId: gen.elementId, subElementId: gen.subElementId }),
           spd: gen.spd,
           skill1Name: gen.skill1Name,
           skill1Power: gen.skill1Power,

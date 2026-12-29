@@ -171,7 +171,8 @@ export function scaledStats<T extends StatLike>(base: T, lv: number): StatLike {
       ? base.atk
       : Math.min(60, Math.round(base.atk * (1 + 0.003 * d)));
   const spd = base.spd >= 90 ? base.spd : Math.min(70, Math.round(base.spd * (1 + 0.0015 * d)));
-  return { hp: Math.max(1, hp), atk: Math.max(1, atk), spd: Math.max(1, spd) };
+  // nda-abs-stat-max-255-v1: ABS上限255（HP対象外）
+  return { hp: Math.max(1, hp), atk: Math.max(1, Math.min(255, atk)), spd: Math.max(1, Math.min(255, spd)) };
 }
 
 export type LeveledFighter<T extends StatLike> = T & {

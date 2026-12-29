@@ -1065,7 +1065,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     return {
       cards: [...db().cards].sort((a, b) => b.id - a.id).map((c) => {
         const w = withBoxArt(c.classId !== "item" && !c.appearance?.species ? normalizeOriginalSkills(c) : c); // nda-original-skill-fix-v1
-        return { ...w, premium: !!c.premium, effectSleeve: c.effectSleeve ?? null, atk: c.atk + (c.atkBoost ?? 0), def: (c.def ?? 0) + (c.defBoost ?? 0), spd: c.spd + (c.spdBoost ?? 0), atkBoost: c.atkBoost ?? 0, defBoost: c.defBoost ?? 0, spdBoost: c.spdBoost ?? 0 };
+        return { ...w, premium: !!c.premium, effectSleeve: c.effectSleeve ?? null, atk: Math.min(255, c.atk + (c.atkBoost ?? 0)), def: Math.min(255, (c.def ?? 0) + (c.defBoost ?? 0)), spd: Math.min(255, c.spd + (c.spdBoost ?? 0)) /* nda-abs-stat-max-255-v1 */, atkBoost: c.atkBoost ?? 0, defBoost: c.defBoost ?? 0, spdBoost: c.spdBoost ?? 0 };
       }),
     };
   },
