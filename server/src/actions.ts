@@ -53,7 +53,6 @@ import { IY_RARITY } from "./cards/inuyasha-20261229"; // nda-inuyasha-99-v1
 import { RB_RARITY } from "./cards/reborn-20261229"; // nda-reborn-97-v1
 import { FT_RARITY } from "./cards/fairytail-20261229"; // nda-fairytail-100-v1
 import { TS_RARITY } from "./cards/tensura-20261229"; // nda-tensura-100-v1
-import { RZ_RARITY } from "./cards/rezero-20261229"; // nda-rezero-94-v1
 import { KORUNI_RARITY } from "./cards/koruni-20261224"; // nda-koruni-v1
 import { ROHAN_RARITY } from "./cards/rohan-20261226"; // nda-rohan-v1
 import { JOSUKE_RARITY } from "./cards/josuke-20261226"; // nda-josuke-v1
@@ -1818,7 +1817,6 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   if (species && RB_RARITY[species]) return RB_RARITY[species] as StrengthRarity; // nda-reborn-97-v1
   if (species && FT_RARITY[species]) return FT_RARITY[species] as StrengthRarity; // nda-fairytail-100-v1
   if (species && TS_RARITY[species]) return TS_RARITY[species] as StrengthRarity; // nda-tensura-100-v1
-  if (species && RZ_RARITY[species]) return RZ_RARITY[species] as StrengthRarity; // nda-rezero-94-v1
   if (species && OPM_RARITY[species]) return OPM_RARITY[species] as StrengthRarity; // nda-opm-99-v1
   if (species && BLUELOCK_RARITY[species]) return BLUELOCK_RARITY[species] as StrengthRarity; // nda-bluelock-98-v1
   if (species && ENEN_RARITY[species]) return ENEN_RARITY[species] as StrengthRarity; // nda-enen-100-v1
@@ -2702,8 +2700,10 @@ async function upgradeToFixed(ctx: Ctx, row: CardRow): Promise<CardRow> {
     gen.appearance.species === "hsamurott" && !!row.artBlobKey; // nda-daikenki-normal-v2
   const mikeyOldArt =
     gen.appearance.species === "mikey" && !!row.artBlobKey; // nda-mikey-v1 旧絵blobを消して新絵へ
+  const genosSaitamaOldArt =
+    (gen.appearance.species === "genos" || gen.appearance.species === "saitama") && !!row.artBlobKey; // nda-genos-v2 nda-saitama-art-v2 旧絵blobを消して新絵へ
   const stale =
-    ceruledgeOldArt || satoshiOldArt || groudonOldArt || kyogreMalamarOldArt || jirachiOldArt || regielekiOldArt || fixed0354OldArt || hagoromoFloetteOldArt || daikenkiOldArt || mikeyOldArt ||
+    ceruledgeOldArt || satoshiOldArt || groudonOldArt || kyogreMalamarOldArt || jirachiOldArt || regielekiOldArt || fixed0354OldArt || hagoromoFloetteOldArt || daikenkiOldArt || mikeyOldArt || genosSaitamaOldArt ||
     row.name !== gen.name ||
     app.species !== gen.appearance.species ||
     row.skill1Desc !== gen.skill1Desc ||
@@ -2755,7 +2755,7 @@ async function upgradeToFixed(ctx: Ctx, row: CardRow): Promise<CardRow> {
       // Species changed (old definition row): drop the old
       // art blob key so the old picture URL cannot shadow
       // the current bundled art (デク 2026-12-18).
-      ...(app.species !== gen.appearance.species || ceruledgeOldArt || satoshiOldArt || groudonOldArt || jirachiOldArt || regielekiOldArt || fixed0354OldArt || kyogreMalamarOldArt || hagoromoFloetteOldArt || daikenkiOldArt || mikeyOldArt
+      ...(app.species !== gen.appearance.species || ceruledgeOldArt || satoshiOldArt || groudonOldArt || jirachiOldArt || regielekiOldArt || fixed0354OldArt || kyogreMalamarOldArt || hagoromoFloetteOldArt || daikenkiOldArt || mikeyOldArt || genosSaitamaOldArt
         ? { artBlobKey: null }
         : {}),
     })
@@ -5596,6 +5596,7 @@ export const Actions = {
       // preview (呪印状態2 / 秋道チョウチョウ（超蝶）) never appeared. Upgrade
       // those rows in place on listing, not only on re-summon.
       const FIXED_UPGRADE_NAMES = new Set([
+        "ジェノス", "サイタマ", // nda-genos-v2 nda-saitama-art-v2 所持済み旧行を新仕様・新絵へ寄せる（サイタマは絵のみ・仕様不変）
         "デスカーン", "ですかーん", "Cofagrigus", // nda-cofagrigus-v2 所持済み旧デスカーンを乃木憂助仕様・新絵へ寄せる（species cofagrigus維持）
         "バクオング", "ばくおんぐ", "Exploud", // nda-exploud-v2 所持済み旧バクオングを乃木憂助仕様・新絵へ寄せる（species exploud維持）
         "マスカーニャ", "ますかーにゃ", "Meowscarada", // nda-meowscarada-v2 所持済み旧マスカーニャを乃木憂助仕様・新絵へ寄せる（species meowscarada維持）
