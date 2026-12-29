@@ -19857,6 +19857,11 @@ button[aria-label^="ソロプレイ（モードセレクト"]:focus-visible {
   18% { opacity: 1; }
   100% { transform: translateY(-62dvh) rotate(225deg); opacity: 0; }
 }
+/* nda-cutin-skip-shield-v1: スキップ後の450msは盾として残り
+   フェードアウトする。その間のタップは下層へ貫通しない。 */
+.nda-futon-cutin--skipping {
+  opacity: 0; transition: opacity .45s ease-out;
+}
 .nda-futon-cutin-skip {
   position: absolute; right: max(16px, env(safe-area-inset-right));
   bottom: max(18px, env(safe-area-inset-bottom)); z-index: 2;

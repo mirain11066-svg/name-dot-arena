@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo, useRef, useState, type CSSProperties } from "react"; // nda-iframe-boot-v1
+import { Suspense, lazy, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent } from "react"; // nda-iframe-boot-v1
 import { createPortal } from "react-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { SafeAreaTopScrim } from "@hatch/space-sdk/client";
@@ -633,6 +633,14 @@ function GachaLineCutin({ lines, totalMs, label, onDone }: {
   onDone: () => void;
 }) {
   const [elapsed, setElapsed] = useState(0);
+  // nda-cutin-skip-shield-v1 (2026-12-30 未來指摘「カットイン
+  // スキップするとカードのタブに飛ばされる」): スキップの
+  // タップで即unmount+下部ナビinert解除すると、同じタップの
+  // click-through (iOSのゴーストクリック) が真下のカードタブ
+  // ボタンへ貫通してタブ遷移していた。スキップ後も450ms
+  // カットイン自体を盾として残し、その間のタップを吸収して
+  // からカード表示へ進む。
+  const [skipping, setSkipping] = useState(false);
   const doneRef = useRef(false);
   const onDoneRef = useRef(onDone);
   onDoneRef.current = onDone;
@@ -649,16 +657,25 @@ function GachaLineCutin({ lines, totalMs, label, onDone }: {
     }, 40);
     return () => window.clearInterval(timer);
   }, [totalMs]);
-  const skip = () => {
+  const skipTimerRef = useRef<number | null>(null);
+  useEffect(() => () => {
+    if (skipTimerRef.current !== null) window.clearTimeout(skipTimerRef.current);
+  }, []);
+  const skip = (e: ReactMouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
     if (elapsed < 900 || doneRef.current) return;
     doneRef.current = true;
-    onDoneRef.current();
+    setSkipping(true);
+    skipTimerRef.current = window.setTimeout(() => onDoneRef.current(), 450);
   };
   return createPortal(
     <button
       type="button"
-      className="nda-futon-cutin font-dot"
+      className={`nda-futon-cutin font-dot${skipping ? " nda-futon-cutin--skipping" : ""}`}
       aria-label={label}
+      onPointerDown={(e) => e.stopPropagation()}
+      onPointerUp={(e) => e.stopPropagation()}
       onClick={skip}
     >
       <span className="nda-futon-cutin-rays" aria-hidden="true" />
