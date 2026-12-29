@@ -5789,7 +5789,7 @@ function DeckView({
             : "条件に合うカードがない"}
         </p>
       ) : (
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-5">
+        <div className="deck-pick-grid grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-5">
           {shown.map((c) => {
             const chosen =
               pickTab === "item" ? editing.itemIds.includes(c.id) : editing.cardIds.includes(c.id);
@@ -5831,7 +5831,7 @@ function DeckView({
       {editing.cardIds.length === 0 && (
         <p className="mt-3 text-center text-[12px] text-[#7a5c1e]">モンスターを1枚以上選ぶと保存できる</p>
       )}
-      <div className="sticky shell-sticky-bottom mt-4 flex gap-2">
+      <div className="deck-save-bar sticky shell-sticky-bottom mt-4 flex gap-2">
         <button
           type="button"
           data-nda-tut="deck-save"

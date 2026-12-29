@@ -19887,3 +19887,44 @@ button[aria-label^="ソロプレイ（モードセレクト"]:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .nda-friend-formed-popup-v1 { animation: none !important; }
 }
+
+/* nda-deck-edit-tidy-v1 (2026-12-30 未來指示「デッキ編成画面
+   ごちゃごちゃしてるから整理。特にデッキを保存とカードが
+   被っていて邪魔。下部UIも」): 保存/やめるは不透明な固定
+   フッター帯に収め、カード一覧と下部UIに重なって透けない。
+   白＋空色＋金の現行トーン。 */
+.deck-editing-screen { padding-bottom: 24px !important; }
+.deck-pick-grid { padding-bottom: 96px; }
+.deck-save-bar {
+  z-index: 40;
+  margin-inline: -16px;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(180deg, rgba(255,255,255,0.97), rgba(219,240,255,0.97));
+  border-top: 2.5px solid #d9a91c;
+  box-shadow: 0 -8px 24px rgba(90, 70, 10, 0.22);
+}
+.deck-save-bar button { min-height: 50px !important; }
+.deck-save-bar button:first-child {
+  background: linear-gradient(180deg, #ffe27a, #f4b92f) !important;
+  color: #4a3200 !important;
+  border: 2.5px solid #a87b14 !important;
+  box-shadow: 0 3px 0 #6e4f08 !important;
+}
+.deck-save-bar button:last-child {
+  background: #ffffff !important;
+  color: #6b4d12 !important;
+  border: 2px solid #d9bd7a !important;
+  box-shadow: 0 3px 0 rgba(138,106,36,0.35) !important;
+}
+/* 下部UI: カードが透けて重ならないよう不透明な帯にする */
+.rivals-nav {
+  z-index: 50 !important;
+  background: linear-gradient(180deg, rgba(255,255,255,0.96), rgba(219,240,255,0.96)) !important;
+  border-top: 2px solid rgba(217,169,28,0.65);
+  box-shadow: 0 -6px 20px rgba(90,70,10,0.18);
+}
+@media (max-width: 640px) {
+  .deck-editing-screen { padding-inline: 12px !important; }
+  .deck-save-bar { margin-inline: -12px; padding-inline: 12px; }
+  .deck-editing-screen h2 { font-size: 18px !important; }
+}
