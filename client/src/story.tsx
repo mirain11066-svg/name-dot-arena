@@ -1,3 +1,14 @@
+// nda-story-hadi-v1 (2026-12-29 未來指示「ストーリー、エリアを
+// さらに増やして」「新キャラも、ハディ王国の王女」「砂漠は火山の
+// 左側」「ハディ砂漠、ピラミッド、流砂の洞窟、ハディ王国戦闘なし
+// ストーリーとサブストーリー」「順番は別」): 第15〜18話を追加。
+// 進行順は物語順に ハディ王国（戦闘なし・王女アミーナ登場）→
+// ハディ砂漠（Lv49・2ウェーブ）→流砂の洞窟（Lv53・2ウェーブ）→
+// ピラミッド（Lv57・ボス3ウェーブ）。選択マップは新絵v6で砂漠は
+// 火山地帯の左側、王国・オアシス・洞窟入口・ピラミッドにスポット。
+// 既存14話・報酬・セーブ・チュートリアル・登場/退場・BGMは不変
+// （第14話のボス3ウェーブは明示指定で維持）。あいことば
+// 「ストーリーかいほう」は新話も含め全18話解放。
 // nda-ep2-forest-bg-v1 (2026-12-29 未來追加「第2話森背景も適用」):
 // 第2話「森を進む」だけ専用背景（朝の光の森の道）へ差し替え。
 // 第1話デミラの森・祠・会話・レイ登場/退場・導線・BGM（森BGM）・
@@ -165,7 +176,11 @@ import bgIceCave from "./assets/story-bg-ice-cave-v3.webp"; // nda-story-single-
 import bgPort from "./assets/story-bg-port-v3.webp"; // 港町ミナト・夕景と灯台
 import bgVolcano from "./assets/story-bg-volcano-v3.webp"; // 火山地帯・溶岩の川
 import bgSky from "./assets/story-bg-sky-v3.webp"; // 空島スカイア・虹の橋と神殿
-import worldMap from "./assets/story-worldmap-v5.webp"; // nda-story-map-places-v1 場所スポット式ワールドマップ（選択画面）
+import bgHadiKingdom from "./assets/story-bg-hadi-kingdom-v1.webp"; // nda-story-hadi-v1 ハディ王国・王宮とオアシス
+import bgHadiDesert from "./assets/story-bg-hadi-desert-v1.webp"; // nda-story-hadi-v1 ハディ砂漠・砂丘とオアシス
+import bgQuicksandCave from "./assets/story-bg-quicksand-cave-v1.webp"; // nda-story-hadi-v1 流砂の洞窟・流砂の滝と石扉
+import bgPyramid from "./assets/story-bg-pyramid-v1.webp"; // nda-story-hadi-v1 ピラミッド・石像と入口
+import worldMap from "./assets/story-worldmap-v6.webp"; // nda-story-hadi-v1 砂漠（火山の左）・ハディ王国・ピラミッド・流砂の洞窟入りのワールドマップ
 // 表情差分（生成・透過済み）
 import faceChuriaHappy from "./assets/story-face-churia-happy.webp";
 import faceChuriaWorry from "./assets/story-face-churia-worry.webp";
@@ -214,6 +229,10 @@ import faceLumiHappy from "./assets/story-face-lumi-happy.webp"; // nda-lumi-v1 
 import faceLumiShock from "./assets/story-face-lumi-shock.webp";
 import faceLumiWorry from "./assets/story-face-lumi-worry.webp";
 import faceLumiJoy from "./assets/story-face-lumi-joy.webp";
+import aminaNormal from "./assets/amina-normal.webp"; // nda-story-hadi-v1 ハディ王国の王女アミーナ（通常）
+import aminaSerious from "./assets/amina-serious.webp"; // アミーナ（真剣）
+import aminaSurprise from "./assets/amina-surprise.webp"; // アミーナ（驚き）
+import aminaSad from "./assets/amina-sad.webp"; // アミーナ（悲しみ）
 // nda-story-battle-bg-v1 シーンごとに生成したバトル背景（全14話分）
 import battleBgPlaza from "./assets/story-bg-plaza-v5.webp"; // nda-ancient-plaza-gacha-v1 第1話バトル背景もボロボロの古いガチャつき広場（同絵）
 import battleBgForest from "./assets/story-battle-bg-forest.webp";
@@ -234,6 +253,7 @@ const BATTLE_BG_BY_EP: Record<number, string> = {
   5: battleBgGloria, 6: battleBgGari, 7: battleBgRugariaMt, 8: battleBgIceCapital,
   9: battleBgCastle, 10: battleBgGachaRoom, 11: battleBgIceCave, 12: battleBgPort,
   13: battleBgVolcano, 14: battleBgSky,
+  16: bgHadiDesert, 17: bgQuicksandCave, 18: bgPyramid, // nda-story-hadi-v1 新エリアのバトル背景（専用背景と同絵）
 };
 import { api } from "./api";
 import type { Card } from "./game";
@@ -367,7 +387,7 @@ function particleKindForBg(bg: string): ParticleKind {
   if (bg === bgForest || bg === bgForestDeep || bg === bgDemiraForest || bg === bgForestShrine || bg === bgEp2Forest) return "leaf";
   if (bg === bgGachaRoom) return "mist";
   if (bg === bgGloria || bg === bgVolcano) return "ember";
-  if (bg === bgGrassland || bg === bgPort || bg === bgNidiaPlains) return "light";
+  if (bg === bgGrassland || bg === bgPort || bg === bgNidiaPlains || bg === bgHadiKingdom || bg === bgHadiDesert || bg === bgPyramid) return "light";
   return "spark";
 }
 function StoryParticles({ kind, count = 12 }: { kind: ParticleKind; count?: number }) {
@@ -458,6 +478,12 @@ function faceFor(who: string, text: string, scene: string): string | null {
     if (/やった|すご|行こう|頑張|任せ|終わらせ/.test(text)) return faceLumiJoy;
     return faceLumiHappy;
   }
+  if (who === "アミーナ") {
+    if (/えっ|まさか|来た|危な|大変|揺れ/.test(text)) return aminaSurprise;
+    if (/枯れ|減って|守れ|悲し|ごめん|申し訳|失/.test(text)) return aminaSad;
+    if (/封印|戦|行きます|お願い|力を貸|決着|鎮め|守り/.test(text)) return aminaSerious;
+    return aminaNormal;
+  }
   if (who === "メリア") {
     if (/大変|落ちちゃう|噴火/.test(text)) return faceMeriaShock;
     if (/気をつけて|無事だよ|でも/.test(text)) return faceMeriaWorry;
@@ -513,6 +539,7 @@ const C = (who: string, text: string, options: [string, string], replies: [Line[
 type Episode = {
   n: number; title: string; place: string; area: string; bg: string;
   lv: number; cp: number; tickets: number;
+  noBattle?: boolean; // nda-story-hadi-v1 戦闘なし話（会話のみでクリア・報酬・解放）
   summary: string;
   pre: (p: string) => Line[]; post: (p: string) => Line[];
 };
@@ -877,6 +904,115 @@ const EPISODES: Episode[] = [
       L("", "雲海の夕日に、チュリアの瞳が一瞬だけ、遠くを見るように細められた――。"),
     ],
   },
+  {
+    // nda-story-hadi-v1 戦闘なし話。王女アミーナ初登場。
+    n: 15, title: "ハディ王国", place: "ハディ王国", area: "hadi-kingdom", bg: bgHadiKingdom,
+    lv: 0, cp: 3000, tickets: 30, noBattle: true,
+    summary: "砂漠のオアシス王国で、王女アミーナから救援の依頼を受ける。",
+    pre: (p) => [
+      L("", "空島から戻って数日後、カイル経由で一通の手紙が届いた。差出人は、火山地帯の西に広がる砂漠の国、ハディ王国だった。"),
+      L("レイ", "ハディ王国……。砂漠のオアシスに白い宮殿がある国だよね。手紙には何て書いてあるの"),
+      L("ルミ", "レイ、あたし砂漠に行ったことないよ。暑いのかな、楽しみだね"),
+      L("チュリア", "オアシスの水が減って、砂漠のモンスターが凶暴になってるんですって。……ふふ、また匂いのする話ね"),
+      L("", "砂丘を越えると、白いドームと金の尖塔の宮殿が見えた。王宮前のオアシスは澄んでいるが、水面は思ったより低かった。"),
+      L("???", "お待ちしておりました、ネームドマスター様", "amina-in"),
+      L("", "宮殿の階段から、空色の宝石のティアラをつけた少女が降りてきた。腰にはカードケースがある。"),
+      L("アミーナ", "わたしはアミーナ。ハディ王国の王女で、ネームドマスターです。遠いところ、来てくださってありがとうございます"),
+      L("レイ", "王女様でマスター……。ぼくはレイ、こっちはルミ。よろしくね、アミーナ"),
+      L("アミーナ", "お願いがあります。ピラミッドの封印が弱まり、砂漠の子たちがカードから飛び出して凶暴になっているのです"),
+      L("チュリア", "あら、王女様もカードの子を大事にしてるのね。いい匂いがするわ"),
+      L("アミーナ", "ピラミッドの石像には、古い模様が刻まれています。アリーナ王国の広場の石像と、同じ模様だと聞きました"),
+      L("レイ", "広場の石像と、祠と、空島の神殿と……。やっぱり全部、どこかで繋がってるんだ"),
+      L("アミーナ", "砂漠で拾った破れたカードです。最近、こういう欠片が増えていて……"),
+      L("チュリア", "……破れたカード。森の祠でも見たわね。マスター、触らないであげて"),
+      L("ルミ", "変な匂いがするよ、レイ。欠片の匂いとは、少し違うけど"),
+      L("レイ", "アミーナ、ぼくたちはどうすればいい？　砂漠の子たちをカードに戻して、封印を確かめに行けばいいのか"),
+      L("チュリア", "まずは砂漠のオアシス、次に流砂の洞窟を通って、ピラミッドへ。……マスター、どうする？"),
+    ],
+    post: (p) => [
+      L("", "夕方、オアシスのほとりで出発の支度が整った。水筒と砂漠の地図を、アミーナが手渡してくれた。"),
+      L("アミーナ", "砂漠はわたしが案内します。水はこまめに飲んでくださいね。オアシスの水が、これ以上減らないように"),
+      L("レイ", "任せて、アミーナ。砂漠の子たちも、きっと帰る場所を探してるだけだよ"),
+      L("ルミ", "あたしも一緒に行くよ！　砂漠の匂い、覚えたもん"),
+      L("アミーナ", "流砂の洞窟は、ピラミッドの地下へ続く古い通路です。封印の石扉は、その奥にあります"),
+      L("チュリア", "ふふ、頼もしい案内人ね。さあマスター、砂漠へ行きましょ"),
+    ],
+  },
+  {
+    n: 16, title: "ハディ砂漠", place: "ハディ砂漠", area: "hadi-desert", bg: bgHadiDesert,
+    lv: 49, cp: 4800, tickets: 42,
+    summary: "金色の砂丘を越え、オアシスを襲う凶暴なモンスターを鎮める。",
+    pre: (p) => [
+      L("", "ハディ砂漠。金色の砂丘がうねり、風紋の道がオアシスへ続いていた。遠くに王国の白いドームが見える。"),
+      L("アミーナ", "この先が、国の水を支えるオアシスです。砂の道は風で形が変わるので、わたしの後についてきてください"),
+      L("レイ", "暑い……！　チュリアさん、ルミ、水は大丈夫か"),
+      L("ルミ", "あたしは平気だよ。でも砂の匂い、少し変だよ、レイ"),
+      L("チュリア", "匂いは間違いないわ。オアシスの方から、邪気の残り香が流れてくるの"),
+      L("", "オアシスの水面は低く、岸辺には大きな足跡が残っていた。椰子の木陰で、商人たちが震えている。"),
+      L("アミーナ", "水が、また減っています。……このままでは、国のみんなが困ってしまいます"),
+      L("", "その時、砂丘が盛り上がり、カードから飛び出したモンスターが凶暴になって襲いかかってきた。"),
+      L("レイ", "来たか！　オアシスは通さないよ、みんな！"),
+      L("アミーナ", "わたしも戦います。砂漠の子たちを、カードに戻してあげてください"),
+      L("チュリア", "ええ、マスター！　あの子たちを鎮めてあげて！"),
+    ],
+    post: (p) => [
+      L("", "モンスターがカードに戻ると、オアシスの水面に小さな波が戻り、商人たちが歓声を上げた。"),
+      L("アミーナ", "ありがとうございます。水の流れが、少しだけ戻ってきた気がします"),
+      L("レイ", "よかった。でも、封印の方はまだだよね、アミーナ"),
+      L("ルミ", "砂の変な匂い、まだ奥からするよ"),
+      L("アミーナ", "はい。砂丘の向こうに、流砂の洞窟の入口があります。ピラミッドへは、そこを通ります"),
+      L("チュリア", "匂いの先は洞窟ね。マスター、水を飲んでから行きましょ"),
+    ],
+  },
+  {
+    n: 17, title: "流砂の洞窟", place: "流砂の洞窟", area: "quicksand-cave", bg: bgQuicksandCave,
+    lv: 53, cp: 5400, tickets: 45,
+    summary: "流砂の滝の奥、古代の石扉の前で凶暴なモンスターと戦う。",
+    pre: (p) => [
+      L("", "流砂の洞窟。砂が滝のように流れ落ち、天井の裂け目から空色の光が差し込んでいた。"),
+      L("レイ", "すごい……。砂の滝だ。足元、流されないようにしないと"),
+      L("アミーナ", "この洞窟は、ピラミッドの地下へ続く古い通路です。流砂に足を取られないでくださいね"),
+      L("ルミ", "レイ、壁の模様見て。広場の石像の模様と、似てるよ"),
+      L("", "砂岩の柱と壁には、幾何学模様が刻まれていた。森の祠や空島の神殿で見た模様と、同じ並びだった。"),
+      L("チュリア", "……昔の人は、ここでもカードの神様を祀ってたのかしらね。なんてね、言い伝えよ"),
+      L("", "ゴゴゴ……。流砂の滝が揺れ、石扉の陰から凶暴になったモンスターが飛び出してきた。"),
+      L("アミーナ", "石扉を守る子たちまで、凶暴になっています。お願いします、鎮めてください"),
+      L("レイ", "うん。みんな、足場に気をつけて戦おう！"),
+      L("チュリア", "マスター、あの子たちをカードに戻してあげて！"),
+    ],
+    post: (p) => [
+      L("", "モンスターがカードに戻ると、石扉が重い音を立てて開き、奥から明るい光が差し込んだ。"),
+      L("アミーナ", "石扉が開きました。この先を抜けると、ピラミッドの入口です"),
+      L("レイ", "封印の中心は、ピラミッドの中だよね。あと一息だ"),
+      L("チュリア", "匂いが一番強いのは、この先ね。……マスター、覚悟はいい？"),
+      L("アミーナ", "わたしの国と、砂漠の子たちのために。どうか、力を貸してください"),
+    ],
+  },
+  {
+    n: 18, title: "ピラミッド", place: "ピラミッド", area: "pyramid", bg: bgPyramid,
+    lv: 57, cp: 8000, tickets: 60,
+    summary: "石像に見守られるピラミッドで、封印を蝕む影との決戦に挑む。",
+    pre: (p) => [
+      L("", "ピラミッド。白い斜面の頂点が金色に輝き、入口の両脇では石像が静かに立っていた。"),
+      L("レイ", "石像の模様、広場の石像と本当に同じだ。……ここも、繋がってるんだね"),
+      L("アミーナ", "封印の石扉から、邪気が漏れています。このままでは、オアシスの水も砂漠の子たちも……"),
+      L("ルミ", "レイ、匂いがすごく強いよ。気をつけて"),
+      L("チュリア", "集中して、マスター。あの子たちは封印の力で凶暴になってるだけ。カードに戻してあげて"),
+      L("", "石扉が震え、紫色の霧をまとった影が形を成した。石像の目が、一瞬だけ光った気がした。"),
+      L("アミーナ", "わたしも一緒に戦います。ハディ王国の王女として、逃げません"),
+      L("レイ", "うん。アミーナも、ルミも、チュリアさんも一緒だ。行こう、みんな！"),
+      L("チュリア", "ええ。アタシも最後までそばにいるわ。行って、マスター！"),
+    ],
+    post: (p) => [
+      L("", "影が光の粒になってカードへ戻り、石扉の模様が静かに光を取り戻した。遠くでオアシスの水音が聞こえた。"),
+      L("アミーナ", "封印が、戻りました。オアシスの水も、きっと戻ってきます。本当に、ありがとうございました"),
+      L("レイ", "よかったね、アミーナ。砂漠の子たちも、もう大丈夫だよ"),
+      L("ルミ", "変な匂い、消えたよ！　やったね、レイ"),
+      L("アミーナ", "今度はわたしが、アリーナ王国へ遊びに行きます。その時は、案内してくださいね"),
+      L("チュリア", "ふふ、楽しみにしててね、アミーナ。……マスター、帰りましょ"),
+      L("", "アミーナは宮殿の前で、姿が見えなくなるまで手を振って見送ってくれた。旅は、まだ続く――。", "amina-out"),
+    ],
+  },
 ];
 
 // nda-story-map-places-v1 (2026-12-29 未來指示): ストーリー選択マップ一新。
@@ -969,11 +1105,58 @@ const STORY_PLACES: StoryPlace[] = [
       ] },
   ] },
   { id: "sky", name: "空島スカイア", x: 78, y: 8, eps: [14], subs: [] },
+  // nda-story-hadi-v1 新スポット。砂漠は火山地帯（x29,y59）の左側。
+  // 王国は白いドーム、砂漠はオアシス、洞窟は砂丘の入口、
+  // ピラミッドは砂漠の北西。既存スポットと重ならない位置。
+  { id: "hadi-kingdom", name: "ハディ王国", x: 18, y: 32, eps: [15], subs: [
+    { id: "hadi-oasis", title: "王宮のオアシス", req: 15, bg: bgHadiKingdom,
+      summary: "アミーナと王宮前のオアシスを眺めた。",
+      lines: () => [
+        L("", "ハディ王国の王宮前。オアシスの水面に、白いドームと金の尖塔が映っていた。"),
+        L("アミーナ", "このオアシスは、国の宝物です。子どもの頃、ここでカードの子たちと遊んでいました"),
+        L("レイ", "綺麗な場所だね。守れてよかった"),
+        L("チュリア", "ふふ、水の匂いが澄んでるわ。マスターも少し休んでいきましょ"),
+        C("アミーナ", "オアシスの水、飲んでみますか？　冷たくておいしいですよ", ["飲む", "眺めてる"],
+          [[L("レイ", "わあ、冷たい！　砂漠の水って、こんなにおいしいんだ")],
+           [L("アミーナ", "ふふ、眺めているだけでも癒やされますよね")]]),
+        L("", "椰子の葉が風に揺れ、オアシスに穏やかな時間が流れた。"),
+      ] },
+  ] },
+  { id: "hadi-desert", name: "ハディ砂漠", x: 26, y: 44, eps: [16], subs: [
+    { id: "hadi-stars", title: "砂漠の星空", req: 16, bg: bgHadiDesert,
+      summary: "砂丘の上で、アミーナと星空を眺めた。",
+      lines: () => [
+        L("", "夕方のハディ砂漠。砂丘の影が長く伸び、空の端に一番星が光っていた。"),
+        L("アミーナ", "砂漠の夜は、星がとても近く見えるんです。旅の人たちは、星を目印に道を探します"),
+        L("レイ", "すごい……。空島の星とも、また違う綺麗さだね"),
+        L("ルミ", "レイ、あの星、カードの光みたいだよ"),
+        C("アミーナ", "もう少し、ここで星を眺めていきますか？", ["眺める", "王国へ戻る"],
+          [[L("チュリア", "ふふ、いい時間ね。マスターのそばは落ち着くわ")],
+           [L("アミーナ", "はい、夜の砂漠は冷えます。王国へ戻りましょう")]]),
+        L("", "砂丘の上に、静かな星明かりが降り注いでいた。"),
+      ] },
+  ] },
+  { id: "quicksand-cave", name: "流砂の洞窟", x: 8, y: 55, eps: [17], subs: [] },
+  { id: "pyramid", name: "ピラミッド", x: 8, y: 21, eps: [18], subs: [
+    { id: "pyramid-morning", title: "ピラミッドの朝", req: 18, bg: bgPyramid,
+      summary: "朝日に輝くピラミッドと石像を眺めた。",
+      lines: () => [
+        L("", "朝のピラミッド。頂点が金色に輝き、石像が静かに砂漠を見守っていた。"),
+        L("アミーナ", "封印が戻ってから、石像の模様が朝日に光るようになりました"),
+        L("レイ", "広場の石像も、こんなふうに光るのかな"),
+        L("チュリア", "……さあね。でも、綺麗なものは綺麗でいいじゃない"),
+        C("レイ", "ねえ、石像の前で記念にカードを並べてみる？", ["並べる", "眺めてる"],
+          [[L("ルミ", "わあ、みんな嬉しそうだよ、レイ！")],
+           [L("アミーナ", "ふふ、静かに眺めるのも、いい時間ですね")]]),
+        L("", "砂漠の朝日が、ピラミッドと石像を金色に染めていた。"),
+      ] },
+  ] },
 ];
 
 // ボス話は3ウェーブ、それ以外は2ウェーブ（未來指示）
-const isBossEp = (ep: Episode) => ep.n === 10 || ep.n === EPISODES.length;
-const wavesOf = (ep: Episode) => (isBossEp(ep) ? 3 : 2);
+// ボス話は第10・14・18話（第14話は増設後も3ウェーブ維持）
+const isBossEp = (ep: Episode) => ep.n === 10 || ep.n === 14 || ep.n === 18;
+const wavesOf = (ep: Episode) => (ep.noBattle ? 0 : isBossEp(ep) ? 3 : 2);
 // ウェーブ間の中会話（通常話1回・ボス話2回）
 const MID_LINES: Record<number, ((p: string) => Line[])[]> = {
   2: [(p) => [L("レイ", "まだまだ！　ぼくのデッキはここからが本番だよ！"), L("チュリア", "あら、元気ねぇ。マスター、油断しないで"), L("レイ", "いくよ、タートルキング、お祭り男、ウルトラバード！　ぼくの本気の3枚だ！")]], // nda-ep2-wave2-v1 nda-ep1-ep2-rewrite-v1
@@ -994,6 +1177,12 @@ const MID_LINES: Record<number, ((p: string) => Line[])[]> = {
   14: [
     (p) => [L("カイル", "援護する。足場は俺に任せろ！"), L("メリア", "雲の上でもあたしは平気だよ！　頑張って！"), L("レイ", "うん。欠片の力も、弱まってきたはずだ")],
     (p) => [L("", "神殿の塔が震え、紫色の渦が最後の力を振り絞るように膨らんだ。"), L("チュリア", "マスター、今よ！　あの子をカードに戻してあげて！"), L("レイ", "これで、本当に最後だ！")],
+  ],
+  16: [(p) => [L("アミーナ", "砂丘の向こうからも来ています。オアシスを守ってください"), L("レイ", "任せて、アミーナ。ここは通さないよ！"), L("", "砂煙を割って、新たな影が躍り出た。")]],
+  17: [(p) => [L("", "流砂の滝がうねり、石扉の模様がかすかに光った。"), L("チュリア", "封印が近づいてるわ。マスター、足元に気をつけて"), L("アミーナ", "あと少しです。お願いします")]],
+  18: [
+    (p) => [L("アミーナ", "封印の影が、まだ力を集めています。油断しないでください"), L("レイ", "うん。みんなで押し切ろう！"), L("", "石扉が震え、新たな群れが霧の中から現れた。")],
+    (p) => [L("", "石像の模様が光り、紫色の霧が最後の力を振り絞るように膨らんだ。"), L("チュリア", "マスター、今よ！　あの子をカードに戻してあげて！"), L("アミーナ", "これで、封印を取り戻します！")],
   ],
 };
 
@@ -1069,6 +1258,23 @@ const DEEP_PRE: Record<number, (p: string) => Line[]> = {
     L("チュリア", "欠片の邪気が、地下の水脈まで染めてるのね。早く鎮めないと、村に戻れないわ"),
     L("レイ", "うん。でもチュリアさん、さっきから少し元気がないな。大丈夫か"),
     L("チュリア", "……平気よ。熱いのが苦手なだけ。マスターこそ、無理しないでね"),
+  ],
+  15: (p) => [
+    L("レイ", "カイルの手紙にも書いてあったよ。ハディ王国の騒ぎは、欠片の騒ぎと似てるって"),
+    L("チュリア", "カイルの調査は相変わらず正確ね。……でも、匂いは少し違うのよねぇ"),
+  ],
+  16: (p) => [
+    L("アミーナ", "砂漠の子たちは、普段は商人たちの荷物を運んでくれる優しい子たちなんです"),
+    L("レイ", "帰る場所を探して暴れてるだけなんだね。カードに戻してあげよう"),
+  ],
+  17: (p) => [
+    L("レイ", "石扉の模様、祠の台座の文字と並びが似てる気がする"),
+    L("チュリア", "……レイはよく見てるわねぇ。マスターも、見覚えがある顔してるわ"),
+  ],
+  18: (p) => [
+    L("アミーナ", "ピラミッドは、昔カードの神様を祀っていた場所だと言われています"),
+    L("レイ", "カードの神様……。森の祠の言い伝えと同じだ"),
+    L("チュリア", "言い伝えは、どこでも似た形で残るものよ。……ふふ"),
   ],
   14: (p) => [
     L("レイ", "神殿の柱に、広場の石像と同じ模様が刻まれてる。……やっぱり繋がってるのか"),
@@ -1147,6 +1353,22 @@ const DEEP_POST: Record<number, (p: string) => Line[]> = {
     L("レイ", "火山の次は空の上か。あの人とチュリアさん、ルミと一緒なら、どこへでも行ける気がする"),
     L("チュリア", "……ふふ。そういうところよ、レイ。マスターの特別な匂いもね"),
   ],
+  15: (p) => [
+    L("アミーナ", "王国のみんなも、あなたたちが来てくれて安心しています"),
+    L("レイ", "ぼくたちも、アミーナが案内してくれるなら心強いよ"),
+  ],
+  16: (p) => [
+    L("アミーナ", "商人さんたちが、干し果物をくれました。砂漠の恵みです"),
+    L("レイ", "甘い！　ありがとう。洞窟の前に、力をつけよう"),
+  ],
+  17: (p) => [
+    L("レイ", "石扉の向こう、ピラミッドの入口が見える"),
+    L("アミーナ", "封印の中心は、もうすぐそこです"),
+  ],
+  18: (p) => [
+    L("アミーナ", "カイルさんにも、封印が戻ったと手紙を書きます"),
+    L("レイ", "うん。各地の騒ぎも、これでまた一つ収まったね"),
+  ],
   14: (p) => [
     L("カイル", "欠片は全部鎮まった。各地の報告も、これで終わりにできる"),
     L("レイ", "カイルさん、メリア、本当にありがとう"),
@@ -1168,6 +1390,9 @@ const MID_EXTRA: Record<number, string> = {
   12: "灯台の明かりが、港をぐるりと照らした",
   13: "火の粉の中に、紫色の光が混じっている",
   14: "雲海の向こうに、アリーナ王国の方角が見えた",
+  16: "オアシスの水面が、砂煙の中で揺れている",
+  17: "流砂の滝の音が、洞窟に響いている",
+  18: "石像の模様が、朝日のように光った",
 };
 // 旅の記録（選択マップ詳細・タイトル画面の伏線メモ）
 const EP_NOTES: Record<number, string> = {
@@ -1185,6 +1410,10 @@ const EP_NOTES: Record<number, string> = {
   12: "海の影は、船の明かりをカードの光と間違えている。",
   13: "チュリアは熱いのが苦手。空島の懐かしい匂い。",
   14: "神殿の模様と広場の石像。チュリアへの質問は、いつか。",
+  15: "ハディ王国の王女アミーナと出会い、ピラミッドの封印の依頼を受ける。",
+  16: "オアシスの水が減り、砂漠の子たちが凶暴になっている。",
+  17: "流砂の洞窟の模様は、祠や神殿と同じ並び。",
+  18: "ピラミッドの封印を取り戻し、アミーナと別れる。",
 };
 const EP_HINTS: Record<number, string> = {
   2: "ヒント：HPはウェーブ間で引き継がれるよ。回復わざを温存してね",
@@ -1200,6 +1429,9 @@ const EP_HINTS: Record<number, string> = {
   12: "ヒント：ウォータに強いリーフ属性がおすすめだよ",
   13: "ヒント：ヒートに強いウォータ属性がおすすめだよ",
   14: "ヒント：最後の決戦。デッキを整えて、回復を温存しよう",
+  16: "ヒント：砂漠の敵はグラウンド属性が多いよ。リーフやウォータがおすすめ",
+  17: "ヒント：HPはウェーブ間で引き継がれるよ。回復わざを温存してね",
+  18: "ヒント：ボス戦は3ウェーブ。回復とアイテムの使い所が鍵だよ",
 };
 const EP_EPITHETS: Record<number, string> = {
   2: "レイの自慢のデッキ", 3: "祠に巣食う邪気", 4: "街道を塞ぐ群れ",
@@ -1208,6 +1440,8 @@ const EP_EPITHETS: Record<number, string> = {
   10: "邪霊化ガチャの眷属", 11: "氷の欠片の守り手",
   12: "港を襲う海の影", 13: "燃える欠片の炎",
   14: "最後の欠片を宿す者",
+  16: "オアシスを襲う砂の群れ", 17: "石扉を守る者たち",
+  18: "封印を蝕む影",
 };
 
 // 主人公の選択肢（各話1回、ボス話は後会話にもう1回）。
@@ -1225,10 +1459,15 @@ const EP_CHOICES: Record<number, Line> = {
   12: C("レイ", "船に乗るの、楽しみ？", ["楽しみ", "少し不安"], [[L("レイ", "ぼくも！　海の上ってどんな感じだろう")], [L("レイ", "大丈夫、ぼくが隣にいるよ。……たぶん酔わない、たぶん")]]),
   13: C("チュリア", "マスター、熱くない？", ["熱い", "平気"], [[L("レイ", "だよね！　水、水どこ！？")], [L("レイ", "すごいなあ。ぼくはもう汗だくだよ")]]),
   14: C("レイ", "最後の欠片、鎮められるよね？", ["鎮められる", "やってみる"], [[L("レイ", "うん！　ここまで来たんだもん！")], [L("レイ", "そうだね。やってみなきゃ分からない！")]]),
+  15: C("アミーナ", "どうか、ハディ王国に力を貸していただけますか？", ["力を貸す", "話を聞く"], [[L("アミーナ", "ありがとうございます！　砂漠はわたしが案内します")], [L("アミーナ", "はい。砂漠のオアシスから、流砂の洞窟を通ってピラミッドへ向かいます"), L("レイ", "よし、行こう。ぼくたちに任せて、アミーナ")]]),
+  16: C("アミーナ", "砂漠の暑さは大丈夫ですか？　水を飲んでいきますか？", ["水を飲む", "大丈夫"], [[L("レイ", "ぼくも飲む！　冷たくておいしいね")], [L("アミーナ", "無理はしないでくださいね。オアシスはもうすぐです")]]),
+  17: C("レイ", "流砂の滝、近づいてみる？", ["近づく", "やめておく"], [[L("アミーナ", "足元に気をつけてください。砂に足を取られますよ")], [L("レイ", "そうだね、安全第一。石扉へ行こう")]]),
+  18: C("アミーナ", "封印を取り戻せると、信じていますか？", ["信じてる", "やってみる"], [[L("アミーナ", "ありがとうございます。わたしも信じています")], [L("レイ", "そうだね。やってみなきゃ分からない。行こう！")]]),
 };
 const EP_CHOICES_POST: Record<number, Line> = {
   10: C("レイ", "ねえ、これで終わり……だよね？", ["終わりだよ", "まだ分からない"], [[L("レイ", "うん、街の人たちも笑ってるもんね")], [L("チュリア", "……ふふ。マスターは勘がいいわね")]]),
   14: C("レイ", "旅、楽しかった？", ["楽しかった", "大変だった"], [[L("レイ", "ぼくも！　また一緒に旅しようね！")], [L("レイ", "大変だったけど、ぼくは楽しかったよ！")]]),
+  18: C("アミーナ", "砂漠の旅は、どうでしたか？", ["楽しかった", "暑かった"], [[L("アミーナ", "ふふ、よかったです。今度は星空も見に来てくださいね")], [L("レイ", "ぼくも汗だくだったよ。でも、楽しかった！")]]),
 };
 // nda-memory-foreshadow-v1: 主人公の記憶喪失の伏線。
 // 場所・物・言葉に触れるたび断片がよぎるが、原因と過去はまだ明かさない。
@@ -1247,15 +1486,19 @@ const MEMORY_PRE: Record<number, Line[]> = {
   12: [L("", "港の鐘の音で、頭の奥が鳴った。出航の合図を、知っている気がする。"), L("レイ", "あの人、海を見ると落ち着くんだね")],
   13: [L("", "溶岩の熱に、古い火傷の跡みたいな痛みがよぎった。腕には、何もないのに。"), L("チュリア", "……マスター、無理しないで。思い出は逃げないわ")],
   14: [L("", "神殿の模様を見た瞬間、広場の石像・祠・肖像画が一本の線で繋がった気がした。"), L("レイ", "あの人の記憶、ここに何かあるのかな"), L("ルミ", "匂いが一番強いよ、ここ。あの人の匂いと、似てる")],
+  15: [L("", "宮殿のタイル模様を見た瞬間、頭の奥がチクリと痛んだ。広場の石像の台座と、同じ並びだった。"), L("チュリア", "……マスター、大丈夫？　無理に思い出そうとしなくていいのよ")],
+  16: [L("", "砂丘の風紋を見て、前にこの道を歩いた気がした。足跡は、すぐに風で消えていった。"), L("アミーナ", "砂漠の道は、毎日形が変わります。でも、星の位置は変わりませんよ")],
+  17: [L("", "石扉の模様に触れると、指先が温かくなった。開け方を、体が覚えている気がした。"), L("レイ", "あの人、石扉の前で立ち止まってる。何か思い出しそうなのかな")],
+  18: [L("", "石像の顔を見上げると、遠い昔にここへ来た気がした。答えは、まだ砂の中に埋もれている。"), L("チュリア", "……いつかね、マスター。ほら、封印が待ってるわ")],
 };
 // nda-story-cast-two-v4: 差し込み位置は話ごとの明示アンカー。
 // 深堀り・記憶は場面説明の後〜山場（敵出現・決戦宣言）の前、
 // 選択肢は返信が次行へ自然につながる位置に置く。後会話も
 // 前半〜中盤に入れ、締めの台詞は必ず最後に残す。
-const PRE_EXTRA_AT: Record<number, number> = { 2: 6, 3: 5, 4: 4, 5: 3, 6: 3, 7: 3, 8: 8, 9: 4, 10: 4, 11: 5, 12: 10, 13: 6, 14: 8 };
-const PRE_CHOICE_AT: Record<number, number> = { 3: 5, 4: 4, 5: 3, 6: 3, 7: 3, 8: 14, 9: 4, 10: 4, 11: 5, 12: 4, 13: 6, 14: 8 };
-const POST_EXTRA_AT: Record<number, number> = { 2: 6, 3: 4, 4: 4, 5: 2, 6: 3, 7: 3, 8: 3, 9: 2, 10: 4, 11: 5, 12: 6, 13: 4, 14: 6 };
-const POST_CHOICE_AT: Record<number, number> = { 10: 7, 14: 10 };
+const PRE_EXTRA_AT: Record<number, number> = { 2: 6, 3: 5, 4: 4, 5: 3, 6: 3, 7: 3, 8: 8, 9: 4, 10: 4, 11: 5, 12: 10, 13: 6, 14: 8, 15: 4, 16: 5, 17: 5, 18: 4 };
+const PRE_CHOICE_AT: Record<number, number> = { 3: 5, 4: 4, 5: 3, 6: 3, 7: 3, 8: 14, 9: 4, 10: 4, 11: 5, 12: 4, 13: 6, 14: 8, 15: 16, 16: 5, 17: 4, 18: 5 };
+const POST_EXTRA_AT: Record<number, number> = { 2: 6, 3: 4, 4: 4, 5: 2, 6: 3, 7: 3, 8: 3, 9: 2, 10: 4, 11: 5, 12: 6, 13: 4, 14: 6, 15: 3, 16: 3, 17: 3, 18: 4 };
+const POST_CHOICE_AT: Record<number, number> = { 10: 7, 14: 10, 18: 4 };
 function insertAt(base: Line[], blocks: { at: number; lines: Line[] }[]): Line[] {
   const out: Line[] = [];
   for (let i = 0; i <= base.length; i++) {
@@ -1294,7 +1537,7 @@ type Save = {
   hp?: Record<string, { hp: number; maxHp: number }>; deckId?: number;
   areaId?: string; unlocked?: number; rewardClaimed?: number[];
   ep1ChestCp?: boolean; // 第1話宝箱300ジュエル取得済み（サーバー側でも二重防止）
-  storyUnlockAll?: boolean; // nda-story-unlock-password-v1 あいことば「ストーリーかいほう」で全14話解放（クリア扱いにはしない）
+  storyUnlockAll?: boolean; // nda-story-unlock-password-v1 あいことば「ストーリーかいほう」で全話解放（nda-story-hadi-v1 新話含め全18話。クリア扱いにはしない）
   subCleared?: string[]; // nda-story-map-places-v1 サブストーリー読了ID（本編進行・報酬には影響しない）
   [k: string]: unknown;
 };
@@ -1304,6 +1547,7 @@ const AREA_CLEARED: Record<string, number> = {
   plaza: 0, forest: 1, world: 1, nidia: 3, gloria: 4, gari: 5,
   "rugaria-mt": 6, rugaria: 7, castle: 8, "gacha-room": 9,
   "ice-cave": 10, port: 11, volcano: 12, sky: 13,
+  "hadi-kingdom": 14, "hadi-desert": 15, "quicksand-cave": 16, pyramid: 17,
 };
 function loadSave(): Save {
   try {
@@ -1615,6 +1859,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
       if (r.who && !cast.some((c) => c.who === r.who)) {
         if (r.who === "レイ") cast.unshift({ who: "レイ", img: reiNormal, side: "left" });
         if (r.who === "カイル") cast.push({ who: "カイル", img: faceKyleSerious, side: "right" });
+        if (r.who === "アミーナ") cast.push({ who: "アミーナ", img: aminaNormal, side: "right" });
       }
     }
     setForceFull(false); setLineDone(false);
@@ -1710,6 +1955,8 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     if (speakers.has("メリア")) cast.push({ who: "メリア", img: faceMeriaHappy, side: "right", small: true });
     // nda-lumi-v1: ルミは第8話でレイについて以降ずっと同行（レイの肩の上）
     if (speakers.has("ルミ")) cast.push({ who: "ルミ", img: faceLumiHappy, side: "left", small: true });
+    // nda-story-hadi-v1 王女アミーナ（人間・レイと同等身）
+    if (speakers.has("アミーナ")) cast.push({ who: "アミーナ", img: aminaNormal, side: "right" });
     return cast;
   }, []);
 
@@ -1905,9 +2152,9 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
   }, [persist]);
 
   const startEpisode = useCallback((ep: Episode, resumeWave = 0) => {
-    if (deck.cards.length === 0) return;
+    if (!ep.noBattle && deck.cards.length === 0) return;
     setRewardMsg(null); setFled(false);
-    if (resumeWave > 0) { startEncounter(ep, Math.min(resumeWave, wavesOf(ep))); return; }
+    if (resumeWave > 0 && !ep.noBattle) { startEncounter(ep, Math.min(resumeWave, wavesOf(ep))); return; }
     persist({ hp: {}, resume: { ep: ep.n, wave: 1 } });
     setPlay({ ep, wave: 1 });
     setScreen("title");
@@ -1919,8 +2166,46 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     const { ep } = play;
     const lines = deepPre(ep, pName);
     setScreen("select");
+    if (ep.noBattle) {
+      // 戦闘なし話：前会話→後会話→クリア（報酬・解放は共通処理）
+      startAdv(lines, ep.bg, castFor(lines), () => {
+        const post = deepPost(ep, pName);
+        if (post.length) startAdv(post, ep.bg, castFor(post), () => { void finishEpisode(ep, 1); }, { skippable: true });
+        else void finishEpisode(ep, 1);
+      }, { skippable: true });
+      return;
+    }
     startAdv(lines, ep.bg, castFor(lines), () => startEncounter(ep), { skippable: true });
-  }, [play, pName, castFor, startAdv, startEncounter]);
+  }, [play, pName, castFor, startAdv, startEncounter, finishEpisode]);
+
+  // クリア確定（戦闘話の最終ウェーブ突破と戦闘なし話で共通）。
+  // 初回だけ報酬を受け取り、解放・再開・セーブは従来どおり。
+  const finishEpisode = useCallback(async (ep: Episode, wave: number) => {
+    const firstClear = clearedOf(saveRef.current) < ep.n;
+    persist({ cleared: Math.max(clearedOf(saveRef.current), ep.n), resume: null, hp: {} });
+    setClearFirst(firstClear);
+    setClearReady(false);
+    setPlay({ ep, wave });
+    setScreen("clear");
+    playClearSe();
+    if (firstClear && ep.n >= 2) {
+      window.setTimeout(() => { try { playFileSe(chestOpenSe, 0.95); } catch { /* ignore */ } }, 350);
+      window.setTimeout(() => { try { playFileSe(cardGetCoinSe, 0.9); } catch { /* ignore */ } playCoinFanfare(); }, 1050);
+      try { navigator.vibrate?.([60, 40, 60, 40, 160]); } catch { /* ignore */ }
+    }
+    if (firstClear && ep.n >= 2) {
+      try {
+        const res = await (api as unknown as { claimStoryReward: (a: { episode: number }) => Promise<{ rewardLabel: string }> }).claimStoryReward({ episode: ep.n });
+        persist({ rewardClaimed: Array.from(new Set([...(saveRef.current.rewardClaimed ?? []), ep.n])) });
+        setRewardMsg(res.rewardLabel);
+        void queryClient.invalidateQueries();
+      } catch {
+        setRewardMsg(`初回クリア報酬 ${ep.cp.toLocaleString()}ジュエル・チケット${ep.tickets}枚はマップから受け取れるよ`);
+      }
+    } else if (ep.n >= 2) {
+      setRewardMsg("クリア済みです（報酬は初回のみ）");
+    }
+  }, [persist, queryClient]);
 
   const onBattleEnd = useCallback((won: boolean, info?: { fled?: boolean; partyHp?: { id: number; hp: number; maxHp: number }[] }) => {
     onBattleActiveChange?.(false);
@@ -1952,36 +2237,9 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     // 最終ウェーブ突破 → 後会話 → クリア
     const lines = deepPost(ep, pName);
     setScreen("select");
-    const finish = async () => {
-      const firstClear = clearedOf(saveRef.current) < ep.n;
-      persist({ cleared: Math.max(clearedOf(saveRef.current), ep.n), resume: null, hp: {} });
-      setClearFirst(firstClear);
-      setClearReady(false);
-      setPlay({ ep, wave });
-      setScreen("clear");
-      playClearSe();
-      if (firstClear && ep.n >= 2) {
-        window.setTimeout(() => { try { playFileSe(chestOpenSe, 0.95); } catch { /* ignore */ } }, 350);
-        window.setTimeout(() => { try { playFileSe(cardGetCoinSe, 0.9); } catch { /* ignore */ } playCoinFanfare(); }, 1050);
-        try { navigator.vibrate?.([60, 40, 60, 40, 160]); } catch { /* ignore */ }
-      }
-      if (firstClear && ep.n >= 2) {
-        try {
-          const res = await (api as unknown as { claimStoryReward: (a: { episode: number }) => Promise<{ rewardLabel: string }> }).claimStoryReward({ episode: ep.n });
-          persist({ rewardClaimed: Array.from(new Set([...(saveRef.current.rewardClaimed ?? []), ep.n])) });
-          setRewardMsg(res.rewardLabel);
-          void queryClient.invalidateQueries();
-        } catch {
-          // サーバー未反映等で失敗しても、話選択から後で受け取れる
-          setRewardMsg(`初回クリア報酬 ${ep.cp.toLocaleString()}ジュエル・チケット${ep.tickets}枚はマップから受け取れるよ`);
-        }
-      } else if (ep.n >= 2) {
-        setRewardMsg("クリア済みです（報酬は初回のみ）");
-      }
-    };
-    if (lines.length) startAdv(lines, ep.bg, castFor(lines), () => { void finish(); }, { skippable: true });
-    else void finish();
-  }, [play, pName, castFor, startAdv, startEncounter, persist, onBattleActiveChange, queryClient]);
+    if (lines.length) startAdv(lines, ep.bg, castFor(lines), () => { void finishEpisode(ep, wave); }, { skippable: true });
+    else void finishEpisode(ep, wave);
+  }, [play, pName, castFor, startAdv, startEncounter, persist, onBattleActiveChange, finishEpisode]);
 
   // ウェーブ導入は段階カットイン→自動でバトルへ（タップでも進む）。
   // 最終ウェーブは警告帯を先に流し、間を長く取る。ボス話最終は最長。
@@ -2065,6 +2323,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
       case "レイ": return { body: "linear-gradient(180deg,#ffffff,#eafff2 50%,#c8f7d4)", plate: "linear-gradient(180deg,#22c55e,#15803d)", edge: "#16a34a", dot: "rgba(22,163,74,.16)", shade: "rgba(22,163,74,.18)" }; // 緑と白
       case "カイル": return { body: "linear-gradient(180deg,#fff8f2,#ffe3d3 50%,#f3d9c2)", plate: "linear-gradient(90deg,#dc2626,#92400e)", edge: "#b45309", dot: "rgba(180,83,9,.16)", shade: "rgba(220,38,38,.16)" }; // 赤と茶
       case "メリア": return { body: "linear-gradient(180deg,#fdfff0,#f0f9b8 55%,#dff28a)", plate: "linear-gradient(180deg,#a3c614,#65a30d)", edge: "#84cc16", dot: "rgba(101,163,13,.16)", shade: "rgba(101,163,13,.18)" };
+      case "アミーナ": return { body: "linear-gradient(180deg,#ffffff,#e0f2fe 50%,#bae6fd)", plate: "linear-gradient(90deg,#0284c7,#d9a83c)", edge: "#0284c7", dot: "rgba(2,132,199,.16)", shade: "rgba(217,168,60,.20)" }; // 空色と金
       case "ルミ": return { body: "linear-gradient(180deg,#f4fbff,#d3efff 55%,#a8dcff)", plate: "linear-gradient(180deg,#38bdf8,#0369a1)", edge: "#0284c7", dot: "rgba(2,132,199,.16)", shade: "rgba(2,132,199,.18)" };
       case "???": return { body: "linear-gradient(180deg,#faf5ff,#e9d5ff 55%,#d8b4fe)", plate: "linear-gradient(180deg,#a855f7,#6d28d9)", edge: "#7c3aed", dot: "rgba(124,58,237,.16)", shade: "rgba(124,58,237,.18)" };
       default: return { body: "linear-gradient(180deg,#ffffff,#e8f4ff 55%,#cfe8ff)", plate: "linear-gradient(180deg,#d9a83c,#a87b14)", edge: "#c9962e", dot: "rgba(201,150,46,.15)", shade: "rgba(56,150,220,.16)" };
@@ -2110,6 +2369,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     const resolveWho = (l: Line): string => l.who === "???"
       ? (l.scene === "hide" || l.scene === "pop" ? "チュリア"
         : l.scene === "kyle-in" ? "カイル"
+        : l.scene === "amina-in" ? "アミーナ"
         : /待って|マスターさん/.test(l.text) ? "レイ" : "カイル")
       : l.who;
     const recentSpeakers: string[] = [];
@@ -2248,16 +2508,20 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               const reiIdx = adv.lines.findIndex((l) => l.who === "レイ");
               const reiNotYet = c.who === "レイ" && reiIdx >= 0 && adv.idx < reiIdx;
               const kyleNotYet = c.who === "カイル" && kyleIdx >= 0 && adv.idx < kyleIdx;
+              // アミーナは登場する行（amina-in／本人の初台詞）より前は出さない
+              const aminaIdx = adv.lines.findIndex((l) => l.who === "アミーナ" || l.scene === "amina-in");
+              const aminaNotYet = c.who === "アミーナ" && aminaIdx >= 0 && adv.idx < aminaIdx;
               const meriaNotYet = c.who === "メリア" && meriaIdx >= 0 && adv.idx < meriaIdx;
               // 第1話の別れ：人混みへ消えていく地の文では2人とも退場
-              const vanished = (c.who === "カイル" || c.who === "メリア")
-                && scene === "farewell" && !line.who && line.text.includes("消えていった");
+              const vanished = ((c.who === "カイル" || c.who === "メリア")
+                && scene === "farewell" && !line.who && line.text.includes("消えていった"))
+                || (c.who === "アミーナ" && scene === "amina-out" && !line.who);
               // チュリアは石像を調べた後のpop場面で初めて現れる。
               // それより前の行では立ち絵を一切出さない。
               const churiaPopIdx = adv.lines.findIndex((l) => l.scene === "pop");
               const churiaNotYet = c.who === "チュリア" && churiaPopIdx >= 0 && adv.idx < churiaPopIdx;
               // 退場も一瞬で消さず、横へ下がりながらフェードアウト
-              const onStage = showCast && visibleWho.has(c.who) && !churiaNotYet && !kyleNotYet && !meriaNotYet && !lumiNotYet && !reiNotYet && !vanished;
+              const onStage = showCast && visibleWho.has(c.who) && !churiaNotYet && !kyleNotYet && !meriaNotYet && !lumiNotYet && !reiNotYet && !aminaNotYet && !vanished;
               // nda-story-cast-sides-v1: 左右どちらのスロットにも置ける。
               // 人間は大きく、妖精（チュリア・ルミ・メリア）は小さく低く。
               // 1体だけの時は少し中央寄りの左右どちらか（中央固定なし）。
@@ -2537,29 +2801,53 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
             : screen === "waveclear" ? () => { const f = afterWaveClearRef.current; afterWaveClearRef.current = null; f?.(); }
             : screen === "clear" && !clearReady ? () => setClearReady(true) : undefined}>
           {screen === "title" && (
-            <div style={{ animation: "ndaAdvIn .55s ease both" }}>
-              <p className="text-[19px] font-black tracking-[.35em]" style={{ color: "#ffe9a8", textShadow: "0 2px 0 rgba(58,38,0,.95)" }}>{ep.n <= 10 ? "第1章 ルーガリア編" : "第2章 邪霊の欠片編"}</p>
-              <h2 className="mt-2 font-black leading-tight" style={{ fontSize: "clamp(30px,9vw,42px)", overflowWrap: "anywhere", color: "#fff8e2", textShadow: "0 3px 0 rgba(58,38,0,.95), 0 0 30px rgba(255,190,60,.55)", animation: "ndaAdvSlam .6s cubic-bezier(.2,1.6,.4,1) .12s both" }}>{ep.title}</h2>
-              <p className="mt-2 text-[16px] font-bold" style={{ color: "#ffedb5", textShadow: "0 2px 0 rgba(58,38,0,.95)" }}>{ep.place}</p>
-              {EP_NOTES[ep.n] && <p className="mx-auto mt-2 w-[min(420px,88vw)] rounded-full px-4 py-1.5 text-[13px] font-black" style={{ background: "rgba(43,28,8,.72)", color: "#ffe9a8", border: "2px solid rgba(255,217,120,.7)", animation: "ndaAdvRise .5s ease .3s both" }}>旅の記録：{EP_NOTES[ep.n]}</p>}
-              <div className="relative mx-auto mt-5 w-fit px-8 py-3" style={{ animation: "ndaAdvCoinPop .55s cubic-bezier(.2,1.6,.4,1) .15s both" }}>
-                <img src={dopaFrame} alt="" draggable={false} aria-hidden="true" decoding="async"
-                  className="pointer-events-none absolute inset-0 h-full w-full select-none" style={{ objectFit: "fill" }} />
-                <span className="relative flex items-center gap-4 text-[15px] font-black" style={{ color: "#fff3cf", textShadow: "0 2px 0 rgba(58,38,0,.95)" }}>
-                  <span className="flex items-center gap-1.5">
-                    <img src={cpCoin} alt="" draggable={false} aria-hidden="true" decoding="async" className="select-none" style={{ width: 30, height: 28, objectFit: "contain" }} />
+            // nda-story-title-dot-v1 (2026-12-29 未來指示「ストーリー
+            // 開始画面が微妙すぎる」): 白＋空色＋金のシンプルドット札へ
+            // 作り直し。題名と地名の重複・飾り枠の文字被り・黒い丸ピル・
+            // 間延びした中央配置をやめ、上部に章札、中央に白札
+            // （題名・あらすじ・条件・初回報酬）、下部にはじめる／
+            // マップへ戻るを safe-area 内に置く。導線は従来どおり。
+            <div data-nda-story-title="dot-v1" className="flex h-full w-full max-w-[440px] flex-col items-center"
+              style={{ animation: "ndaAdvIn .55s ease both", paddingTop: "max(.8rem, env(safe-area-inset-top))", paddingBottom: "max(.8rem, env(safe-area-inset-bottom))" }}>
+              <p className="nda-story-top-gold shrink-0 whitespace-nowrap px-5 py-1.5 text-[15px] font-black">
+                {ep.n <= 10 ? "第1章 ルーガリア編" : ep.n <= 14 ? "第2章 邪霊の欠片編" : "第3章 ハディ編"}
+              </p>
+              <div className="nda-story-top-plate mt-auto w-full px-5 py-5">
+                {ep.place !== ep.title && (
+                  <p className="text-[14px] font-black" style={{ color: "#0284c7" }}>{ep.place}</p>
+                )}
+                <h2 className="font-black leading-tight" style={{ fontSize: "clamp(30px,9vw,40px)", overflowWrap: "anywhere", color: "#083a5c", animation: "ndaAdvSlam .6s cubic-bezier(.2,1.6,.4,1) .12s both" }}>{ep.title}</h2>
+                <p className="mx-auto mt-2 max-w-[360px] text-[14px] font-bold leading-snug" style={{ color: "#155e75" }}>{ep.summary}</p>
+                <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                  <span className="nda-story-top-legend whitespace-nowrap px-3 py-1 text-[13px] font-black">
+                    {ep.noBattle ? "戦闘なし・会話のみ" : isBossEp(ep) ? "ボス戦・全3ウェーブ" : "全2ウェーブ"}
+                  </span>
+                  {!ep.noBattle && (
+                    <span className="nda-story-top-legend whitespace-nowrap px-3 py-1 text-[13px] font-black">敵Lv{ep.lv}〜</span>
+                  )}
+                  {isBossEp(ep) && (
+                    <span className="nda-story-top-next whitespace-nowrap px-3 py-1 text-[13px] font-black">ボス戦</span>
+                  )}
+                </div>
+                <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                  <span className="nda-story-top-legend flex items-center gap-1.5 whitespace-nowrap px-3 py-1 text-[13px] font-black">
+                    <img src={cpCoin} alt="" draggable={false} aria-hidden="true" className="select-none" style={{ width: 22, height: 20, objectFit: "contain" }} />
                     初回 {ep.cp.toLocaleString()}ジュエル
                   </span>
-                  <span className="flex items-center gap-1.5">
-                    <img src={gachaTicket} alt="" draggable={false} aria-hidden="true" decoding="async" className="select-none" style={{ width: 44, height: 24, objectFit: "contain" }} />
+                  <span className="nda-story-top-legend flex items-center gap-1.5 whitespace-nowrap px-3 py-1 text-[13px] font-black">
+                    <img src={gachaTicket} alt="" draggable={false} aria-hidden="true" className="select-none" style={{ width: 34, height: 18, objectFit: "contain" }} />
                     チケット{ep.tickets}枚
                   </span>
-                </span>
+                </div>
               </div>
-              <div className="mx-auto mt-7 w-[min(340px,86vw)]" style={{ animation: "ndaAdvRise .5s ease .45s both" }}>{bigButton("はじめる", afterTitle, `${isBossEp(ep) ? "ボス戦・全3ウェーブ" : "全2ウェーブ"}・敵Lv${ep.lv}〜`)}</div>
-              <button type="button" className="nda-adv-btn mt-4 rounded-full px-5 py-2 text-[15px] font-black"
-                style={{ background: "rgba(43,28,8,.72)", color: "#ffe9a8", border: "2px solid rgba(255,217,120,.75)" }}
-                onClick={() => { setPlay(null); setScreen("select"); }}>マップへ戻る</button>
+              <div className="mt-auto w-full pt-5" style={{ animation: "ndaAdvRise .5s ease .45s both" }}>
+                <button type="button" onClick={afterTitle}
+                  className="nda-adv-btn nda-story-top-gold font-dot min-h-[60px] w-full px-6 py-3 text-[22px] font-black">
+                  はじめる
+                </button>
+                <button type="button" className="nda-adv-btn nda-story-top-plate font-dot mt-3 min-h-[48px] w-full px-5 py-2 text-[16px] font-black"
+                  onClick={() => { setPlay(null); setScreen("select"); }}>マップへ戻る</button>
+              </div>
             </div>
           )}
           {screen === "encounter" && currentEnemy && (() => {
@@ -2597,7 +2885,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                     animation: "ndaAdvWarning .6s cubic-bezier(.2,1.2,.3,1) both",
                   }}>
                   <span className="block text-center text-[15px] font-black tracking-[.45em]" style={{ color: "#ffd9ff", textShadow: "0 2px 0 rgba(40,0,60,.9)" }}>
-                    {ep.n === 10 ? "邪霊化ガチャ" : ep.n === EPISODES.length ? "空島の邪霊" : "WARNING"}
+                    {ep.n === 10 ? "邪霊化ガチャ" : ep.n === 14 ? "空島の邪霊" : ep.n === 18 ? "ピラミッドの封印" : "WARNING"}
                   </span>
                 </span>
               )}
@@ -2605,7 +2893,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               {isFinal && named && (
                 <p className="relative mt-2 rounded-full px-5 py-1 text-[16px] font-black tracking-[.25em]"
                   style={{ background: "linear-gradient(180deg,#7c1d9e,#4a0e63)", color: "#ffd9ff", border: "2.5px solid #e879f9", boxShadow: "0 0 26px rgba(217,70,239,.8)", animation: "ndaAdvSlam .55s cubic-bezier(.2,1.6,.4,1) both" }}>
-                  {ep.n === 10 ? "邪霊化ガチャ・最終ウェーブ" : ep.n === EPISODES.length ? "最後の欠片・最終ウェーブ" : "最終ウェーブ"}
+                  {ep.n === 10 ? "邪霊化ガチャ・最終ウェーブ" : ep.n === 14 ? "最後の欠片・最終ウェーブ" : ep.n === 18 ? "封印の影・最終ウェーブ" : "最終ウェーブ"}
                   {EP_EPITHETS[ep.n] ? `・${EP_EPITHETS[ep.n]}` : ""}
                 </p>
               )}
@@ -2881,10 +3169,10 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
   const epTitle = (n: number) => EPISODES.find((e) => e.n === n)?.title ?? "";
   const nextPlace = nextEp ? STORY_PLACES.find((pl) => pl.eps.includes(nextEp.n)) : null;
   const canDepart = selTab === "main"
-    ? selEp.n >= 2 && selUnlocked && deck.cards.length > 0
+    ? selEp.n >= 2 && selUnlocked && (selEp.noBattle || deck.cards.length > 0)
     : !!selSub && subUnlocked(selSub);
   const departLabel = selTab === "main"
-    ? selEp.n === 1 ? "オープニング" : !selUnlocked ? "未解放" : deck.cards.length === 0 ? "デッキなし"
+    ? selEp.n === 1 ? "オープニング" : !selUnlocked ? "未解放" : !selEp.noBattle && deck.cards.length === 0 ? "デッキなし"
       : resume && resume.ep === selEp.n ? "続きから出発！" : "出発！"
     : !selSub ? "サブなし" : subUnlocked(selSub) ? "読む" : "未解放";
   const depart = () => {
@@ -3187,7 +3475,8 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                 {selEp.n === 1 && tutorialPending && chip("進行中", "#e11d48")}
                 {selEp.n === EPISODES.length && chip("ラスト", "#7c1d9e", "#ffd9ff")}
                 {isBossEp(selEp) && chip("ボス戦・3ウェーブ", "#7c1d9e", "#ffd9ff")}
-                <span className="text-[12px] font-black" style={{ color: "#8a6a24" }}>{selEp.n <= 10 ? "第1章 ルーガリア編" : "第2章 邪霊の欠片編"}</span>
+                {selEp.noBattle && chip("戦闘なし", "#0284c7", "#e0f2fe")}
+                <span className="text-[12px] font-black" style={{ color: "#8a6a24" }}>{selEp.n <= 10 ? "第1章 ルーガリア編" : selEp.n <= 14 ? "第2章 邪霊の欠片編" : "第3章 ハディ編"}</span>
               </span>
               <span className="nda-clamp1 mt-1 block font-black leading-tight" style={{ fontSize: "clamp(20px,6vw,25px)", color: "#4a3200" }}>{selEp.title}</span>
               <span className="nda-clamp1 block text-[13px] font-bold" style={{ color: "#7a5510" }}>{selEp.place}</span>
@@ -3199,11 +3488,11 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                 <span className="mt-1.5 block text-[12.5px] font-black" style={{ color: "#8a5f10" }}>オープニング＋チュートリアル</span>
               ) : (
                 <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] font-black" style={{ color: "#8a5f10" }}>
-                  <span className="flex items-center gap-1">{isBossEp(selEp) ? "ボス戦・全3ウェーブ" : "全2ウェーブ"}
+                  <span className="flex items-center gap-1">{selEp.noBattle ? "戦闘なし・会話のみ" : isBossEp(selEp) ? "ボス戦・全3ウェーブ" : "全2ウェーブ"}
                     <span aria-hidden="true" className="flex items-center gap-1">{Array.from({ length: wavesOf(selEp) }, (_, i) => (
                       <span key={i} className="block rounded-full" style={{ width: 10, height: 10, background: selClear ? "#3f9e4d" : "#f4b92f", border: "1.5px solid rgba(58,38,0,.7)" }} />
                     ))}</span>
-                    敵Lv{selEp.lv}〜</span>
+                    {selEp.noBattle ? "" : `敵Lv${selEp.lv}〜`}</span>
                   <span className="flex items-center gap-1">
                     <img src={cpCoin} alt="" draggable={false} aria-hidden="true" loading="lazy" decoding="async" className="select-none" style={{ width: 20, height: 19, objectFit: "contain" }} />
                     {selEp.cp.toLocaleString()}ジュエル
@@ -3218,7 +3507,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
             </span>
           </div>
           <div className="px-3.5 pb-3.5">
-            {selEp.n >= 2 && selUnlocked && (
+            {selEp.n >= 2 && selUnlocked && !selEp.noBattle && (
               <div data-nda-story-deck-select="v1" className="mb-3 rounded-2xl p-3" style={{ background: "rgba(138,90,30,.10)", border: "2px solid rgba(201,150,46,.65)" }}>
                 <p className="text-[12px] font-black tracking-widest" style={{ color: "#8a5f10" }}>使用デッキを選ぶ（HPはウェーブ間引き継ぎ）</p>
                 {savedDecks.length ? (
@@ -3254,11 +3543,11 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               <p className="rounded-2xl px-4 py-3 text-center text-[14px] font-black" style={{ background: "rgba(138,90,30,.14)", color: "#7a5510" }}>はじまりはオープニングとチュートリアルだよ</p>
             ) : !selUnlocked ? (
               <p className="rounded-2xl px-4 py-3 text-center text-[14px] font-black" style={{ background: "rgba(107,90,58,.16)", color: "#6b5a3a" }}>「{epTitle(selEp.n - 1)}」をクリアすると解放されるよ</p>
-            ) : deck.cards.length === 0 ? (
+            ) : !selEp.noBattle && deck.cards.length === 0 ? (
               <p className="rounded-2xl px-4 py-3 text-center text-[14px] font-black" style={{ background: "rgba(179,84,30,.14)", color: "#8a3b12" }}>デッキにカードがないよ。ガチャでカードを手に入れてね</p>
             ) : (
               <p className="rounded-2xl px-4 py-3 text-center text-[14px] font-black" style={{ background: "rgba(232,50,30,.12)", color: "#8f1408" }}>
-                {resume && resume.ep === selEp.n ? `続きから「${selEp.title}」` : `「${selEp.title}」`}・{isBossEp(selEp) ? "ボス戦3ウェーブ" : "2ウェーブ"}・敵Lv{selEp.lv}〜
+                {resume && resume.ep === selEp.n && !selEp.noBattle ? `続きから「${selEp.title}」` : `「${selEp.title}」`}・{selEp.noBattle ? "戦闘なし・会話のみ" : `${isBossEp(selEp) ? "ボス戦3ウェーブ" : "2ウェーブ"}・敵Lv${selEp.lv}〜`}
               </p>
             )}
           </div>

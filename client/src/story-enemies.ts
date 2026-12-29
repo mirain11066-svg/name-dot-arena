@@ -55,6 +55,18 @@ import art45 from "./assets/story-enemy-v2-45.webp";
 import art46 from "./assets/story-enemy-v2-46.webp";
 import art47 from "./assets/story-enemy-v2-47.webp";
 import art48 from "./assets/story-enemy-v2-48.webp";
+import art49 from "./assets/story-enemy-v2-49.webp"; // nda-story-hadi-v1
+import art50 from "./assets/story-enemy-v2-50.webp"; // nda-story-hadi-v1
+import art51 from "./assets/story-enemy-v2-51.webp"; // nda-story-hadi-v1
+import art52 from "./assets/story-enemy-v2-52.webp"; // nda-story-hadi-v1
+import art53 from "./assets/story-enemy-v2-53.webp"; // nda-story-hadi-v1
+import art54 from "./assets/story-enemy-v2-54.webp"; // nda-story-hadi-v1
+import art55 from "./assets/story-enemy-v2-55.webp"; // nda-story-hadi-v1
+import art56 from "./assets/story-enemy-v2-56.webp"; // nda-story-hadi-v1
+import art57 from "./assets/story-enemy-v2-57.webp"; // nda-story-hadi-v1
+import art58 from "./assets/story-enemy-v2-58.webp"; // nda-story-hadi-v1
+import art59 from "./assets/story-enemy-v2-59.webp"; // nda-story-hadi-v1
+import art60 from "./assets/story-enemy-v2-60.webp"; // nda-story-hadi-v1
 
 export type StoryEnemyKind = {
   id: string; area: string; name: string; epithet: string;
@@ -67,7 +79,7 @@ export type StoryEnemyKind = {
   ab: [string, string];
 };
 type Row = [string,string,string,string,string,number,number,number,string,[string,number,string,string],[string,number,string,string],[string,string]];
-const ART = [art01,art02,art03,art04,art05,art06,art07,art08,art09,art10,art11,art12,art13,art14,art15,art16,art17,art18,art19,art20,art21,art22,art23,art24,art25,art26,art27,art28,art29,art30,art31,art32,art33,art34,art35,art36,art37,art38,art39,art40,art41,art42,art43,art44,art45,art46,art47,art48];
+const ART = [art01,art02,art03,art04,art05,art06,art07,art08,art09,art10,art11,art12,art13,art14,art15,art16,art17,art18,art19,art20,art21,art22,art23,art24,art25,art26,art27,art28,art29,art30,art31,art32,art33,art34,art35,art36,art37,art38,art39,art40,art41,art42,art43,art44,art45,art46,art47,art48,art49,art50,art51,art52,art53,art54,art55,art56,art57,art58,art59,art60];
 const ROWS: Row[] = [
 ["forest", "きのこのこ", "森の小さな案内人", "leaf", "lovely", 0.92, 0.9, 34, "sr", ["かさパンチ", 150, "leaf", "敵1体に近距離から攻撃する。"], ["ほうしシャワー", 90, "leaf", "敵全体に遠距離から攻撃する。30%の確率で毒状態にする。"], ["かさの守り", "大きなかさで雨も攻撃も受け止める。"]],
 ["forest", "はっぱうさぎ", "葉っぱ耳の跳ねっ子", "leaf", "wind", 0.88, 1.02, 52, "sr", ["はっぱキック", 160, "brave", "敵1体に近距離から攻撃する。"], ["このはの舞", 100, "wind", "敵全体に遠距離から攻撃する。相手のすばやさを1段階下げる。"], ["耳は葉っぱ", "日光を浴びると元気になる。"]],
@@ -116,7 +128,19 @@ const ROWS: Row[] = [
 ["sky", "くものこ", "虹のマフラーの雲", "wind", "water", 1.05, 0.95, 40, "sr", ["くももくもく", 0, "wind", "味方全体のすばやさを1段階上げる。"], ["あまぐもシャワー", 140, "water", "敵全体に遠距離から攻撃する。"], ["ふわふわ体", "雲の上を泳ぐ。"]],
 ["sky", "にじのとり", "虹色の羽根の空の鳥", "wind", "light", 0.95, 1.12, 56, "ur", ["にじ色ダイブ", 200, "wind", "敵1体に近距離から攻撃する。"], ["にじの羽ばたき", 130, "light", "敵全体に遠距離から攻撃する。30%の確率で幻状態にする。"], ["虹の尾羽根", "飛ぶと虹がかかる。"]],
 ["sky", "そらドラゴン", "雲の翼の子竜", "dragon", "wind", 1.1, 1.15, 48, "ur", ["そらブレス", 190, "dragon", "敵全体に遠距離から攻撃する。"], ["つめアタック", 190, "brave", "敵1体に近距離から攻撃する。"], ["雲の翼", "雲みたいに柔らかい翼。"]],
-["sky", "ほしのこ", "眠そうな星の子", "light", "psycho", 0.98, 1.05, 44, "ssr", ["ほしくずビーム", 180, "light", "敵1体に遠距離から攻撃する。30%の確率でねむけ状態にする。"], ["きらきらシャワー", 120, "light", "敵全体に遠距離から攻撃する。"], ["眠そうな顔", "いつも少し眠い。"]],
+["sky", "ほしのこ", "眠そうな星の子", "light", "psycho", 0.98, 1.05, 44, "ssr", ["ほしくずビーム", 180, "light", "敵1体に遠距離から攻撃する。30%の確率でねむけ状態にする。"], ["きらきらシャワー", 120, "light", "敵全体に遠距離から攻撃する。"], ["眠そうな顔", "いつも少し眠い。"]],,
+["hadi-desert", "すなサソリ", "金色の甲羅の砂漠の主", "earth", "creepy", 1.15, 1.12, 40, "ur", ["ハサミプレス", 200, "earth", "敵1体に近距離から攻撃する。30%の確率で拘束状態にする。"], ["どくばり", 170, "creepy", "敵1体に近距離から攻撃する。30%の確率で毒状態にする。"], ["金色の甲羅", "砂漠の太陽で甲羅が輝く。"]],
+["hadi-desert", "サボテンのこ", "花をのせた砂漠の番人", "leaf", "brave", 1.1, 1.05, 30, "ssr", ["とげパンチ", 190, "leaf", "敵1体に近距離から攻撃する。30%の確率でひるみ状態にする。"], ["はなの香り", 0, "lovely", "味方全体のこうげきを1段階上げる。"], ["水をためる体", "体の中に水をためている。"]],
+["hadi-desert", "らくだのこ", "空色の鞍の砂漠の子", "earth", "wind", 1.05, 1.08, 44, "ssr", ["らくだキック", 190, "brave", "敵1体に近距離から攻撃する。"], ["すなけむり", 110, "earth", "敵全体に遠距離から攻撃する。相手のこうげきを1段階下げる。"], ["砂漠の足", "熱い砂の上でも平気で歩ける。"]],
+["hadi-desert", "ミイラのこ", "包帯まみれのいたずらっ子", "dark", "creepy", 1.0, 1.1, 42, "ur", ["ほうたいしめ", 190, "dark", "敵1体に近距離から攻撃する。30%の確率で拘束状態にする。"], ["のろいの声", 120, "horror", "敵全体に遠距離から攻撃する。30%の確率で恐怖状態にする。"], ["ほどけない包帯", "包帯は自分で巻き直せる。"]],
+["quicksand-cave", "すなへび", "金の模様の洞窟の主", "earth", "dark", 1.08, 1.14, 48, "ur", ["すなの牙", 200, "earth", "敵1体に近距離から攻撃する。30%の確率で毒状態にする。"], ["まきつき", 180, "brave", "敵1体に近距離から攻撃する。30%の確率で拘束状態にする。"], ["金の模様", "暗い洞窟でも模様が光る。"]],
+["quicksand-cave", "いわガニ", "砂岩の甲羅の洞窟番", "earth", "metal", 1.3, 1.05, 24, "ssr", ["いわハサミ", 200, "earth", "敵1体に近距離から攻撃する。"], ["すなかけ", 110, "earth", "敵全体に遠距離から攻撃する。相手のすばやさを1段階下げる。"], ["砂岩の甲羅", "岩と見分けがつかない。"]],
+["quicksand-cave", "つぼのこ", "古代の壺の守り手", "earth", "psycho", 1.12, 1.08, 34, "ssr", ["つぼプレス", 190, "earth", "敵1体に近距離から攻撃する。30%の確率でひるみ状態にする。"], ["ふるい呪文", 120, "psycho", "敵全体に遠距離から攻撃する。30%の確率で混乱状態にする。"], ["割れない壺", "何百年も割れずに残っている。"]],
+["quicksand-cave", "すなコウモリ", "砂色の翼の夜の使者", "wind", "dark", 0.92, 1.12, 56, "ssr", ["すなバイト", 180, "wind", "敵1体に近距離から攻撃する。"], ["ちょうおんぱ", 110, "wind", "敵全体に遠距離から攻撃する。30%の確率で混乱状態にする。"], ["砂色の翼", "洞窟の壁に溶け込める。"]],
+["pyramid", "スフィンクスのこ", "石像の子ライオン", "light", "brave", 1.12, 1.14, 46, "ur", ["ライオンの爪", 210, "brave", "敵1体に近距離から攻撃する。"], ["なぞかけの声", 120, "psycho", "敵全体に遠距離から攻撃する。30%の確率で混乱状態にする。"], ["石像の子", "石像の前で昼寝するのが好き。"]],
+["pyramid", "ファラオのこ", "金と空色の仮面の子", "light", "dark", 1.05, 1.16, 44, "ur", ["かりめんビーム", 200, "light", "敵1体に遠距離から攻撃する。30%の確率で封印状態にする。"], ["ほうたいの舞", 130, "dark", "敵全体に遠距離から攻撃する。"], ["輝く仮面", "仮面はいつも磨かれている。"]],
+["pyramid", "スカラベ", "金色の甲虫の守り手", "metal", "light", 1.0, 1.1, 50, "ssr", ["きんの角", 190, "metal", "敵1体に近距離から攻撃する。"], ["たいようの光", 0, "light", "味方全体のこうげきを1段階上げる。"], ["太陽の甲虫", "朝日を浴びると元気になる。"]],
+["pyramid", "せきぞうゴーレム", "古代の石像の番人", "earth", "metal", 1.4, 1.12, 20, "ur", ["せきぞうパンチ", 220, "earth", "敵1体に近距離から攻撃する。30%の確率でひるみ状態にする。"], ["じめんゆらし", 140, "earth", "敵全体に近距離から攻撃する。"], ["模様の体", "体に古い模様が刻まれている。"]],
 ];
 export const STORY_ENEMY_KINDS: StoryEnemyKind[] = ROWS.map((r, i) => ({
   id: `se-v2-${i + 1}`, area: r[0], name: r[1], epithet: r[2],

@@ -245,6 +245,9 @@ export const STORY_REWARDS: Record<number, { cp: number; tickets: number }> = {
   10: { cp: 4000, tickets: 30 }, 11: { cp: 3200, tickets: 32 },
   12: { cp: 3600, tickets: 35 }, 13: { cp: 4200, tickets: 38 },
   14: { cp: 6000, tickets: 50 },
+  // nda-story-hadi-v1 第15話は戦闘なし話（会話のみで初回報酬）
+  15: { cp: 3000, tickets: 30 }, 16: { cp: 4800, tickets: 42 },
+  17: { cp: 5400, tickets: 45 }, 18: { cp: 8000, tickets: 60 },
 };
 export const storyRewardKey = (episode: number) => `story-ep${episode}-v1`;
 

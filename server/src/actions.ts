@@ -6393,8 +6393,8 @@ export const Actions = {
   }),
 
   claimStoryReward: defineAction({
-    description: "Claims the one-time story reward: episode 1 forest chest 300ジュエル, episodes 2-14 first-clear ジュエル + gacha tickets (nda-story-adv-v1 / nda-story-single-v4 / nda-story-churia-faces-chest-v1).",
-    request: z.object({ episode: z.number().int().min(1).max(14) }),
+    description: "Claims the one-time story reward: episode 1 forest chest 300ジュエル, episodes 2-18 first-clear ジュエル + gacha tickets (nda-story-adv-v1 / nda-story-single-v4 / nda-story-churia-faces-chest-v1).",
+    request: z.object({ episode: z.number().int().min(1).max(18) }),
     response: z.object({
       rewardLabel: z.string(), ticketsGained: z.number(), cpGained: z.number(),
     }),
