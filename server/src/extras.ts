@@ -251,6 +251,10 @@ export const STORY_REWARDS: Record<number, { cp: number; tickets: number }> = {
   // ピラミッドは第19話へ繰り下げ(報酬額は旧第18話のまま)。
   17: { cp: 5400, tickets: 45 }, 18: { cp: 6400, tickets: 52 },
   19: { cp: 8000, tickets: 60 },
+  // nda-story-grandprix-v1 第20〜24話アリーナバトルグランプリ編
+  20: { cp: 8500, tickets: 62 }, 21: { cp: 9000, tickets: 65 },
+  22: { cp: 9500, tickets: 68 }, 23: { cp: 10500, tickets: 72 },
+  24: { cp: 12000, tickets: 80 },
 };
 // nda-story-hadi-oasis-v1: 第19話ピラミッドは旧第18話の報酬キー
 // story-ep18-v1を継承する(受取済みが二重受取にならない)。

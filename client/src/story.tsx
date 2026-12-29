@@ -1,3 +1,17 @@
+// nda-story-grandprix-v1 (2026-12-29 未來指示「砂漠編後ストーリー
+// 追加『アリーナバトルグランプリ編』全5話、各話バトル1ウェーブ
+// （計5回）。アリーナ王国で大会、本筋に沿う内容・結末・次の
+// ストーリーへ続く形」): 第20〜24話を追加。予選→アミーナ→
+// レイ→カイル→優勝杯の影（真・決勝ボス、1ウェーブ）。
+// アミーナは第19話の約束どおり来訪、カイル・メリア合流、
+// レイ戦ではレイ応援を出さず、カイル援護は第24話のみ。
+// 優勝杯の破れたカードは石像の模様・各地ガチャの震えと接続し、
+// 次は王都ガチャ地下記録庫へ。チュリアの黒幕・神降臨目的は
+// 明かさず、名前が呼ばれるたび欠片が光る伏線のみ。背景は既存
+// 王国門／ガチャの間を再利用（新規絵なし）。マップはアリーナ
+// 王国スポットに5話＋サブ1件、報酬はサーバー／ローカル両対応、
+// あいことば「ストーリーかいほう」は全24話解放。既存19話の
+// 番号・報酬・セーブは不変（cleared19で第20話が解放される）。
 // nda-story-hadi-oasis-v1 (2026-12-29 未來指示「さらにピラミッド
 // 行く前に隊商宿のオアシスのストーリー追加」「女王がボス。王女の
 // ことが大事たまらなく好きすぎるあまり呪いのカードに魅入られた。
@@ -277,6 +291,7 @@ const BATTLE_BG_BY_EP: Record<number, string> = {
   9: battleBgCastle, 10: battleBgGachaRoom, 11: battleBgIceCave, 12: battleBgPort,
   13: battleBgVolcano, 14: battleBgSky,
   16: bgHadiDesert, 17: bgQuicksandCave, 18: bgCaravanOasis, 19: bgPyramid, // nda-story-hadi-v1 / nda-story-hadi-oasis-v1 新エリアのバトル背景（専用背景と同絵）
+  20: bgKingdom, 21: bgKingdom, 22: bgKingdom, 23: bgKingdom, 24: battleBgGachaRoom, // nda-story-grandprix-v1 大会は王国門、真・決勝はガチャの間
 };
 import { api } from "./api";
 import type { Card } from "./game";
@@ -569,6 +584,7 @@ type Episode = {
   n: number; title: string; place: string; area: string; bg: string;
   lv: number; cp: number; tickets: number;
   noBattle?: boolean; // nda-story-hadi-v1 戦闘なし話（会話のみでクリア・報酬・解放）
+  waves?: number; // nda-story-grandprix-v1 話ごとのウェーブ数（未指定は通常2・ボス3）
   summary: string;
   pre: (p: string) => Line[]; post: (p: string) => Line[];
 };
@@ -1102,6 +1118,158 @@ const EPISODES: Episode[] = [
       L("", "アミーナと女王は宮殿の前で、姿が見えなくなるまで手を振って見送ってくれた。旅は、まだ続く――。", "amina-out"),
     ],
   },
+  {
+    // nda-story-grandprix-v1 第20〜24話アリーナバトルグランプリ編。
+    // 各話バトル1ウェーブ（計5回）。砂漠編の約束どおりアミーナが
+    // アリーナ王国へ来て、カイル・メリアも合流する。
+    n: 20, title: "グランプリ開幕", place: "アリーナ王国・アリーナ", area: "castle", bg: bgKingdom,
+    lv: 57, cp: 8500, tickets: 62, waves: 1,
+    summary: "アリーナ王国で大会が開幕。予選の相手と戦う。",
+    pre: (p) => [
+      L("", "ハディ王国から戻って数日後、アリーナ王国は祭りの熱気に包まれていた。城下町には各地から集まったマスターと、カードの子たちの歓声があふれている。"),
+      L("レイ", "すごい人だね！　アリーナバトルグランプリ、こんなに大きな大会だったんだ"),
+      L("ルミ", "レイ、あっちでカードの子が芸をしてるよ！　お祭りみたいで楽しいね"),
+      L("チュリア", "各地の騒ぎが収まってきたお祝いに、王国が開いた大会よ。優勝者には、王宮で保管してた破れたカードの調査を任せるんですって"),
+      L("レイ", "破れたカード……。森の祠や砂漠で見た、あの欠片みたいなものか"),
+      L("チュリア", "ええ。優勝杯と一緒に飾られてるわ。……ふふ、いい匂いがするのよねぇ"),
+      L("???", "お待たせしました！　約束どおり、アリーナ王国へ遊びに来ましたよ", "amina-in"),
+      L("", "人混みを抜けて、空色の宝石のティアラをつけた少女が駆け寄ってきた。腰にはカードケースがある。"),
+      L("アミーナ", "アミーナです。母も元気にしています。わたしも大会に出場しますから、手加減はなしですよ"),
+      L("レイ", "アミーナ！　本当に来てくれたんだね。ぼくも出場するよ。決勝で会おう！"),
+      L("???", "おい、お前たち。やっぱり出場するのか"),
+      L("レイ", "あ、その声は……！"),
+      L("カイル", "カイルだ。俺も大会に出る。王都のガチャと、優勝杯の破れたカードを確かめるためにな"),
+      L("メリア", "あたしも一緒だよ！　みんなで大会、楽しみだね！"),
+      L("チュリア", "あらあら、役者が揃ったわね。マスター、まずは予選を勝ち抜きましょ"),
+      L("", "予選の対戦相手がアリーナへ上がった。旅のマスターのカードたちが、観客の声援を受けて光を放つ。"),
+      L("レイ", "いよいよだね。あの人のデッキ、見せてもらおう！"),
+      L("チュリア", "行って、マスター。アタシはずっとそばで見てるから♡"),
+    ],
+    post: (p) => [
+      L("", "予選を勝ち抜き、観客席から大きな拍手が沸き起こった。相手のマスターも、清々しい顔で手を差し出してくれた。"),
+      L("レイ", "勝った！　さすがだね。ぼくも予選、勝ち抜いてきたよ！"),
+      L("アミーナ", "わたしも勝ちました。次の対戦表を見てください。わたしたち、直接当たるんです"),
+      L("ルミ", "レイ、次の相手は誰なの？　あたし、応援の練習しとくね"),
+      L("カイル", "俺も勝ち上がった。準決勝の山は、レイとお前だ。……面白くなってきたな"),
+      L("メリア", "みんな勝ち残ってる！　すごい大会になりそうだね！"),
+      L("チュリア", "ふふ、次の相手はアミーナね。マスター、油断は禁物よ"),
+      L("", "優勝杯の飾られた台座で、破れたカードが一瞬だけかすかに光った気がした。"),
+    ],
+  },
+  {
+    n: 21, title: "王女との二回戦", place: "アリーナ王国・アリーナ", area: "pyramid", bg: bgKingdom,
+    lv: 59, cp: 9000, tickets: 65, waves: 1,
+    summary: "二回戦の相手は、ハディ王国の王女アミーナ。",
+    pre: (p) => [
+      L("", "二回戦の日。アリーナの観客席は、砂漠の国の王女の登場に沸いていた。"),
+      L("アミーナ", "母から手紙が届きました。『負けても勝っても、帰ってくる場所はここにある』って。だから、思いきり戦えます"),
+      L("レイ", "アミーナ、いい顔してる。ぼくは観客席で応援してるよ、二人とも！"),
+      L("ルミ", "どっちを応援したらいいの、レイ？　あたし、両方応援するね！"),
+      L("チュリア", "アミーナのカード、砂漠の子たちね。いい匂いがするわ。大事にされてる証拠よ"),
+      L("アミーナ", "ピラミッドでは助けてもらいました。でも今日は、王女としてではなく、一人のマスターとして勝ちにいきます"),
+      L("", "アミーナがカードを掲げると、砂漠の子たちが光の中から現れた。観客席のカードたちが、一斉に小さく震えた気がした。"),
+      L("チュリア", "……あら。今の、気のせいかしら。マスター、集中して"),
+      L("アミーナ", "行きますよ。わたしの旅の力、見てください！"),
+    ],
+    post: (p) => [
+      L("", "決着がつき、アミーナのカードたちは光の粒になって戻っていった。アミーナは深く息をついて、笑った。"),
+      L("アミーナ", "負けました。……でも、悔しくないんです。母に、胸を張って報告できます"),
+      L("レイ", "アミーナ、すごかったよ！　砂漠の子たち、最後まで諦めなかったもん"),
+      L("ルミ", "あたし、感動しちゃった。アミーナの匂い、優しくて強い匂いだね"),
+      L("アミーナ", "次は準決勝ですね。わたしは観客席から、あなたたちを応援します"),
+      L("チュリア", "ふふ、いい勝負だったわ。マスターのカードも、また強くなったみたいね"),
+      L("カイル", "準決勝の相手はレイだ。あの少年、予選も二回戦も勝ち上がってきたぞ"),
+      L("メリア", "レイと対決だね！　あたし、どっちも応援しちゃう！"),
+      L("", "実況が勝者の名前を読み上げた。その瞬間、優勝杯の破れたカードが、またかすかに光った。"),
+    ],
+  },
+  {
+    n: 22, title: "レイとの準決勝", place: "アリーナ王国・アリーナ", area: "castle", bg: bgKingdom,
+    lv: 61, cp: 9500, tickets: 68, waves: 1,
+    summary: "準決勝。共に旅したレイと、真剣勝負に挑む。",
+    pre: (p) => [
+      L("", "準決勝。アリーナに上がると、向かい側でレイがカードを握りしめていた。デミラの森で出会った頃とは、目つきが違う。"),
+      L("レイ", "やっとここまで来たね。ぼく、ずっとこの日を待ってたんだ"),
+      L("ルミ", "レイの相棒はあたしだよ。今日はあの人の応援じゃなくて、レイの応援をするね！"),
+      L("チュリア", "あら、ルミまで本気ね。マスター、レイはもう坊やじゃないわよ"),
+      L("レイ", "森で勝負した時、ぼくは負けた。でも、あの日からずっと強くなってきたつもりだよ"),
+      L("アミーナ", "観客席から応援しています。お二人とも、悔いのない勝負をしてくださいね"),
+      L("カイル", "決勝で待ってる。どちらが来ても、全力で迎え撃つ"),
+      L("レイ", "タートルキング、お祭り男、ウルトラバード。ぼくの本気の3枚だよ。いくよ！"),
+      L("チュリア", "行って、マスター。レイの本気に、本気で応えてあげて"),
+    ],
+    post: (p) => [
+      L("", "最後のカードが光の粒になって戻り、アリーナに大きな拍手が響いた。レイは汗を拭って、清々しく笑った。"),
+      L("レイ", "……負けた。でも、今度は前よりずっと近づけた気がする。ありがとう、最高の勝負だったよ"),
+      L("ルミ", "レイ、かっこよかったよ！　あたし、レイの相棒でよかった！"),
+      L("チュリア", "ふふ、レイもルミも一人前ね。マスターも、よく応えたわ"),
+      L("アミーナ", "決勝は、カイルさんですね。わたしたちも観客席で応援します"),
+      L("レイ", "決勝、絶対勝ってね。ぼくたちの分まで、優勝杯を持って帰ってきて！"),
+      L("カイル", "決勝で待つ。……お前の名前が実況で呼ばれるたび、優勝杯の破れたカードが光る。気づいていたか"),
+      L("メリア", "カイル、大会中ずっと優勝杯を見てたもんね。何かあるのかな"),
+      L("チュリア", "……気のせいよ、きっと。さあマスター、決勝の支度をしましょ"),
+    ],
+  },
+  {
+    n: 23, title: "カイルとの決勝", place: "アリーナ王国・アリーナ", area: "gacha-room", bg: bgKingdom,
+    lv: 63, cp: 10500, tickets: 72, waves: 1,
+    summary: "決勝の相手はカイル。優勝をかけて戦う。",
+    pre: (p) => [
+      L("", "決勝の日。アリーナは満員で、優勝杯と破れたカードが金色の台座の上で光っていた。"),
+      L("カイル", "来たか。俺は大会に出た理由が二つある。一つは、お前と本気で戦うためだ"),
+      L("メリア", "もう一つは、優勝杯の破れたカードの調査だよ。カイル、ずっと気にしてたんだ"),
+      L("レイ", "カイルさんも、あの人のことも、どっちも応援してるよ！　最高の決勝にしてね！"),
+      L("アミーナ", "母も、遠い砂漠から応援しています。お二人とも、頑張ってください"),
+      L("チュリア", "カイルのカード、相変わらずいい匂いね。各地を回って、たくさんの子を戻してきた匂いよ"),
+      L("カイル", "各地の騒ぎは収まった。だが、破れたカードだけは、まだ何か隠している気がする"),
+      L("カイル", "勝った者が調査を任される。なら、俺が勝って確かめるまでだ。行くぞ！"),
+      L("", "カイルがカードを掲げると、鍛え抜かれたカードたちが光の中から現れた。実況が二人の名前を読み上げ、観客席が揺れた。"),
+      L("チュリア", "マスター、行って。アタシはずっと、あなたのそばにいるから"),
+    ],
+    post: (p) => [
+      L("", "決着の瞬間、アリーナ中が歓声に包まれた。カイルはカードを戻し、静かに手を差し出した。"),
+      L("カイル", "……見事だ。優勝はお前のものだ。破れたカードの調査も、お前に任せる"),
+      L("レイ", "やった、優勝だ！　ぼくたちの旅の力、見せつけたね！"),
+      L("ルミ", "すごいすごい！　あたし、嬉しくて飛び跳ねちゃう！"),
+      L("アミーナ", "おめでとうございます。母にも、すぐに手紙で知らせますね"),
+      L("メリア", "優勝おめでとう！　ねえねえ、優勝杯、持ってみて！"),
+      L("チュリア", "ふふ、マスター。優勝杯を受け取って。……あら、破れたカードの匂いが、急に濃く"),
+      L("", "優勝杯に触れた瞬間、破れたカードが紫色に光り、アリーナ中のカードが一斉に震え始めた。"),
+      L("カイル", "来るぞ！　観客を下がらせろ。メリア、避難の案内だ！"),
+    ],
+  },
+  {
+    // nda-story-grandprix-v1 真・決勝はボス戦だが1ウェーブのみ。
+    n: 24, title: "優勝杯の影", place: "アリーナ王国・アリーナ", area: "gacha-room", bg: bgGachaRoom,
+    lv: 65, cp: 12000, tickets: 80, waves: 1,
+    summary: "優勝杯の破れたカードから影が現れた。真の決戦に挑む。",
+    pre: (p) => [
+      L("", "紫色の霧が優勝杯から噴き上がり、破れたカードの影がアリーナの真ん中で形を成した。観客席のカードたちが、怯えるように震えている。"),
+      L("レイ", "なんだ、あの影は！　優勝杯の破れたカードから出てきたのか"),
+      L("ルミ", "変な匂いだよ、レイ。欠片の匂いと、破れたカードの匂いが混ざってる！"),
+      L("カイル", "観客の避難は終わった。アリーナの結界も張った。ここからは、俺たちが引き受ける"),
+      L("メリア", "みんな無事だよ！　あとはあの影を鎮めるだけだね！"),
+      L("アミーナ", "わたしも戦います。砂漠の子たちも、観客席の子たちも、守ってみせます"),
+      L("チュリア", "破れたカードに残ってた邪気が、大会の熱気と、たくさんのカードの力に当てられて目覚めたのね"),
+      L("レイ", "じゃあ、いつもどおりだね。あの影を鎮めて、カードに戻してあげよう！"),
+      L("", "影が大きく膨らみ、紫色の霧をまとって襲いかかってきた。実況の声が、震えながら名前を読み上げた。"),
+      L("チュリア", "マスター、今よ。優勝した力で、あの子を眠らせてあげて！"),
+    ],
+    post: (p) => [
+      L("", "影が光の粒になってほどけ、破れたカードは静かに台座へ落ちた。アリーナに、ほっとした歓声と拍手が戻ってきた。"),
+      L("レイ", "終わった……。優勝して、影まで鎮めちゃうなんて、すごい大会だったね"),
+      L("ルミ", "変な匂い、消えたよ。あの人のカード、またいい匂いがするようになったね"),
+      L("アミーナ", "観客の皆さんも無事です。母に報告したら、きっと驚きますね"),
+      L("カイル", "各地から報告が届いている。影が目覚めた時刻、各地のガチャが一斉に震えたらしい"),
+      L("メリア", "えっ、各地のガチャが？　それって、まだ何か起きてるってことだよね"),
+      L("チュリア", "破れたカードは、アタシが預かっておくわ。……ふふ、ただの破れたカードに戻ったみたいね"),
+      L("カイル", "次は王都のガチャの地下記録庫だ。古い記録に、破れたカードと石像の模様の手がかりがあるはずだ"),
+      L("アミーナ", "わたしは一度、ハディ王国へ帰ります。母と相談して、また必ず来ますね"),
+      L("レイ", "ぼくもルミも一緒に行くよ。旅はまだ続くんだね"),
+      L("チュリア", "ええ。マスター、アタシはずっとあなたのそばにいるから。……さあ、優勝杯を持って帰りましょ"),
+      L("", "夕日のアリーナで、優勝杯が金色に輝いた。地下記録庫への扉が、静かに開こうとしていた――。"),
+    ],
+  },
 ];
 
 // nda-story-map-places-v1 (2026-12-29 未來指示): ストーリー選択マップ一新。
@@ -1242,13 +1410,31 @@ const STORY_PLACES: StoryPlace[] = [
         L("", "砂漠の朝日が、ピラミッドと石像を金色に染めていた。"),
       ] },
   ] },
+  // nda-story-grandprix-v1 アリーナ王国の大会スポット（第20〜24話）。
+  // 広場スポット（x20,y92）の東隣に置き、道はピラミッドから戻る形。
+  { id: "arena-grandprix", name: "アリーナ王国・アリーナ", x: 36, y: 93, eps: [20, 21, 22, 23, 24], subs: [
+    { id: "grandprix-eve", title: "大会前夜の城下町", req: 20, bg: bgKingdom,
+      summary: "大会前夜、城下町の屋台をみんなで回った。",
+      lines: () => [
+        L("", "大会前夜のアリーナ王国。城下町の屋台には、各地のマスターとカードの子たちが集まっていた。"),
+        L("レイ", "屋台がすごいね！　あっちではカードの子が輪投げをしてるよ"),
+        L("アミーナ", "砂漠にはない賑わいです。母にも、この景色を見せてあげたいですね"),
+        L("チュリア", "マスター、明日の予選の前に、少しだけ羽を伸ばしましょ"),
+        C("レイ", "ねえ、何を食べる？　甘いものと、温かいスープ、どっちがいい？", ["甘いもの", "温かいスープ"],
+          [[L("ルミ", "甘い匂いだね、レイ！　あたしも一口ほしいな")],
+           [L("アミーナ", "温かいスープ、体に染みますね。明日も頑張れそうです")]]),
+        L("", "城下町の明かりが、大会前夜の空を温かく照らしていた。"),
+      ] },
+  ] },
 ];
 
 // ボス話は3ウェーブ、それ以外は2ウェーブ（未來指示）
 // ボス話は第10・14・19話（第14話は増設後も3ウェーブ維持）
 // nda-story-hadi-oasis-v1 ピラミッドは第19話へ繰り下げ、最終ウェーブは女王ハディオパトラ戦
-const isBossEp = (ep: Episode) => ep.n === 10 || ep.n === 14 || ep.n === 19;
-const wavesOf = (ep: Episode) => (ep.noBattle ? 0 : isBossEp(ep) ? 3 : 2);
+// nda-story-grandprix-v1 第24話はボス戦だが話指定で1ウェーブ。
+// 第20〜24話は全て1ウェーブ（計5回）。
+const isBossEp = (ep: Episode) => ep.n === 10 || ep.n === 14 || ep.n === 19 || ep.n === 24;
+const wavesOf = (ep: Episode) => (ep.noBattle ? 0 : ep.waves ?? (isBossEp(ep) ? 3 : 2));
 // ウェーブ間の中会話（通常話1回・ボス話2回）
 const MID_LINES: Record<number, ((p: string) => Line[])[]> = {
   2: [(p) => [L("レイ", "まだまだ！　ぼくのデッキはここからが本番だよ！"), L("チュリア", "あら、元気ねぇ。マスター、油断しないで"), L("レイ", "いくよ、タートルキング、お祭り男、ウルトラバード！　ぼくの本気の3枚だ！")]], // nda-ep2-wave2-v1 nda-ep1-ep2-rewrite-v1
@@ -1369,6 +1555,26 @@ const DEEP_PRE: Record<number, (p: string) => Line[]> = {
     L("アミーナ", "母は、国のみんなの母みたいな人なんです。だからこそ、わたしを失うのが怖かったんだと思います"),
     L("チュリア", "強い愛情ほど、邪気には甘い匂いなのよ。……マスターも、気をつけてね"),
   ],
+  20: (p) => [
+    L("レイ", "大会の優勝者には、破れたカードの調査が任されるんだって。カイルさんも狙ってるのかな"),
+    L("チュリア", "破れたカードの匂い、優勝杯の方からするわ。……マスター、勝ち進みましょ"),
+  ],
+  21: (p) => [
+    L("アミーナ", "母は、わたしが旅をすることを認めてくれました。だから今日は、怖くありません"),
+    L("レイ", "アミーナの目、砂漠の時より強くなってるね"),
+  ],
+  22: (p) => [
+    L("レイ", "ぼくのデッキ、旅の間に何度も組み直したんだ。今日が集大成だよ"),
+    L("ルミ", "レイのカードたち、みんないい匂いだよ。あたしが保証するね"),
+  ],
+  23: (p) => [
+    L("カイル", "破れたカードの模様は、広場の石像や各地の祠と同じ並びだ。偶然とは思えん"),
+    L("チュリア", "……カイルはよく調べるわねぇ。マスター、決勝に集中して"),
+  ],
+  24: (p) => [
+    L("カイル", "影の中心は破れたカードだ。カードそのものを壊すな。邪気だけを鎮めろ"),
+    L("チュリア", "ええ。あの子は、帰る場所を失って暴れてるだけよ"),
+  ],
   19: (p) => [
     L("アミーナ", "ピラミッドは、昔カードの神様を祀っていた場所だと言われています"),
     L("レイ", "カードの神様……。森の祠の言い伝えと同じだ"),
@@ -1468,6 +1674,26 @@ const DEEP_POST: Record<number, (p: string) => Line[]> = {
     L("アミーナ", "宿のおばあさんが、母の子守歌を教えてくれました。わたしも、歌えるようになりたいです"),
     L("レイ", "女王様を助けたら、一緒に歌おうね、アミーナ"),
   ],
+  20: (p) => [
+    L("アミーナ", "城下町の屋台、すごい賑わいでした。母へのお土産も買いましたよ"),
+    L("レイ", "明日は二回戦だね。ぼくも勝ち残れるよう頑張るよ"),
+  ],
+  21: (p) => [
+    L("アミーナ", "負けたのに、こんなに清々しいのは初めてです。旅をしてよかった"),
+    L("チュリア", "ふふ、アミーナは強くなったわね。マスターもね"),
+  ],
+  22: (p) => [
+    L("レイ", "決勝は観客席の一番前で応援するよ。ルミも一緒にね"),
+    L("ルミ", "任せて！　応援の声、誰にも負けないよ"),
+  ],
+  23: (p) => [
+    L("レイ", "優勝だ、優勝！　ねえ、優勝杯を持ってみせて！"),
+    L("アミーナ", "おめでとうございます。砂漠の子たちも喜んでいますよ"),
+  ],
+  24: (p) => [
+    L("カイル", "地下記録庫の鍵は、王宮から借りてきた。準備ができたら声をかけろ"),
+    L("レイ", "新しい旅の始まりだね。ぼくもルミも、ついていくよ"),
+  ],
   19: (p) => [
     L("アミーナ", "カイルさんにも、封印が戻ったと手紙を書きます。母のことも、ちゃんと書きます"),
     L("レイ", "うん。各地の騒ぎも、これでまた一つ収まったね"),
@@ -1519,6 +1745,11 @@ const EP_NOTES: Record<number, string> = {
   17: "流砂の洞窟の模様は、祠や神殿と同じ並び。",
   18: "女王ハディオパトラは呪いのカードに魅入られ、ピラミッドへ向かった。",
   19: "呪いが解け、女王とアミーナは和解した。封印も戻った。",
+  20: "アリーナバトルグランプリ開幕。優勝者には破れたカードの調査が任される。",
+  21: "アミーナとの二回戦。観客席のカードが一瞬震えた。",
+  22: "レイとの準決勝。名前が呼ばれるたび、破れたカードが光る。",
+  23: "カイルとの決勝に勝ち優勝。優勝杯の破れたカードが紫色に光った。",
+  24: "優勝杯の影を鎮めた。次は王都のガチャの地下記録庫へ。",
 };
 const EP_HINTS: Record<number, string> = {
   2: "ヒント：HPはウェーブ間で引き継がれるよ。回復わざを温存してね",
@@ -1538,6 +1769,11 @@ const EP_HINTS: Record<number, string> = {
   17: "ヒント：HPはウェーブ間で引き継がれるよ。回復わざを温存してね",
   18: "ヒント：HPはウェーブ間で引き継がれるよ。回復わざを温存してね",
   19: "ヒント：ボス戦は3ウェーブ。回復とアイテムの使い所が鍵だよ",
+  20: "ヒント：大会は1試合勝負だよ。最初から強いわざで攻めよう",
+  21: "ヒント：アミーナの砂漠の子はグラウンド属性が多いよ",
+  22: "ヒント：レイのデッキは全体わざに注意だよ。回復を温存しよう",
+  23: "ヒント：決勝は1試合勝負だよ。SPカードの使い所が鍵だよ",
+  24: "ヒント：真・決勝は1試合勝負だよ。回復とSPカードを惜しまず使おう",
 };
 const EP_EPITHETS: Record<number, string> = {
   2: "レイの自慢のデッキ", 3: "祠に巣食う邪気", 4: "街道を塞ぐ群れ",
@@ -1549,6 +1785,9 @@ const EP_EPITHETS: Record<number, string> = {
   16: "オアシスを襲う砂の群れ", 17: "石扉を守る者たち",
   18: "隊商宿を襲う荷物の群れ",
   19: "呪いのカードに魅入られた女王",
+  20: "予選の旅のマスター", 21: "砂漠の王女アミーナ",
+  22: "レイの本気のデッキ", 23: "調査を任されたマスター・カイル",
+  24: "優勝杯の破れたカードの影",
 };
 
 // 主人公の選択肢（各話1回、ボス話は後会話にもう1回）。
@@ -1571,6 +1810,11 @@ const EP_CHOICES: Record<number, Line> = {
   17: C("レイ", "流砂の滝、近づいてみる？", ["近づく", "やめておく"], [[L("アミーナ", "足元に気をつけてください。砂に足を取られますよ")], [L("レイ", "そうだね、安全第一。石扉へ行こう")]]),
   18: C("アミーナ", "母を、助けられますか？　わたしは、母を失いたくないんです", ["助ける", "一緒に助ける"], [[L("アミーナ", "ありがとうございます。わたしも、母を信じています")], [L("レイ", "そうだね。一緒なら、きっと大丈夫だよ")]]),
   19: C("アミーナ", "封印を取り戻せると、信じていますか？", ["信じてる", "やってみる"], [[L("アミーナ", "ありがとうございます。わたしも信じています")], [L("レイ", "そうだね。やってみなきゃ分からない。行こう！")]]),
+  20: C("レイ", "ねえ、大会に出るよね？　優勝、狙うよね？", ["狙う", "楽しむ"], [[L("レイ", "だよね！　ぼくも優勝狙うよ。決勝で会おう！")], [L("チュリア", "ふふ、楽しむのも大事よ。でもマスター、勝つ気はあるみたいね")]]),
+  21: C("アミーナ", "手加減は、しないでくださいね？", ["しない", "本気でいく"], [[L("アミーナ", "ありがとうございます。それが、わたしへの敬意です")], [L("レイ", "二人とも本気だね。すごい試合になりそう！")]]),
+  22: C("レイ", "ねえ、本気で来てくれるよね？", ["本気でいく", "もちろん"], [[L("レイ", "うん！　ぼくも本気だよ。いこう！")], [L("ルミ", "レイもあの人も、本気の匂いがするよ！")]]),
+  23: C("カイル", "決勝だ。悔いのない戦いにしよう", ["うん", "勝つ"], [[L("カイル", "いい目だ。行くぞ")], [L("メリア", "カイルもあの人も、どっちも頑張って！")]]),
+  24: C("レイ", "ねえ、影を鎮められるよね？　優勝したんだもん", ["鎮める", "やってみる"], [[L("レイ", "うん！　みんなで力を合わせよう！")], [L("カイル", "その意気だ。俺たちも援護する")]]),
 };
 const EP_CHOICES_POST: Record<number, Line> = {
   10: C("レイ", "ねえ、これで終わり……だよね？", ["終わりだよ", "まだ分からない"], [[L("レイ", "うん、街の人たちも笑ってるもんね")], [L("チュリア", "……ふふ。マスターは勘がいいわね")]]),
@@ -1599,14 +1843,19 @@ const MEMORY_PRE: Record<number, Line[]> = {
   17: [L("", "石扉の模様に触れると、指先が温かくなった。開け方を、体が覚えている気がした。"), L("レイ", "あの人、石扉の前で立ち止まってる。何か思い出しそうなのかな")],
   18: [L("", "隊商宿の子守歌を聞くと、誰かに抱かれて眠った記憶がよぎった。名前以外を忘れたはずなのに、温かさだけ覚えている。"), L("チュリア", "……マスター、大事な人を思う気持ちは、忘れても残るものよ")],
   19: [L("", "石像の顔を見上げると、遠い昔にここへ来た気がした。答えは、まだ砂の中に埋もれている。"), L("チュリア", "……いつかね、マスター。ほら、封印が待ってるわ")],
+  20: [L("", "アリーナの歓声を聞くと、前に大勢の前で戦った記憶がよぎった。名前を呼ばれる感覚だけが、妙に懐かしい。"), L("チュリア", "……マスター、大丈夫？　ほら、予選が始まるわ")],
+  21: [L("", "アミーナのカードの光に、砂漠の星空と、誰かと約束した夜の記憶が重なった。"), L("レイ", "あの人、少し遠くを見てる。大会の緊張かな")],
+  22: [L("", "実況が自分の名前を呼ぶたび、頭の奥がチクリと痛んだ。優勝杯の破れたカードも、同じ拍子で光っている気がした。"), L("チュリア", "……マスター、集中して。答えは、まだ先よ")],
+  23: [L("", "決勝のアリーナで、カイルと向き合うと、遠い昔に誰かと真剣勝負をした記憶がよぎった。相手の顔は、思い出せない。"), L("カイル", "いい目をしている。今は決勝に集中しろ")],
+  24: [L("", "影の紫色の霧の中で、自分の名前を呼ぶ声が聞こえた気がした。振り返っても、誰もいなかった。"), L("チュリア", "……マスター、今の声は忘れて。影を鎮めるのが先よ")],
 };
 // nda-story-cast-two-v4: 差し込み位置は話ごとの明示アンカー。
 // 深堀り・記憶は場面説明の後〜山場（敵出現・決戦宣言）の前、
 // 選択肢は返信が次行へ自然につながる位置に置く。後会話も
 // 前半〜中盤に入れ、締めの台詞は必ず最後に残す。
-const PRE_EXTRA_AT: Record<number, number> = { 2: 6, 3: 5, 4: 4, 5: 3, 6: 3, 7: 3, 8: 8, 9: 4, 10: 4, 11: 5, 12: 10, 13: 6, 14: 8, 15: 4, 16: 5, 17: 5, 18: 6, 19: 4 };
-const PRE_CHOICE_AT: Record<number, number> = { 3: 5, 4: 4, 5: 3, 6: 3, 7: 3, 8: 14, 9: 4, 10: 4, 11: 5, 12: 4, 13: 6, 14: 8, 15: 16, 16: 5, 17: 4, 18: 18, 19: 5 };
-const POST_EXTRA_AT: Record<number, number> = { 2: 6, 3: 4, 4: 4, 5: 2, 6: 3, 7: 3, 8: 3, 9: 2, 10: 4, 11: 5, 12: 6, 13: 4, 14: 6, 15: 3, 16: 3, 17: 3, 18: 4, 19: 8 };
+const PRE_EXTRA_AT: Record<number, number> = { 2: 6, 3: 5, 4: 4, 5: 3, 6: 3, 7: 3, 8: 8, 9: 4, 10: 4, 11: 5, 12: 10, 13: 6, 14: 8, 15: 4, 16: 5, 17: 5, 18: 6, 19: 4, 20: 6, 21: 5, 22: 5, 23: 6, 24: 6 };
+const PRE_CHOICE_AT: Record<number, number> = { 3: 5, 4: 4, 5: 3, 6: 3, 7: 3, 8: 14, 9: 4, 10: 4, 11: 5, 12: 4, 13: 6, 14: 8, 15: 16, 16: 5, 17: 4, 18: 18, 19: 5, 20: 14, 21: 6, 22: 7, 23: 8, 24: 8 };
+const POST_EXTRA_AT: Record<number, number> = { 2: 6, 3: 4, 4: 4, 5: 2, 6: 3, 7: 3, 8: 3, 9: 2, 10: 4, 11: 5, 12: 6, 13: 4, 14: 6, 15: 3, 16: 3, 17: 3, 18: 4, 19: 8, 20: 6, 21: 6, 22: 6, 23: 6, 24: 9 };
 const POST_CHOICE_AT: Record<number, number> = { 10: 7, 14: 10, 19: 10 };
 function insertAt(base: Line[], blocks: { at: number; lines: Line[] }[]): Line[] {
   const out: Line[] = [];
@@ -1646,7 +1895,7 @@ type Save = {
   hp?: Record<string, { hp: number; maxHp: number }>; deckId?: number;
   areaId?: string; unlocked?: number; rewardClaimed?: number[];
   ep1ChestCp?: boolean; // 第1話宝箱300ジュエル取得済み（サーバー側でも二重防止）
-  storyUnlockAll?: boolean; // nda-story-unlock-password-v1 あいことば「ストーリーかいほう」で全話解放（nda-story-hadi-oasis-v1 新話含め全19話。クリア扱いにはしない）
+  storyUnlockAll?: boolean; // nda-story-unlock-password-v1 あいことば「ストーリーかいほう」で全話解放（nda-story-grandprix-v1 新話含め全24話。クリア扱いにはしない）
   hadiOasisV1?: boolean; // nda-story-hadi-oasis-v1 第18話挿入のセーブ移行済み印
   subCleared?: string[]; // nda-story-map-places-v1 サブストーリー読了ID（本編進行・報酬には影響しない）
   [k: string]: unknown;
@@ -1658,6 +1907,7 @@ const AREA_CLEARED: Record<string, number> = {
   "rugaria-mt": 6, rugaria: 7, castle: 8, "gacha-room": 9,
   "ice-cave": 10, port: 11, volcano: 12, sky: 13,
   "hadi-kingdom": 14, "hadi-desert": 15, "quicksand-cave": 16, "caravan-oasis": 17, pyramid: 17,
+  "arena-grandprix": 19, // nda-story-grandprix-v1
 };
 function loadSave(): Save {
   try {
@@ -2257,7 +2507,37 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
         hp: wave === 1 ? 520 : 760, atk: wave === 1 ? 26 : 32,
         minions: [] as string[], minionKinds: [] as typeof kind[],
         foeCardNames: wave === 1 ? ["もぐらねこ", "つよつよドラゴン", "さいきょーペンギン"] : ["タートルキング", "お祭り男", "ウルトラバード"],
-        foeScale: wave === 1 ? 0.55 : 0.8,
+        foeScale: wave === 1 ? 0.55 : 0.8, foeName: "レイ" as string | undefined, foeArt: reiNormal as string | undefined,
+      };
+    }
+    // nda-story-grandprix-v1 大会の相手。21話アミーナ・23話カイルは
+    // 本人ポートレート＋専用プール、22話レイは本気デッキ固定、
+    // 24話は優勝杯の影（ボス・1ウェーブ）。
+    if (ep.n >= 20 && ep.n <= 24) {
+      if (ep.n === 22) {
+        const kind = pickStoryEnemyKind(ep.area, attemptSeed + ep.n * 1009 + wave * 131);
+        return {
+          kind: { ...kind, name: "レイのデッキ" }, lv: ep.lv,
+          hp: 1250, atk: 58,
+          minions: [] as string[], minionKinds: [] as typeof kind[],
+          foeCardNames: ["タートルキング", "お祭り男", "ウルトラバード"],
+          foeScale: 1.25, foeName: "レイ", foeArt: reiNormal as string | undefined,
+        };
+      }
+      const trio = pickStoryEnemyKinds(ep.area, attemptSeed + ep.n * 1009 + wave * 131, 3);
+      const base = trio[0]!;
+      const lv = ep.lv + (ep.n === 24 ? 2 : 0);
+      const kind = ep.n === 24 ? { ...base, name: "優勝杯の影" } : base;
+      return {
+        kind, lv,
+        hp: Math.round((600 + lv * 8) * kind.hp * 1.15),
+        atk: Math.round((24 + lv * 0.7) * kind.atk),
+        minions: trio.slice(1).map((k) => k.id),
+        minionKinds: trio.slice(1),
+        foeCardNames: undefined as string[] | undefined,
+        foeScale: undefined as number | undefined,
+        foeName: (ep.n === 20 ? "予選のマスター" : ep.n === 21 ? "アミーナ" : ep.n === 23 ? "カイル" : undefined) as string | undefined,
+        foeArt: (ep.n === 21 ? aminaSerious : ep.n === 23 ? faceKyleCards : undefined) as string | undefined,
       };
     }
     // nda-story-hadi-oasis-v1 ピラミッド最終ウェーブは女王
@@ -2274,6 +2554,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
         minionKinds: trio.slice(0, 2),
         foeCardNames: undefined as string[] | undefined,
         foeScale: undefined as number | undefined,
+        foeName: undefined as string | undefined, foeArt: undefined as string | undefined,
       };
     }
     const trio = pickStoryEnemyKinds(ep.area, attemptSeed + ep.n * 1009 + wave * 131, 3);
@@ -2290,6 +2571,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
       minionKinds,
       foeCardNames: undefined as string[] | undefined,
       foeScale: undefined as number | undefined,
+      foeName: undefined as string | undefined, foeArt: undefined as string | undefined,
     };
   }, [attemptSeed]);
 
@@ -2912,9 +3194,9 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               enemyLv: currentEnemy.lv,
               foeCardNames: currentEnemy.foeCardNames,
               foeScale: currentEnemy.foeScale,
-              foeName: play.ep.n === 2 ? "レイ" : undefined,
-              reiSupport: play.ep.n >= 3, // nda-companion-support-v1 レイ同行中（第3話以降）1ターン目「レイの応援」
-              kyleSupport: [8, 12, 14].includes(play.ep.n), // nda-companion-support-v1 カイル同行・援護場面（第8/12/14話）2ターン目「カイルの援護」
+              foeName: currentEnemy.foeName, // nda-story-grandprix-v1 大会相手名
+              reiSupport: play.ep.n >= 3 && play.ep.n !== 22, // nda-companion-support-v1 レイ同行中1ターン目「レイの応援」（第22話レイ戦では出さない）
+              kyleSupport: [8, 12, 14, 24].includes(play.ep.n), // nda-companion-support-v1 カイル援護（第8/12/14話＋第24話真・決勝）2ターン目
               startHp: Object.fromEntries(Object.entries(save.hp ?? {}).map(([k, v]) => [Number(k), v])), // HPはウェーブ間引き継ぎ
               areaId: play.ep.area,
               battleBg: BATTLE_BG_BY_EP[play.ep.n], // nda-story-battle-bg-v1 シーン別背景
@@ -2969,7 +3251,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
             <div data-nda-story-title="dot-v1" className="flex h-full w-full max-w-[440px] flex-col items-center"
               style={{ animation: "ndaAdvIn .55s ease both", paddingTop: "max(.8rem, env(safe-area-inset-top))", paddingBottom: "max(.8rem, env(safe-area-inset-bottom))" }}>
               <p className="nda-story-top-gold shrink-0 whitespace-nowrap px-5 py-1.5 text-[15px] font-black">
-                {ep.n <= 10 ? "第1章 ルーガリア編" : ep.n <= 14 ? "第2章 邪霊の欠片編" : "第3章 ハディ編"}
+                {ep.n <= 10 ? "第1章 ルーガリア編" : ep.n <= 14 ? "第2章 邪霊の欠片編" : ep.n <= 19 ? "第3章 ハディ編" : "第4章 アリーナバトルグランプリ編"}
               </p>
               <div className="nda-story-top-plate mt-auto w-full px-5 py-5">
                 {ep.place !== ep.title && (
@@ -2979,7 +3261,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                 <p className="mx-auto mt-2 max-w-[360px] text-[14px] font-bold leading-snug" style={{ color: "#155e75" }}>{ep.summary}</p>
                 <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
                   <span className="nda-story-top-legend whitespace-nowrap px-3 py-1 text-[13px] font-black">
-                    {ep.noBattle ? "戦闘なし・会話のみ" : isBossEp(ep) ? "ボス戦・全3ウェーブ" : "全2ウェーブ"}
+                    {ep.noBattle ? "戦闘なし・会話のみ" : isBossEp(ep) ? `ボス戦・全${wavesOf(ep)}ウェーブ` : `全${wavesOf(ep)}ウェーブ`}
                   </span>
                   {!ep.noBattle && (
                     <span className="nda-story-top-legend whitespace-nowrap px-3 py-1 text-[13px] font-black">敵Lv{ep.lv}〜</span>
@@ -3044,7 +3326,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                     animation: "ndaAdvWarning .6s cubic-bezier(.2,1.2,.3,1) both",
                   }}>
                   <span className="block text-center text-[15px] font-black tracking-[.45em]" style={{ color: "#ffd9ff", textShadow: "0 2px 0 rgba(40,0,60,.9)" }}>
-                    {ep.n === 10 ? "邪霊化ガチャ" : ep.n === 14 ? "空島の邪霊" : ep.n === 18 ? "ピラミッドの封印" : "WARNING"}
+                    {ep.n === 10 ? "邪霊化ガチャ" : ep.n === 14 ? "空島の邪霊" : ep.n === 18 ? "ピラミッドの封印" : ep.n === 24 ? "優勝杯の影" : "WARNING"}
                   </span>
                 </span>
               )}
@@ -3052,7 +3334,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               {isFinal && named && (
                 <p className="relative mt-2 rounded-full px-5 py-1 text-[16px] font-black tracking-[.25em]"
                   style={{ background: "linear-gradient(180deg,#7c1d9e,#4a0e63)", color: "#ffd9ff", border: "2.5px solid #e879f9", boxShadow: "0 0 26px rgba(217,70,239,.8)", animation: "ndaAdvSlam .55s cubic-bezier(.2,1.6,.4,1) both" }}>
-                  {ep.n === 10 ? "邪霊化ガチャ・最終ウェーブ" : ep.n === 14 ? "最後の欠片・最終ウェーブ" : ep.n === 18 ? "封印の影・最終ウェーブ" : "最終ウェーブ"}
+                  {ep.n === 10 ? "邪霊化ガチャ・最終ウェーブ" : ep.n === 14 ? "最後の欠片・最終ウェーブ" : ep.n === 18 ? "封印の影・最終ウェーブ" : ep.n === 24 ? "真・決勝" : wavesOf(ep) === 1 ? "1試合勝負" : "最終ウェーブ"}
                   {EP_EPITHETS[ep.n] ? `・${EP_EPITHETS[ep.n]}` : ""}
                 </p>
               )}
@@ -3070,8 +3352,8 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                       transition: "opacity .45s ease .12s, transform .5s cubic-bezier(.2,1.4,.3,1) .12s",
                     }} />
                 ))}
-                {ep.n === 2 ? (
-                  <img src={reiNormal} alt="" draggable={false} aria-hidden="true" data-nda-ep2-rei-icon="v1"
+                {currentEnemy.foeArt ? (
+                  <img src={currentEnemy.foeArt} alt="" draggable={false} aria-hidden="true" data-nda-foe-portrait="v1"
                     className="absolute inset-0 block h-full w-full select-none"
                     style={{ objectFit: "contain", filter: revealed ? "drop-shadow(0 14px 22px rgba(0,0,0,.6))" : "brightness(0) drop-shadow(0 0 26px rgba(190,80,255,.9))", transform: revealed ? "scale(1)" : "scale(1.07)", transition: "filter .45s ease, transform .5s cubic-bezier(.2,1.4,.3,1)" }} />
                 ) : (
@@ -3633,9 +3915,9 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                 {!selUnlocked && chip(`「${epTitle(selEp.n - 1)}」クリアで解放`, "#6b5a3a", "#fff3cf")}
                 {selEp.n === 1 && tutorialPending && chip("進行中", "#e11d48")}
                 {selEp.n === EPISODES.length && chip("ラスト", "#7c1d9e", "#ffd9ff")}
-                {isBossEp(selEp) && chip("ボス戦・3ウェーブ", "#7c1d9e", "#ffd9ff")}
+                {isBossEp(selEp) && chip(`ボス戦・${wavesOf(selEp)}ウェーブ`, "#7c1d9e", "#ffd9ff")}
                 {selEp.noBattle && chip("戦闘なし", "#0284c7", "#e0f2fe")}
-                <span className="text-[12px] font-black" style={{ color: "#8a6a24" }}>{selEp.n <= 10 ? "第1章 ルーガリア編" : selEp.n <= 14 ? "第2章 邪霊の欠片編" : "第3章 ハディ編"}</span>
+                <span className="text-[12px] font-black" style={{ color: "#8a6a24" }}>{selEp.n <= 10 ? "第1章 ルーガリア編" : selEp.n <= 14 ? "第2章 邪霊の欠片編" : selEp.n <= 19 ? "第3章 ハディ編" : "第4章 アリーナバトルグランプリ編"}</span>
               </span>
               <span className="nda-clamp1 mt-1 block font-black leading-tight" style={{ fontSize: "clamp(20px,6vw,25px)", color: "#4a3200" }}>{selEp.title}</span>
               <span className="nda-clamp1 block text-[13px] font-bold" style={{ color: "#7a5510" }}>{selEp.place}</span>
@@ -3647,7 +3929,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                 <span className="mt-1.5 block text-[12.5px] font-black" style={{ color: "#8a5f10" }}>オープニング＋チュートリアル</span>
               ) : (
                 <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] font-black" style={{ color: "#8a5f10" }}>
-                  <span className="flex items-center gap-1">{selEp.noBattle ? "戦闘なし・会話のみ" : isBossEp(selEp) ? "ボス戦・全3ウェーブ" : "全2ウェーブ"}
+                  <span className="flex items-center gap-1">{selEp.noBattle ? "戦闘なし・会話のみ" : isBossEp(selEp) ? `ボス戦・全${wavesOf(selEp)}ウェーブ` : `全${wavesOf(selEp)}ウェーブ`}
                     <span aria-hidden="true" className="flex items-center gap-1">{Array.from({ length: wavesOf(selEp) }, (_, i) => (
                       <span key={i} className="block rounded-full" style={{ width: 10, height: 10, background: selClear ? "#3f9e4d" : "#f4b92f", border: "1.5px solid rgba(58,38,0,.7)" }} />
                     ))}</span>
@@ -3706,7 +3988,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               <p className="rounded-2xl px-4 py-3 text-center text-[14px] font-black" style={{ background: "rgba(179,84,30,.14)", color: "#8a3b12" }}>デッキにカードがないよ。ガチャでカードを手に入れてね</p>
             ) : (
               <p className="rounded-2xl px-4 py-3 text-center text-[14px] font-black" style={{ background: "rgba(232,50,30,.12)", color: "#8f1408" }}>
-                {resume && resume.ep === selEp.n && !selEp.noBattle ? `続きから「${selEp.title}」` : `「${selEp.title}」`}・{selEp.noBattle ? "戦闘なし・会話のみ" : `${isBossEp(selEp) ? "ボス戦3ウェーブ" : "2ウェーブ"}・敵Lv${selEp.lv}〜`}
+                {resume && resume.ep === selEp.n && !selEp.noBattle ? `続きから「${selEp.title}」` : `「${selEp.title}」`}・{selEp.noBattle ? "戦闘なし・会話のみ" : `${isBossEp(selEp) ? `ボス戦${wavesOf(selEp)}ウェーブ` : `${wavesOf(selEp)}ウェーブ`}・敵Lv${selEp.lv}〜`}
               </p>
             )}
           </div>
@@ -3730,7 +4012,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
           <p className="mt-3 rounded-full px-4 py-2 text-center text-[14px] font-black" style={{ background: "#8a5a1e", color: "#fff3cf" }}>{rewardMsg}</p>
         )}
         <p className="mt-5 text-center text-[12.5px] font-bold" style={{ color: "#8a6a24" }}>
-          通常は2ウェーブ、ボス戦は3ウェーブだよ。HPはウェーブ間で引き継がれるよ
+          通常は2ウェーブ、ボス戦は3ウェーブ、大会は1試合勝負だよ。HPはウェーブ間で引き継がれるよ
         </p>
         </div>
         )}

@@ -6425,8 +6425,8 @@ export const Actions = {
   }),
 
   claimStoryReward: defineAction({
-    description: "Claims the one-time story reward: episode 1 forest chest 300ジュエル, episodes 2-19 first-clear ジュエル + gacha tickets (nda-story-adv-v1 / nda-story-single-v4 / nda-story-churia-faces-chest-v1).",
-    request: z.object({ episode: z.number().int().min(1).max(19) }), // nda-story-hadi-oasis-v1 全19話
+    description: "Claims the one-time story reward: episode 1 forest chest 300ジュエル, episodes 2-24 first-clear ジュエル + gacha tickets (nda-story-adv-v1 / nda-story-grandprix-v1).",
+    request: z.object({ episode: z.number().int().min(1).max(24) }), // nda-story-grandprix-v1 全24話
     response: z.object({
       rewardLabel: z.string(), ticketsGained: z.number(), cpGained: z.number(),
     }),

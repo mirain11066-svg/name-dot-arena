@@ -522,7 +522,7 @@ function PasswordView() {
     if (!w || busy || eraseAll.isPending) return;
     const norm = w.replace(/[\s　]/g, "");
     // nda-story-unlock-password-v1: あいことば「ストーリーかいほう」で
-    // ストーリー全19話を解放する（nda-story-hadi-oasis-v1 新話含む）（クリア扱い・報酬には触れない）。
+    // ストーリー全24話を解放する（nda-story-grandprix-v1 新話含む）（クリア扱い・報酬には触れない）。
     if (["ストーリーかいほう", "すとーりーかいほう", "ストーリー解放"].includes(norm)) {
       try {
         const raw = JSON.parse(window.localStorage.getItem("nda-story-v2") || "null");
