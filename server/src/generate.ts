@@ -1024,6 +1024,7 @@ import { YVONNE_HP } from "./cards/yvonne-20261228"; // nda-yvonne-v1
 import { SEIKA_ZA_HP } from "./cards/seika-za-20261228"; // nda-seika-za-v1
 import { SCORPIAD_HP } from "./cards/scorpiad-20261228"; // nda-scorpiad-v1
 import { VIDEL_HP } from "./cards/videl-20261228"; // nda-videl-v1
+import { GENOS_HP } from "./cards/genos-20261229"; // nda-genos-v2
 import { REI_CARDS_HP } from "./cards/rei-cards-20261228"; // nda-rei-cards-v1
 import { TUTORIAL_FOES_HP } from "./cards/tutorial-foes-20261229"; // nda-tutorial-foes-v1
 import { SORCERER_HP } from "./cards/sorcerer-20261228"; // nda-sorcerer-mission-v1
@@ -6754,6 +6755,7 @@ function remapHpForBalanceInner(card) {
   if (card.appearance?.species && YVONNE_HP[card.appearance.species]) return { ...card, hp: YVONNE_HP[card.appearance.species] }; // nda-yvonne-v1 指定HP1055
   if (card.appearance?.species && SEIKA_ZA_HP[card.appearance.species]) return { ...card, hp: SEIKA_ZA_HP[card.appearance.species] }; // nda-seika-za-v1 指定HP1060
   if (card.appearance?.species && SCORPIAD_HP[card.appearance.species]) return { ...card, hp: SCORPIAD_HP[card.appearance.species] }; // nda-scorpiad-v1 指定HP1095
+  if (card.appearance?.species && GENOS_HP[card.appearance.species]) return { ...card, hp: GENOS_HP[card.appearance.species] }; // nda-genos-v2 指定HP1065
   if (card.appearance?.species && VIDEL_HP[card.appearance.species]) return { ...card, hp: VIDEL_HP[card.appearance.species] }; // nda-videl-v1 指定HP915
   if (card.appearance?.species && SORCERER_HP[card.appearance.species]) return { ...card, hp: SORCERER_HP[card.appearance.species] }; // nda-sorcerer-mission-v1 指定HP940
   if (card.appearance?.species && REI_CARDS_HP[card.appearance.species]) return { ...card, hp: REI_CARDS_HP[card.appearance.species] }; // nda-rei-cards-v1 指定HP
