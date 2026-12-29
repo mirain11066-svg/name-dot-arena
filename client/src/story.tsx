@@ -1,3 +1,8 @@
+// nda-nidia-plains-bg-v1 (2026-12-29 未來追加「平原背景も適用」):
+// 第4話ニディア草原だけ専用背景（花畑の平原・風車小屋・山並み）
+// へ差し替え。スマホ縦で風車が切れないよう少し右寄せ＋緩い寄り。
+// 草原の商人市サブのbgGrassland・会話・登場/退場・導線・BGM
+// （平原BGM）・バトル背景・他背景は不変。
 // nda-forest-shrine-bg-v1 (2026-12-29 未來追加「祠背景も適用」):
 // 森の祠場面へ専用背景（森の中の古い祠・石像・石畳の道）を適用。
 // 現在の原稿で祠が出るのは第3話「森の奥の邪気」（デミラの森・
@@ -134,7 +139,8 @@ import bgKingdom from "./assets/story-bg-kingdom-gate-v2.webp"; // nda-story-dop
 import bgKyleFarewell from "./assets/story-bg-kyle-farewell-v1.webp"; // nda-kyle-farewell-bg-v1 第1話カイルと別れる場面だけ（城門前・分かれ道・城とアリーナ）
 import bgForestDeep from "./assets/story-bg-forest-deep-v2.webp"; // 森の奥・紫霧（森の温泉サブ用）
 import bgForestShrine from "./assets/story-bg-forest-shrine-v1.webp"; // nda-forest-shrine-bg-v1 森の祠場面（第3話「森の奥の邪気」）
-import bgGrassland from "./assets/story-bg-grassland-v2.webp"; // ニディア草原・荷馬車
+import bgGrassland from "./assets/story-bg-grassland-v2.webp"; // ニディア草原・荷馬車（商人市サブ用）
+import bgNidiaPlains from "./assets/story-bg-nidia-plains-v1.webp"; // nda-nidia-plains-bg-v1 第4話ニディア草原だけ（花畑・風車）
 // nda-story-bgm-otomusu-v1 (2026-12-29 未來指定): 森BGM「翠の迷い森」・
 // 平原BGM「草原を渡る旅人」（音楽：Otomusu https://otomusu.com/ 、
 // 利用規約原文で商用・ゲーム利用・加工OK、クレジット任意を確認）。
@@ -356,7 +362,7 @@ function particleKindForBg(bg: string): ParticleKind {
   if (bg === bgForest || bg === bgForestDeep || bg === bgDemiraForest || bg === bgForestShrine) return "leaf";
   if (bg === bgGachaRoom) return "mist";
   if (bg === bgGloria || bg === bgVolcano) return "ember";
-  if (bg === bgGrassland || bg === bgPort) return "light";
+  if (bg === bgGrassland || bg === bgPort || bg === bgNidiaPlains) return "light";
   return "spark";
 }
 function StoryParticles({ kind, count = 12 }: { kind: ParticleKind; count?: number }) {
@@ -581,7 +587,7 @@ const EPISODES: Episode[] = [
     ],
   },
   {
-    n: 4, title: "ニディア草原", place: "ニディア草原", area: "nidia", bg: bgGrassland,
+    n: 4, title: "ニディア草原", place: "ニディア草原", area: "nidia", bg: bgNidiaPlains, // nda-nidia-plains-bg-v1 平原専用背景
     lv: 5, cp: 1100, tickets: 14,
     summary: "風の草原で、旅の商人たちを襲う影と戦う。",
     pre: (p) => [
@@ -1548,7 +1554,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
       const im = new Image(); im.decoding = "async"; im.src = ep.bg;
     }
     const idle2 = window.setTimeout(() => {
-      for (const src of [dopaBurst, dopaConfetti, dopaBossAura, dopaLaurel, dopaFrame, dopaUnlock, chestGold, cpCoin, gachaTicket, faceChuriaHappy, faceChuriaWorry, faceChuriaShock, faceChuriaSly, faceChuriaThink, faceChuriaSilly, faceChuriaSad, faceChuriaLaugh, faceChuriaSerious, faceKyleSerious, faceKyleShout, faceKyleSmile, faceKyleShock, faceKyleThink, faceKyleSad, faceKyleLaugh, faceKyleCards, faceKyleSummon, faceMeriaHappy, bgKyleFarewell, bgDemiraForest, bgForestShrine]) {
+      for (const src of [dopaBurst, dopaConfetti, dopaBossAura, dopaLaurel, dopaFrame, dopaUnlock, chestGold, cpCoin, gachaTicket, faceChuriaHappy, faceChuriaWorry, faceChuriaShock, faceChuriaSly, faceChuriaThink, faceChuriaSilly, faceChuriaSad, faceChuriaLaugh, faceChuriaSerious, faceKyleSerious, faceKyleShout, faceKyleSmile, faceKyleShock, faceKyleThink, faceKyleSad, faceKyleLaugh, faceKyleCards, faceKyleSummon, faceMeriaHappy, bgKyleFarewell, bgDemiraForest, bgForestShrine, bgNidiaPlains]) {
         const im = new Image(); im.decoding = "async"; im.src = src;
       }
     }, 1200);
@@ -2036,7 +2042,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
         }
       } else if (screen === "select") url = storyBgmMapUrl; // nda-story-map-bgm-v1 マップ画面
       else if (adv && (adv.bg === bgForest || adv.bg === bgForestDeep || adv.bg === bgDemiraForest || adv.bg === bgForestShrine)) url = storyBgmForestUrl;
-      else if (adv && adv.bg === bgGrassland) url = storyBgmPlainsUrl;
+      else if (adv && (adv.bg === bgGrassland || adv.bg === bgNidiaPlains)) url = storyBgmPlainsUrl;
       else if (play && screen !== "select") {
         if (play.ep.n === 2 || play.ep.n === 3) url = storyBgmForestUrl;
         else if (play.ep.n === 4) url = storyBgmPlainsUrl;
@@ -2082,9 +2088,10 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     const isFarewellBg = bg === bgKyleFarewell;
     const isDemiraBg = bg === bgDemiraForest;
     const isShrineBg = bg === bgForestShrine;
+    const isPlainsBg = bg === bgNidiaPlains;
     const bgAnim = isPlazaBg ? "ndaAdvKenBurnsPlaza 26s ease-in-out infinite alternate"
       // 別れ背景は縦長で城・城門・アリーナ・分かれ道を全部見せたいので緩い寄りだけ
-      : isFarewellBg ? "ndaAdvKenBurnsPlaza 34s ease-in-out infinite alternate"
+      : isFarewellBg || isPlainsBg ? "ndaAdvKenBurnsPlaza 34s ease-in-out infinite alternate"
       : scene === "escort" ? "ndaAdvKenBurnsFast 9s ease-in-out infinite alternate"
       : scene === "ambush" || scene === "pinch" ? "ndaAdvZoomIn 2.6s ease-out both"
       : scene === "arrive" ? "ndaAdvKenBurns 34s ease-in-out infinite alternate"
@@ -2134,6 +2141,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
         data-nda-kyle-farewell-bg={isFarewellBg && !isDark ? "v1" : undefined}
         data-nda-demira-forest-bg={isDemiraBg && !isDark ? "v1" : undefined}
         data-nda-forest-shrine-bg={isShrineBg && !isDark ? "v1" : undefined}
+        data-nda-nidia-plains-bg={isPlainsBg && !isDark ? "v1" : undefined}
         style={{ background: "#1a1206" }}
         onClick={advanceAdv} role="button" aria-label="会話を進める">
         {(scene === "ambush" || scene === "kyle-in") && (
@@ -2147,7 +2155,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               style={{
                 backgroundImage: `url(${bg})`,
                 backgroundSize: "cover",
-                backgroundPosition: isPlazaBg ? "50% 50%" : isFarewellBg ? "50% 22%" : "50% 30%", backgroundRepeat: "no-repeat",
+                backgroundPosition: isPlazaBg ? "50% 50%" : isFarewellBg ? "50% 22%" : isPlainsBg ? "58% 30%" : "50% 30%", backgroundRepeat: "no-repeat",
                 filter: "blur(7px) brightness(.82) saturate(1.1)",
                 opacity: 0.75,
                 transform: `translateX(${-panX * 0.4}%)`, transition: "transform 1.4s ease",
@@ -2161,7 +2169,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                   // 広場新絵は機械まで画面内なので通常の中央cover
                   // (PC横でも石像・機械が切れないよう縦は中央)
                   backgroundSize: "cover",
-                  backgroundPosition: isPlazaBg ? "50% 50%" : isFarewellBg ? "50% 22%" : "50% 30%", backgroundRepeat: "no-repeat",
+                  backgroundPosition: isPlazaBg ? "50% 50%" : isFarewellBg ? "50% 22%" : isPlainsBg ? "58% 30%" : "50% 30%", backgroundRepeat: "no-repeat",
                   animation: bgAnim,
                 }} />
             </div>
@@ -2496,6 +2504,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     return (
       <div className="font-dot fixed inset-0 z-40 overflow-hidden"
         data-nda-plaza-bg={ep.bg === bgPlaza ? "ancient-v5" : undefined}
+        data-nda-nidia-plains-bg={ep.bg === bgNidiaPlains ? "v1" : undefined}
         style={{ background: "#1a1206" }}>
         <style>{ADV_CSS}</style>
         <div aria-hidden="true" className="absolute inset-0"
@@ -2503,8 +2512,8 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
             backgroundImage: `url(${ep.bg})`,
             // nda-plaza-gacha-natural-v2: 第1話タイトル等も通常の中央cover
             backgroundSize: "cover",
-            backgroundPosition: ep.bg === bgPlaza ? "50% 50%" : "50% 30%", backgroundRepeat: "no-repeat",
-            animation: ep.bg === bgPlaza ? "ndaAdvKenBurnsPlaza 30s ease-in-out infinite alternate"
+            backgroundPosition: ep.bg === bgPlaza ? "50% 50%" : ep.bg === bgNidiaPlains ? "58% 30%" : "50% 30%", backgroundRepeat: "no-repeat",
+            animation: ep.bg === bgPlaza || (ep.bg === bgNidiaPlains && screen !== "encounter") ? "ndaAdvKenBurnsPlaza 30s ease-in-out infinite alternate"
               : screen === "encounter"
               ? (play.wave >= wavesOf(ep) ? "ndaAdvZoomIn 3.4s ease-out both" : "ndaAdvKenBurnsFast 2.6s ease-out both")
               : screen === "title" ? "ndaAdvKenBurns 30s ease-in-out infinite alternate"
