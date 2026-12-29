@@ -186,7 +186,7 @@ import uiSortieButton from "./assets/ui-sortie-button.webp";
 import uiDeckprepInterior from "./assets/ui-deckprep-interior.webp";
 import uiSortieButtonOpaque from "./assets/ui-sortie-button-opaque.webp";
 import { AcquisitionCelebration } from "./acquisition"; // nda-mission-card-get-v1
-import { CardTile, CardView, EffectSleeveIcon, EffectSleeveOverlay, RarityBadge, RarityBadgeImg, SkillRubyName, StatusText, cardArtSrc, type EffectSleeveKind } from "./card"; // nda-effect-sleeve-v1
+import { CardTile, CardView, EffectSleeveIcon, EffectSleeveOverlay, EX_POSSIBLE_SPECIES, RarityBadge, RarityBadgeImg, SkillRubyName, StatusText, cardArtSrc, type EffectSleeveKind } from "./card"; // nda-effect-sleeve-v1 nda-ex-evolve-v1
 import { preloadCardArts } from "./art-preload"; // nda-card-art-preload-v1
 import { awardCardExp, expNeedForNext, getCardLevel, scaledStats } from "./card-level"; // nda-card-level-v1
 import { AVATARS, avatarById, HERO_EXPRESSIONS, normalizeAvatarId, type HeroExpression } from "./avatars";
@@ -3190,6 +3190,43 @@ function MilestoneBar({ count }: { count: number }) {
   );
 }
 
+// nda-ex-evolve-v1 (2026-12-29 未來指示): コレクション詳細の
+// 「詳細を開く」の右にEX化。5000ジュエル、レアリティ不変。
+function ExEvolveButton({ card }: { card: Card }) {
+  const queryClient = useQueryClient();
+  const [confirming, setConfirming] = useState(false);
+  const species = (card.appearance as Appearance).species ?? "";
+  const exEvolve = useMutation({
+    mutationFn: async () => await api.exEvolveCard({ cardId: card.id }),
+    onSuccess: () => { setConfirming(false); void queryClient.invalidateQueries(); },
+  });
+  if (!EX_POSSIBLE_SPECIES.has(species)) return null;
+  if (confirming) {
+    return (
+      <span className="mb-2 flex shrink-0 items-center gap-1">
+        <button type="button" disabled={exEvolve.isPending} onClick={() => exEvolve.mutate()}
+          aria-label={`${card.name}を5000ジュエルでEX化する`}
+          className="font-dot min-h-[44px] rounded-xl px-3 text-[13px] font-black text-[#1a1030]"
+          style={{ background: "linear-gradient(90deg,#ff5a5a,#ffb84d,#ffe94d,#5aff8a,#4dc9ff,#8a5aff,#ff5ad2)", border: "2px solid #1a1030", boxShadow: "0 3px 0 #1a1030" }}>
+          {exEvolve.isPending ? "EX化中…" : "5000ジュエルでEX化！"}
+        </button>
+        <button type="button" onClick={() => setConfirming(false)} aria-label="EX化をやめる"
+          className="font-dot min-h-[44px] rounded-xl px-2.5 text-[13px] font-black text-[#ffe9a8]"
+          style={{ background: "rgba(16,23,54,0.92)", border: "1.5px solid rgba(244,201,47,0.6)" }}>やめる</button>
+        {exEvolve.isError && <span role="alert" className="font-dot text-[12px] font-bold text-[#ffb3ab]">{(exEvolve.error as Error).message}</span>}
+      </span>
+    );
+  }
+  return (
+    <button type="button" onClick={() => setConfirming(true)}
+      aria-label={`${card.name}をEX化する（5000ジュエル）`}
+      className="font-dot mb-2 min-h-[44px] shrink-0 rounded-xl px-4 text-[15px] font-black text-[#1a1030]"
+      style={{ background: "linear-gradient(90deg,#ff5a5a,#ffb84d,#ffe94d,#5aff8a,#4dc9ff,#8a5aff,#ff5ad2)", border: "2px solid #1a1030", boxShadow: "0 3px 0 #1a1030" }}>
+      EX化
+    </button>
+  );
+}
+
 // nda-mycolle-entry-topright-v1: マイコレの入口はカード画面の
 // 右上。生成済みマイコレ背景の小窓＋金羊皮紙ボタンで、
 // 文字「マイコレ」が一目で読める形にする（タブの中に埋めない）。
@@ -3206,7 +3243,7 @@ function MyColleEntryButton({
       onClick={onClick}
       aria-pressed={active}
       aria-label={active ? "マイコレを閉じてカード一覧に戻る" : "マイコレを開く"}
-      className="nda-mycolle-entry-topright-v1 font-dot flex min-h-[46px] shrink-0 items-center gap-2 rounded-2xl py-1 pl-1.5 pr-3 active:translate-y-[1px]"
+      className="nda-mycolle-entry-topright-v1 nda-dot-entry-btn font-dot flex min-h-[46px] shrink-0 items-center gap-2 py-1 pl-1.5 pr-3 active:translate-y-[2px]"
       style={{
         background: active
           ? "linear-gradient(180deg,#ffe27a,#e8b81e)"
@@ -3221,8 +3258,7 @@ function MyColleEntryButton({
         alt=""
         aria-hidden="true"
         draggable={false}
-        className="h-[34px] w-[46px] shrink-0 rounded-[10px] object-cover"
-        style={{ border: "1.5px solid #a87b14" }}
+        className="h-[34px] w-[46px] shrink-0 object-cover" style={{ imageRendering: "pixelated", border: "2px solid #5a3a00" }}
       />
       <span className="whitespace-nowrap text-[16px] font-black leading-none">マイコレ</span>
       <span aria-hidden="true" className="text-[13px] font-black leading-none text-[#8a5a00]">
@@ -3247,7 +3283,7 @@ function PaintEntryButton({
       onClick={onClick}
       aria-pressed={active}
       aria-label={active ? "ペイントを閉じてカード一覧に戻る" : "ペイントを開く"}
-      className="nda-paint-entry-v1 font-dot flex min-h-[46px] shrink-0 items-center gap-2 rounded-2xl py-1 pl-2 pr-3 active:translate-y-[1px]"
+      className="nda-paint-entry-v1 nda-dot-entry-btn font-dot flex min-h-[46px] shrink-0 items-center gap-2 py-1 pl-2 pr-3 active:translate-y-[2px]"
       style={{
         background: active
           ? "linear-gradient(180deg,#ffe27a,#e8b81e)"
@@ -3257,7 +3293,7 @@ function PaintEntryButton({
         boxShadow: "0 3px 0 #6e4f08, 0 10px 20px rgba(74,48,8,0.35), inset 0 1px 0 #fff",
       }}
     >
-      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" className="shrink-0">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" className="shrink-0" shapeRendering="crispEdges" style={{ imageRendering: "pixelated" }}>
         <circle cx="15" cy="17" r="12" fill="#f7ead0" stroke="#a87b14" strokeWidth="2" />
         <circle cx="10" cy="11" r="3.2" fill="#e60033" />
         <circle cx="18" cy="9" r="3.2" fill="#ffd21f" />
@@ -4385,17 +4421,20 @@ function CollectionView({
             </div>
             {!preview && (
             <div className="min-w-0 flex-1">
+            <div className="flex items-start gap-2">
             <button
               type="button"
               onClick={() => setDetailOpen((o) => !o)}
               aria-expanded={detailOpen}
               aria-label={detailOpen ? `${detail.name}の詳細を閉じる` : `${detail.name}の詳細を開く`}
-              className="font-dot mb-2 flex min-h-[44px] w-full items-center justify-between rounded-xl px-4 text-[14px] text-[#ffe9a8] sm:hidden"
+              className="font-dot mb-2 flex min-h-[44px] flex-1 items-center justify-between rounded-xl px-4 text-[14px] text-[#ffe9a8] sm:hidden"
               style={{ background: "rgba(16,23,54,0.92)", border: "1.5px solid rgba(244,201,47,0.6)" }}
             >
               <span>{detail.name}の詳細</span>
               <span aria-hidden="true">{detailOpen ? "閉じる ▴" : "開く ▾"}</span>
             </button>
+            <ExEvolveButton card={detail} />
+            </div>
             <div className={detailOpen ? "block sm:block" : "hidden sm:block"}>
             {detail.classId === "item" && (
               <div className="excite-panel mt-2 text-left" style={{ animationDelay: "0.02s" }}>
@@ -4937,17 +4976,20 @@ function DeckView({
               />
             </div>
             <div className="min-w-0 flex-1">
+              <div className="flex items-start gap-2">
               <button
                 type="button"
                 onClick={() => setDetailOpen((o) => !o)}
                 aria-expanded={detailOpen}
                 aria-label={detailOpen ? `${detail.name}の詳細を閉じる` : `${detail.name}の詳細を開く`}
-                className="font-dot mb-2 flex min-h-[44px] w-full items-center justify-between rounded-xl px-4 text-[14px] text-[#ffe9a8] sm:hidden"
+                className="font-dot mb-2 flex min-h-[44px] flex-1 items-center justify-between rounded-xl px-4 text-[14px] text-[#ffe9a8] sm:hidden"
                 style={{ background: "rgba(16,23,54,0.92)", border: "1.5px solid rgba(244,201,47,0.6)" }}
               >
                 <span>{detail.name}の詳細</span>
                 <span aria-hidden="true">{detailOpen ? "閉じる ▴" : "開く ▾"}</span>
               </button>
+              <ExEvolveButton card={detail} />
+              </div>
               <div className={detailOpen ? "block sm:block" : "hidden sm:block"}>
                 {detail.classId === "item" ? (
                   <div className="excite-panel mt-2 text-left" style={{ animationDelay: "0.02s" }}>

@@ -86,7 +86,7 @@ import { SHAGARU_RARITY } from "./cards/shagaru-20261227"; // nda-shagaru-v2
 import { FLUTTERMANE_RARITY } from "./cards/fluttermane-20261227"; // nda-fluttermane-v2
 import { BELLATRIX_RARITY } from "./cards/bellatrix-20261228"; // nda-bellatrix-v1
 import { DRUM_RARITY } from "./cards/drum-20261228"; // nda-drum-vivant-v2
-import { JANE_DOE_RARITY } from "./cards/jane-doe-20261228"; // nda-jane-doe-v2
+import { JANE_DOE_RARITY, janeDoeExCard } from "./cards/jane-doe-20261228"; // nda-jane-doe-v2 nda-ex-evolve-v1
 import { LINDVERNE_RARITY } from "./cards/lindverne-20261228"; // nda-lindverne-v1
 import { MOTSUAKI_GAKI_RARITY } from "./cards/motsuaki-gaki-20261228"; // nda-motsuaki-gaki-v1
 import { IRONVALIANT_RARITY } from "./cards/ironvaliant-20261228"; // nda-ironvaliant-v2
@@ -2044,6 +2044,7 @@ function fixedForRow(row: CardRow) {
   // 裸名の旧定義でなく作品名付きで解決し、説明・アビリティを混ぜない。
   try {
     const sp = (JSON.parse(row.appearance) as { species?: string }).species ?? "";
+    if (sp === "zzjane-ex") return janeDoeExCard(); // nda-ex-evolve-v1 EX化済み行を通常版へ戻さない
     if (sp === "serena-awakened") return generateFromName("セーニャ（覚醒）"); // nda-senya-v1 同名覚醒を通常と混ぜない
     if (sp === "serena") return generateFromName("セーニャ"); // nda-senya-v1
     if (sp === "pkhikari") return generateFromName("ヒカリ（ポケットモンスター）"); // nda-hikari-v2 裸名ヒカリ所持行を金剛ヒカリ等と混ぜない
@@ -6438,6 +6439,40 @@ export const Actions = {
         .where(eq(schema.profile.id, prof.id));
       ctx.invalidateQueries();
       return { ok: true, premiumSeals: prof.premiumSeals - 1, cardName: row.name };
+    },
+  }),
+
+  // nda-ex-evolve-v1 (2026-12-29 未來指示): 5000ジュエルでEX化、
+  // 技名も見た目も変わって強くなる。レアリティは変わらない。
+  exEvolveCard: defineAction({
+    description: "EX-evolves an EX-capable collected card for 5000ジュエル; appearance, epithet, stats, ability and skill names change and grow stronger, rarity stays as before. Currently ジェーン・ドゥ only.",
+    request: z.object({ cardId: z.number().int().positive() }),
+    response: z.object({ ok: z.literal(true), coins: z.number(), cardName: z.string() }),
+    async handler(ctx, args): Promise<{ ok: true; coins: number; cardName: string }> {
+      const EX_COST = 5000;
+      const prof = await ensureProfile(ctx);
+      const db = ctx.db<typeof schema>();
+      const rows = await db.select().from(schema.cards).where(eq(schema.cards.id, args.cardId)).limit(1);
+      const row = rows[0];
+      if (!row) throw new Error("カードが見つかりません");
+      let species = "";
+      try { species = (JSON.parse(row.appearance) as { species?: string }).species ?? ""; } catch { /* ignore */ }
+      const gen = species === "zzjane" ? janeDoeExCard() : null;
+      if (!gen) throw new Error(species.endsWith("-ex") ? `「${row.name}」はもうEX化済みだよ` : `「${row.name}」はEX化できないカードだよ`);
+      if (prof.coins < EX_COST) throw new Error(`ジュエルが足りないよ。EX化は${EX_COST.toLocaleString()}ジュエル（今 ${prof.coins.toLocaleString()}ジュエル）`);
+      await db.update(schema.cards).set({
+        name: gen.name, epithet: gen.epithet, classId: gen.classId,
+        elementId: gen.elementId, subElementId: gen.subElementId,
+        hp: gen.hp, atk: gen.atk, intel: gen.intel, def: gen.def, spd: gen.spd,
+        skill1Name: gen.skill1Name, skill1Power: gen.skill1Power, skill1Desc: gen.skill1Desc, skill1Element: gen.skill1Element,
+        skill2Name: gen.skill2Name, skill2Power: gen.skill2Power, skill2Desc: gen.skill2Desc, skill2Element: gen.skill2Element,
+        abilityName: gen.abilityName, abilityDesc: gen.abilityDesc,
+        appearance: JSON.stringify(gen.appearance), scene: JSON.stringify(gen.scene),
+        artBlobKey: null,
+      }).where(eq(schema.cards.id, row.id));
+      await db.update(schema.profile).set({ coins: sql`${schema.profile.coins} - ${EX_COST}` }).where(eq(schema.profile.id, prof.id));
+      ctx.invalidateQueries();
+      return { ok: true, coins: prof.coins - EX_COST, cardName: row.name };
     },
   }),
 

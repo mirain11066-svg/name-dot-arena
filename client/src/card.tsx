@@ -1455,6 +1455,34 @@ function ElementGlyph({ kind }: { kind: string }) {
     default: return <g><circle cx="12" cy="12" r="8" fill="none" stroke={fill} strokeWidth="2.6" /><circle cx="12" cy="12" r="3" fill={fill} /></g>;
   }
 }
+// nda-ex-evolve-v1 (2026-12-29 未來指示「EX可能なカードは属性の
+// 上にEX可能と長方形で虹色の塗りで」「EX化したカードはカード名
+// 下にかっこいいフォントでEXとつく」)
+export const EX_POSSIBLE_SPECIES = new Set(["zzjane"]);
+export const isExSpecies = (species: string) => species.endsWith("-ex");
+export function ExPossibleBadge({ small = false }: { small?: boolean }) {
+  return (
+    <span aria-label="EX可能" className="font-dot inline-block whitespace-nowrap font-black"
+      style={{
+        fontSize: small ? 9 : 10.5, lineHeight: 1.25, padding: small ? "1px 5px" : "1.5px 7px",
+        color: "#1a1030", border: "1.5px solid #1a1030", borderRadius: 3,
+        background: "linear-gradient(90deg,#ff5a5a,#ffb84d,#ffe94d,#5aff8a,#4dc9ff,#8a5aff,#ff5ad2)",
+        boxShadow: "2px 2px 0 rgba(0,0,0,.55)", textShadow: "0 1px 0 rgba(255,255,255,.8)",
+      }}>EX可能</span>
+  );
+}
+export function ExLabel({ size = 15 }: { size?: number }) {
+  return (
+    <span aria-label="EX" className="font-pop inline-block font-black italic"
+      style={{
+        fontSize: size, lineHeight: 1, letterSpacing: ".14em",
+        background: "linear-gradient(90deg,#ff5a5a,#ffb84d,#ffe94d,#5aff8a,#4dc9ff,#8a5aff,#ff5ad2)",
+        WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent",
+        filter: "drop-shadow(1.5px 1.5px 0 rgba(10,6,24,.9))",
+      }}>EX</span>
+  );
+}
+
 export function ElementIconBadge({ elementId, overlap = false }: { elementId: string; overlap?: boolean }) {
   const color = ELEMENT_COLORS[elementId] ?? "#8d99b8";
   return (
@@ -1596,8 +1624,11 @@ function CardTileInner({
       />
       {/* nda-tile-stylish-v1: 左上は属性アイコン最大2つだけ。
           レアリティ/属性名/ステータスの札は絵に被せない。 */}
+      {EX_POSSIBLE_SPECIES.has(species) && (
+        <span className="absolute left-1 top-1 z-10"><ExPossibleBadge small /></span>
+      )}
       {tileElements.length > 0 && (
-        <span className="absolute left-1 top-1 z-10 flex w-[46%] max-w-[64px] items-center">
+        <span className="absolute left-1 z-10 flex w-[46%] max-w-[64px] items-center" style={{ top: EX_POSSIBLE_SPECIES.has(species) ? 20 : 4 }}>
           {tileElements.map((el, i) => (
             <ElementIconBadge key={el} elementId={el} overlap={i > 0} />
           ))}
@@ -1619,6 +1650,9 @@ function CardTileInner({
         >
           <SkillRubyName name={fighter.name} cardName />
         </span>
+        {isExSpecies(species) && (
+          <span className="block text-center leading-none"><ExLabel size={13} /></span>
+        )}
         <span className="font-dot mt-0.5 flex items-center justify-between gap-1 whitespace-nowrap leading-none">
           <span className="flex items-center gap-1" aria-label={`レアリティ${RARITY_LABEL[fighter.rarity] ?? fighter.rarity}`}>
             {premium && (
@@ -3196,6 +3230,9 @@ function CardViewInner({
                 <SkillRubyName name={fighter.name} cardName />
               </span>
             </div>
+            {isExSpecies(species) && (
+              <div className="text-center" style={{ marginTop: 1 }}><ExLabel size={19} /></div>
+            )}
           </div>
 
           {/* bottom block: a chunky dot-badge row for the element
@@ -3212,6 +3249,9 @@ function CardViewInner({
           <div>
           {!compact && (
           <>
+          {EX_POSSIBLE_SPECIES.has(species) && (
+            <div style={{ marginBottom: 3 }}><ExPossibleBadge /></div>
+          )}
           <div
             className="flex items-center"
             style={{ gap: 4, marginBottom: 2, position: "relative" }}

@@ -197,6 +197,7 @@ import { ART as ART_fluttermane_v2 } from "./fluttermane-v2"; // nda-fluttermane
 import { ART as ART_bellatrix_v1 } from "./bellatrix-v1"; // nda-bellatrix-v1
 import { ART as ART_drum_vivant_v2 } from "./drum-vivant-v2"; // nda-drum-vivant-v2
 import { ART as ART_jane_doe_v2 } from "./jane-doe-v2"; // nda-jane-doe-v2
+import { ART as ART_jane_doe_ex } from "./jane-doe-ex"; // nda-ex-evolve-v1
 import { ART as ART_lindverne_v1 } from "./lindverne-v1"; // nda-lindverne-v1
 import { ART as ART_motsuaki_gaki_v1 } from "./motsuaki-gaki-v1"; // nda-motsuaki-gaki-v1
 import { ART as ART_ironvaliant_v2 } from "./ironvaliant-v2"; // nda-ironvaliant-v2
@@ -648,6 +649,7 @@ export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string
   ...ART_bellatrix_v1, // nda-bellatrix-v1 新規絵
   ...ART_drum_vivant_v2, // nda-drum-vivant-v2 新規絵・旧絵より後勝ち
   ...ART_jane_doe_v2, // nda-jane-doe-v2 新規絵・旧絵より後勝ち
+  ...ART_jane_doe_ex, // nda-ex-evolve-v1 EX絵（未來添付そのまま）
   ...ART_lindverne_v1, // nda-lindverne-v1 新規絵
   ...ART_motsuaki_gaki_v1, // nda-motsuaki-gaki-v1 新規絵
   ...ART_yveltal_v2, // nda-yveltal-v2 新規絵・旧絵より後勝ち

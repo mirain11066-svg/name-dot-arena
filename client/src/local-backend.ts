@@ -571,6 +571,28 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     return { titleId: title.id, titleName: title.name };
   },
 
+  // nda-ex-evolve-v1: 5000ジュエルでEX化、レアリティ不変（暫定仕様）
+  async exEvolveCard(args) {
+    const s = db();
+    const card = s.cards.find((c) => c.id === args.cardId);
+    if (!card) throw new Error("カードが見つかりません");
+    if (card.appearance?.species !== "zzjane") throw new Error(`「${card.name}」はEX化できないカードだよ`);
+    if (s.coins < 5000) throw new Error(`ジュエルが足りないよ。EX化は5,000ジュエル（今 ${s.coins.toLocaleString()}ジュエル）`);
+    s.coins -= 5000;
+    Object.assign(card, {
+      epithet: "EX・潜入捜査官", hp: 1150, atk: 48, def: 38, spd: 52,
+      skill1Name: "刃の狂舞踏", skill1Power: 300,
+      skill1Desc: "刃を狂ったように舞わせて相手1体へ近距離から斬りかかる。40%の確率で相手をひるみ状態にする。",
+      skill2Name: "終幕のグランドフィナーレ", skill2Power: 150,
+      skill2Desc: "終幕のグランドフィナーレで敵全体へ近距離から斬り込む。それぞれ20%の確率で相手を混乱状態にする。使った後は2ターン使えない。",
+      abilityName: "洞察・EX",
+      abilityDesc: "状態異常の相手へのクリティカル率が大きく上がる。攻撃された時、40%の確率で回避する（1ターンに1回まで）。",
+    });
+    card.appearance = { ...card.appearance, species: "zzjane-ex" };
+    delete card.artUrl;
+    save();
+    return { ok: true as const, coins: s.coins, cardName: card.name };
+  },
   async buyPremiumSeal() {
     const s = db();
     if (s.coins < 5000) throw new Error(`ジュエルが足りないよ。プレミアムスリーブは5,000ジュエル（今 ${s.coins.toLocaleString()}ジュエル）`);
