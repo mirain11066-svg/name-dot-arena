@@ -56,6 +56,7 @@ import { TS_RARITY } from "./cards/tensura-20261229"; // nda-tensura-100-v1
 import { RZ_RARITY } from "./cards/rezero-20261229"; // nda-rezero-94-v1
 import { SAO100_RARITY } from "./cards/sao-20261229"; // nda-sao-92-v1
 import { OVL_RARITY } from "./cards/overlord-20261229"; // nda-ovl-98-v1
+import { TAI_RARITY } from "./cards/toaru-index-20261229"; // nda-tai-86-v1
 import { KORUNI_RARITY } from "./cards/koruni-20261224"; // nda-koruni-v1
 import { ROHAN_RARITY } from "./cards/rohan-20261226"; // nda-rohan-v1
 import { JOSUKE_RARITY } from "./cards/josuke-20261226"; // nda-josuke-v1
@@ -108,6 +109,8 @@ import { SEIKA_ZA_RARITY } from "./cards/seika-za-20261228"; // nda-seika-za-v1
 import { SCORPIAD_RARITY } from "./cards/scorpiad-20261228"; // nda-scorpiad-v1
 import { VIDEL_RARITY } from "./cards/videl-20261228"; // nda-videl-v1
 import { GENOS_RARITY } from "./cards/genos-20261229"; // nda-genos-v2
+import { GOJO_RARITY } from "./cards/gojo-20261229"; // nda-gojo-v2
+import { TOJI_RARITY } from "./cards/toji-20261229"; // nda-toji-v2
 import { YVELTAL_RARITY } from "./cards/yveltal-20261228"; // nda-yveltal-v2
 import { LINNAY_RARITY } from "./cards/linnay-20261227"; // nda-linnay-v1
 import { VERONICA_RARITY } from "./cards/veronica-20261227"; // nda-veronica-v1
@@ -1788,6 +1791,8 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   if (species && SEIKA_ZA_RARITY[species]) return SEIKA_ZA_RARITY[species] as StrengthRarity; // nda-seika-za-v1 UR
   if (species && SCORPIAD_RARITY[species]) return SCORPIAD_RARITY[species] as StrengthRarity; // nda-scorpiad-v1 UR
   if (species && GENOS_RARITY[species]) return GENOS_RARITY[species] as StrengthRarity; // nda-genos-v2 UR
+  if (species && GOJO_RARITY[species]) return GOJO_RARITY[species] as StrengthRarity; // nda-gojo-v2 LR
+  if (species && TOJI_RARITY[species]) return TOJI_RARITY[species] as StrengthRarity; // nda-toji-v2 UR
   if (species && VIDEL_RARITY[species]) return VIDEL_RARITY[species] as StrengthRarity; // nda-videl-v1 SR
   if (species && YVELTAL_RARITY[species]) return YVELTAL_RARITY[species] as StrengthRarity; // nda-yveltal-v2 UR
   if (species && SHISA_RARITY[species]) return SHISA_RARITY[species] as StrengthRarity; // nda-shisa-v2 SR
@@ -1823,6 +1828,7 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   if (species && RZ_RARITY[species]) return RZ_RARITY[species] as StrengthRarity; // nda-rezero-94-v1
   if (species && SAO100_RARITY[species]) return SAO100_RARITY[species] as StrengthRarity; // nda-sao-92-v1
   if (species && OVL_RARITY[species]) return OVL_RARITY[species] as StrengthRarity; // nda-ovl-98-v1
+  if (species && TAI_RARITY[species]) return TAI_RARITY[species] as StrengthRarity; // nda-tai-86-v1
   if (species && OPM_RARITY[species]) return OPM_RARITY[species] as StrengthRarity; // nda-opm-99-v1
   if (species && BLUELOCK_RARITY[species]) return BLUELOCK_RARITY[species] as StrengthRarity; // nda-bluelock-98-v1
   if (species && ENEN_RARITY[species]) return ENEN_RARITY[species] as StrengthRarity; // nda-enen-100-v1
@@ -2708,8 +2714,12 @@ async function upgradeToFixed(ctx: Ctx, row: CardRow): Promise<CardRow> {
     gen.appearance.species === "mikey" && !!row.artBlobKey; // nda-mikey-v1 旧絵blobを消して新絵へ
   const genosSaitamaOldArt =
     (gen.appearance.species === "genos" || gen.appearance.species === "saitama") && !!row.artBlobKey; // nda-genos-v2 nda-saitama-art-v2 旧絵blobを消して新絵へ
+  const gojoOldArt =
+    gen.appearance.species === "jjkgojo" && !!row.artBlobKey; // nda-gojo-v2 旧絵blobを消して新絵へ
+  const tojiOldArt =
+    gen.appearance.species === "jjktoji" && !!row.artBlobKey; // nda-toji-v2 旧絵blobを消して新絵へ
   const stale =
-    ceruledgeOldArt || satoshiOldArt || groudonOldArt || kyogreMalamarOldArt || jirachiOldArt || regielekiOldArt || fixed0354OldArt || hagoromoFloetteOldArt || daikenkiOldArt || mikeyOldArt || genosSaitamaOldArt ||
+    ceruledgeOldArt || satoshiOldArt || groudonOldArt || kyogreMalamarOldArt || jirachiOldArt || regielekiOldArt || fixed0354OldArt || hagoromoFloetteOldArt || daikenkiOldArt || mikeyOldArt || genosSaitamaOldArt || gojoOldArt || tojiOldArt ||
     row.name !== gen.name ||
     app.species !== gen.appearance.species ||
     row.skill1Desc !== gen.skill1Desc ||
@@ -2761,7 +2771,7 @@ async function upgradeToFixed(ctx: Ctx, row: CardRow): Promise<CardRow> {
       // Species changed (old definition row): drop the old
       // art blob key so the old picture URL cannot shadow
       // the current bundled art (デク 2026-12-18).
-      ...(app.species !== gen.appearance.species || ceruledgeOldArt || satoshiOldArt || groudonOldArt || jirachiOldArt || regielekiOldArt || fixed0354OldArt || kyogreMalamarOldArt || hagoromoFloetteOldArt || daikenkiOldArt || mikeyOldArt || genosSaitamaOldArt
+      ...(app.species !== gen.appearance.species || ceruledgeOldArt || satoshiOldArt || groudonOldArt || jirachiOldArt || regielekiOldArt || fixed0354OldArt || kyogreMalamarOldArt || hagoromoFloetteOldArt || daikenkiOldArt || mikeyOldArt || genosSaitamaOldArt || gojoOldArt || tojiOldArt
         ? { artBlobKey: null }
         : {}),
     })
@@ -5602,6 +5612,8 @@ export const Actions = {
       // preview (呪印状態2 / 秋道チョウチョウ（超蝶）) never appeared. Upgrade
       // those rows in place on listing, not only on re-summon.
       const FIXED_UPGRADE_NAMES = new Set([
+        "五条悟", // nda-gojo-v2 所持済み旧五条悟を新仕様・新絵へ寄せる（species jjkgojo維持）
+        "伏黒甚爾", "ふしぐろとうじ", // nda-toji-v2 所持済み旧行を新仕様・新絵へ寄せる（species jjktoji維持）
         "ジェノス", "サイタマ", // nda-genos-v2 nda-saitama-art-v2 所持済み旧行を新仕様・新絵へ寄せる（サイタマは絵のみ・仕様不変）
         "デスカーン", "ですかーん", "Cofagrigus", // nda-cofagrigus-v2 所持済み旧デスカーンを乃木憂助仕様・新絵へ寄せる（species cofagrigus維持）
         "バクオング", "ばくおんぐ", "Exploud", // nda-exploud-v2 所持済み旧バクオングを乃木憂助仕様・新絵へ寄せる（species exploud維持）
@@ -6396,7 +6408,7 @@ export const Actions = {
 
   claimStoryReward: defineAction({
     description: "Claims the one-time story reward: episode 1 forest chest 300ジュエル, episodes 2-19 first-clear ジュエル + gacha tickets (nda-story-adv-v1 / nda-story-single-v4 / nda-story-churia-faces-chest-v1).",
-    request: z.object({ episode: z.number().int().min(1).max(19) }) // nda-story-hadi-oasis-v1 全19話,
+    request: z.object({ episode: z.number().int().min(1).max(19) }), // nda-story-hadi-oasis-v1 全19話
     response: z.object({
       rewardLabel: z.string(), ticketsGained: z.number(), cpGained: z.number(),
     }),

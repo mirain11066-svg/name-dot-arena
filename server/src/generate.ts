@@ -979,6 +979,7 @@ import { TS_HP } from "./cards/tensura-20261229"; // nda-tensura-100-v1
 import { RZ_HP } from "./cards/rezero-20261229"; // nda-rezero-94-v1
 import { SAO100_HP } from "./cards/sao-20261229"; // nda-sao-92-v1
 import { OVL_HP } from "./cards/overlord-20261229"; // nda-ovl-98-v1
+import { TAI_HP } from "./cards/toaru-index-20261229"; // nda-tai-86-v1
 import { KORUNI_HP } from "./cards/koruni-20261224"; // nda-koruni-v1
 import { ROHAN_HP } from "./cards/rohan-20261226"; // nda-rohan-v1
 import { JOSUKE_HP } from "./cards/josuke-20261226"; // nda-josuke-v1
@@ -1028,6 +1029,8 @@ import { SEIKA_ZA_HP } from "./cards/seika-za-20261228"; // nda-seika-za-v1
 import { SCORPIAD_HP } from "./cards/scorpiad-20261228"; // nda-scorpiad-v1
 import { VIDEL_HP } from "./cards/videl-20261228"; // nda-videl-v1
 import { GENOS_HP } from "./cards/genos-20261229"; // nda-genos-v2
+import { GOJO_HP } from "./cards/gojo-20261229"; // nda-gojo-v2
+import { TOJI_HP } from "./cards/toji-20261229"; // nda-toji-v2
 import { REI_CARDS_HP } from "./cards/rei-cards-20261228"; // nda-rei-cards-v1
 import { TUTORIAL_FOES_HP } from "./cards/tutorial-foes-20261229"; // nda-tutorial-foes-v1
 import { SORCERER_HP } from "./cards/sorcerer-20261228"; // nda-sorcerer-mission-v1
@@ -6759,6 +6762,8 @@ function remapHpForBalanceInner(card) {
   if (card.appearance?.species && SEIKA_ZA_HP[card.appearance.species]) return { ...card, hp: SEIKA_ZA_HP[card.appearance.species] }; // nda-seika-za-v1 指定HP1060
   if (card.appearance?.species && SCORPIAD_HP[card.appearance.species]) return { ...card, hp: SCORPIAD_HP[card.appearance.species] }; // nda-scorpiad-v1 指定HP1095
   if (card.appearance?.species && GENOS_HP[card.appearance.species]) return { ...card, hp: GENOS_HP[card.appearance.species] }; // nda-genos-v2 指定HP1065
+  if (card.appearance?.species && GOJO_HP[card.appearance.species]) return { ...card, hp: GOJO_HP[card.appearance.species] }; // nda-gojo-v2 指定HP1180
+  if (card.appearance?.species && TOJI_HP[card.appearance.species]) return { ...card, hp: TOJI_HP[card.appearance.species] }; // nda-toji-v2 指定HP1085
   if (card.appearance?.species && VIDEL_HP[card.appearance.species]) return { ...card, hp: VIDEL_HP[card.appearance.species] }; // nda-videl-v1 指定HP915
   if (card.appearance?.species && SORCERER_HP[card.appearance.species]) return { ...card, hp: SORCERER_HP[card.appearance.species] }; // nda-sorcerer-mission-v1 指定HP940
   if (card.appearance?.species && REI_CARDS_HP[card.appearance.species]) return { ...card, hp: REI_CARDS_HP[card.appearance.species] }; // nda-rei-cards-v1 指定HP
@@ -6797,6 +6802,7 @@ function remapHpForBalanceInner(card) {
   if (card.appearance?.species && RZ_HP[card.appearance.species]) return { ...card, hp: RZ_HP[card.appearance.species] }; // nda-rezero-94-v1 指定HP
   if (card.appearance?.species && SAO100_HP[card.appearance.species]) return { ...card, hp: SAO100_HP[card.appearance.species] }; // nda-sao-92-v1 指定HP
   if (card.appearance?.species && OVL_HP[card.appearance.species]) return { ...card, hp: OVL_HP[card.appearance.species] }; // nda-ovl-98-v1 指定HP
+  if (card.appearance?.species && TAI_HP[card.appearance.species]) return { ...card, hp: TAI_HP[card.appearance.species] }; // nda-tai-86-v1 指定HP
   if (card.appearance?.species && OPM_HP[card.appearance.species]) return { ...card, hp: OPM_HP[card.appearance.species] }; // nda-opm-99-v1 指定HP
   if (card.appearance?.species && BLUELOCK_HP[card.appearance.species]) return { ...card, hp: BLUELOCK_HP[card.appearance.species] }; // nda-bluelock-98-v1 指定HP
   if (card.appearance?.species && ENEN_HP[card.appearance.species]) return { ...card, hp: ENEN_HP[card.appearance.species] }; // nda-enen-100-v1 指定HP

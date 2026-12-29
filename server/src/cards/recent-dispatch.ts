@@ -115,7 +115,13 @@ import { rezeroCard } from "./rezero-20261229"; // nda-rezero-94-v1
 import { sao100Card } from "./sao-20261229"; // nda-sao-92-v1
 import { ovlCard } from "./overlord-20261229"; // nda-ovl-98-v1
 import { genos20261229Card } from "./genos-20261229"; // nda-genos-v2
+import { gojo20261229Card } from "./gojo-20261229"; // nda-gojo-v2
+import { taiCard } from "./toaru-index-20261229"; // nda-tai-86-v1
+import { toji20261229Card } from "./toji-20261229"; // nda-toji-v2
 export function recentFixedCard(name) {
+  const gj = gojo20261229Card(name); if (gj) return gj; // nda-gojo-v2 五条悟乃木憂助仕様で既存上書き・species jjkgojo維持
+  const taic = taiCard(name); if (taic) return taic; // nda-tai-86-v1 とある魔術の禁書目録86枚・同名は候補経由
+  const tji = toji20261229Card(name); if (tji) return tji; // nda-toji-v2 伏黒甚爾乃木憂助仕様で既存上書き・species jjktoji維持
   const gns = genos20261229Card(name); if (gns) return gns; // nda-genos-v2 ジェノス乃木憂助仕様で既存上書き・species genos維持
   const ovlc = ovlCard(name); if (ovlc) return ovlc; // nda-ovl-98-v1 オーバーロード98枚・同名は候補経由
   const saoc = sao100Card(name); if (saoc) return saoc; // nda-sao-92-v1 ソードアート・オンライン92枚・同名は候補経由

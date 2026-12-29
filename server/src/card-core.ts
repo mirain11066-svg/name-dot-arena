@@ -908,6 +908,7 @@ export function defenseForCard(c: {
   if (c.name === "もぐらねこ") return 30; if (c.name === "つよつよドラゴン") return 34; if (c.name === "さいきょーペンギン") return 40; if (c.name === "エレキビー") return 28; if (c.name === "サラマンド") return 30; if (c.name === "タートルキング") return 42; if (c.name === "お祭り男") return 28; if (c.name === "ウルトラバード") return 30; if (c.name === "モンスタービートル") return 38; if (c.name === "バーバリアン") return 30; // nda-rei-cards-v1 nda-ep2-wave2-v1 nda-tutorial-foes-v1 指定ぼうぎょ
   if (c.name === "ソーサラー") return 38; // nda-sorcerer-mission-v1 指定ぼうぎょ38
   if (c.name === "ジェノス") return 38; // nda-genos-v2 指定ぼうぎょ38
+  if (c.name === "五条悟") return 42; // nda-gojo-v2 指定ぼうぎょ42
   if (c.name === "ビーデル") return 33; // nda-videl-v1 指定ぼうぎょ33
   if (c.name === "イベルタル") return 38; // nda-yveltal-v2 指定ぼうぎょ38
   if (c.name === "シーサー") return 34; // nda-shisa-v2 指定ぼうぎょ34
