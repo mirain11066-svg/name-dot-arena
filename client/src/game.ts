@@ -149,6 +149,7 @@ export function defenseOf(c: {
   if (c.name === "モンスタービートル") return 38 + lvBonus; if (c.name === "バーバリアン") return 30 + lvBonus; // nda-tutorial-foes-v1 指定ぼうぎょ
   if (c.name === "ソーサラー") return 38 + lvBonus; // nda-sorcerer-mission-v1 指定ぼうぎょ38
   if (c.name === "ビーデル") return 33 + lvBonus; // nda-videl-v1 指定ぼうぎょ33
+  if (c.name === "キャプテン・クロウ" || c.name === "キャプテンクロウ") return 36 + lvBonus; // nda-captain-crow-v2 指定ぼうぎょ36（旧名所持行含む）
   if (c.name === "イベルタル") return 38 + lvBonus; // nda-yveltal-v2 指定ぼうぎょ38
   if (c.name === "シーサー") return 34 + lvBonus; // nda-shisa-v2 指定ぼうぎょ34
   if (c.name === "スベテ・ウバウネ") return 42 + lvBonus; // nda-subete-ubaune-v1 指定ぼうぎょ42
