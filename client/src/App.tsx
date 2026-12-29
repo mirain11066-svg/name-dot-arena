@@ -171,6 +171,7 @@ import resetNoMiArt from "./assets/reset-no-mi-art.webp"; // nda-reset-fruit-v1
 import kachikochiMelonArt from "./assets/kachikochi-melon-art.webp"; // nda-def-fruit-v1
 import speedGrapeArt from "./assets/speed-grape-art.webp"; // nda-spd-fruit-v1
 import eireiShizukuArt from "./assets/eirei-shizuku-art.webp"; // nda-eirei-shizuku-v1 英霊のしずく
+import rainbowCrystalArt from "./assets/rainbow-crystal-art.webp"; // nda-rainbow-crystal-v1 虹色の大結晶
 import shopInteriorArt from "./assets/shop-interior-art.webp"; // nda-shop-shelf-v1 店内・棚
 import shopClerkWelcome from "./assets/shop-clerk-welcome.webp"; // nda-shop-shelf-v1 店員
 import shopClerkHappy from "./assets/shop-clerk-happy.webp";
@@ -195,7 +196,7 @@ import uiSortieButtonOpaque from "./assets/ui-sortie-button-opaque.webp";
 import { AcquisitionCelebration } from "./acquisition"; // nda-mission-card-get-v1
 import { CardTile, CardView, EffectSleeveIcon, EffectSleeveOverlay, EX_POSSIBLE_SPECIES, RarityBadge, RarityBadgeImg, SkillRubyName, StatusText, cardArtSrc, type EffectSleeveKind } from "./card"; // nda-effect-sleeve-v1 nda-ex-evolve-v1
 import { preloadCardArts } from "./art-preload"; // nda-card-art-preload-v1
-import { awardCardExp, expNeedForNext, getCardLevel, scaledStats } from "./card-level"; // nda-card-level-v1
+import { awardCardExp, expNeedForNext, getCardLevel, scaledStats, setCardLevelMax } from "./card-level"; // nda-card-level-v1 nda-rainbow-crystal-v1
 import { AVATARS, avatarById, HERO_EXPRESSIONS, normalizeAvatarId, type HeroExpression } from "./avatars";
 const BattleView = lazy(() => viewModule("battle", import("./battle"), "BattleView")); // nda-iframe-boot-v1 後読み nda-chunk-recover-v2 バトル/降臨/極みの洞/チュートリアル戦共通
 // nda-chunk-recover-v2: 先読みも回復経由にする。旧形は失敗を
@@ -6394,7 +6395,9 @@ function ShopView({ cards, mode = "shop" }: { cards: Card[]; mode?: "shop" | "ba
   const eireiDrops = profile.data?.eireiDrops ?? 0; // nda-eirei-shizuku-v1
   const eireiDropPrice = profile.data?.eireiDropPrice ?? 10000;
   const [confirmEireiCard, setConfirmEireiCard] = useState<Card | null>(null);
-  const [useKind, setUseKind] = useState<"sleeve" | "atk" | "reset" | "def" | "spd" | "eirei" | EffectSleeveKind | null>(null);
+  const rainbowCrystals = profile.data?.rainbowCrystals ?? 0; // nda-rainbow-crystal-v1 あいことば専用・ショップ販売なし
+  const [confirmCrystalCard, setConfirmCrystalCard] = useState<Card | null>(null);
+  const [useKind, setUseKind] = useState<"sleeve" | "atk" | "reset" | "def" | "spd" | "eirei" | "crystal" | EffectSleeveKind | null>(null);
   // nda-effect-sleeve-v1 / nda-sound-sleeve-v1: ハート/スター/サウンド各3000ジュエル
   const heartSleeves = profile.data?.heartSleeves ?? 0;
   const starSleeves = profile.data?.starSleeves ?? 0;
@@ -6529,6 +6532,21 @@ function ShopView({ cards, mode = "shop" }: { cards: Card[]; mode?: "shop" | "ba
     },
     onError: (e) => { setMsg(null); setError(e instanceof Error ? e.message : "英霊のしずくの使用に失敗しました"); },
   });
+  // nda-rainbow-crystal-v1: 虹色の大結晶。使うとモンスターがLv100。
+  // Lv100のカードはピッカーに出ないので消費されない。
+  const applyRainbowCrystal = useMutation({
+    mutationFn: async (cardId: number) => await api.applyRainbowCrystal({ cardId }),
+    onSuccess: (data, cardId) => {
+      const base = cards.find((c) => c.id === cardId) ?? confirmCrystalCard;
+      const res = base ? setCardLevelMax({ id: base.id, name: base.name }) : null;
+      setError(null); setConfirmCrystalCard(null); playAcquisitionSe("lr");
+      try { navigator.vibrate?.([60, 40, 120]); } catch { /* ignore */ }
+      setMsg(res ? `「${data.cardName}」がLv${res.lvBefore} → Lv100になった！（虹色の大結晶残り${data.rainbowCrystals}個）` : `「${data.cardName}」に虹色の大結晶を使った！`);
+      setFruitCelebrate({ card: base ?? null, title: "Lv100！", line: res ? `「${data.cardName}」 Lv${res.lvBefore} → Lv100` : `「${data.cardName}」`, color: "#9333ea", icon: rainbowCrystalArt, mogumogu: false });
+      void queryClient.invalidateQueries();
+    },
+    onError: (e) => { setMsg(null); setError(e instanceof Error ? e.message : "虹色の大結晶の使用に失敗しました"); },
+  });
   const buySpdFruit = useMutation({
     mutationFn: async (count: number) => { let last = await api.buySpdFruit({}); for (let i = 1; i < count; i++) last = await api.buySpdFruit({}); return last; },
     onSuccess: (data, count) => { setError(null); setMsg(`スピードグレープを${count}個買った！（所持 ${data.spdFruits}個）カバンから使ってね`); void queryClient.invalidateQueries(); },
@@ -6584,6 +6602,9 @@ function ShopView({ cards, mode = "shop" }: { cards: Card[]; mode?: "shop" | "ba
     { id: "eirei", name: "英霊のしずく", price: eireiDropPrice, owned: eireiDrops, unit: "個", icon: eireiShizukuArt, line: "英霊の力がつまった金色のしずくですよ。Lv1のカードなら1つでLv25ぐらいまで一気に育ちますからね。", buy: () => buyEireiDrop.mutate(buyQty), buying: buyEireiDrop.isPending, use: () => setUseKind("eirei"), useLabel: "使う" },
   ];
   const selectedItem = shopItems.find((i) => i.id === selectedShop) ?? null;
+  // nda-rainbow-crystal-v1: 虹色の大結晶はカバンにだけ出す。
+  // ショップの棚（shopItems）には入れない＝買えない。
+  const bagItems = [...shopItems, { id: "crystal", name: "虹色の大結晶", price: 0, owned: rainbowCrystals, unit: "個", icon: rainbowCrystalArt, line: "", buy: () => {}, buying: false, use: () => setUseKind("crystal"), useLabel: "使う" }];
   const clerkArt = error ? shopClerkSorry : msg ? shopClerkHappy : selectedItem ? shopClerkPresent : shopClerkWelcome;
   const clerkLine = error ?? msg ?? selectedItem?.line ?? "いらっしゃいませ。棚の商品をタップすると、個数を選んで買えますよ。買ったものはカバンから使ってくださいね。";
   const targets = cards.filter(
@@ -6627,6 +6648,8 @@ function ShopView({ cards, mode = "shop" }: { cards: Card[]; mode?: "shop" | "ba
         サウンドスリーブ <span className="text-[16px] font-black text-[#7a5200]">{soundSleeves}枚</span>
         <span className="mx-2 text-[#b98d2f]">|</span>
         英霊のしずく <span className="text-[16px] font-black text-[#7a5200]">{eireiDrops}個</span>
+        <span className="mx-2 text-[#b98d2f]">|</span>
+        虹色の大結晶 <span className="text-[16px] font-black text-[#7a5200]">{rainbowCrystals}個</span>
       </p>
       {msg && (
         <p className="font-dot mt-3 rounded-[10px] px-3 py-2 text-[13.5px] font-bold text-[#1e7d32]" role="status"
@@ -6644,7 +6667,7 @@ function ShopView({ cards, mode = "shop" }: { cards: Card[]; mode?: "shop" | "ba
         <div className="mt-3 rounded-[16px] p-3" style={{ background: "linear-gradient(180deg,#fffdf2,#ffedb8)", border: "2.5px solid #b98d2f", boxShadow: "0 5px 0 #6e4f08" }}>
           <p className="font-dot text-[13px] font-bold text-[#6b4d12]">買ったものはここから使えるよ。選んで、使うカードを決めてね。</p>
           <div className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-5">
-            {shopItems.map((item) => (
+            {bagItems.map((item) => (
               <button key={item.id} type="button" disabled={item.owned === 0}
                 onClick={() => setUseKind(item.id as typeof useKind)}
                 aria-label={`${item.name}を使う（所持${item.owned}${item.unit}）`}
@@ -7042,11 +7065,11 @@ function ShopView({ cards, mode = "shop" }: { cards: Card[]; mode?: "shop" | "ba
             </div>
             <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="カード名で検索" aria-label="カード名で検索" autoComplete="off" className="font-dot mt-3 w-full rounded-[10px] px-3 py-2 text-[14px] font-bold text-[#3a2c08]" style={{ background: "#fffdf2", border: "2px solid #b98d2f" }} />
             <div className="mt-3 grid grid-cols-3 gap-2.5 pb-8 sm:grid-cols-4 lg:grid-cols-6">
-              {cards.filter((c) => c.classId !== "item" && (search.trim() === "" || c.name.includes(search.trim())) && (useKind === "sleeve" ? !c.premium : useKind === "heart" || useKind === "star" || useKind === "sound" ? c.effectSleeve !== useKind : useKind === "reset" ? ((c.atkBoost ?? 0) + (c.defBoost ?? 0) + (c.spdBoost ?? 0)) > 0 : useKind === "eirei" ? getCardLevel(c.id).lv < 100 : ((c.atkBoost ?? 0) + (c.defBoost ?? 0) + (c.spdBoost ?? 0)) < 10)).slice(0, 120).map((card) => (
+              {cards.filter((c) => c.classId !== "item" && (search.trim() === "" || c.name.includes(search.trim())) && (useKind === "sleeve" ? !c.premium : useKind === "heart" || useKind === "star" || useKind === "sound" ? c.effectSleeve !== useKind : useKind === "reset" ? ((c.atkBoost ?? 0) + (c.defBoost ?? 0) + (c.spdBoost ?? 0)) > 0 : useKind === "eirei" || useKind === "crystal" ? getCardLevel(c.id).lv < 100 : ((c.atkBoost ?? 0) + (c.defBoost ?? 0) + (c.spdBoost ?? 0)) < 10)).slice(0, 120).map((card) => (
                 <button key={card.id} type="button" className="block text-left" aria-label={`「${card.name}」に使う`}
-                  onClick={() => { setUseKind(null); if (useKind === "sleeve") setConfirmCard(card); else if (useKind === "heart" || useKind === "star" || useKind === "sound") setConfirmEffect({ card, kind: useKind }); else if (useKind === "atk") { setFruitCount(1); setConfirmFruitCard(card); } else if (useKind === "reset") setConfirmResetCard(card); else if (useKind === "def") { setFruitCount(1); setConfirmDefCard(card); } else if (useKind === "eirei") setConfirmEireiCard(card); else { setFruitCount(1); setConfirmSpdCard(card); } }}>
+                  onClick={() => { setUseKind(null); if (useKind === "sleeve") setConfirmCard(card); else if (useKind === "heart" || useKind === "star" || useKind === "sound") setConfirmEffect({ card, kind: useKind }); else if (useKind === "atk") { setFruitCount(1); setConfirmFruitCard(card); } else if (useKind === "reset") setConfirmResetCard(card); else if (useKind === "def") { setFruitCount(1); setConfirmDefCard(card); } else if (useKind === "eirei") setConfirmEireiCard(card); else if (useKind === "crystal") setConfirmCrystalCard(card); else { setFruitCount(1); setConfirmSpdCard(card); } }}>
                   <CardTile fighter={card} />
-                  <p className="font-dot mt-0.5 text-center text-[11px] font-black text-[#8c3a08]">{useKind === "heart" || useKind === "star" || useKind === "sound" ? (card.effectSleeve ? `${card.effectSleeve === "heart" ? "ハート" : card.effectSleeve === "star" ? "スター" : "サウンド"}装着中（付け替え）` : "未装着") : useKind === "eirei" ? `Lv${getCardLevel(card.id).lv}` : `強化 +${(card.atkBoost ?? 0) + (card.defBoost ?? 0) + (card.spdBoost ?? 0)}/10`}</p>
+                  <p className="font-dot mt-0.5 text-center text-[11px] font-black text-[#8c3a08]">{useKind === "heart" || useKind === "star" || useKind === "sound" ? (card.effectSleeve ? `${card.effectSleeve === "heart" ? "ハート" : card.effectSleeve === "star" ? "スター" : "サウンド"}装着中（付け替え）` : "未装着") : useKind === "eirei" || useKind === "crystal" ? `Lv${getCardLevel(card.id).lv}` : `強化 +${(card.atkBoost ?? 0) + (card.defBoost ?? 0) + (card.spdBoost ?? 0)}/10`}</p>
                 </button>
               ))}
             </div>
@@ -7188,6 +7211,29 @@ function ShopView({ cards, mode = "shop" }: { cards: Card[]; mode?: "shop" | "ba
                 className="font-dot rounded-[10px] py-2.5 text-[14px] font-black disabled:opacity-50"
                 style={{ background: "linear-gradient(180deg,#ffe27a,#f4c92f 55%,#c98f00)", color: "#5a3a00", border: "1.5px solid #8a5a00", boxShadow: "0 3px 0 #8a5a00" }}>
                 {applyEireiDrop.isPending ? "使ってる…" : "使う！"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {confirmCrystalCard && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center px-4" style={{ background: "rgba(58,38,4,0.62)" }}
+          role="dialog" aria-modal="true" aria-label="虹色の大結晶の確認" onClick={() => setConfirmCrystalCard(null)}>
+          <div className="w-full max-w-[320px] rounded-[16px] p-4 text-center"
+            style={{ background: "linear-gradient(180deg,#fffdf2,#f3e8ff)", border: "2px solid #b98d2f", boxShadow: "0 5px 0 #6e4f08" }}
+            onClick={(e) => e.stopPropagation()}>
+            <img src={rainbowCrystalArt} alt="" className="mx-auto h-[140px] w-[140px] object-contain" draggable={false} />
+            <p className="font-dot mt-3 text-[15px] font-black text-[#5a3d05]">「{confirmCrystalCard.name}」に虹色の大結晶を使う？</p>
+            <p className="mt-1 text-[12px] font-bold text-[#6b4d12]">今Lv{getCardLevel(confirmCrystalCard.id).lv} → 一気にLv100になるよ。</p>
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <button type="button" onClick={() => setConfirmCrystalCard(null)} className="font-dot rounded-[10px] py-2.5 text-[14px] font-black text-[#5a3d05]"
+                style={{ background: "linear-gradient(180deg,#fffdf2,#ffe9a8)", border: "1.5px solid #b98d2f", boxShadow: "0 3px 0 #6e4f08" }}>やめる</button>
+              <button type="button" disabled={applyRainbowCrystal.isPending} onClick={() => applyRainbowCrystal.mutate(confirmCrystalCard.id)}
+                aria-label={`「${confirmCrystalCard.name}」に虹色の大結晶を使う`}
+                className="font-dot rounded-[10px] py-2.5 text-[14px] font-black text-white disabled:opacity-50"
+                style={{ background: "linear-gradient(180deg,#c084fc,#9333ea 55%,#6b21a8)", border: "1.5px solid #581c87", boxShadow: "0 3px 0 #581c87" }}>
+                {applyRainbowCrystal.isPending ? "使ってる…" : "使う！"}
               </button>
             </div>
           </div>

@@ -133,6 +133,24 @@ export function awardCardExp(
   return results;
 }
 
+/**
+ * 虹色の大結晶 (nda-rainbow-crystal-v1): カードを一気にLv100にする。
+ * EXPは0（カンスト表示）。戻り値は使用前後のLv。
+ */
+export function setCardLevelMax(card: { id: number; name: string }): CardExpResult | null {
+  if (!card || !card.id || card.id <= 0) return null;
+  const before = getCardLevel(card.id);
+  const all = loadAll();
+  all[String(card.id)] = { lv: CARD_LV_MAX, exp: 0 };
+  saveAll();
+  return {
+    id: card.id, name: card.name, gained: 0,
+    lvBefore: before.lv, lvAfter: CARD_LV_MAX,
+    expBefore: before.exp, needBefore: expNeedForNext(before.lv),
+    expAfter: 0, needNext: null,
+  };
+}
+
 /** Lvによるぼうぎょ加算（defenseOfから参照）。 */
 export function defBonusForLv(lv: number): number {
   return Math.floor((clampLv(lv) - 1) / 8);

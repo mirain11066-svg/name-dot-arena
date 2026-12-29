@@ -356,6 +356,8 @@ async function ensureSchema(env: Env, prefix: string): Promise<void> {
           `ALTER TABLE "${prefix}profile" ADD COLUMN sound_sleeves INTEGER NOT NULL DEFAULT 0`,
           // 英霊のしずく (nda-eirei-shizuku-v1)
           `ALTER TABLE "${prefix}profile" ADD COLUMN eirei_drops INTEGER NOT NULL DEFAULT 0`,
+          // 虹色の大結晶 (nda-rainbow-crystal-v1)
+          `ALTER TABLE "${prefix}profile" ADD COLUMN rainbow_crystals INTEGER NOT NULL DEFAULT 0`,
         ]) await env.DB.prepare(sql).run().catch(() => undefined);
       })(),
     );

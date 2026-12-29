@@ -141,6 +141,19 @@ window.addEventListener("keydown", (e) => {
   // 落ち着いてから一度だけ反映する。
   let touching = false;
   let touchEndAt = 0;
+  // nda-kb-close-stable-v1 (2026-12-30 未來指摘「名前入れて
+  // キーボード閉じた時に一瞬ガチャ圧縮される」): blur直後は
+  // キーボードが閉じ切っておらず visualViewport がまだ縮んだ
+  // まま。従来はその瞬間に nda-kb-open が外れて通常レイアウト
+  // へ戻り、--app-h だけ縮んだ値のまま（タッチ直後の安定化
+  // ガードと260msデバウンスで復帰も遅れる）ため、機体
+  // ステージ高さ calc(--app-h - …) が潰れて機体だけ極小・
+  // チケットはvw基準で巨大、という圧縮が一瞬見えた。あわせて
+  // fullH が縮んだ高さで上書きされていた。閉鎖中（高さが
+  // キーボード前の fullH へ戻り切るまで）は kb-open レイアウト
+  // を維持し、fullH を守り、--app-h は即時追従させる。
+  let kbWasOpen = false;
+  let kbClosingUntil = 0;
   document.addEventListener("touchstart", () => { touching = true; }, { passive: true });
   const touchDone = () => { touching = false; touchEndAt = Date.now(); };
   document.addEventListener("touchend", touchDone, { passive: true });
@@ -156,8 +169,23 @@ window.addEventListener("keydown", (e) => {
     const typingEl = /INPUT|TEXTAREA/.test(document.activeElement?.tagName ?? "")
       ? (document.activeElement as HTMLElement)
       : null;
-    if (!typingEl || Math.abs(w - fullW) > 2) { fullH = h; fullW = w; }
-    const kbH = typingEl && fullH - h > 80 ? fullH - h : 0;
+    const widthChanged = Math.abs(w - fullW) > 2;
+    if (widthChanged) { kbWasOpen = false; kbClosingUntil = 0; }
+    // nda-kb-close-stable-v1: キーボード閉鎖中は縮んだ高さで
+    // fullH（キーボード前の通常高さ）を上書きしない。高さが
+    // fullH 近くまで戻ったら閉鎖完了として通常追従へ戻す。
+    // 戻らないまま上限を過ぎたら（画面分割等）新しい高さを受け入れる。
+    let kbClosing = false;
+    if (!typingEl && kbWasOpen && fullH - h > 40) {
+      if (Date.now() < kbClosingUntil) kbClosing = true;
+      else { kbWasOpen = false; }
+    }
+    if (!typingEl && !kbClosing) { fullH = h; fullW = w; }
+    else if (widthChanged || fullH === 0) { fullH = h; fullW = w; }
+    else if (h > fullH) { fullH = h; }
+    if (typingEl && fullH - h > 48) kbWasOpen = true;
+    if (!typingEl && !kbClosing && fullH - h <= 40) kbWasOpen = false;
+    const kbH = (typingEl || kbClosing) && fullH - h > 48 ? fullH - h : kbClosing ? Math.max(0, fullH - h) : 0;
     // nda-kb-fit-v2 (2026-12-22): 全体scaleはSafari実機で
     // 縮んだ画面の下に水色空白が残ったため廃止。可視高さを
     // そのまま --app-h にし、theme.css の kb-open 専用
@@ -178,14 +206,16 @@ window.addEventListener("keydown", (e) => {
     // nda-nav-stable-v1: Safariバーの出入りで--app-h/下端が連続変化し
     // 下部ナビ帯が上下にブレるのを止める。小さい変化は安定してから
     // 一度だけ反映（入力中・大きな変化は即時）。
-    if (!typingEl && appliedH !== 0 && (touching || Date.now() - touchEndAt < 400)) {
+    // nda-kb-close-stable-v1: 閉鎖中はタッチ安定化ガードで止めない
+    // （外側タップで閉じる操作自体が touchend 直後になるため）。
+    if (!typingEl && !kbClosing && appliedH !== 0 && (touching || Date.now() - touchEndAt < 400)) {
       if (hTimer) window.clearTimeout(hTimer);
       if (bTimer) window.clearTimeout(bTimer);
       hTimer = window.setTimeout(() => { hTimer = 0; queueSync(); }, 460);
       return;
     }
     const applyH = (v: number) => { appliedH = v; rootStyle.setProperty("--app-h", `${v}px`); };
-    if (typingEl || appliedH === 0 || Math.abs(h - appliedH) >= 48) { if (hTimer) { window.clearTimeout(hTimer); hTimer = 0; } applyH(h); }
+    if (typingEl || kbClosing || appliedH === 0 || Math.abs(h - appliedH) >= 48) { if (hTimer) { window.clearTimeout(hTimer); hTimer = 0; } applyH(h); }
     else if (Math.abs(h - appliedH) >= 3) {
       if (hTimer) window.clearTimeout(hTimer);
       const target = h;
@@ -202,7 +232,7 @@ window.addEventListener("keydown", (e) => {
     // キーボード分まで持ち上げないよう上限を付ける。
     const atTop = window.scrollY < 2;
     rootStyle.setProperty("--nda-vv-top", `${atTop ? Math.min(topGap, 120) : 0}px`);
-    const typing = /INPUT|TEXTAREA/.test(document.activeElement?.tagName ?? "");
+    const typing = /INPUT|TEXTAREA/.test(document.activeElement?.tagName ?? "") || kbClosing;
     const wantBottom = typing ? 0 : Math.min(bottomGap, 120);
     if (typing || appliedBottom < 0 || Math.abs(wantBottom - appliedBottom) >= 48) {
       if (bTimer) { window.clearTimeout(bTimer); bTimer = 0; }
@@ -227,7 +257,16 @@ window.addEventListener("keydown", (e) => {
   // nda-kb-freeze-v1: フォーカス出入りでも固定/解除を即反映。
   // blur直後はキーボードがまだ閉じ切っていないので少し遅らせる。
   document.addEventListener("focusin", queueSync);
-  document.addEventListener("focusout", () => { queueSync(); window.setTimeout(queueSync, 350); });
+  // nda-kb-close-stable-v1: blurから高さ復帰までを閉鎖中として
+  // 扱い、閉じ切るまでの間も数回同期して復帰を取りこぼさない。
+  document.addEventListener("focusout", () => {
+    if (kbWasOpen) kbClosingUntil = Date.now() + 1500;
+    queueSync();
+    window.setTimeout(queueSync, 120);
+    window.setTimeout(queueSync, 350);
+    window.setTimeout(queueSync, 700);
+    window.setTimeout(queueSync, 1550);
+  });
 }
 
 // Stale-cache self-heal (2026-12-17, revised same day): GitHub

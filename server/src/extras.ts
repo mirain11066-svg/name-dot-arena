@@ -150,6 +150,8 @@ export interface PasswordDef {
   energyMax?: boolean;
   /** True when the reward sets ジュエル to 99999. */
   cpMax?: boolean;
+  /** True when the reward is one 虹色の大結晶 (nda-rainbow-crystal-v1). Repeatable: pays out every time. */
+  rainbowCrystal?: boolean;
 }
 
 export const PASSWORD_DEFS: PasswordDef[] = [
@@ -182,6 +184,18 @@ export const PASSWORD_DEFS: PasswordDef[] = [
     cp: 0,
     limitedCard: false,
     cpMax: true,
+  },
+  {
+    // nda-rainbow-crystal-v1 (2026-12-30 未來指示): あいことば
+    // 「レベルマックス」で虹色の大結晶が何度でも手に入る。
+    // normalizePassword がカタカナ→ひらがなに畳むので
+    // 「レベルマックス」「れべるまっくす」どちらでも一致。
+    id: "level-max-crystal",
+    words: ["れべるまっくす"],
+    rewardLabel: "虹色の大結晶",
+    cp: 0,
+    limitedCard: false,
+    rainbowCrystal: true,
   },
   {
     // Release celebration passcode (player request 2026-12-18):

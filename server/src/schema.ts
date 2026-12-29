@@ -100,6 +100,8 @@ export const profile = sqliteTable("profile", {
   spdFruits: integer("spd_fruits").notNull().default(0),
   // 英霊のしずく (nda-eirei-shizuku-v1、ショップ10000ジュエル): 使うと大量EXP。
   eireiDrops: integer("eirei_drops").notNull().default(0),
+  // 虹色の大結晶 (nda-rainbow-crystal-v1、あいことば「レベルマックス」専用・ショップ販売なし): 使うとモンスターがLv100。
+  rainbowCrystals: integer("rainbow_crystals").notNull().default(0),
   // エフェクトスリーブ所持数 (nda-effect-sleeve-v1、各3000CP)。
   heartSleeves: integer("heart_sleeves").notNull().default(0),
   starSleeves: integer("star_sleeves").notNull().default(0),

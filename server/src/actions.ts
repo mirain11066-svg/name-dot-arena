@@ -3672,6 +3672,7 @@ function profileView(row: ProfileRow, cardCount: number, likeTicketInbox = 0) {
     spdFruitPrice: SPD_FRUIT_PRICE,
     eireiDrops: row.eireiDrops ?? 0,
     eireiDropPrice: EIREI_DROP_PRICE,
+    rainbowCrystals: row.rainbowCrystals ?? 0, // nda-rainbow-crystal-v1
     heartSleeves: row.heartSleeves ?? 0,
     starSleeves: row.starSleeves ?? 0,
     soundSleeves: row.soundSleeves ?? 0,
@@ -3717,6 +3718,7 @@ const profileResponse = z.object({
   spdFruitPrice: z.number(),
   eireiDrops: z.number(),
   eireiDropPrice: z.number(),
+  rainbowCrystals: z.number(), // nda-rainbow-crystal-v1
   heartSleeves: z.number(),
   starSleeves: z.number(),
   soundSleeves: z.number(),
@@ -6332,6 +6334,15 @@ export const Actions = {
           card: await toCard(ctx, row),
         };
       }
+      // nda-rainbow-crystal-v1: 「レベルマックス」は何度でも。
+      // 受取済み記録は付けず、入力のたび虹色の大結晶を1個渡す。
+      if (def.rainbowCrystal) {
+        const prof = await ensureProfile(ctx);
+        const db2 = ctx.db<typeof schema>();
+        await db2.update(schema.profile).set({ rainbowCrystals: sql`${schema.profile.rainbowCrystals} + 1` }).where(eq(schema.profile.id, prof.id));
+        ctx.invalidateQueries();
+        return { rewardLabel: def.rewardLabel, cpGained: 0, alreadyOwned: false, card: null };
+      }
       if (alreadyRedeemed) {
         return {
           rewardLabel: def.rewardLabel,
@@ -6841,6 +6852,23 @@ export const Actions = {
       await db.update(schema.profile).set({ eireiDrops: sql`${schema.profile.eireiDrops} - 1` }).where(eq(schema.profile.id, prof.id));
       ctx.invalidateQueries();
       return { ok: true as const, eireiDrops: (prof.eireiDrops ?? 0) - 1, cardName: row.name };
+    },
+  }),
+
+  applyRainbowCrystal: defineAction({
+    description: "Uses one 虹色の大結晶 (nda-rainbow-crystal-v1, password-only, not sold in the shop): consumes it; the monster becomes Lv100 client-side (card Lv is local). SP cards rejected.",
+    request: z.object({ cardId: z.number().int().positive() }),
+    response: z.object({ ok: z.literal(true), rainbowCrystals: z.number(), cardName: z.string() }),
+    async handler(ctx, args) {
+      const prof = await ensureProfile(ctx);
+      if ((prof.rainbowCrystals ?? 0) < 1) throw new Error("虹色の大結晶を持っていないよ。あいことばで手に入れてね");
+      const db = ctx.db<typeof schema>();
+      const rows = await db.select().from(schema.cards).where(eq(schema.cards.id, args.cardId)).limit(1);
+      const row = rows[0]; if (!row) throw new Error("カードが見つかりません");
+      if (row.classId === "item") throw new Error("SPカードには使えないよ");
+      await db.update(schema.profile).set({ rainbowCrystals: sql`${schema.profile.rainbowCrystals} - 1` }).where(eq(schema.profile.id, prof.id));
+      ctx.invalidateQueries();
+      return { ok: true as const, rainbowCrystals: (prof.rainbowCrystals ?? 0) - 1, cardName: row.name };
     },
   }),
 

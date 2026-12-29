@@ -113,6 +113,7 @@ interface Store {
   defFruits?: number;
   spdFruits?: number;
   eireiDrops?: number; // nda-eirei-shizuku-v1
+  rainbowCrystals?: number; // nda-rainbow-crystal-v1
   heartSleeves?: number; // nda-effect-sleeve-v1
   starSleeves?: number;
   soundSleeves?: number; // nda-sound-sleeve-v1
@@ -551,6 +552,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
       defFruits: s.defFruits ?? 0, defFruitPrice: 1500,
       spdFruits: s.spdFruits ?? 0, spdFruitPrice: 1500,
       eireiDrops: s.eireiDrops ?? 0, eireiDropPrice: 10000,
+      rainbowCrystals: s.rainbowCrystals ?? 0, // nda-rainbow-crystal-v1
       heartSleeves: s.heartSleeves ?? 0, starSleeves: s.starSleeves ?? 0, soundSleeves: s.soundSleeves ?? 0, effectSleevePrice: 3000,
       playerLevel: prog.level, playerExp: prog.exp,
       expInLevel: prog.expInLevel, expToNext: prog.expToNext,
@@ -767,6 +769,15 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     if (card.classId === "item") throw new Error("SPカードには使えないよ");
     s.eireiDrops = (s.eireiDrops ?? 0) - 1; save();
     return { ok: true as const, eireiDrops: s.eireiDrops, cardName: card.name };
+  },
+  async applyRainbowCrystal(args) {
+    const s = db();
+    if ((s.rainbowCrystals ?? 0) < 1) throw new Error("虹色の大結晶を持っていないよ。あいことばで手に入れてね");
+    const card = s.cards.find((c) => c.id === args.cardId);
+    if (!card) throw new Error("カードが見つかりません");
+    if (card.classId === "item") throw new Error("SPカードには使えないよ");
+    s.rainbowCrystals = (s.rainbowCrystals ?? 0) - 1; save();
+    return { ok: true as const, rainbowCrystals: s.rainbowCrystals, cardName: card.name };
   },
   async buySpdFruit() {
     const s = db();
@@ -1304,6 +1315,12 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
         alreadyOwned: false,
         card,
       };
+    }
+    // nda-rainbow-crystal-v1: 「レベルマックス」は何度でも1個。
+    if (def.rainbowCrystal) {
+      s.rainbowCrystals = (s.rainbowCrystals ?? 0) + 1;
+      save();
+      return { rewardLabel: def.rewardLabel, cpGained: 0, alreadyOwned: false, card: null };
     }
     if (s.claimedQuests.includes(passwordKey(def.id))) {
       return {
