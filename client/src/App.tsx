@@ -219,8 +219,11 @@ import { CLASS_NAMES, RARITY_COLOR, RARITY_LABEL, RARITY_STARS, ELEMENT_COLORS, 
 // Spending counts down quietly without the fanfare.
 // nda-stock-ui-se-v1: 株UI押下で候補5を即再生（先読み済み）
 function playStockUiSe() { playFileSe(stockUiSe, 0.95); }
-// nda-bottom-nav-tap-se-v1: 下部UIも押した瞬間に同じ候補5を即再生。
-function playBottomNavTapSe() { playFileSe(stockUiSe, 0.95); }
+// nda-bottom-nav-tap-se-v2 (2026-12-29 未來指示「下部UIタップ音も
+// 基本タップ音に」): 下部UIも基本タップ音（未來添付2.mp3）を
+// 押した瞬間に即再生。全体タップ音側では.rivals-navを除外済み
+// なので二重には鳴らない。
+function playBottomNavTapSe() { playFileSe(uiTapSe, 0.9); }
 // nda-ui-tap-basic-20261227-v1: 基本タップ音（ボタン全般）は
 // 未來添付2026-12-27のmp3だけ。旧版のブラウザ生成（WebAudio
 // 合成）の決定音 playConfirmSe は削除済み
@@ -1227,10 +1230,13 @@ function SummonView({
   onDeck,
   onBattle,
   cards,
+  topIcons,
 }: {
   onDeck: () => void;
   onBattle: () => void;
   cards: Card[];
+  // nda-gacha-top-icons-v1: バトル画面と同じ上部アイコン列
+  topIcons?: { label: string; badge: number; art: string; go: () => void }[];
 }) {
   const queryClient = useQueryClient();
   const [mode, setMode] = useState<"name" | "code">("name");
@@ -2319,14 +2325,24 @@ function SummonView({
 
       {!(phase === "revealed" && summoned) && (
       <div className="summon-stage relative flex flex-col items-center">
-        {/* nda-gacha-topband-v1 (2026-12-29 未來指示「ガチャの所にも
-            バトルのような上部UI用意して調整」): バトルと同じ黒帯＋
-            左ラベル＋中央状態＋右ピル。 */}
-        <div className="gacha-topband font-dot" role="status" aria-label={`ネームドガチャ ${insertedKind === "item" ? "SP" : insertedKind === "monster" ? "モンスター" : phase === "revealed" ? "入手" : "名前を入れて引こう"}`}>
-          <span className="gacha-topband-left">ネームドガチャ</span>
-          <span className="gacha-topband-center">{phase === "charge" || phase === "materialize" ? "カード生成中…" : insertedKind === "item" ? "SPガチャ" : insertedKind === "monster" ? "モンスターガチャ" : mode === "code" ? "QRでもらう" : "名前を入れて引こう"}</span>
-          <span className="gacha-topband-right">カード {cards.length}枚</span>
-        </div>
+        {/* nda-gacha-top-icons-v1 (2026-12-29 未來指示「ガチャの上部
+            UIだがそういう事じゃない。あいことばとかそういうの」):
+            黒帯ではなく、バトル画面と同じメール・あいことば・
+            カバン・ミッション・フレンド・設定のアイコン列を右上に。 */}
+        {!!topIcons?.length && (
+          <div className="flex w-full shrink-0 items-center justify-end gap-1.5 px-1 pb-1" aria-label="メール・あいことば・カバン・ミッション・フレンド・設定">
+            {topIcons.map((b) => (
+              <button key={b.label} type="button"
+                aria-label={b.badge ? `${b.label}（未読・未受取 ${b.badge}件）` : b.label}
+                onClick={b.go} className="rivals-top-icon relative">
+                <img src={b.art} alt="" aria-hidden="true" draggable={false} />
+                {!!b.badge && (
+                  <span aria-hidden="true" className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] font-bold text-white" style={{ background: "#e60033", boxShadow: "0 0 8px rgba(230,0,51,0.7)" }}>{b.badge}</span>
+                )}
+              </button>
+            ))}
+          </div>
+        )}
         {summonChoices && (
           <div className="absolute inset-x-0 top-12 z-30 flex flex-col items-center gap-2">
             <p
@@ -8284,7 +8300,15 @@ export function App() {
       )}
       <main className={tab === "story" ? "relative z-10 mx-auto w-full max-w-3xl lg:max-w-5xl" : tab === "summon" ? "relative z-10 mx-auto w-full max-w-3xl min-h-0 flex-1 lg:max-w-[1440px]" : tab === "battle" ? "relative z-10 mx-auto w-full max-w-3xl shell-main-pb lg:max-w-[1600px]" : "relative z-10 mx-auto max-w-3xl shell-main-pb lg:max-w-5xl"}>
         {tab === "summon" && (
-          <SummonView onDeck={() => setTab("deck")} onBattle={() => { setBattleEntry({ mode: "cpu", nonce: Date.now() }); setTab("battle"); }} cards={cards} />
+          <SummonView onDeck={() => setTab("deck")} onBattle={() => { setBattleEntry({ mode: "cpu", nonce: Date.now() }); setTab("battle"); }} cards={cards}
+            topIcons={[
+              { label: t(lang, "mail"), badge: mailBadge, art: iconMail, go: () => goOther("mail") },
+              { label: t(lang, "password"), badge: 0, art: iconGift, go: () => goOther("password") },
+              { label: "カバン", badge: 0, art: bagIconArt, go: () => setBagOpen(true) },
+              { label: t(lang, "mission"), badge: missionBadge, art: iconScroll, go: () => setTab("mission") },
+              { label: t(lang, "friend"), badge: friendRequestBadge, art: iconFriend, go: () => setTab("friend") },
+              { label: t(lang, "settings"), badge: 0, art: iconGear, go: () => goOther("settings") },
+            ]} />
         )}
         {tab === "story" && <StoryView onClose={() => { setBattleEntry({ mode: null, nonce: Date.now() }); setTab("battle"); }} cards={cards} onBattleActiveChange={setBattleActive} onStoryBgmChange={setStoryBgmUrl} avatarId={profile.data?.avatarId ?? null}
           playerName={playerName} openingEligible={openingEligible}

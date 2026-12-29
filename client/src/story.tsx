@@ -877,10 +877,10 @@ const STORY_PLACES: StoryPlace[] = [
         L("", "草原の風に、商人たちの笑い声が混じっていた。"),
       ] },
   ] },
-  { id: "gloria", name: "グロリア山", x: 60, y: 68, eps: [5], subs: [] },
-  { id: "gari", name: "ガリ雪原", x: 11, y: 33, eps: [6], subs: [] },
+  { id: "gloria", name: "グロリア山", x: 56, y: 67, eps: [5], subs: [] },
+  { id: "gari", name: "ガリ雪原", x: 13, y: 37, eps: [6], subs: [] },
   { id: "rugaria-mt", name: "ルーガリア山地", x: 76, y: 25, eps: [7], subs: [] },
-  { id: "rugaria", name: "ルーガリア王国", x: 24, y: 27, eps: [8], subs: [
+  { id: "rugaria", name: "ルーガリア王国", x: 27, y: 23, eps: [8], subs: [
     { id: "rugaria-market", title: "王都の市場", req: 8, bg: bgIceCapital,
       summary: "騒ぎの合間の、氷の王都の市場めぐり。",
       lines: () => [
@@ -894,8 +894,8 @@ const STORY_PLACES: StoryPlace[] = [
         L("", "氷の王都に、ほんの少しだけ穏やかな時間が流れた。"),
       ] },
   ] },
-  { id: "castle", name: "ルーガリア城", x: 76, y: 46, eps: [9, 10], subs: [] },
-  { id: "ice-cave", name: "氷の洞窟", x: 49, y: 44, eps: [11], subs: [] },
+  { id: "castle", name: "ルーガリア城", x: 81, y: 44, eps: [9, 10], subs: [] },
+  { id: "ice-cave", name: "氷の洞窟", x: 52, y: 41, eps: [11], subs: [] },
   { id: "port", name: "港町ミナト", x: 82, y: 67, eps: [12], subs: [
     { id: "port-lighthouse", title: "港の灯台", req: 12, bg: bgPort,
       summary: "夕景の港で、灯台守と海を眺めた。",
@@ -910,7 +910,7 @@ const STORY_PLACES: StoryPlace[] = [
         L("", "灯台の明かりが、帰る船をそっと迎えていた。"),
       ] },
   ] },
-  { id: "volcano", name: "火山地帯", x: 33, y: 61, eps: [13], subs: [
+  { id: "volcano", name: "火山地帯", x: 29, y: 59, eps: [13], subs: [
     { id: "volcano-onsen", title: "火山の足湯", req: 13, bg: bgVolcano,
       summary: "火山の麓の村で、足湯に浸かって一休み。",
       lines: () => [
@@ -1708,6 +1708,23 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
   const [selTab, setSelTab] = useState<"main" | "sub">("main");
   const [selSubId, setSelSubId] = useState<string | null>(null);
   const [mapWide, setMapWide] = useState(true); // nda-story-map-fullscreen-v1 初期はマップを広く、詳細はシートで開く
+  // nda-story-map-pan-v1 (2026-12-29 未來指示「スワイプで遠いエリア
+  // 見渡せるように、1枚で終わらせない感じ。冒険感」「スワイプ範囲は
+  // 縦だけじゃない方が」): マップを画面より縦横に大きくし、縦横
+  // スワイプ／ドラッグで見渡す。初期位置は次の目的地を中心に。
+  const mapScrollRef = useRef<HTMLDivElement | null>(null);
+  const mapDragRef = useRef<{ x: number; y: number; sl: number; st: number; moved: boolean } | null>(null);
+  const mapDraggedAtRef = useRef(0);
+  const mapCenteredRef = useRef(false);
+  useEffect(() => {
+    const el = mapScrollRef.current;
+    if (!el || mapCenteredRef.current) return;
+    const next = EPISODES.find((e) => e.n > 1 && cleared < e.n);
+    const place = (next && STORY_PLACES.find((pl) => pl.eps.includes(next.n))) || STORY_PLACES[0]!;
+    mapCenteredRef.current = true;
+    el.scrollLeft = Math.max(0, (place.x / 100) * el.scrollWidth - el.clientWidth / 2);
+    el.scrollTop = Math.max(0, (place.y / 100) * el.scrollHeight - el.clientHeight / 2);
+  });
 
   // ウェーブ敵：進むほど強く、最終ウェーブが決戦級
   const enemyFor = useCallback((ep: Episode, wave: number) => {
@@ -2723,22 +2740,31 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
       <style>{ADV_CSS}</style>
       {/* 全画面ワールドマップ（nda-story-map-fullscreen-v1）: 絵は画面いっぱい、
           地点は上部UIと下部シートに被らない範囲へ配置する。タップ選択のまま。 */}
-      <div className="absolute inset-0" data-nda-story-map="fullscreen-v1">
+      <div ref={mapScrollRef} className="absolute inset-0 overflow-auto" data-nda-story-map="pan-v1"
+        style={{ touchAction: "pan-x pan-y", overscrollBehavior: "contain", scrollbarWidth: "none", cursor: "grab", WebkitOverflowScrolling: "touch" }}
+        onPointerDown={(e) => {
+          const el = mapScrollRef.current; if (!el) return;
+          mapDragRef.current = { x: e.clientX, y: e.clientY, sl: el.scrollLeft, st: el.scrollTop, moved: false };
+        }}
+        onPointerMove={(e) => {
+          const el = mapScrollRef.current; const d = mapDragRef.current;
+          if (!el || !d || e.pointerType === "touch") return;
+          const dx = e.clientX - d.x; const dy = e.clientY - d.y;
+          if (Math.abs(dx) + Math.abs(dy) > 6) d.moved = true;
+          if (d.moved) { el.scrollLeft = d.sl - dx; el.scrollTop = d.st - dy; }
+        }}
+        onPointerUp={() => { if (mapDragRef.current?.moved) mapDraggedAtRef.current = Date.now(); mapDragRef.current = null; }}
+        onPointerCancel={() => { mapDragRef.current = null; }}
+        onClickCapture={(e) => { if (Date.now() - mapDraggedAtRef.current < 250) { e.preventDefault(); e.stopPropagation(); } }}>
+        <div className="relative" style={{ width: "max(190%, 980px)", height: "max(175%, 1250px)" }}>
         <img src={worldMap} alt="" draggable={false} aria-hidden="true" decoding="async"
           className="absolute inset-0 h-full w-full select-none"
           style={{ objectFit: "cover", objectPosition: "50% 50%" }} />
-        <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(43,28,8,.38), transparent 22%, transparent 74%, rgba(43,28,8,.34))" }} />
+        <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(43,28,8,.30), transparent 18%, transparent 82%, rgba(43,28,8,.30))" }} />
         <StoryParticles kind="spark" count={8} />
         {/* 地点レイヤー: 上部オーバーレイと下部シートの間。シートを開くと縮み、
             マップを広くすると地点も広がる。PCでは右の詳細パネル分を空ける。 */}
-        <div className="absolute left-0 right-0 sm:right-[452px]"
-          style={{
-            top: "calc(max(.55rem, env(safe-area-inset-top)) + 104px)",
-            bottom: mapWide
-              ? "calc(max(.5rem, env(safe-area-inset-bottom)) + 132px)"
-              : "calc(max(.5rem, env(safe-area-inset-bottom)) + min(40dvh, 460px) + 132px)",
-            transition: "bottom .35s ease",
-          }}>
+        <div className="absolute" style={{ left: "4%", right: "4%", top: "5%", bottom: "6%" }}>
           {/* 冒険の道：砂色の点線＋クリア済み区間は金の光 */}
           <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none">
             <path d={routePath} fill="none" stroke="rgba(90,58,0,.5)" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" style={{ strokeWidth: 7 }} />
@@ -2808,6 +2834,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
             );
           })}
         </div>
+        </div>
       </div>
       {/* 上部オーバーレイ: 戻る・進捗・目的地・色の凡例（safe-area内側） */}
       <div className="absolute inset-x-0 top-0 z-20 px-3" style={{ paddingTop: "max(.55rem, env(safe-area-inset-top))" }}>
@@ -2815,20 +2842,20 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
           <button type="button" aria-label="ホームへ戻る" onClick={onClose}
             className="nda-adv-btn min-h-[44px] shrink-0 rounded-full px-4 py-2 text-[15px] font-black"
             style={{ background: "rgba(255,248,226,.96)", color: "#5a3a00", border: "2.5px solid #c9962e", boxShadow: "0 6px 18px rgba(43,28,8,.4)" }}>← 戻る</button>
-          <h2 className="rounded-full px-4 py-1.5 font-black" style={{ fontSize: "clamp(20px,6vw,26px)", color: "#5a3a00", background: "rgba(255,248,226,.92)", border: "2.5px solid rgba(201,150,46,.85)", boxShadow: "0 6px 18px rgba(43,28,8,.35)" }}>ストーリー</h2>
+          <h2 className="shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 font-black" style={{ fontSize: "clamp(18px,5vw,24px)", color: "#5a3a00", background: "rgba(255,248,226,.92)", border: "2.5px solid rgba(201,150,46,.85)", boxShadow: "0 6px 18px rgba(43,28,8,.35)" }}>ストーリー</h2>
           <span className="ml-auto shrink-0 rounded-full px-3 py-1.5 text-[13px] font-black" style={{ background: "#8a5a1e", color: "#fff3cf", border: "2px solid rgba(255,243,207,.8)", boxShadow: "0 6px 18px rgba(43,28,8,.4)" }}>{cleared}/{EPISODES.length} クリア</span>
         </div>
         <div aria-hidden="true" className="mx-auto mt-2 h-2.5 w-full max-w-[760px] overflow-hidden rounded-full sm:mx-0" style={{ background: "rgba(43,28,8,.45)", border: "1.5px solid rgba(255,243,207,.75)" }}>
           <div className="h-full rounded-full" style={{ width: `${Math.round((cleared / EPISODES.length) * 100)}%`, background: "linear-gradient(90deg,#f4b92f,#ffb703)", boxShadow: "0 0 12px rgba(255,183,3,.9)", transition: "width .6s ease" }} />
         </div>
-        <div className="mx-auto mt-2 flex w-full max-w-[760px] flex-wrap items-center gap-1.5 sm:mx-0">
-          <span className="rounded-full px-3 py-1 text-[13px] font-black" style={{ background: nextEp ? "#e8321e" : "#b8860b", color: "#fff", border: "2px solid #fff", boxShadow: "0 5px 14px rgba(43,28,8,.45)" }}>
+        <div className="mx-auto mt-2 flex w-full max-w-[760px] flex-nowrap items-center gap-1.5 overflow-x-auto sm:mx-0" style={{ scrollbarWidth: "none" }}>
+          <span className="shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-[13px] font-black" style={{ background: nextEp ? "#e8321e" : "#b8860b", color: "#fff", border: "2px solid #fff", boxShadow: "0 5px 14px rgba(43,28,8,.45)" }}>
             {nextEp ? `つぎは ${nextPlace?.name ?? nextEp.place}「${nextEp.title}」` : "ぜんぶクリア！ 好きな場所へ行けるよ"}
           </span>
           {/* 色の凡例：赤=次の目的地／水色=サブ残り／金=全クリア／灰=未解放 */}
-          <span className="flex flex-wrap gap-1" data-nda-story-map-legend="v2">
+          <span className="flex shrink-0 flex-nowrap gap-1" data-nda-story-map-legend="v3">
             {([["#e8321e", "赤：つぎ"], ["#0284c7", "水色：サブあり"], ["#b8860b", "金：ぜんぶクリア"], ["#6b655a", "灰：未解放"]] as const).map(([bg, label]) => (
-              <span key={label} className="rounded-full px-2 py-0.5 text-[11px] font-black" style={{ background: "rgba(255,248,226,.92)", color: "#5a3a00", border: "1.5px solid rgba(201,150,46,.8)" }}>
+              <span key={label} className="whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-black" style={{ background: "rgba(255,248,226,.92)", color: "#5a3a00", border: "1.5px solid rgba(201,150,46,.8)" }}>
                 <span aria-hidden="true" className="mr-1 inline-block rounded-full align-middle" style={{ width: 9, height: 9, background: bg }} />{label}
               </span>
             ))}
@@ -2842,11 +2869,11 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
         style={{
           bottom: "max(.5rem, env(safe-area-inset-bottom))",
           top: undefined,
-          background: "rgba(255,248,226,.97)", border: "3px solid #c9962e",
-          boxShadow: "0 16px 40px rgba(43,28,8,.5)", animation: "ndaAdvCardIn .35s ease both",
+          background: "linear-gradient(180deg,#ffffff,#eaf6ff)", border: "3px solid #7dd3fc",
+          boxShadow: "0 16px 40px rgba(2,132,199,.35), inset 0 3px 0 #f4c92f", animation: "ndaAdvCardIn .35s ease both",
         }}>
         <div className="px-3.5 pt-2.5">
-          <span aria-hidden="true" className="mx-auto mb-1.5 block h-1.5 w-12 rounded-full sm:hidden" style={{ background: "rgba(138,90,30,.45)" }} />
+          <span aria-hidden="true" className="mx-auto mb-1.5 block h-1.5 w-12 rounded-full sm:hidden" style={{ background: "rgba(56,189,248,.55)" }} />
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-black" style={{ fontSize: "clamp(19px,5.5vw,23px)", color: "#4a3200" }}>{selPlace.name}</span>
             {placeState(selPlace) === "next" && chip("次の目的地", "#e8321e")}
@@ -2860,7 +2887,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
             </button>
           </div>
           <div className="mt-2 flex items-stretch gap-2">
-            <div className="flex shrink-0 gap-1 rounded-2xl p-1" role="tablist" aria-label="メインとサブの切り替え" style={{ background: "rgba(138,90,30,.14)", border: "2px solid rgba(201,150,46,.65)" }}>
+            <div className="flex shrink-0 gap-1 rounded-2xl p-1" role="tablist" aria-label="メインとサブの切り替え" style={{ background: "#e0f2fe", border: "2px solid #7dd3fc" }}>
               <button type="button" role="tab" aria-selected={selTab === "main"} onClick={() => setSelTab("main")}
                 className="nda-adv-btn min-h-[44px] rounded-xl px-3 py-1.5 text-[15px] font-black"
                 style={selTab === "main" ? { background: "linear-gradient(180deg,#ffe27a,#f4b92f)", color: "#5a3a00", border: "2px solid #a87b14" } : { background: "transparent", color: "#8a5f10", border: "2px solid transparent" }}>
@@ -2969,7 +2996,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
         {/* 選択中メイン話の詳細（メインのタブ） */}
         {selTab === "main" && (
         <div key={selEp.n} className="relative mt-3 overflow-hidden rounded-3xl"
-          style={{ background: "rgba(255,248,226,.97)", border: "3px solid #c9962e", boxShadow: "0 10px 26px rgba(122,82,0,.3)", animation: "ndaAdvCardIn .35s ease both" }}>
+          style={{ background: "linear-gradient(180deg,#ffffff,#eaf6ff)", border: "3px solid #7dd3fc", boxShadow: "0 10px 26px rgba(2,132,199,.28), inset 0 3px 0 #f4c92f", animation: "ndaAdvCardIn .35s ease both" }}>
           <div className="flex items-stretch">
             <span className="relative block shrink-0 overflow-hidden" style={{ width: "clamp(92px,28vw,140px)", minHeight: 128 }}>
               <img src={selEp.bg} alt="" draggable={false} aria-hidden="true" decoding="async"
