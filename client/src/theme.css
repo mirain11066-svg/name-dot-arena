@@ -18881,8 +18881,11 @@ button[aria-label^="ソロプレイ（モードセレクト"]:focus-visible {
     scrollbar-width: none; overscroll-behavior: contain;
   }
   .nda-paint-canvaswrap::-webkit-scrollbar { display: none; }
+  /* nda-paint-zoom500fix-v1: 表示幅はpaint.tsxが基準幅×倍率の
+     pxで直接指定する。CSS変数×calc(min(100%,…))任せだと端末に
+     よって400%超で見た目が変わらない報告があったため、ここでは
+     幅を上書きしない (上限なしだけ保証する)。 */
   .nda-paint-canvas-inner {
-    width: calc(min(100%, calc((var(--app-h, 100dvh) - 500px) * 0.7143)) * var(--pz, 1)) !important;
     max-width: none !important;
   }
   .nda-paint-zoomrow { margin-top: 5px !important; gap: 5px !important; }
