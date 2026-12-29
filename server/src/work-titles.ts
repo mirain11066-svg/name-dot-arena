@@ -65,6 +65,7 @@ for (let i = 1; i <= 100; i++) if (i !== 3) WORK_BY_SPECIES[`ansatsu${String(i).
 for (let i = 1; i <= 100; i++) WORK_BY_SPECIES[`drstone${String(i).padStart(3,"0")}`] = "Dr.STONE"; // nda-drstone-100-v1
 for (let i = 1; i <= 100; i++) WORK_BY_SPECIES[`enen${String(i).padStart(3,"0")}`] = "炎炎ノ消防隊"; // nda-enen-100-v1
 for (let i = 1; i <= 100; i++) if (i !== 14 && i !== 83) WORK_BY_SPECIES[`bluelock${String(i).padStart(3,"0")}`] = "ブルーロック"; // nda-bluelock-98-v1
+for (let i = 1; i <= 100; i++) if (i !== 37) WORK_BY_SPECIES[`opm${String(i).padStart(3,"0")}`] = "ワンパンマン"; // nda-opm-99-v1
 WORK_BY_SPECIES["teto"] = "UTAU"; // nda-teto-v1
 WORK_BY_SPECIES["hatsunemiku"] = "VOCALOID"; // nda-miku-v1 旧ゼルダの伝説登録を上書き
 WORK_BY_SPECIES["pkhikari"] = "ポケットモンスター"; // nda-hikari-v1

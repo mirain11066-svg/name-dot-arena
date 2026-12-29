@@ -7,6 +7,13 @@
 // definition tables (qualified names and work-qualified
 // aliases) plus hand-verified entries for リコ / キメラ / カスミ.
 export const SUMMON_NAME_COLLISIONS: Record<string, { name: string; work: string }[]> = {
+  // nda-opm-99-v1 ワンパンマン同名候補
+  "グリーン": [{ name: "グリーン（Among Us）", work: "Among Us" }, { name: "グリーン（ワンパンマン）", work: "ワンパンマン" }],
+  "ぐりーん": [{ name: "グリーン（Among Us）", work: "Among Us" }, { name: "グリーン（ワンパンマン）", work: "ワンパンマン" }],
+  "ゴウケツ": [{ name: "ごうけつ（くにおくん）", work: "くにおくん" }, { name: "ゴウケツ（ワンパンマン）", work: "ワンパンマン" }],
+  "ごうけつ": [{ name: "ごうけつ（くにおくん）", work: "くにおくん" }, { name: "ゴウケツ（ワンパンマン）", work: "ワンパンマン" }],
+  "獣王": [{ name: "獣王", work: "幽遊白書" }, { name: "獣王（ワンパンマン）", work: "ワンパンマン" }],
+  "じゅうおう": [{ name: "獣王", work: "幽遊白書" }, { name: "獣王（ワンパンマン）", work: "ワンパンマン" }],
   // nda-bluelock-98-v1 ブルーロック同名候補
   "ギャビン": [{ name: "ギャビン・リード", work: "Detroit: Become Human" }, { name: "ギャビン（ブルーロック）", work: "ブルーロック" }],
   "ぎゃびん": [{ name: "ギャビン・リード", work: "Detroit: Become Human" }, { name: "ギャビン（ブルーロック）", work: "ブルーロック" }],
@@ -561,8 +568,8 @@ export const SUMMON_NAME_COLLISIONS: Record<string, { name: string; work: string
   "チャーミー": [{ name: "チャーミー・パピットソン", work: "ブラッククローバー" }, { name: "チャーミー・ビー", work: "ソニック" }],
   "ちゃーみー": [{ name: "チャーミー・パピットソン", work: "ブラッククローバー" }, { name: "チャーミー・ビー", work: "ソニック" }],
   // バッチ112: 裸名が他作品と衝突する。
-  "フォルテ": [{ name: "フォルテ", work: "グランブルーファンタジー" }, { name: "フォルテ（ロックマン）", work: "ロックマン" }],
-  "ふぉるて": [{ name: "フォルテ", work: "グランブルーファンタジー" }, { name: "フォルテ（ロックマン）", work: "ロックマン" }],
+  "フォルテ": [{ name: "フォルテ", work: "グランブルーファンタジー" }, { name: "フォルテ（ロックマン）", work: "ロックマン" }, { name: "フォルテ（ワンパンマン）", work: "ワンパンマン" }], // nda-opm-99-v1
+  "ふぉるて": [{ name: "フォルテ", work: "グランブルーファンタジー" }, { name: "フォルテ（ロックマン）", work: "ロックマン" }, { name: "フォルテ（ワンパンマン）", work: "ワンパンマン" }], // nda-opm-99-v1
   "クラッシュマン": [{ name: "クラッシュマン", work: "キン肉マン" }, { name: "クラッシュマン（ロックマン）", work: "ロックマン" }],
   "くらっしゅまん": [{ name: "クラッシュマン", work: "キン肉マン" }, { name: "クラッシュマン（ロックマン）", work: "ロックマン" }],
   "ソニック": [{ name: "音速猿ソニック", work: "血界戦線" }, { name: "ソニック・ザ・ヘッジホッグ", work: "ソニック" }],
