@@ -119,10 +119,12 @@ import { gojo20261229Card } from "./gojo-20261229"; // nda-gojo-v2
 import { taiCard } from "./toaru-index-20261229"; // nda-tai-86-v1
 import { conan82Card } from "./conan-20261229"; // nda-conan-82-v1
 import { mahouka78Card } from "./mahouka-20261229"; // nda-mahouka-78-v1
+import { tate96Card } from "./tate-20261230"; // nda-tate-96-v1
 import { toji20261229Card } from "./toji-20261229"; // nda-toji-v2
 export function recentFixedCard(name) {
   const gj = gojo20261229Card(name); if (gj) return gj; // nda-gojo-v2 五条悟乃木憂助仕様で既存上書き・species jjkgojo維持
   const mhkc = mahouka78Card(name); if (mhkc) return mhkc; // nda-mahouka-78-v1 魔法科高校の劣等生78枚・同名は候補経由
+  const tatec = tate96Card(name); if (tatec) return tatec; // nda-tate-96-v1 盾の勇者の成り上がり96枚・同名は候補経由
   const cnc = conan82Card(name); if (cnc) return cnc; // nda-conan-82-v1 名探偵コナン82枚・同名は候補経由
   const taic = taiCard(name); if (taic) return taic; // nda-tai-86-v1 とある魔術の禁書目録86枚・同名は候補経由
   const tji = toji20261229Card(name); if (tji) return tji; // nda-toji-v2 伏黒甚爾乃木憂助仕様で既存上書き・species jjktoji維持

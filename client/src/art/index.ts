@@ -227,6 +227,7 @@ import { ART as ART_gojo_v2 } from "./gojo-v2"; // nda-gojo-v2
 import { ART as ART_tai100 } from "./tai100"; // nda-tai-86-v1
 import { ART as ART_cn100 } from "./cn100"; // nda-conan-82-v1
 import { ART as ART_mhk100 } from "./mhk100"; // nda-mahouka-78-v1
+import { ART as ART_tate100 } from "./tate100"; // nda-tate-96-v1
 import { ART as ART_toji_v2 } from "./toji-v2"; // nda-toji-v2
 import { ART as ART_tyrant_worm_v2 } from "./tyrant-worm-v2"; // nda-tyrant-worm-v2
 import { ART as ART_captain_crow_v2 } from "./captain-crow-v2"; // nda-captain-crow-v2
@@ -696,6 +697,7 @@ export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string
   ...ART_tai100, // nda-tai-86-v1 新規絵（最末尾）
   ...ART_cn100, // nda-conan-82-v1 新規絵（最末尾）
   ...ART_mhk100, // nda-mahouka-78-v1 新規絵（最末尾）
+  ...ART_tate100, // nda-tate-96-v1 新規絵（最末尾）
   ...ART_toji_v2, // nda-toji-v2 差し替え絵・旧絵より後勝ち（最末尾）
 };
 

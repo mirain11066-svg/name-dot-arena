@@ -216,6 +216,7 @@ function preloadBattleChunk() {
 }
 import { MyProfileModal, TitleBadge } from "./player-level";
 import { StoryView } from "./story"; // nda-story-v1
+import { quoteCutinLine } from "./quote-cutin"; // nda-quote-cutin-v1
 import { CLASS_NAMES, RARITY_COLOR, RARITY_LABEL, RARITY_STARS, ELEMENT_COLORS, ELEMENT_NAMES, TYPE_BEATS, TYPE_CHART_ORDER, decodeCardCode, encodeCardCode, hasFusionPreview, isHealSkill, isReviveSkill, healOrReviveKindForDesc, itemEffectFor, openViaApp, skillPowerLabel, skillRangeMarkForDesc, skillScopeMarkForDesc, thirdSkillOfSpecies, skillDescOrFallback, abilityDescOrFallback, defenseOf, typeWeakTo, typeNoEffect, omakaseDeck, type Card, type Fighter } from "./game";
 
 
@@ -2361,7 +2362,11 @@ function SummonView({
   useEffect(() => {
     if (phase === "materialize" && summoned && artReady) {
       const futon = isFutonCard(summoned.card);
-      if ((futon || isSaitamaCard(summoned.card) || isGojoCard(summoned.card) || isTojiCard(summoned.card)) && futonCutinForRef.current !== summonTokenRef.current) { // nda-gojo-cutin-v1 nda-toji-cutin-v1
+      // nda-quote-cutin-v1: 既存専用4件以外で、セリフのある人物
+      // キャラには名言・決め台詞カットイン。モンスター・オリジナルはなし。
+      const quote = !futon && !isSaitamaCard(summoned.card) && !isGojoCard(summoned.card) && !isTojiCard(summoned.card)
+        ? quoteCutinLine(summoned.card) : null;
+      if ((futon || isSaitamaCard(summoned.card) || isGojoCard(summoned.card) || isTojiCard(summoned.card) || quote) && futonCutinForRef.current !== summonTokenRef.current) { // nda-gojo-cutin-v1 nda-toji-cutin-v1 nda-quote-cutin-v1
         futonCutinForRef.current = summonTokenRef.current;
         if (futon) playFutonTheme();
         setPhase("cutin");
@@ -2370,6 +2375,15 @@ function SummonView({
       }
     }
   }, [phase, summoned, artReady]);
+
+  // nda-quote-cutin-v1: カットイン対象が消えた等でphaseだけ
+  // 残ったらカード表示へ進める（固まらせない）。
+  useEffect(() => {
+    if (phase !== "cutin" || !summoned) return;
+    const has = isFutonCard(summoned.card) || isSaitamaCard(summoned.card)
+      || isGojoCard(summoned.card) || isTojiCard(summoned.card) || !!quoteCutinLine(summoned.card);
+    if (!has) setPhase("revealed");
+  }, [phase, summoned]);
 
   // nda-gacha-generating-lock-v1 (2026-12-18): while a card is
   // generating, nothing but Cancel may react. A transparent
@@ -2558,6 +2572,22 @@ function SummonView({
       {phase === "cutin" && summoned && isTojiCard(summoned.card) && (
         <TojiCutin onDone={() => setPhase("revealed")} />
       )}
+      {/* nda-quote-cutin-v1: 名言・決め台詞カットイン（既存専用4件以外）。
+          短い暗転+金文字1文字送り、0.9秒以降タップスキップ、合計2〜3秒。 */}
+      {phase === "cutin" && summoned && !isFutonCard(summoned.card) && !isSaitamaCard(summoned.card)
+        && !isGojoCard(summoned.card) && !isTojiCard(summoned.card) && (() => {
+          const line = quoteCutinLine(summoned.card);
+          if (!line) return null;
+          const endMs = Math.min(1900, Math.max(1100, 650 + Array.from(line).length * 75));
+          return (
+            <GachaLineCutin
+              lines={[{ text: line, startMs: 0, endMs }]}
+              totalMs={endMs + 900}
+              label={`${summoned.card.name}のカットイン。タップでスキップ`}
+              onDone={() => setPhase("revealed")}
+            />
+          );
+        })()}
       {/* nda-gacha-xshare-popup-v1: 右下ポップアップ。ドパ感で
           「共有してみようか」となる見た目にする。 */}
       {xSharePopup && phase === "idle" && !insertedKind && !ticketFeed && (
