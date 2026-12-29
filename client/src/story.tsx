@@ -2160,24 +2160,10 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     setScreen("title");
   }, [deck.cards.length, persist, startEncounter]);
 
-  const afterTitle = useCallback(() => {
-    if (!play) return;
-    playWhooshSe();
-    const { ep } = play;
-    const lines = deepPre(ep, pName);
-    setScreen("select");
-    if (ep.noBattle) {
-      // 戦闘なし話：前会話→後会話→クリア（報酬・解放は共通処理）
-      startAdv(lines, ep.bg, castFor(lines), () => {
-        const post = deepPost(ep, pName);
-        if (post.length) startAdv(post, ep.bg, castFor(post), () => { void finishEpisode(ep, 1); }, { skippable: true });
-        else void finishEpisode(ep, 1);
-      }, { skippable: true });
-      return;
-    }
-    startAdv(lines, ep.bg, castFor(lines), () => startEncounter(ep), { skippable: true });
-  }, [play, pName, castFor, startAdv, startEncounter, finishEpisode]);
-
+  // nda-story-tdz-fix-v1 (2026-12-29 緊急修正): finishEpisode は
+  // afterTitle の依存配列で参照されるため、afterTitle より前に
+  // 宣言する。後ろにあると描画のたび TDZ で落ち、ストーリー
+  // 入口が「読み込みに失敗」になっていた。
   // クリア確定（戦闘話の最終ウェーブ突破と戦闘なし話で共通）。
   // 初回だけ報酬を受け取り、解放・再開・セーブは従来どおり。
   const finishEpisode = useCallback(async (ep: Episode, wave: number) => {
@@ -2206,6 +2192,24 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
       setRewardMsg("クリア済みです（報酬は初回のみ）");
     }
   }, [persist, queryClient]);
+
+  const afterTitle = useCallback(() => {
+    if (!play) return;
+    playWhooshSe();
+    const { ep } = play;
+    const lines = deepPre(ep, pName);
+    setScreen("select");
+    if (ep.noBattle) {
+      // 戦闘なし話：前会話→後会話→クリア（報酬・解放は共通処理）
+      startAdv(lines, ep.bg, castFor(lines), () => {
+        const post = deepPost(ep, pName);
+        if (post.length) startAdv(post, ep.bg, castFor(post), () => { void finishEpisode(ep, 1); }, { skippable: true });
+        else void finishEpisode(ep, 1);
+      }, { skippable: true });
+      return;
+    }
+    startAdv(lines, ep.bg, castFor(lines), () => startEncounter(ep), { skippable: true });
+  }, [play, pName, castFor, startAdv, startEncounter, finishEpisode]);
 
   const onBattleEnd = useCallback((won: boolean, info?: { fled?: boolean; partyHp?: { id: number; hp: number; maxHp: number }[] }) => {
     onBattleActiveChange?.(false);
