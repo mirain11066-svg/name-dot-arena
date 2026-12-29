@@ -1,6 +1,8 @@
 // ペイント (nda-paint-v1, 2026-12-27 / nda-paint-mobile-v1 2026-12-29 スマホ一画面整理 /
 // nda-paint-finger-v1 2026-12-29 「指」ツール: ドラッグで表示位置の移動、
-// 2本指ピンチ／ホイールで拡大縮小のみ。絵には一切描かれない)
+// 2本指ピンチ／ホイールで拡大縮小のみ。絵には一切描かれない。
+// nda-paint-zoom500-v1 2026-12-29 拡大上限を3倍→5倍 (500%) に上げた。
+// 縮小下限0.5倍は維持。ピンチ／ホイール／＋ボタン共通)
 // マイコレの横に置く入口から開く、所持カードのイラストを
 // 自分で描いて適用する画面。
 // - ドットペイント: 100×140 のドット格子。ドット単位のペン、
@@ -36,6 +38,11 @@ const DOT_W = 100;
 const DOT_H = 140;
 const NORMAL_W = 500;
 const NORMAL_H = 700;
+// 表示倍率の範囲 (nda-paint-zoom500-v1)。ピンチ／ホイール／
+// ＋−ボタン全部この上限・下限で止まる。描画座標は表示サイズ
+// からの比率で出すので、倍率が変わってもずれしない。
+const PAINT_ZOOM_MIN = 0.5;
+const PAINT_ZOOM_MAX = 5;
 
 type Tool = "finger" | "pen" | "fill" | "picker" | "eraser";
 
@@ -165,7 +172,7 @@ export function PaintView({ cards }: { cards: Card[] }) {
   const zoomAt = useCallback((clientX: number, clientY: number, nextRaw: number) => {
     const wrap = wrapRef.current;
     const old = zoomRef.current;
-    const next = Math.min(3, Math.max(0.5, Math.round(nextRaw * 1000) / 1000));
+    const next = Math.min(PAINT_ZOOM_MAX, Math.max(PAINT_ZOOM_MIN, Math.round(nextRaw * 1000) / 1000));
     if (next === old) return;
     const inner = wrap?.firstElementChild as HTMLElement | null;
     const before = inner?.getBoundingClientRect();
@@ -795,12 +802,16 @@ export function PaintView({ cards }: { cards: Card[] }) {
                 )}
               </div>
             </div>
-            <div className="nda-paint-zoomrow mt-2 flex flex-wrap items-center gap-1.5">
+            <div
+              className="nda-paint-zoomrow mt-2 flex flex-wrap items-center gap-1.5"
+              data-paint-zoom-max="500%"
+              data-paint-zoom-min="50%"
+            >
               <span className="nda-paint-zoom-label font-dot text-[12px] font-black text-[#7a5a1e]">表示倍率</span>
               <button
                 type="button"
                 aria-label="表示を小さくする"
-                onClick={() => setZoom((z) => Math.max(0.5, Math.round((z - 0.25) * 100) / 100))}
+                onClick={() => setZoom((z) => Math.max(PAINT_ZOOM_MIN, Math.round((z - 0.25) * 100) / 100))}
                 className="font-dot min-h-[38px] rounded-xl px-3 text-[14px]"
                 style={chipStyle(false)}
               >
@@ -812,7 +823,7 @@ export function PaintView({ cards }: { cards: Card[] }) {
               <button
                 type="button"
                 aria-label="表示を大きくする"
-                onClick={() => setZoom((z) => Math.min(3, Math.round((z + 0.25) * 100) / 100))}
+                onClick={() => setZoom((z) => Math.min(PAINT_ZOOM_MAX, Math.round((z + 0.25) * 100) / 100))}
                 className="font-dot min-h-[38px] rounded-xl px-3 text-[14px]"
                 style={chipStyle(false)}
               >
