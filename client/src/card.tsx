@@ -276,7 +276,7 @@ isHealSkill,
 isReviveSkill,
 itemEffectFor,
 megaBaseSpecies,
-skillMarkTextFor, skillPowerLabel, skillRubyOf, nameRubyOf, normalizeDescText, thirdSkillOfSpecies, skillDescOrFallback, abilityDescOrFallback, defenseOf,
+skillMarkTextFor, skillPowerLabel, skillRubyOf, nameRubyOf, normalizeDescText, stripInternalMarkers, thirdSkillOfSpecies, skillDescOrFallback, abilityDescOrFallback, defenseOf,
 skillRangeMarkForDesc,
 skillScopeMarkForDesc,
 skillMarkTextForDesc,
@@ -447,7 +447,7 @@ export function StatusText({ text, className }: { text: string; className?: stri
   // wherever StatusText is used, next to the status names.
   const [open, setOpen] = useState<{ name: string; field: boolean } | null>(null);
   const combined = new RegExp(`${FIELD_NAME_PATTERN.source}|${STATUS_NAME_PATTERN.source}`, "g");
-  const parts = text.split(combined);
+  const parts = stripInternalMarkers(text, true).split(combined); // nda-internal-text-strip-v1
   const openInfo = open ? (open.field ? FIELD_INFO[open.name] : STATUS_INFO[open.name]) : null;
   return (
     <span className={className}>
@@ -541,7 +541,8 @@ export function StatusText({ text, className }: { text: string; className?: stri
 
 // A skill name with its ruby reading (SKILL_RUBY) shown in
 // small type above it, when the skill has one.
-export function SkillRubyName({ name, cardName = false }: { name: string; cardName?: boolean }) {
+export function SkillRubyName({ name: name0, cardName = false }: { name: string; cardName?: boolean }) {
+  const name = stripInternalMarkers(name0); // nda-internal-text-strip-v1
   // nda-ruby-all-v2 (player 2026-12-19): 括弧内読みは今までの
   // 全部、文字の上のルビ振りにする。作品/形態の区別括弧
   // （ヴァルキリー（パズドラ）、オーガポン（かまどのめん）、

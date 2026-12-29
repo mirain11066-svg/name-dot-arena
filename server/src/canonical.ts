@@ -12,6 +12,7 @@
 import { eq } from "drizzle-orm";
 import type { Ctx } from "@hatch/space-sdk";
 import * as schema from "./schema";
+import { stripCardTextFields, stripInternalMarkers } from "./card-core";
 
 export type CanonicalRow = typeof schema.canonicalCards.$inferSelect;
 
@@ -83,6 +84,17 @@ export function validateArtBytes(bytes: Uint8Array): ValidatedImage | null {
   return { format, width, height };
 }
 
+// nda-internal-text-strip-v1: 台帳へ入る前・台帳から出る時に
+// 内部マーカー・コメント断片を落とし、共有先へ広げない。
+function cleanCardJson(json: string): string {
+  try {
+    const parsed = JSON.parse(json) as Record<string, unknown>;
+    return JSON.stringify(stripCardTextFields(parsed));
+  } catch {
+    return json;
+  }
+}
+
 export async function getCanonical(
   ctx: Ctx,
   name: string,
@@ -93,7 +105,8 @@ export async function getCanonical(
     .from(schema.canonicalCards)
     .where(eq(schema.canonicalCards.nameKey, canonicalNameKey(name)))
     .limit(1);
-  return rows[0] ?? null;
+  const row = rows[0] ?? null;
+  return row ? { ...row, name: stripInternalMarkers(row.name), cardJson: cleanCardJson(row.cardJson) } : null;
 }
 
 /**
@@ -132,8 +145,8 @@ export async function registerCanonical(
       .insert(schema.canonicalCards)
       .values({
         nameKey,
-        name: input.name.trim().slice(0, 24),
-        cardJson: input.cardJson,
+        name: stripInternalMarkers(input.name).slice(0, 24),
+        cardJson: cleanCardJson(input.cardJson),
         artBlobKey: input.artBlobKey ?? null,
         artHash: input.artHash ?? null,
         source: input.source,

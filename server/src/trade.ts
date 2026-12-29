@@ -16,6 +16,7 @@
 import { defineAction, z, type Ctx } from "@hatch/space-sdk";
 import { and, asc, desc, eq, ne, or } from "drizzle-orm";
 import * as schema from "./schema";
+import { stripCardTextFields } from "./card-core";
 
 const tokenSchema = z.string().min(16).max(128);
 const nameSchema = z.string().trim().min(1).max(16);
@@ -43,11 +44,11 @@ type Snapshot = {
 
 function snapshotOf(row: CardRow): Snapshot {
   const { id: _id, serialNo: _s, certCode: _c, createdAt: _t, ...rest } = row;
-  return rest as Snapshot;
+  return stripCardTextFields(rest as unknown as Record<string, unknown>) as unknown as Snapshot; // nda-internal-text-strip-v1
 }
 function parseSnapshot(json: string | null): Snapshot | null {
   if (!json) return null;
-  try { return JSON.parse(json) as Snapshot; } catch { return null; }
+  try { return stripCardTextFields(JSON.parse(json) as Record<string, unknown>) as unknown as Snapshot; } catch { return null; }
 }
 
 async function hashToken(token: string): Promise<string> {

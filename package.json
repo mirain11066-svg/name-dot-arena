@@ -24,7 +24,8 @@
     "dev:server": "bun --watch server-standalone/main.ts",
     "start": "bun server-standalone/main.ts",
     "deploy:cloudflare": "bunx wrangler deploy --config cloudflare/wrangler.toml",
-    "dev:cloudflare": "bunx wrangler dev --config cloudflare/wrangler.toml"
+    "dev:cloudflare": "bunx wrangler dev --config cloudflare/wrangler.toml",
+    "check-internal-text": "bun scripts/check-internal-text.mjs"
   },
   "type": "module"
 }

@@ -15,7 +15,9 @@ formForName,
 generateFromName,
 fallbackSkillDesc,
 isPsychicSpecies,
-normalizeOriginalSkills, // nda-original-skill-fix-v1
+normalizeOriginalSkills,
+stripCardTextFields,
+stripInternalMarkers,
 remapOriginalRawHp,
 remapOriginalStoredHp,
 remapStoredHp,
@@ -1708,7 +1710,7 @@ const unifyElementId = (el: string): string =>
 // nda-heat-unify-v1: 所持済み旧カードの説明文中の属性用法
 // 「ファイア」も応答時に「ヒート」へ（固有名詞は除外）。
 const heatDesc = (s: string | null | undefined): string | null =>
-  s == null ? null : s.replace(/ファイア(?=属性|タイプ|の|・|わざ|威力|ダメージ|から|を|に|が|は|と|、|。|以外|無効|被ダメ|与ダメ|30%|×)/g, "ヒート");
+  s == null ? null : stripInternalMarkers(s.replace(/ファイア(?=属性|タイプ|の|・|わざ|威力|ダメージ|から|を|に|が|は|と|、|。|以外|無効|被ダメ|与ダメ|30%|×)/g, "ヒート"), true); // nda-internal-text-strip-v1
 
 // ---- レアリティ再編 (player request 2026-12-15) ----
 // Rarity is now exactly six tiers — N / R / SR / SSR / UR /
@@ -2162,8 +2164,8 @@ async function toCard(ctx: Ctx, row: CardRow) {
     : null;
   return {
     id: row.id,
-    name: fixed.appearance.species === "serena-awakened" ? "セーニャ" : row.name, // nda-senya-v1 覚醒も名前はセーニャのまま
-    epithet: isJaneEx ? fixed.epithet : sushi && !isFixed ? sushi.epithet : row.epithet, // nda-ex-jane-formal-v1
+    name: stripInternalMarkers(fixed.appearance.species === "serena-awakened" ? "セーニャ" : row.name), // nda-senya-v1 覚醒も名前はセーニャのまま
+    epithet: stripInternalMarkers(isJaneEx ? fixed.epithet : sushi && !isFixed ? sushi.epithet : row.epithet, true), // nda-ex-jane-formal-v1
     classId: row.classId,
     elementId: isJaneEx ? elOf(fixed.elementId) : elOf(row.elementId), // nda-ex-jane-formal-v1
     rarity: rowStrengthRarity(row),
@@ -2187,7 +2189,7 @@ async function toCard(ctx: Ctx, row: CardRow) {
       species: fixed.appearance.species, epithet: fixed.epithet, abilityName: fixed.abilityName, skill1Name: fixed.skill1Name, // nda-ex-jane-formal-v1
     }) + (row.defBoost ?? 0),
     spd: (fixed.appearance.species === "saitama" ? 99 : isJaneEx ? fixed.spd : row.spd) + (row.spdBoost ?? 0), // nda-saitama-ur99-v1 / nda-ex-jane-formal-v1
-    skill1Name: isJaneEx ? fixed.skill1Name : origSkills ? origSkills.skill1Name : row.skill1Name, // nda-ex-jane-formal-v1 // nda-original-skill-fix-v1
+    skill1Name: stripInternalMarkers(isJaneEx ? fixed.skill1Name : origSkills ? origSkills.skill1Name : row.skill1Name), // nda-ex-jane-formal-v1 // nda-original-skill-fix-v1
     skill1Power: isJaneEx ? fixed.skill1Power : origSkills ? origSkills.skill1Power : row.skill1Power, // nda-original-skill-fix-v1
     // Every card shows ability/skill descriptions in its
     // detail (2026-12-16): empty stored text is filled too,
@@ -2196,13 +2198,13 @@ async function toCard(ctx: Ctx, row: CardRow) {
       isFixed ? fixed.skill1Desc?.trim() || fallbackSkillDesc(row.skill1Name) : origSkills?.skill1Desc), // nda-original-skill-fix-v1
     // Cards stored before skill elements existed count as type-matched.
     skill1Element: skillElOf(isJaneEx ? fixed.skill1Element : row.skill1Element ?? row.elementId), // nda-ex-jane-formal-v1
-    skill2Name: isJaneEx ? fixed.skill2Name : origSkills ? origSkills.skill2Name : row.skill2Name, // nda-ex-jane-formal-v1 // nda-original-skill-fix-v1
+    skill2Name: stripInternalMarkers(isJaneEx ? fixed.skill2Name : origSkills ? origSkills.skill2Name : row.skill2Name), // nda-ex-jane-formal-v1 // nda-original-skill-fix-v1
     skill2Power: isJaneEx ? fixed.skill2Power : origSkills ? origSkills.skill2Power : row.skill2Power, // nda-original-skill-fix-v1
     skill2Desc: row.skill2Name
       ? heatDesc(isFixed ? fixed.skill2Desc?.trim() || fallbackSkillDesc(row.skill2Name) : origSkills?.skill2Desc) // nda-original-skill-fix-v1
       : null,
     skill2Element: skillElOf(isJaneEx ? fixed.skill2Element : row.skill2Element ?? row.elementId), // nda-ex-jane-formal-v1
-    abilityName: isFixed ? fixed.abilityName : (row.abilityName ?? (row.classId === "item" ? null : `${row.name.replace(/（[^）]*）/g, "")}の意地`)),
+    abilityName: stripInternalMarkers(isFixed ? fixed.abilityName : (row.abilityName ?? (row.classId === "item" ? null : `${row.name.replace(/（[^）]*）/g, "")}の意地`))) || null,
     abilityDesc:
       row.classId === "item"
         ? null
@@ -2266,7 +2268,7 @@ async function toCard(ctx: Ctx, row: CardRow) {
 }
 
 async function insertGenerated(ctx: Ctx, gen0: GeneratedCard, aiDesigned = false) {
-  const gen = normalizeOriginalSkills(gen0); // nda-original-skill-fix-v1 保存前に直す
+  const gen = stripCardTextFields(normalizeOriginalSkills(gen0)); // nda-original-skill-fix-v1 nda-internal-text-strip-v1 保存前に直す
   const db = ctx.db<typeof schema>();
   const result = await db
     .insert(schema.cards)
@@ -2554,7 +2556,7 @@ function canonicalDesignFromJson(
     const appearance = (raw.appearance ?? {}) as Record<string, unknown>;
     const scene = (raw.scene ?? {}) as Record<string, unknown>;
     const rarity = str(raw.rarity, fallback.rarity);
-    return normalizeOriginalSkills(applyGenericMechanics({
+    return stripCardTextFields(normalizeOriginalSkills(applyGenericMechanics({
       name,
       epithet: str(raw.epithet, fallback.epithet).slice(0, 24), // nda-original-same-name-v1
       classId: str(raw.classId, fallback.classId),
@@ -2598,7 +2600,7 @@ function canonicalDesignFromJson(
         effect: pickEnum(str(scene.effect, fallback.scene.effect), AI_EFFECTS, fallback.scene.effect),
         effectColor: str(scene.effectColor, fallback.scene.effectColor),
       },
-    })); // nda-original-skill-fix-v1 台帳の旧オリジナルも読み込み時に直す
+    }))); // nda-original-skill-fix-v1 nda-internal-text-strip-v1 台帳の旧オリジナルも読み込み時に直す
   } catch {
     return null;
   }

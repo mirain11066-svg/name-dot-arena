@@ -13,6 +13,41 @@ export function normalizeRarity(r: string | null | undefined): Rarity {
   return (["normal","rare","sr","ultra","legend","lr"].includes(r ?? "") ? r : "normal") as Rarity;
 }
 
+// nda-internal-text-strip-v1: 内部マーカー・コメント断片・
+// ファイル名がカード名/二つ名/わざ名/説明文に混ざっても、
+// 表示・保存・引き継ぎのどこでも出ないよう落とす。
+// bare=true は説明文・二つ名用で、裸の nda-xxx-vN や
+// ファイル名トークンも落とす。名前系は bare=false で
+// コメント断片だけ落とし、正規の名前は変えない。
+export function stripInternalMarkers(
+  t: string | null | undefined,
+  bare = false,
+): string {
+  if (!t) return "";
+  let out = t
+    .replace(/\s*\/\*[^*]*\*\//g, "")
+    .replace(/\s*\/\/\s*nda-[\w-]*.*$/gm, "")
+    .replace(/\s*\/\/\s*[A-Za-z][\w.-]*\.(?:tsx?|jsx?|mjs|cjs|json|css)\b.*$/gm, "");
+  if (bare) {
+    out = out
+      .replace(/\s*[（(]\s*nda-[a-z0-9]+(?:-[a-z0-9]+)*\s*[）)]/g, "")
+      .replace(/\s*\bnda-[a-z0-9]+(?:-[a-z0-9]+)+\b/g, "")
+      .replace(/\s*\b[\w-]+\.(?:tsx|ts|jsx|js|mjs|cjs)\b/g, "");
+  }
+  return out.replace(/[ \t]{2,}/g, " ").trim();
+}
+export function stripCardTextFields<T extends Record<string, unknown>>(card: T): T {
+  if (!card || typeof card !== "object") return card;
+  const out: Record<string, unknown> = { ...card };
+  for (const k of ["name", "skill1Name", "skill2Name", "abilityName"]) {
+    if (typeof out[k] === "string") out[k] = stripInternalMarkers(out[k] as string);
+  }
+  for (const k of ["epithet", "skill1Desc", "skill2Desc", "abilityDesc"]) {
+    if (typeof out[k] === "string") out[k] = stripInternalMarkers(out[k] as string, true);
+  }
+  return out as T;
+}
+
 export type BodyForm =
   | "humanoid"
   | "slime"

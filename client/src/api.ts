@@ -7,6 +7,7 @@
 
 import type { Actions } from "../../server/src/actions";
 import { ndaConfig } from "./nda-config";
+import { stripCardTextFields } from "../../server/src/card-core";
 
 type Api = {
   [K in keyof Actions]: Actions[K] extends {
@@ -82,7 +83,23 @@ async function callRemote(action: string, args: unknown): Promise<unknown> {
         `サーバーに接続できませんでした (${res.status})`,
     );
   }
-  return data.result;
+  return stripCardTextDeep(data.result);
+}
+
+// nda-internal-text-strip-v1: サーバー応答・ローカル応答の
+// どこにカードが入っていても、内部マーカー・コメント断片を
+// 画面へ渡す前に落とす（所持旧カード・オンライン相手含む）。
+function stripCardTextDeep(v: unknown): unknown {
+  if (Array.isArray(v)) return v.map(stripCardTextDeep);
+  if (v && typeof v === "object") {
+    const o = v as Record<string, unknown>;
+    const out: Record<string, unknown> = {};
+    for (const [k, val] of Object.entries(o)) out[k] = stripCardTextDeep(val);
+    return "skill1Name" in out || "skill1Desc" in out || "abilityDesc" in out
+      ? stripCardTextFields(out)
+      : out;
+  }
+  return v;
 }
 
 export const api = new Proxy(
@@ -100,14 +117,14 @@ export const api = new Proxy(
           const a = args as { cardIds: number[] };
           args = { ...a, cardIds: a.cardIds.filter((id) => id > 0) };
         }
-        if (apiBase) return callRemote(prop, args);
+        if (apiBase) return callRemote(prop, stripCardTextDeep(args));
         // nda-iframe-boot-v2: ローカルバックエンドは全カード定義
         // 約17MBを含む。apiBase有り(通常公開)では一切読まず、
         // 起動をiframe/iPhoneでも止めない。空の時だけ後読み。
         const { localActions } = await import("./local-backend");
         const fn = localActions[prop];
         if (!fn) throw new Error(`未対応の操作です: ${prop}`);
-        return fn(args ?? {});
+        return stripCardTextDeep(await fn(stripCardTextDeep(args ?? {})));
       };
     },
   },

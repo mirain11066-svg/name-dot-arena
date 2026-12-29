@@ -9,7 +9,7 @@ export * from "./card-core";
 import {
 CLASSES, CLOTHS, ELEMENTS, ELEMENT_COLORS, ELEMENT_EPITHETS, ELEMENT_SKILLS, EYES, HAIRS,
 NEUTRAL_EPITHETS, RARITY_MULT, SKINS, clampHp, defenseForCard, formForName, hashName, mulberry32, pick,
-normalizeRarity, remapOriginalRawHp, remapRawHp, rollRarity, scalePinnedHp, sceneForElement, sushiKindForName
+normalizeRarity, remapOriginalRawHp, stripCardTextFields, remapRawHp, rollRarity, scalePinnedHp, sceneForElement, sushiKindForName
 } from "./card-core";
 import {
 AIPOM_NAMES, AMBIPOM_NAMES, AMPHAROS_NAMES, ARIADOS_NAMES, AZUMARILL_NAMES, BAYLEEF_NAMES,
@@ -7584,7 +7584,7 @@ function normalizeOriginalSkills(gen) {
 function generateFromName(rawName) {
   const card = normalizeOriginalSkills(ensureCardDescriptions(applyGenericMechanics(remapHpForBalance(withPsychicElement(generateFromNameInner(rawName)))))); // nda-original-skill-fix-v1
   // nda-sp-abolish-v1: only N/R/SR/SSR/UR/LR ever leave here.
-  return { ...card, rarity: normalizeRarity(card.rarity) };
+  return stripCardTextFields({ ...card, rarity: normalizeRarity(card.rarity) }); // nda-internal-text-strip-v1
 }
 
 // generateFromNameInner is exported for scripts/check-data.mjs

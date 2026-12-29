@@ -1,3 +1,5 @@
+import { stripCardTextFields, stripInternalMarkers } from "../../server/src/card-core";
+export { stripCardTextFields, stripInternalMarkers };
 import { KAMEN_RIDER_EFFECTS } from "./kamen-rider-effects";
 import { SENTAI_EFFECTS } from "./sentai-effects";
 import { PRECURE_EFFECTS } from "./precure-effects";
@@ -242,7 +244,9 @@ export function defenseOf(c: {
 
 export function normalizeDescText(t: string | null | undefined): string {
   if (!t) return "";
-  return t
+  // nda-internal-text-strip-v1: 所持旧カードの説明に内部
+  // マーカー・コメント断片が残っていても表示・判定に出さない。
+  return stripInternalMarkers(t, true)
     .replaceAll("HPが半分以下になると変身し、こうげき・すばやさが2段階上がり、与えるダメージが1.2倍になる（1回のみ）。", "HPが半分以下になると変身し、覚醒した姿の別カードになる（1回のみ）。イラスト・ステータス・アビリティ・わざが変わる。") // nda-generic-transform-v1 旧所持も新仕様表示
     .replaceAll("％", "%")
     .replaceAll("ダメージアップ", "与ダメ")
@@ -14058,7 +14062,8 @@ export const RARITY_STARS: Record<string, string> = { none: "",
 // array, UTF-8 encoded and base64url-wrapped behind an "NC1." prefix, so
 // another player can scan it and summon the very same card. ASCII-only,
 // so any QR reader returns it byte-for-byte.
-export function encodeCardCode(f: Fighter): string {
+export function encodeCardCode(f0: Fighter): string {
+  const f = stripCardTextFields(f0 as unknown as Record<string, unknown>) as unknown as Fighter; // nda-internal-text-strip-v1
   const a = f.appearance;
   const s = f.scene;
   const data = [
@@ -14110,7 +14115,7 @@ export function decodeCardCode(text: string): Fighter | null {
     const name = codeStr(data[1]);
     if (!name) return null;
     const species = codeStr(ap[1]);
-    return {
+    return stripCardTextFields({
       name,
       epithet: codeStr(data[2]),
       classId: codeStr(data[3], "monster"),
@@ -14158,7 +14163,7 @@ export function decodeCardCode(text: string): Fighter | null {
           : "sparkles") as Fighter["scene"]["effect"],
         effectColor: codeStr(sc[4], "#c8ccd8"),
       },
-    };
+    }) as unknown as Fighter; // nda-internal-text-strip-v1 旧QRの内部文字列も落とす
   } catch {
     return null;
   }

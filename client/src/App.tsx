@@ -987,7 +987,7 @@ function SummonCardDetail({ card, meta }: { card: Card; meta?: string }) {
                     </span>
                     <span className="dqw-skill-meta">
                       {ELEMENT_NAMES[sk.element ?? card.elementId] ?? sk.element ?? card.elementId}／
-                      {healOrReviveKindForDesc(sk.name, skillDescOrFallback(sk.desc, sk.name)) === "heal" ? `回復・${skillScopeMarkForDesc(sk.name, species, i + 1, skillDescOrFallback(sk.desc, sk.name), sk.power)}` : healOrReviveKindForDesc(sk.name, skillDescOrFallback(sk.desc, sk.name)) === "revive" ? `蘇生・${skillScopeMarkForDesc(sk.name, species, i + 1, skillDescOrFallback(sk.desc, sk.name), sk.power)}` : `${skillRangeMarkForDesc(sk.name, species, i + 1, sk.desc)}・${skillScopeMarkForDesc(sk.name, species, i + 1, sk.desc, sk.power)}`} // nda-scope-align-v1 // nda-original-skill-fix-v1
+                      {healOrReviveKindForDesc(sk.name, skillDescOrFallback(sk.desc, sk.name)) === "heal" ? `回復・${skillScopeMarkForDesc(sk.name, species, i + 1, skillDescOrFallback(sk.desc, sk.name), sk.power)}` : healOrReviveKindForDesc(sk.name, skillDescOrFallback(sk.desc, sk.name)) === "revive" ? `蘇生・${skillScopeMarkForDesc(sk.name, species, i + 1, skillDescOrFallback(sk.desc, sk.name), sk.power)}` : `${skillRangeMarkForDesc(sk.name, species, i + 1, sk.desc)}・${skillScopeMarkForDesc(sk.name, species, i + 1, sk.desc, sk.power)}`} {/* nda-scope-align-v1 nda-original-skill-fix-v1 nda-internal-text-strip-v1 */}
                     </span>
                   </p>
                   <StatusText text={skillDescOrFallback(sk.desc, sk.name)} className="dqw-desc block" />
