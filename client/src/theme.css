@@ -19321,3 +19321,77 @@ button[aria-label^="ソロプレイ（モードセレクト"]:focus-visible {
 @media (min-width:1024px){
   .topbar-ticket{padding-left:12px !important;padding-right:12px !important}
 }
+
+/* nda-mode-collection-deck-dot-v1 / nda-title-share-dot-v1
+   (2026-12-29 未來指示): モードセレクト戻る・コレクション・
+   デッキ編成・タイトル目的文・共有をゲーム風シンプルドットに
+   統一。白＋空色＋金、太い輪郭・硬い影・四角。機能・配置・
+   9/15/30表示・属性アイコン・下部名前星レアLv・追加/外す/
+   保存・詳細導線は不変。 */
+.nda-mode-back-dot, .tv4-share {
+  background:
+    radial-gradient(rgba(56,189,248,.22) 1.2px, transparent 1.5px) 0 0 / 8px 8px,
+    linear-gradient(180deg,#ffffff 0 48%,#d9f1ff 49% 100%) !important;
+  border: 3px solid #5a3a00 !important; border-radius: 0 !important;
+  box-shadow: 0 4px 0 #5a3a00, inset 0 2px 0 #fff !important;
+  color: #5a3a00 !important; text-shadow: 1.5px 1.5px 0 #fff3cf !important;
+}
+.nda-mode-select-banner {
+  border: 3px solid #5a3a00 !important; border-radius: 0 !important;
+  box-shadow: 0 5px 0 #5a3a00, inset 0 2px 0 rgba(255,255,255,.8) !important;
+}
+.tv4-purpose {
+  background:
+    radial-gradient(rgba(56,189,248,.20) 1.2px, transparent 1.5px) 0 0 / 8px 8px,
+    linear-gradient(180deg,#ffffff 0 48%,#fff3cf 49% 100%) !important;
+  border: 3px solid #5a3a00 !important; border-radius: 0 !important;
+  box-shadow: 0 4px 0 #5a3a00, inset 0 2px 0 #fff !important;
+  color: #5a3a00 !important; text-shadow: 1.5px 1.5px 0 #ffffff !important;
+  max-width: min(92vw, 720px) !important; overflow-wrap: anywhere;
+}
+/* コレクション: ハブ・進み具合・分類タブ・フィルタ */
+.collection-hero-panel, .hub-entry,
+.nda-collection-pop section[aria-label="コレクションの進み具合"] {
+  background:
+    radial-gradient(rgba(56,189,248,.16) 1.2px, transparent 1.5px) 0 0 / 9px 9px,
+    linear-gradient(180deg,#ffffff 0 48%,#e3f4ff 49% 100%) !important;
+  border: 3px solid #5a3a00 !important; border-radius: 0 !important;
+  box-shadow: 0 5px 0 #5a3a00, inset 0 2px 0 #fff !important;
+}
+.hub-entry span { color: #20303c !important; text-shadow: 1.5px 1.5px 0 #fff3cf !important; }
+.collection-chip { border-radius: 0 !important; border: 2px solid #5a3a00 !important; box-shadow: 0 3px 0 #5a3a00 !important; }
+.nda-collection-pop [role="tablist"] [role="tab"] {
+  border-radius: 0 !important; border: 2.5px solid #5a3a00 !important;
+  background: linear-gradient(180deg,#ffffff 0 48%,#d9f1ff 49%) !important;
+  color: #5a3a00 !important; box-shadow: 0 3px 0 #5a3a00 !important;
+}
+.nda-collection-pop [role="tablist"] [role="tab"][aria-selected="true"] {
+  background: linear-gradient(180deg,#fff7d6 0 48%,#ffe27a 49%) !important;
+}
+.card-filter-bar button, .card-filter-bar select, .card-filter-bar input {
+  border-radius: 0 !important; border: 2.5px solid #5a3a00 !important;
+  box-shadow: 0 3px 0 #5a3a00 !important;
+}
+/* デッキ編成: パネルとボタン */
+.deck-edit-screen .rounded-2xl, .deck-editing-screen .rounded-2xl,
+.deck-edit-screen .excite-panel, .deck-editing-screen .excite-panel {
+  background:
+    radial-gradient(rgba(56,189,248,.14) 1.2px, transparent 1.5px) 0 0 / 9px 9px,
+    linear-gradient(180deg,#ffffff 0 48%,#e3f4ff 49% 100%) !important;
+  border: 3px solid #5a3a00 !important; border-radius: 0 !important;
+  box-shadow: 0 5px 0 #5a3a00, inset 0 2px 0 #fff !important;
+  color: #20303c !important;
+}
+.deck-edit-screen button, .deck-editing-screen button,
+.deck-edit-screen input, .deck-editing-screen input,
+.deck-edit-screen select, .deck-editing-screen select {
+  border-radius: 0 !important;
+}
+.deck-edit-screen .excite-btn, .deck-editing-screen .excite-btn {
+  border: 3px solid #5a3a00 !important;
+  box-shadow: 0 4px 0 #5a3a00, inset 0 2px 0 rgba(255,255,255,.75) !important;
+}
+@media (max-width: 640px) {
+  .collection-hero-panel { padding-inline: 10px !important; }
+  .hub-entry { padding-inline: 12px !important; }
+}
