@@ -858,6 +858,7 @@ export type ExtraCfg = {
 export function defenseForCard(c: {
   name: string; hp: number; atk: number; spd: number;
   classId?: string; elementId?: string; subElementId?: string | null;
+  species?: string; epithet?: string; abilityName?: string | null; skill1Name?: string;
 }): number {
   const classBonus: Record<string, number> = {
     knight: 8, golem: 8, fighter: 5, dragoon: 5, robot: 5,
@@ -894,6 +895,7 @@ export function defenseForCard(c: {
   if (c.name === "ハバタクカミ") return 35; // nda-fluttermane-v2 指定ぼうぎょ35
   if (c.name === "ベラトリックス・レストレンジ") return 34; // nda-bellatrix-v1 指定ぼうぎょ34
   if (c.name === "ドラム") return 36; // nda-drum-vivant-v2 指定ぼうぎょ36
+  if (c.name === "ジェーン・ドゥ" && (c.species === "zzjane-ex" || c.epithet === "パッションの舞踏者" || c.abilityName === "パッション" || c.skill1Name === "サルコウジャンプ")) return 38; // nda-ex-jane-formal-v1 EX正式ぼうぎょ38（同名のためEX判別）
   if (c.name === "ジェーン・ドゥ") return 35; // nda-jane-doe-v2 指定ぼうぎょ35
   if (c.name === "リンドヴェルヌ・サンブリンガー") return 42; // nda-lindverne-v1 指定ぼうぎょ42
   if (c.name === "もつあきのガキ") return 30; // nda-motsuaki-gaki-v1 指定ぼうぎょ30

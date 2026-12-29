@@ -122,6 +122,8 @@ export function defenseOf(c: {
   name: string; hp: number; atk: number; spd: number;
   classId?: string; elementId?: string; subElementId?: string | null;
   cardLv?: number;
+  epithet?: string; abilityName?: string | null; skill1Name?: string;
+  appearance?: { species?: string } | null;
 }): number {
   // nda-card-level-v1: Lvが上がるとぼうぎょも上がる（+floor((Lv-1)/8)、Lv100で+12）
   const lvBonus = c.cardLv ? Math.floor((Math.max(1, Math.min(100, c.cardLv)) - 1) / 8) : 0;
@@ -140,6 +142,7 @@ export function defenseOf(c: {
   if (c.name === "ハバタクカミ") return 35 + lvBonus; // nda-fluttermane-v2 指定ぼうぎょ35
   if (c.name === "ベラトリックス・レストレンジ") return 34 + lvBonus; // nda-bellatrix-v1 指定ぼうぎょ34
   if (c.name === "ドラム") return 36 + lvBonus; // nda-drum-vivant-v2 指定ぼうぎょ36
+  if (c.name === "ジェーン・ドゥ" && (c.appearance?.species === "zzjane-ex" || c.epithet === "パッションの舞踏者" || c.abilityName === "パッション" || c.skill1Name === "サルコウジャンプ")) return 38 + lvBonus; // nda-ex-jane-formal-v1 EX正式ぼうぎょ38（同名のためEX判別）
   if (c.name === "ジェーン・ドゥ") return 35 + lvBonus; // nda-jane-doe-v2 指定ぼうぎょ35
   if (c.name === "リンドヴェルヌ・サンブリンガー") return 42 + lvBonus; // nda-lindverne-v1 指定ぼうぎょ42
   if (c.name === "もつあきのガキ") return 30 + lvBonus; // nda-motsuaki-gaki-v1 指定ぼうぎょ30

@@ -164,6 +164,24 @@ function load(): Store {
       for (const c of s.cards ?? []) c.rarity = normalizeRarity(c.rarity);
       for (const col of s.myColle?.collections ?? [])
         for (const c of col.cards ?? []) c.rarity = normalizeRarity(c.rarity);
+      // nda-ex-jane-formal-v1: 暫定仕様でEX化済みの所持カードを
+      // 乃木憂助正式仕様へ寄せる（Lv・ドーピング値は保持）。
+      const fixJaneEx = (c: StoredCard) => {
+        if (c.appearance?.species !== "zzjane-ex") return;
+        Object.assign(c, {
+          epithet: "パッションの舞踏者", hp: 1045, atk: 48, def: 38, spd: 50,
+          elementId: "brave", subElementId: "dark",
+          skill1Name: "サルコウジャンプ", skill1Power: 288, skill1Element: "brave",
+          skill1Desc: "サルコウジャンプで相手1体へ近距離から跳びかかる。30%の確率で相手をひるみ状態にする。",
+          skill2Name: "ファイナルカーテン", skill2Power: 140, skill2Element: "dark",
+          skill2Desc: "ファイナルカーテンで敵全体へ遠距離から斬り込み、それぞれ10%の確率で混乱状態にする。使った後は2ターン使えない。",
+          abilityName: "パッション",
+          abilityDesc: "自分の攻撃がヒットした時、30%の確率で自分のこうげきとすばやさが1段階上がる。",
+        });
+      };
+      for (const c of s.cards ?? []) fixJaneEx(c);
+      for (const col of s.myColle?.collections ?? [])
+        for (const c of col.cards ?? []) fixJaneEx(c);
       return s;
     }
   } catch {
@@ -571,7 +589,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     return { titleId: title.id, titleName: title.name };
   },
 
-  // nda-ex-evolve-v1: 5000ジュエルでEX化、レアリティ不変（暫定仕様）
+  // nda-ex-evolve-v1: 5000ジュエルでEX化、レアリティ不変（nda-ex-jane-formal-v1 乃木憂助正式仕様）
   async exEvolveCard(args) {
     const s = db();
     const card = s.cards.find((c) => c.id === args.cardId);
@@ -581,13 +599,14 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     if (s.coins < cost) throw new Error(`ジュエルが足りないよ。EX化は5,000ジュエル（今 ${s.coins.toLocaleString()}ジュエル）`);
     s.coins -= cost;
     Object.assign(card, {
-      epithet: "EX・潜入捜査官", hp: 1150, atk: 48, def: 38, spd: 52,
-      skill1Name: "刃の狂舞踏", skill1Power: 300,
-      skill1Desc: "刃を狂ったように舞わせて相手1体へ近距離から斬りかかる。40%の確率で相手をひるみ状態にする。",
-      skill2Name: "終幕のグランドフィナーレ", skill2Power: 150,
-      skill2Desc: "終幕のグランドフィナーレで敵全体へ近距離から斬り込む。それぞれ20%の確率で相手を混乱状態にする。使った後は2ターン使えない。",
-      abilityName: "洞察・EX",
-      abilityDesc: "状態異常の相手へのクリティカル率が大きく上がる。攻撃された時、40%の確率で回避する（1ターンに1回まで）。",
+      epithet: "パッションの舞踏者", hp: 1045, atk: 48, def: 38, spd: 50,
+      elementId: "brave", subElementId: "dark",
+      skill1Name: "サルコウジャンプ", skill1Power: 288, skill1Element: "brave",
+      skill1Desc: "サルコウジャンプで相手1体へ近距離から跳びかかる。30%の確率で相手をひるみ状態にする。",
+      skill2Name: "ファイナルカーテン", skill2Power: 140, skill2Element: "dark",
+      skill2Desc: "ファイナルカーテンで敵全体へ遠距離から斬り込み、それぞれ10%の確率で混乱状態にする。使った後は2ターン使えない。",
+      abilityName: "パッション",
+      abilityDesc: "自分の攻撃がヒットした時、30%の確率で自分のこうげきとすばやさが1段階上がる。",
     });
     card.appearance = { ...card.appearance, species: "zzjane-ex", exUnlocked: true } as typeof card.appearance;
     delete card.artUrl;

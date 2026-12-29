@@ -2096,6 +2096,7 @@ function rowStrengthRarity(row: CardRow): StrengthRarity {
       atk: row.atk, spd: row.spd, classId: row.classId,
       elementId,
       subElementId: isFixed ? fixed.subElementId : row.subElementId,
+      species: fixed.appearance.species, epithet: fixed.epithet, abilityName: fixed.abilityName, skill1Name: fixed.skill1Name, // nda-ex-jane-formal-v1
     }) + (row.defBoost ?? 0),
     spd: (fixed.appearance.species === "saitama" ? 99 : row.spd) + (row.spdBoost ?? 0),
     skill1Power: row.skill1Power,
@@ -2122,12 +2123,16 @@ async function toCard(ctx: Ctx, row: CardRow) {
     psychoSpecies && (el === "light" || el === "normal") ? "psycho" : unifyElementId(el);
   const skillElOf = (el: string): string =>
     psychoSpecies && el === "light" ? "psycho" : unifyElementId(el);
+  // nda-ex-jane-formal-v1: 暫定仕様でEX化済みの所持行も、表示・
+  // バトルでは乃木憂助正式仕様（二つ名・数値・わざ）へ寄せる。
+  // Lv・ドーピング値（atkBoost等）は行の値をそのまま足す。
+  const isJaneEx = fixed.appearance.species === "zzjane-ex";
   return {
     id: row.id,
     name: fixed.appearance.species === "serena-awakened" ? "セーニャ" : row.name, // nda-senya-v1 覚醒も名前はセーニャのまま
-    epithet: sushi && !isFixed ? sushi.epithet : row.epithet,
+    epithet: isJaneEx ? fixed.epithet : sushi && !isFixed ? sushi.epithet : row.epithet, // nda-ex-jane-formal-v1
     classId: row.classId,
-    elementId: elOf(row.elementId),
+    elementId: isJaneEx ? elOf(fixed.elementId) : elOf(row.elementId), // nda-ex-jane-formal-v1
     rarity: rowStrengthRarity(row),
     premium: row.premium === 1,
     effectSleeve: row.effectSleeve === "heart" || row.effectSleeve === "star" || row.effectSleeve === "sound" ? row.effectSleeve : null, // nda-effect-sleeve-v1 / nda-sound-sleeve-v1
@@ -2136,7 +2141,7 @@ async function toCard(ctx: Ctx, row: CardRow) {
     // carry old-scale HP, so fixed cards show their current
     // definition HP and the rest are remapped into band.
     hp: isFixed ? fixed.hp : remapOriginalStoredHp(row.hp, row.rarity),
-    atk: (fixed.appearance.species === "saitama" ? 99 : row.atk) + (row.atkBoost ?? 0), // nda-saitama-ur99-v1 所持済みも99
+    atk: (fixed.appearance.species === "saitama" ? 99 : isJaneEx ? fixed.atk : row.atk) + (row.atkBoost ?? 0), // nda-saitama-ur99-v1 所持済みも99 / nda-ex-jane-formal-v1
     atkBoost: row.atkBoost ?? 0,
     defBoost: row.defBoost ?? 0,
     spdBoost: row.spdBoost ?? 0,
@@ -2146,10 +2151,11 @@ async function toCard(ctx: Ctx, row: CardRow) {
       atk: row.atk, spd: row.spd, classId: row.classId,
       elementId: elOf(row.elementId),
       subElementId: isFixed ? fixed.subElementId : row.subElementId,
+      species: fixed.appearance.species, epithet: fixed.epithet, abilityName: fixed.abilityName, skill1Name: fixed.skill1Name, // nda-ex-jane-formal-v1
     }) + (row.defBoost ?? 0),
-    spd: (fixed.appearance.species === "saitama" ? 99 : row.spd) + (row.spdBoost ?? 0), // nda-saitama-ur99-v1
-    skill1Name: sushi && !isFixed ? sushi.skill : row.skill1Name,
-    skill1Power: row.skill1Power,
+    spd: (fixed.appearance.species === "saitama" ? 99 : isJaneEx ? fixed.spd : row.spd) + (row.spdBoost ?? 0), // nda-saitama-ur99-v1 / nda-ex-jane-formal-v1
+    skill1Name: isJaneEx ? fixed.skill1Name : sushi && !isFixed ? sushi.skill : row.skill1Name, // nda-ex-jane-formal-v1
+    skill1Power: isJaneEx ? fixed.skill1Power : row.skill1Power,
     // Every card shows ability/skill descriptions in its
     // detail (2026-12-16): empty stored text is filled too,
     // not only null.
@@ -2157,14 +2163,14 @@ async function toCard(ctx: Ctx, row: CardRow) {
       (isFixed ? fixed.skill1Desc : row.skill1Desc)?.trim() ||
       fallbackSkillDesc(row.skill1Name)),
     // Cards stored before skill elements existed count as type-matched.
-    skill1Element: skillElOf(row.skill1Element ?? row.elementId),
-    skill2Name: row.skill2Name,
-    skill2Power: row.skill2Power,
+    skill1Element: skillElOf(isJaneEx ? fixed.skill1Element : row.skill1Element ?? row.elementId), // nda-ex-jane-formal-v1
+    skill2Name: isJaneEx ? fixed.skill2Name : row.skill2Name, // nda-ex-jane-formal-v1
+    skill2Power: isJaneEx ? fixed.skill2Power : row.skill2Power,
     skill2Desc: row.skill2Name
       ? heatDesc((isFixed ? fixed.skill2Desc : row.skill2Desc)?.trim() ||
         fallbackSkillDesc(row.skill2Name))
       : null,
-    skill2Element: skillElOf(row.skill2Element ?? row.elementId),
+    skill2Element: skillElOf(isJaneEx ? fixed.skill2Element : row.skill2Element ?? row.elementId), // nda-ex-jane-formal-v1
     abilityName: isFixed ? fixed.abilityName : (row.abilityName ?? (row.classId === "item" ? null : `${row.name.replace(/（[^）]*）/g, "")}の意地`)),
     abilityDesc:
       row.classId === "item"
