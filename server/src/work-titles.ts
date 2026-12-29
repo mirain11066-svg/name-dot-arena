@@ -77,3 +77,4 @@ WORK_BY_SPECIES["zenitsu-awakened"] = "鬼滅の刃"; // nda-zenitsu-v1
 WORK_BY_SPECIES["serena"] = "ドラゴンクエストXI"; // nda-senya-v1
 WORK_BY_SPECIES["serena-awakened"] = "ドラゴンクエストXI"; // nda-senya-v1
 WORK_BY_SPECIES["veronica"] = "ドラゴンクエストXI"; // nda-senya-v1
+for (let i = 1; i <= 100; i++) WORK_BY_SPECIES[`ft${String(i).padStart(3,"0")}`] = "フェアリーテイル"; // nda-fairytail-100-v1

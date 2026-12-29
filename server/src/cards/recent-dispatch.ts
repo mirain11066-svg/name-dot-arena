@@ -109,7 +109,9 @@ import { bluelockCard } from "./bluelock-20261229"; // nda-bluelock-98-v1
 import { opmCard } from "./opm-20261229"; // nda-opm-99-v1
 import { inuyashaCard } from "./inuyasha-20261229"; // nda-inuyasha-99-v1
 import { rebornCard } from "./reborn-20261229"; // nda-reborn-97-v1
+import { fairytailCard } from "./fairytail-20261229"; // nda-fairytail-100-v1
 export function recentFixedCard(name) {
+  const ftc = fairytailCard(name); if (ftc) return ftc; // nda-fairytail-100-v1 FAIRY TAIL100枚・同名は候補経由
   const rbc = rebornCard(name); if (rbc) return rbc; // nda-reborn-97-v1 REBORN!97枚・同名は候補経由
   const iyc = inuyashaCard(name); if (iyc) return iyc; // nda-inuyasha-99-v1 犬夜叉99枚・同名は候補経由
   const opmc = opmCard(name); if (opmc) return opmc; // nda-opm-99-v1 ワンパンマン99枚・同名は候補経由
