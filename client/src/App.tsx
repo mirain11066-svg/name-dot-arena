@@ -2380,14 +2380,14 @@ function SummonView({
             黒帯ではなく、バトル画面と同じメール・あいことば・
             カバン・ミッション・フレンド・設定のアイコン列を右上に。 */}
         {!!topIcons?.length && (
-          <div className="flex w-full shrink-0 items-center justify-end gap-1.5 px-1 pb-1" aria-label="メール・あいことば・カバン・ミッション・フレンド・設定">
+          <div className="flex w-full shrink-0 items-center justify-end gap-1.5 px-2 pb-1 pt-2.5" aria-label="メール・あいことば・カバン・ミッション・フレンド・設定">
             {topIcons.map((b) => (
               <button key={b.label} type="button"
                 aria-label={b.badge ? `${b.label}（未読・未受取 ${b.badge}件）` : b.label}
                 onClick={b.go} className="rivals-top-icon relative">
                 <img src={b.art} alt="" aria-hidden="true" draggable={false} />
                 {!!b.badge && (
-                  <span aria-hidden="true" className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] font-bold text-white" style={{ background: "#e60033", boxShadow: "0 0 8px rgba(230,0,51,0.7)" }}>{b.badge}</span>
+                  <span aria-hidden="true" className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] font-bold text-white" style={{ background: "#e60033", boxShadow: "0 0 8px rgba(230,0,51,0.7)" }}>{b.badge}</span>
                 )}
               </button>
             ))}

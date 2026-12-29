@@ -231,7 +231,7 @@ function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void
         <div className="mt-2 grid grid-cols-2 gap-2" role="radiogroup" aria-label="ホームBGMを選ぶ">
           {[
             { v: "random", label: "ランダム" },
-            { v: "0", label: "いつもの曲" },
+            { v: "0", label: "アリーナ王国（いつもの曲）" }, // nda-kingdom-bgm-choice-v1 最初から選択可・設定でいつでも変更可
             { v: "1", label: "Forget-Me-Not" },
             { v: "2", label: "Spell And Hearth" },
             { v: "3", label: "コンビニコーヒー" },

@@ -111,6 +111,11 @@ import bgGrassland from "./assets/story-bg-grassland-v2.webp"; // ニディア�
 // 利用規約原文で商用・ゲーム利用・加工OK、クレジット任意を確認）。
 import storyBgmForestUrl from "./assets/story-bgm-forest.mp3";
 import storyBgmPlainsUrl from "./assets/story-bgm-plains.mp3";
+// nda-story-map-bgm-v1 (2026-12-29 未來指定「竜の森へつづく小道」):
+// ストーリーマップBGM（音楽：Otomusu https://otomusu.com/ 、
+// 利用規約 https://otomusu.com/5-2/ 原文確認済み: 商用・ゲーム
+// 利用・加工OK、クレジット任意、素材そのものの再配布は禁止）。
+import storyBgmMapUrl from "./assets/story-bgm-map.mp3";
 import bgGloria from "./assets/story-bg-gloria-v2.webp"; // グロリア山・岩山
 import bgGari from "./assets/story-bg-gari-v2.webp"; // ガリ雪原・吹雪
 import bgRugariaMt from "./assets/story-bg-rugaria-mt-v2.webp"; // ルーガリア山地・凍湖
@@ -1907,7 +1912,8 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
           // 完了した瞬間に遅れず鳴るよう取得＋デコードだけ済ませる
           void loadAudioBuffer(storyBgmForestUrl);
         }
-      } else if (adv && (adv.bg === bgForest || adv.bg === bgForestDeep)) url = storyBgmForestUrl;
+      } else if (screen === "select") url = storyBgmMapUrl; // nda-story-map-bgm-v1 マップ画面
+      else if (adv && (adv.bg === bgForest || adv.bg === bgForestDeep)) url = storyBgmForestUrl;
       else if (adv && adv.bg === bgGrassland) url = storyBgmPlainsUrl;
       else if (play && screen !== "select") {
         if (play.ep.n === 2 || play.ep.n === 3) url = storyBgmForestUrl;
@@ -2871,6 +2877,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
             ))}
           </span>
         </div>
+        <p className="mt-0.5 text-right text-[10px] font-bold text-[#7a6a4a]">音楽：Otomusu「竜の森へつづく小道」</p>
       </div>
       {/* 下部シート: 初期は場所名・メイン／サブ・出発だけ。「詳しく」で
           一覧・詳細・デッキ・報酬を開く。PCでは右パネル。 */}
