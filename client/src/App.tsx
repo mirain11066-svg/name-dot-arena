@@ -3478,6 +3478,7 @@ function CollectionView({
   openCard,
   openMyColle,
   openPaint,
+  openTrade,
 }: {
   cards: Card[];
   onSummon?: () => void;
@@ -3486,6 +3487,9 @@ function CollectionView({
   // nda-mycolle-entry-topright-v1: カード画面右上の「マイコレ」
   // から来た合図。nonceで同じ入口を何度でも開き直せる。
   openMyColle?: { nonce: number } | null;
+  // nda-trade-hub-v1: カード画面（ハブ）のマイコレとペイントの
+  // 真ん中のトレード入口から来た合図。
+  openTrade?: { nonce: number } | null;
   // A card picked on the カード hub (recent strip / showcase):
   // open its detail straight away. The nonce lets the same
   // card be opened again after closing.
@@ -3600,6 +3604,14 @@ function CollectionView({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openPaint?.nonce]);
+
+  useEffect(() => {
+    if (openTrade) {
+      setAlbumTab("trade");
+      setPage(0);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openTrade?.nonce]);
 
   useEffect(() => {
     if (openCard) setDetailId(openCard.id);
@@ -5617,6 +5629,7 @@ function CardsHubView({
   onCollection,
   onMyColle,
   onPaint,
+  onTrade,
   onOpenCard,
 }: {
   cards: Card[];
@@ -5626,6 +5639,8 @@ function CardsHubView({
   onMyColle: () => void;
   // nda-paint-v1: マイコレの横のペイント入口
   onPaint: () => void;
+  // nda-trade-hub-v1: マイコレとペイントの真ん中のトレード入口
+  onTrade: () => void;
   onOpenCard: (id: number) => void;
 }) {
   const monsters = cards.filter((c) => c.classId !== "item").length;
@@ -5649,9 +5664,13 @@ function CardsHubView({
     <div className="px-4 pt-3">
       {/* nda-mycolle-entry-topright-v1: カード画面を開いて
           すぐ右上にマイコレ入口。他UIと重ねず1行で置く。 */}
-      <div className="mx-auto mb-2.5 flex w-full max-w-sm flex-wrap justify-end gap-2 lg:max-w-4xl">
-        <PaintEntryButton onClick={onPaint} />
+      {/* nda-trade-hub-v1: カード画面にもマイコレ・トレード・
+          ペイントの3入口をこの順で置く（トレードは真ん中）。
+          スマホでも1行に収め、隣のタップ判定へ食い込まない。 */}
+      <div className="nda-album-entry-row mx-auto mb-2.5 flex w-full max-w-sm flex-nowrap justify-end gap-2 lg:max-w-4xl">
         <MyColleEntryButton onClick={onMyColle} />
+        <TradeEntryButton onClick={onTrade} />
+        <PaintEntryButton onClick={onPaint} />
       </div>
       <div className="mx-auto grid w-full max-w-sm gap-3 [&>*]:min-w-0 lg:max-w-4xl lg:grid-cols-2 lg:gap-4">
         {/* Hero: the collection at a glance — top cards fanned
@@ -7859,6 +7878,7 @@ export function App() {
   // nda-mycolle-entry-topright-v1
   const [collectionMyColle, setCollectionMyColle] = useState<{ nonce: number } | null>(null);
   const [collectionPaint, setCollectionPaint] = useState<{ nonce: number } | null>(null); // nda-paint-v1
+  const [collectionTrade, setCollectionTrade] = useState<{ nonce: number } | null>(null); // nda-trade-hub-v1
   const [battleEntry, setBattleEntry] = useState<{ mode: "cpu" | "score" | "cave" | null; nonce: number }>(() => ({ mode: peekChunkResume() === "score" ? "score" : null, nonce: 0 })); // nda-chunk-recover-v1 降臨へ戻す
   // nda-chunk-recover-v2: 読み込み失敗時に戻す入口を常に伝えておく
   // (全タブ。先読み失敗の読み直しでも元の画面へ戻る)。
@@ -8573,28 +8593,38 @@ export function App() {
             onCollection={() => {
               setCollectionMyColle(null);
               setCollectionPaint(null);
+              setCollectionTrade(null);
               setTab("collection");
             }}
             onMyColle={() => {
               setCollectionPaint(null);
+              setCollectionTrade(null);
               setCollectionMyColle({ nonce: Date.now() });
+              setTab("collection");
+            }}
+            onTrade={() => {
+              setCollectionMyColle(null);
+              setCollectionPaint(null);
+              setCollectionTrade({ nonce: Date.now() });
               setTab("collection");
             }}
             onPaint={() => {
               setCollectionMyColle(null);
+              setCollectionTrade(null);
               setCollectionPaint({ nonce: Date.now() });
               setTab("collection");
             }}
             onOpenCard={(id) => {
               setCollectionMyColle(null);
               setCollectionPaint(null);
+              setCollectionTrade(null);
               setCollectionOpen({ id, nonce: Date.now() });
               setTab("collection");
             }}
           />
         )}
         {tab === "collection" && (
-          <CollectionView cards={cards} onSummon={() => setTab("summon")} openCard={collectionOpen} openMyColle={collectionMyColle} openPaint={collectionPaint} />
+          <CollectionView cards={cards} onSummon={() => setTab("summon")} openCard={collectionOpen} openMyColle={collectionMyColle} openPaint={collectionPaint} openTrade={collectionTrade} />
         )}
         {tab === "deck" && <DeckView cards={cards} onBattleDeck={goBattleDeck} />}
         {tab === "battle" && (
