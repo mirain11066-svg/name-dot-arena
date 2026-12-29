@@ -2245,7 +2245,7 @@ async function insertGenerated(ctx: Ctx, gen: GeneratedCard, aiDesigned = false)
       abilityName: gen.abilityName,
       abilityDesc: gen.abilityDesc,
       subElementId: gen.subElementId,
-      appearance: JSON.stringify(gen.appearance),
+      appearance: JSON.stringify({ ...gen.appearance, ...((app as { exUnlocked?: boolean }).exUnlocked ? { exUnlocked: true } : {}) }), // nda-ex-revert-v1 EX解放フラグ保持
       scene: JSON.stringify(gen.scene),
       aiDesigned: aiDesigned ? 1 : 0,
     })
