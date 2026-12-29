@@ -19065,3 +19065,24 @@ button[aria-label^="ソロプレイ（モードセレクト"]:focus-visible {
   100% { transform: scale(1, 1); }
 }
 .nda-ponun { animation: ndaPonun .55s ease both; transform-origin: center bottom; }
+
+/* nda-ex-evolve-show-v1: EX化演出（虹の放射・カード登場・EXスタンプ） */
+@keyframes ndaExRays { from { transform: rotate(0deg) scale(1.4); } to { transform: rotate(360deg) scale(1.4); } }
+.nda-ex-rays { position: absolute; inset: -40%; pointer-events: none; opacity: .55;
+  background: repeating-conic-gradient(from 0deg at 50% 50%, #ff5a5a 0 8deg, #ffb84d 8deg 16deg, #ffe94d 16deg 24deg, #5aff8a 24deg 32deg, #4dc9ff 32deg 40deg, #8a5aff 40deg 48deg, #ff5ad2 48deg 56deg);
+  animation: ndaExRays 14s linear infinite; }
+@keyframes ndaExCardIn { 0% { transform: scale(.4) rotate(-6deg); filter: brightness(3) saturate(.2); opacity: 0; }
+  55% { transform: scale(1.06) rotate(1.5deg); filter: brightness(1.5); opacity: 1; }
+  100% { transform: scale(1) rotate(0); filter: none; opacity: 1; } }
+.nda-ex-card { animation: ndaExCardIn .8s cubic-bezier(.2,.9,.3,1.2) both; }
+@keyframes ndaExStamp { 0%, 45% { transform: scale(2.6) rotate(-14deg); opacity: 0; }
+  62% { transform: scale(.92) rotate(-6deg); opacity: 1; }
+  78% { transform: scale(1.08) rotate(-6deg); }
+  100% { transform: scale(1) rotate(-6deg); opacity: 1; } }
+.nda-ex-stamp { animation: ndaExStamp 1.15s ease both; }
+
+/* nda-ex-revert-show-v1: EX解除演出（光が収まって元の姿へ） */
+@keyframes ndaExRevertIn { 0% { transform: scale(1.12) rotate(3deg); filter: brightness(2.6) saturate(2); opacity: 0; }
+  55% { transform: scale(.97) rotate(-1deg); filter: brightness(1.25); opacity: 1; }
+  100% { transform: scale(1) rotate(0); filter: none; opacity: 1; } }
+.nda-ex-revert-card { animation: ndaExRevertIn .75s cubic-bezier(.2,.9,.3,1.15) both; }

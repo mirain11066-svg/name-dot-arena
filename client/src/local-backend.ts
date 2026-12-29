@@ -577,8 +577,9 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     const card = s.cards.find((c) => c.id === args.cardId);
     if (!card) throw new Error("カードが見つかりません");
     if (card.appearance?.species !== "zzjane") throw new Error(`「${card.name}」はEX化できないカードだよ`);
-    if (s.coins < 5000) throw new Error(`ジュエルが足りないよ。EX化は5,000ジュエル（今 ${s.coins.toLocaleString()}ジュエル）`);
-    s.coins -= 5000;
+    const cost = (card.appearance as { exUnlocked?: boolean })?.exUnlocked ? 0 : 5000;
+    if (s.coins < cost) throw new Error(`ジュエルが足りないよ。EX化は5,000ジュエル（今 ${s.coins.toLocaleString()}ジュエル）`);
+    s.coins -= cost;
     Object.assign(card, {
       epithet: "EX・潜入捜査官", hp: 1150, atk: 48, def: 38, spd: 52,
       skill1Name: "刃の狂舞踏", skill1Power: 300,
@@ -588,10 +589,29 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
       abilityName: "洞察・EX",
       abilityDesc: "状態異常の相手へのクリティカル率が大きく上がる。攻撃された時、40%の確率で回避する（1ターンに1回まで）。",
     });
-    card.appearance = { ...card.appearance, species: "zzjane-ex" };
+    card.appearance = { ...card.appearance, species: "zzjane-ex", exUnlocked: true } as typeof card.appearance;
     delete card.artUrl;
     save();
     return { ok: true as const, coins: s.coins, cardName: card.name };
+  },
+  async exRevertCard(args) {
+    const s = db();
+    const card = s.cards.find((c) => c.id === args.cardId);
+    if (!card) throw new Error("カードが見つかりません");
+    if (card.appearance?.species !== "zzjane-ex") throw new Error(`「${card.name}」はEX化していないよ`);
+    Object.assign(card, {
+      epithet: "潜入捜査官", hp: 1005, atk: 44, def: 35, spd: 47,
+      skill1Name: "刃の舞踏", skill1Power: 272,
+      skill1Desc: "刃を舞うように振るって相手1体へ近距離から斬りかかる。30%の確率で相手をひるみ状態にする。",
+      skill2Name: "終幕のカーテンコール", skill2Power: 128,
+      skill2Desc: "終幕のカーテンコールで敵全体へ近距離から斬り込む。それぞれ10%の確率で相手を混乱状態にする。",
+      abilityName: "洞察",
+      abilityDesc: "状態異常の相手へのクリティカル率が上がる。攻撃された時、30%の確率で回避する（1ターンに1回まで）。",
+    });
+    card.appearance = { ...card.appearance, species: "zzjane", exUnlocked: true } as typeof card.appearance;
+    delete card.artUrl;
+    save();
+    return { ok: true as const, cardName: card.name };
   },
   async buyPremiumSeal() {
     const s = db();

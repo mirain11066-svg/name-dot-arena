@@ -55,6 +55,12 @@ import homeBgm5Url from "./assets/home-bgm-midnight.mp3";
 import homeBgm6Url from "./assets/home-bgm-firefly-stream.mp3";
 // nda-home-bgm-random-v6: ランダムなホームBGM7つ目 ChillLofi（未來添付2026-12-20）
 import homeBgm7Url from "./assets/home-bgm-chill-lofi.mp3";
+// nda-kingdom-bgm-otomusu-v1 (2026-12-29 未來指定「城下町の早かご」):
+// アリーナ王国の通常BGM（音楽：Otomusu https://otomusu.com/ 、
+// 利用規約 https://otomusu.com/5-2/ 原文確認済み: 商用・ゲーム
+// 利用・加工OK、クレジット任意、素材そのものの再配布は禁止）。
+// 従来の曲も設定から最初から選択可能（いつでも変更可）。
+import homeBgmKingdomUrl from "./assets/home-bgm-kingdom.mp3";
 // nda-hiun-city-bgm-v1: SPカード「ヒウンシティ」入手で解放される
 // ホームBGM「ヒウンシティ」（未來添付・音圧上げ＋音量控えめ版）
 import hiunCityBgmUrl from "./assets/home-bgm-hiun-city.mp3";
@@ -3245,11 +3251,73 @@ function MilestoneBar({ count }: { count: number }) {
 function ExEvolveButton({ card }: { card: Card }) {
   const queryClient = useQueryClient();
   const [confirming, setConfirming] = useState(false);
+  const [exShow, setExShow] = useState(false); // nda-ex-evolve-show-v1
+  const [revertShow, setRevertShow] = useState(false); // nda-ex-revert-show-v1
   const species = (card.appearance as Appearance).species ?? "";
+  const exUnlocked = !!(card.appearance as Appearance & { exUnlocked?: boolean }).exUnlocked;
   const exEvolve = useMutation({
     mutationFn: async () => await api.exEvolveCard({ cardId: card.id }),
-    onSuccess: () => { setConfirming(false); void queryClient.invalidateQueries(); },
+    onSuccess: () => { setConfirming(false); setExShow(true); void queryClient.invalidateQueries(); },
   });
+  const exRevert = useMutation({
+    mutationFn: async () => await api.exRevertCard({ cardId: card.id }),
+    onSuccess: () => { setConfirming(false); setRevertShow(true); void queryClient.invalidateQueries(); },
+  });
+  if (revertShow) {
+    const baseArt = FULL_CARD_ART[species.replace(/-ex$/, "")]?.src;
+    return createPortal(
+      <div role="dialog" aria-label={`${card.name}が元に戻った`} data-nda-ex-revert-show="v1"
+        className="fixed inset-0 z-[300] flex flex-col items-center justify-center overflow-hidden"
+        style={{ background: "radial-gradient(circle at 50% 42%, rgba(255,255,255,.95), rgba(224,242,254,.9) 45%, rgba(30,41,59,.92) 100%)" }}
+        onClick={() => setRevertShow(false)}>
+        <p className="font-pop relative z-10 text-[30px] font-black italic" style={{ color: "#fff", WebkitTextStroke: "2px #12081f", textShadow: "3px 3px 0 #12081f" }}>元に戻った！</p>
+        {baseArt && <img src={baseArt} alt="" aria-hidden="true" draggable={false} className="nda-ex-revert-card relative z-10 mt-3 w-[min(68vw,300px)] rounded-2xl" style={{ aspectRatio: "3/4", objectFit: "cover", border: "4px solid #12081f", boxShadow: "0 0 0 3px #fff, 0 18px 44px rgba(0,0,0,.5)" }} />}
+        <p className="font-dot relative z-10 mt-3 text-[15px] font-black text-white" style={{ textShadow: "2px 2px 0 #12081f" }}>{card.name}</p>
+        <p className="font-dot relative z-10 mt-1 text-[12px] font-bold text-white/90" style={{ textShadow: "1px 1px 0 #12081f" }}>いつでも無料でEX化できるよ</p>
+        <p className="font-dot relative z-10 mt-4 text-[12px] font-bold text-white/85">タップでとじる</p>
+      </div>, document.body);
+  }
+  if (exShow) {
+    const exArt = FULL_CARD_ART[`${species}-ex`]?.src;
+    return createPortal(
+      <div role="dialog" aria-label={`${card.name}がEX化した`} data-nda-ex-show="v1"
+        className="fixed inset-0 z-[300] flex flex-col items-center justify-center overflow-hidden"
+        style={{ background: "radial-gradient(circle at 50% 42%, rgba(255,255,255,.92), rgba(186,230,253,.88) 42%, rgba(30,27,75,.94) 100%)" }}
+        onClick={() => setExShow(false)}>
+        <div aria-hidden="true" className="nda-ex-rays" />
+        <p className="font-pop relative z-10 text-[34px] font-black italic" style={{ color: "#fff", WebkitTextStroke: "2px #12081f", textShadow: "3px 3px 0 #12081f" }}>EX化！</p>
+        {exArt && <img src={exArt} alt="" aria-hidden="true" draggable={false} className="nda-ex-card relative z-10 mt-3 w-[min(68vw,300px)] rounded-2xl" style={{ aspectRatio: "3/4", objectFit: "cover", objectPosition: "50% 38%", border: "4px solid #12081f", boxShadow: "0 0 0 3px #fff, 0 18px 44px rgba(0,0,0,.5)" }} />}
+        <p className="font-pop nda-ex-stamp relative z-10 -mt-9 text-[54px] font-black italic" style={{ background: "linear-gradient(90deg,#ff5a5a,#ffb84d,#ffe94d,#5aff8a,#4dc9ff,#8a5aff,#ff5ad2)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", WebkitTextStroke: "3px #12081f", filter: "drop-shadow(3px 3px 0 rgba(10,6,24,.95))" }}>EX</p>
+        <p className="font-dot relative z-10 mt-2 text-[15px] font-black text-white" style={{ textShadow: "2px 2px 0 #12081f" }}>{card.name}</p>
+        <p className="font-dot relative z-10 mt-4 text-[12px] font-bold text-white/85">タップでとじる</p>
+      </div>, document.body);
+  }
+  if (species.endsWith("-ex")) {
+    if (confirming) {
+      return (
+        <span className="mb-2 flex shrink-0 items-center gap-1">
+          <button type="button" disabled={exRevert.isPending} onClick={() => exRevert.mutate()}
+            aria-label={`${card.name}のEXを解除して元の仕様に戻す`}
+            className="font-dot min-h-[44px] rounded-xl px-3 text-[13px] font-black text-[#1a1030]"
+            style={{ background: "linear-gradient(180deg,#ffffff,#bae6fd)", border: "2px solid #1a1030", boxShadow: "0 3px 0 #1a1030" }}>
+            {exRevert.isPending ? "解除中…" : "元の仕様に戻す"}
+          </button>
+          <button type="button" onClick={() => setConfirming(false)} aria-label="EX解除をやめる"
+            className="font-dot min-h-[44px] rounded-xl px-2.5 text-[13px] font-black text-[#ffe9a8]"
+            style={{ background: "rgba(16,23,54,0.92)", border: "1.5px solid rgba(244,201,47,0.6)" }}>やめる</button>
+          {exRevert.isError && <span role="alert" className="font-dot text-[12px] font-bold text-[#ffb3ab]">{(exRevert.error as Error).message}</span>}
+        </span>
+      );
+    }
+    return (
+      <button type="button" onClick={() => setConfirming(true)}
+        aria-label={`${card.name}のEXを解除する`}
+        className="font-dot mb-2 min-h-[44px] shrink-0 rounded-xl px-4 text-[15px] font-black text-[#1a1030]"
+        style={{ background: "linear-gradient(180deg,#ffffff,#bae6fd)", border: "2px solid #1a1030", boxShadow: "0 3px 0 #1a1030" }}>
+        EX解除
+      </button>
+    );
+  }
   if (!EX_POSSIBLE_SPECIES.has(species)) return null;
   if (confirming) {
     return (
@@ -3258,7 +3326,7 @@ function ExEvolveButton({ card }: { card: Card }) {
           aria-label={`${card.name}を5000ジュエルでEX化する`}
           className="font-dot min-h-[44px] rounded-xl px-3 text-[13px] font-black text-[#1a1030]"
           style={{ background: "linear-gradient(90deg,#ff5a5a,#ffb84d,#ffe94d,#5aff8a,#4dc9ff,#8a5aff,#ff5ad2)", border: "2px solid #1a1030", boxShadow: "0 3px 0 #1a1030" }}>
-          {exEvolve.isPending ? "EX化中…" : "5000ジュエルでEX化！"}
+          {exEvolve.isPending ? "EX化中…" : exUnlocked ? "無料でEX化！" : "5000ジュエルでEX化！"}
         </button>
         <button type="button" onClick={() => setConfirming(false)} aria-label="EX化をやめる"
           className="font-dot min-h-[44px] rounded-xl px-2.5 text-[13px] font-black text-[#ffe9a8]"
@@ -3269,7 +3337,7 @@ function ExEvolveButton({ card }: { card: Card }) {
   }
   return (
     <button type="button" onClick={() => setConfirming(true)}
-      aria-label={`${card.name}をEX化する（5000ジュエル）`}
+      aria-label={`${card.name}をEX化する（${exUnlocked ? "無料" : "5000ジュエル"}）`}
       className="font-dot mb-2 min-h-[44px] shrink-0 rounded-xl px-4 text-[15px] font-black text-[#1a1030]"
       style={{ background: "linear-gradient(90deg,#ff5a5a,#ffb84d,#ffe94d,#5aff8a,#4dc9ff,#8a5aff,#ff5ad2)", border: "2px solid #1a1030", boxShadow: "0 3px 0 #1a1030" }}>
       EX化
@@ -8055,12 +8123,12 @@ export function App() {
   // 25%の確率で別の曲にフェードで切り替わる。
   // nda-home-appearance-v1: 設定でホーム背景・ホームBGMを選べる。
   const [homeAppearance, setHomeAppearance] = useState(() => {
-    try { return { bg: localStorage.getItem("nda-home-bg-choice") ?? "bright", bgm: localStorage.getItem("nda-home-bgm-choice") ?? "random" }; }
-    catch { return { bg: "bright", bgm: "random" }; }
+    try { return { bg: localStorage.getItem("nda-home-bg-choice") ?? "bright", bgm: localStorage.getItem("nda-home-bgm-choice") ?? "10" }; }
+    catch { return { bg: "bright", bgm: "10" }; }
   });
   useEffect(() => {
     const onChange = () => {
-      try { setHomeAppearance({ bg: localStorage.getItem("nda-home-bg-choice") ?? "bright", bgm: localStorage.getItem("nda-home-bgm-choice") ?? "random" }); } catch { /* ignore */ }
+      try { setHomeAppearance({ bg: localStorage.getItem("nda-home-bg-choice") ?? "bright", bgm: localStorage.getItem("nda-home-bgm-choice") ?? "10" }); } catch { /* ignore */ }
     };
     window.addEventListener("nda-home-appearance", onChange);
     return () => window.removeEventListener("nda-home-appearance", onChange);
@@ -8084,7 +8152,7 @@ export function App() {
   const firstFlowSilence = firstFlow && (titleState === "leaving" || (titleState === "gone" && (!playerName || !playerAvatar)));
   const effectiveBgmUrl: string | null = firstFlowSilence ? null : titleState !== "gone" ? titleBgmUrl : storyBgmSilence ? null : tab === "story" && storyBgmUrl ? storyBgmUrl : homeBgmUrl;
   useEffect(() => {
-    const candidates = [menuBgmUrl, homeBgm2Url, homeBgm3Url, homeBgm4Url, homeBgm5Url, homeBgm6Url, homeBgm7Url, takadaThemeUrl, inmuKingUrl, hiunCityBgmUrl]; // 7=てーん（高田健志で解放） 8=INMU KING（野獣先輩で解放） 9=ヒウンシティ（SPカード入手で解放、いずれもランダムには入らない）
+    const candidates = [menuBgmUrl, homeBgm2Url, homeBgm3Url, homeBgm4Url, homeBgm5Url, homeBgm6Url, homeBgm7Url, takadaThemeUrl, inmuKingUrl, hiunCityBgmUrl, homeBgmKingdomUrl]; // 10=城下町の早かご（王国通常BGM・最初から選択可） // 7=てーん（高田健志で解放） 8=INMU KING（野獣先輩で解放） 9=ヒウンシティ（SPカード入手で解放、いずれもランダムには入らない）
     if (homeAppearance.bgm !== "random") {
       const idx = Number(homeAppearance.bgm);
       // nda-hiun-city-bgm-v1: 未解放の解放制BGMは設定されていても

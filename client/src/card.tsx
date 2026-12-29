@@ -1478,7 +1478,11 @@ export function ExLabel({ size = 15 }: { size?: number }) {
         fontSize: size, lineHeight: 1, letterSpacing: ".14em",
         background: "linear-gradient(90deg,#ff5a5a,#ffb84d,#ffe94d,#5aff8a,#4dc9ff,#8a5aff,#ff5ad2)",
         WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent",
-        filter: "drop-shadow(1.5px 1.5px 0 rgba(10,6,24,.9))",
+        // nda-ex-label-v2 (2026-12-29 未來指示「太さもアレだな、
+        // 黒枠もない」): 太く、黒枠で縁取る。
+        WebkitTextStroke: `${Math.max(1.6, size / 6)}px #12081f`,
+        paintOrder: "stroke fill",
+        filter: "drop-shadow(2px 2px 0 rgba(10,6,24,.95)) drop-shadow(-1px 0 0 #12081f) drop-shadow(1px 0 0 #12081f) drop-shadow(0 -1px 0 #12081f) drop-shadow(0 1px 0 #12081f)",
       }}>EX</span>
   );
 }
@@ -1651,7 +1655,7 @@ function CardTileInner({
           <SkillRubyName name={fighter.name} cardName />
         </span>
         {isExSpecies(species) && (
-          <span className="block text-center leading-none"><ExLabel size={13} /></span>
+          <span className="block text-left leading-none" style={{ marginBottom: 1 }}><ExLabel size={16} /></span>
         )}
         <span className="font-dot mt-0.5 flex items-center justify-between gap-1 whitespace-nowrap leading-none">
           <span className="flex items-center gap-1" aria-label={`レアリティ${RARITY_LABEL[fighter.rarity] ?? fighter.rarity}`}>
@@ -3230,9 +3234,7 @@ function CardViewInner({
                 <SkillRubyName name={fighter.name} cardName />
               </span>
             </div>
-            {isExSpecies(species) && (
-              <div className="text-center" style={{ marginTop: 1 }}><ExLabel size={19} /></div>
-            )}
+
           </div>
 
           {/* bottom block: a chunky dot-badge row for the element
@@ -3264,6 +3266,7 @@ function CardViewInner({
               className="flex flex-col items-end"
               style={{ position: "absolute", right: 0, bottom: -1, zIndex: 3, pointerEvents: "none" }}
             >
+              {isExSpecies(species) && <div className="text-center leading-none" style={{ marginBottom: -2 }}><ExLabel size={24} /></div>}
               <RarityBadgeImg rarity={fighter.rarity} size={68} />{/* nda-rarity-big-v1 */}
               <span
                 aria-hidden="true"

@@ -82,7 +82,7 @@ function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void
   const [fps, setFps] = useState<FpsMode>(() => getFpsMode());
   void onTutorial; // nda-settings-no-tutorial-v1: 設定からチュートリアル削除
   const [homeBg, setHomeBg] = useState(() => { try { return localStorage.getItem("nda-home-bg-choice") ?? "bright"; } catch { return "bright"; } });
-  const [homeBgm, setHomeBgm] = useState(() => { try { return localStorage.getItem("nda-home-bgm-choice") ?? "random"; } catch { return "random"; } });
+  const [homeBgm, setHomeBgm] = useState(() => { try { return localStorage.getItem("nda-home-bgm-choice") ?? "10"; } catch { return "random"; } });
   const chooseHome = (key: string, value: string, set: (v: string) => void) => {
     set(value);
     try { localStorage.setItem(key, value); } catch { /* ignore */ }
@@ -231,6 +231,7 @@ function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void
         <div className="mt-2 grid grid-cols-2 gap-2" role="radiogroup" aria-label="ホームBGMを選ぶ">
           {[
             { v: "random", label: "ランダム" },
+            { v: "10", label: "城下町の早かご（王国）" },
             { v: "0", label: "アリーナ王国（いつもの曲）" }, // nda-kingdom-bgm-choice-v1 最初から選択可・設定でいつでも変更可
             { v: "1", label: "Forget-Me-Not" },
             { v: "2", label: "Spell And Hearth" },
