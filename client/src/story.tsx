@@ -1,3 +1,14 @@
+// nda-forest-shrine-bg-v1 (2026-12-29 未來追加「祠背景も適用」):
+// 森の祠場面へ専用背景（森の中の古い祠・石像・石畳の道）を適用。
+// 現在の原稿で祠が出るのは第3話「森の奥の邪気」（デミラの森・
+// 奥地、古い祠）なので、その話の背景だけ差し替え。第1話の石像
+// 場面は広場背景（古いネームドガチャ）を維持し、森の温泉サブの
+// bgForestDeep・会話・登場/退場・BGM（森BGM）・他背景は不変。
+// nda-demira-forest-bg-v1 (2026-12-29 未來追加): 第1話デミラの
+// 森場面（「森へ進む」画面〜宝箱・襲撃・カイル案内escortまで）
+// だけ専用背景（木漏れ日の森の道、奥に王国の街並み）へ差し替え。
+// 第2話「森を進む」のbgForest・第3話の森奥・会話・登場/退場・
+// チュートリアル導線・BGM（森BGM継続）・到着/別れ背景は不変。
 // nda-kyle-farewell-bg-v1 (2026-12-29 未來承認「おけ」): 第1話
 // カイルと別れる場面（farewell）だけ専用背景（王国の城門前、
 // 城下町へ入る石畳と森へ戻る分かれ道、奥に城とアリーナ、
@@ -116,11 +127,13 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } fro
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import storySprites from "./assets/story-sprites.webp";
 import bgPlaza from "./assets/story-bg-plaza-v5.webp"; // nda-ancient-plaza-gacha-v1 森の広場のガチャはとても古くボロボロで動かない（錆・ひび・蔦・苔。石像・円形石畳・ベンチ・森への小道、文字なし）
-import bgForest from "./assets/story-bg-forest.webp"; // nda-story-adv-v1 新規生成
+import bgForest from "./assets/story-bg-forest.webp"; // nda-story-adv-v1 新規生成（第2話「森を進む」用。第1話は下の専用絵）
+import bgDemiraForest from "./assets/story-bg-demira-forest-ep1-v1.webp"; // nda-demira-forest-bg-v1 第1話デミラの森だけ（木漏れ日の道・奥に王国）
 import bgGachaRoom from "./assets/story-bg-gacha-room.webp"; // nda-story-adv-v1 新規生成
 import bgKingdom from "./assets/story-bg-kingdom-gate-v2.webp"; // nda-story-dopa-v2 王国門・城下町
 import bgKyleFarewell from "./assets/story-bg-kyle-farewell-v1.webp"; // nda-kyle-farewell-bg-v1 第1話カイルと別れる場面だけ（城門前・分かれ道・城とアリーナ）
-import bgForestDeep from "./assets/story-bg-forest-deep-v2.webp"; // 森の奥・祠・紫霧
+import bgForestDeep from "./assets/story-bg-forest-deep-v2.webp"; // 森の奥・紫霧（森の温泉サブ用）
+import bgForestShrine from "./assets/story-bg-forest-shrine-v1.webp"; // nda-forest-shrine-bg-v1 森の祠場面（第3話「森の奥の邪気」）
 import bgGrassland from "./assets/story-bg-grassland-v2.webp"; // ニディア草原・荷馬車
 // nda-story-bgm-otomusu-v1 (2026-12-29 未來指定): 森BGM「翠の迷い森」・
 // 平原BGM「草原を渡る旅人」（音楽：Otomusu https://otomusu.com/ 、
@@ -340,7 +353,7 @@ const PARTICLE_STYLE: Record<ParticleKind, { bg: string; size: [number, number];
 };
 function particleKindForBg(bg: string): ParticleKind {
   if (bg === bgGari || bg === bgRugariaMt || bg === bgIceCapital || bg === bgCastle || bg === bgIceCave) return "snow";
-  if (bg === bgForest || bg === bgForestDeep) return "leaf";
+  if (bg === bgForest || bg === bgForestDeep || bg === bgDemiraForest || bg === bgForestShrine) return "leaf";
   if (bg === bgGachaRoom) return "mist";
   if (bg === bgGloria || bg === bgVolcano) return "ember";
   if (bg === bgGrassland || bg === bgPort) return "light";
@@ -547,7 +560,7 @@ const EPISODES: Episode[] = [
     ],
   },
   {
-    n: 3, title: "森の奥の邪気", place: "デミラの森・奥地", area: "forest", bg: bgForestDeep,
+    n: 3, title: "森の奥の邪気", place: "デミラの森・奥地", area: "forest", bg: bgForestShrine, // nda-forest-shrine-bg-v1 祠専用背景
     lv: 3, cp: 900, tickets: 12,
     summary: "森の奥で見つけた、邪霊化の痕跡。",
     pre: (p) => [
@@ -1535,7 +1548,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
       const im = new Image(); im.decoding = "async"; im.src = ep.bg;
     }
     const idle2 = window.setTimeout(() => {
-      for (const src of [dopaBurst, dopaConfetti, dopaBossAura, dopaLaurel, dopaFrame, dopaUnlock, chestGold, cpCoin, gachaTicket, faceChuriaHappy, faceChuriaWorry, faceChuriaShock, faceChuriaSly, faceChuriaThink, faceChuriaSilly, faceChuriaSad, faceChuriaLaugh, faceChuriaSerious, faceKyleSerious, faceKyleShout, faceKyleSmile, faceKyleShock, faceKyleThink, faceKyleSad, faceKyleLaugh, faceKyleCards, faceKyleSummon, faceMeriaHappy, bgKyleFarewell]) {
+      for (const src of [dopaBurst, dopaConfetti, dopaBossAura, dopaLaurel, dopaFrame, dopaUnlock, chestGold, cpCoin, gachaTicket, faceChuriaHappy, faceChuriaWorry, faceChuriaShock, faceChuriaSly, faceChuriaThink, faceChuriaSilly, faceChuriaSad, faceChuriaLaugh, faceChuriaSerious, faceKyleSerious, faceKyleShout, faceKyleSmile, faceKyleShock, faceKyleThink, faceKyleSad, faceKyleLaugh, faceKyleCards, faceKyleSummon, faceMeriaHappy, bgKyleFarewell, bgDemiraForest, bgForestShrine]) {
         const im = new Image(); im.decoding = "async"; im.src = src;
       }
     }, 1200);
@@ -1701,7 +1714,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
   const runMovie = useCallback(() => {
     persist({ opening: "movie" }); setOpStage("movie");
     const lines = movieLines(pName);
-    startAdv(lines, bgForest, castFor(lines), finishOpening);
+    startAdv(lines, bgDemiraForest, castFor(lines), finishOpening); // nda-demira-forest-bg-v1 第1話の森だけ専用背景
   }, [persist, pName, castFor, startAdv, finishOpening]);
   const runStatue = useCallback(() => {
     persist({ opening: "statue" }); setOpStage("statue");
@@ -2022,7 +2035,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
           void loadAudioBuffer(storyBgmForestUrl);
         }
       } else if (screen === "select") url = storyBgmMapUrl; // nda-story-map-bgm-v1 マップ画面
-      else if (adv && (adv.bg === bgForest || adv.bg === bgForestDeep)) url = storyBgmForestUrl;
+      else if (adv && (adv.bg === bgForest || adv.bg === bgForestDeep || adv.bg === bgDemiraForest || adv.bg === bgForestShrine)) url = storyBgmForestUrl;
       else if (adv && adv.bg === bgGrassland) url = storyBgmPlainsUrl;
       else if (play && screen !== "select") {
         if (play.ep.n === 2 || play.ep.n === 3) url = storyBgmForestUrl;
@@ -2067,6 +2080,8 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     // 森背景は森シーン（bgForest/bgForestDeep）だけのまま。
     const isPlazaBg = bg === bgPlaza;
     const isFarewellBg = bg === bgKyleFarewell;
+    const isDemiraBg = bg === bgDemiraForest;
+    const isShrineBg = bg === bgForestShrine;
     const bgAnim = isPlazaBg ? "ndaAdvKenBurnsPlaza 26s ease-in-out infinite alternate"
       // 別れ背景は縦長で城・城門・アリーナ・分かれ道を全部見せたいので緩い寄りだけ
       : isFarewellBg ? "ndaAdvKenBurnsPlaza 34s ease-in-out infinite alternate"
@@ -2117,6 +2132,8 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
       <div className="font-dot fixed inset-0 z-40 overflow-hidden"
         data-nda-plaza-bg={isPlazaBg && !isDark ? "ancient-v5" : undefined}
         data-nda-kyle-farewell-bg={isFarewellBg && !isDark ? "v1" : undefined}
+        data-nda-demira-forest-bg={isDemiraBg && !isDark ? "v1" : undefined}
+        data-nda-forest-shrine-bg={isShrineBg && !isDark ? "v1" : undefined}
         style={{ background: "#1a1206" }}
         onClick={advanceAdv} role="button" aria-label="会話を進める">
         {(scene === "ambush" || scene === "kyle-in") && (
@@ -2383,13 +2400,14 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     return (
       <div className="font-dot fixed inset-0 z-40 overflow-hidden"
         data-nda-plaza-bg={statue ? "ancient-v5" : undefined}
+        data-nda-demira-forest-bg={!statue ? "v1" : undefined}
         style={{ background: "#1a1206" }}>
         <style>{ADV_CSS}</style>
         <div aria-hidden="true" className="absolute inset-0"
           style={{
-            backgroundImage: `url(${statue ? bgPlaza : bgForest})`,
+            backgroundImage: `url(${statue ? bgPlaza : bgDemiraForest})`,
             // nda-plaza-gacha-natural-v2: 石像画面も通常の中央cover
-            // （機械まで画面内）。森へ進む画面は森背景のまま。
+            // （機械まで画面内）。森へ進む画面は第1話専用の森背景。
             backgroundSize: "cover",
             backgroundPosition: statue ? "50% 50%" : "50% 30%", backgroundRepeat: "no-repeat",
             animation: statue ? "ndaAdvFade .6s ease both" : "ndaAdvScroll 7s ease-in-out infinite alternate",
