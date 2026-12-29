@@ -111,9 +111,11 @@ import { inuyashaCard } from "./inuyasha-20261229"; // nda-inuyasha-99-v1
 import { rebornCard } from "./reborn-20261229"; // nda-reborn-97-v1
 import { fairytailCard } from "./fairytail-20261229"; // nda-fairytail-100-v1
 import { tensuraCard } from "./tensura-20261229"; // nda-tensura-100-v1
+import { rezeroCard } from "./rezero-20261229"; // nda-rezero-94-v1
 import { genos20261229Card } from "./genos-20261229"; // nda-genos-v2
 export function recentFixedCard(name) {
   const gns = genos20261229Card(name); if (gns) return gns; // nda-genos-v2 ジェノス乃木憂助仕様で既存上書き・species genos維持
+  const rzc = rezeroCard(name); if (rzc) return rzc; // nda-rezero-94-v1 Re:ゼロ94枚・同名は候補経由
   const tsc = tensuraCard(name); if (tsc) return tsc; // nda-tensura-100-v1 転生したらスライムだった件98枚・同名は候補経由
   const ftc = fairytailCard(name); if (ftc) return ftc; // nda-fairytail-100-v1 FAIRY TAIL100枚・同名は候補経由
   const rbc = rebornCard(name); if (rbc) return rbc; // nda-reborn-97-v1 REBORN!97枚・同名は候補経由
