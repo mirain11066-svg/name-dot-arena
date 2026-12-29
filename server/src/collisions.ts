@@ -189,8 +189,8 @@ export const SUMMON_NAME_COLLISIONS: Record<string, { name: string; work: string
   // バッチ156: 裸名が他作品と衝突する。
   "鈴音": [{ name: "市原鈴音", work: "魔法科高校の劣等生" }, { name: "堀北鈴音", work: "ようこそ実力至上主義の教室へ" }],
   "すずね": [{ name: "市原鈴音", work: "魔法科高校の劣等生" }, { name: "堀北鈴音", work: "ようこそ実力至上主義の教室へ" }],
-  "桔梗": [{ name: "桔梗", work: "犬夜叉" }, { name: "櫛田桔梗", work: "ようこそ実力至上主義の教室へ" }],
-  "ききょう": [{ name: "桔梗", work: "犬夜叉" }, { name: "櫛田桔梗", work: "ようこそ実力至上主義の教室へ" }],
+  "桔梗": [{ name: "桔梗", work: "犬夜叉" }, { name: "櫛田桔梗", work: "ようこそ実力至上主義の教室へ" }, { name: "桔梗（家庭教師ヒットマンREBORN!）", work: "家庭教師ヒットマンREBORN!" }], // nda-reborn-97-v1
+  "ききょう": [{ name: "桔梗", work: "犬夜叉" }, { name: "櫛田桔梗", work: "ようこそ実力至上主義の教室へ" }, { name: "桔梗（家庭教師ヒットマンREBORN!）", work: "家庭教師ヒットマンREBORN!" }], // nda-reborn-97-v1
   "しろう": [{ name: "芦屋四郎", work: "はたらく魔王さま！" }, { name: "伊織糸郎", work: "キルラキル" }],
   "ようすけ": [{ name: "洋助", work: "絶体絶命でんぢゃらすじーさん" }, { name: "平田洋介", work: "ようこそ実力至上主義の教室へ" }],
   // バッチ155: 裸名が他作品と衝突する。
@@ -971,7 +971,7 @@ export const SUMMON_NAME_COLLISIONS: Record<string, { name: string; work: string
   "ひろ": [{ name: "大空ヒロ", work: "アイカツ！" }, { name: "ヒロ（きかんしゃトーマス）", work: "きかんしゃトーマス" }],
   "ディーゼル": [{ name: "ディーゼル", work: "勝利の女神：NIKKE" }, { name: "ディーゼル（きかんしゃトーマス）", work: "きかんしゃトーマス" }],
   "でぃーぜる": [{ name: "ディーゼル", work: "勝利の女神：NIKKE" }, { name: "ディーゼル（きかんしゃトーマス）", work: "きかんしゃトーマス" }],
-  "デイジー": [{ name: "デイジーダック", work: "ディズニー" }, { name: "デイジー（きかんしゃトーマス）", work: "きかんしゃトーマス" }],
+  "デイジー": [{ name: "デイジーダック", work: "ディズニー" }, { name: "デイジー（きかんしゃトーマス）", work: "きかんしゃトーマス" }, { name: "デイジー（家庭教師ヒットマンREBORN!）", work: "家庭教師ヒットマンREBORN!" }], // nda-reborn-97-v1
   "でいじー": [{ name: "デイジーダック", work: "ディズニー" }, { name: "デイジー（きかんしゃトーマス）", work: "きかんしゃトーマス" }],
   "ビル": [{ name: "ビル", work: "HUNTER×HUNTER" }, { name: "ビル（きかんしゃトーマス）", work: "きかんしゃトーマス" }, { name: "ビル（おさるのジョージ）", work: "おさるのジョージ" }, { name: "ビル（ラスト・オブ・アス）", work: "ラスト・オブ・アス" }, { name: "ビル・グレイ", work: "スターフォックス" }],
   "びる": [{ name: "ビル", work: "HUNTER×HUNTER" }, { name: "ビル（きかんしゃトーマス）", work: "きかんしゃトーマス" }, { name: "ビル（おさるのジョージ）", work: "おさるのジョージ" }, { name: "ビル（ラスト・オブ・アス）", work: "ラスト・オブ・アス" }, { name: "ビル・グレイ", work: "スターフォックス" }],
@@ -1083,7 +1083,7 @@ export const SUMMON_NAME_COLLISIONS: Record<string, { name: string; work: string
   "シン": [{ name: "シン（FF10）", work: "ファイナルファンタジーX" }, { name: "シン（北斗の拳）", work: "北斗の拳" }],
   "シヴァ": [{ name: "シヴァ（パズドラ）", work: "パズドラ" }, { name: "孔雀座のシヴァ", work: "孔雀座" }, { name: "シヴァ（終末のワルキューレ）", work: "終末のワルキューレ" }],
   "ジェラルド": [{ name: "ジェラルド", work: "シャドーハウス" }, { name: "ジェラルド（GTAオンライン）", work: "GTAオンライン" }],
-  "ジャック": [{ name: "ジャック（BEASTARS）", work: "BEASTARS" }, { name: "ジャック（どうぶつの森）", work: "どうぶつの森" }, { name: "ジャック・ベイカー", work: "バイオハザード" }, { name: "ジャック・クラウザー", work: "バイオハザード" }],
+  "ジャック": [{ name: "ジャック（BEASTARS）", work: "BEASTARS" }, { name: "ジャック（どうぶつの森）", work: "どうぶつの森" }, { name: "ジャック・ベイカー", work: "バイオハザード" }, { name: "ジャック・クラウザー", work: "バイオハザード" }, { name: "ジャック（家庭教師ヒットマンREBORN!）", work: "家庭教師ヒットマンREBORN!" }], // nda-reborn-97-v1
   "じゃっく": [{ name: "ジャック（BEASTARS）", work: "BEASTARS" }, { name: "ジャック（どうぶつの森）", work: "どうぶつの森" }, { name: "ジャック・ベイカー", work: "バイオハザード" }, { name: "ジャック・クラウザー", work: "バイオハザード" }],
   "ジャンヌ・ダルク": [{ name: "ジャンヌ・ダルク（パズドラ）", work: "パズドラ" }, { name: "ジャンヌ・ダルク（モンスト）", work: "モンスト" }],
   "ジュン": [{ name: "シンオウのジュン", work: "シンオウ" }, { name: "ジュン", work: "どうぶつの森" }],
@@ -1522,6 +1522,12 @@ export const SUMMON_NAME_COLLISIONS: Record<string, { name: string; work: string
   // nda-koruni-za-v1 コルニ: 前コルニ（ポケットモンスター）とポケモンZAのコルニから選べる
   "コルニ": [{ name: "コルニ", work: "ポケットモンスター" }, { name: "コルニ（ポケモンZA）", work: "ポケモンZA" }],
   "こるに": [{ name: "コルニ", work: "ポケットモンスター" }, { name: "コルニ（ポケモンZA）", work: "ポケモンZA" }],
+  // nda-reborn-97-v1 REBORN!同名候補
+  "ベルフェゴール": [{ name: "ベルフェゴール", work: "シャドウバース" }, { name: "ベルフェゴール（家庭教師ヒットマンREBORN!）", work: "家庭教師ヒットマンREBORN!" }],
+  "フラン": [{ name: "フラン", work: "ファイナルファンタジー" }, { name: "フラン（家庭教師ヒットマンREBORN!）", work: "家庭教師ヒットマンREBORN!" }],
+  "鈴蘭": [{ name: "鈴蘭", work: "銀魂" }, { name: "鈴蘭（家庭教師ヒットマンREBORN!）", work: "家庭教師ヒットマンREBORN!" }],
+  "アリア": [{ name: "アリア", work: "グランブルーファンタジー" }, { name: "アリア（家庭教師ヒットマンREBORN!）", work: "家庭教師ヒットマンREBORN!" }],
+
 };
 
 // nda-collision-guard-v1 (2026-12-25): 同名上書き防止の共通判定。
