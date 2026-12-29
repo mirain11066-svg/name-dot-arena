@@ -19,7 +19,7 @@
 import { useEffect, useRef, useState } from "react";
 import guideSprite from "./assets/churia-guide-v3.webp"; // 案内役チュリア（カードの妖精）
 import tutorialSlimeArt from "./assets/tutorial-slime-original.webp"; // nda-tutorial-slime-original-v1 オリジナルスライム（透過・カード枠なし）
-import kingdomPlazaBg from "./assets/kingdom-plaza-gacha-bg-v2.webp"; // nda-plaza-gacha-natural-v2 王国の広場＋ネームドガチャ機（機械は噴水そばに自然な大きさ・画面内）
+import kingdomPlazaBg from "./assets/kingdom-plaza-bg-v3.webp"; // nda-plaza-no-small-gacha-v1 王国の広場（小さいガチャなし）
 import monsterBeetleArt from "./assets/monster-beetle-art.webp"; // nda-tutorial-foes-v1
 import barbarianArt from "./assets/barbarian-art.webp"; // nda-tutorial-foes-v1
 import { playTypeBlip } from "./audio";
@@ -293,7 +293,7 @@ function KingdomPlazaScene() {
   // (高さ約12%)で画面内に余白を持って立たせた。表示は通常の
   // 単一cover・中央で、位置寄せやcontain等の小手先はしない。
   return (
-    <div aria-hidden="true" data-nda-plaza-bg="natural-v2" style={{
+    <div aria-hidden="true" data-nda-plaza-bg="no-small-gacha-v3" style={{
       position: "fixed", inset: 0, zIndex: 90, pointerEvents: "none",
       overflow: "hidden",
       backgroundImage: `linear-gradient(180deg, rgba(255,246,221,0.08), rgba(90,55,10,0.22)), url(${kingdomPlazaBg})`,

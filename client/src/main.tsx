@@ -135,6 +135,16 @@ window.addEventListener("keydown", (e) => {
   let bTimer = 0;
   let kbScale = 1;
   let kbY = 0;
+  // nda-nav-swipe-stable-v1 (2026-12-29 未來指示「コレクションなどで
+  // スワイプしていると下部UIが一瞬上下にブレる」): スワイプ中と
+  // 終了直後はSafariバー出入り由来の高さ/下端変化を反映せず、
+  // 落ち着いてから一度だけ反映する。
+  let touching = false;
+  let touchEndAt = 0;
+  document.addEventListener("touchstart", () => { touching = true; }, { passive: true });
+  const touchDone = () => { touching = false; touchEndAt = Date.now(); };
+  document.addEventListener("touchend", touchDone, { passive: true });
+  document.addEventListener("touchcancel", touchDone, { passive: true });
   const syncViewport = () => {
     raf = 0;
     const vv = window.visualViewport;
@@ -168,6 +178,12 @@ window.addEventListener("keydown", (e) => {
     // nda-nav-stable-v1: Safariバーの出入りで--app-h/下端が連続変化し
     // 下部ナビ帯が上下にブレるのを止める。小さい変化は安定してから
     // 一度だけ反映（入力中・大きな変化は即時）。
+    if (!typingEl && appliedH !== 0 && (touching || Date.now() - touchEndAt < 400)) {
+      if (hTimer) window.clearTimeout(hTimer);
+      if (bTimer) window.clearTimeout(bTimer);
+      hTimer = window.setTimeout(() => { hTimer = 0; queueSync(); }, 460);
+      return;
+    }
     const applyH = (v: number) => { appliedH = v; rootStyle.setProperty("--app-h", `${v}px`); };
     if (typingEl || appliedH === 0 || Math.abs(h - appliedH) >= 48) { if (hTimer) { window.clearTimeout(hTimer); hTimer = 0; } applyH(h); }
     else if (Math.abs(h - appliedH) >= 3) {

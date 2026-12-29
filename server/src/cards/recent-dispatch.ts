@@ -179,6 +179,14 @@ export function recentFixedCard(name) {
   const f6 = fixed20261219fCard(name); if (f6) return f6; // nda-six-20261219f ツンデツンデ等6枚・旧定義より先
   const ff19 = ff20261219Card(name); if (ff19) return ff19; // nda-ff20261219-v1 指定仕様・バトル配線済みを先に
   const ff = ffAll20261219Card(name); if (ff) return ff; // nda-ff-20261219 FF16枚・旧定義より先
+  // nda-dhoul-greynal-old-v1 (2026-12-29 未來指示「ドルマゲス、
+  // グレイナルを旧いものに直して」): 裸名・ひらがなは旧い
+  // 指定仕様 (2026-12-18 暗黒の道化師/空の英雄・旧絵) を
+  // モンスターズ4/スーパーライト版より先に解決する。
+  // モンスターズ4のドルマゲス等の作品名付きは従来どおり
+  // 各作品版へ。所持済み行も名前解決で旧仕様へ更新される。
+  if (DHOULMAGUS2026_NAMES.includes(name)) return dhoulmagus2026Card(name);
+  if (GREYNAL2026_NAMES.includes(name)) return greynal2026Card(name);
   const sl = dqmslCard(name); if (sl) return sl; // nda-dqmsl-910-v1 スーパーライト908件・旧定義より先
   const ir = irurukaCard(name); if (ir) return ir; // nda-iruruka-476-v1 イルルカSP 476件・旧定義より先
   const dq3 = dqm3Card(name); if (dq3) return dq3; // nda-dqm3-120-v1 モンスターズ3 120件・旧定義より先

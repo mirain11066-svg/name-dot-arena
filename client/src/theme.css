@@ -18969,3 +18969,54 @@ button[aria-label^="ソロプレイ（モードセレクト"]:focus-visible {
 @media (prefers-reduced-motion:reduce){
   .gacha-wait.gacha-wait--plate,.gacha-wait--plate .gacha-wait-bar i{animation:none!important}
 }
+
+/* nda-chest-same-screen-v1: 宝箱はリザルト同じ画面の下寄り中央。
+   チュリア説明窓と勝利表示を塞がず、長押し対象は全表示。 */
+.nda-victory-chest-wrap{top:67% !important}
+.nda-victory-chest{width:min(40vw,200px) !important}
+@media (max-height:700px){
+  .nda-victory-chest-wrap{top:70% !important}
+  .nda-victory-chest{width:min(34vw,160px) !important}
+}
+
+/* nda-gacha-topband-v1: ガチャ画面のバトル風上部UI。
+   バトルと同じ黒帯素材 (--ui-battle-topband)・高さ44px、
+   左ラベル/中央状態/右ピル。舞台幅いっぱい・見切れなし。 */
+.gacha-topband{
+  position:relative;z-index:35;flex:none;width:100%;height:44px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:0 12px;box-sizing:border-box;
+  background:var(--ui-battle-topband) center/100% 100% no-repeat;
+  filter:drop-shadow(0 3px 6px rgba(0,0,0,.5));
+  color:#fff;font-weight:900;white-space:nowrap;
+}
+.gacha-topband-left{font-size:15px;letter-spacing:.1em;text-shadow:0 2px 0 rgba(0,0,0,.8)}
+.gacha-topband-center{position:absolute;left:50%;transform:translateX(-50%);
+  font-size:14px;color:#ffe27a;text-shadow:0 1px 0 #000,0 0 8px rgba(244,201,47,.65);
+  max-width:44vw;overflow:hidden;text-overflow:ellipsis}
+.gacha-topband-right{display:flex;align-items:center;min-height:28px;padding:2px 12px;
+  border-radius:999px;border:2px solid #f4c92f;font-size:12.5px;
+  background:linear-gradient(180deg,#4a3a20,#241a0c);
+  text-shadow:0 1px 0 #000;box-shadow:0 3px 8px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,246,221,.5)}
+@media (max-width:420px){
+  .gacha-topband{padding:0 8px}
+  .gacha-topband-left{font-size:13px}
+  .gacha-topband-center{font-size:12.5px;max-width:36vw}
+  .gacha-topband-right{font-size:11.5px;padding:2px 9px}
+}
+
+/* nda-solo-nav-clear-v1 (2026-12-29 未來スクショ「ソロプレイの
+   ところ、下部UIと重なっている」): バトルホーム下端に下部ナビ
+   実高さ分の余白を確保し、ソロプレイパネル全体をナビより上へ。 */
+.rivals-home { padding-bottom: calc(112px + var(--shell-bottom, 0px)) !important; }
+@media (min-width: 1024px) {
+  .rivals-home { padding-bottom: calc(96px + var(--shell-bottom, 0px)) !important; }
+}
+/* nda-nav-swipe-stable-v1: スワイプ中の再描画で下部ナビが
+   上下にブレないよう合成レイヤーに固定する。 */
+.rivals-nav {
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}

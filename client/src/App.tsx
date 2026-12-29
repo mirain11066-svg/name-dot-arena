@@ -65,7 +65,7 @@ import { LoopPlayer, audioCtx, clearMusicDuck, duckMusicExcept, evictAudioBuffer
 import navSummonIcon from "./assets/nav-carddas-gacha.webp"; // nda-bottom-nav-v2 ガチャはカードダス機（召喚陣ではない）
 import castleTownBg from "./assets/castle-town-bg.webp";
 import homeCastleTownBrightBg from "./assets/home-castle-town-bright-bg.webp"; // nda-home-bg-castle-town-bright-v1
-import kingdomPlazaGachaBg from "./assets/kingdom-plaza-gacha-bg-v2.webp"; // nda-plaza-gacha-natural-v2 王国広場＋ネームドガチャ機（機械は噴水そばに自然な大きさ・画面内、チュートリアル敵出現・バトル背景）
+import kingdomPlazaGachaBg from "./assets/kingdom-plaza-bg-v3.webp"; // nda-plaza-no-small-gacha-v1 王国広場（小さいガチャなし。ガチャ引く時にうっすら見える広場小ガチャ削除）
 import hiunCityBgArt from "./assets/hiun-city-art-v1.webp"; // nda-hiun-city-bg-v1 SPカード「ヒウンシティ」入手で解放されるホーム背景（SPカード絵の横構図を流用・文字なし）
 import magicGacha2Tier from "./assets/magic-gacha-2tier.webp";
 // nda-gacha-tap-instant-v1: 候補1「重いガチャ機」の0.1〜0.5秒切り抜きMP3
@@ -2318,9 +2318,17 @@ function SummonView({
           behind everything (pure decoration). */}
 
       {!(phase === "revealed" && summoned) && (
-      <div className="summon-stage relative flex flex-col items-center pt-1">
+      <div className="summon-stage relative flex flex-col items-center">
+        {/* nda-gacha-topband-v1 (2026-12-29 未來指示「ガチャの所にも
+            バトルのような上部UI用意して調整」): バトルと同じ黒帯＋
+            左ラベル＋中央状態＋右ピル。 */}
+        <div className="gacha-topband font-dot" role="status" aria-label={`ネームドガチャ ${insertedKind === "item" ? "SP" : insertedKind === "monster" ? "モンスター" : phase === "revealed" ? "入手" : "名前を入れて引こう"}`}>
+          <span className="gacha-topband-left">ネームドガチャ</span>
+          <span className="gacha-topband-center">{phase === "charge" || phase === "materialize" ? "カード生成中…" : insertedKind === "item" ? "SPガチャ" : insertedKind === "monster" ? "モンスターガチャ" : mode === "code" ? "QRでもらう" : "名前を入れて引こう"}</span>
+          <span className="gacha-topband-right">カード {cards.length}枚</span>
+        </div>
         {summonChoices && (
-          <div className="absolute inset-x-0 top-1 z-30 flex flex-col items-center gap-2">
+          <div className="absolute inset-x-0 top-12 z-30 flex flex-col items-center gap-2">
             <p
               className="font-dot rounded-full px-4 py-1 text-[14px] text-[#5a3d05]"
               style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0)", border: "2px solid #a87b14", boxShadow: "0 3px 0 #6e4f08, 0 10px 20px rgba(74,48,8,.38)" }}
@@ -7911,13 +7919,15 @@ export function App() {
       else { await navigator.clipboard.writeText(`${text} ${url}`); setLikeTicketMsg("ゲームのURLをコピーしたよ。友達に送ってね。"); window.setTimeout(() => setLikeTicketMsg(null), 3500); }
     } catch { /* user cancelled */ }
   };
+  // nda-bottom-nav-order-v1 (2026-12-29 未來指示「下部UIだが、
+  // 左から、ショップ、バトル、ガチャ、カード、共有に」)
   const tabs: { id: string; label: string; icon: string | null; active: boolean; onClick: () => void; badge?: number }[] = [
-    { id: "summon", label: t(lang, "gacha"), icon: navSummonIcon, active: tab === "summon", onClick: () => setTab("summon") },
+    { id: "shop", label: t(lang, "shop"), icon: iconShop, active: tab === "shop", onClick: () => setTab("shop") },
     // nda-mode-select-v1: ストーリーは下部ナビに出さない。入口は
     // バトル画面ソロプレイ→モードセレクト最上部のストーリーモードのみ。
     { id: "battle", label: t(lang, "battle"), icon: navBattleIcon, active: tab === "battle" && battleEntry.mode === null, onClick: () => { setBattleEntry({ mode: null, nonce: Date.now() }); setTab("battle"); } },
+    { id: "summon", label: t(lang, "gacha"), icon: navSummonIcon, active: tab === "summon", onClick: () => setTab("summon") },
     { id: "cards", label: `${t(lang, "cards")}${cards.length ? ` ${cards.length}` : ""}`, icon: navCardIcon, active: tab === "cards" || tab === "collection" || tab === "deck", onClick: () => setTab("cards") },
-    { id: "shop", label: t(lang, "shop"), icon: iconShop, active: tab === "shop", onClick: () => setTab("shop") },
     { id: "share", label: t(lang, "share"), icon: iconShare, active: false, onClick: () => void shareGame() },
   ];
 
@@ -8347,7 +8357,7 @@ export function App() {
               enemyLv: 1,
               areaId: "rugaria",
               tutorial: true, // nda-tutorial-foes-v1 敵3体固定・1ターン目SPチャンスなし・レアリティなし
-              battleBg: kingdomPlazaGachaBg, // nda-ep1-ep2-rewrite-v1 広場＋ガチャ機背景
+              battleBg: kingdomPlazaGachaBg, // nda-plaza-no-small-gacha-v1 広場背景（小ガチャなし）
               deckCardIds: tutorialBattle.cardIds,
               deckItemIds: tutorialBattle.itemIds,
               onEnd: (won: boolean) => {
