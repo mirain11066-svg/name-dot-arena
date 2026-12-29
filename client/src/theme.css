@@ -19690,3 +19690,85 @@ button[aria-label^="ソロプレイ（モードセレクト"]:focus-visible {
   color: #ffffff !important;
   text-shadow: 1.5px 1.5px 0 rgba(30,10,80,.8) !important;
 }
+
+/* nda-chest-tidy-v1 / nda-chest-hold-v2 (2026-12-29 未來指示
+   「宝箱開封画面、開封後画面を整えて」「長押し処理が途中で
+   止まることがある」):
+   - 宝箱は下寄り中央に固定。舞台の高さを宝箱の実比率(420x361)
+     に合わせて縦の無駄と中心ずれをなくし、開封前はゲージ+
+     ラベルまで一画面内に、開封後は小さく下げて報酬表示(上)と
+     次へ導線(下)のどちらとも重ねない。
+   - 長押し中はスクロール・選択・ドラッグ・iOS長押しコール
+     アウトに奪われないよう touch-action/callout/select を
+     !important で抑止。放射光は寸法上限+有限アニメのまま。 */
+.nda-chest-hold-wrap {
+  position: fixed !important;
+  left: 50% !important; right: auto !important; top: auto !important;
+  bottom: calc(var(--shell-bottom, 0px) + 64px) !important;
+  transform: translateX(-50%) !important;
+  width: min(76vw, 330px) !important;
+  z-index: 150 !important;
+  display: flex !important; flex-direction: column !important; align-items: center !important;
+  touch-action: none !important;
+  user-select: none !important; -webkit-user-select: none !important;
+  -webkit-touch-callout: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+  overscroll-behavior: none !important;
+  --nda-charge: 0;
+}
+.nda-chest-hold-wrap * {
+  -webkit-user-drag: none !important;
+  user-select: none !important; -webkit-user-select: none !important;
+  -webkit-touch-callout: none !important;
+}
+.nda-chest-hold-stage {
+  width: min(58vw, 248px) !important;
+  aspect-ratio: 100 / 82 !important;
+  flex: none !important;
+}
+.nda-chest-hold-chest {
+  width: min(50vw, 214px) !important;
+  aspect-ratio: 420 / 361 !important;
+  margin-left: calc(min(50vw, 214px) / -2) !important;
+  margin-top: calc(min(50vw, 214px) * -0.43) !important;
+}
+.nda-chest-hold-rays { inset: -18% !important; animation-iteration-count: 2 !important; }
+.nda-chest-hold-sparks i { animation-iteration-count: 24 !important; }
+.nda-chest-hold-gauge { width: min(58vw, 248px) !important; margin-top: 4px !important; flex: none !important; }
+.nda-chest-hold-label {
+  margin-top: 6px !important; flex: none !important;
+  font-size: 15px !important; line-height: 1.3 !important;
+  color: #4a3200 !important; text-shadow: none !important;
+  background: linear-gradient(180deg, #ffffff, #e0f2fe) !important;
+  border: 2.5px solid #d9a83c !important; border-radius: 0 !important;
+  box-shadow: 0 3px 0 #8a5a00 !important;
+  padding: 3px 16px !important; white-space: nowrap !important;
+}
+.nda-chest-hold-wrap--open {
+  bottom: calc(var(--shell-bottom, 0px) + 150px) !important;
+  transform: translateX(-50%) scale(.62) !important;
+  transform-origin: 50% 100% !important;
+  transition: transform .45s ease, bottom .45s ease !important;
+  pointer-events: none !important;
+}
+.nda-chest-reward-reveal, .nda-chest-card-reveal {
+  left: 50% !important; top: 33% !important;
+  width: min(92vw, 420px) !important; max-width: 92vw !important;
+}
+.nda-chest-card-reveal-card { width: min(46vw, 196px) !important; }
+@media (max-height: 700px) {
+  .nda-chest-hold-wrap { bottom: calc(var(--shell-bottom, 0px) + 36px) !important; }
+  .nda-chest-hold-stage { width: min(48vw, 200px) !important; }
+  .nda-chest-hold-chest {
+    width: min(42vw, 172px) !important;
+    margin-left: calc(min(42vw, 172px) / -2) !important;
+    margin-top: calc(min(42vw, 172px) * -0.43) !important;
+  }
+  .nda-chest-hold-gauge { width: min(48vw, 200px) !important; }
+  .nda-chest-hold-wrap--open {
+    bottom: calc(var(--shell-bottom, 0px) + 118px) !important;
+    transform: translateX(-50%) scale(.58) !important;
+  }
+  .nda-chest-reward-reveal, .nda-chest-card-reveal { top: 30% !important; }
+  .nda-chest-card-reveal-card { width: min(40vw, 168px) !important; }
+}
