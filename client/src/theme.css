@@ -19776,7 +19776,9 @@ button[aria-label^="ソロプレイ（モードセレクト"]:focus-visible {
 
 /* nda-futon-cutin-v1 (2026-12-29): 布団ちゃん専用ガチャ演出。
    暗転 + 金文字セリフカットイン。スマホ縦・PC両対応、見切れ
-   なし (clamp + 92vw上限 + 折り返し可)。 */
+   なし (clamp + 92vw上限 + 折り返し可)。
+   nda-futon-cutin-lines-v2: 確定文は長文5行のため、現在の
+   1行だけを大きく折り返して表示し、帯の高さも広げた。 */
 .nda-futon-cutin {
   position: fixed; inset: 0; z-index: 2147483000;
   display: flex; align-items: center; justify-content: center;
@@ -19803,7 +19805,7 @@ button[aria-label^="ソロプレイ（モードセレクト"]:focus-visible {
 }
 @keyframes nda-futon-cutin-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
 .nda-futon-cutin-band {
-  position: absolute; left: -6%; right: -6%; top: 50%; height: min(58dvh, 460px);
+  position: absolute; left: -6%; right: -6%; top: 50%; height: min(64dvh, 520px);
   transform: translateY(-50%) skewY(-3.5deg);
   background: linear-gradient(180deg, transparent, rgba(0,0,0,.88) 16%, rgba(0,0,0,.94) 50%, rgba(0,0,0,.88) 84%, transparent);
   border-top: 3px solid rgba(255, 205, 64, .85);
@@ -19819,8 +19821,8 @@ button[aria-label^="ソロプレイ（モードセレクト"]:focus-visible {
 .nda-futon-cutin-lines {
   position: relative; z-index: 2;
   display: flex; flex-direction: column; align-items: center; gap: .55em;
-  width: min(92vw, 880px); text-align: center;
-  font-size: clamp(21px, 5.6vw, 44px); line-height: 1.45; letter-spacing: .04em;
+  width: min(92vw, 900px); max-height: 86dvh; text-align: center;
+  font-size: clamp(20px, 5.8vw, 42px); line-height: 1.55; letter-spacing: .04em;
 }
 .nda-futon-cutin-line {
   display: block; min-height: 1.45em; max-width: 100%;
@@ -19831,7 +19833,6 @@ button[aria-label^="ソロプレイ（モードセレクト"]:focus-visible {
   color: transparent; -webkit-text-fill-color: transparent;
   filter: drop-shadow(0 2px 0 rgba(58, 36, 0, .95)) drop-shadow(0 0 14px rgba(255, 190, 30, .55));
 }
-.nda-futon-cutin-line--last { font-size: 1.14em; }
 .nda-futon-cutin-caret {
   display: inline-block; width: .5em; height: .12em; margin-left: .08em;
   vertical-align: baseline; background: #ffd94d;

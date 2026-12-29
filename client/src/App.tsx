@@ -547,21 +547,25 @@ function isFutonCard(card: { appearance: unknown }): boolean {
 // 同時に文字が流れるように。全て流れ終わったらカードが
 // 出る感じに」+「セリフmp3参照」):
 // 専用BGM (audio__vocals.mp3、45.5秒、加工なしでそのまま
-// 継続再生) をカットイン開始と同時に頭から鳴らし、声の
-// フレーズ区間 (実測: 0-2.0秒 / 2.25-4.25秒 / 5.0-6.6秒、
-// 4.75秒と6.75秒付近に息継ぎ) に合わせて金文字を1文字ずつ
-// 流す。文面はカード仕様由来 (別名「布団ちゃんと申します」
-// / 旧アビリティ「生まれもエリート、育ちもエリート」/
-// アビリティ「てめぇじゃできない大ノンデリ」) で、mp3の
-// 歌詞の文字起こしではない (歌唱で聞き取り未確認)。
-// 全行流れ終わったら (約6.9秒) カード表示へ進む。
+// 継続再生) をカットイン開始と同時に頭から鳴らす。
+// nda-futon-cutin-lines-v2 (2026-12-29 未來確定「？のところ
+// は消してくれていい。そこ以外全部あってる。それで行こう」):
+// 文面はmp3の文字起こし確定文5行 (？部分のみ削除済み) へ
+// 差し替え。各行の開始/終了はmp3の無音区間実測 (行間:
+// 4.69-5.09 / 17.44-17.70 / 29.17-29.42 / 35.22-35.82秒)
+// に合わせ、声のフレーズ進行と同期して1文字ずつ流す。
+// 長文のため表示は現在の1行だけを大きく折り返して出し、
+// 次の行が始まったら差し替える (スマホ縦の見切れ防止)。
+// 全文流れ終わったら (約45.8秒) カード表示へ進む。
 // 0.9秒以降のタップでスキップ可 (誤タップ即消え防止)。
 const FUTON_CUTIN_LINES: { text: string; startMs: number; endMs: number }[] = [
-  { text: "布団ちゃんと申します……！", startMs: 0, endMs: 1900 },
-  { text: "生まれもエリート、育ちもエリート。", startMs: 2250, endMs: 4250 },
-  { text: "てめぇじゃできない、大ノンデリを見せてやる！", startMs: 5000, endMs: 6600 },
+  { text: "3歳にはテトリスを始めて、そして4歳にはドラゴンクエスト3。。", startMs: 0, endMs: 4690 },
+  { text: "そしてその翌年にはもうドラゴンクエストには諦め、他のゲーム、忍者じゃじゃ丸くん、スパルタンX、さまざまなファミコンのゲームを楽しみ、マリオにはまる。。", startMs: 5090, endMs: 17440 },
+  { text: "マリオ1、マリオ2、マリオ3、マリオワールド、マリオランド、6つの金貨、そしてワリオランド、マリオのピクロス、マリオテニス、ドクターマリオ。。", startMs: 17690, endMs: 29170 },
+  { text: "そしてその翌年にマリオに飽き、聖剣伝説2にはまり、聖剣伝説2をプレイする。。", startMs: 29420, endMs: 35220 },
+  { text: "初めてレベル8マナの剣を手に入れ、初めのマンティスアントバグを見つけ、マナの剣を手に入れ、それを学校で披露して一躍有名となる。。", startMs: 35820, endMs: 45300 },
 ];
-const FUTON_CUTIN_TOTAL_MS = 6900;
+const FUTON_CUTIN_TOTAL_MS = 45800;
 function FutonCutin({ onDone }: { onDone: () => void }) {
   const [elapsed, setElapsed] = useState(0);
   const doneRef = useRef(false);
@@ -600,15 +604,15 @@ function FutonCutin({ onDone }: { onDone: () => void }) {
         ))}
       </span>
       <span className="nda-futon-cutin-lines" role="status" aria-live="polite">
-        {FUTON_CUTIN_LINES.map((line, li) => {
+        {FUTON_CUTIN_LINES.filter((line, li) => elapsed >= line.startMs && (li === FUTON_CUTIN_LINES.length - 1 || elapsed < FUTON_CUTIN_LINES[li + 1].startMs)).map((line) => {
           const chars = Array.from(line.text);
           const shown = elapsed <= line.startMs
             ? 0
             : Math.min(chars.length, Math.floor(((elapsed - line.startMs) / (line.endMs - line.startMs)) * chars.length) + 1);
           return (
             <span
-              key={li}
-              className={`nda-futon-cutin-line${li === 2 ? " nda-futon-cutin-line--last" : ""}`}
+              key={line.startMs}
+              className="nda-futon-cutin-line"
               aria-hidden={shown === 0}
             >
               {chars.slice(0, shown).join("")}
