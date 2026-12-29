@@ -541,6 +541,22 @@ function isFutonCard(card: { appearance: unknown }): boolean {
   return species === "futon2026" || species === "futon";
 }
 
+// nda-saitama-cutin-v1 (2026-12-29 未來指示「サイタマにも
+// ガチャカットインを。俺は趣味でヒーローをやっているものだ」):
+// サイタマだけ、カード表示前に布団ちゃんと同要領の暗転+
+// 金文字セリフカットインを挟む。セリフは未來指定の1行のみ、
+// 音声mp3指定なし・新規音声なしで文字送りのみ。既存の入手SE・
+// BGMダッキング等は不変。所持済み再入手でも出し、他カードでは
+// 出さない。サイタマの仕様・絵 (UR・全部99・ふつうのパンチ
+// 威力1000・帰宅ギミック・saitama-art-v2.webp) は一切不変。
+function isSaitamaCard(card: { appearance: unknown }): boolean {
+  return (card.appearance as Appearance | undefined)?.species === "saitama";
+}
+const SAITAMA_CUTIN_LINES: { text: string; startMs: number; endMs: number }[] = [
+  { text: "俺は趣味でヒーローをやっているものだ", startMs: 0, endMs: 1800 },
+];
+const SAITAMA_CUTIN_TOTAL_MS = 2800;
+
 // nda-futon-cutin-v1 (2026-12-29 未來指示「布団ちゃん専用
 // ガチャ演出。カードが出る前に画面が暗くなって、金文字で
 // ソシャゲの激レアのセリフカットインのように。セリフと
@@ -571,7 +587,14 @@ const FUTON_CUTIN_LINES: { text: string; startMs: number; endMs: number }[] = [
   { text: "初めて学校でレベル8マナの剣を手に入れ、初めのマンティスアントバグを大技林で見つけ、マナの剣を手に入れ、それを学校で披露して一躍有名となる。", startMs: 35820, endMs: 45300 },
 ];
 const FUTON_CUTIN_TOTAL_MS = 45800;
-function FutonCutin({ onDone }: { onDone: () => void }) {
+// nda-saitama-cutin-v1: 布団ちゃん/サイタマ共通の暗転+金文字
+// セリフカットイン本体 (見た目は既存 nda-futon-cutin CSS 共通)。
+function GachaLineCutin({ lines, totalMs, label, onDone }: {
+  lines: { text: string; startMs: number; endMs: number }[];
+  totalMs: number;
+  label: string;
+  onDone: () => void;
+}) {
   const [elapsed, setElapsed] = useState(0);
   const doneRef = useRef(false);
   const onDoneRef = useRef(onDone);
@@ -581,14 +604,14 @@ function FutonCutin({ onDone }: { onDone: () => void }) {
     const timer = window.setInterval(() => {
       const ms = performance.now() - started;
       setElapsed(ms);
-      if (ms >= FUTON_CUTIN_TOTAL_MS && !doneRef.current) {
+      if (ms >= totalMs && !doneRef.current) {
         doneRef.current = true;
         window.clearInterval(timer);
         onDoneRef.current();
       }
     }, 40);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [totalMs]);
   const skip = () => {
     if (elapsed < 900 || doneRef.current) return;
     doneRef.current = true;
@@ -598,7 +621,7 @@ function FutonCutin({ onDone }: { onDone: () => void }) {
     <button
       type="button"
       className="nda-futon-cutin font-dot"
-      aria-label="布団ちゃん専用演出。タップでスキップ"
+      aria-label={label}
       onClick={skip}
     >
       <span className="nda-futon-cutin-rays" aria-hidden="true" />
@@ -609,7 +632,7 @@ function FutonCutin({ onDone }: { onDone: () => void }) {
         ))}
       </span>
       <span className="nda-futon-cutin-lines" role="status" aria-live="polite">
-        {FUTON_CUTIN_LINES.filter((line, li) => elapsed >= line.startMs && (li === FUTON_CUTIN_LINES.length - 1 || elapsed < FUTON_CUTIN_LINES[li + 1].startMs)).map((line) => {
+        {lines.filter((line, li) => elapsed >= line.startMs && (li === lines.length - 1 || elapsed < lines[li + 1].startMs)).map((line) => {
           const chars = Array.from(line.text);
           const shown = elapsed <= line.startMs
             ? 0
@@ -632,6 +655,15 @@ function FutonCutin({ onDone }: { onDone: () => void }) {
   );
 }
 
+function FutonCutin({ onDone }: { onDone: () => void }) {
+  return <GachaLineCutin lines={FUTON_CUTIN_LINES} totalMs={FUTON_CUTIN_TOTAL_MS} label="布団ちゃん専用演出。タップでスキップ" onDone={onDone} />;
+}
+// nda-saitama-cutin-v1: 1行18文字を約1.8秒で1文字送りし、
+// 全文表示後約1秒置いて (合計約2.8秒) カード表示へ進む。
+// 布団ちゃんと同じく0.9秒以降のタップでスキップ可。
+function SaitamaCutin({ onDone }: { onDone: () => void }) {
+  return <GachaLineCutin lines={SAITAMA_CUTIN_LINES} totalMs={SAITAMA_CUTIN_TOTAL_MS} label="サイタマ専用演出。タップでスキップ" onDone={onDone} />;
+}
 
 // ---- Summon / acquisition SE (synthesised, rarity-scaled) ----
 // No audio files: a shared WebAudio graph layers a rising
@@ -2281,12 +2313,16 @@ function SummonView({
   // 開始と同時に頭から鳴らして文字送りと同期させ、カード
   // 表示後もそのまま流れ続ける (既存の1/10ダッキング維持)。
   // 発動条件は既存BGMと同じく所持済み再入手でも出す。
+  // nda-saitama-cutin-v1: サイタマも同じくカード表示前に
+  // 1行セリフカットインを挟む (音声なし・文字送りのみ、
+  // 所持済み再入手でも出す。他カードでは出さない)。
   const futonCutinForRef = useRef(-1);
   useEffect(() => {
     if (phase === "materialize" && summoned && artReady) {
-      if (isFutonCard(summoned.card) && futonCutinForRef.current !== summonTokenRef.current) {
+      const futon = isFutonCard(summoned.card);
+      if ((futon || isSaitamaCard(summoned.card)) && futonCutinForRef.current !== summonTokenRef.current) {
         futonCutinForRef.current = summonTokenRef.current;
-        playFutonTheme();
+        if (futon) playFutonTheme();
         setPhase("cutin");
       } else {
         setPhase("revealed");
@@ -2467,9 +2503,13 @@ function SummonView({
         <div className="gacha-generating-blocker" aria-hidden="true" />
       )}
       {/* nda-futon-cutin-v1: 布団ちゃん専用カットイン。全行
-          流れ終わる (or スキップ) と通常のカード入手表示へ。 */}
-      {phase === "cutin" && summoned && (
+          流れ終わる (or スキップ) と通常のカード入手表示へ。
+          nda-saitama-cutin-v1: サイタマ専用カットインも同じ。 */}
+      {phase === "cutin" && summoned && isFutonCard(summoned.card) && (
         <FutonCutin onDone={() => setPhase("revealed")} />
+      )}
+      {phase === "cutin" && summoned && isSaitamaCard(summoned.card) && (
+        <SaitamaCutin onDone={() => setPhase("revealed")} />
       )}
       {/* nda-gacha-xshare-popup-v1: 右下ポップアップ。ドパ感で
           「共有してみようか」となる見た目にする。 */}
