@@ -19143,3 +19143,49 @@ button[aria-label^="ソロプレイ（モードセレクト"]:focus-visible {
   .nda-album-entry-row>button span{font-size:14px!important}
   .nda-album-entry-row>button img,.nda-album-entry-row>button svg{width:28px!important;height:28px!important}
 }
+
+/* nda-chest-pos-v2 (2026-12-29 未來指示「バトル終了後の宝箱の位置、サイズがおかしい」
+   「開封後のサイズ、位置もおかしい」): 宝箱は画面下寄り中央に固定し、
+   宝箱幅と中央寄せmarginを一致させて左ずれを解消。開封後も極端に
+   縮めず(.58廃止)、報酬表示の下・次へボタンの上に収める。
+   報酬リビールも中央・画面内に収まる幅へ。 */
+.nda-chest-hold-wrap{
+  left:50% !important;
+  top:auto !important;
+  bottom:calc(var(--shell-bottom,0px) + 72px) !important;
+  transform:translateX(-50%) !important;
+  width:min(72vw,320px) !important;
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:center !important;
+}
+.nda-chest-hold-stage{width:min(56vw,240px) !important}
+.nda-chest-hold-chest{
+  width:min(44vw,190px) !important;
+  margin-left:calc(min(44vw,190px) / -2) !important;
+  margin-top:calc(min(44vw,190px) * 0.72 / -2) !important;
+}
+.nda-chest-hold-gauge{width:min(56vw,240px) !important;margin-top:2px !important}
+.nda-chest-hold-wrap--open{
+  bottom:calc(var(--shell-bottom,0px) + 148px) !important;
+  transform:translateX(-50%) scale(.82) !important;
+  transform-origin:50% 100% !important;
+}
+.nda-chest-reward-reveal,.nda-chest-card-reveal{
+  left:50% !important;
+  top:40% !important;
+  width:min(92vw,420px) !important;
+  max-width:92vw !important;
+}
+.nda-chest-reward-head{font-size:clamp(22px,6vw,32px) !important;white-space:normal !important;text-align:center}
+.nda-chest-reward-main{font-size:clamp(28px,8vw,44px) !important;max-width:92vw !important}
+.nda-chest-card-reveal-text{font-size:clamp(20px,5.6vw,30px) !important;white-space:normal !important;text-align:center}
+.nda-chest-card-reveal-card{width:min(52vw,220px) !important}
+@media (max-height:700px){
+  .nda-chest-hold-wrap{bottom:calc(var(--shell-bottom,0px) + 40px) !important}
+  .nda-chest-hold-stage{width:min(48vw,200px) !important}
+  .nda-chest-hold-chest{width:min(38vw,160px) !important;margin-left:calc(min(38vw,160px) / -2) !important;margin-top:calc(min(38vw,160px) * 0.72 / -2) !important}
+  .nda-chest-hold-gauge{width:min(48vw,200px) !important}
+  .nda-chest-hold-wrap--open{bottom:calc(var(--shell-bottom,0px) + 118px) !important}
+  .nda-chest-card-reveal-card{width:min(44vw,180px) !important}
+}
