@@ -1,4 +1,6 @@
-// ペイント (nda-paint-v1, 2026-12-27 / nda-paint-mobile-v1 2026-12-29 スマホ一画面整理)
+// ペイント (nda-paint-v1, 2026-12-27 / nda-paint-mobile-v1 2026-12-29 スマホ一画面整理 /
+// nda-paint-finger-v1 2026-12-29 「指」ツール: ドラッグで表示位置の移動、
+// 2本指ピンチ／ホイールで拡大縮小のみ。絵には一切描かれない)
 // マイコレの横に置く入口から開く、所持カードのイラストを
 // 自分で描いて適用する画面。
 // - ドットペイント: 100×140 のドット格子。ドット単位のペン、
@@ -35,7 +37,7 @@ const DOT_H = 140;
 const NORMAL_W = 500;
 const NORMAL_H = 700;
 
-type Tool = "pen" | "fill" | "picker" | "eraser";
+type Tool = "finger" | "pen" | "fill" | "picker" | "eraser";
 
 const PALETTE = [
   "#000000", "#3a3a3a", "#7a7a7a", "#c8c8c8", "#ffffff", "#f7e8c8",
@@ -125,7 +127,15 @@ export function PaintView({ cards }: { cards: Card[] }) {
   const [canUndo, setCanUndo] = useState(false);
   const [canRedo, setCanRedo] = useState(false);
 
+  const [fingerDown, setFingerDown] = useState(false);
+
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+  const zoomRef = useRef(1);
+  // 「指」ツールのポインタ追跡。1本で移動 (枠内スクロール)、
+  // 2本でピンチ拡大縮小。描画・undo・dirty には触れない。
+  const fingerPointersRef = useRef(new Map<number, { x: number; y: number }>());
+  const pinchRef = useRef<{ dist: number; zoom: number } | null>(null);
   const drawingRef = useRef(false);
   const lastRef = useRef<{ x: number; y: number } | null>(null);
   const undoRef = useRef<string[]>([]);
@@ -145,6 +155,44 @@ export function PaintView({ cards }: { cards: Card[] }) {
   }, [cards, query]);
 
   const size = mode === "dot" ? { w: DOT_W, h: DOT_H } : { w: NORMAL_W, h: NORMAL_H };
+
+  useEffect(() => {
+    zoomRef.current = zoom;
+  }, [zoom]);
+
+  // 指定した画面位置の絵がその場に残るよう、倍率変更後に
+  // 枠内スクロールを合わせ直す (ピンチ／ホイールの基準点保持)。
+  const zoomAt = useCallback((clientX: number, clientY: number, nextRaw: number) => {
+    const wrap = wrapRef.current;
+    const old = zoomRef.current;
+    const next = Math.min(3, Math.max(0.5, Math.round(nextRaw * 1000) / 1000));
+    if (next === old) return;
+    const inner = wrap?.firstElementChild as HTMLElement | null;
+    const before = inner?.getBoundingClientRect();
+    const ratio = next / old;
+    zoomRef.current = next;
+    setZoom(next);
+    if (!wrap || !inner || !before) return;
+    const ix = clientX - before.left;
+    const iy = clientY - before.top;
+    requestAnimationFrame(() => {
+      const after = inner.getBoundingClientRect();
+      wrap.scrollLeft += after.left - (clientX - ix * ratio);
+      wrap.scrollTop += after.top - (clientY - iy * ratio);
+    });
+  }, []);
+
+  // 「指」ツール中だけホイールで拡大縮小 (ページスクロールに流さない)。
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    if (tool !== "finger" || !wrap) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      zoomAt(e.clientX, e.clientY, zoomRef.current * Math.exp(-e.deltaY * 0.0015));
+    };
+    wrap.addEventListener("wheel", onWheel, { passive: false });
+    return () => wrap.removeEventListener("wheel", onWheel);
+  }, [tool, zoomAt, cards.length]);
 
   const snapshot = useCallback((): string | null => {
     try {
@@ -386,9 +434,22 @@ export function PaintView({ cards }: { cards: Card[] }) {
 
   const onPointerDown = (e: ReactPointerEvent) => {
     e.preventDefault();
+    (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
+    if (tool === "finger") {
+      // 移動・拡大のみ。絵・undo・未適用フラグには触れない。
+      fingerPointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      setFingerDown(true);
+      const pts = [...fingerPointersRef.current.values()];
+      if (pts.length === 2) {
+        pinchRef.current = {
+          dist: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y),
+          zoom: zoomRef.current,
+        };
+      }
+      return;
+    }
     const p = canvasPoint(e);
     if (!p) return;
-    (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
     if (tool === "picker") {
       pickColor(p.x, p.y);
       return;
@@ -405,13 +466,48 @@ export function PaintView({ cards }: { cards: Card[] }) {
   };
 
   const onPointerMove = (e: ReactPointerEvent) => {
+    if (tool === "finger") {
+      const prev = fingerPointersRef.current.get(e.pointerId);
+      if (!prev) return;
+      e.preventDefault();
+      const wrap = wrapRef.current;
+      const before = [...fingerPointersRef.current.values()];
+      fingerPointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const pts = [...fingerPointersRef.current.values()];
+      if (pts.length === 1) {
+        // 1本ドラッグ: 絵をつかんで表示位置を移動する。
+        if (wrap) {
+          wrap.scrollLeft -= e.clientX - prev.x;
+          wrap.scrollTop -= e.clientY - prev.y;
+        }
+      } else if (pts.length >= 2 && pinchRef.current) {
+        // 2本指: 中点の移動でパンし、間隔の比で拡大縮小する。
+        const midBefore = {
+          x: (before[0].x + before[1].x) / 2,
+          y: (before[0].y + before[1].y) / 2,
+        };
+        const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+        if (wrap) {
+          wrap.scrollLeft -= mid.x - midBefore.x;
+          wrap.scrollTop -= mid.y - midBefore.y;
+        }
+        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        if (pinchRef.current.dist > 0) {
+          zoomAt(mid.x, mid.y, pinchRef.current.zoom * (dist / pinchRef.current.dist));
+        }
+      }
+      return;
+    }
     if (!drawingRef.current) return;
     e.preventDefault();
     const p = canvasPoint(e);
     if (p) strokeTo(p.x, p.y);
   };
 
-  const endStroke = () => {
+  const endStroke = (e?: ReactPointerEvent) => {
+    if (e) fingerPointersRef.current.delete(e.pointerId);
+    if (fingerPointersRef.current.size < 2) pinchRef.current = null;
+    if (fingerPointersRef.current.size === 0) setFingerDown(false);
     drawingRef.current = false;
     lastRef.current = null;
   };
@@ -523,14 +619,22 @@ export function PaintView({ cards }: { cards: Card[] }) {
     );
   }
 
-  const toolBtn = (id: Tool, label: string) => (
+  const toolBtn = (id: Tool, label: string, ariaLabel = label) => (
     <button
       key={id}
       type="button"
       aria-pressed={tool === id}
-      aria-label={`${label}を使う`}
-      onClick={() => setTool(id)}
-      className="nda-paint-tool-btn font-dot min-h-[40px] flex-1 rounded-xl px-2 text-[13px]"
+      aria-label={`${ariaLabel}を使う`}
+      onClick={() => {
+        fingerPointersRef.current.clear();
+        pinchRef.current = null;
+        setFingerDown(false);
+        setTool(id);
+        if (id === "finger") {
+          setNotice("指：ドラッグで移動、2本指で拡大縮小。絵には描かれない");
+        }
+      }}
+      className="nda-paint-tool-btn font-dot min-h-[40px] flex-[1_1_28%] rounded-xl px-1 text-[13px]"
       style={chipStyle(tool === id)}
     >
       {label}
@@ -638,6 +742,7 @@ export function PaintView({ cards }: { cards: Card[] }) {
         <div className="nda-paint-main mt-2 grid gap-3 md:grid-cols-[minmax(0,1fr)_240px]">
           <div className="nda-paint-stage">
             <div
+              ref={wrapRef}
               className="nda-paint-canvaswrap overflow-auto rounded-2xl p-2"
               style={{
                 background:
@@ -662,7 +767,14 @@ export function PaintView({ cards }: { cards: Card[] }) {
                     imageRendering: mode === "dot" ? "pixelated" : "auto",
                     background: "#ffffff",
                     boxShadow: "0 6px 18px rgba(74,48,8,0.35)",
-                    cursor: tool === "picker" ? "copy" : "crosshair",
+                    cursor:
+                      tool === "finger"
+                        ? fingerDown
+                          ? "grabbing"
+                          : "grab"
+                        : tool === "picker"
+                          ? "copy"
+                          : "crosshair",
                   }}
                   onPointerDown={onPointerDown}
                   onPointerMove={onPointerMove}
@@ -742,11 +854,12 @@ export function PaintView({ cards }: { cards: Card[] }) {
           </div>
 
           <div className="nda-paint-tools flex flex-col gap-2.5">
-            <div className="nda-paint-toolrow flex gap-1.5" role="group" aria-label="道具">
-              {toolBtn("pen", mode === "dot" ? "ドットペン" : "ブラシ")}
-              {toolBtn("fill", "塗りつぶし")}
+            <div className="nda-paint-toolrow flex flex-wrap gap-1.5" role="group" aria-label="道具">
+              {toolBtn("finger", "指", "指（移動・拡大のみ、描かれない）")}
+              {toolBtn("pen", mode === "dot" ? "ペン" : "ブラシ", mode === "dot" ? "ドットペン" : "ブラシ")}
+              {toolBtn("fill", "塗る", "塗りつぶし")}
               {toolBtn("picker", "スポイト")}
-              {toolBtn("eraser", "消しゴム")}
+              {toolBtn("eraser", "消す", "消しゴム")}
             </div>
 
             {mode === "dot" ? (
@@ -797,7 +910,7 @@ export function PaintView({ cards }: { cards: Card[] }) {
                     aria-label={`色 ${c}`}
                     onClick={() => {
                       setColor(c);
-                      if (tool === "eraser" || tool === "picker") setTool("pen");
+                      if (tool === "eraser" || tool === "picker" || tool === "finger") setTool("pen");
                     }}
                     className="nda-paint-swatch h-[34px] rounded-lg"
                     style={{
@@ -818,7 +931,7 @@ export function PaintView({ cards }: { cards: Card[] }) {
                   aria-label="好きな色を選ぶ"
                   onChange={(e) => {
                     setColor(e.target.value);
-                    if (tool === "eraser" || tool === "picker") setTool("pen");
+                    if (tool === "eraser" || tool === "picker" || tool === "finger") setTool("pen");
                   }}
                   className="h-[38px] w-[64px] cursor-pointer rounded-lg"
                   style={{ border: "1.5px solid #b98d2f", background: "#fffdf4" }}
