@@ -3288,7 +3288,11 @@ function ExEvolveButton({ card }: { card: Card }) {
         <div aria-hidden="true" className="nda-ex-rays" />
         <p className="font-pop relative z-10 text-[34px] font-black italic" style={{ color: "#fff", WebkitTextStroke: "2px #12081f", textShadow: "3px 3px 0 #12081f" }}>EX化！</p>
         {exArt && <img src={exArt} alt="" aria-hidden="true" draggable={false} className="nda-ex-card relative z-10 mt-3 w-[min(68vw,300px)] rounded-2xl" style={{ aspectRatio: "3/4", objectFit: "cover", objectPosition: "50% 38%", border: "4px solid #12081f", boxShadow: "0 0 0 3px #fff, 0 18px 44px rgba(0,0,0,.5)" }} />}
-        <p className="font-pop nda-ex-stamp relative z-10 -mt-9 text-[54px] font-black italic" style={{ background: "linear-gradient(90deg,#ff5a5a,#ffb84d,#ffe94d,#5aff8a,#4dc9ff,#8a5aff,#ff5ad2)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", WebkitTextStroke: "3px #12081f", filter: "drop-shadow(3px 3px 0 rgba(10,6,24,.95))" }}>EX</p>
+        {/* nda-ex-label-v3-bright: 黒枠は背面だけ、前面は白＋金＋虹（黒く見せない） */}
+        <p data-nda-ex-label="v3-bright" className="font-pop nda-ex-stamp relative z-10 -mt-9 text-[54px] font-black italic" style={{ letterSpacing: ".14em", lineHeight: 1 }}>
+          <span aria-hidden="true" className="absolute left-0 top-0" style={{ color: "#12081f", WebkitTextStroke: "9px #12081f", textShadow: "3px 3px 0 rgba(10,6,24,.95)" }}>EX</span>
+          <span aria-hidden="true" className="relative" style={{ background: "linear-gradient(100deg,#ffffff 0%,#fff3a6 22%,#ffd24d 42%,#ff9de2 62%,#7de7ff 82%,#ffffff 100%)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", filter: "drop-shadow(0 0 6px rgba(255,220,90,.9))" }}>EX</span>
+        </p>
         <p className="font-dot relative z-10 mt-2 text-[15px] font-black text-white" style={{ textShadow: "2px 2px 0 #12081f" }}>{card.name}</p>
         <p className="font-dot relative z-10 mt-4 text-[12px] font-bold text-white/85">タップでとじる</p>
       </div>, document.body);

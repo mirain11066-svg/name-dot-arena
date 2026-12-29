@@ -1465,25 +1465,38 @@ export function ExPossibleBadge({ small = false }: { small?: boolean }) {
     <span aria-label="EX可能" className="font-dot inline-block whitespace-nowrap font-black"
       style={{
         fontSize: small ? 9 : 10.5, lineHeight: 1.25, padding: small ? "1px 5px" : "1.5px 7px",
-        color: "#1a1030", border: "1.5px solid #1a1030", borderRadius: 3,
+        // nda-ex-label-v3-bright: EX文字は黒にしない（白＋黒い影で縁取り）
+        color: "#ffffff", border: "1.5px solid #1a1030", borderRadius: 3,
         background: "linear-gradient(90deg,#ff5a5a,#ffb84d,#ffe94d,#5aff8a,#4dc9ff,#8a5aff,#ff5ad2)",
-        boxShadow: "2px 2px 0 rgba(0,0,0,.55)", textShadow: "0 1px 0 rgba(255,255,255,.8)",
+        boxShadow: "2px 2px 0 rgba(0,0,0,.55)",
+        textShadow: "1px 1px 0 #12081f,-1px 1px 0 #12081f,1px -1px 0 #12081f,-1px -1px 0 #12081f,0 2px 2px rgba(10,6,24,.8)",
       }}>EX可能</span>
   );
 }
 export function ExLabel({ size = 15 }: { size?: number }) {
+  // nda-ex-label-v3-bright (2026-12-29 未來指摘「EXの文字が黒いなぁ」):
+  // 太い -webkit-text-stroke は塗りの上に描かれて虹色を覆い、
+  // 小さいサイズでは文字全体が黒く見えていた。黒枠は背面レイヤー
+  // だけに描き、前面は白＋金＋虹の明るいグラデーションを
+  // ストロークなしで重ねる（枠は残るが文字自体は黒くない）。
+  const stroke = Math.max(2.4, size / 4.2);
+  const bright = "linear-gradient(100deg,#ffffff 0%,#fff3a6 22%,#ffd24d 42%,#ff9de2 62%,#7de7ff 82%,#ffffff 100%)";
   return (
-    <span aria-label="EX" className="font-pop inline-block font-black italic"
-      style={{
-        fontSize: size, lineHeight: 1, letterSpacing: ".14em",
-        background: "linear-gradient(90deg,#ff5a5a,#ffb84d,#ffe94d,#5aff8a,#4dc9ff,#8a5aff,#ff5ad2)",
-        WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent",
-        // nda-ex-label-v2 (2026-12-29 未來指示「太さもアレだな、
-        // 黒枠もない」): 太く、黒枠で縁取る。
-        WebkitTextStroke: `${Math.max(1.6, size / 6)}px #12081f`,
-        paintOrder: "stroke fill",
-        filter: "drop-shadow(2px 2px 0 rgba(10,6,24,.95)) drop-shadow(-1px 0 0 #12081f) drop-shadow(1px 0 0 #12081f) drop-shadow(0 -1px 0 #12081f) drop-shadow(0 1px 0 #12081f)",
-      }}>EX</span>
+    <span aria-label="EX" data-nda-ex-label="v3-bright" className="font-pop relative inline-block font-black italic"
+      style={{ fontSize: size, lineHeight: 1, letterSpacing: ".14em" }}>
+      <span aria-hidden="true" className="absolute left-0 top-0"
+        style={{
+          color: "#12081f",
+          WebkitTextStroke: `${stroke}px #12081f`,
+          textShadow: "2px 2px 0 rgba(10,6,24,.95)",
+        }}>EX</span>
+      <span aria-hidden="true" className="relative"
+        style={{
+          background: bright,
+          WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent",
+          filter: "drop-shadow(0 0 3px rgba(255,220,90,.85))",
+        }}>EX</span>
+    </span>
   );
 }
 
