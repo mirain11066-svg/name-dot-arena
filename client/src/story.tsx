@@ -1,3 +1,11 @@
+// nda-story-map-clamp-dot-v1 (2026-12-29 未來指示「ストーリーマップ、
+// 背景見えないように。スワイプで見えるのを端を画像の端に。
+// ストーリーマップ上部UIもいつものと同じ要領でゲーム風ドットに」):
+// ネイティブスクロール（iOSのバウンスで画像外のベージュ背景が見える／
+// PC大画面では上限1500pxで画面を覆えない）をやめ、transformパン＋
+// 画像四辺クランプに。マップ寸法は必ず画面以上（初期表示も余白なし）。
+// 上部UI（戻る・ストーリー・クリア数・進捗・つぎは・凡例・音楽表記）は
+// 白＋空色＋金のシンプルドット（階段角・太輪郭・硬影・四角）に統一。
 // nda-story-name-color-v1 (2026-12-29 未來指示): 会話ウィンドウ内の地名・固有の場所は赤文字、人名は緑文字（conv-highlight.tsx、全話・サブ・選択肢）。
 // nda-ep1-ep2-rewrite-v1 (2026-12-29 未來指示): 第1話広場モンスター出現までの会話・流れを最新情報で0から一新（名前表示なし・石像の後ろからチュリア・広場背景にネームドガチャ機・広場/森/王国BGM）。第2話「森を進む」作り直し（レイ憧れ・妖精不在・選択肢2回・Wave1/2固定デッキ・深堀り/記憶統合）。レイ応援（第3話以降1ターン目）・カイル援護（第8/12/14話2ターン目）カットイン連携。
 // nda-story-map-fullscreen-v1 (2026-12-29 未來指示「ストーリーマップ、全画面で広大に」「話って書かないで。UIも全て整えて」): マップは画面いっぱい（上部UI・下部ナビはストーリー中非表示、safe-area内側にUIを重ねる）。初期はマップを広く見せ、下部シートは場所名・メイン／サブ・出発だけのコンパクト表示、「詳しく」で詳細・デッキ・報酬をシート内スクロールで開く。地点はタップ選択のまま（歩行復活なし）。色優先は目的地赤＞サブ残り水色＞全クリア金ピカピカ＞未解放灰を維持。画面表記から「第n話」等を外し、地点名・タイトルで示す（内部の話番号・解放・報酬・あいことばは不変）。
@@ -1459,7 +1467,32 @@ const ADV_CSS = `
 .nda-clamp2 { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 .nda-clamp1 { display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden; }
 .nda-adv-btn:active { transform:translateY(2px); }
+/* nda-story-map-clamp-dot-v1: ストーリーマップ上部UIのシンプルドット
+   （白＋空色＋金、階段角、太輪郭、硬い段差影、四角。羊皮紙・丸ピルなし） */
+.nda-story-top-plate{border:3px solid #14506e;border-radius:0;background:radial-gradient(rgba(124,199,255,.35) 1.4px,transparent 1.5px) 0 0/9px 9px,linear-gradient(180deg,#ffffff 0 48%,#dff2ff 49% 100%);box-shadow:0 4px 0 #14506e,4px 4px 0 rgba(10,50,80,.28),inset 0 0 0 2px #ffffff;color:#083a5c;clip-path:polygon(0 6px,3px 6px,3px 3px,6px 3px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 3px,calc(100% - 3px) 3px,calc(100% - 3px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 3px) calc(100% - 6px),calc(100% - 3px) calc(100% - 3px),calc(100% - 6px) calc(100% - 3px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 3px),3px calc(100% - 3px),3px calc(100% - 6px),0 calc(100% - 6px))}
+.nda-story-top-plate:active{box-shadow:0 2px 0 #14506e,2px 2px 0 rgba(10,50,80,.28),inset 0 0 0 2px #ffffff}
+.nda-story-top-gold{border:3px solid #5a3a00;border-radius:0;background:radial-gradient(rgba(255,255,255,.5) 1.4px,transparent 1.5px) 0 0/9px 9px,linear-gradient(180deg,#ffe97a 0 48%,#f4c92f 49% 100%);box-shadow:0 4px 0 #5a3a00,4px 4px 0 rgba(43,28,8,.28),inset 0 0 0 2px #fff3cf;color:#5a3a00;text-shadow:1px 1px 0 rgba(255,255,255,.6);clip-path:polygon(0 6px,3px 6px,3px 3px,6px 3px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 3px,calc(100% - 3px) 3px,calc(100% - 3px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 3px) calc(100% - 6px),calc(100% - 3px) calc(100% - 3px),calc(100% - 6px) calc(100% - 3px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 3px),3px calc(100% - 3px),3px calc(100% - 6px),0 calc(100% - 6px))}
+.nda-story-top-next{border:3px solid #6e0d02;border-radius:0;background:linear-gradient(180deg,#ff7a66 0 48%,#e8321e 49% 100%);box-shadow:0 4px 0 #6e0d02,4px 4px 0 rgba(80,10,2,.3),inset 0 0 0 2px rgba(255,255,255,.85);color:#ffffff;text-shadow:1px 1px 0 #6e0d02;clip-path:polygon(0 6px,3px 6px,3px 3px,6px 3px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 3px,calc(100% - 3px) 3px,calc(100% - 3px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 3px) calc(100% - 6px),calc(100% - 3px) calc(100% - 3px),calc(100% - 6px) calc(100% - 3px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 3px),3px calc(100% - 3px),3px calc(100% - 6px),0 calc(100% - 6px))}
+.nda-story-top-next--done{background:linear-gradient(180deg,#ffe97a 0 48%,#d99a00 49% 100%);border-color:#5a3a00;box-shadow:0 4px 0 #5a3a00,4px 4px 0 rgba(43,28,8,.28),inset 0 0 0 2px #fff3cf;color:#5a3a00;text-shadow:1px 1px 0 rgba(255,255,255,.6)}
+.nda-story-top-legend{border:2px solid #14506e;border-radius:0;background:linear-gradient(180deg,#ffffff 0 48%,#dff2ff 49% 100%);box-shadow:3px 3px 0 rgba(10,50,80,.3);color:#083a5c}
+.nda-story-top-progress{border:3px solid #14506e;border-radius:0;background:#ffffff;box-shadow:0 3px 0 #14506e,3px 3px 0 rgba(10,50,80,.25)}
+.nda-story-top-progress>div{background:repeating-linear-gradient(90deg,transparent 0 14px,rgba(90,58,0,.35) 14px 16px),linear-gradient(180deg,#ffe97a 0 48%,#f4b92f 49% 100%)}
+.nda-story-top-credit{border:2px solid #14506e;border-radius:0;background:rgba(255,255,255,.92);box-shadow:3px 3px 0 rgba(10,50,80,.3);color:#14506e}
 `;
+
+// nda-story-map-clamp-dot-v1: マップ寸法は必ず画面以上にし（余白なし）、
+// パンは画像四辺で止める。倍率は従来どおり横185%・縦170%目安だが、
+// PC大画面でも上限で画面より小さくならないよう画面寸法を下限にする。
+type StoryMapSize = { vw: number; vh: number; w: number; h: number };
+const storyMapSize = (vw: number, vh: number): StoryMapSize => ({
+  vw, vh,
+  w: Math.max(vw, Math.min(Math.max(vw * 1.85, 720), 1500)),
+  h: Math.max(vh, Math.min(Math.max(vh * 1.7, 1020), 1600)),
+});
+const clampStoryMapOffset = (x: number, y: number, s: StoryMapSize) => ({
+  x: Math.min(0, Math.max(s.vw - s.w, x)),
+  y: Math.min(0, Math.max(s.vh - s.h, y)),
+});
 
 type Cast = { who: string; img: string; side: "left" | "right"; small?: boolean };
 export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, playerName, openingEligible, onRequestProfile, onOpeningComplete, onStoryBgmChange }: {
@@ -1722,18 +1755,81 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
   // 見渡せるように、1枚で終わらせない感じ。冒険感」「スワイプ範囲は
   // 縦だけじゃない方が」): マップを画面より縦横に大きくし、縦横
   // スワイプ／ドラッグで見渡す。初期位置は次の目的地を中心に。
-  const mapScrollRef = useRef<HTMLDivElement | null>(null);
-  const mapDragRef = useRef<{ x: number; y: number; sl: number; st: number; moved: boolean } | null>(null);
+  // nda-story-map-clamp-dot-v1: transformパン＋四辺クランプ。
+  // 画像外の背景は初期表示でもスワイプでも見えない。
+  const mapBoxRef = useRef<HTMLDivElement | null>(null);
+  const mapInnerRef = useRef<HTMLDivElement | null>(null);
+  const mapDragRef = useRef<{ id: number; x: number; y: number; ox: number; oy: number; moved: boolean } | null>(null);
   const mapDraggedAtRef = useRef(0);
-  const mapCenteredRef = useRef(false);
-  useEffect(() => {
-    const el = mapScrollRef.current;
-    if (!el || mapCenteredRef.current) return;
+  const [mapSize, setMapSize] = useState<StoryMapSize>(() =>
+    storyMapSize(
+      typeof window !== "undefined" ? window.innerWidth : 390,
+      typeof window !== "undefined" ? window.innerHeight : 844,
+    ));
+  const mapSizeRef = useRef(mapSize);
+  const mapOffsetRef = useRef<{ x: number; y: number } | null>(null);
+  if (mapOffsetRef.current === null) {
+    // 初期位置は次の目的地を中心に（四辺クランプ済み＝余白なし）
     const next = EPISODES.find((e) => e.n > 1 && cleared < e.n);
     const place = (next && STORY_PLACES.find((pl) => pl.eps.includes(next.n))) || STORY_PLACES[0]!;
-    mapCenteredRef.current = true;
-    el.scrollLeft = Math.max(0, (place.x / 100) * el.scrollWidth - el.clientWidth / 2);
-    el.scrollTop = Math.max(0, (place.y / 100) * el.scrollHeight - el.clientHeight / 2);
+    mapOffsetRef.current = clampStoryMapOffset(
+      mapSize.vw / 2 - (place.x / 100) * mapSize.w,
+      mapSize.vh / 2 - (place.y / 100) * mapSize.h,
+      mapSize,
+    );
+  }
+  const applyMapOffset = (x: number, y: number) => {
+    const c = clampStoryMapOffset(x, y, mapSizeRef.current);
+    mapOffsetRef.current = c;
+    const inner = mapInnerRef.current;
+    if (inner) inner.style.transform = `translate3d(${c.x}px, ${c.y}px, 0)`;
+    return c;
+  };
+  const moveMapDrag = (clientX: number, clientY: number, pointerId: number) => {
+    const d = mapDragRef.current;
+    if (!d || d.id !== pointerId) return;
+    const dx = clientX - d.x; const dy = clientY - d.y;
+    if (Math.abs(dx) + Math.abs(dy) > 6) d.moved = true;
+    if (d.moved) applyMapOffset(d.ox + dx, d.oy + dy);
+  };
+  const endMapDrag = (pointerId: number) => {
+    const d = mapDragRef.current;
+    if (!d || d.id !== pointerId) return;
+    if (d.moved) mapDraggedAtRef.current = Date.now();
+    mapDragRef.current = null;
+    if (mapBoxRef.current) mapBoxRef.current.style.cursor = "grab";
+  };
+  // 画面寸法を測ってマップ寸法を決め直し、回転・リサイズでも
+  // 四辺クランプを保つ。ドラッグ終了は画面外で離しても拾う。
+  useEffect(() => {
+    const el = mapBoxRef.current;
+    if (!el) return;
+    const measure = () => {
+      const vw = el.clientWidth; const vh = el.clientHeight;
+      if (!vw || !vh) return;
+      const s = storyMapSize(vw, vh);
+      const prev = mapSizeRef.current;
+      if (prev.vw !== vw || prev.vh !== vh || prev.w !== s.w || prev.h !== s.h) {
+        mapSizeRef.current = s;
+        setMapSize(s);
+      }
+      const o = mapOffsetRef.current ?? { x: 0, y: 0 };
+      applyMapOffset(o.x, o.y);
+    };
+    measure();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+    ro?.observe(el);
+    const onMove = (e: PointerEvent) => moveMapDrag(e.clientX, e.clientY, e.pointerId);
+    const onUp = (e: PointerEvent) => endMapDrag(e.pointerId);
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+    };
   });
 
   // ウェーブ敵：進むほど強く、最終ウェーブが決戦級
@@ -2752,27 +2848,34 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     <span className="rounded-full px-2.5 py-0.5 text-[12px] font-black" style={{ background: bg, color }}>{label}</span>
   );
   return (
-    <div data-nda-story="map-fullscreen-v1" className="font-dot fixed inset-0 z-40 overflow-hidden" style={{ background: "#f3dfae", height: "100dvh" }}>
+    <div data-nda-story="map-fullscreen-v1" className="font-dot fixed inset-0 z-40 overflow-hidden" style={{ background: "#79b5d9", height: "100dvh", overscrollBehavior: "none" }}>
       <style>{ADV_CSS}</style>
       {/* 全画面ワールドマップ（nda-story-map-fullscreen-v1）: 絵は画面いっぱい、
           地点は上部UIと下部シートに被らない範囲へ配置する。タップ選択のまま。 */}
-      <div ref={mapScrollRef} className="absolute inset-0 overflow-auto" data-nda-story-map="pan-v1"
-        style={{ touchAction: "pan-x pan-y", overscrollBehavior: "contain", scrollbarWidth: "none", cursor: "grab", WebkitOverflowScrolling: "touch" }}
+      {/* nda-story-map-clamp-dot-v1: スクロールではなくtransformパン。
+          マップは画面以上・パンは画像四辺で止まるので背景は見えない。 */}
+      <div ref={mapBoxRef} className="absolute inset-0 overflow-hidden" data-nda-story-map="clamp-v2"
+        style={{ touchAction: "none", overscrollBehavior: "none", cursor: "grab", background: "#79b5d9" }}
         onPointerDown={(e) => {
-          const el = mapScrollRef.current; if (!el) return;
-          mapDragRef.current = { x: e.clientX, y: e.clientY, sl: el.scrollLeft, st: el.scrollTop, moved: false };
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+          const o = mapOffsetRef.current ?? { x: 0, y: 0 };
+          mapDragRef.current = { id: e.pointerId, x: e.clientX, y: e.clientY, ox: o.x, oy: o.y, moved: false };
+          if (mapBoxRef.current) mapBoxRef.current.style.cursor = "grabbing";
         }}
-        onPointerMove={(e) => {
-          const el = mapScrollRef.current; const d = mapDragRef.current;
-          if (!el || !d || e.pointerType === "touch") return;
-          const dx = e.clientX - d.x; const dy = e.clientY - d.y;
-          if (Math.abs(dx) + Math.abs(dy) > 6) d.moved = true;
-          if (d.moved) { el.scrollLeft = d.sl - dx; el.scrollTop = d.st - dy; }
+        onPointerMove={(e) => moveMapDrag(e.clientX, e.clientY, e.pointerId)}
+        onPointerUp={(e) => endMapDrag(e.pointerId)}
+        onPointerCancel={(e) => endMapDrag(e.pointerId)}
+        onWheel={(e) => {
+          const o = mapOffsetRef.current ?? { x: 0, y: 0 };
+          const unit = e.deltaMode === 1 ? 16 : 1;
+          applyMapOffset(o.x - e.deltaX * unit, o.y - e.deltaY * unit);
         }}
-        onPointerUp={() => { if (mapDragRef.current?.moved) mapDraggedAtRef.current = Date.now(); mapDragRef.current = null; }}
-        onPointerCancel={() => { mapDragRef.current = null; }}
         onClickCapture={(e) => { if (Date.now() - mapDraggedAtRef.current < 250) { e.preventDefault(); e.stopPropagation(); } }}>
-        <div className="relative" style={{ width: "clamp(720px, 185%, 1500px)", height: "clamp(1020px, 170%, 1600px)" }}>
+        <div ref={mapInnerRef} className="absolute left-0 top-0"
+          style={{
+            width: mapSize.w, height: mapSize.h, willChange: "transform",
+            transform: `translate3d(${mapOffsetRef.current?.x ?? 0}px, ${mapOffsetRef.current?.y ?? 0}px, 0)`,
+          }}>
         <img src={worldMap} alt="" draggable={false} aria-hidden="true" decoding="async"
           className="absolute inset-0 h-full w-full select-none"
           style={{ objectFit: "cover", objectPosition: "50% 50%" }} />
@@ -2858,31 +2961,32 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
         </div>
       </div>
       {/* 上部オーバーレイ: 戻る・進捗・目的地・色の凡例（safe-area内側） */}
-      <div className="absolute inset-x-0 top-0 z-20 px-3" style={{ paddingTop: "max(.55rem, env(safe-area-inset-top))" }}>
+      {/* nda-story-map-clamp-dot-v1: 上部UIは白＋空色＋金のシンプルドット。
+          戻る以外はタップを透過し、マップ上端までスワイプできる。 */}
+      <div data-nda-story-top="dot-v1" className="pointer-events-none absolute inset-x-0 top-0 z-20 px-3" style={{ paddingTop: "max(.55rem, env(safe-area-inset-top))" }}>
         <div className="mx-auto flex w-full max-w-[760px] items-center gap-2 sm:mx-0">
           <button type="button" aria-label="ホームへ戻る" onClick={onClose}
-            className="nda-adv-btn min-h-[44px] shrink-0 rounded-full px-4 py-2 text-[15px] font-black"
-            style={{ background: "rgba(255,248,226,.96)", color: "#5a3a00", border: "2.5px solid #c9962e", boxShadow: "0 6px 18px rgba(43,28,8,.4)" }}>← 戻る</button>
-          <h2 className="shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 font-black" style={{ fontSize: "clamp(18px,5vw,24px)", color: "#5a3a00", background: "rgba(255,248,226,.92)", border: "2.5px solid rgba(201,150,46,.85)", boxShadow: "0 6px 18px rgba(43,28,8,.35)" }}>ストーリー</h2>
-          <span className="ml-auto shrink-0 rounded-full px-3 py-1.5 text-[13px] font-black" style={{ background: "#8a5a1e", color: "#fff3cf", border: "2px solid rgba(255,243,207,.8)", boxShadow: "0 6px 18px rgba(43,28,8,.4)" }}>{cleared}/{EPISODES.length} クリア</span>
+            className="nda-adv-btn nda-story-top-plate pointer-events-auto min-h-[44px] shrink-0 px-4 py-2 text-[15px] font-black">← 戻る</button>
+          <h2 className="nda-story-top-gold shrink-0 whitespace-nowrap px-4 py-1.5 font-black" style={{ fontSize: "clamp(18px,5vw,24px)" }}>ストーリー</h2>
+          <span className="nda-story-top-plate ml-auto shrink-0 whitespace-nowrap px-3 py-1.5 text-[13px] font-black">{cleared}/{EPISODES.length} クリア</span>
         </div>
-        <div aria-hidden="true" className="mx-auto mt-2 h-2.5 w-full max-w-[760px] overflow-hidden rounded-full sm:mx-0" style={{ background: "rgba(43,28,8,.45)", border: "1.5px solid rgba(255,243,207,.75)" }}>
-          <div className="h-full rounded-full" style={{ width: `${Math.round((cleared / EPISODES.length) * 100)}%`, background: "linear-gradient(90deg,#f4b92f,#ffb703)", boxShadow: "0 0 12px rgba(255,183,3,.9)", transition: "width .6s ease" }} />
+        <div aria-hidden="true" className="nda-story-top-progress mx-auto mt-2.5 h-3.5 w-full max-w-[760px] overflow-hidden sm:mx-0">
+          <div className="h-full" style={{ width: `${Math.round((cleared / EPISODES.length) * 100)}%`, transition: "width .6s ease" }} />
         </div>
-        <div className="mx-auto mt-2 flex w-full max-w-[760px] flex-nowrap items-center gap-1.5 overflow-x-auto sm:mx-0" style={{ scrollbarWidth: "none" }}>
-          <span className="shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-[13px] font-black" style={{ background: nextEp ? "#e8321e" : "#b8860b", color: "#fff", border: "2px solid #fff", boxShadow: "0 5px 14px rgba(43,28,8,.45)" }}>
+        <div className="mx-auto mt-2.5 flex w-full max-w-[760px] flex-wrap items-center gap-1.5 sm:mx-0">
+          <span className={`nda-story-top-next${nextEp ? "" : " nda-story-top-next--done"} max-w-full shrink-0 whitespace-nowrap px-3 py-1 text-[13px] font-black`}>
             {nextEp ? `つぎは ${nextPlace?.name ?? nextEp.place}「${nextEp.title}」` : "ぜんぶクリア！ 好きな場所へ行けるよ"}
           </span>
-          {/* 色の凡例：赤=次の目的地／水色=サブ残り／金=全クリア／灰=未解放 */}
-          <span className="flex shrink-0 flex-nowrap gap-1" data-nda-story-map-legend="v3">
+          {/* 色の凡例：赤=次の目的地／水色=サブ残り／金=全クリア／灰=未解放（見切れさせず折り返す） */}
+          <span className="flex flex-wrap gap-1" data-nda-story-map-legend="v4">
             {([["#e8321e", "赤：つぎ"], ["#0284c7", "水色：サブあり"], ["#b8860b", "金：ぜんぶクリア"], ["#6b655a", "灰：未解放"]] as const).map(([bg, label]) => (
-              <span key={label} className="whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-black" style={{ background: "rgba(255,248,226,.92)", color: "#5a3a00", border: "1.5px solid rgba(201,150,46,.8)" }}>
-                <span aria-hidden="true" className="mr-1 inline-block rounded-full align-middle" style={{ width: 9, height: 9, background: bg }} />{label}
+              <span key={label} className="nda-story-top-legend whitespace-nowrap px-2 py-0.5 text-[11px] font-black">
+                <span aria-hidden="true" className="mr-1 inline-block align-middle" style={{ width: 9, height: 9, background: bg, border: "1.5px solid rgba(10,40,60,.55)" }} />{label}
               </span>
             ))}
           </span>
         </div>
-        <p className="mt-0.5 text-right text-[10px] font-bold text-[#7a6a4a]">音楽：Otomusu「竜の森へつづく小道」</p>
+        <p className="mt-1.5 text-right"><span className="nda-story-top-credit inline-block px-2 py-0.5 text-[10px] font-bold">音楽：Otomusu「竜の森へつづく小道」</span></p>
       </div>
       {/* 下部シート: 初期は場所名・メイン／サブ・出発だけ。「詳しく」で
           一覧・詳細・デッキ・報酬を開く。PCでは右パネル。 */}
