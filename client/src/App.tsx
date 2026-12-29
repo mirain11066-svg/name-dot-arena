@@ -69,7 +69,7 @@ import hiunCityBgmUrl from "./assets/home-bgm-hiun-city.mp3";
 // （音楽：Otomusu https://otomusu.com/ 、規約原文で商用・ゲーム・加工OK、クレジット任意）
 import titleBgmUrl from "./assets/title-bgm.mp3";
 import { LoopPlayer, audioCtx, clearMusicDuck, duckMusicExcept, evictAudioBuffer, installAudioUnlock, loadAudioBuffer, playCoinFanfare, playCoinTick, playFileSe, seBus } from "./audio";
-import navSummonIcon from "./assets/nav-carddas-gacha.webp"; // nda-bottom-nav-v2 ガチャはカードダス機（召喚陣ではない）
+import navSummonIcon from "./assets/nav-carddas-gacha-v2-20261229.webp"; // nda-bottom-gacha-icon-v2 (2026-12-29 未來指示「下部UIのカードダスガチャアイコン再生成。失敗しない背景透過」): 背景透過済み新アイコンへ差し替え。新ファイル名でキャッシュ回避。並び・帯なし・選択中金・タップ音・サイズ・配置は不変
 import castleTownBg from "./assets/castle-town-bg.webp";
 import homeCastleTownBrightBg from "./assets/home-castle-town-bright-bg.webp"; // nda-home-bg-castle-town-bright-v1
 import kingdomPlazaGachaBg from "./assets/kingdom-plaza-bg-v3.webp"; // nda-plaza-no-small-gacha-v1 王国広場（小さいガチャなし。ガチャ引く時にうっすら見える広場小ガチャ削除）
