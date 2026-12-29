@@ -2463,17 +2463,18 @@ function SummonView({
               ))}
               {summoned && (
                 <span className="nda-eject-rarity" aria-hidden="true">
-                  <RarityBadgeImg rarity={summoned.card.rarity} size={110} style={{ display: "block", margin: "-32px auto" }} />{/* nda-rarity-big-v1 */}
+                  <RarityBadgeImg rarity={summoned.card.rarity} size={72} style={{ display: "block", margin: "0 auto" }} />{/* nda-gacha-wait-plate-v1 ダイヤ型バッジは小さく全表示・見切れなし */}
                 </span>
               )}
             </div>
           )}
           {(phase === "charge" || phase === "materialize") && summoned && !artReady && !artFailed && (
-            // nda-gacha-wait-lux-v1 (2026-12-29 未來指示): 生成中UIを
-            // 高級感＋スタイリッシュに作り直し。大きな「キャンセル」
-            // ボタンは置かず、右上に小さい×だけ。チュートリアル
-            // 点線（nda-tut-glow）も付けない。
-            <div className="gacha-wait gacha-wait--lux" role="status" aria-live="polite">
+            // nda-gacha-wait-plate-v1 (2026-12-29 未來指示
+            // 「カード生成中のところがAIすぎる、特にダイヤの
+            // ところ。あと見切れてる」): 黒ガラス＋ダイヤ装飾を
+            // 廃止し、白＋空色＋金のゲーム側プレートへ。大きな
+            // キャンセルは置かず右上に小さい×だけ、点線なし。
+            <div className="gacha-wait gacha-wait--plate" role="status" aria-live="polite">
               <button
                 type="button"
                 className="gacha-wait-cancel"
@@ -2484,7 +2485,6 @@ function SummonView({
               >
                 ×
               </button>
-              <span className="gacha-wait-diamond" aria-hidden="true" />
               <span className="gacha-wait-title font-dot">
                 カード生成中<span className="gacha-wait-dots" aria-hidden="true"><i /><i /><i /></span>
               </span>
@@ -2498,7 +2498,7 @@ function SummonView({
             </div>
           )}
           {phase === "materialize" && summoned && artFailed && (
-            <div className="gacha-wait gacha-wait--lux">
+            <div className="gacha-wait gacha-wait--plate">
               <span className="gacha-wait-alert font-dot text-[15px]" role="alert">
                 イラスト生成が完了しなかった
               </span>

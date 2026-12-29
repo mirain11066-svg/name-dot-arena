@@ -100,7 +100,7 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import storySprites from "./assets/story-sprites.webp";
-import bgPlaza from "./assets/story-bg-plaza-v4.webp"; // nda-plaza-gacha-natural-v2 温かい日がさす木漏れ日の広場＋右手にネームドガチャ機（機械は石像の右に自然な大きさ・画面内。石像・円形石畳・ベンチ・森への小道、文字なし）
+import bgPlaza from "./assets/story-bg-plaza-v5.webp"; // nda-ancient-plaza-gacha-v1 森の広場のガチャはとても古くボロボロで動かない（錆・ひび・蔦・苔。石像・円形石畳・ベンチ・森への小道、文字なし）
 import bgForest from "./assets/story-bg-forest.webp"; // nda-story-adv-v1 新規生成
 import bgGachaRoom from "./assets/story-bg-gacha-room.webp"; // nda-story-adv-v1 新規生成
 import bgKingdom from "./assets/story-bg-kingdom-gate-v2.webp"; // nda-story-dopa-v2 王国門・城下町
@@ -170,7 +170,7 @@ import faceLumiShock from "./assets/story-face-lumi-shock.webp";
 import faceLumiWorry from "./assets/story-face-lumi-worry.webp";
 import faceLumiJoy from "./assets/story-face-lumi-joy.webp";
 // nda-story-battle-bg-v1 シーンごとに生成したバトル背景（全14話分）
-import battleBgPlaza from "./assets/story-bg-plaza-v4.webp"; // nda-plaza-gacha-natural-v2 第1話バトル背景もガチャ機つき広場（同絵）
+import battleBgPlaza from "./assets/story-bg-plaza-v5.webp"; // nda-ancient-plaza-gacha-v1 第1話バトル背景もボロボロの古いガチャつき広場（同絵）
 import battleBgForest from "./assets/story-battle-bg-forest.webp";
 import battleBgForestDeep from "./assets/story-battle-bg-forest-deep.webp";
 import battleBgGrassland from "./assets/story-battle-bg-grassland.webp";
@@ -1291,7 +1291,8 @@ const afterProfileLines = (p: string): Line[] => [
   // 広場（平原）BGMが鳴り始める。
   L("", "名前だけは思い出せる。それだけは、はっきりしている。", "dark"),
   L("", "けれど、ここがどこで、どうしてここにいるのか。名前以外、何も思い出せない。", "dark"),
-  L("", "目を開けると、温かい日がさす木漏れ日の広場だった。円形の石畳、ベンチ、花壇。右手には見慣れない機械が立っている。"), // nda-plaza-gacha-natural-v2 新絵はベンチも右手の機械も画面内
+  L("", "目を開けると、温かい日がさす木漏れ日の広場だった。円形の石畳、ベンチ、花壇。右手には、蔦の絡んだボロボロの機械が立っている。"), // nda-ancient-plaza-gacha-v1
+  L("", "錆びてひび割れて、ずっと昔から眠っているみたいな機械だ。なのに、ほんのり温かい気がした。"),
   L("", "危ない場所じゃなさそうだ。広場の真ん中の石像が気になり、近づいて調べることにした。"),
 ];
 const statueLines = (p: string): Line[] => [
@@ -1303,26 +1304,35 @@ const statueLines = (p: string): Line[] => [
   L("???", "ふふ、ビックリさせちゃったかしら。ほら、こっちよ、マスター", "pop"),
   L("チュリア", "アタシの名前はチュリア。カードの妖精よ", "pop"),
   L("", "石像の後ろから、小さな妖精がひらりと現れた。"),
-  L("チュリア", "隠れてたんじゃないわ。あんたの匂いを辿って、ここで待ってたの"),
-  L("チュリア", "ネームドマスターには1人1匹、カードの妖精がつくのがこの世の常識よ"),
-  L("チュリア", "ご主人となるマスターには特別な匂いがあるらしくてね。その匂いに誘われて来たら、アナタがいたってワ・ケ"),
+  // nda-ancient-plaza-gacha-v1 (2026-12-29 未來指示): 森の広場の
+  // ガチャはとても古くて動かない。主人公はチュリアにその古い
+  // ガチャから呼び出されたカードで、ガチャは力を
+  // 使い果たしただけ。チュリアの本当の目的は明かさない。
+  L("チュリア", "隠れてたんじゃないわ。あんたが目を覚ますのを、ここで待ってたの"),
   L("", "ここはどこで、自分はどうしてここにいるのか。答えが欲しかった。"),
-  L("チュリア", "うーん、それはアタシにも分からないの。目が覚めたらここにいた、って顔してるわね"),
-  L("", "台座の文字を指でなぞると、頭の奥がチクリと痛んだ。名前以外、何も思い出せないはずなのに。"),
-  L("チュリア", "……あら、気づいたの。ふふ、その感覚、大事にしてね、マスター"),
+  L("チュリア", "ふふ、いい顔するじゃない。じゃあ教えてあげる。あんたはね、カードなのよ"),
+  L("", "……カード？　自分が、カードだというのか。"),
+  L("チュリア", "そう。右手のボロボロの機械、あれがネームドガチャ。何百年も眠ってた、とても古いガチャよ"),
+  L("チュリア", "名前を書いたチケットをガチャに入れると、その名前のカードが生まれるの。……あんたも、そうやって生まれたのよ"),
+  L("チュリア", "アタシが、あんたの名前を書いて呼び出したの。だから名前だけは思い出せるでしょ？"),
+  L("", "台座の文字を指でなぞると、頭の奥がチクリと痛んだ。名前以外、何も思い出せないのは、生まれたばかりだからなのか。"),
+  L("チュリア", "でも、もうあのガチャは動かないわ。あんたを呼び出すのに、残ってた力を全部使い果たしちゃったの"),
+  L("", "機械に触れると、冷たくて静かだった。さっき感じた温かさは、最後の力の名残だったのかもしれない。"),
+  L("チュリア", "壊れたんじゃないのよ。力を果たして、眠りについただけ。……長い間、お疲れさまね"),
+  L("チュリア", "ネームドマスターには1人1匹、カードの妖精がつくのがこの世の常識よ"),
+  L("チュリア", "あんたはカードで、同時にマスターでもある。だから特別な匂いがするの。その匂いの主が、アタシのご主人ってワ・ケ"),
   L("チュリア", "ここは王都の外れの広場よ。名前なんてない、ただの広場。先の道が、デミラの森へ続いてるの"),
-  L("チュリア", "森を抜けた先がアリーナ王国。名前を入れてカードを作って戦う、ネームドガチャのある国よ"),
-  L("チュリア", "ほら、右手の機械がそう。名前を書いたチケットをガチャに入れると、その名前のカードが生まれるの"),
-  L("チュリア", "生まれたカードはモンスターとして戦ってくれる。同じ名前なら、必ず同じ子が生まれるのよ"),
+  L("チュリア", "森を抜けた先がアリーナ王国。そっちのガチャは現役で、名前を入れてカードを作って戦えるのよ"),
+  L("チュリア", "生まれたカードはモンスターとして戦ってくれる。同じ名前なら、必ず同じ子が生まれるの"),
   L("チュリア", "ところが近頃、各地でカードからモンスターが飛び出して暴れ回る騒ぎが起きてるの"),
-  L("チュリア", "原因はまだ分かってない。でも、アナタみたいなマスターの力があれば、きっと止められる"),
-  L("チュリア", "だからアタシはアナタに来てほしいの。ガチャを引いて、カードを集めて、一緒にこの世界の混乱を止めて"),
+  L("チュリア", "原因はまだ分かってない。でも、あんたみたいなマスターの力があれば、きっと止められる"),
+  L("チュリア", "だからアタシはあんたを呼び出したの。王国のガチャで仲間を集めて、一緒にこの世界の混乱を止めてほしいの"),
   C("チュリア", "ねえマスター、アタシについてきてくれる？", ["はい", "いいえ"],
-    [[L("チュリア", "ふふ、いい返事ね、マスター。まずは王国へ案内するわ。ガチャは王都の広場にもあるの")],
-     [L("チュリア", "あら、つれないわね。でも、アナタにはアタシが必要なの。……ほら、こっちよ"),
+    [[L("チュリア", "ふふ、いい返事ね、マスター。まずは王国へ案内するわ。あんたの仲間は、王都のガチャで集めましょ")],
+     [L("チュリア", "あら、つれないわね。でも、あんたにはアタシが必要なの。……ほら、こっちよ"),
       L("", "断る間もなく、チュリアは先を歩き出した。ついていくしかなさそうだ。")]]),
   L("チュリア", "まあそういうワケで、これからよろしくね、マスター"),
-  L("", "王国へ行って、そのガチャを確かめることにした。"),
+  L("", "眠りについた古いガチャを振り返った。もう二度と動かない気がした。王国へ行って、現役のガチャを確かめることにした。"),
   L("チュリア", "いいわね、マスター。森の道を進んでみましょ。アタシもついていくわ"),
 ];
 const movieLines = (p: string): Line[] => [
@@ -1351,7 +1361,7 @@ const movieLines = (p: string): Line[] => [
   L("メリア", "でもね、最近は戻してもすぐ飛び出しちゃう子もいるの。カイルはそれを調べてるんだよ", "escort"),
   L("チュリア", "……へえ。そうなのねぇ", "escort"),
   L("カイル", "このデミラの森を抜けた先がアリーナ王国だ。王都の広場にはネームドガチャがあって、名前を入れてカードを作って戦える。", "escort"),
-  L("チュリア", "マスターの最初のカードも、そのガチャから生まれるのよ。楽しみにしててね♡", "escort"),
+  L("チュリア", "あんたの最初の仲間も、王都のガチャから生まれるのよ。楽しみにしててね♡", "escort"), // nda-ancient-plaza-gacha-v1 主人公自身が古いガチャから生まれたカード
   L("カイル", "アリーナ王国は、マスターとカードの妖精が集まる国だ。ガチャで集めたカードでデッキを組み、アリーナで戦うのが王都の日常だ。", "escort"),
   L("メリア", "あたしが先を見てくるね！　こっち、こっち！", "escort"),
   L("", "王国でも、同じ騒ぎが起きているのだろうか", "escort"),
@@ -1969,7 +1979,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     }
     return (
       <div className="font-dot fixed inset-0 z-40 overflow-hidden"
-        data-nda-plaza-bg={isPlazaBg && !isDark ? "natural-v2" : undefined}
+        data-nda-plaza-bg={isPlazaBg && !isDark ? "ancient-v5" : undefined}
         style={{ background: "#1a1206" }}
         onClick={advanceAdv} role="button" aria-label="会話を進める">
         {(scene === "ambush" || scene === "kyle-in") && (
@@ -2235,7 +2245,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     const statue = opStage === "statue-btn";
     return (
       <div className="font-dot fixed inset-0 z-40 overflow-hidden"
-        data-nda-plaza-bg={statue ? "natural-v2" : undefined}
+        data-nda-plaza-bg={statue ? "ancient-v5" : undefined}
         style={{ background: "#1a1206" }}>
         <style>{ADV_CSS}</style>
         <div aria-hidden="true" className="absolute inset-0"
@@ -2272,7 +2282,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
   if (inOpening) {
     // プロフィール作成待ち（キャンセルされても詰まらないよう再表示ボタン）
     return (
-      <div className="font-dot fixed inset-0 z-40 overflow-hidden" data-nda-plaza-bg="natural-v2"
+      <div className="font-dot fixed inset-0 z-40 overflow-hidden" data-nda-plaza-bg="ancient-v5"
         style={{ background: "#1a1206" }}>
         <style>{ADV_CSS}</style>
         <div aria-hidden="true" className="absolute inset-0"
@@ -2330,7 +2340,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     const ep = play.ep;
     return (
       <div className="font-dot fixed inset-0 z-40 overflow-hidden"
-        data-nda-plaza-bg={ep.bg === bgPlaza ? "natural-v2" : undefined}
+        data-nda-plaza-bg={ep.bg === bgPlaza ? "ancient-v5" : undefined}
         style={{ background: "#1a1206" }}>
         <style>{ADV_CSS}</style>
         <div aria-hidden="true" className="absolute inset-0"
