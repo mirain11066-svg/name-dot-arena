@@ -6021,8 +6021,8 @@ export const Actions = {
           // Enemy こうげき is capped at 40 too, however strong
           // the party scaling makes the foe.
           atk: enemyAtk,
-          def: clampAbsStat(defenseForCard({ name: gen.name, hp: enemyHp, atk: enemyAtk, spd: gen.spd, classId: gen.classId, elementId: gen.elementId, subElementId: gen.subElementId }),
-          spd: gen.spd,
+          def: clampAbsStat(defenseForCard({ name: gen.name, hp: enemyHp, atk: enemyAtk, spd: gen.spd, classId: gen.classId, elementId: gen.elementId, subElementId: gen.subElementId })), // nda-abs-stat-max-255-v1
+          spd: clampAbsStat(gen.spd),
           skill1Name: gen.skill1Name,
           skill1Power: gen.skill1Power,
           skill1Desc: heatDesc(gen.skill1Desc),
