@@ -557,6 +557,41 @@ const SAITAMA_CUTIN_LINES: { text: string; startMs: number; endMs: number }[] = 
 ];
 const SAITAMA_CUTIN_TOTAL_MS = 2800;
 
+// nda-gojo-cutin-v1 (2026-12-29 未來指示「五条悟にもガチャ
+// カットイン。大丈夫、僕最強だから。」「2人とも。なしに」):
+// 五条悟だけ、カード表示前にサイタマと同要領の暗転+金文字
+// セリフカットインを挟む。音声なし・文字送りのみ。所持済み
+// 再入手でも出し、他カードでは出さない。布団ちゃん・
+// サイタマ・伏黒甚爾のカットインは不変。
+function isGojoCard(card: { appearance: unknown }): boolean {
+  return (card.appearance as Appearance | undefined)?.species === "jjkgojo";
+}
+const GOJO_CUTIN_LINES: { text: string; startMs: number; endMs: number }[] = [
+  { text: "大丈夫、僕最強だから", startMs: 0, endMs: 1600 },
+];
+const GOJO_CUTIN_TOTAL_MS = 2600;
+
+// nda-toji-cutin-v1 (2026-12-29 未來指示「伏黒甚爾にもガチャ
+// カットイン。五条悟は俺が殺した」「2人とも。なしに」):
+// 伏黒甚爾だけ、カード表示前に五条悟と同要領の暗転+金文字
+// セリフカットインを挟む。文面は末尾の「。」なし。音声なし・
+// 文字送りのみ。所持済み再入手でも出し、他カードでは出さない。
+// 布団ちゃん・サイタマ・五条悟のカットインは不変。
+function isTojiCard(card: { appearance: unknown }): boolean {
+  return (card.appearance as Appearance | undefined)?.species === "jjktoji";
+}
+const TOJI_CUTIN_LINES: { text: string; startMs: number; endMs: number }[] = [
+  { text: "五条悟は俺が殺した", startMs: 0, endMs: 1400 },
+];
+const TOJI_CUTIN_TOTAL_MS = 2400;
+
+// nda-toji-cutin-v1: 1行を約1.4秒で1文字送りし、全文表示後
+// 約1秒置いて (合計約2.4秒) カード表示へ進む。0.9秒以降の
+// タップでスキップ可。
+function TojiCutin({ onDone }: { onDone: () => void }) {
+  return <GachaLineCutin lines={TOJI_CUTIN_LINES} totalMs={TOJI_CUTIN_TOTAL_MS} label="伏黒甚爾専用演出。タップでスキップ" onDone={onDone} />;
+}
+
 // nda-futon-cutin-v1 (2026-12-29 未來指示「布団ちゃん専用
 // ガチャ演出。カードが出る前に画面が暗くなって、金文字で
 // ソシャゲの激レアのセリフカットインのように。セリフと
@@ -663,6 +698,12 @@ function FutonCutin({ onDone }: { onDone: () => void }) {
 // 布団ちゃんと同じく0.9秒以降のタップでスキップ可。
 function SaitamaCutin({ onDone }: { onDone: () => void }) {
   return <GachaLineCutin lines={SAITAMA_CUTIN_LINES} totalMs={SAITAMA_CUTIN_TOTAL_MS} label="サイタマ専用演出。タップでスキップ" onDone={onDone} />;
+}
+// nda-gojo-cutin-v1: 1行11文字を約1.6秒で1文字送りし、
+// 全文表示後約1秒置いて (合計約2.6秒) カード表示へ進む。
+// サイタマと同じく0.9秒以降のタップでスキップ可。
+function GojoCutin({ onDone }: { onDone: () => void }) {
+  return <GachaLineCutin lines={GOJO_CUTIN_LINES} totalMs={GOJO_CUTIN_TOTAL_MS} label="五条悟専用演出。タップでスキップ" onDone={onDone} />;
 }
 
 // ---- Summon / acquisition SE (synthesised, rarity-scaled) ----
@@ -2320,7 +2361,7 @@ function SummonView({
   useEffect(() => {
     if (phase === "materialize" && summoned && artReady) {
       const futon = isFutonCard(summoned.card);
-      if ((futon || isSaitamaCard(summoned.card)) && futonCutinForRef.current !== summonTokenRef.current) {
+      if ((futon || isSaitamaCard(summoned.card) || isGojoCard(summoned.card) || isTojiCard(summoned.card)) && futonCutinForRef.current !== summonTokenRef.current) { // nda-gojo-cutin-v1 nda-toji-cutin-v1
         futonCutinForRef.current = summonTokenRef.current;
         if (futon) playFutonTheme();
         setPhase("cutin");
@@ -2510,6 +2551,12 @@ function SummonView({
       )}
       {phase === "cutin" && summoned && isSaitamaCard(summoned.card) && (
         <SaitamaCutin onDone={() => setPhase("revealed")} />
+      )}
+      {phase === "cutin" && summoned && isGojoCard(summoned.card) && (
+        <GojoCutin onDone={() => setPhase("revealed")} />
+      )}
+      {phase === "cutin" && summoned && isTojiCard(summoned.card) && (
+        <TojiCutin onDone={() => setPhase("revealed")} />
       )}
       {/* nda-gacha-xshare-popup-v1: 右下ポップアップ。ドパ感で
           「共有してみようか」となる見た目にする。 */}
