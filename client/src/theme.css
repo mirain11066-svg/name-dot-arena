@@ -19649,3 +19649,44 @@ button[aria-label^="ソロプレイ（モードセレクト"]:focus-visible {
 }
 .rivals-nav button:active { transform: translateY(1px); }
 .rivals-nav button[aria-current="page"]:active { transform: translateY(-4px); }
+
+/* nda-miria-sign-up-deck-btn-colors-v1 (2026-12-29 未來指示
+   「ミリアのお店の文字が商品と被っているのでもうちょい上に
+   被らないように」「新規作成は黄色、おまかせ編成は紫と青の
+   グラデに」):
+   1) 店の看板文字「ミリアのお店」が上段中央の商品に重なって
+      いた（スマホ: 看板top34px・商品開始40px）。看板を上へ
+      ずらし、商品開始位置にも余白を足して、選択中で拡大した
+      商品とも被らないようにする。PCも看板を少し上げて余白確保。
+      商品・価格・購入動作・店員・会話は不変。
+   2) デッキ編成の「＋新規作成」「★おまかせ編成★」は一括の
+      白＋空色上書き（.deck-edit-screen .rounded-2xl）で色が
+      潰れていたので、新規作成=黄色、おまかせ編成=紫→青
+      グラデに。太い輪郭・硬い影は維持、文言・動作・配置・
+      サイズ不変。 */
+.nda-shop-sign { line-height: 1.15 !important; }
+@media (max-width: 1023px) {
+  .nda-shop-sign { top: 8px !important; }
+  .nda-shop-shelf-inner { padding-top: 52px !important; }
+}
+@media (min-width: 1024px) {
+  .nda-shop-sign { top: 30px !important; }
+}
+.deck-edit-screen > button[data-nda-tut="deck-new"] {
+  background:
+    radial-gradient(rgba(255,255,255,.55) 1.2px, transparent 1.5px) 0 0 / 8px 8px,
+    linear-gradient(180deg,#fff59d 0 48%,#ffd91f 49%,#f4c92f 100%) !important;
+  border: 3px solid #5a3a00 !important; border-radius: 0 !important;
+  box-shadow: 0 4px 0 #5a3a00, inset 0 2px 0 #fff !important;
+  color: #4a3200 !important;
+  text-shadow: 1.5px 1.5px 0 rgba(255,255,255,.85) !important;
+}
+.deck-edit-screen > button[aria-label="おまかせ編成でデッキを作る"] {
+  background:
+    radial-gradient(rgba(255,255,255,.35) 1.2px, transparent 1.5px) 0 0 / 8px 8px,
+    linear-gradient(120deg,#7c3aed 0%,#4f46e5 52%,#2563eb 100%) !important;
+  border: 3px solid #2e1065 !important; border-radius: 0 !important;
+  box-shadow: 0 4px 0 #2e1065, inset 0 2px 0 rgba(255,255,255,.45) !important;
+  color: #ffffff !important;
+  text-shadow: 1.5px 1.5px 0 rgba(30,10,80,.8) !important;
+}
