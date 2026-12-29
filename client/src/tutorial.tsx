@@ -356,7 +356,7 @@ const STEPS: Record<string, StepDef> = {
     glow: ".nda-candidate-frame", // nda-gacha-wait-lux-v1 キャンセルに点線UIを出さない（初見が押してしまうため）
   },
   "monster-done-talk": { talk: [
-    "引けたわね♡　アビリティと、わざが2つあるの。Aはこうげき、Bはぼうぎょ、Sはすばやさよ",
+    "引けたわね♡　アビリティと、わざが2つあるの。数字は上からHP・こうげき・ぼうぎょ・すばやさよ", // nda-tutorial-abs-label-v1 カード表示に合わせる
     "レアリティはNからLRまで6段階。わざのオレンジ数字が威力で、CT中は待つの",
     "次はSPカードよ。「もう一度ガチャ」を押してちょうだい",
   ] },

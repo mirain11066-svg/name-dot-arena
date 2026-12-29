@@ -19928,3 +19928,40 @@ button[aria-label^="ソロプレイ（モードセレクト"]:focus-visible {
   .deck-save-bar { margin-inline: -12px; padding-inline: 12px; }
   .deck-editing-screen h2 { font-size: 18px !important; }
 }
+
+/* nda-play-debug-20261230-v1 朝プレイ＋乃木報告の見た目修正まとめ */
+/* ID/ルームコードのコントラスト（白地に白・薄紫で読めない対策） */
+.rivals-home-id { background: rgba(255,255,255,.94) !important; color: #274b63 !important; border: 2px solid #d9a91c; border-radius: 999px; text-shadow: none !important; }
+.online-mode-panel p, .prebattle-panel p { text-shadow: 0 1px 0 rgba(0,0,0,.55); }
+/* アバター作成: タイプB「女」バッジ見切れ・タイプA被り対策 */
+.nda-avatar-v2__types { overflow: visible; padding-inline: 4px; }
+.nda-avatar-v2__type { overflow: visible; min-width: 0; }
+.nda-avatar-v2__type-sub { position: relative; z-index: 2; flex: none; white-space: nowrap; }
+.nda-avatar-v2__type-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* デッキ編成: 一覧が保存フッター裏に隠れないよう下余白を確保 */
+.deck-pick-grid { padding-bottom: 150px !important; }
+.deck-editing-screen { padding-bottom: 130px !important; }
+/* CPU/オンライン開始ボタン: 下部ナビ裏に隠れず常に見える固定帯 */
+.deck-start-btn { position: sticky; bottom: calc(var(--shell-bottom, 72px) + 8px); z-index: 45; box-shadow: 0 10px 24px rgba(90,40,0,.35); }
+/* 宝箱表示中はバトルガイド吹き出しを隠して重なりを消す */
+body:has(.nda-victory-chest) .nda-conv-root--wait { display: none !important; }
+/* 横長/デスクトップ: カード詳細・ガチャ結果が画面内に収まる */
+@media (min-width: 900px) and (max-height: 1100px) {
+  .nda-card-detail, .card-detail-panel, .acquisition-celebration, .nda-acquisition { max-height: calc(100dvh - 24px); overflow-y: auto; }
+  .title-logo-art { width: min(820px, 72vw, calc(var(--app-h, 100dvh) * 1.05)) !important; }
+}
+/* スマホ: ロゴ見切れ防止（新ロゴは横長） */
+.title-logo-art { max-width: 96vw; height: auto; }
+@media (max-width: 640px) { .title-logo-art { width: min(94vw, calc(var(--app-h, 100dvh) * 0.92)) !important; } }
+
+/* nda-bottom-nav-transparent-v2 (2026-12-30 未來指示「下部UIの背景バー消して」):
+   デッキ編成被り対策で付けた不透明帯を撤廃し背景バーは透明。
+   アイコン・文字・タップ領域・並び・選択中金表示は維持。
+   カード一覧の下余白（deck-pick-grid等）は維持して被りを防ぐ。 */
+.rivals-nav {
+  background: transparent !important;
+  border-top: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}

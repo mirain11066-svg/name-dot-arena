@@ -648,6 +648,10 @@ for (const alias of ["マスカーニャ", "ますかーにゃ", "Meowscarada", 
 for (const alias of ["スベテ・ウバウネ", "すべて・うばうね", "スベテウバウネ", "すべてうばうね", "妖怪ウォッチのスベテ・ウバウネ", "スベテ・ウバウネ（妖怪ウォッチ）", "妖怪ウォッチバスターズのスベテ・ウバウネ", "スベテ・ウバウネ（妖怪ウォッチバスターズ）", "ようかいウォッチのすべて・うばうね"]) {
   ALIAS_CANONICAL[alias] = "スベテ・ウバウネ";
 }
+// nda-nemurin-mission-v1 ネムリン別名
+for (const alias of ["ネムリン", "ねむりん", "Nemurin", "nemurin"]) {
+  ALIAS_CANONICAL[alias] = "ネムリン";
+}
 // nda-sorcerer-mission-v1 ソーサラー別名
 for (const alias of ["ソーサラー", "そーさらー", "Sorcerer", "sorcerer"]) {
   ALIAS_CANONICAL[alias] = "ソーサラー";

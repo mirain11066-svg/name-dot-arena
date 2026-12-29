@@ -105,7 +105,7 @@ import uiPrebattleTab from "./assets/ui-prebattle-tab.webp";
 import detailHeadingPlate from "./assets/detail-heading-plate.webp";
 import detailPanelFrame from "./assets/detail-panel-frame.webp";
 import titleKeyvisual from "./assets/title-keyvisual.webp";
-import titleLogoV3 from "./assets/title-logo-v3.webp"; // nda-title-logo-v3 新規ロゴ(縁取り二重/グラデ/ベベル/ドット質感/影/発光、スマホ・PC共通)
+import titleLogoV3 from "./assets/title-logo-v6.webp"; // nda-title-logo-v6 バナーのロゴを切り出して透過し差し替え（2026-12-30 未來指示、ファイル名変更でキャッシュ回避）
 import titleBgV4Portrait from "./assets/title-bg-v4-portrait.webp"; // nda-title-v4 縦:空/雲/虹・遠景城下町(青寄り)・中景アリーナ城・前景石畳と金円ステージ・舞うカード
 import titleBgV4Landscape from "./assets/title-bg-v4-landscape.webp"; // nda-title-v4 横:同構成のPC版
 // nda-candidate-frame-v1: 召喚複数候補の生成枠（羊皮紙＋金）
@@ -3082,6 +3082,17 @@ function SummonView({
             >
               {nameConfirmed ? (tutorialSlotLock() === "item" ? "下の段へ" : "上の段へ") : "決定"}
             </button>
+            {nameConfirmed && !tutorialSlotLock() && (
+              <button
+                type="button"
+                className="platinum-ticket-btn platinum-ticket-confirm font-dot"
+                aria-label="下の段へ入れる（SPカード）"
+                disabled={!name.trim()}
+                onClick={() => insertTicket("item")}
+              >
+                下の段へ
+              </button>
+            )}
           </div>
           {nameError && (
             <p id="summon-name-error" role="alert" className="summon-name-error font-dot">
@@ -8353,7 +8364,7 @@ export function App() {
   // ミッション受取可能バッジ（nda-mission-v1）
   const missionsQuery = useQuery({
     queryKey: ["missions"],
-    queryFn: () => api.listMissions({}),
+    queryFn: () => api.listMissions({ tutorialDone: !!loadTutorialState().welcomed }), // nda-nemurin-mission-v1
   });
   const missionBadge = (missionsQuery.data?.missions ?? []).filter((m) => m.claimable).length;
   // フレンド申請通知 (nda-friend-request-popup-v1): アイコンに
@@ -8485,7 +8496,16 @@ export function App() {
   const firstFlow = !loadTutorialState().welcomed;
   // 初回でプロフィール読み込み待ちの間、ホームが一瞬見えない
   // よう暗転でつなぐ（タイトル明転後〜ストーリー／会話開始）。
-  const firstFlowBlackout = firstFlow && titleState === "gone" && !openingEligible
+  // nda-firstflow-blackout-watchdog-v1: 通信失敗等でプロフィールが
+  // 読めないと暗転が永遠に残り真っ黒で詰む。10秒で暗転を解いて
+  // ホーム（再試行できる画面）を見せる。
+  const [blackoutExpired, setBlackoutExpired] = useState(false);
+  useEffect(() => {
+    if (!(firstFlow && titleState === "gone")) { setBlackoutExpired(false); return; }
+    const t = window.setTimeout(() => setBlackoutExpired(true), 10000);
+    return () => window.clearTimeout(t);
+  }, [firstFlow, titleState]);
+  const firstFlowBlackout = firstFlow && titleState === "gone" && !openingEligible && !blackoutExpired
     && !tutorialKind && !tutorialWelcome && !perfGuide && !installGuide && !langGuide
     && !profileEditing && !openingProfile && !needsProfileSetup && tab !== "story";
   useEffect(() => {

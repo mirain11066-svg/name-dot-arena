@@ -11,6 +11,7 @@ import type { Card } from "./game";
 import { FULL_CARD_ART } from "./art/index"; // nda-mission-reward-icon-v1
 import gachaTicketArt from "./assets/ui-gacha-ticket.webp"; // nda-mission-reward-icon-v1
 import cpCoinArt from "./assets/ui-cp-coin.webp"; // nda-mission-reward-icon-v1
+import { loadTutorialState } from "./tutorial"; // nda-nemurin-mission-v1
 
 const panelStyle = {
   background:
@@ -62,10 +63,10 @@ export function MissionsView() {
   const queryClient = useQueryClient();
   const query = useQuery({
     queryKey: ["missions"],
-    queryFn: () => api.listMissions({}),
+    queryFn: () => api.listMissions({ tutorialDone: !!loadTutorialState().welcomed }), // nda-nemurin-mission-v1 既存完了者もメインミッションで一度だけ
   });
   const claim = useMutation({
-    mutationFn: (missionId: string) => api.claimMission({ missionId }),
+    mutationFn: (missionId: string) => api.claimMission({ missionId, tutorialDone: !!loadTutorialState().welcomed }), // nda-nemurin-mission-v1
     onSuccess: (res) => {
       setNotice(
         res.alreadyOwned && res.cpGained > 0
@@ -106,7 +107,7 @@ export function MissionsView() {
     const gotCards: Card[] = [];
     try {
       for (const m of bulkList) {
-        const res = await api.claimMission({ missionId: m.id });
+        const res = await api.claimMission({ missionId: m.id, tutorialDone: !!loadTutorialState().welcomed });
         done += 1;
         cp += res.cpGained ?? 0;
         if (res.card && !res.alreadyOwned) gotCards.push(res.card as Card);

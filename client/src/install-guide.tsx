@@ -29,9 +29,12 @@ function isSmartphone(): boolean {
   return window.matchMedia?.("(max-width: 820px)").matches === true;
 }
 
-function detectedOs(): Os {
+function detectedOs(): Os | null {
+  // nda-install-os-v1: Android/iPhone以外（PC等）はどちらでもないのでバッジを出さない
   const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
-  return /android/i.test(ua) ? "android" : "iphone";
+  if (/android/i.test(ua)) return "android";
+  if (/iphone|ipad|ipod/i.test(ua)) return "iphone";
+  return null;
 }
 
 /** 初回スマホ・未アプリ化・未案内なら true。 */

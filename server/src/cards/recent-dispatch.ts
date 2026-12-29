@@ -105,6 +105,7 @@ import { tutorialFoes20261229Card } from "./tutorial-foes-20261229"; // nda-tuto
 import { dsCard } from "./ds-20261224"; // nda-drstone-100-v1
 import { enenCard } from "./enen-20261224"; // nda-enen-100-v1
 import { sorcerer20261228Card } from "./sorcerer-20261228"; // nda-sorcerer-mission-v1
+import { nemurin20261230Card } from "./nemurin-20261230"; // nda-nemurin-mission-v1
 import { bluelockCard } from "./bluelock-20261229"; // nda-bluelock-98-v1
 import { opmCard } from "./opm-20261229"; // nda-opm-99-v1
 import { inuyashaCard } from "./inuyasha-20261229"; // nda-inuyasha-99-v1
@@ -139,6 +140,7 @@ export function recentFixedCard(name) {
   const opmc = opmCard(name); if (opmc) return opmc; // nda-opm-99-v1 ワンパンマン99枚・同名は候補経由
   const blc = bluelockCard(name); if (blc) return blc; // nda-bluelock-98-v1 ブルーロック98枚・同名は候補経由
   const src = sorcerer20261228Card(name); if (src) return src; // nda-sorcerer-mission-v1 ソーサラー召喚固定（ミッション報酬と同仕様）
+  const nem = nemurin20261230Card(name); if (nem) return nem; // nda-nemurin-mission-v1 ネムリン召喚固定（ミッション報酬と同仕様）
   const enc = enenCard(name); if (enc) return enc; // nda-enen-100-v1 炎炎ノ消防隊100枚・同名は候補経由
   const dsc = dsCard(name); if (dsc) return dsc; // nda-drstone-100-v1 Dr.STONE100枚・同名は候補経由
   const rei = reiCards20261228Card(name); if (rei) return rei; // nda-rei-cards-v1 レイの3枚＋エレキビー／サラマンド召喚固定

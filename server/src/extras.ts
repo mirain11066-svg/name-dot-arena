@@ -286,7 +286,7 @@ export const storyRewardKey = (episode: number) =>
 // nda-mission-v1
 export type MissionMetric =
   | "login" | "cardsToday" | "battlesToday" | "winsToday"
-  | "cards" | "cardWins" | "rankWins" | "decks" | "premium" | "scorePlays" | "movesUsed"; // nda-sorcerer-mission-v1 わざ使用回数
+  | "cards" | "cardWins" | "rankWins" | "decks" | "premium" | "scorePlays" | "movesUsed" | "tutorial"; // nda-sorcerer-mission-v1 わざ使用回数 // nda-nemurin-mission-v1 チュートリアル完了
 export interface MissionDef {
   id: string;
   kind: "daily" | "main";
@@ -320,6 +320,7 @@ export const MISSION_DEFS: MissionDef[] = [
   { id: "m-deck1", kind: "main", title: "デッキを作る", metric: "decks", target: 1, tickets: 0, cp: 300, rewardLabel: "300ジュエル" },
   { id: "m-score1", kind: "main", title: "降臨に挑戦する", metric: "scorePlays", target: 1, tickets: 0, cp: 500, rewardLabel: "500ジュエル" },
   { id: "m-premium1", kind: "main", title: "カードをプレミアム化する", metric: "premium", target: 1, tickets: 30, cp: 0, rewardLabel: "ガチャチケット30枚" },
+  { id: "m-tutorial-nemurin", kind: "main", title: "チュートリアルを完了する", metric: "tutorial", target: 1, tickets: 0, cp: 0, rewardCardName: "ネムリン", rewardCardSpecies: "nemurin-mission", rewardLabel: "SSRカード「ネムリン」" }, // nda-nemurin-mission-v1 アイコンの子
   { id: "m-moves30-sorcerer", kind: "main", title: "わざを30回使ってみよう！", metric: "movesUsed", target: 30, tickets: 0, cp: 0, rewardCardName: "ソーサラー", rewardCardSpecies: "sorcerer-mission", rewardLabel: "SSRカード「ソーサラー」" }, // nda-sorcerer-mission-v1
 ];
 // JSTの日付キー（デイリー受取・当日カウンタ用）。

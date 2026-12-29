@@ -50,6 +50,7 @@ import {
   passwordKey,
 } from "../../server/src/extras";
 import { sorcerer20261228Card } from "../../server/src/cards/sorcerer-20261228"; // nda-sorcerer-mission-v1
+import { nemurin20261230Card } from "../../server/src/cards/nemurin-20261230"; // nda-nemurin-mission-v1
 import {
   ART_BOX,
   artBoxRemaining,
@@ -350,6 +351,7 @@ function missionProgressLocal(s: Store): Record<string, number> {
     premium: s.cards.filter((c: any) => c.premium).length,
     scorePlays: countPrefix("mission-count:scorePlays:all:"),
     movesUsed: s.claimedQuests.filter((k) => k.startsWith("mission-count:movesUsed:all:")).reduce((a, k) => a + (Number(k.split(":").pop()) || 0), 0), // nda-sorcerer-mission-v1
+    tutorial: s.claimedQuests.includes("tutorial-complete-v1") || s.claimedQuests.includes(storyRewardKey(1)) || (s.decks.length >= 1 && s.cards.some((c) => c.wins > 0)) ? 1 : 0, // nda-nemurin-mission-v1
   };
 }
 function missionViewLocal(def: (typeof MISSION_DEFS)[number], s: Store) {
@@ -1350,13 +1352,15 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     };
   },
 
-  async listMissions() {
+  async listMissions(args) {
     const s = db();
+    if (args?.tutorialDone && !s.claimedQuests.includes("tutorial-complete-v1")) { s.claimedQuests.push("tutorial-complete-v1"); save(); } // nda-nemurin-mission-v1
     return { missions: MISSION_DEFS.map((d) => missionViewLocal(d, s)), dayKey: missionDayKey() };
   },
 
   async claimMission(args) {
     const s = db();
+    if (args?.tutorialDone && !s.claimedQuests.includes("tutorial-complete-v1")) s.claimedQuests.push("tutorial-complete-v1"); // nda-nemurin-mission-v1
     const def = MISSION_DEFS.find((d) => d.id === args.missionId);
     if (!def) throw new Error("そのミッションはない");
     if (s.claimedQuests.includes(missionClaimKey(def))) throw new Error("もう受け取っている");
@@ -1368,7 +1372,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     if (def.tickets > 0) { settleTickets(s); s.tickets = (s.tickets ?? 0) + def.tickets; }
     if (def.cp > 0) { s.coins += def.cp; cpGained = def.cp; }
     if (def.limitedCard || def.rewardCardName) {
-      const rewardCard = def.rewardCardName ? sorcerer20261228Card(def.rewardCardName) : LIMITED_CARD; // nda-sorcerer-mission-v1
+      const rewardCard = def.rewardCardName ? (nemurin20261230Card(def.rewardCardName) ?? sorcerer20261228Card(def.rewardCardName)) : LIMITED_CARD; // nda-nemurin-mission-v1
       const existing = s.cards.find((c) => c.name === rewardCard.name);
       if (existing) { alreadyOwned = true; card = existing; s.coins += 1000; cpGained = 1000; }
       else card = insertCard(rewardCard);

@@ -213,6 +213,7 @@ import { ART as ART_rei_cards } from "./rei-cards"; // nda-rei-cards-v1
 import { ART as ART_ds100 } from "./ds100"; // nda-drstone-100-v1
 import { ART as ART_enen100 } from "./enen100"; // nda-enen-100-v1
 import { ART as ART_sorcerer_v1 } from "./sorcerer-v1"; // nda-sorcerer-mission-v1
+import { ART as ART_nemurin_v1 } from "./nemurin-v1"; // nda-nemurin-mission-v1
 import { ART as ART_bluelock98 } from "./bluelock98"; // nda-bluelock-98-v1
 import { ART as ART_opm99 } from "./opm99"; // nda-opm-99-v1
 import { ART as ART_inuyasha99 } from "./inuyasha99"; // nda-inuyasha-99-v1
@@ -699,6 +700,7 @@ export const FULL_CARD_ART: Record<string, { src: string; objectPosition: string
   ...ART_mhk100, // nda-mahouka-78-v1 新規絵（最末尾）
   ...ART_tate100, // nda-tate-96-v1 新規絵（最末尾）
   ...ART_toji_v2, // nda-toji-v2 差し替え絵・旧絵より後勝ち（最末尾）
+  ...ART_nemurin_v1, // nda-nemurin-mission-v1 新規絵（最末尾・旧絵より後勝ち）
 };
 
 export const ITEM_ART: Record<string, { src: string; objectPosition: string }> = {

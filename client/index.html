@@ -126,7 +126,10 @@
         }
         window.addEventListener("error", function (e) {
           if (e && e.target && e.target !== window && (e.target.src || e.target.href)) {
-            showBootError("読み込み失敗", e.target.src || e.target.href);
+            // nda-boot-nonfatal-v1: フォント・画像・CSSの失敗は致命的でない。
+            // 本体スクリプト失敗のときだけ起動エラーを出す（生URLを出さない）。
+            var tag = (e.target.tagName || "").toUpperCase();
+            if (tag === "SCRIPT") showBootError("読み込み失敗", "本体の読み込みに失敗したよ");
           } else if (e && e.message) {
             showBootError(e.message, e.filename ? e.filename.split("/").pop() + ":" + e.lineno : "");
           }

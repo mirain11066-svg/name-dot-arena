@@ -109,6 +109,7 @@ import { IRONVALIANT_RARITY } from "./cards/ironvaliant-20261228"; // nda-ironva
 import { REI_CARDS_RARITY } from "./cards/rei-cards-20261228"; // nda-rei-cards-v1 固定5枚
 import { TUTORIAL_FOES_RARITY } from "./cards/tutorial-foes-20261229"; // nda-tutorial-foes-v1
 import { SORCERER_RARITY, sorcerer20261228Card } from "./cards/sorcerer-20261228"; // nda-sorcerer-mission-v1
+import { NEMURIN_RARITY, nemurin20261230Card } from "./cards/nemurin-20261230"; // nda-nemurin-mission-v1
 import { OWARI_RARITY } from "./cards/owari-20261228"; // nda-owari-v1
 import { UMBREON_RARITY } from "./cards/umbreon-20261228"; // nda-umbreon-v2
 import { YVONNE_RARITY } from "./cards/yvonne-20261228"; // nda-yvonne-v1
@@ -1790,6 +1791,7 @@ export function strengthRarity(c: StrengthInput): StrengthRarity {
   if (species && MOTSUAKI_GAKI_RARITY[species]) return MOTSUAKI_GAKI_RARITY[species] as StrengthRarity; // nda-motsuaki-gaki-v1 SR
   if (species && IRONVALIANT_RARITY[species]) return IRONVALIANT_RARITY[species] as StrengthRarity; // nda-ironvaliant-v2 SSR
   if (species && SORCERER_RARITY[species]) return SORCERER_RARITY[species] as StrengthRarity; // nda-sorcerer-mission-v1 SSR
+  if (species && NEMURIN_RARITY[species]) return NEMURIN_RARITY[species] as StrengthRarity; // nda-nemurin-mission-v1 SSR
   if (species && REI_CARDS_RARITY[species]) return REI_CARDS_RARITY[species] as StrengthRarity; // nda-rei-cards-v1 もぐらねこN・つよつよドラゴンSR・さいきょーペンギンR・エレキビーSR・サラマンドR
   if (species && TUTORIAL_FOES_RARITY[species]) return TUTORIAL_FOES_RARITY[species] as StrengthRarity; // nda-tutorial-foes-v1 R固定
   if (species && OWARI_RARITY[species]) return OWARI_RARITY[species] as StrengthRarity; // nda-owari-v1 SSR
@@ -3780,6 +3782,10 @@ async function missionProgress(ctx: Ctx): Promise<Record<string, number>> {
     // nda-sorcerer-mission-v1: わざ使用回数は1バトル分を
     // mission-count:movesUsed:all:<stamp>:<n> の末尾nで合算。
     movesUsed: [...claimed].filter((k) => k.startsWith("mission-count:movesUsed:all:")).reduce((a, k) => a + (Number(k.split(":").pop()) || 0), 0),
+    // nda-nemurin-mission-v1: チュートリアル完了は端末側welcomedを
+    // listMissions/claimMissionで申告してtutorial-complete-v1に記録。
+    // 既存プレイヤーは第1話報酬受取済み・デッキ＋勝利でも達成扱い。
+    tutorial: claimed.has("tutorial-complete-v1") || claimed.has(storyRewardKey(1)) || (deckRows.length >= 1 && cardRows.some((c) => (c.wins ?? 0) > 0)) ? 1 : 0,
   };
 }
 function missionView(def: (typeof MISSION_DEFS)[number], progress: Record<string, number>, claimed: Set<string>) {
@@ -5644,6 +5650,7 @@ export const Actions = {
         "バクオング", "ばくおんぐ", "Exploud", // nda-exploud-v2 所持済み旧バクオングを乃木憂助仕様・新絵へ寄せる（species exploud維持）
         "マスカーニャ", "ますかーにゃ", "Meowscarada", // nda-meowscarada-v2 所持済み旧マスカーニャを乃木憂助仕様・新絵へ寄せる（species meowscarada維持）
         "ソーサラー", "そーさらー", // nda-sorcerer-mission-v1 所持済みを固定仕様・絵へ寄せる
+        "ネムリン", "ねむりん", // nda-nemurin-mission-v1 所持済みを固定仕様・絵へ寄せる
         "もぐらねこ", "つよつよドラゴン", "さいきょーペンギン", "エレキビー", "えれきびー", "サラマンド", "さらまんど", "タートルキング", "たーとるきんぐ", "お祭り男", "おまつりおとこ", "ウルトラバード", "うるとらばーど", "モンスタービートル", "もんすたーびーとる", "バーバリアン", "ばーばりあん", // nda-tutorial-foes-v1 所持済みを固定仕様・絵へ寄せる // nda-rei-cards-v1 nda-ep2-wave2-v1 所持済みを固定仕様・絵へ寄せる
         "スベテ・ウバウネ", "すべて・うばうね", // nda-subete-ubaune-v1 所持済みを乃木憂助仕様・新絵へ寄せる
         "ジャローダ", "じゃろーだ", "Serperior", // nda-serperior-v2 所持済み旧ジャローダを乃木憂助仕様・新絵へ寄せる（species serperior維持）
@@ -6386,9 +6393,10 @@ export const Actions = {
 
   listMissions: defineAction({
     description: "Lists daily and main missions with progress and claimable state (nda-mission-v1).",
-    request: z.object({}),
+    request: z.object({ tutorialDone: z.boolean().optional() }), // nda-nemurin-mission-v1
     response: z.object({ missions: z.array(missionItemSchema), dayKey: z.string() }),
-    async handler(ctx) {
+    async handler(ctx, args) {
+      if (args.tutorialDone) { const db = ctx.db<typeof schema>(); await db.insert(schema.questClaims).values({ questKey: "tutorial-complete-v1" }).onConflictDoNothing(); } // nda-nemurin-mission-v1 既存完了者も一度だけ
       const progress = await missionProgress(ctx);
       const claimed = await claimedQuestKeys(ctx);
       return { missions: MISSION_DEFS.map((d) => missionView(d, progress, claimed)), dayKey: missionDayKey() };
@@ -6397,7 +6405,7 @@ export const Actions = {
 
   claimMission: defineAction({
     description: "Claims a completed mission reward: gacha tickets, ジュエル, or the special limited card.",
-    request: z.object({ missionId: z.string().min(1).max(64) }),
+    request: z.object({ missionId: z.string().min(1).max(64), tutorialDone: z.boolean().optional() }), // nda-nemurin-mission-v1
     response: z.object({
       rewardLabel: z.string(), ticketsGained: z.number(), cpGained: z.number(),
       card: cardSchema.nullable(), alreadyOwned: z.boolean(),
@@ -6405,6 +6413,7 @@ export const Actions = {
     async handler(ctx, args) {
       const def = MISSION_DEFS.find((d) => d.id === args.missionId);
       if (!def) throw new Error("そのミッションはない");
+      if (args.tutorialDone) { const db0 = ctx.db<typeof schema>(); await db0.insert(schema.questClaims).values({ questKey: "tutorial-complete-v1" }).onConflictDoNothing(); } // nda-nemurin-mission-v1
       const claimed = await claimedQuestKeys(ctx);
       if (claimed.has(missionClaimKey(def))) throw new Error("もう受け取っている");
       const progress = await missionProgress(ctx);
@@ -6424,7 +6433,7 @@ export const Actions = {
       if (def.cp > 0) cpGained = await awardCpAmount(ctx, def.cp);
       if (def.limitedCard || def.rewardCardName) {
         // nda-sorcerer-mission-v1: ソーサラーは召喚固定と同仕様。
-        const rewardCard = def.rewardCardName ? sorcerer20261228Card(def.rewardCardName) : LIMITED_CARD;
+        const rewardCard = def.rewardCardName ? (nemurin20261230Card(def.rewardCardName) ?? sorcerer20261228Card(def.rewardCardName)) : LIMITED_CARD; // nda-nemurin-mission-v1
         const existing = await db.select().from(schema.cards)
           .where(eq(schema.cards.name, rewardCard.name)).limit(1);
         if (existing[0]) {

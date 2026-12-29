@@ -3448,7 +3448,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                 style={{ width: "min(150px,36vw)", aspectRatio: "1", objectFit: "contain", filter: "drop-shadow(0 10px 18px rgba(0,0,0,.55))", animation: "ndaAdvBob 1.8s ease-in-out infinite" }} />
               <h2 className="text-[36px] font-black" style={{ color: "#fff8e2", textShadow: "0 3px 0 rgba(58,38,0,.95)" }}>{fled ? "逃げ切った……" : "負けてしまった……"}</h2>
               <p className="mt-3 text-[16px] font-bold" style={{ color: "#ffedb5", textShadow: "0 2px 0 rgba(58,38,0,.95)" }}>
-                WAVE {play.wave}/{wavesOf(ep)}・HPはウェーブ開始時に戻るよ
+                WAVE {play.wave}/{wavesOf(ep)}・再挑戦はこのウェーブの開始HPからだよ（ウェーブ間はHP引き継ぎ）
               </p>
               {EP_HINTS[ep.n] && <p className="mx-auto mt-2 w-[min(400px,88vw)] rounded-2xl px-4 py-2 text-[14px] font-black" style={{ background: "rgba(43,28,8,.78)", color: "#ffe9a8", border: "2px solid rgba(255,217,120,.75)" }}>{EP_HINTS[ep.n]}</p>}
               <div className="mx-auto mt-7 grid w-[min(340px,86vw)] gap-3">
@@ -3618,6 +3618,11 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     : !selSub ? "サブなし" : subUnlocked(selSub) ? "読む" : "未解放";
   const depart = () => {
     if (!canDepart) return;
+    // nda-story-deck-warn-v1: 3枚そろっていないデッキは警告してから出発
+    if (selTab === "main" && !selEp.noBattle && deck.cards.length < 3) {
+      const ok = window.confirm(`デッキが${deck.cards.length}枚しかないよ（おすすめは3枚）。このまま出発する？`);
+      if (!ok) return;
+    }
     if (selTab === "main") startEpisode(selEp, resume && resume.ep === selEp.n ? (resume.wave ?? 1) : 0);
     else if (selSub) startSub(selSub);
   };
