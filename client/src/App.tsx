@@ -19,6 +19,7 @@ const MissionsView = lazy(() => viewModule("missions", import("./missions"), "Mi
 const FriendsView = lazy(() => viewModule("friends", import("./friends"), "FriendsView"));
 const MyColleView = lazy(() => viewModule("mycolle", import("./mycolle"), "MyColleView")); // nda-iframe-boot-v1 後読み
 const PaintView = lazy(() => viewModule("paint", import("./paint"), "PaintView")); // nda-paint-v1 後読み
+const TradeView = lazy(() => viewModule("trade", import("./trade"), "TradeView")); // nda-trade-v1 後読み
 import { getPaintArt, loadPaintCache } from "./paint-store"; // nda-paint-v1
 import mycolleEntryArt from "./assets/mycolle-bg-castle.webp"; // nda-mycolle-entry-topright-v1
 import { InstallGuide, shouldShowInstallGuide } from "./install-guide";
@@ -3154,7 +3155,7 @@ function CardFilterBar({
   );
 }
 
-type AlbumTab = "monster" | "item" | "urlr" | "mycolle" | "paint"; // nda-mycolle-v1 nda-paint-v1
+type AlbumTab = "monster" | "item" | "urlr" | "mycolle" | "paint" | "trade"; // nda-mycolle-v1 nda-paint-v1 nda-trade-v1
 
 // ---- Collection joy helpers ----------------------------------
 // Favourites live on this device only (localStorage): a ★ the
@@ -3423,6 +3424,48 @@ function PaintEntryButton({
       </svg>
       <span className="whitespace-nowrap text-[16px] font-black leading-none">ペイント</span>
       <span aria-hidden="true" className="text-[13px] font-black leading-none text-[#8a5a00]">
+        {active ? "▴" : "▶"}
+      </span>
+    </button>
+  );
+}
+
+// nda-trade-v1 (2026-12-29 未來指示): トレード入口はマイコレと
+// ペイント（アート）の真ん中。ゲーム風シンプルドット
+// (nda-simple-dot-v1): 白＋空色＋金、階段角、硬い段差影。
+function TradeEntryButton({
+  onClick,
+  active = false,
+}: {
+  onClick: () => void;
+  active?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      aria-label={active ? "トレードを閉じてカード一覧に戻る" : "トレードを開く"}
+      className="nda-trade-entry-v1 nda-dot-entry-btn font-dot flex min-h-[46px] shrink-0 items-center gap-2 py-1 pl-2 pr-3 active:translate-y-[2px]"
+      style={{
+        background: active
+          ? "linear-gradient(180deg,#ffe97a 0 48%,#f4c92f 49% 100%)"
+          : "linear-gradient(180deg,#ffffff 0 48%,#d6ecfd 49% 100%)",
+        color: "#083a5c",
+        border: "3px solid #14506e",
+        boxShadow: "0 4px 0 #14506e, 4px 4px 0 rgba(10,50,80,0.3), inset 0 0 0 2px #fff",
+      }}
+    >
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" className="shrink-0" shapeRendering="crispEdges" style={{ imageRendering: "pixelated" }}>
+        <rect x="3" y="6" width="12" height="17" fill="#ffffff" stroke="#14506e" strokeWidth="2.5" />
+        <rect x="6" y="9" width="6" height="6" fill="#7cc7ff" />
+        <rect x="19" y="11" width="12" height="17" fill="#ffe97a" stroke="#8a5a00" strokeWidth="2.5" />
+        <rect x="22" y="14" width="6" height="6" fill="#f4c92f" />
+        <path d="M12 4h8v4h3l-5 5-5-5h3z" fill="#14506e" />
+        <path d="M22 30h-8v-4h-3l5-5 5 5h-3z" fill="#8a5a00" />
+      </svg>
+      <span className="whitespace-nowrap text-[16px] font-black leading-none">トレード</span>
+      <span aria-hidden="true" className="text-[13px] font-black leading-none text-[#14506e]">
         {active ? "▴" : "▶"}
       </span>
     </button>
@@ -3878,22 +3921,28 @@ function CollectionView({
   });
 
   if (cards.length === 0) {
-    if (albumTab === "mycolle" || albumTab === "paint") {
+    if (albumTab === "mycolle" || albumTab === "paint" || albumTab === "trade") {
       return (
         <div className="mx-auto w-full max-w-4xl px-4 pt-3">
           <div className="nda-album-entry-row mb-2.5 flex flex-wrap justify-end gap-2">
-            <PaintEntryButton
-              active={albumTab === "paint"}
-              onClick={() => setAlbumTab(albumTab === "paint" ? "monster" : "paint")}
-            />
             <MyColleEntryButton
               active={albumTab === "mycolle"}
               onClick={() => setAlbumTab(albumTab === "mycolle" ? "monster" : "mycolle")}
+            />
+            <TradeEntryButton
+              active={albumTab === "trade"}
+              onClick={() => setAlbumTab(albumTab === "trade" ? "monster" : "trade")}
+            />
+            <PaintEntryButton
+              active={albumTab === "paint"}
+              onClick={() => setAlbumTab(albumTab === "paint" ? "monster" : "paint")}
             />
           </div>
           <div className="nda-paint-host -mx-4">
             {albumTab === "paint" ? (
               <Suspense fallback={null}><PaintView cards={cards} /></Suspense>
+            ) : albumTab === "trade" ? (
+              <Suspense fallback={null}><TradeView cards={cards} /></Suspense>
             ) : (
               <Suspense fallback={null}><MyColleView cards={cards} /></Suspense>
             )}
@@ -3904,8 +3953,9 @@ function CollectionView({
     return (
       <div className="mx-auto w-full max-w-4xl px-4 pb-8 pt-3 text-center">
         <div className="nda-album-entry-row mb-2.5 flex flex-wrap justify-end gap-2">
-          <PaintEntryButton onClick={() => setAlbumTab("paint")} />
           <MyColleEntryButton onClick={() => setAlbumTab("mycolle")} />
+          <TradeEntryButton onClick={() => setAlbumTab("trade")} />
+          <PaintEntryButton onClick={() => setAlbumTab("paint")} />
         </div>
         <p className="font-dot text-[20px] text-[#5a3d05]" style={{ textShadow: "0 1.5px 0 #fff" }}>コレクションはまだ空っぽ</p>
         <p className="mt-2 text-[14px] font-bold leading-relaxed text-[#6b4d12]">
@@ -3940,6 +3990,7 @@ function CollectionView({
   const tabCounts: Record<AlbumTab, number> = {
     mycolle: 0,
     paint: 0, // nda-paint-v1
+    trade: 0, // nda-trade-v1
     monster: cards.filter((c) => c.rarity !== "legend" && c.rarity !== "lr" && c.classId !== "item").length,
     item: cards.filter((c) => c.classId === "item").length,
     urlr: cards.filter((c) => c.rarity === "legend" || c.rarity === "lr").length,
@@ -3993,14 +4044,6 @@ function CollectionView({
       {/* nda-mycolle-entry-topright-v1: 右上入口。マイコレ中は
           押すとカード一覧へ戻る。 */}
       <div className="nda-album-entry-row mb-2.5 flex flex-wrap justify-end gap-2">
-        <PaintEntryButton
-          active={albumTab === "paint"}
-          onClick={() => {
-            setAlbumTab(albumTab === "paint" ? "monster" : "paint");
-            setPage(0);
-            albumScrollRef.current?.scrollTo({ left: 0 });
-          }}
-        />
         <MyColleEntryButton
           active={albumTab === "mycolle"}
           onClick={() => {
@@ -4009,8 +4052,24 @@ function CollectionView({
             albumScrollRef.current?.scrollTo({ left: 0 });
           }}
         />
+        <TradeEntryButton
+          active={albumTab === "trade"}
+          onClick={() => {
+            setAlbumTab(albumTab === "trade" ? "monster" : "trade");
+            setPage(0);
+            albumScrollRef.current?.scrollTo({ left: 0 });
+          }}
+        />
+        <PaintEntryButton
+          active={albumTab === "paint"}
+          onClick={() => {
+            setAlbumTab(albumTab === "paint" ? "monster" : "paint");
+            setPage(0);
+            albumScrollRef.current?.scrollTo({ left: 0 });
+          }}
+        />
       </div>
-      {albumTab !== "mycolle" && albumTab !== "paint" && (<>
+      {albumTab !== "mycolle" && albumTab !== "paint" && albumTab !== "trade" && (<>
       {/* Collection header: the haul at a glance, the next
           milestone to chase, rarity chips that double as
           filters. */}
@@ -4179,7 +4238,7 @@ function CollectionView({
       {/* album category tabs
           nda-mycolle-clean-top-v1: マイコレ中はモンスター/
           SP/UR・LRタブを残さない（透明UIの残り対策）。 */}
-      {albumTab !== "mycolle" && albumTab !== "paint" && (
+      {albumTab !== "mycolle" && albumTab !== "paint" && albumTab !== "trade" && (
       <div className="flex items-end gap-1 px-1" role="tablist" aria-label="アルバムの分類">
         {albumTabs.map((t) => (
           <button
@@ -4226,6 +4285,10 @@ function CollectionView({
       ) : albumTab === "paint" ? (
         <div className="nda-paint-host -mx-4 mt-2">
           <Suspense fallback={null}><PaintView cards={cards} /></Suspense>
+        </div>
+      ) : albumTab === "trade" ? (
+        <div className="-mx-4 mt-2">
+          <Suspense fallback={null}><TradeView cards={cards} /></Suspense>
         </div>
       ) : (<>
       {/* open book */}
@@ -7575,7 +7638,13 @@ function ChunkLoadingFallback() {
 
 export function App() {
   const [lang, setLang] = useLanguage(); // nda-i18n-18-v1
-  const [langGuide, setLangGuide] = useState(() => !hasChosenLanguage());
+  // nda-lang-after-title-v1 (2026-12-29 未來指示): 初回言語選択は
+  // ロード完了・タイトル画面表示後に出す。表示中は全面ロックで
+  // 言語選択以外押しても反応しない（タイトル開始・BGM開始・
+  // 他UI無反応）。決定後だけ通常タイトル操作へ。
+  const [langGuide, setLangGuide] = useState(false);
+  const langGuideRef = useRef(false);
+  langGuideRef.current = langGuide;
   const [langPick, setLangPick] = useState<LangCode>(lang);
   useEffect(() => {
     installAudioUnlock();
@@ -7720,6 +7789,23 @@ export function App() {
   });
   const seenLevelRef = useRef<number | null>(null);
   const [titleState, setTitleState] = useState<"show" | "leaving" | "gone">(() => (peekChunkResume() ? "gone" : "show")); // nda-chunk-recover-v1 読み直し後はタイトルを挟まない
+  useEffect(() => {
+    // nda-lang-after-title-v1: 起動画面（ロード）が消えて
+    // タイトルが見えてから言語選択を出す。選択済みには出さない。
+    if (titleState !== "show" || hasChosenLanguage()) return;
+    let timer = 0;
+    const iv = window.setInterval(() => {
+      const splash = document.getElementById("nda-boot-splash");
+      const title = document.querySelector(".title-screen");
+      if (!splash && title) {
+        window.clearInterval(iv);
+        timer = window.setTimeout(() => {
+          if (!hasChosenLanguage()) setLangGuide(true);
+        }, 450);
+      }
+    }, 200);
+    return () => { window.clearInterval(iv); window.clearTimeout(timer); };
+  }, [titleState]);
   const [titleBlackout, setTitleBlackout] = useState(false);
   // nda-title-bgm-first-tap-v1 (2026-12-29 未來指示): ブラウザの
   // 自動再生制限でタイトルBGMはタップ前は鳴らせない。従来は
@@ -7743,10 +7829,12 @@ export function App() {
     // pointerdownではまだ立てない（同じタップのclickで
     // 開始してしまうため。立てるのはclick側）。
     const onPointer = (e: PointerEvent) => {
+      if (langGuideRef.current) return; // nda-lang-lock-v1 言語選択中はBGMも始めない
       const el = e.target instanceof Element ? e.target : null;
       if (!el?.closest(".title-screen") || el.closest(".tv4-share")) armTitleAudio();
     };
     const onKey = (e: KeyboardEvent) => {
+      if (langGuideRef.current) return; // nda-lang-lock-v1
       if (e.key !== "Enter" && e.key !== " ") armTitleAudio();
     };
     window.addEventListener("pointerdown", onPointer, { passive: true, capture: true });
@@ -8688,7 +8776,10 @@ export function App() {
       )}
 
       {langGuide && (
-        <div className="nda-lang-v2 fixed inset-0 z-[100]" role="dialog" aria-modal="true" aria-label={t(langPick, "chooseLanguage")}>
+        <div className="nda-lang-v2 nda-lang-lock-v1 fixed inset-0 z-[400]" role="dialog" aria-modal="true" aria-label={t(langPick, "chooseLanguage")}
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => e.stopPropagation()}
+          onKeyDown={(e) => { if (e.key !== "Tab") e.stopPropagation(); }}>
           <div className="nda-lang-v2__sheet font-dot">
             <h2 className="nda-lang-v2__title">{t(langPick, "chooseLanguage")}</h2>
             <p className="nda-lang-v2__sub">{t(langPick, "laterChange")}</p>
@@ -8879,6 +8970,7 @@ export function App() {
           leaving={titleState === "leaving"}
           audioArmed={titleAudioArmed}
           onStart={() => {
+            if (langGuideRef.current) return; // nda-lang-lock-v1 言語選択中は開始しない
             if (titleState !== "show") return;
             // nda-title-bgm-first-tap-v1: 最初の操作はBGM開始
             // だけ（タイトル滞在）。解錠済みなら即開始。

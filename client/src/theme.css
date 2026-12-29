@@ -12543,7 +12543,7 @@ select[aria-label="ページを選ぶ"] {
   .gacha-dragon-gate--lr { animation-duration: 4.6s !important; animation-delay: 1.35s !important; }
 }
 
-/* アイテム使用チャンス: ボタンが光る (2026-12-18) */
+/* SPチャンス: ボタンが光る (2026-12-18) */
 @keyframes nda-item-chance-pulse {
   0%, 100% { box-shadow: 0 0 0 2px rgba(255,226,122,0.9), 0 0 14px 4px rgba(255,201,47,0.75); filter: brightness(1); }
   50% { box-shadow: 0 0 0 3px rgba(255,246,190,1), 0 0 26px 10px rgba(255,201,47,0.95); filter: brightness(1.18); }
@@ -12662,7 +12662,7 @@ select[aria-label="ページを選ぶ"] {
     animation: none !important;
     box-shadow: inset 0 0 0 2px rgba(255, 215, 106, .95) !important;
   }
-  /* アビリティ星・アイテムチャンスの常時脈動を静止 */
+  /* アビリティ星・SPチャンスの常時脈動を静止 */
   .battle-arena .ability-star { animation: none !important; }
   .battle-arena .nda-item-chance {
     animation: none !important;
@@ -12880,7 +12880,7 @@ html[data-nda-fps="30"] .battle-arena .nda-item-chance-band {
   }
 }
 
-/* アイテムチャンスカットイン: 斜め金帯が横切る。
+/* SPチャンスカットイン: 斜め金帯が横切る。
    transform/opacityのみ、blur/backdropなしで軽い。 */
 .nda-item-chance-band {
   display: flex;
@@ -15591,7 +15591,7 @@ body.nda-conv-wait .collection-detail-overlay { --nda-detail-top-extra: 96px; }
    作る。カード列に左右余白と間隔、コマンド欄・わざボタン・
    変身バナー・上部バー・丸ボタンを圧縮。わざ名2行と威力・
    属性・近遠単全・効く表示、レアリティ・A/B/S・HP数字は
-   読める下限を守って見切れなし。敵アイテムチャンス紫帯
+   読める下限を守って見切れなし。敵SPチャンス紫帯
    (.nda-item-chance-band) の大きさは触らない。PCは対象外。
    battle.tsx内の declutter <style> より詳細度を上げて勝つ。 */
 @media (max-width: 1023px) {
@@ -15684,7 +15684,7 @@ body.nda-conv-wait .collection-detail-overlay { --nda-detail-top-extra: 96px; }
     font-size: 7.5px !important;
   }
 
-  /* アイテムチャンス丸ボタンと降参: 小さく */
+  /* SPチャンス丸ボタンと降参: 小さく */
   body .battle-stage .battle-arena .nda-item-bag-wrap {
     top: -56px !important;
     left: 0 !important;
@@ -16143,7 +16143,7 @@ body:has(.collection-detail-overlay) { overscroll-behavior: none; }
    バーに食い込まない余白を確保。
    下部=コマンド欄を低く、変身は小さなピル、説明文なし、
    進捗チップは小型の角丸で名前を省略せず折り返す。
-   アイテムチャンスは味方左カードのレアリティに被らない
+   SPチャンスは味方左カードのレアリティに被らない
    左端・小型・バッジ内寄せ（非チャンス灰色透明は従来通り）。
    カード押下=選んだ味方カード自体が大きくせり上がり
    （nda-ally-popped）、その下のシートでわざ選択。
@@ -16231,7 +16231,7 @@ body .battle-stage .nda-cmd-chip-name {
 body .battle-stage .nda-cmd-chip-state { font-size: 10px !important; }
 body .battle-stage .nda-cmd-sheet-head { min-height: 22px !important; }
 body .battle-stage .nda-cmd-sheet-head > p { font-size: 13px !important; }
-/* アイテムチャンス: レアリティ（味方左カード中央上）に被らせない */
+/* SPチャンス: レアリティ（味方左カード中央上）に被らせない */
 body .battle-stage .battle-arena .nda-item-bag-wrap {
   top: -60px !important;
   left: -6px !important;
@@ -16359,7 +16359,7 @@ body .battle-stage .battle-arena:has(.nda-ally-popped) .foe-row {
 }
 
 /* nda-item-chance-no-tsukaeru-badge-v1 (未來指定2026-12-27
-   「アイテムチャンスの挿絵UI直して。消してほしいのは
+   「SPチャンスの挿絵UI直して。消してほしいのは
    使える！のやつ」): 挿絵アイコンに被る「使える！」
    バッジは描画削除済み（battle.tsx）。念のため表示も
    止める。非チャンス灰色透明／チャンス通常色は
@@ -19086,3 +19086,60 @@ button[aria-label^="ソロプレイ（モードセレクト"]:focus-visible {
   55% { transform: scale(.97) rotate(-1deg); filter: brightness(1.25); opacity: 1; }
   100% { transform: scale(1) rotate(0); filter: none; opacity: 1; } }
 .nda-ex-revert-card { animation: ndaExRevertIn .75s cubic-bezier(.2,.9,.3,1.15) both; }
+
+/* nda-trade-v1 + nda-simple-dot-v1 (2026-12-29 未來指示
+   「UIをゲーム風シンプルドットに」): 白＋空色＋金、角は
+   階段状に欠いたドット枠、硬い段差影、過剰グラデなし。 */
+.nda-trade{max-width:680px;margin:0 auto;padding:10px 12px 28px;display:flex;flex-direction:column;gap:12px;color:#20303c}
+.nda-trade-head{display:flex;align-items:center;gap:8px}
+.nda-trade-head h2{flex:1;text-align:center;font-size:24px;font-weight:900;color:#5a3a00;text-shadow:2px 2px 0 #ffe9a8}
+.nda-trade-back{min-height:44px;width:76px;flex:none;background:#fff;border:3px solid #5a3a00;box-shadow:0 3px 0 #5a3a00;color:#5a3a00;font-weight:900;clip-path:polygon(0 6px,4px 6px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 4px) calc(100% - 6px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 6px),0 calc(100% - 6px))}
+.nda-trade-back:active{transform:translateY(2px);box-shadow:0 1px 0 #5a3a00}
+.nda-trade-big,.nda-trade-btn{min-height:56px;padding:10px 16px;border:3px solid #5a3a00;box-shadow:0 5px 0 #5a3a00,5px 5px 0 rgba(43,28,8,.25);font-weight:900;color:#2a1c00;background:#fff;clip-path:polygon(0 8px,5px 8px,5px 5px,8px 5px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 5px,calc(100% - 5px) 5px,calc(100% - 5px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 5px) calc(100% - 8px),calc(100% - 5px) calc(100% - 5px),calc(100% - 8px) calc(100% - 5px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 5px),5px calc(100% - 5px),5px calc(100% - 8px),0 calc(100% - 8px))}
+.nda-trade-big{font-size:20px;width:100%}
+.nda-trade-btn{min-height:48px;font-size:15px}
+.nda-trade-big:active,.nda-trade-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #5a3a00}
+.nda-trade-big:disabled,.nda-trade-btn:disabled{opacity:.45}
+.nda-trade-btn--gold{background:linear-gradient(180deg,#ffe97a 0 48%,#f4c92f 49% 100%)}
+.nda-trade-btn--sky{background:linear-gradient(180deg,#e8f6ff 0 48%,#a8dcff 49% 100%);border-color:#14506e;box-shadow:0 5px 0 #14506e,5px 5px 0 rgba(10,50,80,.25);color:#083a5c}
+.nda-trade-btn--white{background:linear-gradient(180deg,#ffffff 0 48%,#eef7fd 49% 100%)}
+.nda-trade-btn--plain{background:#fff;box-shadow:0 3px 0 #5a3a00}
+.nda-trade-panel{display:flex;flex-direction:column;gap:10px;background:#fff;border:3px solid #7cc7ff;box-shadow:0 5px 0 #14506e;padding:14px}
+.nda-trade-panel h3,.nda-trade-subhead{font-size:18px;font-weight:900;color:#5a3a00}
+.nda-trade-label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:900;color:#14506e;flex:1;min-width:0}
+.nda-trade-input{min-height:48px;width:100%;padding:8px 10px;background:#fff;border:3px solid #14506e;box-shadow:inset 3px 3px 0 #e8f6ff;color:#20303c;font:inherit;font-weight:700;border-radius:0}
+.nda-trade-formrow{display:flex;gap:8px;flex-wrap:wrap}
+.nda-trade-formrow .nda-trade-input{flex:1;min-width:120px}
+.nda-trade-note{font-size:13px;font-weight:700;color:#40657c;text-align:center}
+.nda-trade-msg{font-size:14px;font-weight:900;color:#8a1c00;background:#fff3cf;border:3px solid #d99a00;box-shadow:0 3px 0 #8a5a00;padding:8px 10px;text-align:center}
+.nda-trade-code{text-align:center;font-weight:900;color:#14506e}
+.nda-trade-code span{display:block;font-size:34px;letter-spacing:.18em;color:#5a3a00;text-shadow:2px 2px 0 #ffe9a8}
+.nda-trade-versus{display:flex;align-items:center;justify-content:center;gap:8px}
+.nda-trade-arrow{font-size:28px;font-weight:900;color:#d99a00;text-shadow:2px 2px 0 #fff}
+.nda-trade-cardbox{flex:1;max-width:220px;background:#fff;border:3px solid #7cc7ff;box-shadow:0 5px 0 #14506e;padding:10px 8px;text-align:center}
+.nda-trade-cardbox-label{font-size:14px;font-weight:900;color:#14506e;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nda-trade-cardmeta{margin-top:8px;font-size:13px;font-weight:900;color:#2a1c00}
+.nda-trade-empty{display:flex;align-items:center;justify-content:center;aspect-ratio:5/7;max-width:128px;margin:0 auto;background:#e8f6ff;border:3px dashed #7cc7ff;color:#40657c;font-weight:900;font-size:13px;padding:8px}
+.nda-trade-actions{display:flex;flex-direction:column;gap:10px}
+.nda-trade-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media (min-width:640px){.nda-trade-grid{grid-template-columns:repeat(5,1fr)}}
+.nda-trade-grid>button{padding:0;background:none;border:none;cursor:pointer}
+.nda-trade-grid>button:disabled{opacity:.5}
+.nda-trade-list{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.nda-trade-row{display:flex;gap:12px;align-items:center;background:#fff;border:3px solid #7cc7ff;box-shadow:0 4px 0 #14506e;padding:10px}
+.nda-trade-row .nda-trade-note{text-align:left}
+.nda-trade-rowname{font-size:16px;font-weight:900;color:#2a1c00}
+.nda-trade-row .nda-trade-btn{margin-top:6px}
+/* ソロプレイ入口は文字のみ＋もう少し下 (nda-solo-textonly-v1) */
+.rivals-home{padding-bottom:88px!important}
+@media (max-width:899px){.rivals-home{padding-bottom:58px!important}}
+/* nda-trade-v1: マイコレ・トレード・ペイントの3入口は
+   スマホでも1行（見切れ・重なりなし）。 */
+.nda-album-entry-row{flex-wrap:nowrap!important}
+.nda-album-entry-row>button{flex:1 1 0;min-width:0;justify-content:center}
+@media (max-width:480px){
+  .nda-album-entry-row{gap:6px!important}
+  .nda-album-entry-row>button{gap:4px;padding-left:4px;padding-right:6px}
+  .nda-album-entry-row>button span{font-size:14px!important}
+  .nda-album-entry-row>button img,.nda-album-entry-row>button svg{width:28px!important;height:28px!important}
+}

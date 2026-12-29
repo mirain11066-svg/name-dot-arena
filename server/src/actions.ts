@@ -109,6 +109,7 @@ import { IRURUKA_RARITY } from "./cards/iruruka"; // nda-iruruka-476-v1
 import { DATA_STATS } from "./data-stats";
 import { CHECK_SUMMARY } from "./check-summary";
 import { onlineActions } from "./online";
+import { tradeActions } from "./trade"; // nda-trade-v1
 import {
 expAward,
 levelFromExp,
@@ -4106,6 +4107,7 @@ async function rollVictoryChest(ctx: Ctx): Promise<VictoryChest | null> {
 
 export const Actions = {
   ...onlineActions,
+  ...tradeActions, // nda-trade-v1
   getProfile: defineAction({
     description:
       "Returns the player's ジュエル balance, collection size, permanent unique user ID and ランクマッチ standing (tier, sub-rank, ladder position, rating and record), assigning the user ID on first use.",

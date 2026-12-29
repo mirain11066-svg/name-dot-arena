@@ -64,42 +64,10 @@
     <link rel="icon" type="image/png" href="./embedded-art/app-icon-192.png" />
     <title>ネームドットアリーナ | 名前でカードが生まれる無料ドット絵カードバトル</title>
     <script src="./src/main.tsx" type="module"></script>
-    <!-- nda-lang-first-v1 (2026-12-29 未來指示): 言語選択は暗転
-         （黒い起動画面）になる前に先に出し、選択してから処理を
-         開始する。未選択ならbody描画前に印を付け、起動画面を
-         隠して言語ゲートを最初に出す。App本体の読み込み開始は
-         main.tsxが決定イベントまで待つ。 -->
-    <script>
-      (function () {
-        try {
-          var codes = ["ja","en","zh-CN","zh-TW","ko","es","pt","fr","de","it","ru","ar","hi","id","vi","th","tr","nl"];
-          var fresh = new URLSearchParams(location.search).has("fresh");
-          var v = localStorage.getItem((fresh ? "nda-fresh1:" : "") + "nda-language-v1");
-          if (codes.indexOf(v) < 0) document.documentElement.dataset.ndaLangGate = "1";
-        } catch (e) {
-          document.documentElement.dataset.ndaLangGate = "1";
-        }
-      })();
-    </script>
-    <style>
-      html[data-nda-lang-gate="1"] #nda-boot-splash{display:none!important}
-      #nda-lang-gate{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;background:linear-gradient(180deg,#7cc7ff,#cfeafb 55%,#f7ead0);font-family:"DotGothic16","Hiragino Kaku Gothic ProN",sans-serif}
-      #nda-lang-gate .sheet{width:100%;max-width:620px;max-height:100%;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 16px 16px;text-align:center;box-sizing:border-box;background:linear-gradient(180deg,#ffffff,#eef7fd);border:3px solid #d9a83c;border-radius:28px;box-shadow:0 8px 0 rgba(140,100,10,.85),0 28px 56px rgba(10,40,80,.35),inset 0 0 0 2px #fff}
-      #nda-lang-gate .title{margin:0;padding:7px 40px 9px;font-size:clamp(22px,6vw,30px);line-height:1.15;color:#fff;letter-spacing:.08em;text-shadow:0 2px 0 #8a5a00;background:linear-gradient(180deg,#f4c92f,#d99a12);border:3px solid #fff;border-radius:999px;box-shadow:0 5px 0 rgba(140,100,10,.9)}
-      #nda-lang-gate .sub{margin:0;font-size:13px;font-weight:800;color:#5b7a8f}
-      #nda-lang-gate .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;width:100%}
-      #nda-lang-gate .btn{position:relative;min-height:56px;padding:7px 4px 6px;border-radius:16px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:linear-gradient(180deg,#ffffff,#e3f2fd);border:2.5px solid #bcd9ee;color:#5b7a8f;opacity:.78;font-family:inherit;-webkit-tap-highlight-color:transparent}
-      #nda-lang-gate .btn:active{transform:translateY(2px)}
-      #nda-lang-gate .btn.is-selected{opacity:1;transform:translateY(-2px);color:#5a3a00;background:linear-gradient(180deg,#ffe98a,#f4c92f);border:3px solid #a87b14;box-shadow:0 0 18px rgba(255,215,106,.85),0 6px 12px rgba(80,55,0,.28)}
-      #nda-lang-gate .label{font-size:14px;font-weight:900;line-height:1.15;overflow-wrap:anywhere}
-      #nda-lang-gate .code{font-size:9.5px;font-weight:900;letter-spacing:.14em;opacity:.65}
-      #nda-lang-gate .check{position:absolute;right:-6px;top:-6px;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#2a1c00;background:#ffd76a;border:2.5px solid #a87b14;box-shadow:0 2px 6px rgba(0,0,0,.3)}
-      #nda-lang-gate .decide{position:sticky;bottom:0;width:100%;min-height:64px;border-radius:18px;cursor:pointer;font-family:inherit;font-size:clamp(19px,5.4vw,24px);font-weight:900;letter-spacing:.06em;color:#5a3a00;background:linear-gradient(180deg,#ffe98a,#f4c92f 55%,#e8a812);border:3px solid #a87b14;box-shadow:0 6px 0 rgba(140,100,10,.95),0 14px 26px rgba(140,100,10,.35),inset 0 2px 0 rgba(255,255,255,.8)}
-      #nda-lang-gate .decide:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(140,100,10,.95)}
-      #nda-lang-gate .btn:focus-visible,#nda-lang-gate .decide:focus-visible{outline:3px solid #1f7ac0;outline-offset:2px}
-      @media (max-width:380px){#nda-lang-gate .grid{gap:7px}#nda-lang-gate .label{font-size:12.5px}#nda-lang-gate .btn{min-height:52px}}
-      @media (max-height:640px){#nda-lang-gate .sheet{gap:7px;padding:12px}#nda-lang-gate .btn{min-height:48px}#nda-lang-gate .decide{min-height:56px}}
-    </style>
+    <!-- nda-lang-after-title-v1 (2026-12-29 未來指示): 言語選択は
+         ロードが終わってタイトル画面が出てから出す（旧・暗転前に
+         先出しは廃止）。App側の言語モーダルがタイトル表示後に
+         全面ロックで出す。 -->
   </head>
   <body>
     <noscript>
@@ -134,93 +102,7 @@
         <div style="font-size:15px;font-weight:700;color:#fff">ネームドットアリーナは、名前を込めてガチャを引くドット絵カードバトルです。遊ぶにはJavaScriptを有効にしてね</div>
       </noscript>
     </div>
-    <!-- nda-lang-first-v1: 未選択のときだけ、暗転（起動画面）より
-         先に言語選択を出す。決定で保存し、印を外して起動画面
-         （処理開始）へ進む。 -->
-    <script>
-      (function () {
-        if (!document.documentElement.dataset.ndaLangGate) return;
-        var LANGS = [
-          ["ja","日本語","言語を選んでね","これで始める","あとで設定から変えられるよ。"],
-          ["en","English","Choose your language","Start","You can change it later in Settings."],
-          ["zh-CN","简体中文","选择语言","开始","之后可在设置中更改。"],
-          ["zh-TW","繁體中文","選擇語言","開始","之後可在設定中更改。"],
-          ["ko","한국어","언어를 선택하세요","시작하기","나중에 설정에서 바꿀 수 있어요."],
-          ["es","Español","Elige tu idioma","Empezar","Puedes cambiarlo luego en Ajustes."],
-          ["pt","Português","Escolha o idioma","Começar","Você pode mudar depois nas Configurações."],
-          ["fr","Français","Choisis ta langue","Commencer","Tu pourras changer plus tard dans les Paramètres."],
-          ["de","Deutsch","Sprache wählen","Starten","Später in den Einstellungen änderbar."],
-          ["it","Italiano","Scegli la lingua","Inizia","Puoi cambiarla dopo nelle Impostazioni."],
-          ["ru","Русский","Выберите язык","Начать","Позже можно изменить в Настройках."],
-          ["ar","العربية","اختر لغتك","ابدأ","يمكنك التغيير لاحقًا من الإعدادات."],
-          ["hi","हिन्दी","अपनी भाषा चुनें","शुरू करें","बाद में सेटिंग्स से बदल सकते हैं।"],
-          ["id","Bahasa Indonesia","Pilih bahasa","Mulai","Bisa diubah nanti di Pengaturan."],
-          ["vi","Tiếng Việt","Chọn ngôn ngữ","Bắt đầu","Có thể đổi sau trong Cài đặt."],
-          ["th","ภาษาไทย","เลือกภาษา","เริ่ม","เปลี่ยนภายหลังได้ในการตั้งค่า"],
-          ["tr","Türkçe","Dilini seç","Başla","Sonra Ayarlar'dan değiştirebilirsin."],
-          ["nl","Nederlands","Kies je taal","Starten","Later te wijzigen in Instellingen."]
-        ];
-        var selected = LANGS[0];
-        var gate = document.createElement("div");
-        gate.id = "nda-lang-gate";
-        gate.setAttribute("role", "dialog");
-        gate.setAttribute("aria-modal", "true");
-        var sheet = document.createElement("div"); sheet.className = "sheet";
-        var title = document.createElement("h2"); title.className = "title";
-        var sub = document.createElement("p"); sub.className = "sub";
-        var grid = document.createElement("div"); grid.className = "grid";
-        grid.setAttribute("role", "radiogroup");
-        var decide = document.createElement("button");
-        decide.type = "button"; decide.className = "decide";
-        var buttons = [];
-        function render() {
-          title.textContent = selected[2];
-          sub.textContent = selected[4];
-          decide.textContent = selected[3];
-          gate.setAttribute("aria-label", selected[2]);
-          buttons.forEach(function (b, i) {
-            var on = LANGS[i] === selected;
-            b.className = "btn" + (on ? " is-selected" : "");
-            b.setAttribute("aria-checked", on ? "true" : "false");
-            b.querySelector(".check").style.display = on ? "flex" : "none";
-          });
-        }
-        LANGS.forEach(function (l) {
-          var b = document.createElement("button");
-          b.type = "button"; b.className = "btn";
-          b.setAttribute("role", "radio");
-          b.setAttribute("aria-label", l[1]);
-          var check = document.createElement("span");
-          check.className = "check"; check.setAttribute("aria-hidden", "true");
-          check.textContent = "✓";
-          var label = document.createElement("span");
-          label.className = "label"; label.textContent = l[1];
-          var code = document.createElement("span");
-          code.className = "code"; code.setAttribute("aria-hidden", "true");
-          code.textContent = l[0].toUpperCase();
-          b.appendChild(check); b.appendChild(label); b.appendChild(code);
-          b.addEventListener("click", function () { selected = l; render(); });
-          buttons.push(b); grid.appendChild(b);
-        });
-        decide.addEventListener("click", function () {
-          try {
-            var fresh = new URLSearchParams(location.search).has("fresh");
-            localStorage.setItem((fresh ? "nda-fresh1:" : "") + "nda-language-v1", selected[0]);
-          } catch (e) { /* 保存できない環境でも進める */ }
-          try { document.documentElement.lang = selected[0]; } catch (e) {}
-          window.__NDA_LANG_CHOSEN__ = selected[0];
-          delete document.documentElement.dataset.ndaLangGate;
-          gate.remove();
-          window.dispatchEvent(new Event("nda-language"));
-          window.dispatchEvent(new Event("nda-language-chosen"));
-        });
-        sheet.appendChild(title); sheet.appendChild(sub);
-        sheet.appendChild(grid); sheet.appendChild(decide);
-        gate.appendChild(sheet);
-        document.body.appendChild(gate);
-        render();
-      })();
-    </script>
+    <!-- nda-lang-after-title-v1: ここでは言語ゲートを出さない -->
     <div
       data-generated-space-root=""
     ></div>

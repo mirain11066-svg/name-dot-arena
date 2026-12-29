@@ -384,7 +384,7 @@ const STEPS: Record<string, StepDef> = {
     glow: ".gacha-dial-big",
   },
   "item-wait": {
-    wait: "出てくるわよ…SPカードはバトル中のチャンスで使えるの♡",
+    wait: "出てくるわよ…SPカードはバトル中のSPチャンスで使えるの♡",
     allow: ".nda-candidate-frame, [data-nda-tut='candidate-cancel'], .gacha-wait button",
     glow: ".nda-candidate-frame", // nda-gacha-wait-lux-v1 キャンセルに点線UIを出さない（初見が押してしまうため）
   },

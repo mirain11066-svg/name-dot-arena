@@ -409,3 +409,59 @@ export const myColleLikeTickets = sqliteTable("my_colle_like_tickets", {
     .notNull()
     .$defaultFn(() => new Date()),
 });
+
+// ---- トレード (nda-trade-v1, 2026-12-29) ----
+// Shared tables. Offered cards are deposited (escrow): the
+// row leaves the owner's per-device collection and its full
+// snapshot (level/exp/boosts/premium/sleeve/EX species in
+// appearance) lives here until the trade completes or is
+// cancelled, then the receiver/owner claims it exactly once
+// (claimed flags). Sessions = random match / room trade;
+// listings = GTS-style public offers with a want condition.
+export const tradeSessions = sqliteTable("trade_sessions", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  code: text("code").unique(),
+  mode: text("mode", { enum: ["random", "room"] }).notNull(),
+  status: text("status", {
+    enum: ["waiting", "active", "completed", "cancelled", "expired"],
+  }).notNull(),
+  hostKey: text("host_key").notNull(),
+  guestKey: text("guest_key"),
+  hostName: text("host_name").notNull(),
+  guestName: text("guest_name"),
+  hostCardJson: text("host_card_json"),
+  guestCardJson: text("guest_card_json"),
+  hostConfirm: integer("host_confirm").notNull().default(0),
+  guestConfirm: integer("guest_confirm").notNull().default(0),
+  hostClaimed: integer("host_claimed").notNull().default(0),
+  guestClaimed: integer("guest_claimed").notNull().default(0),
+  hostSeenAt: integer("host_seen_at").notNull(),
+  guestSeenAt: integer("guest_seen_at"),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull().$defaultFn(() => new Date()),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+    .notNull().$defaultFn(() => new Date()),
+});
+
+export const tradeListings = sqliteTable("trade_listings", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  status: text("status", {
+    enum: ["open", "completed", "cancelled", "expired"],
+  }).notNull(),
+  ownerKey: text("owner_key").notNull(),
+  ownerName: text("owner_name").notNull(),
+  cardJson: text("card_json").notNull(),
+  wantName: text("want_name"),
+  wantRarity: text("want_rarity"),
+  wantElement: text("want_element"),
+  wantMinLevel: integer("want_min_level").notNull().default(1),
+  fulfillerKey: text("fulfiller_key"),
+  fulfillerName: text("fulfiller_name"),
+  fulfillerCardJson: text("fulfiller_card_json"),
+  ownerClaimed: integer("owner_claimed").notNull().default(0),
+  fulfillerClaimed: integer("fulfiller_claimed").notNull().default(0),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull().$defaultFn(() => new Date()),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+    .notNull().$defaultFn(() => new Date()),
+});

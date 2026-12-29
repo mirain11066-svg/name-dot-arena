@@ -272,6 +272,32 @@ const SHARED_DDL = [
     owner_id TEXT NOT NULL, claimed INTEGER NOT NULL DEFAULT 0,
     created_at INTEGER NOT NULL,
     PRIMARY KEY (collection_id, liker_id))`,
+  // トレード (nda-trade-v1): セッション(ランダム/ルーム)と
+  // GTS風募集。提示カードは預け方式でスナップショット保持。
+  `CREATE TABLE IF NOT EXISTS trade_sessions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT,
+    mode TEXT NOT NULL, status TEXT NOT NULL,
+    host_key TEXT NOT NULL, guest_key TEXT,
+    host_name TEXT NOT NULL, guest_name TEXT,
+    host_card_json TEXT, guest_card_json TEXT,
+    host_confirm INTEGER NOT NULL DEFAULT 0,
+    guest_confirm INTEGER NOT NULL DEFAULT 0,
+    host_claimed INTEGER NOT NULL DEFAULT 0,
+    guest_claimed INTEGER NOT NULL DEFAULT 0,
+    host_seen_at INTEGER NOT NULL, guest_seen_at INTEGER,
+    created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS trade_sessions_code_unique ON trade_sessions (code)`,
+  `CREATE TABLE IF NOT EXISTS trade_listings (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    status TEXT NOT NULL,
+    owner_key TEXT NOT NULL, owner_name TEXT NOT NULL,
+    card_json TEXT NOT NULL,
+    want_name TEXT, want_rarity TEXT, want_element TEXT,
+    want_min_level INTEGER NOT NULL DEFAULT 1,
+    fulfiller_key TEXT, fulfiller_name TEXT, fulfiller_card_json TEXT,
+    owner_claimed INTEGER NOT NULL DEFAULT 0,
+    fulfiller_claimed INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS blob_store (
     key TEXT PRIMARY KEY NOT NULL, content_type TEXT NOT NULL,
     data_b64 TEXT NOT NULL, updated_at INTEGER NOT NULL)`,
