@@ -8382,13 +8382,48 @@ export function App() {
     onSuccess: (_r, args) => {
       setFriendReqPopup(null);
       void queryClient.invalidateQueries({ queryKey: ["friends"] });
-      if (args.accept) {
-        setLikeTicketMsg("フレンドになった！");
-        window.setTimeout(() => setLikeTicketMsg(null), 3000);
-      }
+      // nda-friend-formed-popup-v1: 成立ポップアップは下の差分検知で出す（二重表示しない）
     },
     onError: () => setFriendReqPopup(null),
   });
+  // フレンド成立ポップアップ (nda-friend-formed-popup-v1,
+  // 2026-12-30 未來指示「誰かとフレンドになったらポップアップ
+  // 出して」): フレンド一覧の差分で全成立経路を拾う（申請承認・
+  // 相手の承認検知・ID/QR申請の相互成立）。既知idは端末に保存し、
+  // 初回・既存フレンドでは出さず、同じ成立で二重に出さない。
+  // バトル中はキューに溜めて終わってから出す。
+  const [friendFormedQueue, setFriendFormedQueue] = useState<{ userId: string; name: string; avatarId: string | null }[]>([]);
+  const friendKnownRef = useRef<{ myId: string; ids: Set<string> } | null>(null);
+  useEffect(() => {
+    const data = friendsQuery.data;
+    if (!data?.myId) return;
+    const ids = data.friends.map((f) => f.userId);
+    if (!friendKnownRef.current || friendKnownRef.current.myId !== data.myId) {
+      let stored: { myId: string; ids: string[] } | null = null;
+      try { stored = JSON.parse(window.localStorage.getItem("nda-friend-known-v1") || "null"); } catch { stored = null; }
+      friendKnownRef.current = {
+        myId: data.myId,
+        ids: new Set(stored && stored.myId === data.myId ? stored.ids : ids),
+      };
+    }
+    const known = friendKnownRef.current.ids;
+    const fresh = data.friends.filter((f) => !known.has(f.userId));
+    if (fresh.length) {
+      fresh.forEach((f) => known.add(f.userId));
+      setFriendFormedQueue((q) => [...q, ...fresh.map((f) => ({ userId: f.userId, name: f.name, avatarId: f.avatarId }))]);
+    }
+    try {
+      window.localStorage.setItem("nda-friend-known-v1", JSON.stringify({ myId: data.myId, ids: [...known] }));
+    } catch { /* ignore */ }
+  }, [friendsQuery.data]);
+  const friendFormedPopup = !battleActive && !friendReqPopup && !challengePopup ? friendFormedQueue[0] ?? null : null;
+  useEffect(() => {
+    if (!friendFormedPopup) return;
+    const t = window.setTimeout(() => {
+      setFriendFormedQueue((q) => q.filter((f) => f.userId !== friendFormedPopup.userId));
+    }, 3600);
+    return () => window.clearTimeout(t);
+  }, [friendFormedPopup]);
 
   function goDeck() {
     // Deck building has its own dedicated screen now: decks
@@ -9024,6 +9059,23 @@ export function App() {
                 拒否
               </button>
             </div>
+          </div>
+        </div>
+      )}
+      {friendFormedPopup && (
+        <div className="nda-friend-formed-popup-v1 nda-popup-left fixed z-[91]">
+          <div role="status" aria-label={`${friendFormedPopup.name}とフレンドになった`}
+            className="font-dot w-full max-w-md rounded-3xl px-4 py-3">
+            <p className="flex items-center gap-2.5 text-left text-[16px] font-black leading-snug">
+              {avatarById(friendFormedPopup.avatarId) ? (
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white" style={{ border: "2px solid #f4c92f" }}>
+                  <img src={avatarById(friendFormedPopup.avatarId)!.src} alt="" aria-hidden="true" draggable={false} className="h-9 w-8 object-contain" />
+                </span>
+              ) : (
+                <img src={iconFriend} alt="" aria-hidden="true" draggable={false} className="h-9 w-9 shrink-0 object-contain" />
+              )}
+              <span>{friendFormedPopup.name}と<br />フレンドになった！</span>
+            </p>
           </div>
         </div>
       )}

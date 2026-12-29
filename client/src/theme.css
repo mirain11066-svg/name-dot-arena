@@ -19873,3 +19873,17 @@ button[aria-label^="ソロプレイ（モードセレクト"]:focus-visible {
   .nda-futon-cutin-rays, .nda-futon-cutin-sparks i { animation: none; }
   .nda-futon-cutin, .nda-futon-cutin-band { animation-duration: .01s; }
 }
+
+/* nda-friend-formed-popup-v1: フレンド成立ポップアップは
+   左から出て、少し置いてフェードで消える */
+.nda-friend-formed-popup-v1 {
+  animation: nda-popup-in-left 0.45s cubic-bezier(0.2, 0.9, 0.25, 1) both,
+    nda-friend-formed-out 0.5s ease 3.1s both;
+  pointer-events: none;
+}
+@keyframes nda-friend-formed-out {
+  to { opacity: 0; transform: translateX(-24px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nda-friend-formed-popup-v1 { animation: none !important; }
+}
