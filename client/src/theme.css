@@ -20193,3 +20193,24 @@ body[data-nda-editing="1"] .rivals-nav{display:none!important}
     white-space: nowrap !important;
   }
 }
+
+/* nda-card-hp-name-shadow-v1 (2026-12-30 未來「スマホ版、カードの
+   HP数字やメイン名前に影がない」): HP数字と縦書きメイン名前は
+   グラデーション文字のため drop-shadow フィルタで黒枠＋硬い影を
+   付けているが、スマホ軽量化 nda-sp-light-v2 の
+   `@media (pointer: coarse), (max-width: 900px) { * { filter: none
+   !important } }` がこの2つまで消し、絵に埋もれて読めなくなって
+   いた（こうげき等のステータスは text-shadow なので残っていた）。
+   この2要素だけ、PC版と同じ黒枠＋影をスマホでも戻す。
+   CSSの !important はインライン指定を置き換えるだけなので
+   影が二重に濃くなることはない。 */
+@media (pointer: coarse), (max-width: 900px) {
+  .nda-card-hp-num {
+    filter: drop-shadow(2px 0 0 #000) drop-shadow(-2px 0 0 #000) drop-shadow(0 2px 0 #000) drop-shadow(0 -2px 0 #000) drop-shadow(2px 2px 0 #000) drop-shadow(-2px 2px 0 #000) drop-shadow(2px -2px 0 #000) drop-shadow(-2px -2px 0 #000) drop-shadow(0 4px 0 rgba(0,0,0,0.55)) !important;
+    -webkit-filter: drop-shadow(2px 0 0 #000) drop-shadow(-2px 0 0 #000) drop-shadow(0 2px 0 #000) drop-shadow(0 -2px 0 #000) drop-shadow(2px 2px 0 #000) drop-shadow(-2px 2px 0 #000) drop-shadow(2px -2px 0 #000) drop-shadow(-2px -2px 0 #000) drop-shadow(0 4px 0 rgba(0,0,0,0.55)) !important;
+  }
+  .nda-card-main-name {
+    filter: drop-shadow(2px 0 0 #000) drop-shadow(-2px 0 0 #000) drop-shadow(0 2px 0 #000) drop-shadow(0 -2px 0 #000) drop-shadow(2px 2px 0 #000) drop-shadow(-2px 2px 0 #000) drop-shadow(2px -2px 0 #000) drop-shadow(-2px -2px 0 #000) drop-shadow(0 4px 0 rgba(0,0,0,0.85)) !important;
+    -webkit-filter: drop-shadow(2px 0 0 #000) drop-shadow(-2px 0 0 #000) drop-shadow(0 2px 0 #000) drop-shadow(0 -2px 0 #000) drop-shadow(2px 2px 0 #000) drop-shadow(-2px 2px 0 #000) drop-shadow(2px -2px 0 #000) drop-shadow(-2px -2px 0 #000) drop-shadow(0 4px 0 rgba(0,0,0,0.85)) !important;
+  }
+}

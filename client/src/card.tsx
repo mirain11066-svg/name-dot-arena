@@ -2985,7 +2985,7 @@ function CardViewInner({
                 HP
               </span>
               <span
-                className="font-dot hp-gold-anim leading-none"
+                className="font-dot hp-gold-anim nda-card-hp-num leading-none"
                 style={{
                   ...HP_GOLD_TEXT,
                   fontSize: compact ? 24 : 36,
@@ -3222,7 +3222,7 @@ function CardViewInner({
               )}
               <span
                 ref={nameSpanRef}
-                className="font-dot"
+                className="font-dot nda-card-main-name"
                 style={{
                   writingMode: "vertical-rl",
                   // One single column, always: without nowrap a
