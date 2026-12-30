@@ -1561,9 +1561,36 @@ function SummonView({
   const ticketInsertPendingRef = useRef(false); // nda-ticket-feed-kb
   const [dialProgress, setDialProgress] = useState(0);
   const dialProgressRef = useRef(0);
-  // nda-dial-dopa-v1: ラチェットの刻みごとに光の輪が弾ける
-  // 演出の再発火用カウンタ（keyに使ってアニメを回し直す）。
-  const [dialTick, setDialTick] = useState(0);
+  // nda-dial-smooth-v1: ドラッグ中はReact stateを更新しない。
+  // 以前はpointermoveのたびsetDialProgress＋刻みごとに
+  // setDialTick（未使用カウンタ）でSummonView全体が再描画され、
+  // 1メモリごとにカクカク固まっていた。回転・CSS変数・
+  // chargeクラスはref経由でDOMへ直接書き、rAFで1フレームに
+  // まとめる。state同期は離した時・完了時だけ。
+  const dialCloseupRef = useRef<HTMLDivElement | null>(null);
+  const dialBigRef = useRef<HTMLDivElement | null>(null);
+  const dialWheelRef = useRef<HTMLSpanElement | null>(null);
+  const dialPaintRafRef = useRef<number | null>(null);
+  function paintDial(progress: number) {
+    const v = String(progress);
+    dialCloseupRef.current?.style.setProperty("--dial-progress", v);
+    const big = dialBigRef.current;
+    if (big) {
+      big.style.setProperty("--dial-progress", v);
+      big.setAttribute("aria-valuenow", String(Math.round(progress * 100)));
+      big.classList.toggle("gacha-dial-big--charge1", progress >= 0.25 && progress < 0.5);
+      big.classList.toggle("gacha-dial-big--charge2", progress >= 0.5 && progress < 0.75);
+      big.classList.toggle("gacha-dial-big--near", progress >= 0.75);
+    }
+    if (dialWheelRef.current) dialWheelRef.current.style.transform = `rotate(${progress * 240}deg)`;
+  }
+  function schedulePaintDial() {
+    if (dialPaintRafRef.current != null) return;
+    dialPaintRafRef.current = requestAnimationFrame(() => {
+      dialPaintRafRef.current = null;
+      paintDial(dialProgressRef.current);
+    });
+  }
   // nda-polish-dial-reverse-v1: 逆回しは無反応だと壊れて
   // 見えるので、一定量回したら矢印とヒントで向きを教える。
   // nda-gacha-xshare-popup-v1: ガチャ画面の右下に、毎日ログインの
@@ -1713,14 +1740,13 @@ function SummonView({
     // Ratchet (gacha-dial-ratchet-v1): progress already turned stays turned.
     const progress = Math.min(1, dialProgressRef.current + delta / ((240 * Math.PI) / 180)); // nda-dial-easy-v1 240度で排出
     dialProgressRef.current = progress;
-    setDialProgress(progress);
+    schedulePaintDial(); // nda-dial-smooth-v1: 再描画なしで回す
     // Near zone (gacha-dial-near-v1): past 75% the ratchet
     // ticks finer and buzzes harder, so the last stretch
     // feels like it is about to burst open.
     const tick = Math.floor(progress * 12) + (progress >= 0.75 ? Math.floor((progress - 0.75) * 48) : 0);
     if (tick > d.tick) {
       d.tick = tick;
-      setDialTick((t) => t + 1); // nda-dial-dopa-v1: 刻みで光輪バースト
       playFileSe(dialRatchetSe, 0.95); // nda-dial-ratchet-jijiji-v1: 回すたびジジジジ（先読み済み・即再生）
       try { navigator.vibrate?.(progress >= 0.75 ? 14 : 8); } catch { /* no haptics */ }
     }
@@ -1749,12 +1775,12 @@ function SummonView({
       // 環境でも、ダイヤルをクリックするたび少しずつ回る。
       if (Math.hypot(e.clientX - d.startX, e.clientY - d.startY) >= 10) {
         dialDragRef.current = null;
+        setDialProgress(dialProgressRef.current); // nda-dial-smooth-v1: 離した時だけstate同期
         return;
       }
       const progress = Math.min(1, dialProgressRef.current + 0.2);
       dialProgressRef.current = progress;
       setDialProgress(progress);
-      setDialTick((t) => t + 1);
       playFileSe(dialRatchetSe, 0.95);
       dialDragRef.current = null;
       if (progress >= 1) dialFinish(d.kind);
@@ -1768,6 +1794,7 @@ function SummonView({
     const d = dialDragRef.current;
     if (!d || d.pointerId !== e.pointerId) return;
     dialDragRef.current = null;
+    setDialProgress(dialProgressRef.current); // nda-dial-smooth-v1
   }
   function dialKey(kind: "monster" | "item") {
     return (e: React.KeyboardEvent<HTMLElement>) => {
@@ -1788,7 +1815,6 @@ function SummonView({
       const progress = Math.min(1, dialProgressRef.current + 0.125);
       dialProgressRef.current = progress;
       setDialProgress(progress);
-      setDialTick((t) => t + 1); // nda-dial-dopa-v1: キー操作でも光輪バースト
       playFileSe(dialRatchetSe, 0.95); // nda-dial-ratchet-jijiji-v1: キー操作でもジジジジ
       try { navigator.vibrate?.(8); } catch { /* no haptics */ }
       if (progress >= 1) dialFinish(kind);
@@ -1798,7 +1824,8 @@ function SummonView({
   // フォーカスを戻し、↑/↓でそのまま入れ直せるようにする
   // （ダイヤルが消えるとフォーカスが虚空に落ちていた）。
   function ejectTicket() {
-    if (dialAutoRef.current != null) { cancelAnimationFrame(dialAutoRef.current); dialAutoRef.current = null; } // nda-dial-easy-v1
+    // nda-dial-smooth-v1: ワンタップ削除時に残ったdialAutoRef参照を除去（取り出すで例外になっていた）
+    if (dialPaintRafRef.current != null) { cancelAnimationFrame(dialPaintRafRef.current); dialPaintRafRef.current = null; }
     emitTut("eject");
     dialReverseAccumRef.current = 0;
     setDialReverse(false);
@@ -2992,8 +3019,9 @@ function SummonView({
         ) : insertedKind && phase === "idle" && !summonChoices ? (
           <>
           <div className="nda-ticket-spacer" aria-hidden="true" style={{ height: ticketSpacerH }} />
-          <div className="gacha-dial-closeup" role="dialog" aria-label="ダイヤルを円を描いて時計回りに回す" style={{ ["--dial-progress" as string]: dialProgress } as CSSProperties}>
+          <div ref={dialCloseupRef} className="gacha-dial-closeup" role="dialog" aria-label="ダイヤルを円を描いて時計回りに回す" style={{ ["--dial-progress" as string]: dialProgress } as CSSProperties}>
             <div
+              ref={dialBigRef}
               className={`gacha-dial-big${dialProgress >= 0.75 ? " gacha-dial-big--near" : ""}${dialProgress >= 0.5 ? " gacha-dial-big--charge2" : dialProgress >= 0.25 ? " gacha-dial-big--charge1" : ""}${dialReverse ? " gacha-dial-big--reverse" : ""}`}
               role="slider"
               tabIndex={0}
@@ -3012,6 +3040,7 @@ function SummonView({
               <span className="gacha-dial-rays" aria-hidden="true" />
               <span className="gacha-dial-big-ring" aria-hidden="true" />
               <span
+                ref={dialWheelRef}
                 className="gacha-dial-big-wheel"
                 aria-hidden="true"
                 style={{ transform: `rotate(${dialProgress * 240}deg)`, transition: "none" }}
