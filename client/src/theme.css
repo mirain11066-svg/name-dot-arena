@@ -20039,3 +20039,6 @@ body:has(.nda-victory-chest) .nda-conv-root--wait { display: none !important; }
     z-index: 20;
   }
 }
+
+/* nda-edit-nav-hide-v1: デッキ/マイコレ編集中は下部ナビを隠す */
+body[data-nda-editing="1"] .rivals-nav{display:none!important}

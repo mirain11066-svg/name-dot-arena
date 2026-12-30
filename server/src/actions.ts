@@ -4134,15 +4134,28 @@ async function rollVictoryChest(ctx: Ctx): Promise<VictoryChest | null> {
       return { ...base, rewardKind, rewardLabel: "称号「ラッキーマン」", rewardValue: "lucky" };
     }
   }
+  // nda-chest-owned-bg-bgm-v1: 持っている背景・BGMを再び
+  // 「獲得」と出さない。questClaimsで所持を記録し、未所持
+  // だけ抽選する。全て所持済みなら下のジュエルへ落とす。
   if (rewardKind === "homeBg") {
-    const opts = [{ v: "bright", n: "明るい城下町" }, { v: "castle", n: "城下町" }, { v: "none", n: "羊皮紙" }];
-    const o = opts[Math.floor(Math.random() * opts.length)]!;
-    return { ...base, rewardKind, rewardLabel: `ホーム背景「${o.n}」`, rewardValue: o.v };
+    const opts = [{ v: "bright", n: "明るい城下町" }, { v: "castle", n: "城下町" }, { v: "none", n: "白" }];
+    const claimed = await claimedQuestKeys(ctx);
+    const unowned = opts.filter((o) => !claimed.has(`chest-homebg-${o.v}`));
+    if (unowned.length) {
+      const o = unowned[Math.floor(Math.random() * unowned.length)]!;
+      await db.insert(schema.questClaims).values({ questKey: `chest-homebg-${o.v}` }).onConflictDoNothing();
+      return { ...base, rewardKind, rewardLabel: `ホーム背景「${o.n}」`, rewardValue: o.v };
+    }
   }
   if (rewardKind === "homeBgm") {
     const names = ["いつもの曲","Forget-Me-Not","Spell And Hearth","コンビニコーヒー","Midnight BGM","Firefly Stream","ChillLofi"];
-    const idx = Math.floor(Math.random() * names.length);
-    return { ...base, rewardKind, rewardLabel: `ホームBGM「${names[idx]}」`, rewardValue: String(idx) };
+    const claimed = await claimedQuestKeys(ctx);
+    const unowned = names.map((n, i) => ({ n, i })).filter((x) => !claimed.has(`chest-homebgm-${x.i}`));
+    if (unowned.length) {
+      const x = unowned[Math.floor(Math.random() * unowned.length)]!;
+      await db.insert(schema.questClaims).values({ questKey: `chest-homebgm-${x.i}` }).onConflictDoNothing();
+      return { ...base, rewardKind, rewardLabel: `ホームBGM「${x.n}」`, rewardValue: String(x.i) };
+    }
   }
   if (rewardKind === "mycolle") {
     const bg = await rollMyColleChest(ctx, true);
