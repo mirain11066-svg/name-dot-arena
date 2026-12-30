@@ -553,6 +553,10 @@ export class LoopPlayer {
   }
 
   retry(): void {
+    // nda-dial-realdevice-v3: 鳴っている最中のプレイヤーには触らない。
+    // ラチェット音のたびに全プレイヤーをretryしていたため、実機で
+    // BGMが止まったり再開フェードで消えたように聞こえる経路があった。
+    if (this.playing && this.source) return;
     if (!this.wanted || audioHidden()) return;
     if (sharedCtx) resumeCtx(sharedCtx);
     if (this.element && this.element.paused && !this.source) {
@@ -737,7 +741,11 @@ export function playFileSe(url: string, volume = 0.9, maxSeconds = 0): void {
   if (audioHidden()) return;
   const ctx = audioCtx();
   if (!ctx) return;
-  unlockAudio();
+  // nda-dial-realdevice-v3: 鳴っている間は解錠処理を繰り返さない。
+  // unlockAudioは全プレイヤーのretryを伴うので、ダイヤルの
+  // ラチェット音（高頻度）で毎回呼ぶとBGM再生を揺らしていた。
+  // 割り込みで止まっている時だけ解錠・再開する。
+  if (ctx.state !== "running") unlockAudio();
   const start = (buffer: AudioBuffer) => {
     if (audioHidden()) return;
     const c = audioCtx();

@@ -1601,19 +1601,27 @@ function SummonView({
   const dialWheelRef = useRef<HTMLSpanElement | null>(null);
   const dialPaintRafRef = useRef<number | null>(null);
   const dialReverseRef = useRef(false); // nda-dial-behavior-v2
+  const dialPaintBucketRef = useRef(-1); // nda-dial-realdevice-v3
   function paintDial(progress: number) {
-    const v = String(progress);
+    // nda-dial-realdevice-v3: 毎フレーム書くのは車輪の回転だけ。
+    // --dial-progress（CSS変数）を毎フレーム書き換えると配下全体の
+    // スタイル再計算が走り、実機で回転が指に遅れてBGMまで途切れて
+    // 聞こえていた。変数・aria・chargeクラスは1%刻みでだけ更新する。
+    if (dialWheelRef.current) dialWheelRef.current.style.transform = `rotate(${progress * 240}deg)`;
+    const bucket = Math.round(progress * 100);
+    if (bucket === dialPaintBucketRef.current) return;
+    dialPaintBucketRef.current = bucket;
+    const v = String(bucket / 100);
     dialCloseupRef.current?.style.setProperty("--dial-progress", v);
     const big = dialBigRef.current;
     if (big) {
       big.style.setProperty("--dial-progress", v);
-      big.setAttribute("aria-valuenow", String(Math.round(progress * 100)));
+      big.setAttribute("aria-valuenow", String(bucket));
       big.classList.toggle("gacha-dial-big--charge1", progress >= 0.25 && progress < 0.5);
       big.classList.toggle("gacha-dial-big--charge2", progress >= 0.5 && progress < 0.75);
       big.classList.toggle("gacha-dial-big--near", progress >= 0.75);
       big.classList.toggle("gacha-dial-big--reverse", dialReverseRef.current); // nda-dial-behavior-v2
     }
-    if (dialWheelRef.current) dialWheelRef.current.style.transform = `rotate(${progress * 240}deg)`;
   }
   // nda-dial-behavior-v2: ダイヤル表示の書き手はpaintDialだけ。
   // JSX側に古いdialProgressを書くと、ドラッグ中の再描画で
@@ -1725,6 +1733,7 @@ function SummonView({
     } catch { /* CSSクラス側の揺れに任せる */ }
     window.setTimeout(() => el.classList.remove("gacha-2tier--tap-shake"), 460);
   }
+  const dialRatchetAtRef = useRef(0); // nda-dial-realdevice-v3
   const dialDragRef = useRef<{ startX: number; startY: number; pointerId: number; kind: "monster" | "item"; cx: number; cy: number; width: number; lastAngle: number; angleAccum: number; tick: number; base: number; lastX: number; lastY: number } | null>(null); // nda-dial-behavior-v2
 
   // Dial close-up (2026-12-17): the painted dial hotspot was
@@ -1737,7 +1746,11 @@ function SummonView({
       if (phase !== "idle" || insertedKind !== kind) return;
       e.preventDefault();
       try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* iframe等で失敗してもwindow側で受ける */ }
-      const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+      // nda-dial-realdevice-v3: 中心は大きなダイヤル本体で測る。
+      // 機体側の小さいホットスポットを掴んだ時に中心がずれると
+      // 角度判定が暴れて動きが変になる。ドラッグ中は中心を固定し、
+      // 毎moveのgetBoundingClientRect（強制レイアウト）もやめる。
+      const r = (dialBigRef.current ?? (e.currentTarget as HTMLElement)).getBoundingClientRect();
       const cx = r.left + r.width / 2;
       const cy = r.top + r.height / 2;
       dialDragRef.current = {
@@ -1749,66 +1762,69 @@ function SummonView({
       };
     };
   }
-  function dialMove(e: { clientX: number; clientY: number; pointerId: number; preventDefault: () => void }) {
+  function dialMove(e: { clientX: number; clientY: number; pointerId: number; preventDefault: () => void; getCoalescedEvents?: () => { clientX: number; clientY: number }[]; nativeEvent?: { getCoalescedEvents?: () => { clientX: number; clientY: number }[] } }) {
     const d = dialDragRef.current;
     if (!d || d.pointerId !== e.pointerId) return;
     e.preventDefault();
-    // nda-dial-behavior-v2: 要素側とwindow側で同じpointermoveが
-    // 二重に来る。同じ座標の再処理は捨てる（逆回し判定の誤爆防止）。
-    if (e.clientX === d.lastX && e.clientY === d.lastY) return;
-    d.lastX = e.clientX; d.lastY = e.clientY;
-    // nda-dial-behavior-v2: 中心は毎回実測する。表示アニメや
-    // レイアウト変化で中心がずれると角度が暴れて動きが変になる。
-    const bigEl = dialBigRef.current;
-    if (bigEl) {
-      const r = bigEl.getBoundingClientRect();
-      if (r.width > 0) { d.cx = r.left + r.width / 2; d.cy = r.top + r.height / 2; d.width = Math.max(120, r.width); }
-    }
-    // nda-dial-circle-v1: 円を描いて時計回りに回す操作だけ。
-    // nda-dial-behavior-v2: 進みは「このドラッグで回した正味の
-    // 角度」だけ。逆回しで戻り、往復の時計回り分だけを貯めて
-    // 回し切る前に排出になることはない。240度で排出。
-    const dx = e.clientX - d.cx;
-    const dy = e.clientY - d.cy;
-    const angle = Math.atan2(dy, dx);
-    if (Math.hypot(dx, dy) < Math.max(26, d.width * 0.09)) {
-      // 中心付近は角度が暴れる。基準角だけ追従させて跳ねを防ぐ。
+    // nda-dial-realdevice-v3: 実機では速く回すとpointermoveが
+    // 間引かれて1イベントの角度が大きくなり、従来の「23度超は
+    // 捨てる」で進捗が全く進まなかった（速いフリックで0%のまま
+    // を再現）。間引かれた中間点（coalesced events）を全部処理し、
+    // それでも大きい角度は、中心から遠い位置なら本物の速い回転
+    // として認め、中心付近だけ重みを落として跳ねを防ぐ。
+    // 進みは正味の角度だけ・240度回し切った時だけ排出は不変。
+    let points: { clientX: number; clientY: number }[] = [e];
+    try {
+      const coalesced = e.getCoalescedEvents?.() ?? e.nativeEvent?.getCoalescedEvents?.();
+      if (coalesced && coalesced.length > 1) points = coalesced;
+    } catch { /* coalesced非対応ブラウザは通常イベントで処理 */ }
+    for (const pt of points) {
+      if (!dialDragRef.current) return; // 排出済みなら残りは処理しない
+      if (pt.clientX === d.lastX && pt.clientY === d.lastY) continue;
+      d.lastX = pt.clientX; d.lastY = pt.clientY;
+      const dx = pt.clientX - d.cx;
+      const dy = pt.clientY - d.cy;
+      const radius = Math.hypot(dx, dy);
+      const angle = Math.atan2(dy, dx);
+      let delta = angle - d.lastAngle;
+      if (delta > Math.PI) delta -= Math.PI * 2;
+      if (delta < -Math.PI) delta += Math.PI * 2;
       d.lastAngle = angle;
-      return;
-    }
-    let delta = angle - d.lastAngle;
-    if (delta > Math.PI) delta -= Math.PI * 2;
-    if (delta < -Math.PI) delta += Math.PI * 2;
-    d.lastAngle = angle;
-    // 1イベントで23度超の跳びは中心跨ぎ等の誤検出として捨てる。
-    // 以前は71度まで認めて数イベントで回し切れた。
-    if (Math.abs(delta) > 0.4) return;
-    if (delta < 0) {
-      // nda-polish-dial-reverse-v1: 逆回しがたまったら
-      // 一度だけ軽く buzz して向き違いを知らせる。
-      dialReverseAccumRef.current += delta;
-      if (dialReverseAccumRef.current < -0.45 && !dialReverseRef.current) {
-        updateDialReverse(true);
-        try { navigator.vibrate?.([16, 30, 16]); } catch { /* no haptics */ }
+      // 中心に近いほど角度が暴れるので重みを落とす（0にはしない。
+      // 中心付近を通る楕円軌跡で進捗が止まる問題の対策）。
+      const weight = Math.min(1, Math.sqrt(radius / Math.max(28, d.width * 0.11)));
+      delta *= weight;
+      // 中心跨ぎの誤検出（ほぼ180度の跳び）だけは捨てる。
+      if (Math.abs(delta) > 2.2) continue;
+      if (delta < 0) {
+        dialReverseAccumRef.current += delta;
+        if (dialReverseAccumRef.current < -0.45 && !dialReverseRef.current) {
+          updateDialReverse(true);
+          try { navigator.vibrate?.([16, 30, 16]); } catch { /* no haptics */ }
+        }
+      } else if (delta > 0 && (dialReverseAccumRef.current !== 0 || dialReverseRef.current)) {
+        dialReverseAccumRef.current = 0;
+        updateDialReverse(false);
       }
-    } else if (delta > 0 && (dialReverseAccumRef.current !== 0 || dialReverseRef.current)) {
-      dialReverseAccumRef.current = 0;
-      updateDialReverse(false);
+      d.angleAccum += delta;
+      const progress = Math.max(0, Math.min(1, d.base + d.angleAccum / ((240 * Math.PI) / 180)));
+      dialProgressRef.current = progress;
+      schedulePaintDial();
+      // ラチェット音はBGMを覆わない音量・間隔にする
+      // （従来は0.95で近ゾーン毎65ms鳴り、BGMが消えたように
+      // 聞こえていた）。刻み自体は維持する。
+      const tick = Math.floor(progress * 12) + (progress >= 0.75 ? Math.floor((progress - 0.75) * 24) : 0);
+      if (tick > d.tick) {
+        const now = performance.now();
+        if (now - dialRatchetAtRef.current >= 70) {
+          dialRatchetAtRef.current = now;
+          playFileSe(dialRatchetSe, 0.55); // nda-dial-realdevice-v3
+        }
+        try { navigator.vibrate?.(progress >= 0.75 ? 14 : 8); } catch { /* no haptics */ }
+      }
+      d.tick = tick;
+      if (progress >= 1) { dialFinish(d.kind); return; }
     }
-    d.angleAccum += delta;
-    const progress = Math.max(0, Math.min(1, d.base + d.angleAccum / ((240 * Math.PI) / 180)));
-    dialProgressRef.current = progress;
-    schedulePaintDial(); // nda-dial-smooth-v1: 再描画なしで回す
-    // Near zone (gacha-dial-near-v1): past 75% the ratchet
-    // ticks finer and buzzes harder, so the last stretch
-    // feels like it is about to burst open.
-    const tick = Math.floor(progress * 12) + (progress >= 0.75 ? Math.floor((progress - 0.75) * 48) : 0);
-    if (tick > d.tick) {
-      playFileSe(dialRatchetSe, 0.95); // nda-dial-ratchet-jijiji-v1: 回すたびジジジジ（先読み済み・即再生）
-      try { navigator.vibrate?.(progress >= 0.75 ? 14 : 8); } catch { /* no haptics */ }
-    }
-    d.tick = tick;
-    if (progress >= 1) dialFinish(d.kind);
   }
   function dialFinish(kind: "monster" | "item") {
     // nda-dial-behavior-v2: 240度回し切った時だけ排出する。
@@ -1867,7 +1883,7 @@ function SummonView({
       dialProgressRef.current = progress;
       setDialProgress(progress);
       paintDial(progress); // nda-dial-behavior-v2
-      playFileSe(dialRatchetSe, 0.95); // nda-dial-ratchet-jijiji-v1: キー操作でもジジジジ
+      playFileSe(dialRatchetSe, 0.55); // nda-dial-realdevice-v3 キー操作でもジジジジ（BGMを覆わない音量）
       try { navigator.vibrate?.(8); } catch { /* no haptics */ }
       if (progress >= 1) dialFinish(kind);
     };

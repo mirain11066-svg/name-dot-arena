@@ -20288,3 +20288,25 @@ body[data-nda-editing="1"] .rivals-nav{display:none!important}
 .gacha-dial-big-ring { display: none !important; }
 .gacha-dial-rays { scale: 1 !important; rotate: 0deg !important; }
 .gacha-dial-big-wheel { background: none !important; }
+
+/* nda-dial-realdevice-v3 (2026-12-30 未來「まだおかしい。実機で
+   確認せよ。BGMも回す時消える」): 実機相当（スマホ縦・指ドラッグ
+   複数軌跡）で再現した分への対策。回転する大きな車輪への
+   drop-shadow/brightness/saturateフィルタは実機GPUで毎フレーム
+   再描画され、回転が指に遅れて音まで途切れて聞こえていた。
+   スマホ（coarse pointer）では車輪・本体・回せ！のフィルタと
+   光線を止め、回転transformだけが動く形にする。PCは従来の発光維持。
+   車輪絵自体は不透明固定で透明化させない。末尾固定。 */
+@media (pointer: coarse), (max-width: 900px) {
+  .gacha-dial-big,
+  .gacha-dial-big-wheel,
+  .gacha-dial-big--charge1 .gacha-dial-big-wheel,
+  .gacha-dial-big--charge2 .gacha-dial-big-wheel,
+  .gacha-dial-big--near .gacha-dial-big-wheel,
+  .gacha-dial-mawase {
+    filter: none !important;
+    -webkit-filter: none !important;
+  }
+  .gacha-dial-rays { display: none !important; }
+  .gacha-dial-big-wheel, .gacha-dial-big-art { opacity: 1 !important; }
+}
