@@ -20597,20 +20597,20 @@ body[data-nda-editing="1"] .rivals-nav{display:none!important}
    開始時は少し小さく、回し切る頃に最大でも画面幅と上下UIの
    内側に収まる範囲に留める。360度1周排出・判定は不変。 */
 .gacha-dial-big {
-  scale: calc(.93 + var(--dial-progress, 0) * .11) !important;
+  scale: calc(.93 + var(--dial-progress, 0) * .11);
   transform-origin: center !important;
-  transition: scale .09s linear !important;
+  transition: none !important;
   will-change: scale;
 }
 .gacha-dial-big::before {
   scale: calc(.94 + var(--dial-progress, 0) * .16);
   opacity: calc(.34 + var(--dial-progress, 0) * .66);
-  transition: scale .09s linear, opacity .09s linear;
+  transition: scale .3s ease-out, opacity .3s ease-out;
 }
 .gacha-dial-rays {
   scale: calc(.92 + var(--dial-progress, 0) * .24) !important;
   opacity: calc(.28 + var(--dial-progress, 0) * .72) !important;
-  transition: scale .09s linear, opacity .09s linear;
+  transition: scale .3s ease-out, opacity .3s ease-out;
 }
 /* 進捗弧: 白い残りリングや白刻みは戻さず、満ちた分だけ
    金→橙→桃色で外周をなぞる。 */
@@ -20639,7 +20639,7 @@ body[data-nda-editing="1"] .rivals-nav{display:none!important}
   75% { translate: .5px .7px; }
 }
 .gacha-dial-big--final {
-  animation: nda-dial-final-tremble .16s linear infinite !important;
+  animation: none !important;
 }
 /* 「回せ！」: DotGothic16のドット字面を、背面の太い紺縁取り＋
    白→空色→金の硬い段階バンド＋白リム＋硬い影で太く丸くする。
@@ -20709,3 +20709,49 @@ body[data-nda-editing="1"] .rivals-nav{display:none!important}
 @media (prefers-reduced-motion: reduce) {
   .nda-first-gender { animation: none; }
 }
+
+/* nda-dial-smooth-v2 + nda-dot-text-natural-v1 (2026-12-30 未來
+   「回す度にガクガク上下に震える。滑らかに」「TAP、START、
+   回せのドットの雰囲気が何か違和感」): 震えアニメを全廃し、
+   文字は段階バンドのグラデーションと白リムをやめて、平らな
+   色＋紺の硬い縁取り＋硬い影だけの素朴なゲーム文字にする。 */
+.gacha-dial-big--near, .gacha-dial-big--final { animation: none !important; }
+.title-v4 .tv4-start {
+  filter: drop-shadow(4px 5px 0 rgba(11,36,80,.85)) !important;
+  animation: tv4-start-pulse 1.7s ease-in-out 1.5s infinite;
+}
+.tv4-start-text {
+  background: none !important;
+  color: #fff8dc !important;
+  -webkit-text-fill-color: #fff8dc !important;
+  -webkit-text-stroke: 2px #fff8dc !important;
+}
+.tv4-start-text::before {
+  color: #173a6e !important;
+  -webkit-text-fill-color: #173a6e !important;
+  -webkit-text-stroke: 12px #173a6e !important;
+}
+@media (max-height: 700px) {
+  .tv4-start-text::before { -webkit-text-stroke-width: 10px !important; }
+}
+.gacha-dial-mawase {
+  scale: calc(1 + var(--dial-progress, 0) * .16) !important;
+  transition: scale .3s ease-out !important;
+  filter: drop-shadow(3px 4px 0 rgba(11,36,80,.88)) !important;
+  -webkit-filter: drop-shadow(3px 4px 0 rgba(11,36,80,.88)) !important;
+}
+.gacha-dial-mawase-text {
+  background: none !important;
+  color: #ffd76a !important;
+  -webkit-text-fill-color: #ffd76a !important;
+  -webkit-text-stroke: .03em #ffd76a !important;
+}
+.gacha-dial-mawase-text::before {
+  color: #173a6e !important;
+  -webkit-text-fill-color: #173a6e !important;
+  -webkit-text-stroke: .16em #173a6e !important;
+}
+
+/* nda-ex-art-v1: EXイラスト同時適用。EX化した絵は彩度・発光・虹の
+   縁取りで通常絵と一目で違うEX絵として表示する。 */
+.nda-ex-art-v1 { filter: saturate(1.45) contrast(1.12) brightness(1.06) drop-shadow(0 0 10px rgba(255,210,80,.75)); }

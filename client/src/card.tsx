@@ -1595,7 +1595,7 @@ function CardTileInner({
           src={art.src}
           objectPosition={art.objectPosition}
           priority={artPriority}
-          className="absolute inset-0 h-full w-full object-cover"
+          className={`absolute inset-0 h-full w-full object-cover${(fighter.appearance as any)?.exForm ? " nda-ex-art-v1" : ""}`}
         />
       ) : (
         // No real illustration yet: an honest waiting label,
@@ -1628,11 +1628,11 @@ function CardTileInner({
       />
       {/* nda-tile-stylish-v1: 左上は属性アイコン最大2つだけ。
           レアリティ/属性名/ステータスの札は絵に被せない。 */}
-      {EX_POSSIBLE_SPECIES.has(species) && (
+      {(EX_POSSIBLE_SPECIES.has(species) || (fighter.appearance as any)?.exPossible) && !(fighter.appearance as any)?.exForm && (
         <span className="absolute left-1 top-1 z-10"><ExPossibleBadge small /></span>
       )}
       {tileElements.length > 0 && (
-        <span className="absolute left-1 z-10 flex w-[46%] max-w-[64px] items-center" style={{ top: EX_POSSIBLE_SPECIES.has(species) ? 20 : 4 }}>
+        <span className="absolute left-1 z-10 flex w-[46%] max-w-[64px] items-center" style={{ top: (EX_POSSIBLE_SPECIES.has(species) || (fighter.appearance as any)?.exPossible) && !(fighter.appearance as any)?.exForm ? 20 : 4 }}>
           {tileElements.map((el, i) => (
             <ElementIconBadge key={el} elementId={el} overlap={i > 0} />
           ))}
@@ -1654,7 +1654,7 @@ function CardTileInner({
         >
           <SkillRubyName name={fighter.name} cardName />
         </span>
-        {isExSpecies(species) && (
+        {(isExSpecies(species) || (fighter.appearance as any)?.exForm) && (
           <span className="block text-left leading-none" style={{ marginBottom: 1 }}><ExLabel size={16} /></span>
         )}
         <span className="font-dot mt-0.5 flex items-center justify-between gap-1 whitespace-nowrap leading-none">
@@ -3257,7 +3257,7 @@ function CardViewInner({
           <div>
           {!compact && (
           <>
-          {EX_POSSIBLE_SPECIES.has(species) && (
+          {(EX_POSSIBLE_SPECIES.has(species) || (fighter.appearance as any)?.exPossible) && !(fighter.appearance as any)?.exForm && (
             <div style={{ marginBottom: 3 }}><ExPossibleBadge /></div>
           )}
           <div
@@ -3272,7 +3272,7 @@ function CardViewInner({
               className="flex flex-col items-end"
               className="nda-rarity-badge-wrap" style={{ position: "absolute", right: 0, bottom: -1, zIndex: 3, pointerEvents: "none" }}
             >
-              {isExSpecies(species) && <div className="text-center leading-none" style={{ marginBottom: -2 }}><ExLabel size={24} /></div>}
+              {(isExSpecies(species) || (fighter.appearance as any)?.exForm) && <div className="text-center leading-none" style={{ marginBottom: -2 }}><ExLabel size={24} /></div>}
               <RarityBadgeImg rarity={fighter.rarity} size={68} />{/* nda-rarity-big-v1 */}
               <span
                 aria-hidden="true"

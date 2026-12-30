@@ -2172,6 +2172,8 @@ async function toCard(ctx: Ctx, row: CardRow) {
   // （回復・蘇生が敵攻撃になる／条件付きで発動しない旧仕様を残さない）。
   const origSkills = !isFixed && row.classId !== "item"
     ? normalizeOriginalSkills({
+        name: row.name, rarity: row.rarity,
+        abilityName: row.abilityName, abilityDesc: row.abilityDesc,
         classId: row.classId,
         appearance: {},
         skill1Name: sushi ? sushi.skill : row.skill1Name,
@@ -2224,11 +2226,11 @@ async function toCard(ctx: Ctx, row: CardRow) {
       ? heatDesc(isFixed ? fixed.skill2Desc?.trim() || fallbackSkillDesc(row.skill2Name) : origSkills?.skill2Desc) // nda-original-skill-fix-v1
       : null,
     skill2Element: skillElOf(isJaneEx ? fixed.skill2Element : row.skill2Element ?? row.elementId), // nda-ex-jane-formal-v1
-    abilityName: stripInternalMarkers(isFixed ? fixed.abilityName : (row.abilityName ?? (row.classId === "item" ? null : `${row.name.replace(/（[^）]*）/g, "")}の意地`))) || null,
+    abilityName: stripInternalMarkers(isFixed ? fixed.abilityName : (origSkills?.abilityName ?? row.abilityName ?? (row.classId === "item" ? null : `${row.name.replace(/（[^）]*）/g, "")}の意地`))) || null,
     abilityDesc:
       row.classId === "item"
         ? null
-        : heatDesc((isFixed ? fixed.abilityDesc : row.abilityDesc)?.trim() ||
+        : heatDesc((isFixed ? fixed.abilityDesc : origSkills?.abilityDesc ?? row.abilityDesc)?.trim() ||
           "攻撃後に追加で1ダメージを与える。"),
     subElementId: isFixed ? (fixed.subElementId ? unifyElementId(fixed.subElementId) : null) : row.subElementId ? unifyElementId(row.subElementId) : null,
     appearance: (() => {
@@ -4955,7 +4957,36 @@ export const Actions = {
       // Every summon answer passes through here so a
       // Pokémon-human card always leaves with its dedicated
       // bundled illustration attached as artUrl.
-      const finish = async (row: CardRow, alreadyOwned: boolean) => {
+      const finish = async (row0: CardRow, alreadyOwned: boolean) => {
+        // nda-ex-rare-v1 / nda-next-original-v1: EX化可能が稀(2%)
+        // に出る。あいことば「へんしん/変身」「EX」で次に引く
+        // オリジナルカードが確定する（EXイラスト同時適用）。
+        let row = row0;
+        if (mode === "monster" && row.classId !== "item") {
+          try {
+            const claimed = await claimedQuestKeys(ctx);
+            const app = JSON.parse(row.appearance) as any;
+            const isOriginal = !app.species;
+            const patch: any = {};
+            let appChanged = false;
+            if (isOriginal && claimed.has("next-original-transform-v1")) {
+              patch.abilityName = "覚醒変身";
+              patch.abilityDesc = "HPが半分以下になると変身し、別のイラスト・ステータス・アビリティ・わざを持つ覚醒カードになる。残りHPは引き継ぐ。";
+              await db.delete(schema.questClaims).where(eq(schema.questClaims.questKey, "next-original-transform-v1"));
+            }
+            if (isOriginal && claimed.has("next-original-ex-v1")) {
+              app.exPossible = true; app.exArt = true; appChanged = true;
+              await db.delete(schema.questClaims).where(eq(schema.questClaims.questKey, "next-original-ex-v1"));
+            } else if (!alreadyOwned && !app.exPossible && Math.random() < 0.02) {
+              app.exPossible = true; app.exArt = true; appChanged = true;
+            }
+            if (appChanged) patch.appearance = JSON.stringify(app);
+            if (Object.keys(patch).length) {
+              const upd = await db.update(schema.cards).set(patch).where(eq(schema.cards.id, row.id)).returning();
+              if (upd[0]) row = upd[0];
+            }
+          } catch { /* フラグ処理失敗で召喚を止めない */ }
+        }
         const card = await toCard(ctx, await attachBundledArt(ctx, row));
         const cpGained = alreadyOwned ? 0 : await awardCp(ctx, row.rarity);
         const summonEnergy = alreadyOwned ? (await readEnergy(ctx)).energy : await spendEnergy(ctx);
@@ -6384,6 +6415,14 @@ export const Actions = {
           card: await toCard(ctx, row),
         };
       }
+      // nda-next-original-v1: 「へんしん/変身」「EX」は何回でも。
+      if (def.nextTransform || def.nextEx) {
+        await db.insert(schema.questClaims)
+          .values({ questKey: def.nextTransform ? "next-original-transform-v1" : "next-original-ex-v1" })
+          .onConflictDoNothing();
+        ctx.invalidateQueries();
+        return { rewardLabel: def.rewardLabel, cpGained: 0, alreadyOwned: false, card: null };
+      }
       // nda-rainbow-crystal-v1: 「レベルマックス」は何度でも。
       // 受取済み記録は付けず、入力のたび虹色の大結晶を1個渡す。
       if (def.rainbowCrystal) {
@@ -6581,10 +6620,35 @@ export const Actions = {
       const rows = await db.select().from(schema.cards).where(eq(schema.cards.id, args.cardId)).limit(1);
       const row = rows[0];
       if (!row) throw new Error("カードが見つかりません");
-      let species = ""; let exUnlocked = false;
-      try { const ap = JSON.parse(row.appearance) as { species?: string; exUnlocked?: boolean }; species = ap.species ?? ""; exUnlocked = !!ap.exUnlocked; } catch { /* ignore */ }
-      const gen = species === "zzjane" ? janeDoeExCard() : null;
-      if (!gen) throw new Error(species.endsWith("-ex") ? `「${row.name}」はもうEX化済みだよ` : `「${row.name}」はEX化できないカードだよ`);
+      let species = ""; let exUnlocked = false; let app0: any = {};
+      try { app0 = JSON.parse(row.appearance); species = app0.species ?? ""; exUnlocked = !!app0.exUnlocked; } catch { /* ignore */ }
+      if (species !== "zzjane") {
+        // nda-ex-rare-v1: 稀に出たEX化可能カードの汎用EX化。
+        if (app0.exForm) throw new Error(`「${row.name}」はもうEX化済みだよ`);
+        if (!app0.exPossible) throw new Error(`「${row.name}」はEX化できないカードだよ`);
+        const cost0 = exUnlocked ? 0 : EX_COST;
+        if (prof.coins < cost0) throw new Error(`ジュエルが足りないよ。EX化は${EX_COST.toLocaleString()}ジュエル（今 ${prof.coins.toLocaleString()}ジュエル）`);
+        const exBase = {
+          epithet: row.epithet, hp: row.hp, atk: row.atk, def: row.def, spd: row.spd,
+          skill1Name: row.skill1Name, skill1Power: row.skill1Power, skill1Desc: row.skill1Desc,
+          skill2Name: row.skill2Name, skill2Power: row.skill2Power, skill2Desc: row.skill2Desc,
+          abilityName: row.abilityName, abilityDesc: row.abilityDesc,
+        };
+        await db.update(schema.cards).set({
+          epithet: `EX・${row.epithet}`,
+          hp: Math.min(row.rarity === "lr" ? 1400 : 1300, row.hp + 60),
+          atk: Math.min(60, row.atk + 4), def: Math.min(60, (row.def ?? 30) + 4), spd: Math.min(70, row.spd + 4),
+          skill1Name: `EX・${row.skill1Name}`, skill1Power: row.skill1Power > 0 ? Math.min(300, row.skill1Power + 20) : row.skill1Power,
+          skill2Name: row.skill2Name ? `EX・${row.skill2Name}` : row.skill2Name,
+          skill2Power: row.skill2Power > 0 ? Math.min(300, row.skill2Power + 15) : row.skill2Power,
+          abilityDesc: `${row.abilityDesc ?? ""}毎ターン終了時、HPが40回復する。`,
+          appearance: JSON.stringify({ ...app0, exPossible: true, exArt: true, exForm: true, exUnlocked: true, exBase }),
+        }).where(eq(schema.cards.id, row.id));
+        if (cost0 > 0) await db.update(schema.profile).set({ coins: sql`${schema.profile.coins} - ${cost0}` }).where(eq(schema.profile.id, prof.id));
+        ctx.invalidateQueries();
+        return { ok: true, coins: prof.coins - cost0, cardName: row.name };
+      }
+      const gen = janeDoeExCard();
       const cost = exUnlocked ? 0 : EX_COST; // nda-ex-revert-v1 初回5000・解除後は無料
       if (prof.coins < cost) throw new Error(`ジュエルが足りないよ。EX化は${EX_COST.toLocaleString()}ジュエル（今 ${prof.coins.toLocaleString()}ジュエル）`);
       await db.update(schema.cards).set({
@@ -6614,10 +6678,22 @@ export const Actions = {
       const rows = await db.select().from(schema.cards).where(eq(schema.cards.id, args.cardId)).limit(1);
       const row = rows[0];
       if (!row) throw new Error("カードが見つかりません");
-      let species = "";
-      try { species = (JSON.parse(row.appearance) as { species?: string }).species ?? ""; } catch { /* ignore */ }
-      const gen = species === "zzjane-ex" ? janeDoe20261228Card("ジェーン・ドゥ") : null;
-      if (!gen) throw new Error(`「${row.name}」はEX化していないよ`);
+      let species = ""; let app0: any = {};
+      try { app0 = JSON.parse(row.appearance); species = app0.species ?? ""; } catch { /* ignore */ }
+      if (species !== "zzjane-ex") {
+        if (!app0.exForm || !app0.exBase) throw new Error(`「${row.name}」はEX化していないよ`);
+        const b = app0.exBase;
+        await db.update(schema.cards).set({
+          epithet: b.epithet, hp: b.hp, atk: b.atk, def: b.def, spd: b.spd,
+          skill1Name: b.skill1Name, skill1Power: b.skill1Power, skill1Desc: b.skill1Desc,
+          skill2Name: b.skill2Name, skill2Power: b.skill2Power, skill2Desc: b.skill2Desc,
+          abilityName: b.abilityName, abilityDesc: b.abilityDesc,
+          appearance: JSON.stringify({ ...app0, exForm: false, exPossible: true, exArt: true, exUnlocked: true }),
+        }).where(eq(schema.cards.id, row.id));
+        ctx.invalidateQueries();
+        return { ok: true, cardName: row.name };
+      }
+      const gen = janeDoe20261228Card("ジェーン・ドゥ");
       await db.update(schema.cards).set({
         name: gen.name, epithet: gen.epithet, classId: gen.classId,
         elementId: gen.elementId, subElementId: gen.subElementId,

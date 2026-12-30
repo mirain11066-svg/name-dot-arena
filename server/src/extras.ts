@@ -152,6 +152,10 @@ export interface PasswordDef {
   cpMax?: boolean;
   /** True when the reward is one 虹色の大結晶 (nda-rainbow-crystal-v1). Repeatable: pays out every time. */
   rainbowCrystal?: boolean;
+  /** nda-next-original-v1: 次に引くオリジナルカードを変身UIありで確定させる。何回でも使用可。 */
+  nextTransform?: boolean;
+  /** nda-next-original-v1: 次に引くオリジナルカードをEX化可能で確定させる。何回でも使用可。 */
+  nextEx?: boolean;
 }
 
 export const PASSWORD_DEFS: PasswordDef[] = [
@@ -196,6 +200,27 @@ export const PASSWORD_DEFS: PasswordDef[] = [
     cp: 0,
     limitedCard: false,
     rainbowCrystal: true,
+  },
+  {
+    // nda-next-original-v1 (2026-12-30 未來指示): 「へんしん」
+    // 「変身」で次に引くオリジナルカードが変身・覚醒UIありで
+    // 確定。何回でも使用可能。
+    id: "next-transform",
+    words: ["へんしん", "変身"],
+    rewardLabel: "次に引くオリジナルカードが変身・覚醒UIありで確定！",
+    cp: 0,
+    limitedCard: false,
+    nextTransform: true,
+  },
+  {
+    // nda-next-original-v1: 「EX」で次に引くオリジナルカードが
+    // EX化可能（EXイラスト同時適用）で確定。何回でも使用可能。
+    id: "next-ex",
+    words: ["ex"],
+    rewardLabel: "次に引くオリジナルカードがEX化可能で確定！",
+    cp: 0,
+    limitedCard: false,
+    nextEx: true,
   },
   {
     // Release celebration passcode (player request 2026-12-18):

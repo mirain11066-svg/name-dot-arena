@@ -1614,6 +1614,9 @@ function SummonView({
     // スタイル再計算が走り、実機で回転が指に遅れてBGMまで途切れて
     // 聞こえていた。変数・aria・chargeクラスは1%刻みでだけ更新する。
     if (dialWheelRef.current) dialWheelRef.current.style.transform = `rotate(${progress * 360}deg)` // nda-dial-full-turn-v1 回り切った時だけ排出;
+    // nda-dial-smooth-v2: 拡大も毎フレーム直接書く。1%刻みの
+    // CSS変数＋transitionだと段差でガクガク上下に震えて見えた。
+    if (dialBigRef.current) dialBigRef.current.style.scale = String(0.93 + progress * 0.11);
     const bucket = Math.round(progress * 100);
     if (bucket === dialPaintBucketRef.current) return;
     dialPaintBucketRef.current = bucket;
@@ -1758,20 +1761,8 @@ function SummonView({
     try {
       navigator.vibrate?.(progress >= 0.88 ? [10, 24, 14] : progress >= 0.5 ? 10 : 7);
     } catch { /* no haptics */ }
-    const big = dialBigRef.current;
-    if (!big || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-    try {
-      big.getAnimations().forEach((a) => {
-        if ((a as Animation & { id?: string }).id === "nda-dial-tick-kick") a.cancel();
-      });
-      const kick = 1.008 + progress * 0.008;
-      const anim = big.animate([
-        { transform: "translateY(0) scale(1)" },
-        { transform: `translateY(1px) scale(${kick})`, offset: 0.42 },
-        { transform: "translateY(0) scale(1)" },
-      ], { duration: 110, easing: "cubic-bezier(.22,1.35,.36,1)" });
-      anim.id = "nda-dial-tick-kick";
-    } catch { /* 反動は演出だけ。判定には影響させない */ }
+    // nda-dial-smooth-v2: 刻みごとの上下反動はガクガク震えて
+    // 見えるので撤廃。手応えは音程・振動・発光・拡大で返す。
   }
 
   // Dial close-up (2026-12-17): the painted dial hotspot was
@@ -3649,6 +3640,8 @@ function ExEvolveButton({ card }: { card: Card }) {
   const [revertShow, setRevertShow] = useState(false); // nda-ex-revert-show-v1
   const species = (card.appearance as Appearance).species ?? "";
   const exUnlocked = !!(card.appearance as Appearance & { exUnlocked?: boolean }).exUnlocked;
+  const exPossible = !!(card.appearance as any)?.exPossible; // nda-ex-rare-v1
+  const exForm = !!(card.appearance as any)?.exForm;
   const exEvolve = useMutation({
     mutationFn: async () => await api.exEvolveCard({ cardId: card.id }),
     onSuccess: () => { setConfirming(false); setExShow(true); void queryClient.invalidateQueries(); },
@@ -3658,7 +3651,7 @@ function ExEvolveButton({ card }: { card: Card }) {
     onSuccess: () => { setConfirming(false); setRevertShow(true); void queryClient.invalidateQueries(); },
   });
   if (revertShow) {
-    const baseArt = FULL_CARD_ART[species.replace(/-ex$/, "")]?.src;
+    const baseArt = FULL_CARD_ART[species.replace(/-ex$/, "")]?.src ?? (card as any).artUrl ?? undefined;
     return createPortal(
       <div role="dialog" aria-label={`${card.name}が元に戻った`} data-nda-ex-revert-show="v1"
         className="fixed inset-0 z-[300] flex flex-col items-center justify-center overflow-hidden"
@@ -3672,7 +3665,7 @@ function ExEvolveButton({ card }: { card: Card }) {
       </div>, document.body);
   }
   if (exShow) {
-    const exArt = FULL_CARD_ART[`${species}-ex`]?.src;
+    const exArt = FULL_CARD_ART[`${species}-ex`]?.src ?? (card as any).artUrl ?? undefined; // nda-ex-art-v1
     return createPortal(
       <div role="dialog" aria-label={`${card.name}がEX化した`} data-nda-ex-show="v1"
         className="fixed inset-0 z-[300] flex flex-col items-center justify-center overflow-hidden"
@@ -3680,7 +3673,7 @@ function ExEvolveButton({ card }: { card: Card }) {
         onClick={() => setExShow(false)}>
         <div aria-hidden="true" className="nda-ex-rays" />
         <p className="font-pop relative z-10 text-[34px] font-black italic" style={{ color: "#fff", WebkitTextStroke: "2px #12081f", textShadow: "3px 3px 0 #12081f" }}>EX化！</p>
-        {exArt && <img src={exArt} alt="" aria-hidden="true" draggable={false} className="nda-ex-card relative z-10 mt-3 w-[min(68vw,300px)] rounded-2xl" style={{ aspectRatio: "3/4", objectFit: "cover", objectPosition: "50% 38%", border: "4px solid #12081f", boxShadow: "0 0 0 3px #fff, 0 18px 44px rgba(0,0,0,.5)" }} />}
+        {exArt && <img src={exArt} alt="" aria-hidden="true" draggable={false} className="nda-ex-card nda-ex-art-v1 relative z-10 mt-3 w-[min(68vw,300px)] rounded-2xl" style={{ aspectRatio: "3/4", objectFit: "cover", objectPosition: "50% 38%", border: "4px solid #12081f", boxShadow: "0 0 0 3px #fff, 0 18px 44px rgba(0,0,0,.5)" }} />}
         {/* nda-ex-label-v3-bright: 黒枠は背面だけ、前面は白＋金＋虹（黒く見せない） */}
         <p data-nda-ex-label="v3-bright" className="font-pop nda-ex-stamp relative z-10 -mt-9 text-[54px] font-black italic" style={{ letterSpacing: ".14em", lineHeight: 1 }}>
           <span aria-hidden="true" className="absolute left-0 top-0" style={{ color: "#12081f", WebkitTextStroke: "9px #12081f", textShadow: "3px 3px 0 rgba(10,6,24,.95)" }}>EX</span>
@@ -3690,7 +3683,7 @@ function ExEvolveButton({ card }: { card: Card }) {
         <p className="font-dot relative z-10 mt-4 text-[12px] font-bold text-white/85">タップでとじる</p>
       </div>, document.body);
   }
-  if (species.endsWith("-ex")) {
+  if (species.endsWith("-ex") || exForm) {
     if (confirming) {
       return (
         <span className="mb-2 flex shrink-0 items-center gap-1">
@@ -3716,7 +3709,7 @@ function ExEvolveButton({ card }: { card: Card }) {
       </button>
     );
   }
-  if (!EX_POSSIBLE_SPECIES.has(species)) return null;
+  if (!EX_POSSIBLE_SPECIES.has(species) && !exPossible) return null;
   if (confirming) {
     return (
       <span className="mb-2 flex shrink-0 items-center gap-1">

@@ -253,6 +253,50 @@ function rankStanding(rate: number) {
   };
 }
 
+// nda-ex-rare-v1 / nda-next-original-v1 (2026-12-30 未來指示):
+// EX化可能なカードが稀(2%)に出る。あいことば「へんしん/変身」
+// 「EX」で次に引くオリジナルカードが確定する。EXイラストは
+// exArt フラグで同時に適用され、EX化時に絵へEX演出が乗る。
+export const NEXT_TRANSFORM_KEY = "next-original-transform-v1";
+export const NEXT_EX_KEY = "next-original-ex-v1";
+export const EX_RARE_RATE = 0.02;
+export function applyExRareAndNextFlags(s: Store, card: any, isOriginal: boolean, isNew: boolean): void {
+  if (!card || card.classId === "item") return;
+  const app = { ...(card.appearance ?? {}) } as any;
+  let changed = false;
+  if (isOriginal && s.claimedQuests.includes(NEXT_TRANSFORM_KEY)) {
+    s.claimedQuests = s.claimedQuests.filter((k) => k !== NEXT_TRANSFORM_KEY);
+    card.abilityName = "覚醒変身";
+    card.abilityDesc = "HPが半分以下になると変身し、別のイラスト・ステータス・アビリティ・わざを持つ覚醒カードになる。残りHPは引き継ぐ。";
+    changed = true;
+  }
+  if (isOriginal && s.claimedQuests.includes(NEXT_EX_KEY)) {
+    s.claimedQuests = s.claimedQuests.filter((k) => k !== NEXT_EX_KEY);
+    app.exPossible = true; app.exArt = true; changed = true;
+  } else if (isNew && !app.exPossible && Math.random() < EX_RARE_RATE) {
+    app.exPossible = true; app.exArt = true; changed = true;
+  }
+  if (changed) card.appearance = app;
+}
+export function genericExBoost(card: any): any {
+  const base = {
+    epithet: card.epithet, hp: card.hp, atk: card.atk, def: card.def, spd: card.spd,
+    skill1Name: card.skill1Name, skill1Power: card.skill1Power, skill1Desc: card.skill1Desc,
+    skill2Name: card.skill2Name, skill2Power: card.skill2Power, skill2Desc: card.skill2Desc,
+    abilityName: card.abilityName, abilityDesc: card.abilityDesc,
+  };
+  return {
+    ...card,
+    epithet: `EX・${card.epithet}`,
+    hp: Math.min(card.rarity === "lr" ? 1400 : 1300, card.hp + 60),
+    atk: Math.min(60, card.atk + 4), def: Math.min(60, (card.def ?? 30) + 4), spd: Math.min(70, card.spd + 4),
+    skill1Name: `EX・${card.skill1Name}`, skill1Power: card.skill1Power > 0 ? Math.min(300, card.skill1Power + 20) : card.skill1Power,
+    skill2Name: card.skill2Name ? `EX・${card.skill2Name}` : card.skill2Name,
+    skill2Power: card.skill2Power > 0 ? Math.min(300, card.skill2Power + 15) : card.skill2Power,
+    abilityDesc: `${card.abilityDesc ?? ""}毎ターン終了時、HPが40回復する。`,
+    appearance: { ...(card.appearance ?? {}), exPossible: true, exArt: true, exForm: true, exUnlocked: true, exBase: base },
+  };
+}
 function insertCard(gen0: GeneratedCard): StoredCard {
   const gen = stripCardTextFields(gen0); // nda-internal-text-strip-v1 保存前に落とす
   const s = db();
@@ -611,7 +655,18 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     const s = db();
     const card = s.cards.find((c) => c.id === args.cardId);
     if (!card) throw new Error("カードが見つかりません");
-    if (card.appearance?.species !== "zzjane") throw new Error(`「${card.name}」はEX化できないカードだよ`);
+    if (card.appearance?.species !== "zzjane") {
+      // nda-ex-rare-v1: 稀に出たEX化可能カードの汎用EX化。
+      const app0 = card.appearance as any;
+      if (app0?.exForm) throw new Error(`「${card.name}」はもうEX化済みだよ`);
+      if (!app0?.exPossible) throw new Error(`「${card.name}」はEX化できないカードだよ`);
+      const cost0 = app0?.exUnlocked ? 0 : 5000;
+      if (s.coins < cost0) throw new Error(`ジュエルが足りないよ。EX化は5,000ジュエル（今 ${s.coins.toLocaleString()}ジュエル）`);
+      s.coins -= cost0;
+      Object.assign(card, genericExBoost(card));
+      save();
+      return { ok: true as const, coins: s.coins, cardName: card.name };
+    }
     const cost = (card.appearance as { exUnlocked?: boolean })?.exUnlocked ? 0 : 5000;
     if (s.coins < cost) throw new Error(`ジュエルが足りないよ。EX化は5,000ジュエル（今 ${s.coins.toLocaleString()}ジュエル）`);
     s.coins -= cost;
@@ -634,7 +689,14 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     const s = db();
     const card = s.cards.find((c) => c.id === args.cardId);
     if (!card) throw new Error("カードが見つかりません");
-    if (card.appearance?.species !== "zzjane-ex") throw new Error(`「${card.name}」はEX化していないよ`);
+    if (card.appearance?.species !== "zzjane-ex") {
+      const app0 = card.appearance as any;
+      if (!app0?.exForm || !app0?.exBase) throw new Error(`「${card.name}」はEX化していないよ`);
+      Object.assign(card, app0.exBase);
+      card.appearance = { ...card.appearance, exForm: false, exPossible: true, exArt: true, exUnlocked: true } as typeof card.appearance;
+      save();
+      return { ok: true as const, cardName: card.name };
+    }
     Object.assign(card, {
       epithet: "潜入捜査官", hp: 1005, atk: 44, def: 35, spd: 47,
       skill1Name: "刃の舞踏", skill1Power: 272,
@@ -869,6 +931,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
         save();
       }
       if (!gen0.appearance.species && existing.classId !== "item") Object.assign(existing, normalizeOriginalSkills(existing)); // nda-original-skill-fix-v1 所持旧オリジナルも直す
+      if (mode === "monster") { applyExRareAndNextFlags(s, existing, !gen0.appearance.species, false); save(); } // nda-next-original-v1
       return { card: withBoxArt(ensureBoxArt(existing)), alreadyOwned: true, cpGained: 0, summonEnergy: settleTickets(s), levelUp: null };
     }
     // nda-tutorial-act-v1: チュートリアル不足時は1回だけ2枚付与
@@ -891,6 +954,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
       };
     }
     const card = ensureBoxArt(insertCard(gen));
+    if (mode === "monster") applyExRareAndNextFlags(s, card, !gen.appearance.species, true); // nda-ex-rare-v1
     const cpGained = CP_BY_RARITY[card.rarity] ?? 10;
     s.coins += cpGained;
     const levelUp = awardExpLocal(15);
@@ -1339,6 +1403,13 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
         alreadyOwned: false,
         card,
       };
+    }
+    // nda-next-original-v1: 「へんしん/変身」「EX」は何回でも。
+    if (def.nextTransform || def.nextEx) {
+      const key = def.nextTransform ? NEXT_TRANSFORM_KEY : NEXT_EX_KEY;
+      if (!s.claimedQuests.includes(key)) s.claimedQuests.push(key);
+      save();
+      return { rewardLabel: def.rewardLabel, cpGained: 0, alreadyOwned: false, card: null };
     }
     // nda-rainbow-crystal-v1: 「レベルマックス」は何度でも1個。
     if (def.rainbowCrystal) {

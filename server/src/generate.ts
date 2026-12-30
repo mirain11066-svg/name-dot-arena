@@ -7386,7 +7386,7 @@ function withPsychicElement(card) {
 var GENERIC_ABILITY_POOL = [
   ["逆境の闘志", "状態異常の間、与えるダメージが1.5倍になる。"],
   ["看破の構え", "ダメージを受けるとき、相手の攻撃力・威力アップ効果を無効化する。"],
-  ["変身狩り", "変身後・合体後・メガシンカした相手へのダメージが2倍になる（オルギア・覚醒には効かない）。"],
+  ["変身狩り", "変身後・メガシンカした相手へのダメージが2倍になる（オルギア・覚醒には効かない）。"],
   ["共鳴する呪い", "状態異常になると、目の前の相手も同じ状態異常になる。"],
   ["守護の壁", "全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが20%減り、状態異常にならない。"],
   ["浸透する毒気", "自分の攻撃は状態異常耐性・無効化を無視する。"],
@@ -7416,6 +7416,70 @@ var GENERIC_ABILITY_POOL = [
   ["道具使いの心得", "このカードに影響するアイテムを使用すると、与ダメが30%アップする。"],
   ["弱体化への報復", "敵カードによって能力を低下させられると、そのカードに100ダメージを与える。"]
 ];
+
+// nda-original-ability-200-v1 (2026-12-30 未來「オリジナルカードは
+// レアリティごとに200種類アビリティ効果をさらに追加」):
+// 主効果20系統（数値がレアリティで強くなる）×副効果10系統の
+// 組み合わせで、各レアリティ200種類。説明文はすべてバトル側の
+// 定型句パーサが実効する形だけを使う（説明だけの効果は作らない）。
+var ORIGINAL_ABILITY_TIER = { normal: 0, rare: 1, sr: 2, ultra: 3, legend: 4, lr: 5 };
+function originalAbilityPrimary(t, i) {
+  const f = (x) => String(Math.round(x * 100) / 100);
+  switch (i % 20) {
+    case 0: return ["大地の息吹", `毎ターン終了時、HPが${30 + t * 15}回復する。`];
+    case 1: return ["爆ぜる魂", `HPが0になると、敵全体に${60 + t * 30}のダメージを与える。`];
+    case 2: return ["大技返しの再生", `威力${260 - t * 10}以上の攻撃を受けたとき、ダメージ後にHPを${60 + t * 20}回復する。`];
+    case 3: return ["蝕みの吸収", `状態異常をかけるたびに、HPを${30 + t * 15}回復する。`];
+    case 4: return ["逆境の闘志", `状態異常の間、与えるダメージが${f(1.1 + t * 0.1)}倍になる。`];
+    case 5: return ["追撃の爪", `攻撃後に追加で${5 + t * 5}ダメージを与える。`];
+    case 6: return ["序盤の猛攻", `敵カードが全て健在の間、与ダメが${10 + t * 5}%アップする。`];
+    case 7: return ["最後の意地", `味方で最後のカードになると、与ダメが${10 + t * 5}%アップし、ぼうぎょが上がって受けるダメージが${10 + t * 4}%減る。`];
+    case 8: return ["逆転の追い風", `場がリバースになっていると、与ダメが${10 + t * 5}%アップする。`];
+    case 9: return ["冥界の加護", `場が冥界になっていると、ぼうぎょが上がって受けるダメージが${10 + t * 4}%減る。`];
+    case 10: return ["空振りの怒り", `攻撃を回避されると、こうげきが${1 + (t >= 2 ? 1 : 0) + (t >= 5 ? 1 : 0)}段階上がる。`];
+    case 11: return ["道具使いの心得", `このカードに影響するSPカードを使用すると、与ダメが${10 + t * 5}%アップする。`];
+    case 12: return ["弱体化への報復", `敵カードによって能力を低下させられると、そのカードに${40 + t * 20}ダメージを与える。`];
+    case 13: return ["絆の守り", `自分以外の味方の能力が1段階上がっているごとに、ぼうぎょが上がって受けるダメージが${2 + t}%減る。`];
+    case 14: return ["被弾の蓄積", `ダメージを受けるたびに、与えるダメージが${f(1.01 + t * 0.01)}倍ずつ上がる。`];
+    case 15: return ["快癒の息吹", `状態異常が治るとHPが最大HPの${10 + t * 4}%回復する。`];
+    case 16: return ["守護の壁", `全体攻撃を一身に受け、ぼうぎょが上がって受けるダメージが${10 + t * 3}%減り、状態異常にならない。`];
+    case 17: return ["変身狩り", `変身後・メガシンカした相手へのダメージが${f(1.3 + t * 0.2)}倍になる（オルギア・覚醒には効かない）。`];
+    case 18: return ["恐怖の覚醒", `恐怖状態の間、全能力が${1 + (t >= 2 ? 1 : 0) + (t >= 4 ? 1 : 0)}段階上がる。`];
+    default: return ["遅咲きの力", `${3}ターン目まで、わざの威力が半減する。3ターン目からわざの威力が${f(1.2 + t * 0.1)}倍になる。`];
+  }
+}
+function originalAbilitySecondary(t, j) {
+  switch (j % 10) {
+    case 0: return ["嫉妬の炎", "敵カードがHPを回復するたびに、こうげきが1段階上がる。"];
+    case 1: return ["弱体化の快感", "攻撃で相手の能力を1段階下げるたび、自分のこうげきが1段階上がる。"];
+    case 2: return ["慈愛の心", "味方のHPを回復すると、自分もその半分回復する。"];
+    case 3: return ["共鳴する呪い", "状態異常になると、目の前の相手も同じ状態異常になる。"];
+    case 4: return ["浸透する毒気", "自分の攻撃は状態異常耐性・無効化を無視する。"];
+    case 5: return ["看破の構え", "ダメージを受けるとき、相手の攻撃力・威力アップ効果を無効化する。"];
+    case 6: return ["商売封じ", `戦闘開始時、相手は${1 + (t >= 3 ? 1 : 0)}ターンの間SPカードを使えない。`];
+    case 7: return ["場に染まらぬ心", "このカードは場の効果による影響を一切受けない。"];
+    case 8: return t >= 3
+      ? ["必中の眼", "すべてのカードの攻撃は必ず命中する。"]
+      : ["弱点の怒り", "弱点をつかれると、こうげきが最大までアップする。"];
+    default: return t >= 4
+      ? ["不壊の上限", "このカードへのダメージは300を上回らない。その代わり回復は200を上回らない。"]
+      : ["小さな再生", "毎ターン終了時、HPが20回復する。"];
+  }
+}
+export var ORIGINAL_ABILITY_POOLS = {};
+for (const [rarity, t] of Object.entries(ORIGINAL_ABILITY_TIER)) {
+  const list = [];
+  for (let i = 0; i < 200; i++) {
+    const [pn, pd] = originalAbilityPrimary(t, i);
+    const [sn, sd] = originalAbilitySecondary(t, Math.floor(i / 20));
+    list.push([`${pn}・${sn}`, pd + sd]);
+  }
+  ORIGINAL_ABILITY_POOLS[rarity] = list;
+}
+function originalAbilityFor(rarity, rollValue) {
+  const list = ORIGINAL_ABILITY_POOLS[rarity] ?? ORIGINAL_ABILITY_POOLS.normal;
+  return list[Math.floor(rollValue * list.length) % list.length];
+}
 function applyGenericMechanics(gen) {
   if (gen.appearance.species)
     return gen;
@@ -7434,12 +7498,11 @@ function applyGenericMechanics(gen) {
   let out = gen;
   if (!out.abilityDesc && roll(6) < 0.06) {
     out = { ...out, abilityName: "覚醒変身", abilityDesc: `HPが半分以下になると変身し、「${out.name}（覚醒）」の別カードになる（1回のみ）。イラスト・ステータス・アビリティ・わざが変わる。` }; // nda-generic-transform-v1
-  } else if (!out.abilityDesc && roll(7) < 0.04) {
-    out = { ...out, abilityName: "共鳴合体", abilityDesc: "味方が場にいると合体し、こうげき・すばやさが1段階上がり、与えるダメージが1.15倍になる（1回のみ）。" };
   }
-  if (!out.abilityDesc && roll(1) < 0.55) {
-    const idx = Math.floor(roll(2) * GENERIC_ABILITY_POOL.length) % GENERIC_ABILITY_POOL.length;
-    const picked = GENERIC_ABILITY_POOL[idx];
+  // nda-original-ability-200-v1: 共鳴合体は撤廃。アビリティ未定の
+  // オリジナルはレアリティ別200種プールから決定的に選ぶ。
+  if (!out.abilityDesc) {
+    const picked = originalAbilityFor(out.rarity, roll(2));
     if (picked)
       out = { ...out, abilityName: picked[0], abilityDesc: picked[1] };
   }
@@ -7578,9 +7641,33 @@ function normalizeOriginalSkill(skillName, skillPower, skillDesc) {
 function normalizeOriginalSkills(gen) {
   if (!gen || gen.appearance?.species || gen.classId === "item") return gen;
   const s1 = normalizeOriginalSkill(gen.skill1Name, gen.skill1Power, gen.skill1Desc);
-  const s2 = gen.skill2Name ? normalizeOriginalSkill(gen.skill2Name, gen.skill2Power, gen.skill2Desc) : null;
+  let s2 = gen.skill2Name ? normalizeOriginalSkill(gen.skill2Name, gen.skill2Power, gen.skill2Desc) : null;
+  // nda-original-skill2-all-v1 (2026-12-30 未來「わざ2の威力が
+  // 100〜130そこらなのに近単とかいう弱い技が多い。せめて全体
+  // 攻撃にしてあげて」): 低威力（140以下）の攻撃わざ2は全体攻撃
+  // にする。回復・蘇生・ランダム多段・反射・道連れ・場設置は除外。
+  // 説明文の「敵全体」で表示・バトル判定とも全体になる。
+  if (s2 && s2.power > 0 && s2.power <= 140
+      && !originalHealOrReviveName(s2.name)
+      && !/敵全体|相手全体|ランダムな相手|回攻撃|反射|道連れ|場を3ターンの間/.test(s2.desc)) {
+    let d = s2.desc.replace(/敵1体/g, "敵全体").replace(/相手1体/g, "相手全体");
+    if (!/敵全体|相手全体/.test(d)) d = `敵全体を攻撃する。${d}`;
+    s2 = { ...s2, desc: d };
+  }
+  // nda-original-ability-200-v1: 共鳴合体は撤廃。所持済み・台帳・
+  // QRの旧カードも読み込み時にレアリティ別プールへ置き換える。
+  let abilityName = gen.abilityName;
+  let abilityDesc = gen.abilityDesc;
+  if (abilityName === "共鳴合体" || /味方が場にいると合体し/.test(abilityDesc ?? "")) {
+    let h = 2166136261;
+    for (const ch of gen.name) { h ^= ch.codePointAt(0) ?? 0; h = Math.imul(h, 16777619); }
+    const picked = originalAbilityFor(gen.rarity, ((h >>> 0) % 10000) / 10000);
+    if (picked) { abilityName = picked[0]; abilityDesc = picked[1]; }
+  }
+  if (abilityDesc) abilityDesc = abilityDesc.replace(/変身後・合体後・メガシンカ/g, "変身後・メガシンカ");
   return {
     ...gen,
+    abilityName, abilityDesc,
     skill1Name: s1.name, skill1Power: s1.power, skill1Desc: s1.desc,
     ...(s2 ? { skill2Name: s2.name, skill2Power: s2.power, skill2Desc: s2.desc } : {}),
   };
