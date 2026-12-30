@@ -5255,6 +5255,14 @@ function DeckView({
     cardIds: number[];
     itemIds: number[];
   } | null>(null);
+  // nda-edit-nav-hide-v1: 編集中は下部ナビを隠し、候補が
+  // 透明ナビに重なって誤タップで画面が切り替わり未保存の
+  // 編集が消える事故を防ぐ（theme.css body[data-nda-editing]）。
+  useEffect(() => {
+    if (!editing) return;
+    document.body.dataset.ndaEditing = "1";
+    return () => { delete document.body.dataset.ndaEditing; };
+  }, [editing]);
   const [pickTab, setPickTab] = useState<"monster" | "item">("monster");
   const [filter, setFilter] = useState<CardFilterState>(EMPTY_FILTER);
   const [notice, setNotice] = useState<string | null>(null);
@@ -6565,7 +6573,7 @@ function ShopView({ cards, mode = "shop" }: { cards: Card[]; mode?: "shop" | "ba
       for (let i = 1; i < count; i++) last = await api.applyDefFruit({ cardId });
       return last;
     },
-    onSuccess: (data, { cardId, count }) => { const base = cards.find((c) => c.id === cardId) ?? confirmDefCard; const targetCard = base ? { ...base, defBoost: data.defBoost } : base; setError(null); setConfirmDefCard(null); playAcquisitionSe("sr"); setMsg(`「${data.cardName}」のぼうぎょ+${count}！（カチコチメロン×${data.defBoost}・強化合計+${data.totalBoost}/10・残り${data.defFruits}個）`); setFruitCelebrate({ card: targetCard, title: `ぼうぎょ+${count}！`, line: base ? `「${data.cardName}」 ぼうぎょ ${defenseOf(base) + (base.defBoost ?? 0)} → ${defenseOf(base) + data.defBoost}（+${count}）・強化 ${data.totalBoost}/10` : `「${data.cardName}」 カチコチメロン×${data.defBoost}・${data.totalBoost}/10`, color: "#16a34a", icon: kachikochiMelonArt, mogumogu: true }); void queryClient.invalidateQueries(); },
+    onSuccess: (data, { cardId, count }) => { const base = cards.find((c) => c.id === cardId) ?? confirmDefCard; const targetCard = base ? { ...base, defBoost: data.defBoost } : base; setError(null); setConfirmDefCard(null); playAcquisitionSe("sr"); setMsg(`「${data.cardName}」のぼうぎょ+${count}！（カチコチメロン×${data.defBoost}・強化合計+${data.totalBoost}/10・残り${data.defFruits}個）`); setFruitCelebrate({ card: targetCard, title: `ぼうぎょ+${count}！`, line: base ? `「${data.cardName}」 ぼうぎょ ${defenseOf(base)} → ${defenseOf({ ...base, defBoost: data.defBoost })}（+${count}）・強化 ${data.totalBoost}/10` : `「${data.cardName}」 カチコチメロン×${data.defBoost}・${data.totalBoost}/10`, color: "#16a34a", icon: kachikochiMelonArt, mogumogu: true }); void queryClient.invalidateQueries(); },
     onError: (e) => { setMsg(null); setError(e instanceof Error ? e.message : "カチコチメロンの使用に失敗しました"); },
   });
   // nda-eirei-shizuku-v1: 英霊のしずく 10000ジュエル、EXP4500（Lv1→約25）

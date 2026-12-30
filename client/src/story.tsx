@@ -178,7 +178,7 @@
 // 既存生成素材とCSSのみ、仮絵・絵文字なし。
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { getCardLevel, leveledHp } from "./card-level"; // nda-story-recommended-v1 推奨戦力・合計HP
+import { clampLv, getCardLevel, leveledHp, scaledStats } from "./card-level"; // nda-story-recommended-v1 推奨戦力・合計HP
 import storySprites from "./assets/story-sprites.webp";
 import bgPlaza from "./assets/story-bg-plaza-v5.webp"; // nda-ancient-plaza-gacha-v1 森の広場のガチャはとても古くボロボロで動かない（錆・ひび・蔦・苔。石像・円形石畳・ベンチ・森への小道、文字なし）
 import bgForest from "./assets/story-bg-forest.webp"; // nda-story-adv-v1 旧森背景（判定用に残す）
@@ -540,7 +540,8 @@ function faceFor(who: string, text: string, scene: string): string | null {
 
 // 報酬カウントアップ（ドパ表示。動きを減らす設定では即時表示）
 function CountUp({ to, delayMs = 0 }: { to: number; delayMs?: number }) {
-  const [v, setV] = useState(0);
+  // nda-clear-reward-pending-v1: 反映待ちの間は「+0」でなく「…」
+  const [v, setV] = useState<number | null>(null);
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setV(to); return; }
     let raf = 0; let start = 0;
@@ -553,7 +554,7 @@ function CountUp({ to, delayMs = 0 }: { to: number; delayMs?: number }) {
     const id = window.setTimeout(() => { raf = requestAnimationFrame(tick); }, delayMs);
     return () => { window.clearTimeout(id); cancelAnimationFrame(raf); };
   }, [to, delayMs]);
-  return <>{v.toLocaleString()}</>;
+  return <>{v == null ? "…" : v.toLocaleString()}</>;
 }
 
 // 敵スプライトシート（4列×2行）から1体分を切り出す
@@ -1899,6 +1900,7 @@ type Save = {
   storyUnlockAll?: boolean; // nda-story-unlock-password-v1 あいことば「ストーリーかいほう」で全話解放（nda-story-grandprix-v1 新話含め全24話。クリア扱いにはしない）
   hadiOasisV1?: boolean; // nda-story-hadi-oasis-v1 第18話挿入のセーブ移行済み印
   subCleared?: string[]; // nda-story-map-places-v1 サブストーリー読了ID（本編進行・報酬には影響しない）
+  pendingReward?: number | null; // nda-story-save-atomic-v1 最終ウェーブ勝利時点で確定した初回報酬の話（受取完了で消す）
   [k: string]: unknown;
 };
 const SAVE_KEY = "nda-story-v2";
@@ -2645,8 +2647,10 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
   // クリア確定（戦闘話の最終ウェーブ突破と戦闘なし話で共通）。
   // 初回だけ報酬を受け取り、解放・再開・セーブは従来どおり。
   const finishEpisode = useCallback(async (ep: Episode, wave: number) => {
-    const firstClear = clearedOf(saveRef.current) < ep.n;
-    persist({ cleared: Math.max(clearedOf(saveRef.current), ep.n), resume: null, hp: {} });
+    // nda-story-save-atomic-v1: 最終ウェーブ勝利時点で cleared は
+    // 保存済み。初回かどうかは pendingReward で判定する。
+    const firstClear = saveRef.current.pendingReward === ep.n || clearedOf(saveRef.current) < ep.n;
+    persist({ cleared: Math.max(clearedOf(saveRef.current), ep.n), resume: null, hp: {}, pendingReward: firstClear && ep.n >= 2 ? ep.n : saveRef.current.pendingReward ?? null });
     setClearFirst(firstClear);
     setClearReady(false);
     setPlay({ ep, wave });
@@ -2658,13 +2662,21 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
       try { navigator.vibrate?.([60, 40, 60, 40, 160]); } catch { /* ignore */ }
     }
     if (firstClear && ep.n >= 2) {
+      setRewardMsg("報酬を反映中…"); // nda-clear-reward-pending-v1
       try {
         const res = await (api as unknown as { claimStoryReward: (a: { episode: number }) => Promise<{ rewardLabel: string }> }).claimStoryReward({ episode: ep.n });
-        persist({ rewardClaimed: Array.from(new Set([...(saveRef.current.rewardClaimed ?? []), ep.n])) });
+        persist({ rewardClaimed: Array.from(new Set([...(saveRef.current.rewardClaimed ?? []), ep.n])), pendingReward: null });
         setRewardMsg(res.rewardLabel);
         void queryClient.invalidateQueries();
-      } catch {
-        setRewardMsg(`初回クリア報酬 ${ep.cp.toLocaleString()}ジュエル・チケット${ep.tickets}枚はマップから受け取れるよ`);
+      } catch (e) {
+        if (String(e).includes("もう受け取っている")) {
+          // nda-story-reward-claimed-sync-v1: サーバー受取済みなら
+          // ローカルも受取済みに揃え、ボタンを残さない
+          persist({ rewardClaimed: Array.from(new Set([...(saveRef.current.rewardClaimed ?? []), ep.n])), pendingReward: null });
+          setRewardMsg("初回クリア報酬は受取済みだよ");
+        } else {
+          setRewardMsg(`初回クリア報酬 ${ep.cp.toLocaleString()}ジュエル・チケット${ep.tickets}枚はマップから受け取れるよ`);
+        }
       }
     } else if (ep.n >= 2) {
       setRewardMsg("クリア済みです（報酬は初回のみ）");
@@ -2702,7 +2714,20 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     }
     const hp: Record<string, { hp: number; maxHp: number }> = { ...(saveRef.current.hp ?? {}) };
     for (const q of info?.partyHp ?? []) hp[String(q.id)] = { hp: q.hp, maxHp: q.maxHp };
-    persist({ hp });
+    // nda-story-save-atomic-v1: 戦闘結果・進行を勝利時点でまとめて
+    // 保存する。ウェーブ勝利なら再開位置を次ウェーブへ、最終
+    // ウェーブなら cleared＋初回報酬pendingまで確定させる。
+    // 勝利後会話中に切断・自動更新が入っても巻き戻らない。
+    if (wave < wavesOf(ep)) {
+      persist({ hp, resume: { ep: ep.n, wave: wave + 1 } });
+    } else {
+      const firstClear = clearedOf(saveRef.current) < ep.n;
+      persist({
+        hp: {}, resume: null,
+        cleared: Math.max(clearedOf(saveRef.current), ep.n),
+        pendingReward: firstClear && ep.n >= 2 ? ep.n : saveRef.current.pendingReward ?? null,
+      });
+    }
     if (wave < wavesOf(ep)) {
       const lines = deepMid(ep, wave, pName);
       afterWaveClearRef.current = () => {
@@ -2796,7 +2821,29 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     onStoryBgmChange?.(url);
   }, [adv, play, screen, openingActive, opStage, playerName, onStoryBgmChange]); // nda-firstflow-bgm-v1 アバター作成完了の瞬間に森BGMへ
   useEffect(() => () => onStoryBgmChange?.(null), [onStoryBgmChange]);
-  const currentEnemy = play ? enemyFor(play.ep, play.wave) : null;
+  const currentEnemyRaw = play ? enemyFor(play.ep, play.wave) : null;
+  // nda-story-enemy-preview-v1: 出現画面のHP/こうげき/Lvは実戦値と
+  // 同じ計算で出す。実戦は battle.tsx が enemyAtk×0.65→種類倍率→
+  // Lv適用（HP上昇は半分、敵Lvは味方平均-5との高い方）するため、
+  // 事前表示も同じ式を通す（女王HP1714/攻撃80→実戦1857/60の差）。
+  const currentEnemy = (() => {
+    if (!currentEnemyRaw) return null;
+    const e = currentEnemyRaw;
+    if (e.foeCardNames?.length) return e;
+    const partyAvgLv = Math.max(1, Math.round(
+      deck.cards.reduce((a, c) => a + getCardLevel(c.id).lv, 0) / Math.max(1, deck.cards.length),
+    ));
+    const enemyLv = clampLv(Math.max(e.lv, partyAvgLv - 5));
+    const atkBase = Math.max(18, Math.min(48, Math.round(e.atk * 0.65)));
+    const atkMain = Math.max(14, Math.min(52, Math.round(atkBase * (e.kind.atk ?? 1))));
+    const scaled = scaledStats({ hp: e.hp, atk: atkMain, spd: e.kind.spd ?? 34 }, enemyLv);
+    return {
+      ...e,
+      dispLv: enemyLv,
+      dispHp: Math.round(e.hp + (scaled.hp - e.hp) * 0.5),
+      dispAtk: scaled.atk,
+    };
+  })();
 
   // nda-conv-dot-grad-v1: 会話窓のキャラごと基調色
   const convPalette = (who: string) => {
@@ -3450,9 +3497,9 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                 }}>{currentEnemy.kind.name}</p>
               <p className="relative flex items-center gap-2 text-[14px] font-black"
                 style={{ opacity: named ? 1 : 0, transform: named ? "none" : "translateY(8px)", transition: "opacity .35s ease .08s, transform .4s ease .08s" }}>
-                <span className="rounded-full px-3 py-0.5" style={{ background: "rgba(43,28,8,.82)", color: "#ffd9ff", border: "2px solid rgba(232,121,249,.8)" }}>Lv{currentEnemy.lv}</span>
-                <span className="rounded-full px-3 py-0.5" style={{ background: "rgba(43,28,8,.82)", color: "#ffe9a8", border: "2px solid rgba(255,217,120,.8)" }}>HP {currentEnemy.hp.toLocaleString()}</span>
-                <span className="rounded-full px-3 py-0.5" style={{ background: "rgba(43,28,8,.82)", color: "#ffe9a8", border: "2px solid rgba(255,217,120,.8)" }}>こうげき {currentEnemy.atk}</span>
+                <span className="rounded-full px-3 py-0.5" style={{ background: "rgba(43,28,8,.82)", color: "#ffd9ff", border: "2px solid rgba(232,121,249,.8)" }}>Lv{(currentEnemy as { dispLv?: number }).dispLv ?? currentEnemy.lv}</span>
+                <span className="rounded-full px-3 py-0.5" style={{ background: "rgba(43,28,8,.82)", color: "#ffe9a8", border: "2px solid rgba(255,217,120,.8)" }}>HP {((currentEnemy as { dispHp?: number }).dispHp ?? currentEnemy.hp).toLocaleString()}</span>
+                <span className="rounded-full px-3 py-0.5" style={{ background: "rgba(43,28,8,.82)", color: "#ffe9a8", border: "2px solid rgba(255,217,120,.8)" }}>こうげき {(currentEnemy as { dispAtk?: number }).dispAtk ?? currentEnemy.atk}</span>
               </p>
               {named && (
                 <p key={`battle-${ep.n}`} className="relative mt-3 font-black"
@@ -3554,13 +3601,13 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                   <div className="mt-2 grid grid-cols-2 gap-3">
                     <div className="rounded-3xl px-3 py-3" style={{ background: "rgba(43,28,8,.82)", border: "2.5px solid #f4b92f", boxShadow: "0 0 24px rgba(244,185,47,.55)", animation: "ndaAdvCoinPop .55s cubic-bezier(.2,1.6,.4,1) .95s both" }}>
                       <img src={cpCoin} alt="" draggable={false} aria-hidden="true" decoding="async" className="mx-auto block select-none" style={{ width: 54, height: 50, objectFit: "contain" }} />
-                      <p className="mt-1 text-[24px] font-black leading-none" style={{ color: "#ffe27a" }}>+<CountUp to={ep.cp} delayMs={1000} /></p>
+                      <p className="mt-1 text-[24px] font-black leading-none" style={{ color: "#ffe27a" }}>+<CountUp to={ep.cp} delayMs={350} /></p>
                       <p className="mt-1 text-[13px] font-black tracking-widest" style={{ color: "#ffe9a8" }}>ジュエル</p>
                       
                     </div>
                     <div className="rounded-3xl px-3 py-3" style={{ background: "rgba(43,28,8,.82)", border: "2.5px solid #f4b92f", boxShadow: "0 0 24px rgba(244,185,47,.55)", animation: "ndaAdvCoinPop .55s cubic-bezier(.2,1.6,.4,1) 1.1s both" }}>
                       <img src={gachaTicket} alt="" draggable={false} aria-hidden="true" decoding="async" className="mx-auto block select-none" style={{ width: 92, height: 50, objectFit: "contain" }} />
-                      <p className="mt-1 text-[24px] font-black leading-none" style={{ color: "#ffe27a" }}>+<CountUp to={ep.tickets} delayMs={1150} /></p>
+                      <p className="mt-1 text-[24px] font-black leading-none" style={{ color: "#ffe27a" }}>+<CountUp to={ep.tickets} delayMs={500} /></p>
                       <p className="mt-1 text-[13px] font-black tracking-widest" style={{ color: "#ffe9a8" }}>チケット</p>
                     </div>
                   </div>
@@ -4075,11 +4122,16 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
             {bigButton(`「${ep.title}」の初回クリア報酬を受け取る`, async () => {
               try {
                 const res = await (api as unknown as { claimStoryReward: (a: { episode: number }) => Promise<{ rewardLabel: string }> }).claimStoryReward({ episode: ep.n });
-                persist({ rewardClaimed: Array.from(new Set([...(saveRef.current.rewardClaimed ?? []), ep.n])) });
+                persist({ rewardClaimed: Array.from(new Set([...(saveRef.current.rewardClaimed ?? []), ep.n])), pendingReward: saveRef.current.pendingReward === ep.n ? null : saveRef.current.pendingReward ?? null });
                 setRewardMsg(res.rewardLabel);
                 void queryClient.invalidateQueries();
-              } catch {
-                setRewardMsg("まだ受け取れなかった。少し待って、もう一度押してね");
+              } catch (e) {
+                if (String(e).includes("もう受け取っている")) {
+                  persist({ rewardClaimed: Array.from(new Set([...(saveRef.current.rewardClaimed ?? []), ep.n])), pendingReward: saveRef.current.pendingReward === ep.n ? null : saveRef.current.pendingReward ?? null });
+                  setRewardMsg("初回クリア報酬は受取済みだよ");
+                } else {
+                  setRewardMsg("まだ受け取れなかった。少し待って、もう一度押してね");
+                }
               }
             }, `${ep.cp.toLocaleString()}ジュエル・チケット${ep.tickets}枚`)}
           </div>
