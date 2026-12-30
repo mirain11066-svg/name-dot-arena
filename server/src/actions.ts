@@ -26,6 +26,7 @@ randomEnemyName,
 sceneForElement,
 SPECIAL_ENEMY_NAMES,
 sushiKindForName,
+spRarityForCard,
 type CardScene,
 type GeneratedCard,
 } from "./generate";
@@ -2063,7 +2064,7 @@ if (species === "primalgroudon" || species === "primalkyogre" || species === "me
   if (species === "safer-sephiroth" || species === "seymour-final" || species === "ffxyunalesca" || species === "ffxyunalesca2" || species === "ffxyunalescafinal" || species === "ffxyuyevon") return "lr"; // LR
   if (species === "saitama") return "legend"; // UR nda-saitama-ur99-v1
   const s = strengthScore(c);
-  if (c.classId === "item") return s >= 430 ? "sr" : "rare";
+  if (c.classId === "item") return s >= 430 ? "sr" : "rare"; // nda-sp-rarity-lr-v1: 表示はrowStrengthRarityのspRarityForCardが正
   if (s >= 625) return "lr"; // LR
   if (s >= 548) return "legend"; // UR
   if (s >= 492) return "ultra"; // SSR
@@ -2101,6 +2102,17 @@ function fixedForRow(row: CardRow) {
 }
 function rowStrengthRarity(row: CardRow): StrengthRarity {
   const fixed = fixedForRow(row);
+  // nda-sp-rarity-lr-v1: SPカードはN〜LR全範囲。名前と強さから
+  // 決定的に決まるので、所持済み旧SPも表示時に新分布へ寄る。
+  // 固定キャラ名でもspecies例外レアリティへは寄せない。
+  if (row.classId === "item") {
+    const base = fixed.appearance.species ? fixed : row;
+    return spRarityForCard({
+      name: row.name, hp: base.hp, atk: base.atk, spd: base.spd,
+      skill1Power: base.skill1Power, skill2Power: base.skill2Power,
+      abilityDesc: base.abilityDesc,
+    });
+  }
   const isFixed = !!fixed.appearance.species;
   if (!isFixed && row.classId !== "item") return originalRarity(row.rarity);
   // Same element unification as toCard's elOf (2026-12-17:
@@ -4176,7 +4188,7 @@ async function rollVictoryChest(ctx: Ctx): Promise<VictoryChest | null> {
       if (owned.has(gen0.name)) continue;
       if (rewardKind === "monster" && !gen0.appearance.species) continue;
       const gen = rewardKind === "item"
-        ? { ...gen0, classId: "item", rarity: "rare", appearance: { ...gen0.appearance, species: "" } }
+        ? { ...gen0, classId: "item", rarity: spRarityForCard(gen0), appearance: { ...gen0.appearance, species: "" } } // nda-sp-rarity-lr-v1
         : gen0;
       try {
         await insertGenerated(ctx, gen as GeneratedCard);
@@ -5127,12 +5139,14 @@ export const Actions = {
       }
       if (mode === "item") {
         // Item summoning: the card joins the collection's item
-        // album, so it is stored with the item class, no fixed
-        // character art and no SP/LR rarity.
+        // album, so it is stored with the item class and no fixed
+        // character art. Rarity spans N..LR (nda-sp-rarity-lr-v1):
+        // high tiers are extremely rare, stronger names roll
+        // them more often.
         gen = {
           ...gen,
           classId: "item",
-          rarity: "rare",
+          rarity: spRarityForCard(gen),
           appearance: { ...gen.appearance, species: "" },
         };
       }
@@ -5221,6 +5235,7 @@ export const Actions = {
         }
       }
       for (let row of owned) {
+        if (row.classId === "item") continue; // nda-sp-rarity-lr-v1: SPカードを固定モンスター仕様へ寄せない
         // Batch-5 Pokémon-human cards first mirror their bundled
         // dedicated illustration into storage, so the re-sync
         // below preserves it instead of dropping it as drift.

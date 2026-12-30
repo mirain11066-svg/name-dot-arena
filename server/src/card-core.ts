@@ -852,6 +852,47 @@ export function rollGachaRarity(r: number): RolledRarity {
   return rollRarity(r);
 }
 
+// SPカード (classId "item") rarity (player spec 2026-12-30,
+// nda-sp-rarity-lr-v1): SP cards span the full N..LR range,
+// but the high tiers are extremely rare. At an average name
+// strength (score 440, the same scale as the server strength
+// score) the rates are LR 0.05% / UR 0.25% / SSR 1% / SR 5% /
+// R 30% / N 63.7%. A stronger name (higher stats / skill power
+// behind the name, e.g. a fixed strong character's name)
+// multiplies the high-tier odds (up to ~14x for the strongest
+// names, so LR stays at most ~0.7%), and a weaker name lowers
+// them. The roll is seeded by the name, so the same SP name
+// always carries the same rarity for everyone.
+export type SpRarityInput = {
+  name: string; hp: number; atk: number; spd: number;
+  skill1Power: number; skill2Power: number;
+  abilityDesc?: string | null;
+};
+export function spStrengthScore(c: SpRarityInput): number {
+  const hi = Math.max(c.skill1Power, c.skill2Power);
+  const lo = Math.min(c.skill1Power, c.skill2Power);
+  let ability = c.abilityDesc ? 10 : 0;
+  if (c.abilityDesc && /蘇生|復活|無効/.test(c.abilityDesc)) ability += 16;
+  return c.hp / 10 + Math.min(c.atk, 48) * 4 + Math.min(c.spd, 64) * 2 + hi * 0.55 + lo * 0.3 + ability;
+}
+export function spRarityForCard(c: SpRarityInput): Rarity {
+  const score = spStrengthScore(c);
+  const t = Math.max(-1, Math.min(1.2, (score - 440) / 270));
+  const boost = Math.exp(t * 2.2);
+  const roll = mulberry32(hashName(`${c.name}::sp-rarity-v1`))();
+  const pLr = 0.0005 * boost;
+  const pUr = pLr + 0.0025 * boost;
+  const pSsr = pUr + 0.01 * boost;
+  const pSr = pSsr + 0.05 * Math.sqrt(boost);
+  const pR = pSr + 0.3 * Math.pow(boost, 0.12);
+  if (roll < pLr) return "lr";
+  if (roll < pUr) return "legend";
+  if (roll < pSsr) return "ultra";
+  if (roll < pSr) return "sr";
+  if (roll < pR) return "rare";
+  return "normal";
+}
+
 // Forces a generated card to the given rarity (blank-card effect):
 // stats and skill powers scale by the rarity-multiplier ratio so a
 // legend blank really produces a legend-strength card.

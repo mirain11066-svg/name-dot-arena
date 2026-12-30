@@ -27,6 +27,7 @@ import {
   stripCardTextFields,
   remapOriginalStoredHp,
   randomEnemyName,
+  spRarityForCard,
   SPECIAL_ENEMY_NAMES,
   type GeneratedCard,
 } from "../../server/src/generate";
@@ -507,7 +508,7 @@ function rollVictoryChestLocal() {
       const gen0 = generateFromName(name);
       if (owned.has(gen0.name)) continue;
       if (rewardKind === "monster" && !gen0.appearance.species) continue;
-      const gen = rewardKind === "item" ? { ...gen0, classId: "item", rarity: "rare", appearance: { ...gen0.appearance, species: "" } } : gen0;
+      const gen = rewardKind === "item" ? { ...gen0, classId: "item", rarity: spRarityForCard(gen0), appearance: { ...gen0.appearance, species: "" } } : gen0; // nda-sp-rarity-lr-v1
       s.cards.push({ ...gen, id: s.nextId, serial: s.nextId, certCode: "", wins: 0, losses: 0, createdAt: new Date().toISOString() } as StoredCard);
       s.nextId++;
       return { ...base, rewardKind, rewardLabel: `${rewardKind === "item" ? "SP" : "モンスター"}「${gen.name}」`, rewardValue: gen.name };
@@ -885,7 +886,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     if (mode === "item") {
       gen = {
         ...gen, classId: "item",
-        rarity: gen.rarity === "lr" ? "rare" : gen.rarity,
+        rarity: spRarityForCard(gen), // nda-sp-rarity-lr-v1: N〜LR・高レア極低率・強い名前ほど出やすい
         appearance: { ...gen.appearance, species: "" },
       };
     }
@@ -913,6 +914,14 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     }
     for (const card of s.cards) {
       const gen = card.appearance?.species === "serena-awakened" ? generateFromName("セーニャ（覚醒）") : card.appearance?.species === "pkhikari" ? generateFromName("ヒカリ（ポケットモンスター）") : generateFromName(card.name); // nda-senya-v1 // nda-hikari-v2
+      if (card.classId === "item") {
+        // nda-sp-rarity-lr-v1: 所持済みSPも新分布（N〜LR）へ自動更新。
+        // 固定モンスター仕様へは寄せない（効果・絵はそのまま）。
+        const base = gen.appearance.species ? gen : card;
+        const rarity = spRarityForCard({ name: card.name, hp: base.hp, atk: base.atk, spd: base.spd, skill1Power: base.skill1Power, skill2Power: base.skill2Power, abilityDesc: base.abilityDesc });
+        if (card.rarity !== rarity) { card.rarity = rarity; registered.push(card.name); }
+        continue;
+      }
       if (!gen.appearance.species) {
         // nda-original-hp-band-v1: 所持オリジナルもHPだけ新帯へ
         if (card.classId !== "item") {
