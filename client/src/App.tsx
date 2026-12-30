@@ -7975,6 +7975,7 @@ function TitleScreen({ leaving, onStart, heroCards, audioArmed }: { leaving: boo
               style={{ background: heroFrameBg, backgroundSize: "220% 220%" }}
             >
               <div className="card-frame-marquee pointer-events-none absolute inset-0 rounded-[18px]" style={{ zIndex: 4 }} />
+              <span className="nda-title-tekari" aria-hidden="true" />
               <img
                 className="title-hero-card-art"
                 src={heroArt.src}

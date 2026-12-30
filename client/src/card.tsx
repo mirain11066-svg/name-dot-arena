@@ -3859,7 +3859,7 @@ function CardViewInner({
               style={{
                 background: `radial-gradient(480px circle at ${glareGx}% ${tilt.gy}%, rgba(255,255,255,0.55), rgba(255,255,255,0.12) 38%, transparent 62%)`,
                 mixBlendMode: "overlay",
-                opacity: glareOn ? 1 : 0,
+                opacity: glareOn ? 1 : 0.38,
                 transition: "opacity 0.3s",
               }}
             />
@@ -3872,7 +3872,7 @@ function CardViewInner({
                 backgroundPosition: `${glareGx}% ${tilt.gy}%`,
                 filter: `hue-rotate(${tilt.ry * 3.2 + flipDeg * 0.6}deg)`,
                 mixBlendMode: "color-dodge",
-                opacity: glareOn ? 0.5 : 0,
+                opacity: glareOn ? 0.62 : 0.30,
                 transition: "opacity 0.3s",
               }}
             />
@@ -3882,7 +3882,7 @@ function CardViewInner({
                 background: `linear-gradient(${100 + tilt.ry * 2.2}deg, transparent 40%, rgba(255,255,255,0.30) 50%, transparent 60%)`,
                 transform: `translateX(${(glareGx - 50) * 0.6}%)`,
                 mixBlendMode: "overlay",
-                opacity: glareOn ? 0.9 : 0,
+                opacity: glareOn ? 0.95 : 0.45,
                 transition: "opacity 0.3s",
               }}
             />
@@ -9124,12 +9124,14 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
           touchAction: "pan-y",
         }}
       >
-        <div style={{ position: "relative", transformStyle: "preserve-3d" }}>
+        <div className={bare ? undefined : "nda-card-3d-sway"} style={{ position: "relative", transformStyle: "preserve-3d" }}>
+          {/* nda-card-3d-tekari-v1: 浮遊する立体カードの床影 */}
+          {!bare && <div aria-hidden="true" className="nda-card-3d-shadow" />}
           <div
             style={{
               backfaceVisibility: "hidden",
               WebkitBackfaceVisibility: "hidden",
-              transform: "translateZ(2.5px)",
+              transform: "translateZ(4px)",
             }}
           >
             {frame}
@@ -9139,7 +9141,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
               with hairline lamination seams — so at any
               glancing angle the card has real thickness
               instead of two planes stuck back to back. */}
-          {[1.25, 0, -1.25].map((z) => (
+          {[2.6, 1.3, 0, -1.3, -2.6].map((z) => (
             <div
               key={z}
               aria-hidden="true"
@@ -9158,7 +9160,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
             style={{
               position: "absolute",
               inset: 0,
-              transform: "rotateY(180deg) translateZ(2.5px)",
+              transform: "rotateY(180deg) translateZ(4px)",
               backfaceVisibility: "hidden",
               WebkitBackfaceVisibility: "hidden",
               pointerEvents: "none",
