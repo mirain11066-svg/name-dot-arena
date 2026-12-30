@@ -96,8 +96,10 @@ function speciesOf(snap: Snapshot): string {
 // losing either card. Idempotent for claim retries.
 async function receiveCard(ctx: Ctx, snap: Snapshot): Promise<void> {
   const db = ctx.db<typeof schema>();
-  const rows = await db.select().from(schema.cards).where(eq(schema.cards.name, snap.name)).limit(1);
-  const existing = rows[0];
+  // nda-same-name-reward-v1: 同名モンスター/SPを混ぜない。
+  // 受け取る側と同じclassId区分（SPか否か）の行だけ合体対象。
+  const rows = await db.select().from(schema.cards).where(eq(schema.cards.name, snap.name));
+  const existing = rows.find((r) => (r.classId === "item") === (snap.classId === "item"));
   if (!existing) {
     await db.insert(schema.cards).values({
       ...snap,
@@ -105,7 +107,9 @@ async function receiveCard(ctx: Ctx, snap: Snapshot): Promise<void> {
     });
     return;
   }
-  const exWins = speciesOf(snap).endsWith("-ex") && !speciesOf(snapshotOf(existing)).endsWith("-ex");
+  const exFormOf = (a: string) => { try { return !!(JSON.parse(a) as { exForm?: boolean }).exForm; } catch { return false; } };
+  const exWins = (speciesOf(snap).endsWith("-ex") || exFormOf(snap.appearance))
+    && !(speciesOf(snapshotOf(existing)).endsWith("-ex") || exFormOf(existing.appearance));
   await db.update(schema.cards).set({
     ...(exWins ? {
       epithet: snap.epithet, classId: snap.classId, elementId: snap.elementId,

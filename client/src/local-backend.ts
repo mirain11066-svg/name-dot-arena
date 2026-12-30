@@ -264,7 +264,9 @@ export function applyExRareAndNextFlags(s: Store, card: any, isOriginal: boolean
   if (!card || card.classId === "item") return;
   const app = { ...(card.appearance ?? {}) } as any;
   let changed = false;
-  if (isOriginal && s.claimedQuests.includes(NEXT_TRANSFORM_KEY)) {
+  // nda-transform-new-only-v1: 所持済み再召喚では消費せず既存
+  // アビリティ（EX化済み含む）を上書きしない。新規入手時だけ。
+  if (isOriginal && isNew && s.claimedQuests.includes(NEXT_TRANSFORM_KEY)) {
     s.claimedQuests = s.claimedQuests.filter((k) => k !== NEXT_TRANSFORM_KEY);
     card.abilityName = "覚醒";
     card.abilityDesc = "HPが半分以下になると変身し、別のイラスト・ステータス・アビリティ・わざを持つ覚醒カードになる。残りHPは引き継ぐ。";
@@ -285,14 +287,20 @@ export function genericExBoost(card: any): any {
     skill2Name: card.skill2Name, skill2Power: card.skill2Power, skill2Desc: card.skill2Desc,
     abilityName: card.abilityName, abilityDesc: card.abilityDesc,
   };
+  // nda-ex-no-weaken-v1: 上限で例外ステータスを下げない。
+  // 固定カード（speciesあり）は固有判定維持のため技名不変。
+  const isFixed = !!(card.appearance as any)?.species;
   return {
     ...card,
     epithet: `EX・${card.epithet}`,
-    hp: Math.min(card.rarity === "lr" ? 1400 : 1300, card.hp + 60),
-    atk: Math.min(60, card.atk + 4), def: Math.min(60, (card.def ?? 30) + 4), spd: Math.min(70, card.spd + 4),
-    skill1Name: `EX・${card.skill1Name}`, skill1Power: card.skill1Power > 0 ? Math.min(300, card.skill1Power + 20) : card.skill1Power,
-    skill2Name: card.skill2Name ? `EX・${card.skill2Name}` : card.skill2Name,
-    skill2Power: card.skill2Power > 0 ? Math.min(300, card.skill2Power + 15) : card.skill2Power,
+    hp: Math.max(card.hp, Math.min(card.rarity === "lr" ? 1400 : 1300, card.hp + 60)),
+    atk: Math.max(card.atk, Math.min(60, card.atk + 4)),
+    def: Math.max(card.def ?? 30, Math.min(60, (card.def ?? 30) + 4)),
+    spd: Math.max(card.spd, Math.min(70, card.spd + 4)),
+    skill1Name: isFixed ? card.skill1Name : `EX・${card.skill1Name}`,
+    skill1Power: card.skill1Power > 0 ? Math.max(card.skill1Power, Math.min(300, card.skill1Power + 20)) : card.skill1Power,
+    skill2Name: card.skill2Name && !isFixed ? `EX・${card.skill2Name}` : card.skill2Name,
+    skill2Power: card.skill2Power > 0 ? Math.max(card.skill2Power, Math.min(300, card.skill2Power + 15)) : card.skill2Power,
     abilityDesc: `${card.abilityDesc ?? ""}毎ターン終了時、HPが40回復する。`,
     appearance: { ...(card.appearance ?? {}), exPossible: true, exArt: true, exForm: true, exUnlocked: true, exBase: base },
   };
@@ -926,11 +934,17 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
       // nda-fixed-names-0354-v1: 所持済み固定カードは召喚時も
       // 現在の固定仕様へ更新 (ジラーチ仕様が変わらない対策)。
       const gen0 = existing.appearance?.species === "serena-awakened" ? generateFromName("セーニャ（覚醒）") : existing.appearance?.species === "pkhikari" ? generateFromName("ヒカリ（ポケットモンスター）") : generateFromName(existing.name); // nda-senya-v1 // nda-hikari-v2
-      if (gen0.appearance.species && (existing.hp !== gen0.hp || existing.skill1Name !== gen0.skill1Name || existing.skill2Name !== gen0.skill2Name || existing.abilityName !== gen0.abilityName || existing.epithet !== gen0.epithet || existing.atk !== gen0.atk || existing.spd !== gen0.spd)) {
-        Object.assign(existing, gen0, { id: existing.id, serial: existing.serial, certCode: existing.certCode, wins: existing.wins, losses: existing.losses, createdAt: existing.createdAt, artUrl: null, boxArtId: existing.boxArtId });
+      // nda-fixed-ex-preserve-v1: EX化済み（汎用/ジェーンEX）は
+      // 通常仕様へ巻き戻さない。EX化可能フラグも同期で消さない。
+      const exApp0 = existing.appearance as any;
+      const exFormOwned = !!exApp0?.exForm || exApp0?.species === "zzjane-ex";
+      if (!exFormOwned && gen0.appearance.species && (existing.hp !== gen0.hp || existing.skill1Name !== gen0.skill1Name || existing.skill2Name !== gen0.skill2Name || existing.abilityName !== gen0.abilityName || existing.epithet !== gen0.epithet || existing.atk !== gen0.atk || existing.spd !== gen0.spd)) {
+        const exKeep: any = {};
+        for (const k of ["exPossible", "exArt", "exForm", "exUnlocked", "exBase"]) if (exApp0?.[k] !== undefined) exKeep[k] = exApp0[k];
+        Object.assign(existing, gen0, { id: existing.id, serial: existing.serial, certCode: existing.certCode, wins: existing.wins, losses: existing.losses, createdAt: existing.createdAt, artUrl: null, boxArtId: existing.boxArtId, appearance: { ...gen0.appearance, ...exKeep } });
         save();
       }
-      if (!gen0.appearance.species && existing.classId !== "item") Object.assign(existing, normalizeOriginalSkills(existing)); // nda-original-skill-fix-v1 所持旧オリジナルも直す
+      if (!exFormOwned && !gen0.appearance.species && existing.classId !== "item") Object.assign(existing, normalizeOriginalSkills(existing)); // nda-original-skill-fix-v1 所持旧オリジナルも直す
       if (mode === "monster") { applyExRareAndNextFlags(s, existing, !gen0.appearance.species, false); save(); } // nda-next-original-v1
       return { card: withBoxArt(ensureBoxArt(existing)), alreadyOwned: true, cpGained: 0, summonEnergy: settleTickets(s), levelUp: null };
     }
@@ -988,7 +1002,8 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
       }
       if (!gen.appearance.species) {
         // nda-original-hp-band-v1: 所持オリジナルもHPだけ新帯へ
-        if (card.classId !== "item") {
+        // （nda-fixed-ex-preserve-v1: EX化済みは弱体化させない）
+        if (card.classId !== "item" && !(card.appearance as any)?.exForm) {
           const hp = remapOriginalStoredHp(card.hp, card.rarity);
           if (hp !== card.hp) { card.hp = hp; registered.push(card.name); }
           const fixedSkills = normalizeOriginalSkills(card); // nda-original-skill-fix-v1
@@ -999,8 +1014,14 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
         }
         continue;
       }
+      // nda-fixed-ex-preserve-v1: EX化済み（汎用/ジェーンEX）は
+      // 通常仕様へ巻き戻さず、EX化可能フラグも同期で消さない。
+      const exApp = card.appearance as any;
+      if (exApp?.exForm || exApp?.species === "zzjane-ex") continue;
       if (card.hp === gen.hp && card.skill1Name === gen.skill1Name && card.skill2Name === gen.skill2Name && card.skill1Power === gen.skill1Power && card.skill2Power === gen.skill2Power && card.abilityName === gen.abilityName && card.atk === gen.atk && card.spd === gen.spd && card.epithet === gen.epithet) continue; // nda-fixed-names-0354-v1
-      Object.assign(card, gen, { id: card.id, serial: card.serial, certCode: card.certCode, wins: card.wins, losses: card.losses, createdAt: card.createdAt, artUrl: null });
+      const exKeep: any = {};
+      for (const k of ["exPossible", "exArt", "exForm", "exUnlocked", "exBase"]) if (exApp?.[k] !== undefined) exKeep[k] = exApp[k];
+      Object.assign(card, gen, { id: card.id, serial: card.serial, certCode: card.certCode, wins: card.wins, losses: card.losses, createdAt: card.createdAt, artUrl: null, appearance: { ...gen.appearance, ...exKeep } });
       registered.push(card.name);
     }
     if (registered.length) save();
@@ -1384,7 +1405,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     const def = findPassword(String(args.password ?? ""));
     if (!def) throw new Error("あいことばが合わなかった");
     if (def.limitedCard) {
-      const existing = s.cards.find((c) => c.name === LIMITED_CARD.name);
+      const existing = s.cards.find((c) => c.name === LIMITED_CARD.name && c.classId !== "item"); // nda-same-name-reward-v1
       if (existing) {
         return {
           rewardLabel: def.rewardLabel,
@@ -1467,7 +1488,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     if (def.cp > 0) { s.coins += def.cp; cpGained = def.cp; }
     if (def.limitedCard || def.rewardCardName) {
       const rewardCard = def.rewardCardName ? (nemurin20261230Card(def.rewardCardName) ?? sorcerer20261228Card(def.rewardCardName)) : LIMITED_CARD; // nda-nemurin-mission-v1
-      const existing = s.cards.find((c) => c.name === rewardCard.name);
+      const existing = s.cards.find((c) => c.name === rewardCard.name && c.classId !== "item"); // nda-same-name-reward-v1
       if (existing) { alreadyOwned = true; card = existing; s.coins += 1000; cpGained = 1000; }
       else card = insertCard(rewardCard);
     }

@@ -476,16 +476,23 @@ export const onlineActions = {
       // 相手が申請できるよう、自分のフレンドIDを登録しておく
       // （フレンド画面を開いたことがなくても申請を受けられる）。
       if (args.deck.userId) {
+        // nda-friend-register-v1: deck内userIdを無条件に信じず、
+        // 自分のプロフィール（この端末のprofile行）のIDと一致
+        // する時だけ登録・更新する（他人IDの名前上書き防止）。
         const fdb = ctx.db<typeof schema>();
-        const existing = await fdb.select().from(schema.friendPlayers)
-          .where(eq(schema.friendPlayers.userId, args.deck.userId)).limit(1);
-        if (existing[0]) {
-          await fdb.update(schema.friendPlayers)
-            .set({ name: args.name, avatarId: args.deck.avatarId ?? existing[0].avatarId, updatedAt: new Date() })
-            .where(eq(schema.friendPlayers.userId, args.deck.userId));
-        } else {
-          await fdb.insert(schema.friendPlayers)
-            .values({ userId: args.deck.userId, name: args.name, avatarId: args.deck.avatarId ?? null });
+        const profRows = await fdb.select().from(schema.profile).limit(1);
+        const prof = profRows[0];
+        if (prof?.userId === args.deck.userId) {
+          const existing = await fdb.select().from(schema.friendPlayers)
+            .where(eq(schema.friendPlayers.userId, args.deck.userId)).limit(1);
+          if (existing[0]) {
+            await fdb.update(schema.friendPlayers)
+              .set({ name: prof.playerName ?? args.name, avatarId: prof.avatarId ?? args.deck.avatarId ?? existing[0].avatarId, updatedAt: new Date() })
+              .where(eq(schema.friendPlayers.userId, args.deck.userId));
+          } else {
+            await fdb.insert(schema.friendPlayers)
+              .values({ userId: args.deck.userId, name: prof.playerName ?? args.name, avatarId: prof.avatarId ?? args.deck.avatarId ?? null });
+          }
         }
       }
       const db = ctx.db<typeof schema>();
