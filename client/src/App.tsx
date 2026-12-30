@@ -3686,7 +3686,7 @@ function ExEvolveButton({ card }: { card: Card }) {
   if (species.endsWith("-ex") || exForm) {
     if (confirming) {
       return (
-        <span className="mb-2 flex shrink-0 items-center gap-1">
+        <span className="mb-2 flex shrink-0 flex-wrap items-center gap-1">
           <button type="button" disabled={exRevert.isPending} onClick={() => exRevert.mutate()}
             aria-label={`${card.name}のEXを解除して元の仕様に戻す`}
             className="font-dot min-h-[44px] rounded-xl px-3 text-[13px] font-black text-[#1a1030]"
@@ -3696,7 +3696,7 @@ function ExEvolveButton({ card }: { card: Card }) {
           <button type="button" onClick={() => setConfirming(false)} aria-label="EX解除をやめる"
             className="font-dot min-h-[44px] rounded-xl px-2.5 text-[13px] font-black text-[#ffe9a8]"
             style={{ background: "rgba(16,23,54,0.92)", border: "1.5px solid rgba(244,201,47,0.6)" }}>やめる</button>
-          {exRevert.isError && <span role="alert" className="font-dot text-[12px] font-bold text-[#ffb3ab]">{(exRevert.error as Error).message}</span>}
+          {exRevert.isError && <span role="alert" className="font-dot w-full text-[12px] font-bold text-[#ffb3ab]">{(exRevert.error as Error).message}</span>}
         </span>
       );
     }
@@ -3712,7 +3712,7 @@ function ExEvolveButton({ card }: { card: Card }) {
   if (!EX_POSSIBLE_SPECIES.has(species) && !exPossible) return null;
   if (confirming) {
     return (
-      <span className="mb-2 flex shrink-0 items-center gap-1">
+      <span className="mb-2 flex shrink-0 flex-wrap items-center gap-1">
         <button type="button" disabled={exEvolve.isPending} onClick={() => exEvolve.mutate()}
           aria-label={`${card.name}を5000ジュエルでEX化する`}
           className="font-dot min-h-[44px] rounded-xl px-3 text-[13px] font-black text-[#1a1030]"
@@ -3722,7 +3722,7 @@ function ExEvolveButton({ card }: { card: Card }) {
         <button type="button" onClick={() => setConfirming(false)} aria-label="EX化をやめる"
           className="font-dot min-h-[44px] rounded-xl px-2.5 text-[13px] font-black text-[#ffe9a8]"
           style={{ background: "rgba(16,23,54,0.92)", border: "1.5px solid rgba(244,201,47,0.6)" }}>やめる</button>
-        {exEvolve.isError && <span role="alert" className="font-dot text-[12px] font-bold text-[#ffb3ab]">{(exEvolve.error as Error).message}</span>}
+        {exEvolve.isError && <span role="alert" className="font-dot w-full text-[12px] font-bold text-[#ffb3ab]">{(exEvolve.error as Error).message}</span>}
       </span>
     );
   }

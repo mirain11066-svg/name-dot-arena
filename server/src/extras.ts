@@ -207,7 +207,7 @@ export const PASSWORD_DEFS: PasswordDef[] = [
     // 確定。何回でも使用可能。
     id: "next-transform",
     words: ["へんしん", "変身"],
-    rewardLabel: "次に引くオリジナルカードが変身・覚醒UIありで確定！",
+    rewardLabel: "次に引くオリジナルカードが覚醒UIありで確定！",
     cp: 0,
     limitedCard: false,
     nextTransform: true,

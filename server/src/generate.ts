@@ -7497,7 +7497,7 @@ function applyGenericMechanics(gen) {
   };
   let out = gen;
   if (!out.abilityDesc && roll(6) < 0.06) {
-    out = { ...out, abilityName: "覚醒変身", abilityDesc: `HPが半分以下になると変身し、「${out.name}（覚醒）」の別カードになる（1回のみ）。イラスト・ステータス・アビリティ・わざが変わる。` }; // nda-generic-transform-v1
+    out = { ...out, abilityName: "覚醒", abilityDesc: `HPが半分以下になると変身し、「${out.name}（覚醒）」の別カードになる（1回のみ）。イラスト・ステータス・アビリティ・わざが変わる。` }; // nda-generic-transform-v1
   }
   // nda-original-ability-200-v1: 共鳴合体は撤廃。アビリティ未定の
   // オリジナルはレアリティ別200種プールから決定的に選ぶ。

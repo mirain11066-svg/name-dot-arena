@@ -266,7 +266,7 @@ export function applyExRareAndNextFlags(s: Store, card: any, isOriginal: boolean
   let changed = false;
   if (isOriginal && s.claimedQuests.includes(NEXT_TRANSFORM_KEY)) {
     s.claimedQuests = s.claimedQuests.filter((k) => k !== NEXT_TRANSFORM_KEY);
-    card.abilityName = "覚醒変身";
+    card.abilityName = "覚醒";
     card.abilityDesc = "HPが半分以下になると変身し、別のイラスト・ステータス・アビリティ・わざを持つ覚醒カードになる。残りHPは引き継ぐ。";
     changed = true;
   }
@@ -1136,6 +1136,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     for (const c of db().cards) {
       // nda-internal-text-strip-v1: 所持旧カードに残った内部
       // 文字列は読み込み時に消して保存し直す。
+      if (c.abilityName === "覚醒変身") { c.abilityName = "覚醒"; dirty = true; } // nda-awaken-name-v1
       const cleaned = stripCardTextFields(c);
       if (cleaned.name !== c.name || cleaned.epithet !== c.epithet || cleaned.skill1Name !== c.skill1Name || cleaned.skill2Name !== c.skill2Name || cleaned.skill1Desc !== c.skill1Desc || cleaned.skill2Desc !== c.skill2Desc || cleaned.abilityName !== c.abilityName || cleaned.abilityDesc !== c.abilityDesc) {
         Object.assign(c, cleaned);

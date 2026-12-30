@@ -14295,7 +14295,7 @@ export function senyaAwakenedForm(f: Fighter): Fighter {
 }
 
 // オリジナル変身 (nda-generic-transform-v1, 2026-12-27): アビリティ
-// 「覚醒変身」の変身は段階上昇だけの簡易処理ではなく、別の
+// 「覚醒」の変身は段階上昇だけの簡易処理ではなく、別の
 // イラスト・ステータス・アビリティ・わざを持つ覚醒カードへ
 // 差し替える。変身先イラストは名前「〇〇（覚醒）」で生成・保存
 // され（real-art.ts ensureTransformArt）、カード表示側が引く。
@@ -14303,7 +14303,7 @@ export function senyaAwakenedForm(f: Fighter): Fighter {
 // そのまま新仕様になる。
 export function hasGenericTransformAbility(f: Fighter): boolean {
   if (f.classId === "item") return false;
-  if (f.abilityName === "覚醒変身") return true;
+  if (f.abilityName === "覚醒" || f.abilityName === "覚醒変身") return true; // nda-awaken-name-v1 旧名も判定
   const sp = (f.appearance as any)?.species;
   if (sp) return false;
   const d = f.abilityDesc ?? "";

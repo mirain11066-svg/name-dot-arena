@@ -1834,7 +1834,7 @@ function CardViewInner({
   const [precurePreview, setPrecurePreview] = useState(false);
   const isPrecureTransform = ["pcblack","pcwhite","pcblossom","pcheart","pcflora"].includes(megaBaseSpecies(baseFighter.name, (baseFighter.appearance as Appearance).species) ?? "");
   const [bsdPreview, setBsdPreview] = useState(false); // nda-bsd50-v1
-  // nda-generic-transform-v1: オリジナル覚醒変身プレビュー（覚醒カードへ差し替え表示）。
+  // nda-generic-transform-v1: オリジナル覚醒プレビュー（覚醒カードへ差し替え表示）。
   const [genericPreview, setGenericPreview] = useState(false);
   const isGenericTransform = hasGenericTransformAbility(baseFighter);
   const [transformArtUrl, setTransformArtUrl] = useState<string | null>(null);
@@ -2845,7 +2845,7 @@ function CardViewInner({
                 markCardArtReady(fullArt.src, e.currentTarget.currentSrc || fullArt.src);
                 setArtLoadedSrc(fullArt.src);
               }}
-              className="absolute inset-0 h-full w-full"
+              className={`absolute inset-0 h-full w-full${(fighter.appearance as any)?.exForm ? " nda-ex-art-v1" : ""}`}
               style={{
                 objectFit: "cover",
                 objectPosition: fullArt.objectPosition,
@@ -2874,6 +2874,9 @@ function CardViewInner({
                   "linear-gradient(180deg, rgba(4,6,16,0.18) 0%, transparent 22%, transparent 66%, rgba(4,6,16,0.32) 100%)",
               }}
             />
+            )}
+            {(fighter.appearance as any)?.exForm && (
+              <div aria-hidden="true" className="nda-ex-art-overlay-v1 pointer-events-none absolute inset-0" style={{ zIndex: 1 }} />
             )}
           </>
         ) : (
@@ -4556,11 +4559,11 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
       )}
       {!compact && !still && isGenericTransform && (
         <div className="nda-form-preview-rail absolute flex flex-col gap-2" style={{ zIndex: 7, left: 0, top: "50%", transform: "translateY(-50%) translateX(calc(-100% - 6px))" }}>
-          <button type="button" aria-label={genericPreview ? "覚醒変身を解除する" : "覚醒後のプレビューを見る"} aria-pressed={genericPreview}
+          <button type="button" aria-label={genericPreview ? "覚醒を解除する" : "覚醒後のプレビューを見る"} aria-pressed={genericPreview}
             onClick={(e) => { e.stopPropagation(); setSkillDetail(null); setAbilityOpen(false); setGenericPreview(!genericPreview); }}
             className="font-dot"
             style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "14px 8px", borderRadius: 999, fontSize: 14, lineHeight: 1, color: "#fff", textShadow: "0 1px 0 #000", background: "linear-gradient(180deg,#f4c92f,#b45309 55%,#7c2d12)", border: genericPreview ? "2.5px solid #fff" : "1.5px solid rgba(255,255,255,.9)", boxShadow: "0 4px 14px rgba(0,0,0,.55)", cursor: "pointer", minHeight: 0 }}>
-            覚醒変身
+            覚醒
           </button>
         </div>
       )}

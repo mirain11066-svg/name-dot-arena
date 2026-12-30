@@ -184,6 +184,11 @@ const appearanceSchema = z.object({
   back: z.string(),
   eye: z.string(),
   gender: z.enum(["male", "female"]).optional(), // nda-first-gender-v1
+  exPossible: z.boolean().optional(), // nda-ex-preserve-v1
+  exArt: z.boolean().optional(),
+  exForm: z.boolean().optional(),
+  exUnlocked: z.boolean().optional(),
+  exBase: z.record(z.string(), z.unknown()).optional(),
 });
 
 const sceneSchema = z.object({
@@ -2226,7 +2231,7 @@ async function toCard(ctx: Ctx, row: CardRow) {
       ? heatDesc(isFixed ? fixed.skill2Desc?.trim() || fallbackSkillDesc(row.skill2Name) : origSkills?.skill2Desc) // nda-original-skill-fix-v1
       : null,
     skill2Element: skillElOf(isJaneEx ? fixed.skill2Element : row.skill2Element ?? row.elementId), // nda-ex-jane-formal-v1
-    abilityName: stripInternalMarkers(isFixed ? fixed.abilityName : (origSkills?.abilityName ?? row.abilityName ?? (row.classId === "item" ? null : `${row.name.replace(/（[^）]*）/g, "")}の意地`))) || null,
+    abilityName: stripInternalMarkers(isFixed ? fixed.abilityName : ((origSkills?.abilityName ?? row.abilityName) === "覚醒変身" ? "覚醒" : origSkills?.abilityName ?? row.abilityName ?? (row.classId === "item" ? null : `${row.name.replace(/（[^）]*）/g, "")}の意地`))) || null,
     abilityDesc:
       row.classId === "item"
         ? null
@@ -2645,31 +2650,41 @@ async function upgradeToCanonical(ctx: Ctx, row: CardRow): Promise<CardRow> {
   if (!canonical) return row;
   const gen = canonicalDesignFromJson(canonical.cardJson, row.name);
   if (!gen) return row;
+  // nda-ex-preserve-v1: EX化済み・EX化可能・覚醒アビリティは
+  // 台帳デザインへ寄せる時に消さない（同名再召喚でEX化が
+  // 巻き戻るバグ修正）。EX化済みは強化後仕様をそのまま残す。
+  let rowApp: any = {};
+  try { rowApp = JSON.parse(row.appearance); } catch { /* ignore */ }
+  const exKeep: any = {};
+  for (const k of ["exPossible", "exArt", "exForm", "exUnlocked", "exBase"]) {
+    if (rowApp[k] !== undefined) exKeep[k] = rowApp[k];
+  }
+  const awakenKeep = row.abilityName === "覚醒" || row.abilityName === "覚醒変身";
   const db = ctx.db<typeof schema>();
   const updated = await db
     .update(schema.cards)
     .set({
-      epithet: gen.epithet,
+      epithet: rowApp.exForm ? row.epithet : gen.epithet,
       classId: gen.classId,
       elementId: gen.elementId,
       rarity: gen.appearance.species ? strengthRarity(gen) : originalRarity(gen.rarity),
-      hp: gen.hp,
-      atk: gen.atk,
+      hp: rowApp.exForm ? row.hp : gen.hp,
+      atk: rowApp.exForm ? row.atk : gen.atk,
       intel: gen.intel,
-      def: gen.def,
-      spd: gen.spd,
-      skill1Name: gen.skill1Name,
-      skill1Power: gen.skill1Power,
-      skill1Desc: gen.skill1Desc,
+      def: rowApp.exForm ? row.def : gen.def,
+      spd: rowApp.exForm ? row.spd : gen.spd,
+      skill1Name: rowApp.exForm ? row.skill1Name : gen.skill1Name,
+      skill1Power: rowApp.exForm ? row.skill1Power : gen.skill1Power,
+      skill1Desc: rowApp.exForm ? row.skill1Desc : gen.skill1Desc,
       skill1Element: gen.skill1Element,
-      skill2Name: gen.skill2Name,
-      skill2Power: gen.skill2Power,
-      skill2Desc: gen.skill2Desc,
+      skill2Name: rowApp.exForm ? row.skill2Name : gen.skill2Name,
+      skill2Power: rowApp.exForm ? row.skill2Power : gen.skill2Power,
+      skill2Desc: rowApp.exForm ? row.skill2Desc : gen.skill2Desc,
       skill2Element: gen.skill2Element,
-      abilityName: gen.abilityName,
-      abilityDesc: gen.abilityDesc,
+      abilityName: awakenKeep ? "覚醒" : gen.abilityName,
+      abilityDesc: awakenKeep || rowApp.exForm ? row.abilityDesc : gen.abilityDesc,
       subElementId: gen.subElementId,
-      appearance: JSON.stringify(gen.appearance),
+      appearance: JSON.stringify({ ...gen.appearance, ...exKeep }),
       scene: JSON.stringify(gen.scene),
       aiDesigned: 1,
       ...(canonical.artBlobKey ? { artBlobKey: canonical.artBlobKey } : {}),
@@ -4970,7 +4985,7 @@ export const Actions = {
             const patch: any = {};
             let appChanged = false;
             if (isOriginal && claimed.has("next-original-transform-v1")) {
-              patch.abilityName = "覚醒変身";
+              patch.abilityName = "覚醒";
               patch.abilityDesc = "HPが半分以下になると変身し、別のイラスト・ステータス・アビリティ・わざを持つ覚醒カードになる。残りHPは引き継ぐ。";
               await db.delete(schema.questClaims).where(eq(schema.questClaims.questKey, "next-original-transform-v1"));
             }
