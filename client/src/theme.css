@@ -20042,3 +20042,45 @@ body:has(.nda-victory-chest) .nda-conv-root--wait { display: none !important; }
 
 /* nda-edit-nav-hide-v1: デッキ/マイコレ編集中は下部ナビを隠す */
 body[data-nda-editing="1"] .rivals-nav{display:none!important}
+
+/* nda-pwa-safearea-v2 (2026-12-30 レビュー指摘「PWAにした際に
+   少し画面からはみ出します」): black-translucent +
+   viewport-fit=cover のPWAではステータスバー／Dynamic Island
+   の下まで描画され、チュートリアル中（上部UIなし）のカード
+   入手画面でカード上端（HP・レアリティ）が切れていた。
+   入手画面は中央寄せで溢れると上側が画面外へ出るため、
+   safe center + 上下safe-area分の余白で必ず内側に収める。
+   カード幅の上限もsafe-area分を引いて一画面に収める。
+   通常ブラウザ（safe-area=0）では従来どおり。 */
+.summon-screen:has(.summon-reveal) {
+  justify-content: safe center;
+  padding-top: calc(var(--shell-top, 0px) + 8px);
+  padding-bottom: calc(84px + var(--shell-bottom, 0px));
+}
+@media (max-width: 767px) {
+  .summon-reveal {
+    max-width: min(28rem, 92vw, calc((var(--app-h, 100dvh) - 452px - var(--shell-top, 0px) - var(--shell-bottom, 0px)) * 5 / 7));
+  }
+  /* ガチャ舞台もステータスバーの下から始める（上部アイコン列・
+     候補表示が島に被らない）。上部UIがある通常時は topbar が
+     既に shell-top 分下がっているため二重にならないよう、
+     舞台側は最小限の追加余白だけにする。 */
+  .summon-stage { padding-top: 2px; }
+}
+/* nda-first-gender-v1: 最初の1体の性別選択（チケット内） */
+.nda-first-gender {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  margin-top: 6px; position: relative; z-index: 2;
+}
+.nda-first-gender-label { font-size: 12px; font-weight: 700; color: #5a3d05; }
+.nda-first-gender-btn {
+  min-height: 34px; padding: 2px 14px; border-radius: 999px;
+  font-size: 14px; font-weight: 700; color: #5a3d05;
+  background: linear-gradient(180deg, #fffaf0, #f3e5bd);
+  border: 2px solid #b98d2f; box-shadow: 0 2px 0 rgba(110,79,8,.8);
+}
+.nda-first-gender-btn--on {
+  color: #fff; border-color: #8a5a00;
+  background: linear-gradient(180deg, #ffb03a, #f07d1a);
+  box-shadow: 0 2px 0 rgba(110,79,8,.9), 0 0 10px rgba(244,160,47,.65);
+}

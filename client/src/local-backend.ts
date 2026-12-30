@@ -878,6 +878,10 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     if (settleTickets(s) < 1) throw new Error("ガチャチケットが足りないよ。毎日ログインで100枚もらえるよ");
     s.tickets = (s.tickets ?? 0) - 1;
     let gen = applySushiDesign(generateFromName(name));
+    // nda-first-gender-v1: 最初の1体の性別を appearance に固定
+    if (args.firstGender && mode === "monster" && !gen.appearance.species) {
+      gen = { ...gen, appearance: { ...gen.appearance, gender: args.firstGender } };
+    }
     if (mode === "item") {
       gen = {
         ...gen, classId: "item",

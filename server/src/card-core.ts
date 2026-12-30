@@ -79,6 +79,7 @@ export interface Appearance {
   weapon: string; // sword | staff | bow | dagger | spear | mace | flask | greatsword
   back: string; // none | cape | wings
   eye: string;
+  gender?: "male" | "female"; // nda-first-gender-v1 最初の1体だけ
 }
 
 // The card's stage design: background gradient + pattern and the floating
@@ -513,7 +514,7 @@ export function artPromptForCard(card: {
   const form = ART_FORM_WORDS[a.form ?? "humanoid"] ?? "a humanoid character";
   return [
     "Ultra-detailed 16-bit retro JRPG pixel art with a very high dot density, visible square pixels, limited color palette, fine dithering shading, crisp dot art like a classic monster-collecting RPG illustration, not photorealistic, not a photograph, not painterly, not 3D render, not smooth vector art.",
-    `The character is ${form}, the one and only being summoned by the Japanese name "${card.name}" (title: ${card.epithet}).`,
+    `The character is ${form}${a.gender ? `, clearly ${a.gender === "female" ? "female" : "male"} in appearance` : ""}, the one and only being summoned by the Japanese name "${card.name}" (title: ${card.epithet}).`, // nda-first-gender-v1
     "Read the meaning, sound and mood of that name and let the character's design express it.",
     `The character stands in ${pattern.place}, a place that fits the character, and the background fills the entire picture edge to edge.`,
     `Body and costume colors: main ${a.primary}, secondary ${a.secondary}, accent ${a.accent}, hair or mane ${a.hair}, skin or body highlight ${a.skin}.`,

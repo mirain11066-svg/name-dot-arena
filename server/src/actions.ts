@@ -182,6 +182,7 @@ const appearanceSchema = z.object({
   weapon: z.string(),
   back: z.string(),
   eye: z.string(),
+  gender: z.enum(["male", "female"]).optional(), // nda-first-gender-v1
 });
 
 const sceneSchema = z.object({
@@ -2418,9 +2419,10 @@ function clampInt(value: number, min: number, max: number): number {
 // invalid JSON or generic filler and the summon silently
 // fell back to the deterministic generator (the Pages cards
 // that looked nothing like the Muse ones).
-function aiDesignPrompt(name: string): string {
+function aiDesignPrompt(name: string, firstGender?: "male" | "female"): string { // nda-first-gender-v1
   return [
     `名前「${name}」の意味・響き・語感をよく推測して、その名前にふさわしい世界に一体だけのオリジナルキャラクターをデザインしてください。適当に決めず、名前から連想できるモチーフ（生き物、物、自然、食べ物、職業、色、季節、場所など）を必ず反映してください。`,
+    ...(firstGender ? [`このキャラクターの性別は${firstGender === "female" ? "女性" : "男性"}です。見た目・髪型・服装・二つ名・技名はその性別にふさわしくデザインしてください。`] : []), // nda-first-gender-v1
     `二つ名（epithet）は日本語で2〜10文字、名前のモチーフが一目で伝わる格好いい称号にしてください（例：星空を思わせる名前なら「星屑の守り手」、パンケーキなら「ふわりと焼けた甘党騎士」のように、その名前専用の二つ名にすること。「微笑の」「剛毅の」のような汎用的な言葉だけは禁止）。`,
     `職業（classId）は次のいずれか：swordsman（剣士）、mage（魔法使い）、knight（騎士）、ranger（弓使い）、priest（僧侶）、assassin（暗殺者）、dragoon（竜騎士）、alchemist（錬金術師）、monster（モンスター）、trainer（トレーナー）、hero（ヒーロー）、robot（ロボット）。`,
     `属性（elementId）は次のいずれかから名前のイメージに最も合うものを1つ：fire（ヒート・炎）、water（ウォータ・水）、wind（ウィンド・風）、thunder（エレキ・雷）、light（ホーリー・光）、dark（ダークネス・闇）、normal（ノーン・無）、metal（メタル・鋼）、lovely（ラブリー・可愛い）、horror（ホラー・怪奇）、brave（ブレイブ・格闘）、faker（フェイカー・騙し）、creepy（クリーピー・不気味）、dragon（ドラゴン・竜）、earth（グラウンド・大地）、ice（アイス・氷）。`,
@@ -2456,12 +2458,13 @@ function aiDesignLooksReal(d: {
 async function generateWithAi(
   ctx: Ctx,
   name: string,
+  firstGender?: "male" | "female", // nda-first-gender-v1
 ): Promise<GeneratedCard | null> {
   const fallback = generateFromName(name);
   if (fallback.appearance.species) return null; // fixed character
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      const d = await ctx.inference.complete(aiDesignPrompt(name), {
+      const d = await ctx.inference.complete(aiDesignPrompt(name, firstGender), { // nda-first-gender-v1
         schema: aiDesignSchema,
         timeout_secs: 25,
       });
@@ -2522,6 +2525,7 @@ async function generateWithAi(
           weapon: pickEnum(d.weapon, AI_WEAPONS, fallback.appearance.weapon as (typeof AI_WEAPONS)[number]),
           back: pickEnum(d.back, AI_BACKS, fallback.appearance.back as (typeof AI_BACKS)[number]),
           eye: color(d.eye, fallback.appearance.eye),
+          ...(firstGender ? { gender: firstGender } : {}), // nda-first-gender-v1
         },
         scene: {
           bgTop: color(d.bgTop, fallback.scene.bgTop),
@@ -2620,6 +2624,8 @@ function canonicalDesignFromJson(
 // 台帳に絵がある時だけ台帳の絵へ寄せる。
 async function upgradeToCanonical(ctx: Ctx, row: CardRow): Promise<CardRow> {
   if (row.classId === "item") return row;
+  // nda-first-gender-v1: 性別を選んだ最初の1体は台帳デザインへ寄せない
+  try { if ((JSON.parse(row.appearance) as { gender?: string }).gender) return row; } catch { /* ignore */ }
   if (generateFromName(row.name).appearance.species) return row;
   const canonical = await getCanonical(ctx, row.name).catch(() => null);
   if (!canonical) return row;
@@ -4920,7 +4926,7 @@ export const Actions = {
   generateCard: defineAction({
     description:
       "Summons the character determined by the given name and adds it to the collection (returns the existing card if that name was already summoned). Exact aliases resolve directly; any other input is read by the game's AI, which judges whether the player means a specific character from a work (summoning that fixed SP card, even from a typo, alternate writing, nickname or description) or wants an original character created from the name. With mode \"item\" (unlocked by claiming the collect-10 quest) the summoned card is stored as an item card instead of a monster card.",
-    request: z.object({ name: z.string().trim().min(1).max(96), mode: z.enum(["monster", "item"]).optional(), tutorialGrant: z.boolean().optional() }),
+    request: z.object({ name: z.string().trim().min(1).max(96), mode: z.enum(["monster", "item"]).optional(), tutorialGrant: z.boolean().optional(), firstGender: z.enum(["male", "female"]).optional() }), // nda-first-gender-v1
     response: z.object({
       card: cardSchema,
       alreadyOwned: z.boolean(),
@@ -4970,6 +4976,7 @@ export const Actions = {
         // 同じカードにする。台帳が既にあればそちらへ寄せる。
         if (
           existing[0].classId !== "item" &&
+          !(JSON.parse(existing[0].appearance) as { gender?: string }).gender && // nda-first-gender-v1
           !generateFromName(existing[0].name).appearance.species
         ) {
           const r = existing[0];
@@ -5031,6 +5038,7 @@ export const Actions = {
       // design inference spent.
       if (
         mode === "monster" &&
+        !args.firstGender && // nda-first-gender-v1 最初の1体は性別込みで個人固定、台帳の既存デザインに寄せない
         !generateFromName(name).appearance.species
       ) {
         const canonical = await getCanonical(ctx, name).catch(() => null);
@@ -5065,7 +5073,7 @@ export const Actions = {
       if (mode === "monster" && name === args.name.trim() && !generateFromName(name).appearance.species) {
         const [intent, designed] = await Promise.all([
           readSummonIntent(ctx, args.name),
-          generateWithAi(ctx, name),
+          generateWithAi(ctx, name, args.firstGender), // nda-first-gender-v1
         ]);
         aiCard = designed;
         aiCardFor = name;
@@ -5108,9 +5116,15 @@ export const Actions = {
       // on 召喚中 long after the card had effectively been
       // decided, with the reveal never playing.
       if (mode === "monster" && aiCardFor !== summonName) {
-        aiCard = await generateWithAi(ctx, summonName);
+        aiCard = await generateWithAi(ctx, summonName, args.firstGender); // nda-first-gender-v1
       }
       let gen = applySushiDesign(aiCard ?? generateFromName(summonName));
+      // nda-first-gender-v1: AI設計が落ちた決定的フォールバックでも
+      // 選んだ性別を appearance に固定し、絵生成へ渡す。固定カード
+      // (species あり) には付けない。
+      if (args.firstGender && mode === "monster" && !gen.appearance.species && !gen.appearance.gender) {
+        gen = { ...gen, appearance: { ...gen.appearance, gender: args.firstGender } };
+      }
       if (mode === "item") {
         // Item summoning: the card joins the collection's item
         // album, so it is stored with the item class, no fixed
@@ -5140,7 +5154,7 @@ export const Actions = {
         // 決定的フォールバックでも、最初の1枚を台帳に登録して
         // 以後全員同じカードにする。登録レースで負けた場合は
         // 勝ったデザインへ自分の行も寄せる。
-        if (mode === "monster" && !gen.appearance.species) {
+        if (mode === "monster" && !gen.appearance.species && !args.firstGender) { // nda-first-gender-v1 性別指定の最初の1体は台帳に入れない（他プレイヤーへ固定しない）
           await registerCanonical(ctx, {
             name: gen.name,
             cardJson: JSON.stringify(gen),

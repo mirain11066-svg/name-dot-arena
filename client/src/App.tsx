@@ -1497,6 +1497,9 @@ function SummonView({
   // nda-surume-usability-v1: 名前確定（右下ボタン/Enter）。
   // 確定後はボタンが投入ボタンに変わる。
   const [nameConfirmed, setNameConfirmed] = useState(false);
+  // nda-first-gender-v1: 最初の1体だけ性別を選べる（男／女／おまかせ）
+  const [firstGender, setFirstGender] = useState<"male" | "female" | null>(null);
+  const isFirstMonster = !cards.some((c) => c.classId !== "item");
   function confirmName() {
     if (!name.trim()) {
       setNameError("名前を入れてね");
@@ -2350,7 +2353,7 @@ function SummonView({
   }
 
   const summon = useMutation({
-    mutationFn: async (v: { n: string; kind: "monster" | "item" }) => await api.generateCard({ name: v.n, mode: v.kind, tutorialGrant: isTutorialSummonStep() }),
+    mutationFn: async (v: { n: string; kind: "monster" | "item" }) => await api.generateCard({ name: v.n, mode: v.kind, tutorialGrant: isTutorialSummonStep(), ...(v.kind === "monster" && isFirstMonster && firstGender ? { firstGender } : {}) }), // nda-first-gender-v1
     onSuccess: (data) => {
       submitLockRef.current = false;
       // 高田健志's theme is not started here anymore: it
@@ -3121,6 +3124,16 @@ function SummonView({
               </button>
             )}
           </div>
+          {isFirstMonster && tutorialSlotLock() !== "item" && (
+            <div className="nda-first-gender font-dot" role="group" aria-label="最初の1体の性別">
+              <span className="nda-first-gender-label">性別</span>
+              {([["male", "男"], ["female", "女"], [null, "おまかせ"]] as const).map(([v, label]) => (
+                <button key={label} type="button" aria-pressed={firstGender === v}
+                  className={`nda-first-gender-btn${firstGender === v ? " nda-first-gender-btn--on" : ""}`}
+                  onClick={() => setFirstGender(v)}>{label}</button>
+              ))}
+            </div>
+          )}
           {nameError && (
             <p id="summon-name-error" role="alert" className="summon-name-error font-dot">
               {nameError}

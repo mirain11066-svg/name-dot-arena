@@ -203,7 +203,7 @@ function artPrompt(card: Card): string {
   const element = ELEMENT_WORDS[card.elementId] ?? card.elementId;
   return [
     DOT_LEAD,
-    `The character is ${form}, the one and only being summoned by the Japanese name "${card.name}" (title: ${card.epithet}), with ${element} power, standing in a rich place that fits the character.`,
+    `The character is ${form}${a.gender ? `, clearly ${a.gender === "female" ? "female" : "male"} in appearance` : ""}, the one and only being summoned by the Japanese name "${card.name}" (title: ${card.epithet}), with ${element} power, standing in a rich place that fits the character.`, // nda-first-gender-v1
     "Read the meaning, sound and mood of that name and let the character's design express it.",
     `Body and costume colors: main ${a.primary}, secondary ${a.secondary}, accent ${a.accent}, hair or mane ${a.hair}, skin or body highlight ${a.skin}.`,
     DOT_COMPOSITION,
@@ -237,7 +237,7 @@ async function generateOnce(card: Card): Promise<string> {
   const prompt = encodeURIComponent(artPrompt(card));
   const url =
     `https://image.pollinations.ai/prompt/${prompt}` +
-    `?width=640&height=896&seed=${seedForName(card.name)}&nologo=true`;
+    `?width=640&height=896&seed=${seedForName(card.name + ((card.appearance as Appearance).gender ?? ""))}&nologo=true`; // nda-first-gender-v1
   const res = await fetch(url);
   if (res.status === 429 || res.status === 402) {
     const retryAfter = Number(res.headers.get("retry-after"));

@@ -81,6 +81,7 @@ export interface Appearance {
   weapon: string;
   back: string;
   eye: string;
+  gender?: "male" | "female"; // nda-first-gender-v1
 }
 
 function shade(hex: string, f: number): string {
