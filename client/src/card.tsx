@@ -3272,8 +3272,7 @@ function CardViewInner({
                 this badge row's bottom-right so its base rests
                 just above the ribbon, overlapping the art. */}
             <div
-              className="flex flex-col items-end"
-              className="nda-rarity-badge-wrap" style={{ position: "absolute", right: 0, bottom: -1, zIndex: 3, pointerEvents: "none" }}
+              className="nda-rarity-badge-wrap flex flex-col items-end" style={{ position: "absolute", right: 0, bottom: -1, zIndex: 3, pointerEvents: "none" }}
             >
               {(isExSpecies(species) || (fighter.appearance as any)?.exForm) && <div className="text-center leading-none" style={{ marginBottom: -2 }}><ExLabel size={24} /></div>}
               <RarityBadgeImg rarity={fighter.rarity} size={68} />{/* nda-rarity-big-v1 */}
@@ -3381,8 +3380,7 @@ function CardViewInner({
           <div className="flex flex-col" style={{ gap: compact ? 3 : 4, position: "relative" }}>
             {compact && (
               <div
-                className="flex flex-col items-end"
-                className="nda-rarity-badge-wrap" style={{ position: "absolute", right: 0, bottom: "calc(100% + 1px)", zIndex: 3, pointerEvents: "none" }}
+                className="nda-rarity-badge-wrap flex flex-col items-end" style={{ position: "absolute", right: 0, bottom: "calc(100% + 1px)", zIndex: 3, pointerEvents: "none" }}
               >
                 <RarityBadgeImg rarity={fighter.rarity} size={54} />{/* nda-rarity-big-v1 */}
                 <span

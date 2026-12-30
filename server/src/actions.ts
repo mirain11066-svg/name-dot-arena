@@ -3,7 +3,7 @@
 
 import { defineAction, z, type ActionsModule, type Ctx } from "@hatch/space-sdk";
 import { privileged } from "@space/privileged";
-import { and, desc, eq, isNull, or, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import * as schema from "./schema";
 import {
 canonicalNameFor,
@@ -3884,9 +3884,12 @@ async function friendState(ctx: Ctx) {
   const prof = await registerFriendPlayer(ctx);
   const me = prof.userId!;
   const db = ctx.db<typeof schema>();
-  const rows = await db.select().from(schema.friendships);
-  const mine = rows.filter((r) => r.fromId === me || r.toId === me);
-  const players = await db.select().from(schema.friendPlayers);
+  // nda-friend-state-scope-v1: 全件取得をやめ自分の関係だけ引く。
+  const mine = await db.select().from(schema.friendships)
+    .where(or(eq(schema.friendships.fromId, me), eq(schema.friendships.toId, me)));
+  const playerIds = [...new Set([me, ...mine.flatMap((r) => [r.fromId, r.toId])])];
+  const players = await db.select().from(schema.friendPlayers)
+    .where(inArray(schema.friendPlayers.userId, playerIds));
   const byId = new Map(players.map((p) => [p.userId, p]));
   const dayKey = String(jstDayStart());
   const gifts = await db.select().from(schema.friendGifts)
@@ -4243,7 +4246,9 @@ export const Actions = {
         await db.insert(schema.questClaims).values({ questKey: loginKey }).onConflictDoNothing();
         await awardPlayerExp(ctx, 20);
       }
-      const prof = await ensureProfile(ctx);
+      // nda-friend-register-v1: ID発行直後から検索に出るよう
+      // getProfileでもfriend_playersへ登録する。
+      const prof = await registerFriendPlayer(ctx);
       const count = await db
         .select({ n: sql<number>`count(*)` })
         .from(schema.cards);
@@ -4803,6 +4808,7 @@ export const Actions = {
         .set({ playerName: args.name, avatarId: args.avatarId })
         .where(eq(schema.profile.id, prof.id))
         .returning();
+      await registerFriendPlayer(ctx); // nda-friend-register-v1 名前・アバターを検索側へ即反映
       ctx.invalidateQueries();
       return {
         playerName: updated[0]?.playerName ?? args.name,
@@ -4990,7 +4996,9 @@ export const Actions = {
             const isOriginal = !app.species;
             const patch: any = {};
             let appChanged = false;
-            if (isOriginal && claimed.has("next-original-transform-v1")) {
+            // nda-transform-new-only-v1: 所持済み再召喚では消費せず
+            // 既存アビリティ（EX化済み含む）を上書きしない。
+            if (isOriginal && !alreadyOwned && claimed.has("next-original-transform-v1")) {
               patch.abilityName = "覚醒";
               patch.abilityDesc = "HPが半分以下になると変身し、別のイラスト・ステータス・アビリティ・わざを持つ覚醒カードになる。残りHPは引き継ぐ。";
               await db.delete(schema.questClaims).where(eq(schema.questClaims.questKey, "next-original-transform-v1"));
@@ -5287,6 +5295,17 @@ export const Actions = {
         row = await attachBundledArt(ctx, row);
         const gen = fixedForRow(row);
         if (!gen.appearance.species) continue;
+        // nda-fixed-ex-preserve-v1: EX化可能/EX化済みフラグを固定
+        // 仕様同期で消さない。汎用EX化済みは通常仕様へ巻き戻さず
+        // そのまま残す（ジェーンEXはfixedForRowがEX仕様を返す）。
+        let rowApp: any = {};
+        try { rowApp = JSON.parse(row.appearance); } catch { /* ignore */ }
+        if (rowApp.exForm) continue;
+        const exKeep: any = {};
+        for (const k of ["exPossible", "exArt", "exForm", "exUnlocked", "exBase"]) {
+          if (rowApp[k] !== undefined) exKeep[k] = rowApp[k];
+        }
+        const mergedAppearance = JSON.stringify({ ...gen.appearance, ...exKeep });
         // Fixed characters wear their built-in full-card art; a
         // generated illustration stored before the character became
         // fixed (or before its built-in art was replaced) would
@@ -5321,7 +5340,7 @@ export const Actions = {
           row.abilityName === gen.abilityName &&
           row.abilityDesc === gen.abilityDesc &&
           row.subElementId === gen.subElementId &&
-          row.appearance === JSON.stringify(gen.appearance) &&
+          row.appearance === mergedAppearance &&
           row.scene === JSON.stringify(gen.scene)
         ) {
           continue;
@@ -5355,7 +5374,7 @@ export const Actions = {
             abilityName: gen.abilityName,
             abilityDesc: gen.abilityDesc,
             subElementId: gen.subElementId,
-            appearance: JSON.stringify(gen.appearance),
+            appearance: mergedAppearance,
             scene: JSON.stringify(gen.scene),
             artBlobKey:
               gen.appearance.species !== "ceruledge" &&
@@ -6402,11 +6421,13 @@ export const Actions = {
       const claimed = await claimedQuestKeys(ctx);
       const alreadyRedeemed = claimed.has(passwordKey(def.id));
       if (def.limitedCard) {
-        const existing = await db
+        // nda-same-name-reward-v1: 同名SPが先にあっても報酬
+        // モンスターをもらえるようモンスター側だけで判定。
+        const existing = (await db
           .select()
           .from(schema.cards)
-          .where(eq(schema.cards.name, LIMITED_CARD.name))
-          .limit(1);
+          .where(eq(schema.cards.name, LIMITED_CARD.name)))
+          .filter((r) => r.classId !== "item");
         if (existing[0]) {
           return {
             rewardLabel: def.rewardLabel,
@@ -6528,8 +6549,9 @@ export const Actions = {
       if (def.limitedCard || def.rewardCardName) {
         // nda-sorcerer-mission-v1: ソーサラーは召喚固定と同仕様。
         const rewardCard = def.rewardCardName ? (nemurin20261230Card(def.rewardCardName) ?? sorcerer20261228Card(def.rewardCardName)) : LIMITED_CARD; // nda-nemurin-mission-v1
-        const existing = await db.select().from(schema.cards)
-          .where(eq(schema.cards.name, rewardCard.name)).limit(1);
+        const existing = (await db.select().from(schema.cards)
+          .where(eq(schema.cards.name, rewardCard.name)))
+          .filter((r) => r.classId !== "item"); // nda-same-name-reward-v1
         if (existing[0]) {
           alreadyOwned = true;
           card = await toCard(ctx, existing[0]);
@@ -6648,12 +6670,18 @@ export const Actions = {
           abilityName: row.abilityName, abilityDesc: row.abilityDesc,
         };
         await db.update(schema.cards).set({
+          // nda-ex-no-weaken-v1: 上限で例外ステータス（サイタマ
+          // こうげき99・威力1000等）を下げない。固定カードは
+          // 固有判定が外れないよう技名を変えない。
           epithet: `EX・${row.epithet}`,
-          hp: Math.min(row.rarity === "lr" ? 1400 : 1300, row.hp + 60),
-          atk: Math.min(60, row.atk + 4), def: Math.min(60, (row.def ?? 30) + 4), spd: Math.min(70, row.spd + 4),
-          skill1Name: `EX・${row.skill1Name}`, skill1Power: row.skill1Power > 0 ? Math.min(300, row.skill1Power + 20) : row.skill1Power,
-          skill2Name: row.skill2Name ? `EX・${row.skill2Name}` : row.skill2Name,
-          skill2Power: row.skill2Power > 0 ? Math.min(300, row.skill2Power + 15) : row.skill2Power,
+          hp: Math.max(row.hp, Math.min(row.rarity === "lr" ? 1400 : 1300, row.hp + 60)),
+          atk: Math.max(row.atk, Math.min(60, row.atk + 4)),
+          def: Math.max(row.def ?? 30, Math.min(60, (row.def ?? 30) + 4)),
+          spd: Math.max(row.spd, Math.min(70, row.spd + 4)),
+          skill1Name: species ? row.skill1Name : `EX・${row.skill1Name}`,
+          skill1Power: row.skill1Power > 0 ? Math.max(row.skill1Power, Math.min(300, row.skill1Power + 20)) : row.skill1Power,
+          skill2Name: row.skill2Name && !species ? `EX・${row.skill2Name}` : row.skill2Name,
+          skill2Power: row.skill2Power > 0 ? Math.max(row.skill2Power, Math.min(300, row.skill2Power + 15)) : row.skill2Power,
           abilityDesc: `${row.abilityDesc ?? ""}毎ターン終了時、HPが40回復する。`,
           appearance: JSON.stringify({ ...app0, exPossible: true, exArt: true, exForm: true, exUnlocked: true, exBase }),
         }).where(eq(schema.cards.id, row.id));
@@ -7311,8 +7339,9 @@ export const Actions = {
       if (rank <= 100) cards.push("スコアアタック上位証カード");
       const title = rank === 1 ? "スコア王" : rank === 2 ? "スコア準王" : rank === 3 ? "スコア三傑" : null;
       for (const cardName of cards) {
-        const existing = await db.select().from(schema.cards)
-          .where(eq(schema.cards.name, cardName)).limit(1);
+        const existing = (await db.select().from(schema.cards)
+          .where(eq(schema.cards.name, cardName)))
+          .filter((r) => r.classId !== "item"); // nda-same-name-reward-v1
         if (!existing[0]) {
           await insertGenerated(ctx, generateFromName(cardName));
         }
