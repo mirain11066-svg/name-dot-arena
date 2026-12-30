@@ -299,6 +299,20 @@ const SHARED_DDL = [
     owner_claimed INTEGER NOT NULL DEFAULT 0,
     fulfiller_claimed INTEGER NOT NULL DEFAULT 0,
     created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)`,
+  // 世界で1枚だけ所有 (nda-world-unique-owner-v1)
+  `CREATE TABLE IF NOT EXISTS card_owners (
+    card_key TEXT PRIMARY KEY NOT NULL,
+    owner_key TEXT NOT NULL, card_name TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'owned',
+    source TEXT NOT NULL DEFAULT 'summon',
+    created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS card_owner_stats (
+    id INTEGER PRIMARY KEY,
+    total_copies INTEGER NOT NULL DEFAULT 0,
+    unique_cards INTEGER NOT NULL DEFAULT 0,
+    duplicate_copies INTEGER NOT NULL DEFAULT 0,
+    duplicate_keys INTEGER NOT NULL DEFAULT 0,
+    seeded_at INTEGER NOT NULL DEFAULT 0)`,
   `CREATE TABLE IF NOT EXISTS blob_store (
     key TEXT PRIMARY KEY NOT NULL, content_type TEXT NOT NULL,
     data_b64 TEXT NOT NULL, updated_at INTEGER NOT NULL)`,
@@ -308,12 +322,85 @@ const SHARED_DDL = [
 // idempotent; this only saves the round trips).
 const ensured = new Set<string>();
 
+
+// nda-world-unique-owner-v1: 既存の全端末セーブを一度だけ走査し、
+// 各カードの先着所持者を所有者として記録する。既存の重複所持は
+// 削除せず、件数だけ card_owner_stats に残す（新規取得だけ止める）。
+async function seedCardOwners(env: Env): Promise<void> {
+  const done = await env.DB.prepare(
+    "SELECT seeded_at FROM card_owner_stats WHERE id = 1",
+  ).first().catch(() => null);
+  if (done && Number((done as any).seeded_at) > 0) return;
+  const tables = await env.DB.prepare(
+    "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'd\\_%\\_cards' ESCAPE '\\'",
+  ).all().catch(() => ({ results: [] as any[] }));
+  type Row = { owner: string; name: string; classId: string; appearance: string; createdAt: number };
+  const rows: Row[] = [];
+  for (const t of (tables as any).results ?? []) {
+    const table = String(t.name);
+    const prefix = table.slice(0, -"cards".length);
+    const got = await env.DB.prepare(
+      `SELECT name, class_id, appearance, created_at FROM "${table}"`,
+    ).all().catch(() => ({ results: [] as any[] }));
+    for (const r of (got as any).results ?? []) {
+      rows.push({
+        owner: prefix,
+        name: String(r.name ?? ""),
+        classId: String(r.class_id ?? ""),
+        appearance: String(r.appearance ?? "{}"),
+        createdAt: Number(r.created_at ?? 0),
+      });
+    }
+  }
+  rows.sort((a, b) => a.createdAt - b.createdAt);
+  const keyOf = (r: Row): string => {
+    let species = "";
+    let originalForced = false;
+    try {
+      const app = JSON.parse(r.appearance);
+      species = String(app?.species ?? "");
+      originalForced = !!app?.originalForced;
+    } catch { /* ignore */ }
+    const mode = r.classId === "item" ? "sp" : "monster";
+    if (mode === "monster" && species && !originalForced) {
+      const base = species === "zzjane-ex" ? "jane-doe" : species.replace(/-ex$/, "");
+      return `${mode}:species:${base}`;
+    }
+    const norm = r.name.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
+    return `${mode}:name:${norm}`;
+  };
+  const seen = new Map<string, number>();
+  const stmts: any[] = [];
+  const now = Date.now();
+  for (const r of rows) {
+    const key = keyOf(r);
+    seen.set(key, (seen.get(key) ?? 0) + 1);
+    if (seen.get(key) === 1) {
+      stmts.push(env.DB.prepare(
+        "INSERT OR IGNORE INTO card_owners (card_key, owner_key, card_name, status, source, created_at, updated_at) VALUES (?, ?, ?, 'owned', 'backfill', ?, ?)",
+      ).bind(key, r.owner, r.name, r.createdAt || now, now));
+    }
+  }
+  let duplicateCopies = 0;
+  let duplicateKeys = 0;
+  for (const n of seen.values()) {
+    if (n > 1) { duplicateKeys += 1; duplicateCopies += n - 1; }
+  }
+  stmts.push(env.DB.prepare(
+    "INSERT OR REPLACE INTO card_owner_stats (id, total_copies, unique_cards, duplicate_copies, duplicate_keys, seeded_at) VALUES (1, ?, ?, ?, ?, ?)",
+  ).bind(rows.length, seen.size, duplicateCopies, duplicateKeys, now));
+  for (let i = 0; i < stmts.length; i += 50) {
+    await env.DB.batch(stmts.slice(i, i + 50));
+  }
+}
+
 async function ensureSchema(env: Env, prefix: string): Promise<void> {
   const jobs: Promise<unknown>[] = [];
   if (!ensured.has("shared")) {
     ensured.add("shared");
     jobs.push((async () => {
       await env.DB.batch(SHARED_DDL.map((sql) => env.DB.prepare(sql)));
+      await seedCardOwners(env).catch(() => undefined); // nda-world-unique-owner-v1
       // フレンド対戦申し込みの在席列 (nda-friend-challenge-v1)
       for (const sql of [
         "ALTER TABLE friend_players ADD COLUMN presence_at INTEGER NOT NULL DEFAULT 0",
@@ -569,6 +656,8 @@ function makeCtx(env: Env, origin: string, prefix: string) {
   // spent. See generateArtViaCloudflare in actions.ts.
   let aiStageArmed = false;
   return {
+    // nda-world-unique-owner-v1: このセーブの所有者キー
+    ownerKey: prefix,
     db: () => db,
     blobs: {
       async put(

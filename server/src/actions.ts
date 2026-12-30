@@ -14,6 +14,7 @@ applyGenericMechanics,
 artPromptForCard,
 formForName,
 generateFromName,
+generateOriginalCard,
 fallbackSkillDesc,
 isPsychicSpecies,
 normalizeOriginalSkills,
@@ -129,6 +130,14 @@ import { IRURUKA_RARITY } from "./cards/iruruka"; // nda-iruruka-476-v1
 import { DATA_STATS } from "./data-stats";
 import { CHECK_SUMMARY } from "./check-summary";
 import { onlineActions } from "./online";
+import {
+  claimCardOwnership,
+  isOwnedByOther,
+  isOwnedByOtherError,
+  releaseAllOwnedCards,
+  releaseCardOwnershipIfMine,
+  releaseOwnedCard,
+} from "./ownership"; // nda-world-unique-owner-v1
 import { tradeActions } from "./trade"; // nda-trade-v1
 import {
 expAward,
@@ -189,6 +198,7 @@ const appearanceSchema = z.object({
   exForm: z.boolean().optional(),
   exUnlocked: z.boolean().optional(),
   exBase: z.record(z.string(), z.unknown()).optional(),
+  originalForced: z.boolean().optional(), // nda-world-unique-owner-v1 固定名のオリジナル
 });
 
 const sceneSchema = z.object({
@@ -2087,7 +2097,9 @@ function fixedForRow(row: CardRow) {
   // nda-yw3-200-v1 同名候補: 所持行のspeciesが妖怪ウォッチ3なら
   // 裸名の旧定義でなく作品名付きで解決し、説明・アビリティを混ぜない。
   try {
-    const sp = (JSON.parse(row.appearance) as { species?: string }).species ?? "";
+    const rowApp = JSON.parse(row.appearance) as { species?: string; originalForced?: boolean };
+    if (rowApp.originalForced) return generateOriginalCard(row.name); // nda-world-unique-owner-v1
+    const sp = rowApp.species ?? "";
     if (sp === "zzjane-ex") return janeDoeExCard(); // nda-ex-evolve-v1 EX化済み行を通常版へ戻さない
     if (sp === "serena-awakened") return generateFromName("セーニャ（覚醒）"); // nda-senya-v1 同名覚醒を通常と混ぜない
     if (sp === "serena") return generateFromName("セーニャ"); // nda-senya-v1
@@ -2297,7 +2309,13 @@ async function toCard(ctx: Ctx, row: CardRow) {
 async function insertGenerated(ctx: Ctx, gen0: GeneratedCard, aiDesigned = false) {
   const gen = stripCardTextFields(normalizeOriginalSkills(gen0)); // nda-original-skill-fix-v1 nda-internal-text-strip-v1 保存前に直す
   const db = ctx.db<typeof schema>();
-  const result = await db
+  // nda-world-unique-owner-v1: 全取得経路（ガチャ・ミッション・
+  // あいことば・宝箱・QR・スコア報酬）はここを通る。他プレイヤー
+  // 所持なら保存前に止める。保存失敗時は新規確保分だけ巻き戻す。
+  const claimedNew = await claimCardOwnership(ctx, gen, "acquire");
+  let result;
+  try {
+    result = await db
     .insert(schema.cards)
     .values({
       name: gen.name,
@@ -2326,8 +2344,15 @@ async function insertGenerated(ctx: Ctx, gen0: GeneratedCard, aiDesigned = false
       aiDesigned: aiDesigned ? 1 : 0,
     })
     .returning();
+  } catch (e) {
+    if (claimedNew) await releaseCardOwnershipIfMine(ctx, gen);
+    throw e;
+  }
   const row = result[0];
-  if (!row) throw new Error("カードの保存に失敗しました");
+  if (!row) {
+    if (claimedNew) await releaseCardOwnershipIfMine(ctx, gen);
+    throw new Error("カードの保存に失敗しました");
+  }
   const stamped = await db
     .update(schema.cards)
     .set({ serialNo: row.id, certCode: makeCertCode(row.id, row.name) })
@@ -4213,7 +4238,12 @@ async function rollVictoryChest(ctx: Ctx): Promise<VictoryChest | null> {
       try {
         await insertGenerated(ctx, gen as GeneratedCard);
         return { ...base, rewardKind, rewardLabel: `${rewardKind === "item" ? "SP" : "モンスター"}「${gen.name}」`, rewardValue: gen.name };
-      } catch { break; }
+      } catch (e) {
+        // nda-world-unique-owner-v1: 他プレイヤー所持のカードは
+        // 別の名前を引き直す（全滅したらジュエルへ落とす）。
+        if (isOwnedByOtherError(e)) continue;
+        break;
+      }
     }
   }
   const cpAmt = tier.cpMin + Math.floor(Math.random() * (tier.cpMax - tier.cpMin + 1));
@@ -4950,24 +4980,49 @@ export const Actions = {
       "Checks whether a typed summon name belongs to fixed characters from more than one work (a name collision). When it does, returns the candidate cards with their work titles so the summon screen can float the titles above the summoning circle and let the player choose; otherwise returns an empty list and the summon proceeds normally.",
     request: z.object({ name: z.string().trim().min(1).max(96) }),
     response: z.object({
-      candidates: z.array(z.object({ name: z.string(), work: z.string() })),
+      candidates: z.array(z.object({
+        name: z.string(), work: z.string(),
+        ownedByOther: z.boolean(), // nda-world-unique-owner-v1 暗転表示用
+      })),
+      originalOwnedByOther: z.boolean(), // その名前のオリジナルが他所持か
     }),
-    async handler(_ctx, args) {
+    async handler(ctx, args) {
       const group = SUMMON_NAME_COLLISIONS[args.name];
-      if (!group) return { candidates: [] };
-      // Only fixed cards that really exist are offered; a
-      // stale registry entry can never send the player to a
-      // card the game cannot summon.
-      const seenSpecies = new Set<string>();
-      const candidates = group.filter((c) => { const sp = generateFromName(c.name).appearance.species; if (!sp || seenSpecies.has(sp)) return false; seenSpecies.add(sp); return true; }); // nda-candidate-dedupe-v1 同じ実体を別作品として出さない
-      return { candidates: candidates.length >= 2 ? candidates : [] };
+      let base: { name: string; work: string }[] = [];
+      if (group) {
+        // Only fixed cards that really exist are offered; a
+        // stale registry entry can never send the player to a
+        // card the game cannot summon.
+        const seenSpecies = new Set<string>();
+        base = group.filter((c) => { const sp = generateFromName(c.name).appearance.species; if (!sp || seenSpecies.has(sp)) return false; seenSpecies.add(sp); return true; }); // nda-candidate-dedupe-v1 同じ実体を別作品として出さない
+        if (base.length < 2) base = [];
+      }
+      if (base.length === 0) {
+        // nda-world-unique-owner-v1: 固定カード候補が1枚だけでも
+        // 候補選択を出す（オリジナル生成も選べるように）。
+        const fixed = generateFromName(args.name);
+        if (fixed.appearance.species) {
+          base = [{ name: fixed.name, work: "固定カード" }];
+        }
+      }
+      const candidates = await Promise.all(base.map(async (c) => ({
+        ...c,
+        ownedByOther: await isOwnedByOther(ctx, generateFromName(c.name)).catch(() => false),
+      })));
+      const originalOwnedByOther = base.length > 0
+        ? await isOwnedByOther(ctx, {
+            name: args.name, classId: "monster",
+            appearance: { originalForced: true },
+          }).catch(() => false)
+        : false;
+      return { candidates, originalOwnedByOther };
     },
   }),
 
   generateCard: defineAction({
     description:
       "Summons the character determined by the given name and adds it to the collection (returns the existing card if that name was already summoned). Exact aliases resolve directly; any other input is read by the game's AI, which judges whether the player means a specific character from a work (summoning that fixed SP card, even from a typo, alternate writing, nickname or description) or wants an original character created from the name. With mode \"item\" (unlocked by claiming the collect-10 quest) the summoned card is stored as an item card instead of a monster card.",
-    request: z.object({ name: z.string().trim().min(1).max(96), mode: z.enum(["monster", "item"]).optional(), tutorialGrant: z.boolean().optional(), firstGender: z.enum(["male", "female"]).optional() }), // nda-first-gender-v1
+    request: z.object({ name: z.string().trim().min(1).max(96), mode: z.enum(["monster", "item"]).optional(), tutorialGrant: z.boolean().optional(), firstGender: z.enum(["male", "female"]).optional(), forceOriginal: z.boolean().optional() }), // nda-first-gender-v1 nda-world-unique-owner-v1
     response: z.object({
       card: cardSchema,
       alreadyOwned: z.boolean(),
@@ -4985,6 +5040,14 @@ export const Actions = {
       // Pokémon-human card always leaves with its dedicated
       // bundled illustration attached as artUrl.
       const finish = async (row0: CardRow, alreadyOwned: boolean) => {
+        // nda-world-unique-owner-v1: 既存所持（移行前からの重複含む）
+        // は削除せず、未記録なら自分の所有として記録するだけ。
+        // 他プレイヤーが記録上の所有者でも既存所持はそのまま返す。
+        if (alreadyOwned) {
+          await claimCardOwnership(ctx, {
+            name: row0.name, classId: row0.classId, appearance: row0.appearance,
+          }, "owned-existing").catch(() => undefined);
+        }
         // nda-ex-rare-v1 / nda-next-original-v1: EX化可能が稀(2%)
         // に出る。あいことば「へんしん/変身」「EX」で次に引く
         // オリジナルカードが確定する（EXイラスト同時適用）。
@@ -5036,6 +5099,37 @@ export const Actions = {
       // collection as usual.)
       if (isLimitedCardName(name) || isLimitedCardName(args.name)) {
         throw new Error("そのカードはあいことば限定だよ。その他→あいことばから入力してね");
+      }
+      // nda-world-unique-owner-v1: 候補選択で「オリジナルカードを
+      // 生成」を選んだ場合。固定カードがある名前でも、その名前の
+      // オリジナルとして生成する（決定的生成で全員同じデザイン）。
+      if (args.forceOriginal && mode === "monster") {
+        const typed = args.name.trim();
+        const rows = (await db.select().from(schema.cards)
+          .where(eq(schema.cards.name, typed)))
+          .filter((r) => r.classId !== "item");
+        const mine = rows.find((r) => {
+          try {
+            const a = JSON.parse(r.appearance) as { species?: string; originalForced?: boolean };
+            return !!a.originalForced || !a.species;
+          } catch { return true; }
+        });
+        if (mine) return finish(mine, true);
+        if (rows[0]) {
+          throw new Error(`固定カードの「${typed}」を持っているよ。同じ名前のオリジナルは一緒に持てないから、トレードか削除してからにしてね`);
+        }
+        let gen = generateOriginalCard(typed);
+        gen = {
+          ...gen,
+          appearance: {
+            ...gen.appearance,
+            originalForced: true,
+            ...(args.firstGender ? { gender: args.firstGender } : {}),
+          },
+        } as GeneratedCard;
+        const row = await insertGenerated(ctx, gen);
+        ctx.invalidateQueries();
+        return finish(row, false);
       }
       const existingRows = await db
         .select()
@@ -5922,7 +6016,11 @@ export const Actions = {
     response: z.object({ ok: z.literal(true) }),
     async handler(ctx, args): Promise<{ ok: true }> {
       const db = ctx.db<typeof schema>();
+      const row = (await db.select().from(schema.cards)
+        .where(eq(schema.cards.id, args.id)).limit(1))[0];
       await db.delete(schema.cards).where(eq(schema.cards.id, args.id));
+      // nda-world-unique-owner-v1: 世界の1枚が消えたので解放。
+      if (row) await releaseOwnedCard(ctx, row);
       ctx.invalidateQueries();
       return { ok: true };
     },
@@ -6557,7 +6655,15 @@ export const Actions = {
           card = await toCard(ctx, existing[0]);
           cpGained = await awardCpAmount(ctx, 1000);
         } else {
-          card = await toCard(ctx, await insertGenerated(ctx, rewardCard));
+          try {
+            card = await toCard(ctx, await insertGenerated(ctx, rewardCard));
+          } catch (e) {
+            // nda-world-unique-owner-v1: 報酬カードが他プレイヤー
+            // 所持なら、ミッション報酬はジュエル代替にする。
+            if (!isOwnedByOtherError(e)) throw e;
+            alreadyOwned = true;
+            cpGained += await awardCpAmount(ctx, 1000);
+          }
         }
       }
       ctx.invalidateQueries();
@@ -7091,6 +7197,7 @@ export const Actions = {
       // ランキングスコア (score_attack) だけは触らない。
       // 正規カード台帳・箱絵割り当ては全員共有データなので消さない。
       await db.delete(schema.cards);
+      await releaseAllOwnedCards(ctx); // nda-world-unique-owner-v1
       await db.delete(schema.decks);
       await db.delete(schema.blankCards);
       await db.delete(schema.questClaims);
@@ -7210,6 +7317,7 @@ export const Actions = {
         return { cancelled: false, summonEnergy: (await readEnergy(ctx)).energy };
       }
       await db.delete(schema.cards).where(eq(schema.cards.id, row.id));
+      await releaseOwnedCard(ctx, row); // nda-world-unique-owner-v1
       const summonEnergy = await refundEnergy(ctx);
       ctx.invalidateQueries();
       return { cancelled: true, summonEnergy };
@@ -7343,7 +7451,10 @@ export const Actions = {
           .where(eq(schema.cards.name, cardName)))
           .filter((r) => r.classId !== "item"); // nda-same-name-reward-v1
         if (!existing[0]) {
-          await insertGenerated(ctx, generateFromName(cardName));
+          // nda-world-unique-owner-v1: 証カードが他プレイヤー所持
+          // ならその分だけ渡さない（称号・受取記録は通常どおり）。
+          await insertGenerated(ctx, generateFromName(cardName))
+            .catch((e) => { if (!isOwnedByOtherError(e)) throw e; });
         }
       }
       await db.update(schema.scoreAttack)

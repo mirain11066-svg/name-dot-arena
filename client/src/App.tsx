@@ -42,6 +42,7 @@ import inmuKingUrl from "./assets/inmu-king.mp3"; // nda-yaju-inmu-v1
 // nda-futonchan-theme-v1: 布団ちゃんが出たら流れるBGM（未來添付2026-12-27）
 import futonThemeUrl from "./assets/futonchan-theme-20261227.mp3";
 import churiaSprite from "./assets/slime-sprite.webp"; // nda-lr-first-churia-v1
+import churiaFaceWorry from "./assets/story-face-churia-worry.webp"; // nda-world-unique-owner-v1
 // The player's own MP3 for everywhere OUTSIDE a battle.
 import menuBgmUrl from "./assets/menu-bgm.mp3";
 // nda-home-bgm-random-v1: ランダムなホームBGM2つ目（未來添付2026-12-20）
@@ -1515,8 +1516,12 @@ function SummonView({
   const [summonKind, setSummonKind] = useState<"monster" | "item">("monster");
   const [summonChoices, setSummonChoices] = useState<{
     name: string;
-    candidates: { name: string; work: string }[];
+    candidates: { name: string; work: string; ownedByOther?: boolean }[];
+    originalOwnedByOther?: boolean;
   } | null>(null);
+  // nda-world-unique-owner-v1: 他プレイヤー所持候補をタップした時の
+  // チュリア表示。
+  const [churiaOwnedMsg, setChuriaOwnedMsg] = useState(false);
   // Platinum ticket handwriting summon (2026-12-17): write the
   // name on the ticket by finger/mouse, OCR reads it, then drag
   // & drop the ticket onto the upper (monster) or lower (item)
@@ -2447,7 +2452,7 @@ function SummonView({
   }
 
   const summon = useMutation({
-    mutationFn: async (v: { n: string; kind: "monster" | "item" }) => await api.generateCard({ name: v.n, mode: v.kind, tutorialGrant: isTutorialSummonStep(), ...(v.kind === "monster" && isFirstMonster && firstGender ? { firstGender } : {}) }), // nda-first-gender-v1
+    mutationFn: async (v: { n: string; kind: "monster" | "item"; forceOriginal?: boolean }) => await api.generateCard({ name: v.n, mode: v.kind, tutorialGrant: isTutorialSummonStep(), ...(v.forceOriginal ? { forceOriginal: true } : {}), ...(v.kind === "monster" && isFirstMonster && firstGender ? { firstGender } : {}) }), // nda-first-gender-v1 nda-world-unique-owner-v1
     onSuccess: (data) => {
       submitLockRef.current = false;
       // 高田健志's theme is not started here anymore: it
@@ -2468,7 +2473,9 @@ function SummonView({
       submitLockRef.current = false;
       setGachaBusy(false);
       setNameError(
-        e instanceof Error && (e.message.includes("チケット") || e.message.includes("エナジー"))
+        e instanceof Error && (e.message.includes("チケット") || e.message.includes("エナジー")
+          || e.message.includes("所持している") || e.message.includes("トレードに預け")
+          || e.message.includes("一緒に持てない") || e.message.includes("サーバー"))
           ? e.message
           : "ガチャに失敗しました。もう一度試してください。",
       );
@@ -2623,30 +2630,56 @@ function SummonView({
     if (kind === "monster" && mode === "name") {
       try {
         const res = await api.summonCandidates({ name: n });
-        if (res.candidates.length >= 2) {
+        // nda-world-unique-owner-v1: 候補が1つでも選択肢を出す
+        // （オリジナルカードを生成も常に選べる）。
+        if (res.candidates.length >= 1) {
           submitLockRef.current = false;
           setGachaBusy(false);
-          setSummonChoices({ name: n, candidates: res.candidates });
+          setChuriaOwnedMsg(false);
+          setSummonChoices({ name: n, candidates: res.candidates, originalOwnedByOther: res.originalOwnedByOther });
           emitTut("candidates", { kind });
           setPhase("idle");
           return;
         }
       } catch {
-        // If the check itself fails, summon as before.
+        // nda-world-unique-owner-v1: 所有権を確認できない時は
+        // 一意性を破って確定しない。通信を直して再試行してもらう。
+        submitLockRef.current = false;
+        setGachaBusy(false);
+        setNameError("サーバーで所有権を確認できなかったよ。通信環境を確認してもう一度試してね");
+        setPhase("idle");
+        return;
       }
     }
     setPhase("charge");
     summon.mutate({ n, kind });
   }
 
-  function pickCandidate(candidateName: string) {
+  function pickCandidate(candidateName: string, ownedByOther?: boolean) {
+    // nda-world-unique-owner-v1: 暗い候補は他プレイヤー所持。
+    // タップでチュリア表示だけ出し、ガチャは進めない。
+    if (ownedByOther) { setChuriaOwnedMsg(true); return; }
     if (submitLockRef.current) return;
     submitLockRef.current = true;
     setGachaBusy(true);
     playSummonChargeSe();
     setSummonChoices(null);
+    setChuriaOwnedMsg(false);
     setPhase("charge");
     summon.mutate({ n: candidateName, kind: kindRef.current });
+  }
+  function pickOriginalCandidate() {
+    if (!summonChoices) return;
+    if (summonChoices.originalOwnedByOther) { setChuriaOwnedMsg(true); return; }
+    if (submitLockRef.current) return;
+    submitLockRef.current = true;
+    setGachaBusy(true);
+    playSummonChargeSe();
+    const typed = summonChoices.name;
+    setSummonChoices(null);
+    setChuriaOwnedMsg(false);
+    setPhase("charge");
+    summon.mutate({ n: typed, kind: "monster", forceOriginal: true });
   }
 
   function reset() {
@@ -2770,7 +2803,7 @@ function SummonView({
               className="font-dot rounded-full px-4 py-1 text-[14px] text-[#5a3d05]"
               style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0)", border: "2px solid #a87b14", boxShadow: "0 3px 0 #6e4f08, 0 10px 20px rgba(74,48,8,.38)" }}
             >
-              同じ名前のカードが{summonChoices.candidates.length}つあるよ。どちらの「<SkillRubyName name={summonChoices.name} cardName />」をガチャする？
+              {summonChoices.candidates.length >= 2 ? `同じ名前のカードが${summonChoices.candidates.length}つあるよ。` : ""}どの「<SkillRubyName name={summonChoices.name} cardName />」をガチャする？
             </p>
             <div className="flex flex-wrap items-start justify-center gap-3 px-2 pt-1">
               {summonChoices.candidates.map((c, i) => (
@@ -2782,10 +2815,10 @@ function SummonView({
                     if (e.key === "Enter") e.preventDefault();
                     // nda-surume-deep-v4: 数字キーで候補、Escでやめる
                     else if (e.key === "Escape") { e.preventDefault(); setSummonChoices(null); emitTut("candidate-cancel"); }
-                    else if (/^[1-9]$/.test(e.key)) { const c2 = summonChoices.candidates[Number(e.key) - 1]; if (c2) { e.preventDefault(); pickCandidate(c2.name); } }
+                    else if (/^[1-9]$/.test(e.key)) { const c2 = summonChoices.candidates[Number(e.key) - 1]; if (c2) { e.preventDefault(); pickCandidate(c2.name, c2.ownedByOther); } }
                   }}
-                  onClick={() => pickCandidate(c.name)}
-                  aria-label={`${c.work}の${c.name}をガチャする`}
+                  onClick={() => pickCandidate(c.name, c.ownedByOther)}
+                  aria-label={c.ownedByOther ? `${c.work}の${c.name}は既に他のプレイヤーが所持している` : `${c.work}の${c.name}をガチャする`}
                   className="nda-candidate-frame font-dot text-[16px] font-bold text-[#4a3200]"
                   style={{
                     // nda-candidate-frame-v1: 生成枠をそのまま敷く。
@@ -2796,7 +2829,7 @@ function SummonView({
                     backgroundPosition: "center",
                     border: "none",
                     boxShadow: "none",
-                    filter: "drop-shadow(0 10px 18px rgba(74,48,8,.42))",
+                    filter: c.ownedByOther ? "brightness(0.42) saturate(0.55) drop-shadow(0 10px 18px rgba(74,48,8,.42))" : "drop-shadow(0 10px 18px rgba(74,48,8,.42))", // nda-world-unique-owner-v1 他所持は暗く
                     width: "min(340px, 92vw)",
                     minHeight: "88px",
                     padding: "18px 58px 16px",
@@ -2808,6 +2841,39 @@ function SummonView({
                 </button>
               ))}
             </div>
+            {/* nda-world-unique-owner-v1: 候補選択には必ず
+                「オリジナルカードを生成」も出す。 */}
+            <button
+              type="button"
+              onClick={pickOriginalCandidate}
+              aria-label={summonChoices.originalOwnedByOther ? `オリジナルの${summonChoices.name}は既に他のプレイヤーが所持している` : `${summonChoices.name}のオリジナルカードを生成する`}
+              className="nda-candidate-frame font-dot text-[16px] font-bold text-[#4a3200]"
+              style={{
+                backgroundImage: `url(${candidateFrameArt})`,
+                backgroundSize: "100% 100%",
+                backgroundRepeat: "no-repeat",
+                backgroundPosition: "center",
+                border: "none",
+                boxShadow: "none",
+                filter: summonChoices.originalOwnedByOther ? "brightness(0.42) saturate(0.55) drop-shadow(0 10px 18px rgba(74,48,8,.42))" : "drop-shadow(0 10px 18px rgba(74,48,8,.42))",
+                width: "min(340px, 92vw)",
+                minHeight: "88px",
+                padding: "18px 58px 16px",
+              }}
+            >
+              <span className="block text-[12px] font-bold text-[#7a5a10]">オリジナル</span>
+              <span className="mt-0.5 block pt-0.5 text-[17px] font-black leading-normal">オリジナルカードを生成</span>
+            </button>
+            {churiaOwnedMsg && (
+              <div className="font-dot flex w-[min(340px,92vw)] items-center gap-3 rounded-2xl px-4 py-3 text-left" role="status" aria-label="チュリアの表示"
+                style={{ background: "linear-gradient(180deg,rgba(255,255,255,.96),rgba(219,234,254,.94))", border: "2.5px solid #7c3aed", boxShadow: "0 6px 0 rgba(76,29,149,.45), 0 14px 28px rgba(30,10,60,.35)" }}>
+                <img src={churiaFaceWorry} alt="" aria-hidden="true" draggable={false} style={{ width: 52, height: 52, objectFit: "contain", flex: "none" }} />
+                <span>
+                  <span className="block text-[13px] font-black" style={{ color: "#7c3aed" }}>チュリア</span>
+                  <span className="block text-[14px] font-bold leading-snug text-[#2b1a4a]">既に他のプレイヤーが所持しているみたいネ。</span>
+                </span>
+              </div>
+            )}
             <button
               type="button"
               data-nda-tut="candidate-cancel"

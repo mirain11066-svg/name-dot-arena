@@ -467,3 +467,36 @@ export const tradeListings = sqliteTable("trade_listings", {
   updatedAt: integer("updated_at", { mode: "timestamp_ms" })
     .notNull().$defaultFn(() => new Date()),
 });
+
+// ---- 世界で1枚だけ所有 (nda-world-unique-owner-v1) ----
+// Shared table: one row per card identity (monster/SP +
+// species or normalized original name). ownerKey is the
+// save identity (device-prefix hash on the Worker). status
+// "escrow" while deposited in a trade. Existing duplicate
+// holders keep their cards; the first holder is recorded
+// here and new acquisition by anyone else is refused.
+export const cardOwners = sqliteTable("card_owners", {
+  cardKey: text("card_key").primaryKey(),
+  ownerKey: text("owner_key").notNull(),
+  cardName: text("card_name").notNull(),
+  status: text("status", { enum: ["owned", "escrow"] }).notNull().default("owned"),
+  source: text("source").notNull().default("summon"),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+});
+
+// Backfill bookkeeping for the world-unique rollout: how many
+// pre-existing duplicate copies were found across device
+// saves (kept, not deleted) when ownership was first seeded.
+export const cardOwnerStats = sqliteTable("card_owner_stats", {
+  id: integer("id").primaryKey(),
+  totalCopies: integer("total_copies").notNull().default(0),
+  uniqueCards: integer("unique_cards").notNull().default(0),
+  duplicateCopies: integer("duplicate_copies").notNull().default(0),
+  duplicateKeys: integer("duplicate_keys").notNull().default(0),
+  seededAt: integer("seeded_at").notNull().default(0),
+});

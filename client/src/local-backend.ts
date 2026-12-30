@@ -914,11 +914,25 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
   },
 
   async summonCandidates(args) {
-    const group = SUMMON_NAME_COLLISIONS[String(args.name).trim()];
-    if (!group) return { candidates: [] };
-    const seenSpecies = new Set<string>();
-      const candidates = group.filter((c) => { const sp = generateFromName(c.name).appearance.species; if (!sp || seenSpecies.has(sp)) return false; seenSpecies.add(sp); return true; }); // nda-candidate-dedupe-v1 同じ実体を別作品として出さない
-    return { candidates: candidates.length >= 2 ? candidates : [] };
+    // nda-world-unique-owner-v1: ローカルでは所有権を確認できない。
+    // 候補表示はサーバーと同じ形にし、実際の取得は generateCard
+    // 側でサーバー未確認として止める。
+    const typed = String(args.name).trim();
+    const group = SUMMON_NAME_COLLISIONS[typed];
+    let base: { name: string; work: string }[] = [];
+    if (group) {
+      const seenSpecies = new Set<string>();
+      base = group.filter((c) => { const sp = generateFromName(c.name).appearance.species; if (!sp || seenSpecies.has(sp)) return false; seenSpecies.add(sp); return true; }); // nda-candidate-dedupe-v1 同じ実体を別作品として出さない
+      if (base.length < 2) base = [];
+    }
+    if (base.length === 0) {
+      const fixed = generateFromName(typed);
+      if (fixed.appearance.species) base = [{ name: fixed.name, work: "固定カード" }];
+    }
+    return {
+      candidates: base.map((c) => ({ ...c, ownedByOther: false })),
+      originalOwnedByOther: false,
+    };
   },
 
   async generateCard(args) {
@@ -948,6 +962,10 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
       if (mode === "monster") { applyExRareAndNextFlags(s, existing, !gen0.appearance.species, false); save(); } // nda-next-original-v1
       return { card: withBoxArt(ensureBoxArt(existing)), alreadyOwned: true, cpGained: 0, summonEnergy: settleTickets(s), levelUp: null };
     }
+    // nda-world-unique-owner-v1: サーバーで所有権を確認できない
+    // ローカル生成では、新規カードを確定させない（所持済みの
+    // 再召喚だけ上を通る）。
+    throw new Error("サーバーで所有権を確認できなかったよ。通信環境を確認してもう一度試してね");
     // nda-tutorial-act-v1: チュートリアル不足時は1回だけ2枚付与
     if (settleTickets(s) < 1 && args.tutorialGrant && !s.claimedQuests.includes("tutorial-grant-v1")) {
       s.claimedQuests.push("tutorial-grant-v1");
@@ -1118,6 +1136,8 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     }
     const existing = s.cards.find((c) => c.name === name && (String(f?.classId ?? "") === "item" ? c.classId === "item" : c.classId !== "item")); // nda-sp-same-name-v1
     if (existing) return { card: existing, alreadyOwned: true, cpGained: 0 };
+    // nda-world-unique-owner-v1: QR取込もサーバー確認なしでは確定しない。
+    throw new Error("サーバーで所有権を確認できなかったよ。通信環境を確認してもう一度試してね");
     const clamp = (v: unknown, lo: number, hi: number) =>
       Math.max(lo, Math.min(hi, Math.round(Number(v) || lo)));
     const gen = generateFromName(name);
@@ -1414,6 +1434,8 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
           card: existing,
         };
       }
+      // nda-world-unique-owner-v1: 限定カードもサーバー確認なしでは渡さない。
+      throw new Error("サーバーで所有権を確認できなかったよ。通信環境を確認してもう一度試してね");
       const card = insertCard(LIMITED_CARD);
       if (!s.claimedQuests.includes(passwordKey(def.id))) {
         s.claimedQuests.push(passwordKey(def.id));
@@ -1490,7 +1512,9 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
       const rewardCard = def.rewardCardName ? (nemurin20261230Card(def.rewardCardName) ?? sorcerer20261228Card(def.rewardCardName)) : LIMITED_CARD; // nda-nemurin-mission-v1
       const existing = s.cards.find((c) => c.name === rewardCard.name && c.classId !== "item"); // nda-same-name-reward-v1
       if (existing) { alreadyOwned = true; card = existing; s.coins += 1000; cpGained = 1000; }
-      else card = insertCard(rewardCard);
+      // nda-world-unique-owner-v1: ローカルでは報酬カードを確定
+      // せず、ジュエル代替にする。
+      else { alreadyOwned = true; s.coins += 1000; cpGained = 1000; }
     }
     save();
     return { rewardLabel: def.rewardLabel, ticketsGained: def.tickets, cpGained, card, alreadyOwned };

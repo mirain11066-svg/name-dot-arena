@@ -5190,6 +5190,13 @@ function generateFromNameInner(rawName) {
   const numberedHero = name.match(/^(?:勇者|ドラクエ|ドラゴンクエスト)(1[01]|[1-9])$/);
   if (numberedHero?.[1])
     return yushaCard(name, parseInt(numberedHero[1], 10));
+  return generateOriginalFromName(name);
+}
+// nda-world-unique-owner-v1: 固定カードがある名前でも、その名前で
+// オリジナルカードを生成できる（候補選択の「オリジナルカードを
+// 生成」用）。決定的生成なので同じ名前は同じオリジナルになる。
+function generateOriginalFromName(rawName) {
+  const name = String(rawName).trim();
   const rng = mulberry32(hashName(name));
   const rarity = rollRarity(rng());
   const cls = pick(rng, CLASSES);
@@ -7510,9 +7517,13 @@ function applyGenericMechanics(gen) {
   }
   const roll = (salt) => {
     let x = (h ^ Math.imul(salt, 2654435761)) >>> 0;
-    x ^= x >> 13;
+    x ^= x >>> 13;
     x = Math.imul(x, 1540483477);
-    x ^= x >> 15;
+    // nda-original-move-noreact-v1: 符号付き >> だと符号ビットが
+    // 自分とXORされて必ず0になり、戻り値が常に0.5未満だった。
+    // そのため variant 9〜17 が出ず、わざ2がリフレク等に偏って
+    // 「使っても何も起きない」オリジナルが約1割いた。
+    x ^= x >>> 15;
     return (x >>> 0) / 4294967296;
   };
   let out = gen;
@@ -7692,6 +7703,12 @@ function normalizeOriginalSkills(gen) {
     ...(s2 ? { skill2Name: s2.name, skill2Power: s2.power, skill2Desc: s2.desc } : {}),
   };
 }
+// nda-world-unique-owner-v1: 固定名でもオリジナルとして生成する
+// 完全パイプライン（能力・説明・HP帯・わざ正規化つき）。
+function generateOriginalCard(rawName) {
+  const card = normalizeOriginalSkills(ensureCardDescriptions(applyGenericMechanics(remapHpForBalance(withPsychicElement(generateOriginalFromName(rawName))))));
+  return stripCardTextFields({ ...card, rarity: normalizeRarity(card.rarity) });
+}
 function generateFromName(rawName) {
   const card = normalizeOriginalSkills(ensureCardDescriptions(applyGenericMechanics(remapHpForBalance(withPsychicElement(generateFromNameInner(rawName)))))); // nda-original-skill-fix-v1
   // nda-sp-abolish-v1: only N/R/SR/SSR/UR/LR ever leave here.
@@ -7703,4 +7720,4 @@ function generateFromName(rawName) {
 // (before HP remapping and description fallback filling) so it
 // can report missing ability/skill descriptions in the source
 // tables. Game code must keep using generateFromName.
-export { canonicalNameFor, applySushiDesign, applyGenericMechanics, generateFromName, generateFromNameInner, fallbackSkillDesc, isPsychicSpecies, randomEnemyName, SPECIAL_ENEMY_NAMES, ensureCardDescriptions, normalizeOriginalSkills, normalizeOriginalSkill };
+export { canonicalNameFor, applySushiDesign, applyGenericMechanics, generateFromName, generateFromNameInner, generateOriginalFromName, generateOriginalCard, fallbackSkillDesc, isPsychicSpecies, randomEnemyName, SPECIAL_ENEMY_NAMES, ensureCardDescriptions, normalizeOriginalSkills, normalizeOriginalSkill };

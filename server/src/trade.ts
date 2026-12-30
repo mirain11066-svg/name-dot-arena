@@ -17,6 +17,7 @@ import { defineAction, z, type Ctx } from "@hatch/space-sdk";
 import { and, asc, desc, eq, ne, or } from "drizzle-orm";
 import * as schema from "./schema";
 import { stripCardTextFields } from "./card-core";
+import { escrowCardOwnership, transferCardOwnershipToMe } from "./ownership"; // nda-world-unique-owner-v1
 
 const tokenSchema = z.string().min(16).max(128);
 const nameSchema = z.string().trim().min(1).max(16);
@@ -70,6 +71,7 @@ async function depositCard(ctx: Ctx, cardId: number): Promise<Snapshot> {
   const row = rows[0];
   if (!row) throw new Error("そのカードが見つからない");
   const snap = snapshotOf(row);
+  await escrowCardOwnership(ctx, row); // nda-world-unique-owner-v1 預け中は再取得で複製させない
   await db.delete(schema.cards).where(eq(schema.cards.id, cardId));
   const decks = await db.select().from(schema.decks);
   for (const deck of decks) {
@@ -95,6 +97,9 @@ function speciesOf(snap: Snapshot): string {
 // (level/exp/boosts/premium/sleeve, EX form wins) instead of
 // losing either card. Idempotent for claim retries.
 async function receiveCard(ctx: Ctx, snap: Snapshot): Promise<void> {
+  // nda-world-unique-owner-v1: 成立受取・返却とも所有権を受け取った
+  // 人へ移す（既存重複の先着が第三者の場合は奪わない）。
+  await transferCardOwnershipToMe(ctx, snap, "trade");
   const db = ctx.db<typeof schema>();
   // nda-same-name-reward-v1: 同名モンスター/SPを混ぜない。
   // 受け取る側と同じclassId区分（SPか否か）の行だけ合体対象。
