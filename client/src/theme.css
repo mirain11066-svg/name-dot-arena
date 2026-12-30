@@ -20456,3 +20456,133 @@ body[data-nda-editing="1"] .rivals-nav{display:none!important}
     overflow: hidden !important;
   }
 }
+
+/* nda-new-badge-natural-v1 (2026-12-30 未來 iPhone実機スクショ
+   「NEWレアリティの出る位置をもっと自然な位置に」
+   「もう一度ガチまでしか見えない」):
+   NEWバッジはカード中央の絵の上ではなく、カード上端の右隅に
+   ステッカーのように掛ける。HP・ステータス・名前・二つ名・
+   レアリティ菱形・QR・わざのどれにも被らせず、斜めも浅くする。
+   入手ボタンの文字はボタン幅に収まる大きさへ落とし、
+   「もう一度ガチャ」まで全部見える形にする。末尾固定。 */
+@keyframes reveal-stamp-in {
+  0% { opacity: 0; transform: rotate(-16deg) scale(2.2); }
+  60% { opacity: 1; transform: rotate(-6deg) scale(0.94); }
+  100% { opacity: 1; transform: rotate(-6deg) scale(1); }
+}
+.summon-reveal .reveal-stamp {
+  pointer-events: none !important;
+  white-space: nowrap !important;
+}
+@media (max-width: 767px) {
+  .summon-reveal .reveal-stamp {
+    top: -14px !important;
+    right: 4px !important;
+    left: auto !important;
+  }
+  /* 変身プレビュー列がある時はカード上端が48px下がるので、
+     バッジもカードの上端へ追従させる。 */
+  .summon-reveal:has(.nda-form-preview-rail) .reveal-stamp {
+    top: 34px !important;
+  }
+  .summon-reveal .summon-reveal-actions button {
+    font-size: clamp(11.5px, 3.2vw, 14px) !important;
+    padding-inline: 2px !important;
+    letter-spacing: -0.03em !important;
+    text-overflow: clip !important;
+  }
+  .summon-reveal .summon-reveal-actions button:nth-child(5) {
+    font-size: 11px !important;
+  }
+}
+@media (min-width: 768px) {
+  /* PCはシート全体の右上(詳細パネルの隅)ではなく、
+     カード列の右上隅へ掛ける。 */
+  .summon-reveal .reveal-stamp {
+    top: -14px !important;
+    left: calc(var(--reveal-card-w) - 66px) !important;
+    right: auto !important;
+  }
+  .summon-reveal .summon-reveal-actions button {
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    padding-inline: 4px !important;
+    letter-spacing: -0.02em !important;
+    font-size: clamp(12px, 1.8vw, 15px) !important;
+  }
+}
+
+/* nda-dial-dopa-restore-v1 (2026-12-30 未來「ダイヤル回してる
+   時の後ろのドパ感がなくなっている」): スマホで光線と発光を
+   止めた分を、重さが再発しない形で戻す。車輪へのfilterは
+   復活させず、後ろの光線（transform回転だけ）と発光円盤
+   （opacityだけ）で派手さを作る。進捗は1%刻みのCSS変数で
+   濃くなる。360度1周排出・判定・ラチェット音・BGMは不変。 */
+.gacha-dial-rays {
+  display: block !important;
+  background:
+    radial-gradient(circle, rgba(255, 244, 190, .95) 0 18%, rgba(255, 190, 70, .55) 38%, rgba(255, 120, 90, 0) 68%),
+    repeating-conic-gradient(from 0deg,
+      rgba(255, 215, 106, .95) 0deg 7deg,
+      rgba(255, 160, 60, .35) 7deg 11deg,
+      rgba(255, 215, 106, 0) 11deg 16deg) !important;
+  opacity: calc(.22 + var(--dial-progress, 0) * .78) !important;
+  filter: none !important;
+  scale: 1 !important;
+  rotate: 0deg !important;
+  will-change: transform, opacity;
+  animation: nda-dial-dopa-rays-spin 10s linear infinite !important;
+}
+@keyframes nda-dial-dopa-rays-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.gacha-dial-big {
+  box-shadow:
+    0 18px 28px rgba(60, 36, 0, .45),
+    0 0 44px rgba(255, 200, 70, .65),
+    0 0 96px rgba(255, 150, 60, .38) !important;
+}
+.gacha-dial-big::before {
+  content: "";
+  position: absolute;
+  inset: -9%;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(circle,
+    rgba(255, 246, 200, .95) 0 30%,
+    rgba(255, 196, 70, .72) 48%,
+    rgba(255, 120, 110, .34) 64%,
+    rgba(255, 120, 110, 0) 76%);
+  opacity: calc(.38 + var(--dial-progress, 0) * .62);
+}
+.gacha-dial-big-wheel { z-index: 1; }
+.gacha-dial-big--charge1 {
+  box-shadow:
+    0 18px 28px rgba(60, 36, 0, .45),
+    0 0 58px rgba(255, 200, 70, .85),
+    0 0 120px rgba(255, 150, 60, .5) !important;
+}
+.gacha-dial-big--charge2 {
+  box-shadow:
+    0 18px 28px rgba(60, 36, 0, .45),
+    0 0 72px rgba(255, 160, 60, .95),
+    0 0 140px rgba(255, 110, 110, .55) !important;
+}
+.gacha-dial-big--near {
+  box-shadow:
+    0 18px 28px rgba(60, 36, 0, .45),
+    0 0 88px rgba(255, 130, 140, 1),
+    0 0 160px rgba(255, 90, 140, .65) !important;
+}
+.gacha-dial-mawase {
+  scale: calc(1 + var(--dial-progress, 0) * .18) !important;
+  text-shadow:
+    0 2px 0 #6e4f08,
+    0 0 18px rgba(255, 215, 106, .95),
+    0 0 42px rgba(255, 160, 60, .8) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gacha-dial-rays { animation: none !important; }
+}
