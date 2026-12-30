@@ -13,6 +13,7 @@ import { api } from "./api";
 import { shareRanking } from "./share-rank";
 import { CardTile, SkillRubyName, StatusText } from "./card";
 import ajurozakArt from "./assets/ajurozak-art.webp";
+import { getCardLevel, leveledHp, scaledStats } from "./card-level"; // nda-card-level-unify-v1
 
 // nda-kourin-boss-fixed-v1 (2026-12-20): 降臨ボスは週替わりで
 // 変えない。来週も邪神アジュロザークがそのまま出る。
@@ -172,14 +173,10 @@ export function ScoreAttackView({
     const filtered = q
       ? list.filter((c) => c.name.includes(q) || c.epithet.includes(q))
       : list;
-    const key = (c: Card) =>
-      sort === "atk"
-        ? c.atk
-        : sort === "hp"
-          ? c.hp
-          : sort === "spd"
-            ? c.spd
-            : Math.max(c.skill1Power, c.skill2Power);
+    const key = (c: Card) => {
+      const st = scaledStats(c, getCardLevel(c.id).lv); // nda-card-level-unify-v1
+      return sort === "atk" ? st.atk : sort === "hp" ? st.hp : sort === "spd" ? st.spd : Math.max(c.skill1Power, c.skill2Power);
+    };
     return [...filtered].sort((a, b) => key(b) - key(a));
   }, [cards, search, sort]);
 
@@ -301,13 +298,13 @@ export function ScoreAttackView({
           style={{ background: "linear-gradient(180deg,#ffe98a,#f4b92f)", color: "#231a02", border: "2px solid #a87b14", boxShadow: "0 0 16px rgba(244,201,47,0.55)" }}>{screen === "deck" ? "デッキ選択" : screen === "pick" ? "カード選択" : screen === "ranking" ? "ランキング" : "降臨"}</span>}
       </div>
       {screen === "lobby" && <h2 className="kourin-title font-dot mt-1 shrink-0 text-center">今週のスコアアタック</h2>}
-      {screen === "lobby" && <p className="mx-auto mt-1 w-full max-w-[720px] shrink-0 text-center text-[13px] font-bold leading-snug text-[#fff3c8]" role="note">3分間でボスに与えたダメージがスコアだよ。3ラウンドごとのミッションを達成すると残り時間が1分延びるよ。SPカードは全部使えるよ。</p>}
+      {screen === "lobby" && <p className="kourin-desc mx-auto mt-1 w-full max-w-[720px] shrink-0 text-center text-[13px] font-bold leading-snug text-[#fff3c8]" role="note">3分間でボスに与えたダメージがスコアだよ。3ラウンドごとのミッションを達成すると残り時間が1分延びるよ。SPカードは全部使えるよ。</p>}
 
       {/* Boss panel: name + card details only (2026-12-17).
           Rule chips and rank live elsewhere; the boss art is
           as large as the panel allows without hiding the UI. */}
       {screen === "lobby" && <div className="kourin-boss mx-auto mt-1.5 flex w-full max-w-[720px] shrink-0 items-center gap-3 rounded-2xl px-3 py-2"
-        data-kourin-boss={KOURIN_BOSS_SPECIES} role="img" aria-label="今週のボス 邪神アジュロザーク。来週も同じボスが出る。属性ダークネス・ホラー、こうげき48、すばやさ38。アビリティ邪神のオーラで1ラウンドに2回行動し、ブレイブ属性がとても効きやすい。わざはアジュロラッシュ、たぎる、邪神のおたけび、邪眼">
+        data-kourin-boss={KOURIN_BOSS_SPECIES} role="img" aria-label="今週のボス 邪神アジュロザーク。来週も同じボスが出る。HPは無限でHP？？？表示。属性ダークネス・ホラー、こうげき48、すばやさ38。アビリティ邪神のオーラで1ラウンドに2回行動し、ブレイブ属性がとても効きやすい。わざはアジュロラッシュ、たぎる、邪神のおたけび、邪眼">
         <span className="relative shrink-0" aria-hidden="true">
           <img src={ajurozakArt} alt="" aria-hidden="true" className="kourin-boss-art"
             style={{ width: "clamp(118px, 30vw, 248px)", height: "clamp(92px, calc(var(--app-h, 100dvh) * 0.17), 196px)" }} />
@@ -331,7 +328,7 @@ export function ScoreAttackView({
           <p className="font-dot text-[19px] font-black leading-tight text-white sm:text-[23px]">邪神アジュロザーク</p>
           <p className="mt-1 text-[12.5px] font-bold leading-snug text-[#ddd6fe] sm:text-[13.5px]">
             ダークネス・ホラー<br />
-            こうげき48／すばやさ38
+            HP？？？（無限）／こうげき48／すばやさ38
           </p>
           <p className="mt-1 text-[11.5px] font-bold leading-snug text-[#f3e8ff] sm:text-[12.5px]">
             邪神のオーラ：2回行動
@@ -359,7 +356,7 @@ export function ScoreAttackView({
             <button type="button" aria-label="詳細を閉じる" onClick={() => setBossMovesOpen(false)} className="nda-detail-redx-v1" style={{ position: "absolute", top: 8, right: 8, zIndex: 7, width: 36, height: 36, borderRadius: 999, display: "flex", alignItems: "center", justifyContent: "center", background: "linear-gradient(180deg,#ff7a6b,#e0231a 55%,#a8120c)", border: "2px solid #5c0a06", boxShadow: "0 3px 0 #5c0a06, inset 0 2px 0 rgba(255,255,255,0.55)", color: "#fff", fontSize: 18, fontWeight: 900, lineHeight: 1, cursor: "pointer" }}>✕</button>
             <img src={ajurozakArt} alt="" aria-hidden="true" className="mx-auto max-h-[calc(var(--app-h,_100dvh)_*_0.24)] w-auto object-contain" style={{ filter: "drop-shadow(0 10px 22px rgba(0,0,0,0.85)) drop-shadow(0 0 26px rgba(147,51,234,0.6))" }} />
             <p className="font-dot mt-1 text-center text-[20px] font-black text-white">邪神アジュロザーク</p>
-            <p className="mt-1 text-center text-[12.5px] font-bold text-[#ddd6fe]">ダークネス・ホラー／こうげき48／すばやさ38</p>
+            <p className="mt-1 text-center text-[12.5px] font-bold text-[#ddd6fe]">ダークネス・ホラー／HP？？？（無限）／こうげき48／すばやさ38</p>
             <div className="mt-3">
               <p className="text-[12px] font-bold text-[#c4b5fd]">アビリティ</p>
               <p className="font-dot text-[16px] font-black" style={{ color: "#b5e048" }}>★邪神のオーラ</p>
@@ -615,7 +612,7 @@ export function ScoreAttackView({
                 const items = deck.itemIds.map((id) => byId.get(id)).filter((c): c is Card => c != null && c.classId === "item");
                 const chosen = pickedDeckId === deck.id;
                 const lrCount = members.filter((c) => c.rarity === "lr").length;
-                const totalHp = members.reduce((a, c) => a + c.hp, 0);
+                const totalHp = members.reduce((a, c) => a + leveledHp(c), 0); // nda-card-level-unify-v1
                 return (
                   <button key={deck.id} type="button" disabled={members.length === 0} onClick={() => applyDeck(deck)} aria-pressed={chosen}
                     aria-label={members.length > 0 ? `デッキ「${deck.name}」を出撃させる。${members.map((c) => c.name).join("、")}` : `デッキ「${deck.name}」は出撃できるカードがない`}
@@ -641,7 +638,7 @@ export function ScoreAttackView({
                         {members.map((c) => (
                           <span key={c.id} className="flex items-baseline gap-1 text-[11.5px] font-bold leading-snug text-[#4a3a14]">
                             <span className="min-w-0 flex-1 truncate pt-0.5 leading-normal"><SkillRubyName name={c.name} cardName /></span>
-                            <span className="font-dot shrink-0 text-[10px] text-[#8a6d2f]">HP{c.hp}</span>
+                            <span className="font-dot shrink-0 text-[10px] text-[#8a6d2f]">HP{leveledHp(c)}</span>
                           </span>
                         ))}
                         {members.length === 0 && <span className="text-[11.5px] font-bold text-[#8a6d2f]">カードが入っていないよ</span>}
@@ -692,13 +689,13 @@ export function ScoreAttackView({
                   const species = card.appearance.species ?? undefined;
                   return (
                     <button key={card.id} type="button" onClick={() => togglePicked(card)} aria-pressed={selected}
-                      aria-label={`${card.name}を選ぶ。HP${card.hp}、こうげき${card.atk}、すばやさ${card.spd}`}
+                      aria-label={`${card.name}を選ぶ。HP${leveledHp(card)}、こうげき${scaledStats(card, getCardLevel(card.id).lv).atk}、すばやさ${scaledStats(card, getCardLevel(card.id).lv).spd}`}
                       className="block w-full rounded-2xl text-left"
                       style={selected ? { boxShadow: "0 0 0 3px #ffd76a, 0 0 22px rgba(255,215,106,0.75)" } : undefined}>
                       <span className="block w-full"><CardTile fighter={card} selected={selected} /></span>
                       <span className="mt-1 block rounded-lg bg-[#fff6dd]/90 px-1 py-1 text-center text-[11px] leading-snug text-[#4a3a14]">
                         <span className="font-dot inline-block rounded-full px-1.5 py-px text-[10.5px] font-bold text-[#3a2c08]" style={{ background: `${color}40`, border: `1px solid ${color}` }}>{ELEMENT_NAMES[card.elementId] ?? card.elementId}</span>{" "}
-                        HP{card.hp}・攻{card.atk}・速{card.spd}
+                        HP{leveledHp(card)}・攻{scaledStats(card, getCardLevel(card.id).lv).atk}・速{scaledStats(card, getCardLevel(card.id).lv).spd}
                         <br />
                         <span style={{ color: isHealSkill(card.skill1Name) ? "#4d7c0f" : "#c2410c" }}><SkillRubyName name={card.skill1Name} /> {skillPowerLabel(card.skill1Name, card.skill1Power, species)} {skillMarkTextForDesc(card.skill1Name, species, 1, card.skill1Desc, card.skill1Power)}</span>
                         <br />

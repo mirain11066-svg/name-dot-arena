@@ -178,6 +178,7 @@
 // 既存生成素材とCSSのみ、仮絵・絵文字なし。
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { getCardLevel, leveledHp } from "./card-level"; // nda-story-recommended-v1 推奨戦力・合計HP
 import storySprites from "./assets/story-sprites.webp";
 import bgPlaza from "./assets/story-bg-plaza-v5.webp"; // nda-ancient-plaza-gacha-v1 森の広場のガチャはとても古くボロボロで動かない（錆・ひび・蔦・苔。石像・円形石畳・ベンチ・森への小道、文字なし）
 import bgForest from "./assets/story-bg-forest.webp"; // nda-story-adv-v1 旧森背景（判定用に残す）
@@ -2051,7 +2052,7 @@ const movieLines = (p: string): Line[] => [
 ];
 
 // ---- ADV部品 ----
-function TypeText({ text, forceFull, onDone, dark }: { text: string; forceFull: boolean; onDone: (d: boolean) => void; dark?: boolean }) {
+function TypeText({ text, forceFull, onDone, dark, speed = 1 }: { text: string; forceFull: boolean; onDone: (d: boolean) => void; dark?: boolean; speed?: number }) { // nda-story-skip-speed-v1
   const [shown, setShown] = useState(0);
   const done = shown >= text.length;
   useEffect(() => { onDone(done); }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -2066,9 +2067,9 @@ function TypeText({ text, forceFull, onDone, dark }: { text: string; forceFull: 
       const ch = text[n - 1];
       if (ch && ch !== " " && ch !== "　") { try { playTypeBlip(); } catch { /* ignore */ } }
       if (n >= text.length) window.clearInterval(id);
-    }, 26);
+    }, speed >= 2 ? 13 : 26); // nda-story-skip-speed-v1 2倍速は文字送りも倍速
     return () => window.clearInterval(id);
-  }, [text]);
+  }, [text, speed]);
   return <>{renderConvText(text.slice(0, shown), dark)}{!done && <span aria-hidden="true">▌</span>}</>; // nda-story-name-color-v1 地名赤・人名緑
 }
 
@@ -2210,7 +2211,20 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
   const [autoAdv, setAutoAdv] = useState(() => {
     try { return localStorage.getItem("nda-story-auto-v1") === "1"; } catch { return false; }
   });
+  // nda-story-skip-speed-v1: 会話の倍速（1倍/2倍）。最初の会話から
+  // 使えて、端末に残る。AUTOの送り間隔も倍速になる。
+  const [advSpeed, setAdvSpeed] = useState<1 | 2>(() => {
+    try { return localStorage.getItem("nda-story-speed-v1") === "2" ? 2 : 1; } catch { return 1; }
+  });
   const advLineStartRef = useRef(0);
+  const toggleAdvSpeed = useCallback(() => {
+    setAdvSpeed((v) => {
+      const nv = v === 1 ? 2 : 1;
+      try { localStorage.setItem("nda-story-speed-v1", String(nv)); } catch { /* ignore */ }
+      advLineStartRef.current = Date.now();
+      return nv as 1 | 2;
+    });
+  }, []);
   const toggleAutoAdv = useCallback(() => {
     setAutoAdv((v) => {
       const nv = !v;
@@ -2254,10 +2268,16 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     setAdv(null);
     done?.();
   }, [adv, lineDone]);
+  // nda-story-skip-speed-v1: スキップは最初の会話（オープニング）から
+  // 常に使える。オープニング中は会話を飛ばして操作チュートリアルへ
+  // 直行する（名前未作成ならアバター作成を挟む。宝箱300ジュエルは
+  // 飛ばしても受け取れるよう finishOpening 側で請求する）。
+  const openingSkipRef = useRef<(() => void) | null>(null);
   const skipAdv = useCallback(() => {
+    if (openingActive && openingSkipRef.current) { openingSkipRef.current(); return; }
     const done = advDoneRef.current; advDoneRef.current = null;
     setAdv(null); done?.();
-  }, []);
+  }, [openingActive]);
   // AUTO自動送り：行の表示開始から約5秒（文字送り込み）で次へ。
   // 選択肢が出ている間は止まり、選んだ後の行から再開する。
   useEffect(() => { advLineStartRef.current = Date.now(); }, [adv?.idx, adv?.lines]);
@@ -2266,10 +2286,11 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
     const cur = adv.lines[adv.idx];
     if (!cur || (cur.choice && adv.picked?.[adv.idx] == null)) return;
     const elapsed = Date.now() - advLineStartRef.current;
-    const delay = Math.min(5000, Math.max(1500, 5000 - elapsed));
+    const baseMs = advSpeed >= 2 ? 2500 : 5000; // nda-story-skip-speed-v1
+    const delay = Math.min(baseMs, Math.max(750, baseMs - elapsed));
     const id = window.setTimeout(() => advanceAdv(), delay);
     return () => window.clearTimeout(id);
-  }, [autoAdv, adv, lineDone, advanceAdv]);
+  }, [autoAdv, adv, lineDone, advanceAdv, advSpeed]);
 
   // 場面転換SE：茂みの揺れ・襲撃・カイル登場・チュリア出現・
   // 王国到着・別れの山場だけに短く重ねる（通常行では鳴らさない）
@@ -2349,11 +2370,35 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
   const [opStage, setOpStage] = useState<string | null>(null);
   const opStartedRef = useRef(false);
   const finishOpening = useCallback(() => {
+    // nda-story-skip-speed-v1: 会話スキップで宝箱場面を飛ばしても
+    // 300ジュエルを取りこぼさない（サーバー側で二重取得防止）。
+    if (!saveRef.current.ep1ChestCp) {
+      void (async () => {
+        try {
+          await (api as unknown as { claimStoryReward: (a: { episode: number }) => Promise<{ rewardLabel: string }> }).claimStoryReward({ episode: 1 });
+          persist({ ep1ChestCp: true, rewardClaimed: Array.from(new Set([...(saveRef.current.rewardClaimed ?? []), 1])) });
+          void queryClient.invalidateQueries();
+        } catch (e) {
+          if (String(e).includes("もう受け取っている")) persist({ ep1ChestCp: true });
+        }
+      })();
+    }
     persist({ opening: "done", openingDone: true, introDone: true, cleared: Math.max(clearedOf(saveRef.current), 0) });
     try { window.localStorage.setItem("nda-home-arrival-v1", "1"); } catch { /* ignore */ }
     setOpStage(null);
     onOpeningComplete?.();
   }, [persist, onOpeningComplete]);
+  // nda-story-skip-speed-v1: オープニング会話スキップの行き先。
+  // 名前がなければアバター作成へ、あれば操作チュートリアルへ直行。
+  openingSkipRef.current = () => {
+    advDoneRef.current = null;
+    setAdv(null);
+    if (!playerName) {
+      persist({ opening: "profile" }); setOpStage("profile"); onRequestProfile?.();
+    } else {
+      finishOpening();
+    }
+  };
   const runMovie = useCallback(() => {
     persist({ opening: "movie" }); setOpStage("movie");
     const lines = movieLines(pName);
@@ -3038,8 +3083,17 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               onClick={(e) => { e.stopPropagation(); toggleAutoAdv(); }}>
               {autoAdv ? "AUTO中" : "AUTO"}
             </button>
-            {adv.skippable && (
-              <button type="button" aria-label="会話をスキップ" data-nda-story-skip="v2"
+            <button type="button" data-nda-story-speed="v1" aria-pressed={advSpeed === 2}
+              aria-label={advSpeed === 2 ? "会話を通常速度に戻す" : "会話を2倍速にする"}
+              className="nda-adv-btn absolute left-3 z-20 rounded-full px-4 py-2 text-[14px] font-black"
+              style={{ top: "calc(max(2.5rem, calc(env(safe-area-inset-top, 0px) + 0.75rem)) + 3rem)", ...(advSpeed === 2
+                ? { background: "linear-gradient(180deg,#ffe27a,#f4b92f)", color: "#5a3a00", border: "2px solid #a87b14", boxShadow: "0 4px 16px rgba(244,185,47,.65)" }
+                : { background: "rgba(43,28,8,.72)", color: "#ffe9a8", border: "2px solid rgba(255,217,120,.75)" }) }}
+              onClick={(e) => { e.stopPropagation(); toggleAdvSpeed(); }}>
+              {advSpeed === 2 ? "2倍速中" : "2倍速"}
+            </button>
+            {(
+              <button type="button" aria-label={openingActive ? "ストーリーをスキップして操作チュートリアルへ進む" : "会話をスキップ"} data-nda-story-skip="v3"
                 className="nda-adv-btn absolute right-3 z-10 rounded-full px-4 py-2 text-[14px] font-black"
                 style={{ top: "max(2.5rem, calc(env(safe-area-inset-top, 0px) + 0.75rem))", background: "rgba(43,28,8,.72)", color: "#ffe9a8", border: "2px solid rgba(255,217,120,.75)" }}
                 onClick={(e) => { e.stopPropagation(); skipAdv(); }}>
@@ -3092,7 +3146,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                 style={{ background: `repeating-linear-gradient(90deg, ${convPalette(line.who).edge} 0 7px, rgba(255,255,255,.85) 7px 14px)`, opacity: isDark ? 0.5 : 0.9 }} />
               <p key={`line-${adv.idx}`} className="relative text-[19px] font-bold leading-[1.65]"
                 style={{ color: isDark ? "#f3e5c0" : "#4a3200", animation: "ndaAdvRise .28s ease both" }}>
-                <TypeText key={`${adv.idx}-${line.text}`} text={line.text} forceFull={forceFull} onDone={setLineDone} dark={isDark} />
+                <TypeText key={`${adv.idx}-${line.text}`} text={line.text} forceFull={forceFull} onDone={setLineDone} dark={isDark} speed={advSpeed} />
               </p>
               {lineDone && !(line.choice && adv.picked?.[adv.idx] == null) && (
                 <span aria-hidden="true" className="absolute bottom-2 right-5 text-[18px] font-black"
@@ -3149,6 +3203,12 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
             {statue ? "広場の真ん中に、石像がある" : "チュリアと一緒に、森の道を進もう"}
           </p>
           {bigButton(statue ? "石像を調べる" : "森へ進む", () => { playWhooshSe(); if (statue) runStatue(); else runMovie(); })}
+          <button type="button" data-nda-story-skip="v3" aria-label="ストーリーをスキップして操作チュートリアルへ進む"
+            className="nda-adv-btn font-dot mt-3 min-h-[48px] w-full rounded-3xl px-6 py-3 text-[16px] font-black"
+            style={{ background: "rgba(43,28,8,.78)", color: "#ffe9a8", border: "2.5px solid rgba(255,217,120,.85)" }}
+            onClick={() => openingSkipRef.current?.()}>
+            ストーリースキップ（操作チュートリアルへ）
+          </button>
         </div>
       </div>
     );
@@ -3265,6 +3325,11 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                   </span>
                   {!ep.noBattle && (
                     <span className="nda-story-top-legend whitespace-nowrap px-3 py-1 text-[13px] font-black">敵Lv{ep.lv}〜</span>
+                  )}
+                  {!ep.noBattle && (
+                    <span className="nda-story-top-legend whitespace-nowrap px-3 py-1 text-[13px] font-black" data-nda-story-recommended="v1">
+                      推奨Lv{ep.lv}・デッキ合計HP{deck.cards.reduce((a, c) => a + leveledHp(c), 0).toLocaleString()}（平均Lv{deck.cards.length ? Math.round(deck.cards.reduce((a, c) => a + getCardLevel(c.id).lv, 0) / deck.cards.length) : 0}）
+                    </span>
                   )}
                   {isBossEp(ep) && (
                     <span className="nda-story-top-next whitespace-nowrap px-3 py-1 text-[13px] font-black">ボス戦</span>
@@ -3820,6 +3885,12 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
             </button>
           </div>
         </div>
+        {selTab === "main" && !selEp.noBattle && selEp.n >= 2 && (
+          <p className="px-3.5 pb-2 text-[12.5px] font-black" style={{ color: "#8a5f10" }} data-nda-story-recommended="v1" role="status">
+            推奨Lv{selEp.lv}・敵Lv{selEp.lv}〜／デッキ{deck.cards.length}枚・合計HP{deck.cards.reduce((a, c) => a + leveledHp(c), 0).toLocaleString()}・平均Lv{deck.cards.length ? Math.round(deck.cards.reduce((a, c) => a + getCardLevel(c.id).lv, 0) / deck.cards.length) : 0}
+            {deck.cards.length < 3 ? "（3枚そろえると安心）" : ""}
+          </p>
+        )}
         {!mapWide && (
         <div className="overflow-y-auto px-3 pb-4" style={{ maxHeight: "min(40dvh, 460px)" }}>
         {/* エリア詳細：一覧（メイン／サブはシート上部で切り替え） */}

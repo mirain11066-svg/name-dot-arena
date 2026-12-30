@@ -289,7 +289,7 @@ export function TradeView({ cards }: { cards: Card[] }) {
               }
             }}>
             ルームコード<span>{session.code}</span>
-            <span className="nda-trade-copy-label">{copied ? "コピーした！" : "タップでコピー"}</span>
+            <span className="nda-trade-copy-label">{copied ? "コピー完了！" : "タップでコピー"}</span>
           </button>
         )}
         <p className="nda-trade-note" role="status">

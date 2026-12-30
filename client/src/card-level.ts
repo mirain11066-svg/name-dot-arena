@@ -42,6 +42,24 @@ const KEY = "nda-card-level-v1";
 export const CARD_LV_MAX = 100;
 
 let cache: Record<string, CardLevelInfo> | null = null;
+// nda-card-level-unify-v1: Lv/EXPの単一の正はこの記録。
+// 保存済みEXPが次Lv分を超えていたらLvへ繰り上げて直し、
+// 全画面（サムネ・詳細・デッキ合計HP・バトル）が同じ値を読む。
+let levelVersion = 0;
+export function cardLevelVersion(): number { return levelVersion; }
+export function subscribeCardLevel(fn: () => void): () => void {
+  const on = () => fn();
+  try { window.addEventListener("nda-card-level", on); } catch { /* ignore */ }
+  return () => { try { window.removeEventListener("nda-card-level", on); } catch { /* ignore */ } };
+}
+function normalizeInfo(rec: CardLevelInfo): CardLevelInfo {
+  let lv = clampLv(rec.lv);
+  let exp = Math.max(0, Math.floor(rec.exp || 0));
+  let need = expNeedForNext(lv);
+  while (need != null && exp >= need) { exp -= need; lv += 1; need = expNeedForNext(lv); }
+  if (lv >= CARD_LV_MAX) exp = 0;
+  return { lv, exp };
+}
 
 function loadAll(): Record<string, CardLevelInfo> {
   if (cache) return cache;
@@ -60,6 +78,7 @@ function saveAll(): void {
   } catch {
     /* 保存失敗でもカードは消えない（Lvだけ次回に持ち越せない） */
   }
+  levelVersion += 1;
   try {
     window.dispatchEvent(new Event("nda-card-level"));
   } catch {
@@ -81,9 +100,21 @@ export function expNeedForNext(lv: number): number | null {
 
 export function getCardLevel(id: number): CardLevelInfo {
   if (!id || id <= 0) return { lv: 1, exp: 0 };
-  const rec = loadAll()[String(id)];
+  const all = loadAll();
+  const rec = all[String(id)];
   if (!rec) return { lv: 1, exp: 0 };
-  return { lv: clampLv(rec.lv), exp: Math.max(0, Math.floor(rec.exp || 0)) };
+  const norm = normalizeInfo(rec);
+  if (norm.lv !== rec.lv || norm.exp !== rec.exp) {
+    all[String(id)] = norm;
+    saveAll();
+  }
+  return norm;
+}
+
+/** Lv適用後のHP（デッキ合計・一覧表示の単一の正）。 */
+export function leveledHp(card: { id?: number; hp: number; atk: number; spd: number }): number {
+  const lv = card.id && card.id > 0 ? getCardLevel(card.id).lv : 1;
+  return scaledStats(card, lv).hp;
 }
 
 /** 記録があるか（所持カードのLv表示判定用）。 */
@@ -199,8 +230,13 @@ export function applyCardLevel<T extends StatLike>(
 export function fighterLv(fighter: {
   id?: number;
   cardLv?: number;
+  cardLvApplied?: boolean;
 }): number {
-  if (fighter.cardLv != null) return clampLv(fighter.cardLv);
+  // バトル適用済み（敵Lv・オンライン相手Lv含む）だけ cardLv を正とし、
+  // 所持カード表示は保存記録を正とする（古いスナップショットの
+  // cardLvでサムネと詳細が食い違わないように）。
+  if (fighter.cardLvApplied && fighter.cardLv != null) return clampLv(fighter.cardLv);
   if (fighter.id && fighter.id > 0) return getCardLevel(fighter.id).lv;
+  if (fighter.cardLv != null) return clampLv(fighter.cardLv);
   return 1;
 }

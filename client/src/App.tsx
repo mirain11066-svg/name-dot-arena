@@ -196,7 +196,7 @@ import uiSortieButtonOpaque from "./assets/ui-sortie-button-opaque.webp";
 import { AcquisitionCelebration } from "./acquisition"; // nda-mission-card-get-v1
 import { CardTile, CardView, EffectSleeveIcon, EffectSleeveOverlay, EX_POSSIBLE_SPECIES, RarityBadge, RarityBadgeImg, SkillRubyName, StatusText, cardArtSrc, type EffectSleeveKind } from "./card"; // nda-effect-sleeve-v1 nda-ex-evolve-v1
 import { preloadCardArts } from "./art-preload"; // nda-card-art-preload-v1
-import { awardCardExp, expNeedForNext, getCardLevel, scaledStats, setCardLevelMax } from "./card-level"; // nda-card-level-v1 nda-rainbow-crystal-v1
+import { awardCardExp, expNeedForNext, getCardLevel, leveledHp, scaledStats, setCardLevelMax } from "./card-level"; // nda-card-level-unify-v1 // nda-card-level-v1 nda-rainbow-crystal-v1
 import { AVATARS, avatarById, HERO_EXPRESSIONS, normalizeAvatarId, type HeroExpression } from "./avatars";
 const BattleView = lazy(() => viewModule("battle", import("./battle"), "BattleView")); // nda-iframe-boot-v1 後読み nda-chunk-recover-v2 バトル/降臨/極みの洞/チュートリアル戦共通
 // nda-chunk-recover-v2: 先読みも回復経由にする。旧形は失敗を
@@ -1685,13 +1685,13 @@ function SummonView({
     // 1:1で進む（320度で排出、見た目の回転と一致）。
     const dx = e.clientX - d.cx;
     const dy = e.clientY - d.cy;
-    if (Math.hypot(dx, dy) < d.width * 0.08) return;
+    if (Math.hypot(dx, dy) < d.width * 0.035) return; // nda-dial-easy-v1 中心近くでも拾う
     const angle = Math.atan2(dy, dx);
     let delta = angle - d.lastAngle;
     if (delta > Math.PI) delta -= Math.PI * 2;
     if (delta < -Math.PI) delta += Math.PI * 2;
     d.lastAngle = angle;
-    if (delta > 0.6) return;
+    if (delta > 1.25) delta = 1.25; // nda-dial-easy-v1 速いスワイプを捨てない
     if (delta <= 0) {
       // nda-polish-dial-reverse-v1: 逆回しがたまったら
       // 一度だけ軽く buzz して向き違いを知らせる。
@@ -1708,7 +1708,7 @@ function SummonView({
     }
     d.angleAccum += delta;
     // Ratchet (gacha-dial-ratchet-v1): progress already turned stays turned.
-    const progress = Math.min(1, dialProgressRef.current + delta / ((320 * Math.PI) / 180));
+    const progress = Math.min(1, dialProgressRef.current + delta / ((240 * Math.PI) / 180)); // nda-dial-easy-v1 240度で排出
     dialProgressRef.current = progress;
     setDialProgress(progress);
     // Near zone (gacha-dial-near-v1): past 75% the ratchet
@@ -1722,6 +1722,27 @@ function SummonView({
       try { navigator.vibrate?.(progress >= 0.75 ? 14 : 8); } catch { /* no haptics */ }
     }
     if (progress >= 1) dialFinish(d.kind);
+  }
+  // nda-dial-easy-v1: ワンタップで自動で回し切る代替操作。
+  // 円ドラッグ・タップ刻みも従来どおり使える。
+  const dialAutoRef = useRef<number | null>(null);
+  function dialAutoTurn(kind: "monster" | "item") {
+    if (phase !== "idle" || insertedKind !== kind || dialAutoRef.current != null) return;
+    const started = performance.now();
+    const from = dialProgressRef.current;
+    const step = (now: number) => {
+      const t = Math.min(1, (now - started) / 850);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const progress = Math.min(1, from + (1 - from) * eased);
+      dialProgressRef.current = progress;
+      setDialProgress(progress);
+      if (t < 1) { dialAutoRef.current = requestAnimationFrame(step); return; }
+      dialAutoRef.current = null;
+      playFileSe(dialRatchetSe, 0.95);
+      dialFinish(kind);
+    };
+    playFileSe(dialRatchetSe, 0.95);
+    dialAutoRef.current = requestAnimationFrame(step);
   }
   function dialFinish(kind: "monster" | "item") {
     dialDragRef.current = null;
@@ -1795,6 +1816,7 @@ function SummonView({
   // フォーカスを戻し、↑/↓でそのまま入れ直せるようにする
   // （ダイヤルが消えるとフォーカスが虚空に落ちていた）。
   function ejectTicket() {
+    if (dialAutoRef.current != null) { cancelAnimationFrame(dialAutoRef.current); dialAutoRef.current = null; } // nda-dial-easy-v1
     emitTut("eject");
     dialReverseAccumRef.current = 0;
     setDialReverse(false);
@@ -3010,7 +3032,7 @@ function SummonView({
               <span
                 className="gacha-dial-big-wheel"
                 aria-hidden="true"
-                style={{ transform: `rotate(${dialProgress * 320}deg)` }}
+                style={{ transform: `rotate(${dialProgress * 240}deg)`, transition: "none" }}
               >
                 <img className="gacha-dial-big-art" src={gachaDialArt} alt="" draggable={false} />
               </span>
@@ -3018,6 +3040,11 @@ function SummonView({
               
             </div>
             <span className={`gacha-dial-closeup-hint gacha-dial-mawase font-dot${dialReverse ? " gacha-dial-closeup-hint--reverse" : ""}`} aria-hidden="true">回せ！</span>
+            <button type="button" className="nda-dial-auto font-dot" data-nda-dial-auto="v1"
+              aria-label="ワンタップでダイヤルを回し切る"
+              onClick={() => dialAutoTurn(insertedKind)}>
+              ワンタップで回す
+            </button>
             <button type="button" className="nda-dial-cancel font-dot" aria-label="中止してチケットを取り出す" onClick={ejectTicket}>×</button>
           </div>
           </>
@@ -5577,7 +5604,7 @@ function DeckView({
               <div className="flex items-baseline justify-between gap-2">
                 <p className="min-w-0 truncate font-dot text-[18px] font-bold text-white">{deck.name}</p>
                 <span className="shrink-0 font-dot text-[12px] text-[#9fb2d8]">
-                  合計HP{deck.cardIds.reduce((a, id) => a + (byId.get(id)?.hp ?? 0), 0)}
+                  合計HP{deck.cardIds.reduce((a, id) => { const c = byId.get(id); return a + (c ? leveledHp(c) : 0); }, 0)}
                 </span>
               </div>
               {/* Deck frames (2026-12-17): always monsters

@@ -8,6 +8,7 @@ import QRCode from "react-qr-code";
 import { api } from "./api";
 import { avatarById } from "./avatars";
 import { TitleBadge } from "./player-level";
+import { CopyCodeButton } from "./copy-code"; // nda-copy-code-v1
 
 const panel = {
   background:
@@ -198,19 +199,7 @@ export function FriendsView({ onChallenge }: {
           <button type="button" className={btn} onClick={() => setShowQr((v) => !v)}>
             {showQr ? "QRを閉じる" : "QRを見せる"}
           </button>
-          <button
-            type="button"
-            className={btn}
-            disabled={!data?.myId}
-            onClick={() => {
-              if (!data?.myId) return;
-              void Promise.resolve().then(() => navigator.clipboard.writeText(data.myId))
-                .then(() => setNotice("IDをコピーした！"))
-                .catch(() => setNotice("コピーできなかった"));
-            }}
-          >
-            IDコピー
-          </button>
+          {data?.myId && <CopyCodeButton text={data.myId} label="IDコピー" className={btn} ariaLabel="自分のIDをコピーする" />}
           {!!data?.giftInbox && (
             <button type="button" className={btn} disabled={claim.isPending} onClick={() => claim.mutate()}>
               ギフト{data.giftInbox}件を受け取る

@@ -19965,3 +19965,77 @@ body:has(.nda-victory-chest) .nda-conv-root--wait { display: none !important; }
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
+
+/* nda-copy-code-v1: ID・ルームコードのコピーボタン（白＋空色＋金） */
+.nda-copy-code-btn {
+  min-height: 38px; padding: 6px 14px; border-radius: 999px;
+  font-size: 13px; font-weight: 900; color: #5a3d00;
+  background: linear-gradient(180deg, #ffffff, #e0f2fe 55%, #bae6fd);
+  border: 2px solid #b98d2f;
+  box-shadow: 0 2.5px 0 #6e4f08, inset 0 1.5px 0 #fff;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.nda-copy-code-btn:active { transform: translateY(2px); box-shadow: 0 0.5px 0 #6e4f08; }
+.nda-copy-code-btn[data-nda-copy-code="done"] {
+  background: linear-gradient(180deg, #ffe98a, #f4b92f);
+  color: #2a1c00;
+}
+
+/* nda-dial-easy-v1: ダイヤル残像対策。背景ぼかし・回る光線・
+   膨らみ遷移を止め、回転は指に1:1で残像を残さない。
+   ワンタップ代替ボタンを回せ！の下に置く。 */
+.gacha-dial-closeup { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+.gacha-dial-rays { animation: none !important; filter: none !important; opacity: calc(.1 + var(--dial-progress, 0) * .35) !important; }
+.gacha-dial-big { transition: none !important; scale: 1 !important; filter: drop-shadow(0 14px 20px rgba(60,36,0,.45)) !important; }
+.gacha-dial-big-wheel { transition: none !important; }
+.gacha-dial-big--near { animation: none !important; }
+.gacha-dial-mawase { transition: none !important; scale: 1 !important; }
+.nda-dial-auto {
+  min-height: 52px; padding: 10px 30px; border-radius: 999px;
+  font-size: 18px; font-weight: 900; color: #2a1c00;
+  background: linear-gradient(180deg, #ffffff, #e0f2fe 45%, #7dd3fc);
+  border: 3px solid #b98d2f;
+  box-shadow: 0 4px 0 #6e4f08, 0 12px 26px rgba(2,132,199,.4), inset 0 2px 0 #fff;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.nda-dial-auto:active { transform: translateY(3px); box-shadow: 0 1px 0 #6e4f08; }
+
+/* nda-kourin-lobby-overlap-v1: 降臨ロビーの文字重なり修正。
+   説明文・ハイスコアにグリッド配置がなく自動配置で重なっていた。
+   PCは全要素に配置先を与え、スマホは縦スクロールで重ねない
+   （開始ボタンは下部に sticky で常に見える）。 */
+.kourin-desc { grid-area: desc; }
+.kourin-highscore { grid-area: high; }
+@media (min-width: 1024px) {
+  .kourin-screen.kourin-lobby {
+    grid-template-rows: auto auto auto auto auto minmax(0, 1fr) auto !important;
+    grid-template-areas:
+      "back back"
+      "desc desc"
+      "boss tabs"
+      "boss items"
+      "team high"
+      "team msg"
+      "team start" !important;
+  }
+  .kourin-screen.kourin-lobby .kourin-desc { max-width: none !important; margin-top: 6px !important; }
+  .kourin-screen.kourin-lobby .kourin-highscore { max-width: none !important; margin-top: 10px !important; align-self: start; }
+}
+@media (max-width: 1023px) {
+  .kourin-screen.kourin-lobby {
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    padding-bottom: 12px !important;
+  }
+  .kourin-screen.kourin-lobby .kourin-boss { flex-wrap: nowrap; }
+  .kourin-screen.kourin-lobby .kourin-boss-art {
+    width: clamp(84px, 26vw, 118px) !important;
+    height: clamp(66px, calc(var(--app-h, 100dvh) * 0.11), 92px) !important;
+  }
+  .kourin-screen.kourin-lobby .kourin-start {
+    position: sticky !important;
+    bottom: 6px;
+    z-index: 20;
+  }
+}

@@ -5,7 +5,7 @@
 // summoning circle used on the summon screen.
 
 import { statAtkIcon, statDefIcon, statSpdIcon } from "./stat-icons-v3"; // nda-stat-icons-v3
-import { memo, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { memo, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import QRCode from "react-qr-code";
 import { FULL_CARD_ART, ITEM_ART, type Appearance } from "./sprite";
 import { getPaintArt, originalArtOf, usePaintArt } from "./paint-store"; // nda-paint-v1
@@ -388,7 +388,7 @@ megaDrampaFighter,
 type CardScene,
 type Fighter,
 } from "./game";
-import { expNeedForNext, fighterLv, getCardLevel, scaledStats } from "./card-level"; // nda-card-level-v1
+import { cardLevelVersion, expNeedForNext, fighterLv, getCardLevel, scaledStats, subscribeCardLevel } from "./card-level"; // nda-card-level-unify-v1 // nda-card-level-v1
 import { ensureTransformArt, loadStoredArt } from "./real-art"; // nda-generic-transform-v1
 
 // Cooldown badge: a rounded pill in a vertical yellow-to-orange
@@ -1573,7 +1573,8 @@ function CardTileInner({
   const effectSleeve = effectSleeveOf(fighter); // nda-effect-sleeve-v1
   // nda-card-level-v1: コレクション／デッキのタイルにLvとEXPバー、
   // ステータスはLv適用後の値を出す（SPカードは対象外）。
-  const tileLv = fighter.classId === "item" ? null : fighterLv(fighter as { id?: number; cardLv?: number });
+  useSyncExternalStore(subscribeCardLevel, cardLevelVersion, cardLevelVersion); // nda-card-level-unify-v1 EXP付与でサムネも即更新
+  const tileLv = fighter.classId === "item" ? null : fighterLv(fighter as { id?: number; cardLv?: number; cardLvApplied?: boolean });
   // nda-tile-stylish-v1: 左上の属性アイコンは最大2つ
   // (主属性+副属性。同じ属性名になる別名idは1つに畳む)。
   const tileElements = fighter.classId === "item"
@@ -2540,8 +2541,12 @@ function CardViewInner({
   const effectSleeve = effectSleeveOf(fighter); // nda-effect-sleeve-v1
   // nda-card-level-v1: 詳細表示はLv適用後のステータス＋EXPバー。
   // バトル中（bare）は適用済みファイターが来るので二重にしない。
-  const viewLv = fighter.classId === "item" ? null : fighterLv(baseFighter as { id?: number; cardLv?: number });
-  const viewInfo = viewLv != null && (baseFighter as { id?: number }).id ? getCardLevel((baseFighter as { id?: number }).id!) : null;
+  useSyncExternalStore(subscribeCardLevel, cardLevelVersion, cardLevelVersion); // nda-card-level-unify-v1
+  const viewLv = fighter.classId === "item" ? null : fighterLv(baseFighter as { id?: number; cardLv?: number; cardLvApplied?: boolean });
+  const storedInfo = viewLv != null && (baseFighter as { id?: number }).id ? getCardLevel((baseFighter as { id?: number }).id!) : null;
+  // EXPは表示Lvと保存Lvが一致する時だけ出す（敵・相手カードで
+  // LvとEXP分母が食い違う表示をしない）。
+  const viewInfo = storedInfo && storedInfo.lv === viewLv ? storedInfo : null;
   const viewNeed = viewLv != null ? expNeedForNext(viewLv) : null;
   const viewStats = viewLv != null && !(fighter as { cardLvApplied?: boolean }).cardLvApplied
     ? scaledStats(fighter, viewLv) : fighter;
@@ -3113,16 +3118,18 @@ function CardViewInner({
                 {(((fighter as { atkBoost?: number }).atkBoost ?? 0) + ((fighter as { defBoost?: number }).defBoost ?? 0) + ((fighter as { spdBoost?: number }).spdBoost ?? 0))}/10
               </span>
               {viewLv != null && (
-                <span aria-label={viewNeed == null ? `Lv${viewLv} カンスト` : `Lv${viewLv} EXP ${viewInfo?.exp ?? 0}/${viewNeed} 次のLvまであと${viewNeed - (viewInfo?.exp ?? 0)}`}
+                <span aria-label={viewInfo == null ? `Lv${viewLv}` : viewNeed == null ? `Lv${viewLv} カンスト` : `Lv${viewLv} EXP ${viewInfo.exp}/${viewNeed} 次のLvまであと${viewNeed - viewInfo.exp}`}
                   className="font-dot inline-flex flex-col items-stretch self-start rounded-[10px] font-black"
                   style={{ padding: compact ? "2px 6px 3px" : "3px 8px 4px", fontSize: compact ? 10 : 13, lineHeight: 1.15,
                     color: "#ffe95e", background: "rgba(10,14,34,0.78)", border: "1.5px solid rgba(255,217,74,0.85)",
                     boxShadow: "0 2px 6px rgba(0,0,0,0.45)", textShadow: "0 1px 0 #000", minWidth: compact ? 52 : 72 }}>
                   <span>Lv{viewLv}{viewNeed == null ? " MAX" : ""}</span>
+                  {viewInfo != null && (<>
                   <span className="mt-[3px] block h-[5px] overflow-hidden rounded-full" style={{ background: "rgba(0,0,0,0.6)", border: "1px solid rgba(255,233,168,0.45)" }}>
-                    <span className="block h-full rounded-full" style={{ width: `${viewNeed == null ? 100 : Math.min(100, ((viewInfo?.exp ?? 0) / viewNeed) * 100)}%`, background: "linear-gradient(90deg,#38bdf8,#7df3ff)" }} />
+                    <span className="block h-full rounded-full" style={{ width: `${viewNeed == null ? 100 : Math.min(100, (viewInfo.exp / viewNeed) * 100)}%`, background: "linear-gradient(90deg,#38bdf8,#7df3ff)" }} />
                   </span>
-                  {!compact && <span style={{ fontSize: 9.5, color: "#bfe9ff" }}>{viewNeed == null ? "EXP MAX" : `EXP ${viewInfo?.exp ?? 0}/${viewNeed}`}</span>}
+                  {!compact && <span style={{ fontSize: 9.5, color: "#bfe9ff" }}>{viewNeed == null ? "EXP MAX" : `EXP ${viewInfo.exp}/${viewNeed}`}</span>}
+                  </>)}
                 </span>
               )}
             </div>

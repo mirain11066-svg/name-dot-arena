@@ -4,6 +4,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "./api";
 import { avatarById } from "./avatars";
+import { CopyCodeButton } from "./copy-code"; // nda-copy-code-v1
 import { parseWorkTitleId, workTitleId, workTitleName, workTitleProgress } from "../../server/src/work-titles";
 import titleLv1 from "./assets/title-lv1.webp";
 import titleLv5 from "./assets/title-lv5.webp";
@@ -200,7 +201,7 @@ export function MyProfileModal({
             <p className="font-dot truncate text-[26px] font-bold leading-tight text-[#4a3200]">
               {profile.playerName ?? "名前を決める"}
             </p>
-            <p className="text-[12px] font-bold tracking-wider text-[#8a6a24]">{profile.userId}</p>
+            <p className="flex flex-wrap items-center gap-2 text-[12px] font-bold tracking-wider text-[#8a6a24]"><span>{profile.userId}</span>{profile.userId && <CopyCodeButton text={profile.userId} label="IDコピー" ariaLabel="自分のIDをコピーする" />}</p>
             <div className="mt-1.5">
               <TitleBadge titleId={profile.titleId} level={profile.playerLevel} width={196} />
             </div>
