@@ -19983,22 +19983,13 @@ body:has(.nda-victory-chest) .nda-conv-root--wait { display: none !important; }
 
 /* nda-dial-easy-v1: ダイヤル残像対策。背景ぼかし・回る光線・
    膨らみ遷移を止め、回転は指に1:1で残像を残さない。
-   ワンタップ代替ボタンを回せ！の下に置く。 */
+   回転は指に1:1で残像を残さない。 */
 .gacha-dial-closeup { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 .gacha-dial-rays { animation: none !important; filter: none !important; opacity: calc(.1 + var(--dial-progress, 0) * .35) !important; }
 .gacha-dial-big { transition: none !important; scale: 1 !important; filter: drop-shadow(0 14px 20px rgba(60,36,0,.45)) !important; }
 .gacha-dial-big-wheel { transition: none !important; }
 .gacha-dial-big--near { animation: none !important; }
 .gacha-dial-mawase { transition: none !important; scale: 1 !important; }
-.nda-dial-auto {
-  min-height: 52px; padding: 10px 30px; border-radius: 999px;
-  font-size: 18px; font-weight: 900; color: #2a1c00;
-  background: linear-gradient(180deg, #ffffff, #e0f2fe 45%, #7dd3fc);
-  border: 3px solid #b98d2f;
-  box-shadow: 0 4px 0 #6e4f08, 0 12px 26px rgba(2,132,199,.4), inset 0 2px 0 #fff;
-  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
-}
-.nda-dial-auto:active { transform: translateY(3px); box-shadow: 0 1px 0 #6e4f08; }
 
 /* nda-kourin-lobby-overlap-v1: 降臨ロビーの文字重なり修正。
    説明文・ハイスコアにグリッド配置がなく自動配置で重なっていた。
@@ -20143,5 +20134,62 @@ body[data-nda-editing="1"] .rivals-nav{display:none!important}
     border-radius: 14px !important;
     background: linear-gradient(180deg, rgba(8,10,24,.72), rgba(8,10,24,.94) 30%) !important;
     box-shadow: 0 -8px 24px rgba(0,0,0,.45) !important;
+  }
+}
+
+/* nda-dial-mawase-pos-v3 + nda-reveal-fit-v1 (2026-12-30 未來
+   「ワンタップで回す処理と関連いらない。回せ！の位置もあわせて
+   調節」「位置、カードサイズが変」):
+   ワンタップ代替は削除済み。「回せ！」は下部UI（ショップ/
+   バトル/ガチャ/カード/共有）の上端より上に置き、埋まらない。
+   入手画面はスマホで操作ボタンが4列指定に潰されて右へ
+   はみ出していたので、2列・幅100%・中央固定にし、カードも
+   入手文もボタンも一画面幅に収める。 */
+.gacha-dial-mawase {
+  bottom: calc(148px + var(--shell-bottom, 0px)) !important;
+  font-size: clamp(44px, 12vw, 76px) !important;
+  z-index: 84 !important;
+}
+@media (min-width: 1024px) {
+  .gacha-dial-mawase { bottom: calc(104px + var(--shell-bottom, 0px)) !important; }
+}
+@media (max-width: 767px) {
+  .summon-screen:has(.summon-reveal) {
+    align-items: center !important;
+    overflow-x: hidden !important;
+  }
+  .summon-reveal {
+    width: min(94vw, 28rem, calc((var(--app-h, 100dvh) - 452px - var(--shell-top, 0px) - var(--shell-bottom, 0px)) * 5 / 7)) !important;
+    max-width: min(94vw, 28rem) !important;
+    margin-inline: auto !important;
+    box-sizing: border-box !important;
+  }
+  .summon-reveal-row { width: 100% !important; align-items: center !important; }
+  .summon-reveal-cardcol {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-inline: auto !important;
+  }
+  .summon-reveal-cardcol > * {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-inline: auto !important;
+  }
+  .summon-reveal > p {
+    width: 100% !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+    font-size: clamp(12px, 3.6vw, 14px) !important;
+  }
+  .summon-reveal .summon-reveal-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-inline: auto !important;
+    box-sizing: border-box !important;
+  }
+  .summon-reveal .summon-reveal-actions button {
+    min-width: 0 !important;
+    white-space: nowrap !important;
   }
 }

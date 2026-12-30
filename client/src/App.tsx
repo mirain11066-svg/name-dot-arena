@@ -1726,27 +1726,6 @@ function SummonView({
     }
     if (progress >= 1) dialFinish(d.kind);
   }
-  // nda-dial-easy-v1: ワンタップで自動で回し切る代替操作。
-  // 円ドラッグ・タップ刻みも従来どおり使える。
-  const dialAutoRef = useRef<number | null>(null);
-  function dialAutoTurn(kind: "monster" | "item") {
-    if (phase !== "idle" || insertedKind !== kind || dialAutoRef.current != null) return;
-    const started = performance.now();
-    const from = dialProgressRef.current;
-    const step = (now: number) => {
-      const t = Math.min(1, (now - started) / 850);
-      const eased = 1 - Math.pow(1 - t, 3);
-      const progress = Math.min(1, from + (1 - from) * eased);
-      dialProgressRef.current = progress;
-      setDialProgress(progress);
-      if (t < 1) { dialAutoRef.current = requestAnimationFrame(step); return; }
-      dialAutoRef.current = null;
-      playFileSe(dialRatchetSe, 0.95);
-      dialFinish(kind);
-    };
-    playFileSe(dialRatchetSe, 0.95);
-    dialAutoRef.current = requestAnimationFrame(step);
-  }
   function dialFinish(kind: "monster" | "item") {
     dialDragRef.current = null;
     dialReverseAccumRef.current = 0;
@@ -3043,11 +3022,6 @@ function SummonView({
               
             </div>
             <span className={`gacha-dial-closeup-hint gacha-dial-mawase font-dot${dialReverse ? " gacha-dial-closeup-hint--reverse" : ""}`} aria-hidden="true">回せ！</span>
-            <button type="button" className="nda-dial-auto font-dot" data-nda-dial-auto="v1"
-              aria-label="ワンタップでダイヤルを回し切る"
-              onClick={() => dialAutoTurn(insertedKind)}>
-              ワンタップで回す
-            </button>
             <button type="button" className="nda-dial-cancel font-dot" aria-label="中止してチケットを取り出す" onClick={ejectTicket}>×</button>
           </div>
           </>
