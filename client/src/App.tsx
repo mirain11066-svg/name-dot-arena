@@ -1607,7 +1607,7 @@ function SummonView({
     // --dial-progress（CSS変数）を毎フレーム書き換えると配下全体の
     // スタイル再計算が走り、実機で回転が指に遅れてBGMまで途切れて
     // 聞こえていた。変数・aria・chargeクラスは1%刻みでだけ更新する。
-    if (dialWheelRef.current) dialWheelRef.current.style.transform = `rotate(${progress * 240}deg)`;
+    if (dialWheelRef.current) dialWheelRef.current.style.transform = `rotate(${progress * 360}deg)` // nda-dial-full-turn-v1 回り切った時だけ排出;
     const bucket = Math.round(progress * 100);
     if (bucket === dialPaintBucketRef.current) return;
     dialPaintBucketRef.current = bucket;
@@ -1772,7 +1772,7 @@ function SummonView({
     // を再現）。間引かれた中間点（coalesced events）を全部処理し、
     // それでも大きい角度は、中心から遠い位置なら本物の速い回転
     // として認め、中心付近だけ重みを落として跳ねを防ぐ。
-    // 進みは正味の角度だけ・240度回し切った時だけ排出は不変。
+    // 進みは正味の角度だけ・360度（1周）回し切った時だけ排出。
     let points: { clientX: number; clientY: number }[] = [e];
     try {
       const coalesced = e.getCoalescedEvents?.() ?? e.nativeEvent?.getCoalescedEvents?.();
@@ -1807,7 +1807,7 @@ function SummonView({
         updateDialReverse(false);
       }
       d.angleAccum += delta;
-      const progress = Math.max(0, Math.min(1, d.base + d.angleAccum / ((240 * Math.PI) / 180)));
+      const progress = Math.max(0, Math.min(1, d.base + d.angleAccum / ((360 * Math.PI) / 180)));
       dialProgressRef.current = progress;
       schedulePaintDial();
       // ラチェット音はBGMを覆わない音量・間隔にする
@@ -1827,7 +1827,7 @@ function SummonView({
     }
   }
   function dialFinish(kind: "monster" | "item") {
-    // nda-dial-behavior-v2: 240度回し切った時だけ排出する。
+    // nda-dial-full-turn-v1: 360度（1周）回し切った時だけ排出する。車輪の見た目回転も360度で一致。
     if (dialProgressRef.current < 1) return;
     dialDragRef.current = null;
     dialReverseAccumRef.current = 0;

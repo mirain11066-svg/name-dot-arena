@@ -910,8 +910,8 @@ function StatBadge({
       <span
         className="flex shrink-0 items-center justify-center rounded-full"
         style={{
-          width: (compact ? 18 : 20) * scale,
-          height: (compact ? 18 : 20) * scale,
+          width: `clamp(${compact ? 14 : 15}px, ${(compact ? 15 : 5.9) * scale}cqw, ${(compact ? 18 : 20) * scale}px)`,
+          height: `clamp(${compact ? 14 : 15}px, ${(compact ? 15 : 5.9) * scale}cqw, ${(compact ? 18 : 20) * scale}px)`,
           background: `radial-gradient(circle at 35% 30%, #ffffff55, transparent 55%), ${color}`,
           border: "2px solid #0b0f22",
           boxShadow:
@@ -924,7 +924,7 @@ function StatBadge({
       <span className="leading-none">
         <span
           className="block font-dot"
-          style={{ fontSize: (compact ? 13 : 17) * scale, color: valueColor, textShadow: `0 2px 0 #000, 0 0 7px ${color}88, 0 0 6px rgba(0,0,0,0.6)` }}
+          style={{ fontSize: `clamp(${compact ? 10 : 11}px, ${(compact ? 10.8 : 5) * scale}cqw, ${(compact ? 13 : 17) * scale}px)`, color: valueColor, textShadow: `0 2px 0 #000, 0 0 7px ${color}88, 0 0 6px rgba(0,0,0,0.6)` }}
         >
           {value}
         </span>
@@ -939,7 +939,7 @@ function StatBadge({
         )}
         <span
           className="block font-bold"
-          style={{ fontSize: Math.max(6.5, (compact ? 10 : 9) * scale), color: label === "A" || label === "こうげき" ? "#ff2d2d" : label === "B" || label === "ぼうぎょ" ? "#4ec8e0" : label === "S" || label === "すばやさ" ? "#b5e048" : "#ffe9a8", textShadow: "0 1px 0 #000, 0 0 5px rgba(0,0,0,0.65)" }}
+          style={{ fontSize: `clamp(7px, ${(compact ? 8.3 : 2.65) * scale}cqw, ${Math.max(6.5, (compact ? 10 : 9) * scale)}px)`, color: label === "A" || label === "こうげき" ? "#ff2d2d" : label === "B" || label === "ぼうぎょ" ? "#4ec8e0" : label === "S" || label === "すばやさ" ? "#b5e048" : "#ffe9a8", textShadow: "0 1px 0 #000, 0 0 5px rgba(0,0,0,0.65)" }}
         >
           {label}
         </span>
@@ -1010,7 +1010,7 @@ function AbilityRibbonFace({ name, tail }: { name: string; tail: string }) {
           borderRadius: 4,
           background: "#16240a",
           color: "#c9ec4a",
-          fontSize: 8.5,
+          fontSize: "clamp(7px, 2.5cqw, 8.5px)",
           letterSpacing: "0.14em",
           lineHeight: 1.3,
         }}
@@ -1023,16 +1023,9 @@ function AbilityRibbonFace({ name, tail }: { name: string; tail: string }) {
           // The ribbon owns the card's full width; the font
           // still steps down with length so even the longest
           // ability name fits on the one line, whole.
-          fontSize:
-            name.length > 18
-              ? 10
-              : name.length > 14
-                ? 10.5
-                : name.length > 11
-                  ? 11.5
-                  : name.length > 8
-                    ? 12.5
-                    : 14,
+          fontSize: `clamp(8px, ${
+            name.length > 18 ? 2.95 : name.length > 14 ? 3.1 : name.length > 11 ? 3.4 : name.length > 8 ? 3.7 : 4.1
+          }cqw, ${name.length > 18 ? 10 : name.length > 14 ? 10.5 : name.length > 11 ? 11.5 : name.length > 8 ? 12.5 : 14}px)`, // nda-card-fit-v1
           color: "#16240a",
           letterSpacing: "0.05em",
           whiteSpace: "nowrap",
@@ -1047,7 +1040,7 @@ function AbilityRibbonFace({ name, tail }: { name: string; tail: string }) {
         style={{
           marginLeft: "auto",
           flexShrink: 0,
-          fontSize: 9.5,
+          fontSize: "clamp(8px, 2.8cqw, 9.5px)",
           fontWeight: 800,
           color: "rgba(22,36,10,0.6)",
           letterSpacing: "0.08em",
@@ -1104,7 +1097,7 @@ function SkillBanner({
       className="shrink-0 font-bold"
       style={{
         padding: compact ? "1px 4px" : "1px 4px",
-        fontSize: compact ? 8.5 : 9.5,
+        fontSize: compact ? "clamp(7.5px, 7.1cqw, 8.5px)" : "clamp(8px, 2.8cqw, 9.5px)",
         borderRadius: 5,
         background: `linear-gradient(180deg, rgba(255,255,255,0.42), transparent 48%), ${ELEMENT_COLORS[element] ?? "#5a6890"}`,
         border: "2px solid #0b0f22",
@@ -1123,8 +1116,8 @@ function SkillBanner({
           // A chunky square dot tile instead of a round medal:
           // thick black frame, silver ring and a hard offset
           // pixel shadow.
-          width: compact ? 19 : 19,
-          height: compact ? 19 : 19,
+          width: compact ? "clamp(15px, 15.8cqw, 19px)" : "clamp(15px, 5.6cqw, 19px)",
+          height: compact ? "clamp(15px, 15.8cqw, 19px)" : "clamp(15px, 5.6cqw, 19px)",
           borderRadius: compact ? 5 : 7,
           background: `radial-gradient(circle at 35% 30%, #ffffff66, transparent 55%), ${color}`,
           border: "2px solid #0b0f22",
@@ -1142,16 +1135,8 @@ function SkillBanner({
               // Longer skill names shrink so the full name stays
               // readable on the banner without opening the details.
               fontSize: compact
-                ? 10.5
-                : name.length > 12
-                  ? 8
-                  : name.length > 9
-                    ? 9
-                    : name.length > 6
-                      ? 9.5
-                      : name.length > 4
-                        ? 10.5
-                        : 13,
+                ? "clamp(8px, 8.75cqw, 10.5px)"
+                : `clamp(7.5px, ${name.length > 12 ? 2.35 : name.length > 9 ? 2.65 : name.length > 6 ? 2.8 : name.length > 4 ? 3.1 : 3.8}cqw, ${name.length > 12 ? 8 : name.length > 9 ? 9 : name.length > 6 ? 9.5 : name.length > 4 ? 10.5 : 13}px)`, // nda-card-fit-v1
               textShadow: "0 1px 0 #000",
             }}
           >
@@ -1162,7 +1147,7 @@ function SkillBanner({
             style={{
               // The power rides in its own burst badge: orange
               // for attacks, yellow-green for heals/revives.
-              fontSize: compact ? 11.5 : 15,
+              fontSize: compact ? "clamp(10px, 9.6cqw, 11.5px)" : "clamp(11px, 4.4cqw, 15px)",
               lineHeight: 1,
               padding: compact ? "1px 5px" : "2px 6px",
               borderRadius: 999,
@@ -1183,7 +1168,7 @@ function SkillBanner({
           <span
             className="font-dot shrink-0"
             style={{
-              fontSize: compact ? 9 : 10,
+              fontSize: compact ? "clamp(8px, 7.5cqw, 9px)" : "clamp(8px, 2.9cqw, 10px)",
               lineHeight: 1,
               padding: "2px 5px",
               borderRadius: 5,
@@ -2648,7 +2633,7 @@ function CardViewInner({
 
   const frame = (
     <div
-      className={`card-frame-live relative rounded-[18px]${premium ? " card-frame--premium" : ""}`}
+      className={`card-frame-live relative rounded-[18px]${compact ? " card-frame--compact" : ""}${premium ? " card-frame--premium" : ""}`}
       // Card text is never selectable: long-pressing or dragging
       // over the card must not select text or raise the copy /
       // callout menu.
@@ -2812,7 +2797,7 @@ function CardViewInner({
         {/* left spine */}
         {!bare && (
         <div
-          className="absolute inset-y-0 left-0 flex items-center justify-center"
+          className="nda-card-spine absolute inset-y-0 left-0 flex items-center justify-center"
           style={{
             zIndex: 2,
             width: compact ? 15 : 21,
@@ -2956,7 +2941,7 @@ function CardViewInner({
             skill text) it only ever shrinks the middle band. */}
         {!bare && (
         <div
-          className="absolute inset-0 flex flex-col"
+          className="nda-card-face absolute inset-0 flex flex-col"
           style={{
             zIndex: 2,
             padding: compact ? "5px 5px 5px 20px" : "7px 7px 7px 27px",
@@ -2977,7 +2962,7 @@ function CardViewInner({
               <span
                 className="font-dot italic"
                 style={{
-                  fontSize: compact ? 12 : 14,
+                  fontSize: compact ? "clamp(10px, 10cqw, 12px)" : "clamp(10px, 4.1cqw, 14px)",
                   color: "#ffe95e",
                   textShadow: "0 2px 0 #000, 0 0 8px rgba(255,170,0,0.55)",
                 }}
@@ -2988,7 +2973,7 @@ function CardViewInner({
                 className="font-dot hp-gold-anim nda-card-hp-num leading-none"
                 style={{
                   ...HP_GOLD_TEXT,
-                  fontSize: compact ? 24 : 36,
+                  fontSize: compact ? "clamp(17px, 20cqw, 24px)" : "clamp(20px, 10.6cqw, 36px)", // nda-card-fit-v1
                   marginLeft: 4,
                 }}
               >
@@ -3015,7 +3000,7 @@ function CardViewInner({
                     e.stopPropagation();
                     setQrOpen(true);
                   }}
-                  className="rounded-[6px] bg-white"
+                  className="nda-card-qr rounded-[6px] bg-white"
                   style={{ padding: 2, lineHeight: 0, minHeight: 0, cursor: "pointer" }}
                 >
                   <QRCode value={code} size={36} />
@@ -3120,15 +3105,15 @@ function CardViewInner({
               {viewLv != null && (
                 <span aria-label={viewInfo == null ? `Lv${viewLv}` : viewNeed == null ? `Lv${viewLv} カンスト` : `Lv${viewLv} EXP ${viewInfo.exp}/${viewNeed} 次のLvまであと${viewNeed - viewInfo.exp}`}
                   className="font-dot inline-flex flex-col items-stretch self-start rounded-[10px] font-black"
-                  style={{ padding: compact ? "2px 6px 3px" : "3px 8px 4px", fontSize: compact ? 10 : 13, lineHeight: 1.15,
+                  style={{ padding: compact ? "2px 6px 3px" : "3px 8px 4px", fontSize: compact ? "clamp(9px, 8.3cqw, 10px)" : "clamp(10px, 3.8cqw, 13px)", lineHeight: 1.15,
                     color: "#ffe95e", background: "rgba(10,14,34,0.78)", border: "1.5px solid rgba(255,217,74,0.85)",
-                    boxShadow: "0 2px 6px rgba(0,0,0,0.45)", textShadow: "0 1px 0 #000", minWidth: compact ? 52 : 72 }}>
+                    boxShadow: "0 2px 6px rgba(0,0,0,0.45)", textShadow: "0 1px 0 #000", minWidth: compact ? "clamp(44px, 43cqw, 52px)" : "clamp(56px, 21cqw, 72px)" }}>
                   <span>Lv{viewLv}{viewNeed == null ? " MAX" : ""}</span>
                   {viewInfo != null && (<>
                   <span className="mt-[3px] block h-[5px] overflow-hidden rounded-full" style={{ background: "rgba(0,0,0,0.6)", border: "1px solid rgba(255,233,168,0.45)" }}>
                     <span className="block h-full rounded-full" style={{ width: `${viewNeed == null ? 100 : Math.min(100, (viewInfo.exp / viewNeed) * 100)}%`, background: "linear-gradient(90deg,#38bdf8,#7df3ff)" }} />
                   </span>
-                  {!compact && <span style={{ fontSize: 9.5, color: "#bfe9ff" }}>{viewNeed == null ? "EXP MAX" : `EXP ${viewInfo.exp}/${viewNeed}`}</span>}
+                  {!compact && <span style={{ fontSize: "clamp(8px, 2.8cqw, 9.5px)", color: "#bfe9ff" }}>{viewNeed == null ? "EXP MAX" : `EXP ${viewInfo.exp}/${viewNeed}`}</span>}
                   </>)}
                 </span>
               )}
@@ -3285,7 +3270,7 @@ function CardViewInner({
                 just above the ribbon, overlapping the art. */}
             <div
               className="flex flex-col items-end"
-              style={{ position: "absolute", right: 0, bottom: -1, zIndex: 3, pointerEvents: "none" }}
+              className="nda-rarity-badge-wrap" style={{ position: "absolute", right: 0, bottom: -1, zIndex: 3, pointerEvents: "none" }}
             >
               {isExSpecies(species) && <div className="text-center leading-none" style={{ marginBottom: -2 }}><ExLabel size={24} /></div>}
               <RarityBadgeImg rarity={fighter.rarity} size={68} />{/* nda-rarity-big-v1 */}
@@ -3304,7 +3289,7 @@ function CardViewInner({
               </span>
             </div>
             <span
-              className="px-1.5 py-0.5 font-bold"
+              className="nda-card-elchip px-1.5 py-0.5 font-bold"
               style={{
                 flexShrink: 0,
                 whiteSpace: "nowrap",
@@ -3320,7 +3305,7 @@ function CardViewInner({
             </span>
             {fighter.subElementId && ELEMENT_NAMES[fighter.subElementId] !== ELEMENT_NAMES[fighter.elementId] && (
               <span
-                className="px-1.5 py-0.5 font-bold"
+                className="nda-card-elchip px-1.5 py-0.5 font-bold"
                 style={{
                   flexShrink: 0,
                   whiteSpace: "nowrap",
@@ -3338,7 +3323,7 @@ function CardViewInner({
             {typeof (fighter as { serial?: number }).serial === "number" && (
               <>
                 <span
-                  className="px-1.5 py-0.5 font-dot"
+                  className="nda-card-elchip px-1.5 py-0.5 font-dot"
                   style={{
                     flexShrink: 0,
                     whiteSpace: "nowrap",
@@ -3394,7 +3379,7 @@ function CardViewInner({
             {compact && (
               <div
                 className="flex flex-col items-end"
-                style={{ position: "absolute", right: 0, bottom: "calc(100% + 1px)", zIndex: 3, pointerEvents: "none" }}
+                className="nda-rarity-badge-wrap" style={{ position: "absolute", right: 0, bottom: "calc(100% + 1px)", zIndex: 3, pointerEvents: "none" }}
               >
                 <RarityBadgeImg rarity={fighter.rarity} size={54} />{/* nda-rarity-big-v1 */}
                 <span
