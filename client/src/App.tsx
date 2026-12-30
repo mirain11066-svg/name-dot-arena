@@ -7936,7 +7936,8 @@ function TitleScreen({ leaving, onStart, heroCards, audioArmed }: { leaving: boo
       </div>
       <div className="tv4-start-wrap">
         {/* nda-title-bgm-first-tap-v1: 音がまだ解錠前はTAP、鳴ったらSTART */}
-        <span className="tv4-start font-dot">{audioArmed ? "START" : "TAP"}</span>
+        {/* nda-title-start-dot-v1: 太い丸縁取りは背面レイヤー(data-text)で出す */}
+        <span className="tv4-start font-dot"><span className="tv4-start-text" data-text={audioArmed ? "START" : "TAP"}>{audioArmed ? "START" : "TAP"}</span></span>
       </div>
       {/* nda-title-share-v1: 短ラベルだけ。押してもSTARTにならない */}
       <button
