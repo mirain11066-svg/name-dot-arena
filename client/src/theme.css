@@ -20270,3 +20270,21 @@ body[data-nda-editing="1"] .rivals-nav{display:none!important}
 .gacha-dial-mawase { filter: drop-shadow(0 0 14px rgba(255, 180, 60, .8)) !important; }
 
 /* nda-gacha-dial-revert-v3 (2026-12-30 未來「ダイヤルはデカすぎというより挙動がおかしい。旧版にするだけでいい」): 前回 nda-gacha-flow-fit-v2 の画面固定中央レイヤー化・74vw上限・？カード拡大・入手画面の残り高さ式を全て外し、ダイヤル〜入手画面を旧版へ戻した。新規のサイズ調整はなし。ダイヤルのカクカク修正（直接DOM更新）とカットインのタップ盾は維持。 */
+
+/* nda-dial-behavior-v2 (2026-12-30 未來「透明になったり、動きが
+   へんだったり白丸の変なちょぼがあったり、回し切ってないのに
+   ガチャ処理になったり」):
+   - 表示アニメ(opacity 0→1・scale .72→1)が再マウントのたび
+     透明化＋中心ずれを起こしていたので止める。
+   - 光線のscale/rotateが進捗連動で跳ねていたので固定。
+   - 進捗リングの残り白リングと白い刻みちょぼ(::after)を消し、
+     金の進捗弧だけにする。マスクはclosest-sideで実際に見せる。
+   - 車輪の背景絵と<img>の二重描画をやめ、<img>だけにする。
+   - フォーカス白丸アウトラインは金の細い輪に。末尾固定。 */
+.gacha-dial-closeup { animation: none !important; opacity: 1 !important; transform: none !important; }
+.gacha-dial-big { opacity: 1 !important; }
+.gacha-dial-big:focus-visible { outline: 4px solid rgba(255, 215, 106, .95) !important; outline-offset: 10px !important; }
+.gacha-dial-big::after { content: none !important; display: none !important; }
+.gacha-dial-big-ring { display: none !important; }
+.gacha-dial-rays { scale: 1 !important; rotate: 0deg !important; }
+.gacha-dial-big-wheel { background: none !important; }

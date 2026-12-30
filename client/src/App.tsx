@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent } from "react"; // nda-iframe-boot-v1
+import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent } from "react"; // nda-iframe-boot-v1
 import { createPortal } from "react-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { SafeAreaTopScrim } from "@hatch/space-sdk/client";
@@ -1588,7 +1588,7 @@ function SummonView({
   const [stageFreezeH, setStageFreezeH] = useState(0); // 投入〜ダイヤル中は舞台高さを固定し機体を小さくしない
   const ticketFeedTimerRef = useRef<number | null>(null);
   const ticketInsertPendingRef = useRef(false); // nda-ticket-feed-kb
-  const [dialProgress, setDialProgress] = useState(0);
+  const [, setDialProgress] = useState(0); // nda-dial-behavior-v2: 表示はpaintDialが直接書く
   const dialProgressRef = useRef(0);
   // nda-dial-smooth-v1: ドラッグ中はReact stateを更新しない。
   // 以前はpointermoveのたびsetDialProgress＋刻みごとに
@@ -1600,6 +1600,7 @@ function SummonView({
   const dialBigRef = useRef<HTMLDivElement | null>(null);
   const dialWheelRef = useRef<HTMLSpanElement | null>(null);
   const dialPaintRafRef = useRef<number | null>(null);
+  const dialReverseRef = useRef(false); // nda-dial-behavior-v2
   function paintDial(progress: number) {
     const v = String(progress);
     dialCloseupRef.current?.style.setProperty("--dial-progress", v);
@@ -1610,9 +1611,17 @@ function SummonView({
       big.classList.toggle("gacha-dial-big--charge1", progress >= 0.25 && progress < 0.5);
       big.classList.toggle("gacha-dial-big--charge2", progress >= 0.5 && progress < 0.75);
       big.classList.toggle("gacha-dial-big--near", progress >= 0.75);
+      big.classList.toggle("gacha-dial-big--reverse", dialReverseRef.current); // nda-dial-behavior-v2
     }
     if (dialWheelRef.current) dialWheelRef.current.style.transform = `rotate(${progress * 240}deg)`;
   }
+  // nda-dial-behavior-v2: ダイヤル表示の書き手はpaintDialだけ。
+  // JSX側に古いdialProgressを書くと、ドラッグ中の再描画で
+  // 回転・CSS変数・chargeクラスが巻き戻って透明化・跳ねに
+  // 見えていた。表示直後（描画前）に現在値を塗る。
+  useLayoutEffect(() => {
+    if (insertedKind) paintDial(dialProgressRef.current);
+  }, [insertedKind]);
   function schedulePaintDial() {
     if (dialPaintRafRef.current != null) return;
     dialPaintRafRef.current = requestAnimationFrame(() => {
@@ -1664,6 +1673,11 @@ function SummonView({
     closeXSharePopup();
   }
   const [dialReverse, setDialReverse] = useState(false);
+  function updateDialReverse(v: boolean) { // nda-dial-behavior-v2
+    dialReverseRef.current = v;
+    setDialReverse(v);
+    schedulePaintDial();
+  }
   const dialReverseAccumRef = useRef(0);
   // nda-gacha-tap-heavy-v1 (2026-12-18 ユーザー指示): ガチャ画像を
   // タップするとガタッと横に揺れて、選んだ重いガチャ機の音が鳴る。
@@ -1711,7 +1725,7 @@ function SummonView({
     } catch { /* CSSクラス側の揺れに任せる */ }
     window.setTimeout(() => el.classList.remove("gacha-2tier--tap-shake"), 460);
   }
-  const dialDragRef = useRef<{ startX: number; startY: number; pointerId: number; kind: "monster" | "item"; cx: number; cy: number; width: number; lastAngle: number; angleAccum: number; tick: number; base: number } | null>(null);
+  const dialDragRef = useRef<{ startX: number; startY: number; pointerId: number; kind: "monster" | "item"; cx: number; cy: number; width: number; lastAngle: number; angleAccum: number; tick: number; base: number; lastX: number; lastY: number } | null>(null); // nda-dial-behavior-v2
 
   // Dial close-up (2026-12-17): the painted dial hotspot was
   // too small/misaligned to turn, so once the ticket is
@@ -1731,7 +1745,7 @@ function SummonView({
         width: Math.max(120, r.width),
         lastAngle: Math.atan2(e.clientY - cy, e.clientX - cx),
         angleAccum: 0, tick: Math.floor(dialProgressRef.current * 12),
-        base: dialProgressRef.current,
+        base: dialProgressRef.current, lastX: e.clientX, lastY: e.clientY,
       };
     };
   }
@@ -1739,35 +1753,50 @@ function SummonView({
     const d = dialDragRef.current;
     if (!d || d.pointerId !== e.pointerId) return;
     e.preventDefault();
+    // nda-dial-behavior-v2: 要素側とwindow側で同じpointermoveが
+    // 二重に来る。同じ座標の再処理は捨てる（逆回し判定の誤爆防止）。
+    if (e.clientX === d.lastX && e.clientY === d.lastY) return;
+    d.lastX = e.clientX; d.lastY = e.clientY;
+    // nda-dial-behavior-v2: 中心は毎回実測する。表示アニメや
+    // レイアウト変化で中心がずれると角度が暴れて動きが変になる。
+    const bigEl = dialBigRef.current;
+    if (bigEl) {
+      const r = bigEl.getBoundingClientRect();
+      if (r.width > 0) { d.cx = r.left + r.width / 2; d.cy = r.top + r.height / 2; d.width = Math.max(120, r.width); }
+    }
     // nda-dial-circle-v1: 円を描いて時計回りに回す操作だけ。
-    // 中心付近は角度が暴れるので無視し、回した角度ぶんだけ
-    // 1:1で進む（320度で排出、見た目の回転と一致）。
+    // nda-dial-behavior-v2: 進みは「このドラッグで回した正味の
+    // 角度」だけ。逆回しで戻り、往復の時計回り分だけを貯めて
+    // 回し切る前に排出になることはない。240度で排出。
     const dx = e.clientX - d.cx;
     const dy = e.clientY - d.cy;
-    if (Math.hypot(dx, dy) < d.width * 0.035) return; // nda-dial-easy-v1 中心近くでも拾う
     const angle = Math.atan2(dy, dx);
+    if (Math.hypot(dx, dy) < Math.max(26, d.width * 0.09)) {
+      // 中心付近は角度が暴れる。基準角だけ追従させて跳ねを防ぐ。
+      d.lastAngle = angle;
+      return;
+    }
     let delta = angle - d.lastAngle;
     if (delta > Math.PI) delta -= Math.PI * 2;
     if (delta < -Math.PI) delta += Math.PI * 2;
     d.lastAngle = angle;
-    if (delta > 1.25) delta = 1.25; // nda-dial-easy-v1 速いスワイプを捨てない
-    if (delta <= 0) {
+    // 1イベントで23度超の跳びは中心跨ぎ等の誤検出として捨てる。
+    // 以前は71度まで認めて数イベントで回し切れた。
+    if (Math.abs(delta) > 0.4) return;
+    if (delta < 0) {
       // nda-polish-dial-reverse-v1: 逆回しがたまったら
       // 一度だけ軽く buzz して向き違いを知らせる。
       dialReverseAccumRef.current += delta;
-      if (dialReverseAccumRef.current < -0.45 && !dialReverse) {
-        setDialReverse(true);
+      if (dialReverseAccumRef.current < -0.45 && !dialReverseRef.current) {
+        updateDialReverse(true);
         try { navigator.vibrate?.([16, 30, 16]); } catch { /* no haptics */ }
       }
-      return;
-    }
-    if (dialReverseAccumRef.current !== 0 || dialReverse) {
+    } else if (delta > 0 && (dialReverseAccumRef.current !== 0 || dialReverseRef.current)) {
       dialReverseAccumRef.current = 0;
-      setDialReverse(false);
+      updateDialReverse(false);
     }
     d.angleAccum += delta;
-    // Ratchet (gacha-dial-ratchet-v1): progress already turned stays turned.
-    const progress = Math.min(1, dialProgressRef.current + delta / ((240 * Math.PI) / 180)); // nda-dial-easy-v1 240度で排出
+    const progress = Math.max(0, Math.min(1, d.base + d.angleAccum / ((240 * Math.PI) / 180)));
     dialProgressRef.current = progress;
     schedulePaintDial(); // nda-dial-smooth-v1: 再描画なしで回す
     // Near zone (gacha-dial-near-v1): past 75% the ratchet
@@ -1775,18 +1804,21 @@ function SummonView({
     // feels like it is about to burst open.
     const tick = Math.floor(progress * 12) + (progress >= 0.75 ? Math.floor((progress - 0.75) * 48) : 0);
     if (tick > d.tick) {
-      d.tick = tick;
       playFileSe(dialRatchetSe, 0.95); // nda-dial-ratchet-jijiji-v1: 回すたびジジジジ（先読み済み・即再生）
       try { navigator.vibrate?.(progress >= 0.75 ? 14 : 8); } catch { /* no haptics */ }
     }
+    d.tick = tick;
     if (progress >= 1) dialFinish(d.kind);
   }
   function dialFinish(kind: "monster" | "item") {
+    // nda-dial-behavior-v2: 240度回し切った時だけ排出する。
+    if (dialProgressRef.current < 1) return;
     dialDragRef.current = null;
     dialReverseAccumRef.current = 0;
-    setDialReverse(false);
+    updateDialReverse(false);
     dialProgressRef.current = 1;
     setDialProgress(1);
+    paintDial(1);
     playCoinFanfare();
     try { navigator.vibrate?.([30, 40, 60]); } catch { /* no haptics */ }
     setInsertedKind(null);
@@ -1797,23 +1829,12 @@ function SummonView({
   function dialEnd(e: { clientX: number; clientY: number; pointerId: number; preventDefault: () => void }) {
     const d = dialDragRef.current;
     if (!d || d.pointerId !== e.pointerId) return;
-    if (dialProgressRef.current >= 0.92) {
-      dialFinish(d.kind);
-    } else {
-      // nda-iframe-click-insert-v1: 円ドラッグが効かない
-      // 環境でも、ダイヤルをクリックするたび少しずつ回る。
-      if (Math.hypot(e.clientX - d.startX, e.clientY - d.startY) >= 10) {
-        dialDragRef.current = null;
-        setDialProgress(dialProgressRef.current); // nda-dial-smooth-v1: 離した時だけstate同期
-        return;
-      }
-      const progress = Math.min(1, dialProgressRef.current + 0.2);
-      dialProgressRef.current = progress;
-      setDialProgress(progress);
-      playFileSe(dialRatchetSe, 0.95);
-      dialDragRef.current = null;
-      if (progress >= 1) dialFinish(d.kind);
-    }
+    dialDragRef.current = null;
+    // nda-dial-behavior-v2: 離しただけ・タップだけでは進まない。
+    // 以前は92%で離すと排出、タップ1回で20%進んでいた。
+    setDialProgress(dialProgressRef.current);
+    paintDial(dialProgressRef.current);
+    if (dialProgressRef.current >= 1) dialFinish(d.kind);
   }
 
   // nda-polish-pointer-cancel-v1: OSジェスチャ等でpointercancelが
@@ -1824,6 +1845,7 @@ function SummonView({
     if (!d || d.pointerId !== e.pointerId) return;
     dialDragRef.current = null;
     setDialProgress(dialProgressRef.current); // nda-dial-smooth-v1
+    paintDial(dialProgressRef.current); // nda-dial-behavior-v2
   }
   function dialKey(kind: "monster" | "item") {
     return (e: React.KeyboardEvent<HTMLElement>) => {
@@ -1844,6 +1866,7 @@ function SummonView({
       const progress = Math.min(1, dialProgressRef.current + 0.125);
       dialProgressRef.current = progress;
       setDialProgress(progress);
+      paintDial(progress); // nda-dial-behavior-v2
       playFileSe(dialRatchetSe, 0.95); // nda-dial-ratchet-jijiji-v1: キー操作でもジジジジ
       try { navigator.vibrate?.(8); } catch { /* no haptics */ }
       if (progress >= 1) dialFinish(kind);
@@ -1857,7 +1880,7 @@ function SummonView({
     if (dialPaintRafRef.current != null) { cancelAnimationFrame(dialPaintRafRef.current); dialPaintRafRef.current = null; }
     emitTut("eject");
     dialReverseAccumRef.current = 0;
-    setDialReverse(false);
+    updateDialReverse(false);
     dialProgressRef.current = 0;
     setDialProgress(0);
     // nda-ticket-return-v1: 入れた口からチケットが出てきて
@@ -2806,7 +2829,7 @@ function SummonView({
               className={`gacha-tier-dial gacha-dial-hotspot gacha-dial-hotspot--monster${insertedKind === "monster" ? " gacha-tier-dial--ready" : ""}`}
               role="button"
               aria-label="モンスターガチャのダイヤルを円を描いて時計回りに回す"
-              style={{ transform: `translate(-50%, -50%) rotate(${insertedKind === "monster" ? dialProgress * 320 : 0}deg)` }}
+              style={{ transform: "translate(-50%, -50%)" }}
               onPointerDown={dialStart("monster")}
               onPointerMove={dialMove}
               onPointerUp={dialEnd}
@@ -2816,7 +2839,7 @@ function SummonView({
               className={`gacha-tier-dial gacha-dial-hotspot gacha-dial-hotspot--item${insertedKind === "item" ? " gacha-tier-dial--ready" : ""}`}
               role="button"
               aria-label="SPガチャのダイヤルを円を描いて時計回りに回す"
-              style={{ transform: `translate(-50%, -50%) rotate(${insertedKind === "item" ? dialProgress * 320 : 0}deg)` }}
+              style={{ transform: "translate(-50%, -50%)" }}
               onPointerDown={dialStart("item")}
               onPointerMove={dialMove}
               onPointerUp={dialEnd}
@@ -3048,18 +3071,15 @@ function SummonView({
         ) : insertedKind && phase === "idle" && !summonChoices ? (
           <>
           <div className="nda-ticket-spacer" aria-hidden="true" style={{ height: ticketSpacerH }} />
-          <div ref={dialCloseupRef} className="gacha-dial-closeup" role="dialog" aria-label="ダイヤルを円を描いて時計回りに回す" style={{ ["--dial-progress" as string]: dialProgress } as CSSProperties}>
+          <div ref={dialCloseupRef} className="gacha-dial-closeup" role="dialog" aria-label="ダイヤルを円を描いて時計回りに回す">
             <div
               ref={dialBigRef}
-              className={`gacha-dial-big${dialProgress >= 0.75 ? " gacha-dial-big--near" : ""}${dialProgress >= 0.5 ? " gacha-dial-big--charge2" : dialProgress >= 0.25 ? " gacha-dial-big--charge1" : ""}${dialReverse ? " gacha-dial-big--reverse" : ""}`}
+              className="gacha-dial-big"
               role="slider"
               tabIndex={0}
-              autoFocus
               aria-valuemin={0}
               aria-valuemax={100}
-              aria-valuenow={Math.round(dialProgress * 100)}
               aria-label="ダイヤルを円を描いて時計回りに回す"
-              style={{ ["--dial-progress" as string]: dialProgress } as CSSProperties}
               onPointerDown={dialStart(insertedKind)}
               onPointerMove={dialMove}
               onPointerUp={dialEnd}
@@ -3072,7 +3092,7 @@ function SummonView({
                 ref={dialWheelRef}
                 className="gacha-dial-big-wheel"
                 aria-hidden="true"
-                style={{ transform: `rotate(${dialProgress * 240}deg)`, transition: "none" }}
+                style={{ transition: "none" }}
               >
                 <img className="gacha-dial-big-art" src={gachaDialArt} alt="" draggable={false} />
               </span>
