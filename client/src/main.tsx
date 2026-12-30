@@ -172,20 +172,29 @@ window.addEventListener("keydown", (e) => {
     const widthChanged = Math.abs(w - fullW) > 2;
     if (widthChanged) { kbWasOpen = false; kbClosingUntil = 0; }
     // nda-kb-close-stable-v1: キーボード閉鎖中は縮んだ高さで
-    // fullH（キーボード前の通常高さ）を上書きしない。高さが
-    // fullH 近くまで戻ったら閉鎖完了として通常追従へ戻す。
+    // fullH（キーボード前の通常高さ）を上書きしない。
+    // nda-kb-close-stable-v2 (2026-12-30 未來「キーボード消した
+    // 時のガチャが上に一瞬だけ圧縮される」): 従来は fullH まで
+    // 40px 以内に入った時点で kb-open を外していたため、まだ
+    // 高さが戻り切らないまま通常レイアウトへ戻り、タッチ直後の
+    // 安定化ガードで --app-h の復帰も遅れて一瞬圧縮して見えた。
+    // 高さが戻り切る（2px以内）まで kb-open を維持し、復帰した
+    // 同期でガードを迂回して --app-h を即時反映する。入力欄に
+    // フォーカスが残ったままスワイプで閉じた場合も同じ。
     // 戻らないまま上限を過ぎたら（画面分割等）新しい高さを受け入れる。
     let kbClosing = false;
-    if (!typingEl && kbWasOpen && fullH - h > 40) {
-      if (Date.now() < kbClosingUntil) kbClosing = true;
-      else { kbWasOpen = false; }
+    let kbRecovered = false;
+    if (kbWasOpen && fullH - h > 2) {
+      if (typingEl || Date.now() < kbClosingUntil) kbClosing = true;
+      else { kbWasOpen = false; kbClosingUntil = 0; kbRecovered = true; }
+    } else if (kbWasOpen && !typingEl) {
+      kbWasOpen = false; kbClosingUntil = 0; kbRecovered = true;
     }
     if (!typingEl && !kbClosing) { fullH = h; fullW = w; }
     else if (widthChanged || fullH === 0) { fullH = h; fullW = w; }
     else if (h > fullH) { fullH = h; }
-    if (typingEl && fullH - h > 48) kbWasOpen = true;
-    if (!typingEl && !kbClosing && fullH - h <= 40) kbWasOpen = false;
-    const kbH = (typingEl || kbClosing) && fullH - h > 48 ? fullH - h : kbClosing ? Math.max(0, fullH - h) : 0;
+    if (typingEl && fullH - h > 48) { kbWasOpen = true; kbClosing = true; }
+    const kbH = kbClosing ? Math.max(0, fullH - h) : 0;
     // nda-kb-fit-v2 (2026-12-22): 全体scaleはSafari実機で
     // 縮んだ画面の下に水色空白が残ったため廃止。可視高さを
     // そのまま --app-h にし、theme.css の kb-open 専用
@@ -208,14 +217,14 @@ window.addEventListener("keydown", (e) => {
     // 一度だけ反映（入力中・大きな変化は即時）。
     // nda-kb-close-stable-v1: 閉鎖中はタッチ安定化ガードで止めない
     // （外側タップで閉じる操作自体が touchend 直後になるため）。
-    if (!typingEl && !kbClosing && appliedH !== 0 && (touching || Date.now() - touchEndAt < 400)) {
+    if (!typingEl && !kbClosing && !kbRecovered && appliedH !== 0 && (touching || Date.now() - touchEndAt < 400)) { // nda-kb-close-stable-v2
       if (hTimer) window.clearTimeout(hTimer);
       if (bTimer) window.clearTimeout(bTimer);
       hTimer = window.setTimeout(() => { hTimer = 0; queueSync(); }, 460);
       return;
     }
     const applyH = (v: number) => { appliedH = v; rootStyle.setProperty("--app-h", `${v}px`); };
-    if (typingEl || kbClosing || appliedH === 0 || Math.abs(h - appliedH) >= 48) { if (hTimer) { window.clearTimeout(hTimer); hTimer = 0; } applyH(h); }
+    if (typingEl || kbClosing || kbRecovered || appliedH === 0 || Math.abs(h - appliedH) >= 48) { if (hTimer) { window.clearTimeout(hTimer); hTimer = 0; } applyH(h); } // nda-kb-close-stable-v2
     else if (Math.abs(h - appliedH) >= 3) {
       if (hTimer) window.clearTimeout(hTimer);
       const target = h;

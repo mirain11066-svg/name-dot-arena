@@ -20586,3 +20586,126 @@ body[data-nda-editing="1"] .rivals-nav{display:none!important}
 @media (prefers-reduced-motion: reduce) {
   .gacha-dial-rays { animation: none !important; }
 }
+
+/* nda-dial-heavy-feel-v1 + nda-dial-mawase-dot-v1
+   (2026-12-30 未來「回す度にどんどんダイヤル大きくなるように。
+   なんかダイヤルが軽くて回してる感が薄い」「大きくなるってか
+   うーん、なんか工夫して」「回せ！もゲーム風ドットに」):
+   拡大だけに頼らず、進捗で本体が迫る・色付き進捗弧が満ちる・
+   光線と発光円盤が濃く広がる・終盤だけ小さく震える、を重ねる。
+   中心は固定したまま scale だけ変えるので角度判定は暴れない。
+   開始時は少し小さく、回し切る頃に最大でも画面幅と上下UIの
+   内側に収まる範囲に留める。360度1周排出・判定は不変。 */
+.gacha-dial-big {
+  scale: calc(.93 + var(--dial-progress, 0) * .11) !important;
+  transform-origin: center !important;
+  transition: scale .09s linear !important;
+  will-change: scale;
+}
+.gacha-dial-big::before {
+  scale: calc(.94 + var(--dial-progress, 0) * .16);
+  opacity: calc(.34 + var(--dial-progress, 0) * .66);
+  transition: scale .09s linear, opacity .09s linear;
+}
+.gacha-dial-rays {
+  scale: calc(.92 + var(--dial-progress, 0) * .24) !important;
+  opacity: calc(.28 + var(--dial-progress, 0) * .72) !important;
+  transition: scale .09s linear, opacity .09s linear;
+}
+/* 進捗弧: 白い残りリングや白刻みは戻さず、満ちた分だけ
+   金→橙→桃色で外周をなぞる。 */
+.gacha-dial-big-ring {
+  display: block !important;
+  inset: -4.2% !important;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: 50%;
+  background: conic-gradient(from -90deg,
+    #fff3b0 0deg,
+    #ffd76a calc(var(--dial-progress, 0) * 190deg),
+    #ff9a3d calc(var(--dial-progress, 0) * 290deg),
+    #ff5e8a calc(var(--dial-progress, 0) * 360deg),
+    transparent calc(var(--dial-progress, 0) * 360deg)) !important;
+  -webkit-mask-image: radial-gradient(circle, transparent 0 90%, #000 91% 100%) !important;
+  mask-image: radial-gradient(circle, transparent 0 90%, #000 91% 100%) !important;
+  opacity: calc(.38 + var(--dial-progress, 0) * .62);
+  filter: none !important;
+}
+/* 終盤の震えは translate だけ。scale・中心・判定には触れない。 */
+@keyframes nda-dial-final-tremble {
+  0%, 100% { translate: 0 0; }
+  25% { translate: .7px -.5px; }
+  50% { translate: -.7px .5px; }
+  75% { translate: .5px .7px; }
+}
+.gacha-dial-big--final {
+  animation: nda-dial-final-tremble .16s linear infinite !important;
+}
+/* 「回せ！」: DotGothic16のドット字面を、背面の太い紺縁取り＋
+   白→空色→金の硬い段階バンド＋白リム＋硬い影で太く丸くする。
+   位置（下部UIの上）は現行のまま、進捗で少しだけ大きく光る。 */
+.gacha-dial-mawase {
+  font-family: "DotGothic16", "Hiragino Kaku Gothic ProN", sans-serif !important;
+  font-weight: 900 !important;
+  line-height: 1.05 !important;
+  letter-spacing: .08em !important;
+  text-shadow: none !important;
+  scale: calc(1 + var(--dial-progress, 0) * .24) !important;
+  transform-origin: center !important;
+  transition: scale .09s linear !important;
+  filter:
+    drop-shadow(2.5px 0 0 #fff) drop-shadow(-2.5px 0 0 #fff)
+    drop-shadow(0 2.5px 0 #fff) drop-shadow(0 -2.5px 0 #fff)
+    drop-shadow(4px 5px 0 rgba(11, 36, 80, .88))
+    drop-shadow(0 0 calc(10px + var(--dial-progress, 0) * 30px) rgba(255, 160, 60, .9)) !important;
+  -webkit-filter:
+    drop-shadow(2.5px 0 0 #fff) drop-shadow(-2.5px 0 0 #fff)
+    drop-shadow(0 2.5px 0 #fff) drop-shadow(0 -2.5px 0 #fff)
+    drop-shadow(4px 5px 0 rgba(11, 36, 80, .88))
+    drop-shadow(0 0 calc(10px + var(--dial-progress, 0) * 30px) rgba(255, 160, 60, .9)) !important;
+}
+.gacha-dial-mawase-text {
+  position: relative;
+  display: inline-block;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  background: linear-gradient(180deg,
+    #ffffff 0%, #ffffff 30%, #bae6fd 30%, #7dd3fc 52%,
+    #fde68a 52%, #fbbf24 76%, #f59e0b 76%, #d97706 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-stroke: .07em transparent;
+}
+.gacha-dial-mawase-text::before {
+  content: attr(data-text);
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: -1;
+  white-space: nowrap;
+  color: #173a6e;
+  -webkit-text-fill-color: #173a6e;
+  -webkit-text-stroke: .19em #173a6e;
+  background: none;
+}
+@media (max-height: 560px) {
+  /* 横向きの短い画面では拡大を抑え、「回せ！」と重ねない。 */
+  .gacha-dial-big { scale: calc(.9 + var(--dial-progress, 0) * .06) !important; }
+  .gacha-dial-mawase { scale: calc(1 + var(--dial-progress, 0) * .12) !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gacha-dial-big--final { animation: none !important; }
+  .gacha-dial-big, .gacha-dial-big::before, .gacha-dial-rays,
+  .gacha-dial-mawase { transition: none !important; }
+}
+
+/* nda-first-gender-ready-v1: 所持カード判定が確定してから
+   初回プレイヤーにだけ出す。出現は短いフェードで跳ねさせない。 */
+@keyframes nda-first-gender-in {
+  from { opacity: 0; transform: translateY(-3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.nda-first-gender { animation: nda-first-gender-in .25s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .nda-first-gender { animation: none; }
+}

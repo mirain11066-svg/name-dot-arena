@@ -1487,11 +1487,13 @@ function SummonView({
   onDeck,
   onBattle,
   cards,
+  cardsReady,
   topIcons,
 }: {
   onDeck: () => void;
   onBattle: () => void;
   cards: Card[];
+  cardsReady: boolean; // nda-first-gender-ready-v1
   // nda-gacha-top-icons-v1: バトル画面と同じ上部アイコン列
   topIcons?: { label: string; badge: number; art: string; go: () => void }[];
 }) {
@@ -1527,8 +1529,12 @@ function SummonView({
   // 確定後はボタンが投入ボタンに変わる。
   const [nameConfirmed, setNameConfirmed] = useState(false);
   // nda-first-gender-v1: 最初の1体だけ性別を選べる（男／女／おまかせ）
+  // nda-first-gender-ready-v1 (2026-12-30 未來「ゲーム開いた時に
+  // チケットの初回性別選択のレイアウトが見えてしまう」):
+  // 所持カード読み込み前は cards が空で全員「最初の1体」に
+  // 見えていた。判定が確定するまで性別選択は描画しない。
   const [firstGender, setFirstGender] = useState<"male" | "female" | null>(null);
-  const isFirstMonster = !cards.some((c) => c.classId !== "item");
+  const isFirstMonster = cardsReady && !cards.some((c) => c.classId !== "item");
   function confirmName() {
     if (!name.trim()) {
       setNameError("名前を入れてね");
@@ -1620,6 +1626,7 @@ function SummonView({
       big.classList.toggle("gacha-dial-big--charge1", progress >= 0.25 && progress < 0.5);
       big.classList.toggle("gacha-dial-big--charge2", progress >= 0.5 && progress < 0.75);
       big.classList.toggle("gacha-dial-big--near", progress >= 0.75);
+      big.classList.toggle("gacha-dial-big--final", progress >= 0.88); // nda-dial-heavy-feel-v1
       big.classList.toggle("gacha-dial-big--reverse", dialReverseRef.current); // nda-dial-behavior-v2
     }
   }
@@ -1735,6 +1742,37 @@ function SummonView({
   }
   const dialRatchetAtRef = useRef(0); // nda-dial-realdevice-v3
   const dialDragRef = useRef<{ startX: number; startY: number; pointerId: number; kind: "monster" | "item"; cx: number; cy: number; width: number; lastAngle: number; angleAccum: number; tick: number; base: number; lastX: number; lastY: number } | null>(null); // nda-dial-behavior-v2
+  // nda-dial-heavy-feel-v1 (2026-12-30 未來「回す度にどんどん
+  // ダイヤル大きくなるように。なんかダイヤルが軽くて回してる感が
+  // 薄い」「大きくなるってかうーん、なんか工夫して」):
+  // 刻みを細かくし、音程と振動を進捗で上げ、刻みごとに本体へ
+  // 小さな反動を入れて重い機構を回す手応えにする。音量と最小
+  // 間隔はBGMを覆わない範囲に留める。中心は固定したままなので
+  // 拡大や反動で角度判定は暴れない。
+  function dialTickFeedback(progress: number) {
+    const now = performance.now();
+    if (now - dialRatchetAtRef.current >= 70) {
+      dialRatchetAtRef.current = now;
+      playFileSe(dialRatchetSe, 0.5 + progress * 0.08, 0, 0.94 + progress * 0.24);
+    }
+    try {
+      navigator.vibrate?.(progress >= 0.88 ? [10, 24, 14] : progress >= 0.5 ? 10 : 7);
+    } catch { /* no haptics */ }
+    const big = dialBigRef.current;
+    if (!big || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    try {
+      big.getAnimations().forEach((a) => {
+        if ((a as Animation & { id?: string }).id === "nda-dial-tick-kick") a.cancel();
+      });
+      const kick = 1.008 + progress * 0.008;
+      const anim = big.animate([
+        { transform: "translateY(0) scale(1)" },
+        { transform: `translateY(1px) scale(${kick})`, offset: 0.42 },
+        { transform: "translateY(0) scale(1)" },
+      ], { duration: 110, easing: "cubic-bezier(.22,1.35,.36,1)" });
+      anim.id = "nda-dial-tick-kick";
+    } catch { /* 反動は演出だけ。判定には影響させない */ }
+  }
 
   // Dial close-up (2026-12-17): the painted dial hotspot was
   // too small/misaligned to turn, so once the ticket is
@@ -1757,7 +1795,7 @@ function SummonView({
         startX: e.clientX, startY: e.clientY, pointerId: e.pointerId, kind, cx, cy,
         width: Math.max(120, r.width),
         lastAngle: Math.atan2(e.clientY - cy, e.clientX - cx),
-        angleAccum: 0, tick: Math.floor(dialProgressRef.current * 12),
+        angleAccum: 0, tick: Math.floor(dialProgressRef.current * 24), // nda-dial-heavy-feel-v1
         base: dialProgressRef.current, lastX: e.clientX, lastY: e.clientY,
       };
     };
@@ -1810,18 +1848,10 @@ function SummonView({
       const progress = Math.max(0, Math.min(1, d.base + d.angleAccum / ((360 * Math.PI) / 180)));
       dialProgressRef.current = progress;
       schedulePaintDial();
-      // ラチェット音はBGMを覆わない音量・間隔にする
-      // （従来は0.95で近ゾーン毎65ms鳴り、BGMが消えたように
-      // 聞こえていた）。刻み自体は維持する。
-      const tick = Math.floor(progress * 12) + (progress >= 0.75 ? Math.floor((progress - 0.75) * 24) : 0);
-      if (tick > d.tick) {
-        const now = performance.now();
-        if (now - dialRatchetAtRef.current >= 70) {
-          dialRatchetAtRef.current = now;
-          playFileSe(dialRatchetSe, 0.55); // nda-dial-realdevice-v3
-        }
-        try { navigator.vibrate?.(progress >= 0.75 ? 14 : 8); } catch { /* no haptics */ }
-      }
+      // nda-dial-heavy-feel-v1: 15度刻み（終盤はさらに細かく）で
+      // 音程・振動・反動を返す。音量・最小間隔はBGMを覆わない範囲。
+      const tick = Math.floor(progress * 24) + (progress >= 0.75 ? Math.floor((progress - 0.75) * 24) : 0);
+      if (tick > d.tick) dialTickFeedback(progress);
       d.tick = tick;
       if (progress >= 1) { dialFinish(d.kind); return; }
     }
@@ -1883,8 +1913,7 @@ function SummonView({
       dialProgressRef.current = progress;
       setDialProgress(progress);
       paintDial(progress); // nda-dial-behavior-v2
-      playFileSe(dialRatchetSe, 0.55); // nda-dial-realdevice-v3 キー操作でもジジジジ（BGMを覆わない音量）
-      try { navigator.vibrate?.(8); } catch { /* no haptics */ }
+      dialTickFeedback(progress); // nda-dial-heavy-feel-v1 キー操作でも同じ手応え
       if (progress >= 1) dialFinish(kind);
     };
   }
@@ -3115,7 +3144,7 @@ function SummonView({
               <span className="gacha-dial-big-hub font-dot" aria-hidden="true">？</span>
               
             </div>
-            <span className={`gacha-dial-closeup-hint gacha-dial-mawase font-dot${dialReverse ? " gacha-dial-closeup-hint--reverse" : ""}`} aria-hidden="true">回せ！</span>
+            <span className={`gacha-dial-closeup-hint gacha-dial-mawase font-dot${dialReverse ? " gacha-dial-closeup-hint--reverse" : ""}`} aria-hidden="true"><span className="gacha-dial-mawase-text" data-text="回せ！">回せ！</span></span>
             <button type="button" className="nda-dial-cancel font-dot" aria-label="中止してチケットを取り出す" onClick={ejectTicket}>×</button>
           </div>
           </>
@@ -9038,7 +9067,7 @@ export function App() {
       )}
       <main className={tab === "story" ? "relative z-10 mx-auto w-full max-w-3xl lg:max-w-5xl" : tab === "summon" ? "relative z-10 mx-auto w-full max-w-3xl min-h-0 flex-1 lg:max-w-[1440px]" : tab === "battle" ? "relative z-10 mx-auto w-full max-w-3xl shell-main-pb lg:max-w-[1600px]" : "relative z-10 mx-auto max-w-3xl shell-main-pb lg:max-w-5xl"}>
         {tab === "summon" && (
-          <SummonView onDeck={() => setTab("deck")} onBattle={() => { setBattleEntry({ mode: "cpu", nonce: Date.now() }); setTab("battle"); }} cards={cards}
+          <SummonView onDeck={() => setTab("deck")} onBattle={() => { setBattleEntry({ mode: "cpu", nonce: Date.now() }); setTab("battle"); }} cards={cards} cardsReady={cardsQuery.isSuccess}
             topIcons={[
               { label: t(lang, "mail"), badge: mailBadge, art: iconMail, go: () => goOther("mail") },
               { label: t(lang, "password"), badge: 0, art: iconGift, go: () => goOther("password") },

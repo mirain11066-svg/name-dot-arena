@@ -737,7 +737,7 @@ export function playCoinTick(progress: number) {
 // 同じ音の連打では前の再生を止めてから鳴らし直し、重ねない。
 // 先読み済みならPromiseを待たず押した瞬間に同期で鳴らす（0秒反応）。
 const activeFileSe = new Map<string, AudioBufferSourceNode>();
-export function playFileSe(url: string, volume = 0.9, maxSeconds = 0): void {
+export function playFileSe(url: string, volume = 0.9, maxSeconds = 0, playbackRate = 1): void { // nda-dial-heavy-feel-v1
   if (audioHidden()) return;
   const ctx = audioCtx();
   if (!ctx) return;
@@ -758,6 +758,7 @@ export function playFileSe(url: string, volume = 0.9, maxSeconds = 0): void {
       }
       const src = c.createBufferSource();
       src.buffer = buffer;
+      src.playbackRate.value = Math.min(1.5, Math.max(0.5, playbackRate)); // nda-dial-heavy-feel-v1
       activeFileSe.set(url, src);
       src.onended = () => {
         if (activeFileSe.get(url) === src) activeFileSe.delete(url);
