@@ -16668,6 +16668,70 @@ function genHashName(name: string): number {
   return h;
 }
 
+// nda-sp-intent-v1 (2026-12-30 未來「名前の意味・意図から
+// 効果系統を寄せる」): 「ナイチンゲールの唾液」で回復SPを
+// 狙ったのに連鎖ダメージが出た反省から、語彙・人物・物の
+// 意図をスコアで判定して系統を寄せる。明示語（回復・看護・
+// ナイチンゲール等）は強く、物（剣・盾・靴等）は中くらい、
+// 「XのY」は主名詞Yを少し重く見る。同じ名前は同じ結果
+// （決定的）。固定SPは itemEffectFor の固定判定が先で不変。
+// 所持済み生成SPは名前から導出されるため表示時に自動で寄る。
+const GEN_INTENT_RULES: [RegExp, string, number][] = [
+  // 回復・蘇生・浄化（人物・職業・場所・行為・体液まで）
+  [/蘇生|復活|還魂|生き返|よみがえ|不死鳥|フェニックス|心肺蘇生|除細動/, "revive", 16],
+  [/解毒|毒消し|万能薬|状態回復|浄化|清め|聖水|消毒|除菌|ワクチン|抗生|解熱|鎮痛/, "cleanse", 16],
+  [/回復|治癒|看護|ナイチンゲール|フローレンス|治療|ヒーラー|ヒール|ケアル|ベホマ/, "heal", 14],
+  [/ナース|医師|医者|ドクター|薬剤師|僧侶|神官|聖女|救急|病院|診療|看病|介護|リハビリ|包帯|絆創膏|湿布|点滴|輸血|手術|医療|保健|健康|手当|癒|ポーション|薬草|傷薬|きずぐすり|エリクサー|秘薬|霊薬|まんたん|げんき|生命の|命の泉|栄養|唾液|母乳|涙|汗/, "heal", 10],
+  [/薬|錠剤|カプセル|注射|目薬|軟膏|クリーム|シロップ|ドリンク|泉|雫|しずく/, "heal", 5],
+  // 攻撃
+  [/爆弾|爆裂|ダイナマイト|火薬|手榴弾|地雷|爆発|ボム|ミサイル|大砲|キャノン|破壊|粉砕|隕石|核|原子爆弾/, "bomb", 9],
+  [/狙撃|スナイパー|ライフル|ピストル|銃|弾丸|弓|矢|レーザー|ビーム|砲撃|射撃/, "snipe", 8],
+  [/雷|電撃|サンダー|稲妻|落雷|炎|火炎|フレア|ファイア|ヒート|灼熱|溶岩|マグマ/, "bomb", 6],
+  [/剣|刀|斧|槍|矛|爪|牙|武器|棍棒|ハンマー|槌|鞭|拳|格闘|斬撃|一撃|必殺|破斬|大剣|短剣|双剣|薙刀|鎌/, "atkUp", 7],
+  [/力の|怪力|筋肉|プロテイン|剛力|腕力|パワー|攻撃|アタック|オフェンス/, "atkUp", 6],
+  [/吸血|吸収|ドレイン|魂喰|命吸い/, "drain", 8],
+  // 防御
+  [/盾|鎧|防具|結界|バリア|シールド|アーマー|鉄壁|防壁|城壁|要塞|ヘルメット|兜|プロテクト|防御|守護|守り|護符|お守り|アミュレット|不屈|タスキ|鏡|ミラー|反射/, "defUp", 8],
+  [/石|岩|鉱石|金属|鉄|鋼|ダイヤ|結晶|装甲|硬い|頑丈/, "defUp", 4],
+  // すばやさ
+  [/靴|ブーツ|羽|翼|疾風|俊足|韋駄天|ハヤブサ|チーター|疾走|加速|ブースト|スピード|速さ|ランニング|スケート|自転車|風の|追い風|ターボ|ジェット/, "spdUp", 8],
+  // 状態異常
+  [/毒|ベノム|猛毒|劇毒|病気|ウイルス|細菌|腐敗|疫病|悪臭|ガス|煙幕/, "status:poison", 9],
+  [/呪い|呪符|呪文|カース|怨念|祟り/, "status:curse", 9],
+  [/麻痺|痺|しびれ|電撃麻痺/, "status:paralysis", 10],
+  [/凍結|氷結|フリーズ|絶対零度/, "status:freeze", 9],
+  [/やけど|火傷|燃焼/, "status:burn", 9],
+  [/恐怖|ホラー|悪夢|ナイトメア|絶叫/, "status:fear", 8],
+  [/混乱|幻惑|幻影|催眠|眠り|夢幻|幻/, "status:confusion", 8],
+  [/封印|封じ|封魔|拘束|鎖|枷/, "status:seal", 8],
+  [/石化|化石|石像/, "status:petrify", 8],
+  [/興奮|熱狂|フィーバー/, "status:excitement", 7],
+  [/激怒|怒り|憤怒/, "status:rage", 7],
+  [/弱体|衰弱|弱ら|デバフ|鈍足|遅延|停滞/, "allDown", 7],
+  // 全体強化
+  [/勇者|王冠|紋章|覚醒|秘宝|秘伝|宝玉|クリスタル|宝石|指輪|賢者|知識|知恵|祝福|天使|聖なる|光の|太陽/, "allUp", 5],
+];
+
+function genIntentCategory(cardName: string): string | null {
+  const normalized = cardName
+    .replace(/[ぁ-ん]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60))
+    .replace(/[\s・\-]/g, "");
+  const head = normalized.includes("ノ") ? normalized.slice(normalized.lastIndexOf("ノ") + 1) : "";
+  const scores = new Map<string, number>();
+  for (const [re, category, weight] of GEN_INTENT_RULES) {
+    if (re.test(normalized) || re.test(cardName)) {
+      const headBoost = head && re.test(head) ? 1.5 : 1;
+      scores.set(category, Math.max(scores.get(category) ?? 0, weight * headBoost));
+    }
+  }
+  let best: string | null = null;
+  let bestScore = 0;
+  for (const [category, score] of scores) {
+    if (score > bestScore) { best = category; bestScore = score; }
+  }
+  return bestScore >= 5 ? best : null;
+}
+
 // The generated-item effect for a name: category from the
 // name's meaning, exact variation fixed by name hash.
 export function genItemEffectFor(cardName: string): ItemEffectDef {
@@ -16676,6 +16740,12 @@ export function genItemEffectFor(cardName: string): ItemEffectDef {
     const pool = GEN_BY_CATEGORY.get("trap") ?? [];
     const hit = pool.find((e) => Object.values(GEN_STATUS_LABEL).some((label) => cardName.includes(label) && e.label.includes(label)));
     if (hit) return hit;
+  }
+  // nda-sp-intent-v1: 意図スコアが立つ名前は系統を寄せる。
+  const intent = genIntentCategory(cardName);
+  if (intent) {
+    const pool = GEN_BY_CATEGORY.get(intent);
+    if (pool && pool.length > 0) return pool[genHashName(cardName) % pool.length]!;
   }
   for (const [re, category] of GEN_NAME_RULES) {
     if (re.test(cardName)) {

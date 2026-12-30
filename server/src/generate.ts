@@ -7480,6 +7480,26 @@ function originalAbilityFor(rarity, rollValue) {
   const list = ORIGINAL_ABILITY_POOLS[rarity] ?? ORIGINAL_ABILITY_POOLS.normal;
   return list[Math.floor(rollValue * list.length) % list.length];
 }
+// nda-sp-intent-v1: オリジナル側も名前の意図でアビリティ系統を
+// 寄せる（主効果20系統のうち意図に合うものから決定的に選ぶ）。
+// 固定カード（speciesあり）と個別指定仕様は対象外。
+function originalIntentPrimaries(name) {
+  const n = String(name ?? "");
+  if (/ナイチンゲール|看護|ナース|医師|医者|ドクター|薬剤師|ヒーラー|僧侶|神官|聖女|救急|病院|治療|看病|介護|回復|治癒|手当|癒|ヒール|ケアル|ベホマ|ポーション|薬草|傷薬|秘薬|霊薬|包帯|絆創膏|点滴|輸血|医療|健康|唾液|母乳|涙|薬/.test(n)) return [0, 2, 15];
+  if (/盾|鎧|防具|結界|バリア|シールド|アーマー|鉄壁|防壁|城壁|要塞|防御|守護|守り|護符|お守り|不屈|装甲|頑丈/.test(n)) return [7, 9, 13, 16];
+  if (/毒|呪い|病気|ウイルス|細菌|腐敗|疫病|麻痺|凍結|やけど|恐怖|混乱|幻|封印|石化|怨念|祟り/.test(n)) return [3, 4, 18];
+  if (/剣|刀|斧|槍|矛|爪|牙|武器|棍棒|ハンマー|槌|鞭|拳|格闘|斬撃|必殺|爆弾|爆発|雷|電撃|サンダー|稲妻|炎|火炎|破壊|粉砕|怪力|筋肉|攻撃/.test(n)) return [1, 5, 6, 14];
+  if (/靴|ブーツ|羽|翼|疾風|俊足|韋駄天|ハヤブサ|チーター|疾走|加速|ブースト|スピード|速さ/.test(n)) return [6, 10, 19];
+  return null;
+}
+function originalAbilityForName(name, rarity, rollValue, rollValue2) {
+  const primaries = originalIntentPrimaries(name);
+  if (!primaries) return originalAbilityFor(rarity, rollValue);
+  const list = ORIGINAL_ABILITY_POOLS[rarity] ?? ORIGINAL_ABILITY_POOLS.normal;
+  const primary = primaries[Math.floor(rollValue * primaries.length) % primaries.length];
+  const secondary = Math.floor(rollValue2 * 10) % 10;
+  return list[(primary + secondary * 20) % list.length];
+}
 function applyGenericMechanics(gen) {
   if (gen.appearance.species)
     return gen;
@@ -7502,7 +7522,7 @@ function applyGenericMechanics(gen) {
   // nda-original-ability-200-v1: 共鳴合体は撤廃。アビリティ未定の
   // オリジナルはレアリティ別200種プールから決定的に選ぶ。
   if (!out.abilityDesc) {
-    const picked = originalAbilityFor(out.rarity, roll(2));
+    const picked = originalAbilityForName(out.name, out.rarity, roll(2), roll(7)); // nda-sp-intent-v1
     if (picked)
       out = { ...out, abilityName: picked[0], abilityDesc: picked[1] };
   }

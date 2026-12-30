@@ -4,7 +4,7 @@ import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 export const cards = sqliteTable("cards", {
   id: integer("id").primaryKey({ autoIncrement: true }),
-  name: text("name").notNull().unique(),
+  name: text("name").notNull(), // nda-sp-same-name-v1 モンスターとSPは同名共存（名前+SPかどうかで一意はDB側index）
   epithet: text("epithet").notNull(),
   classId: text("class_id").notNull(),
   elementId: text("element_id").notNull(),

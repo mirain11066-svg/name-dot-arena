@@ -545,7 +545,7 @@ function rollVictoryChestLocal() {
     if (bg) return { ...base, rewardKind, rewardLabel: `マイコレ背景「${bg.bgName}」`, rewardValue: bg.bgId };
   }
   if (rewardKind === "monster" || rewardKind === "item") {
-    const owned = new Set(s.cards.map((c) => c.name));
+    const owned = new Set(s.cards.filter((c) => rewardKind === "item" ? c.classId === "item" : c.classId !== "item").map((c) => c.name)); // nda-sp-same-name-v1
     const pool = rewardKind === "monster" ? SPECIAL_ENEMY_NAMES : ["回復ポーション","きずぐすり","毒薬","解毒剤","蘇生の羽根","爆弾","鉄の盾","疾風の羽根","力の指輪","守りのお守り"];
     for (let t = 0; t < 40; t++) {
       const name = pool[Math.floor(Math.random() * pool.length)]!;
@@ -921,7 +921,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     if (isLimitedCardName(name) || isLimitedCardName(String(args.name))) {
       throw new Error("そのカードはあいことば限定だよ。その他→あいことばから入力してね");
     }
-    const existing = s.cards.find((c) => c.name === name);
+    const existing = s.cards.find((c) => c.name === name && (mode === "item" ? c.classId === "item" : c.classId !== "item")); // nda-sp-same-name-v1 モンスターとSPは同名共存
     if (existing) {
       // nda-fixed-names-0354-v1: 所持済み固定カードは召喚時も
       // 現在の固定仕様へ更新 (ジラーチ仕様が変わらない対策)。
@@ -1095,7 +1095,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     if (isLimitedCardName(name)) {
       throw new Error("そのカードはあいことば限定だよ");
     }
-    const existing = s.cards.find((c) => c.name === name);
+    const existing = s.cards.find((c) => c.name === name && (String(f?.classId ?? "") === "item" ? c.classId === "item" : c.classId !== "item")); // nda-sp-same-name-v1
     if (existing) return { card: existing, alreadyOwned: true, cpGained: 0 };
     const clamp = (v: unknown, lo: number, hi: number) =>
       Math.max(lo, Math.min(hi, Math.round(Number(v) || lo)));

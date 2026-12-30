@@ -124,7 +124,7 @@ function personalDdl(p: string): string[] {
   return [
     `CREATE TABLE IF NOT EXISTS "${p}cards" (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
-      name TEXT NOT NULL UNIQUE, epithet TEXT NOT NULL,
+      name TEXT NOT NULL, epithet TEXT NOT NULL, -- nda-sp-same-name-v1
       class_id TEXT NOT NULL, element_id TEXT NOT NULL,
       rarity TEXT NOT NULL,
       level INTEGER NOT NULL DEFAULT 1, exp INTEGER NOT NULL DEFAULT 0,
@@ -148,6 +148,7 @@ function personalDdl(p: string): string[] {
       created_at INTEGER NOT NULL)`,
     `CREATE UNIQUE INDEX IF NOT EXISTS "${p}cards_serial_no_unique" ON "${p}cards" (serial_no)`,
     `CREATE UNIQUE INDEX IF NOT EXISTS "${p}cards_cert_code_unique" ON "${p}cards" (cert_code)`,
+    `CREATE UNIQUE INDEX IF NOT EXISTS "${p}cards_name_mode_unique" ON "${p}cards" (name, (class_id = 'item'))`,
     `CREATE TABLE IF NOT EXISTS "${p}profile" (
       id INTEGER PRIMARY KEY, coins INTEGER NOT NULL DEFAULT 0,
       user_id TEXT,
@@ -359,6 +360,50 @@ async function ensureSchema(env: Env, prefix: string): Promise<void> {
           // 虹色の大結晶 (nda-rainbow-crystal-v1)
           `ALTER TABLE "${prefix}profile" ADD COLUMN rainbow_crystals INTEGER NOT NULL DEFAULT 0`,
         ]) await env.DB.prepare(sql).run().catch(() => undefined);
+        // nda-sp-same-name-v1: 旧cards表の name UNIQUE を外し、
+        // モンスターとSPの同名共存を許す（名前+SPかどうかで一意）。
+        try {
+          const row = await env.DB.prepare(
+            "SELECT sql FROM sqlite_master WHERE type='table' AND name=?",
+          ).bind(`${prefix}cards`).first();
+          const ddl = String((row as any)?.sql ?? "");
+          if (/name\s+TEXT\s+NOT\s+NULL\s+UNIQUE/i.test(ddl)) {
+            const cols = "id,name,epithet,class_id,element_id,rarity,level,exp,hp,atk,intel,def,spd,skill1_name,skill1_power,skill1_desc,skill1_element,skill2_name,skill2_power,skill2_desc,skill2_element,ability_name,ability_desc,sub_element_id,appearance,scene,art_blob_key,serial_no,cert_code,premium,effect_sleeve,atk_boost,def_boost,spd_boost,ai_designed,wins,losses,created_at";
+            await env.DB.batch([
+              env.DB.prepare(`DROP TABLE IF EXISTS "${prefix}cards_spname_new"`),
+              env.DB.prepare(`CREATE TABLE "${prefix}cards_spname_new" (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL, epithet TEXT NOT NULL,
+                class_id TEXT NOT NULL, element_id TEXT NOT NULL,
+                rarity TEXT NOT NULL,
+                level INTEGER NOT NULL DEFAULT 1, exp INTEGER NOT NULL DEFAULT 0,
+                hp INTEGER NOT NULL, atk INTEGER NOT NULL,
+                intel INTEGER NOT NULL DEFAULT 10,
+                def INTEGER NOT NULL, spd INTEGER NOT NULL,
+                skill1_name TEXT NOT NULL, skill1_power INTEGER NOT NULL,
+                skill1_desc TEXT, skill1_element TEXT,
+                skill2_name TEXT NOT NULL, skill2_power INTEGER NOT NULL,
+                skill2_desc TEXT, skill2_element TEXT,
+                ability_name TEXT, ability_desc TEXT, sub_element_id TEXT,
+                appearance TEXT NOT NULL, scene TEXT, art_blob_key TEXT,
+                serial_no INTEGER, cert_code TEXT,
+                premium INTEGER NOT NULL DEFAULT 0,
+                effect_sleeve TEXT,
+                atk_boost INTEGER NOT NULL DEFAULT 0,
+                def_boost INTEGER NOT NULL DEFAULT 0,
+                spd_boost INTEGER NOT NULL DEFAULT 0,
+                ai_designed INTEGER NOT NULL DEFAULT 0,
+                wins INTEGER NOT NULL DEFAULT 0, losses INTEGER NOT NULL DEFAULT 0,
+                created_at INTEGER NOT NULL)`),
+              env.DB.prepare(`INSERT INTO "${prefix}cards_spname_new" (${cols}) SELECT ${cols} FROM "${prefix}cards"`),
+              env.DB.prepare(`DROP TABLE "${prefix}cards"`),
+              env.DB.prepare(`ALTER TABLE "${prefix}cards_spname_new" RENAME TO "${prefix}cards"`),
+              env.DB.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS "${prefix}cards_serial_no_unique" ON "${prefix}cards" (serial_no)`),
+              env.DB.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS "${prefix}cards_cert_code_unique" ON "${prefix}cards" (cert_code)`),
+              env.DB.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS "${prefix}cards_name_mode_unique" ON "${prefix}cards" (name, (class_id = 'item'))`),
+            ]);
+          }
+        } catch { /* 移行失敗時は旧表のまま（召喚は従来どおり） */ }
       })(),
     );
   }

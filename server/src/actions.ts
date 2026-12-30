@@ -4197,7 +4197,7 @@ async function rollVictoryChest(ctx: Ctx): Promise<VictoryChest | null> {
     if (bg) return { ...base, rewardKind, rewardLabel: `マイコレ背景「${bg.bgName}」`, rewardValue: bg.bgId };
   }
   if (rewardKind === "monster" || rewardKind === "item") {
-    const owned = new Set((await db.select({ name: schema.cards.name }).from(schema.cards)).map((r) => r.name));
+    const owned = new Set((await db.select({ name: schema.cards.name, classId: schema.cards.classId }).from(schema.cards)).filter((r) => rowMatchesMode(r, rewardKind)).map((r) => r.name)); // nda-sp-same-name-v1
     const pool = rewardKind === "monster" ? SPECIAL_ENEMY_NAMES : CHEST_ITEM_NAMES;
     for (let t = 0; t < 40; t++) {
       const name = pool[Math.floor(Math.random() * pool.length)]!;
@@ -4216,6 +4216,12 @@ async function rollVictoryChest(ctx: Ctx): Promise<VictoryChest | null> {
   const cpAmt = tier.cpMin + Math.floor(Math.random() * (tier.cpMax - tier.cpMin + 1));
   await awardCpAmount(ctx, cpAmt);
   return { ...base, rewardKind: "cp", rewardLabel: `${cpAmt}ジュエル`, rewardValue: String(cpAmt) };
+}
+
+// nda-sp-same-name-v1 (2026-12-30 未來): モンスターとSPは
+// 同じ名前でも別カードとして共存する。所持判定はmode別。
+function rowMatchesMode(row: { classId: string }, mode: string): boolean {
+  return mode === "item" ? row.classId === "item" : row.classId !== "item";
 }
 
 export const Actions = {
@@ -5023,11 +5029,11 @@ export const Actions = {
       if (isLimitedCardName(name) || isLimitedCardName(args.name)) {
         throw new Error("そのカードはあいことば限定だよ。その他→あいことばから入力してね");
       }
-      const existing = await db
+      const existingRows = await db
         .select()
         .from(schema.cards)
-        .where(eq(schema.cards.name, name))
-        .limit(1);
+        .where(eq(schema.cards.name, name));
+      const existing = existingRows.filter((r) => rowMatchesMode(r, mode)); // nda-sp-same-name-v1
       if (existing[0]) {
         // nda-original-same-name-v1: 台帳未登録の所持オリジナルは
         // そのデザイン・絵を先勝ちで台帳へ入れ、以後同名は全員
@@ -5068,11 +5074,10 @@ export const Actions = {
       // is renamed and upgraded instead of minting a second
       // copy. Summoning 「風巻祭里」 still hits the ♂ form.
       if (name === "風巻祭里（♂）") {
-        const legacy = await db
+        const legacy = (await db
           .select()
           .from(schema.cards)
-          .where(eq(schema.cards.name, "風巻祭里"))
-          .limit(1);
+          .where(eq(schema.cards.name, "風巻祭里"))).filter((r) => r.classId !== "item"); // nda-sp-same-name-v1
         if (legacy[0]) {
           const fresh = await upgradeToFixed(ctx, legacy[0]);
           return finish(fresh, true);
@@ -5109,11 +5114,10 @@ export const Actions = {
             ctx.invalidateQueries();
             return finish(row, false);
           } catch {
-            const raced = await db
+            const raced = (await db
               .select()
               .from(schema.cards)
-              .where(eq(schema.cards.name, name))
-              .limit(1);
+              .where(eq(schema.cards.name, name))).filter((r) => rowMatchesMode(r, mode)); // nda-sp-same-name-v1
             if (raced[0]) return finish(raced[0], true);
             throw new Error("カードの保存に失敗しました");
           }
@@ -5139,11 +5143,10 @@ export const Actions = {
           const canonical = canonicalNameFor(intent.name);
           const fixedGen = generateFromName(canonical);
           if (fixedGen.appearance.species) {
-            const ownedFixed = await db
+            const ownedFixed = (await db
               .select()
               .from(schema.cards)
-              .where(eq(schema.cards.name, canonical))
-              .limit(1);
+              .where(eq(schema.cards.name, canonical))).filter((r) => r.classId !== "item"); // nda-sp-same-name-v1
             if (ownedFixed[0]) {
               const fresh = await upgradeToFixed(ctx, ownedFixed[0]);
               return finish(fresh, true);
@@ -5153,11 +5156,10 @@ export const Actions = {
               ctx.invalidateQueries();
               return finish(row, false);
             } catch {
-              const raced = await db
+              const raced = (await db
                 .select()
                 .from(schema.cards)
-                .where(eq(schema.cards.name, canonical))
-                .limit(1);
+                .where(eq(schema.cards.name, canonical))).filter((r) => r.classId !== "item"); // nda-sp-same-name-v1
               if (raced[0]) return finish(raced[0], true);
               throw new Error("カードの保存に失敗しました");
             }
@@ -5201,11 +5203,10 @@ export const Actions = {
       // nda-ff20261219-v1: 生成結果の正規名が所持済みなら新規保存
       // せず、その行を新仕様・新絵へ更新して返す。
       if (mode === "monster" && gen.name !== name) {
-        const ownedGen = await db
+        const ownedGen = (await db
           .select()
           .from(schema.cards)
-          .where(eq(schema.cards.name, gen.name))
-          .limit(1);
+          .where(eq(schema.cards.name, gen.name))).filter((r) => r.classId !== "item"); // nda-sp-same-name-v1
         if (ownedGen[0]) return finish(await upgradeToFixed(ctx, ownedGen[0]), true);
       }
       try {
@@ -5236,17 +5237,15 @@ export const Actions = {
       } catch {
         // nda-ff20261219-v1: 別名召喚で正規名の所持行と衝突した
         // 場合は正規名側を引いて更新して返す（保存失敗にしない）。
-        const raced = await db
+        const raced = (await db
           .select()
           .from(schema.cards)
-          .where(eq(schema.cards.name, gen.name))
-          .limit(1);
+          .where(eq(schema.cards.name, gen.name))).filter((r) => rowMatchesMode(r, mode)); // nda-sp-same-name-v1
         if (raced[0]) return finish(await upgradeToFixed(ctx, raced[0]), true);
-        const raced2 = await db
+        const raced2 = (await db
           .select()
           .from(schema.cards)
-          .where(eq(schema.cards.name, summonName))
-          .limit(1);
+          .where(eq(schema.cards.name, summonName))).filter((r) => rowMatchesMode(r, mode)); // nda-sp-same-name-v1
         if (raced2[0]) return finish(raced2[0], true);
         throw new Error("カードの保存に失敗しました");
       }
@@ -5607,11 +5606,10 @@ export const Actions = {
       if (isLimitedCardName(name)) {
         throw new Error("そのカードはあいことば限定だよ");
       }
-      const existing = await db
+      const existing = (await db
         .select()
         .from(schema.cards)
-        .where(eq(schema.cards.name, name))
-        .limit(1);
+        .where(eq(schema.cards.name, name))).filter((r) => rowMatchesMode(r, String((f as any).classId ?? "") === "item" ? "item" : "monster")); // nda-sp-same-name-v1
       if (existing[0]) return { card: await toCard(ctx, existing[0]), alreadyOwned: true, cpGained: 0, summonEnergy: (await readEnergy(ctx)).energy };
       await requireEnergy(ctx);
       // The payload comes from another player's card, so every field is
