@@ -20901,3 +20901,22 @@ body:has(.gacha-dial-closeup) .rivals-nav { filter: brightness(.5) saturate(.85)
 @media (prefers-reduced-motion: reduce) {
   .castle-town-bg, .topbar, .rivals-nav { transition: none; }
 }
+
+/* nda-fx-assets-v1 (2026-12-31): ウォータ/ウィンド/クリティカル
+   素材ストリップのsteps再生。最終フレームで透明化して残らない。 */
+/* img幅=フレーム数×容器幅なので、-100%移動=全フレーム分。
+   steps(フレーム数)で1段=ちょうど1フレームになる（最終段は
+   透明化済みの空白）。 */
+@keyframes nda-strip-slide {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}
+@keyframes nda-strip-fade {
+  0% { opacity: 0; }
+  10% { opacity: 1; }
+  82% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nda-sprite-strip, .nda-sprite-strip img { animation-duration: 0.01s !important; }
+}
