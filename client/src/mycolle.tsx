@@ -24,7 +24,7 @@
 // のロック表示だけにし、絵ファイルも読み込まない。入手済みと
 // デフォルト10種だけ表示・選択できる。宝箱入手時の開示は維持。
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, type ApiResponse } from "./api";
 import { CardTile } from "./card";
@@ -709,6 +709,11 @@ function MyColleEditor({
   const [editIndex, setEditIndex] = useState<number | null>(null);
   const [pickedOnly, setPickedOnly] = useState(false);
   const [showCount, setShowCount] = useState(60);
+  // nda-edit-nav-hide-v1: 編集中は下部ナビを隠す（誤タップ防止）
+  useEffect(() => {
+    document.body.dataset.ndaEditing = "1";
+    return () => { delete document.body.dataset.ndaEditing; };
+  }, []);
   const pickedSet = useMemo(() => new Set(picked), [picked]);
   const byId = useMemo(() => new Map(cards.map((c) => [c.id, c])), [cards]);
   const filtered = useMemo(() => {
@@ -788,7 +793,7 @@ function MyColleEditor({
   );
 
   return (
-    <section aria-label="マイコレ編集" className="rounded-[24px] p-3" style={panelStyle}>
+    <section aria-label="マイコレ編集" className="rounded-[24px] p-3 pb-[calc(var(--shell-bottom,0px)+28px)]" style={panelStyle}>
       {saveBar(true)}
       <input
         value={name}

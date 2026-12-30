@@ -329,7 +329,10 @@ if (ndaBuild && window.self === window.top) { // nda-iframe-boot-v5 iframeでは
   // 押した直後に新版検知のリロードが走ると、読み込み失敗画面に
   // なってチュートリアルが始まらなかった。終わってから更新する。
   const inTutorial = () =>
-    !!document.querySelector(".nda-conv-root");
+    // nda-story-save-atomic-v1: ストーリー会話中（勝利後会話含む）も
+    // 自動更新を割り込ませない。進行は勝利時点で保存済みだが、
+    // 会話途中で飛ぶとクリア演出・報酬受取が途切れる。
+    !!document.querySelector(".nda-conv-root, [data-nda-conv-window]");
   // nda-no-update-during-gacha-v1: ガチャ生成・開封・候補選択中は
   // 自動更新リロードもバナーも出さない（開封が飛ぶ事故防止）。
   const inGacha = () =>

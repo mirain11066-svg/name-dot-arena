@@ -178,7 +178,7 @@ export function MissionsView() {
       )}
       {gotCard && (
         <div
-          className="nda-mission-card-get-v1 fixed inset-0 z-[130] overflow-y-auto px-3 pb-8 pt-[max(1rem,env(safe-area-inset-top))]"
+          className="nda-mission-card-get-v1 fixed inset-0 z-[130] overflow-y-auto px-3 pb-[calc(var(--shell-bottom,0px)+96px)] pt-[max(1rem,env(safe-area-inset-top))]"
           style={{ background: "rgba(10,8,24,0.62)" }}
           role="dialog"
           aria-modal="true"
@@ -192,7 +192,7 @@ export function MissionsView() {
             <p className="font-dot mt-3 text-center text-[16px] font-bold text-white" style={{ textShadow: "0 2px 0 rgba(0,0,0,0.65)" }}>
               カードを入手した！
             </p>
-            <div className="mx-auto mt-3 w-full max-w-md">
+            <div className="sticky bottom-[calc(var(--shell-bottom,0px)+76px)] z-30 mx-auto mt-3 w-full max-w-md">
               <button
                 type="button"
                 autoFocus

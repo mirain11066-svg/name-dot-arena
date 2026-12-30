@@ -152,6 +152,7 @@ function defenseOfRaw(c: {
   name: string; hp: number; atk: number; spd: number;
   classId?: string; elementId?: string; subElementId?: string | null;
   cardLv?: number;
+  defBoost?: number; // nda-def-boost-apply-v1 強化分もぼうぎょに含める
   epithet?: string; abilityName?: string | null; skill1Name?: string;
   appearance?: { species?: string } | null;
 }): number {
@@ -258,7 +259,11 @@ function defenseOfRaw(c: {
   return clamp(def, 15, 48) + lvBonus;
 }
 export function defenseOf(c: Parameters<typeof defenseOfRaw>[0]): number {
-  return clampAbsStat(defenseOfRaw(c)); // nda-abs-stat-max-255-v1
+  // nda-def-boost-apply-v1: カチコチメロン強化(defBoost)は
+  // サーバーがdefへ加算して送るが、クライアントはdefenseOfで
+  // 再計算するため、ここで足さないと詳細・戦闘表示・被ダメージ
+  // 計算のどれにも効かなかった（25→35表示なのに25のまま）。
+  return clampAbsStat(defenseOfRaw(c) + (c.defBoost ?? 0)); // nda-abs-stat-max-255-v1
 }
 
 export function normalizeDescText(t: string | null | undefined): string {

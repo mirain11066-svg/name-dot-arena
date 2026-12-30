@@ -476,15 +476,24 @@ function rollVictoryChestLocal() {
     s.claimedQuests.push("chest-title-lucky"); s.titleId = "lucky";
     return { ...base, rewardKind, rewardLabel: "称号「ラッキーマン」", rewardValue: "lucky" };
   }
+  // nda-chest-owned-bg-bgm-v1: 所持済み背景・BGMは再抽選しない
   if (rewardKind === "homeBg") {
     const opts = [{ v: "bright", n: "明るい城下町" }, { v: "castle", n: "城下町" }, { v: "none", n: "白" }];
-    const o = opts[Math.floor(Math.random() * opts.length)]!;
-    return { ...base, rewardKind, rewardLabel: `ホーム背景「${o.n}」`, rewardValue: o.v };
+    const unowned = opts.filter((o) => !s.claimedQuests.includes(`chest-homebg-${o.v}`));
+    if (unowned.length) {
+      const o = unowned[Math.floor(Math.random() * unowned.length)]!;
+      s.claimedQuests.push(`chest-homebg-${o.v}`);
+      return { ...base, rewardKind, rewardLabel: `ホーム背景「${o.n}」`, rewardValue: o.v };
+    }
   }
   if (rewardKind === "homeBgm") {
     const names = ["いつもの曲","Forget-Me-Not","Spell And Hearth","コンビニコーヒー","Midnight BGM","Firefly Stream","ChillLofi"];
-    const idx = Math.floor(Math.random() * names.length);
-    return { ...base, rewardKind, rewardLabel: `ホームBGM「${names[idx]}」`, rewardValue: String(idx) };
+    const unowned = names.map((n, i) => ({ n, i })).filter((x) => !s.claimedQuests.includes(`chest-homebgm-${x.i}`));
+    if (unowned.length) {
+      const x = unowned[Math.floor(Math.random() * unowned.length)]!;
+      s.claimedQuests.push(`chest-homebgm-${x.i}`);
+      return { ...base, rewardKind, rewardLabel: `ホームBGM「${x.n}」`, rewardValue: String(x.i) };
+    }
   }
   if (rewardKind === "mycolle") {
     const bg = rollMyColleChestLocal(true);
