@@ -5215,7 +5215,8 @@ export const Actions = {
             const row = await insertGenerated(ctx, canonicalGen, true);
             ctx.invalidateQueries();
             return finish(row, false);
-          } catch {
+          } catch (e) {
+            if (isOwnedByOtherError(e)) throw e; // nda-world-unique-owner-v1
             const raced = (await db
               .select()
               .from(schema.cards)
@@ -5257,7 +5258,8 @@ export const Actions = {
               const row = await insertGenerated(ctx, fixedGen);
               ctx.invalidateQueries();
               return finish(row, false);
-            } catch {
+            } catch (e) {
+              if (isOwnedByOtherError(e)) throw e; // nda-world-unique-owner-v1
               const raced = (await db
                 .select()
                 .from(schema.cards)
@@ -5336,7 +5338,8 @@ export const Actions = {
         // real picture lands and swaps in.
         ctx.invalidateQueries();
         return finish(row, false);
-      } catch {
+      } catch (e) {
+        if (isOwnedByOtherError(e)) throw e; // nda-world-unique-owner-v1
         // nda-ff20261219-v1: 別名召喚で正規名の所持行と衝突した
         // 場合は正規名側を引いて更新して返す（保存失敗にしない）。
         const raced = (await db
