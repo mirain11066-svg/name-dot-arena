@@ -644,6 +644,34 @@ function GachaLineCutin({ lines, totalMs, label, onDone }: {
   const doneRef = useRef(false);
   const onDoneRef = useRef(onDone);
   onDoneRef.current = onDone;
+  // nda-cutin-click-shield-v2 (2026-12-30 未來指摘「ガチャ
+  // カットインでクリックまたはタップをするとカードタブに
+  // 勝手に移動してガチャ結果が表示されない」): 450ms盾だけ
+  // では、盾のフェード中に押してunmount後に離したタップや
+  // iOSゴーストクリックが、inert解除後の下部ナビへ届いて
+  // カードタブへ遷移し、入手画面が見えなくなっていた。
+  // カットイン終了直後900msは下部ナビ／上部バーへの
+  // click・pointerup・touchendをcapture段階で吸収する。
+  // 入手画面自体のボタンは塞がない。
+  function finishCutin() {
+    const block = (e: Event) => {
+      const t = e.target as HTMLElement | null;
+      if (t && typeof t.closest === "function" && t.closest(".rivals-nav, .topbar")) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+      }
+    };
+    window.addEventListener("click", block, true);
+    window.addEventListener("pointerup", block, true);
+    window.addEventListener("touchend", block, true);
+    window.setTimeout(() => {
+      window.removeEventListener("click", block, true);
+      window.removeEventListener("pointerup", block, true);
+      window.removeEventListener("touchend", block, true);
+    }, 900);
+    onDoneRef.current();
+  }
   useEffect(() => {
     const started = performance.now();
     const timer = window.setInterval(() => {
@@ -652,31 +680,32 @@ function GachaLineCutin({ lines, totalMs, label, onDone }: {
       if (ms >= totalMs && !doneRef.current) {
         doneRef.current = true;
         window.clearInterval(timer);
-        onDoneRef.current();
+        finishCutin();
       }
     }, 40);
     return () => window.clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [totalMs]);
   const skipTimerRef = useRef<number | null>(null);
   useEffect(() => () => {
     if (skipTimerRef.current !== null) window.clearTimeout(skipTimerRef.current);
   }, []);
-  const skip = (e: ReactMouseEvent) => {
+  const skip = (e: { preventDefault: () => void; stopPropagation: () => void }) => {
     e.preventDefault();
     e.stopPropagation();
     if (elapsed < 900 || doneRef.current) return;
     doneRef.current = true;
     setSkipping(true);
-    skipTimerRef.current = window.setTimeout(() => onDoneRef.current(), 450);
+    skipTimerRef.current = window.setTimeout(finishCutin, 450);
   };
   return createPortal(
     <button
       type="button"
       className={`nda-futon-cutin font-dot${skipping ? " nda-futon-cutin--skipping" : ""}`}
       aria-label={label}
-      onPointerDown={(e) => e.stopPropagation()}
-      onPointerUp={(e) => e.stopPropagation()}
-      onClick={skip}
+      onPointerDown={skip}
+      onPointerUp={(e) => { e.preventDefault(); e.stopPropagation(); }}
+      onClick={(e) => { e.preventDefault(); e.stopPropagation(); if (e.detail === 0) skip(e); }}
     >
       <span className="nda-futon-cutin-rays" aria-hidden="true" />
       <span className="nda-futon-cutin-band" aria-hidden="true" />
