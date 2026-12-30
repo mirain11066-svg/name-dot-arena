@@ -20861,3 +20861,43 @@ html[data-nda-fps="30"] .title-v4 .title-hero-card-frame:not(.is-spinning) { ani
   .title-v4 .tv4-fan-card::after,
   .title-v4 .title-hero-card-frame:not(.is-spinning) { animation: none !important; }
 }
+
+/* nda-gacha-fulldark-v1 (2026-12-30 未來「ガチャ中の後ろの
+   暗い背景を全画面に」): 排出演出の暗幕(.nda-eject-veil)は
+   舞台(.gacha-stage)の矩形の中だけに収まり、上下左右の
+   城下町背景・上部UI・下部UIが明るいまま残っていた。
+   暗幕の影を画面いっぱいへ広げ、演出中は全画面背景と
+   上部・下部UIも一緒に落として、暗い背景が全画面に
+   つながる形にする。ダイヤルどアップ(固定・全画面)も
+   透明背景をやめて同じ暗い背景を全画面に敷く。
+   機体・排出カード・「回せ！」・生成中プレートは暗幕の
+   上のまま。末尾固定。 */
+.gacha-stage--charge, .gacha-stage--materialize { contain: none !important; }
+.nda-eject-veil {
+  background: radial-gradient(ellipse 72% 62% at 50% 52%, rgba(24,14,2,.18) 46%, rgba(16,10,28,.72) 100%) !important;
+}
+/* 暗幕の影は演出枠(.gacha-cinema、overflow:hiddenで中身の
+   影は切れる)自体に付けて舞台の外まで広げる。 */
+.nda-eject-cinema { box-shadow: 0 0 0 100vmax rgba(10,7,22,.72); }
+.castle-town-bg, .topbar, .rivals-nav { transition: filter .45s ease; }
+body:has(.nda-eject-cinema) .castle-town-bg,
+body:has(.gacha-dial-closeup) .castle-town-bg { filter: brightness(.38) saturate(.85); }
+body:has(.nda-eject-cinema) .topbar,
+body:has(.nda-eject-cinema) .rivals-nav,
+body:has(.gacha-dial-closeup) .topbar,
+body:has(.gacha-dial-closeup) .rivals-nav { filter: brightness(.5) saturate(.85); }
+/* ダイヤルどアップは通常フロー内の要素なので、暗い背景は
+   固定配置の疑似要素で全画面に敷き、ダイヤルと「回せ！」は
+   その上に置く。 */
+.gacha-dial-closeup { background: transparent !important; }
+.gacha-dial-closeup::before {
+  content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 90% 62% at 50% 44%, rgba(255,243,196,.28), rgba(122,74,0,.30) 52%, rgba(13,9,26,.78) 100%),
+    linear-gradient(180deg, rgba(13,9,26,.72), rgba(24,14,2,.80));
+}
+.gacha-dial-closeup > .gacha-dial-big,
+.gacha-dial-closeup > .gacha-dial-closeup-hint { position: relative; z-index: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .castle-town-bg, .topbar, .rivals-nav { transition: none; }
+}
