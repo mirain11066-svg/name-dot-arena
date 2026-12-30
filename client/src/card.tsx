@@ -8901,16 +8901,8 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
                 style={{ padding: compact ? 6 : 10, zIndex: 3 }}
               >
                 <span
-                  className="font-dot rounded-full px-3 py-0.5"
-                  style={{
-                    fontSize: 11 * fs + 4,
-                    letterSpacing: "0.3em",
-                    color: "#2a1c00",
-                    background: "linear-gradient(180deg, #fff7cc, #ffe98a 40%, #f4c92f 75%, #d9a91f)",
-                    border: "1px solid rgba(120,80,0,0.65)",
-                    boxShadow:
-                      "0 2px 8px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -1px 0 rgba(120,80,0,0.55), 0 0 10px rgba(244,201,47,0.45)",
-                  }}
+                  className="nda-sp-card-chip"
+                  style={{ fontSize: 11 * fs + 4 }}
                 >
                   SPカード
                 </span>

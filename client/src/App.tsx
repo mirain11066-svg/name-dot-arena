@@ -5007,7 +5007,7 @@ function CollectionView({
               </button>
             </div>
             ) : (
-            <div className="mx-auto w-full max-w-md">
+            <div className="nda-detail-actions mx-auto w-full max-w-md">
             <div className="mt-3 flex gap-2">
               <button
                 type="button"

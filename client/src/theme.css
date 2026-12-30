@@ -20084,3 +20084,64 @@ body[data-nda-editing="1"] .rivals-nav{display:none!important}
   background: linear-gradient(180deg, #ffb03a, #f07d1a);
   box-shadow: 0 2px 0 rgba(110,79,8,.9), 0 0 10px rgba(244,160,47,.65);
 }
+
+/* nda-sp-card-chip-v1: SPカード左上ラベルをゲーム風ドット札に。
+   滑らかな丸ピルをやめ、階段状に欠けた四隅・硬い影・
+   ディザ模様の金地・ドット書体で統一する（入手/詳細/
+   コレクション=card.tsx、バトル=battle.tsx 共通）。 */
+.nda-sp-card-chip {
+  position: relative;
+  display: inline-block;
+  padding: 3px 11px 4px 13px;
+  font-family: "DotGothic16", "Hiragino Kaku Gothic ProN", sans-serif;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #3a2400;
+  letter-spacing: 0.14em;
+  text-shadow: 1px 1px 0 rgba(255,247,204,.9);
+  background:
+    repeating-conic-gradient(rgba(120,80,0,.14) 0% 25%, transparent 0% 50%) 0 0 / 4px 4px,
+    linear-gradient(180deg, #fff3b0 0 18%, #ffe98a 18% 42%, #f4c92f 42% 78%, #d9a91f 78% 100%);
+  clip-path: polygon(4px 0, calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px, calc(100% - 2px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px), calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px), 0 4px, 2px 4px, 2px 2px, 4px 2px);
+  filter: drop-shadow(2px 2px 0 rgba(58,36,0,.85)) drop-shadow(0 0 6px rgba(244,201,47,.45));
+  image-rendering: pixelated;
+}
+.nda-sp-card-chip::before,
+.nda-sp-card-chip::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 4px; height: 4px;
+  margin-top: -2px;
+  background: #8a5a00;
+  box-shadow: inset 1px 1px 0 #fff7cc;
+}
+.nda-sp-card-chip::before { left: 4px; }
+.nda-sp-card-chip::after { right: 4px; }
+.nda-sp-card-chip--sm { padding: 2px 9px 3px 11px; }
+
+/* nda-collection-detail-pc-actions-v1 (2026-12-30 未來「パソコン版の
+   コレクションカードだが、下の保存プレビュー、コピーなどのものが
+   見えない」): PCではカード最大化の高さ予算が下部ボタン分を
+   含んでおらず、保存/削除/コードをコピー/プレビュー/お気に入り/
+   シェア/閉じるがスクロール先に沈んで見えなかった。カードと
+   詳細パネルの高さ予算から操作ボタン分を差し引き、さらに
+   操作メニュー自体をスクロール枠の下端に sticky 固定して、
+   横長画面でも常に画面内に見える形にする。スマホは従来通り。 */
+@media (min-width: 1024px) {
+  .collection-detail-scroll .detail-cardcol {
+    width: min(720px, 50vw, max(240px, calc(8px + (var(--nda-detail-avail) - 236px) * 5 / 7))) !important;
+  }
+  .collection-detail-scroll .detail-panel--dqw {
+    max-height: calc(var(--nda-detail-avail) - 220px) !important;
+  }
+  .collection-detail-scroll .nda-detail-actions {
+    position: sticky !important;
+    bottom: 0 !important;
+    z-index: 7 !important;
+    padding: 8px 10px 10px !important;
+    border-radius: 14px !important;
+    background: linear-gradient(180deg, rgba(8,10,24,.72), rgba(8,10,24,.94) 30%) !important;
+    box-shadow: 0 -8px 24px rgba(0,0,0,.45) !important;
+  }
+}
