@@ -927,7 +927,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     }
     if (base.length === 0) {
       const fixed = generateFromName(typed);
-      if (fixed.appearance.species) base = [{ name: fixed.name, work: WORK_BY_SPECIES[fixed.appearance.species] ?? fixed.name.match(/[（(]([^）)]+)[）)]/)?.[1] ?? "固定カード" }]; // nda-candidate-work-v1
+      if (fixed.appearance.species) base = [{ name: fixed.name, work: WORK_BY_SPECIES[fixed.appearance.species] ?? fixed.name.match(/[（(]([^）)]+)[）)]/)?.[1] ?? fixed.epithet ?? fixed.name }]; // nda-candidate-work-v2
     }
     return {
       candidates: base.map((c) => ({ ...c, ownedByOther: false })),
@@ -1512,9 +1512,8 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
       const rewardCard = def.rewardCardName ? (nemurin20261230Card(def.rewardCardName) ?? sorcerer20261228Card(def.rewardCardName)) : LIMITED_CARD; // nda-nemurin-mission-v1
       const existing = s.cards.find((c) => c.name === rewardCard.name && c.classId !== "item"); // nda-same-name-reward-v1
       if (existing) { alreadyOwned = true; card = existing; s.coins += 1000; cpGained = 1000; }
-      // nda-world-unique-owner-v1: ローカルでは報酬カードを確定
-      // せず、ジュエル代替にする。
-      else { alreadyOwned = true; s.coins += 1000; cpGained = 1000; }
+      // nda-mission-unique-exempt-v1: ミッション入手は誰でも所持可。
+      else { card = ensureBoxArt(insertCard(rewardCard as never)); }
     }
     save();
     return { rewardLabel: def.rewardLabel, ticketsGained: def.tickets, cpGained, card, alreadyOwned };

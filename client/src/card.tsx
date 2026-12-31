@@ -1094,15 +1094,15 @@ function SkillBanner({
   } as const;
   const elementChip = (
     <span
-      className="shrink-0 font-bold"
+      className="nda-el-name shrink-0 font-bold"
       style={{
         padding: compact ? "1px 4px" : "1px 4px",
         fontSize: compact ? "clamp(7.5px, 7.1cqw, 8.5px)" : "clamp(8px, 2.8cqw, 9.5px)",
         borderRadius: 5,
-        background: `linear-gradient(180deg, rgba(255,255,255,0.42), transparent 48%), ${ELEMENT_COLORS[element] ?? "#5a6890"}`,
-        border: element === "dark" ? "2px solid rgba(255,255,255,0.9)" : "2px solid #0b0f22",
-        boxShadow: "2px 2px 0 rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.45)",
-        color: element === "dark" ? "#ffffff" : "#0a0f24", textShadow: element === "dark" ? "0 0 3px #fff, 1px 0 0 #fff, -1px 0 0 #fff, 0 1px 0 #fff, 0 -1px 0 #fff" : undefined, // nda-darkness-readable-v1
+        background: element === "dark" ? "#101014" : `linear-gradient(180deg, rgba(255,255,255,0.42), transparent 48%), ${ELEMENT_COLORS[element] ?? "#5a6890"}`, // nda-darkness-nogloss-v1
+        border: "2px solid #000000",
+        boxShadow: element === "dark" ? "2px 2px 0 rgba(0,0,0,0.45)" : "2px 2px 0 rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.45)",
+        color: "#ffffff",
       }}
     >
       {ELEMENT_NAMES[element] ?? element}
@@ -3291,32 +3291,32 @@ function CardViewInner({
               </span>
             </div>
             <span
-              className="nda-card-elchip px-1.5 py-0.5 font-bold"
+              className="nda-el-name nda-card-elchip px-1.5 py-0.5 font-bold"
               style={{
                 flexShrink: 0,
                 whiteSpace: "nowrap",
                 fontSize: 9.5,
                 borderRadius: 6,
-                background: `linear-gradient(180deg, rgba(255,255,255,0.42), transparent 48%), ${ec}`,
-                border: fighter.elementId === "dark" ? "2px solid rgba(255,255,255,0.9)" : "2px solid #0b0f22",
+                background: fighter.elementId=== "dark" ? "#101014" : `linear-gradient(180deg, rgba(255,255,255,0.42), transparent 48%), ${ec}` , // nda-darkness-nogloss-v1
+                border: "2px solid #000000",
                 boxShadow: "2px 2px 0 rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.45)",
-                color: fighter.elementId === "dark" ? "#ffffff" : "#0a0f24", textShadow: fighter.elementId === "dark" ? "0 0 3px #fff, 1px 0 0 #fff, -1px 0 0 #fff, 0 1px 0 #fff, 0 -1px 0 #fff" : undefined, // nda-darkness-readable-v1
+                color: "#ffffff",
               }}
             >
               {ELEMENT_NAMES[fighter.elementId] ?? fighter.elementId}
             </span>
             {fighter.subElementId && ELEMENT_NAMES[fighter.subElementId] !== ELEMENT_NAMES[fighter.elementId] && (
               <span
-                className="nda-card-elchip px-1.5 py-0.5 font-bold"
+                className="nda-el-name nda-card-elchip px-1.5 py-0.5 font-bold"
                 style={{
                   flexShrink: 0,
                   whiteSpace: "nowrap",
                   fontSize: 9.5,
                   borderRadius: 6,
-                  background: `linear-gradient(180deg, rgba(255,255,255,0.42), transparent 48%), ${ELEMENT_COLORS[fighter.subElementId] ?? "#5a6890"}`,
-                  border: fighter.subElementId === "dark" ? "2px solid rgba(255,255,255,0.9)" : "2px solid #0b0f22",
+                  background: fighter.subElementId=== "dark" ? "#101014" : `linear-gradient(180deg, rgba(255,255,255,0.42), transparent 48%), ${ELEMENT_COLORS[fighter.subElementId] ?? "#5a6890"}` , // nda-darkness-nogloss-v1
+                  border: "2px solid #000000",
                   boxShadow: "2px 2px 0 rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.45)",
-                  color: fighter.subElementId === "dark" ? "#ffffff" : "#0a0f24", textShadow: fighter.subElementId === "dark" ? "0 0 3px #fff, 1px 0 0 #fff, -1px 0 0 #fff, 0 1px 0 #fff, 0 -1px 0 #fff" : undefined, // nda-darkness-readable-v1
+                  color: "#ffffff",
                 }}
               >
                 {ELEMENT_NAMES[fighter.subElementId] ?? fighter.subElementId}
@@ -3615,11 +3615,11 @@ function CardViewInner({
                     </p>
                     <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11.5px] font-bold">
                       <span
-                        className="rounded-md px-1.5 py-0.5 font-dot"
+                        className="nda-el-name rounded-md px-1.5 py-0.5 font-dot"
                         style={{
-                          background: `linear-gradient(180deg, rgba(255,255,255,0.42), transparent 48%), ${ELEMENT_COLORS[el] ?? "#5a6890"}`,
-                          border: el === "dark" ? "1.5px solid rgba(255,255,255,0.9)" : "1.5px solid #0b0f22",
-                          color: el === "dark" ? "#ffffff" : "#0a0f24", textShadow: el === "dark" ? "0 0 3px #fff, 1px 0 0 #fff, -1px 0 0 #fff, 0 1px 0 #fff, 0 -1px 0 #fff" : undefined, // nda-darkness-readable-v1
+                          background: el=== "dark" ? "#101014" : `linear-gradient(180deg, rgba(255,255,255,0.42), transparent 48%), ${ELEMENT_COLORS[el] ?? "#5a6890"}` , // nda-darkness-nogloss-v1
+                          border: "1.5px solid #000000",
+                          color: "#ffffff",
                         }}
                       >
                         {ELEMENT_NAMES[el] ?? el}

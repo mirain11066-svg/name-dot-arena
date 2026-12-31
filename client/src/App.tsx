@@ -2827,6 +2827,10 @@ function SummonView({
     }
   }
   const rarityUp = !!(summoned && ejectFxRef.current?.rarityUp && ejectTier >= 1);
+  // nda-rarityup-final-fixed-v1 (2027-01-01 未來指示): 演出で下位に
+  // 見せても、最終表示・実レアリティは固定カード本来の値のまま。
+  // summoned.card.rarity は書き換えない。割れた後のバッジは必ずこれ。
+  const finalRarity = summoned?.card.rarity;
   const fakeTier = ejectTier >= 4 ? ejectTier - 2 : Math.max(0, ejectTier - 1);
   const fakeRarity = ["normal", "rare", "sr", "ultra", "legend", "lr"][fakeTier] ?? "normal";
   // 割れる前は下位レアリティの色・派手さで見せる（予兆で
@@ -3297,7 +3301,7 @@ function SummonView({
                 </span>
               )}
               {summoned && rarityUp && (
-                <span className="nda-rarityup" aria-hidden="true" role="img" aria-label={`レアリティアップ！${RARITY_LABEL[summoned.card.rarity] ?? ""}`}>
+                <span className="nda-rarityup" aria-hidden="true" role="img" aria-label={`レアリティアップ！${RARITY_LABEL[finalRarity ?? summoned.card.rarity] ?? ""}`} data-nda-rarityup-final={finalRarity}>
                   <span className="nda-rarityup-fake" style={{ filter: `drop-shadow(0 0 ${8 + fakeTier * 8}px ${preColor})` }}>
                     <RarityBadgeImg rarity={fakeRarity} size={50 + fakeTier * 11} style={{ display: "block", margin: "0 auto" }} />
                     <svg className="nda-rarityup-cracks" viewBox="0 0 100 100" aria-hidden="true">
@@ -3316,7 +3320,7 @@ function SummonView({
                     );
                   })}
                   <span className="nda-rarityup-real" style={{ filter: `drop-shadow(0 0 ${14 + ejectTier * 10}px ${ejectColor})` }}>
-                    <RarityBadgeImg rarity={summoned.card.rarity} size={58 + ejectTier * 12} style={{ display: "block", margin: "0 auto" }} />
+                    <RarityBadgeImg rarity={finalRarity ?? summoned.card.rarity} size={58 + ejectTier * 12} style={{ display: "block", margin: "0 auto" }} />
                   </span>
                   <DopaBanner kind="rarity-up" className="nda-rarityup-banner" />
                 </span>

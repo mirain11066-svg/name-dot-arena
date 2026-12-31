@@ -2306,13 +2306,13 @@ async function toCard(ctx: Ctx, row: CardRow) {
   };
 }
 
-async function insertGenerated(ctx: Ctx, gen0: GeneratedCard, aiDesigned = false) {
+async function insertGenerated(ctx: Ctx, gen0: GeneratedCard, aiDesigned = false, opts?: { exemptUnique?: boolean }) { // nda-mission-unique-exempt-v1
   const gen = stripCardTextFields(normalizeOriginalSkills(gen0)); // nda-original-skill-fix-v1 nda-internal-text-strip-v1 保存前に直す
   const db = ctx.db<typeof schema>();
   // nda-world-unique-owner-v1: 全取得経路（ガチャ・ミッション・
   // あいことば・宝箱・QR・スコア報酬）はここを通る。他プレイヤー
   // 所持なら保存前に止める。保存失敗時は新規確保分だけ巻き戻す。
-  const claimedNew = await claimCardOwnership(ctx, gen, "acquire");
+  const claimedNew = opts?.exemptUnique ? false : await claimCardOwnership(ctx, gen, "acquire"); // nda-mission-unique-exempt-v1 ミッション入手は世界1人制限の対象外・所有権も記録しない
   let result;
   try {
     result = await db
@@ -5002,7 +5002,7 @@ export const Actions = {
         // 候補選択を出す（オリジナル生成も選べるように）。
         const fixed = generateFromName(args.name);
         if (fixed.appearance.species) {
-          base = [{ name: fixed.name, work: WORK_BY_SPECIES[fixed.appearance.species] ?? fixed.name.match(/[（(]([^）)]+)[）)]/)?.[1] ?? "固定カード" }]; // nda-candidate-work-v1
+          base = [{ name: fixed.name, work: WORK_BY_SPECIES[fixed.appearance.species] ?? fixed.name.match(/[（(]([^）)]+)[）)]/)?.[1] ?? fixed.epithet ?? fixed.name }]; // nda-candidate-work-v2 作品名が無い分は二つ名で具体的に
         }
       }
       const candidates = await Promise.all(base.map(async (c) => ({
@@ -6658,15 +6658,9 @@ export const Actions = {
           card = await toCard(ctx, existing[0]);
           cpGained = await awardCpAmount(ctx, 1000);
         } else {
-          try {
-            card = await toCard(ctx, await insertGenerated(ctx, rewardCard));
-          } catch (e) {
-            // nda-world-unique-owner-v1: 報酬カードが他プレイヤー
-            // 所持なら、ミッション報酬はジュエル代替にする。
-            if (!isOwnedByOtherError(e)) throw e;
-            alreadyOwned = true;
-            cpGained += await awardCpAmount(ctx, 1000);
-          }
+          // nda-mission-unique-exempt-v1 (2027-01-01 未來指示):
+          // ミッションで手に入るカードは誰でも所持できる。
+          card = await toCard(ctx, await insertGenerated(ctx, rewardCard, false, { exemptUnique: true }));
         }
       }
       ctx.invalidateQueries();

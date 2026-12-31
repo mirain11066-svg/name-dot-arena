@@ -21616,3 +21616,49 @@ html[data-nda-fps="30"] .nda-dopa-rays,html[data-nda-fps="30"] .nda-rarityup-con
   background:#fff;box-shadow:8px -12px #fff,12px -12px #fff,4px -8px #fff,8px -8px #fff,0 -4px #fff,4px -4px #fff,-4px 0 #fff,0 4px #fff,4px 4px #fff,4px 8px #fff,8px 8px #fff,8px 12px #fff,12px 12px #fff;
   transform:translate(-4px,0);filter:drop-shadow(2px 2px 0 rgba(0,0,0,.45))}
 .nda-pixel-arrow--right{transform:translate(4px,0) scaleX(-1)}
+
+/* nda-dotui-settings-fps-v1 (2027-01-01 未來指示): 設定内・最初のFPS選択もゲーム風ドット。
+   nda-el-name-blackwhite-v1: 属性名は黒枠白文字（ダークネス含む、光沢なし）。
+   nda-jewel-dopa-v1: ジュエル数カウント・フォントを超ドパ。 */
+.nda-other-remove-v1 section{border-radius:0 !important;clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px),0 12px);
+  background:radial-gradient(rgba(217,154,18,.16) 1.4px,transparent 2px) 0 0/10px 10px,linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8) !important;
+  box-shadow:0 6px 0 rgba(110,79,8,.9) !important}
+.nda-other-remove-v1 .other-heading{text-shadow:2px 2px 0 #ffe98a}
+.nda-other-remove-v1 h3{text-shadow:1.5px 1.5px 0 #ffe98a}
+.nda-other-remove-v1 button{border-radius:0 !important;clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,0 calc(100% - 7px),0 7px)}
+.nda-other-remove-v1 button:active{transform:translateY(2px)}
+.nda-other-remove-v1 .nda-lang-v2__btn{background:radial-gradient(rgba(56,189,248,.22) 1.2px,transparent 1.8px) 0 0/9px 9px,linear-gradient(180deg,#ffffff,#dff2ff);box-shadow:0 4px 0 #9fc6de}
+.nda-other-remove-v1 .nda-lang-v2__btn.is-selected{background:radial-gradient(rgba(255,255,255,.5) 1.2px,transparent 1.8px) 0 0/9px 9px,linear-gradient(180deg,#ffe98a,#f4c92f);box-shadow:0 5px 0 #a87b14}
+.nda-other-remove-v1 input[type="range"]{accent-color:#e8a91c;image-rendering:pixelated}
+.nda-perf-guide-v1>div{border-radius:0 !important;clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 14px,100% calc(100% - 14px),calc(100% - 14px) 100%,14px 100%,0 calc(100% - 14px),0 14px);
+  background:radial-gradient(rgba(217,154,18,.18) 1.4px,transparent 2px) 0 0/10px 10px,linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8) !important}
+.nda-perf-guide-v1 h2{text-shadow:2px 2px 0 #ffe98a}
+.nda-perf-guide-v1 button{border-radius:0 !important;clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 9px,100% calc(100% - 9px),calc(100% - 9px) 100%,9px 100%,0 calc(100% - 9px),0 9px)}
+.nda-perf-guide-v1 button[role="radio"]{background-image:radial-gradient(rgba(255,255,255,.35) 1.2px,transparent 1.8px);background-size:9px 9px}
+.nda-el-name,.detail-chip{color:#ffffff !important;border-color:#000000 !important;
+  text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000 !important}
+.topbar-cp .nda-cp-num{font-size:20px !important;font-weight:900;letter-spacing:.02em;color:#ffd76a !important;text-shadow:1.5px 0 0 #5a3200,-1.5px 0 0 #5a3200,0 1.5px 0 #5a3200,0 -1.5px 0 #5a3200,0 3px 0 rgba(90,50,0,.6),0 0 12px rgba(244,201,47,.85) !important}
+@media (max-width:420px){.topbar-cp .nda-cp-num{font-size:16.5px !important}}
+.cp-number-pop{animation:nda-jewel-dopa-pop .22s ease-in-out infinite alternate !important}
+@keyframes nda-jewel-dopa-pop{from{transform:scale(1) rotate(-2deg)}to{transform:scale(1.38) rotate(2deg)}}
+.cp-gain-floater{font-size:22px !important;font-weight:900;color:#ffe98a !important;text-shadow:1.5px 0 0 #5a3200,-1.5px 0 0 #5a3200,0 2px 0 #5a3200,0 0 14px rgba(244,201,47,.95) !important}
+
+/* nda-collection-gold-dopa-v1 / nda-deck-sky-dopa-v1 (2027-01-01 未來指示) */
+.nda-collection-pop [role="tab"],.nda-collection-quick>button,.nda-collection-pager>button,.nda-collection-pager select{
+  background:radial-gradient(rgba(255,255,255,.45) 1.2px,transparent 1.8px) 0 0/9px 9px,linear-gradient(180deg,#fff6c8,#ffe98a 35%,#f4c92f 70%,#e8860c) !important;
+  color:#4a2c00 !important;border:2.5px solid #8a5a00 !important;
+  box-shadow:0 4px 0 #6e4f08,0 0 14px rgba(244,201,47,.55),inset 0 1px 0 #fff !important;
+  text-shadow:1px 1px 0 rgba(255,255,255,.7)}
+.nda-collection-pop [role="tab"][aria-selected="true"]{
+  background:radial-gradient(rgba(255,255,255,.55) 1.3px,transparent 1.9px) 0 0/9px 9px,linear-gradient(180deg,#fffbe0,#ffe98a 30%,#f7b733 65%,#d97706) !important;
+  box-shadow:0 5px 0 #6e4f08,0 0 22px rgba(244,201,47,.95),inset 0 1px 0 #fff !important}
+.nda-collection-pop .collection-progress-fill{background:linear-gradient(90deg,#e8860c,#f4c92f,#fff6c8,#f4c92f) !important;box-shadow:0 0 12px rgba(244,201,47,.9)}
+.nda-collection-page-count,.nda-collection-total{background:linear-gradient(180deg,#fff6c8,#f4c92f) !important;border:2.5px solid #8a5a00 !important;box-shadow:0 3px 0 #6e4f08,0 0 12px rgba(244,201,47,.6) !important}
+.deck-edit-screen [role="tab"],.deck-editing-screen [role="tab"],.nda-deck-pick-tab,.deck-save-bar button,.deck-edit-screen button,.deck-editing-screen .deck-save-bar button{
+  background:radial-gradient(rgba(255,255,255,.5) 1.2px,transparent 1.8px) 0 0/9px 9px,linear-gradient(180deg,#e0f6ff,#a8dcff 35%,#38bdf8 70%,#0284c7) !important;
+  color:#082f49 !important;border:2.5px solid #0369a1 !important;
+  box-shadow:0 4px 0 #075985,0 0 14px rgba(56,189,248,.55),inset 0 1px 0 #fff !important;
+  text-shadow:1px 1px 0 rgba(255,255,255,.7)}
+.nda-deck-pick-tab--on,.deck-editing-screen [role="tab"][aria-selected="true"]{
+  background:radial-gradient(rgba(255,255,255,.6) 1.3px,transparent 1.9px) 0 0/9px 9px,linear-gradient(180deg,#f0fbff,#bae6fd 30%,#38bdf8 65%,#0369a1) !important;
+  box-shadow:0 5px 0 #075985,0 0 22px rgba(56,189,248,.95),inset 0 1px 0 #fff !important}
