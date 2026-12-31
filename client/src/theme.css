@@ -20991,3 +20991,6 @@ body:has(.gacha-dial-closeup) .rivals-nav { filter: brightness(.5) saturate(.85)
 
 /* nda-death-wisp-visible-v1: カード箱の外で人魂を最前面に */
 .nda-death-wisp--card { z-index: 70; pointer-events: none; }
+
+/* nda-death-wisp-v2: HP0の間、人魂が繰り返し浮かび上がる */
+.nda-death-wisp--loop { width: 118%; top: 40%; animation: nda-death-wisp-rise 1.7s ease-out infinite; }
