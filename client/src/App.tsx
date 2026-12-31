@@ -2715,6 +2715,53 @@ function SummonView({
     }
   }, []);
 
+  // nda-gacha-eject-fx-v1 (2026-12-31): ダイヤル回し切り→排出→
+  // 入手の盛り上げ。尺は伸ばさず（phase遷移は従来どおり）、
+  // 既存の排出4.2秒の中でレアリティ色のオーラ・光柱・衝撃輪・
+  // 星バースト・上昇粒子・機体の震えを同時に出す。N/R控えめ、
+  // SR/SSR中、UR/LR最大。360度回し切る前の排出は従来どおり無し。
+  const chargeStartRef = useRef(0);
+  const prevPhaseRef = useRef(phase);
+  if (phase === "charge" && prevPhaseRef.current !== "charge" && prevPhaseRef.current !== "materialize") {
+    chargeStartRef.current = performance.now();
+  }
+  prevPhaseRef.current = phase;
+  const ejectTier = summoned
+    ? (({ normal: 0, rare: 1, sr: 2, super: 2, ultra: 3, ssr: 3, legend: 4, lr: 5 } as Record<string, number>)[summoned.card.rarity] ?? 1)
+    : -1;
+  const ejectColor = summoned ? (RARITY_COLOR[summoned.card.rarity] ?? "#38bdf8") : "#ffd76a";
+  // 裏返り（排出アニメ約58%＝2.44秒）にバーストを合わせる。
+  // サーバー応答が遅れてレアリティ判明が裏返り後なら即出す。
+  // 遅延は1回だけ固定し、再描画でアニメが巻き戻らないようにする。
+  const ejectFxRef = useRef<{ key: string; delay: number } | null>(null);
+  if (summoned && (phase === "charge" || phase === "materialize")) {
+    const key = `${summoned.card.id}:${chargeStartRef.current}`;
+    if (ejectFxRef.current?.key !== key) {
+      const elapsed = chargeStartRef.current ? performance.now() - chargeStartRef.current : 2450;
+      ejectFxRef.current = { key, delay: Math.max(0, Math.min(2450, 2450 - elapsed)) };
+    }
+  }
+  const ejectDelay = ejectFxRef.current?.delay ?? 0;
+  const ejectFlipFxForRef = useRef("");
+  useEffect(() => {
+    if (!summoned || (phase !== "charge" && phase !== "materialize")) return;
+    const key = `${summoned.card.id}:${chargeStartRef.current}`;
+    if (ejectFlipFxForRef.current === key) return;
+    ejectFlipFxForRef.current = key;
+    const tier = ejectTier;
+    const t = window.setTimeout(() => {
+      if (tier >= 4) playCoinFanfare();
+      else if (tier >= 2) playCoinTick(1.25);
+      try {
+        if (window.matchMedia?.("(pointer: coarse)").matches) {
+          navigator.vibrate?.(tier >= 4 ? [24, 40, 24, 40, 80] : tier >= 2 ? [18, 40, 36] : [12]);
+        }
+      } catch { /* no haptics */ }
+    }, ejectDelay);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [summoned?.card.id, phase]);
+
   const accent = summoned
     ? summoned.card.rarity === "normal" || summoned.card.rarity === "rare"
       ? (ELEMENT_COLORS[summoned.card.elementId] ?? "#38bdf8")
@@ -2896,7 +2943,8 @@ function SummonView({
             and the rarity plate. */}
         <div
           className={`gacha-stage gacha-stage--castle-town gacha-stage--${phase}${phase === "idle" && mode === "name" && name.trim() ? " gacha-stage--ready" : ""}`}
-          style={{ ["--gacha-accent" as string]: accent, ["--nda-stage-freeze-h" as string]: stageFreezeH ? `${stageFreezeH}px` : undefined, ...(stageFreezeH > 0 && (ticketFeed || insertedKind) ? { height: stageFreezeH, flex: "none" } : {}) } as CSSProperties}
+          data-eject-tier={ejectTier >= 0 ? ejectTier : undefined}
+          style={{ ["--gacha-accent" as string]: accent, ["--eject-rc" as string]: ejectColor, ["--eject-delay" as string]: `${ejectDelay}ms`, ["--nda-stage-freeze-h" as string]: stageFreezeH ? `${stageFreezeH}px` : undefined, ...(stageFreezeH > 0 && (ticketFeed || insertedKind) ? { height: stageFreezeH, flex: "none" } : {}) } as CSSProperties}
         >
           <img src={castleTownBg} alt="" aria-hidden="true" className="gacha-stage-bg gacha-stage-bg--castle-town" draggable={false} />
           <div className="gacha-light-shaft" aria-hidden="true" />
@@ -2961,21 +3009,62 @@ function SummonView({
             </button>
           </div>
           {(phase === "charge" || phase === "materialize") && (
-            <div className="gacha-cinema nda-eject-cinema" aria-hidden="true">
+            <div className="gacha-cinema nda-eject-cinema" aria-hidden="true" data-eject-tier={ejectTier >= 0 ? ejectTier : undefined}>
               {/* nda-eject-v1 (2026-12-19): ダイヤル後の旧演出は全廃。
                   機体が震える→下の口(排出口)からカードがせり上がる
-                  →中央へ浮いて裏返る→レアリティ表示、だけの一本道。 */}
+                  →中央へ浮いて裏返る→レアリティ表示、だけの一本道。
+                  nda-gacha-eject-fx-v1: その一本道のまま、レアリティ
+                  色の予兆（オーラ・光柱・上昇粒子）→裏返りの衝撃輪・
+                  星バーストを重ねる。尺は従来どおり。 */}
               <span className="nda-eject-veil" aria-hidden="true" />
               <span className="nda-eject-tray-glow" aria-hidden="true" />
-              
+              {/* ダイヤル回し切りの「ガコン」を排出口の輪と火花でつなぐ */}
+              <span className="nda-eject-clunk" aria-hidden="true" />
+              <span className="nda-eject-clunk nda-eject-clunk--2" aria-hidden="true" />
+              {Array.from({ length: 10 }, (_, i) => (
+                <span key={`clunk-spark-${i}`} className="nda-eject-clunk-spark" aria-hidden="true"
+                  style={{ left: `${38 + ((i * 29) % 25)}%`, animationDelay: `${0.08 + (i % 5) * 0.07}s`, ["--cx" as string]: `${((i * 37) % 90) - 45}px` } as CSSProperties} />
+              ))}
+              {summoned && ejectTier >= 0 && (
+                <>
+                  <span className="nda-eject-aura" aria-hidden="true"
+                    style={{ background: `radial-gradient(circle, #ffffff 0%, ${ejectColor}cc 34%, ${ejectColor}55 58%, transparent 72%)`, animationDelay: `${Math.max(0, ejectDelay - 1150)}ms`, ["--eject-aura-o" as string]: String(0.34 + ejectTier * 0.13) } as CSSProperties} />
+                  {ejectTier >= 2 && (
+                    <span className="nda-eject-pillar" aria-hidden="true"
+                      style={{ background: `linear-gradient(180deg, transparent 0%, ${ejectColor}66 30%, #ffffffd9 72%, #ffffff 100%)`, width: `${34 + ejectTier * 9}%`, animationDelay: `${Math.max(0, ejectDelay - 650)}ms` }} />
+                  )}
+                  {ejectTier >= 2 && Array.from({ length: ejectTier * 4 }, (_, i) => (
+                    <span key={`rise-${i}`} className="nda-eject-rise" aria-hidden="true"
+                      style={{ left: `${30 + ((i * 41) % 41)}%`, width: 4 + ((i * 7) % 6), height: 4 + ((i * 7) % 6), background: i % 3 === 0 ? "#ffffff" : ejectColor, animationDelay: `${Math.max(0, ejectDelay - 1050) + (i % 8) * 95}ms`, ["--rx" as string]: `${((i * 31) % 70) - 35}px` } as CSSProperties} />
+                  ))}
+                  {Array.from({ length: ejectTier >= 1 ? Math.min(4, ejectTier) : 0 }, (_, i) => (
+                    <span key={`ring-${i}`} className="nda-eject-ring" aria-hidden="true"
+                      style={{ border: `${3 + ejectTier}px solid ${i % 2 ? "#ffffff" : ejectColor}`, boxShadow: `0 0 ${16 + ejectTier * 8}px ${ejectColor}, inset 0 0 24px ${ejectColor}77`, animationDelay: `${ejectDelay + i * 130}ms` }} />
+                  ))}
+                  {Array.from({ length: 6 + ejectTier * 5 }, (_, i) => {
+                    const count = 6 + ejectTier * 5;
+                    const angle = (i / count) * Math.PI * 2 + (i % 3) * 0.17;
+                    const dist = 105 + ejectTier * 22 + ((i * 29) % 80);
+                    const size = 9 + ((i * 13) % 13) + ejectTier * 2;
+                    return (
+                      <span key={`burst-${i}`} className="nda-eject-burst" aria-hidden="true"
+                        style={{ width: size, height: size, background: summoned.card.rarity === "lr" ? `hsl(${(i * 47) % 360} 95% 72%)` : [ejectColor, "#ffd76a", "#ffffff", "#f49ac1"][i % 4], filter: `drop-shadow(0 0 7px ${ejectColor})`, animationDelay: `${ejectDelay + (i % 5) * 32}ms`, ["--dx" as string]: `${Math.round(Math.cos(angle) * dist)}px`, ["--dy" as string]: `${Math.round(Math.sin(angle) * dist * 1.12)}px` } as CSSProperties} />
+                    );
+                  })}
+                  {ejectTier >= 4 && (
+                    <span className="nda-eject-flash2" aria-hidden="true"
+                      style={{ background: `radial-gradient(circle at 50% 42%, #ffffff 0%, ${ejectColor}99 38%, transparent 70%)`, animationDelay: `${ejectDelay + 170}ms` }} />
+                  )}
+                </>
+              )}
               <span className="nda-eject-card font-dot" aria-hidden="true"><i>？</i></span>
               <span className="nda-eject-flash" aria-hidden="true" />
               {[0,1,2,3,4,5,6,7].map((i) => (
                 <span key={i} className="nda-eject-spark" aria-hidden="true" style={{ ["--i" as string]: i } as CSSProperties} />
               ))}
               {summoned && (
-                <span className="nda-eject-rarity" aria-hidden="true">
-                  <RarityBadgeImg rarity={summoned.card.rarity} size={72} style={{ display: "block", margin: "0 auto" }} />{/* nda-gacha-wait-plate-v1 ダイヤ型バッジは小さく全表示・見切れなし */}
+                <span className="nda-eject-rarity" aria-hidden="true" style={{ filter: `drop-shadow(0 0 ${8 + ejectTier * 6}px ${ejectColor})` }}>
+                  <RarityBadgeImg rarity={summoned.card.rarity} size={56 + ejectTier * 8} style={{ display: "block", margin: "0 auto" }} />{/* nda-gacha-wait-plate-v1 ダイヤ型バッジは小さく全表示・見切れなし */}
                 </span>
               )}
             </div>
@@ -3041,6 +3130,7 @@ function SummonView({
       {phase === "revealed" && summoned ? (
         <div
           className={`summon-reveal relative mx-auto mt-1 w-full summon-reveal--detail`}
+          data-eject-tier={ejectTier >= 0 ? ejectTier : undefined}
           style={{
             // After a summon, ONLY the card (and its action
             // buttons) is on screen, sized so the whole thing
