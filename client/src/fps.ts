@@ -40,14 +40,15 @@ export function hpTickIntervalMs(): number {
     : 0;
 }
 
-// 初回スマホ案内 (nda-perf-guide-v1): チュートリアル前に
-// パフォーマンス設定を選んでもらう。一度見たら出さない。
+// 初回案内 (nda-perf-guide-v1 + nda-fps-first-v1 2026-12-31
+// 未來指示「FPS決めを言語選択の次に最初に出す」): スマホ限定を
+// やめ、全端末で初回に一度だけ出す。一度決めたら出さない。
 const GUIDE_KEY = "nda-perf-guide-v1";
 export function shouldShowPerfGuide(): boolean {
   try {
     if (window.localStorage.getItem(GUIDE_KEY)) return false;
   } catch { return false; }
-  return window.matchMedia?.("(max-width: 820px)").matches === true;
+  return true;
 }
 export function markPerfGuideSeen(): void {
   try { window.localStorage.setItem(GUIDE_KEY, "1"); } catch { /* ignore */ }
