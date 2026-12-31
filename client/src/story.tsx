@@ -252,14 +252,47 @@ import gachaTicket from "./assets/ui-gacha-ticket.webp";
 import chestOpenSe from "./assets/chest-open-se.mp3";
 import cardGetCoinSe from "./assets/card-get-coin.mp3";
 import { audioCtx, loadAudioBuffer, playCoinFanfare, playFileSe, playTypeBlip, seBus, unlockAudio } from "./audio"; // nda-name-to-fadein-silence-v1 無音中に平原BGMを先読みだけする
-import reiNormal from "./assets/rei2-normal.webp";
-import reiAdmire from "./assets/rei2-admire.webp";
-import reiSurprise from "./assets/rei2-surprise.webp";
-import reiTroubled from "./assets/rei2-troubled.webp";
-import reiResolve from "./assets/rei2-resolve.webp";
-import reiShy from "./assets/rei2-shy.webp";
-import reiThink from "./assets/rei2-think.webp";
-import reiJump from "./assets/rei2-jump.webp";
+// nda-rei-mouth-v1 (2027-01-01 未來指示「表情差分増やして。レイの
+// メッセージで差分とテキストに合わせて口がパクパク」): レイv7絵を
+// 土台に通常・笑顔・驚き・真剣・大笑い・困り・照れ・決意の8差分、
+// 各差分に口閉じ／口開きを用意。文字送りの進行に合わせて開閉する。
+import reiNormal from "./assets/rei3-normal.webp";
+import reiNormalOpen from "./assets/rei3-normal-open.webp";
+import reiSmile from "./assets/rei3-smile.webp";
+import reiSmileOpen from "./assets/rei3-smile-open.webp";
+import reiSurprise from "./assets/rei3-surprise.webp";
+import reiSurpriseOpen from "./assets/rei3-surprise-open.webp";
+import reiSerious from "./assets/rei3-serious.webp";
+import reiSeriousOpen from "./assets/rei3-serious-open.webp";
+import reiLaugh from "./assets/rei3-laugh.webp";
+import reiLaughOpen from "./assets/rei3-laugh-open.webp";
+import reiTroubled from "./assets/rei3-troubled.webp";
+import reiTroubledOpen from "./assets/rei3-troubled-open.webp";
+import reiShy from "./assets/rei3-shy.webp";
+import reiShyOpen from "./assets/rei3-shy-open.webp";
+import reiResolve from "./assets/rei3-resolve.webp";
+import reiResolveOpen from "./assets/rei3-resolve-open.webp";
+type ReiExpr = "normal" | "smile" | "surprise" | "serious" | "laugh" | "troubled" | "shy" | "resolve";
+const REI_FACES: Record<ReiExpr, { closed: string; open: string }> = {
+  normal: { closed: reiNormal, open: reiNormalOpen },
+  smile: { closed: reiSmile, open: reiSmileOpen },
+  surprise: { closed: reiSurprise, open: reiSurpriseOpen },
+  serious: { closed: reiSerious, open: reiSeriousOpen },
+  laugh: { closed: reiLaugh, open: reiLaughOpen },
+  troubled: { closed: reiTroubled, open: reiTroubledOpen },
+  shy: { closed: reiShy, open: reiShyOpen },
+  resolve: { closed: reiResolve, open: reiResolveOpen },
+};
+function reiExprFor(text: string): ReiExpr {
+  if (/はは|あはは|笑|楽しかった|よかった|やった|やったよ/.test(text)) return "laugh";
+  if (/えっ|ええ|なに|何|まさか|来た|危な|うわ|なんだ|すごい景色|広い/.test(text)) return "surprise";
+  if (/寒い|暑い|心配|大丈夫か|平気|怖|負けた|未熟|認められてない|ひどい|誰がこんな|霧|まずそう|見てない/.test(text)) return "troubled";
+  if (/行こう|守る|終わらせ|任せ|決着|戦|急ごう|覚悟|頑張る|役に立|頼んだ|終わらせよう|取り戻す|下りよう|抜けよう/.test(text)) return "resolve";
+  if (/ありがとう|照|うれし|嬉し|うらやましい|お願い|連れてって|ついていきたい/.test(text)) return "shy";
+  if (/すご|憧|かっこ|勝|見事|気持ちいい|楽し|自慢|一人前|妖精がついて/.test(text)) return "smile";
+  if (/だろう|かな|のか|なぜ|結局|分かった|原因|中心|騒ぎ|匂い|気がする|みたいだ|はずだ/.test(text)) return "serious";
+  return "normal";
+}
 import faceLumiHappy from "./assets/story-face-lumi-happy.webp"; // nda-lumi-v1 レイの妖精ルミ
 import faceLumiShock from "./assets/story-face-lumi-shock.webp";
 import faceLumiWorry from "./assets/story-face-lumi-worry.webp";
@@ -501,16 +534,7 @@ function kyleFaceFor(who: string, text: string, scene: string): string {
 function faceFor(who: string, text: string, scene: string): string | null {
   if (who === "チュリア" || (who === "???" && scene !== "kyle-in")) return churiaFaceFor(who, text, scene);
   if (who === "カイル" || (who === "???" && scene === "kyle-in")) return kyleFaceFor(who, text, scene);
-  if (who === "レイ") {
-    if (/すご|憧|かっこ|やった|勝|見事/.test(text)) return reiAdmire;
-    if (/えっ|なに|何|まさか|来た|危な/.test(text)) return reiSurprise;
-    if (/チュリア|ほんと|平気|大丈夫か|心配/.test(text)) return reiTroubled;
-    if (/行こう|守る|終わらせ|任せ|決着|戦/.test(text)) return reiResolve;
-    if (/ありがとう|照|うれし/.test(text)) return reiShy;
-    if (/だろう|かな|のか|なぜ|結局/.test(text)) return reiThink;
-    if (/はは|笑|よかった/.test(text)) return reiJump;
-    return reiNormal;
-  }
+  if (who === "レイ") return REI_FACES[reiExprFor(text)].closed; // nda-rei-mouth-v1 口開きは描画側で文字送りに合わせて切替
   if (who === "ルミ") {
     if (/えっ|なに|何|まさか|来た|危な|大変/.test(text)) return faceLumiShock;
     if (/気をつけ|大丈夫|心配|平気|霧|寒|熱/.test(text)) return faceLumiWorry;
@@ -2054,18 +2078,18 @@ const movieLines = (p: string): Line[] => [
 ];
 
 // ---- ADV部品 ----
-function TypeText({ text, forceFull, onDone, dark, speed = 1 }: { text: string; forceFull: boolean; onDone: (d: boolean) => void; dark?: boolean; speed?: number }) { // nda-story-skip-speed-v1
+function TypeText({ text, forceFull, onDone, dark, speed = 1, onProgress }: { text: string; forceFull: boolean; onDone: (d: boolean) => void; dark?: boolean; speed?: number; onProgress?: (shown: number) => void }) { // nda-story-skip-speed-v1 / nda-rei-mouth-v1
   const [shown, setShown] = useState(0);
   const done = shown >= text.length;
   useEffect(() => { onDone(done); }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (forceFull) setShown(text.length); }, [forceFull, text]);
+  useEffect(() => { if (forceFull) { setShown(text.length); onProgress?.(text.length); } }, [forceFull, text]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     setShown(0);
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setShown(text.length); return; }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setShown(text.length); onProgress?.(text.length); return; }
     let n = 0;
     const id = window.setInterval(() => {
       n = Math.min(text.length, n + 1);
-      setShown(n);
+      setShown(n); onProgress?.(n); // nda-rei-mouth-v1 文字送りと口パク同期
       const ch = text[n - 1];
       if (ch && ch !== " " && ch !== "　") { try { playTypeBlip(); } catch { /* ignore */ } }
       if (n >= text.length) window.clearInterval(id);
@@ -2209,6 +2233,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
   const advDoneRef = useRef<(() => void) | null>(null);
   const [lineDone, setLineDone] = useState(false);
   const [forceFull, setForceFull] = useState(false);
+  const [reiMouthOpen, setReiMouthOpen] = useState(false); // nda-rei-mouth-v1
   // 会話AUTO：オン中は1行約5秒で自動送り（選択肢では止まる）
   const [autoAdv, setAutoAdv] = useState(() => {
     try { return localStorage.getItem("nda-story-auto-v1") === "1"; } catch { return false; }
@@ -2235,6 +2260,10 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
       return nv;
     });
   }, []);
+  useEffect(() => { // nda-rei-mouth-v1 口開閉でちらつかないよう先読み
+    if (!adv?.cast.some((c) => c.who === "レイ")) return;
+    for (const f of Object.values(REI_FACES)) { const a = new Image(); a.src = f.closed; const b = new Image(); b.src = f.open; }
+  }, [adv?.cast]);
   const startAdv = useCallback((lines: Line[], bg: string, cast: Cast[], onDone: () => void, opts?: { dark?: boolean; skippable?: boolean }) => {
     advDoneRef.current = onDone;
     setForceFull(false); setLineDone(false);
@@ -3016,11 +3045,14 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
             {adv.cast.map((c, i) => {
               const speaking = resolveWho(line) === c.who && !!line.who;
               // チュリア・カイルは他者・地の文の間もシーンに反応して表情を変える
+              const reiExpr = c.who === "レイ" && speaking ? reiExprFor(line.text) : null; // nda-rei-mouth-v1
               const face = c.who === "チュリア"
                 ? churiaFaceFor(line.who, line.text, scene)
                 : c.who === "カイル"
                   ? kyleFaceFor(line.who, line.text, scene)
-                  : speaking ? (faceFor(line.who, line.text, scene) ?? c.img) : c.img;
+                  : reiExpr
+                    ? (reiMouthOpen ? REI_FACES[reiExpr].open : REI_FACES[reiExpr].closed)
+                    : speaking ? (faceFor(line.who, line.text, scene) ?? c.img) : c.img;
               // カイル・メリアは実際に登場する行より前は一切出さない。
               // 登場行＝本人の初台詞／カイルはkyle-in／メリアはmeria
               // 場面／レイが名前を呼んで気づく行、のうち最も早いもの。
@@ -3062,7 +3094,7 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
               const side = sideOf.get(c.who) ?? c.side;
               const flip = side !== c.side;
               const alone = visibleWho.size <= 1;
-              const humanWidth = c.who === "カイル" ? 62 : 56;
+              const humanWidth = c.who === "カイル" ? 62 : c.who === "レイ" ? 52 : 56; // nda-rei-mouth-v1 レイ新絵は縦長
               const slot = c.small
                 ? side === "left"
                   ? { left: alone ? "16%" : "5%", bottom: "22%", width: "18%" }
@@ -3078,6 +3110,8 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                 <div key={`${c.who}-${i}`} aria-hidden="true"
                   data-nda-story-cast="v3-two" data-who={c.who} data-side={side}
                   data-speaking={speaking && onStage ? "1" : wasPrev && onStage ? "prev" : "0"}
+                  data-nda-rei-mouth={reiExpr ? (reiMouthOpen ? "open" : "closed") : undefined}
+                  data-nda-rei-expr={reiExpr ?? undefined}
                   className="pointer-events-none absolute select-none"
                   style={{
                     left: slot.left, bottom: slot.bottom, width: slot.width,
@@ -3193,7 +3227,12 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
                 style={{ background: `repeating-linear-gradient(90deg, ${convPalette(line.who).edge} 0 7px, rgba(255,255,255,.85) 7px 14px)`, opacity: isDark ? 0.5 : 0.9 }} />
               <p key={`line-${adv.idx}`} className="relative text-[19px] font-bold leading-[1.65]"
                 style={{ color: isDark ? "#f3e5c0" : "#4a3200", animation: "ndaAdvRise .28s ease both" }}>
-                <TypeText key={`${adv.idx}-${line.text}`} text={line.text} forceFull={forceFull} onDone={setLineDone} dark={isDark} speed={advSpeed} />
+                <TypeText key={`${adv.idx}-${line.text}`} text={line.text} forceFull={forceFull} onDone={setLineDone} dark={isDark} speed={advSpeed}
+                  onProgress={(shown) => { // nda-rei-mouth-v1 レイの台詞だけ、文字送り3文字ごとに口を開閉（句読点・空白・表示完了では閉じる）
+                    if (line.who !== "レイ" || shown <= 0 || shown >= line.text.length) { setReiMouthOpen(false); return; }
+                    const ch = line.text[shown - 1];
+                    setReiMouthOpen(!/[、。！？…・\s「」『』]/.test(ch) && Math.floor((shown - 1) / 3) % 2 === 0);
+                  }} />
               </p>
               {lineDone && !(line.choice && adv.picked?.[adv.idx] == null) && (
                 <span aria-hidden="true" className="absolute bottom-2 right-5 text-[18px] font-black"
