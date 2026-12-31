@@ -989,11 +989,11 @@ function SummonCardDetail({ card, meta }: { card: Card; meta?: string }) {
         <strong><SkillRubyName name={card.epithet} /></strong>
       </p>
       <div className="dqw-chips">
-        <span className="detail-chip" style={{ background: ELEMENT_COLORS[card.elementId] ?? "#8d99b8", color: "#0a0f24" }}>
+        <span className="detail-chip" style={{ background: ELEMENT_COLORS[card.elementId] ?? "#8d99b8", color: card.elementId === "dark" ? "#ffffff" : "#0a0f24" }}>
           {ELEMENT_NAMES[card.elementId] ?? card.elementId}
         </span>
         {card.subElementId && ELEMENT_NAMES[card.subElementId] !== ELEMENT_NAMES[card.elementId] && (
-          <span className="detail-chip" style={{ background: ELEMENT_COLORS[card.subElementId] ?? "#8d99b8", color: "#0a0f24" }}>
+          <span className="detail-chip" style={{ background: ELEMENT_COLORS[card.subElementId] ?? "#8d99b8", color: card.subElementId === "dark" ? "#ffffff" : "#0a0f24" }}>
             {ELEMENT_NAMES[card.subElementId] ?? card.subElementId}
           </span>
         )}
