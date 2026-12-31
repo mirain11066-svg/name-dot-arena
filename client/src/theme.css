@@ -20920,3 +20920,55 @@ body:has(.gacha-dial-closeup) .rivals-nav { filter: brightness(.5) saturate(.85)
 @media (prefers-reduced-motion: reduce) {
   .nda-sprite-strip, .nda-sprite-strip img { animation-duration: 0.01s !important; }
 }
+
+/* nda-dmg-jersey10-v1 (2026-12-31): Jersey 10 (SIL OFL 1.1)
+   数字サブセット。ダメージ=夕日グラデ、回復=黄緑→緑、
+   背景なし数字だけ (WEAK札・クリティカルラベルは維持)。 */
+@font-face {
+  font-family: "Jersey 10";
+  src: url("data:font/woff2;base64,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") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+.nda-jersey-digits {
+  font-family: "Jersey 10", "DotGothic16", monospace;
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(20,10,2,0.9)) drop-shadow(0 0 6px rgba(244,83,42,0.45));
+}
+.nda-jersey-digits--heal {
+  filter: drop-shadow(0 2px 0 rgba(6,40,14,0.9)) drop-shadow(0 0 6px rgba(62,207,90,0.5));
+}
+.dmg-burst--plain {
+  background: none !important;
+  clip-path: none !important;
+  min-width: 0;
+  padding: 0;
+  filter: none;
+}
+.dmg-burst--plain .dmg-burst-crit {
+  color: #ffd94a;
+  text-shadow: 0 2px 0 rgba(90,26,0,0.95), 0 0 10px rgba(244,140,26,0.8);
+}
+/* nda-fx-elements-v2: 死亡時の人魂が浮かび上がる */
+.nda-death-wisp {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  width: 58%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  animation: nda-death-wisp-rise 0.95s ease-out both;
+}
+@keyframes nda-death-wisp-rise {
+  0% { opacity: 0; transform: translate(-50%, -38%) scale(0.7); }
+  18% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -118%) scale(1.05); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nda-death-wisp { animation-duration: 0.01s; }
+}
