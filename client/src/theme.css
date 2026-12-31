@@ -21662,3 +21662,81 @@ html[data-nda-fps="30"] .nda-dopa-rays,html[data-nda-fps="30"] .nda-rarityup-con
 .nda-deck-pick-tab--on,.deck-editing-screen [role="tab"][aria-selected="true"]{
   background:radial-gradient(rgba(255,255,255,.6) 1.3px,transparent 1.9px) 0 0/9px 9px,linear-gradient(180deg,#f0fbff,#bae6fd 30%,#38bdf8 65%,#0369a1) !important;
   box-shadow:0 5px 0 #075985,0 0 22px rgba(56,189,248,.95),inset 0 1px 0 #fff !important}
+
+/* nda-hub-entry-dopa-v1 (2027-01-01 未來指示「コレクションらデッキ編成の件はここのこと」):
+   カード画面の入口2つ。コレクション入口=ドパ金、デッキ編成入口=ドパ水色。
+   中身の画面の金/水色 (nda-collection-gold-dopa-v1 / nda-deck-sky-dopa-v1) は維持。 */
+.hub-entry--collection{
+  background:
+    radial-gradient(rgba(255,255,255,.55) 1.4px,transparent 2px) 0 0/9px 9px,
+    linear-gradient(180deg,#fffbe0 0,#ffe98a 30%,#f4c92f 62%,#e8860c 100%) !important;
+  border:3px solid #8a5a00 !important;border-radius:0 !important;
+  clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px),0 12px);
+  box-shadow:0 6px 0 #6e4f08,0 0 22px rgba(244,201,47,.75),inset 0 2px 0 #fff,inset 0 -3px 0 rgba(138,90,0,.55) !important}
+.hub-entry--collection span{color:#4a2c00 !important;text-shadow:1.5px 1.5px 0 rgba(255,255,255,.85) !important}
+.hub-entry--deck{
+  background:
+    radial-gradient(rgba(255,255,255,.6) 1.4px,transparent 2px) 0 0/9px 9px,
+    linear-gradient(180deg,#f0fbff 0,#a8dcff 30%,#38bdf8 62%,#0284c7 100%) !important;
+  border:3px solid #0369a1 !important;border-radius:0 !important;
+  clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px),0 12px);
+  box-shadow:0 6px 0 #075985,0 0 22px rgba(56,189,248,.75),inset 0 2px 0 #fff,inset 0 -3px 0 rgba(3,105,161,.55) !important}
+.hub-entry--deck span{color:#082f49 !important;text-shadow:1.5px 1.5px 0 rgba(255,255,255,.85) !important}
+
+/* nda-shop-dopa-v1 / nda-shop-buy-dopa-v1 / nda-jewel-not-always-v1
+   (2027-01-01 未來指示): ショップ内をがっつり整えて大ドパ、購入演出も大ドパ。
+   現在ジュエル数は常時出さず、買う時（商品選択時）だけ。価格は「nジュエル」。 */
+.shop-screen h2{font-size:28px !important;letter-spacing:.04em;color:#4a2c00 !important;
+  text-shadow:2px 2px 0 #ffe98a,4px 4px 0 rgba(138,90,0,.45),0 0 22px rgba(244,201,47,.8) !important}
+.nda-shop-shelf-v3{border:4px solid #6e4f08 !important;border-radius:0 !important;
+  clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 14px,100% calc(100% - 14px),calc(100% - 14px) 100%,14px 100%,0 calc(100% - 14px),0 14px);
+  box-shadow:0 8px 0 #4a3405,0 0 34px rgba(244,201,47,.55),0 18px 36px rgba(74,52,5,.45) !important}
+.nda-shop-sign{font-size:22px !important;font-weight:900;color:#fffbe0 !important;letter-spacing:.12em;
+  text-shadow:2px 0 0 #5a3200,-2px 0 0 #5a3200,0 2px 0 #5a3200,0 -2px 0 #5a3200,0 4px 0 rgba(90,50,0,.6),0 0 18px rgba(244,201,47,.95) !important}
+.nda-shelf-item-icon{border-radius:0 !important;clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px)}
+.nda-shelf-item-price{background:linear-gradient(180deg,#fff6c8,#f4c92f 60%,#e8860c) !important;color:#4a2c00 !important;
+  border:2px solid #8a5a00;border-radius:0 !important;clip-path:polygon(5px 0,calc(100% - 5px) 0,100% 5px,100% calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,0 calc(100% - 5px),0 5px);
+  box-shadow:0 3px 0 #6e4f08,0 0 12px rgba(244,201,47,.7);text-shadow:1px 1px 0 rgba(255,255,255,.8);white-space:nowrap}
+.nda-shop-clerk-window{border:3px solid #6e4f08 !important;border-radius:0 !important;
+  clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px);
+  background:radial-gradient(rgba(217,154,18,.16) 1.4px,transparent 2px) 0 0/10px 10px,linear-gradient(180deg,#fffdf2,#ffedb8) !important;
+  box-shadow:0 6px 0 rgba(74,52,5,.85),0 0 20px rgba(244,201,47,.45) !important}
+.nda-shop-wallet{display:inline-block;padding:3px 10px;color:#4a2c00 !important;
+  background:linear-gradient(180deg,#fff6c8,#ffe98a 45%,#f4c92f);border:2.5px solid #8a5a00;
+  clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px);
+  box-shadow:0 4px 0 #6e4f08,0 0 16px rgba(244,201,47,.8);text-shadow:1px 1px 0 rgba(255,255,255,.85)}
+.nda-shop-buy-btn{background:radial-gradient(rgba(255,255,255,.55) 1.3px,transparent 1.9px) 0 0/9px 9px,linear-gradient(180deg,#fffbe0,#ffe98a 32%,#f4c92f 65%,#e8860c) !important;
+  color:#4a2c00 !important;border:3px solid #8a5a00 !important;border-radius:0 !important;
+  clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px);
+  box-shadow:0 6px 0 #6e4f08,0 0 22px rgba(244,201,47,.85),inset 0 2px 0 #fff !important;
+  text-shadow:1.5px 1.5px 0 rgba(255,255,255,.85);animation:nda-shop-buy-pulse 1s ease-in-out infinite alternate}
+.nda-shop-buy-btn:active{transform:translateY(4px);box-shadow:0 2px 0 #6e4f08,0 0 26px rgba(244,201,47,1) !important}
+.nda-shop-buy-btn:disabled{animation:none;filter:grayscale(.35)}
+@keyframes nda-shop-buy-pulse{from{filter:brightness(1)}to{filter:brightness(1.12)}}
+.shop-screen [data-nda-shoponly="1"]{border-radius:0 !important;
+  clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px),0 12px)}
+/* 購入演出: 暗転+放射光+紙吹雪+金文字+商品飛び込み */
+.nda-shop-buy-celebrate{background:radial-gradient(120% 90% at 50% 42%,rgba(255,215,106,.55),rgba(58,38,4,.82) 62%,rgba(20,12,2,.92));overflow:hidden;animation:nda-shop-buy-in .18s ease-out both}
+@keyframes nda-shop-buy-in{from{opacity:0}to{opacity:1}}
+.nda-shop-buy-rays{position:absolute;left:50%;top:42%;width:150vmax;height:150vmax;transform:translate(-50%,-50%);
+  background:repeating-conic-gradient(from 0deg,rgba(255,233,168,.34) 0 7deg,transparent 7deg 16deg);
+  animation:nda-shop-buy-spin 7s linear infinite;pointer-events:none}
+@keyframes nda-shop-buy-spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.nda-shop-buy-confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.nda-shop-buy-confetti span{position:absolute;top:-4%;left:calc(var(--i) * 2.8%);width:9px;height:14px;
+  background:hsl(calc(var(--i) * 47) 95% 62%);animation:nda-shop-buy-fall 1.6s ease-in both;animation-delay:calc(var(--i) * 28ms)}
+@keyframes nda-shop-buy-fall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(112vh) rotate(680deg)}}
+.nda-shop-buy-card{padding:22px 18px 20px;border:4px solid #8a5a00;
+  clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 16px,100% calc(100% - 16px),calc(100% - 16px) 100%,16px 100%,0 calc(100% - 16px),0 16px);
+  background:radial-gradient(rgba(217,154,18,.18) 1.4px,transparent 2px) 0 0/10px 10px,linear-gradient(180deg,#fffdf2,#ffe98a 58%,#f7b733);
+  box-shadow:0 10px 0 #6e4f08,0 0 44px rgba(244,201,47,.95),inset 0 3px 0 #fff;
+  animation:nda-shop-buy-pop .42s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes nda-shop-buy-pop{0%{transform:scale(.55) rotate(-4deg)}60%{transform:scale(1.07) rotate(1.5deg)}100%{transform:scale(1) rotate(0)}}
+.nda-shop-buy-title{font-size:52px;font-weight:900;letter-spacing:.06em;line-height:1.05;color:#ffd76a;
+  text-shadow:2.5px 0 0 #5a3200,-2.5px 0 0 #5a3200,0 2.5px 0 #5a3200,0 -2.5px 0 #5a3200,0 6px 0 rgba(90,50,0,.75),0 0 30px rgba(244,201,47,1);
+  animation:nda-shop-buy-title-pop .5s cubic-bezier(.2,1.8,.4,1) both}
+@keyframes nda-shop-buy-title-pop{0%{transform:scale(.4)}70%{transform:scale(1.18)}100%{transform:scale(1)}}
+.nda-shop-buy-icon{width:128px;height:128px;filter:drop-shadow(0 10px 12px rgba(74,52,5,.55)) drop-shadow(0 0 22px rgba(244,201,47,.9));
+  animation:nda-shop-buy-icon-in .55s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes nda-shop-buy-icon-in{0%{transform:translateY(46px) scale(.5) rotate(-10deg);opacity:0}100%{transform:translateY(0) scale(1) rotate(0);opacity:1}}
+@media (prefers-reduced-motion: reduce){.nda-shop-buy-rays,.nda-shop-buy-confetti,.nda-shop-buy-btn{animation:none !important}}

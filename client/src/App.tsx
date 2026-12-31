@@ -6626,7 +6626,7 @@ function CardsHubView({
         <button
           type="button"
           onClick={onCollection}
-          className="hub-entry w-full px-4 py-4 text-left"
+          className="hub-entry hub-entry--collection w-full px-4 py-4 text-left"
           style={{
             minHeight: 76,
             borderRadius: 14,
@@ -6647,7 +6647,7 @@ function CardsHubView({
         <button
           type="button"
           onClick={onDeck}
-          className="hub-entry w-full px-4 py-4 text-left"
+          className="hub-entry hub-entry--deck w-full px-4 py-4 text-left"
           style={{
             minHeight: 76,
             borderRadius: 14,
@@ -7019,7 +7019,7 @@ function ShopView({ cards, mode = "shop" }: { cards: Card[]; mode?: "shop" | "ba
       setError(null);
       const label = kind === "heart" ? "ハートエフェクトスリーブ" : kind === "star" ? "スターエフェクトスリーブ" : "サウンドエフェクトスリーブ";
       const owned = kind === "heart" ? data.heartSleeves : kind === "star" ? data.starSleeves : data.soundSleeves;
-      setMsg(`${label}を${count}枚買った！（所持 ${owned}枚）カバンの「装着」からカードを選んでね`);
+      setMsg(`${label}を${count}枚買った！（所持 ${owned}枚）カバンの「装着」からカードを選んでね`); celebrateBuy(label, count, "枚", null);
       void queryClient.invalidateQueries();
     },
     onError: (e) => { setMsg(null); setError(e instanceof Error ? e.message : "購入に失敗しました"); },
@@ -7041,6 +7041,8 @@ function ShopView({ cards, mode = "shop" }: { cards: Card[]; mode?: "shop" | "ba
   });
   const [fruitCount, setFruitCount] = useState(1); // nda-fruit-count-v1 何個使うか選択
   const [selectedShop, setSelectedShop] = useState<string | null>(null); // nda-shop-shelf-v1 棚で選んだ商品
+  const [buyCelebrate, setBuyCelebrate] = useState<{ name: string; count: number; unit: string; icon: string | null } | null>(null); // nda-shop-buy-dopa-v1 購入演出
+  const celebrateBuy = (name: string, count: number, unit: string, icon: string | null) => { setBuyCelebrate({ name, count, unit, icon }); playAcquisitionSe("lr"); try { navigator.vibrate?.([50, 30, 90, 30, 140]); } catch { /* ignore */ } };
   const [buyQty, setBuyQty] = useState(1); // nda-shop-buy-qty-v1 購入個数選択
   const [fruitCelebrate, setFruitCelebrate] = useState<{ card: Card | null; title: string; line: string; color: string; icon?: string; mogumogu?: boolean } | null>(null); // nda-fruit-mogumogu-v1
   const price = profile.data?.premiumSealPrice ?? 5000;
@@ -7048,7 +7050,7 @@ function ShopView({ cards, mode = "shop" }: { cards: Card[]; mode?: "shop" | "ba
     mutationFn: async (count: number) => { let last = await api.buyPremiumSeal({}); for (let i = 1; i < count; i++) last = await api.buyPremiumSeal({}); return last; },
     onSuccess: (data, count) => {
       setError(null);
-      setMsg(`プレミアムスリーブを${count}枚買った！（所持 ${data.premiumSeals}枚）カバンからカードを選んで入れてね`);
+      setMsg(`プレミアムスリーブを${count}枚買った！（所持 ${data.premiumSeals}枚）カバンからカードを選んで入れてね`); celebrateBuy("プレミアムスリーブ", count, "枚", premiumSleeveArt);
       void queryClient.invalidateQueries();
     },
     onError: (e) => {
@@ -7077,7 +7079,7 @@ function ShopView({ cards, mode = "shop" }: { cards: Card[]; mode?: "shop" | "ba
     mutationFn: async (count: number) => { let last = await api.buyPowerFruit({}); for (let i = 1; i < count; i++) last = await api.buyPowerFruit({}); return last; },
     onSuccess: (data, count) => {
       setError(null);
-      setMsg(`パワーベリーを${count}個買った！（所持 ${data.powerFruits}個）カバンから使ってね`);
+      setMsg(`パワーベリーを${count}個買った！（所持 ${data.powerFruits}個）カバンから使ってね`); celebrateBuy("パワーベリー", count, "個", chikaraNoMiArt);
       void queryClient.invalidateQueries();
     },
     onError: (e) => { setMsg(null); setError(e instanceof Error ? e.message : "購入に失敗しました"); },
@@ -7100,7 +7102,7 @@ function ShopView({ cards, mode = "shop" }: { cards: Card[]; mode?: "shop" | "ba
   });
   const buyResetFruit = useMutation({
     mutationFn: async (count: number) => { let last = await api.buyResetFruit({}); for (let i = 1; i < count; i++) last = await api.buyResetFruit({}); return last; },
-    onSuccess: (data, count) => { setError(null); setMsg(`マッサラサラダを${count}個買った！（所持 ${data.resetFruits}個）カバンから強化したカードを選んで使ってね`); void queryClient.invalidateQueries(); },
+    onSuccess: (data, count) => { setError(null); setMsg(`マッサラサラダを${count}個買った！（所持 ${data.resetFruits}個）カバンから強化したカードを選んで使ってね`); celebrateBuy("マッサラサラダ", count, "個", resetNoMiArt); void queryClient.invalidateQueries(); },
     onError: (e) => { setMsg(null); setError(e instanceof Error ? e.message : "購入に失敗しました"); },
   });
   const applyResetFruit = useMutation({
@@ -7110,7 +7112,7 @@ function ShopView({ cards, mode = "shop" }: { cards: Card[]; mode?: "shop" | "ba
   });
   const buyDefFruit = useMutation({
     mutationFn: async (count: number) => { let last = await api.buyDefFruit({}); for (let i = 1; i < count; i++) last = await api.buyDefFruit({}); return last; },
-    onSuccess: (data, count) => { setError(null); setMsg(`カチコチメロンを${count}個買った！（所持 ${data.defFruits}個）カバンから使ってね`); void queryClient.invalidateQueries(); },
+    onSuccess: (data, count) => { setError(null); setMsg(`カチコチメロンを${count}個買った！（所持 ${data.defFruits}個）カバンから使ってね`); celebrateBuy("カチコチメロン", count, "個", kachikochiMelonArt); void queryClient.invalidateQueries(); },
     onError: (e) => { setMsg(null); setError(e instanceof Error ? e.message : "購入に失敗しました"); },
   });
   const applyDefFruit = useMutation({
@@ -7125,7 +7127,7 @@ function ShopView({ cards, mode = "shop" }: { cards: Card[]; mode?: "shop" | "ba
   // nda-eirei-shizuku-v1: 英霊のしずく 10000ジュエル、EXP4500（Lv1→約25）
   const buyEireiDrop = useMutation({
     mutationFn: async (count: number) => { let last = await api.buyEireiDrop({}); for (let i = 1; i < count; i++) last = await api.buyEireiDrop({}); return last; },
-    onSuccess: (data, count) => { setError(null); setMsg(`英霊のしずくを${count}個買った！（所持 ${data.eireiDrops}個）カバンから使ってね`); void queryClient.invalidateQueries(); },
+    onSuccess: (data, count) => { setError(null); setMsg(`英霊のしずくを${count}個買った！（所持 ${data.eireiDrops}個）カバンから使ってね`); celebrateBuy("英霊のしずく", count, "個", eireiShizukuArt); void queryClient.invalidateQueries(); },
     onError: (e) => { setMsg(null); setError(e instanceof Error ? e.message : "購入に失敗しました"); },
   });
   const applyEireiDrop = useMutation({
@@ -7158,7 +7160,7 @@ function ShopView({ cards, mode = "shop" }: { cards: Card[]; mode?: "shop" | "ba
   });
   const buySpdFruit = useMutation({
     mutationFn: async (count: number) => { let last = await api.buySpdFruit({}); for (let i = 1; i < count; i++) last = await api.buySpdFruit({}); return last; },
-    onSuccess: (data, count) => { setError(null); setMsg(`スピードグレープを${count}個買った！（所持 ${data.spdFruits}個）カバンから使ってね`); void queryClient.invalidateQueries(); },
+    onSuccess: (data, count) => { setError(null); setMsg(`スピードグレープを${count}個買った！（所持 ${data.spdFruits}個）カバンから使ってね`); celebrateBuy("スピードグレープ", count, "個", speedGrapeArt); void queryClient.invalidateQueries(); },
     onError: (e) => { setMsg(null); setError(e instanceof Error ? e.message : "購入に失敗しました"); },
   });
   const applySpdFruit = useMutation({
@@ -7238,8 +7240,6 @@ function ShopView({ cards, mode = "shop" }: { cards: Card[]; mode?: "shop" | "ba
       {/* nda-surume-deep-v3: ジュエルが何か分からないまま登場させない */}
       <p className="font-dot mt-1 text-[13px] font-bold text-[#6b4d12]">ジュエルはバトルやガチャで集まるゲーム内のお金だよ。ここでお買い物できるよ。</p>
       <p data-nda-shoponly="1" className="font-dot mt-1 text-[13px] font-bold text-[#6b4d12]" style={{ textShadow: "0 1px 0 rgba(255,255,255,0.85)" }}>
-        所持 <img src={cpCoinArt} alt="" aria-hidden="true" draggable={false} className="mr-1 inline-block h-[18px] w-[18px] align-[-3px] object-contain" /><span className="text-[16px] font-black text-[#7a5200]">{coins.toLocaleString()}</span>
-        <span className="mx-2 text-[#b98d2f]">|</span>
         プレミアムスリーブ <span className="text-[16px] font-black text-[#7a5200]">{seals}枚</span>
         <span className="mx-2 text-[#b98d2f]">|</span>
         パワーベリー <span className="text-[16px] font-black text-[#7a5200]">{fruits}個</span>
@@ -7315,7 +7315,7 @@ function ShopView({ cards, mode = "shop" }: { cards: Card[]; mode?: "shop" | "ba
                         : <EffectSleeveIcon kind={item.id as EffectSleeveKind} size={36} />}
                     </span>
                     <span className="nda-shelf-item-name font-dot mt-1 w-full truncate text-center text-[10px] font-black leading-tight text-[#ffe9a8]" style={{ textShadow: "0 1.5px 0 #000, 0 0 6px rgba(0,0,0,0.8)" }}>{item.name}</span>
-                    <span className="nda-shelf-item-price font-dot rounded-full px-1.5 text-[10.5px] font-black text-[#ffe9a8]" style={{ background: "rgba(20,12,4,0.78)" }}>{item.price.toLocaleString()}・所持{item.owned}</span>
+                    <span className="nda-shelf-item-price font-dot rounded-full px-1.5 text-[10.5px] font-black text-[#ffe9a8]" style={{ background: "rgba(20,12,4,0.78)" }}>{item.price.toLocaleString()}ジュエル・所持{item.owned}</span>
                   </button>
                 ))}
               </div>
@@ -7330,10 +7330,12 @@ function ShopView({ cards, mode = "shop" }: { cards: Card[]; mode?: "shop" | "ba
               style={{ background: "linear-gradient(180deg,#fffdf2,#ffedb8)", border: "2.5px solid #6e4f08", boxShadow: "0 4px 0 rgba(74,52,5,0.8)" }} role="status" aria-live="polite">
               <p className="font-dot text-[11px] font-black text-[#b98d2f]">店員ミリア</p>
               <p key={clerkLine} className="font-dot text-[13.5px] font-bold leading-snug text-[#5a3d05]" style={{ animation: "nda-shop-line-in 0.35s ease-out both" }}>{clerkLine}</p>
-              <p className="font-dot mt-1 text-[12px] font-black text-[#7a5200]">
-                <img src={cpCoinArt} alt="" aria-hidden="true" draggable={false} className="mr-1 inline-block h-[16px] w-[16px] align-[-3px] object-contain" />
-                {coins.toLocaleString()} ジュエル
+              {selectedItem && (
+              <p className="nda-shop-wallet font-dot mt-1 text-[13px] font-black text-[#7a5200]">
+                <img src={cpCoinArt} alt="" aria-hidden="true" draggable={false} className="mr-1 inline-block h-[18px] w-[18px] align-[-3px] object-contain" />
+                所持 {coins.toLocaleString()}ジュエル
               </p>
+              )}
               {selectedItem && (
                 <div className="mt-2 flex flex-wrap items-center gap-2 border-t border-[#b98d2f]/40 pt-2">
                   <p className="font-dot min-w-0 flex-1 text-[13px] font-black text-[#5a3d05]">{selectedItem.name}　{selectedItem.price.toLocaleString()}ジュエル（所持{selectedItem.owned}{selectedItem.unit}）</p>
@@ -7346,9 +7348,9 @@ function ShopView({ cards, mode = "shop" }: { cards: Card[]; mode?: "shop" | "ba
                     </span> ); })()}
                   <button type="button" disabled={selectedItem.buying || coins < selectedItem.price} onClick={selectedItem.buy}
                     aria-label={`${selectedItem.name}を${Math.min(buyQty, Math.max(1, Math.floor(coins / Math.max(1, selectedItem.price))))}${selectedItem.unit}買う`}
-                    className="font-dot shrink-0 rounded-[10px] px-5 py-2 text-[15px] font-black disabled:opacity-45"
+                    className="nda-shop-buy-btn font-dot shrink-0 rounded-[10px] px-5 py-2 text-[15px] font-black disabled:opacity-45"
                     style={{ background: "linear-gradient(180deg,#ffe27a,#f4c92f 55%,#c98f00)", color: "#5a3a00", border: "1.5px solid #8a5a00", boxShadow: "0 3px 0 #8a5a00" }}>
-                    {selectedItem.buying ? "購入中…" : coins < selectedItem.price ? "ジュエル不足" : `${(selectedItem.price * Math.min(buyQty, Math.max(1, Math.floor(coins / Math.max(1, selectedItem.price))))).toLocaleString()}で買う`}
+                    {selectedItem.buying ? "購入中…" : coins < selectedItem.price ? "ジュエル不足" : `${(selectedItem.price * Math.min(buyQty, Math.max(1, Math.floor(coins / Math.max(1, selectedItem.price))))).toLocaleString()}ジュエルで買う`}
                   </button>
                 </div>
               )}
@@ -7376,7 +7378,7 @@ function ShopView({ cards, mode = "shop" }: { cards: Card[]; mode?: "shop" | "ba
           <p className="mt-1 text-[12.5px] font-bold leading-relaxed text-[#6b4d12]">
             カードを入れるとプレミアム化！ホログラムドット柄のスリーブで、どこでもキラキラ光る。
           </p>
-          <p className="font-dot mt-1 text-[15px] font-black text-[#7a5200]">{price.toLocaleString()} ジュエル</p>
+          <p className="font-dot mt-1 text-[15px] font-black text-[#7a5200]">{price.toLocaleString()}ジュエル</p>
         </div>
         <button
           type="button"
@@ -7413,7 +7415,7 @@ function ShopView({ cards, mode = "shop" }: { cards: Card[]; mode?: "shop" | "ba
           <div className="min-w-0 flex-1">
             <p className="font-dot text-[17px] font-black leading-tight text-[#5a3d05]" style={{ textShadow: "0 1px 0 #fff" }}>{item.name}</p>
             <p className="mt-1 text-[12.5px] font-bold leading-relaxed text-[#6b4d12]">{item.desc}</p>
-            <p className="font-dot mt-1 text-[15px] font-black text-[#7a5200]">{effectSleevePrice.toLocaleString()} ジュエル<span className="ml-2 text-[12px]">所持 {item.owned}枚</span></p>
+            <p className="font-dot mt-1 text-[15px] font-black text-[#7a5200]">{effectSleevePrice.toLocaleString()}ジュエル<span className="ml-2 text-[12px]">所持 {item.owned}枚</span></p>
           </div>
           <button type="button" disabled={buyEffectSleeve.isPending || coins < effectSleevePrice}
             onClick={() => buyEffectSleeve.mutate({ kind: item.kind, count: 1 })}
@@ -7445,7 +7447,7 @@ function ShopView({ cards, mode = "shop" }: { cards: Card[]; mode?: "shop" | "ba
           <p className="mt-1 text-[12.5px] font-bold leading-relaxed text-[#6b4d12]">
             カードに使うとこうげき+1。ステータス強化はこうげき・ぼうぎょ・すばやさ合わせて+10まで。
           </p>
-          <p className="font-dot mt-1 text-[15px] font-black text-[#7a5200]">{fruitPrice.toLocaleString()} ジュエル</p>
+          <p className="font-dot mt-1 text-[15px] font-black text-[#7a5200]">{fruitPrice.toLocaleString()}ジュエル</p>
         </div>
         <button
           type="button"
@@ -7489,7 +7491,7 @@ function ShopView({ cards, mode = "shop" }: { cards: Card[]; mode?: "shop" | "ba
         <div className="min-w-0 flex-1">
           <p className="font-dot text-[17px] font-black leading-tight text-[#5a3d05]">マッサラサラダ</p>
           <p className="mt-1 text-[12.5px] font-bold leading-relaxed text-[#6b4d12]">カードに使うとステータス強化分が全部元に戻る。アイコンと数の表示もなくなる。</p>
-          <p className="font-dot mt-1 text-[15px] font-black text-[#7a5200]">{resetFruitPrice.toLocaleString()} ジュエル</p>
+          <p className="font-dot mt-1 text-[15px] font-black text-[#7a5200]">{resetFruitPrice.toLocaleString()}ジュエル</p>
         </div>
         <button type="button" disabled={buyResetFruit.isPending || coins < resetFruitPrice} onClick={() => buyResetFruit.mutate(1)}
           aria-label={`マッサラサラダを${resetFruitPrice.toLocaleString()}ジュエルで買う`}
@@ -7523,7 +7525,7 @@ function ShopView({ cards, mode = "shop" }: { cards: Card[]; mode?: "shop" | "ba
         <div className="min-w-0 flex-1">
           <p className="font-dot text-[17px] font-black leading-tight text-[#5a3d05]">カチコチメロン</p>
           <p className="mt-1 text-[12.5px] font-bold leading-relaxed text-[#6b4d12]">カードに使うとぼうぎょ+1。ステータス強化はこうげき・ぼうぎょ・すばやさ合わせて+10まで。</p>
-          <p className="font-dot mt-1 text-[15px] font-black text-[#7a5200]">{defFruitPrice.toLocaleString()} ジュエル</p>
+          <p className="font-dot mt-1 text-[15px] font-black text-[#7a5200]">{defFruitPrice.toLocaleString()}ジュエル</p>
         </div>
         <button type="button" disabled={buyDefFruit.isPending || coins < defFruitPrice} onClick={() => buyDefFruit.mutate(1)}
           aria-label={`カチコチメロンを${defFruitPrice.toLocaleString()}ジュエルで買う`}
@@ -7558,7 +7560,7 @@ function ShopView({ cards, mode = "shop" }: { cards: Card[]; mode?: "shop" | "ba
         <div className="min-w-0 flex-1">
           <p className="font-dot text-[17px] font-black leading-tight text-[#5a3d05]">スピードグレープ</p>
           <p className="mt-1 text-[12.5px] font-bold leading-relaxed text-[#6b4d12]">カードに使うとすばやさ+1。ステータス強化はこうげき・ぼうぎょ・すばやさ合わせて+10まで。</p>
-          <p className="font-dot mt-1 text-[15px] font-black text-[#7a5200]">{spdFruitPrice.toLocaleString()} ジュエル</p>
+          <p className="font-dot mt-1 text-[15px] font-black text-[#7a5200]">{spdFruitPrice.toLocaleString()}ジュエル</p>
         </div>
         <button type="button" disabled={buySpdFruit.isPending || coins < spdFruitPrice} onClick={() => buySpdFruit.mutate(1)}
           aria-label={`スピードグレープを${spdFruitPrice.toLocaleString()}ジュエルで買う`}
@@ -7577,7 +7579,7 @@ function ShopView({ cards, mode = "shop" }: { cards: Card[]; mode?: "shop" | "ba
         <div className="min-w-0 flex-1">
           <p className="font-dot text-[17px] font-black leading-tight text-[#5a3d05]" style={{ textShadow: "0 1px 0 #fff" }}>英霊のしずく</p>
           <p className="mt-1 text-[12.5px] font-bold leading-relaxed text-[#6b4d12]">モンスターに使うと大量の経験値が入る。Lv1のカードなら1つでLv25ぐらいまで一気に育つよ。</p>
-          <p className="font-dot mt-1 text-[15px] font-black text-[#7a5200]">{eireiDropPrice.toLocaleString()} ジュエル<span className="ml-2 text-[12px]">所持 {eireiDrops}個</span></p>
+          <p className="font-dot mt-1 text-[15px] font-black text-[#7a5200]">{eireiDropPrice.toLocaleString()}ジュエル<span className="ml-2 text-[12px]">所持 {eireiDrops}個</span></p>
         </div>
         <button type="button" disabled={buyEireiDrop.isPending || coins < eireiDropPrice} onClick={() => buyEireiDrop.mutate(1)}
           aria-label={`英霊のしずくを${eireiDropPrice.toLocaleString()}ジュエルで買う`}
@@ -7849,6 +7851,19 @@ function ShopView({ cards, mode = "shop" }: { cards: Card[]; mode?: "shop" | "ba
         </div>
       )}
 
+      {buyCelebrate && (
+        <div className="nda-shop-buy-celebrate fixed inset-0 z-[70] flex items-center justify-center px-4" role="dialog" aria-modal="true" aria-label={`${buyCelebrate.name}を買った`} onClick={() => setBuyCelebrate(null)}>
+          <div aria-hidden="true" className="nda-shop-buy-rays" />
+          <div aria-hidden="true" className="nda-shop-buy-confetti">{Array.from({ length: 36 }).map((_, i) => <span key={i} style={{ ["--i" as string]: i }} />)}</div>
+          <div className="nda-shop-buy-card relative w-full max-w-[340px] text-center" onClick={(e) => e.stopPropagation()}>
+            <p className="nda-shop-buy-title font-dot">購入！</p>
+            {buyCelebrate.icon && <img src={buyCelebrate.icon} alt="" draggable={false} className="nda-shop-buy-icon mx-auto object-contain" />}
+            <p className="font-dot mt-2 text-[20px] font-black text-[#4a2c00]" style={{ textShadow: "1.5px 1.5px 0 #fff" }}>{buyCelebrate.name} ×{buyCelebrate.count}{buyCelebrate.unit}</p>
+            <p className="font-dot mt-1 text-[13px] font-black text-[#7a5200]">カバンから使えるよ</p>
+            <button type="button" onClick={() => setBuyCelebrate(null)} className="nda-shop-buy-btn font-dot mt-4 px-8 py-2.5 text-[16px] font-black">やった！</button>
+          </div>
+        </div>
+      )}
       {fruitCelebrate && (
         <div className="fixed inset-0 z-[70] flex flex-col items-center justify-center overflow-hidden px-4"
           role="dialog" aria-modal="true" aria-label={fruitCelebrate.title} onClick={() => setFruitCelebrate(null)}
@@ -9400,7 +9415,7 @@ export function App() {
       {!battleActive && tab !== "story" && !firstFlow && ( /* nda-story-no-topbar-v1 ストーリー中はいつもの上部UIなし。戻ると復活。nda-first-flow-no-home-v1 初回チュートリアル中もホームの枠を出さない */
       <header
         className="topbar relative z-20 overflow-hidden"
-        aria-label={`ジュエル ${profile.data?.coins ?? 0}、カード ${cards.length}枚、ガチャチケット ${profile.data?.summonEnergy ?? 100}枚`}
+        aria-label={`カード ${cards.length}枚、ガチャチケット ${profile.data?.summonEnergy ?? 100}枚`}
       >
         <div className="relative mx-auto flex max-w-3xl items-stretch gap-1.5 px-2 py-1.5 lg:max-w-5xl">
           {/* Player identity: avatar + name, tucked at the
@@ -9475,10 +9490,7 @@ export function App() {
             ))}
           </div>
 
-          {/* ジュエル: gold-coin pill on a navy plate (モンストのゴールド表示風) */}
-          <div onPointerDown={playStockUiSe} className="topbar-plate topbar-cp flex min-w-0 flex-[1.1] items-center gap-1 px-2 py-1 sm:gap-1.5 sm:px-2.5">
-            <CpCounter value={profile.data?.coins ?? 0} ready={!!profile.data} />
-          </div>
+          {/* nda-jewel-not-always-v1: 現在ジュエル数は常時出さない。買う時（ショップで商品選択時）だけ出す。 */}
 
           {/* Card total in a blue hexagon badge (モンストのランク表示風) */}
           <div onPointerDown={playStockUiSe} className="topbar-orb flex h-[42px] min-w-[42px] shrink-0 sm:h-[46px] sm:min-w-[46px] flex-col items-center justify-center self-center px-1" aria-hidden="true">
