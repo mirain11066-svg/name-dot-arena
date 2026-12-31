@@ -21609,11 +21609,7 @@ html[data-nda-fps="30"] .nda-dopa-rays,html[data-nda-fps="30"] .nda-rarityup-con
   background:radial-gradient(rgba(217,154,18,.18) 1.4px,transparent 2px) 0 0/10px 10px,linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8) !important}
 [data-nda-dotui-skip="v1"] h2{text-shadow:2px 2px 0 #ffe98a}
 [data-nda-dotui-skip="v1"] button{border-radius:0 !important;clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 9px,100% calc(100% - 9px),calc(100% - 9px) 100%,9px 100%,0 calc(100% - 9px),0 9px)}
-/* 会話・オープニングのスキップボタン */
-button[data-nda-story-skip]{border-radius:0 !important;clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,0 calc(100% - 7px),0 7px);
-  background:radial-gradient(rgba(255,233,168,.28) 1.2px,transparent 1.8px) 0 0/9px 9px,rgba(43,28,8,.85) !important;
-  text-shadow:2px 2px 0 rgba(0,0,0,.7);box-shadow:0 4px 0 rgba(0,0,0,.55)}
-button[data-nda-story-skip]:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.55)}
+/* nda-skip-btn-revert-20270101: 会話・オープニングのスキップボタンは前の見た目に戻す。ドット化は最初の「ストーリーをスキップする？」確認レイアウトだけ。 */
 /* コレクション ページ送り: ドット格子矢印（画像生成なし） */
 .nda-collection-pager>button{border-radius:0 !important;clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,0 calc(100% - 7px),0 7px)}
 .nda-pixel-arrow{display:block;width:4px;height:4px;flex:none;image-rendering:pixelated;
