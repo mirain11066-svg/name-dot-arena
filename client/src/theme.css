@@ -20972,3 +20972,22 @@ body:has(.gacha-dial-closeup) .rivals-nav { filter: brightness(.5) saturate(.85)
 @media (prefers-reduced-motion: reduce) {
   .nda-death-wisp { animation-duration: 0.01s; }
 }
+
+/* nda-weak-purple-v1 (2026-12-31 未來指示): WEAKは背景なし・数字紫。
+   旧紫プレート/札の階段背景/隅きらめきを打ち消す（クリティカル同時は
+   数字橙優先の既存仕様を維持し、WEAK札も背景なし文字だけ）。 */
+.dmg-burst--weak:not(.dmg-burst--crit) {
+  background: none !important;
+  padding: 0 !important;
+  filter: none !important;
+  clip-path: none !important;
+}
+.dmg-burst--weak:not(.dmg-burst--crit)::before,
+.dmg-burst--weak:not(.dmg-burst--crit)::after { display: none !important; }
+.dmg-burst-weak::after { display: none !important; background: none !important; }
+.nda-jersey-digits--weak {
+  filter: drop-shadow(0 2px 0 rgba(42,10,69,0.95)) drop-shadow(0 0 8px rgba(168,85,247,0.75));
+}
+
+/* nda-death-wisp-visible-v1: カード箱の外で人魂を最前面に */
+.nda-death-wisp--card { z-index: 70; pointer-events: none; }

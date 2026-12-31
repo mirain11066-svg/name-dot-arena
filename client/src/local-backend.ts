@@ -61,7 +61,7 @@ import { BOX_ART } from "../../client/src/art/art-box";
 import {
   expAward, levelFromExp, levelProgress, titleById, PLAYER_TITLES,
 } from "../../server/src/player-level";
-import { parseWorkTitleId, workTitleProgress } from "../../server/src/work-titles";
+import { parseWorkTitleId, workTitleProgress, WORK_BY_SPECIES } from "../../server/src/work-titles";
 
 interface StoredCard extends GeneratedCard {
   id: number;
@@ -927,7 +927,7 @@ export const localActions: Record<string, (args: any) => Promise<any>> = {
     }
     if (base.length === 0) {
       const fixed = generateFromName(typed);
-      if (fixed.appearance.species) base = [{ name: fixed.name, work: "固定カード" }];
+      if (fixed.appearance.species) base = [{ name: fixed.name, work: WORK_BY_SPECIES[fixed.appearance.species] ?? fixed.name.match(/[（(]([^）)]+)[）)]/)?.[1] ?? "固定カード" }]; // nda-candidate-work-v1
     }
     return {
       candidates: base.map((c) => ({ ...c, ownedByOther: false })),

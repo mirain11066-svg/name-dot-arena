@@ -147,7 +147,7 @@ titleById,
 PLAYER_TITLES,
 type ExpAward,
 } from "./player-level";
-import { parseWorkTitleId, workTitleProgress } from "./work-titles";
+import { parseWorkTitleId, workTitleProgress, WORK_BY_SPECIES } from "./work-titles";
 import {
 artKeyUrl,
 canonicalNameKey,
@@ -5002,7 +5002,7 @@ export const Actions = {
         // 候補選択を出す（オリジナル生成も選べるように）。
         const fixed = generateFromName(args.name);
         if (fixed.appearance.species) {
-          base = [{ name: fixed.name, work: "固定カード" }];
+          base = [{ name: fixed.name, work: WORK_BY_SPECIES[fixed.appearance.species] ?? fixed.name.match(/[（(]([^）)]+)[）)]/)?.[1] ?? "固定カード" }]; // nda-candidate-work-v1
         }
       }
       const candidates = await Promise.all(base.map(async (c) => ({

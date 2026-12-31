@@ -1362,7 +1362,7 @@ function TypeChart({ onClose }: { onClose: () => void }) {
       className="font-dot shrink-0 rounded-full text-center"
       style={{
         background: `linear-gradient(180deg, ${ELEMENT_COLORS[id] ?? "#8d99b8"} 0%, ${ELEMENT_COLORS[id] ?? "#8d99b8"}cc 100%)`,
-        color: "#0a0f24",
+        color: id === "dark" ? "#ffffff" : "#0a0f24", textShadow: id === "dark" ? "0 0 3px #fff, 1px 0 0 #fff, -1px 0 0 #fff, 0 1px 0 #fff, 0 -1px 0 #fff" : undefined, boxShadow: id === "dark" ? "inset 0 0 0 1.5px rgba(255,255,255,0.9)" : undefined, // nda-darkness-readable-v1
         fontSize: big ? 10.5 : 9,
         fontWeight: 800,
         lineHeight: big ? "17px" : "14px",
