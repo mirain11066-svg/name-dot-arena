@@ -849,6 +849,51 @@ function playSummonChargeSe() {
   }
 }
 
+// nda-gacha-dopa-v2 (2026-12-31 未來「もっとドパ。単調ではない
+// ように」): 裏返り前の溜め（上昇音）と裏返りの解放（重低音＋
+// レアリティ比例の音階）を合成音で足す。variantで音程の出発点と
+// 間隔が毎回変わる。尺は変えない。
+function playEjectRiser(tier: number, variant: number) {
+  const ctx = ensureSeCtx();
+  if (!ctx) return;
+  const out = seMaster(ctx);
+  const t = ctx.currentTime + 0.01;
+  const base = [330, 392, 440, 494][variant % 4];
+  seNoise(ctx, out, t, 0.72, "bandpass", 380, 2800 + tier * 750, 0.05 + tier * 0.016);
+  seTone(ctx, out, base, t, 0.72, "sine", 0.035 + tier * 0.008, base * (2.6 + tier * 0.35));
+  const ticks = 3 + tier;
+  for (let i = 0; i < ticks; i++) {
+    const at = t + 0.08 + (i / ticks) * 0.52;
+    seTone(ctx, out, base * 2 * Math.pow(1.122, i), at, 0.16, "triangle", 0.02 + tier * 0.005);
+  }
+}
+
+function playEjectBoom(tier: number, variant: number) {
+  const ctx = ensureSeCtx();
+  if (!ctx) return;
+  const out = seMaster(ctx);
+  const t = ctx.currentTime + 0.01;
+  // 解放の重低音: 高レアほど深く長く
+  seTone(ctx, out, 150 + tier * 9, t, 0.42 + tier * 0.09, "sine", 0.1 + tier * 0.028, 36);
+  seNoise(ctx, out, t, 0.34 + tier * 0.05, "lowpass", 2600 + tier * 500, 180, 0.05 + tier * 0.014);
+  if (tier >= 3) seNoise(ctx, out, t, 0.55, "highpass", 5200, 9000, 0.028);
+  // 音階の駆け上がり: 音数・出発点・間隔がレアリティとvariantで変わる
+  const scale = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568];
+  const notes = 2 + tier;
+  const gap = 0.052 + variant * 0.009;
+  for (let i = 0; i < notes; i++) {
+    const freq = scale[(variant + i) % scale.length] * (i >= 6 ? 1.5 : 1);
+    seTone(ctx, out, freq, t + 0.03 + i * gap, 0.42, "triangle", 0.045 + tier * 0.006);
+    if (tier >= 3) seTone(ctx, out, freq * 2, t + 0.03 + i * gap, 0.3, "sine", 0.02);
+  }
+  if (tier >= 5) {
+    // LRだけ最後に高音のきらめきをもう一押し
+    for (let i = 0; i < 5; i++) {
+      seTone(ctx, out, 2093 * Math.pow(1.122, i + variant), t + 0.42 + i * 0.07, 0.36, "sine", 0.03);
+    }
+  }
+}
+
 // The acquisition fanfare.
 // nda-card-get-coin-v1: ユーザーが選んだDSコインジングル
 // （候補3、2秒）をカード入手時のドパ演出音として鳴らす。
@@ -2715,33 +2760,61 @@ function SummonView({
     }
   }, []);
 
-  // nda-gacha-eject-fx-v1 (2026-12-31): ダイヤル回し切り→排出→
-  // 入手の盛り上げ。尺は伸ばさず（phase遷移は従来どおり）、
-  // 既存の排出4.2秒の中でレアリティ色のオーラ・光柱・衝撃輪・
-  // 星バースト・上昇粒子・機体の震えを同時に出す。N/R控えめ、
-  // SR/SSR中、UR/LR最大。360度回し切る前の排出は従来どおり無し。
+  // nda-gacha-eject-fx-v1 (2026-12-31) + nda-gacha-dopa-v2
+  // (2026-12-31 未來「もっとドパ。単調ではないように」):
+  // ダイヤル回し切り→排出→入手。尺は伸ばさず（phase遷移は
+  // 従来どおり4.2秒）、溜め（暗転・吸い込み粒子・上昇音・
+  // 心拍振動）→裏返りの解放（フラッシュ・放射光・衝撃輪・
+  // 重力つきバースト・紙吹雪・画面/機体の震え・重低音）を
+  // レアリティで大きく差をつける。毎回seedを振り、演出
+  // パターン4種（放射/渦巻き/噴水/双翼）・粒子方向/色/
+  // タイミング・音程・振動を揺らして単調にしない。
+  // 360度回し切る前の排出は従来どおり無し。
   const chargeStartRef = useRef(0);
+  const clunkSeedRef = useRef(1);
   const prevPhaseRef = useRef(phase);
   if (phase === "charge" && prevPhaseRef.current !== "charge" && prevPhaseRef.current !== "materialize") {
     chargeStartRef.current = performance.now();
+    clunkSeedRef.current = Math.floor(Math.random() * 1_000_000_000) + 1;
   }
   prevPhaseRef.current = phase;
   const ejectTier = summoned
     ? (({ normal: 0, rare: 1, sr: 2, super: 2, ultra: 3, ssr: 3, legend: 4, lr: 5 } as Record<string, number>)[summoned.card.rarity] ?? 1)
     : -1;
-  const ejectColor = summoned ? (RARITY_COLOR[summoned.card.rarity] ?? "#38bdf8") : "#ffd76a";
-  // 裏返り（排出アニメ約58%＝2.44秒）にバーストを合わせる。
+  // LRはSSRと同じ紫だと差が見えないので、排出演出だけ
+  // ピンク紫＋虹色粒子で一段上だと分かる色にする。
+  const ejectColor = summoned
+    ? (summoned.card.rarity === "lr" ? "#e879f9" : (RARITY_COLOR[summoned.card.rarity] ?? "#38bdf8"))
+    : "#ffd76a";
+  // 裏返り（排出アニメ約58%＝2.44秒）に解放を合わせる。
   // サーバー応答が遅れてレアリティ判明が裏返り後なら即出す。
-  // 遅延は1回だけ固定し、再描画でアニメが巻き戻らないようにする。
-  const ejectFxRef = useRef<{ key: string; delay: number } | null>(null);
+  // 遅延とseedは1回だけ固定し、再描画で巻き戻らない。
+  const ejectFxRef = useRef<{ key: string; delay: number; seed: number } | null>(null);
   if (summoned && (phase === "charge" || phase === "materialize")) {
     const key = `${summoned.card.id}:${chargeStartRef.current}`;
     if (ejectFxRef.current?.key !== key) {
       const elapsed = chargeStartRef.current ? performance.now() - chargeStartRef.current : 2450;
-      ejectFxRef.current = { key, delay: Math.max(0, Math.min(2450, 2450 - elapsed)) };
+      ejectFxRef.current = {
+        key,
+        delay: Math.max(0, Math.min(2450, 2450 - elapsed)),
+        seed: Math.floor(Math.random() * 1_000_000_000) + 1,
+      };
     }
   }
   const ejectDelay = ejectFxRef.current?.delay ?? 0;
+  const ejectSeed = ejectFxRef.current?.seed ?? clunkSeedRef.current;
+  const ejectVariant = ejectSeed % 4;
+  // seed固定の疑似乱数: 再描画しても粒子の配置が跳ねない。
+  const ejectRand = (i: number, salt = 0) => {
+    let x = (ejectSeed ^ Math.imul(i + 1, 0x9e3779b1) ^ Math.imul(salt + 7, 0x85ebca6b)) >>> 0;
+    x ^= x >>> 16; x = Math.imul(x, 0x7feb352d); x ^= x >>> 15;
+    return (x >>> 0) / 4294967296;
+  };
+  const clunkRand = (i: number, salt = 0) => {
+    let x = (clunkSeedRef.current ^ Math.imul(i + 1, 0x9e3779b1) ^ Math.imul(salt + 3, 0x27d4eb2f)) >>> 0;
+    x ^= x >>> 16; x = Math.imul(x, 0x7feb352d); x ^= x >>> 15;
+    return (x >>> 0) / 4294967296;
+  };
   const ejectFlipFxForRef = useRef("");
   useEffect(() => {
     if (!summoned || (phase !== "charge" && phase !== "materialize")) return;
@@ -2749,16 +2822,36 @@ function SummonView({
     if (ejectFlipFxForRef.current === key) return;
     ejectFlipFxForRef.current = key;
     const tier = ejectTier;
-    const t = window.setTimeout(() => {
-      if (tier >= 4) playCoinFanfare();
-      else if (tier >= 2) playCoinTick(1.25);
+    const variant = ejectVariant;
+    const timers: number[] = [];
+    const vibrate = (pattern: number[]) => {
       try {
-        if (window.matchMedia?.("(pointer: coarse)").matches) {
-          navigator.vibrate?.(tier >= 4 ? [24, 40, 24, 40, 80] : tier >= 2 ? [18, 40, 36] : [12]);
-        }
+        if (window.matchMedia?.("(pointer: coarse)").matches) navigator.vibrate?.(pattern);
       } catch { /* no haptics */ }
-    }, ejectDelay);
-    return () => window.clearTimeout(t);
+    };
+    // 溜め: SR以上は上昇音、UR/LRは心拍のような振動も
+    if (tier >= 2) {
+      timers.push(window.setTimeout(() => playEjectRiser(tier, variant), Math.max(0, ejectDelay - 760)));
+    }
+    if (tier >= 4) {
+      timers.push(window.setTimeout(
+        () => vibrate(variant % 2 ? [20, 70, 20, 70, 26] : [14, 90, 14, 90, 30]),
+        Math.max(0, ejectDelay - 640),
+      ));
+    }
+    // 解放: 重低音＋音階、LRはファンファーレも重ねる
+    timers.push(window.setTimeout(() => {
+      playEjectBoom(tier, variant);
+      if (tier >= 5) timers.push(window.setTimeout(() => playCoinFanfare(), 190));
+      else if (tier === 4) timers.push(window.setTimeout(() => playCoinTick(1.3), 150));
+      const flipPatterns: number[][] = [
+        [10], [16, 40, 22], [20, 40, 34], [22, 38, 22, 38, 52],
+        variant % 2 ? [28, 36, 28, 36, 90] : [24, 44, 24, 44, 24, 44, 80],
+        variant % 2 ? [32, 34, 32, 34, 32, 34, 130] : [26, 40, 26, 40, 26, 40, 26, 40, 110],
+      ];
+      vibrate(flipPatterns[Math.max(0, Math.min(5, tier))]);
+    }, ejectDelay));
+    return () => { timers.forEach((t) => window.clearTimeout(t)); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [summoned?.card.id, phase]);
 
@@ -2944,6 +3037,7 @@ function SummonView({
         <div
           className={`gacha-stage gacha-stage--castle-town gacha-stage--${phase}${phase === "idle" && mode === "name" && name.trim() ? " gacha-stage--ready" : ""}`}
           data-eject-tier={ejectTier >= 0 ? ejectTier : undefined}
+          data-eject-variant={ejectTier >= 0 ? ejectVariant : undefined}
           style={{ ["--gacha-accent" as string]: accent, ["--eject-rc" as string]: ejectColor, ["--eject-delay" as string]: `${ejectDelay}ms`, ["--nda-stage-freeze-h" as string]: stageFreezeH ? `${stageFreezeH}px` : undefined, ...(stageFreezeH > 0 && (ticketFeed || insertedKind) ? { height: stageFreezeH, flex: "none" } : {}) } as CSSProperties}
         >
           <img src={castleTownBg} alt="" aria-hidden="true" className="gacha-stage-bg gacha-stage-bg--castle-town" draggable={false} />
@@ -3009,62 +3103,126 @@ function SummonView({
             </button>
           </div>
           {(phase === "charge" || phase === "materialize") && (
-            <div className="gacha-cinema nda-eject-cinema" aria-hidden="true" data-eject-tier={ejectTier >= 0 ? ejectTier : undefined}>
+            <div className="gacha-cinema nda-eject-cinema" aria-hidden="true" data-eject-tier={ejectTier >= 0 ? ejectTier : undefined} data-eject-variant={ejectTier >= 0 ? ejectVariant : undefined}>
               {/* nda-eject-v1 (2026-12-19): ダイヤル後の旧演出は全廃。
                   機体が震える→下の口(排出口)からカードがせり上がる
                   →中央へ浮いて裏返る→レアリティ表示、だけの一本道。
-                  nda-gacha-eject-fx-v1: その一本道のまま、レアリティ
-                  色の予兆（オーラ・光柱・上昇粒子）→裏返りの衝撃輪・
-                  星バーストを重ねる。尺は従来どおり。 */}
+                  nda-gacha-eject-fx-v1: レアリティ色の予兆→裏返りの
+                  衝撃輪・星バースト。nda-gacha-dopa-v2: 溜め（暗転・
+                  吸い込み・上昇音）→解放（放射光・重力バースト・
+                  紙吹雪・画面震え・重低音）をレアリティで大きく
+                  差をつけ、seedで毎回パターン/方向/色/間隔を変える。
+                  尺は従来どおり4.2秒。 */}
               <span className="nda-eject-veil" aria-hidden="true" />
               <span className="nda-eject-tray-glow" aria-hidden="true" />
-              {/* ダイヤル回し切りの「ガコン」を排出口の輪と火花でつなぐ */}
+              {/* ダイヤル回し切りの「ガコン」を排出口の輪と火花でつなぐ（火花は毎回ランダム） */}
               <span className="nda-eject-clunk" aria-hidden="true" />
               <span className="nda-eject-clunk nda-eject-clunk--2" aria-hidden="true" />
-              {Array.from({ length: 10 }, (_, i) => (
+              {Array.from({ length: 14 }, (_, i) => (
                 <span key={`clunk-spark-${i}`} className="nda-eject-clunk-spark" aria-hidden="true"
-                  style={{ left: `${38 + ((i * 29) % 25)}%`, animationDelay: `${0.08 + (i % 5) * 0.07}s`, ["--cx" as string]: `${((i * 37) % 90) - 45}px` } as CSSProperties} />
+                  style={{ left: `${34 + clunkRand(i, 1) * 32}%`, width: 5 + clunkRand(i, 2) * 6, height: 5 + clunkRand(i, 2) * 6, animationDelay: `${0.05 + clunkRand(i, 3) * 0.34}s`, ["--cx" as string]: `${Math.round((clunkRand(i, 4) - 0.5) * 150)}px`, ["--cy" as string]: `${Math.round(-110 - clunkRand(i, 5) * 110)}px` } as CSSProperties} />
               ))}
               {summoned && ejectTier >= 0 && (
                 <>
-                  <span className="nda-eject-aura" aria-hidden="true"
-                    style={{ background: `radial-gradient(circle, #ffffff 0%, ${ejectColor}cc 34%, ${ejectColor}55 58%, transparent 72%)`, animationDelay: `${Math.max(0, ejectDelay - 1150)}ms`, ["--eject-aura-o" as string]: String(0.34 + ejectTier * 0.13) } as CSSProperties} />
+                  {/* 溜め: 裏返り直前に暗くなって、解放で一気に明るくなる */}
                   {ejectTier >= 2 && (
-                    <span className="nda-eject-pillar" aria-hidden="true"
-                      style={{ background: `linear-gradient(180deg, transparent 0%, ${ejectColor}66 30%, #ffffffd9 72%, #ffffff 100%)`, width: `${34 + ejectTier * 9}%`, animationDelay: `${Math.max(0, ejectDelay - 650)}ms` }} />
+                    <span className="nda-eject-dim" aria-hidden="true"
+                      style={{ animationDelay: `${Math.max(0, ejectDelay - 420)}ms`, ["--dim-o" as string]: String(0.24 + ejectTier * 0.1) } as CSSProperties} />
                   )}
-                  {ejectTier >= 2 && Array.from({ length: ejectTier * 4 }, (_, i) => (
-                    <span key={`rise-${i}`} className="nda-eject-rise" aria-hidden="true"
-                      style={{ left: `${30 + ((i * 41) % 41)}%`, width: 4 + ((i * 7) % 6), height: 4 + ((i * 7) % 6), background: i % 3 === 0 ? "#ffffff" : ejectColor, animationDelay: `${Math.max(0, ejectDelay - 1050) + (i % 8) * 95}ms`, ["--rx" as string]: `${((i * 31) % 70) - 35}px` } as CSSProperties} />
+                  <span className="nda-eject-aura" aria-hidden="true"
+                    style={{ background: `radial-gradient(circle, #ffffff 0%, ${ejectColor}cc 34%, ${ejectColor}55 58%, transparent 72%)`, animationDelay: `${Math.max(0, ejectDelay - (ejectTier >= 3 ? 1450 : 1150))}ms`, ["--eject-aura-o" as string]: String(0.2 + ejectTier * 0.16) } as CSSProperties} />
+                  {/* 解放の放射光: 回転方向・速さ・色が毎回変わる（LRは虹） */}
+                  {ejectTier >= 2 && (
+                    <span className="nda-eject-rays2" aria-hidden="true"
+                      style={{
+                        background: ejectTier >= 5
+                          ? "repeating-conic-gradient(from 0deg, rgba(255,95,162,.55) 0deg 6deg, rgba(255,215,106,.55) 6deg 12deg, rgba(94,234,212,.5) 12deg 18deg, rgba(147,197,253,.5) 18deg 24deg, transparent 24deg 34deg)"
+                          : `repeating-conic-gradient(from 0deg, ${ejectColor}99 0deg 7deg, rgba(255,255,255,.65) 7deg 11deg, transparent 11deg 21deg)`,
+                        width: `min(${62 + ejectTier * 8}vw, 640px)`,
+                        animationDelay: `${Math.max(0, ejectDelay - 120)}ms`,
+                        animationDuration: `${(1.7 + ejectRand(3, 9) * 0.9).toFixed(2)}s`,
+                        animationDirection: ejectVariant % 2 ? "reverse" : "normal",
+                        ["--rays-o" as string]: String(0.4 + ejectTier * 0.11),
+                      } as CSSProperties} />
+                  )}
+                  {/* 光柱: variantで一本/二本が変わる */}
+                  {ejectTier >= 2 && (ejectVariant % 2 === 1 ? [36, 64] : [50]).map((x, i) => (
+                    <span key={`pillar-${i}`} className="nda-eject-pillar" aria-hidden="true"
+                      style={{ left: `${x}%`, background: `linear-gradient(180deg, transparent 0%, ${ejectColor}66 30%, #ffffffd9 72%, #ffffff 100%)`, width: `${(ejectVariant % 2 === 1 ? 15 : 30) + ejectTier * 8}%`, animationDelay: `${Math.max(0, ejectDelay - 700) + i * 90}ms` }} />
                   ))}
-                  {Array.from({ length: ejectTier >= 1 ? Math.min(4, ejectTier) : 0 }, (_, i) => (
-                    <span key={`ring-${i}`} className="nda-eject-ring" aria-hidden="true"
-                      style={{ border: `${3 + ejectTier}px solid ${i % 2 ? "#ffffff" : ejectColor}`, boxShadow: `0 0 ${16 + ejectTier * 8}px ${ejectColor}, inset 0 0 24px ${ejectColor}77`, animationDelay: `${ejectDelay + i * 130}ms` }} />
-                  ))}
-                  {Array.from({ length: 6 + ejectTier * 5 }, (_, i) => {
-                    const count = 6 + ejectTier * 5;
-                    const angle = (i / count) * Math.PI * 2 + (i % 3) * 0.17;
-                    const dist = 105 + ejectTier * 22 + ((i * 29) % 80);
-                    const size = 9 + ((i * 13) % 13) + ejectTier * 2;
+                  {ejectTier >= 2 && Array.from({ length: ejectTier * 6 }, (_, i) => {
+                    const size = 3 + ejectRand(i, 11) * 8;
                     return (
-                      <span key={`burst-${i}`} className="nda-eject-burst" aria-hidden="true"
-                        style={{ width: size, height: size, background: summoned.card.rarity === "lr" ? `hsl(${(i * 47) % 360} 95% 72%)` : [ejectColor, "#ffd76a", "#ffffff", "#f49ac1"][i % 4], filter: `drop-shadow(0 0 7px ${ejectColor})`, animationDelay: `${ejectDelay + (i % 5) * 32}ms`, ["--dx" as string]: `${Math.round(Math.cos(angle) * dist)}px`, ["--dy" as string]: `${Math.round(Math.sin(angle) * dist * 1.12)}px` } as CSSProperties} />
+                      <span key={`rise-${i}`} className="nda-eject-rise" aria-hidden="true"
+                        style={{ left: `${24 + ejectRand(i, 12) * 52}%`, width: size, height: ejectVariant === 2 ? size * 2.6 : size, background: ejectRand(i, 13) < 0.3 ? "#ffffff" : ejectColor, animationDelay: `${Math.max(0, ejectDelay - 1150) + ejectRand(i, 14) * 720}ms`, ["--rx" as string]: `${Math.round((ejectRand(i, 15) - 0.5) * 110)}px` } as CSSProperties} />
                     );
                   })}
-                  {ejectTier >= 4 && (
+                  {/* 溜めの吸い込み: 周りからカードへ粒子が集まってから解放する */}
+                  {ejectTier >= 1 && Array.from({ length: 5 + ejectTier * 4 }, (_, i) => {
+                    const angle = ejectRand(i, 21) * Math.PI * 2;
+                    const dist = 150 + ejectRand(i, 22) * 150;
+                    const size = 4 + ejectRand(i, 23) * 7;
+                    return (
+                      <span key={`converge-${i}`} className="nda-eject-converge" aria-hidden="true"
+                        style={{ width: size, height: size, background: ejectRand(i, 24) < 0.35 ? "#ffffff" : ejectColor, filter: `drop-shadow(0 0 8px ${ejectColor})`, animationDelay: `${Math.max(0, ejectDelay - 820) + ejectRand(i, 25) * 300}ms`, ["--sx" as string]: `${Math.round(Math.cos(angle) * dist)}px`, ["--sy" as string]: `${Math.round(Math.sin(angle) * dist * 0.82)}px` } as CSSProperties} />
+                    );
+                  })}
+                  {Array.from({ length: [1, 2, 3, 4, 5, 6][ejectTier] }, (_, i) => (
+                    <span key={`ring-${i}`} className={`nda-eject-ring${(i + ejectVariant) % 2 ? " nda-eject-ring--ellipse" : ""}`} aria-hidden="true"
+                      style={{ border: `${2 + ejectTier * 1.3}px solid ${i % 2 ? "#ffffff" : ejectColor}`, boxShadow: `0 0 ${16 + ejectTier * 10}px ${ejectColor}, inset 0 0 24px ${ejectColor}77`, animationDelay: `${ejectDelay + i * (88 + ejectVariant * 20)}ms` }} />
+                  ))}
+                  {/* 解放バースト: 4パターン（放射/渦巻き/噴水/双翼）×形4種×重力落下 */}
+                  {Array.from({ length: 8 + ejectTier * 7 }, (_, i) => {
+                    const count = 8 + ejectTier * 7;
+                    const jitter = ejectRand(i, 31);
+                    let dx = 0;
+                    let dy = 0;
+                    if (ejectVariant === 2) {
+                      const angle = (-90 + (jitter - 0.5) * 175) * (Math.PI / 180);
+                      const dist = 130 + ejectTier * 26 + ejectRand(i, 32) * 170;
+                      dx = Math.cos(angle) * dist;
+                      dy = Math.sin(angle) * dist;
+                    } else if (ejectVariant === 3) {
+                      const side = i % 2 ? 1 : -1;
+                      dx = side * (85 + ejectTier * 20 + ejectRand(i, 32) * 200);
+                      dy = -ejectRand(i, 33) * 210 + 45;
+                    } else {
+                      const angle = (i / count) * Math.PI * 2 + (jitter - 0.5) * 0.55 + (ejectVariant === 1 ? 0.65 : 0);
+                      const dist = 95 + ejectTier * 26 + ejectRand(i, 32) * 130;
+                      dx = Math.cos(angle) * dist;
+                      dy = Math.sin(angle) * dist * 1.12;
+                    }
+                    const size = 8 + ejectRand(i, 34) * 14 + ejectTier * 2.2;
+                    const shape = Math.floor(ejectRand(i, 35) * 4);
+                    return (
+                      <span key={`burst-${i}`} className={`nda-eject-burst nda-eject-burst--s${shape}`} aria-hidden="true"
+                        style={{ width: shape === 3 ? size * 2.3 : size, height: shape === 3 ? Math.max(4, size * 0.42) : size, background: ejectTier >= 4 ? `hsl(${Math.floor(ejectRand(i, 36) * 360)} 95% 72%)` : [ejectColor, "#ffd76a", "#ffffff", "#f49ac1", "#7dd3fc"][Math.floor(ejectRand(i, 36) * 5)], filter: `drop-shadow(0 0 ${6 + ejectTier * 2}px ${ejectColor})`, animationDelay: `${ejectDelay + ejectRand(i, 37) * 95}ms`, ["--dx" as string]: `${Math.round(dx)}px`, ["--dy" as string]: `${Math.round(dy)}px`, ["--fall" as string]: `${Math.round(55 + ejectRand(i, 38) * 150)}px`, ["--rot" as string]: `${Math.round(140 + ejectRand(i, 39) * 380)}deg` } as CSSProperties} />
+                    );
+                  })}
+                  {ejectTier >= 3 && (
                     <span className="nda-eject-flash2" aria-hidden="true"
-                      style={{ background: `radial-gradient(circle at 50% 42%, #ffffff 0%, ${ejectColor}99 38%, transparent 70%)`, animationDelay: `${ejectDelay + 170}ms` }} />
+                      style={{ background: `radial-gradient(circle at 50% 42%, #ffffff 0%, ${ejectColor}99 38%, transparent 70%)`, animationDelay: `${ejectDelay + 160}ms` }} />
                   )}
+                  {ejectTier >= 5 && (
+                    <span className="nda-eject-flash2 nda-eject-flash3" aria-hidden="true"
+                      style={{ background: "radial-gradient(circle at 50% 42%, #ffffff 0%, rgba(255,95,162,.55) 30%, rgba(94,234,212,.45) 52%, transparent 74%)", animationDelay: `${ejectDelay + 360}ms` }} />
+                  )}
+                  {/* UR/LRは紙吹雪が降ってくる */}
+                  {ejectTier >= 4 && Array.from({ length: 20 + (ejectTier - 4) * 16 }, (_, i) => (
+                    <span key={`confetti-${i}`} className="nda-eject-confetti" aria-hidden="true"
+                      style={{ left: `${ejectRand(i, 41) * 100}%`, width: 6 + ejectRand(i, 42) * 7, height: 9 + ejectRand(i, 43) * 10, background: `hsl(${Math.floor(ejectRand(i, 44) * 360)} 92% 68%)`, animationDelay: `${ejectDelay + 110 + ejectRand(i, 45) * 560}ms`, animationDuration: `${(1.25 + ejectRand(i, 46) * 0.85).toFixed(2)}s`, ["--sway" as string]: `${Math.round((ejectRand(i, 47) - 0.5) * 170)}px`, ["--spin" as string]: `${Math.round(360 + ejectRand(i, 48) * 720)}deg` } as CSSProperties} />
+                  ))}
                 </>
               )}
               <span className="nda-eject-card font-dot" aria-hidden="true"><i>？</i></span>
-              <span className="nda-eject-flash" aria-hidden="true" />
+              <span className="nda-eject-flash" aria-hidden="true"
+                style={ejectTier >= 0 ? { animationDelay: `${ejectDelay + 70}ms`, ["--flash-o" as string]: String(0.3 + ejectTier * 0.13) } as CSSProperties : undefined} />
               {[0,1,2,3,4,5,6,7].map((i) => (
                 <span key={i} className="nda-eject-spark" aria-hidden="true" style={{ ["--i" as string]: i } as CSSProperties} />
               ))}
               {summoned && (
-                <span className="nda-eject-rarity" aria-hidden="true" style={{ filter: `drop-shadow(0 0 ${8 + ejectTier * 6}px ${ejectColor})` }}>
-                  <RarityBadgeImg rarity={summoned.card.rarity} size={56 + ejectTier * 8} style={{ display: "block", margin: "0 auto" }} />{/* nda-gacha-wait-plate-v1 ダイヤ型バッジは小さく全表示・見切れなし */}
+                <span className="nda-eject-rarity" aria-hidden="true" style={{ filter: `drop-shadow(0 0 ${8 + ejectTier * 8}px ${ejectColor})` }}>
+                  <RarityBadgeImg rarity={summoned.card.rarity} size={50 + ejectTier * 11} style={{ display: "block", margin: "0 auto" }} />{/* nda-gacha-wait-plate-v1 ダイヤ型バッジは小さく全表示・見切れなし */}
                 </span>
               )}
             </div>
@@ -3131,7 +3289,9 @@ function SummonView({
         <div
           className={`summon-reveal relative mx-auto mt-1 w-full summon-reveal--detail`}
           data-eject-tier={ejectTier >= 0 ? ejectTier : undefined}
+          data-eject-variant={ejectTier >= 0 ? ejectVariant : undefined}
           style={{
+            ["--eject-rc" as string]: ejectColor,
             // After a summon, ONLY the card (and its action
             // buttons) is on screen, sized so the whole thing
             // fits the viewport with no scrolling: the width is

@@ -21268,3 +21268,221 @@ html[data-nda-fps="30"] .nda-eject-clunk-spark { display: none !important; }
   .gacha-stage[data-eject-tier] .gacha-2tier { animation: none !important; }
   .summon-reveal[data-eject-tier] .reveal-card-in { animation: none !important; }
 }
+
+/* nda-gacha-dopa-v2 (2026-12-31 未來「もっとドパ。単調ではない
+   ように」): v1の上に、溜め（暗転・吸い込み・カード発光の
+   脈動）→解放（放射光・重力バースト・紙吹雪・多段フラッシュ・
+   画面/機体の震え）を重ね、レアリティ差をさらに開く。
+   パターン/方向/色/間隔はApp側seedで毎回変わる。尺は不変。
+   末尾固定。 */
+/* ガコン火花は毎回違う高さまで跳ねる */
+.nda-eject-clunk-spark { animation-name: nda-eject-clunk-spark2 !important; }
+@keyframes nda-eject-clunk-spark2 {
+  0% { opacity: 0; transform: translate(0, 0) scale(.6) rotate(0deg); }
+  20% { opacity: 1; }
+  62% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--cx, 0px), var(--cy, -150px)) scale(1.15) rotate(260deg); }
+}
+/* 溜めの暗転: 裏返り直前に沈んで、解放の瞬間に晴れる */
+.nda-eject-dim {
+  position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background: radial-gradient(ellipse 66% 56% at 50% 44%, rgba(6,4,20,.18) 0%, rgba(6,4,20,.88) 100%);
+  opacity: 0;
+  animation: nda-eject-dim .78s cubic-bezier(.3,.02,.45,1) both !important;
+}
+@keyframes nda-eject-dim {
+  0% { opacity: 0; }
+  52% { opacity: var(--dim-o, .5); }
+  68% { opacity: calc(var(--dim-o, .5) * 1.12); }
+  100% { opacity: 0; }
+}
+/* 高レアほど暗幕も深くして色が映えるようにする */
+.nda-eject-cinema[data-eject-tier="4"] .nda-eject-veil,
+.nda-eject-cinema[data-eject-tier="5"] .nda-eject-veil {
+  background: radial-gradient(ellipse 70% 60% at 50% 50%, transparent 38%, rgba(20,6,26,.62) 100%) !important;
+}
+/* オーラは高レアほど大きく、解放で一回膨らむ */
+.nda-eject-cinema[data-eject-tier="4"] .nda-eject-aura { width: min(104vw, 620px); }
+.nda-eject-cinema[data-eject-tier="5"] .nda-eject-aura { width: min(112vw, 680px); }
+.nda-eject-aura { animation-name: nda-eject-aura2 !important; animation-duration: 2s !important; }
+@keyframes nda-eject-aura2 {
+  0% { opacity: 0; transform: translate(-50%,-50%) scale(.36); }
+  38% { opacity: var(--eject-aura-o, .6); transform: translate(-50%,-50%) scale(.94); }
+  52% { opacity: calc(var(--eject-aura-o, .6) * .82); transform: translate(-50%,-50%) scale(.88); }
+  64% { opacity: 1; transform: translate(-50%,-50%) scale(1.24); }
+  82% { opacity: calc(var(--eject-aura-o, .6) * .95); transform: translate(-50%,-50%) scale(1.12); }
+  100% { opacity: calc(var(--eject-aura-o, .6) * .8); transform: translate(-50%,-50%) scale(1.08); }
+}
+/* 解放の放射光（回転方向・速さはApp側seed） */
+.nda-eject-rays2 {
+  position: absolute; left: 50%; top: 42%; z-index: 2; pointer-events: none;
+  aspect-ratio: 1; border-radius: 50%;
+  -webkit-mask-image: radial-gradient(circle, #000 0 54%, transparent 72%);
+  mask-image: radial-gradient(circle, #000 0 54%, transparent 72%);
+  opacity: 0;
+  animation: nda-eject-rays2 2s cubic-bezier(.16,.84,.3,1) both !important;
+}
+@keyframes nda-eject-rays2 {
+  0% { opacity: 0; transform: translate(-50%,-50%) rotate(0deg) scale(.42); }
+  16% { opacity: var(--rays-o, .7); }
+  58% { opacity: calc(var(--rays-o, .7) * .85); transform: translate(-50%,-50%) rotate(52deg) scale(1.06); }
+  100% { opacity: calc(var(--rays-o, .7) * .42); transform: translate(-50%,-50%) rotate(88deg) scale(1.14); }
+}
+/* 光柱は明滅しながら立つ */
+.nda-eject-pillar { animation-name: nda-eject-pillar2 !important; }
+@keyframes nda-eject-pillar2 {
+  0% { opacity: 0; transform: translateX(-50%) scaleY(0); }
+  20% { opacity: .95; }
+  34% { opacity: .62; }
+  46% { opacity: .98; transform: translateX(-50%) scaleY(1); }
+  72% { opacity: .8; }
+  100% { opacity: 0; transform: translateX(-50%) scaleY(1.06); }
+}
+/* 溜めの吸い込み粒子 */
+.nda-eject-converge {
+  position: absolute; left: 50%; top: 42%; z-index: 5; pointer-events: none;
+  border-radius: 50%; opacity: 0;
+  animation: nda-eject-converge .62s cubic-bezier(.55,.02,.85,.4) both !important;
+}
+@keyframes nda-eject-converge {
+  0% { opacity: 0; transform: translate(calc(-50% + var(--sx)), calc(-50% + var(--sy))) scale(1.25); }
+  26% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%,-50%) scale(.25); }
+}
+/* 衝撃輪: 楕円版を混ぜて毎回形を変える */
+.nda-eject-ring--ellipse { animation-name: nda-eject-ring-ellipse !important; }
+@keyframes nda-eject-ring-ellipse {
+  0% { opacity: .95; transform: translate(-50%,-50%) scale(.16, .1); }
+  100% { opacity: 0; transform: translate(-50%,-50%) scale(1.62, 1.02); }
+}
+/* バースト: 形4種＋重力で落ちる */
+.nda-eject-burst { animation-name: nda-eject-burst2 !important; animation-duration: 1.45s !important; }
+.nda-eject-burst--s1 { clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%); }
+.nda-eject-burst--s2 { clip-path: circle(50% at 50% 50%); }
+.nda-eject-burst--s3 { clip-path: polygon(0% 50%, 18% 0%, 100% 50%, 18% 100%); border-radius: 999px; }
+@keyframes nda-eject-burst2 {
+  0% { opacity: 0; transform: translate(-50%,-50%) scale(.2) rotate(0deg); }
+  12% { opacity: 1; }
+  52% { opacity: 1; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.18) rotate(calc(var(--rot, 240deg) * .62)); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx) * 1.06), calc(-50% + var(--dy) + var(--fall, 90px))) scale(.92) rotate(var(--rot, 240deg)); }
+}
+/* 白フラッシュはレアリティ比例の強さで、解放に同期 */
+.nda-eject-cinema[data-eject-tier] .nda-eject-flash {
+  animation-name: nda-eject-flash2 !important;
+}
+@keyframes nda-eject-flash2 {
+  0% { opacity: 0; }
+  18% { opacity: var(--flash-o, .6); }
+  100% { opacity: 0; }
+}
+.nda-eject-flash3 { z-index: 6; }
+/* UR/LRの紙吹雪 */
+.nda-eject-confetti {
+  position: absolute; top: -4%; z-index: 7; pointer-events: none;
+  border-radius: 2px; opacity: 0;
+  animation: nda-eject-confetti 1.6s cubic-bezier(.22,.61,.36,1) both !important;
+}
+@keyframes nda-eject-confetti {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0deg); }
+  10% { opacity: 1; }
+  55% { opacity: 1; transform: translate(calc(var(--sway, 60px) * .7), 52vh) rotate(calc(var(--spin, 540deg) * .58)); }
+  100% { opacity: 0; transform: translate(var(--sway, 60px), 96vh) rotate(var(--spin, 540deg)); }
+}
+/* 溜めの間カード裏の発光が脈打ち、解放で閃く */
+.nda-eject-cinema[data-eject-tier="2"] .nda-eject-card,
+.nda-eject-cinema[data-eject-tier="3"] .nda-eject-card,
+.nda-eject-cinema[data-eject-tier="4"] .nda-eject-card,
+.nda-eject-cinema[data-eject-tier="5"] .nda-eject-card {
+  animation: nda-eject-card 4.2s cubic-bezier(.22,1.05,.36,1) both,
+    nda-eject-card-glow 1.15s ease-in-out calc(var(--eject-delay, 0ms) - 900ms) both !important;
+}
+@keyframes nda-eject-card-glow {
+  0%, 100% { filter: brightness(1); }
+  30% { filter: brightness(1.28) drop-shadow(0 0 18px var(--eject-rc, #ffd76a)); }
+  52% { filter: brightness(.92); }
+  74% { filter: brightness(1.55) drop-shadow(0 0 30px var(--eject-rc, #ffd76a)); }
+  86% { filter: brightness(2.6) drop-shadow(0 0 44px #ffffff); }
+}
+/* 震え: 機体は振幅を上げ、SSR以上は画面（演出層）ごと揺れる */
+.gacha-stage[data-eject-tier="0"] .gacha-2tier { --eject-shake: 2px; }
+.gacha-stage[data-eject-tier="1"] .gacha-2tier { --eject-shake: 3px; }
+.gacha-stage[data-eject-tier="2"] .gacha-2tier { --eject-shake: 5px; }
+.gacha-stage[data-eject-tier="3"] .gacha-2tier { --eject-shake: 7px; }
+.gacha-stage[data-eject-tier="4"] .gacha-2tier { --eject-shake: 10px; }
+.gacha-stage[data-eject-tier="5"] .gacha-2tier { --eject-shake: 13px; }
+.gacha-stage[data-eject-tier] .gacha-2tier { animation-duration: .68s !important; }
+.nda-eject-cinema[data-eject-tier="3"],
+.nda-eject-cinema[data-eject-tier="4"],
+.nda-eject-cinema[data-eject-tier="5"] {
+  animation: nda-eject-screen-shake .62s cubic-bezier(.22,1.4,.36,1) var(--eject-delay, 0ms) both !important;
+}
+.nda-eject-cinema[data-eject-tier="3"] { --screen-shake: 4px; }
+.nda-eject-cinema[data-eject-tier="4"] { --screen-shake: 7px; }
+.nda-eject-cinema[data-eject-tier="5"] { --screen-shake: 10px; }
+.nda-eject-cinema[data-eject-variant="1"][data-eject-tier="3"],
+.nda-eject-cinema[data-eject-variant="1"][data-eject-tier="4"],
+.nda-eject-cinema[data-eject-variant="1"][data-eject-tier="5"],
+.nda-eject-cinema[data-eject-variant="3"][data-eject-tier="3"],
+.nda-eject-cinema[data-eject-variant="3"][data-eject-tier="4"],
+.nda-eject-cinema[data-eject-variant="3"][data-eject-tier="5"] {
+  animation-name: nda-eject-screen-shake-rev !important;
+}
+@keyframes nda-eject-screen-shake {
+  0%, 100% { translate: 0 0; }
+  14% { translate: calc(var(--screen-shake, 5px) * -1) 2px; }
+  30% { translate: var(--screen-shake, 5px) -2px; }
+  46% { translate: calc(var(--screen-shake, 5px) * -.72) 1px; }
+  62% { translate: calc(var(--screen-shake, 5px) * .55) 0; }
+  80% { translate: calc(var(--screen-shake, 5px) * -.3) 1px; }
+}
+@keyframes nda-eject-screen-shake-rev {
+  0%, 100% { translate: 0 0; }
+  14% { translate: var(--screen-shake, 5px) -2px; }
+  30% { translate: calc(var(--screen-shake, 5px) * -1) 2px; }
+  46% { translate: calc(var(--screen-shake, 5px) * .72) -1px; }
+  62% { translate: calc(var(--screen-shake, 5px) * -.55) 0; }
+  80% { translate: calc(var(--screen-shake, 5px) * .3) -1px; }
+}
+/* バッジは高レアほど大きく、二段跳ねで決める */
+.nda-eject-cinema[data-eject-tier="2"] .nda-eject-rarity img { max-width: 76px !important; max-height: 76px !important; }
+.nda-eject-cinema[data-eject-tier="3"] .nda-eject-rarity img { max-width: 86px !important; max-height: 86px !important; }
+.nda-eject-cinema[data-eject-tier="4"] .nda-eject-rarity img { max-width: 98px !important; max-height: 98px !important; }
+.nda-eject-cinema[data-eject-tier="5"] .nda-eject-rarity img { max-width: 110px !important; max-height: 110px !important; }
+.nda-eject-cinema[data-eject-tier="3"] .nda-eject-rarity,
+.nda-eject-cinema[data-eject-tier="4"] .nda-eject-rarity,
+.nda-eject-cinema[data-eject-tier="5"] .nda-eject-rarity {
+  animation-name: nda-eject-rarity2 !important;
+}
+@keyframes nda-eject-rarity2 {
+  0% { opacity: 0; transform: translate(-50%,-6%) scale(.3) rotate(-9deg); }
+  42% { opacity: 1; transform: translate(-50%,-58%) scale(1.32) rotate(4deg); }
+  60% { transform: translate(-50%,-47%) scale(.94) rotate(-2deg); }
+  78% { transform: translate(-50%,-53%) scale(1.09) rotate(1deg); }
+  100% { opacity: 1; transform: translate(-50%,-50%) scale(1) rotate(0deg); }
+}
+/* 入手カード: SSRも一段大きく、UR/LRはさらに飛び込む */
+.summon-reveal[data-eject-tier="3"] .reveal-card-in {
+  animation: nda-reveal-card-in-grand .95s cubic-bezier(.22,1.2,.36,1) both !important;
+}
+.summon-reveal[data-eject-tier="4"] .reveal-card-in,
+.summon-reveal[data-eject-tier="5"] .reveal-card-in {
+  animation-name: nda-reveal-card-in-dopa !important;
+}
+@keyframes nda-reveal-card-in-dopa {
+  0% { opacity: 0; transform: perspective(900px) translateY(64px) rotateY(96deg) scale(.56); filter: brightness(3.6) drop-shadow(0 0 54px rgba(255,255,255,.98)); }
+  38% { opacity: 1; transform: perspective(900px) translateY(-22px) rotateY(-24deg) scale(1.22); filter: brightness(2) drop-shadow(0 0 48px var(--eject-rc, #ffd76a)); }
+  54% { transform: perspective(900px) translateY(4px) rotateY(8deg) scale(.975); filter: brightness(1.28); }
+  68% { transform: perspective(900px) translateY(-3px) rotateY(-4deg) scale(1.02); }
+  82% { transform: perspective(900px) translateY(1px) rotateY(1deg) scale(.997); filter: brightness(1.08); }
+  100% { opacity: 1; transform: perspective(900px) translateY(0) rotateY(0deg) scale(1); filter: brightness(1); }
+}
+html[data-nda-fps="30"] .nda-eject-burst, html[data-nda-fps="30"] .nda-eject-rise,
+html[data-nda-fps="30"] .nda-eject-clunk-spark, html[data-nda-fps="30"] .nda-eject-converge,
+html[data-nda-fps="30"] .nda-eject-confetti { display: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .nda-eject-dim, .nda-eject-rays2, .nda-eject-converge,
+  .nda-eject-confetti, .nda-eject-flash3 { display: none !important; }
+  .nda-eject-cinema[data-eject-tier] { animation: none !important; }
+  .nda-eject-cinema[data-eject-tier] .nda-eject-card { animation: nda-eject-card 1.1s ease both !important; }
+}
