@@ -24,7 +24,8 @@ import monsterBeetleArt from "./assets/monster-beetle-art.webp"; // nda-tutorial
 import barbarianArt from "./assets/barbarian-art.webp"; // nda-tutorial-foes-v1
 import { playTypeBlip } from "./audio";
 import type { Card } from "./game";
-import { renderConvText } from "./conv-highlight"; // nda-story-name-color-v1
+import { renderConvText } from "./conv-highlight";
+import { grantRental200 } from "./rental-cards"; // nda-rental-200-v1 // nda-story-name-color-v1
 
 export type TutorialKind = "summon" | "deck" | "battle";
 type TutorialMark = "done" | "skipped";
@@ -892,6 +893,7 @@ export function TutorialOverlay({ kind, cards, onClose, onStart, onGoSummon, onG
       markTutorial("deck", "done");
       markTutorial("battle", "done");
       markTutorialWelcomed();
+      grantRental200(); // nda-rental-200-v1 チュートリアル終了でレンタル200枚付与
       // nda-tutorial-story-handoff-v1: 現象を伝えたらそのまま
       // ストーリーモードへ入る（ホームへは戻らない）。
       if (onGoStory) onGoStory();

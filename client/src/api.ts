@@ -8,6 +8,7 @@
 import type { Actions } from "../../server/src/actions";
 import { ndaConfig } from "./nda-config";
 import { stripCardTextFields } from "../../server/src/card-core";
+import { clearRentalDeckOverlay, isRentalId, loadRentalDeckOverlay, saveRentalDeckOverlay } from "./rental-cards"; // nda-rental-200-v1
 
 type Api = {
   [K in keyof Actions]: Actions[K] extends {
@@ -117,14 +118,46 @@ export const api = new Proxy(
           const a = args as { cardIds: number[] };
           args = { ...a, cardIds: a.cardIds.filter((id) => id > 0) };
         }
-        if (apiBase) return callRemote(prop, stripCardTextDeep(args));
-        // nda-iframe-boot-v2: ローカルバックエンドは全カード定義
-        // 約17MBを含む。apiBase有り(通常公開)では一切読まず、
-        // 起動をiframe/iPhoneでも止めない。空の時だけ後読み。
-        const { localActions } = await import("./local-backend");
-        const fn = localActions[prop];
-        if (!fn) throw new Error(`未対応の操作です: ${prop}`);
-        return stripCardTextDeep(await fn(stripCardTextDeep(args ?? {})));
+        // nda-rental-200-v1: レンタル（負ID）はサーバーへ送らない。
+        // デッキ保存時は所持分だけ送り、レンタル枠は端末内に残して
+        // 一覧取得時に合流させる（所持・唯一所有・トレード対象外）。
+        let rentalDeckIds: number[] | null = null;
+        if (prop === "saveDeck" && args && typeof args === "object" && "cardIds" in args) {
+          const a = args as { cardIds: number[] };
+          rentalDeckIds = [...a.cardIds].slice(0, 3);
+          const rentalCount = rentalDeckIds.filter((id) => isRentalId(id)).length;
+          args = { ...a, cardIds: a.cardIds.filter((id) => id > 0).slice(0, 3 - rentalCount) };
+        }
+        const result = apiBase
+          ? await callRemote(prop, stripCardTextDeep(args))
+          : await (async () => {
+              // nda-iframe-boot-v2: ローカルバックエンドは全カード定義
+              // 約17MBを含む。apiBase有り(通常公開)では一切読まず、
+              // 起動をiframe/iPhoneでも止めない。空の時だけ後読み。
+              const { localActions } = await import("./local-backend");
+              const fn = localActions[prop];
+              if (!fn) throw new Error(`未対応の操作です: ${prop}`);
+              return stripCardTextDeep(await fn(stripCardTextDeep(args ?? {})));
+            })();
+        if (prop === "saveDeck" && rentalDeckIds && result && typeof result === "object" && "id" in result) {
+          saveRentalDeckOverlay((result as { id: number }).id, rentalDeckIds);
+        }
+        if (prop === "deleteDeck" && args && typeof args === "object" && "id" in args) {
+          clearRentalDeckOverlay((args as { id: number }).id);
+        }
+        if (prop === "listDecks" && result && typeof result === "object" && "decks" in result) {
+          const overlay = loadRentalDeckOverlay();
+          const r = result as { decks: { id: number; cardIds: number[] }[] };
+          for (const d of r.decks) {
+            const order = overlay[String(d.id)] ?? [];
+            if (order.length) {
+              const owned = new Set(d.cardIds);
+              const merged = order.filter((id) => isRentalId(id) || owned.has(id));
+              d.cardIds = [...merged, ...d.cardIds.filter((id) => !merged.includes(id))].slice(0, 3);
+            }
+          }
+        }
+        return result;
       };
     },
   },

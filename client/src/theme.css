@@ -20994,3 +20994,129 @@ body:has(.gacha-dial-closeup) .rivals-nav { filter: brightness(.5) saturate(.85)
 
 /* nda-death-wisp-v2: HP0の間、人魂が繰り返し浮かび上がる */
 .nda-death-wisp--loop { width: 118%; top: 40%; animation: nda-death-wisp-rise 1.7s ease-out infinite; }
+
+/* nda-fix9-20261231 (未來指示9件):
+   1 人魂は下から上へのループをやめ、HP0の間同じ位置に静止表示。
+   2 被ダメは揺れ＋点滅をはっきり。
+   3/8 SP表示とスキップを目立たせる（配置は変えない）。
+   4 入手演出はレアリティ差を付けつつ短いまま派手に。
+   5 バトル演出は粒子・衝撃・数字を少し大きく（常時アニメは増やさない）。 */
+.nda-death-wisp--loop {
+  width: 118%;
+  top: 40%;
+  opacity: 1;
+  animation: none !important;
+  transform: translate(-50%, -50%);
+}
+@keyframes hit-shake-a {
+  0%, 100% { transform: translateX(0); filter: none; opacity: 1; }
+  12% { transform: translateX(-9px) rotate(-1.2deg); filter: brightness(2.4) saturate(.4); opacity: .35; }
+  26% { transform: translateX(8px) rotate(1deg); filter: brightness(1.15); opacity: 1; }
+  42% { transform: translateX(-6px); filter: brightness(2.1) saturate(.5); opacity: .45; }
+  58% { transform: translateX(5px); filter: none; opacity: 1; }
+  74% { transform: translateX(-3px); filter: brightness(1.7); opacity: .65; }
+  88% { transform: translateX(2px); filter: none; opacity: 1; }
+}
+@keyframes hit-shake-b {
+  0%, 100% { transform: translateX(0); filter: none; opacity: 1; }
+  12% { transform: translateX(-9px) rotate(-1.2deg); filter: brightness(2.4) saturate(.4); opacity: .35; }
+  26% { transform: translateX(8px) rotate(1deg); filter: brightness(1.15); opacity: 1; }
+  42% { transform: translateX(-6px); filter: brightness(2.1) saturate(.5); opacity: .45; }
+  58% { transform: translateX(5px); filter: none; opacity: 1; }
+  74% { transform: translateX(-3px); filter: brightness(1.7); opacity: .65; }
+  88% { transform: translateX(2px); filter: none; opacity: 1; }
+}
+.fighter-card-box[style*="hit-shake"] { animation-duration: .46s !important; }
+
+/* SPチャンス: アイコン文字をSP表記へ差し替え＋大きく光る */
+.nda-item-bag {
+  background-image: url(./embedded-art/ui-sp-chance.webp) !important;
+  opacity: .62 !important;
+}
+.nda-item-chance-band-icon { background-image: url(./embedded-art/ui-sp-chance.webp) !important; }
+body .battle-stage .battle-arena .nda-item-bag {
+  width: 64px !important;
+  height: 64px !important;
+}
+.nda-item-bag--chance {
+  opacity: 1 !important;
+  filter: drop-shadow(0 0 14px rgba(56,189,248,1)) drop-shadow(0 0 30px rgba(244,201,47,.85)) !important;
+}
+.nda-item-bag--used { opacity: .34 !important; }
+
+/* スキップ: 金色で大きく、タップ範囲も広く（位置は従来どおり） */
+button[data-nda-story-skip] {
+  min-height: 48px !important;
+  padding: 10px 22px !important;
+  font-size: 17px !important;
+  font-weight: 900 !important;
+  color: #2a1c00 !important;
+  background: linear-gradient(180deg,#ffe98a,#f4b92f) !important;
+  border: 3px solid #8a5a00 !important;
+  box-shadow: 0 4px 0 #6e4f08, 0 0 18px rgba(244,201,47,.75) !important;
+  z-index: 40 !important;
+}
+button[aria-label="登場演出をスキップ"]::after {
+  padding: 13px 22px !important;
+  font-size: 18px !important;
+  font-weight: 900 !important;
+  color: #2a1c00 !important;
+  background: linear-gradient(180deg,#ffe98a,#f4b92f) !important;
+  border: 3px solid #8a5a00 !important;
+  box-shadow: 0 4px 0 #6e4f08, 0 0 18px rgba(244,201,47,.8) !important;
+}
+
+/* 入手演出の追加レイヤー（acquisition.tsx の tier 別） */
+.reveal-tier-ring {
+  position: absolute; left: 50%; top: 46%;
+  border-radius: 50%; pointer-events: none;
+  transform: translate(-50%,-50%);
+  animation: nda-reveal-tier-ring 1.05s cubic-bezier(.16,.84,.3,1) both;
+}
+@keyframes nda-reveal-tier-ring {
+  0% { opacity: .95; transform: translate(-50%,-50%) scale(.28) rotate(0deg); }
+  70% { opacity: .55; }
+  100% { opacity: 0; transform: translate(-50%,-50%) scale(1.55) rotate(38deg); }
+}
+.reveal-tier-beam {
+  position: absolute; left: 50%; top: -12%;
+  width: 26px; height: 124%; pointer-events: none;
+  transform-origin: 50% 58%;
+  animation: nda-reveal-tier-beam 1.15s ease-out both;
+}
+@keyframes nda-reveal-tier-beam {
+  0% { opacity: 0; transform: translateX(-50%) rotate(var(--beam-rot,0deg)) scaleY(.35); }
+  22% { opacity: .9; }
+  100% { opacity: 0; transform: translateX(-50%) rotate(var(--beam-rot,0deg)) scaleY(1.12); }
+}
+.reveal-tier-label {
+  animation: nda-reveal-tier-label .62s cubic-bezier(.2,1.5,.35,1) .18s both;
+}
+@keyframes nda-reveal-tier-label {
+  0% { opacity: 0; transform: translate(-50%,-14px) scale(2.4) rotate(-7deg); }
+  62% { opacity: 1; transform: translate(-50%,2px) scale(.94) rotate(2deg); }
+  100% { opacity: 1; transform: translate(-50%,0) scale(1) rotate(-2deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal-tier-ring, .reveal-tier-beam { display: none; }
+  .reveal-tier-label { animation: none; }
+}
+
+/* バトル演出: 属性素材と粒子を少し大きく・鮮やかに */
+.nda-sprite-strip { filter: saturate(1.35) contrast(1.08) drop-shadow(0 0 9px rgba(255,255,255,.35)); }
+.elem-fx-particle { filter: saturate(1.4) !important; }
+.nda-elem-impact {
+  position: absolute; left: 50%; top: 42%; z-index: 25;
+  border-radius: 50%; pointer-events: none;
+  transform: translate(-50%,-50%);
+  animation: nda-elem-impact .48s cubic-bezier(.16,.84,.3,1) both;
+}
+@keyframes nda-elem-impact {
+  0% { opacity: .95; transform: translate(-50%,-50%) scale(.3); }
+  100% { opacity: 0; transform: translate(-50%,-50%) scale(1.5); }
+}
+.dmg-burst { filter: drop-shadow(0 3px 0 rgba(20,10,2,.85)) drop-shadow(0 0 14px rgba(244,140,26,.55)); }
+.ability-cutin-flash { filter: brightness(1.35); }
+@media (prefers-reduced-motion: reduce) {
+  .nda-elem-impact { display: none; }
+}

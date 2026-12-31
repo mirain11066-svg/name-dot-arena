@@ -21,6 +21,7 @@ const MyColleView = lazy(() => viewModule("mycolle", import("./mycolle"), "MyCol
 const PaintView = lazy(() => viewModule("paint", import("./paint"), "PaintView")); // nda-paint-v1 後読み
 const TradeView = lazy(() => viewModule("trade", import("./trade"), "TradeView")); // nda-trade-v1 後読み
 import { getPaintArt, loadPaintCache } from "./paint-store"; // nda-paint-v1
+import { grantRental200, isRentalCard, loadRentalCards, rentalGranted } from "./rental-cards"; // nda-rental-200-v1
 import mycolleEntryArt from "./assets/mycolle-bg-castle.webp"; // nda-mycolle-entry-topright-v1
 import { InstallGuide, shouldShowInstallGuide } from "./install-guide";
 import { getFpsMode, setFpsMode, shouldShowPerfGuide, markPerfGuideSeen, type FpsMode } from "./fps"; // nda-perf-guide-v1
@@ -3605,7 +3606,7 @@ function CardFilterBar({
   );
 }
 
-type AlbumTab = "monster" | "item" | "urlr" | "mycolle" | "paint" | "trade"; // nda-mycolle-v1 nda-paint-v1 nda-trade-v1
+type AlbumTab = "monster" | "item" | "urlr" | "rental" | "mycolle" | "paint" | "trade"; // nda-rental-200-v1 レンタルはUR・LRの右 // nda-mycolle-v1 nda-paint-v1 nda-trade-v1
 
 // ---- Collection joy helpers ----------------------------------
 // Favourites live on this device only (localStorage): a ★ the
@@ -3930,6 +3931,7 @@ function TradeEntryButton({
 
 function CollectionView({
   cards,
+  rentals = [],
   onSummon,
   openCard,
   openMyColle,
@@ -3937,6 +3939,7 @@ function CollectionView({
   openTrade,
 }: {
   cards: Card[];
+  rentals?: Card[]; // nda-rental-200-v1 所持とは別枠
   onSummon?: () => void;
   // nda-paint-v1: カード画面のマイコレ横「ペイント」から来た合図。
   openPaint?: { nonce: number } | null;
@@ -4079,12 +4082,14 @@ function CollectionView({
   useEffect(() => {
     if (albumTab === "mycolle" || albumTab === "paint" || cards.length === 0) return;
     const tabFiltered =
-      albumTab === "urlr"
-        ? cards.filter((c) => c.rarity === "legend" || c.rarity === "lr")
-        : albumTab === "item"
-          ? cards.filter((c) => c.classId === "item")
-          : cards.filter((c) => c.rarity !== "legend" && c.rarity !== "lr" && c.classId !== "item");
-    const list = applyCardFilter(filterActiveCount(filter) > 0 ? cards : tabFiltered, filter, favorites);
+      albumTab === "rental"
+        ? rentals
+        : albumTab === "urlr"
+          ? cards.filter((c) => c.rarity === "legend" || c.rarity === "lr")
+          : albumTab === "item"
+            ? cards.filter((c) => c.classId === "item")
+            : cards.filter((c) => c.rarity !== "legend" && c.rarity !== "lr" && c.classId !== "item");
+    const list = applyCardFilter(filterActiveCount(filter) > 0 && albumTab !== "rental" ? cards : tabFiltered, filter, favorites);
     const pages = Math.max(1, Math.ceil(list.length / pageSize));
     const cur = Math.min(page, pages - 1);
     const pageSrcs = (pi: number) =>
@@ -4351,7 +4356,7 @@ function CollectionView({
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1600);
   }
-  const detailBase = cards.find((c) => c.id === detailId) ?? null;
+  const detailBase = cards.find((c) => c.id === detailId) ?? rentals.find((c) => c.id === detailId) ?? null; // nda-rental-200-v1
   const detail = detailBase ? withForm(detailBase, formCard) : null;
 
   // Opening a card that has no stored illustration yet (an older
@@ -4370,7 +4375,7 @@ function CollectionView({
   });
   const artTriedRef = useRef<Set<number>>(new Set());
   useEffect(() => {
-    if (!detail || detail.artUrl) return;
+    if (!detail || detail.artUrl || isRentalCard(detail)) return; // nda-rental-200-v1 レンタル絵生成・所持化しない
     const species = (detail.appearance as Appearance).species ?? "";
     if (species && FULL_CARD_ART[species]) return;
     if (detail.classId === "item" && ITEM_ART[detail.name]) return;
@@ -4388,7 +4393,7 @@ function CollectionView({
     },
   });
 
-  if (cards.length === 0) {
+  if (cards.length === 0 && rentals.length === 0) {
     if (albumTab === "mycolle" || albumTab === "paint" || albumTab === "trade") {
       return (
         <div className="mx-auto w-full max-w-4xl px-4 pt-3">
@@ -4450,11 +4455,13 @@ function CollectionView({
   }
 
   const tabFiltered =
-    albumTab === "urlr"
-      ? cards.filter((c) => c.rarity === "legend" || c.rarity === "lr")
-      : albumTab === "item"
-        ? cards.filter((c) => c.classId === "item")
-        : cards.filter((c) => c.rarity !== "legend" && c.rarity !== "lr" && c.classId !== "item");
+    albumTab === "rental"
+      ? rentals
+      : albumTab === "urlr"
+        ? cards.filter((c) => c.rarity === "legend" || c.rarity === "lr")
+        : albumTab === "item"
+          ? cards.filter((c) => c.classId === "item")
+          : cards.filter((c) => c.rarity !== "legend" && c.rarity !== "lr" && c.classId !== "item");
   const tabCounts: Record<AlbumTab, number> = {
     mycolle: 0,
     paint: 0, // nda-paint-v1
@@ -4462,6 +4469,7 @@ function CollectionView({
     monster: cards.filter((c) => c.rarity !== "legend" && c.rarity !== "lr" && c.classId !== "item").length,
     item: cards.filter((c) => c.classId === "item").length,
     urlr: cards.filter((c) => c.rarity === "legend" || c.rarity === "lr").length,
+    rental: rentals.length,
   };
   // Every rarity tier the player holds, rarest first: each
   // chip is also a one-tap filter, so the haul summary and
@@ -4477,7 +4485,7 @@ function CollectionView({
   // can always be found; with no condition the album tabs
   // rule as before. Sorting applies either way.
   const searching = filterActiveCount(filter) > 0;
-  const filtered = applyCardFilter(searching ? cards : tabFiltered, filter, favorites);
+  const filtered = applyCardFilter(searching && albumTab !== "rental" ? cards : tabFiltered, filter, favorites);
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
   const applyFilter = (f: CardFilterState) => {
     setFilter(f);
@@ -4491,6 +4499,7 @@ function CollectionView({
     { id: "monster", label: "モンスター" },
     { id: "item", label: "SP" },
     { id: "urlr", label: "UR・LR" },
+    ...(rentals.length ? [{ id: "rental" as AlbumTab, label: "レンタル" }] : []), // nda-rental-200-v1 UR・LRタブの右
     // マイコレはタブではなく右上入口が正
     // (nda-mycolle-entry-topright-v1)。
   ];
@@ -4499,7 +4508,7 @@ function CollectionView({
   // the player is looking at (the filtered album, or the
   // whole collection when opened from the hub), wrapping at
   // both ends so flipping through the haul never dead-ends.
-  const detailList = filtered.some((c) => c.id === detailId) ? filtered : cards;
+  const detailList = filtered.some((c) => c.id === detailId) ? filtered : [...cards, ...rentals];
   const detailIndex = detailList.findIndex((c) => c.id === detailId);
   const stepDetail = (dir: 1 | -1) => {
     if (detailIndex < 0 || detailList.length < 2) return;
@@ -4886,6 +4895,7 @@ function CollectionView({
                   className="relative block w-full transition-transform duration-150 active:scale-95"
                 >
                   <CardTile fighter={c} artPriority={pi === safePage ? "high" : "low"} />
+                  {isRentalCard(c) && (<span aria-hidden="true" className="font-dot absolute left-1 top-1 z-20 rounded px-1.5 py-px text-[10px] font-black text-white" style={{ background: "#0369a1", border: "1.5px solid #7dd3fc" }}>レンタル</span>)}
                   {newestIds.has(c.id) && (
                     <span
                       aria-hidden="true"
@@ -5082,7 +5092,7 @@ function CollectionView({
               <span>{detail.name}の詳細</span>
               <span aria-hidden="true">{detailOpen ? "閉じる ▴" : "開く ▾"}</span>
             </button>
-            <ExEvolveButton card={detail} />
+            {!isRentalCard(detail) && <ExEvolveButton card={detail} />}
             </div>
             <div className={detailOpen ? "block sm:block" : "hidden sm:block"}>
             {detail.classId === "item" && (
@@ -5175,7 +5185,9 @@ function CollectionView({
                 <span>保存</span>
                 <span aria-hidden="true" className="excite-spark excite-spark--gold" />
               </button>
-              {confirmDelete ? (
+              {isRentalCard(detail) ? (
+                <span className="font-dot flex flex-1 items-center justify-center rounded-xl text-[14px] font-black text-white" style={{ background: "#0369a1", border: "2px solid #7dd3fc" }}>レンタル</span>
+              ) : confirmDelete ? (
                 <button
                   type="button"
                   onClick={() => del.mutate(detail.id)}
@@ -5237,7 +5249,7 @@ function CollectionView({
               </div>
             )}
             <div className="mt-2 flex gap-2">
-              <button
+              {!isRentalCard(detail) && (<button
                 type="button"
                 onClick={() => void copyCardCode(detail)}
                 className={`excite-btn flex-1 ${copied ? "excite-btn--copied" : "excite-btn--copy"}`}
@@ -5246,7 +5258,7 @@ function CollectionView({
                 <span aria-hidden="true" className="excite-spark" />
                 <span>{copied ? "コピーした！" : "コードをコピー"}</span>
                 <span aria-hidden="true" className="excite-spark excite-spark--gold" />
-              </button>
+              </button>)}
               <button
                 type="button"
                 onClick={() => setPreview(true)}
@@ -5280,7 +5292,7 @@ function CollectionView({
               >
                 <span>{favorites.has(detail.id) ? "★ お気に入り中" : "☆ お気に入り"}</span>
               </button>
-              <button
+              {!isRentalCard(detail) && (<button
                 type="button"
                 onClick={() => setShareOpen((v) => !v)}
                 className="excite-btn excite-btn--share flex-1"
@@ -5289,9 +5301,9 @@ function CollectionView({
                 <span aria-hidden="true" className="excite-spark" />
                 <span>シェア</span>
                 <span aria-hidden="true" className="excite-spark excite-spark--pink" />
-              </button>
+              </button>)}
             </div>
-            {shareOpen && (
+            {shareOpen && !isRentalCard(detail) && (
               <div className="excite-panel mt-2" style={{ animationDelay: "0.02s" }}>
                 <div className="flex gap-2">
                 <button
@@ -5409,15 +5421,17 @@ function DeckRemoveButton({ name, onRemove }: { name: string; onRemove: () => vo
 
 function DeckView({
   cards,
+  rentals = [],
   onBattleDeck,
 }: {
   cards: Card[];
+  rentals?: Card[]; // nda-rental-200-v1
   onBattleDeck: (deck: Deck) => void;
 }) {
   const queryClient = useQueryClient();
   const decksQuery = useQuery({ queryKey: ["decks"], queryFn: () => api.listDecks({}) });
   const decks = decksQuery.data?.decks ?? [];
-  const byId = new Map(cards.map((c) => [c.id, c] as const));
+  const byId = new Map([...cards, ...rentals].map((c) => [c.id, c] as const)); // nda-rental-200-v1
   const [editing, setEditing] = useState<{
     id?: number;
     name: string;
@@ -5432,7 +5446,7 @@ function DeckView({
     document.body.dataset.ndaEditing = "1";
     return () => { delete document.body.dataset.ndaEditing; };
   }, [editing]);
-  const [pickTab, setPickTab] = useState<"monster" | "item">("monster");
+  const [pickTab, setPickTab] = useState<"monster" | "item" | "urlr" | "rental">("monster"); // nda-rental-200-v1 UR・LRの右にレンタル
   const [filter, setFilter] = useState<CardFilterState>(EMPTY_FILTER);
   const [notice, setNotice] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
@@ -5451,10 +5465,10 @@ function DeckView({
   useEffect(() => {
     const ids = new Set(decks.flatMap((d) => [...d.cardIds, ...d.itemIds]));
     preloadCardArts(
-      cards.filter((c) => ids.has(c.id)).map((c) => cardArtSrc(c)),
+      [...cards, ...rentals].filter((c) => ids.has(c.id)).map((c) => cardArtSrc(c)),
       1,
     );
-  }, [decks, cards]);
+  }, [decks, cards, rentals]);
   const [formCard, setFormCard] = useState<Fighter | null>(null);
   const openDeckDetail = (card: Card, deckId: number | null) => {
     setFormCard(null);
@@ -5896,7 +5910,10 @@ function DeckView({
     );
   }
 
-  const pool = cards.filter((c) => (pickTab === "item" ? c.classId === "item" : c.classId !== "item"));
+  const pool =
+    pickTab === "rental" ? rentals
+    : pickTab === "urlr" ? cards.filter((c) => c.rarity === "legend" || c.rarity === "lr")
+    : cards.filter((c) => (pickTab === "item" ? c.classId === "item" : c.classId !== "item")); // nda-rental-200-v1
   const shown = applyCardFilter(pool, filter);
   const canSave = editing.name.trim().length > 0 && editing.cardIds.length > 0 && !save.isPending;
   return (
@@ -5972,6 +5989,8 @@ function DeckView({
           [
             { id: "monster", label: `モンスター（${editing.cardIds.length}/3）` },
             { id: "item", label: `SP（${editing.itemIds.length}/3）` },
+            { id: "urlr", label: "UR・LR" },
+            ...(rentals.length ? [{ id: "rental" as const, label: `レンタル（${rentals.length}）` }] : []), // nda-rental-200-v1 UR・LRタブの右
           ] as const
         ).map((t) => (
           <button
@@ -5979,7 +5998,7 @@ function DeckView({
             type="button"
             role="tab"
             aria-selected={pickTab === t.id}
-            data-nda-tut={t.id === "item" ? "deck-tab-item" : "deck-tab-monster"}
+            data-nda-tut={t.id === "item" ? "deck-tab-item" : t.id === "rental" ? "deck-tab-rental" : t.id === "urlr" ? "deck-tab-urlr" : "deck-tab-monster"}
             onClick={() => { setPickTab(t.id); emitTut("deck-tab", { kind: t.id }); }}
             className="min-h-[40px] flex-1 rounded-xl font-dot text-[14px] font-bold"
             style={{
@@ -6000,7 +6019,11 @@ function DeckView({
           {pool.length === 0
             ? pickTab === "item"
               ? "SPカードはSPガチャで手に入るよ。3枚まで持ち込めて、バトル中のSPチャンスで使えるよ。"
-              : "まだカードがない。ガチャで集めよう。"
+              : pickTab === "rental"
+                ? "レンタルカードはチュートリアル終了後にもらえるよ。"
+                : pickTab === "urlr"
+                  ? "UR・LRカードはまだない。ガチャで集めよう。"
+                  : "まだカードがない。ガチャで集めよう。"
             : "条件に合うカードがない"}
         </p>
       ) : (
@@ -8294,6 +8317,7 @@ export function App() {
   };
   const [profileEditing, setProfileEditing] = useState(false);
   const [openingProfile, setOpeningProfile] = useState(false); // nda-opening-v1
+  const [storySkipAsk, setStorySkipAsk] = useState(false); // nda-fix9-20261231 名前入力後にストーリースキップを聞く
   // マイプロフィール (nda-player-level-v1): 左上からレベル・称号。
   const [myProfileOpen, setMyProfileOpen] = useState(false);
   const [bagOpen, setBagOpen] = useState(false); // nda-bag-v1
@@ -8487,6 +8511,20 @@ export function App() {
       ),
     [cardsQuery.data, storedArt],
   );
+  // nda-rental-200-v1: チュートリアル終了後にレンタル200枚付与。
+  // 既にチュートリアル済みの端末にも一度だけ付与する。所持cardsとは別。
+  const [rentalCards, setRentalCards] = useState<Card[]>([]);
+  useEffect(() => {
+    let live = true;
+    const load = () => {
+      if (loadTutorialState().welcomed) grantRental200();
+      if (!rentalGranted()) return;
+      void loadRentalCards().then((r) => { if (live) setRentalCards(r); }).catch(() => {});
+    };
+    load();
+    window.addEventListener("nda-rental-granted", load);
+    return () => { live = false; window.removeEventListener("nda-rental-granted", load); };
+  }, []);
   // nda-title-hero-frame-spin-v1: タイトル真ん中の所持カード候補。
   // 枠の色用にレアリティも渡す。所持なし（初回）は空＝何もなし。
   const titleHeroCards = useMemo(
@@ -9137,7 +9175,7 @@ export function App() {
               { label: t(lang, "settings"), badge: 0, art: iconGear, go: () => goOther("settings") },
             ]} />
         )}
-        {tab === "story" && <StoryView onClose={() => { setBattleEntry({ mode: null, nonce: Date.now() }); setTab("battle"); }} cards={cards} onBattleActiveChange={setBattleActive} onStoryBgmChange={setStoryBgmUrl} avatarId={profile.data?.avatarId ?? null}
+        {tab === "story" && <StoryView onClose={() => { setBattleEntry({ mode: null, nonce: Date.now() }); setTab("battle"); }} cards={[...cards, ...rentalCards]} onBattleActiveChange={setBattleActive} onStoryBgmChange={setStoryBgmUrl} avatarId={profile.data?.avatarId ?? null}
           playerName={playerName} openingEligible={openingEligible}
           onRequestProfile={() => setOpeningProfile(true)}
           onOpeningComplete={() => { void startTutorial("summon"); }} />} {/* nda-first-flow-no-home-v1 王国到着後はホームを挟まず、そのまま広場のガチャ会話へ一貫してつなげる */}
@@ -9179,9 +9217,9 @@ export function App() {
           />
         )}
         {tab === "collection" && (
-          <CollectionView cards={cards} onSummon={() => setTab("summon")} openCard={collectionOpen} openMyColle={collectionMyColle} openPaint={collectionPaint} openTrade={collectionTrade} />
+          <CollectionView cards={cards} rentals={rentalCards} onSummon={() => setTab("summon")} openCard={collectionOpen} openMyColle={collectionMyColle} openPaint={collectionPaint} openTrade={collectionTrade} />
         )}
-        {tab === "deck" && <DeckView cards={cards} onBattleDeck={goBattleDeck} />}
+        {tab === "deck" && <DeckView cards={cards} rentals={rentalCards} onBattleDeck={goBattleDeck} />}
         {tab === "battle" && (
           <Suspense fallback={<ChunkLoadingFallback />}><BattleView
             key={battleEntry.nonce}
@@ -9202,7 +9240,7 @@ export function App() {
               { label: t(lang, "friend"), badge: friendRequestBadge, art: iconFriend, go: () => setTab("friend") },
               { label: t(lang, "settings"), badge: 0, art: iconGear, go: () => goOther("settings") },
             ]}
-            cards={tutorialRentals.length ? [...cards, ...tutorialRentals] : cards}
+            cards={[...cards, ...tutorialRentals, ...rentalCards]}
             initialCardId={battleCardId}
             initialDeck={battleDeck}
             onGoSummon={() => setTab("summon")}
@@ -9557,9 +9595,50 @@ export function App() {
           initialName={playerName ?? ""}
           initialAvatarId={profile.data?.avatarId ?? null}
           editing={profileEditing && !!playerName}
-          onDone={() => { setProfileEditing(false); setOpeningProfile(false); }}
+          onDone={() => {
+            const firstProfile = openingProfile || needsProfileSetup;
+            setProfileEditing(false); setOpeningProfile(false);
+            // nda-fix9-20261231: 名前入力後、はじめにストーリーを
+            // スキップするか聞く（既存の名前変更では聞かない）。
+            if (firstProfile && !loadTutorialState().welcomed && !openingDoneLocal) setStorySkipAsk(true);
+          }}
           onCancel={() => { setProfileEditing(false); setOpeningProfile(false); }}
         />
+      )}
+
+      {storySkipAsk && (
+        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/75 p-4" role="dialog" aria-modal="true" aria-label="ストーリーをスキップしますか" data-nda-story-skip-ask="v1">
+          <div className="font-dot w-full max-w-md rounded-[26px] border-[3px] border-[#a87b14] px-5 py-6 text-center shadow-[0_6px_0_#6e4f08,0_24px_50px_rgba(74,48,8,0.5)]"
+            style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8)" }}>
+            <h2 className="text-[24px] font-black text-[#4a3200]">ストーリーをスキップする？</h2>
+            <p className="mt-2 text-[14px] font-bold leading-relaxed text-[#7a5a1e]">
+              スキップすると操作チュートリアルから始まるよ。<br />ストーリーはあとでモードセレクトから見られるよ。
+            </p>
+            <button type="button" data-nda-story-skip-ask="skip"
+              className="mt-5 min-h-[58px] w-full rounded-full border-[3px] border-[#8a5a00] text-[19px] font-black text-[#2a1c00] shadow-[0_4px_0_#6e4f08,0_0_20px_rgba(244,201,47,.8)] active:translate-y-[1px]"
+              style={{ background: "linear-gradient(180deg,#ffe98a,#f4b92f)" }}
+              onClick={() => {
+                setStorySkipAsk(false);
+                try {
+                  const v = JSON.parse(window.localStorage.getItem("nda-story-v2") || "null") ?? {};
+                  window.localStorage.setItem("nda-story-v2", JSON.stringify({ ...v, opening: "done", openingDone: true, introDone: true }));
+                  window.localStorage.setItem(HOME_ARRIVAL_KEY, "1");
+                } catch { /* ignore */ }
+                void (async () => {
+                  try { await (api as unknown as { claimStoryReward: (a: { episode: number }) => Promise<unknown> }).claimStoryReward({ episode: 1 }); } catch { /* 受取済み等は無視 */ }
+                })();
+                void startTutorial("summon");
+              }}>
+              スキップして始める
+            </button>
+            <button type="button" data-nda-story-skip-ask="watch"
+              className="mt-3 min-h-[54px] w-full rounded-full border-[3px] border-[#0b3f8f] text-[18px] font-black text-white shadow-[0_4px_0_#0b3f8f] active:translate-y-[1px]"
+              style={{ background: "linear-gradient(180deg,#7cc7ff,#1e6fe8)" }}
+              onClick={() => { setStorySkipAsk(false); setTab("story"); }}>
+              ストーリーを見る
+            </button>
+          </div>
+        </div>
       )}
 
       {installGuide && titleState === "gone" && (

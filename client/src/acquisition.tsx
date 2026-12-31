@@ -7,8 +7,11 @@ import { ELEMENT_COLORS, RARITY_COLOR, RARITY_LABEL, type Card } from "./game";
 export function AcquisitionCelebration({ card, alreadyOwned }: { card: Card; alreadyOwned: boolean }) {
   const rc = RARITY_COLOR[card.rarity] ?? "#38bdf8";
   const grand = card.rarity === "lr" || card.rarity === "legend";
+  // nda-fix9-20261231: レアリティで派手さに差（N/R控えめ→LR最大）。
+  // 尺は伸ばさず、同時に出る輪・光線・粒子とラベルの大きさで差を付ける。
+  const tier = ({ normal: 0, rare: 1, sr: 2, ultra: 3, legend: 4, lr: 5 } as Record<string, number>)[card.rarity] ?? 1;
   const confettiColors = [rc, "#f4c92f", "#ffffff", ELEMENT_COLORS[card.elementId] ?? "#38bdf8", "#f06292", "#3ecf8a"];
-  const burstCount = grand ? 30 : 18;
+  const burstCount = 12 + tier * 6;
   return (
     <>
       <span
@@ -68,7 +71,7 @@ export function AcquisitionCelebration({ card, alreadyOwned }: { card: Card; alr
           />
         );
       })}
-      {Array.from({ length: grand ? 72 : 42 }, (_, i) => {
+      {Array.from({ length: 26 + tier * 11 }, (_, i) => {
         const size = 5 + ((i * 13) % 8);
         const star = i % 5 === 0;
         return (
@@ -95,7 +98,7 @@ export function AcquisitionCelebration({ card, alreadyOwned }: { card: Card; alr
           />
         );
       })}
-      {Array.from({ length: grand ? 16 : 10 }, (_, i) => {
+      {Array.from({ length: 6 + tier * 3 }, (_, i) => {
         const size = 10 + ((i * 19) % 14);
         return (
           <span
@@ -114,8 +117,42 @@ export function AcquisitionCelebration({ card, alreadyOwned }: { card: Card; alr
           />
         );
       })}
+      {tier >= 2 && [0, 1, 2].slice(0, tier - 1).map((i) => (
+        <span key={`tier-ring-${i}`} aria-hidden="true" className="reveal-tier-ring"
+          style={{
+            width: `${190 + i * 74 + tier * 16}px`, height: `${190 + i * 74 + tier * 16}px`,
+            border: `${3 + tier}px dashed ${i % 2 ? "#ffffff" : rc}`,
+            boxShadow: `0 0 ${18 + tier * 7}px ${rc}, inset 0 0 22px ${rc}66`,
+            animationDelay: `${i * 0.13}s`,
+          }} />
+      ))}
+      {tier >= 3 && Array.from({ length: tier * 3 }, (_, i) => (
+        <span key={`tier-beam-${i}`} aria-hidden="true" className="reveal-tier-beam"
+          style={{
+            background: `linear-gradient(180deg, transparent, ${rc}cc 42%, #ffffff 58%, transparent)`,
+            opacity: 0.85,
+            animationDelay: `${0.05 + (i % 4) * 0.06}s`,
+            "--beam-rot": `${(i / (tier * 3)) * 360}deg`,
+          } as CSSProperties} />
+      ))}
+      {tier >= 2 && (
+        <span aria-hidden="true" data-nda-reveal-tier={tier}
+          className="reveal-tier-label font-dot absolute left-1/2 top-2 z-20 whitespace-nowrap px-4 py-1 font-black"
+          style={{
+            fontSize: 17 + tier * 3,
+            color: "#1a0f2e",
+            background: card.rarity === "lr"
+              ? "linear-gradient(100deg,#b06af0,#7ac7ff 40%,#ffffff 62%,#f49ac1)"
+              : `linear-gradient(180deg,#ffffff,${rc})`,
+            border: "3px solid #0b0f22", borderRadius: 999,
+            boxShadow: `0 4px 0 rgba(0,0,0,.55), 0 0 ${16 + tier * 8}px ${rc}`,
+            letterSpacing: "0.12em",
+          }}>
+          {RARITY_LABEL[card.rarity] ?? ""} GET!
+        </span>
+      )}
       {/* nda-reveal-banner-remove-v1: ガチャでカードの上のレアリティ紋章バナーは出さない */}
-      {Array.from({ length: grand ? 36 : 22 }, (_, i) => {
+      {Array.from({ length: 14 + tier * 6 }, (_, i) => {
         const size = 3 + ((i * 11) % 6);
         return (
           <span
