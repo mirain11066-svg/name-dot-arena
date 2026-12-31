@@ -21740,3 +21740,15 @@ html[data-nda-fps="30"] .nda-dopa-rays,html[data-nda-fps="30"] .nda-rarityup-con
   animation:nda-shop-buy-icon-in .55s cubic-bezier(.2,1.5,.4,1) both}
 @keyframes nda-shop-buy-icon-in{0%{transform:translateY(46px) scale(.5) rotate(-10deg);opacity:0}100%{transform:translateY(0) scale(1) rotate(0);opacity:1}}
 @media (prefers-reduced-motion: reduce){.nda-shop-buy-rays,.nda-shop-buy-confetti,.nda-shop-buy-btn{animation:none !important}}
+
+/* nda-recent-cards-dot-v1 (2027-01-01 未來指示): 最近手に入れたカードもゲーム風ドット。 */
+.nda-recent-cards{border:3px solid #5a3a00 !important;border-radius:0 !important;
+  clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px),0 12px);
+  background:radial-gradient(rgba(217,154,18,.18) 1.4px,transparent 2px) 0 0/10px 10px,linear-gradient(180deg,#fffaf0,#f7ead0 58%,#ecd9a8) !important;
+  box-shadow:0 6px 0 #6e4f08,0 0 20px rgba(244,201,47,.45),inset 0 2px 0 #fff !important}
+.nda-recent-cards>p,.nda-recent-cards .font-dot{text-shadow:1.5px 1.5px 0 rgba(255,255,255,.85)}
+.nda-recent-all{border:2.5px solid #8a5a00 !important;border-radius:0 !important;
+  clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,0 calc(100% - 7px),0 7px);
+  background:radial-gradient(rgba(255,255,255,.5) 1.2px,transparent 1.8px) 0 0/9px 9px,linear-gradient(180deg,#fffbe0,#ffe98a 40%,#f4c92f 75%,#e8860c) !important;
+  box-shadow:0 4px 0 #6e4f08,0 0 14px rgba(244,201,47,.7),inset 0 1px 0 #fff !important}
+.nda-recent-all:active{transform:translateY(3px)}

@@ -6577,13 +6577,13 @@ function CardsHubView({
           )}
         </section>
         {recent.length > 0 && (
-          <section aria-label="最近手に入れたカード" className="rounded-2xl p-2.5 lg:col-span-2" style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0 60%,#ecd9a8)", border: "2px solid #a87b14", boxShadow: "0 3px 0 #6e4f08, 0 10px 24px rgba(74,48,8,0.30), inset 0 1.5px 0 #fff" }}>
+          <section aria-label="最近手に入れたカード" className="nda-recent-cards rounded-2xl p-2.5 lg:col-span-2" style={{ background: "linear-gradient(180deg,#fffaf0,#f7ead0 60%,#ecd9a8)", border: "2px solid #a87b14", boxShadow: "0 3px 0 #6e4f08, 0 10px 24px rgba(74,48,8,0.30), inset 0 1.5px 0 #fff" }}>
             <div className="flex items-center justify-between px-0.5">
               <p className="font-dot text-[15px] font-black text-[#4a3200]">最近手に入れたカード</p>
               <button
                 type="button"
                 onClick={onCollection}
-                className="font-dot min-h-[36px] rounded-full px-3 text-[12.5px] font-black text-[#4a3200]"
+                className="nda-recent-all font-dot min-h-[36px] rounded-full px-3 text-[12.5px] font-black text-[#4a3200]"
                 style={{ background: "linear-gradient(180deg,#ffe98a,#f4b92f)", border: "2px solid #a87b14", boxShadow: "0 2.5px 0 #6e4f08, inset 0 1px 0 #fff" }}
                 aria-label="コレクションを全部見る"
               >
