@@ -260,6 +260,18 @@ function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void
           })}
         </div>
       </section>
+      {/* nda-fx-credits-v1 (2026-12-31): 属性演出素材のクレジット。
+          サイコ=Frakassets (CC BY 4.0・表記必須)、数字=Jersey 10
+          (SIL OFL 1.1)。他は表記任意・不要分もまとめて記載。 */}
+      <section aria-label="素材クレジット" className="mt-3 rounded-2xl px-4 py-3" style={panelStyle}>
+        <h3 className="font-dot text-[16px] text-[#7a5200]">素材クレジット</h3>
+        <ul className="mt-1.5 list-none space-y-1 text-[12px] leading-relaxed text-[#6b4d12]">
+          <li>サイコ演出「Teleport」: Frakassets（CC BY 4.0）https://frakassets.itch.io/free-magic-effects</li>
+          <li>ダメージ数字フォント「Jersey 10」: SIL Open Font License 1.1</li>
+          <li>属性演出の一部: PVFX Foundry（CC0）/ ParticleFX Studio / CipriEnt / SpritePilot（CC0）/ BernTL / HoaKit（CC0）</li>
+          <li>音楽の一部: Otomusu https://otomusu.com/</li>
+        </ul>
+      </section>
     </div>
   );
 }
