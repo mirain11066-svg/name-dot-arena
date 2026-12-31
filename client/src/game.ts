@@ -412,7 +412,7 @@ export const ELEMENT_COLORS: Record<string, string> = {
   light: "#f6df8e",
   holy: "#f6df8e",
   psycho: "#e583c8",
-  dark: "#9a5cf0",
+  dark: "#101014", // nda-darkness-black-v1 (2026-12-31 未來指示: ダークネス属性UI色は黒)
   metal: "#b8c4d8",
   lovely: "#ff8fc7",
   horror: "#8a6ac8",
