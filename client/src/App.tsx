@@ -9415,7 +9415,7 @@ export function App() {
       {!battleActive && tab !== "story" && !firstFlow && ( /* nda-story-no-topbar-v1 ストーリー中はいつもの上部UIなし。戻ると復活。nda-first-flow-no-home-v1 初回チュートリアル中もホームの枠を出さない */
       <header
         className="topbar relative z-20 overflow-hidden"
-        aria-label={`カード ${cards.length}枚、ガチャチケット ${profile.data?.summonEnergy ?? 100}枚`}
+        aria-label={`ジュエル ${profile.data?.coins ?? 0}、カード ${cards.length}枚、ガチャチケット ${profile.data?.summonEnergy ?? 100}枚`}
       >
         <div className="relative mx-auto flex max-w-3xl items-stretch gap-1.5 px-2 py-1.5 lg:max-w-5xl">
           {/* Player identity: avatar + name, tucked at the
@@ -9490,7 +9490,10 @@ export function App() {
             ))}
           </div>
 
-          {/* nda-jewel-not-always-v1: 現在ジュエル数は常時出さない。買う時（ショップで商品選択時）だけ出す。 */}
+          {/* ジュエル: gold-coin pill on a navy plate (モンストのゴールド表示風)。nda-jewel-topbar-restore-v1 上部UIは常時表示、ショップ内だけ買う時表示。 */}
+          <div onPointerDown={playStockUiSe} className="topbar-plate topbar-cp flex min-w-0 flex-[1.1] items-center gap-1 px-2 py-1 sm:gap-1.5 sm:px-2.5">
+            <CpCounter value={profile.data?.coins ?? 0} ready={!!profile.data} />
+          </div>
 
           {/* Card total in a blue hexagon badge (モンストのランク表示風) */}
           <div onPointerDown={playStockUiSe} className="topbar-orb flex h-[42px] min-w-[42px] shrink-0 sm:h-[46px] sm:min-w-[46px] flex-col items-center justify-center self-center px-1" aria-hidden="true">

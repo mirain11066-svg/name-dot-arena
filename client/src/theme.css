@@ -21752,3 +21752,9 @@ html[data-nda-fps="30"] .nda-dopa-rays,html[data-nda-fps="30"] .nda-rarityup-con
   background:radial-gradient(rgba(255,255,255,.5) 1.2px,transparent 1.8px) 0 0/9px 9px,linear-gradient(180deg,#fffbe0,#ffe98a 40%,#f4c92f 75%,#e8860c) !important;
   box-shadow:0 4px 0 #6e4f08,0 0 14px rgba(244,201,47,.7),inset 0 1px 0 #fff !important}
 .nda-recent-all:active{transform:translateY(3px)}
+
+/* nda-element-icon-dot-v1 (2027-01-01 未來指示): 属性アイコンもゲーム風ドット。
+   カードタイルの属性バッジは12x12ピクセル格子（card.tsx）、詳細の丸アイコンも段差角に。 */
+.dqw-skill-icon{border-radius:0 !important;border:2px solid #000 !important;
+  clip-path:polygon(25% 0,75% 0,100% 25%,100% 75%,75% 100%,25% 100%,0 75%,0 25%);
+  box-shadow:2px 2px 0 rgba(0,0,0,.55) !important}

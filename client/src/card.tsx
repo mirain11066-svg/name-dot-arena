@@ -1417,29 +1417,35 @@ const ELEMENT_GLYPH: Record<string, string> = {
   creepy: "creepy", poison: "creepy", dragon: "dragon",
   earth: "earth", ground: "earth", ice: "ice",
 };
+// nda-element-icon-dot-v1 (2027-01-01 未來指示「属性アイコンもゲーム風ドットに」):
+// 滑らかなSVG曲線をやめ、12x12ピクセル格子のドット絵で描く。
+const ELEMENT_PIXELS: Record<string, string[]> = {
+  flame: [".....XX.....","....XXXX....","....XXX.....","...XXXXX....","..XXXXXXX...","..XX.XXXX...",".XX...XXX...",".XX....XX...",".XXX..XXX...","..XXXXXX....","...XXXX.....","............"],
+  water: [".....XX.....","....XXXX....","....XXXX....","...XXXXXX...","...XXXXXX...","..XXXXXXXX..","..XX.XXXXX..",".XX...XXXX..",".XX....XXX..","..XXXXXXX...","...XXXXX....","............"],
+  wind: ["............","..XXXXXX....",".XX....XX...","......XX....",".XXXXXXXXX..","............","..XXXXXXX...",".......XX...",".XX...XX....","..XXXX......","............","............"],
+  leaf: [".......XXXX.",".....XXXXXX.","....XXXX.XX.","...XXXX..X..","..XXXX......","..XXX.......",".XXX........",".XX.........","XX..........","XX..........","............","............"],
+  thunder: ["......XXXX..",".....XXXX...","....XXXX....","...XXXXXX...","..XXXXXXXX..",".....XXXX...","....XXXX....","...XXXX.....","..XXXX......","..XXX.......",".XX.........","............"],
+  light: [".....XX.....",".X...XX...X.","..X..XX..X..","...XXXXXX...",".XXXXXXXXXX.",".XXXXXXXXXX.","...XXXXXX...","..X..XX..X..",".X...XX...X.",".....XX.....","............","............"],
+  psycho: ["............","...XXXXXX...",".XXXXXXXXXX.","XX..XXXX..XX","XX.XXXXXX.XX","XX.XXXXXX.XX","XX..XXXX..XX",".XXXXXXXXXX.","...XXXXXX...","............","............","............"],
+  dark: ["....XXXX....","..XXXXXX....",".XXXX.......",".XXX........","XX..........","XX..........","XX..........",".XXX........",".XXXX.......","..XXXXXX....","....XXXX....","............"],
+  metal: ["...XXXXXX...",".XXXXXXXXXX.","XX........XX","XX..XXXX..XX","XX.XX..XX.XX","XX.XX..XX.XX","XX..XXXX..XX","XX........XX",".XXXXXXXXXX.","...XXXXXX...","............","............"],
+  lovely: ["..XXX..XXX..",".XXXXX.XXXX.","XXXXXXXXXXXX","XXXXXXXXXXXX",".XXXXXXXXXX.","..XXXXXXXX..","...XXXXXX...","....XXXX....",".....XX.....","............","............","............"],
+  horror: ["...XXXXXX...",".XXXXXXXXXX.","XXXXXXXXXXXX","XX..XXXX..XX","XX..XXXX..XX","XXXXXXXXXXXX",".XXXXXXXXXX.","..XX.XX.XX..","..XX.XX.XX..","..XX.XX.XX..","............","............"],
+  brave: [".........XX.","........XXXX",".......XXXX.","......XXXX..",".....XXXX...","....XXXX....","...XXXX.....","..XXXX......",".XXXX.......","XXXX........","XX..........","............"],
+  faker: ["............",".XXXXXXXXXX.","XXXXXXXXXXXX","XX..XXXX..XX","XX..XXXX..XX","XXXXXXXXXXXX",".XXXXXXXXXX.","..XXXXXXXX..","...XXXXXX...","....XXXX....","............","............"],
+  creepy: ["...XXXXXX...",".XXXXXXXXXX.","XXXXXXXXXXXX","XX..XXXX..XX","XX..XXXX..XX","XXXXXXXXXXXX","XXXXXXXXXXXX","XXXXXXXXXXXX","XX.XX..XX.XX","XX.XX..XX.XX","............","............"],
+  dragon: [".....XX.....","....XXXX....","...XXXXXX...","..XXXXXXXX..",".XXXXXXXXXX.","..XXXXXXXX..","...XXXXXX...","....XXXX....",".....XX.....",".....XX.....","............","............"],
+  earth: ["............","....XX......","...XXXX.....","...XXXX..XX.","..XXXXXX.XXX","..XXXX.XXXXX",".XXXXXXXXXXX","XXXXXXXXXXXX","XXXXXXXXXXXX","............","............","............"],
+  ice: [".....XX.....",".X...XX...X.","..X..XX..X..","...XXXXXX...",".XXXXXXXXXX.",".XXXXXXXXXX.","...XXXXXX...","..X..XX..X..",".X...XX...X.",".....XX.....","............","............"],
+  normal: ["...XXXXXX...",".XX......XX.","XX........XX","XX...XX...XX","XX..XXXX..XX","XX..XXXX..XX","XX...XX...XX","XX........XX",".XX......XX.","...XXXXXX...","............","............"],
+};
 function ElementGlyph({ kind }: { kind: string }) {
-  const fill = "#ffffff";
-  const stroke = { fill: "none", stroke: fill, strokeWidth: 2.4, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
-  switch (kind) {
-    case "flame": return <path fill={fill} d="M12 1.8c.8 3.8-3.2 5-3.2 8.2a3.2 3.2 0 0 0 6.4 0c0-1.1-.5-2.1-1.1-3 2.9 1.9 4.9 4.6 4.9 8a7 7 0 1 1-14 0c0-5.2 4.2-7.4 7-13.2z" />;
-    case "water": return <path fill={fill} d="M12 2s7 7.8 7 12.8a7 7 0 1 1-14 0C5 9.8 12 2 12 2z" />;
-    case "wind": return <g {...stroke}><path d="M3 8h9.5a2.8 2.8 0 1 0-2.8-2.8" /><path d="M2 12.5h13.5a2.8 2.8 0 1 1-2.8 2.8" /><path d="M3 17h6.5" /></g>;
-    case "leaf": return <g {...stroke}><path d="M5 19C5 10.5 11 4.5 20 4.5c0 9-5.5 14.5-13.5 14.5" /><path d="M5 19c2.8-5.8 6.8-9.8 11-11.8" /></g>;
-    case "thunder": return <path fill={fill} d="M13.2 1.8 4 14h5.8l-1 8.2L18 10h-5.8z" />;
-    case "light": return <g {...stroke}><circle cx="12" cy="12" r="4" fill={fill} stroke="none" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9 19 19M19 5l-2.1 2.1M7.1 16.9 5 19" /></g>;
-    case "psycho": return <g><path fill={fill} d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z" /><circle cx="12" cy="12" r="3.2" fill="#3a2a5a" /></g>;
-    case "dark": return <path fill={fill} d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z" />;
-    case "metal": return <path fill={fill} fillRule="evenodd" d="M12 2l8.7 5v10L12 22l-8.7-5V7zM12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6z" />;
-    case "lovely": return <path fill={fill} d="M12 21S3.5 15.4 3.5 9.6A4.6 4.6 0 0 1 12 6.4a4.6 4.6 0 0 1 8.5 3.2C20.5 15.4 12 21 12 21z" />;
-    case "horror": return <g><path fill={fill} d="M12 2.5a7.5 7.5 0 0 1 7.5 7.5c0 3-1.6 4.6-3 5.8V20h-9v-4.2C6.1 14.6 4.5 13 4.5 10A7.5 7.5 0 0 1 12 2.5z" /><circle cx="8.8" cy="11" r="1.9" fill="#2a1c3a" /><circle cx="15.2" cy="11" r="1.9" fill="#2a1c3a" /><path d="M10 20v-2.6M14 20v-2.6" stroke="#2a1c3a" strokeWidth="1.6" /></g>;
-    case "brave": return <g><path fill={fill} d="M17.5 2.5l4 4-9.8 9.8-4-4zM6.2 13.8l4 4-1.8 1.8-4-4z" /><path d="M4 16l4 4M3 21l1.2-3.2L7.4 19z" fill={fill} /></g>;
-    case "faker": return <g><path fill={fill} d="M3.5 4.5h17v5.5a8.5 8.5 0 0 1-17 0z" /><circle cx="8.2" cy="9.5" r="1.6" fill="#2a2a4a" /><circle cx="15.8" cy="9.5" r="1.6" fill="#2a2a4a" /><path d="M12 4.5v13.8" stroke="#2a2a4a" strokeWidth="1.6" /></g>;
-    case "creepy": return <g><path fill={fill} d="M6 21.5v-10a6 6 0 0 1 12 0v10l-3-2.6-3 2.6-3-2.6z" /><circle cx="9.4" cy="11" r="1.5" fill="#2a1c4a" /><circle cx="14.6" cy="11" r="1.5" fill="#2a1c4a" /></g>;
-    case "dragon": return <g><path fill={fill} d="M12 1.8 20 9l-8 13.2L4 9z" /><path d="M4 9h16M12 1.8 8.5 9 12 22.2 15.5 9z" fill="none" stroke="#2a1c5a" strokeWidth="1.4" /></g>;
-    case "earth": return <path fill={fill} d="M2.5 20 9 6.5l4 5.8 2.8-3.8L21.5 20z" />;
-    case "ice": return <g {...stroke}><path d="M12 2.5v19M3.8 7.2l16.4 9.6M20.2 7.2 3.8 16.8M12 2.5 9.5 5M12 2.5 14.5 5M12 21.5l-2.5-2.5M12 21.5l2.5-2.5" /></g>;
-    default: return <g><circle cx="12" cy="12" r="8" fill="none" stroke={fill} strokeWidth="2.6" /><circle cx="12" cy="12" r="3" fill={fill} /></g>;
-  }
+  const rows = ELEMENT_PIXELS[kind] ?? ELEMENT_PIXELS.normal;
+  return (
+    <g fill="#ffffff">
+      {rows.flatMap((row, y) => [...row].map((c, x) => c === "X" ? <rect key={`${x}-${y}`} x={x * 2} y={y * 2} width={2} height={2} /> : null))}
+    </g>
+  );
 }
 // nda-ex-evolve-v1 (2026-12-29 未來指示「EX可能なカードは属性の
 // 上にEX可能と長方形で虹色の塗りで」「EX化したカードはカード名
@@ -1493,18 +1499,18 @@ export function ElementIconBadge({ elementId, overlap = false }: { elementId: st
       role="img"
       aria-label={ELEMENT_NAMES[elementId] ?? elementId}
       title={ELEMENT_NAMES[elementId] ?? elementId}
-      className="flex shrink-0 items-center justify-center rounded-full"
+      className="nda-element-icon-dot flex shrink-0 items-center justify-center"
       style={{
         width: "clamp(18px, 46%, 30px)",
         aspectRatio: "1 / 1",
         marginLeft: overlap ? "-7%" : 0,
-        background: `radial-gradient(circle at 35% 28%, rgba(255,255,255,0.75) 0%, ${color} 42%, ${color} 100%)`,
-        border: "1.5px solid rgba(20,14,4,0.85)",
-        boxShadow: "0 2px 5px rgba(0,0,0,0.5), inset 0 -3px 5px rgba(0,0,0,0.28)",
-        filter: "drop-shadow(0 1px 1px rgba(0,0,0,0.4))",
+        // nda-element-icon-dot-v1: 段差角・ドット柄・硬い影のゲーム風ドット
+        clipPath: "polygon(22% 0,78% 0,100% 22%,100% 78%,78% 100%,22% 100%,0 78%,0 22%)",
+        background: elementId === "dark" ? "#101014" : `radial-gradient(rgba(255,255,255,0.35) 1px, transparent 1.5px) 0 0 / 5px 5px, ${color}`,
+        boxShadow: "2px 2px 0 rgba(0,0,0,0.55)",
       }}
     >
-      <svg viewBox="0 0 24 24" aria-hidden="true" style={{ width: "72%", height: "72%", filter: "drop-shadow(0 1px 0 rgba(0,0,0,0.45))" }}>
+      <svg viewBox="0 0 24 24" aria-hidden="true" shapeRendering="crispEdges" style={{ width: "76%", height: "76%", filter: "drop-shadow(1.5px 1.5px 0 rgba(0,0,0,0.55))" }}>
         <ElementGlyph kind={ELEMENT_GLYPH[elementId] ?? "normal"} />
       </svg>
     </span>
