@@ -75,7 +75,8 @@ import navSummonIcon from "./assets/nav-carddas-gacha-v2-20261229.webp"; // nda-
 import castleTownBg from "./assets/castle-town-bg.webp";
 import homeCastleTownBrightBg from "./assets/home-castle-town-bright-bg.webp"; // nda-home-bg-castle-town-bright-v1
 import kingdomPlazaGachaBg from "./assets/kingdom-plaza-bg-v3.webp"; // nda-plaza-no-small-gacha-v1 王国広場（小さいガチャなし。ガチャ引く時にうっすら見える広場小ガチャ削除）
-import hiunCityBgArt from "./assets/hiun-city-art-v1.webp"; // nda-hiun-city-bg-v1 SPカード「ヒウンシティ」入手で解放されるホーム背景（SPカード絵の横構図を流用・文字なし）
+import hiunCityBgArt from "./assets/hiun-city-art-v1.webp"; // nda-hiun-city-bg-v1 SPカード「ヒウンシティ」入手で解放されるホーム背景
+import moonlightHillBg from "./assets/home-bg-moonlight-hill-v1.webp"; // nda-home-bg-moonlight-hill-v1 宝箱から排出されるホーム背景「ムーンライトヒル」（未來生成・夜空と丘・縦1152x2048）
 import magicGacha2Tier from "./assets/magic-gacha-2tier.webp";
 // nda-gacha-tap-instant-v1: 候補1「重いガチャ機」の0.1〜0.5秒切り抜きMP3
 import gachaHeavyTapSe from "./assets/gacha-heavy-tap.mp3";
@@ -9409,7 +9410,7 @@ export function App() {
           チュートリアルガチャ／デッキだけ背景が何もなくなっていた。
           王国到着後のガチャ・デッキ実操作中は城下町背景を出す。
           到着前（ストーリー／オープニング）とバトル中は出さない。 */}
-      {(!firstFlow || ((tutorialKind === "summon" || tutorialKind === "deck") && !battleActive && tab !== "story")) && <div aria-hidden="true" data-nda-tutorial-gacha-bg={firstFlow ? "v1" : undefined} className="castle-town-bg nda-home-bg" style={firstFlow ? { backgroundImage: `url(${homeCastleTownBrightBg})` } : homeAppearance.bg === "none" ? { backgroundImage: "linear-gradient(180deg,#fff6dd,#f3e2b8 55%,#e6cf9a)" } : { backgroundImage: `url(${homeAppearance.bg === "castle" ? castleTownBg : homeAppearance.bg === "hiun" && (() => { try { return localStorage.getItem("nda-hiun-city-bg-unlocked") === "1" || localStorage.getItem("nda-hiun-city-bgm-unlocked") === "1"; } catch { return false; } })() ? hiunCityBgArt : homeCastleTownBrightBg})` }} />}
+      {(!firstFlow || ((tutorialKind === "summon" || tutorialKind === "deck") && !battleActive && tab !== "story")) && <div aria-hidden="true" data-nda-tutorial-gacha-bg={firstFlow ? "v1" : undefined} className="castle-town-bg nda-home-bg" style={firstFlow ? { backgroundImage: `url(${homeCastleTownBrightBg})` } : homeAppearance.bg === "none" ? { backgroundImage: "linear-gradient(180deg,#fff6dd,#f3e2b8 55%,#e6cf9a)" } : { backgroundImage: `url(${homeAppearance.bg === "moonlight" ? moonlightHillBg : homeAppearance.bg === "castle" ? castleTownBg : homeAppearance.bg === "hiun" && (() => { try { return localStorage.getItem("nda-hiun-city-bg-unlocked") === "1" || localStorage.getItem("nda-hiun-city-bgm-unlocked") === "1"; } catch { return false; } })() ? hiunCityBgArt : homeCastleTownBrightBg})` }} />}
       {!firstFlow && <RisingDots />}
       <SafeAreaTopScrim backgroundColor="var(--bg)" />
       {!battleActive && tab !== "story" && !firstFlow && ( /* nda-story-no-topbar-v1 ストーリー中はいつもの上部UIなし。戻ると復活。nda-first-flow-no-home-v1 初回チュートリアル中もホームの枠を出さない */

@@ -531,7 +531,7 @@ function rollVictoryChestLocal() {
   }
   // nda-chest-owned-bg-bgm-v1: 所持済み背景・BGMは再抽選しない
   if (rewardKind === "homeBg") {
-    const opts = [{ v: "bright", n: "明るい城下町" }, { v: "castle", n: "城下町" }, { v: "none", n: "白" }];
+    const opts = [{ v: "bright", n: "明るい城下町" }, { v: "castle", n: "城下町" }, { v: "none", n: "白" }, { v: "moonlight", n: "ムーンライトヒル" }]; // nda-home-bg-moonlight-hill-v1
     const unowned = opts.filter((o) => !s.claimedQuests.includes(`chest-homebg-${o.v}`));
     if (unowned.length) {
       const o = unowned[Math.floor(Math.random() * unowned.length)]!;

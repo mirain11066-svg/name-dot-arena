@@ -4201,7 +4201,7 @@ async function rollVictoryChest(ctx: Ctx): Promise<VictoryChest | null> {
   // 「獲得」と出さない。questClaimsで所持を記録し、未所持
   // だけ抽選する。全て所持済みなら下のジュエルへ落とす。
   if (rewardKind === "homeBg") {
-    const opts = [{ v: "bright", n: "明るい城下町" }, { v: "castle", n: "城下町" }, { v: "none", n: "白" }];
+    const opts = [{ v: "bright", n: "明るい城下町" }, { v: "castle", n: "城下町" }, { v: "none", n: "白" }, { v: "moonlight", n: "ムーンライトヒル" }]; // nda-home-bg-moonlight-hill-v1
     const claimed = await claimedQuestKeys(ctx);
     const unowned = opts.filter((o) => !claimed.has(`chest-homebg-${o.v}`));
     if (unowned.length) {
