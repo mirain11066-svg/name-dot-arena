@@ -536,7 +536,7 @@ export function TradeView({ cards, initialResultListingId = null }:
           <h2>募集</h2><span className="w-[76px]" />
         </div>
         {msg && <p className="nda-trade-msg" role="alert">{msg}</p>}
-        <section className="nda-trade-panel" aria-label="カードを公開して募集">
+        <section className="nda-trade-panel nda-boshu-sheet" aria-label="カードを公開して募集">
           <h3>カードを公開して募集</h3>
           {listCard ? (
             <div className="mx-auto w-[128px]"><CardTile fighter={listCard} /></div>
@@ -686,7 +686,7 @@ export function TradeView({ cards, initialResultListingId = null }:
           <h2>ミステリートレード</h2><span className="w-[76px]" />
         </div>
         <div className="nda-mystery-bar" aria-hidden="true">
-          <span>?</span><span>?</span><span>?</span><span>?</span><span>?</span><span>?</span><span>?</span>
+          <span className="nda-mystery-q">?</span><span className="nda-mystery-q">?</span><span className="nda-mystery-q">?</span><span className="nda-mystery-q">?</span><span className="nda-mystery-q">?</span><span className="nda-mystery-q">?</span><span className="nda-mystery-q">?</span>
         </div>
         {msg && <p className="nda-trade-msg" role="alert">{msg}</p>}
         <button type="button" className="nda-trade-big nda-mystery-btn" disabled={busy}
@@ -724,7 +724,9 @@ export function TradeView({ cards, initialResultListingId = null }:
   }
 
   const mysteryOpen = myMystery.filter((l) => l.status === "open").length;
-  const mysteryDone = myMystery.some((l) => l.status === "completed" && !l.yourClaimed);
+  const mysteryDoneCount = myMystery.filter((l) => l.status === "completed" && !l.yourClaimed).length;
+  const mysteryDone = mysteryDoneCount > 0;
+  const boshuDoneCount = myGts.filter((l) => l.status === "completed" && !l.yourClaimed).length; // nda-trade-badge-v1
   return (
     <div className="nda-trade font-dot">
       {fxEl}
@@ -743,14 +745,18 @@ export function TradeView({ cards, initialResultListingId = null }:
         onClick={() => { setMsg(null); setScreen("room"); }}>
         ルームを作って探す
       </button>
-      <button type="button" className="nda-trade-big nda-trade-btn--white" disabled={busy}
+      <button type="button" className="nda-trade-big nda-boshu-bar" disabled={busy}
+        aria-label={boshuDoneCount ? `カードを公開して募集。成立${boshuDoneCount}件` : "カードを公開して募集"}
         onClick={() => { setMsg(null); setScreen("browse"); }}>
         カードを公開して募集
+        {boshuDoneCount > 0 && <span className="nda-trade-badge" aria-hidden="true">{Math.min(boshuDoneCount, 9)}</span>}
       </button>
-      <button type="button" className="nda-trade-big nda-mystery-btn" disabled={busy}
+      <button type="button" className="nda-trade-big nda-mystery-btn nda-mystery-bar-btn" disabled={busy}
+        aria-label={mysteryDoneCount ? `ミステリートレード。成立${mysteryDoneCount}件` : "ミステリートレード"}
         onClick={() => { setMsg(null); setScreen("mystery"); }}>
-        <span aria-hidden="true">? ?</span> ミステリートレード <span aria-hidden="true">? ?</span>
+        <span className="nda-mystery-q" aria-hidden="true">?</span> ミステリートレード <span className="nda-mystery-q" aria-hidden="true">?</span>
         {mysteryDone ? " 成立！" : mysteryOpen ? ` 登録${mysteryOpen}件` : ""}
+        {mysteryDoneCount > 0 && <span className="nda-trade-badge" aria-hidden="true">{Math.min(mysteryDoneCount, 9)}</span>}
       </button>
       <p className="nda-trade-note">出したカードは預かりになる。双方合意で成立。</p>
     </div>

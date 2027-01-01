@@ -21977,3 +21977,20 @@ html[data-nda-fps="30"] .nda-eject-slash,html[data-nda-fps="30"] .nda-eject-star
 .nda-tradefx-tap{position:relative;z-index:2;color:#e9d5ff;font-size:14px;font-weight:900;opacity:0;animation:nda-tradefx-fadein 3.4s linear both}
 @keyframes nda-tradefx-fadein{0%,56%{opacity:0;transform:translateY(12px)}68%,100%{opacity:1;transform:translateY(0)}}
 @media (prefers-reduced-motion:reduce){.nda-tradefx *,.nda-mystery-bar span,.nda-mystery-q{animation-duration:.01s!important;animation-delay:0s!important}}
+
+/* nda-mystery-trade-dot-v1 + nda-trade-badge-v1 + nda-boshu-bar-v1 (2027-01-01 未來承認):
+   ミステリー紫バー/？/ボタン/シートをゲーム風ドット統合、募集バーもドット、
+   成立していたらバー右上に赤丸数字バッジ。 */
+.nda-mystery-bar{background:radial-gradient(rgba(255,255,255,.28) 1.2px,transparent 1.8px) 0 0/9px 9px,linear-gradient(180deg,#b06ee8 0,#7b2fbf 45%,#4c1480 100%);box-shadow:0 4px 0 #2a0a47,4px 4px 0 rgba(42,10,71,.35),inset 0 0 0 2px #e9d5ff;font-family:"DotGothic16",sans-serif;text-shadow:2px 2px 0 #2a0a47}
+.nda-mystery-bar .nda-mystery-q{font-size:26px;color:#ffe98a;text-shadow:2px 2px 0 #2a0a47,-1px -1px 0 #2a0a47}
+.nda-mystery-bar .nda-mystery-q:nth-child(2n){color:#f0abfc}
+.nda-mystery-bar .nda-mystery-q:nth-child(3n){color:#a5f3fc}
+.nda-mystery-btn{background:radial-gradient(rgba(255,255,255,.35) 1.2px,transparent 1.8px) 0 0/9px 9px,linear-gradient(180deg,#c084fc,#7b2fbf)!important;box-shadow:0 4px 0 #2a0a47,inset 0 0 0 2px #e9d5ff!important;font-family:"DotGothic16",sans-serif}
+.nda-mystery-row{background:radial-gradient(rgba(123,47,191,.14) 1.2px,transparent 1.8px) 0 0/9px 9px,linear-gradient(180deg,#fff,#efe6ff)!important;box-shadow:0 4px 0 #4c1480,4px 4px 0 rgba(42,10,71,.3),inset 0 0 0 2px #7b2fbf!important}
+.nda-mystery-bar-btn{position:relative}
+.nda-mystery-bar-btn .nda-mystery-q{font-size:22px;color:#ffe98a;text-shadow:2px 2px 0 #2a0a47}
+.nda-boshu-bar{position:relative;background:radial-gradient(rgba(255,255,255,.4) 1.2px,transparent 1.8px) 0 0/9px 9px,linear-gradient(180deg,#7dd3fc 0,#0284c7 55%,#075985 100%)!important;border-color:#082f49!important;box-shadow:0 4px 0 #082f49,4px 4px 0 rgba(8,47,73,.35),inset 0 0 0 2px #e0f2fe!important;color:#fff!important;font-family:"DotGothic16",sans-serif;text-shadow:2px 2px 0 #082f49}
+.nda-boshu-sheet{background:radial-gradient(rgba(2,132,199,.14) 1.2px,transparent 1.8px) 0 0/9px 9px,linear-gradient(180deg,#fff,#e0f2fe)!important;box-shadow:0 6px 0 #075985,6px 6px 0 rgba(8,47,73,.3),inset 0 0 0 2px #0284c7!important}
+.nda-trade-badge{position:absolute;top:5px;right:10px;z-index:3;min-width:26px;height:26px;padding:0 5px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;background:radial-gradient(circle at 35% 30%,#fca5a5,#dc2626 60%,#991b1b);border:3px solid #fff;box-shadow:0 3px 0 rgba(69,10,10,.85),0 0 12px rgba(220,38,38,.85);color:#fff;font-family:"DotGothic16",sans-serif;font-size:16px;font-weight:900;line-height:1;text-shadow:1px 1px 0 #7f1d1d;animation:nda-trade-badge-pop 1s steps(2,end) infinite}
+@keyframes nda-trade-badge-pop{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@media (prefers-reduced-motion:reduce){.nda-trade-badge{animation:none}}
