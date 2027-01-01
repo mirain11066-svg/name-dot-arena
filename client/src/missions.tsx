@@ -11,6 +11,7 @@ import type { Card } from "./game";
 import { FULL_CARD_ART } from "./art/index"; // nda-mission-reward-icon-v1
 import gachaTicketArt from "./assets/ui-gacha-ticket.webp"; // nda-mission-reward-icon-v1
 import cpCoinArt from "./assets/ui-cp-coin.webp"; // nda-mission-reward-icon-v1
+import gachaSkinOzoraArt from "./assets/gacha-skin-ozora-v2.webp"; // nda-gacha-skin-ozora-mission-v2
 import { loadTutorialState } from "./tutorial"; // nda-nemurin-mission-v1
 import { unlockWithObtainPopup } from "./obtain-popup"; // nda-obtain-popup-v1
 
@@ -27,8 +28,8 @@ const panelStyle = {
 // カード絵（あれば）、チケット／ジュエルは専用アイコン＋量バッジ。
 function MissionRewardIcon({ m }: { m: { rewardKind?: string; rewardAmount?: number; rewardCardName?: string | null; rewardCardSpecies?: string | null; rewardLabel: string } }) {
   const cardArt = m.rewardCardSpecies ? FULL_CARD_ART[m.rewardCardSpecies] : undefined;
-  const src = m.rewardKind === "card" ? cardArt?.src : m.rewardKind === "tickets" ? gachaTicketArt : cpCoinArt;
-  const badge = m.rewardKind === "card" ? null : m.rewardKind === "tickets" ? `×${m.rewardAmount ?? 0}` : `${m.rewardAmount ?? 0}`;
+  const src = m.rewardKind === "gachaSkin" ? gachaSkinOzoraArt : m.rewardKind === "card" ? cardArt?.src : m.rewardKind === "tickets" ? gachaTicketArt : cpCoinArt; // nda-gacha-skin-ozora-mission-v2
+  const badge = m.rewardKind === "card" || m.rewardKind === "gachaSkin" ? null : m.rewardKind === "tickets" ? `×${m.rewardAmount ?? 0}` : `${m.rewardAmount ?? 0}`;
   return (
     <span
       className="relative inline-flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl align-middle"
@@ -92,6 +93,10 @@ export function MissionsView() {
     .slice()
     .sort(
       (a, b) =>
+        // nda-gacha-skin-ozora-mission-v2: 大空のガチャは未受取の間
+        // メイン先頭に固定し、同名チュートリアルに埋もれさせない。
+        (a.id === "m-tutorial-ozora" && !a.claimed ? 0 : 1) -
+          (b.id === "m-tutorial-ozora" && !b.claimed ? 0 : 1) ||
         rank(a) - rank(b) ||
         b.value / Math.max(1, b.target) - a.value / Math.max(1, a.target),
     );

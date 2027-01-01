@@ -336,6 +336,7 @@ export const MISSION_DEFS: MissionDef[] = [
   { id: "d-battle1", kind: "daily", title: "今日バトルを1回する", metric: "battlesToday", target: 1, tickets: 0, cp: 200, rewardLabel: "200ジュエル" },
   { id: "d-battle3", kind: "daily", title: "今日バトルを3回する", metric: "battlesToday", target: 3, tickets: 10, cp: 0, rewardLabel: "ガチャチケット10枚" },
   { id: "d-win1", kind: "daily", title: "今日バトルで1勝する", metric: "winsToday", target: 1, tickets: 0, cp: 500, rewardLabel: "500ジュエル" },
+  { id: "m-tutorial-ozora", kind: "main", title: "チュートリアルを完了する（大空のガチャ）", metric: "tutorial", target: 1, tickets: 0, cp: 0, rewardGachaSkin: "ozora", rewardLabel: "ガチャスキン「大空のガチャ」" }, // nda-gacha-skin-ozora-mission-v2 メイン先頭・ネムリンと同名にしない
   { id: "m-cards10", kind: "main", title: "カードを10枚集める", metric: "cards", target: 10, tickets: 0, cp: 500, rewardLabel: "500ジュエル" },
   { id: "m-cards30", kind: "main", title: "カードを30枚集める", metric: "cards", target: 30, tickets: 30, cp: 0, rewardLabel: "ガチャチケット30枚" },
   { id: "m-cards50-card", kind: "main", title: "カードを50枚集める", metric: "cards", target: 50, tickets: 0, cp: 0, limitedCard: true, rewardLabel: "特別なカード「アリーナの守護者ドッ太」" },
@@ -349,7 +350,6 @@ export const MISSION_DEFS: MissionDef[] = [
   { id: "m-score1", kind: "main", title: "降臨に挑戦する", metric: "scorePlays", target: 1, tickets: 0, cp: 500, rewardLabel: "500ジュエル" },
   { id: "m-premium1", kind: "main", title: "カードをプレミアム化する", metric: "premium", target: 1, tickets: 30, cp: 0, rewardLabel: "ガチャチケット30枚" },
   { id: "m-tutorial-nemurin", kind: "main", title: "チュートリアルを完了する", metric: "tutorial", target: 1, tickets: 0, cp: 0, rewardCardName: "ネムリン", rewardCardSpecies: "nemurin-mission", rewardLabel: "SSRカード「ネムリン」" }, // nda-nemurin-mission-v1 アイコンの子
-  { id: "m-tutorial-ozora", kind: "main", title: "チュートリアルを完了する", metric: "tutorial", target: 1, tickets: 0, cp: 0, rewardGachaSkin: "ozora", rewardLabel: "ガチャスキン「大空のガチャ」" }, // nda-gacha-skin-ozora-v1
   { id: "m-moves30-sorcerer", kind: "main", title: "わざを30回使ってみよう！", metric: "movesUsed", target: 30, tickets: 0, cp: 0, rewardCardName: "ソーサラー", rewardCardSpecies: "sorcerer-mission", rewardLabel: "SSRカード「ソーサラー」" }, // nda-sorcerer-mission-v1
 ];
 
