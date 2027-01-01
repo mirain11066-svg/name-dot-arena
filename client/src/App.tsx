@@ -8352,7 +8352,7 @@ function ProfileSetup({
 
       <section className="nda-avatar-v3__sheet">
         <div className="nda-avatar-v3__nameplate font-dot" aria-hidden="true">
-          <span>Lv1</span><b>{trimmed || "なまえ"}</b><span>{picked.label}</span>
+          <b>{trimmed || "なまえ"}</b><span>{picked.label}</span>
         </div>
         <label htmlFor="player-name" className="nda-avatar-v3__label font-dot">名前</label>
         <div className="nda-avatar-v3__name-row">
