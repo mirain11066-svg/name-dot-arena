@@ -516,7 +516,7 @@ function rollVictoryChestLocal() {
   const rewards = [
     { k: "cp", w: 46 - r * 6 }, { k: "item", w: 12 + r }, { k: "monster", w: 10 + r * 2 },
     { k: "ticket", w: 14 }, { k: "title", w: 1 + r * 2 }, { k: "homeBg", w: 2 + r * 2 },
-    { k: "homeBgm", w: 2 + r * 2 }, { k: "mycolle", w: 4 + r * 2 },
+    { k: "homeBgm", w: 2 + r * 2 }, { k: "mycolle", w: 4 + r * 2 }, { k: "gachaSkin", w: 2 + r * 2 }, // nda-gacha-skin-yumehyou-v1
   ];
   roll = Math.random() * rewards.reduce((a, x) => a + x.w, 0);
   const rewardKind = (rewards.find((r) => (roll -= r.w) < 0) ?? rewards[0]!).k;
@@ -546,6 +546,15 @@ function rollVictoryChestLocal() {
       const x = unowned[Math.floor(Math.random() * unowned.length)]!;
       s.claimedQuests.push(`chest-homebgm-${x.i}`);
       return { ...base, rewardKind, rewardLabel: `ホームBGM「${x.n}」`, rewardValue: String(x.i) };
+    }
+  }
+  if (rewardKind === "gachaSkin") { // nda-gacha-skin-yumehyou-v1
+    const opts = [{ v: "yumehyou", n: "夢氷のガチャ" }];
+    const unowned = opts.filter((o) => !s.claimedQuests.includes(`chest-gachaskin-${o.v}`));
+    if (unowned.length) {
+      const o = unowned[Math.floor(Math.random() * unowned.length)]!;
+      s.claimedQuests.push(`chest-gachaskin-${o.v}`);
+      return { ...base, rewardKind, rewardLabel: `ガチャスキン「${o.n}」`, rewardValue: o.v };
     }
   }
   if (rewardKind === "mycolle") {

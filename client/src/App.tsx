@@ -81,6 +81,7 @@ import hiunCityBgArt from "./assets/hiun-city-art-v1.webp"; // nda-hiun-city-bg-
 import moonlightHillBg from "./assets/home-bg-moonlight-hill-v1.webp"; // nda-home-bg-moonlight-hill-v1 宝箱から排出されるホーム背景「ムーンライトヒル」（未來生成・夜空と丘・縦1152x2048）
 import hailinkBgArt from "./assets/hailink-art-v1.webp"; // nda-hailink-bgm-bg-v1 SPカード「ハイリンク」入手で解放されるホーム背景「ハイリンク」
 import magicGacha2Tier from "./assets/magic-gacha-2tier.webp";
+import gachaSkinYumehyou from "./assets/gacha-skin-yumehyou-v1.webp"; // nda-gacha-skin-yumehyou-v1 宝箱から排出されるガチャスキン「夢氷のガチャ」（排出口・チケット挿入口・ダイヤル位置は現行機と同一）
 // nda-gacha-tap-instant-v1: 候補1「重いガチャ機」の0.1〜0.5秒切り抜きMP3
 import gachaHeavyTapSe from "./assets/gacha-heavy-tap.mp3";
 // nda-stock-ui-se-v1: 株UI（上部リソースバー）押下音、候補5「ポップ＋キラッ」
@@ -3110,7 +3111,7 @@ function SummonView({
               ticket on a tier to pull that gacha. The QR
               reader is a switch on the machine itself. */}
           <div ref={machineArtRef} className={`gacha-2tier gacha-2tier--art gacha-2tier--tap-heavy${phase !== "idle" ? " gacha-2tier--busy" : ""}`} data-sfx="nda-gacha-tap-instant-v1" onPointerDown={tapGachaMachine}>
-            <img src={magicGacha2Tier} alt="魔法のカードガチャ" className="gacha-machine-art" draggable={false} />
+            <img src={(() => { try { return localStorage.getItem("nda-gacha-skin-choice") === "yumehyou" && localStorage.getItem("nda-gacha-skin-yumehyou-unlocked") === "1" ? gachaSkinYumehyou : magicGacha2Tier; } catch { return magicGacha2Tier; } })()} alt="魔法のカードガチャ" className="gacha-machine-art" draggable={false} data-nda-gacha-skin="yumehyou-v1" />
             <div
               ref={tierMonsterRef}
               className={`gacha-dropzone gacha-dropzone--monster${ticketDrag.target === "monster" ? " gacha-dropzone--drop" : ""}`}

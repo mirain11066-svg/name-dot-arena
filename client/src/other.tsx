@@ -83,6 +83,7 @@ function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void
   void onTutorial; // nda-settings-no-tutorial-v1: 設定からチュートリアル削除
   const [homeBg, setHomeBg] = useState(() => { try { return localStorage.getItem("nda-home-bg-choice") ?? "bright"; } catch { return "bright"; } });
   const [homeBgm, setHomeBgm] = useState(() => { try { return localStorage.getItem("nda-home-bgm-choice") ?? "10"; } catch { return "random"; } });
+  const [gachaSkin, setGachaSkin] = useState(() => { try { return localStorage.getItem("nda-gacha-skin-choice") ?? "default"; } catch { return "default"; } }); // nda-gacha-skin-yumehyou-v1
   const chooseHome = (key: string, value: string, set: (v: string) => void) => {
     set(value);
     try { localStorage.setItem(key, value); } catch { /* ignore */ }
@@ -220,6 +221,28 @@ function SettingsView({ onTutorial }: { onTutorial: (kind: TutorialKind) => void
               <button key={o.v} type="button" role="radio" aria-checked={selected}
                 aria-label={`ホーム背景 ${o.label}${selected ? "（選択中）" : ""}`}
                 onClick={() => chooseHome("nda-home-bg-choice", o.v, setHomeBg)}
+                className="font-dot min-h-[48px] rounded-xl px-2 py-1.5 text-[13px] font-bold active:translate-y-[1px]"
+                style={{
+                  background: selected ? "linear-gradient(180deg,#ffe27a,#e8b81e)" : "linear-gradient(180deg,#fffdf4,#e3efff)",
+                  border: `2.5px solid ${selected ? "#a87b14" : "#c9b078"}`,
+                  color: selected ? "#4a3200" : "#7a6a45",
+                }}>
+                {selected ? "● " : ""}{o.label}
+              </button>
+            );
+          })}
+        </div>
+        <h3 className="font-dot mt-4 text-[16px] text-[#7a5200]">ガチャスキン</h3>
+        <div className="mt-2 grid grid-cols-3 gap-2" role="radiogroup" aria-label="ガチャスキンを選ぶ">
+          {[
+            { v: "default", label: "いつものガチャ" },
+            ...((() => { try { return localStorage.getItem("nda-gacha-skin-yumehyou-unlocked") === "1"; } catch { return false; } })() ? [{ v: "yumehyou", label: "夢氷のガチャ" }] : []),
+          ].map((o) => {
+            const selected = gachaSkin === o.v;
+            return (
+              <button key={o.v} type="button" role="radio" aria-checked={selected}
+                aria-label={`ガチャスキン ${o.label}${selected ? "（選択中）" : ""}`}
+                onClick={() => chooseHome("nda-gacha-skin-choice", o.v, setGachaSkin)}
                 className="font-dot min-h-[48px] rounded-xl px-2 py-1.5 text-[13px] font-bold active:translate-y-[1px]"
                 style={{
                   background: selected ? "linear-gradient(180deg,#ffe27a,#e8b81e)" : "linear-gradient(180deg,#fffdf4,#e3efff)",
