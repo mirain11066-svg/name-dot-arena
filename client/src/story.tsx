@@ -180,6 +180,7 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } fro
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { clampLv, getCardLevel, leveledHp, scaledStats } from "./card-level"; // nda-story-recommended-v1 推奨戦力・合計HP
 import storySprites from "./assets/story-sprites.webp";
+import { avatarById } from "./avatars"; // nda-vs-collision-all-v1
 import bgPlaza from "./assets/story-bg-plaza-v5.webp"; // nda-ancient-plaza-gacha-v1 森の広場のガチャはとても古くボロボロで動かない（錆・ひび・蔦・苔。石像・円形石畳・ベンチ・森への小道、文字なし）
 import bgForest from "./assets/story-bg-forest.webp"; // nda-story-adv-v1 旧森背景（判定用に残す）
 import bgEp2Forest from "./assets/story-bg-ep2-forest-v1.webp"; // nda-ep2-forest-bg-v1 第2話「森を進む」だけ（朝の森の道）
@@ -2225,7 +2226,8 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
   avatarId?: string | null; playerName?: string | null; openingEligible?: boolean;
   onRequestProfile?: () => void; onOpeningComplete?: () => void;
 }) {
-  void avatarId; // 主人公は一人称で姿を出さない（アバター作成画面でのみ表示）
+  // nda-vs-collision-all-v1: 会話では一人称で姿を出さないが、
+  // バトルでぶつかる演出の左（青）にはプレイヤーgifを出す。
   const pName = playerName || "あなた";
   const [save, setSave] = useState<Save>(loadSave);
   const saveRef = useRef(save); saveRef.current = save;
@@ -3491,122 +3493,41 @@ export function StoryView({ onClose, cards, onBattleActiveChange, avatarId, play
             </div>
           )}
           {screen === "encounter" && currentEnemy && (() => {
+            // nda-vs-collision-all-v1 (2027-01-01 未來指示):
+            // 「〇〇があらわれた！」型をなくし、左=青プレイヤー／
+            // 右=赤相手がぶつかるゲーム風ドット演出へ。敵が
+            // キャラクターならそのgif、モンスターなら3匹。
             const isFinal = play.wave >= wavesOf(ep);
-            const revealed = encPhase >= 1;
-            const named = encPhase >= 2;
+            const monsters = [currentEnemy.kind, ...currentEnemy.minionKinds].slice(0, 3);
+            while (monsters.length < 3) monsters.push(currentEnemy.kind);
             return (
-            <>
-              {/* 幕：上下の黒帯が開いて敵カットインが始まる */}
-              <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-20 block"
-                style={{ height: "13%", background: "#12081f", animation: `ndaAdvCurtainTop .55s ease ${isFinal ? ".45s" : ".08s"} both` }} />
-              <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-20 block"
-                style={{ height: "13%", background: "#12081f", animation: `ndaAdvCurtainBottom .55s ease ${isFinal ? ".45s" : ".08s"} both` }} />
-              {isFinal && (
-                <span aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] block"
-                  style={{ boxShadow: "inset 0 0 130px 44px rgba(124,29,158,.75)", animation: "ndaAdvVignettePulse 1.1s ease-in-out infinite" }} />
-              )}
-              <StoryParticles kind={isFinal ? "mist" : particleKindForBg(ep.bg)} count={isFinal ? 12 : 8} />
-              {isFinal && (
-                <img src={dopaBossAura} alt="" draggable={false} aria-hidden="true" decoding="async"
-                  className="pointer-events-none absolute select-none"
-                  style={{ width: "min(600px,110vw)", aspectRatio: "1", left: "50%", marginLeft: "min(-300px,-55vw)", top: "6%", opacity: revealed ? 0.9 : 0.35, transition: "opacity .5s ease", animation: "ndaAdvSpin 14s linear infinite" }} />
-              )}
-              {!isFinal && (
-                <img src={dopaBurst} alt="" draggable={false} aria-hidden="true" decoding="async"
-                  className="pointer-events-none absolute select-none"
-                  style={{ width: "min(540px,104vw)", aspectRatio: "1", left: "50%", marginLeft: "min(-270px,-52vw)", top: "8%", opacity: revealed ? 0.75 : 0.3, transition: "opacity .5s ease", animation: "ndaAdvSpin 22s linear infinite" }} />
-              )}
-              {/* 警告帯：最終ウェーブだけ、敵より先に流れる */}
-              {isFinal && (
-                <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[15%] z-10 block overflow-hidden py-1.5"
-                  style={{
-                    background: "repeating-linear-gradient(45deg,#4a0e63 0 22px,#7c1d9e 22px 44px)",
-                    borderTop: "2.5px solid #e879f9", borderBottom: "2.5px solid #e879f9",
-                    animation: "ndaAdvWarning .6s cubic-bezier(.2,1.2,.3,1) both",
-                  }}>
-                  <span className="block text-center text-[15px] font-black tracking-[.45em]" style={{ color: "#ffd9ff", textShadow: "0 2px 0 rgba(40,0,60,.9)" }}>
-                    {ep.n === 10 ? "邪霊化ガチャ" : ep.n === 14 ? "空島の邪霊" : ep.n === 18 ? "ピラミッドの封印" : ep.n === 24 ? "優勝杯の影" : "WARNING"}
-                  </span>
-                </span>
-              )}
-              <p className="relative text-[15px] font-black tracking-[.3em]" style={{ color: "#ffe9a8", textShadow: "0 2px 0 rgba(58,38,0,.95)", animation: "ndaAdvRise .4s ease both" }}>{ep.place}「{ep.title}」</p>
-              {isFinal && named && (
-                <p className="relative mt-2 rounded-full px-5 py-1 text-[16px] font-black tracking-[.25em]"
-                  style={{ background: "linear-gradient(180deg,#7c1d9e,#4a0e63)", color: "#ffd9ff", border: "2.5px solid #e879f9", boxShadow: "0 0 26px rgba(217,70,239,.8)", animation: "ndaAdvSlam .55s cubic-bezier(.2,1.6,.4,1) both" }}>
-                  {ep.n === 10 ? "邪霊化ガチャ・最終ウェーブ" : ep.n === 14 ? "最後の欠片・最終ウェーブ" : ep.n === 18 ? "封印の影・最終ウェーブ" : ep.n === 24 ? "真・決勝" : wavesOf(ep) === 1 ? "1試合勝負" : "最終ウェーブ"}
-                  {EP_EPITHETS[ep.n] ? `・${EP_EPITHETS[ep.n]}` : ""}
-                </p>
-              )}
-              {/* 敵カットイン：シルエット→斬撃閃光→姿公開。随伴敵は左右から */}
-              <span className="relative mt-2 block" style={{ width: isFinal ? "min(340px,70vw)" : "min(300px,62vw)", aspectRatio: "1" }}>
-                {currentEnemy.minionKinds.map((mk, i) => (
-                  <span key={mk.id + i} aria-hidden="true" className="absolute block"
-                    style={{
-                      width: "46%", aspectRatio: "1", bottom: "2%",
-                      [i === 0 ? "left" : "right"]: "-30%",
-                      ...enemySpriteStyle(mk),
-                      opacity: revealed ? 0.92 : 0,
-                      transform: revealed ? "translateX(0) scale(1)" : `translateX(${i === 0 ? "-36%" : "36%"}) scale(.9)`,
-                      filter: `${mk.hue ? `hue-rotate(${mk.hue}deg) ` : ""}brightness(.88) drop-shadow(0 10px 16px rgba(0,0,0,.55))`,
-                      transition: "opacity .45s ease .12s, transform .5s cubic-bezier(.2,1.4,.3,1) .12s",
-                    }} />
-                ))}
+            <div className="nda-vs-intro" role="dialog" aria-label={`${pName} VS ${currentEnemy.foeName ?? currentEnemy.kind.name}`}
+              data-nda-vs-collision="nda-vs-collision-all-v1">
+              <style>{`@keyframes nda-vs-darklight{0%,62%{opacity:0}82%{opacity:1}100%{opacity:0}}`}</style>
+              <div className="nda-vs-side nda-vs-side--me">
+                {avatarById(avatarId) && <img src={avatarById(avatarId)!.src} alt="" />}
+                <span>{pName}</span>
+              </div>
+              <div className="nda-vs-side nda-vs-side--foe">
                 {currentEnemy.foeArt ? (
-                  <img src={currentEnemy.foeArt} alt="" draggable={false} aria-hidden="true" data-nda-foe-portrait="v1"
-                    className="absolute inset-0 block h-full w-full select-none"
-                    style={{ objectFit: "contain", filter: revealed ? "drop-shadow(0 14px 22px rgba(0,0,0,.6))" : "brightness(0) drop-shadow(0 0 26px rgba(190,80,255,.9))", transform: revealed ? "scale(1)" : "scale(1.07)", transition: "filter .45s ease, transform .5s cubic-bezier(.2,1.4,.3,1)" }} />
+                  <img src={currentEnemy.foeArt} alt="" data-nda-foe-portrait="v1" />
                 ) : (
-                <span aria-hidden="true" className="absolute inset-0 block"
-                  style={{
-                    ...enemySpriteStyle(currentEnemy.kind),
-                    filter: revealed
-                      ? `${currentEnemy.kind.hue ? `hue-rotate(${currentEnemy.kind.hue}deg) ` : ""}drop-shadow(0 14px 22px rgba(0,0,0,.6))`
-                      : "brightness(0) drop-shadow(0 0 26px rgba(190,80,255,.9))",
-                    transform: revealed ? "scale(1)" : "scale(1.07)",
-                    transition: "filter .45s ease, transform .5s cubic-bezier(.2,1.4,.3,1)",
-                  }} />
+                  <div className="nda-vs-monsters" aria-hidden="true">
+                    {monsters.map((mk, i) => (
+                      <i key={mk.id + i} style={{ ...enemySpriteStyle(mk), filter: `${mk.hue ? `hue-rotate(${mk.hue}deg) ` : ""}drop-shadow(8px 10px 0 rgba(0,0,0,.45))` }} />
+                    ))}
+                  </div>
                 )}
-                {revealed && (
-                  <span key={`slash-${ep.n}`} aria-hidden="true" className="pointer-events-none absolute block"
-                    style={{
-                      left: "-12%", top: "46%", width: "124%", height: 7, borderRadius: 999,
-                      background: "linear-gradient(90deg,transparent,#fff 30%,#ffd9ff 55%,transparent)",
-                      boxShadow: "0 0 22px rgba(255,180,255,.95)",
-                      animation: "ndaAdvSlash .42s ease-out both",
-                    }} />
-                )}
-              </span>
-              <p className="relative mt-1 text-[26px] font-black"
-                style={{
-                  color: "#fff8e2", textShadow: "0 3px 0 rgba(58,0,60,.9), 0 0 24px rgba(220,120,255,.8)",
-                  opacity: named ? 1 : 0, transform: named ? "none" : "translateY(10px)",
-                  transition: "opacity .35s ease, transform .4s cubic-bezier(.2,1.6,.4,1)",
-                }}>{currentEnemy.kind.name}</p>
-              <p className="relative flex items-center gap-2 text-[14px] font-black"
-                style={{ opacity: named ? 1 : 0, transform: named ? "none" : "translateY(8px)", transition: "opacity .35s ease .08s, transform .4s ease .08s" }}>
-                <span className="rounded-full px-3 py-0.5" style={{ background: "rgba(43,28,8,.82)", color: "#ffd9ff", border: "2px solid rgba(232,121,249,.8)" }}>Lv{(currentEnemy as { dispLv?: number }).dispLv ?? currentEnemy.lv}</span>
-                <span className="rounded-full px-3 py-0.5" style={{ background: "rgba(43,28,8,.82)", color: "#ffe9a8", border: "2px solid rgba(255,217,120,.8)" }}>HP {((currentEnemy as { dispHp?: number }).dispHp ?? currentEnemy.hp).toLocaleString()}</span>
-                <span className="rounded-full px-3 py-0.5" style={{ background: "rgba(43,28,8,.82)", color: "#ffe9a8", border: "2px solid rgba(255,217,120,.8)" }}>こうげき {(currentEnemy as { dispAtk?: number }).dispAtk ?? currentEnemy.atk}</span>
+                <span>{currentEnemy.foeName ?? currentEnemy.kind.name}</span>
+              </div>
+              <div className="nda-vs-mark" aria-hidden="true">VS</div>
+              <p className="absolute left-1/2 z-[5] -translate-x-1/2 whitespace-nowrap px-4 py-1 text-[15px] font-black"
+                style={{ bottom: "max(1rem, env(safe-area-inset-bottom))", background: "#0b1026", color: "#ffe9a8", border: "3px solid #f4b92f", boxShadow: "5px 5px 0 rgba(0,0,0,.55)" }}>
+                WAVE {play.wave}/{wavesOf(ep)}{isFinal ? "・決戦！" : ""}
               </p>
-              {named && (
-                <p key={`battle-${ep.n}`} className="relative mt-3 font-black"
-                  style={{ fontSize: "clamp(34px,10vw,48px)", color: "#fff", textShadow: "0 4px 0 #6b21a8, 0 0 38px rgba(217,70,239,.95)", animation: "ndaAdvSlam .6s cubic-bezier(.2,1.6,.4,1) both" }}>
-                  WAVE {play.wave}/{wavesOf(ep)}{isFinal ? "・決戦！" : ""}
-                </p>
-              )}
-              <span aria-hidden="true" className="relative mt-3 flex items-center gap-2">
-                {Array.from({ length: wavesOf(ep) }, (_, i) => (
-                  <span key={i} className="block rounded-full"
-                    style={{
-                      width: i + 1 === play.wave ? 18 : 12, height: i + 1 === play.wave ? 18 : 12,
-                      background: i + 1 < play.wave ? "#3f9e4d" : i + 1 === play.wave ? "#f4b92f" : "rgba(255,248,226,.45)",
-                      border: "2px solid rgba(58,38,0,.8)",
-                      boxShadow: i + 1 === play.wave ? "0 0 16px rgba(244,185,47,.95)" : undefined,
-                      animation: i + 1 === play.wave ? "ndaAdvPipPulse .9s ease-in-out infinite" : undefined,
-                    }} />
-                ))}
-              </span>
-            </>
+              <div className="nda-vs-flash" aria-hidden="true" />
+              <div aria-hidden="true" style={{ position: "absolute", inset: 0, zIndex: 4, background: "#000", opacity: 0, pointerEvents: "none", animation: "nda-vs-darklight 2.9s ease-in-out both" }} />
+            </div>
             );
           })()}
           {screen === "waveclear" && (
