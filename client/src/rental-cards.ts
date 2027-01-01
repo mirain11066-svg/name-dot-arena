@@ -4,8 +4,10 @@
 // サーバー保存・世界唯一所有・トレード・削除・EX化の対象にしない。
 // デッキ編成だけは端末内オーバーレイ（api.ts）で保存デッキに載せる。
 import type { Card } from "./game";
+import { showObtainPopup } from "./obtain-popup"; // nda-rental-popup-v1
 
 export const RENTAL_GRANT_KEY = "nda-rental-200-granted-v1";
+export const RENTAL_POPUP_KEY = "nda-rental-200-popup-v1"; // nda-rental-popup-v1 左ポップアップ表示済み
 export const RENTAL_DECK_KEY = "nda-rental-deck-overlay-v1";
 export const RENTAL_COUNTS: Record<string, number> = {
   normal: 30, // N
@@ -26,8 +28,21 @@ export function rentalGranted(): boolean {
   try { return window.localStorage.getItem(RENTAL_GRANT_KEY) === "1"; } catch { return false; }
 }
 export function grantRental200(): boolean {
-  if (rentalGranted()) return false;
-  try { window.localStorage.setItem(RENTAL_GRANT_KEY, "1"); } catch { /* ignore */ }
+  // nda-rental-popup-v1 (2027-01-01 未來指示): チュートリアル終了後の
+  // レンタルカード200枚入手でも左ポップアップを出す。既に付与済みの
+  // 端末にも、まだ見せていなければ一度だけ出す（再読み込みで繰り返さない）。
+  const already = rentalGranted();
+  if (!already) {
+    try { window.localStorage.setItem(RENTAL_GRANT_KEY, "1"); } catch { /* ignore */ }
+  }
+  let popupShown = false;
+  try { popupShown = window.localStorage.getItem(RENTAL_POPUP_KEY) === "1"; } catch { /* ignore */ }
+  if (!popupShown) {
+    try { window.localStorage.setItem(RENTAL_POPUP_KEY, "1"); } catch { /* ignore */ }
+    // 起動直後はApp側の受信登録より先に付与が走るため少し遅らせる。
+    window.setTimeout(() => showObtainPopup("rental", "レンタルカード200枚"), 400);
+  }
+  if (already) return false;
   try { window.dispatchEvent(new CustomEvent("nda-rental-granted")); } catch { /* ignore */ }
   return true;
 }

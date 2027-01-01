@@ -9882,8 +9882,8 @@ export function App() {
           <div role="status" aria-label={`${obtainPopup.label}をゲット`}
             className="font-dot w-full max-w-md rounded-3xl px-4 py-3">
             <p className="flex items-center gap-2.5 text-left text-[16px] font-black leading-snug">
-              <img src={obtainPopup.kind === "battleBgm" ? navBattleIcon : obtainPopup.kind === "gachaSkin" ? iconGift : obtainPopup.kind === "homeBg" ? iconStory : iconCrown} alt="" aria-hidden="true" draggable={false} className="h-9 w-9 shrink-0 object-contain" />
-              <span>{OBTAIN_KIND_LABEL[obtainPopup.kind]}ゲットだ！<br />{obtainPopup.label.replace(/^(ホーム背景|バトルBGM|ホームBGM|ガチャスキン)/, "")}</span>
+              <img src={obtainPopup.kind === "battleBgm" ? navBattleIcon : obtainPopup.kind === "gachaSkin" || obtainPopup.kind === "rental" ? iconGift : obtainPopup.kind === "homeBg" ? iconStory : iconCrown} alt="" aria-hidden="true" draggable={false} className="h-9 w-9 shrink-0 object-contain" />
+              <span>{OBTAIN_KIND_LABEL[obtainPopup.kind]}ゲットだ！<br />{obtainPopup.label.replace(/^(ホーム背景|バトルBGM|ホームBGM|ガチャスキン|レンタルカード)/, "")}</span>
             </p>
           </div>
         </div>

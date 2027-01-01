@@ -1,16 +1,18 @@
 // nda-obtain-popup-v1 (2027-01-01 未來指示): ホーム背景・
-// バトルBGM・ホームBGM・ガチャスキンを入手したら、フレンド
+// バトルBGM・ホームBGM・ガチャスキン・レンタルカード200枚を
+// 入手したら、フレンド
 // 成立と同じ左ポップアップ (nda-popup-left) で知らせる。
 // 入手経路（宝箱・ミッション・カード入手解放など）はここへ
 // 集約し、App がキューで1件ずつ出す。バトル中は溜めて
 // 終わってから出す（App 側）。
-export type ObtainKind = "homeBg" | "battleBgm" | "homeBgm" | "gachaSkin";
+export type ObtainKind = "homeBg" | "battleBgm" | "homeBgm" | "gachaSkin" | "rental"; // nda-rental-popup-v1
 
 export const OBTAIN_KIND_LABEL: Record<ObtainKind, string> = {
   homeBg: "ホーム背景",
   battleBgm: "バトルBGM",
   homeBgm: "ホームBGM",
   gachaSkin: "ガチャスキン",
+  rental: "レンタルカード", // nda-rental-popup-v1
 };
 
 export type ObtainPopupDetail = { kind: ObtainKind; label: string };
