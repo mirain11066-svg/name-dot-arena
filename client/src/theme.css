@@ -22186,3 +22186,23 @@ html[data-nda-fps="30"] .nda-eject-slash,html[data-nda-fps="30"] .nda-eject-star
   .nda-vs-foe-cards img:nth-child(2),.nda-vs-foe-cards img:nth-child(3){margin-left:max(-6vw,-48px)}
   .nda-vs-side--me img{height:min(calc(var(--app-h,100dvh)*.44),420px)}
 }
+
+/* nda-card-back-3d-v1: カード裏面をピンク紫グラデ＋中央青ダイヤ
+   金エンブレム＋左右対称翼流線＋星きらめきのドット絵に統一。
+   ガチャ排出の裏カードとトレード演出の裏面にも同じ絵を使う。
+   詳細カードは card.tsx 側で厚みのある3Dモデルとして回せる。 */
+.nda-eject-card{
+  background-image:url(./embedded-art/card-back-3d-v1.webp) !important;
+  background-size:cover !important;background-position:50% 42% !important;
+  border:3px solid #1e103c !important;
+  box-shadow:0 0 34px var(--gacha-accent,#f0abfc),0 22px 40px rgba(43,16,85,.55),inset 0 0 0 2px rgba(255,215,106,.8) !important;
+}
+.nda-eject-card i{color:#fff;text-shadow:0 2px 0 #7c2d5e,0 0 18px rgba(255,170,220,.95) !important}
+.nda-tradefx-back{
+  background-image:url(./embedded-art/card-back-3d-v1.webp) !important;
+  background-size:cover !important;background-position:50% 42% !important;
+  border:4px solid #1e103c !important;
+  box-shadow:0 0 0 3px rgba(255,215,106,.85),0 10px 0 rgba(43,16,85,.5),0 0 34px rgba(240,171,252,.85) !important;
+}
+.nda-tradefx-back span{color:#fff;text-shadow:2px 2px 0 #7c2d5e,0 0 14px rgba(255,170,220,.9)}
+.nda-tradefx-back span:nth-child(2n){color:#fde68a}

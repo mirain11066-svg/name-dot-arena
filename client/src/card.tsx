@@ -21,6 +21,7 @@ import rarityBadgeSsr from "./assets/ui-rarity-ssr-purple.webp";
 import rarityBadgeUr from "./assets/ui-rarity-ur.webp";
 import rarityBadgeLr from "./assets/ui-rarity-lr.webp";
 import premiumSleeveArt from "./assets/ui-premium-sleeve.webp";
+import cardBackArt from "./assets/card-back-3d-v1.webp"; // nda-card-back-3d-v1
 // nda-premium-toggle-v1: プレミアム化したカードはオンオフ可能。
 // オフにしたカード名を端末に保存し、表示だけ通常に戻す
 // （スリーブ自体は失われない）。
@@ -8550,58 +8551,39 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
     </div>
   );
 
-  // The card's back face: a summon circle over deep navy inside
-  // the rarity frame, with the card's name, rarity, serial and
-  // its code-summon QR — shown by the long-press + swipe flip.
+  // nda-card-back-3d-v1: カード裏面。ピンク紫グラデ＋中央の
+  // 青ダイヤ金エンブレム＋左右対称の翼流線＋星きらめきの
+  // ドット絵を全面に敷き、ロゴ・レアリティ・名前・QRは
+  // 読み取れるプレートで重ねる。厚みは下の3Dステージ側で
+  // 紙層を重ね、長押しスワイプで回して裏面が見える。
   const serialNo = (fighter as { serial?: number }).serial;
   const backFace = (
     <div
-      className="relative h-full w-full rounded-[18px]"
-      style={{ padding: 7, background: frameBg, backgroundSize: "220% 220%", boxShadow: "0 16px 38px rgba(0,0,0,0.6)" }}
+      className="nda-card-back-3d relative h-full w-full rounded-[18px]"
+      style={{ padding: 5, background: "linear-gradient(180deg,#f9c6e0,#a78bfa 45%,#312e81)", boxShadow: "0 16px 38px rgba(0,0,0,0.6), inset 0 0 0 2px rgba(20,10,40,.85)" }}
     >
       <div
         className="relative flex h-full w-full flex-col items-center overflow-hidden rounded-[14px]"
         style={{
-          background: "radial-gradient(circle at 50% 32%, #1b2650 0%, #0a0f24 62%, #05070f 100%)",
-          boxShadow: "inset 0 0 0 2px rgba(255,243,176,0.55), inset 0 0 46px rgba(0,0,0,0.55)",
+          backgroundImage: `url(${cardBackArt})`,
+          backgroundSize: "cover",
+          backgroundPosition: "50% 42%",
+          boxShadow: "inset 0 0 0 2px rgba(255,243,176,0.65), inset 0 0 46px rgba(49,10,80,0.35)",
         }}
       >
-        <div className="relative mt-[15%] flex items-center justify-center" style={{ width: "62%", aspectRatio: "1" }}>
-          <div
-            className="absolute inset-0 rounded-full"
-            style={{
-              border: `2px solid ${rc}`,
-              background: `repeating-conic-gradient(from 0deg, ${rc}55 0deg 6deg, transparent 6deg 18deg)`,
-              boxShadow: `0 0 18px ${rc}66, inset 0 0 18px ${rc}44`,
-            }}
-          />
-          <div
-            className="absolute rounded-full"
-            style={{ inset: "13%", border: `1.5px dashed ${rc}99` }}
-          />
-          <div className="absolute rounded-full" style={{ inset: "27%", border: `1.5px solid ${rc}` }} />
-          <div
-            style={{
-              width: "16%",
-              aspectRatio: "1",
-              transform: "rotate(45deg)",
-              background: `linear-gradient(135deg, #ffffff, ${rc})`,
-              boxShadow: `0 0 14px ${rc}`,
-              borderRadius: 3,
-            }}
-          />
+        <div className="mt-[52%] flex flex-col items-center rounded-xl px-3 py-1.5" style={{ background: "rgba(30,16,64,.55)", boxShadow: "inset 0 0 0 1.5px rgba(255,215,106,.75), 0 4px 14px rgba(20,8,50,.45)", backdropFilter: "blur(1px)" }}>
+          <p className="font-dot text-[17px] leading-tight tracking-widest text-white" style={{ textShadow: "0 2px 0 #7c2d5e, 0 0 12px rgba(255,170,220,.9)" }}>
+            ネームドットアリーナ
+          </p>
+          <p className="mt-0.5 text-[11.5px] font-bold leading-tight" style={{ color: "#ffe9a8", textShadow: "0 1px 0 rgba(0,0,0,.7)" }}>
+            {RARITY_LABEL[fighter.rarity]}　<SkillRubyName name={fighter.name} cardName />
+          </p>
         </div>
-        <p className="font-dot mt-[7%] text-[17px] tracking-widest text-white" style={{ textShadow: `0 0 10px ${rc}` }}>
-          ネームドットアリーナ
-        </p>
-        <p className="mt-1.5 text-[11.5px] font-bold" style={{ color: rc }}>
-          {RARITY_LABEL[fighter.rarity]}　<SkillRubyName name={fighter.name} cardName />
-        </p>
-        <div className="mb-[6%] mt-auto flex flex-col items-center gap-1.5">
+        <div className="mb-[5%] mt-auto flex flex-col items-center gap-1 rounded-xl px-2.5 py-1.5" style={{ background: "rgba(24,12,56,.55)", boxShadow: "inset 0 0 0 1.5px rgba(255,215,106,.6)" }}>
           <div className="rounded-lg bg-white p-1.5" style={{ lineHeight: 0 }}>
             <QRCode value={code} size={62} />
           </div>
-          <p className="text-[9.5px] text-[#7d8db0]">
+          <p className="text-[9.5px] font-bold text-[#e9d5ff]" style={{ textShadow: "0 1px 0 rgba(0,0,0,.7)" }}>
             コードサモン{typeof serialNo === "number" ? ` ・ No.${String(serialNo).padStart(4, "0")}` : ""}
           </p>
         </div>
@@ -8615,24 +8597,11 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
             transition: "opacity 0.3s",
           }}
         />
-        {/* the back wears the same paper tooth and coat
-            sheen as the front, so the stock feels identical
-            on both sides */}
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{
-            opacity: 0.05,
-            mixBlendMode: "overlay",
-            backgroundImage:
-              "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E\")",
-            backgroundSize: "140px 140px",
-          }}
-        />
         <div
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "linear-gradient(205deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.03) 32%, transparent 55%, rgba(0,0,0,0.12) 100%)",
+              "linear-gradient(205deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.03) 32%, transparent 55%, rgba(43,16,85,0.16) 100%)",
           }}
         />
       </div>
@@ -9138,7 +9107,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
             style={{
               backfaceVisibility: "hidden",
               WebkitBackfaceVisibility: "hidden",
-              transform: "translateZ(4px)",
+              transform: "translateZ(5px)",
             }}
           >
             {frame}
@@ -9148,7 +9117,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
               with hairline lamination seams — so at any
               glancing angle the card has real thickness
               instead of two planes stuck back to back. */}
-          {[2.6, 1.3, 0, -1.3, -2.6].map((z) => (
+          {[4, 3, 2, 1, 0, -1, -2, -3, -4].map((z) => (
             <div
               key={z}
               aria-hidden="true"
@@ -9157,7 +9126,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
                 borderRadius: 18,
                 transform: `translateZ(${z}px)`,
                 background:
-                  "repeating-linear-gradient(180deg, rgba(30,26,18,0.20) 0 1px, transparent 1px 3px), linear-gradient(180deg, #efe9d6 0%, #d9d2ba 30%, #a8a189 55%, #ddd5bd 80%, #8f8875 100%)",
+                  "repeating-linear-gradient(180deg, rgba(76,29,149,0.28) 0 1px, transparent 1px 3px), linear-gradient(180deg, #fdf2f8 0%, #f9c6e0 28%, #c4b5fd 55%, #7c5cbf 80%, #312e81 100%)",
                 boxShadow: "inset 0 0 0 1px rgba(20,16,8,0.5)",
               }}
             />
@@ -9167,7 +9136,7 @@ style={{ writingMode: "vertical-rl", letterSpacing: "0.14em", padding: "12px 7px
             style={{
               position: "absolute",
               inset: 0,
-              transform: "rotateY(180deg) translateZ(4px)",
+              transform: "rotateY(180deg) translateZ(5px)",
               backfaceVisibility: "hidden",
               WebkitBackfaceVisibility: "hidden",
               pointerEvents: "none",
